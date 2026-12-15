@@ -1,0 +1,82 @@
+{
+  "base": "28244a074c7b9d66eeaa8784973392cf43709bac",
+  "markdownFilesChecked": 11,
+  "relativeLinksChecked": 90,
+  "missingLinks": [],
+  "publishCopyBannedHits": [],
+  "credentialPatternHits": [],
+  "images": [
+    {
+      "file": "A-brand-1080x1440_PREVIEW.png",
+      "width": 1080,
+      "height": 1440,
+      "bytes": 600845
+    },
+    {
+      "file": "A-brand-1080x1920_PREVIEW.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 637683
+    },
+    {
+      "file": "B-evolution-1080x1440_PREVIEW.png",
+      "width": 1080,
+      "height": 1440,
+      "bytes": 426293
+    },
+    {
+      "file": "B-evolution-1080x1920_PREVIEW.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 492338
+    },
+    {
+      "file": "task-01-312x444_PREVIEW.png",
+      "width": 312,
+      "height": 444,
+      "bytes": 102489
+    },
+    {
+      "file": "task-02-312x444_PREVIEW.png",
+      "width": 312,
+      "height": 444,
+      "bytes": 65433
+    },
+    {
+      "file": "task-03-312x444_PREVIEW.png",
+      "width": 312,
+      "height": 444,
+      "bytes": 101384
+    },
+    {
+      "file": "task-icon-512_PREVIEW.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 190747
+    }
+  ],
+  "videos": [
+    {
+      "file": "15s-evolution-1080x1920.mp4",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15.0,
+      "bytes": 536117
+    },
+    {
+      "file": "30s-storm-boss-1080x1920.mp4",
+      "width": 1080,
+      "height": 1920,
+      "duration": 30.0,
+      "bytes": 997832
+    }
+  ],
+  "packageFileCountExcludingChecksums": 50,
+  "packageBytes": 16217620,
+  "gateResults": {
+    "buildGate": "PASS 104 files / 239 imports / 0 missing; compile skipped",
+    "textValues": "PASS 33 / 0 failed",
+    "packageCheck": "FAIL baseline .gitignore counted; 256 files / 3.16MB / below 4MB; no docs path reported"
+  },
+  "runtimeFilesChanged": 0
+}

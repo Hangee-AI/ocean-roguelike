@@ -1,0 +1,609 @@
+{
+  "base": "28244a074c7b9d66eeaa8784973392cf43709bac",
+  "capturedAt": "2026-12-15",
+  "environment": "preview/Chromium; _sim_harness.html?ui=1; deterministic update(0.05); existing gunner bot; no config changes",
+  "options": {
+    "arch": "gunner",
+    "seed": "marketing000",
+    "tpl": "lagoon",
+    "ship": "sail",
+    "engage": 2
+  },
+  "result": {
+    "win": false,
+    "timeout": false,
+    "time": 116.3,
+    "level": 7,
+    "kills": 343,
+    "evolved": 2,
+    "hp": -9,
+    "weapons": {
+      "broadside": 5,
+      "sail": 1,
+      "lightning": 3,
+      "lantern": 0,
+      "dolphin": 0,
+      "whirlpool": 0,
+      "charge": 0,
+      "frost": 0,
+      "tentacle": 0,
+      "mine": 0,
+      "beacon": 0,
+      "ballista": 0,
+      "whalesong": 0,
+      "compass": 2,
+      "ram": 0,
+      "net": 0,
+      "school": 0,
+      "tide": 0,
+      "keel": 0,
+      "loader": 0,
+      "draught": 0
+    },
+    "evolvedIds": [
+      "broadside",
+      "lightning"
+    ],
+    "boss": false,
+    "cause": "shark",
+    "bossType": "reef",
+    "bossHp": 240,
+    "bossState": "idle",
+    "hpAtBoss": null,
+    "lastKind": null,
+    "lastSummoned": false,
+    "evoAt": 88.5,
+    "levelTimes": [
+      {
+        "lv": 2,
+        "t": 6
+      },
+      {
+        "lv": 3,
+        "t": 41.7
+      },
+      {
+        "lv": 4,
+        "t": 62.8
+      },
+      {
+        "lv": 5,
+        "t": 88.5
+      },
+      {
+        "lv": 6,
+        "t": 101.5
+      },
+      {
+        "lv": 7,
+        "t": 116.1
+      }
+    ],
+    "xp0": 0,
+    "next0": 16,
+    "lv0": 1,
+    "bossKilled": false,
+    "ls": 0,
+    "lsT": 0,
+    "bossHpStart": null,
+    "bossHpLeft": 240,
+    "bossDamage": 0,
+    "bossSpawnT": null,
+    "bossAliveSec": 0,
+    "recoverWindows": 0,
+    "recoverSec": 0,
+    "recoverNearSec": 0,
+    "recoverDistAvg": null,
+    "recoverMinDist": null,
+    "bossAnchorDist": null,
+    "map": {
+      "tpl": "礁湖之眼",
+      "rerolls": 0,
+      "rocks": 32,
+      "spawnC": 900,
+      "spawnChest": 890,
+      "chestC": 42,
+      "itemMin": 142,
+      "itemD": [
+        142,
+        454,
+        1320
+      ],
+      "nodeMin": 142,
+      "nodeD": [
+        142,
+        454,
+        1315,
+        1320,
+        1519,
+        1535
+      ],
+      "nearRock": 267,
+      "rocks400": 7,
+      "rocks700": 9,
+      "open600": 0.91,
+      "gap": 4.77
+    },
+    "dmg": {
+      "fish": 70,
+      "coral": 28,
+      "shark": 31,
+      "eel": 4
+    },
+    "nearRockSec": 31.8,
+    "stuckSec": 7.4,
+    "takenItems": 6,
+    "firstItemT": 1.4,
+    "snap": [
+      {
+        "t": 30,
+        "lv": 2,
+        "k": 30,
+        "hp": 102,
+        "items": 2,
+        "nr": 35,
+        "fish": 6
+      },
+      {
+        "t": 60,
+        "lv": 3,
+        "k": 98,
+        "hp": 85,
+        "items": 3,
+        "nr": 379,
+        "fish": 10
+      },
+      {
+        "t": 90,
+        "lv": 5,
+        "k": 204,
+        "hp": 27,
+        "items": 4,
+        "nr": 179,
+        "fish": 7
+      }
+    ],
+    "segs": [
+      {
+        "t": 30,
+        "move": 3007,
+        "net": 360,
+        "near": 14.8,
+        "close": 13,
+        "hits": 19,
+        "dmg": 37,
+        "minD": 4
+      },
+      {
+        "t": 60,
+        "move": 3012,
+        "net": 717,
+        "near": 14.7,
+        "close": 15,
+        "hits": 12,
+        "dmg": 31,
+        "minD": 4
+      },
+      {
+        "t": 90,
+        "move": 2856,
+        "net": 741,
+        "near": 17.6,
+        "close": 13,
+        "hits": 9,
+        "dmg": 35,
+        "minD": 5
+      },
+      {
+        "t": 120,
+        "move": 3281,
+        "net": 379,
+        "near": 1.1,
+        "close": 5,
+        "hits": 11,
+        "dmg": 30,
+        "minD": 7
+      },
+      {
+        "t": 150,
+        "move": 0,
+        "net": 0,
+        "near": 0,
+        "close": 0,
+        "hits": 0,
+        "dmg": 0,
+        "minD": 9999
+      },
+      {
+        "t": 180,
+        "move": 0,
+        "net": 0,
+        "near": 0,
+        "close": 0,
+        "hits": 0,
+        "dmg": 0,
+        "minD": 9999
+      }
+    ],
+    "attrs": {
+      "attrSpeed": 0,
+      "attrTurn": 0,
+      "attrReload": 0,
+      "attrRange": 0,
+      "attrHull": 0
+    },
+    "attrPoints": 0,
+    "choiceKinds": {
+      "broadside": 8,
+      "dolphin": 2,
+      "lantern": 2,
+      "lightning": 6,
+      "ballista": 9,
+      "sail": 7,
+      "compass": 2
+    },
+    "itemUse": {
+      "vortex": 2,
+      "repair": 1,
+      "stasis": 1,
+      "horn": 1,
+      "recon": 1
+    },
+    "itemSpawn": [
+      "repair",
+      "sail",
+      "vortex",
+      "ghost",
+      "repair",
+      "light",
+      "recon"
+    ],
+    "comboUse": {},
+    "banners": [
+      {
+        "t": 0,
+        "text": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它"
+      },
+      {
+        "t": 1.4,
+        "text": "组合提示 · 漩涡瓶 可搭配 超载火药/顺风旗/静滞网/海怪号角"
+      },
+      {
+        "t": 7.9,
+        "text": "组合提示 · 修理包 可搭配 救生筏"
+      },
+      {
+        "t": 20,
+        "text": "珊瑚花园还在浅水环上｜靠近停住，珊瑚能帮你挡一阵"
+      },
+      {
+        "t": 23,
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 34,
+        "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵"
+      },
+      {
+        "t": 38,
+        "text": "海面躁动 · 援军入湾"
+      },
+      {
+        "t": 46,
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 48,
+        "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+      },
+      {
+        "t": 55,
+        "text": "深海腐蚀 · 船体持续受损，注意补给"
+      },
+      {
+        "t": 55,
+        "text": "组合提示 · 静滞网 可搭配 漩涡瓶"
+      },
+      {
+        "t": 60,
+        "text": "涨潮 · 外圈暗礁沉没"
+      },
+      {
+        "t": 60,
+        "text": "船体自修 · 水手抢修完成"
+      },
+      {
+        "t": 62,
+        "text": "礁盘里有东西在缓缓开合 · 活珊瑚醒了｜停船贴近 · 采它或留它"
+      },
+      {
+        "t": 62.8,
+        "text": "船肋加固 · 舷炮就位"
+      },
+      {
+        "t": 65.6,
+        "text": "组合提示 · 海怪号角 可搭配 漩涡瓶"
+      },
+      {
+        "t": 69,
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 84,
+        "text": "威胁 · 电鳗纵队｜被电麻会压转向，提前外切"
+      },
+      {
+        "t": 92,
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 96.9,
+        "text": "精英击破 · 战利品落海"
+      },
+      {
+        "t": 96.9,
+        "text": "精英鱼掉落 · 海鸟侦察"
+      },
+      {
+        "t": 100,
+        "text": "威胁 · 深海伏击｜贴身连爆，立刻横切脱离"
+      },
+      {
+        "t": 106,
+        "text": "海面出现风暴眼 · 驶入风暴眼抢分 · 船体持续受损"
+      },
+      {
+        "t": 107.5,
+        "text": "硬壳精英 · 免疫击退，用鲸骨巨弩穿甲"
+      },
+      {
+        "t": 115,
+        "text": "物资刷新 · 海面浮起新的补给"
+      }
+    ],
+    "squadsSeen": [
+      {
+        "t": 48,
+        "name": "河豚哨群",
+        "kind": "puffer",
+        "count": 3,
+        "escort": null,
+        "tip": "鼓胀就横切拉开",
+        "x": 879,
+        "y": 1972,
+        "rockClear": 365,
+        "itemClear": 311,
+        "fishNear": 3,
+        "pDist": [
+          458
+        ],
+        "minD": [
+          62
+        ]
+      },
+      {
+        "t": 84,
+        "name": "电鳗纵队",
+        "kind": "eel",
+        "count": 3,
+        "escort": null,
+        "tip": "被电麻会压转向，提前外切",
+        "x": 670,
+        "y": 1642,
+        "rockClear": 263,
+        "itemClear": 283,
+        "fishNear": 4,
+        "pDist": [
+          436
+        ],
+        "minD": [
+          19
+        ]
+      },
+      {
+        "t": 100,
+        "name": "深海伏击",
+        "kind": "puffer",
+        "count": 4,
+        "escort": null,
+        "tip": "贴身连爆，立刻横切脱离",
+        "x": 1222,
+        "y": 1572,
+        "rockClear": 224,
+        "itemClear": 287,
+        "fishNear": 4,
+        "pDist": [
+          203
+        ],
+        "minD": [
+          119
+        ]
+      }
+    ],
+    "coop": null,
+    "fish0": [
+      [
+        1263,
+        470,
+        "common"
+      ],
+      [
+        764,
+        746,
+        "common"
+      ],
+      [
+        2415,
+        1331,
+        "common"
+      ],
+      [
+        1751,
+        1570,
+        "common"
+      ]
+    ],
+    "ship0": [
+      822,
+      747,
+      -1.57
+    ],
+    "timeline": [],
+    "kills10": [
+      7,
+      7,
+      16,
+      15,
+      25,
+      28,
+      36,
+      33,
+      37,
+      53,
+      52
+    ],
+    "errs": []
+  },
+  "shotMeta": [
+    {
+      "label": "menu",
+      "t": 0,
+      "level": null,
+      "stage": null,
+      "evolved": null,
+      "bossState": null,
+      "hp": null
+    },
+    {
+      "label": "opening-02s",
+      "t": 2.01,
+      "level": 1,
+      "stage": 1,
+      "evolved": 0,
+      "bossState": "idle",
+      "hp": 116
+    },
+    {
+      "label": "levelup-first",
+      "t": 6.01,
+      "level": 2,
+      "stage": 1,
+      "evolved": 0,
+      "bossState": "idle",
+      "hp": 114
+    },
+    {
+      "label": "combat-30s",
+      "t": 30.01,
+      "level": 2,
+      "stage": 1,
+      "evolved": 0,
+      "bossState": "idle",
+      "hp": 102
+    },
+    {
+      "label": "evolve-card-first",
+      "t": 88.46,
+      "level": 5,
+      "stage": 2,
+      "evolved": 0,
+      "bossState": "idle",
+      "hp": 28
+    },
+    {
+      "label": "evolve-fx-first",
+      "t": 88.46,
+      "level": 5,
+      "stage": 2,
+      "evolved": 1,
+      "bossState": "idle",
+      "hp": 28
+    },
+    {
+      "label": "evolve-after",
+      "t": 88.92,
+      "level": 5,
+      "stage": 2,
+      "evolved": 2,
+      "bossState": "idle",
+      "hp": 28
+    },
+    {
+      "label": "combat-90s",
+      "t": 90.02,
+      "level": 5,
+      "stage": 2,
+      "evolved": 2,
+      "bossState": "idle",
+      "hp": 27
+    },
+    {
+      "label": "result",
+      "t": 116.33333333332943,
+      "result": true
+    }
+  ],
+  "picks": [
+    {
+      "t": 6.01,
+      "id": "broadside",
+      "evolve": false
+    },
+    {
+      "t": 6.01,
+      "id": "lightning",
+      "evolve": false
+    },
+    {
+      "t": 41.68,
+      "id": "lightning",
+      "evolve": false
+    },
+    {
+      "t": 41.68,
+      "id": "sail",
+      "evolve": false
+    },
+    {
+      "t": 62.76,
+      "id": "compass",
+      "evolve": false
+    },
+    {
+      "t": 62.76,
+      "id": "broadside",
+      "evolve": false
+    },
+    {
+      "t": 88.46,
+      "id": "evolve",
+      "evolve": true
+    },
+    {
+      "t": 88.46,
+      "id": "evolveLightning",
+      "evolve": true
+    },
+    {
+      "t": 101.5,
+      "id": "broadside",
+      "evolve": false
+    },
+    {
+      "t": 101.5,
+      "id": "broadside",
+      "evolve": false
+    },
+    {
+      "t": 116.1,
+      "id": "compass",
+      "evolve": false
+    },
+    {
+      "t": 116.1,
+      "id": "lightning",
+      "evolve": false
+    }
+  ],
+  "pageErrors": []
+}
