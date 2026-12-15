@@ -982,7 +982,8 @@ def test_monkey(browser, base, checker):
     checker.ok("Monkey: 点击次数 ≥ 500", click_count >= 500, f"clicks={click_count}")
     checker.ok("Monkey: 主循环仍在跑（未卡死）", page.evaluate("__game.running") is True)
     checker.ok("Monkey: rAF 帧持续增长", f2 > f1, f"{f1} -> {f2}")
-    checker.ok("Monkey: 页面仍可交互", st["scene"] in ("menu", "game", "result"), str(st)[:200])
+    # 世界航次结算后由 WorldGame._toMenu() 合法回到 world；能否操作另由点击用例覆盖。
+    checker.ok("Monkey: 页面仍可交互", st["scene"] in ("menu", "game", "result", "world"), str(st)[:200])
     page_clean(checker, "Monkey", page, errs)
     ctx.close()
 
