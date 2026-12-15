@@ -8,7 +8,15 @@
 - 运行环境：Linux / Node 22.23.4 / Python 3.13.5 / Playwright 1.61.0 / Chrome 157.0.8103.38，CSS 像素、DPR 1
 - 真机与抖音 IDE：未验；本目录证据均为浏览器触摸/鼠标与真实输入事件路径，不冒充真机结论
 
-## 1. 验收结果
+> **2026-12-16 第二轮最新口径（优先阅读）**
+>
+> 1. 真实冷启动证据只认 [`cold-click-results.json`](cold-click-results.json)、`verify_cold_click.py`、`screenshots/cold-start/`、`videos/cold-start/`：320/390 各 10/10 卡外关闭+不穿透、10/10“继续”首点，console/pageerror=0。
+> 2. **1280×720 未垫片冷启动崩溃，状态 BLOCKED。** main `28244a0` 与 B1-3 均在 `js/menu.js:3017` 抛 `gap is not defined`，是 main 既有/B1-1 依赖。旧版 1280 响应垫片结果不再作为冷启动验收。
+> 3. 下文 §1 的旧表与 `click-results.json` 包含 `enterWorld/openStory` 夹具状态，以及 1280 网络响应垫片；只用于补充启航模式、44px、快速重点和三连点，**不是真实冷启动 10 轮证据**。
+> 4. 完整 `npm run test:regress` 已为 **327/0、EXIT=0**，见 `logs/regress-full-327.log`。`tools/regress/run.py:985` 的 `world` 白名单修复在单独 commit `bb36898`，**卡外，待 lead 批**。
+> 5. 最终结论以 [`../../REPORT_B1-3.md`](../../REPORT_B1-3.md) 为准。
+
+## 1. 验收结果（旧夹具轮次，非冷启动；1280 含测试垫片）
 
 | 视口 | 卡外关闭 | 不穿透 | 继续首点 | 启航首点 | 完整 10 轮 | console / pageerror |
 |---|---:|---:|---:|---:|---:|---:|

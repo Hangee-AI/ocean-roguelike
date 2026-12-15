@@ -1,20 +1,25 @@
 {
-  "note": "哈希在最终文档提交前生成；evidence-manifest.json 自身除外。",
+  "note": "第二轮证据清单；evidence-manifest.json 自身除外。",
   "files": [
     {
       "path": "docs/handoff/B1/B1-3/README.md",
-      "bytes": 9582,
-      "sha256": "aebb29d8cdf0de268af7f4b29d9acb9bc1c629befce871a06a1b55ef5982342a"
+      "bytes": 10709,
+      "sha256": "819ae8293bbe1a22a83574ad434e3e31924ecca450ec61103500ba424a71ffff"
     },
     {
       "path": "docs/handoff/B1/B1-3/click-results.csv",
-      "bytes": 726,
-      "sha256": "ef75b2c298662266bea2da7d4357f8f857eca56499f121e0d33526f0dbdbb93e"
+      "bytes": 695,
+      "sha256": "d38ca876580696af0399e69c6e177bdf7cf58bb5a37a2400e08765c93e5155b7"
     },
     {
       "path": "docs/handoff/B1/B1-3/click-results.json",
       "bytes": 40818,
       "sha256": "a663f9b69c9f4c73af840c5f26b56e9f4a5b40d5d4d75b893dcd95b8863aa083"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/cold-click-results.json",
+      "bytes": 43099,
+      "sha256": "02dcae47686b486e125d018d8eab08f10037d2301999f3c9bad596519ab59533"
     },
     {
       "path": "docs/handoff/B1/B1-3/logs/baseline-1280-menu-error.json",
@@ -25,6 +30,11 @@
       "path": "docs/handoff/B1/B1-3/logs/baseline-repro.json",
       "bytes": 941,
       "sha256": "f29c57d9c662ec02158d21bda57d7fe174cbe43b0a188c061cb8828187386ae6"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/build-gate-final.log",
+      "bytes": 227,
+      "sha256": "217835de92970c556e94c33796370036338b33c4b261732cd5ecae8795fab1bf"
     },
     {
       "path": "docs/handoff/B1/B1-3/logs/build-gate-full.log",
@@ -42,6 +52,11 @@
       "sha256": "b529c8ade4225ba319fc218f38d07c6da3f806166bfb621c27bcbdd018997139"
     },
     {
+      "path": "docs/handoff/B1/B1-3/logs/check-text-final.log",
+      "bytes": 146,
+      "sha256": "1cf78df383318b365ed1bd544e5ba56602224fd5ee6ac4c07569b7b92e6ea378"
+    },
+    {
       "path": "docs/handoff/B1/B1-3/logs/check-text.log",
       "bytes": 146,
       "sha256": "1cf78df383318b365ed1bd544e5ba56602224fd5ee6ac4c07569b7b92e6ea378"
@@ -50,6 +65,21 @@
       "path": "docs/handoff/B1/B1-3/logs/click-verification.log",
       "bytes": 488,
       "sha256": "e69adeb4035e5c3b953350b60df5b97ab9842a3332b6754f9c2c399d37ecfe53"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/cold-boot-main-vs-b13.json",
+      "bytes": 5010,
+      "sha256": "1a14f08bb123a6120fcf3cde225393b040bbb9c2a24bcce018bc5c0ef05e9cd5"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/cold-boot-main-vs-b13.log",
+      "bytes": 4090,
+      "sha256": "9512425942c55211e378c8634a35e50759a2f8a0fb90bb0cde5cd8400b74f984"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/cold-click-verification.log",
+      "bytes": 1948,
+      "sha256": "fb6880ce938c733fa7f592a98a2a425c17ddde384a34c63198e3418166fcbc81"
     },
     {
       "path": "docs/handoff/B1/B1-3/logs/monkey-world-replay.json",
@@ -70,6 +100,11 @@
       "path": "docs/handoff/B1/B1-3/logs/regress-flow.log",
       "bytes": 1322,
       "sha256": "9bc96177c835634fb00ee71ee34e91bc2fabd20d8722c993778a77d2712c6aec"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/regress-full-327.log",
+      "bytes": 15937,
+      "sha256": "5f9d1d05fc6bc2704fc721a7a1c6b585218351676ff42e785e1ae40611b10aca"
     },
     {
       "path": "docs/handoff/B1/B1-3/logs/regress-full.log",
@@ -137,6 +172,81 @@
       "sha256": "cb3b2c72ad06cac2df50d546ceb9ea12c80719fcc5d3776ad32e22140f664a4f"
     },
     {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-boot-b1-3-head-1280x720.png",
+      "bytes": 35243,
+      "sha256": "b647b386b2fd825648073dca187146c674a8e81fef5fc97db577819a96edee23"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-boot-b1-3-head-320x568.png",
+      "bytes": 249298,
+      "sha256": "fbd91260c99e6c86add4c97bea649399d85c5f2a1f31a30582731dfb5a58ff50"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-boot-b1-3-head-390x844.png",
+      "bytes": 357458,
+      "sha256": "d878ea8c2dbffd7daa06667501c705049e430313453eb271e0e69c868d11dd6b"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-boot-main-28244a0-1280x720.png",
+      "bytes": 36604,
+      "sha256": "f12f69a3403ec2a4c77dffd71136bcdfa55497a4b6bac7c29297a2a204f8fa4e"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-boot-main-28244a0-320x568.png",
+      "bytes": 249175,
+      "sha256": "9436f9751f647074a4c0bd1c90d1868eb91daf29f9b271f80ff87ededc24b269"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-boot-main-28244a0-390x844.png",
+      "bytes": 357405,
+      "sha256": "da5fe24e301ebc3820c8af0fea20d8c8049495a46f252d37784477f437116489"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-start/cold-1280x720-unpatched-boot-fail.png",
+      "bytes": 35813,
+      "sha256": "efb237a63e9a589ca1049d93d8477be794de04a65d4e6e878912416ec1524324"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-start/cold-320x568-continue-after.png",
+      "bytes": 108709,
+      "sha256": "153c5cd5a31e9edcedf03e5d09d77415414575f32e09f9977c9ebe05b25026fa"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-start/cold-320x568-continue-before.png",
+      "bytes": 58389,
+      "sha256": "0e52a87006f161bd066a9680ba39d3fe37eec2e9f7001032f24e7e1b21861197"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-start/cold-320x568-outside-after.png",
+      "bytes": 108631,
+      "sha256": "1a160a58c61d47370b6cfab63dc130c051460c3c3f12cb01d9b30d309167640e"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-start/cold-320x568-outside-before.png",
+      "bytes": 58408,
+      "sha256": "decee4fe97f314404a95476e165075e358ccb279b5f337e18a9535eb269ca156"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-start/cold-390x844-continue-after.png",
+      "bytes": 182243,
+      "sha256": "07e64f7b68975755af61d1c544e9f15db9d86f68a3176a2d3723a5db3b404faa"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-start/cold-390x844-continue-before.png",
+      "bytes": 99433,
+      "sha256": "7e76f06915a54796728aa41bebe4e319312aeda8710efb4d9286f2e4bf26fc37"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-start/cold-390x844-outside-after.png",
+      "bytes": 182322,
+      "sha256": "bb76fedc6c25eef600763cbadae88c3cd4a54ff836d54e53f0e74708990ccd91"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/cold-start/cold-390x844-outside-before.png",
+      "bytes": 99523,
+      "sha256": "b395cc327da0527174af50619e0571ff0358a33b64423dc0d72db51c1a95d580"
+    },
+    {
       "path": "docs/handoff/B1/B1-3/screenshots/launch-after-triple-1280x720.png",
       "bytes": 462517,
       "sha256": "e52a8bd33e7d5359304dbd2af28f931876bd368a8a28bd77a755e6d0737da157"
@@ -187,6 +297,11 @@
       "sha256": "9e5aa66b17bcd5698a908000627e1a02410d55082effcef845c1ce5034f816aa"
     },
     {
+      "path": "docs/handoff/B1/B1-3/verify_cold_click.py",
+      "bytes": 14483,
+      "sha256": "d892a653938566c4bee7b01419aa20904698163ebd8f67535ce3ea464ac06653"
+    },
+    {
       "path": "docs/handoff/B1/B1-3/videos/B1-3-1280x720.webm",
       "bytes": 1024832,
       "sha256": "00aecd98b0316be1843ce2e8e5842c14338f6678306253df6464b97034b33716"
@@ -202,9 +317,34 @@
       "sha256": "6a54d38dc22f4cf91323d9e29c55b0c0544a3530c61e83434e65cbffa4caaef1"
     },
     {
+      "path": "docs/handoff/B1/B1-3/videos/cold-start/cold-1280x720-boot-fail.webm",
+      "bytes": 151639,
+      "sha256": "e6c124990ec19e3141d45ad9f7f7a833bf360027f8689505c3d697e23157efcf"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/videos/cold-start/cold-320x568-continue.webm",
+      "bytes": 200762,
+      "sha256": "84466bc3845996dfd917a25c9b8b027d1b0d887c415d3e2ad1f68ebfb3fc459e"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/videos/cold-start/cold-320x568-outside.webm",
+      "bytes": 201339,
+      "sha256": "5b849bb7625a281a09e04288d890c407c780111fcf6008a9ab31103c9027091f"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/videos/cold-start/cold-390x844-continue.webm",
+      "bytes": 345112,
+      "sha256": "881317c01b43344eba41a39de86b9f3674beaf8def7a3f8ccd5ad359436b6279"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/videos/cold-start/cold-390x844-outside.webm",
+      "bytes": 326931,
+      "sha256": "3098aa0593bc140ecf355b4c5af6ef8c038668be5c5e9a6e0a75ed2eec968f49"
+    },
+    {
       "path": "docs/handoff/REPORT_B1-3.md",
-      "bytes": 7586,
-      "sha256": "69f6145be9d89227ef262732177cb3a16910f37263c3f23f1e75a928c044a4cc"
+      "bytes": 10886,
+      "sha256": "3b67e0c29603ed0fdf53390ba7266a9917f72cce4fc0bff755114e2689912acc"
     }
   ]
 }

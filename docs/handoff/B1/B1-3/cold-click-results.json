@@ -1,0 +1,1831 @@
+{
+  "task": "P17-B1-3-cold-start",
+  "generatedAt": "2026-12-16T01:23:26+0800",
+  "commit": "bb36898f567f64e50a71af5e4acba989caff6dd0",
+  "baseline": "28244a0",
+  "shimUsed": false,
+  "injectedStateUsed": false,
+  "coldStartResults": [
+    {
+      "viewport": "320x568",
+      "kind": "outside",
+      "round": 1,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 160.0,
+      "y": 487.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null,
+      "video": "videos/cold-start/cold-320x568-outside.webm"
+    },
+    {
+      "viewport": "320x568",
+      "kind": "outside",
+      "round": 2,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 160.0,
+      "y": 487.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "outside",
+      "round": 3,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 160.0,
+      "y": 487.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "outside",
+      "round": 4,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 160.0,
+      "y": 487.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "outside",
+      "round": 5,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 160.0,
+      "y": 487.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "outside",
+      "round": 6,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 160.0,
+      "y": 487.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "outside",
+      "round": 7,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 160.0,
+      "y": 487.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "outside",
+      "round": 8,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 160.0,
+      "y": 487.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "outside",
+      "round": 9,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 160.0,
+      "y": 487.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "outside",
+      "round": 10,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 160.0,
+      "y": 487.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "continue",
+      "round": 1,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 226.0,
+      "y": 397.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null,
+      "video": "videos/cold-start/cold-320x568-continue.webm"
+    },
+    {
+      "viewport": "320x568",
+      "kind": "continue",
+      "round": 2,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 226.0,
+      "y": 397.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "continue",
+      "round": 3,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 226.0,
+      "y": 397.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "continue",
+      "round": 4,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 226.0,
+      "y": 397.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "continue",
+      "round": 5,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 226.0,
+      "y": 397.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "continue",
+      "round": 6,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 226.0,
+      "y": 397.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "continue",
+      "round": 7,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 226.0,
+      "y": 397.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "continue",
+      "round": 8,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 226.0,
+      "y": 397.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "continue",
+      "round": 9,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 226.0,
+      "y": 397.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "320x568",
+      "kind": "continue",
+      "round": 10,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 160,
+        "y": 360,
+        "w": 268,
+        "h": 36
+      },
+      "x": 226.0,
+      "y": 397.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "outside",
+      "round": 1,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 195.0,
+      "y": 763.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null,
+      "video": "videos/cold-start/cold-390x844-outside.webm"
+    },
+    {
+      "viewport": "390x844",
+      "kind": "outside",
+      "round": 2,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 195.0,
+      "y": 763.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "outside",
+      "round": 3,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 195.0,
+      "y": 763.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "outside",
+      "round": 4,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 195.0,
+      "y": 763.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "outside",
+      "round": 5,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 195.0,
+      "y": 763.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "outside",
+      "round": 6,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 195.0,
+      "y": 763.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "outside",
+      "round": 7,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 195.0,
+      "y": 763.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "outside",
+      "round": 8,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 195.0,
+      "y": 763.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "outside",
+      "round": 9,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 195.0,
+      "y": 763.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "outside",
+      "round": 10,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 195.0,
+      "y": 763.0,
+      "pointOutsideCard": true,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "continue",
+      "round": 1,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 296.0,
+      "y": 535.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null,
+      "video": "videos/cold-start/cold-390x844-continue.webm"
+    },
+    {
+      "viewport": "390x844",
+      "kind": "continue",
+      "round": 2,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 296.0,
+      "y": 535.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "continue",
+      "round": 3,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 296.0,
+      "y": 535.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "continue",
+      "round": 4,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 296.0,
+      "y": 535.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "continue",
+      "round": 5,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 296.0,
+      "y": 535.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "continue",
+      "round": 6,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 296.0,
+      "y": 535.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "continue",
+      "round": 7,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 296.0,
+      "y": 535.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "continue",
+      "round": 8,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 296.0,
+      "y": 535.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "continue",
+      "round": 9,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 296.0,
+      "y": 535.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    },
+    {
+      "viewport": "390x844",
+      "kind": "continue",
+      "round": 10,
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "storageSeededOrCleared": false,
+      "entry": "real pointer: menu 海图 -> auto story",
+      "menuButton": {
+        "x": 195,
+        "y": 571.552,
+        "w": 323.2,
+        "h": 46
+      },
+      "x": 296.0,
+      "y": 535.0,
+      "pointOutsideCard": false,
+      "closedFirstTap": true,
+      "tapDelta": 1,
+      "launchDelta": 0,
+      "backDelta": 0,
+      "selectionUnchanged": true,
+      "modeUnchanged": true,
+      "sceneAfter": "world",
+      "lastWorldAction": "story-close",
+      "before": {
+        "sel": {
+          "type": "region",
+          "id": "lagoon"
+        },
+        "mode": "story",
+        "storyHit": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        }
+      },
+      "pass": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null
+    }
+  ],
+  "blockedViewports": [
+    {
+      "viewport": "1280x720",
+      "status": "BLOCKED_EXISTING_MAIN_MENU_CRASH",
+      "freshContext": true,
+      "injectedState": false,
+      "routeShim": false,
+      "clickRoundsRun": 0,
+      "pass": false,
+      "repro": [
+        "在干净的 28244a0 或 deliver/B1-3 上启动静态服务；不需要清存档或注入任何脚本。",
+        "Chrome 全新上下文，视口设为 1280x720，打开 preview.html。",
+        "等待 3 秒；主菜单不出现，window.__game 不存在。",
+        "读取 pageerror：ReferenceError: gap is not defined at Menu._layoutShipViewer (js/menu.js:3017:35)。",
+        "对照 390x844/320x568 同分支可正常启动；B1-3 三个运行时文件均未参与该构造异常。"
+      ],
+      "httpStatus": 200,
+      "bootState": {
+        "hasGame": false,
+        "hasMenu": false,
+        "hasWorld": false,
+        "scene": null,
+        "canvas": {
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": [
+        {
+          "message": "gap is not defined",
+          "stack": "ReferenceError: gap is not defined\n    at Menu._layoutShipViewer (http://127.0.0.1:55673/js/menu.js:3017:35)\n    at Menu._layout (http://127.0.0.1:55673/js/menu.js:310:10)\n    at new Menu (http://127.0.0.1:55673/js/menu.js:248:10)\n    at new Game (http://127.0.0.1:55673/js/game.js:211:17)\n    at new LonglineGame (http://127.0.0.1:55673/js/longline.js:57:5)\n    at new WorldGame (http://127.0.0.1:55673/js/worldgame.js:14:5)\n    at http://127.0.0.1:55673/game.js:16:21"
+        }
+      ],
+      "conclusion": "main 28244a0 与 B1-3 同栈同位置；main 既有，不是 B1-3 引入，列为 B1-1/菜单 owner 依赖。",
+      "video": "videos/cold-start/cold-1280x720-boot-fail.webm"
+    }
+  ],
+  "320x568": {
+    "outsideClose": 10,
+    "outsideNoPenetration": 10,
+    "continueFirstTap": 10,
+    "outsidePass": 10,
+    "continuePass": 10,
+    "consoleErrors": 0,
+    "pageErrors": 0
+  },
+  "390x844": {
+    "outsideClose": 10,
+    "outsideNoPenetration": 10,
+    "continueFirstTap": 10,
+    "outsidePass": 10,
+    "continuePass": 10,
+    "consoleErrors": 0,
+    "pageErrors": 0
+  },
+  "pass": false
+}

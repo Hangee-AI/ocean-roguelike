@@ -1,0 +1,168 @@
+[
+  {
+    "label": "main-28244a0",
+    "viewport": "1280x720",
+    "url": "http://127.0.0.1:46813/preview.html",
+    "httpStatus": 200,
+    "injectedShim": false,
+    "storageClearedByScript": false,
+    "state": {
+      "href": "http://127.0.0.1:46813/preview.html",
+      "title": "怒潮孤帆 · 本地预览",
+      "hasGame": false,
+      "hasMenu": false,
+      "hasWorld": false,
+      "scene": null,
+      "canvas": {
+        "w": 1280,
+        "h": 720,
+        "cssW": 1280,
+        "cssH": 720
+      },
+      "fatalOverlay": null
+    },
+    "pageErrors": [
+      {
+        "message": "gap is not defined",
+        "stack": "ReferenceError: gap is not defined\n    at Menu._layoutShipViewer (http://127.0.0.1:46813/js/menu.js:3017:35)\n    at Menu._layout (http://127.0.0.1:46813/js/menu.js:310:10)\n    at new Menu (http://127.0.0.1:46813/js/menu.js:248:10)\n    at new Game (http://127.0.0.1:46813/js/game.js:211:17)\n    at new LonglineGame (http://127.0.0.1:46813/js/longline.js:57:5)\n    at new WorldGame (http://127.0.0.1:46813/js/worldgame.js:14:5)\n    at http://127.0.0.1:46813/game.js:16:21"
+      }
+    ],
+    "consoleErrors": [],
+    "screenshot": "cold-boot-main-28244a0-1280x720.png"
+  },
+  {
+    "label": "main-28244a0",
+    "viewport": "390x844",
+    "url": "http://127.0.0.1:46813/preview.html",
+    "httpStatus": 200,
+    "injectedShim": false,
+    "storageClearedByScript": false,
+    "state": {
+      "href": "http://127.0.0.1:46813/preview.html",
+      "title": "怒潮孤帆 · 本地预览",
+      "hasGame": true,
+      "hasMenu": true,
+      "hasWorld": true,
+      "scene": "menu",
+      "canvas": {
+        "w": 390,
+        "h": 844,
+        "cssW": 390,
+        "cssH": 844
+      },
+      "fatalOverlay": null
+    },
+    "pageErrors": [],
+    "consoleErrors": [],
+    "screenshot": "cold-boot-main-28244a0-390x844.png"
+  },
+  {
+    "label": "main-28244a0",
+    "viewport": "320x568",
+    "url": "http://127.0.0.1:46813/preview.html",
+    "httpStatus": 200,
+    "injectedShim": false,
+    "storageClearedByScript": false,
+    "state": {
+      "href": "http://127.0.0.1:46813/preview.html",
+      "title": "怒潮孤帆 · 本地预览",
+      "hasGame": true,
+      "hasMenu": true,
+      "hasWorld": true,
+      "scene": "menu",
+      "canvas": {
+        "w": 320,
+        "h": 568,
+        "cssW": 320,
+        "cssH": 568
+      },
+      "fatalOverlay": null
+    },
+    "pageErrors": [],
+    "consoleErrors": [],
+    "screenshot": "cold-boot-main-28244a0-320x568.png"
+  },
+  {
+    "label": "b1-3-head",
+    "viewport": "1280x720",
+    "url": "http://127.0.0.1:44129/preview.html",
+    "httpStatus": 200,
+    "injectedShim": false,
+    "storageClearedByScript": false,
+    "state": {
+      "href": "http://127.0.0.1:44129/preview.html",
+      "title": "怒潮孤帆 · 本地预览",
+      "hasGame": false,
+      "hasMenu": false,
+      "hasWorld": false,
+      "scene": null,
+      "canvas": {
+        "w": 1280,
+        "h": 720,
+        "cssW": 1280,
+        "cssH": 720
+      },
+      "fatalOverlay": null
+    },
+    "pageErrors": [
+      {
+        "message": "gap is not defined",
+        "stack": "ReferenceError: gap is not defined\n    at Menu._layoutShipViewer (http://127.0.0.1:44129/js/menu.js:3017:35)\n    at Menu._layout (http://127.0.0.1:44129/js/menu.js:310:10)\n    at new Menu (http://127.0.0.1:44129/js/menu.js:248:10)\n    at new Game (http://127.0.0.1:44129/js/game.js:211:17)\n    at new LonglineGame (http://127.0.0.1:44129/js/longline.js:57:5)\n    at new WorldGame (http://127.0.0.1:44129/js/worldgame.js:14:5)\n    at http://127.0.0.1:44129/game.js:16:21"
+      }
+    ],
+    "consoleErrors": [],
+    "screenshot": "cold-boot-b1-3-head-1280x720.png"
+  },
+  {
+    "label": "b1-3-head",
+    "viewport": "390x844",
+    "url": "http://127.0.0.1:44129/preview.html",
+    "httpStatus": 200,
+    "injectedShim": false,
+    "storageClearedByScript": false,
+    "state": {
+      "href": "http://127.0.0.1:44129/preview.html",
+      "title": "怒潮孤帆 · 本地预览",
+      "hasGame": true,
+      "hasMenu": true,
+      "hasWorld": true,
+      "scene": "menu",
+      "canvas": {
+        "w": 390,
+        "h": 844,
+        "cssW": 390,
+        "cssH": 844
+      },
+      "fatalOverlay": null
+    },
+    "pageErrors": [],
+    "consoleErrors": [],
+    "screenshot": "cold-boot-b1-3-head-390x844.png"
+  },
+  {
+    "label": "b1-3-head",
+    "viewport": "320x568",
+    "url": "http://127.0.0.1:44129/preview.html",
+    "httpStatus": 200,
+    "injectedShim": false,
+    "storageClearedByScript": false,
+    "state": {
+      "href": "http://127.0.0.1:44129/preview.html",
+      "title": "怒潮孤帆 · 本地预览",
+      "hasGame": true,
+      "hasMenu": true,
+      "hasWorld": true,
+      "scene": "menu",
+      "canvas": {
+        "w": 320,
+        "h": 568,
+        "cssW": 320,
+        "cssH": 568
+      },
+      "fatalOverlay": null
+    },
+    "pageErrors": [],
+    "consoleErrors": [],
+    "screenshot": "cold-boot-b1-3-head-320x568.png"
+  }
+]
