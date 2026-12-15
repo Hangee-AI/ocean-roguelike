@@ -1,0 +1,153 @@
+// 局外成长（§3 循环闭合）：打捞遗物 → 船坞永久改造，本地存储跨局保存
+// 数值全在 CONFIG.meta，逻辑里不出现具体数字
+import { CONFIG } from './config.js';
+import { readStored } from './storage.js';
+
+const KEY = 'nuchaogufan_meta_v1';
+const LEGACY_KEY = 'ocean_meta_v1'; // 改名前的旧键：只读迁移，保留一个版本
+const SAVE_VERSION = 1;
+
+// 船坞武器解锁节点 → 局内武器 id（出海装备只认这几件）
+const UNLOCK_WEAPON = {
+  ballistaUnlock: 'ballista',
+  lightningUnlock: 'lightning',
+  dolphinUnlock: 'dolphin',
+  tentacleUnlock: 'tentacle',
+  frostUnlock: 'frost',
+  whirlpoolUnlock: 'whirlpool',
+};
+
+export class Meta {
+  constructor() {
+    this.relics = 0;
+    // 节点随 CONFIG 船坞表自动展开，新增武器解锁无需改存档逻辑
+    this.upgrades = {};
+    for (const id of Object.keys(CONFIG.meta.upgrades)) this.upgrades[id] = 0;
+    // 出海装备：已解锁武器里挑出来的 id 列表（最多 CONFIG.buildFocus.loadoutMax 件）
+    this.loadout = [];
+    this._load();
+  }
+
+  // 读档：带版本号 + 字段校验；损坏/更新版本的档按新档处理（不半读）
+  _load() {
+    // 重新读档时要先归零，避免磁盘档被删/损坏后仍沿用内存里的旧值
+    this.relics = 0;
+    for (const id of Object.keys(this.upgrades)) this.upgrades[id] = 0;
+    this.loadout = [];
+    try {
+      const raw = readStored(KEY, LEGACY_KEY);
+      if (!raw) return;
+      const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (!d || typeof d !== 'object') return;
+      const v = d.v | 0;
+      if (v > SAVE_VERSION) return; // 未来版本：拒绝读取
+      this.relics = Math.max(0, Math.min(999999, d.relics | 0));
+      const ups = d.upgrades || {};
+      for (const id of Object.keys(this.upgrades)) {
+        const max = CONFIG.meta.upgrades[id].max;
+        this.upgrades[id] = Math.max(0, Math.min(max, ups[id] | 0));
+      }
+      // 旧船坞解锁迁移：买过已退役武器解锁的老玩家，自动补发后继武器解锁，
+      // 不退款、不报错，也不让已花掉的遗物打水漂。
+      let migrated = false;
+      if ((ups.anchorUnlock | 0) > 0 && !this.upgrades.ballistaUnlock) {
+        this.upgrades.ballistaUnlock = 1;
+        migrated = true;
+      }
+      if ((ups.thunderheadUnlock | 0) > 0 && !this.upgrades.whirlpoolUnlock) {
+        this.upgrades.whirlpoolUnlock = 1;
+        migrated = true;
+      }
+      if (migrated) this._save();
+      // 出海装备：只保留"已解锁的合法武器 id"，去重并截断上限。
+      // 老存档没有这个字段（undefined）时按"已解锁的前 N 件"补齐，避免一进局两手空空。
+      const maxN = (CONFIG.buildFocus && CONFIG.buildFocus.loadoutMax) || 2;
+      const legal = this.unlockedWeapons();
+      if (Array.isArray(d.loadout)) {
+        const seen = new Set();
+        for (const id of d.loadout) {
+          if (typeof id !== 'string' || seen.has(id) || !legal.includes(id)) continue;
+          seen.add(id);
+          this.loadout.push(id);
+          if (this.loadout.length >= maxN) break;
+        }
+      } else {
+        this.loadout = legal.slice(0, maxN);
+        this._save();
+      }
+    } catch (e) {
+      // 无存档/存档损坏：按新档处理
+    }
+  }
+
+  _save() {
+    try {
+      tt.setStorageSync(KEY, JSON.stringify({
+        v: SAVE_VERSION,
+        relics: this.relics,
+        upgrades: this.upgrades,
+        loadout: this.loadout,
+      }));
+    } catch (e) {
+      // 存储失败不影响本局
+    }
+  }
+
+  // 已解锁的武器 id（按船坞表顺序，供出海装备选择）
+  unlockedWeapons() {
+    return Object.keys(UNLOCK_WEAPON).filter((u) => this.level(u) > 0).map((u) => UNLOCK_WEAPON[u]);
+  }
+  isEquipped(id) { return this.loadout.includes(id); }
+  // 出海装备切换：已解锁才能装；装不下返回 'full'；成功返回 true/false(卸下)
+  toggleEquip(id) {
+    const maxN = (CONFIG.buildFocus && CONFIG.buildFocus.loadoutMax) || 2;
+    if (!this.unlockedWeapons().includes(id)) return 'locked';
+    if (this.loadout.includes(id)) {
+      this.loadout = this.loadout.filter((x) => x !== id);
+      this._save();
+      return false;
+    }
+    if (this.loadout.length >= maxN) return 'full';
+    this.loadout.push(id);
+    this._save();
+    return true;
+  }
+
+  get table() { return CONFIG.meta.upgrades; }
+  level(id) { return this.upgrades[id] || 0; }
+  isMax(id) { return this.level(id) >= this.table[id].max; }
+  cost(id) { return this.table[id].cost[this.level(id)]; }
+
+  buy(id) {
+    this._load(); // 多开：以磁盘最新遗物/等级为准，避免旧快照重复扣费或覆盖
+    if (this.isMax(id) || this.relics < this.cost(id)) return false;
+    this.relics -= this.cost(id);
+    this.upgrades[id]++;
+    this._save();
+    return true;
+  }
+
+  addRelics(n) {
+    this._load(); // 多开：先合并其他实例已入账的遗物，避免整档覆盖丢进度
+    this.relics += Math.max(0, Math.round(n));
+    this._save();
+  }
+
+  // 开局加成（船坞节点）
+  bonus() {
+    const t = this.table;
+    return {
+      maxHp: this.level('hull') * t.hull.per,
+      speed: this.level('sail') * t.sail.per,
+      lookout: this.level('lookout'),   // 瞭望台等级：0~3，镜头视野在 Camera 初始化时展开
+      damage: this.level('powder') * t.powder.per,
+      ballistaUnlock: this.level('ballistaUnlock') > 0,
+      lightningUnlock: this.level('lightningUnlock') > 0,
+      dolphinUnlock: this.level('dolphinUnlock') > 0,
+      tentacleUnlock: this.level('tentacleUnlock') > 0,
+      frostUnlock: this.level('frostUnlock') > 0,
+      whirlpoolUnlock: this.level('whirlpoolUnlock') > 0,
+      skin: this.level('paint'),   // 0 原木 / 1 青铜 / 2 深渊 / 3 赤金
+    };
+  }
+}

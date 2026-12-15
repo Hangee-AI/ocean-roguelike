@@ -1,0 +1,45 @@
+# 本地编辑器 / AI 工具配置
+.vscode/
+.idea/
+.trae/
+.codex/
+.cursor/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 依赖与缓存（当前游戏和联机服务均无运行时 npm 依赖）
+node_modules/
+__pycache__/
+*.py[cod]
+
+# 本地日志、截图、测试与冻结产物
+log/
+logs/
+*.log
+.shots/
+_sim/
+test-results/
+playwright-report/
+
+# 历史备份
+js.bak-*/
+*.bak
+
+# 私有配置与密钥
+.env
+.env.*
+!.env.example
+project.private.config.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# 安装包与临时导出
+*.zip
+*.apk
+*.aab
+*.ipa

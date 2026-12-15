@@ -1,0 +1,1532 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<title>怒潮孤帆 · 本地预览</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #04101a; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 10px; bottom: 6px; font: 11px monospace; color: rgba(200,230,235,.28); pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="hud">preview · 拖动=摇杆</div>
+<script>
+// 把运行时错误直接画到页面上，方便无头截图排查
+function __showErr(msg) {
+  let el = document.getElementById('__err');
+  if (!el) {
+    el = document.createElement('pre');
+    el.id = '__err';
+    el.style.cssText = 'position:fixed;left:8px;top:8px;right:8px;color:#ff9a9a;background:rgba(0,0,0,.72);font:12px monospace;padding:8px;white-space:pre-wrap;z-index:9;max-height:90%;overflow:auto';
+    document.body.appendChild(el);
+  }
+  el.textContent += msg + '\n';
+}
+window.addEventListener('error', (e) => __showErr('[error] ' + (e.message || e.type) + ' @ ' + (e.filename || '') + ':' + (e.lineno || '') + '\n' + (e.error && e.error.stack ? e.error.stack : '')));
+window.addEventListener('unhandledrejection', (e) => __showErr('[promise] ' + (e.reason && e.reason.stack ? e.reason.stack : e.reason)));
+</script>
+<script>
+// ── 抖音小游戏 tt API 的浏览器最小垫片（仅本地预览用，不进小游戏包）
+(function () {
+  const W = () => window.innerWidth;
+  const H = () => window.innerHeight;
+  const noop = () => {};
+  const touchHandlers = { start: [], move: [], end: [], cancel: [] };
+  const errorHandlers = [];
+  const hideHandlers = [];
+  const showHandlers = [];
+  window.__platformCalls = [];
+  let uid = 1;
+
+  const canvasList = [];
+  let attached = false;
+  function makeCanvas() {
+    const c = document.createElement('canvas');
+    c.width = Math.floor(W() * (window.devicePixelRatio || 1));
+    c.height = Math.floor(H() * (window.devicePixelRatio || 1));
+    c.style.width = W() + 'px';
+    c.style.height = H() + 'px';
+    // 第一次 createCanvas = 主屏画布，挂到 DOM；之后的是离屏画布
+    if (!attached) { attached = true; document.body.appendChild(c); }
+    canvasList.push(c);
+    return c;
+  }
+
+  const toTouches = (list) => list.map((t) => ({
+    identifier: t.identifier, clientX: t.clientX, clientY: t.clientY,
+    pageX: t.clientX, pageY: t.clientY,
+  }));
+
+  function emit(kind, ev) {
+    const list = kind === 'start' ? [ev] : (ev.changed || [ev]);
+    const payload = { touches: toTouches([ev]), changedTouches: toTouches(list), timeStamp: Date.now() };
+    for (const fn of touchHandlers[kind]) fn(payload);
+  }
+
+  // 预览页的 canvas CSS 必须跟随窗口：否则 resize/旋转后右侧露白（与实机同口径）
+  window.addEventListener('resize', () => {
+    for (const c of canvasList) {
+      c.style.width = W() + 'px';
+      c.style.height = H() + 'px';
+    }
+  });
+
+  window.addEventListener('pointerdown', (e) => {
+    e.identifier = uid++;
+    e.changed = [e];
+    emit('start', e);
+    e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId);
+  });
+  window.addEventListener('pointermove', (e) => { e.identifier = e.identifier || 1; e.changed = [e]; emit('move', e); });
+  window.addEventListener('pointerup', (e) => { e.changed = [e]; emit('end', e); });
+  window.addEventListener('pointercancel', (e) => { e.changed = [e]; emit('cancel', e); });
+
+  // 分辨率分级调试：?tier=low|mid|high 强制入口档位
+  try {
+    const qs = new URLSearchParams(location.search);
+    const tier = qs.get('tier');
+    if (tier === 'low' || tier === 'mid' || tier === 'high') globalThis.__RENDER_TIER = tier;
+    // 埋点调试：?tlm=http://127.0.0.1:8899/collect 指定本地收集器；?tlm=off 关闭上报
+    const tlm = qs.get('tlm');
+    if (tlm === 'off') globalThis.__TLM_OFF = true;
+    else if (tlm) globalThis.__TLM_ENDPOINT = tlm;
+    // 安全区调试：?safe=top,right,bottom,left
+    const safe = qs.get('safe');
+    if (safe) {
+      const [top, right, bottom, left] = safe.split(',').map((v) => Number(v) || 0);
+      globalThis.__SAFE_AREA = { top, right, bottom, left };
+    }
+  } catch (e) { /* ignore */ }
+
+  window.tt = {
+    getSystemInfoSync: () => ({
+      windowWidth: W(), windowHeight: H(),
+      screenWidth: W(), screenHeight: H(),
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      platform: 'devtools', model: 'preview', system: 'browser',
+    }),
+    createCanvas: makeCanvas,
+    createImage: () => new Image(),
+    onTouchStart: (fn) => touchHandlers.start.push(fn),
+    onTouchMove: (fn) => touchHandlers.move.push(fn),
+    onTouchEnd: (fn) => touchHandlers.end.push(fn),
+    onTouchCancel: (fn) => touchHandlers.cancel.push(fn),
+    onError: (fn) => errorHandlers.push(fn),
+    onHide: (fn) => hideHandlers.push(fn),
+    onShow: (fn) => showHandlers.push(fn),
+    vibrateShort: (o) => { try { window.__platformCalls.push(['vibrate', (o && o.type) || 'light']); } catch (e) {} },
+    shareAppMessage: (o) => { try { window.__platformCalls.push(['share', (o && o.channel) || 'message', (o && o.title) || '']); } catch (e) {} },
+    getGameRecorderManager: () => ({
+      _onStop: null,
+      onStop(fn) { this._onStop = fn; },
+      start(o) { window.__platformCalls.push(['recStart', (o && o.duration) || 0]); window.__recording = true; },
+      stop(o) {
+        window.__platformCalls.push(['recStop']);
+        window.__recording = false;
+        const res = { videoPath: 'mock://highlight.mp4' };
+        if (o && o.success) o.success(res);
+        if (this._onStop) setTimeout(() => this._onStop(res), 20);
+      },
+    }),
+    setStorageSync: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    getStorageSync: (k) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : ''; } catch (e) { return ''; } },
+    removeStorageSync: (k) => { try { localStorage.removeItem(k); } catch (e) {} },
+    createRewardedVideoAd: null,
+    createWebAudioContext: () => null,
+    getAudioContext: () => null,
+  };
+  window.__PREVIEW__ = { canvasList };
+  // 本地验证 tt.onError 崩溃上报 / 前后台切换
+  window.__emitTtError = (message) => errorHandlers.forEach((fn) => fn({ message, stack: 'preview-test' }));
+  window.__emitHide = () => hideHandlers.forEach((fn) => fn());
+  window.__emitShow = () => showHandlers.forEach((fn) => fn());
+})();
+</script>
+<script type="module">
+  import { game } from './game.js';
+
+  // 预览页自用调试口：正式包不加载 preview.html，因此不污染小游戏
+  window.__game = game;
+
+  // 截图用：?seed=... 在首帧烘焙前换种子（五套地图模板验收走这里，不影响正式包）
+  try {
+    const _seedQ = new URLSearchParams(location.search).get('seed');
+    if (_seedQ) game.seed = _seedQ;
+  } catch (e) { /* ignore */ }
+
+  // 调试参数：?auto=1 直接进局；&warp=30 快进 30 秒（武器/运镜/特效都能看到）
+  const q = new URLSearchParams(location.search);
+  const runAuto = () => {
+      const g = window.__game;
+      if (!g) return;
+      if (q.get('ship')) {
+        const idx = g.menu.ships.findIndex((s) => s.id === q.get('ship'));
+        if (idx >= 0) g.menu.selectedShip = idx;
+      }
+      if (q.get('coop')) {
+        const idx = g.menu.modes.findIndex((m) => m.id === 'coop');
+        if (idx >= 0) g.menu.selectedMode = idx;
+      }
+      g.startRun();
+      // 世界烘焙改为异步挂起后，sync 截图需要同步把烘焙推完再进局
+      if (!g.players || !g.players.length) {
+        for (let i = 0; i < 60 && (!g.players || !g.players.length); i++) {
+          if (g._pumpBake) g._pumpBake(200); else break;
+        }
+      }
+      g.menu.showCodex = false; // 截图时不要新手引导挡住画面
+      const z = Number(q.get('zoom') || 0);
+      if (z > 0) {
+        g.camera.zoom = z;
+        g.camera.viewW = g.viewW / z;
+        g.camera.viewH = g.viewH / z;
+      }
+      if (q.get('weapons')) {
+        const p = g.players[0];
+        for (const id of q.get('weapons').split(',')) {
+          if (p.weapons[id] === undefined) continue;
+          p.weapons[id] = 5;
+          if (id === 'broadside') p.cannon.setLevel(5);
+          else if (p[id] && p[id].setLevel) p[id].setLevel(5);
+        }
+      }
+      const warp = Number(q.get('warp') || 0);
+      for (let i = 0; i < warp * 20; i++) g.update(0.05);
+      // tp=x,y：把船传送到世界坐标（看地标/礁盘/沉船）
+      if (q.get('tp')) {
+        const [tx, ty] = q.get('tp').split(',').map(Number);
+        const s = g.players[0].ship;
+        s.x = tx; s.y = ty;
+        g.camera.x = tx - g.camera.viewW / 2;
+        g.camera.y = ty - g.camera.viewH / 2;
+        g.update(0.05);
+      }
+      // spot=...：按当前地图自动站到签名地貌旁（截图验收用，只读取地图数据）
+      if (q.get('spot')) {
+        const m = g.mapGen.map, fx = m.fx || {};
+        let p = null, offX = 0, offY = 0;
+        const spot = q.get('spot');
+        if (spot === 'garden' && fx.gardens && fx.gardens.length) p = fx.gardens[0];
+        else if (spot === 'village' && fx.village) p = fx.village;
+        else if (spot === 'wrecks' && fx.wrecks && fx.wrecks.length) p = fx.wrecks[0];
+        else if (spot === 'ice' && fx.floes && fx.floes.length) p = fx.floes[0];
+        else if (spot === 'gate' && fx.gates && fx.gates.length) p = fx.gates[0];
+        else if (spot === 'trench' && fx.trench) { p = fx.trench; offX = (fx.trench.r1 || 480) * 0.72; }
+        else if (spot === 'auto') {
+          if (fx.style === 'isles' && fx.village) p = fx.village;
+          else if (fx.style === 'abyss' && fx.wrecks && fx.wrecks.length) p = fx.wrecks[0];
+          else if (fx.style === 'strait' && fx.gates && fx.gates.length) p = fx.gates[0];
+          else if (fx.style === 'vortex' && fx.trench) { p = fx.trench; offX = fx.trench.r1 * 0.72; }
+          else if (fx.gardens && fx.gardens.length) p = fx.gardens[0];
+        }
+        if (p) {
+          const s = g.players[0].ship;
+          s.x = p.x + offX; s.y = p.y + offY;
+          g.camera.x = s.x - g.camera.viewW / 2;
+          g.camera.y = s.y - g.camera.viewH / 2;
+          g.update(0.05);
+        }
+      }
+      // demo=...：把逐图机制摆到画面里（点燃渔屋 / 撞碎冰盖 / 打捞 / 落石预警）
+      if (q.get('demo')) {
+        const m = g.mapGen.map, fx = m.fx || {};
+        const st = g._biome || (g._biome = { cracks: [], falls: [], burnFx: [], t: 0 });
+        const s = g.players[0].ship;
+        const demo = q.get('demo');
+        if (demo === 'ignite' && fx.huts && fx.huts.length) {
+          let best = fx.huts[0], bd = Infinity;
+          for (const h of fx.huts) {
+            const d = Math.hypot(h.x - s.x, h.y - s.y);
+            if (d < bd) { bd = d; best = h; }
+          }
+          best.burning = 4.2; best.burnMax = 4.2;
+          st.burnFx.push({ x: best.x, y: best.y, t: 4.2, max: 4.2, phase: 1.3 });
+          s.x = best.x - 120; s.y = best.y + 40;
+          g.camera.x = s.x - g.camera.viewW / 2;
+          g.camera.y = s.y - g.camera.viewH / 2;
+        } else if (demo === 'break') {
+          let best = null, bd = Infinity;
+          for (const rock of m.rocks) {
+            if (!rock.gate) continue;
+            const d = Math.hypot(rock.x - s.x, rock.y - s.y);
+            if (d < bd) { bd = d; best = rock; }
+          }
+          if (best) {
+            best.sunk = true;
+            st.cracks.push({ x: best.x, y: best.y, r: best.r * 2, t: 1.5, max: 1.5 });
+            s.x = best.x - 140; s.y = best.y + 30;
+            g.camera.x = s.x - g.camera.viewW / 2;
+            g.camera.y = s.y - g.camera.viewH / 2;
+          }
+        } else if (demo === 'salvage' && fx.wrecks && fx.wrecks.length) {
+          const L = fx.wrecks[0];
+          g.itemNodes.push({ x: L.x + 30, y: L.y + 20, kind: 'powder', taken: false, salvage: true });
+          s.x = L.x - 130; s.y = L.y + 40;
+          g.camera.x = s.x - g.camera.viewW / 2;
+          g.camera.y = s.y - g.camera.viewH / 2;
+        } else if (demo === 'rockfall') {
+          st.falls.push({ x: s.x + 80, y: s.y + 40, t: 2.4, max: 2.4, done: false, hit: false });
+        }
+        g.update(0.03);
+      }
+      // hud=off：验收截图时去掉 HUD，证明"单看画面就能认出地图"
+      if (q.get('hud') === 'off') {
+        if (g.hud) {
+          g.hud.renderWorld = () => {};
+          g.hud.onEvent = () => {};
+        }
+        g._drawItems = () => {};
+        if (g.input) g.input.render = () => {};
+        if (g.mode && g.mode.renderUI) g.mode.renderUI = () => {};
+      }
+      // 截图用：满包拾取提示（?bagfull=1 填满道具栏并在船边放一个补给）
+      if (q.get('bagfull')) {
+        const p = g.players[0];
+        p.items.length = 0;
+        // 多填几件，确保覆盖 CONFIG.items.maxCarry
+        p.items.push('repair', 'sail', 'powder', 'raft');
+        p._fullHintCd = 0;
+        const s = p.ship;
+        g.itemNodes.push({ x: s.x + 12, y: s.y, kind: 'repair', taken: false });
+        g._bagFullPulse = { playerId: 0, t: 0.8, max: 0.8 };
+        g.events.push({ type: 'item', x: s.x + 12, y: s.y, text: '道具栏已满 · 先用一件再拾取', playerId: 0 });
+        g.update(0.02);
+      }
+      // 截图用：关掉升级面板（warp 期间常被自动打开，会抢占 update 早退）
+      if (q.get('clear') || q.get('evolve') || q.get('ult')) {
+        for (const p of g.players) p.pendingLevels = 0;
+        if (g.levelup) g.levelup.close();
+      }
+      // 压力测试：?god=1 玩家无敌（只用于性能/边界测试，不影响正式逻辑）
+      if (q.get('god')) {
+        for (const p of g.players) { p.ship.maxHp = 999999; p.ship.hp = 999999; p.ship.invincible = 999999; }
+      }
+      // 压力测试：?stress=1000 把鱼群堆到指定数量（配 &stage=4 出精英/特殊鱼）
+      const stress = Number(q.get('stress') || 0);
+      if (stress > 0) {
+        const stage = Number(q.get('stage') || 4);
+        const fs = g.fishSchool;
+        const cx = g.players[0].ship.x, cy = g.players[0].ship.y;
+        while (fs.fishes.length < stress) {
+          const a = Math.random() * Math.PI * 2;
+          const r = Math.random() * 900;
+          fs.fishes.push(fs._makeKind(cx + Math.cos(a) * r, cy + Math.sin(a) * r, null, stage));
+        }
+      }
+      // 截图用：各鱼种 + 精英三词缀各摆一条在船周（?fishshow=1），验证剪影
+      if (q.get('fishshow')) {
+        const s = g.players[0].ship;
+        const fs = g.fishSchool;
+        const kinds = ['common', 'swift', 'armored', 'poison', 'puffer', 'eel', 'angler', 'herring', 'elite'];
+        const cols = 5, dx = 130, dy = 120;
+        const x0 = s.x - ((cols - 1) * dx) / 2, y0 = s.y - dy;
+        kinds.forEach((kind, i) => {
+          const f = fs._makeKind(
+            x0 + (i % cols) * dx, y0 + Math.floor(i / cols) * dy, kind, 4
+          );
+          f.angle = 0;
+          fs.fishes.push(f);
+        });
+        ['swift', 'shell', 'splitter'].forEach((af, i) => {
+          const f = fs._makeKind(s.x + (i - 1) * 150, y0 + dy * 2, 'elite', 4);
+          f.affix = af;
+          f.angle = 0;
+          fs.fishes.push(f);
+        });
+        g.camera.zoom = 1.7;
+        g.camera.viewW = g.viewW / 1.7;
+        g.camera.viewH = g.viewH / 1.7;
+      }
+      // 截图用：鱼种图鉴（?bestiary=1&zoom=1）——九种同屏、1:1 实机尺寸，逐条标注识别特征
+      if (q.get('bestiary')) {
+        const p = g.players[0], s = p.ship, fs = g.fishSchool;
+        fs.fishes.length = 0;
+        g.itemNodes.length = 0;
+        // 只留海面与鱼：清掉 HUD、船、武器、资源、生态，避免抢镜（仅此调试场景）
+        g.mode.renderUI = () => {};
+        g._drawItems = () => {};
+        g._renderOrbs = () => {};
+        g._renderPickupFx = () => {};
+        g._renderChest = () => {};
+        g._drawItemNodes = () => {};
+        g._renderEliteFx = () => {};
+        g._renderRocks = () => {};
+        g._renderLandmarks = () => {};
+        g._renderGulls = () => {};
+        g.seaLife.render = () => {};
+        g.shark.renderUnder = () => {};
+        g.shark.renderOver = () => {};
+        if (g.hud) { g.hud.renderWorld = () => {}; g.hud.banner = null; }
+        for (const k of Object.keys(p)) {
+          const v = p[k];
+          if (v && typeof v.render === 'function' && v !== p.ship) v.render = () => {};
+        }
+        p.ship.render = () => {};
+        const cols = 3, dx = 330, dy = 160;
+        const kinds = [
+          ['common', '游鱼', '小椭圆 · 青蓝软身 · 单眼低光', '#8fd8e8'],
+          ['swift', '梭鱼', '针形长身 · 高叉尾 · 青蓝尾迹', '#7fe6ff'],
+          ['armored', '铁甲鱼', '六边盾甲 · 黄铜包边 · 宽体', '#d8b978'],
+          ['poison', '毒刺鱼', '菱形薄身 · 毒绿背刺 · 上下浮', '#8fe06a'],
+          ['puffer', '爆裂河豚', '圆球鼓胀 · 橙红引信 · 炸圈', '#ff9a5c'],
+          ['eel', '电鳗', '蛇形分节 · 电蓝背线 · 冲刺电弧', '#9fe8ff'],
+          ['angler', '灯鮟鱇', '巨口 · 琥珀诱灯 · 蓄力红圈', '#ffce78'],
+          ['herring', '群体鲱鱼', '银蓝细梭 · 叉尾 · 群游同步', '#cfe6ee'],
+          ['elite', '精英鲈', '厚躯干棘冠 · 词缀光环', '#ffd98e'],
+        ];
+        const cx = s.x, cy = s.y;
+        const z = Number(q.get('zoom') || 1.2);
+        g.camera.zoom = z;
+        g.camera.viewW = g.viewW / z;
+        // 无头截图的实际可视高度约 640（窗口 800 的下沿是画布外），按可视区居中
+        g.camera.viewH = Math.min(g.viewH, 640) / z;
+        g.camera.x = cx - g.camera.viewW / 2;
+        g.camera.y = cy - g.camera.viewH / 2;
+        g.camera.shake = 0; g.camera.kickX = 0; g.camera.kickY = 0;
+        const labels = [];
+        kinds.forEach(([kind, name, feat, color], i) => {
+          const x = cx + ((i % cols) - 1) * dx;
+          const y = cy + (Math.floor(i / cols) - 1) * dy;
+          const f = fs._makeKind(x, y, kind, 4);
+          f.angle = 0; f.wobble = i * 1.37; f.scale = 1; f.speedK = 1;
+          if (kind === 'elite') f.affix = null;
+          if (kind === 'puffer') f.puff = 0.18;
+          if (kind === 'eel' || kind === 'swift' || kind === 'armored') { f.mode = 'dash'; f.modeT = 0.32; }
+          fs.fishes.push(f);
+          labels.push({ name, feat, x, y, r: f.radius, color });
+        });
+        window.__bestiary = labels;
+        g._runTips = [];
+      }
+      // 截图用：实战镜头下的混编鱼群（?fishmix=1）——保留船与 HUD，验证 1.75× 下是否能一眼分种
+      if (q.get('fishmix')) {
+        const p = g.players[0], s = p.ship, fs = g.fishSchool;
+        fs.fishes.length = 0;
+        g._drawItemNodes = () => {};
+        g._renderChest = () => {};
+        g.seaLife.render = () => {};
+        g.itemNodes.length = 0;
+        const kinds = ['common', 'swift', 'armored', 'poison', 'puffer', 'eel', 'angler', 'herring', 'elite'];
+        const pz = Number(q.get('zoom') || 0) || g.camera.zoom || 1.75;
+        g.camera.zoom = pz;
+        g.camera.viewW = g.viewW / pz;
+        g.camera.viewH = Math.min(g.viewH, 640) / pz;
+        g.camera.x = s.x - g.camera.viewW / 2;
+        g.camera.y = s.y - g.camera.viewH / 2;
+        // 按可视世界尺寸缩圈，移动端也不会把鱼甩出屏
+        const rx = Math.min(275, g.camera.viewW * 0.38);
+        const ry = Math.min(150, g.camera.viewH * 0.36);
+        kinds.forEach((kind, i) => {
+          const a = (i / kinds.length) * Math.PI * 2 - Math.PI / 2;
+          const f = fs._makeKind(s.x + Math.cos(a) * rx, s.y + Math.sin(a) * ry, kind, 4);
+          f.angle = a + Math.PI * 0.75; f.wobble = i * 1.37; f.scale = 1;
+          if (kind === 'elite') f.affix = null;
+          if (kind === 'puffer') f.puff = 0.55;
+          if (kind === 'eel' || kind === 'swift' || kind === 'armored') { f.mode = 'dash'; f.modeT = 0.3; }
+          if (kind === 'angler') f.lureCharge = 0.45;
+          fs.fishes.push(f);
+        });
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+      }
+      // 截图用：鲨鱼三段演出（?sharkshow=1&st=approach|charge|breach|dive）
+      if (q.get('sharkshow')) {
+        const s = g.players[0].ship, sh = g.shark;
+        const st = q.get('st') || 'breach';
+        sh.x = s.x + 150; sh.y = s.y + 30;
+        sh.tx = s.x; sh.ty = s.y;
+        sh.angle = Math.PI;
+        sh.targetId = 0;
+        sh.state = st;
+        sh.timer = st === 'approach' ? 1.2 : st === 'charge' ? 0.5 : st === 'breach' ? 0.38 : 0.2;
+        sh.breachAlpha = st === 'breach' ? 1 : 0;
+        sh.finAlpha = (st === 'breach' || st === 'dive') ? 1 : 0;
+        if (st === 'breach') sh._spawnSplash();
+        g.camera.zoom = 1.6;
+        g.camera.viewW = g.viewW / 1.6;
+        g.camera.viewH = g.viewH / 1.6;
+      }
+      // 截图用：生态元素特写（?ecoshow=kelp|wreck|buoy|coral|vent&escale=1.6&zoom=2.2）
+      if (q.get('ecoshow')) {
+        const type = q.get('ecoshow');
+        const s = g.players[0].ship;
+        const L = {
+          type, x: s.x - 110, y: s.y + 70,
+          n: 12, seed: 3.2, phase: 1.1, rot: 0.15,
+          a: 0.5, scale: Number(q.get('escale') || 1.6), idx: 0,
+        };
+        g.mapGen.map.landmarks.push(L);
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+        const z = Number(q.get('zoom') || 2.2);
+        g.camera.zoom = z;
+        g.camera.viewW = g.viewW / z;
+        g.camera.viewH = g.viewH / z;
+        g.camera.x = L.x - g.camera.viewW / 2;
+        g.camera.y = L.y - g.camera.viewH / 2;
+      }
+      // 截图用：水母特写（?jellyshow=1）
+      if (q.get('jellyshow')) {
+        const s = g.players[0].ship;
+        const js = g.seaLife.jellies;
+        js.length = 0;
+        [[-130, -70, 30, 0.4], [-40, -120, 34, 1.6], [60, -60, 26, 2.7], [140, -110, 32, 3.5]]
+          .forEach(([dx, dy, sz, ph]) => {
+            js.push({ x: s.x + dx, y: s.y + dy, phase: ph, drift: ph, size: sz });
+          });
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+        g.camera.zoom = 2.3;
+        g.camera.viewW = g.viewW / 2.3;
+        g.camera.viewH = g.viewH / 2.3;
+        g.camera.x = s.x - g.camera.viewW / 2;
+        g.camera.y = s.y - g.camera.viewH / 2;
+      }
+      // 截图用：深海巨影（?giantshow=1&gsize=150&zoom=1.5）
+      if (q.get('giantshow')) {
+        const s = g.players[0].ship;
+        g.seaLife.giant = {
+          x: s.x - 160, y: s.y - 20, vx: 24, life: 30, t: 5,
+          size: Number(q.get('gsize') || 150),
+        };
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+        const z = Number(q.get('zoom') || 1.5);
+        g.camera.zoom = z;
+        g.camera.viewW = g.viewW / z;
+        g.camera.viewH = g.viewH / z;
+        g.camera.x = s.x - g.camera.viewW / 2;
+        g.camera.y = s.y - g.camera.viewH / 2;
+      }
+      // 截图用：鱼群绕礁（?schoolshow=1&steps=50&zoom=1.6）
+      if (q.get('schoolshow')) {
+        const s = g.players[0].ship;
+        let rock = null, best = -Infinity;
+        for (const r of g.mapGen.map.rocks) {
+          if (r.tentacle) continue;
+          const d = Math.hypot(r.x - s.x, r.y - s.y);
+          if (d > 900) continue;
+          const score = r.r - d * 0.03;
+          if (score > best) { best = score; rock = r; }
+        }
+        const sch = g.seaLife.schools[0];
+        let minClear = Infinity;
+        const trail = [];
+        if (rock && sch) {
+          // 船先挪开，避免"躲船"逻辑覆盖绕礁
+          s.x = rock.x;
+          s.y = Math.min(g.mapGen.map.height - 120, rock.y + 600);
+          sch.x = rock.x - (rock.r + 150);
+          sch.y = rock.y - 6;
+          sch.angle = 0;
+          sch.speed = 80;
+          sch.wander = 0;
+          const steps = Number(q.get('steps') || 50);
+          for (let i = 0; i < steps; i++) {
+            g.update(0.05);
+            minClear = Math.min(minClear, Math.hypot(sch.x - rock.x, sch.y - rock.y) - rock.r);
+            if (i % 2 === 0) trail.push({ x: sch.x, y: sch.y });
+          }
+          for (const p of g.players) p.pendingLevels = 0;
+          if (g.levelup) g.levelup.close();
+          const z = Number(q.get('zoom') || 1.6);
+          g.camera.zoom = z;
+          g.camera.viewW = g.viewW / z;
+          g.camera.viewH = g.viewH / z;
+          g.camera.x = rock.x - g.camera.viewW / 2;
+          g.camera.y = rock.y - g.camera.viewH / 2;
+        }
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+        g.running = false;
+        g.render();
+        // 调试读数：鱼群中心与礁石边缘的最小间距（应 >= 30）
+        if (rock && sch) {
+          const tip = document.createElement('div');
+          tip.textContent = `minClear=${minClear.toFixed(1)}px rockR=${rock.r.toFixed(0)}`;
+          tip.style.cssText = 'position:fixed;left:16px;top:56px;z-index:9999;color:#ffd98e;font:bold 15px monospace;text-shadow:0 1px 3px #000;';
+          document.body.appendChild(tip);
+          // 等 still 的收尾渲染之后再叠加游动轨迹（仅调试）
+          setTimeout(() => {
+            const c = g.ctx;
+            const z = g.camera.zoom;
+            c.save();
+            c.strokeStyle = 'rgba(255,217,142,0.8)';
+            c.lineWidth = 2;
+            c.beginPath();
+            trail.forEach((p, i) => {
+              const sx = (p.x - g.camera.x) * z;
+              const sy = (p.y - g.camera.y) * z;
+              if (i === 0) c.moveTo(sx, sy); else c.lineTo(sx, sy);
+            });
+            c.stroke();
+            const last = trail[trail.length - 1];
+            if (last) {
+              c.fillStyle = '#ffd98e';
+              c.beginPath();
+              c.arc((last.x - g.camera.x) * z, (last.y - g.camera.y) * z, 4, 0, Math.PI * 2);
+              c.fill();
+            }
+            c.restore();
+          }, 900);
+        }
+      }
+      // 压力测试：?pressure=1 持续刷像素爆点 + 命中飘字（模拟满屏粒子）
+      if (q.get('pressure')) {
+        g._pressureTimer = setInterval(() => {
+          const cx = g.players[0].ship.x, cy = g.players[0].ship.y;
+          for (let i = 0; i < 4; i++) {
+            const a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 520;
+            g.fx.spawn('plasma', cx + Math.cos(a) * r, cy + Math.sin(a) * r, { scale: 0.6 });
+          }
+          for (let i = 0; i < 8; i++) {
+            g.hud.onEvent({ type: 'hit', x: cx + (Math.random() - 0.5) * 600, y: cy + (Math.random() - 0.5) * 420, damage: 20 + Math.random() * 90 });
+          }
+        }, 80);
+      }
+      // 压力测试：?autoclose=1 自动跳过升级三选一（防止暂停污染性能采样）
+      if (q.get('autoclose')) {
+        g._autoCloseTimer = setInterval(() => {
+          if (g.levelup && g.levelup.active) {
+            g.levelup.close();
+            for (const p of g.players) p.pendingLevels = 0;
+          }
+        }, 200);
+      }
+      // 性能剖面：?prof=1 打开分段耗时叠层并开始采样（自动化脚本用 __game.profStop() 取报告）
+      if (q.get('prof')) { g._showProf = true; g.profStart(); }
+      // dump=1：把地图结构写进 DOM（配合无头浏览器 --dump-dom 读取地标坐标）
+      if (q.get('dump')) {
+        const m = g.mapGen.map;
+        const info = {
+          template: m.template,
+          landmarks: (m.landmarks || []).map((l) => ({ type: l.type, x: Math.round(l.x), y: Math.round(l.y) })),
+          rocks: m.rocks.length,
+        };
+        const pre = document.createElement('pre');
+        pre.id = 'dump';
+        pre.style.cssText = 'position:fixed;left:8px;bottom:24px;color:#9fe8d8;font:11px monospace;z-index:9';
+        pre.textContent = JSON.stringify(info);
+        document.body.appendChild(pre);
+      }
+      // lm=序号：传送到第 n 个地标旁边看外观
+      if (q.get('lm')) {
+        const m = g.mapGen.map;
+        const l = (m.landmarks || [])[Number(q.get('lm')) || 0];
+        if (l) {
+          const s = g.players[0].ship;
+          s.x = l.x + 150; s.y = l.y + 130;
+          for (let i = 0; i < 3; i++) g.update(0.05);
+          // 镜头最后压到地标上，保证截到它完整的样子
+          g.camera.x = l.x - g.camera.viewW / 2 + 150;
+          g.camera.y = l.y - g.camera.viewH / 2 - 40;
+        }
+      }
+      // A/B 对照：?nopool=1 把各对象池替换为不缓存实现，用于量化池化收益
+      if (q.get('nopool')) {
+        const dead = () => ({ length: 0, push() { this.length = 0; }, pop() { return undefined; }, splice() {} });
+        g.fishSchool._free = dead();
+        for (const p of g.players) {
+          if (p.cannon) { p.cannon._bulletPool = dead(); p.cannon._flashPool = dead(); p.cannon._blastPool = dead(); }
+        }
+        g._wakePool = dead();
+        g.hud._floaterPool = dead();
+        g.fx._free = dead();
+      }
+      // 进化演出放到 warp 之后触发，否则事件在快进里播完了
+      if (q.get('evolve')) {
+        const p = g.players[0];
+        for (const id of q.get('evolve').split(',')) g._evolve(p, id);
+        const cine = q.get('cine');
+        const frames = cine ? (Number(cine) || 7) : 2;
+        for (let i = 0; i < frames; i++) {
+          g.update(0.05);
+          // 快进后可能又弹升级面板，会暂停世界导致演出时间不推进：截图前强制关掉
+          if (g.levelup && g.levelup.active) {
+            g.levelup.close();
+            for (const pl of g.players) pl.pendingLevels = 0;
+          }
+        }
+      }
+      // 截图用：开局海图引入（?intro=1&cine=帧数）；force 让同一张图也能重看
+      if (q.get('intro')) {
+        g._showRunIntro(true);
+        const frames = Number(q.get('cine') || 18);
+        for (let i = 0; i < frames; i++) {
+          g.update(0.05);
+          if (g.levelup && g.levelup.active) {
+            g.levelup.close();
+            for (const p of g.players) p.pendingLevels = 0;
+          }
+        }
+        if (q.get('still')) { g.running = false; g.render(); }
+      }
+      // 截图用：Boss 出场演出（?boss=1&bt=nest|beast&cine=帧数）
+      if (q.get('boss')) {
+        if (g.hud) g.hud.intro = null;
+        g._cine = null;
+        const anchor = g.storm
+          ? { x: g.storm.cx, y: g.storm.cy }
+          : { x: g.mapGen.map.center.x, y: g.mapGen.map.center.y };
+        if (q.get('bt')) g.boss.type = q.get('bt');
+        g.boss._events = g.events; // spawn() 直接把演出事件推进局内队列
+        g.boss.spawn(anchor);
+        if (q.get('rage')) g.boss._enrage(g.events); // 截图用：直接进二阶段暴怒演出
+        const frames = Number(q.get('cine') || 4);
+        for (let i = 0; i < frames; i++) g.update(0.05);
+        // 镜头压到上涌点，画面里同时有演出和巨兽本体
+        g.camera.x = anchor.x - g.camera.viewW / 2;
+        g.camera.y = anchor.y - g.camera.viewH / 2;
+        if (q.get('still')) { g.running = false; g.render(); }
+      }
+      // 截图用：Boss 沉没演出（?bossdead=1&bd=1.1&bt=beast）
+      if (q.get('bossdead')) {
+        const base = g.storm
+          ? { x: g.storm.cx, y: g.storm.cy }
+          : { x: g.mapGen.map.center.x, y: g.mapGen.map.center.y };
+        const anchor = { x: base.x + 320, y: base.y - 40 };
+        if (q.get('bt')) g.boss.type = q.get('bt');
+        g.boss._events = g.events;
+        g.boss.spawn(anchor);
+        g.boss.spawnT = 1;
+        g.boss._die(g.events);
+        g.boss.timer = Number(q.get('bd') || 1.1);
+        g.boss._fxFreeze = true;
+        const z = Number(q.get('zoom') || 0.85);
+        g.camera.zoom = z;
+        g.camera.viewW = g.viewW / z;
+        g.camera.viewH = g.viewH / z;
+        g.camera.x = anchor.x - g.camera.viewW / 2;
+        g.camera.y = anchor.y - g.camera.viewH / 2;
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+      }
+      // 截图用：精英入场标记（?eliteshow=1，三种词缀各来一条）
+      if (q.get('eliteshow')) {
+        const p = g.players[0];
+        ['swift', 'shell', 'splitter'].forEach((af, i) => {
+          g.hud.onEvent({ type: 'eliteSpawn', x: p.ship.x + (i - 1) * 150, y: p.ship.y + 90, affix: af });
+        });
+        g.hud.update(0.35);
+      }
+      // 截图用：指定已持有武器等级（?weapons=broadside:2,sail:1,lightning:2）
+      if (q.get('weapons')) {
+        const w = g.players[0].weapons;
+        for (const part of q.get('weapons').split(',')) {
+          const [id, lv] = part.split(':');
+          if (id && w[id] !== undefined) w[id] = Number(lv) || 0;
+        }
+      }
+      // 截图用：把升级面板重新打开；t=0 卡片 alpha 为 0，推进一点
+      if (q.get('levelup')) {
+        g._openChoices(g.players[0]);
+        if (g.levelup) g.levelup.update(0.3);
+      }
+      // 截图用：指定升级卡（?cards=mine,beacon,ballista）验证图标
+      if (q.get('cards')) {
+        const meta = {
+          mine: ['水雷', '船尾布雷，炸聚团/河豚'],
+          beacon: ['灯塔', '旋转光柱，灼烧+减速'],
+          ballista: ['船弩', '穿甲弩矢，克硬壳'],
+          whalesong: ['鲸歌', '声波环击，推鱼散阵'],
+          vortexAnchor: ['漩涡锚', '吸附聚怪，绞杀成团'],
+          lightning: ['引雷桅杆', '每 3 秒劈一个怪'],
+          compass: ['罗盘', '进化辅助被动'],
+          sail: ['风帆', '极速提升'],
+          raft: ['救生筏', '5 秒持续回血'],
+          sonar: ['声呐浮标', '12 秒探鱼'],
+          stasis: ['静滞网', '冻结鱼群'],
+          powder: ['火药桶', '8 秒增伤'],
+          vortex: ['漩涡', '卷走鱼群'],
+          horn: ['雾角', '惊散周围鱼'],
+          recon: ['海鸟侦察', '资源高亮'],
+          cloak: ['海藻斗篷', '短暂隐身'],
+          ghost: ['幽灵帆', '濒死免伤一次'],
+        };
+        const wv = g.players[0].weapons;
+        const ch = q.get('cards').split(',').map((id) => {
+          const m = meta[id] || [id, ''];
+          const lv = wv[id] | 0;
+          return {
+            id, kind: id, title: m[0], desc: m[1], evolve: false,
+            level: lv > 0 ? `Lv${lv} → Lv${lv + 1}` : '新武器',
+          };
+        });
+        g.levelup.open(ch, 0, null, g.players[0].weapons);
+        g.levelup.update(0.3);
+      }
+      // 截图用：道具点图标（?itemshow=1&zoom=1.8）
+      if (q.get('itemshow')) {
+        const kinds = ['repair', 'sail', 'powder', 'vortex', 'horn', 'recon', 'light', 'cloak', 'raft', 'sonar', 'stasis', 'ghost'];
+        const s = g.players[0].ship;
+        for (let i = 0; i < kinds.length; i++) {
+          const a = (i / kinds.length) * Math.PI * 2 - Math.PI / 2;
+          g.itemNodes.push({ x: s.x + Math.cos(a) * 135, y: s.y + Math.sin(a) * 95, kind: kinds[i], taken: false });
+        }
+        const z = Number(q.get('zoom') || 1.8);
+        g.camera.zoom = z;
+        g.camera.viewW = g.viewW / z;
+        g.camera.viewH = g.viewH / z;
+        g.camera.x = s.x - g.camera.viewW / 2;
+        g.camera.y = s.y - g.camera.viewH / 2;
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+      }
+      // 截图用：经验球（?orbshow=1&zoom=2.2）冻结吸附过程，展示拖尾
+      if (q.get('orbshow')) {
+        const s = g.players[0].ship;
+        g._orbFreeze = true;
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          const r = 52 + (i % 3) * 20;
+          const x = s.x + Math.cos(a) * r;
+          const y = s.y + Math.sin(a) * r * 0.7;
+          g.xpOrbs.push({
+            x, y, px: x + 20, py: y + 12, pull: 1,
+            value: 1 + (i % 5), t: 30, phase: i,
+          });
+        }
+        const z = Number(q.get('zoom') || 2.2);
+        g.camera.zoom = z;
+        g.camera.viewW = g.viewW / z;
+        g.camera.viewH = g.viewH / z;
+        g.camera.x = s.x - g.camera.viewW / 2;
+        g.camera.y = s.y - g.camera.viewH / 2;
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+      }
+      // 截图用：风暴缩圈/浪涌/闪电（?stormshow=1&sr=260&flash=1&bolt=1&surge=1.7）
+      if (q.get('stormshow')) {
+        const s = g.players[0].ship;
+        g.stormFired = true;
+        g.stormFrontFired = true;
+        g._stormForceR = Number(q.get('sr') || 260);
+        g.storm = { cx: s.x + 90, cy: s.y + 40, t: 40 };
+        g.mapGen.map.storm = g.storm;
+        g.storm.r = g._stormForceR;
+        g.sea.surge = Number(q.get('surge') || 1.7);
+        g._stormFxFreeze = true;
+        g._stormFx = {
+          flash: Number(q.get('flash') || 0.85),
+          next: 99,
+          bolt: Number(q.get('bolt') || 0.36),
+          boltA: Number(q.get('ba') || 2.3),
+          boltSeed: 77,
+        };
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+      }
+      // 截图用：普通鱼击杀水花（?splashshow=1&zoom=2.2）
+      if (q.get('splashshow')) {
+        const s = g.ship || g.players[0].ship;
+        g._eliteFx = [];
+        const ox = [-74, -26, 30, 76];
+        const oy = [18, -40, 34, -14];
+        for (let i = 0; i < 4; i++) {
+          g._eliteFx.push({
+            kind: 'splash',
+            x: s.x + ox[i],
+            y: s.y + oy[i],
+            t: 0.06 + i * 0.11,
+            life: 0.5,
+            seed: i * 1.7,
+          });
+        }
+        g._eliteFxFreeze = true;
+        g.camera.x = s.x - g.camera.viewW / 2;
+        g.camera.y = s.y - g.camera.viewH / 2;
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+      }
+      // 截图用：拾取飞行轨迹（?flyshow=1&ft=0.25）
+      if (q.get('flyshow')) {
+        const ft = Number(q.get('ft') || 0.25);
+        const kind = q.get('kind') || 'sonar';
+        if (!g.players[0].items.length) g.players[0].items.push(kind);
+        g._pickupFly = [{
+          sx: g.viewW / 2,
+          sy: g.viewH / 2 - 60,
+          t: ft,
+          dur: 0.55,
+          kind,
+          playerId: 0,
+          slot: 0,
+        }];
+        g._pickupFlyFreeze = true;
+        if (ft >= 0.55) g._slotFlash = { playerId: 0, idx: 0, t: Number(q.get('sf') || 0.22), max: 0.4 };
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+      }
+      // 截图用：拾取反馈（?pickupshow=1&kind=sonar&pt=0.28）
+      if (q.get('pickupshow')) {
+        const s = g.players[0].ship;
+        const kind = q.get('kind') || 'sonar';
+        const pt = Number(q.get('pt') || 0.28);
+        g._pickupFx = [{ x: s.x, y: s.y, kind, t: pt, max: 0.55 }];
+        g._pickupFreeze = true;
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+      }
+      // 截图用：海鸥诊断（?gulldebug=1 把鸥群坐标写进标题）
+      if (q.get('gulldebug')) {
+        setTimeout(() => {
+          const g = window.__game;
+          const info = (g.gulls || []).map((x) => [
+            Math.round(x.x), Math.round(x.y), x.home ? x.home.kind : 'none', x.scared > 0 ? 1 : 0,
+          ]).slice(0, 6);
+          document.title = 'G:' + JSON.stringify(info)
+            + '|cam:' + Math.round(g.camera.x) + ',' + Math.round(g.camera.y)
+            + '|ship:' + Math.round(g.players[0].ship.x) + ',' + Math.round(g.players[0].ship.y)
+            + '|vw:' + g.camera.viewW + ',' + g.camera.viewH
+            + '|item:' + ((g.itemNodes && g.itemNodes[0]) ? Math.round(g.itemNodes[0].x) + ',' + Math.round(g.itemNodes[0].y) : 'none');
+        }, 2500);
+      }
+      // 截图用：海鸥群标记补给点（?gullshow=circle 盘旋 ｜ ?gullshow=scare 惊飞）
+      if (q.get('gullshow')) {
+        const scare = q.get('gullshow') === 'scare';
+        const nodes = (g.itemNodes || []).filter((n) => !n.taken);
+        const node = nodes[0] || { x: g.mapGen.map.center.x, y: g.mapGen.map.center.y };
+        const s = g.players[0].ship;
+        s.x = node.x + (scare ? 46 : 150);
+        s.y = node.y + (scare ? 40 : 170);
+        g.camera.x = node.x - g.camera.viewW / 2;
+        g.camera.y = node.y - g.camera.viewH / 2;
+        g.gulls.length = 0;
+        for (let i = 0; i < 5; i++) {
+          g.gulls.push({
+            x: node.x + Math.cos(i * 1.26) * 70,
+            y: node.y + Math.sin(i * 1.26) * 45,
+            home: { kind: 'item', ref: node }, homeX: node.x, homeY: node.y,
+            ang: i * 1.26, rad: 56 + i * 6, orb: 0.5,
+            ph: i * 1.1, flap: 1.3, size: 6.2, dir: 1,
+            scared: 0, fx: 0, fy: 0, ripple: 0,
+          });
+        }
+        if (scare) {
+          for (const gg of g.gulls) {
+            gg.scared = 1.1;
+            gg.ripple = 0.55;
+            const a = Math.atan2(gg.y - s.y, gg.x - s.x);
+            gg.fx = Math.cos(a) * 260;
+            gg.fy = Math.sin(a) * 200 - 90;
+          }
+          for (let i = 0; i < 18; i++) g._updateGulls(0.02);
+        }
+        g._gullsFreeze = true;
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+      }
+      // 截图用：海洋雪氛围（?snowshow=1）
+      if (q.get('snowshow')) {
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+      }
+      // 截图用：宝箱开启演出（?chestshow=1&ct=0.35&zoom=2）
+      if (q.get('chestshow')) {
+        const ch = g.mapGen.map.chest;
+        const s = g.ship || g.players[0].ship;
+        s.x = ch.x + 44;
+        s.y = ch.y + 58;
+        g.camera.x = s.x - g.camera.viewW / 2;
+        g.camera.y = s.y - g.camera.viewH / 2;
+        const ctRaw = q.get('ct');
+        const ct = ctRaw == null ? 0.55 : Number(ctRaw);
+        g._chest = { fired: ct > 0, t: Math.max(0, ct), looted: false };
+        g._chestFreeze = true;
+        if (ct >= 0.42) g._chestLoot(ch);
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+      }
+      // 截图用：精英入场/击杀演出定格（?elitefx=entry|kill&ct=0.24）
+      if (q.get('elitefx')) {
+        const mode = q.get('elitefx') === 'kill' ? 'kill' : 'entry';
+        const s = g.ship || g.players[0].ship;
+        const ct = Number(q.get('ct') || (mode === 'kill' ? 0.36 : 0.24));
+        g._eliteFx = [{
+          kind: mode, x: s.x, y: s.y + 90, t: ct,
+          life: mode === 'kill' ? 1.15 : 1.0, seed: 2.3,
+        }];
+        g._eliteFxFreeze = true;
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+      }
+      // 截图用：主动大招施放瞬间（冲击圈 + 冷却 UI 进入 30s）
+      if (q.get('ult')) {
+        g._castSkill(g.players[0]);
+        for (let i = 0; i < 4; i++) g.update(0.05);
+      }
+      // 截图用：命中反馈分级（&feel=1）——轻/中/重三档飘字与火花同屏，便于对比强度
+      if (q.get('feel')) {
+        const p = g.players[0];
+        const demo = [[16, -86, 64], [42, 30, 96], [96, 78, -42]];
+        demo.forEach(([dmg, ox, oy]) => {
+          const f = g.fishSchool._makeKind(p.ship.x + ox, p.ship.y + oy, 'herring', 1);
+          f.hp = 9999;
+          g.fishSchool.fishes.push(f);
+          g.hud.onEvent({ type: 'hit', x: f.x, y: f.y, damage: dmg });
+          g._applyHitFeel({ type: 'hit', x: f.x, y: f.y, damage: dmg });
+        });
+        g.hud.update(0.05);
+      }
+      // 截图用：结算页（&result=win|lose）
+      if (q.get('result')) {
+        g._finishRun(q.get('result') === 'win');
+        // 截图用：模拟指定失败原因（&cause=puffer|angler|summon），验证结算建议卡
+        const ck = q.get('cause');
+        if (ck && g.result.stats && !g.result.stats.win) {
+          const demo = {
+            puffer: ['被河豚自爆炸沉', '河豚鼓刺后会引爆：看到它停住发亮，先横向拉开再输出。'],
+            angler: ['被灯鮟鱇拖进鱼群', '灯光是饵：别直线追，贴着礁石走，用风暴之眼切断拖拽。'],
+            summon: ['被母巢召唤物围沉', '母巢召唤物会成圈围杀：优先打本体，留大招破包围。'],
+          }[ck];
+          if (demo) {
+            g.result.stats.cause = demo[0];
+            g.result.stats.tip = demo[1];
+            g.result.stats.causeKey = ck;
+            g.result._layout();
+          }
+        }
+        for (let i = 0; i < 14; i++) g.result.update(0.05);
+      }
+      // 截图用：顺浪状态（?ride=1 强制点亮「顺浪 +26%」与借浪方向提示）
+      if (q.get('ride')) {
+        const s = g.players[0].ship;
+        s.riding = true;
+        s._rideCue = null;
+        if (g.hud) g.hud.banner = null;
+        g._runTips = [];
+      }
+      // 截图用：状态/反制反馈（?shock=1 电麻 ｜ ?pufferlock=1 河豚引信冻结 ｜ ?nestadds=1 母巢召唤物）
+      if (q.get('shock')) {
+        g.players[0].ship.shock = 0.9;
+      }
+      if (q.get('pufferlock')) {
+        const s = g.players[0].ship;
+        const f = g.fishSchool._makeKind(s.x + 92, s.y + 12, 'puffer', 4);
+        f.puff = 0;          // 鲸歌吹灭引信后的真实状态：鼓胀归零，仅剩冻结标记
+        f.fuseLock = 1.8;
+        g.fishSchool.fishes.push(f);
+      }
+      if (q.get('nestadds')) {
+        const s = g.players[0].ship;
+        for (let i = 0; i < 3; i++) {
+          const f = g.fishSchool._makeKind(s.x - 120 - i * 34, s.y - 40 + i * 40, 'herring', 4);
+          f.fromNest = true;
+          g.fishSchool.fishes.push(f);
+        }
+      }
+      // 截图用：两件可组合道具同时在槽（?comboline=1）
+      if (q.get('comboline')) {
+        const p = g.players[0];
+        p.items.length = 0;
+        p.items.push('powder', 'vortex');
+      }
+      // 截图用：靠近道具点时显示名称标签（?itemlabel=1）
+      if (q.get('itemlabel')) {
+        const s = g.players[0].ship;
+        g.itemNodes.push({ x: s.x + 95, y: s.y + 10, kind: 'sonar', taken: false });
+      }
+      // 截图用：道具组合窗口（?comboshow=1 模拟刚用过火药，槽里留着漩涡瓶）
+      if (q.get('comboshow')) {
+        const p = g.players[0];
+        p.items.length = 0;
+        p.items.push('vortex');
+        p._lastItem = { kind: 'powder', t: 3.2 };
+      }
+      // 截图用：救生筏持续回复（?raftshow=1）
+      if (q.get('raftshow')) {
+        const p = g.players[0];
+        p.buffs.raft = 8;
+        p.ship.hp = Math.max(1, p.ship.maxHp * 0.55);
+      }
+      // 截图用：精英词缀常驻标签（?elitetag=shell|swift|splitter，不弹入场横幅）
+      if (q.get('elitetag')) {
+        const s = g.players[0].ship;
+        const f = g.fishSchool._makeKind(s.x + 120, s.y + 12, 'elite', 4);
+        f.affix = q.get('elitetag');
+        g.fishSchool.fishes.push(f);
+      }
+      // 截图用：精英词缀首次提示（?affixshow=shell|swift|splitter）
+      if (q.get('affixshow')) {
+        const s = g.players[0].ship;
+        const f = g.fishSchool._makeKind(s.x + 110, s.y + 8, 'elite', 4);
+        f.affix = q.get('affixshow');
+        f.angle = 0;
+        g.fishSchool.fishes.push(f);
+        g._eliteEntry(f.x, f.y, f.affix);
+        g.hud.update(0.35); // 让横幅走过淡入，截图才看得见
+      }
+      // 截图用：巨弩穿甲反馈（?pierceshow=1 在船边触发一次 pierce 事件）
+      if (q.get('pierceshow')) {
+        const s = g.players[0].ship;
+        g.events.push({ type: 'pierce', x: s.x + 90, y: s.y + 6, playerId: 0 });
+        g.update(0.02);
+      }
+      // 截图用：鱼的状态与跳浪落点（?slowshow=1 / ?scareshow=1 / ?jumpshow=1 / ?itemcdshow=1）
+      if (q.get('slowshow') || q.get('scareshow')) {
+        const s = g.players[0].ship;
+        for (let i = 0; i < 3; i++) {
+          const f = g.fishSchool._makeKind(s.x - 110 - i * 38, s.y - 30 + i * 32, 'herring', 4);
+          if (q.get('slowshow')) f.slowT = 5;
+          if (q.get('scareshow')) f.scared = 2;
+          g.fishSchool.fishes.push(f);
+        }
+      }
+      if (q.get('jumpshow')) {
+        g.players[0].ship.airborne = 0.5;
+      }
+      if (q.get('itemcdshow')) {
+        const p = g.players[0];
+        p.items.length = 0;
+        p.items.push('repair');   // 只放一件，避免和「满」标记叠在一起看混
+        p.itemCd = 0.35;
+        p._itemDeny = 0.25;
+      }
+      // 截图用：武器开火前摇/范围脉冲/部署瞬间（?wpnstage=a|b|c&wpnzoom=1.5）
+      if (q.get('wpnstage')) {
+        const p = g.players[0], s = p.ship;
+        g._runTips = [];
+        if (g.hud) g.hud.banner = null;
+        if (g.levelup && g.levelup.active) g.levelup.close();
+        for (const pl of g.players) pl.pendingLevels = 0;
+        const z = Number(q.get('wpnzoom') || 1.5);
+        g.camera.zoom = z;
+        g.camera.viewW = g.viewW / z;
+        g.camera.viewH = g.viewH / z;
+        g.camera.x = s.x - g.camera.viewW / 2;
+        g.camera.y = s.y - g.camera.viewH / 2;
+        g.camera.shake = 0; g.camera.kickX = 0; g.camera.kickY = 0;
+        const mkFish = (x, y, kind) => {
+          const f = g.fishSchool._makeKind(x, y, kind || 'herring', 3);
+          f.hp = 9999; f.maxHp = 9999;
+          return f;
+        };
+        g.fishSchool.fishes.length = 0;
+        const stage = q.get('wpnstage');
+        // 只留本组武器，避免其它武器的常驻环/弹道盖住要看的东西
+        const only = stage === 'a' ? ['lightning', 'thunderhead']
+          : stage === 'b' ? ['frost', 'tentacle', 'beacon', 'whalesong']
+            : ['mine', 'vortexAnchor', 'ballista'];
+        for (const k of ['lightning', 'thunderhead', 'frost', 'tentacle', 'beacon', 'whalesong', 'mine', 'vortexAnchor', 'ballista', 'harpoon', 'dolphin', 'whirlpool', 'charge', 'seagull', 'lantern']) {
+          if (!only.includes(k) && p[k] && p[k].setLevel) p[k].setLevel(0);
+        }
+        if (p.harpoon) p.harpoon.spears.length = 0;
+        if (stage === 'a') {
+          g.fishSchool.fishes.push(mkFish(s.x + 150, s.y + 70), mkFish(s.x + 210, s.y - 20, 'eel'), mkFish(s.x + 95, s.y - 120));
+          const L = p.lightning;
+          L.level = 5; L.evolved = false; L.timer = 0.10; L.bolts.length = 0;
+          L.bolts.push({ x1: s.x, y1: s.y - 20, x2: s.x + 150, y2: s.y + 70, t: 0.13, seed: 3.4 });
+          const T = p.thunderhead;
+          T.level = 5; T.evolved = false; T.timer = 0.16; T.storms.length = 0; T.bolts.length = 0;
+          T.storms.push({ x: s.x + 120, y: s.y - 60, r: 120, dmg: 1, t: 2.1, tick: 0 });
+          T.bolts.push({ x1: s.x + 70, y1: s.y - 150, x2: s.x + 175, y2: s.y - 20, t: 0.11, seed: 1.7 });
+          s.angle = -0.35;
+        } else if (stage === 'b') {
+          const F = p.frost; F.level = 5; F.evolved = false; F.t = 1.2; F.tick = 0.07; F.pulse = 0.30;
+          const N = p.tentacle; N.level = 5; N.flash = 1; N.swing = 2.0;
+          const B = p.beacon; B.level = 5; B.evolved = false; B.phase = 0.7; B.pulse = 0.26;
+          const W = p.whalesong; W.level = 5; W.evolved = true; W.timer = 0.10; W.waves.length = 0;
+          W.waves.push({ x: s.x, y: s.y, r: 52, max: 210, speed: 130, dmg: 1, delay: 0, hit: new Set() });
+          W.waves.push({ x: s.x, y: s.y, r: 0, max: 210, speed: 130, dmg: 1, delay: 0.22, hit: new Set() });
+        } else if (stage === 'c') {
+          s.angle = -0.25;
+          const M = p.mine; M.level = 5; M.evolved = false; M.mines.length = 0;
+          for (let i = 0; i < 3; i++) M.mines.push({ x: s.x - 110 + i * 42, y: s.y + 90 + (i % 2) * 18, r: 62, dmg: 1, age: 0.10 + i * 0.09, arm: 0.7, t: 8, seed: i * 1.7, detonate: false, flash: 0 });
+          for (let i = 0; i < 3; i++) M.mines.push({ x: s.x + 40 + i * 46, y: s.y + 120 - (i % 2) * 24, r: 62, dmg: 1, age: 3 + i, arm: 0.7, t: 8, seed: i * 2.3, detonate: false, flash: 0 });
+          const V = p.vortexAnchor; V.level = 5; V.evolved = false; V.pools.length = 0;
+          V.pools.push({ x: s.x - 55, y: s.y - 95, r: 72, dmg: 1, t: 2.05, life: 2.2, tick: 0, seed: 0.5 });
+          V.pools.push({ x: s.x + 125, y: s.y - 70, r: 72, dmg: 1, t: 0.12, life: 2.2, tick: 0, seed: 2.2 });
+          const B = p.ballista; B.level = 5; B.evolved = true; B.recoil = 0.14; B.bolts.length = 0;
+          B.bolts.push({ x: s.x + 52, y: s.y - 20, vx: 300, vy: -40, life: 0.6, hits: 0, max: 3, dmg: 1 });
+          B.bolts.push({ x: s.x + 96, y: s.y - 42, vx: 300, vy: -70, life: 0.6, hits: 0, max: 3, dmg: 1 });
+        }
+        g.render();
+      }
+      // 性能采样：?wpnperf=1 在页面内跑常态/满载 240 帧，结果写入 #wpnperf（配合 --dump-dom）
+      if (q.get('wpnperf')) {
+        const p = g.players[0], s = p.ship, cam = g.camera;
+        cam.zoom = 1; cam.viewW = g.viewW; cam.viewH = g.viewH;
+        cam.x = s.x - cam.viewW / 2; cam.y = s.y - cam.viewH / 2; cam.shake = 0;
+        const qv = (arr, v) => { const a = arr.slice().sort((x, y) => x - y); return +a[Math.min(a.length - 1, Math.floor((a.length - 1) * v))].toFixed(3); };
+        const time = (fn, n) => {
+          const arr = [];
+          for (let i = 0; i < n; i++) { const t0 = performance.now(); fn(); arr.push(performance.now() - t0); }
+          return { p50: qv(arr, 0.5), p95: qv(arr, 0.95), p99: qv(arr, 0.99), max: +Math.max(...arr).toFixed(3) };
+        };
+        const idle = () => {
+          g.fishSchool.fishes.length = 0;
+          p.lightning.level = 5; p.lightning.timer = 2.4; p.lightning.bolts.length = 0;
+          p.thunderhead.level = 5; p.thunderhead.timer = 3.0; p.thunderhead.storms.length = 0; p.thunderhead.bolts.length = 0;
+          p.frost.level = 5; p.frost.tick = 1.2; p.frost.pulse = 0;
+          p.tentacle.level = 5; p.tentacle.flash = 0;
+          p.beacon.level = 5; p.beacon.pulse = 0;
+          p.whalesong.level = 5; p.whalesong.timer = 3.0; p.whalesong.waves.length = 0;
+          p.mine.level = 5; p.mine.mines.length = 0;
+          p.vortexAnchor.level = 5; p.vortexAnchor.pools.length = 0;
+          p.ballista.level = 5; p.ballista.recoil = 0; p.ballista.bolts.length = 0;
+        };
+        const heavy = () => {
+          g.fishSchool.fishes.length = 0;
+          const L = p.lightning; L.level = 5; L.timer = 0.10; L.bolts.length = 0;
+          for (let i = 0; i < 6; i++) L.bolts.push({ x1: s.x, y1: s.y - 20, x2: s.x + 70 + i * 18, y2: s.y - 50 + i * 22, t: 0.15, seed: i });
+          const T = p.thunderhead; T.level = 5; T.timer = 0.20; T.storms.length = 0; T.bolts.length = 0;
+          for (let i = 0; i < 2; i++) T.storms.push({ x: s.x - 60 + i * 120, y: s.y - 40, r: 120, dmg: 1, t: 1.9, tick: 0 });
+          for (let i = 0; i < 6; i++) T.bolts.push({ x1: s.x - 50 + i * 20, y1: s.y - 140, x2: s.x + 60 + i * 12, y2: s.y + 50, t: 0.1, seed: i });
+          p.frost.level = 5; p.frost.tick = 0.07; p.frost.pulse = 0.30;
+          p.tentacle.level = 5; p.tentacle.flash = 1;
+          p.beacon.level = 5; p.beacon.pulse = 0.26;
+          const W = p.whalesong; W.level = 5; W.timer = 0.10; W.waves.length = 0;
+          for (let i = 0; i < 6; i++) W.waves.push({ x: s.x, y: s.y, r: 20 + i * 26, max: 220, speed: 130, dmg: 1, delay: i % 2 ? 0.22 : 0, hit: new Set() });
+          const M = p.mine; M.level = 5; M.mines.length = 0;
+          for (let i = 0; i < 12; i++) M.mines.push({ x: s.x - 140 + i * 25, y: s.y + 45 + (i % 3) * 26, r: 62, dmg: 1, age: i < 6 ? 0.1 + i * 0.05 : 3 + i, arm: 0.7, t: 8, seed: i, detonate: false, flash: 0 });
+          const V = p.vortexAnchor; V.level = 5; V.pools.length = 0;
+          for (let i = 0; i < 6; i++) V.pools.push({ x: s.x - 120 + i * 48, y: s.y - 90 + (i % 2) * 30, r: 72, dmg: 1, t: i % 3 === 0 ? 0.12 : 2.05, life: 2.2, tick: 0, seed: i });
+          const B = p.ballista; B.level = 5; B.recoil = 0.14; B.bolts.length = 0;
+          for (let i = 0; i < 8; i++) B.bolts.push({ x: s.x + 20 + i * 22, y: s.y - 10 - i * 8, vx: 300, vy: -40, life: 0.6, hits: 0, max: 3, dmg: 1 });
+        };
+        const runAll = () => {
+          p.frost.render(g.ctx, cam); p.lightning.render(g.ctx, cam); p.harpoon.render(g.ctx, cam);
+          p.tentacle.render(g.ctx, cam); p.thunderhead.render(g.ctx, cam); p.mine.render(g.ctx, cam);
+          p.beacon.render(g.ctx, cam); p.ballista.render(g.ctx, cam); p.whalesong.render(g.ctx, cam);
+          p.vortexAnchor.render(g.ctx, cam);
+        };
+        idle(); const idleMs = time(runAll, 240);
+        heavy(); const heavyMs = time(runAll, 240);
+        heavy();
+        const per = {
+          lightning: time(() => p.lightning.render(g.ctx, cam), 240),
+          thunderhead: time(() => p.thunderhead.render(g.ctx, cam), 240),
+          frost: time(() => p.frost.render(g.ctx, cam), 240),
+          tentacle: time(() => p.tentacle.render(g.ctx, cam), 240),
+          beacon: time(() => p.beacon.render(g.ctx, cam), 240),
+          whalesong: time(() => p.whalesong.render(g.ctx, cam), 240),
+          mine: time(() => p.mine.render(g.ctx, cam), 240),
+          vortexAnchor: time(() => p.vortexAnchor.render(g.ctx, cam), 240),
+          ballista: time(() => p.ballista.render(g.ctx, cam), 240),
+        };
+        const result = { idleMs, heavyMs, per, counts: { mines: p.mine.mines.length, pools: p.vortexAnchor.pools.length, bolts: p.ballista.bolts.length, waves: p.whalesong.waves.length } };
+        window.__wpnperf = result;
+        const pre = document.createElement('pre');
+        pre.id = 'wpnperf';
+        pre.textContent = JSON.stringify(result);
+        pre.style.cssText = 'position:fixed;left:8px;bottom:8px;color:#9fe8d8;font:10px monospace;z-index:9';
+        document.body.appendChild(pre);
+      }
+      // 性能采样：?fishperf=1 只测鱼群渲染（60 条混编、240 帧）
+      if (q.get('fishperf')) {
+        const fs = g.fishSchool, s = g.players[0].ship, cam = g.camera;
+        cam.zoom = 1; cam.viewW = g.viewW; cam.viewH = g.viewH;
+        cam.x = s.x - cam.viewW / 2; cam.y = s.y - cam.viewH / 2; cam.shake = 0;
+        // 与实际游戏一致：低分辨率世界层 + 每帧 clear，而不是直接压主画布
+        const rctx = (g.renderScale < 1 && g.worldCtx) ? g.worldCtx : g.ctx;
+        const rw = rctx.canvas.width, rh = rctx.canvas.height;
+        const clearFrame = () => {
+          rctx.setTransform(1, 0, 0, 1, 0, 0);
+          rctx.clearRect(0, 0, rw, rh);
+          if (rctx !== g.ctx) rctx.setTransform(g.worldDpr, 0, 0, g.worldDpr, 0, 0);
+        };
+        const kinds = ['common', 'swift', 'armored', 'poison', 'puffer', 'eel', 'angler', 'herring', 'elite'];
+        fs.fishes.length = 0;
+        for (let i = 0; i < 60; i++) {
+          const a = Math.random() * Math.PI * 2, rr = 40 + Math.random() * 330;
+          const f = fs._makeKind(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr * 0.6, kinds[i % kinds.length], 4);
+          f.angle = a; f.scale = 1; f.wobble = i * 0.7;
+          if (f.kind === 'puffer') f.puff = 0.35;
+          if (i % 7 === 0) f.mode = 'dash';
+          fs.fishes.push(f);
+        }
+        const measure = (n) => {
+          const raw = [];
+          for (let i = 0; i < n; i++) {
+            clearFrame();
+            const t0 = performance.now();
+            fs.render(rctx, cam, g.sea, g.images);
+            // 强制同步：SwiftShader 会周期性攒批刷新，不强制的话耗时会堆到随机某一帧
+            rctx.getImageData(0, 0, 1, 1);
+            raw.push(performance.now() - t0);
+          }
+          const arr = raw.slice().sort((x, y) => x - y);
+          const at = (v) => +arr[Math.min(arr.length - 1, Math.floor((arr.length - 1) * v))].toFixed(3);
+          const max = Math.max(...raw);
+          return {
+            p50: at(0.5), p95: at(0.95), p99: at(0.99), max: +max.toFixed(3),
+            maxAt: raw.indexOf(max), first: raw.slice(0, 3).map((v) => +v.toFixed(2)),
+          };
+        };
+        // 先空跑 20 帧吸收建 60 条鱼带来的分配/GC 与首帧缓存
+        measure(20);
+        // 正式进局已在 startRun 调过 prewarm；这里两遍都应是稳态
+        const mixed1 = { n: fs.fishes.length, ...measure(240) };
+        const mixed2 = { n: fs.fishes.length, ...measure(240) };
+        // 分鱼种定位：每类 60 条，先空跑 15 帧吸收建对象/GC，再测 120 帧
+        const perKind = {};
+        for (const kk of kinds) {
+          fs.fishes.length = 0;
+          for (let i = 0; i < 60; i++) {
+            const a = Math.random() * Math.PI * 2, rr = 40 + Math.random() * 330;
+            const f = fs._makeKind(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr * 0.6, kk, 4);
+            f.angle = a; f.scale = 1; f.wobble = i * 0.7;
+            if (kk === 'puffer') f.puff = 0.35;
+            if (i % 7 === 0) f.mode = 'dash';
+            fs.fishes.push(f);
+          }
+          measure(15);
+          perKind[kk] = measure(120);
+        }
+        // 空列表对照：它的 max 若同样出现大尖峰，说明尖峰来自测量环境（GC/调度），不是鱼种路径
+        const keep = fs.fishes;
+        fs.fishes = [];
+        const empty = measure(240);
+        fs.fishes = keep;
+        // 基线：60 条全游鱼（精灵路径），用于看鱼种绘制成本增量
+        fs.fishes.length = 0;
+        for (let i = 0; i < 60; i++) {
+          const a = Math.random() * Math.PI * 2, rr = 40 + Math.random() * 330;
+          const f = fs._makeKind(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr * 0.6, 'common', 4);
+          f.angle = a; f.scale = 1; f.wobble = i * 0.7;
+          fs.fishes.push(f);
+        }
+        const common = { n: fs.fishes.length, ...measure(240) };
+        window.__fishperf = { mixed1, mixed2, empty, common, perKind, prewarmed: !!fs._prewarmed };
+        g.render();
+      }
+      // still=1：停住主循环，只画一帧给无头浏览器截图（页面彻底空闲，截图不会挂）
+      if (q.get('still')) {
+        g.running = false;
+        g.lastTs = 0;
+        // 截图用：三档命中特效对照（?fxtest=1&artfx=0 旧粒子 / artfx=1 新序列帧）
+        // 截图用：战斗特效四联（?fxshot=hit|fire|sink|ult，可配 fxzoom）
+        if (q.get('fxshot')) {
+          const p = g.players[0], s = p.ship, cam = g.camera;
+          if (g.levelup && g.levelup.active) g.levelup.close();
+          for (const pl of g.players) pl.pendingLevels = 0;
+          if (g.hud) { g.hud.banner = null; g.hud.castFx = 0; }
+          g._runTips = [];
+          cam.zoom = Number(q.get('fxzoom') || 1);
+          cam.viewW = g.viewW / cam.zoom;
+          cam.viewH = g.viewH / cam.zoom;
+          cam.x = s.x - cam.viewW / 2;
+          cam.y = s.y - cam.viewH / 2;
+          cam.shake = 0; cam.kickX = 0; cam.kickY = 0;
+          g.vfx.clear(); g.fx.clear();
+          s.angle = -0.18;
+          const mode = q.get('fxshot');
+          if (mode === 'hit') {
+            s.angle = 0.25;
+            // 两次不同方向/阶段的命中：水花弧线、泡沫环、木屑、鳞片、血雾都能看到
+            g.vfx.hit({ type: 'kill', x: s.x + 76, y: s.y - 26, src: 'cannon', kind: 'common' }, 2, -0.55);
+            g.vfx.hit({ type: 'hit', x: s.x - 66, y: s.y + 38, src: 'cannon', kind: 'common', damage: 40 }, 1, 2.2);
+            g.vfx.update(0.16); g.fx.update(0.16);
+          } else if (mode === 'fire') {
+            s.angle = -0.12;
+            const c = p.cannon;
+            c.flashes.length = 0;
+            c.bullets.length = 0;
+            const mt = 0.08;
+            for (const side of [-1, 1]) {
+              const a = s.angle + side * Math.PI / 2;
+              c.flashes.push({ x: s.x + Math.cos(a) * 34, y: s.y + Math.sin(a) * 34, angle: a, t: mt });
+              c.bullets.push({ x: s.x + Math.cos(a) * 66, y: s.y + Math.sin(a) * 66, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, life: 0.6, damage: 1 });
+            }
+            s.recoil = 1;
+            g.vfx.fire(s.x, s.y, s.angle, {});
+            g.vfx.update(0.24); g.fx.update(0.24);
+          } else if (mode === 'sink') {
+            const wx = s.x, wy = s.y, wa = 0.18;
+            s.x = -99999; s.y = -99999;
+            g.vfx.sink(wx, wy, wa, 1.6);
+            g.vfx.update(0.45); g.fx.update(0.45);
+            cam.x = wx - cam.viewW / 2;
+            cam.y = wy - cam.viewH / 2;
+          } else if (mode === 'ult') {
+            g.vfx.ultBurst(s.x, s.y, 240);
+            cam.punch(0.045);
+            if (g.hud) g.hud.castFx = 0.34;
+            g.vfx.update(0.20); g.fx.update(0.20);
+          }
+        }
+        if (q.get('fxtest')) {
+          const keys = ['fxHit1', 'fxHit2', 'fxHit3'];
+          const srcs = ['assets/sprites/fx_hit_1.png', 'assets/sprites/fx_hit_2.png', 'assets/sprites/fx_hit_3.png'];
+          const cfgs = {
+            fxHit1: { cols: 3, frames: 12, fps: 30, maxFrames: 12, scale: 0.78 },
+            fxHit2: { cols: 5, frames: 25, fps: 30, maxFrames: 12, scale: 0.5 },
+            fxHit3: { cols: 7, frames: 49, fps: 30, maxFrames: 20, scale: 0.82 },
+          };
+          const useArt = q.get('artfx') !== '0';
+          // 无头截图在 load 后立刻取帧：把序列帧塞进 DOM 让 load 等图片，再用 DOM 图直绘
+          const dom = srcs.map((s) => {
+            const im = document.createElement('img');
+            im.src = s;
+            im.style.cssText = 'position:fixed;left:0;top:0;width:4px;height:4px;opacity:0;pointer-events:none';
+            document.body.appendChild(im);
+            return im;
+          });
+          let done = false;
+          const stage = () => {
+            if (done) return;
+            done = true;
+            const cam = g.camera, vw = cam.viewW || g.viewW, vh = cam.viewH || g.viewH;
+            const cx = cam.x + vw / 2, cy = cam.y + vh * 0.46;
+            g.vfx.clear(); g.fx.clear();
+            const xs = [cx - vw * 0.27, cx, cx + vw * 0.27];
+            const dmg = [18, 45, 90], names = ['轻击 <30', '中击 30-69', '重击 ≥70'];
+            for (let i = 0; i < 3; i++) {
+              if (useArt) {
+                g.fx.spawnSheet(dom[i], cfgs[keys[i]], xs[i], cy, { angle: i >= 2 ? 0 : -Math.PI / 2 });
+              } else {
+                g.vfx.hit({ type: 'hit', x: xs[i], y: cy, damage: dmg[i], src: 'cannon', kind: 'common' }, i, -Math.PI / 2);
+              }
+            }
+            // 推进到爆发峰值后再冻结：序列帧 30fps，0.12s ≈ 第 4 帧
+            g.vfx.update(0.12); g.fx.update(0.12);
+            g.render();
+            // 画布标注：档位 / 来源（截图即留证）
+            const c = g.ctx, z = cam.zoom || 1;
+            c.save();
+            c.textAlign = 'center';
+            for (let i = 0; i < 3; i++) {
+              const sx = (xs[i] - cam.x) * z, sy = (cy - cam.y) * z;
+              c.font = 'bold 17px "Microsoft YaHei",sans-serif';
+              c.fillStyle = '#ffd88a';
+              c.fillText(names[i], sx, sy - 84);
+              c.font = '13px "Microsoft YaHei",sans-serif';
+              c.fillStyle = useArt ? '#9fe8ff' : '#c8d8d8';
+              c.fillText(useArt ? '成品序列帧（VFX Workshop）' : '旧版粒子拼装', sx, sy - 64);
+            }
+            c.fillStyle = 'rgba(4,12,14,0.84)';
+            c.fillRect(24, 18, 620, 40);
+            c.strokeStyle = '#2a6a6a'; c.lineWidth = 1;
+            c.strokeRect(24.5, 18.5, 620, 40);
+            c.textAlign = 'left';
+            c.fillStyle = '#9fe8d8';
+            c.font = 'bold 18px "Microsoft YaHei",sans-serif';
+            c.fillText(useArt ? '命中特效 · 新成品序列帧（轻/中/重）' : '命中特效 · 旧版粒子拼装（基线）', 42, 44);
+            c.restore();
+          };
+          if (!useArt || dom.every((im) => im.complete && im.naturalWidth > 0)) stage();
+          else {
+            window.addEventListener('load', stage);
+            setTimeout(stage, 6000); // 兜底
+          }
+        }
+        if (!q.get('fxtest')) g.render();
+        // 性能读数直接画到画布上：无头一次性截图即可留证（不依赖 stdout）
+        if (window.__wpnperf) {
+          const r = window.__wpnperf, pf = r.per;
+          const lines = [
+            `render idle  p50 ${r.idleMs.p50}ms  p99 ${r.idleMs.p99}ms  max ${r.idleMs.max}ms`,
+            `render heavy p50 ${r.heavyMs.p50}ms  p99 ${r.heavyMs.p99}ms  max ${r.heavyMs.max}ms`,
+            `lightning ${pf.lightning.p50}/${pf.lightning.p99}   thunderhead ${pf.thunderhead.p50}/${pf.thunderhead.p99}`,
+            `frost ${pf.frost.p50}/${pf.frost.p99}   tentacle ${pf.tentacle.p50}/${pf.tentacle.p99}   beacon ${pf.beacon.p50}/${pf.beacon.p99}`,
+            `whale ${pf.whalesong.p50}/${pf.whalesong.p99}   mine ${pf.mine.p50}/${pf.mine.p99}   vortex ${pf.vortexAnchor.p50}/${pf.vortexAnchor.p99}   ballista ${pf.ballista.p50}/${pf.ballista.p99}`,
+          ];
+          g.ctx.save();
+          g.ctx.fillStyle = 'rgba(4,12,14,0.86)';
+          g.ctx.fillRect(16, 16, Math.min(720, g.viewW - 32), 30 + lines.length * 24);
+          g.ctx.strokeStyle = '#2a6a6a';
+          g.ctx.lineWidth = 1;
+          g.ctx.strokeRect(16.5, 16.5, Math.min(720, g.viewW - 32), 30 + lines.length * 24);
+          g.ctx.fillStyle = '#9fe8d8';
+          g.ctx.font = 'bold 15px monospace';
+          lines.forEach((t, i) => g.ctx.fillText(t, 30, 42 + i * 24));
+          g.ctx.restore();
+        }
+        // 鱼种图鉴标注：名称 + 一句话识别特征（画在最终一帧上，截图即留证）
+        if (window.__bestiary && !q.get('nolabels')) {
+          const c = g.ctx, z = g.camera.zoom;
+          c.save();
+          c.textBaseline = 'top';
+          c.fillStyle = 'rgba(4,12,14,0.84)';
+          c.fillRect(24, 18, 560, 46);
+          c.strokeStyle = '#2a6a6a'; c.lineWidth = 1;
+          c.strokeRect(24.5, 18.5, 560, 46);
+          c.fillStyle = '#9fe8d8';
+          c.font = 'bold 19px "Microsoft YaHei",sans-serif';
+          c.fillText('敌鱼识别图鉴 · 同屏 9 种 · 近实机尺寸 1.2×（正式镜头 1.75×）', 42, 30);
+          for (const L of window.__bestiary) {
+            const sx = (L.x - g.camera.x) * z, sy = (L.y - g.camera.y) * z;
+            const ty = sy + L.r * 2.6 * z + 8;
+            c.strokeStyle = L.color; c.globalAlpha = 0.55; c.lineWidth = 1.2;
+            c.beginPath(); c.moveTo(sx, sy + L.r * 2.1 * z); c.lineTo(sx, ty - 4); c.stroke();
+            c.globalAlpha = 1;
+            c.font = 'bold 15px "Microsoft YaHei",sans-serif';
+            const nameW = c.measureText(L.name).width;
+            c.font = '12px "Microsoft YaHei",sans-serif';
+            const featW = c.measureText(L.feat).width;
+            const w = Math.max(nameW, featW) + 22;
+            c.fillStyle = 'rgba(4,12,14,0.82)';
+            c.fillRect(sx - w / 2, ty, w, 40);
+            c.strokeStyle = L.color; c.strokeRect(sx - w / 2 + 0.5, ty + 0.5, w - 1, 39);
+            c.font = 'bold 15px "Microsoft YaHei",sans-serif';
+            c.fillStyle = L.color;
+            c.fillText(L.name, sx - nameW / 2, ty + 4);
+            c.font = '12px "Microsoft YaHei",sans-serif';
+            c.fillStyle = '#d6eef0';
+            c.fillText(L.feat, sx - featW / 2, ty + 22);
+          }
+          c.restore();
+        }
+        // 鱼群渲染耗时（同一帧画布留证）
+        if (window.__fishperf) {
+          const r = window.__fishperf;
+          const worst = Object.entries(r.perKind)
+            .sort((a, b) => b[1].max - a[1].max).slice(0, 3)
+            .map(([k, v]) => `${k} ${v.max}/${v.p99}`).join('  ');
+          const lines = [
+            `mixed pass1  p50 ${r.mixed1.p50}  p95 ${r.mixed1.p95}  p99 ${r.mixed1.p99}  max ${r.mixed1.max}ms @${r.mixed1.maxAt}`,
+            `mixed pass2  p50 ${r.mixed2.p50}  p95 ${r.mixed2.p95}  p99 ${r.mixed2.p99}  max ${r.mixed2.max}ms @${r.mixed2.maxAt}`,
+            `empty ctrl   p50 ${r.empty.p50}  p99 ${r.empty.p99}  max ${r.empty.max}ms  (无鱼，仅环境对照)`,
+            `common-only  p50 ${r.common.p50}  p99 ${r.common.p99}  max ${r.common.max}ms`,
+            `per-kind max/p99: ${worst}`,
+            `n=60 · 240 帧 × 2 · prewarm=${r.prewarmed} · scale=${g.renderScale} · 无头 SwiftShader`,
+          ];
+          const vh = Math.min(g.viewH, 640);
+          g.ctx.save();
+          g.ctx.fillStyle = 'rgba(4,12,14,0.9)';
+          g.ctx.fillRect(16, vh - 156, Math.min(1180, g.viewW - 32), 140);
+          g.ctx.strokeStyle = '#2a6a6a';
+          g.ctx.lineWidth = 1;
+          g.ctx.strokeRect(16.5, vh - 156, Math.min(1180, g.viewW - 32), 140);
+          g.ctx.fillStyle = '#9fe8d8';
+          g.ctx.font = 'bold 13px monospace';
+          lines.forEach((t, i) => g.ctx.fillText(t, 30, vh - 138 + i * 21));
+          g.ctx.restore();
+        }
+      }
+  };
+  if (q.get('auto')) {
+    // sync=1：模块内同步进局（无头 --screenshot 在 load 后立即取帧时用）
+    if (q.get('sync')) runAuto();
+    else setTimeout(runAuto, 700);
+  }
+  // 截图用：直接打开图鉴某页（?codex=1&tab=0..4）
+  if (q.get('codex')) {
+    setTimeout(() => {
+      const g = window.__game;
+      if (!g) return;
+      g.menu.showCodex = true;
+      g.menu.codexTab = Number(q.get('tab') || 0);
+      if (q.get('still')) setTimeout(() => { g.running = false; g.render(); }, 400);
+    }, 500);
+  }
+  // 截图用：直接打开联机大厅（&netoffline=1 模拟连不上，验证灰显降级）
+  if (q.get('lobby')) {
+    setTimeout(() => {
+      const g = window.__game;
+      if (!g) return;
+      g.menu._openLobby();
+      // 截图用：自动建房看房间页（?lobby=1&room=pvp）
+      if (q.get('room')) setTimeout(() => g.menu.net && g.menu.net.createRoom(q.get('room')), 1200);
+      if (q.get('netoffline')) {
+        g.menu.netState = 'offline';
+        g.menu.netError = '联机服未连接，本地模式不受影响';
+      }
+      if (q.get('still')) setTimeout(() => { g.running = false; g.render(); }, 500);
+    }, 500);
+  }
+</script>
+</body>
+</html>

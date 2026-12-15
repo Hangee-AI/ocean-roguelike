@@ -1,0 +1,305 @@
+// 图片资源注册表：tt.createImage 异步加载，未就绪时 UI 自动退回简笔图标
+// 只在启动时创建一次，不参与每帧纹理上传
+// 首屏只加载主视觉与局内精灵；卡面图标延迟到首次使用（图鉴/升级/HUD）再加载
+const SPRITES = {
+  ship: 'assets/sprites/ship.png',
+  fish: 'assets/sprites/fish.png',
+  shark: 'assets/sprites/shark.png',
+  // 三船型分层船体：Meowa 成品贴图，帆/索具/撞角/尾灯由代码矢量层叠加
+  shipMainHull: 'assets/sprites/ship_main_hull.png',
+  shipRamHull: 'assets/sprites/ship_ram_hull.png',
+  shipLanternHull: 'assets/sprites/ship_lantern_hull.png',
+  // 成品美术（Meowa 生成）：玩家船与三种代表敌鱼
+  shipArt: 'assets/sprites/ship_art.png',
+  shipArtLit: 'assets/sprites/ship_art_lit.png',
+  // 海床手绘沙地纹理（可平铺，仅取亮度叠进海床烘焙，不占 alpha）
+  sandTex: 'assets/tex/sand_ground.jpg',
+  // 渔村高脚屋（Meowa 成品，透明底；代码叠加浮动/暖灯/燃烧）
+  hut: 'assets/sprites/hut_stilt.png',
+  netRack: 'assets/sprites/net_rack.png',
+  // 渔村小木船（Meowa 成品，透明底；代码叠加船尾灯）
+  boatRow: 'assets/sprites/boat_row.png',
+  // 沉船残骸（Meowa 成品，透明底；代码叠加浮动/水线泡沫）
+  wreck: 'assets/sprites/wreck.png',
+  // 灯塔塔身（Meowa 成品，透明底；旋转光柱与灯芯呼吸由代码绘制）
+  lighthouse: 'assets/sprites/lighthouse.png',
+  // 海藻丛（Meowa 成品，透明底；代码叠加整体摇曳与根部投影）
+  kelp: 'assets/sprites/kelp.png',
+  fishBarracuda: 'assets/sprites/fish_barracuda.png',
+  fishPuffer: 'assets/sprites/fish_puffer.png',
+  fishAngler: 'assets/sprites/fish_angler.png',
+  // 九种敌鱼各自的成品剪影（Meowa 生成，透明底；朝向统一为 +x）
+  fishCommon: 'assets/sprites/fish_common.png',
+  fishArmored: 'assets/sprites/fish_armored.png',
+  fishPoison: 'assets/sprites/fish_poison.png',
+  fishEel: 'assets/sprites/fish_eel.png',
+  fishHerring: 'assets/sprites/fish_herring.png',
+  fishElite: 'assets/sprites/fish_elite.png',
+  // 局内事件场景物件（Meowa 成品，透明底；海浪底座自带对比度）
+  eventChest: 'assets/sprites/event_chest.png',
+  eventAltar: 'assets/sprites/event_altar.png',
+  eventMerchant: 'assets/sprites/event_merchant.png',
+  eventStormEye: 'assets/sprites/event_stormEye.png',
+  eventSurvivor: 'assets/sprites/event_survivor.png',
+};
+
+// 非战斗重图：图鉴立绘 / 五区 BOSS 特写 / 挑战封面。启动不加载，菜单空闲期分批预热；
+// 首次使用时 get() 兜底触发单张加载，避免开局把解码成本压在首帧。
+const LAZY_SPRITES = new Set([
+  'fishCommonArt', 'fishSwiftArt', 'fishArmoredArt', 'fishPoisonArt', 'fishPufferArt',
+  'fishEelArt', 'fishAnglerArt', 'fishHerringArt', 'fishEliteArt',
+  'bossReefClose', 'bossIceClose', 'bossVillageClose', 'bossGraveyardClose', 'bossTrenchClose',
+  'bossBeast', 'bossNest', 'coverNoSupply', 'coverBareHull',
+  'coverStory', 'coverCoop', 'coverEndless',
+]);
+
+const ICONS = {
+  broadside: 'assets/icons/broadside.png',
+  anchor: 'assets/icons/anchor.png',
+  sail: 'assets/icons/sail.png',
+  // 武器卡面（Meowa 生成素材；未就绪时 levelup 自动退回矢量图标）
+  lightning: 'assets/icons/lightning.png',
+  harpoon: 'assets/icons/harpoon.png',
+  lantern: 'assets/icons/lantern.png',
+  dolphin: 'assets/icons/dolphin.png',
+  whirlpool: 'assets/icons/whirlpool.png',
+  charge: 'assets/icons/charge.png',
+  thunderhead: 'assets/icons/thunderhead.png',
+  seagull: 'assets/icons/seagull.png',
+  tentacle: 'assets/icons/tentacle.png',
+  frost: 'assets/icons/frost.png',
+  // 第二批武器卡面（内容扩充：水雷/信标/弩炮/鲸歌/漩涡锚）
+  mine: 'assets/icons/mine.png',
+  beacon: 'assets/icons/beacon.png',
+  ballista: 'assets/icons/ballista.png',
+  whalesong: 'assets/icons/whalesong.png',
+  vortexAnchor: 'assets/icons/vortexAnchor.png',
+  // 第二批道具卡面（救生筏/声呐浮标/静滞网）
+  raft: 'assets/icons/raft.png',
+  sonar: 'assets/icons/sonar.png',
+  stasis: 'assets/icons/stasis.png',
+  // 其余道具卡面（火药桶/漩涡/雾角/侦察/斗篷/幽灵帆）与灯塔复用 lantern
+  powder: 'assets/icons/powder.png',
+  vortex: 'assets/icons/vortex.png',
+  horn: 'assets/icons/horn.png',
+  recon: 'assets/icons/recon.png',
+  cloak: 'assets/icons/cloak.png',
+  ghost: 'assets/icons/ghost.png',
+  // 雾中灯塔没有独立卡面，复用灯塔图标（此前漏配导致图鉴里出现占位菱形）
+  light: 'assets/icons/lantern.png',
+  // 被动卡面
+  compass: 'assets/icons/compass.png',
+  ram: 'assets/icons/ram.png',
+  net: 'assets/icons/net.png',
+  school: 'assets/icons/school.png',
+  tide: 'assets/icons/tide.png',
+  keel: 'assets/icons/keel.png',
+  loader: 'assets/icons/loader.png',
+  draught: 'assets/icons/draught.png',
+  repair: 'assets/icons/repair.png',
+  evolve: 'assets/icons/evolve.png',
+  // 进化形态卡面：evo_<原武器 id>，与原武器共用同一套视角/描边/光照
+  evo_broadside: 'assets/icons/evo_broadside.png',
+  evo_lightning: 'assets/icons/evo_lightning.png',
+  evo_harpoon: 'assets/icons/evo_harpoon.png',
+  evo_lantern: 'assets/icons/evo_lantern.png',
+  evo_dolphin: 'assets/icons/evo_dolphin.png',
+  evo_seagull: 'assets/icons/evo_seagull.png',
+  evo_whirlpool: 'assets/icons/evo_whirlpool.png',
+  evo_thunderhead: 'assets/icons/evo_thunderhead.png',
+  evo_charge: 'assets/icons/evo_charge.png',
+  evo_frost: 'assets/icons/evo_frost.png',
+  evo_tentacle: 'assets/icons/evo_tentacle.png',
+  evo_mine: 'assets/icons/evo_mine.png',
+  evo_beacon: 'assets/icons/evo_beacon.png',
+  evo_ballista: 'assets/icons/evo_ballista.png',
+  evo_whalesong: 'assets/icons/evo_whalesong.png',
+  evo_vortexAnchor: 'assets/icons/evo_vortexAnchor.png',
+  evacuate: 'assets/icons/evacuate.png',
+  // 图鉴立绘（Meowa 生成）：5 海域终局 BOSS + 5 张海图场景
+  bossReef: 'assets/codex/boss_reef.png',
+  bossIce: 'assets/codex/boss_ice.png',
+  bossVillage: 'assets/codex/boss_village.png',
+  bossGraveyard: 'assets/codex/boss_graveyard.png',
+  bossTrench: 'assets/codex/boss_trench.png',
+  mapLagoon: 'assets/codex/map_lagoon.png',
+  mapStrait: 'assets/codex/map_strait.png',
+  mapIsles: 'assets/codex/map_isles.png',
+  mapAbyss: 'assets/codex/map_abyss.png',
+  mapVortex: 'assets/codex/map_vortex.png',
+  // 长线成就图标（本批 Meowa 生成）
+  ach_first_win: 'assets/icons/ach_first_win.png',
+  ach_no_item_win: 'assets/icons/ach_no_item_win.png',
+  ach_triple_evo: 'assets/icons/ach_triple_evo.png',
+  ach_ice_survive: 'assets/icons/ach_ice_survive.png',
+  ach_boss_slayer: 'assets/icons/ach_boss_slayer.png',
+  ach_kill_300: 'assets/icons/ach_kill_300.png',
+  ach_endless_5min: 'assets/icons/ach_endless_5min.png',
+  ach_all_fish: 'assets/icons/ach_all_fish.png',
+  ach_deep_hunter: 'assets/icons/ach_deep_hunter.png',
+  ach_challenge_clear: 'assets/icons/ach_challenge_clear.png',
+  ach_veteran: 'assets/icons/ach_veteran.png',
+  // 模式图标（无尽 / 断粮 / 残躯）
+  mode_endless: 'assets/icons/mode_endless.png',
+  mode_no_supply: 'assets/icons/mode_no_supply.png',
+  mode_bare_hull: 'assets/icons/mode_bare_hull.png',
+  // 结算页死因图标
+  cause_shark: 'assets/icons/cause_shark.png',
+  cause_puffer: 'assets/icons/cause_puffer.png',
+  cause_angler: 'assets/icons/cause_angler.png',
+  cause_summon: 'assets/icons/cause_summon.png',
+  cause_fish: 'assets/icons/cause_fish.png',
+  cause_cannon: 'assets/icons/cause_cannon.png',
+  cause_storm: 'assets/icons/cause_storm.png',
+  cause_surge: 'assets/icons/cause_surge.png',
+  cause_corrosion: 'assets/icons/cause_corrosion.png',
+  cause_tentacle: 'assets/icons/cause_tentacle.png',
+  cause_boss: 'assets/icons/cause_boss.png',
+  // 稀有度边框（普通 / 稀有 / 史诗 / 传说）
+  rarity_common: 'assets/icons/rarity_common.png',
+  rarity_rare: 'assets/icons/rarity_rare.png',
+  rarity_epic: 'assets/icons/rarity_epic.png',
+  rarity_legendary: 'assets/icons/rarity_legendary.png',
+  // 图鉴鱼群专绘（本批 Meowa 生成）
+  fishCommonArt: 'assets/codex/fish_common_art.png',
+  fishSwiftArt: 'assets/codex/fish_swift_art.png',
+  fishArmoredArt: 'assets/codex/fish_armored_art.png',
+  fishPoisonArt: 'assets/codex/fish_poison_art.png',
+  fishPufferArt: 'assets/codex/fish_puffer_art.png',
+  fishEelArt: 'assets/codex/fish_eel_art.png',
+  fishAnglerArt: 'assets/codex/fish_angler_art.png',
+  fishHerringArt: 'assets/codex/fish_herring_art.png',
+  fishEliteArt: 'assets/codex/fish_elite_art.png',
+  // 五海域 BOSS 特写（结算页备用立绘）
+  bossReefClose: 'assets/codex/boss_reef_close.png',
+  bossIceClose: 'assets/codex/boss_ice_close.png',
+  bossVillageClose: 'assets/codex/boss_village_close.png',
+  bossGraveyardClose: 'assets/codex/boss_graveyard_close.png',
+  bossTrenchClose: 'assets/codex/boss_trench_close.png',
+  // 战绩页统计图标
+  statRuns: 'assets/icons/stat_runs.png',
+  statWinrate: 'assets/icons/stat_winrate.png',
+  statBestkills: 'assets/icons/stat_bestkills.png',
+  statBestscore: 'assets/icons/stat_bestscore.png',
+  statLongest: 'assets/icons/stat_longest.png',
+  statBosskills: 'assets/icons/stat_bosskills.png',
+  // BOSS 半身像与挑战关封面
+  bossBeast: 'assets/boss/boss_beast.png',
+  bossNest: 'assets/boss/boss_nest.png',
+  coverNoSupply: 'assets/covers/cover_no_supply.png',
+  coverBareHull: 'assets/covers/cover_bare_hull.png',
+  coverStory: 'assets/covers/cover_story.png',
+  coverCoop: 'assets/covers/cover_coop.png',
+  coverEndless: 'assets/covers/cover_endless.png',
+};
+
+export class Images {
+  constructor(opts = {}) {
+    this._imgs = {};
+    this._iconsLoaded = false;
+    this.low = !!opts.low; // 低端机：主视觉改用 1024 宽版本，省约 2.5MB 解码内存
+  }
+
+  loadAll() {
+    // 首屏只加载主视觉与局内精灵，避免一次性拉 40+ 张卡面
+    for (const id of Object.keys(SPRITES)) {
+      if (LAZY_SPRITES.has(id)) continue;
+      this.load(id, SPRITES[id]);
+    }
+    this.load('keyart', this.low ? 'assets/keyart_1024.jpg' : 'assets/keyart.jpg');
+    // 菜单空闲期分批预热卡面：否则第一次升级三选一会在局内同时触发 60 张图加载，
+    // 实机表现为打开面板时一次明显掉帧（无头实测首开 79ms，预热后 12ms）。
+    if (!this._iconsLoaded) {
+      const kick = () => this.ensureIcons();
+      if (typeof setTimeout === 'function') setTimeout(kick, 1200);
+      else kick();
+    }
+    // 非战斗重图排在图标之后预热，不抢启动带宽
+    if (!this._extraLoaded && !this._extraLoading) {
+      const kick = () => this.ensureExtra();
+      if (typeof setTimeout === 'function') setTimeout(kick, 1800);
+      else kick();
+    }
+  }
+
+  // 非战斗重图分批预热（每帧 4 张），全部就绪后标记 _extraLoaded
+  ensureExtra() {
+    if (this._extraLoaded || this._extraLoading) return;
+    this._extraLoading = true;
+    const ids = [...LAZY_SPRITES].filter((id) => SPRITES[id] && !this._imgs[id]);
+    let i = 0;
+    const step = () => {
+      const end = Math.min(ids.length, i + 4);
+      for (; i < end; i++) this.load(ids[i], SPRITES[ids[i]]);
+      if (i < ids.length) {
+        if (typeof setTimeout === 'function') setTimeout(step, 0);
+        else step();
+      } else {
+        this._extraLoaded = true;
+        this._extraLoading = false;
+      }
+    };
+    step();
+  }
+
+  // 首次打开图鉴 / 升级三选一 / HUD 取图标时触发，全生命周期只执行一次；
+  // 每帧最多 8 张，避免一次性 set src 造成长任务。
+  ensureIcons() {
+    if (this._iconsLoaded) return;
+    this._iconsLoaded = true;
+    this._warming = true; // 之后的 onload 顺手解码，避免首次升级时在局内解码
+    const ids = Object.keys(ICONS);
+    let i = 0;
+    const step = () => {
+      const end = Math.min(ids.length, i + 8);
+      for (; i < end; i++) this.load(ids[i], ICONS[ids[i]]);
+      if (i < ids.length) {
+        if (typeof setTimeout === 'function') setTimeout(step, 0);
+        else step();
+      }
+    };
+    step();
+  }
+
+  // 把解码成本挪到加载完成的那次事件里；每张图一次 drawImage 到 32×32 预热画布。
+  _warm(img) {
+    if (this._warmCtx === undefined) {
+      try {
+        const cv = tt.createCanvas();
+        cv.width = 32; cv.height = 32;
+        this._warmCtx = cv.getContext('2d');
+      } catch (e) { this._warmCtx = null; }
+    }
+    if (!this._warmCtx) return;
+    try { this._warmCtx.drawImage(img, 0, 0, 24, 24); } catch (e) { /* 解码失败不阻塞 */ }
+  }
+
+  load(id, src) {
+    if (this._imgs[id]) return;
+    try {
+      const img = tt.createImage();
+      img.onload = () => {
+        img.__ready = true;
+        // 主动解码：把解码成本放在加载期，而不是首次 drawImage 的那一帧
+        if (this._warming) this._warm(img);
+        if (typeof img.decode === 'function') {
+          try { img.decode().catch(() => {}); } catch (e) { /* 平台不支持 decode */ }
+        }
+      };
+      img.onerror = () => { img.__ready = false; };
+      img.src = src;
+      this._imgs[id] = img;
+    } catch (e) {
+      // 图片加载失败不阻塞游戏
+    }
+  }
+
+  get(id) {
+    // 挑战封面同时登记在 LAZY_SPRITES，但地址在 ICONS 而不是 SPRITES；
+    // 两处都查，避免把 undefined 当成图片地址去请求 /undefined。
+    if (LAZY_SPRITES.has(id) && !this._imgs[id]) this.load(id, SPRITES[id] || ICONS[id]);
+    if (!this._iconsLoaded && ICONS[id]) this.ensureIcons();
+    const img = this._imgs[id];
+    return img && img.__ready ? img : null;
+  }
+}

@@ -1,0 +1,327 @@
+// 多指输入（§9.2）：单人全屏一套摇杆；双人左右半屏各一套，cancel 只释放自己的手指
+import { CONFIG } from './config.js';
+import { ACTION } from './actionconfig.js';
+
+// 模拟器会把一次点击派发两次；只合并同一位置的重复事件，窗口压到 90ms，
+// 既能吃掉同帧重复派发，又不会把玩家 100ms 内的第二次快速点击吞掉。
+const DUP_TAP_MS = 90;
+
+// 三段摇杆曲线：在 [输入比例, 输出推力] 控制点之间做 smoothstep 插值。
+// 比单一指数曲线更容易读出"轻推到底推了几成"，微调段也不会一跳就快。
+function segCurve(n, pts) {
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    if (n <= x1) {
+      const t = x1 > x0 ? (n - x0) / (x1 - x0) : 1;
+      return y0 + (y1 - y0) * (t * t * (3 - 2 * t));
+    }
+  }
+  return 1;
+}
+
+function makeChannel(id) {
+  return {
+    id,
+    active: false,
+    dx: 0, dy: 0,
+    mag: 0,
+    originX: 0, originY: 0,
+    knobX: 0, knobY: 0,
+    touchId: null,
+  };
+}
+
+export class Input {
+  constructor(canvas, screenW, screenH) {
+    this.screenW = screenW;
+    this.screenH = screenH;
+    this.channels = [makeChannel(0), makeChannel(1)];
+    this.mode = 'solo';
+    this.enabled = true;
+    this.onTap = null;
+    this.actionHeld = [false, false];
+    this.actionButtons = [null, null];
+    this._actionTouch = [null, null];
+    // 操作轴按钮热区（冲刺/蓄力）：由 game 按安全区下发，命中后不再生成摇杆，
+    // 避免"按按钮的同时船被拖动"。长按/拖动/松手都走回调。
+    this.zones = [];
+    this.onZoneDown = null;
+    this.onZoneMove = null;
+    this.onZoneUp = null;
+    this.onDoubleTap = null;
+    this._zoneTouch = new Map();
+    this._tapTrack = new Map();
+    this._lastTapAt = 0;
+    this._lastTapX = 0;
+    this._lastTapY = 0;
+
+    tt.onTouchStart((e) => this._onStart(e));
+    tt.onTouchMove((e) => this._onMove(e));
+    tt.onTouchEnd((e) => this._onEnd(e));
+    tt.onTouchCancel((e) => this._onEnd(e));
+  }
+
+  // 保留单人通道的旧读取方式，避免外部表现层跟随重构
+  get active() { return this.channels[0].active; }
+  get dx() { return this.channels[0].dx; }
+  get dy() { return this.channels[0].dy; }
+  get mag() { return this.channels[0].mag; }
+
+  channel(id) {
+    return this.channels[id] || this.channels[0];
+  }
+
+  setMode(mode) {
+    this.mode = mode;
+    this.reset();
+    if (mode === 'coop') {
+      const y = this.screenH - 66;
+      const cx = this.screenW / 2;
+      this.actionButtons = [0, 1].map((id) => ({
+        x: cx + (id === 0 ? -62 : 62), y,
+        r: 29,
+        label: '救援',
+        enabled: false,
+        progress: 0,
+      }));
+    } else {
+      this.actionButtons = [null, null];
+    }
+  }
+
+  setActionState(id, state) {
+    const b = this.actionButtons[id];
+    if (!b) return;
+    Object.assign(b, state);
+    if (!b.enabled && this._actionTouch[id] === null) this.actionHeld[id] = false;
+  }
+
+  // 操作轴热区：坐标为屏幕坐标（已含安全区偏移），r 为命中半径
+  setZones(zones) {
+    this.zones = Array.isArray(zones) ? zones : [];
+  }
+
+  _zoneAt(x, y) {
+    for (const z of this.zones) {
+      const dx = x - z.x, dy = y - z.y;
+      const rr = (z.r || 0) + 6;
+      if (dx * dx + dy * dy <= rr * rr) return z;
+    }
+    return null;
+  }
+
+  reset() {
+    for (const ch of this.channels) this._releaseChannel(ch);
+    this.actionHeld = [false, false];
+    this._actionTouch = [null, null];
+    this._zoneTouch.clear();
+    this._tapTrack.clear();
+    this._lastTapAt = 0;
+  }
+
+  _release(index = 0) {
+    this._releaseChannel(this.channels[index] || this.channels[0]);
+  }
+
+  _releaseChannel(ch) {
+    ch.touchId = null;
+    ch.active = false;
+    ch.dx = 0; ch.dy = 0; ch.mag = 0;
+  }
+
+  _onStart(e) {
+    const t0 = e.changedTouches[0];
+    if (!t0) return;
+    // 当前模拟器会把一次点击派发两次；同位置短窗去重，防止模式切换两次/双指通道串号
+    const now = Date.now();
+    const sig = `${Math.round(t0.clientX)},${Math.round(t0.clientY)}`;
+    if (this._lastStartSig === sig && now - this._lastStartAt < DUP_TAP_MS) return;
+    this._lastStartSig = sig;
+    this._lastStartAt = now;
+    // 菜单/升级/结算等非局内态：只有第一根手指参与 UI 判定，
+    // 双指同帧按下时不会把一次点击派发成两个面板动作。
+    if (!this.enabled) {
+      if (this.onTap) this.onTap(t0.clientX, t0.clientY, true);
+      return;
+    }
+
+    // 多指同帧按下：逐个触点先问 UI。之前只用第一根手指问 UI，
+    // 摇杆 + 技能/道具一起按下时第二根会被当成摇杆（或整个事件直接 return），输入丢失。
+    for (const t of e.changedTouches) {
+      const primary = t.identifier === t0.identifier;
+      if (this.onTap && this.onTap(t.clientX, t.clientY, primary) === true) continue;
+      // 操作轴按钮优先于摇杆：按在冲刺/蓄力键上不产生摇杆原点
+      const zone = this._zoneAt(t.clientX, t.clientY);
+      if (zone && !this._zoneTouch.has(t.identifier)) {
+        this._zoneTouch.set(t.identifier, zone);
+        if (this.onZoneDown) this.onZoneDown(zone, t.clientX, t.clientY, t.identifier);
+        continue;
+      }
+      const split = this.mode === 'coop' || this.mode === 'race';
+      const id = split ? (t.clientX >= this.screenW / 2 ? 1 : 0) : 0;
+      const action = this.actionButtons[id];
+      if (action && action.enabled) {
+        const dx = t.clientX - action.x, dy = t.clientY - action.y;
+        if (dx * dx + dy * dy <= action.r * action.r && this._actionTouch[id] === null) {
+          this._actionTouch[id] = t.identifier;
+          this.actionHeld[id] = true;
+          continue;
+        }
+      }
+
+      const ch = this.channels[id];
+      if (ch.touchId !== null) continue;
+      ch.touchId = t.identifier;
+      ch.originX = t.clientX; ch.originY = t.clientY;
+      ch.knobX = t.clientX; ch.knobY = t.clientY;
+      ch.active = true;
+      ch.mag = 0;
+      // 双击冲刺只统计"没拖动"的短点：拖动走位时不会误触
+      this._tapTrack.set(t.identifier, {
+        x: t.clientX, y: t.clientY, at: now, moved: false,
+      });
+    }
+  }
+
+  _onMove(e) {
+    const c = CONFIG.joystick;
+    const dead = Math.max(0, c.deadZone || 0);
+    const span = Math.max(1, c.radius - dead);
+    const curve = c.curve || 1;
+    for (const t of e.changedTouches) {
+      // 操作轴按钮：长按拖动用于蓄力瞄准，不进入摇杆
+      const zone = this._zoneTouch.get(t.identifier);
+      if (zone) {
+        if (this.onZoneMove) this.onZoneMove(zone, t.clientX, t.clientY, t.identifier);
+        continue;
+      }
+      const tr = this._tapTrack.get(t.identifier);
+      if (tr && Math.hypot(t.clientX - tr.x, t.clientY - tr.y) > ACTION.dash.tapMaxMove) {
+        tr.moved = true;
+      }
+      const ch = this.channels.find((q) => q.touchId === t.identifier);
+      if (!ch) continue;
+      const dx = t.clientX - ch.originX;
+      const dy = t.clientY - ch.originY;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d <= dead) {
+        // 径向死区：不推船，摇杆视觉也回到中心，避免"人没动船在漂"
+        ch.dx = 0; ch.dy = 0; ch.mag = 0;
+        ch.knobX = ch.originX; ch.knobY = ch.originY;
+      } else {
+        const cl = Math.min(d, c.radius);
+        // 死区外重新映射 0..1，再套三段曲线：轻推微调、中段巡航、重推全速
+        const norm = Math.min(1, (cl - dead) / span);
+        ch.dx = dx / d; ch.dy = dy / d;
+        ch.mag = c.curveSeg ? segCurve(norm, c.curveSeg) : Math.pow(norm, curve);
+        // 杆头按原始位移跟手（不套曲线），玩家推多少看到多少
+        ch.knobX = ch.originX + ch.dx * cl;
+        ch.knobY = ch.originY + ch.dy * cl;
+      }
+    }
+  }
+
+  _onEnd(e) {
+    for (const t of e.changedTouches) {
+      const zone = this._zoneTouch.get(t.identifier);
+      if (zone) {
+        this._zoneTouch.delete(t.identifier);
+        if (this.onZoneUp) this.onZoneUp(zone, t.clientX, t.clientY, t.identifier);
+      } else {
+        const tr = this._tapTrack.get(t.identifier);
+        if (tr) {
+          this._tapTrack.delete(t.identifier);
+          const dur = Date.now() - tr.at;
+          if (!tr.moved && dur <= ACTION.dash.tapMaxMs) this._tapEnd(t.clientX, t.clientY);
+          else this._lastTapAt = 0;
+        }
+      }
+      for (const ch of this.channels) {
+        if (ch.touchId === t.identifier) this._releaseChannel(ch);
+      }
+      for (let i = 0; i < 2; i++) {
+        if (this._actionTouch[i] === t.identifier) {
+          this._actionTouch[i] = null;
+          this.actionHeld[i] = false;
+        }
+      }
+    }
+  }
+
+  // 双击冲刺：两次"短点且没拖动"的落点足够近才触发，避免连点 UI 误触
+  _tapEnd(x, y) {
+    const now = Date.now();
+    if (this._lastTapAt > 0 && now - this._lastTapAt <= ACTION.dash.doubleTapMs) {
+      const d = Math.hypot(x - this._lastTapX, y - this._lastTapY);
+      if (d <= ACTION.dash.doubleTapRadius) {
+        this._lastTapAt = 0;
+        if (this.onDoubleTap) this.onDoubleTap((x + this._lastTapX) / 2, (y + this._lastTapY) / 2);
+        return;
+      }
+    }
+    this._lastTapAt = now;
+    this._lastTapX = x;
+    this._lastTapY = y;
+  }
+
+  render(ctx) {
+    const c = CONFIG.joystick;
+    for (const ch of this.channels) {
+      if (!ch.active) continue;
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.strokeStyle = ch.id === 0 ? '#f0d79c' : '#9fe8e0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(ch.originX, ch.originY, c.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      // 死区提示：内圈细线，中心抖动不会推船
+      if (c.deadZone > 0) {
+        ctx.globalAlpha = 0.14;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(ch.originX, ch.originY, c.deadZone, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = ch.id === 0 ? '#f4e3bd' : '#c4fff4';
+      ctx.beginPath();
+      ctx.arc(ch.knobX, ch.knobY, c.knobRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 合作动作键：平时淡显，进入救援范围后亮起；进度由 CoopMode 写入
+    if (this.mode === 'coop') {
+      for (let i = 0; i < 2; i++) {
+        const b = this.actionButtons[i];
+        if (!b) continue;
+        ctx.save();
+        ctx.globalAlpha = b.enabled ? 0.92 : 0.22;
+        ctx.fillStyle = 'rgba(8,24,28,0.86)';
+        ctx.strokeStyle = i === 0 ? '#ffd98e' : '#8ee8e0';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        if (b.progress > 0) {
+          ctx.strokeStyle = '#c8fff0';
+          ctx.lineWidth = 3.4;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * b.progress);
+          ctx.stroke();
+        }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#e8f3ef';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(b.label, b.x, b.y + 1);
+        ctx.fillStyle = 'rgba(190,220,220,0.65)';
+        ctx.font = '10px sans-serif';
+        ctx.fillText(`P${i + 1} 长按`, b.x, b.y + 15);
+        ctx.restore();
+      }
+    }
+  }
+}

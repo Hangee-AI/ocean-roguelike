@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>ocean-roguelike sim harness (temporary)</title>
+<style>html,body{margin:0;padding:0;background:#0a0f12;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<script>
+  window.__errs = [];
+  window.addEventListener('error', (e) => window.__errs.push(String(e.message || e)));
+  window.addEventListener('unhandledrejection', (e) => window.__errs.push(String(e.reason || e)));
+  const W = 960, H = 540;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  document.body.appendChild(canvas);
+  window.__canvas = canvas;
+  const listeners = {};
+  window.tt = {
+    createCanvas() { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; },
+    createImage() { return new Image(); },
+    getSystemInfoSync() {
+      return { windowWidth: W, windowHeight: H, pixelRatio: 1, platform: 'devtools', benchmarkLevel: 60, memorySize: 8192 };
+    },
+    getStorageSync(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+    setStorageSync(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} },
+    removeStorageSync(k) { try { localStorage.removeItem(k); } catch (e) {} },
+    onTouchStart(fn) { listeners.touchstart = fn; },
+    onTouchMove(fn) { listeners.touchmove = fn; },
+    onTouchEnd(fn) { listeners.touchend = fn; },
+    onTouchCancel(fn) { listeners.touchcancel = fn; },
+    vibrate() {},
+    onShow() {}, onHide() {},
+  };
+  window.__listeners = listeners;
+</script>
+<script type="module">
+import { Game } from './js/game.js';
+import { CONFIG } from './js/config.js';
+import { MapGen } from './js/mapgen.js';
+
+// 诊断：强制模板 / 换地图种子 / 把道具挪到出生点附近，用于分离"地图布局"与"种子 RNG"
+let _forceTpl = null, _mapSeedOverride = null, _itemNearR = 0, _itemPath = false;
+const _origGen = MapGen.prototype._generate;
+function relocateItems(map, rad, pathMode) {
+  const sp = map.spawns[0];
+  const n = Math.max(1, map.items.length);
+  const dir = Math.atan2(map.center.y - sp.y, map.center.x - sp.x);
+  map.items.forEach((it, i) => {
+    for (let k = 0; k < 40; k++) {
+      const a = pathMode ? dir + (i - (n - 1) / 2) * 0.24 : (i / n) * Math.PI * 2 + k * 0.37;
+      const rr = pathMode ? rad + i * 120 : rad + (k % 5) * 24;
+      const x = Math.max(140, Math.min(map.width - 140, sp.x + Math.cos(a) * rr));
+      const y = Math.max(140, Math.min(map.height - 140, sp.y + Math.sin(a) * rr));
+      if (Math.hypot(x - sp.x, y - sp.y) < 320) continue;
+      let ok = true;
+      for (const r of map.rocks) if (!r.sunk && Math.hypot(x - r.x, y - r.y) < r.r + 50) { ok = false; break; }
+      if (ok) for (const o of map.items) if (o !== it && Math.hypot(x - o.x, y - o.y) < 240) { ok = false; break; }
+      if (ok) { it.x = x; it.y = y; break; }
+    }
+  });
+}
+MapGen.prototype._generate = function (seedText, forced) {
+  const st = _mapSeedOverride ? String(_mapSeedOverride) : seedText;
+  const map = _origGen.call(this, st, _forceTpl || forced);
+  if (_itemNearR > 0 && map && map.items) relocateItems(map, _itemNearR, _itemPath);
+  return map;
+};
+
+// 对照口径：?guard=0 关闭寒潮护体减伤，仅供 pre/post 同 bot 对比
+if (new URLSearchParams(location.search).get('guard') === '0') {
+  CONFIG.weapons.frost.guard = [0, 0, 0, 0, 0];
+  CONFIG.weapons.frost.guardEvo = 0;
+}
+
+const canvas = window.__canvas;
+let game = null;
+let lastDx = 0, lastDy = 1;
+
+const PREF = {
+  gunner: ['broadside', 'lightning', 'compass', 'ram', 'keel', 'draught', 'sail'],
+  summon: ['dolphin', 'tentacle', 'school', 'whalesong', 'broadside', 'sail'],
+  control: ['whirlpool', 'frost', 'tide', 'beacon', 'broadside', 'sail'],
+  newgear: ['mine', 'ballista', 'beacon', 'whalesong', 'tide', 'draught', 'compass', 'broadside', 'sail'],
+};
+
+// 属性点分配（仅用于对照）：默认不分配，验证"零分配玩家胜率不掉"
+function allocAttr(g, arch) {
+  if (!g.__attrAlloc) return;
+  const p = g.players[0];
+  const order = {
+    gunner: ['attrReload', 'attrRange', 'attrHull', 'attrSpeed', 'attrTurn'],
+    summon: ['attrHull', 'attrReload', 'attrRange', 'attrSpeed', 'attrTurn'],
+    control: ['attrTurn', 'attrRange', 'attrReload', 'attrHull', 'attrSpeed'],
+    newgear: ['attrRange', 'attrReload', 'attrHull', 'attrSpeed', 'attrTurn'],
+  }[arch] || ['attrReload', 'attrRange', 'attrHull', 'attrSpeed', 'attrTurn'];
+  let guard = 0;
+  while (p.attrPoints > 0 && guard++ < 40) {
+    let ok = false;
+    for (const id of order) {
+      const r = g.spendAttr(id, p);
+      if (r && r.ok) { ok = true; break; }
+    }
+    if (!ok) break;
+  }
+}
+
+// 进化搭档（与 js/game.js 的 evoPairs 一致；仅评测用）
+const PAIRS = {
+  broadside: 'sail', lightning: 'compass', lantern: 'net',
+  dolphin: 'school', tentacle: 'school', whalesong: 'school',
+  whirlpool: 'tide', frost: 'tide', mine: 'tide',
+  charge: 'ram', ballista: 'keel', beacon: 'compass',
+};
+const PASSIVES = new Set(Object.values(PAIRS));
+
+function pickChoice(g, arch) {
+  const chs = g.levelup.choices;
+  if (!chs || !chs.length) return;
+  const pref = PREF[arch] || [];
+  const p = g.players[0];
+  if (!p) return;
+  const P = p.weapons || {};
+  const W = CONFIG.weapons || {};
+  const EVO = CONFIG.evolution || { weaponLv: 2, passiveLv: 1 };
+  const bot = g.__bot || (g.__bot = { lastId: null, streak: 0, rerollLv: -1 });
+  const lvNow = (g.director && g.director.level) || p.level || 0;
+  // 人类在残血时会拿修理卡；有道具时先靠道具，不拿修理卡换输出。
+  const repairAt = CONFIG.items.maxCarry > 0 ? 0.32 : 0.55;
+  const lowHp = !p.wreck && p.ship.hp < p.ship.maxHp * repairAt;
+  const maxOf = (id) => (W[id] && W[id].maxLevel) || 3;
+  const scoreOf = (c) => {
+    if (c.evolve) return 1e6;
+    const id = c.kind || c.id;
+    if (id === 'repair') return lowHp ? 2e5 : 20;
+    const cur = P[id] || 0;
+    if (cur >= maxOf(id)) return -1e6; // 已满级：无用卡
+    let s = 60;
+    const k = pref.indexOf(id);
+    if (k >= 0) s = 1000 - k * 10;
+    if (PASSIVES.has(id)) {
+      // 搭档被动：已有武器到进化等级、被动还差 → 明确进化机会，优先拿搭档
+      let need = false;
+      for (const [wep, pas] of Object.entries(PAIRS)) {
+        if (pas === id && (P[wep] || 0) >= (EVO.weaponLv || 2) && cur < (EVO.passiveLv || 1)) need = true;
+      }
+      s += need ? 900 : 40;
+    } else if (PAIRS[id]) {
+      const pc = P[PAIRS[id]] || 0;
+      if (pc >= (EVO.passiveLv || 1) && cur === (EVO.weaponLv || 2) - 1) s += 700; // 差一级进化的武器
+      else if (pc >= (EVO.passiveLv || 1) && cur >= (EVO.weaponLv || 2)) s += 500;
+      if (pc < (EVO.passiveLv || 1) && cur >= (EVO.weaponLv || 2)) s -= 150; // 别继续堆主武器，先等搭档
+    }
+    // 禁止单押：同一件连续被选超过 2 次后，低于本流派其它可用卡；但不会低于圈外垃圾卡
+    if (id === bot.lastId && bot.streak >= 2) s -= 500;
+    return s;
+  };
+  const scores = chs.map(scoreOf);
+  // 三选一全是满级/无用卡 → 走一次免费重抽（每级最多一次）
+  const allDead = scores.every((s) => s <= -1e5);
+  const canReroll = g._freeReroll > 0 && g._rerollState && !g._rerollState.used && bot.rerollLv !== lvNow;
+  if (allDead && canReroll) { bot.rerollLv = lvNow; g._rerollChoices(); return; }
+  let best = 0, bestScore = -Infinity;
+  if (arch === 'diverse') {
+    // M4 AC-WPN-04 抽样：模拟"每级在三张里随机拿一张"的玩家，避免四套固定流派偏科
+    const viable = [];
+    for (let i = 0; i < scores.length; i++) if (scores[i] > -1e5) viable.push(i);
+    const evo = viable.filter((i) => chs[i].evolve);
+    const pool = evo.length ? evo : (viable.length ? viable : [0]);
+    g.__divRnd = (((g.__divRnd || 0x9e3779b9) * 1664525) + 1013904223) >>> 0;
+    best = pool[g.__divRnd % pool.length];
+  } else {
+    for (let i = 0; i < scores.length; i++) if (scores[i] > bestScore) { bestScore = scores[i]; best = i; }
+  }
+  const picked = chs[best];
+  const pid = picked.kind || picked.id;
+  if (pid === bot.lastId) bot.streak += 1; else { bot.lastId = pid; bot.streak = 1; }
+  g._pickChoice(best);
+  allocAttr(g, arch);
+}
+
+function steer(g, p) {
+  const s = p.ship;
+  const lastDx = p.__ldx || 0, lastDy = p.__ldy === undefined ? 1 : p.__ldy;
+  const engage = +(g.__engage || 0); // 0=普通 1=力竭贴脸 2=力竭贴脸+横扫期保距+留大招
+  const bossNow = g.boss && g.boss.active ? g.boss : null;
+  const recoverNow = !!bossNow && bossNow.state === 'recover';
+  const fishes = g.fishSchool ? g.fishSchool.fishes : [];
+  const threats = [];
+  for (const f of fishes) {
+    if (f.dead) continue;
+    const dx = f.x - s.x, dy = f.y - s.y;
+    const d = Math.hypot(dx, dy);
+    // 普通鱼只躲贴身的；河豚/鮟鱇是爆发死因，提前拉开
+    const r = f.kind === 'puffer' || f.kind === 'angler' ? 270 : 135;
+    if (d < r) threats.push({ dx, dy, d, r, kind: f.kind });
+  }
+  // BOSS 触手立起后是临时礁石：贴上去会持续掉血，一并规避
+  for (const r of (g.mapGen && g.mapGen.map && g.mapGen.map.rocks) || []) {
+    if (!r.tentacle) continue;
+    if (engage >= 1 && recoverNow) continue;
+    const dx = r.x - s.x, dy = r.y - s.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 170) threats.push({ dx, dy, d, r: 170, kind: 'tentacle' });
+  }
+  let orb = null, od = 1e18;
+  for (const o of g.xpOrbs) {
+    const dx = o.x - s.x, dy = o.y - s.y, d2 = dx * dx + dy * dy;
+    if (d2 < od) { od = d2; orb = o; }
+  }
+  let item = null, idist = 1e18;
+  if (p.items.length < CONFIG.items.maxCarry) {
+    for (const n of g.itemNodes || []) {
+      if (n.taken) continue;
+      const dx = n.x - s.x, dy = n.y - s.y, d2 = dx * dx + dy * dy;
+      if (d2 < idist) { idist = d2; item = n; }
+    }
+  }
+  const boss = g.boss && g.boss.active ? g.boss : null;
+  const storm = g.storm || null;
+  const sr = storm ? g.stormRadius() : 0;
+  const m = 260;
+
+  let bestAng = 0, bestScore = -1e18;
+  const N = 20;
+  for (let k = 0; k < N; k++) {
+    const a = (k / N) * Math.PI * 2;
+    const cx = Math.cos(a), cy = Math.sin(a);
+    let sc = 0;
+    for (const t of threats) {
+      const ux = t.dx / (t.d || 1), uy = t.dy / (t.d || 1);
+      const toward = cx * ux + cy * uy;
+      let w = t.d < 80 ? 4.2 : t.kind === 'puffer' ? 3.2 : t.kind === 'angler' ? 3.0 : t.kind === 'tentacle' ? 3.0 : 2.0;
+      if (engage >= 1 && recoverNow) w *= 0.12;
+      sc -= toward * w * (1 - t.d / (t.r || 240));
+    }
+    if (orb) {
+      const dx = orb.x - s.x, dy = orb.y - s.y, d = Math.hypot(dx, dy) || 1;
+      sc += (cx * dx / d + cy * dy / d) * 1.9;
+    }
+    if (item) {
+      const dx = item.x - s.x, dy = item.y - s.y, d = Math.hypot(dx, dy) || 1;
+      sc += (cx * dx / d + cy * dy / d) * 0.85;
+    }
+    if (storm) {
+      const dx = storm.cx - s.x, dy = storm.cy - s.y, d = Math.hypot(dx, dy) || 1;
+      const w = d > sr * 0.72 ? 2.6 : 0.15;
+      sc += (cx * dx / d + cy * dy / d) * w;
+    }
+    if (boss) {
+      const dx = boss.x - s.x, dy = boss.y - s.y, d = Math.hypot(dx, dy) || 1;
+      const ux = dx / d, uy = dy / d;
+      const towardBoss = cx * ux + cy * uy;
+      if (boss.state === 'recover') {
+        const w = engage >= 1 ? 4.0 : 1.5;
+        const near = engage >= 1 ? 60 : 150;
+        if (d > near) sc += towardBoss * w;
+      } else if (engage >= 2 && (boss.state === 'telegraph' || boss.state === 'sweep' || boss.state === 'rise')) {
+        // 高手指法：横扫前摇/横扫期贴着安全半径外沿待机，力竭一到直接进圈
+        const ring = 350;
+        if (d > ring + 40) sc += towardBoss * 3.2;
+        else if (d < ring - 40) sc -= towardBoss * 3.2;
+      } else if (d < 480) {
+        sc -= towardBoss * (boss.state === 'sweep' || boss.state === 'telegraph' ? 4.0 : 2.8);
+      }
+    }
+    if (s.x < m) sc += cx * 1.5;
+    if (s.x > CONFIG.world.width - m) sc -= cx * 1.5;
+    if (s.y < m) sc += cy * 1.5;
+    if (s.y > CONFIG.world.height - m) sc -= cy * 1.5;
+    sc += 0.28 * (cx * lastDx + cy * lastDy);
+    if (sc > bestScore) { bestScore = sc; bestAng = a; }
+  }
+  p.__ldx = Math.cos(bestAng);
+  p.__ldy = Math.sin(bestAng);
+  g.input.channels[p.id] = { active: true, dx: p.__ldx, dy: p.__ldy, mag: 1 };
+
+  // 主动大招：被围 / BOSS 力竭 / 残血时交
+  if (p.skill && p.skill.cd <= 0) {
+    let near = 0;
+    for (const t of threats) if (t.d < 140) near++;
+    const bossClose = boss && boss.state === 'recover' && Math.hypot(boss.x - s.x, boss.y - s.y) < 280;
+    if (near >= 2 || bossClose || s.hp < s.maxHp * 0.6) g._castSkill(p);
+  }
+  // 道具：残血/近身/BOSS 窗口直接用；涌流前优先交治疗类（人类会看预警留药）
+  if (p.items.length && p.itemCd <= 0) {
+    const hurt = s.hp < s.maxHp * 0.82;
+    const bossWindow = boss && boss.state === 'recover';
+    const close = threats.some((t) => t.d < 180);
+    const surgeSoon = g.director.time >= 118 && g.director.time <= 128;
+    if (bossWindow && p.items.includes('powder')) {
+      // BOSS 力竭窗口优先交超载火药，缩短站桩时间（人类玩家的基本操作）
+      g._useItem(p, p.items.indexOf('powder'));
+    } else if (hurt || (surgeSoon && s.hp < s.maxHp * 0.92)) {
+      const hi = p.items.findIndex((k) => k === 'repair' || k === 'raft' || k === 'ghost');
+      g._useItem(p, hi >= 0 ? hi : 0);
+    } else if (bossWindow || close) {
+      g._useItem(p, 0);
+    }
+  }
+}
+
+// 道具遥测：按类型统计"实际使用次数"，用于验证 12 件道具是否都可达
+const _origUseItem = Game.prototype._useItem;
+Game.prototype._useItem = function (p, idx = 0) {
+  if (!p || p.itemCd > 0 || p.wreck || !p.items.length) return _origUseItem.call(this, p, idx);
+  const k = p.items[Math.max(0, Math.min(idx, p.items.length - 1))];
+  this.__itemUseCount = this.__itemUseCount || {};
+  this.__itemUseCount[k] = (this.__itemUseCount[k] || 0) + 1;
+  return _origUseItem.call(this, p, idx);
+};
+
+window.__boot = () => {
+  try {
+    try { localStorage.clear(); } catch (e) {}
+    game = new Game(canvas, tt.getSystemInfoSync());
+    window.__game = game;
+    return { ok: true, scene: game.scene, errs: window.__errs };
+  } catch (e) {
+    return { ok: false, msg: String((e && e.stack) || e), errs: window.__errs };
+  }
+};
+
+window.__runSim = (opts) => {
+  const arch = opts.arch || 'gunner';
+  const seed = String(opts.seed || 'sim1');
+  const errStart = window.__errs.length;
+  if (opts.bossat !== undefined) CONFIG.boss.at = Number(opts.bossat);
+  if (opts.bossHp !== undefined) CONFIG.boss.hp = Number(opts.bossHp);
+  if (opts.nestHp !== undefined) CONFIG.bossNest.hp = Number(opts.nestHp);
+  if (opts.bossDps !== undefined) CONFIG.boss.exhaustedDps = Number(opts.bossDps);
+  if (opts.bossRadius !== undefined) CONFIG.boss.exhaustedRadius = Number(opts.bossRadius);
+  if (opts.bossRecover !== undefined) CONFIG.boss.recover = Number(opts.bossRecover);
+  if (opts.itemPoints !== undefined) CONFIG.mapgen.itemPoints = Number(opts.itemPoints);
+  // noItems=1：禁止拾取（持有上限 0），用于度量"道具对通关率的整体影响量级"（§8.4）
+  CONFIG.items.maxCarry = opts.noItems ? 0 : 2;
+  _forceTpl = opts.tpl ? String(opts.tpl) : null;
+  _mapSeedOverride = opts.mapSeed ? String(opts.mapSeed) : null;
+  _itemNearR = opts.itemNear ? Number(opts.itemNear) : 0;
+  _itemPath = !!opts.itemPath;
+  try {
+    game.seed = seed;
+    game.__attrAlloc = !!opts.attrAlloc;
+    game.__engage = opts.engage !== undefined ? Number(opts.engage) : 2; // 标准口径：机制感知（识别力竭、集火）
+    game.restart();
+    // 无头环境没有 rAF 烘焙窗口：_initWorld 已同步装配完世界，直接标记就绪
+    game._worldReady = true;
+    game._bake = null;
+    const si = game.menu.ships.findIndex((s) => s.id === (opts.ship || 'sail'));
+    game.menu.selectedShip = si >= 0 ? si : 0;
+    if (opts.coop) {
+      const mi = (game.menu.modes || []).findIndex((m) => m.id === 'coop');
+      if (mi >= 0) game.menu.selectedMode = mi;
+    }
+    game.startRun();
+    game.__bot = { lastId: null, streak: 0, rerollLv: -1 };
+  } catch (e) {
+    return { win: false, error: String((e && e.stack) || e), errs: window.__errs.slice(errStart) };
+  }
+  const xp0 = game.director.xp, next0 = game.director.nextXp, lv0 = game.director.level;
+  // UI 冒烟：?ui=1 时保留 HUD/粒子，并在模拟中真实绘制，专门抓运行时错误
+  const UI_MODE = /(?:^|[?&])ui=1/.test(location.search);
+  const _origHudEvent = game.hud.onEvent.bind(game.hud);
+  // 关掉纯表现子系统（HUD/音效/粒子/水下装饰）：不影响玩法结算，只降无头模拟成本
+  if (!UI_MODE) game.hud.update = () => {};
+  const dmgBy = {}, dmgByP = [{}, {}];
+  const comboUse = {};
+  const banners = [];
+  const squadsSeen = [];
+  // 速度/贴身遥测：每 30 秒一段（位移/贴身进入次数/受击次数）
+  const segs = [];
+  for (let i = 0; i < 6; i++) segs.push({ t: (i + 1) * 30, move: 0, net: 0, near: 0, close: 0, hits: 0, dmg: 0, minD: 9999, sx: null, sy: null });
+  if (game._spawnSquad) {
+    const origSq = game._spawnSquad.bind(game);
+    game._spawnSquad = (sq, st) => {
+      const out = origSq(sq, st);
+      const c = game._squadCenters[game._squadCenters.length - 1] || {};
+      const m = game.mapGen.map;
+      let rockClear = 999, itemClear = 999;
+      for (const rk of m.rocks || []) if (!rk.sunk) rockClear = Math.min(rockClear, Math.hypot(c.x - rk.x, c.y - rk.y) - (rk.r || 0));
+      for (const n of game.itemNodes || []) if (!n.taken) itemClear = Math.min(itemClear, Math.hypot(c.x - n.x, c.y - n.y));
+      let fishNear = 0;
+      for (const f of game.fishSchool.fishes) if (!f.dead && (f.x - c.x) ** 2 + (f.y - c.y) ** 2 < 220 * 220) fishNear++;
+      const pm = game.players.map((q) => Math.round(Math.hypot(c.x - q.ship.x, c.y - q.ship.y)));
+      squadsSeen.push({ t: +game.director.time.toFixed(1), name: sq.name, kind: sq.kind, count: sq.count, escort: sq.escort || null, tip: sq.tip, x: Math.round(c.x), y: Math.round(c.y), rockClear: Math.round(rockClear), itemClear: Math.round(itemClear), fishNear, pDist: pm, minD: pm.map(() => 9999) });
+      return out;
+    };
+  }
+  game.hud.onEvent = (e) => {
+    if (e && e.type === 'shipHit') {
+      const id = e.playerId ?? 0;
+      const t = dmgByP[id] || (dmgByP[id] = {});
+      t[e.source] = (t[e.source] || 0) + (e.damage || 0);
+    }
+    if (e && e.type === 'shipHit' && (e.playerId ?? 0) === 0) {
+      dmgBy[e.source] = (dmgBy[e.source] || 0) + (e.damage || 0);
+      const S = segs[Math.min(5, Math.floor((game.director.time || 0) / 30))];
+      if (S) { S.hits++; S.dmg += e.damage || 0; }
+    }
+    if (e && e.type === 'banner') banners.push({ t: +game.director.time.toFixed(1), text: e.text });
+    if (e && e.type === 'item' && /组合/.test(e.text || '')) {
+      const k = (e.text.match(/组合 · ([^ ·]+)/) || [])[1] || 'combo';
+      comboUse[k] = (comboUse[k] || 0) + 1;
+    }
+    if (UI_MODE) _origHudEvent(e);
+  };
+  game.sound.update = () => {};
+  game.sound.play = () => {};
+  game.sound.setTheme = () => {};
+  if (!UI_MODE) game.fx.update = () => {};
+  game.seaLife.update = () => {};
+  game._updateWakes = () => {};
+  game._updateUltRings = () => {};
+  if (game.telemetry) { game.telemetry.event = () => {}; game.telemetry.flush = () => {}; }
+  const p = game.players[0];
+  let prevX = p.ship.x, prevY = p.ship.y, wasNear = false;
+  const fish0 = game.fishSchool.fishes.slice(0, 4).map((f) => [Math.round(f.x), Math.round(f.y), f.kind]);
+  const ship0 = [Math.round(p.ship.x), Math.round(p.ship.y), +p.ship.angle.toFixed(2)];
+  game.__itemUseCount = {};
+  const itemSpawn = game.itemNodes.map((n) => n.kind);
+  const before = game._evolvedCount(p);
+  let firstEvo = null, evoCount = before;
+  // M4 AC-WPN-04 抽样：记录本局实际完成进化的武器 id（不只看数量）
+  const EVO_IDS = ['broadside', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge', 'frost', 'mine', 'beacon', 'ballista', 'whalesong', 'tentacle'];
+  const evolvedIdsNow = () => EVO_IDS.filter((k) => {
+    const c = p[k === 'broadside' ? 'cannon' : k];
+    return !!(c && c.evolved);
+  });
+  // 卡池构成：记录每次三选一里出现的卡类型（属性卡占比用）
+  const choiceKinds = {};
+  const _levelOpen = game.levelup.open.bind(game.levelup);
+  game.levelup.open = (choices, ...rest) => {
+    for (const c of choices || []) {
+      const k = c.kind || c.id || '?';
+      choiceKinds[k] = (choiceKinds[k] || 0) + 1;
+    }
+    return _levelOpen(choices, ...rest);
+  };
+  let hpAtBoss = null;
+  // 地图指标：判定 sim1 是模板 / 校验 / 资源分布问题
+  const map = game.mapGen.map;
+  const dist = (a, b) => Math.round(Math.hypot(a.x - b.x, a.y - b.y));
+  const sp0 = map.spawns[0];
+  const itemD = map.items.map((it) => Math.round(Math.hypot(it.x - sp0.x, it.y - sp0.y))).sort((a, b) => a - b);
+  const nodeD = game.itemNodes.filter((n) => n.kind !== 'ghost').map((it) => Math.round(Math.hypot(it.x - sp0.x, it.y - sp0.y))).sort((a, b) => a - b);
+  const nearestRock = Math.round(Math.min(...map.rocks.map((r) => Math.hypot(r.x - sp0.x, r.y - sp0.y) - r.r)));
+  const rocksNear = (rad) => map.rocks.filter((r) => !r.sunk && Math.hypot(r.x - sp0.x, r.y - sp0.y) - r.r < rad).length;
+  let free600 = 0, tot600 = 0;
+  for (let yy = -600; yy <= 600; yy += 80) for (let xx = -600; xx <= 600; xx += 80) {
+    if (xx * xx + yy * yy > 360000) continue;
+    const wx = sp0.x + xx, wy = sp0.y + yy; tot600++;
+    let blocked = false;
+    for (const r of map.rocks) { if (r.sunk) continue; if ((wx - r.x) ** 2 + (wy - r.y) ** 2 < (r.r + 18) ** 2) { blocked = true; break; } }
+    if (!blocked) free600++;
+  }
+  const mapInfo = {
+    tpl: map.template, rerolls: game.mapGen.rerolls, rocks: map.rocks.length,
+    spawnC: dist(p.ship, map.center), spawnChest: dist(p.ship, map.chest),
+    chestC: dist(map.chest, map.center), itemMin: itemD[0], itemD,
+    nodeMin: nodeD[0], nodeD,
+    nearRock: nearestRock, rocks400: rocksNear(400), rocks700: rocksNear(700),
+    open600: +(free600 / tot600).toFixed(2),
+    gap: +(map.gapAngle || 0).toFixed(2),
+  };
+  // BOSS 阶段遥测：力竭窗口内的输出/距离，区分"难度"与"不会处理机制"
+  let bossDamage = 0, bossHpStart = null, bossPrevHp = null, bossSpawnT = null;
+  let bossAliveSec = 0, recoverWindows = 0, prevBossState = null;
+  let recoverSec = 0, recoverNearSec = 0, recoverDistSum = 0, recoverDistN = 0, recoverMinDist = 1e9;
+  let bossAnchorDist = null;
+  let nearRockSec = 0, stuckSec = 0, takenItems = 0, firstItemT = null;
+  const snap = [];
+  const levelTimes = [];
+  let lastLv = 1;
+  const DT = 1 / 30;
+  const MAX = 300 * 30; // 顿帧/慢动作会吞掉模拟时间，留足步数直到 180s 真正结算
+  game._pending = null;
+  let steps = 0;
+  const timeline = [];
+  // AC-HIT-06：每 10 秒击杀数（可感知命中反馈的下界），只用于验收采样
+  const kills10 = [];
+  let lastKillsMark = 0, nextMarkT = 10;
+  const DEBUG = false;
+  let bossTele = null;
+  try {
+    for (; steps < MAX; steps++) {
+      if (game.finished) break;
+      if (game.levelup && game.levelup.active) { pickChoice(game, arch); continue; }
+      for (const q of game.players) if (!q.wreck && q.ship.hp > 0) steer(game, q);
+      game.update(DT);
+      while (nextMarkT <= game.director.time + 1e-6) {
+        kills10.push(game.director.totalKills - lastKillsMark);
+        lastKillsMark = game.director.totalKills;
+        nextMarkT += 10;
+      }
+      if (p.level > lastLv) {
+        levelTimes.push({ lv: p.level, t: +game.director.time.toFixed(1) });
+        lastLv = p.level;
+      }
+      if (UI_MODE && steps % 30 === 0) {
+        try {
+          game.hud.update(DT);
+          game.hud.renderScreen(game.ctx, game.viewW, game.viewH, p.ship, game.mapGen, game.shark, game.hudExtra(p));
+        } catch (e) {
+          window.__errs.push('HUD_SMOKE: ' + String((e && e.stack) || e));
+        }
+      }
+      // 每 30 秒分段：路径位移 / 贴身进入次数 / 受击次数（受击在 hud.onEvent 里累计）
+      {
+        const bi = Math.min(5, Math.floor(game.director.time / 30));
+        const S = segs[bi];
+        if (S.sx === null) { S.sx = p.ship.x; S.sy = p.ship.y; }
+        S.move += Math.hypot(p.ship.x - prevX, p.ship.y - prevY);
+        S.net = Math.hypot(p.ship.x - S.sx, p.ship.y - S.sy);
+        prevX = p.ship.x; prevY = p.ship.y;
+        let nd = 1e9;
+        for (const f of game.fishSchool.fishes) {
+          if (f.dead) continue;
+          const d2f = (f.x - p.ship.x) ** 2 + (f.y - p.ship.y) ** 2;
+          if (d2f < nd) nd = d2f;
+        }
+        nd = Math.sqrt(nd);
+        if (nd < S.minD) S.minD = nd;
+        if (nd < 80) { S.near += DT; if (!wasNear) S.close++; wasNear = true; } else wasNear = false;
+      }
+      // 编队威胁实际接触：每个编队刷新后 12 秒内，双方船到该队鱼群的最近距离
+      for (const st of squadsSeen) {
+        if (!st.minD || game.director.time - st.t > 12) continue;
+        for (const f of game.fishSchool.fishes) {
+          if (!f.fromSquad || f.dead) continue;
+          for (let i = 0; i < game.players.length; i++) {
+            const q = game.players[i].ship;
+            const d = Math.round(Math.hypot(f.x - q.x, f.y - q.y));
+            if (d < st.minD[i]) st.minD[i] = d;
+          }
+        }
+      }
+      let nrNow = 1e9;
+      for (const r of game.mapGen.map.rocks) { if (r.sunk) continue; const dd = Math.hypot(r.x - p.ship.x, r.y - p.ship.y) - r.r; if (dd < nrNow) nrNow = dd; }
+      if (nrNow < 30) { nearRockSec += DT; if (p.ship.speedNorm < 0.3) stuckSec += DT; }
+      const tiNow = game.itemNodes.filter((n) => n.taken).length;
+      if (tiNow > takenItems) { takenItems = tiNow; if (firstItemT === null) firstItemT = +game.director.time.toFixed(1); }
+      if (snap.length < 5 && game.director.time >= (snap.length + 1) * 30) {
+        let nf = 0;
+        for (const f of game.fishSchool.fishes) if (!f.dead && Math.hypot(f.x - p.ship.x, f.y - p.ship.y) < 240) nf++;
+        snap.push({ t: (snap.length + 1) * 30, lv: p.level, k: game.director.totalKills, hp: Math.round(p.ship.hp), items: tiNow, nr: Math.round(nrNow), fish: nf });
+      }
+      if (DEBUG && steps % 150 === 0) {
+        let od = 1e9;
+        for (const o of game.xpOrbs) od = Math.min(od, Math.hypot(o.x - p.ship.x, o.y - p.ship.y));
+        let near = 0;
+        for (const f of game.fishSchool.fishes) if (!f.dead && Math.hypot(f.x - p.ship.x, f.y - p.ship.y) < 240) near++;
+        timeline.push({
+          t: +game.director.time.toFixed(1), hp: Math.round(p.ship.hp), lv: p.level,
+          orbs: game.xpOrbs.length, dOrb: Math.round(od), near, fish: game.fishSchool.aliveCount,
+          x: Math.round(p.ship.x), y: Math.round(p.ship.y),
+        });
+      }
+      const ev = game._evolvedCount(p);
+      if (ev > evoCount) {
+        evoCount = ev;
+        firstEvo = firstEvo === null ? +game.director.time.toFixed(1) : firstEvo;
+      }
+      const B = game.boss;
+      if (B && B.active) {
+        if (bossSpawnT === null) {
+          bossSpawnT = +game.director.time.toFixed(1);
+          bossHpStart = B.maxHp;
+          bossPrevHp = B.hp;
+          bossAnchorDist = dist(p.ship, B);
+        }
+        bossAliveSec += DT;
+        if (B.state === 'recover') {
+          if (prevBossState !== 'recover') recoverWindows++;
+          recoverSec += DT;
+          const bd = Math.hypot(B.x - p.ship.x, B.y - p.ship.y);
+          recoverDistSum += bd;
+          recoverDistN++;
+          if (bd < 240) recoverNearSec += DT;
+          if (bd < recoverMinDist) recoverMinDist = bd;
+        }
+        if (bossPrevHp !== null && B.hp < bossPrevHp) bossDamage += bossPrevHp - B.hp;
+        bossPrevHp = B.hp;
+        prevBossState = B.state;
+      }
+      if (hpAtBoss === null && game.boss && game.boss.active) hpAtBoss = Math.round(p.ship.hp);
+    }
+    bossTele = {
+      bossType: game.boss ? game.boss.type : null,
+      bossKilled: !!game.bossKilled,
+      ls: p.usedLastStand ? 1 : 0,
+      lsT: +(p.lastStandT || 0),
+      bossHpStart, bossHpLeft: game.boss ? Math.round(game.boss.hp) : null,
+      bossDamage: Math.round(bossDamage), bossSpawnT,
+      bossAliveSec: +bossAliveSec.toFixed(1),
+      recoverWindows, recoverSec: +recoverSec.toFixed(2),
+      recoverNearSec: +recoverNearSec.toFixed(2),
+      recoverDistAvg: recoverDistN ? Math.round(recoverDistSum / recoverDistN) : null,
+      recoverMinDist: recoverMinDist < 1e9 ? Math.round(recoverMinDist) : null,
+      bossAnchorDist, map: mapInfo,
+      dmg: dmgBy, nearRockSec: +nearRockSec.toFixed(1), stuckSec: +stuckSec.toFixed(1),
+      takenItems, firstItemT, snap,
+      segs: segs.map((s) => ({
+        t: s.t, move: Math.round(s.move), net: Math.round(s.net), near: +s.near.toFixed(1),
+        close: s.close, hits: s.hits, dmg: Math.round(s.dmg), minD: s.minD < 1e9 ? Math.round(s.minD) : null,
+      })),
+      attrs: { ...(p.attrAlloc || {}) }, attrPoints: p.attrPoints || 0, choiceKinds,
+      itemUse: { ...(game.__itemUseCount || {}) }, itemSpawn, comboUse: { ...comboUse }, banners, squadsSeen,
+      coop: opts.coop ? { players: game.players.length, dmgP: dmgByP, squads: squadsSeen.map((s) => ({ t: s.t, name: s.name, pDist: s.pDist, minD: s.minD })) } : undefined,
+    };
+  } catch (e) {
+    return {
+      win: false, time: game.director ? +game.director.time.toFixed(1) : 0,
+      level: game.director ? game.director.level : 0, kills: game.director ? game.director.totalKills : 0,
+      evolved: evoCount, hp: Math.round(p.ship.hp), weapons: { ...p.weapons }, evolvedIds: evolvedIdsNow(),
+      boss: !!game.bossKilled, cause: (game._pending && game._pending.causeKey) || p.lastCause || null,
+      bossType: game.boss ? game.boss.type : null,
+      bossHp: game.boss ? Math.round(game.boss.hp) : null,
+      bossState: game.boss ? game.boss.state : null,
+      hpAtBoss, lastKind: p.lastKind || null, lastSummoned: !!p.lastSummoned,
+      evoAt: firstEvo, levelTimes, error: String((e && e.stack) || e), errs: window.__errs.slice(errStart),
+    };
+  }
+  if (UI_MODE && game.result) {
+    try {
+      if (!game.result.active && game.result.open) game.result.open(game._lastStats || game._pending || { win: true, time: 180, kills: game.director.totalKills, level: game.director.level });
+      if (game.result.active) game.result.render(game.ctx);
+    } catch (e) {
+      window.__errs.push('RESULT_SMOKE: ' + String((e && e.stack) || e));
+    }
+  }
+  const pend = game._pending || {};
+  return {
+    win: !!(game.finished && pend.win),
+    timeout: !game.finished,
+    time: +game.director.time.toFixed(1),
+    level: game.director.level,
+    kills: game.director.totalKills,
+    evolved: evoCount,
+    hp: Math.round(p.ship.hp),
+    weapons: { ...p.weapons },
+    evolvedIds: evolvedIdsNow(),
+    boss: !!game.bossKilled,
+    cause: pend.causeKey || p.lastCause || null,
+    bossType: game.boss ? game.boss.type : null,
+    bossHp: game.boss ? Math.round(game.boss.hp) : null,
+    bossState: game.boss ? game.boss.state : null,
+    hpAtBoss, lastKind: p.lastKind || null, lastSummoned: !!p.lastSummoned,
+    evoAt: firstEvo,
+    levelTimes, xp0, next0, lv0,
+    ...bossTele,
+    fish0, ship0,
+    timeline,
+    kills10,
+    errs: window.__errs.slice(errStart),
+  };
+};
+
+window.__ready = true;
+</script>
+</body>
+</html>

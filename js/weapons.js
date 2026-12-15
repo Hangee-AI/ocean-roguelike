@@ -1,0 +1,2043 @@
+// §5.2 新增武器：引雷桅杆 / 鱼叉炮台 / 照明灯笼
+// 每件一句话规则；满级 + 指定被动 → 进化质变（风暴之心 / 鲸骨巨叉 / 深渊诱灯）
+import { CONFIG } from './config.js';
+import { lrand } from './rng.js';
+import { fishDamageMul } from './content.js';
+import { applyStatus, statusSystem } from './statuses.js';
+import { STATUS } from './statusConfig.js';
+
+// 统一的命中结算（新武器共用）：伤害 / 受击闪 / 击杀事件
+function hurt(f, dmg, events, playerId, src) {
+  if (f.dead) return false;
+  f.hp -= dmg * fishDamageMul(f);
+  f.hitFlash = 1;
+  if (f.hp <= 0) {
+    f.dead = true;
+    events.push({
+      type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score,
+      playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1,
+      kind: f.kind, damage: dmg, src,
+    });
+  } else {
+    events.push({ type: 'hit', x: f.x, y: f.y, damage: dmg, src });
+  }
+  return true;
+}
+
+function nearestFish(x, y, fishes) {
+  let best = null, bd = Infinity;
+  for (const f of fishes) {
+    if (f.dead) continue;
+    const d = (f.x - x) * (f.x - x) + (f.y - y) * (f.y - y);
+    if (d < bd) { bd = d; best = f; }
+  }
+  return best;
+}
+
+// 引雷桅杆：每 3 秒随机劈一个怪；进化后连锁多目标
+export class Lightning {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.evolved = false;
+    this.timer = 1.6;
+    this.bolts = [];
+  }
+
+  setLevel(lv) {
+    this.level = lv;
+    if (lv > 0 && this.timer > CONFIG.weapons.lightning.interval[Math.max(0, lv - 1)]) {
+      this.timer = CONFIG.weapons.lightning.interval[lv - 1];
+    }
+  }
+
+  update(dt, fishes, events, fishesAll = fishes) {
+    for (let i = this.bolts.length - 1; i >= 0; i--) {
+      this.bolts[i].t -= dt;
+      if (this.bolts[i].t <= 0) this.bolts.splice(i, 1);
+    }
+    if (this.level <= 0) return;
+    const w = CONFIG.weapons.lightning;
+    this.timer -= dt;
+    if (this.timer > 0) return;
+    this.timer = w.interval[this.level - 1] * (this.evolved ? 0.75 : 1) * (this.ship.cdMul || 1);
+    const hits = 1 + w.extra[this.level - 1] + (this.evolved ? 2 : 0);
+    const used = new Set();
+    for (let k = 0; k < hits; k++) {
+      // 优先船附近，其次任意存活鱼；不重复劈同一条
+      let target = null, bd = Infinity;
+      for (const f of fishesAll) {
+        if (f.dead || used.has(f)) continue;
+        const d = (f.x - this.ship.x) ** 2 + (f.y - this.ship.y) ** 2;
+        if (d < bd) { bd = d; target = f; }
+      }
+      if (!target) break;
+      used.add(target);
+      // 导电：电鳗吃额外雷伤，是"引雷桅杆"的专属反制目标
+      const dmg = Math.round(w.damage[this.level - 1] * (target.kind === 'eel' ? w.vsEel : 1));
+      // 感电：先挂标记；若目标湿身，按本次雷伤连锁到附近鱼
+      applyStatus(target, 'shock', {
+        fishes: fishesAll, events, playerId: this.ship.playerId, src: 'lightning',
+        damage: dmg, evolved: this.evolved, mods: this.ship.statusMods,
+        x: target.x, y: target.y,
+      });
+      target.hp -= dmg;
+      target.hitFlash = 1;
+      this.bolts.push({ x1: this.ship.x, y1: this.ship.y - 20, x2: target.x, y2: target.y, t: 0.22, seed: Math.random() * 9 });
+      // 同屏电弧上限：高等级一次齐射也不让白线叠成白屏（表现上限，不改伤害次数）
+      if (this.bolts.length > 7) this.bolts.splice(0, this.bolts.length - 7);
+      if (target.hp <= 0 && !target.dead) {
+        target.dead = true;
+        events.push({ type: 'kill', x: target.x, y: target.y, score: CONFIG.fish.score, playerId: this.ship.playerId, xp: (CONFIG.fish.kinds[target.kind] || {}).xp || 1, kind: target.kind, damage: dmg, src: 'lightning' });
+      } else {
+        events.push({ type: 'hit', x: target.x, y: target.y, damage: dmg, src: 'lightning' });
+      }
+    }
+  }
+
+  render(ctx, cam) {
+    // 开火前摇：桅顶聚电（纯表现，不改变射击间隔与落点）
+    if (this.level > 0 && this.timer > 0 && this.timer < 0.38) {
+      const k = 1 - this.timer / 0.38; // 0→1：越接近开火越亮、电弧越长
+      const x = this.ship.x - cam.x, y = this.ship.y - 20 - cam.y;
+      ctx.save();
+      ctx.globalAlpha = 0.06 + 0.20 * k;
+      ctx.fillStyle = '#5fb8e8';
+      ctx.beginPath();
+      ctx.arc(x, y, 7 + 17 * k, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.32 + 0.30 * k;
+      ctx.fillStyle = '#eafaff';
+      ctx.beginPath();
+      ctx.arc(x, y, 2 + 3.2 * k, 0, Math.PI * 2);
+      ctx.fill();
+      // 聚电小电弧：三根短线绕桅顶抖，越接近开火越密
+      ctx.strokeStyle = '#bfe8ff';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 3; i++) {
+        const a = (this.timer * 17 + i * 2.1) % (Math.PI * 2);
+        const r0 = 5 + 9 * k, r1 = r0 + 4 + 5 * k;
+        ctx.globalAlpha = (0.14 + 0.30 * k) * (0.6 + 0.4 * Math.sin(this.timer * 40 + i));
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0);
+        ctx.lineTo(x + Math.cos(a + 0.5) * r1, y + Math.sin(a + 0.5) * r1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    for (const b of this.bolts) {
+      const k = Math.min(1, b.t / 0.22);
+      const fade = k * k;              // 存在时间衰减：新电弧亮，旧电弧快速退掉
+      const x1 = b.x1 - cam.x, y1 = b.y1 - cam.y;
+      const x2 = b.x2 - cam.x, y2 = b.y2 - cam.y;
+      // 折线点：主杆抖动 + 两条分叉（雷击的"毛刺"）
+      const pts = [];
+      const steps = 7;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const jag = i === 0 || i === steps ? 0 : 1;
+        pts.push({
+          x: x1 + (x2 - x1) * t + Math.sin(b.seed + i * 2.1) * 10 * jag * (1 - t * 0.4),
+          y: y1 + (y2 - y1) * t + Math.cos(b.seed + i * 1.7) * 10 * jag * (1 - t * 0.4),
+        });
+      }
+      // 中心抑制：船体附近的高亮收掉，避免电弧把船和敌人轮廓洗白
+      const sx = this.ship.x - cam.x, sy = this.ship.y - cam.y;
+      let dmin = Infinity;
+      for (const p of pts) dmin = Math.min(dmin, Math.hypot(p.x - sx, p.y - sy));
+      const near = 0.42 + 0.58 * Math.min(1, dmin / 150);
+      const stroke = (w, color, alpha) => {
+        ctx.globalAlpha = alpha * fade * near;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.stroke();
+      };
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      // 三层：外晕 → 中层 → 亮核（比旧版更细、更弱，保留形态但不糊屏）
+      stroke(8, '#2b7fa8', 0.10);
+      stroke(4, '#7fd6ff', 0.20);
+      stroke(1.3, '#eafaff', 0.72);
+      // 分叉
+      const bi = 3;
+      for (const side of [-1, 1]) {
+        const bp = pts[bi];
+        ctx.globalAlpha = 0.28 * fade * near;
+        ctx.strokeStyle = '#bfe8ff';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(bp.x, bp.y);
+        ctx.lineTo(bp.x + side * 12, bp.y + 10);
+        ctx.lineTo(bp.x + side * 17, bp.y + 7);
+        ctx.stroke();
+      }
+      // 端点闪光
+      ctx.globalAlpha = 0.38 * fade * near;
+      ctx.fillStyle = '#cfeeff';
+      for (const p of [pts[0], pts[pts.length - 1]]) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 0.16 * fade * near;
+      ctx.beginPath();
+      ctx.arc(pts[pts.length - 1].x, pts[pts.length - 1].y, 8, 0, Math.PI * 2);
+      ctx.fill();
+      // 落雷柱：目标点从天而降的竖向光柱 + 扩散冲击环（高度/亮度收一档）
+      const tx = pts[pts.length - 1].x, ty = pts[pts.length - 1].y;
+      ctx.globalAlpha = 0.14 * fade * near;
+      ctx.strokeStyle = '#9fe0ff';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty - 150);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+      ctx.globalAlpha = 0.46 * fade * near;
+      ctx.strokeStyle = '#f0fbff';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty - 150);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+      ctx.globalAlpha = 0.28 * fade * near;
+      ctx.strokeStyle = '#bfe8ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 8 + 26 * (1 - k), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+// 鱼叉炮台：穿透直线，钉住精英；进化后命中爆炸
+export class Harpoon {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.evolved = false;
+    this.timer = 0.8;
+    this.spears = [];
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  update(dt, fishes, events) {
+    const w = CONFIG.weapons.harpoon;
+    if (this.level > 0) {
+      this.timer -= dt;
+      if (this.timer <= 0) {
+        this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
+        const t = nearestFish(this.ship.x, this.ship.y, fishes);
+        if (t) {
+          const a = Math.atan2(t.y - this.ship.y, t.x - this.ship.x);
+          this.spears.push({
+            x: this.ship.x, y: this.ship.y,
+            vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
+            life: 0.8 * (this.ship.rangeMul || 1), hits: 0, max: w.pierce[this.level - 1],
+            dmg: w.damage[this.level - 1],
+          });
+        }
+      }
+    }
+    for (let i = this.spears.length - 1; i >= 0; i--) {
+      const s = this.spears[i];
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.life -= dt;
+      for (const f of fishes) {
+        if (f.dead || (s._hit && s._hit.has(f))) continue;
+        const dx = s.x - f.x, dy = s.y - f.y;
+        const rr = 12 + f.radius;
+        if (dx * dx + dy * dy > rr * rr) continue;
+        (s._hit || (s._hit = new Set())).add(f);
+        // 鱼叉穿刺：叠加湿身，为雷电连锁 / 冰霜冻结做铺垫
+        applyStatus(f, 'wet', {
+          events, playerId: this.ship.playerId, stacks: 1 + (this.evolved ? 1 : 0),
+          evolved: this.evolved, mods: this.ship.statusMods, x: f.x, y: f.y,
+        });
+        f.hp -= s.dmg;
+        f.hitFlash = 1;
+        s.hits++;
+        if (this.evolved) this._boom(f.x, f.y, fishes, events, s.dmg * 0.6);
+        if (f.hp <= 0 && !f.dead) {
+          f.dead = true;
+          events.push({ type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score, playerId: this.ship.playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1, kind: f.kind, damage: s.dmg, src: 'harpoon' });
+        } else {
+          events.push({ type: 'hit', x: f.x, y: f.y, damage: s.dmg, src: 'harpoon' });
+        }
+        if (s.hits >= s.max) { s.life = 0; break; }
+      }
+      if (s.life <= 0) this.spears.splice(i, 1);
+    }
+  }
+
+  _boom(x, y, fishes, events, dmg) {
+    for (const f of fishes) {
+      if (f.dead) continue;
+      const dx = f.x - x, dy = f.y - y;
+      const rr = 58 + f.radius;
+      if (dx * dx + dy * dy > rr * rr) continue;
+      // 进化鱼叉的落点爆炸也会打湿周围鱼群
+      applyStatus(f, 'wet', {
+        events, playerId: this.ship.playerId, stacks: 1, evolved: true,
+        mods: this.ship.statusMods, x: f.x, y: f.y,
+      });
+      f.hp -= dmg;
+      f.hitFlash = 1;
+      if (f.hp <= 0 && !f.dead) {
+        f.dead = true;
+        events.push({ type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score, playerId: this.ship.playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1, kind: f.kind, damage: dmg, src: 'harpoon' });
+      }
+    }
+  }
+
+  render(ctx, cam) {
+    for (const s of this.spears) {
+      const x = s.x - cam.x, y = s.y - cam.y;
+      const a = Math.atan2(s.vy, s.vx);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      // 弹道拖尾：外层水痕 + 内层骨白，远处也能看出鱼叉从哪来
+      ctx.globalAlpha = 0.22;
+      ctx.strokeStyle = '#cfe8ec';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-44, 0);
+      ctx.lineTo(-16, 0);
+      ctx.stroke();
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = '#d8d0b8';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-18, 0);
+      ctx.lineTo(10, 0);
+      ctx.stroke();
+      ctx.fillStyle = '#f0e8d0';
+      ctx.beginPath();
+      ctx.moveTo(16, 0); ctx.lineTo(6, -4.5); ctx.lineTo(6, 4.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+// 照明灯笼：吸引小怪向船聚拢；进化后聚怪范围持续灼烧
+export class Lantern {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.evolved = false;
+    this.tick = 0;
+    this.phase = 0;
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  get radius() {
+    if (this.level <= 0) return 0;
+    return CONFIG.weapons.lantern.radius[this.level - 1] * (this.evolved ? 1.25 : 1) * (this.ship.rangeMul || 1);
+  }
+
+  update(dt, fishes, events) {
+    if (this.level <= 0) return;
+    this.phase += dt;
+    const w = CONFIG.weapons.lantern;
+    const r = this.radius;
+    const pull = w.pull[this.level - 1];
+    // 灯诱：把鱼拉住在灯域内圈（不再直拖船体），既聚怪又不送贴脸
+    const hold = r * (w.hold || 0.55);
+    for (const f of fishes) {
+      if (f.dead) continue;
+      const dx = this.ship.x - f.x, dy = this.ship.y - f.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d >= r * 3.2) continue;
+      f.lanternT = Math.max(f.lanternT || 0, 0.8);
+      // 灯诱只拉"饵鱼"：河豚/电鳗/鮟鱇是危险物，不会被灯拖到船边
+      if (f.kind === 'puffer' || f.kind === 'eel' || f.kind === 'angler') continue;
+      if (d > hold) {
+        f.x += (dx / d) * pull * dt;
+        f.y += (dy / d) * pull * dt;
+      } else if (d < hold * 0.72) {
+        // 太近则轻微外推：避免灯船被自己吸来的怪贴脸
+        f.x -= (dx / d) * pull * 0.5 * dt;
+        f.y -= (dy / d) * pull * 0.5 * dt;
+      }
+    }
+    // 灯油灼烧：所有等级都有基础伤害（灯船的清怪来源，不再只是纯辅助）
+    this.tick -= dt;
+    if (this.tick <= 0) {
+      this.tick = w.burnTick || 0.5;
+      const dmg = (w.burn[this.level - 1] || 0) * (this.evolved ? 1.5 : 1);
+      const burnR = r * 0.9;
+      // 灯油本身是火源：灯域覆盖到的油污区直接引爆（不需要鱼身上有火）
+      statusSystem.igniteAt(this.ship.x, this.ship.y, burnR, {
+        events, fishes, playerId: this.ship.playerId,
+      });
+      for (const f of fishes) {
+        if (f.dead) continue;
+        const dx = f.x - this.ship.x, dy = f.y - this.ship.y;
+        if (dx * dx + dy * dy > burnR * burnR) continue;
+        // 灯油：把燃烧状态挂到鱼身上；落在油污区会直接引爆
+        applyStatus(f, 'burn', {
+          events, playerId: this.ship.playerId, evolved: this.evolved,
+          mods: this.ship.statusMods, x: f.x, y: f.y,
+        });
+        hurt(f, dmg, events, this.ship.playerId, 'fire');
+      }
+    }
+  }
+
+  render(ctx, cam) {
+    if (this.level <= 0) return;
+    const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
+    const r = this.radius * (0.96 + 0.04 * Math.sin(this.phase * 2.4));
+    ctx.save();
+    // 灯域：软光晕（不是一圈硬边圆环）
+    const g = ctx.createRadialGradient(x, y, r * 0.15, x, y, r);
+    g.addColorStop(0, this.evolved ? 'rgba(255,206,120,0.16)' : 'rgba(255,222,160,0.10)');
+    g.addColorStop(0.72, this.evolved ? 'rgba(255,196,110,0.07)' : 'rgba(255,214,150,0.04)');
+    g.addColorStop(1, 'rgba(255,200,120,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    // 缓慢旋转的两段弧（读成"灯在水面拖出的光纹"）
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 2; i++) {
+      const a0 = this.phase * (0.6 + i * 0.25) + i * Math.PI;
+      ctx.globalAlpha = (this.evolved ? 0.32 : 0.2) * (1 - i * 0.35);
+      ctx.strokeStyle = this.evolved ? '#ffd27a' : '#ffe9b0';
+      ctx.lineWidth = 2.2 - i * 0.6;
+      ctx.beginPath();
+      ctx.arc(x, y, r * (0.86 + i * 0.1), a0, a0 + 1.1);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+// ── 附录·召唤流派：海豚伙伴 ─────────────────────────────────────────
+// 一句话规则：召唤海豚绕船巡游，自动扑咬最近的鱼；等级提升数量/伤害/索敌
+export class Dolphin {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.orbitA = 0;
+    this.pets = [];
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  update(dt, fishes, events) {
+    const w = CONFIG.weapons.dolphin;
+    const evo = CONFIG.evolution;
+    const want = this.level > 0 ? w.count[this.level - 1] + (this.evolved ? evo.summonCount : 0) : 0;
+    while (this.pets.length < want) {
+      const a = this.pets.length * 2.1;
+      this.pets.push({
+        x: this.ship.x + Math.cos(a) * w.orbit,
+        y: this.ship.y + Math.sin(a) * w.orbit,
+        angle: a, target: null, cd: 0, flash: 0,
+      });
+    }
+    if (this.pets.length > want) this.pets.length = want;
+    if (!this.pets.length) return;
+
+    this.orbitA += dt * 1.35;
+    const speed = w.speed[this.level - 1];
+    const aggro2 = w.aggro[this.level - 1] ** 2;
+    const dmg = w.damage[this.level - 1] * (this.evolved ? CONFIG.evolution.summonDmg : 1) * (this.dmgMul || 1);
+    for (let i = 0; i < this.pets.length; i++) {
+      const d = this.pets[i];
+      d.cd = Math.max(0, d.cd - dt);
+      d.flash = Math.max(0, d.flash - dt * 4);
+
+      let target = d.target;
+      if (!target || target.dead) {
+        target = null;
+        let bd = aggro2;
+        for (const f of fishes) {
+          if (f.dead) continue;
+          const dd = (f.x - this.ship.x) ** 2 + (f.y - this.ship.y) ** 2;
+          if (dd < bd) { bd = dd; target = f; }
+        }
+        d.target = target;
+      }
+      const oa = this.orbitA + i * 2.1;
+      const ox = this.ship.x + Math.cos(oa) * w.orbit;
+      const oy = this.ship.y + Math.sin(oa) * w.orbit;
+      const far = (d.x - this.ship.x) ** 2 + (d.y - this.ship.y) ** 2 > w.leash * w.leash;
+      const hunt = target && !far;
+      const tx = hunt ? target.x : ox;
+      const ty = hunt ? target.y : oy;
+      const sp = hunt ? speed : speed * 0.7;
+
+      const ang = Math.atan2(ty - d.y, tx - d.x);
+      let da = ang - d.angle;
+      while (da > Math.PI) da -= Math.PI * 2;
+      while (da < -Math.PI) da += Math.PI * 2;
+      d.angle += Math.max(-9 * dt, Math.min(9 * dt, da));
+      d.x += Math.cos(d.angle) * sp * dt;
+      d.y += Math.sin(d.angle) * sp * dt;
+
+      if (hunt && d.cd <= 0) {
+        const rr = target.radius + 14;
+        const dd = (target.x - d.x) ** 2 + (target.y - d.y) ** 2;
+        if (dd < rr * rr) {
+          // 群游本能：召唤物咬中带起水花 → 湿身
+          if (this.wetOnHit) {
+            applyStatus(target, 'wet', {
+              stacks: 1, events, playerId: this.ship.playerId,
+              mods: this.ship.statusMods, x: target.x, y: target.y,
+            });
+          }
+          target.hp -= dmg;
+          target.hitFlash = 1;
+          d.cd = w.hitCd;
+          d.flash = 1;
+          events.push({ type: 'hit', x: target.x, y: target.y, damage: dmg, src: 'dolphin' });
+          if (target.hp <= 0 && !target.dead) {
+            target.dead = true;
+            events.push({
+              type: 'kill', x: target.x, y: target.y, score: CONFIG.fish.score,
+              playerId: this.ship.playerId, xp: (CONFIG.fish.kinds[target.kind] || {}).xp || 1,
+              kind: target.kind, damage: dmg, src: 'dolphin',
+            });
+            d.target = null;
+          }
+        }
+      }
+    }
+  }
+
+  render(ctx, cam) {
+    for (const d of this.pets) {
+      const x = d.x - cam.x, y = d.y - cam.y;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(d.angle);
+      // 水花环（咬中瞬间放大）
+      ctx.globalAlpha = 0.22 + d.flash * 0.3;
+      ctx.strokeStyle = this.evolved ? '#ffd98e' : '#9fe8ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 16 + d.flash * 6, 0, Math.PI * 2);
+      ctx.stroke();
+      // 身体
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = d.flash > 0 ? '#e0f8ff' : (this.evolved ? '#9fe8d0' : '#6fd0d8');
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 15, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // 背鳍
+      ctx.fillStyle = 'rgba(32,86,96,0.9)';
+      ctx.beginPath();
+      ctx.moveTo(-2, -5);
+      ctx.lineTo(3, -14);
+      ctx.lineTo(6, -5);
+      ctx.closePath();
+      ctx.fill();
+      // 眼睛
+      ctx.fillStyle = '#062026';
+      ctx.beginPath();
+      ctx.arc(8, -2, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+// ── 附录·区域控制：潮汐发生器 ───────────────────────────────────────
+// 一句话规则：在鱼群最密处制造漩涡，持续把鱼吸进去并造成伤害
+export class Whirlpool {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.timer = 1.2;
+    this.pools = [];
+    this._aim = null;   // 起手锁定的落点（仅用于绘制预警，不改开火结算）
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  _densest(fishes) {
+    // 以每条鱼为圆心数邻居，取最密处；没有鱼则落在船前方
+    let best = null, bc = 2;
+    for (const f of fishes) {
+      if (f.dead) continue;
+      let c = 0;
+      for (const o of fishes) {
+        if (o.dead) continue;
+        if ((o.x - f.x) ** 2 + (o.y - f.y) ** 2 < 140 * 140) c++;
+      }
+      if (c > bc) { bc = c; best = f; }
+    }
+    if (best) return { x: best.x, y: best.y };
+    return {
+      x: this.ship.x + Math.cos(this.ship.angle) * 150,
+      y: this.ship.y + Math.sin(this.ship.angle) * 150,
+    };
+  }
+
+  update(dt, fishes, events) {
+    const w = CONFIG.weapons.whirlpool;
+    // 旧漩涡推进/伤害/消散
+    for (let i = this.pools.length - 1; i >= 0; i--) {
+      const p = this.pools[i];
+      p.t -= dt;
+      p.tick -= dt;
+      if (p.t <= 0) { this.pools.splice(i, 1); continue; }
+      if (p.tick > 0) continue;
+      p.tick = w.tick;
+      for (const f of fishes) {
+        if (f.dead) continue;
+        const dx = p.x - f.x, dy = p.y - f.y;
+        const dd = dx * dx + dy * dy;
+        if (dd > p.r * p.r) continue;
+        const d = Math.sqrt(dd) || 1;
+        const pull = w.pull * (this.evolved ? CONFIG.evolution.evoWhirlPull : 1);
+        f.x += (dx / d) * pull;
+        f.y += (dy / d) * pull;
+        // 漩涡把鱼打湿：雷暴/寒潮在湿身目标上才会连锁/速冻
+        applyStatus(f, 'wet', {
+          stacks: 1, events, playerId: this.ship.playerId,
+          mods: this.ship.statusMods, x: f.x, y: f.y,
+        });
+        f.hp -= p.dmg;
+        f.hitFlash = 1;
+        if (f.hp <= 0 && !f.dead) {
+          f.dead = true;
+          events.push({
+            type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score,
+            playerId: this.ship.playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1,
+            kind: f.kind, damage: p.dmg, src: 'vortex',
+          });
+        }
+      }
+    }
+
+    if (this.level <= 0) return;
+    this.timer -= dt;
+    if (this.timer > 0) {
+      // 起手：进入最后 0.18s 锁定落点（只给绘制用，开火时仍重新取最密处）
+      if (this.timer < 0.18 && !this._aim) this._aim = this._densest(fishes);
+      return;
+    }
+    this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
+    this._aim = null;
+    const max = w.maxPools[this.level - 1] + (this.evolved ? CONFIG.evolution.evoWhirlPools : 0);
+    if (this.pools.length >= max) this.pools.shift();
+    const at = this._densest(fishes);
+    this.pools.push({
+      x: at.x, y: at.y,
+      r: w.radius[this.level - 1] * (this.evolved ? CONFIG.evolution.evoWhirlRadius : 1) * (this.radiusMul || 1) * (this.ship.rangeMul || 1),
+      dmg: w.damage[this.level - 1],
+      t: w.life[this.level - 1],
+      life: w.life[this.level - 1],
+      tick: 0,
+      seed: Math.random() * 6.28,
+    });
+  }
+
+  render(ctx, cam) {
+    // 起手预警：最后 0.18s 在落点收一圈螺线，避免漩涡凭空出现（只绘制，不改开火结算）
+    if (this.level > 0 && this._aim && this.timer > 0 && this.timer < 0.18) {
+      const k = 1 - this.timer / 0.18;
+      const w = CONFIG.weapons.whirlpool;
+      const R = w.radius[this.level - 1] * (this.evolved ? CONFIG.evolution.evoWhirlRadius : 1)
+        * (this.radiusMul || 1) * (this.ship.rangeMul || 1);
+      const x = this._aim.x - cam.x, y = this._aim.y - cam.y;
+      ctx.save();
+      ctx.globalAlpha = 0.05 + 0.07 * k;
+      ctx.fillStyle = '#2f8fa0';
+      ctx.beginPath();
+      ctx.arc(x, y, R * (0.34 + 0.14 * k), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.16 + 0.20 * k;
+      ctx.strokeStyle = this.evolved ? '#ffd98e' : '#8fe8e0';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 3; i++) {
+        const r0 = R * (0.58 - 0.34 * k);
+        const a0 = i * 2.1 + k * 4.2;
+        ctx.beginPath();
+        ctx.arc(x, y, r0, a0, a0 + 1.5);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 0.24 + 0.24 * k;
+      ctx.fillStyle = '#d8f8f2';
+      ctx.beginPath();
+      ctx.arc(x, y, 2 + 2.4 * k, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    for (const p of this.pools) {
+      const x = p.x - cam.x, y = p.y - cam.y;
+      const k = Math.max(0, Math.min(1, p.t / p.life));
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = 0.10 + 0.16 * k;
+      ctx.fillStyle = '#2f8fa0';
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r * (0.75 + 0.25 * k), 0, Math.PI * 2);
+      ctx.fill();
+      // 旋涡臂
+      ctx.globalAlpha = 0.5 * k;
+      ctx.strokeStyle = this.evolved ? '#ffd98e' : '#8fe8e0';
+      ctx.lineWidth = this.evolved ? 2.6 : 2;
+      for (let i = 0; i < 3; i++) {
+        const a0 = p.seed + i * 2.1 - p.t * 3.4;
+        ctx.beginPath();
+        for (let s = 0; s <= 10; s++) {
+          const rr = p.r * (0.12 + 0.82 * s / 10);
+          const aa = a0 + s * 0.42;
+          const xx = Math.cos(aa) * rr, yy = Math.sin(aa) * rr;
+          if (s === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+}
+
+// ── 冲撞主动技：突进冲角 ─────────────────────────────────────────────
+// 一句话规则：定时向船头方向猛冲，路径上的鱼被撞飞并受高额伤害
+export class Charge {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.timer = 1.4;
+    this.hits = new Set();
+    this.flash = 0;
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  update(dt, fishes, events) {
+    this.flash = Math.max(0, this.flash - dt);
+    if (this.level <= 0) return;
+    const w = CONFIG.weapons.charge;
+    const s = this.ship;
+
+    if (s.ramming > 0) {
+      const dx = Math.cos(s.ramAngle), dy = Math.sin(s.ramAngle);
+      for (const f of fishes) {
+        if (f.dead || this.hits.has(f)) continue;
+        const rx = f.x - s.x, ry = f.y - s.y;
+        const along = rx * dx + ry * dy;
+        const side = Math.abs(-rx * dy + ry * dx);
+        if (along > -14 && along < CONFIG.ship.hullLength && side < w.radius + f.radius) {
+          const dmg = w.damage[this.level - 1] * (this.evolved ? CONFIG.evolution.evoChargeDmg : 1) * (this.dmgMul || 1);
+          // 重击命中冻结目标 → 碎冰；撞角被动让冲撞附带湿身
+          applyStatus(f, 'impact', {
+            events, playerId: s.playerId, damage: dmg, evolved: this.evolved,
+            mods: this.ship.statusMods, fishes, x: f.x, y: f.y,
+          });
+          if (this.ship.statusMods && this.ship.statusMods.ramWet) {
+            applyStatus(f, 'wet', {
+              stacks: 1, events, playerId: s.playerId,
+              mods: this.ship.statusMods, x: f.x, y: f.y,
+            });
+          }
+          f.hp -= dmg;
+          f.hitFlash = 1;
+          f.x += dx * 34;
+          f.y += dy * 34;
+          this.hits.add(f);
+          events.push({ type: 'hit', x: f.x, y: f.y, damage: dmg, src: 'charge' });
+          if (f.hp <= 0 && !f.dead) {
+            f.dead = true;
+            events.push({
+              type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score,
+              playerId: s.playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1,
+              kind: f.kind, damage: dmg, src: 'charge',
+            });
+          }
+        }
+      }
+      return;
+    }
+
+    this.timer -= dt;
+    if (this.timer > 0) return;
+    if (s.airborne > 0) return;
+    this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
+    s.ramming = w.dashTime * (this.evolved ? CONFIG.evolution.evoChargeTime : 1);
+    s.ramAngle = s.angle;
+    s.invincible = Math.max(s.invincible, 0.18);
+    this.hits.clear();
+    this.flash = s.ramming;
+    events.push({ type: 'charge', x: s.x, y: s.y, playerId: s.playerId });
+  }
+
+  render(ctx, cam) {
+    // 起手：冲刺前 0.18s 船头聚浪 + 两道内收航迹（纯表现，不改变冲刺触发时刻与判定）
+    if (this.level > 0 && !(this.ship.ramming > 0) && this.timer > 0 && this.timer < 0.18) {
+      const k = 1 - this.timer / 0.18;
+      const wx = this.ship.x - cam.x, wy = this.ship.y - cam.y;
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.rotate(this.ship.angle);
+      ctx.globalAlpha = 0.22 + 0.30 * k;
+      ctx.strokeStyle = this.evolved ? '#ffb56a' : '#ffd98e';
+      ctx.lineWidth = 1.6 + 1.4 * k;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(18, side * (10 + 8 * (1 - k)));
+        ctx.lineTo(46, side * (5 + 2 * (1 - k)));
+        ctx.stroke();
+      }
+      // 船头聚浪：读成"要撞出去了"
+      ctx.globalAlpha = 0.16 + 0.22 * k;
+      ctx.beginPath();
+      ctx.arc(22, 0, 6 + 9 * k, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (this.flash <= 0 || this.ship.ramming <= 0) return;
+    const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(this.ship.ramAngle);
+    ctx.globalAlpha = 0.55 * Math.min(1, this.ship.ramming / 0.25);
+    ctx.strokeStyle = this.evolved ? '#ffb56a' : '#ffd98e';
+    ctx.lineWidth = this.evolved ? 4 : 3;
+    for (let i = 0; i < 3; i++) {
+      const off = (i - 1) * 16;
+      ctx.beginPath();
+      ctx.moveTo(16, off);
+      ctx.lineTo(64, off * 1.35);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+// ── 风暴大招：雷暴云 ───────────────────────────────────────────────
+// 一句话规则：定时召来雷暴云，2 秒内持续随机劈击范围内鱼群
+export class Thunderhead {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.timer = 1.8;
+    this.storms = [];
+    this.bolts = [];
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  update(dt, fishes, events) {
+    const w = CONFIG.weapons.thunderhead;
+    for (let i = this.bolts.length - 1; i >= 0; i--) {
+      this.bolts[i].t -= dt;
+      if (this.bolts[i].t <= 0) this.bolts.splice(i, 1);
+    }
+    for (let i = this.storms.length - 1; i >= 0; i--) {
+      const st = this.storms[i];
+      st.t -= dt;
+      st.tick -= dt;
+      if (st.t <= 0) { this.storms.splice(i, 1); continue; }
+      if (st.tick > 0) continue;
+      st.tick = w.tick;
+      const cand = [];
+      for (const f of fishes) {
+        if (f.dead) continue;
+        const dd = (f.x - st.x) ** 2 + (f.y - st.y) ** 2;
+        if (dd < st.r * st.r) cand.push(f);
+      }
+      if (!cand.length) continue;
+      const strikes = this.evolved ? CONFIG.evolution.evoStormStrikes : 1;
+      for (let k = 0; k < strikes; k++) {
+        const alive = cand.filter((f) => !f.dead);
+        if (!alive.length) break;
+        const target = alive[Math.floor(lrand() * alive.length)];
+        const dmg = st.dmg;
+        // 雷暴落雷同样施加感电；湿身目标触发连锁
+        applyStatus(target, 'shock', {
+          fishes, events, playerId: this.ship.playerId, src: 'lightning',
+          damage: dmg, evolved: this.evolved, mods: this.ship.statusMods,
+          x: target.x, y: target.y,
+        });
+        target.hp -= dmg;
+        target.hitFlash = 1;
+        this.bolts.push({ x1: st.x + (Math.random() - 0.5) * st.r, y1: st.y - st.r * 0.4, x2: target.x, y2: target.y, t: 0.18, seed: Math.random() * 9 });
+        if (target.hp <= 0 && !target.dead) {
+          target.dead = true;
+          events.push({
+            type: 'kill', x: target.x, y: target.y, score: CONFIG.fish.score,
+            playerId: this.ship.playerId, xp: (CONFIG.fish.kinds[target.kind] || {}).xp || 1,
+            kind: target.kind, damage: dmg, src: 'lightning',
+          });
+        } else {
+          events.push({ type: 'hit', x: target.x, y: target.y, damage: dmg, src: 'lightning' });
+        }
+      }
+    }
+
+    if (this.level <= 0) return;
+    this.timer -= dt;
+    if (this.timer > 0) return;
+    this.timer = w.cool[this.level - 1] * (this.evolved ? CONFIG.evolution.evoStormCool : 1) * (this.ship.cdMul || 1);
+    if (this.storms.length >= 2) this.storms.shift();
+    this.storms.push({
+      x: this.ship.x, y: this.ship.y,
+      r: w.radius[this.level - 1] * (this.evolved ? CONFIG.evolution.evoStormRadius : 1) * (this.radiusMul || 1) * (this.ship.rangeMul || 1),
+      dmg: w.damage[this.level - 1],
+      t: w.duration, tick: 0,
+    });
+  }
+
+  render(ctx, cam) {
+    // 开火前摇：船顶压下来一团雷云，越接近生成越沉（纯表现，不改变生成时刻）
+    if (this.level > 0 && this.timer > 0 && this.timer < 0.55) {
+      const k = 1 - this.timer / 0.55;
+      const x = this.ship.x - cam.x, y = this.ship.y - 118 - cam.y;
+      ctx.save();
+      ctx.globalAlpha = 0.12 + 0.30 * k;
+      ctx.fillStyle = '#0a1520';
+      for (let i = 0; i < 3; i++) {
+        const cx = x + (i - 1) * (16 + 8 * k);
+        const cy = y + (i === 1 ? -6 : 3);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 22 + 10 * k, 11 + 5 * k, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 0.5 + 0.4 * k;
+      ctx.strokeStyle = '#bfe8ff';
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 3; i++) {
+        const ax = x + (i - 1) * 16;
+        const ay = y + 10;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(ax + Math.sin(this.timer * 50 + i * 2) * 5, ay + 8 + 4 * k);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    for (const st of this.storms) {
+      const x = st.x - cam.x, y = st.y - cam.y;
+      const k = Math.max(0, Math.min(1, st.t / CONFIG.weapons.thunderhead.duration));
+      ctx.save();
+      ctx.globalAlpha = 0.2 + 0.2 * k;
+      ctx.fillStyle = '#0a1520';
+      ctx.beginPath();
+      ctx.arc(x, y, st.r * 0.92, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.35 * k;
+      ctx.strokeStyle = this.evolved ? '#ffd98e' : '#6a8fa0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, st.r, 0, Math.PI * 2);
+      ctx.stroke();
+      // 生成瞬间：雷云落地的一圈推进波
+      const age = CONFIG.weapons.thunderhead.duration - st.t;
+      if (age < 0.5) {
+        const ka = age / 0.5;
+        ctx.globalAlpha = 0.5 * (1 - ka);
+        ctx.strokeStyle = this.evolved ? '#ffd98e' : '#9fe0ff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(x, y, st.r * (0.18 + 0.82 * ka), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    for (const b of this.bolts) {
+      const k = Math.min(1, b.t / 0.18);
+      ctx.save();
+      ctx.globalAlpha = 0.9 * k;
+      ctx.strokeStyle = '#cfe8ff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(b.x1 - cam.x, b.y1 - cam.y);
+      for (let i = 1; i < 5; i++) {
+        const t = i / 5;
+        ctx.lineTo(
+          b.x1 + (b.x2 - b.x1) * t + Math.sin(b.seed + i * 2.3) * 10 * (1 - t) - cam.x,
+          b.y1 + (b.y2 - b.y1) * t + Math.cos(b.seed + i * 1.9) * 9 * (1 - t) - cam.y
+        );
+      }
+      ctx.lineTo(b.x2 - cam.x, b.y2 - cam.y);
+      ctx.stroke();
+      // 落点小环：闪电命中处给一个短促回执
+      ctx.globalAlpha = 0.4 * k;
+      ctx.fillStyle = '#eafaff';
+      ctx.beginPath();
+      ctx.arc(b.x2 - cam.x, b.y2 - cam.y, 6 + 14 * (1 - k), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+// ── 更多召唤物：海鸥群 ─────────────────────────────────────────────
+// 一句话规则：召唤速度快、单次伤害低的海鸥群，俯冲啄食
+export class Seagull {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.orbitA = 0.7;
+    this.pets = [];
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  update(dt, fishes, events) {
+    const w = CONFIG.weapons.seagull;
+    const evo = CONFIG.evolution;
+    const want = this.level > 0 ? w.count[this.level - 1] + (this.evolved ? evo.summonCount : 0) : 0;
+    while (this.pets.length < want) {
+      const a = this.pets.length * 2.1;
+      this.pets.push({
+        x: this.ship.x + Math.cos(a) * w.orbit,
+        y: this.ship.y + Math.sin(a) * w.orbit,
+        angle: a, target: null, cd: 0, flash: 0, wing: Math.random() * 6.28,
+      });
+    }
+    if (this.pets.length > want) this.pets.length = want;
+    if (!this.pets.length) return;
+
+    this.orbitA += dt * 1.7;
+    const speed = w.speed[this.level - 1];
+    const aggro2 = w.aggro[this.level - 1] ** 2;
+    const dmg = w.damage[this.level - 1] * (this.evolved ? CONFIG.evolution.summonDmg : 1) * (this.dmgMul || 1);
+    for (let i = 0; i < this.pets.length; i++) {
+      const d = this.pets[i];
+      d.cd = Math.max(0, d.cd - dt);
+      d.flash = Math.max(0, d.flash - dt * 4);
+      d.wing += dt * 14;
+
+      let target = d.target;
+      if (!target || target.dead) {
+        target = null;
+        let bd = aggro2;
+        for (const f of fishes) {
+          if (f.dead) continue;
+          const dd = (f.x - this.ship.x) ** 2 + (f.y - this.ship.y) ** 2;
+          if (dd < bd) { bd = dd; target = f; }
+        }
+        d.target = target;
+      }
+      const oa = this.orbitA + i * 2.1;
+      const far = (d.x - this.ship.x) ** 2 + (d.y - this.ship.y) ** 2 > w.leash * w.leash;
+      const hunt = target && !far;
+      const tx = hunt ? target.x : this.ship.x + Math.cos(oa) * w.orbit;
+      const ty = hunt ? target.y : this.ship.y + Math.sin(oa) * w.orbit;
+      const sp = hunt ? speed : speed * 0.65;
+      const ang = Math.atan2(ty - d.y, tx - d.x);
+      let da = ang - d.angle;
+      while (da > Math.PI) da -= Math.PI * 2;
+      while (da < -Math.PI) da += Math.PI * 2;
+      d.angle += Math.max(-11 * dt, Math.min(11 * dt, da));
+      d.x += Math.cos(d.angle) * sp * dt;
+      d.y += Math.sin(d.angle) * sp * dt;
+
+      if (hunt && d.cd <= 0) {
+        const rr = target.radius + 12;
+        if ((target.x - d.x) ** 2 + (target.y - d.y) ** 2 < rr * rr) {
+          if (this.wetOnHit) {
+            applyStatus(target, 'wet', {
+              stacks: 1, events, playerId: this.ship.playerId,
+              mods: this.ship.statusMods, x: target.x, y: target.y,
+            });
+          }
+          target.hp -= dmg;
+          target.hitFlash = 1;
+          d.cd = w.hitCd;
+          d.flash = 1;
+          events.push({ type: 'hit', x: target.x, y: target.y, damage: dmg, src: 'sonic' });
+          if (target.hp <= 0 && !target.dead) {
+            target.dead = true;
+            events.push({
+              type: 'kill', x: target.x, y: target.y, score: CONFIG.fish.score,
+              playerId: this.ship.playerId, xp: (CONFIG.fish.kinds[target.kind] || {}).xp || 1,
+              kind: target.kind, damage: dmg, src: 'sonic',
+            });
+            d.target = null;
+          }
+        }
+      }
+    }
+  }
+
+  render(ctx, cam) {
+    for (const d of this.pets) {
+      const x = d.x - cam.x, y = d.y - cam.y;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(d.angle);
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = d.flash > 0 ? '#ffffff' : (this.evolved ? '#ffe9c8' : '#e8eef0');
+      const flap = Math.sin(d.wing) * 5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(-6, -9 + flap, -14, -3);
+      ctx.quadraticCurveTo(-7, 2, 0, 0);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(6, -9 + flap, 14, -3);
+      ctx.quadraticCurveTo(7, 2, 0, 0);
+      ctx.fill();
+      ctx.fillStyle = this.evolved ? '#fff3cf' : '#f4f8f8';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 6, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+// ── 附录·风暴流：寒潮领域 ───────────────────────────────────────────
+// 一句话规则：船周持续减速，低伤压制贴身鱼群；进化后范围与伤害大增
+export class FrostAura {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.evolved = false;
+    this.tick = 0;
+    this.t = 0;
+    this.pulse = 0;
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  update(dt, fishes, events) {
+    this.t += dt;
+    this.pulse = Math.max(0, this.pulse - dt);
+    if (this.level <= 0) return;
+    const w = CONFIG.weapons.frost;
+    const evo = CONFIG.evolution;
+    const r = w.radius[this.level - 1] * (this.evolved ? evo.evoFrostRadius : 1) * (this.ship.rangeMul || 1);
+    const dmg = w.damage[this.level - 1] * (this.evolved ? evo.evoFrostDmg : 1) * (this.dmgMul || 1);
+    this.tick -= dt;
+    const strike = this.tick <= 0;
+    if (strike) { this.tick = w.tick; this.pulse = 0.5; }
+    for (const f of fishes) {
+      if (f.dead) continue;
+      const dd = (f.x - this.ship.x) ** 2 + (f.y - this.ship.y) ** 2;
+      if (dd > r * r) continue;
+      f.slowT = Math.max(f.slowT || 0, 0.7);
+      if (!strike) continue;
+      // 寒潮：给鱼挂"寒意"；湿身目标累积冻结进度
+      applyStatus(f, 'chill', {
+        events, playerId: this.ship.playerId, evolved: this.evolved,
+        mods: this.ship.statusMods, x: f.x, y: f.y,
+      });
+      f.hp -= dmg;
+      f.hitFlash = 1;
+      events.push({ type: 'hit', x: f.x, y: f.y, damage: dmg, src: 'frost' });
+      if (f.hp <= 0 && !f.dead) {
+        f.dead = true;
+        events.push({
+          type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score,
+          playerId: this.ship.playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1,
+          kind: f.kind, damage: dmg, src: 'frost',
+        });
+      }
+    }
+  }
+
+  render(ctx, cam) {
+    if (this.level <= 0) return;
+    const w = CONFIG.weapons.frost;
+    const r = w.radius[this.level - 1] * (this.evolved ? CONFIG.evolution.evoFrostRadius : 1);
+    const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
+    ctx.save();
+    ctx.translate(x, y);
+    const k = 0.5 + 0.5 * Math.sin(this.t * 2.2);
+    const col = this.evolved ? '#ffd98e' : '#bff2ff';
+    const rgb = this.evolved ? '255,217,142' : '159,232,255';
+    // 边缘冷雾：只在圈附近，避免整屏泛白
+    const g = ctx.createRadialGradient(0, 0, r * 0.74, 0, 0, r);
+    g.addColorStop(0, `rgba(${rgb},0)`);
+    g.addColorStop(0.84, `rgba(${rgb},${(0.02 + k * 0.012).toFixed(3)})`);
+    g.addColorStop(0.96, `rgba(${rgb},${(0.07 + k * 0.03).toFixed(3)})`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    // 断弧（不是一圈完美圆环）
+    for (let i = 0; i < 4; i++) {
+      const a0 = this.t * 0.22 + i * (Math.PI / 2) + 0.2 * Math.sin(this.t * 0.7 + i);
+      ctx.globalAlpha = 0.22 + k * 0.12 - i * 0.03;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * (0.985 + i * 0.006), a0, a0 + 0.86);
+      ctx.stroke();
+    }
+    // 冰晶（六角短棱，缓慢公转）
+    ctx.globalAlpha = 0.75;
+    ctx.fillStyle = '#eafcff';
+    for (let i = 0; i < 6; i++) {
+      const a = this.t * 0.7 + i * (Math.PI / 3);
+      const cx = Math.cos(a) * r * 0.9, cy = Math.sin(a) * r * 0.9;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a);
+      ctx.beginPath();
+      for (let j = 0; j < 3; j++) {
+        const ja = (j / 3) * Math.PI;
+        ctx.moveTo(Math.cos(ja) * 3.2, Math.sin(ja) * 3.2);
+        ctx.lineTo(-Math.cos(ja) * 3.2, -Math.sin(ja) * 3.2);
+      }
+      ctx.strokeStyle = '#dff8ff';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 起手环：判定前 0.18s 从领域外缘收进来，提示"下一拍要落"
+    if (this.tick > 0 && this.tick < 0.18) {
+      const kw = 1 - this.tick / 0.18;
+      ctx.globalAlpha = 0.22 + 0.2 * kw;
+      ctx.strokeStyle = '#eafcff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * (1.06 - 0.06 * kw), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // 边缘波：判定命中后沿领域边缘向外推一圈
+    if (this.pulse > 0) {
+      const kp = 1 - this.pulse / 0.5;
+      ctx.globalAlpha = 0.5 * (1 - kp);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.5 + 4 * (1 - kp);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * (0.94 + 0.10 * kp), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+// ── 附录·召唤流：章鱼幼体 ───────────────────────────────────────────
+// 一句话规则：随船挥舞触手，周期性抽打最近的鱼并击退
+export class Tentacle {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.evolved = false;
+    this.timer = 0.6;
+    this.swing = 0;
+    this.flash = 0;
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  update(dt, fishes, events) {
+    if (this.level <= 0) return;
+    const w = CONFIG.weapons.tentacle;
+    const evo = CONFIG.evolution;
+    this.swing += dt * 2.4;
+    this.flash = Math.max(0, this.flash - dt * 3);
+    this.timer -= dt;
+    if (this.timer > 0) return;
+    const arms = w.count[this.level - 1] + (this.evolved ? evo.evoTentacleCount : 0);
+    const r = w.radius[this.level - 1] * (this.ship.rangeMul || 1);
+    const dmg = w.damage[this.level - 1] * (this.evolved ? evo.evoTentacleDmg : 1) * (this.dmgMul || 1);
+    const near = fishes
+      .filter((f) => !f.dead && (f.x - this.ship.x) ** 2 + (f.y - this.ship.y) ** 2 <= r * r)
+      .sort((a, b) => ((a.x - this.ship.x) ** 2 + (a.y - this.ship.y) ** 2)
+        - ((b.x - this.ship.x) ** 2 + (b.y - this.ship.y) ** 2))
+      .slice(0, arms);
+    this.timer = w.tick;
+    if (!near.length) return;
+    this.flash = 1;
+    for (const f of near) {
+      if (this.wetOnHit) {
+        applyStatus(f, 'wet', {
+          stacks: 1, events, playerId: this.ship.playerId,
+          mods: this.ship.statusMods, x: f.x, y: f.y,
+        });
+      }
+      f.hp -= dmg;
+      f.hitFlash = 1;
+      if (!f.knockImmune) {
+        const dx = f.x - this.ship.x, dy = f.y - this.ship.y;
+        const d = Math.hypot(dx, dy) || 1;
+        f.x += (dx / d) * w.knock;
+        f.y += (dy / d) * w.knock;
+      }
+      events.push({ type: 'hit', x: f.x, y: f.y, damage: dmg, src: 'tentacle' });
+      if (f.hp <= 0 && !f.dead) {
+        f.dead = true;
+        events.push({
+          type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score,
+          playerId: this.ship.playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1,
+          kind: f.kind, damage: dmg, src: 'tentacle',
+        });
+      }
+    }
+  }
+
+  render(ctx, cam) {
+    if (this.level <= 0) return;
+    const w = CONFIG.weapons.tentacle;
+    const arms = w.count[this.level - 1] + (this.evolved ? CONFIG.evolution.evoTentacleCount : 0);
+    const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
+    ctx.save();
+    ctx.translate(x, y);
+    // 起手：最后 0.18s 触手后撤蓄力 + 一圈短弧预警，下一拍再甩出去
+    const ready = this.timer > 0 && this.timer < 0.18;
+    const rk = ready ? 1 - this.timer / 0.18 : 0;
+    if (ready) {
+      ctx.globalAlpha = 0.10 + 0.16 * rk;
+      ctx.strokeStyle = this.evolved ? '#ffd98e' : '#a8e8b8';
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 4; i++) {
+        const a0 = this.swing * 0.3 + i * (Math.PI / 2);
+        ctx.beginPath();
+        ctx.arc(0, 0, w.radius[this.level - 1] * (0.64 - 0.06 * rk), a0, a0 + 0.5);
+        ctx.stroke();
+      }
+    }
+    for (let i = 0; i < arms; i++) {
+      const base = this.ship.angle + (i / arms) * Math.PI * 2 + this.swing * 0.5 - 0.38 * rk;
+      const wig = Math.sin(this.swing + i * 1.7) * 0.35;
+      const L = 54 - 9 * rk + (this.flash > 0 ? 12 * this.flash : 0);
+      const ex = Math.cos(base + wig) * L, ey = Math.sin(base + wig) * L;
+      const cx = Math.cos(base - 0.4) * L * 0.65, cy = Math.sin(base - 0.4) * L * 0.65;
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = this.evolved ? '#d8a8ff' : '#7a5a9a';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(base) * 18, Math.sin(base) * 18);
+      ctx.quadraticCurveTo(cx, cy, ex, ey);
+      ctx.stroke();
+      // 吸盘
+      ctx.fillStyle = this.evolved ? '#ffe6a8' : '#c8b0e0';
+      ctx.beginPath();
+      ctx.arc(ex, ey, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      // 抽打轨迹：起手式弧线（flash 越高越亮），让"这一鞭打到了"有方向
+      if (this.flash > 0) {
+        ctx.globalAlpha = 0.34 * this.flash;
+        ctx.strokeStyle = this.evolved ? '#ffd98e' : '#a8e8b8';
+        ctx.lineWidth = 5 * this.flash;
+        ctx.beginPath();
+        ctx.arc(0, 0, L + 6, base - 0.55, base + 0.55);
+        ctx.stroke();
+      }
+    }
+    // 范围脉冲环：抽打时把攻击半径亮一下（与触手同色的细环）
+    if (this.flash > 0) {
+      ctx.globalAlpha = 0.18 * this.flash;
+      ctx.strokeStyle = this.evolved ? '#ffd98e' : '#a8e8b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, w.radius[this.level - 1], 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+// ── 路线图 §3：水雷 ────────────────────────────────────────────────
+// 一句话规则：在船尾布雷，鱼群靠近引爆；进化后连环引爆并留下减速油污
+export class Mine {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.evolved = false;
+    this.timer = 1.2;
+    this.mines = [];
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  update(dt, fishes, events) {
+    const w = CONFIG.weapons.mine;
+    if (this.level > 0) {
+      this.timer -= dt;
+      if (this.timer <= 0) {
+        this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
+        const lv = this.level - 1;
+        const a = this.ship.angle + Math.PI;
+        const max = w.maxMines[lv];
+        if (this.mines.length >= max) this.mines.shift();
+        this.mines.push({
+          x: this.ship.x + Math.cos(a) * 46,
+          y: this.ship.y + Math.sin(a) * 46,
+          r: w.radius[lv] * (this.evolved ? CONFIG.evolution.evoMineRadius : 1) * (this.ship.rangeMul || 1),
+          dmg: w.damage[lv],
+          age: 0,
+          arm: w.arm[lv],
+          t: w.life[lv],
+          seed: Math.random() * 6.28,
+          detonate: false,
+          flash: 0,
+        });
+      }
+    }
+    for (let i = this.mines.length - 1; i >= 0; i--) {
+      const m = this.mines[i];
+      m.age += dt;
+      m.t -= dt;
+      m.flash = Math.max(0, m.flash - dt * 3);
+      let touch = false;
+      if (m.age >= m.arm) {
+        for (const f of fishes) {
+          if (f.dead) continue;
+          const rr = m.r * 0.55 + f.radius;
+          if ((f.x - m.x) ** 2 + (f.y - m.y) ** 2 < rr * rr) { touch = true; break; }
+        }
+      }
+      if (touch || m.detonate) {
+        this._boom(m, fishes, events);
+        this.mines.splice(i, 1);
+        continue;
+      }
+      if (m.t <= 0) this.mines.splice(i, 1);
+    }
+  }
+
+  _boom(m, fishes, events) {
+    events.push({ type: 'mineBoom', x: m.x, y: m.y, radius: m.r });
+    for (const f of fishes) {
+      if (f.dead) continue;
+      const dx = f.x - m.x, dy = f.y - m.y;
+      const d2 = dx * dx + dy * dy;
+      const rr = m.r + f.radius;
+      if (d2 > rr * rr) continue;
+      // 水雷爆炸是"重击"：命中冻结目标会碎冰
+      applyStatus(f, 'impact', {
+        events, playerId: this.ship.playerId, damage: m.dmg, evolved: this.evolved,
+        mods: this.ship.statusMods, fishes, x: f.x, y: f.y,
+      });
+      if (this.evolved) {
+        applyStatus(f, 'oil', {
+          events, playerId: this.ship.playerId, evolved: true,
+          mods: this.ship.statusMods, x: f.x, y: f.y,
+        });
+      }
+      hurt(f, m.dmg, events, this.ship.playerId, 'mine');
+      if (!f.knockImmune) {
+        const d = Math.sqrt(d2) || 1;
+        f.x += (dx / d) * CONFIG.weapons.mine.knock;
+        f.y += (dy / d) * CONFIG.weapons.mine.knock;
+      }
+      if (this.evolved) f.slowT = Math.max(f.slowT || 0, 1.4);
+    }
+    if (this.evolved) {
+      // 进化水雷留下油污区：遇火（舷炮引燃/灯油/光束）会整个爆燃
+      statusSystem.spawnOil(m.x, m.y, STATUS.oil.evoPoolR, STATUS.oil.evoPoolTime, { playerId: this.ship.playerId });
+      // 深渊雷区：引爆相邻水雷（标记后由主循环统一结算，避免递归改数组）
+      for (const o of this.mines) {
+        if (o !== m && (o.x - m.x) ** 2 + (o.y - m.y) ** 2 < (m.r * 1.7) ** 2) o.detonate = true;
+      }
+    }
+  }
+
+  render(ctx, cam) {
+    for (const m of this.mines) {
+      const x = m.x - cam.x, y = m.y - cam.y;
+      const armed = m.age >= m.arm;
+      const pulse = 0.5 + 0.5 * Math.sin(m.age * 6 + m.seed);
+      ctx.save();
+      ctx.translate(x, y);
+      // 布设瞬间：外扩涟漪（读成"刚放下"）
+      if (m.age < 0.45) {
+        const kd = m.age / 0.45;
+        ctx.globalAlpha = 0.45 * (1 - kd);
+        ctx.strokeStyle = '#ffcf8a';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 10 + 34 * kd, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // 上膛进度弧：未警戒时绕雷体转一圈，玩家能读出"还要多久才炸"
+      if (!armed) {
+        const ka = Math.max(0, Math.min(1, m.age / Math.max(0.01, m.arm)));
+        ctx.globalAlpha = 0.28 + 0.18 * Math.sin(m.age * 18);
+        ctx.strokeStyle = '#ffb06a';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ka);
+        ctx.stroke();
+      }
+      // 危险范围（仅警戒时；避免满屏圆圈）
+      if (armed) {
+        ctx.globalAlpha = 0.08 + pulse * 0.05;
+        ctx.fillStyle = '#ff8a6a';
+        ctx.beginPath();
+        ctx.arc(0, 0, m.r * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // 雷体 + 触角
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = '#1a2226';
+      ctx.beginPath();
+      ctx.arc(0, 0, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0a1014';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * Math.PI * 2 + m.seed;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 7, Math.sin(a) * 7);
+        ctx.lineTo(Math.cos(a) * 13, Math.sin(a) * 13);
+        ctx.stroke();
+      }
+      // 引信灯
+      ctx.fillStyle = armed
+        ? `rgba(255,110,80,${(0.55 + pulse * 0.45).toFixed(3)})`
+        : 'rgba(255,200,120,0.45)';
+      ctx.beginPath();
+      ctx.arc(0, -2, 3, 0, Math.PI * 2);
+      ctx.fill();
+      if (this.evolved) {
+        ctx.globalAlpha = 0.3 + pulse * 0.2;
+        ctx.strokeStyle = '#ffb06a';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+}
+
+// ── 路线图 §3：灯塔光束 ─────────────────────────────────────────────
+// 一句话规则：绕船旋转的探照光柱，持续灼烧经过的鱼；进化后双光束
+export class Beacon {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.evolved = false;
+    this.phase = 0;
+    this.tick = 0;
+    this.pulse = 0;
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  update(dt, fishes, events) {
+    this.pulse = Math.max(0, this.pulse - dt);
+    if (this.level <= 0) return;
+    const w = CONFIG.weapons.beacon;
+    const lv = this.level - 1;
+    this.phase += w.speed[lv] * dt;
+    this.tick -= dt;
+    if (this.tick > 0) return;
+    this.tick = w.tick[lv];
+    this.pulse = 0.32;
+    const len = w.length[lv] * (this.evolved ? CONFIG.evolution.evoBeaconLength : 1) * (this.ship.rangeMul || 1);
+    const half = w.width[lv] * 0.5;
+    const beams = this.evolved ? [this.phase, this.phase + Math.PI] : [this.phase];
+    for (const f of fishes) {
+      if (f.dead) continue;
+      for (const a of beams) {
+        const dx = f.x - this.ship.x, dy = f.y - this.ship.y;
+        const along = dx * Math.cos(a) + dy * Math.sin(a);
+        if (along < 0 || along > len) continue;
+        const side = Math.abs(-dx * Math.sin(a) + dy * Math.cos(a));
+        if (side > half + f.radius) continue;
+        // 灯塔灼烧：点燃鱼身，并把光束路径上的油污区引爆
+        applyStatus(f, 'burn', {
+          events, playerId: this.ship.playerId, evolved: this.evolved,
+          mods: this.ship.statusMods, x: f.x, y: f.y,
+        });
+        hurt(f, w.damage[lv], events, this.ship.playerId, 'beacon');
+        f.slowT = Math.max(f.slowT || 0, 0.7);
+        break;
+      }
+    }
+  }
+
+  render(ctx, cam) {
+    if (this.level <= 0) return;
+    const w = CONFIG.weapons.beacon;
+    const lv = this.level - 1;
+    const len = w.length[lv] * (this.evolved ? CONFIG.evolution.evoBeaconLength : 1) * (this.ship.rangeMul || 1);
+    const half = w.width[lv] * 0.5;
+    const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
+    const pulse = 0.7 + 0.3 * Math.sin(this.phase * 3);
+    // 渐变几何只与长度有关：缓存后靠 globalAlpha 调脉动，避免逐帧新建（路线图 §4）
+    if (!this._beamGrad || this._beamLen !== len) {
+      const g = ctx.createLinearGradient(0, 0, len, 0);
+      g.addColorStop(0, 'rgba(255,232,168,1)');
+      g.addColorStop(0.55, 'rgba(255,214,130,0.55)');
+      g.addColorStop(1, 'rgba(255,200,110,0)');
+      this._beamGrad = g;
+      this._beamLen = len;
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    for (const a of (this.evolved ? [this.phase, this.phase + Math.PI] : [this.phase])) {
+      ctx.save();
+      ctx.rotate(a);
+      // 外层柔光
+      ctx.globalAlpha = 0.30 * pulse;
+      ctx.fillStyle = this._beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(8, 0);
+      ctx.lineTo(len, -half * 1.6);
+      ctx.lineTo(len, half * 1.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      // 亮核
+      ctx.globalAlpha = 0.5 * pulse;
+      ctx.strokeStyle = '#fff0c0';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(len, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 脉冲前导弧：光束末端亮一下，读成"这一拍扫到了"
+    if (this.pulse > 0) {
+      const kp = 1 - this.pulse / 0.32;
+      for (const a of (this.evolved ? [this.phase, this.phase + Math.PI] : [this.phase])) {
+        ctx.globalAlpha = 0.5 * (1 - kp);
+        ctx.strokeStyle = '#fff6d0';
+        ctx.lineWidth = 5 * (1 - kp) + 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, len * (0.92 + 0.08 * kp), a - 0.16, a + 0.16);
+        ctx.stroke();
+      }
+    }
+    // 灯室
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = '#ffe9b0';
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 0.22 * pulse;
+    ctx.beginPath();
+    ctx.arc(0, 0, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// ── 路线图 §3：船首弩 ──────────────────────────────────────────────
+// 一句话规则：向船头方向射重型弩矢，穿透并击退；进化后三连扇形
+export class Ballista {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.evolved = false;
+    this.timer = 1.0;
+    this.bolts = [];
+    this.recoil = 0;
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  update(dt, fishes, events) {
+    this.recoil = Math.max(0, this.recoil - dt);
+    const w = CONFIG.weapons.ballista;
+    if (this.level > 0) {
+      // 船首弩瞄准辅助：前向 40° 锥内选最近鱼，减少“船头对着空海”的空放
+      let aim = this.ship.angle;
+      let bestD = Infinity;
+      const maxR = 520 * (this.ship.rangeMul || 1);
+      for (const f of fishes) {
+        if (!f || f.dead) continue;
+        const dx = f.x - this.ship.x, dy = f.y - this.ship.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > maxR * maxR) continue;
+        let diff = Math.atan2(dy, dx) - this.ship.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        if (Math.abs(diff) > 0.7) continue;
+        if (d2 < bestD) { bestD = d2; aim = this.ship.angle + diff; }
+      }
+      this.aim = aim;
+      this.timer -= dt;
+      if (this.timer <= 0) {
+        this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
+        this.recoil = 0.18;
+        const lv = this.level - 1;
+        const n = this.evolved ? CONFIG.evolution.evoBallistaCount : 1;
+        const spread = this.evolved ? 0.12 : 0;
+        for (let i = 0; i < n; i++) {
+          const a = aim + (n > 1 ? (i / (n - 1) - 0.5) * spread * 2 : 0);
+          this.bolts.push({
+            x: this.ship.x, y: this.ship.y,
+            vx: Math.cos(a) * w.speed[lv], vy: Math.sin(a) * w.speed[lv],
+            life: 0.9 * (this.ship.rangeMul || 1), hits: 0, max: w.pierce[lv], dmg: w.damage[lv],
+          });
+        }
+      }
+    }
+    for (let i = this.bolts.length - 1; i >= 0; i--) {
+      const b = this.bolts[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.life -= dt;
+      const ang = Math.atan2(b.vy, b.vx);
+      for (const f of fishes) {
+        if (f.dead || (b._hit && b._hit.has(f))) continue;
+        const dx = b.x - f.x, dy = b.y - f.y;
+        const rr = (w.hitRadius || 14) + f.radius;
+        if (dx * dx + dy * dy > rr * rr) continue;
+        (b._hit || (b._hit = new Set())).add(f);
+        b.hits++;
+        // 穿甲：硬壳/铁甲吃额外伤害，是对"硬壳词缀"的专属反制
+        let dmg = b.dmg;
+        if (f.affix === 'shell') dmg *= w.vsShell;
+        if (f.kind === 'armored') dmg *= w.vsArmored;
+        // 穿甲命中的表现回执（不改伤害）：让玩家看见"巨弩打硬壳/铁甲是对的"
+        if (f.affix === 'shell' || f.kind === 'armored') {
+          events.push({ type: 'pierce', x: f.x, y: f.y });
+        }
+        // 重弩命中冻结目标 → 碎冰（与寒潮/漩涡成 build）
+        applyStatus(f, 'impact', {
+          events, playerId: this.ship.playerId, damage: dmg, evolved: this.evolved,
+          mods: this.ship.statusMods, fishes, x: f.x, y: f.y,
+        });
+        hurt(f, Math.round(dmg), events, this.ship.playerId, 'harpoon');
+        if (!f.knockImmune) {
+          const dxn = Math.cos(ang), dyn = Math.sin(ang);
+          f.x += dxn * w.knock;
+          f.y += dyn * w.knock;
+        }
+        if (b.hits >= b.max) { b.life = 0; break; }
+      }
+      if (b.life <= 0) this.bolts.splice(i, 1);
+    }
+  }
+
+  render(ctx, cam) {
+    // 起手：装填末段 0.18s 弩臂后拉 + 瞄准线（纯表现，不改变发射时刻与弹道）
+    if (this.level > 0 && this.timer > 0 && this.timer < 0.18) {
+      const k = 1 - this.timer / 0.18;
+      const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(this.aim || this.ship.angle);
+      // 弩臂向内收：越接近发射拉得越满
+      ctx.globalAlpha = 0.32 + 0.30 * k;
+      ctx.strokeStyle = '#e6ddc2';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(12, 0);
+      ctx.lineTo(12 - 16 * k, -13);
+      ctx.moveTo(12, 0);
+      ctx.lineTo(12 - 16 * k, 13);
+      ctx.stroke();
+      // 瞄准线：给出"下一发朝船头"的方向读法
+      ctx.globalAlpha = 0.10 + 0.22 * k;
+      ctx.strokeStyle = '#fff2c8';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(18, 0);
+      ctx.lineTo(18 + 72, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 发射瞬间：船头方向的弩口闪光 + 后坐，明显区别于"箭已在飞"
+    if (this.recoil > 0) {
+      const k = this.recoil / 0.18;
+      const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(this.aim || this.ship.angle);
+      ctx.globalAlpha = 0.75 * k;
+      ctx.fillStyle = '#fff2c8';
+      ctx.beginPath();
+      ctx.moveTo(12, 0);
+      ctx.lineTo(34 + 16 * k, -7 - 4 * k);
+      ctx.lineTo(34 + 16 * k, 7 + 4 * k);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 0.35 * k;
+      ctx.strokeStyle = '#e6ddc2';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-14 - 8 * (1 - k), 0);
+      ctx.lineTo(6, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const b of this.bolts) {
+      const x = b.x - cam.x, y = b.y - cam.y;
+      const a = Math.atan2(b.vy, b.vx);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.globalAlpha = 0.95;
+      // 粗弩矢 + 拖尾
+      ctx.strokeStyle = 'rgba(214,222,200,0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-34, 0);
+      ctx.lineTo(-14, 0);
+      ctx.stroke();
+      ctx.strokeStyle = '#e6ddc2';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(-16, 0);
+      ctx.lineTo(12, 0);
+      ctx.stroke();
+      ctx.fillStyle = '#f4ecd2';
+      ctx.beginPath();
+      ctx.moveTo(22, 0); ctx.lineTo(10, -5); ctx.lineTo(10, 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+// ── 路线图 §3：鲸歌 ────────────────────────────────────────────────
+// 一句话规则：以船为中心扩散声波，命中的鱼受伤并被推开；进化后双声波
+export class Whalesong {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.evolved = false;
+    this.timer = 1.6;
+    this.waves = [];
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  update(dt, fishes, events) {
+    const w = CONFIG.weapons.whalesong;
+    if (this.level > 0) {
+      this.timer -= dt;
+      if (this.timer <= 0) {
+        this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
+        const lv = this.level - 1;
+        const r = w.radius[lv] * (this.evolved ? CONFIG.evolution.evoWhaleRadius : 1) * (this.ship.rangeMul || 1);
+        const n = this.evolved ? 2 : 1;
+        for (let i = 0; i < n; i++) {
+          this.waves.push({
+            x: this.ship.x, y: this.ship.y, r: 0, max: r,
+            speed: w.speed[lv], dmg: w.damage[lv],
+            delay: i * 0.38, hit: new Set(),
+          });
+        }
+      }
+    }
+    for (let i = this.waves.length - 1; i >= 0; i--) {
+      const wv = this.waves[i];
+      if (wv.delay > 0) { wv.delay -= dt; continue; }
+      wv.r += wv.speed * dt;
+      for (const f of fishes) {
+        if (f.dead || wv.hit.has(f)) continue;
+        const dx = f.x - wv.x, dy = f.y - wv.y;
+        const d = Math.hypot(dx, dy);
+        if (d > wv.r) continue;
+        wv.hit.add(f);
+        // 鲸歌声波打湿鱼群：为雷电/寒潮提供导体
+        applyStatus(f, 'wet', {
+          stacks: 1, events, playerId: this.ship.playerId,
+          mods: this.ship.statusMods, x: f.x, y: f.y,
+        });
+        hurt(f, wv.dmg, events, this.ship.playerId, 'sonic');
+        // 反制分工：硬壳免疫击退；河豚被声波推开会重置引信；鲱鱼被惊散
+        if (!f.knockImmune) {
+          const dd = d || 1;
+          f.x += (dx / dd) * 26;
+          f.y += (dy / dd) * 26;
+        }
+        if (f.kind === 'puffer') {
+          f.puff = 0;
+          f.fuseLock = Math.max(f.fuseLock || 0, w.fuseLock || 1.8);
+          events.push({ type: 'pufferDefuse', x: f.x, y: f.y });
+        }
+        if (f.kind === 'herring') f.scared = Math.max(f.scared || 0, 0.9);
+      }
+      if (wv.r >= wv.max) this.waves.splice(i, 1);
+    }
+  }
+
+  render(ctx, cam) {
+    // 起手：声呐充能环从外向内收（第一道波没有 delay，靠这个读前摇）
+    if (this.level > 0 && this.timer > 0 && this.timer < 0.30) {
+      const k = 1 - this.timer / 0.30;
+      const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
+      ctx.save();
+      ctx.globalAlpha = 0.18 + 0.3 * k;
+      ctx.strokeStyle = this.evolved ? '#ffd98e' : '#bfeef2';
+      ctx.lineWidth = 1.6 + 2.2 * (1 - k);
+      ctx.beginPath();
+      ctx.arc(x, y, 96 - 66 * k, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const wv of this.waves) {
+      if (wv.delay > 0) {
+        // 第二道波的蓄力环：从外向内收，出现时刻与"要来了"对齐
+        const k = 1 - Math.min(1, wv.delay / 0.38);
+        const x = wv.x - cam.x, y = wv.y - cam.y;
+        ctx.save();
+        ctx.globalAlpha = 0.24 + 0.3 * k;
+        ctx.strokeStyle = this.evolved ? '#ffd98e' : '#bfeef2';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, 92 - 64 * k, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
+      const x = wv.x - cam.x, y = wv.y - cam.y;
+      const k = Math.max(0, Math.min(1, wv.r / Math.max(1, wv.max)));
+      ctx.save();
+      ctx.globalAlpha = (1 - k) * 0.5;
+      ctx.strokeStyle = this.evolved ? '#ffd98e' : '#bfeef2';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(x, y, wv.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = (1 - k) * 0.18;
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.arc(x, y, wv.r * 0.94, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+// ── 路线图 §3：漩涡锚 ──────────────────────────────────────────────
+// 一句话规则：把锚抛在原地形成持续吸怪的漩涡；进化后前后双锚
+export class VortexAnchor {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.evolved = false;
+    this.timer = 2.0;
+    this.pools = [];
+  }
+
+  setLevel(lv) { this.level = lv; }
+
+  update(dt, fishes, events) {
+    const w = CONFIG.weapons.vortexAnchor;
+    if (this.level > 0) {
+      this.timer -= dt;
+      if (this.timer <= 0) {
+        this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
+        const lv = this.level - 1;
+        const spots = this.evolved
+          ? [this.ship.angle, this.ship.angle + Math.PI]
+          : [this.ship.angle + Math.PI];
+        for (const a of spots) {
+          this.pools.push({
+            x: this.ship.x + Math.cos(a) * 40,
+            y: this.ship.y + Math.sin(a) * 40,
+            r: w.radius[lv] * (this.evolved ? CONFIG.evolution.evoVortexRadius : 1) * (this.ship.rangeMul || 1),
+            dmg: w.damage[lv],
+            t: w.life[lv], life: w.life[lv], tick: 0,
+            seed: Math.random() * 6.28,
+          });
+        }
+        if (this.pools.length > 4) this.pools.splice(0, this.pools.length - 4);
+      }
+    }
+    for (let i = this.pools.length - 1; i >= 0; i--) {
+      const p = this.pools[i];
+      p.t -= dt;
+      p.tick -= dt;
+      if (p.t <= 0) { this.pools.splice(i, 1); continue; }
+      if (p.tick > 0) continue;
+      p.tick = w.tick;
+      for (const f of fishes) {
+        if (f.dead) continue;
+        const dx = p.x - f.x, dy = p.y - f.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > p.r * p.r) continue;
+        const d = Math.sqrt(d2) || 1;
+        // 高机动目标拉得更狠：漩涡锚是电鳗/迅捷的专属控场
+        const pull = w.pull * (f.kind === 'eel' ? w.pullEel : f.kind === 'swift' ? 1.25 : 1);
+        f.x += (dx / d) * pull;
+        f.y += (dy / d) * pull;
+        // 漩涡锚持续打湿：与雷暴/寒潮直接联动
+        applyStatus(f, 'wet', {
+          stacks: 1, events, playerId: this.ship.playerId,
+          mods: this.ship.statusMods, x: f.x, y: f.y,
+        });
+        hurt(f, p.dmg, events, this.ship.playerId, 'vortex');
+      }
+    }
+  }
+
+  render(ctx, cam) {
+    for (const p of this.pools) {
+      const x = p.x - cam.x, y = p.y - cam.y;
+      const k = Math.max(0, Math.min(1, p.t / Math.max(0.01, p.life)));
+      ctx.save();
+      ctx.translate(x, y);
+      // 落锚瞬间：外扩水环 + 三道射流，读成"锚砸下去了"
+      const age = p.life - p.t;
+      if (age < 0.45) {
+        const kd = age / 0.45;
+        ctx.globalAlpha = 0.5 * (1 - kd);
+        ctx.strokeStyle = this.evolved ? '#ffd98e' : '#9fe8e0';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 8 + p.r * 0.55 * kd, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 0.35 * (1 - kd);
+        for (let i = 0; i < 3; i++) {
+          const a = p.seed + i * 2.1;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 6, Math.sin(a) * 6);
+          ctx.lineTo(Math.cos(a) * (10 + 18 * kd), Math.sin(a) * (10 + 18 * kd));
+          ctx.stroke();
+        }
+      }
+      // 消失前：向内收束的收尾环，避免漩涡"突然没了"
+      if (p.t < 0.35) {
+        const ke = p.t / 0.35;
+        ctx.globalAlpha = 0.32 * ke + 0.08;
+        ctx.strokeStyle = '#d8f4ec';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r * (0.22 + 0.78 * ke), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 0.12 + 0.16 * k;
+      ctx.fillStyle = '#2f8fa0';
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r * (0.8 + 0.2 * k), 0, Math.PI * 2);
+      ctx.fill();
+      // 旋臂
+      ctx.globalAlpha = 0.5 * k;
+      ctx.strokeStyle = this.evolved ? '#ffd98e' : '#8fe8e0';
+      ctx.lineWidth = 2.4;
+      for (let i = 0; i < 3; i++) {
+        const a0 = p.seed + i * 2.1 - p.t * 3.6;
+        ctx.beginPath();
+        for (let s = 0; s <= 10; s++) {
+          const rr = p.r * (0.14 + 0.8 * s / 10);
+          const aa = a0 + s * 0.4;
+          const xx = Math.cos(aa) * rr, yy = Math.sin(aa) * rr;
+          if (s === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+        }
+        ctx.stroke();
+      }
+      // 锚（读成"这是锚定漩涡"而不是普通漩涡）
+      ctx.globalAlpha = 0.85 * k;
+      ctx.strokeStyle = '#d8c8a8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -11);
+      ctx.lineTo(0, 9);
+      ctx.moveTo(-6, 4);
+      ctx.quadraticCurveTo(0, 14, 6, 4);
+      ctx.moveTo(-6, -6);
+      ctx.lineTo(6, -6);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}

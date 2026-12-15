@@ -1,0 +1,17 @@
+{
+  "name": "ocean-roguelike-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "海洋肉鸽开发期联机服：房间 / 转发 / 断线重连（零依赖）",
+  "scripts": {
+    "start": "node index.mjs --port 8787",
+    "test": "node --test test/*.test.mjs",
+    "capacity": "node --expose-gc capacity-check.mjs",
+    "capacity:long": "node --expose-gc capacity-check.mjs --rounds 10",
+    "pack:check": "node package-check.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

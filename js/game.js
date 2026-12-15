@@ -1,0 +1,7870 @@
+// 主循环：串联五层中的 表现层(sea/hud) + 玩法层(ship/cannon/fish) + 数值层(config) + 调度(本文件的局内时钟)
+// 原型A范围：海面+船+浪推+一门炮+鱼群+礁湖之眼地图生成（§11 落地顺序第一步）
+import { CONFIG } from './config.js';
+import { FEEL } from './content.js';
+import { MapGen } from './mapgen.js';
+import { drawIceRock, drawIceCrack, drawHut, drawNet, drawBoat, drawShoal, drawEmber, drawTrench } from './mapstyle.js';
+import { updateBiome, renderBiomeWater, createBiomeState } from './mapbiome.js';
+import { Sea } from './sea.js';
+import { Seabed } from './seabed.js';
+import { buildWaterTile, createWaterTileJob } from './watertile.js';
+import { SeaGL } from './seagl.js';
+import { SeaLife } from './sealife.js';
+import { Shark } from './shark.js';
+import { Ship } from './ship.js';
+import { Cannon } from './cannon.js';
+import { FishSchool } from './fish.js';
+import { Input } from './input.js';
+import { Camera } from './camera.js';
+import { Hud, ULTIMATE } from './hud.js';
+import { createOnlineSession } from './pvp/session.js';
+import { attachPvpToGame } from './pvp/pvp-mode.js';
+import { Menu } from './menu.js';
+import { Director } from './director.js';
+import { LevelUp } from './levelup.js';
+import { Meta } from './meta.js';
+import { Result } from './result.js';
+import { FxLayer } from './fx.js';
+import { Vfx } from './vfx.js';
+import { PostFX } from './postfx.js';
+import { Images } from './images.js';
+import { Lightning, Lantern, Dolphin, Whirlpool, Charge, FrostAura, Tentacle, Mine, Beacon, Ballista, Whalesong } from './weapons.js';
+import { statusSystem } from './statuses.js';
+import { createMode } from './modes.js';
+import { mulberry32, hashSeed, setLogicRand, lrand } from './rng.js';
+import { Leaderboard } from './leaderboard.js';
+import { Ads } from './ads.js';
+import { Boss } from './boss.js';
+import { BiomeBoss } from './biomeBoss.js';
+import { RunEvents } from './runEvents.js';
+import { MAPS, WEAPON_DESC, WEAPON_COST } from './codexdata.js';
+import { Sound } from './audio.js';
+import { Telemetry } from './telemetry.js';
+import { Career } from './career.js';
+import { Settings } from './settings.js';
+import { Platform } from './platform.js';
+import { Daily } from './daily.js';
+import { Onboarding } from './onboarding.js';
+import { Actions, actionButtons } from './actions.js';
+
+// 道具名与配色（§8 四分法：生存/信息/干扰/强化；单人取生存+干扰+强化）
+const ITEM_NAME = {
+  repair: '修理包', sail: '顺风旗', powder: '超载火药',
+  ghost: '幽灵帆', vortex: '漩涡瓶', horn: '海怪号角',
+  recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷',
+  raft: '救生筏', sonar: '声呐浮标', stasis: '静滞网',
+};
+const ITEM_COLOR = {
+  repair: '#7fe0b0', sail: '#8ec8ff', powder: '#ffb56a',
+  ghost: '#cfe0ff', vortex: '#7fd0c8', horn: '#d09a6a',
+  recon: '#ffe08a', light: '#ffe9b0', cloak: '#8fd8a8',
+  raft: '#a8e8c8', sonar: '#8fd8ff', stasis: '#c8b8ff',
+};
+// 道具槽旁的“一句话效果”：槽里只有图标时玩家无法判断该先用哪件。
+// 所有数值直接从 CONFIG.items 取，数值线调整后文案自动跟随，不再需要人肉同步。
+function itemTip(kind) {
+  const ic = CONFIG.items;
+  const pct = (v) => `${Math.round(v * 100)}%`;
+  switch (kind) {
+    case 'repair': return `回血 ${pct(ic.repair)} · 解毒/解电`;
+    case 'sail': return `极速 +${pct(ic.sailSpeed)} · ${ic.sailTime}s`;
+    case 'powder': return `炮伤 +${pct(ic.powderDamage)} · ${ic.powderTime}s`;
+    case 'ghost': return `免死一次 · 回 ${pct(ic.ghostHp)} 血`;
+    case 'vortex': return `漩涡聚鱼 ${ic.vortexTime}s`;
+    case 'horn': return '惊散周围鱼群';
+    case 'recon': return `标记补给/宝箱 ${ic.reconTime}s`;
+    case 'light': return `照明 + 风暴免伤 ${ic.lightTime}s`;
+    case 'cloak': return `隐身 ${ic.cloakTime}s · 不被索敌`;
+    case 'raft': return `持续回血 ${pct(ic.raft.heal)} / ${ic.raft.time}s`;
+    case 'sonar': return `威胁透视 ${ic.sonar.time}s`;
+    case 'stasis': return `冻结鱼群 ${ic.stasis.time}s`;
+  }
+  return '';
+}
+// 可变刷新池（幽灵帆只在宝箱区定点刷，不进随机池）：前 3 个是地图初始保底补给
+// 初始三件给「修理 + 顺风 + 漩涡」：顺风+漩涡开即可触发组合，供给减少后组合仍可玩
+const ITEM_POOL = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'sonar', 'stasis'];
+// 波次池不含修理/顺风：这两类仍由地图初始点与雾带保底供给，避免波次变成纯补给抬高胜率（保持原供给节奏）
+// 休闲口径 B：修理包回到波次池，抬高“有道具”局的上限；顺风旗仍由地图初始点保底
+const ITEM_WAVE_POOL = ITEM_POOL.filter((k) => k !== 'sail');
+
+export class Game {
+  constructor(canvas, systemInfo) {
+    this.canvas = canvas;
+    // 入口层分辨率分级（发售路线图 §0 性能行）：UI 永远按设备 DPR 清晰绘制；
+    // 低端机只把「世界层」降到内部分辨率再放大合成，HUD/升级/结算仍是原生清晰度。
+    const info = systemInfo || {};
+    const bench = Number(info.benchmarkLevel ?? -1);
+    const mem = Number(info.memorySize || 0);
+    let tier = 'high';
+    if ((bench > 0 && bench <= 10) || (mem > 0 && mem < 2048)) tier = 'low';
+    else if ((bench > 0 && bench <= 25) || (mem > 0 && mem < 4096)) tier = 'mid';
+    const forced = (typeof globalThis !== 'undefined' && globalThis.__RENDER_TIER) || info.renderTier;
+    if (forced === 'low' || forced === 'mid' || forced === 'high') tier = forced;
+    this.renderTier = tier;
+    this.renderScale = tier === 'low' ? 0.62 : tier === 'mid' ? 0.8 : 1;
+    this.dpr = Math.min(info.pixelRatio || 1, 2);
+    // 画布尺寸只认「整窗」：安全区只收 UI 排版区，绝不缩 canvas 本身
+    this.viewW = Math.max(1, Math.round(info.windowWidth || 1));
+    this.viewH = Math.max(1, Math.round(info.windowHeight || 1));
+    canvas.width = Math.floor(this.viewW * this.dpr);
+    canvas.height = Math.floor(this.viewH * this.dpr);
+    this._applyCanvasCss(this.viewW, this.viewH);
+
+    // 主 canvas = 2D（水下生物/船/鱼/UI）；两层水体由离屏 GL canvas 渲染后 drawImage 合成
+    this.ctx = canvas.getContext('2d');
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    // 世界层离屏：仅在降级档启用，合成时放大回屏幕；UI 之后直接在主 canvas 绘制
+    this.worldDpr = Math.max(0.5, this.dpr * this.renderScale);
+    this.worldCanvas = null;
+    this.worldCtx = null;
+    if (this.renderScale < 1) {
+      this.worldCanvas = tt.createCanvas();
+      this.worldCanvas.width = Math.floor(this.viewW * this.worldDpr);
+      this.worldCanvas.height = Math.floor(this.viewH * this.worldDpr);
+      this.worldCtx = this.worldCanvas.getContext('2d');
+      this.worldCtx.setTransform(this.worldDpr, 0, 0, this.worldDpr, 0, 0);
+    }
+
+    // GL 上下文只有一个：海底与水面两趟复用同一 canvas，每次渲染后立即合成
+    this.glCanvas = tt.createCanvas();
+    this.glCanvas.width = this.worldCanvas ? this.worldCanvas.width : canvas.width;
+    this.glCanvas.height = this.worldCanvas ? this.worldCanvas.height : canvas.height;
+    // GL 上下文在首帧后再建（见 _initWorld）：菜单底图由 keyart 铺满，不依赖海面
+
+    // 像素特效层（pixelfx）：保留对象池接口，但不再生成发光爆点/命中光圈
+    this.fx = new FxLayer();
+    // 攻击特效层：三段式命中/开火/爆炸表现，纯表现层不碰结算
+    this.vfx = new Vfx();
+    // 像素特效层挂到战斗特效层：命中/爆炸/沉船按档位生成，vfx 未接入时自动跳过
+    this.vfx.attachFx(this.fx);
+    // 画面档位：low 关后处理/少粒子，mid 保留分级，high 全开（移动端 60fps 优先）
+    this._fxTier = tier === 'low' ? 0 : tier === 'mid' ? 1 : 2;
+    this.vfx.setQuality(this._fxTier);
+    // 屏幕空间后处理：只保留极轻色彩分级；无轮廓光/无脉冲/无泛光（不读回画布）
+    this.postfx = new PostFX(tier);
+    this.mode = createMode('solo');
+
+    // 每日种子（§7.1 每日种子排行榜的低成本起点）：默认当天；
+    // 分享/挑战链接携带 seed 时沿用同一条航线（tt 启动参数优先，开发页回退 location.search）
+    const today = new Date();
+    this.seed = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
+    try {
+      let q = null;
+      if (typeof tt !== 'undefined' && typeof tt.getLaunchOptionsSync === 'function') {
+        const opt = tt.getLaunchOptionsSync();
+        q = opt && opt.query;
+      }
+      if (!q && globalThis.location && globalThis.location.search) {
+        q = Object.fromEntries(new URLSearchParams(globalThis.location.search));
+      }
+      const s = q && q.seed != null ? String(q.seed).trim() : '';
+      if (/^[0-9A-Za-z_-]{4,32}$/.test(s)) this.seed = s;
+    } catch (e) { /* 平台不支持启动参数：回退当天种子 */ }
+
+    // 玩家设置（震动/配色/字号）与平台能力（安全区/前后台/分享/录屏）
+    // 没有 tt API 的环境由 Settings/Platform 内部静默降级
+    this.settings = new Settings();
+    this.platform = new Platform();
+    this.safe = this.platform.safe;
+    this._clampSafe();
+    this._hidden = false;
+
+    // 首屏优先出菜单：海床/水面烘焙（模拟器实测 ~3.2s）挪到首帧之后，见 _ensureWorld
+    this.input = new Input(this.canvas, this.viewW, this.viewH);
+    this._worldReady = false;
+
+    // 局外成长（§3 循环闭合）：遗物与船坞改造存在本地存储里
+    this.meta = new Meta();
+    // 每日种子排行榜 + 激励视频广告（§10 / §11 第六步）
+    this.lb = new Leaderboard();
+    this.ads = new Ads();
+    this._pending = null;      // 未落库的结算（复活/翻倍会在落库前改写）
+    // 回访钩子：每日目标（本地进度/领取）+ 首局引导/新手护航
+    this.daily = new Daily();
+    this.onboarding = new Onboarding();
+    this._noviceArmed = false; // 只有玩家主动点「开始/再来一局」才给新手减伤，避免影响无头模拟
+
+    // 生成素材（图标 / 主菜单主视觉）：异步加载，未就绪时各 UI 自动退回原样式
+    this.images = new Images({ low: tier === 'low' });
+    this.images.loadAll();
+
+    // 音效与音乐（附录待补）：程序化合成，环境不支持时静默降级
+    // 低端机把声部预算/分层一起收窄（见 js/audio.js 的 low 档）
+    this.sound = new Sound({ tier });
+    // 设置里的音乐/音效开关即时生效（不打断已排队的节点，只改总线增益）
+    this.settings.subscribe(() => this._applyAudioSettings());
+    this._applyAudioSettings();
+
+    // 上线观测：轻量事件 + 崩溃上报（本地缓存/失败退避/可后台关闭，不阻塞主循环）
+    this.telemetry = new Telemetry({
+      context: {
+        platform: info.platform || '', model: info.model || '', system: info.system || '',
+        tier, dpr: this.dpr, w: this.viewW, h: this.viewH,
+      },
+    });
+    globalThis.__telemetry = this.telemetry; // 调试入口：__telemetry.debug()
+
+    // 主菜单（首页）：船/模式/开始游戏都在这一页，后续内容挂这里
+    this.scene = 'menu';
+    this.menu = new Menu(this.viewW, this.viewH, this.meta, this.images, this.lb, this.settings, { tier, daily: this.daily });
+    this.menu.setSafeArea(this.safe, this.viewW, this.viewH);
+    // 主菜单在背景绘制后叠一层轻分级（UI 文字保持原生清晰、不被后处理影响）
+    this.menu.postfx = this.postfx;
+    this.result = new Result(this.viewW, this.viewH, this.images);
+    this.fade = 0;               // 进局淡入
+    this.input.enabled = false;  // 菜单态不接管摇杆
+    // 返回 true = 点击被 UI 消费（不再成为摇杆原点）
+    this.input.onTap = (x, y, primary = true) => {
+      this.sound.unlock();   // 首次触摸恢复音频上下文
+      if (this.scene === 'menu') {
+        // 多指同帧按下：只让主触点操作菜单，其他触点吞掉，避免一次按下触发两个面板动作
+        if (!primary) return true;
+        // 每日目标领取与普通点击分开：领取成功用奖励音，其余保持轻量 UI 回执
+        const claimedBefore = this.daily && this.daily.state ? Object.keys(this.daily.state.claimed).length : -1;
+        const act = this.menu.onTap(x, y);
+        const claimedAfter = this.daily && this.daily.state ? Object.keys(this.daily.state.claimed).length : -1;
+        if (claimedBefore >= 0 && claimedAfter > claimedBefore) this.sound.play('item');
+        else this.sound.play('ui');
+        if (act === 'start') { this._noviceArmed = true; this.startRun(); }
+        else if (act === 'world' && this.enterWorld) this.enterWorld();
+        else if (act === 'online') this.startOnline();
+        return true;
+      }
+      // 撤离结算：复活 / 遗物翻倍 / 再来一局 / 回主菜单
+      if (this.scene === 'result') {
+        if (!primary) return true;
+        const act = this.result.onTap(x, y);
+        // 结算页按钮统一给一次轻量回执；daily-claim 由 _claimDaily 按成功/失败选音
+        if (act && act !== 'daily-claim') this.sound.play('ui');
+        if (act === 'again') {
+          if (this.online) {
+            // 仅房主发 room/rematch；客机按钮禁用，收到 room-rematched 后自动进新局
+            if (!this.onlineSession || this.onlineSession.role !== 'host') return true;
+            this._settleRun();
+            this._toMenu();
+            this.menu.showLobby = true;
+            this.menu.requestRematch();
+          } else {
+            this._settleRun();
+            this._noviceArmed = true;
+            this.startRun();
+          }
+        }
+        else if (act === 'menu') { this._settleRun(); this._toMenu(); }
+        else if (act === 'revive') this._reviveByAd();
+        else if (act === 'double') this._doubleRelics();
+        else if (act === 'share') this._shareResult();
+        else if (act === 'record') this._shareRecord();
+        else if (act === 'daily-claim') this._claimDaily();
+        // 禁用按钮也要有回执：否则玩家只会看到「点了没反应」
+        else if (act === 'disabled-ad') {
+          this.result.flashNotice(this.ads.available ? '本局遗物已翻倍 · 不能重复' : '广告未配置 · 暂不可用');
+        }
+        else if (act === 'disabled-again') this.result.flashNotice('等待房主重开');
+        return true;
+      }
+      // 局内：升级三选一（含重抽）
+      if (this.levelup.active) {
+        // 升级态只认主触点：另一根手指不参与选卡，防止一次多指按下连选两级
+        if (!primary) return true;
+        const idx = this.levelup.onTap(x, y);
+        if (idx === 'reroll') this._rerollChoices();
+        else if (idx >= 0) this._pickChoice(idx);
+        return true;
+      }
+      // 局内 HUD 画在安全区内：点击坐标同步减去安全区内边距
+      const sa = this.safe || { top: 0, left: 0, right: 0, bottom: 0 };
+      const ux = x - sa.left, uy = y - sa.top;
+      const sw = this.viewW - sa.left - sa.right;
+      const sh = this.viewH - sa.top - sa.bottom;
+      // 联机 PvP 2.0：先给非模态三选一面板；未命中再走道具/大招/摇杆
+      if (this.online && this.mode && this.mode.onTap && this.mode.onTap(ux, uy, sw, sh, primary)) return true;
+      // 局内：点击血条下方的道具槽使用道具
+      if (this._tapItem(ux, uy, sw)) return true;
+      // 局内：点击主动大招按钮（HUD 右下/双人半屏中央）
+      const sid = this.hud.hitSkill(ux, uy, sw, sh, this.players.length);
+      if (sid >= 0) { this._castSkill(this.players[sid]); return true; }
+      return false;
+    };
+
+    // 操作轴：按钮由 Input 在摇杆之前命中；按下冲刺、按住蓄力、拖动瞄准、松开发射。
+    this.input.onZoneDown = (zone, x, y, touchId) => {
+      this.sound.unlock();
+      if (this.scene !== 'game' || !this.players || (this.levelup && this.levelup.active)) return;
+      const p = this.players[zone.playerId];
+      if (!p || !p.actions || p.wreck || p.ship.hp <= 0) return;
+      if (zone.kind === 'dash') this._tryDash(p);
+      else if (zone.kind === 'charge') {
+        p.actions.startCharge(p, x, y, touchId);
+        this._noteGuide('dash');
+      }
+    };
+    this.input.onZoneMove = (zone, x, y, touchId) => {
+      if (zone.kind !== 'charge' || !this.players) return;
+      const p = this.players[zone.playerId];
+      if (p && p.actions) p.actions.aimDrag(x, y, touchId);
+    };
+    this.input.onZoneUp = (zone, x, y, touchId) => {
+      if (zone.kind !== 'charge' || !this.players) return;
+      const p = this.players[zone.playerId];
+      if (!p || !p.actions) return;
+      if (this.scene !== 'game' || (this.levelup && this.levelup.active)) p.actions.cancelCharge();
+      else p.actions.releaseCharge(this, p, touchId);
+    };
+    this.input.onDoubleTap = (x, y) => {
+      if (this.scene !== 'game' || !this.players || (this.levelup && this.levelup.active)) return;
+      const id = this.players.length > 1 ? (x >= this.viewW / 2 ? 1 : 0) : 0;
+      const p = this.players[id];
+      if (p && p.actions && !p.wreck && p.ship.hp > 0) this._tryDash(p);
+    };
+
+    // 前后台恢复：隐藏时暂停推进并清空时间基准，回前台不会一次性补进一大段 dt
+    this.platform.onHide(() => {
+      this._hidden = true;
+      this.lastTs = 0;
+      if (this.input) this.input.reset();
+      this._cancelCharges();
+      if (this.sound) this.sound.suspend();   // 切后台：挂起音频上下文，停止持续音与调度
+    });
+    this.platform.onShow(() => {
+      this._hidden = false;
+      this.lastTs = 0;
+      if (this.sound) this.sound.resume();
+      // 回前台后系统信息可能已变（分屏/旋转/折叠屏）：整窗与安全区一起重算
+      this._resizeViewport();
+    });
+    this._bindViewportEvents();
+    this._resizeViewport();
+
+    this.lastTs = 0;
+    this.running = false;
+    this.hitstop = 0;            // 命中顿帧（中/重档才触发）
+    this.events = [];
+    this.wakeParticles = [];
+    this._wakePool = [];      // 尾迹/白沫对象池
+    this._maxWakes = 400;     // 场上尾迹上限（双人高速满帆也不无界增长）
+    this._wakeAcc = 0;
+    this._debugBaseOnly = false; // 诊断开关：只显示海底合成层
+    this._showProf = false;      // 渲染耗时剖面（需要时打开）
+    // 性能预算剖面：把每帧拆成 海面/实体/AI/HUD 四段，记录最近 600 帧供 p50/p95/p99 统计
+    this._prof = {
+      on: false, acc: null, samples: [], max: 600,
+      tUpdate: 0, tRender: 0, tFrame: 0, _last: 0, _frameStart: 0, _t0: 0,
+    };
+  }
+
+  // canvas 的 CSS 尺寸必须等于整窗（不是安全区）：否则右侧/底部会露白
+  _applyCanvasCss(w, h) {
+    const c = this.canvas;
+    if (c && c.style) {
+      c.style.width = `${w}px`;
+      c.style.height = `${h}px`;
+    }
+  }
+
+  // 尺寸监听的四个时机：首帧前（构造末尾）、resize、横竖屏切换、切后台回前台
+  _bindViewportEvents() {
+    const onResize = (res) => { try { this._resizeViewport(res); } catch (e) { /* 尺寸异常不拖垮主循环 */ } };
+    try {
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('resize', () => onResize());
+        window.addEventListener('orientationchange', () => setTimeout(() => onResize(), 80));
+      }
+    } catch (e) { /* 非浏览器环境 */ }
+    try {
+      if (typeof document !== 'undefined' && document.addEventListener) {
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            if (this.sound) this.sound.suspend();
+          } else {
+            if (this.sound) this.sound.resume();
+            onResize();
+          }
+        });
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      if (typeof tt !== 'undefined' && typeof tt.onWindowResize === 'function') tt.onWindowResize(onResize);
+    } catch (e) { /* 平台不支持窗口尺寸事件 */ }
+  }
+
+  // 真机铺满：部分机型 windowWidth/windowHeight 扣掉了状态栏/导航条，
+  // 直接拿它设 canvas 会在右侧/底部留黑边。只要屏幕与窗口同向且尺寸接近，
+  // 就用 screenWidth/screenHeight 作为画布与渲染视口，安全区再由 platform 单独扣。
+  _fullWindowSize(sys, w, h) {
+    let sw = Math.round((sys && sys.screenWidth) || 0);
+    let sh = Math.round((sys && sys.screenHeight) || 0);
+    if (sw < 2 || sh < 2) return { w, h };
+    // 部分机型在横屏下仍按竖屏顺序上报 screenWidth/screenHeight：先按窗口方向校正
+    if ((w >= h) !== (sw >= sh)) { const t = sw; sw = sh; sh = t; }
+    const close = sw / Math.max(1, w) < 1.35 && sh / Math.max(1, h) < 1.35;
+    if (close && sw >= w && sh >= h) return { w: sw, h: sh };
+    return { w, h };
+  }
+
+  // 统一尺寸入口：后备缓冲、CSS、排版视口、相机、各 UI 面板一次对齐
+  _resizeViewport(info = null) {
+    let sys = info && info.windowWidth ? info : null;
+    if (!sys) {
+      try { sys = tt.getSystemInfoSync(); } catch (e) { sys = null; }
+    } else if (sys && !sys.screenWidth) {
+      // onWindowResize 只带窗口尺寸：补齐屏幕尺寸再判断铺满
+      try {
+        const si = tt.getSystemInfoSync();
+        sys = Object.assign({}, sys, { screenWidth: si.screenWidth, screenHeight: si.screenHeight });
+      } catch (e) { /* ignore */ }
+    }
+    const winW = Math.max(1, Math.round((sys && sys.windowWidth) || (typeof window !== 'undefined' && window.innerWidth) || this.viewW));
+    const winH = Math.max(1, Math.round((sys && sys.windowHeight) || (typeof window !== 'undefined' && window.innerHeight) || this.viewH));
+    const full = this._fullWindowSize(sys, winW, winH);
+    const w = Math.max(1, full.w);
+    const h = Math.max(1, full.h);
+    const dpr = Math.min((sys && sys.pixelRatio) || this.dpr || 1, 2);
+    const same = w === this.viewW && h === this.viewH && dpr === this.dpr;
+    // 尺寸没变也要保证 CSS 铺满（部分容器只改 CSS，不改 systemInfo）
+    this._applyCanvasCss(w, h);
+    if (same) {
+      // 回前台可能只改安全区不改窗口尺寸：这里仍要刷新排版区
+      this.safe = this.platform ? this.platform.refreshSafeArea() : this.safe;
+      this._clampSafe();
+      if (this.menu) this.menu.setSafeArea(this.safe, this.viewW, this.viewH);
+      this._updateActionZones();
+      return false;
+    }
+
+    // 相机保持画面中心不跳：旧中心 → 新视口下重新定位
+    const cam = this.camera;
+    const z = (cam && cam.zoom) || 1;
+    const cx = cam ? cam.x + cam.viewW / 2 : 0;
+    const cy = cam ? cam.y + cam.viewH / 2 : 0;
+
+    this.viewW = w;
+    this.viewH = h;
+    this.dpr = dpr;
+    this.canvas.width = Math.floor(w * dpr);
+    this.canvas.height = Math.floor(h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    this.worldDpr = Math.max(0.5, dpr * this.renderScale);
+    if (this.worldCanvas) {
+      this.worldCanvas.width = Math.floor(w * this.worldDpr);
+      this.worldCanvas.height = Math.floor(h * this.worldDpr);
+      this.worldCtx.setTransform(this.worldDpr, 0, 0, this.worldDpr, 0, 0);
+    }
+    this.glCanvas.width = this.worldCanvas ? this.worldCanvas.width : this.canvas.width;
+    this.glCanvas.height = this.worldCanvas ? this.worldCanvas.height : this.canvas.height;
+
+    if (cam) {
+      cam.viewW = w / z;
+      cam.viewH = h / z;
+      cam.x = cx - cam.viewW / 2;
+      cam.y = cy - cam.viewH / 2;
+      if (typeof cam._clamp === 'function') cam._clamp();
+    }
+
+    this.safe = this.platform ? this.platform.refreshSafeArea() : this.safe;
+    this._clampSafe();
+    if (this.menu) this.menu.setSafeArea(this.safe, w, h);
+    if (this.result) {
+      this.result.w = w;
+      this.result.h = h;
+      if (this.result.active && typeof this.result._layout === 'function') this.result._layout();
+    }
+    if (this.levelup) {
+      this.levelup.w = w;
+      this.levelup.h = h;
+      if (typeof this.levelup._layout === 'function') this.levelup._layout();
+    }
+    if (this.input) {
+      this.input.screenW = w;
+      this.input.screenH = h;
+      this.input.setMode(this.input.mode);
+    }
+    this._cancelCharges();
+    this._updateActionZones();
+    return true;
+  }
+
+  // 安全区内边距上限：异常/竖屏系统信息不至于把 HUD 挤成一团
+  _clampSafe() {
+    const s = this.safe;
+    if (!s) return;
+    const mx = Math.max(0, this.viewW * 0.18);
+    const my = Math.max(0, this.viewH * 0.18);
+    s.left = Math.max(0, Math.min(s.left || 0, mx));
+    s.right = Math.max(0, Math.min(s.right || 0, mx));
+    s.top = Math.max(0, Math.min(s.top || 0, my));
+    s.bottom = Math.max(0, Math.min(s.bottom || 0, my));
+  }
+
+  _applyAudioSettings() {
+    if (!this.sound || !this.settings) return;
+    this.sound.setMusicOn(this.settings.music);
+    this.sound.setSfxOn(this.settings.sfx);
+  }
+
+  _toMenu() {
+    const wasRun = this.scene === 'game';
+    if (this.onlineSession) {
+      const s = this.onlineSession;
+      this.telemetry.event('online_room_leave', {
+        mode: s.mode, role: s.role, room: s.roomCode || '',
+        match: s.matchId || 0, runTime: +(this.director ? this.director.time : 0).toFixed(1), reason: 'menu',
+      });
+      try { this.onlineSession.dispose(); } catch (e) { /* ignore */ }
+      this.onlineSession = null;
+    }
+    this.online = false;
+    this.scene = 'menu';
+    this.input.enabled = false;
+    // 局中直接退出：结束本局录屏，避免录像状态跨局继续（结算页退出时已由 _finishRun 停过）
+    if (wasRun && this.platform.hasRecorder()) this.platform.stopRecording();
+    this.result.close();
+    // 离开结算/局内时清掉残留局内状态：否则菜单下仍带着 finished/顿帧/慢动作/淡入，
+    // 下一局开场的头几帧会继承上一局的计时。
+    this.finished = false;
+    this.fade = 0;
+    this.hitstop = 0;
+    this.slowmo = 0;
+    if (this.levelup) this.levelup.close();
+    // 回到菜单首页：关掉上次可能停留的二级面板（编队/设置/图鉴/大厅等）
+    if (this.menu) {
+      this.menu.showCodex = false;
+      this.menu.showSettings = false;
+      this.menu.showHelp = false;
+      this.menu.showLobby = false;
+      this.menu.showShipyard = false;
+      this.menu.showBoard = false;
+    }
+  }
+
+  // 开局阶数：船坞「加固船肋 / 改良风帆」共同决定，1 + min(船肋, 风帆)，最高第 2 阶。
+  // 第 3 阶留给局内成长，船坞满级也不会一进局就"成型"。
+  _shipStartStage() {
+    const g = CONFIG.ship.growth;
+    if (!g || !this.meta) return 1;
+    const lv = Math.min(this.meta.level('hull'), this.meta.level('sail'));
+    return Math.max(1, Math.min(g.startCap, 1 + lv));
+  }
+
+  _makePlayer(id, pos, useMeta = true, shipId = 'sail') {
+    const ship = new Ship(pos.x, pos.y);
+    ship.playerId = id;
+    const cannon = new Cannon(ship);
+    if (useMeta && this.meta) {
+      const b = this.meta.bonus();
+      ship.maxHp = CONFIG.ship.hp + b.maxHp;
+      ship.hp = ship.maxHp;
+      ship.metaSpeed = b.speed;
+      ship.skinId = b.skin || 0;
+      cannon.damageAdd = b.damage;
+    }
+    // 起点阶数随船坞成长；外观缩放与碰撞半径由 Ship.setStage 同步
+    ship.setStage(useMeta && this.meta ? this._shipStartStage() : 1, { silent: true });
+    const lightning = new Lightning(ship);
+    const lantern = new Lantern(ship);
+    const dolphin = new Dolphin(ship);
+    const whirlpool = new Whirlpool(ship);
+    const charge = new Charge(ship);
+    const frost = new FrostAura(ship);
+    const tentacle = new Tentacle(ship);
+    const mine = new Mine(ship);
+    const beacon = new Beacon(ship);
+    const ballista = new Ballista(ship);
+    const whalesong = new Whalesong(ship);
+    const weapons = {
+      broadside: 1, sail: 0,
+      lightning: 0, lantern: 0,
+      dolphin: 0, whirlpool: 0, charge: 0,
+      frost: 0, tentacle: 0,
+      mine: 0, beacon: 0, ballista: 0, whalesong: 0,
+      compass: 0, ram: 0, net: 0, school: 0, tide: 0, keel: 0,
+      loader: 0, draught: 0,
+    };
+    // 船坞解锁的武器不再开局全塞：只带"出海前挑好的装备"（meta.loadout），
+    // 其余靠局内升级拿，否则一进局就五把武器，三选一没有构筑空间。
+    if (useMeta && this.meta) {
+      const lset = new Set(this.meta.loadout || []);
+      if (lset.has('ballista')) {
+        weapons.ballista = 1;
+        ballista.setLevel(1);
+      }
+      if (lset.has('lightning')) {
+        weapons.lightning = 1;
+        lightning.setLevel(1);
+      }
+      if (lset.has('dolphin')) {
+        weapons.dolphin = 1;
+        dolphin.setLevel(1);
+      }
+      if (lset.has('tentacle')) {
+        weapons.tentacle = 1;
+        tentacle.setLevel(1);
+      }
+      if (lset.has('frost')) {
+        weapons.frost = 1;
+        frost.setLevel(1);
+      }
+      if (lset.has('whirlpool')) {
+        weapons.whirlpool = 1;
+        whirlpool.setLevel(1);
+      }
+    }
+    // 船型起步套件：在默认武器之上补齐，不覆盖船坞解锁的更高等级
+    const shipDef = CONFIG.ships.find((s) => s.id === shipId) || CONFIG.ships[0];
+    ship.shipType = shipDef.id;
+    const comps = {
+      lightning, lantern, dolphin, whirlpool, charge, frost, tentacle,
+      mine, beacon, ballista, whalesong,
+    };
+    for (const k of Object.keys(shipDef.kit || {})) {
+      const lv = Math.max(weapons[k] || 0, shipDef.kit[k]);
+      weapons[k] = lv;
+      if (k === 'broadside') cannon.setLevel(Math.max(cannon.level, lv));
+      else if (comps[k]) comps[k].setLevel(lv);
+    }
+    // 记录"开局套件"：卡池流派计分只看玩家进局后的主动投入，
+    // 避免起始套件直接把流派锁死（例如撞角船想转召唤流却始终拿不到召唤卡）。
+    const baseW = { ...weapons };
+    return {
+      id, ship, cannon,
+      lightning,
+      lantern,
+      dolphin,
+      whirlpool,
+      charge,
+      frost,
+      tentacle,
+      mine,
+      beacon,
+      ballista,
+      whalesong,
+      weapons,
+      baseW,
+      attrAlloc: { attrSpeed: 0, attrTurn: 0, attrReload: 0, attrRange: 0, attrHull: 0 },
+      attrPoints: 0,
+      xp: 0,
+      level: 1,
+      nextXp: this._xpForLevel(1),
+      pendingLevels: 0,
+      kills: 0,
+      lastCause: null,
+      wreck: false,
+      _sinkFx: false,
+      rescueProgress: 0,
+      speedMul: 1,
+      items: [],            // 持有道具（§8：上限 2，拾取后点击使用）
+      ghost: false,         // 幽灵帆：被动保命，不占道具槽（全场限 1）
+      usedLastStand: false, // 应急浮力：末段一次免费保命（基础生存）
+      buffs: { sail: 0, powder: 0, recon: 0, light: 0, cloak: 0, raft: 0, sonar: 0 },
+      itemCd: 0,
+      // 主动大招（发售路线图 §0「主动技能（大招）与冷却 UI」）：字段名与 hud.js 的 ULTIMATE 对齐。
+      // 冷却归玩法层计时，HUD 只读 cd/maxCd 画径向进度；世界/联机接入时保留这套字段即可。
+      skill: { cd: 0, maxCd: ULTIMATE.maxCd, castT: 0 },
+      // 操作轴：冲刺/闪避 + 蓄力穿甲炮（状态与数值见 js/actions.js、js/actionconfig.js）
+      actions: new Actions(ship),
+    };
+  }
+
+  _bindPlayers(players) {
+    this.players = players;
+    // 保留原型 A/B 的调试与表现引用，全部指向 P1
+    const p = players[0];
+    this.ship = p.ship;
+    this.cannon = p.cannon;
+    this.weapons = p.weapons;
+    this._pendingLevels = 0;
+  }
+
+  // 世界层按需构建：首帧先出主菜单，随后再烘焙海床/水面贴图
+  _ensureWorld() {
+    if (this._worldReady || this._bake) return;
+    // 手绘沙地纹理未就绪时最多等约 1 秒再烘焙，避免整张海床回退成程序化沙纹
+    if (this.images && !this.images.get('sandTex') && (this._sandWait = (this._sandWait || 0) + 1) < 60) {
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => setTimeout(() => this._ensureWorld(), 16));
+      }
+      return;
+    }
+    this._startBake();
+  }
+
+  // 分帧烘焙的启动：先建地图/海面，贴图只做准备工作
+  _startBake() {
+    setLogicRand(mulberry32(hashSeed(this.seed + '::logic')));
+    this.mapGen = new MapGen(this.seed, this._worldStyle || null, this.renderTier);
+    this._biome = createBiomeState(this.mapGen.map, this.renderTier);
+    this.sea = new Sea(this.mapGen);
+    this.seabed = Object.create(Seabed.prototype);
+    this.seabed.mapGen = this.mapGen;
+    // 手绘沙地纹理：加载完成才叠进烘焙，未完成时自动退回程序化沙纹
+    this.seabed.sandTex = this.images && this.images.get('sandTex');
+    this.seabed.beginGrid();
+    this.seabed.beginBuild();
+    this._wtJob = createWaterTileJob();
+    this._bake = {
+      stage: 'grid',
+      done: 0,
+      total: this.seabed._gh + this.seabed._bs.h + 512 + 1,
+    };
+  }
+
+  // 每帧 ~budgetMs 推进：深度网格 → 海床 → 水面贴图 → 实体装配
+  _pumpBake(budgetMs) {
+    if (!this._bake || this._worldReady) return;
+    const t0 = performance.now();
+    while (performance.now() - t0 < budgetMs) {
+      const b = this._bake;
+      if (b.stage === 'grid') {
+        b.done += 4;
+        if (this.seabed.stepGrid(4)) b.stage = 'seabed';
+      } else if (b.stage === 'seabed') {
+        b.done += 2;
+        if (this.seabed.stepBuild(2)) { this.seabed.finishBuild(); b.stage = 'water'; }
+      } else if (b.stage === 'water') {
+        b.done += 4;
+        this._wtJob.step(4);
+        if (this._wtJob.done) { this._waterTile = this._wtJob.result(); b.stage = 'rest'; }
+      } else {
+        this._finishWorldFromAssets();
+        this._worldReady = true;
+        this._bake = null;
+        this._wtJob = null;
+        if (this._pendingStart) { this._pendingStart = false; this._startRunNow(); }
+        return;
+      }
+    }
+  }
+
+  _bakeProgress() {
+    if (this._worldReady) return 1;
+    if (!this._bake) return 0;
+    return Math.max(0, Math.min(1, this._bake.done / this._bake.total));
+  }
+
+  // 玩家在世界没烘完时点了「开始航行」：盖一层进度遮罩，替代原来的一次性冻结
+  _renderBakeOverlay(ctx) {
+    if (!this._pendingStart) return;
+    const w = this.viewW, h = this.viewH;
+    const p = this._bakeProgress();
+    ctx.save();
+    ctx.fillStyle = 'rgba(4,12,18,0.78)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f4e3bd';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('正在生成海域…', w / 2, h / 2 - 20);
+    const bw = Math.min(360, w * 0.52), bh = 8;
+    const bx = (w - bw) / 2, by = h / 2 + 16;
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = '#e8c37a';
+    ctx.fillRect(bx, by, bw * p, bh);
+    ctx.fillStyle = 'rgba(220,235,240,0.72)';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(`${Math.round(p * 100)}%`, w / 2, by + 26);
+    ctx.restore();
+  }
+
+  _initWorld() {
+    // 局内逻辑随机流按种子重建：表现层 Math.random 的消耗顺序不再影响玩法结果
+    setLogicRand(mulberry32(hashSeed(this.seed + '::logic')));
+    this.mapGen = new MapGen(this.seed, this._worldStyle || null, this.renderTier);
+    this._biome = createBiomeState(this.mapGen.map, this.renderTier);
+    this.sea = new Sea(this.mapGen);
+    this.seabed = new Seabed(this.mapGen, this.images);
+    this._finishWorldFromAssets();
+  }
+
+  // 贴图烘焙完成后的世界装配（同步路径与分帧路径共用）
+  _finishWorldFromAssets() {
+    // 水面法线/泡沫贴图只烘焙一次（可平铺，重开不重算）
+    if (!this._waterTile) this._waterTile = buildWaterTile();
+    if (!this.seaGL) this.seaGL = new SeaGL(this.glCanvas);
+    // 海面档位跟随入口性能分级：low 关高光细节，mid 减半，high 全开
+    if (this.seaGL.setTier) this.seaGL.setTier(this.renderTier);
+    this.seaGL.setSeabed(this.seabed);
+    this.seaGL.setWaterTile(this._waterTile);
+    this._causticPattern = null; // 已废弃（焦散改为 GL 加法 draw）
+    this.seaLife = new SeaLife(this.mapGen.map, mulberry32(hashSeed(this.seed + '::sealife')), this.seabed);
+    this._initGulls();
+    const spawn = this.mapGen.map.spawns[0];
+    this._bindPlayers([this._makePlayer(0, spawn, false)]);
+    this.fishSchool = new FishSchool(this.mapGen.map, mulberry32(hashSeed(this.seed + '::fish')), this.renderTier);
+    this.shark = new Shark(this.mapGen.map, mulberry32(hashSeed(this.seed + '::shark')));
+    if (!this.input) this.input = new Input(this.canvas, this.viewW, this.viewH);
+    this.camera = this._makeCamera(spawn);
+    this.hud = new Hud(this.settings);
+    this.hud.onComboCue = (tier) => this._onComboCue(tier);
+    this.wakeParticles = [];
+  }
+
+  // 镜头放大：世界渲染在「视野单位」里进行，2D/GL 两趟同时按 zoom 放大到屏幕
+  // 基础视野已整体拉远；船坞「瞭望台」每级再扩 9%，最多 3 级。
+  _cameraZoom() {
+    const c = CONFIG.camera || {};
+    const per = c.lookoutPer || 0;
+    const up = CONFIG.meta && CONFIG.meta.upgrades.lookout;
+    const cap = (c.lookoutMax || (up && up.max) || 3);
+    const lv = this.meta && up ? Math.max(0, Math.min(cap, this.meta.level('lookout'))) : 0;
+    return ((c.zoom || 1) / Math.pow(1 + per, lv));
+  }
+
+  _makeCamera(target) {
+    const zoom = this._cameraZoom();
+    const cam = new Camera(this.viewW / zoom, this.viewH / zoom, target.x, target.y);
+    cam.zoom = zoom;
+    return cam;
+  }
+
+  restart() {
+    // 同种子重开（校验公平性）；换日自动换新种子
+    this._initWorld();
+  }
+
+  // 菜单 → 进局：复用已生成的地图/海床，只重置局内实体
+  // （世界层已在首帧后预烘焙；若玩家点得极快、烘焙还没跑完，这里同步补完）
+  // 菜单 → 进局：世界已烘完则直接开局；还在烘焙则挂起并显示「正在生成海域…」遮罩
+  startRun() {
+    if (!this._worldReady) {
+      this._ensureWorld();
+      this._pendingStart = true;
+      this.input.enabled = false;
+      if (this.sound) this.sound.play('ui');
+      return;
+    }
+    this._startRunNow();
+  }
+
+  _startRunNow() {
+    this._resetRun();
+    this.result.close();
+    this.scene = 'game';
+    this.fade = 1;
+    this.input.enabled = true;
+    // 埋点：开局（联机房间事件由 startOnline 另发）
+    const modeId = (this.menu.modes[this.menu.selectedMode] || {}).id || 'solo';
+    const shipId = (this.menu.ships[this.menu.selectedShip] || {}).id || 'sail';
+    this.telemetry.beginRun();
+    this.telemetry.event('run_start', {
+      mode: modeId, ship: shipId, seed: this.seed,
+      players: this.players.length, tier: this.renderTier, online: false,
+    });
+    // 录屏能力存在时开局即录，失败结算页可直接分享高光；无 API 静默跳过
+    if (this.platform.hasRecorder()) this.platform.startRecording(180);
+    // 回访钩子：非首局玩家开局提示今日目标进度（首局让位给新手引导，避免横幅互相覆盖）
+    if (this.daily && this.onboarding && !this.onboarding.active && this.hud && !this.hud.intro) {
+      const d = this.daily.summary();
+      if (d.done < d.total) {
+        this.hud.onEvent({
+          type: 'banner',
+          text: `今日目标 ${d.done}/${d.total}${d.claimable ? ' · 局后可领取' : ''}`,
+          color: '#ffd98e',
+        });
+      }
+    }
+  }
+
+  // 联机开局：复用本地 startRun 的场景/相机/HUD，再把手感与胜负交给 PvpSession（联机接入说明 §4-6）
+  startOnline() {
+    const client = this.menu.net;
+    if (!client || !client.room) {
+      this.menu.netError = '房间信息已丢失，请重新进房';
+      return;
+    }
+    this.startRun();
+    this.online = true;
+    const session = createOnlineSession(client, { map: this.mapGen.map });
+    if (!session) { this.online = false; return; }
+    this.onlineSession = session;
+    // 房间可能已经处于 playing（房主先点了开始）：手动同步一次，避免会话停在 waiting
+    if (session.status !== 'playing') session._handleRoom(client.room);
+    this.mode = attachPvpToGame(this, session);
+    this.telemetry.event('online_room_enter', {
+      mode: session.mode, role: session.role, room: session.roomCode || '',
+      match: session.matchId || 0, players: this.players.length,
+    });
+  }
+
+  _resetRun() {
+    this.online = false;
+    if (this.onlineSession) {
+      try { this.onlineSession.dispose(); } catch (e) { /* ignore */ }
+      this.onlineSession = null;
+    }
+    const modeId = (this.menu.modes[this.menu.selectedMode] || {}).id || 'solo';
+    this.mode = createMode(modeId);
+    const spawns = this.mode.spawns(this.mapGen.map);
+    const shipId = (this.menu.ships[this.menu.selectedShip] || {}).id || 'sail';
+    this._bindPlayers(spawns.map((s, i) => this._makePlayer(i, s, true, shipId)));
+    this.fishSchool = new FishSchool(this.mapGen.map, mulberry32(hashSeed(this.seed + '::fish')), this.renderTier);
+    this.shark = new Shark(this.mapGen.map, mulberry32(hashSeed(this.seed + '::shark')));
+    this.seaLife = new SeaLife(this.mapGen.map, mulberry32(hashSeed(this.seed + '::sealife')), this.seabed);
+    const target = this.mode.cameraTarget(this);
+    this.camera = this._makeCamera(target);
+    this.hud = new Hud(this.settings);
+    this.hud.onComboCue = (tier) => this._onComboCue(tier);
+    // 打击感/连杀/成长观测（结算用）
+    this._lightStopCd = 0;
+    this._dpsBuckets = new Array(19).fill(0);
+    this._dpsPeak = 0;
+    this._luck = { rareCards: 0, epicChest: 0, legendary: 0 };
+    this._pacingIdx = 0;
+    this._openingCard = false; // 开局 3 秒送一次三选一，保证"前期必变强"
+    this._stageBannerQueue = []; // 局内升阶横幅（三选一关闭后再播）
+    // 鱼种绘制路径预热（纯性能，不改变任何玩法）：见 FishSchool.prewarm
+    if (this.fishSchool.prewarm) this.fishSchool.prewarm(this.ctx, this.camera, this.sea, this.images);
+    // 首局轻引导 + 新手护航（设计文档 §2 / 发售路线图 §0）：只在第一次进局时给，二次进入不重复。
+    // 只有玩家主动开始（_noviceArmed）才算新手局；无头模拟/自动化直接 startRun 不受减伤影响。
+    const career = Career.load();
+    const novice = !!this._noviceArmed;
+    this._noviceArmed = false;
+    // goal 由世界层入口传入（去哪个海、取什么），并进开局 4 秒引入，不额外叠横幅
+    this.onboarding.begin(career.runs, novice, this._pendingGoal || '');
+    this._pendingGoal = '';
+    this._runTips = this.onboarding.tips;
+    this._levelMarks = [];      // 升级时间点：结算预估“还差几秒进化”
+    this._firstEvoAt = null;    // 第一次进化时刻
+    this._dailyNoted = false;   // 本局是否已计入每日目标（复活不重复计）
+    this.director = new Director();
+    this.levelup = new LevelUp(this.viewW, this.viewH, this.images);
+    this.slowmo = 0;
+    this.hitstop = 0;          // 命中顿帧剩余时间（只给中/重档，避免小伤害抖屏）
+    this.evacuating = false;   // 2:50 起撤离倒计时
+    this.finished = false;     // 已结算（防止重复结算）
+    this.lastCause = null;     // P1 最近一次受击来源（兼容旧探针）
+    this._attritionWarned = false;
+    this._surgeWarned = false;
+    this._surgeFired = false;
+    this._hullPatchFired = [];
+    this.fx.clear();
+    // 上一局的粒子/冲击环/闪白不跨局：世界坐标不同，残留会在新局开头闪一下
+    this.vfx.clear();
+    // 局末的风暴/低沉环境音与残血/BOSS 强度不延续到新局的开场静海
+    if (this.sound) this.sound.resetRun();
+    this._bossSeg = null;        // BOSS 血条 4 段推进计数
+    this._evacSec = null;        // 撤离读秒上一秒
+    this._sfxQueue = null;       // 结算页延迟音（避免和胜/败主题同帧叠响）
+    this._lastResultNotice = '';
+    this.wakeParticles = [];
+    this.xpOrbs = [];
+    this.events.length = 0;
+    this.eventScore = 0;
+    statusSystem.reset();
+    // 道具点：地图已按危险区撒点，这里赋予类型并复原（前 3 个=开局保底：修理/顺风/火药）
+    this.itemNodes = this.mapGen.map.items.map((it, i) => ({
+      x: it.x, y: it.y, kind: ITEM_POOL[i % ITEM_POOL.length], taken: false,
+    }));
+    // 幽灵帆全场仅 1 个，刷在宝箱风险区（§8.1 翻盘瞬间 / §8.3 风险区）
+    const chest = this.mapGen.map.chest;
+    this.itemNodes.push({ x: chest.x + 56, y: chest.y - 34, kind: 'ghost', taken: false });
+    this.mapGen.map.itemNodes = this.itemNodes; // 小地图动态点（拾取/刷新即时同步）
+    // §6.3 雾墙边界：地图边缘雾带额外撒补给（高收益，代价是减速+视野）
+    const fm = this.mapGen.map;
+    const fg = CONFIG.fog;
+    const frand = mulberry32(hashSeed(this.seed + '::fog'));
+    const fogKinds = ['repair', 'light', 'recon', 'powder'];
+    for (let i = 0; i < fg.items; i++) {
+      const side = Math.floor(frand() * 4);
+      let x, y;
+      if (side === 0) { x = 44 + frand() * (fg.width - 84); y = 140 + frand() * (fm.height - 280); }
+      else if (side === 1) { x = fm.width - 44 - frand() * (fg.width - 84); y = 140 + frand() * (fm.height - 280); }
+      else if (side === 2) { x = 140 + frand() * (fm.width - 280); y = 44 + frand() * (fg.width - 84); }
+      else { x = 140 + frand() * (fm.width - 280); y = fm.height - 44 - frand() * (fg.width - 84); }
+      this.itemNodes.push({ x, y, kind: fogKinds[i % fogKinds.length], taken: false, fog: true });
+    }
+    this.tempVortices = [];
+    this._itemWaveT = 0;
+    this._itemWaveN = 0;
+    // 波次道具类型：独立随机流洗牌发牌（不扰动 eventRand 的潮汐/漩涡/风暴序列），防固定背板
+    this.itemRand = mulberry32(hashSeed(this.seed + '::items'));
+    this.itemBag = [];
+    // §7.4 局内地图变化：地图跨局复用，潮汐/新漩涡/风暴状态必须复原
+    const map = this.mapGen.map;
+    // BOSS 触手/珊瑚礁柱/浮冰是动态插进礁石表的临时地形：跨局必须清掉，否则会残留挡路
+    map.rocks = map.rocks.filter((r) => !r.tentacle && !r.bossTemp);
+    if (map.fx && map.fx.floes) map.fx.floes = map.fx.floes.filter((r) => !r.bossTemp);
+    // 渔屋燃烧状态每局复原：BOSS 点燃的屋子不能被上一局"烧过"锁死
+    if (map.fx && map.fx.huts) {
+      for (const L of map.fx.huts) {
+        L.burning = 0;
+        L.burnMax = 0;
+        L.burnt = false;
+      }
+    }
+    for (const rock of map.rocks) rock.sunk = false;
+    map.liveVortex = null;
+    map.storm = null;
+    this.liveVortex = null;
+    this.storm = null;
+    this.tideFired = false;
+    this.vortexFired = false;
+    this.stormFrontFired = false;
+    this.stormFired = false;
+    this._squadFired = [];
+    this._squadCenters = [];
+    this._affixHinted = new Set();  // 精英词缀首次出现时的反制提示（每种每局一次）
+    this.eventRand = mulberry32(hashSeed(this.seed + '::events'));
+    // 敌群计划：保持 B 基线的固定 6 组；仅作为调试/HUD 只读快照
+    this._squadPlan = (CONFIG.fish.squads || []).slice();
+    this.sea.surge = 1; // 新一局从平静海面起步
+    // 宝箱开启演出状态（纯表现：靠近触发一次，掉落走既有经验球/道具系统）
+    this._chest = { fired: false, t: 0, looted: false };
+    // 道具拾取反馈（纯表现：环 + 火花 + 图标上浮）
+    this._pickupFx = [];
+    // 拾取图标飞向道具槽（屏幕空间弧线，不参与玩法）
+    this._pickupFly = [];
+    this._slotFlash = null;
+    this._bagFullPulse = null;   // 道具栏满时的槽位边框脉动（纯表现）
+    // 精英入场/击杀演出（纯表现，不参与伤害与掉落概率）
+    this._eliteFx = [];
+    // 风暴环境光效状态：闪电计时/余辉（纯视觉，不参与伤害）
+    this._stormFx = { flash: 0, next: 1.6, bolt: 0, boltA: 0, boltSeed: 0 };
+    this.input.setMode(this.mode.id);
+    this._updateActionZones();
+    // 第六步：重抽（每局 1 次免费，之后看广告）、BOSS、未落库结算
+    this._freeReroll = 1;
+    this._rerollState = { free: true, ad: this.ads.available, used: false };
+    this._pending = null;
+    // 五海域专属终局：BOSS 由当前地图的 biome 决定（每片海一只，攻击绑地形）
+    const biome = this.mapGen.map.biome || 'reef';
+    this.boss = new BiomeBoss(this.mapGen.map, mulberry32(hashSeed(this.seed + '::boss')), biome);
+    this.boss.tier = this.renderTier;
+    this.bossKilled = false;
+    this._bossWarned = false;
+    // 局内随机事件：每局从 5 类里抽 3 类，顺序/落点走独立随机流（不扰动 eventRand）
+    this.runEvents = new RunEvents(
+      this.mapGen.map,
+      mulberry32(hashSeed(this.seed + '::runevents')),
+      this.renderTier,
+      this.images
+    );
+    // 开局引入：每片海第一次进入时给 3~5 秒海域名 + 氛围文案；
+    // 同一张图再次进入则跳过（同会话记过 / 图鉴已到访都算见过）。
+    this._cine = null;
+    this._rumble = null;
+    this._showRunIntro(false);
+  }
+
+  // 开局海图引入：只做展示与轻推镜，不暂停世界、不接管输入。
+  // force=true 供预览页截图使用；正常对局第二次进同一图会跳过。
+  _showRunIntro(force = false) {
+    const map = this.mapGen && this.mapGen.map;
+    if (!map) return false;
+    const style = map.styleId || 'lagoon';
+    const info = MAPS[style] || MAPS.lagoon;
+    this._introSeen = this._introSeen || new Set();
+    const archived = !!(this.archive
+      && typeof this.archive.unlocked === 'function'
+      && this.archive.unlocked('maps', style));
+    if (!force && (this._introSeen.has(style) || archived)) return false;
+    this._introSeen.add(style);
+    this._cine = { t: 0, dur: 4.2, punch: 0.05 };
+    if (this.hud && this.hud.showIntro) {
+      const base = info.intro || info.bio;
+      this.hud.showIntro({
+        name: info.name,
+        tag: info.biome,
+        // 首局在氛围文案后接一句“去哪儿、为什么”，让 4 秒引入同时承担目标说明
+        line: this.onboarding ? this.onboarding.introLine(base) : base,
+        color: 'rgba(232,214,168,0.72)',
+        dur: 4.2,
+      });
+    }
+    return true;
+  }
+
+  // 演出运镜：整段缓慢收一点镜（punch 衰减），同时处理冰海余震等环境反应。
+  _updateCine(dt) {
+    if (this._cine) {
+      const c = this._cine;
+      c.t += dt;
+      const p = Math.min(1, c.t / Math.max(0.01, c.dur));
+      if (p < 0.85 && c.punch) {
+        this.camera.punchK = Math.max(this.camera.punchK || 0, c.punch * (1 - p / 0.85));
+      }
+      if (c.t >= c.dur) this._cine = null;
+    }
+    if (this._rumble) {
+      this._rumble.t -= dt;
+      if (this._rumble.t > 0) {
+        this.camera.addShake(this._rumble.amp * (this._rumble.t / this._rumble.max));
+      } else {
+        this._rumble = null;
+      }
+    }
+    // 裂谷登场：短暂增强既有向心吸力（只加推力、不新增伤害，不动 config）
+    if (this._cine && this._cine.pull > 0 && this._cine.t <= this._cine.pull) {
+      const T = this.mapGen.map && this.mapGen.map.fx && this.mapGen.map.fx.trench;
+      if (T) {
+        for (const p of this.players || []) {
+          if (!p || p.wreck || !p.ship || p.ship.hp <= 0) continue;
+          const s = p.ship;
+          const dx = T.x - s.x, dy = T.y - s.y;
+          const d = Math.hypot(dx, dy);
+          if (d > T.r1 || d < 1) continue;
+          const k = Math.pow(1 - d / T.r1, 1.4) * 110 * dt;
+          s.vx += (dx / d) * k;
+          s.vy += (dy / d) * k;
+        }
+      }
+    }
+  }
+
+  // 海域 BOSS 登场时的环境反应：每张图用本图地形回应"它上来了"。
+  // 只做表现与既有地形状态（点燃渔屋），不新增伤害/不碰 config 平衡。
+  _bossEntrance(e) {
+    const type = (this.boss && this.boss.type) || 'reef';
+    const map = this.mapGen && this.mapGen.map;
+    const fx = (map && map.fx) || {};
+    const x = e.x, y = e.y;
+    this._cine = { t: 0, dur: 3.4, punch: 0.045 };
+    if (type === 'ice') {
+      // 冰面震动：一段持续余震，震感从强到弱
+      this.camera.addShake(16);
+      this._rumble = { t: 1.8, max: 1.8, amp: 5 };
+      this.vfx.shock(x, y, 240, '#bfeaff', 0.9);
+    } else if (type === 'village') {
+      // 渔村火光：最近的两间渔屋被余波点燃，mapbiome 会继续烧完并留下补给
+      const huts = fx.huts || [];
+      const st = this._biome || (this._biome = createBiomeState(map, this.renderTier));
+      const near = huts
+        .filter((L) => L && !L.burnt && !(L.burning > 0))
+        .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))
+        .slice(0, 2);
+      for (const L of near) {
+        L.burning = 4.2;
+        L.burnMax = 4.2;
+        if (st && st.burnFx) st.burnFx.push({ x: L.x, y: L.y, t: 4.2, max: 4.2, phase: Math.random() * Math.PI * 2 });
+        this.vfx.shock(L.x, L.y, 62, '#ff9a5c', 0.6);
+      }
+      this.camera.addShake(9);
+      this.vfx.shock(x, y, 200, '#ff9a5c', 0.8);
+    } else if (type === 'graveyard') {
+      // 残骸作响：铁链绷紧、木板松动
+      this.camera.addShake(13);
+      const wrecks = fx.wrecks || [];
+      for (const L of wrecks.slice(0, 3)) {
+        this.vfx.wood(L.x, L.y, Math.random() * Math.PI * 2, 0.8);
+      }
+      this.vfx.shock(x, y, 210, '#c8b090', 0.8);
+    } else if (type === 'trench') {
+      // 裂谷吸力增强：沟缘同心压力环 + 更重的镜头压迫 + 1.8s 额外吸力
+      this.camera.addShake(14);
+      this._cine.pull = 1.8;
+      const T = fx.trench;
+      if (T) this.vfx.shock(T.x, T.y, T.r1 * 0.72, '#8fb8ff', 1.1);
+      this.vfx.shock(x, y, 200, '#8fb8ff', 0.8);
+    } else {
+      // 珊瑚礁湖：礁柱升起带起一圈浑水与碎屑
+      this.camera.addShake(12);
+      this.vfx.splash(x, y, 1.4);
+      this.vfx.shock(x, y, 220, '#ff9a9a', 0.85);
+    }
+  }
+
+  // 结算叙事：胜利/失败各一句，绑定本局海图；失败时把既有死因拼在句首。
+  // 文案与图鉴共用 codexdata.MAPS，避免两张嘴上说两套话。
+  _runNarrative(win, cause) {
+    const map = this.mapGen && this.mapGen.map;
+    const style = (map && map.styleId) || 'lagoon';
+    const info = MAPS[style] || MAPS.lagoon;
+    if (win) return { map: info.name, text: info.win };
+    // 渔村浅滩：失败句本身就是一句完整收束；死因另由结算页的死因卡展示，不再拼进句首。
+    if (style === 'isles') return { map: info.name, text: info.lose };
+    return { map: info.name, text: `${cause || '船体耗尽'}。${info.lose}` };
+  }
+
+  // ── §7.4 局内地图变化：1:00 潮汐 / 2:00 新漩涡 / 2:40 风暴缩圈
+  _updateMapEvents(dt) {
+    const R = CONFIG.run;
+    const t = this.director.time;
+    if (!this.tideFired && t >= R.tideAt) this._fireTide();
+    if (!this.vortexFired && t >= R.vortexAt) this._fireVortex();
+    // 船体自修：不依赖道具的基础回血，缓解 80–160s 的无道具生存压力
+    if (R.hullPatchAt) {
+      for (let i = 0; i < R.hullPatchAt.length; i++) {
+        if (this._hullPatchFired[i] || t < R.hullPatchAt[i]) continue;
+        this._hullPatchFired[i] = true;
+        for (const p of this.players) {
+          if (p.wreck || p.ship.hp <= 0) continue;
+          p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * (R.hullPatchHeal || 0));
+        }
+        this.hud.onEvent({ type: 'banner', text: '船体自修 · 水手抢修完成', color: '#9fe8d8' });
+      }
+    }
+    // 深海涌流：2:04 预警、2:06 结算（中场强度检查点）
+    if (R.surgeAt) {
+      if (!this._surgeWarned && t >= R.surgeWarnAt) {
+        this._surgeWarned = true;
+        this.hud.onEvent({ type: 'banner', text: '深海涌流逼近 · 补血或拉开', color: '#ffb08a' });
+      }
+      if (!this._surgeFired && t >= R.surgeAt) {
+        this._surgeFired = true;
+        for (const p of this.players) {
+          if (p.wreck || p.ship.hp <= 0) continue;
+          p.ship.hp = Math.max(0, p.ship.hp - p.ship.maxHp * (R.surgeDmg || 0));
+          if (p.ship.hp <= 0) { p.lastCause = 'surge'; p.lastKind = 'surge'; }
+        }
+        this.hud.onEvent({ type: 'banner', text: '深海涌流 · 船体震荡', color: '#ff9a8a' });
+        this.camera.addShake(7);
+      }
+    }
+    if (!this.stormFrontFired && t >= R.stormFrontAt) this._fireStormFront();
+    if (!this.stormFired && t >= R.stormAt) this._fireStorm();
+    if (this._squadFired) this._updateThreatSquads();
+
+    // 新漩涡 2 秒渐入（避免突兀）
+    if (this.liveVortex) {
+      this.liveVortex.t += dt;
+      this.liveVortex.grow = Math.min(1, this.liveVortex.t / 2);
+    }
+
+    if (this.storm) {
+      this.storm.t += dt;
+      const r = this.stormRadius();
+      this.storm.r = r;
+      // 环境闪电：每隔几秒一次，只做全屏闪光 + 雾墙电光，不产生伤害
+      const fx = this._stormFx || (this._stormFx = { flash: 0, next: 1.6, bolt: 0, boltA: 0, boltSeed: 0 });
+      if (!this._stormFxFreeze) {
+        fx.next -= dt;
+        if (fx.next <= 0) {
+          fx.next = 2.6 + Math.random() * 3.4;
+          fx.flash = 1;
+          fx.bolt = 0.42;
+          fx.boltA = Math.random() * Math.PI * 2;
+          fx.boltSeed = 1 + Math.floor(Math.random() * 997);
+        }
+        fx.flash = Math.max(0, fx.flash - dt * 2.6);
+        fx.bolt = Math.max(0, fx.bolt - dt);
+      }
+      for (const p of this.players) {
+        if (p.wreck || p.ship.hp <= 0) continue;
+        if (p.ship.invincible > 0 || p.buffs.light > 0) { p.stormTick = 0; continue; }
+        const dx = p.ship.x - this.storm.cx, dy = p.ship.y - this.storm.cy;
+        if (dx * dx + dy * dy <= r * r) {
+          p.stormTick = 0;
+          continue;
+        }
+        // 圈外：持续掉血 + 每 0.6 秒一次飘字（不能静默死）
+        p.ship.hp -= R.stormDps * dt * CONFIG.ship.dmgTaken;
+        p.stormTick = (p.stormTick || 0) + dt;
+        if (p.stormTick >= 0.6) {
+          p.stormTick = 0;
+          this.events.push({
+            type: 'shipHit', x: p.ship.x, y: p.ship.y,
+            damage: Math.round(R.stormDps * 0.6), source: 'storm', playerId: p.id,
+          });
+        }
+      }
+    }
+  }
+
+  // 风暴前锋（2:10）：只升浪与压迫感，不缩圈；2:40 才真正缩圈掉血
+  _fireStormFront() {
+    this.stormFrontFired = true;
+    this.hud.onEvent({ type: 'banner', text: '风暴前锋 · 浪涌上升，海面变险', color: '#9fe8ff' });
+    this.camera.addShake(5);
+  }
+
+  // 威胁节拍：按时间在船外圈整队刷新，每队带一条应对提示（读到威胁 → 做反应）
+  _updateThreatSquads() {
+    const list = this._squadPlan || CONFIG.fish.squads || [];
+    const t = this.director.time;
+    const stage = Math.max(0, CONFIG.pressure.indexOf(this.director.phase));
+    if (!this.players.some((q) => !q.wreck && q.ship.hp > 0)) return;
+    for (let i = 0; i < list.length; i++) {
+      if (this._squadFired[i] || t < list[i].t) continue;
+      this._squadFired[i] = true;
+      this._spawnSquad(list[i], stage);
+    }
+  }
+
+  // 编队落点：双人围绕两船中点，单人围绕本船；同时避开暗礁/未拾道具/宝箱/现有鱼堆/上一队
+  _pickSquadSpot(sq) {
+    const m = this.mapGen.map;
+    const alive = this.players.filter((q) => !q.wreck && q.ship.hp > 0);
+    if (!alive.length) return null;
+    let px = 0, py = 0;
+    for (const q of alive) { px += q.ship.x; py += q.ship.y; }
+    px /= alive.length; py /= alive.length;
+    let best = null, bestScore = -Infinity;
+    for (let k = 0; k < 12; k++) {
+      const a = this.eventRand() * Math.PI * 2;
+      const d = sq.dist[0] + this.eventRand() * (sq.dist[1] - sq.dist[0]);
+      const cx = Math.max(90, Math.min(m.width - 90, px + Math.cos(a) * d));
+      const cy = Math.max(90, Math.min(m.height - 90, py + Math.sin(a) * d));
+      const s = this._squadSpotScore(cx, cy, m);
+      if (s > bestScore) { bestScore = s; best = { cx, cy, a }; }
+      if (s >= 1) break;
+    }
+    return best;
+  }
+
+  _squadSpotScore(cx, cy, m) {
+    let score = 1;
+    for (const rock of m.rocks || []) {
+      if (rock.sunk) continue;
+      score = Math.min(score, (Math.hypot(cx - rock.x, cy - rock.y) - (rock.r || 0)) / 210);
+    }
+    for (const n of this.itemNodes || []) {
+      if (n.taken) continue;
+      score = Math.min(score, Math.hypot(cx - n.x, cy - n.y) / 140);
+    }
+    if (m.chest) {
+      score = Math.min(score, (Math.hypot(cx - m.chest.x, cy - m.chest.y) - (m.chest.r || 0)) / 170);
+    }
+    let near = 0;
+    for (const f of this.fishSchool.fishes) {
+      if (!f.dead && (f.x - cx) ** 2 + (f.y - cy) ** 2 < 220 * 220) near++;
+    }
+    score = Math.min(score, 1 - near / 14);
+    for (const c of this._squadCenters) {
+      score = Math.min(score, Math.hypot(cx - c.x, cy - c.y) / 300);
+    }
+    if (this.boss && !this.boss.dead) {
+      score = Math.min(score, Math.hypot(cx - this.boss.x, cy - this.boss.y) / 330);
+    }
+    return score;
+  }
+
+  _spawnSquad(sq, stage) {
+    const spot = this._pickSquadSpot(sq);
+    if (!spot) return;
+    const m = this.mapGen.map;
+    const { cx, cy, a } = spot;
+    const add = (kind, x, y) => {
+      const f = this.fishSchool._makeKind(x, y, kind, stage);
+      f.fromSquad = true;
+      this.fishSchool.fishes.push(f);
+    };
+    const n = Math.max(1, sq.count || 1);
+    for (let i = 0; i < n; i++) {
+      let ox = 0, oy = 0;
+      if (sq.formation === 'line') {
+        const perp = a + Math.PI / 2;
+        const off = (i - (n - 1) / 2) * 58;
+        ox = Math.cos(perp) * off; oy = Math.sin(perp) * off;
+      } else if (sq.formation === 'ring') {
+        const aa = (i / n) * Math.PI * 2;
+        ox = Math.cos(aa) * 96; oy = Math.sin(aa) * 96;
+      } else {
+        ox = (this.eventRand() - 0.5) * 170;
+        oy = (this.eventRand() - 0.5) * 170;
+      }
+      add(
+        sq.kind,
+        Math.max(50, Math.min(m.width - 50, cx + ox)),
+        Math.max(50, Math.min(m.height - 50, cy + oy))
+      );
+    }
+    if (sq.escort) {
+      const en = sq.escort.count || 1;
+      for (let i = 0; i < en; i++) {
+        const aa = (i / en) * Math.PI * 2 + this.eventRand() * 0.4;
+        const rr = 110 + this.eventRand() * 40;
+        add(
+          sq.escort.kind,
+          Math.max(50, Math.min(m.width - 50, cx + Math.cos(aa) * rr)),
+          Math.max(50, Math.min(m.height - 50, cy + Math.sin(aa) * rr))
+        );
+      }
+    }
+    this._squadCenters.push({ x: cx, y: cy });
+    if (this._squadCenters.length > 4) this._squadCenters.shift();
+    const kinds = [sq.kind];
+    if (sq.escort) kinds.push(sq.escort.kind);
+    this.events.push({
+      type: 'squadSpawn', name: sq.name, x: cx, y: cy, kinds,
+      count: n + (sq.escort ? sq.escort.count : 0), tip: sq.tip,
+    });
+    this.hud.onEvent({ type: 'banner', text: `威胁 · ${sq.name}｜${sq.tip}`, long: true, color: sq.color || '#ffd98e' });
+  }
+
+  _fireTide() {
+    this.tideFired = true;
+    let n = 0;
+    for (const rock of this.mapGen.map.rocks) {
+      if (rock.tide && !rock.sunk) { rock.sunk = true; n++; }
+    }
+    if (n > 0) {
+      this.hud.onEvent({ type: 'banner', text: '涨潮 · 外圈暗礁沉没', color: '#9fe8d8' });
+    }
+  }
+
+  _fireVortex() {
+    this.vortexFired = true;
+    const m = this.mapGen.map;
+    const rnd = this.eventRand;
+    const v = { x: m.center.x, y: m.center.y, r: 150, grow: 0, t: 0 };
+    // 随机挑一处水面：避开礁石，不偏向任何玩家
+    for (let i = 0; i < 16; i++) {
+      v.x = 240 + rnd() * (m.width - 480);
+      v.y = 240 + rnd() * (m.height - 480);
+      let ok = true;
+      for (const rock of m.rocks) {
+        if (rock.sunk) continue;
+        if (Math.hypot(v.x - rock.x, v.y - rock.y) < rock.r + v.r + 60) { ok = false; break; }
+      }
+      if (ok) break;
+    }
+    this.liveVortex = v;
+    m.liveVortex = v;
+    this.hud.onEvent({ type: 'banner', text: '新漩涡浮现 · 别被卷进去', color: '#8fd6e8' });
+  }
+
+  _fireStorm() {
+    this.stormFired = true;
+    const m = this.mapGen.map;
+    const rnd = this.eventRand;
+    const a = rnd() * Math.PI * 2;
+    const off = CONFIG.run.stormOffset;
+    this.storm = {
+      cx: Math.max(480, Math.min(m.width - 480, m.center.x + Math.cos(a) * off)),
+      cy: Math.max(400, Math.min(m.height - 400, m.center.y + Math.sin(a) * off)),
+      t: 0,
+    };
+    m.storm = this.storm;
+    this.hud.onEvent({ type: 'banner', text: '风暴来袭 · 向安全海域靠拢', color: '#ff9a82' });
+  }
+
+  stormRadius() {
+    if (this._stormForceR) return this._stormForceR; // 预览调试用
+    if (!this.storm) return Infinity;
+    const dur = Math.max(1, CONFIG.run.duration - CONFIG.run.stormAt);
+    const k = Math.max(0, Math.min(1, this.storm.t / dur));
+    const roomy = 2400;
+    return CONFIG.run.stormRadius + (roomy - CONFIG.run.stormRadius) * (1 - k) * (1 - k);
+  }
+
+  // 升级三选一：从可用池里抽 3 张
+  _openChoices(player = this.players[0], opts = {}) {
+    const p = player;
+    // 每次新升级给一次重抽机会（每局 1 次免费，之后看广告）
+    if (!opts.reroll) {
+      this._rerollState = { free: this._freeReroll > 0, ad: this.ads.available, used: false };
+      this.telemetry.event('run_levelup', {
+        level: p.level, pending: p.pendingLevels,
+        weapons: Object.keys(p.weapons).filter((k) => p.weapons[k] > 0).length,
+      });
+    }
+    const W = CONFIG.weapons;
+    const w = p.weapons;
+    let pool = [];
+    if (w.broadside < W.broadside.maxLevel) {
+      const lv = w.broadside;
+      pool.push({
+        kind: 'broadside', id: 'broadside',
+        title: '舷侧火炮',
+        desc: `每舷 ${W.broadside.shots[lv]} 发 · 伤害 ${W.broadside.damage[lv]}`,
+        level: `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.sail < W.sail.maxLevel) {
+      pool.push({
+        kind: 'sail', id: 'sail',
+        title: '风帆',
+        desc: `极速 +${Math.round(W.sail.speedBonus[w.sail] * 100)}%`,
+        level: `Lv${w.sail} → Lv${w.sail + 1}`,
+      });
+    }
+    // §5.2 武器池扩展：引雷桅杆 / 照明灯笼
+    if (w.lightning < W.lightning.maxLevel) {
+      const lv = w.lightning;
+      pool.push({
+        kind: 'lightning', id: 'lightning',
+        title: w.lightning === 0 ? '获得 引雷桅杆' : '引雷桅杆',
+        desc: w.lightning === 0
+          ? `${WEAPON_DESC.lightning} ${WEAPON_COST.lightning}`
+          : `伤害 ${W.lightning.damage[lv]} · 连锁 +${W.lightning.extra[lv]}`,
+        level: w.lightning === 0 ? '新武器' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.lantern < W.lantern.maxLevel) {
+      const lv = w.lantern;
+      pool.push({
+        kind: 'lantern', id: 'lantern',
+        title: w.lantern === 0 ? '获得 照明灯笼' : '照明灯笼',
+        desc: w.lantern === 0
+          ? `${WEAPON_DESC.lantern} ${WEAPON_COST.lantern}`
+          : `诱怪半径 ${W.lantern.radius[lv]}`,
+        level: w.lantern === 0 ? '新武器' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    // 附录·武器池扩展：召唤流派（海豚伙伴）与区域控制（唤潮螺）
+    if (w.dolphin < W.dolphin.maxLevel) {
+      const lv = w.dolphin;
+      pool.push({
+        kind: 'dolphin', id: 'dolphin',
+        title: w.dolphin === 0 ? '获得 海豚伙伴' : '海豚伙伴',
+        desc: w.dolphin === 0
+          ? `${WEAPON_DESC.dolphin} ${WEAPON_COST.dolphin}`
+          : `海豚 ×${W.dolphin.count[lv]} · 伤害 ${W.dolphin.damage[lv]}`,
+        level: w.dolphin === 0 ? '新武器 · 召唤' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.whirlpool < W.whirlpool.maxLevel) {
+      const lv = w.whirlpool;
+      pool.push({
+        kind: 'whirlpool', id: 'whirlpool',
+        title: w.whirlpool === 0 ? '获得 唤潮螺' : '唤潮螺',
+        desc: w.whirlpool === 0
+          ? `${WEAPON_DESC.whirlpool} ${WEAPON_COST.whirlpool}`
+          : `漩涡 ${W.whirlpool.maxPools[lv]} 个 · 伤害 ${W.whirlpool.damage[lv]}`,
+        level: w.whirlpool === 0 ? '新武器 · 控场' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.charge < W.charge.maxLevel) {
+      const lv = w.charge;
+      pool.push({
+        kind: 'charge', id: 'charge',
+        title: w.charge === 0 ? '获得 突进冲角' : '突进冲角',
+        desc: w.charge === 0
+          ? `${WEAPON_DESC.charge} ${WEAPON_COST.charge}`
+          : `冲撞伤害 ${W.charge.damage[lv]} · 冷却 ${W.charge.interval[lv]}s`,
+        level: w.charge === 0 ? '新武器 · 冲撞' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.tentacle < W.tentacle.maxLevel) {
+      const lv = w.tentacle;
+      pool.push({
+        kind: 'tentacle', id: 'tentacle',
+        title: w.tentacle === 0 ? '获得 章鱼幼体' : '章鱼幼体',
+        desc: w.tentacle === 0
+          ? `${WEAPON_DESC.tentacle} ${WEAPON_COST.tentacle}`
+          : `触手 ×${W.tentacle.count[lv]} · 伤害 ${W.tentacle.damage[lv]}`,
+        level: w.tentacle === 0 ? '新武器 · 召唤' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.frost < W.frost.maxLevel) {
+      const lv = w.frost;
+      pool.push({
+        kind: 'frost', id: 'frost',
+        title: w.frost === 0 ? '获得 寒潮领域' : '寒潮领域',
+        desc: w.frost === 0
+          ? `${WEAPON_DESC.frost} ${WEAPON_COST.frost}`
+          : `半径 ${W.frost.radius[lv]} · 伤害 ${W.frost.damage[lv]}`,
+        level: w.frost === 0 ? '新武器 · 风暴' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    // 路线图 §3：水雷 / 灯塔光束 / 船首弩 / 鲸歌
+    if (w.mine < W.mine.maxLevel) {
+      const lv = w.mine;
+      pool.push({
+        kind: 'mine', id: 'mine',
+        title: w.mine === 0 ? '获得 水雷' : '水雷',
+        desc: w.mine === 0
+          ? `${WEAPON_DESC.mine} ${WEAPON_COST.mine}`
+          : `爆炸 ${W.mine.damage[lv]} · 范围 ${W.mine.radius[lv]}`,
+        level: w.mine === 0 ? '新武器 · 控场' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.beacon < W.beacon.maxLevel) {
+      const lv = w.beacon;
+      pool.push({
+        kind: 'beacon', id: 'beacon',
+        title: w.beacon === 0 ? '获得 灯塔光束' : '灯塔光束',
+        desc: w.beacon === 0
+          ? `${WEAPON_DESC.beacon} ${WEAPON_COST.beacon}`
+          : `伤害 ${W.beacon.damage[lv]} · 长度 ${W.beacon.length[lv]}`,
+        level: w.beacon === 0 ? '新武器 · 光束' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.ballista < W.ballista.maxLevel) {
+      const lv = w.ballista;
+      pool.push({
+        kind: 'ballista', id: 'ballista',
+        title: w.ballista === 0 ? '获得 船首弩' : '船首弩',
+        desc: w.ballista === 0
+          ? `${WEAPON_DESC.ballista} ${WEAPON_COST.ballista}`
+          : `伤害 ${W.ballista.damage[lv]} · 穿透 ${W.ballista.pierce[lv]}`,
+        level: w.ballista === 0 ? '新武器 · 直射' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.whalesong < W.whalesong.maxLevel) {
+      const lv = w.whalesong;
+      pool.push({
+        kind: 'whalesong', id: 'whalesong',
+        title: w.whalesong === 0 ? '获得 鲸歌' : '鲸歌',
+        desc: w.whalesong === 0
+          ? `${WEAPON_DESC.whalesong} ${WEAPON_COST.whalesong}`
+          : `伤害 ${W.whalesong.damage[lv]} · 半径 ${W.whalesong.radius[lv]}`,
+        level: w.whalesong === 0 ? '新武器 · 环击' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    // 配套被动（进化条件）
+    for (const id of ['compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught']) {
+      if (w[id] < W[id].maxLevel) {
+        pool.push({
+          kind: id, id,
+          title: `${W[id].name}`,
+          desc: W[id].desc,
+          level: `Lv${w[id]} → Lv${w[id] + 1}`,
+        });
+      }
+    }
+    pool.push({
+      kind: 'repair', id: 'repair',
+      title: '船体修理',
+      desc: `立即回复 ${Math.round(CONFIG.items.repair * 100)}% 船体 · 解毒/解电`,
+      level: '消耗品',
+    });
+    // 卡池聚焦（附二§8）：先按"已投入的流派"倾斜，再保留随机位。
+    // 规则：
+    // 1) 主动武器槽位满 4 后不再发新武器，只发已有武器/被动/修理
+    // 2) 每次升级最多 2 张给已有武器升级，1 张给本流派新武器/被动
+    // 3) 流派由已持有卡加权计分，舷炮是全员基础不计分
+    const BF = CONFIG.buildFocus;
+    const passiveSet = new Set(BF.passives);
+    // 槽位上限：武器 4 / 被动 3（含开局套件）。满槽后该类"新卡"退出卡池，
+    // 只保留升级 / 另一类新卡 / 补给，三选一才有真正的取舍。
+    const SL = BF.slots || { weapons: 4, passives: 3 };
+    const activeIds = Object.keys(W).filter((id) => !passiveSet.has(id));
+    let ownedActive = 0, ownedPassive = 0;
+    for (const id of activeIds) if (w[id] > 0) ownedActive++;
+    for (const id of BF.passives) if ((w[id] | 0) > 0) ownedPassive++;
+    if (ownedActive >= SL.weapons) {
+      pool = pool.filter((c) => c.kind === 'repair' || passiveSet.has(c.id) || w[c.id] > 0);
+    }
+    if (ownedPassive >= SL.passives) {
+      pool = pool.filter((c) => c.kind === 'repair' || !passiveSet.has(c.id) || w[c.id] > 0);
+    }
+    let focus = null;
+    let bestScore = 0;
+    // 只看"进局后的主动投入"：起始套件只给微弱倾向票，不再把流派锁死
+    const baseW = p.baseW || {};
+    for (const ids of Object.values(BF.archetypes)) {
+      let score = 0;
+      for (const id of ids) {
+        const lv = w[id] || 0;
+        if (lv <= 0) continue;
+        const delta = lv - (baseW[id] || 0);
+        score += 0.15;
+        if (delta > 0) score += delta * (1 + lv * 0.15);
+      }
+      if (score > bestScore) { bestScore = score; focus = ids; }
+    }
+    if (bestScore < 1) focus = null;
+    const focusSet = focus ? new Set(focus) : null;
+
+    // 抽卡：优先「已持有武器 + 其进化被动」，让 Build 收敛到能进化；
+    // 第三张留随机位（新武器/被动/修理），保留每局差异（§5.3 第一次进化在 1:30 的节拍底座）
+    const pairs = {
+      broadside: 'sail', lightning: 'compass', lantern: 'net',
+      dolphin: 'school', whirlpool: 'tide', charge: 'ram',
+      frost: 'tide', tentacle: 'school',
+      mine: 'tide', beacon: 'compass', ballista: 'keel', whalesong: 'school',
+    };
+    const owned = new Set();
+    for (const id of Object.keys(w)) if (w[id] > 0) owned.add(id);
+    for (const id of [...owned]) if (pairs[id]) owned.add(pairs[id]);
+    const shuffle = (arr) => {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(lrand() * (i + 1));
+        const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      }
+      return arr;
+    };
+    const focusOwned = shuffle(pool.filter((c) => owned.has(c.id)));
+    const focusNew = shuffle(pool.filter((c) => focusSet && focusSet.has(c.id) && !owned.has(c.id)));
+    // 新卡优先给本流派的"武器"，其次才是配套被动：保证召唤/新武器流真的能多一件核心装备
+    const focusNewWeapons = focusNew.filter((c) => !passiveSet.has(c.id));
+    const focusNewPassives = focusNew.filter((c) => passiveSet.has(c.id));
+    const restPool = shuffle(pool.filter((c) => !owned.has(c.id) && !(focusSet && focusSet.has(c.id))));
+    // 已定型后随机位只补修理/通用被动，不再混入其他流派新武器，避免中期把 Build 带歪
+    // 纯数值卡压缩：装填/吃水线这类纯数值被动不再占随机位（仍可升级已持有的），
+    // 随机位优先修理与能推进进化的配套被动。
+    const restFocus = bestScore >= 2
+      ? restPool.filter((c) => c.kind === 'repair' || (passiveSet.has(c.id) && c.id !== 'loader' && c.id !== 'draught'))
+      : restPool;
+    const choices = [];
+    if (bestScore < 2) {
+      // 流派未定型（0 或 1 张同流派卡）：不要过早锁死。
+      // - 完全未定型：给一张「中立升级」当等待位（优先舷炮），玩家可先不锁方向，
+      //   靠升级基础武器等想要的流派出现，避免被早期随机方向裹挟。
+      // - 已有 1 张本流派卡：本流派升级 + 本流派新武器，顺着已有卡收敛。
+      // 剩余位置给 2 个不同流派的核心新武器（每方向只展示代表武器，核心优先）。
+      const newWeapons = restPool.filter((c) => !passiveSet.has(c.id) && c.kind !== 'repair');
+      const used = new Set();
+      if (focusSet) {
+        const ownFocus = focusOwned.filter((c) => focusSet.has(c.id));
+        if (ownFocus.length) { choices.push(ownFocus[0]); used.add(ownFocus[0].id); }
+        const nf = focusNewWeapons.find((c) => !used.has(c.id));
+        if (nf && choices.length < 3) { choices.push(nf); used.add(nf.id); }
+      } else {
+        const waitCard = focusOwned.find((c) => c.id === 'broadside') || focusOwned[0];
+        if (waitCard) { choices.push(waitCard); used.add(waitCard.id); }
+      }
+      const dirs = shuffle(Object.values(BF.archetypes).slice());
+      for (const ids of dirs) {
+        if (choices.length >= 3) break;
+        // 核心优先：按流派表顺序取第一张未持有的代表武器，而不是随机抽，
+        // 保证"召唤=海豚、新武器=水雷、炮击=引雷"每次都能被看到。
+        const coreId = ids.find((id) => newWeapons.some((c) => c.id === id && !used.has(id)));
+        if (!coreId) continue;
+        const c = newWeapons.find((c) => c.id === coreId && !used.has(c.id));
+        if (!c) continue;
+        used.add(c.id); choices.push(c);
+      }
+      for (const c of newWeapons) {
+        if (choices.length >= 3) break;
+        if (!used.has(c.id)) { used.add(c.id); choices.push(c); }
+      }
+      for (const c of focusOwned) {
+        if (choices.length >= 3) break;
+        if (!choices.includes(c)) choices.push(c);
+      }
+    } else {
+      // 进化保底：某把武器已到进化等级、但配套被动还没到门槛时，优先给这张被动，
+      // 让"武器升级→进化"闭环稳定触发，而不是被新武器一直挤掉。
+      const evoPairs = {
+        broadside: 'sail', lightning: 'compass', lantern: 'net',
+        dolphin: 'school', tentacle: 'school', whalesong: 'school',
+        whirlpool: 'tide', frost: 'tide', mine: 'tide',
+        charge: 'ram', ballista: 'keel', beacon: 'compass',
+      };
+      const evCfg = CONFIG.evolution;
+      const needPassive = new Set();
+      for (const [wep, pas] of Object.entries(evoPairs)) {
+        if ((w[wep] || 0) >= evCfg.weaponLv && (w[pas] || 0) < evCfg.passiveLv) needPassive.add(pas);
+      }
+      if (needPassive.size) {
+        const pc = pool.find((card) => needPassive.has(card.id));
+        if (pc && !choices.includes(pc)) choices.push(pc);
+      }
+      // 进化路径优先：只差一级就进化的武器先升级，让形态质变稳定在中期触发
+      const evoOneAway = new Set();
+      for (const [wep, pas] of Object.entries(evoPairs)) {
+        if ((w[wep] || 0) === evCfg.weaponLv - 1 && (w[pas] || 0) >= evCfg.passiveLv) evoOneAway.add(wep);
+      }
+      for (const c of focusOwned) {
+        if (choices.length >= 2) break;
+        if (evoOneAway.has(c.id) && !choices.includes(c)) choices.push(c);
+      }
+      // 2 张已持有升级（保证主武器成长/进化）+ 1 张本流派新卡（形态变化）。
+      // 纯数值卡压缩放在"随机位"：见 restFocus 过滤，纯装填/吃水线不再占升级位。
+      for (const c of focusOwned) {
+        if (choices.length >= 2) break;
+        choices.push(c);
+      }
+      for (const c of focusNewWeapons) {
+        if (choices.length >= 3) break;
+        choices.push(c);
+      }
+      for (const c of focusNewPassives) {
+        if (choices.length >= 3) break;
+        choices.push(c);
+      }
+      // 随机位：只补修理/通用被动，保持流派纯度
+      for (const c of restFocus) {
+        if (choices.length >= 3) break;
+        choices.push(c);
+      }
+      for (const c of focusOwned) {
+        if (choices.length >= 3) break;
+        if (!choices.includes(c)) choices.push(c);
+      }
+    }
+    shuffle(choices);
+    // 进化卡：三件武器各自的满级 + 配套被动，形态质变优先展示
+    const evo = CONFIG.evolution;
+    const evoChoices = [];
+    if (!p.cannon.evolved && w.broadside >= evo.broadsideLv && w.sail >= evo.sailLv) {
+      evoChoices.push({
+        kind: 'broadside', id: 'evolve', evolve: true, icon: 'evo_broadside',
+        title: '进化 · 连环炮阵',
+        desc: '每舷扇形 7 连发；炮弹引燃，油污遇火爆燃',
+        level: '形态质变',
+      });
+    }
+    if (!p.lightning.evolved && w.lightning >= evo.weaponLv && w.compass >= evo.passiveLv) {
+      evoChoices.push({
+        kind: 'lightning', id: 'evolveLightning', evolve: true, icon: 'evo_lightning',
+        title: '进化 · 风暴之心',
+        desc: '多重连锁闪电；湿身目标额外传导',
+        level: '形态质变',
+      });
+    }
+    if (!p.lantern.evolved && w.lantern >= evo.weaponLv && w.net >= evo.passiveLv) {
+      evoChoices.push({
+        kind: 'lantern', id: 'evolveLantern', evolve: true, icon: 'evo_lantern',
+        title: '进化 · 深渊诱灯',
+        desc: '聚怪持续灼烧；灯油点燃油污',
+        level: '形态质变',
+      });
+    }
+    // 新流派进化：召唤（海豚）/ 风暴（漩涡）/ 冲撞
+    if (!p.dolphin.evolved && w.dolphin >= evo.weaponLv && w.school >= evo.passiveLv) {
+      evoChoices.push({
+        kind: 'dolphin', id: 'evolveDolphin', evolve: true, icon: 'evo_dolphin',
+        title: '进化 · 鲸群',
+        desc: '海豚 +2，撕咬伤害大增',
+        level: '形态质变',
+      });
+    }
+    if (!p.whirlpool.evolved && w.whirlpool >= evo.weaponLv && w.tide >= evo.passiveLv) {
+      evoChoices.push({
+        kind: 'whirlpool', id: 'evolveWhirlpool', evolve: true, icon: 'evo_whirlpool',
+        title: '进化 · 深渊潮汐',
+        desc: '漩涡 +1；范围内持续打湿，接雷/冰',
+        level: '形态质变',
+      });
+    }
+    if (!p.charge.evolved && w.charge >= evo.weaponLv && w.ram >= evo.passiveLv) {
+      evoChoices.push({
+        kind: 'charge', id: 'evolveCharge', evolve: true, icon: 'evo_charge',
+        title: '进化 · 破城冲角',
+        desc: '冲刺更久；重击撞碎冻结目标',
+        level: '形态质变',
+      });
+    }
+    if (!p.frost.evolved && w.frost >= evo.weaponLv && w.tide >= evo.passiveLv) {
+      evoChoices.push({
+        kind: 'frost', id: 'evolveFrost', evolve: true, icon: 'evo_frost',
+        title: '进化 · 深渊寒潮',
+        desc: '领域扩大；湿身目标更快冻结',
+        level: '形态质变',
+      });
+    }
+    if (!p.tentacle.evolved && w.tentacle >= evo.weaponLv && w.school >= evo.passiveLv) {
+      evoChoices.push({
+        kind: 'tentacle', id: 'evolveTentacle', evolve: true, icon: 'evo_tentacle',
+        title: '进化 · 深渊触须',
+        desc: '触手 +1，抽打伤害大增',
+        level: '形态质变',
+      });
+    }
+    // 路线图 §3：五把新武器各 1 条进化（形态质变）
+    if (!p.mine.evolved && w.mine >= evo.weaponLv && w.tide >= evo.passiveLv) {
+      evoChoices.push({
+        kind: 'mine', id: 'evolveMine', evolve: true, icon: 'evo_mine',
+        title: '进化 · 深渊雷区',
+        desc: '爆炸扩大并留油污区；遇火引爆',
+        level: '形态质变',
+      });
+    }
+    if (!p.beacon.evolved && w.beacon >= evo.weaponLv && w.compass >= evo.passiveLv) {
+      evoChoices.push({
+        kind: 'beacon', id: 'evolveBeacon', evolve: true, icon: 'evo_beacon',
+        title: '进化 · 焚天灯塔',
+        desc: '双光束反向旋转，照射更长',
+        level: '形态质变',
+      });
+    }
+    if (!p.ballista.evolved && w.ballista >= evo.weaponLv && w.keel >= evo.passiveLv) {
+      evoChoices.push({
+        kind: 'ballista', id: 'evolveBallista', evolve: true, icon: 'evo_ballista',
+        title: '进化 · 鲸骨巨弩',
+        desc: '三连弩；重型弩矢击碎冻结目标',
+        level: '形态质变',
+      });
+    }
+    if (!p.whalesong.evolved && w.whalesong >= evo.weaponLv && w.school >= evo.passiveLv) {
+      evoChoices.push({
+        kind: 'whalesong', id: 'evolveWhalesong', evolve: true, icon: 'evo_whalesong',
+        title: '进化 · 深渊鲸歌',
+        desc: '双声波；命中打湿鱼群，接雷/冰',
+        level: '形态质变',
+      });
+    }
+    // 首次进化的节奏闸门：卡可以"临门"，但进化形态不早于 1:25 降临，守住 ~1:30 爆点
+    if (this.director && this.director.time < (FEEL.growth.evoCardGate || 0)) evoChoices.length = 0;
+    if (evoChoices.length) {
+      evoChoices.reverse();
+      for (const c of evoChoices) choices.unshift(c);
+      choices.length = Math.min(choices.length, 3);
+    }
+    const ritual = this._markChoices(p, choices);
+    // 第一次升级：把“先拿主武器”的说明挂在面板副标题上，只出现一次
+    const levelGuide = this.onboarding ? this.onboarding.guide('levelup') : null;
+    this.levelup.open(choices, this.players.length > 1 ? p.id : null, this._rerollState, p.weapons, levelGuide ? levelGuide.text : null);
+    // 连升/双方同时升级会在同一帧串行开面板：只让第一次发声，避免 levelup 同音源叠响
+    const nowMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    if (!this._choiceCueAt || nowMs - this._choiceCueAt > 80) {
+      this._choiceCueAt = nowMs;
+      this.sound.play('levelup');
+      // 获取仪式：进化临门 / 传说进化卡 / 史诗新武器各给一声可识别的额外提示
+      if (ritual.oneAway || ritual.hasEvolve || ritual.hasNewWeapon) this.sound.play('item');
+    }
+    // 运势统计与声音无关：无论是否被同帧去重都要记账
+    if (ritual.hasEvolve) {
+      if (this._luck) this._luck.legendary += 1;
+    } else if (ritual.hasNewWeapon) {
+      if (this._luck) this._luck.rareCards += 1;
+    }
+  }
+
+  // 重抽（§10 刷新技能）：免费次数用完则看广告；广告不可用绝不白送
+  _rerollChoices() {
+    const st = this._rerollState;
+    if (!st || st.used) return;
+    const p = this.players[this.levelup.playerId ?? 0] || this.players[0];
+    if (st.free) {
+      this._freeReroll = Math.max(0, this._freeReroll - 1);
+      st.used = true;
+      this._openChoices(p, { reroll: true });
+      return;
+    }
+    if (!this.ads.available) {
+      this.hud.onEvent({ type: 'banner', text: '广告未配置 · 无法重抽', color: '#ff9a82' });
+      return;
+    }
+    this.ads.show().then((ok) => {
+      if (!ok) return;
+      st.used = true;
+      this._openChoices(p, { reroll: true });
+    });
+  }
+
+  _pickChoice(idx) {
+    const ch = this.levelup.choices[idx];
+    if (!ch) return;
+    const p = this.players[this.levelup.playerId ?? 0] || this.players[0];
+    const W = CONFIG.weapons;
+    if (ch.id === 'evolve') {
+      this._evolve(p, 'broadside');
+    } else if (ch.id === 'evolveLightning') {
+      this._evolve(p, 'lightning');
+    } else if (ch.id === 'evolveLantern') {
+      this._evolve(p, 'lantern');
+    } else if (ch.id === 'evolveDolphin') {
+      this._evolve(p, 'dolphin');
+    } else if (ch.id === 'evolveWhirlpool') {
+      this._evolve(p, 'whirlpool');
+    } else if (ch.id === 'evolveCharge') {
+      this._evolve(p, 'charge');
+    } else if (ch.id === 'evolveFrost') {
+      this._evolve(p, 'frost');
+    } else if (ch.id === 'evolveTentacle') {
+      this._evolve(p, 'tentacle');
+    } else if (ch.id === 'evolveMine') {
+      this._evolve(p, 'mine');
+    } else if (ch.id === 'evolveBeacon') {
+      this._evolve(p, 'beacon');
+    } else if (ch.id === 'evolveBallista') {
+      this._evolve(p, 'ballista');
+    } else if (ch.id === 'evolveWhalesong') {
+      this._evolve(p, 'whalesong');
+    } else if (ch.id === 'broadside') {
+      p.weapons.broadside++;
+      p.cannon.setLevel(p.weapons.broadside);
+    } else if (ch.id === 'lightning') {
+      p.weapons.lightning++;
+      p.lightning.setLevel(p.weapons.lightning);
+    } else if (ch.id === 'lantern') {
+      p.weapons.lantern++;
+      p.lantern.setLevel(p.weapons.lantern);
+    } else if (ch.id === 'dolphin') {
+      p.weapons.dolphin++;
+      p.dolphin.setLevel(p.weapons.dolphin);
+    } else if (ch.id === 'whirlpool') {
+      p.weapons.whirlpool++;
+      p.whirlpool.setLevel(p.weapons.whirlpool);
+    } else if (ch.id === 'charge') {
+      p.weapons.charge++;
+      p.charge.setLevel(p.weapons.charge);
+    } else if (ch.id === 'frost') {
+      p.weapons.frost++;
+      p.frost.setLevel(p.weapons.frost);
+    } else if (ch.id === 'tentacle') {
+      p.weapons.tentacle++;
+      p.tentacle.setLevel(p.weapons.tentacle);
+    } else if (ch.id === 'mine') {
+      p.weapons.mine++;
+      p.mine.setLevel(p.weapons.mine);
+    } else if (ch.id === 'beacon') {
+      p.weapons.beacon++;
+      p.beacon.setLevel(p.weapons.beacon);
+    } else if (ch.id === 'ballista') {
+      p.weapons.ballista++;
+      p.ballista.setLevel(p.weapons.ballista);
+    } else if (ch.id === 'whalesong') {
+      p.weapons.whalesong++;
+      p.whalesong.setLevel(p.weapons.whalesong);
+    } else if (ch.id === 'sail') {
+      p.weapons.sail++;
+      p.ship.sailBonus = W.sail.speedBonus[p.weapons.sail - 1];
+    } else if (ch.id === 'compass' || ch.id === 'ram' || ch.id === 'net'
+      || ch.id === 'school' || ch.id === 'tide' || ch.id === 'keel' || ch.id === 'loader') {
+      p.weapons[ch.id]++;
+      this._syncWeaponMods(p);
+    } else if (ch.id === 'draught') {
+      p.weapons.draught++;
+      const add = W.draught.per;
+      p.ship.maxHp += add;
+      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + add);
+    } else if (ch.id === 'repair') {
+      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * 0.3);
+    }
+    this._syncWeaponMods(p);
+    this.levelup.close();
+    // 选卡确认：进化卡由 evolve 事件统一发声，普通卡给一声轻确认
+    if (!ch.evolve) this.sound.play('item');
+    p.pendingLevels = Math.max(0, p.pendingLevels - 1);
+    // 连升或双方同时升级：按玩家顺序串行处理，世界暂停不会丢失任何一级
+    const next = p.pendingLevels > 0 && !p.wreck
+      ? p
+      : this.players.find((q) => q.pendingLevels > 0 && !q.wreck);
+    if (next) this._openChoices(next);
+    this._pendingLevels = this.players[0].pendingLevels;
+  }
+
+  // 统计一名玩家已完成的进化形态数（结算与 HUD 的 ★ 用）
+  _evolvedCount(p) {
+    return ['cannon', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge', 'frost', 'tentacle',
+      'mine', 'beacon', 'ballista', 'whalesong']
+      .reduce((n, k) => n + (p[k] && p[k].evolved ? 1 : 0), 0);
+  }
+
+  // 进化形态名称（结算页把 ★ 展开成玩家看得懂的名字）
+  _evolveNames(p) {
+    const map = [
+      ['cannon', '连环炮阵'], ['lightning', '风暴之心'], ['lantern', '深渊诱灯'],
+      ['dolphin', '鲸群'], ['whirlpool', '深渊潮汐'], ['charge', '破城冲角'],
+      ['frost', '深渊寒潮'], ['tentacle', '深渊触须'],
+      ['mine', '深渊雷区'], ['beacon', '焚天灯塔'], ['ballista', '鲸骨巨弩'],
+      ['whalesong', '深渊鲸歌'],
+    ];
+    return map.filter(([k]) => p[k] && p[k].evolved).map(([, n]) => n);
+  }
+
+  // 进化路径表（与 _evolutionGap / 进化卡共用）
+  _evoPathList() {
+    const evo = CONFIG.evolution;
+    return [
+      ['cannon', 'broadside', 'sail', evo.broadsideLv, '舷炮', '风帆', '连环炮阵'],
+      ['lightning', 'lightning', 'compass', evo.weaponLv, '引雷桅', '罗盘', '风暴之心'],
+      ['lantern', 'lantern', 'net', evo.weaponLv, '灯笼', '渔网', '深渊诱灯'],
+      ['dolphin', 'dolphin', 'school', evo.weaponLv, '鲸群', '群游', '鲸群'],
+      ['whirlpool', 'whirlpool', 'tide', evo.weaponLv, '唤潮螺', '潮汐', '深渊潮汐'],
+      ['charge', 'charge', 'ram', evo.weaponLv, '冲角', '撞角', '破城冲角'],
+      ['frost', 'frost', 'tide', evo.weaponLv, '寒潮', '潮汐', '深渊寒潮'],
+      ['tentacle', 'tentacle', 'school', evo.weaponLv, '触须', '群游', '深渊触须'],
+      ['mine', 'mine', 'tide', evo.weaponLv, '水雷', '潮汐', '深渊雷区'],
+      ['beacon', 'beacon', 'compass', evo.weaponLv, '灯塔', '罗盘', '焚天灯塔'],
+      ['ballista', 'ballista', 'keel', evo.weaponLv, '巨弩', '龙骨', '鲸骨巨弩'],
+      ['whalesong', 'whalesong', 'school', evo.weaponLv, '鲸歌', '群游', '深渊鲸歌'],
+    ];
+  }
+
+  // 卡面稀有度与"进化临门"标记：只影响展示/仪式，不改概率与数值
+  _markChoices(p, choices) {
+    const w = p.weapons || {};
+    const passiveSet = new Set(CONFIG.buildFocus.passives);
+    const evo = CONFIG.evolution;
+    let oneAway = false, hasEvolve = false, hasNewWeapon = false;
+    const paths = this._evoPathList();
+    for (const c of choices) {
+      if (c.evolve) {
+        c.rarity = 'evolve';
+        hasEvolve = true;
+        continue;
+      }
+      if (c.id === 'repair') { c.rarity = 'numeric'; continue; }
+      const isPassive = passiveSet.has(c.id);
+      const owned = (w[c.id] | 0) > 0;
+      if (!owned && !isPassive) { c.rarity = 'newWeapon'; hasNewWeapon = true; }
+      else if (isPassive) c.rarity = 'synergy';
+      else c.rarity = 'numeric';
+      // 差一张进化：这张卡补上武器最后一级，或补上最后一级被动
+      for (const [inst, wKey, pKey, wLv] of paths) {
+        if (p[inst] && p[inst].evolved) continue;
+        const wNow = w[wKey] | 0, pNow = w[pKey] | 0;
+        if (c.id === wKey && wNow === wLv - 1 && pNow >= evo.passiveLv) { c.oneAway = true; oneAway = true; }
+        if (c.id === pKey && pNow === evo.passiveLv - 1 && wNow >= wLv) { c.oneAway = true; oneAway = true; }
+      }
+      if (c.oneAway) c.rarity = 'synergy';
+    }
+    return { oneAway, hasEvolve, hasNewWeapon };
+  }
+
+  // 失败复盘：找离进化最近的一条路径，并用本局升级节奏估算“还差几秒”
+  _evolutionGap(p) {
+    if (!p) return null;
+    const evo = CONFIG.evolution;
+    const paths = [
+      ['cannon', 'broadside', 'sail', evo.broadsideLv, '舷炮', '风帆', '连环炮阵'],
+      ['lightning', 'lightning', 'compass', evo.weaponLv, '引雷桅', '罗盘', '风暴之心'],
+      ['lantern', 'lantern', 'net', evo.weaponLv, '灯笼', '渔网', '深渊诱灯'],
+      ['dolphin', 'dolphin', 'school', evo.weaponLv, '鲸群', '群游', '鲸群'],
+      ['whirlpool', 'whirlpool', 'tide', evo.weaponLv, '唤潮螺', '潮汐', '深渊潮汐'],
+      ['charge', 'charge', 'ram', evo.weaponLv, '冲角', '撞角', '破城冲角'],
+      ['frost', 'frost', 'tide', evo.weaponLv, '寒潮', '潮汐', '深渊寒潮'],
+      ['tentacle', 'tentacle', 'school', evo.weaponLv, '触须', '群游', '深渊触须'],
+      ['mine', 'mine', 'tide', evo.weaponLv, '水雷', '潮汐', '深渊雷区'],
+      ['beacon', 'beacon', 'compass', evo.weaponLv, '灯塔', '罗盘', '焚天灯塔'],
+      ['ballista', 'ballista', 'keel', evo.weaponLv, '巨弩', '龙骨', '鲸骨巨弩'],
+      ['whalesong', 'whalesong', 'school', evo.weaponLv, '鲸歌', '群游', '深渊鲸歌'],
+    ];
+    const wv = p.weapons || {};
+    let best = null;
+    for (const [inst, wKey, pKey, wLv, wName, pName, evoName] of paths) {
+      if (p[inst] && p[inst].evolved) continue;
+      const needW = Math.max(0, wLv - (wv[wKey] | 0));
+      const needP = Math.max(0, evo.passiveLv - (wv[pKey] | 0));
+      const steps = needW + needP;
+      if (!best || steps < best.steps) {
+        best = { name: evoName, weapon: wName, passive: pName, needW, needP, steps, ready: steps === 0 };
+      }
+    }
+    if (!best) return null;
+    const marks = this._levelMarks || [];
+    let avg = 14;
+    if (marks.length >= 2) avg = (marks[marks.length - 1].t - marks[0].t) / (marks.length - 1);
+    else if (p.level > 1 && this.director) avg = this.director.time / Math.max(1, p.level - 1);
+    avg = Math.max(6, Math.min(30, avg));
+    best.seconds = best.ready ? 0 : Math.max(1, Math.round(best.steps * avg));
+    return best;
+  }
+
+  // 下一局建议：优先补最近的一条进化路径，其次给一条低血保命提醒，最后回落到死因建议
+  _nextRunTip(causeKey, nm) {
+    if (nm && nm.evoGap) {
+      const g = nm.evoGap;
+      if (g.ready) return `下局：升级先拿金色卡，${g.name}进化已就绪`;
+      if (g.steps <= 2) {
+        const need = [];
+        if (g.needW > 0) need.push(`${g.weapon}升 ${g.needW} 级`);
+        if (g.needP > 0) need.push(`补${g.passive}`);
+        return `下局：${need.join(' + ')}，就能进化${g.name}`;
+      }
+    }
+    if (nm && nm.hpGap != null && nm.hpGap <= 40) {
+      return '下局：血低于 50% 先吃修理包，别为最后一下贪输出';
+    }
+    const tips = {
+      puffer: '下局：看到河豚停住发亮就横切，别贴脸补刀',
+      angler: '下局：被诱灯锁定时往外圈切，留大招断拖拽',
+      summon: '下局：召唤物围上来先打本体，别原地站桩',
+      fish: '下局：保持移动，蓄满冲撞开路，少停船对拼',
+      shark: '下局：鲨鱼出水纹先外切，别在正面加速',
+      tentacle: '下局：触手暗影一出现就横移，别贴着巨兽绕',
+      cannon: '下局：借礁石卡视线，等对方装填再压上',
+      storm: '下局：盯小地图雾墙，留 10 秒提前回安全区',
+      surge: '下局：2:04 深海涌流前把血补到 70% 以上',
+      corrosion: '下局：别在腐蚀带恋战，沿安全区边缘绕行',
+      boss: '下局：巨兽抬身就向外圈冲刺，别贪最后几炮',
+    };
+    return tips[causeKey] || '下局：先保船体再谈输出，补给能拾就拾';
+  }
+
+  _evolve(player = this.players[0], kind = 'broadside') {
+    const evo = CONFIG.evolution;
+    // 第一次进化时刻：失败结算的“差几秒进化”用它区分“还没进化过”与“已进化过”
+    if (this._firstEvoAt == null) this._firstEvoAt = this.director ? this.director.time : 0;
+    this.telemetry.event('run_evolve', { kind, level: player.level });
+    // 形态质变：最重一档短震动（设置可关）
+    if (this.settings.vibrate) this.platform.vibrate('heavy');
+    if (kind === 'lightning') player.lightning.evolved = true;
+    else if (kind === 'lantern') player.lantern.evolved = true;
+    else if (kind === 'dolphin') player.dolphin.evolved = true;
+    else if (kind === 'whirlpool') player.whirlpool.evolved = true;
+    else if (kind === 'charge') player.charge.evolved = true;
+    else if (kind === 'frost') player.frost.evolved = true;
+    else if (kind === 'tentacle') player.tentacle.evolved = true;
+    else if (kind === 'mine') player.mine.evolved = true;
+    else if (kind === 'beacon') player.beacon.evolved = true;
+    else if (kind === 'ballista') player.ballista.evolved = true;
+    else if (kind === 'whalesong') player.whalesong.evolved = true;
+    else player.cannon.evolve();
+    // 整局高光：更长的慢动作 + 双圈水墙 + 更明显的镜头形变
+    const efx = FEEL.evolveFx;
+    this.slowmo = Math.max(evo.slowmo || 0, efx.slowmo);
+    this.camera.addShake(efx.shake);
+    this.events.push({ type: 'evolve', x: player.ship.x, y: player.ship.y, playerId: player.id, kind });
+    // 形态质变：水面被顶起、泡沫墙推开、水柱成弧线——用形体表达力量，不再用色光
+    this.vfx.shock(player.ship.x, player.ship.y, 190, null, 0.7);
+    this.vfx.shock(player.ship.x, player.ship.y, 280, null, 0.95);
+    this.vfx.evolveBurst(player.ship.x, player.ship.y, '#e8f6f4');
+    // 镜头推拉：先短促推近再自然回落，配合慢动作读成"形态变了"
+    this.camera.punch(efx.punch);
+    this.camera.addKick(Math.cos(player.ship.angle || 0), Math.sin(player.ship.angle || 0), 2.6);
+  }
+
+  // 新流派被动加成（群游/潮汐/龙骨）：升级时同步到对应武器实例
+  // 基础属性点 → 船体/武器实例（与被动分开计算，互不覆盖）
+  _syncAttrs(p) {
+    const A = CONFIG.buildFocus.attrStats;
+    const a = p.attrAlloc || {};
+    const k = (id) => (a[id] || 0) * A[id].per;
+    p.ship.attrSpeed = k('attrSpeed');
+    p.ship.attrTurn = k('attrTurn');
+    p.ship.cdMul = Math.max(0.5, 1 - k('attrReload'));
+    p.ship.rangeMul = 1 + k('attrRange');
+  }
+
+  // 属性点面板数据接口（界面线只读这个，不碰内部结构）
+  getAttrPanel(player = this.players[0]) {
+    const p = player;
+    const A = CONFIG.buildFocus.attrStats;
+    return {
+      points: p.attrPoints || 0,
+      every: CONFIG.buildFocus.attrPointEvery,
+      items: Object.entries(A).map(([id, cfg]) => ({
+        id,
+        name: cfg.name,
+        desc: cfg.desc,
+        level: (p.attrAlloc && p.attrAlloc[id]) || 0,
+        maxLevel: cfg.maxLevel,
+        canUp: (p.attrPoints || 0) > 0 && ((p.attrAlloc && p.attrAlloc[id]) || 0) < cfg.maxLevel,
+      })),
+    };
+  }
+
+  // 玩家分配 1 点：返回 { ok, id, level, points }，界面线点击后直接刷新 getAttrPanel
+  spendAttr(id, player = this.players[0]) {
+    const p = player;
+    const A = CONFIG.buildFocus.attrStats[id];
+    if (!A || (p.attrPoints || 0) <= 0) return { ok: false, reason: 'no-point' };
+    const cur = (p.attrAlloc && p.attrAlloc[id]) || 0;
+    if (cur >= A.maxLevel) return { ok: false, reason: 'max' };
+    p.attrAlloc[id] = cur + 1;
+    p.attrPoints -= 1;
+    if (id === 'attrHull') {
+      p.ship.maxHp += A.per;
+      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + A.per);
+    }
+    this._syncAttrs(p);
+    this._syncWeaponMods(p);
+    return { ok: true, id, level: p.attrAlloc[id], points: p.attrPoints };
+  }
+
+  _syncWeaponMods(p) {
+    const W = CONFIG.weapons;
+    const w = p.weapons;
+    if (p.dolphin) p.dolphin.dmgMul = 1 + W.school.per * (w.school || 0);
+    if (p.tentacle) p.tentacle.dmgMul = 1 + W.school.per * (w.school || 0);
+    if (p.whirlpool) p.whirlpool.radiusMul = 1 + W.tide.per * (w.tide || 0);
+    if (p.frost) p.frost.dmgMul = 1 + W.tide.per * (w.tide || 0);
+    if (p.charge) p.charge.dmgMul = 1 + W.keel.per * (w.keel || 0);
+    if (p.cannon) p.cannon.intervalMul = 1 - W.loader.per * (w.loader || 0);
+    // 状态协同：被动不新增数值卡，只把已有被动接到状态链上（新数值见 statusConfig.js）
+    if (p.ship) {
+      p.ship.statusMods = {
+        chainMul: 1 + 0.15 * (w.compass || 0),   // 罗盘：雷击/连锁范围
+        chainExtra: (w.compass || 0) >= 3 ? 1 : 0,
+        wetMul: 1 + 0.17 * (w.tide || 0),        // 潮汐：湿身更久
+        burnMul: 1 + 0.12 * (w.net || 0),        // 渔网：灯油/燃烧更旺
+        oilMul: 1 + 0.12 * (w.net || 0),         // 渔网：油污更久
+        shatterMul: 1 + 0.20 * (w.keel || 0),    // 龙骨：碎冰更狠
+        ramWet: (w.ram || 0) > 0,                // 撞角：冲撞附带湿身
+      };
+    }
+    // 群游本能：召唤物命中附带湿身（只给"导体"，不直接加伤害）
+    if (p.dolphin) p.dolphin.wetOnHit = (w.school || 0) > 0;
+    if (p.tentacle) p.tentacle.wetOnHit = (w.school || 0) > 0;
+  }
+
+  // 道具槽：画在各自血条下方，点击即用（§8：上限 2，用掉还是留着的取舍）
+  itemSlots(w) {
+    if (this.players.length > 1) {
+      return [
+        { x: 20, y: 88, w: 72, h: 24, playerId: 0 },
+        { x: w - 92, y: 88, w: 72, h: 24, playerId: 1 },
+      ];
+    }
+    // 单人竖屏：槽位加高，给图标下方的道具名留一行；空槽整体隐藏，避免留下无意义底盘。
+    return [{ x: 20, y: 124, w: 72, h: 36, playerId: 0, detail: true }];
+  }
+
+  _tapItem(x, y, w = this.viewW) {
+    for (const s of this.itemSlots(w)) {
+      // 手机热区：视觉槽高 24，命中区补到 44（上下各 10px），点图标不再"要点得准"
+      const padY = Math.max(0, (44 - s.h) / 2);
+      if (x >= s.x && x <= s.x + s.w && y >= s.y - padY && y <= s.y + s.h + padY) {
+        const p = this.players[s.playerId];
+        // 槽位两格：点右格就用第二件。槽满时两件可组合，顺序决定能否成组合；
+        // 之前点哪一格都固定消耗第一件，点右图标会用错道具（如该先救生筏却先用了修理）。
+        const idx = p && p.items.length > 1 && x >= s.x + s.w / 2 ? 1 : 0;
+        this._useItem(p, idx);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  _useItem(p, idx = 0) {
+    if (!p) return;
+    // 沉船后道具槽已不可用：点击给红边回执，而不是静默吞掉
+    if (p.wreck || p.ship.hp <= 0) { p._itemDeny = 0.25; return; }
+    if (!p.items.length) return;
+    // 冷却中点击：给一次短促红边回执，明确"输入被吃了"而不是没反应
+    if (p.itemCd > 0) { p._itemDeny = 0.25; return; }
+    if (idx < 0 || idx >= p.items.length) idx = 0;
+    const kind = p.items.splice(idx, 1)[0];
+    p.itemCd = 0.4;
+    const ic = CONFIG.items;
+    // 组合窗口：记录上一件道具，连续使用两件时判定组合（§8 扩展）
+    const last = p._lastItem;
+    p._lastItem = { kind, t: ic.comboWindow };
+    const comboWith = last && last.t > 0 ? last.kind : null;
+    if (kind === 'repair') {
+      // 修理包 + 救生筏 → 急救：把救生筏剩余回复量一次性兑现（用爆发换掉持续回复）
+      const raftK = p.buffs.raft > 0 ? Math.min(1, p.buffs.raft / ic.raft.time) : 0;
+      const firstAid = raftK >= ic.combo.firstAid.minRaft;
+      const healK = ic.repair + (firstAid ? ic.raft.heal * raftK : 0);
+      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * healK);
+      if (firstAid) p.buffs.raft = 0;
+      // 修理包同时解毒/解电麻：毒刺鱼与电鳗的专属反制道具
+      p.ship.poison = 0;
+      p.ship.poisonDps = 0;
+      p.ship.shock = 0;
+      this.events.push({
+        type: 'item', x: p.ship.x, y: p.ship.y,
+        text: firstAid ? `组合 · 急救 ${Math.round(healK * 100)}%` : `修理 +${Math.round(ic.repair * 100)}% · 解毒/解电`,
+        playerId: p.id,
+      });
+    } else if (kind === 'sail') {
+      p.buffs.sail = ic.sailTime;
+      const wv = this._comboVortexNear(p.ship);
+      if (wv) wv.combo = 'wind';
+      this.events.push({
+        type: 'item', x: p.ship.x, y: p.ship.y,
+        text: wv ? `组合 · 疾风漩涡 · 极速 +${Math.round(ic.sailSpeed * 100)}%` : `极速 +${Math.round(ic.sailSpeed * 100)}%`, playerId: p.id,
+      });
+    } else if (kind === 'powder') {
+      p.buffs.powder = ic.powderTime;
+      // 火药后接漩涡（或漩涡已落地）→ 烈焰漩涡
+      const v = this._comboVortexNear(p.ship);
+      const combo = !!v || comboWith === 'vortex';
+      if (v) v.combo = 'fire';
+      this.events.push({
+        type: 'item', x: p.ship.x, y: p.ship.y,
+        text: combo ? '组合 · 烈焰漩涡' : `炮伤 +${Math.round(ic.powderDamage * 100)}%`, playerId: p.id,
+      });
+    } else if (kind === 'vortex') {
+      const a = p.ship.angle + Math.PI;
+      const combo = comboWith === 'powder' ? 'fire'
+        : comboWith === 'stasis' ? 'ice'
+          : comboWith === 'sail' ? 'wind'
+            : comboWith === 'horn' ? 'tide'
+              // 强化类道具的持续窗口内投放漩涡也算组合（火药/顺风 buff 期间）
+              : p.buffs.powder > 0 ? 'fire'
+                : p.buffs.sail > 0 ? 'wind' : null;
+      const rK = combo === 'wind' ? ic.combo.windVortex.radius
+        : combo === 'tide' ? ic.combo.tideVortex.radius : 1;
+      this.tempVortices.push({
+        x: p.ship.x + Math.cos(a) * 70, y: p.ship.y + Math.sin(a) * 70,
+        r: ic.vortexRadius * rK, t: ic.vortexTime, grow: 1,
+        combo, ownerId: p.id, age: 0, tick: 0,
+      });
+      const label = { fire: '烈焰漩涡', ice: '冰封漩涡', wind: '疾风漩涡', tide: '惊涛漩涡' }[combo];
+      this.events.push({
+        type: 'item', x: p.ship.x, y: p.ship.y,
+        text: label ? `组合 · ${label}` : '投放 漩涡瓶',
+        playerId: p.id,
+      });
+    } else if (kind === 'horn') {
+      let n = 0;
+      for (const f of this.fishSchool.fishes) {
+        if (f.dead) continue;
+        const dx = f.x - p.ship.x, dy = f.y - p.ship.y;
+        if (dx * dx + dy * dy <= ic.hornRadius * ic.hornRadius) {
+          f.scared = ic.hornScare;
+          n++;
+        }
+      }
+      const tv = this._comboVortexNear(p.ship);
+      if (tv) tv.combo = 'tide';
+      this.events.push({
+        type: 'item', x: p.ship.x, y: p.ship.y,
+        text: tv ? `组合 · 惊涛漩涡 · 惊散${n}条鱼` : `号角 惊散${n}条鱼`, playerId: p.id,
+      });
+    } else if (kind === 'recon') {
+      // 海鸟侦察：资源/宝箱/鲨鱼全图高亮（小地图 + 世界脉冲）
+      p.buffs.recon = ic.reconTime;
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '海鸟侦察 · 全图标记', playerId: p.id });
+    } else if (kind === 'light') {
+      // 雾中灯塔：照明圈 + 风暴免伤 + 暗角减弱
+      p.buffs.light = ic.lightTime;
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '雾中灯塔 · 风暴免伤', playerId: p.id });
+    } else if (kind === 'cloak') {
+      // 海藻斗篷：鱼群/鲨鱼不再索敌，船体半透明（立即生效，不等下一帧）
+      p.buffs.cloak = ic.cloakTime;
+      p.ship.cloaked = true;
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '海藻斗篷 · 隐身', playerId: p.id });
+    } else if (kind === 'raft') {
+      // 生存：持续回复（比修理包慢，但总量更高，适合拉开距离后回血）
+      p.buffs.raft = ic.raft.time;
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '救生筏 · 持续回复', playerId: p.id });
+    } else if (kind === 'sonar') {
+      // 信息：鱼群/鲨鱼/BOSS 高亮，穿雾读威胁（见 _renderSonar）
+      p.buffs.sonar = ic.sonar.time;
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '声呐浮标 · 威胁高亮', playerId: p.id });
+    } else if (kind === 'stasis') {
+      // 干扰：静滞网冻结范围内鱼群（对怪生效，单人版）
+      const R = ic.stasis.radius;
+      let n = 0;
+      for (const f of this.fishSchool.fishes) {
+        if (f.dead) continue;
+        const dx = f.x - p.ship.x, dy = f.y - p.ship.y;
+        if (dx * dx + dy * dy > R * R) continue;
+        f.frozenT = Math.max(f.frozenT || 0, ic.stasis.time);
+        f.slowT = Math.max(f.slowT || 0, ic.stasis.time + ic.stasis.slow);
+        n++;
+      }
+      this.vfx.shock(p.ship.x, p.ship.y, R, null, 0.5);
+      // 静滞网后接漩涡（或漩涡已落地）→ 冰封漩涡
+      const iv = this._comboVortexNear(p.ship);
+      if (iv) iv.combo = 'ice';
+      this.events.push({
+        type: 'item', x: p.ship.x, y: p.ship.y,
+        text: iv ? `组合 · 冰封漩涡 · 冻结${n}条鱼` : `静滞网 · 冻结${n}条鱼`,
+        playerId: p.id,
+      });
+    } else if (kind === 'ghost') {
+      // 幽灵帆被动生效，见 _updateGhostRevives（不进道具槽）
+      p.ghost = true;
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '幽灵帆 · 沉船时自动触发', playerId: p.id });
+    }
+  }
+
+  // 组合可发现性：拾取到可组合道具时，提示它能搭配谁（每种道具每局只提示一次）
+  _hintCombo(p, kind) {
+    if (!kind) return;
+    const map = CONFIG.items.comboHint || {};
+    const partners = [];
+    for (const key of Object.keys(map)) {
+      const parts = key.split('+');
+      if (parts[0] === kind) partners.push(parts[1]);
+      else if (parts[1] === kind) partners.push(parts[0]);
+    }
+    if (!partners.length) return;
+    if (!p._comboHinted) p._comboHinted = new Set();
+    if (p._comboHinted.has(kind)) return;
+    p._comboHinted.add(kind);
+    const names = partners.map((x) => ITEM_NAME[x] || x).join('/');
+    this.hud.onEvent({
+      type: 'banner', long: true, color: '#ffd98e',
+      text: `组合提示 · ${ITEM_NAME[kind] || kind} 可搭配 ${names}`,
+    });
+  }
+
+  // 跳浪落地（§6.2）：船落在鱼堆中央时范围伤害 + 震飞
+  _updateJumpLandings(dt) {
+    const j = CONFIG.sea.jump;
+    for (const p of this.players) {
+      const land = p.ship.landed;
+      if (!land) continue;
+      p.ship.landed = null;
+      this.events.push({ type: 'jumpSlam', x: land.x, y: land.y, playerId: p.id });
+      this.vfx.splash(land.x, land.y, 1.45);
+      this.vfx.shock(land.x, land.y, j.radius * 0.9, null, 0.55);
+      for (const f of this.fishSchool.fishes) {
+        if (f.dead) continue;
+        const dx = f.x - land.x, dy = f.y - land.y;
+        const rr = j.radius + f.radius;
+        if (dx * dx + dy * dy > rr * rr) continue;
+        f.hp -= j.damage;
+        f.hitFlash = 1;
+        f.scared = Math.max(f.scared, 0.8);
+        const d = Math.hypot(dx, dy) || 1;
+        f.x += (dx / d) * j.knock;
+        f.y += (dy / d) * j.knock;
+        if (f.hp <= 0) {
+          f.dead = true;
+          this.events.push({
+            type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score, kind: f.kind,
+            playerId: p.id, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1, damage: j.damage, src: 'charge',
+          });
+        } else {
+          this.events.push({ type: 'hit', x: f.x, y: f.y, damage: j.damage, src: 'charge' });
+        }
+      }
+      this.camera.addShake(j.shake);
+    }
+  }
+
+  _updateRunTips() {
+    if (!this.onboarding || !this.director) return;
+    const tip = this.onboarding.poll(this.director.time);
+    if (tip) this.events.push({ type: 'banner', text: tip.text, color: tip.color, long: !!tip.long });
+  }
+
+  // 操作轴：冲刺方向优先跟随当前摇杆，静止时沿船头；冷却中给一次回执
+  _tryDash(p) {
+    if (!p || !p.actions || p.wreck || p.ship.hp <= 0) return false;
+    const ch = this.input ? this.input.channel(p.id) : null;
+    const a = ch && ch.active && ch.mag > 0.08 ? Math.atan2(ch.dy, ch.dx) : p.ship.angle;
+    const ok = p.actions.tryDash(this, p, a);
+    if (ok) this._noteGuide('dash');
+    return ok;
+  }
+
+  // 新手引导：非时间触发的提示走这里；取一次即写档，不重复。
+  _noteGuide(key) {
+    if (!this.onboarding || !this.hud || !this.hud.onEvent) return;
+    const tip = this.onboarding.guide(key);
+    if (tip) this.hud.onEvent({ type: 'banner', text: tip.text, color: tip.color, long: !!tip.long });
+  }
+
+  // 给 runEvents 等外部模块取文本（只返回一次；无引导时返回空串）
+  _guideText(key) {
+    if (!this.onboarding) return '';
+    const tip = this.onboarding.guide(key);
+    return tip ? tip.text : '';
+  }
+
+  // 操作轴热区：位置与绘制共用 actionButtons，保证点得到、画得准
+  _updateActionZones() {
+    if (!this.input) return;
+    const players = this.players || [];
+    if (!players.length) { this.input.setZones([]); return; }
+    const sa = this.safe || { top: 0, left: 0, right: 0, bottom: 0 };
+    const sw = Math.max(160, this.viewW - (sa.left || 0) - (sa.right || 0));
+    const sh = Math.max(160, this.viewH - (sa.top || 0) - (sa.bottom || 0));
+    const count = players.length;
+    const zones = [];
+    for (const p of players) {
+      const b = actionButtons(sw, sh, p.id, count);
+      zones.push({ kind: 'dash', playerId: p.id, x: b.dash.x + (sa.left || 0), y: b.dash.y + (sa.top || 0), r: b.dash.r });
+      zones.push({ kind: 'charge', playerId: p.id, x: b.charge.x + (sa.left || 0), y: b.charge.y + (sa.top || 0), r: b.charge.r });
+    }
+    this.input.setZones(zones);
+  }
+
+  // 尺寸/切后台会清空触摸：正在蓄力的手已经“断了”，必须取消，避免蓄力卡住
+  _cancelCharges() {
+    for (const p of this.players || []) {
+      if (p && p.actions) p.actions.cancelCharge();
+    }
+  }
+
+  // 主动大招「风暴之眼」（发售路线图 §0）：贴身清场 + 短暂无敌 + 顿帧，作为节奏里的保底爽点。
+  // 冷却/按钮表现由 hud.js 负责，这里只做玩法结算；世界与联机同步时沿用 p.skill.cd 即可。
+  _castSkill(p) {
+    if (!p || !p.skill) return false;
+    if (p.wreck || p.ship.hp <= 0) {
+      // 沉船后大招不可用：红圈回执，避免“点了没反应”
+      if (this.hud) this.hud.denySkill(p.id);
+      return false;
+    }
+    if (this.levelup.active) return false;
+    if (p.skill.cd > 0) {
+      // 冷却中点击：给一次红圈回执，而不是静默吞掉这次输入
+      if (this.hud) this.hud.denySkill(p.id);
+      return false;
+    }
+    const u = ULTIMATE;
+    p.skill.cd = p.skill.maxCd;
+    p.skill.castT = 0.55;
+    p.ship.invincible = Math.max(p.ship.invincible || 0, u.invincible);
+    this.events.push({ type: 'ultimate', x: p.ship.x, y: p.ship.y, playerId: p.id });
+    this.camera.addShake(u.shake);
+    this.camera.punch(0.045);
+    this.slowmo = Math.max(this.slowmo, u.slowmo);
+    // 大招的"清场"画面语言：水面形变 + 泡沫墙 + 水柱，没有发光环
+    this.vfx.ultBurst(p.ship.x, p.ship.y, u.radius);
+
+    for (const f of this.fishSchool.fishes) {
+      if (f.dead) continue;
+      const dx = f.x - p.ship.x, dy = f.y - p.ship.y;
+      const rr = u.radius + f.radius;
+      if (dx * dx + dy * dy > rr * rr) continue;
+      f.hp -= u.damage;
+      f.hitFlash = 1;
+      f.scared = Math.max(f.scared, 1.4);
+      const d = Math.hypot(dx, dy) || 1;
+      f.x += (dx / d) * u.knock;
+      f.y += (dy / d) * u.knock;
+      if (f.hp <= 0) {
+        f.dead = true;
+        this.events.push({
+          type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score, kind: f.kind,
+          playerId: p.id, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1, damage: u.damage, src: 'storm',
+        });
+      }
+    }
+    // BOSS 在圈内也吃一发（BOSS 血条由 hud 读取，死亡由 boss.update 统一结算）
+    if (this.boss && this.boss.active) {
+      const d = Math.hypot(this.boss.x - p.ship.x, this.boss.y - p.ship.y);
+      if (d <= u.radius + 90) {
+        this.boss.hp = Math.max(0, this.boss.hp - u.bossDamage);
+        this.boss.pendingShake = Math.max(this.boss.pendingShake || 0, 8);
+      }
+    }
+    this.sound.play('bossSweep');
+    return true;
+  }
+
+  // 雾墙边界（§6.3）：四条边缘雾带 + 四角灯塔微光；雾带补给需靠近/照明才显形
+  _renderFog(ctx, cam) {
+    const f = CONFIG.fog, map = this.mapGen.map, t = this.sea.time;
+    const L = -cam.x, R = map.width - cam.x, T = -cam.y, B = map.height - cam.y;
+    const w = this.viewW, h = this.viewH;
+    ctx.save();
+    // 边缘雾：外侧暗、靠水面一侧透出薄雾（不是一块均匀灰墙）
+    const band = (x0, y0, x1, y1) => {
+      if (x1 <= x0 && y1 <= y0) return;
+      const g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, 'rgba(7,14,18,0.95)');
+      g.addColorStop(0.34, 'rgba(28,46,52,0.58)');
+      g.addColorStop(0.7, 'rgba(146,168,168,0.14)');
+      g.addColorStop(1, 'rgba(146,168,168,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) || w, Math.abs(y1 - y0) || h);
+    };
+    const li = L + f.width;
+    if (li > 0) band(0, 0, li, 0);
+    const ri = R - f.width;
+    if (ri < w) band(w, 0, Math.max(0, ri), 0);
+    const ti = T + f.width;
+    if (ti > 0) band(0, 0, 0, ti);
+    const bi = B - f.width;
+    if (bi < h) band(0, h, 0, Math.max(0, bi));
+    // 雾丝：只在雾带内飘（画到全屏会变成横穿海面的"白线"）
+    ctx.save();
+    ctx.beginPath();
+    if (li > 0) ctx.rect(0, 0, li, h);
+    if (ri < w) ctx.rect(Math.max(0, ri), 0, w - Math.max(0, ri), h);
+    if (ti > 0) ctx.rect(0, 0, w, ti);
+    if (bi < h) ctx.rect(0, Math.max(0, bi), w, h - Math.max(0, bi));
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(198,220,220,0.16)';
+    ctx.lineWidth = 3.2;
+    for (let i = 0; i < 7; i++) {
+      const yy = ((t * f.drift * (0.6 + i * 0.08) + i * 97) % (h + 120)) - 60;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 48) {
+        const sy = yy + Math.sin(x * 0.012 + t * 0.8 + i) * 11;
+        if (x === 0) ctx.moveTo(x, sy); else ctx.lineTo(x, sy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+    // 四角灯塔微光：把"雾里有个方向"讲清楚
+    for (const [cx, cy] of [[0, 0], [map.width, 0], [0, map.height], [map.width, map.height]]) {
+      const x = cx - cam.x, y = cy - cam.y;
+      if (x < -120 || x > w + 120 || y < -120 || y > h + 120) continue;
+      const pulse = 0.5 + Math.sin(t * 2 + cx * 0.01) * 0.2;
+      ctx.globalAlpha = 0.14 * pulse;
+      ctx.fillStyle = '#ffe9b0';
+      ctx.beginPath();
+      ctx.arc(x, y, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.85 * pulse;
+      ctx.fillStyle = '#fff3cf';
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 精英鱼掉落（§8.3）：随机补给落海，玩家得冒险去捡
+  _dropEliteLoot(x, y) {
+    const kind = ITEM_POOL[Math.floor(lrand() * ITEM_POOL.length)];
+    this.itemNodes.push({ x, y, kind, taken: false });
+    this.hud.onEvent({ type: 'banner', text: `精英鱼掉落 · ${ITEM_NAME[kind] || '补给'}`, color: '#ffd98e' });
+  }
+
+  // ── 精英入场 / 击杀演出（纯表现层：不改伤害、掉落概率与命中判定） ──
+  _eliteEntry(x, y, affix) {
+    this._eliteFx.push({ kind: 'entry', x, y, t: 0, life: 1.0, seed: Math.random() * 10 });
+    const p = this.players[0];
+    if (p && Math.hypot(x - p.ship.x, y - p.ship.y) < 520) this.camera.addShake(3);
+    // 词缀首次出现：给一次"怎么看/怎么打"的提示，避免玩家把"免疫击退/死后分裂"当成 bug
+    if (affix && this.hud && !this._affixHinted.has(affix)) {
+      const tip = {
+        swift: '高速追击，吃减速与灯塔',
+        shell: '免疫击退，用鲸骨巨弩穿甲',
+        splitter: '死亡分裂，优先范围清场',
+      }[affix];
+      const info = (CONFIG.fish.affixes || {})[affix];
+      if (tip && info) {
+        this._affixHinted.add(affix);
+        this.hud.onEvent({
+          type: 'banner', long: true, color: info.ring || '#ffd98e',
+          text: `${info.name}精英 · ${tip}`,
+        });
+      }
+    }
+  }
+
+  _eliteKill(e) {
+    this.camera.addShake(9);
+    this._eliteFx.push({ kind: 'kill', x: e.x, y: e.y, t: 0, life: 1.15, seed: Math.random() * 10 });
+    const p = this.players[e.playerId ?? 0] || this.players[0];
+    if (p && this.hud && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 760) {
+      this.hud.onEvent({ type: 'banner', text: '精英击破 · 战利品落海', color: '#ffe0a0' });
+    }
+  }
+
+  _updateEliteFx(dt) {
+    if (!this._eliteFx || !this._eliteFx.length) return;
+    if (this._eliteFxFreeze) return;
+    for (const f of this._eliteFx) f.t += dt;
+    this._eliteFx = this._eliteFx.filter((f) => f.t < f.life);
+  }
+
+  _renderEliteFx(ctx, cam, layer) {
+    if (!this._eliteFx) return;
+    for (const f of this._eliteFx) {
+      const isEntry = f.kind === 'entry';
+      if (layer === 'entry' ? !isEntry : isEntry) continue;
+      const p = Math.min(1, f.t / f.life);
+      const x = f.x - cam.x, y = f.y - cam.y;
+      const fade = 1 - p;
+      ctx.save();
+      if (f.kind === 'entry') {
+        // 精英从水下顶上来：两圈贴水面泡沫 + 向上翻的水珠 + 气泡，不用光柱/光点
+        for (let i = 0; i < 2; i++) {
+          const q = (p + i * 0.22) % 1;
+          ctx.globalAlpha = (1 - q) * 0.5;
+          ctx.strokeStyle = i ? '#cfe6e2' : '#e8f5f2';
+          ctx.lineWidth = 2.4 * (1 - q) + 0.7;
+          ctx.beginPath();
+          ctx.ellipse(x, y, 10 + q * 62, (10 + q * 62) * 0.46, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // 翻起的水珠：沿椭圆边缘向上抛
+        ctx.fillStyle = '#e4f3ef';
+        for (let i = 0; i < 8; i++) {
+          const a = f.seed + i * 0.785;
+          const dr = 12 + p * 40;
+          const lift = Math.sin(p * Math.PI) * (10 + (i % 3) * 4);
+          ctx.globalAlpha = fade * 0.7;
+          ctx.beginPath();
+          ctx.ellipse(x + Math.cos(a) * dr, y + Math.sin(a) * dr * 0.46 - lift,
+            1.2 + (i % 3) * 0.5, 2.0 + (i % 2), 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // 上升气泡：从水面里翻出来
+        ctx.strokeStyle = '#d8eeea';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 4; i++) {
+          const q = (p * 1.4 + i * 0.25) % 1;
+          ctx.globalAlpha = (1 - q) * 0.45;
+          ctx.beginPath();
+          ctx.arc(x + Math.cos(f.seed + i * 1.7) * (10 + q * 26), y - q * 30, 1.4 + q * 1.6, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (f.kind === 'splash') {
+        // 普通鱼死亡：短促水花 + 几滴溅射，补上"鱼被打没了"的落点
+        const rr = 4 + p * 16;
+        ctx.globalAlpha = fade * 0.55;
+        ctx.strokeStyle = '#e8fbf5';
+        ctx.lineWidth = 1.4 * fade + 0.4;
+        ctx.beginPath();
+        ctx.ellipse(x, y, rr, rr * 0.55, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#dff8f0';
+        for (let i = 0; i < 7; i++) {
+          const a = f.seed + i * 0.9;
+          const dr = 5 + p * 20;
+          const dx = Math.cos(a) * dr;
+          const dy = Math.sin(a) * dr * 0.6 - Math.sin(p * Math.PI) * (8 + i * 1.6);
+          ctx.globalAlpha = fade * (0.55 + (i % 2) * 0.25);
+          ctx.beginPath();
+          ctx.arc(x + dx, y + dy, 1.2 + (i % 3) * 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // 击杀：碎屑外翻 + 水珠，不再用金色冲击环
+        ctx.fillStyle = '#8a7a62';
+        for (let i = 0; i < 6; i++) {
+          const a = f.seed + i * 1.05 + p * 0.35;
+          const rr = 10 + p * (36 + (i % 3) * 8);
+          ctx.globalAlpha = fade * 0.7;
+          ctx.save();
+          ctx.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8);
+          ctx.rotate(a + p * 2.4);
+          ctx.fillRect(-2.2, -1.1, 4.4, 2.2);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  _updateItems(dt) {
+    const ic = CONFIG.items;
+    // §8.3 按 config.items.waveEvery 刷新道具波（位置半随机，防背板固定路线）
+    this._itemWaveT += dt;
+    if (this._itemWaveN < ic.maxWaves && this._itemWaveT >= ic.waveEvery) {
+      this._itemWaveT -= ic.waveEvery;
+      this._itemWaveN++;
+      this._spawnItemWave();
+    }
+    this._updateTempVortices(dt);
+    this._updateChest(dt);
+    this._updateEliteFx(dt);
+    this._updatePickupFx(dt);
+    this._updatePickupFly(dt);
+    if (this._bagFullPulse) {
+      this._bagFullPulse.t -= dt;
+      if (this._bagFullPulse.t <= 0) this._bagFullPulse = null;
+    }
+    for (const p of this.players) {
+      if (p.itemCd > 0) p.itemCd -= dt;
+      if (p._itemDeny > 0) p._itemDeny -= dt;
+      // 道具组合窗口倒计时（§8 扩展）
+      if (p._lastItem) {
+        p._lastItem.t -= dt;
+        if (p._lastItem.t <= 0) p._lastItem = null;
+      }
+      for (const id of ['sail', 'powder', 'recon', 'light', 'cloak', 'raft', 'sonar']) {
+        if (p.buffs[id] > 0) p.buffs[id] = Math.max(0, p.buffs[id] - dt);
+      }
+      // 救生筏：持续回复（受上限约束）
+      if (p.buffs.raft > 0 && !p.wreck) {
+        p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * ic.raft.heal * dt / ic.raft.time);
+      }
+      // 海藻斗篷：鱼群/鲨鱼索敌时跳过隐身船
+      p.ship.cloaked = p.buffs.cloak > 0;
+      p.cannon.damageBuff = p.buffs.powder > 0 ? ic.powderDamage : 0;
+      if (p.wreck) continue;
+      // 满包提示限频：贴近补给但装不下时，2.5s 内最多提示一次（不改变拾取规则）
+      if (p._fullHintCd > 0) p._fullHintCd -= dt;
+      for (const n of this.itemNodes) {
+        if (n.taken) continue;
+        const dx = p.ship.x - n.x, dy = p.ship.y - n.y;
+        if (dx * dx + dy * dy > ic.pickupRadius * ic.pickupRadius) continue;
+        if (p.items.length >= ic.maxCarry) {
+          if (!(p._fullHintCd > 0)) {
+            p._fullHintCd = 2.5;
+            this._bagFullPulse = { playerId: p.id, t: 0.8, max: 0.8 };
+            // 满包是拒绝反馈，不是拾取成功：静音掉 item 奖励音，只给一声轻 UI 回执
+            this.events.push({
+              type: 'item', x: n.x, y: n.y, silent: true,
+              text: '道具栏已满 · 先用一件再拾取', playerId: p.id,
+            });
+            if (this.sound) this.sound.play('ui');
+          }
+          continue;
+        }
+        n.taken = true;
+        if (n.kind === 'ghost') p.ghost = true;
+        else p.items.push(n.kind);
+        if (n.kind !== 'ghost') this._hintCombo(p, n.kind);
+        if (this._pickupFx.length < 14) {
+          this._pickupFx.push({ x: n.x, y: n.y, kind: n.kind, t: 0.55, max: 0.55 });
+        }
+        if (n.kind !== 'ghost' && this._pickupFly.length < 6) {
+          const cam = this.camera || { x: 0, y: 0, zoom: 1 };
+          this._pickupFly.push({
+            sx: (n.x - cam.x) * (cam.zoom || 1),
+            sy: (n.y - cam.y) * (cam.zoom || 1),
+            t: 0,
+            dur: 0.55,
+            kind: n.kind,
+            playerId: p.id,
+            slot: p.items.length - 1,
+          });
+        }
+        this.events.push({ type: 'item', x: n.x, y: n.y, text: `拾取 ${ITEM_NAME[n.kind] || '补给'}`, playerId: p.id });
+      }
+    }
+  }
+
+  // 节奏起伏：每 30~40 秒一个强度抬升点。已有事件/涌流/精英之外，
+  // 这里只补"海面躁动 · 援军入湾"：场上鱼少时从边缘补 2 条，场况不炸、节奏有波峰。
+  _updatePacing() {
+    if (!this.director || this.finished) return;
+    const beats = FEEL.pacing.beats;
+    if (this._pacingIdx == null) this._pacingIdx = 0;
+    while (this._pacingIdx < beats.length && this.director.time >= beats[this._pacingIdx]) {
+      this._pacingIdx++;
+      const alive = this.fishSchool ? this.fishSchool.aliveCount : 0;
+      if (alive >= 26 || !this.players.length) continue;
+      const p = this.players[0];
+      const n = FEEL.pacing.reinforcements || 2;
+      for (let i = 0; i < n; i++) {
+        const a = this.eventRand() * Math.PI * 2;
+        const d = 480 + this.eventRand() * 160;
+        const map = this.mapGen.map;
+        const x = Math.max(40, Math.min(map.width - 40, p.ship.x + Math.cos(a) * d));
+        const y = Math.max(40, Math.min(map.height - 40, p.ship.y + Math.sin(a) * d));
+        const f = this.fishSchool._makeKind(x, y, 'herring', 4);
+        f.fromPacing = true;
+        this.fishSchool.fishes.push(f);
+        this.vfx.splash(x, y, 0.45);
+      }
+      if (FEEL.pacing.banner) {
+        this.hud.onEvent({ type: 'banner', text: '海面躁动 · 援军入湾', color: '#9fe8d8', long: true });
+      }
+      this.camera.addShake(1.8);
+    }
+  }
+
+  // 宝箱开启：靠近高危圈宝箱触发一次演出（锁扣弹开 → 掀盖 → 光柱与战利品）
+  _updateChest(dt) {
+    const chest = this.mapGen.map.chest;
+    if (!chest || !this._chest) return;
+    const c = this._chest;
+    if (!c.fired) {
+      for (const p of this.players) {
+        if (p.wreck) continue;
+        const dx = p.ship.x - chest.x, dy = p.ship.y - chest.y;
+        if (dx * dx + dy * dy < (chest.r * 0.8) ** 2) {
+          this._openChest();
+          break;
+        }
+      }
+      return;
+    }
+    if (this._chestFreeze) return;
+    c.t += dt;
+    if (!c.looted && c.t >= 0.42) this._chestLoot(chest);
+  }
+
+  // 撤离最后 10 秒读秒：进入读秒给一记提示，之后每跨一秒一声轻 UI 音（不盖住命中）
+  _updateEvacAudio() {
+    if (!this.director || this.finished) return;
+    if (!this.evacuating) { this._evacSec = null; return; }
+    const remain = CONFIG.run.duration - this.director.time;
+    const sec = Math.ceil(remain);
+    if (this._evacSec == null) {
+      this._evacSec = sec;
+      if (this.sound) this.sound.play('item');
+      return;
+    }
+    if (sec < this._evacSec) {
+      this._evacSec = sec;
+      if (sec > 0 && sec <= 10 && this.sound) this.sound.play('ui');
+    }
+  }
+
+  // BOSS 血条 4 段：每打空一段播一记短促推进音，与暴怒（bossRage）/斩杀（bossDead）区分
+  _updateBossBarAudio() {
+    const b = this.boss;
+    if (!b || !b.active || b.killed || b.done) { this._bossSeg = null; return; }
+    const k = Math.max(0, Math.min(1, b.hp / Math.max(1, b.maxHp)));
+    const seg = Math.ceil(k * 4);
+    if (this._bossSeg == null) { this._bossSeg = seg; return; }
+    if (seg < this._bossSeg) {
+      this._bossSeg = seg;
+      if (seg > 0 && this.sound) this.sound.play('bossSummon');
+    }
+  }
+
+  _openChest() {
+    this._chest.fired = true;
+    this._chest.t = 0;
+    // 宝箱稀有度：只做演出/记忆点，不改掉落数量与概率，避免动 B 区间
+    const roll = lrand();
+    const rarity = roll < 0.60 ? 'common' : roll < 0.90 ? 'rare' : 'epic';
+    this._chest.rarity = rarity;
+    const info = rarity === 'epic'
+      ? { name: '史诗宝箱', color: '#ffd98e', sound: 'levelup', shake: 7 }
+      : rarity === 'rare'
+        ? { name: '稀有宝箱', color: '#8ee8e0', sound: 'item', shake: 5 }
+        : { name: '宝箱', color: 'rgba(200,230,235,0.9)', sound: 'xp', shake: 4 };
+    this.camera.addShake(info.shake);
+    if (info.sound) this.sound.play(info.sound);
+    this.hud.onEvent({
+      type: 'banner',
+      text: `${info.name} · 锁扣弹开，遗物浮出水面`,
+      color: info.color,
+      long: true,
+    });
+    if (rarity === 'epic' && this._luck) this._luck.epicChest += 1;
+  }
+
+  _chestLoot(chest) {
+    this._chest.looted = true;
+    this.camera.addShake(9);
+    for (let i = 0; i < 2; i++) {
+      const a = -0.6 + i * 1.2 + lrand() * 0.5;
+      this.itemNodes.push({
+        x: chest.x + Math.cos(a) * 62,
+        y: chest.y + Math.sin(a) * 46,
+        kind: ITEM_POOL[Math.floor(lrand() * ITEM_POOL.length)],
+        taken: false,
+      });
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      this._dropXp({
+        x: chest.x + Math.cos(a) * 50,
+        y: chest.y + Math.sin(a) * 40,
+        xp: 4,
+      });
+    }
+  }
+
+  _updatePickupFx(dt) {
+    if (this._pickupFreeze) return;
+    for (let i = this._pickupFx.length - 1; i >= 0; i--) {
+      this._pickupFx[i].t -= dt;
+      if (this._pickupFx[i].t <= 0) this._pickupFx.splice(i, 1);
+    }
+  }
+
+  _updatePickupFly(dt) {
+    if (this._pickupFlyFreeze) return;
+    for (let i = this._pickupFly.length - 1; i >= 0; i--) {
+      const f = this._pickupFly[i];
+      f.t += dt;
+      if (f.t >= f.dur) {
+        this._slotFlash = { playerId: f.playerId, idx: f.slot, t: 0.4, max: 0.4 };
+        this._pickupFly.splice(i, 1);
+      }
+    }
+    if (this._slotFlash) {
+      this._slotFlash.t -= dt;
+      if (this._slotFlash.t <= 0) this._slotFlash = null;
+    }
+  }
+
+  // 道具刷新波：资源点倾向中圈与危险区，位置经种子随机
+  _spawnItemWave() {
+    const m = this.mapGen.map;
+    const ic = CONFIG.items;
+    for (let k = 0; k < ic.waveCount; k++) {
+      let x = m.center.x, y = m.center.y, ok = false;
+      for (let i = 0; i < 24; i++) {
+        const a = this.eventRand() * Math.PI * 2;
+        // 裂谷：补给更倾向刷在危险圈内（越靠中心掉落越好，风险换收益）
+        const innerBias = m.styleId === 'vortex' ? 0.32 : 0.6;
+        const spanK = m.styleId === 'vortex' ? 0.72 : 0.9;
+        const r = m.innerR * innerBias + this.eventRand() * m.midR * spanK;
+        x = Math.max(80, Math.min(m.width - 80, m.center.x + Math.cos(a) * r));
+        y = Math.max(80, Math.min(m.height - 80, m.center.y + Math.sin(a) * r));
+        ok = true;
+        for (const rock of m.rocks) {
+          if (rock.sunk) continue;
+          if (Math.hypot(x - rock.x, y - rock.y) < rock.r + 50) { ok = false; break; }
+        }
+        if (ok) {
+          for (const n of this.itemNodes) {
+            if (!n.taken && Math.hypot(x - n.x, y - n.y) < 110) { ok = false; break; }
+          }
+        }
+        if (ok) break;
+      }
+      if (!ok) continue;
+      // 洗牌发牌：一局 8 个波次道具从 9 件里不放回随机取 8 件，静滞网等后排道具也能进常规刷新
+      if (!this.itemBag.length) {
+        this.itemBag = ITEM_WAVE_POOL.slice();
+        for (let i = this.itemBag.length - 1; i > 0; i--) {
+          const j = Math.floor(this.itemRand() * (i + 1));
+          [this.itemBag[i], this.itemBag[j]] = [this.itemBag[j], this.itemBag[i]];
+        }
+      }
+      const kind = this.itemBag.pop();
+      // 裂谷中心附近掉更好的货（吸力+落石的风险补偿）
+      let finalKind = kind;
+      if (m.styleId === 'vortex' && Math.hypot(x - m.center.x, y - m.center.y) < m.innerR * 0.95) {
+        const GOOD = ['powder', 'ghost', 'vortex', 'horn', 'cloak'];
+        finalKind = GOOD[Math.floor(this.itemRand() * GOOD.length)];
+      }
+      this.itemNodes.push({ x, y, kind: finalKind, taken: false });
+    }
+    this.hud.onEvent({ type: 'banner', text: '物资刷新 · 海面浮起新的补给', color: '#e8d8a0' });
+  }
+
+  // 漩涡瓶：临时漩涡只卷鱼，不卷自己的船
+  // 组合态：fire=烈焰漩涡（持续灼烧）/ ice=冰封漩涡（持续冻结减速）
+  _updateTempVortices(dt) {
+    const ic = CONFIG.items;
+    for (let i = this.tempVortices.length - 1; i >= 0; i--) {
+      const v = this.tempVortices[i];
+      v.t -= dt;
+      v.age = (v.age || 0) + dt;
+      if (v.t <= 0) { this.tempVortices.splice(i, 1); continue; }
+      v.grow = Math.min(1, v.t / 0.6);
+      for (const f of this.fishSchool.fishes) {
+        if (f.dead) continue;
+        const dx = v.x - f.x, dy = v.y - f.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < v.r * v.r && d2 > 1) {
+          const d = Math.sqrt(d2);
+          const pullK = v.combo === 'wind' ? ic.combo.windVortex.pull : 1;
+          const pull = (1 - d / v.r) * ic.vortexPull * pullK * dt;
+          f.x += (dx / d) * pull;
+          f.y += (dy / d) * pull;
+          // 惊涛漩涡：向外推开并惊散（清场/开路）
+          if (v.combo === 'tide') {
+            const push = (1 - d / v.r) * ic.combo.tideVortex.push * dt;
+            f.x -= (dx / d) * push;
+            f.y -= (dy / d) * push;
+            f.scared = Math.max(f.scared || 0, ic.combo.tideVortex.scare);
+          }
+        }
+      }
+      if (!v.combo) continue;
+      v.tick = (v.tick || 0) - dt;
+      if (v.tick > 0) continue;
+      if (v.combo === 'fire') {
+        // 烈焰漩涡：每个 tick 灼烧圈内鱼群
+        const fb = ic.combo.fireVortex;
+        v.tick = fb.tick;
+        const dmg = fb.dps * fb.tick;
+        for (const f of this.fishSchool.fishes) {
+          if (f.dead) continue;
+          const rr = v.r + f.radius;
+          if ((f.x - v.x) ** 2 + (f.y - v.y) ** 2 > rr * rr) continue;
+          f.hp -= dmg;
+          f.hitFlash = 1;
+          if (f.hp <= 0 && !f.dead) {
+            f.dead = true;
+            this.events.push({
+              type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score,
+              playerId: v.ownerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1,
+              kind: f.kind, damage: dmg, src: 'fire',
+            });
+          } else {
+            this.events.push({ type: 'hit', x: f.x, y: f.y, damage: dmg, src: 'fire' });
+          }
+        }
+      } else if (v.combo === 'ice') {
+        // 冰封漩涡：持续冻结/减速圈内鱼群
+        const ib = ic.combo.iceVortex;
+        v.tick = ib.tick;
+        for (const f of this.fishSchool.fishes) {
+          if (f.dead) continue;
+          const rr = v.r + f.radius;
+          if ((f.x - v.x) ** 2 + (f.y - v.y) ** 2 > rr * rr) continue;
+          f.frozenT = Math.max(f.frozenT || 0, ib.freeze);
+          f.slowT = Math.max(f.slowT || 0, ib.slow);
+        }
+      }
+    }
+  }
+
+  // 组合窗口内落在船附近的临时漩涡（用于火药/静滞网反向触发组合）
+  _comboVortexNear(ship) {
+    for (let i = this.tempVortices.length - 1; i >= 0; i--) {
+      const v = this.tempVortices[i];
+      if ((v.age || 0) > CONFIG.items.comboWindow) continue;
+      const rr = 280;
+      if ((v.x - ship.x) ** 2 + (v.y - ship.y) ** 2 <= rr * rr) return v;
+    }
+    return null;
+  }
+
+  // 应急浮力（§8.4 依赖差收口）：末段船体首次见底时按 CONFIG.ship.lastStand 拉回，每局一次。
+  _updateLastStand() {
+    const c = CONFIG.ship.lastStand;
+    if (!c || this.director.time < c.from) return;
+    for (const p of this.players) {
+      if (p.usedLastStand || p.wreck || p.ship.hp > 0) continue;
+      p.usedLastStand = true;
+      p.lastStandT = this.director.time;
+      p.ship.hp = Math.max(1, p.ship.maxHp * c.hp);
+      p._fatalGap = null; // 已被应急浮力救起，不算“差多少血”
+      p.ship.invincible = Math.max(p.ship.invincible, c.invincible);
+      p.ship.poison = 0;
+      p.ship.shock = 0;
+      p.wreck = false;
+      this.events.push({ type: 'lastStand', x: p.ship.x, y: p.ship.y, playerId: p.id });
+      this.hud.onEvent({ type: 'banner', text: '应急浮力 · 最后一搏', color: '#9fe8ff' });
+    }
+  }
+
+  // 幽灵帆（§8.4 收口）：首次掉到 25% 血时进入 2.5 秒虚影窗口（无敌+清毒/电麻），
+  // 不传送、不回血——给的是"脱离窗口"而不是"第二条命"，避免道具变成免死。
+  _updateGhostRevives() {
+    for (const p of this.players) {
+      if (!p.ghost || p.ship.hp <= 0) continue;
+      if (p.ship.hp > p.ship.maxHp * (CONFIG.items.ghostThreshold || 0.25)) continue;
+      p.ghost = false;
+      p.ship.invincible = Math.max(p.ship.invincible, CONFIG.items.ghostInvincible);
+      p.ship.poison = 0;
+      p.ship.shock = 0;
+      this.camera.addShake(3);
+      this.hud.onEvent({ type: 'banner', text: '幽灵帆 · 虚影脱离', color: '#cfe0ff' });
+    }
+  }
+
+  // 洋流航道（§7.1 第③层）：沿线段画顺流虚线 + 少量箭头，方向可读
+  _renderCurrents(ctx, cam) {
+    const lanes = this.mapGen.map.currents || [];
+    if (!lanes.length) return;
+    const t = this.sea.time;
+    const a = (CONFIG.sea.current && CONFIG.sea.current.streakAlpha) || 0.5;
+    ctx.save();
+    for (const L of lanes) {
+      const dx = Math.cos(L.angle), dy = Math.sin(L.angle);
+      // 只画视野内的航道（粗筛：线段包围盒）
+      const pad = L.width + 160;
+      const minX = Math.min(L.ax, L.bx) - pad, maxX = Math.max(L.ax, L.bx) + pad;
+      const minY = Math.min(L.ay, L.by) - pad, maxY = Math.max(L.ay, L.by) + pad;
+      if (maxX < cam.x || minX > cam.x + cam.viewW || maxY < cam.y || minY > cam.y + cam.viewH) continue;
+      for (let i = -2; i <= 2; i++) {
+        const off = i * L.width * 0.34;
+        const x0 = L.ax - dy * off - cam.x, y0 = L.ay + dx * off - cam.y;
+        const x1 = L.bx - dy * off - cam.x, y1 = L.by + dx * off - cam.y;
+        ctx.globalAlpha = (0.07 + 0.05 * (2 - Math.abs(i))) * a;
+        ctx.strokeStyle = '#bfeef2';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([24, 46]);
+        ctx.lineDashOffset = -(t * 96 + i * 21);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+      }
+      // 流向箭头：沿航道等距 3 个，弱化但能读出方向
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 0.14 * a;
+      ctx.strokeStyle = '#d6f2f4';
+      ctx.lineWidth = 1.6;
+      for (let k = 1; k <= 3; k++) {
+        const f = ((t * 0.07 + k * 0.29) % 1);
+        const px = L.ax + (L.bx - L.ax) * f - cam.x;
+        const py = L.ay + (L.by - L.ay) * f - cam.y;
+        const s = 9;
+        ctx.beginPath();
+        ctx.moveTo(px - dx * s - dy * s * 0.5, py - dy * s + dx * s * 0.5);
+        ctx.lineTo(px, py);
+        ctx.lineTo(px - dx * s + dy * s * 0.5, py - dy * s - dx * s * 0.5);
+        ctx.stroke();
+      }
+      // 涌流：整条航道的淡淡水色带 + 顺流漂移的泡沫点（低档只保留虚线/箭头）
+      const q = this._fxTier === undefined ? 2 : this._fxTier;
+      if (q > 0) {
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 0.05 * a;
+        ctx.strokeStyle = '#8fe8e8';
+        ctx.lineWidth = Math.max(4, L.width * 0.42);
+        ctx.beginPath();
+        ctx.moveTo(L.ax - cam.x, L.ay - cam.y);
+        ctx.lineTo(L.bx - cam.x, L.by - cam.y);
+        ctx.stroke();
+        const flecks = q === 1 ? 5 : 9;
+        ctx.fillStyle = '#eafcfa';
+        for (let i = 0; i < flecks; i++) {
+          const f = (t * 0.10 + i / flecks + ((L.ax * 0.013) % 1)) % 1;
+          const px = L.ax + (L.bx - L.ax) * f - cam.x;
+          const py = L.ay + (L.by - L.ay) * f - cam.y;
+          const off = Math.sin(i * 2.7 + t * 0.7) * L.width * 0.32;
+          ctx.globalAlpha = (0.16 + 0.08 * Math.sin(t + i)) * a;
+          ctx.beginPath();
+          ctx.arc(px - dy * off, py + dx * off, 1.1 + (i % 3) * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // 顺浪方向提示（§6.2 借浪）：HUD 只在触发时显示「顺浪 +26%」，海面却没有方向线索，
+  // 玩家难以复现。这里在船身两侧画两道贴着「当下浪的下坡方向」的短纹：
+  // 朝向对了它们会变亮，配合船的帆腹鼓起，把"往哪边借浪"讲清楚。纯表现，不参与判定。
+  _renderRideCue(ctx, cam) {
+    if (!this.players || !this.sea) return;
+    const t = this.sea.time;
+    for (const p of this.players) {
+      if (p.wreck) continue;
+      const s = p.ship;
+      const g = this.sea.gradientAt(s.x, s.y, t);
+      const m = Math.hypot(g.gx, g.gy);
+      if (m < 1e-5) continue;
+      let dx = -g.gx / m, dy = -g.gy / m;
+      // 方向低通：下坡方向会随浪峰通过而摆动，直接画会抖
+      const prev = p._rideCue;
+      if (prev) {
+        dx = prev.x + (dx - prev.x) * 0.12;
+        dy = prev.y + (dy - prev.y) * 0.12;
+        const mm = Math.hypot(dx, dy) || 1;
+        dx /= mm; dy /= mm;
+      }
+      p._rideCue = { x: dx, y: dy };
+      const riding = !!s.riding;
+      const px = s.x - cam.x, py = s.y - cam.y;
+      const len = 26;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(Math.atan2(dy, dx));
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 2; i++) {
+        // 两条纹分列船体两侧，避免被船身整个盖住（只在船头前方交汇）
+        const off = (i === 0 ? -1 : 1) * 18;
+        ctx.globalAlpha = riding ? 0.5 : 0.3;
+        ctx.strokeStyle = riding ? '#ffe9b0' : '#cfeef2';
+        ctx.lineWidth = riding ? 2 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-len - 6, off);
+        ctx.quadraticCurveTo(0, off * 0.8, len, off * 0.25);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = riding ? 0.62 : 0.3;
+      ctx.strokeStyle = riding ? '#fff2c8' : '#d6f2f4';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(len - 6, -7);
+      ctx.lineTo(len + 2, 0);
+      ctx.lineTo(len - 6, 7);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // 鱼的状态标记（纯表现，不改引信/召唤逻辑）：
+  // ① 鲸歌吹过的河豚引信停摆（fuseLock）→ 冰蓝锁环 + 雪花，"为什么它不炸了"有答案；
+  // ② 母巢召唤物（fromNest）→ 紫色幽光环，和普通鱼区分开，读得出"这是 BOSS 吐出来的"。
+  _renderFishStatus(ctx, cam) {
+    const fish = this.fishSchool && this.fishSchool.fishes;
+    if (!fish || !fish.length) return;
+    const t = this.sea.time;
+    const vw = this.viewW, vh = this.viewH;
+    let panicDrawn = 0;   // 受惊「！」上限：号角一大片时也不至于满屏刷字
+    for (const f of fish) {
+      if (f.dead) continue;
+      const locked = f.fuseLock > 0;
+      const summoned = !!f.fromNest;
+      const slowed = f.slowT > 0 && !(f.frozenT > 0);
+      const panicked = f.scared > 0;
+      // 状态协同标记：燃烧/湿身/感电/冰霜/油污，只画"当前真的有"的那几枚
+      const stBurn = (f.burnT || 0) > 0;
+      const stWet = (f.wetT || 0) > 0;
+      const stShock = (f.shockT || 0) > 0;
+      const stIce = (f.chillT || 0) > 0 || (f.frozenT || 0) > 0;
+      const stOil = (f.oilT || 0) > 0;
+      const hasStatus = stBurn || stWet || stShock || stIce || stOil;
+      // 精英词缀常驻小标签：入场横幅只出现一次，玩家之后再遇上仍需要知道
+      // 该用穿甲/减速/范围去应对，标签把"要不要打、怎么打"提前摆出来。
+      const eliteAf = f.elite && f.affix ? CONFIG.fish.affixes[f.affix] : null;
+      if (!locked && !summoned && !slowed && !panicked && !eliteAf && !hasStatus) continue;
+      const px = f.x - cam.x, py = f.y - cam.y;
+      if (px < -70 || px > vw + 70 || py < -70 || py > vh + 70) continue;
+      const r = Math.max(11, f.radius * 1.9);
+      const pulse = 0.6 + 0.4 * Math.sin(t * 6 + (f.wobble || 0));
+      ctx.save();
+      if (summoned) {
+        // 母巢召唤：紫色细环 + 缓慢上浮的幽光点，避免与普通鱼的冷青眼混淆
+        ctx.globalAlpha = 0.34 + pulse * 0.18;
+        ctx.strokeStyle = '#c89aff';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 2; i++) {
+          const a = t * 1.1 + i * Math.PI;
+          ctx.globalAlpha = 0.3 + 0.2 * Math.sin(t * 3 + i);
+          ctx.fillStyle = '#d8bcff';
+          ctx.beginPath();
+          ctx.arc(px + Math.cos(a) * r * 0.7, py + Math.sin(a) * r * 0.7, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      if (locked) {
+        // 引信冻结：虚线冰环随波流转 + 中心雪花，压住河豚自身的红圈
+        ctx.globalAlpha = 0.55 * pulse;
+        ctx.strokeStyle = '#bfe8ff';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 5]);
+        ctx.lineDashOffset = -t * 20;
+        ctx.beginPath();
+        ctx.arc(px, py, r + 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 0.75 * pulse;
+        ctx.strokeStyle = '#eafcff';
+        ctx.lineWidth = 1.1;
+        // 雪花压在环顶，不盖住河豚本体
+        const cy = py - r - 5;
+        for (let i = 0; i < 3; i++) {
+          const a = t * 1.6 + i * (Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(px + Math.cos(a) * 3.4, cy + Math.sin(a) * 3.4);
+          ctx.lineTo(px - Math.cos(a) * 3.4, cy - Math.sin(a) * 3.4);
+          ctx.stroke();
+        }
+      }
+      // 减速（寒潮/冰封漩涡/进化水雷）：淡冰环，解决"鱼变慢了但不知道为什么"
+      if (slowed) {
+        ctx.globalAlpha = 0.16 + 0.06 * Math.sin(t * 3 + (f.wobble || 0));
+        ctx.strokeStyle = '#bfe8ff';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2.5, 4]);
+        ctx.beginPath();
+        ctx.arc(px, py, r + 2.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      // 受惊（号角/鲸歌/跳浪）：头顶「！」，读成"这条鱼在逃，不会撞我"
+      if (panicked && panicDrawn < 24) {
+        panicDrawn++;
+        ctx.globalAlpha = Math.min(1, f.scared / 0.5) * 0.7;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = 'rgba(24,14,4,0.7)';
+        ctx.lineWidth = 2.5;
+        ctx.strokeText('!', px, py - r - 7);
+        ctx.fillStyle = '#ffe9b0';
+        ctx.fillText('!', px, py - r - 7);
+      }
+      if (eliteAf) {
+        ctx.globalAlpha = 0.88;
+        ctx.font = 'bold 9px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const label = eliteAf.name;
+        const tw = Math.ceil(ctx.measureText(label).width) + 13;
+        const tx = px - tw / 2;
+        const ty = py - r - 21;
+        ctx.fillStyle = 'rgba(4,12,18,0.74)';
+        ctx.fillRect(tx, ty, tw, 12);
+        ctx.fillStyle = eliteAf.ring || '#ffd67a';
+        ctx.fillRect(tx, ty, 2, 12);
+        ctx.fillStyle = eliteAf.ring || '#ffd67a';
+        ctx.fillText(label, tx + 7, ty + 6.5);
+      }
+      // 状态图标：小方块 + 形状符号（火焰/水滴/闪电/冰晶/油滴），按获得顺序横排
+      if (hasStatus) {
+        const icons = [];
+        if (stBurn) icons.push('burn');
+        if (stWet) icons.push('wet');
+        if (stShock) icons.push('shock');
+        if (stIce) icons.push('ice');
+        if (stOil) icons.push('oil');
+        const iy = eliteAf ? py + r + 12 : py - r - 13;
+        this._drawStatusIcons(ctx, icons, px, iy, f);
+      }
+      ctx.restore();
+    }
+  }
+
+  // 状态图标：不用光晕，用可辨认的实体小图标（火焰三角/水滴/闪电/冰晶/油滴）
+  _drawStatusIcons(ctx, icons, cx, cy, f) {
+    const n = icons.length;
+    const gap = 2, s = 11;
+    const total = n * s + (n - 1) * gap;
+    let x = cx - total / 2;
+    const top = cy - s / 2;
+    for (const type of icons) {
+      ctx.save();
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = 'rgba(4,12,18,0.76)';
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x, top, s, s, 2.5) : ctx.rect(x, top, s, s);
+      ctx.fill();
+      const mx = x + s / 2, my = top + s / 2;
+      if (type === 'burn') {
+        ctx.fillStyle = '#ff8a4a';
+        ctx.beginPath();
+        ctx.moveTo(mx, my - 3.6);
+        ctx.quadraticCurveTo(mx + 3.2, my - 0.6, mx + 1.6, my + 2.8);
+        ctx.quadraticCurveTo(mx, my + 1.4, mx - 1.6, my + 2.8);
+        ctx.quadraticCurveTo(mx - 3.2, my - 0.6, mx, my - 3.6);
+        ctx.fill();
+        ctx.fillStyle = '#ffe0a0';
+        ctx.beginPath();
+        ctx.moveTo(mx, my - 1.2);
+        ctx.quadraticCurveTo(mx + 1.2, my + 0.4, mx, my + 2.2);
+        ctx.quadraticCurveTo(mx - 1.2, my + 0.4, mx, my - 1.2);
+        ctx.fill();
+      } else if (type === 'wet') {
+        ctx.fillStyle = '#7fd8ff';
+        ctx.beginPath();
+        ctx.moveTo(mx, my - 3.6);
+        ctx.quadraticCurveTo(mx + 3.2, my + 0.2, mx, my + 3.1);
+        ctx.quadraticCurveTo(mx - 3.2, my + 0.2, mx, my - 3.6);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.beginPath();
+        ctx.arc(mx - 0.8, my + 0.4, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (type === 'shock') {
+        ctx.fillStyle = '#ffe066';
+        ctx.beginPath();
+        ctx.moveTo(mx + 1.8, my - 3.8);
+        ctx.lineTo(mx - 2.2, my + 0.4);
+        ctx.lineTo(mx - 0.2, my + 0.4);
+        ctx.lineTo(mx - 1.8, my + 3.8);
+        ctx.lineTo(mx + 2.4, my - 0.6);
+        ctx.lineTo(mx + 0.4, my - 0.6);
+        ctx.closePath();
+        ctx.fill();
+      } else if (type === 'ice') {
+        ctx.strokeStyle = '#bfe8ff';
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < 3; i++) {
+          const a = i * (Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(mx - Math.cos(a) * 3.4, my - Math.sin(a) * 3.4);
+          ctx.lineTo(mx + Math.cos(a) * 3.4, my + Math.sin(a) * 3.4);
+          ctx.stroke();
+        }
+      } else if (type === 'oil') {
+        ctx.fillStyle = '#2a2238';
+        ctx.beginPath();
+        ctx.ellipse(mx, my + 0.6, 3.2, 2.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#a88ad8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(mx, my + 0.6, 3.2, 2.6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(160,200,230,0.65)';
+        ctx.beginPath();
+        ctx.arc(mx - 0.9, my - 0.2, 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      x += s + gap;
+    }
+  }
+
+  // 声呐浮标：给视野内鱼群 / 鲨鱼 / BOSS 套青色高亮环（信息类道具的可读呈现）
+  _renderSonar(ctx, cam) {
+    const t = this.sea.time;
+    const pulse = 0.6 + 0.4 * Math.sin(t * 4);
+    ctx.save();
+    ctx.strokeStyle = '#8fe8ff';
+    ctx.lineWidth = 1.4;
+    for (const f of this.fishSchool.fishes) {
+      if (f.dead) continue;
+      const px = f.x - cam.x, py = f.y - cam.y;
+      if (px < -60 || px > cam.viewW + 60 || py < -60 || py > cam.viewH + 60) continue;
+      ctx.globalAlpha = 0.10 + 0.16 * pulse;
+      ctx.beginPath();
+      ctx.arc(px, py, f.radius * 2.4 + 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // 鲨鱼：更大的威胁环
+    if (this.shark && this.shark.state !== 'idle') {
+      ctx.globalAlpha = 0.35 + 0.25 * pulse;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(this.shark.x - cam.x, this.shark.y - cam.y, 74, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // BOSS：外圈，提示"弱点在力竭窗口"
+    if (this.boss && this.boss.active && this.boss.state !== 'dead') {
+      ctx.globalAlpha = 0.22 + 0.18 * pulse;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(this.boss.x - cam.x, this.boss.y - cam.y, 130, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 漩涡：缓慢旋转的暗流向心，作为可读的地貌与决策点（含 2:00 渐入的新漩涡）
+  _renderVortex(ctx, cam) {
+    const t = this.sea.time;
+    const list = [this.mapGen.map.vortex, this.liveVortex, ...(this.tempVortices || [])];
+    for (const v of list) {
+      if (!v) continue;
+      const grow = v.grow === undefined ? 1 : v.grow;
+      if (grow <= 0.01) continue;
+      const x = v.x - cam.x, y = v.y - cam.y;
+      const r = v.r * grow;
+      if (x < -r || x > this.viewW + r || y < -r || y > this.viewH + r) continue;
+      const fire = v.combo === 'fire', ice = v.combo === 'ice';
+      const wind = v.combo === 'wind', tide = v.combo === 'tide';
+      const colA = fire ? '#ffb56a' : ice ? '#8fd8ff' : wind ? '#8fe8c8' : tide ? '#ffd98e' : '#7fd0c8';
+      const colB = fire ? '#c86a3a' : ice ? '#5aa8d4' : wind ? '#4fb8a0' : tide ? '#c8964a' : '#5aa8a4';
+      const q = this._fxTier === undefined ? 2 : this._fxTier;
+      ctx.save();
+      ctx.globalAlpha = grow;
+      ctx.translate(x, y);
+      // 外圈水色压暗：漩涡先"挖掉"一块水面，再在里面转
+      const dark = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.02);
+      dark.addColorStop(0, fire ? 'rgba(42,18,8,0.55)' : ice ? 'rgba(6,26,42,0.55)' : wind ? 'rgba(6,42,34,0.52)' : tide ? 'rgba(42,30,8,0.5)' : 'rgba(4,22,26,0.52)');
+      dark.addColorStop(0.62, fire ? 'rgba(42,18,8,0.30)' : ice ? 'rgba(6,26,42,0.3)' : wind ? 'rgba(6,42,34,0.28)' : 'rgba(4,22,26,0.28)');
+      dark.addColorStop(1, 'rgba(4,12,16,0)');
+      ctx.fillStyle = dark;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 螺旋臂：从外圈收向中心，旋转越快越接近中心（吸力感）
+      const arms = q === 0 ? 2 : q === 1 ? 3 : 4;
+      for (let i = 0; i < arms; i++) {
+        const a0 = t * (0.55 + i * 0.12) + (i / arms) * Math.PI * 2;
+        ctx.globalAlpha = (0.16 + (i % 2) * 0.05) * grow;
+        ctx.strokeStyle = i % 2 ? colB : colA;
+        ctx.lineWidth = 2.6 - i * 0.35;
+        ctx.beginPath();
+        for (let s = 0; s <= 10; s++) {
+          const f = s / 10;
+          const rr = r * (0.96 - f * 0.86);
+          const aa = a0 + f * 2.5;
+          if (s === 0) ctx.moveTo(Math.cos(aa) * rr, Math.sin(aa) * rr);
+          else ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr);
+        }
+        ctx.stroke();
+      }
+
+      // 原三层旋转弧保留：提供"水面被搅动"的厚度
+      for (let i = 0; i < 3; i++) {
+        const rr = r * (0.34 + i * 0.24);
+        ctx.globalAlpha = (0.10 - i * 0.018) * grow;
+        ctx.strokeStyle = i === 1 ? colA : colB;
+        ctx.lineWidth = 14 - i * 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, rr, t * (0.55 + i * 0.22), t * (0.55 + i * 0.22) + Math.PI * 1.4);
+        ctx.stroke();
+      }
+
+      // 内芯：越往中心越亮，读到"这里会被卷进去"
+      ctx.globalAlpha = 0.28 * grow;
+      ctx.fillStyle = fire ? '#2a1206' : ice ? '#061a2a' : wind ? '#062a22' : tide ? '#2a1e06' : '#04161a';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.34 * grow;
+      ctx.strokeStyle = colA;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.2, t * 1.9, t * 1.9 + Math.PI * 1.2);
+      ctx.stroke();
+
+      // 泡沫点：沿螺旋臂向内漂，漩涡的"吸力"由运动方向读出来
+      if (q > 0) {
+        const dots = q === 1 ? 5 : 10;
+        ctx.globalAlpha = 0.4 * grow;
+        ctx.fillStyle = '#e8fbf8';
+        for (let i = 0; i < dots; i++) {
+          const seed = (i * 0.618) % 1;
+          const ph = (t * 0.16 + seed) % 1;
+          const aa = t * (0.5 + (i % 3) * 0.08) + i * 2.1 + ph * 1.6;
+          const rr = r * (0.9 - ph * 0.72);
+          ctx.globalAlpha = (0.45 * (1 - ph) + 0.08) * grow;
+          ctx.beginPath();
+          ctx.arc(Math.cos(aa) * rr, Math.sin(aa) * rr * 0.92, 1.2 + (i % 3) * 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      // 外缘亮边：一圈断续的涌流，和普通水面分开
+      ctx.globalAlpha = (0.2 + 0.06 * Math.sin(t * 2 + r)) * grow;
+      ctx.strokeStyle = colA;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.99, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // 风暴缩圈（§7.4-3）：圈外压暗 + 青色圈边 + 雾墙/雨丝/环境闪电
+  _renderStorm(ctx, cam) {
+    const s = this.storm;
+    if (!s) return;
+    const time = this.sea.time;
+    const cx = s.cx - cam.x, cy = s.cy - cam.y;
+    const r = Math.max(1, this.stormRadius());
+    const fx = this._stormFx || { flash: 0, bolt: 0 };
+    const w = this.viewW, h = this.viewH;
+    ctx.save();
+
+    // 圈外压暗：能见度收缩到安全海域
+    ctx.beginPath();
+    ctx.rect(-40, -40, w + 80, h + 80);
+    ctx.arc(cx, cy, r, 0, Math.PI * 2, true);
+    ctx.fillStyle = 'rgba(2,7,11,0.56)';
+    ctx.fill('evenodd');
+
+    // 圈内边缘的雾影：三层递减，让边界有厚度而不是一条线
+    ctx.strokeStyle = '#0a1a20';
+    for (let i = 0; i < 3; i++) {
+      ctx.globalAlpha = 0.1 - i * 0.028;
+      ctx.lineWidth = 46 - i * 12;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 6 - i * 10, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 雾墙：外侧扩散两层 + 亮边，闪电时整体增亮
+    const pulse = 0.34 + Math.sin(time * 2.6) * 0.08 + (fx.flash || 0) * 0.5;
+    ctx.globalAlpha = 0.04;
+    ctx.strokeStyle = '#4f8e98';
+    ctx.lineWidth = 64;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 42, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 0.07;
+    ctx.strokeStyle = '#5fa6b0';
+    ctx.lineWidth = 34;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 14, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 0.13;
+    ctx.strokeStyle = '#8fd6e0';
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+    ctx.stroke();
+    // 断续亮边：能量沿墙流动，不再是完美一圈
+    ctx.globalAlpha = 0.22;
+    ctx.strokeStyle = '#bff4ff';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = Math.min(0.9, pulse);
+    ctx.lineWidth = 2.2;
+    for (let i = 0; i < 3; i++) {
+      const a0 = time * 0.18 + i * 2.1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, a0, a0 + 1.3);
+      ctx.stroke();
+    }
+
+    // 贴墙的雾带：断续弧段，既有厚度又不会变成一颗颗圆球
+    for (let i = 0; i < 12; i++) {
+      const a0 = time * 0.05 + i * 0.52;
+      const span = 0.3 + (i % 4) * 0.09;
+      const rr = r + Math.sin(time * 0.8 + i * 1.3) * 10;
+      ctx.globalAlpha = 0.055 + (i % 3) * 0.02;
+      ctx.strokeStyle = '#d7f3f6';
+      ctx.lineWidth = 10 + (i % 4) * 7;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rr, a0, a0 + span);
+      ctx.stroke();
+    }
+
+    // 浪涌白沫弧：surge 越高越明显（风暴前锋只升浪不缩圈时也有反馈）
+    const surgeK = Math.max(0, Math.min(1, (this.sea.surge - 1.08) / 0.5));
+    if (surgeK > 0.02) {
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 10; i++) {
+        const y = ((i * 83 + time * (16 + (i % 4) * 7)) % (h + 90)) - 45;
+        const x = ((i * 211 + time * 22) % (w + 220)) - 110;
+        const len = 60 + (i % 5) * 24;
+        ctx.globalAlpha = surgeK * (0.05 + (i % 3) * 0.022);
+        ctx.strokeStyle = '#d8f4f6';
+        ctx.lineWidth = 1.6 + (i % 3) * 0.7;
+        ctx.beginPath();
+        ctx.arc(x, y + 40, len, Math.PI * 1.14, Math.PI * 1.86);
+        ctx.stroke();
+      }
+    }
+
+    // 环境闪电：从雾墙向外劈出的锯齿 + 辉光重描
+    if (fx.bolt > 0) {
+      const k = Math.max(0, Math.min(1, fx.bolt / 0.42));
+      const a0 = fx.boltA || 0;
+      const dx = Math.cos(a0), dy = Math.sin(a0);
+      const nx = -dy, ny = dx;
+      let px = cx + dx * r;
+      let py = cy + dy * r;
+      const pts = [[px, py]];
+      const seed = fx.boltSeed || 1;
+      for (let i = 1; i <= 8; i++) {
+        const perp = (i % 2 ? 1 : -1) * (18 + Math.abs(Math.sin(seed + i * 1.7)) * 26);
+        px += dx * 24 + nx * perp;
+        py += dy * 24 + ny * perp;
+        pts.push([px, py]);
+      }
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.globalAlpha = k * 0.14;
+      ctx.strokeStyle = '#9fe8ff';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.globalAlpha = k * 0.9;
+      ctx.strokeStyle = '#eaffff';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      // 分叉：从第 4 段往侧后方再劈一小股
+      const bidx = 4;
+      ctx.globalAlpha = k * 0.5;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pts[bidx][0], pts[bidx][1]);
+      let bx = pts[bidx][0], by = pts[bidx][1];
+      for (let i = 0; i < 3; i++) {
+        bx += dx * 18 - nx * (i % 2 ? -22 : 18);
+        by += dy * 18 - ny * (i % 2 ? -22 : 18);
+        ctx.lineTo(bx, by);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = k * 0.5;
+      ctx.fillStyle = '#eaffff';
+      ctx.beginPath();
+      ctx.arc(pts[pts.length - 1][0], pts[pts.length - 1][1], 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 雨丝：屏幕空间斜向下，给风暴一点"天气"而不是纯滤镜
+    ctx.strokeStyle = '#a9dfe8';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 44; i++) {
+      const x = ((i * 157 + time * 120) % (w + 160)) - 80;
+      const y = ((i * 97 + time * 460) % (h + 100)) - 50;
+      const len = 12 + (i % 4) * 6;
+      ctx.globalAlpha = 0.07 + (i % 3) * 0.025;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + len * 0.35, y + len);
+      ctx.stroke();
+    }
+
+    // 全屏闪光：闪电瞬间照亮整片海域（压到几乎不可见，避免抢战斗读秒）
+    if (fx.flash > 0) {
+      ctx.globalAlpha = Math.min(0.04, fx.flash * 0.04);
+      ctx.fillStyle = '#cff2f8';
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    ctx.restore();
+  }
+
+  _drawItemNodes(ctx, cam) {
+    const t = this.sea.time;
+    for (const n of this.itemNodes || []) {
+      if (n.taken) continue;
+      // 雾带补给默认藏在浓雾里：靠近 / 灯塔 / 海鸟侦察才显形
+      if (n.fog && !this.players.some((p) => {
+        if (p.buffs.light > 0 || p.buffs.recon > 0) return true;
+        const dx = p.ship.x - n.x, dy = p.ship.y - n.y;
+        return dx * dx + dy * dy <= CONFIG.fog.reveal * CONFIG.fog.reveal;
+      })) continue;
+      const x = n.x - cam.x, y = n.y - cam.y;
+      if (x < -40 || x > this.viewW + 40 || y < -40 || y > this.viewH + 40) continue;
+      const col = ITEM_COLOR[n.kind] || '#ffb56a';
+      // 道具用卡面图标（船坞/升级卡同一套），缺图时退回彩色光点
+      const iconId = n.kind === 'light' ? 'lantern' : n.kind;
+      const icon = this.images && this.images.get(iconId);
+      const bob = Math.sin(t * 2.1 + n.x * 0.012) * 2.4;
+      const pulse = 0.94 + 0.06 * Math.sin(t * 2.6 + n.x * 0.03);
+      const sz = n.kind === 'ghost' ? 34 : 30;
+      ctx.save();
+      // 水面投影，压住"悬浮"的飘感
+      ctx.globalAlpha = 0.2;
+      ctx.fillStyle = '#02161b';
+      ctx.save();
+      ctx.translate(x, y + 13);
+      ctx.scale(1, 0.32);
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // 三层递减光晕（无硬边），远看是荧光而不是圆盘
+      ctx.fillStyle = col;
+      ctx.globalAlpha = 0.05;
+      ctx.beginPath();
+      ctx.arc(x, y + bob, 24 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.07;
+      ctx.beginPath();
+      ctx.arc(x, y + bob, 19 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.09;
+      ctx.beginPath();
+      ctx.arc(x, y + bob, 14, 0, Math.PI * 2);
+      ctx.fill();
+      if (icon) {
+        ctx.globalAlpha = 0.97;
+        ctx.drawImage(icon, x - sz / 2, y - sz / 2 + bob, sz, sz);
+      } else {
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(x, y + bob, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // 双段旋转弧：远看也知道是"可拾取"，不靠颜色单打独斗
+      ctx.globalAlpha = 0.42;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.3;
+      const rot = t * 1.35 + n.x * 0.02;
+      ctx.beginPath();
+      ctx.arc(x, y + bob, 14.5, rot, rot + 1.25);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y + bob, 14.5, rot + Math.PI, rot + Math.PI + 1.25);
+      ctx.stroke();
+      // 靠近时标出道具名：图标相近（修理/救生筏/侦察都是圆形光点）时，
+      // 先知道是什么再决定绕不绕路；距离越近越清晰。
+      let near = Infinity;
+      for (const p of this.players) {
+        if (p.wreck) continue;
+        near = Math.min(near, Math.hypot(p.ship.x - n.x, p.ship.y - n.y));
+      }
+      if (near < 170) {
+        const a = Math.min(1, (170 - near) / 70);
+        ctx.globalAlpha = a;
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const label = ITEM_NAME[n.kind] || '';
+        const tw = Math.ceil(ctx.measureText(label).width) + 10;
+        const ly = y + bob - 30;
+        ctx.fillStyle = 'rgba(4,12,18,0.72)';
+        ctx.fillRect(x - tw / 2, ly - 6, tw, 12);
+        ctx.fillStyle = col;
+        ctx.fillText(label, x, ly);
+      }
+      ctx.restore();
+    }
+  }
+
+  // 海鸟侦察：道具点/宝箱在世界里扩散金圈（时长见 config.items.reconTime）
+  _drawReconPulse(ctx, cam) {
+    const t = this.sea.time;
+    const marks = [];
+    for (const n of this.itemNodes || []) if (!n.taken) marks.push(n);
+    marks.push(this.mapGen.map.chest);
+    for (const n of marks) {
+      const x = n.x - cam.x, y = n.y - cam.y;
+      if (x < -60 || x > this.viewW + 60 || y < -60 || y > this.viewH + 60) continue;
+      const k = (t * 0.75 + (n.x + n.y) * 0.001) % 1;
+      ctx.save();
+      ctx.globalAlpha = (1 - k) * 0.5;
+      ctx.strokeStyle = '#ffe08a';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x, y, 16 + k * 44, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  _drawItems(ctx, w) {
+    const ic = CONFIG.items;
+    for (const s of this.itemSlots(w)) {
+      const p = this.players[s.playerId];
+      // 空道具栏没有可点的东西：不画空底盘，避免和构筑徽章混成一块“残留板”。
+      if (!p || !p.items.length) continue;
+      ctx.save();
+      const portrait = w < 520;
+      const titleSize = portrait ? 10 : 9;
+      const iconR = portrait ? 9.5 : 8.5;
+      // 道具槽标题：和上方构筑徽章分开，避免看成同一行
+      ctx.fillStyle = 'rgba(178,204,210,0.82)';
+      ctx.font = `bold ${titleSize}px sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.fillText('道具', s.x, s.y - 3);
+      ctx.fillStyle = 'rgba(6,16,22,0.8)';
+      ctx.fillRect(s.x, s.y, s.w, s.h);
+      ctx.strokeStyle = 'rgba(200,180,120,0.45)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
+      // 沉船后道具槽不可用：压暗并标「沉船」，避免仍像可点
+      if (p.wreck) {
+        ctx.globalAlpha = 0.6;
+        ctx.fillStyle = '#04101a';
+        ctx.fillRect(s.x, s.y, s.w, s.h);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#ff9a82';
+        ctx.font = `bold ${titleSize}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('沉 船', s.x + s.w / 2, s.y + 15);
+        ctx.restore();
+        continue;
+      }
+      // 竖屏两格之间加分隔线，两个槽不再糊成一整块。
+      if (s.detail) {
+        ctx.strokeStyle = 'rgba(200,180,120,0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(s.x + s.w / 2 + 0.5, s.y + 3);
+        ctx.lineTo(s.x + s.w / 2 + 0.5, s.y + s.h - 3);
+        ctx.stroke();
+      }
+      for (let i = 0; i < ic.maxCarry; i++) {
+        const kind = p.items[i];
+        const cx = s.x + 18 + i * 36;
+        const cy = s.y + 12;
+        if (!kind) {
+          ctx.globalAlpha = 0.42;
+          ctx.strokeStyle = '#a8c0c4';
+          ctx.beginPath();
+          ctx.arc(cx, cy, iconR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 0.55;
+          ctx.fillStyle = 'rgba(190,214,218,0.8)';
+          ctx.font = '8px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(s.detail ? '空' : '·', cx, s.detail ? s.y + 30 : cy);
+          ctx.textAlign = 'left';
+          ctx.globalAlpha = 1;
+          continue;
+        }
+        const spriteKey = kind === 'light' ? 'lantern' : kind;
+        const img = this.images.get(spriteKey);
+        const ir = iconR;
+        if (img) ctx.drawImage(img, cx - ir, cy - ir, ir * 2, ir * 2);
+        else {
+          ctx.fillStyle = ITEM_COLOR[kind] || '#ffb56a';
+          ctx.beginPath();
+          ctx.arc(cx, cy, ir - 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // 有道具：暖色细环，和空槽区分开
+        ctx.strokeStyle = 'rgba(255,214,140,0.4)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ir + 0.5, 0, Math.PI * 2);
+        ctx.stroke();
+        // 竖屏把道具名写进槽内：只画图标时两个小圆点分不清是什么。
+        if (s.detail) {
+          ctx.fillStyle = 'rgba(236,250,246,0.92)';
+          ctx.font = '8px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ITEM_NAME[kind] || kind, cx, s.y + 30);
+          ctx.textAlign = 'left';
+        }
+        // 落位闪光：图标飞入后点亮对应槽位
+        const fl = this._slotFlash;
+        if (fl && fl.playerId === s.playerId && fl.idx === i) {
+          const a = Math.max(0, fl.t / fl.max);
+          ctx.globalAlpha = a * 0.5;
+          ctx.fillStyle = '#ffe6a8';
+          ctx.beginPath();
+          ctx.arc(cx, s.y + 12, 11.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = a;
+          ctx.strokeStyle = '#fff2c8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, s.y + 12, 12 + (1 - a) * 7, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+      // 道具效果说明：槽里只有图标时玩家没法判断该先用哪件，这里给出名称 + 一句话效果，
+      // 满包时也直接回答"该用哪件腾位置"。数值与 config.items 对齐。
+      const held = p.items.slice(0, ic.maxCarry);
+      if (held.length && !s.detail) {
+        const lines = held.map((k) => `${ITEM_NAME[k] || k} · ${itemTip(k)}`.trim());
+        // 两件道具恰好是一对组合时，直接写出组合名与顺序要点（回答"该先放哪件"）
+        const comboKey = held.length === 2 ? [...held].sort().join('+') : '';
+        const comboName = (CONFIG.items.comboHint || {})[comboKey];
+        if (comboName) lines.push(`可组合 → ${comboName}${comboKey === 'raft+repair' ? '（先救生筏）' : ''}`);
+        ctx.font = '9px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        let tw = 0;
+        for (const ln of lines) tw = Math.max(tw, ctx.measureText(ln).width);
+        const bw = Math.min(196, Math.ceil(tw) + 12);
+        const bh = 6 + lines.length * 10;
+        // 双人 P2 的槽位贴右边缘：放右边会出屏，改放左侧
+        let bx = s.x + s.w + 8;
+        if (bx + bw > (w || this.viewW) - 4) bx = s.x - bw - 8;
+        const by = s.y - 1;
+        ctx.fillStyle = 'rgba(6,16,22,0.72)';
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = 'rgba(200,180,120,0.28)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+        for (let i = 0; i < lines.length; i++) {
+          ctx.fillStyle = comboName && i === lines.length - 1 ? '#ffd98e' : 'rgba(206,226,230,0.9)';
+          ctx.fillText(lines[i], bx + 6, by + 8 + i * 10);
+        }
+      }
+      // 幽灵帆：被动保命标记（不占槽位）
+      if (p.ghost) {
+        ctx.fillStyle = '#cfe0ff';
+        ctx.beginPath();
+        ctx.arc(s.x + s.w - 10, s.y + 8, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.4;
+        ctx.strokeStyle = '#cfe0ff';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(s.x + s.w - 10, s.y + 8, 6.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      // 道具栏已满：右上方「满」+ 暖红边框；靠近补给拾取不了时再叠一层脉动，
+      // 让"拾取没反应"变成可解释的状态，而不是以为出了 bug。
+      if (p.items.length >= ic.maxCarry) {
+        const bp = this._bagFullPulse;
+        const pulse = bp && bp.playerId === s.playerId ? Math.max(0, bp.t / bp.max) : 0;
+        ctx.strokeStyle = `rgba(255,138,106,${0.42 + pulse * 0.5})`;
+        ctx.lineWidth = 1.5 + pulse * 1.5;
+        ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
+        ctx.fillStyle = `rgba(255,166,132,${0.7 + pulse * 0.3})`;
+        ctx.font = 'bold 9px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('满', s.x + s.w - 3, s.y - 3);
+        ctx.textAlign = 'left';
+      }
+      // 组合窗口：刚用过一件道具后 4s 内可接第二件。用过的道具图标已经消失，
+      // 这里用琥珀进度条 + 「连携」标题把"窗口还开着"显性化，避免玩家根本不知道能连。
+      const combo = p._lastItem;
+      if (combo && combo.t > 0) {
+        const ck = Math.max(0, Math.min(1, combo.t / ic.comboWindow));
+        const breathe = 0.55 + 0.25 * Math.sin(this.sea.time * 5);
+        ctx.strokeStyle = `rgba(255,214,140,${(0.35 + breathe * 0.4).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
+        ctx.fillStyle = 'rgba(255,190,110,0.8)';
+        ctx.fillRect(s.x, s.y + s.h + 1, s.w * ck, 2);
+        ctx.fillStyle = 'rgba(255,214,140,0.95)';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('连携', s.x + 24, s.y - 3);
+      }
+      // 使用冷却（0.4s）：点击被忽略时给出明确原因，而不是像输入丢了
+      if (p.itemCd > 0) {
+        const cdk = Math.max(0, Math.min(1, p.itemCd / 0.4));
+        ctx.globalAlpha = 0.4;
+        ctx.fillStyle = '#04101a';
+        ctx.fillRect(s.x, s.y, s.w, s.h);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgba(190,220,225,0.7)';
+        ctx.fillRect(s.x, s.y + s.h - 2, s.w * (1 - cdk), 2);
+      }
+      // 冷却中点按：红边闪一下（0.25s），把"这次点击被判定为不可用"讲明白
+      if (p._itemDeny > 0) {
+        const dk = Math.max(0, Math.min(1, p._itemDeny / 0.25));
+        ctx.globalAlpha = 0.5 + dk * 0.45;
+        ctx.strokeStyle = '#ff9a82';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
+        ctx.globalAlpha = 1;
+      }
+      // 增益剩余时间：细条压在道具槽底部
+      if (p.buffs.sail > 0) {
+        ctx.fillStyle = '#8ec8ff';
+        ctx.fillRect(s.x, s.y + s.h - 2, s.w * (p.buffs.sail / ic.sailTime), 2);
+      }
+      if (p.buffs.powder > 0) {
+        ctx.fillStyle = '#ffb56a';
+        ctx.fillRect(s.x, s.y + s.h - 2, s.w * (p.buffs.powder / ic.powderTime), 2);
+      }
+      if (p.buffs.recon > 0) {
+        ctx.fillStyle = '#ffe08a';
+        ctx.fillRect(s.x, s.y + s.h - 4, s.w * (p.buffs.recon / ic.reconTime), 2);
+      }
+      if (p.buffs.light > 0) {
+        ctx.fillStyle = '#ffe9b0';
+        ctx.fillRect(s.x, s.y + s.h - 6, s.w * (p.buffs.light / ic.lightTime), 2);
+      }
+      if (p.buffs.cloak > 0) {
+        ctx.fillStyle = '#8fd8a8';
+        ctx.fillRect(s.x, s.y + s.h - 8, s.w * (p.buffs.cloak / ic.cloakTime), 2);
+      }
+      ctx.restore();
+    }
+  }
+
+  // 局内船体成长：等级或破浪龙骨到线就升一阶；每跨一阶给一次横幅 + 船体局部亮起
+  _updateShipStage(p) {
+    const g = CONFIG.ship.growth;
+    if (!g || !p || !p.ship || p.wreck || p.ship.hp <= 0) return;
+    const lv = p.level || 1;
+    const keel = (p.weapons && p.weapons.keel) || 0;
+    let want = 1;
+    for (let s = 2; s <= g.maxStage; s++) {
+      if (lv >= g.level[s - 1] || keel >= g.keel[s - 1]) want = s;
+    }
+    while (p.ship.stage < want) {
+      const next = p.ship.stage + 1;
+      if (!p.ship.setStage(next)) break;
+      const text = g.banner[next];
+      if (text) this._queueStageBanner(text);
+      if (this.camera) this.camera.addShake(3);
+    }
+  }
+
+  // 升级三选一打开时先排队，关闭后再播，避免横幅被面板遮住/计时耗光
+  _queueStageBanner(text) {
+    if (this.levelup && this.levelup.active) {
+      (this._stageBannerQueue || (this._stageBannerQueue = [])).push(text);
+    } else {
+      this.hud.onEvent({ type: 'banner', text, color: CONFIG.ship.growth.bannerColor });
+    }
+  }
+
+  _flushStageBanners() {
+    const q = this._stageBannerQueue;
+    if (!q || !q.length || (this.levelup && this.levelup.active)) return;
+    const text = q.shift();
+    if (text) this.hud.onEvent({ type: 'banner', text, color: CONFIG.ship.growth.bannerColor });
+  }
+
+  // 等级需求：以 CONFIG 的 xpBase/xpGrowth 为底，只在前 3 级乘早鸟折扣。
+  // 这样 config 那条线调经验曲线时仍然生效，不会被我们的表覆盖。
+  _xpForLevel(level) {
+    const g = CONFIG.progression;
+    const base = g.xpBase * Math.pow(g.xpGrowth, level - 1);
+    const em = (FEEL.growth.earlyLevelMul || [])[level - 1];
+    return Math.round(base * (em || 1));
+  }
+
+  _gainXp(player, amount) {
+    const g = CONFIG.progression;
+    player.xp += amount;
+    let ups = 0;
+    while (player.xp >= player.nextXp && player.level < g.maxLevel) {
+      player.xp -= player.nextXp;
+      player.level++;
+      // 属性点面板未接入：不再发点，避免“永远花不掉”的空承诺
+      player.nextXp = this._xpForLevel(player.level);
+      ups++;
+    }
+    if (player.level >= g.maxLevel) player.xp = Math.min(player.xp, player.nextXp);
+    player.pendingLevels += ups * (CONFIG.progression.picksPerLevel || 1);
+    // 记升级时间点：失败结算用“每级平均耗时 × 还差几级”估算差几秒进化
+    if (ups > 0 && this.director) {
+      (this._levelMarks || (this._levelMarks = [])).push({ t: this.director.time, lv: player.level });
+    }
+  }
+
+  // 击杀掉落：按鱼种给经验值，掉在死亡点附近
+  _dropXp(e) {
+    const c = CONFIG.progression.orb;
+    const value = Math.max(1, e.xp || CONFIG.progression.killXp);
+    if (this.xpOrbs.length >= c.max) {
+      // 上限保护：并入最近一颗，避免场上无限堆积
+      let near = null, bd = Infinity;
+      for (const o of this.xpOrbs) {
+        const d = (o.x - e.x) ** 2 + (o.y - e.y) ** 2;
+        if (d < bd) { bd = d; near = o; }
+      }
+      if (near) near.value = Math.min(c.capMerge, near.value + value);
+      return;
+    }
+    this.xpOrbs.push({
+      x: e.x + (lrand() - 0.5) * 14,
+      y: e.y + (lrand() - 0.5) * 14,
+      value,
+      t: c.life,
+      phase: lrand() * 6.28,
+    });
+  }
+
+  _updateOrbs(dt) {
+    const c = CONFIG.progression.orb;
+    for (let i = this.xpOrbs.length - 1; i >= 0; i--) {
+      const o = this.xpOrbs[i];
+      o.t -= dt;
+      o.phase += dt * 4;
+      if (o.t <= 0) { this.xpOrbs.splice(i, 1); continue; }
+      // 截图调试：冻结吸附（只影响预览，不影响正常对局）
+      if (this._orbFreeze) continue;
+
+      // 吸附最近的可行动玩家；进入拾取半径才算真正捡到
+      o.px = o.x;
+      o.py = o.y;
+      o.pull = 0;
+      let best = null, bd = c.magnetRadius * c.magnetRadius;
+      for (const p of this.players) {
+        if (p.wreck || p.ship.hp <= 0) continue;
+        const dx = p.ship.x - o.x, dy = p.ship.y - o.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bd) { bd = d2; best = p; }
+      }
+      if (!best) continue;
+      o.pull = 1;
+      const dx = best.ship.x - o.x, dy = best.ship.y - o.y;
+      const d = Math.sqrt(bd) || 1;
+      const sp = c.magnetSpeed * (1.2 - Math.min(1, d / c.magnetRadius) * 0.6);
+      o.x += (dx / d) * sp * dt;
+      o.y += (dy / d) * sp * dt;
+      if (d <= c.pickupRadius) {
+        this._gainXp(best, o.value);
+        this.events.push({ type: 'xp', x: o.x, y: o.y, value: o.value, playerId: best.id });
+        this.xpOrbs.splice(i, 1);
+      }
+    }
+  }
+
+  // 深海荧光：小光点 + 外晕，末段闪烁提示消失；被吸向船时拖尾
+  _renderOrbs(ctx, cam) {
+    for (const o of this.xpOrbs) {
+      const x = o.x - cam.x, y = o.y - cam.y;
+      if (x < -30 || x > this.viewW + 30 || y < -30 || y > this.viewH + 30) continue;
+      const fade = o.t < 3 ? 0.35 + 0.65 * Math.abs(Math.sin(o.t * 9)) : 1;
+      const spr = 1 + Math.sin(o.phase) * 0.16;
+      const big = Math.min(1.7, 1 + (o.value - 1) * 0.12);
+      const gold = o.value > 1;
+      ctx.save();
+      // 磁吸拖尾：旧位置到当前位置之间留两颗渐隐光点
+      if (o.pull && o.px !== undefined) {
+        const dx = o.px - o.x, dy = o.py - o.y;
+        const len = Math.hypot(dx, dy);
+        if (len > 1.5) {
+          for (let k = 1; k <= 2; k++) {
+            const px = x + dx * (k / 2.4), py = y + dy * (k / 2.4);
+            ctx.globalAlpha = (0.22 * fade) / k;
+            ctx.fillStyle = gold ? '#ffe6a8' : '#9ff5de';
+            ctx.beginPath();
+            ctx.arc(px, py, (3.2 / k) * big, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      ctx.globalAlpha = 0.16 * fade;
+      ctx.fillStyle = '#7fe8cf';
+      ctx.beginPath();
+      ctx.arc(x, y, 12 * spr * big, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.12 * fade;
+      ctx.fillStyle = gold ? '#ffd88a' : '#7fe8cf';
+      ctx.beginPath();
+      ctx.arc(x, y, 7.5 * big, 0, Math.PI * 2);
+      ctx.fill();
+      if (gold) {
+        ctx.globalAlpha = 0.5 * fade;
+        ctx.strokeStyle = '#ffe6a8';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(x, y, 7.5 * big, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 0.95 * fade;
+      ctx.fillStyle = gold ? '#ffe6a8' : '#c8fff0';
+      ctx.beginPath();
+      ctx.arc(x, y, 4.2 * big, 0, Math.PI * 2);
+      ctx.fill();
+      // 高光点：让光球有体积而不是纯色圆
+      ctx.globalAlpha = 0.8 * fade;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x - 1.1 * big, y - 1.1 * big, 1.5 * big, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  hudExtra(player) {
+    return {
+      level: player.level,
+      images: this.images,
+      xp: player.xp,
+      nextXp: player.nextXp,
+      phase: this.director.phase.name,
+      storm: !!this.storm,
+      weapons: player.weapons,
+      evolved: this._evolvedCount(player) > 0,
+      kills: this.director.totalKills,
+      evacuating: this.evacuating,
+      remain: Math.max(0, CONFIG.run.duration - this.director.time),
+      finished: this.finished,
+      wreck: !!player.wreck,
+      riding: !!player.ship.riding,
+      rideBoost: CONFIG.sea.rideBoost,
+      jump: {
+        charge: player.ship.jumpCharge || 0,
+        airborne: player.ship.airborne || 0,
+      },
+      fog: !!player.ship.inFog,
+      wave: Math.round((this.sea.surge || 1) * 100),
+      squadPlan: this._squadPlan || [],
+      // §8.1 信息/生存道具的 HUD 状态 + BOSS/鲨鱼探针（小地图高亮用）
+      recon: player.buffs.recon > 0,
+      light: player.buffs.light > 0,
+      cloak: player.buffs.cloak > 0,
+      // 新道具常驻 buff 条：救生筏（回血）/ 声呐浮标（探鱼）
+      buffs: { raft: player.buffs.raft || 0, sonar: player.buffs.sonar || 0 },
+      shark: { x: this.shark.x, y: this.shark.y },
+      // 主动大招：HUD 只读冷却，施放由 game._castSkill 结算（字段与 hud.js ULTIMATE 对齐）
+      skill: player.skill,
+      boss: this.boss && this.boss.active
+        ? { hp: Math.round(this.boss.hp), maxHp: this.boss.maxHp, state: this.boss.state, enraged: !!this.boss.enraged, name: this.boss.name, type: this.boss.type }
+        : null,
+    };
+  }
+
+  _sharkTarget(alive) {
+    // 海藻斗篷：隐身船不进入鲨鱼候选（已有的锁定目标也会因隐身而失效）
+    const list = alive.filter((s) => !s.cloaked);
+    if (!list.length) return null;
+    const locked = list.find((s) => s.playerId === this.shark.targetId);
+    if (locked) return locked;
+    return list[Math.floor(this.shark.rand() * list.length)];
+  }
+
+  _updateWakes(dt) {
+    this._wakeAcc += dt;
+    for (const p of this.players) {
+      const s = p.ship;
+      if (p.wreck || s.hp <= 0) continue;
+      if (s.speedNorm > 0.2 && this._wakeAcc >= CONFIG.ship.wakeRate) {
+        const backA = s.angle + Math.PI;
+        const p = this._takeWake();
+        p.x = s.x + Math.cos(backA) * CONFIG.ship.hullLength * 0.4 + (Math.random() - 0.5) * 10;
+        p.y = s.y + Math.sin(backA) * CONFIG.ship.hullLength * 0.4 + (Math.random() - 0.5) * 10;
+        p.vx = 0; p.vy = 0; p.bow = false;
+        p.r = 3 + Math.random() * 4 * s.speedNorm;
+        p.t = 0.9;
+        this.wakeParticles.push(p);
+      }
+      // 船头劈浪：高速时船头两侧飞溅白沫
+      if (s.speedNorm > 0.35) {
+        const bowX = s.x + Math.cos(s.angle) * CONFIG.ship.hullLength * 0.45;
+        const bowY = s.y + Math.sin(s.angle) * CONFIG.ship.hullLength * 0.45;
+        for (const side of [-1, 1]) {
+          const a = s.angle + side * 1.15;
+          const p = this._takeWake();
+          p.x = bowX; p.y = bowY;
+          p.vx = Math.cos(a) * 52 * s.speedNorm;
+          p.vy = Math.sin(a) * 52 * s.speedNorm;
+          p.r = 2.2 + Math.random() * 2.4;
+          p.t = 0.5;
+          p.bow = true;
+          this.wakeParticles.push(p);
+        }
+      }
+    }
+    if (this._wakeAcc >= CONFIG.ship.wakeRate) this._wakeAcc = 0;
+    for (let i = this.wakeParticles.length - 1; i >= 0; i--) {
+      const p = this.wakeParticles[i];
+      p.t -= dt;
+      p.r += dt * 10;
+      if (p.vx) { p.x += p.vx * dt; p.y += p.vy * dt; }
+      if (p.t <= 0) {
+        this.wakeParticles.splice(i, 1);
+        if (this._wakePool.length < 256) this._wakePool.push(p);
+      }
+    }
+  }
+
+  _takeWake() {
+    if (this.wakeParticles.length >= this._maxWakes) {
+      const old = this.wakeParticles.shift();
+      if (this._wakePool.length < 256) this._wakePool.push(old);
+    }
+    return this._wakePool.pop() || {};
+  }
+
+  start() {
+    this.running = true;
+    // __PROBE__
+    const __work = [], __interval = [];
+    let __prevTs = 0, __saved = false;
+    const loop = (ts) => {
+      if (!this.running) return;
+      const __w0 = performance.now();
+      // 切后台：不推进、不渲染，回前台重新计时（避免 dt 跳变与后台耗电）
+      if (this._hidden) {
+        this.lastTs = 0;
+        requestAnimationFrame(loop);
+        return;
+      }
+      const dt = this.lastTs ? Math.min((ts - this.lastTs) / 1000, 0.05) : 0.016;
+      this.lastTs = ts;
+      // 兜底：个别容器不派发 resize/旋转事件，每 1s 校正一次整窗尺寸
+      this._vpT = (this._vpT || 0) + dt;
+      if (this._vpT >= 1) {
+        this._vpT = 0;
+        try { this._resizeViewport(); } catch (e) { /* ignore */ }
+      }
+      // 世界层还在烘焙：每帧只给 8ms 预算，剩余时间留给菜单/遮罩继续出帧
+      if (!this._worldReady) this._pumpBake(5);
+      try {
+        const prof = this._prof;
+        if (prof.on) {
+          const now = performance.now();
+          prof._frameStart = now;
+          prof._last = now;
+          prof.acc = {};
+        }
+        this.update(dt);
+        if (prof.on) {
+          prof.tUpdate = performance.now() - prof._frameStart;
+          prof._last = performance.now();
+        }
+        this.render();
+        if (prof.on) {
+          // render 内部的 _profMark 会推进 _last，这里必须从整帧起点计算总时长
+          prof.tFrame = performance.now() - prof._frameStart;
+          prof.tRender = Math.max(0, prof.tFrame - prof.tUpdate);
+          this._profEnd();
+        }
+      } catch (err) {
+        // 诊断：把异常画到屏幕上（console 在本环境不可靠）
+        this._drawFatal(err);
+        this.running = false;
+        return;
+      }
+      // __PROBE__
+      if (!this._worldReady) {
+        __work.push(+(performance.now() - __w0).toFixed(2));
+        if (__prevTs) __interval.push(+(ts - __prevTs).toFixed(2));
+        __prevTs = ts;
+      } else if (!__saved) {
+        __saved = true;
+        try {
+          tt.setStorageSync('__frames_half', JSON.stringify({
+            work: __work, interval: __interval,
+            dpr: this.dpr, renderScale: this.renderScale, viewW: this.viewW, viewH: this.viewH,
+          }));
+        } catch (e) { /* ignore */ }
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    // 菜单首帧出图后再烘焙世界层：首屏不再等海床/水面贴图（首帧 ~0.6s，此前 ~3.6s）
+    requestAnimationFrame(() => setTimeout(() => this._ensureWorld(), 0));
+  }
+
+  _drawFatal(err) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = 'rgba(20,0,0,0.92)';
+    ctx.fillRect(0, 0, this.viewW, 150);
+    ctx.fillStyle = '#ff8a7a';
+    ctx.font = 'bold 16px monospace';
+    ctx.textAlign = 'left';
+    const msg = String(err && err.message || err);
+    ctx.fillText('FATAL: ' + msg.slice(0, 90), 12, 28);
+    const stack = String(err && err.stack || '').split('\n').slice(0, 5);
+    ctx.font = '12px monospace';
+    ctx.fillStyle = '#ffc0b0';
+    stack.forEach((line, i) => {
+      ctx.fillText(line.slice(0, 120), 12, 52 + i * 18);
+    });
+    ctx.restore();
+  }
+
+  update(dt) {
+    // 世界层还没烘焙完：只更新菜单，避免访问 this.sea/this.camera
+    if (!this._worldReady) { if (this.menu) this.menu.update(dt); return; }
+    // 命中顿帧：中/重档命中后冻结世界一瞬。联机不冻结，避免本地时钟与权威快照错位。
+    if (this.scene === 'game' && this.hitstop > 0 && !this.online) {
+      this.hitstop = Math.max(0, this.hitstop - dt);
+      this._lightStopCd = Math.max(0, (this._lightStopCd || 0) - dt);
+      // 顿帧只冻结世界：特效、伤害数字、镜头余震继续走，命中音在事件帧已经排进 WebAudio
+      if (this.vfx) this.vfx.update(dt);
+      if (this.fx) this.fx.update(dt);
+      if (this.postfx) this.postfx.update(dt);
+      if (this.hud) this.hud.update(dt * 0.6);
+      if (this.camera) this.camera.update(dt * 0.35);
+      return;
+    }
+    this._lightStopCd = Math.max(0, (this._lightStopCd || 0) - dt);
+    this.sea.update(dt);
+    if (this.postfx) this.postfx.update(dt);
+    this._profMark('sea');
+    // 性能分级（路线图 §4）：连续 2 秒平均低于 ~45fps 时自动降一档海面细节
+    this._perfT = (this._perfT || 0) + dt;
+    this._perfN = (this._perfN || 0) + 1;
+    if (this._perfT >= 2) {
+      const avg = this._perfT / Math.max(1, this._perfN);
+      if (this.scene === 'play' && !this._lowQuality && avg > 0.022 && this.director.time > 5) {
+        this._lowQuality = true;
+        this._fxTier = 0;
+        if (this.seaGL) this.seaGL.setLowQuality(true);
+        if (this.postfx) this.postfx.setTier('low');
+        if (this.vfx) this.vfx.setQuality(0);
+        this.hud.onEvent({ type: 'banner', text: '性能自动降级 · 海面细节降低', color: '#9fe8ff' });
+      }
+      this._perfT = 0;
+      this._perfN = 0;
+    }
+
+    // ── 主菜单：只跑海面/水下生物 + 镜头缓慢漂移
+    if (this.scene === 'menu') {
+      this.menu.update(dt);
+      // 大厅「等待 → 对局中」自动进局（转场更连贯，不用再点一次）
+      if (this.menu.pendingOnlineStart) {
+        this.menu.pendingOnlineStart = false;
+        this.startOnline();
+        return;
+      }
+      this.sea.setSurge(1, dt);
+      // 镜头停在出生点附近的浅海（水色更亮，能看见海面质感），缓慢漂移
+      const sp = this.mapGen.map.spawns[0];
+      const t = this.sea.time;
+      this.camera.x = sp.x - this.viewW / 2 + Math.sin(t * 0.07) * 170;
+      this.camera.y = sp.y - this.viewH / 2 + Math.cos(t * 0.05) * 110;
+      this.camera._clamp();
+      this.seaLife.update(dt, { x: -99999, y: -99999 });
+      this._updateGulls(dt);
+      this.sound.setTheme('menu');
+      this.sound.update(dt, { storm: 0.08, scene: 'menu' });
+      return;
+    }
+
+    // ── 撤离结算：背后海面继续呼吸，世界静止
+    if (this.scene === 'result') {
+      // 客机结算页等待房主重开：room-rematched 到达后直接进新局
+      if (this.menu.pendingOnlineStart) {
+        this.menu.pendingOnlineStart = false;
+        this._settleRun();
+        this.startOnline();
+        return;
+      }
+      this.sea.update(dt);
+      // 沉船演出在结算页背后继续播：气泡上浮 / 碎木散开 / 船体下潜淡出
+      this.vfx.update(dt);
+      if (this.postfx) this.postfx.update(dt);
+      this.seaLife.update(dt * 0.4, this.ship);
+      this.camera.update(dt);
+      this.result.update(dt);
+      this.hud.update(dt);
+      this._updateSfxQueue(dt);
+      this._pollResultNotice();
+      this.sound.setTheme('result');
+      this.sound.update(dt, { storm: 0.1, scene: 'result', win: !!(this._pending && this._pending.win) });
+      return;
+    }
+
+    // 进局淡入 0.36s，与 panels 的 MOTION.page 同一档节奏（原 0.45s 偏拖）
+    if (this.fade > 0) this.fade = Math.max(0, this.fade - dt * 2.8);
+
+    // 升级选择期间暂停世界（只保留海面呼吸）
+    if (this.levelup && this.levelup.active) {
+      this.levelup.update(dt);
+      this.seaLife.update(dt * 0.3, this.ship);
+      this.sound.update(dt, { storm: 0.18, scene: 'levelup' });
+      return;
+    }
+    // 升阶横幅在三选一关闭后才播（避免被面板遮住、计时耗光）
+    this._flushStageBanners();
+
+    // 进化慢动作（§5.4 清屏/进化瞬间，时长见 config.evolution.slowmo）
+    if (this.slowmo > 0) {
+      this.slowmo = Math.max(0, this.slowmo - dt);
+      dt *= 0.25;
+    }
+
+    this.director.update(dt);
+    this._updatePacing();
+    this.telemetry.runTime = this.director.time; // 崩溃/事件自动带局内时间
+    const phase = this.director.phase;
+    // §6.2 浪三档绑节奏曲线：平静→起伏→风暴巨浪，浪推/横摇/泡沫跟着压力走
+    // 风暴前锋期给浪档兜底：2:10 起海面明显变险，2:40 缩圈时再升到 2.1
+    let waveTarget = phase.wave === undefined ? 1 : phase.wave;
+    if (this.stormFrontFired && !this.stormFired) {
+      waveTarget = Math.max(waveTarget, CONFIG.run.stormFrontSurge);
+    }
+    this.sea.setSurge(waveTarget, dt);
+
+    // 2:50 进入撤离倒计时（§5.3 收尾钩）
+    if (!this.finished && this.director.time >= CONFIG.run.evacuateAt) {
+      this.evacuating = true;
+    }
+    this._updateEvacAudio();
+    if (!this.online) this._updateMapEvents(dt);
+    this._updateRunTips();
+
+    // 主动大招冷却（发售路线图 §0）：暂停/升级期间不扣，避免读条与暂停画面打架
+    for (const p of this.players) {
+      if (!p.skill) continue;
+      p.skill.cd = Math.max(0, p.skill.cd - dt);
+      p.skill.castT = Math.max(0, p.skill.castT - dt);
+    }
+
+    // 环境音：风暴圈出现后逐步压暗，BOSS 上场再叠一层低频压迫
+    const stormK = this.storm
+      ? 0.55 + Math.min(1, this.storm.t / 12) * 0.45
+      : Math.min(0.5, this.director.time / 150);
+    // 动态混音四输入：怪物密度、剩余船体、BOSS 在场/残血、局内时间
+    const bossOn = !!(this.boss && this.boss.active);
+    const aliveFish = this.fishSchool ? this.fishSchool.aliveCount : 0;
+    // 用整局最大预算归一化，而不是当前阶段上限：否则开局 12/12 会被读成"满压力"
+    const maxCap = (CONFIG.pressure[CONFIG.pressure.length - 1] || {}).cap || 40;
+    const density = Math.min(1, aliveFish / Math.max(1, maxCap));
+    let hpRatio = 1;
+    for (const p of this.players) {
+      if (p.wreck || p.ship.hp <= 0) continue;
+      hpRatio = Math.min(hpRatio, p.ship.hp / Math.max(1, p.ship.maxHp));
+    }
+    this.sound.setTheme(bossOn ? 'boss' : 'game');
+    this.sound.update(dt, {
+      storm: stormK, scene: 'game', t: this.director.time,
+      density, hp: hpRatio, boss: bossOn,
+      bossHp: this.boss && this.boss.maxHp ? this.boss.hp / this.boss.maxHp : 1,
+    });
+
+    this.mode.beforeUpdate(dt, this);
+    this._updateItems(dt);
+    this._updateOrbs(dt);
+    for (const p of this.players) {
+      if (p.wreck || p.ship.hp <= 0) continue;
+      // 操作轴：冲刺位移写进 Ship，蓄力期间降低航速（风险）；不蓄力时倍率为 1，不影响既有平衡
+      if (p.actions) p.actions.update(dt, this, p);
+      const spd = p.speedMul * (p.buffs.sail > 0 ? 1 + CONFIG.items.sailSpeed : 1)
+        * (p.actions ? p.actions.speedMul() : 1);
+      p.ship.update(dt, this.input.channel(p.id), this.sea, this.mapGen.map, spd);
+      // 联机：武器由主机 PvpSim 的 arsenal 统一结算，本地不再跑假弹道
+      if (!this.online) {
+        p.cannon.update(dt, this.fishSchool.fishes, this.events);
+        p.lightning.update(dt, this.fishSchool.fishes, this.events, this.fishSchool.fishes);
+        p.dolphin.update(dt, this.fishSchool.fishes, this.events);
+        p.whirlpool.update(dt, this.fishSchool.fishes, this.events);
+        p.charge.update(dt, this.fishSchool.fishes, this.events);
+        p.frost.update(dt, this.fishSchool.fishes, this.events);
+        p.tentacle.update(dt, this.fishSchool.fishes, this.events);
+        p.mine.update(dt, this.fishSchool.fishes, this.events);
+        p.beacon.update(dt, this.fishSchool.fishes, this.events);
+        p.ballista.update(dt, this.fishSchool.fishes, this.events);
+        p.whalesong.update(dt, this.fishSchool.fishes, this.events);
+      }
+      // 局内成长：等级/破浪龙骨到线 → 升阶（外观 + 碰撞半径 + 横幅反馈）
+      this._updateShipStage(p);
+    }
+    this.fx.update(dt);
+    this.vfx.update(dt);
+
+    // 跳浪落地：范围伤害 + 震飞鱼群（§6.2 落怪堆高光）
+    this._updateJumpLandings(dt);
+    this._profMark('entity');
+
+    const alive = this.players.filter((p) => !p.wreck && p.ship.hp > 0).map((p) => p.ship);
+    for (const p of this.players) p.ship.ramLevel = p.weapons.ram || 0;
+    const phaseParams = this.mode.tunePhase(phase);
+    phaseParams.stage = Math.max(0, CONFIG.pressure.indexOf(phase));
+    this.fishSchool.update(dt, alive, this.camera, this.camera.viewW, this.camera.viewH, this.events, phaseParams);
+    // 灯笼在鱼群移动后拉拽，聚怪才读得出来
+    for (const p of this.players) {
+      if (!p.wreck && p.ship.hp > 0) p.lantern.update(dt, this.fishSchool.fishes, this.events);
+    }
+    // 状态协同结算：燃烧跳伤 / 湿身导电 / 冻结 / 油污区（在鱼群移动后，世界坐标已更新）
+    statusSystem.update(dt, this.fishSchool.fishes, this.events);
+    const sharkTarget = this._sharkTarget(alive);
+    if (sharkTarget) this.shark.update(dt, sharkTarget, this.events, phaseParams.stage);
+    if (this.shark.pendingShake > 0) {
+      this.camera.addShake(this.shark.pendingShake);
+      this.shark.pendingShake = 0;
+    }
+
+    // 第六步收尾勾：2:50 深海巨兽在安全圈中心上涌
+    if (this.boss && !this._bossWarned && this.director.time >= CONFIG.boss.at - 8) {
+      this._bossWarned = true;
+      // 登场前 8 秒的"水下闷响"：给一记低频预告，让玩家有时间收拢；正式登场仍由 bossRise 发声
+      if (this.sound) this.sound.play('bossSummon');
+      // 触觉预警：与闷响同一帧给一次中等短震（设置可关，无 tt 环境自动跳过）
+      if (this.settings.vibrate) this.platform.vibrate('medium');
+      // 新手局额外给出“可以不打”的退路：撤离只看撑到 3:00，不要求击杀 BOSS
+      const runAway = this.onboarding && this.onboarding.novice ? ' · 打不过就绕圈跑，撑到 3:00 撤离' : '';
+      this.hud.onEvent({ type: 'banner', text: `水下传来闷响 · ${this.boss.bossName}正在上涌${runAway}`, color: '#ffb48a', long: true });
+    }
+    if (this.boss) {
+      const anchor = this.storm
+        ? { x: this.storm.cx, y: this.storm.cy }
+        : { x: this.mapGen.map.center.x, y: this.mapGen.map.center.y };
+      // 联机 PvP 2.0：BOSS 由主机 PvpSim 单独生成/同步，本地不再刷第二只
+      if (!this.online) this.boss.update(dt, alive, this.events, this.director.time, anchor);
+      if (this.boss.pendingShake > 0) {
+        this.camera.addShake(this.boss.pendingShake);
+        this.boss.pendingShake = 0;
+      }
+      this._updateBossBarAudio();
+    }
+
+    const cameraTarget = this.mode.cameraTarget(this);
+    this.seaLife.update(dt, cameraTarget);
+    // 逐图机制：冰漂移/碎冰、渔屋燃烧、残骸挡弹与打捞、裂谷吸力与落石
+    // 放在鱼群/炮弹更新之后，机制对当帧位置生效；事件随后统一结算
+    updateBiome(this, dt);
+    // 局内随机事件：到点浮出、停留交互、风暴眼持续结算（不暂停、不弹窗）
+    if (this.runEvents) this.runEvents.update(dt, this);
+    this._updateGulls(dt);
+    this.camera.update(dt);
+    this.camera.follow(dt, cameraTarget);
+    this._updateCine(dt);
+
+    // 船尾迹与船头白沫（两艘船共用同一粒子系统）
+    this._updateWakes(dt);
+    this._profMark('ai');
+
+    // 事件 → 团队击杀 / 玩家个人经验与死因
+    for (const e of this.events) {
+      const p = this.players[e.playerId ?? 0] || this.players[0];
+      // DPS 曲线：按 10s 桶累计玩家造成的伤害（结算页画折线，不参与任何战斗结算）
+      if ((e.type === 'hit' || e.type === 'kill') && e.damage > 0 && this._dpsBuckets) {
+        const bi = Math.max(0, Math.min(this._dpsBuckets.length - 1, Math.floor(this.director.time / 10)));
+        this._dpsBuckets[bi] += e.damage;
+      }
+      if (e.type === 'kill') {
+        this.director.totalKills++;
+        p.kills++;
+        // 不再原地加经验：怪死在哪儿，荧光就掉在哪儿，玩家要去捡
+        this._dropXp(e);
+        // §8.3 精英鱼：30% 掉落一件随机道具；击杀给震屏反馈（§5.4）
+        if (e.kind === 'elite') {
+          this._eliteKill(e);
+          if (lrand() < 0.3) this._dropEliteLoot(e.x, e.y);
+        }
+        this._applyHitFeel(e);
+      } else if (e.type === 'hit') {
+        this._applyHitFeel(e);
+      } else if (e.type === 'cannon') {
+        // 开火震感：舰炮齐射时镜头轻推一下（进化炮更明显），不遮挡视野
+        const cp = this.players[e.playerId ?? 0];
+        if (cp && !cp.wreck) {
+          const evo = !!(cp.cannon && cp.cannon.evolved);
+          const cam = CONFIG.camera;
+          this.camera.addShake(evo ? cam.fireShakeEvo : cam.fireShake);
+          this.camera.punch(evo ? cam.firePunchEvo : cam.firePunch);
+          // 后坐方向：齐射向两舷，取船头朝向做一个很轻的整体回推
+          this.camera.addKick(-Math.cos(cp.ship.angle), -Math.sin(cp.ship.angle), evo ? 1.8 : 1.0);
+          // 炮口：起手收束 → 齐射爆发 + 硝烟（每舷一套）
+          this.vfx.fire(e.x, e.y, cp.ship.angle, { evo });
+        }
+      } else if (e.type === 'charge') {
+        const cp = this.players[e.playerId ?? 0];
+        if (cp && !cp.wreck) this.vfx.dash(e.x, e.y, cp.ship.angle);
+      } else if (e.type === 'shipHit' && e.source) {
+        // 船体受击给一记中等震动（比命中鱼更"疼"，但不至于每帧震）
+        if (p.id === 0 && this.settings.vibrate) this.platform.vibrate('medium');
+        p.lastCause = e.source;
+        p.lastKind = e.kind || null;
+        p.lastSummoned = !!e.summoned;
+        if (p.id === 0) this.lastCause = e.source;
+        // 船体受击：水花 + 木屑 + 火花分层（伤害越高越重），让"挨了一下"有实体感
+        if (!p.wreck) {
+          const sc = Math.min(1.5, 0.55 + (e.damage || 0) / 45);
+          const hf = FEEL.hit;
+          const dtier = (e.damage || 0) >= 12 ? 2 : (e.damage || 0) >= 6 ? 1 : 0;
+          // 受击方向：优先用来源坐标 sx/sy；旧事件没有来源时退回“来向 = 航速反方向”
+          const sx = e.sx !== undefined ? e.sx : e.x;
+          const sy = e.sy !== undefined ? e.sy : e.y;
+          const offX = p.ship.x - sx, offY = p.ship.y - sy;
+          const dir = (offX * offX + offY * offY > 16)
+            ? Math.atan2(offY, offX)
+            : Math.atan2(-(p.ship.vy || 0), -(p.ship.vx || 0));
+          this.vfx.shipImpact(p.ship.x, p.ship.y, dir, sc);
+          p.ship.hitDir = dir;
+          p.ship.hitShake = Math.max(p.ship.hitShake || 0, 0.55 + 0.25 * dtier);
+          // 船体受击位移 + 惯性：沿受击方向推，伤害越高越远，上限 22px/s，不打断走位
+          const imp = hf.shipImpulse[dtier] || 0;
+          if (imp > 0) {
+            const cap = hf.shipImpulseMax;
+            p.ship.vx = Math.max(-cap, Math.min(cap, (p.ship.vx || 0) + Math.cos(dir) * imp));
+            p.ship.vy = Math.max(-cap, Math.min(cap, (p.ship.vy || 0) + Math.sin(dir) * imp));
+          }
+        }
+        // 抗爆发（附三§2）：寒潮护体按等级减免伤害。伤害已在 fish/boss/shark 内结算，
+        // 这里按比例返还，等价于减伤；只对持有寒潮领域的船生效。
+        const wf = CONFIG.weapons.frost;
+        const fl = (p.weapons && p.weapons.frost) || 0;
+        if (e.damage > 0 && fl > 0 && p.ship.hp > 0) {
+          const k = Math.min(0.3, (wf.guard[fl - 1] || 0) + (p.frost && p.frost.evolved ? wf.guardEvo : 0));
+          if (k > 0) p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + e.damage * k);
+        }
+        // 新手护航：仅玩家主动开始的前 3 局、且在前 40 秒内生效。
+        // 非致命伤返还一部分；第一次致命伤留 1 血 + 1 秒免伤，避免首局一开场就被打崩。
+        const relief = this.onboarding ? this.onboarding.damageRelief(this.director.time) : 0;
+        if (relief > 0 && e.damage > 0 && !p.wreck) {
+          if (p.ship.hp > 0) {
+            p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + e.damage * CONFIG.ship.dmgTaken * relief);
+          } else if (!p._noviceSaved) {
+            p._noviceSaved = true;
+            p.ship.hp = Math.max(1, p.ship.maxHp * 0.1);
+            p.ship.invincible = Math.max(p.ship.invincible || 0, 1);
+            p.ship.poison = 0;
+            p.ship.shock = 0;
+            this.hud.onEvent({ type: 'banner', text: '新手护航 · 船体撑住了，先撤开', color: '#9fe8cf' });
+          }
+        }
+        // 首局死里逃生：血量第一次掉到 30% 以下时给一次短暂无敌 + 少量回血，
+        // 让前十分钟至少有一次“差点沉了”的记忆，但不白送通关。
+        if (!p.wreck && p.ship.hp > 0 && this.onboarding && this.onboarding.closeCall(p)) {
+          p.ship.hp = Math.max(p.ship.hp, p.ship.maxHp * 0.38);
+          p.ship.invincible = Math.max(p.ship.invincible || 0, 1.2);
+          p.ship.poison = 0;
+          p.ship.shock = 0;
+          this.hud.onEvent({ type: 'banner', text: '死里逃生 · 船体只剩一层，先拉满舵撤开', color: '#ff9f7a', long: true });
+        }
+        // 真实致命伤：记下“还差多少血”（负血量绝对值），供失败结算复盘
+        if (p.ship.hp <= 0 && !p.wreck) p._fatalGap = Math.max(1, Math.round(-p.ship.hp));
+      } else if (e.type === 'bossKill') {
+        this.bossKilled = true;
+        this._bossSeg = 0;
+        // BOSS 处决：整局最重的一档——120ms 顿帧 + 0.42s 慢动作 + 强震屏 + 镜头形变
+        const ex = FEEL.execute;
+        if (!this.online) this.hitstop = Math.max(this.hitstop, ex.hitstop);
+        this.slowmo = Math.max(this.slowmo || 0, ex.slowmo);
+        this.camera.addShake(ex.shake);
+        this.camera.punch(ex.punch);
+        this.camera.addKick(Math.cos(this.players[0].ship.angle || 0), Math.sin(this.players[0].ship.angle || 0), 3.2);
+        this.vfx.boom(e.x, e.y, 2.4, 'boss');
+        this.vfx.wood(e.x, e.y, Math.random() * Math.PI * 2, 2.2);
+        this.vfx.shock(e.x, e.y, 320, null, 1.0);
+        this.vfx.shock(e.x, e.y, 180, null, 0.7);
+        this.vfx.splash(e.x, e.y, 2.1);
+        if (this.settings.vibrate) this.platform.vibrate('heavy');
+      } else if (e.type === 'bossSummon') {
+        // 沉船母巢召唤：直接吐进鱼群，受场上数量预算约束（路线图 §4 同屏 ≤60）
+        const cap = CONFIG.bossNest.summonCap;
+        if (this.fishSchool.aliveCount < cap) {
+          const n = Math.min(e.count || 3, cap - this.fishSchool.aliveCount);
+          for (let i = 0; i < n; i++) {
+            const a = this.eventRand() * Math.PI * 2;
+            const d = 70 + this.eventRand() * 90;
+            const nf = this.fishSchool._makeKind(
+              e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, e.kind || 'herring', 4
+            );
+            nf.fromNest = true;
+            this.fishSchool.fishes.push(nf);
+          }
+          this.vfx.splash(e.x, e.y, 0.55);
+          this.vfx.shock(e.x, e.y, 58, null, 0.45);
+        }
+      } else if (e.type === 'bossRise') {
+        this._bossSeg = 4;   // 新 BOSS / 二次上涌：血条分段重新计数
+        // 巨兽上涌：重震 + 短暂慢动作。水幕/气泡/涟漪由 boss.js 自绘，
+        // 不再叠通用等离子爆点（其紫白闪光会盖住巨兽剪影，读不出造型）
+        this.camera.addShake(10);
+        this.slowmo = Math.max(this.slowmo || 0, 0.22);
+        if (this.settings.vibrate) this.platform.vibrate('heavy');
+        // 五海域专属：把绰号 / 环境提示 / 本图色一并交给 HUD 的登场演出
+        const def = this.boss && this.boss.def;
+        if (def) {
+          e.epithet = def.epithet || '';
+          e.cue = def.cue || '';
+          e.color = def.color || '';
+        }
+        this._bossEntrance(e);
+      } else if (e.type === 'bossRage') {
+        // 二阶段暴怒：短促震屏 + 赤红冲击波（boss.js 自绘，战斗继续）
+        this.camera.addShake(8);
+        this.vfx.shock(e.x, e.y, 180, null, 0.5);
+      } else if (e.type === 'eliteSpawn') {
+        // 精英入场：落点水花 + 贴水面泡沫环，让玩家先看见再决定打/绕
+        this._eliteEntry(e.x, e.y, e.affix);
+        this.vfx.shock(e.x, e.y, 96, null, 0.5);
+        this.vfx.splash(e.x, e.y, 1.0);
+      } else if (e.type === 'mineBoom') {
+        // 水雷爆炸：近处震屏 + 暖橙爆点，远处不刷屏
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 620) {
+          this.camera.addShake(4);
+          this.vfx.boom(e.x, e.y, 1.15, 'mine');
+        }
+      } else if (e.type === 'pufferBoom') {
+        // 河豚爆炸：更绿更"生物"的爆点；近处强震屏，做成一瞬间的高危事件
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 520) {
+          this.camera.addShake(7);
+          if (!this.online) this.hitstop = Math.max(this.hitstop, 0.05);
+          this.vfx.boom(e.x, e.y, 1.3, 'poison');
+        }
+      } else if (e.type === 'eelZap') {
+        // 电鳗命中：水面被电得炸起细碎水花，提示"被电麻了"
+        this.vfx.zap(e.x2, e.y2, 'electric');
+      } else if (e.type === 'poison') {
+        // 毒刺鱼命中：船周爆开一小团绿雾，接上后续的持续毒雾，中毒瞬间有回执
+        this.vfx.boom(e.x, e.y, 0.7, 'poison');
+      } else if (e.type === 'pufferDefuse') {
+        // 鲸歌吹灭河豚引信：贴水面的泡沫环，读成"这只河豚暂时哑火"
+        this.vfx.shock(e.x, e.y, 46, null, 0.4);
+      } else if (e.type === 'pierce') {
+        // 鲸骨巨弩穿甲：木屑/硬壳碎块被打穿，说明"这一箭打对了"
+        this.vfx.pierce(e.x, e.y);
+      }
+      // 事件 → 音效（限频逻辑在 Sound 内部，怪海不会糊成噪音）
+      this._soundEvent(e);
+    }
+    // 深海腐蚀：100s 起持续掉血，压力前移到中场（不吃无敌帧，逼玩家用补给/走位换血）
+    const at = CONFIG.ship.attrition;
+    if (at && this.director.time >= at.from) {
+      if (!this._attritionWarned) {
+        this._attritionWarned = true;
+        this.hud.onEvent({ type: 'banner', text: '深海腐蚀 · 船体持续受损，注意补给', color: '#ff9a8a' });
+      }
+      const k = at.dps * (1 + Math.max(0, this.director.time - at.from) / 60 * (at.ramp || 0));
+      for (const p of this.players) {
+        if (p.wreck || p.ship.hp <= 0) continue;
+        p.ship.hp = Math.max(0, p.ship.hp - k * dt);
+        if (p.ship.hp <= 0) { p.lastCause = 'corrosion'; p.lastKind = 'corrosion'; }
+      }
+    }
+    this.mode.syncWrecks(this);
+    // 沉船瞬时演出：双人局沉船不立刻结算，玩家留在场上时也能看到碎裂/气泡
+    for (const p of this.players) {
+      if (!p.ship) continue;
+      const sunk = p.wreck || p.ship.hp <= 0;
+      if (sunk && !p._sinkFx) {
+        p._sinkFx = true;
+        if (p.actions) p.actions.cancelAll();
+        this.vfx.sink(p.ship.x, p.ship.y, p.ship.angle || 0, 1.1);
+      } else if (!sunk) {
+        p._sinkFx = false;
+      }
+    }
+    this._updateGhostRevives();
+    // 开局补给：第 6 秒送一次升级三选一，避免前三四十秒只有数值、没有"变强"瞬间
+    if (!this.online && !this._openingCard && this.director.time >= 6) {
+      this._openingCard = true;
+      for (const q of this.players) {
+        if (q.wreck) continue;
+        q.level++;
+        q.nextXp = this._xpForLevel(q.level);
+        q.pendingLevels += (CONFIG.progression.picksPerLevel || 1);
+      }
+      // 三选一面板紧接着打开，横幅会被面板压住、选完才浮现，反而像"选完才提示"
+      // 这里不再排队横幅：面板标题与卡面本身已经足够说明"先选一张"
+    }
+    this.director.level = Math.max(...this.players.map((p) => p.level));
+    this._pendingLevels = this.players[0].pendingLevels;
+    const upgradePlayer = this.players.find((p) => p.pendingLevels > 0 && !p.wreck);
+    if (!this.online && upgradePlayer && !this.levelup.active) this._openChoices(upgradePlayer);
+    this._updateLastStand();
+    for (const e of this.events) this.hud.onEvent(e);
+    this.events.length = 0;
+    this.hud.update(dt);
+    this._profMark('hud');
+
+    // 联机局：权威会话一结束就进结算，不等本地 3 分钟计时
+    if (this.onlineSession && !this.finished) {
+      const view = this.onlineSession.getView();
+      if (view && view.ended) {
+        const win = view.mode === 'coop' ? !!view.teamWin : view.winner === this.onlineSession.selfId;
+        this._finishRun(win);
+      }
+    }
+    // 单人船沉即失败；双人仅双沉失败。撑到 3:00 均为团队撤离
+    if (!this.finished) {
+      // 联机 PvP 2.0 是 4:00，不能沿用单机 3:00 超时
+      const timeout = !this.online && this.director.time >= CONFIG.run.duration;
+      if (this.mode.isDefeated(this)) this._finishRun(false);
+      else if (timeout) this._finishRun(true);
+    }
+  }
+
+  // 事件 → 音效（Sound 内部限频，这里只做映射表）
+  _soundEvent(e) {
+    switch (e.type) {
+      case 'kill': this.sound.play('kill'); break;
+      case 'hit':
+        this.sound.play('hit', { src: e.src });
+        // 暴击在普通命中之上叠一记短促高音确认（不同音源，限频由 Sound 内部处理）
+        if (e.crit) this.sound.play('kill');
+        break;
+      case 'shipHit': this.sound.play('hurt', { damage: e.damage }); break;
+      case 'xp': this.sound.play('xp'); break;
+      case 'item': if (!e.silent) this.sound.play('item'); break;
+      case 'evolve': this.sound.play('evolve'); break;
+      case 'cannon': this.sound.play('cannon'); break;
+      case 'jumpSlam': this.sound.play('jump'); break;
+      case 'bossKill': this.sound.play('bossDead'); break;
+      case 'bossRise': this.sound.play('bossRise'); break;
+      case 'bossRage': this.sound.play('bossRage'); break;
+      case 'bossSummon': this.sound.play('bossSummon'); break;
+      case 'bossSweep': this.sound.play('bossSweep'); break;
+      default: break;
+    }
+  }
+
+  // 命中反馈分级：轻(<30)只飘字；中(30-69)/重(≥70、精英、BOSS)加顿帧、震屏与击退。
+  // 阈值与数值集中在 CONFIG.feedback，避免各武器各调一套、手感漂移。
+  // 连杀档位提示：文字由 HUD 负责，这里只给音效/震屏/震动/短顿帧（同一帧触发）
+  _onComboCue(tier) {
+    if (!tier) return;
+    if (this.sound) this.sound.play(tier.sound);
+    if (this.camera) this.camera.addShake(tier.shake || 0);
+    if (tier.hitstop && !this.online) this.hitstop = Math.max(this.hitstop || 0, tier.hitstop);
+    if (this.settings.vibrate && this.platform && this.platform.vibrate && tier.vibrate) {
+      this.platform.vibrate(tier.vibrate);
+    }
+  }
+
+  _applyHitFeel(e) {
+    const hf = FEEL.hit;
+    const dmg = e.damage || 0;
+    let tier = dmg >= 70 ? 2 : dmg >= 30 ? 1 : 0;
+    if (e.type === 'kill' && e.kind === 'elite') tier = Math.max(tier, 2);
+    // 攻击特效：水花弧线 + 泡沫环 + 木屑/鳞片/血雾，方向由攻击方向决定
+    if (e.type === 'hit' && e.miss) {
+      this.vfx.miss(e.x, e.y);
+      return;
+    }
+    // 没有 src 的命中来自鱼撞船/河豚等环境伤害：统一用"撞击"冷白色，别伪装成玩家炮火
+    if (!e.src) e.src = 'ram';
+    // 暴击是表现层分级：重击/精英击杀才显示"暴击"，不额外加伤害，避免破坏 B 区间
+    e.crit = !!(e.crit || (tier === 2 && e.src !== 'ram') || (e.type === 'kill' && e.kind === 'elite'));
+    this.vfx.hit(e, tier, this._vfxAngle(e));
+    // 顿帧分级：轻 24ms / 中 50ms / 重 75ms；击杀/暴击再加一点，总上限 110ms。
+    // 轻击加 90ms 冷却，机关枪式连击不会把世界冻住，走位不受影响。
+    if (!this.online) {
+      let stop = tier === 2 ? hf.heavyStop : tier === 1 ? hf.midStop : hf.lightStop;
+      if (tier === 0) {
+        if (this._lightStopCd > 0) stop = 0;
+        else this._lightStopCd = hf.lightCd;
+      }
+      if (e.type === 'kill') stop += hf.killExtra;
+      if (e.crit) stop += hf.critExtra;
+      stop = Math.min(stop, hf.maxStop);
+      if (stop > 0) this.hitstop = Math.max(this.hitstop || 0, stop);
+    }
+    // 震屏分级：轻击几乎不可见、重击短促小幅、BOSS 大招才明显；不做全屏泛白
+    this.camera.addShake(tier === 2 ? hf.heavyShake : tier === 1 ? hf.midShake : hf.lightShake);
+    // 平台短震动：轻击不震，中/重才震（设置里可关，无 tt 环境自动跳过）
+    if (this.settings.vibrate && tier >= 1) this.platform.vibrate(tier >= 2 ? 'medium' : 'light');
+    // 击杀时鱼已 dead，不再找邻近鱼补击退，避免"打死了却推了旁边那条"
+    if (e.type !== 'kill') this._knockFish(e, tier, hf);
+  }
+
+  // 特效朝向：从最近的船指向受击点，火花朝外溅（没有方向的爆点看起来像原地闪）
+  _vfxAngle(e) {
+    let best = null, bd = Infinity;
+    for (const p of this.players) {
+      if (!p.ship || p.wreck) continue;
+      const d2 = (e.x - p.ship.x) ** 2 + (e.y - p.ship.y) ** 2;
+      if (d2 < bd) { bd = d2; best = p; }
+    }
+    if (!best) return null;
+    return Math.atan2(e.y - best.ship.y, e.x - best.ship.x);
+  }
+
+  // 击退：只推动最小命中的那条鱼（按事件坐标就近找），位移小而明确；
+  // 鱼每帧会重算 AI 速度，所以用"位移 + 受惊计时"而不是改 vx/vy。
+  _knockFish(e, tier, hf) {
+    if (this.online || !this.fishSchool) return;
+    const fishes = this.fishSchool.fishes;
+    let best = null, bd = 40 * 40;
+    for (const f of fishes) {
+      if (f.dead) continue;
+      const d2 = (f.x - e.x) * (f.x - e.x) + (f.y - e.y) * (f.y - e.y);
+      if (d2 < bd) { bd = d2; best = f; }
+    }
+    if (!best || best.knockImmune) return;
+    // 方向：从最近的船指向鱼（武器都从船发出），找不到船就向上推
+    let ax = 0, ay = -1;
+    let bestD = Infinity;
+    let ship = null;
+    for (const p of this.players) {
+      if (!p.ship || p.wreck) continue;
+      const d2 = (best.x - p.ship.x) ** 2 + (best.y - p.ship.y) ** 2;
+      if (d2 < bestD) {
+        bestD = d2;
+        ship = p.ship;
+        ax = best.x - ship.x;
+        ay = best.y - ship.y;
+      }
+    }
+    const d = Math.hypot(ax, ay) || 1;
+    const k = tier === 2 ? hf.heavyKnock : tier === 1 ? hf.midKnock : hf.lightKnock;
+    best.x += (ax / d) * k;
+    best.y += (ay / d) * k;
+    best.scared = Math.max(best.scared || 0, CONFIG.feedback.hitScare[tier] || 0);
+    // 撞礁 / 撞边界：把鱼压回表面并给一圈泡沫 + 轻震，让"推过去"有实体反馈
+    const map = this.mapGen && this.mapGen.map;
+    if (!map) return;
+    let bumped = false;
+    const br = best.r || 7;
+    for (const rock of map.rocks || []) {
+      if (rock.sunk) continue;
+      const rr = (rock.r || 0) + br * 0.7;
+      const dx = best.x - rock.x, dy = best.y - rock.y;
+      const dd = Math.hypot(dx, dy);
+      if (dd < rr) {
+        best.x = rock.x + (dx / (dd || 1)) * rr;
+        best.y = rock.y + (dy / (dd || 1)) * rr;
+        bumped = true;
+        break;
+      }
+    }
+    const m = 30;
+    if (best.x < m) { best.x = m; bumped = true; }
+    else if (best.x > map.width - m) { best.x = map.width - m; bumped = true; }
+    if (best.y < m) { best.y = m; bumped = true; }
+    else if (best.y > map.height - m) { best.y = map.height - m; bumped = true; }
+    if (bumped) {
+      this.vfx.shock(best.x, best.y, 26, null, 0.26);
+      this.fx.spawn('ripples', best.x, best.y, { life: 0.5 });
+      if (ship && bestD < 460 * 460) this.camera.addShake(0.7);
+    }
+  }
+
+  // 撤离结算（§3：结算分数/晒构筑 → 永久成长）
+  // 注意：遗物/排行榜不立即落库——看广告复活会整局作废，翻倍会在落库前改写
+  _finishRun(win) {
+    if (this.finished) return;
+    this.finished = true;
+    // 防御：任何路径在升级面板打开时结束本局，都不能把三选一叠在结算页上
+    if (this.levelup) this.levelup.close();
+    this.fx.clear();
+    this.vfx.clear();
+    // 失败：在结算页背后补一段沉船演出（碎裂木屑 + 气泡 + 船体下潜），
+    // 让"沉船"有画面而不是直接切面板；成功撤离不播。
+    if (!win) {
+      const sunk = this.players.find((p) => p.wreck || p.ship.hp <= 0) || this.players[0];
+      if (sunk && sunk.ship) {
+        this.vfx.sink(sunk.ship.x, sunk.ship.y, sunk.ship.angle || 0, 1.35);
+      }
+    }
+    const sc = CONFIG.meta.score;
+    const totalLevels = this.players.reduce((sum, p) => sum + p.level, 0);
+    const evolvedCount = this.players.reduce((sum, q) => sum + this._evolvedCount(q), 0);
+    const bossBonus = this.bossKilled ? CONFIG.boss.score : 0;
+    const bossRelics = this.bossKilled ? CONFIG.boss.relics : 0;
+    const score = Math.round(
+      this.director.totalKills * sc.kill +
+      totalLevels * sc.level +
+      this.director.time * sc.second +
+      evolvedCount * sc.evolve +
+      (win ? sc.win : 0) +
+      bossBonus +
+      (this.eventScore || 0)
+    );
+    const relics = Math.round(
+      this.director.totalKills * CONFIG.meta.relicPerKill +
+      (win ? CONFIG.meta.relicWin : 0) +
+      bossRelics
+    );
+    const wreck = this.players.find((p) => p.wreck);
+    const causeSource = wreck?.lastCause || this.lastCause;
+    // 失败原因细分：河豚自爆 / 灯鮟鱇拖拽 / 母巢召唤物围杀，各给一句航行建议（仅在结算展示）
+    const causeKey = causeSource === 'fish'
+      ? (wreck?.lastSummoned ? 'summon' : wreck?.lastKind === 'puffer' ? 'puffer' : wreck?.lastKind === 'angler' ? 'angler' : 'fish')
+      : causeSource;
+    const cause = causeKey === 'shark' ? '被鲨鱼撕咬'
+      : causeKey === 'puffer' ? '被河豚自爆炸沉'
+      : causeKey === 'angler' ? '被灯鮟鱇拖进鱼群'
+      : causeKey === 'summon' ? '被母巢召唤物围沉'
+      : causeKey === 'tentacle' ? '被巨兽触手抽沉'
+      : causeKey === 'fish' ? '被鱼群撞沉'
+      : causeKey === 'cannon' ? '被对方炮火击沉'
+      : causeKey === 'storm' ? '被风暴吞没'
+      : causeKey === 'surge' ? '被深海涌流掀翻'
+      : causeKey === 'corrosion' ? '被深海腐蚀耗尽船体'
+      : causeKey === 'boss' ? `被${this.boss ? this.boss.bossName : '终局海兽'}击沉`
+      : '船体耗尽';
+    const TIPS = {
+      puffer: '河豚鼓刺后会引爆：看到它停住发亮，先横向拉开再输出。',
+      angler: '灯光是饵：别直线追，贴着礁石走，用风暴之眼切断拖拽。',
+      summon: '母巢召唤物会成圈围杀：优先打本体，留大招破包围。',
+      fish: '鱼群从侧后包抄：保持移动，冲撞蓄满就用来开路。',
+      shark: '鲨鱼扑咬先出水纹：提前外切，别在它正面加速。',
+      tentacle: '触手落点先出现暗影：看到暗影立刻横移，别贴着巨兽绕圈。',
+      cannon: '对炮别直线贴脸：借礁石卡视线，等对方装填再压上。',
+      storm: '风暴边缘持续减速掉血：盯小地图雾墙，提前回安全区。',
+      surge: '深海涌流是全图固定伤害：提前把血补到 70% 以上，或留修理包硬吃。',
+      corrosion: '腐蚀带持续掉血：别在里面恋战，沿安全区边缘顺时针绕行。',
+      boss: '终局海兽的大招都有长前摇：看到预警线/圈就向外圈跑，别贪输出。',
+    };
+    // 复盘钩子：失败时算清“差多少血 / 差几秒进化”，并给下一局建议
+    const failedP = wreck || this.players[0];
+    const nearMiss = (!win && !this.online && failedP) ? {
+      hpGap: Number.isFinite(failedP._fatalGap) ? failedP._fatalGap : null,
+      evoGap: this._evolutionGap(failedP),
+      evolved: evolvedCount,
+      firstEvoAt: this._firstEvoAt,
+    } : null;
+    const nextTip = nearMiss ? this._nextRunTip(causeKey, nearMiss) : '';
+    const narrative = this._runNarrative(win, cause);
+    // 每日目标：一局真正打完就记一次（复活后重开也不会重复计本局）
+    if (!this.online && !this._dailyNoted && this.daily) {
+      this._dailyNoted = true;
+      this.daily.noteRunEnd({ kills: this.director.totalKills, evolutions: evolvedCount });
+    }
+    // 引导状态在每条提示展示时即写入存档，这里不再整局补记。
+    // 埋点：死亡（仅失败）+ 结算；flush 不等待网络，结算界面照常打开
+    const modeId = (this.online && this.onlineSession) ? this.onlineSession.mode : ((this.mode && this.mode.id) || 'solo');
+    if (!win) {
+      this.telemetry.event('run_death', {
+        cause: causeKey, causeText: cause, level: this.director.level,
+        kills: this.director.totalKills, duration: +this.director.time.toFixed(1),
+      });
+    }
+    this.telemetry.event('run_result', {
+      win, score, relics, kills: this.director.totalKills,
+      duration: +this.director.time.toFixed(1), level: this.director.level,
+      evolved: evolvedCount, boss: !!this.bossKilled,
+      cause: causeKey, mode: modeId, players: this.players.length, online: this.online,
+    });
+    this.telemetry.flush('result');
+    this.telemetry.endRun();
+    // 结算页展示的连杀/DPS/运气此前只统计未落进 _pending，导致结算与生涯恒为 0
+    const comboBest = Math.max(
+      (this.hud && this.hud.comboBest) || 0,
+      (this.hud && this.hud.combo) || 0,
+    );
+    const bucketN = Math.max(2, Math.min(
+      (this._dpsBuckets && this._dpsBuckets.length) || 2,
+      Math.ceil((this.director.time || 0) / 10) || 2,
+    ));
+    const dpsCurve = (this._dpsBuckets || []).slice(0, bucketN).map((v) => Math.round(v));
+    const dpsPeak = Math.round(Math.max(0, ...dpsCurve) / 10);
+    this._pending = {
+      win, score, relics, bossRelics,
+      bossKills: this.bossKilled ? 1 : 0,
+      kills: this.director.totalKills,
+      time: this.director.time,
+      level: this.director.level,
+      cause, causeKey,
+      tip: win ? '' : (TIPS[causeKey] || ''),
+      nearMiss, nextTip,
+      narrative,
+      doubled: false,
+      canRevive: !win && this.players.length === 1 && !this.online,
+      comboBest, comboRuns: 0, dpsCurve, dpsPeak,
+      luck: { ...(this._luck || {}) },
+    };
+    // 停录：失败页可把刚录的高光直接分享出去（能力缺失时无副作用）
+    if (this.platform.hasRecorder()) this.platform.stopRecording();
+    // 沉船且单人：提供看广告原地复活（广告未配置时按钮灰显，不白送）
+    this.result.open(this._resultStats());
+    // 图鉴解锁：延后到胜/败短句之后，避免同帧两条大音叠在一起
+    if (this.result.codexNew > 0) this._queueSfx('item', 0.9);
+    // 结算瞬间先给一记和声短句，再交给 result 段落的胜/败主题
+    this.sound.play(win ? 'victory' : 'defeat');
+    this.scene = 'result';
+    this.input.enabled = false;
+    this.input.reset();
+  }
+
+  // 失败结算页：分享战绩 / 分享刚录下的高光（无 tt 能力时静默无动作）
+  _shareResult() {
+    const p = this._pending;
+    if (!p) return;
+    const mm = Math.floor(p.time / 60);
+    const ss = String(Math.floor(p.time % 60)).padStart(2, '0');
+    const ok = this.platform.share({
+      title: `我在怒潮孤帆坚持了 ${mm}:${ss}，击杀 ${p.kills}`,
+      desc: '每日种子挑战 · 来试试同一条航线',
+      query: `seed=${this.seed}`,
+    });
+    // 分享失败不能静默：结算页给出可见回执
+    this.result.flashNotice(ok ? '已发起分享' : '分享未完成 · 可稍后重试');
+  }
+
+  _shareRecord() {
+    if (this.platform.shareVideo('我的深海高光')) {
+      this.result.flashNotice('已发起高光分享');
+      return;
+    }
+    // 没有可分享的录像时退回分享战绩；失败提示由 _shareResult 统一给出
+    this._shareResult();
+  }
+
+  _resultStats(opts = {}) {
+    const p = this._pending;
+    if (!p) return null;
+    const canRevive = opts.canRevive === undefined ? !!p.canRevive : opts.canRevive;
+    const evolvedCount = this.players.reduce((sum, q) => sum + this._evolvedCount(q), 0);
+    const solo = this.players.length === 1;
+    const lb = solo ? this.lb.previewRank(this.seed, p.score) : null;
+    const pv = this.onlineSession ? this.onlineSession.getView() : null;
+    const pvpInfo = pv && pv.mode !== 'coop' && pv.ended ? (() => {
+      const self = pv.self || {};
+      const enemy = pv.enemy || {};
+      return {
+        winner: pv.winner,
+        selfScore: self.score || 0,
+        enemyScore: enemy.score || 0,
+        selfKills: self.fishKills || 0,
+        enemyKills: enemy.fishKills || 0,
+        selfLevel: self.lvl || 1,
+        enemyLevel: enemy.lvl || 1,
+        names: pv.names || [],
+        selfName: self.name || '我方',
+        enemyName: enemy.name || '对手',
+      };
+    })() : null;
+    const result = {
+      win: p.win,
+      canShare: !!this.platform.canShare,
+      canRecord: !!this.platform.hasRecorder(),
+      online: !!this.onlineSession,
+      pvp: pvpInfo || (this.mode.id === 'race' && this.mode.winner ? { winner: this.mode.winner(this) } : null),
+      seed: this.seed,
+      cause: p.cause,
+      causeKey: p.causeKey,
+      tip: p.tip,
+      nearMiss: p.nearMiss || null,
+      nextTip: p.nextTip || '',
+      narrative: p.narrative || null,
+      kills: p.kills,
+      time: p.time,
+      level: p.level,
+      comboBest: p.comboBest || 0,
+      comboRuns: p.comboRuns || 0,
+      dpsCurve: p.dpsCurve || [],
+      dpsPeak: p.dpsPeak || 0,
+      luck: p.luck || null,
+      weapons: { ...((this.players[0] && this.players[0].weapons) || {}) },
+      evolved: evolvedCount > 0,
+      evoNames: this._evolveNames(this.players[0]),
+      players: this.players.length > 1 ? this.players.map((q) => ({
+        weapons: { ...q.weapons },
+        evolved: this._evolvedCount(q) > 0,
+        evoNames: this._evolveNames(q),
+        wreck: q.wreck,
+        level: q.level,
+        kills: q.kills,
+      })) : null,
+      score: p.score,
+      relics: p.relics,
+      bossRelics: p.bossRelics,
+      bossKilled: !!p.bossKills,
+      bossId: this.boss ? this.boss.type : null,
+      doubled: p.doubled,
+      totalRelics: this.meta.relics + p.relics,
+      canRevive,
+      canRematch: !!(this.onlineSession && this.onlineSession.role === 'host'),
+      adAvailable: this.ads.available,
+      adConfigured: this.ads.configured,
+      // 每日目标：每次取实时汇总（领取后 refresh 立刻反映已领/剩余）
+      daily: this.daily ? this.daily.summary() : null,
+      lb,
+    };
+    if (pvpInfo && pv) {
+      // 联机 PvP 用权威 sim 的击杀/等级/比分，不显示单机遗物/图鉴/今日榜
+      result.kills = pvpInfo.selfKills;
+      result.time = pv.time;
+      result.level = pvpInfo.selfLevel;
+      result.score = pvpInfo.selfScore;
+      result.comboBest = 0;
+      result.relics = 0;
+      result.bossRelics = 0;
+      result.totalRelics = this.meta.relics;
+      result.daily = null;
+      result.lb = null;
+      result.narrative = null;
+      result.tip = '';
+      result.cause = null;
+      result.causeKey = null;
+      result.weapons = { ...((pv.self && pv.self.build && pv.self.build.weapons) || {}) };
+      result.evolved = false;
+      result.evoNames = [];
+    }
+    return result;
+  }
+
+  // 真正落库：遗物入账 + 今日榜提交（离开结算时调用）
+  _settleRun() {
+    const p = this._pending;
+    if (!p) return null;
+    this._pending = null;
+    this.meta.addRelics(p.relics);
+    // 生涯战绩落库（路线图 §3 战绩页）：统一在真正结算时写，复活不计数
+    Career.record({
+      win: p.win, kills: p.kills, score: p.score, time: p.time,
+      causeKey: p.causeKey, bossKills: p.bossKills,
+      comboBest: p.comboBest || 0, dpsPeak: p.dpsPeak || 0,
+    });
+    let rank = null;
+    if (this.players.length === 1) {
+      const r = this.lb.submit(this.seed, {
+        score: p.score, kills: p.kills, level: p.level, time: p.time,
+      });
+      rank = r.rank;
+    }
+    return rank;
+  }
+
+  // 领取今日目标：只发已达成未领取的部分，入账后局部刷新结算页
+  _claimDaily() {
+    const got = this.daily ? this.daily.claimAll() : null;
+    if (!got || !got.relics) {
+      this.result.flashNotice('今日目标暂无可领取');
+      if (this.sound) this.sound.play('ui');
+      return;
+    }
+    this.meta.addRelics(got.relics);
+    this.telemetry.event('daily_claim', { relics: got.relics, goals: got.ids.join(',') });
+    this.result.refresh(this._resultStats());
+    this.result.flashNotice(`今日目标 +${got.relics} 遗物已入账`);
+    if (this.sound) this.sound.play('item');
+  }
+
+  // 结算页延迟音：图鉴/成就等里程碑不与 victory/defeat 同帧叠响
+  _queueSfx(name, delay = 0) {
+    if (!this.sound) return;
+    if (!this._sfxQueue) this._sfxQueue = [];
+    this._sfxQueue.push({ name, t: delay });
+  }
+
+  _updateSfxQueue(dt) {
+    const q = this._sfxQueue;
+    if (!q || !q.length) return;
+    for (let i = q.length - 1; i >= 0; i--) {
+      q[i].t -= dt;
+      if (q[i].t <= 0) {
+        this.sound.play(q[i].name);
+        q.splice(i, 1);
+      }
+    }
+  }
+
+  // 成就回执由长线层通过 result.flashNotice 发出；这里按文案识别，避免改长线模块
+  _pollResultNotice() {
+    const n = this.result ? this.result.notice : '';
+    if (n === this._lastResultNotice) return;
+    this._lastResultNotice = n;
+    if (n && n.indexOf('成就达成') === 0) this._queueSfx('levelup', 0.05);
+  }
+
+  // 看广告 · 遗物翻倍（§10）：不可用则灰显，绝不白送
+  _doubleRelics() {
+    const p = this._pending;
+    if (!p || p.doubled) return;
+    if (!this.ads.available) {
+      this.hud.onEvent({ type: 'banner', text: '广告未配置 · 无法翻倍', color: '#ff9a82' });
+      return;
+    }
+    this.ads.show().then((ok) => {
+      if (!ok || !this._pending) return;
+      this._pending.doubled = true;
+      this._pending.relics *= 2;
+      // 供长线层同步“已翻倍”的待结算快照，避免结算页被系统杀掉后按原值补偿
+      if (this._onPendingChanged) this._onPendingChanged();
+      this.result.refresh(this._resultStats());
+      if (this.sound) this.sound.play('item');
+    });
+  }
+
+  // 看广告 · 原地复活（§10）：沉船结算作废，从安全中心半血再战
+  _reviveByAd() {
+    if (!this._pending) return;
+    if (!this.ads.available) {
+      // 广告未配置/加载失败：给出明确回执，避免"点了没反应"
+      this.result.flashNotice(this.ads.configured ? '广告加载失败 · 暂不可用' : '广告未配置 · 暂不可用');
+      return;
+    }
+    this.ads.show().then((ok) => {
+      if (!ok || !this._pending) return;
+      this._revive();
+    });
+  }
+
+  _revive() {
+    this._pending = null; // 复活：本次沉船不结算（遗物/排行榜都不落库）
+    this.result.close();
+    if (this.sound) this.sound.play('levelup');
+    const p = this.players[0];
+    const s = p.ship;
+    const m = this.mapGen.map;
+    const c = this.storm ? { x: this.storm.cx, y: this.storm.cy } : m.center;
+    s.x = c.x;
+    s.y = c.y;
+    s.vx = 0;
+    s.vy = 0;
+    s.hp = s.maxHp * CONFIG.ads.reviveHp;
+    s.invincible = CONFIG.ads.reviveInvincible;
+    s.cloaked = false;
+    p.wreck = false;
+    p._sinkFx = false;
+    p._fatalGap = null;
+    p.rescueProgress = 0;
+    for (const id of ['sail', 'powder', 'recon', 'light', 'cloak']) p.buffs[id] = 0;
+    p.lastCause = null;
+    this.lastCause = null;
+    this.finished = false;
+    this.hitstop = 0;
+    this.evacuating = this.director.time >= CONFIG.run.evacuateAt;
+    this.scene = 'game';
+    this.input.enabled = true;
+    this.input.reset();
+    this.camera.x = c.x - this.camera.viewW / 2;
+    this.camera.y = c.y - this.camera.viewH / 2;
+    this.camera.addShake(6);
+    this.hud.onEvent({ type: 'banner', text: '广告复活 · 从安全海域再战', color: '#9fe8cf' });
+  }
+
+  // ── 性能预算剖面：分段计时 ──────────────────────────────────────────────
+  // 分段口径：sea=海面/水下环境；entity=武器/船/鱼/特效绘制；ai=鱼群/鲨鱼/BOSS 决策；hud=UI 与飘字
+  _profMark(key) {
+    const p = this._prof;
+    if (!p.on) return;
+    const now = performance.now();
+    p.acc[key] = (p.acc[key] || 0) + (now - p._last);
+    p._last = now;
+  }
+
+  _profEnd() {
+    const p = this._prof;
+    const a = p.acc || {};
+    const sea = a.sea || 0;
+    const entity = a.entity || 0;
+    const ai = a.ai || 0;
+    const hud = a.hud || 0;
+    // 海面 GL 画布回读合成（真机是 GPU 直通，耗时≈0；无头 SwiftShader 下会独占大头）
+    const composite = a.composite || 0;
+    const frame = p.tFrame || (p.tUpdate + p.tRender);
+    const s = {
+      frame, update: p.tUpdate, render: p.tRender,
+      sea, entity, ai, hud, composite,
+      other: Math.max(0, frame - sea - entity - ai - hud - composite),
+    };
+    p.samples.push(s);
+    if (p.samples.length > p.max) p.samples.shift();
+  }
+
+  profStart() {
+    const p = this._prof;
+    p.on = true;
+    p.samples.length = 0;
+    p.acc = {};
+    p._t0 = performance.now();
+    return true;
+  }
+
+  profStop() {
+    this._prof.on = false;
+    return this.profReport();
+  }
+
+  profReport() {
+    const s = this._prof.samples;
+    if (!s.length) return { frames: 0 };
+    const keys = ['frame', 'update', 'render', 'sea', 'entity', 'ai', 'hud', 'composite', 'other'];
+    const q = (arr, k) => {
+      const a = arr.slice().sort((x, y) => x - y);
+      return a[Math.min(a.length - 1, Math.floor((a.length - 1) * k))];
+    };
+    const ms = {};
+    for (const k of keys) {
+      const arr = s.map((x) => x[k] || 0);
+      const sum = arr.reduce((x, y) => x + y, 0);
+      ms[k] = {
+        avg: +(sum / arr.length).toFixed(2),
+        p50: +q(arr, 0.5).toFixed(2),
+        p95: +q(arr, 0.95).toFixed(2),
+        p99: +q(arr, 0.99).toFixed(2),
+        max: +Math.max(...arr).toFixed(2),
+      };
+    }
+    const total = ms.frame.avg || 1;
+    const share = {};
+    for (const k of ['sea', 'entity', 'ai', 'hud', 'composite', 'other']) share[k] = +(ms[k].avg / total * 100).toFixed(1);
+    const now = performance.now();
+    return {
+      frames: s.length,
+      fps: +((s.length * 1000) / Math.max(1, now - (this._prof._t0 || now))).toFixed(1),
+      ms, share,
+      mem: this.memStats(),
+    };
+  }
+
+  // 内存/纹理预算：堆用量 + 所有已加载纹理与离屏画布的 RGBA 4B/px 估算 + 对象池水位
+  memStats(forceGc = false) {
+    if (forceGc && typeof globalThis.gc === 'function') { globalThis.gc(); globalThis.gc(); }
+    const MB = 1048576;
+    let heap = null;
+    const pm = typeof performance !== 'undefined' && performance.memory;
+    if (pm) {
+      heap = {
+        usedMB: +(pm.usedJSHeapSize / MB).toFixed(1),
+        totalMB: +(pm.totalJSHeapSize / MB).toFixed(1),
+        limitMB: +(pm.jsHeapSizeLimit / MB).toFixed(1),
+      };
+    }
+    let px = 0;
+    const add = (w, h) => { if (w > 0 && h > 0) px += w * h; };
+    const tex = [];
+    const pushTex = (name, w, h) => {
+      if (w > 0 && h > 0) { add(w, h); tex.push({ name, w, h, kb: +((w * h * 4) / 1024).toFixed(0) }); }
+    };
+    if (this.images && this.images._imgs) {
+      for (const k of Object.keys(this.images._imgs)) {
+        const im = this.images._imgs[k];
+        if (im && im.__ready) pushTex(k, im.naturalWidth || im.width, im.naturalHeight || im.height);
+      }
+    }
+    pushTex('main-canvas', this.canvas.width, this.canvas.height);
+    if (this.glCanvas) pushTex('gl-canvas', this.glCanvas.width, this.glCanvas.height);
+    if (this.worldCanvas) pushTex('world-offscreen', this.worldCanvas.width, this.worldCanvas.height);
+    const gl = this.seaGL;
+    if (gl) {
+      if (gl._seabed && gl._seabed.canvas) pushTex('seabed', gl._seabed.canvas.width, gl._seabed.canvas.height);
+      if (gl._waterTile) pushTex('watertile', gl._waterTile.width, gl._waterTile.height);
+    }
+    if (this.hud) {
+      if (this.hud._minimapBase) pushTex('minimap-base', this.hud._minimapBase.width, this.hud._minimapBase.height);
+      if (this.hud._minimapCache) {
+        for (const k of Object.keys(this.hud._minimapCache)) {
+          const c = this.hud._minimapCache[k];
+          if (c) pushTex('minimap-' + k, c.width, c.height);
+        }
+      }
+    }
+    if (this.fx && this.fx._canvases) {
+      for (const [k, cv] of this.fx._canvases) pushTex('fx-' + k, cv.width, cv.height);
+    }
+    const fs = this.fishSchool;
+    const pool = {
+      fish: fs ? fs.fishes.length : 0,
+      fishFree: fs && fs._free ? fs._free.length : 0,
+      bullets: this.players ? this.players.reduce((n, p) => n + (p.cannon ? p.cannon.bullets.length : 0), 0) : 0,
+      bulletFree: this.players ? this.players.reduce((n, p) => n + (p.cannon && p.cannon._pool ? p.cannon._pool.length : 0), 0) : 0,
+      floaters: this.hud ? this.hud.floaters.length : 0,
+      floatersFree: this.hud && this.hud._floaterPool ? this.hud._floaterPool.length : 0,
+      impacts: this.hud ? this.hud.impacts.length : 0,
+      wakes: this.wakeParticles ? this.wakeParticles.length : 0,
+      wakesFree: this._wakePool ? this._wakePool.length : 0,
+      fx: this.fx ? this.fx.items.length : 0,
+      fxFree: this.fx && this.fx._free ? this.fx._free.length : 0,
+      xpOrbs: this.xpOrbs ? this.xpOrbs.length : 0,
+      events: this.events ? this.events.length : 0,
+    };
+    return {
+      heap,
+      textureMB: +((px * 4) / MB).toFixed(2),
+      textureMPx: +(px / 1e6).toFixed(2),
+      textures: tex.sort((a, b) => b.kb - a.kb),
+      pool,
+    };
+  }
+
+  render() {
+    const ui = this.ctx;
+    const lowRes = this.renderScale < 1 && !!this.worldCtx;
+    let ctx = lowRes ? this.worldCtx : this.ctx;
+    const cam = this.camera;
+
+    // ── 主菜单：海面做背景 + 菜单 UI
+    if (this.scene === 'menu') {
+      // 世界层未就绪时只画菜单（主视觉底图由 menu 自己铺满，视觉一致）
+      if (!this._worldReady) { this.menu.render(ui, this.seed); this._renderBakeOverlay(ui); return; }
+      this.seaGL.render(cam, this.sea, null);
+      ctx.drawImage(this.glCanvas, 0, 0, this.viewW, this.viewH);
+      this.seaLife.render(ctx, cam, this.viewW, this.viewH);
+      if (lowRes) ui.drawImage(this.worldCanvas, 0, 0, this.viewW, this.viewH);
+      this.menu.render(ui, this.seed);
+      return;
+    }
+
+    // 震屏 + 定向后坐：临时偏移相机（GL 与 2D 共用同一偏移，画面一致）
+    const baseX = cam.x, baseY = cam.y;
+    cam.x += cam.kickX || 0;
+    cam.y += cam.kickY || 0;
+    if (cam.shake > 0.2) {
+      cam.x += (Math.random() - 0.5) * cam.shake;
+      cam.y += (Math.random() - 0.5) * cam.shake;
+    }
+
+    let _t0 = Date.now();
+
+    // ① 海面：海底 + 水面两趟（GL 内混合，输出不透明）→ 2D
+    this.seaGL.render(cam, this.sea, this.ship);
+    this._profMark('sea');
+    ctx.drawImage(this.glCanvas, 0, 0, this.viewW, this.viewH);
+    this._profMark('composite');
+    // ①.3 水面碎光 / ①.35 水下体积光：屏幕空间、不受镜头缩放影响，压在世界实体下面
+    this._renderWaterDapple(ctx);
+    this._renderGodRays(ctx);
+    const _t1 = Date.now();
+    // 世界层统一按镜头倍率放大；开火缩放脉冲只作用在世界层，HUD 不抖
+    const zoom = (cam.zoom || 1) * (1 + (cam.punchK || 0));
+    ctx.save();
+    if (zoom !== 1) ctx.scale(zoom, zoom);
+    // ①.4 逐图水体结构：环礁浅水/冰板/渔村暖水/墓场浑水/裂谷吸力纹
+    // 画在通用水面之上、实体之下；每张图的水面"结构"不同，不只是换色
+    renderBiomeWater(ctx, cam, this.mapGen.map, this._biome, this.sea.time, this.renderTier);
+
+    // ①.5 雾墙边界（§6.3）：边缘浓雾 + 四角灯塔微光，进雾前先看见"危险"
+    this._renderFog(ctx, cam);
+    // ①.6 洋流航道（§7.1 第③层）：水面流线，读得出"往哪边推"
+    this._renderCurrents(ctx, cam);
+    // ①.65 深渊裂谷：压在水面之下、地标之上，读成"这张图有深沟"
+    this._renderTrench(ctx, cam);
+    // ①.7 海洋雪：三层视差微粒，补水下纵深（纯氛围）
+    this._renderMarineSnow(ctx, cam);
+    // ①.8 顺浪方向（§6.2 借浪）：贴船画出浪的下坡方向，解释 HUD 的「顺浪 +26%」
+    this._renderRideCue(ctx, cam);
+
+    // ② 水下生物与鲨鱼暗影（半透明剪影，画在水面之上但按"水下"处理）
+    this.seaLife.render(ctx, cam, this.viewW, this.viewH);
+    if (this.boss) this.boss.renderUnder(ctx, cam, this.sea);
+    this.shark.renderUnder(ctx, cam, this.sea, this.images);
+
+    // ③ 鲨鱼破水特效
+    this.shark.renderOver(ctx, cam);
+    this._profMark('sea');
+    const _t2 = Date.now();
+
+    // ⑤ 地图资源：宝箱区（发光漩涡底纹+宝箱）与道具点（浮标灯）
+    this._renderChest(ctx, cam);
+    this._drawItemNodes(ctx, cam);
+    // 局内事件的世界标记：先看见"这里有事可做"，再决定靠不靠过去
+    if (this.runEvents) this.runEvents.render(ctx, cam, this.sea.time);
+
+    // ③ 地标生态（海藻/沉船/浮标在水面，灯塔在礁石之上）
+    this._renderLandmarks(ctx, cam, 'under');
+
+    // ③ 礁石（暗黑岩礁+湿面受光+撞礁白沫）
+    this._renderRocks(ctx, cam);
+    this._renderLandmarks(ctx, cam, 'over');
+    // 专属事件交互圈压在地貌之上，避免被珊瑚/浮冰/残骸盖住
+    if (this.runEvents && this.runEvents.renderOver) this.runEvents.renderOver(ctx, cam, this.sea.time);
+    this._renderGulls(ctx, cam);
+
+    // ④ 尾迹与船头白沫
+    for (const p of this.wakeParticles) {
+      const px = p.x - cam.x, py = p.y - cam.y;
+      ctx.save();
+      if (p.bow) {
+        ctx.globalAlpha = Math.max(0, p.t) * 1.3;
+        ctx.fillStyle = '#dceef2';
+        ctx.beginPath();
+        ctx.ellipse(px, py, p.r * 1.4, p.r * 0.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.globalAlpha = Math.max(0, p.t) * 0.4;
+        ctx.strokeStyle = '#cfe8ec';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // ⑤ 诱灯圈 → 道具点 → 经验荧光 → 鱼群 → 炮弹/火光 → 船 → 闪电
+    for (const p of this.players) {
+      if (!this.online && !p.wreck) p.lantern.render(ctx, cam);
+    }
+    this._drawItemNodes(ctx, cam);
+    this._renderOrbs(ctx, cam);
+    this._renderVortex(ctx, cam);
+    for (const p of this.players) {
+      if (!this.online && !p.wreck) p.whirlpool.render(ctx, cam);
+    }
+    // 油污区画在水面、鱼群下方；组合特效（电弧/爆燃/碎冰）压在鱼群与船体之下
+    statusSystem.renderGround(ctx, cam);
+    this._renderEliteFx(ctx, cam, 'entry');
+    // ── 高频战斗特效层（电弧/连锁/冲击/水花）统一放在实体之前：
+    //    玩家船、敌鱼、BOSS 的轮廓永远压在这些白线上，可读性优先于华丽度。
+    statusSystem.renderFx(ctx, cam, this.players[0] ? this.players[0].ship : null);
+    if (!this.online) {
+      for (const p of this.players) {
+        p.frost.render(ctx, cam);
+        p.lightning.render(ctx, cam);
+        if (!p.wreck) p.dolphin.render(ctx, cam);
+        if (!p.wreck) p.tentacle.render(ctx, cam);
+        p.charge.render(ctx, cam);
+        p.mine.render(ctx, cam);
+        p.beacon.render(ctx, cam);
+        p.ballista.render(ctx, cam);
+        p.whalesong.render(ctx, cam);
+      }
+    }
+    this.fx.render(ctx, cam);
+    // 攻击特效层：三段式爆点/残影/冲击环，世界层降级时跟随低分辨率合成
+    this.vfx.render(ctx, cam);
+    this._renderPickupFx(ctx, cam);
+    // 鱼群实体压在所有战斗特效之上（同屏最大者优先不被遮挡）
+    this.fishSchool.render(ctx, cam, this.sea, this.images);
+    // 鱼的状态标记（引信冻结/母巢召唤）压在鱼身上、精英击破特效之下
+    this._renderFishStatus(ctx, cam);
+    this._renderEliteFx(ctx, cam, 'kill');
+    // 声呐浮标（信息道具）：鱼群/鲨鱼/BOSS 高亮，穿雾读威胁
+    if (this.players.some((p) => p.buffs.sonar > 0)) this._renderSonar(ctx, cam);
+    // BOSS 横扫预警/破水白沫压在鱼群之上、船之下，读得清又不挡操作
+    if (this.boss) this.boss.renderOver(ctx, cam);
+    for (const p of this.players) {
+      if (!this.online) p.cannon.render(ctx, cam);
+      if (p.actions) p.actions.renderWorld(ctx, cam, this.sea.time);
+    }
+    this.mode.renderWorld(ctx, this);
+    // 跳浪落点预览：腾空时就画出落地伤害圈，告诉玩家"这一跳会砸到哪一圈"
+    for (const p of this.players) {
+      if (p.wreck || !(p.ship.airborne > 0)) continue;
+      const sx = p.ship.x - cam.x, sy = p.ship.y - cam.y;
+      const r = CONFIG.sea.jump.radius;
+      const t = this.sea.time;
+      ctx.save();
+      ctx.globalAlpha = 0.3 + 0.1 * Math.sin(t * 6);
+      ctx.strokeStyle = '#ffe9b0';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([9, 7]);
+      ctx.lineDashOffset = -t * 34;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 0.07;
+      ctx.fillStyle = '#ffe9b0';
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // 雾中灯塔：船周照明圈（暗角同步减弱，见 hud）
+    for (const p of this.players) {
+      if (p.wreck || !(p.buffs.light > 0)) continue;
+      const sx = p.ship.x - cam.x, sy = p.ship.y - cam.y;
+      const r = CONFIG.items.lightRadius;
+      ctx.save();
+      ctx.globalAlpha = 0.07;
+      ctx.fillStyle = '#ffe9b0';
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.12;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // 中毒：船周绿色毒雾（毒刺鱼命中后的持续伤害，必须看得见）
+    for (const p of this.players) {
+      if (p.wreck || !(p.ship.poison > 0)) continue;
+      const sx = p.ship.x - cam.x, sy = p.ship.y - cam.y;
+      const t = this.sea.time;
+      ctx.save();
+      for (let i = 0; i < 5; i++) {
+        const a = t * 1.6 + i * 1.26;
+        const rr = 20 + Math.sin(t * 2 + i) * 6;
+        ctx.globalAlpha = 0.16 + 0.1 * Math.sin(t * 3 + i);
+        ctx.fillStyle = '#8fd88a';
+        ctx.beginPath();
+        ctx.arc(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr * 0.7, 4 + (i % 3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    // 救生筏：船周缓慢上浮的青绿「＋」，把持续回血读出来（与中毒绿雾区分：更亮、向上飘）
+    for (const p of this.players) {
+      if (p.wreck || !(p.buffs.raft > 0)) continue;
+      const sx = p.ship.x - cam.x, sy = p.ship.y - cam.y;
+      const t = this.sea.time;
+      const k = Math.min(1, p.buffs.raft / CONFIG.items.raft.time);
+      ctx.save();
+      ctx.strokeStyle = '#b8f4d8';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const ph = (t * 0.7 + i / 3) % 1;
+        const xx = sx + Math.sin(t * 2 + i * 2.1) * 21;
+        const yy = sy + 22 - ph * 52;
+        ctx.globalAlpha = (1 - ph) * 0.75 * (0.45 + k * 0.55);
+        ctx.beginPath();
+        ctx.moveTo(xx - 4.2, yy);
+        ctx.lineTo(xx + 4.2, yy);
+        ctx.moveTo(xx, yy - 4.2);
+        ctx.lineTo(xx, yy + 4.2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // 电麻：船周跳动的冷蓝电弧（电鳗命中后极速/转向下降，要让玩家知道"还没恢复"）
+    for (const p of this.players) {
+      if (p.wreck || !(p.ship.shock > 0)) continue;
+      const sx = p.ship.x - cam.x, sy = p.ship.y - cam.y;
+      const t = this.sea.time;
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.72, 0.22 + p.ship.shock * 0.6);
+      ctx.strokeStyle = '#9fe8ff';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 3; i++) {
+        const a = t * 14 + i * 2.1;
+        const rr = 24 + (i % 2) * 7;
+        const x0 = sx + Math.cos(a) * rr, y0 = sy + Math.sin(a) * rr * 0.8;
+        const x1 = sx + Math.cos(a + 0.85) * (rr + 9), y1 = sy + Math.sin(a + 0.85) * (rr + 9) * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo((x0 + x1) / 2 + Math.sin(a * 3 + i) * 5, (y0 + y1) / 2 + Math.cos(a * 2 + i) * 5);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // 海鸟侦察：资源/宝箱的世界脉冲（小地图同步高亮）
+    if (this.players.some((p) => p.buffs.recon > 0)) this._drawReconPulse(ctx, cam);
+    // 幽灵帆无敌：船周淡蓝护环
+    for (const p of this.players) {
+      if (p.wreck || !(p.ship.invincible > 0)) continue;
+      const sx = p.ship.x - cam.x, sy = p.ship.y - cam.y;
+      const t = this.sea.time;
+      ctx.save();
+      ctx.globalAlpha = 0.26 + Math.sin(t * 8) * 0.08;
+      ctx.strokeStyle = '#cfe0ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 34 + Math.sin(t * 5) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 风暴缩圈：圈外压暗（能见度收缩到安全海域），圈边亮描边
+    this._renderStorm(ctx, cam);
+
+    // 玩家船体压在所有战斗特效之上：电弧/水花/冲击环都不得盖住船体轮廓
+    for (const p of this.players) {
+      if (p.wreck) continue;
+      // 海藻斗篷：船体半透明，视觉上明确"隐身中"
+      const cloaked = p.buffs.cloak > 0;
+      if (cloaked) { ctx.save(); ctx.globalAlpha = 0.42; }
+      p.ship.render(ctx, cam, this.sea.time, this.images, p);
+      if (cloaked) ctx.restore();
+    }
+
+    // 世界飘字（伤害/击杀）仍在世界坐标里
+    if (this.scene !== 'result') this.hud.renderWorld(ctx, cam, this.players[0] ? this.players[0].ship : null);
+    ctx.restore();
+    this._profMark('entity');
+
+    // 世界层降级：把低分辨率世界放大合成到主画布，之后的 UI 用原生 DPR 绘制
+    if (lowRes) {
+      ui.drawImage(this.worldCanvas, 0, 0, this.viewW, this.viewH);
+      ctx = ui;
+    }
+
+    // 屏幕空间后处理：只保留极轻的色彩分级/暗角，压在 HUD 之下
+    if (this.postfx) {
+      // 径向聚焦以玩家船为中心：世界坐标 → 屏幕坐标
+      const p0 = this.players[0];
+      let focus = null;
+      if (p0 && p0.ship && cam) {
+        const z = cam.zoom || 1;
+        focus = {
+          x: (p0.ship.x - cam.x) * z + this.viewW / 2,
+          y: (p0.ship.y - cam.y) * z + this.viewH / 2,
+        };
+      }
+      this.postfx.render(ui, this.viewW, this.viewH, focus ? { focus } : undefined);
+    }
+
+    // ⑥ 屏幕UI → 道具槽 → 摇杆（结算面板下隐藏，避免 HUD 与结算文案打架）
+    if (this.scene !== 'result') {
+      // 安全区适配：HUD/道具槽在扣除刘海/圆角后的矩形内排版；摇杆仍用整屏坐标
+      const sa = this.safe || { top: 0, left: 0, right: 0, bottom: 0 };
+      const sw = Math.max(160, this.viewW - sa.left - sa.right);
+      const sh = Math.max(160, this.viewH - sa.top - sa.bottom);
+      ctx.save();
+      ctx.translate(sa.left, sa.top);
+      const ow = this.viewW, oh = this.viewH;
+      this.viewW = sw;
+      this.viewH = sh;
+      // 升级面板打开时压掉地图横幅：否则横幅文字会和「潮流闸口」标题叠在一起
+      if (this.hud) this.hud.hideBanner = !!(this.levelup && this.levelup.active);
+      this.mode.renderUI(this);
+      this._drawItems(ctx, sw);
+      // 操作轴按钮：画在安全区内、道具槽之后，压不到 HUD 血条；热区用同一份几何
+      if (this.players) {
+        for (const p of this.players) {
+          if (p.actions) p.actions.renderUI(ctx, sw, sh, p, this.players.length);
+        }
+      }
+      this._renderPickupFly(ctx, sw, sa);
+      this.viewW = ow;
+      this.viewH = oh;
+      ctx.restore();
+      this.input.render(ctx);
+    }
+
+    // 升级三选一（覆盖在最上层）
+    if (this.levelup && (this.levelup.active || this.levelup.isFading())) this.levelup.render(ctx);
+
+    // 撤离结算（成功/沉船共用同一面板）
+    if (this.scene === 'result' && this.result.active) this.result.render(ctx);
+    this._profMark('hud');
+
+    // 恢复相机（震屏偏移只在渲染期生效）
+    cam.x = baseX;
+    cam.y = baseY;
+
+    // 分段耗时剖面（_showProf 常显；profStart/profReport 供自动化测量取分位数）
+    if (this._showProf) {
+      const s = this._prof.samples[this._prof.samples.length - 1];
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,180,120,0.85)';
+      ctx.font = '11px monospace';
+      ctx.textAlign = 'left';
+      if (s) {
+        ctx.fillText(
+          `frame=${s.frame.toFixed(1)} upd=${s.update.toFixed(1)} ren=${s.render.toFixed(1)} | `
+          + `sea=${s.sea.toFixed(1)}(${(100 * s.sea / (s.frame || 1)).toFixed(0)}%) `
+          + `ent=${s.entity.toFixed(1)}(${(100 * s.entity / (s.frame || 1)).toFixed(0)}%) `
+          + `ai=${s.ai.toFixed(1)}(${(100 * s.ai / (s.frame || 1)).toFixed(0)}%) `
+          + `hud=${s.hud.toFixed(1)}(${(100 * s.hud / (s.frame || 1)).toFixed(0)}%)`,
+          20, this.viewH - 66);
+      } else {
+        const _t3 = Date.now();
+        ctx.fillText(`water=${_t1 - _t0}ms life=${_t2 - _t1}ms world=${_t3 - _t2}ms total=${_t3 - _t0}ms`, 20, this.viewH - 66);
+      }
+      ctx.restore();
+    }
+  }
+
+  // 拾取反馈：扩散环 + 5 点火花 + 图标上浮，补足"捡到了"的世界层确认
+  _renderPickupFx(ctx, cam) {
+    for (const f of this._pickupFx) {
+      const k = 1 - Math.max(0, f.t) / f.max; // 0→1
+      const x = f.x - cam.x, y = f.y - cam.y;
+      const ghost = f.kind === 'ghost';
+      const col = ghost ? '#cfe8ff' : '#ffd88a';
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = (1 - k) * 1;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(x, y, 12 + k * 32, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = col;
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 + 0.4;
+        const rr = 8 + k * 30;
+        ctx.globalAlpha = (1 - k) * 0.85;
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8, 1.8 * (1 - k) + 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // 拾取图标飞向槽位：屏幕空间二次贝塞尔弧线，落位时点亮槽位
+  _renderPickupFly(ctx, sw, sa) {
+    if (!this._pickupFly.length) return;
+    const slots = this.itemSlots(sw);
+    ctx.save();
+    for (const f of this._pickupFly) {
+      const sx = f.sx - sa.left, sy = f.sy - sa.top;
+      const slot = slots.find((s0) => s0.playerId === f.playerId) || slots[0];
+      const ex = slot.x + 18 + Math.max(0, f.slot) * 36;
+      const ey = slot.y + 12;
+      const k = Math.min(1, f.t / f.dur);
+      const ease = 1 - Math.pow(1 - k, 2);
+      // 弧线控制点：中点沿法线向上拱起，避免直线飞行
+      const mx = (sx + ex) / 2, my = (sy + ey) / 2;
+      let nx = -(ey - sy), ny = ex - sx;
+      const len = Math.hypot(nx, ny) || 1;
+      nx /= len;
+      ny /= len;
+      if (ny > 0) { nx = -nx; ny = -ny; }
+      const cx = mx + nx * 60, cy = my + ny * 60;
+      const bez = (u) => {
+        const iu = 1 - u;
+        return [
+          iu * iu * sx + 2 * iu * u * cx + u * u * ex,
+          iu * iu * sy + 2 * iu * u * cy + u * u * ey,
+        ];
+      };
+      const img = this.images && this.images.get
+        ? this.images.get(f.kind === 'light' ? 'lantern' : f.kind)
+        : null;
+      const sc = 36 * (1 - ease * 0.5);
+      // 拖尾：沿轨迹取 3 个更早的点，读得出运动方向
+      for (let j = 3; j >= 1; j--) {
+        const u = Math.max(0, ease - j * 0.1);
+        const [tx, ty] = bez(u);
+        ctx.globalAlpha = 0.3 * (1 - j / 4);
+        if (img) ctx.drawImage(img, tx - sc / 2, ty - sc / 2, sc, sc);
+      }
+      const [x, y] = bez(ease);
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x, y, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.sin(k * Math.PI) * 0.28);
+      // 暖白描边光：水色偏暗时也能看清图标轮廓
+      ctx.shadowColor = 'rgba(255,236,180,0.95)';
+      ctx.shadowBlur = 14;
+      if (img) ctx.drawImage(img, -sc / 2, -sc / 2, sc, sc);
+      else {
+        ctx.fillStyle = ITEM_COLOR[f.kind] || '#ffd88a';
+        ctx.beginPath();
+        ctx.moveTo(0, -sc / 2);
+        ctx.lineTo(sc / 2, 0);
+        ctx.lineTo(0, sc / 2);
+        ctx.lineTo(-sc / 2, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+      // 接近槽位：收束光点
+      if (k > 0.8) {
+        ctx.globalAlpha = ((k - 0.8) / 0.2) * 0.5;
+        ctx.fillStyle = '#fff2c8';
+        ctx.beginPath();
+        ctx.arc(ex, ey, 5 + (k - 0.8) * 25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  // 水面碎光：一次性生成柔光斑平铺图，逐帧只平移/平铺（低端档关闭）
+  _renderWaterDapple(ctx) {
+    if (this.renderTier === 'low') return;
+    if (!this._dapple) {
+      const S = 256;
+      let c = null;
+      try { if (globalThis.tt && tt.createCanvas) c = tt.createCanvas(); } catch (e) { /* ignore */ }
+      if (!c && typeof document !== 'undefined') c = document.createElement('canvas');
+      if (!c) return;
+      c.width = c.height = S;
+      const g2 = c.getContext('2d');
+      const wrap = [[0, 0], [-S, 0], [S, 0], [0, -S], [0, S], [-S, -S], [S, -S], [-S, S], [S, S]];
+      for (let i = 0; i < 96; i++) {
+        const x = (i * 97.13) % S;
+        const y = (i * 57.71) % S;
+        const r = 6 + ((i * 17) % 17);
+        for (const [ox, oy] of wrap) {
+          const gr = g2.createRadialGradient(x + ox, y + oy, 1, x + ox, y + oy, r);
+          gr.addColorStop(0, 'rgba(214,242,236,0.42)');
+          gr.addColorStop(0.55, 'rgba(196,232,226,0.14)');
+          gr.addColorStop(1, 'rgba(190,228,222,0)');
+          g2.fillStyle = gr;
+          g2.beginPath();
+          g2.arc(x + ox, y + oy, r, 0, Math.PI * 2);
+          g2.fill();
+        }
+      }
+      this._dapple = ctx.createPattern(c, 'repeat');
+      if (!this._dapple) return;
+    }
+    const W = this.viewW, H = this.viewH, t = this.sea.time;
+    const ox = ((-this.camera.x * 0.18 + t * 5) % 256 + 256) % 256;
+    const oy = ((-this.camera.y * 0.18 + t * 3) % 256 + 256) % 256;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.065;
+    ctx.translate(ox - 256, oy - 256);
+    ctx.scale(0.95, 0.95);
+    ctx.fillStyle = this._dapple;
+    ctx.fillRect(0, 0, (W + 512) / 0.95, (H + 512) / 0.95);
+    ctx.restore();
+  }
+
+  // 水下体积光：从左上（全局主光方向）斜射的几束柔光，纯氛围
+  _renderGodRays(ctx) {
+    const W = this.viewW, H = this.viewH;
+    const t = this.sea.time;
+    const beams = this.renderTier === 'low' ? 2 : this.renderTier === 'mid' ? 3 : 4;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    // 左上角的太阳光晕：解释"光从哪来"，也把整屏从死黑里拉起来
+    const sg = ctx.createRadialGradient(W * 0.08, -H * 0.2, 20, W * 0.08, -H * 0.2, W * 0.7);
+    sg.addColorStop(0, 'rgba(176,224,218,0.06)');
+    sg.addColorStop(0.45, 'rgba(150,206,202,0.022)');
+    sg.addColorStop(1, 'rgba(140,200,198,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, W, H);
+    // 光柱：每束画三层由宽到窄的四边形，边缘自然变软
+    for (let i = 0; i < beams; i++) {
+      const k = beams === 1 ? 0 : i / (beams - 1);
+      const drift = Math.sin(t * 0.11 + i * 1.9) * 26;
+      const x0 = W * (-0.05 + 0.17 * k) + drift;
+      const w0 = 26 + i * 15;
+      const dy = H * 1.5, dx = dy * 0.9;   // 左上主光 → 向右下 45°
+      for (let L = 0; L < 3; L++) {
+        const wk = 1 + (2 - L) * 0.42;              // 外宽内窄
+        const ak = L === 0 ? 0.26 : L === 1 ? 0.45 : 1;
+        const g = ctx.createLinearGradient(x0, -H * 0.18, x0 + dx, dy);
+        g.addColorStop(0, `rgba(200,236,230,${(0.024 * ak).toFixed(3)})`);
+        g.addColorStop(0.55, `rgba(184,226,220,${(0.013 * ak).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(172,216,212,0)');
+        const halfTop = w0 * wk * 0.5;
+        const halfBot = w0 * wk * 0.95;
+        const cx0 = x0 + w0 * 0.5;
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(cx0 - halfTop, -H * 0.18);
+        ctx.lineTo(cx0 + halfTop, -H * 0.18);
+        ctx.lineTo(cx0 + dx + halfBot, dy);
+        ctx.lineTo(cx0 + dx - halfBot, dy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // 海洋雪：三层视差微粒 + 少量柔光大颗粒，补水下纵深（纯氛围，不参与判定）
+  _renderMarineSnow(ctx, cam) {
+    const W = this.viewW + 80, H = this.viewH + 80;
+    const t = this.sea.time;
+    const wrap = (v, m) => ((v % m) + m) % m;
+    ctx.save();
+    for (let layer = 0; layer < 3; layer++) {
+      const par = 0.1 + layer * 0.12;
+      const n = 16 + layer * 9;
+      const a0 = 0.05 + layer * 0.035;   // 低透明浮游颗粒，不再像白色噪点
+      for (let i = 0; i < n; i++) {
+        const sx = ((i * 37 + layer * 13) % 97) / 97;
+        const sy = ((i * 61 + layer * 29) % 89) / 89;
+        const drift = t * (3 + layer * 2.6);
+        const x = wrap(sx * W + drift + cam.x * par, W) - 40;
+        const y = wrap(sy * H + Math.sin(t * 0.35 + i * 1.7 + layer) * 14 + cam.y * par, H) - 40;
+        const rr = 1 + layer * 0.7 + ((i * 13) % 7) / 10;
+        ctx.globalAlpha = a0 * (0.7 + 0.3 * Math.sin(t * 0.45 + i * 2.1));   // 低频闪烁
+        ctx.fillStyle = '#bcdfda';
+        ctx.beginPath();
+        ctx.arc(x, y, rr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // 少量带柔光的大颗粒：给近景一点"悬浮物"的实感
+    for (let i = 0; i < 7; i++) {
+      const sx = ((i * 53) % 71) / 71;
+      const sy = ((i * 29) % 67) / 67;
+      const x = wrap(sx * W + t * 5 + cam.x * 0.32, W) - 40;
+      const y = wrap(sy * H + t * 1.6 + cam.y * 0.32, H) - 40;
+      ctx.fillStyle = '#cfebe6';
+      ctx.globalAlpha = 0.08;
+      ctx.beginPath();
+      ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.03;
+      ctx.beginPath();
+      ctx.arc(x, y, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  _renderChest(ctx, cam) {
+    const chest = this.mapGen.map.chest;
+    if (!chest) return;
+    const px = chest.x - cam.x, py = chest.y - cam.y;
+    const t = this.sea.time;
+    const c = this._chest || { fired: false, t: 0 };
+    const openK = c.fired ? Math.min(1, c.t / 0.7) : 0;
+    const ease = 1 - Math.pow(1 - openK, 3);
+    const pulse = 0.5 + Math.sin(t * 2) * 0.15;
+
+    ctx.save();
+
+    // 高危圈底光：开箱后更暖更亮
+    const g = ctx.createRadialGradient(px, py, 0, px, py, chest.r * 2.2);
+    g.addColorStop(0, `rgba(255,200,90,${(0.12 + ease * 0.14) * pulse})`);
+    g.addColorStop(0.55, `rgba(255,180,70,${0.05 * pulse})`);
+    g.addColorStop(1, 'rgba(255,200,90,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(px, py, chest.r * 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 开箱扩散金环：给"开了"一个明确的节奏点
+    if (c.fired && c.t < 1.2) {
+      const q = c.t / 1.2;
+      ctx.globalAlpha = (1 - q) * 0.5;
+      ctx.strokeStyle = '#ffdf9a';
+      ctx.lineWidth = 2.5 * (1 - q) + 0.5;
+      ctx.beginPath();
+      ctx.arc(px, py, 26 + q * 110, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // 光柱与放射光：掀盖后出现，数秒后收回成余晖
+    if (ease > 0.02) {
+      const fade = c.t > 2.2 ? Math.max(0.18, 1 - (c.t - 2.2) / 2.4) : 1;
+      const beam = ctx.createLinearGradient(0, py - 150, 0, py + 4);
+      beam.addColorStop(0, 'rgba(255,215,130,0)');
+      beam.addColorStop(0.55, `rgba(255,206,116,${0.2 * ease * fade})`);
+      beam.addColorStop(1, `rgba(255,232,170,${0.36 * ease * fade})`);
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(px - 8, py - 4);
+      ctx.lineTo(px - 26 - ease * 10, py - 150);
+      ctx.lineTo(px + 26 + ease * 10, py - 150);
+      ctx.lineTo(px + 8, py - 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 0.1 * ease * fade;
+      ctx.strokeStyle = '#ffe6ac';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 7; i++) {
+        const a = -Math.PI / 2 + (i - 3) * 0.26 + Math.sin(t * 0.5 + i) * 0.02;
+        const len = 90 + (i % 3) * 34;
+        ctx.beginPath();
+        ctx.moveTo(px, py - 6);
+        ctx.lineTo(px + Math.cos(a) * len, py - 6 + Math.sin(a) * len);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // 海底投影
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(px, py + 12, 26, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 上升的火星/尘埃：开箱瞬间最密，之后留一点余烬
+    if (c.fired) {
+      for (let i = 0; i < 12; i++) {
+        const ph = (c.t * 0.9 + i * 0.31) % 1;
+        const sx2 = px + Math.sin(i * 2.1 + c.t * 0.8) * (10 + ph * 26);
+        const sy2 = py - 4 - ph * 82;
+        ctx.globalAlpha = (1 - ph) * (c.t > 2.4 ? 0.25 : 0.8);
+        ctx.fillStyle = i % 3 ? '#ffe6a0' : '#bff4ff';
+        ctx.beginPath();
+        ctx.arc(sx2, sy2, 1 + (i % 3) * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // 箱体：木箱 + 铁箍 + 铜锁，盖子掀开露出内部暖光
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(1.3, 1.3);
+    if (!c.fired) ctx.rotate(Math.sin(t * 0.8) * 0.02);
+    // 箱内腔体：只有掀盖后才露出，关闭时被盖子完全遮住
+    if (ease > 0.02) {
+      ctx.fillStyle = '#241507';
+      ctx.beginPath();
+      ctx.moveTo(-15, -6);
+      ctx.lineTo(15, -6);
+      ctx.lineTo(13, 3);
+      ctx.lineTo(-13, 3);
+      ctx.closePath();
+      ctx.fill();
+      const ig = ctx.createLinearGradient(0, -6, 0, 3);
+      ig.addColorStop(0, `rgba(255,214,130,${0.25 * ease})`);
+      ig.addColorStop(1, `rgba(255,196,90,${0.75 * ease})`);
+      ctx.fillStyle = ig;
+      ctx.beginPath();
+      ctx.moveTo(-14, -5);
+      ctx.lineTo(14, -5);
+      ctx.lineTo(12, 2.5);
+      ctx.lineTo(-12, 2.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 0.85 * ease;
+      ctx.fillStyle = '#ffd77a';
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(-8 + i * 4, 0.5 + (i % 2) * 1.2, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    // 箱体
+    ctx.fillStyle = '#3a2717';
+    ctx.fillRect(-19, 2, 38, 14);
+    ctx.fillStyle = '#6b4a2a';
+    ctx.fillRect(-19, 2, 38, 4);
+    ctx.fillStyle = 'rgba(255,220,150,0.10)';
+    ctx.fillRect(-19, 2, 38, 1.5);
+    ctx.fillStyle = '#2b2f31';
+    for (const bx of [-11, 8]) ctx.fillRect(bx, 2, 3.5, 14);
+    // 铜锁
+    ctx.fillStyle = '#d9b264';
+    ctx.fillRect(-3, 9, 6, 6);
+    ctx.fillStyle = '#5a3d1c';
+    ctx.fillRect(-1, 11, 2, 2);
+    // 箱盖：抬起并纵向压扁，读作向后掀开
+    ctx.save();
+    ctx.translate(0, -4 - ease * 10);
+    ctx.scale(1, 1 - ease * 0.35);
+    ctx.fillStyle = '#7a5630';
+    ctx.fillRect(-19, -10, 38, 11);
+    ctx.fillStyle = '#8f6838';
+    ctx.fillRect(-19, -10, 38, 3.5);
+    ctx.fillStyle = '#2b2f31';
+    for (const bx of [-11, 8]) ctx.fillRect(bx, -10.5, 3.5, 12);
+    ctx.fillStyle = 'rgba(255,226,170,0.85)';
+    ctx.fillRect(-2.5, -1.5, 5, 3);
+    ctx.restore();
+    // 箱体描边、铰链与侧提环
+    ctx.strokeStyle = 'rgba(20,12,6,0.75)';
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(-19.5, -6.5, 39, 23);
+    ctx.strokeStyle = 'rgba(255,214,120,0.55)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(-17.5, -4.5, 35, 19);
+    ctx.fillStyle = '#d9b264';
+    ctx.fillRect(-16, -8, 5, 3);
+    ctx.fillRect(11, -8, 5, 3);
+    ctx.strokeStyle = '#d9b264';
+    ctx.lineWidth = 1.4;
+    for (const hx of [-21, 19]) {
+      ctx.beginPath();
+      ctx.arc(hx, 8, 3.2, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.stroke();
+    }
+    // 未开启时锁扣呼吸高光
+    if (!c.fired) {
+      ctx.globalAlpha = 0.5 + pulse * 0.5;
+      ctx.fillStyle = '#ffe6ac';
+      ctx.beginPath();
+      ctx.arc(0, 12, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  // 礁石轮廓：种子化的不规则闭合曲线（中点二次平滑，避免六边形/复制感）
+  _rockPath(ctx, rock, k = 1) {
+    const sh = rock.shape || [1, 1, 1, 1, 1, 1];
+    const n = 10;
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const ph = rock.phase || 0;
+      // 两层低频扰动：让石头有长轴/尖角，避免每块都是同一颗土豆
+      const asym = 1 + 0.2 * Math.sin(a * 2 + ph * 1.7) + 0.11 * Math.sin(a * 3 - ph);
+      const wob = (sh[i % sh.length] * 0.62 + sh[(i + 2) % sh.length] * 0.38) * asym
+        * (0.94 + 0.06 * Math.sin(a * 5 + ph));
+      pts.push({
+        x: Math.cos(a) * rock.r * k * wob * (rock.sx || 1),
+        y: Math.sin(a) * rock.r * k * wob * (rock.sy || 1),
+      });
+    }
+    ctx.beginPath();
+    const last = pts[n - 1];
+    ctx.moveTo((last.x + pts[0].x) / 2, (last.y + pts[0].y) / 2);
+    for (let i = 0; i < n; i++) {
+      const cur = pts[i], nxt = pts[(i + 1) % n];
+      ctx.quadraticCurveTo(cur.x, cur.y, (cur.x + nxt.x) / 2, (cur.y + nxt.y) / 2);
+    }
+    ctx.closePath();
+  }
+
+  // 环境海鸟：盘旋在鱼群/补给点上方的鸥群——看得见鸟就说明下面有东西
+  // 纯氛围：不参与战斗、没有血条、打不到；玩家靠近会惊飞（水面涟漪 + 鸟群散开）
+  _initGulls() {
+    const m = this.mapGen.map;
+    this.gulls = [];
+    for (let i = 0; i < 9; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.min(m.width, m.height) * (0.12 + Math.random() * 0.4);
+      this.gulls.push({
+        x: m.center.x + Math.cos(a) * r,
+        y: m.center.y + Math.sin(a) * r,
+        home: null, homeX: m.center.x, homeY: m.center.y,
+        ang: Math.random() * Math.PI * 2,
+        rad: 52 + Math.random() * 46,
+        orb: (Math.random() < 0.5 ? -1 : 1) * (0.36 + Math.random() * 0.34),
+        ph: Math.random() * Math.PI * 2,
+        flap: 1.1 + Math.random() * 0.8,
+        size: 4.2 + Math.random() * 3.2,
+        dir: 1,
+        spawned: false,
+        scared: 0, fx: 0, fy: 0, ripple: 0,
+      });
+    }
+  }
+
+  _updateGulls(dt) {
+    if (!this.gulls || !this.camera || this._gullsFreeze) return;
+    const cam = this.camera;
+    const cx = cam.x + cam.viewW / 2;
+    const cy = cam.y + cam.viewH / 2;
+    // 视野内的可标记点：未拾取的补给 + 安静的海底鱼群
+    const marks = [];
+    for (const n of this.itemNodes || []) {
+      if (!n.taken && Math.hypot(n.x - cx, n.y - cy) < 300) marks.push(n);
+    }
+    for (const s of (this.seaLife && this.seaLife.schools) || []) {
+      if (Math.hypot(s.x - cx, s.y - cy) < 300) marks.push(s);
+    }
+
+    for (let i = 0; i < this.gulls.length; i++) {
+      const g = this.gulls[i];
+      // 最近的船：靠近鸥群就惊飞（鸟群散开 + 水面涟漪）
+      let nd = Infinity, ship = null;
+      for (const p of this.players || []) {
+        if (p.wreck) continue;
+        const s = p.ship;
+        if (!s) continue;
+        const d = Math.hypot(s.x - g.x, s.y - g.y);
+        if (d < nd) { nd = d; ship = s; }
+      }
+      if (g.scared > 0) {
+        g.scared -= dt;
+        g.x += g.fx * dt;
+        g.y += g.fy * dt;
+        const damp = Math.max(0, 1 - dt * 1.1);
+        g.fx *= damp;
+        g.fy *= damp;
+        g.ph += dt * g.flap * 11;       // 惊飞时扇翅明显加快
+        if (g.scared <= 0) { g.pvx = 0; g.pvy = 0; }
+      } else if (ship && nd < 120) {
+        g.scared = 1.25;
+        g.ripple = 0.7;
+        // 涟漪落在它刚才盘旋的东西上：直接指认"这里下面有鱼/补给"
+        let rp = null, rd = Infinity;
+        for (const o of marks) {
+          const d = Math.hypot(o.x - g.x, o.y - g.y);
+          if (d < rd) { rd = d; rp = o; }
+        }
+        g.homeX = rp && rd < 220 ? rp.x : g.x;
+        g.homeY = rp && rd < 220 ? rp.y : g.y;
+        const a = Math.atan2(g.y - ship.y, g.x - ship.x) || Math.random() * Math.PI * 2;
+        g.fx = Math.cos(a) * 260;
+        g.fy = Math.sin(a) * 200 - 90;  // 斜向上飞走
+      } else if (marks.length) {
+        // 标记点上方盘旋：看得见"鸟圈"就说明下面有东西
+        const mk = marks[i % marks.length];
+        if (!g.spawned) {
+          g.spawned = true;
+          g.x = mk.x + Math.cos(g.ang) * g.rad;
+          g.y = mk.y + Math.sin(g.ang) * g.rad * 0.62;
+        }
+        g.pvx = 0;
+        g.pvy = 0;
+        g.ang += g.orb * dt;
+        const tx = mk.x + Math.cos(g.ang) * g.rad;
+        const ty = mk.y + Math.sin(g.ang) * g.rad * 0.62;
+        g.x += (tx - g.x) * Math.min(1, dt * 2.6);
+        g.y += (ty - g.y) * Math.min(1, dt * 2.6);
+        g.ph += dt * g.flap * 5.2;
+        g.homeX = mk.x;
+        g.homeY = mk.y;
+      } else {
+        // 视野里没有可标记点：朝最近的补给/鱼群巡航，不是无意义乱飘
+        if (!g.pvx && !g.pvy) {
+          let goal = null, gd = Infinity;
+          for (const n of this.itemNodes || []) {
+            if (n.taken) continue;
+            const d = Math.hypot(n.x - g.x, n.y - g.y);
+            if (d < gd) { gd = d; goal = n; }
+          }
+          for (const s2 of (this.seaLife && this.seaLife.schools) || []) {
+            const d = Math.hypot(s2.x - g.x, s2.y - g.y);
+            if (d < gd) { gd = d; goal = s2; }
+          }
+          const a = goal ? Math.atan2(goal.y - g.y, goal.x - g.x) : Math.random() * Math.PI * 2;
+          const sp = 34 + (g.size - 4) * 6;
+          g.pvx = Math.cos(a) * sp;
+          g.pvy = Math.sin(a) * sp;
+        }
+        g.x += g.pvx * dt;
+        g.y += g.pvy * dt;
+        g.ph += dt * g.flap * 5.2;
+        // 从画面另一侧绕回来，海面始终有鸟在飞
+        if (g.x < cam.x - 60) g.x = cam.x + cam.viewW + 50;
+        else if (g.x > cam.x + cam.viewW + 60) g.x = cam.x - 50;
+        if (g.y < cam.y - 60) g.y = cam.y + cam.viewH + 50;
+        else if (g.y > cam.y + cam.viewH + 60) g.y = cam.y - 50;
+        g.spawned = true;
+      }
+      // 朝向：盘旋取切线方向，巡航取飞行方向，惊飞取逃跑方向
+      const vxNow = g.scared > 0 ? g.fx : (marks.length ? -Math.sin(g.ang) * g.orb * g.rad : g.pvx);
+      if (Math.abs(vxNow) > 4) g.dir = vxNow >= 0 ? 1 : -1;
+      if (g.ripple > 0) g.ripple -= dt;
+    }
+  }
+
+  _renderGulls(ctx, cam) {
+    if (!this.gulls) return;
+    for (const g of this.gulls) {
+      // 惊飞涟漪：从盘旋点扩散一圈水纹，把"下面有鱼/补给"直接说清楚
+      if (g.ripple > 0) {
+        const rx = g.homeX - cam.x, ry = g.homeY - cam.y;
+        const k = 1 - Math.max(0, g.ripple) / 0.7;
+        ctx.globalAlpha = (1 - k) * 0.35;
+        ctx.strokeStyle = '#dff6ff';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(rx, ry, 10 + k * 46, (10 + k * 46) * 0.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      // 惊飞时整体抬高：飞离水面而不是贴着水滑
+      const up = g.scared > 0 ? Math.min(1, g.scared / 1.25) * 16 : 0;
+      const x = g.x - cam.x, y = g.y - cam.y - up;
+      if (x < -50 || x > cam.viewW + 50 || y < -50 || y > cam.viewH + 50) continue;
+      const s = g.size;
+      const dir = g.dir || 1;
+      const flap = Math.sin(g.ph);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir, 1);
+      // 水面淡影：给"飞在上方"的高度感
+      ctx.globalAlpha = 0.1;
+      ctx.fillStyle = '#021014';
+      ctx.beginPath();
+      ctx.ellipse(s * 1.2, s * 2.6, s * 1.5, s * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // 双翼：翼尖随扇动上下（先描深色轮廓，与海面白沫拉开层次）
+      const lift = flap * s * 0.55;
+      ctx.lineCap = 'round';
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.globalAlpha = pass === 0 ? 0.45 : 0.92;
+        ctx.strokeStyle = pass === 0 ? 'rgba(8,20,26,0.9)' : '#e8f4f6';
+        ctx.lineWidth = pass === 0 ? Math.max(2.4, s * 0.62) : Math.max(1.2, s * 0.34);
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.6, -lift * 0.35);
+        ctx.quadraticCurveTo(-s * 1.6, -s * 0.8 - lift, -s * 2.4, -s * 0.15 - lift * 0.3);
+        ctx.moveTo(s * 0.6, -lift * 0.35);
+        ctx.quadraticCurveTo(s * 1.6, -s * 0.8 - lift, s * 2.4, -s * 0.15 - lift * 0.3);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 0.95;
+      // 身体与翼尖
+      ctx.fillStyle = '#f2fafb';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * 0.85, s * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(70,96,104,0.85)';
+      ctx.beginPath();
+      ctx.arc(-s * 2.35, -s * 0.15 - lift * 0.3, s * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(s * 2.35, -s * 0.15 - lift * 0.3, s * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // 地标层：海藻 / 沉船 / 浮标（水面之上、礁石之下）与灯塔（礁石之上）
+  _renderLandmarks(ctx, cam, layer) {
+    const t = this.sea.time;
+    for (const L of this.mapGen.map.landmarks || []) {
+      const x = L.x - cam.x, y = L.y - cam.y;
+      if (x < -260 || x > cam.viewW + 260 || y < -260 || y > cam.viewH + 260) continue;
+      if (layer === 'under') {
+        if (L.type === 'kelp') this._drawKelp(ctx, x, y, L, t);
+        else if (L.type === 'wreck') this._drawWreck(ctx, x, y, L, t);
+        else if (L.type === 'buoy') this._drawBuoy(ctx, x, y, L, t);
+        else if (L.type === 'coral') this._drawCoral(ctx, x, y, L, t);
+        else if (L.type === 'vent') this._drawVent(ctx, x, y, L, t);
+        else if (L.type === 'debris') this._drawDebris(ctx, x, y, L, t);
+        else if (L.type === 'crack') drawIceCrack(ctx, x, y, L, t);
+        else if (L.type === 'net') drawNet(ctx, x, y, L, t, this.images);
+        else if (L.type === 'shoal') drawShoal(ctx, x, y, L, t);
+        else if (L.type === 'ember') drawEmber(ctx, x, y, L, t);
+      } else if (layer === 'over') {
+        if (L.type === 'lighthouse') this._drawLighthouse(ctx, x, y, L, t);
+        else if (L.type === 'hut') drawHut(ctx, x, y, L, t, this.renderTier, this.images);
+        else if (L.type === 'boat') drawBoat(ctx, x, y, L, t, this.images);
+      }
+    }
+  }
+
+  // 深渊裂谷：只有漩涡图有 map.trench，其它图直接跳过
+  _renderTrench(ctx, cam) {
+    const T = this.mapGen.map.trench;
+    if (!T) return;
+    drawTrench(ctx, cam, T, this.sea.time, this.renderTier);
+  }
+
+  _drawKelp(ctx, x, y, L, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(L.rot || 0);
+    // 根系暗影：先把海藻田压进海底，再长叶片
+    const shadow = ctx.createRadialGradient(0, 4, 2, 0, 4, 44);
+    shadow.addColorStop(0, 'rgba(3,14,12,0.34)');
+    shadow.addColorStop(1, 'rgba(3,14,12,0)');
+    ctx.fillStyle = shadow;
+    ctx.beginPath();
+    ctx.ellipse(0, 5, 38, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Meowa 成品海藻丛优先；加载失败时退回矢量叶片
+    const tex = this.images && this.images.get('kelp');
+    if (tex) {
+      const sc = 0.9 + Math.max(0, Math.min(3, (L.n || 6) - 5)) * 0.05;
+      const h = 96 * sc;
+      const w = h * (tex.width / tex.height);
+      ctx.rotate(Math.sin(t * 1.05 + (L.seed || 0)) * 0.035);
+      ctx.globalAlpha = 0.96;
+      ctx.drawImage(tex, -w / 2, 6 - h, w, h);
+      ctx.restore();
+      return;
+    }
+
+    const swayBase = Math.sin(t * 1.15) * 4;
+    for (let i = 0; i < L.n; i++) {
+      const seed = L.seed + i * 1.7;
+      const bx = Math.sin(seed * 3.1) * 27;
+      const by = Math.cos(seed * 2.3) * 17;
+      const h = 36 + ((seed * 37) % 42);
+      const sway = swayBase * (0.6 + (i % 3) * 0.25) + Math.sin(t * 1.3 + seed) * 7;
+      const w = 3 + (i % 3) * 0.8;
+      const tipx = bx + sway, tipy = by - h;
+      // 叶带：从根部到梢部收尖，不再是一条细线
+      ctx.globalAlpha = 0.58 + (i % 3) * 0.08;
+      ctx.fillStyle = i % 2 ? 'rgba(26,74,58,0.85)' : 'rgba(38,96,72,0.8)';
+      ctx.beginPath();
+      ctx.moveTo(bx - w, by);
+      ctx.quadraticCurveTo(bx - w * 0.7 + sway * 0.35, by - h * 0.55, tipx, tipy);
+      ctx.quadraticCurveTo(bx + w * 0.7 + sway * 0.35, by - h * 0.55, bx + w, by);
+      ctx.closePath();
+      ctx.fill();
+      // 受光边：把叶片从深水里提出来
+      ctx.globalAlpha = 0.3;
+      ctx.strokeStyle = 'rgba(120,196,150,0.9)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(bx + w * 0.9, by - 1);
+      ctx.quadraticCurveTo(bx + w * 0.6 + sway * 0.35, by - h * 0.55, tipx, tipy);
+      ctx.stroke();
+      // 侧叶：让一丛海藻有层次，不是一把草
+      if (i % 3 !== 2) {
+        ctx.globalAlpha = 0.34;
+        ctx.fillStyle = 'rgba(88,150,104,0.9)';
+        for (let k = 1; k <= 2; k++) {
+          const kk = k * 0.32;
+          const lx = bx + sway * kk * 0.9;
+          const ly = by - h * kk;
+          ctx.beginPath();
+          ctx.ellipse(lx + (k === 1 ? 3.4 : -3.4), ly, 4.6, 1.5, (k === 1 ? 0.5 : -0.5), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    // 内层短叶：把"一丛"填实，避免看起来像稀疏的草
+    for (let i = 0; i < 4; i++) {
+      const sd = L.seed * 1.7 + i * 2.3;
+      const bx = Math.sin(sd * 2.7) * 18;
+      const by = Math.cos(sd * 1.9) * 11 + 3;
+      const h = 18 + ((sd * 23) % 18);
+      const sway = swayBase * 0.5 + Math.sin(t * 1.5 + sd) * 4;
+      ctx.globalAlpha = 0.42;
+      ctx.fillStyle = 'rgba(22,62,50,0.9)';
+      ctx.beginPath();
+      ctx.moveTo(bx - 2.2, by);
+      ctx.quadraticCurveTo(bx - 1.4 + sway * 0.3, by - h * 0.55, bx + sway, by - h);
+      ctx.quadraticCurveTo(bx + 1.4 + sway * 0.3, by - h * 0.55, bx + 2.2, by);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawWreck(ctx, x, y, L, t) {
+    const s = L.scale || 1;
+    const bob = Math.sin(t * 0.9 + (L.phase || 0)) * 1.6;
+    const ph = L.phase || 0;
+    // Meowa 成品贴图优先；加载失败时退回矢量残骸
+    const tex = this.images && this.images.get('wreck');
+    if (tex) {
+      ctx.save();
+      ctx.translate(x, y + bob);
+      // 阴影落在海床上，不跟着船体旋转
+      const halo = ctx.createRadialGradient(4 * s, 9 * s, 8 * s, 1 * s, 9 * s, 84 * s);
+      halo.addColorStop(0, 'rgba(2,12,18,0.34)');
+      halo.addColorStop(0.6, 'rgba(2,12,18,0.15)');
+      halo.addColorStop(1, 'rgba(2,12,18,0)');
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.ellipse(2 * s, 9 * s, 84 * s, 28 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // 船体：贴图是竖向长条，按船长缩放并缓慢摆动
+      ctx.rotate((L.a || 0) + Math.sin(t * 0.6 + ph) * 0.012);
+      const len = 140 * s;
+      const wid = len * (tex.width / tex.height);
+      ctx.drawImage(tex, -wid / 2, -len / 2, wid, len);
+      // 水线泡沫：沿船帮两段极淡的弧
+      const foamA = 0.16 + Math.max(0, this.sea.heightAt(L.x, L.y, t)) * 0.22;
+      ctx.strokeStyle = '#d6eef2';
+      ctx.lineWidth = 1.4 * s;
+      for (let i = 0; i < 2; i++) {
+        ctx.globalAlpha = foamA * (0.75 + 0.25 * Math.sin(t * 1.3 + i * 2));
+        ctx.beginPath();
+        ctx.ellipse(0, 0, wid * 0.55, len * 0.42, 0,
+          i ? Math.PI * 0.15 : Math.PI * 1.15, i ? Math.PI * 0.85 : Math.PI * 1.85);
+        ctx.stroke();
+      }
+      // 船内冒出的气泡
+      ctx.strokeStyle = 'rgba(200,232,236,0.5)';
+      ctx.lineWidth = 0.8;
+      for (let i = 0; i < 3; i++) {
+        const k = (t * 0.35 + i * 0.33) % 1;
+        ctx.globalAlpha = (1 - k) * 0.4;
+        ctx.beginPath();
+        ctx.arc((i - 1) * 4 * s + Math.sin(t + i) * 2, -k * 26 * s, (1 + k * 1.2) * s, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+    ctx.save();
+    ctx.translate(x, y + bob);
+
+    // ① 残骸压出的暗水：阴影落在海床上，不跟着船体旋转
+    const halo = ctx.createRadialGradient(4 * s, 9 * s, 8 * s, 1 * s, 9 * s, 88 * s);
+    halo.addColorStop(0, 'rgba(2,12,18,0.38)');
+    halo.addColorStop(0.6, 'rgba(2,12,18,0.17)');
+    halo.addColorStop(1, 'rgba(2,12,18,0)');
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.ellipse(2 * s, 9 * s, 88 * s, 30 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 0.34;
+    ctx.fillStyle = '#04121a';
+    ctx.beginPath();
+    ctx.ellipse(3 * s, 11 * s, 64 * s, 18 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.rotate(L.a || 0);
+    ctx.scale(s, s);
+
+    // ② 船体轮廓：后面多处复用（填充/裁剪）
+    const hullPath = () => {
+      ctx.beginPath();
+      ctx.moveTo(-58, -5);
+      ctx.quadraticCurveTo(-20, -22, 30, -15);
+      ctx.lineTo(58, -7);
+      ctx.lineTo(66, 0);
+      ctx.lineTo(56, 6);
+      ctx.quadraticCurveTo(24, 13, -4, 11);
+      ctx.lineTo(-38, 12);
+      ctx.lineTo(-46, 5);
+      ctx.lineTo(-42, -1);
+      ctx.closePath();
+    };
+    const hull = ctx.createLinearGradient(0, -20, 0, 14);
+    hull.addColorStop(0, '#553c25');
+    hull.addColorStop(0.52, '#2a1d12');
+    hull.addColorStop(1, '#120b06');
+    ctx.globalAlpha = 0.98;
+    ctx.fillStyle = hull;
+    hullPath();
+    ctx.fill();
+    ctx.strokeStyle = '#0a0603';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // ③ 船板缝 + 船钉 + 水线暗带（裁剪在船体内）
+    ctx.save();
+    hullPath();
+    ctx.clip();
+    for (let i = 0; i < 3; i++) {
+      const off = -8 + i * 7;
+      // 板缝：跟着船体弧线走，不是三条直尺线
+      ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = '#0d0905';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-58, off * 0.55 + 3);
+      ctx.quadraticCurveTo(-10, off - 4, 66, off * 0.45 + 2);
+      ctx.stroke();
+      // 板缝上缘受光：一条极淡暖线，木纹才有厚度
+      ctx.globalAlpha = 0.16;
+      ctx.strokeStyle = '#a07a4c';
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(-56, off * 0.55 + 2.2);
+      ctx.quadraticCurveTo(-10, off - 4.8, 64, off * 0.45 + 1.2);
+      ctx.stroke();
+      // 船钉：沿板缝密排的小点
+      ctx.globalAlpha = 0.32;
+      ctx.fillStyle = '#c2a072';
+      for (let k = 0; k < 9; k++) {
+        const nx = -52 + k * 14;
+        const ny = off * 0.55 + 3 - Math.sin(((nx + 52) / 118) * Math.PI) * 2.2;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // 吃水线：下半截泡得发黑
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = '#081310';
+    ctx.fillRect(-70, 5, 142, 14);
+    // 船底受光斑：水下折光打在木板上，避免整船一块黑
+    ctx.globalAlpha = 0.1;
+    ctx.fillStyle = '#7fb0a8';
+    for (let i = 0; i < 3; i++) {
+      const k = (t * 0.18 + i * 0.34 + ph * 0.1) % 1;
+      ctx.beginPath();
+      ctx.ellipse(-34 + i * 30 + k * 8, -6 + k * 10, 12 - k * 4, 2.2, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // ④ 船艏上缘受光：只亮左上一道，和礁石同一套光照
+    ctx.globalAlpha = 0.38;
+    ctx.strokeStyle = '#bd9468';
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(-56, -4.6);
+    ctx.quadraticCurveTo(-20, -21, 30, -14.4);
+    ctx.lineTo(56, -6.6);
+    ctx.stroke();
+
+    // ⑤ 断裂的艉板：单独漂在船尾，断口露木茬
+    ctx.save();
+    ctx.translate(-62, 6);
+    ctx.rotate(-0.28 + Math.sin(t * 0.7 + ph) * 0.03);
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = '#241810';
+    ctx.beginPath();
+    ctx.moveTo(-10, -7);
+    ctx.lineTo(12, -9);
+    ctx.lineTo(16, 5);
+    ctx.lineTo(-6, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#0d0804';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    // 断口木茬
+    ctx.globalAlpha = 0.7;
+    ctx.strokeStyle = '#6a4c2c';
+    ctx.lineWidth = 0.9;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(12 - i * 1.4, -6 + i * 3.6);
+      ctx.lineTo(15 - i * 1.1, -4.6 + i * 3.4);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // 断裂处的水缝：两截船体之间是暗水，不是粘在一起
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = '#04120f';
+    ctx.beginPath();
+    ctx.moveTo(-52, -4);
+    ctx.lineTo(-40, -1);
+    ctx.lineTo(-42, 11);
+    ctx.lineTo(-52, 8);
+    ctx.closePath();
+    ctx.fill();
+
+    // ⑥ 破开的舱口：暗腔 + 内舱水光 + 露出的船肋
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = 'rgba(7,5,3,0.92)';
+    ctx.beginPath();
+    ctx.moveTo(-26, -9);
+    ctx.quadraticCurveTo(0, -19, 26, -11);
+    ctx.quadraticCurveTo(2, -6, -26, -9);
+    ctx.closePath();
+    ctx.fill();
+    // 舱底透上来的冷光
+    ctx.globalAlpha = 0.14;
+    ctx.fillStyle = '#2f5a56';
+    ctx.beginPath();
+    ctx.ellipse(0, -9, 18, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 船肋：粗肋 + 内侧暗线
+    for (let i = -2; i <= 2; i++) {
+      const rx = i * 12;
+      const hh = 9 + (2 - Math.abs(i)) * 3;
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = '#7a5a38';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(rx, -9);
+      ctx.quadraticCurveTo(rx + 2, -10 - hh, rx + 5, -10);
+      ctx.stroke();
+      ctx.globalAlpha = 0.55;
+      ctx.strokeStyle = '#2a1c10';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(rx + 1, -9.4);
+      ctx.quadraticCurveTo(rx + 3, -10 - hh * 0.9, rx + 5.6, -9.9);
+      ctx.stroke();
+    }
+    // 舱口横梁：把船肋串起来
+    ctx.globalAlpha = 0.75;
+    ctx.strokeStyle = '#5a4228';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-25, -11.5);
+    ctx.quadraticCurveTo(0, -16.5, 25, -12.5);
+    ctx.stroke();
+
+    // ⑦ 断桅 + 横桁 + 破帆 + 垂落的缆绳
+    ctx.globalAlpha = 0.95;
+    ctx.strokeStyle = '#1c130a';
+    ctx.lineWidth = 3.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(14, -11);
+    ctx.quadraticCurveTo(22, -30, 30, -46);
+    ctx.stroke();
+    // 桅杆受光侧
+    ctx.globalAlpha = 0.22;
+    ctx.strokeStyle = '#8a6a44';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(13, -11.6);
+    ctx.quadraticCurveTo(21, -30, 28.6, -45.6);
+    ctx.stroke();
+    // 横桁
+    ctx.globalAlpha = 0.9;
+    ctx.strokeStyle = '#1a120a';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(21, -30);
+    ctx.lineTo(39, -27);
+    ctx.stroke();
+    // 破帆：两片撕裂的布，底缘参差
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = 'rgba(184,174,146,0.78)';
+    ctx.beginPath();
+    ctx.moveTo(30, -46);
+    ctx.quadraticCurveTo(19, -37, 21, -24.5);
+    ctx.quadraticCurveTo(25, -30, 27.5, -32);
+    ctx.quadraticCurveTo(29, -35, 32, -36);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 0.34;
+    ctx.beginPath();
+    ctx.moveTo(30, -46);
+    ctx.quadraticCurveTo(35.5, -37, 37.5, -27.5);
+    ctx.quadraticCurveTo(33, -31, 31, -34);
+    ctx.closePath();
+    ctx.fill();
+    // 缆绳：从桅顶垂到船艏/舱口，带自然下垂
+    ctx.globalAlpha = 0.32;
+    ctx.strokeStyle = '#7a6a50';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(30, -45);
+    ctx.quadraticCurveTo(46, -22, 60, -6);
+    ctx.moveTo(30, -45);
+    ctx.quadraticCurveTo(6, -34, -14, -13);
+    ctx.stroke();
+
+    // ⑧ 缠在船艏的旧渔网
+    ctx.globalAlpha = 0.34;
+    ctx.strokeStyle = '#8fb8ae';
+    ctx.lineWidth = 0.9;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(26 + i * 9, -14 + (i % 2));
+      ctx.quadraticCurveTo(32 + i * 8, -6, 27 + i * 8.5, 2);
+      ctx.stroke();
+    }
+    for (let j = 0; j < 2; j++) {
+      ctx.beginPath();
+      ctx.moveTo(25, -12 + j * 7);
+      ctx.quadraticCurveTo(44, -8 + j * 7, 62, -6 + j * 6);
+      ctx.stroke();
+    }
+
+    // ⑨ 挂在船帮上的海草：两种冷暖，随水摆
+    for (let i = 0; i < 5; i++) {
+      const kx = -34 + i * 13;
+      ctx.globalAlpha = i % 2 ? 0.48 : 0.38;
+      ctx.strokeStyle = i % 2 ? 'rgba(42,92,66,0.95)' : 'rgba(70,118,82,0.9)';
+      ctx.lineWidth = i % 2 ? 1.6 : 1.2;
+      ctx.beginPath();
+      ctx.moveTo(kx, 6);
+      ctx.quadraticCurveTo(kx + Math.sin(t * 1.2 + i) * 5, 15, kx + Math.sin(t * 1.1 + i) * 7, 24 + (i % 3) * 3);
+      ctx.stroke();
+    }
+
+    // ⑩ 藤壶与贻贝：船帮上的浅色小点簇
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = '#b9c2ac';
+    for (let i = 0; i < 10; i++) {
+      const bx = -48 + i * 11;
+      const by = 2 + ((i * 5) % 7) * 0.9;
+      ctx.beginPath();
+      ctx.arc(bx, by, 1 + (i % 3) * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 0.42;
+    ctx.fillStyle = '#5f6a60';
+    for (let i = 0; i < 5; i++) {
+      const bx = -40 + i * 15;
+      const by = 6.4 + (i % 2) * 1.4;
+      ctx.beginPath();
+      ctx.ellipse(bx, by, 1.7, 1.1, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // ⑪ 吃水泡沫：沿船帮断续，不是一整条白线
+    const foamA = 0.3 + Math.max(0, this.sea.heightAt(L.x, L.y, t)) * 0.3;
+    ctx.strokeStyle = '#d6eef2';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 5; i++) {
+      const a0 = -3.05 + i * 1.2 + Math.sin(t * 0.5 + i) * 0.06;
+      ctx.globalAlpha = foamA * (0.7 + 0.3 * Math.sin(t * 1.3 + i * 2));
+      ctx.beginPath();
+      ctx.ellipse(4, 9, 66, 13, 0, a0, a0 + 0.55);
+      ctx.stroke();
+    }
+    // 船内冒出的气泡：读成“刚沉不久”
+    ctx.strokeStyle = 'rgba(200,232,236,0.5)';
+    ctx.lineWidth = 0.8;
+    for (let i = 0; i < 3; i++) {
+      const k = (t * 0.35 + i * 0.33) % 1;
+      ctx.globalAlpha = (1 - k) * 0.4;
+      ctx.beginPath();
+      ctx.arc(8 + i * 6 + Math.sin(t + i) * 2, -2 - k * 30, 1 + k * 1.2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  _drawBuoy(ctx, x, y, L, t) {
+    const bob = Math.sin(t * 2.1 + (L.phase || 0)) * 2.4;
+    const ph = L.phase || 0;
+    ctx.save();
+    ctx.translate(x, y + bob);
+    // 水面涟漪：随浮标呼吸外扩
+    for (let i = 0; i < 2; i++) {
+      const k = (t * 0.3 + i * 0.5 + ph * 0.1) % 1;
+      ctx.globalAlpha = (1 - k) * 0.32;
+      ctx.strokeStyle = '#bfe8e4';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 9 + k * 21, 3 + k * 6.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // 水下倒影
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = '#b5563c';
+    ctx.beginPath();
+    ctx.ellipse(0, 7, 5, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 浮标主体：红白航标罐 + 金属护笼
+    ctx.globalAlpha = 0.97;
+    ctx.fillStyle = '#8f3828';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 7.4, 4.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const body = ctx.createLinearGradient(-6, 0, 6, 0);
+    body.addColorStop(0, '#8f3828');
+    body.addColorStop(0.45, '#c2603f');
+    body.addColorStop(1, '#7a2f22');
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.moveTo(-4.6, -12.5);
+    ctx.lineTo(4.6, -12.5);
+    ctx.lineTo(6, -1);
+    ctx.quadraticCurveTo(0, 1.4, -6, -1);
+    ctx.closePath();
+    ctx.fill();
+    // 白色反光带
+    ctx.fillStyle = 'rgba(232,226,204,0.9)';
+    ctx.beginPath();
+    ctx.moveTo(-4.9, -9);
+    ctx.lineTo(4.9, -9);
+    ctx.lineTo(5.3, -6.6);
+    ctx.lineTo(-5.3, -6.6);
+    ctx.closePath();
+    ctx.fill();
+    // 护笼与顶灯
+    ctx.strokeStyle = 'rgba(30,44,44,0.9)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(0, -14.6, 3.6, Math.PI, Math.PI * 2);
+    ctx.moveTo(-3.6, -14.6);
+    ctx.lineTo(3.6, -14.6);
+    ctx.stroke();
+    const pulse = 0.55 + 0.45 * Math.sin(t * 2.4 + ph);
+    // 光晕
+    ctx.globalAlpha = 0.12 + 0.1 * pulse;
+    ctx.fillStyle = '#ffe6a8';
+    ctx.beginPath();
+    ctx.arc(0, -14.6, 15, 0, Math.PI * 2);
+    ctx.fill();
+    // 灯芯
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = `rgba(255,232,168,${(0.55 + 0.45 * pulse).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(0, -14.6, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+    // 锚链：向下没入水里
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = '#2c3a3a';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 3);
+    ctx.quadraticCurveTo(2 + Math.sin(t * 1.4 + ph) * 2, 9, 1, 15);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 礁湖群系：珊瑚簇（暖色点题，避免整片青绿糊成一色）
+  _drawCoral(ctx, x, y, L, t) {
+    const s = L.scale || 1;
+    const ph = L.phase || 0;
+    ctx.save();
+    ctx.translate(x, y);
+    // 暖色光晕：珊瑚是水里的暖色点缀，先在冷底上垫一小团温度，面积压紧
+    const coralGlow = ctx.createRadialGradient(0, -12 * s, 2, 0, -12 * s, 34 * s);
+    coralGlow.addColorStop(0, 'rgba(255,142,112,0.16)');
+    coralGlow.addColorStop(1, 'rgba(255,142,112,0)');
+    ctx.fillStyle = coralGlow;
+    ctx.beginPath();
+    ctx.ellipse(0, -10 * s, 34 * s, 30 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 基岩：把珊瑚丛压在礁盘上
+    const rockG = ctx.createRadialGradient(-6, -5, 2, 0, 4, 38 * s);
+    rockG.addColorStop(0, 'rgba(22,34,30,0.9)');
+    rockG.addColorStop(1, 'rgba(4,12,11,0.15)');
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = rockG;
+    ctx.beginPath();
+    ctx.ellipse(0, 6 * s, 36 * s, 17 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 扇珊瑚：根部收暗、梢部提亮，避免整片发紫洗白
+    const fanG = ctx.createLinearGradient(0, 4 * s, 0, -34 * s);
+    fanG.addColorStop(0, 'rgba(118,44,66,0.8)');
+    fanG.addColorStop(0.55, 'rgba(178,76,96,0.76)');
+    fanG.addColorStop(1, 'rgba(226,122,124,0.72)');
+    ctx.globalAlpha = 0.62;
+    ctx.fillStyle = fanG;
+    ctx.beginPath();
+    ctx.moveTo(-2 * s, 4 * s);
+    ctx.quadraticCurveTo(-34 * s, -10 * s, -26 * s, -30 * s);
+    ctx.quadraticCurveTo(-10 * s, -20 * s, 0, -34 * s);
+    ctx.quadraticCurveTo(8 * s, -20 * s, 22 * s, -28 * s);
+    ctx.quadraticCurveTo(30 * s, -8 * s, 2 * s, 4 * s);
+    ctx.closePath();
+    ctx.fill();
+    // 扇面外缘的暖色高光：让主形从深水里跳出来
+    ctx.globalAlpha = 0.5;
+    ctx.strokeStyle = 'rgba(244,150,132,0.7)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.globalAlpha = 0.34;
+    ctx.strokeStyle = 'rgba(226,148,156,0.5)';
+    ctx.lineWidth = 0.9;
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo(0, 2 * s);
+      ctx.quadraticCurveTo(i * 9 * s, -16 * s, i * 15 * s, -30 * s);
+      ctx.stroke();
+    }
+    // 分支珊瑚：粗细渐变 + 分叉 + 顶端息肉
+    for (let i = 0; i < 9; i++) {
+      const a = ph + i * 0.72;
+      const bx = Math.cos(a) * 17 * s, by = Math.sin(a) * 8 * s + 2 * s;
+      const h = (18 + (i % 3) * 9) * s;
+      const sway = Math.sin(t * 1.1 + a) * 2.6;
+      const tipx = bx + sway, tipy = by - h;
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = i % 2 ? 'rgba(214,96,104,0.92)' : 'rgba(226,150,86,0.88)';
+      ctx.beginPath();
+      ctx.moveTo(bx - 2.6 * s, by);
+      ctx.quadraticCurveTo(bx - 1.6 * s + sway * 0.4, by - h * 0.55, tipx, tipy);
+      ctx.quadraticCurveTo(bx + 1.6 * s + sway * 0.4, by - h * 0.55, bx + 2.6 * s, by);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(96,42,40,0.35)';
+      ctx.lineWidth = 0.8 * s;
+      ctx.stroke();
+      // 枝干迎光面：一根亮线，枝条不再是纯色剪影
+      ctx.globalAlpha = 0.42;
+      ctx.strokeStyle = 'rgba(255,196,158,0.75)';
+      ctx.lineWidth = 0.8 * s;
+      ctx.beginPath();
+      ctx.moveTo(bx + 1.4 * s, by - 1 * s);
+      ctx.quadraticCurveTo(bx + sway * 0.5 + 1.2 * s, by - h * 0.6, tipx, tipy);
+      ctx.stroke();
+      if (i % 2 === 0) {
+        ctx.globalAlpha = 0.7;
+        ctx.lineWidth = 1.3 * s;
+        ctx.strokeStyle = 'rgba(196,120,92,0.8)';
+        ctx.beginPath();
+        ctx.moveTo(bx + sway * 0.55, by - h * 0.6);
+        ctx.quadraticCurveTo(bx + sway * 0.7 + 5 * s, by - h * 0.8, bx + sway + 7 * s, by - h * 0.92);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 0.62 + 0.26 * Math.sin(t * 2 + a);
+      ctx.fillStyle = '#ffd0a8';
+      ctx.beginPath();
+      ctx.arc(tipx, tipy, 2 * s, 0, Math.PI * 2);
+      ctx.fill();
+      // 顶端一点亮芯：远处也能认出这是活珊瑚
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = '#fff0d6';
+      ctx.beginPath();
+      ctx.arc(tipx - 0.4 * s, tipy - 0.4 * s, 0.8 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 深渊群系：热泉（黑烟柱 + 底部余烬），读成"海里在冒东西"
+  _drawVent(ctx, x, y, L, t) {
+    const s = L.scale || 1;
+    const ph = L.phase || 0;
+    ctx.save();
+    ctx.translate(x, y);
+    // 烟囱岩体：两级锯齿，先把泉口立起来
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = '#0d1618';
+    ctx.beginPath();
+    ctx.moveTo(-24 * s, 14 * s);
+    ctx.lineTo(-14 * s, -6 * s);
+    ctx.lineTo(-7 * s, -2 * s);
+    ctx.lineTo(-2 * s, -22 * s);
+    ctx.lineTo(7 * s, -20 * s);
+    ctx.lineTo(12 * s, -4 * s);
+    ctx.lineTo(20 * s, -8 * s);
+    ctx.lineTo(26 * s, 14 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(116,146,146,0.35)';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    // 受光边 + 层理：黑烟囱不是一块纯黑剪影
+    ctx.globalAlpha = 0.45;
+    ctx.strokeStyle = 'rgba(150,190,190,0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-14 * s, -4 * s);
+    ctx.lineTo(-2 * s, -20 * s);
+    ctx.lineTo(6 * s, -19 * s);
+    ctx.stroke();
+    ctx.globalAlpha = 0.22;
+    ctx.beginPath();
+    ctx.moveTo(-20 * s, 8 * s);
+    ctx.lineTo(22 * s, 8 * s);
+    ctx.moveTo(-16 * s, 2 * s);
+    ctx.lineTo(18 * s, 2 * s);
+    ctx.stroke();
+    // 岩缝余烬
+    ctx.globalAlpha = 0.35 + 0.18 * Math.sin(t * 2.2 + ph);
+    ctx.strokeStyle = '#d2684a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-7 * s, 2 * s);
+    ctx.lineTo(-3 * s, 8 * s);
+    ctx.lineTo(-6 * s, 13 * s);
+    ctx.moveTo(9 * s, 3 * s);
+    ctx.lineTo(12 * s, 10 * s);
+    ctx.stroke();
+    // 泉口：暗腔 + 呼吸的橙色核心
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = '#050c0e';
+    ctx.beginPath();
+    ctx.ellipse(0, -20 * s, 7 * s, 3.4 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 0.4 + 0.25 * Math.sin(t * 2.6 + ph);
+    ctx.fillStyle = '#d2684a';
+    ctx.beginPath();
+    ctx.ellipse(0, -20 * s, 4.4 * s, 2 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 泉口暖光晕：黑烟柱顶部有一点热源
+    const halo = ctx.createRadialGradient(0, -22 * s, 1, 0, -22 * s, 22 * s);
+    halo.addColorStop(0, `rgba(210,104,74,${(0.16 + 0.08 * Math.sin(t * 2.6 + ph)).toFixed(3)})`);
+    halo.addColorStop(1, 'rgba(210,104,74,0)');
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, -22 * s, 22 * s, 0, Math.PI * 2);
+    ctx.fill();
+    // 烟柱：多股上升的黑烟，越上头越散
+    for (let i = 0; i < 6; i++) {
+      const k = (t * 0.2 + i * 0.17 + ph) % 1;
+      const drift = Math.sin(k * 5 + i * 1.3) * (4 + k * 9) * s;
+      ctx.globalAlpha = (1 - k) * 0.24;
+      ctx.fillStyle = '#16292b';
+      ctx.beginPath();
+      ctx.ellipse(drift, -22 * s - k * 58 * s, (7 + k * 17) * s, (5 + k * 11) * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // 上升的余烬
+    for (let i = 0; i < 5; i++) {
+      const k = (t * 0.5 + i * 0.21 + ph) % 1;
+      ctx.globalAlpha = (1 - k) * 0.85;
+      ctx.fillStyle = i % 2 ? '#ffcf8a' : '#e07956';
+      ctx.beginPath();
+      ctx.arc(Math.sin(k * 6 + i) * 5 * s, -22 * s - k * 34 * s, (1.5 - k * 0.7) * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 沉船墓场：漂浮残骸（断板/缆绳/破桶），不挡路，只做"这里出过事"
+  _drawDebris(ctx, x, y, L, t) {
+    const s = L.scale || 1;
+    const bob = Math.sin(t * 0.8 + (L.phase || 0)) * 1.8;
+    ctx.save();
+    ctx.translate(x, y + bob);
+    ctx.rotate((L.phase || 0) * 0.4);
+    ctx.scale(s, s);
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = '#041210';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 34, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 断板
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = '#2a1d12';
+    ctx.beginPath();
+    ctx.moveTo(-26, -4);
+    ctx.lineTo(18, -8);
+    ctx.lineTo(30, 2);
+    ctx.lineTo(-14, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#100a06';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    // 木纹
+    ctx.strokeStyle = 'rgba(96,70,44,0.5)';
+    ctx.lineWidth = 0.8;
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-20, i * 2.2);
+      ctx.lineTo(24, i * 2.2 - 2);
+      ctx.stroke();
+    }
+    // 缆绳盘
+    ctx.strokeStyle = 'rgba(150,130,96,0.5)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(20, 6, 5, 0, Math.PI * 2);
+    ctx.stroke();
+    // 吃水白沫
+    ctx.globalAlpha = 0.25;
+    ctx.strokeStyle = '#d6eef2';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-26, 7);
+    ctx.quadraticCurveTo(2, 12, 30, 5);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _drawLighthouse(ctx, x, y, L, t) {
+    const s = (L.r || 50) / 50;
+    // Meowa 成品塔身优先；加载失败时退回矢量灯塔
+    const tex = this.images && this.images.get('lighthouse');
+    if (tex) {
+      const h = 80 * s;
+      const w = h * (tex.width / tex.height);
+      const top = 12 * s - h;
+      const ly = top + h * 0.115;
+      const beamA = t * 0.55 + (L.phase || 0);
+      ctx.save();
+      ctx.translate(x, y);
+      // 旋转光柱：从贴图灯室位置射出，压在塔身下面
+      for (const off of [0, Math.PI]) {
+        const a = beamA + off;
+        const ex = Math.cos(a) * 300, ey = ly + Math.sin(a) * 300;
+        const lg = ctx.createLinearGradient(0, ly, ex, ey);
+        lg.addColorStop(0, 'rgba(255,233,176,0.22)');
+        lg.addColorStop(0.45, 'rgba(255,233,176,0.075)');
+        lg.addColorStop(1, 'rgba(255,233,176,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.moveTo(0, ly);
+        ctx.lineTo(Math.cos(a - 0.13) * 300, ly + Math.sin(a - 0.13) * 300);
+        ctx.lineTo(Math.cos(a + 0.13) * 300, ly + Math.sin(a + 0.13) * 300);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.drawImage(tex, -w / 2, top, w, h);
+      // 灯芯呼吸：叠在贴图灯室上
+      const pulse = 0.6 + 0.4 * Math.sin(t * 3 + (L.phase || 0));
+      const g = ctx.createRadialGradient(0, ly, 1, 0, ly, 14 * s);
+      g.addColorStop(0, `rgba(255,232,168,${(0.34 * pulse).toFixed(3)})`);
+      g.addColorStop(1, 'rgba(255,220,140,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, ly, 14 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    const H = 68 * s;
+    const beam = (t * 0.55 + (L.phase || 0));
+    ctx.save();
+    ctx.translate(x, y);
+    // 光柱：两束扇形（先画，压在塔下；沿光束方向渐隐，避免"纸板三角"）
+    for (const off of [0, Math.PI]) {
+      const a = beam + off;
+      const ex = Math.cos(a) * 300, ey = -H * 0.7 + Math.sin(a) * 300;
+      const lg = ctx.createLinearGradient(0, -H * 0.7, ex, ey);
+      lg.addColorStop(0, 'rgba(255,233,176,0.22)');
+      lg.addColorStop(0.45, 'rgba(255,233,176,0.075)');
+      lg.addColorStop(1, 'rgba(255,233,176,0)');
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(0, -H * 0.72);
+      ctx.lineTo(Math.cos(a - 0.13) * 300, -H * 0.7 + Math.sin(a - 0.13) * 300);
+      ctx.lineTo(Math.cos(a + 0.13) * 300, -H * 0.7 + Math.sin(a + 0.13) * 300);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // 塔基与塔身（俯瞰：略向前倾的圆柱）
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#3a2c1e';
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 17 * s, 11 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const g = ctx.createLinearGradient(-14 * s, 0, 14 * s, 0);
+    g.addColorStop(0, '#e6ddc8');
+    g.addColorStop(0.5, '#cfc3a8');
+    g.addColorStop(1, '#9d917a');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-11 * s, 4);
+    ctx.lineTo(-6.5 * s, -H * 0.78);
+    ctx.lineTo(6.5 * s, -H * 0.78);
+    ctx.lineTo(11 * s, 4);
+    ctx.closePath();
+    ctx.fill();
+    // 红环
+    ctx.fillStyle = 'rgba(160,58,48,0.85)';
+    ctx.beginPath();
+    ctx.moveTo(-9.6 * s, -H * 0.24);
+    ctx.lineTo(-8.6 * s, -H * 0.34);
+    ctx.lineTo(8.6 * s, -H * 0.34);
+    ctx.lineTo(9.6 * s, -H * 0.24);
+    ctx.closePath();
+    ctx.fill();
+    // 灯室
+    ctx.fillStyle = '#1c2a2e';
+    ctx.fillRect(-6.5 * s, -H * 0.86, 13 * s, 6 * s);
+    const pulse = 0.6 + 0.4 * Math.sin(t * 3 + (L.phase || 0));
+    ctx.fillStyle = `rgba(255,232,168,${pulse.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(0, -H * 0.83, 4 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 0.22 * pulse;
+    ctx.fillStyle = '#ffe9b0';
+    ctx.beginPath();
+    ctx.arc(0, -H * 0.83, 17 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _renderRocks(ctx, cam) {
+    const t = this.sea.time;
+    for (const rock of this.mapGen.map.rocks) {
+      if (rock.tentacle) continue; // BOSS 触手由 boss 自己绘制（带吸盘与泡沫环）
+      const px = rock.x - cam.x, py = rock.y - cam.y;
+      const span = rock.r * 2.2;
+      if (px < -span || px > cam.viewW + span || py < -span || py > cam.viewH + span) continue;
+      if (rock.sunk) {
+        // 冰海：撞碎的冰盖变成一片碎冰（可通行，但仍有碎冰阻力）
+        if (rock.kind === 'ice') {
+          ctx.save();
+          ctx.globalAlpha = 0.5;
+          ctx.fillStyle = 'rgba(206,236,244,0.5)';
+          const ph = rock.phase || 0;
+          for (let i = 0; i < 7; i++) {
+            const a = ph + i * 0.9;
+            const rr = rock.r * (0.5 + (i % 4) * 0.24);
+            ctx.beginPath();
+            ctx.moveTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr * 0.8);
+            ctx.lineTo(px + Math.cos(a + 0.5) * rr * 1.2, py + Math.sin(a + 0.5) * rr * 0.9);
+            ctx.lineTo(px + Math.cos(a + 0.2) * rr * 1.3, py + Math.sin(a + 0.2) * rr * 0.6);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.globalAlpha = 0.35;
+          ctx.strokeStyle = '#eafcff';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(px, py, rock.r * (1.1 + Math.sin(t * 1.2 + ph) * 0.06), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
+        // 潮汐沉没：只剩一片浅滩水色，路通了但会拖慢船
+        const sr = rock.r * 1.5;
+        ctx.save();
+        ctx.globalAlpha = 0.16;
+        ctx.fillStyle = '#4f8f88';
+        ctx.beginPath();
+        ctx.ellipse(px, py, sr, sr * 0.88, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.34;
+        ctx.strokeStyle = '#9fd8cf';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(px, py, rock.r * (1.02 + Math.sin(t * 1.4 + rock.x) * 0.05), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
+      const h = this.sea.heightAt(rock.x, rock.y, t);
+      const foamA = 0.35 + Math.max(0, h) * 0.55;
+      ctx.save();
+      ctx.translate(px, py);
+      // 冰海浮冰：亮冰体 + 深色水线，远看也能和暗礁、可通行水面分开
+      if (rock.kind === 'ice') {
+        drawIceRock(ctx, rock, t, h, this.renderTier);
+        ctx.restore();
+        continue;
+      }
+      // 浅水光晕（礁盘：石头周围一圈更亮更青的水；用不规则外形，别画成圆环）
+      ctx.globalAlpha = 0.06;
+      ctx.fillStyle = '#3f8f86';
+      this._rockPath(ctx, rock, 1.85);
+      ctx.fill();
+      ctx.globalAlpha = 0.07;
+      this._rockPath(ctx, rock, 1.32);
+      ctx.fill();
+      // 撞礁白沫：断续弧线（一圈完美圆环会露馅）
+      for (let i = 0; i < 3; i++) {
+        const a0 = (rock.phase || 0) + i * 2.1 + Math.sin(t * 0.6 + i) * 0.22;
+        const spread = 0.5 + 0.22 * Math.sin(t * 0.9 + i * 1.7);
+        ctx.globalAlpha = foamA * (0.34 - i * 0.07);
+        ctx.strokeStyle = '#dceff1';
+        ctx.lineWidth = 1.6 + Math.max(0, h) * 2.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rock.r * (1.2 + i * 0.12), rock.r * (1.1 + i * 0.1), 0, a0, a0 + spread);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      // 水面投影（唯一光向左上 → 影子落右下）
+      ctx.save();
+      ctx.translate(rock.r * 0.1, rock.r * 0.15);
+      ctx.globalAlpha = 0.2;
+      ctx.fillStyle = '#02100f';
+      this._rockPath(ctx, rock, 1.02);
+      ctx.fill();
+      ctx.restore();
+      // 水下岩体（暗部）：径向渐变，顶部透一点水光，边缘沉黑
+      this._rockPath(ctx, rock, 1.0);
+      ctx.globalAlpha = 1;
+      const bodyG = ctx.createRadialGradient(-rock.r * 0.18, -rock.r * 0.22, 2, 0, 0, rock.r * 1.15);
+      bodyG.addColorStop(0, '#16242a');
+      bodyG.addColorStop(0.55, '#0d181c');
+      bodyG.addColorStop(1, '#060d10');
+      ctx.fillStyle = bodyG;
+      ctx.fill();
+      // 受光岩面（左上偏移，冷灰）：渐变收边，避免整面一个色
+      ctx.save();
+      ctx.translate(-rock.r * 0.13, -rock.r * 0.16);
+      this._rockPath(ctx, rock, 0.84);
+      const litG = ctx.createRadialGradient(-rock.r * 0.22, -rock.r * 0.24, 2, 0, 0, rock.r * 0.9);
+      litG.addColorStop(0, rock.kind === 'flat' ? '#33504f' : '#3a565c');
+      litG.addColorStop(1, rock.kind === 'flat' ? '#1a2a2e' : '#1d2e33');
+      ctx.fillStyle = litG;
+      ctx.fill();
+      ctx.restore();
+      // 岩顶（内缩更小，最亮面）：用渐变代替纯色块，顶部有光、边缘收暗
+      ctx.save();
+      ctx.translate(-rock.r * 0.2, -rock.r * 0.24);
+      this._rockPath(ctx, rock, 0.58);
+      const topG = ctx.createRadialGradient(-rock.r * 0.16, -rock.r * 0.18, 1, 0, 0, rock.r * 0.72);
+      topG.addColorStop(0, rock.kind === 'flat' ? '#3a5459' : '#426067');
+      topG.addColorStop(1, rock.kind === 'flat' ? '#25363a' : '#2a3d42');
+      ctx.fillStyle = topG;
+      ctx.fill();
+      ctx.restore();
+      // 左上缘受光描边（压进岩体内部，读得出体积）
+      ctx.save();
+      this._rockPath(ctx, rock, 1.0);
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(150,182,182,0.18)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(-rock.r * 0.16, -rock.r * 0.2, rock.r * 0.9, Math.PI * 0.82, Math.PI * 1.9);
+      ctx.stroke();
+      ctx.restore();
+      // 轮廓高光：沿左上外缘加一道细亮线，让礁石剪影从海面里"提"出来
+      ctx.save();
+      ctx.strokeStyle = 'rgba(196,224,220,0.22)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(-rock.r * 0.06, -rock.r * 0.08, rock.r * 1.0, Math.PI * 0.85, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.restore();
+      // 岩缝（压暗的裂纹，避免"塑料块"）
+      ctx.save();
+      this._rockPath(ctx, rock, 1.0);
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(6,12,14,0.55)';
+      ctx.lineWidth = 1.3;
+      for (let i = 0; i < 3; i++) {
+        const a = (rock.phase || 0) + i * 2.3;
+        const r0 = rock.r * (0.15 + i * 0.06);
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+        ctx.lineTo(Math.cos(a + 0.35) * r0 * 1.9, Math.sin(a + 0.35) * r0 * 1.9);
+        ctx.lineTo(Math.cos(a + 0.1) * r0 * 2.6, Math.sin(a + 0.1) * r0 * 2.6);
+        ctx.stroke();
+      }
+      // 岩面颗粒：细碎小点（冷暖交替），远看是石质，近看不是一整块黑
+      for (let i = 0; i < 18; i++) {
+        const a = (rock.phase || 0) + i * 2.3999;
+        const rr = rock.r * (0.1 + ((i * 0.37) % 0.78));
+        const px = Math.cos(a) * rr;
+        const py = Math.sin(a) * rr * 0.9;
+        const rad = 0.8 + (i % 3) * 0.45;
+        ctx.globalAlpha = 0.16 + (i % 4) * 0.03;
+        ctx.fillStyle = i % 4 === 0 ? '#7f9a92' : i % 4 === 1 ? '#04090b'
+          : i % 4 === 2 ? '#42625e' : '#20343a';
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      if ((rock.moss || 0) > 0.45) {
+        ctx.globalAlpha = 0.5;
+        ctx.fillStyle = '#315a45';
+        ctx.beginPath();
+        ctx.ellipse(-rock.r * 0.22, rock.r * 0.16, rock.r * 0.32, rock.r * 0.18, rock.phase || 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      // 裂纹
+      ctx.globalAlpha = 0.35;
+      ctx.strokeStyle = '#060d11';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-rock.r * 0.36, -rock.r * 0.3);
+      ctx.lineTo(-rock.r * 0.05, rock.r * 0.02);
+      ctx.lineTo(-rock.r * 0.2, rock.r * 0.38);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      // 浪打礁石的飞沫点
+      if (h > 0.12) {
+        ctx.fillStyle = `rgba(226,244,246,${(0.35 * Math.min(1, h * 2)).toFixed(3)})`;
+        for (let i = 0; i < 5; i++) {
+          const a = t * 0.8 + i * 1.3 + (rock.phase || 0);
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * rock.r * 1.35, Math.sin(a) * rock.r * 1.2, 1.4 + (i % 2), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  // 模拟器状态探针（douyin-ide 验证用：miniapp-execute-js 读取）
+  getState() {
+    return {
+      scene: this.scene,
+      mode: this.mode.id,
+      levelup: { active: !!(this.levelup && this.levelup.active), playerId: this.levelup ? this.levelup.playerId : null },
+      players: this.players.map((p) => ({
+        id: p.id,
+        x: Math.round(p.ship.x), y: Math.round(p.ship.y),
+        hp: Math.round(p.ship.hp),
+        level: p.level,
+        pendingLevels: p.pendingLevels,
+        wreck: p.wreck,
+        ghost: !!p.ghost,
+        rescue: Math.round(p.rescueProgress * 100) / 100,
+        weapons: { ...p.weapons },
+      })),
+      rope: this.mode.id === 'coop' ? Math.round(this.mode.ropeDistance) : null,
+      actionHeld: [...this.input.actionHeld],
+      sprites: { ship: !!this.images.get('ship'), fish: !!this.images.get('fish'), shark: !!this.images.get('shark') },
+      seed: this.seed,
+      template: this.mapGen.map.template,
+      jump: {
+        charge: Math.round((this.players[0].ship.jumpCharge || 0) * 100) / 100,
+        airborne: Math.round((this.players[0].ship.airborne || 0) * 100) / 100,
+        riding: !!this.players[0].ship.riding,
+        fog: !!this.players[0].ship.inFog,
+      },
+      rerolls: this.mapGen.rerolls,
+      validation: this.mapGen.validationReport,
+      ship: {
+        x: Math.round(this.ship.x), y: Math.round(this.ship.y),
+        hp: Math.round(this.ship.hp),
+        speed: Math.round(Math.sqrt(this.ship.vx ** 2 + this.ship.vy ** 2)),
+        wavePush: { x: Math.round(this.ship.wavePush.x), y: Math.round(this.ship.wavePush.y) },
+      },
+      fish: { alive: this.fishSchool.aliveCount },
+      bullets: this.cannon.bullets.length,
+      score: this.hud.score,
+      time: Math.round(this.hud.time * 10) / 10,
+      fps: this.hud.fps,
+      rocks: this.mapGen.map.rocks.length,
+      items: this.mapGen.map.items.length,
+      mapEvents: {
+        tide: this.tideFired, sunk: this.mapGen.map.rocks.filter((r) => r.sunk).length,
+        vortex: !!this.liveVortex,
+        storm: !!this.storm, stormR: this.storm ? Math.round(this.stormRadius()) : null,
+      },
+      // 第六步探针：BOSS / 新道具 buff / 广告 / 今日榜
+      boss: this.boss ? {
+        active: this.boss.active, state: this.boss.state,
+        hp: Math.round(this.boss.hp), killed: !!this.bossKilled,
+      } : null,
+      buffs: this.players[0] ? { ...this.players[0].buffs } : null,
+      ads: { configured: !!this.ads.unitId, available: this.ads.available },
+      lb: {
+        seed: this.seed,
+        top: this.lb.top(this.seed, 3),
+        pending: this._pending
+          ? { score: this._pending.score, relics: this._pending.relics, doubled: this._pending.doubled }
+          : null,
+      },
+      // 水体与水下层探针
+      water: {
+        depthAtShip: Math.round(this.seabed.depthAt(this.ship.x, this.ship.y) * 100) / 100,
+        seabedTex: `${this.seabed.width}x${this.seabed.height}`,
+        sealife: {
+          schools: this.seaLife.schools.length,
+          jellies: this.seaLife.jellies.length,
+          bubbles: this.seaLife.bubbles.length,
+          giantActive: !!this.seaLife.giant,
+        },
+      },
+      shark: {
+        state: this.shark.state,
+        x: Math.round(this.shark.x), y: Math.round(this.shark.y),
+        dist: Math.round(Math.hypot(this.shark.x - this.ship.x, this.shark.y - this.ship.y)),
+      },
+    };
+  }
+}

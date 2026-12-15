@@ -1,0 +1,5277 @@
+// 主菜单（首页 UI 交互层）：模式 / 船种 / 开始游戏 / 说明
+// 后续「新模式、新地图、新船型」都挂在这一页，所以按"选择器 + 主行动按钮"的结构搭
+import { NetClient } from './net/client.js';
+import { ROOM_MODE } from './net/protocol.js';
+import { resolveNetEndpoint } from './net/endpoint.js';
+import { CONFIG } from './config.js';
+import { Career } from './career.js';
+import { MenuBackdrop } from './menubg.js';
+import { readStored } from './storage.js';
+import { theme, themeRadius, cycleTheme, THEMES, getThemeId } from './theme.js';
+import { LEGAL_DOCS, LEGAL_VERSION } from './legal.js';
+import { Archive } from './archive.js';
+import { WorldSave } from './worldsave.js';
+import { regionForBlueprint, WORLD } from './worlddata.js';
+import {
+  entryView, progressOf, FISH_ORDER, BOSS_ORDER, MAP_ORDER,
+  RETIRED_WEAPONS, RETIRED_WEAPON_ORDER, RETIRED_EVOLUTIONS, WEAPON_LORE_SHORT,
+} from './codexdata.js';
+import { ACHIEVEMENTS } from './achievements.js';
+
+// 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
+const T = new Proxy({}, { get: (_, key) => theme()[key] });
+
+// 新手引导标记：改名后新键优先，旧键只读迁移
+const TUTORIAL_KEY = 'nuchaogufan_tutorial_v1';
+const LEGACY_TUTORIAL_KEY = 'ocean_tutorial_v1';
+
+// 小号 UI 文字吸附整像素：坐标带 .5/.56 小数时，12px 级非加粗文字会被抗锯齿
+// 拆成两层错位边缘（实机看像重影）。这里统一在绘制时取整，不改布局与字号。
+function _snapText(ctx, text, x, y, maxW) {
+  const sx = Math.round(x);
+  const sy = Math.round(y);
+  if (maxW === undefined) ctx.fillText(text, sx, sy);
+  else ctx.fillText(text, sx, sy, maxW);
+}
+
+// 缩略图按源图整数倍率取绘制尺寸（96/128/176/72 各自有整除数），
+// 避免 96px 图标被画成 23/27px 这类半像素比例导致发虚。
+function _thumbSize(max, src) {
+  const steps = src >= 160 ? [88, 44, 22]
+    : src >= 120 ? [64, 32, 16]
+      : src >= 90 ? [48, 24, 16, 12]
+        : src >= 64 ? [36, 24, 18, 12]
+          : [max];
+  for (const s of steps) if (s <= max + 2) return s;
+  return Math.min(max, steps[steps.length - 1]);
+}
+
+// ── 菜单材质语言（仅深色 A 主题）──
+// 全页一个主光源：与 keyart 天光/月光同向（左上），所有受光面/背光面都按这个方向走。
+const LIGHT = { x: -0.74, y: -0.67 };
+// 去掉纯白与金黄色：青白降饱和成灰绿，层级只靠明度，不靠字号（美术宪法 §1）
+const INK = {
+  hero: '#e2ece7', title: '#c9d8d1', body: '#b9c9c2',
+  soft: '#93a79e', dim: '#73857e', faint: '#5a6a63',
+  brass: '#9a8968', brassDim: '#6b604b',
+};
+// 图标单色材质：所有彩色小画统一浸成这一档灰绿（§5）
+const ICON_INK = '#c2d0c9';
+
+// 船型查看层：1→3 阶与局内船体成长共用 config.ship.growth（名称/构件单一来源）
+const SHIP_GROWTH = CONFIG.ship.growth;
+const SHIP_STAGE_NAMES = {};
+const SHIP_STAGE_PARTS = {};
+SHIP_GROWTH.stages.forEach((s, i) => {
+  SHIP_STAGE_NAMES[i + 1] = s.name;
+  SHIP_STAGE_PARTS[i + 1] = s.parts;
+});
+
+// 离屏画布：小游戏走 tt.createCanvas，浏览器预览走 document
+function _mkCanvas(w, h) {
+  let c = null;
+  try { if (globalThis.tt && tt.createCanvas) c = tt.createCanvas(); } catch (e) { /* ignore */ }
+  if (!c && typeof document !== 'undefined') c = document.createElement('canvas');
+  if (!c) return null;
+  c.width = Math.max(1, Math.floor(w));
+  c.height = Math.max(1, Math.floor(h));
+  return c;
+}
+
+
+// 图鉴文案：一句航海语汇描述 + 一句真实机制代价，不写数值。
+const CODEX_WEAPON_DESC = {
+  broadside: '两舷炮口贴着浪线张开，鱼群从哪边过，哪边就犁出一道白浪。它只认两舷，船头船尾是空档；鱼贴上来时，炮口转不过来。',
+  lightning: '桅顶先亮一下，雷再落下来；被点名的鱼，连旁边的水一起导电。雷只找最近的，落完要等云再聚；鱼一散，它就劈空。',
+  lantern: '灯不照路，只把饵鱼一层层骗到船边；灯油滴进水里，海面自己烧起来。河豚、电鳗、鮟鱇不买灯的账；灯域之外，火够不着。',
+  dolphin: '海豚不认船，只认最近的鱼；你转舵，它们先一步扑上去。只咬最近的，鱼一多就顾此失彼；离船太远，会被浪叫回来。',
+  whirlpool: '螺号一响，最密的那团鱼底下先塌出一个涡；鱼越挤，涡转得越沉。它先把鱼拧成一团，河豚也一起被拧进来；空放一次，只能等下一阵潮。',
+  charge: '船头压低，整条船像一枚离膛的炮弹；撞开的缺口，就是你逃出去的路。冲出去就收不回；撞进鱼堆，也可能撞进河豚的引信。',
+  tentacle: '幼体趴在船尾，触手先探出去，谁贴得最近，就先挨一鞭。手短，只打船边；抽开的鱼，也可能被抽出你的火圈。',
+  frost: '船周的海水先结出一层薄霜，靠上来的鱼越游越慢，最后连扑上来的那口气都冻住。它冻得死鱼，却杀得慢；只护船周，远处的冷枪它管不着。',
+  mine: '水雷从船尾滑下去，引信亮着，等追兵自己撞上来；炸开时，连海面都跟着塌一下。雷要上膛，贴脸才炸；只布在船尾，鱼从船头来就白等。',
+  beacon: '灯室一转，光柱贴着海面扫过去；照到的鱼先焦，再慢下来。它只扫一条线，转得慢；光柱背后，是它照不到的盲区。',
+  ballista: '船头一沉，重弩贴着浪面钻出去，硬壳在它面前像一层湿纸。只打船头那一条线，转舵就断火；一矢落空，装填白费。',
+  whalesong: '一声鲸歌从船底推出去，鱼群像被一只大手抹开；河豚的引信，也在声浪里灭了。它把鱼推开，也把你的炮线推开；伤害不重，救的是命，不是账。',
+};
+// 撞角的配置描述与分级表不一致，这里只写机制、不写数字，避免图鉴给出错误承诺。
+// 其余条目保持手写文案，由 tools/check_text_values.mjs 对照 config 校验。
+const CODEX_PASSIVE_DESC = {
+  sail: '航速 +6%/级；与舷炮组成进化线',
+  compass: '雷击范围 +15%', ram: '撞角附加撞击伤害', net: '诱灯范围 +15%',
+  school: '召唤物伤害 +24%', tide: '漩涡范围 +17%',
+  keel: '冲撞伤害 +20%', loader: '舷炮射速 +3%', draught: '最大船体 +24',
+};
+const CODEX_ITEM_DESC = {
+  // 数值直接从 config 取值：另一条线调平衡时图鉴不会漂移
+  repair: `立刻回复 ${Math.round(CONFIG.items.repair * 100)}% 船体 · 解毒/解电`, sail: '12 秒顺风加速 · 极速 +24%', powder: '10 秒火药增伤 · 炮伤 +42%',
+  ghost: '幽灵帆：血量低于 28% 触发 7 秒虚影', vortex: '漩涡瓶 6 秒：聚鱼', horn: '海怪号角：惊散周围鱼 3.2 秒',
+  recon: '海鸟侦察：资源高亮 6 秒', light: '雾中灯塔：照亮船周 3 秒', cloak: '海藻斗篷：隐身 6 秒',
+  raft: `救生筏：${CONFIG.items.raft.time} 秒持续回复 ${Math.round(CONFIG.items.raft.heal * 100)}%`, sonar: '声呐浮标：10 秒探鱼', stasis: '静滞网：冻结 1.8 秒',
+};
+// 道具四分法（设计文档 §8.1）：只标定位，不再给四种彩色（美术宪法 §1）
+const ITEM_CAT = {
+  repair: ['生存'], raft: ['生存'], ghost: ['生存'],
+  recon: ['信息'], light: ['信息'], cloak: ['信息'],
+  sonar: ['信息'], horn: ['干扰'], vortex: ['干扰'],
+  stasis: ['干扰'], powder: ['强化'], sail: ['强化'],
+};
+// 战绩页死因显示名（与 result.js 的死因分类一致）
+const CAUSE_LABEL = {
+  puffer: '河豚自爆', angler: '灯鮟鱇拖拽', summon: '母巢围杀', fish: '鱼群撞沉',
+  shark: '鲨鱼撕咬', cannon: '炮火击沉', storm: '风暴吞没', boss: '巨兽横扫', unknown: '未知',
+};
+// 状态协同：图鉴里每条武器/被动/进化后面跟一句"它怎么参与状态链"
+const STATUS_SYNERGY = {
+  sail: '无状态·直接数值',
+  broadside: '火→油爆', lightning: '湿→连锁',
+  lantern: '火→油爆', dolphin: '群游打湿', whirlpool: '打湿→雷/冰', charge: '重击→碎冰',
+  tentacle: '群游打湿', frost: '湿→冻结→碎冰',
+  mine: '油污+火→爆燃', beacon: '火→油爆', ballista: '重击→碎冰', whalesong: '打湿→雷/冰',
+};
+const PASSIVE_SYNERGY = {
+  sail: '无状态·直接数值', compass: '感电连锁更远', ram: '冲撞附带湿身', net: '燃烧/油污更久',
+  school: '召唤物命中打湿', tide: '湿身/冻结更稳', keel: '碎冰更狠', loader: '提高引燃频率',
+  draught: '无状态·直接数值',
+};
+const EVO_SYNERGY = {
+  '连环炮阵': '引燃→油污爆燃', '风暴之心': '湿身额外传导',
+  '深渊诱灯': '灯油点燃油污', '鲸群': '召唤物打湿',
+  '深渊潮汐': '持续打湿', '破城冲角': '撞碎冻结',
+  '深渊寒潮': '湿→冻结', '深渊触须': '召唤物打湿', '深渊雷区': '留油→遇火引爆',
+  '焚天灯塔': '点燃油污', '鲸骨巨弩': '击碎冻结', '深渊鲸歌': '声波打湿',
+};
+const CODEX_EVOLVE = [
+  ['broadside', 'sail', '连环炮阵'], ['lightning', 'compass', '风暴之心'],
+  ['lantern', 'net', '深渊诱灯'],
+  ['dolphin', 'school', '鲸群'],
+  ['whirlpool', 'tide', '深渊潮汐'],
+  ['charge', 'ram', '破城冲角'], ['frost', 'tide', '深渊寒潮'],
+  ['tentacle', 'school', '深渊触须'], ['mine', 'tide', '深渊雷区'],
+  ['beacon', 'compass', '焚天灯塔'], ['ballista', 'keel', '鲸骨巨弩'],
+  ['whalesong', 'school', '深渊鲸歌'],
+];
+
+const ERR_TEXT = {
+  offline: '联机服未连接，请检查网络或点击重新连接',
+  'room-not-found': '房间不存在或已关闭',
+  'room-full': '房间已满，试试快速匹配',
+  'room-started': '对局已经开始',
+  'already-in-room': '你已经在房间中',
+  'need-player': '还需要一名队友/对手',
+  'peer-offline': '队友/对手尚未连接',
+  'rate-limited': '操作过于频繁，请稍后再试',
+  'protocol-mismatch': '客户端与服务端版本不一致，请刷新页面',
+  'invalid-code': '请输入 6 位数字房号',
+  'bad-token': '重连凭证失效，请重新进房',
+};
+
+export class Menu {
+  constructor(w, h, meta, images, lb = null, settings = null, opts = {}) {
+    this.w = w;
+    this.h = h;
+    // 安全区：vw/vh 是整屏，w/h 是扣掉刘海/圆角后的可用矩形；绘制与点击共用
+    this.vw = w;
+    this.vh = h;
+    this.safe = { top: 0, right: 0, bottom: 0, left: 0 };
+    this.meta = meta;          // 局外成长（船坞改造）
+    this.images = images;      // 生成素材（主视觉背景等）
+    // 动态壁纸：keyart 主视觉 + 分层轻动效；档次跟随入口性能分级
+    this.bg = new MenuBackdrop(images, null, { tier: opts.tier });
+    this.lb = lb;              // 每日种子排行榜（本地）
+    this.settings = settings;  // 玩家设置（震动/配色/字号）
+    this.daily = opts.daily || null; // 每日目标（与局内共用同一实例）
+    this.showSettings = false;
+    this._settingsRows = [];
+    // 隐私政策 / 用户协议：文本内置在 js/legal.js，设置页进入（.md 不进发布包）
+    this.showLegal = null;      // null | 'index' | 'privacy' | 'terms'
+    this.legalPage = 0;
+    this._legalLines = [];
+    this._legalKey = '';
+    this._legalNav = [];
+    this._legalButtons = [];
+    this.time = 0;
+    this.pressed = null;
+    this.showHelp = false;
+    this.showShipyard = false;
+    // 船型查看层：不直接切船，先看船体与 1→3 阶构件，再决定设为在用
+    this.showShipViewer = false;
+    this.shipFocus = 0;
+    this.shipStageView = 1;
+    this._shipRosterCache = null;
+    this._worldSave = null;
+    this.showBoard = false;
+    this.showDaily = false;
+    this.dailyMsg = '';
+    // 模式选择层：把“剧情/双人/无尽/挑战”一次摊开，避免藏在轮播里没人发现
+    this.showModes = false;
+    this._modePanel = null;
+    this._modeRows = [];
+    this._modeItems = [];
+    this._modeClose = null;
+    this.showLobby = false;
+    this.showCodex = false;
+    this.codexTab = 0;       // 0 武器 1 被动 2 道具 3 进化 4 新手 5 战绩 6 生态 7 海图 8 成就
+    this.career = Career.load(); // 生涯战绩（路线图 §3：图鉴/战绩页）
+    this.archive = new Archive(); // 长线档案：鱼/BOSS/海图/成就（只读渲染，局内由 LonglineGame 落库）
+    this.tutorialSeen = true;
+    // 联机大厅（《发售路线图》§5）：NetClient 懒创建；连不上时整页灰显，本地试玩不受影响
+    this.net = null;
+    this.netState = 'idle';
+    this.netError = '';
+    this.rooms = [];
+    this.onlineRoom = null;
+    this.myRole = null;
+    this.lobbyMode = WORLD.pvpEnabled ? ROOM_MODE.PVP : ROOM_MODE.COOP;
+    this.code = '';
+    this._lobbyT = 0;
+    this._reconnectAt = 0;
+    this.rematchPending = false; // 结算「同房重开」：等待 room-rematched
+    this.notice = null;
+    this.selectedMode = -1;   // -1 = 剧情入口（海图选区域），也是主按钮默认落点
+    this.selectedShip = 0;
+    // 单人剧情统一从大世界海图启航；主菜单轮播只保留不依赖海图的模式（同屏双人/无尽/挑战）。
+    // solo 仍留在表里供海图启航/回归脚本直接选模式，但不进轮播。
+    this.modes = [
+      { id: 'solo', name: '单人清图', desc: '活过 3 分钟，带回构筑', locked: false, mapEntry: true },
+      { id: 'coop', name: '同屏双人', desc: '两船一屏，缆绳相牵', locked: false, difficulty: '合作', cover: 'coverCoop' },
+    ];
+    this.ships = [
+      { id: 'sail', name: '帆船', desc: '均衡 · 舷侧火炮', locked: false, art: 'shipMainHull' },
+      { id: 'ram', name: '撞角船', desc: '冲撞流 · 冲角起步', locked: false, art: 'shipRamHull' },
+      { id: 'lantern', name: '灯船', desc: '灯诱流 · 灯笼起步', locked: false, art: 'shipLanternHull' },
+    ];
+    this.buttons = [];
+    // 材质离屏缓存：舷窗玻璃面板按尺寸预烘焙，逐帧只 drawImage；最多留 4 张
+    this._matCache = new Map();
+    this._matDpr = 0;
+    this._layout();
+    // 新手内容不再首屏强弹：先让玩家看到海与「启航」，6s/18s 局内提示负责教学；
+    // 图鉴「新手」页仍保留，玩家主动打开时按 tutorialSeen 展示首次出航清单。
+    try {
+      this.tutorialSeen = !!readStored(TUTORIAL_KEY, LEGACY_TUTORIAL_KEY);
+    } catch (e) { /* 存储不可用则不强制引导 */ }
+  }
+
+  _markTutorialSeen() {
+    this.tutorialSeen = true;
+    try { tt.setStorageSync(TUTORIAL_KEY, 1); } catch (e) { /* ignore */ }
+  }
+
+  // 模式轮播只展示不依赖海图的模式；solo 由海图启航，不在这里循环。
+  _visibleModes() {
+    return this.modes
+      .map((m, i) => ({ m, i }))
+      .filter(({ m }) => m && !m.locked && !m.mapEntry);
+  }
+
+  // 轮播在「剧情 · 海图」与独立模式之间循环；未选独立模式时主按钮回海图。
+  _storyModeItem() {
+    return { id: 'story', name: '剧情 · 海图', desc: '大世界选区域 · 点此换模式', difficulty: '标准', cover: 'coverStory' };
+  }
+
+  _modeItem() {
+    this._normalizeMode();
+    return this.selectedMode < 0 ? this._storyModeItem() : this.modes[this.selectedMode];
+  }
+
+  _normalizeMode() {
+    const m = this.modes[this.selectedMode];
+    if (this.selectedMode < 0 || !m || m.locked || m.mapEntry) this.selectedMode = -1;
+  }
+
+  // 安全区统一入口：背景仍铺满整屏，UI/按钮内收到安全矩形
+  setSafeArea(safe, vw = this.vw, vh = this.vh) {
+    const s = safe || {};
+    this.vw = vw;
+    this.vh = vh;
+    this.safe = {
+      top: Math.max(0, Math.round(s.top || 0)),
+      right: Math.max(0, Math.round(s.right || 0)),
+      bottom: Math.max(0, Math.round(s.bottom || 0)),
+      left: Math.max(0, Math.round(s.left || 0)),
+    };
+    this.w = Math.max(240, vw - this.safe.left - this.safe.right);
+    this.h = Math.max(240, vh - this.safe.top - this.safe.bottom);
+    this._layout();
+  }
+
+  _layout() {
+    const w = this.w, h = this.h;
+    this.buttons = [];
+    this._portrait = w < h * 1.05;
+
+    if (this._portrait) this._layoutPortrait(w, h);
+    else this._layoutLandscape(w, h);
+    this._layoutYard();
+    this._layoutBoard();
+    this._layoutModes();
+    this._layoutDaily();
+    this._layoutShipViewer();
+  }
+
+  _layoutPortrait(w, h) {
+    const compact = h < 700;
+    const m = Math.max(20, Math.min(30, w * 0.06));
+    const titleSize = Math.max(36, Math.min(52, w * 0.125));
+    const titleY = Math.max(96, Math.min(170, h * 0.17));
+    this._titlePos = { x: m, y: titleY, size: titleSize, compact };
+
+    // 底部控制台：先按内容算出高度，再贴底
+    const side = Math.max(12, m - 8);
+    const pw = w - side * 2;
+    const pad = compact ? 14 : 18;
+    const top = compact ? 34 : 42;
+    const primaryH = compact ? 60 : 76;
+    const rowH = compact ? 36 : 46;
+    const utilH = compact ? 26 : 32;
+    const gapA = compact ? 8 : 12;
+    const gapB = compact ? 8 : 12;
+    const gapC = compact ? 10 : 14;
+    const ph = Math.min(h - 58, top + primaryH + gapA + rowH + gapB + rowH * 3 + gapC + utilH + pad);
+    const py = h - Math.max(24, h * 0.042) - ph;
+    this._deck = { x: side, y: py, w: pw, h: ph, pad, compact };
+    const ix = side + pad, iw = pw - pad * 2;
+    let y = py + top;
+    this.buttons.push({ id: 'start', kind: 'primary', label: '起锚出海', sub: 'ENTER THE SEA', x: ix, y, w: iw, h: primaryH, primary: true, enabled: true });
+    y += primaryH + gapA;
+    this.buttons.push({ id: 'world', kind: 'entry', label: '海图 · 大世界', note: '迷雾 / 线索 / 区域', x: ix, y, w: iw, h: rowH, enabled: true, index: 0 });
+    y += rowH + gapB;
+    [
+      ['lobby', '联机大厅', '呼号 / 同屏'],
+      ['codex', '航海图鉴', '火力 · 进化 · 旧航记'],
+      ['shipyard', '船坞', '龙骨与压舱'],
+    ].forEach((s, i) => {
+      this.buttons.push({ id: s[0], kind: 'entry', label: s[1], note: s[2], x: ix, y, w: iw, h: rowH, enabled: true, index: i + 1 });
+      y += rowH;
+    });
+    const utilY = py + ph - pad - utilH;
+    const uw = iw / 4;
+    [['daily', '今日目标'], ['today', '个人最佳'], ['help', '航行须知'], ['settings', '设置']].forEach((u, i) => {
+      this.buttons.push({ id: u[0], kind: 'util', label: u[1], x: ix + i * uw, y: utilY, w: uw, h: utilH, enabled: true });
+    });
+
+    const chipY = titleY + (compact ? 72 : 84);
+    const chipH = compact ? 38 : 46;
+    const cw = (w - m * 2 - 10) / 2;
+    // 模式轮播只保留不依赖海图的模式；单人剧情走下方「海图 · 大世界」。
+    this._chips = [
+      { id: 'mode', x: m, y: chipY, w: cw, h: chipH },
+      { id: 'ship', x: m + cw + 10, y: chipY, w: cw, h: chipH },
+    ];
+  }
+
+  _layoutLandscape(w, h) {
+    const compact = h < 560;
+    const m = Math.max(24, Math.min(64, w * 0.05));
+    const titleSize = compact ? Math.max(26, Math.min(40, h * 0.10)) : Math.max(40, Math.min(64, h * 0.078));
+    const titleY = compact ? Math.max(58, h * 0.26) : Math.max(140, Math.min(h * 0.32, 260));
+    this._titlePos = { x: m, y: titleY, size: titleSize, compact };
+
+    // 左下角浮动控制条（第 5 版）：只留「起锚出海」大按钮 + 模式/船型 + 一行小字入口，
+    // 低频入口（今日/最佳/须知/设置）缩到右上角一行注释，中间的海面全部留白给背景船。
+    const barW = Math.min(Math.max(compact ? 330 : 356, w * 0.32), 430);
+    const pad = compact ? 12 : 16;
+    const chipH = compact ? 34 : 40;
+    const primaryH = compact ? 50 : 60;
+    const linkH = compact ? 24 : 28;
+    const gap1 = compact ? 7 : 10;
+    const gap2 = compact ? 6 : 8;
+    const barH = pad * 2 + chipH + gap1 + primaryH + gap2 + linkH;
+    const bx = m;
+    const by = h - Math.max(14, h * 0.04) - barH;
+    this._deck = { x: bx, y: by, w: barW, h: barH, pad, compact, float: true };
+
+    const innerW = barW - pad * 2;
+    const chipW = (innerW - 10) / 2;
+    this._chips = [
+      { id: 'mode', x: bx + pad, y: by + pad, w: chipW, h: chipH, inBar: true },
+      { id: 'ship', x: bx + pad + chipW + 10, y: by + pad, w: chipW, h: chipH, inBar: true },
+    ];
+
+    const primaryY = by + pad + chipH + gap1;
+    this.buttons.push({ id: 'start', kind: 'primary', label: '起锚出海', sub: 'ENTER THE SEA', x: bx + pad, y: primaryY, w: innerW, h: primaryH, primary: true, enabled: true });
+
+    // 二级入口收成一行小字，不再各占一行
+    const linkY = primaryY + primaryH + gap2;
+    [['world', '海图'], ['codex', '图鉴'], ['shipyard', '船坞'], ['lobby', '联机']].forEach((s, i) => {
+      this.buttons.push({ id: s[0], kind: 'link', label: s[1], x: bx + pad + i * (innerW / 4), y: linkY, w: innerW / 4, h: linkH, sep: i < 3, enabled: true });
+    });
+
+    // 低频入口：右上角一行，按屏幕宽度右对齐
+    const utilW = compact ? 60 : 72;
+    const utilGap = 4;
+    const utilH = compact ? 24 : 26;
+    const utilY = compact ? 10 : 14;
+    const utilWAll = utilW * 4 + utilGap * 3;
+    const ux = w - m - utilWAll;
+    [['daily', '今日'], ['today', '最佳'], ['help', '须知'], ['settings', '设置']].forEach((u, i) => {
+      this.buttons.push({ id: u[0], kind: 'util', label: u[1], x: ux + i * (utilW + utilGap), y: utilY, w: utilW, h: utilH, enabled: true });
+    });
+  }
+
+  // 船坞（永久改造）：横屏左栏说明 + 右侧两列改造卡；竖屏单列
+  _layoutYard() {
+    const w = this.w, h = this.h;
+    const ids = Object.keys(this.meta.table);
+    if (this._portrait) {
+      const p = { x: 12, y: 12, w: w - 24, h: h - 24 };
+      const pad = 20;
+      // 短屏（320×568 / 360×640）：10 条改造必须一屏放下，压缩页眉与行距而不是裁掉末尾
+      const short = h < 700;
+      const headH = short ? 112 : 142;
+      const top = p.y + headH, bottom = p.y + p.h - (short ? 20 : 40);
+      const gap = short ? 4 : 8;
+      const rowH = Math.max(short ? 34 : 42, Math.min(60, Math.floor((bottom - top - (ids.length - 1) * gap) / ids.length)));
+      this._yardPanel = p;
+      this._yardRail = 0;
+      this._yardCompact = rowH < 50;
+      this._yardRows = ids.map((id, i) => ({ id, x: p.x + pad, y: top + i * (rowH + gap), w: p.w - pad * 2, h: rowH }));
+      this._yardClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
+      return;
+    }
+    const compact = h < 560;
+    const pw = Math.min(compact ? 760 : 1000, w - 64);
+    const phh = Math.min(compact ? 330 : 620, h - 56);
+    const p = { x: (w - pw) / 2, y: (h - phh) / 2, w: pw, h: phh };
+    const rail = compact ? 214 : 300;
+    const pad = compact ? 18 : 30;
+    const x0 = p.x + rail + pad, x1 = p.x + p.w - pad;
+    const top = p.y + (compact ? 76 : 108);
+    const bottom = p.y + p.h - (compact ? 34 : 62);
+    const gapX = 12, gapY = compact ? 8 : 12;
+    const rows = Math.ceil(ids.length / 2);
+    const rowH = Math.max(compact ? 30 : 58, Math.min(compact ? 52 : 78, Math.floor((bottom - top - (rows - 1) * gapY) / rows)));
+    const cw = (x1 - x0 - gapX) / 2;
+    this._yardPanel = p;
+    this._yardRail = rail;
+    this._yardCompact = compact;
+    this._yardRows = ids.map((id, i) => ({ id, x: x0 + (i % 2) * (cw + gapX), y: top + Math.floor(i / 2) * (rowH + gapY), w: cw, h: rowH }));
+    this._yardClose = { x: p.x + p.w - 48, y: p.y + 18, w: 30, h: 30 };
+  }
+
+  _layoutBoard() {
+    const w = this.w, h = this.h;
+    const pw = Math.min(this._portrait ? w - 24 : 700, w - 24);
+    const ph = Math.min(h - 28, this._portrait ? 470 : 360);
+    const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
+    this._boardPanel = p;
+    this._boardClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
+  }
+
+  // 今日目标：与榜单同尺寸的轻面板；底部一枚领取按钮，外部点击关闭
+  _layoutDaily() {
+    const w = this.w, h = this.h;
+    const pw = Math.min(this._portrait ? w - 24 : 700, w - 24);
+    const ph = Math.min(h - 28, this._portrait ? 470 : 360);
+    const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
+    this._dailyPanel = p;
+    this._dailyClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
+    const compact = this._portrait ? ph < 430 : ph < 330;
+    const pad = this._portrait ? 20 : 30;
+    const bw = this._portrait ? Math.min(240, p.w - pad * 2) : 220;
+    const bh = compact ? 34 : 40;
+    const padB = compact ? 16 : pad;
+    this._dailyClaim = { x: p.x + p.w - pad - bw, y: p.y + p.h - padB - bh, w: bw, h: bh };
+  }
+
+
+  update(dt) {
+    this.time += dt;
+    if (this.pressed) {
+      this.pressed.t -= dt;
+      if (this.pressed.t <= 0) this.pressed = null;
+    }
+    // 大厅轮询：2.5s 一次，入房或关闭后停止（联机大厅接入说明 §4-2）
+    if (this.showLobby && this.net && !this.onlineRoom) {
+      this._lobbyT += dt;
+      if (this._lobbyT >= 2.5) {
+        this._lobbyT = 0;
+        if (this.net.connected) this.net.listRooms();
+      }
+    }
+    if (this.notice) {
+      this.notice.t -= dt;
+      if (this.notice.t <= 0) this.notice = null;
+    }
+    // 同房重开完全走 room/rematch 专用协议；收到 room-rematched 后由 match 事件自动进局
+    if (this.rematchPending && this.onlineRoom && this.onlineRoom.status === 'playing') {
+      this.rematchPending = false;
+    }
+  }
+
+  // 结算页「同房重开」：仅房主调用专用 rematch，保持房号/座位、局号递增；
+  // 客机只跟随 match 事件自动进下一局（见联机大厅接入说明 §2.1）
+  requestRematch() {
+    this.rematchPending = true;
+    this.notice = { text: '正在请求同房重开…', t: 5 };
+    const net = this.net;
+    if (!net || !net.connected || !net.room) return;
+    try {
+      const mid = net.matchId || (this.onlineRoom && this.onlineRoom.matchId) || 0;
+      if (typeof net.rematch === 'function') net.rematch(mid);
+    } catch (e) { /* 错误码由 net error 事件统一提示 */ }
+  }
+
+  _tapFeedback(id) {
+    this.pressed = { id, t: 0.14 };
+  }
+
+  // ── 联机大厅（《发售路线图》§5；接线清单见 js/net/联机大厅接入说明.md §4） ──
+  _openLobby() {
+    this.showLobby = true;
+    this.netError = '';
+    this._ensureNet();
+  }
+
+  _closeLobby() {
+    this.showLobby = false;
+    this.onlineRoom = null;
+    this.rooms = [];
+    if (this.net && this.net.room) this.net.leaveRoom();
+  }
+
+  // 地址解析见 js/net/endpoint.js：构建期注入 __NET_URL（生产 wss）→ 开发默认本地服。
+  // 生产环境未注入时返回空串，_ensureNet 会把联机入口标为不可用，绝不回退到 127.0.0.1。
+  _netUrl() {
+    return resolveNetEndpoint({
+      search: (globalThis.location && globalThis.location.search) || '',
+    }).url;
+  }
+
+  _ensureNet() {
+    if (this.net) {
+      if (!this.net.connected && (this.netState === 'offline' || this.netState === 'closed')) this.net.retry();
+      return;
+    }
+    const url = this._netUrl();
+    if (!url) {
+      this.netState = 'unconfigured';
+      this.netError = '联机未配置：构建时注入 wss 地址后再开放';
+      return;
+    }
+    this.net = new NetClient({ url, autoReconnect: true });
+    this.net.on('status', (st) => {
+      this.netState = st.state;
+      if (st.state === 'reconnecting') this._reconnectAt = this._reconnectAt || Date.now();
+      else this._reconnectAt = 0;
+    });
+    this.net.on('rooms', (msg) => { this.rooms = (msg && msg.rooms) || []; });
+    this.net.on('room', (info) => {
+      if (!info) { this.onlineRoom = null; this.myRole = null; return; }
+      this.onlineRoom = info.room;
+      this.myRole = info.role;
+      if (info.room && info.room.status === 'playing') this.pendingOnlineStart = true;
+      this.netError = info.resumed ? `已恢复房间 ${info.room.code}` : '';
+      if (info.room.status === 'waiting') this.net.listRooms && (this.rooms = []);
+    });
+    this.net.on('roomstate', (room) => {
+      const was = this.onlineRoom && this.onlineRoom.status;
+      this.onlineRoom = room;
+      // 等待 → 对局中：直接进局，少点一次「进入对局」，转场更连贯
+      if (room && room.status === 'playing' && was !== 'playing') this.pendingOnlineStart = true;
+    });
+    // 重开成功（room-rematched）：局号递增，双方都自动进新局
+    this.net.on('match', (info) => {
+      if (!info || !info.rematch) return;
+      if (this.onlineRoom) this.onlineRoom.matchId = info.matchId;
+      this.rematchPending = false;
+      this.pendingOnlineStart = true;
+      this.notice = { text: `第 ${info.matchId} 局开始`, t: 3 };
+    });
+    this.net.on('peer', (msg) => {
+      const partner = this.onlineRoom && this.onlineRoom.mode === 'coop' ? '队友' : '对手';
+      if (msg.event === 'join') this.netError = `${partner}已加入`;
+      else if (msg.event === 'disconnect') this.netError = `${partner}掉线，30 秒内可重连`;
+      else if (msg.event === 'reconnect') this.netError = `${partner}已重连`;
+      else if (msg.event === 'leave') this.netError = `${partner}已离开房间`;
+    });
+    this.net.on('error', (err) => {
+      this.netError = ERR_TEXT[err.code] || err.message || err.code || '联机错误';
+    });
+    this.net.on('roomclosed', (msg) => {
+      this.onlineRoom = null;
+      this.myRole = null;
+      this.netError = msg && (msg.reason === 'host-timeout' || msg.reason === 'host-left')
+        ? '房主断线，房间已关闭' : '房间已关闭';
+    });
+    this.net.on('resumefailed', () => {
+      this.onlineRoom = null;
+      this.netError = '断线超过 30 秒，房间已释放';
+    });
+    this.net.connect();
+  }
+
+  // 大厅面板的按钮命中区（绘制与点击共用一套坐标）
+  // 大厅三栏：左「模式与动作」/ 中「房间声呐列表」/ 右「房号键盘」；竖屏折成纵向
+  _lobbyRects() {
+    const w = this.w, h = this.h;
+    const portrait = this._portrait;
+    const compact = h < (portrait ? 700 : 560);
+    const btn = (id, x, y, bw, bh) => ({ id, x, y, w: bw, h: bh });
+    let p;
+    let close, modePvp, modeCoop, quick, create, refresh, retry;
+    let rows = [], keys = [], roomStart, roomLeave, codeBox;
+    if (portrait) {
+      p = { x: 10, y: 10, w: w - 20, h: h - 20 };
+      const pad = compact ? 16 : 20;
+      const ix = p.x + pad, iw = p.w - pad * 2;
+      close = btn('close', p.x + p.w - 44, p.y + 12, 30, 30);
+      retry = btn('retry', p.x + p.w - (compact ? 124 : 146), p.y + 18, compact ? 68 : 86, 24);
+      const modeY = p.y + (compact ? 64 : 78);
+      const mh = compact ? 30 : 36;
+      modePvp = btn('modePvp', ix, modeY, (iw - 10) / 2, mh);
+      modeCoop = btn('modeCoop', ix + (iw - 10) / 2 + 10, modeY, (iw - 10) / 2, mh);
+      const actY = modeY + mh + 10;
+      quick = btn('quick', ix, actY, iw, compact ? 40 : 50);
+      const smallY = actY + (compact ? 48 : 58);
+      create = btn('create', ix, smallY, (iw - 10) / 2, compact ? 32 : 36);
+      refresh = btn('refresh', ix + (iw - 10) / 2 + 10, smallY, (iw - 10) / 2, compact ? 32 : 36);
+      const listLabel = smallY + (compact ? 32 : 36) + 18;
+      const rowH = compact ? 32 : 40;
+      const step = compact ? 38 : 46;
+      // 320×568 上键盘与 5 行房号列表放不下，短屏只保留 3 行可见房号
+      const rowN = compact && h < 600 ? 3 : 5;
+      for (let i = 0; i < rowN; i++) rows.push(btn(`row${i}`, ix, listLabel + 10 + i * step, iw, rowH));
+      const joinLabel = listLabel + 10 + rowN * step + 8;
+      codeBox = { x: ix, y: joinLabel + 6, w: iw, h: compact ? 34 : 40 };
+      const ky = codeBox.y + codeBox.h + 10;
+      const kg = 8;
+      const kw = (iw - kg * 2) / 3, kh = compact ? 28 : 34;
+      for (let i = 0; i < 9; i++) {
+        keys.push({ id: `k${i + 1}`, label: `${i + 1}`, x: ix + (i % 3) * (kw + kg), y: ky + Math.floor(i / 3) * (kh + kg), w: kw, h: kh });
+      }
+      const ly = ky + 3 * (kh + kg);
+      keys.push({ id: 'kdel', label: '删', x: ix, y: ly, w: kw, h: kh });
+      keys.push({ id: 'k0', label: '0', x: ix + kw + kg, y: ly, w: kw, h: kh });
+      keys.push({ id: 'kjoin', label: '加入', x: ix + 2 * (kw + kg), y: ly, w: kw, h: kh, primary: true });
+    } else {
+      const pw = Math.min(compact ? 760 : 1000, w - 48);
+      const ph = Math.min(compact ? 330 : 500, h - 56);
+      p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
+      const pad = compact ? 18 : 26;
+      const gap = compact ? 16 : 24;
+      const leftW = compact ? 200 : 280;
+      const ix = p.x + pad;
+      close = btn('close', p.x + p.w - 44, p.y + 14, 30, 30);
+      retry = btn('retry', p.x + p.w - (compact ? 158 : 196), p.y + 16, compact ? 88 : 110, 26);
+      const modeY = p.y + (compact ? 58 : 112);
+      modePvp = btn('modePvp', ix, modeY, compact ? 92 : 118, compact ? 32 : 38);
+      modeCoop = btn('modeCoop', ix + (compact ? 100 : 126), modeY, compact ? 92 : 118, compact ? 32 : 38);
+      quick = btn('quick', ix, modeY + (compact ? 42 : 52), leftW, compact ? 42 : 56);
+      const smallY = modeY + (compact ? 92 : 120);
+      create = btn('create', ix, smallY, (leftW - 10) / 2, compact ? 32 : 38);
+      refresh = btn('refresh', ix + (leftW - 10) / 2 + 10, smallY, (leftW - 10) / 2, compact ? 32 : 38);
+      const listX = ix + leftW + gap;
+      const listW = compact ? 300 : 360;
+      const listTop = p.y + (compact ? 92 : 132);
+      const rowH = compact ? 34 : 48;
+      const step = compact ? 40 : 56;
+      for (let i = 0; i < 5; i++) rows.push(btn(`row${i}`, listX, listTop + i * step, listW, rowH));
+      const joinX = listX + listW + gap;
+      const joinW = p.x + p.w - pad - joinX;
+      codeBox = { x: joinX, y: listTop, w: joinW, h: compact ? 40 : 46 };
+      const ky = listTop + (compact ? 62 : 76);
+      const kg = compact ? 6 : 8;
+      const kw = (joinW - kg * 2) / 3, kh = compact ? 30 : 38;
+      for (let i = 0; i < 9; i++) {
+        keys.push({ id: `k${i + 1}`, label: `${i + 1}`, x: joinX + (i % 3) * (kw + kg), y: ky + Math.floor(i / 3) * (kh + kg), w: kw, h: kh });
+      }
+      const ly = ky + 3 * (kh + kg);
+      keys.push({ id: 'kdel', label: '删', x: joinX, y: ly, w: kw, h: kh });
+      keys.push({ id: 'k0', label: '0', x: joinX + kw + kg, y: ly, w: kw, h: kh });
+      keys.push({ id: 'kjoin', label: '加入', x: joinX + 2 * (kw + kg), y: ly, w: kw, h: kh, primary: true });
+    }
+    // 竖屏把「开始」上移，避开下方的「离开房间」，否则两块命中区重叠
+    roomStart = btn('roomStart', p.x + p.w / 2 - 120, p.y + p.h - (portrait ? 140 : 86), 240, 46);
+    roomLeave = btn('roomLeave', p.x + (portrait ? 20 : 26), p.y + p.h - 70, 110, 34);
+    return {
+      p, portrait, compact, close, modePvp, modeCoop, quick, create, refresh, retry,
+      rows, keys, roomStart, roomLeave, codeBox,
+    };
+  }
+  _lobbyTap(x, y) {
+    const r = this._lobbyRects();
+    const hit = (b) => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+    if (hit(r.close)) { this._closeLobby(); return null; }
+    const net = this.net;
+    // 房间页：开始 / 进入对局 / 离开（先于模式切换，避免点到房间页上看不见的开关）
+    if (this.onlineRoom) {
+      if (hit(r.roomStart)) {
+        if (this.onlineRoom.status === 'playing') return 'online';
+        if (this.myRole === 'host') net.startMatch();
+        return null;
+      }
+      if (hit(r.roomLeave)) { net.leaveRoom(); this.onlineRoom = null; this.myRole = null; return null; }
+      return null;
+    }
+    // M6 决策门：联机链路未就绪时不交付 PvP 半成品，入口灰显并说明（先于“未配置”统一提示）
+    if (hit(r.modePvp)) {
+      if (!WORLD.pvpEnabled) { this.netError = '竞技场 · 暂未开放'; return null; }
+      this.lobbyMode = ROOM_MODE.PVP;
+      return null;
+    }
+    if (!net) {
+      // 生产包未注入 wss 地址：所有在线动作给同一句可解释提示，不静默吞点击
+      this.netError = this.netError || '联机未配置：构建时注入 wss 地址后再开放';
+      return null;
+    }
+    if (hit(r.retry)) { this.netError = ''; this.netState = 'connecting'; net.retry(); return null; }
+    // 模式切换是本地偏好，离线/重连中也应可用（否则按钮看着可点但无反应）
+    if (hit(r.modeCoop)) { this.lobbyMode = ROOM_MODE.COOP; return null; }
+    if (!net.connected) {
+      // 断网时点动作按钮/键盘给出可见提示，避免“点亮着但没反应”
+      if (hit(r.quick) || hit(r.create) || hit(r.refresh) || r.rows.some(hit) || r.keys.some(hit)) {
+        this.netError = '联机服未连接，先点「重连」';
+      }
+      return null;
+    }
+    if (hit(r.quick)) { this.netError = ''; net.quickMatch(this.lobbyMode); return null; }
+    if (hit(r.create)) { this.netError = ''; net.createRoom(this.lobbyMode); return null; }
+    if (hit(r.refresh)) { this.netError = ''; net.listRooms(); return null; }
+    for (let i = 0; i < r.rows.length; i++) {
+      if (hit(r.rows[i])) {
+        const room = this.rooms[i];
+        if (room) { this.netError = ''; net.joinRoom(room.code); }
+        return null;
+      }
+    }
+    for (const k of r.keys) {
+      if (!hit(k)) continue;
+      if (k.id === 'kjoin') {
+        if (this.code.length === 6) { this.netError = ''; net.joinRoom(this.code); }
+        else this.netError = '请输入 6 位数字房号';
+      } else if (k.id === 'kdel') this.code = this.code.slice(0, -1);
+      else if (k.id.startsWith('k')) this.code = (this.code + k.label).slice(0, 6);
+      return null;
+    }
+    return null;
+  }
+
+  // 返回 'start' 表示要进入游戏
+  onTap(x, y) {
+    // 与绘制共用同一套安全区偏移：先把屏幕坐标换到 UI 局部坐标
+    const sa = this.safe || { top: 0, left: 0 };
+    const sx = x - sa.left, sy = y - sa.top;
+    x = sx;
+    y = sy;
+    if (this.showLegal) return this._legalTap(x, y);
+    if (this.showShipViewer) return this._shipViewerTap(x, y);
+    if (this.showModes) return this._modeTap(x, y);
+    if (this.showSettings) return this._settingsTap(x, y);
+    if (this.showCodex) return this._codexTap(x, y);
+    if (this.showLobby) return this._lobbyTap(x, y);
+    if (this.showDaily) {
+      const cb = this._dailyClaim;
+      if (cb && x >= cb.x && x <= cb.x + cb.w && y >= cb.y && y <= cb.y + cb.h) {
+        this._claimDaily();
+        return null;
+      }
+      const c = this._dailyClose;
+      const inClose = c && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h;
+      const p = this._dailyPanel;
+      const inPanel = p && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
+      if (inClose || !inPanel) { this.showDaily = false; this.dailyMsg = ''; }
+      return null;
+    }
+    if (this.showBoard) {
+      const c = this._boardClose;
+      const inClose = x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h;
+      const p = this._boardPanel;
+      const inPanel = x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
+      if (inClose || !inPanel) this.showBoard = false;
+      return null;
+    }
+    if (this.showShipyard) {
+      for (const r of this._yardRows) {
+        if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
+          // 武器解锁节点满级后，点击改为"出海携带/卸下"，不再提示"已满级"
+          if (this.meta.isMax(r.id) && r.id.endsWith('Unlock')) {
+            const wid = r.id.replace('Unlock', '');
+            const st = this.meta.toggleEquip(wid);
+            const maxN = (CONFIG.buildFocus && CONFIG.buildFocus.loadoutMax) || 2;
+            this._yardMsg = st === 'full'
+              ? `出海装备最多 ${maxN} 件`
+              : st === true ? '已装上船' : st === false ? '已卸下' : '';
+          } else if (this.meta.buy(r.id)) {
+            this._yardMsg = '';
+          } else if (this.meta.isMax(r.id)) {
+            this._yardMsg = '该改造已满级';
+          } else {
+            this._yardMsg = `遗物不足 · 还差 ${Math.max(0, this.meta.cost(r.id) - this.meta.relics)}`;
+          }
+          return null;
+        }
+      }
+      const c = this._yardClose;
+      const inClose = x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h;
+      const p = this._yardPanel;
+      const inPanel = x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
+      if (inClose || !inPanel) this.showShipyard = false;
+      return null;
+    }
+    if (this.showHelp) {
+      this.showHelp = false;
+      return null;
+    }
+    for (const b of this.buttons) {
+      // 触摸端容差：备注行/圆角边缘常被误点，向四周放宽 5px
+      if (x >= b.x - 5 && x <= b.x + b.w + 5 && y >= b.y - 5 && y <= b.y + b.h + 5) {
+        this._tapFeedback(b.id);
+        if (b.id === 'help') { this.showHelp = true; return null; }
+        // 未选独立模式时，主行动指向唯一剧情入口（海图 · 大世界）。
+        if (b.id === 'start') { this._normalizeMode(); return this.selectedMode < 0 ? 'world' : 'start'; }
+        if (b.id === 'world') return 'world';
+        if (b.id === 'lobby') { this._openLobby(); return null; }
+        if (b.id === 'codex') {
+          this.showCodex = true;
+          try { this.career = Career.load(); } catch (e) { /* 存档异常也先打开图鉴 */ }
+          try { this.archive.reload(); } catch (e) { /* 长线档案异常不影响原有图鉴 */ }
+          return null;
+        }
+        if (b.id === 'settings') { this.showSettings = true; return null; }
+        if (b.id === 'shipyard') { this.showShipyard = true; this._yardMsg = ''; return null; }
+        if (b.id === 'daily') { this.showDaily = true; this.dailyMsg = ''; this._layoutDaily(); return null; }
+        if (b.id === 'today') { this.showBoard = true; return null; }
+        return null; // 其余不可用
+      }
+    }
+    // 点击左侧 chips：切换模式 / 打开船型查看层
+    for (const c of this._chips) {
+      if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
+        this._tapFeedback(c.id);
+        if (c.id === 'mode') {
+          this._normalizeMode();
+          // 点模式牌不再暗中轮播：直接摊开全部模式，让无尽/挑战可见
+          this.showModes = true;
+          this._layoutModes();
+        } else {
+          this._openShipViewer();
+        }
+      }
+    }
+    return null;
+  }
+
+  render(ctx, seed) {
+    const vw = this.vw || this.w, vh = this.vh || this.h, t = this.time;
+    const sa = this.safe || { top: 0, left: 0, right: 0, bottom: 0 };
+
+    // ── 动态壁纸：分层视差（远景光/云 → 海面波线 → 近景剪影），含压暗与暗角
+    this.bg.draw(ctx, vw, vh, t);
+    // 画面分级压在背景之上、UI 之下：文字始终清晰，背景有统一色调
+    if (this.postfx) this.postfx.render(ctx, vw, vh, { menu: true });
+
+    // UI 与点击共用同一套安全区偏移：先平移再按内收后的 this.w/h 排版
+    ctx.save();
+    ctx.translate(sa.left, sa.top);
+    this._renderTitle(ctx);
+    this._renderChips(ctx);
+    this._renderDeck(ctx);
+    this._renderButtons(ctx);
+    this._renderFooter(ctx, seed);
+
+    if (this.showHelp) this._renderHelp(ctx);
+    if (this.showShipyard) this._renderShipyard(ctx);
+    if (this.showBoard) this._renderBoard(ctx, seed);
+    if (this.showDaily) this._renderDaily(ctx);
+    if (this.showLobby) this._renderLobby(ctx);
+    if (this.showSettings) this._renderSettings(ctx);
+    if (this.showCodex) this._renderCodex(ctx);
+    if (this.showLegal) this._renderLegal(ctx);
+    if (this.showShipViewer) this._renderShipViewer(ctx);
+    if (this.showModes) this._renderModes(ctx);
+    ctx.restore();
+  }
+
+  // ── 设置面板：震动 / 色盲友好配色 / 文字大小（点行循环，点外部关闭） ──
+  _settingsLayout() {
+    const w = this.w, h = this.h;
+    const groups = [
+      { label: '体感反馈', keys: ['vibrate', 'music', 'sfx'] },
+      { label: '视觉显示', keys: ['colorblind', 'text', 'theme'] },
+      { label: '关于', keys: ['legal', 'guide'] },
+    ];
+    const portrait = this._portrait;
+    const rows = [], labels = [];
+    if (portrait) {
+      const p = { x: 12, y: 12, w: w - 24, h: h - 24 };
+      const pad = 22;
+      // 短屏收紧页眉/行距，保证“关于”与隐私政策行不被完成按钮压住
+      const short = h < 700;
+      const headH = short ? 110 : 150;
+      const doneH = short ? 44 : 48;
+      const doneTop = p.y + p.h - doneH - (short ? 8 : 12);
+      const labelH = short ? 20 : 24;
+      const space = doneTop - (p.y + headH) - (short ? 44 : 16);
+      const rowH = Math.max(short ? 28 : 38, Math.min(56, Math.floor((space - 3 * labelH - (short ? 24 : 40)) / 8)));
+      const gap = short ? 12 : 20;
+      let y = p.y + headH;
+      groups.forEach((g, gi) => {
+        labels.push({ label: g.label, y: y + 13, x: p.x + pad, w: p.w - pad * 2 });
+        y += labelH;
+        for (const key of g.keys) { rows.push({ key, x: p.x + pad, y, w: p.w - pad * 2, h: rowH }); y += rowH; }
+        if (gi < groups.length - 1) y += gap;
+      });
+      this._settingsPanel = p;
+      this._settingsRail = 0;
+      this._settingsHead = { x: p.x + pad, y: p.y + 26, w: p.w - pad * 2 };
+      this._settingsDone = { x: p.x + pad, y: doneTop, w: p.w - pad * 2, h: doneH };
+      this._settingsClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
+    } else {
+      const compact = h < 560;
+      const pw = Math.min(compact ? 720 : 900, w - 80);
+      const ph = Math.min(compact ? 420 : 580, h - (compact ? 24 : 60));
+      const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
+      const rail = compact ? 214 : 286;
+      const pad = compact ? 20 : 34;
+      const headH = compact ? 76 : 152;
+      const doneH = compact ? 30 : 44;
+      const doneTop = compact ? p.y + 16 : p.y + p.h - doneH - 20;
+      const labelH = compact ? 18 : 24;
+      const space = (compact ? p.y + p.h - 16 : doneTop) - (p.y + headH) - 12;
+      let rowH = Math.max(compact ? 22 : 26, Math.min(44, Math.floor((space - 3 * labelH - 30) / 8)));
+      const base = 8 * rowH + 3 * labelH;
+      const gap = Math.max(4, (space - base) / 3);
+      let y = p.y + headH;
+      groups.forEach((g, gi) => {
+        labels.push({ label: g.label, y: y + (compact ? 9 : 13), x: p.x + rail + pad, w: p.w - rail - pad * 2 });
+        y += labelH;
+        for (const key of g.keys) { rows.push({ key, x: p.x + rail + pad, y, w: p.w - rail - pad * 2, h: rowH }); y += rowH; }
+        if (gi < groups.length - 1) y += gap;
+      });
+      this._settingsPanel = p;
+      this._settingsRail = rail;
+      this._settingsHead = { x: p.x + pad, y: p.y + (compact ? 24 : 38), w: rail - pad * 2 };
+      this._settingsDone = compact
+        ? { x: p.x + p.w - 152, y: p.y + 16, w: 96, h: doneH }
+        : { x: p.x + p.w - pad - 152, y: doneTop, w: 152, h: doneH };
+      this._settingsClose = { x: p.x + p.w - 46, y: p.y + 16, w: 30, h: 30 };
+    }
+    this._settingsRows = rows;
+    this._settingsGroups = labels;
+  }
+
+  // ── 设置面板：描述留在左栏，选项按语义分组；行间用细线而不是一只只盒子 ──
+  _renderSettings(ctx) {
+    const T = theme();
+    const w = this.w, h = this.h;
+    this._settingsLayout();
+    const p = this._settingsPanel;
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, w, h);
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+
+    const head = this._settingsHead;
+    const s = this.settings;
+    this._kicker(ctx, 'S Y S T E M  ·  偏 好', head.x, head.y + 12, T.accentA(0.64));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${this._portrait ? 30 : (this.h < 560 ? 24 : 34)}px ${T.font}`;
+    _snapText(ctx, '设置', head.x, head.y + (this._portrait ? 52 : (this.h < 560 ? 46 : 54)));
+    ctx.fillStyle = T.dim;
+    ctx.font = `12px ${T.font}`;
+    const desc = this._portrait
+      ? ['舵轮手感、舱灯与字色，拨正即生效。']
+      : ['舵轮手感、舱灯与字色', '拨正即生效，记在这条船上。'];
+    if (this._portrait || this.h >= 560) {
+      desc.forEach((l, i) => _snapText(ctx, l, head.x, head.y + (this._portrait ? 76 : 80) + i * 17));
+    }
+    if (!this._portrait && this.h >= 560) {
+      this._rule(ctx, head.x, head.y + 116, head.w, 0.20);
+      ctx.fillStyle = T.faint;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, '航行途中也能回来拨正', head.x, head.y + 138);
+    }
+
+    if (this._settingsRail) {
+      const rx = p.x + this._settingsRail;
+      const vg = ctx.createLinearGradient(rx, p.y + 34, rx, p.y + p.h - 34);
+      vg.addColorStop(0, T.lineA(0.02));
+      vg.addColorStop(0.2, T.lineA(0.22));
+      vg.addColorStop(0.8, T.lineA(0.16));
+      vg.addColorStop(1, T.lineA(0.02));
+      ctx.fillStyle = vg;
+      ctx.fillRect(rx, p.y + 34, 1, p.h - 68);
+
+      // 左栏底部：深度刻度，给空白一点水压感
+      if (this.h >= 560) {
+        const gx = head.x + 2;
+        const gy0 = head.y + 164;
+        const gy1 = p.y + p.h - 54;
+        const gg = ctx.createLinearGradient(gx, gy0, gx, gy1);
+        gg.addColorStop(0, T.lineA(0.03));
+        gg.addColorStop(0.25, T.lineA(0.22));
+        gg.addColorStop(0.85, T.lineA(0.16));
+        gg.addColorStop(1, T.lineA(0.02));
+        ctx.fillStyle = gg;
+        ctx.fillRect(gx, gy0, 1, gy1 - gy0);
+        for (let i = 0; i < 9; i++) {
+          const ty = gy0 + (gy1 - gy0) * (i / 8);
+          ctx.fillStyle = T.lineA(i % 2 ? 0.20 : 0.34);
+          ctx.fillRect(gx, ty, i % 2 ? 6 : 11, 1);
+        }
+        const markY = gy0 + (gy1 - gy0) * 0.64;
+        // 不发光：只留一枚铜绿刻度点（美术宪法 §2）
+        ctx.fillStyle = T.accentA(0.9);
+        ctx.beginPath(); ctx.arc(gx, markY, 2.0, 0, Math.PI * 2); ctx.fill();
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = T.faint;
+        ctx.font = `10px ${T.font}`;
+        this._tracked(ctx, 'D E P T H  ·  1 2 8  M', gx, gy1 + 16, 1.2);
+      }
+    }
+
+    // 分组标题 + 选项行
+    const values = {
+      vibrate: s && s.vibrate ? '开' : '关',
+      music: s && s.music ? '开' : '关',
+      sfx: s && s.sfx ? '开' : '关',
+      colorblind: s && s.colorblind ? '开' : '关',
+      text: s ? s.textLabel() : '标准',
+      theme: (THEMES[getThemeId()] || {}).name || '深海衬线',
+      legal: '查看',
+      guide: '查看',
+    };
+    const toggle = { vibrate: 1, music: 1, sfx: 1, colorblind: 1 };
+    for (const g of this._settingsGroups) {
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.accentA(0.62);
+      ctx.font = `10px ${T.font}`;
+      this._tracked(ctx, g.label, g.x, g.y, 1.8);
+      this._rule(ctx, g.x + 62, g.y - 3, g.w - 62, 0.16);
+    }
+    for (const r of this._settingsRows) {
+      const on = values[r.key] === '开';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.inkSoft;
+      ctx.font = `${this._portrait ? 14 : 13}px ${T.font}`;
+      _snapText(ctx, {
+        vibrate: '震动反馈', music: '背景音乐', sfx: '音效',
+        colorblind: '色盲友好配色', text: '文字大小', theme: '界面主题',
+        legal: '隐私政策 / 用户协议', guide: '新手引导 · 重看',
+      }[r.key], r.x, r.y + r.h / 2);
+      ctx.textAlign = 'right';
+      const right = r.x + r.w;
+      if (toggle[r.key]) {
+        const pillW = 40, pillH = 20;
+        const px = right - pillW, py = r.y + r.h / 2 - pillH / 2;
+        // 拨杆只做描边 + 小铜绿点，不再用糖果色发光（美术宪法 §1/§2）
+        ctx.fillStyle = on ? T.accentA(0.12) : (T.dark ? 'rgba(200,214,204,0.04)' : 'rgba(20,90,104,0.07)');
+        this._rrect(ctx, px, py, pillW, pillH, pillH / 2); ctx.fill();
+        ctx.strokeStyle = on ? T.accentA(0.55) : T.lineA(0.25);
+        ctx.lineWidth = 1;
+        this._rrect(ctx, px + 0.5, py + 0.5, pillW - 1, pillH - 1, pillH / 2); ctx.stroke();
+        ctx.fillStyle = on ? T.accent : T.dim;
+        ctx.beginPath();
+        ctx.arc(on ? px + pillW - 9 : px + 9, py + pillH / 2, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = T.dim;
+        ctx.font = `11px ${T.font}`;
+        _snapText(ctx, values[r.key], right - pillW - 10, r.y + r.h / 2 + 1);
+      } else {
+        ctx.fillStyle = r.key === 'legal' ? T.dim : T.hi;
+        ctx.font = `${r.key === 'legal' ? 12 : 13}px ${T.font}`;
+        _snapText(ctx, values[r.key], right - 16, r.y + r.h / 2 + 1);
+        const ax = right - 6, ay = r.y + r.h / 2;
+        ctx.strokeStyle = T.accentA(0.45);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
+        ctx.stroke();
+      }
+      ctx.fillStyle = T.lineA(0.10);
+      ctx.fillRect(r.x, r.y + r.h - 1, r.w, 1);
+    }
+
+    this._actionBtn(ctx, this._settingsDone, '完成', 'primary', 13);
+    if (this._portrait) {
+      const ny = this._settingsDone.y - 34;
+      this._rule(ctx, this._settingsDone.x, ny, this._settingsDone.w, 0.14);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.faint;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, '拨正即生效 · 记在这条船上', this._settingsDone.x, ny + 16);
+    }
+    this._drawCloseX(ctx, this._settingsClose, T);
+    ctx.restore();
+  }
+
+  _settingsTap(x, y) {
+    const s = this.settings;
+    const close = this._settingsClose;
+    const done = this._settingsDone;
+    const panel = this._settingsPanel;
+    const hit = (b) => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+    if (hit(close) || hit(done)) {
+      this.showSettings = false;
+      return null;
+    }
+    if (s) {
+      for (const r of this._settingsRows) {
+        if (hit(r)) {
+          if (r.key === 'legal') { this.showSettings = false; this.showLegal = 'index'; return null; }
+          // 重看新手引导：直接打开图鉴「新手」页；不重置已看状态，避免局内提示再次打扰
+          if (r.key === 'guide') { this.showSettings = false; this.showCodex = true; this.codexTab = 4; return null; }
+          if (r.key === 'text') s.cycleText();
+          else if (r.key === 'theme') cycleTheme();
+          else s.toggle(r.key);
+          return null;
+        }
+      }
+    }
+    if (!panel || x < panel.x || x > panel.x + panel.w || y < panel.y || y > panel.y + panel.h) {
+      this.showSettings = false;
+    }
+    return null;
+  }
+  _openLegalDoc(kind) {
+    if (!LEGAL_DOCS[kind]) return;
+    this.showLegal = kind;
+    this.legalPage = 0;
+    this._legalLines = [];
+    this._legalKey = '';
+  }
+
+  _legalTap(x, y) {
+    const close = this._legalClose;
+    if (close && x >= close.x && x <= close.x + close.w && y >= close.y && y <= close.y + close.h) {
+      this.showLegal = null;
+      return null;
+    }
+    if (this.showLegal === 'index') {
+      for (const b of this._legalButtons) {
+        if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+          this._openLegalDoc(b.kind);
+          return null;
+        }
+      }
+      const p = this._legalPanel;
+      if (!p || x < p.x || x > p.x + p.w || y < p.y || y > p.y + p.h) this.showLegal = null;
+      return null;
+    }
+    for (const b of this._legalNav) {
+      if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+        const maxPage = Math.max(0, (this._legalPageCount || 1) - 1);
+        this.legalPage = b.dir < 0
+          ? Math.max(0, this.legalPage - 1)
+          : Math.min(maxPage, this.legalPage + 1);
+        return null;
+      }
+    }
+    // 正文区域点左侧上一页、点右侧下一页，长文阅读不必频繁找按钮
+    const c = this._legalContent;
+    if (c && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
+      const maxPage = Math.max(0, (this._legalPageCount || 1) - 1);
+      this.legalPage = x > c.x + c.w / 2
+        ? Math.min(maxPage, this.legalPage + 1)
+        : Math.max(0, this.legalPage - 1);
+    }
+    return null;
+  }
+
+  // 按字符宽度折行；标题行加粗。只在面板宽度/主题变化时重建。
+  _legalWrap(ctx, text, maxW, font, boldFont) {
+    const isHead = (s) => /^(特别提示|附录|《[^》]+》|[一二三四五六七八九十]+、|\d+\.\d+\s)/.test(s);
+    const out = [];
+    for (const raw of String(text || '').split('\n')) {
+      const t = raw.replace(/\s+$/, '');
+      if (!t.trim()) { out.push({ text: '', head: false }); continue; }
+      const head = isHead(t.trim());
+      ctx.font = head ? boldFont : font;
+      let line = '';
+      for (const ch of t) {
+        const test = line + ch;
+        if (line && ctx.measureText(test).width > maxW) {
+          out.push({ text: line, head });
+          line = ch;
+        } else {
+          line = test;
+        }
+      }
+      if (line) out.push({ text: line, head });
+    }
+    const res = [];
+    for (const l of out) {
+      if (!l.text && res.length && !res[res.length - 1].text) continue;
+      res.push(l);
+    }
+    return res;
+  }
+
+  _renderLegal(ctx) {
+    const T = theme();
+    const w = this.w, h = this.h;
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, w, h);
+
+    if (this.showLegal === 'index') {
+      const pw = Math.min(560, w - 40), ph = Math.min(304, h - 40);
+      const px = (w - pw) / 2, py = (h - ph) / 2;
+      const pad = 26;
+      this._panel(ctx, px, py, pw, ph, 20);
+      this._kicker(ctx, 'L E G A L  ·  文 本', px + pad, py + 34, T.accentA(0.62));
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.ink;
+      ctx.font = `bold 26px ${T.font}`;
+      _snapText(ctx, '隐私与协议', px + pad, py + 68);
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, `版本 ${LEGAL_VERSION} · 生效 2026-12-03 · 文本已内置`, px + pad, py + 88);
+      this._rule(ctx, px + pad, py + 104, pw - pad * 2, 0.18);
+
+      const bw = pw - pad * 2, bh = 54, gap = 10;
+      let by = py + 120;
+      this._legalButtons = [];
+      for (const doc of [
+        { kind: 'privacy', title: '隐私政策', desc: '我们收集哪些信息、如何存储与删除' },
+        { kind: 'terms', title: '用户协议', desc: '服务内容、行为规范与责任说明' },
+      ]) {
+        this._card(ctx, px + pad, by, bw, bh, { r: 10 });
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = T.inkSoft;
+        ctx.font = `bold 14px ${T.font}`;
+        _snapText(ctx, doc.title, px + pad + 16, by + 22);
+        ctx.fillStyle = T.dim;
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, doc.desc, px + pad + 16, by + 39);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.accentA(0.9);
+        ctx.font = `bold 11px ${T.font}`;
+        _snapText(ctx, '查看 ›', px + pad + bw - 14, by + bh / 2 + 1);
+        this._legalButtons.push({ kind: doc.kind, x: px + pad, y: by, w: bw, h: bh });
+        by += bh + gap;
+      }
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = T.faint;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, '文本已内置在游戏包内，无需联网', px + pw / 2, py + ph - 14);
+      this._legalClose = { x: px + pw - 46, y: py + 14, w: 30, h: 30 };
+      this._drawCloseX(ctx, this._legalClose, T);
+      this._legalPanel = { x: px, y: py, w: pw, h: ph };
+      this._legalNav = [];
+      ctx.restore();
+      return;
+    }
+
+    const doc = LEGAL_DOCS[this.showLegal];
+    if (!doc) { ctx.restore(); return; }
+    const pw = Math.min(760, w - 12), ph = h - 12;
+    const px = (w - pw) / 2, py = (h - ph) / 2;
+    this._panel(ctx, px, py, pw, ph, 18);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold 17px ${T.font}`;
+    _snapText(ctx, doc.title, px + 20, py + 30);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = T.dim;
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, `v1.0 · 游戏 v${LEGAL_VERSION}`, px + pw - 48, py + 29);
+
+    const contentX = px + 20, contentY = py + 46;
+    const contentW = pw - 40;
+    const contentH = ph - 46 - 44;
+    this._legalContent = { x: contentX, y: contentY, w: contentW, h: contentH };
+    const fontSize = h < 430 ? 11 : 12;
+    const lineH = h < 430 ? 16 : 18;
+    const font = `${fontSize}px ${T.font}`;
+    const boldFont = `bold ${fontSize}px ${T.font}`;
+    const key = `${this.showLegal}|${contentW}|${fontSize}|${T.font}`;
+    if (this._legalKey !== key) {
+      ctx.font = font;
+      this._legalLines = this._legalWrap(ctx, doc.text, contentW, font, boldFont);
+      this._legalKey = key;
+    }
+    const lines = this._legalLines;
+    const perPage = Math.max(1, Math.floor(contentH / lineH));
+    const pages = Math.max(1, Math.ceil(lines.length / perPage));
+    this._legalPageCount = pages;
+    this.legalPage = Math.max(0, Math.min(this.legalPage, pages - 1));
+    const start = this.legalPage * perPage;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(contentX - 2, contentY, contentW + 4, contentH);
+    ctx.clip();
+    ctx.textAlign = 'left';
+    let ly = contentY + fontSize + 2;
+    for (let i = start; i < Math.min(lines.length, start + perPage); i++) {
+      const ln = lines[i];
+      if (ln.text) {
+        ctx.font = ln.head ? boldFont : font;
+        ctx.fillStyle = ln.head ? T.ink : T.sub;
+        _snapText(ctx, ln.text, contentX, ly);
+      }
+      ly += lineH;
+    }
+    ctx.restore();
+
+    const navW = 86, navH = 28, navY = py + ph - navH - 8;
+    const prev = { x: px + 16, y: navY, w: navW, h: navH, dir: -1 };
+    const next = { x: px + pw - 16 - navW, y: navY, w: navW, h: navH, dir: 1 };
+    this._legalNav = [prev, next];
+    for (const b of this._legalNav) {
+      const on = b.dir < 0 ? this.legalPage > 0 : this.legalPage < pages - 1;
+      ctx.fillStyle = on ? T.row : T.lineA(0.12);
+      this._roundRect(ctx, b.x, b.y, b.w, b.h, 7);
+      ctx.fill();
+      ctx.strokeStyle = on ? T.line : T.lineA(0.18);
+      ctx.lineWidth = 1;
+      this._roundRect(ctx, b.x, b.y, b.w, b.h, 7);
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = on ? T.inkSoft : T.faint;
+      ctx.font = `bold 12px ${T.font}`;
+      _snapText(ctx, b.dir < 0 ? '上一页' : '下一页', b.x + b.w / 2, b.y + 18);
+    }
+    ctx.textAlign = 'center';
+    ctx.fillStyle = T.dim;
+    ctx.font = `11px ${T.font}`;
+    _snapText(ctx, `${this.legalPage + 1} / ${pages}`, px + pw / 2, navY + 18);
+
+    this._legalClose = { x: px + pw - 36, y: py + 12, w: 22, h: 22 };
+    this._drawCloseX(ctx, this._legalClose, T);
+    ctx.restore();
+  }
+
+  _drawCloseX(ctx, c, T) {
+    ctx.save();
+    ctx.strokeStyle = T.lineA(0.35);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(c.x + c.w / 2, c.y + c.h / 2, Math.min(c.w, c.h) / 2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = T.dim;
+    ctx.lineWidth = 1.4;
+    const k = c.w * 0.26;
+    ctx.beginPath();
+    ctx.moveTo(c.x + c.w / 2 - k, c.y + c.h / 2 - k);
+    ctx.lineTo(c.x + c.w / 2 + k, c.y + c.h / 2 + k);
+    ctx.moveTo(c.x + c.w / 2 + k, c.y + c.h / 2 - k);
+    ctx.lineTo(c.x + c.w / 2 - k, c.y + c.h / 2 + k);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ── 视觉基础件：深海玻璃 / 微光边缘 / 排版刻度 ──
+  _clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  _rrect(ctx, x, y, w, h, r) {
+    const rr = Math.max(0, Math.min(r, Math.min(w, h) / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  // 字距：中文标题/英文标签都靠字距拉开气质
+  _tracked(ctx, text, x, y, track) {
+    let cx = x;
+    for (const ch of Array.from(String(text))) {
+      ctx.fillText(ch, Math.round(cx), Math.round(y));
+      cx += ctx.measureText(ch).width + track;
+    }
+    return cx - track - x;
+  }
+
+  _trackedWidth(ctx, text, track) {
+    let wd = 0;
+    for (const ch of Array.from(String(text))) wd += ctx.measureText(ch).width + track;
+    return Math.max(0, wd - track);
+  }
+
+  _kicker(ctx, text, x, y, color) {
+    const T = theme();
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `10px ${T.font}`;
+    ctx.fillStyle = color || T.accentA(0.72);
+    this._tracked(ctx, text, x, y, 2.2);
+    ctx.restore();
+  }
+
+  _wrap(ctx, text, maxW, maxLines = 2) {
+    const lines = [];
+    let cur = '';
+    for (const ch of Array.from(String(text || ''))) {
+      if (cur && ctx.measureText(cur + ch).width > maxW) {
+        lines.push(cur);
+        cur = ch;
+        if (lines.length >= maxLines) break;
+      } else cur += ch;
+    }
+    if (lines.length < maxLines && cur) lines.push(cur);
+    return lines;
+  }
+
+  // ── 材质：舷窗玻璃（深色 A 主题）/ 浅色主题沿用原玻璃卡 ──
+  _panel(ctx, x, y, w, h, r = 18) {
+    const T = theme();
+    if (T.dark) { this._portholePanel(ctx, x, y, w, h, r); return; }
+    ctx.save();
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, 'rgba(255,255,255,0.96)');
+    g.addColorStop(1, 'rgba(243,250,251,0.96)');
+    ctx.fillStyle = g;
+    this._rrect(ctx, x, y, w, h, r);
+    ctx.fill();
+
+    ctx.save();
+    this._rrect(ctx, x, y, w, h, r);
+    ctx.clip();
+    const tg = ctx.createLinearGradient(0, y, 0, y + Math.min(150, h * 0.42));
+    tg.addColorStop(0, 'rgba(255,255,255,0.55)');
+    tg.addColorStop(1, 'rgba(150,225,235,0)');
+    ctx.fillStyle = tg;
+    ctx.fillRect(x, y, w, Math.min(150, h * 0.42));
+    const bg = ctx.createLinearGradient(0, y + h * 0.68, 0, y + h);
+    bg.addColorStop(0, 'rgba(0,0,0,0)');
+    bg.addColorStop(1, 'rgba(30,80,92,0.06)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(x, y + h * 0.68, w, h * 0.32);
+    ctx.restore();
+
+    ctx.strokeStyle = T.lineA(0.45);
+    ctx.lineWidth = 1;
+    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r);
+    ctx.stroke();
+
+    const rim = ctx.createLinearGradient(x, y, x + w, y);
+    rim.addColorStop(0, 'rgba(190,245,250,0)');
+    rim.addColorStop(0.28, 'rgba(255,255,255,0.85)');
+    rim.addColorStop(0.72, 'rgba(255,255,255,0.7)');
+    rim.addColorStop(1, 'rgba(190,245,250,0)');
+    ctx.fillStyle = rim;
+    ctx.fillRect(x + r, y + 0.6, w - r * 2, 1);
+    ctx.restore();
+  }
+
+  _dpr() {
+    if (this._matDpr) return this._matDpr;
+    let d = 1;
+    try { const s = tt.getSystemInfoSync(); if (s && s.pixelRatio) d = s.pixelRatio; } catch (e) { /* ignore */ }
+    if (d === 1) { try { if (typeof devicePixelRatio !== 'undefined') d = devicePixelRatio || 1; } catch (e) { /* ignore */ } }
+    this._matDpr = Math.max(1, Math.min(2, d));
+    return this._matDpr;
+  }
+
+  // 图标单色材质：彩色素材统一浸成灰绿，保留明暗不保留色相（美术宪法 §5）
+  // 按「图源 + 尺寸 + 颜色」缓存离屏结果，避免逐帧重绘。
+  _iconSprite(img, w, h, color) {
+    if (!img) return null;
+    const cw = Math.max(1, Math.round(w)), ch = Math.max(1, Math.round(h));
+    if (!this._iconCache) this._iconCache = new WeakMap();
+    let m = this._iconCache.get(img);
+    if (!m) { m = new Map(); this._iconCache.set(img, m); }
+    const key = `${cw}x${ch}|${color}`;
+    let c = m.get(key);
+    if (c) return c;
+    c = _mkCanvas(cw, ch);
+    if (!c) return null;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    g.clearRect(0, 0, cw, ch);
+    g.drawImage(img, 0, 0, cw, ch);
+    g.globalCompositeOperation = 'source-atop';
+    g.globalAlpha = 0.82;
+    g.fillStyle = color;
+    g.fillRect(0, 0, cw, ch);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+    if (m.size > 48) m.clear();
+    m.set(key, c);
+    return c;
+  }
+
+  // 舷窗：外圈旧木/铁框（左上受光更厚 / 右下背光更薄）+ 内层半透深玻璃
+  _portholePanel(ctx, x, y, w, h, r) {
+    const d = this._dpr();
+    const rr = Math.min(7, Math.max(3, r * 0.4));
+    const key = `p|${d}|${Math.round(w)}x${Math.round(h)}|${rr.toFixed(1)}`;
+    let e = this._matCache.get(key);
+    if (!e) {
+      e = this._bakePorthole(w, h, rr, d);
+      if (e) {
+        this._matCache.set(key, e);
+        // 只留「主控制台 + 最近一个弹层」，避免离屏画布堆积占内存
+        if (this._matCache.size > 2) this._matCache.delete(this._matCache.keys().next().value);
+      }
+    }
+    if (!e) {
+      // 离屏画布不可用时退回素色，不阻塞菜单
+      ctx.save();
+      ctx.fillStyle = 'rgba(6,18,23,0.92)';
+      this._rrect(ctx, x, y, w, h, rr); ctx.fill();
+      ctx.strokeStyle = 'rgba(150,168,160,0.45)'; ctx.lineWidth = 1;
+      this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, rr); ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    ctx.drawImage(e.c, x - e.pad, y - e.pad, w + e.pad * 2, h + e.pad * 2);
+  }
+
+  _bakePorthole(w, h, r, dpr) {
+    const PAD = 22;
+    const c = _mkCanvas((w + PAD * 2) * dpr, (h + PAD * 2) * dpr);
+    if (!c) return null;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    g.setTransform(dpr, 0, 0, dpr, PAD * dpr, PAD * dpr);
+
+    // 追加圆角矩形路径（不 beginPath，便于 evenodd 挖洞）
+    const add = (px, py, pw, ph, pr) => {
+      const k = Math.max(0, Math.min(pr, Math.min(pw, ph) / 2));
+      g.moveTo(px + k, py);
+      g.arcTo(px + pw, py, px + pw, py + ph, k);
+      g.arcTo(px + pw, py + ph, px, py + ph, k);
+      g.arcTo(px, py + ph, px, py, k);
+      g.arcTo(px, py, px + pw, py, k);
+      g.closePath();
+    };
+
+    // 外框收薄：原来 19px 厚木框像"工具软件弹窗"，改成细边框，海景能从玻璃里透出来
+    const tT = Math.max(3.0, r * 0.42);
+    const tL = Math.max(2.6, r * 0.36);
+    const tR = Math.max(2.2, r * 0.28);
+    const tB = Math.max(2.2, r * 0.26);
+    const ix = tL, iy = tT, iw = w - tL - tR, ih = h - tT - tB;
+    if (iw <= 8 || ih <= 8) return null;
+    const ir = Math.max(2, r - 2.2);
+
+    // 1) 接触阴影：偏右下、软，不做厚投影
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,0.55)';
+    g.shadowBlur = 18;
+    g.shadowOffsetX = 2;
+    g.shadowOffsetY = 7;
+    g.fillStyle = 'rgba(4,10,13,0.55)';
+    g.beginPath(); add(0, 0, w, h, r); g.fill();
+    g.restore();
+
+    // 2) 旧木/铁外框：只在暖褐与灰绿之间做明暗，不再出现金黄（美术宪法 §1）
+    const brass = g.createLinearGradient(-w * 0.12, -h * 0.16, w * 1.12, h * 1.12);
+    brass.addColorStop(0, '#6b6151');
+    brass.addColorStop(0.18, '#51483a');
+    brass.addColorStop(0.46, '#3b342a');
+    brass.addColorStop(0.74, '#28231d');
+    brass.addColorStop(1, '#15130f');
+    g.beginPath(); add(0, 0, w, h, r);
+    g.fillStyle = brass;
+    g.fill();
+    // 框面整体再叠一层受光侧的灰绿柔光（框也有圆润厚度）
+    const frameSheen = g.createLinearGradient(0, 0, w * 0.62, h * 0.62);
+    frameSheen.addColorStop(0, 'rgba(200,214,204,0.12)');
+    frameSheen.addColorStop(0.5, 'rgba(200,214,204,0.03)');
+    frameSheen.addColorStop(1, 'rgba(200,214,204,0)');
+    g.fillStyle = frameSheen;
+    g.fill();
+
+    let seed = 20261203 + Math.round(w) * 7 + Math.round(h) * 13;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+    // 框面拉丝 + 铜绿
+    g.save();
+    g.beginPath(); add(0, 0, w, h, r); g.clip();
+    for (let i = 0; i < 18; i++) {
+      const yy = (i + 0.5) * h / 18;
+      g.fillStyle = i % 3 ? 'rgba(206,214,200,0.035)' : 'rgba(12,10,6,0.06)';
+      g.fillRect(0, yy, w, 0.6);
+    }
+    for (let i = 0; i < 26; i++) {
+      const px = ix + rnd() * iw, py = iy + ih * (0.55 + rnd() * 0.45);
+      g.fillStyle = `rgba(111,175,152,${0.03 + rnd() * 0.05})`;
+      g.beginPath(); g.arc(px, py, 1 + rnd() * 3.5, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+
+    // 挖出玻璃洞口（同时清掉洞内的接触阴影，玻璃透出真实背景）
+    g.save();
+    g.globalCompositeOperation = 'destination-out';
+    g.beginPath(); add(ix, iy, iw, ih, ir); g.fill();
+    g.restore();
+
+    // 3) 框的受光边 / 背光边
+    const litEdge = g.createLinearGradient(0, 0, w * 0.7, h * 0.7);
+    litEdge.addColorStop(0, 'rgba(214,226,214,0.52)');
+    litEdge.addColorStop(0.55, 'rgba(150,180,164,0.14)');
+    litEdge.addColorStop(1, 'rgba(150,180,164,0)');
+    g.strokeStyle = litEdge;
+    g.lineWidth = 1;
+    g.beginPath(); add(0.5, 0.5, w - 1, h - 1, r); g.stroke();
+    const darkEdge = g.createLinearGradient(w, h, w * 0.45, h * 0.45);
+    darkEdge.addColorStop(0, 'rgba(8,6,2,0.90)');
+    darkEdge.addColorStop(0.6, 'rgba(8,6,2,0.25)');
+    darkEdge.addColorStop(1, 'rgba(8,6,2,0)');
+    g.strokeStyle = darkEdge;
+    g.beginPath(); add(0.5, 0.5, w - 1, h - 1, r); g.stroke();
+
+    // 4) 内层玻璃：半透，背景明暗直接透上来
+    g.save();
+    g.beginPath(); add(ix, iy, iw, ih, ir); g.clip();
+
+    const glass = g.createLinearGradient(ix, iy, ix + iw * 0.9, iy + ih);
+    // 玻璃更透：让海面明暗能透上来（原来 0.66~0.94 几乎全黑，看着像贴了块黑板）
+    glass.addColorStop(0, 'rgba(8,24,31,0.50)');
+    glass.addColorStop(0.42, 'rgba(5,17,22,0.66)');
+    glass.addColorStop(0.78, 'rgba(3,12,16,0.76)');
+    glass.addColorStop(1, 'rgba(2,8,12,0.82)');
+    g.fillStyle = glass;
+    g.fillRect(ix, iy, iw, ih);
+    // 打底的一层冷暗（保持半透，但先把背景压到能托住文字）
+    g.fillStyle = 'rgba(2,8,12,0.18)';
+    g.fillRect(ix, iy, iw, ih);
+
+    // 玻璃四周内收的暗角：让玻璃有“厚度”和窗口感
+    const innerVig = g.createRadialGradient(
+      ix + iw * 0.46, iy + ih * 0.42, Math.min(iw, ih) * 0.18,
+      ix + iw * 0.5, iy + ih * 0.5, Math.max(iw, ih) * 0.78
+    );
+    innerVig.addColorStop(0, 'rgba(0,0,0,0)');
+    innerVig.addColorStop(0.68, 'rgba(0,4,6,0.10)');
+    innerVig.addColorStop(1, 'rgba(0,4,6,0.36)');
+    g.fillStyle = innerVig;
+    g.fillRect(ix, iy, iw, ih);
+
+    // 透光只从主光方向渗进来：不是上到下均匀渐变
+    const bloom = g.createRadialGradient(
+      ix - iw * 0.12, iy - ih * 0.08, 4,
+      ix + iw * 0.10, iy + ih * 0.06, Math.max(iw, ih) * 1.15
+    );
+    bloom.addColorStop(0, 'rgba(150,222,232,0.16)');
+    bloom.addColorStop(0.35, 'rgba(110,190,205,0.07)');
+    bloom.addColorStop(1, 'rgba(80,150,170,0)');
+    g.fillStyle = bloom;
+    g.fillRect(ix, iy, iw, ih);
+
+    // 玻璃上缘的一层薄雾（贴着框口凝住的水汽）
+    const haze = g.createLinearGradient(0, iy, 0, iy + ih * 0.22);
+    haze.addColorStop(0, 'rgba(196,228,232,0.06)');
+    haze.addColorStop(1, 'rgba(196,228,232,0)');
+    g.fillStyle = haze;
+    g.fillRect(ix, iy, iw, ih * 0.22);
+
+    // 水波反光：极淡横向弧线
+    for (let i = 0; i < 5; i++) {
+      const yy = iy + ih * (0.10 + i * 0.07);
+      g.strokeStyle = `rgba(190,236,240,${0.030 - i * 0.004})`;
+      g.lineWidth = 1;
+      g.beginPath();
+      for (let xx = ix; xx <= ix + iw; xx += 14) {
+        const y2 = yy + Math.sin(xx / 46 + i * 1.7) * 2.2;
+        if (xx === ix) g.moveTo(xx, y2); else g.lineTo(xx, y2);
+      }
+      g.stroke();
+    }
+
+    // 底部水汽
+    const vapor = g.createLinearGradient(0, iy + ih * 0.68, 0, iy + ih);
+    vapor.addColorStop(0, 'rgba(176,208,212,0)');
+    vapor.addColorStop(0.72, 'rgba(176,208,212,0.06)');
+    vapor.addColorStop(1, 'rgba(190,220,224,0.13)');
+    g.fillStyle = vapor;
+    g.fillRect(ix, iy + ih * 0.68, iw, ih * 0.32);
+
+    // 污渍：大而淡，位置随机但确定性
+    for (let i = 0; i < 4; i++) {
+      const cx = ix + iw * (0.2 + rnd() * 0.6);
+      const cy = iy + ih * (0.3 + rnd() * 0.55);
+      const rx = 26 + rnd() * 56, ry = rx * (0.45 + rnd() * 0.3);
+      g.save(); g.translate(cx, cy); g.scale(1, ry / rx);
+      const sg = g.createRadialGradient(0, 0, 1, 0, 0, rx);
+      sg.addColorStop(0, 'rgba(205,232,235,0.035)');
+      sg.addColorStop(0.6, 'rgba(200,228,232,0.018)');
+      sg.addColorStop(1, 'rgba(200,228,232,0)');
+      g.fillStyle = sg; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+
+    // 擦拭痕
+    for (let i = 0; i < 7; i++) {
+      const yy = iy + ih * (0.12 + rnd() * 0.76);
+      const x0 = ix + rnd() * iw * 0.4;
+      g.strokeStyle = `rgba(210,240,243,${0.014 + rnd() * 0.018})`;
+      g.lineWidth = 0.7;
+      g.beginPath();
+      g.moveTo(x0, yy);
+      g.lineTo(x0 + iw * (0.18 + rnd() * 0.4), yy + (rnd() - 0.5) * 3);
+      g.stroke();
+    }
+
+    // 大面积的雾痕/水渍：低频，让玻璃不是一块均匀色板
+    for (let i = 0; i < 3; i++) {
+      const cx = ix + iw * (0.15 + rnd() * 0.7);
+      const cy = iy + ih * (0.2 + rnd() * 0.6);
+      const rx = 70 + rnd() * 90, ry = rx * (0.5 + rnd() * 0.4);
+      g.save(); g.translate(cx, cy); g.scale(1, ry / rx);
+      const mg = g.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx);
+      mg.addColorStop(0, 'rgba(188,220,224,0.028)');
+      mg.addColorStop(0.65, 'rgba(188,220,224,0.014)');
+      mg.addColorStop(1, 'rgba(188,220,224,0)');
+      g.fillStyle = mg; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+
+    // 一道很淡的斜向天光反射（宽而软，不是塑料高光条）
+    const refl = g.createLinearGradient(ix - iw * 0.1, iy, ix + iw * 0.75, iy + ih * 0.9);
+    refl.addColorStop(0, 'rgba(190,230,236,0)');
+    refl.addColorStop(0.38, 'rgba(190,230,236,0.030)');
+    refl.addColorStop(0.62, 'rgba(190,230,236,0.012)');
+    refl.addColorStop(1, 'rgba(190,230,236,0)');
+    g.fillStyle = refl;
+    g.fillRect(ix, iy, iw, ih);
+
+    // 颗粒噪点：低强度，数量随面积
+    const specks = Math.round(iw * ih / 700);
+    for (let i = 0; i < specks; i++) {
+      const px = ix + rnd() * iw, py = iy + rnd() * ih;
+      const light = rnd() > 0.45;
+      g.fillStyle = light
+        ? `rgba(206,235,238,${0.03 + rnd() * 0.05})`
+        : `rgba(0,6,9,${0.03 + rnd() * 0.055})`;
+      g.fillRect(px, py, rnd() < 0.8 ? 1 : 1.6, 1);
+    }
+
+    // 冷凝水珠：贴近底边与左侧
+    const drops = Math.round(iw * ih / 2200);
+    for (let i = 0; i < drops; i++) {
+      const edge = rnd();
+      const px = edge < 0.7 ? ix + rnd() * iw : ix + rnd() * iw * 0.12;
+      const py = edge < 0.7 ? iy + ih * (0.72 + rnd() * 0.27) : iy + rnd() * ih;
+      const dr = 0.5 + rnd() * 1.7;
+      g.fillStyle = `rgba(196,232,236,${0.04 + rnd() * 0.055})`;
+      g.beginPath(); g.arc(px, py, dr, 0, Math.PI * 2); g.fill();
+      if (dr > 1.2) {
+        g.fillStyle = 'rgba(235,250,252,0.08)';
+        g.beginPath(); g.arc(px - dr * 0.3, py - dr * 0.35, dr * 0.32, 0, Math.PI * 2); g.fill();
+      }
+    }
+    // 底边流下的细水痕
+    for (let i = 0; i < 9; i++) {
+      const px = ix + iw * (0.08 + rnd() * 0.84);
+      const len = ih * (0.05 + rnd() * 0.12);
+      const sg = g.createLinearGradient(0, iy + ih - len, 0, iy + ih);
+      sg.addColorStop(0, 'rgba(190,224,228,0)');
+      sg.addColorStop(1, 'rgba(190,224,228,0.05)');
+      g.fillStyle = sg;
+      g.fillRect(px, iy + ih - len, 0.8 + rnd() * 0.8, len);
+    }
+    g.restore();
+
+    // 5) 玻璃厚度：内圈暗槽 + 极细折射亮线
+    const bevel = g.createLinearGradient(ix, iy, ix + iw, iy + ih);
+    bevel.addColorStop(0, 'rgba(0,0,0,0.36)');
+    bevel.addColorStop(0.35, 'rgba(0,0,0,0.14)');
+    bevel.addColorStop(1, 'rgba(0,0,0,0.52)');
+    g.strokeStyle = bevel;
+    g.lineWidth = 3;
+    g.beginPath(); add(ix + 1.5, iy + 1.5, iw - 3, ih - 3, Math.max(1, ir - 1)); g.stroke();
+
+    const topLine = g.createLinearGradient(ix, 0, ix + iw * 0.8, 0);
+    topLine.addColorStop(0, 'rgba(215,246,249,0.30)');
+    topLine.addColorStop(0.55, 'rgba(190,232,238,0.10)');
+    topLine.addColorStop(1, 'rgba(190,232,238,0)');
+    g.fillStyle = topLine;
+    g.fillRect(ix + Math.min(iw * 0.5, ir + 4), iy + 0.8, iw * 0.62, 0.9);
+
+    const leftLine = g.createLinearGradient(0, iy, 0, iy + ih * 0.75);
+    leftLine.addColorStop(0, 'rgba(215,246,249,0.22)');
+    leftLine.addColorStop(1, 'rgba(215,246,249,0)');
+    g.fillStyle = leftLine;
+    g.fillRect(ix + 0.8, iy + Math.min(ih * 0.4, ir + 4), 0.9, ih * 0.5);
+
+    // 下缘：冷色内反射（玻璃厚度）
+    g.fillStyle = 'rgba(120,192,208,0.10)';
+    g.fillRect(ix + ir, iy + ih - 1.6, iw - ir * 2, 0.8);
+
+    // 6) 框上的铆钉（受光面高光 + 背光面暗底）
+    const ny = tT * 0.5;
+    this._rivet(g, ix - tL * 0.5, ny + 0.8, 1.35);
+    this._rivet(g, ix + iw + tR * 0.5, ny + 0.8, 1.25);
+    this._rivet(g, ix - tL * 0.5, h - tB * 0.5, 1.15);
+    this._rivet(g, ix + iw + tR * 0.5, h - tB * 0.5, 1.1);
+    if (w > 220) {
+      this._rivet(g, ix + iw * 0.5, ny + 0.8, 1.15);
+      this._rivet(g, ix + iw * 0.5, h - tB * 0.5, 1.05);
+    }
+
+    return { c, pad: PAD, dpr };
+  }
+
+  _rivet(g, x, y, r) {
+    g.save();
+    g.fillStyle = 'rgba(12,8,3,0.85)';
+    g.beginPath(); g.arc(x, y + 0.4, r + 0.5, 0, Math.PI * 2); g.fill();
+    const rg = g.createRadialGradient(x - r * 0.5, y - r * 0.6, r * 0.15, x, y, r + 0.4);
+    rg.addColorStop(0, '#c8cec2');
+    rg.addColorStop(0.5, '#8a8f80');
+    rg.addColorStop(1, '#454a40');
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(30,20,8,0.5)';
+    g.lineWidth = 0.6;
+    g.beginPath(); g.moveTo(x - r * 0.7, y + r * 0.45); g.lineTo(x + r * 0.7, y - r * 0.45); g.stroke();
+    g.restore();
+  }
+
+  // 麻绳分隔线：低频编织感，替代等宽 1px 亮线
+  _ropeRule(ctx, x, y, w, alpha = 0.55) {
+    if (w <= 0) return;
+    ctx.save();
+    // 绳体（暖棕）
+    ctx.fillStyle = `rgba(92,72,44,${0.42 * alpha})`;
+    ctx.fillRect(x, y + 0.6, w, 1.2);
+    ctx.fillStyle = `rgba(0,0,0,${0.24 * alpha})`;
+    ctx.fillRect(x, y + 1.9, w, 0.8);
+    // 编织起伏
+    ctx.strokeStyle = `rgba(150,138,112,${0.30 * alpha})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < w; i += 4) {
+      ctx.moveTo(x + i, y + 1.4);
+      ctx.lineTo(x + i + 2, y - 0.2);
+      ctx.lineTo(x + i + 4, y + 1.4);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(196,190,168,${0.16 * alpha})`;
+    ctx.beginPath();
+    for (let i = 1; i < w; i += 4) {
+      ctx.moveTo(x + i, y + 1.1);
+      ctx.lineTo(x + i + 2, y - 0.5);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _card(ctx, x, y, w, h, opts = {}) {
+    const T = theme();
+    const dark = T.dark;
+    const r = opts.r === undefined ? 10 : opts.r;
+    if (dark) { this._glassTile(ctx, x, y, w, h, opts); return; }
+    ctx.save();
+    if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
+    ctx.fillStyle = opts.active ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.66)';
+    this._rrect(ctx, x, y, w, h, r);
+    ctx.fill();
+    const top = ctx.createLinearGradient(x, y, x, y + Math.min(28, h * 0.5));
+    top.addColorStop(0, 'rgba(255,255,255,0.5)');
+    top.addColorStop(1, 'rgba(190,240,246,0)');
+    ctx.fillStyle = top;
+    this._rrect(ctx, x, y, w, h, r);
+    ctx.fill();
+    ctx.strokeStyle = opts.active ? T.accentA(0.50) : T.lineA(0.28);
+    ctx.lineWidth = 1;
+    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 深色主题的内嵌玻璃小卡：只做方向性明暗，不描等宽亮边
+  _glassTile(ctx, x, y, w, h, opts = {}) {
+    const r = Math.min(4, Math.max(2, (opts.r === undefined ? 10 : opts.r) * 0.35));
+    ctx.save();
+    if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
+    const g = ctx.createLinearGradient(x, y, x + w * 0.9, y + h);
+    g.addColorStop(0, opts.active ? 'rgba(40,92,98,0.52)' : 'rgba(10,26,32,0.52)');
+    g.addColorStop(1, opts.active ? 'rgba(16,48,54,0.62)' : 'rgba(4,12,16,0.62)');
+    ctx.fillStyle = g;
+    this._rrect(ctx, x, y, w, h, r); ctx.fill();
+    // 上/左受光，下/右背光
+    ctx.fillStyle = opts.active ? 'rgba(150,214,220,0.52)' : 'rgba(150,190,196,0.20)';
+    ctx.fillRect(x + r, y + 0.5, w - r * 2, 1);
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    ctx.fillRect(x + r, y + h - 1, w - r * 2, 1);
+    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+    ctx.lineWidth = 1;
+    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _rule(ctx, x, y, w, alpha = 0.16) {
+    const T = theme();
+    const g = ctx.createLinearGradient(x, y, x + w, y);
+    g.addColorStop(0, T.lineA(alpha));
+    g.addColorStop(1, T.lineA(alpha * 0.15));
+    ctx.fillStyle = g;
+    ctx.fillRect(x, Math.round(y), w, 1);
+  }
+
+  _glyph(ctx, id, cx, cy, s, color, lw = 1.3) {
+    const h = s / 2;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (id === 'start') {
+      ctx.beginPath(); ctx.arc(cx, cy, h * 0.92, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - h * 0.56); ctx.lineTo(cx + h * 0.30, cy);
+      ctx.lineTo(cx, cy + h * 0.56); ctx.lineTo(cx - h * 0.30, cy);
+      ctx.closePath(); ctx.stroke();
+    } else if (id === 'lobby') {
+      ctx.beginPath(); ctx.arc(cx - h * 0.52, cy + h * 0.32, h * 0.27, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + h * 0.52, cy - h * 0.32, h * 0.27, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.28, cy + h * 0.18); ctx.lineTo(cx + h * 0.28, cy - h * 0.18); ctx.stroke();
+    } else if (id === 'codex') {
+      ctx.beginPath();
+      ctx.moveTo(cx - h * 0.8, cy - h * 0.5);
+      ctx.quadraticCurveTo(cx - h * 0.22, cy - h * 0.72, cx, cy - h * 0.34);
+      ctx.quadraticCurveTo(cx + h * 0.22, cy - h * 0.72, cx + h * 0.8, cy - h * 0.5);
+      ctx.lineTo(cx + h * 0.8, cy + h * 0.48);
+      ctx.quadraticCurveTo(cx + h * 0.22, cy + h * 0.28, cx, cy + h * 0.54);
+      ctx.quadraticCurveTo(cx - h * 0.22, cy + h * 0.28, cx - h * 0.8, cy + h * 0.48);
+      ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.34); ctx.lineTo(cx, cy + h * 0.54); ctx.stroke();
+    } else if (id === 'shipyard') {
+      ctx.beginPath(); ctx.arc(cx, cy - h * 0.6, h * 0.15, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.44); ctx.lineTo(cx, cy + h * 0.6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.34, cy - h * 0.18); ctx.lineTo(cx + h * 0.34, cy - h * 0.18); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - h * 0.58, cy + h * 0.18);
+      ctx.quadraticCurveTo(cx - h * 0.46, cy + h * 0.64, cx, cy + h * 0.64);
+      ctx.quadraticCurveTo(cx + h * 0.46, cy + h * 0.64, cx + h * 0.58, cy + h * 0.18);
+      ctx.stroke();
+    } else if (id === 'today') {
+      ctx.beginPath(); ctx.arc(cx, cy, h * 0.5, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + Math.PI / 4;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * h * 0.68, cy + Math.sin(a) * h * 0.68);
+        ctx.lineTo(cx + Math.cos(a) * h * 0.92, cy + Math.sin(a) * h * 0.92);
+        ctx.stroke();
+      }
+    } else if (id === 'daily') {
+      // 小小清单：外圈 + 对勾，和「今日榜」的太阳区分开
+      ctx.beginPath(); ctx.arc(cx, cy, h * 0.66, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - h * 0.30, cy + h * 0.02);
+      ctx.lineTo(cx - h * 0.06, cy + h * 0.26);
+      ctx.lineTo(cx + h * 0.34, cy - h * 0.24);
+      ctx.stroke();
+    } else if (id === 'help') {
+      ctx.beginPath(); ctx.arc(cx, cy, h * 0.68, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy - h * 0.14, h * 0.20, Math.PI * 1.05, Math.PI * 2.35); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy + h * 0.06); ctx.lineTo(cx, cy + h * 0.24); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy + h * 0.44, h * 0.05, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'settings') {
+      ctx.beginPath(); ctx.arc(cx, cy, h * 0.30, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * h * 0.52, cy + Math.sin(a) * h * 0.52);
+        ctx.lineTo(cx + Math.cos(a) * h * 0.84, cy + Math.sin(a) * h * 0.84);
+        ctx.stroke();
+      }
+    } else if (id === 'continue') {
+      ctx.beginPath();
+      ctx.moveTo(cx - h * 0.32, cy - h * 0.5);
+      ctx.lineTo(cx + h * 0.52, cy);
+      ctx.lineTo(cx - h * 0.32, cy + h * 0.5);
+      ctx.closePath(); ctx.stroke();
+    } else if (id === 'relic') {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - h * 0.72); ctx.lineTo(cx + h * 0.56, cy);
+      ctx.lineTo(cx, cy + h * 0.72); ctx.lineTo(cx - h * 0.56, cy);
+      ctx.closePath(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 图鉴未收录占位：只画类型轮廓（武器/被动/进化），不暴露具体条目
+  _typeGlyph(ctx, kind, cx, cy, s, color, lw = 1.1) {
+    const h = s / 2;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (kind === 'weapon') {
+      // 斜置炮身 + 三角炮口 + 尾部横档
+      ctx.beginPath();
+      ctx.moveTo(cx - h * 0.58, cy + h * 0.38);
+      ctx.lineTo(cx + h * 0.42, cy - h * 0.38);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + h * 0.22, cy - h * 0.56);
+      ctx.lineTo(cx + h * 0.64, cy - h * 0.44);
+      ctx.lineTo(cx + h * 0.48, cy - h * 0.04);
+      ctx.closePath(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - h * 0.46, cy + h * 0.14);
+      ctx.lineTo(cx - h * 0.16, cy + h * 0.50);
+      ctx.stroke();
+    } else if (kind === 'passive') {
+      // 盾形：被动 / 防御
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - h * 0.62);
+      ctx.lineTo(cx + h * 0.50, cy - h * 0.34);
+      ctx.lineTo(cx + h * 0.42, cy + h * 0.16);
+      ctx.quadraticCurveTo(cx + h * 0.22, cy + h * 0.50, cx, cy + h * 0.62);
+      ctx.quadraticCurveTo(cx - h * 0.22, cy + h * 0.50, cx - h * 0.42, cy + h * 0.16);
+      ctx.lineTo(cx - h * 0.50, cy - h * 0.34);
+      ctx.closePath(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - h * 0.32); ctx.lineTo(cx, cy + h * 0.28);
+      ctx.stroke();
+    } else {
+      // 进化：四角星
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - h * 0.68);
+      ctx.lineTo(cx + h * 0.22, cy - h * 0.22);
+      ctx.lineTo(cx + h * 0.68, cy);
+      ctx.lineTo(cx + h * 0.22, cy + h * 0.22);
+      ctx.lineTo(cx, cy + h * 0.68);
+      ctx.lineTo(cx - h * 0.22, cy + h * 0.22);
+      ctx.lineTo(cx - h * 0.68, cy);
+      ctx.lineTo(cx - h * 0.22, cy - h * 0.22);
+      ctx.closePath(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 主行动：黄铜铭牌（刻字、无内发光），左图标 + 大标题 + 英文小字 + 右箭头
+  _primaryPlate(ctx, b) {
+    const T = theme();
+    const dark = T.dark;
+    if (dark) { this._brassPlate(ctx, b); return; }
+    const x = b.x, y = b.y, w = b.w, h = b.h;
+    const press = this.pressed && this.pressed.id === b.id;
+    const labelSize = Math.max(15, Math.min(26, h * 0.26));
+    ctx.save();
+    if (press) ctx.translate(0, 1.5);
+    const g = ctx.createLinearGradient(x, y, x, y + h);
+    g.addColorStop(0, T.primary);
+    g.addColorStop(1, T.accent);
+    ctx.fillStyle = g;
+    this._rrect(ctx, x, y, w, h, Math.min(16, h * 0.26));
+    ctx.fill();
+    // 顶部高光 + 底部内阴影
+    ctx.save();
+    this._rrect(ctx, x, y, w, h, Math.min(16, h * 0.26));
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.fillRect(x + 16, y + 1, w - 32, 1);
+    const sh = ctx.createLinearGradient(0, y + h * 0.7, 0, y + h);
+    sh.addColorStop(0, 'rgba(6,34,43,0)');
+    sh.addColorStop(1, 'rgba(0,0,0,0.12)');
+    ctx.fillStyle = sh;
+    ctx.fillRect(x, y + h * 0.7, w, h * 0.3);
+    ctx.restore();
+
+    const ink = T.primaryInk;
+    const iconX = x + Math.min(40, h * 0.42);
+    const iconY = y + h / 2;
+    this._glyph(ctx, 'start', iconX, iconY, Math.min(22, h * 0.36), 'rgba(255,255,255,0.82)', 1.3);
+
+    const tx = x + Math.min(70, h * 0.78);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = ink;
+    ctx.font = `bold ${labelSize}px ${T.font}`;
+    _snapText(ctx, b.label, tx, iconY - (h >= 64 ? 7 : 1));
+    if (h >= 62) {
+      ctx.fillStyle = 'rgba(230,240,235,0.78)';
+      ctx.font = `10px ${T.font}`;
+      this._tracked(ctx, b.sub || '', tx + 1, iconY + labelSize * 0.72, 1.8);
+    }
+    // 右侧箭头
+    const ax = x + w - Math.min(30, h * 0.34), ay = iconY;
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(ax - 4, ay - 5); ctx.lineTo(ax + 2, ay); ctx.lineTo(ax - 4, ay + 5);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 主行动：深木压舱板。亮部只在上/左，铜绿只做一道内刻线（美术宪法 §1/§2）
+  _brassPlate(ctx, b) {
+    const T = theme();
+    const x = b.x, y = b.y, w = b.w, h = b.h;
+    const press = this.pressed && this.pressed.id === b.id;
+    const rr = Math.min(4, Math.max(2, h * 0.06));
+    const labelSize = Math.max(15, Math.min(26, h * 0.26));
+    ctx.save();
+    if (press) ctx.translate(0, 1.2);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    this._rrect(ctx, x + 1, y + 2.4, w, h, rr); ctx.fill();
+
+    const g = ctx.createLinearGradient(x, y, x + w * 0.85, y + h);
+    g.addColorStop(0, '#22352e');
+    g.addColorStop(0.5, '#16251f');
+    g.addColorStop(1, '#0b1512');
+    ctx.fillStyle = g;
+    this._rrect(ctx, x, y, w, h, rr); ctx.fill();
+
+    ctx.save();
+    this._rrect(ctx, x, y, w, h, rr); ctx.clip();
+    // 木纹只留低频，不做金属拉丝
+    for (let i = 0; i < 7; i++) {
+      const yy = y + (i + 0.5) * h / 7;
+      ctx.fillStyle = i % 2 ? 'rgba(200,214,204,0.025)' : 'rgba(0,0,0,0.06)';
+      ctx.fillRect(x, yy, w, 0.7);
+    }
+    ctx.restore();
+
+    // 主行动柔光：左上受一盏青白光照，不是亮填充（亮部仍留给战斗）
+    ctx.save();
+    this._rrect(ctx, x, y, w, h, rr); ctx.clip();
+    const sheen = ctx.createLinearGradient(x, y, x + w * 0.78, y + h);
+    sheen.addColorStop(0, 'rgba(168,226,206,0.13)');
+    sheen.addColorStop(0.42, 'rgba(168,226,206,0.045)');
+    sheen.addColorStop(1, 'rgba(168,226,206,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    // 左侧一道铜绿竖条：一眼分辨"这是主行动"
+    const bar = ctx.createLinearGradient(0, y + h * 0.18, 0, y + h * 0.82);
+    bar.addColorStop(0, 'rgba(111,175,152,0)');
+    bar.addColorStop(0.5, 'rgba(111,175,152,0.85)');
+    bar.addColorStop(1, 'rgba(111,175,152,0)');
+    ctx.fillStyle = bar;
+    ctx.fillRect(x + 1, y + h * 0.18, 2, h * 0.64);
+
+    // 外缘：上左受光、下右背光；铜绿只在受光侧
+    ctx.fillStyle = 'rgba(111,175,152,0.55)';
+    ctx.fillRect(x + rr, y + 0.5, w - rr * 2, 1);
+    ctx.fillRect(x + 0.5, y + rr, 1, h - rr * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.72)';
+    ctx.fillRect(x + rr, y + h - 1, w - rr * 2, 1);
+    ctx.fillRect(x + w - 1, y + rr, 1, h - rr * 2);
+    ctx.strokeStyle = 'rgba(0,0,0,0.34)';
+    ctx.lineWidth = 1;
+    this._rrect(ctx, x + 2.5, y + 2.5, w - 5, h - 5, Math.max(1, rr - 1));
+    ctx.stroke();
+
+    const iconX = x + Math.min(40, h * 0.42);
+    const iconY = y + h / 2;
+    this._glyph(ctx, 'start', iconX, iconY, Math.min(22, h * 0.36), 'rgba(111,175,152,0.9)', 1.3);
+
+    const tx = x + Math.min(70, h * 0.78);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `bold ${labelSize}px ${T.font}`;
+    ctx.fillStyle = INK.hero;
+    _snapText(ctx, b.label, tx, iconY - (h >= 64 ? 7 : 1));
+    if (h >= 62) {
+      ctx.font = `10px ${T.font}`;
+      ctx.fillStyle = 'rgba(150,168,160,0.72)';
+      this._tracked(ctx, b.sub || '', tx + 1, iconY + labelSize * 0.72, 1.8);
+    }
+    // 右侧箭头：轻微呼吸，提示"点这里出海"
+    const ax = x + w - Math.min(30, h * 0.34) + Math.sin(this.time * 3.2) * 1.6, ay = iconY;
+    ctx.strokeStyle = 'rgba(111,175,152,0.75)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(ax - 4, ay - 5); ctx.lineTo(ax + 2, ay); ctx.lineTo(ax - 4, ay + 5);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _actionBtn(ctx, b, label, style = 'ghost', size = 12) {
+    const T = theme();
+    const dark = T.dark;
+    const x = b.x, y = b.y, w = b.w, h = b.h;
+    const press = this.pressed && this.pressed.id === b.id;
+    const on = b.enabled !== false;
+    ctx.save();
+    if (press) ctx.translate(0, 1);
+    if (!on) ctx.globalAlpha = 0.42;
+    if (style === 'primary') {
+      if (dark) {
+        // 主行动不做亮填充：深玻璃 + 铜绿描边，亮部留给战斗焦点（§1/§3）
+        ctx.fillStyle = 'rgba(12,30,25,0.92)';
+        this._rrect(ctx, x, y, w, h, Math.min(12, h * 0.3)); ctx.fill();
+        ctx.strokeStyle = 'rgba(111,175,152,0.62)';
+        ctx.lineWidth = 1.4;
+        this._rrect(ctx, x + 0.7, y + 0.7, w - 1.4, h - 1.4, Math.min(12, h * 0.3)); ctx.stroke();
+      } else {
+        const g = ctx.createLinearGradient(x, y, x, y + h);
+        g.addColorStop(0, T.primary); g.addColorStop(1, T.accent);
+        ctx.fillStyle = g;
+        this._rrect(ctx, x, y, w, h, Math.min(12, h * 0.3)); ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = dark ? 'rgba(255,255,255,0.055)' : 'rgba(255,255,255,0.72)';
+      this._rrect(ctx, x, y, w, h, Math.min(10, h * 0.3)); ctx.fill();
+      ctx.strokeStyle = T.lineA(dark ? 0.22 : 0.34);
+      ctx.lineWidth = 1;
+      this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, Math.min(10, h * 0.3)); ctx.stroke();
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = style === 'primary' ? (dark ? INK.hero : T.primaryInk) : (on ? T.inkSoft : T.faint);
+    ctx.font = `bold ${size}px ${T.font}`;
+    _snapText(ctx, label, x + w / 2, y + h / 2 + 1);
+    ctx.restore();
+  }
+
+  _entryRow(ctx, b) {
+    const T = theme();
+    const dark = T.dark;
+    const x = b.x, y = b.y, w = b.w, h = b.h;
+    const press = this.pressed && this.pressed.id === b.id;
+    const dim = !b.enabled;
+    ctx.save();
+    if (dim) ctx.globalAlpha = dark ? 0.62 : 0.52;
+    if (press) {
+      ctx.fillStyle = dark ? 'rgba(111,175,152,0.07)' : T.accentA(0.08);
+      this._rrect(ctx, x - 8, y + 2, w + 16, h - 4, 8);
+      ctx.fill();
+    }
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = dark ? (dim ? 'rgba(115,133,126,0.42)' : 'rgba(111,175,152,0.72)') : T.accentA(dim ? 0.35 : 0.62);
+    ctx.font = `11px ${T.font}`;
+    _snapText(ctx, b.index === 0 ? '—' : String(b.index).padStart(2, '0'), x, y + h / 2 + 1);
+    ctx.fillStyle = dark ? (dim ? 'rgba(115,133,126,0.55)' : INK.body) : (dim ? T.faint : T.inkSoft);
+    ctx.font = `bold ${h >= 44 ? 16 : 13}px ${T.font}`;
+    _snapText(ctx, b.label, x + 30, y + h / 2 + 1);
+    if (b.note) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = dark ? 'rgba(185,201,194,0.82)' : T.dim;
+      ctx.font = `${h >= 44 ? 11 : 10}px ${T.font}`;
+      _snapText(ctx, b.note, x + w - (dim ? 4 : 22), y + h / 2 + 1);
+    }
+    if (!dim) {
+      const ax = x + w - 8, ay = y + h / 2;
+      ctx.strokeStyle = dark ? 'rgba(111,175,152,0.60)' : T.accentA(0.45);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
+      ctx.stroke();
+    }
+    if (dark) this._ropeRule(ctx, x + 30, y + h - 1, w - 30, 0.72);
+    else { ctx.fillStyle = T.lineA(0.10); ctx.fillRect(x + 30, y + h - 1, w - 30, 1); }
+    ctx.restore();
+  }
+
+  _utilRow(ctx, b) {
+    const T = theme();
+    const dark = T.dark;
+    const press = this.pressed && this.pressed.id === b.id;
+    // 底栏是注释级信息：字号不低于 11px，深色主题用注释色 #A0B2AA（§3 亮度 ≥55%）
+    const narrow = b.w < 74;
+    const fs = narrow ? 11 : 12;
+    const tx = b.x + (narrow ? 20 : 22);
+    const ink = dark ? 'rgba(160,178,170,0.95)' : T.dim;
+    ctx.save();
+    if (press) ctx.globalAlpha = 0.72;
+    const cy = b.y + b.h / 2;
+    this._glyph(ctx, b.id, b.x + 8, cy, 12, dark ? 'rgba(160,178,170,0.90)' : T.dim, 1.1);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = ink;
+    // 今日目标：入口常驻显示 x/3；有可领取奖励时右侧亮一枚小点
+    let label = b.label;
+    let claimable = false;
+    if (b.id === 'daily' && this.daily) {
+      try {
+        const s = this.daily.summary();
+        label = `今日 ${s.done}/${s.total}`;
+        claimable = !!s.claimable;
+      } catch (e) { /* 存档异常保持默认文案 */ }
+    }
+    ctx.font = `${fs}px ${T.font}`;
+    _snapText(ctx, label, tx, cy + 1);
+    if (claimable) {
+      ctx.fillStyle = T.hi;
+      ctx.beginPath();
+      ctx.arc(b.x + b.w - 7, cy, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 模式小牌上的成品图：封面铺底（挑战关）+ 左侧图标；返回文字需要右移的距离
+  _chipModeArt(ctx, x, y, w, h, item, r) {
+    if (!item || !this.images) return 0;
+    if (item.cover) {
+      const img = this.images.get(item.cover);
+      if (img) {
+        const ar = w / h;
+        const iw = img.width, ih = img.height;
+        let sw = iw, sh = ih, sx = 0, sy = 0;
+        if (iw / ih > ar) { sw = ih * ar; sx = (iw - sw) / 2; }
+        else { sh = iw / ar; sy = (ih - sh) / 2; }
+        ctx.save();
+        this._rrect(ctx, x, y, w, h, r);
+        ctx.clip();
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgba(5,12,16,0.32)';
+        ctx.fillRect(x, y, w, h);
+        ctx.restore();
+      }
+    }
+    const art = item.icon || item.art;
+    const img = art && this.images.get(art);
+    if (!img) return 0;
+    const maxS = Math.min(24, h - 12);
+    const k = Math.min(maxS / img.width, maxS / img.height);
+    // 图标统一画到 24px（96 源图 = 1/4），百分比缩放取整避免半像素发虚
+    const dw = Math.max(10, Math.round(img.width * k)), dh = Math.max(10, Math.round(img.height * k));
+    const sprite = this._iconSprite(img, dw, dh, ICON_INK);
+    if (sprite) {
+      ctx.save();
+      ctx.globalAlpha = 0.82;
+      ctx.drawImage(sprite, x + 9 + (maxS - dw) / 2, y + (h - dh) / 2, dw, dh);
+      ctx.restore();
+    }
+    return Math.max(dw, 22) + 5;
+  }
+
+  _chip(ctx, c) {
+    const T = theme();
+    const dark = T.dark;
+    const isMode = c.id === 'mode';
+    const item = isMode ? this._modeItem() : this.ships[this.selectedShip];
+    const press = this.pressed && this.pressed.id === c.id;
+    const x = c.x, y = c.y, w = c.w, h = c.h;
+    // 浮动条里的两枚小牌：改成薄玻璃行，木牌带封面图会把控制条搅成"小游戏弹窗"
+    if (c.inBar) { this._barChip(ctx, c, isMode, item); return; }
+    if (dark) { this._woodChip(ctx, c, isMode, item); return; }
+    ctx.save();
+    if (press) ctx.translate(0, 1);
+    ctx.fillStyle = 'rgba(255,255,255,0.74)';
+    this._rrect(ctx, x, y, w, h, Math.min(12, h * 0.3)); ctx.fill();
+    ctx.strokeStyle = T.lineA(0.36);
+    ctx.lineWidth = 1;
+    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, Math.min(12, h * 0.3)); ctx.stroke();
+    // 左侧短光条：把「可切换」这件事说清楚
+    const lg = ctx.createLinearGradient(x, y, x, y + h);
+    lg.addColorStop(0, T.accentA(0.85));
+    lg.addColorStop(1, T.accentA(0.15));
+    ctx.fillStyle = lg;
+    ctx.fillRect(x + 1, y + h * 0.28, 2, h * 0.44);
+    const artShift = this._chipModeArt(ctx, x, y, w, h, item, Math.min(12, h * 0.3));
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.accentA(0.66);
+    ctx.font = `10px ${T.font}`;
+    this._tracked(ctx, isMode ? '模 式' : '船 型', x + 13 + artShift, y + (h < 40 ? 13 : 16), 1.6);
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${h < 40 ? 12 : 14}px ${T.font}`;
+    _snapText(ctx, item.name, x + 13 + artShift, y + h - (h < 40 ? 8 : 11));
+    const ax = x + w - 15, ay = y + h / 2;
+    ctx.strokeStyle = T.accentA(0.5);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 浮动条内的选择行：一行标签 + 一行当前值 + 右侧箭头，只有一道细边
+  _barChip(ctx, c, isMode, item) {
+    const T = theme();
+    const press = this.pressed && this.pressed.id === c.id;
+    const x = c.x, y = c.y, w = c.w, h = c.h;
+    const rr = 9;
+    ctx.save();
+    if (press) ctx.translate(0, 1);
+    ctx.fillStyle = press ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.05)';
+    this._rrect(ctx, x, y, w, h, rr); ctx.fill();
+    ctx.strokeStyle = 'rgba(214,226,220,0.14)';
+    ctx.lineWidth = 1;
+    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, rr); ctx.stroke();
+    // 左侧一小段铜绿光条：仍然"可切换"
+    const lg = ctx.createLinearGradient(x, y, x, y + h);
+    lg.addColorStop(0, 'rgba(111,175,152,0.85)');
+    lg.addColorStop(1, 'rgba(111,175,152,0.10)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(x + 1.5, y + h * 0.28, 2, h * 0.44);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(150,168,160,0.82)';
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, isMode ? '模式' : '船型', x + 11, y + h * 0.32);
+    ctx.fillStyle = INK.title;
+    ctx.font = `bold ${h >= 40 ? 14 : 13}px ${T.font}`;
+    _snapText(ctx, item.name, x + 11, y + h * 0.68, w - 34);
+    const ax = x + w - 13, ay = y + h / 2;
+    ctx.strokeStyle = 'rgba(111,175,152,0.62)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 湿木小牌：木纹 + 湿面反光 + 黄铜包边/铜钉，和玻璃、铜牌区分层级
+  _woodChip(ctx, c, isMode, item) {
+    const T = theme();
+    const x = c.x, y = c.y, w = c.w, h = c.h;
+    const press = this.pressed && this.pressed.id === c.id;
+    const rr = Math.min(4, Math.max(2, h * 0.09));
+    ctx.save();
+    if (press) ctx.translate(0, 1);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    this._rrect(ctx, x + 0.8, y + 2, w, h, rr); ctx.fill();
+
+    const g = ctx.createLinearGradient(x, y, x + w * 0.85, y + h);
+    g.addColorStop(0, '#45331f');
+    g.addColorStop(0.45, '#33261a');
+    g.addColorStop(1, '#1d1610');
+    ctx.fillStyle = g;
+    this._rrect(ctx, x, y, w, h, rr); ctx.fill();
+
+    ctx.save();
+    this._rrect(ctx, x, y, w, h, rr); ctx.clip();
+    let seed = 20261211 + Math.round(w) * 3 + Math.round(c.y) * 9;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < 7; i++) {
+      const yy = y + h * (0.14 + i * 0.115);
+      ctx.strokeStyle = i % 2 ? 'rgba(12,9,5,0.42)' : 'rgba(120,92,58,0.14)';
+      ctx.lineWidth = i % 2 ? 0.9 : 0.7;
+      ctx.beginPath();
+      for (let xx = x; xx <= x + w; xx += 9) {
+        const y2 = yy + Math.sin(xx / 24 + i) * 0.9;
+        if (xx === x) ctx.moveTo(xx, y2); else ctx.lineTo(xx, y2);
+      }
+      ctx.stroke();
+    }
+    // 木板拼缝：像一块钉在舷侧的旧甲板
+    for (const fx of [0.34, 0.67]) {
+      ctx.fillStyle = 'rgba(8,6,3,0.45)';
+      ctx.fillRect(x + w * fx, y + 1, 1, h - 2);
+      ctx.fillStyle = 'rgba(190,160,112,0.06)';
+      ctx.fillRect(x + w * fx + 1, y + 1, 0.8, h - 2);
+    }
+    ctx.fillStyle = 'rgba(8,6,3,0.30)';
+    ctx.fillRect(x, y + h * 0.5, w, 0.8);
+    // 湿面反光只落在受光侧
+    const sheen = ctx.createLinearGradient(x, y, x + w * 0.8, y + h * 0.9);
+    sheen.addColorStop(0, 'rgba(188,222,220,0.10)');
+    sheen.addColorStop(0.35, 'rgba(188,222,220,0.025)');
+    sheen.addColorStop(1, 'rgba(188,222,220,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(x, y, w, h);
+    // 木纹结疤
+    if (rnd() > 0.35) {
+      const kx = x + w * (0.55 + rnd() * 0.3), ky = y + h * (0.55 + rnd() * 0.2);
+      ctx.save();
+      ctx.translate(kx, ky);
+      ctx.scale(2.1, 1);
+      ctx.strokeStyle = 'rgba(10,7,4,0.32)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.arc(0, 0, 1.6, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    const artShift = this._chipModeArt(ctx, x, y, w, h, item, rr);
+
+    // 旧铁包边：上左受光、下右背光，不做金黄
+    ctx.fillStyle = 'rgba(170,182,170,0.42)';
+    ctx.fillRect(x + rr, y + 0.5, w - rr * 2, 1);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(x + rr, y + h - 1, w - rr * 2, 1);
+    ctx.strokeStyle = 'rgba(0,0,0,0.30)';
+    ctx.lineWidth = 1;
+    this._rrect(ctx, x + 1.2, y + 1.2, w - 2.4, h - 2.4, Math.max(1, rr - 1));
+    ctx.stroke();
+    this._rivet(ctx, x + 5, y + h / 2, 1.15);
+    this._rivet(ctx, x + w - 5, y + h / 2, 1.15);
+    // 四角包角：只勾受光侧，避免又变成等宽描边
+    ctx.strokeStyle = 'rgba(170,182,170,0.38)';
+    ctx.lineWidth = 1;
+    for (const [bx, by, dx, dy] of [
+      [x + 2.5, y + 2.5, 1, 1], [x + w - 2.5, y + 2.5, -1, 1],
+      [x + 2.5, y + h - 2.5, 1, -1], [x + w - 2.5, y + h - 2.5, -1, -1],
+    ]) {
+      ctx.beginPath();
+      ctx.moveTo(bx + dx * 4, by);
+      ctx.lineTo(bx, by);
+      ctx.lineTo(bx, by + dy * 4);
+      ctx.stroke();
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = 'rgba(150,168,160,0.78)';
+    ctx.font = `10px ${T.font}`;
+    this._tracked(ctx, isMode ? '模 式' : '船 型', x + 13 + artShift, y + (h < 40 ? 13 : 16), 1.6);
+    const vy = y + h - (h < 40 ? 8 : 11);
+    ctx.font = `bold ${h < 40 ? 12 : 14}px ${T.font}`;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    _snapText(ctx, item.name, x + 13.6 + artShift, vy + 1);
+    ctx.fillStyle = INK.title;
+    _snapText(ctx, item.name, x + 13 + artShift, vy);
+    const ax = x + w - 15, ay = y + h / 2;
+    ctx.strokeStyle = 'rgba(111,175,152,0.62)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 控制台底板：横屏是左下角浮动条，竖屏是底部甲板
+  _renderDeck(ctx) {
+    const d = this._deck;
+    if (!d) return;
+    const T = theme();
+    const dark = T.dark;
+    if (d.float) { this._floatingDeck(ctx, d); return; }
+    this._panel(ctx, d.x, d.y, d.w, d.h, this._portrait ? 20 : 18);
+    ctx.save();
+    ctx.textBaseline = 'alphabetic';
+    this._kicker(ctx, this._portrait ? '航 行 控 制' : '航 行 控 制', d.x + d.pad, d.y + (d.compact ? 19 : 24),
+      dark ? 'rgba(111,175,152,0.80)' : T.accentA(0.60));
+    ctx.textAlign = 'right';
+    ctx.fillStyle = dark ? 'rgba(150,168,160,0.62)' : T.faint;
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, 'N O . 0 1', d.x + d.w - d.pad, d.y + (d.compact ? 19 : 24));
+    ctx.restore();
+  }
+
+  // 浮动控制条：一块薄玻璃压在海面上，不做整块面板——留白比包边更像"航控台"而不是弹窗
+  _floatingDeck(ctx, d) {
+    const r = 16;
+    const { x, y, w, h } = d;
+    ctx.save();
+    // 落影（贴海面的一层淡影，不描边）
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    this._rrect(ctx, x + 2, y + 7, w, h, r); ctx.fill();
+    // 玻璃：上浅下深（压薄一点，海面透得出来）
+    const g = ctx.createLinearGradient(x, y, x, y + h);
+    g.addColorStop(0, 'rgba(7,16,20,0.48)');
+    g.addColorStop(1, 'rgba(4,10,14,0.30)');
+    ctx.fillStyle = g;
+    this._rrect(ctx, x, y, w, h, r); ctx.fill();
+    // 上沿受光 / 下沿压暗，只做两道，不加等宽描边
+    ctx.strokeStyle = 'rgba(214,226,220,0.16)';
+    ctx.lineWidth = 1;
+    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,0.34)';
+    this._rrect(ctx, x + 1.5, y + 1.5, w - 3, h - 3, r - 1); ctx.stroke();
+    // 左上小铜绿角标：保留"仪表"语汇但不抢戏
+    const vg = ctx.createLinearGradient(x + 6, y + 10, x + 6, y + 34);
+    vg.addColorStop(0, 'rgba(111,175,152,0.60)');
+    vg.addColorStop(1, 'rgba(111,175,152,0)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(x + 6, y + 10, 1.4, 24);
+    ctx.restore();
+  }
+
+  _renderTitle(ctx) {
+    const T = theme();
+    const dark = T.dark;
+    const tp = this._titlePos;
+    if (!tp) return;
+    const { x, y, size, compact } = tp;
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    // 小标 + 左侧竖向光条
+    this._kicker(ctx, 'DEEP SEA ROGUELIKE  ·  第 二 章', x, y - size - (compact ? 14 : 20),
+      dark ? 'rgba(150,168,160,0.62)' : T.accentA(0.70));
+    const vg = ctx.createLinearGradient(x - 18, y - size, x - 18, y + 8);
+    if (dark) {
+      vg.addColorStop(0, 'rgba(111,175,152,0)');
+      vg.addColorStop(0.35, 'rgba(111,175,152,0.62)');
+      vg.addColorStop(1, 'rgba(111,175,152,0)');
+    } else {
+      vg.addColorStop(0, T.accentA(0));
+      vg.addColorStop(0.35, T.accentA(0.85));
+      vg.addColorStop(1, T.accentA(0));
+    }
+    ctx.fillStyle = vg;
+    ctx.fillRect(x - 20, y - size * 0.94, 1.5, size * 1.05);
+
+    const tg = ctx.createLinearGradient(x, y - size * 0.92, x, y + size * 0.08);
+    if (dark) {
+      tg.addColorStop(0, INK.hero);
+      tg.addColorStop(0.55, '#b3c6bd');
+      tg.addColorStop(1, '#7f9a90');
+    } else {
+      tg.addColorStop(0, T.title0);
+      tg.addColorStop(0.55, T.title1);
+      tg.addColorStop(1, T.accent);
+    }
+    ctx.font = `bold ${size}px ${T.font}`;
+    if (dark) {
+      // 去掉发光：左上留一线受光，右下压暗，像刻在空气里的青白字
+      ctx.fillStyle = 'rgba(214,226,220,0.12)';
+      _snapText(ctx, '怒潮孤帆', x - 0.7, y - 0.8);
+      ctx.fillStyle = 'rgba(1,7,10,0.55)';
+      _snapText(ctx, '怒潮孤帆', x + 1.5, y + 2);
+    } else {
+      ctx.save();
+      ctx.shadowColor = 'rgba(20,100,120,0.18)';
+      ctx.shadowBlur = 26;
+      ctx.fillStyle = tg;
+      _snapText(ctx, '怒潮孤帆', x, y);
+      ctx.restore();
+    }
+    ctx.fillStyle = tg;
+    _snapText(ctx, '怒潮孤帆', x, y);
+
+    ctx.fillStyle = dark ? 'rgba(185,201,194,0.82)' : T.sub;
+    ctx.font = `${compact ? 12 : 15}px ${T.font}`;
+    _snapText(ctx, '三分钟一潮 · 活着回港，才算赢', x, y + (compact ? 22 : 30));
+
+    const lw = size * 2.6 + Math.sin(this.time * 0.7) * size * 0.18;
+    const lg = ctx.createLinearGradient(x, 0, x + lw, 0);
+    if (dark) {
+      lg.addColorStop(0, 'rgba(111,175,152,0.58)');
+      lg.addColorStop(1, 'rgba(111,175,152,0)');
+    } else {
+      lg.addColorStop(0, T.accentA(0.8));
+      lg.addColorStop(1, T.accentA(0));
+    }
+    ctx.fillStyle = lg;
+    ctx.fillRect(x, y + (compact ? 34 : 44), lw, 1.2);
+    ctx.restore();
+  }
+
+  _renderChips(ctx) {
+    for (const c of this._chips) this._chip(ctx, c);
+  }
+
+  _renderButtons(ctx) {
+    for (const b of this.buttons) {
+      if (b.kind === 'primary') this._primaryPlate(ctx, b);
+      else if (b.kind === 'util') this._utilRow(ctx, b);
+      else if (b.kind === 'link') this._linkRow(ctx, b);
+      else this._entryRow(ctx, b);
+    }
+  }
+
+  // 一行小字入口：只留文字 + 分隔点，按下时提亮，不做按钮底
+  _linkRow(ctx, b) {
+    const T = theme();
+    const dark = T.dark;
+    const press = this.pressed && this.pressed.id === b.id;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = dark
+      ? (press ? 'rgba(226,238,232,0.98)' : 'rgba(160,178,170,0.88)')
+      : (press ? T.ink : T.dim);
+    ctx.font = `${b.h >= 30 ? 12 : 11}px ${T.font}`;
+    _snapText(ctx, b.label, b.x + b.w / 2, b.y + b.h / 2 + 1);
+    if (b.sep) {
+      ctx.fillStyle = dark ? 'rgba(160,178,170,0.30)' : T.lineA(0.28);
+      ctx.beginPath();
+      ctx.arc(b.x + b.w - 1, b.y + b.h / 2, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _renderFooter(ctx, seed) {
+    const T = theme();
+    ctx.save();
+    ctx.textAlign = 'right';
+    ctx.fillStyle = T.dark ? 'rgba(115,133,126,0.62)' : T.faint;
+    ctx.font = `11px ${T.font}`;
+    _snapText(ctx, `怒潮孤帆 v${CONFIG.telemetry.version} · 种子 ${seed}`, this.w - 14, this.h - 10);
+    ctx.restore();
+  }
+  _renderHelp(ctx) {
+    const T = theme();
+    const w = this.w, h = this.h;
+    const pw = Math.min(this._portrait ? w - 24 : 920, w - 24);
+    const ph = Math.min(h - 28, this._portrait ? 580 : Math.min(560, h - 56));
+    const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, w, h);
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+
+    const pad = this._portrait ? 22 : 40;
+    this._kicker(ctx, 'F I E L D  M A N U A L', p.x + pad, p.y + 34, T.accentA(0.64));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${this._portrait ? 26 : 32}px ${T.font}`;
+    _snapText(ctx, '玩法说明', p.x + pad, p.y + (this._portrait ? 68 : 74));
+    ctx.fillStyle = T.dim;
+    ctx.font = `11px ${T.font}`;
+    _snapText(ctx, '拖动即摇杆 · 舷炮自动开火 · 撑到 2:50 撤离', p.x + pad, p.y + (this._portrait ? 90 : 100));
+
+    const lines = [
+      ['移动', '按住屏幕任意位置拖动 = 虚拟摇杆'],
+      ['开火', '舷侧火炮自动齐射，无需操作'],
+      ['升级', '击杀积累经验，升级时三选一强化构筑'],
+      ['进化', '武器 Lv2 + 被动 Lv1 = 形态质变；舷炮 Lv3 + 风帆 Lv1'],
+      ['大招', '右下「风暴之眼」：清场 + 短暂无敌，冷却 30 秒'],
+      ['联机', '主菜单「联机大厅」：快速匹配 / 建房 / 6 位房号加入'],
+      ['撤离', '2:50 撤离倒计时 10 秒，撑住即撤离成功'],
+      ['BOSS', '2:50 深海巨兽上涌；横扫扇区预警，力竭时贴身斩杀'],
+      ['借浪', '顺浪加成；高速蓄满自动跳浪，落地范围伤害 + 无敌'],
+      ['鲨鱼', '水面出现红色落点圈 = 立刻驶离，圈内会被撕咬'],
+      ['道具', '侦察 / 灯塔 / 斗篷：信息与生存，点击血条下方槽位使用'],
+      ['成长', '撤离打捞遗物，回船坞做永久改造'],
+      ['双人', '左右半屏各一套摇杆；超绳距减速，靠近残骸长按救援 3 秒'],
+      ['个人最佳', '每天同一种子，主菜单查看本机前五'],
+    ];
+    const twoCol = !this._portrait && (p.w >= 760 || h < 560);
+    const colW = twoCol ? (p.w - pad * 2 - 40) / 2 : p.w - pad * 2;
+    const rowsPerCol = Math.ceil(lines.length / (twoCol ? 2 : 1));
+    const top = p.y + (this._portrait ? 118 : 132);
+    const bottom = p.y + p.h - (this._portrait ? 40 : 36);
+    const rowH = Math.max(18, Math.min(twoCol ? 48 : (this._portrait ? 30 : 38), Math.floor((bottom - top) / rowsPerCol)));
+    const rowOffset = Math.max(0, Math.floor((bottom - top - rowH * rowsPerCol) / 2));
+    lines.forEach(([k, v], i) => {
+      const col = twoCol ? Math.floor(i / rowsPerCol) : 0;
+      const row = twoCol ? i % rowsPerCol : i;
+      const x = p.x + pad + col * (colW + 40);
+      const y = top + rowOffset + row * rowH;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.accentA(0.85);
+      ctx.font = `bold ${this._portrait ? 10 : 11}px ${T.font}`;
+      _snapText(ctx, k, x, y);
+      ctx.fillStyle = T.sub;
+      ctx.font = `${this._portrait ? 10 : 11.5}px ${T.font}`;
+      _snapText(ctx, v, x + (this._portrait ? 52 : 60), y, colW - (this._portrait ? 52 : 60));
+    });
+    ctx.textAlign = 'center';
+    ctx.fillStyle = T.faint;
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, '点击任意位置关闭', p.x + p.w / 2, p.y + p.h - 12);
+    const close = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
+    this._drawCloseX(ctx, close, T);
+    ctx.restore();
+  }
+
+  // 船坞：遗物 → 永久改造（§3 局外成长）
+  _renderShipyard(ctx) {
+    const T = theme();
+    const w = this.w, h = this.h;
+    const p = this._yardPanel;
+    if (!p) return;
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, w, h);
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+    const pad = this._portrait ? 20 : 30;
+
+    if (this._portrait) {
+      this._kicker(ctx, 'D R Y D O C K', p.x + pad, p.y + 30, T.accentA(0.64));
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.ink;
+      ctx.font = `bold 30px ${T.font}`;
+      _snapText(ctx, '船坞', p.x + pad, p.y + 64);
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, '从海底捞上来的，钉进龙骨里', p.x + pad, p.y + 84);
+      // 遗物计数：右侧一枚发光胶囊
+      const cw = 116, ch = 42;
+      const cx = p.x + p.w - pad - cw - 42, cy = p.y + 26;
+      this._card(ctx, cx, cy, cw, ch, { active: true, r: 12 });
+      this._glyph(ctx, 'relic', cx + 22, cy + ch / 2, 16, T.accent);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = T.hi;
+      ctx.font = `bold 20px ${T.font}`;
+      _snapText(ctx, `${this.meta.relics}`, cx + 40, cy + ch / 2 - 4);
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, '遗物', cx + 40, cy + ch / 2 + 14);
+      this._rule(ctx, p.x + pad, p.y + 104, p.w - pad * 2, 0.16);
+    } else {
+      const rail = this._yardRail || 300;
+      const rx = p.x + rail;
+      const vg = ctx.createLinearGradient(rx, p.y + 30, rx, p.y + p.h - 30);
+      vg.addColorStop(0, T.lineA(0.02));
+      vg.addColorStop(0.2, T.lineA(0.20));
+      vg.addColorStop(0.8, T.lineA(0.14));
+      vg.addColorStop(1, T.lineA(0.02));
+      ctx.fillStyle = vg;
+      ctx.fillRect(rx, p.y + 30, 1, p.h - 60);
+
+      const compact = this.h < 560;
+      this._kicker(ctx, 'D R Y D O C K', p.x + pad, p.y + (compact ? 30 : 42), T.accentA(0.64));
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.ink;
+      ctx.font = `bold ${compact ? 26 : 40}px ${T.font}`;
+      _snapText(ctx, '船坞', p.x + pad, p.y + (compact ? 62 : 88));
+      ctx.fillStyle = T.dim;
+      ctx.font = `11px ${T.font}`;
+      _snapText(ctx, '一次打捞，长久受用', p.x + pad, p.y + (compact ? 80 : 112));
+
+      const gy = p.y + (compact ? 104 : 162);
+      this._glyph(ctx, 'relic', p.x + pad + 9, gy + 10, 20, T.accent);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.hi;
+      ctx.font = `bold ${compact ? 30 : 42}px ${T.font}`;
+      _snapText(ctx, `${this.meta.relics}`, p.x + pad + 26, gy + 20);
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, '舱底遗物', p.x + pad + 26, gy + (compact ? 34 : 42));
+      if (!compact) {
+        ctx.fillStyle = T.dim;
+        ctx.font = `11px ${T.font}`;
+        ['每趟回港按战果清点；', '攒够了，就在这儿钉进龙骨。'].forEach((l, i) => {
+          _snapText(ctx, l, p.x + pad, gy + 72 + i * 16);
+        });
+        ctx.fillStyle = T.faint;
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, '钉进龙骨，长久受用', p.x + pad, p.y + p.h - 26);
+        // 当前船型立绘：直接用局内分层船壳，保证船坞与实机一致
+        const shipInfo = this.ships[this.selectedShip];
+        const shipArt = shipInfo && shipInfo.art && this.images && this.images.get(shipInfo.art);
+        if (shipArt) {
+          // 船体原图 420px 高：210/105 为整数倍，避免横屏放大发虚
+          const avail = p.h - 300;
+          const sh = avail >= 210 ? 210 : (avail >= 105 ? 105 : Math.round(avail));
+          const sw = Math.round(sh * (shipArt.width / shipArt.height));
+          const sx = p.x + rail - pad - sw - 6, sy = gy + 44;
+          // 船坞立绘也收成单色剪影：只读轮廓与结构，不抢铜绿（美术宪法 §5）
+          const hull = this._iconSprite(shipArt, sw, sh, '#8fa79e');
+          ctx.save();
+          ctx.globalAlpha = 0.34;
+          if (hull) ctx.drawImage(hull, sx, sy, sw, sh);
+          ctx.restore();
+          ctx.fillStyle = T.accentA(0.66);
+          ctx.font = `10px ${T.font}`;
+          this._tracked(ctx, `当 前 船 型 · ${shipInfo.name}`, sx + sw / 2 - 34, sy + sh + 18, 1.2);
+        }
+      }
+      // 右栏标题
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.accentA(0.62);
+      ctx.font = `10px ${T.font}`;
+      this._tracked(ctx, '改 造 项 目', p.x + rail + pad, p.y + (compact ? 34 : 48), 1.8);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, `共 ${Object.keys(this.meta.table).length} 项`, p.x + p.w - pad - 44, p.y + (compact ? 34 : 48));
+      this._rule(ctx, p.x + rail + pad, p.y + (compact ? 46 : 60), p.w - rail - pad * 2, 0.18);
+    }
+
+    const portrait = this._portrait;
+    for (const r of this._yardRows) {
+      const u = this.meta.table[r.id];
+      const lv = this.meta.level(r.id);
+      const maxed = this.meta.isMax(r.id);
+      const cost = maxed ? 0 : this.meta.cost(r.id);
+      const afford = !maxed && this.meta.relics >= cost;
+      const press = this.pressed && this.pressed.id === r.id;
+      ctx.save();
+      if (press) ctx.translate(0, 1);
+      this._card(ctx, r.x, r.y, r.w, r.h, { active: afford, alpha: maxed ? 0.72 : 1 });
+      const compact = r.h < 56;
+      const tight = compact && r.h < 42;
+      const iconS = tight ? 22 : compact ? 24 : 30;
+      const ix = r.x + 14;
+      const iy = r.y + (r.h - iconS) / 2;
+      ctx.fillStyle = T.dark ? 'rgba(111,175,152,0.10)' : 'rgba(20,110,130,0.06)';
+      this._rrect(ctx, ix, iy, iconS, iconS, 7); ctx.fill();
+      this._glyph(ctx, 'relic', ix + iconS / 2, iy + iconS / 2, iconS * 0.52, afford ? T.accent : T.dim, 1.2);
+
+      const tx = ix + iconS + 12;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = maxed ? T.faint : T.inkSoft;
+      ctx.font = `bold ${compact ? 12 : 14}px ${T.font}`;
+      // 紧凑卡也显示等级（如 瞭望台 2/3），否则小屏看不出成长进度
+      const nameTxt = u.max > 1 ? `${u.name} ${lv}/${u.max}` : u.name;
+      _snapText(ctx, nameTxt, tx, r.y + (tight ? 15 : compact ? 22 : 27));
+      // 等级点
+      const pipY = r.y + (compact ? 34 : 44);
+      if (!compact) {
+        for (let i = 0; i < u.max; i++) {
+          ctx.beginPath();
+          ctx.fillStyle = i < lv ? T.accent : T.lineA(0.25);
+          ctx.arc(tx + 4 + i * 13, pipY - 2, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.fillStyle = T.dim;
+      ctx.font = `${compact ? 10 : 11}px ${T.font}`;
+      _snapText(ctx, u.desc, tx, r.y + (tight ? 30 : compact ? 38 : (r.h - 12)));
+
+      ctx.textAlign = 'right';
+      if (maxed) {
+        const isUnlock = r.id.endsWith('Unlock');
+        const wid = isUnlock ? r.id.replace('Unlock', '') : '';
+        const equipped = isUnlock && this.meta.isEquipped(wid);
+        ctx.fillStyle = equipped ? T.accent : 'rgba(127,179,158,0.78)';
+        ctx.font = `bold ${compact ? 10 : 12}px ${T.font}`;
+        _snapText(ctx, isUnlock ? (equipped ? '出海携带' : '点击装上') : (u.max === 1 ? '已解锁' : '已满级'),
+          r.x + r.w - 14, r.y + r.h / 2 + 3);
+        if (isUnlock) {
+          // 已装上：右上角一枚实心小点，扫一眼就知道这次带哪两件
+          ctx.fillStyle = equipped ? T.accent : T.lineA(0.35);
+          ctx.beginPath();
+          ctx.arc(r.x + r.w - 14, r.y + (compact ? 12 : 15), 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        ctx.fillStyle = afford ? T.hi : T.faint;
+        ctx.font = `bold ${compact ? 12 : 14}px ${T.font}`;
+        _snapText(ctx, `${cost}`, r.x + r.w - (compact ? 30 : 44), r.y + (tight ? r.h / 2 + 4 : compact ? 24 : 30));
+        this._glyph(ctx, 'relic', r.x + r.w - (compact ? 22 : 34), r.y + (tight ? r.h / 2 : compact ? 20 : 26), compact ? 9 : 11, afford ? T.hi : T.faint, 1);
+        if (!tight) {
+          ctx.fillStyle = T.faint;
+          ctx.font = `10px ${T.font}`;
+          _snapText(ctx, afford ? (u.max === 1 ? '点击解锁' : '点击升级') : `还差 ${cost - this.meta.relics}`,
+            r.x + r.w - 14, r.y + (compact ? 38 : 46));
+        }
+      }
+      ctx.restore();
+    }
+
+    if (this._yardMsg) {
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.danger;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, this._yardMsg, p.x + pad, p.y + p.h - 14);
+    }
+    this._drawCloseX(ctx, this._yardClose, T);
+    ctx.restore();
+  }
+
+  // ── 船型查看层：船体实体/剪影、1→3 阶构件、当前数值与下一阶材料 ──
+  _layoutShipViewer() {
+    const w = this.w, h = this.h;
+    const portrait = this._portrait;
+    const pw = portrait ? Math.max(300, w - 20) : Math.min(1120, w - 48);
+    const ph = portrait ? Math.max(420, h - 20) : Math.min(700, h - 48);
+    const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
+    this._shipPanel = p;
+    this._shipPad = portrait ? 16 : 28;
+    // 矮横屏（约 360 高）：省掉左边大图，用"三阶缩略图 + 右侧数值"直接铺，
+    // 否则主区只剩几十像素，三阶卡会叠在立绘与数值上
+    const short = !portrait && ph < 520;
+    this._shipShort = short;
+    const pad = this._shipPad;
+    this._shipClose = { x: p.x + p.w - 42, y: p.y + 12, w: 30, h: 30 };
+
+    if (portrait) {
+      const cols = 3, gap = 6, ch = 44;
+      const cw = (p.w - pad * 2 - gap * (cols - 1)) / cols;
+      this._shipRosterRects = [];
+      for (let i = 0; i < 5; i++) {
+        const r = Math.floor(i / cols), c = i % cols;
+        this._shipRosterRects.push({ x: p.x + pad + c * (cw + gap), y: p.y + 96 + r * (ch + gap), w: cw, h: ch });
+      }
+      const rosterBottom = p.y + 96 + 2 * ch + gap;
+      const footerH = 44;
+      const footerY = p.y + p.h - pad - footerH;
+      const statsH = 196;
+      const statsY = footerY - 12 - statsH;
+      const stageH = 104;
+      const stageY = statsY - 12 - stageH;
+      const portY = rosterBottom + 12;
+      this._shipPortraitBox = { x: p.x + pad, y: portY, w: p.w - pad * 2, h: Math.max(150, stageY - 12 - portY) };
+      const sw = (p.w - pad * 2 - 12) / 3;
+      this._shipStageRects = [0, 1, 2].map((i) => ({ x: p.x + pad + i * (sw + 6), y: stageY, w: sw, h: stageH }));
+      this._shipStatsBox = { x: p.x + pad, y: statsY, w: p.w - pad * 2, h: statsH };
+      const bw = Math.min(176, p.w - pad * 2 - 120);
+      this._shipUse = { x: p.x + (p.w - bw) / 2, y: footerY, w: bw, h: footerH };
+      this._shipPrev = { x: p.x + pad, y: footerY, w: 44, h: footerH };
+      this._shipNext = { x: p.x + p.w - pad - 44, y: footerY, w: 44, h: footerH };
+    } else if (short) {
+      // 矮横屏：标题压到 54px、船型名单一行 52px、三阶卡横排在左、数值在右、按钮贴底
+      const gap = 8, ch = 52;
+      const cw = (p.w - pad * 2 - gap * 4) / 5;
+      this._shipRosterRects = [];
+      for (let i = 0; i < 5; i++) this._shipRosterRects.push({ x: p.x + pad + i * (cw + gap), y: p.y + 84, w: cw, h: ch });
+      const footerH = 34;
+      const footerY = p.y + p.h - 12 - footerH;
+      const mainY = p.y + 84 + ch + 12;
+      const mainH = footerY - 10 - mainY;
+      const leftW = (p.w - pad * 2) * 0.5;
+      this._shipPortraitBox = null;
+      const sw = (leftW - 12) / 3;
+      this._shipStageRects = [0, 1, 2].map((i) => ({ x: p.x + pad + i * (sw + 6), y: mainY, w: sw, h: mainH }));
+      const rx = p.x + pad + leftW + 22, rw = p.w - pad * 2 - leftW - 22;
+      this._shipStatsBox = { x: rx, y: mainY, w: rw, h: mainH };
+      const bw = Math.min(180, rw);
+      this._shipUse = { x: rx + rw - bw, y: footerY, w: bw, h: footerH };
+      this._shipPrev = { x: p.x + pad, y: footerY, w: 44, h: footerH };
+      this._shipNext = { x: p.x + pad + 50, y: footerY, w: 44, h: footerH };
+    } else {
+      const cw = (p.w - pad * 2 - gap * 4) / 5;
+      this._shipRosterRects = [];
+      for (let i = 0; i < 5; i++) this._shipRosterRects.push({ x: p.x + pad + i * (cw + gap), y: p.y + 104, w: cw, h: ch });
+      const footerH = 42;
+      const footerY = p.y + p.h - pad - footerH;
+      const mainY = p.y + 104 + ch + 18;
+      const mainH = footerY - 12 - mainY;
+      const leftW = (p.w - pad * 2) * 0.45;
+      this._shipPortraitBox = { x: p.x + pad, y: mainY, w: leftW, h: mainH * 0.62 };
+      const stageY = mainY + this._shipPortraitBox.h + 12;
+      const stageH = mainH - this._shipPortraitBox.h - 12;
+      const sw = (leftW - 12) / 3;
+      this._shipStageRects = [0, 1, 2].map((i) => ({ x: p.x + pad + i * (sw + 6), y: stageY, w: sw, h: stageH }));
+      const rx = p.x + pad + leftW + 22, rw = p.w - pad * 2 - leftW - 22;
+      this._shipStatsBox = { x: rx, y: mainY, w: rw, h: mainH };
+      const bw = Math.min(190, rw);
+      this._shipUse = { x: rx + rw - bw, y: footerY, w: bw, h: footerH };
+      this._shipPrev = { x: p.x + pad, y: footerY, w: 44, h: footerH };
+      this._shipNext = { x: p.x + pad + 50, y: footerY, w: 44, h: footerH };
+    }
+  }
+
+  _openShipViewer() {
+    this.showShipViewer = true;
+    try {
+      if (!this._worldSave) this._worldSave = new WorldSave();
+      this._worldSave.reload();
+    } catch (e) { /* 世界存档不可用：蓝图船按未解锁展示 */ }
+    this._shipRosterCache = this._buildShipRoster();
+    this.shipFocus = Math.max(0, Math.min(this._shipRosterCache.length - 1, this.selectedShip));
+    this.shipStageView = this._shipStage();
+    this._shipMsg = '';
+    return null;
+  }
+
+  _shipRoster() {
+    if (!this._shipRosterCache) {
+      try {
+        if (!this._worldSave) this._worldSave = new WorldSave();
+        this._worldSave.reload();
+      } catch (e) { /* ignore */ }
+      this._shipRosterCache = this._buildShipRoster();
+    }
+    return this._shipRosterCache;
+  }
+
+  _buildShipRoster() {
+    const roster = this.ships.map((s) => {
+      const def = CONFIG.ships.find((x) => x.id === s.id) || {};
+      const kit = def.kit || {};
+      const kitNames = Object.keys(kit).map((k) => (CONFIG.weapons[k] && CONFIG.weapons[k].name) || '').filter(Boolean);
+      return {
+        id: s.id, name: s.name, art: s.art, desc: s.desc,
+        kit, kitNames, perk: null, owned: true, selectable: true,
+        tint: s.id === 'ram' ? '#a9bcc1' : s.id === 'lantern' ? '#d6c59a' : '#a9bdb4',
+        feature: s.desc, unlock: '',
+      };
+    });
+    const addBlueprintShip = (id, name, art, tint) => {
+      const region = regionForBlueprint(id);
+      const bp = region && region.blueprint;
+      let owned = false;
+      try { owned = !!(this._worldSave && this._worldSave.hasBlueprint && this._worldSave.hasBlueprint(id)); } catch (e) { owned = false; }
+      roster.push({
+        id, name, art, desc: bp ? bp.effect : '', kit: {}, kitNames: [], perk: bp ? bp.perk : null,
+        owned, selectable: false, tint,
+        feature: bp ? (bp.short || bp.effect) : '',
+        unlock: region ? `首通「${region.name}」` : '大世界图纸',
+      });
+    };
+    addBlueprintShip('ship_icebreaker', '破冰号', 'shipRamHull', '#b9d3d8');
+    addBlueprintShip('ship_fisher', '渔火号', 'shipLanternHull', '#dfb98f');
+    return roster;
+  }
+
+  _shipInUse(ship) {
+    const cur = this.ships[this.selectedShip];
+    return !!(ship && ship.selectable && cur && cur.id === ship.id);
+  }
+
+  // 起点阶数由船坞「加固船肋 / 改良风帆」推导：1 + min(船肋, 风帆)，最高第 2 阶。
+  // 第 3 阶必须在局内靠等级/破浪龙骨长出来，船坞满级也不会一进局就"成型"。
+  _shipStage() {
+    const h = this.meta.level('hull'), s = this.meta.level('sail');
+    return Math.max(1, Math.min(SHIP_GROWTH.startCap, 1 + Math.min(h, s)));
+  }
+
+  _shipStageInfo() {
+    const cur = this._shipStage();
+    const h = this.meta.level('hull'), s = this.meta.level('sail');
+    if (cur >= SHIP_GROWTH.maxStage) return { cur, next: 0, nextLevels: null, relics: 0, items: [] };
+    // 第 3 阶只看局内成长，不再要求船坞材料
+    if (cur + 1 >= SHIP_GROWTH.maxStage) {
+      return { cur, next: cur + 1, inRun: true, nextLevels: null, relics: 0, items: [] };
+    }
+    const target = cur;
+    const nextLevels = { hull: Math.max(h, target), sail: Math.max(s, target) };
+    let relics = 0;
+    const items = [];
+    for (const id of ['hull', 'sail']) {
+      const lv = this.meta.level(id);
+      if (lv >= target) continue;
+      const u = CONFIG.meta.upgrades[id];
+      for (let i = lv; i < target; i++) relics += (u.cost && u.cost[i]) || 0;
+      items.push(u.name);
+    }
+    return { cur, next: cur + 1, nextLevels, relics, items };
+  }
+
+  _shipStats(ship, hullLv, sailLv) {
+    const S = CONFIG.ship, M = CONFIG.meta.upgrades, perk = ship.perk || {};
+    const speed = Math.round(S.maxSpeed * (1 + M.sail.per * sailLv) * (1 + (perk.speed || 0)));
+    const turn = S.turnMax * (1 + (perk.turn || 0));
+    const hp = Math.round(S.hp + M.hull.per * hullLv + (perk.hull ? S.hp * perk.hull : 0));
+    return { speed, turn, hp };
+  }
+
+  _shipFocusBy(delta) {
+    const roster = this._shipRoster();
+    if (!roster.length) return;
+    this.shipFocus = (this.shipFocus + delta + roster.length) % roster.length;
+    this.shipStageView = this._shipStage();
+    this._shipMsg = '';
+  }
+
+  _shipUseFocused() {
+    const ship = this._shipRoster()[this.shipFocus];
+    if (!ship || !ship.owned || !ship.selectable) return;
+    const idx = this.ships.findIndex((s) => s.id === ship.id);
+    if (idx >= 0) {
+      this.selectedShip = idx;
+      this._shipMsg = '已设为在用';
+    }
+  }
+
+  _shipViewerTap(x, y) {
+    const hit = (r) => r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+    if (hit(this._shipClose)) { this.showShipViewer = false; return null; }
+    if (hit(this._shipPrev)) { this._shipFocusBy(-1); return null; }
+    if (hit(this._shipNext)) { this._shipFocusBy(1); return null; }
+    if (hit(this._shipUse)) { this._shipUseFocused(); return null; }
+    for (let i = 0; i < (this._shipRosterRects || []).length; i++) {
+      if (!hit(this._shipRosterRects[i])) continue;
+      this.shipFocus = i;
+      this.shipStageView = this._shipStage();
+      this._shipMsg = '';
+      return null;
+    }
+    for (let i = 0; i < (this._shipStageRects || []).length; i++) {
+      if (!hit(this._shipStageRects[i])) continue;
+      this.shipStageView = i + 1;
+      return null;
+    }
+    const p = this._shipPanel;
+    if (!p || x < p.x || x > p.x + p.w || y < p.y || y > p.y + p.h) this.showShipViewer = false;
+    return null;
+  }
+
+  _renderShipViewer(ctx) {
+    const T = theme();
+    const p = this._shipPanel;
+    if (!p) return;
+    const roster = this._shipRoster();
+    if (!roster.length) return;
+    this.shipFocus = Math.max(0, Math.min(roster.length - 1, this.shipFocus));
+    const ship = roster[this.shipFocus];
+    const curStage = this._shipStage();
+    const stage = Math.max(1, Math.min(3, this.shipStageView || curStage));
+    this.shipStageView = stage;
+    const pad = this._shipPad;
+    const portrait = this._portrait;
+
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, this.w, this.h);
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+
+    this._kicker(ctx, 'H U L L  G A L L E R Y', p.x + pad, p.y + (portrait ? 26 : this._shipShort ? 24 : 30), T.accentA(0.64));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${portrait ? 28 : this._shipShort ? 26 : 34}px ${T.font}`;
+    _snapText(ctx, '船型', p.x + pad, p.y + (portrait ? 62 : this._shipShort ? 54 : 72));
+    ctx.fillStyle = T.dim;
+    ctx.font = `${portrait ? 11 : 12}px ${T.font}`;
+    if (this._shipShort) {
+      // 矮横屏：说明文字挪到标题右侧，不占纵向空间
+      _snapText(ctx, '逐阶看构件 · 未解锁只露剪影', p.x + pad + 96, p.y + 52, p.w - pad * 2 - 140);
+    } else {
+      _snapText(ctx, '逐阶看构件；未解锁只露剪影', p.x + pad, p.y + (portrait ? 80 : 94), p.w - pad * 2 - 50);
+    }
+
+    roster.forEach((s, i) => this._renderShipRosterCard(ctx, this._shipRosterRects[i], s, i, curStage));
+    this._renderShipPortrait(ctx, ship, this._shipPortraitBox, curStage, stage);
+    this._shipStageRects.forEach((r, i) => this._renderShipStageCard(ctx, r, ship, i + 1, curStage, stage));
+    this._renderShipStats(ctx, ship, this._shipStatsBox, curStage);
+    this._drawShipNav(ctx, this._shipPrev, -1, T);
+    this._drawShipNav(ctx, this._shipNext, 1, T);
+    this._renderShipUseButton(ctx, ship, T);
+    this._drawCloseX(ctx, this._shipClose, T);
+    ctx.restore();
+  }
+
+  _renderShipRosterCard(ctx, r, ship, idx, curStage) {
+    if (!r) return;
+    const T = theme();
+    const on = idx === this.shipFocus;
+    this._card(ctx, r.x, r.y, r.w, r.h, { active: on, r: 8 });
+    const compact = r.w < 130;
+    const th = r.h - 12;
+    const tw = Math.min(r.w * 0.34, th * 0.46);
+    const box = { x: r.x + 7, y: r.y + 6, w: tw, h: th };
+    this._drawShipStage(ctx, ship, curStage, box, { locked: !ship.owned, alpha: ship.owned ? 0.95 : 0.32, color: ship.tint });
+    const tx = r.x + 7 + tw + 8;
+    const maxW = r.x + r.w - 8 - tx;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = on ? T.ink : T.inkSoft;
+    ctx.font = `bold ${compact ? 10 : 12}px ${T.font}`;
+    _snapText(ctx, ship.name, tx, r.y + r.h * 0.38, Math.max(20, maxW));
+    const inUse = this._shipInUse(ship);
+    const status = inUse ? '在用' : !ship.owned ? '未解锁' : ship.selectable ? '可切换' : '图纸船';
+    ctx.fillStyle = inUse ? T.accent : !ship.owned ? T.faint : T.dim;
+    ctx.font = `${compact ? 9 : 10}px ${T.font}`;
+    _snapText(ctx, status, tx, r.y + r.h * 0.68, Math.max(20, maxW));
+  }
+
+  _renderShipPortrait(ctx, ship, box, curStage, stage) {
+    if (!box) return;
+    const T = theme();
+    this._card(ctx, box.x, box.y, box.w, box.h, { active: true, r: 14 });
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${this._portrait ? 18 : 22}px ${T.font}`;
+    _snapText(ctx, ship.name, box.x + 14, box.y + 26, box.w - 110);
+    const inUse = this._shipInUse(ship);
+    const badge = inUse ? '在用' : !ship.owned ? '未解锁' : ship.selectable ? '可选' : '图纸';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = inUse ? T.accent : !ship.owned ? T.faint : T.dim;
+    ctx.font = `${this._portrait ? 10 : 11}px ${T.font}`;
+    _snapText(ctx, badge, box.x + box.w - 14, box.y + 24);
+
+    const hullBox = { x: box.x + 14, y: box.y + 38, w: box.w - 28, h: box.h - 72 };
+    this._drawShipStage(ctx, ship, stage, hullBox, { locked: !ship.owned, alpha: ship.owned ? 1 : 0.42, color: ship.tint });
+    if (!ship.owned) {
+      this._shipLock(ctx, box.x + box.w / 2, box.y + box.h * 0.46, 18, T.faint);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.dim;
+      ctx.font = `${this._portrait ? 11 : 12}px ${T.font}`;
+      _snapText(ctx, `未解锁 · ${ship.unlock}`, box.x + box.w / 2, box.y + box.h - 14, box.w - 24);
+    } else {
+      const label = stage === curStage
+        ? `当前 · 第 ${curStage} 阶 · ${SHIP_STAGE_NAMES[curStage]}`
+        : `预览 · 第 ${stage} 阶 · ${SHIP_STAGE_NAMES[stage]}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = stage === curStage ? T.accent : T.dim;
+      ctx.font = `${this._portrait ? 11 : 12}px ${T.font}`;
+      _snapText(ctx, label, box.x + box.w / 2, box.y + box.h - 14, box.w - 24);
+    }
+  }
+
+  _renderShipStageCard(ctx, r, ship, stage, curStage, viewStage) {
+    if (!r) return;
+    const T = theme();
+    const current = stage === curStage;
+    const viewing = stage === viewStage;
+    this._card(ctx, r.x, r.y, r.w, r.h, { active: viewing, r: 8 });
+    const labelH = r.h >= 100 ? 28 : 22;
+    const box = { x: r.x + 7, y: r.y + 5, w: r.w - 14, h: r.h - labelH - 8 };
+    this._drawShipStage(ctx, ship, stage, box, {
+      locked: !ship.owned,
+      alpha: !ship.owned ? 0.30 : stage <= curStage ? 0.95 : 0.50,
+      color: ship.tint,
+    });
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = viewing ? T.ink : T.dim;
+    ctx.font = `bold ${r.w < 120 ? 10 : 12}px ${T.font}`;
+    _snapText(ctx, `第 ${stage} 阶 · ${SHIP_STAGE_NAMES[stage]}`, r.x + 8, r.y + r.h - 16, r.w - 38);
+    if (current) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.accent;
+      ctx.font = `${r.w < 120 ? 9 : 10}px ${T.font}`;
+      _snapText(ctx, '当前', r.x + r.w - 8, r.y + r.h - 16);
+    }
+    if (r.h >= 98) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.faint;
+      ctx.font = `9px ${T.font}`;
+      _snapText(ctx, SHIP_STAGE_PARTS[stage].length ? SHIP_STAGE_PARTS[stage].join(' · ') : '无外挂构件',
+        r.x + 8, r.y + r.h - 4, r.w - 16);
+    }
+  }
+
+  _renderShipStats(ctx, ship, box, curStage) {
+    if (!box) return;
+    const T = theme();
+    const portrait = this._portrait;
+    const pad = 14;
+    const locked = !ship.owned;
+    const st = this._shipStats(ship, this.meta.level('hull'), this.meta.level('sail'));
+    const info = this._shipStageInfo();
+    const nx = info.next && info.nextLevels
+      ? this._shipStats(ship, info.nextLevels.hull, info.nextLevels.sail) : null;
+    this._card(ctx, box.x, box.y, box.w, box.h, { r: 12 });
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = locked ? T.faint : T.accentA(0.72);
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, locked ? '解 锁 后 生 效' : '当 前 数 值', box.x + pad, box.y + 20);
+    const colCur = box.x + box.w * 0.56, colNext = box.x + box.w * 0.82;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = T.faint;
+    ctx.font = `9px ${T.font}`;
+    _snapText(ctx, '当前', colCur, box.y + 20);
+    _snapText(ctx, info.next ? '下一阶' : '已到顶', colNext, box.y + 20);
+
+    const rowH = this._shipShort ? 20 : portrait ? 21 : 30;
+    const top = box.y + (this._shipShort ? 28 : 34);
+    const rows = [
+      ['航速', `${st.speed}`, nx ? `${nx.speed}` : ''],
+      ['转向', st.turn.toFixed(1), nx ? nx.turn.toFixed(1) : ''],
+      ['船体', `${st.hp}`, nx ? `${nx.hp}` : ''],
+    ];
+    rows.forEach(([k, v, nv], i) => {
+      const y = top + i * rowH;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = T.dim;
+      ctx.font = `${portrait ? 10 : 11}px ${T.font}`;
+      _snapText(ctx, k, box.x + pad, y);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = locked ? T.faint : T.ink;
+      ctx.font = `bold ${portrait ? 12 : 14}px ${T.font}`;
+      _snapText(ctx, v, colCur, y);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = nv && nv !== v ? T.accent : T.faint;
+      ctx.font = `${portrait ? 11 : 12}px ${T.font}`;
+      _snapText(ctx, nv || '—', colNext, y);
+    });
+
+    let y = top + 3 * rowH;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = T.dim;
+    ctx.font = `${portrait ? 10 : 11}px ${T.font}`;
+    _snapText(ctx, '特性', box.x + pad, y);
+    ctx.fillStyle = locked ? T.faint : T.inkSoft;
+    ctx.font = `${portrait ? 10 : 11}px ${T.font}`;
+    _snapText(ctx, ship.feature || '—', box.x + box.w * 0.28, y, box.x + box.w - pad - box.x - box.w * 0.28);
+    y += portrait ? 18 : 22;
+    if (this._shipShort) return;  // 矮横屏只保留三项数值 + 特性，材料说明交给三阶卡
+    if (!locked && ship.kitNames && ship.kitNames.length) {
+      ctx.fillStyle = T.faint;
+      ctx.font = `9px ${T.font}`;
+      _snapText(ctx, `开局：${ship.kitNames.join(' / ')}`, box.x + pad, y, box.w - pad * 2);
+      y += portrait ? 16 : 20;
+    }
+
+    const ny = y + 6;
+    const nh = box.y + box.h - 12 - ny;
+    if (nh <= 18) return;
+    ctx.fillStyle = T.dark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
+    this._rrect(ctx, box.x + pad - 4, ny, box.w - pad * 2 + 8, nh, 8);
+    ctx.fill();
+    const tx = box.x + pad + 2;
+    const tw = box.w - pad * 2 - 8;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    if (locked) {
+      ctx.fillStyle = T.dim;
+      ctx.font = `${portrait ? 10 : 11}px ${T.font}`;
+      _snapText(ctx, `未解锁 · ${ship.unlock}`, tx, ny + 7, tw);
+      if (ship.desc) {
+        ctx.fillStyle = T.faint;
+        ctx.font = `9px ${T.font}`;
+        _snapText(ctx, ship.desc, tx, ny + 23, tw);
+      }
+    } else if (!info.next) {
+      ctx.fillStyle = T.accent;
+      ctx.font = `bold ${portrait ? 10 : 11}px ${T.font}`;
+      _snapText(ctx, '第 3 阶 · 构件齐全', tx, ny + 7, tw);
+      ctx.fillStyle = T.faint;
+      ctx.font = `9px ${T.font}`;
+      _snapText(ctx, `已加：${SHIP_STAGE_PARTS[3].join(' / ')}`, tx, ny + 23, tw);
+    } else {
+      ctx.fillStyle = T.accent;
+      ctx.font = `bold ${portrait ? 10 : 11}px ${T.font}`;
+      _snapText(ctx, `下一阶 · 第 ${info.next} 阶 ${SHIP_STAGE_NAMES[info.next]}`, tx, ny + 7, tw);
+      ctx.fillStyle = T.dim;
+      ctx.font = `${portrait ? 9 : 10}px ${T.font}`;
+      _snapText(ctx, `新增：${SHIP_STAGE_PARTS[info.next].join(' / ')}`, tx, ny + 23, tw);
+      ctx.fillStyle = T.hi;
+      ctx.font = `${portrait ? 9 : 10}px ${T.font}`;
+      const mat = info.inRun
+        ? `局内成长：等级 ${SHIP_GROWTH.level[info.next - 1]} 或 破浪龙骨 Lv${SHIP_GROWTH.keel[info.next - 1]}`
+        : info.relics > 0 ? `材料：遗物 × ${info.relics}（${info.items.join(' + ')}）` : '材料：已备齐';
+      _snapText(ctx, mat, tx, ny + 39, tw);
+    }
+    // 横屏空间足够时补一张 1→3 阶构件清单，避免右侧留白
+    if (nh > 100 && !locked) {
+      const ly = ny + 72;
+      ctx.fillStyle = T.faint;
+      ctx.font = `9px ${T.font}`;
+      ctx.textBaseline = 'top';
+      _snapText(ctx, '阶 段 构 件', tx, ly, tw);
+      for (let n = 1; n <= 3; n++) {
+        const yy = ly + 20 + (n - 1) * 18;
+        ctx.fillStyle = n === curStage ? T.accent : T.dim;
+        ctx.font = `${n === curStage ? 'bold ' : ''}${portrait ? 9 : 10}px ${T.font}`;
+        const ps = SHIP_STAGE_PARTS[n].length ? SHIP_STAGE_PARTS[n].join(' / ') : '无外挂构件';
+        _snapText(ctx, `第 ${n} 阶 ${SHIP_STAGE_NAMES[n]}：${ps}`, tx, yy, tw);
+      }
+    }
+  }
+
+  _renderShipUseButton(ctx, ship, T) {
+    const r = this._shipUse;
+    if (!r) return;
+    const inUse = this._shipInUse(ship);
+    const disabled = !ship.owned || !ship.selectable || inUse;
+    const label = !ship.owned ? '未解锁' : !ship.selectable ? '大世界图纸生效' : inUse ? '在用' : '设为在用';
+    this._card(ctx, r.x, r.y, r.w, r.h, { active: !disabled, r: 10 });
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = !disabled ? T.accent : !ship.owned ? T.faint : T.dim;
+    ctx.font = `bold ${this._portrait ? 11 : 12}px ${T.font}`;
+    _snapText(ctx, label, r.x + r.w / 2, r.y + r.h / 2 + 1, r.w - 16);
+    if (this._shipMsg) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.accent;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, this._shipMsg, r.x + r.w / 2, r.y - 5);
+    }
+  }
+
+  _drawShipNav(ctx, r, dir, T) {
+    if (!r) return;
+    this._card(ctx, r.x, r.y, r.w, r.h, { r: 10 });
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    ctx.save();
+    ctx.strokeStyle = T.dim;
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx + dir * 4, cy - 6);
+    ctx.lineTo(cx - dir * 4, cy);
+    ctx.lineTo(cx + dir * 4, cy + 6);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _shipLock(ctx, cx, cy, s, color) {
+    ctx.save();
+    const w = s * 0.68, h = s * 0.52;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy - h * 0.28, w * 0.32, Math.PI, 0);
+    ctx.stroke();
+    this._rrect(ctx, cx - w / 2, cy - h * 0.16, w, h, 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _shipHullFallback(ctx, r, color) {
+    const { x, y, w, h } = r;
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x + w / 2, y + h * 0.04);
+    ctx.quadraticCurveTo(x + w * 0.96, y + h * 0.38, x + w * 0.82, y + h * 0.88);
+    ctx.lineTo(x + w * 0.18, y + h * 0.88);
+    ctx.quadraticCurveTo(x + w * 0.04, y + h * 0.38, x + w / 2, y + h * 0.04);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 同一船体逐级加构件：只画表现，不参与任何数值
+  _drawShipStage(ctx, ship, stage, box, opts = {}) {
+    if (!box) return null;
+    const locked = !!opts.locked;
+    const alpha = opts.alpha === undefined ? 1 : opts.alpha;
+    const color = opts.color || ship.tint || '#a9bdb4';
+    const img = this.images && this.images.get(ship.art);
+    let r;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (img) {
+      const k = Math.min(box.w / img.width, box.h / img.height);
+      const w = Math.max(1, img.width * k), h = Math.max(1, img.height * k);
+      r = { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
+      const sprite = this._iconSprite(img, Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), locked ? '#4c5b56' : color);
+      if (sprite) ctx.drawImage(sprite, r.x, r.y, r.w, r.h);
+      else this._shipHullFallback(ctx, r, locked ? '#4c5b56' : color);
+    } else {
+      const w = Math.min(box.w, box.h * 0.44), h = box.h;
+      r = { x: box.x + (box.w - w) / 2, y: box.y, w, h };
+      this._shipHullFallback(ctx, r, locked ? '#4c5b56' : color);
+    }
+    // 剪影也保留构件轮廓：只靠外层 alpha 压暗，玩家仍能看出进阶差异
+    this._drawShipParts(ctx, r, stage);
+    this._drawShipTypeMark(ctx, r, ship, stage);
+    ctx.restore();
+    return r;
+  }
+
+  // 船型标记：三张船体贴图本身几乎一样，靠这层矢量标记把"帆船 / 撞角船 / 灯船"分开，
+  // 同时把逐阶变化画进查看层（第 2/3 阶的构件不再只是几根细线）
+  _drawShipTypeMark(ctx, r, ship, stage) {
+    if (!r) return;
+    const { x, y, w, h } = r;
+    const cx = x + w / 2;
+    const id = ship && ship.id;
+    const st = Math.max(1, Math.min(3, stage | 0));
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (id === 'ram') {
+      // 两舷铁甲条
+      ctx.fillStyle = 'rgba(44,60,66,0.88)';
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 3; i++) {
+          const yy = y + h * (0.36 + i * 0.14);
+          ctx.beginPath();
+          ctx.moveTo(cx + side * w * 0.46, yy);
+          ctx.lineTo(cx + side * w * 0.30, yy + h * 0.02);
+          ctx.lineTo(cx + side * w * 0.30, yy + h * 0.09);
+          ctx.lineTo(cx + side * w * 0.46, yy + h * 0.11);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      // 船首铁角：第 2 阶起更长、加倒刺
+      const len = st >= 2 ? h * 0.12 : h * 0.07;
+      ctx.beginPath();
+      ctx.moveTo(cx, y - len);
+      ctx.lineTo(cx + w * 0.10, y + h * 0.10);
+      ctx.lineTo(cx, y + h * 0.16);
+      ctx.lineTo(cx - w * 0.10, y + h * 0.10);
+      ctx.closePath();
+      ctx.fillStyle = '#33454c';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(214,236,240,0.55)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(cx, y - len + 1);
+      ctx.lineTo(cx, y + h * 0.14);
+      ctx.stroke();
+      if (st >= 2) {
+        ctx.fillStyle = '#2b3a40';
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(cx + side * w * 0.08, y + h * 0.10);
+          ctx.lineTo(cx + side * w * 0.19, y + h * 0.16);
+          ctx.lineTo(cx + side * w * 0.07, y + h * 0.20);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    } else if (id === 'lantern') {
+      const lamp = (lx, ly, k) => {
+        ctx.fillStyle = `rgba(255,201,120,${(0.26 * k).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(lx, ly, w * 0.20 * k, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(255,222,164,${(0.5 * k).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(lx, ly, w * 0.09 * k, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffeec2';
+        ctx.beginPath();
+        ctx.arc(lx, ly, w * 0.04 * k, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      lamp(cx + w * 0.28, y + h * 0.62, 1);
+      if (st >= 2) lamp(cx - w * 0.26, y + h * 0.30, 0.72);
+      if (st >= 3) {
+        ctx.strokeStyle = 'rgba(178,200,186,0.36)';
+        ctx.lineWidth = 0.7;
+        for (const side of [-1, 1]) {
+          for (let i = 0; i < 3; i++) {
+            const yy = y + h * (0.34 + i * 0.17);
+            ctx.beginPath();
+            ctx.moveTo(cx + side * w * 0.44, yy);
+            ctx.quadraticCurveTo(cx + side * w * 0.60, yy + h * 0.09, cx + side * w * 0.44, yy + h * 0.18);
+            ctx.stroke();
+          }
+        }
+      }
+    } else {
+      // 帆船：第 1 阶一面小三角帆（与局内一致）→ 第 2 阶加方帆 → 第 3 阶加船头三角帆
+      const sail = (sy, sw, sl, alpha) => {
+        ctx.beginPath();
+        ctx.moveTo(cx - sw / 2, sy);
+        ctx.quadraticCurveTo(cx, sy + sl * 0.32, cx + sw / 2, sy);
+        ctx.quadraticCurveTo(cx, sy + sl * 0.9, cx - sw / 2, sy);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(214,206,186,${alpha})`;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(70,58,36,0.35)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      };
+      ctx.strokeStyle = 'rgba(40,28,14,0.55)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(cx, y + h * 0.16);
+      ctx.lineTo(cx, y + h * 0.58);
+      ctx.stroke();
+      if (st >= 2) {
+        sail(y + h * 0.22, w * 0.62, h * 0.16, 0.92);
+        sail(y + h * 0.44, w * 0.50, h * 0.13, 0.86);
+      } else {
+        // 小三角帆：桅在左、帆面斜向右下，最小尺寸也是"帆船"剪影
+        ctx.beginPath();
+        ctx.moveTo(cx, y + h * 0.2);
+        ctx.quadraticCurveTo(cx + w * 0.26, y + h * 0.42, cx, y + h * 0.64);
+        ctx.quadraticCurveTo(cx + w * 0.3, y + h * 0.44, cx, y + h * 0.2);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(228,220,200,0.95)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(60,46,24,0.6)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(198,86,58,0.9)';
+        ctx.beginPath();
+        ctx.moveTo(cx, y + h * 0.17);
+        ctx.lineTo(cx + w * 0.12, y + h * 0.19);
+        ctx.lineTo(cx, y + h * 0.21);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (st >= 3) {
+        ctx.beginPath();
+        ctx.moveTo(cx - w * 0.05, y + h * 0.06);
+        ctx.quadraticCurveTo(cx + w * 0.22, y + h * 0.20, cx - w * 0.05, y + h * 0.34);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(206,198,178,0.82)';
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  _drawShipParts(ctx, r, stage) {
+    const parts = SHIP_STAGE_PARTS[stage] || [];
+    if (!parts.length) return;
+    const { x, y, w, h } = r;
+    const cx = x + w / 2;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (parts.includes('撞角')) {
+      ctx.beginPath();
+      ctx.moveTo(cx, y + h * 0.02);
+      ctx.lineTo(cx - w * 0.11, y + h * 0.15);
+      ctx.lineTo(cx + w * 0.11, y + h * 0.15);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(160,178,170,0.9)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(8,14,12,0.9)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    if (parts.includes('舷侧炮位')) {
+      for (const yy of [0.40, 0.52, 0.64]) {
+        for (const side of [-1, 1]) {
+          const px = cx + side * w * 0.36;
+          ctx.fillStyle = 'rgba(8,14,12,0.85)';
+          ctx.fillRect(px - 2.2, y + h * yy - 1.6, 4.4, 3.2);
+          ctx.fillStyle = 'rgba(216,199,164,0.85)';
+          ctx.fillRect(side > 0 ? px + 1.4 : px - 2.8, y + h * yy - 0.9, 1.5, 1.8);
+        }
+      }
+    }
+    if (parts.includes('帆索')) {
+      ctx.strokeStyle = 'rgba(160,178,170,0.55)';
+      ctx.lineWidth = 0.8;
+      const top = { x: cx, y: y + h * 0.17 };
+      for (const p of [
+        { x: x + w * 0.18, y: y + h * 0.62 },
+        { x: x + w * 0.82, y: y + h * 0.62 },
+        { x: cx - w * 0.12, y: y + h * 0.82 },
+        { x: cx + w * 0.12, y: y + h * 0.82 },
+      ]) {
+        ctx.beginPath();
+        ctx.moveTo(top.x, top.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+    }
+    if (parts.includes('舵轮')) {
+      const wx = cx, wy = y + h * 0.80, wr = Math.max(3, w * 0.09);
+      ctx.strokeStyle = 'rgba(216,199,164,0.72)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(wx, wy, wr, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 4;
+        ctx.beginPath();
+        ctx.moveTo(wx + Math.cos(a) * wr, wy + Math.sin(a) * wr);
+        ctx.lineTo(wx - Math.cos(a) * wr, wy - Math.sin(a) * wr);
+        ctx.stroke();
+      }
+    }
+    if (parts.includes('甲板灯')) {
+      const lx = cx + w * 0.18, ly = y + h * 0.66;
+      ctx.fillStyle = 'rgba(216,199,164,0.92)';
+      ctx.beginPath();
+      ctx.arc(lx, ly, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(216,199,164,0.28)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 模式选择层：把剧情/双人/无尽/挑战一次摊开，避免“做了但没人发现”
+  _layoutModes() {
+    const w = this.w, h = this.h;
+    const portrait = this._portrait;
+    const items = [{ i: -1, m: this._storyModeItem() }];
+    for (const v of this._visibleModes()) items.push({ i: v.i, m: v.m });
+    const pw = Math.min(w - 24, portrait ? 360 : 520);
+    const rowH = h < 480 ? 44 : (portrait ? 66 : 52);
+    const ph = Math.min(h - 24, 80 + items.length * rowH + 10);
+    const px = (w - pw) / 2;
+    const py = (h - ph) / 2;
+    this._modePanel = { x: px, y: py, w: pw, h: ph };
+    this._modeClose = { x: px + pw - 38, y: py + 12, w: 26, h: 26 };
+    this._modeItems = items;
+    this._modeRows = items.map((_, i) => ({
+      x: px + 14, y: py + 70 + i * rowH, w: pw - 28, h: rowH - 6,
+    }));
+  }
+
+  _modeTap(x, y) {
+    const c = this._modeClose;
+    const p = this._modePanel;
+    const inClose = c && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h;
+    const inPanel = p && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
+    if (inClose || !inPanel) { this.showModes = false; return null; }
+    for (let i = 0; i < this._modeRows.length; i++) {
+      const r = this._modeRows[i];
+      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
+        this.selectedMode = this._modeItems[i].i;
+        this.showModes = false;
+        return null;
+      }
+    }
+    return null;
+  }
+
+  // 难度标签配色：标准/合作/进阶/困难/极难
+  _diffTone(d) {
+    return d === '极难' ? '#ff8f8a'
+      : d === '困难' ? '#ffb08a'
+        : d === '进阶' ? '#ffcf9e'
+          : d === '合作' ? '#9fe8ff' : '#8fd6c8';
+  }
+
+  // 模式缩略图：挑战用封面铺满，其余用图标/船图居中；无图时留深底
+  _modeThumb(ctx, x, y, s, m) {
+    ctx.save();
+    this._rrect(ctx, x, y, s, s, 8);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(5,12,16,0.72)';
+    ctx.fillRect(x, y, s, s);
+    const key = m.cover || m.icon || (m.id === 'coop' ? 'shipMainHull' : 'mapLagoon');
+    const img = this.images && key && this.images.get(key);
+    if (img) {
+      if (m.cover) {
+        const iw = img.width, ih = img.height;
+        let sw = iw, sh = ih, sx = 0, sy = 0;
+        if (iw > ih) { sw = ih; sx = (iw - sw) / 2; }
+        else { sh = iw; sy = (ih - sh) / 2; }
+        ctx.globalAlpha = 0.9;
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, s, s);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgba(5,12,16,0.18)';
+        ctx.fillRect(x, y, s, s);
+      } else {
+        const k = Math.min(s * 0.62 / img.width, s * 0.62 / img.height);
+        const dw = img.width * k, dh = img.height * k;
+        ctx.globalAlpha = 0.92;
+        ctx.drawImage(img, x + (s - dw) / 2, y + (s - dh) / 2, dw, dh);
+        ctx.globalAlpha = 1;
+      }
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(214,242,244,0.16)';
+    ctx.lineWidth = 1;
+    this._rrect(ctx, x + 0.5, y + 0.5, s - 1, s - 1, 8);
+    ctx.stroke();
+  }
+
+  _renderModes(ctx) {
+    const T = theme();
+    const w = this.w, h = this.h;
+    const p = this._modePanel;
+    if (!p) return;
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, w, h);
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+    const pad = this._portrait ? 20 : 26;
+    this._kicker(ctx, 'C H O O S E  V O Y A G E', p.x + pad, p.y + 32, T.accentA(0.64));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${this._portrait ? 24 : 26}px ${T.font}`;
+    _snapText(ctx, '选择航程', p.x + pad, p.y + (this._portrait ? 64 : 66));
+    const c = this._modeClose;
+    ctx.strokeStyle = 'rgba(214,242,244,0.36)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(c.x + 6, c.y + 6); ctx.lineTo(c.x + c.w - 6, c.y + c.h - 6);
+    ctx.moveTo(c.x + c.w - 6, c.y + 6); ctx.lineTo(c.x + 6, c.y + c.h - 6);
+    ctx.stroke();
+    for (let i = 0; i < this._modeItems.length; i++) {
+      const r = this._modeRows[i], it = this._modeItems[i];
+      const cur = it.i === this.selectedMode;
+      const m = it.m || {};
+      const diff = m.difficulty || '标准';
+      const tone = this._diffTone(diff);
+      ctx.fillStyle = cur ? T.accentA(0.12) : 'rgba(255,255,255,0.045)';
+      this._rrect(ctx, r.x, r.y, r.w, r.h, 10); ctx.fill();
+      if (cur) {
+        ctx.strokeStyle = T.accentA(0.52); ctx.lineWidth = 1;
+        this._rrect(ctx, r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 10); ctx.stroke();
+      }
+      const tw = Math.min(54, r.h - 10);
+      const tx = r.x + 8;
+      this._modeThumb(ctx, tx, r.y + (r.h - tw) / 2, tw, m);
+      const textX = tx + tw + 12;
+      // 难度标签：右上胶囊
+      ctx.font = `bold 9px ${T.font}`;
+      const bw = Math.ceil(ctx.measureText(diff).width) + 14;
+      const bh = 16;
+      const bx = r.x + r.w - 10 - bw;
+      const by = r.y + 8;
+      ctx.save();
+      ctx.globalAlpha = 0.16;
+      ctx.fillStyle = tone;
+      this._rrect(ctx, bx, by, bw, bh, 8); ctx.fill();
+      ctx.globalAlpha = 0.62;
+      ctx.strokeStyle = tone;
+      ctx.lineWidth = 1;
+      this._rrect(ctx, bx + 0.5, by + 0.5, bw - 1, bh - 1, 8); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = tone;
+      _snapText(ctx, diff, bx + bw / 2, by + bh / 2 + 0.5);
+      ctx.restore();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = cur ? T.hi : T.inkSoft;
+      ctx.font = `bold ${this._portrait ? 15 : 14}px ${T.font}`;
+      _snapText(ctx, m.name, textX, r.y + r.h * 0.34, bx - 8 - textX);
+      const descW = r.x + r.w - 12 - textX - (cur ? 34 : 0);
+      ctx.fillStyle = cur ? T.accentA(0.82) : T.dim;
+      ctx.font = `${this._portrait ? 10 : 9}px ${T.font}`;
+      _snapText(ctx, m.desc || '', textX, r.y + r.h * 0.72, descW);
+      if (cur) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.hi;
+        ctx.font = `bold 9px ${T.font}`;
+        _snapText(ctx, '当前', r.x + r.w - 10, r.y + r.h * 0.72);
+      }
+    }
+    ctx.restore();
+  }
+
+  // 今日榜（§7.1 每日种子排行榜）：本地 top5，纯展示
+  _renderBoard(ctx, seed) {
+    const T = theme();
+    const w = this.w, h = this.h;
+    const p = this._boardPanel;
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, w, h);
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+    const pad = this._portrait ? 20 : 30;
+    this._kicker(ctx, 'D A I L Y  S E E D', p.x + pad, p.y + 34, T.accentA(0.64));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${this._portrait ? 26 : 30}px ${T.font}`;
+    const now = new Date();
+    const todaySeed = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+    _snapText(ctx, '个人最佳', p.x + pad, p.y + (this._portrait ? 68 : 74));
+    ctx.fillStyle = T.dim;
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, seed === todaySeed
+      ? `种子 ${seed} · 本机记录，每天 0 点换图`
+      : `种子 ${seed} · 分享航线 · 本机记录`, p.x + pad, p.y + (this._portrait ? 88 : 98));
+
+    const list = this.lb ? this.lb.top(seed, 5) : [];
+    const top = p.y + (this._portrait ? 108 : 124);
+    const bottom = p.y + p.h - 42;
+    if (!list.length) {
+      const cx = p.x + p.w / 2, cy = (top + bottom) / 2;
+      for (let i = 1; i <= 3; i++) {
+        ctx.strokeStyle = T.accentA(0.09 / i + 0.03);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 30 + i * 24, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = T.accentA(0.55);
+      ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = T.dim;
+      ctx.font = `13px ${T.font}`;
+      _snapText(ctx, '今天还没有记录 · 出航把分数写上去', cx, cy + 8);
+      ctx.fillStyle = T.faint;
+      ctx.font = `9px ${T.font}`;
+      _snapText(ctx, seed === todaySeed ? '每日 0 点换图，本机记录' : '分享航线 · 本机记录', cx, cy + 30);
+    } else if (this._portrait) {
+      const rowH = Math.min(64, Math.floor((bottom - top) / 5));
+      list.forEach((e, i) => {
+        const y = top + i * rowH;
+        if (i === 0) {
+          ctx.fillStyle = T.accentA(0.07);
+          this._rrect(ctx, p.x + pad - 8, y + 2, p.w - pad * 2 + 16, rowH - 6, 10);
+          ctx.fill();
+        }
+        const medal = i === 0 ? T.hi : i === 1 ? '#b9c9c2' : i === 2 ? '#9a8968' : null;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = medal || T.dim;
+        ctx.font = `bold ${i === 0 ? 22 : 18}px ${T.font}`;
+        _snapText(ctx, `${i + 1}`, p.x + pad, y + rowH / 2 - 4);
+        ctx.fillStyle = medal || T.inkSoft;
+        ctx.font = `bold 18px ${T.font}`;
+        _snapText(ctx, `${e.score}`, p.x + pad + 34, y + rowH / 2 - 6);
+        ctx.fillStyle = T.dim;
+        ctx.font = `9px ${T.font}`;
+        _snapText(ctx, `${e.kills} 杀 · Lv${e.level} · ${Number(e.time).toFixed(1)}s`, p.x + pad + 34, y + rowH / 2 + 13);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.faint;
+        ctx.font = `9px ${T.font}`;
+        _snapText(ctx, e.date || '', p.x + p.w - pad, y + rowH / 2);
+      });
+    } else {
+      const cols = [pad, pad + 90, pad + 214, pad + 306, pad + 388];
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.dim;
+      ctx.font = `9px ${T.font}`;
+      ['名次', '分数', '击杀', '等级', '存活'].forEach((l, i) => _snapText(ctx, l, p.x + cols[i], top));
+      ctx.textAlign = 'right';
+      _snapText(ctx, '日期', p.x + p.w - pad, top);
+      const rowH = Math.min(36, Math.floor((bottom - top - 10) / 5));
+      list.forEach((e, i) => {
+        const y = top + 16 + i * rowH;
+        if (i === 0) {
+          ctx.fillStyle = T.accentA(0.07);
+          this._rrect(ctx, p.x + pad - 8, y - 5, p.w - pad * 2 + 16, rowH - 4, 8);
+          ctx.fill();
+        }
+        const medal = i === 0 ? T.hi : i === 1 ? '#b9c9c2' : i === 2 ? '#9a8968' : null;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = medal || T.dim;
+        ctx.font = `bold 14px ${T.font}`;
+        _snapText(ctx, `${i + 1}`, p.x + cols[0], y + rowH / 2);
+        ctx.fillStyle = medal || T.inkSoft;
+        ctx.font = `bold 15px ${T.font}`;
+        _snapText(ctx, `${e.score}`, p.x + cols[1], y + rowH / 2);
+        ctx.fillStyle = T.dim;
+        ctx.font = `11px ${T.font}`;
+        _snapText(ctx, `${e.kills}`, p.x + cols[2], y + rowH / 2);
+        _snapText(ctx, `Lv${e.level}`, p.x + cols[3], y + rowH / 2);
+        _snapText(ctx, `${Number(e.time).toFixed(1)}s`, p.x + cols[4], y + rowH / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.faint;
+        _snapText(ctx, e.date || '', p.x + p.w - pad, y + rowH / 2);
+      });
+    }
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.faint;
+    ctx.font = `9px ${T.font}`;
+    _snapText(ctx, '只保存本地前五；撤离与沉船都会计入', p.x + pad, p.y + p.h - 14);
+    this._drawCloseX(ctx, this._boardClose, T);
+    ctx.restore();
+  }
+
+  // 领取今日目标：与局内/结算共用同一个 Daily 实例，领取后入口 x/3 立刻更新
+  _claimDaily() {
+    if (!this.daily) { this.dailyMsg = '每日目标暂不可用'; return; }
+    const got = this.daily.claimAll();
+    if (!got || !got.relics) { this.dailyMsg = '当前没有可领取的目标'; return; }
+    this.meta.addRelics(got.relics);
+    this.dailyMsg = `已领取 +${got.relics} 遗物`;
+  }
+
+  // 今日目标面板：三条进度 + 领取；沿用榜单/船坞同一套深海玻璃面板与关闭方式
+  _renderDaily(ctx) {
+    const T = theme();
+    const w = this.w, h = this.h;
+    const p = this._dailyPanel;
+    if (!p) return;
+    const portrait = this._portrait;
+    const pad = portrait ? 20 : 30;
+    // 横屏短面板要压缩头部，否则三条目标的进度条会挤在一起
+    const compact = portrait ? p.h < 430 : p.h < 330;
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, w, h);
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+
+    this._kicker(ctx, 'D A I L Y  ·  今 日 目 标', p.x + pad, p.y + (compact ? 24 : (portrait ? 30 : 34)), T.accentA(0.64));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${compact ? 22 : (portrait ? 26 : 30)}px ${T.font}`;
+    _snapText(ctx, '今日目标', p.x + pad, p.y + (compact ? 54 : (portrait ? 68 : 74)));
+    ctx.fillStyle = T.dim;
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, '每天 0 点刷新 · 达成后在这里领取遗物', p.x + pad, p.y + (compact ? 74 : (portrait ? 88 : 98)));
+
+    const s = this.daily ? this.daily.summary() : null;
+    if (!s) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = T.dim;
+      ctx.font = `13px ${T.font}`;
+      _snapText(ctx, '每日目标暂不可用', p.x + p.w / 2, p.y + p.h / 2);
+      this._drawCloseX(ctx, this._dailyClose, T);
+      ctx.restore();
+      return;
+    }
+
+    const top = p.y + (compact ? 90 : (portrait ? 108 : 124));
+    const claim = this._dailyClaim;
+    const bottom = claim.y - 12;
+    const rowH = Math.max(30, Math.min(portrait ? 74 : 64, Math.floor((bottom - top) / 3)));
+    s.items.forEach((it, i) => {
+      const y = top + i * rowH;
+      const rw = p.w - pad * 2;
+      if (it.done) {
+        ctx.fillStyle = T.accentA(it.claimed ? 0.035 : 0.07);
+        this._rrect(ctx, p.x + pad - 8, y + 2, rw + 16, rowH - 8, 10);
+        ctx.fill();
+      }
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = it.claimed ? T.faint : (it.done ? T.hi : T.inkSoft);
+      ctx.font = `bold ${compact ? 13 : (portrait ? 15 : 14)}px ${T.font}`;
+      _snapText(ctx, it.label, p.x + pad, y + rowH * 0.30);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = it.claimed ? T.faint : (it.done ? T.hi : T.dim);
+      ctx.font = `bold ${compact ? 11 : (portrait ? 13 : 12)}px ${T.font}`;
+      const tag = it.claimed ? '已领取' : (it.done ? '可领取' : `${it.cur}/${it.target}`);
+      _snapText(ctx, tag, p.x + p.w - pad, y + rowH * 0.30);
+      // 进度条
+      const by = y + rowH * 0.56;
+      const bw = p.w - pad * 2;
+      const bh = 5;
+      ctx.fillStyle = T.lineA(0.14);
+      this._rrect(ctx, p.x + pad, by, bw, bh, bh / 2);
+      ctx.fill();
+      const k = Math.max(0, Math.min(1, it.cur / it.target));
+      if (k > 0) {
+        ctx.fillStyle = it.claimed ? T.accentA(0.35) : T.hi;
+        this._rrect(ctx, p.x + pad, by, Math.max(bh, bw * k), bh, bh / 2);
+        ctx.fill();
+      }
+      if (!it.done) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = T.faint;
+        ctx.font = `${compact ? 8 : 9}px ${T.font}`;
+        _snapText(ctx, `进度 ${it.cur}/${it.target} · 奖励 ${it.reward} 遗物`, p.x + pad, y + rowH * 0.84);
+      }
+    });
+
+    // 领取按钮：可领取时高亮；不可领取时灰显并给出下一步
+    const ready = s.claimable;
+    ctx.save();
+    if (!ready) ctx.globalAlpha = 0.58;
+    this._card(ctx, claim.x, claim.y, claim.w, claim.h, { active: ready, r: 12 });
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = ready ? T.hi : T.dim;
+    ctx.font = `bold 13px ${T.font}`;
+    const btnText = ready ? `领取 +${s.reward} 遗物` : (s.done >= s.total ? '今日目标已全部领取' : '继续航行推进目标');
+    _snapText(ctx, btnText, claim.x + claim.w / 2, claim.y + claim.h / 2);
+    if (this.dailyMsg) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.faint;
+      ctx.font = `9px ${T.font}`;
+      _snapText(ctx, this.dailyMsg, claim.x - 12, claim.y + claim.h / 2);
+    }
+    ctx.restore();
+
+    this._drawCloseX(ctx, this._dailyClose, T);
+    ctx.restore();
+  }
+
+  // 联机大厅面板：连接状态 / 模式 / 快速匹配 / 房间列表 / 6 位房号键盘 / 房间页
+  // 联机大厅面板：连接状态 / 模式 / 快速匹配 / 房间列表 / 6 位房号键盘 / 房间页
+  _renderLobby(ctx) {
+    const T = theme();
+    const w = this.w, h = this.h;
+    const r = this._lobbyRects();
+    // 建房/加入后切到房间页：房号、座位、开始/离开
+    if (this.onlineRoom) { this._renderLobbyRoom(ctx, r); return; }
+    const p = r.p;
+    const pad = r.portrait ? (r.compact ? 16 : 20) : (r.compact ? 18 : 26);
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, w, h);
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+
+    const stateMap = {
+      idle: '未连接', connecting: '连接中…', open: '已连接', lobby: '已连接', waiting: '房间等待中',
+      playing: '对局中', reconnecting: '重连中…', offline: '联机服未连接', closed: '已断开',
+      unconfigured: '联机未配置',
+    };
+    const connected = !!(this.net && this.net.connected);
+    const compact = r.compact;
+
+    // 标题 / 状态灯
+    this._kicker(ctx, 'N E T W O R K  ·  联 机', p.x + pad, p.y + (compact ? 24 : (r.portrait ? 22 : 34)), T.accentA(0.62));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${r.portrait ? 24 : (compact ? 22 : 30)}px ${T.font}`;
+    _snapText(ctx, '联机大厅', p.x + pad, p.y + (r.portrait ? 52 : (compact ? 46 : 70)));
+
+    const stText = stateMap[this.netState] || this.netState;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const stY = p.y + (r.portrait ? 58 : (compact ? 40 : 58));
+    ctx.fillStyle = connected ? T.success : (this.netState === 'reconnecting' ? T.hi : T.dim);
+    ctx.font = `10px ${T.font}`;
+    const lat = connected ? ` · ${Math.round(this.net.latency || 0)}ms` : '';
+    _snapText(ctx, `${connected ? '●' : '○'} ${stText}${lat}`, p.x + p.w - pad - (r.portrait ? 0 : (compact ? 210 : 44)), stY);
+    if (!connected) this._actionBtn(ctx, r.retry, '重连', 'ghost', 10);
+
+    const drawToggle = (b, label, active, color, disabled) => {
+      ctx.fillStyle = disabled ? 'rgba(255,255,255,0.02)'
+        : (active ? T.accentA(0.16) : (T.dark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.6)'));
+      this._rrect(ctx, b.x, b.y, b.w, b.h, b.h / 2); ctx.fill();
+      ctx.strokeStyle = disabled ? T.lineA(0.14) : (active ? color : T.lineA(0.24));
+      ctx.lineWidth = active ? 1.2 : 1;
+      this._rrect(ctx, b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1, b.h / 2); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = disabled ? T.faint : (active ? T.hi : T.dim);
+      ctx.font = `bold ${r.portrait ? 11 : 12}px ${T.font}`;
+      _snapText(ctx, label, b.x + b.w / 2, b.y + b.h / 2 + 1);
+    };
+    drawToggle(r.modePvp, WORLD.pvpEnabled ? '对战 PvP' : '竞技场 · 暂未开放',
+      WORLD.pvpEnabled && this.lobbyMode === 'pvp', 'rgba(255,150,120,0.8)', !WORLD.pvpEnabled);
+    drawToggle(r.modeCoop, '合作清图', this.lobbyMode === 'coop', 'rgba(150,232,207,0.8)', false);
+
+    this._actionBtn(ctx, r.quick, this.lobbyMode === 'coop' ? '快速匹配队友' : '快速匹配对手', 'primary', r.portrait ? 13 : 14);
+    this._actionBtn(ctx, r.create, this.lobbyMode === 'coop' ? '创建合作房' : '创建房间', 'ghost', 11);
+    this._actionBtn(ctx, r.refresh, '刷新列表', 'ghost', 11);
+
+    // 房间声呐列表
+    const listTop = r.rows[0].y;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.accentA(0.58);
+    ctx.font = `9px ${T.font}`;
+    this._tracked(ctx, '等 待 中 的 房 间', r.rows[0].x, listTop - 12, 1.6);
+
+    if (!this.rooms.length) {
+      const row = r.rows[0];
+      const last = r.rows[r.rows.length - 1];
+      const eh = last.y + last.h - row.y;
+      this._card(ctx, row.x, row.y, row.w, eh, { r: 10 });
+      // 声呐空态：几圈微弱波纹，避免整块死白
+      const cx = row.x + row.w / 2, cy = row.y + eh / 2;
+      for (let i = 1; i <= 3; i++) {
+        ctx.strokeStyle = T.accentA(0.10 / i + 0.03);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 26 + i * 22, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = T.accentA(0.5);
+      ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = T.dim;
+      ctx.font = `11px ${T.font}`;
+      _snapText(ctx, connected ? '暂无等待中的房间 · 点「快速匹配」试试' : '联机服未连接，本地模式不受影响', cx, row.y + eh - 34);
+    } else {
+      for (let i = 0; i < r.rows.length; i++) {
+        const row = r.rows[i];
+        const room = this.rooms[i];
+        if (!room) break;
+        this._card(ctx, row.x, row.y, row.w, row.h, { r: 9 });
+        const coop = room.mode === 'coop';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = coop ? 'rgba(150,232,207,0.92)' : 'rgba(255,160,130,0.92)';
+        ctx.font = `bold 9px ${T.font}`;
+        _snapText(ctx, coop ? '合作' : '对战', row.x + 12, row.y + row.h / 2);
+        ctx.fillStyle = T.ink;
+        ctx.font = `bold ${r.portrait ? 15 : 17}px monospace`;
+        _snapText(ctx, room.code, row.x + 48, row.y + row.h / 2 + 1);
+        const host = (room.players || []).find((q) => q.role === 'host');
+        ctx.fillStyle = T.dim;
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, host ? host.name : '房主', row.x + (r.portrait ? 128 : 150), row.y + row.h / 2);
+        _snapText(ctx, `${(room.players || []).length}/2`, row.x + row.w - (r.portrait ? 58 : 72), row.y + row.h / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.accentA(0.9);
+        ctx.font = `bold 10px ${T.font}`;
+        _snapText(ctx, '加入 ›', row.x + row.w - 12, row.y + row.h / 2);
+      }
+    }
+
+    // 房号加入
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.accentA(0.58);
+    ctx.font = `9px ${T.font}`;
+    this._tracked(ctx, '房 号 加 入', r.codeBox.x, r.codeBox.y - 10, 1.6);
+
+    const box = r.codeBox;
+    this._card(ctx, box.x, box.y, box.w, box.h, { active: this.code.length === 6, r: 9 });
+    const cellW = (box.w - 16) / 6;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < 6; i++) {
+      const cx = box.x + 8 + cellW * (i + 0.5);
+      const ch = this.code[i];
+      if (ch) {
+        ctx.fillStyle = T.hi;
+        ctx.font = `bold ${r.portrait ? 16 : 18}px monospace`;
+        _snapText(ctx, ch, cx, box.y + box.h / 2 + 1);
+      } else {
+        ctx.fillStyle = T.lineA(0.28);
+        ctx.fillRect(cx - cellW * 0.28, box.y + box.h * 0.55, cellW * 0.56, 1);
+      }
+    }
+
+    for (const k of r.keys) {
+      const usable = k.id === 'kjoin' ? (connected && this.code.length === 6) : connected;
+      const active = k.id === 'kjoin' && usable;
+      ctx.save();
+      if (!usable) ctx.globalAlpha = 0.5;
+      ctx.fillStyle = active ? T.accentA(0.85) : (T.dark ? 'rgba(255,255,255,0.045)' : 'rgba(255,255,255,0.66)');
+      this._rrect(ctx, k.x, k.y, k.w, k.h, 7); ctx.fill();
+      ctx.strokeStyle = active ? 'rgba(255,236,190,0.6)' : T.lineA(0.20);
+      ctx.lineWidth = 1;
+      this._rrect(ctx, k.x + 0.5, k.y + 0.5, k.w - 1, k.h - 1, 7); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = active ? T.primaryInk : (usable ? T.inkSoft : T.faint);
+      ctx.font = `${k.id === 'kjoin' ? `bold ${r.portrait ? 12 : 11}px ${T.font}` : `bold ${r.portrait ? 14 : 13}px ${T.font}`}`;
+      _snapText(ctx, k.label, k.x + k.w / 2, k.y + k.h / 2 + 1);
+      ctx.restore();
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    if (this.netError) {
+      ctx.fillStyle = T.dangerA(0.95);
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, this.netError, p.x + pad, p.y + p.h - 16);
+    } else {
+      ctx.fillStyle = T.faint;
+      ctx.font = `9px ${T.font}`;
+      _snapText(ctx, connected ? '同一张图 · 主机权威 · 断线 30 秒内可重连' : '连不上联机服时在线入口灰显，单机与本地双人照常可玩', p.x + pad, p.y + p.h - 16);
+    }
+    this._drawCloseX(ctx, r.close, T);
+    ctx.restore();
+    this._renderReconnect(ctx);
+  }
+
+  _renderLobbyRoom(ctx, r) {
+    const T = theme();
+    const p = r.p, room = this.onlineRoom;
+    const coop = room.mode === 'coop';
+    const compact = !!r.compact;
+    const portrait = !!r.portrait;
+    const pad = portrait ? 20 : 26;
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, this.w, this.h);
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+
+    this._kicker(ctx, coop ? 'C O - O P  ·  房 间' : 'P V P  ·  房 间', p.x + pad, p.y + (compact ? 24 : (portrait ? 24 : 34)), T.accentA(0.64));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${portrait ? 24 : 28}px ${T.font}`;
+    _snapText(ctx, coop ? '双人合作' : '1 V 1 对战', p.x + pad, p.y + (portrait ? 56 : (compact ? 48 : 68)));
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = T.hi;
+    ctx.font = `bold ${portrait ? 38 : (compact ? 32 : 44)}px monospace`;
+    _snapText(ctx, room.code, p.x + p.w / 2, p.y + (portrait ? 118 : (compact ? 94 : 136)));
+    ctx.fillStyle = T.dim;
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, `你是${this.myRole === 'host' ? '房主' : '客机'} · 把房号发给${coop ? '队友' : '对手'}`, p.x + p.w / 2, p.y + (portrait ? 140 : (compact ? 112 : 160)));
+
+    // 两个座位
+    const players = room.players || [];
+    const seatW = portrait ? (p.w - pad * 2 - 14) / 2 : 200;
+    const seatH = portrait ? 82 : 86;
+    const seatY = p.y + (portrait ? 168 : (compact ? 130 : 196));
+    for (let i = 0; i < 2; i++) {
+      const q = players[i];
+      const sx = portrait ? p.x + pad + i * (seatW + 14) : p.x + p.w / 2 + (i === 0 ? -seatW - 10 : 10);
+      this._card(ctx, sx, seatY, seatW, seatH, { active: !!q, r: 12 });
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = q ? T.ink : T.faint;
+      ctx.font = `bold ${portrait ? 12 : 13}px ${T.font}`;
+      _snapText(ctx, q ? q.name : (coop ? '等待队友…' : '等待对手…'), sx + seatW / 2, seatY + seatH * 0.38);
+      ctx.fillStyle = q ? T.success : T.faint;
+      ctx.font = `9px ${T.font}`;
+      _snapText(ctx, q ? (q.role === 'host' ? '房主 · 已就位' : (coop ? '队友 · 已就位' : '客机 · 已就位')) : '空位', sx + seatW / 2, seatY + seatH * 0.68);
+    }
+    this._rule(ctx, p.x + pad, seatY + seatH + 26, p.w - pad * 2, 0.16);
+
+    const canStart = this.myRole === 'host' && players.length >= 2 && room.status !== 'playing';
+    const playing = room.status === 'playing';
+    const label = playing ? '进入对局'
+      : this.myRole !== 'host' ? '等待房主开始'
+        : players.length < 2 ? (coop ? '等待队友' : '等待对手')
+          : (coop ? '开始合作' : '开始对战');
+    const startBtn = { ...r.roomStart };
+    startBtn.enabled = playing || canStart;
+    this._actionBtn(ctx, startBtn, label, playing || canStart ? 'primary' : 'ghost', 14);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = T.faint;
+    ctx.font = `9px ${T.font}`;
+    _snapText(ctx, playing ? '对局已经开始' : (coop ? '禁友伤 · 全员沉没判负 · 3 分钟终局' : '2:30 建设 / 1:30 决战 · 7 武器无进化 · 击沉即胜'), p.x + p.w / 2, r.roomStart.y - 14);
+
+    this._actionBtn(ctx, r.roomLeave, '离开房间', 'ghost', 11);
+
+    if (this.notice) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = T.accentA(0.9);
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, this.notice.text, p.x + p.w / 2, p.y + p.h - 40);
+    }
+    if (this.netError) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = T.dangerA(0.9);
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, this.netError, p.x + p.w / 2, p.y + p.h - 24);
+    }
+    this._drawCloseX(ctx, r.close, T);
+    ctx.restore();
+    this._renderReconnect(ctx);
+  }
+
+  // 断线遮罩：保留 30 秒倒计时（《发售路线图》§5）
+  _renderReconnect(ctx) {
+    const T = theme();
+    if (this.netState !== 'reconnecting' || !this._reconnectAt) return;
+    const w = this.w, h = this.h;
+    const left = Math.max(0, 30 - Math.floor((Date.now() - this._reconnectAt) / 1000));
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, w, h);
+    const pw = Math.min(420, w - 40), ph = 180;
+    const px = (w - pw) / 2, py = h / 2 - ph / 2;
+    this._panel(ctx, px, py, pw, ph, 18);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = T.hi;
+    ctx.font = `bold 20px ${T.font}`;
+    _snapText(ctx, '网络中断 · 正在重连', w / 2, py + 54);
+    ctx.fillStyle = T.inkSoft;
+    ctx.font = `12px ${T.font}`;
+    _snapText(ctx, `房间 ${this.onlineRoom ? this.onlineRoom.code : ''} 保留 ${left} 秒`, w / 2, py + 94);
+    ctx.fillStyle = T.dim;
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, '凭证有效，恢复后自动回到房间', w / 2, py + 122);
+    ctx.restore();
+  }
+
+  // 航海图鉴 / 新手引导（发售路线图 §0 图鉴与引导行）：纯 Canvas，不额外占包
+  // 航海图鉴 / 新手引导（发售路线图 §0 图鉴与引导行）：左栏目录 + 右侧内容
+  _codexRects() {
+    const w = this.w, h = this.h;
+    const portrait = this._portrait;
+    const tabs = [];
+    let p, content, close, action;
+    if (portrait) {
+      p = { x: 10, y: 10, w: w - 20, h: h - 20 };
+      const pad = 18;
+      close = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
+      const tabY = p.y + 96;
+      const tw = (p.w - pad * 2) / 9;
+      for (let i = 0; i < 9; i++) tabs.push({ id: `t${i}`, x: p.x + pad + i * tw, y: tabY, w: tw, h: 38 });
+      const contentY = tabY + 66;
+      content = { x: p.x + pad, y: contentY, w: p.w - pad * 2, h: p.y + p.h - 58 - contentY };
+      action = { x: p.x + pad, y: p.y + p.h - 56, w: p.w - pad * 2, h: 44 };
+    } else {
+      const compact = h < 560;
+      const pw = Math.min(1040, w - 64), ph = Math.min(compact ? 330 : 660, h - (compact ? 24 : 72));
+      p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
+      const rail = compact ? 206 : 204;
+      const pad = 32;
+      close = { x: p.x + p.w - 48, y: p.y + (compact ? 14 : 18), w: 30, h: 30 };
+      const tabX = p.x + (compact ? 16 : 22), tabY = p.y + (compact ? 74 : 110), tabW = rail - (compact ? 28 : 36);
+      const step = compact ? 20 : 40, tabH = compact ? 18 : 34;
+      for (let i = 0; i < 9; i++) tabs.push({ id: `t${i}`, x: tabX, y: tabY + i * step, w: tabW, h: tabH });
+      content = {
+        x: p.x + rail + (compact ? 24 : 30),
+        y: p.y + (compact ? 78 : 104),
+        w: p.w - rail - (compact ? 48 : 64),
+        h: p.h - (compact ? 78 : 104) - (compact ? 52 : 96),
+      };
+      action = { x: p.x + p.w - (compact ? 24 : 34) - 190, y: p.y + p.h - (compact ? 50 : 62), w: 190, h: compact ? 40 : 44 };
+      p._rail = rail;
+      p._pad = compact ? 24 : pad;
+      p._compact = compact;
+    }
+    return { p, portrait, tabs, content, close, action };
+  }
+
+  _codexTap(x, y) {
+    const r = this._codexRects();
+    const hit = (b) => b && x >= b.x - 6 && x <= b.x + b.w + 6 && y >= b.y - 6 && y <= b.y + b.h + 6;
+    if (hit(r.close)) {
+      this.showCodex = false;
+      this._markTutorialSeen();
+      return null;
+    }
+    if (hit(r.action)) {
+      if (this.codexTab >= 6) return null; // 阅读页没有底部行动按钮
+      // 首次进入：先看完“去哪儿、为什么”，再自然过渡到海图；之后仍按原逻辑直接起锚
+      const firstVoyage = this.codexTab === 4 && !this.tutorialSeen;
+      this.showCodex = false;
+      this._markTutorialSeen();
+      return firstVoyage ? 'world' : 'start';
+    }
+    for (let i = 0; i < r.tabs.length; i++) {
+      if (hit(r.tabs[i])) {
+        this.codexTab = i;
+        if (i === 5) this.career = Career.load();
+        return null;
+      }
+    }
+    return null;
+  }
+
+  // 清档后的第一屏：先讲“去哪儿、为什么”，再让底部按钮把人送上海图。
+  // 不再是直接甩一张海图或一排操作说明；右上角 × 随时可跳过。
+  _renderFirstVoyage(ctx, c, T) {
+    const portrait = this._portrait;
+    const x = c.x + (portrait ? 18 : 22);
+    const maxW = c.w - (portrait ? 36 : 44);
+    const top = c.y + (portrait ? 4 : 2);
+    this._kicker(ctx, '第 一 次 出 海', x, top, T.accentA(0.66));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${portrait ? 22 : 20}px ${T.font}`;
+    _snapText(ctx, '你要去哪儿 · 为什么', x, top + 28, maxW);
+    ctx.fillStyle = T.accentA(0.92);
+    ctx.font = `${portrait ? 13 : 12}px ${T.font}`;
+    _snapText(ctx, '渔村的老渔夫把一截活珊瑚塞给你：趁珊瑚礁湖的缺口还没合拢，进去采一株回来。', x, top + 52, maxW);
+    ctx.fillStyle = T.dim;
+    ctx.font = `11px ${T.font}`;
+    _snapText(ctx, '缺口一合，今年就没有活的珊瑚了。海图上已经标出礁湖。', x, top + 72, maxW);
+    const steps = [
+      ['①', '看海图', '珊瑚礁湖已定位，缺口在礁心'],
+      ['②', '启航', '3 分钟一潮，撑到 2:50 撤离'],
+      ['③', '回港', '雾会散开一格，图纸自动生效'],
+    ];
+    const tight = c.h < 180;
+    let y = top + (tight ? 92 : 100);
+    const stepGap = tight ? 18 : 22;
+    for (const [n, title, desc] of steps) {
+      ctx.fillStyle = T.accentA(0.85);
+      ctx.font = `bold 12px ${T.font}`;
+      _snapText(ctx, n, x, y);
+      ctx.fillStyle = T.ink;
+      ctx.font = `bold 12px ${T.font}`;
+      _snapText(ctx, title, x + 22, y);
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, desc, x + 70, y, maxW - 70);
+      y += stepGap;
+    }
+    ctx.fillStyle = T.faint;
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, '右上角 × 可跳过 · 之后在 设置 → 新手引导 重看', x, c.y + c.h - 2, maxW);
+  }
+
+  _renderCodex(ctx) {
+    const T = theme();
+    const w = this.w, h = this.h;
+    const r = this._codexRects(), p = r.p;
+    const portrait = r.portrait;
+    const cr = this.career || Career.load();
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, w, h);
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+
+    const allW = Object.keys(CODEX_WEAPON_DESC);
+    const allP = Object.keys(CODEX_PASSIVE_DESC);
+    // 长线档案 + 旧生涯档合并：老玩家的武器/进化解锁仍然算数，新档补鱼/BOSS/海图/道具
+    const arcData = (this.archive && this.archive.data) || {};
+    const seenW = cr.seenAll ? allW.concat(allP) : (cr.seenW || []);
+    const seenE = cr.seenAll ? CODEX_EVOLVE.map((e) => e[2]) : (cr.seenE || []);
+    const mergedWeapons = { ...(arcData.weapons || {}) };
+    for (const id of seenW) mergedWeapons[id] = mergedWeapons[id] || 1;
+    const mergedEvo = { ...(arcData.evolutions || {}) };
+    for (const name of seenE) mergedEvo[name] = mergedEvo[name] || 1;
+    const prog = progressOf({
+      fish: arcData.fish || {}, bosses: arcData.bosses || {}, weapons: mergedWeapons,
+      evolutions: mergedEvo, items: arcData.items || {}, maps: arcData.maps || {},
+    });
+    const gotAll = prog.total.got;
+    const totalAll = prog.total.total;
+    const ck = Math.max(0, Math.min(1, prog.total.pct || 0));
+
+    if (portrait) {
+      const pad = 18;
+      this._kicker(ctx, 'A R C H I V E', p.x + pad, p.y + 30, T.accentA(0.62));
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.ink;
+      ctx.font = `bold 24px ${T.font}`;
+      _snapText(ctx, '航海图鉴', p.x + pad, p.y + 60);
+      // 进度条压在页签下缘
+      const barY = p.y + 142;
+      ctx.fillStyle = T.dark ? 'rgba(255,255,255,0.06)' : 'rgba(20,90,104,0.08)';
+      this._rrect(ctx, p.x + pad, barY, p.w - pad * 2 - 78, 3, 2); ctx.fill();
+      ctx.fillStyle = T.accentA(0.8);
+      this._rrect(ctx, p.x + pad, barY, (p.w - pad * 2 - 78) * ck, 3, 2); ctx.fill();
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, `${gotAll}/${totalAll}`, p.x + p.w - pad, barY + 7);
+    } else {
+      const rail = p._rail || 204;
+      const pad = p._pad || 32;
+      this._kicker(ctx, 'A R C H I V E  ·  图 鉴', p.x + (p._compact ? 18 : pad), p.y + (p._compact ? 24 : 44), T.accentA(0.62));
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.ink;
+      ctx.font = `bold ${p._compact ? 22 : 32}px ${T.font}`;
+      _snapText(ctx, '航海图鉴', p.x + (p._compact ? 18 : pad), p.y + (p._compact ? 52 : 82));
+      ctx.fillStyle = T.dim;
+      ctx.font = `${p._compact ? 10 : 11}px ${T.font}`;
+      _snapText(ctx, '鱼群 · 海兽 · 海图 · 航程碑', p.x + (p._compact ? 18 : pad), p.y + (p._compact ? 68 : 102));
+
+      // 解锁进度：左栏底部（短屏并入内容页眉）
+      if (!p._compact) {
+        const sy = p.y + p.h - 92;
+        this._rule(ctx, p.x + pad, sy - 18, rail - pad * 2, 0.18);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = T.dim;
+        ctx.font = `10px ${T.font}`;
+        this._tracked(ctx, '解 锁 进 度', p.x + pad, sy, 1.6);
+        ctx.fillStyle = T.hi;
+        ctx.font = `bold 26px ${T.font}`;
+        _snapText(ctx, `${gotAll}`, p.x + pad, sy + 32);
+        ctx.fillStyle = T.dim;
+        ctx.font = `11px ${T.font}`;
+        _snapText(ctx, `/ ${totalAll}`, p.x + pad + 34, sy + 32);
+        ctx.fillStyle = T.dark ? 'rgba(255,255,255,0.07)' : 'rgba(20,90,104,0.08)';
+        this._rrect(ctx, p.x + pad, sy + 46, rail - pad * 2, 3, 2); ctx.fill();
+        ctx.fillStyle = T.accentA(0.85);
+        this._rrect(ctx, p.x + pad, sy + 46, (rail - pad * 2) * ck, 3, 2); ctx.fill();
+      }
+
+      // 版面竖向分栏线
+      const rx = p.x + rail;
+      const vg = ctx.createLinearGradient(rx, p.y + 30, rx, p.y + p.h - 30);
+      vg.addColorStop(0, T.lineA(0.02));
+      vg.addColorStop(0.2, T.lineA(0.20));
+      vg.addColorStop(0.8, T.lineA(0.14));
+      vg.addColorStop(1, T.lineA(0.02));
+      ctx.fillStyle = vg;
+      ctx.fillRect(rx, p.y + 30, 1, p.h - 60);
+
+      // 内容页眉
+      const hx = p.x + rail + (p._compact ? 24 : 30);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.ink;
+      ctx.font = `bold ${p._compact ? 15 : 20}px ${T.font}`;
+      _snapText(ctx, ['武器', '被动', '道具', '进化', '新手', '战绩', '生态', '海图', '成就'][this.codexTab], hx, p.y + (p._compact ? 46 : 58));
+      ctx.fillStyle = T.dim;
+      ctx.font = `${p._compact ? 10 : 11}px ${T.font}`;
+      _snapText(ctx, ['舷侧火力与形态进化', '随主炮长大的暗劲', '舱底备货，一刻定生死', '主炮与被动烧成一体', '前 30 秒的生存指引', '本船生涯与最近一潮', '海面下的众生与巨影', '五片海，五种脾气', '航程碑 · 刻在龙骨上的旧事'][this.codexTab], hx, p.y + (p._compact ? 62 : 78));
+      const last = cr.recent && cr.recent[0];
+      if (p._compact) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.dim;
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, `${gotAll}/${totalAll}`, p.x + p.w - 74, p.y + 46);
+      } else if (last) {
+        const lm = Math.floor(last.t / 60), ls = Math.round(last.t % 60);
+        const tag = last.w ? '撤离成功' : (CAUSE_LABEL[last.c] || '沉船');
+        ctx.textAlign = 'right';
+        ctx.fillStyle = last.w ? 'rgba(127,179,158,0.88)' : T.dangerA(0.8);
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, `最近 ${tag} · ${lm}:${String(ls).padStart(2, '0')} · 击杀 ${last.k}`, p.x + p.w - 34, p.y + 58);
+      }
+    }
+
+    // 页签
+    const labels = ['武器', '被动', '道具', '进化', '新手', '战绩', '生态', '海图', '成就'];
+    for (let i = 0; i < r.tabs.length; i++) {
+      const b = r.tabs[i];
+      const active = this.codexTab === i;
+      if (portrait) {
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = active ? T.ink : T.dim;
+        ctx.font = `${active ? 'bold ' : ''}${active ? 12 : 11}px ${T.font}`;
+        _snapText(ctx, labels[i], b.x + b.w / 2, b.y + b.h / 2 + 1);
+        if (active) {
+          const ug = ctx.createLinearGradient(b.x + 10, 0, b.x + b.w - 10, 0);
+          ug.addColorStop(0, T.accentA(0));
+          ug.addColorStop(0.5, T.accentA(0.9));
+          ug.addColorStop(1, T.accentA(0));
+          ctx.fillStyle = ug;
+          ctx.fillRect(b.x + 8, b.y + b.h - 3, b.w - 16, 2);
+        }
+      } else {
+        if (active) {
+          ctx.fillStyle = T.accentA(0.10);
+          this._rrect(ctx, b.x - 8, b.y, b.w + 16, b.h, 8); ctx.fill();
+          const ag = ctx.createLinearGradient(0, b.y + 8, 0, b.y + b.h - 8);
+          ag.addColorStop(0, T.accentA(0.95));
+          ag.addColorStop(1, T.accentA(0.1));
+          ctx.fillStyle = ag;
+          ctx.fillRect(b.x - 8, b.y + 9, 2, b.h - 18);
+        }
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = active ? T.accentA(0.7) : T.dim;
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, `0${i + 1}`, b.x + 4, b.y + b.h / 2);
+        ctx.fillStyle = active ? T.ink : T.dim;
+        ctx.font = `${active ? 'bold ' : ''}${active ? (p._compact ? 12 : 14) : (p._compact ? 11 : 13)}px ${T.font}`;
+        _snapText(ctx, labels[i], b.x + (p._compact ? 24 : 28), b.y + b.h / 2 + 1);
+      }
+    }
+
+    // 内容
+    const content = r.content;
+    const compact = content.h < 430;
+    if (this.codexTab === 5) {
+      this._renderCareer(ctx, content);
+    } else if (this.codexTab === 4) {
+      if (!this.tutorialSeen) this._renderFirstVoyage(ctx, content, T);
+      else {
+      const steps = [
+        ['01', '拖动屏幕 = 摇杆', '贴着浪尖加速，蓄满会自动跳浪；落地范围伤害 + 短暂无敌'],
+        ['02', '升级三选一', '主炮与同系被动都到火候就会进化；卡片上有火候提示'],
+        ['03', '主动大招', '右下「风暴之眼」：贴脸清场，1.2 秒无敌，30 秒一转'],
+        ['04', '2:50 撤离', '撑到潮门关上，把构筑带回港口；船沉就留在海底'],
+        ['05', '联机大厅', '呼号相认，六位房号；断线 30 秒内还能回到船上'],
+        ['06', '状态协同', '湿身引雷或结冰；油污遇火炸开；冻住的，一记重击就碎'],
+      ];
+      const tiny = content.h < 260;
+      const stepH = Math.min(portrait ? 96 : (tiny ? 38 : 84), Math.floor((content.h - 8) / steps.length));
+      const cx = content.x + (portrait ? 18 : 22);
+      const top = content.y + 6;
+      ctx.strokeStyle = T.lineA(0.20);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, top + stepH * 0.5);
+      ctx.lineTo(cx, top + stepH * (steps.length - 0.5));
+      ctx.stroke();
+      steps.forEach(([n, title, desc], i) => {
+        const cy = top + stepH * (i + 0.5);
+        const rr = tiny ? 11 : (portrait ? 15 : 17);
+        ctx.fillStyle = T.dark ? 'rgba(7,20,27,0.96)' : 'rgba(255,255,255,0.96)';
+        ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = T.accentA(0.55);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = T.accent;
+        ctx.font = `bold ${tiny ? 10 : (portrait ? 11 : 12)}px ${T.font}`;
+        _snapText(ctx, n, cx, cy + 1);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = T.ink;
+        ctx.font = `bold ${tiny ? 11 : (portrait ? 13 : 14)}px ${T.font}`;
+        _snapText(ctx, title, cx + (portrait ? 28 : (tiny ? 22 : 34)), cy - (tiny ? 5 : 8));
+        ctx.fillStyle = T.dim;
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, desc, cx + (portrait ? 28 : (tiny ? 22 : 34)), cy + (tiny ? 9 : 12), content.w - (portrait ? 58 : 68));
+      });
+      }
+    } else if (this.codexTab === 6) {
+      this._renderEcology(ctx, content);
+    } else if (this.codexTab === 7) {
+      this._renderVoyage(ctx, content);
+    } else if (this.codexTab === 8) {
+      this._renderAchievements(ctx, content);
+    } else {
+      let rows;
+      const retiredRows = [];
+      // 窄屏（竖屏）卡片放不下一句完整长文：退回短句，避免 fillText 横向压缩成重影。
+      const narrow = portrait || content.w < 600;
+      // 武器/被动页不再逐行重复 Lv5（§4 做减法）；未收录改为空白占位，不再逐条写“未收录”
+      if (this.codexTab === 0) {
+        rows = Object.keys(CODEX_WEAPON_DESC).map((id) => ({
+          id,
+          name: (CONFIG.weapons[id] || {}).name || id,
+          desc: (STATUS_SYNERGY[id] ? `[${STATUS_SYNERGY[id]}] ` : '')
+            + (narrow && WEAPON_LORE_SHORT[id] ? WEAPON_LORE_SHORT[id] : CODEX_WEAPON_DESC[id]),
+          tag: '',
+        }));
+        // 旧船坞：老玩家解锁过的退役武器保留记录，不参与主收录，也不显示成空格。
+        for (const id of RETIRED_WEAPON_ORDER) {
+          if (((mergedWeapons[id] | 0) <= 0)) continue;
+          const old = RETIRED_WEAPONS[id] || {};
+          retiredRows.push({
+            id, name: old.name || id,
+            desc: narrow ? (old.from || '已退役') : `${old.from || '已退役'} · ${old.lore || ''}`.trim(),
+            tag: '已退役', tagColor: 'rgba(146,162,156,0.88)', retired: true,
+          });
+        }
+      } else if (this.codexTab === 1) rows = Object.keys(CODEX_PASSIVE_DESC).map((id) => ({ id, name: (CONFIG.weapons[id] || {}).name || id, desc: (PASSIVE_SYNERGY[id] ? `[${PASSIVE_SYNERGY[id]}] ` : '') + CODEX_PASSIVE_DESC[id], tag: '' }));
+      else if (this.codexTab === 2) rows = Object.keys(CODEX_ITEM_DESC).map((id) => ({ id, name: ({ repair: '修理包', sail: '顺风旗', powder: '超载火药', ghost: '幽灵帆', vortex: '漩涡瓶', horn: '海怪号角', recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷', raft: '救生筏', sonar: '声呐浮标', stasis: '静滞网' })[id] || id, desc: CODEX_ITEM_DESC[id], tag: (ITEM_CAT[id] || ['道具'])[0], tagColor: (ITEM_CAT[id] || [])[1] }));
+      else {
+        const evo = CONFIG.evolution || {};
+        rows = CODEX_EVOLVE.map(([wId, pId, name]) => {
+          const needW = wId === 'broadside' ? (evo.broadsideLv || 3) : (evo.weaponLv || 2);
+          const needP = wId === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
+          const wName = (CONFIG.weapons[wId] || {}).name || wId;
+          const pName = (CONFIG.weapons[pId] || {}).name || pId;
+          return {
+            id: `evo_${wId}`,
+            name,
+            desc: `${EVO_SYNERGY[name] ? `[${EVO_SYNERGY[name]}] ` : ''}`
+              + (narrow ? `${wName}+${pName}` : `${wName} Lv${needW} + ${pName} Lv${needP}`),
+            tag: '进化',
+          };
+        });
+        for (const old of RETIRED_EVOLUTIONS) {
+          if (((mergedEvo[old.name] | 0) <= 0)) continue;
+          retiredRows.push({
+            id: `retired_evo_${old.name}`, name: old.name,
+            desc: narrow ? `${old.from}的旧形态` : `${old.from}的旧形态 · ${old.lore || ''}`.trim(),
+            tag: '已退役', tagColor: 'rgba(146,162,156,0.88)', retired: true,
+          });
+        }
+      }
+      const tiny = content.h < 260;
+      const cols = tiny ? 3 : 2;
+      const colGap = tiny ? 8 : 10, rowGap = tiny ? 4 : 6;
+      const colW = (content.w - colGap * (cols - 1)) / cols;
+      const sections = retiredRows.length
+        ? [{ rows }, { title: '旧船坞 · 已退役', rows: retiredRows }]
+        : [{ rows }];
+      const headerH = retiredRows.length ? (tiny ? 15 : 20) : 0;
+      // 分组后主列表与旧船坞各自换行，实际行数按分组分别向上取整，避免最后一行被底部截掉。
+      const rowsN = sections.reduce((n, sec) => n + Math.ceil(sec.rows.length / cols), 0);
+      const rowH = Math.max(tiny ? 24 : 28, Math.min(portrait ? 60 : (tiny ? 32 : 46), Math.floor((content.h - headerH - (rowsN - 1) * rowGap) / rowsN)));
+      let curY = content.y;
+      let stop = false;
+      let cardNo = 0;
+      for (const sec of sections) {
+        if (sec.title) {
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = T.faint;
+          ctx.font = `bold ${tiny ? 9 : 10}px ${T.font}`;
+          _snapText(ctx, sec.title, content.x, curY + (tiny ? 10 : 13), content.w);
+          curY += headerH;
+        }
+        for (let i = 0; i < sec.rows.length; i++) {
+          const col = i % cols, row = Math.floor(i / cols);
+          const x = content.x + col * (colW + colGap);
+          const y = curY + row * (rowH + rowGap);
+          if (y + rowH > content.y + content.h + 1) { stop = true; break; }
+          const it = sec.rows[i];
+          const idx = cardNo++;
+          const locked = !it.retired && !cr.seenAll && this.codexTab !== 2 && (
+            this.codexTab === 3 ? !cr.seenE.includes(it.name) : !cr.seenW.includes(it.id)
+          );
+        const img = this.images && this.images.get(it.id);
+        const ih = _thumbSize(Math.min(rowH - 4, tiny ? 16 : 48), img ? img.width : 96);
+        ctx.save();
+        this._card(ctx, x, y, colW, rowH - 4, { r: 9 });
+        if (locked) {
+          // 未收录：保留卡片轮廓、类型图标与序号，用统一低对比剪影占位；
+          // 不写名字、不写说明、不写“未收录”。
+          const ix = x + 7, iy = y + (rowH - 4 - ih) / 2;
+          const type = this.codexTab === 0 ? 'weapon' : this.codexTab === 1 ? 'passive' : 'evolve';
+          ctx.fillStyle = T.accentA(0.04);
+          this._rrect(ctx, ix, iy, ih, ih, 5); ctx.fill();
+          this._typeGlyph(ctx, type, ix + ih / 2, iy + ih / 2, ih * 0.52, T.accentA(0.22), 1.1);
+          const tx = ix + ih + (tiny ? 7 : 10);
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = T.faint;
+          ctx.font = `bold ${tiny ? 9 : (rowH >= 54 ? 12 : 11)}px ${T.font}`;
+          _snapText(ctx, String(idx + 1).padStart(2, '0'), tx, y + rowH * (tiny ? 0.58 : 0.44));
+        } else {
+          const ix = x + 7, iy = y + (rowH - 4 - ih) / 2;
+          ctx.fillStyle = T.accentA(0.10);
+          this._rrect(ctx, ix, iy, ih, ih, 5); ctx.fill();
+          if (img) {
+            const sprite = this._iconSprite(img, ih, ih, ICON_INK);
+            ctx.save();
+            this._rrect(ctx, ix, iy, ih, ih, 5); ctx.clip();
+            ctx.globalAlpha = 0.86;
+            if (sprite) ctx.drawImage(sprite, ix, iy, ih, ih);
+            ctx.restore();
+          } else {
+            this._glyph(ctx, 'relic', ix + ih / 2, iy + ih / 2, ih * 0.5, T.accentA(0.65), 1.1);
+          }
+          const tx = ix + ih + (tiny ? 7 : 10);
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = T.ink;
+          ctx.font = `bold ${tiny ? 10 : (rowH >= 54 ? 13 : (rowH >= 40 ? 12 : 11))}px ${T.font}`;
+          _snapText(ctx, it.name, tx, y + rowH * (tiny ? 0.58 : 0.38));
+          if (!tiny) {
+            ctx.fillStyle = T.sub;
+            ctx.font = `${rowH >= 54 ? 11 : 10}px ${T.font}`;
+            _snapText(ctx, it.desc, tx, y + rowH * 0.74, colW - (tx - x) - 8);
+          }
+        }
+        ctx.restore();
+        if (!locked && it.tag) {
+          ctx.textAlign = 'right';
+          const hi = it.tag === '进化';
+          ctx.fillStyle = it.tagColor || (hi ? T.accentA(0.9) : 'rgba(150,168,160,0.78)');
+          ctx.font = `10px ${T.font}`;
+          _snapText(ctx, it.tag, x + colW - 7, y + (tiny ? rowH * 0.58 : 13));
+        }
+        }
+        if (stop) break;
+        curY += Math.ceil(sec.rows.length / cols) * (rowH + rowGap);
+      }
+    }
+
+    // 底部行动：新增的生态/海图/成就页是纯阅读页，不压住卡片网格
+    const a = r.action;
+    if (this.codexTab < 6) {
+      const firstVoyage = this.codexTab === 4 && !this.tutorialSeen;
+      this._actionBtn(ctx, a, firstVoyage ? '启航 · 打开海图' : (this.codexTab === 4 ? '知道了 · 起锚' : '起锚出海'), 'primary', portrait ? 14 : 13);
+    }
+    if (!portrait) {
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.faint;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, `怒潮孤帆 v${CONFIG.telemetry.version}`, p.x + 32, p.y + p.h - 22);
+    }
+    this._drawCloseX(ctx, r.close, T);
+    ctx.restore();
+  }
+  // 生态 / 海图 / 成就：统一卡片列表。未解锁只画低透明度剪影 + 获取线索，解锁后给数值和小传。
+  _renderCodexCards(ctx, content, rows, opts = {}) {
+    const T = theme();
+    const tiny = content.h < 260;
+    const headerH = opts.header ? (tiny ? 14 : 18) : 0;
+    const bodyY = content.y + headerH;
+    const bodyH = content.h - headerH - (opts.footerReserve || 0);
+    if (opts.header) {
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, opts.header, content.x, content.y + (tiny ? 9 : 12));
+    }
+    const cols = tiny ? 3 : 2;
+    const colGap = tiny ? 8 : 10, rowGap = tiny ? 4 : 6;
+    const colW = (content.w - colGap * (cols - 1)) / cols;
+    const rowsN = Math.ceil(rows.length / cols);
+    const rowCap = opts.footerReserve ? 28 : (tiny ? 34 : 78);
+    const rowH = Math.max(tiny ? 24 : 28, Math.min(rowCap,
+      Math.floor((bodyH - (rowsN - 1) * rowGap) / Math.max(1, rowsN))));
+    for (let i = 0; i < rows.length; i++) {
+      const col = i % cols, row = Math.floor(i / cols);
+      const x = content.x + col * (colW + colGap);
+      const y = bodyY + row * (rowH + rowGap);
+      if (y + rowH > bodyY + bodyH + 1) break;
+      const it = rows[i];
+      const cardH = rowH - 4;
+      const locked = !!it.locked;
+      ctx.save();
+      this._card(ctx, x, y, colW, cardH, { r: 9 });
+      const img = it.img && this.images ? this.images.get(it.img) : null;
+      const ih = _thumbSize(Math.min(cardH - 4, tiny ? 16 : (opts.imgCap || 48)), img ? img.width : 96);
+      const ix = x + 7, iy = y + (cardH - ih) / 2;
+      ctx.fillStyle = T.accentA(locked ? 0.04 : 0.10);
+      this._rrect(ctx, ix, iy, ih, ih, 5); ctx.fill();
+      if (img) {
+        const sprite = this._iconSprite(img, ih, ih, ICON_INK);
+        ctx.save();
+        this._rrect(ctx, ix, iy, ih, ih, 5); ctx.clip();
+        ctx.globalAlpha = locked ? 0.16 : 0.82;
+        if (sprite) ctx.drawImage(sprite, ix, iy, ih, ih);
+        ctx.restore();
+      } else {
+        this._glyph(ctx, 'relic', ix + ih / 2, iy + ih / 2, ih * 0.5, T.accentA(locked ? 0.16 : 0.62), 1.1);
+      }
+      const tx = ix + ih + (tiny ? 7 : 10);
+      const maxW = colW - (tx - x) - 8;
+      // 320 宽 18 条武器时行高只有 31px：文字基线随行高收紧，避免描述压出卡片底边
+      const denseRow = !tiny && rowH < 36;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = locked ? T.dim : T.ink;
+      ctx.font = `bold ${tiny ? 10 : (rowH >= 60 ? 13 : 11)}px ${T.font}`;
+      _snapText(ctx, locked ? '？？？' : it.name, tx, y + (tiny ? cardH * 0.55 : denseRow ? 13 : 15));
+      if (!tiny) {
+        ctx.fillStyle = locked ? T.dim : T.accentA(0.78);
+        ctx.font = `${rowH >= 60 ? 11 : 10}px ${T.font}`;
+        const line1 = locked ? it.hint : it.stats;
+        _snapText(ctx, line1 || '', tx, y + (denseRow ? 24 : rowH >= 60 ? 29 : 27), maxW);
+        if (rowH >= 48) {
+          ctx.fillStyle = T.sub;
+          ctx.font = `${rowH >= 60 ? 11 : 10}px ${T.font}`;
+          const lines = this._wrap(ctx, it.lore || '', maxW, 2);
+          lines.forEach((line, li) => _snapText(ctx, line, tx, y + 43 + li * 11));
+        }
+      } else {
+        ctx.fillStyle = T.dim;
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, locked ? it.hint : it.stats, tx, y + cardH * 0.8, maxW);
+      }
+      if (it.tag) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = it.tagColor || (locked ? T.dim : 'rgba(150,168,160,0.78)');
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, it.tag, x + colW - 7, y + (tiny ? 11 : 12));
+      }
+      ctx.restore();
+    }
+  }
+
+  _renderEcology(ctx, content) {
+    const data = (this.archive && this.archive.data) || {};
+    const rows = [];
+    for (const id of FISH_ORDER) {
+      const v = entryView('fish', id, data);
+      if (!v) continue;
+      rows.push({
+        name: v.name, img: v.art || v.sprite, locked: v.locked,
+        stats: v.stats, lore: v.lore, hint: v.hint,
+        tag: v.locked ? '未收录' : v.cat, tagColor: v.locked ? null : 'rgba(111,175,152,0.75)',
+      });
+    }
+    for (const id of BOSS_ORDER) {
+      const v = entryView('boss', id, data);
+      if (!v) continue;
+      rows.push({
+        name: v.name, img: v.sprite, locked: v.locked,
+        stats: v.stats, lore: v.lore, hint: v.hint,
+        tag: v.placeholder ? '' : 'BOSS', tagColor: v.placeholder ? null : 'rgba(180,101,90,0.85)',
+      });
+    }
+    const prog = progressOf(data);
+    this._renderCodexCards(ctx, content, rows, {
+      header: `鱼群 ${prog.fish.got}/${prog.fish.total} · 海兽 ${prog.boss.got}/${prog.boss.total}`,
+      imgCap: 52,
+    });
+  }
+
+  _renderVoyage(ctx, content) {
+    const data = (this.archive && this.archive.data) || {};
+    const rows = MAP_ORDER.map((id) => {
+      const v = entryView('maps', id, data);
+      if (!v) return null;
+      return {
+        name: v.name, img: v.sprite, locked: v.locked,
+        stats: v.stats, lore: v.lore, hint: v.hint,
+        tag: v.locked ? '未到访' : v.cat, tagColor: v.locked ? null : 'rgba(150,168,160,0.70)',
+      };
+    }).filter(Boolean);
+    const prog = progressOf(data);
+    this._renderCodexCards(ctx, content, rows, {
+      header: `海图 ${prog.maps.got}/${prog.maps.total} · 每张海图第一次存活 30 秒后收录`,
+      imgCap: 72,
+    });
+  }
+
+  _renderAchievements(ctx, content) {
+    const got = (this.archive && this.archive.data && this.archive.data.ach) || {};
+    const rows = ACHIEVEMENTS.map((a) => {
+      const done = !!got[a.id];
+      return {
+        name: a.name, img: a.img || 'evolve', locked: false,
+        stats: a.desc, lore: done ? '已达成' : a.hint, hint: a.hint,
+        tag: done ? '已达成' : '未达成',
+        tagColor: done ? 'rgba(111,175,152,0.85)' : null,
+      };
+    });
+    const doneN = ACHIEVEMENTS.filter((a) => got[a.id]).length;
+    this._renderCodexCards(ctx, content, rows, {
+      header: `已达成 ${doneN}/${ACHIEVEMENTS.length} · 达成时会在结算页回执`,
+      footerReserve: 28,
+    });
+  }
+
+  // 战绩页（发售路线图 §3）：六项累计从事实源 archive 派生，Career 只补死因/最近局等展示字段
+  _renderCareerTiny(ctx, p) {
+    const T = theme();
+    const c = Career.derive(this.archive && this.archive.data);
+    const pct = c.runs ? Math.round((c.wins / c.runs) * 100) : 0;
+    const tiles = [
+      ['总航次', `${c.runs}`, 'statRuns'], ['胜率', `${pct}%`, 'statWinrate'], ['最高击杀', `${c.bestKills}`, 'statBestkills'],
+      ['最高分', `${c.bestScore}`, 'statBestscore'], ['最长存活', `${Math.floor(c.bestTime / 60)}:${String(Math.round(c.bestTime % 60)).padStart(2, '0')}`, 'statLongest'],
+      ['巨兽斩杀', `${c.bossKills}`, 'statBosskills'],
+    ];
+    const gap = 6, tw = (p.w - gap * 2) / 3, th = 40;
+    for (let i = 0; i < tiles.length; i++) {
+      const x = p.x + (i % 3) * (tw + gap), y = p.y + Math.floor(i / 3) * (th + gap);
+      this._card(ctx, x, y, tw, th, { r: 8 });
+      const icon = this.images && this.images.get(tiles[i][2]);
+      if (icon) {
+        const sprite = this._iconSprite(icon, 18, 18, ICON_INK);
+        ctx.save();
+        ctx.globalAlpha = 0.8;
+        // 72px 战绩图标统一按 18px 绘制（1/4 整数倍）
+        if (sprite) ctx.drawImage(sprite, x + tw - 24, y + th / 2 - 9, 18, 18);
+        ctx.restore();
+      }
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, tiles[i][0], x + 10, y + 13, tw - (icon ? 30 : 16));
+      ctx.fillStyle = T.hi;
+      ctx.font = `bold 15px ${T.font}`;
+      _snapText(ctx, tiles[i][1], x + 10, y + 31, tw - (icon ? 30 : 16));
+    }
+    const dy = p.y + 2 * th + gap + 14;
+    const half = (p.w - 16) / 2;
+    const list = (c.recent || []).slice(0, 3);
+    const causes = Object.entries(c.deathsByCause || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = T.dim;
+    ctx.font = `bold 10px ${T.font}`;
+    _snapText(ctx, '死因', p.x, dy);
+    _snapText(ctx, '最近 3 局', p.x + half + 16, dy);
+    for (let i = 0; i < 3; i++) {
+      const y = dy + 15 + i * 16;
+      if (causes[i]) {
+        ctx.fillStyle = T.dim;
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, CAUSE_LABEL[causes[i][0]] || '其他', p.x, y);
+        ctx.textAlign = 'right';
+        _snapText(ctx, `${causes[i][1]}`, p.x + half, y);
+        ctx.textAlign = 'left';
+      }
+      if (list[i]) {
+        const r = list[i];
+        ctx.fillStyle = r.w ? 'rgba(127,179,158,0.9)' : T.dangerA(0.8);
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, `${r.w ? '撤离' : '沉船'} · ${r.s} 分`, p.x + half + 16, y);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.dim;
+        _snapText(ctx, `${r.k} 杀`, p.x + p.w, y);
+        ctx.textAlign = 'left';
+      }
+    }
+  }
+
+  _renderCareer(ctx, p) {
+    if (p.h < 280) { this._renderCareerTiny(ctx, p); return; }
+    const T = theme();
+    const c = Career.derive(this.archive && this.archive.data);
+    const pct = c.runs ? Math.round((c.wins / c.runs) * 100) : 0;
+    const tm = Math.floor(c.bestTime / 60);
+    const ts = Math.round(c.bestTime % 60);
+    const timeText = `${tm}:${String(ts).padStart(2, '0')}`;
+    const recentRuns = (c.recent || []).slice(0, 5);
+    const avgK = recentRuns.length
+      ? Math.round(recentRuns.reduce((a, r) => a + (r.k || 0), 0) / recentRuns.length) : 0;
+    const tiles = [
+      ['总航次', `${c.runs}`, recentRuns.length ? `近5局场均 ${avgK} 杀` : '本机累计', 'statRuns'],
+      ['胜率', `${pct}%`, `${c.wins} 胜 · 连胜 ${c.streak || 0}`, 'statWinrate'],
+      ['最高击杀', `${c.bestKills}`, '单局纪录', 'statBestkills'],
+      ['最高分', `${c.bestScore}`, '单局纪录', 'statBestscore'],
+      ['最长存活', timeText, '单局纪录', 'statLongest'],
+      ['巨兽斩杀', `${c.bossKills}`, `累计 · 最长 ${c.bestStreak || 0} 连胜`, 'statBosskills'],
+    ];
+    const narrow = p.w < 520;
+    const compact = p.h < 520 || narrow;
+    const gap = compact ? 8 : 10;
+    const tw = (p.w - gap * 2) / 3;
+    const th = compact ? 52 : 62;
+    for (let i = 0; i < tiles.length; i++) {
+      const col = i % 3, row = Math.floor(i / 3);
+      const x = p.x + col * (tw + gap);
+      const y = p.y + row * (th + gap);
+      this._card(ctx, x, y, tw, th, { r: 9 });
+      const icon = this.images && this.images.get(tiles[i][3]);
+      if (icon) {
+        const isz = compact ? 18 : 36;
+        const sprite = this._iconSprite(icon, isz, isz, ICON_INK);
+        ctx.save();
+        ctx.globalAlpha = 0.78;
+        if (sprite) ctx.drawImage(sprite, x + tw - isz - 8, y + th / 2 - isz / 2, isz, isz);
+        ctx.restore();
+      }
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, tiles[i][0], x + 12, y + (compact ? 15 : 18));
+      ctx.fillStyle = T.hi;
+      ctx.font = `bold ${compact ? 18 : 22}px ${T.font}`;
+      _snapText(ctx, tiles[i][1], x + 12, y + (compact ? 34 : 40));
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, tiles[i][2], x + 12, y + (compact ? 46 : 54), tw - (icon ? 52 : 20));
+    }
+
+    const dy = p.y + 2 * th + gap + (compact ? 14 : 20);
+    const leftW = narrow ? p.w : Math.floor(p.w * 0.44);
+    const rightX = narrow ? p.x : p.x + leftW + 20;
+    const rightW = narrow ? p.w : p.w - leftW - 20;
+
+    // 死因分布
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.dim;
+    ctx.font = `bold ${compact ? 10 : 11}px ${T.font}`;
+    _snapText(ctx, '死因分布', p.x, dy + 8);
+    const entries = Object.keys(c.deathsByCause)
+      .map((k) => [k, c.deathsByCause[k]])
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+    const max = entries.length ? entries[0][1] : 0;
+    const totalD = Object.keys(c.deathsByCause).reduce((a, k) => a + (c.deathsByCause[k] | 0), 0);
+    const rowStep = compact ? 18 : 20;
+    if (!entries.length) {
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, c.runs ? '本机还没有沉船记录' : '完成一局后自动记录航次与死因', p.x, dy + (compact ? 28 : 32));
+    } else {
+      const bx = p.x + (narrow ? 84 : 92);
+      const bw = Math.max(50, leftW - (narrow ? 84 : 92) - (narrow ? 46 : 30));
+      for (let i = 0; i < entries.length; i++) {
+        const y = dy + (compact ? 16 : 22) + i * rowStep;
+        const label = CAUSE_LABEL[entries[i][0]] || '其他';
+        ctx.fillStyle = T.dim;
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, label, p.x, y + 7);
+        ctx.fillStyle = T.lineA(0.22);
+        this._rrect(ctx, bx, y, bw, 8, 3); ctx.fill();
+        const g = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+        g.addColorStop(0, T.dangerA(0.85));
+        g.addColorStop(1, T.dangerA(0.35));
+        ctx.fillStyle = g;
+        this._rrect(ctx, bx, y, Math.max(4, bw * (entries[i][1] / max)), 8, 3); ctx.fill();
+        const pctD = totalD ? Math.round((entries[i][1] / totalD) * 100) : 0;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.dim;
+        ctx.font = `bold 10px ${T.font}`;
+        _snapText(ctx, `${entries[i][1]}·${pctD}%`, bx + bw + (narrow ? 40 : 30), y + 7);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    // 最近 5 局
+    const recentY = narrow ? dy + (compact ? 14 : 20) + 5 * rowStep + 28 : dy;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = T.dim;
+    ctx.font = `bold ${compact ? 10 : 11}px ${T.font}`;
+    _snapText(ctx, '最近 5 局', rightX, recentY + 8);
+    const list = (c.recent || []).slice(0, 5);
+    if (!list.length) {
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, '完成一局后在这里留下航线记录', rightX, recentY + (compact ? 26 : 30));
+    } else {
+      list.forEach((r, i) => {
+        const y = recentY + (compact ? 16 : 24) + i * rowStep;
+        const rm = Math.floor(r.t / 60), rs = Math.round(r.t % 60);
+        const tag = r.w ? '撤离' : (CAUSE_LABEL[r.c] || '沉船');
+        ctx.fillStyle = r.w ? 'rgba(127,179,158,0.9)' : T.dangerA(0.82);
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, `${r.w ? '✓' : '×'} ${tag} · ${rm}:${String(rs).padStart(2, '0')}`, rightX, y + 7);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.dim;
+        ctx.font = `bold 10px ${T.font}`;
+        _snapText(ctx, `${r.s} 分 · ${r.k} 杀`, rightX + rightW, y + 7);
+        ctx.textAlign = 'left';
+      });
+    }
+
+    // 分数走势：最近 5 局从旧到新连线
+    const chartTop = recentY + (compact ? 104 : 118);
+    const chartH = compact ? 18 : 24;
+    const chartW = rightW - 4;
+    if (list.length >= 2 && chartTop + chartH < p.y + p.h - 8) {
+      const arr = [...list].reverse();
+      const maxS = Math.max(...arr.map((r) => r.s));
+      const minS = Math.min(...arr.map((r) => r.s));
+      const span = Math.max(1, maxS - minS);
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, '分数走势', rightX, chartTop - 10);
+      ctx.textAlign = 'right';
+      _snapText(ctx, `最高 ${maxS}`, rightX + rightW, chartTop - 10);
+      ctx.textAlign = 'left';
+      const step = chartW / (arr.length - 1);
+      const pxs = (i) => rightX + i * step;
+      const pys = (r) => chartTop + chartH - ((r.s - minS) / span) * chartH;
+      const g = ctx.createLinearGradient(0, chartTop, 0, chartTop + chartH);
+      g.addColorStop(0, T.accentA(0.28));
+      g.addColorStop(1, T.accentA(0));
+      ctx.beginPath();
+      arr.forEach((r, i) => { if (i === 0) ctx.moveTo(pxs(i), pys(r)); else ctx.lineTo(pxs(i), pys(r)); });
+      ctx.lineTo(pxs(arr.length - 1), chartTop + chartH);
+      ctx.lineTo(pxs(0), chartTop + chartH);
+      ctx.closePath();
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.strokeStyle = T.accentA(0.75);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      arr.forEach((r, i) => { if (i === 0) ctx.moveTo(pxs(i), pys(r)); else ctx.lineTo(pxs(i), pys(r)); });
+      ctx.stroke();
+      arr.forEach((r, i) => {
+        ctx.fillStyle = r.w ? 'rgba(127,179,158,0.95)' : T.dangerA(0.9);
+        ctx.beginPath();
+        ctx.arc(pxs(i), pys(r), i === arr.length - 1 ? 2.6 : 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+  }
+  _roundRect(ctx, x, y, w, h, r) {
+    r = themeRadius(r);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+}

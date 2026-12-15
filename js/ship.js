@@ -1,0 +1,1385 @@
+// 船（§2 船=主角；§5.4 转向手感：惯性视觉、街机手感，转向延迟≤100ms；§6.2 浪推船+横摇）
+// 俯视双桅帆船：船壳/甲板板缝/艉楼/炮门/双横帆/船头三角帆/桅顶旗，浪上横摇+随浪起伏
+import { CONFIG } from './config.js';
+
+// 船体贴图的纯色剪影缓存：暗边/轮廓光各画一次，成本固定，不逐帧重算
+const _SIL_CACHE = new WeakMap();
+function _silCanvas(img, color) {
+  if (!img) return null;
+  let byColor = _SIL_CACHE.get(img);
+  if (!byColor) { byColor = new Map(); _SIL_CACHE.set(img, byColor); }
+  if (byColor.has(color)) return byColor.get(color);
+  const nw = img.naturalWidth || img.width, nh = img.naturalHeight || img.height;
+  if (!nw || !nh) return null;
+  let c = null;
+  try { if (globalThis.tt && tt.createCanvas) c = tt.createCanvas(); } catch (e) { /* ignore */ }
+  if (!c && typeof document !== 'undefined') c = document.createElement('canvas');
+  if (!c) return null;
+  c.width = nw; c.height = nh;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = color;
+  g.fillRect(0, 0, nw, nh);
+  byColor.set(color, c);
+  return c;
+}
+
+export class Ship {
+  constructor(x, y) {
+    const c = CONFIG.ship;
+    this.x = x; this.y = y;
+    this.vx = 0; this.vy = 0;
+    this.angle = -Math.PI / 2;
+    this.turnVel = 0;            // 转向角速度（惯性：先给舵，船身再慢慢跟上）
+    this.bank = 0;               // 转向侧倾（惯性视觉）
+    this.roll = 0;               // 合成横摇（浪+转向）
+    this.heave = 0;              // 随浪起伏位移
+    this.maxHp = c.hp;          // 船坞「加固船肋」会覆盖
+    this.hp = this.maxHp;
+    // 局内船体成长：阶段决定外观缩放与碰撞半径；radius 是对外唯一碰撞出口（怪物/礁石都读它）
+    const g = c.growth;
+    this.stage = 1;
+    this.stageScale = g ? g.stages[0].scale : 1;
+    this.stageFlash = 0;        // 升阶瞬间的船体局部亮起（纯表现）
+    this.skinId = 0;            // 船坞「船体涂装」解锁的外观形态
+    this.shipType = 'sail';     // 船型：帆船 / 撞角船 / 灯船（外观差异）
+    this.metaSpeed = 0;         // 船坞「改良风帆」加成（叠加在局内风帆之上）
+    this.attrSpeed = 0;         // 基础属性卡：航速（叠加倍率）
+    this.attrTurn = 0;          // 基础属性卡：转向（叠加倍率）
+    this.cdMul = 1;             // 基础属性卡：装填（武器冷却乘数）
+    this.rangeMul = 1;          // 基础属性卡：射程（武器作用距离乘数）
+    this.radius = g ? g.stages[0].radius : c.radius;
+    this.wakeTimer = 0;
+    this.speedNorm = 0;
+    this.wavePush = { x: 0, y: 0 };
+    this.riding = false;        // 顺浪借浪中（HUD 提示 + 速度加成）
+    this.invincible = 0;        // 幽灵帆复活后的短暂无敌
+    this.poison = 0;            // 中毒剩余时间（毒刺鱼）
+    this.poisonDps = 0;
+    this.shock = 0;             // 电麻剩余时间（电鳗：转向/极速下降）
+    this.current = { x: 0, y: 0, k: 0 }; // 当前所受洋流（HUD/表现可读）
+    // §6.2 跳浪：蓄力 → 腾空无敌 → 落地范围伤害
+    this.jumpCharge = 0;
+    this.airborne = 0;
+    this.airLift = 0;
+    this.jumpCd = 0;
+    this.landed = null;         // 落地信息由 game 消费（范围伤害）
+    // 冲撞主动技：突进剩余时间与方向
+    this.ramming = 0;
+    this.ramAngle = 0;
+    // 操作轴冲刺：短时高速度位移（由 actions.js 写入，冲完自动归零）
+    this.dashT = 0;
+    this.dashSpeed = 0;
+    this.dashAngle = 0;
+    // 纯表现层动效：开炮后坐 / 加减速俯仰 / 停船轻晃（不参与任何数值与碰撞）
+    this.recoil = 0;
+    this._recoilAt = -9;
+    this.lean = 0;
+    this._prevSpd = 0;
+    this.hurt = 0; // 受击闪烁余量（回血/免伤时也能一眼看出"刚挨了一下"）
+    // 受击横摇（纯表现）：记录来源方向与衰减量，不参与航向/碰撞/数值
+    this.hitShake = 0;
+    this.hitDir = 0;
+    this._lastHp = this.hp;
+  }
+
+  // 阶数推进：外观缩放与碰撞半径同步更新；返回是否跨阶（游戏层据此给横幅/震屏）
+  setStage(stage, opts = {}) {
+    const g = CONFIG.ship.growth;
+    if (!g) return false;
+    const s = Math.max(1, Math.min(g.maxStage, stage | 0));
+    if (s === this.stage) return false;
+    this.stage = s;
+    const cfg = g.stages[s - 1];
+    this.stageScale = cfg.scale;
+    this.radius = cfg.radius;
+    if (!opts.silent) this.stageFlash = 1;
+    return true;
+  }
+
+  update(dt, input, sea, map, speedMul = 1) {
+    const c = CONFIG.ship;
+    const jump = CONFIG.sea.jump;
+    if (this.invincible > 0) this.invincible = Math.max(0, this.invincible - dt);
+    if (this.jumpCd > 0) this.jumpCd = Math.max(0, this.jumpCd - dt);
+    if (this.dashT > 0) this.dashT = Math.max(0, this.dashT - dt);
+    // 后坐余量衰减（约 0.22s 回正）：只影响船体绘制偏移，不改航向/速度
+    if (this.recoil > 0) this.recoil = Math.max(0, this.recoil - dt * 4.5);
+    if (this.hurt > 0) this.hurt = Math.max(0, this.hurt - dt * 5);
+    // 受击横摇约 0.18s 回正：短促一顿就恢复操控，不拖走位
+    if (this.hitShake > 0) this.hitShake = Math.max(0, this.hitShake - dt * 5.5);
+    // 升阶亮起约 1.2s：只做表现，不参与碰撞/数值
+    if (this.stageFlash > 0) this.stageFlash = Math.max(0, this.stageFlash - dt * 0.85);
+    // 单帧掉血超过 1.2 才算"挨打"（毒伤是持续小额扣血，不触发泛红）
+    if (this._lastHp - this.hp > 1.2) this.hurt = 1;
+    this._lastHp = this.hp;
+    // 中毒：穿透护盾的持续掉血（毒刺鱼命中后生效）
+    if (this.poison > 0) {
+      this.poison = Math.max(0, this.poison - dt);
+      this.hp -= this.poisonDps * dt * c.dmgTaken;
+    }
+    // 基础被动回复（附八）：只在存活时缓慢回血，靠走位而不是数值硬扛
+    if (this.hp > 0) this.hp = Math.min(this.maxHp, this.hp + c.regen * dt);
+    if (this.shock > 0) this.shock = Math.max(0, this.shock - dt);
+    // 腾空：抛物线抬升 + 全程无敌；落地时留下落点
+    if (this.airborne > 0) {
+      this.airborne = Math.max(0, this.airborne - dt);
+      const k = 1 - this.airborne / jump.airTime;
+      this.airLift = Math.sin(Math.min(1, k) * Math.PI) * jump.height;
+      this.invincible = Math.max(this.invincible, this.airborne);
+      if (this.airborne <= 0) {
+        this.airLift = 0;
+        this.landed = { x: this.x, y: this.y };
+      }
+    }
+    const airK = this.airborne > 0 ? 0.35 : 1;
+
+    // 突进冲角：沿冲刺方向持续加速（极速倍率在下方上限处放大）
+    if (this.ramming > 0) {
+      this.ramming = Math.max(0, this.ramming - dt);
+      const ch = CONFIG.weapons.charge;
+      this.vx += Math.cos(this.ramAngle) * ch.accel * dt;
+      this.vy += Math.sin(this.ramAngle) * ch.accel * dt;
+    }
+
+    if (input.active && input.mag > 0) {
+      this.vx += input.dx * input.mag * c.accel * speedMul * airK * dt;
+      this.vy += input.dy * input.mag * c.accel * speedMul * airK * dt;
+    }
+
+    // 浪推：沿波高梯度下坡方向施力
+    const grad = sea.gradientAt(this.x, this.y);
+    const push = CONFIG.sea.pushForce;
+    this.vx += -grad.gx * push * dt;
+    this.vy += -grad.gy * push * dt;
+    this.wavePush.x = -grad.gx * push;
+    this.wavePush.y = -grad.gy * push;
+
+    // 洋流：航道恒定推力（"高速公路"），顺流冲高危、逆流被拖住
+    const cur = sea.currentAt ? sea.currentAt(this.x, this.y) : null;
+    if (cur) {
+      this.vx += cur.x * dt;
+      this.vy += cur.y * dt;
+      this.current = cur;
+    }
+
+    // 漩涡：向心吸力（§7.3 借弹射 or 怕被卷；2:00 还会浮出新漩涡）
+    for (const v of [map.vortex, map.liveVortex]) {
+      if (!v) continue;
+      const vx = v.x - this.x, vy = v.y - this.y;
+      const vd = Math.sqrt(vx * vx + vy * vy);
+      const vr = v.r * (v.grow === undefined ? 1 : v.grow);
+      if (vd < vr && vd > 1) {
+        const k = (1 - vd / vr) * CONFIG.run.vortexPull * dt;
+        this.vx += (vx / vd) * k;
+        this.vy += (vy / vd) * k;
+      }
+    }
+
+    const dragK = Math.exp(-c.drag * dt);
+    this.vx *= dragK;
+    this.vy *= dragK;
+    // 冲刺：直接给位移速度，绕过正常加速度，短促可读；碰撞/边界仍走下面同一套
+    if (this.dashT > 0) {
+      this.vx = Math.cos(this.dashAngle) * this.dashSpeed;
+      this.vy = Math.sin(this.dashAngle) * this.dashSpeed;
+    }
+
+    // 顺浪加成（§6.2 借浪）：只有船头方向与浪的下坡方向一致、且在浪峰上才触发
+    const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+    const gradMag = Math.sqrt(grad.gx * grad.gx + grad.gy * grad.gy);
+    const align = speed > 1 && gradMag > 1e-5
+      ? (this.vx * -grad.gx + this.vy * -grad.gy) / (speed * gradMag)
+      : 0;
+    this.riding = align > 0.35 && sea.heightAt(this.x, this.y) > 0.08;
+    let maxSpeed = c.maxSpeed * speedMul * (1 + (this.sailBonus || 0) + (this.metaSpeed || 0) + (this.attrSpeed || 0));
+    if (this.dashT > 0) maxSpeed = Math.max(maxSpeed, this.dashSpeed);
+    if (this.riding) {
+      maxSpeed *= 1 + CONFIG.sea.rideBoost;
+    }
+    // 雾墙边界（§6.3）：边缘雾带里极速下降，进雾找补给要算好退路
+    const fog = CONFIG.fog;
+    this.inFog = this.x < fog.width || this.x > map.width - fog.width
+      || this.y < fog.width || this.y > map.height - fog.width;
+    if (this.inFog) maxSpeed *= fog.slow;
+    if (this.shock > 0) maxSpeed *= 0.72;  // 电鳗麻痹：极速与转向上限下降
+    if (this.ramming > 0) maxSpeed *= CONFIG.weapons.charge.speedMul;
+    if (speed > maxSpeed) {
+      const k = maxSpeed / speed;
+      this.vx *= k; this.vy *= k;
+    }
+
+    // 跳浪蓄力：顺浪高速才涨（对齐波向下坡即可，不要求正好在峰顶），蓄满自动起跳
+    const jumpOk = align > 0.35 && speed > maxSpeed * jump.speedMin;
+    if (this.airborne <= 0 && this.jumpCd <= 0 && jumpOk) {
+      this.jumpCharge = Math.min(1, this.jumpCharge + dt / jump.chargeTime);
+      if (this.jumpCharge >= 1) {
+        this.jumpCharge = 0;
+        this.airborne = jump.airTime;
+        this.jumpCd = jump.cooldown;
+        this.invincible = Math.max(this.invincible, jump.airTime);
+      }
+    } else {
+      this.jumpCharge = Math.max(0, this.jumpCharge - dt * jump.decay);
+    }
+
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+
+    // 礁石碰撞（1:00 涨潮后 tide 礁石沉没，不再挡路）
+    let shallow = false;
+    for (const rock of map.rocks) {
+      if (rock.sunk) {
+        // 沉没礁石变成浅滩：不挡路，但拖慢船（"路通了，浅滩危险变多"）
+        const sx = this.x - rock.x, sy = this.y - rock.y;
+        const sr = rock.r * 1.5;
+        if (sx * sx + sy * sy < sr * sr) shallow = true;
+        continue;
+      }
+      const dx = this.x - rock.x, dy = this.y - rock.y;
+      const rr = rock.r + this.radius * 0.8;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < rr * rr && d2 > 0.0001) {
+        const d = Math.sqrt(d2);
+        const nx = dx / d, ny = dy / d;
+        this.x = rock.x + nx * rr;
+        this.y = rock.y + ny * rr;
+        const vn = this.vx * nx + this.vy * ny;
+        if (vn < 0) { this.vx -= vn * nx * 1.6; this.vy -= vn * ny * 1.6; }
+      }
+    }
+    if (shallow) {
+      const k = Math.exp(-CONFIG.run.shallowDrag * dt);
+      this.vx *= k;
+      this.vy *= k;
+    }
+
+    // 世界边界
+    const m = 40;
+    if (this.x < m) { this.x = m; this.vx = Math.abs(this.vx) * 0.5; }
+    if (this.x > CONFIG.world.width - m) { this.x = CONFIG.world.width - m; this.vx = -Math.abs(this.vx) * 0.5; }
+    if (this.y < m) { this.y = m; this.vy = Math.abs(this.vy) * 0.5; }
+    if (this.y > CONFIG.world.height - m) { this.y = CONFIG.world.height - m; this.vy = -Math.abs(this.vy) * 0.5; }
+
+    // 朝向：有输入时朝杆头方向转，松手后回正到实际航向（速度方向）；
+    // 角速度带惯性追赶，既有"舵感"又保证 90° 转向约 0.13 秒内完成
+    const spd = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+    this.speedNorm = Math.min(1, spd / c.maxSpeed);
+    // 加减速俯仰：加速时船身微微后沉、减速时前倾（纯表现，惯性更"重"）
+    const dvDt = (spd - this._prevSpd) / Math.max(dt, 1e-3);
+    this._prevSpd = spd;
+    const leanT = clamp(dvDt / 1400, -0.7, 0.7);
+    this.lean += (leanT - this.lean) * Math.min(1, dt * 6);
+    const steer = input.active && input.mag > 0.04;
+    if (steer || spd > 12) {
+      const target = steer ? Math.atan2(input.dy, input.dx) : Math.atan2(this.vy, this.vx);
+      let diff = target - this.angle;
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      const turnMax = (c.turnMax || 18) * (1 + (this.attrTurn || 0));
+      const desired = clamp(diff * (c.turnGain || 30), -turnMax, turnMax);
+      const k = 1 - Math.exp(-(c.turnInertia || 30) * (this.shock > 0 ? 0.7 : 1) * dt);
+      this.turnVel += (desired - this.turnVel) * k;
+      this.angle += this.turnVel * dt;
+      // 侧倾跟随角速度而不是逐帧角度差，转向惯性看起来更"重"
+      const bankT = clamp(this.turnVel * (c.bankK || 0.009), -c.bankMax, c.bankMax);
+      this.bank += (bankT - this.bank) * Math.min(1, dt * 8);
+    } else {
+      // 松手滑行：舵回中，船身自然回正
+      this.turnVel *= Math.exp(-dt * 9);
+      this.bank *= Math.exp(-dt * 4);
+    }
+    // 急转减速：舵角越大，船体切水阻力越高（满舵额外掉速，平舵几乎无感）
+    if (this.airborne <= 0 && spd > 36) {
+      const turnK = Math.min(1, Math.abs(this.turnVel) / ((c.turnMax || 9) * (1 + (this.attrTurn || 0))));
+      if (turnK > 0.2) {
+        const brake = Math.exp(-dt * (c.turnBrake || 0.5) * turnK);
+        this.vx *= brake;
+        this.vy *= brake;
+      }
+    }
+
+    // 浪上横摇：横向波梯度 → 船体侧倾；随浪起伏：波高 → 垂直位移
+    const rx = Math.cos(this.angle + Math.PI / 2), ry = Math.sin(this.angle + Math.PI / 2);
+    const latGrad = grad.gx * rx + grad.gy * ry;
+    const rollTarget = clamp(-latGrad * c.rollWaveK, -c.rollMax, c.rollMax) + this.bank;
+    this.roll += (rollTarget - this.roll) * Math.min(1, dt * 5);
+    this.heave = sea.heightAt(this.x, this.y) * 4;
+  }
+
+  render(ctx, cam, time = 0, images = null, rig = null) {
+    const c = CONFIG.ship;
+    const stage = this.stage || 1;
+    const sscale = this.stageScale || 1;
+    const air = this.airLift || 0; // 跳浪腾空高度（影子留在水面）
+    let px = this.x - cam.x, py = this.y - cam.y + this.heave;
+    // 受击横摇：沿来源方向的垂直方向抖动，1→0 衰减；只改绘制坐标
+    if (this.hitShake > 0) {
+      const sway = Math.sin(this.hitShake * Math.PI * 3) * 4.2 * this.hitShake;
+      px += Math.cos((this.hitDir || 0) + Math.PI / 2) * sway;
+      py += Math.sin((this.hitDir || 0) + Math.PI / 2) * sway;
+    }
+    const L = c.hullLength, W = c.hullWidth;
+    const hl = L / 2, hw = W / 2;
+    // 战损表现：血量越低甲板裂纹/拖烟越明显，濒危时轻微侧倾（不参与碰撞）
+    const hpK = clamp((this.hp || 0) / (this.maxHp || 1), 0, 1);
+
+    // 开炮后坐：舷炮齐射时炮口会留下一帧满时长的火光，借它触发船体一顿
+    // （只读表现数据，不向玩法层要事件；双舷同射，所以表现为沿船长后坐而非横移）
+    let kick = this.recoil || 0;
+    const cannon = rig && rig.cannon;
+    if (cannon && cannon.flashes && cannon.flashes.length) {
+      let newest = 0;
+      for (let i = 0; i < cannon.flashes.length; i++) {
+        if (cannon.flashes[i].t > newest) newest = cannon.flashes[i].t;
+      }
+      const mt = CONFIG.cannon.muzzleFlashTime || 0.08;
+      if (newest >= mt - 1e-4 && time - this._recoilAt > 0.05) {
+        kick = 1;
+        this.recoil = 1;
+        this._recoilAt = time;
+      }
+    }
+    const kickK = kick * kick;
+
+    // 分层渲染（路线图 P1「分层船」）：三船型各自一套船体贴图——
+    // 船壳/甲板/炮门/艉楼用 Meowa 成品贴图（更清晰的剪影与明暗），
+    // 帆、索具、桅顶旗、撞角、尾灯仍走矢量层叠加，保留受风/横摇动效。
+    const artHullId = this.shipType === 'ram' ? 'shipRamHull'
+      : this.shipType === 'lantern' ? 'shipLanternHull' : 'shipMainHull';
+    const artHullSrc = this.artShip !== false && images ? images.get(artHullId) : null;
+    const AH = artHullSrc ? L * 1.18 : L;
+    const AW = artHullSrc
+      ? AH * ((artHullSrc.naturalWidth || artHullSrc.width) / (artHullSrc.naturalHeight || artHullSrc.height))
+      : W;
+
+    // 水下投影（体积感；腾空时影子放大变淡）
+    ctx.save();
+    ctx.translate(px + 3, py + 6);
+    ctx.rotate(this.angle + Math.PI / 2);
+    if (sscale !== 1) ctx.scale(sscale, sscale);
+    ctx.globalAlpha = air > 0 ? 0.2 : 0.35;
+    if (air > 0) ctx.scale(1 + air * 0.006, 1 + air * 0.006);
+    ctx.fillStyle = 'rgba(2,6,10,0.9)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, hw * 0.95, hl * 0.92, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(px, py - air);
+    ctx.rotate(this.angle + Math.PI / 2);
+    if (sscale !== 1) ctx.scale(sscale, sscale); // 船体随阶数长大；碰撞半径在 setStage 同步
+    // 后坐 / 加减速：沿船长方向真实后滑 + 船身压缩，再叠一点横摇"扭"一下
+    ctx.translate(0, (kickK * 14 + this.lean * 9) * (air > 0 ? 0.3 : 1));
+    ctx.scale(1, 1 + this.speedNorm * 0.018 - kickK * 0.06);
+    // 停船轻晃：低速时补一点缓慢横摇，静止也不"钉"在水面上
+    const idleRoll = (1 - this.speedNorm) * 0.012 * Math.sin(time * 1.15 + this.x * 0.004);
+    // 濒危侧倾：血量 <18% 时整个船身向一侧微歪（表现层，不参与碰撞）
+    const list = hpK < 0.18 ? (0.18 - hpK) / 0.18 * 0.055 : 0;
+    const rollDraw = this.roll + idleRoll + list + kickK * 0.03;
+    ctx.transform(1, rollDraw, rollDraw * 0.25, 1, 0, 0); // 横摇+侧倾+战损侧歪
+
+    // ── 尾流 V 浪：速度越快拖得越长，补足尾迹颗粒之间的"线"（纯表现，压在海面之上）
+    const wakeK = this.speedNorm || 0;
+    const turnK = Math.min(1, Math.abs(this.turnVel) / (c.turnMax || 18)); // 满舵 0..1
+    if (wakeK > 0.18) {
+      ctx.save();
+      ctx.strokeStyle = '#d8f0f1';
+      ctx.lineWidth = 0.8 + wakeK * 1.2;
+      const len = 14 + wakeK * 34;
+      const outer = this.turnVel > 0 ? 1 : -1;
+      for (const s of [-1, 1]) {
+        // 转向时外侧尾浪更白：把"惯性"画在水面上
+        ctx.globalAlpha = 0.07 + wakeK * 0.15 + (s === outer ? turnK * 0.12 : 0);
+        ctx.beginPath();
+        ctx.moveTo(s * hw * 0.78, hl * 0.72);
+        ctx.quadraticCurveTo(s * hw * (1.25 + wakeK * 0.35), hl * 0.72 + len * 0.55,
+          s * hw * (1.75 + wakeK * 0.55), hl * 0.72 + len);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 船体层：主力帆船用 Meowa 成品贴图，其余船型仍为手绘矢量（路线图 §1 资产分层）
+
+    // ── 船头斜桅（向前伸的细杆，末端收细）；贴图船体已含斜桅，避免重复
+    if (!artHullSrc) {
+      ctx.strokeStyle = '#2a1d10';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(0, -hl * 0.6);
+      ctx.lineTo(0, -hl - 16);
+      ctx.stroke();
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = '#6b4e2c';
+      ctx.beginPath();
+      ctx.moveTo(0, -hl * 0.42);
+      ctx.lineTo(0, -hl - 14);
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+    }
+
+    // ── 船首破浪白沫（速度越快越明显）
+    const spdK = this.speedNorm || 0;
+    if (spdK > 0.08) {
+      ctx.save();
+      ctx.globalAlpha = 0.3 + spdK * 0.5 + (this.riding ? 0.18 : 0);
+      ctx.strokeStyle = '#dff3f4';
+      ctx.lineWidth = 2.2 + (this.riding ? 0.6 : 0);
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(side * hw * 0.3, -hl * 0.92);
+        ctx.quadraticCurveTo(side * hw * 1.2, -hl * 0.58, side * hw * 1.4, -hl * 0.1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (!artHullSrc) {
+    // ── 船壳（尖头梭形）：深木底 + 左侧受光 / 右侧背光
+    this._hullPath(ctx, hl, hw, 1);
+    ctx.fillStyle = '#2b1d11';
+    ctx.fill();
+    ctx.save();
+    this._hullPath(ctx, hl, hw, 1);
+    ctx.clip();
+    const hullGrad = ctx.createLinearGradient(-hw, 0, hw, 0);
+    hullGrad.addColorStop(0, '#6a4a2c');
+    hullGrad.addColorStop(0.42, '#4d3520');
+    hullGrad.addColorStop(1, '#2a1b0e');
+    ctx.fillStyle = hullGrad;
+    ctx.fillRect(-hw, -hl, W, L);
+    ctx.globalAlpha = 0.2;
+    ctx.fillStyle = '#c9a878';
+    ctx.fillRect(-hw, -hl, hw * 0.2, L);
+    ctx.restore();
+    ctx.strokeStyle = '#0d0805';
+    ctx.lineWidth = 2.2;
+    this._hullPath(ctx, hl, hw, 1);
+    ctx.stroke();
+
+    // ── 甲板（木色；板缝沿船长方向，符合俯视读法）
+    this._hullPath(ctx, hl, hw, 0.76);
+    const deckGrad = ctx.createLinearGradient(-hw * 0.7, 0, hw * 0.7, 0);
+    deckGrad.addColorStop(0, '#94714a');
+    deckGrad.addColorStop(0.5, '#7d5c34');
+    deckGrad.addColorStop(1, '#5a4023');
+    ctx.fillStyle = deckGrad;
+    ctx.fill();
+
+    ctx.save();
+    this._hullPath(ctx, hl, hw, 0.76);
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(38,24,10,0.45)';
+    ctx.lineWidth = 0.9;
+    for (let i = -3; i <= 3; i++) {
+      const x = i * hw * 0.21;
+      ctx.beginPath();
+      ctx.moveTo(x, -hl * 0.95);
+      ctx.lineTo(x, hl * 0.95);
+      ctx.stroke();
+    }
+    // 甲板中央龙骨梁
+    ctx.strokeStyle = 'rgba(48,30,12,0.55)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -hl * 0.94);
+    ctx.lineTo(0, hl * 0.94);
+    ctx.stroke();
+    ctx.restore();
+
+    // ── 船舷栏（加厚内沿 + 冷光细边，读得出"船帮"）
+    ctx.strokeStyle = '#3a2614';
+    ctx.lineWidth = 3.2;
+    this._hullPath(ctx, hl, hw, 0.95);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(200,170,120,0.26)';
+    ctx.lineWidth = 1;
+    this._hullPath(ctx, hl, hw, 0.99);
+    ctx.stroke();
+
+    // ── 甲板细节：舱口 / 木桶 / 缆绳盘
+    ctx.fillStyle = '#3d2a17';
+    ctx.fillRect(-hw * 0.28, -hl * 0.02, hw * 0.56, hl * 0.2);
+    ctx.strokeStyle = 'rgba(210,180,130,0.22)';
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(-hw * 0.28, -hl * 0.02, hw * 0.56, hl * 0.2);
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = '#4f3a22';
+      ctx.beginPath();
+      ctx.arc(s * hw * 0.42, -hl * 0.34, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(30,20,10,0.6)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(190,160,110,0.5)';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(hw * 0.34, hl * 0.3, 3.4 - i * 1.1, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // ── 战损裂纹：沿两舷内沿（帆面之外），血量越低越明显
+    if (hpK < 0.6) {
+      const dmg = Math.min(1, (0.6 - hpK) / 0.6);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(26,16,9,0.62)';
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.55 + dmg * 0.4;
+      const cracks = [
+        [-hw * 0.92, -hl * 0.2, -hw * 0.72, -hl * 0.09, -hw * 0.58, -hl * 0.24],
+        [hw * 0.9, hl * 0.14, hw * 0.68, hl * 0.05, hw * 0.52, hl * 0.19],
+      ];
+      for (const p of cracks) {
+        ctx.beginPath();
+        ctx.moveTo(p[0], p[1]);
+        ctx.lineTo(p[2], p[3]);
+        ctx.lineTo(p[4], p[5]);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // ── 艉楼（船尾高台 + 暖光舷窗）
+    ctx.fillStyle = '#241708';
+    ctx.beginPath();
+    ctx.moveTo(-hw * 0.62, hl * 0.44);
+    ctx.lineTo(hw * 0.62, hl * 0.44);
+    ctx.quadraticCurveTo(hw * 0.66, hl * 0.86, 0, hl * 0.92);
+    ctx.quadraticCurveTo(-hw * 0.66, hl * 0.86, -hw * 0.62, hl * 0.44);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#6b4e2c';
+    ctx.beginPath();
+    ctx.moveTo(-hw * 0.5, hl * 0.48);
+    ctx.lineTo(hw * 0.5, hl * 0.48);
+    ctx.quadraticCurveTo(hw * 0.52, hl * 0.8, 0, hl * 0.85);
+    ctx.quadraticCurveTo(-hw * 0.52, hl * 0.8, -hw * 0.5, hl * 0.48);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,206,122,0.85)';
+    for (const wx of [-hw * 0.24, 0, hw * 0.24]) {
+      ctx.fillRect(wx - 1.3, hl * 0.56, 2.6, 3.4);
+    }
+
+    // ── 炮门：随舷炮等级增加排数；炮管外伸，黄铜炮口
+    const bsLv = rig && rig.weapons ? (rig.weapons.broadside || 1) : 1;
+    const rows = bsLv >= 4 ? 3 : bsLv >= 2 ? 2 : 1;
+    const ember = rig && rig.cannon && rig.cannon.evolved;
+    for (let i = 0; i < rows; i++) {
+      const gy = -hl * 0.26 + i * hl * 0.26;
+      for (const side of [-1, 1]) {
+        const bx = side * hw * 0.86;
+        ctx.fillStyle = '#120a05';
+        ctx.fillRect(side > 0 ? bx : bx - 4.4, gy - 2.2, 4.4, 4.4);
+        ctx.fillStyle = '#1d1a16';
+        ctx.fillRect(side > 0 ? bx + 3.6 : bx - 8, gy - 1.5, 4.4, 3);
+        ctx.fillStyle = ember ? '#ffb060' : '#a8894e';
+        ctx.fillRect(side > 0 ? bx + 7.4 : bx - 8.4, gy - 1.6, 1.6, 3.2);
+      }
+    }
+    } else {
+      // 船体层：Meowa 成品贴图（透明底）。
+      // 先垫深色剪影（暗部），再垫一层略偏左上的冷青剪影（轮廓光），
+      // 让船从低饱和海里"立"起来，而不是整屏融成一块。
+      const silDark = _silCanvas(artHullSrc, 'rgba(1,7,9,0.92)');
+      const silRim = _silCanvas(artHullSrc, 'rgba(172,224,212,0.55)');
+      if (silDark) {
+        ctx.save();
+        ctx.globalAlpha = 0.92;
+        ctx.drawImage(silDark, -AW / 2 - 2.6, -AH / 2 - 2.6, AW + 5.2, AH + 5.2);
+        if (silRim) {
+          ctx.globalAlpha = 0.55;
+          ctx.drawImage(silRim, -AW / 2 - 1.3, -AH / 2 - 2.0, AW + 2.6, AH + 2.6);
+        }
+        ctx.restore();
+      }
+      ctx.drawImage(artHullSrc, -AW / 2, -AH / 2, AW, AH);
+    }
+
+    this._drawHullSkin(ctx, artHullSrc ? AH : L, artHullSrc ? AW : W, time);
+    this._drawStageParts(ctx, hl, hw, time);
+
+    // 帆装按阶数长（撞角船不张帆，靠铁甲/撞角认船）：
+    // 第 1 阶只有主桅一面小帆（小舢板）→ 第 2 阶加前帆与索具 → 第 3 阶再上船头三角帆与舵。
+    // 注意：必须画在船体贴图之上，否则帆被不透明船体盖住（此前就画在下面，导致"看不出进化"）。
+    if (this.shipType !== 'ram') {
+    // ── 索具：艏斜桅→前桅→主桅→艉 + 两舷侧支索（让船读起来"有结构"）
+    // 桅位：贴图船体的桅杆落点按贴图比例取；矢量船沿用原比例
+    const mastForeY = artHullSrc ? -AH * 0.154 : -L * 0.2;
+    const mastMainY = artHullSrc ? AH * 0.175 : L * 0.12;
+    const bowTipY = artHullSrc ? -AH * 0.5 + 3 : -hl - 14;
+    const sternY = artHullSrc ? AH * 0.5 - 8 : hl * 0.5;
+
+    // ── 索具：第 2 阶起才有（先"加固"，再"张帆"）；转向时中心索具随惯性轻摆
+    const rigSway = clamp(this.turnVel * 0.12, -2.2, 2.2);
+    if (stage >= 2) {
+    ctx.strokeStyle = 'rgba(26,18,9,0.5)';
+    ctx.lineWidth = 0.9;
+    for (const [y1, y2] of [[bowTipY, mastForeY], [mastForeY, mastMainY], [mastMainY, sternY]]) {
+      ctx.beginPath();
+      ctx.moveTo(0, y1);
+      ctx.quadraticCurveTo(1.4 + rigSway, (y1 + y2) / 2, 0, y2);
+      ctx.stroke();
+    }
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(0, mastForeY);
+      ctx.lineTo(s * hw * 0.8, -hl * 0.26);
+      ctx.moveTo(0, mastMainY);
+      ctx.lineTo(s * hw * 0.84, hl * 0.1);
+      ctx.moveTo(0, mastMainY);
+      ctx.lineTo(s * hw * 0.78, hl * 0.4);
+      ctx.stroke();
+    }
+    }
+
+    // ── 帆与桅杆（前桅小帆 + 主桅大帆 + 船头三角帆）
+    // 顺浪满帆：借浪时帆腹再鼓一档，配 HUD 的「顺浪 +26%」形成因果闭环
+    const billow = Math.min(1.25, 0.4 + this.speedNorm * 0.6 + (this.riding ? 0.22 : 0));
+    const flutter = Math.sin(time * 3.1) * 0.06 * (1 - this.speedNorm);
+
+    // 船头三角帆：第 3 阶才有（船头尖 → 前桅，收窄一些，别把船体盖成白块）
+    if (stage >= 3) {
+    const jibStartY = artHullSrc ? bowTipY + 2 : -hl - 10;
+    const jibEndY = artHullSrc ? mastForeY - 2 : -hl * 0.24;
+    ctx.beginPath();
+    ctx.moveTo(0, jibStartY);
+    ctx.quadraticCurveTo(hw * (0.38 + billow * 0.2), (jibStartY + jibEndY) * 0.55, 0, jibEndY);
+    ctx.closePath();
+    const jibGrad = ctx.createLinearGradient(0, jibStartY, 0, jibEndY);
+    jibGrad.addColorStop(0, '#d3cbb4');
+    jibGrad.addColorStop(1, '#968d74');
+    ctx.fillStyle = jibGrad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(70,58,36,0.4)';
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+    }
+
+    // 帆要"读得出进化"：主帆再放大一档（原来 0.66W×0.2L 太小，远看像甲板花纹）
+    // 灯船是渔船：帆收一档，把辨识度让给船灯与渔网
+    const sailK = this.shipType === 'lantern' ? 0.76 : 1;
+    const torn = hpK < 0.45 ? Math.min(1, (0.45 - hpK) / 0.45) : 0;
+    const foreSailW = (artHullSrc ? W * 0.74 : W * 0.84) * sailK;
+    const mainSailW = (artHullSrc ? W * 0.9 : W * 1.0) * sailK;
+    const foreSailL = (artHullSrc ? L * 0.22 : L * 0.24) * sailK;
+    const mainSailL = (artHullSrc ? L * 0.3 : L * 0.32) * sailK;
+    // 第 1 阶：一面"斜杠小三角帆"，缩到 1/8 屏也一眼是帆船；第 2 阶起换成双面方帆
+    const solo = stage < 2;
+    if (solo) {
+      // 小帆船：帆要压过整条船身，否则远看只是甲板上的一块白斑
+      this._lateenSail(ctx, mastMainY - mainSailL * 0.34, mainSailW * 1.55, mainSailL * 1.85, billow, flutter, time);
+    } else {
+      this._mastSail(ctx, mastForeY, foreSailW, foreSailL, billow, flutter + 0.02, time, 0);  // 前桅
+      this._mastSail(ctx, mastMainY, mainSailW, mainSailL, billow, flutter, time + 1.3, torn);  // 主桅
+    }
+
+    // ── 舵（船尾，第 3 阶成型）
+    if (stage >= 3) {
+    ctx.fillStyle = '#2c1e10';
+    ctx.fillRect(-1.5, hl * 0.8, 3, 6);
+    }
+    }
+
+    // 船型标记最后画：灯船灯晕/渔网、撞角船铁甲要压在帆与构件之上，否则被帆挡住
+    this._drawShipType(ctx, L, W, time);
+    if (rig) this._drawRig(ctx, rig, L, W, time);
+    if (this.stageFlash > 0) this._drawStageFlash(ctx, hl, hw, time);
+
+    // ── 战损：船尾拖烟 / 濒危余烬（只读本船血量，纯表现；裂纹在船帮内侧单独绘制）
+    if (hpK < 0.6) {
+      const dmg = Math.min(1, (0.6 - hpK) / 0.6);
+      ctx.save();
+      // 船尾拖烟：三缕循环上飘，越残越快
+      for (let i = 0; i < 3; i++) {
+        const ph = (time * (0.42 + dmg * 0.25) + i * 0.37) % 1;
+        ctx.globalAlpha = (1 - ph) * (0.18 + dmg * 0.24);
+        ctx.fillStyle = '#2b241f';
+        ctx.beginPath();
+        ctx.arc((i - 1) * hw * 0.16 + Math.sin(time * 1.7 + i * 2) * 2.5,
+          hl * 0.55 + ph * 18, 2.6 + ph * 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // 濒危余烬：两舷帮边跳动的橙色火点
+      if (hpK < 0.22) {
+        for (let i = 0; i < 4; i++) {
+          const side = i % 2 ? 1 : -1;
+          const fl = 0.5 + 0.5 * Math.sin(time * 11 + i * 2.1);
+          ctx.globalAlpha = 0.32 + fl * 0.42;
+          ctx.fillStyle = '#ff8a3c';
+          ctx.beginPath();
+          ctx.arc(side * hw * (0.78 + (i >> 1) * 0.1), hl * (0.16 + (i >> 1) * 0.12),
+            1.5 + fl * 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // 成品船体美术：Meowa 生成的俯视图替换手绘甲板观感（矢量层保留在下方，炮口/帆影仍可叠）
+    const artShip = images && images.get('shipArt');
+    if (artShip && this.artShip !== false && !artHullSrc) {
+      const ah = L * 1.14;
+      const aw = ah * (artShip.naturalWidth || artShip.width) / (artShip.naturalHeight || artShip.height);
+      ctx.drawImage(artShip, -aw / 2, -ah / 2, aw, ah);
+      // 局部提亮：只抬帆面与船首，用普通叠加，不再用 lighter 发光
+      const lit = images.get('shipArtLit');
+      if (lit) {
+        ctx.save();
+        ctx.globalAlpha = 0.35;
+        ctx.drawImage(lit, -aw / 2, -ah / 2, aw, ah);
+        ctx.restore();
+      }
+    }
+
+    // 受击闪红：刚挨打时整船轮廓短促泛红（约 0.2s）
+    if (this.hurt > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.4 * this.hurt;
+      ctx.fillStyle = '#ff5a3c';
+      this._hullPath(ctx, hl, hw, 1);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 开炮后坐：两舷炮位各溅起两小簇白沫，与炮口火光同步（贴船帮外侧，不盖甲板与帆）
+    if (kickK > 0.02) {
+      ctx.save();
+      ctx.fillStyle = '#eaf7f8';
+      ctx.globalAlpha = 0.34 * kickK;
+      for (const s of [-1, 1]) {
+        for (const oy of [-hl * 0.24, hl * 0.1]) {
+          ctx.beginPath();
+          ctx.ellipse(s * hw * 1.06, oy, 4 + kickK * 3, 1.5 + kickK * 1.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // 局内逐阶长出的外挂构件（与船型查看层同源）：第 1 阶只有船体，第 2 阶炮位+撞角，第 3 阶帆索+舵轮+甲板灯
+  _drawStageParts(ctx, hl, hw, time) {
+    const stage = this.stage || 1;
+    if (stage < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // 撞角：船首包铁尖刺 + 中线高光（撞角船自带更长的铁角，这里不再叠一根）
+    if (this.shipType !== 'ram') {
+    ctx.beginPath();
+    ctx.moveTo(0, -hl - 14);
+    ctx.lineTo(-hw * 0.3, -hl * 0.9);
+    ctx.lineTo(hw * 0.3, -hl * 0.9);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(150,168,160,0.95)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(8,14,12,0.9)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(214,236,240,0.6)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(0, -hl - 13);
+    ctx.lineTo(0, -hl * 0.92);
+    ctx.stroke();
+    }
+    // 舷侧炮位：第 2 阶两排、第 3 阶三排，炮管主动探出船帮（与查看层一致的构件语汇）
+    const gunRows = stage >= 3 ? 3 : 2;
+    for (let i = 0; i < gunRows; i++) {
+      const gy = -hl * 0.18 + i * hl * 0.22;
+      for (const side of [-1, 1]) {
+        const bx = side * hw * 0.86;
+        ctx.fillStyle = 'rgba(8,10,9,0.92)';
+        ctx.fillRect(side > 0 ? bx : bx - 5, gy - 2.5, 5, 5);
+        ctx.fillStyle = '#6b5a3e';
+        ctx.fillRect(side > 0 ? bx + 4.5 : bx - 9.5, gy - 1.4, 5, 2.8);
+        ctx.fillStyle = '#d8c7a4';
+        ctx.fillRect(side > 0 ? bx + 9 : bx - 10, gy - 1.1, 1.5, 2.2);
+      }
+    }
+    if (stage >= 3) {
+      // 帆索：从桅心拉向两舷与艉部的支索
+      ctx.strokeStyle = 'rgba(160,178,170,0.55)';
+      ctx.lineWidth = 0.8;
+      const top = { x: 0, y: -hl * 0.2 };
+      for (const p of [
+        { x: -hw * 0.86, y: hl * 0.16 },
+        { x: hw * 0.86, y: hl * 0.16 },
+        { x: -hw * 0.52, y: hl * 0.62 },
+        { x: hw * 0.52, y: hl * 0.62 },
+      ]) {
+        ctx.beginPath();
+        ctx.moveTo(top.x, top.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+      // 舵轮
+      const wy = hl * 0.62, wr = Math.max(3, hw * 0.2);
+      ctx.strokeStyle = 'rgba(216,199,164,0.75)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, wy, wr, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * wr, wy + Math.sin(a) * wr);
+        ctx.lineTo(-Math.cos(a) * wr, wy - Math.sin(a) * wr);
+        ctx.stroke();
+      }
+      // 甲板灯
+      const lx = hw * 0.36, ly = hl * 0.3;
+      const pulse = 0.72 + 0.28 * Math.sin(time * 3.1);
+      ctx.fillStyle = `rgba(216,199,164,${(0.92 * pulse).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(216,199,164,0.28)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 升阶瞬间：船体轮廓 + 新构件位置短促亮起（纯表现，不参与数值）
+  _drawStageFlash(ctx, hl, hw, time) {
+    const k = this.stageFlash;
+    const stage = this.stage || 1;
+    ctx.save();
+    ctx.globalAlpha = 0.14 + 0.4 * k;
+    ctx.strokeStyle = '#ffd98e';
+    ctx.lineWidth = 1.2 + 2.4 * k;
+    this._hullPath(ctx, hl * 1.02, hw * 1.02, 1);
+    ctx.stroke();
+    // 新构件位置补亮：撞角 → 两舷炮位 → 舵轮/甲板灯
+    const dots = [{ x: 0, y: -hl - 4 }];
+    if (stage >= 2) {
+      for (let i = 0; i < 3; i++) {
+        const gy = -hl * 0.18 + i * hl * 0.22;
+        dots.push({ x: hw * 0.9, y: gy }, { x: -hw * 0.9, y: gy });
+      }
+    }
+    if (stage >= 3) {
+      dots.push({ x: 0, y: hl * 0.62 }, { x: hw * 0.36, y: hl * 0.3 });
+    }
+    for (let i = 0; i < dots.length; i++) {
+      const d = dots[i];
+      const p = 0.55 + 0.45 * Math.sin(time * 9 + i);
+      ctx.globalAlpha = k * 0.75 * p;
+      ctx.fillStyle = '#ffe9b0';
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, 1.6 + 1.6 * p, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 船型外观：三船型要"一眼认得出"（缩到拇指大也分得开）
+  //   帆船 = 高桅帆装；撞角船 = 包铁船首 + 长撞角 + 两舷铁甲条；灯船 = 船尾大灯 + 船头小灯 + 两舷渔网
+  // 只做表现，数值在 CONFIG.ships
+  _drawShipType(ctx, L, W, time) {
+    const hl = L / 2, hw = W / 2;
+    const stage = this.stage || 1;
+    if (this.shipType === 'ram') {
+      ctx.save();
+      // 两舷铁甲条：包铁是撞角船的识别符，第 1 阶就有，第 2 阶起加厚
+      const plateK = stage >= 2 ? 1 : 0.68;
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 3; i++) {
+          const y0 = -hl * 0.2 + i * hl * 0.28;
+          ctx.beginPath();
+          ctx.moveTo(side * hw * 0.98, y0);
+          ctx.lineTo(side * hw * 0.58, y0 + hl * 0.04);
+          ctx.lineTo(side * hw * 0.58, y0 + hl * 0.17);
+          ctx.lineTo(side * hw * 0.98, y0 + hl * 0.21);
+          ctx.closePath();
+          ctx.fillStyle = `rgba(42,58,64,${(0.88 * plateK).toFixed(3)})`;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(8,13,16,0.9)';
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(198,220,224,0.5)';
+          for (const ry of [0.07, 0.14]) {
+            ctx.beginPath();
+            ctx.arc(side * hw * 0.86, y0 + hl * ry, 1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      // 船首包铁带（加宽加深：小尺寸下也要"一眼是铁船头"）
+      ctx.fillStyle = '#2b3a40';
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.74, -hl * 0.66);
+      ctx.quadraticCurveTo(0, -hl * 1.04, hw * 0.74, -hl * 0.66);
+      ctx.lineTo(hw * 0.6, -hl * 0.5);
+      ctx.quadraticCurveTo(0, -hl * 0.86, -hw * 0.6, -hl * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(196,220,226,0.5)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.7, -hl * 0.68);
+      ctx.quadraticCurveTo(0, -hl * 1.06, hw * 0.7, -hl * 0.68);
+      ctx.stroke();
+      // 破浪铁角：第 1 阶 hl*0.34，第 2 阶起 hl*0.62（局内成长看得见）
+      const ramLen = stage >= 2 ? hl * 0.62 : hl * 0.36;
+      ctx.beginPath();
+      ctx.moveTo(0, -hl - ramLen);
+      ctx.lineTo(7.2, -hl * 0.72);
+      ctx.lineTo(0, -hl * 0.54);
+      ctx.lineTo(-7.2, -hl * 0.72);
+      ctx.closePath();
+      ctx.fillStyle = '#33454c';
+      ctx.fill();
+      ctx.strokeStyle = '#0b1114';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      // 倒刺：第 2 阶起，撞角读起来更"凶"
+      if (stage >= 2) {
+        ctx.fillStyle = '#2b3a40';
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(side * 6.4, -hl * 0.62);
+          ctx.lineTo(side * 14, -hl * 0.5);
+          ctx.lineTo(side * 5.6, -hl * 0.44);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(8,13,16,0.85)';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      }
+      // 刃口高光 + 铆钉
+      ctx.strokeStyle = 'rgba(214,236,240,0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, -hl - ramLen + 1);
+      ctx.lineTo(0, -hl * 0.57);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(190,214,220,0.55)';
+      for (const p of [[-2.4, -hl * 0.8], [2.4, -hl * 0.8], [0, -hl * 0.9]]) {
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (this.shipType === 'lantern') {
+      ctx.save();
+      const pulse = 0.78 + 0.22 * Math.sin(time * 3.2);
+      // 一盏灯：灯杆 + 外晕 + 灯罩 + 灯芯
+      const lamp = (x, y, k) => {
+        ctx.strokeStyle = '#2a1d10';
+        ctx.lineWidth = 2 * k;
+        ctx.beginPath();
+        ctx.moveTo(x * 0.42, y);
+        ctx.quadraticCurveTo(x, y - 6 * k, x, y - 16 * k);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(255,201,120,${(0.28 * pulse).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x, y - 21 * k, 22 * k, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(255,214,150,${(0.55 * pulse).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x, y - 21 * k, 8 * k, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffeec2';
+        ctx.beginPath();
+        ctx.arc(x, y - 21 * k, 3.4 * k, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#1d1206';
+        ctx.lineWidth = 1.4 * k;
+        ctx.beginPath();
+        ctx.moveTo(x - 4 * k, y - 21 * k);
+        ctx.lineTo(x + 4 * k, y - 21 * k);
+        ctx.stroke();
+      };
+      // 船尾大灯（第 1 阶）
+      lamp(hw * 0.66, hl * 0.5, 1.15);
+      // 船头小灯（第 2 阶）
+      if (stage >= 2) lamp(-hw * 0.6, -hl * 0.32, 0.8);
+      // 两舷渔网（第 3 阶）：三张下垂的网 + 网浮，灯船"捕灯引鱼"的身份
+      if (stage >= 3) {
+        ctx.strokeStyle = 'rgba(196,214,200,0.5)';
+        ctx.lineWidth = 0.9;
+        for (const side of [-1, 1]) {
+          for (let i = 0; i < 3; i++) {
+            const y0 = -hl * 0.48 + i * hl * 0.4;
+            ctx.beginPath();
+            ctx.moveTo(side * hw * 0.9, y0);
+            ctx.quadraticCurveTo(side * hw * 1.2, y0 + hl * 0.18, side * hw * 0.9, y0 + hl * 0.36);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(236,226,196,0.75)';
+            ctx.beginPath();
+            ctx.arc(side * hw * 1.13, y0 + hl * 0.2, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  // 构筑形态（§2 支柱1 "船=主角"）：已获得的武器以部件形式挂在船体上，Build 成型肉眼可见
+  // rig 传入玩家对象（读 weapons 与各武器 evolved）
+  _drawRig(ctx, p, L, W, time) {
+    if (!p || !p.weapons) return;
+    const w = p.weapons;
+    const hl = L / 2, hw = W / 2;
+
+    // 舷侧火炮：Lv2 起船壳两侧露出炮管，Lv3 三排；进化后炮口带余烬光
+    // 第 1 阶胚船不露炮位（成长阶段优先于武器等级的外观）
+    if (w.broadside >= 2 && (this.stage || 1) >= 2) {
+      const rows = w.broadside >= 3 ? 3 : 2;
+      const glow = p.cannon && p.cannon.evolved;
+      for (let i = 0; i < rows; i++) {
+        const gy = L * 0.02 + i * L * 0.13;
+        for (const side of [-1, 1]) {
+          const bx = side > 0 ? hw * 0.78 : -hw * 0.78 - 7;
+          ctx.fillStyle = '#14110c';
+          ctx.fillRect(bx, gy - 1.5, 7, 3);
+          ctx.fillStyle = glow ? '#ffb060' : '#6b5a3e';
+          ctx.fillRect(side > 0 ? bx + 6 : bx, gy - 0.8, 1.8, 1.6);
+        }
+      }
+    }
+
+    // 引雷桅杆：船尾左舷铜杆 + 顶端电光；进化成风暴之心后弧光外溢
+    if (w.lightning > 0) {
+      const evo = p.lightning && p.lightning.evolved;
+      const mx = -hw * 0.55;
+      const my = hl * 0.28;
+      ctx.strokeStyle = evo ? '#ffd88a' : '#b08a4a';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(mx, my);
+      ctx.lineTo(mx, my - 18);
+      ctx.stroke();
+      ctx.fillStyle = evo ? '#fff0c0' : '#d8b978';
+      ctx.beginPath();
+      ctx.arc(mx, my - 19, 2, 0, Math.PI * 2);
+      ctx.fill();
+      if (evo) {
+        ctx.strokeStyle = `rgba(255,220,140,${(0.35 + Math.sin(time * 9) * 0.2).toFixed(2)})`;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(mx, my - 19);
+        ctx.lineTo(mx + 4, my - 25);
+        ctx.lineTo(mx + 1, my - 29);
+        ctx.stroke();
+      }
+    }
+
+    // 路线图 §3 五把新武器的船体构件（Build 成型肉眼可见）
+    if (w.mine > 0) {
+      // 船尾水雷架
+      ctx.fillStyle = '#202a2e';
+      ctx.beginPath();
+      ctx.arc(0, hl * 0.82, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0a1014';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 3; i++) {
+        const a = i / 3 * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 3, hl * 0.82 + Math.sin(a) * 3);
+        ctx.lineTo(Math.cos(a) * 5.4, hl * 0.82 + Math.sin(a) * 5.4);
+        ctx.stroke();
+      }
+      if (p.mine && p.mine.evolved) {
+        ctx.fillStyle = '#ff9a6a';
+        ctx.beginPath();
+        ctx.arc(0, hl * 0.82, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (w.beacon > 0) {
+      // 船头灯室
+      ctx.fillStyle = p.beacon && p.beacon.evolved ? '#ffe9b0' : '#d8b978';
+      ctx.beginPath();
+      ctx.arc(0, -hl * 0.66, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,232,168,0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, -hl * 0.66, 5.4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (w.ballista > 0) {
+      // 船头弩架
+      ctx.strokeStyle = p.ballista && p.ballista.evolved ? '#e6ddc2' : '#5f5a48';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-6, -hl * 0.86);
+      ctx.lineTo(6, -hl * 0.86);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -hl * 0.7);
+      ctx.lineTo(0, -hl * 0.99);
+      ctx.stroke();
+    }
+    if (w.whalesong > 0) {
+      // 船首鲸骨号角
+      ctx.strokeStyle = p.whalesong && p.whalesong.evolved ? '#d8f0ff' : '#b8c8c0';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, -hl * 0.76, 4, Math.PI * 0.2, Math.PI * 1.3);
+      ctx.stroke();
+    }
+    // 照明灯笼：船尾挂灯 + 暖光；进化成深渊诱灯后转青白大光晕
+    if (w.lantern > 0) {
+      const evo = p.lantern && p.lantern.evolved;
+      const lx = hw * 0.5, ly = hl * 0.4;
+      ctx.strokeStyle = '#2a2014';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly - 10);
+      ctx.lineTo(lx, ly - 4);
+      ctx.stroke();
+      ctx.fillStyle = evo ? '#bfeee2' : '#ffcf7a';
+      ctx.beginPath();
+      ctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = evo ? 0.22 : 0.16;
+      ctx.beginPath();
+      ctx.arc(lx, ly, evo ? 14 : 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // 横帆（俯视：横桁横在船宽方向，帆腹向船尾鼓起 + 拼缝 + 受光弧带）
+  // 小三角帆（第 1 阶）：一根桅 + 一片斜杠三角帆 + 顶旗。
+  // 1/8 屏高时方帆容易糊成"白补丁"，三角剪影在最小尺寸下仍读得出"这是帆船"。
+  _lateenSail(ctx, my, sailW, sailLen, billow, flutter, t) {
+    const w = sailW / 2;
+    const l = sailLen;
+    const belly = l * (0.18 + billow * 0.22) + flutter * l * 0.5;
+    ctx.save();
+    // 帆影
+    ctx.globalAlpha = 0.18;
+    ctx.fillStyle = '#03100f';
+    ctx.beginPath();
+    ctx.moveTo(0, my + 2);
+    ctx.quadraticCurveTo(w * 0.9, my + l * 0.55, 0, my + l + 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    // 帆面：桅(0,my) → 帆角(w*0.86, my+l*0.3) → 帆脚(0, my+l)
+    ctx.beginPath();
+    ctx.moveTo(0, my);
+    ctx.quadraticCurveTo(w * 0.46, my + l * 0.42, 0, my + l);
+    ctx.quadraticCurveTo(w * 0.9, my + l * 0.5 + belly * 0.3, w * 0.86, my + l * 0.3);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(0, my, w * 0.6, my + l);
+    g.addColorStop(0, '#f4eedb');
+    g.addColorStop(0.55, '#ddd4b8');
+    g.addColorStop(1, '#a89d82');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(44,32,16,0.8)';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    // 桅杆 + 斜杠
+    ctx.strokeStyle = '#2a1c0e';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, my - 3);
+    ctx.lineTo(0, my + l + 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(58,40,18,0.8)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(0, my + 1);
+    ctx.lineTo(w * 0.72, my + l * 0.26);
+    ctx.stroke();
+    // 顶旗：一点红，远看也能认出"有帆"
+    const fl = Math.sin(t * 5) * 0.5;
+    ctx.fillStyle = 'rgba(198,86,58,0.9)';
+    ctx.beginPath();
+    ctx.moveTo(0, my - 3);
+    ctx.lineTo(w * 0.3 + fl, my - 1.5);
+    ctx.lineTo(0, my + 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _mastSail(ctx, my, sailW, sailLen, billow, flutter, flagT, torn = 0) {
+    const sw = sailW / 2;
+    const belly = sailLen * (0.16 + billow * 0.2) + flutter * sailLen * 0.6;
+    // 俯视方帆：上缘贴横桁，下缘略收，向船尾鼓出；收掉大椭圆高光，避免在亮船体上读成"蛋"
+    const sailPath = () => {
+      ctx.beginPath();
+      ctx.moveTo(-sw, my);
+      ctx.quadraticCurveTo(-sw * 0.99, my + sailLen * 0.5, -sw * 0.9, my + sailLen * 0.86);
+      ctx.quadraticCurveTo(0, my + sailLen * 0.86 + belly, sw * 0.9, my + sailLen * 0.86);
+      ctx.quadraticCurveTo(sw * 0.99, my + sailLen * 0.5, sw, my);
+      ctx.closePath();
+    };
+
+    // 帆在甲板上的投影（沿船尾方向偏移，读得出帆是"立"在桅上的）
+    ctx.save();
+    ctx.globalAlpha = 0.2;
+    ctx.fillStyle = '#03100f';
+    ctx.beginPath();
+    ctx.moveTo(-sw * 0.98, my + sailLen * 0.1);
+    ctx.quadraticCurveTo(0, my + sailLen * 0.98 + belly, sw * 0.98, my + sailLen * 0.1);
+    ctx.quadraticCurveTo(0, my + sailLen * 0.55, -sw * 0.98, my + sailLen * 0.1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 帆面
+    sailPath();
+    const sg = ctx.createLinearGradient(0, my, 0, my + sailLen + belly);
+    sg.addColorStop(0, '#e3dbc6');
+    sg.addColorStop(0.42, '#cdc3a8');
+    sg.addColorStop(1, '#9a9078');
+    ctx.fillStyle = sg;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(52,40,22,0.62)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 帆布拼缝 + 上缘受光带（裁剪在帆面内）
+    ctx.save();
+    sailPath();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(112,98,72,0.32)';
+    ctx.lineWidth = 0.8;
+    for (let i = -2; i <= 2; i++) {
+      const x = i * sw * 0.4;
+      ctx.beginPath();
+      ctx.moveTo(x, my);
+      ctx.quadraticCurveTo(x * 1.02, my + sailLen * 0.5, x * 1.08, my + sailLen * 0.96);
+      ctx.stroke();
+    }
+    const lg = ctx.createLinearGradient(0, my, 0, my + sailLen * 0.62);
+    lg.addColorStop(0, 'rgba(250,244,222,0.42)');
+    lg.addColorStop(1, 'rgba(250,244,222,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(-sw, my, sw * 2, sailLen * 0.62);
+    ctx.restore();
+
+    // 战损破口：主帆被撕开一角，透出暗底；破口随血量扩大
+    if (torn > 0) {
+      ctx.save();
+      sailPath();
+      ctx.clip();
+      const ty = my + sailLen * 0.46;
+      ctx.fillStyle = 'rgba(16,12,8,0.85)';
+      ctx.beginPath();
+      ctx.moveTo(-sw * 0.62, ty);
+      ctx.lineTo(-sw * 0.16, ty + sailLen * (0.1 + torn * 0.12));
+      ctx.lineTo(-sw * 0.34, ty + sailLen * (0.26 + torn * 0.28));
+      ctx.lineTo(-sw * 0.6, ty + sailLen * (0.18 + torn * 0.16));
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(232,222,196,0.4)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 横桁（受光金木色）
+    ctx.strokeStyle = '#241809';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-sw * 1.06, my);
+    ctx.lineTo(sw * 1.06, my);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(214,180,120,0.65)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-sw * 1.04, my - 0.9);
+    ctx.lineTo(sw * 1.04, my - 0.9);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+
+    // 桅杆（俯视是圆截面）
+    ctx.fillStyle = '#1d1206';
+    ctx.beginPath();
+    ctx.arc(0, my, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#5a4023';
+    ctx.beginPath();
+    ctx.arc(-0.7, my - 0.7, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 桅顶旗（飘动）
+    const wave = Math.sin(flagT * 5) * 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, my - 3);
+    ctx.quadraticCurveTo(5, my - 6.4, 8.4, my - 2.4 + wave * 0.5);
+    ctx.quadraticCurveTo(4.6, my - 1 + wave * 0.3, 0, my - 1);
+    ctx.closePath();
+    ctx.fillStyle = '#a03a30';
+    ctx.fill();
+  }
+
+  // 船体外观形态：涂装描边 + 桅顶旗 + 船尾灯（只做可见装饰，不参与数值）
+  _drawHullSkin(ctx, L, W, time) {
+    const skins = CONFIG.ship.skins || [];
+    const skin = skins[Math.max(0, Math.min(skins.length - 1, this.skinId | 0))];
+    if (!skin || !skin.glow) return;
+    const hl = L / 2, hw = W / 2;
+    const pulse = 0.5 + 0.5 * Math.sin(time * 2.1 + this.x * 0.01);
+    ctx.save();
+    // 船舷描色（sprites 造型下也读得出来：外沿一圈发光）
+    ctx.strokeStyle = skin.trim;
+    ctx.globalAlpha = 0.42;
+    ctx.lineWidth = 1.6;
+    this._hullPath(ctx, hl * 0.99, hw * 0.99, 0.94);
+    ctx.stroke();
+    ctx.globalAlpha = skin.glow * (0.55 + 0.45 * pulse);
+    ctx.lineWidth = 4;
+    this._hullPath(ctx, hl * 0.99, hw * 0.99, 0.94);
+    ctx.stroke();
+    // 桅顶旗：涂装色，随风摆动
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = skin.trim;
+    const wave = Math.sin(time * 5) * 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -hl * 0.2);
+    ctx.lineTo(8, -hl * 0.2 + 2 + wave * 0.4);
+    ctx.lineTo(0, -hl * 0.2 + 5);
+    ctx.closePath();
+    ctx.fill();
+    // 船尾灯
+    ctx.globalAlpha = 0.3 + 0.35 * pulse;
+    ctx.fillStyle = skin.trim;
+    ctx.beginPath();
+    ctx.arc(0, hl * 0.62, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 船体轮廓（scale 内缩比例）
+  _hullPath(ctx, hl, hw, k) {
+    const l = hl * k, w = hw * k;
+    ctx.beginPath();
+    ctx.moveTo(0, -l);
+    ctx.bezierCurveTo(w * 0.9, -l * 0.52, w, -l * 0.1, w * 0.86, l * 0.42);
+    ctx.quadraticCurveTo(w * 0.72, l * 0.86, 0, l * 0.9);
+    ctx.quadraticCurveTo(-w * 0.72, l * 0.86, -w * 0.86, l * 0.42);
+    ctx.bezierCurveTo(-w, -l * 0.1, -w * 0.9, -l * 0.52, 0, -l);
+    ctx.closePath();
+  }
+}
+
+function lerpAngle(a, b, t) {
+  let d = b - a;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  return a + d * t;
+}
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }

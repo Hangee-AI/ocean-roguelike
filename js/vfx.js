@@ -1,0 +1,989 @@
+// 战斗特效层（表现层，不参与任何伤害/命中结算）
+// 设计原则：只用形体与物理——水、泡沫、木屑、鳞片、血雾、烟、气泡、油污、船体碎片。
+// 不使用发光粒子、光点、光晕、光圈、bloom、全屏闪白或色脉冲；同屏全部 source-over 绘制。
+// 性能：所有对象固定容量环形覆写；按 low/mid/high 降级粒子数量与上限。
+
+const K_DROP = 0;   // 水珠：带一条弯水线，靠重力画出弧线
+const K_FOAM = 1;   // 泡沫碎屑：贴水面的白色不规则小块
+const K_WOOD = 2;   // 木板：长条、翻滚、有木纹
+const K_SCALE = 3;  // 鱼鳞：弯月薄片，受击时翻飞
+const K_MIST = 4;   // 血雾：暗红雾团，短促弥漫
+const K_SMOKE = 5;  // 烟团：炮口/残骸的黑灰烟，缓慢散开
+const K_BUBBLE = 6; // 气泡：上浮的环形泡
+const K_OIL = 7;    // 油污：深色漂在水面的油膜
+const K_HULL = 8;   // 船体碎片：整块深色船壳，下沉侧翻
+const K_CHUNK = 9;  // 碎屑：小多边形木/壳碎块
+
+const R_FOAM = 0;   // 泡沫环：贴水面扩散，虚线状
+const R_WAVE = 1;   // 水面位移环：暗色凹陷 + 白色浪冠
+const R_WALL = 2;   // 泡沫墙：大招/冲击波推起的厚泡沫带
+
+// 武器家族只保留"碎屑材质/水色"，不再用颜色爆点区分
+const FAM = {
+  default: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#6b4a28', scale: '#cfe4e8' },
+  cannon: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#7a552e', scale: '#c8dde2' },
+  fire: { water: '#e8f6f4', foam: '#eadfd0', wood: '#3e2c18', scale: '#d8c8b8' },
+  beacon: { water: '#e8f6f4', foam: '#e8e4d4', wood: '#6a5a3a', scale: '#d8d0b8' },
+  ram: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#5c4428', scale: '#c8dde2' },
+  lightning: { water: '#dff2f6', foam: '#dceef2', wood: '#4a3a24', scale: '#c0dde6' },
+  electric: { water: '#dff2f6', foam: '#dceef2', wood: '#4a3a24', scale: '#c0dde6' },
+  harpoon: { water: '#e8f6f4', foam: '#e8e4d4', wood: '#6b5230', scale: '#d8d0b8' },
+  anchor: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#5c4a36', scale: '#c8d8de' },
+  frost: { water: '#e8f6f4', foam: '#eef4f4', wood: '#5a4a34', scale: '#d8e8f0' },
+  sonic: { water: '#e8f6f4', foam: '#e4f0f0', wood: '#4c3c28', scale: '#d0dce4' },
+  dolphin: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#4c3c28', scale: '#c8dde2' },
+  tentacle: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#4a3a24', scale: '#c8dde2' },
+  vortex: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#4a3a24', scale: '#c8dde6' },
+  mine: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#3e2c18', scale: '#c8dde2' },
+  poison: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#3e2c18', scale: '#c8dde2' },
+  storm: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#4a3a24', scale: '#c8dde2' },
+  charge: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#5c4428', scale: '#c8dde2' },
+  boss: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#3a2814', scale: '#c8dde2' },
+};
+const WOOD_SRC = { cannon: 1, harpoon: 1, ballista: 1, ram: 1, anchor: 1, mine: 1, boss: 1 };
+
+function nowMs() {
+  return typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+}
+
+export class Vfx {
+  constructor() {
+    // 粒子固定容量：环形覆写，溢出覆盖最旧的，绝不扩容
+    this.parts = new Array(720);
+    for (let i = 0; i < this.parts.length; i++) {
+      this.parts[i] = {
+        t: 0, kind: 0, x: 0, y: 0, px: 0, py: 0, bx: 0, by: 0, vx: 0, vy: 0,
+        max: 1, size: 1, size2: 1, col: '#fff', drag: 0.9, grav: 0,
+        rot: 0, rotv: 0, seed: 0, arc: 0,
+      };
+    }
+    this.pi = 0;
+    // 水面环：泡沫 / 位移 / 泡沫墙
+    this.rings = new Array(72);
+    for (let i = 0; i < this.rings.length; i++) {
+      this.rings[i] = { t: 0, x: 0, y: 0, max: 1, r0: 0, r1: 0, w: 2, a: 0.5, kind: R_FOAM, seed: 0, yk: 0.46 };
+    }
+    this.ri = 0;
+    this.lastRenderMs = 0;
+    this.active = 0;
+    this._ringLive = 0;
+    // 帧预算降级
+    this.quality = 2;      // 0 低 / 1 中 / 2 高
+    this.qMul = 1;
+    this.cap = 720;
+    this.autoQuality = true;
+    this._live = 0;
+    this._emaMs = 16.7;
+    this._lastTick = 0;
+    this._slowMs = 0;
+    this._fastMs = 0;
+    this._frameKills = 0;   // 当前帧已播完整击杀演出的数量（怪海清屏时只给前几只完整演出）
+    this.adapt = { downgrades: 0, upgrades: 0 };
+    // 像素特效层（pixelfx）。由 game.js 注入；未注入时全部静默跳过
+    this.fx = null;
+  }
+
+  attachFx(layer) {
+    this.fx = layer || null;
+    if (this.fx && this.fx.setQuality) this.fx.setQuality(this.quality);
+  }
+
+  // 像素特效只在需要"形体回执"的时刻出现；播放数量由 FxLayer 按档位与间隔限流
+  _pfx(id, x, y, o) {
+    if (this.fx) this.fx.spawn(id, x, y, o);
+  }
+
+  setQuality(q) {
+    q = Math.max(0, Math.min(2, q | 0));
+    if (q === this.quality) return;
+    this.quality = q;
+    this.qMul = q === 2 ? 1 : q === 1 ? 0.7 : 0.45;
+    this.cap = q === 2 ? 720 : q === 1 ? 440 : 260;
+    if (this.fx && this.fx.setQuality) this.fx.setQuality(q);
+  }
+
+  _n(base) {
+    if (base <= 0) return 0;
+    return Math.max(1, Math.round(base * this.qMul));
+  }
+
+  clear() {
+    for (const p of this.parts) p.t = 0;
+    for (const r of this.rings) r.t = 0;
+    this.active = 0;
+    this._live = 0;
+    this._ringLive = 0;
+  }
+
+  _part() {
+    if (this._live >= this.cap) return null;
+    const p = this.parts[this.pi];
+    this.pi = (this.pi + 1) % this.parts.length;
+    if (p.t <= 0) this._live++;
+    return p;
+  }
+
+  _ring(x, y, r0, r1, life, kind, w, alpha, seed) {
+    const r = this.rings[this.ri];
+    this.ri = (this.ri + 1) % this.rings.length;
+    r.t = life; r.max = life; r.x = x; r.y = y;
+    r.r0 = r0; r.r1 = r1; r.w = w || 1.5; r.a = alpha == null ? 0.4 : alpha;
+    r.kind = kind == null ? R_FOAM : kind;
+    r.seed = seed == null ? Math.random() * 9 : seed;
+    r.yk = r.kind === R_WALL ? 0.52 : 0.46;
+    return r;
+  }
+
+  // ── 基础粒子 ────────────────────────────────────────────────────────────
+  _drop(x, y, a, speed, life, size, col, grav = 200, arc = 0) {
+    const p = this._part();
+    if (!p) return null;
+    p.kind = K_DROP;
+    p.x = x; p.y = y; p.px = x; p.py = y; p.bx = x; p.by = y;
+    p.vx = Math.cos(a) * speed; p.vy = Math.sin(a) * speed;
+    p.t = life; p.max = life; p.size = size; p.size2 = size;
+    p.col = col; p.drag = 0.86; p.grav = grav; p.arc = arc;
+    p.rot = 0; p.rotv = 0; p.seed = Math.random() * 9;
+    return p;
+  }
+
+  _foam(x, y, a, speed, life, size, col) {
+    const p = this._part();
+    if (!p) return null;
+    p.kind = K_FOAM;
+    p.x = x; p.y = y; p.px = x; p.py = y;
+    p.vx = Math.cos(a) * speed; p.vy = Math.sin(a) * speed;
+    p.t = life; p.max = life; p.size = size; p.size2 = size;
+    p.col = col; p.drag = 0.8; p.grav = -4;
+    p.rot = Math.random() * Math.PI * 2; p.rotv = (Math.random() - 0.5) * 2;
+    p.seed = Math.random() * 9;
+    return p;
+  }
+
+  _wood(x, y, a, speed, life, len, wid, col) {
+    const p = this._part();
+    if (!p) return null;
+    p.kind = K_WOOD;
+    p.x = x; p.y = y; p.px = x; p.py = y;
+    p.vx = Math.cos(a) * speed; p.vy = Math.sin(a) * speed;
+    p.t = life; p.max = life; p.size = len; p.size2 = wid;
+    p.col = col; p.drag = 0.9; p.grav = 210;
+    p.rot = Math.random() * Math.PI * 2; p.rotv = (Math.random() - 0.5) * 16;
+    p.seed = Math.random() * 9;
+    return p;
+  }
+
+  _chunk(x, y, a, speed, life, size, col) {
+    const p = this._part();
+    if (!p) return null;
+    p.kind = K_CHUNK;
+    p.x = x; p.y = y; p.px = x; p.py = y;
+    p.vx = Math.cos(a) * speed; p.vy = Math.sin(a) * speed;
+    p.t = life; p.max = life; p.size = size; p.size2 = size * (0.6 + Math.random() * 0.6);
+    p.col = col; p.drag = 0.88; p.grav = 230;
+    p.rot = Math.random() * Math.PI * 2; p.rotv = (Math.random() - 0.5) * 18;
+    p.seed = Math.random() * 9;
+    return p;
+  }
+
+  _scale(x, y, a, speed, life, size, col) {
+    const p = this._part();
+    if (!p) return null;
+    p.kind = K_SCALE;
+    p.x = x; p.y = y; p.px = x; p.py = y;
+    p.vx = Math.cos(a) * speed; p.vy = Math.sin(a) * speed;
+    p.t = life; p.max = life; p.size = size; p.size2 = size * 0.55;
+    p.col = col; p.drag = 0.86; p.grav = 140;
+    p.rot = Math.random() * Math.PI * 2; p.rotv = (Math.random() - 0.5) * 20;
+    p.seed = Math.random() * 9;
+    return p;
+  }
+
+  _mist(x, y, a, speed, life, size, col) {
+    const p = this._part();
+    if (!p) return null;
+    p.kind = K_MIST;
+    p.x = x; p.y = y; p.px = x; p.py = y;
+    p.vx = Math.cos(a) * speed; p.vy = Math.sin(a) * speed;
+    p.t = life; p.max = life; p.size = size; p.size2 = size * 2.4;
+    p.col = col; p.drag = 0.62; p.grav = -8;
+    p.rot = 0; p.rotv = 0; p.seed = Math.random() * 9;
+    return p;
+  }
+
+  _smoke(x, y, a, speed, life, size, col) {
+    const p = this._part();
+    if (!p) return null;
+    p.kind = K_SMOKE;
+    p.x = x; p.y = y; p.px = x; p.py = y;
+    p.vx = Math.cos(a) * speed; p.vy = Math.sin(a) * speed;
+    p.t = life; p.max = life; p.size = size; p.size2 = size;
+    p.col = col; p.drag = 0.72; p.grav = -6;
+    p.rot = 0; p.rotv = 0; p.seed = Math.random() * 9;
+    return p;
+  }
+
+  _bubble(x, y, r, life, col) {
+    const p = this._part();
+    if (!p) return null;
+    p.kind = K_BUBBLE;
+    p.x = x; p.y = y; p.px = x; p.py = y;
+    p.vx = (Math.random() - 0.5) * 14;
+    p.vy = -18 - Math.random() * 30;
+    p.t = life; p.max = life; p.size = r; p.size2 = r;
+    p.col = col || '#d8f6f2'; p.drag = 0.92; p.grav = 0;
+    p.rot = 0; p.rotv = 0; p.seed = Math.random() * 9;
+    return p;
+  }
+
+  _oil(x, y, r, life) {
+    const p = this._part();
+    if (!p) return null;
+    p.kind = K_OIL;
+    p.x = x; p.y = y; p.px = x; p.py = y;
+    p.vx = (Math.random() - 0.5) * 8;
+    p.vy = (Math.random() - 0.5) * 6;
+    p.t = life; p.max = life; p.size = r; p.size2 = r * 0.55;
+    p.col = Math.random() < 0.5 ? '#12100e' : '#1a1813';
+    p.drag = 1; p.grav = 0;
+    p.rot = Math.random() * Math.PI * 2; p.rotv = (Math.random() - 0.5) * 0.3;
+    p.seed = Math.random() * 9;
+    return p;
+  }
+
+  _hull(x, y, ang, life, len, wid, col) {
+    const p = this._part();
+    if (!p) return null;
+    p.kind = K_HULL;
+    p.x = x; p.y = y; p.px = x; p.py = y;
+    p.vx = (Math.random() - 0.5) * 10;
+    p.vy = 6 + Math.random() * 8;
+    p.t = life; p.max = life; p.size = len; p.size2 = wid;
+    p.col = col; p.drag = 1; p.grav = 0;
+    p.rot = ang + (Math.random() - 0.5) * 0.6;
+    p.rotv = (Math.random() - 0.5) * 0.5;
+    p.seed = Math.random() * 9;
+    return p;
+  }
+
+  // ── 水面环 ──────────────────────────────────────────────────────────────
+  splash(x, y, scale = 1, angle = null) {
+    const sc = Math.max(0.3, scale);
+    const base = angle == null ? -Math.PI / 2 : angle;
+    this._ring(x, y, 3 * sc, 30 * sc, 0.4, R_FOAM, 1.9 * sc, 0.62, Math.random() * 9);
+    this._ring(x, y, 7 * sc, 52 * sc, 0.58, R_WAVE, 1.4 * sc, 0.36, Math.random() * 9);
+    // 像素泡沫环：只在真正的落水/重击出现，轻击留给矢量泡沫，避免刷屏
+    if (sc >= 0.8) {
+      this._pfx('ripples', x, y, {
+        world: 0.85 + Math.min(1.1, sc * 0.55),
+        life: 1.0 + Math.min(0.5, sc * 0.25),
+      });
+    }
+    // 像素水花：重落水才挂整张浪冠/水柱，普通命中仍以矢量水线为主
+    if (sc >= 1.1) {
+      this._pfx('splash', x, y, {
+        world: Math.min(1.9, 0.8 + sc * 0.35),
+        life: 1.5,
+      });
+    }
+    const n = this.quality === 0 ? 4 : this._n(9 + Math.round(5 * sc));
+    for (let i = 0; i < n; i++) {
+      // 更宽的随机扇形 + 出生点散开，形成一点随机扩散，而不是整齐的伞骨
+      const a = base + (Math.random() - 0.5) * 3.0;
+      const sp = (110 + Math.random() * 240) * sc * (0.65 + Math.random() * 0.7);
+      const ja = Math.random() * Math.PI * 2;
+      const jd = (6 + Math.random() * 14) * Math.max(0.5, sc);
+      this._drop(x + Math.cos(ja) * jd, y + Math.sin(ja) * jd * 0.7, a, sp,
+        0.3 + Math.random() * 0.36, 0.8 + Math.random() * 1.0 * Math.max(0.5, sc),
+        i % 3 === 0 ? '#ffffff' : '#d8eeec', 190, 1);
+    }
+    if (this.quality > 0) {
+      const fn = this._n(2 + Math.round(2 * sc));
+      for (let i = 0; i < fn; i++) {
+        const a = base + (Math.random() - 0.5) * 2.6;
+        this._foam(x + Math.cos(a) * (6 + Math.random() * 18 * sc),
+          y + Math.sin(a) * (4 + Math.random() * 10 * sc),
+          a, 18 + Math.random() * 26, 0.42 + Math.random() * 0.3,
+          1.2 + Math.random() * 2.2 * sc, '#e4f3ef');
+      }
+    }
+  }
+
+  blood(x, y, angle, scale = 1) {
+    const sc = Math.max(0.3, scale);
+    const a0 = angle == null ? -Math.PI / 2 : angle;
+    const n = this.quality === 0 ? 1 : this._n(2 + Math.round(1.6 * sc));
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (Math.random() - 0.5) * 1.9;
+      this._mist(x, y, a, (18 + Math.random() * 40) * sc, 0.3 + Math.random() * 0.26,
+        (2.4 + Math.random() * 2.0) * sc, i % 2 ? '#5c161e' : '#7a1e28');
+    }
+    if (this.quality > 0) {
+      const dn = this._n(1 + Math.round(2 * sc));
+      for (let i = 0; i < dn; i++) {
+        const a = a0 + (Math.random() - 0.5) * 2.1;
+        this._drop(x, y, a, (54 + Math.random() * 80) * sc, 0.18 + Math.random() * 0.12,
+          1.0 + Math.random() * 0.7, '#8a2230', 260);
+      }
+    }
+  }
+
+  wood(x, y, angle, scale = 1) {
+    const sc = Math.max(0.4, scale);
+    const a0 = angle == null ? -Math.PI / 2 : angle;
+    const n = this.quality === 0 ? 3 : this._n(6 + Math.round(4 * sc));
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (Math.random() - 0.5) * 2.8;
+      const col = i % 3 === 0 ? '#8a6238' : i % 3 === 1 ? '#6a4a2a' : '#4a3218';
+      this._wood(x, y, a, (90 + Math.random() * 170) * sc, 0.45 + Math.random() * 0.4,
+        (3 + Math.random() * 5) * sc, (1.2 + Math.random() * 1.4) * sc, col);
+    }
+    const cn = this.quality === 0 ? 1 : this._n(2 + Math.round(2 * sc));
+    for (let i = 0; i < cn; i++) {
+      const a = a0 + (Math.random() - 0.5) * 2.4;
+      this._chunk(x, y, a, (70 + Math.random() * 130) * sc, 0.35 + Math.random() * 0.3,
+        (1.6 + Math.random() * 2.4) * sc, i % 2 ? '#5a3e20' : '#3a2814');
+    }
+    const sn = this.quality === 0 ? 0 : this._n(1 + Math.round(sc));
+    for (let i = 0; i < sn; i++) {
+      this._smoke(x, y, a0 + (Math.random() - 0.5) * 2.2, 20 + Math.random() * 36,
+        0.5 + Math.random() * 0.35, 4 + Math.random() * 4, '#6e6458');
+    }
+  }
+
+  // 船体被击中：水花 + 木屑 + 泡沫，方向由攻击方向给出
+  shipImpact(x, y, angle, scale = 1) {
+    const a0 = angle == null ? -Math.PI / 2 : angle;
+    this.splash(x, y, scale * 0.95, a0);
+    this.wood(x, y, a0, scale);
+    this._pfx('hitSpark', x, y, { angle: a0, world: Math.max(0.8, Math.min(1.5, scale)) });
+    const n = this.quality === 0 ? 2 : this._n(3 + Math.round(scale));
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (Math.random() - 0.5) * 2.0;
+      this._chunk(x, y, a, 90 + Math.random() * 120, 0.3 + Math.random() * 0.22,
+        1.2 + Math.random() * 1.8, '#2e2012');
+    }
+  }
+
+  // 沉船：船体解体成可见碎片、气泡串上浮、油污与木板漂浮
+  sink(x, y, angle = 0, scale = 1) {
+    const sc = Math.max(0.6, scale);
+    this.splash(x, y, 1.8 * sc, angle);
+    // 沉船：大的泡沫环外再补一层像素涟漪与残骸烟，读成"整艘船沉下去"
+    this._pfx('ripples', x, y, { world: 1.5 * Math.min(1.6, sc), life: 1.7 });
+    this._pfx('smoke', x, y - 10, { world: 1.0 * Math.min(1.4, sc), life: 2.2 });
+    this._ring(x, y, 10 * sc, 92 * sc, 0.95, R_WAVE, 2.2, 0.32, Math.random() * 9);
+    this._ring(x, y, 16 * sc, 118 * sc, 1.15, R_FOAM, 1.8, 0.26, Math.random() * 9);
+    // 船壳断片：三块不同角度、不同大小，缓慢下沉侧翻
+    for (let i = 0; i < 3; i++) {
+      const a = angle + (i - 1) * 0.7 + (Math.random() - 0.5) * 0.4;
+      const d = (10 + Math.random() * 22) * sc;
+      this._hull(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7, a,
+        1.8 + Math.random() * 0.6, (28 + Math.random() * 24) * sc, (10 + Math.random() * 8) * sc,
+        i === 1 ? '#1e130c' : '#2a1a10');
+    }
+    this.wood(x, y, angle + Math.PI, 1.35 * sc);
+    // 油污：几片深色油膜从船心向外漂，带一点哑光油膜反光
+    const on = this.quality === 0 ? 3 : this._n(5 + Math.round(2 * sc));
+    for (let i = 0; i < on; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const d = Math.random() * 50 * sc;
+      this._oil(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7,
+        (11 + Math.random() * 18) * sc, 1.8 + Math.random() * 1.2);
+    }
+    // 气泡串：从船心持续上浮
+    const bn = this.quality === 0 ? 7 : this._n(16 + Math.round(8 * sc));
+    for (let i = 0; i < bn; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const d = Math.random() * 40 * sc;
+      this._bubble(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7,
+        1.4 + Math.random() * 4 * sc, 0.8 + Math.random() * 1.0);
+    }
+    // 少量漂浮碎屑
+    const cn = this.quality === 0 ? 2 : this._n(5 + Math.round(3 * sc));
+    for (let i = 0; i < cn; i++) {
+      const a = Math.random() * Math.PI * 2;
+      this._chunk(x + Math.cos(a) * Math.random() * 30 * sc, y + Math.sin(a) * Math.random() * 24 * sc,
+        a, 30 + Math.random() * 60, 0.9 + Math.random() * 0.8,
+        1.4 + Math.random() * 2.2, i % 2 ? '#3e2a16' : '#5a3e20');
+    }
+  }
+
+  // 大招：水面被压下去，泡沫墙向外推开，水柱成弧线飞出
+  ultBurst(x, y, radius = 220) {
+    const R = Math.max(120, radius || 220);
+    this.splash(x, y, 1.5);
+    this._ring(x, y, 14, R * 0.62, 0.48, R_WAVE, 3.0, 0.4, Math.random() * 9);
+    this._ring(x, y, 24, R * 0.94, 0.68, R_WALL, 4.4, 0.62, Math.random() * 9);
+    this._ring(x, y, R * 0.62, R * 1.22, 0.9, R_FOAM, 2.2, 0.34, Math.random() * 9);
+    this._pfx('ripples', x, y, { world: Math.min(2.4, 1.4 + R / 320), life: 1.4 });
+    const n = this.quality === 0 ? 12 : this._n(30);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.18;
+      const d = R * (0.12 + Math.random() * 0.2);
+      const sp = R * (0.8 + Math.random() * 0.7);
+      this._drop(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7, a, sp,
+        0.32 + Math.random() * 0.3, 1.4 + Math.random() * 1.8,
+        i % 3 === 0 ? '#ffffff' : '#d8eeec', 190, 1);
+    }
+    if (this.quality > 0) {
+      const fn = this._n(18);
+      for (let i = 0; i < fn; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const d = R * (0.35 + Math.random() * 0.55);
+        this._foam(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7,
+          a, 24 + Math.random() * 44, 0.6 + Math.random() * 0.5,
+          1.6 + Math.random() * 3.2, '#e4f3ef');
+      }
+    }
+  }
+
+  // 进化：水面顶起一圈浪，水柱从船周喷起，没有光环
+  evolveBurst(x, y, color = '#e8f6f4') {
+    this.splash(x, y, 1.7);
+    this._ring(x, y, 12, 190, 0.62, R_WAVE, 2.6, 0.4, Math.random() * 9);
+    this._ring(x, y, 28, 236, 0.85, R_FOAM, 2.0, 0.3, Math.random() * 9);
+    const n = this.quality === 0 ? 8 : this._n(20);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.2;
+      const d = 18 + Math.random() * 26;
+      this._drop(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7, a,
+        150 + Math.random() * 170, 0.4 + Math.random() * 0.35,
+        1.4 + Math.random() * 1.6, i % 3 === 0 ? '#ffffff' : color, 190, 1);
+    }
+  }
+
+  // ── 对外事件 ────────────────────────────────────────────────────────────
+  // 命中/击杀：水花弧线、泡沫环、木屑、鳞片、血雾，方向跟随攻击方向
+  hit(e, tier, angle) {
+    const fam = FAM[e.src] || FAM.default;
+    const kill = e.type === 'kill';
+    const heavy = e.kind === 'elite' || e.kind === 'boss';
+    // 普通鱼死亡只做"一拍水花"：尺寸约为鱼身一半，不再盖住船和旁边的鱼
+    const kindSc = heavy ? (e.kind === 'boss' ? 2.0 : 1.35) : (kill ? 0.5 : 1);
+    // 同一帧超过 4 只死亡只给前 4 只完整演出，其余走轻量版：
+    // 怪海被一炮清屏时不会再把 720 粒子池瞬间打满、每帧多画几百个粒子和环
+    let full = true;
+    if (kill) { this._frameKills++; full = this._frameKills <= 4 || heavy; }
+    const ti = Math.max(tier | 0, kill ? 1 : 0);
+    // 普通鱼死亡不吃"重击尺寸"：哪怕炮伤再高，击杀演出也按轻击体量走
+    const tiV = kill && !heavy ? Math.min(ti, 1) : ti;
+    const x = e.x, y = e.y;
+    const a0 = angle == null ? -Math.PI / 2 : angle;
+    const burstSc = kill && !full ? 0.6 : 1;
+
+    // ① 水花：按攻击方向扇形溅出，重击/击杀更远更高
+    this.splash(x, y, (0.6 + tiV * 0.3) * kindSc * burstSc, a0);
+    // 像素命中：普通鱼死亡不挂白闪爆点，只保留精英/BOSS 与重击命中
+    if (full && (heavy || (!kill && ti >= 1))) {
+      this._pfx('hitSpark', x, y, {
+        angle: a0,
+        world: Math.min(1.5, kindSc * (kill ? 1.1 : 1)),
+      });
+    }
+    // ② 贴水面的泡沫环：短促扩散，不发光
+    this._ring(x, y, 4 * kindSc * burstSc, (18 + 10 * tiV) * kindSc * burstSc, 0.3 + 0.05 * tiV,
+      R_FOAM, 1.7 * kindSc, 0.56, Math.random() * 9);
+    if (kill && !full) {
+      // 同帧后续击杀：只留两片鳞和一小圈泡沫，保证"死了"能看见但不堆叠
+      for (let i = 0; i < 2; i++) {
+        const a = a0 + (Math.random() - 0.5) * 2.2;
+        this._scale(x, y, a, 70 + Math.random() * 90, 0.24 + Math.random() * 0.18,
+          1.2 + Math.random() * 1.2, i % 2 ? '#e2eef0' : fam.scale);
+      }
+      return;
+    }
+
+    // ③ 鱼鳞：沿攻击方向翻飞，带翻滚
+    const sn = this.quality === 0 ? 2 : this._n((kill ? 3 : 3) + tiV);
+    for (let i = 0; i < sn; i++) {
+      const a = a0 + (Math.random() - 0.5) * 2.6;
+      const sp = (90 + Math.random() * 150 + tiV * 30) * (kill ? 1.15 : 1);
+      this._scale(x, y, a, sp, 0.3 + Math.random() * 0.28,
+        (1.4 + Math.random() * 1.8) * kindSc, i % 3 === 0 ? '#e2eef0' : fam.scale);
+    }
+    // ④ 血雾：短暂弥漫，压得很低
+    this.blood(x, y, a0, (0.5 + tiV * 0.25) * kindSc);
+
+    // ⑤ 木屑/碎块：只给有木壳的精英/BOSS 命中，普通鱼被炮击杀掉时不再喷一屏幕木板
+    if (heavy && WOOD_SRC[e.src] && (ti >= 1 || kill)) {
+      this.wood(x, y, a0, (0.55 + ti * 0.3) * kindSc);
+    }
+
+    // ⑥ 击杀：普通鱼只补两小块碎屑；大环留给精英/BOSS
+    if (kill) {
+      if (heavy) this._ring(x, y, 8 * kindSc, (52 + 10 * ti) * kindSc, 0.5, R_WAVE, 1.6, 0.3, Math.random() * 9);
+      const cn = this.quality === 0 ? 1 : this._n(heavy ? 3 + ti : 1);
+      for (let i = 0; i < cn; i++) {
+        const a = a0 + (Math.random() - 0.5) * 2.8;
+        this._chunk(x, y, a, 100 + Math.random() * 120, 0.35 + Math.random() * 0.25,
+          1.2 + Math.random() * 1.8 * kindSc, heavy ? fam.wood : fam.scale);
+      }
+    }
+  }
+
+  // 炮口：硝烟团缓慢散开 + 船侧水面涟漪 + 少量被炮风带起的水珠
+  fire(x, y, angle, opts = {}) {
+    const evo = !!opts.evo;
+    const seed = Math.random() * 9;
+    for (const side of [-1, 1]) {
+      const a = angle + side * Math.PI / 2;
+      const mx = x + Math.cos(a) * 34;
+      const my = y + Math.sin(a) * 34;
+      // 炮口硝烟：慢速外散，越飘越大（灰白团，不发光）
+      const n = this.quality === 0 ? 2 : this._n(evo ? 5 : 4);
+      for (let i = 0; i < n; i++) {
+        this._smoke(mx + Math.cos(a) * (2 + i * 3), my + Math.sin(a) * (2 + i * 3),
+          a + (Math.random() - 0.5) * 0.9, 16 + Math.random() * 24,
+          0.8 + Math.random() * 0.6, (5.0 + Math.random() * 4.5) * (evo ? 1.2 : 1),
+          i % 2 ? '#b8b2a4' : '#d0cab8');
+      }
+      // 舷侧水面涟漪：从炮口下的水面推开
+      this._ring(mx, my, 6, evo ? 52 : 40, 0.55, R_FOAM, 1.5, 0.4, seed + side);
+      // 炮风带起的水珠
+      const dn = this.quality === 0 ? 1 : this._n(3);
+      for (let i = 0; i < dn; i++) {
+        this._drop(mx, my, a + (Math.random() - 0.5) * 1.5, 50 + Math.random() * 70,
+          0.28 + Math.random() * 0.18, 1.0 + Math.random() * 0.9, '#d8eeec');
+      }
+    }
+    // 船体两侧被后坐推开的水面：低频位移环 + 船尾被推开的泡沫
+    this._ring(x, y, 12, 58, 0.62, R_WAVE, 1.5, 0.26, seed);
+    const back = angle + Math.PI;
+    this._ring(x + Math.cos(back) * 26, y + Math.sin(back) * 26, 8, 48, 0.55, R_FOAM, 1.8, 0.42, seed);
+    for (let i = 0; i < (this.quality === 0 ? 2 : this._n(4)); i++) {
+      const a = back + (Math.random() - 0.5) * 1.6;
+      this._foam(x + Math.cos(back) * (24 + Math.random() * 16), y + Math.sin(back) * (24 + Math.random() * 12),
+        a, 20 + Math.random() * 30, 0.5 + Math.random() * 0.3, 1.4 + Math.random() * 2.4, '#e4f3ef');
+    }
+  }
+
+  miss(x, y) {
+    this._ring(x, y, 3, 18, 0.28, R_FOAM, 1.2, 0.36, Math.random() * 9);
+    this.splash(x, y, 0.5, -Math.PI / 2);
+  }
+
+  // 爆炸（水雷/河豚/BOSS）：气泡、泡沫、碎屑、黑烟，没有亮核
+  boom(x, y, scale = 1, src = 'mine') {
+    const fam = FAM[src] || FAM.mine;
+    const sc = Math.max(0.4, scale);
+    this.splash(x, y, 1.25 * sc, null);
+    this._ring(x, y, 6 * sc, 56 * sc, 0.5, R_FOAM, 1.8 * sc, 0.44, Math.random() * 9);
+    this._ring(x, y, 12 * sc, 78 * sc, 0.7, R_WAVE, 1.5 * sc, 0.28, Math.random() * 9);
+    // 像素爆炸：水面/船壳被炸开的实体团；毒爆不挂火团，只留毒烟
+    const eWorld = 0.65 + Math.min(0.55, 0.22 * sc);
+    if (src !== 'poison') this._pfx('explosion', x, y, { world: eWorld });
+    if (src === 'boss' || sc >= 1.2) {
+      this._pfx('smoke', x, y - 6, { world: 0.8 + Math.min(0.35, 0.12 * sc) });
+    } else if (src === 'poison') {
+      this._pfx('smoke', x, y - 6, {
+        world: 0.75, life: 1.9,
+        palette: ['#0a1410', '#16261c', '#22382a', '#34503a', '#4a6b4f', '#688b6a', '#93b090'],
+      });
+    }
+    const bn = this.quality === 0 ? 4 : this._n(8 + Math.round(5 * sc));
+    for (let i = 0; i < bn; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const d = Math.random() * 36 * sc;
+      this._bubble(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8,
+        1.2 + Math.random() * 3.4 * sc, 0.6 + Math.random() * 0.8);
+    }
+    const cn = this.quality === 0 ? 2 : this._n(5 + Math.round(3 * sc));
+    for (let i = 0; i < cn; i++) {
+      const a = Math.random() * Math.PI * 2;
+      this._chunk(x, y, a, (80 + Math.random() * 140) * sc, 0.35 + Math.random() * 0.3,
+        (1.4 + Math.random() * 2.2) * sc, i % 2 ? fam.wood : fam.scale);
+    }
+    const smokeN = this.quality === 0 ? 2 : this._n(4 + Math.round(3 * sc));
+    for (let i = 0; i < smokeN; i++) {
+      const a = Math.random() * Math.PI * 2;
+      this._smoke(x, y, a, (14 + Math.random() * 30) * sc, 0.6 + Math.random() * 0.45,
+        (4 + Math.random() * 4) * sc, i % 2 ? '#4e4a44' : '#68635a');
+    }
+  }
+
+  // 电击：不再画电弧，改成水面被电得炸起细碎水花与鳞片
+  zap(x, y, src = 'electric') {
+    const fam = FAM[src] || FAM.electric;
+    this.splash(x, y, 0.8, null);
+    this._ring(x, y, 3, 26, 0.3, R_FOAM, 1.2, 0.4, Math.random() * 9);
+    this._pfx('hitSpark', x, y, { angle: Math.random() * Math.PI * 2, world: 0.8 });
+    const n = this.quality === 0 ? 2 : this._n(4);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      this._drop(x, y, a, 120 + Math.random() * 160, 0.18 + Math.random() * 0.12,
+        1.0 + Math.random() * 0.8, fam.water, 120);
+    }
+    for (let i = 0; i < (this.quality === 0 ? 1 : 2); i++) {
+      const a = Math.random() * Math.PI * 2;
+      this._scale(x, y, a, 90 + Math.random() * 100, 0.25, 1.6, fam.scale);
+    }
+  }
+
+  // 穿甲：木屑/硬壳碎块被打穿，配小水花
+  pierce(x, y) {
+    this.splash(x, y, 0.6, null);
+    this.wood(x, y, Math.random() * Math.PI * 2, 0.5);
+    this._pfx('hitSpark', x, y, { angle: Math.random() * Math.PI * 2, world: 0.75 });
+    for (let i = 0; i < (this.quality === 0 ? 1 : 3); i++) {
+      const a = (i / 3) * Math.PI * 2 + Math.random() * 0.6;
+      this._chunk(x, y, a, 80 + Math.random() * 90, 0.24 + Math.random() * 0.14,
+        1.1 + Math.random() * 0.9, '#7a5a30');
+    }
+  }
+
+  // 突进：船尾拖出浪花与泡沫，不再用残影
+  dash(x, y, angle) {
+    for (let i = 0; i < (this.quality === 0 ? 2 : this._n(5)); i++) {
+      const d = 10 + i * 12;
+      const px = x - Math.cos(angle) * d;
+      const py = y - Math.sin(angle) * d;
+      this._foam(px, py, angle + Math.PI + (Math.random() - 0.5) * 1.2,
+        30 + Math.random() * 34, 0.35 + Math.random() * 0.22, 1.6 + Math.random() * 2.2, '#dcefec');
+    }
+    for (let i = 0; i < (this.quality === 0 ? 1 : this._n(3)); i++) {
+      this._drop(x - Math.cos(angle) * 14, y - Math.sin(angle) * 14,
+        angle + Math.PI + (Math.random() - 0.5) * 1.1, 70 + Math.random() * 60,
+        0.28, 1.2, '#d8eeec');
+    }
+  }
+
+  // 通用冲击：泡沫墙 / 水面位移，用于进化、BOSS 暴怒等
+  shock(x, y, radius, col, life) {
+    const R = Math.max(20, radius || 80);
+    this._ring(x, y, R * 0.2, R, life || 0.5, R_WALL, 3.2, 0.55, Math.random() * 9);
+    this._ring(x, y, R * 0.1, R * 1.12, (life || 0.5) * 1.3, R_FOAM, 1.6, 0.3, Math.random() * 9);
+    this._pfx('ripples', x, y, {
+      world: Math.max(0.9, Math.min(2.2, R / 70)),
+      life: Math.max(0.9, (life || 0.5) + 0.6),
+    });
+  }
+
+  // 兼容旧调用：不再有屏幕闪白/色脉冲
+  flash() {}
+
+  update(dt) {
+    if (dt <= 0) return;
+    if (dt > 0.05) dt = 0.05;
+    this._frameKills = 0;
+    let active = 0;
+    for (const p of this.parts) {
+      if (p.t <= 0) continue;
+      p.t -= dt;
+      if (p.t <= 0) { p.t = 0; continue; }
+      active++;
+      p.px = p.x; p.py = p.y;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      const d = 1 - p.drag * dt;
+      p.vx *= d > 0 ? d : 0;
+      p.vy *= d > 0 ? d : 0;
+      p.vy += p.grav * dt;
+      if (p.rotv) p.rot += p.rotv * dt;
+      if (p.kind === K_OIL) p.size += dt * 4;
+    }
+    let ringLive = 0;
+    for (const r of this.rings) {
+      if (r.t <= 0) continue;
+      r.t -= dt;
+      if (r.t < 0) r.t = 0;
+      else ringLive++;
+    }
+    this.active = active;
+    this._live = active;
+    this._ringLive = ringLive;
+    this._adaptBudget(active);
+  }
+
+  _adaptBudget(active) {
+    if (!this.autoQuality) return;
+    const now = nowMs();
+    if (!this._lastTick) { this._lastTick = now; return; }
+    const dt = now - this._lastTick;
+    this._lastTick = now;
+    if (dt <= 0 || dt > 200) return;
+    this._emaMs += (dt - this._emaMs) * 0.1;
+    if (active < 4) { this._slowMs = 0; this._fastMs = 0; return; }
+    if (this._emaMs > 18.5) {
+      this._fastMs = 0;
+      this._slowMs += dt;
+      if (this._slowMs >= 1200 && this.quality > 0) {
+        this.setQuality(this.quality - 1);
+        this.adapt.downgrades++;
+        this._slowMs = 0;
+      }
+    } else if (this._emaMs < 16.2) {
+      this._slowMs = 0;
+      this._fastMs += dt;
+      if (this._fastMs >= 4000 && this.quality < 2) {
+        this.setQuality(this.quality + 1);
+        this.adapt.upgrades++;
+        this._fastMs = 0;
+      }
+    } else {
+      this._slowMs = 0;
+      this._fastMs = 0;
+    }
+  }
+
+  render(ctx, cam) {
+    if (this.active === 0 && this._ringLive === 0) return;
+    const t0 = nowMs();
+    const cx = cam.x, cy = cam.y;
+    const vw = (cam.viewW || 1280) + 160;
+    const vh = (cam.viewH || 800) + 160;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.globalCompositeOperation = 'source-over';
+
+    // ① 底层：油污、血雾、烟
+    for (const p of this.parts) {
+      if (p.t <= 0) continue;
+      const x = p.x - cx, y = p.y - cy;
+      if (x < -90 || y < -90 || x > vw || y > vh) continue;
+      const k = p.t / p.max;
+      if (p.kind === K_OIL) {
+        const grow = 1 + (1 - k) * 0.5;
+        ctx.globalAlpha = k * 0.55;
+        ctx.fillStyle = p.col;
+        ctx.beginPath();
+        ctx.ellipse(x, y, p.size * grow, p.size * grow * 0.55, p.rot, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = k * 0.16;
+        ctx.strokeStyle = '#6d7f78';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(x, y, p.size * grow * 0.8, p.size * grow * 0.44, p.rot, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (p.kind === K_MIST) {
+        const grow = 1 + (1 - k) * 1.8;
+        ctx.fillStyle = p.col;
+        ctx.globalAlpha = k * k * 0.24;
+        ctx.beginPath();
+        ctx.arc(x, y, p.size * grow, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = k * 0.13;
+        ctx.beginPath();
+        ctx.arc(x, y, p.size * grow * 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.kind === K_SMOKE) {
+        const grow = 1.9 - 0.8 * k;
+        ctx.globalAlpha = k * 0.24;
+        ctx.fillStyle = p.col;
+        ctx.beginPath();
+        ctx.arc(x, y, p.size * grow, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = k * 0.12;
+        ctx.beginPath();
+        ctx.arc(x + p.size * 0.5, y - p.size * 0.3, p.size * grow * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // ② 水面环：泡沫/位移/泡沫墙，全部 source-over
+    for (const r of this.rings) {
+      if (r.t <= 0) continue;
+      const x = r.x - cx, y = r.y - cy;
+      if (x < -160 || y < -160 || x > vw + 160 || y > vh + 160) continue;
+      const k = 1 - r.t / r.max;
+      const e = 1 - (1 - k) * (1 - k);
+      const rad = r.r0 + (r.r1 - r.r0) * e;
+      if (rad <= 0.5) continue;
+      const yk = r.yk;
+      const fade = r.a * (1 - k);
+      if (r.kind === R_WAVE) {
+        // 水面被压下去的暗色凹陷 + 浪冠白线
+        ctx.globalAlpha = fade * 0.55;
+        ctx.strokeStyle = 'rgba(6,24,28,1)';
+        ctx.lineWidth = Math.max(1.4, r.w * 2.2 * (1 - k) + 1);
+        ctx.beginPath();
+        ctx.ellipse(x, y, rad * 1.04, rad * 1.04 * yk, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = fade * 0.5;
+        ctx.strokeStyle = '#dfeeec';
+        ctx.lineWidth = Math.max(0.8, r.w * (1 - k) + 0.5);
+        ctx.beginPath();
+        ctx.ellipse(x, y, rad, rad * yk, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (r.kind === R_WALL) {
+        // 泡沫墙：暗色水槽 → 厚泡沫带 → 锯齿状浪冠 → 沿圈翻起的泡沫块
+        ctx.globalAlpha = fade * 0.5;
+        ctx.strokeStyle = 'rgba(4,18,22,1)';
+        ctx.lineWidth = Math.max(3, r.w * 3.4 * (0.45 + 0.75 * (1 - k)));
+        ctx.beginPath();
+        ctx.ellipse(x, y, rad * 1.03, rad * 1.03 * yk, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = fade * 0.45;
+        ctx.strokeStyle = '#b6d6d2';
+        ctx.lineWidth = Math.max(4, r.w * 2.0 * (0.55 + 0.8 * (1 - k)));
+        ctx.beginPath();
+        ctx.ellipse(x, y, rad, rad * yk, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = fade * 0.88;
+        ctx.strokeStyle = '#f2fbf8';
+        ctx.setLineDash([rad * 0.16, rad * 0.09]);
+        ctx.lineDashOffset = r.seed * 8 - k * 30;
+        ctx.lineWidth = Math.max(1.4, r.w * (1 - k) * 1.25 + 0.9);
+        ctx.beginPath();
+        ctx.ellipse(x, y, rad, rad * yk, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // 浪冠上的白色泡沫尖：向外翻，读成"被推起来的墙"
+        const bn = this.quality === 0 ? 8 : 20;
+        for (let i = 0; i < bn; i++) {
+          const a = (i / bn) * Math.PI * 2 + r.seed * 0.4;
+          const lift = (0.5 + 0.5 * Math.sin(i * 2.1 + r.seed)) * (1 - k);
+          const fx = x + Math.cos(a) * rad;
+          const fy = y + Math.sin(a) * rad * yk;
+          ctx.globalAlpha = fade * (0.48 + 0.32 * (1 - k));
+          ctx.fillStyle = '#eef8f5';
+          ctx.beginPath();
+          ctx.ellipse(fx, fy - lift * 7, 2.6 + lift * 3.8, 1.7 + lift * 2.8, a, 0, Math.PI * 2);
+          ctx.fill();
+          if (i % 2 === 0) {
+            ctx.globalAlpha = fade * 0.32 * (1 - k);
+            ctx.strokeStyle = '#eef8f5';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(a) * rad * 0.94, y + Math.sin(a) * rad * 0.94 * yk);
+            ctx.lineTo(fx + Math.cos(a) * lift * 12, fy + Math.sin(a) * rad * 0.06 - lift * 6);
+            ctx.stroke();
+          }
+        }
+      } else {
+        // 泡沫环：贴水面的虚线泡沫，内侧再补一圈细泡沫
+        ctx.globalAlpha = fade * 0.68;
+        ctx.strokeStyle = '#e8f5f2';
+        ctx.setLineDash([rad * 0.28, rad * 0.18]);
+        ctx.lineDashOffset = r.seed * 6 - k * 24;
+        ctx.lineWidth = Math.max(0.8, r.w * (0.7 + 0.6 * (1 - k)));
+        ctx.beginPath();
+        ctx.ellipse(x, y, rad, rad * yk, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = fade * 0.28;
+        ctx.lineWidth = Math.max(0.6, r.w * 0.6);
+        ctx.beginPath();
+        ctx.ellipse(x, y, rad * 0.9, rad * 0.9 * yk, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // ③ 实体粒子：木、鳞、壳、水、泡
+    for (const p of this.parts) {
+      if (p.t <= 0) continue;
+      const x = p.x - cx, y = p.y - cy;
+      if (x < -70 || y < -70 || x > vw || y > vh) continue;
+      const k = p.t / p.max;
+      if (p.kind === K_SMOKE || p.kind === K_MIST || p.kind === K_OIL) continue;
+      if (p.kind === K_DROP) {
+        // 水珠统一画成小圆点：更小、半透明，扩散靠出生时的随机速度
+        const rr = Math.min(2.0, p.size * 0.45 + 0.25);
+        ctx.globalAlpha = Math.min(1, k * 2.1) * 0.38;
+        ctx.fillStyle = p.col;
+        ctx.beginPath();
+        ctx.arc(x, y, rr, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.kind === K_FOAM) {
+        const grow = 1 + (1 - k) * 0.9;
+        ctx.globalAlpha = k * 0.62;
+        ctx.fillStyle = p.col;
+        ctx.beginPath();
+        ctx.ellipse(x, y, p.size * grow, p.size * grow * 0.62, p.rot, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = k * 0.34;
+        ctx.beginPath();
+        ctx.arc(x - p.size * 0.5, y - p.size * 0.25, p.size * 0.55 * grow, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.kind === K_WOOD || p.kind === K_HULL) {
+        const age = 1 - k;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(p.rot);
+        if (p.kind === K_HULL) {
+          ctx.scale(1 - age * 0.34, 1 - age * 0.34);
+          ctx.globalAlpha = Math.min(1, k * 1.3);
+          ctx.fillStyle = p.col;
+          ctx.beginPath();
+          ctx.moveTo(-p.size * 0.52, -p.size2 * 0.12);
+          ctx.lineTo(p.size * 0.36, -p.size2 * 0.48);
+          ctx.lineTo(p.size * 0.52, 0);
+          ctx.lineTo(p.size * 0.30, p.size2 * 0.50);
+          ctx.lineTo(-p.size * 0.46, p.size2 * 0.42);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(8,5,3,0.8)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-p.size * 0.06, -p.size2 * 0.1);
+          ctx.lineTo(-p.size * 0.20, -p.size2 * 1.0);
+          ctx.stroke();
+        } else {
+          ctx.globalAlpha = Math.min(1, k * 1.6);
+          ctx.fillStyle = p.col;
+          ctx.fillRect(-p.size * 0.5, -p.size2 * 0.5, p.size, p.size2);
+          ctx.globalAlpha = Math.min(1, k) * 0.5;
+          ctx.strokeStyle = 'rgba(18,10,4,0.7)';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(-p.size * 0.4, 0);
+          ctx.lineTo(p.size * 0.4, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (p.kind === K_CHUNK) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.min(1, k * 1.7);
+        ctx.fillStyle = p.col;
+        ctx.beginPath();
+        ctx.moveTo(-p.size, -p.size2 * 0.5);
+        ctx.lineTo(p.size * 0.7, -p.size2 * 0.8);
+        ctx.lineTo(p.size, p.size2 * 0.4);
+        ctx.lineTo(-p.size * 0.4, p.size2 * 0.7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else if (p.kind === K_SCALE) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.min(1, k * 1.7);
+        ctx.fillStyle = p.col;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size2, 0, 0, Math.PI);
+        ctx.quadraticCurveTo(0, -p.size2 * 0.25, -p.size, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = Math.min(1, k) * 0.4;
+        ctx.strokeStyle = '#6f8a90';
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size * 0.7, p.size2 * 0.7, 0, 0, Math.PI);
+        ctx.stroke();
+        ctx.restore();
+      } else if (p.kind === K_BUBBLE) {
+        const rr = p.size * (1 + (1 - k) * 0.55);
+        ctx.globalAlpha = k * 0.72;
+        ctx.strokeStyle = p.col;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(x, y, rr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = k * 0.45;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(x - rr * 0.32, y - rr * 0.32, rr * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    this.lastRenderMs = nowMs() - t0;
+  }
+
+  // 兼容旧调用：屏幕层不再叠加闪光/色偏
+  renderScreen() {}
+}

@@ -1,0 +1,20 @@
+{
+  "name": "ocean-roguelike",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "description": "怒潮孤帆 · 抖音小游戏工程（无运行时 npm 依赖）",
+  "scripts": {
+    "check:text": "node tools/check_text_values.mjs",
+    "check:pack": "node server/package-check.mjs",
+    "pack:check": "node server/package-check.mjs",
+    "test:server": "node --test server/test/*.test.mjs",
+    "release:check": "node tools/release-check.mjs",
+    "release:check:ci": "node tools/release-check.mjs --skip-sim",
+    "test:regress": "python tools/regress/run.py",
+    "test:regress:quick": "python tools/regress/run.py --quick"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
