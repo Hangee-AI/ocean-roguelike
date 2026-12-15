@@ -2,8 +2,8 @@
 import { CONFIG } from './config.js';
 import { ACTION } from './actionconfig.js';
 
-// 模拟器会把一次点击派发两次；只合并同一位置的重复事件，窗口压到 90ms，
-// 既能吃掉同帧重复派发，又不会把玩家 100ms 内的第二次快速点击吞掉。
+// 模拟器会把一次点击派发两次。只合并仍未结束的同一次触摸；
+// 不同触点共用位置窗口兜底，触点结束后的新点击不再受 90ms 限制。
 const DUP_TAP_MS = 90;
 
 // 三段摇杆曲线：在 [输入比例, 输出推力] 控制点之间做 smoothstep 插值。
@@ -52,6 +52,7 @@ export class Input {
     this.onDoubleTap = null;
     this._zoneTouch = new Map();
     this._tapTrack = new Map();
+    this._activeStarts = new Map();
     this._lastTapAt = 0;
     this._lastTapX = 0;
     this._lastTapY = 0;
@@ -117,6 +118,7 @@ export class Input {
     this._actionTouch = [null, null];
     this._zoneTouch.clear();
     this._tapTrack.clear();
+    this._activeStarts.clear();
     this._lastTapAt = 0;
   }
 
@@ -131,14 +133,18 @@ export class Input {
   }
 
   _onStart(e) {
-    const t0 = e.changedTouches[0];
+    const touches = e.changedTouches;
+    const t0 = touches && touches[0];
     if (!t0) return;
-    // 当前模拟器会把一次点击派发两次；同位置短窗去重，防止模式切换两次/双指通道串号
     const now = Date.now();
-    const sig = `${Math.round(t0.clientX)},${Math.round(t0.clientY)}`;
-    if (this._lastStartSig === sig && now - this._lastStartAt < DUP_TAP_MS) return;
-    this._lastStartSig = sig;
-    this._lastStartAt = now;
+    const id0 = t0.identifier == null ? 0 : t0.identifier;
+    const sig0 = `${Math.round(t0.clientX)},${Math.round(t0.clientY)}`;
+    // 只合并“上一次按下尚未结束”的重复 start。end/cancel 会删除记录，
+    // 因此玩家快速抬起再点同一按钮，不会在 90ms 窗口内被误吞。
+    for (const active of this._activeStarts.values()) {
+      if (active.sig === sig0 && now - active.at < DUP_TAP_MS) return;
+    }
+    this._activeStarts.set(id0, { sig: sig0, at: now });
     // 菜单/升级/结算等非局内态：只有第一根手指参与 UI 判定，
     // 双指同帧按下时不会把一次点击派发成两个面板动作。
     if (!this.enabled) {
@@ -224,6 +230,19 @@ export class Input {
 
   _onEnd(e) {
     for (const t of e.changedTouches) {
+      const touchId = t.identifier == null ? 0 : t.identifier;
+      if (t.identifier == null) {
+        // 浏览器预览的 pointerup 不带 identifier；真机事件仍按触点精确清理。
+        this._activeStarts.clear();
+      } else {
+        this._activeStarts.delete(touchId);
+      }
+      // 模拟器重复 start 可能复用同一位置却给不同 identifier：按落点清理，
+      // 避免已结束触摸的短窗兜底误拦之后的新点击。
+      const sig = `${Math.round(t.clientX)},${Math.round(t.clientY)}`;
+      for (const [id, active] of this._activeStarts) {
+        if (active.sig === sig) this._activeStarts.delete(id);
+      }
       const zone = this._zoneTouch.get(t.identifier);
       if (zone) {
         this._zoneTouch.delete(t.identifier);

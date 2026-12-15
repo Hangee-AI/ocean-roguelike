@@ -115,6 +115,7 @@ export class WorldMap {
     this.storyCard = null;     // 剧情卡：引子 / 首通线索 / 结局
     this.storyRect = null;
     this.storyBtn = null;
+    this.storyHit = null;
     this._grain = makeGrain();
     this.voyage = null;        // 启航短动画：船沿航线移动到目标区域，再真正开局
     this.selectRecommended();
@@ -303,6 +304,7 @@ export class WorldMap {
   _layoutStory() {
     this.storyRect = null;
     this.storyBtn = null;
+    this.storyHit = null;
     if (!this.storyCard) return;
     const w = this.w, h = this.h;
     const cw = Math.min(this.portrait ? w - 32 : 600, Math.max(280, w - 40));
@@ -311,6 +313,14 @@ export class WorldMap {
     const cy = Math.max(16, (h - ch) / 2 - 8);
     this.storyRect = { x: cx, y: cy, w: cw, h: ch };
     this.storyBtn = { x: cx + cw - 124, y: cy + ch - 44, w: 100, h: 30 };
+    // 仅扩大命中区，不改变按钮视觉与卡片排版；高度至少 44px。
+    const hitH = Math.max(44, this.storyBtn.h);
+    this.storyHit = {
+      x: this.storyBtn.x - 12,
+      y: this.storyBtn.y - (hitH - this.storyBtn.h) / 2,
+      w: this.storyBtn.w + 24,
+      h: hitH,
+    };
   }
 
   _posOf(id) {
@@ -689,17 +699,24 @@ export class WorldMap {
 
   // ── 交互 ──
   onTap(x, y) {
-    // 剧情卡是模态：只认卡内按钮，避免误触到底下的海图。
+    // 剧情卡打开时，卡片和遮罩下的海图都不响应。按钮使用独立的 44px 命中区；
+    // 只有点在卡片空白或遮罩上才关闭，并且本次点击绝不继续传给底层海图。
     if (this.storyCard) {
-      if (this.storyBtn && inRect(x, y, this.storyBtn, 8)) {
+      if (inRect(x, y, this.storyHit)) {
         const card = this._closeStory(true);
         if (card && card.mode === 'launch') {
           return { type: 'launch', regionId: card.regionId, quick: !!card.quick };
         }
+        return { type: 'story-close' };
       }
-      return null;
+      if (!inRect(x, y, this.storyRect)) {
+        this._closeStory(true);
+        return { type: 'story-close' };
+      }
+      return { type: 'story-swallow' };
     }
-    // 启航动画期间锁住海图，避免中途再点出第二艘船。
+    // 启航动画期间锁住海图，避免中途再点出第二艘船；
+    // 海域生成/重烘的输入锁由 worldgame 在调用本层前处理。
     if (this.voyage) return null;
     if (inRect(x, y, this.backRect)) return { type: 'back' };
     for (const t of this.tabs) {

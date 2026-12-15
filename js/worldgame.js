@@ -28,6 +28,9 @@ export class WorldGame extends LonglineGame {
       if (this.scene === 'world') {
         this.sound.unlock();
         if (!primary) return true;
+        // 启航动画和海域生成遮罩期间，世界层不接受任何新动作；
+        // 避免 1 秒内连点造成二次启航、回港后延迟自动开局或误触返回。
+        if (this._pendingStart || (this.world && this.world.voyage)) return true;
         this.sound.play('ui');
         const sa = this.safe || { top: 0, left: 0 };
         const act = this.world.onTap(x - (sa.left || 0), y - (sa.top || 0));
@@ -99,6 +102,8 @@ export class WorldGame extends LonglineGame {
   // 启航：先播一段船沿航线移动的短动画，再按区域 styleId 重烘地图、走现有 startRun。
   // 快速模式保持原来的一键直开（它本来就不经过海图）。
   launchRegion(regionId, quick = false) {
+    if (this.scene !== 'world' || this._pendingStart || this._launching) return false;
+    if (this.world && (this.world.voyage || this.world.storyOpen())) return false;
     const region = REGIONS[regionId];
     if (!region) return false;
     const r = this.worldSave.region(regionId);
