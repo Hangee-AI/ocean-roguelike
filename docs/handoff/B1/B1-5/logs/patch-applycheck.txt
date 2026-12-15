@@ -2,5 +2,5 @@ baseline=28244a074c7b9d66eeaa8784973392cf43709bac
 patch=docs/handoff/B1/B1-5/patch/B1-5-runtime.patch
 git apply --check: PASS
 apply + node --check: PASS
-7bb433f608fe320bae5c6c80f1708c02a364ece8f4bbd086ea9551005e971b9b  js/game.js
+34320ad6330c15abdb1b1ed7eaef0e244af32815edcaec99a8b5244557dc6ede  js/game.js
 1ca255e7e02d1ead86ace758605b72c1e71c145e2ab3af7f055f1d681b5a2fef  js/seabed.js

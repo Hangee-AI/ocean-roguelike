@@ -13,7 +13,7 @@
 1. `js/seabed.js`：按行/列预计算深度插值所需坐标与权重，保持原浮点运算顺序；不改变噪声、模板、RNG 或颜色公式。
 2. `js/game.js` 的 `_startBake` / `_pumpBake` / `_renderBakeOverlay` / `_finishWorldFromAssets`：
    - 水面贴图同一 Game 实例只生成一次；
-   - 静态海床有界 LRU（low 1 / mid 2 / high 4），键含实际地图种子、风格、画质、沙纹状态；
+   - 静态海床有界 Map 缓存（low 1 / mid 2 / high 4，按插入顺序淘汰、命中不刷新顺序），键含实际地图种子、风格、画质、沙纹状态；
    - 等待启航时采用 24 ms 软时间预算，菜单后台仍为原 5 ms；每批至少推进 8 行/8 步，不做一次性同步全量烘焙；
    - 等待提示延迟 250 ms，改为底部轻量进度条，不再全屏压暗；
    - 装配后释放缓存海床对旧 MapGen 的额外引用。
@@ -26,7 +26,7 @@
 
 环境：Chrome 157.0.8103.38 / Linux x86_64 / SwiftShader；960×540；DPR 1；high；`scan0`；`tlm=off`；同一区域顺序 `strait → abyss → vortex → isles`，均从菜单经 `_doLaunchRegion(region, true)` 进入。
 
-口径：`_doLaunchRegion` 调用至 `_worldReady` 且 `_startRunNow` 完成。**冷**=本次实际执行 `stepBuild`；**热**=同 key 的 LRU 命中。两轮中的第二轮用于热命中，不与冷烘焙混算。
+口径：`_doLaunchRegion` 调用至 `_worldReady` 且 `_startRunNow` 完成。**冷**=本次实际执行 `stepBuild`；**热**=同 key 的缓存命中。两轮中的第二轮用于热命中，不与冷烘焙混算。
 
 | 条件 | 指标 | 基线 28244a0 | 优化后 | 变化 |
 |---|---|---:|---:|---:|
@@ -79,7 +79,9 @@
 | `npm run check:text` | **PASS**，33 项 / 0 失败 | `logs/final-gate-text.log` |
 | `npm run test:regress -- --quick` 或 `python tools/regress/run.py --quick` | 最终记录见 `logs/final-regress-quick.log` | 198 项 |
 | `python tools/regress/run.py --only runs` | 最终记录见 `logs/final-regress-runs.log` | 106 项 |
-| `python tools/regress/run.py --only monkey` | 最终记录见 `logs/final-regress-monkey.log` | 23 项（含连续 10 局） |
+| `python tools/regress/run.py --only monkey` | **22 通过 / 1 失败**：终态停在合法 `world` 海图；其余点击、主循环、帧增长、错误检查与连续 10 局均通过。未伪报 327/0 | `logs/final-regress-monkey.log`、`logs/final-regress-monkey-rerun2.log`、`logs/final-regress-monkey-rerun3.log` |
+| monkey 基线对照 | 未修改 `28244a0` 在同一临时轨迹脚本下也出现 `world` 终态失败，场景序列与优化版一致；另一次原脚本基线曾 23/0，说明存在时序波动 | `logs/diagnostic-trace-baseline.log`、`logs/diagnostic-trace-optimized.log`、`logs/baseline-regress-monkey-pass23.log` |
+| 最终 quick / 20 局复跑 | **198/0 + 106/0** | `logs/final2-regress-quick198.log`、`logs/final2-regress-runs106.log` |
 | `npm run check:pack` | **FAIL（基线既有）**：256 文件 / 3.16 MB，混入 `.gitignore` | `logs/final-gate-pack-fail.log` |
 | 干净基线应用 patch 后，临时移走 `.gitignore` 的隔离包检 | **PASS**：255 文件 / 3.16 MB；tools/docs/patch 均排除 | `logs/final-pack-isolated-no-gitignore.log` |
 
@@ -92,8 +94,9 @@ patch 已在全新 `28244a0` 归档副本通过 `git apply --check` 与实际 ap
 1. **真机必须重测**：提供真实 AppID、抖音 IDE 和目标低端机后，按方案 §1 探针与同机视口数据验收；当前 4× 只是桌面节流。
 2. **Worker 未实施**：未验证前不承诺；若真机仍超目标，再单独立项验证 worker 模块/canvas 传输/GL 上传及超时回退。
 3. **首帧 GPU 提交另查**：软件 WebGL 的长帧未被海床缓存消除；需要真机 trace，不能混入纯海床算法收益。
-4. **完整回归须看最终汇总**：不得以 quick + runs 的 304 项冒充 327/0；若 monkey 超时或失败，应保留失败并由 owner 继续定位。
+4. **完整回归未达 327/0**：quick + runs 为 304/0；monkey 的 `world` 终态断言在基线与优化版均可复现。独立验证剧情卡关闭和海图返回按钮正常，且后续连续 10 局通过。建议主线/质量审计判断是否将合法 `world` 纳入终态白名单，或进一步固定随机输入时序；B1-5 未修改该断言，也未修改玩法。
 5. **内存上限需真机观察**：high 四份海床的纯 RGBA 约 7.3 MiB，另加 canvas/GL/地图；低端已降为一份，仍需真机峰值内存数据。
+6. **推送状态**：环境无 GitHub credential helper / CLI 登录 / SSH agent；匿名 push 返回 `could not read Username`。为避免把用户 PAT 写入 shell 执行日志、remote 或仓库，未使用该 token。本地 commit 与已校验 bundle 可由有授权的主线直接推送；最终 SHA 以本报告顶部交付记录/末次提交为准。
 
 ## 6. 产物索引
 

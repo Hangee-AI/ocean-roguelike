@@ -1,0 +1,17 @@
+服务: http://127.0.0.1:35809/preview.html
+浏览器: chrome
+
+[5] Monkey：500+ 次随机点击
+SCENE_TRACE [{"t": 423, "i": 0, "scene": "menu"}, {"t": 34215, "i": 12, "scene": "world+story"}, {"t": 35436, "i": 80, "scene": "world"}, {"t": 41421, "i": 408, "scene": "game"}, {"t": 147422, "i": 450, "scene": "result"}, {"t": 153421, "i": 456, "scene": "game"}, {"t": 319722, "i": 540, "scene": "result"}, {"t": 335926, "i": 546, "scene": "game"}, {"t": 546647, "i": 630, "scene": "result"}, {"t": 562272, "i": 636, "scene": "world"}]
+  PASS  Monkey: 点击次数 ≥ 500
+  PASS  Monkey: 主循环仍在跑（未卡死）
+  PASS  Monkey: rAF 帧持续增长
+  FAIL  Monkey: 页面仍可交互  {'scene': 'world', 'running': True, 'frames': 1709, 'errs': None, 'career': 3, 'arc': 3, 'trace': [{'t': 423, 'i': 0, 'scene': 'menu'}, {'t': 34215, 'i': 12, 'scene': 'world+story'}, {'t': 35436, 'i':
+  PASS  Monkey: 无 console/page/HTTP 错误
+  PASS  Monkey: 无致命错误浮层
+  PASS  Monkey: 主循环未因异常停止
+
+========================================================================
+通过 6 项，失败 1 项
+  - Monkey: 页面仍可交互  {'scene': 'world', 'running': True, 'frames': 1709, 'errs': None, 'career': 3, 'arc': 3, 'trace': [{'t': 423, 'i': 0, 'scene': 'menu'}, {'t': 34215, 'i': 12, 'scene': 'world+story'}, {'t': 35436, 'i':
+========================================================================

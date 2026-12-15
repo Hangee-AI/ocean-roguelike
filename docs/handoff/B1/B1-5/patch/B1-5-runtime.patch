@@ -1,5 +1,5 @@
 diff --git a/js/game.js b/js/game.js
-index 29bb2a3..f2244e6 100644
+index 29bb2a3..77863d2 100644
 --- a/js/game.js
 +++ b/js/game.js
 @@ -697,36 +697,84 @@ export class Game {
@@ -159,7 +159,7 @@ index 29bb2a3..f2244e6 100644
      // 海面档位跟随入口性能分级：low 关高光细节，mid 减半，high 全开
      if (this.seaGL.setTier) this.seaGL.setTier(this.renderTier);
      this.seaGL.setSeabed(this.seabed);
-+    this.seabed.mapGen = null; // GL 已保存当前 map；LRU 缓存不额外持有旧 MapGen/map
++    this.seabed.mapGen = null; // GL 已保存当前 map；缓存不额外持有旧 MapGen/map
      this.seaGL.setWaterTile(this._waterTile);
      this._causticPattern = null; // 已废弃（焦散改为 GL 加法 draw）
      this.seaLife = new SeaLife(this.mapGen.map, mulberry32(hashSeed(this.seed + '::sealife')), this.seabed);
