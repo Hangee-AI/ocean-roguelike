@@ -101,5 +101,5 @@
 
 - 仅写 `docs/handoff/B1/B1-8/**`、`docs/marketing/抖音首轮素材包.md` 与本报告；未改游戏代码、运行时素材或 AppID / 合规配置。
 - 未把 `docs/marketing` 加入任何打包白名单；未改 `project.config.json`。
-- 未在任何文件、remote 配置、日志或报告中写入 GitHub token；推送使用一次性环境凭据，完成后删除临时 askpass。
+- 未把 GitHub token 写入仓库文件、交付报告、remote URL、`.git/config` 或 Git credential store；认证信息仅用于本次 push 进程的一次性 helper，未创建额外 askpass 文件。
 - 本报告中的 commit SHA 为主体交付 SHA；报告自身 SHA 以 `git rev-parse HEAD` 的最终回报为准。
