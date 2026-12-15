@@ -1,0 +1,104 @@
+B1-7 narrative length and key check
+Date: 2026-12-15T15:58:49.728Z
+Counting: Unicode code points, including Chinese punctuation and middle dots; Markdown backticks excluded.
+Limits: event hint <=14; story <=3 lines and each line <=38; codex bio <=60.
+
+## Events
+INFO reef.appear chars=16 | 礁盘里有东西缓缓开合，活珊瑚醒了
+INFO reef.hint chars=10 | 停船贴近，采它或留它
+INFO reef.options[harvest].brief chars=17 | 采下，取走补给；珊瑚缩小，掩体减弱
+INFO reef.options[harvest].line chars=19 | 珊瑚被掰下，补给上船，礁盘少了一处掩体
+INFO reef.options[keep].brief chars=18 | 留下掩护，获得分数；炮火会被珊瑚吞没
+INFO reef.options[keep].line chars=19 | 珊瑚重新撑开，挡下往来炮火，也挡住鱼群
+INFO ice.appear chars=15 | 冰下传来断续敲击，像有人还活着
+INFO ice.hint chars=10 | 贴住冰面，砸冰或应声
+INFO ice.options[smash].brief chars=17 | 砸冰救人，取得补给；冰棱也会割伤船
+INFO ice.options[smash].line chars=19 | 冰面裂开，落水者被拉上船，碎冰割过船舷
+INFO ice.options[answer].brief chars=18 | 隔冰应声，只取得分数；救不下冰下的人
+INFO ice.options[answer].line chars=19 | 你叩了叩冰面，敲击声停了，冰下没有回应
+INFO graveyard.appear chars=15 | 残骸在浑水里挪动，缆绳绷得笔直
+INFO graveyard.hint chars=10 | 贴住残骸，深捞或浅捞
+INFO graveyard.options[deep].brief chars=20 | 深捞可得更多补给；怨气伤船，还会引来鱼群
+INFO graveyard.options[deep].line chars=17 | 箱底被拖上甲板，怨气顺着缆绳缠上船
+INFO graveyard.options[shallow].brief chars=18 | 浅捞取得补给；见好就收，不必惊动深处
+INFO graveyard.options[shallow].line chars=17 | 渔网兜住浮货，残骸仍在身后缓缓晃动
+INFO trench.appear chars=15 | 沟底吐出成箱浮货，吸力还在收紧
+INFO trench.hint chars=12 | 靠住沟缘，抢货或只捞浮面
+INFO trench.options[grab].brief chars=16 | 抢下整箱补给；水流会把船拖向沟心
+INFO trench.options[grab].line chars=17 | 货箱砸上甲板，船头却被吸力拽向沟心
+INFO trench.options[skim].brief chars=19 | 只捞浮面补给；放过深处的整箱，尽快离开
+INFO trench.options[skim].line chars=16 | 浮货捞尽，整箱缓缓沉回黑暗的沟底
+INFO village.appear chars=15 | 渔屋在火里作响，门后像有人在拍
+INFO village.hint chars=12 | 靠近火屋，闯火救人或泼水
+INFO village.options[rush].brief chars=17 | 闯火救人，取得补给；火舌会卷上甲板
+INFO village.options[rush].line chars=17 | 人被拉出火场，火焰却顺着缆绳扑上船
+INFO village.options[douse].brief chars=18 | 泼水灭火，取得补给；无法闯入火场救人
+INFO village.options[douse].line chars=17 | 火势被压下，门后的拍门声也渐渐停了
+PASS event key coverage 30/30
+
+## Codex bios
+PASS FISH.common.bio chars=31/60 | 常见的深海鱼群。单条不足为惧，循着动静聚来，才会堵住船的退路。
+PASS FISH.swift.bio chars=34/60 | 瘦长而迅猛，专沿船侧穿插。转向的瞬间，它会切进内线，打断贪炮的节奏。
+PASS FISH.armored.bio chars=33/60 | 厚甲能顶住轻炮与击退，缩起时更难撼动。等它松盾，再把重火力送过去。
+PASS FISH.poison.bio chars=36/60 | 毒刺擦过船壳，毒就会渗进木板。别硬扛持续掉血，及时脱离，或用修理包清除。
+PASS FISH.puffer.bio chars=32/60 | 靠近后鼓胀待爆，炸开时连同类也会受伤。把它引向鱼群，再拉开距离。
+PASS FISH.eel.bio chars=37/60 | 蓄电后抛出带电水弹，贴身电击还会压慢转向。看见蓄力就横切，别把船舵交给它。
+PASS FISH.angler.bio chars=31/60 | 提灯蓄力会拖拽船只，墨汁与幼鱼封住退路；红圈收拢前，向外挣脱。
+PASS FISH.herring.bio chars=39/60 | 单条几乎无害，成簇出现却会从各处压上，把回旋空间一点点填满。别让它们完成包围。
+PASS FISH.elite.bio chars=38/60 | 可能带有迅捷、硬壳或分裂词缀。看清光环再决定集火还是绕行，别把它当普通鱼群。
+PASS BOSS.reef.bio chars=40/60 | 环礁是它的身体。珊瑚柱升起封路，礁刺扫过缺口；礁壳松开、核心暴露时，再贴近输出。
+PASS BOSS.ice.bio chars=40/60 | 它借浮冰掩身，沿直线破冰冲撞。撞上浮冰会短暂僵直，那是避开锋芒、回身输出的窗口。
+PASS BOSS.village.bio chars=38/60 | 她把渔屋与火圈一并赶向海面。浅滩限制航向，火焰会封住退路；火圈暗下时再贴近。
+PASS BOSS.graveyard.bio chars=34/60 | 残骸替它吞下炮火，三线舷炮却会从缝隙里射出。绕到残骸后，等铁链松开。
+PASS BOSS.trench.bio chars=37/60 | 吸力把船拖向沟心，落石封住边缘，环形冲击再扫回沟缘。别沿直线逃，等它换气。
+PASS MAPS.lagoon.bio chars=43/60 | 环形礁石围住中央宝箱，只留缺口。珊瑚会吞掉炮弹，被击中时喷出孢子，既掩护船也逼船改道。
+PASS MAPS.strait.bio chars=33/60 | 浮冰随冷流漂移，薄冰可撞碎开路，碎冰会割伤贴近的船，也会冻慢鱼群。
+PASS MAPS.isles.bio chars=37/60 | 高脚渔屋与渔网切碎浅滩。火焰沿屋脊蔓延，烧鱼也烧船；火光会把鱼群聚成一圈。
+PASS MAPS.abyss.bio chars=38/60 | 浑水与残骸遮住视线。残板能挡炮弹，停船打捞又会把鱼群引来；越深的货，越烫手。
+PASS MAPS.vortex.bio chars=37/60 | 同心断崖沉向沟底，中心漩涡拖船，沟缘落石会砸出碎石堆。这里没有安全的直线。
+PASS bio count 19>=10
+PASS bio key coverage 19/19
+
+## Story cards
+PASS lagoon_intro.lines[0] chars=21/38 | 环礁的缺口正在合拢，礁心传来心跳般的闷响。
+PASS lagoon_intro.lines[1] chars=26/38 | 老渔民塞给你一截活珊瑚：趁缺口还在，进去采一株回来。
+PASS lagoon_intro lines=2/3
+PASS lagoon_clear.lines[0] chars=21/38 | 你带着活珊瑚冲出缺口，礁湖在身后慢慢合拢。
+PASS lagoon_clear.lines[1] chars=28/38 | 老渔夫盯着船头碎屑说，东北冰缝里有人唱歌，船一靠近就停。
+PASS lagoon_clear.lines[2] chars=22/38 | 那声音不是鱼。海图上，冰裂海峡的雾散开一角。
+PASS lagoon_clear lines=3/3
+PASS strait_intro.lines[0] chars=18/38 | 浮冰比传闻里更密，冷流推得船头发钝。
+PASS strait_intro.lines[1] chars=24/38 | 趁退路还没冻死，撞开一条水道；碎冰也会割伤船舷。
+PASS strait_intro lines=2/3
+PASS strait_clear.lines[0] chars=16/38 | 你从冰缝里挤出，浮冰在身后合拢。
+PASS strait_clear.lines[1] chars=26/38 | 一块冻着残图的鲸骨从冰里翻出，图上是断板密布的浑水。
+PASS strait_clear.lines[2] chars=21/38 | 散落的图角在甲板上拼齐，沉船墓场露出轮廓。
+PASS strait_clear lines=3/3
+PASS abyss_intro.lines[0] chars=23/38 | 浑水遮住船身，断板与残骸挡住炮火，也挡住视线。
+PASS abyss_intro.lines[1] chars=30/38 | 几艘旧船不是沉在这里，而是被缝在这里；深处有东西在拖动残骸。
+PASS abyss_intro lines=2/3
+PASS abyss_clear.lines[0] chars=13/38 | 缝合怪散开，残骸重新沉底。
+PASS abyss_clear.lines[1] chars=27/38 | 你从它拖来的船骸里找到一枚灯塔透镜，残光指向南方断崖。
+PASS abyss_clear.lines[2] chars=21/38 | 海图上，深渊裂谷的雾被那束光烧开一道口子。
+PASS abyss_clear lines=3/3
+PASS vortex_intro.lines[0] chars=22/38 | 断崖一圈圈沉向沟底，吸力拖船，落石封住沟缘。
+PASS vortex_intro.lines[1] chars=26/38 | 你贴住沟缘，听见沟底传来吸气声，像在等最后一张海图。
+PASS vortex_intro lines=2/3
+PASS vortex_clear.lines[0] chars=19/38 | 裂谷之喉合上，你从沟缘爬回有光的海面。
+PASS vortex_clear.lines[1] chars=22/38 | 灯塔突然转向，光柱穿过海图，落回出发的渔村。
+PASS vortex_clear.lines[2] chars=25/38 | 追了一路的灯，原来一直在村口。渔村浅滩的雾散开了。
+PASS vortex_clear lines=3/3
+PASS isles_intro.lines[0] chars=25/38 | 航线绕回原点，出发的渔村正在燃烧，高脚屋塌进浅滩。
+PASS isles_intro.lines[1] chars=23/38 | 焚村海妖在灰里等候；这场火里，有没能归航的人。
+PASS isles_intro lines=2/3
+PASS isles_clear.lines[0] chars=23/38 | 海图在甲板上拼齐，五片海域的航线最终连回渔村。
+PASS isles_clear.lines[1] chars=26/38 | 尽头不是宝藏，而是出发的地方；追了一路的灯仍在村口。
+PASS isles_clear.lines[2] chars=33/38 | 你把航图钉回酒馆墙上。自由探索已解锁，渔火号的加成随每次启航生效。
+PASS isles_clear lines=3/3
+PASS story key coverage 10/10
+
+## Content boundaries
+PASS no numeric gameplay values, absolute promises, or out-of-scope claims matched
+
+SUMMARY events=30/30 bios=19/19 stories=10/10 failures=0
+RESULT PASS
