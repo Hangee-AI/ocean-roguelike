@@ -1,0 +1,319 @@
+diff --git a/js/game.js b/js/game.js
+index 29bb2a3..71f1b9e 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -783,11 +783,14 @@ export class Game {
+   _finishWorldFromAssets() {
+     // 水面法线/泡沫贴图只烘焙一次（可平铺，重开不重算）
+     if (!this._waterTile) this._waterTile = buildWaterTile();
+-    if (!this.seaGL) this.seaGL = new SeaGL(this.glCanvas);
+-    // 海面档位跟随入口性能分级：low 关高光细节，mid 减半，high 全开
+-    if (this.seaGL.setTier) this.seaGL.setTier(this.renderTier);
+-    this.seaGL.setSeabed(this.seabed);
+-    this.seaGL.setWaterTile(this._waterTile);
++    // 海面渲染器：优先 WebGL；不可用/初始化失败时降级为 2D 海面（本进程不再重试）
++    if (!this.seaGL && !this._seaFallback) this._initSeaRenderer();
++    if (this.seaGL) {
++      // 海面档位跟随入口性能分级：low 关高光细节，mid 减半，high 全开
++      if (this.seaGL.setTier) this.seaGL.setTier(this.renderTier);
++      this.seaGL.setSeabed(this.seabed);
++      this.seaGL.setWaterTile(this._waterTile);
++    }
+     this._causticPattern = null; // 已废弃（焦散改为 GL 加法 draw）
+     this.seaLife = new SeaLife(this.mapGen.map, mulberry32(hashSeed(this.seed + '::sealife')), this.seabed);
+     this._initGulls();
+@@ -802,6 +805,24 @@ export class Game {
+     this.wakeParticles = [];
+   }
+ 
++  // 海面渲染器初始化：优先 WebGL，取不到上下文或着色器初始化失败时置空并记下原因。
++  // 这里绝不向外抛：调用点在首帧烘焙 / 同步装配的关键路径上，抛出会让 rAF 不再排程、整局停摆。
++  _initSeaRenderer() {
++    try {
++      const gl = new SeaGL(this.glCanvas);
++      if (gl && gl.ok !== false) {
++        this.seaGL = gl;
++        return this.seaGL;
++      }
++      this._seaFallback = (gl && gl.reason) || 'no-webgl-context';
++    } catch (e) {
++      this._seaFallback = 'init-error';
++      this._seaFallbackMsg = String((e && e.message) || e);
++    }
++    this.seaGL = null;
++    return null;
++  }
++
+   // 镜头放大：世界渲染在「视野单位」里进行，2D/GL 两趟同时按 zoom 放大到屏幕
+   // 基础视野已整体拉远；船坞「瞭望台」每级再扩 9%，最多 3 级。
+   _cameraZoom() {
+@@ -853,6 +874,11 @@ export class Game {
+       mode: modeId, ship: shipId, seed: this.seed,
+       players: this.players.length, tier: this.renderTier, online: false,
+     });
++    // 降级提示：无 WebGL 时开局给一次可见说明（不弹窗、不阻塞操作，局长不变）
++    if (this._seaFallback && !this._seaFallbackNotified && this.hud) {
++      this._seaFallbackNotified = true;
++      this.hud.onEvent({ type: 'banner', text: '未检测到 WebGL，已切换 2D 海面', color: '#9fe8ff' });
++    }
+     // 录屏能力存在时开局即录，失败结算页可直接分享高光；无 API 静默跳过
+     if (this.platform.hasRecorder()) this.platform.startRecording(180);
+     // 回访钩子：非首局玩家开局提示今日目标进度（首局让位给新手引导，避免横幅互相覆盖）
+@@ -5681,6 +5707,48 @@ export class Game {
+     };
+   }
+ 
++  // 海面一通：有 GL 用 GL（海底+水面两趟后合成到世界层），否则走 2D 兜底。
++  // 两条路输出到同一个 ctx/同一位置，后续 2D 水面叠加层（碎光/体积光/逐图水体）完全复用。
++  _renderSea(ctx, cam, ship) {
++    if (this.seaGL) {
++      this.seaGL.render(cam, this.sea, ship);
++      this._profMark('sea');
++      ctx.drawImage(this.glCanvas, 0, 0, this.viewW, this.viewH);
++      return;
++    }
++    this._renderSea2D(ctx, cam);
++    this._profMark('sea');
++  }
++
++  // 无 WebGL 的 2D 海面兜底：直接复用已烘焙的海床世界贴图 + 地图自带水色做水体色罩，
++  // 运动与结构由既有 2D 层（水面碎光、体积光、逐图水体 renderBiomeWater、洋流、海雪）继续呈现。
++  // 不新写水体渲染，不改任何玩法数值；贴图缺失时至少铺一层深水色，保证不黑屏/不露白。
++  _renderSea2D(ctx, cam) {
++    const W = this.viewW, H = this.viewH;
++    const z = cam.viewW > 0 ? W / cam.viewW : (cam.zoom || 1);
++    const pal = (this.mapGen && this.mapGen.map && this.mapGen.map.palette && this.mapGen.map.palette.water) || null;
++    const tint = (pal && pal.tint) || { r: 30, g: 96, b: 110 };
++    const k = Math.max(0, Math.min(1, pal && pal.k !== undefined ? pal.k : 0.35));
++    ctx.save();
++    // 底色：深水色铺满，越界/贴图缺失也不会露出画布黑边
++    ctx.fillStyle = `rgb(${Math.round(tint.r * 0.35)},${Math.round(tint.g * 0.35)},${Math.round(tint.b * 0.35)})`;
++    ctx.fillRect(0, 0, W, H);
++    // 海床：与 GL 同一张 1/4 分辨率世界贴图，同一相机映射（左上角 cam.x/cam.y + 视口缩放）
++    const bed = this.seabed && this.seabed.canvas;
++    if (bed) {
++      ctx.save();
++      ctx.scale(z, z);
++      ctx.translate(-cam.x, -cam.y);
++      ctx.drawImage(bed, 0, 0, CONFIG.world.width, CONFIG.world.height);
++      ctx.restore();
++    }
++    // 水体：地图水色 + 吸收系数压一层色罩（浅水透底、深水更浑，与 GL 观感同源）
++    ctx.globalAlpha = Math.min(0.8, k * 1.35);
++    ctx.fillStyle = `rgb(${tint.r},${tint.g},${tint.b})`;
++    ctx.fillRect(0, 0, W, H);
++    ctx.restore();
++  }
++
+   render() {
+     const ui = this.ctx;
+     const lowRes = this.renderScale < 1 && !!this.worldCtx;
+@@ -5691,8 +5759,7 @@ export class Game {
+     if (this.scene === 'menu') {
+       // 世界层未就绪时只画菜单（主视觉底图由 menu 自己铺满，视觉一致）
+       if (!this._worldReady) { this.menu.render(ui, this.seed); this._renderBakeOverlay(ui); return; }
+-      this.seaGL.render(cam, this.sea, null);
+-      ctx.drawImage(this.glCanvas, 0, 0, this.viewW, this.viewH);
++      this._renderSea(ctx, cam, null);
+       this.seaLife.render(ctx, cam, this.viewW, this.viewH);
+       if (lowRes) ui.drawImage(this.worldCanvas, 0, 0, this.viewW, this.viewH);
+       this.menu.render(ui, this.seed);
+@@ -5710,10 +5777,8 @@ export class Game {
+ 
+     let _t0 = Date.now();
+ 
+-    // ① 海面：海底 + 水面两趟（GL 内混合，输出不透明）→ 2D
+-    this.seaGL.render(cam, this.sea, this.ship);
+-    this._profMark('sea');
+-    ctx.drawImage(this.glCanvas, 0, 0, this.viewW, this.viewH);
++    // ① 海面：海底 + 水面两趟（GL 内混合，输出不透明）→ 2D；无 WebGL 时同一位置走 2D 海面
++    this._renderSea(ctx, cam, this.ship);
+     this._profMark('composite');
+     // ①.3 水面碎光 / ①.35 水下体积光：屏幕空间、不受镜头缩放影响，压在世界实体下面
+     this._renderWaterDapple(ctx);
+diff --git a/js/seagl.js b/js/seagl.js
+index 8dfa1c2..d6f85ef 100644
+--- a/js/seagl.js
++++ b/js/seagl.js
+@@ -334,9 +334,18 @@ export class SeaGL {
+       stencil: false,
+       preserveDrawingBuffer: true,
+     });
+-    if (!gl) throw new Error('WebGL unavailable');
++    // 取不到上下文不抛异常：返回 ok=false 的空壳实例，由调用方（game.js）降级到 2D 海面。
++    // 着色器编译/链接失败仍在 _program 内抛出，调用方同样按可捕获错误处理。
++    if (!gl) {
++      this.gl = null;
++      this.canvas = canvas;
++      this.ok = false;
++      this.reason = 'no-webgl-context';
++      return;
++    }
+     this.gl = gl;
+     this.canvas = canvas;
++    this.ok = true;
+ 
+     this._quad = gl.createBuffer();
+     gl.bindBuffer(gl.ARRAY_BUFFER, this._quad);
+@@ -517,8 +526,10 @@ export class SeaGL {
+   }
+ 
+   // 两趟：海底 → 水面（吸收用 GL alpha 混合，alpha 恒为 1）
++  // 返回 false 表示当前实例没有可用上下文（调用方走 2D 海面兜底），不抛异常。
+   render(cam, sea, ship) {
+     const gl = this.gl;
++    if (!gl) return false;
+     // 画布会在 resize/旋转时重建后备缓冲，视口必须每帧跟回整窗，否则右侧/下侧留黑带
+     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+     this._uploadOnce();
+@@ -539,6 +550,7 @@ export class SeaGL {
+     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE);
+     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+     gl.disable(gl.BLEND);
++    return true;
+   }
+ }
+ 
+diff --git a/tools/regress/run.py b/tools/regress/run.py
+index d129ccd..4fdf4c8 100644
+--- a/tools/regress/run.py
++++ b/tools/regress/run.py
+@@ -6,7 +6,7 @@
+   1. 存档：清档首启 / 旧档迁移 / 损坏与缺字段 / 双开合并 / 结算页被杀恢复 / 重复结算
+   2. 极端操作：升级面板连点/重抽/面板中结束、冲刺+蓄力+技能、快速结算；monkey 随机点击
+   3. 边界：地图边缘/礁石、鱼上限、0 血多伤害源、BOSS+事件、撤离最后 0 秒、无尽跨段、挑战
+-  4. 环境：切后台/回前台、运行中横竖屏切换、低画质长跑、断网联机入口
++  4. 环境：切后台/回前台、运行中横竖屏切换、低画质长跑、断网联机入口、无 WebGL 降级
+   5. 20 局混合模式 × 五张地图 + 连续 10 局不重启
+ 
+ 运行前：pip install playwright && python -m playwright install msedge
+@@ -820,6 +820,111 @@ def test_environment(browser, base, checker):
+     ctx.close()
+ 
+ 
++def test_no_webgl(browser, base, checker):
++    """B1-6：无 WebGL 降级。独立浏览器实例关闭 WebGL，验证 2D 海面兜底仍能完整推进一局。"""
++    print("\n[6] 无 WebGL 降级（B1-6）")
++    nb = None
++    last = None
++    for channel in ("chrome", "msedge", None):
++        try:
++            nb = browser.browser_type.launch(
++                channel=channel, headless=True,
++                args=["--disable-webgl", "--disable-webgl2", "--disable-3d-apis", "--disable-gpu"],
++            )
++            break
++        except Exception as e:
++            last = e
++    if nb is None:
++        checker.ok("无 WebGL: 关闭 WebGL 的浏览器可启动", False, str(last))
++        return
++    try:
++        ctx, page, errs = open_page(nb, base)
++        checker.ok("无 WebGL: 浏览器确已关闭 WebGL",
++                   page.evaluate("() => !document.createElement('canvas').getContext('webgl')"), "")
++        state = page.evaluate("() => ({seaGL: !!__game.seaGL, fallback: __game._seaFallback || null})")
++        checker.ok("无 WebGL: 海面渲染器降级为 2D 兜底",
++                   (not state["seaGL"]) and bool(state["fallback"]), str(state))
++
++        page.evaluate("window.__R.start('solo')")
++        sim = page.evaluate("""() => {
++          const g = __game; const DT = 1 / 30;
++          const s = g.players[0].ship;
++          const x0 = s.x, y0 = s.y;
++          let moved = 0, frames = 0, maxBullets = 0, renders = 0, sawLevelup = false;
++          const run = (sec) => {
++            const n = Math.ceil(sec / DT);
++            for (let i = 0; i < n; i++) {
++              if (g.finished) break;
++              if (g.levelup && g.levelup.active) {
++                sawLevelup = true;
++                const ch = g.levelup.choices || [];
++                if (ch.length) g._pickChoice(0);
++                continue;
++              }
++              const p = g.players[0]; const sh = p.ship; const m = g.mapGen.map;
++              let dx = m.center.x - sh.x, dy = m.center.y - sh.y;
++              if (sh.x < 260) dx += 500; if (sh.x > m.width - 260) dx -= 500;
++              if (sh.y < 260) dy += 500; if (sh.y > m.height - 260) dy -= 500;
++              const l = Math.hypot(dx, dy) || 1;
++              g.input.channels[p.id] = { active: true, dx: dx / l, dy: dy / l, mag: 1, id: p.id, touchId: null };
++              const px = sh.x, py = sh.y;
++              g.update(DT);
++              if (Math.hypot(sh.x - px, sh.y - py) > 0.01) moved++;
++              frames++;
++              maxBullets = Math.max(maxBullets, p.cannon ? p.cannon.bullets.length : 0);
++              if (i % 30 === 0) { g.render(); renders++; }
++            }
++            return { t: +g.director.time.toFixed(2), frames, renders };
++          };
++          const a = run(30), b = run(30);
++          return {
++            a, b, frames, movedFrames: moved, renders,
++            dx: +(s.x - x0).toFixed(1), dy: +(s.y - y0).toFixed(1),
++            maxBullets, level: g.director.level, sawLevelup,
++            seaGL: !!g.seaGL, fallback: g._seaFallback || null,
++          };
++        }""")
++        checker.ok("无 WebGL: T+30s 帧仍在推进", sim["a"]["frames"] > 0 and sim["a"]["t"] > 25, str(sim["a"]))
++        checker.ok("无 WebGL: T+60s 帧仍在推进", sim["b"]["frames"] > 0 and sim["b"]["t"] > sim["a"]["t"], str(sim["b"]))
++        checker.ok("无 WebGL: 船在移动", sim["movedFrames"] > 60, str(sim["movedFrames"]))
++        checker.ok("无 WebGL: 炮在开火（出现弹丸）", sim["maxBullets"] > 0, str(sim["maxBullets"]))
++        checker.ok("无 WebGL: 升级面板可打开并选择", sim["sawLevelup"], "")
++        checker.ok("无 WebGL: 2D 海面已渲染出非空画面", sim["renders"] > 0, str(sim["renders"]))
++        px = page.evaluate("""() => {
++          const g = __game; g.render();
++          const c = g.ctx.canvas;
++          const d = c.getContext('2d').getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data;
++          return [d[0], d[1], d[2], d[3]];
++        }""")
++        checker.ok("无 WebGL: 画面中心不是全黑", px[0] + px[1] + px[2] > 0 and px[3] > 0, str(px))
++
++        end = page.evaluate("""() => {
++          const g = __game;
++          for (const p of g.players) { p.usedLastStand = true; p.ship.hp = 0; }
++          for (let i = 0; i < 180 && !g.finished; i++) {
++            if (g.levelup && g.levelup.active) {
++              const ch = g.levelup.choices || [];
++              if (ch.length) g._pickChoice(0);
++              continue;
++            }
++            g.update(1 / 30);
++          }
++          return {
++            scene: g.scene, finished: g.finished,
++            result: !!(g.result && g.result.active),
++            pending: !!g._pending,
++            errs: (window.__errs || []).slice(0, 5),
++          };
++        }""")
++        checker.ok("无 WebGL: 船沉后进入结算", end["finished"] and end["result"], str(end))
++        settled = page.evaluate("() => { const r = window.__R.settle('menu', 1); return { scene: __game.scene, ok: !!r }; }")
++        checker.ok("无 WebGL: 结算页可返回菜单", settled["scene"] == "menu" and settled["ok"], str(settled))
++        page_clean(checker, "无 WebGL", page, errs)
++        ctx.close()
++    finally:
++        nb.close()
++
++
+ def run_one_mixed(page, mode, seconds, win, challenge=None):
+     """开一局并跑到指定秒数；返回结束快照。"""
+     helper = "window.__R"
+@@ -1018,7 +1123,7 @@ def test_monkey(browser, base, checker):
+ def main():
+     ap = argparse.ArgumentParser()
+     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
+-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,runs,monkey")
++    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,nogl,runs,monkey")
+     args = ap.parse_args()
+ 
+     only = {x.strip() for x in args.only.split(",") if x.strip()}
+@@ -1048,6 +1153,8 @@ def main():
+                     test_flow_and_bounds(browser, base, checker)
+                 if do_all or "env" in only:
+                     test_environment(browser, base, checker)
++                if do_all or "nogl" in only:
++                    test_no_webgl(browser, base, checker)
+                 if (do_all or "runs" in only) and not args.quick:
+                     test_twenty_runs(browser, base, checker)
+                 if (do_all or "monkey" in only) and not args.quick:

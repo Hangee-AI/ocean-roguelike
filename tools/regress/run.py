@@ -6,7 +6,7 @@
   1. 存档：清档首启 / 旧档迁移 / 损坏与缺字段 / 双开合并 / 结算页被杀恢复 / 重复结算
   2. 极端操作：升级面板连点/重抽/面板中结束、冲刺+蓄力+技能、快速结算；monkey 随机点击
   3. 边界：地图边缘/礁石、鱼上限、0 血多伤害源、BOSS+事件、撤离最后 0 秒、无尽跨段、挑战
-  4. 环境：切后台/回前台、运行中横竖屏切换、低画质长跑、断网联机入口
+  4. 环境：切后台/回前台、运行中横竖屏切换、低画质长跑、断网联机入口、无 WebGL 降级
   5. 20 局混合模式 × 五张地图 + 连续 10 局不重启
 
 运行前：pip install playwright && python -m playwright install msedge
@@ -820,6 +820,111 @@ def test_environment(browser, base, checker):
     ctx.close()
 
 
+def test_no_webgl(browser, base, checker):
+    """B1-6：无 WebGL 降级。独立浏览器实例关闭 WebGL，验证 2D 海面兜底仍能完整推进一局。"""
+    print("\n[6] 无 WebGL 降级（B1-6）")
+    nb = None
+    last = None
+    for channel in ("chrome", "msedge", None):
+        try:
+            nb = browser.browser_type.launch(
+                channel=channel, headless=True,
+                args=["--disable-webgl", "--disable-webgl2", "--disable-3d-apis", "--disable-gpu"],
+            )
+            break
+        except Exception as e:
+            last = e
+    if nb is None:
+        checker.ok("无 WebGL: 关闭 WebGL 的浏览器可启动", False, str(last))
+        return
+    try:
+        ctx, page, errs = open_page(nb, base)
+        checker.ok("无 WebGL: 浏览器确已关闭 WebGL",
+                   page.evaluate("() => !document.createElement('canvas').getContext('webgl')"), "")
+        state = page.evaluate("() => ({seaGL: !!__game.seaGL, fallback: __game._seaFallback || null})")
+        checker.ok("无 WebGL: 海面渲染器降级为 2D 兜底",
+                   (not state["seaGL"]) and bool(state["fallback"]), str(state))
+
+        page.evaluate("window.__R.start('solo')")
+        sim = page.evaluate("""() => {
+          const g = __game; const DT = 1 / 30;
+          const s = g.players[0].ship;
+          const x0 = s.x, y0 = s.y;
+          let moved = 0, frames = 0, maxBullets = 0, renders = 0, sawLevelup = false;
+          const run = (sec) => {
+            const n = Math.ceil(sec / DT);
+            for (let i = 0; i < n; i++) {
+              if (g.finished) break;
+              if (g.levelup && g.levelup.active) {
+                sawLevelup = true;
+                const ch = g.levelup.choices || [];
+                if (ch.length) g._pickChoice(0);
+                continue;
+              }
+              const p = g.players[0]; const sh = p.ship; const m = g.mapGen.map;
+              let dx = m.center.x - sh.x, dy = m.center.y - sh.y;
+              if (sh.x < 260) dx += 500; if (sh.x > m.width - 260) dx -= 500;
+              if (sh.y < 260) dy += 500; if (sh.y > m.height - 260) dy -= 500;
+              const l = Math.hypot(dx, dy) || 1;
+              g.input.channels[p.id] = { active: true, dx: dx / l, dy: dy / l, mag: 1, id: p.id, touchId: null };
+              const px = sh.x, py = sh.y;
+              g.update(DT);
+              if (Math.hypot(sh.x - px, sh.y - py) > 0.01) moved++;
+              frames++;
+              maxBullets = Math.max(maxBullets, p.cannon ? p.cannon.bullets.length : 0);
+              if (i % 30 === 0) { g.render(); renders++; }
+            }
+            return { t: +g.director.time.toFixed(2), frames, renders };
+          };
+          const a = run(30), b = run(30);
+          return {
+            a, b, frames, movedFrames: moved, renders,
+            dx: +(s.x - x0).toFixed(1), dy: +(s.y - y0).toFixed(1),
+            maxBullets, level: g.director.level, sawLevelup,
+            seaGL: !!g.seaGL, fallback: g._seaFallback || null,
+          };
+        }""")
+        checker.ok("无 WebGL: T+30s 帧仍在推进", sim["a"]["frames"] > 0 and sim["a"]["t"] > 25, str(sim["a"]))
+        checker.ok("无 WebGL: T+60s 帧仍在推进", sim["b"]["frames"] > 0 and sim["b"]["t"] > sim["a"]["t"], str(sim["b"]))
+        checker.ok("无 WebGL: 船在移动", sim["movedFrames"] > 60, str(sim["movedFrames"]))
+        checker.ok("无 WebGL: 炮在开火（出现弹丸）", sim["maxBullets"] > 0, str(sim["maxBullets"]))
+        checker.ok("无 WebGL: 升级面板可打开并选择", sim["sawLevelup"], "")
+        checker.ok("无 WebGL: 2D 海面已渲染出非空画面", sim["renders"] > 0, str(sim["renders"]))
+        px = page.evaluate("""() => {
+          const g = __game; g.render();
+          const c = g.ctx.canvas;
+          const d = c.getContext('2d').getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data;
+          return [d[0], d[1], d[2], d[3]];
+        }""")
+        checker.ok("无 WebGL: 画面中心不是全黑", px[0] + px[1] + px[2] > 0 and px[3] > 0, str(px))
+
+        end = page.evaluate("""() => {
+          const g = __game;
+          for (const p of g.players) { p.usedLastStand = true; p.ship.hp = 0; }
+          for (let i = 0; i < 180 && !g.finished; i++) {
+            if (g.levelup && g.levelup.active) {
+              const ch = g.levelup.choices || [];
+              if (ch.length) g._pickChoice(0);
+              continue;
+            }
+            g.update(1 / 30);
+          }
+          return {
+            scene: g.scene, finished: g.finished,
+            result: !!(g.result && g.result.active),
+            pending: !!g._pending,
+            errs: (window.__errs || []).slice(0, 5),
+          };
+        }""")
+        checker.ok("无 WebGL: 船沉后进入结算", end["finished"] and end["result"], str(end))
+        settled = page.evaluate("() => { const r = window.__R.settle('menu', 1); return { scene: __game.scene, ok: !!r }; }")
+        checker.ok("无 WebGL: 结算页可返回菜单", settled["scene"] == "menu" and settled["ok"], str(settled))
+        page_clean(checker, "无 WebGL", page, errs)
+        ctx.close()
+    finally:
+        nb.close()
+
+
 def run_one_mixed(page, mode, seconds, win, challenge=None):
     """开一局并跑到指定秒数；返回结束快照。"""
     helper = "window.__R"
@@ -1018,7 +1123,7 @@ def test_monkey(browser, base, checker):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,nogl,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -1048,6 +1153,8 @@ def main():
                     test_flow_and_bounds(browser, base, checker)
                 if do_all or "env" in only:
                     test_environment(browser, base, checker)
+                if do_all or "nogl" in only:
+                    test_no_webgl(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:

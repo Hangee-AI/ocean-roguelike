@@ -334,9 +334,18 @@ export class SeaGL {
       stencil: false,
       preserveDrawingBuffer: true,
     });
-    if (!gl) throw new Error('WebGL unavailable');
+    // 取不到上下文不抛异常：返回 ok=false 的空壳实例，由调用方（game.js）降级到 2D 海面。
+    // 着色器编译/链接失败仍在 _program 内抛出，调用方同样按可捕获错误处理。
+    if (!gl) {
+      this.gl = null;
+      this.canvas = canvas;
+      this.ok = false;
+      this.reason = 'no-webgl-context';
+      return;
+    }
     this.gl = gl;
     this.canvas = canvas;
+    this.ok = true;
 
     this._quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this._quad);
@@ -517,8 +526,10 @@ export class SeaGL {
   }
 
   // 两趟：海底 → 水面（吸收用 GL alpha 混合，alpha 恒为 1）
+  // 返回 false 表示当前实例没有可用上下文（调用方走 2D 海面兜底），不抛异常。
   render(cam, sea, ship) {
     const gl = this.gl;
+    if (!gl) return false;
     // 画布会在 resize/旋转时重建后备缓冲，视口必须每帧跟回整窗，否则右侧/下侧留黑带
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     this._uploadOnce();
@@ -539,6 +550,7 @@ export class SeaGL {
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.disable(gl.BLEND);
+    return true;
   }
 }
 

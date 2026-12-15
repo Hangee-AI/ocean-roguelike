@@ -783,11 +783,14 @@ export class Game {
   _finishWorldFromAssets() {
     // 水面法线/泡沫贴图只烘焙一次（可平铺，重开不重算）
     if (!this._waterTile) this._waterTile = buildWaterTile();
-    if (!this.seaGL) this.seaGL = new SeaGL(this.glCanvas);
-    // 海面档位跟随入口性能分级：low 关高光细节，mid 减半，high 全开
-    if (this.seaGL.setTier) this.seaGL.setTier(this.renderTier);
-    this.seaGL.setSeabed(this.seabed);
-    this.seaGL.setWaterTile(this._waterTile);
+    // 海面渲染器：优先 WebGL；不可用/初始化失败时降级为 2D 海面（本进程不再重试）
+    if (!this.seaGL && !this._seaFallback) this._initSeaRenderer();
+    if (this.seaGL) {
+      // 海面档位跟随入口性能分级：low 关高光细节，mid 减半，high 全开
+      if (this.seaGL.setTier) this.seaGL.setTier(this.renderTier);
+      this.seaGL.setSeabed(this.seabed);
+      this.seaGL.setWaterTile(this._waterTile);
+    }
     this._causticPattern = null; // 已废弃（焦散改为 GL 加法 draw）
     this.seaLife = new SeaLife(this.mapGen.map, mulberry32(hashSeed(this.seed + '::sealife')), this.seabed);
     this._initGulls();
@@ -800,6 +803,24 @@ export class Game {
     this.hud = new Hud(this.settings);
     this.hud.onComboCue = (tier) => this._onComboCue(tier);
     this.wakeParticles = [];
+  }
+
+  // 海面渲染器初始化：优先 WebGL，取不到上下文或着色器初始化失败时置空并记下原因。
+  // 这里绝不向外抛：调用点在首帧烘焙 / 同步装配的关键路径上，抛出会让 rAF 不再排程、整局停摆。
+  _initSeaRenderer() {
+    try {
+      const gl = new SeaGL(this.glCanvas);
+      if (gl && gl.ok !== false) {
+        this.seaGL = gl;
+        return this.seaGL;
+      }
+      this._seaFallback = (gl && gl.reason) || 'no-webgl-context';
+    } catch (e) {
+      this._seaFallback = 'init-error';
+      this._seaFallbackMsg = String((e && e.message) || e);
+    }
+    this.seaGL = null;
+    return null;
   }
 
   // 镜头放大：世界渲染在「视野单位」里进行，2D/GL 两趟同时按 zoom 放大到屏幕
@@ -853,6 +874,11 @@ export class Game {
       mode: modeId, ship: shipId, seed: this.seed,
       players: this.players.length, tier: this.renderTier, online: false,
     });
+    // 降级提示：无 WebGL 时开局给一次可见说明（不弹窗、不阻塞操作，局长不变）
+    if (this._seaFallback && !this._seaFallbackNotified && this.hud) {
+      this._seaFallbackNotified = true;
+      this.hud.onEvent({ type: 'banner', text: '未检测到 WebGL，已切换 2D 海面', color: '#9fe8ff' });
+    }
     // 录屏能力存在时开局即录，失败结算页可直接分享高光；无 API 静默跳过
     if (this.platform.hasRecorder()) this.platform.startRecording(180);
     // 回访钩子：非首局玩家开局提示今日目标进度（首局让位给新手引导，避免横幅互相覆盖）
@@ -5681,6 +5707,48 @@ export class Game {
     };
   }
 
+  // 海面一通：有 GL 用 GL（海底+水面两趟后合成到世界层），否则走 2D 兜底。
+  // 两条路输出到同一个 ctx/同一位置，后续 2D 水面叠加层（碎光/体积光/逐图水体）完全复用。
+  _renderSea(ctx, cam, ship) {
+    if (this.seaGL) {
+      this.seaGL.render(cam, this.sea, ship);
+      this._profMark('sea');
+      ctx.drawImage(this.glCanvas, 0, 0, this.viewW, this.viewH);
+      return;
+    }
+    this._renderSea2D(ctx, cam);
+    this._profMark('sea');
+  }
+
+  // 无 WebGL 的 2D 海面兜底：直接复用已烘焙的海床世界贴图 + 地图自带水色做水体色罩，
+  // 运动与结构由既有 2D 层（水面碎光、体积光、逐图水体 renderBiomeWater、洋流、海雪）继续呈现。
+  // 不新写水体渲染，不改任何玩法数值；贴图缺失时至少铺一层深水色，保证不黑屏/不露白。
+  _renderSea2D(ctx, cam) {
+    const W = this.viewW, H = this.viewH;
+    const z = cam.viewW > 0 ? W / cam.viewW : (cam.zoom || 1);
+    const pal = (this.mapGen && this.mapGen.map && this.mapGen.map.palette && this.mapGen.map.palette.water) || null;
+    const tint = (pal && pal.tint) || { r: 30, g: 96, b: 110 };
+    const k = Math.max(0, Math.min(1, pal && pal.k !== undefined ? pal.k : 0.35));
+    ctx.save();
+    // 底色：深水色铺满，越界/贴图缺失也不会露出画布黑边
+    ctx.fillStyle = `rgb(${Math.round(tint.r * 0.35)},${Math.round(tint.g * 0.35)},${Math.round(tint.b * 0.35)})`;
+    ctx.fillRect(0, 0, W, H);
+    // 海床：与 GL 同一张 1/4 分辨率世界贴图，同一相机映射（左上角 cam.x/cam.y + 视口缩放）
+    const bed = this.seabed && this.seabed.canvas;
+    if (bed) {
+      ctx.save();
+      ctx.scale(z, z);
+      ctx.translate(-cam.x, -cam.y);
+      ctx.drawImage(bed, 0, 0, CONFIG.world.width, CONFIG.world.height);
+      ctx.restore();
+    }
+    // 水体：地图水色 + 吸收系数压一层色罩（浅水透底、深水更浑，与 GL 观感同源）
+    ctx.globalAlpha = Math.min(0.8, k * 1.35);
+    ctx.fillStyle = `rgb(${tint.r},${tint.g},${tint.b})`;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
   render() {
     const ui = this.ctx;
     const lowRes = this.renderScale < 1 && !!this.worldCtx;
@@ -5691,8 +5759,7 @@ export class Game {
     if (this.scene === 'menu') {
       // 世界层未就绪时只画菜单（主视觉底图由 menu 自己铺满，视觉一致）
       if (!this._worldReady) { this.menu.render(ui, this.seed); this._renderBakeOverlay(ui); return; }
-      this.seaGL.render(cam, this.sea, null);
-      ctx.drawImage(this.glCanvas, 0, 0, this.viewW, this.viewH);
+      this._renderSea(ctx, cam, null);
       this.seaLife.render(ctx, cam, this.viewW, this.viewH);
       if (lowRes) ui.drawImage(this.worldCanvas, 0, 0, this.viewW, this.viewH);
       this.menu.render(ui, this.seed);
@@ -5710,10 +5777,8 @@ export class Game {
 
     let _t0 = Date.now();
 
-    // ① 海面：海底 + 水面两趟（GL 内混合，输出不透明）→ 2D
-    this.seaGL.render(cam, this.sea, this.ship);
-    this._profMark('sea');
-    ctx.drawImage(this.glCanvas, 0, 0, this.viewW, this.viewH);
+    // ① 海面：海底 + 水面两趟（GL 内混合，输出不透明）→ 2D；无 WebGL 时同一位置走 2D 海面
+    this._renderSea(ctx, cam, this.ship);
     this._profMark('composite');
     // ①.3 水面碎光 / ①.35 水下体积光：屏幕空间、不受镜头缩放影响，压在世界实体下面
     this._renderWaterDapple(ctx);
