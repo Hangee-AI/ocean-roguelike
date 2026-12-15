@@ -697,36 +697,84 @@ export class Game {
     this.mapGen = new MapGen(this.seed, this._worldStyle || null, this.renderTier);
     this._biome = createBiomeState(this.mapGen.map, this.renderTier);
     this.sea = new Sea(this.mapGen);
+    const sandTex = this.images && this.images.get('sandTex');
+    // 海床只取决于实际地图种子/模板/画质与沙地纹理状态；地图运行时对象会被玩法修改，
+    // 因此缓存的是静态纹理，不缓存 MapGen，也不复用 rocks/items 等可变状态。
+    const map = this.mapGen.map;
+    const cacheKey = `${map.seed || this.seed}|${map.styleId || 'lagoon'}|${this.renderTier}|${sandTex ? 1 : 0}`;
+    if (!this._seabedCache) this._seabedCache = new Map();
+    const cachedEntry = this._seabedCache.get(cacheKey);
+    const cached = cachedEntry && cachedEntry.seabed && cachedEntry.seabed.canvas ? cachedEntry.seabed : null;
+    if (cachedEntry && !cached) this._seabedCache.delete(cacheKey);
+    const total = 120 + Math.max(2, Math.floor(CONFIG.world.height * (CONFIG.seabed.resolution || 0.25))) + 512 + 1;
+    this._bakeStartedAt = performance.now();
+    this._bakePendingAt = this._pendingStart ? performance.now() : 0;
+    if (cached) {
+      this.seabed = cached;
+      this.seabed.mapGen = this.mapGen;
+      this.seabed.sandTex = sandTex;
+      this._wtJob = null;
+      this._bake = {
+        stage: this._waterTile ? 'rest' : 'water',
+        done: this._waterTile ? total - 1 : 120 + this.seabed.height,
+        total, cacheKey,
+      };
+      return;
+    }
     this.seabed = Object.create(Seabed.prototype);
     this.seabed.mapGen = this.mapGen;
     // 手绘沙地纹理：加载完成才叠进烘焙，未完成时自动退回程序化沙纹
-    this.seabed.sandTex = this.images && this.images.get('sandTex');
+    this.seabed.sandTex = sandTex;
     this.seabed.beginGrid();
     this.seabed.beginBuild();
-    this._wtJob = createWaterTileJob();
+    // 水面法线/泡沫与地图风格无关；同一 Game 实例只生成一次，重开/换图直接复用。
+    this._wtJob = this._waterTile ? null : createWaterTileJob();
     this._bake = {
       stage: 'grid',
       done: 0,
       total: this.seabed._gh + this.seabed._bs.h + 512 + 1,
+      cacheKey,
     };
   }
 
-  // 每帧 ~budgetMs 推进：深度网格 → 海床 → 水面贴图 → 实体装配
+  // 每帧按时间预算推进：深度网格 → 海床 → 水面贴图 → 实体装配。
+  // 每阶段至少推进一步，避免单步超过预算后永远只做最小批次、被 RAF 间隔拖长。
   _pumpBake(budgetMs) {
     if (!this._bake || this._worldReady) return;
     const t0 = performance.now();
-    while (performance.now() - t0 < budgetMs) {
+    if (this._pendingStart && !this._bakePendingAt) this._bakePendingAt = t0;
+    // 菜单空闲预烘保持低预算；玩家已点击启航后允许 24ms 分片，缩短遮罩但不改成同步阻塞。
+    const budget = this._pendingStart ? 24 : Math.max(1, budgetMs || 5);
+    let guard = 0;
+    while (guard++ < 4096) {
       const b = this._bake;
       if (b.stage === 'grid') {
-        b.done += 4;
-        if (this.seabed.stepGrid(4)) b.stage = 'seabed';
+        b.done += 8;
+        if (this.seabed.stepGrid(8)) b.stage = 'seabed';
       } else if (b.stage === 'seabed') {
-        b.done += 2;
-        if (this.seabed.stepBuild(2)) { this.seabed.finishBuild(); b.stage = 'water'; }
+        // 每批 8 行：800 宽纹理在桌面约 1.2ms/批；低端机超预算时也至少前进一批。
+        const rows = 8;
+        b.done += rows;
+        if (this.seabed.stepBuild(rows)) {
+          this.seabed.finishBuild();
+          if (b.cacheKey && this.seabed.canvas) {
+            const cap = this.renderTier === 'low' ? 1 : this.renderTier === 'mid' ? 2 : 4;
+            this._seabedCache.delete(b.cacheKey);
+            this._seabedCache.set(b.cacheKey, { seabed: this.seabed });
+            while (this._seabedCache.size > cap) {
+              this._seabedCache.delete(this._seabedCache.keys().next().value);
+            }
+          }
+          b.stage = this._waterTile ? 'rest' : 'water';
+        }
       } else if (b.stage === 'water') {
-        b.done += 4;
-        this._wtJob.step(4);
-        if (this._wtJob.done) { this._waterTile = this._wtJob.result(); b.stage = 'rest'; }
+        if (!this._wtJob && !this._waterTile) this._wtJob = createWaterTileJob();
+        b.done += 8;
+        this._wtJob.step(8);
+        if (this._wtJob.done) {
+          this._waterTile = this._wtJob.result();
+          b.stage = 'rest';
+        }
       } else {
         this._finishWorldFromAssets();
         this._worldReady = true;
@@ -735,6 +783,7 @@ export class Game {
         if (this._pendingStart) { this._pendingStart = false; this._startRunNow(); }
         return;
       }
+      if (performance.now() - t0 >= budget) return;
     }
   }
 
@@ -744,28 +793,37 @@ export class Game {
     return Math.max(0, Math.min(1, this._bake.done / this._bake.total));
   }
 
-  // 玩家在世界没烘完时点了「开始航行」：盖一层进度遮罩，替代原来的一次性冻结
+  // 玩家在世界没烘完时点了「开始航行」：短暂等待不闪遮罩；超过 250ms 才显示轻量进度。
+  // 不铺全屏黑底，菜单/海图仍在底下出帧；这里只画状态，不吞点击（输入仍由原流程控制）。
   _renderBakeOverlay(ctx) {
     if (!this._pendingStart) return;
+    if (!this._bakePendingAt) this._bakePendingAt = performance.now();
+    const started = this._bakePendingAt || this._bakeStartedAt || 0;
+    if (started && performance.now() - started < 250) return;
     const w = this.viewW, h = this.viewH;
     const p = this._bakeProgress();
+    const bw = Math.min(280, Math.max(160, w * 0.42)), bh = 5;
+    const bx = (w - bw) / 2, by = h - Math.max(54, h * 0.1);
     ctx.save();
-    ctx.fillStyle = 'rgba(4,12,18,0.78)';
-    ctx.fillRect(0, 0, w, h);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(4,12,18,0.72)';
+    const pw = bw + 32, ph = 52, px = (w - pw) / 2, py = by - 25;
+    if (ctx.roundRect) {
+      ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill();
+    } else {
+      ctx.fillRect(px, py, pw, ph);
+    }
     ctx.fillStyle = '#f4e3bd';
-    ctx.font = 'bold 22px sans-serif';
-    ctx.fillText('正在生成海域…', w / 2, h / 2 - 20);
-    const bw = Math.min(360, w * 0.52), bh = 8;
-    const bx = (w - bw) / 2, by = h / 2 + 16;
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('正在生成海域…', w / 2, by - 10);
     ctx.fillStyle = 'rgba(255,255,255,0.16)';
-    ctx.fillRect(bx, by, bw, bh);
+    ctx.fillRect(bx, by + 8, bw, bh);
     ctx.fillStyle = '#e8c37a';
-    ctx.fillRect(bx, by, bw * p, bh);
+    ctx.fillRect(bx, by + 8, bw * p, bh);
     ctx.fillStyle = 'rgba(220,235,240,0.72)';
-    ctx.font = '12px sans-serif';
-    ctx.fillText(`${Math.round(p * 100)}%`, w / 2, by + 26);
+    ctx.font = '11px sans-serif';
+    ctx.fillText(`${Math.round(p * 100)}%`, w / 2, by + 25);
     ctx.restore();
   }
 
@@ -787,6 +845,7 @@ export class Game {
     // 海面档位跟随入口性能分级：low 关高光细节，mid 减半，high 全开
     if (this.seaGL.setTier) this.seaGL.setTier(this.renderTier);
     this.seaGL.setSeabed(this.seabed);
+    this.seabed.mapGen = null; // GL 已保存当前 map；缓存不额外持有旧 MapGen/map
     this.seaGL.setWaterTile(this._waterTile);
     this._causticPattern = null; // 已废弃（焦散改为 GL 加法 draw）
     this.seaLife = new SeaLife(this.mapGen.map, mulberry32(hashSeed(this.seed + '::sealife')), this.seabed);
