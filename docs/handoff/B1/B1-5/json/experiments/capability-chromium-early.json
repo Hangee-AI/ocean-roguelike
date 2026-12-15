@@ -1,0 +1,56 @@
+{
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "url": "http://127.0.0.1:8765/preview.html?seed=scan0&tlm=off",
+  "browser": {
+    "Worker": "function",
+    "OffscreenCanvas": "function",
+    "createImageBitmap": "function",
+    "tt": "object"
+  },
+  "canvas2d": {
+    "ok": true,
+    "pixel": [
+      18,
+      52,
+      86,
+      255
+    ]
+  },
+  "webgl": {
+    "webgl2": true,
+    "webgl1": false
+  },
+  "worker": {
+    "ok": true,
+    "message": {
+      "echo": "ping",
+      "offscreen": "function"
+    }
+  },
+  "offscreen2d": {
+    "ok": true,
+    "bitmap": true,
+    "width": 8
+  },
+  "game": {
+    "ready": false,
+    "seed": "scan0",
+    "view": [
+      960,
+      540
+    ],
+    "dpr": 1,
+    "tier": "high",
+    "style": "lagoon",
+    "hasSeaGL": false,
+    "hasWorkerProbe": "undefined"
+  },
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "playwright": "1.61.0",
+    "executable": "/opt/google/chrome/chrome",
+    "viewport": "960x540",
+    "devicePixelRatio": 1
+  }
+}

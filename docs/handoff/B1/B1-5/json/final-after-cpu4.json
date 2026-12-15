@@ -1,0 +1,691 @@
+{
+  "schema": "b15-perf-v1",
+  "generatedAt": "2026-12-15T16:49:46.013046+00:00",
+  "url": "http://127.0.0.1:8765/preview.html?seed=scan0&tlm=off",
+  "seed": "scan0",
+  "rounds": 2,
+  "viewport": {
+    "width": 960,
+    "height": 540,
+    "dpr": 1
+  },
+  "cpuThrottle": 4.0,
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "executable": "/opt/google/chrome/chrome"
+  },
+  "capability": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+    "Worker": "function",
+    "OffscreenCanvas": "function",
+    "createImageBitmap": "function",
+    "ttCreateCanvas": true,
+    "ttCreateWorker": false,
+    "canvas2d": {
+      "ok": true,
+      "pixel": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    "webgl": {
+      "webgl2": true,
+      "webgl1": false
+    },
+    "worker": {
+      "ok": true,
+      "message": {
+        "echo": "ping",
+        "offscreen": "function"
+      }
+    },
+    "offscreen2d": {
+      "ok": true,
+      "bitmap": true,
+      "width": 8
+    },
+    "game": {
+      "tier": "high",
+      "viewW": 960,
+      "viewH": 540,
+      "dpr": 1,
+      "seed": "scan0"
+    }
+  },
+  "summary": {
+    "all": {
+      "n": 8,
+      "medianMs": 376.2,
+      "minMs": 9.3,
+      "maxMs": 907.1
+    },
+    "cold": {
+      "n": 4,
+      "medianMs": 779.5,
+      "minMs": 728.4,
+      "maxMs": 907.1
+    },
+    "warm": {
+      "n": 4,
+      "medianMs": 14.4,
+      "minMs": 9.3,
+      "maxMs": 24
+    },
+    "allMedianMs": 376.2,
+    "coldMedianMs": 779.5,
+    "coldMaxMs": 907.1,
+    "warmMedianMs": 14.4,
+    "warmMaxMs": 24,
+    "allMaxMs": 907.1,
+    "byRegion": {
+      "strait": {
+        "cold": {
+          "n": 1,
+          "medianMs": 907.1,
+          "minMs": 907.1,
+          "maxMs": 907.1
+        },
+        "warm": {
+          "n": 1,
+          "medianMs": 24,
+          "minMs": 24,
+          "maxMs": 24
+        }
+      },
+      "abyss": {
+        "cold": {
+          "n": 1,
+          "medianMs": 782.9,
+          "minMs": 782.9,
+          "maxMs": 782.9
+        },
+        "warm": {
+          "n": 1,
+          "medianMs": 18.2,
+          "minMs": 18.2,
+          "maxMs": 18.2
+        }
+      },
+      "vortex": {
+        "cold": {
+          "n": 1,
+          "medianMs": 776,
+          "minMs": 776,
+          "maxMs": 776
+        },
+        "warm": {
+          "n": 1,
+          "medianMs": 10.7,
+          "minMs": 10.7,
+          "maxMs": 10.7
+        }
+      },
+      "isles": {
+        "cold": {
+          "n": 1,
+          "medianMs": 728.4,
+          "minMs": 728.4,
+          "maxMs": 728.4
+        },
+        "warm": {
+          "n": 1,
+          "medianMs": 9.3,
+          "minMs": 9.3,
+          "maxMs": 9.3
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "regionId": "strait",
+      "styleId": "ice",
+      "round": 0,
+      "t0": 17422.400000002235,
+      "readyAt": 18329.5,
+      "startMs": 23.399999998509884,
+      "gridMs": 15,
+      "seabedMs": 333.40000000596046,
+      "detailsMs": 35.5,
+      "waterMs": 0,
+      "assembleMs": 3.5,
+      "pumpMs": 443.9999999962747,
+      "gridCalls": 0,
+      "seabedCalls": 0,
+      "detailsCalls": 0,
+      "waterCalls": 0,
+      "pumpCalls": 0,
+      "framesBefore": 7,
+      "longtaskStart": 8,
+      "sandReady": true,
+      "dpr": 1,
+      "viewW": 960,
+      "viewH": 540,
+      "tier": "high",
+      "startMsCalls": 1,
+      "startMsMax": 23.399999998509884,
+      "afterStartAt": 17447.400000002235,
+      "gridMsCalls": 15,
+      "gridMsMax": 3.099999997764826,
+      "seabedMsCalls": 75,
+      "seabedMsMax": 7.100000001490116,
+      "pumpMsCalls": 15,
+      "pumpMsMax": 58.599999997764826,
+      "maxOverlayProgress": 0.583941605839416,
+      "detailsMsCalls": 1,
+      "detailsMsMax": 35.5,
+      "assembleMsCalls": 1,
+      "assembleMsMax": 3.5,
+      "cacheSize": 2,
+      "wallMs": 907.1,
+      "syncStartMs": 25,
+      "frames": 16,
+      "frameP50": 50.1,
+      "frameP95": 816.7,
+      "frameMax": 816.7,
+      "longtasks": 13,
+      "longtaskMs": 1531,
+      "longtaskMax": 820,
+      "overlaySeen": true,
+      "styleActual": "strait",
+      "mapSeed": "scan0#r2",
+      "seabedSize": [
+        800,
+        600
+      ],
+      "ready": true,
+      "seaGL": true,
+      "waterShared": true
+    },
+    {
+      "regionId": "abyss",
+      "styleId": "graveyard",
+      "round": 1,
+      "t0": 23538.10000000149,
+      "readyAt": 24321,
+      "startMs": 34,
+      "gridMs": 14.300000000745058,
+      "seabedMs": 318.2999999932945,
+      "detailsMs": 23.800000000745058,
+      "waterMs": 0,
+      "assembleMs": 11.400000002235174,
+      "pumpMs": 373.69999999552965,
+      "gridCalls": 0,
+      "seabedCalls": 0,
+      "detailsCalls": 0,
+      "waterCalls": 0,
+      "pumpCalls": 0,
+      "framesBefore": 30,
+      "longtaskStart": 29,
+      "sandReady": true,
+      "dpr": 1,
+      "viewW": 960,
+      "viewH": 540,
+      "tier": "high",
+      "startMsCalls": 1,
+      "startMsMax": 34,
+      "afterStartAt": 23572.300000000745,
+      "gridMsCalls": 15,
+      "gridMsMax": 1.5,
+      "seabedMsCalls": 75,
+      "seabedMsMax": 5.399999998509884,
+      "pumpMsCalls": 14,
+      "pumpMsMax": 37.80000000074506,
+      "maxOverlayProgress": 0.583941605839416,
+      "detailsMsCalls": 1,
+      "detailsMsMax": 23.800000000745058,
+      "assembleMsCalls": 1,
+      "assembleMsMax": 11.400000002235174,
+      "cacheSize": 3,
+      "wallMs": 782.9,
+      "syncStartMs": 34.2,
+      "frames": 15,
+      "frameP50": 66.7,
+      "frameP95": 633.3,
+      "frameMax": 633.3,
+      "longtasks": 14,
+      "longtaskMs": 1351,
+      "longtaskMax": 632,
+      "overlaySeen": true,
+      "styleActual": "abyss",
+      "mapSeed": "scan0#r4",
+      "seabedSize": [
+        800,
+        600
+      ],
+      "ready": true,
+      "seaGL": true,
+      "waterShared": true
+    },
+    {
+      "regionId": "vortex",
+      "styleId": "trench",
+      "round": 2,
+      "t0": 26064.300000000745,
+      "readyAt": 26840.300000000745,
+      "startMs": 8.900000002235174,
+      "gridMs": 12.899999998509884,
+      "seabedMs": 332.20000000298023,
+      "detailsMs": 25.899999998509884,
+      "waterMs": 0,
+      "assembleMs": 1.9000000022351742,
+      "pumpMs": 387.1000000014901,
+      "gridCalls": 0,
+      "seabedCalls": 0,
+      "detailsCalls": 0,
+      "waterCalls": 0,
+      "pumpCalls": 0,
+      "framesBefore": 46,
+      "longtaskStart": 44,
+      "sandReady": true,
+      "dpr": 1,
+      "viewW": 960,
+      "viewH": 540,
+      "tier": "high",
+      "startMsCalls": 1,
+      "startMsMax": 8.900000002235174,
+      "afterStartAt": 26073.300000000745,
+      "gridMsCalls": 15,
+      "gridMsMax": 1.300000000745058,
+      "seabedMsCalls": 75,
+      "seabedMsMax": 7.900000002235174,
+      "pumpMsCalls": 15,
+      "pumpMsMax": 31.600000001490116,
+      "maxOverlayProgress": 0.583941605839416,
+      "detailsMsCalls": 1,
+      "detailsMsMax": 25.899999998509884,
+      "assembleMsCalls": 1,
+      "assembleMsMax": 1.9000000022351742,
+      "cacheSize": 4,
+      "wallMs": 776,
+      "syncStartMs": 9,
+      "frames": 16,
+      "frameP50": 50.1,
+      "frameP95": 599.9,
+      "frameMax": 599.9,
+      "longtasks": 14,
+      "longtaskMs": 1280,
+      "longtaskMax": 590,
+      "overlaySeen": true,
+      "styleActual": "vortex",
+      "mapSeed": "scan0",
+      "seabedSize": [
+        800,
+        600
+      ],
+      "ready": true,
+      "seaGL": true,
+      "waterShared": true
+    },
+    {
+      "regionId": "isles",
+      "styleId": "village",
+      "round": 3,
+      "t0": 28470.900000002235,
+      "readyAt": 29199.300000000745,
+      "startMs": 14.900000002235174,
+      "gridMs": 12.800000000745058,
+      "seabedMs": 317.4000000022352,
+      "detailsMs": 46,
+      "waterMs": 0,
+      "assembleMs": 0.5999999977648258,
+      "pumpMs": 395.20000000298023,
+      "gridCalls": 0,
+      "seabedCalls": 0,
+      "detailsCalls": 0,
+      "waterCalls": 0,
+      "pumpCalls": 0,
+      "framesBefore": 63,
+      "longtaskStart": 60,
+      "sandReady": true,
+      "dpr": 1,
+      "viewW": 960,
+      "viewH": 540,
+      "tier": "high",
+      "startMsCalls": 1,
+      "startMsMax": 14.900000002235174,
+      "afterStartAt": 28486,
+      "gridMsCalls": 15,
+      "gridMsMax": 1.5,
+      "seabedMsCalls": 75,
+      "seabedMsMax": 6.600000001490116,
+      "pumpMsCalls": 14,
+      "pumpMsMax": 60.5,
+      "maxOverlayProgress": 0.583941605839416,
+      "detailsMsCalls": 1,
+      "detailsMsMax": 46,
+      "assembleMsCalls": 1,
+      "assembleMsMax": 0.5999999977648258,
+      "cacheSize": 4,
+      "wallMs": 728.4,
+      "syncStartMs": 15.1,
+      "frames": 15,
+      "frameP50": 50,
+      "frameP95": 566.7,
+      "frameMax": 566.7,
+      "longtasks": 11,
+      "longtaskMs": 1099,
+      "longtaskMax": 561,
+      "overlaySeen": true,
+      "styleActual": "isles",
+      "mapSeed": "scan0",
+      "seabedSize": [
+        800,
+        600
+      ],
+      "ready": true,
+      "seaGL": true,
+      "waterShared": true
+    },
+    {
+      "regionId": "strait",
+      "styleId": "ice",
+      "round": 4,
+      "t0": 30822,
+      "readyAt": 30846,
+      "startMs": 13,
+      "gridMs": 0,
+      "seabedMs": 0,
+      "detailsMs": 0,
+      "waterMs": 0,
+      "assembleMs": 1.9000000022351742,
+      "pumpMs": 9.5,
+      "gridCalls": 0,
+      "seabedCalls": 0,
+      "detailsCalls": 0,
+      "waterCalls": 0,
+      "pumpCalls": 0,
+      "framesBefore": 79,
+      "longtaskStart": 73,
+      "sandReady": true,
+      "dpr": 1,
+      "viewW": 960,
+      "viewH": 540,
+      "tier": "high",
+      "startMsCalls": 1,
+      "startMsMax": 13,
+      "afterStartAt": 30835.10000000149,
+      "assembleMsCalls": 1,
+      "assembleMsMax": 1.9000000022351742,
+      "pumpMsCalls": 1,
+      "pumpMsMax": 9.5,
+      "cacheSize": 4,
+      "wallMs": 24,
+      "syncStartMs": 13.1,
+      "frames": 3,
+      "frameP50": 549.9,
+      "frameP95": 600,
+      "frameMax": 600,
+      "longtasks": 1,
+      "longtaskMs": 581,
+      "longtaskMax": 581,
+      "overlaySeen": false,
+      "styleActual": "strait",
+      "mapSeed": "scan0#r2",
+      "seabedSize": [
+        800,
+        600
+      ],
+      "ready": true,
+      "seaGL": true,
+      "waterShared": true
+    },
+    {
+      "regionId": "abyss",
+      "styleId": "graveyard",
+      "round": 5,
+      "t0": 33088.10000000149,
+      "readyAt": 33106.300000000745,
+      "startMs": 12.600000001490116,
+      "gridMs": 0,
+      "seabedMs": 0,
+      "detailsMs": 0,
+      "waterMs": 0,
+      "assembleMs": 0.5,
+      "pumpMs": 4,
+      "gridCalls": 0,
+      "seabedCalls": 0,
+      "detailsCalls": 0,
+      "waterCalls": 0,
+      "pumpCalls": 0,
+      "framesBefore": 83,
+      "longtaskStart": 77,
+      "sandReady": true,
+      "dpr": 1,
+      "viewW": 960,
+      "viewH": 540,
+      "tier": "high",
+      "startMsCalls": 1,
+      "startMsMax": 12.600000001490116,
+      "afterStartAt": 33100.800000000745,
+      "assembleMsCalls": 1,
+      "assembleMsMax": 0.5,
+      "pumpMsCalls": 1,
+      "pumpMsMax": 4,
+      "cacheSize": 4,
+      "wallMs": 18.2,
+      "syncStartMs": 12.7,
+      "frames": 3,
+      "frameP50": 566.7,
+      "frameP95": 600,
+      "frameMax": 600,
+      "longtasks": 1,
+      "longtaskMs": 551,
+      "longtaskMax": 551,
+      "overlaySeen": false,
+      "styleActual": "abyss",
+      "mapSeed": "scan0#r4",
+      "seabedSize": [
+        800,
+        600
+      ],
+      "ready": true,
+      "seaGL": true,
+      "waterShared": true
+    },
+    {
+      "regionId": "vortex",
+      "styleId": "trench",
+      "round": 6,
+      "t0": 35279.5,
+      "readyAt": 35290.20000000298,
+      "startMs": 4.800000000745058,
+      "gridMs": 0,
+      "seabedMs": 0,
+      "detailsMs": 0,
+      "waterMs": 0,
+      "assembleMs": 0.5,
+      "pumpMs": 4.600000001490116,
+      "gridCalls": 0,
+      "seabedCalls": 0,
+      "detailsCalls": 0,
+      "waterCalls": 0,
+      "pumpCalls": 0,
+      "framesBefore": 87,
+      "longtaskStart": 81,
+      "sandReady": true,
+      "dpr": 1,
+      "viewW": 960,
+      "viewH": 540,
+      "tier": "high",
+      "startMsCalls": 1,
+      "startMsMax": 4.800000000745058,
+      "afterStartAt": 35284.300000000745,
+      "assembleMsCalls": 1,
+      "assembleMsMax": 0.5,
+      "pumpMsCalls": 1,
+      "pumpMsMax": 4.600000001490116,
+      "cacheSize": 4,
+      "wallMs": 10.7,
+      "syncStartMs": 4.8,
+      "frames": 3,
+      "frameP50": 550,
+      "frameP95": 600,
+      "frameMax": 600,
+      "longtasks": 1,
+      "longtaskMs": 585,
+      "longtaskMax": 585,
+      "overlaySeen": false,
+      "styleActual": "vortex",
+      "mapSeed": "scan0",
+      "seabedSize": [
+        800,
+        600
+      ],
+      "ready": true,
+      "seaGL": true,
+      "waterShared": true
+    },
+    {
+      "regionId": "isles",
+      "styleId": "village",
+      "round": 7,
+      "t0": 37527.60000000149,
+      "readyAt": 37536.900000002235,
+      "startMs": 3.5,
+      "gridMs": 0,
+      "seabedMs": 0,
+      "detailsMs": 0,
+      "waterMs": 0,
+      "assembleMs": 0.8999999985098839,
+      "pumpMs": 4.100000001490116,
+      "gridCalls": 0,
+      "seabedCalls": 0,
+      "detailsCalls": 0,
+      "waterCalls": 0,
+      "pumpCalls": 0,
+      "framesBefore": 91,
+      "longtaskStart": 85,
+      "sandReady": true,
+      "dpr": 1,
+      "viewW": 960,
+      "viewH": 540,
+      "tier": "high",
+      "startMsCalls": 1,
+      "startMsMax": 3.5,
+      "afterStartAt": 37531.300000000745,
+      "assembleMsCalls": 1,
+      "assembleMsMax": 0.8999999985098839,
+      "pumpMsCalls": 1,
+      "pumpMsMax": 4.100000001490116,
+      "cacheSize": 4,
+      "wallMs": 9.3,
+      "syncStartMs": 3.7,
+      "frames": 3,
+      "frameP50": 550,
+      "frameP95": 550,
+      "frameMax": 550,
+      "longtasks": 1,
+      "longtaskMs": 540,
+      "longtaskMax": 540,
+      "overlaySeen": false,
+      "styleActual": "isles",
+      "mapSeed": "scan0",
+      "seabedSize": [
+        800,
+        600
+      ],
+      "ready": true,
+      "seaGL": true,
+      "waterShared": true
+    }
+  ],
+  "fingerprints": {
+    "seabed": {
+      "lagoon": {
+        "size": [
+          800,
+          600
+        ],
+        "hash": [
+          1818175730,
+          152909462
+        ],
+        "depthAt": [
+          0,
+          0.9920219928026199,
+          0
+        ],
+        "mapSeed": "scan0"
+      },
+      "strait": {
+        "size": [
+          800,
+          600
+        ],
+        "hash": [
+          2375289032,
+          2268635592
+        ],
+        "depthAt": [
+          0,
+          0.9917402118444443,
+          0
+        ],
+        "mapSeed": "scan0#r2"
+      },
+      "abyss": {
+        "size": [
+          800,
+          600
+        ],
+        "hash": [
+          1489801030,
+          2569874542
+        ],
+        "depthAt": [
+          0,
+          0.9918253123760223,
+          0
+        ],
+        "mapSeed": "scan0#r4"
+      },
+      "vortex": {
+        "size": [
+          800,
+          600
+        ],
+        "hash": [
+          1958184722,
+          509094766
+        ],
+        "depthAt": [
+          0,
+          0.9924393743276596,
+          0
+        ],
+        "mapSeed": "scan0"
+      },
+      "isles": {
+        "size": [
+          800,
+          600
+        ],
+        "hash": [
+          1877867054,
+          1261135454
+        ],
+        "depthAt": [
+          0,
+          0.9913913160562515,
+          0
+        ],
+        "mapSeed": "scan0"
+      }
+    },
+    "water": {
+      "size": [
+        256,
+        256
+      ],
+      "hash": [
+        47820415,
+        1715932175
+      ]
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,41 @@
+{
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "Worker": "function",
+  "OffscreenCanvas": "function",
+  "createImageBitmap": "function",
+  "ttCreateCanvas": true,
+  "ttCreateWorker": false,
+  "canvas2d": {
+    "ok": true,
+    "pixel": [
+      0,
+      0,
+      0,
+      255
+    ]
+  },
+  "webgl": {
+    "webgl2": true,
+    "webgl1": false
+  },
+  "worker": {
+    "ok": true,
+    "message": {
+      "echo": "ping",
+      "offscreen": "function"
+    }
+  },
+  "offscreen2d": {
+    "ok": true,
+    "bitmap": true,
+    "width": 8
+  },
+  "game": {
+    "tier": "high",
+    "viewW": 960,
+    "viewH": 540,
+    "dpr": 1,
+    "seed": "scan0"
+  },
+  "note": "Browser only. preview tt.createCanvas is a DOM shim; Douyin IDE/device remains unverified."
+}

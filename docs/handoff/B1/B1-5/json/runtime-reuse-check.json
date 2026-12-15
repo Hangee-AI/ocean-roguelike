@@ -1,0 +1,38 @@
+{
+  "runs": [
+    {
+      "scene": "game",
+      "mapGenNull": true,
+      "glMap": true,
+      "depthFinite": true,
+      "hp": 116,
+      "fish": 24,
+      "time": 0.1,
+      "cache": 2,
+      "style": "strait"
+    },
+    {
+      "scene": "game",
+      "mapGenNull": true,
+      "glMap": true,
+      "depthFinite": true,
+      "hp": 116,
+      "fish": 24,
+      "time": 0.08330000000000018,
+      "cache": 3,
+      "style": "abyss"
+    },
+    {
+      "scene": "game",
+      "mapGenNull": true,
+      "glMap": true,
+      "depthFinite": true,
+      "hp": 116,
+      "fish": 24,
+      "time": 0.15000000000000002,
+      "cache": 3,
+      "style": "strait"
+    }
+  ],
+  "errors": []
+}

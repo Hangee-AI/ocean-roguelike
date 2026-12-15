@@ -1,0 +1,114 @@
+服务: http://127.0.0.1:37389/preview.html
+浏览器: chrome
+
+[4] 20 局混合模式 × 五张地图
+  PASS  lagoon/solo: 完成并进入结算
+  PASS  lagoon/solo: 生涯本局只 +1
+  PASS  lagoon/solo: 图鉴本局只 +1
+  PASS  lagoon/solo: 无残留待结算
+  PASS  lagoon/coop: 完成并进入结算
+  PASS  lagoon/coop: 生涯本局只 +1
+  PASS  lagoon/coop: 图鉴本局只 +1
+  PASS  lagoon/coop: 无残留待结算
+  PASS  lagoon/endless: 完成并进入结算
+  PASS  lagoon/endless: 生涯本局只 +1
+  PASS  lagoon/endless: 图鉴本局只 +1
+  PASS  lagoon/endless: 无残留待结算
+  PASS  lagoon/challenge:no_supply: 完成并进入结算
+  PASS  lagoon/challenge:no_supply: 生涯本局只 +1
+  PASS  lagoon/challenge:no_supply: 图鉴本局只 +1
+  PASS  lagoon/challenge:no_supply: 无残留待结算
+  PASS  lagoon: 长跑数组有界
+  PASS  20 局/lagoon: 无 console/page/HTTP 错误
+  PASS  20 局/lagoon: 无致命错误浮层
+  PASS  20 局/lagoon: 主循环未因异常停止
+  PASS  strait/solo: 完成并进入结算
+  PASS  strait/solo: 生涯本局只 +1
+  PASS  strait/solo: 图鉴本局只 +1
+  PASS  strait/solo: 无残留待结算
+  PASS  strait/coop: 完成并进入结算
+  PASS  strait/coop: 生涯本局只 +1
+  PASS  strait/coop: 图鉴本局只 +1
+  PASS  strait/coop: 无残留待结算
+  PASS  strait/endless: 完成并进入结算
+  PASS  strait/endless: 生涯本局只 +1
+  PASS  strait/endless: 图鉴本局只 +1
+  PASS  strait/endless: 无残留待结算
+  PASS  strait/challenge:bare_hull: 完成并进入结算
+  PASS  strait/challenge:bare_hull: 生涯本局只 +1
+  PASS  strait/challenge:bare_hull: 图鉴本局只 +1
+  PASS  strait/challenge:bare_hull: 无残留待结算
+  PASS  strait: 长跑数组有界
+  PASS  20 局/strait: 无 console/page/HTTP 错误
+  PASS  20 局/strait: 无致命错误浮层
+  PASS  20 局/strait: 主循环未因异常停止
+  PASS  isles/solo: 完成并进入结算
+  PASS  isles/solo: 生涯本局只 +1
+  PASS  isles/solo: 图鉴本局只 +1
+  PASS  isles/solo: 无残留待结算
+  PASS  isles/coop: 完成并进入结算
+  PASS  isles/coop: 生涯本局只 +1
+  PASS  isles/coop: 图鉴本局只 +1
+  PASS  isles/coop: 无残留待结算
+  PASS  isles/endless: 完成并进入结算
+  PASS  isles/endless: 生涯本局只 +1
+  PASS  isles/endless: 图鉴本局只 +1
+  PASS  isles/endless: 无残留待结算
+  PASS  isles/challenge:no_supply: 完成并进入结算
+  PASS  isles/challenge:no_supply: 生涯本局只 +1
+  PASS  isles/challenge:no_supply: 图鉴本局只 +1
+  PASS  isles/challenge:no_supply: 无残留待结算
+  PASS  isles: 长跑数组有界
+  PASS  20 局/isles: 无 console/page/HTTP 错误
+  PASS  20 局/isles: 无致命错误浮层
+  PASS  20 局/isles: 主循环未因异常停止
+  PASS  abyss/solo: 完成并进入结算
+  PASS  abyss/solo: 生涯本局只 +1
+  PASS  abyss/solo: 图鉴本局只 +1
+  PASS  abyss/solo: 无残留待结算
+  PASS  abyss/coop: 完成并进入结算
+  PASS  abyss/coop: 生涯本局只 +1
+  PASS  abyss/coop: 图鉴本局只 +1
+  PASS  abyss/coop: 无残留待结算
+  PASS  abyss/endless: 完成并进入结算
+  PASS  abyss/endless: 生涯本局只 +1
+  PASS  abyss/endless: 图鉴本局只 +1
+  PASS  abyss/endless: 无残留待结算
+  PASS  abyss/challenge:bare_hull: 完成并进入结算
+  PASS  abyss/challenge:bare_hull: 生涯本局只 +1
+  PASS  abyss/challenge:bare_hull: 图鉴本局只 +1
+  PASS  abyss/challenge:bare_hull: 无残留待结算
+  PASS  abyss: 长跑数组有界
+  PASS  20 局/abyss: 无 console/page/HTTP 错误
+  PASS  20 局/abyss: 无致命错误浮层
+  PASS  20 局/abyss: 主循环未因异常停止
+  PASS  vortex/solo: 完成并进入结算
+  PASS  vortex/solo: 生涯本局只 +1
+  PASS  vortex/solo: 图鉴本局只 +1
+  PASS  vortex/solo: 无残留待结算
+  PASS  vortex/coop: 完成并进入结算
+  PASS  vortex/coop: 生涯本局只 +1
+  PASS  vortex/coop: 图鉴本局只 +1
+  PASS  vortex/coop: 无残留待结算
+  PASS  vortex/endless: 完成并进入结算
+  PASS  vortex/endless: 生涯本局只 +1
+  PASS  vortex/endless: 图鉴本局只 +1
+  PASS  vortex/endless: 无残留待结算
+  PASS  vortex/challenge:no_supply: 完成并进入结算
+  PASS  vortex/challenge:no_supply: 生涯本局只 +1
+  PASS  vortex/challenge:no_supply: 图鉴本局只 +1
+  PASS  vortex/challenge:no_supply: 无残留待结算
+  PASS  vortex: 长跑数组有界
+  PASS  20 局/vortex: 无 console/page/HTTP 错误
+  PASS  20 局/vortex: 无致命错误浮层
+  PASS  20 局/vortex: 主循环未因异常停止
+  PASS  20 局: 总场次
+  PASS  20 局: 图鉴总局数（含双人摘要）
+  PASS  20 局: 生涯总局数
+  PASS  20 局: 覆盖五张地图
+  PASS  20 局: 覆盖单人/双人/无尽/挑战
+  PASS  20 局: 全程无 console/page/HTTP 错误
+
+========================================================================
+通过 106 项，失败 0 项
+========================================================================

@@ -1,0 +1,70 @@
+{
+  "strait": {
+    "mapgen": 2.5,
+    "beginGrid": 0,
+    "grid": 3.3,
+    "beginBuild": 10.6,
+    "pixels": 94.7,
+    "details": 16.6,
+    "water": 48.2,
+    "glConstruct": 5.1,
+    "firstRender": 2.6,
+    "secondRender": 0,
+    "canvas": [
+      800,
+      600,
+      256
+    ]
+  },
+  "abyss": {
+    "mapgen": 1.1,
+    "beginGrid": 0,
+    "grid": 3.6,
+    "beginBuild": 1.6,
+    "pixels": 94.2,
+    "details": 5.9,
+    "water": 49,
+    "glConstruct": 4.4,
+    "firstRender": 2.6,
+    "secondRender": 0,
+    "canvas": [
+      800,
+      600,
+      256
+    ]
+  },
+  "vortex": {
+    "mapgen": 0.5,
+    "beginGrid": 0,
+    "grid": 3.1,
+    "beginBuild": 1.6,
+    "pixels": 97,
+    "details": 6.7,
+    "water": 48.3,
+    "glConstruct": 4.8,
+    "firstRender": 2.7,
+    "secondRender": 0.1,
+    "canvas": [
+      800,
+      600,
+      256
+    ]
+  },
+  "isles": {
+    "mapgen": 0.6,
+    "beginGrid": 0,
+    "grid": 3.4,
+    "beginBuild": 6.4,
+    "pixels": 95,
+    "details": 12.5,
+    "water": 45.3,
+    "glConstruct": 6.7,
+    "firstRender": 2.8,
+    "secondRender": 0,
+    "canvas": [
+      800,
+      600,
+      256
+    ]
+  }
+}
