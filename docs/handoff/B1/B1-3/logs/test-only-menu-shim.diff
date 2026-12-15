@@ -1,0 +1,9 @@
+--- js/menu.js (origin/main response)
++++ js/menu.js (test-only response shim)
+@@ -1,4 +1,6 @@
+     } else {
++      // B1-3 测试垫片：仅网络响应，不落盘；修复 js/menu.js 既有 gap/ch 崩溃。
++      const gap = 8, ch = 52;
+       const cw = (p.w - pad * 2 - gap * 4) / 5;
+       this._shipRosterRects = [];
+       for (let i = 0; i < 5; i++) this._shipRosterRects.push({ x: p.x + pad + i * (cw + gap), y: p.y + 104, w: cw, h: ch });

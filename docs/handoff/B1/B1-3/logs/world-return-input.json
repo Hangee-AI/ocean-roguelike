@@ -1,0 +1,18 @@
+[
+  {
+    "viewport": "390x844",
+    "afterReturnScene": "world",
+    "tabMode": "quick",
+    "backScene": "menu",
+    "errors": [],
+    "pass": true
+  },
+  {
+    "viewport": "960x540",
+    "afterReturnScene": "world",
+    "tabMode": "quick",
+    "backScene": "menu",
+    "errors": [],
+    "pass": true
+  }
+]

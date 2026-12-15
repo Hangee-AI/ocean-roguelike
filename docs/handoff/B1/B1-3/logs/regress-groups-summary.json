@@ -1,0 +1,27 @@
+{
+  "groups": {
+    "saves": {
+      "pass": 149,
+      "fail": 0
+    },
+    "flow": {
+      "pass": 24,
+      "fail": 0
+    },
+    "env": {
+      "pass": 25,
+      "fail": 0
+    },
+    "runs": {
+      "pass": 106,
+      "fail": 0
+    },
+    "monkey": {
+      "pass": 22,
+      "fail": 1
+    }
+  },
+  "totalPass": 326,
+  "totalFail": 1,
+  "note": "分组独立运行；monkey 的 scene=world 白名单失败另见 monkey-world-replay。单次完整 test:regress 曾在 flow 长段无进展后中止，未记为通过。"
+}

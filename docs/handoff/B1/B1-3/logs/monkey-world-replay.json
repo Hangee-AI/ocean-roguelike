@@ -1,0 +1,76 @@
+{
+  "clicks": 670,
+  "final": {
+    "scene": "world",
+    "running": true,
+    "pendingStart": false,
+    "launching": false,
+    "worldReady": true,
+    "voyage": false,
+    "story": null,
+    "sel": {
+      "type": "region",
+      "id": "lagoon"
+    },
+    "mode": "story",
+    "back": {
+      "x": 840,
+      "y": 20,
+      "w": 104,
+      "h": 32
+    },
+    "tabs": [
+      {
+        "id": "story",
+        "label": "剧情",
+        "x": 192,
+        "y": 19,
+        "w": 96,
+        "h": 34
+      },
+      {
+        "id": "quick",
+        "label": "快速",
+        "x": 296,
+        "y": 19,
+        "w": 96,
+        "h": 34
+      }
+    ],
+    "acts": [
+      "story-swallow",
+      "story-swallow",
+      "story-swallow",
+      "story-close",
+      "back",
+      "launch"
+    ],
+    "career": 3
+  },
+  "afterTab": {
+    "scene": "world",
+    "mode": "quick",
+    "sel": {
+      "type": "region",
+      "id": "lagoon"
+    },
+    "acts": [
+      "story-swallow",
+      "story-swallow",
+      "story-close",
+      "back",
+      "launch"
+    ]
+  },
+  "afterBack": {
+    "scene": "menu",
+    "acts": [
+      "story-swallow",
+      "story-close",
+      "back",
+      "launch",
+      "back"
+    ]
+  },
+  "pageErrors": []
+}

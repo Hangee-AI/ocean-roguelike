@@ -1,0 +1,1562 @@
+{
+  "task": "P17-B1-3",
+  "generatedAt": "2026-12-16T00:38:49+0800",
+  "commit": "28244a074c7b9d66eeaa8784973392cf43709bac",
+  "baseline": "origin/main@28244a0",
+  "browser": "Chromium via Playwright; viewport CSS px; DPR=1",
+  "results": [
+    {
+      "viewport": "320x568",
+      "rounds": [
+        {
+          "round": 1,
+          "outside": {
+            "x": 160.0,
+            "y": 487.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 738
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 2,
+          "outside": {
+            "x": 160.0,
+            "y": 487.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 1023.3000000007451
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 3,
+          "outside": {
+            "x": 160.0,
+            "y": 487.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 1303.199999999255
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 4,
+          "outside": {
+            "x": 160.0,
+            "y": 487.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 1602.8999999985099
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 5,
+          "outside": {
+            "x": 160.0,
+            "y": 487.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 1886.5
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 6,
+          "outside": {
+            "x": 160.0,
+            "y": 487.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 2153.5
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 7,
+          "outside": {
+            "x": 160.0,
+            "y": 487.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 2419.89999999851
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 8,
+          "outside": {
+            "x": 160.0,
+            "y": 487.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 2689.300000000745
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 9,
+          "outside": {
+            "x": 160.0,
+            "y": 487.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 2955
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 10,
+          "outside": {
+            "x": 160.0,
+            "y": 487.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 226.0,
+            "y": 397.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 3236.199999999255
+            },
+            "pass": true
+          },
+          "pass": true
+        }
+      ],
+      "summary": {
+        "outsideClose": 10,
+        "outsideNoPenetration": 10,
+        "continueFirstTap": 10,
+        "launchFirstTap": 10,
+        "roundsPassed": 10,
+        "totalRounds": 10
+      },
+      "hit": {
+        "rect": {
+          "x": 164,
+          "y": 375,
+          "w": 124,
+          "h": 44
+        },
+        "heightAtLeast44": true,
+        "top": {
+          "y": 377,
+          "closed": true,
+          "tapDelta": 1
+        },
+        "bottom": {
+          "y": 417,
+          "closed": true,
+          "tapDelta": 1
+        },
+        "pass": true
+      },
+      "rapidAfterEnd": {
+        "firstClosed": true,
+        "reopened": true,
+        "secondClosed": true,
+        "tapDelta": 1,
+        "elapsedMs": 20.600000001490116,
+        "pass": true
+      },
+      "duplicateStart": {
+        "tapDelta": 1,
+        "pass": true
+      },
+      "inputSemantics": {
+        "secondStartTracked": true,
+        "doubleTaps": 1,
+        "activeAfterEnd": 0,
+        "pass": true
+      },
+      "outsideUnderlyingRoutes": [
+        {
+          "target": "back",
+          "x": 271.0,
+          "y": 28.0,
+          "coveredByCard": false,
+          "closed": true,
+          "backDelta": 0,
+          "launchDelta": 0,
+          "selectionUnchanged": true,
+          "modeUnchanged": true,
+          "pass": true
+        },
+        {
+          "target": "quick-tab",
+          "x": 237.0,
+          "y": 67.0,
+          "coveredByCard": false,
+          "closed": true,
+          "backDelta": 0,
+          "launchDelta": 0,
+          "selectionUnchanged": true,
+          "modeUnchanged": true,
+          "pass": true
+        }
+      ],
+      "tripleClick": {
+        "elapsedSeconds": 0.348,
+        "launchCalls": 1,
+        "voyageCalls": 0,
+        "runCalls": 1,
+        "pass": true
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null,
+      "testOnlyMenuShim": false,
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "rounds": [
+        {
+          "round": 1,
+          "outside": {
+            "x": 195.0,
+            "y": 763.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 822.1999999992549
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 2,
+          "outside": {
+            "x": 195.0,
+            "y": 763.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 1122
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 3,
+          "outside": {
+            "x": 195.0,
+            "y": 763.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 1439.800000000745
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 4,
+          "outside": {
+            "x": 195.0,
+            "y": 763.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 1738.5
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 5,
+          "outside": {
+            "x": 195.0,
+            "y": 763.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 2025.3999999985099
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 6,
+          "outside": {
+            "x": 195.0,
+            "y": 763.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 2305.60000000149
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 7,
+          "outside": {
+            "x": 195.0,
+            "y": 763.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 2573.89999999851
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 8,
+          "outside": {
+            "x": 195.0,
+            "y": 763.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 2838.699999999255
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 9,
+          "outside": {
+            "x": 195.0,
+            "y": 763.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 3105.699999999255
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 10,
+          "outside": {
+            "x": 195.0,
+            "y": 763.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 296.0,
+            "y": 535.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 3405.699999999255
+            },
+            "pass": true
+          },
+          "pass": true
+        }
+      ],
+      "summary": {
+        "outsideClose": 10,
+        "outsideNoPenetration": 10,
+        "continueFirstTap": 10,
+        "launchFirstTap": 10,
+        "roundsPassed": 10,
+        "totalRounds": 10
+      },
+      "hit": {
+        "rect": {
+          "x": 234,
+          "y": 513,
+          "w": 124,
+          "h": 44
+        },
+        "heightAtLeast44": true,
+        "top": {
+          "y": 515,
+          "closed": true,
+          "tapDelta": 1
+        },
+        "bottom": {
+          "y": 555,
+          "closed": true,
+          "tapDelta": 1
+        },
+        "pass": true
+      },
+      "rapidAfterEnd": {
+        "firstClosed": true,
+        "reopened": true,
+        "secondClosed": true,
+        "tapDelta": 1,
+        "elapsedMs": 25.399999998509884,
+        "pass": true
+      },
+      "duplicateStart": {
+        "tapDelta": 1,
+        "pass": true
+      },
+      "inputSemantics": {
+        "secondStartTracked": true,
+        "doubleTaps": 1,
+        "activeAfterEnd": 0,
+        "pass": true
+      },
+      "outsideUnderlyingRoutes": [
+        {
+          "target": "back",
+          "x": 341.0,
+          "y": 28.0,
+          "coveredByCard": false,
+          "closed": true,
+          "backDelta": 0,
+          "launchDelta": 0,
+          "selectionUnchanged": true,
+          "modeUnchanged": true,
+          "pass": true
+        },
+        {
+          "target": "quick-tab",
+          "x": 289.5,
+          "y": 67.0,
+          "coveredByCard": false,
+          "closed": true,
+          "backDelta": 0,
+          "launchDelta": 0,
+          "selectionUnchanged": true,
+          "modeUnchanged": true,
+          "pass": true
+        },
+        {
+          "target": "region-lagoon",
+          "x": 89.8095703125,
+          "y": 211.5888671875,
+          "coveredByCard": false,
+          "closed": true,
+          "backDelta": 0,
+          "launchDelta": 0,
+          "selectionUnchanged": true,
+          "modeUnchanged": true,
+          "pass": true
+        }
+      ],
+      "tripleClick": {
+        "elapsedSeconds": 0.378,
+        "launchCalls": 1,
+        "voyageCalls": 0,
+        "runCalls": 1,
+        "pass": true
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null,
+      "testOnlyMenuShim": false,
+      "pass": true
+    },
+    {
+      "viewport": "1280x720",
+      "rounds": [
+        {
+          "round": 1,
+          "outside": {
+            "x": 1072.0,
+            "y": 637.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 1592.4000000022352
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 2,
+          "outside": {
+            "x": 1072.0,
+            "y": 637.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 2093.199999999255
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 3,
+          "outside": {
+            "x": 1072.0,
+            "y": 637.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 2527.800000000745
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 4,
+          "outside": {
+            "x": 1072.0,
+            "y": 637.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 2929.199999999255
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 5,
+          "outside": {
+            "x": 1072.0,
+            "y": 637.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 3365
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 6,
+          "outside": {
+            "x": 1072.0,
+            "y": 637.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 3774.699999999255
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 7,
+          "outside": {
+            "x": 1072.0,
+            "y": 637.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 4192.60000000149
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 8,
+          "outside": {
+            "x": 1072.0,
+            "y": 637.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 4603.300000000745
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 9,
+          "outside": {
+            "x": 1072.0,
+            "y": 637.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 5020.60000000149
+            },
+            "pass": true
+          },
+          "pass": true
+        },
+        {
+          "round": 10,
+          "outside": {
+            "x": 1072.0,
+            "y": 637.0,
+            "insideUnderlyingLaunch": true,
+            "closed": true,
+            "launchDelta": 0,
+            "doLaunchDelta": 0,
+            "backDelta": 0,
+            "selectionUnchanged": true,
+            "modeUnchanged": true,
+            "scene": "world",
+            "action": "story-close",
+            "tapDelta": 1,
+            "pass": true
+          },
+          "continue": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 0,
+            "action": "story-close",
+            "pass": true
+          },
+          "launch": {
+            "x": 866.0,
+            "y": 483.0,
+            "closedFirstTap": true,
+            "tapDelta": 1,
+            "launchDelta": 1,
+            "voyageDelta": 1,
+            "lastLaunch": {
+              "regionId": "lagoon",
+              "quick": false,
+              "at": 5467.60000000149
+            },
+            "pass": true
+          },
+          "pass": true
+        }
+      ],
+      "summary": {
+        "outsideClose": 10,
+        "outsideNoPenetration": 10,
+        "continueFirstTap": 10,
+        "launchFirstTap": 10,
+        "roundsPassed": 10,
+        "totalRounds": 10
+      },
+      "hit": {
+        "rect": {
+          "x": 804,
+          "y": 461,
+          "w": 124,
+          "h": 44
+        },
+        "heightAtLeast44": true,
+        "top": {
+          "y": 463,
+          "closed": true,
+          "tapDelta": 1
+        },
+        "bottom": {
+          "y": 503,
+          "closed": true,
+          "tapDelta": 1
+        },
+        "pass": true
+      },
+      "rapidAfterEnd": {
+        "firstClosed": true,
+        "reopened": true,
+        "secondClosed": true,
+        "tapDelta": 1,
+        "elapsedMs": 55.19999999925494,
+        "pass": true
+      },
+      "duplicateStart": {
+        "tapDelta": 1,
+        "pass": true
+      },
+      "inputSemantics": {
+        "secondStartTracked": true,
+        "doubleTaps": 1,
+        "activeAfterEnd": 0,
+        "pass": true
+      },
+      "outsideUnderlyingRoutes": [
+        {
+          "target": "back",
+          "x": 1212.0,
+          "y": 36.0,
+          "coveredByCard": false,
+          "closed": true,
+          "backDelta": 0,
+          "launchDelta": 0,
+          "selectionUnchanged": true,
+          "modeUnchanged": true,
+          "pass": true
+        },
+        {
+          "target": "quick-tab",
+          "x": 344.0,
+          "y": 36.0,
+          "coveredByCard": false,
+          "closed": true,
+          "backDelta": 0,
+          "launchDelta": 0,
+          "selectionUnchanged": true,
+          "modeUnchanged": true,
+          "pass": true
+        },
+        {
+          "target": "region-lagoon",
+          "x": 185.3779296875,
+          "y": 290.7236328125,
+          "coveredByCard": false,
+          "closed": true,
+          "backDelta": 0,
+          "launchDelta": 0,
+          "selectionUnchanged": true,
+          "modeUnchanged": true,
+          "pass": true
+        }
+      ],
+      "tripleClick": {
+        "elapsedSeconds": 0.28,
+        "launchCalls": 1,
+        "voyageCalls": 0,
+        "runCalls": 1,
+        "pass": true
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorOverlay": null,
+      "testOnlyMenuShim": true,
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "knownExternalBlocker": "1280×720 原始 js/menu.js 构造崩溃；本报告的 1280 点击数据使用 test-only 响应垫片，不代表该菜单缺陷已修复。"
+}

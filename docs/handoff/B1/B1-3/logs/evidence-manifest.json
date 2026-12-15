@@ -1,0 +1,210 @@
+{
+  "note": "哈希在最终文档提交前生成；evidence-manifest.json 自身除外。",
+  "files": [
+    {
+      "path": "docs/handoff/B1/B1-3/README.md",
+      "bytes": 9582,
+      "sha256": "aebb29d8cdf0de268af7f4b29d9acb9bc1c629befce871a06a1b55ef5982342a"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/click-results.csv",
+      "bytes": 726,
+      "sha256": "ef75b2c298662266bea2da7d4357f8f857eca56499f121e0d33526f0dbdbb93e"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/click-results.json",
+      "bytes": 40818,
+      "sha256": "a663f9b69c9f4c73af840c5f26b56e9f4a5b40d5d4d75b893dcd95b8863aa083"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/baseline-1280-menu-error.json",
+      "bytes": 869,
+      "sha256": "95058d092bbe03530032698ade27f828f9452be53c8308748aa94b86ac8cdd78"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/baseline-repro.json",
+      "bytes": 941,
+      "sha256": "f29c57d9c662ec02158d21bda57d7fe174cbe43b0a188c061cb8828187386ae6"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/build-gate-full.log",
+      "bytes": 207,
+      "sha256": "bb4d8814e0ffe5ec137492936937dff7979268aebdeff26d5cbef37023b71b0e"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/build-gate.log",
+      "bytes": 227,
+      "sha256": "217835de92970c556e94c33796370036338b33c4b261732cd5ecae8795fab1bf"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/check-pack.log",
+      "bytes": 295,
+      "sha256": "b529c8ade4225ba319fc218f38d07c6da3f806166bfb621c27bcbdd018997139"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/check-text.log",
+      "bytes": 146,
+      "sha256": "1cf78df383318b365ed1bd544e5ba56602224fd5ee6ac4c07569b7b92e6ea378"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/click-verification.log",
+      "bytes": 488,
+      "sha256": "e69adeb4035e5c3b953350b60df5b97ab9842a3332b6754f9c2c399d37ecfe53"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/monkey-world-replay.json",
+      "bytes": 1224,
+      "sha256": "6318613daf459ccbd4a7dcf85835a250d876c5387e965ae6da0f2b47e3bde109"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/monkey-world-replay.log",
+      "bytes": 781,
+      "sha256": "7cb2cf11b1e04db6fb8fa6b75df391d588dd6d6ddad46686e7f9aae2d51b7335"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/regress-env.log",
+      "bytes": 1419,
+      "sha256": "4ba9a817f4a4a7d037815761883759672bde0d7b9ef866ed72e6aa39c2f5ac0b"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/regress-flow.log",
+      "bytes": 1322,
+      "sha256": "9bc96177c835634fb00ee71ee34e91bc2fabd20d8722c993778a77d2712c6aec"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/regress-full.log",
+      "bytes": 8267,
+      "sha256": "d8f12dfe5a4b0dd8a0b63dd417acf3650b7b520538252d263bf3e6e6e1e4086c"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/regress-groups-summary.json",
+      "bytes": 522,
+      "sha256": "7a5a66d3d3b549c188d48f1936799b91120a7e242e09c3e2edd2d0a0a570b278"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/regress-monkey.log",
+      "bytes": 1471,
+      "sha256": "22d27cb05ee634227a2df18c3f5051b7c7d028b3c33d3a9aee3f92db911660e8"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/regress-quick.log",
+      "bytes": 10056,
+      "sha256": "a5b75441f9bf6c0a788e2667230ca4805a08a9c1ef2e78f0d9ac9dc5f200f4c5"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/regress-runs.log",
+      "bytes": 5021,
+      "sha256": "78ffdb549b624dc536317cd9c8e014637c8f4e16291b48885bf65b045ba2f22f"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/regress-saves.log",
+      "bytes": 7791,
+      "sha256": "5be1171b3367e31d47fe47a23de281e8c055ccb454cd59a5979ba794f726be88"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/test-only-menu-shim.diff",
+      "bytes": 452,
+      "sha256": "f3db37a228c395fd21b4977633164d5658abc94a9f698f3176cb35c0121ea264"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/logs/world-return-input.json",
+      "bytes": 308,
+      "sha256": "7f83e4bd5b18fca7bb26d71766d0cc7b322039f0692c276c2d887f3058770629"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/patches/B1-3-runtime.patch",
+      "bytes": 7350,
+      "sha256": "bd0e073ced0de4b78e6451f3c25cd84dbfd47638e0e051ed908bf6c18c743707"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/after-outside-close-1280x720.png",
+      "bytes": 453263,
+      "sha256": "f3eaea9fd8701256aa29e50804eaa7cacd47da29639da4761df9019bd5250570"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/after-outside-close-320x568.png",
+      "bytes": 108347,
+      "sha256": "5518af0825cf9f17ce882cdd5a6238c29c4f13070b8d5fe47a832e27a72640a2"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/after-outside-close-390x844.png",
+      "bytes": 182066,
+      "sha256": "eb0875e1e992350ef3e5a260f7158a43ea5c62ac320aa2586516f152c374efbb"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/baseline-unpatched-1280x720-boot-fail.png",
+      "bytes": 36018,
+      "sha256": "cb3b2c72ad06cac2df50d546ceb9ea12c80719fcc5d3776ad32e22140f664a4f"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/launch-after-triple-1280x720.png",
+      "bytes": 462517,
+      "sha256": "e52a8bd33e7d5359304dbd2af28f931876bd368a8a28bd77a755e6d0737da157"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/launch-after-triple-320x568.png",
+      "bytes": 109948,
+      "sha256": "ca278f6441e19d3c3189fc4f8a6e4d9033063e5980c6815a7b6090dcddb5dfe1"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/launch-after-triple-390x844.png",
+      "bytes": 184555,
+      "sha256": "2def1986c7c2272a11c6c64922056a366f34d3cb866b2cbfe0c010eb2fe17ad1"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/launch-before-triple-1280x720.png",
+      "bytes": 202086,
+      "sha256": "439f10983ac105d58735726234fe12623d161e395706debed66efaeab37f782d"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/launch-before-triple-320x568.png",
+      "bytes": 58506,
+      "sha256": "49a33784b8b26756da2994dec469d34c2e769cdfcc166a3bbdffce302bc317d0"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/launch-before-triple-390x844.png",
+      "bytes": 99950,
+      "sha256": "e501048083cc812f7023194fd536b28dc231d6b49b72a84ea1e81b84062692f4"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/story-card-1280x720.png",
+      "bytes": 192194,
+      "sha256": "42795c2acf786931aa872c4bcf6fb433089b30d092b706a0a993ad080093f4fd"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/story-card-320x568.png",
+      "bytes": 58429,
+      "sha256": "af521c3d1285b015fed74c5c624caa74698424f002b17468d65a4deaf0fd4797"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/screenshots/story-card-390x844.png",
+      "bytes": 98896,
+      "sha256": "da8a5c974217f6747c0a2a9f26058e7a461ed48af9842bfad30543fd73bd0dce"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/verify_click.py",
+      "bytes": 26783,
+      "sha256": "9e5aa66b17bcd5698a908000627e1a02410d55082effcef845c1ce5034f816aa"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/videos/B1-3-1280x720.webm",
+      "bytes": 1024832,
+      "sha256": "00aecd98b0316be1843ce2e8e5842c14338f6678306253df6464b97034b33716"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/videos/B1-3-320x568.webm",
+      "bytes": 686710,
+      "sha256": "74256d6713e53ea4c59fc9c4aac182d6b8a207c84539abb42f6446da8529f8a7"
+    },
+    {
+      "path": "docs/handoff/B1/B1-3/videos/B1-3-390x844.webm",
+      "bytes": 728329,
+      "sha256": "6a54d38dc22f4cf91323d9e29c55b0c0544a3530c61e83434e65cbffa4caaef1"
+    },
+    {
+      "path": "docs/handoff/REPORT_B1-3.md",
+      "bytes": 7586,
+      "sha256": "69f6145be9d89227ef262732177cb3a16910f37263c3f23f1e75a928c044a4cc"
+    }
+  ]
+}

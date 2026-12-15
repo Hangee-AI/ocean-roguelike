@@ -1,0 +1,44 @@
+{
+  "baseline": "28244a0",
+  "results": [
+    {
+      "viewport": "320x568",
+      "outsidePoint": true,
+      "outsideOpenBefore": true,
+      "outsideOpenAfter": true,
+      "outsideStillOpen": true,
+      "rapid": {
+        "firstClosed": true,
+        "secondClosed": false,
+        "tapCalls": 1
+      },
+      "pageErrors": []
+    },
+    {
+      "viewport": "390x844",
+      "outsidePoint": true,
+      "outsideOpenBefore": true,
+      "outsideOpenAfter": true,
+      "outsideStillOpen": true,
+      "rapid": {
+        "firstClosed": true,
+        "secondClosed": false,
+        "tapCalls": 1
+      },
+      "pageErrors": []
+    },
+    {
+      "viewport": "1280x720",
+      "outsidePoint": true,
+      "outsideOpenBefore": true,
+      "outsideOpenAfter": true,
+      "outsideStillOpen": true,
+      "rapid": {
+        "firstClosed": true,
+        "secondClosed": false,
+        "tapCalls": 1
+      },
+      "pageErrors": []
+    }
+  ]
+}
