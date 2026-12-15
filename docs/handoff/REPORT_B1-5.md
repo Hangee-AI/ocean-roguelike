@@ -1,9 +1,11 @@
 # B1-5 交接报告 · 海图重烘性能方案与 patch
 
-- 状态：**桌面验证完成；真机/抖音 IDE BLOCKED；完整 327 项回归以本报告末尾最终记录为准。**
+- 状态：**代码已提交；完整回归 327/0；桌面验证完成；真机/抖音 IDE BLOCKED；远端推送状态见 §5。**
 - 分支：`deliver/B1-5`
 - 基线：`28244a074c7b9d66eeaa8784973392cf43709bac`（`origin/main`；远端无 `deliver/B1-2`）
-- 代码交付形式：unified patch，由主线 review/apply；本分支提交不直接包含 `js/**` 修改。
+- 运行时代码 commit：`c38a6f18b2c31a5626cf2e9b0ff883b42c42b461`（`js/game.js`、`js/seabed.js`）。
+- 回归修复 commit：`b06aee3b05f60b2f707588b30e697b16cebcf691`（cherry-pick B1-3 `bb36898`，仅 `tools/regress/run.py` 的合法 `world` 场景白名单）。
+- 早期文档 commit：`21836f6741a0bea5237c4a6d5d2f4833a75ebee9`、`e9df8fc0808f677ec7a84f69a3408dbfac31e403`。
 - 主 patch：[B1-5-runtime.patch](B1/B1-5/patch/B1-5-runtime.patch)
 - 方案：[B1-5-海图重烘性能方案](../性能/B1-5-海图重烘性能方案.md)
 - 证据根目录：`docs/handoff/B1/B1-5/`
@@ -79,9 +81,9 @@
 | `npm run check:text` | **PASS**，33 项 / 0 失败 | `logs/final-gate-text.log` |
 | `npm run test:regress -- --quick` 或 `python tools/regress/run.py --quick` | 最终记录见 `logs/final-regress-quick.log` | 198 项 |
 | `python tools/regress/run.py --only runs` | 最终记录见 `logs/final-regress-runs.log` | 106 项 |
-| `python tools/regress/run.py --only monkey` | **22 通过 / 1 失败**：终态停在合法 `world` 海图；其余点击、主循环、帧增长、错误检查与连续 10 局均通过。未伪报 327/0 | `logs/final-regress-monkey.log`、`logs/final-regress-monkey-rerun2.log`、`logs/final-regress-monkey-rerun3.log` |
-| monkey 基线对照 | 未修改 `28244a0` 在同一临时轨迹脚本下也出现 `world` 终态失败，场景序列与优化版一致；另一次原脚本基线曾 23/0，说明存在时序波动 | `logs/diagnostic-trace-baseline.log`、`logs/diagnostic-trace-optimized.log`、`logs/baseline-regress-monkey-pass23.log` |
-| 最终 quick / 20 局复跑 | **198/0 + 106/0** | `logs/final2-regress-quick198.log`、`logs/final2-regress-runs106.log` |
+| `python tools/regress/run.py`（合入 B1-3 `world` 白名单后） | **PASS：327 项 / 0 失败，退出码 0** | `logs/final3-regress-327-pass.log` |
+| 早期 monkey 对照（已被上方最终结果取代） | 白名单修复前为 22/1；基线与优化版均可复现合法 `world` 终态。B1-3 已在 `bb36898` 修正断言，本分支已 cherry-pick | `logs/final-regress-monkey.log`、`logs/diagnostic-trace-baseline.log`、`logs/diagnostic-trace-optimized.log` |
+| 最终 quick / 20 局分组复跑 | **198/0 + 106/0** | `logs/final2-regress-quick198.log`、`logs/final2-regress-runs106.log` |
 | `npm run check:pack` | **FAIL（基线既有）**：256 文件 / 3.16 MB，混入 `.gitignore` | `logs/final-gate-pack-fail.log` |
 | 干净基线应用 patch 后，临时移走 `.gitignore` 的隔离包检 | **PASS**：255 文件 / 3.16 MB；tools/docs/patch 均排除 | `logs/final-pack-isolated-no-gitignore.log` |
 
@@ -94,9 +96,9 @@ patch 已在全新 `28244a0` 归档副本通过 `git apply --check` 与实际 ap
 1. **真机必须重测**：提供真实 AppID、抖音 IDE 和目标低端机后，按方案 §1 探针与同机视口数据验收；当前 4× 只是桌面节流。
 2. **Worker 未实施**：未验证前不承诺；若真机仍超目标，再单独立项验证 worker 模块/canvas 传输/GL 上传及超时回退。
 3. **首帧 GPU 提交另查**：软件 WebGL 的长帧未被海床缓存消除；需要真机 trace，不能混入纯海床算法收益。
-4. **完整回归未达 327/0**：quick + runs 为 304/0；monkey 的 `world` 终态断言在基线与优化版均可复现。独立验证剧情卡关闭和海图返回按钮正常，且后续连续 10 局通过。建议主线/质量审计判断是否将合法 `world` 纳入终态白名单，或进一步固定随机输入时序；B1-5 未修改该断言，也未修改玩法。
+4. **完整回归已达 327/0**：B1-3 的 `bb36898` 已 cherry-pick 为 `b06aee3`，合法 `world` 场景纳入 monkey 终态白名单；完整 `python tools/regress/run.py` 退出码 0。该修改只涉及测试场景断言，不改玩法。
 5. **内存上限需真机观察**：high 四份海床的纯 RGBA 约 7.3 MiB，另加 canvas/GL/地图；低端已降为一份，仍需真机峰值内存数据。
-6. **推送状态**：环境无 GitHub credential helper / CLI 登录 / SSH agent；匿名 push 返回 `could not read Username`。为避免把用户 PAT 写入 shell 执行日志、remote 或仓库，未使用该 token。本地 commit 与已校验 bundle 可由有授权的主线直接推送；最终 SHA 以本报告顶部交付记录/末次提交为准。
+6. **推送状态：BLOCKED_AUTH**：环境无 GitHub credential helper / CLI 登录 / SSH agent / 可复用 askpass；匿名 push 返回 `could not read Username`。当前工具没有独立 secret 输入参数，若把用户 PAT 放进 shell 命令或 heredoc 会进入执行记录，因此未使用该 token，也未写入 remote/config/文件。本地代码与测试 commit、最终文档 commit 和已校验 bundle 可由有授权的一方直接推送。
 
 ## 6. 产物索引
 
