@@ -85,9 +85,10 @@ export const REGIONS = {
     relics: [32, 40], bossRelics: 38,
     blueprint: {
       id: 'ship_icebreaker', kind: 'ship', name: '船型「破冰号」',
-      effect: '开局转向 +12%、航速 +5%：冷流里更跟手',
-      short: '转向 +12% / 航速 +5%',
-      perk: { turn: 0.12, speed: 0.05 },
+      shipId: 'ship_icebreaker',
+      effect: '冲刺沿途撞开鱼群并冻缓：解锁后在船型页设为在用才生效',
+      short: '冲刺撞开鱼群',
+      perk: {},
     },
     bossReward: '武器「碎冰叉」',
     next: 'abyss',
@@ -151,10 +152,11 @@ export const REGIONS = {
     relics: [20, 28], bossRelics: 26,
     blueprint: {
       id: 'ship_fisher', kind: 'ship', name: '船型「渔火号」',
-      // 终点图纸：首通后进入自由探索，之后每一次世界启航都生效。
-      effect: '结局后自由探索：所有航次航速 +5%、转向 +5%',
-      short: '自由探索航速 / 转向 +5%',
-      perk: { speed: 0.05, turn: 0.05, global: true },
+      // 船型规则只跟随"设为在用"的船，不做解锁即全局生效。
+      shipId: 'ship_fisher',
+      effect: '行驶时船尾留下渔火，追兵穿过会被点燃：解锁后在船型页设为在用才生效',
+      short: '船尾渔火点燃追兵',
+      perk: {},
     },
     bossReward: '结局 · 航线尽头',
     next: null,
@@ -305,7 +307,7 @@ export const STORY = {
     lines: [
       '焚村海妖沉回灰里。你把五张图铺在湿透的甲板上，拼成一张完整的海图：珊瑚礁湖、冰裂海峡、沉船墓场、深渊裂谷，最后都连回渔村浅滩。',
       '这趟航线的尽头不是宝藏，是你出发的地方；追了一路的灯，是村里一直没熄的那盏。',
-      '你点起新火，把航图钉回酒馆的墙。从今往后，五片海都向你开着——自由探索已解锁；「渔火号」的 +5% 航速与转向会跟着每一次启航。',
+      '你点起新火，把航图钉回酒馆的墙。从今往后，五片海都向你开着——自由探索已解锁；船型「渔火号」已在船型页解锁，设为在用后，船尾会拖出点燃追兵的渔火。',
     ],
     footer: '收束航线',
   },

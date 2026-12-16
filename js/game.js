@@ -46,6 +46,7 @@ import { Platform } from './platform.js';
 import { Daily } from './daily.js';
 import { Onboarding } from './onboarding.js';
 import { Actions, controlLayout } from './actions.js';
+import { initShipRule, updateShipRules, renderShipRules } from './shipRules.js';
 import { setUiScale, patchContext, E1, tintImage } from './ui.js';
 import { theme } from './theme.js';
 
@@ -635,7 +636,14 @@ export class Game {
     }
     // 船型起步套件：在默认武器之上补齐，不覆盖船坞解锁的更高等级
     const shipDef = CONFIG.ships.find((s) => s.id === shipId) || CONFIG.ships[0];
-    ship.shipType = shipDef.id;
+    // shipType 只驱动外观分层（蓝图船沿用既有船体贴图/船型标记，不重绘美术）；
+    // shipId/rule 交给规则层，避免蓝图船把规则混进美术分支。
+    ship.shipId = shipDef.id;
+    ship.shipType = shipDef.mark || shipDef.id;
+    ship.artHullId = shipDef.art || (ship.shipType === 'ram' ? 'shipRamHull'
+      : ship.shipType === 'lantern' ? 'shipLanternHull' : 'shipMainHull');
+    ship.shipRule = shipDef.rule || '';
+    ship.ruleCfg = shipDef.ruleCfg || {};
     const comps = {
       lightning, lantern, dolphin, whirlpool, charge, frost, tentacle,
       mine, beacon, ballista, whalesong,
@@ -649,7 +657,7 @@ export class Game {
     // 记录"开局套件"：卡池流派计分只看玩家进局后的主动投入，
     // 避免起始套件直接把流派锁死（例如撞角船想转召唤流却始终拿不到召唤卡）。
     const baseW = { ...weapons };
-    return {
+    const player = {
       id, ship, cannon,
       lightning,
       lantern,
@@ -687,6 +695,8 @@ export class Game {
       // 操作轴：冲刺/闪避 + 穿甲炮（状态与数值见 js/actions.js、js/actionconfig.js）
       actions: new Actions(ship, this.settings ? this.settings.controlScheme : 'streamlined'),
     };
+    initShipRule(player, shipDef);
+    return player;
   }
 
   _bindPlayers(players) {
@@ -868,7 +878,7 @@ export class Game {
     this.input.enabled = true;
     // 埋点：开局（联机房间事件由 startOnline 另发）
     const modeId = (this.menu.modes[this.menu.selectedMode] || {}).id || 'solo';
-    const shipId = (this.menu.ships[this.menu.selectedShip] || {}).id || 'sail';
+    const shipId = this.menu.currentShipId ? this.menu.currentShipId() : ((this.menu.ships[this.menu.selectedShip] || {}).id || 'sail');
     this.telemetry.beginRun();
     this.telemetry.event('run_start', {
       mode: modeId, ship: shipId, seed: this.seed,
@@ -919,8 +929,13 @@ export class Game {
     const modeId = (this.menu.modes[this.menu.selectedMode] || {}).id || 'solo';
     this.mode = createMode(modeId);
     const spawns = this.mode.spawns(this.mapGen.map);
-    const shipId = (this.menu.ships[this.menu.selectedShip] || {}).id || 'sail';
+    const shipId = this.menu.currentShipId ? this.menu.currentShipId() : ((this.menu.ships[this.menu.selectedShip] || {}).id || 'sail');
+    const shipDef = CONFIG.ships.find((s) => s.id === shipId) || CONFIG.ships[0];
     this._bindPlayers(spawns.map((s, i) => this._makePlayer(i, s, true, shipId)));
+    // 船型规则横幅：开局海图引入结束后播一次，让局内效果与船型页描述对得上。
+    this._shipRuleBanner = shipDef && shipDef.feature
+      ? { text: `${shipDef.name} · ${shipDef.feature}`, at: 0.8, done: false }
+      : null;
     // 同种子可复现：海面时钟归零，避免菜单停留时长（波浪相位）改变开局浪推/船位
     if (this.sea) {
       this.sea.time = 0;
@@ -2698,6 +2713,18 @@ export class Game {
     if (!this.onboarding || !this.director) return;
     const tip = this.onboarding.poll(this.director.time);
     if (tip) this.events.push({ type: 'banner', text: tip.text, color: tip.color, long: !!tip.long });
+  }
+
+  // 船型规则横幅：让"这艘船在局内到底改了什么"开局可见，和船型页描述同一句。
+  _updateShipRuleBanner() {
+    const b = this._shipRuleBanner;
+    if (!b || b.done || !this.director) return;
+    if (this.director.time < (b.at || 0.8)) return;
+    if (this.hud && this.hud.intro) return;
+    b.done = true;
+    if (this.hud && this.hud.onEvent) {
+      this.hud.onEvent({ type: 'banner', text: `船型规则 · ${b.text}`, color: '#8fc4b0', long: true });
+    }
   }
 
   // 操作轴：冲刺方向优先跟随当前摇杆，静止时沿船头；冷却中给一次回执
@@ -4858,6 +4885,7 @@ export class Game {
     this._updateEvacAudio();
     if (!this.online) this._updateMapEvents(dt);
     this._updateRunTips();
+    this._updateShipRuleBanner();
 
     // 主动大招冷却（发售路线图 §0）：暂停/升级期间不扣，避免读条与暂停画面打架
     for (const p of this.players) {
@@ -4933,6 +4961,7 @@ export class Game {
     }
     // 状态协同结算：燃烧跳伤 / 湿身导电 / 冻结 / 油污区（在鱼群移动后，世界坐标已更新）
     statusSystem.update(dt, this.fishSchool.fishes, this.events);
+    updateShipRules(dt, this);
     const sharkTarget = this._sharkTarget(alive);
     if (sharkTarget) this.shark.update(dt, sharkTarget, this.events, phaseParams.stage);
     if (this.shark.pendingShake > 0) {
@@ -6029,6 +6058,7 @@ export class Game {
     }
     // 油污区画在水面、鱼群下方；组合特效（电弧/爆燃/碎冰）压在鱼群与船体之下
     statusSystem.renderGround(ctx, cam);
+    renderShipRules(ctx, cam, this);
     this._renderEliteFx(ctx, cam, 'entry');
     // ── 高频战斗特效层（电弧/连锁/冲击/水花）统一放在实体之前：
     //    玩家船、敌鱼、BOSS 的轮廓永远压在这些白线上，可读性优先于华丽度。

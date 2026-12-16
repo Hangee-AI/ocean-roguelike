@@ -241,11 +241,40 @@ export const CONFIG = {
     muzzleFlashTime: 0.08,
   },
 
-  // 船型（§5 差异化开局）：同一张卡池，起步武器不同，逼出不同构筑路线
+  // 船型（§5 差异化开局）：同一张卡池，起步套件之外每艘船还有一条规则级差异。
+  // 规则只改本船的行为/判定，不改武器表与全局难度数值（P18-A5）。
+  // 蓝图船（破冰号 / 渔火号）只在世界档解锁后可从船型页设为在用；未选中不生效。
   ships: [
-    { id: 'sail', name: '帆船', desc: '均衡 · 舷侧火炮', kit: {} },
-    { id: 'ram', name: '撞角船', desc: '冲撞流 · 冲角起步', kit: { broadside: 1, charge: 1, ram: 1 } },
-    { id: 'lantern', name: '灯船', desc: '灯诱流 · 灯笼起步', kit: { broadside: 1, lantern: 1, net: 1 } },
+    {
+      id: 'sail', name: '帆船', desc: '均衡 · 顺浪连射',
+      feature: '顺浪时舷炮每轮追射一轮',
+      rule: 'sail_riding', ruleCfg: { followDelay: 0.14 },
+      art: 'shipMainHull', mark: 'sail', kit: {},
+    },
+    {
+      id: 'ram', name: '撞角船', desc: '冲撞流 · 船首撞角',
+      feature: '船首±60°撞角×1.5；侧后受撞×1.25',
+      rule: 'ram_bow', ruleCfg: { coneCos: 0.5, ramMul: 1.5, flankMul: 1.25, knockMul: 1.35 },
+      art: 'shipRamHull', mark: 'ram', kit: { broadside: 1, charge: 1, ram: 1 },
+    },
+    {
+      id: 'lantern', name: '灯船', desc: '灯诱流 · 灯域庇护',
+      feature: '灯域内饵鱼贴船不伤船并被灼烧；危险鱼除外',
+      rule: 'lantern_ward', ruleCfg: { repulse: 38, dmg: 6, danger: ['puffer', 'eel', 'angler'] },
+      art: 'shipLanternHull', mark: 'lantern', kit: { broadside: 1, lantern: 1, net: 1 },
+    },
+    {
+      id: 'ship_icebreaker', name: '破冰号', desc: '破冰冲撞 · 冲刺犁开鱼群',
+      feature: '冲刺沿途撞开鱼群并冻缓',
+      rule: 'icebreaker_dash', ruleCfg: { hitRadius: 42, dashDamage: 26, knock: 38, slowT: 1.1 },
+      art: 'shipRamHull', mark: 'ram', blueprint: 'ship_icebreaker', kit: { broadside: 1 },
+    },
+    {
+      id: 'ship_fisher', name: '渔火号', desc: '渔火尾迹 · 拖火诱敌',
+      feature: '行驶时船尾留下渔火点燃追兵',
+      rule: 'fisher_trail', ruleCfg: { dropInterval: 0.22, life: 1.8, radius: 32, tick: 0.35, tickDmg: 6, maxEmbers: 18 },
+      art: 'shipLanternHull', mark: 'lantern', blueprint: 'ship_fisher', kit: { broadside: 1 },
+    },
   ],
 
   // ── 原型B：压力曲线（§5.3 3分钟节奏，调度层的数值表）

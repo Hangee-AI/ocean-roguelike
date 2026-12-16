@@ -1369,10 +1369,11 @@ export class WorldMap {
     ctx.fillText(quick ? `遗物按 ${Math.round(WORLD.quickRelicRate * 100)}% 结算` : `遗物 ${r.relics[0]}–${r.relics[1]}`, left, y);
     y += compact ? 15 : 17;
     const gotBp = this.save.hasBlueprint && this.save.hasBlueprint(r.blueprint.id);
+    const shipBp = r.blueprint.kind === 'ship';
     ctx.fillStyle = gotBp ? C.accentHi : C.dim;
     const bpLine = quick
       ? '不给图纸 · 不推进测绘'
-      : `${gotBp ? '已获得图纸' : '首通图纸'}：${r.blueprint.name}${r.blueprint.short ? `（${r.blueprint.short}）` : ''}`;
+      : `${gotBp ? '已获得图纸' : '首通图纸'}：${r.blueprint.name}${r.blueprint.short ? `（${r.blueprint.short}）` : ''}${shipBp ? ' · 船型页设为在用生效' : ''}`;
     clipText(ctx, bpLine, left, y, p.w - pad * 2);
     y += compact ? 15 : 17;
     if (!quick && !this.portrait && r.blueprint.effect) {

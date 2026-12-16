@@ -1,0 +1,1750 @@
+{
+  "generated_at": "20261217T021203",
+  "checks": [
+    {
+      "name": "菜单 5 艘船齐全",
+      "ok": true,
+      "detail": {
+        "roster": [
+          {
+            "id": "sail",
+            "owned": true,
+            "selectable": true,
+            "unlock": "",
+            "feature": "顺浪时舷炮每轮追射一轮"
+          },
+          {
+            "id": "ram",
+            "owned": true,
+            "selectable": true,
+            "unlock": "",
+            "feature": "船首±60°撞角×1.5；侧后受撞×1.25"
+          },
+          {
+            "id": "lantern",
+            "owned": true,
+            "selectable": true,
+            "unlock": "",
+            "feature": "灯域内饵鱼贴船不伤船并被灼烧；危险鱼除外"
+          },
+          {
+            "id": "ship_icebreaker",
+            "owned": false,
+            "selectable": false,
+            "unlock": "首通「冰裂海峡」",
+            "feature": "冲刺沿途撞开鱼群并冻缓"
+          },
+          {
+            "id": "ship_fisher",
+            "owned": false,
+            "selectable": false,
+            "unlock": "首通「渔村浅滩」",
+            "feature": "行驶时船尾留下渔火点燃追兵"
+          }
+        ],
+        "lockedSel": 0,
+        "lockedMsg": "未解锁 · 首通「冰裂海峡」",
+        "cur": "sail",
+        "chips": [
+          "帆船",
+          "撞角船",
+          "灯船",
+          "破冰号",
+          "渔火号"
+        ]
+      }
+    },
+    {
+      "name": "未解锁蓝图船不可选且有回执",
+      "ok": true,
+      "detail": {
+        "roster": [
+          {
+            "id": "sail",
+            "owned": true,
+            "selectable": true,
+            "unlock": "",
+            "feature": "顺浪时舷炮每轮追射一轮"
+          },
+          {
+            "id": "ram",
+            "owned": true,
+            "selectable": true,
+            "unlock": "",
+            "feature": "船首±60°撞角×1.5；侧后受撞×1.25"
+          },
+          {
+            "id": "lantern",
+            "owned": true,
+            "selectable": true,
+            "unlock": "",
+            "feature": "灯域内饵鱼贴船不伤船并被灼烧；危险鱼除外"
+          },
+          {
+            "id": "ship_icebreaker",
+            "owned": false,
+            "selectable": false,
+            "unlock": "首通「冰裂海峡」",
+            "feature": "冲刺沿途撞开鱼群并冻缓"
+          },
+          {
+            "id": "ship_fisher",
+            "owned": false,
+            "selectable": false,
+            "unlock": "首通「渔村浅滩」",
+            "feature": "行驶时船尾留下渔火点燃追兵"
+          }
+        ],
+        "lockedSel": 0,
+        "lockedMsg": "未解锁 · 首通「冰裂海峡」",
+        "cur": "sail",
+        "chips": [
+          "帆船",
+          "撞角船",
+          "灯船",
+          "破冰号",
+          "渔火号"
+        ]
+      }
+    },
+    {
+      "name": "未解锁无 console/page/HTTP 错误",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "旧档加载不损坏（meta 遗物/船坞保留）",
+      "ok": true,
+      "detail": {
+        "metaRelics": 42,
+        "owned": [
+          {
+            "id": "sail",
+            "owned": true,
+            "selectable": true
+          },
+          {
+            "id": "ram",
+            "owned": true,
+            "selectable": true
+          },
+          {
+            "id": "lantern",
+            "owned": true,
+            "selectable": true
+          },
+          {
+            "id": "ship_icebreaker",
+            "owned": true,
+            "selectable": true
+          },
+          {
+            "id": "ship_fisher",
+            "owned": true,
+            "selectable": true
+          }
+        ],
+        "sel": 3,
+        "cur": "ship_icebreaker",
+        "blueprints": [
+          "ship_icebreaker",
+          "ship_fisher"
+        ],
+        "isles": {
+          "state": "unknown",
+          "progress": 0,
+          "cleared": false,
+          "boss": false,
+          "firstClear": false,
+          "clears": 0
+        }
+      }
+    },
+    {
+      "name": "旧档含蓝图：两艘蓝图船解锁可选",
+      "ok": true,
+      "detail": {
+        "metaRelics": 42,
+        "owned": [
+          {
+            "id": "sail",
+            "owned": true,
+            "selectable": true
+          },
+          {
+            "id": "ram",
+            "owned": true,
+            "selectable": true
+          },
+          {
+            "id": "lantern",
+            "owned": true,
+            "selectable": true
+          },
+          {
+            "id": "ship_icebreaker",
+            "owned": true,
+            "selectable": true
+          },
+          {
+            "id": "ship_fisher",
+            "owned": true,
+            "selectable": true
+          }
+        ],
+        "sel": 3,
+        "cur": "ship_icebreaker",
+        "blueprints": [
+          "ship_icebreaker",
+          "ship_fisher"
+        ],
+        "isles": {
+          "state": "unknown",
+          "progress": 0,
+          "cleared": false,
+          "boss": false,
+          "firstClear": false,
+          "clears": 0
+        }
+      }
+    },
+    {
+      "name": "旧档蓝图白名单保留且 v1 渔村迁移仍生效",
+      "ok": true,
+      "detail": {
+        "metaRelics": 42,
+        "owned": [
+          {
+            "id": "sail",
+            "owned": true,
+            "selectable": true
+          },
+          {
+            "id": "ram",
+            "owned": true,
+            "selectable": true
+          },
+          {
+            "id": "lantern",
+            "owned": true,
+            "selectable": true
+          },
+          {
+            "id": "ship_icebreaker",
+            "owned": true,
+            "selectable": true
+          },
+          {
+            "id": "ship_fisher",
+            "owned": true,
+            "selectable": true
+          }
+        ],
+        "sel": 3,
+        "cur": "ship_icebreaker",
+        "blueprints": [
+          "ship_icebreaker",
+          "ship_fisher"
+        ],
+        "isles": {
+          "state": "unknown",
+          "progress": 0,
+          "cleared": false,
+          "boss": false,
+          "firstClear": false,
+          "clears": 0
+        }
+      }
+    },
+    {
+      "name": "旧档加载无 console/page/HTTP 错误",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "sail: 开局船型/规则/外观分支一致",
+      "ok": true,
+      "detail": {
+        "id": 0,
+        "shipId": "sail",
+        "rule": "sail_riding",
+        "type": "sail",
+        "art": "shipMainHull",
+        "kit": {
+          "broadside": 1,
+          "sail": 0,
+          "lightning": 0,
+          "lantern": 0,
+          "dolphin": 0,
+          "whirlpool": 0,
+          "charge": 0,
+          "frost": 0,
+          "tentacle": 0,
+          "mine": 0,
+          "beacon": 0,
+          "ballista": 0,
+          "whalesong": 0,
+          "compass": 0,
+          "ram": 0,
+          "net": 0,
+          "school": 0,
+          "tide": 0,
+          "keel": 0,
+          "loader": 0,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "ram: 开局船型/规则/外观分支一致",
+      "ok": true,
+      "detail": {
+        "id": 0,
+        "shipId": "ram",
+        "rule": "ram_bow",
+        "type": "ram",
+        "art": "shipRamHull",
+        "kit": {
+          "broadside": 1,
+          "sail": 0,
+          "lightning": 0,
+          "lantern": 0,
+          "dolphin": 0,
+          "whirlpool": 0,
+          "charge": 1,
+          "frost": 0,
+          "tentacle": 0,
+          "mine": 0,
+          "beacon": 0,
+          "ballista": 0,
+          "whalesong": 0,
+          "compass": 0,
+          "ram": 1,
+          "net": 0,
+          "school": 0,
+          "tide": 0,
+          "keel": 0,
+          "loader": 0,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "lantern: 开局船型/规则/外观分支一致",
+      "ok": true,
+      "detail": {
+        "id": 0,
+        "shipId": "lantern",
+        "rule": "lantern_ward",
+        "type": "lantern",
+        "art": "shipLanternHull",
+        "kit": {
+          "broadside": 1,
+          "sail": 0,
+          "lightning": 0,
+          "lantern": 1,
+          "dolphin": 0,
+          "whirlpool": 0,
+          "charge": 0,
+          "frost": 0,
+          "tentacle": 0,
+          "mine": 0,
+          "beacon": 0,
+          "ballista": 0,
+          "whalesong": 0,
+          "compass": 0,
+          "ram": 0,
+          "net": 1,
+          "school": 0,
+          "tide": 0,
+          "keel": 0,
+          "loader": 0,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "ship_icebreaker: 开局船型/规则/外观分支一致",
+      "ok": true,
+      "detail": {
+        "id": 0,
+        "shipId": "ship_icebreaker",
+        "rule": "icebreaker_dash",
+        "type": "ram",
+        "art": "shipRamHull",
+        "kit": {
+          "broadside": 1,
+          "sail": 0,
+          "lightning": 0,
+          "lantern": 0,
+          "dolphin": 0,
+          "whirlpool": 0,
+          "charge": 0,
+          "frost": 0,
+          "tentacle": 0,
+          "mine": 0,
+          "beacon": 0,
+          "ballista": 0,
+          "whalesong": 0,
+          "compass": 0,
+          "ram": 0,
+          "net": 0,
+          "school": 0,
+          "tide": 0,
+          "keel": 0,
+          "loader": 0,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "ship_fisher: 开局船型/规则/外观分支一致",
+      "ok": true,
+      "detail": {
+        "id": 0,
+        "shipId": "ship_fisher",
+        "rule": "fisher_trail",
+        "type": "lantern",
+        "art": "shipLanternHull",
+        "kit": {
+          "broadside": 1,
+          "sail": 0,
+          "lightning": 0,
+          "lantern": 0,
+          "dolphin": 0,
+          "whirlpool": 0,
+          "charge": 0,
+          "frost": 0,
+          "tentacle": 0,
+          "mine": 0,
+          "beacon": 0,
+          "ballista": 0,
+          "whalesong": 0,
+          "compass": 0,
+          "ram": 0,
+          "net": 0,
+          "school": 0,
+          "tide": 0,
+          "keel": 0,
+          "loader": 0,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "帆船·顺浪追射：顺浪双轮 / 逆风单轮",
+      "ok": true,
+      "detail": {
+        "main": 4,
+        "follow": 8,
+        "noRide": 4
+      }
+    },
+    {
+      "name": "撞角船·船首撞角：正面有撞伤/侧面无撞角",
+      "ok": true,
+      "detail": {
+        "front": {
+          "fhp": 9,
+          "ship": 3.6000000000000227
+        },
+        "back": {
+          "fhp": 0,
+          "ship": 4.5
+        }
+      }
+    },
+    {
+      "name": "撞角船·侧后受撞更疼",
+      "ok": true,
+      "detail": {
+        "front": {
+          "fhp": 9,
+          "ship": 3.6000000000000227
+        },
+        "back": {
+          "fhp": 0,
+          "ship": 4.5
+        }
+      }
+    },
+    {
+      "name": "灯船·灯域庇护：饵鱼不伤船且被弹开灼烧",
+      "ok": true,
+      "detail": {
+        "edible": {
+          "fhp": 6,
+          "ship": 0,
+          "burn": true
+        },
+        "danger": {
+          "fhp": 0,
+          "ship": 4.607999999999947
+        }
+      }
+    },
+    {
+      "name": "灯船·危险鱼仍照常撞伤",
+      "ok": true,
+      "detail": {
+        "edible": {
+          "fhp": 6,
+          "ship": 0,
+          "burn": true
+        },
+        "danger": {
+          "fhp": 0,
+          "ship": 4.607999999999947
+        }
+      }
+    },
+    {
+      "name": "破冰号·破冰冲撞：冲刺撞鱼+冻缓",
+      "ok": true,
+      "detail": {
+        "fhp": 26,
+        "slow": true,
+        "hits": 1
+      }
+    },
+    {
+      "name": "渔火号·渔火尾迹：行驶落火并点燃",
+      "ok": true,
+      "detail": {
+        "fhp": 25,
+        "burn": true,
+        "drops": 3,
+        "ticks": 4
+      }
+    },
+    {
+      "name": "未选中蓝图船不全局生效（世界加成为空、船数值不变）",
+      "ok": true,
+      "detail": {
+        "before": {
+          "turn": 0,
+          "speed": 0,
+          "rule": "sail_riding",
+          "hull": 116
+        },
+        "after": {
+          "turn": 0,
+          "speed": 0,
+          "rule": "sail_riding",
+          "hull": 116
+        },
+        "perks": []
+      }
+    },
+    {
+      "name": "同屏双人：P1/P2 同型同规则且都有独立状态",
+      "ok": true,
+      "detail": {
+        "ps": [
+          {
+            "id": 0,
+            "shipId": "ship_fisher",
+            "rule": "fisher_trail",
+            "state": true
+          },
+          {
+            "id": 1,
+            "shipId": "ship_fisher",
+            "rule": "fisher_trail",
+            "state": true
+          }
+        ],
+        "modeId": "coop"
+      }
+    },
+    {
+      "name": "同屏双人：菜单模式已选中 coop",
+      "ok": true,
+      "detail": {
+        "ps": [
+          {
+            "id": 0,
+            "shipId": "ship_fisher",
+            "rule": "fisher_trail",
+            "state": true
+          },
+          {
+            "id": 1,
+            "shipId": "ship_fisher",
+            "rule": "fisher_trail",
+            "state": true
+          }
+        ],
+        "modeId": "coop"
+      }
+    },
+    {
+      "name": "行为测试无 console/page/HTTP 错误",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "三视口 320x568：真实点击选中破冰号并设为在用",
+      "ok": true,
+      "detail": {
+        "focus": 3,
+        "selected": 3,
+        "cur": "ship_icebreaker",
+        "msg": "已设为在用",
+        "roster": {
+          "id": "ship_icebreaker",
+          "owned": true,
+          "selectable": true
+        }
+      }
+    },
+    {
+      "name": "三视口 320x568：渔火号也可设为在用",
+      "ok": true,
+      "detail": {
+        "selected": 4,
+        "cur": "ship_fisher"
+      }
+    },
+    {
+      "name": "三视口 320x568 无 console/page/HTTP 错误",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "三视口 390x844：真实点击选中破冰号并设为在用",
+      "ok": true,
+      "detail": {
+        "focus": 3,
+        "selected": 3,
+        "cur": "ship_icebreaker",
+        "msg": "已设为在用",
+        "roster": {
+          "id": "ship_icebreaker",
+          "owned": true,
+          "selectable": true
+        }
+      }
+    },
+    {
+      "name": "三视口 390x844：渔火号也可设为在用",
+      "ok": true,
+      "detail": {
+        "selected": 4,
+        "cur": "ship_fisher"
+      }
+    },
+    {
+      "name": "三视口 390x844 无 console/page/HTTP 错误",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "三视口 1280x720：真实点击选中破冰号并设为在用",
+      "ok": true,
+      "detail": {
+        "focus": 3,
+        "selected": 3,
+        "cur": "ship_icebreaker",
+        "msg": "已设为在用",
+        "roster": {
+          "id": "ship_icebreaker",
+          "owned": true,
+          "selectable": true
+        }
+      }
+    },
+    {
+      "name": "三视口 1280x720：渔火号也可设为在用",
+      "ok": true,
+      "detail": {
+        "selected": 4,
+        "cur": "ship_fisher"
+      }
+    },
+    {
+      "name": "三视口 1280x720 无 console/page/HTTP 错误",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "sail 第1局：完整进入结算且无错误",
+      "ok": true,
+      "detail": {
+        "shipId": "sail",
+        "rule": "sail_riding",
+        "ruleStats": {
+          "sailFollow": 14,
+          "ramFront": 0,
+          "ramFlank": 0,
+          "wardRepel": 0,
+          "wardDanger": 0
+        },
+        "shipRuleStats": {
+          "emberDrops": 0,
+          "emberHits": 0,
+          "emberKills": 0,
+          "emberTicks": 0,
+          "dashHits": 0,
+          "dashKills": 0
+        },
+        "hp": -3.3,
+        "maxHp": 116,
+        "level": 7,
+        "kills": 374,
+        "time": 112.86,
+        "scene": "result",
+        "finished": true,
+        "pending": true,
+        "win": false,
+        "weapons": {
+          "broadside": 3,
+          "sail": 2,
+          "lightning": 0,
+          "lantern": 0,
+          "dolphin": 0,
+          "whirlpool": 2,
+          "charge": 0,
+          "frost": 1,
+          "tentacle": 0,
+          "mine": 1,
+          "beacon": 0,
+          "ballista": 0,
+          "whalesong": 0,
+          "compass": 0,
+          "ram": 0,
+          "net": 0,
+          "school": 2,
+          "tide": 1,
+          "keel": 0,
+          "loader": 0,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "sail 第2局：完整进入结算且无错误",
+      "ok": true,
+      "detail": {
+        "shipId": "sail",
+        "rule": "sail_riding",
+        "ruleStats": {
+          "sailFollow": 12,
+          "ramFront": 0,
+          "ramFlank": 0,
+          "wardRepel": 0,
+          "wardDanger": 0
+        },
+        "shipRuleStats": {
+          "emberDrops": 0,
+          "emberHits": 0,
+          "emberKills": 0,
+          "emberTicks": 0,
+          "dashHits": 0,
+          "dashKills": 0
+        },
+        "hp": -2.6,
+        "maxHp": 116,
+        "level": 4,
+        "kills": 134,
+        "time": 74.72,
+        "scene": "result",
+        "finished": true,
+        "pending": true,
+        "win": false,
+        "weapons": {
+          "broadside": 1,
+          "sail": 2,
+          "lightning": 0,
+          "lantern": 0,
+          "dolphin": 0,
+          "whirlpool": 1,
+          "charge": 0,
+          "frost": 0,
+          "tentacle": 0,
+          "mine": 1,
+          "beacon": 0,
+          "ballista": 0,
+          "whalesong": 0,
+          "compass": 0,
+          "ram": 0,
+          "net": 1,
+          "school": 1,
+          "tide": 0,
+          "keel": 0,
+          "loader": 0,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "ram 第1局：完整进入结算且无错误",
+      "ok": true,
+      "detail": {
+        "shipId": "ram",
+        "rule": "ram_bow",
+        "ruleStats": {
+          "sailFollow": 0,
+          "ramFront": 24,
+          "ramFlank": 8,
+          "wardRepel": 0,
+          "wardDanger": 0
+        },
+        "shipRuleStats": {
+          "emberDrops": 0,
+          "emberHits": 0,
+          "emberKills": 0,
+          "emberTicks": 0,
+          "dashHits": 0,
+          "dashKills": 0
+        },
+        "hp": 0,
+        "maxHp": 116,
+        "level": 7,
+        "kills": 381,
+        "time": 126.03,
+        "scene": "result",
+        "finished": true,
+        "pending": true,
+        "win": false,
+        "weapons": {
+          "broadside": 2,
+          "sail": 0,
+          "lightning": 2,
+          "lantern": 0,
+          "dolphin": 0,
+          "whirlpool": 0,
+          "charge": 2,
+          "frost": 0,
+          "tentacle": 0,
+          "mine": 0,
+          "beacon": 1,
+          "ballista": 0,
+          "whalesong": 0,
+          "compass": 0,
+          "ram": 2,
+          "net": 0,
+          "school": 0,
+          "tide": 2,
+          "keel": 1,
+          "loader": 0,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "ram 第2局：完整进入结算且无错误",
+      "ok": true,
+      "detail": {
+        "shipId": "ram",
+        "rule": "ram_bow",
+        "ruleStats": {
+          "sailFollow": 0,
+          "ramFront": 31,
+          "ramFlank": 12,
+          "wardRepel": 0,
+          "wardDanger": 0
+        },
+        "shipRuleStats": {
+          "emberDrops": 0,
+          "emberHits": 0,
+          "emberKills": 0,
+          "emberTicks": 0,
+          "dashHits": 0,
+          "dashKills": 0
+        },
+        "hp": 4.9,
+        "maxHp": 116,
+        "level": 11,
+        "kills": 775,
+        "time": 180.03,
+        "scene": "result",
+        "finished": true,
+        "pending": true,
+        "win": true,
+        "weapons": {
+          "broadside": 3,
+          "sail": 0,
+          "lightning": 0,
+          "lantern": 0,
+          "dolphin": 0,
+          "whirlpool": 0,
+          "charge": 1,
+          "frost": 0,
+          "tentacle": 0,
+          "mine": 2,
+          "beacon": 0,
+          "ballista": 0,
+          "whalesong": 3,
+          "compass": 0,
+          "ram": 3,
+          "net": 0,
+          "school": 3,
+          "tide": 0,
+          "keel": 0,
+          "loader": 3,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "lantern 第1局：完整进入结算且无错误",
+      "ok": true,
+      "detail": {
+        "shipId": "lantern",
+        "rule": "lantern_ward",
+        "ruleStats": {
+          "sailFollow": 0,
+          "ramFront": 0,
+          "ramFlank": 0,
+          "wardRepel": 12,
+          "wardDanger": 2
+        },
+        "shipRuleStats": {
+          "emberDrops": 0,
+          "emberHits": 0,
+          "emberKills": 0,
+          "emberTicks": 0,
+          "dashHits": 0,
+          "dashKills": 0
+        },
+        "hp": 12.4,
+        "maxHp": 116,
+        "level": 10,
+        "kills": 771,
+        "time": 180.02,
+        "scene": "result",
+        "finished": true,
+        "pending": true,
+        "win": true,
+        "weapons": {
+          "broadside": 4,
+          "sail": 0,
+          "lightning": 0,
+          "lantern": 2,
+          "dolphin": 0,
+          "whirlpool": 2,
+          "charge": 0,
+          "frost": 0,
+          "tentacle": 0,
+          "mine": 0,
+          "beacon": 0,
+          "ballista": 2,
+          "whalesong": 0,
+          "compass": 3,
+          "ram": 0,
+          "net": 2,
+          "school": 0,
+          "tide": 3,
+          "keel": 0,
+          "loader": 0,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "lantern 第2局：完整进入结算且无错误",
+      "ok": true,
+      "detail": {
+        "shipId": "lantern",
+        "rule": "lantern_ward",
+        "ruleStats": {
+          "sailFollow": 0,
+          "ramFront": 0,
+          "ramFlank": 0,
+          "wardRepel": 24,
+          "wardDanger": 1
+        },
+        "shipRuleStats": {
+          "emberDrops": 0,
+          "emberHits": 0,
+          "emberKills": 0,
+          "emberTicks": 0,
+          "dashHits": 0,
+          "dashKills": 0
+        },
+        "hp": 35.7,
+        "maxHp": 116,
+        "level": 11,
+        "kills": 800,
+        "time": 180.02,
+        "scene": "result",
+        "finished": true,
+        "pending": true,
+        "win": true,
+        "weapons": {
+          "broadside": 5,
+          "sail": 3,
+          "lightning": 3,
+          "lantern": 2,
+          "dolphin": 3,
+          "whirlpool": 0,
+          "charge": 0,
+          "frost": 0,
+          "tentacle": 0,
+          "mine": 0,
+          "beacon": 0,
+          "ballista": 0,
+          "whalesong": 0,
+          "compass": 0,
+          "ram": 0,
+          "net": 1,
+          "school": 2,
+          "tide": 0,
+          "keel": 0,
+          "loader": 0,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "ship_icebreaker 第1局：完整进入结算且无错误",
+      "ok": true,
+      "detail": {
+        "shipId": "ship_icebreaker",
+        "rule": "icebreaker_dash",
+        "ruleStats": {
+          "sailFollow": 0,
+          "ramFront": 0,
+          "ramFlank": 0,
+          "wardRepel": 0,
+          "wardDanger": 0
+        },
+        "shipRuleStats": {
+          "emberDrops": 0,
+          "emberHits": 0,
+          "emberKills": 0,
+          "emberTicks": 0,
+          "dashHits": 35,
+          "dashKills": 33
+        },
+        "hp": -3.7,
+        "maxHp": 116,
+        "level": 7,
+        "kills": 384,
+        "time": 119.79,
+        "scene": "result",
+        "finished": true,
+        "pending": true,
+        "win": false,
+        "weapons": {
+          "broadside": 3,
+          "sail": 0,
+          "lightning": 0,
+          "lantern": 0,
+          "dolphin": 0,
+          "whirlpool": 0,
+          "charge": 0,
+          "frost": 2,
+          "tentacle": 1,
+          "mine": 2,
+          "beacon": 0,
+          "ballista": 0,
+          "whalesong": 0,
+          "compass": 0,
+          "ram": 0,
+          "net": 0,
+          "school": 0,
+          "tide": 1,
+          "keel": 1,
+          "loader": 1,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "ship_icebreaker 第2局：完整进入结算且无错误",
+      "ok": true,
+      "detail": {
+        "shipId": "ship_icebreaker",
+        "rule": "icebreaker_dash",
+        "ruleStats": {
+          "sailFollow": 0,
+          "ramFront": 0,
+          "ramFlank": 0,
+          "wardRepel": 0,
+          "wardDanger": 0
+        },
+        "shipRuleStats": {
+          "emberDrops": 0,
+          "emberHits": 0,
+          "emberKills": 0,
+          "emberTicks": 0,
+          "dashHits": 30,
+          "dashKills": 29
+        },
+        "hp": -3.2,
+        "maxHp": 116,
+        "level": 4,
+        "kills": 124,
+        "time": 59.18,
+        "scene": "result",
+        "finished": true,
+        "pending": true,
+        "win": false,
+        "weapons": {
+          "broadside": 1,
+          "sail": 1,
+          "lightning": 2,
+          "lantern": 0,
+          "dolphin": 0,
+          "whirlpool": 1,
+          "charge": 0,
+          "frost": 0,
+          "tentacle": 0,
+          "mine": 0,
+          "beacon": 0,
+          "ballista": 0,
+          "whalesong": 0,
+          "compass": 0,
+          "ram": 0,
+          "net": 0,
+          "school": 0,
+          "tide": 2,
+          "keel": 0,
+          "loader": 0,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "ship_fisher 第1局：完整进入结算且无错误",
+      "ok": true,
+      "detail": {
+        "shipId": "ship_fisher",
+        "rule": "fisher_trail",
+        "ruleStats": {
+          "sailFollow": 0,
+          "ramFront": 0,
+          "ramFlank": 0,
+          "wardRepel": 0,
+          "wardDanger": 0
+        },
+        "shipRuleStats": {
+          "emberDrops": 758,
+          "emberHits": 55,
+          "emberKills": 18,
+          "emberTicks": 3760,
+          "dashHits": 0,
+          "dashKills": 0
+        },
+        "hp": -0.0,
+        "maxHp": 116,
+        "level": 9,
+        "kills": 745,
+        "time": 177.65,
+        "scene": "result",
+        "finished": true,
+        "pending": true,
+        "win": false,
+        "weapons": {
+          "broadside": 5,
+          "sail": 3,
+          "lightning": 0,
+          "lantern": 0,
+          "dolphin": 2,
+          "whirlpool": 0,
+          "charge": 1,
+          "frost": 0,
+          "tentacle": 1,
+          "mine": 0,
+          "beacon": 0,
+          "ballista": 0,
+          "whalesong": 0,
+          "compass": 0,
+          "ram": 2,
+          "net": 0,
+          "school": 0,
+          "tide": 0,
+          "keel": 0,
+          "loader": 2,
+          "draught": 0
+        }
+      }
+    },
+    {
+      "name": "ship_fisher 第2局：完整进入结算且无错误",
+      "ok": true,
+      "detail": {
+        "shipId": "ship_fisher",
+        "rule": "fisher_trail",
+        "ruleStats": {
+          "sailFollow": 0,
+          "ramFront": 0,
+          "ramFlank": 0,
+          "wardRepel": 0,
+          "wardDanger": 0
+        },
+        "shipRuleStats": {
+          "emberDrops": 747,
+          "emberHits": 163,
+          "emberKills": 68,
+          "emberTicks": 3717,
+          "dashHits": 0,
+          "dashKills": 0
+        },
+        "hp": -0.1,
+        "maxHp": 116,
+        "level": 11,
+        "kills": 762,
+        "time": 175.12,
+        "scene": "result",
+        "finished": true,
+        "pending": true,
+        "win": false,
+        "weapons": {
+          "broadside": 5,
+          "sail": 2,
+          "lightning": 0,
+          "lantern": 1,
+          "dolphin": 0,
+          "whirlpool": 4,
+          "charge": 1,
+          "frost": 0,
+          "tentacle": 0,
+          "mine": 0,
+          "beacon": 0,
+          "ballista": 0,
+          "whalesong": 0,
+          "compass": 3,
+          "ram": 0,
+          "net": 0,
+          "school": 0,
+          "tide": 2,
+          "keel": 0,
+          "loader": 0,
+          "draught": 0
+        }
+      }
+    }
+  ],
+  "passed": 42,
+  "failed": 0,
+  "screenshots": [
+    "docs/handoff/P18-A5/screenshots/320x568_shipviewer_blueprint.png",
+    "docs/handoff/P18-A5/screenshots/390x844_shipviewer_blueprint.png",
+    "docs/handoff/P18-A5/screenshots/1280x720_shipviewer_blueprint.png"
+  ],
+  "runs": [
+    {
+      "ship": "sail",
+      "seed": "scan0",
+      "run": 1,
+      "shipId": "sail",
+      "rule": "sail_riding",
+      "result": "lose",
+      "time": 112.86,
+      "hp": -3.3,
+      "maxHp": 116,
+      "level": 7,
+      "kills": 374,
+      "ruleStats": {
+        "sailFollow": 14,
+        "ramFront": 0,
+        "ramFlank": 0,
+        "wardRepel": 0,
+        "wardDanger": 0
+      },
+      "shipRuleStats": {
+        "emberDrops": 0,
+        "emberHits": 0,
+        "emberKills": 0,
+        "emberTicks": 0,
+        "dashHits": 0,
+        "dashKills": 0
+      },
+      "weapons": {
+        "broadside": 3,
+        "sail": 2,
+        "lightning": 0,
+        "lantern": 0,
+        "dolphin": 0,
+        "whirlpool": 2,
+        "charge": 0,
+        "frost": 1,
+        "tentacle": 0,
+        "mine": 1,
+        "beacon": 0,
+        "ballista": 0,
+        "whalesong": 0,
+        "compass": 0,
+        "ram": 0,
+        "net": 0,
+        "school": 2,
+        "tide": 1,
+        "keel": 0,
+        "loader": 0,
+        "draught": 0
+      },
+      "errs": []
+    },
+    {
+      "ship": "sail",
+      "seed": "scan29",
+      "run": 2,
+      "shipId": "sail",
+      "rule": "sail_riding",
+      "result": "lose",
+      "time": 74.72,
+      "hp": -2.6,
+      "maxHp": 116,
+      "level": 4,
+      "kills": 134,
+      "ruleStats": {
+        "sailFollow": 12,
+        "ramFront": 0,
+        "ramFlank": 0,
+        "wardRepel": 0,
+        "wardDanger": 0
+      },
+      "shipRuleStats": {
+        "emberDrops": 0,
+        "emberHits": 0,
+        "emberKills": 0,
+        "emberTicks": 0,
+        "dashHits": 0,
+        "dashKills": 0
+      },
+      "weapons": {
+        "broadside": 1,
+        "sail": 2,
+        "lightning": 0,
+        "lantern": 0,
+        "dolphin": 0,
+        "whirlpool": 1,
+        "charge": 0,
+        "frost": 0,
+        "tentacle": 0,
+        "mine": 1,
+        "beacon": 0,
+        "ballista": 0,
+        "whalesong": 0,
+        "compass": 0,
+        "ram": 0,
+        "net": 1,
+        "school": 1,
+        "tide": 0,
+        "keel": 0,
+        "loader": 0,
+        "draught": 0
+      },
+      "errs": []
+    },
+    {
+      "ship": "ram",
+      "seed": "scan0",
+      "run": 1,
+      "shipId": "ram",
+      "rule": "ram_bow",
+      "result": "lose",
+      "time": 126.03,
+      "hp": 0,
+      "maxHp": 116,
+      "level": 7,
+      "kills": 381,
+      "ruleStats": {
+        "sailFollow": 0,
+        "ramFront": 24,
+        "ramFlank": 8,
+        "wardRepel": 0,
+        "wardDanger": 0
+      },
+      "shipRuleStats": {
+        "emberDrops": 0,
+        "emberHits": 0,
+        "emberKills": 0,
+        "emberTicks": 0,
+        "dashHits": 0,
+        "dashKills": 0
+      },
+      "weapons": {
+        "broadside": 2,
+        "sail": 0,
+        "lightning": 2,
+        "lantern": 0,
+        "dolphin": 0,
+        "whirlpool": 0,
+        "charge": 2,
+        "frost": 0,
+        "tentacle": 0,
+        "mine": 0,
+        "beacon": 1,
+        "ballista": 0,
+        "whalesong": 0,
+        "compass": 0,
+        "ram": 2,
+        "net": 0,
+        "school": 0,
+        "tide": 2,
+        "keel": 1,
+        "loader": 0,
+        "draught": 0
+      },
+      "errs": []
+    },
+    {
+      "ship": "ram",
+      "seed": "scan29",
+      "run": 2,
+      "shipId": "ram",
+      "rule": "ram_bow",
+      "result": "win",
+      "time": 180.03,
+      "hp": 4.9,
+      "maxHp": 116,
+      "level": 11,
+      "kills": 775,
+      "ruleStats": {
+        "sailFollow": 0,
+        "ramFront": 31,
+        "ramFlank": 12,
+        "wardRepel": 0,
+        "wardDanger": 0
+      },
+      "shipRuleStats": {
+        "emberDrops": 0,
+        "emberHits": 0,
+        "emberKills": 0,
+        "emberTicks": 0,
+        "dashHits": 0,
+        "dashKills": 0
+      },
+      "weapons": {
+        "broadside": 3,
+        "sail": 0,
+        "lightning": 0,
+        "lantern": 0,
+        "dolphin": 0,
+        "whirlpool": 0,
+        "charge": 1,
+        "frost": 0,
+        "tentacle": 0,
+        "mine": 2,
+        "beacon": 0,
+        "ballista": 0,
+        "whalesong": 3,
+        "compass": 0,
+        "ram": 3,
+        "net": 0,
+        "school": 3,
+        "tide": 0,
+        "keel": 0,
+        "loader": 3,
+        "draught": 0
+      },
+      "errs": []
+    },
+    {
+      "ship": "lantern",
+      "seed": "scan0",
+      "run": 1,
+      "shipId": "lantern",
+      "rule": "lantern_ward",
+      "result": "win",
+      "time": 180.02,
+      "hp": 12.4,
+      "maxHp": 116,
+      "level": 10,
+      "kills": 771,
+      "ruleStats": {
+        "sailFollow": 0,
+        "ramFront": 0,
+        "ramFlank": 0,
+        "wardRepel": 12,
+        "wardDanger": 2
+      },
+      "shipRuleStats": {
+        "emberDrops": 0,
+        "emberHits": 0,
+        "emberKills": 0,
+        "emberTicks": 0,
+        "dashHits": 0,
+        "dashKills": 0
+      },
+      "weapons": {
+        "broadside": 4,
+        "sail": 0,
+        "lightning": 0,
+        "lantern": 2,
+        "dolphin": 0,
+        "whirlpool": 2,
+        "charge": 0,
+        "frost": 0,
+        "tentacle": 0,
+        "mine": 0,
+        "beacon": 0,
+        "ballista": 2,
+        "whalesong": 0,
+        "compass": 3,
+        "ram": 0,
+        "net": 2,
+        "school": 0,
+        "tide": 3,
+        "keel": 0,
+        "loader": 0,
+        "draught": 0
+      },
+      "errs": []
+    },
+    {
+      "ship": "lantern",
+      "seed": "scan29",
+      "run": 2,
+      "shipId": "lantern",
+      "rule": "lantern_ward",
+      "result": "win",
+      "time": 180.02,
+      "hp": 35.7,
+      "maxHp": 116,
+      "level": 11,
+      "kills": 800,
+      "ruleStats": {
+        "sailFollow": 0,
+        "ramFront": 0,
+        "ramFlank": 0,
+        "wardRepel": 24,
+        "wardDanger": 1
+      },
+      "shipRuleStats": {
+        "emberDrops": 0,
+        "emberHits": 0,
+        "emberKills": 0,
+        "emberTicks": 0,
+        "dashHits": 0,
+        "dashKills": 0
+      },
+      "weapons": {
+        "broadside": 5,
+        "sail": 3,
+        "lightning": 3,
+        "lantern": 2,
+        "dolphin": 3,
+        "whirlpool": 0,
+        "charge": 0,
+        "frost": 0,
+        "tentacle": 0,
+        "mine": 0,
+        "beacon": 0,
+        "ballista": 0,
+        "whalesong": 0,
+        "compass": 0,
+        "ram": 0,
+        "net": 1,
+        "school": 2,
+        "tide": 0,
+        "keel": 0,
+        "loader": 0,
+        "draught": 0
+      },
+      "errs": []
+    },
+    {
+      "ship": "ship_icebreaker",
+      "seed": "scan0",
+      "run": 1,
+      "shipId": "ship_icebreaker",
+      "rule": "icebreaker_dash",
+      "result": "lose",
+      "time": 119.79,
+      "hp": -3.7,
+      "maxHp": 116,
+      "level": 7,
+      "kills": 384,
+      "ruleStats": {
+        "sailFollow": 0,
+        "ramFront": 0,
+        "ramFlank": 0,
+        "wardRepel": 0,
+        "wardDanger": 0
+      },
+      "shipRuleStats": {
+        "emberDrops": 0,
+        "emberHits": 0,
+        "emberKills": 0,
+        "emberTicks": 0,
+        "dashHits": 35,
+        "dashKills": 33
+      },
+      "weapons": {
+        "broadside": 3,
+        "sail": 0,
+        "lightning": 0,
+        "lantern": 0,
+        "dolphin": 0,
+        "whirlpool": 0,
+        "charge": 0,
+        "frost": 2,
+        "tentacle": 1,
+        "mine": 2,
+        "beacon": 0,
+        "ballista": 0,
+        "whalesong": 0,
+        "compass": 0,
+        "ram": 0,
+        "net": 0,
+        "school": 0,
+        "tide": 1,
+        "keel": 1,
+        "loader": 1,
+        "draught": 0
+      },
+      "errs": []
+    },
+    {
+      "ship": "ship_icebreaker",
+      "seed": "scan29",
+      "run": 2,
+      "shipId": "ship_icebreaker",
+      "rule": "icebreaker_dash",
+      "result": "lose",
+      "time": 59.18,
+      "hp": -3.2,
+      "maxHp": 116,
+      "level": 4,
+      "kills": 124,
+      "ruleStats": {
+        "sailFollow": 0,
+        "ramFront": 0,
+        "ramFlank": 0,
+        "wardRepel": 0,
+        "wardDanger": 0
+      },
+      "shipRuleStats": {
+        "emberDrops": 0,
+        "emberHits": 0,
+        "emberKills": 0,
+        "emberTicks": 0,
+        "dashHits": 30,
+        "dashKills": 29
+      },
+      "weapons": {
+        "broadside": 1,
+        "sail": 1,
+        "lightning": 2,
+        "lantern": 0,
+        "dolphin": 0,
+        "whirlpool": 1,
+        "charge": 0,
+        "frost": 0,
+        "tentacle": 0,
+        "mine": 0,
+        "beacon": 0,
+        "ballista": 0,
+        "whalesong": 0,
+        "compass": 0,
+        "ram": 0,
+        "net": 0,
+        "school": 0,
+        "tide": 2,
+        "keel": 0,
+        "loader": 0,
+        "draught": 0
+      },
+      "errs": []
+    },
+    {
+      "ship": "ship_fisher",
+      "seed": "scan0",
+      "run": 1,
+      "shipId": "ship_fisher",
+      "rule": "fisher_trail",
+      "result": "lose",
+      "time": 177.65,
+      "hp": -0.0,
+      "maxHp": 116,
+      "level": 9,
+      "kills": 745,
+      "ruleStats": {
+        "sailFollow": 0,
+        "ramFront": 0,
+        "ramFlank": 0,
+        "wardRepel": 0,
+        "wardDanger": 0
+      },
+      "shipRuleStats": {
+        "emberDrops": 758,
+        "emberHits": 55,
+        "emberKills": 18,
+        "emberTicks": 3760,
+        "dashHits": 0,
+        "dashKills": 0
+      },
+      "weapons": {
+        "broadside": 5,
+        "sail": 3,
+        "lightning": 0,
+        "lantern": 0,
+        "dolphin": 2,
+        "whirlpool": 0,
+        "charge": 1,
+        "frost": 0,
+        "tentacle": 1,
+        "mine": 0,
+        "beacon": 0,
+        "ballista": 0,
+        "whalesong": 0,
+        "compass": 0,
+        "ram": 2,
+        "net": 0,
+        "school": 0,
+        "tide": 0,
+        "keel": 0,
+        "loader": 2,
+        "draught": 0
+      },
+      "errs": []
+    },
+    {
+      "ship": "ship_fisher",
+      "seed": "scan29",
+      "run": 2,
+      "shipId": "ship_fisher",
+      "rule": "fisher_trail",
+      "result": "lose",
+      "time": 175.12,
+      "hp": -0.1,
+      "maxHp": 116,
+      "level": 11,
+      "kills": 762,
+      "ruleStats": {
+        "sailFollow": 0,
+        "ramFront": 0,
+        "ramFlank": 0,
+        "wardRepel": 0,
+        "wardDanger": 0
+      },
+      "shipRuleStats": {
+        "emberDrops": 747,
+        "emberHits": 163,
+        "emberKills": 68,
+        "emberTicks": 3717,
+        "dashHits": 0,
+        "dashKills": 0
+      },
+      "weapons": {
+        "broadside": 5,
+        "sail": 2,
+        "lightning": 0,
+        "lantern": 1,
+        "dolphin": 0,
+        "whirlpool": 4,
+        "charge": 1,
+        "frost": 0,
+        "tentacle": 0,
+        "mine": 0,
+        "beacon": 0,
+        "ballista": 0,
+        "whalesong": 0,
+        "compass": 3,
+        "ram": 0,
+        "net": 0,
+        "school": 0,
+        "tide": 2,
+        "keel": 0,
+        "loader": 0,
+        "draught": 0
+      },
+      "errs": []
+    }
+  ]
+}

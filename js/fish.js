@@ -4,7 +4,8 @@
 import { CONFIG } from './config.js';
 import { lrand } from './rng.js';
 import { BIOME_FAUNA, KIND_LOOK, TIER_BUDGET, bodyRadiusOf } from './fauna.js';
-import { FISH_BEHAVIOR, FISH_AI } from './content.js';
+import { FISH_BEHAVIOR, FISH_AI, fishDamageMul } from './content.js';
+import { applyStatus } from './statuses.js';
 
 const TWO_PI = Math.PI * 2;
 
@@ -639,22 +640,33 @@ export class FishSchool {
         if (d < f.radius + ship.radius) {
           const ram = CONFIG.weapons.ram;
           const ramLv = Math.min(ram.hit.length - 1, ship.ramLevel || 0);
-          if (ramLv > 0 && f.ramCd <= 0) {
-            const ramDmg = ram.hit[ramLv];
+          // 撞角船·船首撞角：只有船头 ±60° 的接触算撞角，正面更疼；侧后方被撞更疼。
+          const bowRule = ship.shipRule === 'ram_bow';
+          const bowCfg = bowRule ? (ship.ruleCfg || {}) : null;
+          let frontal = true;
+          if (bowRule) {
+            const rx = f.x - ship.x, ry = f.y - ship.y;
+            const rn = Math.hypot(rx, ry) || 1;
+            frontal = (rx * Math.cos(ship.angle) + ry * Math.sin(ship.angle)) / rn >= (bowCfg.coneCos ?? 0.5);
+          }
+          if (ramLv > 0 && f.ramCd <= 0 && (!bowRule || frontal)) {
+            if (bowRule && ship.ruleStats) ship.ruleStats.ramFront++;
+            const ramDmg = ram.hit[ramLv] * (bowRule ? (bowCfg.ramMul || 1.5) : 1);
+            const ramKnock = ram.knock * (bowRule ? (bowCfg.knockMul || 1.35) : 1);
             f.hp -= ramDmg;
             f.hitFlash = 1;
             if (!f.knockImmune) {
               const away = Math.atan2(f.y - ship.y, f.x - ship.x);
-              f.x += Math.cos(away) * ram.knock;
-              f.y += Math.sin(away) * ram.knock;
+              f.x += Math.cos(away) * ramKnock;
+              f.y += Math.sin(away) * ramKnock;
             }
-            events.push({ type: 'hit', x: f.x, y: f.y, damage: ramDmg });
+            events.push({ type: 'hit', x: f.x, y: f.y, damage: Math.round(ramDmg), src: 'ram', playerId: ship.playerId });
             if (f.hp <= 0 && !f.dead) {
               f.dead = true;
               events.push({
                 type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score,
                 playerId: ship.playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1,
-                kind: f.kind, damage: ramDmg,
+                kind: f.kind, damage: Math.round(ramDmg), src: 'ram',
               });
             }
             f.ramCd = c.touchCooldown;
@@ -663,8 +675,41 @@ export class FishSchool {
           if (f.touchCd <= 0 && !(ship.invincible > 0)) {
             f.touchCd = c.touchCooldown;
             const kc = CONFIG.fish.kinds[f.kind] || {};
+            // 灯船·灯域庇护：被灯照到的饵鱼贴船不伤船，被灯焰弹开并灼烧；危险鱼照常撞伤。
+            const wardRule = ship.shipRule === 'lantern_ward';
+            const wardCfg = wardRule ? (ship.ruleCfg || {}) : null;
+            const isDanger = wardRule && (wardCfg.danger || ['puffer', 'eel', 'angler']).includes(f.kind);
+            const warded = wardRule && (f.lanternT || 0) > 0 && !isDanger;
+            if (warded) {
+              if (ship.ruleStats) ship.ruleStats.wardRepel++;
+              const dmgW = (wardCfg.dmg || 6) * fishDamageMul(f);
+              f.hp -= dmgW;
+              f.hitFlash = 1;
+              applyStatus(f, 'burn', {
+                events, playerId: ship.playerId, mods: ship.statusMods, x: f.x, y: f.y,
+              });
+              const away = Math.atan2(f.y - ship.y, f.x - ship.x);
+              f.x += Math.cos(away) * (wardCfg.repulse || 38);
+              f.y += Math.sin(away) * (wardCfg.repulse || 38);
+              f.scared = Math.max(f.scared || 0, 0.8);
+              if (f.hp <= 0 && !f.dead) {
+                f.dead = true;
+                events.push({
+                  type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score,
+                  playerId: ship.playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1,
+                  kind: f.kind, damage: Math.round(dmgW), src: 'fire',
+                });
+              } else {
+                events.push({ type: 'hit', x: f.x, y: f.y, damage: Math.round(dmgW), src: 'fire', playerId: ship.playerId });
+              }
+            } else {
             // 被灯照到的鱼接触伤害降低：灯船把"引怪"换成可控风险
             let dmg = c.touchDamage * p.dmgMul * (f.dmgK || 1) * (f.lanternT > 0 ? 0.8 : 1);
+            if (bowRule && !frontal) {
+              dmg *= (bowCfg.flankMul || 1.25);
+              if (ship.ruleStats) ship.ruleStats.ramFlank++;
+            }
+            if (wardRule && isDanger && ship.ruleStats) ship.ruleStats.wardDanger++;
             // 电鳗：命中即电麻（极速/转向下降），读成"被电了一下"
             if (kc.zap) {
               ship.shock = Math.max(ship.shock || 0, kc.zap.shock);
@@ -681,6 +726,7 @@ export class FishSchool {
             }
             ship.hp -= dmg * CONFIG.ship.dmgTaken;
             events.push({ type: 'shipHit', x: ship.x, y: ship.y, sx: f.x, sy: f.y, damage: Math.round(dmg), source: 'fish', kind: f.kind, summoned: !!f.fromNest, playerId: ship.playerId });
+            }
           }
         }
       } else {

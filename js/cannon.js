@@ -15,6 +15,7 @@ export class Cannon {
     this.evolved = false;
     this.intervalMul = 1;   // 装填被动
     this.timer = 0;
+    this.followT = 0;       // 帆船·顺浪追射的延时（0 = 无待发追射）
     this.bullets = [];
     this.flashes = [];
     this.burning = [];
@@ -53,9 +54,22 @@ export class Cannon {
   update(dt, fishes, events, targets = null) {
     const c = CONFIG.cannon;
     this.timer -= dt;
+    const sailRide = this.ship.shipRule === 'sail_riding' && this.ship.riding;
     if (this.timer <= 0) {
       this.timer = this.interval;
       this._fire(events);
+      // 帆船·顺浪连射：顺浪滑行时在主齐射后补一轮追射，逆风/停船只有单轮。
+      if (sailRide) this.followT = (this.ship.ruleCfg && this.ship.ruleCfg.followDelay) || 0.14;
+    }
+    if (this.followT > 0) {
+      this.followT -= dt;
+      if (this.followT <= 0) {
+        this.followT = 0;
+        if (this.ship.shipRule === 'sail_riding' && this.ship.riding) {
+          if (this.ship.ruleStats) this.ship.ruleStats.sailFollow++;
+          this._fire(events);
+        }
+      }
     }
 
     // 子弹推进与命中
