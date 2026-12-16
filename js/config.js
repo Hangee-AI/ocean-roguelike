@@ -242,13 +242,13 @@ export const CONFIG = {
       id: 'ship_icebreaker', name: '破冰号', desc: '破冰冲撞 · 冲刺犁开鱼群',
       feature: '冲刺沿途撞开鱼群并冻缓',
       rule: 'icebreaker_dash', ruleCfg: { hitRadius: 42, dashDamage: 26, knock: 38, slowT: 1.1 },
-      art: 'shipRamHull', mark: 'ram', blueprint: 'ship_icebreaker', kit: { broadside: 1 },
+      art: 'shipIcebreakerHull', mark: 'ram', blueprint: 'ship_icebreaker', kit: { broadside: 1 },
     },
     {
       id: 'ship_fisher', name: '渔火号', desc: '渔火尾迹 · 拖火诱敌',
       feature: '行驶时船尾留下渔火点燃追兵',
       rule: 'fisher_trail', ruleCfg: { dropInterval: 0.22, life: 1.8, radius: 32, tick: 0.35, tickDmg: 6, maxEmbers: 18 },
-      art: 'shipLanternHull', mark: 'lantern', blueprint: 'ship_fisher', kit: { broadside: 1 },
+      art: 'shipFisherHull', mark: 'lantern', blueprint: 'ship_fisher', kit: { broadside: 1 },
     },
   ],
 

@@ -6,6 +6,7 @@ import { lrand } from './rng.js';
 import { BIOME_FAUNA, KIND_LOOK, TIER_BUDGET, bodyRadiusOf } from './fauna.js';
 import { FISH_BEHAVIOR, FISH_AI, fishDamageMul } from './content.js';
 import { applyStatus } from './statuses.js';
+import { ART, FISH_ART, WARN, hexA as artHexA, halo as paintHalo, radialGlow, inkStroke, dangerDisc } from './artstyle.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -1704,10 +1705,13 @@ export class FishSchool {
         const lure = CONFIG.fish.kinds.angler.lure;
         ctx.save();
         if (f.lureCharge > 0) {
-          // 蓄力：水面被拉出一圈旋转的涡纹（可读出半径，不是光晕）
-          ctx.globalAlpha = 0.22 + 0.2 * Math.sin(f.wobble * 3);
-          ctx.strokeStyle = '#b8d8dc';
-          ctx.lineWidth = 1.6;
+          // 蓄力：敌方危险圈（红虚线 + 斜纹 + 呼吸）+ 旋转涡纹，玩家能立刻读出"它在拉我"
+          dangerDisc(ctx, px, py, lure.radius, lure.radius, {
+            t: f.wobble || 0, phase: 0.4, lw: 2.2, hatchGap: 9, alpha: 0.78,
+          });
+          ctx.globalAlpha = 0.5 + 0.22 * Math.sin(f.wobble * 3);
+          ctx.strokeStyle = WARN.danger;
+          ctx.lineWidth = 2;
           for (let i = 0; i < 3; i++) {
             const a0 = f.wobble * 1.2 + i * 2.09;
             ctx.beginPath();
@@ -1730,9 +1734,9 @@ export class FishSchool {
         ctx.save();
         ctx.translate(px, py);
         ctx.rotate(f.angle);
-        ctx.globalAlpha = 0.3 + 0.3 * f.tel;
-        ctx.strokeStyle = '#c8dde0';
-        ctx.lineWidth = 1.1;
+        ctx.globalAlpha = 0.45 + 0.3 * f.tel;
+        ctx.strokeStyle = WARN.danger;
+        ctx.lineWidth = 1.8;
         for (let i = 0; i < 3; i++) {
           const rr = r * (1.4 + i * 0.45);
           ctx.beginPath();
@@ -1859,18 +1863,16 @@ export class FishSchool {
         ctx.restore();
       }
       if (f.kind === 'puffer' && f.puff > 0.08) {
-        // 引信警示：水面开始翻滚冒泡（形体/水面变化），越满泡越密
+        // 引信警示：敌方危险圈（红虚线 + 斜纹 + 呼吸）+ 水面翻滚气泡，越满越密
         const P = CONFIG.fish.kinds.puffer.puff;
         ctx.save();
-        ctx.globalAlpha = 0.16 + f.puff * 0.16;
-        ctx.fillStyle = '#3a2e22';
-        ctx.beginPath();
-        ctx.ellipse(px, py, P.radius, P.radius * 0.82, 0, 0, TWO_PI);
-        ctx.fill();
+        dangerDisc(ctx, px, py, P.radius, P.radius * 0.82, {
+          t: f.wobble || 0, phase: 1.1, lw: 2.2, hatchGap: 8, alpha: 0.68 + 0.32 * f.puff,
+        });
         const n = 6 + Math.round(f.puff * 14);
-        ctx.globalAlpha = 0.35 + f.puff * 0.35;
-        ctx.strokeStyle = '#e8d8b8';
-        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.35 + f.puff * 0.3;
+        ctx.strokeStyle = WARN.hatch;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         for (let i = 0; i < n; i++) {
           const a = i * 2.399 + f.wobble * 0.3;
@@ -1890,17 +1892,21 @@ export class FishSchool {
       const px = z.x - cam.x, py = z.y - cam.y;
       if (px < -z.r || px > cam.viewW + z.r || py < -z.r || py > cam.viewH + z.r) continue;
       const k = clamp(z.t / (z.max || 1), 0, 1);
+      const elapsed = (z.max || 1) - z.t;
       ctx.save();
       if (z.type === 'ink') {
-        // 墨区：不规则的深色水面 + 边缘散开的墨丝
-        ctx.globalAlpha = 0.22 * k + 0.16;
-        ctx.fillStyle = '#101c22';
+        // 墨区：敌方危险圈（红虚线 + 斜纹 + 呼吸）+ 深墨底 + 墨丝（敌方封锁区一眼可辨）
+        dangerDisc(ctx, px, py, z.r, z.r * 0.78, {
+          t: elapsed, phase: 0.3, lw: 2.4, hatchGap: 11, alpha: 0.72 + 0.28 * k,
+        });
+        ctx.globalAlpha = 0.18 * k + 0.10;
+        ctx.fillStyle = '#0A1416';
         ctx.beginPath();
-        ctx.ellipse(px, py, z.r, z.r * 0.78, 0, 0, TWO_PI);
+        ctx.ellipse(px, py, z.r * 0.94, z.r * 0.73, 0, 0, TWO_PI);
         ctx.fill();
-        ctx.globalAlpha *= 0.9;
-        ctx.strokeStyle = '#1c3038';
-        ctx.lineWidth = 1.4;
+        ctx.globalAlpha = 0.55 * k + 0.25;
+        ctx.strokeStyle = artHexA(ART.ink, 0.9);
+        ctx.lineWidth = 1.8;
         for (let i = 0; i < 5; i++) {
           const a = i * 1.257 + 0.4;
           ctx.beginPath();
@@ -1938,22 +1944,19 @@ export class FishSchool {
           ctx.stroke();
         }
       } else {
-        // 沸水：密集气泡 + 乱流水纹
-        const t = (z.max || 1) - z.t;
-        ctx.globalAlpha = 0.18 * k + 0.12;
-        ctx.fillStyle = '#233438';
+        // 沸水：敌方危险圈（红虚线 + 斜纹 + 呼吸）+ 纸白气泡（和玩家暖色火圈彻底分开）
+        dangerDisc(ctx, px, py, z.r, z.r * 0.8, {
+          t: elapsed, phase: 0.9, lw: 2.4, hatchGap: 11, alpha: 0.72 + 0.28 * k,
+        });
+        ctx.globalAlpha = 0.55 * k + 0.25;
+        ctx.strokeStyle = WARN.hatch;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.ellipse(px, py, z.r, z.r * 0.8, 0, 0, TWO_PI);
-        ctx.fill();
-        ctx.globalAlpha = 0.4 * k + 0.2;
-        ctx.strokeStyle = '#d8e8e4';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (let i = 0; i < 16; i++) {
-          const a = i * 2.399 + t * 0.9;
+        for (let i = 0; i < 14; i++) {
+          const a = i * 2.399 + elapsed * 0.9;
           const rr = z.r * (0.2 + ((i * 0.618) % 0.72));
           const bx = px + Math.cos(a) * rr, by = py + Math.sin(a) * rr * 0.78;
-          const br = 1.4 + ((i + Math.floor(t * 6)) % 3) * 1.1;
+          const br = 1.6 + ((i + Math.floor(elapsed * 6)) % 3) * 1.2;
           ctx.moveTo(bx + br, by);
           ctx.arc(bx, by, br, 0, TWO_PI);
         }
@@ -1971,33 +1974,39 @@ export class FishSchool {
       ctx.translate(px, py);
       ctx.rotate(ang);
       if (b.type === 'ink') {
-        ctx.globalAlpha = 0.72;
-        ctx.fillStyle = '#16262c';
+        // 敌方墨弹：粗墨核 + 危险红描边 + 柔晕（暗水里一眼可见）
+        paintHalo(ctx, 0, 0, b.r * 2.2, b.r * 1.8, WARN.danger, 0.22);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#101A1C';
         ctx.beginPath();
         ctx.ellipse(0, 0, b.r * 1.25, b.r * 0.9, 0, 0, TWO_PI);
         ctx.fill();
-        ctx.globalAlpha = 0.4;
-        ctx.fillStyle = '#2a444c';
+        ctx.strokeStyle = WARN.danger;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#415A60';
         ctx.beginPath();
-        ctx.ellipse(-b.r * 0.5, 0, b.r * 0.7, b.r * 0.5, 0, 0, TWO_PI);
+        ctx.ellipse(-b.r * 0.4, -b.r * 0.2, b.r * 0.45, b.r * 0.32, 0, 0, TWO_PI);
         ctx.fill();
       } else {
-        ctx.globalAlpha = 0.65;
-        ctx.strokeStyle = '#bfeef2';
-        ctx.lineWidth = 1.2;
+        // 敌方水弹：纸白亮核 + 墨线 + 冷光晕
+        paintHalo(ctx, 0, 0, b.r * 2.6, b.r * 2.0, '#A8D8E0', 0.26);
+        ctx.globalAlpha = 0.8;
+        ctx.strokeStyle = '#D8F2F4';
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(-b.r * 3.4, 0);
         ctx.lineTo(-b.r * 0.8, 0);
         ctx.stroke();
-        ctx.globalAlpha = 0.9;
-        ctx.fillStyle = '#dff8fa';
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#E8F4F0';
         ctx.beginPath();
         ctx.ellipse(0, 0, b.r, b.r * 0.72, 0, 0, TWO_PI);
         ctx.fill();
-        ctx.globalAlpha = 0.6;
-        ctx.fillStyle = '#7fc8d4';
+        inkStroke(ctx, 1.8, ART.inkBlue);
+        ctx.fillStyle = '#8FC4B0';
         ctx.beginPath();
-        ctx.ellipse(-b.r * 0.2, b.r * 0.12, b.r * 0.56, b.r * 0.42, 0, 0, TWO_PI);
+        ctx.ellipse(-b.r * 0.16, b.r * 0.14, b.r * 0.52, b.r * 0.36, 0, 0, TWO_PI);
         ctx.fill();
       }
       ctx.restore();
@@ -2424,7 +2433,7 @@ export class FishSchool {
   // 成品精灵绘制：统一朝向 +x（素材面朝右）
   // 各鱼种用 span（相对碰撞半径的宽度）+ pose（游动姿态）建立“不看血条也能认”的差异。
   _drawFishArt(ctx, f, r, img, look) {
-    const L = look || KIND_LOOK[f.kind] || { span: 4.6, accent: '#ffc25e', pose: 'flex' };
+    const L = look || KIND_LOOK[f.kind] || { span: 4.6, accent: '#E8B36A', pose: 'flex' };
     const ar = (img.naturalWidth || img.width) / (img.naturalHeight || img.height) || 1;
     let w = r * L.span;
     let h = w / ar;
@@ -2433,27 +2442,27 @@ export class FishSchool {
       w *= 1 + 0.18 * f.puff;
       h = w / ar;
     }
-    const acc = L.accent || '#ffc25e';
+    const acc = L.accent || '#E8B36A';
 
-    // 暗海分离：给成品剪影垫一层同色系柔光，缩到手机尺寸也能先读出轮廓与色相
+    // 暗海分离：同色系柔光叠在成品剪影下，缩到手机尺寸也能先读轮廓与色相
     if (this._fx >= 1) {
       ctx.save();
-      ctx.globalAlpha *= this._fx >= 2 ? 0.12 : 0.08;
+      ctx.globalAlpha *= this._fx >= 2 ? 0.16 : 0.10;
       ctx.fillStyle = acc;
       ctx.beginPath(); ctx.ellipse(0, 0, w * 0.52, h * 0.54, 0, 0, TWO_PI); ctx.fill();
-      ctx.globalAlpha *= 1.6;
+      ctx.globalAlpha *= 1.7;
       ctx.beginPath(); ctx.ellipse(0, 0, w * 0.36, h * 0.36, 0, 0, TWO_PI); ctx.fill();
       ctx.restore();
     }
 
     // 预兆：河豚泛橙光，鮟鱇诱灯蓄力
-    let glow = 0, glowCol = '#ffb060', gx = 0, gy = 0, gr = 0;
+    let glow = 0, glowCol = ART.amber, gx = 0, gy = 0, gr = 0;
     if (f.kind === 'puffer' && f.puff > 0) {
       glow = 0.5 + 0.5 * Math.sin(f.wobble * 6);
-      glowCol = '#ff8a3c'; gr = w * 0.58;
+      glowCol = WARN.danger; gr = w * 0.58;
     } else if (f.kind === 'angler' && f.lureCharge > 0) {
       glow = 0.45 + 0.45 * Math.sin(f.wobble * 7);
-      glowCol = '#ffc25e'; gx = w * 0.46; gy = -h * 0.18; gr = w * 0.24;
+      glowCol = ART.amber; gx = w * 0.46; gy = -h * 0.18; gr = w * 0.24;
     }
     if (glow > 0 && this._fx >= 1) {
       ctx.save();
@@ -2467,18 +2476,18 @@ export class FishSchool {
     // 分裂词缀：身后拖一团紫色虚影，先读成“不止一条”
     if (f.kind === 'elite' && f.affix === 'splitter') {
       ctx.save();
-      ctx.globalAlpha *= 0.26;
-      ctx.fillStyle = '#c9a0ff';
+      ctx.globalAlpha *= 0.32;
+      ctx.fillStyle = ART.coral;
       ctx.beginPath();
       ctx.ellipse(-w * 0.16, h * 0.1, w * 0.38, h * 0.42, 0, 0, TWO_PI);
       ctx.fill();
       ctx.restore();
     }
-    // 硬壳词缀：三道金色甲箍，和同海域的普通铁甲鱼区分开
+    // 硬壳词缀：三道旧纸铜甲箍，和同海域的普通铁甲鱼区分开
     if (f.kind === 'elite' && f.affix === 'shell') {
       ctx.save();
-      ctx.globalAlpha *= 0.38;
-      ctx.strokeStyle = '#ffe3a2';
+      ctx.globalAlpha *= 0.48;
+      ctx.strokeStyle = ART.paper;
       ctx.lineWidth = 1.6;
       for (let i = -1; i <= 1; i++) {
         ctx.beginPath();
@@ -2568,16 +2577,16 @@ export class FishSchool {
       const sil = _fishSilhouette(img);
       if (sil) {
         const pa = ctx.globalAlpha;
-        ctx.globalAlpha = pa * 0.55;
-        ctx.drawImage(sil, -w * 0.5 - 1.4, -h * 0.5 - 1.4, w + 2.8, h + 2.8);
+        ctx.globalAlpha = pa * 0.68;
+        ctx.drawImage(sil, -w * 0.5 - 1.6, -h * 0.5 - 1.6, w + 3.2, h + 3.2);
         ctx.globalAlpha = pa;
       }
     }
     ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h);
     if (this._hitOn(f)) {
       ctx.save();
-      ctx.globalAlpha *= 0.30;
-      ctx.fillStyle = '#ff5a4a';
+      ctx.globalAlpha *= 0.5;
+      ctx.fillStyle = '#F2C0A6';
       ctx.beginPath(); ctx.ellipse(0, 0, w * 0.28, h * 0.34, 0, 0, TWO_PI); ctx.fill();
       ctx.restore();
     }

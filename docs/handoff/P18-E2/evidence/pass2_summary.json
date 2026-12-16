@@ -1,0 +1,392 @@
+{
+ "lagoon": {
+  "steps": [
+   {
+    "t": 20,
+    "n": 627,
+    "kills": null,
+    "hp": 1000023,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 60,
+    "n": 1305,
+    "kills": null,
+    "hp": 1000047,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 110,
+    "n": 1730,
+    "kills": null,
+    "hp": 994147,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 160,
+    "n": 1958,
+    "kills": null,
+    "hp": 993914,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 168,
+    "n": 307,
+    "kills": null,
+    "hp": 993382,
+    "boss": "strike",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 171,
+    "n": 115,
+    "kills": null,
+    "hp": 981382,
+    "boss": "strike",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 174,
+    "n": 126,
+    "kills": null,
+    "hp": 975249,
+    "boss": "telegraph",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 178,
+    "n": 170,
+    "kills": null,
+    "hp": 973517,
+    "boss": "leave",
+    "bossActive": false,
+    "score": null
+   }
+  ],
+  "errors": [],
+  "http": []
+ },
+ "strait": {
+  "steps": [
+   {
+    "t": 20,
+    "n": 655,
+    "kills": null,
+    "hp": 999999,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 60,
+    "n": 1366,
+    "kills": null,
+    "hp": 999999,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 110,
+    "n": 1845,
+    "kills": null,
+    "hp": 999990,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 160,
+    "n": 1959,
+    "kills": null,
+    "hp": 1000023,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 168,
+    "n": 336,
+    "kills": null,
+    "hp": 1000047,
+    "boss": "recover",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 171,
+    "n": 119,
+    "kills": null,
+    "hp": 1000047,
+    "boss": "telegraph",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 174,
+    "n": 120,
+    "kills": null,
+    "hp": 1000047,
+    "boss": "recover",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 178,
+    "n": 177,
+    "kills": null,
+    "hp": 1000047,
+    "boss": "recover",
+    "bossActive": true,
+    "score": null
+   }
+  ],
+  "errors": [],
+  "http": []
+ },
+ "isles": {
+  "steps": [
+   {
+    "t": 20,
+    "n": 668,
+    "kills": null,
+    "hp": 953205,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 60,
+    "n": 1356,
+    "kills": null,
+    "hp": 999999,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 110,
+    "n": 1802,
+    "kills": null,
+    "hp": 999990,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 160,
+    "n": 1886,
+    "kills": null,
+    "hp": 840017,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 168,
+    "n": 313,
+    "kills": null,
+    "hp": 840018,
+    "boss": "strike",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 171,
+    "n": 115,
+    "kills": null,
+    "hp": 840018,
+    "boss": "strike",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 174,
+    "n": 116,
+    "kills": null,
+    "hp": 840018,
+    "boss": "strike",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 178,
+    "n": 170,
+    "kills": null,
+    "hp": 840016,
+    "boss": "dead",
+    "bossActive": true,
+    "score": null
+   }
+  ],
+  "errors": [],
+  "http": []
+ },
+ "abyss": {
+  "steps": [
+   {
+    "t": 20,
+    "n": 636,
+    "kills": null,
+    "hp": 999999,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 60,
+    "n": 1327,
+    "kills": null,
+    "hp": 999999,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 110,
+    "n": 1694,
+    "kills": null,
+    "hp": 999966,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 160,
+    "n": 1893,
+    "kills": null,
+    "hp": 999999,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 168,
+    "n": 341,
+    "kills": null,
+    "hp": 999999,
+    "boss": "strike",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 171,
+    "n": 119,
+    "kills": null,
+    "hp": 999999,
+    "boss": "telegraph",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 174,
+    "n": 124,
+    "kills": null,
+    "hp": 999999,
+    "boss": "telegraph",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 178,
+    "n": 164,
+    "kills": null,
+    "hp": 999999,
+    "boss": "leave",
+    "bossActive": true,
+    "score": null
+   }
+  ],
+  "errors": [],
+  "http": []
+ },
+ "vortex": {
+  "steps": [
+   {
+    "t": 20,
+    "n": 632,
+    "kills": null,
+    "hp": 999999,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 60,
+    "n": 1297,
+    "kills": null,
+    "hp": 999999,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 110,
+    "n": 1751,
+    "kills": null,
+    "hp": 1000014,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 160,
+    "n": 1941,
+    "kills": null,
+    "hp": 840057,
+    "boss": "idle",
+    "bossActive": false,
+    "score": null
+   },
+   {
+    "t": 168,
+    "n": 331,
+    "kills": null,
+    "hp": 840058,
+    "boss": "strike",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 171,
+    "n": 124,
+    "kills": null,
+    "hp": 840059,
+    "boss": "telegraph",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 174,
+    "n": 129,
+    "kills": null,
+    "hp": 840060,
+    "boss": "telegraph",
+    "bossActive": true,
+    "score": null
+   },
+   {
+    "t": 178,
+    "n": 154,
+    "kills": null,
+    "hp": 840061,
+    "boss": "leave",
+    "bossActive": true,
+    "score": null
+   }
+  ],
+  "errors": [],
+  "http": []
+ }
+}

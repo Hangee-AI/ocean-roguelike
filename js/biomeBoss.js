@@ -8,6 +8,7 @@
 import { CONFIG } from './config.js';
 import { BIOME_BOSSES } from './content.js';
 import { ISLES_GOLD } from './islesgold.js';
+import { ART, WARN, hexA as bossHexA, radialGlow, halo as bossHalo, inkStroke, dangerPath, dangerDisc } from './artstyle.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -897,6 +898,16 @@ export class BiomeBoss {
     ctx.globalAlpha = this.state === 'dead'
       ? Math.max(0, this.timer / 1.6) * 0.85
       : 0.6 + 0.4 * k;
+    // 焦点柔光：BOSS 出水后像从墨海里"点"出来的一团光，轮廓永远压过背景
+    if (this.state !== 'dead') {
+      const glowCol = this.type === 'reef' ? ART.coralLight
+        : this.type === 'ice' ? ART.iceLight
+        : this.type === 'village' ? ART.amber
+        : this.type === 'graveyard' ? ART.paper
+        : ART.ice;
+      const glowK = this.type === 'ice' || this.type === 'graveyard' ? 0.24 : 0.19;
+      radialGlow(ctx, 0, 0, 200, glowCol, glowK * this.spawnT);
+    }
     this._drawBody(ctx, t);
     ctx.restore();
   }
@@ -946,7 +957,7 @@ export class BiomeBoss {
     if (this.rageFxT > 0) {
       const q = 1 - this.rageFxT / 0.9;
       ctx.globalAlpha = (1 - q) * 0.7;
-      ctx.strokeStyle = '#ff7a5c';
+      ctx.strokeStyle = WARN.danger;
       ctx.lineWidth = 3 + q * 5;
       ctx.beginPath();
       ctx.arc(0, 0, 120 + q * 170, 0, TWO_PI);
@@ -974,62 +985,52 @@ export class BiomeBoss {
 
   _drawTelegraph(ctx, t) {
     const d = this.def;
-    const col = d.color;
     const atk = this.attack || (this.archetype === 'glacier' ? 'charge' : this.archetype === 'pyre' ? 'fire' : this.archetype === 'wrecklord' ? 'volley' : this.type === 'trench' ? 'ring' : 'sector');
     const dur = Math.max(0.01, this.telegraphDur || d.telegraph);
     const k = clamp(1 - Math.max(0, this.timer) / dur, 0, 1);
-    const pulse = 0.5 + 0.5 * Math.sin(t * 11);
     ctx.save();
     if (atk === 'sector' || atk === 'cross' || atk === 'triple') {
       const cfg = atk === 'sector' ? d.sector : atk === 'cross' ? d.cross : d.triple;
       const offs = this._sectorOffsets(cfg.count || 1);
-      for (const off of offs) {
-        const c = this.aim + off;
-        // 扇区填充：越接近命中越亮；边缘始终有亮线，暗海也能读
-        ctx.fillStyle = hexA(col, 0.10 + 0.18 * k + 0.03 * pulse);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.arc(0, 0, cfg.radius, c - cfg.arc, c + cfg.arc);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = hexA(col, 0.55 + 0.35 * k);
-        ctx.lineWidth = 2.4;
-        for (const s of [-1, 1]) {
-          const a = c + s * cfg.arc;
+      for (let i = 0; i < offs.length; i++) {
+        const c = this.aim + offs[i];
+        // 敌方危险区：统一红虚线 + 斜纹 + 呼吸
+        dangerPath(ctx, () => {
           ctx.beginPath();
           ctx.moveTo(0, 0);
-          ctx.lineTo(Math.cos(a) * cfg.radius, Math.sin(a) * cfg.radius);
-          ctx.stroke();
-        }
+          ctx.arc(0, 0, cfg.radius, c - cfg.arc, c + cfg.arc);
+          ctx.closePath();
+        }, { t, phase: i * 0.4, bounds: { x: -cfg.radius, y: -cfg.radius, w: cfg.radius * 2, h: cfg.radius * 2 }, alpha: 0.72 + 0.28 * k, lw: 2.6 });
         // 外弧随前摇从内向外推进：把"还剩多久"画出来
-        ctx.strokeStyle = hexA('#ffe0a0', 0.45 + 0.45 * k);
+        ctx.save();
+        ctx.strokeStyle = hexA(WARN.hatch, 0.45 + 0.45 * k);
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(0, 0, cfg.inner + (cfg.radius - cfg.inner) * k, c - cfg.arc, c + cfg.arc);
         ctx.stroke();
+        ctx.restore();
       }
       // 内圈安全提示
-      ctx.strokeStyle = hexA('#9fe8cf', 0.42);
+      ctx.save();
+      ctx.strokeStyle = hexA(WARN.verd, 0.55);
       ctx.lineWidth = 1.4;
       ctx.setLineDash([6, 6]);
       ctx.beginPath();
       ctx.arc(0, 0, cfg.inner, 0, TWO_PI);
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.restore();
     } else if (atk === 'charge' || atk === 'glacierSurge') {
       const C = d.charge;
+      ctx.save();
       ctx.rotate(this.aim);
-      ctx.fillStyle = hexA(col, 0.10 + 0.14 * k + 0.03 * pulse);
-      ctx.fillRect(0, -C.width / 2, C.length, C.width);
-      ctx.strokeStyle = hexA(col, 0.62 + 0.3 * k);
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(0, -C.width / 2); ctx.lineTo(C.length, -C.width / 2);
-      ctx.moveTo(0, C.width / 2); ctx.lineTo(C.length, C.width / 2);
-      ctx.stroke();
+      dangerPath(ctx, () => {
+        ctx.beginPath();
+        ctx.rect(0, -C.width / 2, C.length, C.width);
+      }, { t, bounds: { x: 0, y: -C.width / 2, w: C.length, h: C.width }, lw: 2.6, dash: [14, 9] });
       // 方向箭头：从巨鲸指向冲锋终点，避免玩家误以为要绕背面
       const front = C.length * (0.25 + 0.7 * k);
-      ctx.strokeStyle = hexA('#eafcff', 0.62);
+      ctx.strokeStyle = hexA(WARN.hatch, 0.62);
       ctx.lineWidth = 2;
       for (let i = 0; i < 4; i++) {
         const x = C.length * (0.18 + i * 0.21);
@@ -1042,101 +1043,87 @@ export class BiomeBoss {
       }
       ctx.globalAlpha = 1;
       // 前摇进度条贴在冲锋线上
-      ctx.fillStyle = hexA('#ffe0a0', 0.7);
+      ctx.fillStyle = hexA(WARN.hatch, 0.7);
       ctx.fillRect(0, -3, front, 6);
-      ctx.strokeStyle = hexA(col, 0.7);
-      ctx.lineWidth = 2;
-      ctx.setLineDash([14, 10]);
-      ctx.strokeRect(0, -C.width / 2, C.length, C.width);
-      ctx.setLineDash([]);
+      ctx.restore();
     } else if (atk === 'fire') {
-      for (const c of this.fireAt) {
+      for (let i = 0; i < this.fireAt.length; i++) {
+        const c = this.fireAt[i];
         const lx = c.x - this.x, ly = c.y - this.y;
-        const r = d.fire.radius;
-        ctx.fillStyle = `rgba(255,110,70,${(0.10 + 0.16 * k).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(lx, ly, r, 0, TWO_PI);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,180,120,0.85)';
-        ctx.lineWidth = 2.2;
-        ctx.setLineDash([8, 7]);
-        ctx.beginPath();
-        ctx.arc(lx, ly, r, 0, TWO_PI);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        dangerDisc(ctx, lx, ly, d.fire.radius, d.fire.radius, {
+          t, phase: i * 0.55 + (c.x * 0.013), lw: 2.6, hatchGap: 10,
+        });
         // 收缩内圈：圈缩到中心即落火
-        ctx.strokeStyle = 'rgba(255,225,170,0.8)';
+        ctx.save();
+        ctx.globalAlpha = 0.55 + 0.35 * k;
+        ctx.strokeStyle = WARN.hatch;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(lx, ly, Math.max(6, r * (1 - k)), 0, TWO_PI);
+        ctx.arc(lx, ly, Math.max(6, d.fire.radius * (1 - k)), 0, TWO_PI);
         ctx.stroke();
+        ctx.restore();
       }
     } else if (atk === 'fireWall' || atk === 'pyreCross') {
       this._drawWalls(ctx, t, false, k);
     } else if (atk === 'volley' || atk === 'broadside') {
       const V = atk === 'volley' ? d.volley : d.tideVolley;
       ctx.lineCap = 'butt';
-      for (const a of this.rays) {
-        const ca = Math.cos(a), sa = Math.sin(a);
-        const nx = -sa, ny = ca;
-        const hw = V.width / 2;
-        // 光束带低透明填充
-        ctx.strokeStyle = hexA(col, 0.10 + 0.12 * k + 0.02 * pulse);
-        ctx.lineWidth = V.width;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(ca * V.length, sa * V.length);
-        ctx.stroke();
-        // 两条边界线：把可躲射缝的确切宽度画出来
-        ctx.strokeStyle = hexA('#ffe8c0', 0.55 + 0.3 * k);
-        ctx.lineWidth = 1.8;
-        for (const s of [-1, 1]) {
+      for (let i = 0; i < this.rays.length; i++) {
+        const a = this.rays[i];
+        ctx.save();
+        ctx.rotate(a);
+        dangerPath(ctx, () => {
           ctx.beginPath();
-          ctx.moveTo(nx * hw * s, ny * hw * s);
-          ctx.lineTo(ca * V.length + nx * hw * s, sa * V.length + ny * hw * s);
-          ctx.stroke();
-        }
+          ctx.rect(0, -V.width / 2, V.length, V.width);
+        }, { t, phase: i * 0.4, bounds: { x: 0, y: -V.width / 2, w: V.length, h: V.width }, lw: 2.2, hatchGap: 12 });
         // 中心虚线 + 行进光点
-        ctx.strokeStyle = hexA(col, 0.45);
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = hexA(WARN.hatch, 0.55 + 0.25 * k);
+        ctx.lineWidth = 1.6;
         ctx.setLineDash([10, 10]);
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(ca * V.length, sa * V.length);
+        ctx.lineTo(V.length, 0);
         ctx.stroke();
         ctx.setLineDash([]);
         const tip = V.length * (0.25 + 0.7 * k);
-        ctx.fillStyle = hexA('#fff2d4', 0.8);
+        ctx.fillStyle = WARN.hatch;
         ctx.beginPath();
-        ctx.arc(ca * tip, sa * tip, 4, 0, TWO_PI);
+        ctx.arc(tip, 0, 4, 0, TWO_PI);
         ctx.fill();
+        ctx.restore();
       }
     } else if (atk === 'ring' || atk === 'maelstrom') {
       const R = d.ring;
-      // 环带填充：用粗描边画环形危险区（内圈 < inner 与外圈 > outer 是安全区）
-      ctx.strokeStyle = hexA(col, 0.12 + 0.16 * k + 0.03 * pulse);
-      ctx.lineWidth = R.outer - R.inner;
-      ctx.beginPath();
-      ctx.arc(0, 0, (R.outer + R.inner) / 2, 0, TWO_PI);
-      ctx.stroke();
-      ctx.strokeStyle = hexA(col, 0.6 + 0.3 * k);
-      ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.arc(0, 0, R.inner, 0, TWO_PI); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, R.outer, 0, TWO_PI); ctx.stroke();
+      dangerPath(ctx, () => {
+        ctx.beginPath();
+        ctx.arc(0, 0, R.outer, 0, TWO_PI);
+        ctx.arc(0, 0, R.inner, 0, TWO_PI, true);
+      }, {
+        t, bounds: { x: -R.outer, y: -R.outer, w: R.outer * 2, h: R.outer * 2 }, lw: 2.6,
+        borderFn: () => {
+          ctx.beginPath();
+          ctx.arc(0, 0, R.outer, 0, TWO_PI);
+          ctx.moveTo(R.inner, 0);
+          ctx.arc(0, 0, R.inner, 0, TWO_PI);
+        },
+      });
       // 外→内推进的收缩圈：把"环击要收拢了"读出来
-      ctx.strokeStyle = hexA('#ffe0a0', 0.55 + 0.35 * k);
+      ctx.save();
+      ctx.strokeStyle = hexA(WARN.hatch, 0.55 + 0.35 * k);
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(0, 0, R.inner + (R.outer - R.inner) * (1 - k), 0, TWO_PI);
       ctx.stroke();
-      // 内圈安全提示 + 吸力箭头
-      ctx.strokeStyle = hexA('#9fe8cf', 0.45);
+      // 内圈安全提示
+      ctx.strokeStyle = hexA(WARN.verd, 0.55);
       ctx.lineWidth = 1.4;
       ctx.setLineDash([6, 6]);
       ctx.beginPath(); ctx.arc(0, 0, Math.max(8, R.inner - 3), 0, TWO_PI); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.strokeStyle = hexA(col, 0.38);
-      ctx.lineWidth = 1.6;
+      // 吸力纹：仍保留方向感，改用敌方警示红
+      ctx.globalAlpha = 0.4;
+      ctx.strokeStyle = WARN.danger;
+      ctx.lineWidth = 1.4;
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * TWO_PI + t * 0.9;
         const r1 = R.outer * 0.82, r0 = R.outer * 0.92;
@@ -1145,6 +1132,7 @@ export class BiomeBoss {
         ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
         ctx.stroke();
       }
+      ctx.restore();
     }
     ctx.restore();
   }
@@ -1195,9 +1183,9 @@ export class BiomeBoss {
     const a = Math.min(1, this.volleyFx / 0.55);
     const V = this.attack === 'broadside' ? d.tideVolley : d.volley;
     ctx.save();
-    ctx.globalAlpha = a * 0.7;
-    ctx.strokeStyle = '#ffe8c0';
-    ctx.lineWidth = 4;
+    ctx.globalAlpha = a * 0.8;
+    ctx.strokeStyle = WARN.danger;
+    ctx.lineWidth = 5;
     for (const ang of this.rays) {
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -1208,59 +1196,42 @@ export class BiomeBoss {
   }
 
   _drawHazards(ctx, cam, t) {
+    // 焚村海妖火圈：持续伤害区，和玩家诱灯/灯塔/水雷同一套红虚线+斜纹危险语言，不再用暖橙
     for (const f of this.fires) {
       const x = f.x - cam.x, y = f.y - cam.y;
       const q = f.t / f.max;
+      dangerDisc(ctx, x, y, f.r, f.r, {
+        t, phase: (f.x * 0.017 + f.y * 0.011), lw: 2.6, hatchGap: 11, alpha: 0.82 + 0.18 * q,
+      });
+      // 余烬暗红脉动 + 纸色碎火星（只作燃烧生命感，不占危险色相）
       ctx.save();
-      ctx.globalAlpha = 0.20 + 0.10 * Math.sin(t * 9 + f.x);
-      ctx.fillStyle = '#ff6a3a';
-      ctx.beginPath();
-      ctx.arc(x, y, f.r, 0, TWO_PI);
-      ctx.fill();
-      ctx.globalAlpha = 0.55 + 0.2 * Math.sin(t * 7);
-      ctx.strokeStyle = '#ffb070';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(x, y, f.r * (0.7 + 0.3 * q), 0, TWO_PI);
-      ctx.stroke();
+
       for (let i = 0; i < 5; i++) {
         const a = i * 1.26 + t * 1.4;
         const rr = f.r * (0.25 + 0.12 * Math.sin(t * 6 + i));
-        ctx.globalAlpha = 0.5;
+        ctx.globalAlpha = 0.45;
+        ctx.fillStyle = i % 2 ? WARN.danger : WARN.hatch;
         ctx.beginPath();
-        ctx.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8, 4 + 2 * Math.sin(t * 8 + i), 0, TWO_PI);
-        ctx.fillStyle = '#ffd27a';
+        ctx.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8, 3 + 1.6 * Math.sin(t * 8 + i), 0, TWO_PI);
         ctx.fill();
       }
       ctx.restore();
     }
+    // 裂谷之喉落石预警
     for (const f of this.falls) {
       const x = f.x - cam.x, y = f.y - cam.y;
       const k = clamp(1 - f.t / Math.max(0.01, f.max), 0, 1);
-      const color = f.kind === 'ice' ? '#bfeaff'
-        : f.kind === 'anchor' ? '#ffe3a2'
-          : f.kind === 'rock' ? '#9fc8ff' : '#ff9a7a';
+      dangerDisc(ctx, x, y, f.r, f.r, { t, phase: (f.x * 0.02), lw: 2.4, hatchGap: 10, alpha: 0.72 + 0.28 * k });
       ctx.save();
-      // 落点圈：虚线外圈 + 半透明填充 + 收缩内圈（读倒计时）
-      ctx.fillStyle = hexA(color, 0.07 + 0.13 * k);
-      ctx.beginPath();
-      ctx.arc(x, y, f.r, 0, TWO_PI);
-      ctx.fill();
-      ctx.strokeStyle = hexA(color, 0.65 + 0.3 * k);
-      ctx.lineWidth = 2.2;
-      ctx.setLineDash([8, 6]);
-      ctx.beginPath();
-      ctx.arc(x, y, f.r, 0, TWO_PI);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.strokeStyle = hexA('#ffe0a0', 0.5 + 0.4 * k);
-      ctx.lineWidth = 1.8;
+      // 收缩内圈（读倒计时）
+      ctx.globalAlpha = 0.6 + 0.3 * k;
+      ctx.strokeStyle = WARN.hatch;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(x, y, Math.max(4, f.r * (1 - k)), 0, TWO_PI);
       ctx.stroke();
-      // 落点中心提示符：冰晶 / 锚 / 落石
-      ctx.globalAlpha = 0.6 + 0.3 * k;
-      ctx.strokeStyle = color;
+      // 落点中心提示符：冰晶 / 锚 / 落石（形状区分，统一用警示纸色）
+      ctx.strokeStyle = WARN.hatch;
       ctx.lineWidth = 2;
       if (f.kind === 'ice') {
         for (let i = 0; i < 3; i++) {
@@ -1357,180 +1328,507 @@ export class BiomeBoss {
   }
 
   // 五种剪影：颜色/轮廓/附属结构都不同，远看能认出是哪片海的终局
+  // P18-E2：统一「绘本墨线 + 有限色块 + 焦点柔光」，剪影在 40px 仍可区分。
   _drawBody(ctx, t) {
-    const d = this.def;
+    const baseA = ctx.globalAlpha;
+    const ink = (lw = 4.2) => inkStroke(ctx, lw, ART.ink);
     if (this.type === 'ice') {
-      // 冰海巨鲸：长纺锤 + 大尾鳍 + 背脊冰棘
-      ctx.fillStyle = '#0d2c3a';
-      ctx.strokeStyle = d.accent;
-      ctx.lineWidth = 2.2;
+      // 冰海巨鲸：长纺锤 + 标志性大叉尾（40px 剪影第一识别点）+ 背脊冰棘 + 冰甲侧鳍
+      ctx.save();
+      // 大叉尾：两片宽尾叶 + 中央深缺口，40px 下也读成鲸尾而不是普通鱼
       ctx.beginPath();
-      ctx.moveTo(120, 0);
-      ctx.bezierCurveTo(70, -58, -30, -64, -96, -34);
-      ctx.quadraticCurveTo(-130, 0, -96, 34);
-      ctx.bezierCurveTo(-30, 64, 70, 58, 120, 0);
-      ctx.fill();
-      ctx.stroke();
-      // 尾鳍
+      ctx.moveTo(-66, 0);
+      ctx.quadraticCurveTo(-100, -26, -164, -78);
+      ctx.quadraticCurveTo(-152, -36, -138, -14);
+      ctx.quadraticCurveTo(-128, -3, -116, 0);
+      ctx.quadraticCurveTo(-128, 3, -138, 14);
+      ctx.quadraticCurveTo(-152, 36, -164, 78);
+      ctx.quadraticCurveTo(-100, 26, -66, 0);
+      ctx.closePath();
+      ctx.fillStyle = '#26465A';
+      ctx.fill(); ink(4.8);
+      ctx.fillStyle = '#3E6880';
       ctx.beginPath();
-      ctx.moveTo(-92, 0);
-      ctx.lineTo(-150, -46);
-      ctx.quadraticCurveTo(-128, 0, -150, 46);
+      ctx.moveTo(-78, 0);
+      ctx.quadraticCurveTo(-108, -22, -152, -62);
+      ctx.quadraticCurveTo(-132, -20, -112, -2);
       ctx.closePath();
       ctx.fill();
-      // 冰棘
-      ctx.fillStyle = d.accent;
-      for (let i = 0; i < 6; i++) {
-        const x = 48 - i * 26;
-        ctx.globalAlpha = 0.75;
-        ctx.beginPath();
-        ctx.moveTo(x - 8, -38);
-        ctx.lineTo(x, -62 - (i % 2) * 10);
-        ctx.lineTo(x + 8, -34);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = '#eafcff';
       ctx.beginPath();
-      ctx.arc(78, -12, 5, 0, TWO_PI);
+      ctx.moveTo(-78, 0);
+      ctx.quadraticCurveTo(-108, 22, -152, 62);
+      ctx.quadraticCurveTo(-132, 20, -112, 2);
+      ctx.closePath();
       ctx.fill();
+      // 背脊冰棘：减到 3 根大棘，避免 40px 下变成鱼骨杂刺
+      for (let i = 0; i < 3; i++) {
+        const x = 42 - i * 34;
+        const h = 46 + (i === 1 ? 14 : 0);
+        ctx.beginPath();
+        ctx.moveTo(x - 16, -44);
+        ctx.lineTo(x, -44 - h);
+        ctx.lineTo(x + 17, -42);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 ? ART.iceLight : ART.ice;
+        ctx.fill(); ink(3.6);
+      }
+      // 侧鳍
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(18, s * 40);
+        ctx.quadraticCurveTo(-22, s * 96, -70, s * 74);
+        ctx.quadraticCurveTo(-32, s * 52, 6, s * 28);
+        ctx.closePath();
+        ctx.fillStyle = '#2F5870';
+        ctx.fill(); ink(4);
+      }
+      // 主躯干：平涂三块（暗腹 / 主背 / 左上受光）
+      ctx.beginPath();
+      ctx.moveTo(140, 0);
+      ctx.bezierCurveTo(84, -62, -24, -70, -94, -36);
+      ctx.quadraticCurveTo(-122, 0, -94, 36);
+      ctx.bezierCurveTo(-24, 70, 84, 62, 140, 0);
+      ctx.closePath();
+      ctx.fillStyle = '#234A5E';
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = '#3A6A84';
+      ctx.beginPath();
+      ctx.moveTo(130, 0);
+      ctx.bezierCurveTo(76, -55, -24, -62, -90, -32);
+      ctx.lineTo(-88, 4);
+      ctx.bezierCurveTo(-20, -24, 76, -20, 130, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#C4E2EC';
+      ctx.beginPath();
+      ctx.ellipse(-10, 36, 98, 24, 0.04, 0, TWO_PI);
+      ctx.fill();
+      ctx.restore();
+      // 背部受光纸白细边
+      ctx.strokeStyle = bossHexA(ART.paperLight, 0.5);
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(10, -62);
+      ctx.bezierCurveTo(54, -54, 92, -32, 116, -8);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(140, 0);
+      ctx.bezierCurveTo(84, -62, -24, -70, -94, -36);
+      ctx.quadraticCurveTo(-122, 0, -94, 36);
+      ctx.bezierCurveTo(-24, 70, 84, 62, 140, 0);
+      ctx.closePath();
+      ink(5.2);
+      // 嘴线 + 眼
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(64, 18);
+      ctx.quadraticCurveTo(98, 26, 134, 4);
+      ctx.stroke();
+      ctx.fillStyle = ART.paperLight;
+      ctx.beginPath(); ctx.arc(86, -14, 7, 0, TWO_PI); ctx.fill(); ink(2.2);
+      ctx.fillStyle = ART.ink;
+      ctx.beginPath(); ctx.arc(88, -14, 2.6, 0, TWO_PI); ctx.fill();
+      // 冰甲斑块
+      ctx.fillStyle = ART.iceLight;
+      for (const [px, py, rw] of [[40, -28, 16], [-4, -16, 12], [68, 26, 12]]) {
+        ctx.beginPath(); ctx.ellipse(px, py, rw, rw * 0.42, -0.25, 0, TWO_PI); ctx.fill(); ink(2);
+      }
+      ctx.restore();
     } else if (this.type === 'village') {
-      // 焚村海妖：焦黑船体 + 火焰鬃毛
-      ctx.fillStyle = '#2a150e';
-      ctx.strokeStyle = d.color;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(96, 0);
-      ctx.quadraticCurveTo(60, -54, 0, -58);
-      ctx.quadraticCurveTo(-74, -58, -104, 0);
-      ctx.quadraticCurveTo(-74, 58, 0, 58);
-      ctx.quadraticCurveTo(60, 54, 96, 0);
-      ctx.fill();
-      ctx.stroke();
-      // 火焰鬃毛
-      for (let i = 0; i < 9; i++) {
-        const a = -Math.PI * 0.85 + (i / 8) * Math.PI * 0.85;
-        const flick = Math.sin(t * 7 + i) * 10;
-        ctx.globalAlpha = 0.55 + 0.3 * Math.sin(t * 9 + i);
-        ctx.fillStyle = i % 2 ? '#ffb05c' : '#ff6a3a';
+      // 焚村海妖：兜帽骨面 + 火焰鬃毛 + 举爪双臂 + 灰烬裙摆
+      ctx.save();
+      ctx.scale(1.34, 1.34);
+      // 火冠：5 簇高耸火焰从兜帽顶端升起（40px 单色剪影第一识别点：火焰王冠）
+      const tongues = [
+        [-46, -54, -74, -98, 24],
+        [-24, -56, -42, -118, 28],
+        [0, -58, 4, -132, 32],
+        [24, -56, 44, -116, 28],
+        [46, -54, 76, -96, 24],
+      ];
+      for (let i = 0; i < tongues.length; i++) {
+        const [bx2, by2, tx, ty, bw] = tongues[i];
+        const flick = Math.sin(t * 7 + i * 1.3) * 5;
+        const lx = bx2 - bw / 2, rx2 = bx2 + bw / 2;
+        const pathFn = () => {
+          ctx.beginPath();
+          ctx.moveTo(lx, by2);
+          ctx.quadraticCurveTo((lx + tx) * 0.5 - 8, (by2 + ty) * 0.48,
+            tx + flick, ty);
+          ctx.quadraticCurveTo((rx2 + tx) * 0.5 + 10, (by2 + ty) * 0.55,
+            rx2, by2);
+          ctx.quadraticCurveTo(bx2, by2 + 14, lx, by2);
+          ctx.closePath();
+        };
+        pathFn();
+        ctx.fillStyle = i % 2 ? ART.coralLight : ART.amber;
+        ctx.fill(); ink(3.4);
+        // 焰心亮块
         ctx.beginPath();
-        ctx.moveTo(Math.cos(a - 0.12) * 54, Math.sin(a - 0.12) * 54);
-        ctx.quadraticCurveTo(Math.cos(a) * (96 + flick), Math.sin(a) * (96 + flick), Math.cos(a + 0.12) * 54, Math.sin(a + 0.12) * 54);
+        ctx.moveTo(bx2 - bw * 0.22, by2 - 4);
+        ctx.quadraticCurveTo((bx2 + tx) * 0.5 - 4, (by2 + ty) * 0.52,
+          tx + flick * 0.6, ty + 18);
+        ctx.quadraticCurveTo((bx2 + tx) * 0.5 + 6, (by2 + ty) * 0.6,
+          bx2 + bw * 0.22, by2 - 4);
         ctx.closePath();
+        ctx.fillStyle = i % 2 ? ART.amberLight : ART.paperLight;
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = '#ffe0a0';
-      for (const sx of [-30, 18]) {
+      // 兜帽/躯干：更窄更高，暗木炭色（让火冠与双爪在剪影里读得出）
+      const bodyPath = () => {
         ctx.beginPath();
-        ctx.arc(sx, -10, 6, 0, TWO_PI);
-        ctx.fill();
-      }
-    } else if (this.type === 'graveyard') {
-      // 沉船缝合怪：断船首 + 肋骨 + 炮口
-      ctx.fillStyle = '#241a12';
-      ctx.strokeStyle = d.accent;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(110, 0);
-      ctx.quadraticCurveTo(64, -52, -6, -54);
-      ctx.lineTo(-64, -30);
-      ctx.lineTo(-96, 0);
-      ctx.lineTo(-64, 30);
-      ctx.lineTo(-6, 54);
-      ctx.quadraticCurveTo(64, 52, 110, 0);
+        ctx.moveTo(0, -84);
+        ctx.quadraticCurveTo(26, -68, 44, -34);
+        ctx.quadraticCurveTo(54, 4, 44, 38);
+        ctx.lineTo(30, 66);
+        ctx.lineTo(-30, 66);
+        ctx.lineTo(-44, 38);
+        ctx.quadraticCurveTo(-54, 4, -44, -34);
+        ctx.quadraticCurveTo(-26, -68, 0, -84);
+        ctx.closePath();
+      };
+      bodyPath();
+      ctx.fillStyle = '#241510';
       ctx.fill();
-      ctx.stroke();
-      // 肋骨
-      ctx.strokeStyle = 'rgba(200,176,144,0.55)';
-      ctx.lineWidth = 2;
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = '#3E2218';
+      ctx.beginPath(); ctx.ellipse(-14, -8, 28, 54, -0.1, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = '#B8553A';
+      ctx.beginPath(); ctx.ellipse(-4, 48, 34, 18, 0, 0, TWO_PI); ctx.fill();
+      ctx.restore();
+      bodyPath(); ink(5);
+      // 双臂（画在躯干之上）：举起的长爪，剪影从身体两侧伸出
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(s * 38, -14);
+        ctx.quadraticCurveTo(s * 90, -52, s * 122, -88);
+        ctx.quadraticCurveTo(s * 112, -52, s * 88, -26);
+        ctx.quadraticCurveTo(s * 68, -6, s * 42, 12);
+        ctx.closePath();
+        ctx.fillStyle = '#2E1C14';
+        ctx.fill(); ink(4);
+        // 三根纸色爪
+        for (let k = 0; k < 3; k++) {
+          const ca = -1.05 + k * 0.34;
+          const bx = s * 118, by = -82;
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.quadraticCurveTo(bx + s * Math.cos(ca) * 20, by + Math.sin(ca) * 20,
+            bx + s * Math.cos(ca) * 32, by + Math.sin(ca) * 32);
+          ctx.strokeStyle = ART.ink;
+          ctx.lineWidth = 7;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.strokeStyle = ART.paper;
+          ctx.lineWidth = 3.6;
+          ctx.stroke();
+        }
+      }
+      // 兜帽暗面 + 双眼 + 锯齿嘴
+      ctx.fillStyle = '#0F0A08';
+      ctx.beginPath();
+      ctx.ellipse(0, -26, 30, 30, 0, 0, TWO_PI);
+      ctx.fill(); ink(2.8);
+      for (const sx of [-13, 13]) {
+        ctx.fillStyle = ART.paperLight;
+        ctx.beginPath(); ctx.arc(sx, -30, 7.2, 0, TWO_PI); ctx.fill(); ink(2.2);
+        ctx.fillStyle = ART.coral;
+        ctx.beginPath(); ctx.arc(sx, -30, 3, 0, TWO_PI); ctx.fill();
+      }
+      // 锯齿嘴：黑口 + 纸牙
+      ctx.beginPath();
+      ctx.moveTo(-18, -10);
+      ctx.quadraticCurveTo(0, 3, 18, -10);
+      ctx.quadraticCurveTo(9, 14, -9, 14);
+      ctx.closePath();
+      ctx.fillStyle = '#0F0A08';
+      ctx.fill(); ink(2.2);
+      ctx.fillStyle = ART.paper;
+      for (let k = -1; k <= 1; k++) {
+        ctx.beginPath();
+        ctx.moveTo(k * 9 - 4, -4 + Math.abs(k) * 2);
+        ctx.lineTo(k * 9, 5);
+        ctx.lineTo(k * 9 + 4, -4 + Math.abs(k) * 2);
+        ctx.closePath(); ctx.fill();
+      }
+      // 灰烬裙摆：五道破布条
       for (let i = -2; i <= 2; i++) {
         ctx.beginPath();
-        ctx.moveTo(i * 22, -48 + Math.abs(i) * 4);
-        ctx.quadraticCurveTo(i * 30, 0, i * 22, 48 - Math.abs(i) * 4);
-        ctx.stroke();
-      }
-      // 三只炮口
-      ctx.fillStyle = '#0a0806';
-      ctx.strokeStyle = '#c8b090';
-      for (let i = -1; i <= 1; i++) {
-        ctx.beginPath();
-        ctx.arc(44 + i * 4, i * 26, 10, 0, TWO_PI);
-        ctx.fill();
-        ctx.stroke();
-      }
-      ctx.fillStyle = '#ffe3a2';
-      ctx.beginPath();
-      ctx.arc(-18, -16, 5, 0, TWO_PI);
-      ctx.fill();
-    } else if (this.type === 'trench') {
-      // 裂谷之喉：同心巨口 + 齿环 + 深渊核心
-      ctx.fillStyle = '#07101e';
-      ctx.strokeStyle = d.color;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 132, 96, 0, 0, TWO_PI);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = hexA(d.accent, 0.5);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 96, 68, 0, 0, TWO_PI);
-      ctx.stroke();
-      // 齿
-      ctx.fillStyle = d.accent;
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * TWO_PI + t * 0.08;
-        const gx = Math.cos(a) * 96, gy = Math.sin(a) * 68;
-        ctx.beginPath();
-        ctx.moveTo(gx - 6, gy - 4);
-        ctx.lineTo(gx + Math.cos(a) * 18, gy + Math.sin(a) * 14);
-        ctx.lineTo(gx + 6, gy + 4);
+        ctx.moveTo(i * 15 - 9, 62);
+        ctx.lineTo(i * 15 + 7 + Math.sin(t * 3 + i) * 6, 98 + Math.abs(i) * 3);
+        ctx.lineTo(i * 15 + 13, 62);
         ctx.closePath();
-        ctx.fill();
+        ctx.fillStyle = i % 2 ? '#3A2418' : '#4A2C1A';
+        ctx.fill(); ink(2.8);
       }
+      ctx.restore();
+    } else if (this.type === 'graveyard') {
+      // 沉船缝合怪：高断桅大残帆 + 断船壳 + 肋骨 + 三炮口 + 锁链
+      // 40px 单色剪影第一识别点：帆船式「桅杆 + 斜桁 + 破帆」
+      ctx.save();
+      // 断桅：从船壳中部直插到高空（高过其他 Boss 的体块，剪影读成桅杆）
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 19;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-4, -24); ctx.lineTo(-18, -170); ctx.stroke();
+      ctx.strokeStyle = ART.woodLight;
+      ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(-4, -24); ctx.lineTo(-18, -170); ctx.stroke();
+      // 斜桁（横桁）：宽出船体两侧，剪影形成十字桅
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 13;
+      ctx.beginPath(); ctx.moveTo(-88, -126); ctx.lineTo(78, -112); ctx.stroke();
+      ctx.strokeStyle = ART.wood;
+      ctx.lineWidth = 6.5;
+      ctx.beginPath(); ctx.moveTo(-88, -126); ctx.lineTo(78, -112); ctx.stroke();
+      // 大残帆：挂在桁上，宽三角破口，40px 下就是一面帆
+      ctx.beginPath();
+      ctx.moveTo(-72, -120);
+      ctx.lineTo(64, -108);
+      ctx.lineTo(48, -64);
+      ctx.lineTo(22, -78);
+      ctx.lineTo(2, -40);
+      ctx.lineTo(-26, -70);
+      ctx.lineTo(-54, -82);
+      ctx.closePath();
+      ctx.fillStyle = ART.paperDim; ctx.fill(); ink(3.6);
+      // 桅顶破旗
+      ctx.beginPath();
+      ctx.moveTo(-18, -170); ctx.lineTo(28, -156); ctx.lineTo(12, -140); ctx.lineTo(-17, -150);
+      ctx.closePath();
+      ctx.fillStyle = ART.coral; ctx.fill(); ink(2.8);
+      // 船壳：平涂木色 + 墨线（略收窄，让桅杆剪影更突出）
+      const hull = () => {
+        ctx.beginPath();
+        ctx.moveTo(120, 0);
+        ctx.quadraticCurveTo(70, -50, -4, -52);
+        ctx.lineTo(-62, -30);
+        ctx.lineTo(-96, 0);
+        ctx.lineTo(-62, 30);
+        ctx.lineTo(-4, 52);
+        ctx.quadraticCurveTo(70, 50, 120, 0);
+        ctx.closePath();
+      };
+      hull();
+      ctx.fillStyle = '#3A2818';
+      ctx.fill();
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = '#5A4026';
+      ctx.beginPath(); ctx.ellipse(-6, -30, 98, 26, 0, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = '#8A6840';
+      ctx.beginPath(); ctx.ellipse(-18, -40, 72, 11, 0, 0, TWO_PI); ctx.fill();
+      // 板缝
+      ctx.strokeStyle = bossHexA(ART.ink, 0.6);
+      ctx.lineWidth = 2.2;
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath(); ctx.moveTo(-74, i * 18); ctx.lineTo(86, i * 14); ctx.stroke();
+      }
+      ctx.restore();
+      hull(); ink(4.8);
+      // 肋骨：旧纸铜弧线（粗墨底 + 纸铜亮线）
+      for (let i = -2; i <= 2; i++) {
+        for (const pass of [0, 1]) {
+          ctx.strokeStyle = pass === 0 ? ART.ink : ART.paper;
+          ctx.lineWidth = pass === 0 ? 5.4 : 2.4;
+          ctx.beginPath();
+          ctx.moveTo(i * 24, -48 + Math.abs(i) * 4);
+          ctx.quadraticCurveTo(i * 34, 0, i * 24, 48 - Math.abs(i) * 4);
+          ctx.stroke();
+        }
+      }
+      // 三只炮口（外伸剪影）
+      for (let i = -1; i <= 1; i++) {
+        const cy = i * 24;
+        ctx.beginPath();
+        ctx.moveTo(78, cy - 8); ctx.lineTo(128, cy - 6);
+        ctx.lineTo(128, cy + 6); ctx.lineTo(78, cy + 8);
+        ctx.closePath();
+        ctx.fillStyle = ART.slate; ctx.fill(); ink(3);
+        ctx.beginPath(); ctx.arc(128, cy, 8, 0, TWO_PI);
+        ctx.fillStyle = ART.ink; ctx.fill(); ink(2.4);
+        ctx.fillStyle = ART.amber;
+        ctx.beginPath(); ctx.arc(128, cy, 3, 0, TWO_PI); ctx.fill();
+      }
+      // 缝合铁链（左尾）
+      for (const pass of [0, 1]) {
+        ctx.strokeStyle = pass === 0 ? ART.ink : ART.paperDim;
+        ctx.lineWidth = pass === 0 ? 8 : 3.6;
+        ctx.beginPath();
+        ctx.moveTo(-88, 0);
+        ctx.quadraticCurveTo(-126, -8 + Math.sin(t * 2) * 6, -154, 2);
+        ctx.stroke();
+      }
+      // 核心眼
+      ctx.fillStyle = '#1A120C';
+      ctx.beginPath(); ctx.arc(-18, -18, 17, 0, TWO_PI); ctx.fill(); ink(2.8);
+      ctx.fillStyle = ART.amber;
+      ctx.beginPath(); ctx.arc(-18, -18, 8, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = ART.paperLight;
+      ctx.beginPath(); ctx.arc(-20, -20, 3, 0, TWO_PI); ctx.fill();
+      ctx.restore();
+    } else if (this.type === 'trench') {
+      // 裂谷之喉：12 枚大齿锯环（40px 单色剪影第一识别点：齿环）+ 内齿 + 深渊核
+      ctx.save();
+      // 外围齿环：大而深的三角齿均匀咬合一圈，读成齿轮/巨口而不是圆冠
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TWO_PI + 0.1;
+        const big = i % 2 === 0;
+        const rr = big ? 194 : 162;
+        const half = big ? 0.19 : 0.15;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a - half) * 108, Math.sin(a - half) * 80);
+        ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * 0.78);
+        ctx.lineTo(Math.cos(a + half) * 108, Math.sin(a + half) * 80);
+        ctx.closePath();
+        ctx.fillStyle = big ? '#28425E' : '#1C2C42';
+        ctx.fill(); ink(4.2);
+        if (big) {
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a - 0.07) * 126, Math.sin(a - 0.07) * 92);
+          ctx.lineTo(Math.cos(a) * (rr - 12), Math.sin(a) * (rr - 12) * 0.78);
+          ctx.lineTo(Math.cos(a + 0.09) * 126, Math.sin(a + 0.09) * 92);
+          ctx.closePath();
+          ctx.fillStyle = bossHexA(ART.ice, 0.8);
+          ctx.fill();
+        }
+      }
+      // 外环
+      ctx.beginPath(); ctx.ellipse(0, 0, 128, 94, 0, 0, TWO_PI);
+      ctx.fillStyle = '#16263C'; ctx.fill(); ink(5);
+      // 内环（口）
+      ctx.beginPath(); ctx.ellipse(0, 0, 88, 63, 0, 0, TWO_PI);
+      ctx.fillStyle = '#040A14'; ctx.fill(); ink(4);
+      // 齿：内外两圈三角，纸色/冰色 + 墨线
+      for (let ring = 0; ring < 2; ring++) {
+        const n = ring === 0 ? 14 : 10;
+        const rx = ring === 0 ? 92 : 66, ry = ring === 0 ? 66 : 48;
+        const dir = ring === 0 ? -1 : 1;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * TWO_PI + t * 0.08 + ring * 0.3;
+          const gx = Math.cos(a) * rx, gy = Math.sin(a) * ry;
+          ctx.beginPath();
+          ctx.moveTo(gx - Math.sin(a) * 10, gy + Math.cos(a) * 8);
+          ctx.lineTo(gx + Math.cos(a) * 22 * dir, gy + Math.sin(a) * 16 * dir);
+          ctx.lineTo(gx + Math.sin(a) * 10, gy - Math.cos(a) * 8);
+          ctx.closePath();
+          ctx.fillStyle = ring === 0 ? ART.iceLight : ART.paper;
+          ctx.fill(); ink(2.4);
+        }
+      }
+      // 深渊核：冷光 + 墨瞳
       const pulse = 0.5 + 0.5 * Math.sin(t * 2.6);
-      ctx.globalAlpha = 0.55 + 0.3 * pulse;
-      ctx.fillStyle = '#8fb8ff';
-      ctx.beginPath();
-      ctx.arc(0, 0, 22 + pulse * 8, 0, TWO_PI);
-      ctx.fill();
+      bossHalo(ctx, 0, 0, 52, 42, ART.ice, 0.34 + 0.24 * pulse);
+      ctx.fillStyle = ART.ice;
+      ctx.beginPath(); ctx.arc(0, 0, 26 + pulse * 7, 0, TWO_PI); ctx.fill(); ink(3.6);
+      ctx.fillStyle = ART.inkBlue;
+      ctx.beginPath(); ctx.arc(0, 0, 12 + pulse * 3, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = ART.paperLight;
+      ctx.beginPath(); ctx.arc(-7, -8, 4, 0, TWO_PI); ctx.fill();
+      ctx.restore();
     } else {
-      // 珊瑚礁母：珊瑚冠 + 粗壮触须
-      ctx.fillStyle = '#3a1f2a';
-      ctx.strokeStyle = d.color;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 118, 82, 0, 0, TWO_PI);
-      ctx.fill();
-      ctx.stroke();
-      // 珊瑚冠
-      for (let i = 0; i < 9; i++) {
-        const a = -Math.PI * 0.9 + (i / 8) * Math.PI * 0.8;
-        const bx = Math.cos(a) * 70, by = Math.sin(a) * 52;
-        ctx.strokeStyle = i % 2 ? d.accent : d.color;
-        ctx.lineWidth = 5;
+      // 珊瑚礁母：3 根粗鹿角珊瑚冠（40px 单色剪影第一识别点：王冠）+ 垂须 + 核心眼
+      ctx.save();
+      // 触须（先画在身体后）：减到 3 条粗须，剪影不糊成毛边
+      const tent = [
+        [-34, 50, -92, 78, -138, 66],
+        [-28, 66, -82, 106, -126, 108],
+        [-16, 80, -58, 116, -86, 122],
+      ];
+      for (let i = 0; i < tent.length; i++) {
+        const [x0, y0, cx, cy, ex, ey] = tent[i];
+        const sway = Math.sin(t * 2 + i) * 6;
+        ctx.strokeStyle = ART.ink;
+        ctx.lineWidth = 16;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(bx, by);
-        ctx.lineTo(bx + Math.cos(a) * 34, by + Math.sin(a) * 30);
-        ctx.lineTo(bx + Math.cos(a + 0.3) * 50, by + Math.sin(a + 0.3) * 42);
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(cx, cy, ex + sway, ey);
+        ctx.stroke();
+        ctx.strokeStyle = i % 2 ? ART.coral : '#8A4A42';
+        ctx.lineWidth = 9;
         ctx.stroke();
       }
-      // 触须
-      ctx.strokeStyle = 'rgba(255,154,154,0.65)';
-      ctx.lineWidth = 6;
+      // 鹿角珊瑚冠：3 根粗主枝 + 分叉，宽底圆梢；40px 下读成王冠而非海胆
+      const antlers = [
+        { x0: 0, y0: -34, fx: 2, fy: -98, tips: [[2, -150], [-34, -130], [36, -126]] },
+        { x0: -42, y0: -28, fx: -76, fy: -84, tips: [[-120, -112], [-58, -136]] },
+        { x0: 42, y0: -28, fx: 78, fy: -82, tips: [[122, -110], [60, -134]] },
+      ];
+      for (let i = 0; i < antlers.length; i++) {
+        const A = antlers[i];
+        const col = i === 1 ? ART.coral : (i === 2 ? ART.amber : ART.coralLight);
+        const drawTrunk = (lw, color) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(A.x0, A.y0);
+          ctx.lineTo(A.fx, A.fy);
+          for (const [tx, ty] of A.tips) {
+            ctx.moveTo(A.fx, A.fy);
+            ctx.lineTo(tx, ty);
+          }
+          ctx.stroke();
+        };
+        drawTrunk(21, ART.ink);
+        drawTrunk(12, col);
+        // 受光细边
+        ctx.strokeStyle = bossHexA(ART.paperLight, 0.5);
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(A.x0 - 2, A.y0 - 2);
+        ctx.lineTo(A.fx - 2, A.fy - 2);
+        ctx.stroke();
+        for (const [tx, ty] of A.tips) {
+          ctx.fillStyle = ART.paperLight;
+          ctx.beginPath(); ctx.arc(tx, ty, 8.5, 0, TWO_PI); ctx.fill(); ink(2.4);
+        }
+      }
+      // 主冠：平涂三块（位置略下移，给头顶鹿角让出剪影空间）
+      ctx.beginPath(); ctx.ellipse(0, 12, 116, 76, 0, 0, TWO_PI);
+      ctx.fillStyle = '#4A2824'; ctx.fill(); ink(5);
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = ART.coral;
+      ctx.beginPath(); ctx.ellipse(-16, -4, 88, 52, -0.1, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = ART.coralLight;
+      ctx.beginPath(); ctx.ellipse(-28, -18, 52, 26, -0.16, 0, TWO_PI); ctx.fill();
+      ctx.restore();
+      ctx.beginPath(); ctx.ellipse(0, 12, 116, 76, 0, 0, TWO_PI); ink(5);
+      // 表面孔洞/水螅点
+      ctx.fillStyle = ART.ink;
+      for (const [px, py, pr] of [[-52, 30, 8], [4, 46, 6], [-74, 4, 5], [38, 36, 5]]) {
+        ctx.beginPath(); ctx.arc(px, py, pr, 0, TWO_PI); ctx.fill();
+      }
+      // 裂口：锯齿黑嘴 + 纸白齿，Boss 的压迫感来自“脸”
+      ctx.beginPath();
+      ctx.moveTo(-38, 24);
+      ctx.quadraticCurveTo(2, 48, 44, 26);
+      ctx.quadraticCurveTo(18, 56, -22, 50);
+      ctx.closePath();
+      ctx.fillStyle = '#12090A';
+      ctx.fill(); ink(3);
+      ctx.fillStyle = ART.paper;
       for (let i = 0; i < 5; i++) {
-        const a = Math.PI * 0.25 + (i / 4) * Math.PI * 0.5;
+        const tx = -26 + i * 14, ty = 34 + Math.abs(i - 2) * 1.5;
         ctx.beginPath();
-        ctx.moveTo(-20, Math.sin(a) * 30);
-        ctx.quadraticCurveTo(-70, Math.sin(a) * 58, -96 + Math.sin(t * 2 + i) * 10, Math.sin(a) * 70);
-        ctx.stroke();
+        ctx.moveTo(tx - 4, ty - 4); ctx.lineTo(tx, ty + 8); ctx.lineTo(tx + 4, ty - 4);
+        ctx.closePath(); ctx.fill(); ink(1.6);
       }
-      ctx.fillStyle = d.accent;
-      ctx.beginPath();
-      ctx.arc(34, -12, 6, 0, TWO_PI);
-      ctx.fill();
+      // 核心眼：纸白虹膜 + 墨瞳 + 光晕
+      bossHalo(ctx, 34, 0, 34, 34, ART.amberLight, 0.34);
+      ctx.fillStyle = ART.paperLight;
+      ctx.beginPath(); ctx.arc(34, 0, 17, 0, TWO_PI); ctx.fill(); ink(3);
+      ctx.fillStyle = ART.amber;
+      ctx.beginPath(); ctx.arc(34, 0, 11, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = ART.ink;
+      ctx.beginPath(); ctx.arc(36, 0, 5.4, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = ART.paperLight;
+      ctx.beginPath(); ctx.arc(32, -4, 2.2, 0, TWO_PI); ctx.fill();
+      ctx.restore();
     }
   }
 }

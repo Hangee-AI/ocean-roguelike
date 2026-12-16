@@ -1,6 +1,7 @@
 // 船（§2 船=主角；§5.4 转向手感：惯性视觉、街机手感，转向延迟≤100ms；§6.2 浪推船+横摇）
 // 俯视双桅帆船：船壳/甲板板缝/艉楼/炮门/双横帆/船头三角帆/桅顶旗，浪上横摇+随浪起伏
 import { CONFIG } from './config.js';
+import { ART, WEAPON_ART, hexA as shipHexA, halo as shipHalo, radialGlow, inkStroke } from './artstyle.js';
 
 // 船体贴图的纯色剪影缓存：暗边/轮廓光各画一次，成本固定，不逐帧重算
 const _SIL_CACHE = new WeakMap();
@@ -373,6 +374,15 @@ export class Ship {
     ctx.fill();
     ctx.restore();
 
+    // 船周柔和光晕：低饱和墨海里的焦点，保证玩家船永远是画面最高优先级的可读主体
+    ctx.save();
+    ctx.translate(px, py - air);
+    ctx.rotate(this.angle + Math.PI / 2);
+    if (sscale !== 1) ctx.scale(sscale, sscale);
+    const haloPulse = 0.86 + 0.14 * Math.sin(time * 1.8 + this.x * 0.01);
+    radialGlow(ctx, 0, 0, hl * 1.45, ART.verdigLight, 0.15 * haloPulse);
+    ctx.restore();
+
     ctx.save();
     ctx.translate(px, py - air);
     ctx.rotate(this.angle + Math.PI / 2);
@@ -593,15 +603,15 @@ export class Ship {
       // 船体层：Meowa 成品贴图（透明底）。
       // 先垫深色剪影（暗部），再垫一层略偏左上的冷青剪影（轮廓光），
       // 让船从低饱和海里"立"起来，而不是整屏融成一块。
-      const silDark = _silCanvas(artHullSrc, 'rgba(1,7,9,0.92)');
-      const silRim = _silCanvas(artHullSrc, 'rgba(172,224,212,0.55)');
+      const silDark = _silCanvas(artHullSrc, ART.ink);
+      const silRim = _silCanvas(artHullSrc, ART.verdigLight);
       if (silDark) {
         ctx.save();
-        ctx.globalAlpha = 0.92;
-        ctx.drawImage(silDark, -AW / 2 - 2.6, -AH / 2 - 2.6, AW + 5.2, AH + 5.2);
+        ctx.globalAlpha = 0.95;
+        ctx.drawImage(silDark, -AW / 2 - 2.4, -AH / 2 - 2.4, AW + 4.8, AH + 4.8);
         if (silRim) {
-          ctx.globalAlpha = 0.55;
-          ctx.drawImage(silRim, -AW / 2 - 1.3, -AH / 2 - 2.0, AW + 2.6, AH + 2.6);
+          ctx.globalAlpha = 0.62;
+          ctx.drawImage(silRim, -AW / 2 - 1.1, -AH / 2 - 1.8, AW + 2.2, AH + 2.2);
         }
         ctx.restore();
       }
@@ -661,14 +671,17 @@ export class Ship {
     ctx.moveTo(0, jibStartY);
     ctx.quadraticCurveTo(hw * (0.38 + billow * 0.2), (jibStartY + jibEndY) * 0.55, 0, jibEndY);
     ctx.closePath();
-    const jibGrad = ctx.createLinearGradient(0, jibStartY, 0, jibEndY);
-    jibGrad.addColorStop(0, '#d3cbb4');
-    jibGrad.addColorStop(1, '#968d74');
-    ctx.fillStyle = jibGrad;
+    ctx.fillStyle = ART.paper;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(70,58,36,0.4)';
-    ctx.lineWidth = 0.7;
+    ctx.strokeStyle = ART.ink;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
+    ctx.fillStyle = ART.paperDim;
+    ctx.beginPath();
+    ctx.moveTo(0, (jibStartY + jibEndY) * 0.5);
+    ctx.quadraticCurveTo(hw * 0.22, (jibStartY + jibEndY) * 0.55, 0, jibEndY);
+    ctx.closePath();
+    ctx.fill();
     }
 
     // 帆要"读得出进化"：主帆再放大一档（原来 0.66W×0.2L 太小，远看像甲板花纹）
@@ -788,13 +801,13 @@ export class Ship {
     ctx.lineTo(-hw * 0.3, -hl * 0.9);
     ctx.lineTo(hw * 0.3, -hl * 0.9);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(150,168,160,0.95)';
+    ctx.fillStyle = ART.slateLight;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(8,14,12,0.9)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = ART.ink;
+    ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(214,236,240,0.6)';
-    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = shipHexA(ART.paperLight, 0.8);
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(0, -hl - 13);
     ctx.lineTo(0, -hl * 0.92);
@@ -806,12 +819,12 @@ export class Ship {
       const gy = -hl * 0.18 + i * hl * 0.22;
       for (const side of [-1, 1]) {
         const bx = side * hw * 0.86;
-        ctx.fillStyle = 'rgba(8,10,9,0.92)';
+        ctx.fillStyle = ART.ink;
         ctx.fillRect(side > 0 ? bx : bx - 5, gy - 2.5, 5, 5);
-        ctx.fillStyle = '#6b5a3e';
+        ctx.fillStyle = ART.slate;
         ctx.fillRect(side > 0 ? bx + 4.5 : bx - 9.5, gy - 1.4, 5, 2.8);
-        ctx.fillStyle = '#d8c7a4';
-        ctx.fillRect(side > 0 ? bx + 9 : bx - 10, gy - 1.1, 1.5, 2.2);
+        ctx.fillStyle = ART.paper;
+        ctx.fillRect(side > 0 ? bx + 9 : bx - 10, gy - 1.1, 1.8, 2.2);
       }
     }
     if (stage >= 3) {
@@ -847,14 +860,13 @@ export class Ship {
       // 甲板灯
       const lx = hw * 0.36, ly = hl * 0.3;
       const pulse = 0.72 + 0.28 * Math.sin(time * 3.1);
-      ctx.fillStyle = `rgba(216,199,164,${(0.92 * pulse).toFixed(3)})`;
+      shipHalo(ctx, lx, ly, 11, 11, ART.amber, 0.26 * pulse);
+      ctx.fillStyle = ART.amberLight;
       ctx.beginPath();
-      ctx.arc(lx, ly, 2.2, 0, Math.PI * 2);
+      ctx.arc(lx, ly, 2.4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(216,199,164,0.28)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(lx, ly, 5, 0, Math.PI * 2);
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 1.2;
       ctx.stroke();
     }
     ctx.restore();
@@ -912,21 +924,23 @@ export class Ship {
           ctx.lineTo(side * hw * 0.58, y0 + hl * 0.17);
           ctx.lineTo(side * hw * 0.98, y0 + hl * 0.21);
           ctx.closePath();
-          ctx.fillStyle = `rgba(42,58,64,${(0.88 * plateK).toFixed(3)})`;
+          ctx.globalAlpha = 0.92 * plateK;
+          ctx.fillStyle = ART.slate;
           ctx.fill();
-          ctx.strokeStyle = 'rgba(8,13,16,0.9)';
-          ctx.lineWidth = 0.9;
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = ART.ink;
+          ctx.lineWidth = 1.6;
           ctx.stroke();
-          ctx.fillStyle = 'rgba(198,220,224,0.5)';
+          ctx.fillStyle = ART.paperLight;
           for (const ry of [0.07, 0.14]) {
             ctx.beginPath();
-            ctx.arc(side * hw * 0.86, y0 + hl * ry, 1, 0, Math.PI * 2);
+            ctx.arc(side * hw * 0.86, y0 + hl * ry, 1.2, 0, Math.PI * 2);
             ctx.fill();
           }
         }
       }
       // 船首包铁带（加宽加深：小尺寸下也要"一眼是铁船头"）
-      ctx.fillStyle = '#2b3a40';
+      ctx.fillStyle = ART.slate;
       ctx.beginPath();
       ctx.moveTo(-hw * 0.74, -hl * 0.66);
       ctx.quadraticCurveTo(0, -hl * 1.04, hw * 0.74, -hl * 0.66);
@@ -934,8 +948,11 @@ export class Ship {
       ctx.quadraticCurveTo(0, -hl * 0.86, -hw * 0.6, -hl * 0.5);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = 'rgba(196,220,226,0.5)';
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.strokeStyle = shipHexA(ART.iceLight, 0.72);
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
       ctx.moveTo(-hw * 0.7, -hl * 0.68);
       ctx.quadraticCurveTo(0, -hl * 1.06, hw * 0.7, -hl * 0.68);
@@ -948,14 +965,21 @@ export class Ship {
       ctx.lineTo(0, -hl * 0.54);
       ctx.lineTo(-7.2, -hl * 0.72);
       ctx.closePath();
-      ctx.fillStyle = '#33454c';
+      ctx.fillStyle = ART.slateLight;
       ctx.fill();
-      ctx.strokeStyle = '#0b1114';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -hl - ramLen + 1);
+      ctx.lineTo(2.4, -hl * 0.7);
+      ctx.lineTo(0, -hl * 0.58);
+      ctx.closePath();
+      ctx.fillStyle = ART.iceLight;
+      ctx.fill();
       // 倒刺：第 2 阶起，撞角读起来更"凶"
       if (stage >= 2) {
-        ctx.fillStyle = '#2b3a40';
+        ctx.fillStyle = ART.slate;
         for (const side of [-1, 1]) {
           ctx.beginPath();
           ctx.moveTo(side * 6.4, -hl * 0.62);
@@ -963,54 +987,58 @@ export class Ship {
           ctx.lineTo(side * 5.6, -hl * 0.44);
           ctx.closePath();
           ctx.fill();
-          ctx.strokeStyle = 'rgba(8,13,16,0.85)';
-          ctx.lineWidth = 0.8;
+          ctx.strokeStyle = ART.ink;
+          ctx.lineWidth = 1.4;
           ctx.stroke();
         }
       }
       // 刃口高光 + 铆钉
-      ctx.strokeStyle = 'rgba(214,236,240,0.65)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = shipHexA(ART.paperLight, 0.8);
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(0, -hl - ramLen + 1);
       ctx.lineTo(0, -hl * 0.57);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(190,214,220,0.55)';
+      ctx.fillStyle = ART.paper;
       for (const p of [[-2.4, -hl * 0.8], [2.4, -hl * 0.8], [0, -hl * 0.9]]) {
         ctx.beginPath();
-        ctx.arc(p[0], p[1], 1.1, 0, Math.PI * 2);
+        ctx.arc(p[0], p[1], 1.3, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
     } else if (this.shipType === 'lantern') {
       ctx.save();
       const pulse = 0.78 + 0.22 * Math.sin(time * 3.2);
-      // 一盏灯：灯杆 + 外晕 + 灯罩 + 灯芯
+      // 一盏灯：墨色灯杆 + 柔和琥珀光晕 + 灯罩 + 纸白灯芯
       const lamp = (x, y, k) => {
-        ctx.strokeStyle = '#2a1d10';
-        ctx.lineWidth = 2 * k;
+        ctx.strokeStyle = ART.ink;
+        ctx.lineWidth = 2.4 * k;
         ctx.beginPath();
         ctx.moveTo(x * 0.42, y);
         ctx.quadraticCurveTo(x, y - 6 * k, x, y - 16 * k);
         ctx.stroke();
-        ctx.fillStyle = `rgba(255,201,120,${(0.28 * pulse).toFixed(3)})`;
+        ctx.strokeStyle = ART.woodLight;
+        ctx.lineWidth = 1.1 * k;
         ctx.beginPath();
-        ctx.arc(x, y - 21 * k, 22 * k, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = `rgba(255,214,150,${(0.55 * pulse).toFixed(3)})`;
+        ctx.moveTo(x * 0.44, y);
+        ctx.quadraticCurveTo(x + 0.6 * k, y - 6 * k, x + 0.6 * k, y - 15 * k);
+        ctx.stroke();
+        shipHalo(ctx, x, y - 21 * k, 24 * k, 24 * k, ART.amber, 0.34 * pulse);
+        ctx.fillStyle = ART.amber;
         ctx.beginPath();
         ctx.arc(x, y - 21 * k, 8 * k, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#ffeec2';
-        ctx.beginPath();
-        ctx.arc(x, y - 21 * k, 3.4 * k, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#1d1206';
-        ctx.lineWidth = 1.4 * k;
-        ctx.beginPath();
-        ctx.moveTo(x - 4 * k, y - 21 * k);
-        ctx.lineTo(x + 4 * k, y - 21 * k);
+        ctx.strokeStyle = ART.ink;
+        ctx.lineWidth = 1.8 * k;
         ctx.stroke();
+        ctx.fillStyle = ART.amberLight;
+        ctx.beginPath();
+        ctx.arc(x - 1 * k, y - 22 * k, 3.2 * k, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = ART.paperLight;
+        ctx.beginPath();
+        ctx.arc(x - 1.2 * k, y - 22.3 * k, 1.4 * k, 0, Math.PI * 2);
+        ctx.fill();
       };
       // 船尾大灯（第 1 阶）
       lamp(hw * 0.66, hl * 0.5, 1.15);
@@ -1018,8 +1046,8 @@ export class Ship {
       if (stage >= 2) lamp(-hw * 0.6, -hl * 0.32, 0.8);
       // 两舷渔网（第 3 阶）：三张下垂的网 + 网浮，灯船"捕灯引鱼"的身份
       if (stage >= 3) {
-        ctx.strokeStyle = 'rgba(196,214,200,0.5)';
-        ctx.lineWidth = 0.9;
+        ctx.strokeStyle = shipHexA(ART.paper, 0.62);
+        ctx.lineWidth = 1.2;
         for (const side of [-1, 1]) {
           for (let i = 0; i < 3; i++) {
             const y0 = -hl * 0.48 + i * hl * 0.4;
@@ -1027,10 +1055,13 @@ export class Ship {
             ctx.moveTo(side * hw * 0.9, y0);
             ctx.quadraticCurveTo(side * hw * 1.2, y0 + hl * 0.18, side * hw * 0.9, y0 + hl * 0.36);
             ctx.stroke();
-            ctx.fillStyle = 'rgba(236,226,196,0.75)';
+            ctx.fillStyle = ART.amber;
             ctx.beginPath();
-            ctx.arc(side * hw * 1.13, y0 + hl * 0.2, 1.4, 0, Math.PI * 2);
+            ctx.arc(side * hw * 1.13, y0 + hl * 0.2, 1.8, 0, Math.PI * 2);
             ctx.fill();
+            ctx.strokeStyle = ART.ink;
+            ctx.lineWidth = 1;
+            ctx.stroke();
           }
         }
       }
@@ -1050,36 +1081,48 @@ export class Ship {
     if (w.broadside >= 2 && (this.stage || 1) >= 2) {
       const rows = w.broadside >= 3 ? 3 : 2;
       const glow = p.cannon && p.cannon.evolved;
+      const wa = WEAPON_ART.broadside;
       for (let i = 0; i < rows; i++) {
         const gy = L * 0.02 + i * L * 0.13;
         for (const side of [-1, 1]) {
           const bx = side > 0 ? hw * 0.78 : -hw * 0.78 - 7;
-          ctx.fillStyle = '#14110c';
-          ctx.fillRect(bx, gy - 1.5, 7, 3);
-          ctx.fillStyle = glow ? '#ffb060' : '#6b5a3e';
-          ctx.fillRect(side > 0 ? bx + 6 : bx, gy - 0.8, 1.8, 1.6);
+          ctx.fillStyle = ART.ink;
+          ctx.fillRect(bx, gy - 1.8, 7, 3.6);
+          ctx.fillStyle = glow ? wa.glow : ART.slate;
+          ctx.fillRect(side > 0 ? bx + 6 : bx, gy - 0.9, 2.2, 1.8);
         }
       }
     }
 
-    // 引雷桅杆：船尾左舷铜杆 + 顶端电光；进化成风暴之心后弧光外溢
+    // 引雷桅杆：船尾左舷细杆 + 顶端电光；进化成风暴之心后弧光外溢
     if (w.lightning > 0) {
       const evo = p.lightning && p.lightning.evolved;
+      const wa = WEAPON_ART.lightning;
       const mx = -hw * 0.55;
       const my = hl * 0.28;
-      ctx.strokeStyle = evo ? '#ffd88a' : '#b08a4a';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(mx, my);
       ctx.lineTo(mx, my - 18);
       ctx.stroke();
-      ctx.fillStyle = evo ? '#fff0c0' : '#d8b978';
+      ctx.strokeStyle = evo ? wa.light : ART.woodLight;
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(mx, my - 19, 2, 0, Math.PI * 2);
+      ctx.moveTo(mx - 0.5, my);
+      ctx.lineTo(mx - 0.5, my - 17);
+      ctx.stroke();
+      shipHalo(ctx, mx, my - 19, 8, 8, wa.glow, evo ? 0.34 : 0.18);
+      ctx.fillStyle = evo ? wa.light : wa.main;
+      ctx.beginPath();
+      ctx.arc(mx, my - 19, 2.2, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 1;
+      ctx.stroke();
       if (evo) {
-        ctx.strokeStyle = `rgba(255,220,140,${(0.35 + Math.sin(time * 9) * 0.2).toFixed(2)})`;
-        ctx.lineWidth = 0.9;
+        ctx.strokeStyle = shipHexA(wa.light, 0.55 + Math.sin(time * 9) * 0.2);
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(mx, my - 19);
         ctx.lineTo(mx + 4, my - 25);
@@ -1091,12 +1134,16 @@ export class Ship {
     // 路线图 §3 五把新武器的船体构件（Build 成型肉眼可见）
     if (w.mine > 0) {
       // 船尾水雷架
-      ctx.fillStyle = '#202a2e';
+      const wa = WEAPON_ART.mine;
+      ctx.fillStyle = wa.main;
       ctx.beginPath();
-      ctx.arc(0, hl * 0.82, 3.6, 0, Math.PI * 2);
+      ctx.arc(0, hl * 0.82, 3.8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#0a1014';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 1.4;
       for (let i = 0; i < 3; i++) {
         const a = i / 3 * Math.PI * 2;
         ctx.beginPath();
@@ -1105,41 +1152,62 @@ export class Ship {
         ctx.stroke();
       }
       if (p.mine && p.mine.evolved) {
-        ctx.fillStyle = '#ff9a6a';
+        ctx.fillStyle = wa.glow;
         ctx.beginPath();
-        ctx.arc(0, hl * 0.82, 1.4, 0, Math.PI * 2);
+        ctx.arc(0, hl * 0.82, 1.6, 0, Math.PI * 2);
         ctx.fill();
       }
     }
     if (w.beacon > 0) {
       // 船头灯室
-      ctx.fillStyle = p.beacon && p.beacon.evolved ? '#ffe9b0' : '#d8b978';
+      const wa = WEAPON_ART.beacon;
+      shipHalo(ctx, 0, -hl * 0.66, 10, 10, wa.glow, 0.24);
+      ctx.fillStyle = p.beacon && p.beacon.evolved ? wa.light : wa.main;
       ctx.beginPath();
-      ctx.arc(0, -hl * 0.66, 2.6, 0, Math.PI * 2);
+      ctx.arc(0, -hl * 0.66, 2.8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,232,168,0.45)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(0, -hl * 0.66, 5.4, 0, Math.PI * 2);
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 1.2;
       ctx.stroke();
     }
     if (w.ballista > 0) {
       // 船头弩架
-      ctx.strokeStyle = p.ballista && p.ballista.evolved ? '#e6ddc2' : '#5f5a48';
-      ctx.lineWidth = 2;
+      const wa = WEAPON_ART.ballista;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.moveTo(-6, -hl * 0.86);
       ctx.lineTo(6, -hl * 0.86);
       ctx.stroke();
+      ctx.strokeStyle = p.ballista && p.ballista.evolved ? wa.light : wa.main;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-5.4, -hl * 0.86 - 0.4);
+      ctx.lineTo(5.4, -hl * 0.86 - 0.4);
+      ctx.stroke();
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.moveTo(0, -hl * 0.7);
       ctx.lineTo(0, -hl * 0.99);
       ctx.stroke();
+      ctx.strokeStyle = wa.main;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -hl * 0.74);
+      ctx.lineTo(0, -hl * 0.96);
+      ctx.stroke();
     }
     if (w.whalesong > 0) {
       // 船首鲸骨号角
-      ctx.strokeStyle = p.whalesong && p.whalesong.evolved ? '#d8f0ff' : '#b8c8c0';
-      ctx.lineWidth = 1.6;
+      const wa = WEAPON_ART.whalesong;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, -hl * 0.76, 4, Math.PI * 0.2, Math.PI * 1.3);
+      ctx.stroke();
+      ctx.strokeStyle = p.whalesong && p.whalesong.evolved ? wa.light : wa.main;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(0, -hl * 0.76, 4, Math.PI * 0.2, Math.PI * 1.3);
       ctx.stroke();
@@ -1186,25 +1254,29 @@ export class Ship {
       ctx.arc(0, -hl * 0.86, 2.6, 0, Math.PI * 2);
       ctx.fill();
     }
-    // 照明灯笼：船尾挂灯 + 暖光；进化成深渊诱灯后转青白大光晕
+    // 照明灯笼：船尾挂灯 + 暖光；进化成深渊诱灯后转铜绿大光晕
     if (w.lantern > 0) {
       const evo = p.lantern && p.lantern.evolved;
+      const wa = WEAPON_ART.lantern;
       const lx = hw * 0.5, ly = hl * 0.4;
-      ctx.strokeStyle = '#2a2014';
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(lx, ly - 10);
       ctx.lineTo(lx, ly - 4);
       ctx.stroke();
-      ctx.fillStyle = evo ? '#bfeee2' : '#ffcf7a';
+      shipHalo(ctx, lx, ly, evo ? 18 : 13, evo ? 18 : 13, evo ? ART.verdig : wa.glow, evo ? 0.34 : 0.26);
+      ctx.fillStyle = evo ? ART.verdigLight : wa.main;
       ctx.beginPath();
-      ctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
+      ctx.arc(lx, ly, 3.4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = evo ? 0.22 : 0.16;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = evo ? ART.paperLight : wa.light;
       ctx.beginPath();
-      ctx.arc(lx, ly, evo ? 14 : 10, 0, Math.PI * 2);
+      ctx.arc(lx - 0.8, ly - 0.8, 1.3, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = 1;
     }
   }
 
@@ -1231,31 +1303,48 @@ export class Ship {
     ctx.quadraticCurveTo(w * 0.46, my + l * 0.42, 0, my + l);
     ctx.quadraticCurveTo(w * 0.9, my + l * 0.5 + belly * 0.3, w * 0.86, my + l * 0.3);
     ctx.closePath();
-    const g = ctx.createLinearGradient(0, my, w * 0.6, my + l);
-    g.addColorStop(0, '#f4eedb');
-    g.addColorStop(0.55, '#ddd4b8');
-    g.addColorStop(1, '#a89d82');
-    ctx.fillStyle = g;
+    ctx.fillStyle = ART.paperLight;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(44,32,16,0.8)';
-    ctx.lineWidth = 1.1;
+    // 帆面背光侧：一块平涂暗面，不用渐变
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, my);
+    ctx.quadraticCurveTo(w * 0.46, my + l * 0.42, 0, my + l);
+    ctx.quadraticCurveTo(w * 0.9, my + l * 0.5 + belly * 0.3, w * 0.86, my + l * 0.3);
+    ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = ART.paperDim;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.08, my + l * 0.2);
+    ctx.quadraticCurveTo(w * 0.8, my + l * 0.46 + belly * 0.2, w * 0.9, my + l * 0.34);
+    ctx.lineTo(w * 0.7, my + l * 0.9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    ctx.beginPath();
+    ctx.moveTo(0, my);
+    ctx.quadraticCurveTo(w * 0.46, my + l * 0.42, 0, my + l);
+    ctx.quadraticCurveTo(w * 0.9, my + l * 0.5 + belly * 0.3, w * 0.86, my + l * 0.3);
+    ctx.closePath();
+    ctx.strokeStyle = ART.ink;
+    ctx.lineWidth = 1.8;
     ctx.stroke();
     // 桅杆 + 斜杠
-    ctx.strokeStyle = '#2a1c0e';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = ART.ink;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(0, my - 3);
     ctx.lineTo(0, my + l + 2);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(58,40,18,0.8)';
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = ART.woodLight;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(0, my + 1);
     ctx.lineTo(w * 0.72, my + l * 0.26);
     ctx.stroke();
-    // 顶旗：一点红，远看也能认出"有帆"
+    // 顶旗：一点珊瑚红，远看也能认出"有帆"
     const fl = Math.sin(t * 5) * 0.5;
-    ctx.fillStyle = 'rgba(198,86,58,0.9)';
+    ctx.fillStyle = ART.coral;
     ctx.beginPath();
     ctx.moveTo(0, my - 3);
     ctx.lineTo(w * 0.3 + fl, my - 1.5);
@@ -1290,24 +1379,20 @@ export class Ship {
     ctx.fill();
     ctx.restore();
 
-    // 帆面
+    // 帆面：纸色平涂 + 背光/受光两块有限色，不再用大渐变
     sailPath();
-    const sg = ctx.createLinearGradient(0, my, 0, my + sailLen + belly);
-    sg.addColorStop(0, '#e3dbc6');
-    sg.addColorStop(0.42, '#cdc3a8');
-    sg.addColorStop(1, '#9a9078');
-    ctx.fillStyle = sg;
+    ctx.fillStyle = ART.paper;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(52,40,22,0.62)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // 帆布拼缝 + 上缘受光带（裁剪在帆面内）
     ctx.save();
     sailPath();
     ctx.clip();
-    ctx.strokeStyle = 'rgba(112,98,72,0.32)';
-    ctx.lineWidth = 0.8;
+    ctx.fillStyle = ART.paperLight;
+    ctx.fillRect(-sw, my, sw * 2, sailLen * 0.34 + belly * 0.2);
+    ctx.fillStyle = ART.paperDim;
+    ctx.fillRect(-sw, my + sailLen * 0.62 + belly * 0.4, sw * 2, sailLen * 0.6 + belly);
+    // 帆布拼缝：墨线
+    ctx.strokeStyle = shipHexA(ART.ink, 0.30);
+    ctx.lineWidth = 1.1;
     for (let i = -2; i <= 2; i++) {
       const x = i * sw * 0.4;
       ctx.beginPath();
@@ -1315,12 +1400,11 @@ export class Ship {
       ctx.quadraticCurveTo(x * 1.02, my + sailLen * 0.5, x * 1.08, my + sailLen * 0.96);
       ctx.stroke();
     }
-    const lg = ctx.createLinearGradient(0, my, 0, my + sailLen * 0.62);
-    lg.addColorStop(0, 'rgba(250,244,222,0.42)');
-    lg.addColorStop(1, 'rgba(250,244,222,0)');
-    ctx.fillStyle = lg;
-    ctx.fillRect(-sw, my, sw * 2, sailLen * 0.62);
     ctx.restore();
+    sailPath();
+    ctx.strokeStyle = ART.ink;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
 
     // 战损破口：主帆被撕开一角，透出暗底；破口随血量扩大
     if (torn > 0) {
@@ -1342,28 +1426,28 @@ export class Ship {
       ctx.restore();
     }
 
-    // 横桁（受光金木色）
-    ctx.strokeStyle = '#241809';
-    ctx.lineWidth = 2.6;
+    // 横桁（墨线木杆 + 受光细边）
+    ctx.strokeStyle = ART.ink;
+    ctx.lineWidth = 3.0;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(-sw * 1.06, my);
     ctx.lineTo(sw * 1.06, my);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(214,180,120,0.65)';
-    ctx.lineWidth = 0.9;
+    ctx.strokeStyle = ART.woodLight;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(-sw * 1.04, my - 0.9);
-    ctx.lineTo(sw * 1.04, my - 0.9);
+    ctx.moveTo(-sw * 1.04, my - 0.7);
+    ctx.lineTo(sw * 1.04, my - 0.7);
     ctx.stroke();
     ctx.lineCap = 'butt';
 
     // 桅杆（俯视是圆截面）
-    ctx.fillStyle = '#1d1206';
+    ctx.fillStyle = ART.ink;
     ctx.beginPath();
-    ctx.arc(0, my, 3.4, 0, Math.PI * 2);
+    ctx.arc(0, my, 3.8, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#5a4023';
+    ctx.fillStyle = ART.woodLight;
     ctx.beginPath();
     ctx.arc(-0.7, my - 0.7, 2.1, 0, Math.PI * 2);
     ctx.fill();
@@ -1375,8 +1459,11 @@ export class Ship {
     ctx.quadraticCurveTo(5, my - 6.4, 8.4, my - 2.4 + wave * 0.5);
     ctx.quadraticCurveTo(4.6, my - 1 + wave * 0.3, 0, my - 1);
     ctx.closePath();
-    ctx.fillStyle = '#a03a30';
+    ctx.fillStyle = ART.coral;
     ctx.fill();
+    ctx.strokeStyle = ART.ink;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
   }
 
   // 船体外观形态：涂装描边 + 桅顶旗 + 船尾灯（只做可见装饰，不参与数值）
@@ -1385,21 +1472,24 @@ export class Ship {
     const skin = skins[Math.max(0, Math.min(skins.length - 1, this.skinId | 0))];
     if (!skin || !skin.glow) return;
     const hl = L / 2, hw = W / 2;
+    // 涂装只落进共享色板（旧纸铜 / 铜绿 / 珊瑚 / 琥珀），不再用金/紫/彩光
+    const trimCols = [ART.paper, ART.verdig, ART.coralLight, ART.amber];
+    const trim = trimCols[Math.max(0, Math.min(trimCols.length - 1, this.skinId | 0))];
     const pulse = 0.5 + 0.5 * Math.sin(time * 2.1 + this.x * 0.01);
     ctx.save();
-    // 船舷描色（sprites 造型下也读得出来：外沿一圈发光）
-    ctx.strokeStyle = skin.trim;
+    // 船舷描色（软光，不盖轮廓）
+    ctx.strokeStyle = trim;
     ctx.globalAlpha = 0.42;
     ctx.lineWidth = 1.6;
     this._hullPath(ctx, hl * 0.99, hw * 0.99, 0.94);
     ctx.stroke();
-    ctx.globalAlpha = skin.glow * (0.55 + 0.45 * pulse);
+    ctx.globalAlpha = skin.glow * (0.28 + 0.22 * pulse);
     ctx.lineWidth = 4;
     this._hullPath(ctx, hl * 0.99, hw * 0.99, 0.94);
     ctx.stroke();
     // 桅顶旗：涂装色，随风摆动
     ctx.globalAlpha = 0.95;
-    ctx.fillStyle = skin.trim;
+    ctx.fillStyle = trim;
     const wave = Math.sin(time * 5) * 1.4;
     ctx.beginPath();
     ctx.moveTo(0, -hl * 0.2);
@@ -1407,9 +1497,12 @@ export class Ship {
     ctx.lineTo(0, -hl * 0.2 + 5);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = ART.ink;
+    ctx.lineWidth = 1;
+    ctx.stroke();
     // 船尾灯
     ctx.globalAlpha = 0.3 + 0.35 * pulse;
-    ctx.fillStyle = skin.trim;
+    ctx.fillStyle = trim;
     ctx.beginPath();
     ctx.arc(0, hl * 0.62, 3.4, 0, Math.PI * 2);
     ctx.fill();
