@@ -42,7 +42,7 @@ B6R2 已干净合入 `p18/integration4`，五道门禁与干净 clone 复跑全 
 
 ### 3.1 干净 clone 复跑
 
-见 §7。
+在 `git clone --branch p18/integration4 /workspace/ocean-roguelike /workspace/clean-int4`（`c9b3e62`，代码与 `baf77a6` 相同，联合指纹 `2d95e261…970c3` / 108 文件）重跑全部门禁，结果与本仓逐项一致：build-gate PASS（108 文件 / 278 import）、check:text 33/0、check:pack PASS（266 文件 / 3.54 MB）、p18_gate 22/0/0、test:regress **650/0**、三视口探针 **51/51 + 4/4**、648 **648/648 / 0 错误**（逐局与首跑 0 差异，见 §7）。
 
 ## 4. 648 全量结果（四窗口判定）
 
@@ -88,7 +88,7 @@ B6R2 自身增量对比：
 ### 5.3 基线差异定位
 
 - **基线内容差异**：B6R2 校准树 = 旧 `6bbb2e3` + B6R（101 文件）；`integration3` = 旧树 + INT2 的 7 条线（A4/C1/B4/B1/C4/B2R/A6）+ E2R/B5/A7（108 文件）。INT3 已实测 E2R/B5/A7 在普通局漂移 0，故可归因的基线差异是 **INT2 七条线**（A4 分支进化、C1 反馈、B4 新道具、B1 模式、C4 双人、B2R 事件、A6 契约）已经存在，而 B6R2 的校准数据不含它们。证据链：B6R 前旧基线 96.6/82.1 vs INT2/3 基线 93.2/81.2；同一份 B6R 旧基线落 89.5/62.3、INT3 落 88.0/67.0；同一份 B6R2 旧基线 +0.9/+0.4、INT3 基线 −3.7/+3.1（方向反转）。
-- **逐流派看耦合**：本批相对 INT3 — noitems：gunner 58.0→64.2、summon 74.1→75.3、control 65.4→69.1、newgear 70.4→71.6；items：gunner 84.0→80.2、summon 86.4→80.2、control 88.9→88.9、newgear 92.6→87.7。**B6R2 明确未改控场专属卡，但控场 noitems 仍 +3.7pp（items 0.0pp）**，说明在这套 108 文件池子上，单点数值改动会通过击杀时序/掉落与抽卡流产生级联（际 1 局 = 0.31pp），校准系数不可从旧基线直接平移。
+- **逐流派看耦合**：本批相对 INT3 — noitems：gunner 58.0→64.2、summon 74.1→75.3、control 65.4→69.1、newgear 70.4→71.6；items：gunner 84.0→80.2、summon 86.4→80.2、control 88.9→88.9、newgear 92.6→87.7。**B6R2 明确未改控场专属卡，但控场 noitems 仍 +3.7pp（items 0.0pp）**，说明在这套 108 文件池子上，单点数值改动会通过击杀时序/掉落与抽卡流产生级联（1 局 = 0.31pp），校准系数不可从旧基线直接平移。
 - 结论：合流代码无误（仅 B6R2 的 8 组 config + 文案），落窗失败来自**校准基线与 integration3 不一致**，按约定退回 owner 在 integration3 基线上重校准；本分支保留 B6R2 原始 diff 不作任何数值手调。
 
 ## 6. 三视口真实点击 51/51
@@ -103,9 +103,21 @@ B6R2 自身增量对比：
 
 接线专项：A4 分支反馈 3/3、B3 预警在 E5 低画质/降特效下可见、A6 契约与 B2R 事件同帧契约优先且冻结、B1 模式不叠 A6 契约，全部 PASS（`evidence/int4-probe.json`）。截图：`evidence/shots/*.png`（27 张）。
 
-## 7. 干净 clone 复跑
+## 7. 干净 clone 复跑（`c9b3e62` / 代码同 `baf77a6`）
 
-见 `evidence/clean-clone/`。
+命令：`git clone --branch p18/integration4 /workspace/ocean-roguelike /workspace/clean-int4`，在干净目录重跑全部 6 项门禁。
+
+| 门禁 | 结果 | 证据（`evidence/clean-clone/`） |
+|---|---|---|
+| `build-gate --skip-sim` | **PASS**（108 文件 / 278 import） | `build-gate.txt` |
+| `check_text_values.mjs` | **PASS** 33/0 | `check-text.txt` |
+| `package-check.mjs` | **PASS** 266 文件 / 3.54 MB | `check-pack.txt` |
+| `p18_gate.py` | **PASS 22 / FAIL 0 / BLOCKED 0** | `p18-gate.txt` |
+| `regress/run.py` | **PASS 650 / 0** | `regress-full.txt` |
+| 三视口探针 `int4_probe.py` | **PASS 51/51 + 4/4 接线** | `int4-probe.json` |
+| 648 全量（`--tag int4-clean-648`） | **648/648，0 错误**；items 84.3% / noitems 70.1% / gap 14.2pp / 极差 8.7、11.1pp；与首跑联合指纹同为 `2d95e261…970c3`，**648 局逐局 0 差异** | `results-clean-648.json`、`summary-clean-648.json`、`REPORT-648-clean.md`、`sim-648-clean.log` |
+
+注：探针在 clone 内另写 `docs/性能/P18-INT4/evidence/shots/`（与首跑同路径同文案，已在交付目录保留首跑 27 张截图）。
 
 ## 8. Bundle 与交付文件
 
