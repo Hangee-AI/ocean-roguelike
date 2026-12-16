@@ -280,7 +280,7 @@ export class LonglineGame extends Game {
       evolutions: 0,
       fishKinds: new Set(),
       bossType: null,
-      contracts: this.contracts ? this.contracts.done : 0,
+      contracts: this.contractBoard ? this.contractBoard.done : 0,
       mapStyle: (this.mapGen && this.mapGen.map && this.mapGen.map.styleId) || '',
     };
     this._llPending = null;

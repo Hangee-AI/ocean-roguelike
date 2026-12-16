@@ -2542,10 +2542,10 @@ def test_b5_longline(browser, base, checker):
         chance: g._tideMods && g._tideMods.contractChance,
         eliteMult: g.fishSchool.tideMult && g.fishSchool.tideMult.elite,
         planLen: g.runEvents._plan.length,
-        hasContracts: !!g.contracts,
+        hasContracts: !!g.contractBoard,
       };
       // 强制本次刷出契约并停船签约
-      const cb = g.contracts;
+      const cb = g.contractBoard;
       cb.willOffer = true; cb.spawnAt = 0; cb.offer = null; cb.doneOffer = false; cb._placed = false;
       cb.update(0.01, g);
       if (cb.offer) {
