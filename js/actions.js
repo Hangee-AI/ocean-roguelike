@@ -127,6 +127,10 @@ export class Actions {
     this.shots = [];
     this.time = 0;
     this.stats = { dash: 0, chargeShots: 0, chargeHits: 0, chargeKills: 0 };
+    // 冲刺发生时刻（本地操作轴时间，升级暂停期间不推进）：
+    // 只读给同屏双人的合流判定用，不改变冲刺/蓄力任何数值与手感。
+    this.dashAt = -1;
+    this.dashCount = 0;
   }
 
   // 蓄力期间走位受限：主循环把该倍率乘进 Ship.update 的 speedMul。
@@ -151,6 +155,8 @@ export class Actions {
     const a = Number.isFinite(angle) ? angle : s.angle;
     this.dashCd = ACTION.dash.cooldown;
     this.dashDeny = 0;
+    this.dashAt = this.time;
+    this.dashCount++;
     s.dashT = ACTION.dash.duration;
     s.dashSpeed = ACTION.dash.speed;
     s.dashAngle = a;
@@ -267,6 +273,7 @@ export class Actions {
     this.dashDeny = 0;
     this.chargeCd = 0;
     this.chargeDeny = 0;
+    this.dashAt = -1;
     this.shots.length = 0;
   }
 
