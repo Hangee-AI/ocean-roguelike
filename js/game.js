@@ -1,7 +1,7 @@
 // 主循环：串联五层中的 表现层(sea/hud) + 玩法层(ship/cannon/fish) + 数值层(config) + 调度(本文件的局内时钟)
 // 原型A范围：海面+船+浪推+一门炮+鱼群+礁湖之眼地图生成（§11 落地顺序第一步）
 import { CONFIG } from './config.js';
-import { FEEL } from './content.js';
+import { FEEL, bossMoveMeta, isTrialMode } from './content.js';
 import { MapGen } from './mapgen.js';
 import { drawIceRock, drawIceCrack, drawHut, drawNet, drawBoat, drawShoal, drawEmber, drawTrench } from './mapstyle.js';
 import { updateBiome, renderBiomeWater, createBiomeState } from './mapbiome.js';
@@ -651,6 +651,12 @@ export class Game {
       pendingLevels: 0,
       kills: 0,
       lastCause: null,
+      lastKind: null,
+      lastSummoned: false,
+      lastMoveName: null,
+      lastBossMove: null,
+      lastBossType: null,
+      lastEliteAffix: null,
       wreck: false,
       _sinkFx: false,
       rescueProgress: 0,
@@ -936,6 +942,10 @@ export class Game {
     this.evacuating = false;   // 2:50 起撤离倒计时
     this.finished = false;     // 已结算（防止重复结算）
     this.lastCause = null;     // P1 最近一次受击来源（兼容旧探针）
+    this.lastMoveName = null;
+    this.lastBossMove = null;
+    this.lastBossType = null;
+    this.lastEliteAffix = null;
     this._attritionWarned = false;
     this._surgeWarned = false;
     this._surgeFired = false;
@@ -996,6 +1006,8 @@ export class Game {
       }
     }
     for (const rock of map.rocks) rock.sunk = false;
+    // 每局重置海域机制计时/浮冰漂移相位：同种子重开时浮冰与地形必须回到同一初态
+    this._biome = createBiomeState(this.mapGen.map, this.renderTier);
     map.liveVortex = null;
     map.storm = null;
     this.liveVortex = null;
@@ -1031,7 +1043,7 @@ export class Game {
     this._pending = null;
     // 五海域专属终局：BOSS 由当前地图的 biome 决定（每片海一只，攻击绑地形）
     const biome = this.mapGen.map.biome || 'reef';
-    this.boss = new BiomeBoss(this.mapGen.map, mulberry32(hashSeed(this.seed + '::boss')), biome);
+    this.boss = new BiomeBoss(this.mapGen.map, mulberry32(hashSeed(this.seed + '::boss')), biome, { trial: isTrialMode(modeId) });
     this.boss.tier = this.renderTier;
     this.bossKilled = false;
     this._bossWarned = false;
@@ -2666,14 +2678,14 @@ export class Game {
     this._eliteFx.push({ kind: 'entry', x, y, t: 0, life: 1.0, seed: Math.random() * 10 });
     const p = this.players[0];
     if (p && Math.hypot(x - p.ship.x, y - p.ship.y) < 520) this.camera.addShake(3);
-    // 词缀首次出现：给一次"怎么看/怎么打"的提示，避免玩家把"免疫击退/死后分裂"当成 bug
+    // 词缀首次出现：给一次"怎么看/怎么打"的提示，避免玩家把词缀机制当成 bug
     if (affix && this.hud && !this._affixHinted.has(affix)) {
-      const tip = {
+      const info = (CONFIG.fish.affixes || {})[affix];
+      const tip = (info && info.tip) || {
         swift: '高速追击，吃减速与灯塔',
         shell: '免疫击退，用鲸骨巨弩穿甲',
         splitter: '死亡分裂，优先范围清场',
       }[affix];
-      const info = (CONFIG.fish.affixes || {})[affix];
       if (tip && info) {
         this._affixHinted.add(affix);
         this.hud.onEvent({
@@ -4350,7 +4362,7 @@ export class Game {
       // 主动大招：HUD 只读冷却，施放由 game._castSkill 结算（字段与 hud.js ULTIMATE 对齐）
       skill: player.skill,
       boss: this.boss && this.boss.active
-        ? { hp: Math.round(this.boss.hp), maxHp: this.boss.maxHp, state: this.boss.state, enraged: !!this.boss.enraged, name: this.boss.name, type: this.boss.type }
+        ? { hp: Math.round(this.boss.hp), maxHp: this.boss.maxHp, state: this.boss.state, enraged: !!this.boss.enraged, tide: !!this.boss.tide, trial: !!this.boss.trial, move: this.boss.attack, name: this.boss.name, type: this.boss.type }
         : null,
     };
   }
@@ -4787,13 +4799,37 @@ export class Game {
       } else if (e.type === 'charge') {
         const cp = this.players[e.playerId ?? 0];
         if (cp && !cp.wreck) this.vfx.dash(e.x, e.y, cp.ship.angle);
+      } else if (e.type === 'causeTag' && e.source) {
+        // 持续伤害（BOSS 火区等）逐帧声明归属，保证死亡原因与结算说明一致
+        p.lastCause = e.source;
+        p.lastMoveName = e.bossMoveName || null;
+        p.lastBossMove = e.bossMove || null;
+        p.lastBossType = e.bossType || null;
+        p.lastEliteAffix = e.eliteAffix || null;
+        if (p.id === 0) {
+          this.lastCause = e.source;
+          this.lastMoveName = p.lastMoveName;
+          this.lastBossMove = p.lastBossMove;
+          this.lastBossType = p.lastBossType;
+          this.lastEliteAffix = p.lastEliteAffix;
+        }
       } else if (e.type === 'shipHit' && e.source) {
         // 船体受击给一记中等震动（比命中鱼更"疼"，但不至于每帧震）
         if (p.id === 0 && this.settings.vibrate) this.platform.vibrate('medium');
         p.lastCause = e.source;
         p.lastKind = e.kind || null;
         p.lastSummoned = !!e.summoned;
-        if (p.id === 0) this.lastCause = e.source;
+        p.lastMoveName = e.bossMoveName || null;
+        p.lastBossMove = e.bossMove || null;
+        p.lastBossType = e.bossType || null;
+        p.lastEliteAffix = e.eliteAffix || null;
+        if (p.id === 0) {
+          this.lastCause = e.source;
+          this.lastMoveName = p.lastMoveName;
+          this.lastBossMove = p.lastBossMove;
+          this.lastBossType = p.lastBossType;
+          this.lastEliteAffix = p.lastEliteAffix;
+        }
         // 船体受击：水花 + 木屑 + 火花分层（伤害越高越重），让"挨了一下"有实体感
         if (!p.wreck) {
           const sc = Math.min(1.5, 0.55 + (e.damage || 0) / 45);
@@ -4908,6 +4944,11 @@ export class Game {
         this._eliteEntry(e.x, e.y, e.affix);
         this.vfx.shock(e.x, e.y, 96, null, 0.5);
         this.vfx.splash(e.x, e.y, 1.0);
+      } else if (e.type === 'eliteTell') {
+        // 精英词缀蓄力：贴水面的短环（可见预警，不遮挡弹道）
+        this.vfx.shock(e.x, e.y, e.radius || 72, e.color || null, 0.4);
+      } else if (e.type === 'eliteSplit') {
+        this.vfx.shock(e.x, e.y, e.radius || 60, e.color || null, 0.45);
       } else if (e.type === 'mineBoom') {
         // 水雷爆炸：近处震屏 + 暖橙爆点，远处不刷屏
         if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 620) {
@@ -4925,8 +4966,14 @@ export class Game {
         // 电鳗命中：水面被电得炸起细碎水花，提示"被电麻了"
         this.vfx.zap(e.x2, e.y2, 'electric');
       } else if (e.type === 'poison') {
-        // 毒刺鱼命中：船周爆开一小团绿雾，接上后续的持续毒雾，中毒瞬间有回执
+        // 毒刺鱼/毒棘精英命中：船周爆开一小团绿雾，中毒瞬间有回执并记入死因
         this.vfx.boom(e.x, e.y, 0.7, 'poison');
+        if (e.source === 'elite') {
+          p.lastCause = 'elite';
+          p.lastKind = 'elite';
+          p.lastEliteAffix = e.affix || null;
+          if (p.id === 0) { this.lastCause = 'elite'; this.lastEliteAffix = p.lastEliteAffix; }
+        }
       } else if (e.type === 'pufferDefuse') {
         // 鲸歌吹灭河豚引信：贴水面的泡沫环，读成"这只河豚暂时哑火"
         this.vfx.shock(e.x, e.y, 46, null, 0.4);
@@ -5023,7 +5070,9 @@ export class Game {
       case 'bossRise': this.sound.play('bossRise'); break;
       case 'bossRage': this.sound.play('bossRage'); break;
       case 'bossSummon': this.sound.play('bossSummon'); break;
+      case 'bossTelegraph': this.sound.play('bossTell'); break;
       case 'bossSweep': this.sound.play('bossSweep'); break;
+      case 'eliteTell': this.sound.play('bossSummon'); break;
       default: break;
     }
   }
@@ -5191,17 +5240,25 @@ export class Game {
     const causeKey = causeSource === 'fish'
       ? (wreck?.lastSummoned ? 'summon' : wreck?.lastKind === 'puffer' ? 'puffer' : wreck?.lastKind === 'angler' ? 'angler' : 'fish')
       : causeSource;
+    const bossType = wreck?.lastBossType || this.lastBossType || (this.boss && this.boss.type) || 'reef';
+    const bossMove = wreck?.lastBossMove || this.lastBossMove || null;
+    const bossMoveName = wreck?.lastMoveName || this.lastMoveName
+      || (bossMove ? bossMoveMeta(bossType, bossMove).name : null);
+    const eliteAffix = wreck?.lastEliteAffix || this.lastEliteAffix || null;
+    const eliteAffixName = eliteAffix && CONFIG.fish.affixes[eliteAffix]
+      ? CONFIG.fish.affixes[eliteAffix].name : (eliteAffix || '');
     const cause = causeKey === 'shark' ? '被鲨鱼撕咬'
       : causeKey === 'puffer' ? '被河豚自爆炸沉'
       : causeKey === 'angler' ? '被灯鮟鱇拖进鱼群'
       : causeKey === 'summon' ? '被母巢召唤物围沉'
       : causeKey === 'tentacle' ? '被巨兽触手抽沉'
       : causeKey === 'fish' ? '被鱼群撞沉'
+      : causeKey === 'elite' ? `被${eliteAffixName ? `「${eliteAffixName}」` : ''}精英击沉`
       : causeKey === 'cannon' ? '被对方炮火击沉'
       : causeKey === 'storm' ? '被风暴吞没'
       : causeKey === 'surge' ? '被深海涌流掀翻'
       : causeKey === 'corrosion' ? '被深海腐蚀耗尽船体'
-      : causeKey === 'boss' ? `被${this.boss ? this.boss.bossName : '终局海兽'}击沉`
+      : causeKey === 'boss' ? `被${this.boss ? this.boss.bossName : '终局海兽'}${bossMoveName ? `的「${bossMoveName}」` : ''}击沉`
       : '船体耗尽';
     const TIPS = {
       puffer: '河豚鼓刺后会引爆：看到它停住发亮，先横向拉开再输出。',
@@ -5215,7 +5272,16 @@ export class Game {
       surge: '深海涌流是全图固定伤害：提前把血补到 70% 以上，或留修理包硬吃。',
       corrosion: '腐蚀带持续掉血：别在里面恋战，沿安全区边缘顺时针绕行。',
       boss: '终局海兽的大招都有长前摇：看到预警线/圈就向外圈跑，别贪输出。',
+      elite: '精英词缀会先给预警：先看词缀环再决定远程、穿甲还是范围清场。',
     };
+    // 死因与结算说明一致：BOSS 招式/精英词缀直接沿用同一份招式表里的反制提示
+    let deathTip = TIPS[causeKey] || '';
+    if (causeKey === 'boss' && bossMove) {
+      const mv = bossMoveMeta(bossType, bossMove);
+      deathTip = `${mv.name}：${mv.tip}`;
+    } else if (causeKey === 'elite' && eliteAffix && CONFIG.fish.affixes[eliteAffix] && CONFIG.fish.affixes[eliteAffix].tip) {
+      deathTip = `${eliteAffixName}精英：${CONFIG.fish.affixes[eliteAffix].tip}`;
+    }
     // 复盘钩子：失败时算清“差多少血 / 差几秒进化”，并给下一局建议
     const failedP = wreck || this.players[0];
     const nearMiss = (!win && !this.online && failedP) ? {
@@ -5266,7 +5332,7 @@ export class Game {
       time: this.director.time,
       level: this.director.level,
       cause, causeKey,
-      tip: win ? '' : (TIPS[causeKey] || ''),
+      tip: win ? '' : deathTip,
       nearMiss, nextTip,
       narrative,
       doubled: false,
@@ -5523,7 +5589,15 @@ export class Game {
     p.rescueProgress = 0;
     for (const id of ['sail', 'powder', 'recon', 'light', 'cloak']) p.buffs[id] = 0;
     p.lastCause = null;
+    p.lastMoveName = null;
+    p.lastBossMove = null;
+    p.lastBossType = null;
+    p.lastEliteAffix = null;
     this.lastCause = null;
+    this.lastMoveName = null;
+    this.lastBossMove = null;
+    this.lastBossType = null;
+    this.lastEliteAffix = null;
     this.finished = false;
     this.hitstop = 0;
     this.evacuating = this.director.time >= CONFIG.run.evacuateAt;

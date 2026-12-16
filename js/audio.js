@@ -715,6 +715,14 @@ export class Sound {
         this._tone(96, 'triangle', 1.4, 0.035, { ...sfx, delay: 0.35, slide: 0.8 });
         break;
       }
+      case 'bossTell': {
+        // 高危招式前摇：上行气鸣 + 短促金属预警，和命中声（bossSweep）区分
+        if (!this._can('bossTell', 0.28)) return;
+        this._tone(196, 'triangle', 0.55, 0.05, { ...sfx, slide: 1.9 });
+        this._tone(392, 'sine', 0.42, 0.03, { ...sfx, delay: 0.05, slide: 1.5 });
+        this._noise(0.34, 0.035, 900, 'bandpass', { ...sfx, sweep: 2600, q: 1.8 });
+        break;
+      }
       case 'bossSweep': {
         if (!this._can('bossSweep', 0.4)) return;
         this._noise(0.4, 0.13, 700, 'bandpass', { ...sfx, sweep: 260, q: 1.4 });
