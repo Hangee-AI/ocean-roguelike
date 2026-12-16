@@ -1199,20 +1199,28 @@ export class Game {
       }
     }
     // 深海涌流：2:04 预警、2:06 结算（中场强度检查点）
+    // 反制：预警内开大招/腾空/冲刺无敌帧可免这一下；结算不会直接击沉（最低留 1 点船体），
+    // 真正沉船仍来自可躲避的鱼群/鲨鱼/BOSS 等最后一击。
     if (R.surgeAt) {
       if (!this._surgeWarned && t >= R.surgeWarnAt) {
         this._surgeWarned = true;
-        this.hud.onEvent({ type: 'banner', text: '深海涌流逼近 · 补血或拉开', color: '#ffb08a' });
+        this.hud.onEvent({ type: 'banner', text: '深海涌流逼近 · 补血或开大招/腾空无敌躲过（不会直接击沉）', color: '#ffb08a' });
       }
       if (!this._surgeFired && t >= R.surgeAt) {
         this._surgeFired = true;
+        let hitAny = false;
         for (const p of this.players) {
           if (p.wreck || p.ship.hp <= 0) continue;
-          p.ship.hp = Math.max(0, p.ship.hp - p.ship.maxHp * (R.surgeDmg || 0));
-          if (p.ship.hp <= 0) { p.lastCause = 'surge'; p.lastKind = 'surge'; }
+          if (p.ship.invincible > 0 || p.ship.airborne > 0) continue;
+          p.ship.hp = Math.max(1, p.ship.hp - p.ship.maxHp * (R.surgeDmg || 0));
+          hitAny = true;
         }
-        this.hud.onEvent({ type: 'banner', text: '深海涌流 · 船体震荡', color: '#ff9a8a' });
-        this.camera.addShake(7);
+        this.hud.onEvent({
+          type: 'banner',
+          text: hitAny ? '深海涌流 · 船体震荡' : '深海涌流 · 无敌帧躲过冲击',
+          color: hitAny ? '#ff9a8a' : '#9fe8ff',
+        });
+        if (hitAny) this.camera.addShake(7);
       }
     }
     if (!this.stormFrontFired && t >= R.stormFrontAt) this._fireStormFront();
@@ -2154,8 +2162,8 @@ export class Game {
       tentacle: '下局：触手暗影一出现就横移，别贴着巨兽绕',
       cannon: '下局：借礁石卡视线，等对方装填再压上',
       storm: '下局：盯小地图雾墙，留 10 秒提前回安全区',
-      surge: '下局：2:04 深海涌流前把血线留高（2:00 船体自修/修理包/无敌可扛）',
-      corrosion: '下局：55 秒后深海腐蚀持续掉血，船体自修前别硬吃连击',
+      surge: '下局：2:04 涌流前留血线/大招无敌/腾空，结算后先拉开补血',
+      corrosion: '下局：55 秒后腐蚀持续压血线，2:00 自修/补给别提前用掉',
       boss: '下局：巨兽抬身就向外圈冲刺，别贪最后几炮',
     };
     return tips[causeKey] || '下局：先保船体再谈输出，补给能拾就拾';
@@ -4948,18 +4956,19 @@ export class Game {
       // 事件 → 音效（限频逻辑在 Sound 内部，怪海不会糊成噪音）
       this._soundEvent(e);
     }
-    // 深海腐蚀：100s 起持续掉血，压力前移到中场（不吃无敌帧，逼玩家用补给/走位换血）
+    // 深海腐蚀：55s 起持续掉血并逐秒衰减；反制：2:00 船体自修/补给抬血线，无敌帧可暂停结算；
+    // 腐蚀同样不会直接击沉（最低留 1 点船体），避免无可躲避的全局伤害成为死因。
     const at = CONFIG.ship.attrition;
     if (at && this.director.time >= at.from) {
       if (!this._attritionWarned) {
         this._attritionWarned = true;
-        this.hud.onEvent({ type: 'banner', text: '深海腐蚀 · 船体持续受损，注意补给', color: '#ff9a8a' });
+        this.hud.onEvent({ type: 'banner', text: '深海腐蚀 · 船体持续受损，2:00 自修与补给要留到中段（不会直接击沉）', color: '#ff9a8a' });
       }
       const k = at.dps * (1 + Math.max(0, this.director.time - at.from) / 60 * (at.ramp || 0));
       for (const p of this.players) {
         if (p.wreck || p.ship.hp <= 0) continue;
-        p.ship.hp = Math.max(0, p.ship.hp - k * dt);
-        if (p.ship.hp <= 0) { p.lastCause = 'corrosion'; p.lastKind = 'corrosion'; }
+        if (p.ship.invincible > 0 || p.ship.airborne > 0) continue;
+        p.ship.hp = Math.max(1, p.ship.hp - k * dt);
       }
     }
     this.mode.syncWrecks(this);
@@ -5244,8 +5253,8 @@ export class Game {
       tentacle: '触手落点先出现暗影：看到暗影立刻横移，别贴着巨兽绕圈。',
       cannon: '对炮别直线贴脸：借礁石卡视线，等对方装填再压上。',
       storm: '风暴边缘持续减速掉血：盯小地图雾墙，提前回安全区。',
-      surge: '深海涌流是全图固定伤害（2:04 预警 2 秒）：2:00 船体自修后把血线留高，或留修理包/无敌帧硬吃。',
-      corrosion: '55 秒起深海腐蚀全图持续掉血且逐秒衰减：2:00 船体自修和补给要留到中段，别把血线耗空。',
+      surge: '深海涌流固定扣 16% 最大船体但不会直接击沉（最低留 1 点）：预警内开大招/腾空/冲刺无敌可免，结算后立刻补血。',
+      corrosion: '55 秒起深海腐蚀持续掉血且逐秒衰减，不直接击沉（最低留 1 点）：2:00 船体自修/补给留到中段，无敌帧可暂停结算。',
       boss: '终局海兽的大招都有长前摇：看到预警线/圈就向外圈跑，别贪输出。',
     };
     // 复盘钩子：失败时算清“差多少血 / 差几秒进化”，并给下一局建议
