@@ -29,6 +29,10 @@ const EVO_CHAIN = {
   trawl: { name: '深渊拖网', withId: 'tide', withName: '潮汐共鸣' },
   depthcharge: { name: '连环震爆', withId: 'keel', withName: '破浪龙骨' },
   whaleoil: { name: '燃海鲸油', withId: 'net', withName: '渔网' },
+  // P18-A4 分支进化：同门槛、同被动、二选一（原进化保留）
+  ballista: { name: '鲸骨巨弩', branchName: '猎首重弩', withId: 'keel', withName: '破浪龙骨' },
+  mine: { name: '深渊雷区', branchName: '迎潮猎雷', withId: 'tide', withName: '潮汐共鸣' },
+  whalesong: { name: '深渊鲸歌', branchName: '引潮鲸歌', withId: 'school', withName: '群游本能' },
 };
 
 // 当前构筑摘要用的缩写（与 hud.js 的构筑条一致：同一件武器在两处用同一个字）
@@ -289,7 +293,10 @@ export class LevelUp {
   _synergy(ch) {
     if (ch.evolve) {
       const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind;
-      return { text: `由 ${base} 进化 · 形态质变`, ready: true, oneAway: false };
+      return {
+        text: ch.branch ? `由 ${base} 分支进化 · 与主进化二选一` : `由 ${base} 进化 · 形态质变`,
+        ready: true, oneAway: false,
+      };
     }
     const w = this.weapons;
     if (!w) return null;
@@ -301,13 +308,14 @@ export class LevelUp {
       const next = Math.min(max, cur + 1);
       const partner = w[chain.withId] || 0;
       const need = this._need(id);
-      if (cur >= need.w && partner >= need.p) return { text: `可进化 · ${chain.name}`, ready: true, oneAway: false };
+      const target = chain.branchName ? `${chain.name} / ${chain.branchName}` : chain.name;
+      if (cur >= need.w && partner >= need.p) return { text: `可进化 · ${target}（二选一）`, ready: true, oneAway: false };
       if (next >= need.w && partner >= need.p) {
-        return { text: `差 1 张 · 进化就绪 · ${chain.name}`, ready: true, oneAway: true };
+        return { text: `差 1 张 · 进化就绪 · ${target}`, ready: true, oneAway: true };
       }
       // 始终写出目标形态名与图鉴路径：玩家能据此判断这张卡通向什么
       return {
-        text: `进化路径 · →${chain.name} · ${Math.min(next, need.w)}/${need.w} · ${chain.withName} ${Math.min(partner, need.p)}/${need.p}`,
+        text: `进化路径 · →${target} · ${Math.min(next, need.w)}/${need.w} · ${chain.withName} ${Math.min(partner, need.p)}/${need.p}`,
         ready: false,
         oneAway: false,
       };
@@ -321,7 +329,11 @@ export class LevelUp {
         const need = this._need(k);
         return { k, owned: (w[k] || 0) > 0, ready: (w[k] || 0) >= need.w && next >= need.p };
       }).sort((a, b) => (b.owned - a.owned) || (b.ready - a.ready));
-      const names = ranked.slice(0, 2).map((r) => EVO_CHAIN[r.k].name).join(' / ');
+      const labelOf = (k) => {
+        const c = EVO_CHAIN[k];
+        return c.branchName ? `${c.name}/${c.branchName}` : c.name;
+      };
+      const names = ranked.slice(0, 2).map((r) => labelOf(r.k)).join(' / ');
       const more = ranked.length > 2 ? ` 等${ranked.length}条` : '';
       const ready = ranked.some((r) => r.ready);
       return {
@@ -366,12 +378,13 @@ export class LevelUp {
   _synText(syn, ch, compact) {
     if (!compact) return syn.text;
     const parts = syn.text.split(' · ');
+    const clean = (s) => String(s || '').replace(/（.*?）/g, '').replace(/ 等\d+条$/, '').replace(/\s*\/\s*/g, '/').replace(/^→/, '');
     if (syn.oneAway) {
-      const tail = (parts[2] || parts[1] || '').split(' / ')[0].replace(/ 等\d+条$/, '');
+      const tail = clean(parts[2] || parts[1]);
       return `差1张·${tail}`;
     }
-    if (ch.evolve) return '进化·形态质变';
-    const tail = (parts[1] || '').split(' / ')[0].replace(/ 等\d+条$/, '').replace(/^→/, '');
+    if (ch.evolve) return ch.branch ? '分支进化·二选一' : '进化·形态质变';
+    const tail = clean(parts[1]);
     return tail ? `进化·${tail}` : syn.text;
   }
 

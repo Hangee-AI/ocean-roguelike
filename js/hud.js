@@ -68,6 +68,13 @@ const EVO_INFO = {
   whaleoil: { name: '燃海鲸油', color: '#ffb86a' },
 };
 
+// P18-A4 分支进化形态名与配色（与主进化同门槛二选一，演出/就绪横幅按所选形态显示）
+const EVO_BRANCH_INFO = {
+  mine: { name: '迎潮猎雷', color: '#8fe8ff' },
+  ballista: { name: '猎首重弩', color: '#ffe0b0' },
+  whalesong: { name: '引潮鲸歌', color: '#c8a8ff' },
+};
+
 // 构筑条顺序与缩写（与 config.weapons / levelup 的 15 武器 + 9 被动一致）
 const BUILD_STRIP = [
   ['broadside', '炮'], ['sail', '帆'], ['lightning', '雷'],
@@ -493,7 +500,9 @@ export class Hud {
       const info = EVO_INFO[id];
       if (!info) continue;
       const key = `${playerId}:${info.name}`;
-      if (!this._evoHinted.has(key)) fresh.push({ key, name: info.name });
+      const br = EVO_BRANCH_INFO[id];
+      const label = br ? `${info.name} / ${br.name}` : info.name;
+      if (!this._evoHinted.has(key)) fresh.push({ key, name: label });
     }
     if (!fresh.length) return;
     for (const f of fresh) this._evoHinted.add(f.key);
@@ -504,9 +513,17 @@ export class Hud {
   // 进化演出状态：闪白 → 冲击波 → 武器名定格 → 淡出（2.4s）
   _startEvolve(e) {
     const T = theme();
-    const info = EVO_INFO[e.kind] || { name: '形态质变', color: T.hudAccent };
-    this._evoDone.add(`${e.playerId || 0}:${info.name}`);
-    this._evoHinted.add(`${e.playerId || 0}:${info.name}`);
+    const baseInfo = EVO_INFO[e.kind] || { name: '形态质变', color: T.hudAccent };
+    const branchInfo = EVO_BRANCH_INFO[e.kind];
+    const info = (e.evoVariant === 'branch' && branchInfo)
+      ? branchInfo
+      : (e.evoName && !baseInfo ? { name: e.evoName, color: T.hudAccent } : baseInfo);
+    const pid = e.playerId || 0;
+    this._evoDone.add(`${pid}:${info.name}`);
+    this._evoDone.add(`${pid}:${baseInfo.name}`);
+    if (branchInfo) this._evoDone.add(`${pid}:${branchInfo.name}`);
+    this._evoHinted.add(`${pid}:${info.name}`);
+    this._evoHinted.add(`${pid}:${baseInfo.name}`);
     const particles = [];
     for (let i = 0; i < 46; i++) {
       const a = Math.random() * Math.PI * 2;

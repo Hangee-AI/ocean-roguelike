@@ -232,8 +232,8 @@ export class LonglineGame extends Game {
     }
   }
 
-  _evolve(player = this.players[0], kind = 'broadside') {
-    const r = super._evolve(player, kind);
+  _evolve(player = this.players[0], kind = 'broadside', variant = 'base') {
+    const r = super._evolve(player, kind, variant);
     if (this._llRun) this._llRun.evolutions += 1;
     return r;
   }

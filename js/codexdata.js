@@ -268,6 +268,10 @@ export const EVOLUTIONS = [
   { name: '深渊拖网', weapon: 'trawl', passive: 'tide', lore: '网口张开到船身两侧，兜住的鱼被一路拖回网心。' },
   { name: '连环震爆', weapon: 'depthcharge', passive: 'keel', lore: '两枚深弹一前一后砸进海里，整片海面都被从底下掀起来。' },
   { name: '燃海鲸油', weapon: 'whaleoil', passive: 'net', lore: '鲸油泼得更远，海面浮起两片黑亮的油膜，只等一点火星。' },
+  // P18-A4 分支进化（与主进化同门槛二选一；key 留到 D1 单源接管时统一）
+  { name: '猎首重弩', weapon: 'ballista', passive: 'keel', branch: true, lore: '不再铺扇面，只把一发重弩留给船头最有价值的那条命；弩矢可贯穿两个目标，钉住它，让整个鱼群看着它被拆。' },
+  { name: '迎潮猎雷', weapon: 'mine', passive: 'tide', branch: true, lore: '水雷不再只等追兵：把它抛到船头最密的鱼群里，短引信近炸，把鱼震湿、拖慢、震开，再交给电与冰；不再连环，也不留油。' },
+  { name: '引潮鲸歌', weapon: 'whalesong', passive: 'school', branch: true, lore: '声波不再把人推开，而是把普通鱼群往船周里收，湿寒交加把它们冻在船边；河豚、电鳗与鮟鱇不吃这套，引信也不再被吹灭，换来的是把整团饵鱼押到炮口前。' },
 ];
 
 // ── 道具（12）───────────────────────────────────────────────────────
@@ -367,7 +371,7 @@ export function evolutionStats(evo) {
   const needP = evo.weapon === 'broadside' ? (e.sailLv || 1) : (e.passiveLv || 1);
   const wn = ((CONFIG.weapons || {})[evo.weapon] || {}).name || evo.weapon;
   const pn = ((CONFIG.weapons || {})[evo.passive] || {}).name || evo.passive;
-  return `${wn} Lv${needW} + ${pn} Lv${needP}`;
+  return `${wn} Lv${needW} + ${pn} Lv${needP}${evo.branch ? ' · 分支二选一' : ''}`;
 }
 
 // 图鉴条目视图：已收录给名称/数值/小传；未收录返回空白占位块，
