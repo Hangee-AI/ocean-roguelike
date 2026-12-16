@@ -1,7 +1,7 @@
-// 局内随机事件（本轮新增）：漂流宝箱 / 沉没祭坛 / 商船补给 / 风暴眼 / 遇难船员
+// 局内随机事件：漂流宝箱 / 沉没祭坛 / 商船补给 / 风暴眼 / 遇难船员 / 潮钟 / 沉船暗格 / 雾中浮灯
 // 原则：不暂停、不弹窗、不打断操作。事件先在海面出现可读标记，玩家用"靠近/停留"做取舍。
 // 所有数值在 js/content.js（本轮新开），不碰 config.js 的定稿平衡。
-import { RUN_EVENTS, BIOME_EVENTS } from './content.js';
+import { RUN_EVENTS, BIOME_EVENTS, runEventVariant } from './content.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -116,15 +116,24 @@ export class RunEvents {
 
   _spawn(plan, game) {
     const bio = this.bio && plan.kind === this.bio.kind ? this.bio : null;
-    const def = bio || RUN_EVENTS.defs[plan.kind];
+    let def = bio || RUN_EVENTS.defs[plan.kind];
+    let choice = null;
+    if (!bio && def && def.variants) {
+      const variant = runEventVariant(plan.kind, this.biome);
+      if (variant) {
+        def = Object.assign({}, def, variant);
+        choice = variant.options || null;
+      }
+    }
     const ev = {
-      kind: plan.kind, def, bio, x: plan.spot.x, y: plan.spot.y,
+      kind: plan.kind, def, bio, choice, x: plan.spot.x, y: plan.spot.y,
       age: 0, hold: 0, used: false, dead: false,
       phase: this.rand() * TWO_PI,
       driftA: this.rand() * TWO_PI,
       target: null, owner: -1, timeLeft: 0,
       ambushT: 0, inside: false, tick: 0,
       previewKey: '', persist: false, lingerT: 0, mode: '', timedOut: false,
+      lure: null,
     };
     if (plan.kind === 'survivor') {
       // 救援浮标：离事件 700~1000px 的另一处海面，逼玩家选路线
@@ -147,7 +156,7 @@ export class RunEvents {
     if (game && game.hud) {
       // 第一个事件：把“停进光圈看收益”的教学并进同一条横幅，不额外叠第二条
       const guide = this._spawned === 0 && game._guideText ? game._guideText('event') : '';
-      const text = bio
+      const text = def.appear
         ? `${def.appear}｜${def.hint}`
         : `海面出现${def.name} · ${def.hint}`;
       game.hud.onEvent({
@@ -180,9 +189,13 @@ export class RunEvents {
       ev.age += dt;
       const life = ev.bio ? (ev.bio.life || RUN_EVENTS.life) : RUN_EVENTS.life;
       if (ev.age > life && !ev.used) {
-        if (ev.bio && !ev.timedOut) {
+        if (!ev.timedOut && ev.bio) {
           ev.timedOut = true;
           this._timeoutBiome(ev, game);
+        } else if (!ev.timedOut && ev.def.timeoutLine) {
+          ev.timedOut = true;
+          this._banner(game, ev.def.timeoutLine, ev.def.color, true);
+          this._cue(game, 'ui');
         }
         ev.dead = true;
       }
@@ -206,6 +219,9 @@ export class RunEvents {
         case 'merchant': this._updateMerchant(ev, dt, game); break;
         case 'stormEye': this._updateStormEye(ev, dt, game); break;
         case 'survivor': this._updateSurvivor(ev, dt, game); break;
+        case 'tideBell':
+        case 'wreckCache':
+        case 'fogLamp': this._updateChoice(ev, dt, game); break;
       }
     }
     this.list = this.list.filter((e) => !e.dead);
@@ -311,15 +327,18 @@ export class RunEvents {
     game.camera && game.camera.addShake(4);
   }
 
-  // 选项圈：横屏在左右，竖屏自动收窄仍放左右；裂谷沿"沟心—沟外"方向排
+  // 选项圈：横屏在左右，竖屏自动收窄仍放左右；裂谷沿"沟心—沟外"方向排。
+  // 新增通用事件用 at（单位向量）排三个选项圈：左右 + 正下方。
   _optionPositions(ev, cam) {
     const d = ev.bio;
-    if (!d) return [];
+    const opts = d ? d.options : ev.choice;
+    if (!opts) return [];
+    const src = d || ev.def;
     const portrait = !!(cam && cam.viewW && cam.viewW < 300);
-    const off = portrait ? 64 : d.offset;
-    const ring = portrait ? 38 : d.ring;
+    const off = portrait ? 64 : (src.offset || 110);
+    const ring = portrait ? 38 : (src.ring || 52);
     let ux = 1, uy = 0;
-    if (d.axis === 'trench') {
+    if (d && d.axis === 'trench') {
       const T = this.map.fx && this.map.fx.trench;
       if (T) {
         const dx = T.x - ev.x, dy = T.y - ev.y;
@@ -327,11 +346,12 @@ export class RunEvents {
         ux = dx / m; uy = dy / m;
       }
     }
-    return d.options.map((opt) => ({
-      opt, ring,
-      x: ev.x + ux * off * opt.side,
-      y: ev.y + uy * off * opt.side,
-    }));
+    return opts.map((opt) => {
+      if (Array.isArray(opt.at)) {
+        return { opt, ring, x: ev.x + opt.at[0] * off, y: ev.y + opt.at[1] * off };
+      }
+      return { opt, ring, x: ev.x + ux * off * opt.side, y: ev.y + uy * off * opt.side };
+    });
   }
 
   _biomeNear(game, ev) {
@@ -467,6 +487,112 @@ export class RunEvents {
     }
   }
 
+  // ── 新增 3 类通用事件：选项圈（tideBell / wreckCache / fogLamp）──
+  // 与海域专属事件共用"停进圈里读条"的交互，但结算全由 options 里的 gain/cost/effect 驱动。
+  _updateChoice(ev, dt, game) {
+    if (ev.used) {
+      // 浮灯点亮后：灯还留在海面上，把附近的鱼往灯下引；灯灭交给延迟追兵结算
+      if (ev.persist && ev.mode === 'lamp' && ev.lure) {
+        const fishes = game.fishSchool && game.fishSchool.fishes;
+        if (fishes) {
+          const R = ev.lure.radius || 240;
+          const sp = ev.lure.speed || 28;
+          for (const f of fishes) {
+            if (!f || f.dead) continue;
+            const dx = ev.x - f.x, dy = ev.y - f.y;
+            const dd = Math.hypot(dx, dy);
+            if (dd > R || dd < 1) continue;
+            f.x += (dx / dd) * sp * dt;
+            f.y += (dy / dd) * sp * dt;
+          }
+        }
+      }
+      return;
+    }
+    const hit = this._biomeNear(game, ev);
+    if (!hit) {
+      ev.nearKey = '';
+      ev.hold = Math.max(0, ev.hold - dt * 1.2);
+      ev.previewKey = '';
+      return;
+    }
+    ev.nearKey = hit.opt.key;
+    if (ev.previewKey !== hit.opt.key) {
+      ev.previewKey = hit.opt.key;
+      this._banner(game, hit.opt.brief, hit.opt.color, true);
+      this._cue(game, 'ui');
+    }
+    ev.hold = Math.min(RUN_EVENTS.hold, ev.hold + dt);
+    if (ev.hold < RUN_EVENTS.hold) return;
+    ev.hold = 0;
+    ev.used = true;
+    ev.fade = 0;
+    this._applyChoiceOption(ev, hit, game);
+  }
+
+  _applyChoiceOption(ev, hit, game) {
+    const opt = hit.opt, p = hit.p, s = hit.s;
+    const gain = opt.gain || {}, cost = opt.cost || {}, fx = opt.effect || {};
+    if (gain.score) this._addScore(game, gain.score, ev.x, ev.y);
+    if (gain.items) {
+      if (Array.isArray(gain.items)) {
+        for (const k of gain.items) this._dropKind(game, ev, k);
+      } else {
+        this._dropItems(game, ev, gain.items);
+      }
+    }
+    if (gain.heal) s.hp = Math.min(s.maxHp, s.hp + s.maxHp * gain.heal);
+    if (fx.pushFish) this._pushFish(game, ev.x, ev.y, fx.pushFish);
+    if (fx.lure) {
+      ev.persist = true;
+      ev.lingerT = fx.lure.time || 8;
+      ev.mode = 'lamp';
+      ev.lure = fx.lure;
+    }
+    if (cost.shipDamage) this._hurtShip(game, s, p, cost.shipDamage, 'event', ev);
+    if (cost.pullTrench) {
+      const T = this.map.fx && this.map.fx.trench;
+      if (T) {
+        const dx = T.x - ev.x, dy = T.y - ev.y;
+        const m = Math.hypot(dx, dy) || 1;
+        s.vx += (dx / m) * cost.pullTrench;
+        s.vy += (dy / m) * cost.pullTrench;
+      }
+    }
+    if (cost.ambush) this._ambush(game, { x: ev.x, y: ev.y }, cost.ambush);
+    if (cost.delayedAmbush) {
+      const da = cost.delayedAmbush;
+      this._echoes.push({
+        t: da.delay, x: ev.x, y: ev.y, ambush: da.table,
+        text: da.text || '', color: opt.color,
+      });
+    }
+    if (opt.echo) {
+      this._echoes.push(Object.assign({}, opt.echo, {
+        t: opt.echo.delay,
+        x: ev.x, y: ev.y,
+        pid: p ? p.id : -1,
+        color: opt.echo.color || opt.color,
+      }));
+    }
+    this._banner(game, opt.line, opt.color, true);
+    this._cue(game, 'item');
+  }
+
+  _pushFish(game, x, y, R) {
+    const fishes = game.fishSchool && game.fishSchool.fishes;
+    if (!fishes) return;
+    for (const f of fishes) {
+      if (!f || f.dead) continue;
+      const dx = f.x - x, dy = f.y - y;
+      const dd = Math.hypot(dx, dy);
+      if (dd < R && dd > 1) {
+        f.x = x + (dx / dd) * R;
+        f.y = y + (dy / dd) * R;
+      }
+    }
+  }
+
   // 第二拍：只做轻量结果，不新增常驻对象（不画新标记，不走交互读条）
   _echo(e, game) {
     if (e.item) this._dropKind(game, { x: e.x, y: e.y, kind: 'echo' }, e.item);
@@ -489,7 +615,8 @@ export class RunEvents {
         }
       }
     }
-    this._banner(game, e.text, e.color, true);
+    if (e.ambush) this._ambush(game, { x: e.x, y: e.y }, e.ambush);
+    if (e.text) this._banner(game, e.text, e.color, true);
     this._cue(game, 'ui');
   }
 
@@ -861,8 +988,11 @@ export class RunEvents {
       else if (ev.kind === 'merchant') this._drawMerchant(ctx, px, py, time, ev);
       else if (ev.kind === 'stormEye') this._drawStormEye(ctx, px, py, time, ev);
       else if (ev.kind === 'survivor') this._drawSurvivor(ctx, px, py, time, ev);
-      // 专属事件的取舍圈/名称要压在地貌之上，统一放到 renderOver 里画
-      if (!ev.bio) this._label(ctx, px, py, ev, cam.viewH, spr, art ? art.size : 0);
+      else if (ev.kind === 'tideBell') this._drawTideBell(ctx, px, py, time, ev);
+      else if (ev.kind === 'wreckCache') this._drawWreckCache(ctx, px, py, time, ev);
+      else if (ev.kind === 'fogLamp') this._drawFogLamp(ctx, px, py, time, ev);
+      // 专属事件/选项圈事件的名称压在地貌之上，统一放到 renderOver 里画
+      if (!ev.bio && !ev.choice) this._label(ctx, px, py, ev, cam.viewH, spr, art ? art.size : 0);
       ctx.restore();
     }
     this._edgePointer(ctx, cam, time);
@@ -904,10 +1034,10 @@ export class RunEvents {
     }
   }
 
-  // 地貌之后补画一层：专属事件的交互圈与名称不被珊瑚/浮冰/残骸盖住
+  // 地貌之后补画一层：专属事件/选项圈事件的交互圈与名称不被珊瑚/浮冰/残骸盖住
   renderOver(ctx, cam, time = 0) {
     for (const ev of this.list) {
-      if (!ev.bio) continue;
+      if (!ev.bio && !ev.choice) continue;
       const px = ev.x - cam.x, py = ev.y - cam.y;
       if (px < -180 || px > cam.viewW + 180 || py < -180 || py > cam.viewH + 180) continue;
       ctx.save();
@@ -965,8 +1095,8 @@ export class RunEvents {
     ctx.arc(x, y, r + k * 46, 0, TWO_PI);
     ctx.stroke();
     ctx.restore();
-    // 读条环（停留交互）；专属事件的读条画在选项圈上
-    if (ev.hold > 0.02 && !ev.used && !ev.bio) {
+    // 读条环（停留交互）；专属事件/选项圈事件的读条画在选项圈上
+    if (ev.hold > 0.02 && !ev.used && !ev.bio && !ev.choice) {
       const p = Math.min(1, ev.hold / RUN_EVENTS.hold);
       ctx.save();
       ctx.strokeStyle = col;
@@ -1406,6 +1536,131 @@ export class RunEvents {
     ctx.moveTo(2, -4);
     ctx.lineTo(6, -12 + wave * 4);
     ctx.stroke();
+    ctx.restore();
+  }
+
+  _drawTideBell(ctx, x, y, t, ev) {
+    const col = ev.def.color || '#d8c7a4';
+    ctx.save();
+    ctx.translate(x, y);
+    // 浮标木架
+    ctx.fillStyle = '#2a3a34';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 20, 32, 12, 0, 0, TWO_PI);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-12, 16); ctx.lineTo(-2, -22);
+    ctx.moveTo(12, 16); ctx.lineTo(2, -22);
+    ctx.stroke();
+    // 铜钟（随波轻摆）
+    const sway = Math.sin(t * 1.6 + ev.phase) * 0.14;
+    ctx.save();
+    ctx.translate(0, -24);
+    ctx.rotate(sway);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(0, 8);
+    ctx.stroke();
+    ctx.fillStyle = '#8a6a3a';
+    ctx.beginPath();
+    ctx.moveTo(-13, 22);
+    ctx.quadraticCurveTo(-12, 8, 0, 7);
+    ctx.quadraticCurveTo(12, 8, 13, 22);
+    ctx.quadraticCurveTo(0, 27, -13, 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#4a3220';
+    ctx.beginPath(); ctx.arc(0, 25, 3.5, 0, TWO_PI); ctx.fill();
+    ctx.restore();
+    // 声波：未处理时一圈圈荡开
+    if (!ev.used) {
+      for (let i = 0; i < 2; i++) {
+        const k = (t * 0.6 + i * 0.5 + ev.phase * 0.1) % 1;
+        ctx.globalAlpha = (1 - k) * 0.4;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, -10, 20 + k * 42, 0, TWO_PI);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  _drawWreckCache(ctx, x, y, t, ev) {
+    const col = ev.def.color || '#c8a878';
+    const bob = Math.sin(t * 1.5 + ev.phase) * 2.2;
+    ctx.save();
+    ctx.translate(x, y + bob);
+    ctx.rotate(-0.14 + Math.sin(t * 0.6 + ev.phase) * 0.03);
+    // 半沉的木箱
+    ctx.fillStyle = '#3a2a1c';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.fillRect(-30, -18, 60, 38);
+    ctx.strokeRect(-30, -18, 60, 38);
+    // 箱盖 + 铁扣
+    ctx.beginPath();
+    ctx.moveTo(-30, -18); ctx.lineTo(-24, -28); ctx.lineTo(24, -28); ctx.lineTo(30, -18);
+    ctx.stroke();
+    ctx.fillStyle = '#8a6a3a';
+    ctx.fillRect(-6, -22, 12, 10);
+    ctx.strokeRect(-6, -22, 12, 10);
+    // 翘起的撬棍
+    ctx.strokeStyle = '#b89458';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(20, 12); ctx.lineTo(42, -30);
+    ctx.stroke();
+    // 箱缝里的暗光
+    ctx.globalAlpha *= 0.5 + 0.35 * Math.sin(t * 3.2 + ev.phase);
+    ctx.fillStyle = '#ffd98e';
+    ctx.fillRect(-20, -6, 40, 3);
+    ctx.restore();
+  }
+
+  _drawFogLamp(ctx, x, y, t, ev) {
+    const col = ev.def.color || '#9fd8ea';
+    const bob = Math.sin(t * 1.4 + ev.phase) * 2.6;
+    ctx.save();
+    ctx.translate(x, y + bob);
+    // 浮底座
+    ctx.fillStyle = '#2a3a34';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 22, 28, 10, 0, 0, TWO_PI);
+    ctx.fill();
+    ctx.stroke();
+    // 灯罩
+    ctx.fillStyle = 'rgba(216,199,164,0.22)';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-16, 18); ctx.lineTo(-12, -18); ctx.lineTo(12, -18); ctx.lineTo(16, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-12, -18); ctx.lineTo(0, -28); ctx.lineTo(12, -18);
+    ctx.stroke();
+    // 灯芯与光晕
+    const lit = ev.used && ev.mode === 'lamp' ? 1 : 0;
+    const glow = lit ? 0.5 + 0.35 * Math.sin(t * 6 + ev.phase) : 0.25 + 0.15 * Math.sin(t * 2 + ev.phase);
+    ctx.globalAlpha *= glow;
+    ctx.fillStyle = '#ffe0a0';
+    ctx.beginPath();
+    ctx.arc(0, 0, lit ? 8 : 5, 0, TWO_PI);
+    ctx.fill();
+    ctx.globalAlpha *= 0.45;
+    ctx.beginPath();
+    ctx.arc(0, 0, lit ? 30 : 18, 0, TWO_PI);
+    ctx.fill();
     ctx.restore();
   }
 }

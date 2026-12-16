@@ -1,0 +1,213 @@
+{
+  "kinds": [
+    "driftChest",
+    "altar",
+    "merchant",
+    "stormEye",
+    "survivor",
+    "tideBell",
+    "wreckCache",
+    "fogLamp"
+  ],
+  "variants": 15,
+  "optionsRead": 45,
+  "optionsApplied": 30,
+  "failures": [],
+  "rows": [
+    {
+      "id": "tideBell/reef",
+      "biome": "reef",
+      "kind": "tideBell",
+      "name": "礁缝里的铜钟",
+      "hint": "停船敲钟，声会招鱼",
+      "hintLen": 9,
+      "options": [
+        "ringOnce",
+        "ringHard",
+        "cutRope"
+      ]
+    },
+    {
+      "id": "wreckCache/reef",
+      "biome": "reef",
+      "kind": "wreckCache",
+      "name": "礁洞里的寄存箱",
+      "hint": "撬礁洞箱，箱底有钩",
+      "hintLen": 9,
+      "options": [
+        "pryOuter",
+        "pryDeep",
+        "backOff"
+      ]
+    },
+    {
+      "id": "fogLamp/reef",
+      "biome": "reef",
+      "kind": "fogLamp",
+      "name": "礁湖里的引鱼灯",
+      "hint": "点灯引鱼，灯灭回头",
+      "hintLen": 9,
+      "options": [
+        "light",
+        "takeWick",
+        "leave"
+      ]
+    },
+    {
+      "id": "tideBell/ice",
+      "biome": "ice",
+      "kind": "tideBell",
+      "name": "冰下的吊钟",
+      "hint": "敲冰下钟，薄冰割船",
+      "hintLen": 9,
+      "options": [
+        "ringOnce",
+        "ringHard",
+        "cutRope"
+      ]
+    },
+    {
+      "id": "wreckCache/ice",
+      "biome": "ice",
+      "kind": "wreckCache",
+      "name": "冻在冰里的行李箱",
+      "hint": "凿冰撬箱，冰碴割手",
+      "hintLen": 9,
+      "options": [
+        "pryOuter",
+        "pryDeep",
+        "backOff"
+      ]
+    },
+    {
+      "id": "fogLamp/ice",
+      "biome": "ice",
+      "kind": "fogLamp",
+      "name": "冰缝里的引路灯",
+      "hint": "点灯聚鱼，小心灯灭",
+      "hintLen": 9,
+      "options": [
+        "light",
+        "takeWick",
+        "leave"
+      ]
+    },
+    {
+      "id": "tideBell/graveyard",
+      "biome": "graveyard",
+      "kind": "tideBell",
+      "name": "残桅上的警钟",
+      "hint": "摇残桅钟，浑水招鱼",
+      "hintLen": 9,
+      "options": [
+        "ringOnce",
+        "ringHard",
+        "cutRope"
+      ]
+    },
+    {
+      "id": "wreckCache/graveyard",
+      "biome": "graveyard",
+      "kind": "wreckCache",
+      "name": "舱底压着的货箱",
+      "hint": "翻沉船舱，小心暗钩",
+      "hintLen": 9,
+      "options": [
+        "pryOuter",
+        "pryDeep",
+        "backOff"
+      ]
+    },
+    {
+      "id": "fogLamp/graveyard",
+      "biome": "graveyard",
+      "kind": "fogLamp",
+      "name": "浑水上的引魂灯",
+      "hint": "点灯诱鱼，灯灭反扑",
+      "hintLen": 9,
+      "options": [
+        "light",
+        "takeWick",
+        "leave"
+      ]
+    },
+    {
+      "id": "tideBell/trench",
+      "biome": "trench",
+      "kind": "tideBell",
+      "name": "沟沿的告潮钟",
+      "hint": "敲沟沿钟，提防落石",
+      "hintLen": 9,
+      "options": [
+        "ringOnce",
+        "ringHard",
+        "cutRope"
+      ]
+    },
+    {
+      "id": "wreckCache/trench",
+      "biome": "trench",
+      "kind": "wreckCache",
+      "name": "沟壁挂着的补给箱",
+      "hint": "拆沟壁箱，提防吸力",
+      "hintLen": 9,
+      "options": [
+        "pryOuter",
+        "pryDeep",
+        "backOff"
+      ]
+    },
+    {
+      "id": "fogLamp/trench",
+      "biome": "trench",
+      "kind": "fogLamp",
+      "name": "沟边的守夜灯",
+      "hint": "点灯聚鱼，灯灭招鱼",
+      "hintLen": 9,
+      "options": [
+        "light",
+        "takeWick",
+        "leave"
+      ]
+    },
+    {
+      "id": "tideBell/village",
+      "biome": "village",
+      "kind": "tideBell",
+      "name": "栈桥头的避风钟",
+      "hint": "敲避风钟，火星烫船",
+      "hintLen": 9,
+      "options": [
+        "ringOnce",
+        "ringHard",
+        "cutRope"
+      ]
+    },
+    {
+      "id": "wreckCache/village",
+      "biome": "village",
+      "kind": "wreckCache",
+      "name": "塌屋下的渔具箱",
+      "hint": "刨塌屋箱，火星烫手",
+      "hintLen": 9,
+      "options": [
+        "pryOuter",
+        "pryDeep",
+        "backOff"
+      ]
+    },
+    {
+      "id": "fogLamp/village",
+      "biome": "village",
+      "kind": "fogLamp",
+      "name": "浅滩上的渔火灯",
+      "hint": "点灯引鱼，灯灭回滩",
+      "hintLen": 9,
+      "options": [
+        "light",
+        "takeWick",
+        "leave"
+      ]
+    }
+  ]
+}

@@ -117,7 +117,9 @@ export function fishDamageMul(f) {
 }
 
 // ── 局内随机事件 ──────────────────────────────────────────────────────
-// 5 类事件；每局随机抽 3 类，在 34s / 70s / 106s 依次浮出（不暂停、不弹窗）。
+// 8 类事件：原有 5 类（单点停留）+ 新增 3 类（选项圈 / 撬箱 / 浮灯）。
+// 每局随机抽 3 类，在 34s / 62s / 106s 依次浮出（不暂停、不弹窗）。
+// 新增 3 类按 map.biome 读 variants（五海域各一条，共 15 条），未命中的海域回退到基础定义。
 export const RUN_EVENTS = {
   spawnTimes: [34, 62, 106],
   perRun: 3,
@@ -125,7 +127,7 @@ export const RUN_EVENTS = {
   hold: 1.15,             // "停留交互"的统一读条时长
   minGap: 460,            // 事件之间至少隔开
   safeFromSpawn: 520,
-  kinds: ['driftChest', 'altar', 'merchant', 'stormEye', 'survivor'],
+  kinds: ['driftChest', 'altar', 'merchant', 'stormEye', 'survivor', 'tideBell', 'wreckCache', 'fogLamp'],
   defs: {
     driftChest: {
       name: '漂流宝箱',
@@ -177,8 +179,542 @@ export const RUN_EVENTS = {
       rewardScore: 140,
       rewardItems: 1,
     },
+
+    // ── 新增类型 1：潮钟（选项圈，先得利、后招鱼；响得越重来得越多）──
+    tideBell: {
+      name: '潮钟浮标',
+      hint: '停船敲钟，声会招鱼',
+      color: '#d8c7a4',
+      radius: 96, offset: 110, ring: 52, life: 70,
+      variants: {
+        reef: {
+          id: 'tideBell/reef',
+          trigger: { biome: 'reef', kind: 'tideBell', slot: 'generic' },
+          name: '礁缝里的铜钟',
+          hint: '停船敲钟，声会招鱼',
+          appear: '退潮的礁缝里卡着一口铜钟，钟绳缠在珊瑚枝上，钟舌还沾着盐。',
+          timeoutLine: '潮水退过钟身，钟舌垂下不再响',
+          options: [
+            {
+              key: 'ringOnce', label: '敲一声', color: '#ffd98e', at: [-1, 0],
+              brief: '敲一声 · 鱼群散开｜钟声传远，过会儿有鱼循声来',
+              line: '钟响一声，礁缝里的鱼四散；钟绳抖了两下，礁缝外的水皮翻起一串鳞光',
+              gain: { score: 45 },
+              effect: { pushFish: 200 },
+              cost: { delayedAmbush: { delay: 12, table: { herring: 2 }, text: '钟声传回来了 · 一队鲱鱼循声望过来' } },
+            },
+            {
+              key: 'ringHard', label: '连敲三声', color: '#ffb0a0', at: [1, 0],
+              brief: '连敲三声 · 鱼退得更远｜船舷震裂，来鱼更多',
+              line: '三声撞在礁壁上，珊瑚枝里的鱼全钻了出来；船舷震出一道裂缝，退潮声里混进别的响动',
+              gain: { score: 85 },
+              effect: { pushFish: 280 },
+              cost: {
+                shipDamage: 0.05,
+                delayedAmbush: { delay: 14, table: { herring: 3, puffer: 1 }, text: '钟声把礁湖里的东西都招来了 · 暗涌翻成鱼群' },
+              },
+            },
+            {
+              key: 'cutRope', label: '割绳', color: '#a0b2aa', at: [0, 1],
+              brief: '割绳放流 · 不敲钟｜不得分，钟随潮漂走',
+              line: '你割断钟绳，铜钟歪进水里，顺着退潮漂远了',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+        ice: {
+          id: 'tideBell/ice',
+          trigger: { biome: 'ice', kind: 'tideBell', slot: 'generic' },
+          name: '冰下的吊钟',
+          hint: '敲冰下钟，薄冰割船',
+          appear: '冰层下悬着一口铜钟，钟口冻着一圈白霜，钟绳从冰缝里垂出来。',
+          timeoutLine: '冰面重新冻住，钟声闷了回去',
+          options: [
+            {
+              key: 'ringOnce', label: '轻敲一声', color: '#ffd98e', at: [-1, 0],
+              brief: '轻敲一声 · 鱼群散开｜冰面会裂，钟声引鱼',
+              line: '钟声闷在冰下，鱼群一缩；冰缝里渗出细水，远处传来划水声',
+              gain: { score: 45 },
+              effect: { pushFish: 200 },
+              cost: { delayedAmbush: { delay: 12, table: { swift: 2 }, text: '钟声顺着冰缝走远了 · 两条梭鱼贴上来' } },
+            },
+            {
+              key: 'ringHard', label: '砸钟三下', color: '#ffb0a0', at: [1, 0],
+              brief: '砸钟三下 · 鱼退得远｜薄冰割船，追来的更多',
+              line: '第三下砸穿了冰，钟声炸开；碎冰刮过船板，几条背脊贴着冰底游来',
+              gain: { score: 85 },
+              effect: { pushFish: 280 },
+              cost: {
+                shipDamage: 0.06,
+                delayedAmbush: { delay: 14, table: { swift: 2, puffer: 1 }, text: '钟声炸开 · 冰下的鱼群朝这边聚' },
+              },
+            },
+            {
+              key: 'cutRope', label: '绕开冰钟', color: '#a0b2aa', at: [0, 1],
+              brief: '绕开冰钟 · 不敲｜不得分，钟还吊在冰下',
+              line: '你把船从冰钟旁推开，白霜下的钟舌没再动',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+        graveyard: {
+          id: 'tideBell/graveyard',
+          trigger: { biome: 'graveyard', kind: 'tideBell', slot: 'generic' },
+          name: '残桅上的警钟',
+          hint: '摇残桅钟，浑水招鱼',
+          appear: '半截桅杆上挂着警钟，钟绳垂进浑水，钟舌还沾着泥。',
+          timeoutLine: '钟绳泡软，警钟歪在桅杆上不再响',
+          options: [
+            {
+              key: 'ringOnce', label: '摇一下', color: '#ffd98e', at: [-1, 0],
+              brief: '摇一下 · 浑水鱼退开｜钟声贴着水皮走，会引东西来',
+              line: '警钟晃了一下，近处的鱼沉底；浑水另一头，有几道背鳍翻上来',
+              gain: { score: 45 },
+              effect: { pushFish: 200 },
+              cost: { delayedAmbush: { delay: 12, table: { eel: 1, herring: 2 }, text: '钟声在断板间拐了个弯 · 浑水里的东西循声游来' } },
+            },
+            {
+              key: 'ringHard', label: '猛摇钟绳', color: '#ffb0a0', at: [1, 0],
+              brief: '猛摇钟绳 · 鱼退得远｜船板被勒伤，来的更多',
+              line: '钟绳勒进船舷，钟声把浑水震出一圈泥；鱼退开了，泥里却浮起更多背鳍',
+              gain: { score: 85 },
+              effect: { pushFish: 280 },
+              cost: {
+                shipDamage: 0.05,
+                delayedAmbush: { delay: 14, table: { eel: 2, herring: 2 }, text: '泥水翻上来 · 警钟招来的东西到了' },
+              },
+            },
+            {
+              key: 'cutRope', label: '割断钟绳', color: '#a0b2aa', at: [0, 1],
+              brief: '割断钟绳 · 不碰｜不得分，警钟沉回浑水',
+              line: '钟绳一松，警钟砸进浑水，连个响都没传远',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+        trench: {
+          id: 'tideBell/trench',
+          trigger: { biome: 'trench', kind: 'tideBell', slot: 'generic' },
+          name: '沟沿的告潮钟',
+          hint: '敲沟沿钟，提防落石',
+          appear: '沟沿立着一根旧木桩，桩上的铜钟被吸力拽得斜斜的，钟绳磨得发白。',
+          timeoutLine: '吸力把钟身拽歪，钟舌贴在桩上不动了',
+          options: [
+            {
+              key: 'ringOnce', label: '敲一声', color: '#ffd98e', at: [-1, 0],
+              brief: '敲一声 · 鱼被钟声逼开｜吸力把钟声往沟底拖，有东西往上爬',
+              line: '钟响一声就被沟底吞了半截，近处的鱼往外散；沟沿滚下几粒碎石',
+              gain: { score: 45 },
+              effect: { pushFish: 200 },
+              cost: { delayedAmbush: { delay: 12, table: { poison: 2 }, text: '沟底有东西顺着钟声爬上来 · 两条毒刺鱼冒出水面' } },
+            },
+            {
+              key: 'ringHard', label: '连敲三声', color: '#ffb0a0', at: [1, 0],
+              brief: '连敲三声 · 鱼退得远｜船被吸向沟心，碎石砸舷，追来的鱼更多',
+              line: '三声钟响撞进沟里，鱼群往外逃；木桩一歪，碎石砸上船板，船头被吸力拽向沟心',
+              gain: { score: 85 },
+              effect: { pushFish: 280 },
+              cost: {
+                shipDamage: 0.04,
+                pullTrench: 150,
+                delayedAmbush: { delay: 14, table: { poison: 2, eel: 1 }, text: '沟底的泡一串串冒上来 · 鱼群顺着吸力浮起' },
+              },
+            },
+            {
+              key: 'cutRope', label: '松绳放钟', color: '#a0b2aa', at: [0, 1],
+              brief: '松绳放钟 · 不敲｜不得分，钟坠进沟底',
+              line: '你松开钟绳，铜钟被吸力卷下沟沿，很快连影子都没了',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+        village: {
+          id: 'tideBell/village',
+          trigger: { biome: 'village', kind: 'tideBell', slot: 'generic' },
+          name: '栈桥头的避风钟',
+          hint: '敲避风钟，火星烫船',
+          appear: '烧黑的栈桥头挂着一口避风钟，钟绳上还系着半截渔网。',
+          timeoutLine: '潮水漫过栈桥，钟声沉进水里',
+          options: [
+            {
+              key: 'ringOnce', label: '敲一声', color: '#ffd98e', at: [-1, 0],
+              brief: '敲一声 · 浅滩的鱼散开｜火星抖落，钟声还会把鱼引回来',
+              line: '钟声贴着浅滩传开，鱼群钻回芦苇；钟绳上的火星掉进水里，滋滋响',
+              gain: { score: 45 },
+              effect: { pushFish: 200 },
+              cost: { delayedAmbush: { delay: 12, table: { herring: 3 }, text: '火星灭了，鱼群又循着钟声聚回滩边' } },
+            },
+            {
+              key: 'ringHard', label: '连敲三声', color: '#ffb0a0', at: [1, 0],
+              brief: '连敲三声 · 鱼退到滩外｜震落火星烫船板，招鱼更多',
+              line: '三声钟响震得栈桥直晃，火星簌簌落在甲板上；鱼群退到滩外，又贴着桥桩聚回来',
+              gain: { score: 85 },
+              effect: { pushFish: 280 },
+              cost: {
+                shipDamage: 0.05,
+                delayedAmbush: { delay: 14, table: { puffer: 1, herring: 2 }, text: '栈桥上的火星被风卷起来 · 鱼群跟着火头挤向船' },
+              },
+            },
+            {
+              key: 'cutRope', label: '解开钟绳', color: '#a0b2aa', at: [0, 1],
+              brief: '解开钟绳 · 不敲｜不得分，钟落进浅滩',
+              line: '你解开渔网结，避风钟滑进浅水，钟口朝下扣在沙里',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+      },
+    },
+
+    // ── 新增类型 2：暗格箱（两层撬法；浅撬只刮船，深撬多拿一件但船体受伤、腥水招鱼）──
+    wreckCache: {
+      name: '沉船暗格',
+      hint: '停船撬箱，箱底有钩',
+      color: '#c8a878',
+      radius: 98, offset: 110, ring: 52, life: 66,
+      variants: {
+        reef: {
+          id: 'wreckCache/reef',
+          trigger: { biome: 'reef', kind: 'wreckCache', slot: 'generic' },
+          name: '礁洞里的寄存箱',
+          hint: '撬礁洞箱，箱底有钩',
+          appear: '珊瑚洞里卡着一只木箱，箱扣缠着渔网，缝里渗出盐渍。',
+          timeoutLine: '潮水灌满礁洞，箱盖自己合上了',
+          options: [
+            {
+              key: 'pryOuter', label: '撬外板', color: '#ffd98e', at: [-1, 0],
+              brief: '撬外板 · 拿一件补给｜撬棍会刮伤船板',
+              line: '外板一撬就开，里面滚出一件补给；撬棍打滑，在船舷刮出一道白痕',
+              gain: { score: 60, items: 1 },
+              cost: { shipDamage: 0.03 },
+            },
+            {
+              key: 'pryDeep', label: '拆暗格', color: '#ffb0a0', at: [1, 0],
+              brief: '拆暗格 · 多拿一件｜船体受伤，腥水招鱼',
+              line: '暗格里还压着一件货；箱底盐渍洇成一股腥水，洞外的鱼顺着味撞进来',
+              gain: { score: 100, items: 2 },
+              cost: {
+                shipDamage: 0.06,
+                delayedAmbush: { delay: 10, table: { herring: 3 }, text: '腥水散开 · 鱼群撞进珊瑚洞' },
+              },
+            },
+            {
+              key: 'backOff', label: '原样放回', color: '#a0b2aa', at: [0, 1],
+              brief: '原样放回 · 不碰｜不得分，也不惹鱼',
+              line: '你把网结系回去，木箱退回珊瑚洞深处',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+        ice: {
+          id: 'wreckCache/ice',
+          trigger: { biome: 'ice', kind: 'wreckCache', slot: 'generic' },
+          name: '冻在冰里的行李箱',
+          hint: '凿冰撬箱，冰碴割手',
+          appear: '冰层里冻着一只行李箱，箱角露出半截铜扣，冰面下还有气泡。',
+          timeoutLine: '冰面又冻厚一层，铜扣被埋住了',
+          options: [
+            {
+              key: 'pryOuter', label: '凿开箱角', color: '#ffd98e', at: [-1, 0],
+              brief: '凿开箱角 · 拿一件补给｜冰碴会划伤船板',
+              line: '冰壳凿开一个角，箱里滑出一件补给；碎冰顺着舷边刮下去',
+              gain: { score: 60, items: 1 },
+              cost: { shipDamage: 0.03 },
+            },
+            {
+              key: 'pryDeep', label: '连箱底撬起', color: '#ffb0a0', at: [1, 0],
+              brief: '连箱底撬起 · 多拿一件｜冰水灌舱，鱼跟进来',
+              line: '整只箱子撬出冰面，底下又掉出一件；冰水顺着裂缝灌上甲板，水下游来几条鱼',
+              gain: { score: 100, items: 2 },
+              cost: {
+                shipDamage: 0.06,
+                delayedAmbush: { delay: 10, table: { swift: 2 }, text: '冰缝里的水动了 · 梭鱼顺着裂缝游来' },
+              },
+            },
+            {
+              key: 'backOff', label: '绕开冰包', color: '#a0b2aa', at: [0, 1],
+              brief: '绕开冰包 · 不碰｜不得分，箱子继续冻着',
+              line: '你绕开冰包，行李箱还冻在原处，气泡慢慢往上冒',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+        graveyard: {
+          id: 'wreckCache/graveyard',
+          trigger: { biome: 'graveyard', kind: 'wreckCache', slot: 'generic' },
+          name: '舱底压着的货箱',
+          hint: '翻沉船舱，小心暗钩',
+          appear: '半沉的货舱里卡着一只铁皮箱，箱盖被断板压住，绳子还绷着。',
+          timeoutLine: '浑水漫过舱口，货箱又沉下去半截',
+          options: [
+            {
+              key: 'pryOuter', label: '翻外板', color: '#ffd98e', at: [-1, 0],
+              brief: '翻外板 · 拿一件补给｜箱沿暗钩会划船',
+              line: '断板一掀，铁箱里滑出一件补给；箱沿的暗钩在你船舷划开一道口子',
+              gain: { score: 60, items: 1 },
+              cost: { shipDamage: 0.03 },
+            },
+            {
+              key: 'pryDeep', label: '拖箱上甲板', color: '#ffb0a0', at: [1, 0],
+              brief: '拖箱上甲板 · 多拿一件｜船体受伤，浑水里的东西围上来',
+              line: '铁箱砸上甲板，底下又掉出一件；箱底拖出一片浑泥，断板后头的鱼贴了上来',
+              gain: { score: 100, items: 2 },
+              cost: {
+                shipDamage: 0.06,
+                delayedAmbush: { delay: 10, table: { eel: 1, herring: 2 }, text: '浑泥散开 · 水下的东西摸到船边' },
+              },
+            },
+            {
+              key: 'backOff', label: '把断板盖回去', color: '#a0b2aa', at: [0, 1],
+              brief: '把断板盖回去 · 不碰｜不得分，箱子仍压舱底',
+              line: '你把断板推回去，铁箱闷在舱底，绳子松了半寸',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+        trench: {
+          id: 'wreckCache/trench',
+          trigger: { biome: 'trench', kind: 'wreckCache', slot: 'generic' },
+          name: '沟壁挂着的补给箱',
+          hint: '拆沟壁箱，提防吸力',
+          appear: '沟壁的断绳上挂着一只补给箱，箱底被吸力扯得直响。',
+          timeoutLine: '挂绳被吸力扯断，箱子坠回了沟底',
+          options: [
+            {
+              key: 'pryOuter', label: '解下箱盖', color: '#ffd98e', at: [-1, 0],
+              brief: '解下箱盖 · 拿一件补给｜船会被吸力往沟里带',
+              line: '箱盖一松，一件补给落上甲板；吸力扯着船头，往沟心滑了半步',
+              gain: { score: 60, items: 1 },
+              cost: { pullTrench: 110 },
+            },
+            {
+              key: 'pryDeep', label: '连绳一起割', color: '#ffb0a0', at: [1, 0],
+              brief: '连绳割下 · 多拿一件｜船被石角磕伤，沟底鱼往上涌',
+              line: '你割断挂绳，箱子整只砸进船里，又滚出一件；石角磕在船舷上，沟底冒起一串气泡',
+              gain: { score: 100, items: 2 },
+              cost: {
+                shipDamage: 0.05,
+                pullTrench: 150,
+                delayedAmbush: { delay: 10, table: { poison: 2, herring: 2 }, text: '沟底起了泡 · 鱼群顺着吸力浮上来' },
+              },
+            },
+            {
+              key: 'backOff', label: '松手退开', color: '#a0b2aa', at: [0, 1],
+              brief: '松手退开 · 不拆｜不得分，箱子挂回沟壁',
+              line: '你松开手，箱子又被吸力扯回沟壁，绳子吱呀响了两声',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+        village: {
+          id: 'wreckCache/village',
+          trigger: { biome: 'village', kind: 'wreckCache', slot: 'generic' },
+          name: '塌屋下的渔具箱',
+          hint: '刨塌屋箱，火星烫手',
+          appear: '烧塌的高脚屋下压着一只渔具箱，箱盖还冒烟，旁边是没烧完的渔网。',
+          timeoutLine: '屋梁塌下来，渔具箱被埋进灰里',
+          options: [
+            {
+              key: 'pryOuter', label: '扒开屋板', color: '#ffd98e', at: [-1, 0],
+              brief: '扒开屋板 · 拿一件补给｜火星落在船板上',
+              line: '屋板一掀，箱里滚出一件补给；几点火星蹦上甲板，烫出一股焦味',
+              gain: { score: 60, items: 1 },
+              cost: { shipDamage: 0.03 },
+            },
+            {
+              key: 'pryDeep', label: '把箱底拖出来', color: '#ffb0a0', at: [1, 0],
+              brief: '拖出箱底 · 多拿一件｜船板被火燎伤，烟招鱼群',
+              line: '箱底拖出来，底下还压着一件；火舌舔过船舷，烟柱把浅滩的鱼引了过来',
+              gain: { score: 100, items: 2 },
+              cost: {
+                shipDamage: 0.06,
+                delayedAmbush: { delay: 10, table: { puffer: 1, herring: 2 }, text: '烟柱压低 · 浅滩的鱼群顺着烟游来' },
+              },
+            },
+            {
+              key: 'backOff', label: '由它埋着', color: '#a0b2aa', at: [0, 1],
+              brief: '由它埋着 · 不刨｜不得分，火自己烧完',
+              line: '你退开塌屋，箱角很快被落灰盖住，只剩一点烟往外冒',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+      },
+    },
+
+    // ── 新增类型 3：浮灯（点灯把鱼引向灯，灯灭后鱼掉头找船；也可拆灯换一件补给）──
+    fogLamp: {
+      name: '雾中浮灯',
+      hint: '停船点灯，灯灭招鱼',
+      color: '#9fd8ea',
+      radius: 96, offset: 110, ring: 52, life: 68,
+      variants: {
+        reef: {
+          id: 'fogLamp/reef',
+          trigger: { biome: 'reef', kind: 'fogLamp', slot: 'generic' },
+          name: '礁湖里的引鱼灯',
+          hint: '点灯引鱼，灯灭回头',
+          appear: '浅礁上漂着一盏玻璃浮灯，灯芯还湿着，灯座拴着半截麻绳。',
+          timeoutLine: '灯芯被浪打湿，浮灯歪进礁缝里',
+          options: [
+            {
+              key: 'light', label: '点亮', color: '#ffd98e', at: [-1, 0],
+              brief: '点亮 · 鱼群游向灯｜灯油耗尽，鱼会掉头找船',
+              line: '灯芯亮了，鱼群在灯下挤成一团；灯油熬干，它们掉头往船头游',
+              gain: { score: 50 },
+              effect: { lure: { radius: 250, time: 9, speed: 30 } },
+              cost: { delayedAmbush: { delay: 12, table: { herring: 3 }, text: '灯油耗尽 · 被引来的鱼掉头朝船游来' } },
+            },
+            {
+              key: 'takeWick', label: '拆下灯罩', color: '#9fd8ea', at: [1, 0],
+              brief: '拆下灯罩 · 拿走一件补给｜水花会惊起鱼群',
+              line: '你把灯罩拧下来揣进舱里；灯座一歪，水花溅开，鱼群立刻朝这边挤过来',
+              gain: { score: 40, items: ['light'] },
+              cost: { ambush: { herring: 2 } },
+            },
+            {
+              key: 'leave', label: '不碰', color: '#a0b2aa', at: [0, 1],
+              brief: '不碰 · 灯顺潮漂走｜不得分，也不招鱼',
+              line: '你松开麻绳，浮灯顺着礁湖的潮水漂向缺口',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+        ice: {
+          id: 'fogLamp/ice',
+          trigger: { biome: 'ice', kind: 'fogLamp', slot: 'generic' },
+          name: '冰缝里的引路灯',
+          hint: '点灯聚鱼，小心灯灭',
+          appear: '一块浮冰上搁着一盏铜壳灯，玻璃罩上结着霜，里头的灯芯还没湿透。',
+          timeoutLine: '霜把灯芯冻住，铜灯歪进雪堆里',
+          options: [
+            {
+              key: 'light', label: '点亮', color: '#ffd98e', at: [-1, 0],
+              brief: '点亮 · 鱼群聚向灯火｜灯灭后鱼会追着船影',
+              line: '铜灯亮起，冰缝里的鱼贴着光游；灯油耗尽，它们转头朝船底聚来',
+              gain: { score: 50 },
+              effect: { lure: { radius: 250, time: 9, speed: 30 } },
+              cost: { delayedAmbush: { delay: 12, table: { swift: 2 }, text: '灯灭了 · 冰缝里的梭鱼顺着船影追来' } },
+            },
+            {
+              key: 'takeWick', label: '拧下灯罩', color: '#9fd8ea', at: [1, 0],
+              brief: '拧下灯罩 · 拿走一件补给｜破冰声惊动附近鱼群',
+              line: '灯罩一拧就下，铜壳磕在冰上响了声；附近的鱼被惊动，朝船这边游来',
+              gain: { score: 40, items: ['light'] },
+              cost: { ambush: { swift: 1, herring: 2 } },
+            },
+            {
+              key: 'leave', label: '不碰', color: '#a0b2aa', at: [0, 1],
+              brief: '不碰 · 让灯冻在冰上｜不得分，也不惊鱼',
+              line: '你没去碰那盏灯，霜又厚了一层，把玻璃罩蒙住了',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+        graveyard: {
+          id: 'fogLamp/graveyard',
+          trigger: { biome: 'graveyard', kind: 'fogLamp', slot: 'generic' },
+          name: '浑水上的引魂灯',
+          hint: '点灯诱鱼，灯灭反扑',
+          appear: '残板上搁着一盏玻璃灯，灯油浮在水面，灯罩里缠着几根水草。',
+          timeoutLine: '水草缠死灯芯，灯灭在浑水里',
+          options: [
+            {
+              key: 'light', label: '点亮', color: '#ffd98e', at: [-1, 0],
+              brief: '点亮 · 把鱼引向灯｜灯油耗完，鱼群回头找船',
+              line: '灯亮在浑水上，鱼群朝光聚过去；灯油烧干那刻，它们又掉头压向船尾',
+              gain: { score: 50 },
+              effect: { lure: { radius: 260, time: 9, speed: 28 } },
+              cost: { delayedAmbush: { delay: 12, table: { eel: 1, herring: 2 }, text: '灯油耗完 · 浑水里的鱼回头压向船尾' } },
+            },
+            {
+              key: 'takeWick', label: '拆下灯芯', color: '#9fd8ea', at: [1, 0],
+              brief: '拆下灯芯 · 拿走一件补给｜水花把附近的鱼惊起来',
+              line: '你把灯芯和玻璃罩塞进舱里；灯座一翻，浑水炸开一圈浪，断板后头的鱼朝这边挤来',
+              gain: { score: 40, items: ['light'] },
+              cost: { ambush: { eel: 1, herring: 2 } },
+            },
+            {
+              key: 'leave', label: '不碰', color: '#a0b2aa', at: [0, 1],
+              brief: '不碰 · 灯在浑水里漂走｜不得分，也不招鱼',
+              line: '你让开船头，那盏灯顺着浑水漂到断板后面去了',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+        trench: {
+          id: 'fogLamp/trench',
+          trigger: { biome: 'trench', kind: 'fogLamp', slot: 'generic' },
+          name: '沟边的守夜灯',
+          hint: '点灯聚鱼，灯灭招鱼',
+          appear: '沟沿的岩缝里插着一盏守夜灯，灯罩被吸力压得咯咯响，灯油还是满的。',
+          timeoutLine: '吸力把灯拔下沟沿，灯灭在沟底',
+          options: [
+            {
+              key: 'light', label: '点亮', color: '#ffd98e', at: [-1, 0],
+              brief: '点亮 · 鱼群绕着灯转｜灯油烧完，鱼顺着船影上来',
+              line: '灯亮起来，沟边的鱼都朝灯游；灯油见底时，它们顺着吸力往船这边卷',
+              gain: { score: 50 },
+              effect: { lure: { radius: 260, time: 9, speed: 28 } },
+              cost: { delayedAmbush: { delay: 12, table: { poison: 2 }, text: '守夜灯灭了 · 沟边的鱼顺着吸力卷向船' } },
+            },
+            {
+              key: 'takeWick', label: '拔下灯芯', color: '#9fd8ea', at: [1, 0],
+              brief: '拔下灯芯 · 拿走一件补给｜碎石砸舷，鱼群被惊起',
+              line: '你把灯芯拔下来，岩缝里掉下一串碎石，砸在舷边；水下的鱼被响声惊起，朝船涌来',
+              gain: { score: 40, items: ['light'] },
+              cost: { shipDamage: 0.03, ambush: { poison: 2, herring: 2 } },
+            },
+            {
+              key: 'leave', label: '不碰', color: '#a0b2aa', at: [0, 1],
+              brief: '不碰 · 让灯留在沟沿｜不得分，也不引鱼',
+              line: '你退回沟外，守夜灯还插在岩缝里，被吸力扯得直晃',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+        village: {
+          id: 'fogLamp/village',
+          trigger: { biome: 'village', kind: 'fogLamp', slot: 'generic' },
+          name: '浅滩上的渔火灯',
+          hint: '点灯引鱼，灯灭回滩',
+          appear: '烧剩的栈桥桩上挂着一盏渔火灯，灯罩熏得发黑，灯芯还留着一点油。',
+          timeoutLine: '浪打翻灯罩，渔火灯熄在桩边',
+          options: [
+            {
+              key: 'light', label: '点亮', color: '#ffd98e', at: [-1, 0],
+              brief: '点亮 · 鱼群游向灯火｜灯灭后鱼会转回浅滩',
+              line: '灯芯亮起来，浅滩的鱼围着光打转；油尽灯暗，它们又贴着滩边往回游',
+              gain: { score: 50 },
+              effect: { lure: { radius: 250, time: 9, speed: 30 } },
+              cost: { delayedAmbush: { delay: 12, table: { puffer: 1, herring: 2 }, text: '渔火灯灭了 · 浅滩的鱼群转回船边' } },
+            },
+            {
+              key: 'takeWick', label: '摘下灯罩', color: '#9fd8ea', at: [1, 0],
+              brief: '摘下灯罩 · 拿走一件补给｜火星烫船，鱼群惊起',
+              line: '你摘下熏黑的灯罩，火星落进浅水，滋啦一声；鱼群炸开，随即贴着栈桥朝船挤来',
+              gain: { score: 40, items: ['light'] },
+              cost: { shipDamage: 0.03, ambush: { puffer: 1, herring: 2 } },
+            },
+            {
+              key: 'leave', label: '不碰', color: '#a0b2aa', at: [0, 1],
+              brief: '不碰 · 让灯挂在桩上｜不得分，也不惊鱼',
+              line: '你没碰那盏灯，潮水漫过桩脚，灯罩在风里轻轻撞着木桩',
+              gain: {}, cost: {},
+            },
+          ],
+        },
+      },
+    },
   },
 };
+
+// 读某类新增事件在当前海域的变体；trigger 与 biome/kind 不一致时视为未命中。
+export function runEventVariant(kind, biome) {
+  const def = RUN_EVENTS.defs[kind];
+  const v = def && def.variants ? def.variants[biome] : null;
+  return v && v.trigger && v.trigger.biome === biome && v.trigger.kind === kind ? v : null;
+}
 
 // ── 五海域专属局内事件 ────────────────────────────────────────────────
 // 每张图只出现自己的一条，一局最多一次（RunEvents 把它固定插在中段）。
