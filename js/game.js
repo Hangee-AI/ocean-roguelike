@@ -217,7 +217,14 @@ export class Game {
 
     // 音效与音乐（附录待补）：程序化合成，环境不支持时静默降级
     // 低端机把声部预算/分层一起收窄（见 js/audio.js 的 low 档）
-    this.sound = new Sound({ tier });
+    this.sound = new Sound({
+      tier,
+      volumes: {
+        master: this.settings.masterVolume,
+        music: this.settings.musicVolume,
+        sfx: this.settings.sfxVolume,
+      },
+    });
     // 设置里的音乐/音效/画面档位/战斗反馈开关即时生效（不打断已排队的节点，只改总线增益）
     this.settings.subscribe(() => {
       this._applyAudioSettings();
@@ -570,6 +577,12 @@ export class Game {
 
   _applyAudioSettings() {
     if (!this.sound || !this.settings) return;
+    // 音量与静音分开记忆：音量进总线增益，开关进 musicOn/sfxOn
+    this.sound.setVolumes({
+      master: this.settings.masterVolume,
+      music: this.settings.musicVolume,
+      sfx: this.settings.sfxVolume,
+    });
     this.sound.setMusicOn(this.settings.music);
     this.sound.setSfxOn(this.settings.sfx);
   }
@@ -1099,6 +1112,9 @@ export class Game {
     this._applyFeedbackSettings();
     this.wakeParticles = [];
     this._applyPresentationSettings();
+    if (this.sound && this.mapGen && this.mapGen.map) {
+      this.sound.setMap(this.mapGen.map.styleId || 'lagoon');
+    }
   }
 
   // 镜头放大：世界渲染在「视野单位」里进行，2D/GL 两趟同时按 zoom 放大到屏幕
@@ -1345,7 +1361,11 @@ export class Game {
     // 上一局的粒子/冲击环/闪白不跨局：世界坐标不同，残留会在新局开头闪一下
     this.vfx.clear();
     // 局末的风暴/低沉环境音与残血/BOSS 强度不延续到新局的开场静海
-    if (this.sound) this.sound.resetRun();
+    if (this.sound) {
+      this.sound.resetRun();
+      this.sound.setMap((this.mapGen && this.mapGen.map && this.mapGen.map.styleId) || 'lagoon');
+    }
+    this._bossAudioState = '';
     this._bossSeg = null;        // BOSS 血条 4 段推进计数
     this._evacSec = null;        // 撤离读秒上一秒
     this._sfxQueue = null;       // 结算页延迟音（避免和胜/败主题同帧叠响）
@@ -5864,7 +5884,7 @@ export class Game {
       this.seaLife.update(dt, { x: -99999, y: -99999 });
       this._updateGulls(dt);
       this.sound.setTheme('menu');
-      this.sound.update(dt, { storm: 0.08, scene: 'menu' });
+      this.sound.update(dt, { storm: 0.08, scene: 'menu', map: this.sound.map || undefined });
       return;
     }
 
@@ -5888,7 +5908,7 @@ export class Game {
       this._updateSfxQueue(dt);
       this._pollResultNotice();
       this.sound.setTheme('result');
-      this.sound.update(dt, { storm: 0.1, scene: 'result', win: !!(this._pending && this._pending.win) });
+      this.sound.update(dt, { storm: 0.1, scene: 'result', win: !!(this._pending && this._pending.win), map: this.sound.map || undefined });
       return;
     }
 
@@ -5952,6 +5972,7 @@ export class Game {
       storm: stormK, scene: 'game', t: this.director.time,
       density, hp: hpRatio, boss: bossOn,
       bossHp: this.boss && this.boss.maxHp ? this.boss.hp / this.boss.maxHp : 1,
+      map: (this.mapGen && this.mapGen.map && this.mapGen.map.styleId) || undefined,
     });
 
     this.mode.beforeUpdate(dt, this);
@@ -6044,6 +6065,14 @@ export class Game {
       if (this.boss.pendingShake > 0) {
         this.camera.addShake(this.boss.pendingShake);
         this.boss.pendingShake = 0;
+      }
+      // 预警读条：BOSS 进入 telegraph 的当帧给独立预警音（闪避战斗音，只影响听感）
+      if (!this.online && this.boss) {
+        const bst = this.boss.state;
+        if (bst === 'telegraph' && this._bossAudioState !== 'telegraph' && this.sound) {
+          this.sound.play(this.boss.enraged ? 'bossWarnRage' : 'bossWarn', { boss: this.boss.type });
+        }
+        this._bossAudioState = bst;
       }
       this._updateBossBarAudio();
     }
@@ -6384,16 +6413,16 @@ export class Game {
   // 事件 → 音效（Sound 内部限频，这里只做映射表）
   _soundEvent(e) {
     switch (e.type) {
-      case 'kill': this.sound.play('kill'); break;
+      case 'kill': this.sound.play('kill', { src: e.src }); break;
       case 'hit':
         this.sound.play('hit', { src: e.src });
         // 暴击在普通命中之上叠一记短促高音确认（不同音源，限频由 Sound 内部处理）
-        if (e.crit) this.sound.play('kill');
+        if (e.crit) this.sound.play('kill', { src: e.src });
         break;
-      case 'shipHit': this.sound.play('hurt', { damage: e.damage }); break;
+      case 'shipHit': this.sound.play('hurt', { damage: e.damage, source: e.source }); break;
       case 'xp': this.sound.play('xp'); break;
       case 'item': if (!e.silent) this.sound.play('item'); break;
-      case 'evolve': this.sound.play('evolve', { weapon: e.kind, kind: e.kind }); break;
+      case 'evolve': this.sound.play('evolve', { weapon: e.kind || 'broadside', kind: e.kind }); break;
       case 'cannon': this.sound.play('cannon'); break;
       case 'netSnag': this.sound.play('net'); break;
       case 'depthLaunch': this.sound.play('depthDrop'); break;
@@ -6407,6 +6436,22 @@ export class Game {
       case 'bossTelegraph': this.sound.play('bossTell'); break;
       case 'bossSweep': this.sound.play('bossSweep'); break;
       case 'eliteTell': this.sound.play('bossSummon'); break;
+      case 'charge': this.sound.play('weapon', { weapon: 'charge' }); break;
+      case 'mineBoom': this.sound.play('mineBoom'); break;
+      case 'pierce': this.sound.play('pierce'); break;
+      case 'pufferBoom': this.sound.play('pufferBoom'); break;
+      case 'pufferDefuse': this.sound.play('pufferDefuse'); break;
+      case 'lurePulse': this.sound.play('lurePulse'); break;
+      case 'eelZap': this.sound.play('eelZap'); break;
+      case 'poison': this.sound.play('poison'); break;
+      case 'eliteSpawn': this.sound.play('eliteSpawn'); break;
+      case 'eliteSplit': this.sound.play('eliteSplit'); break;
+      case 'sharkBreach': this.sound.play('sharkBreach'); break;
+      case 'rescue': this.sound.play('rescue'); break;
+      case 'armorBrace': this.sound.play('armorBrace'); break;
+      case 'ultimate': this.sound.play('ultimate'); break;
+      case 'lastStand': this.sound.play('lastStand'); break;
+      case 'wreck': this.sound.play('wreck'); break;
       default: break;
     }
   }

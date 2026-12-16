@@ -1,4 +1,4 @@
-// 玩家设置：震动 / 色盲友好配色 / 文字大小 / 画面质量 / 降低震动 / 降低特效 / 战斗反馈调节
+// 玩家设置：震动 / 色盲友好配色 / 文字大小 / 画面质量 / 降低震动 / 降低特效 / 战斗反馈调节 / 音频音量
 // 存储不可用时使用默认值；设置对象由 Game 持有，HUD 直接读取，改完立即生效。
 import { readStored } from './storage.js';
 import { CONFIG } from './config.js';
@@ -36,6 +36,10 @@ function reducedScale(key, fallback) {
   return Number.isFinite(v) ? v : fallback;
 }
 
+// 音量档位（0 即静音）；默认值不在档位上时标签按区间就近显示
+export const VOLUME_STEPS = [0, 0.25, 0.5, 0.75, 1];
+const VOLUME_DEFAULTS = { masterVolume: 0.8, musicVolume: 0.8, sfxVolume: 0.85 };
+
 // 色盲友好：避开红/绿对立，改用蓝/橙/黄；普通模式保留原暖色
 const PALETTE_NORMAL = {
   hit0: 'rgba(216,199,164,0.9)', hit1: '#d8c7a4', hit2: '#e2ece7',
@@ -47,12 +51,18 @@ const PALETTE_CB = {
   kill: '#e2ece7', elite: '#d8c7a4', danger: '#b4655a', safe: '#8fc4b0',
 };
 
+const clamp01 = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0;
+};
+
 export class Settings {
   constructor() {
     this.data = {
       vibrate: true, colorblind: false, textScale: 1, music: true, sfx: true,
       quality: 'auto', reduceShake: false, reduceFx: false, controlScheme: 'streamlined',
       ...FB_DEFAULT,
+      ...VOLUME_DEFAULTS,
     };
     this._subs = [];
     try {
@@ -81,6 +91,11 @@ export class Settings {
         else if (q === 'streamlined' || q === 'new' || q === 'b' || q === 'B') this.data.controlScheme = 'streamlined';
       }
     } catch (e) { /* 无 location 环境：沿用默认 */ }
+
+    for (const k of ['masterVolume', 'musicVolume', 'sfxVolume']) {
+      this.data[k] = Number.isFinite(Number(this.data[k]))
+        ? clamp01(this.data[k]) : VOLUME_DEFAULTS[k];
+    }
   }
 
   get vibrate() { return !!this.data.vibrate; }
@@ -139,6 +154,10 @@ export class Settings {
     return '自定义';
   }
 
+  get masterVolume() { return clamp01(this.data.masterVolume); }
+  get musicVolume() { return clamp01(this.data.musicVolume); }
+  get sfxVolume() { return clamp01(this.data.sfxVolume); }
+
   // 设置变更订阅：Game 用来即时应用音乐/音效/反馈开关
   subscribe(fn) {
     if (typeof fn === 'function') this._subs.push(fn);
@@ -149,6 +168,7 @@ export class Settings {
   }
 
   set(key, value) {
+    if (key === 'masterVolume' || key === 'musicVolume' || key === 'sfxVolume') value = clamp01(value);
     this.data[key] = value;
     this.save();
     return value;
@@ -156,6 +176,25 @@ export class Settings {
 
   toggle(key) {
     return this.set(key, !this.data[key]);
+  }
+
+  // 音量档位循环：0 → 25% → 50% → 75% → 100% → 0
+  cycleVolume(key) {
+    if (key !== 'masterVolume' && key !== 'musicVolume' && key !== 'sfxVolume') return 1;
+    const cur = clamp01(this.data[key]);
+    const next = VOLUME_STEPS.find((v) => v > cur + 0.005);
+    this.data[key] = next === undefined ? 0 : next;
+    this.save();
+    return this.data[key];
+  }
+
+  volumeLabel(key) {
+    const v = clamp01(this.data[key]);
+    if (v <= 0.001) return '静音';
+    if (v <= 0.3) return '低';
+    if (v <= 0.6) return '中';
+    if (v <= 0.85) return '高';
+    return '满';
   }
 
   cycleText() {

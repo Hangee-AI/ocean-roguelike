@@ -3062,10 +3062,274 @@ def test_levelup(browser, base, checker):
     ctx.close()
 
 
+
+def test_audio(browser, base, checker):
+    """P18-C2 音频系统：分层混音/淡入淡出/限幅/静音与音量记忆/切场景不爆音/降级/真实浏览器 30s。"""
+    print("\n[6] 音频系统（P18-C2）")
+    # ── 系统层：总线/限幅/元数据/零音频素材请求 ─────────────────────────
+    ctx, page, errs = open_page(browser, base)
+    meta = page.evaluate("""async () => {
+      const m = await import('./js/audio.js');
+      const s = __game.sound;
+      return {
+        meta: m.AUDIO_META,
+        mapCount: Object.keys(m.MAP_PROFILES).length,
+        maps: Object.keys(m.MAP_PROFILES),
+        weapons: Object.keys(m.WEAPON_VOICES),
+        evos: Object.keys(m.EVOLUTION_VOICES),
+        info: s.info(),
+        ctxState: s.ctx ? s.ctx.state : null,
+        audioRes: performance.getEntriesByType('resource').map(r => r.name)
+          .filter(u => /\\.(mp3|wav|ogg|m4a|aac|flac)(\\?|$)/i.test(u)),
+        settingsKeys: Object.keys(__game.settings.data),
+      };
+    }""")
+    info = meta["info"]
+    checker.ok("音频: AudioContext 可用（浏览器回退生效）", meta["ctxState"] in ("running", "suspended") and info["ok"], str(meta["ctxState"]))
+    checker.ok("音频: 四条分总线 + master 均建立",
+               all(info["buses"].get(k) for k in ("master", "bgm", "ambient", "combat", "ui")), str(info["buses"]))
+    checker.ok("音频: 限幅器已接入链尾", info["limiter"] is True)
+    checker.eq("音频: 五张海图独立环境/调式配置", meta["mapCount"], 5)
+    checker.ok("音频: 12 把现有武器均有专属音色", len(meta["weapons"]) >= 12, str(meta["weapons"]))
+    checker.ok("音频: 进化音色覆盖 12 条现有进化（支持后续 18 条自动解析）", len(meta["evos"]) >= 12, str(len(meta["evos"])))
+    checker.ok("音频: 新增 SFX 数量 ≥ 30", len(meta["meta"]["newSfx"]) >= 30, str(len(meta["meta"]["newSfx"])))
+    checker.ok("音频: 素材来源为自制程序化合成", meta["meta"]["source"] == "procedural-webaudio-self-authored")
+    checker.eq("音频: 外部音频素材请求数 0（不阻塞首次进入）", meta["audioRes"], [])
+    checker.ok("音频: 设置含总音量/音乐/音效音量记忆字段",
+               all(k in meta["settingsKeys"] for k in ("masterVolume", "musicVolume", "sfxVolume", "music", "sfx")),
+               str(meta["settingsKeys"]))
+
+    # 设置面板三视口不溢出、不压完成按钮
+    for vw, vh in ((320, 568), (390, 844), (960, 540)):
+        page.set_viewport_size({"width": vw, "height": vh})
+        page.wait_for_timeout(250)
+        lay = page.evaluate("""() => {
+          const g = __game, m = g.menu;
+          m.showSettings = true; m._settingsLayout(); g.render();
+          const rows = m._settingsRows, p = m._settingsPanel, d = m._settingsDone;
+          const inside = rows.every(r => r.x >= p.x && r.x + r.w <= p.x + p.w && r.y >= p.y && r.y + r.h <= p.y + p.h);
+          const overlap = rows.some(r => !(r.x + r.w <= d.x || r.x >= d.x + d.w || r.y + r.h <= d.y || r.y >= d.y + d.h));
+          const keys = rows.map(r => r.key);
+          m.showSettings = false;
+          return { rows: rows.length, inside, overlap, keys };
+        }""")
+        checker.ok(f"音频设置面板 {vw}x{vh}: 音量行齐全且不溢出",
+                   lay["rows"] == 10 and lay["inside"] and not lay["overlap"]
+                   and "musicVolume" in lay["keys"] and "sfxVolume" in lay["keys"], str(lay))
+
+    # 全部 SFX 分支可执行（清空限频/声部窗口，逐条触发）
+    played = page.evaluate("""async () => {
+      const m = await import('./js/audio.js');
+      const s = __game.sound;
+      await (s.ctx && s.ctx.resume ? s.ctx.resume() : Promise.resolve());
+      const reset = () => { s._last = {}; s._voices.music.length = 0; s._voices.sfx.length = 0; s._voices.ui.length = 0; s.t += 2; };
+      reset();
+      for (const name of m.AUDIO_META.allSfx) {
+        reset();
+        s.play(name, { weapon: 'broadside', src: 'cannon' });
+      }
+      reset();
+      for (const id of m.AUDIO_META.weapons) { reset(); s.play('weapon', { weapon: id }); }
+      for (const id of m.AUDIO_META.weapons) { reset(); s.play('hit', { src: id }); }
+      const future = ['future_a', 'future_b', 'future_c'];
+      for (const id of future) { reset(); s.play('weapon', { weapon: id }); }
+      const vf = [...m.AUDIO_META.weapons, ...future].map(id => s.weaponVoice(id));
+      const evf = [...m.AUDIO_META.evolutions, 'future_a', 'future_b'].map(id => s.evolutionVoice(id));
+      return {
+        stats: s.stats,
+        missing: m.AUDIO_META.allSfx.filter(n => !s.stats.byName[n]),
+        uniqueWeaponFreq: new Set(vf.map(v => v.freq)).size,
+        uniqueEvoRoot: new Set(evf.map(v => v.root)).size,
+      };
+    }""")
+    checker.eq("音频: 全部 SFX 名称均被实际触发", played["missing"], [])
+    checker.ok("音频: UI/战斗总线均有声部", played["stats"]["byBus"]["ui"] > 0 and played["stats"]["byBus"]["combat"] > 0,
+               str(played["stats"]["byBus"]))
+    checker.eq("音频: 15 把武器（12 现有 + 3 预留）音色频率互不重复", played["uniqueWeaponFreq"], 15)
+    checker.ok("音频: 进化音色可区分（含后续武器自动解析）", played["uniqueEvoRoot"] >= 10, str(played["uniqueEvoRoot"]))
+
+    # 五张海图切图 + 调式/环境层交叉淡化
+    maps = page.evaluate("""async () => {
+      const s = __game.sound;
+      await (s.ctx && s.ctx.resume ? s.ctx.resume() : Promise.resolve());
+      const out = [];
+      for (const id of ['lagoon', 'strait', 'isles', 'abyss', 'vortex']) {
+        s.setMap(id); s.setTheme('menu');
+        for (let i = 0; i < 70; i++) s.update(1 / 60, { scene: 'menu', map: id });
+        out.push({ id, map: s.map, root: s._profile().root, cutoff: s._profile().cutoff,
+          profiles: Object.keys(s._mapAmbient).length });
+      }
+      return out;
+    }""")
+    checker.eq("音频: 五张海图环境层可切换且全部建立", [m["profiles"] for m in maps], [1, 2, 3, 4, 5])
+    checker.eq("音频: 五张海图主音/调式配置互不相同",
+               len({(m["root"], m["cutoff"]) for m in maps}), 5)
+
+    # 淡入淡出 / 切场景不爆音 / suspend-resume / Boss 预警闪避
+    mix = page.evaluate("""async () => {
+      const s = __game.sound;
+      await (s.ctx && s.ctx.resume ? s.ctx.resume() : Promise.resolve());
+      s.setMap('lagoon'); s.setTheme('menu');
+      for (let i = 0; i < 90; i++) s.update(1 / 60, { scene: 'menu' });
+      s.setTheme('result', 0.35);
+      let maxStep = 0, prevM = s._layer.menu.gain.value, prevR = s._layer.result.gain.value, finite = true;
+      for (let i = 0; i < 50; i++) {
+        s.update(1 / 60, { scene: 'result', win: true });
+        const mv = s._layer.menu.gain.value, rv = s._layer.result.gain.value;
+        if (!Number.isFinite(mv) || !Number.isFinite(rv)) finite = false;
+        maxStep = Math.max(maxStep, Math.abs(mv - prevM), Math.abs(rv - prevR));
+        prevM = mv; prevR = rv;
+      }
+      const menuEnd = s._layer.menu.gain.value, resultEnd = s._layer.result.gain.value;
+      s.fadeOut(0.1); await new Promise(r => setTimeout(r, 280)); const out = s.master.gain.value;
+      s.fadeIn(0.1); await new Promise(r => setTimeout(r, 280)); const inn = s.master.gain.value;
+      s.suspend(); await new Promise(r => setTimeout(r, 260)); const sus = { state: s.ctx.state, master: s.master.gain.value };
+      s.resume(); await new Promise(r => setTimeout(r, 320)); const res = { state: s.ctx.state, master: s.master.gain.value };
+      s._last = {}; s._warnT = 0; s.play('bossWarn');
+      const target = s._busTargets.combat;
+      for (let i = 0; i < 30; i++) s.update(1 / 60, { scene: 'game' });
+      const recovered = s._busTargets.combat;
+      return { maxStep, finite, menuEnd, resultEnd, fadeOut: out, fadeIn: inn, sus, res, warnTarget: target, recovered };
+    }""")
+    checker.ok("音频: 切主题交叉淡化平滑（无跳变/无 NaN）",
+               mix["finite"] and mix["maxStep"] < 0.25 and mix["resultEnd"] > 0.7 and mix["menuEnd"] < 0.05,
+               str({k: mix[k] for k in ("maxStep", "menuEnd", "resultEnd")}))
+    checker.ok("音频: fadeOut/fadeIn 生效", mix["fadeOut"] < 0.02 and mix["fadeIn"] > 0.3, str((mix["fadeOut"], mix["fadeIn"])))
+    checker.ok("音频: 切后台 suspend 挂起、回前台 resume 恢复",
+               mix["sus"]["state"] == "suspended" and mix["res"]["state"] == "running" and mix["res"]["master"] > 0.2,
+               str((mix["sus"], mix["res"])))
+    checker.ok("音频: Boss 预警音触发战斗总线闪避并在结束后恢复",
+               mix["warnTarget"] < mix["recovered"] * 0.75 and mix["recovered"] > 0.3,
+               str((mix["warnTarget"], mix["recovered"])))
+    peak = page.evaluate("""async () => {
+      const s = __game.sound;
+      await (s.ctx && s.ctx.resume ? s.ctx.resume() : Promise.resolve());
+      const an = s.ctx.createAnalyser(); an.fftSize = 2048; s.comp.connect(an);
+      const buf = new Float32Array(an.fftSize); let mx = 0;
+      s._maxSfx = 200; s._maxMusic = 200; s._maxUi = 200;
+      const loud = ['cannon','item','levelup','evolve','hurt','bossRise','bossSweep','bossRage',
+        'bossDead','victory','defeat','mineBoom','pufferBoom','ultimate','bossWarn','bossWarnRage'];
+      s._last = {}; s.t += 5;
+      for (let k = 0; k < 3; k++) for (const n of loud) s.play(n);
+      const t0 = performance.now();
+      while (performance.now() - t0 < 450) {
+        an.getFloatTimeDomainData(buf);
+        for (const v of buf) mx = Math.max(mx, Math.abs(v));
+        await new Promise(r => setTimeout(r, 8));
+      }
+      return mx;
+    }""")
+    checker.ok("音频: 48 路并行满负载经限幅输出峰值 < 0.95（无削波）", 0 < peak < 0.95, f"peak={peak:.3f}")
+
+    # 音量/静音持久化 + 静音不影响玩法
+    page.evaluate("""() => {
+      __game.settings.set('musicVolume', 0.25);
+      __game.settings.set('sfxVolume', 0.5);
+      __game.settings.set('music', false);
+    }""")
+    page.wait_for_timeout(350)
+    live = page.evaluate("""() => ({ info: __game.sound.info(), raw: localStorage.getItem('nuchaogufan_settings_v1') })""")
+    checker.ok("音频: 运行中改音量/静音即时作用于总线",
+               abs(live["info"]["volumes"]["music"] - 0.25) < 1e-6 and abs(live["info"]["volumes"]["sfx"] - 0.5) < 1e-6
+               and live["info"]["musicOn"] is False and live["info"]["busTargets"]["bgm"] == 0, str(live["info"]["busTargets"]))
+    page.reload(wait_until="load")
+    page.wait_for_function("window.__game && window.__game._worldReady", timeout=60_000)
+    install_helpers(page)
+    saved = page.evaluate("""() => ({
+      settings: __game.settings.data,
+      volumes: __game.sound.info().volumes,
+      musicOn: __game.sound.musicOn,
+      sfxOn: __game.sound.sfxOn,
+    })""")
+    checker.ok("音频: 音量/静音跨刷新记忆",
+               abs(saved["settings"]["musicVolume"] - 0.25) < 1e-6 and abs(saved["settings"]["sfxVolume"] - 0.5) < 1e-6
+               and saved["settings"]["music"] is False and saved["musicOn"] is False
+               and abs(saved["volumes"]["music"] - 0.25) < 1e-6, str(saved["settings"]))
+    muted_run = page.evaluate("""() => {
+      const g = __game; g.running = false;
+      __game.settings.set('sfx', false);
+      g.sound.stats.plays = 0;
+      g.startRun();
+      for (let i = 0; i < 90; i++) g.update(1 / 30);
+      return { scene: g.scene, hp: g.players[0].ship.hp, finite: Number.isFinite(g.players[0].ship.hp),
+        plays: g.sound.stats.plays, sfxOn: g.sound.sfxOn };
+    }""")
+    checker.ok("音频: 全静音时玩法照常推进且不再发声",
+               muted_run["scene"] == "game" and muted_run["finite"] and muted_run["plays"] == 0 and muted_run["sfxOn"] is False,
+               str(muted_run))
+    page.evaluate("() => { __game.settings.set('music', true); __game.settings.set('sfx', true); __game.settings.set('musicVolume', 0.8); __game.settings.set('sfxVolume', 0.85); }")
+    page_clean(checker, "音频系统", page, errs)
+    ctx.close()
+
+    # ── 降级：prefers-reduced-motion / low 档 ───────────────────────────
+    ctx2, page2, errs2 = open_page(browser, base, context_kwargs={"reduced_motion": "reduce"})
+    red = page2.evaluate("() => ({ info: __game.sound.info(), mq: matchMedia('(prefers-reduced-motion: reduce)').matches })")
+    checker.ok("降级: prefers-reduced-motion 生效并收紧声部/关闭声像",
+               red["mq"] and red["info"]["reducedMotion"] and red["info"]["simple"]
+               and red["info"]["canPan"] is False and red["info"]["max"]["music"] <= 8, str(red["info"]["max"]))
+    page2.goto(f"{base}?seed=scan0&tier=low&tlm=off", wait_until="load")
+    page2.wait_for_function("window.__game && window.__game._worldReady", timeout=60_000)
+    low = page2.evaluate("() => ({ info: __game.sound.info() })")["info"]
+    checker.ok("降级: 低配档收紧预算并关闭声像",
+               low["low"] and low["simple"] and low["canPan"] is False and low["max"]["sfx"] <= 8, str(low["max"]))
+    # 降级档下所有音效仍可播放
+    low_play = page2.evaluate("""async () => {
+      const m = await import('./js/audio.js');
+      const s = __game.sound;
+      await (s.ctx && s.ctx.resume ? s.ctx.resume() : Promise.resolve());
+      for (const name of m.AUDIO_META.allSfx) { s._last = {}; s._voices.sfx.length = 0; s._voices.ui.length = 0; s.t += 2; s.play(name, {}); }
+      return { plays: s.stats.plays, missing: m.AUDIO_META.allSfx.filter(n => !s.stats.byName[n]) };
+    }""")
+    checker.eq("降级: 低配/reduced 下 SFX 全部可降级播放", low_play["missing"], [])
+    page_clean(checker, "音频降级", page2, errs2)
+    ctx2.close()
+
+    # ── 真实浏览器局面长跑 ≥ 30 秒（480x270/low 提速仍走真实 rAF/AudioContext） ──
+    ctx3, page3, errs3 = open_page(browser, base, viewport={"width": 480, "height": 270}, manual=False)
+    page3.goto(f"{base}?seed=scan0&tier=low&tlm=off", wait_until="load")
+    page3.wait_for_function("window.__game && window.__game._worldReady", timeout=60_000)
+    install_helpers(page3)
+    page3.evaluate("""async () => {
+      const g = __game;
+      g.sound.unlock();
+      if (g.sound.ctx && g.sound.ctx.resume) await g.sound.ctx.resume();
+    }""")
+    page3.evaluate("window.__R.start('solo', 'sail', false)")
+    started = page3.evaluate("({ audio: __game.sound.ok, ctx: __game.sound.ctx && __game.sound.ctx.state, running: __game.running })")
+    t0 = time.time()
+    last = started
+    while time.time() - t0 < 38:
+        last = page3.evaluate("""() => {
+          const g = __game;
+          if (g.levelup && g.levelup.active) window.__R.pick();
+          window.__R.steer();
+          return { t: g.director ? +g.director.time.toFixed(2) : 0, scene: g.scene,
+            finished: g.finished, plays: g.sound.stats.plays };
+        }""")
+        if last["scene"] != "game" or last["finished"] or last["t"] >= 30.5:
+            break
+        time.sleep(0.35)
+    end = page3.evaluate("""() => {
+      const g = __game, s = g.sound;
+      return {
+        t: g.director ? +g.director.time.toFixed(2) : 0, scene: g.scene, finished: g.finished,
+        hp: g.players && g.players[0] ? +g.players[0].ship.hp.toFixed(1) : null,
+        audioOk: s.ok, ctx: s.ctx && s.ctx.state, plays: s.stats.plays,
+        byBus: s.stats.byBus, names: Object.keys(s.stats.byName).length,
+      };
+    }""")
+    checker.ok("真实浏览器: 音频上下文运行中", started["audio"] and started["ctx"] == "running", str(started))
+    checker.ok("真实浏览器: 一局游戏时间 ≥ 30 秒且未中途结束",
+               end["scene"] == "game" and not end["finished"] and end["t"] >= 30, str(end))
+    checker.ok("真实浏览器: 30 秒内实际触发战斗音效", end["audioOk"] and end["plays"] > 30 and end["byBus"]["combat"] > 0, str(end))
+    page_clean(checker, "真实浏览器 30 秒", page3, errs3)
+    ctx3.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,audio,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -3081,7 +3345,8 @@ def main():
             for channel in ("msedge", "chrome", None):
                 try:
                     browser = pw.chromium.launch(channel=channel, headless=True,
-                                                 args=["--js-flags=--expose-gc"])
+                                                 args=["--js-flags=--expose-gc",
+                                                       "--autoplay-policy=no-user-gesture-required"])
                     print(f"浏览器: {channel or 'bundled chromium'}")
                     break
                 except Exception as e:
@@ -3109,6 +3374,8 @@ def main():
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:
                     test_monkey(browser, base, checker)
+                if do_all or "audio" in only:
+                    test_audio(browser, base, checker)
             finally:
                 browser.close()
     finally:

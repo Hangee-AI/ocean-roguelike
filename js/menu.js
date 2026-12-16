@@ -1000,8 +1000,8 @@ export class Menu {
   _settingsLayout() {
     const w = this.w, h = this.h;
     const groups = [
-      { label: '体感反馈', keys: ['vibrate', 'feedback', 'music', 'sfx'] },
-      { label: '视觉显示', keys: ['quality', 'reduceShake', 'reduceFx', 'colorblind', 'text'] },
+      { label: '体感反馈', keys: ['vibrate', 'feedback', 'music', 'musicVolume', 'sfx', 'sfxVolume'] },
+      { label: '视觉显示', keys: ['quality', 'reduceShake', 'reduceFx', 'colorblind', 'text', 'theme'] },
       { label: '关于', keys: ['legal', 'guide'] },
     ];
     // 行数按实际分组动态计算：后续再加设置行也不会挤出面板/压住「完成」
@@ -1303,10 +1303,13 @@ export class Menu {
       vibrate: s && s.vibrate ? '开' : '关',
       feedback: s && s.feedbackSummary ? s.feedbackSummary() : '标准',
       music: s && s.music ? '开' : '关',
+      musicVolume: s && s.volumeLabel ? s.volumeLabel('musicVolume') : '高',
       sfx: s && s.sfx ? '开' : '关',
       quality: s ? s.qualityLabel() : '自动',
       reduceShake: s && s.reduceShake ? '开' : '关',
       reduceFx: s && s.reduceFx ? '开' : '关',
+      sfxVolume: s && s.volumeLabel ? s.volumeLabel('sfxVolume') : '高',
+      theme: (THEMES[getThemeId()] || {}).name || '深海衬线',
       colorblind: s && s.colorblind ? '开' : '关',
       text: s ? s.textLabel() : '标准',
       legal: '查看',
@@ -1330,9 +1333,10 @@ export class Menu {
       const right = r.x + r.w;
       const labelMax = right - r.x - (toggle[r.key] ? 86 : 62);
       _snapText(ctx, {
-        vibrate: '震动反馈', feedback: '战斗反馈', music: '背景音乐', sfx: '音效',
+        vibrate: '震动反馈', feedback: '战斗反馈', music: '背景音乐',
+        musicVolume: '音乐音量', sfx: '音效', sfxVolume: '音效音量',
         quality: '画面质量', reduceShake: '降低震动', reduceFx: '降低特效',
-        colorblind: '色盲友好配色', text: '文字大小',
+        colorblind: '色盲友好配色', text: '文字大小', theme: '界面主题',
         legal: '隐私政策 / 用户协议', guide: '新手引导 · 重看',
       }[r.key], r.x, r.y + r.h / 2, Math.max(40, labelMax));
       ctx.textAlign = 'right';
@@ -1397,6 +1401,8 @@ export class Menu {
           if (r.key === 'feedback') { this.showFeedback = true; return null; }
           if (r.key === 'text') s.cycleText();
           else if (r.key === 'quality') s.cycleQuality();
+          else if (r.key === 'theme') cycleTheme();
+          else if (r.key === 'musicVolume' || r.key === 'sfxVolume') s.cycleVolume(r.key);
           else s.toggle(r.key);
           return null;
         }
