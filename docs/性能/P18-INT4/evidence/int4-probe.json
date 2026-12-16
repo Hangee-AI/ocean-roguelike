@@ -1,0 +1,368 @@
+{
+  "views": [
+    {
+      "view": "320x568",
+      "checks": [
+        {
+          "name": "模式面板含 Boss Rush/每日潮汐且行在面板内",
+          "pass": true,
+          "detail": "{'show': True, 'items': ['solo', 'coop', 'boss_rush', 'daily_tide', 'endless', 'challenge:no_supply', 'challenge:bare_hull'], 'rows': [{'x': 26, 'y': 94, 'w': 268, 'h': 50}, {'x': 26, 'y': 150, 'w': 2"
+        },
+        {
+          "name": "真实点击进入每日潮汐",
+          "pass": true,
+          "detail": "{'scene': 'game', 'mode': 'daily_tide', 'seed': '20261217', 'b1': {'id': 'daily_tide', 'phase': None, 'day': '20261217', 'round': None, 'cleared': None}, 'openingCard': False, 't': 0.37, 'lvActive': False, 'hint': '', 't"
+        },
+        {
+          "name": "海王试炼开局弹「出征整备」双选面板",
+          "pass": true,
+          "detail": "{'bs': {'active': True, 'pid': None, 'hint': '海王试炼 · 出征整备', 'title': '', 'eyebrow': '', 'picksLeft': 2, 'choices': [{'id': 'sail', 'kind': 'sail', 'title': '风帆', 'evolve': False, 'branch': False}, {'id': 'ballista', 'kind': 'ballista', 'title': '获得 船首弩', 'evolve': False, 'branch': False}, {'id': 'de"
+        },
+        {
+          "name": "出征整备卡片三档视口均在屏内可点",
+          "pass": true,
+          "detail": "[{'x': 12, 'y': 114, 'w': 296, 'h': 118}, {'x': 12, 'y': 240, 'w': 296, 'h': 118}, {'x': 12, 'y': 366, 'w': 296, 'h': 118}]"
+        },
+        {
+          "name": "出征整备点击后进入试炼战斗（Boss trial + 无 A2 开局补给叠屏）",
+          "pass": true,
+          "detail": "{'scene': 'game', 'mode': 'boss_rush', 'seed': '20261217', 'b1': {'id': 'boss_rush', 'phase': 'fight', 'day': None, 'round': 0, 'cleared': 0}, 'openingCard': True, 't': 1.02, 'lvActive': False, 'hint': '海王试炼 · 出征整备', 'title': '', 'boss': {'active': T"
+        },
+        {
+          "name": "海王试炼 6 秒处不叠加 A2 开局补给",
+          "pass": true,
+          "detail": "{'scene': 'game', 'mode': 'boss_rush', 'seed': '20261217', 'b1': {'id': 'boss_rush', 'phase': 'fight', 'day': None, 'round': 0, 'cleared': 0}, 'openingCard': True, 't': 6.3, 'lvActive': False, 'hint': '海王试炼 · 出征整备', 'tit"
+        },
+        {
+          "name": "分支进化卡与原进化同屏（船首弩）",
+          "pass": true,
+          "detail": "['evolveBallistaBranch', 'evolveBallista', 'draught']"
+        },
+        {
+          "name": "分支进化卡三档视口均在屏内",
+          "pass": true,
+          "detail": "[{'x': 12, 'y': 114, 'w': 296, 'h': 118}, {'x': 12, 'y': 240, 'w': 296, 'h': 118}, {'x': 12, 'y': 366, 'w': 296, 'h': 118}]"
+        },
+        {
+          "name": "点击分支进化卡 → 实际进化「猎首重弩」",
+          "pass": true,
+          "detail": "{'level': 1, 'weapons': {'broadside': 0, 'sail': 0, 'lightning': 0, 'lantern': 0, 'dolphin': 0, 'whirlpool': 0, 'charge': 0, 'frost': 0, 'tentacle': 0, 'mine': 0, 'beacon': 0, 'ballista': 2, 'whaleson"
+        },
+        {
+          "name": "契约卡三档视口渲染且按钮在屏内",
+          "pass": true,
+          "detail": "{'x': 12, 'y': 94, 'w': 296, 'h': 372, 'pad': 18, 'reject': {'x': 30, 'y': 406, 'w': 124, 'h': 42}, 'accept': {'x': 166, 'y': 406, 'w': 124, 'h': 42}, 'btnY': 406}"
+        },
+        {
+          "name": "契约卡拒绝按钮可点且关闭（不扣项）",
+          "pass": true,
+          "detail": "{'scene': 'game', 'mode': 'solo', 'seed': '20261217', 'b1': None, 'openingCard': True, 't': 0, 'lvActive': False, 'hint': '', 'title': '', 'boss': {'active': False, 'trial': False, 'state': 'idle', 't"
+        },
+        {
+          "name": "终局第一层结算页有「深渊续行」按钮且在屏内",
+          "pass": true,
+          "detail": "{'r1': {'scene': 'result', 'active': True, 'layer': 1, 'next': 2, 'resultTitle': None, 'subtitle': '第一层 潮底 · 代价3:00 · 回报遗物与记录', 'egLayer': 1, 'vw': 320, 'vh': 568, 'buttons': [{'id': 'endgame', 'x': 8.5, 'y': 414, 'w': 93, 'h': 44, 'label': '深渊续行'}, {'id': 'again', 'x': 113.5, 'y': 414, 'w': 93, 'h'"
+        },
+        {
+          "name": "真实点击「深渊续行」进入终局第二层",
+          "pass": true,
+          "detail": "{'scene': 'game', 'layer': 2}"
+        },
+        {
+          "name": "终局第二层结算页有「海眼挑战」按钮且在屏内",
+          "pass": true,
+          "detail": "{'r2': {'scene': 'result', 'active': True, 'layer': 2, 'next': 3, 'resultTitle': '深 渊 已 渡', 'subtitle': '第二层 深渊续行 · 已渡 · 第1层已计入', 'egLayer': 2, 'vw': 320, 'vh': 568, 'buttons': [{'id': 'endgame', 'x': 8.5, 'y': 414, 'w': 93, 'h': 44, 'label': '海眼挑战'}, {'id': 'again', 'x': 113.5, 'y': 414, 'w': 93, '"
+        },
+        {
+          "name": "真实点击「海眼挑战」进入终局第三层",
+          "pass": true,
+          "detail": "{'scene': 'game', 'layer': 3, 'boss': True}"
+        },
+        {
+          "name": "终局第三层结算页独立记录且无下一层按钮",
+          "pass": true,
+          "detail": "{'scene': 'result', 'active': True, 'layer': 3, 'next': None, 'resultTitle': '海 眼 已 平', 'subtitle': '第三层 海眼 · 已平 · 独立记录', 'egLayer': 3, 'vw': 320, 'vh': 568, 'buttons': [{'id': 'again', 'x': 14, 'y': 414, 'w': 140, 'h': 44, 'label': '再闯一潮'}, {'id': 'menu', 'x': 166, 'y': 414, 'w': 140, 'h': 44, 'lab"
+        },
+        {
+          "name": "无 console/page/HTTP 错误",
+          "pass": true,
+          "detail": "{'errors': [], 'http': [], 'fatal': ''}"
+        }
+      ]
+    },
+    {
+      "view": "390x844",
+      "checks": [
+        {
+          "name": "模式面板含 Boss Rush/每日潮汐且行在面板内",
+          "pass": true,
+          "detail": "{'show': True, 'items': ['solo', 'coop', 'boss_rush', 'daily_tide', 'endless', 'challenge:no_supply', 'challenge:bare_hull'], 'rows': [{'x': 29, 'y': 204, 'w': 332, 'h': 60}, {'x': 29, 'y': 270, 'w': "
+        },
+        {
+          "name": "真实点击进入每日潮汐",
+          "pass": true,
+          "detail": "{'scene': 'game', 'mode': 'daily_tide', 'seed': '20261217', 'b1': {'id': 'daily_tide', 'phase': None, 'day': '20261217', 'round': None, 'cleared': None}, 'openingCard': False, 't': 0.37, 'lvActive': False, 'hint': '', 't"
+        },
+        {
+          "name": "海王试炼开局弹「出征整备」双选面板",
+          "pass": true,
+          "detail": "{'bs': {'active': True, 'pid': None, 'hint': '海王试炼 · 出征整备', 'title': '', 'eyebrow': '', 'picksLeft': 2, 'choices': [{'id': 'sail', 'kind': 'sail', 'title': '风帆', 'evolve': False, 'branch': False}, {'id': 'ballista', 'kind': 'ballista', 'title': '获得 船首弩', 'evolve': False, 'branch': False}, {'id': 'de"
+        },
+        {
+          "name": "出征整备卡片三档视口均在屏内可点",
+          "pass": true,
+          "detail": "[{'x': 12, 'y': 239, 'w': 366, 'h': 132}, {'x': 12, 'y': 381, 'w': 366, 'h': 132}, {'x': 12, 'y': 523, 'w': 366, 'h': 132}]"
+        },
+        {
+          "name": "出征整备点击后进入试炼战斗（Boss trial + 无 A2 开局补给叠屏）",
+          "pass": true,
+          "detail": "{'scene': 'game', 'mode': 'boss_rush', 'seed': '20261217', 'b1': {'id': 'boss_rush', 'phase': 'fight', 'day': None, 'round': 0, 'cleared': 0}, 'openingCard': True, 't': 1.02, 'lvActive': False, 'hint': '海王试炼 · 出征整备', 'title': '', 'boss': {'active': T"
+        },
+        {
+          "name": "海王试炼 6 秒处不叠加 A2 开局补给",
+          "pass": true,
+          "detail": "{'scene': 'game', 'mode': 'boss_rush', 'seed': '20261217', 'b1': {'id': 'boss_rush', 'phase': 'fight', 'day': None, 'round': 0, 'cleared': 0}, 'openingCard': True, 't': 6.3, 'lvActive': False, 'hint': '海王试炼 · 出征整备', 'tit"
+        },
+        {
+          "name": "分支进化卡与原进化同屏（船首弩）",
+          "pass": true,
+          "detail": "['evolveBallistaBranch', 'evolveBallista', 'draught']"
+        },
+        {
+          "name": "分支进化卡三档视口均在屏内",
+          "pass": true,
+          "detail": "[{'x': 12, 'y': 239, 'w': 366, 'h': 132}, {'x': 12, 'y': 381, 'w': 366, 'h': 132}, {'x': 12, 'y': 523, 'w': 366, 'h': 132}]"
+        },
+        {
+          "name": "点击分支进化卡 → 实际进化「猎首重弩」",
+          "pass": true,
+          "detail": "{'level': 1, 'weapons': {'broadside': 0, 'sail': 0, 'lightning': 0, 'lantern': 0, 'dolphin': 0, 'whirlpool': 0, 'charge': 0, 'frost': 0, 'tentacle': 0, 'mine': 0, 'beacon': 0, 'ballista': 2, 'whaleson"
+        },
+        {
+          "name": "契约卡三档视口渲染且按钮在屏内",
+          "pass": true,
+          "detail": "{'x': 12, 'y': 232, 'w': 366, 'h': 372, 'pad': 18, 'reject': {'x': 30, 'y': 544, 'w': 159, 'h': 42}, 'accept': {'x': 201, 'y': 544, 'w': 159, 'h': 42}, 'btnY': 544}"
+        },
+        {
+          "name": "契约卡拒绝按钮可点且关闭（不扣项）",
+          "pass": true,
+          "detail": "{'scene': 'game', 'mode': 'solo', 'seed': '20261217', 'b1': None, 'openingCard': True, 't': 0, 'lvActive': False, 'hint': '', 'title': '', 'boss': {'active': False, 'trial': False, 'state': 'idle', 't"
+        },
+        {
+          "name": "终局第一层结算页有「深渊续行」按钮且在屏内",
+          "pass": true,
+          "detail": "{'r1': {'scene': 'result', 'active': True, 'layer': 1, 'next': 2, 'resultTitle': None, 'subtitle': '第一层 潮底 · 代价3:00 · 回报遗物与记录', 'egLayer': 1, 'vw': 390, 'vh': 844, 'buttons': [{'id': 'endgame', 'x': 8, 'y': 552, 'w': 114, 'h': 44, 'label': '深渊续行'}, {'id': 'again', 'x': 138, 'y': 552, 'w': 114, 'h': "
+        },
+        {
+          "name": "真实点击「深渊续行」进入终局第二层",
+          "pass": true,
+          "detail": "{'scene': 'game', 'layer': 2}"
+        },
+        {
+          "name": "终局第二层结算页有「海眼挑战」按钮且在屏内",
+          "pass": true,
+          "detail": "{'r2': {'scene': 'result', 'active': True, 'layer': 2, 'next': 3, 'resultTitle': '深 渊 已 渡', 'subtitle': '第二层 深渊续行 · 已渡 · 第1层已计入', 'egLayer': 2, 'vw': 390, 'vh': 844, 'buttons': [{'id': 'endgame', 'x': 8, 'y': 552, 'w': 114, 'h': 44, 'label': '海眼挑战'}, {'id': 'again', 'x': 138, 'y': 552, 'w': 114, 'h'"
+        },
+        {
+          "name": "真实点击「海眼挑战」进入终局第三层",
+          "pass": true,
+          "detail": "{'scene': 'game', 'layer': 3, 'boss': True}"
+        },
+        {
+          "name": "终局第三层结算页独立记录且无下一层按钮",
+          "pass": true,
+          "detail": "{'scene': 'result', 'active': True, 'layer': 3, 'next': None, 'resultTitle': '海 眼 已 平', 'subtitle': '第三层 海眼 · 已平 · 独立记录', 'egLayer': 3, 'vw': 390, 'vh': 844, 'buttons': [{'id': 'again', 'x': 35, 'y': 552, 'w': 152, 'h': 44, 'label': '再闯一潮'}, {'id': 'menu', 'x': 203, 'y': 552, 'w': 152, 'h': 44, 'lab"
+        },
+        {
+          "name": "无 console/page/HTTP 错误",
+          "pass": true,
+          "detail": "{'errors': [], 'http': [], 'fatal': ''}"
+        }
+      ]
+    },
+    {
+      "view": "1280x720",
+      "checks": [
+        {
+          "name": "模式面板含 Boss Rush/每日潮汐且行在面板内",
+          "pass": true,
+          "detail": "{'show': True, 'items': ['solo', 'coop', 'boss_rush', 'daily_tide', 'endless', 'challenge:no_supply', 'challenge:bare_hull'], 'rows': [{'x': 394, 'y': 189, 'w': 492, 'h': 46}, {'x': 394, 'y': 241, 'w'"
+        },
+        {
+          "name": "真实点击进入每日潮汐",
+          "pass": true,
+          "detail": "{'scene': 'game', 'mode': 'daily_tide', 'seed': '20261217', 'b1': {'id': 'daily_tide', 'phase': None, 'day': '20261217', 'round': None, 'cleared': None}, 'openingCard': False, 't': 0.37, 'lvActive': False, 'hint': '', 't"
+        },
+        {
+          "name": "海王试炼开局弹「出征整备」双选面板",
+          "pass": true,
+          "detail": "{'bs': {'active': True, 'pid': None, 'hint': '海王试炼 · 出征整备', 'title': '', 'eyebrow': '', 'picksLeft': 2, 'choices': [{'id': 'sail', 'kind': 'sail', 'title': '风帆', 'evolve': False, 'branch': False}, {'id': 'ballista', 'kind': 'ballista', 'title': '获得 船首弩', 'evolve': False, 'branch': False}, {'id': 'de"
+        },
+        {
+          "name": "出征整备卡片三档视口均在屏内可点",
+          "pass": true,
+          "detail": "[{'x': 204, 'y': 279, 'w': 280, 'h': 212}, {'x': 500, 'y': 279, 'w': 280, 'h': 212}, {'x': 796, 'y': 279, 'w': 280, 'h': 212}]"
+        },
+        {
+          "name": "出征整备点击后进入试炼战斗（Boss trial + 无 A2 开局补给叠屏）",
+          "pass": true,
+          "detail": "{'scene': 'game', 'mode': 'boss_rush', 'seed': '20261217', 'b1': {'id': 'boss_rush', 'phase': 'fight', 'day': None, 'round': 0, 'cleared': 0}, 'openingCard': True, 't': 1.02, 'lvActive': False, 'hint': '海王试炼 · 出征整备', 'title': '', 'boss': {'active': T"
+        },
+        {
+          "name": "海王试炼 6 秒处不叠加 A2 开局补给",
+          "pass": true,
+          "detail": "{'scene': 'game', 'mode': 'boss_rush', 'seed': '20261217', 'b1': {'id': 'boss_rush', 'phase': 'fight', 'day': None, 'round': 0, 'cleared': 0}, 'openingCard': True, 't': 6.3, 'lvActive': False, 'hint': '海王试炼 · 出征整备', 'tit"
+        },
+        {
+          "name": "分支进化卡与原进化同屏（船首弩）",
+          "pass": true,
+          "detail": "['evolveBallistaBranch', 'evolveBallista', 'draught']"
+        },
+        {
+          "name": "分支进化卡三档视口均在屏内",
+          "pass": true,
+          "detail": "[{'x': 204, 'y': 279, 'w': 280, 'h': 212}, {'x': 500, 'y': 279, 'w': 280, 'h': 212}, {'x': 796, 'y': 279, 'w': 280, 'h': 212}]"
+        },
+        {
+          "name": "点击分支进化卡 → 实际进化「猎首重弩」",
+          "pass": true,
+          "detail": "{'level': 1, 'weapons': {'broadside': 0, 'sail': 0, 'lightning': 0, 'lantern': 0, 'dolphin': 0, 'whirlpool': 0, 'charge': 0, 'frost': 0, 'tentacle': 0, 'mine': 0, 'beacon': 0, 'ballista': 2, 'whaleson"
+        },
+        {
+          "name": "契约卡三档视口渲染且按钮在屏内",
+          "pass": true,
+          "detail": "{'x': 360, 'y': 170, 'w': 560, 'h': 372, 'pad': 22, 'reject': {'x': 382, 'y': 478, 'w': 252, 'h': 42}, 'accept': {'x': 646, 'y': 478, 'w': 252, 'h': 42}, 'btnY': 478}"
+        },
+        {
+          "name": "契约卡拒绝按钮可点且关闭（不扣项）",
+          "pass": true,
+          "detail": "{'scene': 'game', 'mode': 'solo', 'seed': '20261217', 'b1': None, 'openingCard': True, 't': 0, 'lvActive': False, 'hint': '', 'title': '', 'boss': {'active': False, 'trial': False, 'state': 'idle', 't"
+        },
+        {
+          "name": "终局第一层结算页有「深渊续行」按钮且在屏内",
+          "pass": true,
+          "detail": "{'r1': {'scene': 'result', 'active': True, 'layer': 1, 'next': 2, 'resultTitle': None, 'subtitle': '第一层 潮底 · 代价3:00 · 回报遗物与记录', 'egLayer': 1, 'vw': 1280, 'vh': 720, 'buttons': [{'id': 'endgame', 'x': 405, 'y': 490, 'w': 146, 'h': 44, 'label': '深渊续行'}, {'id': 'again', 'x': 567, 'y': 490, 'w': 146, 'h"
+        },
+        {
+          "name": "真实点击「深渊续行」进入终局第二层",
+          "pass": true,
+          "detail": "{'scene': 'game', 'layer': 2}"
+        },
+        {
+          "name": "终局第二层结算页有「海眼挑战」按钮且在屏内",
+          "pass": true,
+          "detail": "{'r2': {'scene': 'result', 'active': True, 'layer': 2, 'next': 3, 'resultTitle': '深 渊 已 渡', 'subtitle': '第二层 深渊续行 · 已渡 · 第1层已计入', 'egLayer': 2, 'vw': 1280, 'vh': 720, 'buttons': [{'id': 'endgame', 'x': 405, 'y': 490, 'w': 146, 'h': 44, 'label': '海眼挑战'}, {'id': 'again', 'x': 567, 'y': 490, 'w': 146, "
+        },
+        {
+          "name": "真实点击「海眼挑战」进入终局第三层",
+          "pass": true,
+          "detail": "{'scene': 'game', 'layer': 3, 'boss': True}"
+        },
+        {
+          "name": "终局第三层结算页独立记录且无下一层按钮",
+          "pass": true,
+          "detail": "{'scene': 'result', 'active': True, 'layer': 3, 'next': None, 'resultTitle': '海 眼 已 平', 'subtitle': '第三层 海眼 · 已平 · 独立记录', 'egLayer': 3, 'vw': 1280, 'vh': 720, 'buttons': [{'id': 'again', 'x': 480, 'y': 490, 'w': 152, 'h': 44, 'label': '再闯一潮'}, {'id': 'menu', 'x': 648, 'y': 490, 'w': 152, 'h': 44, 'l"
+        },
+        {
+          "name": "无 console/page/HTTP 错误",
+          "pass": true,
+          "detail": "{'errors': [], 'http': [], 'fatal': ''}"
+        }
+      ]
+    }
+  ],
+  "wiring": {
+    "a4_feedback": {
+      "branchSrc": {
+        "mine": "mineBranch",
+        "ballista": "harpoonBranch",
+        "whalesong": "sonicBranch"
+      },
+      "branchProfiles": {
+        "mine": {
+          "branch": "mineBranch",
+          "base": "mine",
+          "impact": "#8fe8ff",
+          "glyph": "ring",
+          "name": "迎潮猎雷"
+        },
+        "ballista": {
+          "branch": "harpoonBranch",
+          "base": "harpoon",
+          "impact": "#ffe0b0",
+          "glyph": "spike",
+          "name": "猎首重弩"
+        },
+        "whalesong": {
+          "branch": "sonicBranch",
+          "base": "sonic",
+          "impact": "#c8a8ff",
+          "glyph": "spiral",
+          "name": "引潮鲸歌"
+        }
+      },
+      "evolves": {
+        "mine": true,
+        "ballista": true,
+        "whalesong": true
+      },
+      "specBranches": [
+        {
+          "kind": "mine",
+          "src": "mineBranch",
+          "name": "迎潮猎雷",
+          "impact": "#8fe8ff",
+          "glyph": "ring"
+        },
+        {
+          "kind": "ballista",
+          "src": "harpoonBranch",
+          "name": "猎首重弩",
+          "impact": "#ffe0b0",
+          "glyph": "spike"
+        },
+        {
+          "kind": "whalesong",
+          "src": "sonicBranch",
+          "name": "引潮鲸歌",
+          "impact": "#c8a8ff",
+          "glyph": "spiral"
+        }
+      ]
+    },
+    "b3_e5_lowfx": {
+      "ok": true,
+      "diff": 14214,
+      "boss": "reef",
+      "attack": "sector",
+      "fxTier": 0,
+      "tier": "low",
+      "seaLow": true,
+      "autoQ": false
+    },
+    "a6_b2r_sameframe": {
+      "opened": {
+        "contract": "heavyTide",
+        "events": [
+          "tideBell"
+        ],
+        "dirT": 0.03333333333333333
+      },
+      "layOk": true,
+      "frozen": {
+        "dirSame": true,
+        "evAgeSame": true
+      },
+      "closed": true,
+      "resumed": true,
+      "sameFrame": true
+    },
+    "a6_b1_modes": {
+      "eligible": false,
+      "active": false,
+      "b1": "daily_tide"
+    }
+  },
+  "ok": true,
+  "failures": []
+}
