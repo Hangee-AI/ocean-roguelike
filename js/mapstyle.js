@@ -1,7 +1,7 @@
 // 地图专属地貌绘制：冰面 / 冰裂 / 渔村 / 浅滩 / 深沟 / 热泉余烬
 // 只负责画“这张图长什么样”，不参与碰撞与数值；具体密度由 MapGen 按 low/mid/high 生成。
 // 与 game.js 的通用地标（海藻/沉船/珊瑚/灯塔）分开，避免和画面特效线改同一批函数。
-import { ART, hexA as artHexA, halo as paintHalo, inkStroke } from './artstyle.js';
+import { ART, WARN, hexA as artHexA, halo as paintHalo, inkStroke } from './artstyle.js';
 
 // 与 game.js._rockPath 同一套不规则轮廓：保证冰面/礁石共用碰撞外形
 export function rockPath(ctx, rock, k = 1) {
@@ -267,14 +267,14 @@ export function drawHut(ctx, x, y, L, t, tier, images) {
       if (fireK > 0) {
         const cy = top + h * 0.3;
         ctx.globalAlpha = 0.16 + 0.08 * Math.sin(t * 9 + ph);
-        ctx.fillStyle = '#ff9a4a';
+        ctx.fillStyle = WARN.danger;
         ctx.beginPath();
         ctx.arc(x, cy, 28 * s, 0, Math.PI * 2);
         ctx.fill();
         for (let i = 0; i < 3; i++) {
           const flick = Math.sin(t * 11 + i * 2.1 + ph) * 2.4;
           ctx.globalAlpha = (0.85 - i * 0.18) * fireK;
-          ctx.fillStyle = i === 0 ? '#ff7a33' : i === 1 ? '#ffb24d' : '#ffe6a0';
+          ctx.fillStyle = i === 0 ? WARN.dangerDeep : i === 1 ? WARN.danger : WARN.hatch;
           ctx.beginPath();
           ctx.moveTo(x + (-12 + i * 5) * s, cy + 8 * s);
           ctx.quadraticCurveTo(x + (-6 + i * 5 + flick) * s, cy - 10 * s, x + (-1 + i * 5) * s, cy - 19 * s);
@@ -623,7 +623,7 @@ export function drawHut(ctx, x, y, L, t, tier, images) {
     if (fireK > 0) {
       // 火光晕
       ctx.globalAlpha = 0.16 + 0.08 * Math.sin(t * 9 + ph);
-      ctx.fillStyle = '#ff9a4a';
+      ctx.fillStyle = WARN.danger;
       ctx.beginPath();
       ctx.arc(0, -12 * s, 40 * s, 0, Math.PI * 2);
       ctx.fill();
@@ -631,7 +631,7 @@ export function drawHut(ctx, x, y, L, t, tier, images) {
       for (let i = 0; i < 3; i++) {
         const flick = Math.sin(t * 11 + i * 2.1 + ph) * 3 * s;
         ctx.globalAlpha = (0.85 - i * 0.18) * fireK;
-        ctx.fillStyle = i === 0 ? '#ff7a33' : i === 1 ? '#ffb24d' : '#ffe6a0';
+        ctx.fillStyle = i === 0 ? WARN.dangerDeep : i === 1 ? WARN.danger : WARN.hatch;
         ctx.beginPath();
         ctx.moveTo((-12 + i * 7) * s, -10 * s);
         ctx.quadraticCurveTo((-6 + i * 7 + flick) * s, (-26 - i * 6) * s, (0 + i * 7) * s, (-34 - i * 7) * s);

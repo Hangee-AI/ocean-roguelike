@@ -8,7 +8,7 @@
 // （冰漂移+撞碎 / 渔屋点燃+补给 / 残骸挡弹+打捞 / 裂谷吸力+落石）。
 import { ISLES_GOLD } from './islesgold.js';
 import { STRAIT_GOLD, GRAVEYARD_GOLD, TRENCH_GOLD, REEF_GOLD } from './biomegold.js';
-import { ART, hexA as artHexA } from './artstyle.js';
+import { ART, WARN, hexA as artHexA, dangerDisc } from './artstyle.js';
 
 // 逐图机制常量：刻意不放进 config.js，避免与数值平衡线互相覆盖
 const MAP_FX = {
@@ -892,7 +892,7 @@ function drawDebris(ctx, cam, st, t) {
     ctx.fill();
     ctx.stroke();
     ctx.globalAlpha = 0.35 * k;
-    ctx.strokeStyle = '#ffb08a';
+    ctx.strokeStyle = WARN.danger;
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.arc(x, y, r.r * (1.2 + 0.4 * (1 - k)), 0, TWO_PI);
@@ -1608,23 +1608,19 @@ function drawTrenchWater(ctx, cam, map, fx, st, t, low) {
     if (!inView(cam, px, py, 160)) continue;
     if (!f.done) {
       const k = 1 - f.t / f.max;
-      ctx.globalAlpha = 0.16 + 0.3 * k;
-      ctx.strokeStyle = '#ff9a6a';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(px, py, 82 * (1.1 - k * 0.3), 0, TWO_PI);
-      ctx.stroke();
-      ctx.globalAlpha = 0.22 * k;
-      ctx.fillStyle = '#ff7a4a';
-      ctx.beginPath();
-      ctx.arc(px, py, 82 * k, 0, TWO_PI);
-      ctx.fill();
+      // 落石预警：敌方危险圈（红虚线 + 斜纹 + 呼吸），和玩家暖色技能区彻底分开
+      const rr = 82 * (1.1 - k * 0.3);
+      dangerDisc(ctx, px, py, rr, rr, {
+        t: 10 - f.t, phase: (f.x * 0.013 + f.y * 0.007), lw: 2.4, hatchGap: 10, alpha: 0.68 + 0.32 * k,
+      });
       // 下坠的阴影
-      ctx.globalAlpha = 0.4;
+      ctx.save();
+      ctx.globalAlpha = 0.42;
       ctx.fillStyle = '#02060c';
       ctx.beginPath();
       ctx.ellipse(px, py, 20, 12, 0, 0, TWO_PI);
       ctx.fill();
+      ctx.restore();
     } else {
       const k = Math.max(0, f.impact / 0.5);
       ctx.globalAlpha = 0.6 * k;

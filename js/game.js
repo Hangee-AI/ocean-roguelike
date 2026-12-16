@@ -6914,8 +6914,10 @@ export class Game {
   }
 
   // 地标层：海藻 / 沉船 / 浮标（水面之上、礁石之下）与灯塔（礁石之上）
+  // Boss 出水时 over 层地标自动让位（近处半透明，最低 0.18），低画质档共用同一路径，确保不挡 Boss 剪影
   _renderLandmarks(ctx, cam, layer) {
     const t = this.sea.time;
+    const boss = this.boss && this.boss.active ? this.boss : null;
     for (const L of this.mapGen.map.landmarks || []) {
       const x = L.x - cam.x, y = L.y - cam.y;
       if (x < -260 || x > cam.viewW + 260 || y < -260 || y > cam.viewH + 260) continue;
@@ -6931,9 +6933,23 @@ export class Game {
         else if (L.type === 'shoal') drawShoal(ctx, x, y, L, t);
         else if (L.type === 'ember') drawEmber(ctx, x, y, L, t);
       } else if (layer === 'over') {
-        if (L.type === 'lighthouse') this._drawLighthouse(ctx, x, y, L, t);
-        else if (L.type === 'hut') drawHut(ctx, x, y, L, t, this.renderTier, this.images);
-        else if (L.type === 'boat') drawBoat(ctx, x, y, L, t, this.images);
+        const drawOver = () => {
+          if (L.type === 'lighthouse') this._drawLighthouse(ctx, x, y, L, t);
+          else if (L.type === 'hut') drawHut(ctx, x, y, L, t, this.renderTier, this.images);
+          else if (L.type === 'boat') drawBoat(ctx, x, y, L, t, this.images);
+        };
+        if (boss) {
+          const yieldR = 260 + (L.r || 52) * (L.scale || 1);
+          const bd = Math.hypot(L.x - boss.x, L.y - boss.y);
+          if (bd < yieldR) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0.18, Math.min(0.58, 0.18 + 0.40 * (bd / yieldR)));
+            drawOver();
+            ctx.restore();
+            continue;
+          }
+        }
+        drawOver();
       }
     }
   }

@@ -5,7 +5,7 @@ import { CONFIG } from './config.js';
 import { lrand } from './rng.js';
 import { BIOME_FAUNA, KIND_LOOK, TIER_BUDGET, bodyRadiusOf } from './fauna.js';
 import { FISH_BEHAVIOR, FISH_AI } from './content.js';
-import { ART, FISH_ART, WARN, hexA as artHexA, halo as paintHalo, radialGlow, inkStroke } from './artstyle.js';
+import { ART, FISH_ART, WARN, hexA as artHexA, halo as paintHalo, radialGlow, inkStroke, dangerDisc } from './artstyle.js';
 
 const TWO_PI = Math.PI * 2;
 
@@ -1329,10 +1329,13 @@ export class FishSchool {
         const lure = CONFIG.fish.kinds.angler.lure;
         ctx.save();
         if (f.lureCharge > 0) {
-          // 蓄力：危险红涡纹（敌方预警与玩家区域区分）
-          ctx.globalAlpha = 0.42 + 0.24 * Math.sin(f.wobble * 3);
+          // 蓄力：敌方危险圈（红虚线 + 斜纹 + 呼吸）+ 旋转涡纹，玩家能立刻读出"它在拉我"
+          dangerDisc(ctx, px, py, lure.radius, lure.radius, {
+            t: f.wobble || 0, phase: 0.4, lw: 2.2, hatchGap: 9, alpha: 0.78,
+          });
+          ctx.globalAlpha = 0.5 + 0.22 * Math.sin(f.wobble * 3);
           ctx.strokeStyle = WARN.danger;
-          ctx.lineWidth = 2.2;
+          ctx.lineWidth = 2;
           for (let i = 0; i < 3; i++) {
             const a0 = f.wobble * 1.2 + i * 2.09;
             ctx.beginPath();
@@ -1367,25 +1370,15 @@ export class FishSchool {
         ctx.restore();
       }
       if (f.kind === 'puffer' && f.puff > 0.08) {
-        // 引信警示：水面开始翻滚冒泡（形体/水面变化），越满泡越密
+        // 引信警示：敌方危险圈（红虚线 + 斜纹 + 呼吸）+ 水面翻滚气泡，越满越密
         const P = CONFIG.fish.kinds.puffer.puff;
         ctx.save();
-        ctx.globalAlpha = 0.16 + f.puff * 0.16;
-        ctx.fillStyle = '#3a2e22';
-        ctx.beginPath();
-        ctx.ellipse(px, py, P.radius, P.radius * 0.82, 0, 0, TWO_PI);
-        ctx.fill();
+        dangerDisc(ctx, px, py, P.radius, P.radius * 0.82, {
+          t: f.wobble || 0, phase: 1.1, lw: 2.2, hatchGap: 8, alpha: 0.68 + 0.32 * f.puff,
+        });
         const n = 6 + Math.round(f.puff * 14);
-        ctx.globalAlpha = 0.36 + f.puff * 0.3;
-        ctx.strokeStyle = artHexA(WARN.danger, 0.9);
-        ctx.lineWidth = 1.9;
-        ctx.setLineDash([7, 6]);
-        ctx.beginPath();
-        ctx.arc(px, py, P.radius, 0, TWO_PI);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.globalAlpha = 0.35 + f.puff * 0.35;
-        ctx.strokeStyle = '#F0DFC0';
+        ctx.globalAlpha = 0.35 + f.puff * 0.3;
+        ctx.strokeStyle = WARN.hatch;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         for (let i = 0; i < n; i++) {
@@ -1406,26 +1399,21 @@ export class FishSchool {
       const px = z.x - cam.x, py = z.y - cam.y;
       if (px < -z.r || px > cam.viewW + z.r || py < -z.r || py > cam.viewH + z.r) continue;
       const k = clamp(z.t / (z.max || 1), 0, 1);
+      const elapsed = (z.max || 1) - z.t;
       ctx.save();
       if (z.type === 'ink') {
-        // 墨区：深墨平涂 + 危险红虚线边（敌方封锁区一眼可辨）
-        ctx.globalAlpha = 0.34 * k + 0.22;
+        // 墨区：敌方危险圈（红虚线 + 斜纹 + 呼吸）+ 深墨底 + 墨丝（敌方封锁区一眼可辨）
+        dangerDisc(ctx, px, py, z.r, z.r * 0.78, {
+          t: elapsed, phase: 0.3, lw: 2.4, hatchGap: 11, alpha: 0.72 + 0.28 * k,
+        });
+        ctx.globalAlpha = 0.18 * k + 0.10;
         ctx.fillStyle = '#0A1416';
         ctx.beginPath();
-        ctx.ellipse(px, py, z.r, z.r * 0.78, 0, 0, TWO_PI);
-        ctx.fill();
-        ctx.globalAlpha = 0.7 * k + 0.15;
-        ctx.strokeStyle = artHexA(WARN.danger, 0.8);
-        ctx.lineWidth = 2;
-        ctx.setLineDash([10, 8]);
-        ctx.lineDashOffset = -(z.max - z.t) * 18;
-        ctx.beginPath();
         ctx.ellipse(px, py, z.r * 0.94, z.r * 0.73, 0, 0, TWO_PI);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.globalAlpha *= 0.9;
+        ctx.fill();
+        ctx.globalAlpha = 0.55 * k + 0.25;
         ctx.strokeStyle = artHexA(ART.ink, 0.9);
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.8;
         for (let i = 0; i < 5; i++) {
           const a = i * 1.257 + 0.4;
           ctx.beginPath();
@@ -1435,31 +1423,19 @@ export class FishSchool {
           ctx.stroke();
         }
       } else {
-        // 沸水：暗红底 + 纸白气泡 + 危险红虚线边
-        const t = (z.max || 1) - z.t;
-        ctx.globalAlpha = 0.26 * k + 0.16;
-        ctx.fillStyle = '#3A1F1A';
-        ctx.beginPath();
-        ctx.ellipse(px, py, z.r, z.r * 0.8, 0, 0, TWO_PI);
-        ctx.fill();
-        ctx.globalAlpha = 0.7 * k + 0.18;
-        ctx.strokeStyle = artHexA(WARN.danger, 0.85);
-        ctx.lineWidth = 2;
-        ctx.setLineDash([9, 7]);
-        ctx.lineDashOffset = -(z.max - z.t) * 16;
-        ctx.beginPath();
-        ctx.ellipse(px, py, z.r * 0.95, z.r * 0.76, 0, 0, TWO_PI);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        // 沸水：敌方危险圈（红虚线 + 斜纹 + 呼吸）+ 纸白气泡（和玩家暖色火圈彻底分开）
+        dangerDisc(ctx, px, py, z.r, z.r * 0.8, {
+          t: elapsed, phase: 0.9, lw: 2.4, hatchGap: 11, alpha: 0.72 + 0.28 * k,
+        });
         ctx.globalAlpha = 0.55 * k + 0.25;
-        ctx.strokeStyle = '#F2E6CC';
+        ctx.strokeStyle = WARN.hatch;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         for (let i = 0; i < 14; i++) {
-          const a = i * 2.399 + t * 0.9;
+          const a = i * 2.399 + elapsed * 0.9;
           const rr = z.r * (0.2 + ((i * 0.618) % 0.72));
           const bx = px + Math.cos(a) * rr, by = py + Math.sin(a) * rr * 0.78;
-          const br = 1.6 + ((i + Math.floor(t * 6)) % 3) * 1.2;
+          const br = 1.6 + ((i + Math.floor(elapsed * 6)) % 3) * 1.2;
           ctx.moveTo(bx + br, by);
           ctx.arc(bx, by, br, 0, TWO_PI);
         }
@@ -1478,7 +1454,7 @@ export class FishSchool {
       ctx.rotate(ang);
       if (b.type === 'ink') {
         // 敌方墨弹：粗墨核 + 危险红描边 + 柔晕（暗水里一眼可见）
-        paintHalo(ctx, 0, 0, b.r * 2.2, b.r * 1.8, '#D8806A', 0.22);
+        paintHalo(ctx, 0, 0, b.r * 2.2, b.r * 1.8, WARN.danger, 0.22);
         ctx.globalAlpha = 1;
         ctx.fillStyle = '#101A1C';
         ctx.beginPath();

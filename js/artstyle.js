@@ -218,12 +218,98 @@ export const FISH_ART = Object.freeze({
   elite:   { accent: '#F2D28A', rgb: [242, 210, 138] },
 });
 
-// 武器冷却/伤害区统一警示色：危险红 + 旧纸铜，保持与 UI 语义一致
+// 敌方危险区专用警示色：深红 + 纸色斜纹（与玩家琥珀/铜绿/纸白彻底分区）。
+// 色弱/灰度下靠「红虚线 + 内部 45° 斜纹 + 呼吸节奏」三重形状线索识别，不只靠色相。
 export const WARN = Object.freeze({
-  danger: '#D8806A',
-  dangerRgb: [216, 128, 106],
+  danger: '#D24A3C',
+  dangerRgb: [210, 74, 60],
+  dangerDeep: '#5A1713',
+  dangerDeepRgb: [90, 23, 19],
+  hatch: '#F2D8C4',
+  hatchRgb: [242, 216, 196],
   paper: '#D8C7A4',
   paperRgb: [216, 199, 164],
   verd: '#6FAF98',
   verdRgb: [111, 175, 152],
 });
+
+// 危险区呼吸节奏：所有敌方预警共用同一档（约 1.4s 一个呼吸），不随武器/海域漂移
+export function dangerBreath(t, rate = 4.4, phase = 0) {
+  return 0.5 + 0.5 * Math.sin(t * rate + phase);
+}
+
+// 通用敌方危险区：半透明深红底 + 裁剪在路径内的 45° 斜纹 + 红虚线双层描边。
+// pathFn 每次调用自行 beginPath()/构建闭合路径；bounds 为裁剪区/斜纹覆盖范围（当前变换坐标）。
+export function dangerPath(ctx, pathFn, opts = {}) {
+  const t = opts.t || 0;
+  const phase = opts.phase || 0;
+  const breath = opts.breath !== undefined ? opts.breath : dangerBreath(t, opts.rate || 4.4, phase);
+  const k = opts.alpha === undefined ? 1 : Math.max(0, opts.alpha);
+  const bounds = opts.bounds || { x: -600, y: -600, w: 1200, h: 1200 };
+  const hatchOn = opts.hatch !== false;
+  const borderOn = opts.border !== false;
+  ctx.save();
+  ctx.globalAlpha = 1;
+  // ① 深红底 + 红罩（两层都跟随呼吸）
+  pathFn();
+  ctx.fillStyle = hexA(WARN.dangerDeep, Math.min(1, k * (0.34 + 0.12 * breath)));
+  ctx.fill();
+  pathFn();
+  ctx.fillStyle = hexA(WARN.danger, Math.min(1, k * (0.16 + 0.09 * breath)));
+  ctx.fill();
+  // ② 内填充斜纹：灰度/色弱下也能靠纹理读成"敌方危险区"
+  if (hatchOn) {
+    ctx.save();
+    pathFn();
+    ctx.clip();
+    const gap = opts.hatchGap || 11;
+    const lw = opts.hatchWidth || 2.2;
+    const x0 = bounds.x, y0 = bounds.y, w = bounds.w, h = bounds.h;
+    ctx.beginPath();
+    for (let d = -h; d <= w + h; d += gap) {
+      ctx.moveTo(x0 + d, y0);
+      ctx.lineTo(x0 + d - h, y0 + h);
+    }
+    ctx.strokeStyle = hexA(WARN.hatch, Math.min(1, k * (0.34 + 0.18 * breath)));
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'butt';
+    ctx.setLineDash([]);
+    ctx.stroke();
+    ctx.restore();
+  }
+  // ③ 红虚线描边：墨底粗线 + 危险红虚线，虚线流动方向提示"正在读条"
+  if (borderOn) {
+    const borderFn = opts.borderFn || pathFn;
+    const lw = opts.lw || 2.4;
+    const dash = opts.dash || [9, 7];
+    ctx.save();
+    borderFn();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.setLineDash(dash);
+    ctx.lineDashOffset = opts.dashOffset !== undefined ? opts.dashOffset : -(t * (opts.dashSpeed || 18)) + phase * 4;
+    ctx.strokeStyle = hexA(ART.ink, 0.88 * Math.min(1, k + 0.15));
+    ctx.lineWidth = lw + 2.2;
+    ctx.stroke();
+    borderFn();
+    ctx.setLineDash(dash);
+    ctx.lineDashOffset = opts.dashOffset !== undefined ? opts.dashOffset : -(t * (opts.dashSpeed || 18)) + phase * 4;
+    ctx.strokeStyle = hexA(WARN.danger, Math.min(1, (0.72 + 0.26 * breath) * k));
+    ctx.lineWidth = lw;
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+  return breath;
+}
+
+// 圆形/椭圆危险区便捷封装
+export function dangerDisc(ctx, x, y, rx, ry, opts = {}) {
+  const r = Math.max(rx, ry);
+  const rot = opts.rot || 0;
+  const pathFn = () => {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+  };
+  return dangerPath(ctx, pathFn, { ...opts, bounds: opts.bounds || { x: x - r, y: y - r, w: r * 2, h: r * 2 } });
+}

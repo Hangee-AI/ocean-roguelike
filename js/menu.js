@@ -15,7 +15,7 @@ import { WorldSave } from './worldsave.js';
 import { regionForBlueprint, WORLD } from './worlddata.js';
 import {
   entryView, progressOf, FISH_ORDER, BOSS_ORDER, MAP_ORDER,
-  RETIRED_WEAPONS, RETIRED_WEAPON_ORDER, RETIRED_EVOLUTIONS, WEAPON_LORE_SHORT,
+  WEAPON_LORE_SHORT,
 } from './codexdata.js';
 import { ACHIEVEMENTS } from './achievements.js';
 
@@ -4055,16 +4055,8 @@ export class Menu {
             + (narrow && WEAPON_LORE_SHORT[id] ? WEAPON_LORE_SHORT[id] : CODEX_WEAPON_DESC[id]),
           tag: '',
         }));
-        // 旧船坞：老玩家解锁过的退役武器保留记录，不参与主收录，也不显示成空格。
-        for (const id of RETIRED_WEAPON_ORDER) {
-          if (((mergedWeapons[id] | 0) <= 0)) continue;
-          const old = RETIRED_WEAPONS[id] || {};
-          retiredRows.push({
-            id, name: old.name || id,
-            desc: narrow ? (old.from || '已退役') : `${old.from || '已退役'} · ${old.lore || ''}`.trim(),
-            tag: '档案', tagColor: 'rgba(216,199,164,0.88)', retired: true,
-          });
-        }
+        // 退役武器（Harpoon/Thunderhead/Seagull/VortexAnchor 等）只保留旧档白名单与配色代码，
+        // 不进局也不上图鉴，避免玩家在图鉴里看到永远找不到的武器。
       } else if (this.codexTab === 1) rows = Object.keys(CODEX_PASSIVE_DESC).map((id) => ({ id, name: (CONFIG.weapons[id] || {}).name || id, desc: (PASSIVE_SYNERGY[id] ? `[${PASSIVE_SYNERGY[id]}] ` : '') + CODEX_PASSIVE_DESC[id], tag: '' }));
       else if (this.codexTab === 2) rows = Object.keys(CODEX_ITEM_DESC).map((id) => ({ id, name: ({ repair: '修理包', sail: '顺风旗', powder: '超载火药', ghost: '幽灵帆', vortex: '漩涡瓶', horn: '海怪号角', recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷', raft: '救生筏', sonar: '声呐浮标', stasis: '静滞网' })[id] || id, desc: CODEX_ITEM_DESC[id], tag: (ITEM_CAT[id] || ['道具'])[0], tagColor: (ITEM_CAT[id] || [])[1] }));
       else {
@@ -4082,14 +4074,7 @@ export class Menu {
             tag: '进化',
           };
         });
-        for (const old of RETIRED_EVOLUTIONS) {
-          if (((mergedEvo[old.name] | 0) <= 0)) continue;
-          retiredRows.push({
-            id: `retired_evo_${old.name}`, name: old.name,
-            desc: narrow ? `${old.from}的旧形态` : `${old.from}的旧形态 · ${old.lore || ''}`.trim(),
-            tag: '档案', tagColor: 'rgba(216,199,164,0.88)', retired: true,
-          });
-        }
+        // 退役进化同样不在图鉴展示（它们依赖的旧武器已不进局）。
       }
       const tiny = content.h < 260;
       const cols = tiny ? 3 : 2;

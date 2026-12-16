@@ -5,7 +5,7 @@ import { lrand } from './rng.js';
 import { fishDamageMul } from './content.js';
 import { applyStatus, statusSystem } from './statuses.js';
 import { STATUS } from './statusConfig.js';
-import { ART, WEAPON_ART, WARN, hexA as wHexA, halo as weaponHalo, radialGlow, inkStroke } from './artstyle.js';
+import { ART, WEAPON_ART, hexA as wHexA, halo as weaponHalo, radialGlow, inkStroke } from './artstyle.js';
 
 // 统一的命中结算（新武器共用）：伤害 / 受击闪 / 击杀事件
 function hurt(f, dmg, events, playerId, src) {
@@ -1624,9 +1624,9 @@ export class Mine {
         ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 14);
         ctx.stroke();
       }
-      // 引信灯：警戒时亮橙红并带光晕（小面积高饱和，区别于敌方大范围红虚线）
+      // 引信灯：警戒时亮琥珀并带光晕（玩家伤害区只用琥珀/纸白，红色留给敌方危险区）
       if (armed) weaponHalo(ctx, 0, -2, 12, 12, wa.glow, 0.3 + pulse * 0.25);
-      ctx.fillStyle = armed ? WARN.danger : wa.glow;
+      ctx.fillStyle = armed ? ART.amberLight : wa.glow;
       ctx.globalAlpha = armed ? 0.95 : 0.6;
       ctx.beginPath();
       ctx.arc(0, -2, 3.4, 0, Math.PI * 2);
