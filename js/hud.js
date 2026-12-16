@@ -4,6 +4,7 @@ import { CONFIG } from './config.js';
 import { FEEL } from './content.js';
 import { theme, themeRadius } from './theme.js';
 import { actionButtons } from './actions.js';
+import { EVOLUTIONS, EVO_PAIRS, EVO_INSTANCES, evoNeed } from './evochain.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
@@ -49,21 +50,9 @@ export const ULTIMATE = {
   shake: 12,
 };
 
-// 进化形态名与配色（与 game.js 的 evolve 事件 kind 对齐；文字来自设计文档 §5.2 与 game._evolveNames）
-const EVO_INFO = {
-  broadside: { name: '连环炮阵', color: '#ffd98e' },
-  lightning: { name: '风暴之心', color: '#7fe0ff' },
-  lantern: { name: '深渊诱灯', color: '#ffb06a' },
-  dolphin: { name: '鲸群', color: '#7fe8cf' },
-  whirlpool: { name: '深渊潮汐', color: '#7fd0c8' },
-  charge: { name: '破城冲角', color: '#ffc25e' },
-  frost: { name: '深渊寒潮', color: '#bfe8ff' },
-  tentacle: { name: '深渊触须', color: '#d07aee' },
-  mine: { name: '深渊雷区', color: '#ffd27a' },
-  beacon: { name: '焚天灯塔', color: '#ffe1a0' },
-  ballista: { name: '鲸骨巨弩', color: '#ffcf8e' },
-  whalesong: { name: '深渊鲸歌', color: '#9fe8ff' },
-};
+// 进化形态名与配色：由 js/evochain.js 派生（B2-15 单一数据源），key 是武器 id（evolve 事件的 kind）。
+// 文字来自设计文档 §5.2，但只在这一处表里维护，HUD 不再手写第二份。
+export const EVO_INFO = Object.fromEntries(EVOLUTIONS.map((e) => [e.id, { name: e.name, color: e.color }]));
 
 // 构筑条顺序与缩写（与 config.weapons / levelup 的 12 武器 + 8 被动一致）
 const BUILD_STRIP = [
@@ -76,17 +65,11 @@ const BUILD_STRIP = [
   ['attrSpeed', '速'], ['attrTurn', '舵'], ['attrReload', '填'],
   ['attrRange', '程'], ['attrHull', '体'],
 ];
-const EVO_STATES = ['cannon', 'lightning', 'lantern', 'dolphin', 'whirlpool',
-  'charge', 'frost', 'tentacle', 'mine', 'beacon', 'ballista', 'whalesong'];
+export const EVO_STATES = EVO_INSTANCES;
 
-// 进化配套被动（与 levelup.js 的 EVO_CHAIN 对齐，只取判定所需字段）：
+// 进化配套被动：由 js/evochain.js 派生（与 levelup.js 的 EVO_CHAIN 同源）。
 // 用于局内「进化就绪」提示，形态名复用 EVO_INFO。
-const EVO_PARTNER = {
-  broadside: 'sail', lightning: 'compass', lantern: 'net',
-  dolphin: 'school', whirlpool: 'tide',
-  charge: 'ram', frost: 'tide', tentacle: 'school', mine: 'tide',
-  beacon: 'compass', ballista: 'keel', whalesong: 'school',
-};
+export const EVO_PARTNER = EVO_PAIRS;
 
 // 战斗中心可读性（纯表现层，不改任何平衡数值）：
 // 高密度命中时，同类飘字在短窗口内合并成一个累计数字；称号类文字只闪一次并收进击杀流。
@@ -458,15 +441,13 @@ export class Hud {
   _evoReadyIds(wv, playerId = 0) {
     const out = new Set();
     if (!wv) return out;
-    const evo = CONFIG.evolution || {};
-    for (const id of Object.keys(EVO_PARTNER)) {
-      const info = EVO_INFO[id];
+    for (const entry of EVOLUTIONS) {
+      const info = EVO_INFO[entry.id];
       if (!info || this._evoDone.has(`${playerId}:${info.name}`)) continue;
-      const needW = id === 'broadside' ? (evo.broadsideLv || 3) : (evo.weaponLv || 2);
-      const needP = id === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
-      if ((wv[id] | 0) >= needW && (wv[EVO_PARTNER[id]] | 0) >= needP) {
-        out.add(id);
-        out.add(EVO_PARTNER[id]);
+      const need = evoNeed(entry);
+      if ((wv[entry.id] | 0) >= need.weapon && (wv[entry.passive] | 0) >= need.passive) {
+        out.add(entry.id);
+        out.add(entry.passive);
       }
     }
     return out;
@@ -477,13 +458,11 @@ export class Hud {
   _checkEvoReady(wv, playerId = 0) {
     const T = theme();
     if (!wv || this.hideBanner || this.evo || this.bossIntro) return;
-    const evo = CONFIG.evolution || {};
     const fresh = [];
-    for (const id of Object.keys(EVO_PARTNER)) {
-      const needW = id === 'broadside' ? (evo.broadsideLv || 3) : (evo.weaponLv || 2);
-      const needP = id === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
-      if ((wv[id] | 0) < needW || (wv[EVO_PARTNER[id]] | 0) < needP) continue;
-      const info = EVO_INFO[id];
+    for (const entry of EVOLUTIONS) {
+      const need = evoNeed(entry);
+      if ((wv[entry.id] | 0) < need.weapon || (wv[entry.passive] | 0) < need.passive) continue;
+      const info = EVO_INFO[entry.id];
       if (!info) continue;
       const key = `${playerId}:${info.name}`;
       if (!this._evoHinted.has(key)) fresh.push({ key, name: info.name });

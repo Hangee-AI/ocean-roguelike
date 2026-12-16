@@ -7,26 +7,18 @@ import { theme, themeRadius } from './theme.js';
 import { MOTION } from './ui.js';
 // 窄卡用图鉴层维护的短句版：长句在 110px 卡宽下会被切成碎行
 import { WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT } from './codexdata.js';
+import { EVOLUTIONS, EVO_BY_WEAPON, evoNeed } from './evochain.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
 
-// 进化协同表：武器 → 需要的被动与形态名（与 设计文档 §5.2 / config.evolution 对齐）。
+// 进化协同表：由 js/evochain.js 派生（B2-15 单一数据源），卡片只负责展示。
 // 卡片上把「进化线」讲清楚，解决玩家不知道该先点哪张的决策成本（发售路线图 §0 协同提示）。
-const EVO_CHAIN = {
-  broadside: { name: '连环炮阵', withId: 'sail', withName: '风帆' },
-  lightning: { name: '风暴之心', withId: 'compass', withName: '罗盘' },
-  lantern: { name: '深渊诱灯', withId: 'net', withName: '渔网' },
-  dolphin: { name: '鲸群', withId: 'school', withName: '群游本能' },
-  whirlpool: { name: '深渊潮汐', withId: 'tide', withName: '潮汐共鸣' },
-  charge: { name: '破城冲角', withId: 'ram', withName: '撞角' },
-  frost: { name: '深渊寒潮', withId: 'tide', withName: '潮汐共鸣' },
-  tentacle: { name: '深渊触须', withId: 'school', withName: '群游本能' },
-  mine: { name: '深渊雷区', withId: 'tide', withName: '潮汐共鸣' },
-  beacon: { name: '焚天灯塔', withId: 'compass', withName: '罗盘' },
-  ballista: { name: '鲸骨巨弩', withId: 'keel', withName: '破浪龙骨' },
-  whalesong: { name: '深渊鲸歌', withId: 'school', withName: '群游本能' },
-};
+export const EVO_CHAIN = Object.fromEntries(EVOLUTIONS.map((e) => [e.id, {
+  name: e.name,
+  withId: e.passive,
+  withName: (CONFIG.weapons[e.passive] || {}).name || e.passive,
+}]));
 
 // 当前构筑摘要用的缩写（与 hud.js 的构筑条一致：同一件武器在两处用同一个字）
 const BUILD_GLYPH = [
@@ -274,11 +266,15 @@ export class LevelUp {
     return { tag: '武 器', bg0: 'rgba(10,30,34,0.96)', bg1: 'rgba(6,14,18,0.97)', band: 'rgba(96,200,196,0.30)', line: 'rgba(127,216,208,0.55)', halo: 'rgba(127,216,208,0.10)', title: '#e6f4f4' };
   }
 
-  // 进化门槛以 config.evolution 为准（武器 Lv2 + 配套被动 Lv1；舷炮为 Lv3 + 风帆 Lv1）
+  // 进化门槛以 js/evochain.js 为准（武器 Lv2 + 配套被动 Lv1；舷炮为 Lv3 + 风帆 Lv1）
   _need(id) {
-    const evo = CONFIG.evolution || {};
-    if (id === 'broadside') return { w: evo.broadsideLv || 3, p: evo.sailLv || 1 };
-    return { w: evo.weaponLv || 2, p: evo.passiveLv || 1 };
+    const entry = EVO_BY_WEAPON[id];
+    if (!entry) {
+      const evo = CONFIG.evolution || {};
+      return { w: evo.weaponLv || 2, p: evo.passiveLv || 1 };
+    }
+    const need = evoNeed(entry);
+    return { w: need.weapon, p: need.passive };
   }
 
   // 进化协同提示：武器卡显示「离进化还差多少 / 对应被动」，被动卡显示它能推进哪条进化线

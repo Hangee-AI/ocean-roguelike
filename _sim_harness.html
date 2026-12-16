@@ -37,6 +37,7 @@
 <script type="module">
 import { Game } from './js/game.js';
 import { CONFIG } from './js/config.js';
+import { EVOLUTIONS, evoNeed } from './js/evochain.js';
 import { MapGen } from './js/mapgen.js';
 
 // 诊断：强制模板 / 换地图种子 / 把道具挪到出生点附近，用于分离"地图布局"与"种子 RNG"
@@ -105,13 +106,9 @@ function allocAttr(g, arch) {
   }
 }
 
-// 进化搭档（与 js/game.js 的 evoPairs 一致；仅评测用）
-const PAIRS = {
-  broadside: 'sail', lightning: 'compass', lantern: 'net',
-  dolphin: 'school', tentacle: 'school', whalesong: 'school',
-  whirlpool: 'tide', frost: 'tide', mine: 'tide',
-  charge: 'ram', ballista: 'keel', beacon: 'compass',
-};
+// 进化搭档与门槛：由 js/evochain.js 派生（与 js/game.js 同源；仅评测用）
+const PAIRS = Object.fromEntries(EVOLUTIONS.map((e) => [e.id, e.passive]));
+const NEED = Object.fromEntries(EVOLUTIONS.map((e) => [e.id, evoNeed(e)]));
 const PASSIVES = new Set(Object.values(PAIRS));
 
 function pickChoice(g, arch) {
@@ -122,7 +119,6 @@ function pickChoice(g, arch) {
   if (!p) return;
   const P = p.weapons || {};
   const W = CONFIG.weapons || {};
-  const EVO = CONFIG.evolution || { weaponLv: 2, passiveLv: 1 };
   const bot = g.__bot || (g.__bot = { lastId: null, streak: 0, rerollLv: -1 });
   const lvNow = (g.director && g.director.level) || p.level || 0;
   // 人类在残血时会拿修理卡；有道具时先靠道具，不拿修理卡换输出。
@@ -142,14 +138,14 @@ function pickChoice(g, arch) {
       // 搭档被动：已有武器到进化等级、被动还差 → 明确进化机会，优先拿搭档
       let need = false;
       for (const [wep, pas] of Object.entries(PAIRS)) {
-        if (pas === id && (P[wep] || 0) >= (EVO.weaponLv || 2) && cur < (EVO.passiveLv || 1)) need = true;
+        if (pas === id && (P[wep] || 0) >= NEED[wep].weapon && cur < NEED[wep].passive) need = true;
       }
       s += need ? 900 : 40;
     } else if (PAIRS[id]) {
       const pc = P[PAIRS[id]] || 0;
-      if (pc >= (EVO.passiveLv || 1) && cur === (EVO.weaponLv || 2) - 1) s += 700; // 差一级进化的武器
-      else if (pc >= (EVO.passiveLv || 1) && cur >= (EVO.weaponLv || 2)) s += 500;
-      if (pc < (EVO.passiveLv || 1) && cur >= (EVO.weaponLv || 2)) s -= 150; // 别继续堆主武器，先等搭档
+      if (pc >= NEED[id].passive && cur === NEED[id].weapon - 1) s += 700; // 差一级进化的武器
+      else if (pc >= NEED[id].passive && cur >= NEED[id].weapon) s += 500;
+      if (pc < NEED[id].passive && cur >= NEED[id].weapon) s -= 150; // 别继续堆主武器，先等搭档
     }
     // 禁止单押：同一件连续被选超过 2 次后，低于本流派其它可用卡；但不会低于圈外垃圾卡
     if (id === bot.lastId && bot.streak >= 2) s -= 500;
@@ -421,9 +417,10 @@ window.__runSim = (opts) => {
   const before = game._evolvedCount(p);
   let firstEvo = null, evoCount = before;
   // M4 AC-WPN-04 抽样：记录本局实际完成进化的武器 id（不只看数量）
-  const EVO_IDS = ['broadside', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge', 'frost', 'mine', 'beacon', 'ballista', 'whalesong', 'tentacle'];
+  const EVO_IDS = EVOLUTIONS.map((e) => e.id);
+  const EVO_INSTANCE = Object.fromEntries(EVOLUTIONS.map((e) => [e.id, e.instance]));
   const evolvedIdsNow = () => EVO_IDS.filter((k) => {
-    const c = p[k === 'broadside' ? 'cannon' : k];
+    const c = p[EVO_INSTANCE[k]];
     return !!(c && c.evolved);
   });
   // 卡池构成：记录每次三选一里出现的卡类型（属性卡占比用）

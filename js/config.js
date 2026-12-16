@@ -538,7 +538,7 @@ export const CONFIG = {
     evoMineRadius: 1.15,     // 深渊雷区：爆炸范围与连环引爆
     evoMineChain: 1,
     evoBeaconLength: 1.18,   // 焚天灯塔：双光束 + 更长
-    evoBallistaCount: 2,     // 鲸骨巨弩：三连扇形
+    evoBallistaCount: 2,     // 鲸骨巨弩：每轮发射 2 支弩矢（扇面展开，卡面文案由 evochain 派生）
     evoWhaleRadius: 1.2,     // 深渊鲸歌：双声波 + 更大
     evoVortexRadius: 1.18,   // 深渊锚链：前后双锚
   },

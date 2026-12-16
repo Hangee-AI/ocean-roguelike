@@ -3,6 +3,7 @@
 // 数值一律从 CONFIG 现算，另一条线调平衡时图鉴不会漂移。
 import { CONFIG } from './config.js';
 import { BIOME_BOSSES } from './content.js';
+import { EVOLUTIONS as EVO_TABLE, EVO_BY_NAME, EVO_BY_WEAPON, evoNeed } from './evochain.js';
 
 const num = (v, d = 0) => (Number.isFinite(v) ? Number(v).toFixed(d) : '—');
 const pct = (v) => `${Math.round((Number(v) || 0) * 100)}%`;
@@ -242,20 +243,11 @@ export const PASSIVE_LORE_SHORT = {
 };
 
 // ── 进化（12 条，一把武器一条）──────────────────────────────────────
-export const EVOLUTIONS = [
-  { name: '连环炮阵', weapon: 'broadside', passive: 'sail', lore: '两舷炮口连成一片，齐射变成持续的火墙。' },
-  { name: '风暴之心', weapon: 'lightning', passive: 'compass', lore: '落雷开始自己找目标，电鳗的每一次突进都像在献祭。' },
-  { name: '深渊诱灯', weapon: 'lantern', passive: 'net', lore: '灯域变成一口井，鱼被吸进来，再被烧成荧光。' },
-  { name: '鲸群', weapon: 'dolphin', passive: 'school', lore: '一头海豚变成一群，整片海面都在替你冲锋。' },
-  { name: '深渊潮汐', weapon: 'whirlpool', passive: 'tide', lore: '漩涡不再消失，它只是换一个更深的中心。' },
-  { name: '破城冲角', weapon: 'charge', passive: 'ram', lore: '冲角把船变成一枚会回头的炮弹。' },
-  { name: '深渊寒潮', weapon: 'frost', passive: 'tide', lore: '寒潮冻住的不只是鱼，还有它们扑上来的那口气。' },
-  { name: '深渊雷区', weapon: 'mine', passive: 'tide', lore: '水雷开始连环引爆，船尾拖出一条会炸的路。' },
-  { name: '焚天灯塔', weapon: 'beacon', passive: 'compass', lore: '双光束交叉扫过海面，照到的地方只剩焦痕。' },
-  { name: '鲸骨巨弩', weapon: 'ballista', passive: 'keel', lore: '三连重弩成扇面展开，硬壳也只是一层纸。' },
-  { name: '深渊鲸歌', weapon: 'whalesong', passive: 'school', lore: '双声波叠在一起，鱼群被推成两半。' },
-  { name: '深渊触须', weapon: 'tentacle', passive: 'school', lore: '幼体长成，触手开始主动把鱼拖向船底。' },
-];
+// 关系与文案由 js/evochain.js 唯一维护（B2-15）；这里只做图鉴需要的字段投影，
+// 不再存第二份「武器 → 被动 → 形态名」。归档/图鉴继续按 EVOLUTIONS 计数。
+export const EVOLUTIONS = EVO_TABLE.map((e) => ({
+  name: e.name, weapon: e.id, passive: e.passive, lore: e.lore,
+}));
 
 // ── 道具（12）───────────────────────────────────────────────────────
 export const ITEM_ORDER = ['repair', 'raft', 'ghost', 'sail', 'powder', 'vortex', 'horn', 'stasis', 'recon', 'light', 'cloak', 'sonar'];
@@ -349,12 +341,13 @@ export function itemStats(id) {
 
 export function evolutionStats(evo) {
   if (!evo) return '';
-  const e = CONFIG.evolution || {};
-  const needW = evo.weapon === 'broadside' ? (e.broadsideLv || 3) : (e.weaponLv || 2);
-  const needP = evo.weapon === 'broadside' ? (e.sailLv || 1) : (e.passiveLv || 1);
-  const wn = ((CONFIG.weapons || {})[evo.weapon] || {}).name || evo.weapon;
-  const pn = ((CONFIG.weapons || {})[evo.passive] || {}).name || evo.passive;
-  return `${wn} Lv${needW} + ${pn} Lv${needP}`;
+  // 门槛与名称都从单一数据源取：舷炮的 Lv3/风帆 Lv1 特例也在表里，这里不再判断武器 id
+  const entry = EVO_BY_NAME[evo.name] || EVO_BY_WEAPON[evo.weapon];
+  if (!entry) return '';
+  const need = evoNeed(entry);
+  const wn = ((CONFIG.weapons || {})[entry.id] || {}).name || entry.id;
+  const pn = ((CONFIG.weapons || {})[entry.passive] || {}).name || entry.passive;
+  return `${wn} Lv${need.weapon} + ${pn} Lv${need.passive}`;
 }
 
 // 图鉴条目视图：已收录给名称/数值/小传；未收录返回空白占位块，

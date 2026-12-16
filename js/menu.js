@@ -17,6 +17,7 @@ import {
   RETIRED_WEAPONS, RETIRED_WEAPON_ORDER, RETIRED_EVOLUTIONS, WEAPON_LORE_SHORT,
 } from './codexdata.js';
 import { ACHIEVEMENTS } from './achievements.js';
+import { EVOLUTIONS, EVO_BY_WEAPON, evoNeed, evoRuleText } from './evochain.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
@@ -134,23 +135,10 @@ const PASSIVE_SYNERGY = {
   school: '召唤物命中打湿', tide: '湿身/冻结更稳', keel: '碎冰更狠', loader: '提高引燃频率',
   draught: '无状态·直接数值',
 };
-const EVO_SYNERGY = {
-  '连环炮阵': '引燃→油污爆燃', '风暴之心': '湿身额外传导',
-  '深渊诱灯': '灯油点燃油污', '鲸群': '召唤物打湿',
-  '深渊潮汐': '持续打湿', '破城冲角': '撞碎冻结',
-  '深渊寒潮': '湿→冻结', '深渊触须': '召唤物打湿', '深渊雷区': '留油→遇火引爆',
-  '焚天灯塔': '点燃油污', '鲸骨巨弩': '击碎冻结', '深渊鲸歌': '声波打湿',
-};
-const CODEX_EVOLVE = [
-  ['broadside', 'sail', '连环炮阵'], ['lightning', 'compass', '风暴之心'],
-  ['lantern', 'net', '深渊诱灯'],
-  ['dolphin', 'school', '鲸群'],
-  ['whirlpool', 'tide', '深渊潮汐'],
-  ['charge', 'ram', '破城冲角'], ['frost', 'tide', '深渊寒潮'],
-  ['tentacle', 'school', '深渊触须'], ['mine', 'tide', '深渊雷区'],
-  ['beacon', 'compass', '焚天灯塔'], ['ballista', 'keel', '鲸骨巨弩'],
-  ['whalesong', 'school', '深渊鲸歌'],
-];
+// 进化的状态协同短句：由 js/evochain.js 派生（B2-15 单一数据源）
+export const EVO_SYNERGY = Object.fromEntries(EVOLUTIONS.map((e) => [e.name, e.synergy]));
+// 图鉴进化页的行数据：[武器 id, 配套被动 id, 形态名]，同样只从单一数据源派生
+export const CODEX_EVOLVE = EVOLUTIONS.map((e) => [e.id, e.passive, e.name]);
 
 const ERR_TEXT = {
   offline: '联机服未连接，请检查网络或点击重新连接',
@@ -2717,7 +2705,7 @@ export class Menu {
       ['移动', '按住屏幕任意位置拖动 = 虚拟摇杆'],
       ['开火', '舷侧火炮自动齐射，无需操作'],
       ['升级', '击杀积累经验，升级时三选一强化构筑'],
-      ['进化', '武器 Lv2 + 被动 Lv1 = 形态质变；舷炮 Lv3 + 风帆 Lv1'],
+      ['进化', evoRuleText()],
       ['大招', '右下「风暴之眼」：清场 + 短暂无敌，冷却 30 秒'],
       ['联机', '主菜单「联机大厅」：快速匹配 / 建房 / 6 位房号加入'],
       ['撤离', '2:50 撤离倒计时 10 秒，撑住即撤离成功'],
@@ -4759,17 +4747,15 @@ export class Menu {
       } else if (this.codexTab === 1) rows = Object.keys(CODEX_PASSIVE_DESC).map((id) => ({ id, name: (CONFIG.weapons[id] || {}).name || id, desc: (PASSIVE_SYNERGY[id] ? `[${PASSIVE_SYNERGY[id]}] ` : '') + CODEX_PASSIVE_DESC[id], tag: '' }));
       else if (this.codexTab === 2) rows = Object.keys(CODEX_ITEM_DESC).map((id) => ({ id, name: ({ repair: '修理包', sail: '顺风旗', powder: '超载火药', ghost: '幽灵帆', vortex: '漩涡瓶', horn: '海怪号角', recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷', raft: '救生筏', sonar: '声呐浮标', stasis: '静滞网' })[id] || id, desc: CODEX_ITEM_DESC[id], tag: (ITEM_CAT[id] || ['道具'])[0], tagColor: (ITEM_CAT[id] || [])[1] }));
       else {
-        const evo = CONFIG.evolution || {};
         rows = CODEX_EVOLVE.map(([wId, pId, name]) => {
-          const needW = wId === 'broadside' ? (evo.broadsideLv || 3) : (evo.weaponLv || 2);
-          const needP = wId === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
+          const need = evoNeed(EVO_BY_WEAPON[wId]);
           const wName = (CONFIG.weapons[wId] || {}).name || wId;
           const pName = (CONFIG.weapons[pId] || {}).name || pId;
           return {
             id: `evo_${wId}`,
             name,
             desc: `${EVO_SYNERGY[name] ? `[${EVO_SYNERGY[name]}] ` : ''}`
-              + (narrow ? `${wName}+${pName}` : `${wName} Lv${needW} + ${pName} Lv${needP}`),
+              + (narrow ? `${wName}+${pName}` : `${wName} Lv${need.weapon} + ${pName} Lv${need.passive}`),
             tag: '进化',
           };
         });
