@@ -1,24 +1,24 @@
 {
   "simVersion": "p18-d2-sim-1",
   "meta": {
-    "tag": "int3-648",
+    "tag": "int3-648-final",
     "simVersion": "p18-d2-sim-1",
-    "manifestSha256": "7796d60d4b78bcc0fbbf24b4ca50ab0fd542d20162fe0cbdbfbb1ffcf57cb900",
+    "manifestSha256": "7a0cd6450ca08257461dcc484132615e4958b8de90b5b631a3b859f0a33011ce",
     "manifestFiles": 108,
     "git": {
-      "head": "ad63edf7d4feae04b68483ae3d5c28f16e4588c5",
+      "head": "7b97ae40838d976985e5dcea42718221f131e57f",
       "branch": "p18/integration3",
-      "dirty": true
+      "dirty": false
     },
-    "startedAt": "2026-12-17 06:03:58",
-    "finishedAt": "2026-12-17 06:07:41",
-    "elapsedSeconds": 222.1,
+    "startedAt": "2026-12-17 06:36:14",
+    "finishedAt": "2026-12-17 06:39:56",
+    "elapsedSeconds": 222.2,
     "python": "3.13.5",
     "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
     "browsers": [
       "/opt/google/chrome/chrome"
     ],
-    "command": "tools/sim/run_sim.py --tag int3-648 --out docs/性能/P18-INT3/results-int3-648.json --workers 4",
+    "command": "tools/sim/run_sim.py --tag int3-648-final --out docs/性能/P18-INT3/results-int3-648.json --workers 4",
     "seeds": [
       "sim1",
       "sim2",
