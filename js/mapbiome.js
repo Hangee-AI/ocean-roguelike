@@ -1103,8 +1103,10 @@ function updateTrench(game, map, st, dt) {
     let focus = 0;
     if (s) focus = clamp(1 - Math.hypot(s.x - T.x, s.y - T.y) / T.r1, 0, 1);
     st.fallT = MAP_FX.trench.fallEvery * (1 - 0.45 * focus);
-    const a = s ? Math.atan2(s.y - T.y, s.x - T.x) + (Math.random() - 0.5) * 0.7 : Math.random() * TWO_PI;
-    const rr = T.r1 * (0.82 + Math.random() * 0.2);
+    // 落石走局内种子随机流：Math.random() 会让同种子/同操作跨批漂移（非视觉逻辑）
+    const rnd = game.eventRand || Math.random;
+    const a = s ? Math.atan2(s.y - T.y, s.x - T.x) + (rnd() - 0.5) * 0.7 : rnd() * TWO_PI;
+    const rr = T.r1 * (0.82 + rnd() * 0.2);
     st.falls.push({
       x: T.x + Math.cos(a) * rr,
       y: T.y + Math.sin(a) * rr * 0.92,

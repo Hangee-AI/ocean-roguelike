@@ -789,6 +789,7 @@ export class RunEvents {
       }
       const s = inside.ship;
       s.hp = Math.max(0, s.hp - s.maxHp * ev.def.dps * dt);
+      if (s.hp <= 0) { inside.lastCause = 'stormEye'; inside.lastKind = 'stormEye'; }
       ev.tick += dt;
       if (ev.tick >= ev.def.scoreEvery) {
         ev.tick -= ev.def.scoreEvery;

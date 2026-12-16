@@ -118,6 +118,7 @@ export class Ship {
     if (this.poison > 0) {
       this.poison = Math.max(0, this.poison - dt);
       this.hp -= this.poisonDps * dt * c.dmgTaken;
+      if (this.hp <= 0) this._killedByPoison = true;
     }
     // 基础被动回复（附八）：只在存活时缓慢回血，靠走位而不是数值硬扛
     if (this.hp > 0) this.hp = Math.min(this.maxHp, this.hp + c.regen * dt);
