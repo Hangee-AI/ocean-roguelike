@@ -937,7 +937,7 @@ def test_presentation(browser, base, checker):
     """P18-E5：画面质量三档 / 降低震动 / 降低特效 / DPR 与字号清晰度 / 演出跳过 / 无 WebGL 兜底。"""
     print("\n[3.6] 画面质量与演出（P18-E5）")
 
-    # ── 设置项：默认值 / 循环 / 持久化 / 设置面板 11 行三视口不溢出 ──
+    # ── 设置项：默认值 / 循环 / 持久化 / 设置面板 10 行三视口不溢出（E3 移除界面主题行） ──
     ctx, page, errs = open_page(browser, base)
     st = page.evaluate("""() => { const s=__game.settings;
       const seq=[s.quality];
@@ -951,7 +951,7 @@ def test_presentation(browser, base, checker):
     checker.ok("E5 设置持久化字段: quality/reduceShake/reduceFx",
                st["data"]["quality"] == "mid" and st["data"]["reduceShake"] is True and st["data"]["reduceFx"] is True,
                str(st["data"]))
-    checker.eq("E5 设置面板新增 3 行（共 11 行）", len(st["panelRows"]), 11)
+    checker.eq("E5 设置面板新增 3 行（共 10 行，E3 移除界面主题行）", len(st["panelRows"]), 10)
     checker.ok("E5 设置面板包含 quality/reduceShake/reduceFx",
                all(any(r["key"] == k for r in st["panelRows"]) for k in ("quality", "reduceShake", "reduceFx")))
     # 重新加载后从设置档恢复
@@ -978,7 +978,7 @@ def test_presentation(browser, base, checker):
             inside: rows.every(r=>r.y >= p.y && r.y + r.h <= p.y + p.h + 0.5 && r.w > 20 && r.h >= 18),
             clearDone: !hitDone && rows[rows.length-1].y + rows[rows.length-1].h <= p.y + p.h + 0.5 };
         }""")
-        checker.ok(f"E5 设置面板 {label}: 11 行均在面板内", layout["n"] == 11 and layout["inside"], str(layout))
+        checker.ok(f"E5 设置面板 {label}: 10 行均在面板内", layout["n"] == 10 and layout["inside"], str(layout))
         checker.ok(f"E5 设置面板 {label}: 无行与完成按钮重叠", layout["clearDone"], str(layout["d"]))
     # 点设置行：画面质量循环 / 降低震动切换
     tap = page.evaluate("""() => { const g=__game, m=g.menu, s=g.settings;

@@ -957,7 +957,7 @@ export class Menu {
     if (portrait) {
       const p = { x: 12, y: 12, w: w - 24, h: h - 24 };
       const pad = 22;
-      // 短屏收紧页眉/行距，保证 11 行设置与「关于」组不被完成按钮压住
+      // 短屏收紧页眉/行距，保证 10 行设置与「关于」组不被完成按钮压住
       const short = h < 700;
       const headH = short ? 104 : 150;
       const doneH = short ? 44 : 48;
