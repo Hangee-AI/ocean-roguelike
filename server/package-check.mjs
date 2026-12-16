@@ -38,6 +38,7 @@ function ignored(rel, isDir) {
 
 // 必须排除项：缺一条就说明配置被改坏了
 const required = [
+  ['folder', '.git'], ['file', '.git'], ['file', '.gitignore'], ['folder', '.venv'],
   ['folder', 'server'], ['folder', 'tools'], ['folder', 'docs'], ['folder', '_sim'],
   ['folder', 'ma'], ['folder', 'js.bak-20261202'], ['folder', '.shots'], ['folder', 'log'],
   ['file', 'net-dev.html'], ['file', 'js/net/dev-page.js'],
