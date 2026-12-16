@@ -1,0 +1,299 @@
+{
+  "320x568": {
+    "keyCount": 10,
+    "minKey": 10,
+    "key": [
+      {
+        "text": "72%",
+        "px": 10,
+        "font": "bold 10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "72%",
+        "px": 10,
+        "font": "bold 10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "Lv 1",
+        "px": 13,
+        "font": "bold 13px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "击杀 128",
+        "px": 16,
+        "font": "bold 16px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "1:05",
+        "px": 12,
+        "font": "12px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "距风暴前锋 65s",
+        "px": 10,
+        "font": "10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "风暴之眼",
+        "px": 10,
+        "font": "10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "道具",
+        "px": 10,
+        "font": "bold 10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "冲刺",
+        "px": 10,
+        "font": "bold 10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "点按",
+        "px": 10,
+        "font": "10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      }
+    ],
+    "smallCount": 13,
+    "small": [
+      {
+        "text": "72%",
+        "px": 10
+      },
+      {
+        "text": "72%",
+        "px": 10
+      },
+      {
+        "text": "3",
+        "px": 10
+      },
+      {
+        "text": "2",
+        "px": 10
+      },
+      {
+        "text": "距风暴前锋 65s",
+        "px": 10
+      },
+      {
+        "text": "就 绪",
+        "px": 10
+      },
+      {
+        "text": "风暴之眼",
+        "px": 10
+      },
+      {
+        "text": "道具",
+        "px": 10
+      },
+      {
+        "text": "修理包",
+        "px": 10
+      },
+      {
+        "text": "漩涡瓶",
+        "px": 10
+      }
+    ]
+  },
+  "390x844": {
+    "keyCount": 10,
+    "minKey": 10,
+    "key": [
+      {
+        "text": "72%",
+        "px": 10,
+        "font": "bold 10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "72%",
+        "px": 10,
+        "font": "bold 10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "Lv 1",
+        "px": 13,
+        "font": "bold 13px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "击杀 128",
+        "px": 16,
+        "font": "bold 16px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "1:05",
+        "px": 12,
+        "font": "12px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "距风暴前锋 65s",
+        "px": 10,
+        "font": "10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "风暴之眼",
+        "px": 10,
+        "font": "10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "道具",
+        "px": 10,
+        "font": "bold 10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "冲刺",
+        "px": 10,
+        "font": "bold 10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "点按",
+        "px": 10,
+        "font": "10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      }
+    ],
+    "smallCount": 13,
+    "small": [
+      {
+        "text": "72%",
+        "px": 10
+      },
+      {
+        "text": "72%",
+        "px": 10
+      },
+      {
+        "text": "3",
+        "px": 10
+      },
+      {
+        "text": "2",
+        "px": 10
+      },
+      {
+        "text": "距风暴前锋 65s",
+        "px": 10
+      },
+      {
+        "text": "就 绪",
+        "px": 10
+      },
+      {
+        "text": "风暴之眼",
+        "px": 10
+      },
+      {
+        "text": "道具",
+        "px": 10
+      },
+      {
+        "text": "修理包",
+        "px": 10
+      },
+      {
+        "text": "漩涡瓶",
+        "px": 10
+      }
+    ]
+  },
+  "1280x720": {
+    "keyCount": 10,
+    "minKey": 10,
+    "key": [
+      {
+        "text": "72%",
+        "px": 10,
+        "font": "bold 10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "72%",
+        "px": 10,
+        "font": "bold 10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "Lv 1",
+        "px": 13,
+        "font": "bold 13px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "击杀 128",
+        "px": 16,
+        "font": "bold 16px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "1:05",
+        "px": 12,
+        "font": "12px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "距风暴前锋 65s",
+        "px": 10,
+        "font": "10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "风暴之眼",
+        "px": 10,
+        "font": "10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "道具",
+        "px": 10,
+        "font": "bold 10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "冲刺",
+        "px": 10,
+        "font": "bold 10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      },
+      {
+        "text": "点按",
+        "px": 10,
+        "font": "10px Georgia, 'Songti SC', 'Times New Roman', serif"
+      }
+    ],
+    "smallCount": 13,
+    "small": [
+      {
+        "text": "72%",
+        "px": 10
+      },
+      {
+        "text": "72%",
+        "px": 10
+      },
+      {
+        "text": "3",
+        "px": 10
+      },
+      {
+        "text": "2",
+        "px": 10
+      },
+      {
+        "text": "距风暴前锋 65s",
+        "px": 10
+      },
+      {
+        "text": "就 绪",
+        "px": 10
+      },
+      {
+        "text": "风暴之眼",
+        "px": 10
+      },
+      {
+        "text": "道具",
+        "px": 10
+      },
+      {
+        "text": "修理包",
+        "px": 10
+      },
+      {
+        "text": "漩涡瓶",
+        "px": 10
+      }
+    ]
+  }
+}

@@ -318,6 +318,13 @@ export class Game {
       const ux = x - sa.left, uy = y - sa.top;
       const sw = this.viewW - sa.left - sa.right;
       const sh = this.viewH - sa.top - sa.bottom;
+      // 引导提示条「跳过」：命中即一次跳过全部首局引导（丝滑、不弹模态）
+      if (this.hud && this.hud.hitTipSkip && this.hud.hitTipSkip(ux, uy)) {
+        if (this.onboarding) this.onboarding.skipAll();
+        this.hud.dismissTip();
+        this.sound.play('ui');
+        return true;
+      }
       // 联机 PvP 2.0：先给非模态三选一面板；未命中再走道具/大招/摇杆
       if (this.online && this.mode && this.mode.onTap && this.mode.onTap(ux, uy, sw, sh, primary)) return true;
       // 局内：点击血条下方的道具槽使用道具
@@ -3140,8 +3147,9 @@ export class Game {
         { x: w - 92, y: 88, w: 72, h: 24, playerId: 1 },
       ];
     }
-    // 单人竖屏：槽位加高，给图标下方的道具名留一行；空槽整体隐藏，避免留下无意义底盘。
-    return [{ x: 20, y: 124, w: 72, h: 36, playerId: 0, detail: true }];
+    // 单人：竖屏槽位加高并显示道具名（≥12px）；横屏放在血条标签下方，不与武器栏重叠
+    if (w < 520) return [{ x: 16, y: 132, w: 96, h: 44, playerId: 0, detail: true }];
+    return [{ x: 20, y: 92, w: 84, h: 44, playerId: 0 }];
   }
 
   _tapItem(x, y, w = this.viewW) {
@@ -5216,16 +5224,18 @@ export class Game {
       if (!p || !p.items.length) continue;
       ctx.save();
       const portrait = w < 520;
-      const titleSize = 10;
-      const iconR = portrait ? 9.5 : 8.5;
-      // 道具槽标题：和上方构筑徽章分开，避免看成同一行
-      ctx.fillStyle = E1.note;
+      const hc = this.settings && this.settings.highContrast;
+      const titleSize = 12;
+      const iconR = portrait ? 10 : 9;
+      // 道具/遗物槽标题：≥12px，和上方构筑徽章分开，避免看成同一行
+      ctx.fillStyle = hc ? '#FFFFFF' : 'rgba(216,232,226,0.96)';
       ctx.font = `bold ${titleSize}px ${theme().font}`;
       ctx.textAlign = 'left';
-      ctx.fillText('道具', s.x, s.y - 3);
-      ctx.fillStyle = E1.panel;
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('遗物 · 道具', s.x, s.y - 4);
+      ctx.fillStyle = hc ? 'rgba(4,15,13,0.96)' : E1.panel;
       ctx.fillRect(s.x, s.y, s.w, s.h);
-      ctx.strokeStyle = E1.line;
+      ctx.strokeStyle = hc ? 'rgba(206,236,224,0.72)' : E1.line;
       ctx.lineWidth = 1;
       ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
       // 沉船后道具槽不可用：压暗并标「沉船」，避免仍像可点
@@ -5252,8 +5262,8 @@ export class Game {
       }
       for (let i = 0; i < ic.maxCarry; i++) {
         const kind = p.items[i];
-        const cx = s.x + 18 + i * 36;
-        const cy = s.y + 12;
+        const cx = s.detail ? s.x + 24 + i * 44 : s.x + 20 + i * 40;
+        const cy = s.y + 14;
         if (!kind) {
           ctx.globalAlpha = 0.42;
           ctx.strokeStyle = E1.lineStrong;
@@ -5261,11 +5271,11 @@ export class Game {
           ctx.arc(cx, cy, iconR, 0, Math.PI * 2);
           ctx.stroke();
           ctx.globalAlpha = 0.65;
-          ctx.fillStyle = E1.note;
-          ctx.font = `10px ${theme().font}`;
+          ctx.fillStyle = hc ? '#FFFFFF' : E1.inkSoft;
+          ctx.font = `bold 12px ${theme().font}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(s.detail ? '空' : '·', cx, s.detail ? s.y + 30 : cy);
+          ctx.fillText(s.detail ? '空' : '·', cx, s.detail ? s.y + 35 : cy);
           ctx.textAlign = 'left';
           ctx.globalAlpha = 1;
           continue;
@@ -5291,11 +5301,11 @@ export class Game {
         ctx.stroke();
         // 竖屏把道具名写进槽内：只画图标时两个小圆点分不清是什么。
         if (s.detail) {
-          ctx.fillStyle = E1.ink;
-          ctx.font = `10px ${theme().font}`;
+          ctx.fillStyle = hc ? '#FFFFFF' : 'rgba(232,244,240,0.98)';
+          ctx.font = `bold 12px ${theme().font}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(ITEM_NAME[kind] || kind, cx, s.y + 30);
+          ctx.fillText(ITEM_NAME[kind] || kind, cx, s.y + 35);
           ctx.textAlign = 'left';
         }
         // 落位闪光：图标飞入后点亮对应槽位
@@ -5325,25 +5335,25 @@ export class Game {
         const comboKey = held.length === 2 ? [...held].sort().join('+') : '';
         const comboName = (CONFIG.items.comboHint || {})[comboKey];
         if (comboName) lines.push(`可组合 → ${comboName}${comboKey === 'raft+repair' ? '（先救生筏）' : ''}`);
-        ctx.font = `10px ${theme().font}`;
+        ctx.font = `bold 12px ${theme().font}`;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         let tw = 0;
         for (const ln of lines) tw = Math.max(tw, ctx.measureText(ln).width);
-        const bw = Math.min(196, Math.ceil(tw) + 12);
-        const bh = 6 + lines.length * 10;
+        const bw = Math.min(230, Math.ceil(tw) + 14);
+        const bh = 8 + lines.length * 16;
         // 双人 P2 的槽位贴右边缘：放右边会出屏，改放左侧
         let bx = s.x + s.w + 8;
         if (bx + bw > (w || this.viewW) - 4) bx = s.x - bw - 8;
         const by = s.y - 1;
-        ctx.fillStyle = 'rgba(6,16,22,0.72)';
+        ctx.fillStyle = hc ? 'rgba(4,15,13,0.96)' : 'rgba(6,16,22,0.88)';
         ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeStyle = 'rgba(200,180,120,0.28)';
+        ctx.strokeStyle = hc ? 'rgba(206,236,224,0.72)' : 'rgba(200,180,120,0.42)';
         ctx.lineWidth = 1;
         ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
         for (let i = 0; i < lines.length; i++) {
-          ctx.fillStyle = comboName && i === lines.length - 1 ? '#ffd98e' : 'rgba(206,226,230,0.9)';
-          ctx.fillText(lines[i], bx + 6, by + 8 + i * 10);
+          ctx.fillStyle = comboName && i === lines.length - 1 ? '#ffe6a8' : (hc ? '#FFFFFF' : 'rgba(226,240,242,0.96)');
+          ctx.fillText(lines[i], bx + 7, by + 10 + i * 16);
         }
       }
       // 幽灵帆：被动保命标记（不占槽位）
@@ -5368,10 +5378,10 @@ export class Game {
         ctx.strokeStyle = `rgba(255,138,106,${0.42 + pulse * 0.5})`;
         ctx.lineWidth = 1.5 + pulse * 1.5;
         ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
-        ctx.fillStyle = `rgba(255,166,132,${0.7 + pulse * 0.3})`;
-        ctx.font = 'bold 9px sans-serif';
+        ctx.fillStyle = `rgba(255,190,164,${0.85 + pulse * 0.15})`;
+        ctx.font = `bold 12px ${theme().font}`;
         ctx.textAlign = 'right';
-        ctx.fillText('满', s.x + s.w - 3, s.y - 3);
+        ctx.fillText('满', s.x + s.w - 3, s.y - 4);
         ctx.textAlign = 'left';
       }
       // 组合窗口：刚用过一件道具后 4s 内可接第二件。用过的道具图标已经消失，
@@ -5385,10 +5395,10 @@ export class Game {
         ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
         ctx.fillStyle = 'rgba(255,190,110,0.8)';
         ctx.fillRect(s.x, s.y + s.h + 1, s.w * ck, 2);
-        ctx.fillStyle = 'rgba(255,214,140,0.95)';
-        ctx.font = 'bold 9px sans-serif';
+        ctx.fillStyle = '#ffe6a8';
+        ctx.font = `bold 12px ${theme().font}`;
         ctx.textAlign = 'left';
-        ctx.fillText('连携', s.x + 24, s.y - 3);
+        ctx.fillText('连携', s.x + 26, s.y - 4);
       }
       // 使用冷却（0.4s）：点击被忽略时给出明确原因，而不是像输入丢了
       if (p.itemCd > 0) {
@@ -7392,6 +7402,21 @@ export class Game {
         for (const ch of this.input.channels) {
           if (ch && ch.active) avoid.push({ x: ch.originX, y: ch.originY, r: jr });
         }
+      }
+      const p0 = this.players[0];
+      const wv0 = p0 && p0.weapons ? p0.weapons : {};
+      const ownedN = p0 ? ['broadside', 'sail', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge', 'frost', 'tentacle', 'mine', 'beacon', 'ballista', 'whalesong', 'trawl', 'depthcharge', 'whaleoil', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught', 'ember', 'undertow', 'barnacle', 'attrSpeed', 'attrTurn', 'attrReload', 'attrRange', 'attrHull'].filter((k) => (wv0[k] || 0) > 0).length : 0;
+      const itemR = this.itemSlots(this.viewW)[0];
+      if (this.hud.avoidRects) {
+        const maxW = this.viewW < 520 ? Math.max(96, this.hud._rightColumn(this.viewW, this.viewH).panelX - 16 - 8) : Math.min(300, Math.max(180, this.viewW * 0.30));
+        const chip = this.viewW < 520 ? 28 : 30;
+        const perRow = Math.max(1, Math.floor((maxW + 8) / (chip + 8)));
+        const rows = Math.min(2, Math.max(1, Math.ceil(ownedN / perRow)));
+        avoid.push(...this.hud.avoidRects(this.viewW, this.viewH, {
+          item: p0 && p0.items && p0.items.length ? itemR : null,
+          stripRows: rows,
+          boss: !!(this.boss && this.boss.active),
+        }));
       }
       this.hud.renderWorld(ctx, cam, this.players[0] ? this.players[0].ship : null, {
         w: this.viewW, h: this.viewH, avoid,

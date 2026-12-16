@@ -1,0 +1,1423 @@
+{
+  "tag": "after",
+  "root": "/workspace/c3",
+  "views": {
+    "320x568": {
+      "audit": {
+        "total": 20,
+        "key": [
+          {
+            "text": "72%",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "rgba(4, 12, 16, 0.82)",
+            "x": 156,
+            "y": 58
+          },
+          {
+            "text": "72%",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "rgba(248, 255, 252, 0.98)",
+            "x": 156,
+            "y": 57
+          },
+          {
+            "text": "Lv 1",
+            "font": "bold 14px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 14,
+            "fill": "#e2ece7",
+            "x": 16,
+            "y": 89
+          },
+          {
+            "text": "武器",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "#b9c9c2",
+            "x": 16,
+            "y": 186
+          },
+          {
+            "text": "击杀 128",
+            "font": "bold 16px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 16,
+            "fill": "#e2ece7",
+            "x": 296,
+            "y": 61
+          },
+          {
+            "text": "距风暴前锋 65s",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "rgba(238, 255, 249, 0.94)",
+            "x": 296,
+            "y": 103
+          },
+          {
+            "text": "风暴之眼",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "#e2ece7",
+            "x": 256,
+            "y": 541
+          },
+          {
+            "text": "遗物 · 道具",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "rgba(216, 232, 226, 0.96)",
+            "x": 16,
+            "y": 128
+          },
+          {
+            "text": "冲刺",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "#e2ece7",
+            "x": 168,
+            "y": 500
+          },
+          {
+            "text": "点按",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "#a0b2aa",
+            "x": 168,
+            "y": 551
+          }
+        ],
+        "small": [],
+        "smallCount": 0
+      },
+      "minKeyPx": 12,
+      "smallFiltered": [],
+      "rects": {
+        "hp": {
+          "x": 14,
+          "y": 42,
+          "w": 148,
+          "h": 20
+        },
+        "xp": {
+          "x": 14,
+          "y": 64,
+          "w": 148,
+          "h": 9
+        },
+        "label": {
+          "x": 16,
+          "y": 76,
+          "w": 144,
+          "h": 16
+        },
+        "strip": {
+          "x": 16,
+          "y": 196,
+          "w": 144,
+          "h": 28
+        },
+        "panel": {
+          "x": 168,
+          "y": 44,
+          "w": 136,
+          "h": 70
+        },
+        "minimap": {
+          "x": 212,
+          "y": 124,
+          "w": 92,
+          "h": 69
+        },
+        "skill": {
+          "x": 228,
+          "y": 470,
+          "w": 56,
+          "h": 56
+        },
+        "dash": {
+          "x": 144,
+          "y": 492,
+          "w": 48,
+          "h": 48
+        },
+        "boss": null,
+        "banner": null,
+        "skip": null,
+        "item": {
+          "x": 16,
+          "y": 132,
+          "w": 96,
+          "h": 44,
+          "playerId": 0,
+          "detail": true
+        }
+      },
+      "overlaps": [],
+      "joyHits": [],
+      "floaterHits": [],
+      "tips": {
+        "seen": [
+          {
+            "t": 2,
+            "key": "move",
+            "text": "移动 · 按住屏幕拖动，帆船跟着手指走",
+            "banner": {
+              "x": 16,
+              "y": 2,
+              "w": 288,
+              "h": 24
+            },
+            "skip": {
+              "x": 252,
+              "y": 3,
+              "w": 46,
+              "h": 22
+            }
+          },
+          {
+            "t": 8,
+            "key": "fire",
+            "text": "开火 · 侧舷自动开炮，冲刺 1.2 秒无敌",
+            "banner": {
+              "x": 16,
+              "y": 2,
+              "w": 288,
+              "h": 24
+            },
+            "skip": {
+              "x": 252,
+              "y": 3,
+              "w": 46,
+              "h": 22
+            }
+          },
+          {
+            "t": 20,
+            "key": "choice",
+            "text": "选卡 · 升级点一张，连选 2 张定构筑",
+            "banner": {
+              "x": 16,
+              "y": 2,
+              "w": 288,
+              "h": 24
+            },
+            "skip": {
+              "x": 252,
+              "y": 3,
+              "w": 46,
+              "h": 22
+            }
+          }
+        ],
+        "modal": false,
+        "active": true,
+        "skipped": false
+      },
+      "tipKeys": [
+        "move",
+        "fire",
+        "choice"
+      ],
+      "tipOverlap": [],
+      "skip": {
+        "hadTip": true,
+        "skipRect": {
+          "x": 252,
+          "y": 3,
+          "w": 46,
+          "h": 22
+        },
+        "hit": true,
+        "after": null,
+        "active": false,
+        "skipped": true,
+        "stored": "{\"v\":5,\"seen\":{\"move\":1,\"fire\":1,\"choice\":1,\"_skipped\":1},\"skipped\":true}"
+      },
+      "settings": {
+        "rows": [
+          {
+            "key": "vibrate",
+            "x": 34,
+            "y": 131,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "feedback",
+            "x": 34,
+            "y": 152,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "music",
+            "x": 34,
+            "y": 173,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "musicVolume",
+            "x": 34,
+            "y": 194,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "sfx",
+            "x": 34,
+            "y": 215,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "sfxVolume",
+            "x": 34,
+            "y": 236,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "quality",
+            "x": 34,
+            "y": 283,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "reduceFx",
+            "x": 34,
+            "y": 304,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "reduceShake",
+            "x": 34,
+            "y": 325,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "highContrast",
+            "x": 34,
+            "y": 346,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "colorblind",
+            "x": 34,
+            "y": 367,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "text",
+            "x": 34,
+            "y": 388,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "theme",
+            "x": 34,
+            "y": 409,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "legal",
+            "x": 34,
+            "y": 456,
+            "w": 252,
+            "h": 21
+          },
+          {
+            "key": "guide",
+            "x": 34,
+            "y": 477,
+            "w": 252,
+            "h": 21
+          }
+        ],
+        "hasHC": true,
+        "hasRF": true,
+        "before": {
+          "hc": false,
+          "rf": false
+        },
+        "after": {
+          "hc": true,
+          "rf": true
+        },
+        "stored": "{\"vibrate\":true,\"colorblind\":false,\"highContrast\":true,\"textScale\":1,\"music\":true,\"sfx\":true,\"quality\":\"auto\",\"reduceShake\":false,\"reduceFx\":true,\"controlScheme\":\"streamlined\",\"shake\":\"std\",\"hitstop\":\"std\",\"flash\":\"std\",\"dmgNum\":\"full\",\"knock\":\"std\",\"fx\":\"auto\",\"masterVolume\":0.8,\"musicVolume\":0.8,\"sfxVolume\":0.85}"
+      },
+      "fx": {
+        "hc": true,
+        "rf": true,
+        "fxTier": 0,
+        "hudFx": "low",
+        "vfxQ": 0,
+        "fxQ": 0,
+        "wakes": 180,
+        "seaLow": true,
+        "plateAlphaHC": 0,
+        "hcColor": "#f2faf7",
+        "hcStrokeW": 4.199999809265137,
+        "hcStroke": "rgba(2, 10, 9, 0.98)",
+        "ncColor": "#b9c9c2",
+        "ncStrokeW": 2.799999952316284
+      },
+      "boss": {
+        "ok": true,
+        "bossType": "reef",
+        "bossState": "telegraph",
+        "warnOverlap": [
+          "panel",
+          "skill",
+          "dash",
+          "boss"
+        ],
+        "minimapHidden": true
+      },
+      "clean": true,
+      "cleanDetail": {
+        "errors": [],
+        "http": []
+      }
+    },
+    "390x844": {
+      "audit": {
+        "total": 20,
+        "key": [
+          {
+            "text": "72%",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "rgba(4, 12, 16, 0.82)",
+            "x": 226,
+            "y": 58
+          },
+          {
+            "text": "72%",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "rgba(248, 255, 252, 0.98)",
+            "x": 226,
+            "y": 57
+          },
+          {
+            "text": "Lv 1",
+            "font": "bold 14px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 14,
+            "fill": "#e2ece7",
+            "x": 16,
+            "y": 89
+          },
+          {
+            "text": "武器",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "#b9c9c2",
+            "x": 16,
+            "y": 186
+          },
+          {
+            "text": "击杀 128",
+            "font": "bold 16px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 16,
+            "fill": "#e2ece7",
+            "x": 366,
+            "y": 61
+          },
+          {
+            "text": "距风暴前锋 65s",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "rgba(238, 255, 249, 0.94)",
+            "x": 366,
+            "y": 103
+          },
+          {
+            "text": "风暴之眼",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "#e2ece7",
+            "x": 326,
+            "y": 817
+          },
+          {
+            "text": "遗物 · 道具",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "rgba(216, 232, 226, 0.96)",
+            "x": 16,
+            "y": 128
+          },
+          {
+            "text": "冲刺",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "#e2ece7",
+            "x": 238,
+            "y": 776
+          },
+          {
+            "text": "点按",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "#a0b2aa",
+            "x": 238,
+            "y": 827
+          }
+        ],
+        "small": [],
+        "smallCount": 0
+      },
+      "minKeyPx": 12,
+      "smallFiltered": [],
+      "rects": {
+        "hp": {
+          "x": 14,
+          "y": 42,
+          "w": 218,
+          "h": 20
+        },
+        "xp": {
+          "x": 14,
+          "y": 64,
+          "w": 218,
+          "h": 9
+        },
+        "label": {
+          "x": 16,
+          "y": 76,
+          "w": 214,
+          "h": 16
+        },
+        "strip": {
+          "x": 16,
+          "y": 196,
+          "w": 214,
+          "h": 28
+        },
+        "panel": {
+          "x": 238,
+          "y": 44,
+          "w": 136,
+          "h": 70
+        },
+        "minimap": {
+          "x": 282,
+          "y": 124,
+          "w": 92,
+          "h": 69
+        },
+        "skill": {
+          "x": 298,
+          "y": 746,
+          "w": 56,
+          "h": 56
+        },
+        "dash": {
+          "x": 214,
+          "y": 768,
+          "w": 48,
+          "h": 48
+        },
+        "boss": null,
+        "banner": null,
+        "skip": null,
+        "item": {
+          "x": 16,
+          "y": 132,
+          "w": 96,
+          "h": 44,
+          "playerId": 0,
+          "detail": true
+        }
+      },
+      "overlaps": [],
+      "joyHits": [],
+      "floaterHits": [],
+      "tips": {
+        "seen": [
+          {
+            "t": 2,
+            "key": "move",
+            "text": "移动 · 按住屏幕拖动，帆船跟着手指走",
+            "banner": {
+              "x": 16,
+              "y": 2,
+              "w": 358,
+              "h": 24
+            },
+            "skip": {
+              "x": 322,
+              "y": 3,
+              "w": 46,
+              "h": 22
+            }
+          },
+          {
+            "t": 8,
+            "key": "fire",
+            "text": "开火 · 侧舷自动开炮，冲刺 1.2 秒无敌",
+            "banner": {
+              "x": 16,
+              "y": 2,
+              "w": 358,
+              "h": 24
+            },
+            "skip": {
+              "x": 322,
+              "y": 3,
+              "w": 46,
+              "h": 22
+            }
+          },
+          {
+            "t": 20,
+            "key": "choice",
+            "text": "选卡 · 升级点一张，连选 2 张定构筑",
+            "banner": {
+              "x": 16,
+              "y": 2,
+              "w": 358,
+              "h": 24
+            },
+            "skip": {
+              "x": 322,
+              "y": 3,
+              "w": 46,
+              "h": 22
+            }
+          }
+        ],
+        "modal": false,
+        "active": true,
+        "skipped": false
+      },
+      "tipKeys": [
+        "move",
+        "fire",
+        "choice"
+      ],
+      "tipOverlap": [],
+      "skip": {
+        "hadTip": true,
+        "skipRect": {
+          "x": 322,
+          "y": 3,
+          "w": 46,
+          "h": 22
+        },
+        "hit": true,
+        "after": null,
+        "active": false,
+        "skipped": true,
+        "stored": "{\"v\":5,\"seen\":{\"move\":1,\"fire\":1,\"choice\":1,\"_skipped\":1},\"skipped\":true}"
+      },
+      "settings": {
+        "rows": [
+          {
+            "key": "vibrate",
+            "x": 34,
+            "y": 181,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "feedback",
+            "x": 34,
+            "y": 216,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "music",
+            "x": 34,
+            "y": 251,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "musicVolume",
+            "x": 34,
+            "y": 286,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "sfx",
+            "x": 34,
+            "y": 321,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "sfxVolume",
+            "x": 34,
+            "y": 356,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "quality",
+            "x": 34,
+            "y": 421,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "reduceFx",
+            "x": 34,
+            "y": 456,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "reduceShake",
+            "x": 34,
+            "y": 491,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "highContrast",
+            "x": 34,
+            "y": 526,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "colorblind",
+            "x": 34,
+            "y": 561,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "text",
+            "x": 34,
+            "y": 596,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "theme",
+            "x": 34,
+            "y": 631,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "legal",
+            "x": 34,
+            "y": 696,
+            "w": 322,
+            "h": 35
+          },
+          {
+            "key": "guide",
+            "x": 34,
+            "y": 731,
+            "w": 322,
+            "h": 35
+          }
+        ],
+        "hasHC": true,
+        "hasRF": true,
+        "before": {
+          "hc": false,
+          "rf": false
+        },
+        "after": {
+          "hc": true,
+          "rf": true
+        },
+        "stored": "{\"vibrate\":true,\"colorblind\":false,\"highContrast\":true,\"textScale\":1,\"music\":true,\"sfx\":true,\"quality\":\"auto\",\"reduceShake\":false,\"reduceFx\":true,\"controlScheme\":\"streamlined\",\"shake\":\"std\",\"hitstop\":\"std\",\"flash\":\"std\",\"dmgNum\":\"full\",\"knock\":\"std\",\"fx\":\"auto\",\"masterVolume\":0.8,\"musicVolume\":0.8,\"sfxVolume\":0.85}"
+      },
+      "fx": {
+        "hc": true,
+        "rf": true,
+        "fxTier": 0,
+        "hudFx": "low",
+        "vfxQ": 0,
+        "fxQ": 0,
+        "wakes": 180,
+        "seaLow": true,
+        "plateAlphaHC": 0,
+        "hcColor": "#f2faf7",
+        "hcStrokeW": 4.199999809265137,
+        "hcStroke": "rgba(2, 10, 9, 0.98)",
+        "ncColor": "#b9c9c2",
+        "ncStrokeW": 2.799999952316284
+      },
+      "boss": {
+        "ok": true,
+        "bossType": "reef",
+        "bossState": "telegraph",
+        "warnOverlap": [],
+        "minimapHidden": true
+      },
+      "clean": true,
+      "cleanDetail": {
+        "errors": [],
+        "http": []
+      }
+    },
+    "1280x720": {
+      "audit": {
+        "total": 20,
+        "key": [
+          {
+            "text": "72%",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "rgba(4, 12, 16, 0.82)",
+            "x": 196,
+            "y": 34
+          },
+          {
+            "text": "72%",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "rgba(248, 255, 252, 0.98)",
+            "x": 196,
+            "y": 33
+          },
+          {
+            "text": "Lv 1",
+            "font": "bold 14px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 14,
+            "fill": "#e2ece7",
+            "x": 20,
+            "y": 65
+          },
+          {
+            "text": "武器",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "#b9c9c2",
+            "x": 20,
+            "y": 142
+          },
+          {
+            "text": "击杀 128",
+            "font": "bold 16px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 16,
+            "fill": "#e2ece7",
+            "x": 1256,
+            "y": 37
+          },
+          {
+            "text": "距风暴前锋 65s",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "rgba(238, 255, 249, 0.94)",
+            "x": 1256,
+            "y": 79
+          },
+          {
+            "text": "风暴之眼",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "#e2ece7",
+            "x": 1228,
+            "y": 711
+          },
+          {
+            "text": "遗物 · 道具",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "rgba(216, 232, 226, 0.96)",
+            "x": 20,
+            "y": 88
+          },
+          {
+            "text": "冲刺",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "#e2ece7",
+            "x": 1154,
+            "y": 654
+          },
+          {
+            "text": "点按",
+            "font": "bold 12px Georgia, 'Songti SC', 'Times New Roman', serif",
+            "px": 12,
+            "fill": "#a0b2aa",
+            "x": 1154,
+            "y": 705
+          }
+        ],
+        "small": [],
+        "smallCount": 0
+      },
+      "minKeyPx": 12,
+      "smallFiltered": [],
+      "rects": {
+        "hp": {
+          "x": 18,
+          "y": 18,
+          "w": 184,
+          "h": 20
+        },
+        "xp": {
+          "x": 18,
+          "y": 40,
+          "w": 184,
+          "h": 9
+        },
+        "label": {
+          "x": 20,
+          "y": 52,
+          "w": 180,
+          "h": 16
+        },
+        "strip": {
+          "x": 20,
+          "y": 152,
+          "w": 300,
+          "h": 30
+        },
+        "panel": {
+          "x": 1088,
+          "y": 20,
+          "w": 176,
+          "h": 76
+        },
+        "minimap": {
+          "x": 1116,
+          "y": 106,
+          "w": 148,
+          "h": 111
+        },
+        "skill": {
+          "x": 1200,
+          "y": 640,
+          "w": 56,
+          "h": 56
+        },
+        "dash": {
+          "x": 1130,
+          "y": 646,
+          "w": 48,
+          "h": 48
+        },
+        "boss": null,
+        "banner": null,
+        "skip": null,
+        "item": {
+          "x": 20,
+          "y": 92,
+          "w": 84,
+          "h": 44,
+          "playerId": 0
+        }
+      },
+      "overlaps": [],
+      "joyHits": [],
+      "floaterHits": [],
+      "tips": {
+        "seen": [
+          {
+            "t": 2,
+            "key": "move",
+            "text": "移动 · 按住屏幕拖动，帆船跟着手指走",
+            "banner": {
+              "x": 310,
+              "y": 2,
+              "w": 660,
+              "h": 24
+            },
+            "skip": {
+              "x": 918,
+              "y": 3,
+              "w": 46,
+              "h": 22
+            }
+          },
+          {
+            "t": 8,
+            "key": "fire",
+            "text": "开火 · 侧舷自动开炮，冲刺 1.2 秒无敌",
+            "banner": {
+              "x": 310,
+              "y": 2,
+              "w": 660,
+              "h": 24
+            },
+            "skip": {
+              "x": 918,
+              "y": 3,
+              "w": 46,
+              "h": 22
+            }
+          },
+          {
+            "t": 20,
+            "key": "choice",
+            "text": "选卡 · 升级点一张，连选 2 张定构筑",
+            "banner": {
+              "x": 310,
+              "y": 2,
+              "w": 660,
+              "h": 24
+            },
+            "skip": {
+              "x": 918,
+              "y": 3,
+              "w": 46,
+              "h": 22
+            }
+          }
+        ],
+        "modal": false,
+        "active": true,
+        "skipped": false
+      },
+      "tipKeys": [
+        "move",
+        "fire",
+        "choice"
+      ],
+      "tipOverlap": [],
+      "skip": {
+        "hadTip": true,
+        "skipRect": {
+          "x": 918,
+          "y": 3,
+          "w": 46,
+          "h": 22
+        },
+        "hit": true,
+        "after": null,
+        "active": false,
+        "skipped": true,
+        "stored": "{\"v\":5,\"seen\":{\"move\":1,\"fire\":1,\"choice\":1,\"_skipped\":1},\"skipped\":true}"
+      },
+      "settings": {
+        "rows": [
+          {
+            "key": "vibrate",
+            "x": 510,
+            "y": 238,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "feedback",
+            "x": 510,
+            "y": 258,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "music",
+            "x": 510,
+            "y": 278,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "musicVolume",
+            "x": 510,
+            "y": 298,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "sfx",
+            "x": 510,
+            "y": 318,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "sfxVolume",
+            "x": 510,
+            "y": 338,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "quality",
+            "x": 510,
+            "y": 379,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "reduceFx",
+            "x": 510,
+            "y": 399,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "reduceShake",
+            "x": 510,
+            "y": 419,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "highContrast",
+            "x": 510,
+            "y": 439,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "colorblind",
+            "x": 510,
+            "y": 459,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "text",
+            "x": 510,
+            "y": 479,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "theme",
+            "x": 510,
+            "y": 499,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "legal",
+            "x": 510,
+            "y": 540,
+            "w": 546,
+            "h": 20
+          },
+          {
+            "key": "guide",
+            "x": 510,
+            "y": 560,
+            "w": 546,
+            "h": 20
+          }
+        ],
+        "hasHC": true,
+        "hasRF": true,
+        "before": {
+          "hc": false,
+          "rf": false
+        },
+        "after": {
+          "hc": true,
+          "rf": true
+        },
+        "stored": "{\"vibrate\":true,\"colorblind\":false,\"highContrast\":true,\"textScale\":1,\"music\":true,\"sfx\":true,\"quality\":\"auto\",\"reduceShake\":false,\"reduceFx\":true,\"controlScheme\":\"streamlined\",\"shake\":\"std\",\"hitstop\":\"std\",\"flash\":\"std\",\"dmgNum\":\"full\",\"knock\":\"std\",\"fx\":\"auto\",\"masterVolume\":0.8,\"musicVolume\":0.8,\"sfxVolume\":0.85}"
+      },
+      "fx": {
+        "hc": true,
+        "rf": true,
+        "fxTier": 0,
+        "hudFx": "low",
+        "vfxQ": 0,
+        "fxQ": 0,
+        "wakes": 180,
+        "seaLow": true,
+        "plateAlphaHC": 0,
+        "hcColor": "#f2faf7",
+        "hcStrokeW": 4.199999809265137,
+        "hcStroke": "rgba(2, 10, 9, 0.98)",
+        "ncColor": "#b9c9c2",
+        "ncStrokeW": 2.799999952316284
+      },
+      "boss": {
+        "ok": true,
+        "bossType": "reef",
+        "bossState": "telegraph",
+        "warnOverlap": [],
+        "minimapHidden": true
+      },
+      "clean": true,
+      "cleanDetail": {
+        "errors": [],
+        "http": []
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "320x568 页面无报错",
+      "ok": true,
+      "detail": "{'errors': [], 'http': []}"
+    },
+    {
+      "name": "320x568 HUD 关键文字 ≥12px",
+      "ok": true,
+      "detail": "min=12"
+    },
+    {
+      "name": "320x568 无 <12px 的正文残留",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "320x568 HUD 互不遮挡",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "320x568 摇杆落点不被 HUD 遮挡",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "320x568 伤害数字避让摇杆/HUD",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "320x568 引导恰好 3 条且各一次",
+      "ok": true,
+      "detail": "['move', 'fire', 'choice']"
+    },
+    {
+      "name": "320x568 引导不新增模态",
+      "ok": true,
+      "detail": "False"
+    },
+    {
+      "name": "320x568 引导条不遮摇杆/操作区/HUD",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "320x568 引导可跳过",
+      "ok": true,
+      "detail": "{'hadTip': True, 'skipRect': {'x': 252, 'y': 3, 'w': 46, 'h': 22}, 'hit': True, 'after': None, 'active': False, 'skipped': True, 'stored': '{\"v\":5,\"seen\":{\"move\":1,\"fire\":1,\"choice\":1,\"_skipped\":1},\"skipped\":true}'}"
+    },
+    {
+      "name": "320x568 设置面板含高对比文字/减弱特效",
+      "ok": true,
+      "detail": "['vibrate', 'feedback', 'music', 'musicVolume', 'sfx', 'sfxVolume', 'quality', 'reduceFx', 'reduceShake', 'highContrast', 'colorblind', 'text', 'theme', 'legal', 'guide']"
+    },
+    {
+      "name": "320x568 高对比开关真实生效",
+      "ok": true,
+      "detail": "{'hc': True, 'rf': True, 'fxTier': 0, 'hudFx': 'low', 'vfxQ': 0, 'fxQ': 0, 'wakes': 180, 'seaLow': True, 'plateAlphaHC': 0, 'hcColor': '#f2faf7', 'hcStrokeW': 4.199999809265137, 'hcStroke': 'rgba(2, 10, 9, 0.98)', 'ncColor': '#b9c9c2', 'ncStrokeW': 2.799999952316284}"
+    },
+    {
+      "name": "320x568 减弱特效真实生效",
+      "ok": true,
+      "detail": "{'hc': True, 'rf': True, 'fxTier': 0, 'hudFx': 'low', 'vfxQ': 0, 'fxQ': 0, 'wakes': 180, 'seaLow': True, 'plateAlphaHC': 0, 'hcColor': '#f2faf7', 'hcStrokeW': 4.199999809265137, 'hcStroke': 'rgba(2, 10, 9, 0.98)', 'ncColor': '#b9c9c2', 'ncStrokeW': 2.799999952316284}"
+    },
+    {
+      "name": "320x568 Boss 预警帧可渲染",
+      "ok": true,
+      "detail": "{'ok': True, 'bossType': 'reef', 'bossState': 'telegraph', 'warnOverlap': ['panel', 'skill', 'dash', 'boss'], 'minimapHidden': True}"
+    },
+    {
+      "name": "320x568 Boss 预警帧 HUD 仍可见且小地图让位",
+      "ok": true,
+      "detail": "{'ok': True, 'bossType': 'reef', 'bossState': 'telegraph', 'warnOverlap': ['panel', 'skill', 'dash', 'boss'], 'minimapHidden': True}"
+    },
+    {
+      "name": "390x844 页面无报错",
+      "ok": true,
+      "detail": "{'errors': [], 'http': []}"
+    },
+    {
+      "name": "390x844 HUD 关键文字 ≥12px",
+      "ok": true,
+      "detail": "min=12"
+    },
+    {
+      "name": "390x844 无 <12px 的正文残留",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "390x844 HUD 互不遮挡",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "390x844 摇杆落点不被 HUD 遮挡",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "390x844 伤害数字避让摇杆/HUD",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "390x844 引导恰好 3 条且各一次",
+      "ok": true,
+      "detail": "['move', 'fire', 'choice']"
+    },
+    {
+      "name": "390x844 引导不新增模态",
+      "ok": true,
+      "detail": "False"
+    },
+    {
+      "name": "390x844 引导条不遮摇杆/操作区/HUD",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "390x844 引导可跳过",
+      "ok": true,
+      "detail": "{'hadTip': True, 'skipRect': {'x': 322, 'y': 3, 'w': 46, 'h': 22}, 'hit': True, 'after': None, 'active': False, 'skipped': True, 'stored': '{\"v\":5,\"seen\":{\"move\":1,\"fire\":1,\"choice\":1,\"_skipped\":1},\"skipped\":true}'}"
+    },
+    {
+      "name": "390x844 设置面板含高对比文字/减弱特效",
+      "ok": true,
+      "detail": "['vibrate', 'feedback', 'music', 'musicVolume', 'sfx', 'sfxVolume', 'quality', 'reduceFx', 'reduceShake', 'highContrast', 'colorblind', 'text', 'theme', 'legal', 'guide']"
+    },
+    {
+      "name": "390x844 高对比开关真实生效",
+      "ok": true,
+      "detail": "{'hc': True, 'rf': True, 'fxTier': 0, 'hudFx': 'low', 'vfxQ': 0, 'fxQ': 0, 'wakes': 180, 'seaLow': True, 'plateAlphaHC': 0, 'hcColor': '#f2faf7', 'hcStrokeW': 4.199999809265137, 'hcStroke': 'rgba(2, 10, 9, 0.98)', 'ncColor': '#b9c9c2', 'ncStrokeW': 2.799999952316284}"
+    },
+    {
+      "name": "390x844 减弱特效真实生效",
+      "ok": true,
+      "detail": "{'hc': True, 'rf': True, 'fxTier': 0, 'hudFx': 'low', 'vfxQ': 0, 'fxQ': 0, 'wakes': 180, 'seaLow': True, 'plateAlphaHC': 0, 'hcColor': '#f2faf7', 'hcStrokeW': 4.199999809265137, 'hcStroke': 'rgba(2, 10, 9, 0.98)', 'ncColor': '#b9c9c2', 'ncStrokeW': 2.799999952316284}"
+    },
+    {
+      "name": "390x844 Boss 预警帧可渲染",
+      "ok": true,
+      "detail": "{'ok': True, 'bossType': 'reef', 'bossState': 'telegraph', 'warnOverlap': [], 'minimapHidden': True}"
+    },
+    {
+      "name": "390x844 Boss 预警帧 HUD 仍可见且小地图让位",
+      "ok": true,
+      "detail": "{'ok': True, 'bossType': 'reef', 'bossState': 'telegraph', 'warnOverlap': [], 'minimapHidden': True}"
+    },
+    {
+      "name": "1280x720 页面无报错",
+      "ok": true,
+      "detail": "{'errors': [], 'http': []}"
+    },
+    {
+      "name": "1280x720 HUD 关键文字 ≥12px",
+      "ok": true,
+      "detail": "min=12"
+    },
+    {
+      "name": "1280x720 无 <12px 的正文残留",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "1280x720 HUD 互不遮挡",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "1280x720 摇杆落点不被 HUD 遮挡",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "1280x720 伤害数字避让摇杆/HUD",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "1280x720 引导恰好 3 条且各一次",
+      "ok": true,
+      "detail": "['move', 'fire', 'choice']"
+    },
+    {
+      "name": "1280x720 引导不新增模态",
+      "ok": true,
+      "detail": "False"
+    },
+    {
+      "name": "1280x720 引导条不遮摇杆/操作区/HUD",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "1280x720 引导可跳过",
+      "ok": true,
+      "detail": "{'hadTip': True, 'skipRect': {'x': 918, 'y': 3, 'w': 46, 'h': 22}, 'hit': True, 'after': None, 'active': False, 'skipped': True, 'stored': '{\"v\":5,\"seen\":{\"move\":1,\"fire\":1,\"choice\":1,\"_skipped\":1},\"skipped\":true}'}"
+    },
+    {
+      "name": "1280x720 设置面板含高对比文字/减弱特效",
+      "ok": true,
+      "detail": "['vibrate', 'feedback', 'music', 'musicVolume', 'sfx', 'sfxVolume', 'quality', 'reduceFx', 'reduceShake', 'highContrast', 'colorblind', 'text', 'theme', 'legal', 'guide']"
+    },
+    {
+      "name": "1280x720 高对比开关真实生效",
+      "ok": true,
+      "detail": "{'hc': True, 'rf': True, 'fxTier': 0, 'hudFx': 'low', 'vfxQ': 0, 'fxQ': 0, 'wakes': 180, 'seaLow': True, 'plateAlphaHC': 0, 'hcColor': '#f2faf7', 'hcStrokeW': 4.199999809265137, 'hcStroke': 'rgba(2, 10, 9, 0.98)', 'ncColor': '#b9c9c2', 'ncStrokeW': 2.799999952316284}"
+    },
+    {
+      "name": "1280x720 减弱特效真实生效",
+      "ok": true,
+      "detail": "{'hc': True, 'rf': True, 'fxTier': 0, 'hudFx': 'low', 'vfxQ': 0, 'fxQ': 0, 'wakes': 180, 'seaLow': True, 'plateAlphaHC': 0, 'hcColor': '#f2faf7', 'hcStrokeW': 4.199999809265137, 'hcStroke': 'rgba(2, 10, 9, 0.98)', 'ncColor': '#b9c9c2', 'ncStrokeW': 2.799999952316284}"
+    },
+    {
+      "name": "1280x720 Boss 预警帧可渲染",
+      "ok": true,
+      "detail": "{'ok': True, 'bossType': 'reef', 'bossState': 'telegraph', 'warnOverlap': [], 'minimapHidden': True}"
+    },
+    {
+      "name": "1280x720 Boss 预警帧 HUD 仍可见且小地图让位",
+      "ok": true,
+      "detail": "{'ok': True, 'bossType': 'reef', 'bossState': 'telegraph', 'warnOverlap': [], 'minimapHidden': True}"
+    },
+    {
+      "name": "HUD 文本 token 对比度 ≥4.5:1（全部底色）",
+      "ok": true,
+      "detail": "min=6.85"
+    }
+  ],
+  "contrast": {
+    "min": 6.85,
+    "pairs": {
+      "bright|#0B201C": 14.05,
+      "bright|#04100F": 16.01,
+      "bright|#081A18": 14.84,
+      "bright|#102A24": 12.61,
+      "ink|#0B201C": 12.74,
+      "ink|#04100F": 14.52,
+      "ink|#081A18": 13.47,
+      "ink|#102A24": 11.44,
+      "inkSoft|#0B201C": 9.85,
+      "inkSoft|#04100F": 11.23,
+      "inkSoft|#081A18": 10.41,
+      "inkSoft|#102A24": 8.85,
+      "accent|#0B201C": 8.64,
+      "accent|#04100F": 9.84,
+      "accent|#081A18": 9.13,
+      "accent|#102A24": 7.75,
+      "note|#0B201C": 7.63,
+      "note|#04100F": 8.69,
+      "note|#081A18": 8.06,
+      "note|#102A24": 6.85,
+      "paper|#0B201C": 10.2,
+      "paper|#04100F": 11.62,
+      "paper|#081A18": 10.78,
+      "paper|#102A24": 9.16,
+      "dangerText|#0B201C": 9.93,
+      "dangerText|#04100F": 11.31,
+      "dangerText|#081A18": 10.49,
+      "dangerText|#102A24": 8.91,
+      "white|#0B201C": 16.97,
+      "white|#04100F": 19.33,
+      "white|#081A18": 17.93,
+      "white|#102A24": 15.23
+    }
+  },
+  "pass": true
+}

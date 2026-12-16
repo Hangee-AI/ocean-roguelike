@@ -112,7 +112,7 @@ nuchaogufan_pending_v1 / nuchaogufan_pending_claim_v1 ｜ 结算页待落库快�
 nuchaogufan_lb_v1 ｜ 每日种子本地前 5 名分数 ｜ 本地排行榜 ｜ 否
 nuchaogufan_settings_v1 ｜ 震动、音乐、音效、色盲配色、字号 ｜ 设置 ｜ 否
 nuchaogufan_theme_v1 ｜ 界面主题 ｜ 设置 ｜ 否
-nuchaogufan_tutorial_v1 / nuchaogufan_run_tips_v2 / nuchaogufan_run_tips_v3 / nuchaogufan_run_tips_v4 ｜ 新手引导是否已看 ｜ 引导 ｜ 否
+nuchaogufan_tutorial_v1 / nuchaogufan_run_tips_v2 / nuchaogufan_run_tips_v3 / nuchaogufan_run_tips_v4 / nuchaogufan_run_tips_v5 ｜ 新手引导是否已看 ｜ 引导 ｜ 否
 nuchaogufan_daily_v1 ｜ 当日局数、击杀数、单局进化次数、领取状态 ｜ 每日目标 ｜ 否
 nuchaogufan_tlm_q_v1 ｜ 埋点事件队列（最多 200 条） ｜ 运行诊断 ｜ 当前版本：否
 nuchaogufan_tlm_sid ｜ 随机会话 ID ｜ 事件去重/关联 ｜ 当前版本：否

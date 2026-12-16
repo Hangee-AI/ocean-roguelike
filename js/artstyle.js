@@ -263,14 +263,14 @@ export function dangerPath(ctx, pathFn, opts = {}) {
     pathFn();
     ctx.clip();
     const gap = opts.hatchGap || 11;
-    const lw = opts.hatchWidth || 2.2;
+    const lw = opts.hatchWidth || 2.6;
     const x0 = bounds.x, y0 = bounds.y, w = bounds.w, h = bounds.h;
     ctx.beginPath();
     for (let d = -h; d <= w + h; d += gap) {
       ctx.moveTo(x0 + d, y0);
       ctx.lineTo(x0 + d - h, y0 + h);
     }
-    ctx.strokeStyle = hexA(WARN.hatch, Math.min(1, k * (0.34 + 0.18 * breath)));
+    ctx.strokeStyle = hexA(WARN.hatch, Math.min(1, k * (0.48 + 0.20 * breath)));
     ctx.lineWidth = lw;
     ctx.lineCap = 'butt';
     ctx.setLineDash([]);
@@ -288,13 +288,13 @@ export function dangerPath(ctx, pathFn, opts = {}) {
     ctx.lineCap = 'round';
     ctx.setLineDash(dash);
     ctx.lineDashOffset = opts.dashOffset !== undefined ? opts.dashOffset : -(t * (opts.dashSpeed || 18)) + phase * 4;
-    ctx.strokeStyle = hexA(ART.ink, 0.88 * Math.min(1, k + 0.15));
-    ctx.lineWidth = lw + 2.2;
+    ctx.strokeStyle = hexA(ART.ink, 0.94 * Math.min(1, k + 0.15));
+    ctx.lineWidth = lw + 2.8;
     ctx.stroke();
     borderFn();
     ctx.setLineDash(dash);
     ctx.lineDashOffset = opts.dashOffset !== undefined ? opts.dashOffset : -(t * (opts.dashSpeed || 18)) + phase * 4;
-    ctx.strokeStyle = hexA(WARN.danger, Math.min(1, (0.72 + 0.26 * breath) * k));
+    ctx.strokeStyle = hexA(WARN.danger, Math.min(1, (0.82 + 0.18 * breath) * k));
     ctx.lineWidth = lw;
     ctx.stroke();
     ctx.restore();

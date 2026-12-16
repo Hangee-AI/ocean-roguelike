@@ -578,12 +578,12 @@ export class Actions {
     ctx.textBaseline = 'middle';
     if (dead) {
       ctx.fillStyle = E1.danger;
-      ctx.font = `bold 10px ${theme().font}`;
+      ctx.font = `bold 12px ${theme().font}`;
       snapText(ctx, '沉 船', b.x, b.y - b.r + 8);
     } else {
       // 操作名收进按钮上半，操作提示固定到按钮正下方：不再和左侧「就绪」抢同一块空间。
       ctx.fillStyle = ready ? E1.bright : E1.inkSoft;
-      ctx.font = `bold 10px ${theme().font}`;
+      ctx.font = `bold 12px ${theme().font}`;
       snapText(ctx, '冲刺', b.x, b.y - b.r + 8, b.r * 2 - 4);
       if (cd > 0) {
         ctx.fillStyle = E1.bright;
@@ -591,15 +591,15 @@ export class Actions {
         snapText(ctx, `${Math.ceil(cd)}`, b.x, b.y + 1);
       }
       ctx.fillStyle = E1.note;
-      ctx.font = `10px ${theme().font}`;
+      ctx.font = `bold 12px ${theme().font}`;
       // 新操作（B）明确为点按；不再提示双击（旧操作仅作 A/B 对照保留双击兼容）
       snapText(ctx, this.legacy ? '点按/双击' : '点按', b.x, b.y + b.r + 11);
     }
     if (tag) {
-      ctx.font = `bold 10px ${theme().font}`;
+      ctx.font = `bold 12px ${theme().font}`;
       ctx.fillStyle = E1.bg;
-      ctx.fillRect(b.x - 13, b.y - b.r - 18, 26, 14);
-      ctx.strokeStyle = tint; ctx.lineWidth = 1; ctx.strokeRect(b.x - 12.5, b.y - b.r - 17.5, 25, 13);
+      ctx.fillRect(b.x - 15, b.y - b.r - 20, 30, 17);
+      ctx.strokeStyle = tint; ctx.lineWidth = 1; ctx.strokeRect(b.x - 14.5, b.y - b.r - 19.5, 29, 16);
       ctx.fillStyle = tint; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(tag, b.x, b.y - b.r - 11);
     }
@@ -671,16 +671,16 @@ export class Actions {
     ctx.textBaseline = 'middle';
     if (dead) {
       ctx.fillStyle = E1.danger;
-      ctx.font = `bold 10px ${theme().font}`;
+      ctx.font = `bold 12px ${theme().font}`;
       snapText(ctx, '沉 船', b.x, b.y - b.r + 8);
     } else {
       // 操作名在按钮内上半，蓄力进度/操作提示统一落在按钮正下方。
       ctx.fillStyle = this.charging ? (full ? E1.paper : E1.ink) : (ready ? E1.paper : E1.note);
-      ctx.font = `bold 10px ${theme().font}`;
+      ctx.font = `bold 12px ${theme().font}`;
       snapText(ctx, this.charging ? '松开发射' : '蓄力', b.x, b.y - b.r + 8, b.r * 2 - 4);
       if (this.charging) {
         ctx.fillStyle = full ? E1.paper : E1.bright;
-        ctx.font = `bold 11px ${theme().font}`;
+        ctx.font = `bold 12px ${theme().font}`;
         snapText(ctx, full ? '穿甲就绪' : `${Math.round(k * 100)}%`, b.x, b.y + b.r + 12);
       } else if (this.chargeCd > 0) {
         ctx.fillStyle = E1.bright;
@@ -688,7 +688,7 @@ export class Actions {
         snapText(ctx, `${this.chargeCd.toFixed(1)}`, b.x, b.y + b.r + 12);
       } else {
         ctx.fillStyle = E1.note;
-        ctx.font = `10px ${theme().font}`;
+        ctx.font = `bold 12px ${theme().font}`;
         snapText(ctx, '按住', b.x, b.y + b.r + 12);
       }
     }

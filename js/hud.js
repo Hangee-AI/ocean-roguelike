@@ -180,6 +180,18 @@ export class Hud {
     return (p && p[key]) || fallback;
   }
 
+  // P18-C3 高对比文字：开启后 HUD 统一提亮 + 加重描边/底衬，保证亮海面上仍 ≥4.5:1
+  _hc() { return !!(this.settings && this.settings.highContrast); }
+  _hcCol(color) {
+    if (!this._hc()) return color;
+    const c = String(color || '');
+    if (c === HUD_BRIGHT.inkSoft) return '#F2FAF7';
+    if (c === HUD_BRIGHT.accent) return '#C8F5E2';
+    if (c === HUD_BRIGHT.danger || c === E1.danger) return '#FFC2B0';
+    if (/^rgba\(232,255,246|^rgba\(214,244,236|^rgba\(198,230,236/.test(c)) return '#F4FCF9';
+    return c === HUD_BRIGHT.ink ? '#FFFFFF' : c;
+  }
+
   _clip(ctx, text, maxW) {
     if (ctx.measureText(text).width <= maxW) return text;
     let t = text;
@@ -215,13 +227,14 @@ export class Hud {
   _readable(ctx, text, x, y, color = HUD_BRIGHT.ink, maxW) {
     const sx = Math.round(x);
     const sy = Math.round(y);
+    const hc = this._hc();
     ctx.save();
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = HUD_BRIGHT.halo;
-    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = hc ? 'rgba(2,10,9,0.98)' : HUD_BRIGHT.halo;
+    ctx.lineWidth = hc ? 4.2 : 2.8;
     if (maxW === undefined) ctx.strokeText(text, sx, sy);
     else ctx.strokeText(text, sx, sy, maxW);
-    ctx.fillStyle = color;
+    ctx.fillStyle = hc ? this._hcCol(color) : color;
     if (maxW === undefined) ctx.fillText(text, sx, sy);
     else ctx.fillText(text, sx, sy, maxW);
     ctx.restore();
@@ -230,6 +243,7 @@ export class Hud {
   // E1 深色底衬：扁平实底 + 1px 暗边，不用圆角胶囊与发光
   _plate(ctx, x, y, w, h, alpha = 0.86, r = 9) {
     const rr = 2;
+    const hc = this._hc();
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(x + rr, y);
@@ -238,10 +252,10 @@ export class Hud {
     ctx.arcTo(x, y + h, x, y, rr);
     ctx.arcTo(x, y, x + w, y, rr);
     ctx.closePath();
-    ctx.fillStyle = `rgba(11,32,28,${Math.min(0.96, alpha + 0.04)})`;
+    ctx.fillStyle = hc ? `rgba(2,10,9,${Math.min(1, alpha + 0.16)})` : `rgba(11,32,28,${Math.min(0.96, alpha + 0.04)})`;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(150,180,168,0.34)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = hc ? 'rgba(255,255,255,0.88)' : 'rgba(150,180,168,0.34)';
+    ctx.lineWidth = hc ? 1.6 : 1;
     ctx.stroke();
     ctx.restore();
   }
@@ -258,8 +272,8 @@ export class Hud {
     // 竖屏顶部先给两行教程横幅留 44px，信息板与小地图依次下移；
     // 横屏仍贴顶，信息板与小地图保持紧凑。
     const top = portrait ? 44 : 20;
-    const panelW = portrait ? 136 : 164;
-    const panelH = portrait ? 58 : 64;
+    const panelW = portrait ? 136 : 176;
+    const panelH = portrait ? 70 : 76;
     const mmW = portrait ? 92 : (tight ? 84 : 148);
     const mmH = Math.round(mmW * CONFIG.world.height / CONFIG.world.width);
     const mmTop = top + panelH + 10;
@@ -368,9 +382,14 @@ export class Hud {
   // 所有横幅的唯一入口：教程、事件、海况、满包/组合回执都落到同一份状态，
   // 绘制统一由 _renderBanner 做宽度折行与安全边距。
   // priority：教程提示（2）优先于普通事件横幅（0），避免被同帧海况/组合提示顶掉。
-  _setBanner(text, color = '#e2ece7', dur = 2.6, priority = 0) {
-    if (this.banner && this.banner.t > 0 && (this.banner.priority || 0) > priority) return;
-    this.banner = { text: text || '', t: dur, dur, color, priority };
+  _setBanner(text, color = '#e2ece7', dur = 2.6, priority = 0, meta = null) {
+    if (this.banner && this.banner.t > 0) {
+      const cp = this.banner.priority || 0;
+      if (cp > priority) return;
+      // 引导提示展示期间不被普通横幅抢掉（玩家需要看到并读得完）
+      if (this.banner.tip && priority < 2) return;
+    }
+    this.banner = { text: text || '', t: dur, dur, color, priority, tip: !!(meta && meta.tip), tipKey: (meta && meta.tipKey) || '' };
   }
 
   onEvent(e) {
@@ -448,7 +467,8 @@ export class Hud {
       // 称号类文字：同名短窗口去重，只闪一次；随后收进右侧击杀流，不和伤害数字抢位置。
       this._pushStatusTitle(e);
     } else if (e.type === 'banner') {
-      this._setBanner(e.text, e.color || '#e2ece7', e.long ? 5 : 2.6, e.tip ? 2 : 0);
+      this._setBanner(e.text, e.color || '#e2ece7', e.tip ? 5.2 : (e.long ? 5 : 2.6), e.tip ? 2 : 0,
+        e.tip ? { tip: true, tipKey: e.tipKey || '' } : null);
     } else if (e.type === 'evolve') {
       this._startEvolve(e);
     } else if (e.type === 'bossRise') {
@@ -1112,18 +1132,18 @@ export class Hud {
         const t = buffs[id] || 0;
         if (t <= 0) continue;
         const short = id === 'raft' ? '救生筏' : '声呐';
-        const pw = 64;
-        this._plate(ctx, xx, y - 8, pw, 16, 0.72, 6);
+        const pw = 88;
+        this._plate(ctx, xx, y - 10, pw, 20, 0.84, 6);
         ctx.save();
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(xx + 8, y, 3, 0, Math.PI * 2);
+        ctx.arc(xx + 10, y, 3.2, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = 'rgba(238,255,248,0.96)';
-        ctx.font = `10px ${T.font}`;
-        _snapText(ctx, `${short} ${Math.ceil(t)}s`, xx + 14, y);
+        ctx.fillStyle = this._hc() ? '#FFFFFF' : 'rgba(238,255,248,0.98)';
+        ctx.font = `bold 12px ${T.font}`;
+        _snapText(ctx, `${short} ${Math.ceil(t)}s`, xx + 17, y);
         ctx.restore();
         xx += pw + 6;
       }
@@ -1135,21 +1155,21 @@ export class Hud {
       if (t <= 0) continue;
       ctx.save();
       // 亮水上的细条必须带底衬，否则只剩一条浅色进度
-      this._plate(ctx, x - 6, yy - 8, 146, 16, 0.68, 6);
+      this._plate(ctx, x - 6, yy - 10, 172, 20, 0.84, 6);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'rgba(234,255,246,0.94)';
-      ctx.font = `10px ${T.font}`;
+      ctx.fillStyle = this._hc() ? '#FFFFFF' : 'rgba(234,255,246,0.98)';
+      ctx.font = `bold 12px ${T.font}`;
       _snapText(ctx, label, x, yy);
-      ctx.fillStyle = 'rgba(8,30,24,0.78)';
-      ctx.fillRect(x + 54, yy - 2.5, 62, 5);
+      ctx.fillStyle = 'rgba(8,30,24,0.88)';
+      ctx.fillRect(x + 62, yy - 3, 66, 6);
       ctx.fillStyle = color;
-      ctx.fillRect(x + 54, yy - 2.5, 62 * Math.min(1, t / max), 5);
-      ctx.fillStyle = 'rgba(234,255,246,0.94)';
-      ctx.font = `10px ${T.font}`;
-      _snapText(ctx, `${Math.ceil(t)}s`, x + 120, yy);
+      ctx.fillRect(x + 62, yy - 3, 66 * Math.min(1, t / max), 6);
+      ctx.fillStyle = this._hc() ? '#FFFFFF' : 'rgba(234,255,246,0.98)';
+      ctx.font = `bold 12px ${T.font}`;
+      _snapText(ctx, `${Math.ceil(t)}s`, x + 136, yy);
       ctx.restore();
-      yy += 18;
+      yy += 24;
     }
   }
 
@@ -1168,8 +1188,8 @@ export class Hud {
     const scheme = this._scheme();
     for (let i = 0; i < Math.max(1, count); i++) {
       const b = controlLayout(w, h, i, count, scheme);
-      if (b.dash) this._plate(ctx, b.dash.x - 27, b.dash.y + b.dash.r + 4, 54, 15, 0.72, 5);
-      if (b.charge) this._plate(ctx, b.charge.x - 27, b.charge.y + b.charge.r + 5, 54, 15, 0.72, 5);
+      if (b.dash) this._plate(ctx, b.dash.x - 30, b.dash.y + b.dash.r + 3, 60, 18, 0.84, 5);
+      if (b.charge) this._plate(ctx, b.charge.x - 30, b.charge.y + b.charge.r + 4, 60, 18, 0.84, 5);
     }
   }
 
@@ -1273,26 +1293,26 @@ export class Hud {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (dead) {
-      ctx.fillStyle = E1.danger;
-      ctx.font = `bold 10px ${T.font}`;
-      _snapText(ctx, '沉 船', b.x, b.y - b.r + 10);
+      ctx.fillStyle = this._hc() ? '#FFC2B0' : E1.danger;
+      ctx.font = `bold 12px ${T.font}`;
+      _snapText(ctx, '沉 船', b.x, b.y - b.r + 12);
     } else if (ready) {
-      ctx.fillStyle = accent;
-      ctx.font = `bold 10px ${T.font}`;
-      _snapText(ctx, '就 绪', b.x, b.y - b.r + 10);
+      ctx.fillStyle = this._hc() ? '#D8FFF2' : accent;
+      ctx.font = `bold 12px ${T.font}`;
+      _snapText(ctx, '就 绪', b.x, b.y - b.r + 12);
     } else {
       ctx.fillStyle = E1.bright;
-      ctx.font = `bold 17px ${T.font}`;
-      _snapText(ctx, `${Math.ceil(cd)}`, b.x, b.y + 1);
-      ctx.fillStyle = E1.inkSoft;
-      ctx.font = `10px ${T.font}`;
-      _snapText(ctx, '秒', b.x, b.y + 15);
+      ctx.font = `bold 18px ${T.font}`;
+      _snapText(ctx, `${Math.ceil(cd)}`, b.x, b.y - 2);
+      ctx.fillStyle = this._hc() ? '#F2FAF7' : E1.inkSoft;
+      ctx.font = `bold 12px ${T.font}`;
+      _snapText(ctx, '秒', b.x, b.y + 16);
     }
-    this._plate(ctx, b.x - 48, b.y + b.r + 4, 96, 18, 0.84, 2);
-    ctx.fillStyle = E1.bright;
-    ctx.font = `10px ${T.font}`;
+    this._plate(ctx, b.x - 54, b.y + b.r + 3, 108, 22, 0.9, 2);
+    ctx.fillStyle = this._hc() ? '#FFFFFF' : E1.bright;
+    ctx.font = `bold 12px ${T.font}`;
     const skillName = count > 1 ? `P${playerId + 1}·${ULTIMATE.name}` : ULTIMATE.name;
-    _snapText(ctx, skillName, b.x, b.y + b.r + 14, 92);
+    _snapText(ctx, skillName, b.x, b.y + b.r + 15, 102);
     ctx.restore();
   }
 
@@ -1577,8 +1597,12 @@ export class Hud {
       if (!avoid.length) return false;
       const sx = wx * zx, sy = wy * zy;
       for (const c of avoid) {
-        const dx = sx - c.x, dy = sy - c.y;
-        if (dx * dx + dy * dy <= c.r * c.r) return true;
+        if (c.w !== undefined) {
+          if (sx >= c.x && sx <= c.x + c.w && sy >= c.y && sy <= c.y + c.h) return true;
+        } else {
+          const dx = sx - c.x, dy = sy - c.y;
+          if (dx * dx + dy * dy <= c.r * c.r) return true;
+        }
       }
       return false;
     };
@@ -1791,8 +1815,9 @@ export class Hud {
     // BOSS 存活时，HUD 进入“战斗焦点”模式：普通事件横幅让位给 BOSS
     this._bossOn = !!b;
     if (!b) return;
-    const bw = 224, bh = 7;
-    const x = w / 2 - bw / 2, y = h - 72;
+    const bw = 224, bh = 10;
+    // 竖屏底部被冲刺/大招键占用：BOSS 条上移，保证不与操作键/摇杆重叠
+    const x = w / 2 - bw / 2, y = h - (w < 520 ? 128 : 78);
     ctx.save();
     // BOSS 名称由玩法层提供（深海巨兽 / 沉船母巢），HUD 不再写死
     const bname = b.name || (b.type === 'nest' ? '沉船母巢' : '深海巨兽');
@@ -1819,15 +1844,15 @@ export class Hud {
     this._plate(ctx, x - 6, y - 20, bw + 12, 20, 0.86, 2);
     ctx.textAlign = 'center';
     ctx.fillStyle = b.state === 'recover' ? '#6faf98' : '#ffe0d2';
-    ctx.font = `bold 12px ${T.font}`;
+    ctx.font = `bold 13px ${T.font}`;
     const phaseLabel = (b.tide || b.enraged) ? '狂潮相位' : '二阶段';
     const title = b.state === 'recover' ? `${bname} · 力竭（贴身输出）` : rage ? `${bname} · ${phaseLabel}` : bname.split('').join(' ');
     _snapText(ctx, title, w / 2, y - 9);
     // 剩余血量百分比：斩杀线一眼可读（力竭期不显示，避免与“力竭”语义混淆）
     if (b.state !== 'recover') {
       ctx.textAlign = 'right';
-      ctx.fillStyle = rage ? 'rgba(255,196,176,0.95)' : 'rgba(255,214,196,0.9)';
-      ctx.font = `bold 10px ${T.font}`;
+      ctx.fillStyle = this._hc() ? '#FFE0D4' : (rage ? 'rgba(255,214,196,0.98)' : 'rgba(255,228,212,0.96)');
+      ctx.font = `bold 12px ${T.font}`;
       _snapText(ctx, `${Math.ceil(k * 100)}%`, x + bw, y - 9);
       ctx.textAlign = 'center';
     }
@@ -1865,10 +1890,10 @@ export class Hud {
     ctx.lineWidth = 1;
     ctx.strokeRect(x - 2, y - 2, bw + 4, bh + 4);
     if (rage) {
-      this._plate(ctx, w / 2 - 54, y + bh + 2, 108, 16, 0.78, 6);
-      ctx.fillStyle = 'rgba(255,176,152,0.96)';
-      ctx.font = `bold 10px ${T.font}`;
-      _snapText(ctx, `暴怒 · ${phaseLabel}`, w / 2, y + bh + 11);
+      this._plate(ctx, w / 2 - 64, y + bh + 2, 128, 20, 0.88, 6);
+      ctx.fillStyle = this._hc() ? '#FFE0D4' : 'rgba(255,200,180,0.98)';
+      ctx.font = `bold 12px ${T.font}`;
+      _snapText(ctx, `暴怒 · ${phaseLabel}`, w / 2, y + bh + 12);
     }
     ctx.restore();
   }
@@ -1916,16 +1941,16 @@ export class Hud {
     ctx.scale(pop, pop);
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.font = `bold 11px ${T.font}`;
+    ctx.font = `bold 12px ${T.font}`;
     const text = `${label} ×${this.combo}`;
     const tw = ctx.measureText(text).width;
-    const bw = tw + 18, bh = 19;
-    ctx.fillStyle = myth ? E1.dangerA(0.22) : fury ? E1.dangerA(0.16) : hot ? E1.paperA(0.12) : 'rgba(11,32,28,0.86)';
+    const bw = tw + 20, bh = 24;
+    ctx.fillStyle = myth ? E1.dangerA(0.30) : fury ? E1.dangerA(0.24) : hot ? E1.paperA(0.18) : 'rgba(8,24,21,0.94)';
     ctx.fillRect(-bw, -bh / 2, bw, bh);
     ctx.strokeStyle = myth ? E1.danger : hot ? E1.paperA(0.6) : E1.line;
     ctx.lineWidth = myth ? 1.6 : 1;
     ctx.strokeRect(-bw + 0.5, -bh / 2 + 0.5, bw - 1, bh - 1);
-    ctx.fillStyle = myth ? E1.danger : hot ? E1.paper : E1.accent;
+    ctx.fillStyle = myth ? (this._hc() ? '#FFE0D4' : '#FFB4A0') : hot ? E1.paper : E1.accent;
     _snapText(ctx, text, -9, 1);
     const k = Math.max(0, this.comboT / FEEL.combo.window);
     ctx.fillStyle = myth ? E1.danger : hot ? E1.paperA(0.72) : E1.accentA(0.6);
@@ -1939,7 +1964,7 @@ export class Hud {
     if (!this.feed.length || this.hideBanner || this.evo || this.bossIntro || this._bossOn) return;
     const T = theme();
     const portrait = w < 520;
-    const feedSize = portrait ? 13 : 11;
+    const feedSize = portrait ? 13 : 12;
     const feedRowH = portrait ? 23 : 20;
     ctx.save();
     ctx.textAlign = 'right';
@@ -1988,41 +2013,117 @@ export class Hud {
     const b = this.banner;
     if (!b) return;
     // BOSS 存活期间只留 BOSS/撤离相关横幅，避免“风暴来袭”等抢焦点
-    if (this._bossOn && !/(巨兽|母巢|力竭|撤离|狂潮|沉船|珊瑚|巨鲸|海妖|裂谷|礁壳|吸力|破冰|铁链|渔村|缝合)/.test(b.text)) return;
+    if (this._bossOn && !b.tip && !/(巨兽|母巢|力竭|撤离|狂潮|沉船|珊瑚|巨鲸|海妖|裂谷|礁壳|吸力|破冰|铁链|渔村|缝合)/.test(b.text)) return;
     const dur = b.dur || 2.6;
     const a = Math.min(1, b.t / 0.5) * Math.min(1, (dur - b.t) / 0.3);
+    const hc = this._hc();
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, a));
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    // 贴顶窄条：竖屏允许两行，左右各留 16px 安全边距；仍不进入战斗区中部。
     const portrait = w < 520;
     const maxLines = portrait ? 2 : 1;
-    // 统一左右各 16px 安全边距；文案按实际像素宽度折行，不再靠固定居中硬顶出屏。
-    const maxTextW = Math.max(120, w - 32);
-    let bfs = Math.max(10, Math.round((portrait ? 10 : 12) * this._scale()));
+    const tip = !!b.tip;
+    // 引导条：固定不挡左右 HUD/摇杆（顶部安全条），右侧预留「跳过」按钮
+    const skipW = tip ? 52 : 0;
+    const capW = tip ? (portrait ? w - 32 : Math.min(w - 32, 660)) : (w - 32);
+    const maxTextW = Math.max(96, capW - 30 - skipW);
+    let bfs = tip ? 12 : Math.max(12, Math.round((portrait ? 12 : 13) * this._scale()));
     ctx.font = `bold ${bfs}px ${T.font}`;
     let lines = this._wrapLines(ctx, b.text, maxTextW, maxLines);
-    while (bfs > 10 && lines.some((ln) => ctx.measureText(ln).width > maxTextW)) {
+    while (bfs > 12 && lines.some((ln) => ctx.measureText(ln).width > maxTextW)) {
       bfs--;
       ctx.font = `bold ${bfs}px ${T.font}`;
       lines = this._wrapLines(ctx, b.text, maxTextW, maxLines);
     }
     const lh = bfs + 4;
-    const bh = lines.length * lh + 8;
+    const bh = Math.max(24, lines.length * lh + 8);
     const tw = Math.max(...lines.map((ln) => ctx.measureText(ln).width));
-    const bw = Math.min(w - 32, tw + 30);
+    const bw = tip ? capW : Math.min(w - 32, tw + 30);
     const bx = w / 2 - bw / 2;
     const by = 2;
-    this._plate(ctx, bx, by, bw, bh, 0.9, 2);
-    // 左侧保留事件原色的一小段标记，文字统一用亮色压深底
-    ctx.fillStyle = /巨兽|母巢|风暴|撤离|危险/.test(b.text) ? E1.danger : E1.accent;
+    this._plate(ctx, bx, by, bw, bh, 0.92, 2);
+    this._tipBannerRect = tip ? { x: bx, y: by, w: bw, h: bh } : null;
+    ctx.fillStyle = hc ? '#FFFFFF' : (/巨兽|母巢|风暴|撤离|危险/.test(b.text) ? E1.danger : E1.accent);
     ctx.fillRect(bx + 3, by + 3.5, 2.5, bh - 7);
-    ctx.fillStyle = E1.bright;
+    const textCx = tip ? bx + (bw - skipW) / 2 : w / 2;
+    ctx.fillStyle = hc ? '#FFFFFF' : E1.bright;
     for (let i = 0; i < lines.length; i++) {
-      _snapText(ctx, lines[i], w / 2, by + 4 + lh * i + lh / 2);
+      _snapText(ctx, lines[i], textCx, by + 4 + lh * i + lh / 2);
+    }
+    if (tip) {
+      // 可跳过：明确按钮 + 44px 热区（不遮摇杆/操作键）
+      const sw = 46, sh = Math.min(26, Math.max(22, bh - 8));
+      const sx2 = bx + bw - sw - 6, sy2 = by + (bh - sh) / 2;
+      this._tipSkipRect = { x: sx2, y: sy2, w: sw, h: sh };
+      ctx.fillStyle = hc ? 'rgba(255,255,255,0.16)' : 'rgba(143,196,176,0.16)';
+      ctx.fillRect(sx2, sy2, sw, sh);
+      ctx.strokeStyle = hc ? '#FFFFFF' : 'rgba(206,236,224,0.72)';
+      ctx.lineWidth = hc ? 1.4 : 1;
+      ctx.strokeRect(sx2 + 0.5, sy2 + 0.5, sw - 1, sh - 1);
+      ctx.fillStyle = hc ? '#FFFFFF' : E1.bright;
+      ctx.font = `bold 12px ${T.font}`;
+      _snapText(ctx, '跳过', sx2 + sw / 2, sy2 + sh / 2 + 1);
+    } else {
+      this._tipSkipRect = null;
     }
     ctx.restore();
+  }
+
+  // 跳过/清理引导提示条
+  dismissTip() {
+    if (this.banner && this.banner.tip) this.banner = null;
+    this._tipSkipRect = null;
+    this._tipBannerRect = null;
+  }
+
+  // 命中「跳过」按钮（做 44px 高度热区，320 宽也点得准）
+  hitTipSkip(x, y) {
+    const r = this._tipSkipRect;
+    if (!r || !(this.banner && this.banner.tip)) return false;
+    const pad = Math.max(0, (44 - r.h) / 2);
+    return x >= r.x - 6 && x <= r.x + r.w + 6 && y >= r.y - pad && y <= r.y + r.h + pad;
+  }
+
+  // 给探针/飘字避让用的 HUD 关键矩形（与 renderScreen 同一套坐标常量）
+  layoutRects(w, h, extra = {}) {
+    const portrait = w < 520;
+    const rc = this._rightColumn(w, h);
+    const bh = 16, bx = portrait ? 16 : 20, by = rc.top;
+    const bw = portrait ? Math.max(96, rc.panelX - bx - 8) : 180;
+    const xy = by + bh + 6;
+    const labelY = xy + 5 + 18;
+    const chip = portrait ? 28 : 30;
+    const stripTop = portrait ? 196 : 152;
+    const maxW = portrait ? bw : Math.min(300, Math.max(bw, w * 0.30));
+    const perRow = Math.max(1, Math.floor((maxW + 8) / (chip + 8)));
+    const rows = Math.min(2, Math.max(1, extra.stripRows || 1));
+    const skill = controlLayout(w, h, 0, 1, this._scheme()).skill;
+    const dash = controlLayout(w, h, 0, 1, this._scheme()).dash;
+    return {
+      hp: { x: bx - 2, y: by - 2, w: bw + 4, h: bh + 4 },
+      xp: { x: bx - 2, y: xy - 2, w: bw + 4, h: 9 },
+      label: { x: bx, y: labelY - 13, w: Math.min(bw, portrait ? rc.panelX - bx - 4 : bw), h: 16 },
+      strip: { x: bx, y: stripTop, w: maxW, h: rows * (chip + 6) - 6 },
+      panel: { x: rc.panelX, y: rc.panelY, w: rc.panelW, h: rc.panelH },
+      minimap: extra.minimapHidden ? null : { x: w - 16 - rc.mmW, y: rc.mmTop, w: rc.mmW, h: rc.mmH },
+      skill: { x: skill.x - skill.r, y: skill.y - skill.r, w: skill.r * 2, h: skill.r * 2 },
+      dash: { x: dash.x - dash.r, y: dash.y - dash.r, w: dash.r * 2, h: dash.r * 2 },
+      boss: extra.boss ? { x: w / 2 - 112, y: h - (portrait ? 128 : 78) - 20, w: 224, h: 36 } : null,
+      banner: this._tipBannerRect ? { ...this._tipBannerRect } : null,
+      skip: this._tipSkipRect ? { ...this._tipSkipRect } : null,
+      item: extra.item || null,
+    };
+  }
+
+  // 飘字避让：HUD 常驻面板 + 引导条（避免数字被 HUD 盖住或盖住 HUD）
+  avoidRects(w, h, extra = {}) {
+    const r = this.layoutRects(w, h, extra);
+    const out = [r.hp, r.xp, r.label, r.strip, r.panel, r.minimap, r.skill, r.dash];
+    if (r.boss) out.push(r.boss);
+    if (extra.item) out.push(extra.item);
+    if (r.banner) out.push(r.banner);
+    return out.filter(Boolean).map((q) => ({ x: q.x, y: q.y, w: q.w, h: q.h }));
   }
 
   // 双人镜像 HUD：左右各一套血条/经验/构筑，中央只保留团队信息
@@ -2358,22 +2459,23 @@ export class Hud {
     const rc = this._rightColumn(w, h);
     const portrait = rc.portrait;
 
-    // 血条（左上，单独一行）
-    const bh = 12;
+    // 血条（左上，单独一行）：加高到 16px，百分比 ≥12px 且高对比
+    const bh = 16;
     const bx = portrait ? 16 : 20;
     const by = rc.top;
     const bw = portrait ? Math.max(96, rc.panelX - bx - 8) : 180;
     const hpK = Math.max(0, ship.hp / (ship.maxHp || CONFIG.ship.hp));
+    const hc = this._hc();
     drawBar(ctx, bx - 2, by - 2, bw + 4, bh + 4, hpK, { fill: hpK > 0.35 ? E1.accent : E1.danger });
 
     // 血量百分比（条内右对齐，压深色描边保证浅色条上也读得清）
     ctx.save();
     ctx.textAlign = 'right';
-    ctx.font = `bold 10px ${T.font}`;
-    ctx.fillStyle = 'rgba(4,12,16,0.55)';
-    _snapText(ctx, `${Math.round(hpK * 100)}%`, bx + bw - 4, by + bh - 2 + 1);
-    ctx.fillStyle = 'rgba(244,255,250,0.96)';
-    _snapText(ctx, `${Math.round(hpK * 100)}%`, bx + bw - 4, by + bh - 2);
+    ctx.font = `bold 12px ${T.font}`;
+    ctx.fillStyle = 'rgba(4,12,16,0.82)';
+    _snapText(ctx, `${Math.round(hpK * 100)}%`, bx + bw - 4, by + bh - 3 + 1);
+    ctx.fillStyle = hc ? '#FFFFFF' : 'rgba(248,255,252,0.98)';
+    _snapText(ctx, `${Math.round(hpK * 100)}%`, bx + bw - 4, by + bh - 3);
     ctx.restore();
 
     // 低血演出：红色暗角呼吸（保留暗角，去掉屏幕细边），提示「船体危急」
@@ -2387,14 +2489,14 @@ export class Hud {
       ctx.fillStyle = lv;
       ctx.fillRect(0, 0, w, h);
       ctx.textAlign = 'left';
-      ctx.font = `bold 10px ${T.font}`;
+      ctx.font = `bold 12px ${T.font}`;
       this._readable(ctx, '船体危急', bx + 5, by + bh - 2,
-        `rgba(125,32,19,${0.62 + 0.38 * pulse})`);
+        `rgba(255,170,150,${0.72 + 0.28 * pulse})`);
       ctx.restore();
     }
 
     // 等级 / 经验 / 阶段 / 构筑（原型B）
-    let buffY = by + 120;
+    let buffY = portrait ? 107 : 232;
     let buffCompact = false;
     if (extra) {
       const xb = bx, xw = bw, xh = 5, xy = by + bh + 6;
@@ -2405,18 +2507,18 @@ export class Hud {
         ctx.save();
         ctx.globalAlpha = Math.min(1, this.xpGainT / 0.25);
         ctx.textAlign = 'right';
-        ctx.font = `bold 10px ${T.font}`;
-        this._readable(ctx, `经验 +${Math.round(this.xpGain)}`, xb + xw, xy - 5, '#6faf98');
+        ctx.font = `bold 12px ${T.font}`;
+        this._readable(ctx, `经验 +${Math.round(this.xpGain)}`, xb + xw, xy - 6, '#8fe0c8');
         ctx.restore();
       }
 
       const labelY = xy + xh + 18;
       ctx.textAlign = 'left';
-      ctx.font = `bold 13px ${T.font}`;
+      ctx.font = `bold 14px ${T.font}`;
       this._readable(ctx, `Lv ${extra.level}`, xb, labelY, HUD_BRIGHT.ink);
 
-      ctx.font = `bold 12px ${T.font}`;
-      this._readable(ctx, extra.phase, xb + (portrait ? 44 : 52), labelY, HUD_BRIGHT.accent);
+      ctx.font = `bold 13px ${T.font}`;
+      this._readable(ctx, extra.phase, xb + (portrait ? 46 : 56), labelY, HUD_BRIGHT.accent);
 
       // §6.2/§6.3 状态提示：迷雾减速 / 顺浪加成 / 跳浪蓄力与无敌
       const jp = extra.jump;
@@ -2430,8 +2532,8 @@ export class Hud {
           if (extra.riding) label = `顺浪 +${Math.round((extra.rideBoost || 0) * 100)}%`;
           if (jp && jp.charge > 0.02) label += `${label ? ' · ' : ''}跳浪 ${Math.round(jp.charge * 100)}%`;
         }
-        const sx = xb + (portrait ? 84 : 104);
-        ctx.font = `bold 10px ${T.font}`;
+        const sx = xb + (portrait ? 92 : 118);
+        ctx.font = `bold 12px ${T.font}`;
         this._readable(ctx, label, sx, labelY,
           extra.fog ? HUD_BRIGHT.inkSoft : HUD_BRIGHT.accent,
           portrait ? Math.max(40, rc.panelX - sx - 8) : undefined);
@@ -2442,12 +2544,16 @@ export class Hud {
       const owned = BUILD_STRIP.filter(([id]) => (wv[id] || 0) > 0);
       const evoHot = this._evoReadyIds(wv, 0);
       const maxW = portrait ? bw : Math.min(300, Math.max(bw, w * 0.30));
-      const chip = portrait ? 26 : 27;
+      const chip = portrait ? 28 : 30;
       const perRow = Math.max(1, Math.floor((maxW + 8) / (chip + 8)));
-      // 竖屏道具槽占 labelY+39 ~ +75：构筑徽章再下移一行，避免和道具槽叠成一块空底盘。
-      const cy0 = portrait ? labelY + 81 : xy + 30;
+      // 道具槽固定在血条标签下方（136 竖屏 / 92 横屏），构筑徽章排在其下，互不遮挡
+      const cy0 = portrait ? 196 : 152;
+      // 武器栏标题：让新玩家知道这排是武器，而不是花纹
+      ctx.textAlign = 'left';
+      ctx.font = `bold 12px ${T.font}`;
+      this._readable(ctx, '武器', xb, cy0 - 10, HUD_BRIGHT.inkSoft);
       if (portrait) {
-        buffY = labelY + 18;
+        buffY = 107;
         buffCompact = true;
       }
       let cx = xb, cy = cy0, shown = 0;
@@ -2478,20 +2584,20 @@ export class Hud {
           const sp = tintImage(img, chip - 6, chip - 6, lv >= 5 ? E1.paper : E1.inkSoft);
           if (sp) ctx.drawImage(sp, cx + 3, cy + 3, chip - 6, chip - 6);
         } else {
-          ctx.fillStyle = lv >= 5 ? T.hudAccent : 'rgba(206,230,234,0.9)';
-          ctx.font = `bold 13px ${T.font}`;
+          ctx.fillStyle = lv >= 5 ? T.hudAccent : (hc ? '#FFFFFF' : 'rgba(226,244,240,0.96)');
+          ctx.font = `bold 14px ${T.font}`;
           ctx.textAlign = 'center';
           _snapText(ctx, glyph, cx + chip / 2, cy + chip / 2 - 2);
           ctx.textAlign = 'left';
         }
         // 等级角标：只有升级过才显示，深色小底托住数字
         if (lv > 1) {
-          ctx.fillStyle = T.hudPanel;
+          ctx.fillStyle = 'rgba(4,16,14,0.96)';
           ctx.beginPath();
-          ctx.arc(cx + chip - 6, cy + chip - 6, 7, 0, Math.PI * 2);
+          ctx.arc(cx + chip - 6, cy + chip - 6, 8, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = lv >= 5 ? T.hudAccent : 'rgba(230,250,244,0.95)';
-          ctx.font = `bold 10px ${T.font}`;
+          ctx.fillStyle = lv >= 5 ? T.hudAccent : '#FFFFFF';
+          ctx.font = `bold 12px ${T.font}`;
           ctx.textAlign = 'center';
           _snapText(ctx, `${lv}`, cx + chip - 6, cy + chip - 5);
           ctx.textAlign = 'left';
@@ -2501,13 +2607,13 @@ export class Hud {
       }
       if (owned.length > shown) {
         if (shown === perRow) { cx = xb; cy = cy0 + chip + 6; }
-        ctx.font = `bold 10px ${T.font}`;
+        ctx.font = `bold 12px ${T.font}`;
         ctx.textAlign = 'left';
         this._readable(ctx, `+${owned.length - shown}`, cx + 4, cy + chip / 2 + 1, HUD_BRIGHT.inkSoft);
       }
       if (extra.evolved) {
         ctx.fillStyle = T.hudAccentA(0.95);
-        ctx.font = `bold 11px ${T.font}`;
+        ctx.font = `bold 12px ${T.font}`;
         _snapText(ctx, '★', Math.min(cx + 2, xb + maxW - 10), cy + chip - 2);
       }
     }
@@ -2525,8 +2631,8 @@ export class Hud {
       ctx.fillStyle = E1.paper;
       ctx.font = `bold 30px ${T.font}`;
       _snapText(ctx, eg ? `${eg.short} ${Math.ceil(remain)}` : `撤离 ${Math.ceil(remain)}`, w / 2, ey + 21);
-      ctx.fillStyle = E1.bright;
-      ctx.font = `12px ${T.font}`;
+      ctx.fillStyle = hc ? '#FFFFFF' : E1.bright;
+      ctx.font = `bold 13px ${T.font}`;
       _snapText(ctx, eg ? `${eg.name} · 撑住，拿回战果` : '撑住，把构筑带回家', w / 2, ey + 42);
       ctx.restore();
     }
@@ -2535,13 +2641,13 @@ export class Hud {
     this._plate(ctx, rc.panelX, rc.panelY, rc.panelW, rc.panelH, 0.78, 10);
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'right';
-    ctx.fillStyle = E1.bright;
+    ctx.fillStyle = hc ? '#FFFFFF' : E1.bright;
     ctx.font = `bold 16px ${T.font}`;
-    _snapText(ctx, `击杀 ${this.score}`, w - 24, rc.panelY + 18);
+    _snapText(ctx, `击杀 ${this.score}`, w - 24, rc.panelY + 17);
     const mm = Math.floor(this.time / 60), ss = Math.floor(this.time % 60);
-    ctx.font = `12px ${T.font}`;
-    ctx.fillStyle = 'rgba(214,244,236,0.9)';
-    _snapText(ctx, `${mm}:${ss.toString().padStart(2, '0')}`, w - 24, rc.panelY + 34);
+    ctx.font = `bold 15px ${T.font}`;
+    ctx.fillStyle = hc ? '#FFFFFF' : 'rgba(232,250,244,0.98)';
+    _snapText(ctx, `${mm}:${ss.toString().padStart(2, '0')}`, w - 24, rc.panelY + 38);
     // 下一压力事件（设计文档 §5.3 固定曲线）：2:10 风暴前锋 → 2:40 缩圈 → 2:50 撤离
     if (extra && !extra.finished && !extra.evacuating) {
       const front = CONFIG.run.stormFrontAt || 130;
@@ -2554,9 +2660,11 @@ export class Hud {
       else if (el < front) txt = `距风暴前锋 ${Math.ceil(front - el)}s`;
       else if (el < storm) txt = '风暴前锋 · 缩圈将至';
       else txt = `风暴缩圈 · 距撤离 ${Math.max(0, Math.ceil(evac - el))}s`;
-      ctx.fillStyle = extra.b1 ? E1.accent : (extra.endless ? '#d8c7a4' : (el >= front ? '#b4655a' : 'rgba(232,255,246,0.82)'));
-      ctx.font = `10px ${T.font}`;
-      _snapText(ctx, txt, w - 24, rc.panelY + 50, rc.panelW - 8);
+      ctx.fillStyle = extra.b1 ? (hc ? '#D8FFF2' : E1.accent)
+        : (extra.endless ? (hc ? '#FFE8C2' : '#d8c7a4')
+          : (el >= front ? (hc ? '#FFC2B0' : '#FFB4A0') : (hc ? '#FFFFFF' : 'rgba(238,255,249,0.94)')));
+      ctx.font = `bold 12px ${T.font}`;
+      _snapText(ctx, txt, w - 24, rc.panelY + 59, rc.panelW - 10);
     }
 
     this._renderBossBar(ctx, w, h, extra);
@@ -2571,8 +2679,10 @@ export class Hud {
     this._renderKillFeed(ctx, w, rc.feedTop, rc.feedRight);
     this._renderStreakEnd(ctx, w, h);
 
-    // 小地图（右上，信息板下方）：全图结构感知——三圈/礁石环/宝箱/道具/船
-    this._renderMinimap(ctx, w, ship, mapGen, null, rc.mmTop, extra, null, rc.mmW);
+    // 小地图（右上，信息板下方）：Boss 前摇时让位给世界层预警，避免 HUD 盖住危险区
+    const bossTele = !!(extra && extra.boss && extra.boss.state === 'telegraph');
+    this._minimapHidden = bossTele;
+    if (!bossTele) this._renderMinimap(ctx, w, ship, mapGen, null, rc.mmTop, extra, null, rc.mmW);
 
     // 冲刺/蓄力按钮在 HUD 之后由 actions.js 绘制，这里先垫好标签底衬
     this._renderActionLabelBacking(ctx, w, h, 1);

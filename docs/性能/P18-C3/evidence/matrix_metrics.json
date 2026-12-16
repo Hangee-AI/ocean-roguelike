@@ -1,0 +1,183 @@
+{
+  "views": {
+    "320x568": {},
+    "390x844": {},
+    "1280x720": {}
+  },
+  "cvdHudContrast": {
+    "normal": {
+      "min": 6.85,
+      "worstPair": [
+        "note",
+        "#102A24"
+      ]
+    },
+    "protanopia": {
+      "min": 6.82,
+      "worstPair": [
+        "note",
+        "#102A24"
+      ]
+    },
+    "deuteranopia": {
+      "min": 6.92,
+      "worstPair": [
+        "note",
+        "#102A24"
+      ]
+    },
+    "tritanopia": {
+      "min": 6.82,
+      "worstPair": [
+        "note",
+        "#102A24"
+      ]
+    },
+    "grayscale": {
+      "min": 7.0,
+      "worstPair": [
+        "note",
+        "#102A24"
+      ]
+    }
+  },
+  "grayscaleBoss": {
+    "before_320x568": {
+      "warn": {
+        "n": 4624,
+        "mean": 85.7,
+        "std": 46.4,
+        "brightFrac": 0.082,
+        "edgeFrac": 0.149
+      },
+      "plainFishArea": {
+        "n": 4624,
+        "mean": 54.5,
+        "std": 46.9,
+        "brightFrac": 0.022,
+        "edgeFrac": 0.057
+      }
+    },
+    "after_320x568": {
+      "warn": {
+        "n": 4624,
+        "mean": 87.8,
+        "std": 47.4,
+        "brightFrac": 0.092,
+        "edgeFrac": 0.175
+      },
+      "plainFishArea": {
+        "n": 4624,
+        "mean": 54.5,
+        "std": 46.9,
+        "brightFrac": 0.022,
+        "edgeFrac": 0.057
+      }
+    },
+    "before_390x844": {
+      "warn": {
+        "n": 6889,
+        "mean": 77.6,
+        "std": 48.5,
+        "brightFrac": 0.149,
+        "edgeFrac": 0.136
+      },
+      "plainFishArea": {
+        "n": 6889,
+        "mean": 46.9,
+        "std": 49.0,
+        "brightFrac": 0.102,
+        "edgeFrac": 0.044
+      }
+    },
+    "after_390x844": {
+      "warn": {
+        "n": 6889,
+        "mean": 79.7,
+        "std": 49.9,
+        "brightFrac": 0.155,
+        "edgeFrac": 0.151
+      },
+      "plainFishArea": {
+        "n": 6889,
+        "mean": 46.9,
+        "std": 49.0,
+        "brightFrac": 0.102,
+        "edgeFrac": 0.044
+      }
+    },
+    "before_1280x720": {
+      "warn": {
+        "n": 28224,
+        "mean": 48.0,
+        "std": 44.6,
+        "brightFrac": 0.06,
+        "edgeFrac": 0.112
+      },
+      "plainFishArea": {
+        "n": 28224,
+        "mean": 20.0,
+        "std": 10.2,
+        "brightFrac": 0.0,
+        "edgeFrac": 0.009
+      }
+    },
+    "after_1280x720": {
+      "warn": {
+        "n": 28224,
+        "mean": 50.6,
+        "std": 47.4,
+        "brightFrac": 0.063,
+        "edgeFrac": 0.122
+      },
+      "plainFishArea": {
+        "n": 28224,
+        "mean": 20.0,
+        "std": 10.2,
+        "brightFrac": 0.0,
+        "edgeFrac": 0.009
+      }
+    }
+  },
+  "files": [
+    "shots/matrix/hud_before_320x568_normal.png",
+    "shots/matrix/hud_before_320x568_protanopia.png",
+    "shots/matrix/hud_before_320x568_deuteranopia.png",
+    "shots/matrix/hud_before_320x568_tritanopia.png",
+    "shots/matrix/hud_before_320x568_grayscale.png",
+    "shots/matrix/hud_after_320x568_normal.png",
+    "shots/matrix/hud_after_320x568_protanopia.png",
+    "shots/matrix/hud_after_320x568_deuteranopia.png",
+    "shots/matrix/hud_after_320x568_tritanopia.png",
+    "shots/matrix/hud_after_320x568_grayscale.png",
+    "shots/matrix/hud_before_390x844_normal.png",
+    "shots/matrix/hud_before_390x844_protanopia.png",
+    "shots/matrix/hud_before_390x844_deuteranopia.png",
+    "shots/matrix/hud_before_390x844_tritanopia.png",
+    "shots/matrix/hud_before_390x844_grayscale.png",
+    "shots/matrix/hud_after_390x844_normal.png",
+    "shots/matrix/hud_after_390x844_protanopia.png",
+    "shots/matrix/hud_after_390x844_deuteranopia.png",
+    "shots/matrix/hud_after_390x844_tritanopia.png",
+    "shots/matrix/hud_after_390x844_grayscale.png",
+    "shots/matrix/hud_before_1280x720_normal.png",
+    "shots/matrix/hud_before_1280x720_protanopia.png",
+    "shots/matrix/hud_before_1280x720_deuteranopia.png",
+    "shots/matrix/hud_before_1280x720_tritanopia.png",
+    "shots/matrix/hud_before_1280x720_grayscale.png",
+    "shots/matrix/hud_after_1280x720_normal.png",
+    "shots/matrix/hud_after_1280x720_protanopia.png",
+    "shots/matrix/hud_after_1280x720_deuteranopia.png",
+    "shots/matrix/hud_after_1280x720_tritanopia.png",
+    "shots/matrix/hud_after_1280x720_grayscale.png",
+    "shots/matrix/matrix_hud_320x568.png",
+    "shots/matrix/compare_boss_gray_320x568.png",
+    "shots/matrix/matrix_hud_390x844.png",
+    "shots/matrix/compare_boss_gray_390x844.png",
+    "shots/matrix/matrix_hud_1280x720.png",
+    "shots/matrix/compare_boss_gray_1280x720.png",
+    "shots/matrix/compare_hud_320x568.png",
+    "shots/matrix/compare_hud_390x844.png",
+    "shots/matrix/compare_hud_1280x720.png"
+  ]
+}

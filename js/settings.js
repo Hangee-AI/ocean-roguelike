@@ -1,4 +1,4 @@
-// 玩家设置：震动 / 色盲友好配色 / 文字大小 / 画面质量 / 降低震动 / 降低特效 / 战斗反馈调节 / 音频音量
+// 玩家设置：震动 / 色盲友好配色 / 文字大小 / 高对比文字 / 画面质量 / 降低震动 / 降低特效 / 战斗反馈调节 / 音频音量
 // 存储不可用时使用默认值；设置对象由 Game 持有，HUD 直接读取，改完立即生效。
 import { readStored } from './storage.js';
 import { CONFIG } from './config.js';
@@ -59,7 +59,7 @@ const clamp01 = (v) => {
 export class Settings {
   constructor() {
     this.data = {
-      vibrate: true, colorblind: false, textScale: 1, music: true, sfx: true,
+      vibrate: true, colorblind: false, highContrast: false, textScale: 1, music: true, sfx: true,
       quality: 'auto', reduceShake: false, reduceFx: false, controlScheme: 'streamlined',
       ...FB_DEFAULT,
       ...VOLUME_DEFAULTS,
@@ -74,6 +74,7 @@ export class Settings {
     if (!QUALITIES.some((q) => q.v === this.data.quality)) this.data.quality = 'auto';
     this.data.reduceShake = !!this.data.reduceShake;
     this.data.reduceFx = !!this.data.reduceFx;
+    this.data.highContrast = !!this.data.highContrast;
     if (this.data.controlScheme !== 'legacy' && this.data.controlScheme !== 'streamlined') {
       this.data.controlScheme = 'streamlined';
     }
@@ -106,6 +107,7 @@ export class Settings {
   get quality() { return this.data.quality || 'auto'; }
   get reduceShake() { return !!this.data.reduceShake; }
   get reduceFx() { return !!this.data.reduceFx; }
+  get highContrast() { return !!this.data.highContrast; }
   get controlScheme() { return this.data.controlScheme === 'legacy' ? 'legacy' : 'streamlined'; }
   get legacyControls() { return this.controlScheme === 'legacy'; }
 

@@ -1001,7 +1001,7 @@ export class Menu {
     const w = this.w, h = this.h;
     const groups = [
       { label: '体感反馈', keys: ['vibrate', 'feedback', 'music', 'musicVolume', 'sfx', 'sfxVolume'] },
-      { label: '视觉显示', keys: ['quality', 'reduceShake', 'reduceFx', 'colorblind', 'text', 'theme'] },
+      { label: '视觉显示', keys: ['quality', 'reduceFx', 'reduceShake', 'highContrast', 'colorblind', 'text', 'theme'] },
       { label: '关于', keys: ['legal', 'guide'] },
     ];
     // 行数按实际分组动态计算：后续再加设置行也不会挤出面板/压住「完成」
@@ -1018,11 +1018,11 @@ export class Menu {
       const headH = short ? 104 : 150;
       const doneH = short ? 44 : 48;
       const doneTop = p.y + p.h - doneH - (short ? 8 : 12);
-      const labelH = short ? 17 : 21;
+      const labelH = short ? 15 : 19;
       const space = doneTop - (p.y + headH) - 6;
-      const minGap = short ? 6 : 10;
+      const minGap = short ? 4 : 8;
       const rowSpace = space - groups.length * labelH - (groups.length - 1) * minGap;
-      const rowH = Math.max(short ? 22 : 26, Math.min(short ? 44 : 52, Math.floor(rowSpace / totalRows)));
+      const rowH = Math.max(short ? 17 : 22, Math.min(short ? 44 : 52, Math.floor(rowSpace / totalRows)));
       const used = groups.length * labelH + totalRows * rowH;
       const gap = Math.max(minGap, (space - used) / Math.max(1, groups.length - 1));
       let y = p.y + headH;
@@ -1047,11 +1047,11 @@ export class Menu {
       const headH = compact ? 70 : 152;
       const doneH = compact ? 30 : 44;
       const doneTop = compact ? p.y + 16 : p.y + p.h - doneH - 20;
-      const labelH = compact ? 16 : 20;
+      const labelH = compact ? 15 : 16;
       const space = (compact ? p.y + p.h - 12 : doneTop) - (p.y + headH) - 6;
-      const minGap = compact ? 3 : 5;
+      const minGap = compact ? 3 : 4;
       const rowSpace = space - groups.length * labelH - (groups.length - 1) * minGap;
-      const rowH = Math.max(compact ? 18 : 22, Math.min(compact ? 42 : 44, Math.floor(rowSpace / totalRows)));
+      const rowH = Math.max(compact ? 16 : 18, Math.min(compact ? 42 : 44, Math.floor(rowSpace / totalRows)));
       const used = groups.length * labelH + totalRows * rowH;
       const gap = Math.max(minGap, (space - used) / Math.max(1, groups.length - 1));
       let y = p.y + headH;
@@ -1308,6 +1308,7 @@ export class Menu {
       quality: s ? s.qualityLabel() : '自动',
       reduceShake: s && s.reduceShake ? '开' : '关',
       reduceFx: s && s.reduceFx ? '开' : '关',
+      highContrast: s && s.highContrast ? '开' : '关',
       sfxVolume: s && s.volumeLabel ? s.volumeLabel('sfxVolume') : '高',
       theme: (THEMES[getThemeId()] || {}).name || '深海衬线',
       colorblind: s && s.colorblind ? '开' : '关',
@@ -1315,7 +1316,7 @@ export class Menu {
       legal: '查看',
       guide: '查看',
     };
-    const toggle = { vibrate: 1, music: 1, sfx: 1, reduceShake: 1, reduceFx: 1, colorblind: 1 };
+    const toggle = { vibrate: 1, music: 1, sfx: 1, reduceShake: 1, reduceFx: 1, highContrast: 1, colorblind: 1 };
     for (const g of this._settingsGroups) {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
@@ -1335,8 +1336,8 @@ export class Menu {
       _snapText(ctx, {
         vibrate: '震动反馈', feedback: '战斗反馈', music: '背景音乐',
         musicVolume: '音乐音量', sfx: '音效', sfxVolume: '音效音量',
-        quality: '画面质量', reduceShake: '降低震动', reduceFx: '降低特效',
-        colorblind: '色盲友好配色', text: '文字大小', theme: '界面主题',
+        quality: '画面质量', reduceShake: '降低震动', reduceFx: '减弱特效',
+        highContrast: '高对比文字', colorblind: '色盲友好配色', text: '文字大小', theme: '界面主题',
         legal: '隐私政策 / 用户协议', guide: '新手引导 · 重看',
       }[r.key], r.x, r.y + r.h / 2, Math.max(40, labelMax));
       ctx.textAlign = 'right';
@@ -1393,8 +1394,18 @@ export class Menu {
       return null;
     }
     if (s) {
+      // 行高在 320/1280 会被压缩到 ~20px；44px 热区会互相重叠导致点错行。
+      // 改为「行内最近中心」判定：同一时刻只命中一行，整行高度都可点。
+      let rowHit = null, rowDist = Infinity;
       for (const r of this._settingsRows) {
-        if (hit(r)) {
+        if (x < r.x || x > r.x + r.w) continue;
+        if (y < r.y - 4 || y > r.y + r.h + 4) continue;
+        const d = Math.abs(y - (r.y + r.h / 2));
+        if (d < rowDist) { rowDist = d; rowHit = r; }
+      }
+      if (rowHit) {
+        const r = rowHit;
+        {
           if (r.key === 'legal') { this.showSettings = false; this.showLegal = 'index'; return null; }
           // 重看新手引导：直接打开图鉴「新手」页；不重置已看状态，避免局内提示再次打扰
           if (r.key === 'guide') { this.showSettings = false; this.showCodex = true; this.codexTab = 4; return null; }

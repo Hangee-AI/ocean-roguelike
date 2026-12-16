@@ -1,36 +1,29 @@
-// 首局轻引导 + 新手护航：前 3 局给 5 处“恰好一次”的不打断提示，逐条写入本地存档，
-// 重复进入/切换标签页不会重播；老版本看过旧引导的玩家直接视为全部看过。
+// 首局轻引导 + 新手护航（P18-C3）：
+// 第一次进局的前 60 秒只给 3 条不打断操作的提示：移动 / 开火 / 选卡。
+// 每条只出现一次，逐条写入本地存档；顶部提示条带「跳过」按钮，可一键跳过全部引导；不新增模态。
 // 是否真正启用护航由入口层传入（玩家主动点开始才算），避免无头模拟/自动化被改数值。
 import { readStored } from './storage.js';
 
-const KEY = 'nuchaogufan_run_tips_v4';
-const LEGACY_KEYS = ['nuchaogufan_run_tips_v3', 'nuchaogufan_run_tips_v2'];
-// 五处引导：开局引入 / 前 30 秒目标 / 第一次升级 / 第一次冲刺或蓄力 / 第一个事件
-const ORDER = ['intro', 'control', 'target', 'levelup', 'dash', 'event'];
+const KEY = 'nuchaogufan_run_tips_v5';
+const LEGACY_KEYS = ['nuchaogufan_run_tips_v4', 'nuchaogufan_run_tips_v3', 'nuchaogufan_run_tips_v2'];
+// 三条引导：移动（2s）/ 开火（8s）/ 选卡（20s；若先升级则在升级面板提示里出现一次）
+const ORDER = ['move', 'fire', 'choice'];
 
 const TEXTS = {
-  control: {
-    at: 3,
-    text: '按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群',
+  move: {
+    at: 1.6,
+    text: '移动 · 按住屏幕拖动，帆船跟着手指走',
     color: '#9fe8d8', long: true,
   },
-  target: {
-    // P18-A2：目标提示前置到 10 秒内（原 18s），让新玩家首屏就知道「活下来 + 升 3 级 + 2:50 撤离」
+  fire: {
     at: 8,
-    text: '前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离',
+    text: '开火 · 侧舷自动开炮，冲刺 1.2 秒无敌',
     color: '#ffe0a0', long: true,
   },
-  levelup: {
-    text: '首次经验升级 · 同一面板连选 2 张：先定这局的构筑方向',
-    color: '#ffd98e', long: true,
-  },
-  dash: {
-    text: '第一次冲刺/穿甲 · 冲刺键 0.28 秒免伤；穿甲炮蓄满沿船头发射；大招贴身清场 + 1.2 秒无敌',
+  choice: {
+    at: 20,
+    text: '选卡 · 升级点一张，连选 2 张定构筑',
     color: '#9fe8ff', long: true,
-  },
-  event: {
-    text: '第一次事件 · 停进光圈，看完收益再决定要不要拿',
-    color: '#9fe8cf', long: false,
   },
 };
 
@@ -44,16 +37,17 @@ function allSeen() {
   return out;
 }
 
-// 读取逐条已看状态：新档优先；旧版只有“1”标记，视为全部看过。
+// 读取逐条已看状态：新档优先；旧版只有“看过引导”标记，视为全部看过。
 function readSeen() {
   try {
     const raw = readStored(KEY, LEGACY_KEYS[0]);
     if (raw) {
       let d = null;
       try { d = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { d = null; }
-      if (d && typeof d === 'object' && d.v === 4 && d.seen && typeof d.seen === 'object') {
+      if (d && typeof d === 'object' && (d.v === 5 || d.v === 4) && d.seen && typeof d.seen === 'object') {
         const out = {};
         for (const k of ORDER) if (d.seen[k]) out[k] = 1;
+        if (d.skipped) out._skipped = 1;
         return out;
       }
     }
@@ -75,6 +69,7 @@ export class Onboarding {
     this._seen = {};
     this._lastAt = -99;
     this._closeCallDone = false;
+    this.skipped = false;
   }
 
   // careerRuns：进入本局前已完成过的局数；novice：入口层确认是“玩家主动开始”的新手局
@@ -86,15 +81,13 @@ export class Onboarding {
     this._seen = readSeen();
     this._lastAt = -99;
     this._closeCallDone = false;
-    this.active = this.novice && ORDER.some((k) => !this._seen[k]);
+    this.skipped = !!this._seen._skipped;
+    this.active = this.novice && !this.skipped && ORDER.some((k) => !this._seen[k]);
     this.tips = [];
-    if (this.active && !this._seen.control) {
-      const t = TEXTS.control;
-      this.tips.push({ key: 'control', at: t.at, text: t.text, color: t.color, long: !!t.long });
-    }
-    if (this.active && !this._seen.target) {
-      const t = TEXTS.target;
-      this.tips.push({ key: 'target', at: t.at, text: t.text, color: t.color, long: !!t.long });
+    for (const k of ORDER) {
+      if (!this.active || this._seen[k]) continue;
+      const t = TEXTS[k];
+      this.tips.push({ key: k, at: t.at, text: t.text, color: t.color, long: !!t.long });
     }
   }
 
@@ -102,24 +95,41 @@ export class Onboarding {
     if (!key || this._seen[key]) return;
     this._seen[key] = 1;
     try {
-      tt.setStorageSync(KEY, JSON.stringify({ v: 4, seen: this._seen }));
+      tt.setStorageSync(KEY, JSON.stringify({ v: 5, seen: this._seen, skipped: !!this._seen._skipped }));
     } catch (e) { /* 无存储环境下不记录，至少本局不再重复 */ }
+  }
+
+  // 一键跳过：三条全部记为已看，后续不再出现
+  skipAll() {
+    for (const k of ORDER) this._seen[k] = 1;
+    this._seen._skipped = 1;
+    this.skipped = true;
+    this.active = false;
+    this.tips = [];
+    try {
+      tt.setStorageSync(KEY, JSON.stringify({ v: 5, seen: this._seen, skipped: true }));
+    } catch (e) { /* 无存储环境下本局跳过即可 */ }
   }
 
   // 开局 4 秒引入：首局把“去哪儿、为什么”接在氛围文案后面；只接线一次。
   introLine(base = '') {
     const b = base || '';
     if (!this.novice || this._seen.intro) return b;
-    this._mark('intro');
+    this._seen.intro = 1;
+    try {
+      tt.setStorageSync(KEY, JSON.stringify({ v: 5, seen: this._seen, skipped: !!this._seen._skipped }));
+    } catch (e) { /* ignore */ }
     return b ? `${b} ${this.goal}` : this.goal;
   }
 
-  // 非时间触发的提示（升级面板 / 冲刺蓄力 / 第一个事件）：取一次即写档
+  // 非时间触发：只有「选卡」会借升级面板 hint 提前出现一次；冲刺/事件不再额外弹提示
   guide(key) {
-    if (!this.novice || this._seen[key]) return null;
-    const t = TEXTS[key];
+    if (!this.novice || this.skipped) return null;
+    const k = key === 'levelup' ? 'choice' : key;
+    if (!ORDER.includes(k) || this._seen[k]) return null;
+    const t = TEXTS[k];
     if (!t) return null;
-    this._mark(key);
+    this._mark(k);
     return t;
   }
 
