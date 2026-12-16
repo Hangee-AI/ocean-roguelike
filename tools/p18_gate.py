@@ -225,7 +225,16 @@ def test_levelup_single_panel(browser, base, gate):
           let picks = 0, guard = 0;
           while (g.players[0].pendingLevels > 0 && guard++ < 12) {
             if (!g.levelup.active) { g.update(1 / 30); if (!g.levelup.active) break; }
-            g._pickChoice(0); picks++;
+            // A1 单面板双选：第二张必须选另一张未选且合法的卡，不能重复点 0 号
+            let pick = -1;
+            for (let i = 0; i < (g.levelup.choices || []).length; i++) {
+              const c = g.levelup.choices[i];
+              if (!c || (g.levelup.isPicked && g.levelup.isPicked(i))) continue;
+              if (g._choiceLegal && !g._choiceLegal(g.players[0], c)) continue;
+              pick = i; break;
+            }
+            if (pick < 0) break;
+            g._pickChoice(pick); picks++;
           }
           return { panels, picks, lens, lv, pend0, pendingAfter: g.players[0].pendingLevels,
                    activeAfter: !!(g.levelup && g.levelup.active), cfg };
@@ -331,11 +340,17 @@ def test_weapons_and_evolutions(browser, base, gate):
             if (p.cannon && p.cannon.setLevel) p.cannon.setLevel(p.weapons.broadside || 0);
             for (const id of comps) if (p[id] && p[id].setLevel) p[id].setLevel(p.weapons[id] || 0);
             if (g.levelup.active) g.levelup.close();
-            g._openChoices(p);
-            const choices = (g.levelup.choices || []).map((c) => ({ kind: c.kind || c.id, evolve: !!c.evolve, title: c.title }));
-            const idx = choices.findIndex((c) => c.evolve && c.kind === e.weapon);
+            // A1 卡池改为权重抽样（进化卡权重更高但不强制置顶），有界重抽直到该进化卡出现
+            let choices = [], idx = -1;
+            for (let attempt = 0; attempt < 300; attempt++) {
+              if (g.levelup.active) g.levelup.close();
+              g._openChoices(p);
+              choices = (g.levelup.choices || []).map((c) => ({ kind: c.kind || c.id, evolve: !!c.evolve, title: c.title }));
+              idx = choices.findIndex((c) => c.evolve && c.kind === e.weapon);
+              if (idx >= 0) break;
+            }
             let ok = false, why = '';
-            if (idx < 0) why = '未生成进化卡';
+            if (idx < 0) why = '未生成进化卡（300 次权重抽样）';
             else {
               const before = g._evolvedCount(p);
               g._pickChoice(idx);
@@ -399,7 +414,7 @@ def test_weapons_and_evolutions(browser, base, gate):
         else:
             gate.add("BLOCKED", "内容.15 武器 / 18 进化",
                      f"当前 HEAD 为 {res['weaponCount']} 武器 / {res['evoCount']} 进化，目标依赖未合入分支",
-                     dep="A1", evidence={"weaponCount": res["weaponCount"], "evoCount": res["evoCount"]})
+                     dep="待合入(A4/B1/B4/C1/C4)", evidence={"weaponCount": res["weaponCount"], "evoCount": res["evoCount"]})
         if res["branchDetected"]:
             if res.get("branchIssues"):
                 gate.add("FAIL", "内容.分支进化", f"分支定义问题: {res['branchIssues']}", evidence=res.get("branchGroups"))
@@ -410,7 +425,7 @@ def test_weapons_and_evolutions(browser, base, gate):
         else:
             gate.add("BLOCKED", "内容.分支进化",
                      "当前 EVOLUTIONS 每把武器只有 1 条进化，无分支定义",
-                     dep="E4", evidence={"byWeapon": res.get("byWeapon")})
+                     dep="待合入(A4/B1/B4/C1/C4)", evidence={"byWeapon": res.get("byWeapon")})
     finally:
         ctx.close()
 
@@ -422,6 +437,14 @@ def test_weapons_and_evolutions(browser, base, gate):
           const CFG = window.__CFG || null;
           const g = __game; g.running = false;
           const ships = (CFG && CFG.ships) || [];
+          // A5：蓝图船须先在船型页设为在用；测试前授予对应蓝图，验证菜单可选且开局船型/规则一致
+          for (const s of ships) {
+            if (s.blueprint && g.worldSave && g.worldSave.data && !g.worldSave.hasBlueprint(s.blueprint)) {
+              g.worldSave.data.blueprints.push(s.blueprint);
+            }
+          }
+          if (g.worldSave) { g.worldSave.save(); g.worldSave.reload(); }
+          if (g.menu) { g.menu._shipRosterCache = null; }
           const out = [];
           for (const s of ships) {
             __P.start('solo', s.id);
@@ -433,14 +456,16 @@ def test_weapons_and_evolutions(browser, base, gate):
               if (!Number.isFinite(p.ship.x) || !Number.isFinite(p.ship.hp)) finite = false;
             }
             out.push({
-              id: s.id, shipType: p.ship.shipType, kitOk, finite,
+              id: s.id, shipType: p.ship.shipType, shipId: p.ship.shipId,
+              rule: p.ship.shipRule, expectRule: s.rule || '',
+              kitOk, finite,
               weapons: Object.fromEntries(Object.entries(p.weapons).filter(([, v]) => v > 0)),
               menuHas: (g.menu.ships || []).some((x) => x.id === s.id),
             });
           }
           return { count: ships.length, ships: out, menuIds: (g.menu.ships || []).map((x) => x.id) };
         }""")
-        bad = [s for s in res["ships"] if s["shipType"] != s["id"] or not s["kitOk"] or not s["finite"] or not s["menuHas"]]
+        bad = [s for s in res["ships"] if s["shipId"] != s["id"] or s["rule"] != s["expectRule"] or not s["kitOk"] or not s["finite"] or not s["menuHas"]]
         if bad:
             gate.add("FAIL", "内容.船型开局套件", f"异常船型: {bad}", evidence=res)
         else:
@@ -450,7 +475,7 @@ def test_weapons_and_evolutions(browser, base, gate):
             gate.add("PASS", "内容.5 船", f"{res['count']} 艘", evidence={"ids": res["menuIds"]})
         else:
             gate.add("BLOCKED", "内容.5 船", f"当前 HEAD 为 {res['count']} 船，目标依赖未合入分支",
-                     dep="E3", evidence={"ids": res["menuIds"]})
+                     dep="待合入(A4/B1/B4/C1/C4)", evidence={"ids": res["menuIds"]})
     finally:
         ctx.close()
 
@@ -487,14 +512,15 @@ def test_blueprint_and_ending(browser, base, gate):
           return { base, all, each };
         }""")
         base_state, all, each = res["base"], res["all"], res["each"]
+        # A5 把两艘蓝图船从「解锁即全局属性」改为「设为在用才走的船型规则」：
+        # 这里校验船型蓝图解锁不再全局加属性，武器/遗物蓝图仍叠加；船型规则由上方船型套件用例覆盖。
         checks = {
             "weapon_reefspike 球弩": each["weapon_reefspike"]["ballista"] >= 1 and each["weapon_reefspike"]["ballistaLv"] >= 1,
             "weapon_trenchanchor 唤潮螺": each["weapon_trenchanchor"]["whirlpool"] >= 1 and each["weapon_trenchanchor"]["whirlpoolLv"] >= 1,
-            "ship_icebreaker 转向+12%": abs((each["ship_icebreaker"]["attrTurn"] - base_state["attrTurn"]) - 0.12) < 1e-6,
-            "ship_icebreaker 航速+5%": abs((each["ship_icebreaker"]["metaSpeed"] - base_state["metaSpeed"]) - 0.05) < 1e-6,
             "relic_sewnsail 船体+12%": abs(each["relic_sewnsail"]["maxHp"] - base_state["maxHp"] * 1.12) < 0.5,
-            "ship_fisher 航速/转向+5%": abs((each["ship_fisher"]["metaSpeed"] - base_state["metaSpeed"]) - 0.05) < 1e-6 and abs((each["ship_fisher"]["attrTurn"] - base_state["attrTurn"]) - 0.05) < 1e-6,
-            "五图纸叠加": all["ballista"] >= 1 and all["whirlpool"] >= 1 and abs(all["maxHp"] - base_state["maxHp"] * 1.12) < 0.5 and abs((all["metaSpeed"] - base_state["metaSpeed"]) - 0.10) < 1e-6 and abs((all["attrTurn"] - base_state["attrTurn"]) - 0.17) < 1e-6 and len(all["perks"]) == 5,
+            "ship_icebreaker 解锁不全局生效": abs(each["ship_icebreaker"]["metaSpeed"] - base_state["metaSpeed"]) < 1e-6 and abs(each["ship_icebreaker"]["attrTurn"] - base_state["attrTurn"]) < 1e-6 and len(each["ship_icebreaker"]["perks"]) == 0,
+            "ship_fisher 解锁不全局生效": abs(each["ship_fisher"]["metaSpeed"] - base_state["metaSpeed"]) < 1e-6 and abs(each["ship_fisher"]["attrTurn"] - base_state["attrTurn"]) < 1e-6 and len(each["ship_fisher"]["perks"]) == 0,
+            "武器/遗物三图纸叠加": all["ballista"] >= 1 and all["whirlpool"] >= 1 and abs(all["maxHp"] - base_state["maxHp"] * 1.12) < 0.5 and abs(all["metaSpeed"] - base_state["metaSpeed"]) < 1e-6 and abs(all["attrTurn"] - base_state["attrTurn"]) < 1e-6 and len(all["perks"]) == 3,
         }
         bad = [k for k, v in checks.items() if not v]
         if bad:
@@ -588,7 +614,7 @@ def test_blueprint_and_ending(browser, base, gate):
             gate.add("PASS", "内容.契约入口探测", f"已发现契约实现: {res}", evidence=res)
         else:
             gate.add("BLOCKED", "内容.契约", "HEAD 无契约模块/配置/模式入口（未合入分支）",
-                     dep="B3", evidence=res)
+                     dep="待合入(A4/B1/B4/C1/C4)", evidence=res)
     finally:
         ctx.close()
 

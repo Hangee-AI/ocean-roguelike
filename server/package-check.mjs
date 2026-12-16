@@ -41,7 +41,7 @@ const required = [
   ['folder', '.git'], ['file', '.git'], ['file', '.gitignore'], ['folder', '.venv'],
   ['folder', 'server'], ['folder', 'tools'], ['folder', 'docs'], ['folder', '_sim'],
   ['folder', 'ma'], ['folder', 'js.bak-20261202'], ['folder', '.shots'], ['folder', 'log'],
-  ['file', 'preview.html'], ['file', '_sim_harness.html'],
+  ['file', 'preview.html'], ['file', '_sim_harness.html'], ['file', 'blockers.json'],
   ['suffix', '.md'],
 ];
 for (const [type, value] of required) {
