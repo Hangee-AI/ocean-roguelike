@@ -1,0 +1,198 @@
+{
+  "generatedAt": "2026-12-16",
+  "source": "docs/art/p18-tokens.json",
+  "contrastChecks": [
+    {
+      "label": "正文 ivory100 / panel800",
+      "fg": "#F1E7D3",
+      "bg": "#0A1C1F",
+      "ratio": 14.27,
+      "min": 7,
+      "pass": true
+    },
+    {
+      "label": "次文 ivory200 / panel800",
+      "fg": "#D6CBB4",
+      "bg": "#0A1C1F",
+      "ratio": 10.89,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "注释 ivory300 / panel800",
+      "fg": "#AFA895",
+      "bg": "#0A1C1F",
+      "ratio": 7.39,
+      "min": 3.5,
+      "pass": true
+    },
+    {
+      "label": "禁用 ivory400 / panel800",
+      "fg": "#8B8F87",
+      "bg": "#0A1C1F",
+      "ratio": 5.32,
+      "min": 3.5,
+      "pass": true
+    },
+    {
+      "label": "主按钮 inkOnAmber / amber500",
+      "fg": "#1A1207",
+      "bg": "#D99A3E",
+      "ratio": 7.62,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "琥珀当前态 amber400 / panel800",
+      "fg": "#E9B55E",
+      "bg": "#0A1C1F",
+      "ratio": 9.37,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "玩家 reef / seaMid",
+      "fg": "#EE8238",
+      "bg": "#0C3035",
+      "ratio": 5.29,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "危险 reef / seaMid",
+      "fg": "#FF9482",
+      "bg": "#0C3035",
+      "ratio": 6.58,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "可拾取 reef / seaMid",
+      "fg": "#7BE4CC",
+      "bg": "#0C3035",
+      "ratio": 9.27,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "玩家 ice / seaMid",
+      "fg": "#EE8238",
+      "bg": "#123B4A",
+      "ratio": 4.51,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "危险 ice / seaMid",
+      "fg": "#FF9482",
+      "bg": "#123B4A",
+      "ratio": 5.61,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "可拾取 ice / seaMid",
+      "fg": "#7BE4CC",
+      "bg": "#123B4A",
+      "ratio": 7.89,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "玩家 graveyard / seaMid",
+      "fg": "#EE8238",
+      "bg": "#16332F",
+      "ratio": 5.09,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "危险 graveyard / seaMid",
+      "fg": "#FF9482",
+      "bg": "#16332F",
+      "ratio": 6.33,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "可拾取 graveyard / seaMid",
+      "fg": "#7BE4CC",
+      "bg": "#16332F",
+      "ratio": 8.92,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "玩家 trench / seaMid",
+      "fg": "#EE8238",
+      "bg": "#081A2A",
+      "ratio": 6.62,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "危险 trench / seaMid",
+      "fg": "#FF9482",
+      "bg": "#081A2A",
+      "ratio": 8.23,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "可拾取 trench / seaMid",
+      "fg": "#7BE4CC",
+      "bg": "#081A2A",
+      "ratio": 11.59,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "玩家 village / seaMid",
+      "fg": "#EE8238",
+      "bg": "#173A3C",
+      "ratio": 4.62,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "危险 village / seaMid",
+      "fg": "#FF9482",
+      "bg": "#173A3C",
+      "ratio": 5.75,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "label": "可拾取 village / seaMid",
+      "fg": "#7BE4CC",
+      "bg": "#173A3C",
+      "ratio": 8.09,
+      "min": 4.5,
+      "pass": true
+    }
+  ],
+  "semanticLStar": {
+    "player": 65.30082645395703,
+    "danger": 72.26291615456527,
+    "pickup": 83.99564221527257
+  },
+  "semanticPairs": [
+    {
+      "pair": "player vs danger",
+      "dLStar": 7,
+      "nonColorCue": "象牙帆 + 暖橙柔光 vs 斜线/菱形"
+    },
+    {
+      "pair": "player vs pickup",
+      "dLStar": 18.7,
+      "nonColorCue": "象牙帆 + 暖橙柔光 vs 斜线/菱形"
+    },
+    {
+      "pair": "danger vs pickup",
+      "dLStar": 11.7,
+      "nonColorCue": "斜线危险纹 vs 菱形拾取"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

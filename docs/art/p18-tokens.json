@@ -1,0 +1,943 @@
+{
+  "meta": {
+    "name": "怒潮孤帆 P18 设计令牌",
+    "direction": "暗潮绘本 × 船长日志",
+    "version": "1.0.0",
+    "date": "2026-12-16",
+    "task": "P18-E1",
+    "baseline": "28244a0",
+    "owner": "叙事打磨（美术主持）",
+    "status": "首版 · E2/E3/E4/E5 可直接消费",
+    "sourceOfTruth": "docs/art/p18-tokens.json",
+    "cssOutput": "docs/art/mockups/tokens.css",
+    "notes": [
+      "颜色只从 palette/semantic/biome 取；禁止临时加色。",
+      "战斗与 UI 共用同一套色板、间距、描边和对比标准。",
+      "本文件不进入小游戏包（docs/ 已被 project.config.json 排除）。"
+    ]
+  },
+  "color": {
+    "palette": {
+      "ink950": "#030B0D",
+      "ink900": "#061417",
+      "ink850": "#081B1E",
+      "ink800": "#0B2226",
+      "ink700": "#0F2E33",
+      "ink600": "#163B40",
+      "ink500": "#205157",
+      "ink400": "#2E6B6F",
+      "foam": "#7FB5A8",
+      "seaGlass": "#62D6BD",
+      "tealLine": "#2B5458",
+      "panel900": "#071316",
+      "panel800": "#0A1C1F",
+      "panel700": "#0E2528",
+      "panel600": "#123035",
+      "panel500": "#183D42",
+      "lineSoft": "#1E3B3F",
+      "line": "#2B4E52",
+      "lineStrong": "#3D6668",
+      "ivory100": "#F1E7D3",
+      "ivory200": "#D6CBB4",
+      "ivory300": "#AFA895",
+      "ivory400": "#8B8F87",
+      "inkOnAmber": "#1A1207",
+      "amber300": "#F5CF8A",
+      "amber400": "#E9B55E",
+      "amber500": "#D99A3E",
+      "amber600": "#A87328",
+      "ember300": "#FFB56E",
+      "ember400": "#F49A52",
+      "ember500": "#EE8238",
+      "ember600": "#C46122",
+      "ember700": "#8E4216",
+      "coral300": "#FF9482",
+      "coral400": "#F06A5B",
+      "coral500": "#E9584A",
+      "coral600": "#B63A30",
+      "coral700": "#7E241D",
+      "glass300": "#A8F2DF",
+      "glass400": "#7BE4CC",
+      "glass500": "#57CFB6",
+      "glass600": "#2E9481",
+      "warnIvory": "#F5E3B8"
+    },
+    "semantic": {
+      "playerHull": "#EE8238",
+      "playerHullLight": "#FFB56E",
+      "playerHullDark": "#C46122",
+      "playerSail": "#F1E7D3",
+      "playerTrim": "#E9B55E",
+      "playerGlow": "rgba(238,130,56,0.28)",
+      "playerOutline": "#030B0D",
+      "enemyBody": "#17353A",
+      "enemyBodyLight": "#245157",
+      "enemyAccent": "#FF9482",
+      "enemyOutline": "#030B0D",
+      "bossBody": "#0F272B",
+      "bossBodyLight": "#1D444A",
+      "bossAccent": "#FF9482",
+      "bossWeakPoint": "#F5CF8A",
+      "danger": "#FF9482",
+      "dangerDeep": "#E9584A",
+      "dangerBright": "#FFB3A6",
+      "dangerZoneFill": "rgba(233,88,74,0.20)",
+      "dangerZoneHatch": "rgba(255,148,130,0.38)",
+      "dangerOutline": "#FF9482",
+      "warning": "#E9B55E",
+      "pickup": "#7BE4CC",
+      "pickupCore": "#F1E7D3",
+      "pickupGlow": "rgba(123,228,204,0.25)",
+      "heal": "#7BE4CC",
+      "xp": "#7BE4CC",
+      "playerHp": "#F1E7D3",
+      "playerHpLow": "#EE8238",
+      "bossHp": "#F06A5B",
+      "telegraphFill": "rgba(233,88,74,0.18)",
+      "telegraphEdge": "#FF9482",
+      "friendlyShot": "#FFB56E",
+      "enemyShot": "#E9584A",
+      "uiActive": "#E9B55E",
+      "uiActiveSoft": "rgba(233,181,94,0.16)",
+      "uiFocus": "#F5CF8A",
+      "uiHover": "#123035",
+      "uiScrim": "rgba(2,8,9,0.80)",
+      "uiScrimStrong": "rgba(2,8,9,0.92)",
+      "uiDisabled": "#8B8F87",
+      "uiSuccess": "#7BE4CC"
+    },
+    "biome": {
+      "reef": {
+        "label": "珊瑚礁湖",
+        "keys": [
+          "reef"
+        ],
+        "seaDeep": "#071F24",
+        "seaMid": "#0C3035",
+        "seaShallow": "#16484C",
+        "foam": "#7FB5A8",
+        "motif": "#A9826F",
+        "motifDark": "#5E5048",
+        "kelp": "#376E5F",
+        "accent": "#7BE4CC",
+        "mist": "#6FA39A"
+      },
+      "ice": {
+        "label": "冰裂海峡",
+        "keys": [
+          "ice",
+          "strait"
+        ],
+        "seaDeep": "#0A2632",
+        "seaMid": "#123B4A",
+        "seaShallow": "#1E5564",
+        "foam": "#9FC7C8",
+        "motif": "#BFD9D6",
+        "motifDark": "#6D8F94",
+        "kelp": "#4F7E86",
+        "accent": "#A8F2DF",
+        "mist": "#9EC4CC"
+      },
+      "graveyard": {
+        "label": "沉船墓场",
+        "keys": [
+          "graveyard",
+          "abyss"
+        ],
+        "seaDeep": "#0C201E",
+        "seaMid": "#16332F",
+        "seaShallow": "#254A43",
+        "foam": "#8FA38F",
+        "motif": "#6B5842",
+        "motifDark": "#43362A",
+        "kelp": "#52664C",
+        "accent": "#D6C08A",
+        "mist": "#8FA38F"
+      },
+      "trench": {
+        "label": "深渊裂谷",
+        "keys": [
+          "trench",
+          "vortex"
+        ],
+        "seaDeep": "#040E18",
+        "seaMid": "#081A2A",
+        "seaShallow": "#123046",
+        "foam": "#6E8FA6",
+        "motif": "#2B3B46",
+        "motifDark": "#17232C",
+        "kelp": "#31505E",
+        "accent": "#9FD8EA",
+        "mist": "#5B7A8C"
+      },
+      "village": {
+        "label": "渔村浅滩",
+        "keys": [
+          "village",
+          "isles"
+        ],
+        "seaDeep": "#0D2527",
+        "seaMid": "#173A3C",
+        "seaShallow": "#285657",
+        "foam": "#7FB5A8",
+        "motif": "#7A5638",
+        "motifDark": "#4A3322",
+        "fire": "#C97B45",
+        "fireDark": "#8F5430",
+        "kelp": "#4E6F57",
+        "accent": "#F5CF8A",
+        "mist": "#9C8B72"
+      }
+    },
+    "colorblind": {
+      "mode": "deuteranopia-safe",
+      "rules": [
+        "危险 = 珊瑚红 + 45°斜线填充 + 双线边界 + 尖角轮廓；不得只靠红色。",
+        "可拾取物 = 海玻璃青菱形 + 象牙核心 + 四角星芒；不得只靠青绿色。",
+        "玩家船 = 暖橙船体 + 大块象牙帆 + 船首象牙方向标；不得只靠橙色。",
+        "治疗 = 菱形内十字；经验 = 小菱形；二者形状不同。",
+        "精英/Boss 弱点 = 象牙-琥珀双环，不用紫色/荧光绿。"
+      ],
+      "patterns": {
+        "danger": "diagonal-hatch-45",
+        "pickup": "diamond-4point",
+        "heal": "diamond-plus",
+        "player": "ivory-sail-chevron",
+        "bossWeak": "double-ring"
+      }
+    }
+  },
+  "typography": {
+    "families": {
+      "display": "\"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", \"STSong\", Georgia, serif",
+      "ui": "\"Noto Sans SC\", \"Source Han Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "numeric": "\"DIN Alternate\", \"Roboto Condensed\", \"Arial Narrow\", \"Noto Sans SC\", sans-serif",
+      "mono": "\"Roboto Mono\", \"SFMono-Regular\", \"Consolas\", monospace"
+    },
+    "scale": {
+      "display": {
+        "desktop": 44,
+        "mobile": 34,
+        "lineHeight": 1.12,
+        "weight": 700,
+        "family": "display",
+        "letterSpacing": "0.04em"
+      },
+      "h1": {
+        "desktop": 30,
+        "mobile": 24,
+        "lineHeight": 1.2,
+        "weight": 700,
+        "family": "display",
+        "letterSpacing": "0.04em"
+      },
+      "h2": {
+        "desktop": 22,
+        "mobile": 19,
+        "lineHeight": 1.25,
+        "weight": 700,
+        "family": "display",
+        "letterSpacing": "0.03em"
+      },
+      "title": {
+        "desktop": 18,
+        "mobile": 16,
+        "lineHeight": 1.3,
+        "weight": 700,
+        "family": "ui",
+        "letterSpacing": "0.02em"
+      },
+      "body": {
+        "desktop": 15,
+        "mobile": 14,
+        "lineHeight": 1.5,
+        "weight": 400,
+        "family": "ui",
+        "letterSpacing": "0.01em"
+      },
+      "bodyStrong": {
+        "desktop": 15,
+        "mobile": 14,
+        "lineHeight": 1.5,
+        "weight": 700,
+        "family": "ui",
+        "letterSpacing": "0.01em"
+      },
+      "small": {
+        "desktop": 13,
+        "mobile": 12,
+        "lineHeight": 1.45,
+        "weight": 400,
+        "family": "ui",
+        "letterSpacing": "0.01em"
+      },
+      "caption": {
+        "desktop": 11,
+        "mobile": 11,
+        "lineHeight": 1.35,
+        "weight": 500,
+        "family": "ui",
+        "letterSpacing": "0.02em"
+      },
+      "kicker": {
+        "desktop": 10,
+        "mobile": 10,
+        "lineHeight": 1.3,
+        "weight": 700,
+        "family": "ui",
+        "letterSpacing": "0.16em",
+        "transform": "uppercase"
+      },
+      "button": {
+        "desktop": 15,
+        "mobile": 14,
+        "lineHeight": 1.2,
+        "weight": 700,
+        "family": "ui",
+        "letterSpacing": "0.04em"
+      },
+      "numXl": {
+        "desktop": 34,
+        "mobile": 28,
+        "lineHeight": 1.1,
+        "weight": 700,
+        "family": "numeric",
+        "letterSpacing": "0.02em",
+        "tabular": true
+      },
+      "numLg": {
+        "desktop": 24,
+        "mobile": 20,
+        "lineHeight": 1.15,
+        "weight": 700,
+        "family": "numeric",
+        "letterSpacing": "0.02em",
+        "tabular": true
+      },
+      "numMd": {
+        "desktop": 18,
+        "mobile": 16,
+        "lineHeight": 1.2,
+        "weight": 700,
+        "family": "numeric",
+        "letterSpacing": "0.02em",
+        "tabular": true
+      }
+    },
+    "rules": {
+      "minBodyPx": 12,
+      "minCaptionPx": 10,
+      "maxLineChars": {
+        "mobile": 22,
+        "desktop": 36
+      },
+      "paragraphAlign": "left",
+      "tabularNumbers": true,
+      "textScaleSupported": [
+        1,
+        1.15,
+        1.3
+      ]
+    }
+  },
+  "spacing": {
+    "0": 0,
+    "1": 2,
+    "2": 4,
+    "3": 8,
+    "4": 12,
+    "5": 16,
+    "6": 20,
+    "7": 24,
+    "8": 32,
+    "9": 40,
+    "10": 48,
+    "11": 64
+  },
+  "layout": {
+    "grid": 4,
+    "viewport": {
+      "narrow": {
+        "w": 320,
+        "h": 568
+      },
+      "mobile": {
+        "w": 390,
+        "h": 844
+      },
+      "desktop": {
+        "w": 1280,
+        "h": 720
+      }
+    },
+    "screenMargin": {
+      "narrow": 12,
+      "mobile": 16,
+      "desktop": 32
+    },
+    "panelPadding": {
+      "mobile": 12,
+      "desktop": 16
+    },
+    "headerHeight": {
+      "mobile": 48,
+      "desktop": 56
+    },
+    "touchMin": 44,
+    "controlGap": 12,
+    "hudSafe": {
+      "top": 56,
+      "bottomMobile": 168,
+      "bottomDesktop": 112,
+      "sideMobile": 12,
+      "sideDesktop": 24
+    },
+    "maxContentWidth": 1160,
+    "infoDensity": {
+      "mobile": "每屏一个主信息区；卡面最多 2 列或单列堆叠",
+      "desktop": "左文右板或居中双卡；每屏最多 1 个高信息区"
+    }
+  },
+  "radius": {
+    "none": 0,
+    "xs": 2,
+    "sm": 3,
+    "md": 4,
+    "lg": 6,
+    "full": 999,
+    "panelChamfer": {
+      "mobile": 6,
+      "desktop": 10
+    },
+    "rules": [
+      "面板/卡片圆角 ≤ 4px；允许使用切角（chamfer）代替圆角。",
+      "按钮圆角 3px；标签 2px；仅摇杆、仪表盘、圆形按钮使用 full。",
+      "禁止 ≥ 12px 的通用大圆角卡片。"
+    ]
+  },
+  "stroke": {
+    "hairline": 1,
+    "default": 1.5,
+    "strong": 2,
+    "focus": 2,
+    "icon": 1.5,
+    "dash": "6 4",
+    "dangerDash": "4 4",
+    "entity": {
+      "ship": 2,
+      "enemy": 1.5,
+      "elite": 2.25,
+      "boss": 3,
+      "pickup": 1.5,
+      "projectile": 1.5
+    },
+    "rules": [
+      "所有可交互/可碰撞对象必须有完整的深色外轮廓（ink950），轮廓外再加 1 层柔光。",
+      "同屏描边粗细不超过 3 档（hairline / default / strong）。",
+      "危险预警边界 ≥ 2px，不允许细于 1.5px。"
+    ]
+  },
+  "elevation": {
+    "none": "none",
+    "raised": "0 2px 0 0 rgba(2,9,10,0.85), inset 0 1px 0 0 rgba(241,231,211,0.06)",
+    "floating": "0 4px 0 0 rgba(2,9,10,0.90), inset 0 1px 0 0 rgba(241,231,211,0.08)",
+    "press": "0 1px 0 0 rgba(2,9,10,0.90)",
+    "inset": "inset 0 0 0 1px rgba(43,78,82,0.55)",
+    "glowPlayer": "0 0 12px 0 rgba(238,130,56,0.28)",
+    "glowDanger": "0 0 14px 0 rgba(233,88,74,0.24)",
+    "glowPickup": "0 0 10px 0 rgba(123,228,204,0.25)",
+    "glowAmber": "0 0 10px 0 rgba(233,181,94,0.20)",
+    "scrim": "rgba(2,8,9,0.80)",
+    "rules": [
+      "UI 不使用大 blur 投影；用硬偏移暗底 + 1px 内高光表现厚度。",
+      "柔和光晕只用于战斗实体/可拾取物/焦点，UI 面板最多 1 层 10px 内发光且面积 ≤ 单屏 6%。"
+    ]
+  },
+  "motion": {
+    "duration": {
+      "instant": 60,
+      "fast": 120,
+      "base": 180,
+      "panel": 220,
+      "page": 360,
+      "evolve": 700,
+      "bossIntro": 900,
+      "toast": 2400
+    },
+    "easing": {
+      "out": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "inOut": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "linear": "linear"
+    },
+    "loops": {
+      "seaBreath": 4800,
+      "shipBob": 2600,
+      "lanternFlicker": 1800,
+      "wake": 600,
+      "dangerPulse": 900,
+      "bossIdle": 3200
+    },
+    "limits": {
+      "maxAmbientLoopsPerEntity": 1,
+      "maxFlashHz": 1.2,
+      "maxShakePx": {
+        "normal": 6,
+        "reduced": 2
+      },
+      "maxHitstopMs": 60,
+      "maxFlashMs": 80,
+      "evolutionOverlayMs": 700
+    },
+    "reduced": {
+      "disable": [
+        "screenShake",
+        "ambientLoops",
+        "burstParticles",
+        "parallax"
+      ],
+      "keep": [
+        "telegraph",
+        "dangerHatch",
+        "hitFeedback",
+        "cooldownRing"
+      ]
+    }
+  },
+  "layers": {
+    "sea": 0,
+    "decals": 10,
+    "pickups": 20,
+    "enemies": 30,
+    "player": 40,
+    "projectiles": 50,
+    "fx": 60,
+    "telegraphs": 70,
+    "hud": 100,
+    "modal": 200,
+    "toast": 300,
+    "transition": 400
+  },
+  "components": {
+    "button": {
+      "height": {
+        "sm": 36,
+        "md": 44,
+        "lg": 52
+      },
+      "paddingX": {
+        "sm": 12,
+        "md": 16,
+        "lg": 20
+      },
+      "radius": 3,
+      "font": "button",
+      "states": {
+        "primary": {
+          "bg": "#D99A3E",
+          "text": "#1A1207",
+          "border": "#F5CF8A"
+        },
+        "primaryHover": {
+          "bg": "#E9B55E",
+          "text": "#1A1207",
+          "border": "#F5CF8A"
+        },
+        "primaryActive": {
+          "bg": "#A87328",
+          "text": "#1A1207",
+          "border": "#E9B55E"
+        },
+        "secondary": {
+          "bg": "#0E2528",
+          "text": "#F1E7D3",
+          "border": "#3D6668"
+        },
+        "secondaryHover": {
+          "bg": "#123035",
+          "text": "#F1E7D3",
+          "border": "#7FB5A8"
+        },
+        "ghost": {
+          "bg": "transparent",
+          "text": "#D6CBB4",
+          "border": "transparent"
+        },
+        "danger": {
+          "bg": "transparent",
+          "text": "#FF9482",
+          "border": "#E9584A"
+        },
+        "focus": {
+          "ring": "#F5CF8A",
+          "width": 2,
+          "offset": 2
+        },
+        "disabled": {
+          "bg": "#123035",
+          "text": "#8B8F87",
+          "border": "#1E3B3F"
+        }
+      }
+    },
+    "panel": {
+      "bg": "#0A1C1F",
+      "bgRaised": "#0E2528",
+      "bgInset": "#071316",
+      "border": "#2B4E52",
+      "borderActive": "#E9B55E",
+      "chamfer": 8,
+      "radius": 2,
+      "padding": 16,
+      "shadow": "raised",
+      "headerRule": "#1E3B3F"
+    },
+    "card": {
+      "bg": "#0E2528",
+      "bgHover": "#123035",
+      "bgSelected": "#132C30",
+      "border": "#2B4E52",
+      "borderSelected": "#E9B55E",
+      "borderEvolved": "#F5CF8A",
+      "radius": 4,
+      "padding": 16,
+      "selectedBar": 3
+    },
+    "tag": {
+      "height": 20,
+      "paddingX": 8,
+      "radius": 2,
+      "font": "caption",
+      "variants": {
+        "neutral": {
+          "bg": "#123035",
+          "text": "#D6CBB4",
+          "border": "#2B4E52"
+        },
+        "active": {
+          "bg": "rgba(233,181,94,0.16)",
+          "text": "#F5CF8A",
+          "border": "#E9B55E"
+        },
+        "danger": {
+          "bg": "rgba(233,88,74,0.16)",
+          "text": "#FF9482",
+          "border": "#E9584A"
+        },
+        "pickup": {
+          "bg": "rgba(123,228,204,0.14)",
+          "text": "#A8F2DF",
+          "border": "#57CFB6"
+        }
+      }
+    },
+    "bar": {
+      "height": {
+        "hud": 8,
+        "xp": 6,
+        "boss": 10
+      },
+      "track": "#071316",
+      "trackBorder": "#1E3B3F",
+      "radius": 1,
+      "fills": {
+        "playerHp": "#F1E7D3",
+        "playerHpLow": "#EE8238",
+        "xp": "#7BE4CC",
+        "bossHp": "#F06A5B",
+        "cooldown": "#E9B55E"
+      },
+      "lowThreshold": 0.3
+    },
+    "joystick": {
+      "baseMobile": 112,
+      "baseDesktop": 96,
+      "knobMobile": 48,
+      "knobDesktop": 40,
+      "baseBg": "rgba(7,19,22,0.62)",
+      "baseBorder": "#3D6668",
+      "knobBg": "#F1E7D3",
+      "knobBorder": "#E9B55E",
+      "activeGlow": "rgba(233,181,94,0.22)"
+    },
+    "actionButton": {
+      "sizeMobile": 68,
+      "sizeDesktop": 56,
+      "radius": 999,
+      "bg": "rgba(10,28,31,0.88)",
+      "border": "#3D6668",
+      "readyBorder": "#E9B55E",
+      "coolingBg": "rgba(7,19,22,0.72)",
+      "icon": "#F1E7D3",
+      "minHit": 64
+    },
+    "hudChip": {
+      "bg": "rgba(10,28,31,0.86)",
+      "border": "#2B4E52",
+      "text": "#F1E7D3",
+      "dim": "#AFA895",
+      "padding": [
+        8,
+        12
+      ],
+      "chamfer": 6
+    }
+  },
+  "battleReadability": {
+    "contrast": {
+      "textPrimaryOnPanel": 7.0,
+      "textSecondaryOnPanel": 4.5,
+      "textCaptionOnPanel": 3.5,
+      "playerOnSea": 4.5,
+      "dangerOnSea": 4.5,
+      "pickupOnSea": 4.5,
+      "hudBackingMinAlpha": 0.82,
+      "semanticPairMinLStar": 6,
+      "semanticPairNote": "暖色对（玩家暖橙 vs 危险珊瑚红）色相接近，ΔL* 仅作辅助；必须同时具备 3 项非颜色线索：象牙帆面积≥45%、危险区 45° 斜线填充、双线/尖角边界。其余语义对 ΔL*≥10。"
+    },
+    "shape": {
+      "player": "暖橙船体 + 象牙帆（≥ 船体投影面积 45%）+ 船首象牙方向标 + 1 层暖橙柔光",
+      "danger": "珊瑚红 + 45° 斜线填充 + 双线边界 + 尖角/齿状外缘，蓄力期边界收拢",
+      "pickup": "海玻璃青菱形 + 象牙核心 + 四角星芒，轻微上下浮动，不旋转",
+      "enemy": "冷墨青实体 + 珊瑚红眼/牙；精英加珊瑚红双环轮廓",
+      "boss": "大轮廓 + 象牙/琥珀弱点核心；狂潮相位切换为珊瑚红裂纹 + 外扩双环"
+    },
+    "telegraph": {
+      "minLeadMs": 620,
+      "edgeWidthPx": 2,
+      "fillHatch": true,
+      "countdownRing": true,
+      "mustStayAboveFx": true,
+      "neverCoveredByHud": true
+    },
+    "safeArea": {
+      "topHudMaxHeight": {
+        "mobile": 196,
+        "desktop": 156
+      },
+      "bottomControlsHeight": {
+        "mobile": 184,
+        "desktop": 128
+      },
+      "centerThreatAreaMinRatio": 0.55
+    }
+  },
+  "silhouette": {
+    "testMethod": {
+      "canvasPx": 40,
+      "fitMaxPx": 36,
+      "marginPx": 2,
+      "fill": "#000000",
+      "background": "#7FA39A",
+      "thresholdAlpha": 0.5,
+      "sourceMasterPx": 160,
+      "resample": "bilinear-downsample",
+      "orientation": "canonical bow/face up",
+      "uniqueFeatureCountMin": 3,
+      "pairwiseIoUMax": 0.78,
+      "forcedChoiceAccuracy": "4/5",
+      "rotationNote": "局内旋转由船首/弱点标记提供朝向读数；剪影判据在标准朝向下测，另做 90° 旋转不误判检查。"
+    },
+    "ships": {
+      "sail": {
+        "name": "帆船",
+        "signature": [
+          "单桅",
+          "右舷斜三角帆",
+          "细长艏艉",
+          "短艏斜桁"
+        ],
+        "forbidden": [
+          "双方帆",
+          "撞角尖刺",
+          "外伸灯架"
+        ],
+        "minFeaturesAt40": 3
+      },
+      "ram": {
+        "name": "撞角船",
+        "signature": [
+          "宽短船体",
+          "向前突出的长撞角",
+          "两侧加固肩甲",
+          "低矮双桅/短帆"
+        ],
+        "forbidden": [
+          "高三角帆",
+          "圆形外挂灯"
+        ],
+        "minFeaturesAt40": 3
+      },
+      "lantern": {
+        "name": "灯船",
+        "signature": [
+          "细长船体",
+          "单小方帆",
+          "侧后伸出的弯臂灯笼圆点",
+          "灯笼与船体间留负空间"
+        ],
+        "forbidden": [
+          "双方大帆",
+          "撞角"
+        ],
+        "minFeaturesAt40": 3
+      },
+      "icebreaker": {
+        "name": "破冰号",
+        "signature": [
+          "宽厚船体",
+          "并排双方帆",
+          "分叉破冰船首",
+          "高艉楼"
+        ],
+        "forbidden": [
+          "单三角帆",
+          "外挂灯笼"
+        ],
+        "minFeaturesAt40": 3
+      },
+      "fisher": {
+        "name": "渔火号",
+        "signature": [
+          "短圆船体",
+          "低矮舱棚",
+          "艉部 V 形外伸支架",
+          "支架两端双火盆圆点"
+        ],
+        "forbidden": [
+          "高桅大帆",
+          "撞角"
+        ],
+        "minFeaturesAt40": 3
+      }
+    },
+    "bosses": {
+      "reef": {
+        "name": "珊瑚礁母",
+        "signature": [
+          "放射状枝杈冠",
+          "5+ 指状突起与负空间缝隙",
+          "中央圆核",
+          "横向展开"
+        ],
+        "forbidden": [
+          "光滑圆形",
+          "长尾"
+        ],
+        "minFeaturesAt40": 3
+      },
+      "ice": {
+        "name": "冰海巨鲸",
+        "signature": [
+          "横向长鲸身",
+          "叉形尾鳍",
+          "背部冰棱背鳍",
+          "无肢体"
+        ],
+        "forbidden": [
+          "放射枝杈",
+          "圆环口器"
+        ],
+        "minFeaturesAt40": 3
+      },
+      "village": {
+        "name": "焚村海妖",
+        "signature": [
+          "纵向高挑",
+          "火焰冠三叉以上",
+          "双侧弯钳长臂",
+          "收窄腰身"
+        ],
+        "forbidden": [
+          "横向鲸身",
+          "环状口器"
+        ],
+        "minFeaturesAt40": 3
+      },
+      "graveyard": {
+        "name": "沉船缝合怪",
+        "signature": [
+          "两段错位船壳拼接",
+          "交叉斜桅成 X 形",
+          "垂挂锁链环",
+          "不规则块状重心"
+        ],
+        "forbidden": [
+          "对称放射",
+          "流线鲸形"
+        ],
+        "minFeaturesAt40": 3
+      },
+      "trench": {
+        "name": "裂谷之喉",
+        "signature": [
+          "环形口器",
+          "中心负空间喉洞",
+          "一圈锯齿",
+          "两侧岩颚弧"
+        ],
+        "forbidden": [
+          "实心圆球",
+          "长尾鲸形"
+        ],
+        "minFeaturesAt40": 3
+      }
+    }
+  },
+  "budgets": {
+    "package": {
+      "mainPackageMaxMB": 4.0,
+      "baselinePackFiles": 256,
+      "baselinePackMB": 3.16,
+      "artIncrementHardCapKB": 1400,
+      "artIncrementTargetKB": 1340,
+      "docsMockupsInPackageKB": 0,
+      "allocationKB": {
+        "uiIconsAtlas": 120,
+        "ships5x3Stages": 260,
+        "bosses5x2Phases": 280,
+        "enemiesElites": 180,
+        "biomes5Kits": 360,
+        "weapons15Fx": 100,
+        "pickupsTelegraphs": 40
+      },
+      "fontPolicy": "不打包外部字体；优先系统字体。若必须打包，子集化后 ≤120KB 并从其他项扣减。"
+    },
+    "performance": {
+      "dprCap": 2,
+      "maxParticles": {
+        "high": 240,
+        "mid": 140,
+        "low": 60
+      },
+      "maxActiveSprites": 220,
+      "maxGlowEntities": 24,
+      "maxCompositedLayers": 40,
+      "noFullScreenBlur": true,
+      "qualityTiers": [
+        "high",
+        "mid",
+        "low"
+      ],
+      "targetFps": {
+        "desktop": 60,
+        "midDevice": 55,
+        "lowFallback": 30
+      }
+    },
+    "motion": {
+      "maxSimultaneousAmbientLoops": 6,
+      "overlayOcclusionMaxMs": 700,
+      "reducedMotionMustKeep": [
+        "telegraph",
+        "dangerHatch",
+        "cooldownRing"
+      ]
+    }
+  },
+  "handoff": {
+    "E2": "用 palette/biome/stroke.entity/budgets.performance；按 silhouette 表产出 5 船 5 Boss 剪影与 40px 测试单。",
+    "E3": "用 components/typography/spacing/radius/elevation/motion；所有界面替换旧圆角卡片与通用渐变，按 tokens.css 命名。",
+    "E4": "用 layout.touchMin/components.joystick/components.actionButton；常规操作 1 摇杆 + 2 按钮，命中区 ≥44px。",
+    "E5": "用 motion.layers/elevation/budgets.performance；实现低特效/降震，不遮预警与弹幕。"
+  }
+}

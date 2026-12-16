@@ -1,0 +1,282 @@
+{
+  "method": {
+    "canvasPx": 40,
+    "fitMaxPx": 36,
+    "marginPx": 2,
+    "thresholdAlpha": 0.5,
+    "sourceMasterPx": 160,
+    "orientation": "bow/face up"
+  },
+  "items": [
+    {
+      "cls": "ships",
+      "key": "sail",
+      "name": "帆船",
+      "inkPx": 269,
+      "inkRatio": 0.168,
+      "bbox": [
+        12,
+        2,
+        28,
+        37
+      ],
+      "aspect": 0.47
+    },
+    {
+      "cls": "ships",
+      "key": "ram",
+      "name": "撞角船",
+      "inkPx": 498,
+      "inkRatio": 0.311,
+      "bbox": [
+        6,
+        2,
+        34,
+        37
+      ],
+      "aspect": 0.81
+    },
+    {
+      "cls": "ships",
+      "key": "lantern",
+      "name": "灯船",
+      "inkPx": 359,
+      "inkRatio": 0.224,
+      "bbox": [
+        7,
+        2,
+        32,
+        37
+      ],
+      "aspect": 0.72
+    },
+    {
+      "cls": "ships",
+      "key": "icebreaker",
+      "name": "破冰号",
+      "inkPx": 566,
+      "inkRatio": 0.354,
+      "bbox": [
+        9,
+        2,
+        30,
+        37
+      ],
+      "aspect": 0.61
+    },
+    {
+      "cls": "ships",
+      "key": "fisher",
+      "name": "渔火号",
+      "inkPx": 568,
+      "inkRatio": 0.355,
+      "bbox": [
+        3,
+        2,
+        37,
+        37
+      ],
+      "aspect": 0.97
+    },
+    {
+      "cls": "bosses",
+      "key": "reef",
+      "name": "珊瑚礁母",
+      "inkPx": 484,
+      "inkRatio": 0.302,
+      "bbox": [
+        3,
+        2,
+        37,
+        37
+      ],
+      "aspect": 0.97
+    },
+    {
+      "cls": "bosses",
+      "key": "ice",
+      "name": "冰海巨鲸",
+      "inkPx": 234,
+      "inkRatio": 0.146,
+      "bbox": [
+        2,
+        6,
+        37,
+        33
+      ],
+      "aspect": 1.29
+    },
+    {
+      "cls": "bosses",
+      "key": "village",
+      "name": "焚村海妖",
+      "inkPx": 422,
+      "inkRatio": 0.264,
+      "bbox": [
+        4,
+        3,
+        35,
+        37
+      ],
+      "aspect": 0.91
+    },
+    {
+      "cls": "bosses",
+      "key": "graveyard",
+      "name": "沉船缝合怪",
+      "inkPx": 637,
+      "inkRatio": 0.398,
+      "bbox": [
+        2,
+        2,
+        37,
+        37
+      ],
+      "aspect": 1
+    },
+    {
+      "cls": "bosses",
+      "key": "trench",
+      "name": "裂谷之喉",
+      "inkPx": 452,
+      "inkRatio": 0.282,
+      "bbox": [
+        2,
+        7,
+        37,
+        32
+      ],
+      "aspect": 1.38
+    }
+  ],
+  "sameClassPairwise": {
+    "ships": {
+      "max": {
+        "a": "ram",
+        "b": "icebreaker",
+        "iou": 0.694
+      },
+      "pairs": [
+        {
+          "a": "sail",
+          "b": "ram",
+          "iou": 0.42
+        },
+        {
+          "a": "sail",
+          "b": "lantern",
+          "iou": 0.117
+        },
+        {
+          "a": "sail",
+          "b": "icebreaker",
+          "iou": 0.43
+        },
+        {
+          "a": "sail",
+          "b": "fisher",
+          "iou": 0.421
+        },
+        {
+          "a": "ram",
+          "b": "lantern",
+          "iou": 0.272
+        },
+        {
+          "a": "ram",
+          "b": "icebreaker",
+          "iou": 0.694
+        },
+        {
+          "a": "ram",
+          "b": "fisher",
+          "iou": 0.481
+        },
+        {
+          "a": "lantern",
+          "b": "icebreaker",
+          "iou": 0.303
+        },
+        {
+          "a": "lantern",
+          "b": "fisher",
+          "iou": 0.273
+        },
+        {
+          "a": "icebreaker",
+          "b": "fisher",
+          "iou": 0.588
+        }
+      ]
+    },
+    "bosses": {
+      "max": {
+        "a": "reef",
+        "b": "graveyard",
+        "iou": 0.445
+      },
+      "pairs": [
+        {
+          "a": "reef",
+          "b": "ice",
+          "iou": 0.262
+        },
+        {
+          "a": "reef",
+          "b": "village",
+          "iou": 0.362
+        },
+        {
+          "a": "reef",
+          "b": "graveyard",
+          "iou": 0.445
+        },
+        {
+          "a": "reef",
+          "b": "trench",
+          "iou": 0.265
+        },
+        {
+          "a": "ice",
+          "b": "village",
+          "iou": 0.139
+        },
+        {
+          "a": "ice",
+          "b": "graveyard",
+          "iou": 0.25
+        },
+        {
+          "a": "ice",
+          "b": "trench",
+          "iou": 0.221
+        },
+        {
+          "a": "village",
+          "b": "graveyard",
+          "iou": 0.425
+        },
+        {
+          "a": "village",
+          "b": "trench",
+          "iou": 0.247
+        },
+        {
+          "a": "graveyard",
+          "b": "trench",
+          "iou": 0.389
+        }
+      ]
+    }
+  },
+  "crossClassMax": {
+    "a": "icebreaker",
+    "b": "graveyard",
+    "iou": 0.575
+  },
+  "pass": {
+    "shipPairMaxOk": true,
+    "bossPairMaxOk": true,
+    "crossMaxOk": true
+  }
+}

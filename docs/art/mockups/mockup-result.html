@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P18-E1 Mockup · 结算页</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body data-page="result">
+<div id="toolbar"></div>
+<div class="stage-wrap">
+  <div class="stage" id="stage" data-vp="1280">
+    <div class="result-scene">
+      <canvas id="scene"></canvas>
+      <div class="result-veil"></div>
+    </div>
+    <div class="result-wrap">
+      <div class="result-left">
+        <div>
+          <div class="kicker">航行日志 · 第 03 次启航 · 珊瑚礁湖</div>
+          <h1 class="result-title"><em>折戟</em> · 珊瑚礁湖</h1>
+          <p class="result-sub">撑到 02:48，撤离前 12 秒，珊瑚礁母的一轮礁刺扫空了船体。</p>
+        </div>
+        <div>
+          <div class="score-row">
+            <div class="score-num">2,480</div>
+            <div class="score-meta">本局渔获<br>历史最佳 <b>3,120</b></div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="k">存活</div><div class="v">02:48</div></div>
+          <div class="stat"><div class="k">击杀</div><div class="v">128</div></div>
+          <div class="stat"><div class="k">图鉴新收录</div><div class="v">1</div></div>
+        </div>
+        <div class="panel panel-raised result-block">
+          <div class="blk-head">
+            <span class="blk-kicker">本局构筑</span>
+            <span class="tag active">差 1 张 → 连环炮阵</span>
+          </div>
+          <div class="build-row">
+            <span class="build-chip"><span class="glyph">炮</span>舷侧火炮 <b>Lv.2</b></span>
+            <span class="build-chip"><span class="glyph">帆</span>风帆 <b>Lv.1</b></span>
+            <span class="build-chip"><span class="glyph">弩</span>船首弩 <b>Lv.4</b></span>
+            <span class="build-chip"><span class="glyph">豚</span>海豚伙伴 <b>Lv.2</b></span>
+            <span class="build-chip"><span class="glyph">罗</span>罗盘 <b>Lv.2</b></span>
+          </div>
+          <p style="margin-top:8px;color:var(--c-ivory300)">主炮与风帆已到火候：再拿到一张舷侧火炮，就能进化成「连环炮阵」。</p>
+        </div>
+      </div>
+
+      <div class="result-right">
+        <div class="panel result-block">
+          <div class="blk-head">
+            <span class="blk-kicker">CAUSE OF WRECK</span>
+            <span class="tag danger">可预警</span>
+          </div>
+          <div class="cause-line">
+            <span class="who">珊瑚礁母 · 扇形礁刺</span>
+          </div>
+          <p>红扇面亮起后，你仍贴着扇面内缘；礁刺扫过时船体被连续命中。</p>
+          <div class="counter"><b>反制：</b>扇面亮起先横切出圈；等它力竭露出核心，再贴近输出。</div>
+        </div>
+
+        <div class="panel result-block next-goal">
+          <div class="blk-head">
+            <span class="blk-kicker">NEXT GOAL</span>
+            <span class="tag active">下一个目标</span>
+          </div>
+          <div class="goal-title">
+            <span>完成珊瑚礁湖初次测绘</span>
+            <span style="font-family:var(--font-numeric);color:var(--c-amber300)">0 / 1</span>
+          </div>
+          <div class="goal-sub">首通解锁船型图纸「破冰号」，并在海图上定位冰裂海峡。</div>
+          <div class="goal-prog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn primary lg" id="retryBtn" type="button">再闯一潮</button>
+          <button class="btn" id="mapBtn" type="button">返回海图</button>
+        </div>
+      </div>
+      <div class="result-foot">
+        <span>样例数据 · HTML 原型</span>
+        <span>死因 / 反制 / 下一目标同屏 · 1 次点击重开</span>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+<script src="mockup-ui.js"></script>
+<script src="scene.js"></script>
+<script>
+(() => {
+  const scene = P18Scene.initScene(document.getElementById('scene'), { biome: 'reef', frozen: true, dim: 0.28 });
+  scene.freezeAt(168000);
+  const toast = document.getElementById('toast');
+  let timer = 0;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove('show'), 1700);
+  }
+  document.getElementById('retryBtn').addEventListener('click', () => showToast('再闯一潮 · 原型演示'));
+  document.getElementById('mapBtn').addEventListener('click', () => showToast('返回海图 · 原型演示'));
+})();
+</script>
+</body>
+</html>

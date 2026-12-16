@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P18-E1 Mockup · 升级面板</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body data-page="levelup">
+<div id="toolbar"></div>
+<div class="stage-wrap">
+  <div class="stage" id="stage" data-vp="1280">
+    <canvas class="bf-canvas" id="scene"></canvas>
+    <div class="scrim"></div>
+    <div class="modal-wrap">
+      <div class="panel upgrade-panel" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+        <div class="upgrade-head">
+          <div>
+            <div class="kicker">LEVEL UP · 潮水上涌 · 第 5 级</div>
+            <h2 id="upTitle">一次停表，挑两张</h2>
+            <div class="sub">同一面板完成本级两次选择，选完直接回到海上。</div>
+          </div>
+          <div class="steps">
+            <span class="tag ghost">时间暂停 02:48</span>
+            <span class="step-pip on" id="pip1"></span>
+            <span class="step-pip" id="pip2"></span>
+            <span class="step-text" id="stepText">已选 0/2</span>
+          </div>
+        </div>
+
+        <div class="cards" id="cards">
+          <button class="card" type="button" data-card="broadside">
+            <span class="pick-mark" data-mark>1</span>
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 44 44">
+                <rect x="6" y="18" width="26" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M32 23 H40 M10 28 V35 M28 28 V35" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="10" cy="36" r="3" fill="currentColor"/><circle cx="28" cy="36" r="3" fill="currentColor"/>
+                <path d="M12 14 L16 18 M22 12 L22 18 M32 12 L28 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+              </svg>
+            </span>
+            <span class="card-body">
+              <span class="card-title-row">
+                <span class="card-name">舷侧火炮</span>
+                <span class="card-level">Lv.2 <b>→ 3</b></span>
+              </span>
+              <span class="card-tags"><span class="tag active">武器</span><span class="tag ghost">炮击</span></span>
+              <span class="card-rule">每舷多射出一发炮弹，扫过的海面更宽。</span>
+              <span class="card-evo">
+                <span class="arrow">进化线 →</span><span class="evo-name">连环炮阵</span>
+                <span>舷炮 <span class="pips"><i class="pip on"></i><i class="pip on"></i><i class="pip"></i></span></span>
+                <span>· 风帆 <span class="pips"><i class="pip on"></i></span></span>
+                <span class="tag active">选中后可就绪</span>
+              </span>
+            </span>
+          </button>
+
+          <button class="card" type="button" data-card="dolphin">
+            <span class="pick-mark" data-mark>2</span>
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 44 44">
+                <path d="M7 24 C13 13 26 10 35 15 C39 17 40 20 39 22 C34 18 27 18 22 22 C29 24 34 28 36 34 C29 33 24 30 20 26 C15 28 11 30 6 31 C9 28 10 26 7 24 Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="33" cy="17" r="1.6" fill="currentColor"/>
+                <path d="M10 36 C14 38 18 38 22 36" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+              </svg>
+            </span>
+            <span class="card-body">
+              <span class="card-title-row">
+                <span class="card-name">海豚伙伴</span>
+                <span class="card-level">Lv.1 <b>→ 2</b></span>
+              </span>
+              <span class="card-tags"><span class="tag pickup">召唤</span><span class="tag ghost">巡游</span></span>
+              <span class="card-rule">海豚群轮流扑咬最近的鱼，每口更重。</span>
+              <span class="card-evo">
+                <span class="arrow">进化线 →</span><span class="evo-name">鲸群</span>
+                <span>群游本能 <span class="pips"><i class="pip"></i></span></span>
+                <span class="tag ghost">差 1 张</span>
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div class="result-banner" id="banner">已收入船舱：舷侧火炮 Lv.3 + 海豚伙伴 Lv.2（原型演示）</div>
+
+        <div class="upgrade-foot">
+          <div class="note" id="footNote">一次停表内选满 <b>2 张</b>；不会自动替你凑对，也不会在选完后弹第二个面板。</div>
+          <div class="cta">
+            <button class="btn ghost" id="resetBtn" type="button" style="display:none">重选</button>
+            <button class="btn primary" id="confirmBtn" type="button" disabled>再选 1 张</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+<script src="mockup-ui.js"></script>
+<script src="scene.js"></script>
+<script>
+(() => {
+  const scene = P18Scene.initScene(document.getElementById('scene'), { biome: 'reef', frozen: true });
+  scene.freezeAt(168000);
+  const cards = [...document.querySelectorAll('.card')];
+  const confirmBtn = document.getElementById('confirmBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const banner = document.getElementById('banner');
+  const stepText = document.getElementById('stepText');
+  const pips = [document.getElementById('pip1'), document.getElementById('pip2')];
+  const toast = document.getElementById('toast');
+  const footNote = document.getElementById('footNote');
+  let picks = [];
+  let confirmed = false;
+  let toastTimer = 0;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1600);
+  }
+  function render() {
+    cards.forEach((c) => {
+      const idx = picks.indexOf(c.dataset.card);
+      c.classList.toggle('selected', idx >= 0);
+      c.classList.toggle('dimmed', confirmed || (picks.length >= 2 && idx < 0));
+      const mark = c.querySelector('[data-mark]');
+      if (mark) mark.textContent = String(idx + 1);
+      c.disabled = confirmed;
+    });
+    pips.forEach((p, i) => p.classList.toggle('on', i < picks.length));
+    stepText.textContent = confirmed ? '已选 2/2 · 已收下' : `已选 ${picks.length}/2`;
+    confirmBtn.disabled = picks.length < 2 && !confirmed;
+    if (confirmed) {
+      confirmBtn.textContent = '继续航行';
+      confirmBtn.disabled = false;
+      banner.classList.add('show');
+      resetBtn.style.display = '';
+      footNote.innerHTML = '同一面板完成两次选择，未触发第二个面板；点击「继续航行」回到海上。';
+    } else {
+      confirmBtn.textContent = picks.length === 2 ? '收下这两张' : `再选 ${2 - picks.length} 张`;
+      banner.classList.remove('show');
+      resetBtn.style.display = 'none';
+      footNote.innerHTML = '一次停表内选满 <b>2 张</b>；不会自动替你凑对，也不会在选完后弹第二个面板。';
+    }
+  }
+  cards.forEach((c) => c.addEventListener('click', () => {
+    if (confirmed) return;
+    const key = c.dataset.card;
+    const at = picks.indexOf(key);
+    if (at >= 0) picks.splice(at, 1);
+    else if (picks.length < 2) picks.push(key);
+    else showToast('本次升级只收两张');
+    render();
+  }));
+  confirmBtn.addEventListener('click', () => {
+    if (confirmed) { showToast('继续航行（原型演示）'); return; }
+    if (picks.length < 2) return;
+    confirmed = true;
+    render();
+    showToast('已收下两张卡');
+  });
+  resetBtn.addEventListener('click', () => {
+    picks = []; confirmed = false; render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P18-E1 Mockup · 战斗/HUD</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body data-page="battle">
+<div id="toolbar"></div>
+<div class="stage-wrap">
+  <div class="stage" id="stage" data-vp="1280">
+    <canvas class="bf-canvas" id="scene"></canvas>
+    <div class="bf-hud">
+      <div class="bf-topline">
+        <div class="hud-panel hud-ship">
+          <div class="row">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0">
+              <svg class="ship-glyph" viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M16 3 C21 8 23 15 23 21 C23 26 20 29 16 30 C12 29 9 26 9 21 C9 15 11 8 16 3 Z" fill="#EE8238" stroke="#030B0D" stroke-width="2"/>
+                <path d="M17 11 L27 23 L17 25 Z" fill="#F1E7D3" stroke="#030B0D" stroke-width="1.6"/>
+                <path d="M16 5 L13 10 L16 9 L19 10 Z" fill="#F1E7D3"/>
+              </svg>
+              <div class="ship-name">帆船<small>Lv.4</small></div>
+            </div>
+            <div class="hp-num"><b>84</b>/116</div>
+          </div>
+          <div class="bar hp-bar"><i style="width:72%"></i></div>
+          <div class="xp-row">
+            <span class="lv">Lv.4</span>
+            <div class="bar thin xp-bar"><i class="xp" style="width:46%"></i></div>
+          </div>
+        </div>
+
+        <div class="hud-panel hud-timer">
+          <div class="time">02:48</div>
+          <div class="sub">
+            <span class="tag active">收尾</span>
+            <span class="evac">撤离 00:12</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="panel hud-objective">
+            <div class="obj-k">当前目标</div>
+            <div class="obj-v">撑到撤离 · 击杀珊瑚礁母 <em>62%</em></div>
+            <div class="combo"><span>连杀</span><b>18</b><span>渔获 2,480</span></div>
+          </div>
+          <button class="icon-btn" id="pauseBtn" aria-label="暂停">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="3" width="3" height="12" fill="currentColor"/><rect x="11" y="3" width="3" height="12" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-panel boss-hud">
+        <div class="boss-row">
+          <div class="boss-name">珊瑚礁母</div>
+          <div class="boss-meta">
+            <span class="tag ghost only-desktop">环礁的活体</span>
+            <span class="tag danger">阶段 2/3</span>
+            <span class="tick">62%</span>
+          </div>
+        </div>
+        <div class="bar boss-hp"><i style="width:62%"></i></div>
+      </div>
+
+      <div class="build-strip" aria-label="当前构筑">
+        <span class="build-chip"><span class="glyph">炮</span>舷侧火炮 <b>2</b></span>
+        <span class="build-chip"><span class="glyph">帆</span>风帆 <b>1</b></span>
+        <span class="build-chip"><span class="glyph">弩</span>船首弩 <b>4</b></span>
+        <span class="build-chip"><span class="glyph">豚</span>海豚伙伴 <b>2</b></span>
+        <span class="build-chip evo">→ 连环炮阵 · 差 1 张</span>
+      </div>
+
+      <div class="telegraph-chip" role="status" aria-live="polite">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 L15 14 H1 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 5.5 V9.5" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="11.8" r="1" fill="currentColor"/></svg>
+        <span>扇形礁刺 · 红扇面收拢</span>
+        <span class="cd">0.6s</span>
+      </div>
+
+      <div class="bf-bottom">
+        <div class="joystick" id="joystick" role="slider" aria-label="转向摇杆" tabindex="0">
+          <div class="ring"></div>
+          <div class="knob" id="knob"></div>
+          <div class="hint">转向 · 扫射</div>
+        </div>
+        <div class="actions">
+          <button class="action-btn skill cooldown" id="skillBtn" style="--cd:0.78" aria-label="风暴之眼，冷却中">
+            <span class="cd-num">24</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22 M5 5 L7 7 M17 17 L19 19 M19 5 L17 7 M7 17 L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span class="lbl">风暴</span>
+          </button>
+          <button class="action-btn dash" id="dashBtn" aria-label="冲刺">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L13 12 L5 19 Z M12 5 L20 12 L12 19 Z" fill="currentColor" opacity="0.9"/></svg>
+            <span class="lbl">冲刺</span>
+          </button>
+        </div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+</div>
+<script src="mockup-ui.js"></script>
+<script src="scene.js"></script>
+<script>
+(() => {
+  const scene = P18Scene.initScene(document.getElementById('scene'), { biome: 'reef' });
+  const toast = document.getElementById('toast');
+  let toastTimer = 0;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1700);
+  }
+  // 摇杆
+  const joy = document.getElementById('joystick');
+  const knob = document.getElementById('knob');
+  let dragging = false;
+  function setJoy(clientX, clientY) {
+    const r = joy.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const max = r.width * 0.30;
+    let dx = clientX - cx, dy = clientY - cy;
+    const d = Math.hypot(dx, dy) || 1;
+    const k = Math.min(1, d / max);
+    const nx = dx / d * k, ny = dy / d * k;
+    knob.style.transform = `translate(${nx * max}px, ${ny * max}px)`;
+    scene.setMove(nx, ny);
+  }
+  function resetJoy() {
+    dragging = false;
+    knob.style.transform = 'translate(0,0)';
+    scene.setMove(0, 0);
+  }
+  joy.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    joy.setPointerCapture(e.pointerId);
+    setJoy(e.clientX, e.clientY);
+  });
+  joy.addEventListener('pointermove', (e) => { if (dragging) setJoy(e.clientX, e.clientY); });
+  joy.addEventListener('pointerup', resetJoy);
+  joy.addEventListener('pointercancel', resetJoy);
+  joy.addEventListener('keydown', (e) => {
+    const map = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (map[e.key]) { e.preventDefault(); scene.setMove(map[e.key][0], map[e.key][1]); }
+  });
+  joy.addEventListener('keyup', resetJoy);
+
+  const dashBtn = document.getElementById('dashBtn');
+  dashBtn.addEventListener('click', () => {
+    scene.dash();
+    dashBtn.classList.add('pressed');
+    setTimeout(() => dashBtn.classList.remove('pressed'), 240);
+    showToast('冲刺（原型演示）');
+  });
+  const skillBtn = document.getElementById('skillBtn');
+  skillBtn.addEventListener('click', () => {
+    scene.skill();
+    skillBtn.classList.add('pressed');
+    setTimeout(() => skillBtn.classList.remove('pressed'), 240);
+    showToast('风暴之眼 · 冷却中（原型演示）');
+  });
+  document.getElementById('pauseBtn').addEventListener('click', () => showToast('已暂停 · 原型演示'));
+})();
+</script>
+</body>
+</html>

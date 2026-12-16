@@ -1,0 +1,234 @@
+{
+  "pages": {
+    "battle-390x844": {
+      "stage": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "errors": [],
+      "overflow": [],
+      "boxes": {
+        ".hud-ship": {
+          "x": 16,
+          "y": 12,
+          "width": 176,
+          "height": 76
+        },
+        ".hud-timer": {
+          "x": 200.3,
+          "y": 12,
+          "width": 121.5,
+          "height": 60.0
+        },
+        "#pauseBtn": {
+          "x": 330,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        ".boss-hud": {
+          "x": 16,
+          "y": 84,
+          "width": 358,
+          "height": 51
+        },
+        ".telegraph-chip": {
+          "x": 85.7,
+          "y": 346.4,
+          "width": 218.6,
+          "height": 33
+        },
+        "#joystick": {
+          "x": 16,
+          "y": 708,
+          "width": 112,
+          "height": 112
+        },
+        "#dashBtn": {
+          "x": 306,
+          "y": 752,
+          "width": 68,
+          "height": 68
+        },
+        "#skillBtn": {
+          "x": 226,
+          "y": 752,
+          "width": 68,
+          "height": 68
+        }
+      }
+    },
+    "battle-1280x720": {
+      "stage": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "errors": [],
+      "overflow": [],
+      "boxes": {
+        ".hud-ship": {
+          "x": 24,
+          "y": 24,
+          "width": 286,
+          "height": 83
+        },
+        ".hud-timer": {
+          "x": 576.8,
+          "y": 24,
+          "width": 150,
+          "height": 72.4
+        },
+        "#pauseBtn": {
+          "x": 1212,
+          "y": 24,
+          "width": 44,
+          "height": 44
+        },
+        ".boss-hud": {
+          "x": 380,
+          "y": 94,
+          "width": 520,
+          "height": 62
+        },
+        ".telegraph-chip": {
+          "x": 619.6,
+          "y": 325.6,
+          "width": 245.6,
+          "height": 40
+        },
+        "#joystick": {
+          "x": 24,
+          "y": 602,
+          "width": 96,
+          "height": 96
+        },
+        "#dashBtn": {
+          "x": 1200,
+          "y": 642,
+          "width": 56,
+          "height": 56
+        },
+        "#skillBtn": {
+          "x": 1134,
+          "y": 642,
+          "width": 56,
+          "height": 56
+        }
+      }
+    },
+    "levelup-390x844": {
+      "stage": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "errors": [],
+      "overflow": [],
+      "panels": 1,
+      "selected": 2,
+      "confirmDisabledAfter": false,
+      "confirmText": "收下这两张",
+      "banner": "已收入船舱：舷侧火炮 Lv.3 + 海豚伙伴 Lv.2（原型演示）",
+      "cardOverflow": 0
+    },
+    "levelup-1280x720": {
+      "stage": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "errors": [],
+      "overflow": [],
+      "panels": 1,
+      "selected": 2,
+      "confirmDisabledAfter": false,
+      "confirmText": "收下这两张",
+      "banner": "已收入船舱：舷侧火炮 Lv.3 + 海豚伙伴 Lv.2（原型演示）",
+      "cardOverflow": 0
+    },
+    "result-390x844": {
+      "stage": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "errors": [],
+      "overflow": [],
+      "retryH": 52
+    },
+    "result-1280x720": {
+      "stage": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "errors": [],
+      "overflow": [],
+      "retryH": 52
+    },
+    "menu-390x844": {
+      "stage": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "errors": [],
+      "overflow": []
+    },
+    "menu-1280x720": {
+      "stage": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "errors": [],
+      "overflow": []
+    },
+    "silhouettes": {
+      "tiles": 10,
+      "raw40": 10
+    }
+  },
+  "interactions": {
+    "battle-390": {
+      "dashToast": "冲刺（原型演示）",
+      "knobDrag": "translate(24px, -10px)",
+      "knobReset": "translate(0px, 0px)"
+    },
+    "battle-1280": {
+      "dashToast": "冲刺（原型演示）",
+      "knobDrag": "translate(24px, -10px)",
+      "knobReset": "translate(0px, 0px)"
+    },
+    "result-390": {
+      "retryToast": "再闯一潮 · 原型演示"
+    },
+    "result-1280": {
+      "retryToast": "再闯一潮 · 原型演示"
+    },
+    "menu-390": {
+      "startToast": "起锚出海 · 原型演示"
+    },
+    "menu-1280": {
+      "startToast": "起锚出海 · 原型演示"
+    },
+    "battle-cb-low-classes": "stage cb-mode fx-low"
+  },
+  "screenshots": [
+    "levelup-selected-390x844.png",
+    "levelup-selected-1280x720.png",
+    "battle-390x844-cb-low.png",
+    "silhouettes-1280.png"
+  ],
+  "errors": []
+}

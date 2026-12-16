@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P18-E1 Mockup · 主菜单</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body data-page="menu">
+<div id="toolbar"></div>
+<div class="stage-wrap">
+  <div class="stage" id="stage" data-vp="1280">
+    <canvas class="bf-canvas" id="scene"></canvas>
+    <div class="result-veil" style="background:rgba(2,8,9,0.42)"></div>
+    <div class="menu-left">
+      <div class="kicker">DEEP SEA ROGUELIKE · 航海日志 第三章</div>
+      <h1 class="menu-title">怒潮孤帆</h1>
+      <p class="menu-sub">三分钟一潮。暗潮里活着回港，才算赢。<br>转向扫射，把这一潮的构筑带回船坞。</p>
+      <div class="menu-badge-row">
+        <span class="tag active">帆船 · 帆炮流</span>
+        <span class="tag ghost">五海域</span>
+        <span class="tag pickup">图鉴 鱼 9 / Boss 5</span>
+      </div>
+    </div>
+    <div class="panel menu-panel">
+      <div class="mp-head">
+        <span class="k">航行控制</span>
+        <span class="no">NO.01</span>
+      </div>
+      <div class="mp-sub">海图已经摊开。先定船，再起锚。</div>
+      <div class="menu-rows">
+        <button class="menu-row active" id="startBtn" type="button">
+          <span class="n">▶</span>
+          <span class="label">
+            <span style="display:block;font-family:var(--font-display);font-weight:700;font-size:17px">起锚出海</span>
+            <span style="display:block;font-size:11px;color:var(--c-amber300);letter-spacing:0.12em">ENTER THE SEA</span>
+          </span>
+          <span class="chev">›</span>
+        </button>
+        <button class="menu-row" type="button">
+          <span class="n">01</span><span class="label">继续航行</span><span class="meta">当前航次</span><span class="chev">›</span>
+        </button>
+        <button class="menu-row" type="button">
+          <span class="n">02</span><span class="label">船坞 · 选船</span><span class="meta">5 艘船型</span><span class="chev">›</span>
+        </button>
+        <button class="menu-row" type="button">
+          <span class="n">03</span><span class="label">航海图鉴</span><span class="meta">鱼群 · Boss · 遗物</span><span class="chev">›</span>
+        </button>
+        <button class="menu-row" type="button">
+          <span class="n">04</span><span class="label">航行须知与设置</span><span class="meta">音量 · 降震</span><span class="chev">›</span>
+        </button>
+      </div>
+      <div class="menu-foot">
+        <span>今日潮汐 0/3</span><span>最低 1 摇杆 + 2 按钮</span><span>离线可玩</span>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+<script src="mockup-ui.js"></script>
+<script src="scene.js"></script>
+<script>
+(() => {
+  const scene = P18Scene.initScene(document.getElementById('scene'), { biome: 'reef', frozen: true, noBoss: true, dim: 0.18, shipY: { portrait: 0.42, desktop: 0.56 } });
+  scene.freezeAt(52000);
+  const toast = document.getElementById('toast');
+  let timer = 0;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove('show'), 1600);
+  }
+  document.getElementById('startBtn').addEventListener('click', () => showToast('起锚出海 · 原型演示'));
+  document.querySelectorAll('.menu-row:not(#startBtn)').forEach((b) => b.addEventListener('click', () => showToast(b.textContent.trim().replace(/\s+/g, ' ') + ' · 原型演示')));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P18-E1 · 暗潮绘本 × 船长日志 · 原型索引</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body data-page="index">
+<div id="toolbar"></div>
+<div class="gallery">
+  <div class="kicker">P18-E1 · ART DIRECTION PROTOTYPE</div>
+  <h1>暗潮绘本 × 船长日志</h1>
+  <p>3 张必交原型：战斗/HUD、升级面板、结算页；另附任务书 §5 对照的主菜单与 40px 剪影测试单。全部为可运行 HTML，支持 390×844 与 1280×720，令牌来自 <code>p18-tokens.json</code>。</p>
+  <div class="gallery-grid">
+    <a class="panel gallery-card" href="mockup-battle.html?vp=1280">
+      <span class="tag active">01 · 必交</span>
+      <h2>战斗 / HUD</h2>
+      <p>深海墨青背景、暖橙象牙玩家船、珊瑚红危险扇区；1 摇杆 + 2 按钮；厚度 HUD。</p>
+    </a>
+    <a class="panel gallery-card" href="mockup-levelup.html?vp=1280">
+      <span class="tag active">02 · 必交</span>
+      <h2>升级面板</h2>
+      <p>一次停表、同一面板两张选择、进化路径直接写在卡面；无二次弹窗。</p>
+    </a>
+    <a class="panel gallery-card" href="mockup-result.html?vp=1280">
+      <span class="tag active">03 · 必交</span>
+      <h2>结算页</h2>
+      <p>死因、反制提示、下一目标、构筑与「再闯一潮」同屏，1 次点击重开。</p>
+    </a>
+    <a class="panel gallery-card" href="mockup-menu.html?vp=1280">
+      <span class="tag ghost">附 · 任务书对照</span>
+      <h2>主菜单</h2>
+      <p>船长日志面板 + 象牙文字 + 琥珀当前态；不含未实现入口。</p>
+    </a>
+    <a class="panel gallery-card" href="mockup-silhouettes.html">
+      <span class="tag pickup">机检通过</span>
+      <h2>40px 剪影测试单</h2>
+      <p>5 船 × 5 Boss；同类最大 IoU 0.694，跨类最大 0.575，阈值 ≤ 0.78。</p>
+    </a>
+  </div>
+  <div class="gallery-links">
+    <a href="mockup-battle.html?vp=390">战斗/HUD · 390×844</a>
+    <a href="mockup-battle.html?vp=1280">战斗/HUD · 1280×720</a>
+    <a href="mockup-levelup.html?vp=390">升级 · 390×844</a>
+    <a href="mockup-levelup.html?vp=1280">升级 · 1280×720</a>
+    <a href="mockup-result.html?vp=390">结算 · 390×844</a>
+    <a href="mockup-result.html?vp=1280">结算 · 1280×720</a>
+  </div>
+</div>
+<script src="mockup-ui.js"></script>
+</body>
+</html>

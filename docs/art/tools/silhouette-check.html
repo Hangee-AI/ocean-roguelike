@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>P18-E1 40px 剪影机检测量</title>
+<style>
+  body { background: #0A1C1F; color: #F1E7D3; font: 14px/1.5 sans-serif; padding: 24px; }
+  pre { white-space: pre-wrap; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>P18-E1 · 40px 剪影机检测量</h1>
+<div id="mount"></div>
+<pre id="out">computing...</pre>
+<script src="../mockups/silhouette-shapes.js"></script>
+<script>
+(() => {
+  const S = window.SILHOUETTES;
+  const SIZE = 40;
+  const FIT = 36;
+  const MARGIN = 2;
+  const entries = [];
+  for (const cls of ['ships', 'bosses']) {
+    for (const [key, def] of Object.entries(S[cls])) {
+      entries.push({ cls, key, name: def.name, def });
+    }
+  }
+
+  // 先渲染 160px 母版并 trim，再双线性缩到 FIT 内，居中放入 40×40
+  function renderMask(def, px) {
+    const c = document.createElement('canvas');
+    c.width = px; c.height = px;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.clearRect(0, 0, px, px);
+    ctx.fillStyle = '#000';
+    for (const p of def.paths) {
+      const path = new Path2D(p.d);
+      ctx.fill(path, p.rule === 'evenodd' ? 'evenodd' : 'nonzero');
+    }
+    const data = ctx.getImageData(0, 0, px, px).data;
+    let minX = px, minY = px, maxX = -1, maxY = -1, ink = 0;
+    for (let y = 0; y < px; y++) {
+      for (let x = 0; x < px; x++) {
+        const a = data[(y * px + x) * 4 + 3];
+        if (a > 127) {
+          ink++;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    return { canvas: c, minX, minY, maxX, maxY, ink };
+  }
+
+  function mask40(def) {
+    const master = renderMask(def, 160);
+    const bw = master.maxX - master.minX + 1;
+    const bh = master.maxY - master.minY + 1;
+    const scale = FIT / Math.max(bw, bh);
+    const dw = Math.max(1, Math.round(bw * scale));
+    const dh = Math.max(1, Math.round(bh * scale));
+    const c = document.createElement('canvas');
+    c.width = SIZE; c.height = SIZE;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(master.canvas, master.minX, master.minY, bw, bh,
+      Math.round((SIZE - dw) / 2), Math.round((SIZE - dh) / 2), dw, dh);
+    const d = ctx.getImageData(0, 0, SIZE, SIZE).data;
+    const bits = new Uint8Array(SIZE * SIZE);
+    let ink = 0, x0 = SIZE, y0 = SIZE, x1 = -1, y1 = -1;
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        if (d[(y * SIZE + x) * 4 + 3] > 127) {
+          bits[y * SIZE + x] = 1;
+          ink++;
+          if (x < x0) x0 = x; if (x > x1) x1 = x;
+          if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+      }
+    }
+    return { bits, ink, bbox: [x0, y0, x1, y1], aspect: +((x1 - x0 + 1) / (y1 - y0 + 1)).toFixed(2) };
+  }
+
+  function iou(a, b) {
+    let inter = 0, uni = 0;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] || b[i]) uni++;
+      if (a[i] && b[i]) inter++;
+    }
+    return uni ? inter / uni : 0;
+  }
+
+  const results = entries.map((e) => {
+    const m = mask40(e.def);
+    return {
+      cls: e.cls, key: e.key, name: e.name,
+      inkPx: m.ink, inkRatio: +(m.ink / (SIZE * SIZE)).toFixed(3),
+      bbox: m.bbox, aspect: m.aspect, mask: m,
+    };
+  });
+
+  // 仅同类对比（船 vs 船、Boss vs Boss）与跨类最高值
+  function pairStats(list) {
+    let max = { iou: 0 };
+    const pairs = [];
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const v = +iou(list[i].mask.bits, list[j].mask.bits).toFixed(3);
+        pairs.push({ a: list[i].key, b: list[j].key, iou: v });
+        if (v > max.iou) max = pairs[pairs.length - 1];
+      }
+    }
+    return { max, pairs };
+  }
+  const ships = results.filter((r) => r.cls === 'ships');
+  const bosses = results.filter((r) => r.cls === 'bosses');
+  const sp = pairStats(ships), bp = pairStats(bosses);
+  let crossMax = { iou: 0 };
+  for (const a of ships) for (const b of bosses) {
+    const v = +iou(a.mask.bits, b.mask.bits).toFixed(3);
+    if (v > crossMax.iou) crossMax = { a: a.key, b: b.key, iou: v };
+  }
+
+  const out = {
+    method: {
+      canvasPx: 40, fitMaxPx: 36, marginPx: 2, thresholdAlpha: 0.5,
+      sourceMasterPx: 160, orientation: 'bow/face up',
+    },
+    items: results.map(({ mask, ...rest }) => rest),
+    sameClassPairwise: {
+      ships: sp,
+      bosses: bp,
+    },
+    crossClassMax: crossMax,
+    pass: {
+      shipPairMaxOk: sp.max.iou <= 0.78,
+      bossPairMaxOk: bp.max.iou <= 0.78,
+      crossMaxOk: crossMax.iou <= 0.78,
+    },
+  };
+  document.getElementById('out').textContent = JSON.stringify(out, null, 2);
+  document.title = 'done';
+})();
+</script>
+</body>
+</html>
