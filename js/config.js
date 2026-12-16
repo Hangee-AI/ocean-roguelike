@@ -128,7 +128,7 @@ export const CONFIG = {
     diveTime: 1.5,         // 潜回（露出背鳍）
     speedApproach: 132,
     speedCharge: 360,
-    damage: 12,            // P18-B6：10→12（三段前摇可躲；难度从不可躲全局伤害转回可躲攻击）
+    damage: 16,            // P18-B6R：12→14→15→16（P18-B6 已 10→12；三段前摇 2.2s/0.95s/0.55s 可躲，透明上调）
     hitRadius: 54,
     shake: 16,
     spawnDist: [420, 620],
@@ -275,7 +275,7 @@ export const CONFIG = {
     orb: {
       magnetRadius: 130,   // 进入此范围开始吸附
       earlyMagnetUntil: 40, // A2：前 40 秒磁吸范围加宽，首升级节奏不被散落荧光拉散
-      earlyMagnetBonus: 80, // 130 -> 210（仅前 40 秒，之后恢复原平衡值）
+      earlyMagnetBonus: 40, // P18-B6R：80→40（130 -> 170，仅前 40 秒；回收 A2 前段过宽吸附）
       magnetSpeed: 330,    // 吸附初速
       pickupRadius: 20,    // 真正拾取判定
       life: 26,            // 未拾取存在时间（最后 3 秒闪烁）
@@ -613,7 +613,7 @@ export const CONFIG = {
     dashWindup: 0.28,    // 冲刺前摇：先减速亮预警环，给"贴近后仍有反应时间"
     dashRest: [1.6, 3.2],
     hp: 16,
-    touchDamage: 5,      // P18-B6：4→5（鱼群冲刺前摇 0.36s 可横切躲开）
+    touchDamage: 6,      // P18-B6R：5→6（P18-B6 已 4→5；7 会过冲，回退到 6 保 noitems 59–63）
     // 小怪种类：按压力阶段提高危险种权重（§5.1 怪海是燃料）
     // 路线图 §3：敌人 4 → 9（毒刺鱼 / 爆裂河豚 / 电鳗 / 灯鮟鱇 / 群体鲱鱼）
     kinds: {
@@ -623,9 +623,10 @@ export const CONFIG = {
       // 毒刺鱼：贴身命中后持续掉血，逼玩家不能一直贴脸硬扛
       poison:  { name: '毒刺鱼', w: [0, 8, 10, 11, 11],   radius: 0.86, hp: 0.9, speed: 1.05, dmg: 0.5, xp: 2, poison: { dps: 2.4, time: 3.2 } },
       // 爆裂河豚：靠近后鼓胀引信，炸开范围伤害（可提前拉开）；被鲸歌推开可解除引信（反制点）
-      // P18-B6：爆炸伤害 7→9；2.2s 鼓胀引信与 96px 半径都保留，可走位/鲸歌反制
+      // P18-B6R：爆炸伤害 9→11（P18-B6 已 7→9；试过 12 会使 noitems 58.6% 过冲，回退到 11）
+      // 2.2s 鼓胀引信与 96px 半径都保留，可走位/鲸歌反制
       // 爆炸同时伤鱼 → 可以故意把河豚引进鱼群，是"危险即资源"的玩法钩子
-      puffer:  { name: '爆裂河豚', w: [0, 6, 9, 11, 12],  radius: 1.35, hp: 1.8, speed: 0.72, dmg: 1.6, xp: 3, puff: { range: 205, fuse: 2.2, radius: 96, damage: 9, fishDamage: 11 } },
+      puffer:  { name: '爆裂河豚', w: [0, 6, 9, 11, 12],  radius: 1.35, hp: 1.8, speed: 0.72, dmg: 1.6, xp: 3, puff: { range: 205, fuse: 2.2, radius: 96, damage: 11, fishDamage: 11 } },
       // 电鳗：突进命中后电麻，短时间降极速与转向（高压走位失误惩罚）
       // 反制：引雷桅杆对电鳗 +60%（导电），寒潮/灯塔减速能废掉它的突进
       eel:     { name: '电鳗',   w: [0, 4, 7, 10, 11],    radius: 1.05, hp: 1.3, speed: 1.0,  dmg: 1.1, xp: 3, zap: { shock: 0.9 } },
@@ -746,7 +747,7 @@ export const CONFIG = {
     lightTime: 3,
     lightRadius: 330,
     cloakTime: 6,
-    waveEvery: 20,        // 每 20 秒刷新一波道具（P18-B6：23→20，补偿有道具臂在可躲攻击伤害上调后的续航）
+    waveEvery: 16,        // P18-B6R：20→16（有道具臂续航补偿；无道具臂 maxCarry=0 不拾取，仅回到 89–93）
     waveCount: 3,         // 每波数量（有道具侧续航补偿，无道具侧不受影响）
     maxWaves: 6,          // 一局最多 6 波（组合可玩与供给的折中）
     // 道具组合（§8 扩展）：同一窗口内连续使用两件道具，触发组合效果（不是简单叠加数值）
