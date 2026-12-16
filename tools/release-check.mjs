@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 发布门禁总入口：一条命令跑完可复跑的检查，任一失败即非 0 退出。
-//   npm run release:check          # 语法 + 模拟器重编译 + 文案 + server 测试 + 打包裁剪
+//   npm run release:check          # 语法 + 模拟器重编译 + 文案 + 武器×进化一致性 + server 测试 + 打包裁剪
 //   npm run release:check:ci       # 无 IDE 环境：跳过模拟器，标注“未验证模拟器”
 //   node tools/release-check.mjs --skip-sim
 import { spawnSync } from 'node:child_process';
@@ -29,8 +29,9 @@ const gateArgs = ['tools/build-gate.mjs'];
 if (skipSim) gateArgs.push('--skip-sim');
 runStep(skipSim ? '语法门禁（模拟器跳过）' : '语法 + 模拟器重编译', gateArgs);
 
-// 2. 文案数值门禁
+// 2. 文案数值门禁 + 武器×进化单一数据源门禁（P18-D1）
 runStep('文案数值门禁', ['tools/check_text_values.mjs']);
+runStep('武器×进化一致性门禁', ['tools/check_evo_consistency.mjs', '--quiet']);
 
 // 3. server 测试
 const testDir = join(ROOT, 'server', 'test');

@@ -820,6 +820,114 @@ def test_environment(browser, base, checker):
     ctx.close()
 
 
+def test_evo_data(browser, base, checker):
+    """P18-D1：武器×进化单一数据源、分支互斥/可达、旧档兼容与数据驱动卡池。"""
+    print("\n[3.5] 武器×进化单一数据源（P18-D1）")
+    ctx, page, errs = open_page(browser, base)
+    data = page.evaluate("""async () => {
+      const m = await import('./js/evochain.js');
+      const fields = [];
+      for (const e of m.EVOLUTIONS) {
+        for (const k of ['key', 'id', 'instance', 'weaponLabel', 'passive', 'passiveLabel',
+          'name', 'rule', 'desc', 'acquire', 'synergy', 'lore', 'color']) {
+          if (!e[k]) fields.push(`${m.evoKey(e)}.${k}`);
+        }
+        if (!Array.isArray(e.valueKeys) || !e.valueKeys.length) fields.push(`${m.evoKey(e)}.valueKeys`);
+      }
+      const rule = m.evoRuleText();
+      // 真实表：每个互斥组内每条形态在门槛达成时都能出卡；选定后同组其他分支被互斥拦截
+      const unreachable = [];
+      const notExclusive = [];
+      for (const [gid, list] of Object.entries(m.EVO_GROUPS)) {
+        for (const entry of list) {
+          const need = m.evoNeed(entry);
+          const player = { [entry.instance]: { evolved: false } };
+          const w = { [entry.id]: need.weapon, [entry.passive]: need.passive };
+          const cards = m.evolutionCardChoices(player, w, list);
+          if (!cards.some((c) => c.id === m.evoCardId(entry))) unreachable.push(m.evoKey(entry));
+          const inst = m.applyEvolution(player, entry);
+          if (!inst || inst.evoKey !== m.evoKey(entry) || !inst.evolved) unreachable.push(`apply:${m.evoKey(entry)}`);
+          if (m.evolutionCardChoices(player, w, list).length) notExclusive.push(m.evoKey(entry));
+          for (const sib of list) {
+            if (sib !== entry && m.applyEvolution(player, sib) !== null) notExclusive.push(`${m.evoKey(entry)}>${m.evoKey(sib)}`);
+          }
+        }
+      }
+      // 合成双分支：同一武器/实例两条互斥路径都能出卡，选一条后另一条消失
+      const base = m.EVOLUTIONS[0];
+      const primary = { ...base, key: base.id, branchOf: null, name: '__P__', rule: '__PR__', desc: '__PD__' };
+      const branch = { ...base, key: base.id + 'Alt', branchOf: base.id, passive: 'school', passiveLabel: '群游',
+        name: '__B__', rule: '__BR__', desc: '__BD__', icon: '__BI__' };
+      const need = m.evoNeed(base);
+      const player = { [base.instance]: { evolved: false } };
+      const w = { [base.id]: need.weapon, [base.passive]: need.passive, school: 1 };
+      const both = m.evolutionCardChoices(player, w, [primary, branch]);
+      const inst = m.applyEvolution(player, branch);
+      const after = m.evolutionCardChoices(player, w, [primary, branch]).length;
+      const overwrite = m.applyEvolution(player, primary);
+      // 旧档兼容：只有 evolved=true 无 evoKey 时回落主形态（每个实例只计 1 条）
+      const legacyOk = Object.keys(m.EVOS_BY_INSTANCE).every((instKey) => {
+        const e = m.evolvedEntryOf(instKey, { evolved: true });
+        const p = m.EVO_BY_INSTANCE[instKey];
+        return !!(e && p && m.evoKey(e) === m.evoKey(p));
+      });
+      // 武器卡面数据表：全部可生成，新武器/被动接入只需加数据
+      const badCards = [];
+      for (const id of m.CARD_POOL_ORDER) {
+        const c0 = m.weaponCard(id, 0, false);
+        const c1 = m.weaponCard(id, 1, true);
+        if (!c0 || !c0.title || !c0.desc || !c1 || !c1.desc) badCards.push(id);
+      }
+      return {
+        nEvo: m.EVOLUTIONS.length, nBranchGroups: Object.values(m.EVO_GROUPS).filter((l) => l.length > 1).length,
+        fields, unreachable, notExclusive, ruleHasLv: rule.includes('Lv'),
+        synth: { cards: both.map((c) => c.id), after, evoKey: inst && inst.evoKey, overwrite: overwrite === null },
+        legacyOk, badCards,
+      };
+    }""")
+    checker.eq("D1: 进化表字段完整（规则/卡面/数值/前置/获取/图鉴）", data["fields"], [])
+    checker.eq("D1: 真实表每条进化都能生成卡且互斥", data["unreachable"], [])
+    checker.eq("D1: 选中进化后同组分支被互斥拦截", data["notExclusive"], [])
+    checker.ok("D1: 合成双分支同时可达、选中后另一条消失",
+               data["synth"]["cards"] == ["evolve", "evolveBroadsideAlt"]
+               and data["synth"]["after"] == 0 and data["synth"]["evoKey"] == "broadsideAlt"
+               and data["synth"]["overwrite"] is True, str(data["synth"]))
+    checker.ok("D1: 旧档 evolved=true 回落主形态且计数 1", data["legacyOk"] is True)
+    checker.eq("D1: 武器/被动卡面全部可从数据表生成", data["badCards"], [])
+    checker.ok("D1: 玩法规则句覆盖门槛", data["ruleHasLv"])
+
+    # 实机联动：真实游戏里满足门槛 → 三选一出现进化卡 → 选中应用形态，不走第二份表
+    live = page.evaluate("""() => {
+      window.__R.start('solo');
+      const g = __game;
+      const p = g.players[0];
+      p.weapons.broadside = 3; p.weapons.sail = 1;
+      p.cannon.setLevel(3); p.cannon.evolved = false;
+      if (g.director) g.director.time = 200;
+      window.__R.clearLevelup();
+      g._openChoices(p);
+      const chs = g.levelup.choices || [];
+      const idx = chs.findIndex((c) => c.evolve && c.kind === 'broadside');
+      const found = idx >= 0 ? { title: chs[idx].title, desc: chs[idx].desc, id: chs[idx].id } : null;
+      if (idx >= 0) g._pickChoice(idx);
+      return {
+        found,
+        evolved: !!p.cannon.evolved,
+        evoKey: p.cannon.evoKey || null,
+        names: g._evolveNames(p),
+        count: g._evolvedCount(p),
+      };
+    }""")
+    checker.ok("D1: 实机三选一通过单一数据源给出连环炮阵进化卡",
+               bool(live["found"]) and live["found"]["title"] == "进化 · 连环炮阵"
+               and live["found"]["id"] == "evolve", str(live))
+    checker.ok("D1: 选中进化卡后形态状态与结算名同步",
+               live["evolved"] is True and live["evoKey"] == "broadside"
+               and live["names"] == ["连环炮阵"] and live["count"] == 1, str(live))
+    page_clean(checker, "D1 数据源", page, errs)
+    ctx.close()
+
+
 def run_one_mixed(page, mode, seconds, win, challenge=None):
     """开一局并跑到指定秒数；返回结束快照。"""
     helper = "window.__R"
@@ -982,7 +1090,8 @@ def test_monkey(browser, base, checker):
     checker.ok("Monkey: 点击次数 ≥ 500", click_count >= 500, f"clicks={click_count}")
     checker.ok("Monkey: 主循环仍在跑（未卡死）", page.evaluate("__game.running") is True)
     checker.ok("Monkey: rAF 帧持续增长", f2 > f1, f"{f1} -> {f2}")
-    checker.ok("Monkey: 页面仍可交互", st["scene"] in ("menu", "game", "result"), str(st)[:200])
+    # 世界航次结算后由 WorldGame._toMenu() 合法回到 world；能否操作另由点击用例覆盖。
+    checker.ok("Monkey: 页面仍可交互", st["scene"] in ("menu", "game", "result", "world"), str(st)[:200])
     page_clean(checker, "Monkey", page, errs)
     ctx.close()
 
@@ -1018,7 +1127,7 @@ def test_monkey(browser, base, checker):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,evo,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -1048,6 +1157,8 @@ def main():
                     test_flow_and_bounds(browser, base, checker)
                 if do_all or "env" in only:
                     test_environment(browser, base, checker)
+                if do_all or "evo" in only:
+                    test_evo_data(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:

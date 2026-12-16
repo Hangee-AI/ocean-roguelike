@@ -32,13 +32,14 @@ const game = read('js/game.js');
 const levelup = read('js/levelup.js');
 const hud = read('js/hud.js');
 const onboarding = read('js/onboarding.js'); // 首局引导文案已拆到独立模块，仍需校验数值
+const evochain = read('js/evochain.js'); // P18-D1：武器文案/卡面数据表迁入唯一数据源
 const hudNum = (key) => {
   const m = hud.match(new RegExp(`${key}:\\s*([\\d.]+)`));
   return m ? Number(m[1]) : null;
 };
 const ULT = { maxCd: hudNum('maxCd'), invincible: hudNum('invincible') };
 
-const TEXTS = { menu, game, levelup, hud, onboarding };
+const TEXTS = { menu, game, levelup, hud, onboarding, evo: evochain };
 const checks = [];
 
 // re 命中后取第 1 组数字与 expected 比较；present=true 时只要求文案存在（不做数值比较）
@@ -73,7 +74,7 @@ add('menu', '图鉴·渔网范围', /net: '诱灯范围 \+(\d+)%/, numIn(W.net &
 add('menu', '图鉴·龙骨船体', /draught: '[^']*船体 \+(\d+)'/, numIn(W.draught && W.draught.desc, /\+(\d+)/));
 add('menu', '图鉴·罗盘雷击范围', /compass: '雷击范围 \+(\d+)%/, numIn(W.compass && W.compass.desc, /\+(\d+)%/));
 add('menu', '图鉴·风帆每级航速', /sail: '航速 \+(\d+)%\/级/, pct(W.sail.speedBonus[0]));
-add('menu', '图鉴·引雷描述与代价', /lightning: '[^']*连旁边的水一起导电[^']*鱼一散，它就劈空。/, null, { present: true });
+add('evo', '图鉴·引雷描述与代价', /lightning: '桅顶先亮一下[\s\S]*?连旁边的水一起导电[^']*'[\s\S]*?lightning: '雷只找最近的[\s\S]*?鱼一散，它就劈空。/, null, { present: true });
 
 // ── 大招（hud.js ULTIMATE）──────────────────────────────────────────
 add('menu', '大招冷却', /冷却 (\d+) 秒/, ULT.maxCd);
@@ -89,8 +90,8 @@ add('menu', '撤离时刻', /(\d+):(\d+) 撤离倒计时/, null, { expectedText:
 
 // ── 局内卡片 / 提示（game.js）───────────────────────────────────────
 // 新武器卡改为「航海语汇描述 + 真实机制代价」，不再手写数值；数值由升级卡模板从 config 读取。
-add('game', '船首弩新武器描述', /WEAPON_DESC\.ballista.*WEAPON_COST\.ballista/, null, { present: true });
-add('game', '引雷新武器描述', /WEAPON_DESC\.lightning.*WEAPON_COST\.lightning/, null, { present: true });
+add('evo', '船首弩新武器描述', /ballista: \{[\s\S]*?intro: introText\('ballista'\)/, null, { present: true });
+add('evo', '引雷新武器描述', /lightning: \{[\s\S]*?intro: introText\('lightning'\)/, null, { present: true });
 add('game', '道具说明改为读 config', /function itemTip\(kind\)[\s\S]*?CONFIG\.items/, null, { present: true });
 add('game', '修理包升级卡改为读 config', /立即回复 \$\{Math\.round\(CONFIG\.items\.repair \* 100\)\}%/, null, { present: true });
 

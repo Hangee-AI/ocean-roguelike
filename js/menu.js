@@ -15,9 +15,10 @@ import { regionForBlueprint, WORLD } from './worlddata.js';
 import {
   entryView, progressOf, FISH_ORDER, BOSS_ORDER, MAP_ORDER,
   RETIRED_WEAPONS, RETIRED_WEAPON_ORDER, RETIRED_EVOLUTIONS, WEAPON_LORE_SHORT,
+  WEAPON_ORDER, WEAPON_LORE,
 } from './codexdata.js';
 import { ACHIEVEMENTS } from './achievements.js';
-import { EVOLUTIONS, EVO_BY_WEAPON, evoNeed, evoRuleText } from './evochain.js';
+import { EVOLUTIONS, evoNeed, evoKey, evoRuleText } from './evochain.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
@@ -80,21 +81,8 @@ function _mkCanvas(w, h) {
 }
 
 
-// 图鉴文案：一句航海语汇描述 + 一句真实机制代价，不写数值。
-const CODEX_WEAPON_DESC = {
-  broadside: '两舷炮口贴着浪线张开，鱼群从哪边过，哪边就犁出一道白浪。它只认两舷，船头船尾是空档；鱼贴上来时，炮口转不过来。',
-  lightning: '桅顶先亮一下，雷再落下来；被点名的鱼，连旁边的水一起导电。雷只找最近的，落完要等云再聚；鱼一散，它就劈空。',
-  lantern: '灯不照路，只把饵鱼一层层骗到船边；灯油滴进水里，海面自己烧起来。河豚、电鳗、鮟鱇不买灯的账；灯域之外，火够不着。',
-  dolphin: '海豚不认船，只认最近的鱼；你转舵，它们先一步扑上去。只咬最近的，鱼一多就顾此失彼；离船太远，会被浪叫回来。',
-  whirlpool: '螺号一响，最密的那团鱼底下先塌出一个涡；鱼越挤，涡转得越沉。它先把鱼拧成一团，河豚也一起被拧进来；空放一次，只能等下一阵潮。',
-  charge: '船头压低，整条船像一枚离膛的炮弹；撞开的缺口，就是你逃出去的路。冲出去就收不回；撞进鱼堆，也可能撞进河豚的引信。',
-  tentacle: '幼体趴在船尾，触手先探出去，谁贴得最近，就先挨一鞭。手短，只打船边；抽开的鱼，也可能被抽出你的火圈。',
-  frost: '船周的海水先结出一层薄霜，靠上来的鱼越游越慢，最后连扑上来的那口气都冻住。它冻得死鱼，却杀得慢；只护船周，远处的冷枪它管不着。',
-  mine: '水雷从船尾滑下去，引信亮着，等追兵自己撞上来；炸开时，连海面都跟着塌一下。雷要上膛，贴脸才炸；只布在船尾，鱼从船头来就白等。',
-  beacon: '灯室一转，光柱贴着海面扫过去；照到的鱼先焦，再慢下来。它只扫一条线，转得慢；光柱背后，是它照不到的盲区。',
-  ballista: '船头一沉，重弩贴着浪面钻出去，硬壳在它面前像一层湿纸。只打船头那一条线，转舵就断火；一矢落空，装填白费。',
-  whalesong: '一声鲸歌从船底推出去，鱼群像被一只大手抹开；河豚的引信，也在声浪里灭了。它把鱼推开，也把你的炮线推开；伤害不重，救的是命，不是账。',
-};
+// 图鉴武器文案：由 js/evochain.js 的唯一数据源（WEAPON_LORE）派生，不再手写第二份。
+const CODEX_WEAPON_DESC = Object.fromEntries(WEAPON_ORDER.map((id) => [id, WEAPON_LORE[id]]));
 // 撞角的配置描述与分级表不一致，这里只写机制、不写数字，避免图鉴给出错误承诺。
 // 其余条目保持手写文案，由 tools/check_text_values.mjs 对照 config 校验。
 const CODEX_PASSIVE_DESC = {
@@ -137,8 +125,8 @@ const PASSIVE_SYNERGY = {
 };
 // 进化的状态协同短句：由 js/evochain.js 派生（B2-15 单一数据源）
 export const EVO_SYNERGY = Object.fromEntries(EVOLUTIONS.map((e) => [e.name, e.synergy]));
-// 图鉴进化页的行数据：[武器 id, 配套被动 id, 形态名]，同样只从单一数据源派生
-export const CODEX_EVOLVE = EVOLUTIONS.map((e) => [e.id, e.passive, e.name]);
+// 图鉴进化页的行数据：[武器 id, 配套被动 id, 形态名, 进化唯一键]，从单一数据源派生
+export const CODEX_EVOLVE = EVOLUTIONS.map((e) => [e.id, e.passive, e.name, evoKey(e)]);
 
 const ERR_TEXT = {
   offline: '联机服未连接，请检查网络或点击重新连接',
@@ -4747,14 +4735,14 @@ export class Menu {
       } else if (this.codexTab === 1) rows = Object.keys(CODEX_PASSIVE_DESC).map((id) => ({ id, name: (CONFIG.weapons[id] || {}).name || id, desc: (PASSIVE_SYNERGY[id] ? `[${PASSIVE_SYNERGY[id]}] ` : '') + CODEX_PASSIVE_DESC[id], tag: '' }));
       else if (this.codexTab === 2) rows = Object.keys(CODEX_ITEM_DESC).map((id) => ({ id, name: ({ repair: '修理包', sail: '顺风旗', powder: '超载火药', ghost: '幽灵帆', vortex: '漩涡瓶', horn: '海怪号角', recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷', raft: '救生筏', sonar: '声呐浮标', stasis: '静滞网' })[id] || id, desc: CODEX_ITEM_DESC[id], tag: (ITEM_CAT[id] || ['道具'])[0], tagColor: (ITEM_CAT[id] || [])[1] }));
       else {
-        rows = CODEX_EVOLVE.map(([wId, pId, name]) => {
-          const need = evoNeed(EVO_BY_WEAPON[wId]);
-          const wName = (CONFIG.weapons[wId] || {}).name || wId;
-          const pName = (CONFIG.weapons[pId] || {}).name || pId;
+        rows = EVOLUTIONS.map((e) => {
+          const need = evoNeed(e);
+          const wName = (CONFIG.weapons[e.id] || {}).name || e.id;
+          const pName = (CONFIG.weapons[e.passive] || {}).name || e.passive;
           return {
-            id: `evo_${wId}`,
-            name,
-            desc: `${EVO_SYNERGY[name] ? `[${EVO_SYNERGY[name]}] ` : ''}`
+            id: `evo_${evoKey(e)}`,
+            name: e.name,
+            desc: `${EVO_SYNERGY[e.name] ? `[${EVO_SYNERGY[e.name]}] ` : ''}`
               + (narrow ? `${wName}+${pName}` : `${wName} Lv${need.weapon} + ${pName} Lv${need.passive}`),
             tag: '进化',
           };

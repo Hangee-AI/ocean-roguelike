@@ -4,7 +4,7 @@ import { CONFIG } from './config.js';
 import { FEEL } from './content.js';
 import { theme, themeRadius } from './theme.js';
 import { actionButtons } from './actions.js';
-import { EVOLUTIONS, EVO_PAIRS, EVO_INSTANCES, evoNeed } from './evochain.js';
+import { EVOLUTIONS, EVO_INSTANCES, evoNeed, evoKey } from './evochain.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
@@ -52,7 +52,7 @@ export const ULTIMATE = {
 
 // 进化形态名与配色：由 js/evochain.js 派生（B2-15 单一数据源），key 是武器 id（evolve 事件的 kind）。
 // 文字来自设计文档 §5.2，但只在这一处表里维护，HUD 不再手写第二份。
-export const EVO_INFO = Object.fromEntries(EVOLUTIONS.map((e) => [e.id, { name: e.name, color: e.color }]));
+export const EVO_INFO = Object.fromEntries(EVOLUTIONS.map((e) => [evoKey(e), { name: e.name, color: e.color, rule: e.rule || '' }]));
 
 // 构筑条顺序与缩写（与 config.weapons / levelup 的 12 武器 + 8 被动一致）
 const BUILD_STRIP = [
@@ -68,8 +68,8 @@ const BUILD_STRIP = [
 export const EVO_STATES = EVO_INSTANCES;
 
 // 进化配套被动：由 js/evochain.js 派生（与 levelup.js 的 EVO_CHAIN 同源）。
-// 用于局内「进化就绪」提示，形态名复用 EVO_INFO。
-export const EVO_PARTNER = EVO_PAIRS;
+// key 是进化唯一键（支持同武器多分支）；形态名复用 EVO_INFO。
+export const EVO_PARTNER = Object.fromEntries(EVOLUTIONS.map((e) => [evoKey(e), e.passive]));
 
 // 战斗中心可读性（纯表现层，不改任何平衡数值）：
 // 高密度命中时，同类飘字在短窗口内合并成一个累计数字；称号类文字只闪一次并收进击杀流。
@@ -442,7 +442,7 @@ export class Hud {
     const out = new Set();
     if (!wv) return out;
     for (const entry of EVOLUTIONS) {
-      const info = EVO_INFO[entry.id];
+      const info = EVO_INFO[evoKey(entry)];
       if (!info || this._evoDone.has(`${playerId}:${info.name}`)) continue;
       const need = evoNeed(entry);
       if ((wv[entry.id] | 0) >= need.weapon && (wv[entry.passive] | 0) >= need.passive) {
@@ -462,7 +462,7 @@ export class Hud {
     for (const entry of EVOLUTIONS) {
       const need = evoNeed(entry);
       if ((wv[entry.id] | 0) < need.weapon || (wv[entry.passive] | 0) < need.passive) continue;
-      const info = EVO_INFO[entry.id];
+      const info = EVO_INFO[evoKey(entry)];
       if (!info) continue;
       const key = `${playerId}:${info.name}`;
       if (!this._evoHinted.has(key)) fresh.push({ key, name: info.name });

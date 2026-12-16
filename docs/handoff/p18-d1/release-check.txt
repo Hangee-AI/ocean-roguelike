@@ -1,0 +1,12 @@
+[PASS] 语法门禁（模拟器跳过）
+[PASS] 文案数值门禁
+[PASS] 武器×进化一致性门禁
+[PASS] server 测试
+[FAIL] 打包裁剪门禁
+[FAIL] 发布包混入非运行时文件：.gitignore
+发布包：257 文件 · 3.16 MB（上限 4.00 MB）
+体积构成：.js 2.06MB/100  .png 0.87MB/148  .jpg 0.23MB/3  .json 0.00MB/3  (none) 0.00MB/2
+PACK CHECK: FAIL
+[PASS] 降级/注入断言（5 项）
+
+RELEASE CHECK: FAIL（1/6 失败）

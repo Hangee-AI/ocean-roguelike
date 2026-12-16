@@ -37,8 +37,11 @@ import { Ads } from './ads.js';
 import { Boss } from './boss.js';
 import { BiomeBoss } from './biomeBoss.js';
 import { RunEvents } from './runEvents.js';
-import { MAPS, WEAPON_DESC, WEAPON_COST } from './codexdata.js';
-import { EVOLUTIONS, EVO_BY_WEAPON, EVO_PAIRS, evoNeed, evoDesc, evoCardId, evoIcon } from './evochain.js';
+import { MAPS } from './codexdata.js';
+import {
+  EVOLUTIONS, EVO_BY_WEAPON, EVO_BY_KEY, CARD_POOL_ORDER, weaponCard,
+  evoNeed, evoKey, evolutionCardChoices, applyEvolution, evolvedEntriesOf,
+} from './evochain.js';
 import { Sound } from './audio.js';
 import { Telemetry } from './telemetry.js';
 import { Career } from './career.js';
@@ -1454,158 +1457,13 @@ export class Game {
     }
     const W = CONFIG.weapons;
     const w = p.weapons;
+    // 武器/被动升级卡：卡面文案与数值模板统一来自 js/evochain.js（P18-D1）。
+    // 新武器/新被动只加数据表，不在 game.js 再写一份 if 分支。
     let pool = [];
-    if (w.broadside < W.broadside.maxLevel) {
-      const lv = w.broadside;
-      pool.push({
-        kind: 'broadside', id: 'broadside',
-        title: '舷侧火炮',
-        desc: `每舷 ${W.broadside.shots[lv]} 发 · 伤害 ${W.broadside.damage[lv]}`,
-        level: `Lv${lv} → Lv${lv + 1}`,
-      });
-    }
-    if (w.sail < W.sail.maxLevel) {
-      pool.push({
-        kind: 'sail', id: 'sail',
-        title: '风帆',
-        desc: `极速 +${Math.round(W.sail.speedBonus[w.sail] * 100)}%`,
-        level: `Lv${w.sail} → Lv${w.sail + 1}`,
-      });
-    }
-    // §5.2 武器池扩展：引雷桅杆 / 照明灯笼
-    if (w.lightning < W.lightning.maxLevel) {
-      const lv = w.lightning;
-      pool.push({
-        kind: 'lightning', id: 'lightning',
-        title: w.lightning === 0 ? '获得 引雷桅杆' : '引雷桅杆',
-        desc: w.lightning === 0
-          ? `${WEAPON_DESC.lightning} ${WEAPON_COST.lightning}`
-          : `伤害 ${W.lightning.damage[lv]} · 连锁 +${W.lightning.extra[lv]}`,
-        level: w.lightning === 0 ? '新武器' : `Lv${lv} → Lv${lv + 1}`,
-      });
-    }
-    if (w.lantern < W.lantern.maxLevel) {
-      const lv = w.lantern;
-      pool.push({
-        kind: 'lantern', id: 'lantern',
-        title: w.lantern === 0 ? '获得 照明灯笼' : '照明灯笼',
-        desc: w.lantern === 0
-          ? `${WEAPON_DESC.lantern} ${WEAPON_COST.lantern}`
-          : `诱怪半径 ${W.lantern.radius[lv]}`,
-        level: w.lantern === 0 ? '新武器' : `Lv${lv} → Lv${lv + 1}`,
-      });
-    }
-    // 附录·武器池扩展：召唤流派（海豚伙伴）与区域控制（唤潮螺）
-    if (w.dolphin < W.dolphin.maxLevel) {
-      const lv = w.dolphin;
-      pool.push({
-        kind: 'dolphin', id: 'dolphin',
-        title: w.dolphin === 0 ? '获得 海豚伙伴' : '海豚伙伴',
-        desc: w.dolphin === 0
-          ? `${WEAPON_DESC.dolphin} ${WEAPON_COST.dolphin}`
-          : `海豚 ×${W.dolphin.count[lv]} · 伤害 ${W.dolphin.damage[lv]}`,
-        level: w.dolphin === 0 ? '新武器 · 召唤' : `Lv${lv} → Lv${lv + 1}`,
-      });
-    }
-    if (w.whirlpool < W.whirlpool.maxLevel) {
-      const lv = w.whirlpool;
-      pool.push({
-        kind: 'whirlpool', id: 'whirlpool',
-        title: w.whirlpool === 0 ? '获得 唤潮螺' : '唤潮螺',
-        desc: w.whirlpool === 0
-          ? `${WEAPON_DESC.whirlpool} ${WEAPON_COST.whirlpool}`
-          : `漩涡 ${W.whirlpool.maxPools[lv]} 个 · 伤害 ${W.whirlpool.damage[lv]}`,
-        level: w.whirlpool === 0 ? '新武器 · 控场' : `Lv${lv} → Lv${lv + 1}`,
-      });
-    }
-    if (w.charge < W.charge.maxLevel) {
-      const lv = w.charge;
-      pool.push({
-        kind: 'charge', id: 'charge',
-        title: w.charge === 0 ? '获得 突进冲角' : '突进冲角',
-        desc: w.charge === 0
-          ? `${WEAPON_DESC.charge} ${WEAPON_COST.charge}`
-          : `冲撞伤害 ${W.charge.damage[lv]} · 冷却 ${W.charge.interval[lv]}s`,
-        level: w.charge === 0 ? '新武器 · 冲撞' : `Lv${lv} → Lv${lv + 1}`,
-      });
-    }
-    if (w.tentacle < W.tentacle.maxLevel) {
-      const lv = w.tentacle;
-      pool.push({
-        kind: 'tentacle', id: 'tentacle',
-        title: w.tentacle === 0 ? '获得 章鱼幼体' : '章鱼幼体',
-        desc: w.tentacle === 0
-          ? `${WEAPON_DESC.tentacle} ${WEAPON_COST.tentacle}`
-          : `触手 ×${W.tentacle.count[lv]} · 伤害 ${W.tentacle.damage[lv]}`,
-        level: w.tentacle === 0 ? '新武器 · 召唤' : `Lv${lv} → Lv${lv + 1}`,
-      });
-    }
-    if (w.frost < W.frost.maxLevel) {
-      const lv = w.frost;
-      pool.push({
-        kind: 'frost', id: 'frost',
-        title: w.frost === 0 ? '获得 寒潮领域' : '寒潮领域',
-        desc: w.frost === 0
-          ? `${WEAPON_DESC.frost} ${WEAPON_COST.frost}`
-          : `半径 ${W.frost.radius[lv]} · 伤害 ${W.frost.damage[lv]}`,
-        level: w.frost === 0 ? '新武器 · 风暴' : `Lv${lv} → Lv${lv + 1}`,
-      });
-    }
-    // 路线图 §3：水雷 / 灯塔光束 / 船首弩 / 鲸歌
-    if (w.mine < W.mine.maxLevel) {
-      const lv = w.mine;
-      pool.push({
-        kind: 'mine', id: 'mine',
-        title: w.mine === 0 ? '获得 水雷' : '水雷',
-        desc: w.mine === 0
-          ? `${WEAPON_DESC.mine} ${WEAPON_COST.mine}`
-          : `爆炸 ${W.mine.damage[lv]} · 范围 ${W.mine.radius[lv]}`,
-        level: w.mine === 0 ? '新武器 · 控场' : `Lv${lv} → Lv${lv + 1}`,
-      });
-    }
-    if (w.beacon < W.beacon.maxLevel) {
-      const lv = w.beacon;
-      pool.push({
-        kind: 'beacon', id: 'beacon',
-        title: w.beacon === 0 ? '获得 灯塔光束' : '灯塔光束',
-        desc: w.beacon === 0
-          ? `${WEAPON_DESC.beacon} ${WEAPON_COST.beacon}`
-          : `伤害 ${W.beacon.damage[lv]} · 长度 ${W.beacon.length[lv]}`,
-        level: w.beacon === 0 ? '新武器 · 光束' : `Lv${lv} → Lv${lv + 1}`,
-      });
-    }
-    if (w.ballista < W.ballista.maxLevel) {
-      const lv = w.ballista;
-      pool.push({
-        kind: 'ballista', id: 'ballista',
-        title: w.ballista === 0 ? '获得 船首弩' : '船首弩',
-        desc: w.ballista === 0
-          ? `${WEAPON_DESC.ballista} ${WEAPON_COST.ballista}`
-          : `伤害 ${W.ballista.damage[lv]} · 穿透 ${W.ballista.pierce[lv]}`,
-        level: w.ballista === 0 ? '新武器 · 直射' : `Lv${lv} → Lv${lv + 1}`,
-      });
-    }
-    if (w.whalesong < W.whalesong.maxLevel) {
-      const lv = w.whalesong;
-      pool.push({
-        kind: 'whalesong', id: 'whalesong',
-        title: w.whalesong === 0 ? '获得 鲸歌' : '鲸歌',
-        desc: w.whalesong === 0
-          ? `${WEAPON_DESC.whalesong} ${WEAPON_COST.whalesong}`
-          : `伤害 ${W.whalesong.damage[lv]} · 半径 ${W.whalesong.radius[lv]}`,
-        level: w.whalesong === 0 ? '新武器 · 环击' : `Lv${lv} → Lv${lv + 1}`,
-      });
-    }
-    // 配套被动（进化条件）
-    for (const id of ['compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught']) {
-      if (w[id] < W[id].maxLevel) {
-        pool.push({
-          kind: id, id,
-          title: `${W[id].name}`,
-          desc: W[id].desc,
-          level: `Lv${w[id]} → Lv${w[id] + 1}`,
-        });
-      }
+    for (const id of CARD_POOL_ORDER) {
+      const lv = w[id] | 0;
+      const card = weaponCard(id, lv, lv > 0, W);
+      if (card) pool.push(card);
     }
     pool.push({
       kind: 'repair', id: 'repair',
@@ -1655,7 +1513,7 @@ export class Game {
     // 第三张留随机位（新武器/被动/修理），保留每局差异（§5.3 第一次进化在 1:30 的节拍底座）
     const owned = new Set();
     for (const id of Object.keys(w)) if (w[id] > 0) owned.add(id);
-    for (const [wep, pas] of Object.entries(EVO_PAIRS)) if (owned.has(wep)) owned.add(pas);
+    for (const entry of EVOLUTIONS) if (owned.has(entry.id)) owned.add(entry.passive);
     const shuffle = (arr) => {
       for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(lrand() * (i + 1));
@@ -1760,21 +1618,9 @@ export class Game {
       }
     }
     shuffle(choices);
-    // 进化卡：关系、门槛、卡面文案全部来自 js/evochain.js（B2-15 单一数据源）。
-    // 这里只判断"该玩家实例是否还没进化 + 武器/被动是否到门槛"。
-    const evoChoices = [];
-    for (const entry of EVOLUTIONS) {
-      const inst = p[entry.instance];
-      if (!inst || inst.evolved) continue;
-      const need = evoNeed(entry);
-      if ((w[entry.id] | 0) < need.weapon || (w[entry.passive] | 0) < need.passive) continue;
-      evoChoices.push({
-        kind: entry.id, id: evoCardId(entry), evolve: true, icon: evoIcon(entry),
-        title: `进化 · ${entry.name}`,
-        desc: evoDesc(entry),
-        level: '形态质变',
-      });
-    }
+    // 进化卡：关系、门槛、卡面文案、分支互斥全部来自 js/evochain.js（P18-D1）。
+    // 同武器多条分支共享实例：任一形态选过后 instance.evolved=true，其余分支不再出现。
+    const evoChoices = evolutionCardChoices(p, w);
     // 首次进化的节奏闸门：卡可以"临门"，但进化形态不早于 1:25 降临，守住 ~1:30 爆点
     if (this.director && this.director.time < (FEEL.growth.evoCardGate || 0)) evoChoices.length = 0;
     if (evoChoices.length) {
@@ -1830,58 +1676,28 @@ export class Game {
     const p = this.players[this.levelup.playerId ?? 0] || this.players[0];
     const W = CONFIG.weapons;
     if (ch.evolve) {
-      // 进化卡的 kind 就是武器 id（js/evochain.js 的 id 字段）
+      // 进化卡的 kind 是进化唯一键（js/evochain.js 的 key；旧 12 条等于武器 id）
       this._evolve(p, ch.kind);
-    } else if (ch.id === 'broadside') {
-      p.weapons.broadside++;
-      p.cannon.setLevel(p.weapons.broadside);
-    } else if (ch.id === 'lightning') {
-      p.weapons.lightning++;
-      p.lightning.setLevel(p.weapons.lightning);
-    } else if (ch.id === 'lantern') {
-      p.weapons.lantern++;
-      p.lantern.setLevel(p.weapons.lantern);
-    } else if (ch.id === 'dolphin') {
-      p.weapons.dolphin++;
-      p.dolphin.setLevel(p.weapons.dolphin);
-    } else if (ch.id === 'whirlpool') {
-      p.weapons.whirlpool++;
-      p.whirlpool.setLevel(p.weapons.whirlpool);
-    } else if (ch.id === 'charge') {
-      p.weapons.charge++;
-      p.charge.setLevel(p.weapons.charge);
-    } else if (ch.id === 'frost') {
-      p.weapons.frost++;
-      p.frost.setLevel(p.weapons.frost);
-    } else if (ch.id === 'tentacle') {
-      p.weapons.tentacle++;
-      p.tentacle.setLevel(p.weapons.tentacle);
-    } else if (ch.id === 'mine') {
-      p.weapons.mine++;
-      p.mine.setLevel(p.weapons.mine);
-    } else if (ch.id === 'beacon') {
-      p.weapons.beacon++;
-      p.beacon.setLevel(p.weapons.beacon);
-    } else if (ch.id === 'ballista') {
-      p.weapons.ballista++;
-      p.ballista.setLevel(p.weapons.ballista);
-    } else if (ch.id === 'whalesong') {
-      p.weapons.whalesong++;
-      p.whalesong.setLevel(p.weapons.whalesong);
+    } else if (ch.id === 'repair') {
+      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * 0.3);
     } else if (ch.id === 'sail') {
-      p.weapons.sail++;
+      p.weapons.sail = (p.weapons.sail | 0) + 1;
       p.ship.sailBonus = W.sail.speedBonus[p.weapons.sail - 1];
-    } else if (ch.id === 'compass' || ch.id === 'ram' || ch.id === 'net'
-      || ch.id === 'school' || ch.id === 'tide' || ch.id === 'keel' || ch.id === 'loader') {
-      p.weapons[ch.id]++;
-      this._syncWeaponMods(p);
     } else if (ch.id === 'draught') {
-      p.weapons.draught++;
+      p.weapons.draught = (p.weapons.draught | 0) + 1;
       const add = W.draught.per;
       p.ship.maxHp += add;
       p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + add);
-    } else if (ch.id === 'repair') {
-      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * 0.3);
+    } else if ((CONFIG.buildFocus.passives || []).includes(ch.id)) {
+      p.weapons[ch.id] = (p.weapons[ch.id] | 0) + 1;
+    } else {
+      // 主动武器：实例键来自 js/evochain.js 主进化条目（舷炮实例是 cannon），
+      // 新武器只加数据表与武器类，不再在 game.js 复制一条 ch.id 分支。
+      const lv = (p.weapons[ch.id] | 0) + 1;
+      p.weapons[ch.id] = lv;
+      const entry = EVO_BY_WEAPON[ch.id];
+      const inst = p[entry ? entry.instance : ch.id];
+      if (inst && typeof inst.setLevel === 'function') inst.setLevel(lv);
     }
     this._syncWeaponMods(p);
     this.levelup.close();
@@ -1896,25 +1712,20 @@ export class Game {
     this._pendingLevels = this.players[0].pendingLevels;
   }
 
-  // 统计一名玩家已完成的进化形态数（结算与 HUD 的 ★ 用）
+  // 统计一名玩家已完成的进化形态数（结算与 HUD 的 ★ 用）。
+  // 分支进化按互斥组/实例计数：同一把武器只能选一条，不会因为表里两条而重复计 2。
   _evolvedCount(p) {
-    return EVOLUTIONS.reduce((n, e) => n + (p[e.instance] && p[e.instance].evolved ? 1 : 0), 0);
+    return evolvedEntriesOf(p).length;
   }
 
-  // 进化形态名称（结算页把 ★ 展开成玩家看得懂的名字）
+  // 进化形态名称（结算页把 ★ 展开成玩家看得懂的名字；旧档只有 evolved=true 时回落主形态）
   _evolveNames(p) {
-    return EVOLUTIONS
-      .filter((e) => p[e.instance] && p[e.instance].evolved)
-      .map((e) => e.name);
+    return evolvedEntriesOf(p).map((e) => e.name);
   }
 
-  // 进化路径行：[实例键, 武器 id, 被动 id, 武器门槛, 武器短名, 被动短名, 形态名]
-  // 关系与门槛来自 js/evochain.js；复盘、差一张提示、失败复盘共用这一份。
+  // 进化路径行：直接返回数据表条目 + 现算门槛；复盘、差一张提示、失败复盘共用这一份。
   _evoPathList() {
-    return EVOLUTIONS.map((e) => {
-      const need = evoNeed(e);
-      return [e.instance, e.id, e.passive, need.weapon, e.weaponLabel, e.passiveLabel, e.name];
-    });
+    return EVOLUTIONS.map((entry) => ({ entry, key: evoKey(entry), need: evoNeed(entry) }));
   }
 
   // 卡面稀有度与"进化临门"标记：只影响展示/仪式，不改概率与数值
@@ -1936,12 +1747,13 @@ export class Game {
       else if (isPassive) c.rarity = 'synergy';
       else c.rarity = 'numeric';
       // 差一张进化：这张卡补上武器最后一级，或补上最后一级被动（门槛逐条来自 evochain）
-      for (const [inst, wKey, pKey, wLv] of paths) {
-        if (p[inst] && p[inst].evolved) continue;
-        const needP = evoNeed(EVO_BY_WEAPON[wKey]).passive;
+      for (const { entry, need } of paths) {
+        const inst = p[entry.instance];
+        if (inst && inst.evolved) continue;
+        const wKey = entry.id, pKey = entry.passive;
         const wNow = w[wKey] | 0, pNow = w[pKey] | 0;
-        if (c.id === wKey && wNow === wLv - 1 && pNow >= needP) { c.oneAway = true; oneAway = true; }
-        if (c.id === pKey && pNow === needP - 1 && wNow >= wLv) { c.oneAway = true; oneAway = true; }
+        if (c.id === wKey && wNow === need.weapon - 1 && pNow >= need.passive) { c.oneAway = true; oneAway = true; }
+        if (c.id === pKey && pNow === need.passive - 1 && wNow >= need.weapon) { c.oneAway = true; oneAway = true; }
       }
       if (c.oneAway) c.rarity = 'synergy';
     }
@@ -1954,14 +1766,17 @@ export class Game {
     const paths = this._evoPathList();
     const wv = p.weapons || {};
     let best = null;
-    for (const [inst, wKey, pKey, wLv, wName, pName, evoName] of paths) {
-      if (p[inst] && p[inst].evolved) continue;
-      const needP = evoNeed(EVO_BY_WEAPON[wKey]).passive;
-      const needW = Math.max(0, wLv - (wv[wKey] | 0));
-      const needPLeft = Math.max(0, needP - (wv[pKey] | 0));
+    for (const { entry, need } of paths) {
+      const inst = p[entry.instance];
+      if (inst && inst.evolved) continue;
+      const needW = Math.max(0, need.weapon - (wv[entry.id] | 0));
+      const needPLeft = Math.max(0, need.passive - (wv[entry.passive] | 0));
       const steps = needW + needPLeft;
       if (!best || steps < best.steps) {
-        best = { name: evoName, weapon: wName, passive: pName, needW, needP: needPLeft, steps, ready: steps === 0 };
+        best = {
+          name: entry.name, weapon: entry.weaponLabel, passive: entry.passiveLabel,
+          needW, needP: needPLeft, steps, ready: steps === 0,
+        };
       }
     }
     if (!best) return null;
@@ -2007,23 +1822,24 @@ export class Game {
 
   _evolve(player = this.players[0], kind = 'broadside') {
     const evo = CONFIG.evolution;
+    // kind 是进化唯一键（旧 12 条 = 武器 id；分支进化 = 独立 key）
+    const entry = EVO_BY_KEY[kind] || EVO_BY_WEAPON[kind];
+    if (!entry) return;
+    const inst = player[entry.instance];
+    // 互斥组已被同武器另一形态占用：不重复触发、不覆盖已选分支（兼容旧档只有 evolved=true）
+    if (!inst || inst.evolved) return;
     // 第一次进化时刻：失败结算的“差几秒进化”用它区分“还没进化过”与“已进化过”
     if (this._firstEvoAt == null) this._firstEvoAt = this.director ? this.director.time : 0;
-    this.telemetry.event('run_evolve', { kind, level: player.level });
+    this.telemetry.event('run_evolve', { kind: evoKey(entry), level: player.level });
     // 形态质变：最重一档短震动（设置可关）
     if (this.settings.vibrate) this.platform.vibrate('heavy');
-    // 武器 id → 局内实例键由 js/evochain.js 给出（舷炮实例是 cannon，且只有它有 evolve() 方法）
-    const entry = EVO_BY_WEAPON[kind];
-    const inst = player[entry ? entry.instance : kind];
-    if (inst) {
-      if (typeof inst.evolve === 'function') inst.evolve();
-      else inst.evolved = true;
-    }
+    // 实例键与分支状态由 js/evochain.js 统一应用：evolved + evoKey，再调用武器类 evolve(entry) 钩子
+    applyEvolution(player, entry);
     // 整局高光：更长的慢动作 + 双圈水墙 + 更明显的镜头形变
     const efx = FEEL.evolveFx;
     this.slowmo = Math.max(evo.slowmo || 0, efx.slowmo);
     this.camera.addShake(efx.shake);
-    this.events.push({ type: 'evolve', x: player.ship.x, y: player.ship.y, playerId: player.id, kind });
+    this.events.push({ type: 'evolve', x: player.ship.x, y: player.ship.y, playerId: player.id, kind: evoKey(entry) });
     // 形态质变：水面被顶起、泡沫墙推开、水柱成弧线——用形体表达力量，不再用色光
     this.vfx.shock(player.ship.x, player.ship.y, 190, null, 0.7);
     this.vfx.shock(player.ship.x, player.ship.y, 280, null, 0.95);

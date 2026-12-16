@@ -7,17 +7,21 @@ import { theme, themeRadius } from './theme.js';
 import { MOTION } from './ui.js';
 // 窄卡用图鉴层维护的短句版：长句在 110px 卡宽下会被切成碎行
 import { WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT } from './codexdata.js';
-import { EVOLUTIONS, EVO_BY_WEAPON, evoNeed } from './evochain.js';
+import { EVOLUTIONS, EVO_BY_WEAPON, EVO_BY_KEY, evoNeed, evoKey } from './evochain.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
 
-// 进化协同表：由 js/evochain.js 派生（B2-15 单一数据源），卡片只负责展示。
+// 进化协同表：由 js/evochain.js 派生（B2-15 建立 / P18-D1 支持同武器多分支）。
+// key 是进化唯一键（旧 12 条 = 武器 id；分支用独立 key），卡片只负责展示。
 // 卡片上把「进化线」讲清楚，解决玩家不知道该先点哪张的决策成本（发售路线图 §0 协同提示）。
-export const EVO_CHAIN = Object.fromEntries(EVOLUTIONS.map((e) => [e.id, {
+export const EVO_CHAIN = Object.fromEntries(EVOLUTIONS.map((e) => [evoKey(e), {
+  key: evoKey(e),
+  weaponId: e.id,
   name: e.name,
   withId: e.passive,
   withName: (CONFIG.weapons[e.passive] || {}).name || e.passive,
+  rule: e.rule || '',
 }]));
 
 // 当前构筑摘要用的缩写（与 hud.js 的构筑条一致：同一件武器在两处用同一个字）
@@ -266,9 +270,12 @@ export class LevelUp {
     return { tag: '武 器', bg0: 'rgba(10,30,34,0.96)', bg1: 'rgba(6,14,18,0.97)', band: 'rgba(96,200,196,0.30)', line: 'rgba(127,216,208,0.55)', halo: 'rgba(127,216,208,0.10)', title: '#e6f4f4' };
   }
 
-  // 进化门槛以 js/evochain.js 为准（武器 Lv2 + 配套被动 Lv1；舷炮为 Lv3 + 风帆 Lv1）
-  _need(id) {
-    const entry = EVO_BY_WEAPON[id];
+  // 进化门槛以 js/evochain.js 为准（武器 Lv2 + 配套被动 Lv1；舷炮为 Lv3 + 风帆 Lv1）。
+  // 接受进化 key 或数据表条目；传入武器 id 时取主形态（旧调用兼容）。
+  _need(idOrEntry) {
+    const entry = (idOrEntry && typeof idOrEntry === 'object')
+      ? idOrEntry
+      : (EVO_BY_KEY[idOrEntry] || EVO_BY_WEAPON[idOrEntry]);
     if (!entry) {
       const evo = CONFIG.evolution || {};
       return { w: evo.weaponLv || 2, p: evo.passiveLv || 1 };
@@ -280,40 +287,49 @@ export class LevelUp {
   // 进化协同提示：武器卡显示「离进化还差多少 / 对应被动」，被动卡显示它能推进哪条进化线
   _synergy(ch) {
     if (ch.evolve) {
-      const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind;
+      const entry = EVO_BY_KEY[ch.kind];
+      const baseId = entry ? entry.id : (ch.weaponId || ch.kind);
+      const base = (CONFIG.weapons[baseId] || {}).name || baseId;
       return { text: `由 ${base} 进化 · 形态质变`, ready: true, oneAway: false };
     }
     const w = this.weapons;
     if (!w) return null;
     const id = ch.kind || ch.id;
-    const chain = EVO_CHAIN[id];
-    if (chain) {
+    const chains = EVOLUTIONS.filter((e) => e.id === id);
+    if (chains.length) {
       const max = (CONFIG.weapons[id] || {}).maxLevel || 5;
       const cur = w[id] || 0;
       const next = Math.min(max, cur + 1);
-      const partner = w[chain.withId] || 0;
-      const need = this._need(id);
-      if (cur >= need.w && partner >= need.p) return { text: `可进化 · ${chain.name}`, ready: true, oneAway: false };
-      if (next >= need.w && partner >= need.p) {
-        return { text: `差 1 张 · 进化就绪 · ${chain.name}`, ready: true, oneAway: true };
+      const rows = chains.map((entry) => {
+        const need = this._need(entry);
+        const partner = w[entry.passive] || 0;
+        const withName = (CONFIG.weapons[entry.passive] || {}).name || entry.passive;
+        return { entry, need, partner, withName };
+      });
+      const readyRow = rows.find((r) => cur >= r.need.w && r.partner >= r.need.p);
+      if (readyRow) return { text: `可进化 · ${readyRow.entry.name}`, ready: true, oneAway: false };
+      const nearRow = rows.find((r) => next >= r.need.w && r.partner >= r.need.p);
+      if (nearRow) {
+        return { text: `差 1 张 · 进化就绪 · ${nearRow.entry.name}`, ready: true, oneAway: true };
       }
       // 始终写出目标形态名与图鉴路径：玩家能据此判断这张卡通向什么
-      return {
-        text: `进化路径 · →${chain.name} · ${Math.min(next, need.w)}/${need.w} · ${chain.withName} ${Math.min(partner, need.p)}/${need.p}`,
-        ready: false,
-        oneAway: false,
-      };
+      const desc = rows.map((r) => `→${r.entry.name} · ${Math.min(next, r.need.w)}/${r.need.w} · ${r.withName} ${Math.min(r.partner, r.need.p)}/${r.need.p}`).join(' / ');
+      return { text: `进化路径 · ${desc}`, ready: false, oneAway: false };
     }
-    const partnerIds = Object.keys(EVO_CHAIN).filter((k) => EVO_CHAIN[k].withId === id);
-    if (partnerIds.length) {
+    const partnerEntries = EVOLUTIONS.filter((e) => e.passive === id);
+    if (partnerEntries.length) {
       const max = (CONFIG.weapons[id] || {}).maxLevel || 3;
       const next = Math.min(max, (w[id] || 0) + 1);
       // 优先展示玩家已持有/已就绪的那几条进化线，避免只看到前两条固定名字
-      const ranked = partnerIds.map((k) => {
-        const need = this._need(k);
-        return { k, owned: (w[k] || 0) > 0, ready: (w[k] || 0) >= need.w && next >= need.p };
+      const ranked = partnerEntries.map((entry) => {
+        const need = this._need(entry);
+        return {
+          key: evoKey(entry), name: entry.name,
+          owned: (w[entry.id] || 0) > 0,
+          ready: (w[entry.id] || 0) >= need.w && next >= need.p,
+        };
       }).sort((a, b) => (b.owned - a.owned) || (b.ready - a.ready));
-      const names = ranked.slice(0, 2).map((r) => EVO_CHAIN[r.k].name).join(' / ');
+      const names = ranked.slice(0, 2).map((r) => r.name).join(' / ');
       const more = ranked.length > 2 ? ` 等${ranked.length}条` : '';
       const ready = ranked.some((r) => r.ready);
       return {

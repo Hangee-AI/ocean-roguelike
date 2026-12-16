@@ -3,7 +3,13 @@
 // 数值一律从 CONFIG 现算，另一条线调平衡时图鉴不会漂移。
 import { CONFIG } from './config.js';
 import { BIOME_BOSSES } from './content.js';
-import { EVOLUTIONS as EVO_TABLE, EVO_BY_NAME, EVO_BY_WEAPON, evoNeed } from './evochain.js';
+import {
+  EVOLUTIONS as EVO_TABLE, EVO_BY_NAME, EVO_BY_KEY, evoNeed, evoKey,
+  WEAPON_ORDER, WEAPON_DESC, WEAPON_COST, WEAPON_LORE, WEAPON_LORE_SHORT,
+} from './evochain.js';
+
+// 武器图鉴文案由 js/evochain.js（唯一数据源）维护；这里保留原导出名给既有消费者。
+export { WEAPON_ORDER, WEAPON_DESC, WEAPON_COST, WEAPON_LORE, WEAPON_LORE_SHORT };
 
 const num = (v, d = 0) => (Number.isFinite(v) ? Number(v).toFixed(d) : '—');
 const pct = (v) => `${Math.round((Number(v) || 0) * 100)}%`;
@@ -137,65 +143,8 @@ export const MAPS = {
 };
 
 // ── 主动武器（12）─────────────────────────────────────────────────
-export const WEAPON_ORDER = [
-  'broadside', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge',
-  'frost', 'mine', 'beacon', 'ballista', 'whalesong', 'tentacle',
-];
-
-// 武器文案：一句航海语汇的描述 + 一句真实机制代价，不写数值。
-export const WEAPON_DESC = {
-  broadside: '两舷炮口贴着浪线张开，鱼群从哪边过，哪边就犁出一道白浪。',
-  lightning: '桅顶先亮一下，雷再落下来；被点名的鱼，连旁边的水一起导电。',
-  lantern: '灯不照路，只把饵鱼一层层骗到船边；灯油滴进水里，海面自己烧起来。',
-  dolphin: '海豚不认船，只认最近的鱼；你转舵，它们先一步扑上去。',
-  whirlpool: '螺号一响，最密的那团鱼底下先塌出一个涡；鱼越挤，涡转得越沉。',
-  charge: '船头压低，整条船像一枚离膛的炮弹；撞开的缺口，就是你逃出去的路。',
-  frost: '船周的海水先结出一层薄霜，靠上来的鱼越游越慢，最后连扑上来的那口气都冻住。',
-  mine: '水雷从船尾滑下去，引信亮着，等追兵自己撞上来；炸开时，连海面都跟着塌一下。',
-  beacon: '灯室一转，光柱贴着海面扫过去；照到的鱼先焦，再慢下来。',
-  ballista: '船头一沉，重弩贴着浪面钻出去，硬壳在它面前像一层湿纸。',
-  whalesong: '一声鲸歌从船底推出去，鱼群像被一只大手抹开；河豚的引信，也在声浪里灭了。',
-  tentacle: '幼体趴在船尾，触手先探出去，谁贴得最近，就先挨一鞭。',
-};
-
-export const WEAPON_COST = {
-  broadside: '它只认两舷，船头船尾是空档；鱼贴上来时，炮口转不过来。',
-  lightning: '雷只找最近的，落完要等云再聚；鱼一散，它就劈空。',
-  lantern: '河豚、电鳗、鮟鱇不买灯的账；灯域之外，火够不着。',
-  dolphin: '只咬最近的，鱼一多就顾此失彼；离船太远，会被浪叫回来。',
-  whirlpool: '它先把鱼拧成一团，河豚也一起被拧进来；空放一次，只能等下一阵潮。',
-  charge: '冲出去就收不回；撞进鱼堆，也可能撞进河豚的引信。',
-  frost: '它冻得死鱼，却杀得慢；只护船周，远处的冷枪它管不着。',
-  mine: '雷要上膛，贴脸才炸；只布在船尾，鱼从船头来就白等。',
-  beacon: '它只扫一条线，转得慢；光柱背后，是它照不到的盲区。',
-  ballista: '只打船头那一条线，转舵就断火；一矢落空，装填白费。',
-  whalesong: '它把鱼推开，也把你的炮线推开；伤害不重，救的是命，不是账。',
-  tentacle: '手短，只打船边；抽开的鱼，也可能被抽出你的火圈。',
-};
-
-// 图鉴长文：描述 + 代价；风帆是历史原因混在武器页的被动，单独保留。
-export const WEAPON_LORE = {
-  ...Object.fromEntries(WEAPON_ORDER.map((id) => [id, `${WEAPON_DESC[id]} ${WEAPON_COST[id]}`])),
-  sail: '帆吃满风，船就轻；轻到能从鱼群的缝里滑过去。',
-};
-
-// 三选一窄卡用的短句版：只保留"这件武器做什么"，一行能放完。
-// 宽卡与图鉴仍用上面的长句；渲染层按卡片宽度取用，避免长句被切成碎句。
-export const WEAPON_LORE_SHORT = {
-  broadside: '两舷齐射',
-  sail: '顺风提速',
-  lightning: '引雷点杀',
-  lantern: '诱鱼灼烧',
-  dolphin: '海豚补刀',
-  whirlpool: '最密处聚怪',
-  charge: '突进撞开',
-  tentacle: '触手近防',
-  frost: '船周减速',
-  mine: '船尾布雷',
-  beacon: '光柱扫射',
-  ballista: '船头破甲',
-  whalesong: '推场解引信',
-};
+// WEAPON_ORDER / WEAPON_DESC / WEAPON_COST / WEAPON_LORE / WEAPON_LORE_SHORT
+// 统一在 js/evochain.js 维护，本文件只再导出。
 
 // ── 已退役（不占主收录，只给旧档一个不报错、不空格的去处）──────────
 export const RETIRED_WEAPON_ORDER = ['anchor', 'harpoon', 'thunderhead', 'seagull', 'vortexAnchor'];
@@ -242,11 +191,12 @@ export const PASSIVE_LORE_SHORT = {
   draught: '船体更厚',
 };
 
-// ── 进化（12 条，一把武器一条）──────────────────────────────────────
-// 关系与文案由 js/evochain.js 唯一维护（B2-15）；这里只做图鉴需要的字段投影，
-// 不再存第二份「武器 → 被动 → 形态名」。归档/图鉴继续按 EVOLUTIONS 计数。
+// ── 进化（表内容由 js/evochain.js 唯一维护；支持同武器多分支互斥）──────────
+// 这里只做图鉴需要的字段投影，不再存第二份「武器 → 被动 → 形态名」。
+// 归档/图鉴按 EVOLUTIONS 全量计数（A3/A4 新内容落在数据表即自动进入图鉴）。
 export const EVOLUTIONS = EVO_TABLE.map((e) => ({
-  name: e.name, weapon: e.id, passive: e.passive, lore: e.lore,
+  key: evoKey(e), name: e.name, weapon: e.id, passive: e.passive,
+  rule: e.rule, lore: e.lore,
 }));
 
 // ── 道具（12）───────────────────────────────────────────────────────
@@ -342,7 +292,7 @@ export function itemStats(id) {
 export function evolutionStats(evo) {
   if (!evo) return '';
   // 门槛与名称都从单一数据源取：舷炮的 Lv3/风帆 Lv1 特例也在表里，这里不再判断武器 id
-  const entry = EVO_BY_NAME[evo.name] || EVO_BY_WEAPON[evo.weapon];
+  const entry = EVO_BY_NAME[evo.name] || (evo.key && EVO_BY_KEY[evo.key]);
   if (!entry) return '';
   const need = evoNeed(entry);
   const wn = ((CONFIG.weapons || {})[entry.id] || {}).name || entry.id;
