@@ -1393,8 +1393,17 @@ export class Menu {
       return null;
     }
     if (s) {
+      // 行高被压到 ~20px 时 44px 热区会互相重叠导致点错行；改为行内最近中心判定。
+      let rowHit = null, rowDist = Infinity;
       for (const r of this._settingsRows) {
-        if (hit(r)) {
+        if (x < r.x || x > r.x + r.w) continue;
+        if (y < r.y - 4 || y > r.y + r.h + 4) continue;
+        const d = Math.abs(y - (r.y + r.h / 2));
+        if (d < rowDist) { rowDist = d; rowHit = r; }
+      }
+      if (rowHit) {
+        const r = rowHit;
+        {
           if (r.key === 'legal') { this.showSettings = false; this.showLegal = 'index'; return null; }
           // 重看新手引导：直接打开图鉴「新手」页；不重置已看状态，避免局内提示再次打扰
           if (r.key === 'guide') { this.showSettings = false; this.showCodex = true; this.codexTab = 4; return null; }

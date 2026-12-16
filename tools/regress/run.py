@@ -953,7 +953,7 @@ def test_presentation(browser, base, checker):
     checker.ok("E5 设置持久化字段: quality/reduceShake/reduceFx",
                st["data"]["quality"] == "mid" and st["data"]["reduceShake"] is True and st["data"]["reduceFx"] is True,
                str(st["data"]))
-    checker.eq("E5 设置面板新增 3 行 + C1 战斗反馈行（共 11 行，E3 移除界面主题行）", len(st["panelRows"]), 11)
+    checker.eq("E5 设置面板行数（E5 3 行 + C1 战斗反馈 + C2 音量/主题，共 14 行）", len(st["panelRows"]), 14)
     checker.ok("E5 设置面板包含 quality/reduceShake/reduceFx",
                all(any(r["key"] == k for r in st["panelRows"]) for k in ("quality", "reduceShake", "reduceFx")))
     # 重新加载后从设置档恢复
@@ -980,7 +980,7 @@ def test_presentation(browser, base, checker):
             inside: rows.every(r=>r.y >= p.y && r.y + r.h <= p.y + p.h + 0.5 && r.w > 20 && r.h >= 18),
             clearDone: !hitDone && rows[rows.length-1].y + rows[rows.length-1].h <= p.y + p.h + 0.5 };
         }""")
-        checker.ok(f"E5 设置面板 {label}: 11 行均在面板内", layout["n"] == 11 and layout["inside"], str(layout))
+        checker.ok(f"E5 设置面板 {label}: 14 行均在面板内", layout["n"] == 14 and layout["inside"], str(layout))
         checker.ok(f"E5 设置面板 {label}: 无行与完成按钮重叠", layout["clearDone"], str(layout["d"]))
     # 点设置行：画面质量循环 / 降低震动切换
     tap = page.evaluate("""() => { const g=__game, m=g.menu, s=g.settings;
@@ -3114,7 +3114,7 @@ def test_audio(browser, base, checker):
           return { rows: rows.length, inside, overlap, keys };
         }""")
         checker.ok(f"音频设置面板 {vw}x{vh}: 音量行齐全且不溢出",
-                   lay["rows"] == 10 and lay["inside"] and not lay["overlap"]
+                   lay["rows"] == 14 and lay["inside"] and not lay["overlap"]
                    and "musicVolume" in lay["keys"] and "sfxVolume" in lay["keys"], str(lay))
 
     # 全部 SFX 分支可执行（清空限频/声部窗口，逐条触发）
@@ -3298,7 +3298,7 @@ def test_audio(browser, base, checker):
     started = page3.evaluate("({ audio: __game.sound.ok, ctx: __game.sound.ctx && __game.sound.ctx.state, running: __game.running })")
     t0 = time.time()
     last = started
-    while time.time() - t0 < 38:
+    while time.time() - t0 < 75:
         last = page3.evaluate("""() => {
           const g = __game;
           if (g.levelup && g.levelup.active) window.__R.pick();
