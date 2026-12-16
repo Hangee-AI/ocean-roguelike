@@ -4,12 +4,49 @@ import { CONFIG } from './config.js';
 import { FEEL } from './content.js';
 import { SPACE, TYPE, snap, setFont, fillText, wrapLines, drawParagraph } from './typography.js';
 import { theme, themeRadius } from './theme.js';
-import { MOTION } from './ui.js';
+import { MOTION, E1, drawButton, drawTag } from './ui.js';
 // 窄卡用图鉴层维护的短句版：长句在 110px 卡宽下会被切成碎行
 import { WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT } from './codexdata.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
+
+// 单色图标材质（美术宪法 §5）：按图源+尺寸+颜色缓存，离屏着色一次
+const _ICON_CACHE = new WeakMap();
+function _mkCanvas(w, h) {
+  let c = null;
+  try { if (globalThis.tt && tt.createCanvas) c = tt.createCanvas(); } catch (e) { /* ignore */ }
+  if (!c && typeof document !== 'undefined') c = document.createElement('canvas');
+  if (!c) return null;
+  c.width = Math.max(1, Math.floor(w));
+  c.height = Math.max(1, Math.floor(h));
+  return c;
+}
+function _tintIcon(img, w, h, color) {
+  if (!img) return null;
+  const cw = Math.max(1, Math.round(w)), ch = Math.max(1, Math.round(h));
+  let m = _ICON_CACHE.get(img);
+  if (!m) { m = new Map(); _ICON_CACHE.set(img, m); }
+  const key = `${cw}x${ch}|${color}`;
+  let c = m.get(key);
+  if (c) return c;
+  c = _mkCanvas(cw, ch);
+  if (!c) return null;
+  const g = c.getContext('2d');
+  if (!g) return null;
+  g.clearRect(0, 0, cw, ch);
+  g.drawImage(img, 0, 0, cw, ch);
+  g.globalCompositeOperation = 'source-atop';
+  g.globalAlpha = 0.86;
+  g.fillStyle = color;
+  g.fillRect(0, 0, cw, ch);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+  if (m.size > 48) m.clear();
+  m.set(key, c);
+  return c;
+}
+
 
 // 进化协同表：武器 → 需要的被动与形态名（与 设计文档 §5.2 / config.evolution 对齐）。
 // 卡片上把「进化线」讲清楚，解决玩家不知道该先点哪张的决策成本（发售路线图 §0 协同提示）。
@@ -111,10 +148,10 @@ export class LevelUp {
       const rows = cardN;
       const room = h - SPACE.xs * 2 - headerH - blockGap - rowGap * (rows - 1)
         - bottomGap - this._rerollBtn.h - noticeH;
-      const rowH = Math.max(104, Math.min(132, Math.floor(room / rows)));
+      const rowH = Math.max(100, Math.min(compact ? 118 : 132, Math.floor(room / rows)));
       const block = headerH + blockGap + rowH * rows + rowGap * (rows - 1)
         + bottomGap + this._rerollBtn.h + noticeH;
-      const top = Math.max(SPACE.xs, snap((h - block) / 2));
+      const top = Math.max(16, snap((h - block) / 2));
       const x0 = snap((w - cw) / 2);
       const cardsY = top + headerH + blockGap;
       const slots = {
@@ -338,23 +375,23 @@ export class LevelUp {
     return -1;
   }
 
-  // 卡片分类 → 配色（武器/被动/召唤/进化/补给）
+  // 卡片分类：E1 只给标签与描边层级，不做彩色卡底
   _cat(ch) {
     const passive = ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught'];
     const summon = ['dolphin', 'tentacle'];
     if (ch.evolve) {
-      return { tag: '进 化', bg0: 'rgba(60,44,18,0.97)', bg1: 'rgba(24,16,6,0.98)', band: 'rgba(255,214,120,0.42)', line: 'rgba(255,214,120,0.95)', halo: 'rgba(255,214,120,0.14)', title: '#ffe6ac' };
+      return { tag: '进 化', tone: 'paper', bg: E1.panelHi, band: E1.paperA(0.20), line: E1.paperA(0.82), halo: E1.paperA(0.10), title: E1.paper };
     }
     if (ch.filler || String(ch.id).indexOf('repair') === 0) {
-      return { tag: '补 给', bg0: 'rgba(14,36,28,0.96)', bg1: 'rgba(8,18,14,0.97)', band: 'rgba(120,220,160,0.30)', line: 'rgba(140,224,168,0.55)', halo: 'rgba(140,224,168,0.10)', title: '#dff5e6' };
+      return { tag: '补 给', tone: 'accent', bg: E1.panel, band: E1.accentA(0.10), line: E1.accentA(0.34), halo: E1.accentA(0.06), title: E1.inkSoft };
     }
     if (passive.includes(ch.id)) {
-      return { tag: '被 动', bg0: 'rgba(16,28,38,0.96)', bg1: 'rgba(8,16,22,0.97)', band: 'rgba(130,160,190,0.28)', line: 'rgba(160,190,215,0.5)', halo: 'rgba(160,190,215,0.09)', title: '#e2ecf2' };
+      return { tag: '被 动', tone: 'dim', bg: E1.bg2, band: 'rgba(160,178,170,0.12)', line: E1.lineStrong, halo: 'rgba(160,178,170,0.06)', title: E1.ink };
     }
     if (summon.includes(ch.id)) {
-      return { tag: '召 唤', bg0: 'rgba(30,22,40,0.96)', bg1: 'rgba(14,10,22,0.97)', band: 'rgba(180,150,230,0.30)', line: 'rgba(190,165,235,0.55)', halo: 'rgba(190,165,235,0.10)', title: '#ece4f8' };
+      return { tag: '召 唤', tone: 'accent', bg: E1.panel, band: E1.accentA(0.14), line: E1.accentA(0.48), halo: E1.accentA(0.10), title: E1.bright };
     }
-    return { tag: '武 器', bg0: 'rgba(10,30,34,0.96)', bg1: 'rgba(6,14,18,0.97)', band: 'rgba(96,200,196,0.30)', line: 'rgba(127,216,208,0.55)', halo: 'rgba(127,216,208,0.10)', title: '#e6f4f4' };
+    return { tag: '武 器', tone: 'accent', bg: E1.panel, band: E1.accentA(0.16), line: E1.accentA(0.52), halo: E1.accentA(0.08), title: E1.bright };
   }
 
   // 进化门槛以 config.evolution 为准（武器 Lv2 + 配套被动 Lv1；舷炮为 Lv3 + 风帆 Lv1）
@@ -484,263 +521,175 @@ export class LevelUp {
   }
 
   _drawCard(ctx, c, ch, appear, i, t, fadeMul = 1) {
-    const cat = this._cat(ch);
     const S = this._slots;
     if (S.stacked) {
       this._drawCardStacked(ctx, c, ch, appear, i, t, fadeMul);
       return;
     }
-    const oy = (1 - appear) * 18;
+    const cat = this._cat(ch);
+    const oy = (1 - appear) * 12;
     const x = c.x, y = c.y + oy, cw = c.w, chh = c.h;
     const cx = x + cw / 2;
     ctx.save();
     ctx.globalAlpha = appear * fadeMul;
-    // 卡底
-    const g = ctx.createLinearGradient(0, y, 0, y + chh);
-    g.addColorStop(0, cat.bg0);
-    g.addColorStop(1, cat.bg1);
-    this._round(ctx, x, y, cw, chh, 12);
-    ctx.fillStyle = g;
+    // 扁卡底：实底 + 1px 暗边 + 偏移 2px 暗底，无渐变/发光
+    this._round(ctx, x, y + 2, cw, chh, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.46)';
     ctx.fill();
-    // 进化卡：外发光
-    if (ch.evolve) {
-      ctx.save();
-      ctx.globalAlpha = appear * fadeMul * (0.14 + 0.06 * Math.sin(t * 3));
-      ctx.strokeStyle = cat.line;
-      ctx.lineWidth = 12;
-      this._round(ctx, x, y, cw, chh, 12);
-      ctx.stroke();
-      ctx.restore();
-    }
-    ctx.strokeStyle = cat.line;
-    ctx.lineWidth = ch.evolve ? 2 : 1.2;
-    this._round(ctx, x, y, cw, chh, 12);
-    ctx.stroke();
-
+    this._round(ctx, x, y, cw, chh, 2);
+    ctx.fillStyle = cat.bg;
+    ctx.fill();
+    ctx.fillStyle = 'rgba(143,196,176,0.18)';
+    ctx.fillRect(x + 2, y + 0.5, cw - 4, 1);
     // 顶部分类色带
     ctx.save();
-    this._round(ctx, x, y, cw, chh, 12);
+    this._round(ctx, x, y, cw, chh, 2);
     ctx.clip();
     ctx.fillStyle = cat.band;
     ctx.fillRect(x, y, cw, S.band);
     ctx.restore();
+    this._round(ctx, x + 0.5, y + 0.5, cw - 1, chh - 1, 2);
+    ctx.strokeStyle = cat.line;
+    ctx.lineWidth = ch.evolve ? 1.5 : 1;
+    ctx.stroke();
+
     const bandBase = y + S.band / 2 + 3;
-    fillText(ctx, cat.tag, cx, bandBase, { size: TYPE.tiny, weight: 'bold', color: 'rgba(8,16,20,0.92)', align: 'center' });
-    // 稀有度角标（右上）：让"这张卡值不值得拿"一眼可读
+    fillText(ctx, cat.tag, x + S.padX, bandBase, { size: TYPE.tiny, weight: 'bold', color: cat.title });
+    // 稀有度角标（右上）
     const rar = this._rarity(ch);
     const syn0 = this._synergy(ch);
-    fillText(ctx, rar.label, x + cw - 10, bandBase, { size: TYPE.caption, weight: 'bold', color: rar.color, align: 'right' });
-    // 进化临门：只留一圈低频呼吸边框；"差 1 张"由下方协同条统一说明，不再角落重复一次
+    const rarTone = rar.label === '传说' ? E1.paper : rar.label === '普通' ? E1.dim : E1.accentHi;
+    fillText(ctx, rar.label, x + cw - S.padX, bandBase, { size: TYPE.caption, weight: 'bold', color: rarTone, align: 'right' });
+    // 进化临门：只剩一圈不抢眼的旧纸铜细边
     if (syn0 && syn0.oneAway) {
-      ctx.save();
-      ctx.globalAlpha = appear * fadeMul * (0.3 + 0.18 * Math.sin(t * 3.2));
-      ctx.strokeStyle = 'rgba(142,232,224,0.95)';
-      ctx.lineWidth = 1.6;
-      this._round(ctx, x + 1, y + 1, cw - 2, chh - 2, 11);
+      ctx.strokeStyle = E1.paperA(0.72);
+      ctx.lineWidth = 1.2;
+      this._round(ctx, x + 2, y + 2, cw - 4, chh - 4, 2);
       ctx.stroke();
-      ctx.restore();
     }
 
-    // 图标 + 光晕（整数基线，避免小号描述文字在 .5 像素上出现重影）
+    // 图标：单色剪影 + 极简圆环（不使用彩色稀有度画框）
     const iy = snap(y + S.iconY);
-    if (ch.evolve) {
-      // 进化卡：图标背后缓慢旋转的金色放射线（定格感）
-      ctx.save();
-      ctx.translate(cx, iy);
-      ctx.rotate(t * 0.5);
-      ctx.globalAlpha = appear * fadeMul * 0.42;
-      ctx.strokeStyle = '#ffd98e';
-      ctx.lineWidth = 1.2;
-      for (let r = 0; r < 10; r++) {
-        const a = (r / 10) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * S.iconSize * 0.6, Math.sin(a) * S.iconSize * 0.6);
-        ctx.lineTo(Math.cos(a) * S.iconSize * 0.82, Math.sin(a) * S.iconSize * 0.82);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
     ctx.fillStyle = cat.halo;
     ctx.beginPath();
-    ctx.arc(cx, iy, S.iconSize * 0.54, 0, Math.PI * 2);
+    ctx.arc(cx, iy, S.iconSize * 0.56, 0, Math.PI * 2);
     ctx.fill();
-    // 稀有度边框：普通/稀有/史诗/传说，直接叠在图标外圈
-    const rarityImg = {
-      传说: 'rarity_legendary', 史诗: 'rarity_epic', 稀有: 'rarity_rare', 普通: 'rarity_common',
-    }[rar.label];
-    const frame = rarityImg && this.images && this.images.get(rarityImg);
-    if (frame) {
-      // 框再大就会压到标题基线：窄卡图标 40px、标题仅 24px 余量，框收到 1.1x 才不顶字
-      const fs = S.iconSize * (S.tight ? 1.1 : this._compact ? 1.34 : 1.4);
-      ctx.save();
-      ctx.globalAlpha = appear * fadeMul * (rar.label === '普通' ? 0.7 : 0.92);
-      ctx.drawImage(frame, cx - fs / 2, iy - fs / 2, fs, fs);
-      ctx.restore();
-    }
+    ctx.strokeStyle = ch.evolve ? E1.paperA(0.55) : E1.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, iy, S.iconSize * 0.56, 0, Math.PI * 2);
+    ctx.stroke();
     const iconKind = ch.icon || (ch.evolve ? 'evolve' : ch.kind);
-    this._icon(ctx, iconKind, cx, iy, S.iconSize);
-    // 进化承接：右下角叠原武器小徽标，玩家一眼看出从哪件升上来
+    this._icon(ctx, iconKind, cx, iy, S.iconSize, ch.evolve ? E1.paper : E1.inkSoft);
     if (ch.evolve && ch.icon && ch.icon.indexOf('evo_') === 0) {
       this._lineageBadge(ctx, ch.icon.slice(4), cx, iy, S.iconSize, appear);
     }
 
-    // 标题：统一 alphabetic 基线，跨卡水平对齐；「获得」只是状态词，去掉后不再横向压字
     const titleText = this._cardTitle(ch, S.tight);
     fillText(ctx, titleText, cx, y + S.titleY, {
       size: S.tight ? 14 : TYPE.cardTitle, weight: 'bold', color: cat.title, align: 'center', maxW: cw - S.padX * 2,
     });
 
-    // 描述：左对齐 + 续行同左缘；窄卡换短句，正文不低于 11px、行高不低于 15px
     const desc = this._cardDesc(ch, S.shortCopy);
     const descSize = S.tight ? TYPE.small : (this._compact ? TYPE.small : TYPE.body);
-    // wrapLines 不设字体：先按正文字号量宽，否则会沿用标题字号把短句提前折断
     setFont(ctx, descSize);
     const lines = wrapLines(ctx, desc, cw - S.padX * 2, 2);
     drawParagraph(ctx, lines, x + S.padX, y + S.descY, S.descLH, {
       size: descSize,
-      color: 'rgba(176,204,210,0.86)',
+      color: E1.inkSoft,
       maxW: cw - S.padX * 2,
     });
 
-    // 进化协同提示（发售路线图 §0：协同提示）
+    // 进化协同提示
     const syn = this._synergy(ch);
     if (syn) {
       const synText = this._synText(syn, ch, S.tight);
       const py = y + S.synY;
-      ctx.save();
-      ctx.globalAlpha = appear * fadeMul * (syn.ready ? 0.95 : 0.72);
-      ctx.fillStyle = syn.ready ? 'rgba(60,44,18,0.72)' : 'rgba(10,24,30,0.55)';
-      this._round(ctx, x + S.padX, py, cw - S.padX * 2, S.synH, 7);
+      this._round(ctx, x + S.padX, py, cw - S.padX * 2, S.synH, 2);
+      ctx.fillStyle = syn.ready ? E1.paperA(0.10) : E1.bg;
       ctx.fill();
-      if (syn.ready) {
-        ctx.strokeStyle = 'rgba(255,214,120,0.55)';
-        ctx.lineWidth = 1;
-        this._round(ctx, x + S.padX, py, cw - S.padX * 2, S.synH, 7);
-        ctx.stroke();
-      }
+      ctx.strokeStyle = syn.ready ? E1.paperA(0.42) : E1.line;
+      ctx.lineWidth = 1;
+      ctx.stroke();
       fillText(ctx, synText, cx, py + S.synH / 2 + 4, {
         size: 11, weight: syn.ready ? 'bold' : '',
-        color: syn.ready ? '#ffe0a0' : 'rgba(150,205,210,0.85)',
-        align: 'center', maxW: cw - S.padX * 2 - 12,
+        color: syn.ready ? E1.paper : E1.note,
+        align: 'center', maxW: cw - S.padX * 2 - 8,
       });
-      ctx.restore();
     }
 
     // 底部分隔 + 等级
-    ctx.strokeStyle = 'rgba(140,180,190,0.18)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x + S.padX, y + S.dividerY);
-    ctx.lineTo(x + cw - S.padX, y + S.dividerY);
-    ctx.stroke();
+    ctx.fillStyle = E1.line;
+    ctx.fillRect(x + S.padX, y + S.dividerY, cw - S.padX * 2, 1);
     fillText(ctx, ch.level, cx, y + S.levelY, {
       size: TYPE.small, weight: 'bold',
-      color: ch.evolve ? '#ffd98e' : 'rgba(190,214,220,0.82)',
+      color: ch.evolve ? E1.paper : E1.note,
       align: 'center', tabular: true, maxW: cw - S.padX * 2,
     });
     ctx.restore();
   }
 
-  // 竖屏窄机：图标在左、文案在右的三行堆叠卡；
-  // 整张卡都在 onTap 的命中矩形里，点图标/留白/协同条都能选中。
+  // 竖屏窄机：图标在左、文案在右的三行堆叠卡（E1 扁平）
   _drawCardStacked(ctx, c, ch, appear, i, t, fadeMul = 1) {
     const S = this._slots;
     const cat = this._cat(ch);
-    const oy = (1 - appear) * 18;
+    const oy = (1 - appear) * 12;
     const x = c.x, y = c.y + oy, cw = c.w, chh = c.h;
     const padX = S.padX;
     ctx.save();
     ctx.globalAlpha = appear * fadeMul;
-    const g = ctx.createLinearGradient(0, y, 0, y + chh);
-    g.addColorStop(0, cat.bg0);
-    g.addColorStop(1, cat.bg1);
-    this._round(ctx, x, y, cw, chh, 12);
-    ctx.fillStyle = g;
+    this._round(ctx, x, y + 2, cw, chh, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.46)';
     ctx.fill();
-    if (ch.evolve) {
-      ctx.save();
-      ctx.globalAlpha = appear * fadeMul * (0.14 + 0.06 * Math.sin(t * 3));
-      ctx.strokeStyle = cat.line;
-      ctx.lineWidth = 12;
-      this._round(ctx, x, y, cw, chh, 12);
-      ctx.stroke();
-      ctx.restore();
-    }
-    ctx.strokeStyle = cat.line;
-    ctx.lineWidth = ch.evolve ? 2 : 1.2;
-    this._round(ctx, x, y, cw, chh, 12);
-    ctx.stroke();
-
-    // 顶部分类色带：标签靠左、稀有度靠右，中间留白给窄机
+    this._round(ctx, x, y, cw, chh, 2);
+    ctx.fillStyle = cat.bg;
+    ctx.fill();
+    ctx.fillStyle = E1.accent;
+    ctx.fillRect(x + 1, y + Math.min(8, chh * 0.18), 2, chh - Math.min(16, chh * 0.36));
     ctx.save();
-    this._round(ctx, x, y, cw, chh, 12);
+    this._round(ctx, x, y, cw, chh, 2);
     ctx.clip();
     ctx.fillStyle = cat.band;
     ctx.fillRect(x, y, cw, S.band);
     ctx.restore();
+    this._round(ctx, x + 0.5, y + 0.5, cw - 1, chh - 1, 2);
+    ctx.strokeStyle = cat.line;
+    ctx.lineWidth = ch.evolve ? 1.5 : 1;
+    ctx.stroke();
+
     const bandBase = y + S.band / 2 + 3;
-    fillText(ctx, cat.tag, x + padX, bandBase, {
-      size: TYPE.tiny, weight: 'bold', color: 'rgba(8,16,20,0.92)',
-    });
+    fillText(ctx, cat.tag, x + padX, bandBase, { size: TYPE.tiny, weight: 'bold', color: cat.title });
     const rar = this._rarity(ch);
     const syn0 = this._synergy(ch);
-    fillText(ctx, rar.label, x + cw - padX, bandBase, {
-      size: TYPE.caption, weight: 'bold', color: rar.color, align: 'right',
-    });
+    const rarTone = rar.label === '传说' ? E1.paper : rar.label === '普通' ? E1.dim : E1.accentHi;
+    fillText(ctx, rar.label, x + cw - padX, bandBase, { size: TYPE.caption, weight: 'bold', color: rarTone, align: 'right' });
     if (syn0 && syn0.oneAway) {
-      ctx.save();
-      ctx.globalAlpha = appear * fadeMul * (0.3 + 0.18 * Math.sin(t * 3.2));
-      ctx.strokeStyle = 'rgba(142,232,224,0.95)';
-      ctx.lineWidth = 1.6;
-      this._round(ctx, x + 1, y + 1, cw - 2, chh - 2, 11);
+      ctx.strokeStyle = E1.paperA(0.72);
+      ctx.lineWidth = 1.2;
+      this._round(ctx, x + 2, y + 2, cw - 4, chh - 4, 2);
       ctx.stroke();
-      ctx.restore();
     }
 
-    // 左侧图标（含稀有度外框与进化放射线），纵向在色带以下居中
     const iconCX = x + padX + S.iconSize / 2;
     const iconCY = y + S.band + (chh - S.band) / 2;
-    if (ch.evolve) {
-      ctx.save();
-      ctx.translate(iconCX, iconCY);
-      ctx.rotate(t * 0.5);
-      ctx.globalAlpha = appear * fadeMul * 0.42;
-      ctx.strokeStyle = '#ffd98e';
-      ctx.lineWidth = 1.2;
-      for (let r = 0; r < 10; r++) {
-        const a = (r / 10) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * S.iconSize * 0.6, Math.sin(a) * S.iconSize * 0.6);
-        ctx.lineTo(Math.cos(a) * S.iconSize * 0.82, Math.sin(a) * S.iconSize * 0.82);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
     ctx.fillStyle = cat.halo;
     ctx.beginPath();
     ctx.arc(iconCX, iconCY, S.iconSize * 0.54, 0, Math.PI * 2);
     ctx.fill();
-    const rarityImg = {
-      传说: 'rarity_legendary', 史诗: 'rarity_epic', 稀有: 'rarity_rare', 普通: 'rarity_common',
-    }[rar.label];
-    const frame = rarityImg && this.images && this.images.get(rarityImg);
-    if (frame) {
-      const fs = S.iconSize * 1.35;
-      ctx.save();
-      ctx.globalAlpha = appear * fadeMul * (rar.label === '普通' ? 0.7 : 0.92);
-      ctx.drawImage(frame, iconCX - fs / 2, iconCY - fs / 2, fs, fs);
-      ctx.restore();
-    }
+    ctx.strokeStyle = ch.evolve ? E1.paperA(0.55) : E1.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(iconCX, iconCY, S.iconSize * 0.54, 0, Math.PI * 2);
+    ctx.stroke();
     const iconKind = ch.icon || (ch.evolve ? 'evolve' : ch.kind);
-    this._icon(ctx, iconKind, iconCX, iconCY, S.iconSize);
+    this._icon(ctx, iconKind, iconCX, iconCY, S.iconSize, ch.evolve ? E1.paper : E1.inkSoft);
     if (ch.evolve && ch.icon && ch.icon.indexOf('evo_') === 0) {
       this._lineageBadge(ctx, ch.icon.slice(4), iconCX, iconCY, S.iconSize, appear);
     }
 
-    // 右侧文案：标题和等级同一基线，等级先量宽，标题让位
     const tx = x + padX + S.iconSize + S.textGap;
     const textW = x + cw - padX - tx;
-    const levelColor = ch.evolve ? '#ffd98e' : 'rgba(190,214,220,0.82)';
+    const levelColor = ch.evolve ? E1.paper : E1.note;
     fillText(ctx, ch.level, x + cw - padX, y + S.titleY, {
       size: TYPE.small, weight: 'bold', align: 'right', tabular: true, color: levelColor,
     });
@@ -753,28 +702,22 @@ export class LevelUp {
     const desc = this._cardDesc(ch, true);
     setFont(ctx, TYPE.body);
     drawParagraph(ctx, wrapLines(ctx, desc, textW, 2), tx, y + S.descY, S.descLH, {
-      size: TYPE.body, color: 'rgba(176,204,210,0.86)', maxW: textW,
+      size: TYPE.body, color: E1.inkSoft, maxW: textW,
     });
     const syn = this._synergy(ch);
     if (syn) {
       const py = y + S.synY;
-      ctx.save();
-      ctx.globalAlpha = appear * fadeMul * (syn.ready ? 0.95 : 0.72);
-      ctx.fillStyle = syn.ready ? 'rgba(60,44,18,0.72)' : 'rgba(10,24,30,0.55)';
-      this._round(ctx, tx, py, textW, S.synH, 7);
+      this._round(ctx, tx, py, textW, S.synH, 2);
+      ctx.fillStyle = syn.ready ? E1.paperA(0.10) : E1.bg;
       ctx.fill();
-      if (syn.ready) {
-        ctx.strokeStyle = 'rgba(255,214,120,0.55)';
-        ctx.lineWidth = 1;
-        this._round(ctx, tx, py, textW, S.synH, 7);
-        ctx.stroke();
-      }
+      ctx.strokeStyle = syn.ready ? E1.paperA(0.42) : E1.line;
+      ctx.lineWidth = 1;
+      ctx.stroke();
       fillText(ctx, this._synText(syn, ch, true), tx + textW / 2, py + S.synH / 2 + 4, {
         size: 11, weight: syn.ready ? 'bold' : '',
-        color: syn.ready ? '#ffe0a0' : 'rgba(150,205,210,0.85)',
-        align: 'center', maxW: textW - 12,
+        color: syn.ready ? E1.paper : E1.note,
+        align: 'center', maxW: textW - 8,
       });
-      ctx.restore();
     }
     ctx.restore();
   }
@@ -792,15 +735,10 @@ export class LevelUp {
     ctx.globalAlpha = closeK;
     // 暂停态要彻底盖住背后 HUD：单层 scrim 还有 7~10% 透出，窄机会看到被裁的血条/巡逻条。
     // 叠两层等价于 ~99% 不透明，同时保留主题色，不另造一块死黑。
-    ctx.fillStyle = T.scrim;
+    ctx.fillStyle = E1.darkA(0.93);
     ctx.fillRect(0, 0, w, h);
     ctx.fillRect(0, 0, w, h);
-    // 中心提亮，把视线拉到卡片上
-    const bg = ctx.createRadialGradient(w / 2, h * 0.5, 40, w / 2, h * 0.5, Math.max(w, h) * 0.72);
-    bg.addColorStop(0, T.accentA(0.10));
-    bg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
+    // E1 扁平：不叠径向光晕，阅读由卡片自身层级承担
 
     const hd = this._header;
     const titleBase = hd.y + (this._compact ? 32 : 40);
@@ -809,10 +747,10 @@ export class LevelUp {
 
     // 标题块固定在卡片上方：卡片起点 = 标题块底部 + 间距，副标题不会被压住
     fillText(ctx, 'T I D E   G A T E', w / 2, hd.y + (this._compact ? 9 : 10), {
-      size: TYPE.tiny, weight: 'bold', color: T.accentA(0.66), align: 'center',
+      size: TYPE.tiny, weight: 'bold', color: E1.accentA(0.85), align: 'center',
     });
     fillText(ctx, this.playerId === null ? '潮 流 闸 口' : `P${this.playerId + 1} · 潮 流 闸 口`, w / 2, titleBase, {
-      size: TYPE.title, weight: 'bold', color: T.ink, align: 'center',
+      size: TYPE.title, weight: 'bold', color: E1.bright, align: 'center',
     });
     // 槽位满后卡池只剩升级/另一类新卡/补给（game._rollChoices 里过滤），
     // 但玩家看不到这条规则，会以为"新武器怎么不出了"。直接把槽位状态写在副标题上。
@@ -841,7 +779,7 @@ export class LevelUp {
           : `${pickTag} · 武器 ${wShown}/${SL.weapons} · 被动 ${pShown}/${SL.passives}`;
     const subText = this.hint ? `${this.hint} · ${pickTag}` : slotHint;
     fillText(ctx, subText, w / 2, subBase, {
-      size: TYPE.body, color: this.hint ? T.accentA(0.92) : ((wFull || pFull) ? T.accentA(0.82) : T.dim),
+      size: TYPE.body, color: this.hint ? E1.accentHi : ((wFull || pFull) ? E1.accent : E1.note),
       align: 'center', maxW: w - SPACE.xxl * 2,
     });
 
@@ -866,14 +804,14 @@ export class LevelUp {
         bx = snap(bx + lw + SPACE.xs);
         for (const [id, glyph] of shown) {
           const lv = this.weapons[id] | 0;
-          ctx.fillStyle = T.row;
+          ctx.fillStyle = E1.bg2;
           ctx.fillRect(bx, by, chipW, chipH);
-          ctx.strokeStyle = lv >= 5 ? T.accentA(0.5) : 'rgba(127,216,208,0.3)';
+          ctx.strokeStyle = lv >= 5 ? E1.accentA(0.62) : E1.line;
           ctx.lineWidth = 1;
           ctx.strokeRect(bx + 0.5, by + 0.5, chipW - 1, chipH - 1);
           fillText(ctx, `${glyph}${lv}`, bx + chipW / 2, by + 13, {
             size: TYPE.tiny, weight: 'bold', align: 'center', tabular: true, maxW: chipW - 4,
-            color: lv >= 5 ? T.hi : 'rgba(212,236,240,0.92)',
+            color: lv >= 5 ? E1.paper : E1.ink,
           });
           bx += chipW + gapChip;
         }
@@ -893,17 +831,17 @@ export class LevelUp {
         const c = this.cards[i];
         const oy = (1 - appear) * 18;
         ctx.save();
-        ctx.globalAlpha = closeK * 0.66;
-        ctx.fillStyle = 'rgba(6,14,18,0.72)';
-        this._round(ctx, c.x, c.y + oy, c.w, c.h, 12);
+        ctx.globalAlpha = closeK * 0.74;
+        ctx.fillStyle = E1.bg;
+        this._round(ctx, c.x, c.y + oy, c.w, c.h, 2);
         ctx.fill();
         ctx.globalAlpha = closeK;
-        ctx.strokeStyle = '#ffe6ac';
-        ctx.lineWidth = 2;
-        this._round(ctx, c.x, c.y + oy + 1, c.w, c.h - 2, 12);
+        ctx.strokeStyle = E1.paper;
+        ctx.lineWidth = 1.5;
+        this._round(ctx, c.x + 0.5, c.y + oy + 0.5, c.w - 1, c.h - 1, 2);
         ctx.stroke();
         fillText(ctx, '已 选', c.x + c.w / 2, c.y + oy + c.h / 2 + 5, {
-          size: TYPE.subtitle, weight: 'bold', color: '#ffe6ac', align: 'center',
+          size: TYPE.subtitle, weight: 'bold', color: E1.paper, align: 'center',
         });
         ctx.restore();
       }
@@ -913,17 +851,13 @@ export class LevelUp {
         const oy = (1 - appear) * 18;
         ctx.save();
         ctx.globalAlpha = closeK * 0.9;
-        ctx.fillStyle = 'rgba(255,230,172,0.16)';
-        this._round(ctx, c.x, c.y + oy, c.w, c.h, 12);
+        ctx.fillStyle = E1.paperA(0.12);
+        this._round(ctx, c.x, c.y + oy, c.w, c.h, 2);
         ctx.fill();
         ctx.globalAlpha = closeK;
-        ctx.strokeStyle = '#ffe6ac';
-        ctx.lineWidth = 3;
-        this._round(ctx, c.x, c.y + oy, c.w, c.h, 12);
-        ctx.stroke();
-        ctx.globalAlpha = closeK * 0.32;
-        ctx.lineWidth = 8;
-        this._round(ctx, c.x, c.y + oy, c.w, c.h, 12);
+        ctx.strokeStyle = E1.paper;
+        ctx.lineWidth = 2;
+        this._round(ctx, c.x + 0.5, c.y + oy + 0.5, c.w - 1, c.h - 1, 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -941,22 +875,28 @@ export class LevelUp {
       : r.ad ? '重 抽 · 看广告'
       : '重抽 · 广告未配置';
     ctx.save();
-    ctx.fillStyle = usable ? T.panelHi : T.row;
-    this._round(ctx, rb.x, rb.y, rb.w, rb.h, 9);
+    this._round(ctx, rb.x, rb.y + 2, rb.w, rb.h, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
     ctx.fill();
-    ctx.strokeStyle = usable ? T.accentA(0.7) : T.lineA(0.32);
-    ctx.lineWidth = usable ? 1.4 : 1;
-    this._round(ctx, rb.x, rb.y, rb.w, rb.h, 9);
+    this._round(ctx, rb.x, rb.y, rb.w, rb.h, 2);
+    ctx.fillStyle = usable ? E1.panelHi : E1.bg2;
+    ctx.fill();
+    ctx.strokeStyle = usable ? E1.accentA(0.68) : E1.line;
+    ctx.lineWidth = 1;
     ctx.stroke();
+    if (usable) {
+      ctx.fillStyle = E1.accent;
+      ctx.fillRect(rb.x + 1, rb.y + 8, 2, rb.h - 16);
+    }
     fillText(ctx, label, rb.x + rb.w / 2, rb.y + rb.h / 2 + 4, {
-      size: TYPE.label, weight: 'bold', color: usable ? T.ink : T.faint, align: 'center',
+      size: TYPE.label, weight: 'bold', color: usable ? E1.ink : E1.dim, align: 'center', maxW: rb.w - 12,
     });
     ctx.restore();
 
     // 重抽不可用时的点击回执：按钮下方一行暖红小字，1.8s 后自动消失
     if (this.notice) {
       fillText(ctx, this.notice, rb.x + rb.w / 2, rb.y + rb.h + 14, {
-        size: TYPE.tiny, color: T.dangerA(0.92), align: 'center',
+        size: TYPE.tiny, color: E1.danger, align: 'center',
       });
     }
     ctx.restore();
@@ -970,7 +910,7 @@ export class LevelUp {
     ctx.save();
     ctx.globalAlpha = appear * 0.96;
     // 指向主图标的承接箭头
-    ctx.strokeStyle = 'rgba(255,215,140,0.78)';
+    ctx.strokeStyle = E1.paperA(0.78);
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(bx - r - 5.5, by - r * 0.55);
@@ -978,11 +918,11 @@ export class LevelUp {
     ctx.lineTo(bx - r - 5.5, by + r * 0.55);
     ctx.stroke();
     // 原武器徽标
-    ctx.fillStyle = 'rgba(8,18,22,0.94)';
+    ctx.fillStyle = E1.bg;
     ctx.beginPath();
     ctx.arc(bx, by, r + 1.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,215,140,0.92)';
+    ctx.strokeStyle = E1.paperA(0.9);
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(bx, by, r + 1.5, 0, Math.PI * 2);
@@ -996,26 +936,29 @@ export class LevelUp {
     ctx.restore();
   }
 
-  _icon(ctx, kind, x, y, size = 42) {
+  _icon(ctx, kind, x, y, size = 42, color = E1.inkSoft) {
     const img = this.images && this.images.get(kind);
     const s = size;
     if (img) {
+      const sprite = _tintIcon(img, s, s, color);
       ctx.save();
       ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(img, x - s / 2, y - s / 2 - 2, s, s);
+      ctx.globalAlpha = 0.9;
+      if (sprite) ctx.drawImage(sprite, x - s / 2, y - s / 2 - 2, s, s);
+      else ctx.drawImage(img, x - s / 2, y - s / 2 - 2, s, s);
       ctx.restore();
       return;
     }
     // 进化图未就绪：先用原武器图标/矢量兜底，避免卡面出现空光圈
     if (kind.indexOf('evo_') === 0) {
-      this._icon(ctx, kind.slice(4), x, y, size);
+      this._icon(ctx, kind.slice(4), x, y, size, color);
       return;
     }
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(s / 42, s / 42);
-    ctx.strokeStyle = '#cfe6ea';
-    ctx.fillStyle = '#cfe6ea';
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
     ctx.lineWidth = 2.2;
     if (kind === 'broadside') {
       for (let i = -1; i <= 1; i++) {
