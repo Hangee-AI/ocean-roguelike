@@ -1,0 +1,312 @@
+[
+  {
+    "style": "lagoon",
+    "biome": "reef",
+    "events": [
+      {
+        "kind": "tideBell",
+        "biome": "reef",
+        "id": "tideBell/reef",
+        "name": "礁缝里的铜钟",
+        "hint": "停船敲钟，声会招鱼",
+        "options": [
+          "ringOnce",
+          "ringHard",
+          "cutRope"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 0,
+        "scoreAfter": 45,
+        "changed": true
+      },
+      {
+        "kind": "wreckCache",
+        "biome": "reef",
+        "id": "wreckCache/reef",
+        "name": "礁洞里的寄存箱",
+        "hint": "撬礁洞箱，箱底有钩",
+        "options": [
+          "pryOuter",
+          "pryDeep",
+          "backOff"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 45,
+        "scoreAfter": 105,
+        "changed": true
+      },
+      {
+        "kind": "fogLamp",
+        "biome": "reef",
+        "id": "fogLamp/reef",
+        "name": "礁湖里的引鱼灯",
+        "hint": "点灯引鱼，灯灭回头",
+        "options": [
+          "light",
+          "takeWick",
+          "leave"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 105,
+        "scoreAfter": 155,
+        "changed": true
+      }
+    ],
+    "errs": [],
+    "consoleErrs": []
+  },
+  {
+    "style": "strait",
+    "biome": "ice",
+    "events": [
+      {
+        "kind": "tideBell",
+        "biome": "ice",
+        "id": "tideBell/ice",
+        "name": "冰下的吊钟",
+        "hint": "敲冰下钟，薄冰割船",
+        "options": [
+          "ringOnce",
+          "ringHard",
+          "cutRope"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 0,
+        "scoreAfter": 45,
+        "changed": true
+      },
+      {
+        "kind": "wreckCache",
+        "biome": "ice",
+        "id": "wreckCache/ice",
+        "name": "冻在冰里的行李箱",
+        "hint": "凿冰撬箱，冰碴割手",
+        "options": [
+          "pryOuter",
+          "pryDeep",
+          "backOff"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 45,
+        "scoreAfter": 105,
+        "changed": true
+      },
+      {
+        "kind": "fogLamp",
+        "biome": "ice",
+        "id": "fogLamp/ice",
+        "name": "冰缝里的引路灯",
+        "hint": "点灯聚鱼，小心灯灭",
+        "options": [
+          "light",
+          "takeWick",
+          "leave"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 105,
+        "scoreAfter": 155,
+        "changed": true
+      }
+    ],
+    "errs": [],
+    "consoleErrs": []
+  },
+  {
+    "style": "isles",
+    "biome": "village",
+    "events": [
+      {
+        "kind": "tideBell",
+        "biome": "village",
+        "id": "tideBell/village",
+        "name": "栈桥头的避风钟",
+        "hint": "敲避风钟，火星烫船",
+        "options": [
+          "ringOnce",
+          "ringHard",
+          "cutRope"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 0,
+        "scoreAfter": 45,
+        "changed": true
+      },
+      {
+        "kind": "wreckCache",
+        "biome": "village",
+        "id": "wreckCache/village",
+        "name": "塌屋下的渔具箱",
+        "hint": "刨塌屋箱，火星烫手",
+        "options": [
+          "pryOuter",
+          "pryDeep",
+          "backOff"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 45,
+        "scoreAfter": 105,
+        "changed": true
+      },
+      {
+        "kind": "fogLamp",
+        "biome": "village",
+        "id": "fogLamp/village",
+        "name": "浅滩上的渔火灯",
+        "hint": "点灯引鱼，灯灭回滩",
+        "options": [
+          "light",
+          "takeWick",
+          "leave"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 105,
+        "scoreAfter": 155,
+        "changed": true
+      }
+    ],
+    "errs": [],
+    "consoleErrs": []
+  },
+  {
+    "style": "abyss",
+    "biome": "graveyard",
+    "events": [
+      {
+        "kind": "tideBell",
+        "biome": "graveyard",
+        "id": "tideBell/graveyard",
+        "name": "残桅上的警钟",
+        "hint": "摇残桅钟，浑水招鱼",
+        "options": [
+          "ringOnce",
+          "ringHard",
+          "cutRope"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 0,
+        "scoreAfter": 45,
+        "changed": true
+      },
+      {
+        "kind": "wreckCache",
+        "biome": "graveyard",
+        "id": "wreckCache/graveyard",
+        "name": "舱底压着的货箱",
+        "hint": "翻沉船舱，小心暗钩",
+        "options": [
+          "pryOuter",
+          "pryDeep",
+          "backOff"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 45,
+        "scoreAfter": 105,
+        "changed": true
+      },
+      {
+        "kind": "fogLamp",
+        "biome": "graveyard",
+        "id": "fogLamp/graveyard",
+        "name": "浑水上的引魂灯",
+        "hint": "点灯诱鱼，灯灭反扑",
+        "options": [
+          "light",
+          "takeWick",
+          "leave"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 105,
+        "scoreAfter": 155,
+        "changed": true
+      }
+    ],
+    "errs": [],
+    "consoleErrs": []
+  },
+  {
+    "style": "vortex",
+    "biome": "trench",
+    "events": [
+      {
+        "kind": "tideBell",
+        "biome": "trench",
+        "id": "tideBell/trench",
+        "name": "沟沿的告潮钟",
+        "hint": "敲沟沿钟，提防落石",
+        "options": [
+          "ringOnce",
+          "ringHard",
+          "cutRope"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 0,
+        "scoreAfter": 45,
+        "changed": true
+      },
+      {
+        "kind": "wreckCache",
+        "biome": "trench",
+        "id": "wreckCache/trench",
+        "name": "沟壁挂着的补给箱",
+        "hint": "拆沟壁箱，提防吸力",
+        "options": [
+          "pryOuter",
+          "pryDeep",
+          "backOff"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 45,
+        "scoreAfter": 105,
+        "changed": true
+      },
+      {
+        "kind": "fogLamp",
+        "biome": "trench",
+        "id": "fogLamp/trench",
+        "name": "沟边的守夜灯",
+        "hint": "点灯聚鱼，灯灭招鱼",
+        "options": [
+          "light",
+          "takeWick",
+          "leave"
+        ],
+        "optionCircles": 3,
+        "posFinite": true,
+        "used": true,
+        "scoreBefore": 105,
+        "scoreAfter": 155,
+        "changed": true
+      }
+    ],
+    "errs": [],
+    "consoleErrs": []
+  }
+]
