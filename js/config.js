@@ -312,10 +312,11 @@ export const CONFIG = {
     archetypes: {
       gunner: ['lightning', 'ballista', 'loader', 'compass', 'ram', 'keel', 'draught'],
       summon: ['dolphin', 'tentacle', 'whalesong', 'school'],
-      newgear: ['mine', 'beacon', 'ballista', 'whalesong', 'tide', 'draught', 'compass', 'school'],
-      control: ['whirlpool', 'frost', 'beacon', 'tide'],
+      // P18-A3：三把新武器挂进现有流派的最前端，进局即可自然出现并收敛到配套被动
+      newgear: ['depthcharge', 'mine', 'beacon', 'ballista', 'whalesong', 'keel', 'tide', 'draught', 'compass', 'school'],
+      control: ['trawl', 'whirlpool', 'frost', 'beacon', 'tide'],
       ram: ['charge', 'ram', 'keel'],
-      lure: ['lantern', 'net', 'sail', 'ram'],
+      lure: ['whaleoil', 'lantern', 'net', 'sail', 'ram'],
     },
   },
 
@@ -426,6 +427,41 @@ export const CONFIG = {
       speed: [260, 300, 340, 380, 420],
       fuseLock: 1.8,   // 被声波吹到的河豚引信停摆时间（专属反制）
     },
+    // P18-A3 三把新武器：决策身份分别是「航行拖网」「远投深弹」「朝前喷油」
+    // 拖网：网口拖在船尾，沿着船实际航过的路线兜鱼；停船网会瘪，只护得住船尾。
+    trawl: {
+      name: '拖网', maxLevel: 5,
+      length: [160, 184, 208, 234, 260],   // 拖网长度（随航速展开）
+      width: [64, 74, 86, 98, 112],        // 网口全宽（半宽 = width/2）
+      damage: [7, 10, 13, 17, 22],         // 每拍网伤
+      tick: 0.34,
+      slow: 0.8,                           // 网中鱼的减速标记时长
+      snagPull: 6,                         // 把鱼往网心收一点，避免刚碰到就滑出去
+    },
+    // 深水炸弹：只锁船头前锥内的远处鱼群，延迟落海爆炸；近处/船侧是死角，没对准就不落弹。
+    depthcharge: {
+      name: '深水炸弹', maxLevel: 5,
+      interval: [3.6, 3.2, 2.9, 2.6, 2.3],
+      damage: [40, 53, 68, 86, 106],
+      radius: [102, 116, 132, 148, 164],
+      flight: [0.62, 0.58, 0.54, 0.50, 0.46], // 抛飞时间
+      fuse: 0.38,                            // 落水后引信
+      minRange: [150, 140, 130, 120, 110],   // 近处死角（不锁太近的鱼）
+      maxRange: 540,
+      arcHalf: 1.15,                         // 只锁船头前方锥内（不转头就够不着）
+      clusterR: 125,                         // 找最密鱼群的统计半径
+      knock: 42,
+    },
+    // 鲸油喷筒：朝船头锥形喷油，只铺油/减速/低伤；要火源（灯/光束/进化炮/油池）才兑现。
+    whaleoil: {
+      name: '鲸油喷筒', maxLevel: 5,
+      interval: [3.2, 2.9, 2.6, 2.3, 2.0],
+      damage: [4, 6, 8, 10, 13],
+      range: [175, 195, 215, 235, 258],
+      halfAngle: [0.55, 0.60, 0.66, 0.72, 0.80], // 锥形半角（弧度）
+      slickR: [58, 66, 74, 82, 92],              // 船前油池半径
+      slickTime: [2.6, 2.9, 3.2, 3.5, 3.8],
+    },
     sail: {
       name: '风帆', maxLevel: 3,
       speedBonus: [0.06, 0.12, 0.18],
@@ -460,7 +496,9 @@ export const CONFIG = {
     tide: { name: '潮汐共鸣', maxLevel: 3, desc: '漩涡范围 +17%', per: 0.17 },
     keel: { name: '破浪龙骨', maxLevel: 3, desc: '冲撞伤害 +20%', per: 0.20 },
     // 炮击流辅助：装填与船体
-    loader: { name: '舷炮装填', maxLevel: 3, desc: '舷炮射速 +3%', per: 0.03 },
+    // 重做（P18-A3 pass-2）：旧「舷炮射速 +3%」是纯数值死项（30 局 0 次入池）；
+    // 改为击杀回填——舷炮击沉鱼群会推进下一轮装填，清群越顺，齐射越密。
+    loader: { name: '舷炮装填', maxLevel: 3, desc: '舷炮击沉鱼会回填下一轮装填', refill: [0.035, 0.055, 0.08] },
     draught: { name: '吃水线改装', maxLevel: 3, desc: '最大船体 +24', per: 24 },
   },
 
@@ -547,6 +585,18 @@ export const CONFIG = {
     evoBallistaCount: 2,     // 鲸骨巨弩：三连扇形
     evoWhaleRadius: 1.2,     // 深渊鲸歌：双声波 + 更大
     evoVortexRadius: 1.18,   // 深渊锚链：前后双锚
+    // P18-A3 三条新进化（每把新武器 1 条）
+    evoTrawlLength: 1.18,    // 深渊拖网：网更长
+    evoTrawlWidth: 1.25,     // 网口更宽
+    evoTrawlDmg: 1.3,        // 网伤更重
+    evoTrawlPull: 18,        // 把兜住的鱼往网心收拢（形态质变：聚拢）
+    evoDepthRadius: 1.15,    // 连环震爆：爆炸范围扩大
+    evoDepthDmg: 1.22,       // 单发伤害
+    evoDepthCount: 2,        // 一前一后两枚
+    evoOilRange: 1.15,       // 燃海鲸油：喷得更远
+    evoOilArc: 1.18,         // 喷得更宽
+    evoOilDmg: 1.25,         // 喷伤
+    evoOilPools: 2,          // 一次铺开两滩油池
   },
 
   // 鱼群（§5.1 怪海是燃料；原型A稀疏小鱼）

@@ -28,7 +28,7 @@ import { FxLayer } from './fx.js';
 import { Vfx } from './vfx.js';
 import { PostFX } from './postfx.js';
 import { Images } from './images.js';
-import { Lightning, Lantern, Dolphin, Whirlpool, Charge, FrostAura, Tentacle, Mine, Beacon, Ballista, Whalesong } from './weapons.js';
+import { Lightning, Lantern, Dolphin, Whirlpool, Charge, FrostAura, Tentacle, Mine, Beacon, Ballista, Whalesong, Trawl, DepthCharge, WhaleOil } from './weapons.js';
 import { statusSystem } from './statuses.js';
 import { createMode } from './modes.js';
 import { mulberry32, hashSeed, setLogicRand, lrand } from './rng.js';
@@ -717,12 +717,16 @@ export class Game {
     const beacon = new Beacon(ship);
     const ballista = new Ballista(ship);
     const whalesong = new Whalesong(ship);
+    const trawl = new Trawl(ship);
+    const depthcharge = new DepthCharge(ship);
+    const whaleoil = new WhaleOil(ship);
     const weapons = {
       broadside: 1, sail: 0,
       lightning: 0, lantern: 0,
       dolphin: 0, whirlpool: 0, charge: 0,
       frost: 0, tentacle: 0,
       mine: 0, beacon: 0, ballista: 0, whalesong: 0,
+      trawl: 0, depthcharge: 0, whaleoil: 0,
       compass: 0, ram: 0, net: 0, school: 0, tide: 0, keel: 0,
       loader: 0, draught: 0,
     };
@@ -767,7 +771,7 @@ export class Game {
     ship.ruleCfg = shipDef.ruleCfg || {};
     const comps = {
       lightning, lantern, dolphin, whirlpool, charge, frost, tentacle,
-      mine, beacon, ballista, whalesong,
+      mine, beacon, ballista, whalesong, trawl, depthcharge, whaleoil,
     };
     for (const k of Object.keys(shipDef.kit || {})) {
       const lv = Math.max(weapons[k] || 0, shipDef.kit[k]);
@@ -791,6 +795,9 @@ export class Game {
       beacon,
       ballista,
       whalesong,
+      trawl,
+      depthcharge,
+      whaleoil,
       weapons,
       baseW,
       attrAlloc: { attrSpeed: 0, attrTurn: 0, attrReload: 0, attrRange: 0, attrHull: 0 },
@@ -1954,6 +1961,31 @@ export class Game {
         level: '形态质变',
       });
     }
+    // P18-A3：三把新武器各 1 条进化
+    if (!p.trawl.evolved && w.trawl >= evo.weaponLv && w.tide >= evo.passiveLv) {
+      out.push({
+        kind: 'trawl', id: 'evolveTrawl', evolve: true, icon: 'evo_trawl',
+        title: '进化 · 深渊拖网',
+        desc: '网口更宽更长；兜住的鱼被收向网心',
+        level: '形态质变',
+      });
+    }
+    if (!p.depthcharge.evolved && w.depthcharge >= evo.weaponLv && w.keel >= evo.passiveLv) {
+      out.push({
+        kind: 'depthcharge', id: 'evolveDepthcharge', evolve: true, icon: 'evo_depthcharge',
+        title: '进化 · 连环震爆',
+        desc: '双弹齐投；范围扩大，震爆击碎冻结目标',
+        level: '形态质变',
+      });
+    }
+    if (!p.whaleoil.evolved && w.whaleoil >= evo.weaponLv && w.net >= evo.passiveLv) {
+      out.push({
+        kind: 'whaleoil', id: 'evolveWhaleoil', evolve: true, icon: 'evo_whaleoil',
+        title: '进化 · 燃海鲸油',
+        desc: '喷得更远更宽；一次铺开两滩油池',
+        level: '形态质变',
+      });
+    }
     return out;
   }
 
@@ -2067,6 +2099,40 @@ export class Game {
         title: '风帆',
         desc: `极速 +${Math.round(W.sail.speedBonus[w.sail] * 100)}%`,
         level: `Lv${w.sail} → Lv${w.sail + 1}`,
+      });
+    }
+    // P18-A3：拖网 / 深水炸弹 / 鲸油喷筒（放在流派新卡前段，三选一里能稳定被看到）
+    if (w.trawl < W.trawl.maxLevel) {
+      const lv = w.trawl;
+      pool.push({
+        kind: 'trawl', id: 'trawl',
+        title: w.trawl === 0 ? '获得 拖网' : '拖网',
+        desc: w.trawl === 0
+          ? `${WEAPON_DESC.trawl} ${WEAPON_COST.trawl}`
+          : `网长 ${W.trawl.length[lv]} · 伤害 ${W.trawl.damage[lv]}`,
+        level: w.trawl === 0 ? '新武器 · 拖曳' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.depthcharge < W.depthcharge.maxLevel) {
+      const lv = w.depthcharge;
+      pool.push({
+        kind: 'depthcharge', id: 'depthcharge',
+        title: w.depthcharge === 0 ? '获得 深水炸弹' : '深水炸弹',
+        desc: w.depthcharge === 0
+          ? `${WEAPON_DESC.depthcharge} ${WEAPON_COST.depthcharge}`
+          : `爆炸 ${W.depthcharge.damage[lv]} · 范围 ${W.depthcharge.radius[lv]}`,
+        level: w.depthcharge === 0 ? '新武器 · 远投' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.whaleoil < W.whaleoil.maxLevel) {
+      const lv = w.whaleoil;
+      pool.push({
+        kind: 'whaleoil', id: 'whaleoil',
+        title: w.whaleoil === 0 ? '获得 鲸油喷筒' : '鲸油喷筒',
+        desc: w.whaleoil === 0
+          ? `${WEAPON_DESC.whaleoil} ${WEAPON_COST.whaleoil}`
+          : `射程 ${W.whaleoil.range[lv]} · 油池 ${W.whaleoil.slickTime[lv]}s`,
+        level: w.whaleoil === 0 ? '新武器 · 喷油' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     // §5.2 武器池扩展：引雷桅杆 / 照明灯笼
@@ -2496,6 +2562,12 @@ export class Game {
       this._evolve(p, 'ballista');
     } else if (ch.id === 'evolveWhalesong') {
       this._evolve(p, 'whalesong');
+    } else if (ch.id === 'evolveTrawl') {
+      this._evolve(p, 'trawl');
+    } else if (ch.id === 'evolveDepthcharge') {
+      this._evolve(p, 'depthcharge');
+    } else if (ch.id === 'evolveWhaleoil') {
+      this._evolve(p, 'whaleoil');
     } else if (ch.id === 'broadside') {
       p.weapons.broadside++;
       p.cannon.setLevel(p.weapons.broadside);
@@ -2532,6 +2604,15 @@ export class Game {
     } else if (ch.id === 'whalesong') {
       p.weapons.whalesong++;
       p.whalesong.setLevel(p.weapons.whalesong);
+    } else if (ch.id === 'trawl') {
+      p.weapons.trawl++;
+      p.trawl.setLevel(p.weapons.trawl);
+    } else if (ch.id === 'depthcharge') {
+      p.weapons.depthcharge++;
+      p.depthcharge.setLevel(p.weapons.depthcharge);
+    } else if (ch.id === 'whaleoil') {
+      p.weapons.whaleoil++;
+      p.whaleoil.setLevel(p.weapons.whaleoil);
     } else if (ch.id === 'sail') {
       p.weapons.sail++;
       p.ship.sailBonus = W.sail.speedBonus[p.weapons.sail - 1];
@@ -2577,7 +2658,7 @@ export class Game {
   // 统计一名玩家已完成的进化形态数（结算与 HUD 的 ★ 用）
   _evolvedCount(p) {
     return ['cannon', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge', 'frost', 'tentacle',
-      'mine', 'beacon', 'ballista', 'whalesong']
+      'mine', 'beacon', 'ballista', 'whalesong', 'trawl', 'depthcharge', 'whaleoil']
       .reduce((n, k) => n + (p[k] && p[k].evolved ? 1 : 0), 0);
   }
 
@@ -2589,6 +2670,7 @@ export class Game {
       ['frost', '深渊寒潮'], ['tentacle', '深渊触须'],
       ['mine', '深渊雷区'], ['beacon', '焚天灯塔'], ['ballista', '鲸骨巨弩'],
       ['whalesong', '深渊鲸歌'],
+      ['trawl', '深渊拖网'], ['depthcharge', '连环震爆'], ['whaleoil', '燃海鲸油'],
     ];
     return map.filter(([k]) => p[k] && p[k].evolved).map(([, n]) => n);
   }
@@ -2609,6 +2691,9 @@ export class Game {
       ['beacon', 'beacon', 'compass', evo.weaponLv, '灯塔', '罗盘', '焚天灯塔'],
       ['ballista', 'ballista', 'keel', evo.weaponLv, '巨弩', '龙骨', '鲸骨巨弩'],
       ['whalesong', 'whalesong', 'school', evo.weaponLv, '鲸歌', '群游', '深渊鲸歌'],
+      ['trawl', 'trawl', 'tide', evo.weaponLv, '拖网', '潮汐', '深渊拖网'],
+      ['depthcharge', 'depthcharge', 'keel', evo.weaponLv, '深弹', '龙骨', '连环震爆'],
+      ['whaleoil', 'whaleoil', 'net', evo.weaponLv, '喷筒', '渔网', '燃海鲸油'],
     ];
   }
 
@@ -2665,6 +2750,9 @@ export class Game {
       ['beacon', 'beacon', 'compass', evo.weaponLv, '灯塔', '罗盘', '焚天灯塔'],
       ['ballista', 'ballista', 'keel', evo.weaponLv, '巨弩', '龙骨', '鲸骨巨弩'],
       ['whalesong', 'whalesong', 'school', evo.weaponLv, '鲸歌', '群游', '深渊鲸歌'],
+      ['trawl', 'trawl', 'tide', evo.weaponLv, '拖网', '潮汐', '深渊拖网'],
+      ['depthcharge', 'depthcharge', 'keel', evo.weaponLv, '深弹', '龙骨', '连环震爆'],
+      ['whaleoil', 'whaleoil', 'net', evo.weaponLv, '喷筒', '渔网', '燃海鲸油'],
     ];
     const wv = p.weapons || {};
     let best = null;
@@ -2743,6 +2831,9 @@ export class Game {
     else if (kind === 'beacon') player.beacon.evolved = true;
     else if (kind === 'ballista') player.ballista.evolved = true;
     else if (kind === 'whalesong') player.whalesong.evolved = true;
+    else if (kind === 'trawl') player.trawl.evolved = true;
+    else if (kind === 'depthcharge') player.depthcharge.evolved = true;
+    else if (kind === 'whaleoil') player.whaleoil.evolved = true;
     else player.cannon.evolve();
     // 整局高光：更长的慢动作 + 双圈水墙 + 更明显的镜头形变
     const efx = FEEL.evolveFx;
@@ -2814,7 +2905,11 @@ export class Game {
     if (p.whirlpool) p.whirlpool.radiusMul = 1 + W.tide.per * (w.tide || 0);
     if (p.frost) p.frost.dmgMul = 1 + W.tide.per * (w.tide || 0);
     if (p.charge) p.charge.dmgMul = 1 + W.keel.per * (w.keel || 0);
-    if (p.cannon) p.cannon.intervalMul = 1 - W.loader.per * (w.loader || 0);
+    if (p.cannon) {
+      // 舷炮装填（重做）：击杀回填下一轮装填，不再走纯数值射速
+      p.cannon.intervalMul = 1;
+      p.cannon.loaderRefill = w.loader > 0 ? (W.loader.refill[w.loader - 1] || 0) : 0;
+    }
     // 状态协同：被动不新增数值卡，只把已有被动接到状态链上（新数值见 statusConfig.js）
     if (p.ship) {
       p.ship.statusMods = {
@@ -5295,6 +5390,9 @@ export class Game {
         p.beacon.update(dt, this.fishSchool.fishes, this.events);
         p.ballista.update(dt, this.fishSchool.fishes, this.events);
         p.whalesong.update(dt, this.fishSchool.fishes, this.events);
+        p.trawl.update(dt, this.fishSchool.fishes, this.events);
+        p.depthcharge.update(dt, this.fishSchool.fishes, this.events);
+        p.whaleoil.update(dt, this.fishSchool.fishes, this.events);
       }
       // 局内成长：等级/破浪龙骨到线 → 升阶（外观 + 碰撞半径 + 横幅反馈）
       this._updateShipStage(p);
@@ -5548,6 +5646,19 @@ export class Game {
       } else if (e.type === 'pierce') {
         // 鲸骨巨弩穿甲：木屑/硬壳碎块被打穿，说明"这一箭打对了"
         this.vfx.pierce(e.x, e.y);
+      } else if (e.type === 'depthBoom') {
+        // 深水炸弹落海：陡直水柱 + 双环；近处给震屏，和普通水雷爆点区分
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 720) {
+          this.camera.addShake(e.evolved ? 6 : 5);
+          if (!this.online) this.hitstop = Math.max(this.hitstop || 0, 0.035);
+        }
+        this.vfx.depthBoom(e.x, e.y, e.radius || 120, !!e.evolved);
+      } else if (e.type === 'netSnag') {
+        // 拖网兜到鱼：湿网抖动 + 水珠，和炮火命中区分
+        this.vfx.netSnag(e.x, e.y, !!e.evolved, e.count || 1);
+      } else if (e.type === 'oilSpray') {
+        // 鲸油喷筒：前锥油雾与油珠，读成「这片被浇了油」
+        this.vfx.oilSpray(e.x, e.y, e.angle, e.range, e.half, !!e.evolved);
       }
       // 事件 → 音效（限频逻辑在 Sound 内部，怪海不会糊成噪音）
       this._soundEvent(e);
@@ -5636,6 +5747,10 @@ export class Game {
       case 'item': if (!e.silent) this.sound.play('item'); break;
       case 'evolve': this.sound.play('evolve'); break;
       case 'cannon': this.sound.play('cannon'); break;
+      case 'netSnag': this.sound.play('net'); break;
+      case 'depthLaunch': this.sound.play('depthDrop'); break;
+      case 'depthBoom': this.sound.play('depthBoom'); break;
+      case 'oilSpray': this.sound.play('oil'); break;
       case 'jumpSlam': this.sound.play('jump'); break;
       case 'bossKill': this.sound.play('bossDead'); break;
       case 'bossRise': this.sound.play('bossRise'); break;
@@ -6480,6 +6595,9 @@ export class Game {
         p.beacon.render(ctx, cam);
         p.ballista.render(ctx, cam);
         p.whalesong.render(ctx, cam);
+        p.trawl.render(ctx, cam);
+        p.depthcharge.render(ctx, cam);
+        p.whaleoil.render(ctx, cam);
       }
     }
     this.fx.render(ctx, cam);

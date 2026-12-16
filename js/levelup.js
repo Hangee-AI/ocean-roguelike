@@ -63,6 +63,9 @@ const EVO_CHAIN = {
   beacon: { name: '焚天灯塔', withId: 'compass', withName: '罗盘' },
   ballista: { name: '鲸骨巨弩', withId: 'keel', withName: '破浪龙骨' },
   whalesong: { name: '深渊鲸歌', withId: 'school', withName: '群游本能' },
+  trawl: { name: '深渊拖网', withId: 'tide', withName: '潮汐共鸣' },
+  depthcharge: { name: '连环震爆', withId: 'keel', withName: '破浪龙骨' },
+  whaleoil: { name: '燃海鲸油', withId: 'net', withName: '渔网' },
 };
 
 // 当前构筑摘要用的缩写（与 hud.js 的构筑条一致：同一件武器在两处用同一个字）
@@ -71,7 +74,8 @@ const BUILD_GLYPH = [
   ['lantern', '灯'], ['dolphin', '豚'], ['whirlpool', '涡'],
   ['charge', '冲'], ['frost', '霜'],
   ['tentacle', '须'], ['mine', '炸'], ['beacon', '塔'], ['ballista', '弩'],
-  ['whalesong', '歌'], ['compass', '罗'], ['ram', '角'],
+  ['whalesong', '歌'], ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
+  ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
   ['loader', '填'], ['draught', '吃'],
   ['attrSpeed', '速'], ['attrTurn', '舵'], ['attrReload', '填'],
@@ -1322,6 +1326,72 @@ export class LevelUp {
         ctx.arc(4, 1, 4 + i * 4, -0.7, 0.7);
         ctx.stroke();
       }
+    } else if (kind === 'trawl') {
+      // 拖网：张开的网口 + 网眼
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-12, -10);
+      ctx.lineTo(12, -4);
+      ctx.lineTo(12, 9);
+      ctx.lineTo(-12, 4);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.lineWidth = 1.2;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * 6, -11);
+        ctx.lineTo(i * 6, 11);
+        ctx.stroke();
+      }
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-12, i * 5);
+        ctx.lineTo(12, i * 5 - 3);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(12, -3, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (kind === 'depthcharge') {
+      // 深水炸弹：圆弹体 + 引信 + 落水弧
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 1, 8.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(2, -13);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(3, -14, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-11, 12);
+      ctx.quadraticCurveTo(0, 8, 11, 12);
+      ctx.stroke();
+    } else if (kind === 'whaleoil') {
+      // 鲸油喷筒：喷筒 + 油滴
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-10, 8);
+      ctx.lineTo(2, 2);
+      ctx.lineTo(6, 9);
+      ctx.lineTo(-6, 14);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(8, -1, 4.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(13, -4);
+      ctx.quadraticCurveTo(15, 3, 12, 5);
+      ctx.quadraticCurveTo(10, 2, 13, -4);
+      ctx.closePath();
+      ctx.fill();
     } else if (kind === 'vortexAnchor') {
       // 漩涡锚：锚身 + 旋臂
       ctx.strokeStyle = ctx.fillStyle;

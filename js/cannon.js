@@ -14,6 +14,8 @@ export class Cannon {
     this.level = 1;
     this.evolved = false;
     this.intervalMul = 1;   // 装填被动
+    this.loaderRefill = 0;  // 舷炮装填（重做）：每次击沉回填的冷却秒数
+    this._killFeed = 0;
     this.timer = 0;
     this.followT = 0;       // 帆船·顺浪追射的延时（0 = 无待发追射）
     this.bullets = [];
@@ -53,6 +55,7 @@ export class Cannon {
   // targets：PvP 决战期的可命中敌船（player 对象）；传 null 表示只打鱼
   update(dt, fishes, events, targets = null) {
     const c = CONFIG.cannon;
+    this._killFeed = 0;
     this.timer -= dt;
     const sailRide = this.ship.shipRule === 'sail_riding' && this.ship.riding;
     if (this.timer <= 0) {
@@ -111,6 +114,11 @@ export class Cannon {
         this.bullets.splice(i, 1);
         this._recycle(this._bulletPool, b, 512);
       }
+    }
+
+    // 舷炮装填：本帧击沉的鱼推进下一轮装填（上限 0.24s，怪海清屏才会滚雪球）
+    if (this.loaderRefill > 0 && this._killFeed > 0) {
+      this.timer = Math.max(0, this.timer - Math.min(0.24, this._killFeed * this.loaderRefill));
     }
 
     // 燃烧海面：持续伤害
@@ -181,6 +189,7 @@ export class Cannon {
         f.hitFlash = 1;
         if (f.hp <= 0) {
           f.dead = true;
+          this._killFeed++;
           events.push({ type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score, playerId: this.ship.playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1, kind: f.kind, damage, src: 'cannon' });
         } else {
           events.push({ type: 'hit', x: f.x, y: f.y, damage, src: 'cannon' });

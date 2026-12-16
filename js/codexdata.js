@@ -139,6 +139,7 @@ export const MAPS = {
 export const WEAPON_ORDER = [
   'broadside', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge',
   'frost', 'mine', 'beacon', 'ballista', 'whalesong', 'tentacle',
+  'trawl', 'depthcharge', 'whaleoil',
 ];
 
 // 武器文案：一句航海语汇的描述 + 一句真实机制代价，不写数值。
@@ -155,6 +156,9 @@ export const WEAPON_DESC = {
   ballista: '船头一沉，重弩贴着浪面钻出去，硬壳在它面前像一层湿纸。',
   whalesong: '一声鲸歌从船底推出去，鱼群像被一只大手抹开；河豚的引信，也在声浪里灭了。',
   tentacle: '幼体趴在船尾，触手先探出去，谁贴得最近，就先挨一鞭。',
+  trawl: '船尾拖着一张张开的大网，船开到哪里，网就把身后的鱼一路兜住，湿透的鳞片挂在网眼上。',
+  depthcharge: '深水炸弹从船头抛出去，越过船边的鱼群，落到远处最密的那一团才沉下去炸开。',
+  whaleoil: '鲸油顺着船头喷筒泼出去，把面朝的那片鱼浇得又黏又滑，海面也浮起一层油。',
 };
 
 export const WEAPON_COST = {
@@ -170,6 +174,9 @@ export const WEAPON_COST = {
   ballista: '只打船头那一条线，转舵就断火；一矢落空，装填白费。',
   whalesong: '它把鱼推开，也把你的炮线推开；伤害不重，救的是命，不是账。',
   tentacle: '手短，只打船边；抽开的鱼，也可能被抽出你的火圈。',
+  trawl: '停船网就瘪下去；它只兜船尾拖过的那条路，船头来的鱼它管不着。',
+  depthcharge: '近处和船侧都是它的死角；船头没对准远处鱼群，它就不落弹；引信还要等一息，鱼散了就只炸起一柱水。',
+  whaleoil: '油本身烧不死鱼；没有火源，它只是让鱼游得慢一点。',
 };
 
 // 图鉴长文：描述 + 代价；风帆是历史原因混在武器页的被动，单独保留。
@@ -194,6 +201,9 @@ export const WEAPON_LORE_SHORT = {
   beacon: '光柱扫射',
   ballista: '船头破甲',
   whalesong: '推场解引信',
+  trawl: '船尾拖网',
+  depthcharge: '远投震爆',
+  whaleoil: '喷油待燃',
 };
 
 // ── 已退役（不占主收录，只给旧档一个不报错、不空格的去处）──────────
@@ -224,7 +234,7 @@ export const PASSIVE_LORE = {
   school: '群游本能：召唤物会学着鱼群一起围猎。',
   tide: '潮汐共鸣把漩涡与雷暴的范围一起推大。',
   keel: '破浪龙骨让冲撞更重，也更难停下。',
-  loader: '装填索具缩短舷炮的呼吸。',
+  loader: '装填索具缩短舷炮的呼吸；鱼沉得越多，下一轮来得越快。',
   draught: '吃水线改装换来更厚的船体，也换来更慢的转向。',
 };
 
@@ -255,6 +265,9 @@ export const EVOLUTIONS = [
   { name: '鲸骨巨弩', weapon: 'ballista', passive: 'keel', lore: '三连重弩成扇面展开，硬壳也只是一层纸。' },
   { name: '深渊鲸歌', weapon: 'whalesong', passive: 'school', lore: '双声波叠在一起，鱼群被推成两半。' },
   { name: '深渊触须', weapon: 'tentacle', passive: 'school', lore: '幼体长成，触手开始主动把鱼拖向船底。' },
+  { name: '深渊拖网', weapon: 'trawl', passive: 'tide', lore: '网口张开到船身两侧，兜住的鱼被一路拖回网心。' },
+  { name: '连环震爆', weapon: 'depthcharge', passive: 'keel', lore: '两枚深弹一前一后砸进海里，整片海面都被从底下掀起来。' },
+  { name: '燃海鲸油', weapon: 'whaleoil', passive: 'net', lore: '鲸油泼得更远，海面浮起两片黑亮的油膜，只等一点火星。' },
 ];
 
 // ── 道具（12）───────────────────────────────────────────────────────

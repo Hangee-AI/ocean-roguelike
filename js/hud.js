@@ -64,21 +64,27 @@ const EVO_INFO = {
   beacon: { name: '焚天灯塔', color: '#d8c7a4' },
   ballista: { name: '鲸骨巨弩', color: '#ffcf8e' },
   whalesong: { name: '深渊鲸歌', color: '#8fc4b0' },
+  trawl: { name: '深渊拖网', color: '#8fc4b0' },
+  depthcharge: { name: '连环震爆', color: '#d8c7a4' },
+  whaleoil: { name: '燃海鲸油', color: '#ffc25e' },
 };
 
-// 构筑条顺序与缩写（与 config.weapons / levelup 的 12 武器 + 8 被动一致）
+// 构筑条顺序与缩写（与 config.weapons / levelup 的 15 武器 + 9 被动一致）
 const BUILD_STRIP = [
   ['broadside', '炮'], ['sail', '帆'], ['lightning', '雷'],
   ['lantern', '灯'], ['dolphin', '豚'], ['whirlpool', '涡'],
   ['charge', '冲'], ['frost', '霜'], ['tentacle', '须'], ['mine', '炸'],
-  ['beacon', '塔'], ['ballista', '弩'], ['whalesong', '歌'], ['compass', '罗'], ['ram', '角'],
+  ['beacon', '塔'], ['ballista', '弩'], ['whalesong', '歌'],
+  ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
+  ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
   ['loader', '填'], ['draught', '吃'],
   ['attrSpeed', '速'], ['attrTurn', '舵'], ['attrReload', '填'],
   ['attrRange', '程'], ['attrHull', '体'],
 ];
 const EVO_STATES = ['cannon', 'lightning', 'lantern', 'dolphin', 'whirlpool',
-  'charge', 'frost', 'tentacle', 'mine', 'beacon', 'ballista', 'whalesong'];
+  'charge', 'frost', 'tentacle', 'mine', 'beacon', 'ballista', 'whalesong',
+  'trawl', 'depthcharge', 'whaleoil'];
 
 // 进化配套被动（与 levelup.js 的 EVO_CHAIN 对齐，只取判定所需字段）：
 // 用于局内「进化就绪」提示，形态名复用 EVO_INFO。
@@ -87,6 +93,7 @@ const EVO_PARTNER = {
   dolphin: 'school', whirlpool: 'tide',
   charge: 'ram', frost: 'tide', tentacle: 'school', mine: 'tide',
   beacon: 'compass', ballista: 'keel', whalesong: 'school',
+  trawl: 'tide', depthcharge: 'keel', whaleoil: 'net',
 };
 
 // 战斗中心可读性（纯表现层，不改任何平衡数值）：

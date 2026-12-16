@@ -644,10 +644,46 @@ export class Sound {
       case 'hit': {
         if (!this._can('hit', 0.045)) return;
         const src = opts.src || 'cannon';
-        const base = src === 'lightning' ? 2800 : src === 'frost' ? 1900 : src === 'sonic' ? 1000 : 2200;
+        const base = src === 'lightning' ? 2800
+          : src === 'frost' ? 1900
+            : src === 'sonic' ? 1000
+              : src === 'trawl' ? 1400
+                : src === 'depth' ? 380
+                  : src === 'oilspray' ? 700 : 2200;
+        const low = src === 'sonic' || src === 'depth' || src === 'oilspray';
         this._noise(0.05, 0.038 * rnd(0.85, 1.1), base * rnd(0.85, 1.2),
-          src === 'sonic' ? 'lowpass' : 'highpass', { ...sfx, q: 0.8 });
+          low ? 'lowpass' : 'highpass', { ...sfx, q: 0.8 });
         if (!this.low) this._tone(rnd(480, 920), 'triangle', 0.05, 0.016, { ...sfx, slide: 0.7 });
+        break;
+      }
+      case 'net': {
+        // 拖网兜到鱼：湿绳绷紧 + 短促拍水，区别于炮火命中
+        if (!this._can('net', 0.14)) return;
+        this._noise(0.16, 0.032, 520, 'bandpass', { ...sfx, sweep: 260, q: 1.5 });
+        this._tone(148, 'triangle', 0.12, 0.02, { ...sfx, slide: 0.68 });
+        break;
+      }
+      case 'depthDrop': {
+        // 深弹抛飞：下滑哨音 + 风声，提示落点要来了
+        if (!this._can('depthDrop', 0.18)) return;
+        this._tone(640, 'sine', 0.42, 0.016, { ...sfx, slide: 0.32 });
+        this._noise(0.32, 0.02, 720, 'bandpass', { ...sfx, sweep: 260, q: 1.2 });
+        break;
+      }
+      case 'depthBoom': {
+        // 深弹落海：低频闷爆 + 迟半拍的水幕，和水雷小爆点完全不同的体量
+        if (!this._can('depthBoom', 0.22)) return;
+        this._tone(46, 'sine', 0.62, 0.12, { ...sfx, slide: 0.55 });
+        this._tone(72, 'triangle', 0.36, 0.06, { ...sfx, slide: 0.7 });
+        this._noise(0.55, 0.11, 150, 'lowpass', { ...sfx, sweep: 55 });
+        this._noise(0.42, 0.05, 1800, 'highpass', { ...sfx, delay: 0.04, sweep: 900 });
+        break;
+      }
+      case 'oil': {
+        // 鲸油喷出：湿润挤压声 + 下行油滴，低闷不亮
+        if (!this._can('oil', 0.16)) return;
+        this._noise(0.22, 0.036, 420, 'bandpass', { ...sfx, sweep: 180, q: 1.4 });
+        this._tone(190, 'sine', 0.14, 0.02, { ...sfx, slide: 0.6 });
         break;
       }
       case 'kill': {
