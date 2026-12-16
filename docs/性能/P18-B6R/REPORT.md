@@ -1,7 +1,7 @@
 # P18-B6R 难度回归校准 · 交付报告
 
-- 基线：`p18/integration @ 6bbb2e3`（来自 `/trae/shared/agv2_470c4ec83f3ee052e6ac079033d33f92da03013b/P18-INT/P18-INT.bundle`）
-- 交付分支：`deliver/P18-B6R`（父 `6bbb2e3`）
+- 基线：`p18/integration @ 6bbb2e3`（来自 `/trae/shared/agv2_470c4ec83f3ee052e6ac079033d33f92da03013b/P18-INT/P18-INT.bundle`；原 bundle 的 `p18/integration` 在 `6bbb2e3` 后另有一个纯文档提交 `e056ca2`（`docs/性能/P18-INT`），交付 bundle 保留该原引用）
+- 交付分支：`deliver/P18-B6R`（以代码提交 `6bbb2e3` 为父切出）
 - 口径：81 种子 `sim1..sim81` × 4 流派（gunner / summon / control / newgear）× 有道具/无道具 = 648 局；同机 `/opt/google/chrome/chrome` headless、960×540、4 workers、`Game.update(1/30)`，`tools/sim/harness.html` 与 `tools/sim/run_sim.py` 未改。前后两次全量 648 均同机、同口径、同驱动，且 0 错误；每档改动后立即整批复跑 648，逐档留档在 `docs/性能/P18-B6R/iterations/`。
 - 未改：B3 的预警时长/招式几何、B6 的「涌流/腐蚀最低留 1 点不直接击沉」、C4 双人机制、D4 存档；未改 `js/pixelfx/**`；未改任何隐藏概率或注入随机（全部为显式 config/函数数值，逐项列在 §2）。
 
