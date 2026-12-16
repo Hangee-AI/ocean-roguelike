@@ -48,6 +48,7 @@ import { Onboarding } from './onboarding.js';
 import { Actions, controlLayout } from './actions.js';
 import { getSaveNotices, flushSaveNoticeToast } from './storage.js';
 import { initShipRule, updateShipRules, renderShipRules } from './shipRules.js';
+import { applyShipMastery } from './mastery.js';
 import { setUiScale, patchContext, E1, tintImage } from './ui.js';
 import { theme } from './theme.js';
 import { hitProfile, feedbackSpec, WEAPON_SRC, FEEDBACK_TIERS } from './feedback.js';
@@ -889,6 +890,9 @@ export class Game {
       actions: new Actions(ship, this.settings ? this.settings.controlScheme : 'streamlined'),
     };
     initShipRule(player, shipDef);
+    // P18-B5：船型熟练度外观/规则（1 级保持原样；基础 Game 不读档，恒为 1）
+    const masteryLv = this._shipMasteryLevel ? this._shipMasteryLevel(shipId) : 1;
+    applyShipMastery(player, shipId, masteryLv);
     return player;
   }
 
@@ -1262,6 +1266,9 @@ export class Game {
 
   _resetRun() {
     this.online = false;
+    // P18-B5：潮汐难度（基础 Game 无海图档 → null = 原样）；契约由长线层按潮位创建
+    this._tideMods = this._getTideMods ? this._getTideMods() : null;
+    this.contracts = null;
     if (this.onlineSession) {
       try { this.onlineSession.dispose(); } catch (e) { /* ignore */ }
       this.onlineSession = null;
@@ -1281,7 +1288,8 @@ export class Game {
       this.sea.time = 0;
       if (this.sea._refreshWind) this.sea._refreshWind(0);
     }
-    this.fishSchool = new FishSchool(this.mapGen.map, mulberry32(hashSeed(this.seed + '::fish')), this.renderTier);
+    this.fishSchool = new FishSchool(this.mapGen.map, mulberry32(hashSeed(this.seed + '::fish')), this.renderTier,
+      this._tideMods ? this._tideMods.fauna : null);
     this.shark = new Shark(this.mapGen.map, mulberry32(hashSeed(this.seed + '::shark')));
     this.seaLife = new SeaLife(this.mapGen.map, mulberry32(hashSeed(this.seed + '::sealife')), this.seabed);
     // P18-A2 开局鱼群：把前 12 条鱼布在出生点两侧舷炮弹道与前方开阔水面，
@@ -1441,8 +1449,12 @@ export class Game {
       this.mapGen.map,
       mulberry32(hashSeed(this.seed + '::runevents')),
       this.renderTier,
-      this.images
+      this.images,
+      this._tideMods ? { eventCount: this._tideMods.eventCount, eventTimes: this._tideMods.eventTimes } : null
     );
+    if (this._makeContracts) {
+      try { this.contracts = this._makeContracts(); } catch (e) { this.contracts = null; }
+    }
     // 开局引入：每片海第一次进入时给 3~5 秒海域名 + 氛围文案；
     // 同一张图再次进入则跳过（同会话记过 / 图鉴已到访都算见过）。
     this._cine = null;
@@ -6044,6 +6056,7 @@ export class Game {
     if (!(this.mode && this.mode.noBiome)) updateBiome(this, dt);
     // 局内随机事件：到点浮出、停留交互、风暴眼持续结算（不暂停、不弹窗）
     if (this.runEvents && !(this.mode && this.mode.noRunEvents)) this.runEvents.update(dt, this);
+    if (this.contracts && this.contracts.update) this.contracts.update(dt, this);
     this._updateGulls(dt);
     this.camera.update(dt);
     this.camera.follow(dt, cameraTarget);
@@ -7239,6 +7252,7 @@ export class Game {
     if (this.boss) this.boss.renderUnder(ctx, cam, this.sea);
     // 专属事件交互圈压在地貌之上，避免被珊瑚/浮冰/残骸盖住
     if (this.runEvents && this.runEvents.renderOver) this.runEvents.renderOver(ctx, cam, this.sea.time);
+    if (this.contracts && this.contracts.render) this.contracts.render(ctx, cam, this.sea.time);
     this._renderGulls(ctx, cam);
 
     // ④ 尾迹与船头白沫：泡沫压成扁椭圆，船头水花带一点向上的水芒

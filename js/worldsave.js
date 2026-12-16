@@ -37,6 +37,8 @@ function blank() {
     story: { chapter: 1, stage: 1, ending: false, nodes: [] },
     pity: { clueMiss: 0 },
     daily: { day: '', runs: {} },
+    // P18-B5：每张海图上一次选择的潮汐档位（0 平潮 / 1 涨潮 / 2 怒潮），老档缺省 0
+    tide: {},
     updatedAt: 0,
   };
 }
@@ -126,6 +128,11 @@ function readState() {
     for (const id of REGION_ORDER) {
       if (runs[id] !== undefined) out.daily.runs[id] = clampInt(runs[id], 0, 999);
     }
+    const tide = d.tide && typeof d.tide === 'object' ? d.tide : {};
+    for (const id of REGION_ORDER) {
+      if (tide[id] === undefined) continue;
+      out.tide[id] = clampInt(tide[id], 0, 2);
+    }
     out.updatedAt = Math.max(0, Number(d.updatedAt) || 0);
   } catch (e) {
     return { data: blank(), locked: false };
@@ -167,6 +174,12 @@ export class WorldSave {
   region(id) { return this.data.regions[id] || null; }
   stateOf(id) { const r = this.region(id); return r ? r.state : 'unknown'; }
   isLocated(id) { return this.stateOf(id) !== 'unknown'; }
+  tideTier(id) { return Math.max(0, Math.min(2, (this.data.tide && this.data.tide[id]) | 0)); }
+  setTide(id, tier) {
+    if (!this.data.tide || typeof this.data.tide !== 'object') this.data.tide = {};
+    this.data.tide[id] = Math.max(0, Math.min(2, tier | 0));
+    return this.data.tide[id];
+  }
 
   prevOf(id) {
     const i = REGION_ORDER.indexOf(id);

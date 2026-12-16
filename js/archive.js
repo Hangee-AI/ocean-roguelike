@@ -8,6 +8,7 @@ import {
   FISH_ORDER, BOSS_ORDER, WEAPON_ORDER, PASSIVE_ORDER, EVOLUTIONS, ITEM_ORDER, MAP_ORDER, progressOf,
   RETIRED_WEAPON_ORDER, RETIRED_EVOLUTION_NAMES,
 } from './codexdata.js';
+import { SHIP_MASTERY, runMasteryXp, masteryLevelForXp } from './mastery.js';
 
 const KEY = 'nuchaogufan_archive_v1';
 const CAREER_KEY = 'nuchaogufan_career_v1';
@@ -43,9 +44,15 @@ function blank() {
     maps: {},
     ach: {},
     challenge: {},
+    // P18-B5：向后兼容的加字段（老档缺省即空，不改变 v2 结构）
+    mastery: {},       // shipId -> 累计熟练经验
+    tide: {},          // mapStyle -> [平潮通关, 涨潮通关, 怒潮通关]
+    contracts: 0,      // 累计完成深海契约次数
     updatedAt: 0,
   };
 }
+
+const SHIP_IDS = Object.keys(SHIP_MASTERY);
 
 function clampCount(v) {
   const n = v | 0;
@@ -122,6 +129,19 @@ function normalize(d) {
       bestKills: clampCount(v.bestKills),
     };
   }
+  const ms = d.mastery && typeof d.mastery === 'object' ? d.mastery : {};
+  for (const id of SHIP_IDS) {
+    if (ms[id] === undefined) continue;
+    const n = clampCount(ms[id]);
+    if (n > 0) c.mastery[id] = n;
+  }
+  const td = d.tide && typeof d.tide === 'object' ? d.tide : {};
+  for (const id of MAP_ORDER) {
+    const arr = td[id];
+    if (!Array.isArray(arr)) continue;
+    c.tide[id] = [0, 1, 2].map((i) => clampCount(arr[i]));
+  }
+  c.contracts = clampCount(d.contracts);
   c.updatedAt = Math.max(0, Number(d.updatedAt) || 0);
   return c;
 }
@@ -261,6 +281,29 @@ export class Archive {
       d.challenge[run.challengeId] = c;
     }
 
+    // P18-B5：本船熟练度经验（只认合法船型；累计经验决定等级）
+    let masteryGain = null;
+    if (typeof run.shipId === 'string' && SHIP_IDS.includes(run.shipId)) {
+      const before = d.mastery[run.shipId] | 0;
+      const gain = Math.max(0, Math.round(Number(run.masteryXp) || runMasteryXp(run)));
+      const after = Math.min(999999, before + gain);
+      d.mastery[run.shipId] = after;
+      masteryGain = {
+        shipId: run.shipId, before, after, gain,
+        levelBefore: masteryLevelForXp(run.shipId, before),
+        levelAfter: masteryLevelForXp(run.shipId, after),
+      };
+    }
+    // 潮汐难度通关计数（每图 3 档；只在胜利撤离时记）与契约累计
+    if (run.win && typeof run.mapStyle === 'string' && MAP_ORDER.includes(run.mapStyle)) {
+      const tier = Math.max(0, Math.min(2, run.tideTier | 0));
+      const arr = Array.isArray(d.tide[run.mapStyle]) ? d.tide[run.mapStyle] : [0, 0, 0];
+      arr[tier] = clampCount((arr[tier] | 0) + 1);
+      d.tide[run.mapStyle] = arr;
+    }
+    const contractsDone = Math.max(0, run.contractsDone | 0);
+    if (contractsDone > 0) d.contracts = clampCount(d.contracts + contractsDone);
+
     d.updatedAt = Date.now();
     write(d);
 
@@ -269,6 +312,16 @@ export class Archive {
       const now = seenSet(d[b]);
       gained[b] = [...now].filter((k) => !before[b].has(k));
     }
+    if (masteryGain) gained.mastery = masteryGain;
     return gained;
+  }
+
+  // 只读查询：某船熟练经验 / 状态
+  masteryXp(shipId) { return this.data.mastery[shipId] | 0; }
+  masteryLevel(shipId) { return masteryLevelForXp(shipId, this.masteryXp(shipId)); }
+  tideClears(mapStyle, tier) {
+    const a = this.data.tide[mapStyle];
+    if (!Array.isArray(a)) return 0;
+    return a[Math.max(0, Math.min(2, tier | 0))] | 0;
   }
 }

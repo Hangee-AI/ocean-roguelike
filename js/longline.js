@@ -15,6 +15,9 @@ import {
   BOSS_RUSH, DAILY_TIDE, BossRushMode, DailyTideMode,
   dailyTidePlan, tideDayKey, tideSeed, tideTodaySummary, tideHasDay, recordTideResult,
 } from './trials.js';
+import { runMasteryXp, masteryLevelForXp, masteryState, shipMasteryDef } from './mastery.js';
+import { tideMods, tideRewardText } from './tide.js';
+import { ContractBoard } from './contracts.js';
 
 // 结算页待落库快照：App 在结算页被系统杀掉时，下次启动补记，避免成绩丢失。
 // 落库前先删 key（至多一次），保证不会重复结算。
@@ -110,6 +113,10 @@ export class LonglineGame extends Game {
           evolutions: run.evolutions | 0, endless: !!run.endless,
           achIds: Array.isArray(run.achIds) ? run.achIds : [],
           challengeId: run.challengeId || null,
+          shipId: run.shipId || '',
+          tideTier: run.tideTier | 0,
+          contractsDone: run.contractsDone | 0,
+          masteryXp: run.masteryXp | 0,
         });
         // 结算页通常负责解锁武器/进化图鉴；补结算路径也要补上
         Career.markSeen(run.weapons || {}, Array.isArray(run.evoNames) ? run.evoNames : []);
@@ -208,6 +215,26 @@ export class LonglineGame extends Game {
     };
   }
 
+  // P18-B5：本船熟练度等级（读 archive；老档无字段时恒 1 级，规则零回退）
+  _shipMasteryLevel(shipId) {
+    try { return this.archive && this.archive.masteryLevel ? this.archive.masteryLevel(shipId) : 1; }
+    catch (e) { return 1; }
+  }
+
+  // P18-B5：当前海图/潮位的难度配置；非世界启航（菜单直开模式）返回 null 保持原样
+  _getTideMods() {
+    if (!this._worldRegion) return null;
+    const style = (this.mapGen && this.mapGen.map && this.mapGen.map.styleId) || this._worldStyle || 'lagoon';
+    return tideMods(style, this._worldTide | 0);
+  }
+
+  _makeContracts() {
+    if (!this._worldRegion || !this._tideMods) return null;
+    const map = this.mapGen && this.mapGen.map;
+    if (!map) return null;
+    return new ContractBoard(map, this.seed, this._tideMods, { force: !!this._forceContract });
+  }
+
   _resetRun() {
     const id = this._modeId();
     super._resetRun();
@@ -219,6 +246,7 @@ export class LonglineGame extends Game {
       evolutions: 0,
       fishKinds: new Set(),
       bossType: null,
+      contracts: this.contracts ? this.contracts.done : 0,
       mapStyle: (this.mapGen && this.mapGen.map && this.mapGen.map.styleId) || '',
     };
     this._llPending = null;
@@ -366,6 +394,9 @@ export class LonglineGame extends Game {
         kind: 'daily_tide',
         hudLine: `种子 ${b.plan.seed} · ${b.plan.contractNames.join('/')}`,
       };
+    }
+    if (this._tideMods && this._worldRegion && this._tideMods.tier > 0) {
+      ex.phase = `${ex.phase} · ${this._tideMods.name}`;
     }
     return ex;
   }
@@ -516,6 +547,11 @@ export class LonglineGame extends Game {
       evolutions: this._llRun ? this._llRun.evolutions : 0,
       endless: !!(this.mode && this.mode.id === ENDLESS.id),
       challengeId: this._llChallenge ? this._llChallenge.id : null,
+      // P18-B5：本船 / 潮汐难度 / 契约（存档向后兼容：缺字段即默认）
+      shipId: (p.ship && p.ship.shipId) || '',
+      tideTier: this._worldRegion ? (this._worldTide | 0) : 0,
+      contractsDone: this._llRun ? (this._llRun.contracts | 0) : 0,
+      masteryMul: this._tideMods ? this._tideMods.masteryMul : 1,
     };
   }
 
@@ -546,9 +582,16 @@ export class LonglineGame extends Game {
       run.b1 = 'daily_tide';
       run.tideDay = this._b1.day;
     }
-    let achIds = [];
     // 多开：成就判定前先合并磁盘档案，避免用旧快照漏判
     try { this.archive.reload(); } catch (e) { /* 读档失败按内存档判定 */ }
+    // 熟练度经验先按「这艘船 + 潮位倍率」算好，供成就判定看升级后等级
+    run.masteryXp = runMasteryXp(run);
+    if (run.shipId) {
+      const beforeXp = this.archive.masteryXp ? this.archive.masteryXp(run.shipId) : 0;
+      run.masteryLevelBefore = masteryLevelForXp(run.shipId, beforeXp);
+      run.masteryLevelAfter = masteryLevelForXp(run.shipId, beforeXp + run.masteryXp);
+    }
+    let achIds = [];
     try { achIds = evaluate(run, this.archive); } catch (e) { achIds = []; }
     run.achIds = achIds;
     super._finishRun(win);
@@ -604,16 +647,37 @@ export class LonglineGame extends Game {
         }
       }
     }
+    // 高难潮位回报：结算遗物/分数按档位放大（平潮 ×1 = 基线不变）
+    const tm = this._tideMods;
+    if (this._pending && tm && tm.tier > 0) {
+      this._pending.relics = Math.max(0, Math.round((this._pending.relics | 0) * tm.relicMul));
+      this._pending.score = Math.max(0, Math.round((this._pending.score | 0) * tm.scoreMul));
+      if (this.result && this.result.active && this.result.refresh) {
+        try { this.result.refresh(this._resultStats()); } catch (e) { /* 展示失败不影响落库 */ }
+      }
+      if (this.result && this.result.flashNotice) {
+        try { this.result.flashNotice(`${tm.name}回报 · ${tideRewardText(tm.tier)}`, 5, true); } catch (e) { /* ignore */ }
+      }
+    }
     if (this._pending) {
       run.score = this._pending.score | 0;
       run.time = Number(this._pending.time) || run.time;
     }
     run.win = !!win;
     this._llPending = run;
-    if (achIds.length) {
-      const names = namesOf(achIds);
-      const text = `成就达成 · ${names.slice(0, 2).join(' / ')}${names.length > 2 ? ` 等 ${names.length} 项` : ''}`;
-      if (this.result && this.result.flashNotice) this.result.flashNotice(text, 2.6);
+    if (this.result && this.result.flashNotice) {
+      if (achIds.length) {
+        const names = namesOf(achIds);
+        const text = `成就达成 · ${names.slice(0, 2).join(' / ')}${names.length > 2 ? ` 等 ${names.length} 项` : ''}`;
+        this.result.flashNotice(text, 2.6);
+      }
+      // 熟练度升级回执：告诉玩家升到几级、拿到什么
+      if (run.shipId && run.masteryLevelAfter > run.masteryLevelBefore) {
+        const st = masteryState(run.shipId, (this.archive.masteryXp ? this.archive.masteryXp(run.shipId) : 0) + run.masteryXp);
+        const def = shipMasteryDef(run.shipId);
+        const txt = `熟练度提升 · ${def.name} Lv${run.masteryLevelAfter}「${st.curName}」· ${st.curRewards.slice(-1)[0] || ''}`;
+        this.result.flashNotice(txt, 3.2);
+      }
     }
     this._savePendingRun();
   }
@@ -651,6 +715,13 @@ export class LonglineGame extends Game {
         challengeId: run.challengeId || null,
         b1: run.b1 || null,
         tide: run.tide || null,
+        shipId: run.shipId || '',
+        tideTier: run.tideTier | 0,
+        contractsDone: run.contractsDone | 0,
+        masteryXp: run.masteryXp | 0,
+        masteryMul: run.masteryMul || 1,
+        masteryLevelBefore: run.masteryLevelBefore | 0,
+        masteryLevelAfter: run.masteryLevelAfter | 0,
       } : null,
     };
     savePending(data);
@@ -762,6 +833,10 @@ export class LonglineGame extends Game {
     }
     // 运行期断言：两处六项累计必须一致；不一致只告警，下次启动由 Career.reconcile 自愈。
     try { Career.assertConsistent('结算后'); } catch (e) { /* 断言失败不影响结算 */ }
+    // 菜单上的熟练度/下一步解锁读取最新落库结果
+    if (this.menu) {
+      try { if (this.menu.archive) this.menu.archive.reload(); } catch (e) { /* 忽略 */ }
+    }
     return rank;
   }
 }

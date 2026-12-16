@@ -37,7 +37,7 @@ function _fishSilhouette(img) {
 }
 
 export class FishSchool {
-  constructor(map, seedRandom, tier = 'high') {
+  constructor(map, seedRandom, tier = 'high', tideMult = null) {
     this.map = map;
     this.rand = seedRandom;
     this.fishes = [];
@@ -54,6 +54,8 @@ export class FishSchool {
     // 海域怪群倾向：同一套鱼种，按地图 biome 调整刷新权重（不改单条鱼数值）
     this.biome = map && map.biome;
     this.fauna = BIOME_FAUNA[this.biome] || null;
+    // P18-B5 潮汐档位：只在原权重上再乘一层构成倍率（不改单鱼数值/阶段解锁）
+    this.tideMult = tideMult || null;
     // 手机性能档：控制同屏上限与光效层数；默认 high，由 game 按 renderTier 注入
     this.setTier(tier);
     for (let i = 0; i < CONFIG.fish.count; i++) {
@@ -131,9 +133,10 @@ export class FishSchool {
       let total = 0;
       const mult = this.fauna && this.fauna.mult;
       const ws = ids.map((id) => {
-        // 先取阶段权重，再乘海域倾向；原权重为 0 的鱼种保持为 0（不破坏压力曲线解锁）
+        // 先取阶段权重，再乘海域倾向与潮汐构成；原权重为 0 的鱼种保持为 0（不破坏压力曲线解锁）
         const base = kinds[id].w[Math.min(stage, kinds[id].w.length - 1)] || 0;
-        const w = base * (mult && mult[id] != null ? mult[id] : 1);
+        const tideK = this.tideMult && this.tideMult[id] != null ? this.tideMult[id] : 1;
+        const w = base * (mult && mult[id] != null ? mult[id] : 1) * tideK;
         total += w;
         return w;
       });
@@ -944,6 +947,30 @@ export class FishSchool {
                 kind: f.kind, damage: Math.round(ramDmg), src: 'ram',
               });
             }
+            // 撞角船熟练度 4/5 级：命中冻缓 / 震开周围鱼（规则小改，只在本船生效）
+            if (bowRule) {
+              const mf = ship.masteryFlags || {};
+              if (mf.chill) {
+                applyStatus(f, 'chill', {
+                  events, playerId: ship.playerId, slowT: 1.2,
+                  mods: ship.statusMods, x: f.x, y: f.y,
+                });
+              }
+              if (mf.shock) {
+                const rr = bowCfg.ramShock || 96;
+                for (const o of this.fishes) {
+                  if (!o || o === f || o.dead) continue;
+                  const dx2 = o.x - f.x, dy2 = o.y - f.y;
+                  const d2 = Math.hypot(dx2, dy2);
+                  if (d2 > rr || d2 < 1) continue;
+                  if (!o.knockImmune) {
+                    o.x += (dx2 / d2) * 26;
+                    o.y += (dy2 / d2) * 26;
+                  }
+                  o.scared = Math.max(o.scared || 0, 0.6);
+                }
+              }
+            }
             f.ramCd = c.touchCooldown;
           }
           // 撞船伤害（独立冷却）；幽灵帆无敌期间不受伤
@@ -966,7 +993,36 @@ export class FishSchool {
               const away = Math.atan2(f.y - ship.y, f.x - ship.x);
               f.x += Math.cos(away) * (wardCfg.repulse || 38);
               f.y += Math.sin(away) * (wardCfg.repulse || 38);
-              f.scared = Math.max(f.scared || 0, 0.8);
+              // 灯船熟练度：弹开更远的惊散 / 灼烧波及身旁一条鱼
+              const lm = ship.masteryFlags || {};
+              const scareT = lm.fear ? (wardCfg.repulseScare || 1.6) : 0.8;
+              f.scared = Math.max(f.scared || 0, scareT);
+              if (lm.chain) {
+                let near = null, nd = 128;
+                for (const o of this.fishes) {
+                  if (o === f || o.dead) continue;
+                  const dd = Math.hypot(o.x - f.x, o.y - f.y);
+                  if (dd < nd) { nd = dd; near = o; }
+                }
+                if (near) {
+                  const dW2 = dmgW * 0.5;
+                  near.hp -= dW2;
+                  near.hitFlash = 1;
+                  applyStatus(near, 'burn', {
+                    events, playerId: ship.playerId, mods: ship.statusMods, x: near.x, y: near.y,
+                  });
+                  if (near.hp <= 0 && !near.dead) {
+                    near.dead = true;
+                    events.push({
+                      type: 'kill', x: near.x, y: near.y, score: CONFIG.fish.score,
+                      playerId: ship.playerId, xp: (CONFIG.fish.kinds[near.kind] || {}).xp || 1,
+                      kind: near.kind, damage: Math.round(dW2), src: 'fire',
+                    });
+                  } else {
+                    events.push({ type: 'hit', x: near.x, y: near.y, damage: Math.round(dW2), src: 'fire', playerId: ship.playerId });
+                  }
+                }
+              }
               if (f.hp <= 0 && !f.dead) {
                 f.dead = true;
                 events.push({
@@ -985,6 +1041,8 @@ export class FishSchool {
               if (ship.ruleStats) ship.ruleStats.ramFlank++;
             }
             if (wardRule && isDanger && ship.ruleStats) ship.ruleStats.wardDanger++;
+            // 灯船熟练度 5 级：危险鱼撞灯船伤害减半
+            if (wardRule && isDanger && wardCfg && wardCfg.dangerMul) dmg *= wardCfg.dangerMul;
             // 裂礁鱼冲撞命中：比普通接触更重；命中后结束冲撞
             if (f.kind === 'rammer' && f.rushT > 0) {
               dmg *= FISH_AI.rammer.hitMul;
@@ -1003,6 +1061,7 @@ export class FishSchool {
               f.slowT = Math.max(f.slowT || 0, BW.time[lv]);
               events.push({ type: 'barnacle', x: f.x, y: f.y, playerId: ship.playerId });
             }
+
             // 电鳗：命中即电麻（极速/转向下降），读成"被电了一下"
             if (kc.zap) {
               ship.shock = Math.max(ship.shock || 0, kc.zap.shock);
