@@ -196,7 +196,9 @@ export class Menu {
     this.settings = settings;  // 玩家设置（震动/配色/字号）
     this.daily = opts.daily || null; // 每日目标（与局内共用同一实例）
     this.showSettings = false;
+    this.showFeedback = false;  // 设置 → 战斗反馈二级面板（P18-C1）
     this._settingsRows = [];
+    this._feedbackRows = [];
     // 隐私政策 / 用户协议：文本内置在 js/legal.js，设置页进入（.md 不进发布包）
     this.showLegal = null;      // null | 'index' | 'privacy' | 'terms'
     this.legalPage = 0;
@@ -873,7 +875,7 @@ export class Menu {
           try { this.archive.reload(); } catch (e) { /* 长线档案异常不影响原有图鉴 */ }
           return null;
         }
-        if (b.id === 'settings') { this.showSettings = true; return null; }
+        if (b.id === 'settings') { this.showSettings = true; this.showFeedback = false; return null; }
         if (b.id === 'shipyard') { this.showShipyard = true; this._yardMsg = ''; return null; }
         if (b.id === 'daily') { this.showDaily = true; this.dailyMsg = ''; this._layoutDaily(); return null; }
         if (b.id === 'today') { this.showBoard = true; return null; }
@@ -955,11 +957,11 @@ export class Menu {
     }
   }
 
-  // ── 设置面板：震动 / 色盲友好配色 / 文字大小（点行循环，点外部关闭） ──
+  // ── 设置面板：震动 / 色盲友好配色 / 文字大小 / 战斗反馈（点行循环，点外部关闭） ──
   _settingsLayout() {
     const w = this.w, h = this.h;
     const groups = [
-      { label: '体感反馈', keys: ['vibrate', 'music', 'sfx'] },
+      { label: '体感反馈', keys: ['vibrate', 'feedback', 'music', 'sfx'] },
       { label: '视觉显示', keys: ['quality', 'reduceShake', 'reduceFx', 'colorblind', 'text'] },
       { label: '关于', keys: ['legal', 'guide'] },
     ];
@@ -967,6 +969,8 @@ export class Menu {
     const totalRows = groups.reduce((n, g) => n + g.keys.length, 0);
     const portrait = this._portrait;
     const rows = [], labels = [];
+    const rowCount = groups.reduce((n, g) => n + g.keys.length, 0);
+    const labelCount = groups.length;
     if (portrait) {
       const p = { x: 12, y: 12, w: w - 24, h: h - 24 };
       const pad = 22;
@@ -1030,8 +1034,169 @@ export class Menu {
     this._settingsGroups = labels;
   }
 
+  // ── 战斗反馈二级面板：震动/顿帧/闪白/伤害数字/击退/特效档（点行循环，返回设置） ──
+  _feedbackLayout() {
+    this._settingsLayout();
+    const w = this.w, h = this.h, p = this._settingsPanel;
+    const groups = [
+      { label: '打击反馈', keys: ['shake', 'hitstop', 'flash', 'dmgNum', 'knock'] },
+      { label: '画面特效', keys: ['fx'] },
+    ];
+    const portrait = this._portrait;
+    const rows = [], labels = [];
+    const rowCount = 6, labelCount = 2;
+    if (portrait) {
+      const pad = 22;
+      const short = h < 700;
+      const headH = short ? 110 : 150;
+      const doneH = short ? 44 : 48;
+      const doneTop = p.y + p.h - doneH - (short ? 8 : 12);
+      const labelH = short ? 20 : 24;
+      const space = doneTop - (p.y + headH) - (short ? 44 : 16);
+      const gap = short ? 12 : 20;
+      const rowH = Math.max(short ? 30 : 38, Math.min(56,
+        Math.floor((space - labelCount * labelH - (labelCount - 1) * gap) / rowCount)));
+      let y = p.y + headH;
+      groups.forEach((g, gi) => {
+        labels.push({ label: g.label, y: y + 13, x: p.x + pad, w: p.w - pad * 2 });
+        y += labelH;
+        for (const key of g.keys) { rows.push({ key, x: p.x + pad, y, w: p.w - pad * 2, h: rowH }); y += rowH; }
+        if (gi < groups.length - 1) y += gap;
+      });
+      this._feedbackHead = { x: p.x + pad, y: p.y + 26, w: p.w - pad * 2 };
+      this._feedbackDone = { x: p.x + pad, y: doneTop, w: p.w - pad * 2, h: doneH };
+      this._feedbackClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
+    } else {
+      const compact = h < 560;
+      const rail = compact ? 214 : 286;
+      const pad = compact ? 20 : 34;
+      const headH = compact ? 76 : 152;
+      const doneH = compact ? 30 : 44;
+      const doneTop = compact ? p.y + 16 : p.y + p.h - doneH - 20;
+      const labelH = compact ? 18 : 24;
+      const space = (compact ? p.y + p.h - 16 : doneTop) - (p.y + headH) - 12;
+      const rowH = Math.max(compact ? 22 : 26, Math.min(48,
+        Math.floor((space - labelCount * labelH - 30) / rowCount)));
+      const base = rowCount * rowH + labelCount * labelH;
+      const gap = Math.max(4, (space - base) / Math.max(1, labelCount - 1));
+      let y = p.y + headH;
+      groups.forEach((g, gi) => {
+        labels.push({ label: g.label, y: y + (compact ? 9 : 13), x: p.x + rail + pad, w: p.w - rail - pad * 2 });
+        y += labelH;
+        for (const key of g.keys) { rows.push({ key, x: p.x + rail + pad, y, w: p.w - rail - pad * 2, h: rowH }); y += rowH; }
+        if (gi < groups.length - 1) y += gap;
+      });
+      this._feedbackHead = { x: p.x + pad, y: p.y + (compact ? 24 : 38), w: rail - pad * 2 };
+      this._feedbackDone = compact
+        ? { x: p.x + p.w - 152, y: p.y + 16, w: 96, h: doneH }
+        : { x: p.x + p.w - pad - 152, y: doneTop, w: 152, h: doneH };
+      this._feedbackClose = { x: p.x + p.w - 46, y: p.y + 16, w: 30, h: 30 };
+    }
+    this._feedbackRows = rows;
+    this._feedbackGroups = labels;
+  }
+
+  _renderFeedback(ctx) {
+    const T = theme();
+    const w = this.w, h = this.h;
+    this._feedbackLayout();
+    const p = this._settingsPanel;
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, w, h);
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+    const head = this._feedbackHead;
+    const s = this.settings;
+    this._kicker(ctx, 'S Y S T E M  ·  打 击 反 馈', head.x, head.y + 12, T.accentA(0.64));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${this._portrait ? 30 : (this.h < 560 ? 24 : 34)}px ${T.font}`;
+    _snapText(ctx, '战斗反馈', head.x, head.y + (this._portrait ? 52 : (this.h < 560 ? 46 : 54)));
+    ctx.fillStyle = T.dim;
+    ctx.font = `12px ${T.font}`;
+    if (this._portrait || this.h >= 560) {
+      const desc = this._portrait
+        ? ['可关闭或减弱命中停顿、闪白、数字与震动。']
+        : ['可关闭或减弱命中停顿、闪白、数字与震动。', '越克制越清楚；默认保持标准。'];
+      desc.forEach((l, i) => _snapText(ctx, l, head.x, head.y + (this._portrait ? 76 : 80) + i * 17));
+    }
+    if (!this._portrait && this.h >= 560) {
+      this._rule(ctx, head.x, head.y + 116, head.w, 0.20);
+      ctx.fillStyle = T.faint;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, '改动立即生效 · 记在这条船上', head.x, head.y + 138);
+    }
+    if (this._settingsRail) {
+      const rx = p.x + this._settingsRail;
+      const vg = ctx.createLinearGradient(rx, p.y + 34, rx, p.y + p.h - 34);
+      vg.addColorStop(0, T.lineA(0.02));
+      vg.addColorStop(0.2, T.lineA(0.22));
+      vg.addColorStop(0.8, T.lineA(0.16));
+      vg.addColorStop(1, T.lineA(0.02));
+      ctx.fillStyle = vg;
+      ctx.fillRect(rx, p.y + 34, 1, p.h - 68);
+    }
+    const labels = {
+      shake: '屏幕震动', hitstop: '命中停顿', flash: '命中闪白',
+      dmgNum: '伤害数字', knock: '击退反馈', fx: '特效档位',
+    };
+    for (const g of this._feedbackGroups) {
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.accentA(0.62);
+      ctx.font = `10px ${T.font}`;
+      this._tracked(ctx, g.label, g.x, g.y, 1.8);
+      this._rule(ctx, g.x + 62, g.y - 3, g.w - 62, 0.16);
+    }
+    for (const r of this._feedbackRows) {
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.inkSoft;
+      ctx.font = `${this._portrait ? 14 : 13}px ${T.font}`;
+      _snapText(ctx, labels[r.key] || r.key, r.x, r.y + r.h / 2);
+      ctx.textAlign = 'right';
+      const right = r.x + r.w;
+      const val = s ? s.optionLabel(r.key) : '标准';
+      const off = val === '关闭' || val === '精简';
+      ctx.fillStyle = off ? T.dim : T.hi;
+      ctx.font = `${this._portrait ? 13 : 12}px ${T.font}`;
+      _snapText(ctx, val, right - 16, r.y + r.h / 2 + 1);
+      const ax = right - 6, ay = r.y + r.h / 2;
+      ctx.strokeStyle = T.accentA(0.45);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
+      ctx.stroke();
+      ctx.fillStyle = T.lineA(0.10);
+      ctx.fillRect(r.x, r.y + r.h - 1, r.w, 1);
+    }
+    this._actionBtn(ctx, this._feedbackDone, '返回', 'primary', 13);
+    this._drawCloseX(ctx, this._feedbackClose, T);
+    ctx.restore();
+  }
+
+  _feedbackTap(x, y) {
+    const s = this.settings;
+    const hit = (b) => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+    if (hit(this._feedbackClose)) { this.showFeedback = false; this.showSettings = false; return null; }
+    if (hit(this._feedbackDone)) { this.showFeedback = false; return null; }
+    if (s) {
+      for (const r of this._feedbackRows) {
+        if (hit(r)) { s.cycleOption(r.key); return null; }
+      }
+    }
+    const panel = this._settingsPanel;
+    if (!panel || x < panel.x || x > panel.x + panel.w || y < panel.y || y > panel.y + panel.h) {
+      this.showFeedback = false;
+      this.showSettings = false;
+    }
+    return null;
+  }
+
   // ── 设置面板：描述留在左栏，选项按语义分组；行间用细线而不是一只只盒子 ──
   _renderSettings(ctx) {
+    if (this.showFeedback) { this._renderFeedback(ctx); return; }
     const T = theme();
     const w = this.w, h = this.h;
     this._settingsLayout();
@@ -1097,6 +1262,7 @@ export class Menu {
     // 分组标题 + 选项行
     const values = {
       vibrate: s && s.vibrate ? '开' : '关',
+      feedback: s && s.feedbackSummary ? s.feedbackSummary() : '标准',
       music: s && s.music ? '开' : '关',
       sfx: s && s.sfx ? '开' : '关',
       quality: s ? s.qualityLabel() : '自动',
@@ -1125,7 +1291,7 @@ export class Menu {
       const right = r.x + r.w;
       const labelMax = right - r.x - (toggle[r.key] ? 86 : 62);
       _snapText(ctx, {
-        vibrate: '震动反馈', music: '背景音乐', sfx: '音效',
+        vibrate: '震动反馈', feedback: '战斗反馈', music: '背景音乐', sfx: '音效',
         quality: '画面质量', reduceShake: '降低震动', reduceFx: '降低特效',
         colorblind: '色盲友好配色', text: '文字大小',
         legal: '隐私政策 / 用户协议', guide: '新手引导 · 重看',
@@ -1172,6 +1338,7 @@ export class Menu {
   }
 
   _settingsTap(x, y) {
+    if (this.showFeedback) return this._feedbackTap(x, y);
     const s = this.settings;
     const close = this._settingsClose;
     const done = this._settingsDone;
@@ -1179,6 +1346,7 @@ export class Menu {
     const hit = (b) => hitBox(b, x, y, 0, 44);
     if (hit(close) || hit(done)) {
       this.showSettings = false;
+      this.showFeedback = false;
       return null;
     }
     if (s) {
@@ -1187,6 +1355,7 @@ export class Menu {
           if (r.key === 'legal') { this.showSettings = false; this.showLegal = 'index'; return null; }
           // 重看新手引导：直接打开图鉴「新手」页；不重置已看状态，避免局内提示再次打扰
           if (r.key === 'guide') { this.showSettings = false; this.showCodex = true; this.codexTab = 4; return null; }
+          if (r.key === 'feedback') { this.showFeedback = true; return null; }
           if (r.key === 'text') s.cycleText();
           else if (r.key === 'quality') s.cycleQuality();
           else s.toggle(r.key);
@@ -1196,6 +1365,7 @@ export class Menu {
     }
     if (!panel || x < panel.x || x > panel.x + panel.w || y < panel.y || y > panel.y + panel.h) {
       this.showSettings = false;
+      this.showFeedback = false;
     }
     return null;
   }

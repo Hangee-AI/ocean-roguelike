@@ -2,6 +2,7 @@
 // 设计原则：只用形体与物理——水、泡沫、木屑、鳞片、血雾、烟、气泡、油污、船体碎片。
 // 不使用发光粒子、光点、光晕、光圈、bloom、全屏闪白或色脉冲；同屏全部 source-over 绘制。
 // 性能：所有对象固定容量环形覆写；按 low/mid/high 降级粒子数量与上限。
+import { hitProfile, evolveProfile } from './feedback.js';
 
 const K_DROP = 0;   // 水珠：带一条弯水线，靠重力画出弧线
 const K_FOAM = 1;   // 泡沫碎屑：贴水面的白色不规则小块
@@ -457,71 +458,317 @@ export class Vfx {
   }
 
   // ── 对外事件 ────────────────────────────────────────────────────────────
-  // 命中/击杀：水花弧线、泡沫环、木屑、鳞片、血雾，方向跟随攻击方向
-  hit(e, tier, angle) {
-    const fam = FAM[e.src] || FAM.default;
+  // 命中/击杀：按武器档案（js/feedback.js）走各自的命中形体，不再是一套通用水花。
+  // 方向跟随攻击方向；同帧死亡超过 4 只时后续走轻量版，避免粒子池被清屏打满。
+  hit(e, tier, angle, prof = null) {
+    const p = prof || hitProfile(e.src);
+    const fam = FAM[p.fam] || FAM[e.src] || FAM.default;
     const kill = e.type === 'kill';
     const heavy = e.kind === 'elite' || e.kind === 'boss';
-    // 普通鱼死亡只做"一拍水花"：尺寸约为鱼身一半，不再盖住船和旁边的鱼
     const kindSc = heavy ? (e.kind === 'boss' ? 2.0 : 1.35) : (kill ? 0.5 : 1);
-    // 同一帧超过 4 只死亡只给前 4 只完整演出，其余走轻量版：
-    // 怪海被一炮清屏时不会再把 720 粒子池瞬间打满、每帧多画几百个粒子和环
     let full = true;
     if (kill) { this._frameKills++; full = this._frameKills <= 4 || heavy; }
     const ti = Math.max(tier | 0, kill ? 1 : 0);
-    // 普通鱼死亡不吃"重击尺寸"：哪怕炮伤再高，击杀演出也按轻击体量走
     const tiV = kill && !heavy ? Math.min(ti, 1) : ti;
     const x = e.x, y = e.y;
     const a0 = angle == null ? -Math.PI / 2 : angle;
     const burstSc = kill && !full ? 0.6 : 1;
 
-    // ① 水花：按攻击方向扇形溅出，重击/击杀更远更高
-    this.splash(x, y, (0.6 + tiV * 0.3) * kindSc * burstSc, a0);
-    // 像素命中：普通鱼死亡不挂白闪爆点，只保留精英/BOSS 与重击命中
+    this._hitStyle(p.style || 'cannon', x, y, a0, tiV, kindSc, burstSc, kill, full, heavy, fam, p);
+
+    // 像素命中：普通鱼死亡不挂白闪爆点，只保留精英/BOSS 与中/重击命中
     if (full && (heavy || (!kill && ti >= 1))) {
       this._pfx('hitSpark', x, y, {
         angle: a0,
         world: Math.min(1.5, kindSc * (kill ? 1.1 : 1)),
       });
     }
-    // ② 贴水面的泡沫环：短促扩散，不发光
-    this._ring(x, y, 4 * kindSc * burstSc, (18 + 10 * tiV) * kindSc * burstSc, 0.3 + 0.05 * tiV,
-      R_FOAM, 1.7 * kindSc, 0.56, Math.random() * 9);
-    if (kill && !full) {
-      // 同帧后续击杀：只留两片鳞和一小圈泡沫，保证"死了"能看见但不堆叠
-      for (let i = 0; i < 2; i++) {
-        const a = a0 + (Math.random() - 0.5) * 2.2;
-        this._scale(x, y, a, 70 + Math.random() * 90, 0.24 + Math.random() * 0.18,
-          1.2 + Math.random() * 1.2, i % 2 ? '#e2eef0' : fam.scale);
-      }
-      return;
-    }
+    if (kill && !full) return;
 
-    // ③ 鱼鳞：沿攻击方向翻飞，带翻滚
-    const sn = this.quality === 0 ? 2 : this._n((kill ? 3 : 3) + tiV);
-    for (let i = 0; i < sn; i++) {
-      const a = a0 + (Math.random() - 0.5) * 2.6;
-      const sp = (90 + Math.random() * 150 + tiV * 30) * (kill ? 1.15 : 1);
-      this._scale(x, y, a, sp, 0.3 + Math.random() * 0.28,
-        (1.4 + Math.random() * 1.8) * kindSc, i % 3 === 0 ? '#e2eef0' : fam.scale);
-    }
-    // ④ 血雾：短暂弥漫，压得很低
-    this.blood(x, y, a0, (0.5 + tiV * 0.25) * kindSc);
-
-    // ⑤ 木屑/碎块：只给有木壳的精英/BOSS 命中，普通鱼被炮击杀掉时不再喷一屏幕木板
-    if (heavy && WOOD_SRC[e.src] && (ti >= 1 || kill)) {
-      this.wood(x, y, a0, (0.55 + ti * 0.3) * kindSc);
-    }
-
-    // ⑥ 击杀：普通鱼只补两小块碎屑；大环留给精英/BOSS
+    // 击杀收尾：大环留给精英/BOSS；普通鱼只补少量碎屑（颜色按武器材质）
     if (kill) {
       if (heavy) this._ring(x, y, 8 * kindSc, (52 + 10 * ti) * kindSc, 0.5, R_WAVE, 1.6, 0.3, Math.random() * 9);
       const cn = this.quality === 0 ? 1 : this._n(heavy ? 3 + ti : 1);
+      const chunkCol = p.style === 'frost' ? '#dff8ff' : (heavy ? fam.wood : fam.scale);
       for (let i = 0; i < cn; i++) {
         const a = a0 + (Math.random() - 0.5) * 2.8;
         this._chunk(x, y, a, 100 + Math.random() * 120, 0.35 + Math.random() * 0.25,
-          1.2 + Math.random() * 1.8 * kindSc, heavy ? fam.wood : fam.scale);
+          1.2 + Math.random() * 1.8 * kindSc, chunkCol);
       }
+    }
+  }
+
+  // 逐武器命中形体（15 把武器 + 撞击 共用；形状/材质/方向/数量均可区分）
+  _hitStyle(style, x, y, a0, ti, kindSc, burstSc, kill, full, heavy, fam, p) {
+    const sc = kindSc * burstSc;
+    const q = this.quality;
+    const n = (base) => (q === 0 ? Math.max(1, Math.round(base * 0.45)) : this._n(base));
+    const ringFoam = (r1, life, w, a) => this._ring(x, y, 4 * sc, r1 * sc, life, R_FOAM, w, a, Math.random() * 9);
+    const ringWave = (r1, life, w, a) => this._ring(x, y, 8 * sc, r1 * sc, life, R_WAVE, w, a, Math.random() * 9);
+    const scales = (cnt, col) => {
+      const m = q === 0 ? Math.min(2, cnt) : this._n(cnt);
+      for (let i = 0; i < m; i++) {
+        const a = a0 + (Math.random() - 0.5) * 2.6;
+        this._scale(x, y, a, (90 + Math.random() * 150 + ti * 30) * (kill ? 1.15 : 1),
+          0.3 + Math.random() * 0.28, (1.4 + Math.random() * 1.8) * sc,
+          i % 3 === 0 ? '#e2eef0' : (col || fam.scale));
+      }
+    };
+    const drops = (cnt, ang, spread, sp0, sp1, col, grav = 180, life0 = 0.28, life1 = 0.55, sz0 = 1.2, sz1 = 2.4) => {
+      const m = n(cnt);
+      for (let i = 0; i < m; i++) {
+        const a = ang + (Math.random() - 0.5) * spread;
+        this._drop(x, y, a, (sp0 + Math.random() * (sp1 - sp0)) * (kill ? 1.1 : 1),
+          life0 + Math.random() * (life1 - life0), sz0 + Math.random() * (sz1 - sz0), col, grav, 1);
+      }
+    };
+    const woodBits = (cnt, ang, spread, sc2 = sc, col) => {
+      const m = n(cnt);
+      for (let i = 0; i < m; i++) {
+        const a = ang + (Math.random() - 0.5) * spread;
+        this._chunk(x, y, a, (80 + Math.random() * 140) * sc2, 0.3 + Math.random() * 0.26,
+          (1.2 + Math.random() * 1.8) * sc2, col || fam.wood);
+      }
+    };
+
+    switch (style) {
+      case 'lightning': {
+        // 引雷桅杆：冷白电弧碎屑 + 少量水珠 + 细泡沫环，无血雾/木屑
+        ringFoam(22 + 8 * ti, 0.24, 1.6, 0.56);
+        drops(5, Math.random() * 6.28, 6.28, 180, 320, '#eafaff', 60, 0.12, 0.24, 1.0, 2.0);
+        drops(3, a0, 2.2, 130, 220, '#bfe8ff', 120, 0.16, 0.28, 1.0, 1.8);
+        scales(1, '#d8f0f6');
+        break;
+      }
+      case 'fire': {
+        // 照明灯笼：橙红火星 + 焦黑烟团 + 小泡沫环，读成"灯油在烧"
+        ringFoam(16 + 6 * ti, 0.26, 1.4, 0.46);
+        const m = n(6 + ti);
+        for (let i = 0; i < m; i++) {
+          const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+          this._drop(x + (Math.random() - 0.5) * 8 * sc, y + (Math.random() - 0.5) * 5 * sc, a,
+            (40 + Math.random() * 80) * sc, 0.3 + Math.random() * 0.3, 1.2 + Math.random() * 1.5,
+            i % 3 === 0 ? '#ffcf8a' : '#d98a4a', -26, 1);
+        }
+        for (let i = 0; i < n(2); i++) {
+          this._smoke(x + (Math.random() - 0.5) * 8, y - 4, -Math.PI / 2 + (Math.random() - 0.5) * 1.4,
+            16 + Math.random() * 20, 0.4 + Math.random() * 0.3, 3.8 + Math.random() * 3.2, '#2a2420');
+        }
+        scales(1, '#d8c8b8');
+        break;
+      }
+      case 'dolphin': {
+        // 海豚伙伴：小水花 + 蓝白水珠 + 鳞片，轻快不拖泥
+        this.splash(x, y, (0.45 + ti * 0.22) * sc, a0);
+        ringFoam(15 + 7 * ti, 0.26, 1.3, 0.48);
+        drops(4, a0, 2.4, 90, 190, '#d8f4fa', 170);
+        scales(3, '#c8e4ec');
+        break;
+      }
+      case 'vortex': {
+        // 唤潮螺：切向水线 + 双细泡沫环，读成"被拧进去"
+        this._ring(x, y, 4 * sc, (22 + 8 * ti) * sc, 0.3, R_FOAM, 1.5, 0.5, Math.random() * 9);
+        this._ring(x, y, 2 * sc, (13 + 6 * ti) * sc, 0.42, R_WAVE, 1.4, 0.26, Math.random() * 9);
+        const m = n(5);
+        for (let i = 0; i < m; i++) {
+          const a = a0 + Math.PI / 2 + (Math.random() - 0.5) * 1.6;
+          this._drop(x, y, a, 80 + Math.random() * 80, 0.24 + Math.random() * 0.16,
+            1.1 + Math.random() * 1.2, '#c8f0ec', 40, 0);
+        }
+        scales(2, '#c0e0dc');
+        break;
+      }
+      case 'charge': {
+        // 突进冲角：重浪 + 木屑 + 碎块，前向冲击最强
+        this.splash(x, y, (0.95 + ti * 0.32) * sc, a0);
+        ringFoam(20 + 10 * ti, 0.32, 1.8, 0.56);
+        ringWave(26 + 8 * ti, 0.42, 1.6, 0.3);
+        woodBits(2 + (heavy ? 2 : 0), a0, 2.4);
+        this.wood(x, y, a0, (0.5 + ti * 0.3) * sc);
+        scales(2);
+        this.blood(x, y, a0, (0.45 + ti * 0.2) * sc);
+        break;
+      }
+      case 'frost': {
+        // 寒潮领域：冰晶薄片 + 冷白霜环，不溅水花
+        ringFoam(18 + 8 * ti, 0.28, 1.6, 0.52);
+        const m = n(6 + ti);
+        for (let i = 0; i < m; i++) {
+          const a = Math.random() * Math.PI * 2;
+          this._chunk(x, y, a, (80 + Math.random() * 130) * sc, 0.32 + Math.random() * 0.28,
+            (1.4 + Math.random() * 1.7) * sc,
+            i % 3 === 0 ? '#e8fcff' : i % 3 === 1 ? '#bff2ff' : '#9fe8ff');
+        }
+        drops(3, a0, 2.4, 80, 150, '#eafcff', 60, 0.18, 0.3, 1.0, 1.6);
+        break;
+      }
+      case 'mine': {
+        // 水雷：中等爆点（水花+气泡+烟+铁木碎屑）
+        this.splash(x, y, (0.85 + ti * 0.3) * sc, a0);
+        ringFoam(24 + 10 * ti, 0.34, 2.0, 0.56);
+        ringWave(30 + 10 * ti, 0.46, 1.6, 0.28);
+        for (let i = 0; i < n(3); i++) {
+          const a = Math.random() * Math.PI * 2;
+          this._bubble(x + (Math.random() - 0.5) * 18 * sc, y + (Math.random() - 0.5) * 12 * sc,
+            1.4 + Math.random() * 2.6, 0.5 + Math.random() * 0.5);
+        }
+        for (let i = 0; i < n(2); i++) {
+          this._smoke(x + (Math.random() - 0.5) * 12, y - 4, -Math.PI / 2 + (Math.random() - 0.5) * 2,
+            18 + Math.random() * 24, 0.45 + Math.random() * 0.35, 4 + Math.random() * 3.4, i % 2 ? '#4e4a44' : '#68635a');
+        }
+        woodBits(3, Math.random() * 6.28, 6.28);
+        scales(2);
+        break;
+      }
+      case 'beacon': {
+        // 灯塔光束：沿束方向的灼热火星 + 焦烟，读成"被光柱扫焦"
+        ringFoam(15 + 6 * ti, 0.24, 1.3, 0.46);
+        const m = n(5);
+        for (let i = 0; i < m; i++) {
+          const a = a0 + (Math.random() - 0.5) * 0.9;
+          this._drop(x, y, a, (70 + Math.random() * 110) * sc, 0.22 + Math.random() * 0.2,
+            1.1 + Math.random() * 1.4, i % 2 ? '#fff0c0' : '#e08a3a', -20, 1);
+        }
+        for (let i = 0; i < n(3); i++) {
+          this._smoke(x, y - 3, a0 + (Math.random() - 0.5) * 1.2, 14 + Math.random() * 20,
+            0.36 + Math.random() * 0.26, 3 + Math.random() * 2.6, '#2a221c');
+        }
+        scales(1, '#d8c8b8');
+        break;
+      }
+      case 'harpoon': {
+        // 船首弩：穿甲木屑/硬壳碎片 + 尖锐前向水线，无血雾
+        this.splash(x, y, 0.42 * sc, a0);
+        ringFoam(14 + 6 * ti, 0.22, 1.3, 0.44);
+        drops(3, a0, 0.6, 160, 280, '#f0e8d0', 140, 0.16, 0.28, 1.0, 1.8);
+        woodBits(2 + (heavy ? 2 : 0), a0, 1.4);
+        if (heavy) this.wood(x, y, a0, (0.5 + ti * 0.3) * sc);
+        scales(2, '#d8d0b8');
+        break;
+      }
+      case 'sonic': {
+        // 鲸歌：同心声波环 + 径向推开的水珠，无鳞片/血雾
+        this._ring(x, y, 4 * sc, (22 + 10 * ti) * sc, 0.34, R_FOAM, 1.8, 0.52, Math.random() * 9);
+        this._ring(x, y, 2 * sc, (14 + 7 * ti) * sc, 0.46, R_WAVE, 1.5, 0.3, Math.random() * 9);
+        const m = n(6);
+        for (let i = 0; i < m; i++) {
+          const a = (i / m) * Math.PI * 2 + Math.random() * 0.4;
+          this._drop(x, y, a, 70 + Math.random() * 60, 0.24 + Math.random() * 0.16,
+            1.1 + Math.random() * 1.2, '#d8f4f2', 20, 0);
+        }
+        scales(1, '#c8e4e4');
+        break;
+      }
+      case 'tentacle': {
+        // 章鱼幼体：墨雾 + 湿鞭水珠 + 小环
+        ringFoam(16 + 6 * ti, 0.26, 1.4, 0.46);
+        for (let i = 0; i < n(1); i++) {
+          this._mist(x, y, a0, 18 + Math.random() * 20, 0.34 + Math.random() * 0.2, 4.4 + Math.random() * 3,
+            '#241a2a');
+        }
+        drops(4, a0, 2.6, 80, 170, '#d8e8ea', 160);
+        scales(2, '#c8bde0');
+        break;
+      }
+      case 'trawl': {
+        // 拖网：湿绳水珠 + 小泡沫 + 鳞片，无血雾
+        ringFoam(14 + 6 * ti, 0.24, 1.3, 0.44);
+        drops(3, Math.random() * 6.28, 6.28, 60, 130, '#d8eee8', 190, 0.24, 0.4, 1.0, 1.8);
+        for (let i = 0; i < n(2); i++) {
+          const a = Math.random() * Math.PI * 2;
+          this._foam(x + Math.cos(a) * 6 * sc, y + Math.sin(a) * 4 * sc, a, 24 + Math.random() * 24,
+            0.32 + Math.random() * 0.16, 1.2 + Math.random() * 1.4, '#dceee8');
+        }
+        scales(2, '#c8dcd8');
+        break;
+      }
+      case 'depth': {
+        // 深水炸弹：向上抽起的水柱 + 气泡 + 双环（比水雷高、更重）
+        ringFoam(24 + 12 * ti, 0.36, 2.0, 0.58);
+        ringWave(32 + 12 * ti, 0.5, 1.8, 0.3);
+        drops(7, -Math.PI / 2, 0.9, 150, 280, '#dff2f4', 260, 0.32, 0.55, 1.3, 2.4);
+        for (let i = 0; i < n(3); i++) {
+          this._bubble(x + (Math.random() - 0.5) * 22 * sc, y + (Math.random() - 0.5) * 12 * sc,
+            1.4 + Math.random() * 2.8, 0.6 + Math.random() * 0.6);
+        }
+        scales(2);
+        break;
+      }
+      case 'oilspray': {
+        // 鲸油喷筒：深琥珀油滴 + 油膜斑 + 少量水珠，无血雾
+        ringFoam(13 + 5 * ti, 0.26, 1.3, 0.4);
+        if (q > 0) this._oil(x + (Math.random() - 0.5) * 8, y + (Math.random() - 0.5) * 6, 4 + Math.random() * 4, 0.4 + Math.random() * 0.3);
+        drops(5, a0, 2.2, 50, 120, '#c89a52', 150, 0.2, 0.38, 1.2, 2.1);
+        drops(1, a0, 1.4, 40, 80, '#3a3018', 130, 0.2, 0.34, 1.0, 1.7);
+        if (q > 0) this._mist(x, y, a0, 18 + Math.random() * 16, 0.3 + Math.random() * 0.2,
+          3.8 + Math.random() * 2.6, '#4a3c22');
+        scales(1, '#d8c8b8');
+        break;
+      }
+      case 'ram': {
+        // 船体撞击：冷白撞击水花 + 泡沫环
+        this.splash(x, y, (0.6 + ti * 0.25) * sc, a0);
+        ringFoam(18 + 8 * ti, 0.3, 1.7, 0.56);
+        drops(3, a0, 2.2, 80, 170, '#e8f6f4', 180);
+        scales(2);
+        break;
+      }
+      case 'cannon':
+      default: {
+        // 舷侧火炮：白水花弧 + 泡沫环 + 鱼鳞 + 低血雾 +（重击）木屑 + 硝烟
+        this.splash(x, y, (0.6 + ti * 0.3) * sc, a0);
+        ringFoam(18 + 10 * ti, 0.3 + 0.05 * ti, 1.7, 0.56);
+        scales(3 + ti);
+        this.blood(x, y, a0, (0.5 + ti * 0.25) * sc);
+        if (heavy && (ti >= 1 || kill)) this.wood(x, y, a0, (0.55 + ti * 0.3) * sc);
+        if (q > 0) {
+          for (let i = 0; i < n(1); i++) {
+            this._smoke(x + (Math.random() - 0.5) * 8, y - 4, a0 + (Math.random() - 0.5) * 1.6,
+              18 + Math.random() * 22, 0.4 + Math.random() * 0.3, 3.4 + Math.random() * 2.8, '#6a655c');
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  // 进化/变强演出：按武器档走各自的形体爆发（一眼可见的质变，不是一行字）
+  evolveSignature(kind, x, y) {
+    const p = evolveProfile(kind);
+    const fam = FAM[p.fam] || FAM.default;
+    this.splash(x, y, 1.5);
+    this._ring(x, y, 10, 176, 0.62, R_WAVE, 2.6, 0.38, Math.random() * 9);
+    this._ring(x, y, 22, 224, 0.86, R_FOAM, 2.0, 0.3, Math.random() * 9);
+    const svx = x + 34, svy = y;
+    this._hitStyle(p.style || 'cannon', svx, svy, -0.4, 2, 2.1, 1, false, true, false, fam, p);
+    this._hitStyle(p.style || 'cannon', x - 30, y + 10, Math.PI * 0.7, 2, 1.8, 1, false, true, false, fam, p);
+    // 进化主色水柱：从船周升起一圈（形体，不发光）
+    const n = this.quality === 0 ? 8 : this._n(18);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      this._drop(x + Math.cos(a) * 24, y + Math.sin(a) * 16, a, 140 + Math.random() * 150,
+        0.38 + Math.random() * 0.32, 1.4 + Math.random() * 1.6, i % 4 === 0 ? '#ffffff' : fam.water, 190, 1);
+    }
+  }
+
+  // 武器升级（选卡变强）：船周一圈武器材质色环 + 少量同系碎屑，立刻看见"这把变强了"
+  levelUp(x, y, kind = null, color = '#b8e8dc') {
+    const p = kind ? evolveProfile(kind) : null;
+    const fam = (p && FAM[p.fam]) || FAM.default;
+    const col = color || fam.water;
+    this.splash(x, y, 0.85);
+    this._ring(x, y, 8, 100, 0.5, R_FOAM, 2.4, 0.66, Math.random() * 9);
+    this._ring(x, y, 6, 66, 0.58, R_WAVE, 1.8, 0.36, Math.random() * 9);
+    const n = this.quality === 0 ? 6 : this._n(14);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.3;
+      this._drop(x + Math.cos(a) * 12, y + Math.sin(a) * 8, a, 80 + Math.random() * 100,
+        0.28 + Math.random() * 0.26, 1.3 + Math.random() * 1.6, i % 3 === 0 ? '#e8f6f4' : col, 150, 1);
+    }
+    if (p) {
+      // 同系特征小件：让"哪把升级了"能读出来（火/冰/雷/油等）
+      const svx = x + 18, svy = y;
+      this._hitStyle(p.style || 'cannon', svx, svy, -Math.PI / 2, 1, 0.8, 1, false, true, false, fam, p);
     }
   }
 

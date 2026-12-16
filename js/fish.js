@@ -41,6 +41,9 @@ export class FishSchool {
     this.rand = seedRandom;
     this.fishes = [];
     this.artFish = true; // 成品精灵开关（?art 对照/回归时置 false 回到矢量）
+    // P18-C1 命中白闪：默认 60ms（AC-HIT-05），受设置 标准/减弱/关闭 控制
+    this.hitFlashOn = true;
+    this.hitFlashDecay = 1 / 0.06;
     this._free = [];   // 死亡鱼对象池：怪海下每秒大量生成/销毁，复用可显著削 GC
     // 远程攻击与水面封锁区：由鱼群自己维护并在 render 里绘制（不改武器/特效层）
     this.projectiles = [];
@@ -63,6 +66,11 @@ export class FishSchool {
     this._capMul = B.cap;
     this._burstMul = B.burst;
     this._fx = B.fx;   // 0=低（只留实体色块） 1=中 2=高
+  }
+
+  // 命中白闪开关（设置里的「命中闪白」关闭时不亮）
+  _hitOn(f) {
+    return this.hitFlashOn !== false && f.hitFlash > 0;
   }
 
   _spawnAnywhere() {
@@ -307,7 +315,8 @@ export class FishSchool {
         continue;
       }
 
-      f.hitFlash = Math.max(0, f.hitFlash - dt * 5);
+      f.hitFlash = Math.max(0, f.hitFlash - dt * (this.hitFlashDecay || 16.7));
+      if (this.hitFlashOn === false) f.hitFlash = 0;
       f.touchCd = Math.max(0, f.touchCd - dt);
       f.ramCd = Math.max(0, (f.ramCd || 0) - dt);
       f.lanternT = Math.max(0, (f.lanternT || 0) - dt);
@@ -1251,7 +1260,7 @@ export class FishSchool {
         this._drawHerring(ctx, f, r);
       } else if (f.kind === 'armored') {
         // 铁甲鱼：宽体六边盾甲 + 黄铜包边，远看是「一块会动的甲板」而不是纺锤鱼
-        const hit = f.hitFlash > 0;
+        const hit = this._hitOn(f);
         const wag = Math.sin(f.wobble * 0.7) * 0.5;
         const dash = f.mode === 'dash';
         // 短尾扇
@@ -1310,7 +1319,7 @@ export class FishSchool {
         this._drawElite(ctx, f, r);
       } else {
         // 未知鱼种兜底：基础鱼剪影（分叉尾 + 背鳍）
-        const hit = f.hitFlash > 0;
+        const hit = this._hitOn(f);
         const wag = Math.sin(f.wobble) * 0.5;
         ctx.beginPath();
         ctx.moveTo(-r * 1.1, 0);
@@ -1337,7 +1346,7 @@ export class FishSchool {
         const eyeTint = f.kind === 'armored' ? 'rgba(255,207,122,0.9)'
           : f.kind === 'herring' ? 'rgba(223,244,255,0.9)'
             : 'rgba(140,220,200,0.85)';
-        ctx.fillStyle = f.hitFlash > 0 ? '#ffd0d0' : eyeTint;
+        ctx.fillStyle = this._hitOn(f) ? '#ffd0d0' : eyeTint;
         ctx.beginPath();
         ctx.arc(r * 0.62, -r * 0.18, r * 0.12, 0, TWO_PI);
         ctx.fill();
@@ -1630,7 +1639,7 @@ export class FishSchool {
   // 词缀再叠加专属标记：硬壳金甲、迅捷青光、分裂虚影
   _drawElite(ctx, f, r) {
     const baseA = ctx.globalAlpha;
-    const hit = f.hitFlash > 0;
+    const hit = this._hitOn(f);
     const wag = Math.sin(f.wobble) * 0.5;
     // 分裂：身后拖一个紫色虚影，先读成"不止一条"
     if (f.affix === 'splitter' && !hit) {
@@ -2048,7 +2057,7 @@ export class FishSchool {
       }
     }
     ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h);
-    if (f.hitFlash > 0) {
+    if (this._hitOn(f)) {
       ctx.save();
       ctx.globalAlpha *= 0.30;
       ctx.fillStyle = '#ff5a4a';
@@ -2074,7 +2083,7 @@ export class FishSchool {
   }
 
   _drawSwift(ctx, f, r) {
-    const hit = f.hitFlash > 0;
+    const hit = this._hitOn(f);
     const dash = f.mode === 'dash';
     const wag = Math.sin(f.wobble * 1.7);
     // 尾迹：平时短、冲刺拉长，读「它要冲了」
@@ -2155,7 +2164,7 @@ export class FishSchool {
 
   _drawPuffer(ctx, f, r) {
     const puff = f.puff || 0;
-    const hit = f.hitFlash > 0;
+    const hit = this._hitOn(f);
     const rr = r * (1.15 + puff * 0.65);
     // 短尾扇（河豚不是纺锤鱼）
     ctx.beginPath();
@@ -2217,7 +2226,7 @@ export class FishSchool {
   }
 
   _drawPoison(ctx, f, r) {
-    const hit = f.hitFlash > 0;
+    const hit = this._hitOn(f);
     const dash = f.mode === 'dash';
     const glow = 0.55 + 0.35 * Math.sin(f.wobble * 2.2);
     const baseA = ctx.globalAlpha;
@@ -2293,7 +2302,7 @@ export class FishSchool {
   }
 
   _drawEel(ctx, f, r) {
-    const hit = f.hitFlash > 0;
+    const hit = this._hitOn(f);
     const dash = f.mode === 'dash';
     const seg = 10;
     // 电光外晕：一条折线一次描边（原每节一次 stroke，SwiftShader 下成本很高）
@@ -2373,7 +2382,7 @@ export class FishSchool {
   }
 
   _drawAngler(ctx, f, r) {
-    const hit = f.hitFlash > 0;
+    const hit = this._hitOn(f);
     const charge = f.lureCharge > 0;
     const pulse = 0.55 + Math.sin(f.wobble * 2) * 0.35 + (charge ? 0.25 : 0);
     // 诱灯外晕：暗海里的第一眼
@@ -2444,7 +2453,7 @@ export class FishSchool {
   }
 
   _drawHerring(ctx, f, r) {
-    const hit = f.hitFlash > 0;
+    const hit = this._hitOn(f);
     const v = f.variant || 0;
     const wag = Math.sin(f.wobble * 1.8) * 0.55;
     // 叉尾：高频摆，读「群游的小快鱼」

@@ -50,6 +50,7 @@ import { getSaveNotices, flushSaveNoticeToast } from './storage.js';
 import { initShipRule, updateShipRules, renderShipRules } from './shipRules.js';
 import { setUiScale, patchContext, E1, tintImage } from './ui.js';
 import { theme } from './theme.js';
+import { hitProfile, feedbackSpec, WEAPON_SRC, FEEDBACK_TIERS } from './feedback.js';
 
 // 道具名与配色（§8 四分法：生存/信息/干扰/强化；单人取生存+干扰+强化）
 const ITEM_NAME = {
@@ -154,8 +155,9 @@ export class Game {
     // 像素特效层挂到战斗特效层：命中/爆炸/沉船按档位生成，vfx 未接入时自动跳过
     this.vfx.attachFx(this.fx);
     // 画面档位：low 关后处理/少粒子，mid 保留分级，high 全开（移动端 60fps 优先）
+    this._fxTierBase = tier === 'low' ? 0 : tier === 'mid' ? 1 : 2;
     // 设置里勾「降低特效」时一律压到 0 档（粒子/像素特效/后处理同时收掉）
-    this._fxTier = this.settings.reduceFx ? 0 : (tier === 'low' ? 0 : tier === 'mid' ? 1 : 2);
+    this._fxTier = this.settings.reduceFx ? 0 : this._fxTierBase;
     this.vfx.setQuality(this._fxTier);
     this.fx.setQuality(this._fxTier);
     // 屏幕空间后处理：只保留极轻色彩分级；无轮廓光/无脉冲/无泛光（不读回画布）
@@ -208,10 +210,11 @@ export class Game {
     // 音效与音乐（附录待补）：程序化合成，环境不支持时静默降级
     // 低端机把声部预算/分层一起收窄（见 js/audio.js 的 low 档）
     this.sound = new Sound({ tier });
-    // 设置里的音乐/音效/画面档位开关即时生效（不打断已排队的节点，只改总线增益）
+    // 设置里的音乐/音效/画面档位/战斗反馈开关即时生效（不打断已排队的节点，只改总线增益）
     this.settings.subscribe(() => {
       this._applyAudioSettings();
       this._applyPresentationSettings();
+      this._applyFeedbackSettings();
     });
     this._applyAudioSettings();
 
@@ -381,6 +384,7 @@ export class Game {
     this.lastTs = 0;
     this.running = false;
     this.hitstop = 0;            // 命中顿帧（中/重档才触发）
+    this._hitstopLock = 0;       // 顿帧最小间隔：连续命中不叠成"世界冻住"
     this.events = [];
     this.wakeParticles = [];
     this._wakePool = [];      // 尾迹/白沫对象池
@@ -628,10 +632,15 @@ export class Game {
     // 低端自动降级（连续 2s <45fps）与「降低特效」同样收掉特效/biome 细节；降低后不自动回弹
     const autoLow = !!this._lowQuality;
     const lowFx = reduceFx || autoLow;
-    this._fxTier = lowFx ? 0 : (nextTier === 'low' ? 0 : nextTier === 'mid' ? 1 : 2);
+    this._fxTierBase = nextTier === 'low' ? 0 : nextTier === 'mid' ? 1 : 2;
+    // P18-C1 特效档位（自动跟随设备/画质档，或显式 高·中·低）与 E5 降低特效合并
+    const prefFx = this.settings.fxPref;
+    let fxTier = prefFx === 'low' ? 0 : prefFx === 'mid' ? 1 : prefFx === 'high' ? 2 : this._fxTierBase;
+    if (lowFx) fxTier = 0;
+    this._fxTier = fxTier;
     // 降低特效/显式画质档/自动降级锁定后，不再让 vfx 帧预算自动把档位升回去；仅「自动」档允许自适应
     if (this.vfx) {
-      this.vfx.autoQuality = !lowFx && pref === 'auto';
+      this.vfx.autoQuality = !lowFx && pref === 'auto' && prefFx === 'auto';
       this.vfx.setQuality(this._fxTier);
     }
     if (this.fx) this.fx.setQuality(this._fxTier);
@@ -641,11 +650,50 @@ export class Game {
       if (this.seaGL.setLowQuality) this.seaGL.setLowQuality(lowFx || nextTier === 'low');
     }
     if (this.fishSchool && this.fishSchool.setTier) this.fishSchool.setTier(nextTier);
-    if (this.camera && this.camera.setShakeScale) this.camera.setShakeScale(this.settings.reduceShake ? 0 : 1);
     if (this.menu && this.menu.bg && this.menu.bg.setTier) this.menu.bg.setTier(nextTier);
     this._maxWakes = (lowFx || nextTier === 'low') ? 180 : 400;
     this._fxTierApplied = this._fxTier;
+    this._applyFeedbackSettings();
     return { tier: nextTier, renderScale: this.renderScale, dpr: this.dpr, fxTier: this._fxTier, reduceShake: this.settings.reduceShake, reduceFx };
+  }
+
+  // P18-C1 打击反馈设置 → 摄像机/鱼闪白/特效档/击退倍率 即时生效
+  _applyFeedbackSettings() {
+    const s = this.settings;
+    if (!s) return;
+    const shake = s.reduceShake ? 0 : s.shakeScale;
+    if (this.camera) {
+      if (this.camera.setShakeScale) this.camera.setShakeScale(shake);
+      else this.camera.shakeScale = shake;
+    }
+    if (this.fishSchool) {
+      const fl = s.flashScale;
+      this.fishSchool.hitFlashOn = fl > 0;
+      this.fishSchool.hitFlashDecay = fl >= 0.9 ? 1 / 0.06 : fl > 0 ? 1 / 0.035 : 0;
+    }
+    if (this.players) {
+      for (const p of this.players) {
+        if (p && p.ship) p.ship.knockScale = s.knockScale;
+      }
+    }
+    // 特效档位：自动跟随设备档 / 显式 高·中·低；E5 降低特效与自动降级压到 0 档
+    const pref = s.fxPref;
+    const lowFx = !!s.reduceFx || !!this._lowQuality;
+    let q = pref === 'low' ? 0 : pref === 'mid' ? 1 : pref === 'high' ? 2 : this._fxTierBase;
+    if (lowFx) q = 0;
+    this._fxTier = q;
+    if (this.vfx) this.vfx.setQuality(q);
+    if (this.fx && this.fx.setQuality) this.fx.setQuality(q);
+    if (this.hud) this.hud.effectsLevel = q === 0 ? 'low' : q === 1 ? 'mid' : 'high';
+    if (this.seaGL && this.seaGL.setLowQuality) {
+      // 低特效档只压低战斗粒子与后处理，不改变海面渲染分辨率（性能降级走 _lowQuality）
+      this.seaGL.setLowQuality(this._lowQuality || this.renderTier === 'low');
+    }
+  }
+
+  // 调试/探针：读当前反馈规格与有效设置（只读）
+  getFeedbackSpec() {
+    return feedbackSpec(this.settings);
   }
 
   _toMenu() {
@@ -670,12 +718,14 @@ export class Game {
     this.finished = false;
     this.fade = 0;
     this.hitstop = 0;
+    this._hitstopLock = 0;
     this.slowmo = 0;
     if (this.levelup) this.levelup.close();
     // 回到菜单首页：关掉上次可能停留的二级面板（编队/设置/图鉴/大厅等）
     if (this.menu) {
       this.menu.showCodex = false;
       this.menu.showSettings = false;
+      this.menu.showFeedback = false;
       this.menu.showHelp = false;
       this.menu.showLobby = false;
       this.menu.showShipyard = false;
@@ -1034,6 +1084,7 @@ export class Game {
     this.camera = this._makeCamera(spawn);
     this.hud = new Hud(this.settings);
     this.hud.onComboCue = (tier) => this._onComboCue(tier);
+    this._applyFeedbackSettings();
     this.wakeParticles = [];
     this._applyPresentationSettings();
   }
@@ -1261,6 +1312,8 @@ export class Game {
     this.levelup = new LevelUp(this.viewW, this.viewH, this.images);
     this.slowmo = 0;
     this.hitstop = 0;          // 命中顿帧剩余时间（只给中/重档，避免小伤害抖屏）
+    this._hitstopLock = 0;
+    this._applyFeedbackSettings();
     this.evacuating = false;   // 2:50 起撤离倒计时
     this.finished = false;     // 已结算（防止重复结算）
     this.lastCause = null;     // P1 最近一次受击来源（兼容旧探针）
@@ -2695,6 +2748,15 @@ export class Game {
       p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * k);
     }
     this._syncWeaponMods(p);
+    // P18-C1：选卡变强也给一眼可见的船周形体回执（武器按本系材质，被动走通用水环）
+    if (!ch.evolve && p.ship && this.vfx && this.vfx.levelUp) {
+      if (WEAPON_SRC[ch.id]) this.vfx.levelUp(p.ship.x, p.ship.y, ch.id);
+      else if (ch.id !== 'repair') this.vfx.levelUp(p.ship.x, p.ship.y, null, '#b8e8dc');
+      if (this.camera) {
+        this.camera.punch(0.004);
+        this.camera.addShake(1.2);
+      }
+    }
     lv.markPicked(idx);
     // 选卡确认：进化卡由 evolve 事件统一发声，普通卡给一声轻确认
     if (!ch.evolve) this.sound.play('item');
@@ -2916,6 +2978,8 @@ export class Game {
     this.vfx.shock(player.ship.x, player.ship.y, 190, null, 0.7);
     this.vfx.shock(player.ship.x, player.ship.y, 280, null, 0.95);
     this.vfx.evolveBurst(player.ship.x, player.ship.y, isBranch ? '#ffe0b0' : '#e8f6f4');
+    // P18-C1：按武器档再叠一圈本系形体爆发（15 条进化各自可辨，不是只弹一行字）
+    if (this.vfx.evolveSignature) this.vfx.evolveSignature(kind, player.ship.x, player.ship.y);
     // 镜头推拉：先短促推近再自然回落，配合慢动作读成"形态变了"
     this.camera.punch(efx.punch);
     this.camera.addKick(Math.cos(player.ship.angle || 0), Math.sin(player.ship.angle || 0), 2.6);
@@ -5284,6 +5348,7 @@ export class Game {
   update(dt) {
     // 世界层还没烘焙完：只更新菜单，避免访问 this.sea/this.camera
     if (!this._worldReady) { if (this.menu) this.menu.update(dt); return; }
+    if (this._hitstopLock > 0) this._hitstopLock = Math.max(0, this._hitstopLock - dt);
     // 键盘/手柄：放在顿帧早退之前读取，命中顿帧期间按下的冲刺/大招不丢边沿；
     // 非局内/升级面板期间强制清空，避免暂停或切后台后残留按键。
     if (this.input) {
@@ -5663,9 +5728,9 @@ export class Game {
       } else if (e.type === 'bossKill') {
         this.bossKilled = true;
         this._bossSeg = 0;
-        // BOSS 处决：整局最重的一档——120ms 顿帧 + 0.42s 慢动作 + 强震屏 + 镜头形变
+        // BOSS 处决：整局最重的一档——110ms 封顶顿帧 + 0.42s 慢动作 + 强震屏 + 镜头形变
         const ex = FEEL.execute;
-        if (!this.online) this.hitstop = Math.max(this.hitstop, ex.hitstop);
+        this._applyHitstop(ex.hitstop);
         this.slowmo = Math.max(this.slowmo || 0, ex.slowmo);
         this.camera.addShake(ex.shake);
         this.camera.punch(ex.punch);
@@ -5742,7 +5807,7 @@ export class Game {
         // 河豚爆炸：更绿更"生物"的爆点；近处强震屏，做成一瞬间的高危事件
         if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 520) {
           this.camera.addShake(7);
-          if (!this.online) this.hitstop = Math.max(this.hitstop, 0.05);
+          this._applyHitstop(0.05);
           this.vfx.boom(e.x, e.y, 1.3, 'poison');
         }
       } else if (e.type === 'eelZap') {
@@ -5767,7 +5832,7 @@ export class Game {
         // 深水炸弹落海：陡直水柱 + 双环；近处给震屏，和普通水雷爆点区分
         if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 720) {
           this.camera.addShake(e.evolved ? 6 : 5);
-          if (!this.online) this.hitstop = Math.max(this.hitstop || 0, 0.035);
+          this._applyHitstop(0.035);
         }
         this.vfx.depthBoom(e.x, e.y, e.radius || 120, !!e.evolved);
       } else if (e.type === 'netSnag') {
@@ -5862,7 +5927,7 @@ export class Game {
       case 'shipHit': this.sound.play('hurt', { damage: e.damage }); break;
       case 'xp': this.sound.play('xp'); break;
       case 'item': if (!e.silent) this.sound.play('item'); break;
-      case 'evolve': this.sound.play('evolve'); break;
+      case 'evolve': this.sound.play('evolve', { weapon: e.kind, kind: e.kind }); break;
       case 'cannon': this.sound.play('cannon'); break;
       case 'netSnag': this.sound.play('net'); break;
       case 'depthLaunch': this.sound.play('depthDrop'); break;
@@ -5880,14 +5945,25 @@ export class Game {
     }
   }
 
+  // 命中顿帧统一入口：设置倍率 × 硬上限（≤110ms），联机不冻结
+  _applyHitstop(sec) {
+    if (this.online || !(sec > 0)) return 0;
+    const caps = CONFIG.feedback.caps || {};
+    const cap = caps.hitstop || 0.11;
+    const scale = this.settings ? this.settings.hitstopScale : 1;
+    const v = Math.min(cap, sec * scale);
+    if (v > 0) this.hitstop = Math.min(cap, Math.max(this.hitstop || 0, v));
+    return v;
+  }
+
   // 命中反馈分级：轻(<30)只飘字；中(30-69)/重(≥70、精英、BOSS)加顿帧、震屏与击退。
-  // 阈值与数值集中在 CONFIG.feedback，避免各武器各调一套、手感漂移。
+  // 阈值与数值集中在 FEEL.hit / CONFIG.feedback.caps / js/feedback.js，避免各武器各调一套。
   // 连杀档位提示：文字由 HUD 负责，这里只给音效/震屏/震动/短顿帧（同一帧触发）
   _onComboCue(tier) {
     if (!tier) return;
     if (this.sound) this.sound.play(tier.sound);
     if (this.camera) this.camera.addShake(tier.shake || 0);
-    if (tier.hitstop && !this.online) this.hitstop = Math.max(this.hitstop || 0, tier.hitstop);
+    if (tier.hitstop) this._applyHitstop(tier.hitstop);
     if (this.settings.vibrate && this.platform && this.platform.vibrate && tier.vibrate) {
       this.platform.vibrate(tier.vibrate);
     }
@@ -5895,23 +5971,27 @@ export class Game {
 
   _applyHitFeel(e) {
     const hf = FEEL.hit;
+    const caps = CONFIG.feedback.caps || {};
     const dmg = e.damage || 0;
     let tier = dmg >= 70 ? 2 : dmg >= 30 ? 1 : 0;
     if (e.type === 'kill' && e.kind === 'elite') tier = Math.max(tier, 2);
-    // 攻击特效：水花弧线 + 泡沫环 + 木屑/鳞片/血雾，方向由攻击方向决定
+    // 攻击特效：按武器档案走各自的命中形体，方向由攻击方向决定
     if (e.type === 'hit' && e.miss) {
       this.vfx.miss(e.x, e.y);
       return;
     }
     // 没有 src 的命中来自鱼撞船/河豚等环境伤害：统一用"撞击"冷白色，别伪装成玩家炮火
     if (!e.src) e.src = 'ram';
+    const prof = hitProfile(e.src);
+    const angle = this._vfxAngle(e);
     // 暴击是表现层分级：重击/精英击杀才显示"暴击"，不额外加伤害，避免破坏 B 区间
     e.crit = !!(e.crit || (tier === 2 && e.src !== 'ram') || (e.type === 'kill' && e.kind === 'elite'));
-    this.vfx.hit(e, tier, this._vfxAngle(e));
-    // 顿帧分级：轻 24ms / 中 50ms / 重 75ms；击杀/暴击再加一点，总上限 110ms。
-    // 轻击加 90ms 冷却，机关枪式连击不会把世界冻住，走位不受影响。
-    if (!this.online) {
+    this.vfx.hit(e, tier, angle, prof);
+    // 顿帧分级：轻 22ms / 中 50ms / 重 75ms；击杀/暴击再加一点，总上限 110ms。
+    // 轻击冷却 280ms；中/重击加最小间隔，连续命中不会把世界冻住。
+    {
       let stop = tier === 2 ? hf.heavyStop : tier === 1 ? hf.midStop : hf.lightStop;
+      let lock = 0;
       if (tier === 0) {
         if (this._lightStopCd > 0) stop = 0;
         else this._lightStopCd = hf.lightCd;
@@ -5919,14 +5999,31 @@ export class Game {
       if (e.type === 'kill') stop += hf.killExtra;
       if (e.crit) stop += hf.critExtra;
       stop = Math.min(stop, hf.maxStop);
-      if (stop > 0) this.hitstop = Math.max(this.hitstop || 0, stop);
+      if (stop > 0 && !(this._hitstopLock > 0)) {
+        const applied = this._applyHitstop(stop);
+        if (applied > 0) {
+          // 中/重击最小间隔：连续命中时宁可跳过下一次顿帧，也不让世界持续冻住
+          lock = tier === 2 ? FEEDBACK_TIERS.stop.heavyLock : tier === 1 ? FEEDBACK_TIERS.stop.midLock : 0;
+          if (lock > 0) this._hitstopLock = lock;
+        }
+      }
     }
-    // 震屏分级：轻击几乎不可见、重击短促小幅、BOSS 大招才明显；不做全屏泛白
-    this.camera.addShake(tier === 2 ? hf.heavyShake : tier === 1 ? hf.midShake : hf.lightShake);
+    // 震屏分级：轻击几乎不可见、重击短促小幅；按武器档案缩放并卡单次上限；
+    // 镜头模块再乘设置倍率（标准/减弱/关闭）与全局上限，不做全屏泛白。
+    const shakeBase = tier === 2 ? hf.heavyShake : tier === 1 ? hf.midShake : hf.lightShake;
+    const shake = Math.min(caps.hitShake || 6.5, shakeBase * (prof.shake == null ? 1 : prof.shake));
+    if (this.camera) {
+      this.camera.addShake(shake);
+      if (tier >= 1 && angle != null) {
+        const kick = (prof.kick || 0) * (tier === 2 ? 1.25 : 0.7);
+        if (kick > 0) this.camera.addKick(Math.cos(angle), Math.sin(angle), kick);
+        if (tier === 2 && prof.punch) this.camera.punch(prof.punch);
+      }
+    }
     // 平台短震动：轻击不震，中/重才震（设置里可关，无 tt 环境自动跳过）
     if (this.settings.vibrate && tier >= 1) this.platform.vibrate(tier >= 2 ? 'medium' : 'light');
     // 击杀时鱼已 dead，不再找邻近鱼补击退，避免"打死了却推了旁边那条"
-    if (e.type !== 'kill') this._knockFish(e, tier, hf);
+    if (e.type !== 'kill') this._knockFish(e, tier, hf, prof);
   }
 
   // 特效朝向：从最近的船指向受击点，火花朝外溅（没有方向的爆点看起来像原地闪）
@@ -5943,8 +6040,11 @@ export class Game {
 
   // 击退：只推动最小命中的那条鱼（按事件坐标就近找），位移小而明确；
   // 鱼每帧会重算 AI 速度，所以用"位移 + 受惊计时"而不是改 vx/vy。
-  _knockFish(e, tier, hf) {
+  _knockFish(e, tier, hf, prof = null) {
     if (this.online || !this.fishSchool) return;
+    const caps = CONFIG.feedback.caps || {};
+    const knockScale = this.settings ? this.settings.knockScale : 1;
+    if (knockScale <= 0) return;
     const fishes = this.fishSchool.fishes;
     let best = null, bd = 40 * 40;
     for (const f of fishes) {
@@ -5968,7 +6068,9 @@ export class Game {
       }
     }
     const d = Math.hypot(ax, ay) || 1;
-    const k = tier === 2 ? hf.heavyKnock : tier === 1 ? hf.midKnock : hf.lightKnock;
+    const kBase = tier === 2 ? hf.heavyKnock : tier === 1 ? hf.midKnock : hf.lightKnock;
+    const kProf = prof && prof.knock != null ? prof.knock : 1;
+    const k = Math.min(caps.genericKnock || 14, kBase * kProf) * knockScale;
     best.x += (ax / d) * k;
     best.y += (ay / d) * k;
     best.scared = Math.max(best.scared || 0, CONFIG.feedback.hitScare[tier] || 0);
@@ -6755,6 +6857,20 @@ export class Game {
     this._renderEliteFx(ctx, cam, 'kill');
     // 声呐浮标（信息道具）：鱼群/鲨鱼/BOSS 高亮，穿雾读威胁
     if (this.players.some((p) => p.buffs.sonar > 0)) this._renderSonar(ctx, cam);
+    // P18-C1：世界飘字（伤害/击杀）压在鱼群之上、BOSS 预警/弹幕与船体之下，
+    // 并避让激活中的摇杆——保证预警、弹幕和操作区不被数字遮挡。
+    if (this.scene !== 'result' && this.hud) {
+      const avoid = [];
+      if (this.input && this.input.channels) {
+        const jr = (CONFIG.joystick.radius || 68) + (CONFIG.joystick.knobRadius || 30) + 14;
+        for (const ch of this.input.channels) {
+          if (ch && ch.active) avoid.push({ x: ch.originX, y: ch.originY, r: jr });
+        }
+      }
+      this.hud.renderWorld(ctx, cam, this.players[0] ? this.players[0].ship : null, {
+        w: this.viewW, h: this.viewH, avoid,
+      });
+    }
     // BOSS 横扫预警/破水白沫压在鱼群之上、船之下，读得清又不挡操作
     if (this.boss) this.boss.renderOver(ctx, cam);
     for (const p of this.players) {
@@ -6894,8 +7010,6 @@ export class Game {
       if (cloaked) ctx.restore();
     }
 
-    // 世界飘字（伤害/击杀）仍在世界坐标里
-    if (this.scene !== 'result') this.hud.renderWorld(ctx, cam, this.players[0] ? this.players[0].ship : null);
     ctx.restore();
     this._profMark('entity');
 
