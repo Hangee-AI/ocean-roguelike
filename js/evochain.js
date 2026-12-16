@@ -63,7 +63,7 @@ export const EVOLUTIONS = [
   },
   {
     id: 'dolphin', instance: 'dolphin',
-    weaponLabel: '鲸群', passive: 'school', passiveLabel: '群游',
+    weaponLabel: '海豚', passive: 'school', passiveLabel: '群游',
     name: '鲸群', color: '#7fe8cf',
     needWeaponKey: 'weaponLv', needWeaponFallback: 2,
     needPassiveKey: 'passiveLv', needPassiveFallback: 1,
