@@ -100,7 +100,10 @@ const CODEX_PASSIVE_DESC = {
   sail: '航速 +6%/级；与舷炮组成进化线',
   compass: '雷击范围 +15%', ram: '撞角附加撞击伤害', net: '诱灯范围 +15%',
   school: '召唤物伤害 +24%', tide: '漩涡范围 +17%',
-  keel: '冲撞伤害 +20%', loader: '舷炮射速 +3%', draught: '最大船体 +24',
+  keel: '冲撞伤害 +20%', loader: '舷炮击沉鱼会回填下一轮装填', draught: '最大船体 +24',
+  ember: `燃烧的鱼会引燃附近鱼群（半径 ${(CONFIG.weapons.ember.radius[0])}→${(CONFIG.weapons.ember.radius[2])}）`,
+  undertow: `冲刺/跳浪落点留下 ${CONFIG.weapons.undertow.time[0]}→${CONFIG.weapons.undertow.time[2]} 秒聚鱼暗流`,
+  barnacle: `撞船的鱼被藤壶拖慢并易伤 ${Math.round(CONFIG.weapons.barnacle.amp[0] * 100)}%→${Math.round(CONFIG.weapons.barnacle.amp[2] * 100)}%`,
 };
 const CODEX_ITEM_DESC = {
   // 数值直接从 config 取值：另一条线调平衡时图鉴不会漂移
@@ -108,13 +111,17 @@ const CODEX_ITEM_DESC = {
   ghost: '幽灵帆：血量低于 28% 触发 7 秒虚影', vortex: '漩涡瓶 6 秒：聚鱼', horn: '海怪号角：惊散周围鱼 3.2 秒',
   recon: '海鸟侦察：资源高亮 6 秒', light: '雾中灯塔：照亮船周 3 秒', cloak: '海藻斗篷：隐身 6 秒',
   raft: `救生筏：${CONFIG.items.raft.time} 秒持续回复 ${Math.round(CONFIG.items.raft.heal * 100)}%`, sonar: '声呐浮标：10 秒探鱼', stasis: '静滞网：冻结 1.8 秒',
+  tar: `焦油罐：${CONFIG.items.tar.time} 秒减速区 · 减速 ${Math.round(CONFIG.items.tar.slow * 100)}% · 火药点成火海`,
+  bell: `声饵铃：${CONFIG.items.bell.time} 秒引鱼 · 半径 ${CONFIG.items.bell.radius} · 结束震散打湿`,
+  grapple: `拖钩索：钩船头前 ${CONFIG.items.grapple.max} 条鱼到船首 · 定身 ${CONFIG.items.grapple.stun} 秒并打湿`,
+  moor: `定海锚：定船 ${CONFIG.items.moor.time} 秒 · 半径 ${CONFIG.items.moor.radius} 聚鱼减速 · 结束震开打湿`,
 };
 // 道具四分法（设计文档 §8.1）：只标定位，不再给四种彩色（美术宪法 §1）
 const ITEM_CAT = {
-  repair: ['生存'], raft: ['生存'], ghost: ['生存'],
+  repair: ['生存'], raft: ['生存'], ghost: ['生存'], moor: ['生存'],
   recon: ['信息'], light: ['信息'], cloak: ['信息'],
   sonar: ['信息'], horn: ['干扰'], vortex: ['干扰'],
-  stasis: ['干扰'], powder: ['强化'], sail: ['强化'],
+  stasis: ['干扰'], tar: ['干扰'], bell: ['干扰'], powder: ['强化'], sail: ['强化'], grapple: ['强化'],
 };
 // 战绩页死因显示名（与 result.js 的死因分类一致）
 const CAUSE_LABEL = {
@@ -131,8 +138,9 @@ const STATUS_SYNERGY = {
 };
 const PASSIVE_SYNERGY = {
   sail: '无状态·直接数值', compass: '感电连锁更远', ram: '冲撞附带湿身', net: '燃烧/油污更久',
-  school: '召唤物命中打湿', tide: '湿身/冻结更稳', keel: '碎冰更狠', loader: '提高引燃频率',
-  draught: '无状态·直接数值',
+  school: '召唤物命中打湿', tide: '湿身/冻结更稳', keel: '碎冰更狠', loader: '击沉回填装填',
+  draught: '无状态·直接数值', ember: '燃烧传火', undertow: '冲刺落点聚鱼',
+  barnacle: '撞船者拖慢易伤',
 };
 const EVO_SYNERGY = {
   '连环炮阵': '引燃→油污爆燃', '风暴之心': '湿身额外传导',
@@ -4757,7 +4765,7 @@ export class Menu {
           });
         }
       } else if (this.codexTab === 1) rows = Object.keys(CODEX_PASSIVE_DESC).map((id) => ({ id, name: (CONFIG.weapons[id] || {}).name || id, desc: (PASSIVE_SYNERGY[id] ? `[${PASSIVE_SYNERGY[id]}] ` : '') + CODEX_PASSIVE_DESC[id], tag: '' }));
-      else if (this.codexTab === 2) rows = Object.keys(CODEX_ITEM_DESC).map((id) => ({ id, name: ({ repair: '修理包', sail: '顺风旗', powder: '超载火药', ghost: '幽灵帆', vortex: '漩涡瓶', horn: '海怪号角', recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷', raft: '救生筏', sonar: '声呐浮标', stasis: '静滞网' })[id] || id, desc: CODEX_ITEM_DESC[id], tag: (ITEM_CAT[id] || ['道具'])[0], tagColor: (ITEM_CAT[id] || [])[1] }));
+      else if (this.codexTab === 2) rows = Object.keys(CODEX_ITEM_DESC).map((id) => ({ id, name: ({ repair: '修理包', sail: '顺风旗', powder: '超载火药', ghost: '幽灵帆', vortex: '漩涡瓶', horn: '海怪号角', recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷', raft: '救生筏', sonar: '声呐浮标', stasis: '静滞网', tar: '焦油罐', bell: '声饵铃', grapple: '拖钩索', moor: '定海锚' })[id] || id, desc: CODEX_ITEM_DESC[id], tag: (ITEM_CAT[id] || ['道具'])[0], tagColor: (ITEM_CAT[id] || [])[1] }));
       else {
         const evo = CONFIG.evolution || {};
         rows = CODEX_EVOLVE.map(([wId, pId, name]) => {

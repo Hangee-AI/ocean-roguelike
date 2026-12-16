@@ -96,6 +96,14 @@ const ICONS = {
   keel: 'assets/icons/keel.png',
   loader: 'assets/icons/loader.png',
   draught: 'assets/icons/draught.png',
+  // P18-B4 新被动/新道具：复用同题材既有卡面，不新增美术资产、不动 UI 视觉
+  ember: 'assets/icons/lantern.png',
+  undertow: 'assets/icons/whirlpool.png',
+  barnacle: 'assets/icons/keel.png',
+  tar: 'assets/icons/powder.png',
+  bell: 'assets/icons/horn.png',
+  grapple: 'assets/icons/harpoon.png',
+  moor: 'assets/icons/anchor.png',
   repair: 'assets/icons/repair.png',
   evolve: 'assets/icons/evolve.png',
   // 进化形态卡面：evo_<原武器 id>，与原武器共用同一套视角/描边/光照

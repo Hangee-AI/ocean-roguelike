@@ -289,7 +289,7 @@ export const CONFIG = {
     // 出海装备：船坞解锁的武器不再开局全塞，改为出海前从已解锁里挑，最多带这么多件。
     loadoutMax: 2,
     focusChoices: 2,      // 每次升级至少 2 张卡来自当前流派（进化卡额外优先）
-    passives: ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught'],
+    passives: ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught', 'ember', 'undertow', 'barnacle'],
     // 基础属性点面板尚未接入：停止发点，避免玩家拿到永久花不掉、也没有收益的点数。
     // 面板上线后把 attrPointEvery 改回 6 并同时给 attrStats.per 非零收益，再按 B 口径复跑。
     attrPointEvery: 0,
@@ -454,8 +454,20 @@ export const CONFIG = {
     tide: { name: '潮汐共鸣', maxLevel: 3, desc: '漩涡范围 +17%', per: 0.17 },
     keel: { name: '破浪龙骨', maxLevel: 3, desc: '冲撞伤害 +20%', per: 0.20 },
     // 炮击流辅助：装填与船体
-    loader: { name: '舷炮装填', maxLevel: 3, desc: '舷炮射速 +3%', per: 0.03 },
+    // 重做（P18-A3 同口径，B4 复用）：旧「舷炮射速 +3%」是纯数值死项（12 局 0 入池/0 被选）；
+    // 改为击杀回填——舷炮击沉鱼群会推进下一轮装填，清群越顺，齐射越密。
+    loader: { name: '舷炮装填', maxLevel: 3, desc: '舷炮击沉鱼会回填下一轮装填', refill: [0.035, 0.055, 0.08] },
     draught: { name: '吃水线改装', maxLevel: 3, desc: '最大船体 +24', per: 24 },
+    // P18-B4 新被动：都是机制而非纯数值，各自改变一个决策/产生可见联动
+    ember: { name: '余烬引线', maxLevel: 3, desc: '燃烧的鱼会引燃附近的鱼', radius: [120, 160, 205], cd: 2.4 },
+    undertow: {
+      name: '暗流锚', maxLevel: 3, desc: '冲刺与跳浪落点留下聚鱼暗流',
+      radius: [150, 185, 225], time: [2.0, 2.2, 2.4], pull: [120, 150, 185],
+    },
+    barnacle: {
+      name: '藤壶敷甲', maxLevel: 3, desc: '撞船的鱼会被藤壶拖慢并易伤',
+      time: [2.5, 3.0, 3.5], amp: [0.12, 0.18, 0.25], cd: 4.0,
+    },
   },
 
   // ── 第三步：完整3分钟局 + 撤离结算 + 局外成长（§3 循环闭合）
@@ -579,6 +591,13 @@ export const CONFIG = {
       herring: { name: '群体鲱鱼', w: [0, 20, 17, 13, 10],  radius: 0.58, hp: 0.26, speed: 1.32, dmg: 0.45, xp: 1 },
       // §8.3 精英鱼：中后期混入，击杀 30% 掉道具（风险区收益）
       elite:   { name: '精英鲈', w: [0, 0, 2, 5, 9],      radius: 2.10, hp: 7.0,  speed: 0.80, dmg: 2.2, xp: 9, elite: true },
+      // P18-B4 三类新基础敌人（行为见 content.js FISH_AI；权重按阶段解锁，不做换皮换血）
+      // 裂礁鱼（压迫）：蓄力后沿锁定直线冲撞，撞礁/撞边会僵直并吃额外伤害
+      rammer:  { name: '裂礁鱼', w: [0, 0, 8, 12, 14],    radius: 1.45, hp: 2.4,  speed: 0.82, dmg: 1.7, xp: 4 },
+      // 潮喷贝（区域封控）：停下蓄力后在海面点出逆流封控区，拖慢并把船往外推
+      siphon:  { name: '潮喷贝', w: [0, 2, 7, 10, 12],    radius: 1.15, hp: 1.6,  speed: 0.66, dmg: 1.0, xp: 3 },
+      // 鸣潮鱼（支援）：保持距离，蓄力给周围鱼清状态、回血并加速
+      herald:  { name: '鸣潮鱼', w: [0, 1, 4, 7, 9],      radius: 1.05, hp: 1.3,  speed: 0.95, dmg: 0.8, xp: 3 },
     },
     // 精英词缀（路线图 §3：3 种；具体词缀名文档未定，按现有风格补）
     // 每种词缀都有明确反制，不做纯数值叠加：
@@ -680,6 +699,17 @@ export const CONFIG = {
     lightTime: 3,
     lightRadius: 330,
     cloakTime: 6,
+    // P18-B4 四件新道具（机制/决策/联动，不是纯数值）
+    // 焦油罐：前方抛焦油区，鱼群减速并挂油污；遇火/超载火药转为火海
+    tar: { throwDist: 90, radius: 140, time: 6.0, slow: 0.45, burnTime: 3.0, burnDps: 5.5, burnTick: 0.5 },
+    // 声饵铃：抛出固定声饵 4 秒，范围内鱼群改扑声饵；结束时震散并打湿
+    bell: { throwDist: 180, radius: 460, time: 4.0, pulseRadius: 210, scare: 1.1, wet: 4.0 },
+    // 拖钩索：把船头前锥内最近的 3 条鱼钩到船首并定身/打湿（面向与站位决定收益）
+    // pass-2：实测 24 局自然使用仅 8 局命中（前锥 0.55rad 太窄）；放宽到 0.75rad/360px，
+    // 仍要求面向船头，保留「转舵对准」的决策代价。
+    grapple: { range: 360, halfAngle: 0.75, max: 3, stun: 1.2, wet: 4.0, landDist: 58, spread: 26 },
+    // 定海锚：2.2 秒不能移动，持续把船周鱼群吸近并减速；结束时震开打湿
+    moor: { time: 2.2, radius: 210, pull: 150, slow: 0.5, repel: 120, wet: 3.0 },
     waveEvery: 20,        // 每 20 秒刷新一波道具（P18-B6：23→20，补偿有道具臂在可躲攻击伤害上调后的续航）
     waveCount: 3,         // 每波数量（有道具侧续航补偿，无道具侧不受影响）
     maxWaves: 6,          // 一局最多 6 波（组合可玩与供给的折中）
@@ -704,6 +734,8 @@ export const CONFIG = {
       'stasis+vortex': '冰封漩涡',
       'horn+vortex': '惊涛漩涡',
       'raft+repair': '急救',
+      'powder+tar': '火海',
+      'bell+vortex': '聚渔漩涡',
     },
   },
 

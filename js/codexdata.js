@@ -14,7 +14,7 @@ const firstLast = (arr, unit = '', d = 2) => {
 
 // ── 鱼群：9 种常规敌人 ───────────────────────────────────────────────
 // hint 是未解锁时的"获取线索"，解锁后展示 stats + bio（小传）。
-export const FISH_ORDER = ['common', 'swift', 'armored', 'poison', 'puffer', 'eel', 'angler', 'herring', 'elite'];
+export const FISH_ORDER = ['common', 'swift', 'armored', 'poison', 'puffer', 'eel', 'angler', 'herring', 'elite', 'rammer', 'siphon', 'herald'];
 
 export const FISH = {
   common: {
@@ -52,6 +52,18 @@ export const FISH = {
   elite: {
     name: '精英鲈', img: 'fishElite', art: 'fishEliteArt', role: '精英',
     bio: '带着迅捷、硬壳或分裂词缀的中层猎手。击杀有概率掉补给，是风险区最值得赌的一注。',
+  },
+  rammer: {
+    name: '裂礁鱼', img: 'fishArmored', art: 'fishArmoredArt', role: '压迫',
+    bio: '前摇后沿锁定直线低头冲撞。横切让开冲撞道，或把它引去撞礁——撞上的它会僵直一秒多，僵直期吃到的伤害更重。',
+  },
+  siphon: {
+    name: '潮喷贝', img: 'fishAngler', art: 'fishAnglerArt', role: '区域封控',
+    bio: '停下壳缝、锁住落点后喷出一片逆流区：船在里面被拖慢并往外推，不直接掉血。看到落点圈就绕开，或趁它蓄力时先打掉。',
+  },
+  herald: {
+    name: '鸣潮鱼', img: 'fishEel', art: 'fishEelArt', role: '支援',
+    bio: '保持距离，长发蓄力给周围鱼清状态、回血并加速。连线与脉冲圈会提前亮起；先拆掉它，或用鲸歌/静滞/钩索打断蓄力。',
   },
 };
 
@@ -214,8 +226,8 @@ export const RETIRED_EVOLUTIONS = [
 ];
 export const RETIRED_EVOLUTION_NAMES = RETIRED_EVOLUTIONS.map((e) => e.name);
 
-// ── 被动（9）───────────────────────────────────────────────────────
-export const PASSIVE_ORDER = ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught'];
+// ── 被动（12）───────────────────────────────────────────────────────
+export const PASSIVE_ORDER = ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught', 'ember', 'undertow', 'barnacle'];
 export const PASSIVE_LORE = {
   sail: '多一块帆，就多一分在风暴里掉头的余地。',
   compass: '罗盘不指北，只指雷会落在哪里。',
@@ -224,8 +236,11 @@ export const PASSIVE_LORE = {
   school: '群游本能：召唤物会学着鱼群一起围猎。',
   tide: '潮汐共鸣把漩涡与雷暴的范围一起推大。',
   keel: '破浪龙骨让冲撞更重，也更难停下。',
-  loader: '装填索具缩短舷炮的呼吸。',
+  loader: '装填索具把每一次击沉都换成下一轮的提前量。',
   draught: '吃水线改装换来更厚的船体，也换来更慢的转向。',
+  ember: '火星不灭，它只沿着鱼群一路借道。',
+  undertow: '船冲过去的地方，海自己会留下一口回流的涡。',
+  barnacle: '撞上来的东西，先替船背上一层甩不掉的壳。',
 };
 
 // 三选一窄卡用的短句版（与武器同理）：不写画面，只写这一级拿到什么。
@@ -237,8 +252,11 @@ export const PASSIVE_LORE_SHORT = {
   school: '召唤增伤',
   tide: '漩涡雷暴范围',
   keel: '冲撞更重',
-  loader: '舷炮装填',
+  loader: '击沉回填装填',
   draught: '船体更厚',
+  ember: '燃烧传火',
+  undertow: '冲刺落点聚鱼',
+  barnacle: '撞船者拖慢易伤',
 };
 
 // ── 进化（12 条，一把武器一条）──────────────────────────────────────
@@ -257,17 +275,18 @@ export const EVOLUTIONS = [
   { name: '深渊触须', weapon: 'tentacle', passive: 'school', lore: '幼体长成，触手开始主动把鱼拖向船底。' },
 ];
 
-// ── 道具（12）───────────────────────────────────────────────────────
-export const ITEM_ORDER = ['repair', 'raft', 'ghost', 'sail', 'powder', 'vortex', 'horn', 'stasis', 'recon', 'light', 'cloak', 'sonar'];
+// ── 道具（16）───────────────────────────────────────────────────────
+export const ITEM_ORDER = ['repair', 'raft', 'ghost', 'sail', 'powder', 'vortex', 'horn', 'stasis', 'recon', 'light', 'cloak', 'sonar', 'tar', 'bell', 'grapple', 'moor'];
 export const ITEM_NAMES = {
   repair: '修理包', raft: '救生筏', ghost: '幽灵帆', sail: '顺风旗', powder: '超载火药', vortex: '漩涡瓶',
   horn: '海怪号角', stasis: '静滞网', recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷', sonar: '声呐浮标',
+  tar: '焦油罐', bell: '声饵铃', grapple: '拖钩索', moor: '定海锚',
 };
 export const ITEM_CAT = {
-  repair: ['生存', '#9fe8cf'], raft: ['生存', '#9fe8cf'], ghost: ['生存', '#9fe8cf'],
+  repair: ['生存', '#9fe8cf'], raft: ['生存', '#9fe8cf'], ghost: ['生存', '#9fe8cf'], moor: ['生存', '#9fe8cf'],
   recon: ['信息', '#8fd8ff'], light: ['信息', '#8fd8ff'], cloak: ['信息', '#8fd8ff'], sonar: ['信息', '#8fd8ff'],
-  horn: ['干扰', '#d8a8ff'], vortex: ['干扰', '#d8a8ff'], stasis: ['干扰', '#d8a8ff'],
-  powder: ['强化', '#ffd98e'], sail: ['强化', '#ffd98e'],
+  horn: ['干扰', '#d8a8ff'], vortex: ['干扰', '#d8a8ff'], stasis: ['干扰', '#d8a8ff'], tar: ['干扰', '#d8a8ff'], bell: ['干扰', '#d8a8ff'],
+  powder: ['强化', '#ffd98e'], sail: ['强化', '#ffd98e'], grapple: ['强化', '#ffd98e'],
 };
 export const ITEM_LORE = {
   repair: '一桶沥青、几块木板，和一句"再撑一会儿"。',
@@ -282,6 +301,10 @@ export const ITEM_LORE = {
   light: '雾中灯塔只照亮船周，但足够让你看清脚下的路。',
   cloak: '海藻斗篷让鱼群忘记你，鲨鱼也是。',
   sonar: '声呐浮标把黑暗里的轮廓一个个点出来。',
+  tar: '一罐熬稠的焦油，泼出去就粘住一片海；点火之前，它只是慢。',
+  bell: '铃响的地方有鱼，船在不在那里不重要。',
+  grapple: '把够得着的鱼拽到船头来——前提是你正好面向它。',
+  moor: '把锚砸进浪里：船停两秒，海替你收网。',
 };
 
 // ── 解锁线索 / 数值 ─────────────────────────────────────────────────
@@ -343,6 +366,10 @@ export function itemStats(id) {
     case 'light': return `${num(ic.lightTime, 0)}s 照明 · 半径 ${num(ic.lightRadius)}`;
     case 'cloak': return `${num(ic.cloakTime, 0)}s 隐身`;
     case 'sonar': return `${num(ic.sonar && ic.sonar.time, 0)}s 威胁高亮`;
+    case 'tar': return `${num(ic.tar && ic.tar.time, 1)}s 焦油区 · 减速 ${pct((ic.tar && ic.tar.slow) || 0)}`;
+    case 'bell': return `${num(ic.bell && ic.bell.time, 1)}s 声饵 · 半径 ${num(ic.bell && ic.bell.radius)}`;
+    case 'grapple': return `钩 ${num(ic.grapple && ic.grapple.max)} 条 · 定身 ${num(ic.grapple && ic.grapple.stun, 1)}s`;
+    case 'moor': return `${num(ic.moor && ic.moor.time, 1)}s 定船聚鱼 · 半径 ${num(ic.moor && ic.moor.radius)}`;
     default: return '';
   }
 }

@@ -1,0 +1,275 @@
+{
+ "newPassives": [
+  "ember",
+  "undertow",
+  "barnacle"
+ ],
+ "newItems": [
+  "tar",
+  "bell",
+  "grapple",
+  "moor"
+ ],
+ "newEnemies": [
+  "rammer",
+  "siphon",
+  "herald"
+ ],
+ "boot": {
+  "ok": true,
+  "version": "p18-d2-sim-1",
+  "scene": "menu"
+ },
+ "mechanics": {
+  "tar": {
+   "zone": true,
+   "slow": true,
+   "noDmg": true,
+   "powderIgnite": true
+  },
+  "bell": {
+   "decoy": true,
+   "lured": true,
+   "ended": true,
+   "wet": true
+  },
+  "grapple": {
+   "pulled": true,
+   "stunned": true,
+   "wet": true,
+   "behindUntouched": true
+  },
+  "moor": {
+   "locked": true,
+   "pulled": true,
+   "releasedWet": true,
+   "buffOff": true
+  },
+  "ember": {
+   "spread": true
+  },
+  "undertow": {
+   "spawned": true,
+   "pulled": true,
+   "slowed": true
+  },
+  "barnacle": {
+   "applied": true,
+   "slow": true,
+   "amp": 0.12,
+   "hp": 16
+  },
+  "loader": {
+   "refill": 0.08,
+   "timerAfterKill": 0.307,
+   "reduced": true
+  },
+  "rammer": {
+   "windup": true,
+   "crashed": true,
+   "stunT": 1.5,
+   "stunDmgMul": 1.5
+  },
+  "siphon": {
+   "zone": true,
+   "pushed": true,
+   "canInterrupt": true
+  },
+  "herald": {
+   "emp": true,
+   "cleansed": true,
+   "healed": true,
+   "canInterrupt": true
+  },
+  "errs": []
+ },
+ "runs": {
+  "total": 174,
+  "focus": 150,
+  "natural": 24,
+  "naturalBatches": 3
+ },
+ "records": {
+  "passives": {
+   "ember": {
+    "appearedGames": 11,
+    "pickedGames": 11,
+    "effectiveGames": 10,
+    "samples": [
+     "b4p1/newgear",
+     "b4p2/newgear",
+     "b4p3/newgear",
+     "b4p5/newgear",
+     "b4p8/newgear"
+    ],
+    "triggers": 410,
+    "focusArch": "newgear",
+    "games": 20
+   },
+   "undertow": {
+    "appearedGames": 13,
+    "pickedGames": 13,
+    "effectiveGames": 13,
+    "samples": [
+     "b4p1/newgear",
+     "b4p2/newgear",
+     "b4p4/newgear",
+     "b4p5/newgear",
+     "b4p6/newgear"
+    ],
+    "triggers": 368,
+    "focusArch": "newgear",
+    "games": 30
+   },
+   "barnacle": {
+    "appearedGames": 19,
+    "pickedGames": 19,
+    "effectiveGames": 15,
+    "samples": [
+     "b4p8/gunner",
+     "b4p14/gunner",
+     "b4p15/gunner",
+     "b4p20/gunner",
+     "b4p23/gunner"
+    ],
+    "triggers": 78,
+    "focusArch": "gunner",
+    "games": 60
+   },
+   "loader": {
+    "appearedGames": 15,
+    "pickedGames": 15,
+    "effectiveGames": 15,
+    "samples": [
+     "b4p1/gunner",
+     "b4p5/gunner",
+     "b4p7/gunner",
+     "b4p9/gunner",
+     "b4p17/gunner"
+    ],
+    "triggers": 3008,
+    "focusArch": "gunner",
+    "games": 40
+   }
+  },
+  "items": {
+   "tar": {
+    "appearedGames": 20,
+    "pickedGames": 20,
+    "effectiveGames": 19,
+    "samples": [
+     "b4n1/gunner",
+     "b4n2/control",
+     "b4n3/newgear",
+     "b4n4/summon",
+     "b4n5/gunner"
+    ],
+    "triggers": 25
+   },
+   "bell": {
+    "appearedGames": 17,
+    "pickedGames": 17,
+    "effectiveGames": 16,
+    "samples": [
+     "b4n3/newgear",
+     "b4n4/summon",
+     "b4n5/gunner",
+     "b4n6/control",
+     "b4n7/newgear"
+    ],
+    "triggers": 22
+   },
+   "grapple": {
+    "appearedGames": 16,
+    "pickedGames": 16,
+    "effectiveGames": 12,
+    "samples": [
+     "b4n1/gunner",
+     "b4n2/control",
+     "b4n3/newgear",
+     "b4n4/summon",
+     "b4n6/control"
+    ],
+    "triggers": 13
+   },
+   "moor": {
+    "appearedGames": 20,
+    "pickedGames": 20,
+    "effectiveGames": 20,
+    "samples": [
+     "b4n1/gunner",
+     "b4n2/control",
+     "b4n3/newgear",
+     "b4n4/summon",
+     "b4n5/gunner"
+    ],
+    "triggers": 25
+   }
+  },
+  "enemies": {
+   "rammer": {
+    "appearedGames": 24,
+    "pickedGames": 24,
+    "effectiveGames": 21,
+    "samples": [
+     "b4n1/gunner",
+     "b4n2/control",
+     "b4n3/newgear",
+     "b4n4/summon",
+     "b4n5/gunner"
+    ],
+    "triggers": 143
+   },
+   "siphon": {
+    "appearedGames": 24,
+    "pickedGames": 24,
+    "effectiveGames": 23,
+    "samples": [
+     "b4n1/gunner",
+     "b4n2/control",
+     "b4n3/newgear",
+     "b4n4/summon",
+     "b4n5/gunner"
+    ],
+    "triggers": 189
+   },
+   "herald": {
+    "appearedGames": 24,
+    "pickedGames": 24,
+    "effectiveGames": 23,
+    "samples": [
+     "b4n1/gunner",
+     "b4n2/control",
+     "b4n3/newgear",
+     "b4n4/summon",
+     "b4n5/gunner"
+    ],
+    "triggers": 119
+   }
+  },
+  "old_ghost": {
+   "ghost": {
+    "appearedGames": 21,
+    "pickedGames": 21,
+    "effectiveGames": 11,
+    "samples": [
+     "b4n1/gunner",
+     "b4n2/control",
+     "b4n3/newgear",
+     "b4n5/gunner",
+     "b4n6/control"
+    ],
+    "triggers": 11
+   }
+  }
+ },
+ "naturalErr": [],
+ "pageErrors": [],
+ "elapsedSeconds": {
+  "focus": 82.4,
+  "total": 94.7
+ },
+ "allRunsOk": true,
+ "issues": [],
+ "pass": true
+}
