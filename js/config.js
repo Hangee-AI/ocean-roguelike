@@ -15,13 +15,7 @@ export const CONFIG = {
       { amp: 3, wavelength: 74, speed: 60, dirX: 0.9, dirY: 0.44 },
       { amp: 1.8, wavelength: 41, speed: 80, dirX: 0.7, dirY: -0.7 },
     ],
-    pixelScale: 3,         // 离屏渲染降采样（3=1/3分辨率，双线性放大）
     steepness: 22,         // 波面法线陡峭度：决定波光/明暗强度
-    specPower: 128,        // 高光锐度（快速幂实现，须为2的幂）
-    specStrength: 0.18,    // 高光强度（弱波光隐去，只留强闪点）
-    transColor: { r: 24, g: 62, b: 68 }, // 波峰透光青（低饱和，避免塑料绿）
-    foamCrest: 0.55,       // 归一化波高超过此值起泡沫（3层波时峰值得以下调）
-    foamMax: 0.62,         // 泡沫最大白度（压掉大面积纯白高光）
     pushForce: 2700,       // 浪推加速度系数：终端浪推速度≈极速20%，"借浪"可感知
     rideBoost: 0.26,       // 顺浪速度加成比例
     surgeRate: 0.8,        // 浪档过渡速度（每秒逼近比例，§6.2 浪三档绑节奏曲线）
@@ -64,11 +58,8 @@ export const CONFIG = {
     drift: 12,         // 雾面漂移速度（视觉）
   },
 
-  // 深浅海颜色分层（危险度地图，§6.1）：浅滩→深蓝→高危墨黑
+  // 深浅海分层（危险度地图，§6.1）：颜色由各海域 palette 决定，这里只留边界噪声
   depth: {
-    shallowColor: '#16323a',
-    midColor: '#0e2233',
-    deepColor: '#081322',
     ringNoiseAmp: 0.16,    // 圈边界噪声变形幅度
   },
 
@@ -82,7 +73,6 @@ export const CONFIG = {
     grassColor: '#14302a',
     wreckColor: '#2a1e12',
     rippleStrength: 5,     // 沙纹明暗
-    rockPatches: 26,
     grassClusters: 60,
     shells: 46,
   },
@@ -114,23 +104,8 @@ export const CONFIG = {
     },
   },
 
-  // 水体（GL shader 参数）：深度渐变透明度 + 折射 + 焦散 + 吸收
-  water: {
-    debugBaseOnly: false,  // 调试：只显示海底层（排查亮度来源）
-    debugSkipCaustic: false,// 调试：跳过焦散加法 pass
-    exposure: 0.80,        // 全局曝光（暗黑海面基调总控）
-    alphaShallow: 0.48,    // 浅滩水体不透明度（透出海底但仍偏暗）
-    alphaMid: 0.78,
-    alphaDeep: 0.95,       // 深渊近乎不透明
-    refract: 34,           // 波面法线→海床折射偏移强度
-    causticStrength: 0,    // 焦散由 seagl 固定强度绘制，这里保留开关位（勿改）
-    causticScale: 0.038,   // 焦散图案频率（细密光网，不是大块光斑）
-    causticColor: { r: 115, g: 165, b: 165 },
-    absorb: { r: 2.4, g: 0.85, b: 0.6 }, // Beer-Lambert 吸收（越深越暗越偏青）
-    tintShallow: { r: 22, g: 70, b: 82 },
-    tintDeep: { r: 4, g: 10, b: 18 },
-    deepFog: { r: 3, g: 8, b: 13 },
-  },
+  // 水体渲染参数已统一由 seagl.js 的 shader + CONFIG.ocean / 各图 palette 提供；
+  // 旧 CONFIG.water 整块无引用，已于 P18-D4 死配置清理中移除。
 
   // 水下生物（装饰层，画在水面之下，制造"海底有东西"的深海恐惧）
   sealife: {

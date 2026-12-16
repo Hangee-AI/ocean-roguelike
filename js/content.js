@@ -1,8 +1,6 @@
 // 内容扩充专用数值（本轮新增：局内随机事件 / 五海域终局 / 敌人行为差异）
 // 约定：js/config.js 的定稿平衡数值（81 seed 的 B 区间）一律不动；
 // 这里只放"新内容需要、config 里没有"的字段，方便后续单独调这一批内容。
-import { CONFIG } from './config.js';
-
 // ── 敌人行为差异（只改行为节奏与读法，不替换 config.fish.kinds 的身板数据）──
 export const FISH_BEHAVIOR = {
   // 梭鱼：远距离锁定 → 长直线冲锋（冲刺中不转向，冲过头会露出破绽）
@@ -460,11 +458,6 @@ export const BIOME_BOSSES = {
     leaveLine: '它把吸力收了回去 · 沟底还在等你',
     enrageAt: 0.42, score: 800, relics: 40, shake: 16,
   },
-};
-
-// 旧 BOSS 数值兜底（保留给非五图 / 调试场景；正常对局不会用到）
-export const LEGACY_BOSS = {
-  at: CONFIG.boss.at,
 };
 
 // ── 「爽点」层：连杀 / 打击感 / 前期成长 / 稀有度 / 节奏 / 处决 ──────────

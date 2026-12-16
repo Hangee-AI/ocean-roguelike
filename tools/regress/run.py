@@ -337,8 +337,10 @@ def test_saves(browser, base, checker):
     s = read_store(page)
     checker.eq("清档: 生涯 0 局", (s["career"] or {}).get("runs") or 0, 0)
     checker.eq("清档: 遗物 0", (s["meta"] or {}).get("relics") or 0, 0)
+    checker.eq("清档: 新档直接写 archive v2", (s["archive"] or {}).get("v"), 2)
     checker.eq("清档: 首次进入不弹图鉴", page.evaluate("__game.menu.showCodex"), False)
     checker.eq("清档: 新手标记仍为未读", page.evaluate("__game.menu.tutorialSeen"), False)
+    checker.eq("清档: 无存档异常提示", page.evaluate("__game.saveNoticeText"), "")
     page_clean(checker, "清档", page, errs)
     ctx.close()
 
@@ -438,6 +440,7 @@ def test_saves(browser, base, checker):
             "nuchaogufan_meta_v1": "[]",
             "nuchaogufan_daily_v1": "null",
             "nuchaogufan_lb_v1": '{"v":1,"scores":"bad"}',
+            "nuchaogufan_world_v1": "{bad",
         },
         "缺字段": {
             "nuchaogufan_archive_v1": json.dumps({"v": 1, "runs": "9", "wins": 99, "fish": {"common": "x", "evil": 5}, "ach": {"a": None, "b": {"at": "x", "run": -2}}, "challenge": None}),
@@ -448,22 +451,120 @@ def test_saves(browser, base, checker):
             "nuchaogufan_archive_v1": json.dumps({"v": 999, "runs": 5}),
             "nuchaogufan_career_v1": json.dumps({"v": 999, "runs": 5}),
             "nuchaogufan_meta_v1": json.dumps({"v": 999, "relics": 5}),
+            "nuchaogufan_daily_v1": json.dumps({"v": 999, "day": "20990101", "runs": 5}),
+            "nuchaogufan_lb_v1": json.dumps({"v": 999, "scores": {"scan0": [{"score": 1}]}}),
+            "nuchaogufan_world_v1": json.dumps({"v": 999, "regions": {"lagoon": {"state": "surveyed", "progress": 3}}}),
         },
     }
     for label, init in cases.items():
         ctx, page, errs = open_page(browser, base, init=init)
         s = read_game(page)
         checker.ok(f"{label}: 可启动且无异常", True)
+        notice = page.evaluate("__game.saveNoticeText || ''")
         if label == "缺字段":
             checker.eq("缺字段: 局数取整", (s["archive"] or {}).get("runs"), 9)
             checker.eq("缺字段: 胜场不超过局数", (s["archive"] or {}).get("wins"), 9)
             checker.ok("缺字段: 非法鱼 id 被丢弃", "evil" not in ((s["archive"] or {}).get("fish") or {}))
             checker.eq("缺字段: 船坞等级取整", ((s["meta"] or {}).get("upgrades") or {}).get("hull"), 2)
             checker.eq("缺字段: 生涯局数取整", (s["career"] or {}).get("runs"), 9)
+        elif label == "损坏档":
+            checker.eq("损坏档: 档案归零", (s["archive"] or {}).get("runs") or 0, 0)
+            checker.eq("损坏档: 生涯归零", (s["career"] or {}).get("runs") or 0, 0)
+            # 损坏档：明确提示 + 原档已备份 + 修复为新版，不清档不白屏
+            checker.ok("损坏档: 有明确提示", "损坏" in notice and "备份" in notice, notice)
+            for key, raw in (("nuchaogufan_archive_v1", "{bad"), ("nuchaogufan_career_v1", "not json"), ("nuchaogufan_world_v1", "{bad")):
+                bak = read_storage_key(page, key + "__backup") or {}
+                checker.eq(f"损坏档: {key} 原档已备份", bak.get("raw"), raw)
+            a = read_storage_key(page, "nuchaogufan_archive_v1") or {}
+            checker.eq("损坏档: archive 修复后为 v2", a.get("v"), 2)
+            checker.ok("损坏档: 菜单提示已就绪", page.evaluate("!!__game.menu.saveNoticeText"), notice)
         else:
             checker.eq(f"{label}: 档案归零", (s["archive"] or {}).get("runs") or 0, 0)
             checker.eq(f"{label}: 生涯归零", (s["career"] or {}).get("runs") or 0, 0)
+            checker.ok(f"{label}: 有明确只读提示", "更高版本" in notice and "只读保护" in notice, notice)
+            # 未来档只读：继续打一局到结算也不能覆写磁盘上的新版本存档
+            page.evaluate("window.__R.start('solo'); window.__R.run(5); window.__R.forceEnd(false); window.__R.settle('menu', 1)")
+            for key, want in (
+                ("nuchaogufan_archive_v1", init["nuchaogufan_archive_v1"]),
+                ("nuchaogufan_career_v1", init["nuchaogufan_career_v1"]),
+                ("nuchaogufan_meta_v1", init["nuchaogufan_meta_v1"]),
+                ("nuchaogufan_daily_v1", init["nuchaogufan_daily_v1"]),
+                ("nuchaogufan_lb_v1", init["nuchaogufan_lb_v1"]),
+                ("nuchaogufan_world_v1", init["nuchaogufan_world_v1"]),
+            ):
+                now = read_storage_key(page, key)
+                checker.eq(f"{label}: 结算后不覆盖 {key}", now, json.loads(want))
         page_clean(checker, label, page, errs)
+        ctx.close()
+
+    # 三份不同年代旧档：迁移 v2 -> 从迁移后的存档继续打一局到结算 -> 重载后解锁/成就/船与武器仍在
+    # 样本文件：tools/regress/save_samples/*.json（三份不同年代的线上旧档）
+    sample_dir = pathlib.Path(__file__).resolve().parent / "save_samples"
+    era_meta = [
+        {"file": "era-a-legacy-ocean.json", "before": {"runs": 8, "wins": 4, "bestKills": 180, "bestScore": 24000, "bestTime": 175.2, "bossKills": 2},
+         "meta": {"relics": 120, "hull": 3, "ballistaUnlock": 1, "whirlpoolUnlock": 1, "paint": 2, "loadout": ["ballista"]}, "weapon": "ballista", "skin": 2},
+        {"file": "era-b-career-v5.json", "before": {"runs": 5, "wins": 2, "bestKills": 90, "bestScore": 11000, "bestTime": 150, "bossKills": 1},
+         "meta": {"relics": 60, "hull": 1, "ballistaUnlock": 0, "whirlpoolUnlock": 0, "paint": 0, "loadout": ["lightning"]}, "weapon": "lightning", "skin": 0},
+        {"file": "era-c-archive-v1-conflict.json", "before": {"runs": 8, "wins": 4, "bestKills": 99, "bestScore": 13000, "bestTime": 170, "bossKills": 3},
+         "meta": {"relics": 0, "hull": 0, "ballistaUnlock": 0, "whirlpoolUnlock": 0, "paint": 0, "loadout": []}, "weapon": None, "skin": 0},
+    ]
+    eras = []
+    for m in era_meta:
+        raw = json.loads((sample_dir / m["file"]).read_text(encoding="utf-8"))
+        init = {k: (v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)) for k, v in raw["storage"].items()}
+        eras.append({**m, "label": raw["label"], "init": init})
+    for era in eras:
+        label = era["label"]
+        ctx, page, errs = open_page(browser, base, init=era["init"])
+        a = read_storage_key(page, "nuchaogufan_archive_v1") or {}
+        checker.eq(f"{label}: 迁移到 v2", a.get("v"), 2)
+        for k, want in era["before"].items():
+            checker.eq(f"{label}: 迁移保留 {k}", a.get(k), want)
+        m = read_storage_key(page, "nuchaogufan_meta_v1") or {}
+        checker.eq(f"{label}: 船坞遗物保留", (m.get("relics") or 0), era["meta"]["relics"])
+        checker.eq(f"{label}: 船坞涂装保留", ((m.get("upgrades") or {}).get("paint") or 0), era["meta"]["paint"])
+        checker.eq(f"{label}: 旧解锁补发 ballistaUnlock", ((m.get("upgrades") or {}).get("ballistaUnlock") or 0), era["meta"]["ballistaUnlock"])
+        checker.eq(f"{label}: 旧解锁补发 whirlpoolUnlock", ((m.get("upgrades") or {}).get("whirlpoolUnlock") or 0), era["meta"]["whirlpoolUnlock"])
+        checker.eq(f"{label}: 出海装备保留", m.get("loadout") or [], era["meta"]["loadout"])
+        if era["weapon"]:
+            checker.ok(f"{label}: 开局带出船坞武器 {era['weapon']}", page.evaluate(
+                f"(() => {{ __R.start('solo'); const p = __game.players[0]; return (p.weapons.{era['weapon']}|0) >= 1; }})()"
+            ) is True)
+            checker.eq(f"{label}: 船体涂装生效", page.evaluate("__game.players[0].ship.skinId"), era["skin"])
+        else:
+            page.evaluate("__R.start('solo')")
+        # 继续玩到结算（胜利；不走任何道具，验证成就与图鉴继续累积）
+        page.evaluate("__R.run(2); __R.forceEnd(true); __R.settle('menu', 1)")
+        a2 = read_storage_key(page, "nuchaogufan_archive_v1") or {}
+        for k in ("runs", "wins"):
+            checker.eq(f"{label}: 继续一局后 {k}+1", a2.get(k), era["before"][k] + 1)
+        checker.ok(f"{label}: 新成就落库", "first_win" in (a2.get("ach") or {}), str(list((a2.get("ach") or {}).keys()))[:100])
+        if era["weapon"]:
+            checker.ok(f"{label}: 武器图鉴继续记录", ((a2.get("weapons") or {}).get(era["weapon"]) or 0) >= 1)
+        if label.startswith("旧档C"):
+            checker.ok(f"{label}: 图鉴鱼计数保留+本局", ((a2.get("fish") or {}).get("common") or 0) >= 9)
+            checker.eq(f"{label}: 退役武器记录保留", (a2.get("weapons") or {}).get("anchor"), 2)
+            checker.eq(f"{label}: 退役进化记录保留", (a2.get("evolutions") or {}).get("鲸骨巨叉"), 1)
+            checker.eq(f"{label}: 挑战记录保留", ((a2.get("challenge") or {}).get("challenge:no_supply") or {}).get("clears"), 1)
+            checker.ok(f"{label}: 原成就保留", "veteran" in (a2.get("ach") or {}))
+        # 重载后全部仍在（真正落盘，不是内存态）；新开页避免 init 脚本回写旧档
+        page2 = ctx.new_page()
+        page2.set_default_timeout(120_000)
+        errs2 = []
+        page2.on("console", lambda m: errs2.append(("console", m.type, m.text)) if m.type == "error" else None)
+        page2.on("pageerror", lambda e: errs2.append(("pageerror", str(e))))
+        page2.goto(f"{base}?seed=scan0&tlm=off", wait_until="load")
+        page2.wait_for_function("window.__game && window.__game._worldReady", timeout=60_000)
+        page2.evaluate("window.__game.running = false")
+        a3 = read_storage_key(page2, "nuchaogufan_archive_v1") or {}
+        checker.eq(f"{label}: 重载后 v2 仍在", a3.get("v"), 2)
+        checker.eq(f"{label}: 重载后 runs 仍在", a3.get("runs"), era["before"]["runs"] + 1)
+        checker.ok(f"{label}: 重载后成就仍在", "first_win" in (a3.get("ach") or {}))
+        m3 = read_storage_key(page2, "nuchaogufan_meta_v1") or {}
+        checker.eq(f"{label}: 重载后船坞解锁仍在", ((m3.get("upgrades") or {}).get("ballistaUnlock") or 0), era["meta"]["ballistaUnlock"])
+        checker.eq(f"{label}: 重载后出海装备仍在", m3.get("loadout") or [], era["meta"]["loadout"])
+        page_clean(checker, label, page2, errs2)
+        page2.close()
         ctx.close()
 
     # 双开：两个实例各自结算一局，必须合并而不是互相覆盖

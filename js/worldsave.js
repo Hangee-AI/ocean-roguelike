@@ -5,13 +5,17 @@
 // v2（五区收束）把渔村浅滩从出生港改成终点：
 //   · 新档从珊瑚礁湖开始，其余四区都在雾里；
 //   · 旧 v1 档保留已走到的区域，但把 isles 重置为未定位，避免直接跳过终局。
-import { readStored } from './storage.js';
+import {
+  readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
+} from './storage.js';
 import {
   WORLD, REGION_ORDER, CLUES, CLUE_ORDER, BLUEPRINT_IDS, STORY, STORY_ORDER,
 } from './worlddata.js';
 
 const KEY = WORLD.key;
 const VERSION = WORLD.version;
+const FUTURE_TEXT = '大世界存档来自更高版本，已只读保护，不会覆盖原档';
+const CORRUPT_TEXT = '大世界存档损坏，原档已备份，已回落到初始海图';
 
 function blank() {
   const regions = {};
@@ -51,13 +55,22 @@ function regionState(v) {
   return v === 'surveyed' || v === 'located' ? v : 'unknown';
 }
 
-function read() {
+function readState() {
   const out = blank();
   try {
     const raw = readStored(KEY, '');
-    if (!raw) return out;
-    const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    if (!d || typeof d !== 'object' || (d.v | 0) > VERSION) return blank();
+    const p = parseSaveRaw(raw);
+    if (p.bad) {
+      backupCorruptSave(KEY, raw);
+      reportSaveNotice(KEY, 'corrupt', CORRUPT_TEXT);
+      return { data: out, locked: false };
+    }
+    if (p.empty) return { data: out, locked: false };
+    const d = p.data;
+    if ((d.v | 0) > VERSION) {
+      reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+      return { data: blank(), locked: true };
+    }
     const oldV = d.v | 0;
 
     const src = d.regions && typeof d.regions === 'object' ? d.regions : {};
@@ -115,22 +128,41 @@ function read() {
     }
     out.updatedAt = Math.max(0, Number(d.updatedAt) || 0);
   } catch (e) {
-    return blank();
+    return { data: blank(), locked: false };
   }
-  return out;
+  return { data: out, locked: false };
 }
 
 function write(data) {
-  try { tt.setStorageSync(KEY, JSON.stringify(data)); } catch (e) { /* 存储不可用不影响本局 */ }
+  if (isFutureSave(KEY, VERSION)) {
+    reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+    return false;
+  }
+  try { tt.setStorageSync(KEY, JSON.stringify(data)); return true; } catch (e) { return false; }
 }
 
 export class WorldSave {
   constructor() {
-    this.data = read();
+    const st = readState();
+    this.data = st.data;
+    this._locked = st.locked;
   }
 
-  reload() { this.data = read(); return this.data; }
-  save() { this.data.updatedAt = Date.now(); write(this.data); }
+  reload() {
+    const st = readState();
+    this.data = st.data;
+    this._locked = st.locked;
+    return this.data;
+  }
+
+  save() {
+    if (this._locked || isFutureSave(KEY, VERSION)) {
+      if (isFutureSave(KEY, VERSION)) reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+      return false;
+    }
+    this.data.updatedAt = Date.now();
+    return write(this.data);
+  }
 
   region(id) { return this.data.regions[id] || null; }
   stateOf(id) { const r = this.region(id); return r ? r.state : 'unknown'; }

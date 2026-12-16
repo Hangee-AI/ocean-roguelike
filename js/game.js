@@ -46,6 +46,7 @@ import { Platform } from './platform.js';
 import { Daily } from './daily.js';
 import { Onboarding } from './onboarding.js';
 import { Actions, actionButtons } from './actions.js';
+import { getSaveNotices, flushSaveNoticeToast } from './storage.js';
 
 // 道具名与配色（§8 四分法：生存/信息/干扰/强化；单人取生存+干扰+强化）
 const ITEM_NAME = {
@@ -370,6 +371,18 @@ export class Game {
       on: false, acc: null, samples: [], max: 600,
       tUpdate: 0, tRender: 0, tFrame: 0, _last: 0, _frameStart: 0, _t0: 0,
     };
+    this._syncSaveNotices();
+  }
+
+  // 存档异常提示：升级/损坏/降级都汇总成一条可查文案（菜单提示 + 平台 toast），
+  // 正常读档路径返回空数组，不改变任何界面布局与玩法。
+  _syncSaveNotices() {
+    const list = getSaveNotices();
+    this.saveNotices = list;
+    this.saveNoticeText = list.map((n) => n.text).join('；');
+    if (this.menu && typeof this.menu.setSaveNotice === 'function') this.menu.setSaveNotice(this.saveNoticeText);
+    flushSaveNoticeToast();
+    return list;
   }
 
   // canvas 的 CSS 尺寸必须等于整窗（不是安全区）：否则右侧/底部会露白

@@ -1,10 +1,14 @@
 // 每日种子排行榜（§7.1 / §11 第六步）：同一天所有人同一张图，比分数
 // 纯本地存储（tt storage），按种子各存 top5；只做"晒分数"的低成本运营玩法
-import { readStored } from './storage.js';
+import {
+  readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
+} from './storage.js';
 const KEY = 'nuchaogufan_lb_v1';
 const LEGACY_KEY = 'ocean_lb_v1'; // 改名前的旧键：只读迁移，保留一个版本
 const SAVE_VERSION = 1;
 const TOP_N = 5;
+const FUTURE_TEXT = '排行榜存档来自更高版本，已只读保护';
+const CORRUPT_TEXT = '排行榜存档损坏，原档已备份，已回落到空榜';
 
 export class Leaderboard {
   constructor() {
@@ -13,22 +17,40 @@ export class Leaderboard {
   }
 
   _load() {
+    this.data = {};
+    this._locked = false;
     try {
       const raw = readStored(KEY, LEGACY_KEY);
-      if (!raw) return;
-      const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
-      if (!d || typeof d !== 'object' || (d.v | 0) > SAVE_VERSION) return;
-      this.data = d.scores && typeof d.scores === 'object' ? d.scores : {};
+      const p = parseSaveRaw(raw);
+      if (p.bad) {
+        backupCorruptSave(KEY, raw);
+        reportSaveNotice(KEY, 'corrupt', CORRUPT_TEXT);
+        return;
+      }
+      if (p.empty) return;
+      const d = p.data;
+      if ((d.v | 0) > SAVE_VERSION) {
+        this._locked = true;
+        reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+        return;
+      }
+      if (d.scores && typeof d.scores === 'object' && !Array.isArray(d.scores)) this.data = d.scores;
     } catch (e) {
       // 无存档/损坏：按空榜处理
     }
   }
 
   _save() {
+    if (this._locked || isFutureSave(KEY, SAVE_VERSION)) {
+      if (isFutureSave(KEY, SAVE_VERSION)) reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+      return false;
+    }
     try {
       tt.setStorageSync(KEY, JSON.stringify({ v: SAVE_VERSION, scores: this.data }));
+      return true;
     } catch (e) {
       // 存储失败不影响本局
+      return false;
     }
   }
 
