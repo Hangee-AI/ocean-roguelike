@@ -285,9 +285,12 @@ export class WorldGame extends LonglineGame {
   _finishRun(win) {
     const regionId = this._worldRegion;
     const quick = this._worldQuick;
+    const egLayer = this._eg ? this._eg.layer : 1;
     super._finishRun(win);
     const p = this._pending;
     if (!p) return;
+    // 终局第 2/3 层独立结算：不再改写世界档/图纸/测绘（第 1 层已在层间落库）
+    if (egLayer >= 2) return;
     if (quick) {
       p.relics = Math.max(0, Math.round(p.relics * WORLD.quickRelicRate));
       if (!p.win) p.relics = Math.max(0, Math.round(p.relics * WORLD.failRelicRate));
@@ -379,7 +382,7 @@ export class WorldGame extends LonglineGame {
   // 把世界层的“下一步”塞进结算数据；result.js 只在存在时多画一块，不影响普通模式。
   _resultStats(opts = {}) {
     const s = super._resultStats(opts);
-    if (s && this._nextStep) {
+    if (s && this._nextStep && (!this._eg || this._eg.layer < 2)) {
       s.nextStep = { ...this._nextStep };
       if (!s.win && s.nearMiss && s.nearMiss.hpGap) {
         s.nextStep.short = `${s.nextStep.short} · 差 ${s.nearMiss.hpGap} 血`;
@@ -495,8 +498,9 @@ export class WorldGame extends LonglineGame {
     const p = this._pending;
     const regionId = this._worldRegion;
     const quick = this._worldQuick;
+    const eg = p && p.endgame;
     const rank = super._settleRun();
-    if (p && regionId && !quick && !p.win) {
+    if (p && regionId && !quick && !p.win && (!eg || (eg.layer | 0) < 2)) {
       try {
         const gain = WORLD.materialToSurvey ? 1 : 0;
         this.worldSave.addSurvey(regionId, gain, { cleared: false, boss: !!p.bossKills });

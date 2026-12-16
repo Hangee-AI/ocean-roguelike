@@ -1,0 +1,7 @@
+# 普通局平衡不受影响（P18-A7）
+口径：clean clone `/tmp/pass2-a7`（deliver/P18-A7 @ 9161f0e）跑 tools/sim/run_sim.py --seeds 1-5（sim1..sim5 × 4 流派 × items/noitems = 40 局，0 错误），
+与 docs/性能/P18-INT/results-int-648.json 中同 (seed, arch, arm) 的 40 局逐字段对比：
+字段：win, duration, causeKey, firstLevelAt, firstEvoAt, panels, picks, weapons, evoNames, level, evolutions, kills
+结果：missing=0，diff=0（40/40 完全一致）
+结论：三层终局只在标准单人结算页主动点击后进入；普通局推进、数值、抽卡、节奏与基线 648 锚点完全一致（B3/B6/A1 未改）。
+输出：results-standard-40.json / summary-standard-40.json / gate-sim-40.txt

@@ -1,0 +1,5 @@
+# 完整 648 对比（P18-A7 clean clone vs P18-INT 基线）
+- 口径：clean clone /tmp/pass2-a7 @ 9161f0e，python3 tools/sim/run_sim.py --tag a7-648 --workers 2
+- 结果：648/648、0 错误；items 96.6% / noitems 82.1% / 依赖差 14.5pp（与 P18-INT 基线一致，该基线本身偏离 89–93 / 59–63，由 INT 报告归因，本任务不改 B6）
+- 逐局字段（win, duration, causeKey, firstLevelAt, firstEvoAt, panels, picks, weapons, evoNames, level, evolutions, kills）比对：new=648 missing=0 diffs=0
+- 结论：普通局 648 与集成基线逐局一致；三层终局未抬高/改变普通局难度。

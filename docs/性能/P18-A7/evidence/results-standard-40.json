@@ -1,0 +1,2265 @@
+{
+ "meta": {
+  "tag": "a7-standard-40",
+  "simVersion": "p18-d2-sim-1",
+  "manifestSha256": "61dc4808bd759fff8bd1caf16bd6f89c2654e58e6b9b6dfa849e0c1d294c2685",
+  "manifestFiles": 102,
+  "git": {
+   "head": "9161f0e20dac8d112ba3d8aeda9e7c9ec5098d67",
+   "branch": "deliver/P18-A7",
+   "dirty": false
+  },
+  "startedAt": "2026-12-17 04:45:12",
+  "finishedAt": "2026-12-17 04:45:34",
+  "elapsedSeconds": 21.4,
+  "python": "3.13.5",
+  "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+  "browsers": [
+   "/opt/google/chrome/chrome"
+  ],
+  "command": "tools/sim/run_sim.py --tag a7-standard-40 --seeds 1-5 --out /workspace/ocean-roguelike/docs/性能/P18-A7/evidence/results-standard-40.json --workers 2",
+  "seeds": [
+   "sim1",
+   "sim2",
+   "sim3",
+   "sim4",
+   "sim5"
+  ],
+  "archs": [
+   "gunner",
+   "summon",
+   "control",
+   "newgear"
+  ],
+  "arms": [
+   "items",
+   "noitems"
+  ],
+  "requestedRuns": 40,
+  "harnessInfo": {
+   "version": "p18-d2-sim-1",
+   "weapons": [
+    "broadside",
+    "lightning",
+    "lantern",
+    "dolphin",
+    "whirlpool",
+    "charge",
+    "frost",
+    "mine",
+    "beacon",
+    "ballista",
+    "whalesong",
+    "tentacle",
+    "trawl",
+    "depthcharge",
+    "whaleoil"
+   ],
+   "evolutions": [
+    "broadside->sail:连环炮阵",
+    "lightning->compass:风暴之心",
+    "lantern->net:深渊诱灯",
+    "dolphin->school:鲸群",
+    "whirlpool->tide:深渊潮汐",
+    "charge->ram:破城冲角",
+    "frost->tide:深渊寒潮",
+    "mine->tide:深渊雷区",
+    "beacon->compass:焚天灯塔",
+    "ballista->keel:鲸骨巨弩",
+    "whalesong->school:深渊鲸歌",
+    "tentacle->school:深渊触须",
+    "trawl->tide:深渊拖网",
+    "depthcharge->keel:连环震爆",
+    "whaleoil->net:燃海鲸油"
+   ],
+   "ships": [
+    "sail",
+    "ram",
+    "lantern",
+    "ship_icebreaker",
+    "ship_fisher"
+   ],
+   "picksPerLevelConfig": 2,
+   "goals": {
+    "xpBase": 50,
+    "xpGrowth": 1.14,
+    "maxLevel": 18,
+    "picksPerLevel": 2,
+    "killXp": 1,
+    "orb": {
+     "magnetRadius": 130,
+     "earlyMagnetUntil": 40,
+     "earlyMagnetBonus": 80,
+     "magnetSpeed": 330,
+     "pickupRadius": 20,
+     "life": 26,
+     "max": 140,
+     "capMerge": 999
+    },
+    "levelPause": true
+   }
+  }
+ },
+ "results": [
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim1",
+   "arm": "items",
+   "arch": "gunner",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "eel",
+   "cause": "被电鳗电麻击沉",
+   "kills": 772,
+   "level": 9,
+   "levelsGained": 8,
+   "firstLevelAt": 22.84166666666696,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 119.1,
+   "evolutions": 1,
+   "evoNames": [
+    "深渊拖网"
+   ],
+   "panels": 8,
+   "picks": 16,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 8
+   },
+   "panelChoicesHist": {
+    "3": 8
+   },
+   "weapons": {
+    "broadside": 5,
+    "whirlpool": 2,
+    "mine": 1,
+    "trawl": 3
+   },
+   "passives": {
+    "compass": 3,
+    "tide": 1,
+    "keel": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6638,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim2",
+   "arm": "items",
+   "arch": "gunner",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "coral",
+   "cause": "被珊瑚孢子灼沉",
+   "kills": 776,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 19.741666666666806,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 95.63,
+   "evolutions": 2,
+   "evoNames": [
+    "连环炮阵",
+    "破城冲角"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 4,
+    "lantern": 2,
+    "charge": 2,
+    "ballista": 2
+   },
+   "passives": {
+    "sail": 1,
+    "compass": 3,
+    "ram": 3
+   },
+   "itemCombos": {
+    "烈焰漩涡": 1
+   },
+   "bossKilled": true,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6825,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim3",
+   "arm": "items",
+   "arch": "gunner",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": false,
+   "finished": true,
+   "duration": 148.67,
+   "causeKey": "eel",
+   "cause": "被电鳗电麻击沉",
+   "kills": 536,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 21.44166666666689,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 132.14,
+   "evolutions": 2,
+   "evoNames": [
+    "连环炮阵",
+    "风暴之心"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 3,
+    "lightning": 4,
+    "lantern": 2
+   },
+   "passives": {
+    "sail": 3,
+    "compass": 1,
+    "draught": 3
+   },
+   "itemCombos": {},
+   "bossKilled": false,
+   "mapStyle": "abyss",
+   "mapTemplate": "开阔深渊",
+   "errs": [],
+   "steps": 5305,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim4",
+   "arm": "items",
+   "arch": "gunner",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被焚村海妖的「十字火墙」击沉",
+   "kills": 737,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 30.416666666667332,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 94.3,
+   "evolutions": 1,
+   "evoNames": [
+    "深渊拖网"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 5,
+    "charge": 3,
+    "beacon": 1,
+    "trawl": 3
+   },
+   "passives": {
+    "ram": 3,
+    "tide": 1,
+    "draught": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6653,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim5",
+   "arm": "items",
+   "arch": "gunner",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被珊瑚礁母的「三向礁刺」击沉",
+   "kills": 720,
+   "level": 9,
+   "levelsGained": 8,
+   "firstLevelAt": 28.57500000000058,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 108.4,
+   "evolutions": 2,
+   "evoNames": [
+    "深渊潮汐",
+    "鲸骨巨弩"
+   ],
+   "panels": 8,
+   "picks": 16,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 8
+   },
+   "panelChoicesHist": {
+    "3": 8
+   },
+   "weapons": {
+    "broadside": 3,
+    "whirlpool": 2,
+    "ballista": 3
+   },
+   "passives": {
+    "tide": 3,
+    "keel": 2,
+    "draught": 2
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6754,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim1",
+   "arm": "items",
+   "arch": "summon",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "elite",
+   "cause": "被「毒棘」精英击沉",
+   "kills": 769,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 22.84166666666696,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 118.33,
+   "evolutions": 2,
+   "evoNames": [
+    "深渊雷区",
+    "深渊拖网"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 5,
+    "frost": 1,
+    "mine": 2,
+    "trawl": 4
+   },
+   "passives": {
+    "compass": 1,
+    "tide": 3,
+    "keel": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6691,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim2",
+   "arm": "items",
+   "arch": "summon",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "eel",
+   "cause": "被电鳗电麻击沉",
+   "kills": 765,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 19.741666666666806,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 99.4,
+   "evolutions": 2,
+   "evoNames": [
+    "连环炮阵",
+    "破城冲角"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 4,
+    "lantern": 1,
+    "charge": 3,
+    "ballista": 2
+   },
+   "passives": {
+    "sail": 3,
+    "compass": 2,
+    "ram": 2
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6833,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim3",
+   "arm": "items",
+   "arch": "summon",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "angler",
+   "cause": "被灯鮟鱇拖进鱼群",
+   "kills": 807,
+   "level": 12,
+   "levelsGained": 11,
+   "firstLevelAt": 17.208333333333346,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 80.36,
+   "evolutions": 2,
+   "evoNames": [
+    "鲸群",
+    "深渊触须"
+   ],
+   "panels": 11,
+   "picks": 22,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 11
+   },
+   "panelChoicesHist": {
+    "3": 11
+   },
+   "weapons": {
+    "broadside": 4,
+    "lightning": 2,
+    "dolphin": 4,
+    "tentacle": 5
+   },
+   "passives": {
+    "school": 2,
+    "loader": 3,
+    "draught": 1
+   },
+   "itemCombos": {
+    "惊涛漩涡": 1,
+    "疾风漩涡": 1
+   },
+   "bossKilled": true,
+   "mapStyle": "abyss",
+   "mapTemplate": "开阔深渊",
+   "errs": [],
+   "steps": 6810,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim4",
+   "arm": "items",
+   "arch": "summon",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "puffer",
+   "cause": "被河豚自爆炸沉",
+   "kills": 760,
+   "level": 11,
+   "levelsGained": 10,
+   "firstLevelAt": 30.416666666667332,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 93.2,
+   "evolutions": 1,
+   "evoNames": [
+    "破城冲角"
+   ],
+   "panels": 10,
+   "picks": 20,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 10
+   },
+   "panelChoicesHist": {
+    "3": 10
+   },
+   "weapons": {
+    "broadside": 5,
+    "charge": 3,
+    "whalesong": 2,
+    "trawl": 1
+   },
+   "passives": {
+    "ram": 3,
+    "loader": 3,
+    "draught": 2
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6743,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim5",
+   "arm": "items",
+   "arch": "summon",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被珊瑚礁母的「三向礁刺」击沉",
+   "kills": 736,
+   "level": 9,
+   "levelsGained": 8,
+   "firstLevelAt": 28.57500000000058,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 117.07,
+   "evolutions": 1,
+   "evoNames": [
+    "深渊雷区"
+   ],
+   "panels": 8,
+   "picks": 16,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 8
+   },
+   "panelChoicesHist": {
+    "3": 8
+   },
+   "weapons": {
+    "broadside": 4,
+    "whirlpool": 1,
+    "mine": 2,
+    "beacon": 2
+   },
+   "passives": {
+    "compass": 2,
+    "tide": 3,
+    "keel": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6589,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim1",
+   "arm": "items",
+   "arch": "control",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被焚村海妖的「火圈落点」击沉",
+   "kills": 805,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 20.808333333333525,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 88.62,
+   "evolutions": 3,
+   "evoNames": [
+    "风暴之心",
+    "深渊寒潮",
+    "深渊雷区"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 2,
+    "lightning": 3,
+    "frost": 3,
+    "mine": 2
+   },
+   "passives": {
+    "compass": 1,
+    "tide": 3,
+    "loader": 2
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6424,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim2",
+   "arm": "items",
+   "arch": "control",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.01,
+   "causeKey": "storm",
+   "cause": "被风暴吞没",
+   "kills": 780,
+   "level": 9,
+   "levelsGained": 8,
+   "firstLevelAt": 19.741666666666806,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 91.7,
+   "evolutions": 2,
+   "evoNames": [
+    "连环炮阵",
+    "焚天灯塔"
+   ],
+   "panels": 8,
+   "picks": 16,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 8
+   },
+   "panelChoicesHist": {
+    "3": 8
+   },
+   "weapons": {
+    "broadside": 5,
+    "lantern": 1,
+    "whirlpool": 1,
+    "beacon": 2
+   },
+   "passives": {
+    "sail": 3,
+    "compass": 2,
+    "loader": 1
+   },
+   "itemCombos": {
+    "惊涛漩涡": 1
+   },
+   "bossKilled": false,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6740,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim3",
+   "arm": "items",
+   "arch": "control",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.01,
+   "causeKey": "puffer",
+   "cause": "被河豚自爆炸沉",
+   "kills": 786,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 17.208333333333346,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 81.32,
+   "evolutions": 1,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 5,
+    "whirlpool": 2,
+    "beacon": 2,
+    "depthcharge": 2
+   },
+   "passives": {
+    "sail": 2,
+    "compass": 3,
+    "loader": 1
+   },
+   "itemCombos": {
+    "烈焰漩涡": 1
+   },
+   "bossKilled": false,
+   "mapStyle": "abyss",
+   "mapTemplate": "开阔深渊",
+   "errs": [],
+   "steps": 6746,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim4",
+   "arm": "items",
+   "arch": "control",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被焚村海妖的「十字火墙」击沉",
+   "kills": 755,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 30.416666666667332,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 94.3,
+   "evolutions": 2,
+   "evoNames": [
+    "破城冲角",
+    "深渊拖网"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 5,
+    "charge": 2,
+    "beacon": 2,
+    "trawl": 3
+   },
+   "passives": {
+    "ram": 1,
+    "tide": 2,
+    "draught": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6709,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim5",
+   "arm": "items",
+   "arch": "control",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "fish",
+   "cause": "被鱼群撞沉",
+   "kills": 751,
+   "level": 9,
+   "levelsGained": 8,
+   "firstLevelAt": 28.57500000000058,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 88.06,
+   "evolutions": 3,
+   "evoNames": [
+    "深渊潮汐",
+    "焚天灯塔",
+    "深渊拖网"
+   ],
+   "panels": 8,
+   "picks": 16,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 8
+   },
+   "panelChoicesHist": {
+    "3": 8
+   },
+   "weapons": {
+    "broadside": 5,
+    "whirlpool": 2,
+    "beacon": 2,
+    "trawl": 2
+   },
+   "passives": {
+    "compass": 1,
+    "tide": 1,
+    "keel": 1
+   },
+   "itemCombos": {
+    "冰封漩涡": 1
+   },
+   "bossKilled": true,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6584,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim1",
+   "arm": "items",
+   "arch": "newgear",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被焚村海妖的「火圈落点」击沉",
+   "kills": 687,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 22.84166666666696,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 82.72,
+   "evolutions": 1,
+   "evoNames": [
+    "深渊雷区"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 4,
+    "dolphin": 1,
+    "mine": 4,
+    "whaleoil": 1
+   },
+   "passives": {
+    "compass": 3,
+    "net": 2,
+    "tide": 3
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6552,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim2",
+   "arm": "items",
+   "arch": "newgear",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "coral",
+   "cause": "被珊瑚孢子灼沉",
+   "kills": 769,
+   "level": 9,
+   "levelsGained": 8,
+   "firstLevelAt": 19.741666666666806,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 107.17,
+   "evolutions": 1,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "panels": 8,
+   "picks": 16,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 8
+   },
+   "panelChoicesHist": {
+    "3": 8
+   },
+   "weapons": {
+    "broadside": 3,
+    "lantern": 1,
+    "beacon": 3,
+    "ballista": 3
+   },
+   "passives": {
+    "sail": 3,
+    "ram": 1,
+    "draught": 2
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6858,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim3",
+   "arm": "items",
+   "arch": "newgear",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.01,
+   "causeKey": "boss",
+   "cause": "被沉船缝合怪的「五线齐射」击沉",
+   "kills": 800,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 17.208333333333346,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 81.32,
+   "evolutions": 1,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 5,
+    "mine": 2,
+    "beacon": 2,
+    "depthcharge": 2
+   },
+   "passives": {
+    "sail": 3,
+    "compass": 3,
+    "loader": 1
+   },
+   "itemCombos": {
+    "烈焰漩涡": 1
+   },
+   "bossKilled": false,
+   "mapStyle": "abyss",
+   "mapTemplate": "开阔深渊",
+   "errs": [],
+   "steps": 6737,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim4",
+   "arm": "items",
+   "arch": "newgear",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被焚村海妖的「火墙推进」击沉",
+   "kills": 762,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 30.416666666667332,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 86.22,
+   "evolutions": 3,
+   "evoNames": [
+    "连环炮阵",
+    "深渊雷区",
+    "深渊拖网"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 3,
+    "mine": 4,
+    "whalesong": 2,
+    "trawl": 2
+   },
+   "passives": {
+    "sail": 2,
+    "tide": 2,
+    "draught": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6862,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim5",
+   "arm": "items",
+   "arch": "newgear",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "shark",
+   "cause": "被鲨鱼撕咬",
+   "kills": 752,
+   "level": 9,
+   "levelsGained": 8,
+   "firstLevelAt": 28.57500000000058,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 118.67,
+   "evolutions": 2,
+   "evoNames": [
+    "连环炮阵",
+    "深渊雷区"
+   ],
+   "panels": 8,
+   "picks": 16,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 8
+   },
+   "panelChoicesHist": {
+    "3": 8
+   },
+   "weapons": {
+    "broadside": 4,
+    "mine": 2,
+    "beacon": 3,
+    "ballista": 1
+   },
+   "passives": {
+    "sail": 1,
+    "tide": 1,
+    "draught": 2
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6733,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim1",
+   "arm": "noitems",
+   "arch": "gunner",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "fish",
+   "cause": "被鱼群撞沉",
+   "kills": 783,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 23.30833333333365,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 97.7,
+   "evolutions": 1,
+   "evoNames": [
+    "深渊潮汐"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 5,
+    "whirlpool": 3,
+    "ballista": 3,
+    "whalesong": 1
+   },
+   "passives": {
+    "ram": 3,
+    "tide": 2,
+    "loader": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6735,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim2",
+   "arm": "noitems",
+   "arch": "gunner",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "coral",
+   "cause": "被珊瑚孢子灼沉",
+   "kills": 769,
+   "level": 9,
+   "levelsGained": 8,
+   "firstLevelAt": 22.77500000000029,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 98.87,
+   "evolutions": 2,
+   "evoNames": [
+    "连环炮阵",
+    "深渊诱灯"
+   ],
+   "panels": 8,
+   "picks": 16,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 8
+   },
+   "panelChoicesHist": {
+    "3": 8
+   },
+   "weapons": {
+    "broadside": 5,
+    "lantern": 3,
+    "dolphin": 1,
+    "tentacle": 1
+   },
+   "passives": {
+    "sail": 2,
+    "compass": 1,
+    "net": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6698,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim3",
+   "arm": "noitems",
+   "arch": "gunner",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.01,
+   "causeKey": "boss",
+   "cause": "被沉船缝合怪的「五线齐射」击沉",
+   "kills": 793,
+   "level": 11,
+   "levelsGained": 10,
+   "firstLevelAt": 27.37500000000052,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 126.34,
+   "evolutions": 1,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "panels": 10,
+   "picks": 20,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 10
+   },
+   "panelChoicesHist": {
+    "3": 10
+   },
+   "weapons": {
+    "broadside": 5,
+    "lantern": 1,
+    "ballista": 1,
+    "trawl": 2
+   },
+   "passives": {
+    "sail": 3,
+    "compass": 3,
+    "draught": 2
+   },
+   "itemCombos": {},
+   "bossKilled": false,
+   "mapStyle": "abyss",
+   "mapTemplate": "开阔深渊",
+   "errs": [],
+   "steps": 6845,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim4",
+   "arm": "noitems",
+   "arch": "gunner",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": false,
+   "finished": true,
+   "duration": 119.13,
+   "causeKey": "puffer",
+   "cause": "被河豚自爆炸沉",
+   "kills": 354,
+   "level": 7,
+   "levelsGained": 6,
+   "firstLevelAt": 33.41666666666733,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 86.59,
+   "evolutions": 1,
+   "evoNames": [
+    "风暴之心"
+   ],
+   "panels": 6,
+   "picks": 12,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 6
+   },
+   "panelChoicesHist": {
+    "3": 6
+   },
+   "weapons": {
+    "broadside": 2,
+    "lightning": 3,
+    "frost": 1,
+    "beacon": 1
+   },
+   "passives": {
+    "sail": 1,
+    "compass": 3,
+    "draught": 1
+   },
+   "itemCombos": {},
+   "bossKilled": false,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 4141,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim5",
+   "arm": "noitems",
+   "arch": "gunner",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.01,
+   "causeKey": "boss",
+   "cause": "被珊瑚礁母的「扇形礁刺」击沉",
+   "kills": 755,
+   "level": 9,
+   "levelsGained": 8,
+   "firstLevelAt": 27.30833333333385,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 89.99,
+   "evolutions": 3,
+   "evoNames": [
+    "连环炮阵",
+    "鲸骨巨弩",
+    "连环震爆"
+   ],
+   "panels": 8,
+   "picks": 16,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 8
+   },
+   "panelChoicesHist": {
+    "3": 8
+   },
+   "weapons": {
+    "broadside": 4,
+    "beacon": 1,
+    "ballista": 3,
+    "depthcharge": 2
+   },
+   "passives": {
+    "sail": 1,
+    "keel": 2,
+    "draught": 1
+   },
+   "itemCombos": {},
+   "bossKilled": false,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6874,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim1",
+   "arm": "noitems",
+   "arch": "summon",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被焚村海妖的「十字火墙」击沉",
+   "kills": 776,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 26.70833333333382,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 112.07,
+   "evolutions": 3,
+   "evoNames": [
+    "鲸群",
+    "深渊触须",
+    "深渊鲸歌"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 3,
+    "dolphin": 3,
+    "whalesong": 5,
+    "tentacle": 2
+   },
+   "passives": {
+    "compass": 1,
+    "ram": 1,
+    "school": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6975,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim2",
+   "arm": "noitems",
+   "arch": "summon",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被珊瑚礁母的「三向礁刺」击沉",
+   "kills": 770,
+   "level": 9,
+   "levelsGained": 8,
+   "firstLevelAt": 22.77500000000029,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 98.87,
+   "evolutions": 2,
+   "evoNames": [
+    "连环炮阵",
+    "深渊诱灯"
+   ],
+   "panels": 8,
+   "picks": 16,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 8
+   },
+   "panelChoicesHist": {
+    "3": 8
+   },
+   "weapons": {
+    "broadside": 5,
+    "lantern": 2,
+    "dolphin": 1,
+    "tentacle": 2
+   },
+   "passives": {
+    "sail": 2,
+    "compass": 1,
+    "net": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6692,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim3",
+   "arm": "noitems",
+   "arch": "summon",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被沉船缝合怪的「三线舷炮」击沉",
+   "kills": 789,
+   "level": 11,
+   "levelsGained": 10,
+   "firstLevelAt": 27.37500000000052,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 102.07,
+   "evolutions": 1,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "panels": 10,
+   "picks": 20,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 10
+   },
+   "panelChoicesHist": {
+    "3": 10
+   },
+   "weapons": {
+    "broadside": 5,
+    "lantern": 2,
+    "ballista": 2,
+    "tentacle": 3
+   },
+   "passives": {
+    "sail": 3,
+    "compass": 3,
+    "draught": 2
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "abyss",
+   "mapTemplate": "开阔深渊",
+   "errs": [],
+   "steps": 6882,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim4",
+   "arm": "noitems",
+   "arch": "summon",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被焚村海妖的「十字火墙」击沉",
+   "kills": 800,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 19.541666666666796,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 107.57,
+   "evolutions": 2,
+   "evoNames": [
+    "连环炮阵",
+    "破城冲角"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 4,
+    "dolphin": 3,
+    "charge": 3,
+    "frost": 1
+   },
+   "passives": {
+    "sail": 3,
+    "ram": 1,
+    "net": 2
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6694,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim5",
+   "arm": "noitems",
+   "arch": "summon",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": false,
+   "finished": true,
+   "duration": 131.84,
+   "causeKey": "shark",
+   "cause": "被鲨鱼撕咬",
+   "kills": 471,
+   "level": 8,
+   "levelsGained": 7,
+   "firstLevelAt": 27.30833333333385,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 89.99,
+   "evolutions": 2,
+   "evoNames": [
+    "鲸骨巨弩",
+    "连环震爆"
+   ],
+   "panels": 7,
+   "picks": 14,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 7
+   },
+   "panelChoicesHist": {
+    "3": 7
+   },
+   "weapons": {
+    "broadside": 3,
+    "beacon": 1,
+    "ballista": 3,
+    "depthcharge": 3
+   },
+   "passives": {
+    "sail": 1,
+    "keel": 1,
+    "draught": 1
+   },
+   "itemCombos": {},
+   "bossKilled": false,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 4862,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim1",
+   "arm": "noitems",
+   "arch": "control",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.01,
+   "causeKey": "elite",
+   "cause": "被「唤潮」精英击沉",
+   "kills": 794,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 23.30833333333365,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 113.8,
+   "evolutions": 2,
+   "evoNames": [
+    "深渊潮汐",
+    "深渊拖网"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 4,
+    "whirlpool": 3,
+    "whalesong": 1,
+    "trawl": 3
+   },
+   "passives": {
+    "ram": 1,
+    "tide": 2,
+    "loader": 1
+   },
+   "itemCombos": {},
+   "bossKilled": false,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6611,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim2",
+   "arm": "noitems",
+   "arch": "control",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被珊瑚礁母的「扇形礁刺」击沉",
+   "kills": 771,
+   "level": 9,
+   "levelsGained": 8,
+   "firstLevelAt": 22.77500000000029,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 102.67,
+   "evolutions": 2,
+   "evoNames": [
+    "连环炮阵",
+    "深渊潮汐"
+   ],
+   "panels": 8,
+   "picks": 16,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 8
+   },
+   "panelChoicesHist": {
+    "3": 8
+   },
+   "weapons": {
+    "broadside": 5,
+    "lantern": 1,
+    "whirlpool": 3,
+    "beacon": 2
+   },
+   "passives": {
+    "sail": 1,
+    "compass": 1,
+    "tide": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6673,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim3",
+   "arm": "noitems",
+   "arch": "control",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "puffer",
+   "cause": "被河豚自爆炸沉",
+   "kills": 794,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 27.37500000000052,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 101.47,
+   "evolutions": 2,
+   "evoNames": [
+    "连环炮阵",
+    "深渊潮汐"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 5,
+    "whirlpool": 3,
+    "beacon": 1,
+    "whaleoil": 1
+   },
+   "passives": {
+    "sail": 3,
+    "tide": 1,
+    "draught": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "abyss",
+   "mapTemplate": "开阔深渊",
+   "errs": [],
+   "steps": 6754,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim4",
+   "arm": "noitems",
+   "arch": "control",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.01,
+   "causeKey": "boss",
+   "cause": "被焚村海妖的「火圈落点」击沉",
+   "kills": 802,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 19.541666666666796,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 80.79,
+   "evolutions": 1,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 4,
+    "dolphin": 1,
+    "charge": 2,
+    "frost": 2
+   },
+   "passives": {
+    "sail": 3,
+    "ram": 3,
+    "draught": 2
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6686,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim5",
+   "arm": "noitems",
+   "arch": "control",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被珊瑚礁母的「三向礁刺」击沉",
+   "kills": 761,
+   "level": 9,
+   "levelsGained": 8,
+   "firstLevelAt": 27.30833333333385,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 102.07,
+   "evolutions": 2,
+   "evoNames": [
+    "焚天灯塔",
+    "连环震爆"
+   ],
+   "panels": 8,
+   "picks": 16,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 8
+   },
+   "panelChoicesHist": {
+    "3": 8
+   },
+   "weapons": {
+    "broadside": 3,
+    "frost": 1,
+    "beacon": 3,
+    "depthcharge": 3
+   },
+   "passives": {
+    "compass": 1,
+    "keel": 2,
+    "draught": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6571,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim1",
+   "arm": "noitems",
+   "arch": "newgear",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被焚村海妖的「火圈落点」击沉",
+   "kills": 781,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 23.30833333333365,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 97.7,
+   "evolutions": 1,
+   "evoNames": [
+    "深渊潮汐"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 5,
+    "whirlpool": 3,
+    "ballista": 3,
+    "whalesong": 1
+   },
+   "passives": {
+    "ram": 3,
+    "tide": 2,
+    "loader": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6760,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim2",
+   "arm": "noitems",
+   "arch": "newgear",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.01,
+   "causeKey": "boss",
+   "cause": "被珊瑚礁母的「扇形礁刺」击沉",
+   "kills": 763,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 22.77500000000029,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 93.56,
+   "evolutions": 2,
+   "evoNames": [
+    "连环炮阵",
+    "鲸群"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 4,
+    "lightning": 2,
+    "lantern": 2,
+    "dolphin": 3
+   },
+   "passives": {
+    "sail": 2,
+    "school": 1,
+    "draught": 3
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6725,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim3",
+   "arm": "noitems",
+   "arch": "newgear",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "angler",
+   "cause": "被灯鮟鱇拖进鱼群",
+   "kills": 792,
+   "level": 11,
+   "levelsGained": 10,
+   "firstLevelAt": 27.37500000000052,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 90.26,
+   "evolutions": 1,
+   "evoNames": [
+    "焚天灯塔"
+   ],
+   "panels": 10,
+   "picks": 20,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 10
+   },
+   "panelChoicesHist": {
+    "3": 10
+   },
+   "weapons": {
+    "broadside": 4,
+    "mine": 3,
+    "beacon": 4,
+    "whalesong": 1
+   },
+   "passives": {
+    "compass": 3,
+    "loader": 1,
+    "draught": 3
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "abyss",
+   "mapTemplate": "开阔深渊",
+   "errs": [],
+   "steps": 6777,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim4",
+   "arm": "noitems",
+   "arch": "newgear",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "shark",
+   "cause": "被鲨鱼撕咬",
+   "kills": 781,
+   "level": 9,
+   "levelsGained": 8,
+   "firstLevelAt": 19.541666666666796,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 93.76,
+   "evolutions": 2,
+   "evoNames": [
+    "连环炮阵",
+    "鲸群"
+   ],
+   "panels": 8,
+   "picks": 16,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 8
+   },
+   "panelChoicesHist": {
+    "3": 8
+   },
+   "weapons": {
+    "broadside": 3,
+    "dolphin": 2,
+    "frost": 1,
+    "mine": 2
+   },
+   "passives": {
+    "sail": 3,
+    "ram": 2,
+    "school": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "isles",
+   "mapTemplate": "群岛散布",
+   "errs": [],
+   "steps": 6864,
+   "worker_browser": "/opt/google/chrome/chrome"
+  },
+  {
+   "ok": true,
+   "error": null,
+   "seed": "sim5",
+   "arm": "noitems",
+   "arch": "newgear",
+   "ship": "sail",
+   "mode": "solo",
+   "simVersion": "p18-d2-sim-1",
+   "win": true,
+   "finished": true,
+   "duration": 180.02,
+   "causeKey": "boss",
+   "cause": "被珊瑚礁母的「三向礁刺」击沉",
+   "kills": 757,
+   "level": 10,
+   "levelsGained": 9,
+   "firstLevelAt": 27.30833333333385,
+   "firstPanelAt": 6.01,
+   "firstEvoAt": 151.24,
+   "evolutions": 1,
+   "evoNames": [
+    "焚天灯塔"
+   ],
+   "panels": 9,
+   "picks": 18,
+   "panelsPerLevel": 1,
+   "picksPerLevel": 2,
+   "panelHist": {
+    "1": 9
+   },
+   "panelChoicesHist": {
+    "3": 9
+   },
+   "weapons": {
+    "broadside": 4,
+    "beacon": 2,
+    "ballista": 4,
+    "depthcharge": 2
+   },
+   "passives": {
+    "compass": 2,
+    "net": 1,
+    "draught": 1
+   },
+   "itemCombos": {},
+   "bossKilled": true,
+   "mapStyle": "lagoon",
+   "mapTemplate": "礁湖之眼",
+   "errs": [],
+   "steps": 6759,
+   "worker_browser": "/opt/google/chrome/chrome"
+  }
+ ]
+}

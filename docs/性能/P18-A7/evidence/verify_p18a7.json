@@ -1,0 +1,106 @@
+{
+ "pass": 20,
+ "fail": 0,
+ "results": [
+  {
+   "name": "入口.双人/无尽/挑战不出现终局下潜",
+   "ok": true,
+   "detail": "{'coop': {'next': False, 'btn': False}, 'endless': {'next': False, 'btn': False}, 'challenge:no_supply': {'next': False, 'btn': False}, 'challenge:bare_hull': {'next': False, 'btn': False}, 'base': {'runs': 4, 'wins': 0}, 'l1': {'next': {'layer': 2, 'key': 'abyss', 'name': '深渊续行', 'full': '第二层 · 深渊续行', 'cost': '上限船体-25% · 本层遗物-25% · 再战90秒', 'reward': '遗物×2 · 稀有补给×2 · 开启第三层', 'brief': '深渊续行：船体-25% 遗物-25% 90s → 遗物×2 稀补×2 开海眼', 'btnLabel': '深渊续行'}, 'btns': ['endgame', 'again', 'menu', 'share', 'record'], 'sub': '第一层 潮底 · 代价3:00 · 回报遗物与记录', 'relics': 150, 'archRuns': 4, 'baseRuns': 4}, 'l2start': "
+  },
+  {
+   "name": "入口.第一层潮底给第二层入口",
+   "ok": true,
+   "detail": "{'next': {'layer': 2, 'key': 'abyss', 'name': '深渊续行', 'full': '第二层 · 深渊续行', 'cost': '上限船体-25% · 本层遗物-25% · 再战90秒', 'reward': '遗物×2 · 稀有补给×2 · 开启第三层', 'brief': '深渊续行：船体-25% 遗物-25% 90s → 遗物×2 稀补×2 开海眼', 'btnLabel': '深渊续行'}, 'btns': ['endgame', 'again', 'menu', 'share', 'record'], 'sub': '第一层 潮底 · 代价3:00 · 回报遗物与记录', 'relics': 150, 'archRuns': 4, 'baseRuns': 4}"
+  },
+  {
+   "name": "第一层.结算含代价与回报文案",
+   "ok": true,
+   "detail": "第一层 潮底 · 代价3:00 · 回报遗物与记录"
+  },
+  {
+   "name": "第二层.进入成功且保留构筑/时长90s",
+   "ok": true,
+   "detail": "{'scene': 'game', 'layer': 2, 'deadline': 270, 'time': 180, 'maxHp': 98, 'hp': 98, 'mode': 'abyss', 'meta': 173, 'metaDelta': 113, 'expectDelta': 113, 'pendRelics': 150, 'archRuns': 5, 'abyss': {'runs': 0, 'clears': 0, 'bestScore': 0, 'bestTime': 0, 'bestKills': 0}}"
+  },
+  {
+   "name": "第二层.上限船体 -25% 与当前层遗物 -25% 已扣",
+   "ok": true,
+   "detail": "{'scene': 'game', 'layer': 2, 'deadline': 270, 'time': 180, 'maxHp': 98, 'hp': 98, 'mode': 'abyss', 'meta': 173, 'metaDelta': 113, 'expectDelta': 113, 'pendRelics': 150, 'archRuns': 5, 'abyss': {'runs': 0, 'clears': 0, 'bestScore': 0, 'bestTime': 0, 'bestKills': 0}}"
+  },
+  {
+   "name": "第二层.进入前已结算第 1 层（低层记录即刻落库）",
+   "ok": true,
+   "detail": "{'base': {'runs': 4, 'wins': 0}, 'l1': 4, 'l2': 5}"
+  },
+  {
+   "name": "第二层.失败结算区分且提示第1层已计入",
+   "ok": true,
+   "detail": "{'scene': 'result', 'layer': 2, 'title': '深 渊 止 步', 'sub': '第二层 深渊续行 · 止步 · 第1层已计入', 'preserved': '第 1 层 潮底 已计入', 'next': False, 'btns': ['again', 'menu', 'share', 'record']}"
+  },
+  {
+   "name": "第二层.失败后第1层记录保留、第三层仍锁",
+   "ok": true,
+   "detail": "{'archRuns': 5, 'wins': 1, 'runsAtL2Start': 5, 'winsAtL2Start': 1, 'abyss': {'runs': 1, 'clears': 0, 'bestScore': 0, 'bestTime': 0, 'bestKills': 0}, 'eyeUnlocked': False, 'ach': ['endgame_tidefloor']}"
+  },
+  {
+   "name": "第二层.通过后开启第三层并写独立记录",
+   "ok": true,
+   "detail": "{'l2win': {'layer': 2, 'title': '深 渊 已 渡', 'next': {'layer': 3, 'key': 'eye', 'name': '海眼', 'full': '第三层 · 海眼', 'cost': '上限船体-20% · 本层遗物-20% · 再撑60秒', 'reward': '遗物×2 · 稀有补给×2 · 终局秘宝+120', 'brief': '海眼：船体-20% 遗物-20% 60s → 遗物×2 稀补×2 秘宝+120', 'btnLabel': '海眼挑战'}, 'sub': '第二层 深渊续行 · 已渡 · 第1层已计入', 'loot': '战利品 幽灵帆/救生筏'}, 'l3start': {'layer': 3, 'boss': True, 'bossTrial': True, 'maxHp': 84, 'hp': 84, 'abyss': {'runs': 2, 'clears': 1, 'bestScore': 2250, 'bestTime': 90, 'bestKills': 80}, 'eyeUnlocked': True}}"
+  },
+  {
+   "name": "第三层.重上涌海域 BOSS 且上限再扣 20%",
+   "ok": true,
+   "detail": "{'layer': 3, 'boss': True, 'bossTrial': True, 'maxHp': 84, 'hp': 84, 'abyss': {'runs': 2, 'clears': 1, 'bestScore': 2250, 'bestTime': 90, 'bestKills': 80}, 'eyeUnlocked': True}"
+  },
+  {
+   "name": "第三层.失败独立结算且前两层保留",
+   "ok": true,
+   "detail": "{'layer': 3, 'title': '海 眼 吞 没', 'sub': '第三层 海眼 · 止步 · 独立记录', 'preserved': '第 1–2 层已保留', 'next': False, 'btns': ['again', 'menu', 'share', 'record']}"
+  },
+  {
+   "name": "第三层.失败后前两层记录不变、第三层独立记 runs",
+   "ok": true,
+   "detail": "{'abyssSame': True, 'eye': {'runs': 1, 'clears': 0, 'bestScore': 100, 'bestTime': 0, 'bestKills': 10}, 'ach': ['endgame_tidefloor', 'endgame_abyss'], 'archRuns': 6, 'runsBeforeL3': 6, 'winsBeforeL3': 2, 'wins': 2}"
+  },
+  {
+   "name": "第三层.通过独立记录/成就/遗物入账",
+   "ok": true,
+   "detail": "{'l3win': {'layer': 3, 'title': '海 眼 已 平', 'next': False, 'sub': '第三层 海眼 · 已平 · 独立记录', 'preserved': '第 1–2 层已保留', 'relics': 350, 'metaBeforeL3': 829, 'runsBeforeL3Clear': 7}, 'after': {'eye': {'runs': 2, 'clears': 1, 'bestScore': 1800, 'bestTime': 60, 'bestKills': 50}, 'ach': ['endgame_tidefloor', 'endgame_abyss', 'endgame_eye'], 'meta': 1179, 'archRuns': 7, 'runsBeforeL3Clear': 7, 'wins': 3, 'baseRuns': 4}}"
+  },
+  {
+   "name": "独立记录.第2/3层不写普通局生涯 runs/wins",
+   "ok": true,
+   "detail": "{'base': {'runs': 4, 'wins': 0}, 'after': {'eye': {'runs': 2, 'clears': 1, 'bestScore': 1800, 'bestTime': 60, 'bestKills': 50}, 'ach': ['endgame_tidefloor', 'endgame_abyss', 'endgame_eye'], 'meta': 1179, 'archRuns': 7, 'runsBeforeL3Clear': 7, 'wins': 3, 'baseRuns': 4}}"
+  },
+  {
+   "name": "运行期.无 console/page 错误",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "世界航次.第一层写世界档一次",
+   "ok": true,
+   "detail": "{'before': {'p': 0, 'c': 0}, 'a1': {'p': 2, 'c': 1}, 'a2': {'p': 2, 'c': 1}, 'r1': {'next': {'layer': 2, 'key': 'abyss', 'name': '深渊续行', 'full': '第二层 · 深渊续行', 'cost': '上限船体-25% · 本层遗物-25% · 再战90秒', 'reward': '遗物×2 · 稀有补给×2 · 开启第三层', 'brief': '深渊续行：船体-25% 遗物-25% 90s → 遗物×2 稀补×2 开海眼', 'btnLabel': '深渊续行'}, 'nextStep': True}, 'r2': {'nextStep': False, 'sub': '第二层 深渊续行 · 已渡 · 第1层已计入'}, 'scene': 'world'}"
+  },
+  {
+   "name": "世界航次.第二层不重复推进世界档且不显示世界下一步",
+   "ok": true,
+   "detail": "{'before': {'p': 0, 'c': 0}, 'a1': {'p': 2, 'c': 1}, 'a2': {'p': 2, 'c': 1}, 'r1': {'next': {'layer': 2, 'key': 'abyss', 'name': '深渊续行', 'full': '第二层 · 深渊续行', 'cost': '上限船体-25% · 本层遗物-25% · 再战90秒', 'reward': '遗物×2 · 稀有补给×2 · 开启第三层', 'brief': '深渊续行：船体-25% 遗物-25% 90s → 遗物×2 稀补×2 开海眼', 'btnLabel': '深渊续行'}, 'nextStep': True}, 'r2': {'nextStep': False, 'sub': '第二层 深渊续行 · 已渡 · 第1层已计入'}, 'scene': 'world'}"
+  },
+  {
+   "name": "存档.旧档无 endgame 字段自动补零且不丢旧数据",
+   "ok": true,
+   "detail": "{'runs': 5, 'eg': {'abyss': {'runs': 0, 'clears': 0, 'bestScore': 0, 'bestTime': 0, 'bestKills': 0}, 'eye': {'runs': 0, 'clears': 0, 'bestScore': 0, 'bestTime': 0, 'bestKills': 0}, 'eyeUnlocked': False}, 'ach': ['first_win']}"
+  },
+  {
+   "name": "补记.第二层结算页被杀后重载补记一次",
+   "ok": true,
+   "detail": "{'meta': 318, 'abyss': {'runs': 1, 'clears': 1, 'bestScore': 2250, 'bestTime': 90, 'bestKills': 80}, 'pending': None, 'ach': ['endgame_tidefloor', 'endgame_abyss']}"
+  },
+  {
+   "name": "补记.二次重载不重复入账",
+   "ok": true,
+   "detail": "{'r1': {'meta': 318, 'abyss': {'runs': 1, 'clears': 1, 'bestScore': 2250, 'bestTime': 90, 'bestKills': 80}, 'pending': None, 'ach': ['endgame_tidefloor', 'endgame_abyss']}, 'r2': {'meta': 318, 'abyss': {'runs': 1, 'clears': 1, 'bestScore': 2250, 'bestTime': 90, 'bestKills': 80}}}"
+  }
+ ]
+}

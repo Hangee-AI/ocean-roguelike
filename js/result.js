@@ -193,11 +193,30 @@ export class Result {
     const againLabel = (this.stats && this.stats.againLabel)
       ? this.stats.againLabel
       : (!online ? '再闯一潮' : canRematch ? '同房重开' : '等待房主重开');
-    // 主次分明：再闯一潮实心主行动，回海图描边次主行动
-    this.buttons.push({ id: 'again', label: againLabel, x: x0, y: mainY, w: bw, h: bh, primary: true, disabled: online && !canRematch });
+    // 三层终局：可选下潜时主行扩成三列（终局主动作 + 再闯 + 回港），沿用同一按钮样式
+    const egNext = !!(this.stats && this.stats.endgame && this.stats.endgame.next);
+    const cols = egNext ? 3 : 2;
+    const bwUse = egNext ? Math.floor((Math.min(w - 16, 470) - gap * 2) / 3) : bw;
+    const xStart = egNext ? (w - (bwUse * cols + gap * (cols - 1))) / 2 : x0;
+    let bx = xStart;
+    if (egNext) {
+      const nl = this.stats.endgame.next;
+      this.buttons.push({
+        id: 'endgame', label: nl.btnLabel || '继续下潜', x: bx, y: mainY, w: bwUse, h: bh, primary: true,
+      });
+      bx += bwUse + gap;
+    }
+    // 主次分明：有终局下潜时把主行动让给下潜；否则再闯一潮实心主行动
+    this.buttons.push({
+      id: 'again', label: againLabel, x: bx, y: mainY, w: bwUse, h: bh,
+      primary: !egNext, secondary: egNext, disabled: online && !canRematch,
+    });
+    bx += bwUse + gap;
     // 世界航次：结算页已给出“下一步”，按钮直接写回海图，而不是含糊的“收帆回港”
-    const menuLabel = this.stats && this.stats.nextStep ? '回海图 · 下一步' : '收帆回港';
-    this.buttons.push({ id: 'menu', label: menuLabel, x: x0 + bw + gap, y: mainY, w: bw, h: bh, secondary: true });
+    const menuLabel = egNext
+      ? (this.stats && this.stats.nextStep ? '回海图' : '收帆回港')
+      : (this.stats && this.stats.nextStep ? '回海图 · 下一步' : '收帆回港');
+    this.buttons.push({ id: 'menu', label: menuLabel, x: bx, y: mainY, w: bwUse, h: bh, secondary: true });
 
     // 失败入口：分享战绩 / 分享刚录下的高光（能力缺失时对应按钮不出现）
     // 分享战绩/录屏：单人局胜负都可晒构筑（路线图 §3「结算分数/晒构筑」）
@@ -268,17 +287,22 @@ export class Result {
       this._teamLine = `团队击杀 ${kills} · 合计 Lv ${lv} · ${alive}/${n} 幸存${tb ? ` · 最佳 ${tb.name} ${tb.lv}` : ''}`;
     }
     // 首次撤离：旧档 0 胜时给一个里程碑文案（不影响落库）
-    this._firstWin = !!(stats.win && !stats.players && !stats.online && c.wins === 0);
-    this._hasPrev = c.runs > 0 && !stats.players && !stats.online;
-    this.newBest = this._hasPrev && (stats.score || 0) > c.bestScore;
-    this.newBestKills = this._hasPrev && (stats.kills || 0) > c.bestKills;
-    this.newBestTime = this._hasPrev && (stats.time || 0) > c.bestTime;
-    this.newBestCombo = this._hasPrev && (stats.comboBest || 0) > (c.bestCombo || 0);
-    this.newBestDps = this._hasPrev && (stats.dpsPeak || 0) > (c.bestDps || 0);
+    // 终局第 2/3 层是独立记录：最高分/杀/时长与自身档案比，不覆盖普通局纪录
+    const egScope = stats.endgame && stats.endgame.layer >= 2 ? stats.endgame : null;
+    const prevBest = egScope ? (egScope.best || {}) : c;
+    this._firstWin = !egScope && !!(stats.win && !stats.players && !stats.online && c.wins === 0);
+    this._hasPrev = egScope
+      ? (egScope.priorRuns | 0) > 0
+      : (c.runs > 0 && !stats.players && !stats.online);
+    this.newBest = this._hasPrev && (stats.score || 0) > (prevBest.bestScore || 0);
+    this.newBestKills = this._hasPrev && (stats.kills || 0) > (prevBest.bestKills || 0);
+    this.newBestTime = this._hasPrev && (stats.time || 0) > (prevBest.bestTime || 0);
+    this.newBestCombo = !egScope && this._hasPrev && (stats.comboBest || 0) > (c.bestCombo || 0);
+    this.newBestDps = !egScope && this._hasPrev && (stats.dpsPeak || 0) > (c.bestDps || 0);
     this._delta = this._hasPrev ? {
-      score: (stats.score || 0) - c.bestScore,
-      kills: (stats.kills || 0) - c.bestKills,
-      time: (stats.time || 0) - c.bestTime,
+      score: (stats.score || 0) - (prevBest.bestScore || 0),
+      kills: (stats.kills || 0) - (prevBest.bestKills || 0),
+      time: (stats.time || 0) - (prevBest.bestTime || 0),
     } : null;
     // 双人 MVP：击杀独高者；并列或 0 杀不评（避免强行分高下，符合 §9.2 合作基调）
     this._mvp = -1;
@@ -423,6 +447,11 @@ export class Result {
     const showB1Top = !!b1 && h >= 540 && !hasCauseCard && w >= 480;
     // 胜利页把顶部题记整体下移，留出安全边距并提到正文档字号
     const wideWin = !compact && !s.players && s.win;
+    // 三层终局：结算页分层标识 + 可选的下一层入口（沿用现有卡片/按钮样式）
+    const eg = s.endgame || null;
+    const egNext = !!(eg && eg.next);
+    const egTop = !!(eg && h >= 540 && !hasCauseCard && !s.nextStep && (egNext || eg.layer >= 2));
+    const egInline = !!(eg && !egTop && (egNext || eg.preserved || eg.loot));
 
     ctx.save();
     // 战斗层压暗：结算页文字正后方不再透出船体/鱼群。
@@ -463,7 +492,7 @@ export class Result {
 
     // 下一步（世界航次）：哪片海亮了、图纸下次启航怎么生效——不是只给分数。
     // 高屏放在页面上缘；短屏空间不够，改在下方高光行单独一行显示（见下）。
-    if (showNextTop) {
+    if (showNextTop && !egTop) {
       const ns = s.nextStep;
       const cardW = Math.min(w - 120, 640);
       // 窄竖屏放不下“图纸效果”长句：只留标题，细节交给下方「本局收获」细字
@@ -518,6 +547,43 @@ export class Result {
       ctx.restore();
     }
 
+    // 三层终局卡片：顶栏给出当前层与可选加码的代价/回报（读得清再决定）
+    if (egTop) {
+      const cardW = Math.min(w - 40, 640);
+      const cardH = egNext ? 58 : 40;
+      const cardX = w / 2 - cardW / 2;
+      const cardY = 76;
+      ctx.save();
+      ctx.globalAlpha = appear * 0.94;
+      drawCard(ctx, cardX, cardY, cardW, cardH, { active: egNext });
+      ctx.fillStyle = E1.accent;
+      ctx.fillRect(cardX + 1, cardY + 7, 2, cardH - 14);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.globalAlpha = appear;
+      ctx.fillStyle = T.accent;
+      ctx.font = `bold 12px ${T.font}`;
+      const head = egNext
+        ? `终局 · ${eg.full} → ${eg.next.name}`
+        : `终局 · ${eg.full}${eg.clear ? ' · 已渡' : ' · 止步'}`;
+      _snapText(ctx, this._clipText(ctx, head, cardW - 28), w / 2, cardY + 14);
+      if (egNext) {
+        const fs = w < 380 ? 10 : 11;
+        ctx.fillStyle = T.inkSoft;
+        ctx.font = `${fs}px ${T.font}`;
+        _snapText(ctx, this._clipText(ctx, `代价：${eg.next.cost}`, cardW - 28), w / 2, cardY + 31);
+        ctx.fillStyle = T.accent;
+        ctx.font = `bold ${fs}px ${T.font}`;
+        _snapText(ctx, this._clipText(ctx, `回报：${eg.next.reward}`, cardW - 28), w / 2, cardY + 46);
+      } else {
+        ctx.fillStyle = T.inkSoft;
+        ctx.font = `11px ${T.font}`;
+        const note = [eg.preserved, eg.loot].filter(Boolean).join(' · ');
+        _snapText(ctx, this._clipText(ctx, note, cardW - 28), w / 2, cardY + 29);
+      }
+      ctx.restore();
+    }
+
     // 本海域 BOSS 特写：胜利或死于 BOSS 时，在右侧压一张半透明立绘
     if (s.bossId && ((s.win && s.bossKilled) || s.causeKey === 'boss')) {
       const cap = { reef: 'Reef', ice: 'Ice', village: 'Village', graveyard: 'Graveyard', trench: 'Trench' }[s.bossId];
@@ -542,7 +608,7 @@ export class Result {
     const pvpTitle = s.online
       ? (s.win ? '对 局 胜 利' : (s.pvp ? '对 局 失 利' : '团 队 沉 没'))
       : s.pvp && (s.pvp.winner === 0 ? 'P1 胜 利' : s.pvp.winner === 1 ? 'P2 胜 利' : '同 归 于 尽');
-    const mainTitle = (b1 && b1.headline) ? b1.headline : (pvpTitle || (s.win ? '撤 离 成 功' : (s.players ? '双 船 沉 没' : '船 沉 了')));
+    const mainTitle = (b1 && b1.headline) ? b1.headline : (pvpTitle || (eg && eg.resultTitle) || (s.win ? '撤 离 成 功' : (s.players ? '双 船 沉 没' : '船 沉 了')));
     _snapText(ctx, mainTitle, w / 2, h * 0.5 - (compact ? 106 : 116));
 
     ctx.fillStyle = E1.note;
@@ -551,9 +617,9 @@ export class Result {
       ? (s.win ? '联机对局结束 · 带回本次战果' : '联机对局结束 · 下一次会更稳')
       : (b1 && b1.sub)
         ? b1.sub
-        : (this._teamLine || (s.win
+        : (eg && eg.subtitle) || this._teamLine || (s.win
           ? (this._firstWin ? '首次成功撤离 · 构筑已带回港口' : '你把构筑带回了港口')
-          : '差一点就能把构筑带回家'));
+          : '差一点就能把构筑带回家');
     _snapText(ctx, this._clipText(ctx, subLine, w - 40), w / 2, h * 0.5 - (compact ? 76 : 84));
 
     // 评分（滚动计数）
@@ -660,7 +726,7 @@ export class Result {
     // 再次失败复盘/本局高光。只占一行，不与构筑图标抢位置。
     const noteY = h * 0.5 + (compact ? 34 : 46);
     const quiet = !!(this._noticeQuiet && this.notice);
-    const inlineNext = !!(s.nextStep && !showNextTop);
+    const inlineNext = !!(s.nextStep && !showNextTop && !egInline);
     // 解锁/收获细字进场：0.2s 自下浮入，退出仍按剩余时间淡出
     const noteIn = MOTION.easeOut(Math.min(1, (this._noticeAge || 0) / MOTION.panel));
     if (b1 && !showB1Top) {
@@ -668,7 +734,7 @@ export class Result {
       ctx.fillStyle = T.inkSoft;
       ctx.font = `bold 11px ${T.font}`;
       _snapText(ctx, this._clipText(ctx, b1.short || b1.title || '', w - 40), w / 2, noteY);
-    } else if (quiet && !inlineNext) {
+    } else if (quiet && !inlineNext && !egInline) {
       ctx.save();
       ctx.textAlign = 'center';
       ctx.globalAlpha = Math.min(1, this._noticeT / 0.35) * noteIn;
@@ -676,6 +742,15 @@ export class Result {
       ctx.font = `10px ${T.font}`;
       _snapText(ctx, this._clipText(ctx, this.notice, w - 56), w / 2, noteY + (1 - noteIn) * 6);
       ctx.restore();
+    } else if (egInline) {
+      const line = egNext
+        ? (w < 480 ? (eg.next.brief || `${eg.next.name}：${eg.next.cost} → ${eg.next.reward}`)
+          : `可选 ${eg.next.full}：${eg.next.cost} → ${eg.next.reward}`)
+        : [`终局 · ${eg.full}${eg.clear ? ' 已渡' : ' 止步'}`, eg.preserved, eg.loot].filter(Boolean).join(' · ');
+      ctx.textAlign = 'center';
+      ctx.fillStyle = egNext ? T.accent : T.inkSoft;
+      ctx.font = `bold ${w < 480 ? 10 : 11}px ${T.font}`;
+      _snapText(ctx, this._clipText(ctx, line, w - 40), w / 2, noteY);
     } else if (inlineNext) {
       ctx.textAlign = 'center';
       ctx.fillStyle = T.inkSoft;
