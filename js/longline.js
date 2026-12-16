@@ -936,15 +936,6 @@ export class LonglineGame extends Game {
     };
   }
 
-  _resultStats(opts = {}) {
-    const s = super._resultStats(opts);
-    if (s && this._pending && this._pending.endgame) {
-      const eg = this._buildEndgameView();
-      if (eg) s.endgame = eg;
-    }
-    return s;
-  }
-
   // 结算页点「深渊续行 / 海眼挑战」：先按代价结算当前层（低层记录即刻落库），再进下一层
   _enterEndgameNext() {
     const p = this._pending;
@@ -1220,6 +1211,10 @@ export class LonglineGame extends Game {
           first ? '今日首次结果已记录（重玩不计奖励）' : `今日已挑战 · 最佳 ${sum.best ? sum.best.score : 0}`,
         ],
       };
+    }
+    if (s && this._pending && this._pending.endgame) {
+      const eg = this._buildEndgameView();
+      if (eg) s.endgame = eg;
     }
     return s;
   }
