@@ -1,0 +1,6 @@
+run,status,viewport,menuVisibleMs,worldReadyMs,operableMsFromNavigationStart,launchToOperableMs,controlTipT,openingSupplyPanels,firstNaturalLv3At,firstUpgradeIn25to40,firstUpgradeObserved,samplesWithJoystick,shipEndpointDisplacement,shipSampledVoyage,maxAdjacentShipStep,pageErrors,video,wallTimeout
+1,completed,960x540,362.8,1267.4,3721.8,1823.7,3.017,2,48.383,False,True,60,118.9,3372.6,481.2,0,videos/run-01.webm,False
+2,completed,960x540,260.9,1137.6,3595.9,1806.4,3.017,2,34.817,True,True,24,808.7,2550.8,577.4,0,videos/run-02.webm,False
+3,completed,960x540,264.2,1191.4,3959.3,1806.5,3.017,2,44.783,False,True,51,467.5,2992.0,363.6,0,videos/run-03.webm,False
+4,completed,960x540,273.9,1130.8,3670.8,1871.9,3.017,2,37.85,True,True,34,302.3,2309.7,652.6,0,videos/run-04.webm,False
+5,completed,960x540,283.1,1182.7,3560.1,1754.3,3.017,2,55.517,False,True,80,750.1,3537.6,357.9,0,videos/run-05.webm,False

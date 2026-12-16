@@ -10,17 +10,17 @@ const ORDER = ['intro', 'control', 'target', 'levelup', 'dash', 'event'];
 
 const TEXTS = {
   control: {
-    at: 6,
+    at: 3,
     text: '拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群',
     color: '#9fe8d8', long: true,
   },
   target: {
     at: 18,
-    text: '前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深',
+    text: '前 30 秒目标 · 先活下来：捡发光经验，准备首次自然升级，别追太深',
     color: '#ffe0a0', long: true,
   },
   levelup: {
-    text: '第一次升级 · 三选一：先拿一张主武器，这一局的构筑从这张开始',
+    text: '首次经验升级 · 三选一：先拿一张主武器，这一局的构筑从这张开始',
     color: '#ffd98e', long: true,
   },
   dash: {

@@ -1,0 +1,200 @@
+diff --git a/js/config.js b/js/config.js
+index 87df8d4..66d2ede 100644
+--- a/js/config.js
++++ b/js/config.js
+@@ -189,7 +189,7 @@ export const CONFIG = {
+     wakeRate: 0.05,      // 尾迹泡沫生成间隔（秒）
+     hp: 116,
+     dmgTaken: 0.90,      // 基础减伤：所有来源的船体伤害 ×0.90
+-    regen: 0.365,         // 基础被动回复（点/秒）
++    regen: 0.32,          // B1-2 / D4：基础被动回复 0.365→0.32（唯一数值杠杆）
+     // 应急浮力（§8.4 依赖差收口）：末段一次免费保命，只给"没有道具兜底"的船
+     lastStand: { from: 135, hp: 0.32, invincible: 0.9 },
+     // 深海腐蚀（§5.3 开场-中场强度）：55s 起船体持续受损并逐步衰减（ramp 为负=前期重、后期轻），
+diff --git a/js/game.js b/js/game.js
+index 29bb2a3..696a73d 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -913,7 +913,10 @@ export class Game {
+     this._dpsPeak = 0;
+     this._luck = { rareCards: 0, epicChest: 0, legendary: 0 };
+     this._pacingIdx = 0;
+-    this._openingCard = false; // 开局 3 秒送一次三选一，保证"前期必变强"
++    this._openingCard = false; // 6 秒开局补给：独立于自然经验升级统计
++    this._firstNaturalLv3At = null;   // B1-2：首次自然经验 Lv2→Lv3 的局内时间
++    this._firstNaturalChoiceAt = null;
++    this._choiceSource = 'natural';
+     this._stageBannerQueue = []; // 局内升阶横幅（三选一关闭后再播）
+     // 鱼种绘制路径预热（纯性能，不改变任何玩法）：见 FishSchool.prewarm
+     if (this.fishSchool.prewarm) this.fishSchool.prewarm(this.ctx, this.camera, this.sea, this.images);
+@@ -1443,13 +1446,29 @@ export class Game {
+   // 升级三选一：从可用池里抽 3 张
+   _openChoices(player = this.players[0], opts = {}) {
+     const p = player;
++    const source = opts.source === 'opening_supply'
++      || (!opts.reroll && (p._naturalChoicePicks || 0) <= 0 && (p._openingSupplyPicks || 0) > 0)
++      ? 'opening_supply' : 'natural';
++    this._choiceSource = source;
++    const firstNatural = source === 'natural' && !opts.reroll
++      && this._firstNaturalLv3At != null && this._firstNaturalChoiceAt == null;
++    if (firstNatural) this._firstNaturalChoiceAt = this.director ? this.director.time : 0;
+     // 每次新升级给一次重抽机会（每局 1 次免费，之后看广告）
+     if (!opts.reroll) {
+       this._rerollState = { free: this._freeReroll > 0, ad: this.ads.available, used: false };
+       this.telemetry.event('run_levelup', {
+         level: p.level, pending: p.pendingLevels,
+         weapons: Object.keys(p.weapons).filter((k) => p.weapons[k] > 0).length,
++        source, openingSupply: source === 'opening_supply', firstNaturalLv3: firstNatural,
++        reachedAt: firstNatural ? this._firstNaturalLv3At : undefined,
+       });
++      if (firstNatural) {
++        this.telemetry.event('run_first_upgrade', {
++          fromLevel: 2, toLevel: 3,
++          reachedAt: +(this._firstNaturalLv3At || 0).toFixed(2),
++          openedAt: +(this._firstNaturalChoiceAt || 0).toFixed(2),
++        });
++      }
+     }
+     const W = CONFIG.weapons;
+     const w = p.weapons;
+@@ -1879,8 +1898,14 @@ export class Game {
+     }
+     const ritual = this._markChoices(p, choices);
+     // 第一次升级：把“先拿主武器”的说明挂在面板副标题上，只出现一次
+-    const levelGuide = this.onboarding ? this.onboarding.guide('levelup') : null;
+-    this.levelup.open(choices, this.players.length > 1 ? p.id : null, this._rerollState, p.weapons, levelGuide ? levelGuide.text : null);
++    const levelGuide = this.onboarding && firstNatural ? this.onboarding.guide('levelup') : null;
++    const opening = source === 'opening_supply';
++    this.levelup.open(choices, this.players.length > 1 ? p.id : null, this._rerollState, p.weapons,
++      opening ? '开局补给 · 三选一（不计入首次升级）' : (levelGuide ? levelGuide.text : null), {
++        kind: opening ? 'opening_supply' : 'level',
++        eyebrow: opening ? 'O P E N I N G   S U P P L Y' : null,
++        title: opening ? '开局补给 · 三选一' : null,
++      });
+     // 连升/双方同时升级会在同一帧串行开面板：只让第一次发声，避免 levelup 同音源叠响
+     const nowMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+     if (!this._choiceCueAt || nowMs - this._choiceCueAt > 80) {
+@@ -1905,7 +1930,7 @@ export class Game {
+     if (st.free) {
+       this._freeReroll = Math.max(0, this._freeReroll - 1);
+       st.used = true;
+-      this._openChoices(p, { reroll: true });
++      this._openChoices(p, { reroll: true, source: this._choiceSource });
+       return;
+     }
+     if (!this.ads.available) {
+@@ -1915,7 +1940,7 @@ export class Game {
+     this.ads.show().then((ok) => {
+       if (!ok) return;
+       st.used = true;
+-      this._openChoices(p, { reroll: true });
++      this._openChoices(p, { reroll: true, source: this._choiceSource });
+     });
+   }
+ 
+@@ -2000,10 +2025,16 @@ export class Game {
+       p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * 0.3);
+     }
+     this._syncWeaponMods(p);
++    const pickedSource = this._choiceSource;
+     this.levelup.close();
+     // 选卡确认：进化卡由 evolve 事件统一发声，普通卡给一声轻确认
+     if (!ch.evolve) this.sound.play('item');
+     p.pendingLevels = Math.max(0, p.pendingLevels - 1);
++    if (pickedSource === 'opening_supply') {
++      p._openingSupplyPicks = Math.max(0, (p._openingSupplyPicks || 1) - 1);
++    } else {
++      p._naturalChoicePicks = Math.max(0, (p._naturalChoicePicks || 1) - 1);
++    }
+     // 连升或双方同时升级：按玩家顺序串行处理，世界暂停不会丢失任何一级
+     const next = p.pendingLevels > 0 && !p.wreck
+       ? p
+@@ -4186,13 +4217,20 @@ export class Game {
+     let ups = 0;
+     while (player.xp >= player.nextXp && player.level < g.maxLevel) {
+       player.xp -= player.nextXp;
++      const previousLevel = player.level;
+       player.level++;
++      // D2：只有自然经验 Lv2→Lv3 才是 B1-2「首升级」；6 秒补给不计入。
++      if (previousLevel === 2 && player.level === 3 && this._firstNaturalLv3At == null && this.director) {
++        this._firstNaturalLv3At = this.director.time;
++      }
+       // 属性点面板未接入：不再发点，避免“永远花不掉”的空承诺
+       player.nextXp = this._xpForLevel(player.level);
+       ups++;
+     }
+     if (player.level >= g.maxLevel) player.xp = Math.min(player.xp, player.nextXp);
+-    player.pendingLevels += ups * (CONFIG.progression.picksPerLevel || 1);
++    const picks = ups * (CONFIG.progression.picksPerLevel || 1);
++    player.pendingLevels += picks;
++    player._naturalChoicePicks = (player._naturalChoicePicks || 0) + picks;
+     // 记升级时间点：失败结算用“每级平均耗时 × 还差几级”估算差几秒进化
+     if (ups > 0 && this.director) {
+       (this._levelMarks || (this._levelMarks = [])).push({ t: this.director.time, lv: player.level });
+@@ -4972,7 +5010,9 @@ export class Game {
+         if (q.wreck) continue;
+         q.level++;
+         q.nextXp = this._xpForLevel(q.level);
+-        q.pendingLevels += (CONFIG.progression.picksPerLevel || 1);
++        const supplyPicks = (CONFIG.progression.picksPerLevel || 1);
++        q.pendingLevels += supplyPicks;
++        q._openingSupplyPicks = (q._openingSupplyPicks || 0) + supplyPicks;
+       }
+       // 三选一面板紧接着打开，横幅会被面板压住、选完才浮现，反而像"选完才提示"
+       // 这里不再排队横幅：面板标题与卡面本身已经足够说明"先选一张"
+diff --git a/js/levelup.js b/js/levelup.js
+index 7b9df78..da2da0a 100644
+--- a/js/levelup.js
++++ b/js/levelup.js
+@@ -160,8 +160,12 @@ export class LevelUp {
+ 
+   // reroll：{free, ad, used} 由 game 维护（每局 1 次免费，之后看广告）
+   // weapons：当前武器等级表，用于显示「武器 Lv2 + 被动 Lv1 → 进化」的进度
+-  open(choices, playerId = null, reroll = null, weapons = null, hint = null) {
++  open(choices, playerId = null, reroll = null, weapons = null, hint = null, meta = null) {
+     this.active = true;
++    // B1-2：6 秒补给是独立的「开局补给·三选一」，不冒充第一次成长/首升级。
++    this.kind = (meta && meta.kind) || 'level';
++    this.eyebrow = (meta && meta.eyebrow) || null;
++    this.title = (meta && meta.title) || null;
+     this.choices = choices;
+     this.playerId = playerId;
+     this.weapons = weapons;
+@@ -696,10 +700,10 @@ export class LevelUp {
+     const chipY = subBase + (this._compact ? 10 : 14);
+ 
+     // 标题块固定在卡片上方：卡片起点 = 标题块底部 + 间距，副标题不会被压住
+-    fillText(ctx, 'T I D E   G A T E', w / 2, hd.y + (this._compact ? 9 : 10), {
++    fillText(ctx, this.eyebrow || 'T I D E   G A T E', w / 2, hd.y + (this._compact ? 9 : 10), {
+       size: TYPE.tiny, weight: 'bold', color: T.accentA(0.66), align: 'center',
+     });
+-    fillText(ctx, this.playerId === null ? '潮 流 闸 口' : `P${this.playerId + 1} · 潮 流 闸 口`, w / 2, titleBase, {
++    fillText(ctx, this.title || (this.playerId === null ? '潮 流 闸 口' : `P${this.playerId + 1} · 潮 流 闸 口`), w / 2, titleBase, {
+       size: TYPE.title, weight: 'bold', color: T.ink, align: 'center',
+     });
+     // 槽位满后卡池只剩升级/另一类新卡/补给（game._openChoices 里过滤），
+diff --git a/js/onboarding.js b/js/onboarding.js
+index ad62deb..5cf0b8c 100644
+--- a/js/onboarding.js
++++ b/js/onboarding.js
+@@ -10,17 +10,17 @@ const ORDER = ['intro', 'control', 'target', 'levelup', 'dash', 'event'];
+ 
+ const TEXTS = {
+   control: {
+-    at: 6,
++    at: 3,
+     text: '拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群',
+     color: '#9fe8d8', long: true,
+   },
+   target: {
+     at: 18,
+-    text: '前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深',
++    text: '前 30 秒目标 · 先活下来：捡发光经验，准备首次自然升级，别追太深',
+     color: '#ffe0a0', long: true,
+   },
+   levelup: {
+-    text: '第一次升级 · 三选一：先拿一张主武器，这一局的构筑从这张开始',
++    text: '首次经验升级 · 三选一：先拿一张主武器，这一局的构筑从这张开始',
+     color: '#ffd98e', long: true,
+   },
+   dash: {

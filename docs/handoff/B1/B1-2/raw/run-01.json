@@ -1,0 +1,3489 @@
+{
+  "run": 1,
+  "name": "run-01",
+  "viewport": [
+    960,
+    540
+  ],
+  "startedAt": "2026-12-16T11:10:25Z",
+  "freshContext": true,
+  "storageSeeded": false,
+  "input": "real mouse clicks/drags",
+  "inputShim": "stable pointer id (test-only, preview event adapter)",
+  "mutation": "none",
+  "buckets": [
+    {
+      "bucket": 0,
+      "from": 0,
+      "to": 10,
+      "t": 0.517,
+      "level": 1,
+      "xp": 0,
+      "kills": 0,
+      "orbs": 0,
+      "panels": 0,
+      "hp": 116
+    },
+    {
+      "bucket": 1,
+      "from": 10,
+      "to": 20,
+      "t": 10.25,
+      "level": 2,
+      "xp": 8,
+      "kills": 9,
+      "orbs": 1,
+      "panels": 2,
+      "hp": 113.6
+    },
+    {
+      "bucket": 2,
+      "from": 20,
+      "to": 30,
+      "t": 20.483,
+      "level": 2,
+      "xp": 13,
+      "kills": 22,
+      "orbs": 9,
+      "panels": 2,
+      "hp": 107.9
+    }
+  ],
+  "samples": [
+    {
+      "wall": 0.947,
+      "t": 3.383,
+      "level": 1,
+      "xp": 0,
+      "pending": 0,
+      "kills": 1,
+      "orbs": 1,
+      "lvActive": false,
+      "banner": {
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群",
+        "t": 5,
+        "dur": 5
+      },
+      "intro": {
+        "t": 3.463366666666665,
+        "dur": 4.2
+      },
+      "hp": 114.9,
+      "ship": {
+        "x": 2376.2,
+        "y": 1224.6,
+        "vx": 80.3,
+        "vy": 100.9
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.82,
+          "dy": 0.57,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.8252089972429786,
+        "dy": -0.5648275054113756,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 1.036,
+      "t": 4.383,
+      "level": 1,
+      "xp": 1,
+      "pending": 0,
+      "kills": 1,
+      "orbs": 0,
+      "lvActive": false,
+      "banner": {
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群",
+        "t": 4.733333333333334,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 115.4,
+      "ship": {
+        "x": 2432.8,
+        "y": 1185,
+        "vx": 88.4,
+        "vy": -77.5
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.83,
+          "dy": -0.56,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.9203356487072475,
+        "dy": 0.39112951016077735,
+        "mode": "space-orbit-avoid"
+      }
+    },
+    {
+      "wall": 1.665,
+      "t": 5.317,
+      "level": 1,
+      "xp": 1,
+      "pending": 0,
+      "kills": 2,
+      "orbs": 1,
+      "lvActive": false,
+      "banner": {
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群",
+        "t": 3.760000000000005,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 115.7,
+      "ship": {
+        "x": 2525.1,
+        "y": 1105.8,
+        "vx": 105.8,
+        "vy": -87.1
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.83,
+          "dy": -0.56,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.36754087640066335,
+        "dy": 0.9300073678066387,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 2.359,
+      "t": 6.017,
+      "level": 2,
+      "xp": 1,
+      "pending": 2,
+      "kills": 2,
+      "orbs": 1,
+      "lvActive": true,
+      "banner": {
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群",
+        "t": 3.0600000000000076,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 115.7,
+      "ship": {
+        "x": 2549.1,
+        "y": 1114.2,
+        "vx": -8.5,
+        "vy": 65
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.37,
+          "dy": 0.93,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.7644897790197047,
+        "dy": 0.6446358489677743,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 2.548,
+      "t": 6.483,
+      "level": 2,
+      "xp": 1,
+      "pending": 0,
+      "kills": 3,
+      "orbs": 2,
+      "lvActive": false,
+      "banner": {
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群",
+        "t": 2.5733333333333426,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 115.6,
+      "ship": {
+        "x": 2547.6,
+        "y": 1132,
+        "vx": 1.7,
+        "vy": 22.3
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.9721467840354304,
+        "dy": 0.23437284460783925,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 3.015,
+      "t": 11.617,
+      "level": 2,
+      "xp": 8,
+      "pending": 0,
+      "kills": 10,
+      "orbs": 2,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 111.3,
+      "ship": {
+        "x": 2290.3,
+        "y": 1402.3,
+        "vx": 132.8,
+        "vy": -19.1
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 1,
+          "dy": -0.07,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.5514922803121968,
+        "dy": 0.8341799954182869,
+        "mode": "space-orbit-avoid"
+      }
+    },
+    {
+      "wall": 3.521,
+      "t": 17.183,
+      "level": 2,
+      "xp": 11,
+      "pending": 0,
+      "kills": 17,
+      "orbs": 6,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 110,
+      "ship": {
+        "x": 2355,
+        "y": 1045.7,
+        "vx": 89.7,
+        "vy": 33.4
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.88,
+          "dy": 0.47,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.44363976774516856,
+        "dy": 0.8962051977504999,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 4.183,
+      "t": 18.117,
+      "level": 2,
+      "xp": 11,
+      "pending": 0,
+      "kills": 18,
+      "orbs": 7,
+      "lvActive": false,
+      "banner": {
+        "text": "前 30 秒目标 · 先活下来：捡发光经验，准备首次自然升级，别追太深",
+        "t": 4.866666666666667,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 107.6,
+      "ship": {
+        "x": 2465,
+        "y": 1097.1,
+        "vx": 133,
+        "vy": 69.5
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.88,
+          "dy": 0.47,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.4497630181811533,
+        "dy": 0.8931479314629688,
+        "mode": "broadside-orbit"
+      }
+    },
+    {
+      "wall": 4.547,
+      "t": 21.817,
+      "level": 2,
+      "xp": 14,
+      "pending": 0,
+      "kills": 26,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": {
+        "text": "珊瑚花园还在浅水环上｜靠近停住，珊瑚能帮你挡一阵",
+        "t": 3.066666666666674,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 105.3,
+      "ship": {
+        "x": 2398.9,
+        "y": 1141,
+        "vx": -84.7,
+        "vy": -113.4
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.62,
+          "dy": -0.78,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.9862343045692915,
+        "dy": 0.16535385236131,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 5.035,
+      "t": 26.95,
+      "level": 2,
+      "xp": 23,
+      "pending": 0,
+      "kills": 32,
+      "orbs": 9,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 103.6,
+      "ship": {
+        "x": 2879.9,
+        "y": 1154.1,
+        "vx": 71,
+        "vy": -123.7
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.43,
+          "dy": -0.9,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.3514018679330218,
+        "dy": -0.9362247204668244,
+        "mode": "broadside-orbit"
+      }
+    },
+    {
+      "wall": 5.919,
+      "t": 30.017,
+      "level": 2,
+      "xp": 23,
+      "pending": 0,
+      "kills": 34,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 104.6,
+      "ship": {
+        "x": 2777.6,
+        "y": 868.1,
+        "vx": -34.5,
+        "vy": 34.3
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.63,
+          "dy": 0.78,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.640358833307515,
+        "dy": 0.7680758846657263,
+        "mode": "broadside-orbit"
+      }
+    },
+    {
+      "wall": 6.038,
+      "t": 30.083,
+      "level": 2,
+      "xp": 23,
+      "pending": 0,
+      "kills": 34,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 104.6,
+      "ship": {
+        "x": 2776,
+        "y": 870.8,
+        "vx": -20,
+        "vy": 41.5
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.64,
+          "dy": 0.77,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.6370224775573181,
+        "dy": 0.7708452264149633,
+        "mode": "broadside-orbit"
+      }
+    },
+    {
+      "wall": 6.52,
+      "t": 30.383,
+      "level": 2,
+      "xp": 23,
+      "pending": 0,
+      "kills": 35,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 104.7,
+      "ship": {
+        "x": 2777.4,
+        "y": 888.5,
+        "vx": 19.6,
+        "vy": 71.8
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.58,
+          "dy": 0.82,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.5691731468833386,
+        "dy": 0.8222176894636342,
+        "mode": "broadside-orbit"
+      }
+    },
+    {
+      "wall": 7.003,
+      "t": 30.783,
+      "level": 2,
+      "xp": 23,
+      "pending": 0,
+      "kills": 35,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 104.8,
+      "ship": {
+        "x": 2796.6,
+        "y": 916.8,
+        "vx": 72.4,
+        "vy": 48.9
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.91,
+          "dy": -0.42,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.9082322922701079,
+        "dy": -0.41846637054581226,
+        "mode": "space-orbit-avoid"
+      }
+    },
+    {
+      "wall": 7.538,
+      "t": 31.25,
+      "level": 2,
+      "xp": 23,
+      "pending": 0,
+      "kills": 35,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 104.9,
+      "ship": {
+        "x": 2839,
+        "y": 922.6,
+        "vx": 106.8,
+        "vy": -12.4
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.95,
+          "dy": -0.32,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.9787252590396266,
+        "dy": -0.205175211265435,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 8.023,
+      "t": 31.583,
+      "level": 2,
+      "xp": 23,
+      "pending": 0,
+      "kills": 36,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 105.1,
+      "ship": {
+        "x": 2863.2,
+        "y": 915.2,
+        "vx": 71.8,
+        "vy": -26.1
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.98,
+          "dy": -0.19,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.905190272208761,
+        "dy": 0.42500655418314337,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 8.504,
+      "t": 31.95,
+      "level": 2,
+      "xp": 23,
+      "pending": 0,
+      "kills": 36,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 105.2,
+      "ship": {
+        "x": 2874.6,
+        "y": 909.4,
+        "vx": -6.7,
+        "vy": 0.3
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.81,
+          "dy": 0.58,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.7779437976369774,
+        "dy": 0.6283338664421627,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 9.031,
+      "t": 32.383,
+      "level": 2,
+      "xp": 23,
+      "pending": 0,
+      "kills": 36,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 105.3,
+      "ship": {
+        "x": 2859.7,
+        "y": 925,
+        "vx": -48.2,
+        "vy": 65.4
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.49,
+          "dy": 0.87,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.38670872997357575,
+        "dy": 0.9222019074813413,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 9.506,
+      "t": 32.75,
+      "level": 2,
+      "xp": 23,
+      "pending": 0,
+      "kills": 37,
+      "orbs": 13,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 105.4,
+      "ship": {
+        "x": 2840.7,
+        "y": 956.2,
+        "vx": -60,
+        "vy": 79.7
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.86,
+          "dy": -0.51,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.8016132614708775,
+        "dy": -0.5978429384328483,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 10.031,
+      "t": 33.183,
+      "level": 2,
+      "xp": 24,
+      "pending": 0,
+      "kills": 37,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 105.6,
+      "ship": {
+        "x": 2808.9,
+        "y": 972.9,
+        "vx": -71.9,
+        "vy": 44.4
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.37,
+          "dy": 0.93,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.04831767728873645,
+        "dy": -0.9988320189408334,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 10.504,
+      "t": 33.583,
+      "level": 2,
+      "xp": 24,
+      "pending": 0,
+      "kills": 37,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 103,
+      "ship": {
+        "x": 2783.3,
+        "y": 980.1,
+        "vx": -73.5,
+        "vy": 35.7
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.7,
+          "dy": 0.72,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.6874557771365646,
+        "dy": 0.7262262419394953,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 11.031,
+      "t": 33.917,
+      "level": 2,
+      "xp": 24,
+      "pending": 0,
+      "kills": 39,
+      "orbs": 14,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 103.1,
+      "ship": {
+        "x": 2754.8,
+        "y": 996.3,
+        "vx": -97.9,
+        "vy": 48.2
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.99,
+          "dy": 0.17,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.9523416598181275,
+        "dy": 0.3050333800993818,
+        "mode": "orb-avoid"
+      }
+    },
+    {
+      "wall": 11.504,
+      "t": 34.317,
+      "level": 2,
+      "xp": 25,
+      "pending": 0,
+      "kills": 39,
+      "orbs": 13,
+      "lvActive": false,
+      "banner": {
+        "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵 · 第一次事件 · 停进光圈，看完收益再决定要不要拿",
+        "t": 4.666666666666668,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 103.2,
+      "ship": {
+        "x": 2711.4,
+        "y": 1017.5,
+        "vx": -112.3,
+        "vy": 62
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.83,
+          "dy": 0.56,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.820386516993306,
+        "dy": 0.5718093762221743,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 12.03,
+      "t": 34.717,
+      "level": 2,
+      "xp": 26,
+      "pending": 0,
+      "kills": 39,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": {
+        "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵 · 第一次事件 · 停进光圈，看完收益再决定要不要拿",
+        "t": 4.24666666666667,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 103.4,
+      "ship": {
+        "x": 2666.3,
+        "y": 1045.9,
+        "vx": -113.2,
+        "vy": 78.9
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.77,
+          "dy": 0.64,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.7462808059844576,
+        "dy": 0.6656312482292192,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 12.524,
+      "t": 35.117,
+      "level": 2,
+      "xp": 28,
+      "pending": 0,
+      "kills": 39,
+      "orbs": 10,
+      "lvActive": false,
+      "banner": {
+        "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵 · 第一次事件 · 停进光圈，看完收益再决定要不要拿",
+        "t": 3.846666666666671,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 103.6,
+      "ship": {
+        "x": 2621.6,
+        "y": 1076,
+        "vx": -111.7,
+        "vy": 57.9
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.99,
+          "dy": -0.13,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.9882991781883125,
+        "dy": -0.15252781514302924,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 13.015,
+      "t": 35.45,
+      "level": 2,
+      "xp": 28,
+      "pending": 0,
+      "kills": 41,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": {
+        "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵 · 第一次事件 · 停进光圈，看完收益再决定要不要拿",
+        "t": 3.473333333333339,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 103.7,
+      "ship": {
+        "x": 2583,
+        "y": 1087.6,
+        "vx": -115.4,
+        "vy": 19.5
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.98,
+          "dy": -0.22,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.04102420221049159,
+        "dy": 0.999158153063364,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 13.501,
+      "t": 35.85,
+      "level": 2,
+      "xp": 30,
+      "pending": 0,
+      "kills": 41,
+      "orbs": 10,
+      "lvActive": false,
+      "banner": {
+        "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵 · 第一次事件 · 停进光圈，看完收益再决定要不要拿",
+        "t": 3.0733333333333404,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 103.4,
+      "ship": {
+        "x": 2552.8,
+        "y": 1105.8,
+        "vx": -43.5,
+        "vy": 65.6
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.32,
+          "dy": 0.95,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.32045458769327406,
+        "dy": 0.9472638794054874,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 14.007,
+      "t": 36.25,
+      "level": 2,
+      "xp": 30,
+      "pending": 0,
+      "kills": 41,
+      "orbs": 10,
+      "lvActive": false,
+      "banner": {
+        "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵 · 第一次事件 · 停进光圈，看完收益再决定要不要拿",
+        "t": 2.6533333333333418,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 103.6,
+      "ship": {
+        "x": 2533.5,
+        "y": 1140.4,
+        "vx": -49.7,
+        "vy": 98.4
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.28,
+          "dy": 0.96,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.24135808993384913,
+        "dy": 0.9704361248549459,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 14.535,
+      "t": 36.617,
+      "level": 2,
+      "xp": 31,
+      "pending": 0,
+      "kills": 41,
+      "orbs": 9,
+      "lvActive": false,
+      "banner": {
+        "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵 · 第一次事件 · 停进光圈，看完收益再决定要不要拿",
+        "t": 2.2666666666666764,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 103.3,
+      "ship": {
+        "x": 2513.7,
+        "y": 1174.7,
+        "vx": -55.6,
+        "vy": 67.7
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.57,
+          "dy": 0.82,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.9833434324913282,
+        "dy": -0.18175723857984993,
+        "mode": "broadside-orbit"
+      }
+    },
+    {
+      "wall": 15.033,
+      "t": 37.017,
+      "level": 2,
+      "xp": 31,
+      "pending": 0,
+      "kills": 41,
+      "orbs": 9,
+      "lvActive": false,
+      "banner": {
+        "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵 · 第一次事件 · 停进光圈，看完收益再决定要不要拿",
+        "t": 1.866666666666677,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 103.2,
+      "ship": {
+        "x": 2510.9,
+        "y": 1201.2,
+        "vx": 29.1,
+        "vy": 56.2
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.9,
+          "dy": 0.43,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.8427985714220665,
+        "dy": 0.538229103643536,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 15.514,
+      "t": 37.417,
+      "level": 2,
+      "xp": 31,
+      "pending": 0,
+      "kills": 41,
+      "orbs": 8,
+      "lvActive": false,
+      "banner": {
+        "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵 · 第一次事件 · 停进光圈，看完收益再决定要不要拿",
+        "t": 1.4666666666666757,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 103,
+      "ship": {
+        "x": 2529.8,
+        "y": 1226.5,
+        "vx": 50.1,
+        "vy": 69
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.69,
+          "dy": 0.72,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.041927893138250176,
+        "dy": 0.9991206392508301,
+        "mode": "broadside-orbit"
+      }
+    },
+    {
+      "wall": 16.026,
+      "t": 37.783,
+      "level": 2,
+      "xp": 31,
+      "pending": 0,
+      "kills": 42,
+      "orbs": 9,
+      "lvActive": false,
+      "banner": {
+        "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵 · 第一次事件 · 停进光圈，看完收益再决定要不要拿",
+        "t": 1.0600000000000078,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 102.6,
+      "ship": {
+        "x": 2534,
+        "y": 1250,
+        "vx": -24.2,
+        "vy": 27.6
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.84,
+          "dy": -0.54,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.995264112821836,
+        "dy": 0.09720774521077828,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 16.513,
+      "t": 38.183,
+      "level": 2,
+      "xp": 31,
+      "pending": 0,
+      "kills": 42,
+      "orbs": 8,
+      "lvActive": false,
+      "banner": {
+        "text": "海面躁动 · 援军入湾",
+        "t": 4.800000000000001,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 102.3,
+      "ship": {
+        "x": 2535.5,
+        "y": 1256.4,
+        "vx": 38.8,
+        "vy": 16.2
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.99,
+          "dy": 0.11,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.9888772447548942,
+        "dy": 0.14873397327432927,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 17.024,
+      "t": 38.55,
+      "level": 2,
+      "xp": 31,
+      "pending": 0,
+      "kills": 45,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": {
+        "text": "海面躁动 · 援军入湾",
+        "t": 4.393333333333336,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 101.9,
+      "ship": {
+        "x": 2557.2,
+        "y": 1264.8,
+        "vx": 60,
+        "vy": 35
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.55,
+          "dy": 0.83,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.5694255064463988,
+        "dy": 0.8220429384212617,
+        "mode": "broadside-orbit"
+      }
+    },
+    {
+      "wall": 17.513,
+      "t": 38.917,
+      "level": 2,
+      "xp": 31,
+      "pending": 0,
+      "kills": 45,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": {
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶",
+        "t": 4.866666666666667,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 107.4,
+      "ship": {
+        "x": 2579,
+        "y": 1284.1,
+        "vx": 59.9,
+        "vy": 59.7
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.59,
+          "dy": 0.81,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.5981750135970467,
+        "dy": 0.8013654928359298,
+        "mode": "broadside-orbit"
+      }
+    },
+    {
+      "wall": 18.031,
+      "t": 39.35,
+      "level": 2,
+      "xp": 31,
+      "pending": 0,
+      "kills": 45,
+      "orbs": 10,
+      "lvActive": false,
+      "banner": {
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶",
+        "t": 4.433333333333335,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 107.3,
+      "ship": {
+        "x": 2608.3,
+        "y": 1314.6,
+        "vx": 70.3,
+        "vy": 76
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.59,
+          "dy": 0.81,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.5855467879892354,
+        "dy": 0.8106386118829335,
+        "mode": "broadside-orbit"
+      }
+    },
+    {
+      "wall": 18.513,
+      "t": 39.683,
+      "level": 2,
+      "xp": 31,
+      "pending": 0,
+      "kills": 46,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": {
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶",
+        "t": 4.060000000000004,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 105.4,
+      "ship": {
+        "x": 2633.9,
+        "y": 1343.1,
+        "vx": 72.8,
+        "vy": 92.7
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.18,
+          "dy": 0.98,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.5131999235587112,
+        "dy": -0.8582690944332861,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 19.01,
+      "t": 40.083,
+      "level": 2,
+      "xp": 32,
+      "pending": 0,
+      "kills": 47,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": {
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶",
+        "t": 3.6400000000000055,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 105.5,
+      "ship": {
+        "x": 2660.2,
+        "y": 1352.3,
+        "vx": 49.4,
+        "vy": -22.3
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.03,
+          "dy": -1,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.786144006555169,
+        "dy": -0.6180433649489218,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 19.538,
+      "t": 40.517,
+      "level": 2,
+      "xp": 32,
+      "pending": 0,
+      "kills": 47,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": {
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶",
+        "t": 3.2066666666666737,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 105.4,
+      "ship": {
+        "x": 2660.5,
+        "y": 1333.5,
+        "vx": -43.7,
+        "vy": -48.1
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.91,
+          "dy": -0.41,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.9149999121927862,
+        "dy": -0.40345403788683726,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 20.016,
+      "t": 40.917,
+      "level": 2,
+      "xp": 32,
+      "pending": 0,
+      "kills": 47,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": {
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶",
+        "t": 2.806666666666675,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 105.4,
+      "ship": {
+        "x": 2630.8,
+        "y": 1313.1,
+        "vx": -92.5,
+        "vy": -50.7
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.88,
+          "dy": -0.47,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.848522407747425,
+        "dy": -0.5291594500247656,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 20.535,
+      "t": 41.283,
+      "level": 2,
+      "xp": 33,
+      "pending": 0,
+      "kills": 48,
+      "orbs": 10,
+      "lvActive": false,
+      "banner": {
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶",
+        "t": 2.4000000000000097,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 105.3,
+      "ship": {
+        "x": 2596.9,
+        "y": 1299.4,
+        "vx": -69.6,
+        "vy": -10.8
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.88,
+          "dy": -0.48,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.8611705960291136,
+        "dy": -0.5083160478824776,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 21.035,
+      "t": 41.617,
+      "level": 2,
+      "xp": 34,
+      "pending": 0,
+      "kills": 50,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": {
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶",
+        "t": 2.0266666666666775,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 102.7,
+      "ship": {
+        "x": 2592.3,
+        "y": 1291.6,
+        "vx": 23.9,
+        "vy": -30.3
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.95,
+          "dy": -0.32,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.7025610691044023,
+        "dy": -0.7116234567373952,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 21.517,
+      "t": 41.917,
+      "level": 2,
+      "xp": 34,
+      "pending": 0,
+      "kills": 51,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": {
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶",
+        "t": 1.6666666666666765,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 102.7,
+      "ship": {
+        "x": 2603.8,
+        "y": 1277.4,
+        "vx": 35.1,
+        "vy": -57.7
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.74,
+          "dy": -0.67,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.7625315741309767,
+        "dy": -0.6469510015861594,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 22.002,
+      "t": 42.283,
+      "level": 2,
+      "xp": 35,
+      "pending": 0,
+      "kills": 51,
+      "orbs": 10,
+      "lvActive": false,
+      "banner": {
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶",
+        "t": 1.2800000000000087,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 102.6,
+      "ship": {
+        "x": 2599.5,
+        "y": 1256.9,
+        "vx": -36.6,
+        "vy": -29.5
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.53,
+          "dy": 0.85,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.5369615415628367,
+        "dy": 0.8436067228765202,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 22.508,
+      "t": 42.65,
+      "level": 2,
+      "xp": 35,
+      "pending": 0,
+      "kills": 51,
+      "orbs": 10,
+      "lvActive": false,
+      "banner": {
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶",
+        "t": 0.8933333333333413,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 102.4,
+      "ship": {
+        "x": 2581.4,
+        "y": 1263.2,
+        "vx": -57.2,
+        "vy": 43.9
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.71,
+          "dy": 0.71,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.7252335118795997,
+        "dy": 0.6885029798387093,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 23.047,
+      "t": 42.95,
+      "level": 2,
+      "xp": 36,
+      "pending": 0,
+      "kills": 53,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": {
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶",
+        "t": 0.5333333333333413,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 102.4,
+      "ship": {
+        "x": 2561.4,
+        "y": 1276.2,
+        "vx": -67.7,
+        "vy": 17
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.56,
+          "dy": -0.83,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.6028851033864581,
+        "dy": 0.797828021640441,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 23.52,
+      "t": 43.283,
+      "level": 2,
+      "xp": 36,
+      "pending": 0,
+      "kills": 54,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": {
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶",
+        "t": 0.16000000000000808,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 102.3,
+      "ship": {
+        "x": 2553.3,
+        "y": 1290.6,
+        "vx": 4.9,
+        "vy": 57.9
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.68,
+          "dy": 0.74,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.6903675451355019,
+        "dy": 0.7234588119745179,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 24.031,
+      "t": 43.65,
+      "level": 2,
+      "xp": 36,
+      "pending": 0,
+      "kills": 54,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 100.6,
+      "ship": {
+        "x": 2563.7,
+        "y": 1316.8,
+        "vx": 44.4,
+        "vy": 76.8
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.75,
+          "dy": 0.66,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.8042164951344867,
+        "dy": 0.5943364610669635,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 24.507,
+      "t": 43.983,
+      "level": 2,
+      "xp": 38,
+      "pending": 0,
+      "kills": 56,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 100.5,
+      "ship": {
+        "x": 2582.2,
+        "y": 1336.2,
+        "vx": 40.3,
+        "vy": 38.8
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.87,
+          "dy": 0.5,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.887057325782273,
+        "dy": 0.46165929079354884,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 25.032,
+      "t": 44.383,
+      "level": 2,
+      "xp": 39,
+      "pending": 0,
+      "kills": 56,
+      "orbs": 10,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 100.5,
+      "ship": {
+        "x": 2576.2,
+        "y": 1352.5,
+        "vx": -48.4,
+        "vy": 26.5
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.43,
+          "dy": -0.9,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.4647300296111997,
+        "dy": -0.8854524264903074,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 25.533,
+      "t": 44.783,
+      "level": 2,
+      "xp": 39,
+      "pending": 0,
+      "kills": 56,
+      "orbs": 10,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 97.9,
+      "ship": {
+        "x": 2552.1,
+        "y": 1358.8,
+        "vx": -68.1,
+        "vy": 34.9
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.65,
+          "dy": 0.76,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.629900517486402,
+        "dy": 0.7766758255993055,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 26.049,
+      "t": 45.183,
+      "level": 2,
+      "xp": 39,
+      "pending": 0,
+      "kills": 56,
+      "orbs": 10,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 97.8,
+      "ship": {
+        "x": 2521.8,
+        "y": 1382.4,
+        "vx": -79.5,
+        "vy": 77.4
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.53,
+          "dy": 0.85,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.4917618386753117,
+        "dy": 0.8707297479830791,
+        "mode": "orb"
+      }
+    },
+    {
+      "wall": 26.514,
+      "t": 45.483,
+      "level": 2,
+      "xp": 40,
+      "pending": 0,
+      "kills": 58,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 97.8,
+      "ship": {
+        "x": 2508.5,
+        "y": 1402.8,
+        "vx": -2.4,
+        "vy": 49.5
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 1,
+          "dy": -0.0,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.9932524380206088,
+        "dy": 0.11597238622239525,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 27.0,
+      "t": 45.883,
+      "level": 2,
+      "xp": 40,
+      "pending": 0,
+      "kills": 58,
+      "orbs": 11,
+      "lvActive": false,
+      "banner": null,
+      "intro": null,
+      "hp": 97.9,
+      "ship": {
+        "x": 2525.1,
+        "y": 1419.9,
+        "vx": 58.9,
+        "vy": 36.7
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.13,
+          "dy": -0.99,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": 0.10843473256985794,
+        "dy": -0.9941035704455061,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 27.546,
+      "t": 46.283,
+      "level": 2,
+      "xp": 40,
+      "pending": 0,
+      "kills": 59,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": {
+        "text": "物资刷新 · 海面浮起新的补给",
+        "t": 2.300000000000001,
+        "dur": 2.6
+      },
+      "intro": null,
+      "hp": 98,
+      "ship": {
+        "x": 2539.8,
+        "y": 1412.7,
+        "vx": 20.2,
+        "vy": -54.2
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.06,
+          "dy": -1,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.0962172484758365,
+        "dy": -0.9953603574061703,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 28.02,
+      "t": 46.65,
+      "level": 2,
+      "xp": 40,
+      "pending": 0,
+      "kills": 59,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": {
+        "text": "物资刷新 · 海面浮起新的补给",
+        "t": 1.913333333333335,
+        "dur": 2.6
+      },
+      "intro": null,
+      "hp": 98.2,
+      "ship": {
+        "x": 2540.9,
+        "y": 1382.9,
+        "vx": -10.6,
+        "vy": -99.9
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.2,
+          "dy": -0.98,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.21640696141892304,
+        "dy": -0.9763032454362879,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 28.513,
+      "t": 47.017,
+      "level": 2,
+      "xp": 40,
+      "pending": 0,
+      "kills": 59,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": {
+        "text": "物资刷新 · 海面浮起新的补给",
+        "t": 1.5266666666666673,
+        "dur": 2.6
+      },
+      "intro": null,
+      "hp": 94.6,
+      "ship": {
+        "x": 2532.3,
+        "y": 1345.6,
+        "vx": -37,
+        "vy": -67.9
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.68,
+          "dy": 0.74,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.6785506595872152,
+        "dy": 0.7345536075561505,
+        "mode": "space-orbit"
+      }
+    },
+    {
+      "wall": 29.002,
+      "t": 47.35,
+      "level": 2,
+      "xp": 40,
+      "pending": 0,
+      "kills": 60,
+      "orbs": 13,
+      "lvActive": false,
+      "banner": {
+        "text": "物资刷新 · 海面浮起新的补给",
+        "t": 1.1533333333333329,
+        "dur": 2.6
+      },
+      "intro": null,
+      "hp": 93,
+      "ship": {
+        "x": 2518.3,
+        "y": 1332.5,
+        "vx": -32.1,
+        "vy": -50
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.04,
+          "dy": -1,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.04378468345922968,
+        "dy": -0.9990409908979586,
+        "mode": "orb-avoid"
+      }
+    },
+    {
+      "wall": 29.516,
+      "t": 47.783,
+      "level": 2,
+      "xp": 40,
+      "pending": 0,
+      "kills": 60,
+      "orbs": 13,
+      "lvActive": false,
+      "banner": {
+        "text": "物资刷新 · 海面浮起新的补给",
+        "t": 0.7199999999999992,
+        "dur": 2.6
+      },
+      "intro": null,
+      "hp": 91.3,
+      "ship": {
+        "x": 2509.7,
+        "y": 1298.6,
+        "vx": -17.1,
+        "vy": -95.5
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.2,
+          "dy": -0.98,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.3162466747043176,
+        "dy": -0.9486769949453087,
+        "mode": "orb-avoid"
+      }
+    },
+    {
+      "wall": 30.001,
+      "t": 48.117,
+      "level": 2,
+      "xp": 42,
+      "pending": 0,
+      "kills": 61,
+      "orbs": 12,
+      "lvActive": false,
+      "banner": {
+        "text": "威胁 · 河豚哨群｜鼓胀就横切拉开",
+        "t": 4.866666666666667,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 85.4,
+      "ship": {
+        "x": 2500.6,
+        "y": 1269.3,
+        "vx": -30.6,
+        "vy": -31.4
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": -0.7,
+          "dy": -0.72,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.7251432832541495,
+        "dy": -0.6885980095464933,
+        "mode": "orb-avoid"
+      }
+    },
+    {
+      "wall": 30.979,
+      "t": 48.383,
+      "level": 3,
+      "xp": 0,
+      "pending": 2,
+      "kills": 66,
+      "orbs": 14,
+      "lvActive": true,
+      "banner": {
+        "text": "威胁 · 河豚哨群｜鼓胀就横切拉开",
+        "t": 4.560000000000002,
+        "dur": 5
+      },
+      "intro": null,
+      "hp": 77.3,
+      "ship": {
+        "x": 2490.5,
+        "y": 1257.2,
+        "vx": -12.2,
+        "vy": -22.3
+      },
+      "joystick": [
+        {
+          "active": true,
+          "dx": 0.98,
+          "dy": -0.2,
+          "mag": 0.72,
+          "touchId": 1
+        },
+        {
+          "active": false,
+          "dx": 0,
+          "dy": 0,
+          "mag": 0,
+          "touchId": null
+        }
+      ],
+      "drive": {
+        "dx": -0.6962944746999836,
+        "dy": -0.7177562291629895,
+        "mode": "orb-avoid"
+      }
+    }
+  ],
+  "clicks": [
+    {
+      "kind": "choice",
+      "t": 6.017,
+      "id": "broadside",
+      "at": 2.272330537000016
+    },
+    {
+      "kind": "choice",
+      "t": 6.017,
+      "id": "broadside",
+      "at": 2.4027687140005582
+    }
+  ],
+  "menuVisibleMs": 362.8,
+  "worldReadyMs": 1267.4,
+  "menuStartClick": {
+    "x": 213.0,
+    "y": 451.4
+  },
+  "storyContinueClick": {
+    "x": 706.0,
+    "y": 393.0
+  },
+  "launchClick": {
+    "x": 794.0,
+    "y": 457.0
+  },
+  "launchIssuedMs": 1898.1,
+  "gameSceneMs": 3687.4,
+  "operableMs": 3721.8,
+  "launchToOperableMs": 1823.7,
+  "initialShip": {
+    "x": 2456.2780028174166,
+    "y": 922.8988551121626
+  },
+  "dragStart": {
+    "x": 211.2,
+    "y": 388.8
+  },
+  "clock": "director.time",
+  "logicStep": true,
+  "dt": 0.03333333333333333,
+  "firstNaturalObserved": true,
+  "finalState": {
+    "scene": "game",
+    "ready": true,
+    "t": 48.383,
+    "input": true,
+    "level": 3,
+    "xp": 0,
+    "next": 60,
+    "pending": 2,
+    "hp": 77.3,
+    "kills": 66,
+    "ship": {
+      "x": 2490.5,
+      "y": 1257.2,
+      "vx": -12.2,
+      "vy": -22.3
+    },
+    "joystick": [
+      {
+        "active": false,
+        "dx": 0,
+        "dy": 0,
+        "mag": 0,
+        "touchId": null
+      },
+      {
+        "active": false,
+        "dx": 0,
+        "dy": 0,
+        "mag": 0,
+        "touchId": null
+      }
+    ],
+    "orbs": 14,
+    "nearest": {
+      "x": 460.02284369679177,
+      "y": 278.3458037142269,
+      "dist": 23.58412125030599
+    },
+    "drive": {
+      "dx": -0.6962944746999836,
+      "dy": -0.7177562291629895,
+      "mode": "orb-avoid"
+    },
+    "cards": [
+      {
+        "i": 0,
+        "x": 120,
+        "y": 200,
+        "w": 232,
+        "h": 170,
+        "id": "dolphin",
+        "gate": 0.12
+      },
+      {
+        "i": 1,
+        "x": 364,
+        "y": 200,
+        "w": 232,
+        "h": 170,
+        "id": "lantern",
+        "gate": 0.12
+      },
+      {
+        "i": 2,
+        "x": 608,
+        "y": 200,
+        "w": 232,
+        "h": 170,
+        "id": "broadside",
+        "gate": 0.12
+      }
+    ],
+    "lvActive": true,
+    "hint": "首次经验升级 · 三选一：先拿一张主武器，这一局的构筑从这张开始",
+    "intro": null,
+    "banner": {
+      "text": "威胁 · 河豚哨群｜鼓胀就横切拉开",
+      "t": 4.560000000000002,
+      "dur": 5
+    },
+    "story": null,
+    "launch": {
+      "x": 660,
+      "y": 436,
+      "w": 268,
+      "h": 42
+    },
+    "voyage": false,
+    "menuStart": {
+      "x": 60,
+      "y": 426.4,
+      "w": 306,
+      "h": 50
+    },
+    "menuWorld": {
+      "x": 60,
+      "y": 482.4,
+      "w": 76.5,
+      "h": 24
+    },
+    "errors": [],
+    "probe": {
+      "events": [
+        {
+          "kind": "run_start",
+          "wall": 3302.699999999255,
+          "t": 0
+        },
+        {
+          "kind": "pick",
+          "wall": 6008.799999998882,
+          "t": 6.0166999999999895,
+          "index": 0,
+          "id": "broadside",
+          "level": 2
+        },
+        {
+          "kind": "pick",
+          "wall": 6133.4000000003725,
+          "t": 6.0166999999999895,
+          "index": 0,
+          "id": "broadside",
+          "level": 2
+        }
+      ],
+      "levels": [
+        {
+          "wall": 34173.199999999255,
+          "tBefore": 48.38336666666648,
+          "t": 48.38336666666648,
+          "from": 2,
+          "to": 3,
+          "source": "natural_xp",
+          "amount": 3,
+          "firstNaturalLv3At": 48.38336666666648
+        }
+      ],
+      "panels": [
+        {
+          "wall": 5475.4000000003725,
+          "t": 6.0166999999999895,
+          "level": 2,
+          "pending": 2,
+          "openingSupply": true,
+          "naturalFirst": false,
+          "reroll": false,
+          "hint": "开局补给 · 三选一（不计入首次升级）",
+          "source": "opening_supply",
+          "firstNaturalReachedAt": null,
+          "title": "开局补给 · 三选一",
+          "kind": "opening_supply"
+        },
+        {
+          "wall": 6009.199999999255,
+          "t": 6.0166999999999895,
+          "level": 2,
+          "pending": 1,
+          "openingSupply": true,
+          "naturalFirst": false,
+          "reroll": false,
+          "hint": "开局补给 · 三选一（不计入首次升级）",
+          "source": "opening_supply",
+          "firstNaturalReachedAt": null,
+          "title": "开局补给 · 三选一",
+          "kind": "opening_supply"
+        },
+        {
+          "wall": 34173.79999999888,
+          "t": 48.38336666666648,
+          "level": 3,
+          "pending": 2,
+          "openingSupply": false,
+          "naturalFirst": true,
+          "reroll": false,
+          "hint": "首次经验升级 · 三选一：先拿一张主武器，这一局的构筑从这张开始",
+          "source": "natural",
+          "firstNaturalReachedAt": 48.38336666666648,
+          "title": "首次经验升级 · 三选一：先拿一张主武器，这一局的构筑从这张开始",
+          "kind": "level"
+        }
+      ],
+      "tips": [
+        {
+          "wall": 4055.199999999255,
+          "t": 3.0166999999999997,
+          "key": "control",
+          "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群"
+        },
+        {
+          "wall": 7325.799999998882,
+          "t": 18.016700000000053,
+          "key": "target",
+          "text": "前 30 秒目标 · 先活下来：捡发光经验，准备首次自然升级，别追太深"
+        }
+      ]
+    }
+  },
+  "levels": [
+    {
+      "wall": 34173.199999999255,
+      "tBefore": 48.38336666666648,
+      "t": 48.38336666666648,
+      "from": 2,
+      "to": 3,
+      "source": "natural_xp",
+      "amount": 3,
+      "firstNaturalLv3At": 48.38336666666648
+    }
+  ],
+  "panels": [
+    {
+      "wall": 5475.4000000003725,
+      "t": 6.0166999999999895,
+      "level": 2,
+      "pending": 2,
+      "openingSupply": true,
+      "naturalFirst": false,
+      "reroll": false,
+      "hint": "开局补给 · 三选一（不计入首次升级）",
+      "source": "opening_supply",
+      "firstNaturalReachedAt": null,
+      "title": "开局补给 · 三选一",
+      "kind": "opening_supply"
+    },
+    {
+      "wall": 6009.199999999255,
+      "t": 6.0166999999999895,
+      "level": 2,
+      "pending": 1,
+      "openingSupply": true,
+      "naturalFirst": false,
+      "reroll": false,
+      "hint": "开局补给 · 三选一（不计入首次升级）",
+      "source": "opening_supply",
+      "firstNaturalReachedAt": null,
+      "title": "开局补给 · 三选一",
+      "kind": "opening_supply"
+    },
+    {
+      "wall": 34173.79999999888,
+      "t": 48.38336666666648,
+      "level": 3,
+      "pending": 2,
+      "openingSupply": false,
+      "naturalFirst": true,
+      "reroll": false,
+      "hint": "首次经验升级 · 三选一：先拿一张主武器，这一局的构筑从这张开始",
+      "source": "natural",
+      "firstNaturalReachedAt": 48.38336666666648,
+      "title": "首次经验升级 · 三选一：先拿一张主武器，这一局的构筑从这张开始",
+      "kind": "level"
+    }
+  ],
+  "tips": [
+    {
+      "wall": 4055.199999999255,
+      "t": 3.0166999999999997,
+      "key": "control",
+      "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群"
+    },
+    {
+      "wall": 7325.799999998882,
+      "t": 18.016700000000053,
+      "key": "target",
+      "text": "前 30 秒目标 · 先活下来：捡发光经验，准备首次自然升级，别追太深"
+    }
+  ],
+  "events": [
+    {
+      "kind": "run_start",
+      "wall": 3302.699999999255,
+      "t": 0
+    },
+    {
+      "kind": "pick",
+      "wall": 6008.799999998882,
+      "t": 6.0166999999999895,
+      "index": 0,
+      "id": "broadside",
+      "level": 2
+    },
+    {
+      "kind": "pick",
+      "wall": 6133.4000000003725,
+      "t": 6.0166999999999895,
+      "index": 0,
+      "id": "broadside",
+      "level": 2
+    }
+  ],
+  "xpEvents": [
+    {
+      "type": "gain",
+      "wall": 4758.4000000003725,
+      "level": 1,
+      "xp": 0,
+      "pending": 0,
+      "t": 3.983366666666663,
+      "amount": 1,
+      "afterLevel": 1,
+      "afterXp": 1
+    },
+    {
+      "type": "gain",
+      "wall": 6316.699999999255,
+      "level": 2,
+      "xp": 1,
+      "pending": 0,
+      "t": 6.783366666666653,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 2
+    },
+    {
+      "type": "gain",
+      "wall": 6400.699999999255,
+      "level": 2,
+      "xp": 2,
+      "pending": 0,
+      "t": 7.516699999999984,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 3
+    },
+    {
+      "type": "gain",
+      "wall": 6400.699999999255,
+      "level": 2,
+      "xp": 3,
+      "pending": 0,
+      "t": 7.516699999999984,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 4
+    },
+    {
+      "type": "gain",
+      "wall": 6449.199999999255,
+      "level": 2,
+      "xp": 4,
+      "pending": 0,
+      "t": 8.250033333333315,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 5
+    },
+    {
+      "type": "gain",
+      "wall": 6496.799999998882,
+      "level": 2,
+      "xp": 5,
+      "pending": 0,
+      "t": 8.316699999999981,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 6
+    },
+    {
+      "type": "gain",
+      "wall": 6497.5999999996275,
+      "level": 2,
+      "xp": 6,
+      "pending": 0,
+      "t": 8.450033333333314,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 7
+    },
+    {
+      "type": "gain",
+      "wall": 6617.199999999255,
+      "level": 2,
+      "xp": 7,
+      "pending": 0,
+      "t": 10.150033333333308,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 8
+    },
+    {
+      "type": "gain",
+      "wall": 6819.4000000003725,
+      "level": 2,
+      "xp": 8,
+      "pending": 0,
+      "t": 12.2500333333333,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 9
+    },
+    {
+      "type": "gain",
+      "wall": 6863.799999998882,
+      "level": 2,
+      "xp": 9,
+      "pending": 0,
+      "t": 12.716699999999966,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 10
+    },
+    {
+      "type": "gain",
+      "wall": 6981.5,
+      "level": 2,
+      "xp": 10,
+      "pending": 0,
+      "t": 13.916699999999961,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 11
+    },
+    {
+      "type": "gain",
+      "wall": 8129.5,
+      "level": 2,
+      "xp": 11,
+      "pending": 0,
+      "t": 20.016700000000153,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 12
+    },
+    {
+      "type": "gain",
+      "wall": 8129.9000000003725,
+      "level": 2,
+      "xp": 12,
+      "pending": 0,
+      "t": 20.083366666666823,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 13
+    },
+    {
+      "type": "gain",
+      "wall": 8265.900000000373,
+      "level": 2,
+      "xp": 13,
+      "pending": 0,
+      "t": 21.783366666666907,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 14
+    },
+    {
+      "type": "gain",
+      "wall": 8312.900000000373,
+      "level": 2,
+      "xp": 14,
+      "pending": 0,
+      "t": 21.883366666666912,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 15
+    },
+    {
+      "type": "gain",
+      "wall": 8313.099999999627,
+      "level": 2,
+      "xp": 15,
+      "pending": 0,
+      "t": 21.916700000000247,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 16
+    },
+    {
+      "type": "gain",
+      "wall": 8313.400000000373,
+      "level": 2,
+      "xp": 16,
+      "pending": 0,
+      "t": 22.116700000000257,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 17
+    },
+    {
+      "type": "gain",
+      "wall": 8395,
+      "level": 2,
+      "xp": 17,
+      "pending": 0,
+      "t": 22.883366666666962,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 18
+    },
+    {
+      "type": "gain",
+      "wall": 8496,
+      "level": 2,
+      "xp": 18,
+      "pending": 0,
+      "t": 23.883366666667012,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 19
+    },
+    {
+      "type": "gain",
+      "wall": 8496,
+      "level": 2,
+      "xp": 19,
+      "pending": 0,
+      "t": 23.883366666667012,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 20
+    },
+    {
+      "type": "gain",
+      "wall": 8679.900000000373,
+      "level": 2,
+      "xp": 20,
+      "pending": 0,
+      "t": 25.583366666667096,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 21
+    },
+    {
+      "type": "gain",
+      "wall": 8680,
+      "level": 2,
+      "xp": 21,
+      "pending": 0,
+      "t": 25.61670000000043,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 22
+    },
+    {
+      "type": "gain",
+      "wall": 8680.299999998882,
+      "level": 2,
+      "xp": 22,
+      "pending": 0,
+      "t": 25.783366666667106,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 23
+    },
+    {
+      "type": "gain",
+      "wall": 13429.900000000373,
+      "level": 2,
+      "xp": 23,
+      "pending": 0,
+      "t": 32.916700000000695,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 24
+    },
+    {
+      "type": "gain",
+      "wall": 14831.900000000373,
+      "level": 2,
+      "xp": 24,
+      "pending": 0,
+      "t": 33.9833666666673,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 25
+    },
+    {
+      "type": "gain",
+      "wall": 15339.699999999255,
+      "level": 2,
+      "xp": 25,
+      "pending": 0,
+      "t": 34.41670000000061,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 26
+    },
+    {
+      "type": "gain",
+      "wall": 15870.799999998882,
+      "level": 2,
+      "xp": 26,
+      "pending": 0,
+      "t": 34.81670000000059,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 27
+    },
+    {
+      "type": "gain",
+      "wall": 16153.400000000373,
+      "level": 2,
+      "xp": 27,
+      "pending": 0,
+      "t": 35.05003333333391,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 28
+    },
+    {
+      "type": "gain",
+      "wall": 17141.599999999627,
+      "level": 2,
+      "xp": 28,
+      "pending": 0,
+      "t": 35.7833666666672,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 29
+    },
+    {
+      "type": "gain",
+      "wall": 17141.599999999627,
+      "level": 2,
+      "xp": 29,
+      "pending": 0,
+      "t": 35.7833666666672,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 30
+    },
+    {
+      "type": "gain",
+      "wall": 17914.099999999627,
+      "level": 2,
+      "xp": 30,
+      "pending": 0,
+      "t": 36.383366666667165,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 31
+    },
+    {
+      "type": "gain",
+      "wall": 22660.299999998882,
+      "level": 2,
+      "xp": 31,
+      "pending": 0,
+      "t": 40.01670000000029,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 32
+    },
+    {
+      "type": "gain",
+      "wall": 24208.299999998882,
+      "level": 2,
+      "xp": 32,
+      "pending": 0,
+      "t": 41.250033333333555,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 33
+    },
+    {
+      "type": "gain",
+      "wall": 24758.199999999255,
+      "level": 2,
+      "xp": 33,
+      "pending": 0,
+      "t": 41.6167000000002,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 34
+    },
+    {
+      "type": "gain",
+      "wall": 25482.199999999255,
+      "level": 2,
+      "xp": 34,
+      "pending": 0,
+      "t": 42.11670000000017,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 35
+    },
+    {
+      "type": "gain",
+      "wall": 26669.599999999627,
+      "level": 2,
+      "xp": 35,
+      "pending": 0,
+      "t": 42.91670000000013,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 36
+    },
+    {
+      "type": "gain",
+      "wall": 27871.900000000373,
+      "level": 2,
+      "xp": 36,
+      "pending": 0,
+      "t": 43.71670000000008,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 37
+    },
+    {
+      "type": "gain",
+      "wall": 27994.299999998882,
+      "level": 2,
+      "xp": 37,
+      "pending": 0,
+      "t": 43.816700000000075,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 38
+    },
+    {
+      "type": "gain",
+      "wall": 28561.699999999255,
+      "level": 2,
+      "xp": 38,
+      "pending": 0,
+      "t": 44.21670000000005,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 39
+    },
+    {
+      "type": "gain",
+      "wall": 29817.799999998882,
+      "level": 2,
+      "xp": 39,
+      "pending": 0,
+      "t": 45.216699999999996,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 40
+    },
+    {
+      "type": "gain",
+      "wall": 33603.699999999255,
+      "level": 2,
+      "xp": 40,
+      "pending": 0,
+      "t": 48.01669999999984,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 41
+    },
+    {
+      "type": "gain",
+      "wall": 33603.699999999255,
+      "level": 2,
+      "xp": 41,
+      "pending": 0,
+      "t": 48.01669999999984,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 42
+    },
+    {
+      "type": "gain",
+      "wall": 33767.199999999255,
+      "level": 2,
+      "xp": 42,
+      "pending": 0,
+      "t": 48.15003333333316,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 43
+    },
+    {
+      "type": "gain",
+      "wall": 33948,
+      "level": 2,
+      "xp": 43,
+      "pending": 0,
+      "t": 48.28336666666649,
+      "amount": 1,
+      "afterLevel": 2,
+      "afterXp": 44
+    },
+    {
+      "type": "gain",
+      "wall": 34173.199999999255,
+      "level": 2,
+      "xp": 44,
+      "pending": 2,
+      "t": 48.38336666666648,
+      "amount": 3,
+      "afterLevel": 3,
+      "afterXp": 0
+    }
+  ],
+  "errors": [],
+  "status": "completed",
+  "wallEndedAt": "2026-12-16T11:11:00Z",
+  "video": "videos/run-01.webm"
+}

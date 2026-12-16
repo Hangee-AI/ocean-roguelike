@@ -160,8 +160,12 @@ export class LevelUp {
 
   // reroll：{free, ad, used} 由 game 维护（每局 1 次免费，之后看广告）
   // weapons：当前武器等级表，用于显示「武器 Lv2 + 被动 Lv1 → 进化」的进度
-  open(choices, playerId = null, reroll = null, weapons = null, hint = null) {
+  open(choices, playerId = null, reroll = null, weapons = null, hint = null, meta = null) {
     this.active = true;
+    // B1-2：6 秒补给是独立的「开局补给·三选一」，不冒充第一次成长/首升级。
+    this.kind = (meta && meta.kind) || 'level';
+    this.eyebrow = (meta && meta.eyebrow) || null;
+    this.title = (meta && meta.title) || null;
     this.choices = choices;
     this.playerId = playerId;
     this.weapons = weapons;
@@ -696,10 +700,10 @@ export class LevelUp {
     const chipY = subBase + (this._compact ? 10 : 14);
 
     // 标题块固定在卡片上方：卡片起点 = 标题块底部 + 间距，副标题不会被压住
-    fillText(ctx, 'T I D E   G A T E', w / 2, hd.y + (this._compact ? 9 : 10), {
+    fillText(ctx, this.eyebrow || 'T I D E   G A T E', w / 2, hd.y + (this._compact ? 9 : 10), {
       size: TYPE.tiny, weight: 'bold', color: T.accentA(0.66), align: 'center',
     });
-    fillText(ctx, this.playerId === null ? '潮 流 闸 口' : `P${this.playerId + 1} · 潮 流 闸 口`, w / 2, titleBase, {
+    fillText(ctx, this.title || (this.playerId === null ? '潮 流 闸 口' : `P${this.playerId + 1} · 潮 流 闸 口`), w / 2, titleBase, {
       size: TYPE.title, weight: 'bold', color: T.ink, align: 'center',
     });
     // 槽位满后卡池只剩升级/另一类新卡/补给（game._openChoices 里过滤），
