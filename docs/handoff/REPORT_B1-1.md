@@ -7,7 +7,7 @@
 | 任务号 | B1-1（第 1 阶小帆船可辨性重做） |
 | 分支 | `deliver/B1-1` |
 | 基线 | `main` @ `28244a0`（干净 clone） |
-| 本次提交 | 见文末「提交信息」；报告内 SHA 以 `git rev-parse HEAD` 为准 |
+| 本次提交 | `e5fd10c8a01a6169d52e9959bab43609cb71759d`（短 `e5fd10c`） |
 | 改动文件 | `js/ship.js`、`js/menu.js`、`docs/handoff/REPORT_B1-1.md`、`docs/screenshots/B1-1/**` |
 | 未改 | `js/config.js`、`tools/regress/run.py`、`project.config.json`、`docs/` 下既有文档 |
 
@@ -186,4 +186,4 @@ Playwright `channel=chrome`，1280×720：
 
 - Branch: `deliver/B1-1`
 - Base: `28244a0`
-- Commit: 待提交后回填（见 `git log -1 --oneline deliver/B1-1`）
+- Commit: `e5fd10c8a01a6169d52e9959bab43609cb71759d`（短 `e5fd10c`）
