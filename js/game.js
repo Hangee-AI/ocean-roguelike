@@ -1202,6 +1202,8 @@ export class Game {
   // 开局鱼群：复用现有鱼对象（不增加总数），放在出生点两侧（船初始舷炮方向）与
   // 朝向地图中心的两簇开阔水面，让 0–30 秒始终有可打目标、3 秒镜头内能看见鱼群
   // （A2「前 90 秒重做」；不改鱼种数值、不改总刷新数）。
+  // P18-B6R 难度校准：开局鱼群 12→8（去掉每舷 165px 的第二条），保留四弹道 130px 各 1 条
+  // 与前方两簇各 2 条，仍覆盖首轮舷炮与 0–30s 目标，但不给前 90s 额外送击杀/经验。
   _seedOpeningPack() {
     const fs = this.fishSchool, p = this.players && this.players[0], map = this.mapGen && this.mapGen.map;
     if (!fs || !fs.fishes || !fs.fishes.length || !p || !p.ship || !map) return;
@@ -1216,15 +1218,11 @@ export class Game {
     const base = Math.atan2(by, bx);
     const shotSpread = (CONFIG.weapons && CONFIG.weapons.broadside && CONFIG.weapons.broadside.spread) || 0.2;
     const packs = [
-      // 四发首轮舷炮的弹道附近各放 2 条鱼（130/165px，前后错开；保证开场 1 秒内有目标与命中）
+      // 四发首轮舷炮的弹道附近各 1 条鱼（130px；保证开场 1 秒内有目标与命中）
       { a: side - shotSpread, d: 130, n: 1 },
-      { a: side - shotSpread, d: 165, n: 1 },
       { a: side + shotSpread, d: 130, n: 1 },
-      { a: side + shotSpread, d: 165, n: 1 },
       { a: side + Math.PI - shotSpread, d: 130, n: 1 },
-      { a: side + Math.PI - shotSpread, d: 165, n: 1 },
       { a: side + Math.PI + shotSpread, d: 130, n: 1 },
-      { a: side + Math.PI + shotSpread, d: 165, n: 1 },
       // 另两簇放在前方中距离，形成可持续打法的小鱼群（3 秒镜头内可见）
       { a: base - 0.65, d: 200, n: 2 },
       { a: base + 0.65, d: 210, n: 2 },
@@ -1293,7 +1291,7 @@ export class Game {
       this._tideMods ? this._tideMods.fauna : null);
     this.shark = new Shark(this.mapGen.map, mulberry32(hashSeed(this.seed + '::shark')));
     this.seaLife = new SeaLife(this.mapGen.map, mulberry32(hashSeed(this.seed + '::sealife')), this.seabed);
-    // P18-A2 开局鱼群：把前 12 条鱼布在出生点两侧舷炮弹道与前方开阔水面，
+    // P18-A2 开局鱼群：把前 8 条鱼（B6R 由 12 回收到 8）布在出生点两侧舷炮弹道与前方开阔水面，
     // 保证 3 秒内镜头里有鱼群、前 30 秒不断目标；不新增怪物数量、不改鱼种数值。
     this._seedOpeningPack();
     const target = this.mode.cameraTarget(this);
