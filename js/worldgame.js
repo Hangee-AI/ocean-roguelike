@@ -218,6 +218,8 @@ export class WorldGame extends LonglineGame {
   _startRunNow() {
     super._startRunNow();
     this._perkPend = this._worldPerks.length ? 0.2 : 0;
+    // 有图纸横幅时把船型规则横幅往后错开，避免同帧覆盖
+    if (this._perkPend > 0 && this._shipRuleBanner) this._shipRuleBanner.at = 5.4;
   }
 
   _showPerkBanner() {
@@ -234,7 +236,7 @@ export class WorldGame extends LonglineGame {
   }
 
   // 图纸效果：只读取世界档，不改 config 平衡值；同一图纸每局生效一次。
-  // 效果类型：武器 / 船型改造（航速·转向） / 被动强化（船体上限）。
+  // 非船型蓝图（武器/被动）在世界启航时全局生效；船型蓝图只跟"设为在用"的船走本船规则。
   _applyWorldPerks() {
     const p = this.players && this.players[0];
     if (!p || !p.weapons || !this.worldSave) return;
@@ -243,7 +245,9 @@ export class WorldGame extends LonglineGame {
     for (const id of ids) {
       const region = regionForBlueprint(id);
       const bp = region && region.blueprint;
-      const perk = bp && bp.perk;
+      // 船型蓝图只在"船型页设为在用"时由本船规则生效，解锁后不做全局增益。
+      if (!bp || bp.kind === 'ship') continue;
+      const perk = bp.perk;
       if (!perk) continue;
       let label = '';
       if (perk.weapon && p.weapons[perk.weapon] !== undefined) {
@@ -327,8 +331,11 @@ export class WorldGame extends LonglineGame {
   _makeWinStep(res, regionId) {
     const info = REGIONS[regionId];
     const lines = [];
+    const shipBp = !!(res.unlocked && res.unlocked.kind === 'ship');
     if (res.unlocked) {
-      lines.push(`${res.unlocked.name}：${res.unlocked.short || res.unlocked.effect}，下次启航自动生效`);
+      lines.push(shipBp
+        ? `${res.unlocked.name}：${res.unlocked.short || res.unlocked.effect}，已解锁 · 在船型页设为在用`
+        : `${res.unlocked.name}：${res.unlocked.short || res.unlocked.effect}，下次启航自动生效`);
     }
     if (res.nextRegion && res.located) {
       lines.push(`${REGIONS[res.nextRegion].name}的雾散开一角，海图上已点亮`);
@@ -344,7 +351,9 @@ export class WorldGame extends LonglineGame {
       : res.ending ? '下一步 · 航线收束，自由探索' : '下一步 · 回海图选下一片海';
     // 卡片正文只留“图纸怎么用 + 哪片海亮了”，完整清单仍在 lines 里供其他入口使用
     let short = '';
-    if (res.unlocked) short = `${res.unlocked.name}：${res.unlocked.short || '下次启航生效'}`;
+    if (res.unlocked) short = shipBp
+      ? `${res.unlocked.name}：已解锁 · 船型页设为在用`
+      : `${res.unlocked.name}：${res.unlocked.short || '下次启航生效'}`;
     if (res.nextRegion && res.located) {
       short += `${short ? ' · ' : ''}${REGIONS[res.nextRegion].name}已点亮`;
     }
@@ -382,7 +391,9 @@ export class WorldGame extends LonglineGame {
   _unlockNotice(res) {
     const parts = [];
     if (res.unlocked) {
-      parts.push(`${res.unlocked.name}：${res.unlocked.short || '已解锁'}`);
+      parts.push(res.unlocked.kind === 'ship'
+        ? `${res.unlocked.name}：已解锁 · 船型页设为在用`
+        : `${res.unlocked.name}：${res.unlocked.short || '已解锁'}`);
     }
     if (res.nextRegion && res.located) {
       parts.push(`${REGIONS[res.nextRegion].name}已点亮`);

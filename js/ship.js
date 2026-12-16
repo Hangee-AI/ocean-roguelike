@@ -43,7 +43,11 @@ export class Ship {
     this.stageScale = g ? g.stages[0].scale : 1;
     this.stageFlash = 0;        // 升阶瞬间的船体局部亮起（纯表现）
     this.skinId = 0;            // 船坞「船体涂装」解锁的外观形态
-    this.shipType = 'sail';     // 船型：帆船 / 撞角船 / 灯船（外观差异）
+    this.shipType = 'sail';     // 外观分支：sail / ram / lantern（蓝图船沿用既有外观分支）
+    this.shipId = 'sail';       // 船型 id（sail / ram / lantern / ship_icebreaker / ship_fisher）
+    this.artHullId = 'shipMainHull';
+    this.shipRule = '';         // 规则级差异 id（见 js/shipRules.js）
+    this.ruleCfg = {};
     this.metaSpeed = 0;         // 船坞「改良风帆」加成（叠加在局内风帆之上）
     this.attrSpeed = 0;         // 基础属性卡：航速（叠加倍率）
     this.attrTurn = 0;          // 基础属性卡：转向（叠加倍率）
@@ -348,8 +352,8 @@ export class Ship {
     // 分层渲染（路线图 P1「分层船」）：三船型各自一套船体贴图——
     // 船壳/甲板/炮门/艉楼用 Meowa 成品贴图（更清晰的剪影与明暗），
     // 帆、索具、桅顶旗、撞角、尾灯仍走矢量层叠加，保留受风/横摇动效。
-    const artHullId = this.shipType === 'ram' ? 'shipRamHull'
-      : this.shipType === 'lantern' ? 'shipLanternHull' : 'shipMainHull';
+    const artHullId = this.artHullId || (this.shipType === 'ram' ? 'shipRamHull'
+      : this.shipType === 'lantern' ? 'shipLanternHull' : 'shipMainHull');
     const artHullSrc = this.artShip !== false && images ? images.get(artHullId) : null;
     const AH = artHullSrc ? L * 1.18 : L;
     const AW = artHullSrc

@@ -241,11 +241,12 @@ export class Menu {
       { id: 'solo', name: '单人清图', desc: '活过 3 分钟，带回构筑', locked: false, mapEntry: true },
       { id: 'coop', name: '同屏双人', desc: '两船一屏，缆绳相牵', locked: false, difficulty: '合作', cover: 'coverCoop' },
     ];
-    this.ships = [
-      { id: 'sail', name: '帆船', desc: '均衡 · 舷侧火炮', locked: false, art: 'shipMainHull' },
-      { id: 'ram', name: '撞角船', desc: '冲撞流 · 冲角起步', locked: false, art: 'shipRamHull' },
-      { id: 'lantern', name: '灯船', desc: '灯诱流 · 灯笼起步', locked: false, art: 'shipLanternHull' },
-    ];
+    // 船型单一来源：CONFIG.ships（3 基础船 + 2 蓝图船）；解锁状态在船型查看层按世界档实时判定。
+    this.ships = CONFIG.ships.map((s) => ({
+      id: s.id, name: s.name, desc: s.desc, feature: s.feature || s.desc,
+      locked: false, art: s.art || 'shipMainHull', mark: s.mark || s.id,
+      blueprint: s.blueprint || null,
+    }));
     this.buttons = [];
     // 材质离屏缓存：舷窗玻璃面板按尺寸预烘焙，逐帧只 drawImage；最多留 4 张
     this._matCache = new Map();
@@ -2404,6 +2405,7 @@ export class Menu {
       if (!this._worldSave) this._worldSave = new WorldSave();
       this._worldSave.reload();
     } catch (e) { /* 世界存档不可用：蓝图船按未解锁展示 */ }
+    this._normalizeShip();
     this._shipRosterCache = this._buildShipRoster();
     this.shipFocus = Math.max(0, Math.min(this._shipRosterCache.length - 1, this.selectedShip));
     this.shipStageView = this._shipStage();
@@ -2423,32 +2425,53 @@ export class Menu {
   }
 
   _buildShipRoster() {
-    const roster = this.ships.map((s) => {
+    return this.ships.map((s) => {
       const def = CONFIG.ships.find((x) => x.id === s.id) || {};
       const kit = def.kit || {};
       const kitNames = Object.keys(kit).map((k) => (CONFIG.weapons[k] && CONFIG.weapons[k].name) || '').filter(Boolean);
+      const bpId = def.blueprint || s.blueprint || null;
+      let owned = true;
+      let unlock = '';
+      if (bpId) {
+        const region = regionForBlueprint(bpId);
+        owned = false;
+        try {
+          owned = !!(this._worldSave && this._worldSave.hasBlueprint && this._worldSave.hasBlueprint(bpId));
+        } catch (e) { owned = false; }
+        unlock = region ? `首通「${region.name}」` : '大世界图纸';
+      }
       return {
-        id: s.id, name: s.name, art: s.art, desc: s.desc,
-        kit, kitNames, perk: null, owned: true, selectable: true,
+        id: s.id, name: s.name, art: s.art || 'shipMainHull', mark: s.mark || s.id,
+        desc: def.desc || s.desc || '',
+        kit, kitNames, perk: null,
+        owned, selectable: owned,
         tint: '#b9c9c2',
-        feature: s.desc, unlock: '',
+        feature: def.feature || s.feature || def.desc || s.desc || '',
+        unlock,
+        blueprint: bpId,
       };
     });
-    const addBlueprintShip = (id, name, art, tint) => {
-      const region = regionForBlueprint(id);
-      const bp = region && region.blueprint;
-      let owned = false;
-      try { owned = !!(this._worldSave && this._worldSave.hasBlueprint && this._worldSave.hasBlueprint(id)); } catch (e) { owned = false; }
-      roster.push({
-        id, name, art, desc: bp ? bp.effect : '', kit: {}, kitNames: [], perk: bp ? bp.perk : null,
-        owned, selectable: false, tint,
-        feature: bp ? (bp.short || bp.effect) : '',
-        unlock: region ? `首通「${region.name}」` : '大世界图纸',
-      });
-    };
-    addBlueprintShip('ship_icebreaker', '破冰号', 'shipRamHull', '#b9c9c2');
-    addBlueprintShip('ship_fisher', '渔火号', 'shipLanternHull', '#b9c9c2');
-    return roster;
+  }
+
+  _shipDefOwned(s) {
+    const bpId = s && (s.blueprint || (CONFIG.ships.find((x) => x.id === s.id) || {}).blueprint);
+    if (!bpId) return true;
+    try {
+      if (!this._worldSave) this._worldSave = new WorldSave();
+      this._worldSave.reload();
+      return !!(this._worldSave.hasBlueprint && this._worldSave.hasBlueprint(bpId));
+    } catch (e) { return false; }
+  }
+
+  // 当前在用船型：蓝图船未解锁/旧档缺失时回落到基础船，避免"看得到选不了/选了不生效"。
+  _normalizeShip() {
+    const s = this.ships[this.selectedShip];
+    if (!s || !this._shipDefOwned(s)) this.selectedShip = 0;
+  }
+
+  currentShipId() {
+    this._normalizeShip();
+    return (this.ships[this.selectedShip] || {}).id || 'sail';
   }
 
   _shipInUse(ship) {
@@ -2503,7 +2526,11 @@ export class Menu {
 
   _shipUseFocused() {
     const ship = this._shipRoster()[this.shipFocus];
-    if (!ship || !ship.owned || !ship.selectable) return;
+    if (!ship) return;
+    if (!ship.owned || !ship.selectable) {
+      this._shipMsg = `未解锁 · ${ship.unlock || '先取得图纸'}`;
+      return;
+    }
     const idx = this.ships.findIndex((s) => s.id === ship.id);
     if (idx >= 0) {
       this.selectedShip = idx;
@@ -2561,11 +2588,13 @@ export class Menu {
     _snapText(ctx, '船型', p.x + pad, p.y + (portrait ? 62 : this._shipShort ? 54 : 72));
     ctx.fillStyle = T.dim;
     ctx.font = `${portrait ? 11 : 12}px ${T.font}`;
+    const coopNote = (this._modeItem() || {}).id === 'coop';
+    const shipSub = coopNote ? '同屏双人 · 两船同型' : '逐阶看构件；蓝图船解锁后可设为在用';
     if (this._shipShort) {
       // 矮横屏：说明文字挪到标题右侧，不占纵向空间
-      _snapText(ctx, '逐阶看构件 · 未解锁只露剪影', p.x + pad + 96, p.y + 52, p.w - pad * 2 - 140);
+      _snapText(ctx, shipSub, p.x + pad + 96, p.y + 52, p.w - pad * 2 - 140);
     } else {
-      _snapText(ctx, '逐阶看构件；未解锁只露剪影', p.x + pad, p.y + (portrait ? 80 : 94), p.w - pad * 2 - 50);
+      _snapText(ctx, shipSub, p.x + pad, p.y + (portrait ? 80 : 94), p.w - pad * 2 - 50);
     }
 
     roster.forEach((s, i) => this._renderShipRosterCard(ctx, this._shipRosterRects[i], s, i, curStage));
@@ -2737,8 +2766,9 @@ export class Menu {
     ctx.font = `${narrow ? 10 : portrait ? 10 : 11}px ${T.font}`;
     if (narrow) {
       ctx.textAlign = 'left';
-      _snapText(ctx, ship.feature || '—', box.x + pad, y + 14, box.w - pad * 2);
-      y += 30;
+      const fls = this._wrap(ctx, ship.feature || '—', box.w - pad * 2, 2);
+      fls.forEach((ln, i) => _snapText(ctx, ln, box.x + pad, y + 14 + i * 13, box.w - pad * 2));
+      y += 14 + Math.max(1, fls.length) * 13 + 16;
     } else {
       _snapText(ctx, ship.feature || '—', box.x + box.w * 0.28, y, box.x + box.w - pad - box.x - box.w * 0.28);
       y += portrait ? 18 : 22;
@@ -2816,7 +2846,7 @@ export class Menu {
     if (!r) return;
     const inUse = this._shipInUse(ship);
     const disabled = !ship.owned || !ship.selectable || inUse;
-    const label = !ship.owned ? '未解锁' : !ship.selectable ? '大世界图纸生效' : inUse ? '在用' : '设为在用';
+    const label = !ship.owned ? '未解锁' : inUse ? '在用' : '设为在用';
     this._card(ctx, r.x, r.y, r.w, r.h, { active: !disabled, r: 10 });
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -2911,7 +2941,7 @@ export class Menu {
     if (!r) return;
     const { x, y, w, h } = r;
     const cx = x + w / 2;
-    const id = ship && ship.id;
+    const id = ship && (ship.mark || ship.id);
     const st = Math.max(1, Math.min(3, stage | 0));
     ctx.save();
     ctx.lineCap = 'round';
