@@ -213,7 +213,8 @@ if (opt('--stage')) {
     copyFileSync(join(rootDir, f.rel), to);
   }
   if (has('--with-preview')) copyFileSync(join(rootDir, 'preview.html'), join(dest, 'preview.html'));
-  writeFileSync(join(dest, '__pack-manifest.json'), JSON.stringify({
+  // 审计清单写在 stage 目录之外，保证 stage 内只有真实发布文件（+可选测试垫片 preview.html）
+  writeFileSync(`${dest}.manifest.json`, JSON.stringify({
     schema: 'p18-d3-pack-stage-v1',
     source: rootDir,
     main: { count: mainFiles.length, bytes: main.bytes },
@@ -221,7 +222,7 @@ if (opt('--stage')) {
     files: allPacked.map((f) => f.rel),
     withPreview: has('--with-preview'),
   }, null, 2));
-  console.log(`staged ${allPacked.length} files → ${dest}${has('--with-preview') ? ' (+preview.html 测试垫片)' : ''}`);
+  console.log(`staged ${allPacked.length} files → ${dest}${has('--with-preview') ? ' (+preview.html 测试垫片)' : ''}；清单 ${dest}.manifest.json`);
 }
 
 if (has('--list')) {
