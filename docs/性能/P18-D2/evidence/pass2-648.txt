@@ -1,0 +1,10 @@
+[sim] version=p18-d2-sim-1 tasks=648 seeds=81 archs=4 arms=['items', 'noitems'] workers=4
+[sim] base=http://127.0.0.1:33103
+[sim] worker 1/4 完成 162 局 / 187.18s / /opt/google/chrome/chrome
+[sim] worker 2/4 完成 162 局 / 190.62s / /opt/google/chrome/chrome
+[sim] worker 3/4 完成 162 局 / 189.9s / /opt/google/chrome/chrome
+[sim] worker 4/4 完成 162 局 / 187.69s / /opt/google/chrome/chrome
+[sim] 写入 /tmp/pass2-results-648.json / /tmp/pass2-summary-648.json · 194.3s
+{"totalRuns": 648, "errors": 0, "dependencyGapPp": 22.2, "uniqueCoreBuildsAll": 39}
+[sim] items: n=324 win=91.0% archRange=7.4pp firstLv=35.82s firstEvo=90.61s panels/lv=2.0 picks/lv=2.0 builds=34
+[sim] noitems: n=324 win=68.8% archRange=21.0pp firstLv=43.12s firstEvo=90.03s panels/lv=2.0 picks/lv=2.0 builds=34

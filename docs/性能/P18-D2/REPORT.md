@@ -64,6 +64,8 @@
 | 平均等级 / 平均时长 | 未入库 | 9.03 / 174.66s（有道具）；8.52 / 162.63s（无道具） | — |
 | 错误数 | — | **0** | 648/648 完成 |
 
+> pass-2 干净副本复跑（§7）：有道具 **91.0%**、无道具 **68.8%**、依赖差 **22.2pp**；非裂谷四张图 592/592 局逐局与基线完全一致，裂谷图 53/56 局有差异（定位到 `js/mapbiome.js:1106-1107` 落石用 `Math.random()` 的逻辑 RNG 泄漏，见 §6.7）。
+
 > 本批使用新写的无头 bot（与 `_sim_harness.html` 同思路：真实 `Game.update`、自动走位/选卡/道具/大招；按 `EVOLUTIONS` 派生搭档），绝对胜率与文档历史值不可逐点对比；同机同口径的前后对比请用 `compare648.py`。
 
 ### 3.3 死亡 Top5（按失败局计数）
@@ -103,6 +105,8 @@
 | P18 门禁 | `python3 tools/p18_gate.py --out ...` | **PASS 16 / FAIL 0 / BLOCKED 6** | `evidence/p18-gate-head.txt` + `p18-gate-head.json` |
 | 648 基线 | `python3 tools/sim/run_sim.py ...` | **648/648，0 错误** | `results-base-648.json` / `summary-base-648.json` / `REPORT-648-base.md` |
 
+> `tools/regress/run.py` 未改动，完整回归项数保持 **327/0**；P18 新内容用例独立放在 `tools/p18_gate.py`（22 个，含 6 个依赖 BLOCKED），这样既不改动既有回归基线，也不会让 A1/E4/E3/B3/B1-6 未合入的依赖把既有完整回归染红。
+
 ## 4. 复跑命令
 
 ```bash
@@ -137,6 +141,8 @@ python3 tools/sim/compare648.py --before docs/性能/P18-D2/summary-<before>.jso
 - `docs/性能/P18-D2/results-base-648.json`（每局原始数据）
 - `docs/性能/P18-D2/summary-base-648.json`（汇总）
 - `docs/性能/P18-D2/REPORT-648-base.md`（可读报告）
+- `docs/性能/P18-D2/summary-pass2-648.json` + `COMPARE-pass2-vs-base.md`（pass-2 两批对比）
+- `docs/性能/P18-D2/evidence/pass2-*.txt` / `pass2-p18-gate.json` / `pass2-648.txt` / `pass2-regress.txt`
 - `docs/性能/P18-D2/运行手册.md`
 
 ## 6. 残留待拍板 / 缺陷 / 依赖（不改游戏逻辑，只记录）
@@ -147,11 +153,39 @@ python3 tools/sim/compare648.py --before docs/性能/P18-D2/summary-<before>.jso
 4. **基线偏易与流派差**：无道具 68.8% 高于 B 区间 59–63（既有偏易，非本轮引入）；无道具流派极差 17.3pp >15（newgear 高、control 低）。交数值线，本轮不动。
 5. **check:pack 既有 FAIL**：`.gitignore` 被算入发布包（256 文件 / 3.16MB；卡面约 257 / 3.18MB），属于 P17 基线；根因在 `project.config.json` 缺 `.gitignore` 忽略或 package-check 白名单，未在本轮 D2 范围改。
 6. **软件渲染环境回归耗时**：本机无硬件 GPU，monkey 段真实 rAF 渲染慢，完整 `test:regress` 实测耗时见 §7；不影响结果 327/0。
+7. **裂谷落石随机源泄漏（本次 pass-2 发现）**：`js/mapbiome.js:1106-1107` 在 `updateTrenchBiome` 生成落石角度/半径时使用 `Math.random()` 而非 `game.eventRand` / `lrand()`；落石会命中船体并影响走位，导致同机、同种子、同口径两批 648 中，非裂谷四张图 **592/592 局完全一致**、裂谷图 **53/56 局结果漂移**（整批 items 91.4→91.0、noitems 68.8→68.8、gap 22.6→22.2，属裂谷单图噪声）。交主线开发修为种子随机；D2 未改游戏逻辑，仅记录并把两批数据都留档。
 
-## 7. pass-2（干净环境复跑）
+## 7. pass-2（干净环境从零复跑）
 
-（待执行后回填：改了什么 / 还差什么 / 数据与结果）
+**环境**：`git clone --branch deliver/P18-D2 --single-branch /workspace/repo /tmp/ocean-p18-d2-pass2`，干净工作树，commit `46020a0`（无本机 `..\_sim`、无临时脚本、无缓存）；按 `运行手册.md` 从零执行。
+
+**结果**：
+
+| 门禁 | pass-2 结果 | 证据 |
+| --- | --- | --- |
+| `build-gate --skip-sim` | **PASS · 104 文件 / 239 import** | `evidence/pass2-build-gate.txt` |
+| `check:text` | **PASS · 33/0** | `evidence/pass2-check-text.txt` |
+| `test:server` | **PASS**（Node test 全过） | 本次 shell 输出 |
+| `p18_gate.py` | **PASS 16 / FAIL 0 / BLOCKED 6**（与主工作区一致） | `evidence/pass2-p18-gate.txt` / `.json` |
+| 648 全量 | **648/648，0 错误，3m15s**；items **91.0%**（295/324）、noitems **68.8%**（223/324）、gap **22.2pp** | `evidence/pass2-648.txt` / `summary-pass2-648.json` / `COMPARE-pass2-vs-base.md` |
+| `test:regress` 完整档 | **PASS · 327 项 / 0 失败** | `evidence/pass2-regress.txt` |
+
+**pass-2 改了什么**：
+
+1. 工具脚本 0 阻断：干净 clone 直接按文档跑通 `build-gate` / `check:text` / `p18_gate` / `648` / `test:regress`，无需修脚本（浏览器路径解析、manifest 指纹、包体隔离、服务静默均在干净环境成立）。
+2. 数据对账定位到游戏内随机源泄漏：两批 648（同 manifest `9579…`、同浏览器/平台/口径）差异只在裂谷图（53/56 局漂移），其余四图 592/592 局逐局一致；定位 `js/mapbiome.js:1106-1107` 落石用 `Math.random()`。已在 `运行手册.md` 的「可复现」口径与 REPORT §6.7 记录，未改 `js/**`。
+3. 文档补记：新增 pass-2 证据、`COMPARE-pass2-vs-base.md`，并在 REPORT/运行手册写清两批数据（91.4/68.8/22.6 vs 91.0/68.8/22.2）与差异归因；补充「既有 `test:regress` 327/0；P18 新用例独立门禁」的口径说明。
+4. 两批实测耗时：本环境（软件渲染 SwiftShader）648 全量约 3m15s–4m10s；完整 `test:regress` 约 10min（其中 monkey 真实 rAF 段约 8.5min）。
+
+**还差什么**：
+
+- 依赖分支未合入：A1 / E4 / E3 / B3 / B1-6（6 个 BLOCKED 用例；合并后跑 `python3 tools/p18_gate.py --strict` 收口）。
+- 上述裂谷 `Math.random()` 逻辑随机源缺陷、无 WebGL 兜底、死亡归因文案缺口、`check:pack` `.gitignore` 基线、无道具偏易/流派差，均交对应主线处理。
+- 本轮无游戏 UI/玩法改动，未新增录屏；648 为无头玩法层数据，录制类验收仍按原发布流程（真机/模拟器）另行完成。
 
 ## 8. 交付与证据（bundle / push）
 
-（待回填）
+- 分支：`deliver/P18-D2`；push 结果与共享目录 bundle 路径见交付回执（随最终提交回填/由入口卡记录）。
+- 仓库内证据包：`docs/性能/P18-D2/`（REPORT、运行手册、base/pass2 648 结果与汇总、门禁与回归原始输出、`COMPARE-pass2-vs-base.md`）。
+- 若 push 不可用，按约定把 bundle + REPORT + sha256 + 证据包写到
+  `/trae/shared/agv2_470c4ec83f3ee052e6ac079033d33f92da03013b/P18-D2/`。
