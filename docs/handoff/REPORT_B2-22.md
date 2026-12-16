@@ -142,19 +142,19 @@ node docs/handoff/B2/W3-B2-22/artifacts/pack-size.mjs
 git show origin/deliver/B1-5:tools/b15_perf_probe.py > tools/b15_perf_probe.py
 python3 -m http.server 8765 --bind 127.0.0.1 &
 python tools/b15_perf_probe.py --rounds 2 --cpu-throttle 4 --viewport 960x540 \
-  --executable /opt/google/chrome/chrome --out /tmp/main-cpu4.json        # 基线：js/ 用 main
+  --out docs/handoff/B2/W3-B2-22/artifacts/main-cpu4.json        # 基线：js/ 用 main
 git checkout origin/deliver/B1-5 -- js/game.js js/seabed.js
 python tools/b15_perf_probe.py --rounds 2 --cpu-throttle 4 --viewport 960x540 \
-  --executable /opt/google/chrome/chrome --out /tmp/b15-cpu4.json         # 优化
+  --out docs/handoff/B2/W3-B2-22/artifacts/b15-cpu4.json         # 优化
 git checkout HEAD -- js/game.js js/seabed.js                              # 还原
 
 # 4) 首屏与 60 秒帧时间（真实指针；自动开关区域引子卡）
 python docs/handoff/B2/W3-B2-22/artifacts/b22_boot_fps.py --seconds 60 \
-  --out /tmp/boot-high.json --screenshots /tmp/boot-shots
+  --out docs/handoff/B2/W3-B2-22/artifacts/boot-high.json --screenshots screenshots/high-960x540
 python docs/handoff/B2/W3-B2-22/artifacts/b22_boot_fps.py --seconds 60 --tier low \
-  --out /tmp/boot-low.json
+  --out docs/handoff/B2/W3-B2-22/artifacts/boot-low.json
 python docs/handoff/B2/W3-B2-22/artifacts/b22_boot_fps.py --seconds 60 --viewport 390x844 \
-  --out /tmp/boot-390x844.json
+  --out docs/handoff/B2/W3-B2-22/artifacts/boot-390x844.json
 ```
 
 说明：`b15_perf_probe.py` 从 `deliver/B1-5` 取出后是**未跟踪**文件（`tools/` 不进包），本分支不提交它。

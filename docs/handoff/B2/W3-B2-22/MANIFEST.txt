@@ -3,7 +3,7 @@
 # 路径相对仓库根；sha256 为文件内容哈希
 
 027ab56da45642da39832eb6ffd28229d060e70685eed76bb2dca40ff4e2994a     10181  docs/handoff/B2/W3-B2-22/README.md
-990fa656f3a3dbf515000a0255e6d2d75e9abf8447890eaa1e521ad736695f82     16431  docs/handoff/B2/W3-B2-22/artifacts/b22_boot_fps.py
+99a9f3940503168610f24cfc89fc066e8713c5adc05d597070587c26165c1b49     17557  docs/handoff/B2/W3-B2-22/artifacts/b22_boot_fps.py
 3693cbe4f93efd42524c8c8e49f92e0be28fec38368e603eae2545b1455a0675     38687  docs/handoff/B2/W3-B2-22/artifacts/boot-auto-390x844.json
 bd5ff58c87d3ffc23dd4afa890c2b422c598ad15efc45a652f6fe7aea06d1ccc     38696  docs/handoff/B2/W3-B2-22/artifacts/boot-high-960x540-r2.json
 7d951bdc0ce1f9df60ac4611b28f981cd8155fe09cd66ee7116ef5fd69dbb647     38699  docs/handoff/B2/W3-B2-22/artifacts/boot-high-960x540.json
@@ -45,10 +45,10 @@ e11cbf2fd8631320f66ed4134e22d1965d5c721d114f5e1495dffde864be0b3a    115179  docs
 65c5d1a409c9c0847d6599add57563ccf70daca48904d7b9d698adb11004aec0    569495  docs/handoff/B2/W3-B2-22/screenshots/mid-960x540/30-first-run.png
 ad4f2855f49366c6a64d67ca29c25d0ed303a91f6447afa55214f71fa6f12283    247999  docs/handoff/B2/W3-B2-22/screenshots/mid-960x540/40-after-60s.png
 
-# 本目录 42 个文件（不含本清单）· 合计 4412763 字节
+# 本目录 42 个文件（不含本清单）· 合计 4413889 字节
 
 # 目录外改动
 
 1b8a413f0e89b461802041304013d8ac3f9e6c1e2a9416406258dd6f0c00f877      1735  project.config.json
-232c0be7801d13f9c67b63972bf7700bae19519bfd021fbb68c9dcf43dea5605     13043  docs/handoff/REPORT_B2-22.md
+48ceeefbd67a6f8e3f7b911918a06e3a94b4939d2ffe7f3761d51d162d95d7f6     13124  docs/handoff/REPORT_B2-22.md
 5f413dceb8e351a6bc6c2203c6f6b8e5313e3a5efafb3d336f6b59ebea0bc2c6     33968  docs/handoff/B2/README.md

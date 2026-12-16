@@ -26,6 +26,7 @@ import functools
 import http.server
 import json
 import platform
+import shutil
 import socketserver
 import statistics
 import sys
@@ -34,6 +35,27 @@ import time
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+
+def _is_binary(path: str) -> bool:
+    """Playwright 的 executable_path 必须指向真正的浏览器可执行文件，不能是启动器 shim。"""
+    try:
+        with open(path, "rb") as fh:
+            magic = fh.read(4)
+        return magic in (b"\x7fELF", b"MZ") or magic[:2] == b"\xcf\xfa" or magic[:4] == b"\xca\xfe\xba\xbe"
+    except OSError:
+        return False
+
+
+def resolve_exe(explicit: str) -> str | None:
+    """显式路径 > 常见安装路径 > PATH 里的 google-chrome/chromium > Playwright 自带 Chromium。"""
+    candidates = [explicit, "/opt/google/chrome/chrome", "/usr/bin/google-chrome",
+                  "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser"]
+    candidates += [shutil.which(n) for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")]
+    for path in candidates:
+        if path and Path(path).exists() and _is_binary(path):
+            return path
+    return None
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]  # docs/handoff/B2/W3-B2-22/artifacts → 仓库根
@@ -122,7 +144,7 @@ def main() -> int:
     ap.add_argument("--seed", default="scan0")
     ap.add_argument("--autoclose", action="store_true", help="自动跳过升级三选一，保持世界不停")
     ap.add_argument("--tier", default="", help="强制画质档 low/mid/high（空=按视口自动）")
-    ap.add_argument("--executable", default="/opt/google/chrome/chrome")
+    ap.add_argument("--executable", default="", help="留空则自动查找 Google Chrome / Chromium")
     ap.add_argument("--out", required=True)
     ap.add_argument("--screenshots", default="")
     args = ap.parse_args()
@@ -142,8 +164,11 @@ def main() -> int:
                     "autoclose": args.autoclose, "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True, executable_path=args.executable,
-                                     args=["--no-sandbox", "--enable-unsafe-swiftshader"])
+        exe = resolve_exe(args.executable)
+        launch_kwargs = {"headless": True, "args": ["--no-sandbox", "--enable-unsafe-swiftshader"]}
+        if exe:
+            launch_kwargs["executable_path"] = exe
+        browser = pw.chromium.launch(**launch_kwargs)
         ctx = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=1,
                                   has_touch=True)
         page = ctx.new_page()
@@ -331,7 +356,7 @@ def main() -> int:
         }
         result["errors"] = {"page": window["errors"], "console": console_errors[:10]}
         result["environment"] = {"platform": platform.platform(), "python": sys.version.split()[0],
-                                 "executable": args.executable}
+                                 "executable": exe or "playwright-bundled-chromium"}
         result["wallClockTotalMs"] = round((time.perf_counter() - t_wall0) * 1000, 1)
         browser.close()
 
