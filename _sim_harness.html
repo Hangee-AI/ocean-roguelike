@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
+<link rel="icon" href="data:," />
 <title>ocean-roguelike sim harness (temporary)</title>
 <style>html,body{margin:0;padding:0;background:#0a0f12;overflow:hidden}canvas{display:block}</style>
 </head>
@@ -80,8 +81,9 @@ let lastDx = 0, lastDy = 1;
 const PREF = {
   gunner: ['broadside', 'lightning', 'compass', 'ram', 'keel', 'draught', 'sail'],
   summon: ['dolphin', 'tentacle', 'school', 'whalesong', 'broadside', 'sail'],
-  control: ['whirlpool', 'frost', 'tide', 'beacon', 'broadside', 'sail'],
-  newgear: ['mine', 'ballista', 'beacon', 'whalesong', 'tide', 'draught', 'compass', 'broadside', 'sail'],
+  control: ['whirlpool', 'frost', 'tide', 'beacon', 'trawl', 'broadside', 'sail'],
+  newgear: ['mine', 'ballista', 'beacon', 'whalesong', 'depthcharge', 'whaleoil', 'tide', 'draught', 'compass', 'broadside', 'sail'],
+  lure: ['lantern', 'net', 'whaleoil', 'sail', 'ram', 'broadside'],
 };
 
 // 属性点分配（仅用于对照）：默认不分配，验证"零分配玩家胜率不掉"
@@ -111,13 +113,15 @@ const PAIRS = {
   dolphin: 'school', tentacle: 'school', whalesong: 'school',
   whirlpool: 'tide', frost: 'tide', mine: 'tide',
   charge: 'ram', ballista: 'keel', beacon: 'compass',
+  trawl: 'tide', depthcharge: 'keel', whaleoil: 'net',
 };
 const PASSIVES = new Set(Object.values(PAIRS));
 
 function pickChoice(g, arch) {
   const chs = g.levelup.choices;
   if (!chs || !chs.length) return;
-  const pref = PREF[arch] || [];
+  const TARGET = window.__simPref || null;
+  const pref = TARGET && TARGET.arch ? TARGET.arch : (PREF[arch] || []);
   const p = g.players[0];
   if (!p) return;
   const P = p.weapons || {};
@@ -129,9 +133,29 @@ function pickChoice(g, arch) {
   const repairAt = CONFIG.items.maxCarry > 0 ? 0.32 : 0.55;
   const lowHp = !p.wreck && p.ship.hp < p.ship.maxHp * repairAt;
   const maxOf = (id) => (W[id] && W[id].maxLevel) || 3;
+  // P18-A4：分支进化定向验证用；window.__branchPref = 'ballista,mine,whalesong' 时优先选分支卡
+  const branchPref = String(window.__branchPref || '').split(',').map((s) => s.trim()).filter(Boolean);
   const scoreOf = (c) => {
-    if (c.evolve) return 1e6;
+    if (c.evolve) {
+      if (TARGET && TARGET.evo && c.title && c.title.includes(TARGET.evo)) return 3e6;
+      if (TARGET) return 10;
+      if (c.branch && branchPref.includes(c.kind)) return 2e6;
+      if (c.branch && window.__noBranch) return 0;
+      return 1e6;
+    }
     const id = c.kind || c.id;
+    // P18-A4：定向验证 18 条进化（window.__simPref = {weapon,passive,evo,arch,needW,needP}）
+    if (TARGET) {
+      const curT = P[id] || 0;
+      if (id === TARGET.weapon) return curT < (TARGET.needW || EVO.weaponLv || 2) ? 2e6 : 1.8e6;
+      if (id === TARGET.passive) return curT < (TARGET.needP || EVO.passiveLv || 1) ? 1.9e6 : 1e5;
+      if (id === 'repair') return lowHp ? 2e5 : 5e3;
+      const needPassive = (P[TARGET.passive] || 0) < (TARGET.needP || EVO.passiveLv || 1);
+      const ownedPass = [...PASSIVES].filter((k) => (P[k] | 0) > 0).length;
+      const ownedAct = Object.keys(P).filter((k) => !PASSIVES.has(k) && (P[k] | 0) > 0).length;
+      if (PASSIVES.has(id) && needPassive && ownedPass >= 2) return -1e6;
+      if (!PASSIVES.has(id) && id !== TARGET.weapon && ownedAct >= 2) return -5e5;
+    }
     if (id === 'repair') return lowHp ? 2e5 : 20;
     const cur = P[id] || 0;
     if (cur >= maxOf(id)) return -1e6; // 已满级：无用卡
@@ -428,7 +452,7 @@ window.__runSim = (opts) => {
   const before = game._evolvedCount(p);
   let firstEvo = null, evoCount = before;
   // M4 AC-WPN-04 抽样：记录本局实际完成进化的武器 id（不只看数量）
-  const EVO_IDS = ['broadside', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge', 'frost', 'mine', 'beacon', 'ballista', 'whalesong', 'tentacle'];
+  const EVO_IDS = ['broadside', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge', 'frost', 'mine', 'beacon', 'ballista', 'whalesong', 'tentacle', 'trawl', 'depthcharge', 'whaleoil'];
   const evolvedIdsNow = () => EVO_IDS.filter((k) => {
     const c = p[k === 'broadside' ? 'cannon' : k];
     return !!(c && c.evolved);
@@ -626,7 +650,7 @@ window.__runSim = (opts) => {
     return {
       win: false, time: game.director ? +game.director.time.toFixed(1) : 0,
       level: game.director ? game.director.level : 0, kills: game.director ? game.director.totalKills : 0,
-      evolved: evoCount, hp: Math.round(p.ship.hp), weapons: { ...p.weapons }, evolvedIds: evolvedIdsNow(),
+      evolved: evoCount, hp: Math.round(p.ship.hp), weapons: { ...p.weapons }, evolvedIds: evolvedIdsNow(), evoNames: game._evolveNames(p),
       boss: !!game.bossKilled, cause: (game._pending && game._pending.causeKey) || p.lastCause || null,
       bossType: game.boss ? game.boss.type : null,
       bossHp: game.boss ? Math.round(game.boss.hp) : null,
@@ -654,6 +678,7 @@ window.__runSim = (opts) => {
     hp: Math.round(p.ship.hp),
     weapons: { ...p.weapons },
     evolvedIds: evolvedIdsNow(),
+    evoNames: game._evolveNames(p),
     boss: !!game.bossKilled,
     cause: pend.causeKey || p.lastCause || null,
     bossType: game.boss ? game.boss.type : null,

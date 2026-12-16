@@ -597,6 +597,28 @@ export const CONFIG = {
     evoOilArc: 1.18,         // 喷得更宽
     evoOilDmg: 1.25,         // 喷伤
     evoOilPools: 2,          // 一次铺开两滩油池
+    // P18-A4 三条分支进化（与主进化同门槛、同组互斥，玩家二选一）
+    // 船首弩·猎首重弩：只锁船头前锥内最有价值目标（精英/硬壳/高血），单发重弩命中后钉住
+    evoBallistaHuntDmg: 2.2,     // 单发伤害倍率（放弃扇面齐射，换单点爆发）
+    evoBallistaHuntRange: 1.15,  // 索敌/射程倍率
+    evoBallistaHuntArc: 0.95,    // 船头前锥半角（rad）
+    evoBallistaHuntRoot: 1.4,    // 命中后钉住时长（秒）
+    evoBallistaHuntPierce: 2,    // 重弩可贯穿 2 个目标（不靠扇面也能清掉挡路的前锋）
+    // 水雷·迎潮猎雷：水雷抛到船头前锥最密鱼群处，短引信近炸；不连环/不留油，改为打湿+大击退
+    evoMineCastMin: 90,
+    evoMineCastMax: 310,
+    evoMineCastArc: 1.05,        // 只锁船头前锥
+    evoMineCastArm: 0.12,        // 落点引信（短）
+    evoMineCastRadius: 1.2,
+    evoMineCastDmg: 1.35,
+    evoMineCastWet: 2,
+    evoMineCastKnock: 46,
+    evoMineCastRetry: 0.22,      // 船头没对准时多久后再看
+    // 鲸歌·引潮鲸歌：双波改为内吸聚怪；不再推开/吹灭河豚引信（风险换聚怪）
+    evoWhaleBranchRadius: 1.16,
+    evoWhaleBranchDmg: 1.05,
+    evoWhaleBranchPull: 0.52,    // 每道波把普通鱼收到当前距离的 52%（最低 70px 内圈，不直接拖上船）
+    evoWhaleBranchSlow: 0.9,     // 被内吸波扫到的鱼短暂减速，聚在圈里给后续 AoE 一点窗口
   },
 
   // 鱼群（§5.1 怪海是燃料；原型A稀疏小鱼）

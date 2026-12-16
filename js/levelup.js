@@ -59,10 +59,10 @@ const EVO_CHAIN = {
   charge: { name: '破城冲角', withId: 'ram', withName: '撞角' },
   frost: { name: '深渊寒潮', withId: 'tide', withName: '潮汐共鸣' },
   tentacle: { name: '深渊触须', withId: 'school', withName: '群游本能' },
-  mine: { name: '深渊雷区', withId: 'tide', withName: '潮汐共鸣' },
+  mine: { name: '深渊雷区', branchName: '迎潮猎雷', withId: 'tide', withName: '潮汐共鸣' },
   beacon: { name: '焚天灯塔', withId: 'compass', withName: '罗盘' },
-  ballista: { name: '鲸骨巨弩', withId: 'keel', withName: '破浪龙骨' },
-  whalesong: { name: '深渊鲸歌', withId: 'school', withName: '群游本能' },
+  ballista: { name: '鲸骨巨弩', branchName: '猎首重弩', withId: 'keel', withName: '破浪龙骨' },
+  whalesong: { name: '深渊鲸歌', branchName: '引潮鲸歌', withId: 'school', withName: '群游本能' },
   trawl: { name: '深渊拖网', withId: 'tide', withName: '潮汐共鸣' },
   depthcharge: { name: '连环震爆', withId: 'keel', withName: '破浪龙骨' },
   whaleoil: { name: '燃海鲸油', withId: 'net', withName: '渔网' },
@@ -419,9 +419,12 @@ export class LevelUp {
       const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind;
       const need = this._need(ch.kind);
       return {
-        text: `由 ${base} 进化 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`,
+        text: ch.branch
+          ? `由 ${base} 分支进化 · 与主进化二选一 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`
+          : `由 ${base} 进化 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`,
         ready: true,
         oneAway: false,
+        branch: !!ch.branch,
       };
     }
     const w = this.weapons;
@@ -440,13 +443,21 @@ export class LevelUp {
       const next = Math.min(max, cur + 1);
       const partner = w[chain.withId] || 0;
       const need = this._need(id);
-      if (cur >= need.w && partner >= need.p) return { text: `可进化 · ${chain.name} · 条件已满足`, ready: true, oneAway: false };
+      const target = chain.branchName ? `${chain.name} / ${chain.branchName}` : chain.name;
+      if (cur >= need.w && partner >= need.p) {
+        return {
+          text: chain.branchName
+            ? `可进化 · ${target}（二选一） · 条件已满足`
+            : `可进化 · ${chain.name} · 条件已满足`,
+          ready: true, oneAway: false,
+        };
+      }
       if (next >= need.w && partner >= need.p) {
-        return { text: `差 1 张 · 进化就绪 · ${chain.name}`, ready: true, oneAway: true };
+        return { text: `差 1 张 · 进化就绪 · ${target}`, ready: true, oneAway: true };
       }
       // 始终写出目标形态名、所需等级与当前进度：玩家能据此判断这张卡通向什么
       return {
-        text: `进化 → ${chain.name} · 武器 ${Math.min(next, need.w)}/${need.w} · ${chain.withName} ${Math.min(partner, need.p)}/${need.p}`,
+        text: `进化 → ${target} · 武器 ${Math.min(next, need.w)}/${need.w} · ${chain.withName} ${Math.min(partner, need.p)}/${need.p}`,
         ready: false,
         oneAway: false,
       };
@@ -461,7 +472,11 @@ export class LevelUp {
         const need = this._need(k);
         return { k, owned: (w[k] || 0) > 0, ready: (w[k] || 0) >= need.w && next >= need.p };
       }).sort((a, b) => (b.owned - a.owned) || (b.ready - a.ready));
-      const names = ranked.slice(0, 2).map((r) => EVO_CHAIN[r.k].name).join(' / ');
+      const labelOf = (k) => {
+        const c = EVO_CHAIN[k];
+        return c.branchName ? `${c.name}/${c.branchName}` : c.name;
+      };
+      const names = ranked.slice(0, 2).map((r) => labelOf(r.k)).join(' / ');
       const more = ranked.length > 2 ? ` 等${ranked.length}条` : '';
       const ready = ranked.some((r) => r.ready);
       const needP = this._need(ranked[0].k).p;
@@ -513,21 +528,22 @@ export class LevelUp {
     if (!compact) return syn.text;
     if (syn.noEvo) return syn.text;
     const parts = syn.text.split(' · ');
+    const clean = (s) => String(s || '').replace(/（.*?）/g, '').replace(/ 等\d+条$/, '').replace(/\s*\/\s*/g, '/').replace(/^→/, '');
     if (ch.evolve) {
       const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind;
-      return `由${base}进化·条件已满足`;
+      return ch.branch ? `由${base}分支进化·二选一` : `由${base}进化·条件已满足`;
     }
     if (syn.evolved) return '已进化·形态质变';
     if (syn.oneAway) {
-      const tail = (parts[2] || parts[1] || '').split(' / ')[0].replace(/ 等\d+条$/, '');
+      const tail = clean(parts[2] || parts[1]);
       return `差1张·${tail}`;
     }
     if (parts[0] && parts[0].indexOf('进化 → ') === 0) {
-      const name = parts[0].slice(6).trim();
+      const name = clean(parts[0].slice(6).trim());
       const prog = parts[1] ? parts[1].replace(/^武器\s*/, '').split(' / ')[0] : '';
       return prog ? `进化·${name} ${prog}` : `进化·${name}`;
     }
-    const tail = (parts[1] || '').split(' / ')[0].replace(/ 等\d+条$/, '').replace(/^→/, '');
+    const tail = clean((parts[1] || '').split(' / ')[0]);
     return tail ? `进化·${tail}` : syn.text;
   }
 

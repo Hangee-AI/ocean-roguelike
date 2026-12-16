@@ -1946,6 +1946,13 @@ export class Game {
         desc: '爆炸扩大并留油污区；遇火引爆',
         level: '形态质变',
       });
+      // P18-A4 分支：与主进化同门槛互斥二选一
+      out.push({
+        kind: 'mine', id: 'evolveMineBranch', evolve: true, branch: true, evoVariant: 'branch', icon: 'evo_mine',
+        title: '分支进化 · 迎潮猎雷',
+        desc: '水雷抛向船头鱼群短引信近炸；震湿拖慢鱼群，放弃连环与油污',
+        level: '形态质变',
+      });
     }
     if (!p.beacon.evolved && w.beacon >= evo.weaponLv && w.compass >= evo.passiveLv) {
       out.push({
@@ -1962,12 +1969,26 @@ export class Game {
         desc: '三连弩；重型弩矢击碎冻结目标',
         level: '形态质变',
       });
+      // P18-A4 分支：与主进化同门槛互斥二选一
+      out.push({
+        kind: 'ballista', id: 'evolveBallistaBranch', evolve: true, branch: true, evoVariant: 'branch', icon: 'evo_ballista',
+        title: '分支进化 · 猎首重弩',
+        desc: '只猎船头精英/硬壳；单发重弩贯穿并钉住目标，放弃扇面清场',
+        level: '形态质变',
+      });
     }
     if (!p.whalesong.evolved && w.whalesong >= evo.weaponLv && w.school >= evo.passiveLv) {
       out.push({
         kind: 'whalesong', id: 'evolveWhalesong', evolve: true, icon: 'evo_whalesong',
         title: '进化 · 深渊鲸歌',
         desc: '双声波；命中打湿鱼群，接雷/冰',
+        level: '形态质变',
+      });
+      // P18-A4 分支：与主进化同门槛互斥二选一
+      out.push({
+        kind: 'whalesong', id: 'evolveWhalesongBranch', evolve: true, branch: true, evoVariant: 'branch', icon: 'evo_whalesong',
+        title: '分支进化 · 引潮鲸歌',
+        desc: '把普通鱼群向心收拢并冻住；危险鱼不买账，也不再被推开/吹灭引信',
         level: '形态质变',
       });
     }
@@ -2380,6 +2401,8 @@ export class Game {
         const id = c.id || c.kind;
         if ((w[id] | 0) > 0) weight *= 1.6;
         else if (focusSet && focusSet.has(id)) weight *= 1.25;
+        // P18-A4：分支进化武器未持有时略提权重，避免被新武器池稀释到看不见
+        if ((w[id] | 0) === 0 && ['ballista', 'mine', 'whalesong'].includes(id)) weight *= 1.25;
         if (buildAdvancing.has(id)) {
           // A2：已锚定进化线缺件权重 1.5→2.3，降低「缺配套被动一直没刷到」的断档概率
           const st = buildAdvancing.get(id).steps;
@@ -2397,6 +2420,32 @@ export class Game {
       candidates.map((card) => ({ card, weight: weights.get(card.id) || 1 })),
       offerSize
     );
+    // P18-A4：分支武器达标时把「原进化 + 分支进化」两张卡成对摆进同一面板（二选一、不自动替选）；
+    // 多把分支武器同时达标时按上次展示轮换，避免分支被截掉。
+    const branchKinds = [...new Set(evoChoices.filter((c) => c.branch).map((c) => c.kind))];
+    if (branchKinds.length) {
+      let kind = branchKinds[0];
+      if (branchKinds.length > 1) {
+        const li = branchKinds.indexOf(p._evoPairLast);
+        kind = branchKinds[(li + 1) % branchKinds.length] || branchKinds[0];
+      }
+      p._evoPairLast = kind;
+      const pair = evoChoices.filter((c) => c.kind === kind)
+        .sort((a, b) => (a.branch ? 1 : 0) - (b.branch ? 1 : 0));
+      for (const card of pair) {
+        if (choices.some((c) => c.id === card.id)) continue;
+        let ri = -1, rw = Infinity;
+        for (let i = 0; i < choices.length; i++) {
+          const c = choices[i];
+          if (c.evolve) continue;
+          if (pair.some((pc) => pc.id === c.id)) continue;
+          const wt = weights.get(c.id) || 1;
+          if (wt < rw - 1e-9 || (Math.abs(wt - rw) < 1e-9 && i >= ri)) { rw = wt; ri = i; }
+        }
+        if (ri >= 0) choices[ri] = card;
+        else if (choices.length < 3) choices.push(card);
+      }
+    }
     // 唯一一条“走不通时给可达性保底”规则：
     // 若抽出的卡里没有任何“当前构筑可推进卡”（已有升级 / 已锚定可达进化线缺件 /
     // 已就绪进化卡 / 低血修理），按确定性优先级（已有升级 → 最近可达缺件 →
@@ -2565,13 +2614,19 @@ export class Game {
     } else if (ch.id === 'evolveTentacle') {
       this._evolve(p, 'tentacle');
     } else if (ch.id === 'evolveMine') {
-      this._evolve(p, 'mine');
+      this._evolve(p, 'mine', 'base');
+    } else if (ch.id === 'evolveMineBranch') {
+      this._evolve(p, 'mine', 'branch');
     } else if (ch.id === 'evolveBeacon') {
       this._evolve(p, 'beacon');
     } else if (ch.id === 'evolveBallista') {
-      this._evolve(p, 'ballista');
+      this._evolve(p, 'ballista', 'base');
+    } else if (ch.id === 'evolveBallistaBranch') {
+      this._evolve(p, 'ballista', 'branch');
     } else if (ch.id === 'evolveWhalesong') {
-      this._evolve(p, 'whalesong');
+      this._evolve(p, 'whalesong', 'base');
+    } else if (ch.id === 'evolveWhalesongBranch') {
+      this._evolve(p, 'whalesong', 'branch');
     } else if (ch.id === 'evolveTrawl') {
       this._evolve(p, 'trawl');
     } else if (ch.id === 'evolveDepthcharge') {
@@ -2682,7 +2737,9 @@ export class Game {
       ['whalesong', '深渊鲸歌'],
       ['trawl', '深渊拖网'], ['depthcharge', '连环震爆'], ['whaleoil', '燃海鲸油'],
     ];
-    return map.filter(([k]) => p[k] && p[k].evolved).map(([, n]) => n);
+    const branchName = { mine: '迎潮猎雷', ballista: '猎首重弩', whalesong: '引潮鲸歌' };
+    return map.filter(([k]) => p[k] && p[k].evolved)
+      .map(([k, n]) => (p[k].variant === 'branch' && branchName[k] ? branchName[k] : n));
   }
 
   // 进化路径表（与 _evolutionGap / 进化卡共用）
@@ -2823,37 +2880,42 @@ export class Game {
     return tips[causeKey] || '下局：先保船体再谈输出，补给能拾就拾';
   }
 
-  _evolve(player = this.players[0], kind = 'broadside') {
+  _evolve(player = this.players[0], kind = 'broadside', variant = 'base') {
     const evo = CONFIG.evolution;
+    const instKey = kind === 'broadside' ? 'cannon' : kind;
+    const inst = player[instKey];
+    if (!inst) return;
+    // 同组进化互斥：已进化过就拒绝覆盖（主形态 / 分支二选一）
+    if (inst.evolved) return;
     // 第一次进化时刻：失败结算的“差几秒进化”用它区分“还没进化过”与“已进化过”
     if (this._firstEvoAt == null) this._firstEvoAt = this.director ? this.director.time : 0;
-    this.telemetry.event('run_evolve', { kind, level: player.level });
+    const branchName = { mine: '迎潮猎雷', ballista: '猎首重弩', whalesong: '引潮鲸歌' };
+    const baseName = {
+      cannon: '连环炮阵', lightning: '风暴之心', lantern: '深渊诱灯', dolphin: '鲸群',
+      whirlpool: '深渊潮汐', charge: '破城冲角', frost: '深渊寒潮', tentacle: '深渊触须',
+      mine: '深渊雷区', beacon: '焚天灯塔', ballista: '鲸骨巨弩', whalesong: '深渊鲸歌',
+      trawl: '深渊拖网', depthcharge: '连环震爆', whaleoil: '燃海鲸油',
+    };
+    const isBranch = variant === 'branch' && !!branchName[kind];
+    const evoName = isBranch ? branchName[kind] : (baseName[instKey] || '形态质变');
+    this.telemetry.event('run_evolve', { kind, variant: isBranch ? 'branch' : 'base', level: player.level });
     // 形态质变：最重一档短震动（设置可关）
     if (this.settings.vibrate) this.platform.vibrate('heavy');
-    if (kind === 'lightning') player.lightning.evolved = true;
-    else if (kind === 'lantern') player.lantern.evolved = true;
-    else if (kind === 'dolphin') player.dolphin.evolved = true;
-    else if (kind === 'whirlpool') player.whirlpool.evolved = true;
-    else if (kind === 'charge') player.charge.evolved = true;
-    else if (kind === 'frost') player.frost.evolved = true;
-    else if (kind === 'tentacle') player.tentacle.evolved = true;
-    else if (kind === 'mine') player.mine.evolved = true;
-    else if (kind === 'beacon') player.beacon.evolved = true;
-    else if (kind === 'ballista') player.ballista.evolved = true;
-    else if (kind === 'whalesong') player.whalesong.evolved = true;
-    else if (kind === 'trawl') player.trawl.evolved = true;
-    else if (kind === 'depthcharge') player.depthcharge.evolved = true;
-    else if (kind === 'whaleoil') player.whaleoil.evolved = true;
-    else player.cannon.evolve();
+    inst.evolved = true;
+    inst.variant = isBranch ? 'branch' : 'base';
+    if (kind === 'broadside' && typeof inst.evolve === 'function') inst.evolve();
     // 整局高光：更长的慢动作 + 双圈水墙 + 更明显的镜头形变
     const efx = FEEL.evolveFx;
     this.slowmo = Math.max(evo.slowmo || 0, efx.slowmo);
     this.camera.addShake(efx.shake);
-    this.events.push({ type: 'evolve', x: player.ship.x, y: player.ship.y, playerId: player.id, kind });
+    this.events.push({
+      type: 'evolve', x: player.ship.x, y: player.ship.y, playerId: player.id, kind,
+      evoVariant: isBranch ? 'branch' : 'base', evoName,
+    });
     // 形态质变：水面被顶起、泡沫墙推开、水柱成弧线——用形体表达力量，不再用色光
     this.vfx.shock(player.ship.x, player.ship.y, 190, null, 0.7);
     this.vfx.shock(player.ship.x, player.ship.y, 280, null, 0.95);
-    this.vfx.evolveBurst(player.ship.x, player.ship.y, '#e8f6f4');
+    this.vfx.evolveBurst(player.ship.x, player.ship.y, isBranch ? '#ffe0b0' : '#e8f6f4');
     // 镜头推拉：先短促推近再自然回落，配合慢动作读成"形态变了"
     this.camera.punch(efx.punch);
     this.camera.addKick(Math.cos(player.ship.angle || 0), Math.sin(player.ship.angle || 0), 2.6);
@@ -5664,7 +5726,17 @@ export class Game {
         // 水雷爆炸：近处震屏 + 暖橙爆点，远处不刷屏
         if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 620) {
           this.camera.addShake(4);
-          this.vfx.boom(e.x, e.y, 1.15, 'mine');
+          this.vfx.boom(e.x, e.y, 1.15, e.branch ? 'mineBranch' : 'mine');
+        }
+      } else if (e.type === 'mineThrow') {
+        // 迎潮猎雷：抛雷落点水环，和船尾滑雷区分
+        if (p && Math.hypot(e.tx - p.ship.x, e.ty - p.ship.y) < 620) {
+          this.vfx.shock(e.tx, e.ty, 34, null, 0.32);
+        }
+      } else if (e.type === 'ballistaRoot') {
+        // 猎首重弩钉身：目标脚下收紧一圈锚环
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 620) {
+          this.vfx.shock(e.x, e.y, 40, null, 0.36);
         }
       } else if (e.type === 'pufferBoom') {
         // 河豚爆炸：更绿更"生物"的爆点；近处强震屏，做成一瞬间的高危事件

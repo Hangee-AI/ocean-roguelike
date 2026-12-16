@@ -1350,34 +1350,88 @@ export class Mine {
     this.ship = ship;
     this.level = 0;
     this.evolved = false;
+    this.variant = null; // P18-A4 分支：'branch' = 迎潮猎雷（船头抛雷）
     this.timer = 1.2;
     this.mines = [];
   }
 
   setLevel(lv) { this.level = lv; }
 
+  // 迎潮猎雷：只锁船头前锥内最密的一簇，把雷抛到鱼群里短引信近炸；没对准不抛
+  _castTarget(fishes) {
+    const evo = CONFIG.evolution || {};
+    const arc = evo.evoMineCastArc || 1.05;
+    const minR = evo.evoMineCastMin || 90;
+    const maxR = (evo.evoMineCastMax || 310) * (this.ship.rangeMul || 1);
+    let best = null, bestCount = 0;
+    for (const f of fishes) {
+      if (f.dead) continue;
+      const dx = f.x - this.ship.x, dy = f.y - this.ship.y;
+      const d = Math.hypot(dx, dy);
+      if (d < minR || d > maxR) continue;
+      let diff = Math.atan2(dy, dx) - this.ship.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) > arc) continue;
+      let count = 0;
+      for (const o of fishes) {
+        if (o.dead) continue;
+        if ((o.x - f.x) ** 2 + (o.y - f.y) ** 2 <= 85 * 85) count++;
+      }
+      if (count > bestCount) { bestCount = count; best = { x: f.x, y: f.y, count }; }
+    }
+    return best;
+  }
+
   update(dt, fishes, events) {
     const w = CONFIG.weapons.mine;
+    const hunt = !!(this.evolved && this.variant === 'branch');
     if (this.level > 0) {
       this.timer -= dt;
       if (this.timer <= 0) {
-        this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
         const lv = this.level - 1;
-        const a = this.ship.angle + Math.PI;
-        const max = w.maxMines[lv];
-        if (this.mines.length >= max) this.mines.shift();
-        this.mines.push({
-          x: this.ship.x + Math.cos(a) * 46,
-          y: this.ship.y + Math.sin(a) * 46,
-          r: w.radius[lv] * (this.evolved ? CONFIG.evolution.evoMineRadius : 1) * (this.ship.rangeMul || 1),
-          dmg: w.damage[lv],
-          age: 0,
-          arm: w.arm[lv],
-          t: w.life[lv],
-          seed: Math.random() * 6.28,
-          detonate: false,
-          flash: 0,
-        });
+        if (hunt) {
+          const evo = CONFIG.evolution || {};
+          const tgt = this._castTarget(fishes);
+          if (!tgt) {
+            // 船头没对准鱼群：不空抛，稍后再看
+            this.timer = evo.evoMineCastRetry || 0.22;
+          } else {
+            this.timer = w.interval[lv] * (this.ship.cdMul || 1);
+            const max = w.maxMines[lv];
+            if (this.mines.length >= max) this.mines.shift();
+            this.mines.push({
+              x: tgt.x, y: tgt.y,
+              r: w.radius[lv] * (evo.evoMineCastRadius || 1.2) * (this.ship.rangeMul || 1),
+              dmg: w.damage[lv] * (evo.evoMineCastDmg || 1.35),
+              age: 0,
+              arm: evo.evoMineCastArm || 0.12,
+              t: w.life[lv] * 0.8,
+              seed: Math.random() * 6.28,
+              detonate: false,
+              flash: 0,
+              branch: true,
+            });
+            events.push({ type: 'mineThrow', x: this.ship.x, y: this.ship.y, tx: tgt.x, ty: tgt.y });
+          }
+        } else {
+          this.timer = w.interval[lv] * (this.ship.cdMul || 1);
+          const a = this.ship.angle + Math.PI;
+          const max = w.maxMines[lv];
+          if (this.mines.length >= max) this.mines.shift();
+          this.mines.push({
+            x: this.ship.x + Math.cos(a) * 46,
+            y: this.ship.y + Math.sin(a) * 46,
+            r: w.radius[lv] * (this.evolved ? CONFIG.evolution.evoMineRadius : 1) * (this.ship.rangeMul || 1),
+            dmg: w.damage[lv],
+            age: 0,
+            arm: w.arm[lv],
+            t: w.life[lv],
+            seed: Math.random() * 6.28,
+            detonate: false,
+            flash: 0,
+          });
+        }
       }
     }
     for (let i = this.mines.length - 1; i >= 0; i--) {
@@ -1403,7 +1457,8 @@ export class Mine {
   }
 
   _boom(m, fishes, events) {
-    events.push({ type: 'mineBoom', x: m.x, y: m.y, radius: m.r });
+    const hunt = !!(this.evolved && this.variant === 'branch');
+    events.push({ type: 'mineBoom', x: m.x, y: m.y, radius: m.r, branch: hunt });
     for (const f of fishes) {
       if (f.dead) continue;
       const dx = f.x - m.x, dy = f.y - m.y;
@@ -1415,7 +1470,14 @@ export class Mine {
         events, playerId: this.ship.playerId, damage: m.dmg, evolved: this.evolved,
         mods: this.ship.statusMods, fishes, x: f.x, y: f.y,
       });
-      if (this.evolved) {
+      if (hunt) {
+        // 迎潮猎雷：不铺油，改为把鱼震湿（接雷/冰），击退更大
+        applyStatus(f, 'wet', {
+          stacks: CONFIG.evolution.evoMineCastWet || 2,
+          events, playerId: this.ship.playerId,
+          mods: this.ship.statusMods, x: f.x, y: f.y,
+        });
+      } else if (this.evolved) {
         applyStatus(f, 'oil', {
           events, playerId: this.ship.playerId, evolved: true,
           mods: this.ship.statusMods, x: f.x, y: f.y,
@@ -1424,12 +1486,14 @@ export class Mine {
       hurt(f, m.dmg, events, this.ship.playerId, 'mine');
       if (!f.knockImmune) {
         const d = Math.sqrt(d2) || 1;
-        f.x += (dx / d) * CONFIG.weapons.mine.knock;
-        f.y += (dy / d) * CONFIG.weapons.mine.knock;
+        const kn = hunt ? (CONFIG.evolution.evoMineCastKnock || 46) : CONFIG.weapons.mine.knock;
+        f.x += (dx / d) * kn;
+        f.y += (dy / d) * kn;
       }
-      if (this.evolved) f.slowT = Math.max(f.slowT || 0, 1.4);
+      if (this.evolved && !hunt) f.slowT = Math.max(f.slowT || 0, 1.4);
+      if (hunt) f.slowT = Math.max(f.slowT || 0, 1.0); // 迎潮猎雷：震湿后短暂拖慢，补偿失去的油污减速
     }
-    if (this.evolved) {
+    if (this.evolved && !hunt) {
       // 进化水雷留下油污区：遇火（舷炮引燃/灯油/光束）会整个爆燃
       statusSystem.spawnOil(m.x, m.y, STATUS.oil.evoPoolR, STATUS.oil.evoPoolTime, { playerId: this.ship.playerId });
       // 深渊雷区：引爆相邻水雷（标记后由主循环统一结算，避免递归改数组）
@@ -1497,12 +1561,24 @@ export class Mine {
       ctx.arc(0, -2, 3, 0, Math.PI * 2);
       ctx.fill();
       if (this.evolved) {
+        const hunt = this.variant === 'branch';
         ctx.globalAlpha = 0.3 + pulse * 0.2;
-        ctx.strokeStyle = '#ffb06a';
+        ctx.strokeStyle = hunt ? '#8fe8ff' : '#ffb06a';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.arc(0, 0, 15, 0, Math.PI * 2);
         ctx.stroke();
+        if (hunt) {
+          // 迎潮猎雷：落点四向刻线，和船尾布雷区分
+          ctx.globalAlpha = 0.35;
+          for (let i = 0; i < 4; i++) {
+            const a = i * Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * 16, Math.sin(a) * 16);
+            ctx.lineTo(Math.cos(a) * 22, Math.sin(a) * 22);
+            ctx.stroke();
+          }
+        }
       }
       ctx.restore();
     }
@@ -1631,47 +1707,115 @@ export class Ballista {
     this.ship = ship;
     this.level = 0;
     this.evolved = false;
+    this.variant = null; // P18-A4 分支：'branch' = 猎首重弩（只锁高价值目标、单发钉住）
     this.timer = 1.0;
     this.bolts = [];
     this.recoil = 0;
+    this.moors = [];
+    this.huntMark = null;
   }
 
   setLevel(lv) { this.level = lv; }
 
+  // 猎首重弩：船头前锥内优先精英 > 硬壳/铁甲 > 河豚/电鳗/鮟鱇 > 高血量，再比距离
+  _pickHunt(fishes) {
+    const evo = CONFIG.evolution || {};
+    const arc = evo.evoBallistaHuntArc || 0.95;
+    const maxR = 520 * (this.ship.rangeMul || 1) * (evo.evoBallistaHuntRange || 1.15);
+    let best = null, bestScore = -Infinity;
+    for (const f of fishes) {
+      if (!f || f.dead) continue;
+      const dx = f.x - this.ship.x, dy = f.y - this.ship.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 > maxR * maxR) continue;
+      let diff = Math.atan2(dy, dx) - this.ship.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) > arc) continue;
+      let prio = 1;
+      if (f.kind === 'elite') prio = 4;
+      else if (f.kind === 'armored' || f.affix === 'shell') prio = 3;
+      else if (f.kind === 'puffer' || f.kind === 'eel' || f.kind === 'angler') prio = 2;
+      const d = Math.sqrt(d2);
+      const score = prio * 1e7 + Math.min(f.hp || 0, 9999) * 1e3 - d;
+      if (score > bestScore) { bestScore = score; best = { f, a: this.ship.angle + diff, d }; }
+    }
+    return best;
+  }
+
   update(dt, fishes, events) {
     this.recoil = Math.max(0, this.recoil - dt);
     const w = CONFIG.weapons.ballista;
+    const hunt = !!(this.evolved && this.variant === 'branch');
+    // 猎首重弩的钉身：把被钉目标拽回锚点（每帧拉回，等效定身）
+    for (let i = this.moors.length - 1; i >= 0; i--) {
+      const m = this.moors[i];
+      if (!m.f || m.f.dead) { this.moors.splice(i, 1); continue; }
+      m.t -= dt;
+      if (m.t <= 0) { this.moors.splice(i, 1); continue; }
+      m.f.x += (m.x - m.f.x) * 0.85;
+      m.f.y += (m.y - m.f.y) * 0.85;
+      m.f.vx = 0; m.f.vy = 0;
+      m.f.slowT = Math.max(m.f.slowT || 0, 0.4);
+    }
     if (this.level > 0) {
-      // 船首弩瞄准辅助：前向 40° 锥内选最近鱼，减少“船头对着空海”的空放
       let aim = this.ship.angle;
-      let bestD = Infinity;
-      const maxR = 520 * (this.ship.rangeMul || 1);
-      for (const f of fishes) {
-        if (!f || f.dead) continue;
-        const dx = f.x - this.ship.x, dy = f.y - this.ship.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 > maxR * maxR) continue;
-        let diff = Math.atan2(dy, dx) - this.ship.angle;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        if (Math.abs(diff) > 0.7) continue;
-        if (d2 < bestD) { bestD = d2; aim = this.ship.angle + diff; }
-      }
-      this.aim = aim;
-      this.timer -= dt;
-      if (this.timer <= 0) {
-        this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
-        this.recoil = 0.18;
-        const lv = this.level - 1;
-        const n = this.evolved ? CONFIG.evolution.evoBallistaCount : 1;
-        const spread = this.evolved ? 0.12 : 0;
-        for (let i = 0; i < n; i++) {
-          const a = aim + (n > 1 ? (i / (n - 1) - 0.5) * spread * 2 : 0);
-          this.bolts.push({
-            x: this.ship.x, y: this.ship.y,
-            vx: Math.cos(a) * w.speed[lv], vy: Math.sin(a) * w.speed[lv],
-            life: 0.9 * (this.ship.rangeMul || 1), hits: 0, max: w.pierce[lv], dmg: w.damage[lv],
-          });
+      if (hunt) {
+        const best = this._pickHunt(fishes);
+        this.huntMark = best;
+        if (best) aim = best.a;
+        this.aim = aim;
+        this.timer -= dt;
+        if (this.timer <= 0) {
+          if (!best) {
+            // 船头前锥内没有可猎目标：不空放，稍后再看
+            this.timer = 0.2;
+          } else {
+            this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
+            this.recoil = 0.18;
+            const lv = this.level - 1;
+            const evo = CONFIG.evolution || {};
+            this.bolts.push({
+              x: this.ship.x, y: this.ship.y,
+              vx: Math.cos(aim) * w.speed[lv], vy: Math.sin(aim) * w.speed[lv],
+              life: 0.9 * (this.ship.rangeMul || 1) * 1.15, hits: 0,
+              dmg: w.damage[lv] * (evo.evoBallistaHuntDmg || 2.2), hunt: true,
+              max: evo.evoBallistaHuntPierce || 2,
+            });
+          }
+        }
+      } else {
+        // 船首弩瞄准辅助：前向 40° 锥内选最近鱼，减少“船头对着空海”的空放
+        let bestD = Infinity;
+        const maxR = 520 * (this.ship.rangeMul || 1);
+        for (const f of fishes) {
+          if (!f || f.dead) continue;
+          const dx = f.x - this.ship.x, dy = f.y - this.ship.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > maxR * maxR) continue;
+          let diff = Math.atan2(dy, dx) - this.ship.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          if (Math.abs(diff) > 0.7) continue;
+          if (d2 < bestD) { bestD = d2; aim = this.ship.angle + diff; }
+        }
+        this.aim = aim;
+        this.huntMark = null;
+        this.timer -= dt;
+        if (this.timer <= 0) {
+          this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
+          this.recoil = 0.18;
+          const lv = this.level - 1;
+          const n = this.evolved ? CONFIG.evolution.evoBallistaCount : 1;
+          const spread = this.evolved ? 0.12 : 0;
+          for (let i = 0; i < n; i++) {
+            const a = aim + (n > 1 ? (i / (n - 1) - 0.5) * spread * 2 : 0);
+            this.bolts.push({
+              x: this.ship.x, y: this.ship.y,
+              vx: Math.cos(a) * w.speed[lv], vy: Math.sin(a) * w.speed[lv],
+              life: 0.9 * (this.ship.rangeMul || 1), hits: 0, max: w.pierce[lv], dmg: w.damage[lv],
+            });
+          }
         }
       }
     }
@@ -1702,7 +1846,13 @@ export class Ballista {
           mods: this.ship.statusMods, fishes, x: f.x, y: f.y,
         });
         hurt(f, Math.round(dmg), events, this.ship.playerId, 'harpoon');
-        if (!f.knockImmune) {
+        if (b.hunt) {
+          // 猎首重弩：命中即钉住（不击退，钉在原地供全船集火）；击杀也留命中回执
+          events.push({ type: 'ballistaRoot', x: f.x, y: f.y, kind: f.kind, killed: !!f.dead });
+          if (!f.dead) {
+            this.moors.push({ f, x: f.x, y: f.y, t: CONFIG.evolution.evoBallistaHuntRoot || 1.4 });
+          }
+        } else if (!f.knockImmune) {
           const dxn = Math.cos(ang), dyn = Math.sin(ang);
           f.x += dxn * w.knock;
           f.y += dyn * w.knock;
@@ -1714,6 +1864,48 @@ export class Ballista {
   }
 
   render(ctx, cam) {
+    // 猎首重弩：目标锁定框 + 钉身锚链（只画形体，颜色区别于普通弩矢）
+    if (this.level > 0 && this.evolved && this.variant === 'branch') {
+      const hm = this.huntMark;
+      if (hm && hm.f && !hm.f.dead) {
+        const tx = hm.f.x - cam.x, ty = hm.f.y - cam.y;
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.globalAlpha = 0.7;
+        ctx.strokeStyle = '#ffd0a0';
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 4; i++) {
+          const a = i * Math.PI / 2 + Math.PI / 4;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 13, Math.sin(a) * 13);
+          ctx.lineTo(Math.cos(a) * 20, Math.sin(a) * 20);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      for (const m of this.moors) {
+        if (!m.f || m.f.dead) continue;
+        const sx = this.ship.x - cam.x, sy = this.ship.y - cam.y;
+        const mx = m.f.x - cam.x, my = m.f.y - cam.y;
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = '#d8a86a';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(mx, my);
+        ctx.stroke();
+        ctx.globalAlpha = 0.75;
+        ctx.beginPath();
+        ctx.arc(mx, my, 15, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
     // 起手：装填末段 0.18s 弩臂后拉 + 瞄准线（纯表现，不改变发射时刻与弹道）
     if (this.level > 0 && this.timer > 0 && this.timer < 0.18) {
       const k = 1 - this.timer / 0.18;
@@ -1772,24 +1964,45 @@ export class Ballista {
       ctx.translate(x, y);
       ctx.rotate(a);
       ctx.globalAlpha = 0.95;
-      // 粗弩矢 + 拖尾
-      ctx.strokeStyle = 'rgba(214,222,200,0.45)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-34, 0);
-      ctx.lineTo(-14, 0);
-      ctx.stroke();
-      ctx.strokeStyle = '#e6ddc2';
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.moveTo(-16, 0);
-      ctx.lineTo(12, 0);
-      ctx.stroke();
-      ctx.fillStyle = '#f4ecd2';
-      ctx.beginPath();
-      ctx.moveTo(22, 0); ctx.lineTo(10, -5); ctx.lineTo(10, 5);
-      ctx.closePath();
-      ctx.fill();
+      if (b.hunt) {
+        // 猎首重弩：更粗更暗的重矢 + 金锚链尾
+        ctx.strokeStyle = 'rgba(255,208,160,0.42)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-48, 0);
+        ctx.lineTo(-16, 0);
+        ctx.stroke();
+        ctx.strokeStyle = '#b8a078';
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.moveTo(-18, 0);
+        ctx.lineTo(14, 0);
+        ctx.stroke();
+        ctx.fillStyle = '#ffe0b0';
+        ctx.beginPath();
+        ctx.moveTo(26, 0); ctx.lineTo(12, -7); ctx.lineTo(12, 7);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // 粗弩矢 + 拖尾
+        ctx.strokeStyle = 'rgba(214,222,200,0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-34, 0);
+        ctx.lineTo(-14, 0);
+        ctx.stroke();
+        ctx.strokeStyle = '#e6ddc2';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-16, 0);
+        ctx.lineTo(12, 0);
+        ctx.stroke();
+        ctx.fillStyle = '#f4ecd2';
+        ctx.beginPath();
+        ctx.moveTo(22, 0); ctx.lineTo(10, -5); ctx.lineTo(10, 5);
+        ctx.closePath();
+        ctx.fill();
+      }
       ctx.restore();
     }
   }
@@ -1802,6 +2015,7 @@ export class Whalesong {
     this.ship = ship;
     this.level = 0;
     this.evolved = false;
+    this.variant = null; // P18-A4 分支：'branch' = 引潮鲸歌（内吸聚怪，不推开/不吹灭引信）
     this.timer = 1.6;
     this.waves = [];
   }
@@ -1810,24 +2024,30 @@ export class Whalesong {
 
   update(dt, fishes, events) {
     const w = CONFIG.weapons.whalesong;
+    const evo = CONFIG.evolution || {};
+    const hunt = !!(this.evolved && this.variant === 'branch');
     if (this.level > 0) {
       this.timer -= dt;
       if (this.timer <= 0) {
         this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
         const lv = this.level - 1;
-        const r = w.radius[lv] * (this.evolved ? CONFIG.evolution.evoWhaleRadius : 1) * (this.ship.rangeMul || 1);
+        const rMul = this.evolved ? (hunt ? (evo.evoWhaleBranchRadius || 1.16) : (evo.evoWhaleRadius || 1.2)) : 1;
+        const r = w.radius[lv] * rMul * (this.ship.rangeMul || 1);
+        const dmgMul = hunt ? (evo.evoWhaleBranchDmg || 1.05) : 1;
         const n = this.evolved ? 2 : 1;
         for (let i = 0; i < n; i++) {
           this.waves.push({
             x: this.ship.x, y: this.ship.y, r: 0, max: r,
-            speed: w.speed[lv], dmg: w.damage[lv],
-            delay: i * 0.38, hit: new Set(),
+            speed: w.speed[lv], dmg: w.damage[lv] * dmgMul,
+            delay: i * 0.38, hit: new Set(), pull: hunt,
           });
         }
       }
     }
     for (let i = this.waves.length - 1; i >= 0; i--) {
       const wv = this.waves[i];
+      // 进化瞬间在途声波也切换为当前形态行为（避免进化后旧波仍按主形态推开/吹引信）
+      if (wv.pull !== undefined) wv.pull = hunt;
       if (wv.delay > 0) { wv.delay -= dt; continue; }
       wv.r += wv.speed * dt;
       for (const f of fishes) {
@@ -1842,18 +2062,39 @@ export class Whalesong {
           mods: this.ship.statusMods, x: f.x, y: f.y,
         });
         hurt(f, wv.dmg, events, this.ship.playerId, 'sonic');
-        // 反制分工：硬壳免疫击退；河豚被声波推开会重置引信；鲱鱼被惊散
-        if (!f.knockImmune) {
-          const dd = d || 1;
-          f.x += (dx / dd) * 26;
-          f.y += (dy / dd) * 26;
+        if (wv.pull) {
+          // 引潮鲸歌：只把普通鱼向心收到船周内圈（保留 70px，不直接拖上船）；
+          // 河豚/电鳗/鮟鱇不吃这套（不拉近也不吹灭引信），把危险鱼留给玩家自己处理
+          const danger = f.kind === 'puffer' || f.kind === 'eel' || f.kind === 'angler';
+          if (!danger && !f.knockImmune && d > 70) {
+            const dd = d || 1;
+            const nd = Math.max(70, d * (CONFIG.evolution.evoWhaleBranchPull || 0.52));
+            f.x = wv.x + (dx / dd) * nd;
+            f.y = wv.y + (dy / dd) * nd;
+            if (!f.dead) f.slowT = Math.max(f.slowT || 0, CONFIG.evolution.evoWhaleBranchSlow || 0.9);
+          }
+          // 普通鱼被内吸声波打湿又受寒（湿+寒→冻结），危险鱼只吃伤害/湿身，不被冻住
+          if (!danger && !f.dead) {
+            applyStatus(f, 'chill', {
+              events, playerId: this.ship.playerId, evolved: true,
+              mods: this.ship.statusMods, x: f.x, y: f.y,
+            });
+          }
+          // 危险鱼仍会被声波打湿/受伤，但不会被吸到船边，也不会被推开/吹灭引信
+        } else {
+          // 反制分工：硬壳免疫击退；河豚被声波推开会重置引信；鲱鱼被惊散
+          if (!f.knockImmune) {
+            const dd = d || 1;
+            f.x += (dx / dd) * 26;
+            f.y += (dy / dd) * 26;
+          }
+          if (f.kind === 'puffer') {
+            f.puff = 0;
+            f.fuseLock = Math.max(f.fuseLock || 0, w.fuseLock || 1.8);
+            events.push({ type: 'pufferDefuse', x: f.x, y: f.y });
+          }
+          if (f.kind === 'herring') f.scared = Math.max(f.scared || 0, 0.9);
         }
-        if (f.kind === 'puffer') {
-          f.puff = 0;
-          f.fuseLock = Math.max(f.fuseLock || 0, w.fuseLock || 1.8);
-          events.push({ type: 'pufferDefuse', x: f.x, y: f.y });
-        }
-        if (f.kind === 'herring') f.scared = Math.max(f.scared || 0, 0.9);
       }
       if (wv.r >= wv.max) this.waves.splice(i, 1);
     }
@@ -1861,12 +2102,13 @@ export class Whalesong {
 
   render(ctx, cam) {
     // 起手：声呐充能环从外向内收（第一道波没有 delay，靠这个读前摇）
+    const col = this.evolved ? (this.variant === 'branch' ? '#c8a8ff' : '#ffd98e') : '#bfeef2';
     if (this.level > 0 && this.timer > 0 && this.timer < 0.30) {
       const k = 1 - this.timer / 0.30;
       const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
       ctx.save();
       ctx.globalAlpha = 0.18 + 0.3 * k;
-      ctx.strokeStyle = this.evolved ? '#ffd98e' : '#bfeef2';
+      ctx.strokeStyle = col;
       ctx.lineWidth = 1.6 + 2.2 * (1 - k);
       ctx.beginPath();
       ctx.arc(x, y, 96 - 66 * k, 0, Math.PI * 2);
@@ -1874,13 +2116,14 @@ export class Whalesong {
       ctx.restore();
     }
     for (const wv of this.waves) {
+      const wcol = wv.pull ? '#c8a8ff' : col;
       if (wv.delay > 0) {
         // 第二道波的蓄力环：从外向内收，出现时刻与"要来了"对齐
         const k = 1 - Math.min(1, wv.delay / 0.38);
         const x = wv.x - cam.x, y = wv.y - cam.y;
         ctx.save();
         ctx.globalAlpha = 0.24 + 0.3 * k;
-        ctx.strokeStyle = this.evolved ? '#ffd98e' : '#bfeef2';
+        ctx.strokeStyle = wcol;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(x, y, 92 - 64 * k, 0, Math.PI * 2);
@@ -1892,7 +2135,7 @@ export class Whalesong {
       const k = Math.max(0, Math.min(1, wv.r / Math.max(1, wv.max)));
       ctx.save();
       ctx.globalAlpha = (1 - k) * 0.5;
-      ctx.strokeStyle = this.evolved ? '#ffd98e' : '#bfeef2';
+      ctx.strokeStyle = wcol;
       ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.arc(x, y, wv.r, 0, Math.PI * 2);
@@ -1902,6 +2145,20 @@ export class Whalesong {
       ctx.beginPath();
       ctx.arc(x, y, wv.r * 0.94, 0, Math.PI * 2);
       ctx.stroke();
+      // 内吸波：波前画几枚向心箭头，和向外推开的鲸歌一眼区分
+      if (wv.pull) {
+        ctx.globalAlpha = (1 - k) * 0.55;
+        ctx.strokeStyle = '#e8d8ff';
+        ctx.lineWidth = 1.6;
+        for (let j = 0; j < 6; j++) {
+          const a = j * (Math.PI / 3) + this.timer * 0.8;
+          const r0 = wv.r * 0.86, r1 = wv.r * 0.7;
+          ctx.beginPath();
+          ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0);
+          ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1);
+          ctx.stroke();
+        }
+      }
       ctx.restore();
     }
   }
