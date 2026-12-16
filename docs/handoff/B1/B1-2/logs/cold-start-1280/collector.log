@@ -1,0 +1,15 @@
+{
+  "viewport": "1280x720",
+  "wallMs": 5239.4,
+  "pageErrors": [
+    "gap is not defined"
+  ],
+  "state": {
+    "hasGame": false,
+    "scene": null,
+    "menu": false,
+    "frames": null,
+    "errs": null
+  },
+  "menuJsModified": false
+}

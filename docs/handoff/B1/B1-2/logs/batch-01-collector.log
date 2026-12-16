@@ -1,0 +1,5 @@
+{"run": 1, "status": "completed", "menuMs": 362.8, "readyMs": 1267.4, "operableMs": 3721.8, "supplyT": 6.0166999999999895, "naturalFirstT": 48.38336666666648, "buckets": 3, "video": "videos/run-01.webm", "exception": null}
+{"run": 2, "status": "completed", "menuMs": 260.9, "readyMs": 1137.6, "operableMs": 3595.9, "supplyT": 6.016599999999989, "naturalFirstT": 34.81660000000059, "buckets": 3, "video": "videos/run-02.webm", "exception": null}
+{"run": 3, "status": "completed", "menuMs": 264.2, "readyMs": 1191.4, "operableMs": 3959.3, "supplyT": 6.0166999999999895, "naturalFirstT": 44.78336666666669, "buckets": 3, "video": "videos/run-03.webm", "exception": null}
+{"run": 4, "status": "completed", "menuMs": 273.9, "readyMs": 1130.8, "operableMs": 3670.8, "supplyT": 6.016599999999989, "naturalFirstT": 37.84993333333375, "buckets": 3, "video": "videos/run-04.webm", "exception": null}
+{"run": 5, "status": "completed", "menuMs": 283.1, "readyMs": 1182.7, "operableMs": 3560.1, "supplyT": 6.016599999999989, "naturalFirstT": 55.516599999999414, "buckets": 3, "video": "videos/run-05.webm", "exception": null}

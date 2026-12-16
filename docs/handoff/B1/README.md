@@ -8,7 +8,7 @@
 
 ## B1-2 结论摘要
 
-- 代码：`js/game.js`、`js/onboarding.js`、`js/telemetry.js`、`js/levelup.js`、`js/config.js`（D4 仅 `regen 0.365→0.32`）。
+- 代码：`js/game.js`、`js/onboarding.js`、`js/levelup.js`、`js/config.js`（D4 仅 `regen 0.365→0.32`）；`js/telemetry.js` 最终未改。
 - 卡外：单独 commit 应用 B1-3 `bb36898` 的 `world` 回归白名单一行。
 - 证据：原始 JSON、10 局 × 3 个 10 秒桶、0–30 秒摘要、录屏、关键帧、前后代码 diff、门禁日志。
 - D2：6 秒补给不计首升级；首升级为自然经验 `Lv2→Lv3`。

@@ -1,0 +1,345 @@
+服务: http://127.0.0.1:55719/preview.html
+浏览器: chrome
+
+[1] 存档与结算
+  PASS  清档: 生涯 0 局
+  PASS  清档: 遗物 0
+  PASS  清档: 首次进入不弹图鉴
+  PASS  清档: 新手标记仍为未读
+  PASS  清档: 无 console/page/HTTP 错误
+  PASS  清档: 无致命错误浮层
+  PASS  清档: 主循环未因异常停止
+  PASS  旧档: 遗物迁移
+  PASS  旧档: 船坞等级迁移
+  PASS  旧档: 生涯局数迁移
+  PASS  旧档: v3 无追踪数据视为全解锁
+  PASS  旧档: 无 console/page/HTTP 错误
+  PASS  旧档: 无致命错误浮层
+  PASS  旧档: 主循环未因异常停止
+  PASS  统一·只有 career: 迁移写版本号
+  PASS  统一·只有 career: archive.runs
+  PASS  统一·只有 career: career.runs 与事实源一致
+  PASS  统一·只有 career: archive.wins
+  PASS  统一·只有 career: career.wins 与事实源一致
+  PASS  统一·只有 career: archive.bestKills
+  PASS  统一·只有 career: career.bestKills 与事实源一致
+  PASS  统一·只有 career: archive.bestScore
+  PASS  统一·只有 career: career.bestScore 与事实源一致
+  PASS  统一·只有 career: archive.bestTime
+  PASS  统一·只有 career: career.bestTime 与事实源一致
+  PASS  统一·只有 career: archive.bossKills
+  PASS  统一·只有 career: career.bossKills 与事实源一致
+  PASS  统一·只有 career: 无 console/page/HTTP 错误
+  PASS  统一·只有 career: 无致命错误浮层
+  PASS  统一·只有 career: 主循环未因异常停止
+  PASS  统一·只有 archive: 迁移写版本号
+  PASS  统一·只有 archive: archive.runs
+  PASS  统一·只有 archive: career.runs 与事实源一致
+  PASS  统一·只有 archive: archive.wins
+  PASS  统一·只有 archive: career.wins 与事实源一致
+  PASS  统一·只有 archive: archive.bestKills
+  PASS  统一·只有 archive: career.bestKills 与事实源一致
+  PASS  统一·只有 archive: archive.bestScore
+  PASS  统一·只有 archive: career.bestScore 与事实源一致
+  PASS  统一·只有 archive: archive.bestTime
+  PASS  统一·只有 archive: career.bestTime 与事实源一致
+  PASS  统一·只有 archive: archive.bossKills
+  PASS  统一·只有 archive: career.bossKills 与事实源一致
+  PASS  统一·只有 archive: 图鉴计数不丢
+  PASS  统一·只有 archive: 海图计数不丢
+  PASS  统一·只有 archive: 无 console/page/HTTP 错误
+  PASS  统一·只有 archive: 无致命错误浮层
+  PASS  统一·只有 archive: 主循环未因异常停止
+  PASS  统一·两者冲突: 迁移写版本号
+  PASS  统一·两者冲突: archive.runs
+  PASS  统一·两者冲突: career.runs 与事实源一致
+  PASS  统一·两者冲突: archive.wins
+  PASS  统一·两者冲突: career.wins 与事实源一致
+  PASS  统一·两者冲突: archive.bestKills
+  PASS  统一·两者冲突: career.bestKills 与事实源一致
+  PASS  统一·两者冲突: archive.bestScore
+  PASS  统一·两者冲突: career.bestScore 与事实源一致
+  PASS  统一·两者冲突: archive.bestTime
+  PASS  统一·两者冲突: career.bestTime 与事实源一致
+  PASS  统一·两者冲突: archive.bossKills
+  PASS  统一·两者冲突: career.bossKills 与事实源一致
+  PASS  统一·冲突: 战绩页 runs 派生自 archive
+  PASS  统一·冲突: 战绩页 bestKills 派生自 archive
+  PASS  统一·两者冲突: 无 console/page/HTTP 错误
+  PASS  统一·两者冲突: 无致命错误浮层
+  PASS  统一·两者冲突: 主循环未因异常停止
+  PASS  统一·两者为空: 迁移写版本号
+  PASS  统一·两者为空: archive.runs
+  PASS  统一·两者为空: career.runs 与事实源一致
+  PASS  统一·两者为空: archive.wins
+  PASS  统一·两者为空: career.wins 与事实源一致
+  PASS  统一·两者为空: archive.bestKills
+  PASS  统一·两者为空: career.bestKills 与事实源一致
+  PASS  统一·两者为空: archive.bestScore
+  PASS  统一·两者为空: career.bestScore 与事实源一致
+  PASS  统一·两者为空: archive.bestTime
+  PASS  统一·两者为空: career.bestTime 与事实源一致
+  PASS  统一·两者为空: archive.bossKills
+  PASS  统一·两者为空: career.bossKills 与事实源一致
+  PASS  统一·两者为空: 无 console/page/HTTP 错误
+  PASS  统一·两者为空: 无致命错误浮层
+  PASS  统一·两者为空: 主循环未因异常停止
+  PASS  统一·旧版本号: 迁移写版本号
+  PASS  统一·旧版本号: archive.runs
+  PASS  统一·旧版本号: career.runs 与事实源一致
+  PASS  统一·旧版本号: archive.wins
+  PASS  统一·旧版本号: career.wins 与事实源一致
+  PASS  统一·旧版本号: archive.bestKills
+  PASS  统一·旧版本号: career.bestKills 与事实源一致
+  PASS  统一·旧版本号: archive.bestScore
+  PASS  统一·旧版本号: career.bestScore 与事实源一致
+  PASS  统一·旧版本号: archive.bestTime
+  PASS  统一·旧版本号: career.bestTime 与事实源一致
+  PASS  统一·旧版本号: archive.bossKills
+  PASS  统一·旧版本号: career.bossKills 与事实源一致
+  PASS  统一·旧版本号: v3 生涯视为全解锁
+  PASS  统一·旧版本号: 重载后 archive.runs 不重复迁移
+  PASS  统一·旧版本号: 重载后 archive.wins 不重复迁移
+  PASS  统一·旧版本号: 重载后 archive.bestKills 不重复迁移
+  PASS  统一·旧版本号: 重载后 archive.bestScore 不重复迁移
+  PASS  统一·旧版本号: 重载后 archive.bestTime 不重复迁移
+  PASS  统一·旧版本号: 重载后 archive.bossKills 不重复迁移
+  PASS  统一·旧版本号: 无 console/page/HTTP 错误
+  PASS  统一·旧版本号: 无致命错误浮层
+  PASS  统一·旧版本号: 主循环未因异常停止
+  PASS  损坏档: 可启动且无异常
+  PASS  损坏档: 档案归零
+  PASS  损坏档: 生涯归零
+  PASS  损坏档: 无 console/page/HTTP 错误
+  PASS  损坏档: 无致命错误浮层
+  PASS  损坏档: 主循环未因异常停止
+  PASS  缺字段: 可启动且无异常
+  PASS  缺字段: 局数取整
+  PASS  缺字段: 胜场不超过局数
+  PASS  缺字段: 非法鱼 id 被丢弃
+  PASS  缺字段: 船坞等级取整
+  PASS  缺字段: 生涯局数取整
+  PASS  缺字段: 无 console/page/HTTP 错误
+  PASS  缺字段: 无致命错误浮层
+  PASS  缺字段: 主循环未因异常停止
+  PASS  未来版本: 可启动且无异常
+  PASS  未来版本: 档案归零
+  PASS  未来版本: 生涯归零
+  PASS  未来版本: 无 console/page/HTTP 错误
+  PASS  未来版本: 无致命错误浮层
+  PASS  未来版本: 主循环未因异常停止
+  PASS  双开: 遗物合并
+  PASS  双开: 生涯合并
+  PASS  双开: 图鉴合并
+  PASS  双开: 今日目标合并
+  PASS  双开: 排行榜两条
+  PASS  双开: 无 console/page/HTTP 错误
+  PASS  双开: 无致命错误浮层
+  PASS  双开: 主循环未因异常停止
+  PASS  结算页: 已写待落库快照
+  PASS  结算页被杀: 生涯补记一次
+  PASS  结算页被杀: 图鉴补记一次
+  PASS  结算页被杀: 遗物补记
+  PASS  结算页被杀: 快照已清除
+  PASS  二次启动: 不重复记生涯
+  PASS  二次启动: 不重复记图鉴
+  PASS  结算页被杀: 无 console/page/HTTP 错误
+  PASS  结算页被杀: 无致命错误浮层
+  PASS  结算页被杀: 主循环未因异常停止
+  PASS  双开补结算: 只记一局生涯
+  PASS  双开补结算: 只记一局图鉴
+  PASS  双开补结算: 无 console/page/HTTP 错误
+  PASS  双开补结算: 无致命错误浮层
+  PASS  双开补结算: 主循环未因异常停止
+
+[2] 极端操作与边界条件
+  PASS  升级面板: 时间到能打开
+  PASS  升级面板: 重抽只生效一次并置灰
+  PASS  升级面板: 连点不会卡在面板
+  PASS  面板中结束: 面板被关闭
+  PASS  面板中结束: 进入结算页
+  PASS  操作: 冲刺/蓄力区域存在
+  PASS  操作: 边蓄力边冲刺不产生 NaN
+  PASS  0 血多伤害源: 生涯只 +1
+  PASS  0 血多伤害源: 图鉴只 +1
+  PASS  撤离最后 0 秒: 进入结算
+  PASS  撤离最后 0 秒: 生涯只 +1
+  PASS  无尽: 3:00 后进入第 1 段
+  PASS  无尽: 下一段上限 4:00
+  PASS  无尽: 跨段不结算
+  PASS  无尽: 沉船后正常结算一次
+  PASS  挑战·断粮: 不掉道具
+  PASS  挑战: 图鉴记录通关 +1
+  PASS  BOSS+事件: 同帧触发不报错
+  PASS  船贴地图边界: 坐标被夹住且数值有限
+  PASS  船压礁石: 不产生 NaN
+  PASS  同屏鱼上限: 不超封顶
+  PASS  极端操作与边界: 无 console/page/HTTP 错误
+  PASS  极端操作与边界: 无致命错误浮层
+  PASS  极端操作与边界: 主循环未因异常停止
+
+[3] 环境异常
+  PASS  切后台: 暂停推进
+  PASS  回前台: 恢复推进且无大跳
+  PASS  回前台: lastTs 立即重置为 0
+  PASS  切后台: 无 console/page/HTTP 错误
+  PASS  切后台: 无致命错误浮层
+  PASS  切后台: 主循环未因异常停止
+  PASS  竖屏: 视口与菜单布局更新
+  PASS  升级面板中横竖屏切换: 面板仍在且视口更新
+  PASS  结算页中横竖屏切换: 正常渲染
+  PASS  横竖屏: 无 console/page/HTTP 错误
+  PASS  横竖屏: 无致命错误浮层
+  PASS  横竖屏: 主循环未因异常停止
+  PASS  低画质: 60 秒渲染长跑完成
+  PASS  低画质: 无 console/page/HTTP 错误
+  PASS  低画质: 无致命错误浮层
+  PASS  低画质: 主循环未因异常停止
+  PASS  极端安全区: 按钮热区仍为有限正数
+  PASS  安全区: 无 console/page/HTTP 错误
+  PASS  安全区: 无致命错误浮层
+  PASS  安全区: 主循环未因异常停止
+  PASS  断网联机: 入口不抛异常
+  PASS  断网联机: 给出离线/未配置状态
+  PASS  断网联机: 无 console/page/HTTP 错误
+  PASS  断网联机: 无致命错误浮层
+  PASS  断网联机: 主循环未因异常停止
+
+[4] 20 局混合模式 × 五张地图
+  PASS  lagoon/solo: 完成并进入结算
+  PASS  lagoon/solo: 生涯本局只 +1
+  PASS  lagoon/solo: 图鉴本局只 +1
+  PASS  lagoon/solo: 无残留待结算
+  PASS  lagoon/coop: 完成并进入结算
+  PASS  lagoon/coop: 生涯本局只 +1
+  PASS  lagoon/coop: 图鉴本局只 +1
+  PASS  lagoon/coop: 无残留待结算
+  PASS  lagoon/endless: 完成并进入结算
+  PASS  lagoon/endless: 生涯本局只 +1
+  PASS  lagoon/endless: 图鉴本局只 +1
+  PASS  lagoon/endless: 无残留待结算
+  PASS  lagoon/challenge:no_supply: 完成并进入结算
+  PASS  lagoon/challenge:no_supply: 生涯本局只 +1
+  PASS  lagoon/challenge:no_supply: 图鉴本局只 +1
+  PASS  lagoon/challenge:no_supply: 无残留待结算
+  PASS  lagoon: 长跑数组有界
+  PASS  20 局/lagoon: 无 console/page/HTTP 错误
+  PASS  20 局/lagoon: 无致命错误浮层
+  PASS  20 局/lagoon: 主循环未因异常停止
+  PASS  strait/solo: 完成并进入结算
+  PASS  strait/solo: 生涯本局只 +1
+  PASS  strait/solo: 图鉴本局只 +1
+  PASS  strait/solo: 无残留待结算
+  PASS  strait/coop: 完成并进入结算
+  PASS  strait/coop: 生涯本局只 +1
+  PASS  strait/coop: 图鉴本局只 +1
+  PASS  strait/coop: 无残留待结算
+  PASS  strait/endless: 完成并进入结算
+  PASS  strait/endless: 生涯本局只 +1
+  PASS  strait/endless: 图鉴本局只 +1
+  PASS  strait/endless: 无残留待结算
+  PASS  strait/challenge:bare_hull: 完成并进入结算
+  PASS  strait/challenge:bare_hull: 生涯本局只 +1
+  PASS  strait/challenge:bare_hull: 图鉴本局只 +1
+  PASS  strait/challenge:bare_hull: 无残留待结算
+  PASS  strait: 长跑数组有界
+  PASS  20 局/strait: 无 console/page/HTTP 错误
+  PASS  20 局/strait: 无致命错误浮层
+  PASS  20 局/strait: 主循环未因异常停止
+  PASS  isles/solo: 完成并进入结算
+  PASS  isles/solo: 生涯本局只 +1
+  PASS  isles/solo: 图鉴本局只 +1
+  PASS  isles/solo: 无残留待结算
+  PASS  isles/coop: 完成并进入结算
+  PASS  isles/coop: 生涯本局只 +1
+  PASS  isles/coop: 图鉴本局只 +1
+  PASS  isles/coop: 无残留待结算
+  PASS  isles/endless: 完成并进入结算
+  PASS  isles/endless: 生涯本局只 +1
+  PASS  isles/endless: 图鉴本局只 +1
+  PASS  isles/endless: 无残留待结算
+  PASS  isles/challenge:no_supply: 完成并进入结算
+  PASS  isles/challenge:no_supply: 生涯本局只 +1
+  PASS  isles/challenge:no_supply: 图鉴本局只 +1
+  PASS  isles/challenge:no_supply: 无残留待结算
+  PASS  isles: 长跑数组有界
+  PASS  20 局/isles: 无 console/page/HTTP 错误
+  PASS  20 局/isles: 无致命错误浮层
+  PASS  20 局/isles: 主循环未因异常停止
+  PASS  abyss/solo: 完成并进入结算
+  PASS  abyss/solo: 生涯本局只 +1
+  PASS  abyss/solo: 图鉴本局只 +1
+  PASS  abyss/solo: 无残留待结算
+  PASS  abyss/coop: 完成并进入结算
+  PASS  abyss/coop: 生涯本局只 +1
+  PASS  abyss/coop: 图鉴本局只 +1
+  PASS  abyss/coop: 无残留待结算
+  PASS  abyss/endless: 完成并进入结算
+  PASS  abyss/endless: 生涯本局只 +1
+  PASS  abyss/endless: 图鉴本局只 +1
+  PASS  abyss/endless: 无残留待结算
+  PASS  abyss/challenge:bare_hull: 完成并进入结算
+  PASS  abyss/challenge:bare_hull: 生涯本局只 +1
+  PASS  abyss/challenge:bare_hull: 图鉴本局只 +1
+  PASS  abyss/challenge:bare_hull: 无残留待结算
+  PASS  abyss: 长跑数组有界
+  PASS  20 局/abyss: 无 console/page/HTTP 错误
+  PASS  20 局/abyss: 无致命错误浮层
+  PASS  20 局/abyss: 主循环未因异常停止
+  PASS  vortex/solo: 完成并进入结算
+  PASS  vortex/solo: 生涯本局只 +1
+  PASS  vortex/solo: 图鉴本局只 +1
+  PASS  vortex/solo: 无残留待结算
+  PASS  vortex/coop: 完成并进入结算
+  PASS  vortex/coop: 生涯本局只 +1
+  PASS  vortex/coop: 图鉴本局只 +1
+  PASS  vortex/coop: 无残留待结算
+  PASS  vortex/endless: 完成并进入结算
+  PASS  vortex/endless: 生涯本局只 +1
+  PASS  vortex/endless: 图鉴本局只 +1
+  PASS  vortex/endless: 无残留待结算
+  PASS  vortex/challenge:no_supply: 完成并进入结算
+  PASS  vortex/challenge:no_supply: 生涯本局只 +1
+  PASS  vortex/challenge:no_supply: 图鉴本局只 +1
+  PASS  vortex/challenge:no_supply: 无残留待结算
+  PASS  vortex: 长跑数组有界
+  PASS  20 局/vortex: 无 console/page/HTTP 错误
+  PASS  20 局/vortex: 无致命错误浮层
+  PASS  20 局/vortex: 主循环未因异常停止
+  PASS  20 局: 总场次
+  PASS  20 局: 图鉴总局数（含双人摘要）
+  PASS  20 局: 生涯总局数
+  PASS  20 局: 覆盖五张地图
+  PASS  20 局: 覆盖单人/双人/无尽/挑战
+  PASS  20 局: 全程无 console/page/HTTP 错误
+
+[5] Monkey：500+ 次随机点击
+  PASS  Monkey: 点击次数 ≥ 500
+  PASS  Monkey: 主循环仍在跑（未卡死）
+  PASS  Monkey: rAF 帧持续增长
+  PASS  Monkey: 页面仍可交互
+  PASS  Monkey: 无 console/page/HTTP 错误
+  PASS  Monkey: 无致命错误浮层
+  PASS  Monkey: 主循环未因异常停止
+
+[6] 连续 10 局不重启（内存/计数）
+  PASS  连续 10 局 #1: 数组有界
+  PASS  连续 10 局 #2: 数组有界
+  PASS  连续 10 局 #3: 数组有界
+  PASS  连续 10 局 #4: 数组有界
+  PASS  连续 10 局 #5: 数组有界
+  PASS  连续 10 局 #6: 数组有界
+  PASS  连续 10 局 #7: 数组有界
+  PASS  连续 10 局 #8: 数组有界
+  PASS  连续 10 局 #9: 数组有界
+  PASS  连续 10 局 #10: 数组有界
+  PASS  连续 10 局: 生涯 +10
+  PASS  连续 10 局: 图鉴 +10
+  PASS  连续 10 局: 堆内存无明显暴涨
+  PASS  连续 10 局: 无 console/page/HTTP 错误
+  PASS  连续 10 局: 无致命错误浮层
+  PASS  连续 10 局: 主循环未因异常停止
+
+========================================================================
+通过 327 项，失败 0 项
+========================================================================

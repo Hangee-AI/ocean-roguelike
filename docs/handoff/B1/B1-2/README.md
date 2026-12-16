@@ -19,7 +19,7 @@
 | `js/onboarding.js` | `control.at: 6→3`；目标/首升级文案区分“经验”与“开局补给” |
 | `js/game.js` | 记录自然 XP `Lv2→Lv3`；区分 `opening_supply` / `natural` 来源；新增只读分析字段与 `run_first_upgrade`；不改变发奖数量、经验、刷怪或掉落 |
 | `js/levelup.js` | 开局补给面板显示“开局补给 · 三选一”，不再显示“第一次升级”指导 |
-| `js/telemetry.js` | 事件保留原有字段，并在顶层带 `kind`；`run_levelup.props` 同时有 `source/openingSupply/firstNaturalLv3` |
+| `js/telemetry.js` | **最终未修改**；来源字段放在既有 `run_levelup.props` 内，无需改遥测封装 |
 | `js/config.js` | **D4 唯一数值杠杆**：`ship.regen 0.365→0.32` |
 | `tools/regress/run.py` | 卡外：Monkey 合法结束于 `world`，单独 commit `6cbc986` |
 
