@@ -1134,6 +1134,48 @@ export class Ship {
       ctx.arc(0, -hl * 0.76, 4, Math.PI * 0.2, Math.PI * 1.3);
       ctx.stroke();
     }
+    if (w.trawl > 0) {
+      // 船尾拖网绞盘：木辊 + 向后张开的网纲
+      const evo = p.trawl && p.trawl.evolved;
+      ctx.strokeStyle = evo ? '#ffd98e' : '#8a7a58';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, hl * 0.56, 3.6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-2.4, hl * 0.56);
+      ctx.lineTo(-5.5, hl * 0.78);
+      ctx.moveTo(2.4, hl * 0.56);
+      ctx.lineTo(5.5, hl * 0.78);
+      ctx.stroke();
+    }
+    if (w.depthcharge > 0) {
+      // 船头深弹抛架：两枚深色弹筒
+      const evo = p.depthcharge && p.depthcharge.evolved;
+      ctx.fillStyle = '#263034';
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(s * 5, -hl * 0.72, 3.2, 2.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = evo ? '#ffd98e' : '#b8aa80';
+        ctx.fillRect(s * 5 - 0.8, -hl * 0.72 - 3.6, 1.6, 1.8);
+        ctx.fillStyle = '#263034';
+      }
+    }
+    if (w.whaleoil > 0) {
+      // 船头鲸油喷筒：短粗喷管 + 琥珀油环
+      const evo = p.whaleoil && p.whaleoil.evolved;
+      ctx.strokeStyle = evo ? '#ffcf8a' : '#6a5a3c';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -hl * 0.58);
+      ctx.lineTo(0, -hl * 0.86);
+      ctx.stroke();
+      ctx.fillStyle = evo ? '#ffd98e' : '#c8a860';
+      ctx.beginPath();
+      ctx.arc(0, -hl * 0.86, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
     // 照明灯笼：船尾挂灯 + 暖光；进化成深渊诱灯后转青白大光晕
     if (w.lantern > 0) {
       const evo = p.lantern && p.lantern.evolved;

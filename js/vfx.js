@@ -38,6 +38,9 @@ const FAM = {
   poison: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#3e2c18', scale: '#c8dde2' },
   storm: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#4a3a24', scale: '#c8dde2' },
   charge: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#5c4428', scale: '#c8dde2' },
+  trawl: { water: '#e4f0ee', foam: '#dbe8e4', wood: '#5a4a30', scale: '#c8dcd8' },
+  depth: { water: '#e8f6f4', foam: '#e6f1f0', wood: '#3e2c18', scale: '#c8dde2' },
+  oilspray: { water: '#e8f6f4', foam: '#e6dccc', wood: '#3e2c18', scale: '#d8c8b8' },
   boss: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#3a2814', scale: '#c8dde2' },
 };
 const WOOD_SRC = { cannon: 1, harpoon: 1, ballista: 1, ram: 1, anchor: 1, mine: 1, boss: 1 };
@@ -646,6 +649,73 @@ export class Vfx {
         angle + Math.PI + (Math.random() - 0.5) * 1.1, 70 + Math.random() * 60,
         0.28, 1.2, '#d8eeec');
     }
+  }
+
+  // 拖网兜到鱼：湿网抖动水珠 + 小泡沫环（没有亮核）
+  netSnag(x, y, evolved = false, count = 1) {
+    const sc = 0.55 + Math.min(0.5, count * 0.07);
+    this.splash(x, y, sc, null);
+    this._ring(x, y, 4, 24 * sc, 0.28, R_FOAM, 1.4, 0.4, Math.random() * 9);
+    this._pfx('hitSpark', x, y, { angle: Math.random() * Math.PI * 2, world: 0.6 });
+    const n = this.quality === 0 ? 2 : this._n(5);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      this._drop(x, y, a, 70 + Math.random() * 90, 0.24 + Math.random() * 0.16,
+        1.1 + Math.random() * 1.0, evolved ? '#ffe6b0' : '#d8eee8', 190, 1);
+    }
+    for (let i = 0; i < (this.quality === 0 ? 1 : 2); i++) {
+      const a = Math.random() * Math.PI * 2;
+      this._foam(x + Math.cos(a) * 8, y + Math.sin(a) * 6, a, 26 + Math.random() * 26,
+        0.34 + Math.random() * 0.2, 1.4 + Math.random() * 1.6, '#dceee8');
+    }
+  }
+
+  // 深水炸弹落海：高水柱 + 大双环 + 气泡/碎屑（体量明显大于水雷）
+  depthBoom(x, y, radius = 120, evolved = false) {
+    const sc = Math.max(0.85, Math.min(1.6, radius / 130));
+    this.splash(x, y, 1.8 * sc, null);
+    this._ring(x, y, 12, radius * 0.86, 0.55, R_FOAM, 2.8, 0.5, Math.random() * 9);
+    this._ring(x, y, 18, radius * 1.1, 0.78, R_WAVE, 2.2, 0.32, Math.random() * 9);
+    this._pfx('explosion', x, y, { world: Math.min(2.2, 1.15 * sc) });
+    this._pfx('smoke', x, y - 8, { world: 0.8 * sc });
+    const dn = this.quality === 0 ? 6 : this._n(16);
+    for (let i = 0; i < dn; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 0.95;
+      this._drop(x + (Math.random() - 0.5) * radius * 0.35, y, a,
+        220 + Math.random() * 260, 0.45 + Math.random() * 0.3,
+        1.5 + Math.random() * 2.2, i % 3 === 0 ? '#ffffff' : (evolved ? '#fff0d0' : '#dff2f4'), 280, 1);
+    }
+    const bn = this.quality === 0 ? 4 : this._n(10);
+    for (let i = 0; i < bn; i++) {
+      const a = Math.random() * Math.PI * 2;
+      this._bubble(x + Math.cos(a) * radius * 0.3, y + Math.sin(a) * radius * 0.2,
+        1.4 + Math.random() * 3.4, 0.6 + Math.random() * 0.7);
+    }
+    for (let i = 0; i < (this.quality === 0 ? 2 : 4); i++) {
+      const a = Math.random() * Math.PI * 2;
+      this._chunk(x, y, a, 90 + Math.random() * 130, 0.35 + Math.random() * 0.25,
+        1.4 + Math.random() * 2.0, i % 2 ? '#3e2c18' : '#c8dde2');
+    }
+  }
+
+  // 鲸油喷筒：前锥油雾 + 深琥珀油珠（低饱和，不发光）
+  oilSpray(x, y, angle = 0, range = 200, half = 0.6, evolved = false) {
+    const seed = Math.random() * 9;
+    const n = this.quality === 0 ? 4 : this._n(10);
+    for (let i = 0; i < n; i++) {
+      const a = angle + (Math.random() * 2 - 1) * half * 0.92;
+      const d = 18 + Math.random() * range * 0.62;
+      const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
+      this._oil(px, py, 3 + Math.random() * 5, 0.45 + Math.random() * 0.5);
+      this._drop(px, py, a, 50 + Math.random() * 80, 0.24 + Math.random() * 0.2,
+        1.3 + Math.random() * 1.5, i % 3 === 0 ? '#e0b46a' : '#4a3c22', 170, 1);
+      if (i < (this.quality === 0 ? 2 : 5)) {
+        this._mist(px, py, a, 24 + Math.random() * 30, 0.45 + Math.random() * 0.25,
+          5 + Math.random() * 4, evolved ? '#6a5630' : '#53462c');
+      }
+    }
+    const mx = x + Math.cos(angle) * 24, my = y + Math.sin(angle) * 24;
+    this._ring(mx, my, 5, 28, 0.32, R_FOAM, 1.2, 0.32, seed);
   }
 
   // 通用冲击：泡沫墙 / 水面位移，用于进化、BOSS 暴怒等

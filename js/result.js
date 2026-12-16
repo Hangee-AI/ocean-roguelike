@@ -56,13 +56,14 @@ function _tintIcon(img, w, h, color) {
 }
 
 
-// 构筑展示顺序与缩写（12 武器 + 8 被动）
+// 构筑展示顺序与缩写（15 武器 + 9 被动）
 const BUILD_LABEL = [
   ['broadside', '炮'], ['sail', '帆'], ['lightning', '雷'],
   ['lantern', '灯'], ['dolphin', '豚'], ['whirlpool', '涡'],
   ['charge', '冲'], ['frost', '霜'],
   ['tentacle', '须'], ['mine', '炸'], ['beacon', '塔'], ['ballista', '弩'],
-  ['whalesong', '歌'], ['compass', '罗'], ['ram', '角'],
+  ['whalesong', '歌'], ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
+  ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
   ['loader', '填'], ['draught', '吃'],
   ['attrSpeed', '速'], ['attrTurn', '舵'], ['attrReload', '填'],
@@ -76,6 +77,7 @@ const WEAPON_NAME = {
   lantern: '灯笼', dolphin: '鲸群', whirlpool: '唤潮螺', charge: '冲角',
   frost: '寒潮', tentacle: '触须', mine: '水雷', beacon: '灯塔',
   ballista: '巨弩', whalesong: '鲸歌',
+  trawl: '拖网', depthcharge: '深弹', whaleoil: '喷筒',
 };
 const PASSIVE_NAME = {
   compass: '罗盘', ram: '撞角强化', net: '渔网', school: '群游', tide: '潮汐',
@@ -756,6 +758,13 @@ export class Result {
               ctx.drawImage(sprite, cx + (compact ? 6 : 8), cy + 4, sz, sz);
               ctx.restore();
             }
+          } else {
+            // 无素材图时退回构筑缩写，避免新武器在结算构筑栏只剩一个空框
+            const gl = BUILD_LABEL.find(([bid]) => bid === id);
+            ctx.fillStyle = '#c2d0c9';
+            ctx.font = `bold 11px ${T.font}`;
+            ctx.textAlign = 'center';
+            _snapText(ctx, gl ? gl[1] : id.slice(0, 1), cx + cw2 / 2, cy + 17);
           }
           ctx.fillStyle = gold ? T.accent : T.sub;
           ctx.font = `bold 10px ${T.font}`;

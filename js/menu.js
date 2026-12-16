@@ -93,6 +93,9 @@ const CODEX_WEAPON_DESC = {
   beacon: '灯室一转，光柱贴着海面扫过去；照到的鱼先焦，再慢下来。它只扫一条线，转得慢；光柱背后，是它照不到的盲区。',
   ballista: '船头一沉，重弩贴着浪面钻出去，硬壳在它面前像一层湿纸。只打船头那一条线，转舵就断火；一矢落空，装填白费。',
   whalesong: '一声鲸歌从船底推出去，鱼群像被一只大手抹开；河豚的引信，也在声浪里灭了。它把鱼推开，也把你的炮线推开；伤害不重，救的是命，不是账。',
+  trawl: '船尾拖着一张张开的大网，船开到哪里，网就把身后的鱼一路兜住，湿透的鳞片挂在网眼上。停船网就瘪下去；它只兜船尾拖过的那条路，船头来的鱼它管不着。',
+  depthcharge: '深水炸弹从船头抛出去，越过船边的鱼群，落到远处最密的那一团才沉下去炸开。近处和船侧都是它的死角；船头没对准远处鱼群，它就不落弹；引信还要等一息，鱼散了就只炸起一柱水。',
+  whaleoil: '鲸油顺着船头喷筒泼出去，把面朝的那片鱼浇得又黏又滑，海面也浮起一层油。油本身烧不死鱼；没有火源，它只是让鱼游得慢一点。',
 };
 // 撞角的配置描述与分级表不一致，这里只写机制、不写数字，避免图鉴给出错误承诺。
 // 其余条目保持手写文案，由 tools/check_text_values.mjs 对照 config 校验。
@@ -100,7 +103,7 @@ const CODEX_PASSIVE_DESC = {
   sail: '航速 +6%/级；与舷炮组成进化线',
   compass: '雷击范围 +15%', ram: '撞角附加撞击伤害', net: '诱灯范围 +15%',
   school: '召唤物伤害 +24%', tide: '漩涡范围 +17%',
-  keel: '冲撞伤害 +20%', loader: '舷炮射速 +3%', draught: '最大船体 +24',
+  keel: '冲撞伤害 +20%', loader: '舷炮击沉鱼回填装填', draught: '最大船体 +24',
 };
 const CODEX_ITEM_DESC = {
   // 数值直接从 config 取值：另一条线调平衡时图鉴不会漂移
@@ -128,10 +131,11 @@ const STATUS_SYNERGY = {
   lantern: '火→油爆', dolphin: '群游打湿', whirlpool: '打湿→雷/冰', charge: '重击→碎冰',
   tentacle: '群游打湿', frost: '湿→冻结→碎冰',
   mine: '油污+火→爆燃', beacon: '火→油爆', ballista: '重击→碎冰', whalesong: '打湿→雷/冰',
+  trawl: '拖网打湿→雷/冰', depthcharge: '重击→碎冰 / 引爆油池', whaleoil: '油污+火→爆燃',
 };
 const PASSIVE_SYNERGY = {
   sail: '无状态·直接数值', compass: '感电连锁更远', ram: '冲撞附带湿身', net: '燃烧/油污更久',
-  school: '召唤物命中打湿', tide: '湿身/冻结更稳', keel: '碎冰更狠', loader: '提高引燃频率',
+  school: '召唤物命中打湿', tide: '湿身/冻结更稳', keel: '碎冰更狠', loader: '击沉回填舷炮',
   draught: '无状态·直接数值',
 };
 const EVO_SYNERGY = {
@@ -140,6 +144,7 @@ const EVO_SYNERGY = {
   '深渊潮汐': '持续打湿', '破城冲角': '撞碎冻结',
   '深渊寒潮': '湿→冻结', '深渊触须': '召唤物打湿', '深渊雷区': '留油→遇火引爆',
   '焚天灯塔': '点燃油污', '鲸骨巨弩': '击碎冻结', '深渊鲸歌': '声波打湿',
+  '深渊拖网': '拖网打湿聚拢', '连环震爆': '击碎冻结 / 引爆油池', '燃海鲸油': '双油池引燃',
 };
 const CODEX_EVOLVE = [
   ['broadside', 'sail', '连环炮阵'], ['lightning', 'compass', '风暴之心'],
@@ -150,6 +155,8 @@ const CODEX_EVOLVE = [
   ['tentacle', 'school', '深渊触须'], ['mine', 'tide', '深渊雷区'],
   ['beacon', 'compass', '焚天灯塔'], ['ballista', 'keel', '鲸骨巨弩'],
   ['whalesong', 'school', '深渊鲸歌'],
+  ['trawl', 'tide', '深渊拖网'], ['depthcharge', 'keel', '连环震爆'],
+  ['whaleoil', 'net', '燃海鲸油'],
 ];
 
 const ERR_TEXT = {
