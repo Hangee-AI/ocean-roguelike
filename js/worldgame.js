@@ -15,6 +15,7 @@ export class WorldGame extends LonglineGame {
     this.worldSave = new WorldSave();
     this.world = new WorldMap(this.worldSave);
     this.world.setViewport(this.viewW, this.viewH, this.safe);
+    this._syncSaveNotices();
     this._worldStyle = null;    // 本次启航强制使用的地图模板 id
     this._worldRegion = null;   // 本次启航的区域 id
     this._worldQuick = false;   // 是否快速模式（不写探索档）

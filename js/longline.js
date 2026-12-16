@@ -68,6 +68,7 @@ export class LonglineGame extends Game {
     this._recoverPending();
     // 启动自愈：career 只是 archive 的派生视图，若上次结算有过写失败/漂移，这里以 archive 重算。
     try { Career.reconcile(); } catch (e) { /* 自愈失败不阻断启动 */ }
+    this._syncSaveNotices();
   }
 
   // 启动补结算：上一次在结算页退出/被杀时留下的快照，按至多一次补记

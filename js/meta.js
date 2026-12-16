@@ -1,11 +1,15 @@
 // 局外成长（§3 循环闭合）：打捞遗物 → 船坞永久改造，本地存储跨局保存
 // 数值全在 CONFIG.meta，逻辑里不出现具体数字
 import { CONFIG } from './config.js';
-import { readStored } from './storage.js';
+import {
+  readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
+} from './storage.js';
 
 const KEY = 'nuchaogufan_meta_v1';
 const LEGACY_KEY = 'ocean_meta_v1'; // 改名前的旧键：只读迁移，保留一个版本
 const SAVE_VERSION = 1;
+const FUTURE_TEXT = '船坞存档来自更高版本，已只读保护，不会覆盖原档';
+const CORRUPT_TEXT = '船坞存档损坏，原档已备份，按可读部分恢复';
 
 // 船坞武器解锁节点 → 局内武器 id（出海装备只认这几件）
 const UNLOCK_WEAPON = {
@@ -34,13 +38,24 @@ export class Meta {
     this.relics = 0;
     for (const id of Object.keys(this.upgrades)) this.upgrades[id] = 0;
     this.loadout = [];
+    this._locked = false;
     try {
       const raw = readStored(KEY, LEGACY_KEY);
-      if (!raw) return;
-      const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
-      if (!d || typeof d !== 'object') return;
+      const p = parseSaveRaw(raw);
+      if (p.bad) {
+        backupCorruptSave(KEY, raw);
+        reportSaveNotice(KEY, 'corrupt', CORRUPT_TEXT);
+        return;
+      }
+      if (p.empty) return;
+      const d = p.data;
       const v = d.v | 0;
-      if (v > SAVE_VERSION) return; // 未来版本：拒绝读取
+      if (v > SAVE_VERSION) {
+        // 未来版本：拒绝读取，并锁定为只读，任何加遗物/购买都不能把原档覆盖成新档
+        this._locked = true;
+        reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+        return;
+      }
       this.relics = Math.max(0, Math.min(999999, d.relics | 0));
       const ups = d.upgrades || {};
       for (const id of Object.keys(this.upgrades)) {
@@ -58,11 +73,12 @@ export class Meta {
         this.upgrades.whirlpoolUnlock = 1;
         migrated = true;
       }
-      if (migrated) this._save();
       // 出海装备：只保留"已解锁的合法武器 id"，去重并截断上限。
       // 老存档没有这个字段（undefined）时按"已解锁的前 N 件"补齐，避免一进局两手空空。
+      // 注意：必须等 loadout 解析/补齐完再统一落盘，否则迁移时提前 _save 会把旧 loadout 写成空数组。
       const maxN = (CONFIG.buildFocus && CONFIG.buildFocus.loadoutMax) || 2;
       const legal = this.unlockedWeapons();
+      let dirty = migrated;
       if (Array.isArray(d.loadout)) {
         const seen = new Set();
         for (const id of d.loadout) {
@@ -73,14 +89,19 @@ export class Meta {
         }
       } else {
         this.loadout = legal.slice(0, maxN);
-        this._save();
+        dirty = true;
       }
+      if (dirty) this._save();
     } catch (e) {
       // 无存档/存档损坏：按新档处理
     }
   }
 
   _save() {
+    if (this._locked || isFutureSave(KEY, SAVE_VERSION)) {
+      if (isFutureSave(KEY, SAVE_VERSION)) reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+      return false;
+    }
     try {
       tt.setStorageSync(KEY, JSON.stringify({
         v: SAVE_VERSION,
@@ -88,8 +109,10 @@ export class Meta {
         upgrades: this.upgrades,
         loadout: this.loadout,
       }));
+      return true;
     } catch (e) {
       // 存储失败不影响本局
+      return false;
     }
   }
 

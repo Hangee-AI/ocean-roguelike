@@ -103,12 +103,16 @@ app_crash ｜ kind、message、stack；window_error 另含 filename、line、col
 以下数据保存在您的设备本地（抖音小游戏 tt 存储），当前版本不会上传到我们的服务器：
 
 存储键 ｜ 内容 ｜ 用途 ｜ 是否上传
-nuchaogufan_meta_v1 ｜ 遗物数量、船坞改造等级 ｜ 局外成长存档 ｜ 否
-nuchaogufan_career_v1 ｜ 生涯场次、胜场、最佳成绩、死亡原因、图鉴解锁 ｜ 生涯/图鉴 ｜ 否
+nuchaogufan_meta_v1 ｜ 遗物数量、船坞改造等级、出海装备 ｜ 局外成长存档 ｜ 否
+nuchaogufan_archive_v1 ｜ 生涯六项累计、图鉴解锁、成就、挑战记录（v2 事实源） ｜ 生涯/图鉴/成就 ｜ 否
+nuchaogufan_career_v1 ｜ 死亡原因、最近 5 局、连胜、图鉴解锁态（archive 的派生扩展） ｜ 生涯/战绩展示 ｜ 否
+nuchaogufan_world_v1 ｜ 五区测绘度、线索、图纸、剧情节点、每日局数 ｜ 大世界探索 ｜ 否
+nuchaogufan_pending_v1 / nuchaogufan_pending_claim_v1 ｜ 结算页待落库快照与补结算认领标记 ｜ 防止结算丢失/重复 ｜ 否
+*_backup ｜ 损坏存档的原始备份（仅修复前保留） ｜ 存档兜底与排查 ｜ 否
 nuchaogufan_lb_v1 ｜ 每日种子本地前 5 名分数 ｜ 本地排行榜 ｜ 否
 nuchaogufan_settings_v1 ｜ 震动、音乐、音效、色盲配色、字号 ｜ 设置 ｜ 否
 nuchaogufan_theme_v1 ｜ 界面主题 ｜ 设置 ｜ 否
-nuchaogufan_tutorial_v1 / nuchaogufan_run_tips_v2 / nuchaogufan_run_tips_v3 ｜ 新手引导是否已看 ｜ 引导 ｜ 否
+nuchaogufan_tutorial_v1 / nuchaogufan_run_tips_v2 / nuchaogufan_run_tips_v3 / nuchaogufan_run_tips_v4 ｜ 新手引导是否已看 ｜ 引导 ｜ 否
 nuchaogufan_daily_v1 ｜ 当日局数、击杀数、单局进化次数、领取状态 ｜ 每日目标 ｜ 否
 nuchaogufan_tlm_q_v1 ｜ 埋点事件队列（最多 200 条） ｜ 运行诊断 ｜ 当前版本：否
 nuchaogufan_tlm_sid ｜ 随机会话 ID ｜ 事件去重/关联 ｜ 当前版本：否

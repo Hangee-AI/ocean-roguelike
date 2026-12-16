@@ -3,13 +3,17 @@
 // 只以 archive 为准；本档降级为派生视图，仅保留 archive 未覆盖的展示字段
 // （死因 / 最近 5 局 / 连胜 / 连击 / 峰值 DPS / 图鉴解锁态）。
 // 存档版本号保持 5：字段结构未变，旧包回滚时仍能读取扩展字段。
-import { readStored } from './storage.js';
+import {
+  readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
+} from './storage.js';
 import { loadArchiveData, isArchiveFuture } from './archive.js';
 
 const KEY = 'nuchaogufan_career_v1';
 const LEGACY_KEY = 'ocean_career_v1'; // 改名前的旧键：只读迁移，保留一个版本
 const SAVE_VERSION = 5;
 const RECENT_MAX = 5;
+const FUTURE_TEXT = '生涯存档来自更高版本，已只读保护，不会覆盖原档';
+const CORRUPT_TEXT = '生涯存档损坏，原档已备份，扩展战绩按可读部分恢复';
 
 function blank() {
   return {
@@ -42,9 +46,18 @@ function clampCount(v) {
 function readLocal() {
   try {
     const raw = readStored(KEY, LEGACY_KEY);
-    if (!raw) return blank();
-    const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    if (!d || typeof d !== 'object' || (d.v | 0) > SAVE_VERSION) return blank();
+    const p = parseSaveRaw(raw);
+    if (p.bad) {
+      backupCorruptSave(KEY, raw);
+      reportSaveNotice(KEY, 'corrupt', CORRUPT_TEXT);
+      return blank();
+    }
+    if (p.empty) return blank();
+    const d = p.data;
+    if ((d.v | 0) > SAVE_VERSION) {
+      reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+      return blank();
+    }
     const c = blank();
     c.runs = clampCount(d.runs);
     c.wins = Math.min(c.runs, clampCount(d.wins));
@@ -83,7 +96,12 @@ function readLocal() {
 }
 
 function write(c) {
-  try { tt.setStorageSync(KEY, JSON.stringify(c)); } catch (e) { /* 存储失败不影响本局 */ }
+  // 更高版本的生涯档只读保护：回滚包不覆盖新版本写入的扩展字段。
+  if (isFutureSave(KEY, SAVE_VERSION)) {
+    reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+    return false;
+  }
+  try { tt.setStorageSync(KEY, JSON.stringify({ ...c, v: SAVE_VERSION })); return true; } catch (e) { return false; }
 }
 
 // 把事实源（archive）的六项累计覆盖到派生视图上。

@@ -1,10 +1,14 @@
 // 每日目标（回访钩子）：今日三局 / 击杀数 / 单局进化，进度本地保存、达成后可领取少量遗物。
 // 只在本地存档上追加字段，不改船坞/生涯/结算的既有落库逻辑，也不影响任何局内数值。
-import { readStored } from './storage.js';
+import {
+  readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
+} from './storage.js';
 
 const KEY = 'nuchaogufan_daily_v1';
 const LEGACY_KEY = 'ocean_daily_v1'; // 改名前的旧键：只读迁移
 const SAVE_VERSION = 1;
+const FUTURE_TEXT = '每日目标存档来自更高版本，已只读保护';
+const CORRUPT_TEXT = '每日目标存档损坏，原档已备份，今日进度已重置';
 
 // 三条轻量目标：完成难度低、跨局累积，给“今天再来几局”一个具体理由。
 export const DAILY_GOALS = [
@@ -33,12 +37,23 @@ export class Daily {
 
   _load() {
     const today = dayKey();
+    this._locked = false;
     try {
       const raw = readStored(KEY, LEGACY_KEY);
-      if (!raw) return blank(today);
-      const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
-      if (!d || typeof d !== 'object') return blank(today);
-      if ((d.v | 0) > SAVE_VERSION || d.day !== today) return blank(today);
+      const p = parseSaveRaw(raw);
+      if (p.bad) {
+        backupCorruptSave(KEY, raw);
+        reportSaveNotice(KEY, 'corrupt', CORRUPT_TEXT);
+        return blank(today);
+      }
+      if (p.empty) return blank(today);
+      const d = p.data;
+      if ((d.v | 0) > SAVE_VERSION) {
+        this._locked = true;
+        reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+        return blank(today);
+      }
+      if (d.day !== today) return blank(today);
       const claimed = {};
       const src = d.claimed && typeof d.claimed === 'object' ? d.claimed : {};
       for (const id of Object.keys(src)) if (src[id]) claimed[String(id).slice(0, 16)] = 1;
@@ -58,7 +73,11 @@ export class Daily {
   }
 
   _save() {
-    try { tt.setStorageSync(KEY, JSON.stringify(this.state)); } catch (e) { /* 存储失败不影响本局 */ }
+    if (this._locked || isFutureSave(KEY, SAVE_VERSION)) {
+      if (isFutureSave(KEY, SAVE_VERSION)) reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+      return false;
+    }
+    try { tt.setStorageSync(KEY, JSON.stringify(this.state)); return true; } catch (e) { return false; }
   }
 
   // 跨天自动清零（App 常驻过夜也能正确重置）

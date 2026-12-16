@@ -131,7 +131,14 @@ window.addEventListener('unhandledrejection', (e) => __showErr('[promise] ' + (e
       },
     }),
     setStorageSync: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
-    getStorageSync: (k) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : ''; } catch (e) { return ''; } },
+    // 损坏的 JSON 原样返回（与真机 tt 存储一致），交给各存档模块做备份/提示/兜底；不能静默吞成空档。
+    getStorageSync: (k) => {
+      try {
+        const s = localStorage.getItem(k);
+        if (!s) return '';
+        try { return JSON.parse(s); } catch (e) { return s; }
+      } catch (e) { return ''; }
+    },
     removeStorageSync: (k) => { try { localStorage.removeItem(k); } catch (e) {} },
     createRewardedVideoAd: null,
     createWebAudioContext: () => null,

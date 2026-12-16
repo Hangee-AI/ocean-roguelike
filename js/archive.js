@@ -1,7 +1,9 @@
 // 长线档案存档：图鉴解锁计数 + 成就 + 挑战记录。
 // v2 起同时作为「生涯战绩」的唯一事实源：runs/wins/bestKills/bestScore/bestTime/bossKills
 // 六个累计字段只以本档为准；career.js 降级为派生视图（另存死因/最近局等展示字段）。
-import { readStored } from './storage.js';
+import {
+  readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
+} from './storage.js';
 import {
   FISH_ORDER, BOSS_ORDER, WEAPON_ORDER, PASSIVE_ORDER, EVOLUTIONS, ITEM_ORDER, MAP_ORDER, progressOf,
   RETIRED_WEAPON_ORDER, RETIRED_EVOLUTION_NAMES,
@@ -50,22 +52,17 @@ function clampCount(v) {
   return Math.max(0, Math.min(999999, n));
 }
 
-function parse(raw) {
-  let d = raw;
-  for (let i = 0; i < 2 && typeof d === 'string'; i++) {
-    if (!d) return null;
-    try { d = JSON.parse(d); } catch (e) { return null; }
-  }
-  return d && typeof d === 'object' ? d : null;
-}
+const FUTURE_TEXT = '长线存档来自更高版本，已只读保护，不会覆盖原档';
+const CORRUPT_TEXT = '长线存档损坏，原档已备份，进度按可读部分恢复';
 
 // 读取旧 career 档（含改名前的 ocean_* 键），只用于一次性迁移。
 function readCareerForMigration() {
   try {
     const raw = readStored(CAREER_KEY, CAREER_LEGACY_KEY);
-    const d = parse(raw);
-    if (!d || (d.v | 0) > CAREER_MAX_VERSION) return null;
-    return d;
+    const p = parseSaveRaw(raw);
+    if (p.empty || p.bad) return null;
+    if ((p.data.v | 0) > CAREER_MAX_VERSION) return null;
+    return p.data;
   } catch (e) {
     return null;
   }
@@ -131,9 +128,19 @@ function normalize(d) {
 
 function read() {
   try {
-    const d = parse(readStored(KEY, ''));
-    // 未来版本：按空档处理，也不要把 career 迁进来（避免污染新版本数据）
-    if (d && (d.v | 0) > SAVE_VERSION) return blank();
+    const raw = readStored(KEY, '');
+    const p = parseSaveRaw(raw);
+    if (p.bad) {
+      // 损坏档：先把原始值备份，再做迁移修复；原档不受损，损坏后可追溯。
+      backupCorruptSave(KEY, raw);
+      reportSaveNotice(KEY, 'corrupt', CORRUPT_TEXT);
+    }
+    const d = p.data;
+    // 未来版本（降级/回滚）：按空档运行，但只读锁定，绝不覆盖磁盘上的新版本档案。
+    if (d && (d.v | 0) > SAVE_VERSION) {
+      reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+      return blank();
+    }
     const c = normalize(d);
     // 旧档/首次启动：把 career 的六项累计并进 archive，并写 v2 标记，之后不再重复迁移。
     if (!d || (d.v | 0) < SAVE_VERSION) {
@@ -154,16 +161,19 @@ export function loadArchiveData() {
 
 // 未来版本档案（用户从新版本回滚）不可读，也不能拿空档去覆盖 career。
 export function isArchiveFuture() {
-  try {
-    const d = parse(readStored(KEY, ''));
-    return !!d && (d.v | 0) > SAVE_VERSION;
-  } catch (e) {
-    return false;
-  }
+  return isFutureSave(KEY, SAVE_VERSION);
 }
 
 function write(c) {
-  try { tt.setStorageSync(KEY, JSON.stringify(c)); } catch (e) { /* 存储不可用不影响本局 */ }
+  // 写前再查磁盘版本：即使本实例启动时读到旧档，也不能在另一个实例写入新版本后把它覆盖掉。
+  if (isFutureSave(KEY, SAVE_VERSION)) {
+    reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+    return false;
+  }
+  try {
+    tt.setStorageSync(KEY, JSON.stringify({ ...c, v: SAVE_VERSION }));
+    return true;
+  } catch (e) { return false; }
 }
 
 function seenSet(bucket) {
@@ -198,8 +208,14 @@ export class Archive {
   //         fishKinds:Set, weapons:Object, evoNames:[], itemKinds:Set, achIds:[],
   //         challengeId, endlessStage }
   record(run = {}) {
+    // 未来版本档案只读保护：整笔落库跳过，绝不用空档覆盖新版本数据。
+    if (isArchiveFuture()) {
+      reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+      return {};
+    }
     // 多开/连续结算：先合并磁盘上的最新档案，避免 B 实例用旧快照覆盖 A 已写入的进度
     this.data = read();
+    if (isArchiveFuture()) return {};
     const d = this.data;
     const before = {};
     for (const b of Object.keys(ALLOWED)) before[b] = seenSet(d[b]);

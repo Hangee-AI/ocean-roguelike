@@ -40,8 +40,7 @@ function ignored(rel, isDir) {
 const required = [
   ['folder', 'server'], ['folder', 'tools'], ['folder', 'docs'], ['folder', '_sim'],
   ['folder', 'ma'], ['folder', 'js.bak-20261202'], ['folder', '.shots'], ['folder', 'log'],
-  ['file', 'net-dev.html'], ['file', 'js/net/dev-page.js'],
-  ['file', 'preview.html'], ['file', '_sim_harness.html'], ['file', 'menu-concepts.html'],
+  ['file', 'preview.html'], ['file', '_sim_harness.html'],
   ['suffix', '.md'],
 ];
 for (const [type, value] of required) {

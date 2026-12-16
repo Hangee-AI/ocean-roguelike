@@ -6,7 +6,7 @@ import { resolveNetEndpoint } from './net/endpoint.js';
 import { CONFIG } from './config.js';
 import { Career } from './career.js';
 import { MenuBackdrop } from './menubg.js';
-import { readStored } from './storage.js';
+import { readStored, getSaveNotices } from './storage.js';
 import { theme, themeRadius, cycleTheme, THEMES, getThemeId } from './theme.js';
 import { LEGAL_DOCS, LEGAL_VERSION } from './legal.js';
 import { Archive } from './archive.js';
@@ -228,6 +228,8 @@ export class Menu {
     this._reconnectAt = 0;
     this.rematchPending = false; // 结算「同房重开」：等待 room-rematched
     this.notice = null;
+    // 存档降级/损坏提示（仅在异常读档时非空；正常路径保持空串，不占位不改变布局）
+    this.saveNoticeText = getSaveNotices().map((n) => n.text).join('；');
     this.selectedMode = -1;   // -1 = 剧情入口（海图选区域），也是主按钮默认落点
     this.selectedShip = 0;
     // 单人剧情统一从大世界海图启航；主菜单轮播只保留不依赖海图的模式（同屏双人/无尽/挑战）。
@@ -256,6 +258,10 @@ export class Menu {
   _markTutorialSeen() {
     this.tutorialSeen = true;
     try { tt.setStorageSync(TUTORIAL_KEY, 1); } catch (e) { /* ignore */ }
+  }
+
+  setSaveNotice(text) {
+    this.saveNoticeText = text || '';
   }
 
   // 模式轮播只展示不依赖海图的模式；solo 由海图启航，不在这里循环。
@@ -2689,6 +2695,13 @@ export class Menu {
     ctx.fillStyle = T.dark ? 'rgba(115,133,126,0.62)' : T.faint;
     ctx.font = `11px ${T.font}`;
     _snapText(ctx, `怒潮孤帆 v${CONFIG.telemetry.version} · 种子 ${seed}`, this.w - 14, this.h - 10);
+    // 存档异常提示：只在降级/损坏兜底时出现，复用底部小字样式，不新起面板。
+    if (this.saveNoticeText) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.dangerA(0.92);
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, this.saveNoticeText, 14, this.h - 10, Math.max(120, this.w - 190));
+    }
     ctx.restore();
   }
   _renderHelp(ctx) {
