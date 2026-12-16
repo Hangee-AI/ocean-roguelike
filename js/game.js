@@ -45,7 +45,7 @@ import { Settings } from './settings.js';
 import { Platform } from './platform.js';
 import { Daily } from './daily.js';
 import { Onboarding } from './onboarding.js';
-import { Actions, actionButtons } from './actions.js';
+import { Actions, controlLayout } from './actions.js';
 import { getSaveNotices, flushSaveNoticeToast } from './storage.js';
 
 // 道具名与配色（§8 四分法：生存/信息/干扰/强化；单人取生存+干扰+强化）
@@ -300,9 +300,11 @@ export class Game {
       if (this.online && this.mode && this.mode.onTap && this.mode.onTap(ux, uy, sw, sh, primary)) return true;
       // 局内：点击血条下方的道具槽使用道具
       if (this._tapItem(ux, uy, sw)) return true;
-      // 局内：点击主动大招按钮（HUD 右下/双人半屏中央）
-      const sid = this.hud.hitSkill(ux, uy, sw, sh, this.players.length);
-      if (sid >= 0) { this._castSkill(this.players[sid]); return true; }
+      // 局内：点击主动大招按钮（旧操作 A 走这里；新操作 B 由技能热区在按下的同一帧触发）
+      if (this.settings.legacyControls) {
+        const sid = this.hud.hitSkill(ux, uy, sw, sh, this.players.length);
+        if (sid >= 0) { this._castSkill(this.players[sid]); return true; }
+      }
       return false;
     };
 
@@ -313,7 +315,10 @@ export class Game {
       const p = this.players[zone.playerId];
       if (!p || !p.actions || p.wreck || p.ship.hp <= 0) return;
       if (zone.kind === 'dash') this._tryDash(p);
-      else if (zone.kind === 'charge') {
+      else if (zone.kind === 'skill') {
+        this._castSkill(p);
+        this._noteGuide('dash');
+      } else if (zone.kind === 'charge') {
         p.actions.startCharge(p, x, y, touchId);
         this._noteGuide('dash');
       }
@@ -330,11 +335,25 @@ export class Game {
       if (this.scene !== 'game' || (this.levelup && this.levelup.active)) p.actions.cancelCharge();
       else p.actions.releaseCharge(this, p, touchId);
     };
-    this.input.onDoubleTap = (x, y) => {
+    // 双击冲刺只属于旧操作（A）；新操作（B）取消隐藏手势，冲刺只走明确按钮/键盘/手柄
+    this.input.onDoubleTap = this.settings.legacyControls ? (x, y) => {
       if (this.scene !== 'game' || !this.players || (this.levelup && this.levelup.active)) return;
       const id = this.players.length > 1 ? (x >= this.viewW / 2 ? 1 : 0) : 0;
       const p = this.players[id];
       if (p && p.actions && !p.wreck && p.ship.hp > 0) this._tryDash(p);
+    } : null;
+    // 键盘（Space/J 冲刺，K/L/E 风暴之眼）与手柄（A/RT 冲刺，B/X 风暴之眼）：只复用现有动作
+    this.input.onAltDash = (pid) => {
+      this.sound.unlock();
+      if (this.scene !== 'game' || !this.players || (this.levelup && this.levelup.active)) return;
+      const p = this.players[pid] || this.players[0];
+      if (p && p.actions && !p.wreck && p.ship.hp > 0) this._tryDash(p);
+    };
+    this.input.onAltSkill = (pid) => {
+      this.sound.unlock();
+      if (this.scene !== 'game' || !this.players || (this.levelup && this.levelup.active)) return;
+      const p = this.players[pid] || this.players[0];
+      if (p) this._castSkill(p);
     };
 
     // 前后台恢复：隐藏时暂停推进并清空时间基准，回前台不会一次性补进一大段 dt
@@ -786,8 +805,8 @@ export class Game {
       // 主动大招（发售路线图 §0「主动技能（大招）与冷却 UI」）：字段名与 hud.js 的 ULTIMATE 对齐。
       // 冷却归玩法层计时，HUD 只读 cd/maxCd 画径向进度；世界/联机接入时保留这套字段即可。
       skill: { cd: 0, maxCd: ULTIMATE.maxCd, castT: 0 },
-      // 操作轴：冲刺/闪避 + 蓄力穿甲炮（状态与数值见 js/actions.js、js/actionconfig.js）
-      actions: new Actions(ship),
+      // 操作轴：冲刺/闪避 + 穿甲炮（状态与数值见 js/actions.js、js/actionconfig.js）
+      actions: new Actions(ship, this.settings ? this.settings.controlScheme : 'streamlined'),
     };
   }
 
@@ -1101,6 +1120,11 @@ export class Game {
     const spawns = this.mode.spawns(this.mapGen.map);
     const shipId = (this.menu.ships[this.menu.selectedShip] || {}).id || 'sail';
     this._bindPlayers(spawns.map((s, i) => this._makePlayer(i, s, true, shipId)));
+    // 同种子可复现：海面时钟归零，避免菜单停留时长（波浪相位）改变开局浪推/船位
+    if (this.sea) {
+      this.sea.time = 0;
+      if (this.sea._refreshWind) this.sea._refreshWind(0);
+    }
     this.fishSchool = new FishSchool(this.mapGen.map, mulberry32(hashSeed(this.seed + '::fish')), this.renderTier);
     this.shark = new Shark(this.mapGen.map, mulberry32(hashSeed(this.seed + '::shark')));
     this.seaLife = new SeaLife(this.mapGen.map, mulberry32(hashSeed(this.seed + '::sealife')), this.seabed);
@@ -2092,6 +2116,8 @@ export class Game {
     const ritual = this._markChoices(p, choices);
     // 第一次升级：把“先拿主武器”的说明挂在面板副标题上，只出现一次
     const levelGuide = this.onboarding ? this.onboarding.guide('levelup') : null;
+    // 面板即暂停：清掉按住中的摇杆/蓄力/键盘手柄状态，关闭面板后不残留移动或按键
+    if (this.input) { this._cancelCharges(); this.input.reset(); }
     this.levelup.open(choices, this.players.length > 1 ? p.id : null, this._rerollState, p.weapons, levelGuide ? levelGuide.text : null);
     // 连升/双方同时升级会在同一帧串行开面板：只让第一次发声，避免 levelup 同音源叠响
     const nowMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -2727,7 +2753,7 @@ export class Game {
     return tip ? tip.text : '';
   }
 
-  // 操作轴热区：位置与绘制共用 actionButtons，保证点得到、画得准
+  // 操作轴热区：位置与绘制共用 controlLayout，保证点得到、画得准
   _updateActionZones() {
     if (!this.input) return;
     const players = this.players || [];
@@ -2736,11 +2762,16 @@ export class Game {
     const sw = Math.max(160, this.viewW - (sa.left || 0) - (sa.right || 0));
     const sh = Math.max(160, this.viewH - (sa.top || 0) - (sa.bottom || 0));
     const count = players.length;
+    const scheme = this.settings ? this.settings.controlScheme : 'streamlined';
     const zones = [];
     for (const p of players) {
-      const b = actionButtons(sw, sh, p.id, count);
+      const b = controlLayout(sw, sh, p.id, count, scheme);
       zones.push({ kind: 'dash', playerId: p.id, x: b.dash.x + (sa.left || 0), y: b.dash.y + (sa.top || 0), r: b.dash.r });
-      zones.push({ kind: 'charge', playerId: p.id, x: b.charge.x + (sa.left || 0), y: b.charge.y + (sa.top || 0), r: b.charge.r });
+      if (scheme === 'legacy' && b.charge) {
+        zones.push({ kind: 'charge', playerId: p.id, x: b.charge.x + (sa.left || 0), y: b.charge.y + (sa.top || 0), r: b.charge.r });
+      } else if (scheme !== 'legacy' && b.skill) {
+        zones.push({ kind: 'skill', playerId: p.id, x: b.skill.x + (sa.left || 0), y: b.skill.y + (sa.top || 0), r: b.skill.r });
+      }
     }
     this.input.setZones(zones);
   }
@@ -4731,6 +4762,12 @@ export class Game {
   update(dt) {
     // 世界层还没烘焙完：只更新菜单，避免访问 this.sea/this.camera
     if (!this._worldReady) { if (this.menu) this.menu.update(dt); return; }
+    // 键盘/手柄：放在顿帧早退之前读取，命中顿帧期间按下的冲刺/大招不丢边沿；
+    // 非局内/升级面板期间强制清空，避免暂停或切后台后残留按键。
+    if (this.input) {
+      const altActive = this.scene === 'game' && !(this.levelup && this.levelup.active);
+      this.input.pollAlt(altActive);
+    }
     // 命中顿帧：中/重档命中后冻结世界一瞬。联机不冻结，避免本地时钟与权威快照错位。
     if (this.scene === 'game' && this.hitstop > 0 && !this.online) {
       this.hitstop = Math.max(0, this.hitstop - dt);

@@ -32,7 +32,7 @@ export class Settings {
   constructor() {
     this.data = {
       vibrate: true, colorblind: false, textScale: 1, music: true, sfx: true,
-      quality: 'auto', reduceShake: false, reduceFx: false,
+      quality: 'auto', reduceShake: false, reduceFx: false, controlScheme: 'streamlined',
     };
     this._subs = [];
     try {
@@ -44,6 +44,18 @@ export class Settings {
     if (!QUALITIES.some((q) => q.v === this.data.quality)) this.data.quality = 'auto';
     this.data.reduceShake = !!this.data.reduceShake;
     this.data.reduceFx = !!this.data.reduceFx;
+    if (this.data.controlScheme !== 'legacy' && this.data.controlScheme !== 'streamlined') {
+      this.data.controlScheme = 'streamlined';
+    }
+    // 预览/验收 A/B 对照：?controls=legacy 强制旧操作（A），?controls=streamlined 强制新操作（B）。
+    // 仅本次会话生效，不写回存档，避免验收脚本污染玩家设置。
+    try {
+      if (typeof location !== 'undefined' && location.search) {
+        const q = new URLSearchParams(location.search).get('controls');
+        if (q === 'legacy' || q === 'a' || q === 'A') this.data.controlScheme = 'legacy';
+        else if (q === 'streamlined' || q === 'new' || q === 'b' || q === 'B') this.data.controlScheme = 'streamlined';
+      }
+    } catch (e) { /* 无 location 环境：沿用默认 */ }
   }
 
   get vibrate() { return !!this.data.vibrate; }
@@ -54,6 +66,8 @@ export class Settings {
   get quality() { return this.data.quality || 'auto'; }
   get reduceShake() { return !!this.data.reduceShake; }
   get reduceFx() { return !!this.data.reduceFx; }
+  get controlScheme() { return this.data.controlScheme === 'legacy' ? 'legacy' : 'streamlined'; }
+  get legacyControls() { return this.controlScheme === 'legacy'; }
 
   // 设置变更订阅：Game 用来即时应用音乐/音效/画面档位开关
   subscribe(fn) {

@@ -3,7 +3,7 @@
 import { CONFIG } from './config.js';
 import { FEEL } from './content.js';
 import { theme, themeRadius } from './theme.js';
-import { actionButtons } from './actions.js';
+import { controlLayout } from './actions.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
@@ -1055,23 +1055,24 @@ export class Hud {
     }
   }
 
-  // ── 主动大招按钮：单人右下，双人各自半屏中央下方（避开左右武器条与绳距文字） ──
+  _scheme() {
+    return this.settings && this.settings.controlScheme === 'legacy' ? 'legacy' : 'streamlined';
+  }
+
+  // ── 主动大招按钮（与 actions.js 共用 controlLayout，保证热区/绘制一致） ──
   skillButton(w, h, playerId = 0, count = 1) {
-    const r = 31;
-    // 双人：大招外移，给半屏中央的救援长按键留出空位（之前两者圆心仅 34px，命中圈直接打架）
-    if (count > 1) return { x: w / 2 + (playerId === 0 ? -150 : 150), y: h - 64, r };
-    // 单人：大招落左手，冲刺/蓄力留右手，左右拇指都有落点
-    return { x: 84, y: h - 78, r };
+    return controlLayout(w, h, playerId, count, this._scheme()).skill;
   }
 
   // 操作轴按钮的文字由 actions.js 绘制；操作名已在按钮内，只有按钮正下方的提示需要底衬。
   // 这里不接管 canvas 方法，只负责垫深色底衬。
   _renderActionLabelBacking(ctx, w, h, count = 1) {
-    if (count > 1) return;
-    const b = actionButtons(w, h, 0, 1);
-    const d = b.dash, c = b.charge;
-    this._plate(ctx, d.x - 27, d.y + d.r + 4, 54, 15, 0.72, 5);
-    this._plate(ctx, c.x - 27, c.y + c.r + 5, 54, 15, 0.72, 5);
+    const scheme = this._scheme();
+    for (let i = 0; i < Math.max(1, count); i++) {
+      const b = controlLayout(w, h, i, count, scheme);
+      if (b.dash) this._plate(ctx, b.dash.x - 27, b.dash.y + b.dash.r + 4, 54, 15, 0.72, 5);
+      if (b.charge) this._plate(ctx, b.charge.x - 27, b.charge.y + b.charge.r + 5, 54, 15, 0.72, 5);
+    }
   }
 
   // 点击命中（返回玩家下标；未命中返回 -1）。game.input.onTap 在道具槽之后调用。
@@ -1092,12 +1093,15 @@ export class Hud {
     const ready = !dead && cd <= 0.001;
     const k = 1 - Math.min(1, cd / maxCd);
     const pulse = 0.5 + 0.5 * Math.sin(this.skillPulse * 3.2);
+    // 双人：P2 用青色与 P1 的金色区分按键归属
+    const accent = count > 1 && playerId === 1 ? '#8ee8e0' : T.hudAccent;
+    const accentA = count > 1 && playerId === 1 ? 'rgba(142,232,224,0.95)' : T.hudAccentA(0.95);
 
     ctx.save();
     // 就绪外光：呼吸金圈（§5.4 反馈层，少而准）
     if (ready) {
       ctx.globalAlpha = 0.16 + pulse * 0.14;
-      ctx.fillStyle = T.hudAccent;
+      ctx.fillStyle = accent;
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r + 9 + pulse * 3, 0, Math.PI * 2);
       ctx.fill();
@@ -1128,7 +1132,7 @@ export class Hud {
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r - 2.5, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = dead ? 'rgba(120,170,180,0.22)' : ready ? T.hudAccentA(0.95) : 'rgba(127,216,208,0.75)';
+    ctx.strokeStyle = dead ? 'rgba(120,170,180,0.22)' : ready ? accentA : 'rgba(127,216,208,0.75)';
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r - 2.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k);
     ctx.stroke();
@@ -1138,8 +1142,8 @@ export class Hud {
     ctx.globalAlpha = dead ? 0.28 : ready ? 1 : 0.5;
     ctx.translate(b.x, b.y);
     ctx.scale(0.92, 0.92);
-    ctx.strokeStyle = dead ? '#7a8a8e' : ready ? T.hudAccent : '#9fc8ce';
-    ctx.fillStyle = dead ? '#66767a' : ready ? T.hudAccent : '#7fa6ac';
+    ctx.strokeStyle = dead ? '#7a8a8e' : ready ? accent : '#9fc8ce';
+    ctx.fillStyle = dead ? '#66767a' : ready ? accent : '#7fa6ac';
     ctx.lineWidth = 2;
     // 眼形
     ctx.beginPath();
@@ -1906,6 +1910,7 @@ export class Hud {
     this._renderCombo(ctx, w, { x: w - 20, y: 104, flashY: 104 });
     this._renderKillFeed(ctx, w, 128 + Math.round(148 * CONFIG.world.height / CONFIG.world.width) + 12);
     this._renderStreakEnd(ctx, w, h);
+    this._renderActionLabelBacking(ctx, w, h, players.length);
     for (const p of players) this._renderSkill(ctx, w, h, p.id, p.skill, players.length, p.wreck);
     if (players[0] && !players[0].wreck) this._renderBuffBars(ctx, 20, 122, players[0].buffs);
     // 双人：P2 的救生筏/声呐剩余时间同样要可见（此前只画了 P1 的）

@@ -14,6 +14,12 @@ export const ACTION = {
     doubleTapRadius: 56,    // 两次点击最大间距
     wakeEvery: 0.02,        // 冲刺尾浪生成间隔
   },
+  // 操作方案（P18-E4）：
+  //   legacy      = 旧操作（A）：双击/按钮冲刺 + 按住拖动蓄力 + 独立大招键（3 键 + 隐藏手势）
+  //   streamlined = 新操作（B）：1 摇杆 + 2 动作键（冲刺 / 风暴之眼），穿甲炮自动充能、去双击
+  scheme: {
+    default: 'streamlined',
+  },
   charge: {
     holdFull: 1.15,         // 蓄满所需按住时长
     minHold: 0.30,          // 低于此时长松手＝取消（不发射）
@@ -28,6 +34,7 @@ export const ACTION = {
     pierce: 4,              // 最多穿透目标数
     aimDragMin: 18,         // 拖动超过此距离才改写瞄准方向
     bossRange: 340,         // 只有 BOSS 力竭窗口内、且在此距离内可破甲
+    autoFullTime: 2.2,     // B 方案自动充能到满所需秒数（满格沿船头自动发射；转向即瞄准）
   },
   ui: {
     dashColor: '#8fe8ff',
