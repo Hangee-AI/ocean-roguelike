@@ -1,0 +1,211 @@
+{
+  "schema": "b22-pack-size-v1",
+  "projectConfig": "project.config.json",
+  "ignoreRules": [
+    {
+      "type": "folder",
+      "value": ".git"
+    },
+    {
+      "type": "file",
+      "value": ".git"
+    },
+    {
+      "type": "file",
+      "value": ".gitignore"
+    },
+    {
+      "type": "folder",
+      "value": ".venv"
+    },
+    {
+      "type": "folder",
+      "value": "server"
+    },
+    {
+      "type": "folder",
+      "value": "tools"
+    },
+    {
+      "type": "folder",
+      "value": "docs"
+    },
+    {
+      "type": "folder",
+      "value": "_sim"
+    },
+    {
+      "type": "folder",
+      "value": "ma"
+    },
+    {
+      "type": "folder",
+      "value": ".shots"
+    },
+    {
+      "type": "folder",
+      "value": "log"
+    },
+    {
+      "type": "folder",
+      "value": "js.bak-20261202"
+    },
+    {
+      "type": "file",
+      "value": "net-dev.html"
+    },
+    {
+      "type": "file",
+      "value": "js/net/dev-page.js"
+    },
+    {
+      "type": "file",
+      "value": "js/anchor.js"
+    },
+    {
+      "type": "file",
+      "value": "js/boot.js"
+    },
+    {
+      "type": "file",
+      "value": "js/net/index.js"
+    },
+    {
+      "type": "file",
+      "value": "js/pvp/render.js"
+    },
+    {
+      "type": "file",
+      "value": "preview.html"
+    },
+    {
+      "type": "file",
+      "value": "_sim_harness.html"
+    },
+    {
+      "type": "file",
+      "value": "menu-concepts.html"
+    },
+    {
+      "type": "suffix",
+      "value": ".md"
+    },
+    {
+      "type": "file",
+      "value": "发售路线图.md"
+    },
+    {
+      "type": "file",
+      "value": "联机接入说明.md"
+    },
+    {
+      "type": "file",
+      "value": "设计文档.md"
+    },
+    {
+      "type": "file",
+      "value": "js/net/联机大厅接入说明.md"
+    },
+    {
+      "type": "file",
+      "value": "assets/sprites/fx_hit_1.png"
+    },
+    {
+      "type": "file",
+      "value": "assets/sprites/fx_hit_2.png"
+    },
+    {
+      "type": "file",
+      "value": "assets/sprites/fx_hit_3.png"
+    },
+    {
+      "type": "file",
+      "value": "assets/sprites/ship_main_hull_rim.png"
+    },
+    {
+      "type": "file",
+      "value": "assets/sprites/ship_ram_hull_rim.png"
+    },
+    {
+      "type": "file",
+      "value": "assets/sprites/ship_lantern_hull_rim.png"
+    },
+    {
+      "type": "file",
+      "value": "assets/sprites/ship_art_rim.png"
+    }
+  ],
+  "files": 255,
+  "bytes": 3311942,
+  "mb": 3.159,
+  "gzipBytes": 1838914,
+  "gzipMb": 1.754,
+  "byExt": {
+    ".js": {
+      "count": 99,
+      "size": 2155741
+    },
+    ".png": {
+      "count": 148,
+      "size": 913479
+    },
+    ".jpg": {
+      "count": 3,
+      "size": 238671
+    },
+    ".json": {
+      "count": 3,
+      "size": 2535
+    },
+    "(none)": {
+      "count": 1,
+      "size": 1093
+    },
+    ".txt": {
+      "count": 1,
+      "size": 423
+    }
+  },
+  "topFiles": [
+    {
+      "rel": "js/game.js",
+      "bytes": 332211
+    },
+    {
+      "rel": "js/menu.js",
+      "bytes": 230441
+    },
+    {
+      "rel": "assets/keyart.jpg",
+      "bytes": 129711
+    },
+    {
+      "rel": "js/hud.js",
+      "bytes": 101845
+    },
+    {
+      "rel": "js/fish.js",
+      "bytes": 86607
+    },
+    {
+      "rel": "js/weapons.js",
+      "bytes": 74941
+    },
+    {
+      "rel": "assets/keyart_1024.jpg",
+      "bytes": 60911
+    },
+    {
+      "rel": "js/worldmap.js",
+      "bytes": 59738
+    },
+    {
+      "rel": "js/mapbiome.js",
+      "bytes": 59737
+    },
+    {
+      "rel": "js/ship.js",
+      "bytes": 55093
+    }
+  ]
+}

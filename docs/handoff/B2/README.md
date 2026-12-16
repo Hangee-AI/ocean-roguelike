@@ -256,7 +256,7 @@
 
 ## 3. B2 波次入口（Wave 0–3）
 
-**四个波次目前均无交付物。** 下表是登记位；每波交付后把「任务 ID / 分支 / SHA / 文件清单 / 测试命令 / 原始输出 / 日期」补齐，
+**Wave 0–2 目前均无交付物；Wave 3 已登记 B2-22（包体／性能／真机开局实测，未过 G1）。** 下表是登记位；每波交付后把「任务 ID / 分支 / SHA / 文件清单 / 测试命令 / 原始输出 / 日期」补齐，
 并按 [TEMPLATE.md](TEMPLATE.md) 建 `docs/handoff/B2/W<N>-<任务号>/README.md`。
 
 ### 3.1 总表
@@ -266,7 +266,7 @@
 | Wave 0 | 待派发 | — | — | `docs/handoff/B2/W0-<任务号>/` | **待交付** |
 | Wave 1 | 待派发 | — | — | `docs/handoff/B2/W1-<任务号>/` | **待交付** |
 | Wave 2 | 待派发 | — | — | `docs/handoff/B2/W2-<任务号>/` | **待交付** |
-| Wave 3 | 待派发 | — | — | `docs/handoff/B2/W3-<任务号>/` | **待交付** |
+| Wave 3 | B2-22（包体／性能／真机开局） | `deliver/B2-22` | 配置修正提交见 `W3-B2-22/README.md` | `docs/handoff/B2/W3-B2-22/` | **待验收（未过 G1；真机 BLOCKED）** |
 
 > 「待派发」= 仓库内没有对应的 B2 任务书或分支，本批不臆造任务 ID。
 
@@ -296,11 +296,36 @@
 - **测试命令**：—　**测试原始输出**：—　**打包 / 生成日期**：—
 - **已知限制**：—　**验收状态**：**待交付**
 
-#### Wave 3 —— 待交付
+#### Wave 3 —— B2-22 包体／性能／真机开局
 
-- **任务 ID**：待派发　**分支**：—　**commit SHA**：—　**文件清单**：—
-- **测试命令**：—　**测试原始输出**：—　**打包 / 生成日期**：—
-- **已知限制**：—　**验收状态**：**待交付**
+> 本项只登记事实，未过 G1，不计入验收通过。真机项 BLOCKED。
+
+- **任务 ID**：B2-22
+- **分支**：`deliver/B2-22`（基于 `deliver/B2-03` @ `46edbcfd3232ba25482642132f4fb0eddb338a62`）
+- **推送**：见交付回执（无凭据时 `BLOCKED_AUTH`，改交 git bundle：路径 / 大小 / sha256 / ref 随回执）
+- **commit SHA**：配置修正提交（只含 `project.config.json`）见 `W3-B2-22/README.md` 与交付回执；分支 tip 为文档提交
+- **基线**：`28244a074c7b9d66eeaa8784973392cf43709bac`
+- **产物路径**：`project.config.json`（`packOptions.ignore` +4 条）、`docs/handoff/B2/W3-B2-22/`、`docs/handoff/REPORT_B2-22.md`
+- **文件清单**：`docs/handoff/B2/W3-B2-22/MANIFEST.txt`
+- **测试命令**：
+  ```bash
+  node tools/build-gate.mjs --skip-sim
+  npm run check:text
+  node server/package-check.mjs
+  PYTHONUNBUFFERED=1 python tools/regress/run.py
+  ```
+- **测试原始输出**：
+  - `W3-B2-22/logs/10-pack-before.txt`（EXIT=1，256 文件 / 3.16 MB，`.gitignore` 混入）
+  - `W3-B2-22/logs/11-pack-after.txt`（EXIT=0，255 文件 / 3.16 MB）
+  - `W3-B2-22/logs/20-build-gate.txt`（EXIT=0，104 文件 / 239 import）
+  - `W3-B2-22/logs/21-check-text.txt`（EXIT=0，33/0）
+  - `W3-B2-22/logs/22-regress.txt`（EXIT=1，326/1，Monkey 落在 `scene='world'`）
+  - `W3-B2-22/logs/30-perf-summary.txt`（B1-5 复跑：4× 3559.2→833.4 ms；桌面 496.4→140.3 ms）
+  - `W3-B2-22/logs/31-boot-fps-summary.txt`（首屏与 60 s 帧时间分布）
+- **截图 / 录屏**：`W3-B2-22/screenshots/{high-960x540,mid-960x540,auto-390x844}/`（各 4 张，2026-12-16）
+- **打包 / 生成日期**：2026-12-16
+- **已知限制**：真机（AppID / 抖音 IDE / 低端机）BLOCKED；本沙箱无 GPU，60 fps 不可验（SwiftShader 合成占帧时 95.7–99.2%）；4 MB 上限为门禁默认值非后台真值；回归 326/1 为既有 `world` 场景白名单缺口。
+- **验收状态**：**待验收（未过 G1，不计入验收通过）**
 
 ### 3.3 每波交付时的登记流程
 

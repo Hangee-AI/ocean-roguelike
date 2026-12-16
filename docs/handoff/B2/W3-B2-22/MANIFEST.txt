@@ -1,0 +1,53 @@
+# B2-22 文件清单（生成 2026-12-16 CST）
+
+# 路径相对仓库根；sha256 为文件内容哈希
+
+f9a9be5fdcb9053ed14c1421b4b2b312a776590643c436cf1e7d061816d87ee0     10070  docs/handoff/B2/W3-B2-22/README.md
+990fa656f3a3dbf515000a0255e6d2d75e9abf8447890eaa1e521ad736695f82     16431  docs/handoff/B2/W3-B2-22/artifacts/b22_boot_fps.py
+3693cbe4f93efd42524c8c8e49f92e0be28fec38368e603eae2545b1455a0675     38687  docs/handoff/B2/W3-B2-22/artifacts/boot-auto-390x844.json
+bd5ff58c87d3ffc23dd4afa890c2b422c598ad15efc45a652f6fe7aea06d1ccc     38696  docs/handoff/B2/W3-B2-22/artifacts/boot-high-960x540-r2.json
+7d951bdc0ce1f9df60ac4611b28f981cd8155fe09cd66ee7116ef5fd69dbb647     38699  docs/handoff/B2/W3-B2-22/artifacts/boot-high-960x540.json
+e395d62c22a3b0bd3b0e94fca7672a6e85647b5668057b9fddb5b357a4009f84     38710  docs/handoff/B2/W3-B2-22/artifacts/boot-low-960x540.json
+1cb0ed6de97909cc211a3528018eceb686cac70a620a9efe26925e08779dc17c     38928  docs/handoff/B2/W3-B2-22/artifacts/boot-mid-960x540.json
+b826ff504cab73599f05c4df1d6dbb50f74bba4285da8d09de3c712858946e6b      3279  docs/handoff/B2/W3-B2-22/artifacts/pack-size-before.json
+0c540a2a62eece4eae60f3372b4f786dd24de09b1caa738654158a95efb081f1      3518  docs/handoff/B2/W3-B2-22/artifacts/pack-size.json
+6e66600148b35ee6c209eb59fed8a4e2eeb41c11c068016276d959fdda756c42      2581  docs/handoff/B2/W3-B2-22/artifacts/pack-size.mjs
+4bdf396376e176fe34c65c5f77f75a5e8575629186be97c82aa2cf1dc45d3821     14409  docs/handoff/B2/W3-B2-22/artifacts/perf/b15-cpu4-r1.json
+c322417d665ffa7385e8caea4c78f9c0fb2ba2f8c8329baa68e9a0f964d89fdf     14333  docs/handoff/B2/W3-B2-22/artifacts/perf/b15-cpu4-r2.json
+97871b1302ec86e53422c210f83cf79dff1ef585173d3af36bdc9c375a1faee7     14184  docs/handoff/B2/W3-B2-22/artifacts/perf/b15-desktop.json
+e635e440744c003860927dc9ac8688805a018709e36572f930d560686252e71e     15721  docs/handoff/B2/W3-B2-22/artifacts/perf/main-cpu4-r1.json
+da2ba79c374df0707c036de18dddec9f09d6aed1b7dbdd7fdec2a82d743f2dbe     15761  docs/handoff/B2/W3-B2-22/artifacts/perf/main-cpu4-r2.json
+b25f0c9f97e33b9d49f3f54c886c16b870fc5e5c81c551c95fd6c439c9880c32     15767  docs/handoff/B2/W3-B2-22/artifacts/perf/main-desktop.json
+341b57e0c2502f61d4de7f045f64da1b45a8cebbdaca442d0e36d420d9088092      2432  docs/handoff/B2/W3-B2-22/artifacts/perf-summary.json
+d3b075ab67a76c19d5969924389a72dae34606112723ecef7f72617d329bb19f       722  docs/handoff/B2/W3-B2-22/logs/00-env.txt
+09be6b385d0eb4a18e2e4a7faa64720fd1578d40f5ced033011d5ca5a4df3123       405  docs/handoff/B2/W3-B2-22/logs/10-pack-before.txt
+f6fcb56a4a74d1cf0db548a116f5f42bffb77dca7cfe306f987dfa26961e7039       399  docs/handoff/B2/W3-B2-22/logs/11-pack-after.txt
+8c91b1c4ba03736b785df906eca14f1cbd1a656034b0d3e68f6e64a56aaf0d3b       485  docs/handoff/B2/W3-B2-22/logs/12-pack-ignore-sim.txt
+df9948142dc334a86826fdca7b25c821539fb8a8c530116953874722fc48302b       642  docs/handoff/B2/W3-B2-22/logs/13-pack-bytes.txt
+80aadbb43ab2e4a9bcfb40a89aeeed01c4bf753a2b10d3505d2d0adb85e4f276       311  docs/handoff/B2/W3-B2-22/logs/20-build-gate.txt
+42896f89107a0351a6a28cb3839fb5677b2ee4f5e45bbcd49b112efd8be33eb7       200  docs/handoff/B2/W3-B2-22/logs/21-check-text.txt
+259c87402532af0c9e8aa89d25c32e6d31d78c188b1a6866e8a253c39a5d9577     16153  docs/handoff/B2/W3-B2-22/logs/22-regress.txt
+35095b77ef259eed992e38542b0402d233b098f7b78ee2942150d2285525610d      1567  docs/handoff/B2/W3-B2-22/logs/23-regress-monkey-r2.txt
+891759f9d9761f2a15bafae3c46d23e04d11208a055dc8ffac5da362ea5d525d      1533  docs/handoff/B2/W3-B2-22/logs/30-perf-summary.txt
+2453370802b03bef75bd570f8c07cede9bb76f73d4e715bd26169936978a08fb      3817  docs/handoff/B2/W3-B2-22/logs/31-boot-fps-summary.txt
+bdf8644081af52ffdaa9c0a0a0b7250c2bd5559652b15085bff006b8ba09e0a8       436  docs/handoff/B2/W3-B2-22/logs/70-secret-scan.txt
+dee0eaf4563e66b8d8c9699b939c70e72a85b92dadb139d79dafa73c6f5bf3b1    368441  docs/handoff/B2/W3-B2-22/screenshots/auto-390x844/10-menu.png
+f3059219ad6bfbb5de5553bdbd0753380e3b2bf760df832b98eabf9d8cfed11f     99254  docs/handoff/B2/W3-B2-22/screenshots/auto-390x844/20-world.png
+6c2cb61aa9fbd36d3b21e995f907a74576c4b3e2c71daee11cdb1994cb7b9681    420805  docs/handoff/B2/W3-B2-22/screenshots/auto-390x844/30-first-run.png
+22a8a0677e4f5240743d338a96ec62772640b55f519572b72887240306df4809    140635  docs/handoff/B2/W3-B2-22/screenshots/auto-390x844/40-after-60s.png
+27e934114dba4bff009da5f3ae6d6fd0ba47703e13016b30cea3aab34b2caa61    541208  docs/handoff/B2/W3-B2-22/screenshots/high-960x540/10-menu-960x540.png
+e11cbf2fd8631320f66ed4134e22d1965d5c721d114f5e1495dffde864be0b3a    115179  docs/handoff/B2/W3-B2-22/screenshots/high-960x540/20-world-960x540.png
+97cf9bc85fb09e4a3e7b3974bbd9b4269a227aa9c05845ca78651779c2ebc1af    673017  docs/handoff/B2/W3-B2-22/screenshots/high-960x540/30-first-run-960x540.png
+5a33bd0da7f6be914dff21d04aa500d6e1eb775404e9f5d7c35125021066b519    252480  docs/handoff/B2/W3-B2-22/screenshots/high-960x540/40-after-60s-960x540.png
+72a12598bbd069f7d4dc3377bb00dbf03b8acf7b482d6c784bb5c4b5d2de467f    519128  docs/handoff/B2/W3-B2-22/screenshots/mid-960x540/10-menu.png
+8b0ce7c4a90790d3c9d991d71912399aee67f7e2c830f7465ec03721b416e478    115218  docs/handoff/B2/W3-B2-22/screenshots/mid-960x540/20-world.png
+65c5d1a409c9c0847d6599add57563ccf70daca48904d7b9d698adb11004aec0    569495  docs/handoff/B2/W3-B2-22/screenshots/mid-960x540/30-first-run.png
+ad4f2855f49366c6a64d67ca29c25d0ed303a91f6447afa55214f71fa6f12283    247999  docs/handoff/B2/W3-B2-22/screenshots/mid-960x540/40-after-60s.png
+
+# 本目录 41 个文件（不含本清单）· 合计 4411735 字节
+
+# 目录外改动
+
+1b8a413f0e89b461802041304013d8ac3f9e6c1e2a9416406258dd6f0c00f877      1735  project.config.json
+e28726f05339f45af239e3e6ded52c49948cd4e1ab9754007329835addf40b40     12902  docs/handoff/REPORT_B2-22.md
+5f413dceb8e351a6bc6c2203c6f6b8e5313e3a5efafb3d336f6b59ebea0bc2c6     33968  docs/handoff/B2/README.md
