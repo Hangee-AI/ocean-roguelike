@@ -147,7 +147,8 @@ export class FishSchool {
           return !A.biomes || !this.biome || A.biomes.includes(this.biome);
         });
         const pool = list.length ? list : all;
-        affix = pool[Math.floor(this.rand() * pool.length)];
+        const forced = this.affixOverride && c.affixes[this.affixOverride] ? this.affixOverride : null;
+        affix = forced || pool[Math.floor(this.rand() * pool.length)];
         const A = c.affixes[affix];
         if (A.hp) hp *= A.hp;
         if (A.speed) speedK *= A.speed;

@@ -2317,13 +2317,14 @@ export class Hud {
       const evac = CONFIG.run.evacuateAt || 170;
       const el = this.time;
       let txt;
-      if (extra.endless) txt = `无尽 · 距下段 ${Math.max(0, Math.ceil(extra.endlessNext || 0))}s`;
+      if (extra.b1 && extra.b1.hudLine) txt = extra.b1.hudLine;
+      else if (extra.endless) txt = `无尽 · 距下段 ${Math.max(0, Math.ceil(extra.endlessNext || 0))}s`;
       else if (el < front) txt = `距风暴前锋 ${Math.ceil(front - el)}s`;
       else if (el < storm) txt = '风暴前锋 · 缩圈将至';
       else txt = `风暴缩圈 · 距撤离 ${Math.max(0, Math.ceil(evac - el))}s`;
-      ctx.fillStyle = extra.endless ? '#d8c7a4' : (el >= front ? '#b4655a' : 'rgba(232,255,246,0.82)');
+      ctx.fillStyle = extra.b1 ? E1.accent : (extra.endless ? '#d8c7a4' : (el >= front ? '#b4655a' : 'rgba(232,255,246,0.82)'));
       ctx.font = `10px ${T.font}`;
-      _snapText(ctx, txt, w - 24, rc.panelY + 50);
+      _snapText(ctx, txt, w - 24, rc.panelY + 50, rc.panelW - 8);
     }
 
     this._renderBossBar(ctx, w, h, extra);

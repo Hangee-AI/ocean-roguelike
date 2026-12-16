@@ -182,6 +182,7 @@ export class Menu {
     this.lb = lb;              // 每日种子排行榜（本地）
     this.settings = settings;  // 玩家设置（震动/配色/字号）
     this.daily = opts.daily || null; // 每日目标（与局内共用同一实例）
+    this.trials = opts.trials || null; // B1：海王试炼/每日潮汐入口信息（LonglineGame 注入）
     this.showSettings = false;
     this._settingsRows = [];
     // 隐私政策 / 用户协议：文本内置在 js/legal.js，设置页进入（.md 不进发布包）
@@ -1774,6 +1775,28 @@ export class Menu {
       ctx.quadraticCurveTo(cx - h * 0.35, cy - h * 0.7, cx, cy);
       ctx.quadraticCurveTo(cx + h * 0.35, cy + h * 0.7, cx + h * 0.7, cy);
       ctx.stroke();
+    } else if (id === 'boss_rush') {
+      // 王冠：五王连战
+      ctx.beginPath();
+      ctx.moveTo(cx - h * 0.62, cy + h * 0.42);
+      ctx.lineTo(cx - h * 0.72, cy - h * 0.34);
+      ctx.lineTo(cx - h * 0.28, cy - h * 0.02);
+      ctx.lineTo(cx, cy - h * 0.56);
+      ctx.lineTo(cx + h * 0.28, cy - h * 0.02);
+      ctx.lineTo(cx + h * 0.72, cy - h * 0.34);
+      ctx.lineTo(cx + h * 0.62, cy + h * 0.42);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - h * 0.56, cy + h * 0.62); ctx.lineTo(cx + h * 0.56, cy + h * 0.62); ctx.stroke();
+    } else if (id === 'daily_tide') {
+      // 日历潮汐：圆日 + 一道浪
+      ctx.beginPath(); ctx.arc(cx, cy - h * 0.18, h * 0.34, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - h * 0.72, cy + h * 0.48);
+      ctx.quadraticCurveTo(cx - h * 0.38, cy + h * 0.18, cx, cy + h * 0.44);
+      ctx.quadraticCurveTo(cx + h * 0.38, cy + h * 0.7, cx + h * 0.72, cy + h * 0.34);
+      ctx.stroke();
     } else if (id === 'challenge' || id === 'no_supply' || id === 'glass' || String(id).indexOf('challenge') === 0) {
       ctx.beginPath(); ctx.moveTo(cx - h * 0.45, cy + h * 0.6); ctx.lineTo(cx - h * 0.45, cy - h * 0.6); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx - h * 0.45, cy - h * 0.55); ctx.lineTo(cx + h * 0.55, cy - h * 0.28); ctx.lineTo(cx - h * 0.45, cy); ctx.closePath(); ctx.fill();
@@ -1835,7 +1858,14 @@ export class Menu {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = E1.note;
     ctx.font = `10px ${T.font}`;
-    _snapText(ctx, isMode ? '模式' : '船型', tx, y + h * 0.32, w - (tx - x) - 20);
+    let kick = isMode ? '模式' : '船型';
+    if (isMode && item && item.id === 'daily_tide') {
+      const info = this._modeDailyInfo();
+      if (info) kick = `${info.challenged ? '已挑战' : '未挑战'} · ${info.seed}`;
+    } else if (isMode && item && item.id === 'boss_rush') {
+      kick = '试炼 · 五王连战';
+    }
+    _snapText(ctx, kick, tx, y + h * 0.32, w - (tx - x) - 20);
     ctx.fillStyle = E1.bright;
     ctx.font = `bold ${h >= 42 ? 14 : 13}px ${T.font}`;
     _snapText(ctx, item.name, tx, y + h * 0.69, w - (tx - x) - 22);
@@ -3060,23 +3090,66 @@ export class Menu {
     ctx.restore();
   }
 
-  // 模式选择层：把剧情/双人/无尽/挑战一次摊开，避免“做了但没人发现”
+  // 模式选择层：把剧情/双人/海王试炼/每日潮汐/无尽/挑战一次摊开，避免“做了但没人发现”
+  // 7 行以内：按屏高动态收行高（保留点击 ≥44），底部留一行“规则/状态”说明，不把界面撑爆
   _layoutModes() {
     const w = this.w, h = this.h;
     const portrait = this._portrait;
     const items = [{ i: -1, m: this._storyModeItem() }];
     for (const v of this._visibleModes()) items.push({ i: v.i, m: v.m });
     const pw = Math.min(w - 24, portrait ? 360 : 520);
-    const rowH = h < 480 ? 44 : (portrait ? 66 : 52);
-    const ph = Math.min(h - 24, 80 + items.length * rowH + 10);
+    const maxH = Math.max(220, h - 24);
+    const headH = portrait ? (h < 700 ? 64 : 78) : 74;
+    const footH = 32;
+    const baseRow = portrait ? (h < 700 ? 56 : 66) : (h < 480 ? 46 : 52);
+    const fit = Math.floor((maxH - headH - footH - 14) / Math.max(1, items.length));
+    const rowH = Math.max(44, Math.min(baseRow, fit));
+    const ph = Math.min(maxH, headH + items.length * rowH + footH + 12);
     const px = (w - pw) / 2;
     const py = (h - ph) / 2;
+    this._modeHeadH = headH;
     this._modePanel = { x: px, y: py, w: pw, h: ph };
     this._modeClose = { x: px + pw - 38, y: py + 12, w: 26, h: 26 };
     this._modeItems = items;
     this._modeRows = items.map((_, i) => ({
-      x: px + 14, y: py + 70 + i * rowH, w: pw - 28, h: rowH - 6,
+      x: px + 14, y: py + headH - 4 + i * rowH, w: pw - 28, h: Math.max(38, rowH - 6),
     }));
+    this._modeFoot = { x: px + 14, y: py + headH - 4 + items.length * rowH + 2, w: pw - 28, h: footH - 6 };
+  }
+
+  _modeDailyInfo() {
+    if (!this.trials || typeof this.trials.dailyTide !== 'function') return null;
+    try { return this.trials.dailyTide(); } catch (e) { return null; }
+  }
+
+  _modeRowDesc(m) {
+    if (!m) return '';
+    if (m.id === 'daily_tide') {
+      const info = this._modeDailyInfo();
+      if (info) return `今日 ${info.seed} · ${info.challenged ? `已挑战${info.best ? ` 最佳 ${info.best.score}` : ''}` : '未挑战'}`;
+    }
+    return m.desc || '';
+  }
+
+  _modeRuleFoot(m) {
+    if (!m) return '';
+    if (m.id === 'daily_tide') {
+      const info = this._modeDailyInfo();
+      if (info) {
+        const st = info.challenged
+          ? `已挑战${info.best ? ` · 最佳 ${info.best.score}` : ''}`
+          : '未挑战';
+        return `今日种子 ${info.seed} · ${st} · 词缀「${info.plan.affixName}」`;
+      }
+    }
+    if (m.id === 'boss_rush') {
+      return '五王连战 · 每斩回血 30% 并选 1 张卡 · 失败可重来';
+    }
+    if (m.id === 'endless') return '前 3 分钟同单人局 · 3:00 后每段更凶';
+    if (m.id === 'no_supply') return m.rule || '本局不刷新任何补给 · 每日种子';
+    if (m.id === 'bare_hull') return m.rule || '开局船体只有 60% · 敌人更凶';
+    if (m.id === 'coop') return '两船一屏 · 缆绳相牵 · 救援与团队击杀';
+    return '活过 3 分钟，带回构筑 · 2:50 撤离';
   }
 
   _modeTap(x, y) {
@@ -3117,17 +3190,19 @@ export class Menu {
     const w = this.w, h = this.h;
     const p = this._modePanel;
     if (!p) return;
+    const headH = this._modeHeadH || 74;
+    const headTight = headH < 70;
     ctx.save();
     ctx.fillStyle = T.scrim;
     ctx.fillRect(0, 0, w, h);
     this._panel(ctx, p.x, p.y, p.w, p.h, 3);
     const pad = this._portrait ? 18 : 24;
-    this._kicker(ctx, 'C H O O S E  V O Y A G E', p.x + pad, p.y + 30, E1.accentA(0.85));
+    this._kicker(ctx, 'C H O O S E  V O Y A G E', p.x + pad, p.y + (headTight ? 22 : 30), E1.accentA(0.85));
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = E1.bright;
-    ctx.font = `bold ${this._portrait ? 23 : 26}px ${T.font}`;
-    _snapText(ctx, '选择航程', p.x + pad, p.y + (this._portrait ? 60 : 64));
+    ctx.font = `bold ${headTight ? 20 : (this._portrait ? 23 : 26)}px ${T.font}`;
+    _snapText(ctx, '选择航程', p.x + pad, p.y + (headTight ? 46 : (this._portrait ? 60 : 64)));
     this._drawCloseX(ctx, this._modeClose, T);
     for (let i = 0; i < this._modeItems.length; i++) {
       const r = this._modeRows[i], it = this._modeItems[i];
@@ -3160,13 +3235,23 @@ export class Menu {
       _snapText(ctx, m.name, textX, r.y + r.h * 0.36, r.x + r.w - 10 - tagW - 8 - textX);
       ctx.fillStyle = cur ? E1.accentHi : E1.note;
       ctx.font = `${this._portrait ? 11 : 11}px ${T.font}`;
-      _snapText(ctx, m.desc || '', textX, r.y + r.h * 0.70, r.x + r.w - 12 - textX - (cur ? 34 : 0));
+      const rowDesc = this._modeRowDesc(m);
+      _snapText(ctx, rowDesc, textX, r.y + r.h * 0.70, r.x + r.w - 12 - textX - (cur ? 34 : 0));
       if (cur) {
         ctx.textAlign = 'right';
         ctx.fillStyle = E1.accent;
         ctx.font = `bold 10px ${T.font}`;
         _snapText(ctx, '当前', r.x + r.w - 10, r.y + r.h * 0.70);
       }
+    }
+    const foot = this._modeFoot;
+    if (foot) {
+      const cm = this._modeItem();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = E1.note;
+      ctx.font = `11px ${T.font}`;
+      _snapText(ctx, this._modeRuleFoot(cm), foot.x, foot.y + foot.h * 0.55, foot.w);
     }
     ctx.restore();
   }
