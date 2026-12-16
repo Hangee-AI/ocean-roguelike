@@ -155,22 +155,29 @@ function pickChoice(g, arch) {
     if (id === bot.lastId && bot.streak >= 2) s -= 500;
     return s;
   };
-  const scores = chs.map(scoreOf);
-  // 三选一全是满级/无用卡 → 走一次免费重抽（每级最多一次）
+  const scores = chs.map((c, i) => {
+    if (!c || c.picked || (g.levelup.pickedSet && g.levelup.pickedSet.has(i))) return -1e7;
+    if (g._choiceLegal && !g._choiceLegal(p, c)) return -1e7;
+    return scoreOf(c);
+  });
+  const unpicked = scores.map((s, i) => (s > -1e6 ? i : -1)).filter((i) => i >= 0);
+  if (!unpicked.length) { g.levelup._hardClose(); return; }
+  // 全是满级/无用卡且尚未选过 → 走一次免费重抽（每级最多一次）
   const allDead = scores.every((s) => s <= -1e5);
-  const canReroll = g._freeReroll > 0 && g._rerollState && !g._rerollState.used && bot.rerollLv !== lvNow;
+  const canReroll = g._freeReroll > 0 && g._rerollState && !g._rerollState.used
+    && bot.rerollLv !== lvNow
+    && (!g.levelup.picksRequired || g.levelup.picksLeft >= g.levelup.picksRequired);
   if (allDead && canReroll) { bot.rerollLv = lvNow; g._rerollChoices(); return; }
-  let best = 0, bestScore = -Infinity;
+  let best = unpicked[0], bestScore = -Infinity;
   if (arch === 'diverse') {
     // M4 AC-WPN-04 抽样：模拟"每级在三张里随机拿一张"的玩家，避免四套固定流派偏科
-    const viable = [];
-    for (let i = 0; i < scores.length; i++) if (scores[i] > -1e5) viable.push(i);
-    const evo = viable.filter((i) => chs[i].evolve);
-    const pool = evo.length ? evo : (viable.length ? viable : [0]);
+    const viable = unpicked.filter((i) => scores[i] > -1e5);
+    const evo = viable.filter((i) => chs[i] && chs[i].evolve);
+    const pool = evo.length ? evo : (viable.length ? viable : unpicked);
     g.__divRnd = (((g.__divRnd || 0x9e3779b9) * 1664525) + 1013904223) >>> 0;
     best = pool[g.__divRnd % pool.length];
   } else {
-    for (let i = 0; i < scores.length; i++) if (scores[i] > bestScore) { bestScore = scores[i]; best = i; }
+    for (const i of unpicked) if (scores[i] > bestScore) { bestScore = scores[i]; best = i; }
   }
   const picked = chs[best];
   const pid = picked.kind || picked.id;
@@ -435,6 +442,14 @@ window.__runSim = (opts) => {
       choiceKinds[k] = (choiceKinds[k] || 0) + 1;
     }
     return _levelOpen(choices, ...rest);
+  };
+  const _levelSet = game.levelup.setChoices.bind(game.levelup);
+  game.levelup.setChoices = (choices) => {
+    for (const c of choices || []) {
+      const k = c.kind || c.id || '?';
+      choiceKinds[k] = (choiceKinds[k] || 0) + 1;
+    }
+    return _levelSet(choices);
   };
   let hpAtBoss = null;
   // 地图指标：判定 sim1 是模板 / 校验 / 资源分布问题

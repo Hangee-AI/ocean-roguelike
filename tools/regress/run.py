@@ -123,13 +123,18 @@ window.__R = (() => {
     if (!g.levelup || !g.levelup.active) return false;
     const chs = g.levelup.choices || [];
     if (!chs.length) return false;
-    let best = 0, br = 1e9;
+    const p = g.players[g.levelup.playerId ?? 0] || g.players[0];
+    let best = -1, br = 1e9;
     for (let i = 0; i < chs.length; i++) {
       const c = chs[i];
+      if (!c || c.picked) continue;
+      if ((g.levelup.pickedSet && g.levelup.pickedSet.has(i))) continue;
+      if (g._choiceLegal && p && !g._choiceLegal(p, c)) continue;
       const id = c.id || c.kind || '';
       const r = c.evolve ? -10 : (ORDER[id] !== undefined ? ORDER[id] : 50);
       if (r < br) { br = r; best = i; }
     }
+    if (best < 0) return false;
     g._pickChoice(best);
     return true;
   }
@@ -140,7 +145,10 @@ window.__R = (() => {
     let renders = 0;
     for (let i = 0; i < n; i++) {
       if (g.finished) break;
-      if (auto && g.levelup && g.levelup.active) { pick(); continue; }
+      if (auto && g.levelup && g.levelup.active) {
+        if (!pick()) { g.update(opts.dt || DT); }
+        continue;
+      }
       if (opts.steer !== false) steer();
       g.update(opts.dt || DT);
       if (renderEvery && i % renderEvery === 0) { g.render(); renders++; }
@@ -983,7 +991,9 @@ def test_monkey(browser, base, checker):
     checker.ok("Monkey: 点击次数 ≥ 500", click_count >= 500, f"clicks={click_count}")
     checker.ok("Monkey: 主循环仍在跑（未卡死）", page.evaluate("__game.running") is True)
     checker.ok("Monkey: rAF 帧持续增长", f2 > f1, f"{f1} -> {f2}")
-    checker.ok("Monkey: 页面仍可交互", st["scene"] in ("menu", "game", "result"), str(st)[:200])
+    # 'world' = 大世界海图，也是可交互场景（随机点到「海图·大世界」入口时进入；
+    # 基线 main 同样会命中，属测试断言遗漏，不是卡死）
+    checker.ok("Monkey: 页面仍可交互", st["scene"] in ("menu", "game", "result", "world"), str(st)[:200])
     page_clean(checker, "Monkey", page, errs)
     ctx.close()
 
@@ -1016,10 +1026,431 @@ def test_monkey(browser, base, checker):
     ctx.close()
 
 
+def test_levelup(browser, base, checker):
+    print("\n[7] 升级选择 2.0（单面板双选 / 暂停 / 补位 / 可达性保底）")
+    R = "window.__R"
+
+    # ── 单面板双选、暂停、重复选择拒绝、关闭无残留、卡面字段 ──
+    ctx, page, errs = open_page(browser, base)
+    page.evaluate(f"""{R}.start('solo'); {R}.run(1);
+      (() => {{
+        const g = __game, p = g.players[0];
+        window.__R.clearLevelup();
+        p.pendingLevels = 0; g._pendingLevels = 0;
+        g._openingCard = true;
+        g.director.time = 1.0;
+        window.__panelLog = [];
+        const origOpen = g.levelup.open.bind(g.levelup);
+        g.levelup.open = (...a) => {{
+          window.__panelLog.push({{ choices: (a[0] || []).map((c) => c.id), picks: a[5] && a[5].picks }});
+          return origOpen(...a);
+        }};
+        p.pendingLevels = __CONFIG.progression.picksPerLevel;
+        g._pendingLevels = p.pendingLevels;
+        for (let i = 0; i < 4 && !g.levelup.active; i++) g.update(1 / 30);
+        const lv = g.levelup;
+        window.__panel0 = {{
+          active: !!lv.active,
+          picksRequired: lv.picksRequired,
+          picksLeft: lv.picksLeft,
+          pending: p.pendingLevels,
+          opens: window.__panelLog.length,
+          picksCfg: __CONFIG.progression.picksPerLevel,
+          choices: (lv.choices || []).map((c) => ({{
+            id: c.id, title: c.title, desc: c.desc, level: c.level,
+            syn: lv._synergy(c) ? lv._synergy(c).text : null,
+          }})),
+          distinct: new Set((lv.choices || []).map((c) => c.id)).size,
+        }};
+        // 面板期间时间与伤害都暂停：塞入一条 5 点船体伤害事件，连续推进 1 秒
+        const t0 = g.director.time, hp0 = p.ship.hp;
+        g.events.push({{ type: 'shipHit', source: 'fish', damage: 5, x: p.ship.x, y: p.ship.y, playerId: 0 }});
+        for (let i = 0; i < 30; i++) g.update(1 / 30);
+        window.__panelPaused = {{
+          tDelta: +(g.director.time - t0).toFixed(4),
+          dhp: +(p.ship.hp - hp0).toFixed(3),
+          pendingEvents: g.events.length,
+        }};
+        g.events.length = 0;
+        // 第一张
+        const ok1 = g._pickChoice(0);
+        window.__afterFirst = {{
+          ok: !!ok1,
+          active: !!lv.active,
+          picksLeft: lv.picksLeft,
+          pending: p.pendingLevels,
+          opens: window.__panelLog.length,
+          pickedCount: lv.pickedSet.size,
+          tDelta: +(g.director.time - t0).toFixed(4),
+        }};
+        // 重复点同一张：拒绝且不扣次数、不重开面板
+        const dup = g._pickChoice(0);
+        window.__afterDup = {{
+          ok: !!dup,
+          active: !!lv.active,
+          picksLeft: lv.picksLeft,
+          pending: p.pendingLevels,
+          opens: window.__panelLog.length,
+          pickedCount: lv.pickedSet.size,
+        }};
+        // 第二张（必须换一张）
+        let second = -1;
+        for (let i = 0; i < (lv.choices || []).length; i++) {{
+          if (lv.canSelect(i) && g._choiceLegal(p, lv.choices[i])) {{ second = i; break; }}
+        }}
+        const ok2 = second >= 0 ? g._pickChoice(second) : false;
+        window.__afterSecond = {{
+          ok: !!ok2,
+          active: !!lv.active,
+          picksLeft: lv.picksLeft,
+          pending: p.pendingLevels,
+          opens: window.__panelLog.length,
+          second,
+        }};
+      }})();""")
+    p0 = page.evaluate("window.__panel0")
+    checker.ok("双选: 一次升级打开一个面板", p0["active"] and p0["opens"] == 1, str(p0)[:300])
+    checker.eq("双选: picksPerLevel 仍为 2", p0["picksCfg"], 2)
+    checker.eq("双选: 面板需选 2 张", p0["picksRequired"], 2)
+    checker.ok("双选: 初始剩余 2 次且待选 2", p0["picksLeft"] == 2 and p0["pending"] == 2, str(p0)[:200])
+    checker.ok("双选: 同面板卡不重复", p0["distinct"] == len(p0["choices"]), str(p0["choices"]))
+    checker.ok("卡面: 名称/规则/等级齐备", all(c["title"] and c["desc"] and c["level"] for c in p0["choices"]),
+               str(p0["choices"])[:300])
+    face_text = " ".join((c["title"] or "") + " " + (c["desc"] or "") + " " + (c["syn"] or "") for c in p0["choices"])
+    checker.ok("卡面: 不出现死路/锁定文案", ("死路" not in face_text) and ("已锁定" not in face_text), face_text[:300])
+    checker.ok("卡面: 每张卡都写明与进化的关系/可达条件",
+               all(c["syn"] for c in p0["choices"]),
+               str([(c["id"], c["syn"]) for c in p0["choices"]])[:400])
+    weapon_faces = [c for c in p0["choices"]
+                    if c["id"] not in ("repair", "repair2", "repair3") and not str(c["id"]).startswith("evolve")]
+    checker.ok("卡面: 武器/被动均显示进化关系与进度",
+               all(c["syn"] and "进化" in c["syn"] for c in weapon_faces),
+               str([(c["id"], c["syn"]) for c in weapon_faces])[:400])
+    paused = page.evaluate("window.__panelPaused")
+    checker.ok("双选: 面板期间倒计时与伤害暂停",
+               paused["tDelta"] == 0 and paused["dhp"] == 0 and paused["pendingEvents"] >= 1, str(paused))
+    f1 = page.evaluate("window.__afterFirst")
+    checker.ok("双选: 第一张后仍在同一面板",
+               f1["ok"] and f1["active"] and f1["picksLeft"] == 1 and f1["pending"] == 1,
+               str(f1))
+    checker.eq("双选: 第一张后不重开面板", f1["opens"], 1)
+    checker.ok("双选: 第一张后仍暂停", f1["tDelta"] == 0.0, str(f1))
+    dup = page.evaluate("window.__afterDup")
+    checker.ok("双选: 不能重复选同一张", (not dup["ok"]) and dup["picksLeft"] == 1 and dup["pending"] == 1
+               and dup["pickedCount"] == 1, str(dup))
+    checker.eq("双选: 重复点击不重开面板", dup["opens"], 1)
+    f2 = page.evaluate("window.__afterSecond")
+    checker.ok("双选: 第二张后关闭且待选清零",
+               f2["ok"] and (not f2["active"]) and f2["picksLeft"] == 0 and f2["pending"] == 0,
+               str(f2))
+    checker.eq("双选: 第二张后不重开面板", f2["opens"], 1)
+    page.wait_for_timeout(220)
+    residual = page.evaluate("""() => {
+      const g = __game, lv = g.levelup;
+      lv.isFading(); g.render();
+      const t0 = g.director.time, hp0 = g.players[0].ship.hp;
+      for (let i = 0; i < 10; i++) g.update(1 / 30);
+      return {
+        active: !!lv.active, closing: lv._closing, choices: (lv.choices || []).length,
+        pickedSet: lv.pickedSet.size, pickedList: lv.pickedList.length,
+        picksLeft: lv.picksLeft, picksRequired: lv.picksRequired,
+        playerId: lv.playerId, weapons: !!lv.weapons, evolved: !!lv.evolved,
+        notice: lv.notice, tAdvanced: +(g.director.time - t0).toFixed(3),
+      };
+    }""")
+    checker.ok("双选: 关闭后无残留状态",
+               (not residual["active"]) and residual["closing"] == 0 and residual["choices"] == 0
+               and residual["pickedSet"] == 0 and residual["pickedList"] == 0
+               and residual["picksLeft"] == 0 and residual["playerId"] is None
+               and not residual["weapons"] and not residual["evolved"] and residual["notice"] is None,
+               str(residual))
+    checker.ok("双选: 关闭后世界恢复推进", residual["tAdvanced"] > 0, str(residual))
+    page_clean(checker, "升级选择2.0-主流程", page, errs)
+    ctx.close()
+
+    # ── 触屏与鼠标都能在同一面板完成两次选择 ──
+    ctx, page, errs = open_page(browser, base)
+    page.evaluate(f"""{R}.start('solo'); {R}.run(1);
+      (() => {{
+        const g = __game, p = g.players[0];
+        window.__R.clearLevelup(); g._openingCard = true; g.director.time = 1;
+        p.pendingLevels = 2; g._pendingLevels = 2;
+        g.levelup.open = g.levelup.open.bind(g.levelup);
+        const orig = g.levelup.open.bind(g.levelup);
+        window.__mOpen = 0;
+        g.levelup.open = (...a) => {{ window.__mOpen++; return orig(...a); }};
+        for (let i = 0; i < 4 && !g.levelup.active; i++) g.update(1 / 30);
+        g.levelup.update(0.6);
+      }})();""")
+    cards = page.evaluate("__game.levelup.cards.map((c) => ({ x: c.x + c.w / 2, y: c.y + c.h / 2 }))")
+    page.mouse.click(cards[0]["x"], cards[0]["y"])
+    mid_mouse = page.evaluate("({active: __game.levelup.active, left: __game.levelup.picksLeft, picked: __game.levelup.pickedSet.size})")
+    page.mouse.click(cards[1]["x"], cards[1]["y"])
+    end_mouse = page.evaluate("({active: __game.levelup.active, left: __game.levelup.picksLeft, pending: __game.players[0].pendingLevels, opens: window.__mOpen})")
+    checker.ok("输入·鼠标: 同一面板完成两张",
+               mid_mouse["active"] and mid_mouse["left"] == 1 and mid_mouse["picked"] == 1
+               and (not end_mouse["active"]) and end_mouse["left"] == 0 and end_mouse["pending"] == 0
+               and end_mouse["opens"] == 1,
+               f"mid={mid_mouse} end={end_mouse}")
+    page.evaluate("__game.levelup._hardClose()")
+    # 触屏（pointerType=touch，走预览页同一 pointer→tt.onTouch 路径）
+    page.evaluate(f"""{R}.start('solo'); {R}.run(1);
+      (() => {{
+        const g = __game, p = g.players[0];
+        window.__R.clearLevelup(); g._openingCard = true; g.director.time = 1;
+        p.pendingLevels = 2; g._pendingLevels = 2;
+        const orig = g.levelup.open.bind(g.levelup);
+        window.__tOpen = 0;
+        g.levelup.open = (...a) => {{ window.__tOpen++; return orig(...a); }};
+        for (let i = 0; i < 4 && !g.levelup.active; i++) g.update(1 / 30);
+        g.levelup.update(0.6);
+        window.__touchTap = (x, y) => {{
+          const mk = (type) => {{
+            const ev = new PointerEvent(type, {{ clientX: x, clientY: y, pointerId: 9, pointerType: 'touch', bubbles: true }});
+            window.dispatchEvent(ev);
+          }};
+          mk('pointerdown'); mk('pointerup');
+        }};
+      }})();""")
+    cards = page.evaluate("__game.levelup.cards.map((c) => ({ x: c.x + c.w / 2, y: c.y + c.h / 2 }))")
+    page.evaluate("([x, y]) => window.__touchTap(x, y)", [cards[0]["x"], cards[0]["y"]])
+    mid_touch = page.evaluate("({active: __game.levelup.active, left: __game.levelup.picksLeft, picked: __game.levelup.pickedSet.size})")
+    page.evaluate("([x, y]) => window.__touchTap(x, y)", [cards[1]["x"], cards[1]["y"]])
+    end_touch = page.evaluate("({active: __game.levelup.active, left: __game.levelup.picksLeft, pending: __game.players[0].pendingLevels, opens: window.__tOpen})")
+    checker.ok("输入·触屏: 同一面板完成两张",
+               mid_touch["active"] and mid_touch["left"] == 1 and mid_touch["picked"] == 1
+               and (not end_touch["active"]) and end_touch["left"] == 0 and end_touch["pending"] == 0
+               and end_touch["opens"] == 1,
+               f"mid={mid_touch} end={end_touch}")
+    page_clean(checker, "升级选择2.0-输入", page, errs)
+    ctx.close()
+
+    # ── 连续升级 10 次：10 面板 / 20 次选择 / 0 重复 / 0 二次面板 ──
+    ctx, page, errs = open_page(browser, base)
+    run10 = page.evaluate(f"""{R}.start('solo'); {R}.run(1);
+      (() => {{
+        const g = __game, p = g.players[0];
+        window.__R.clearLevelup(); g._openingCard = true; g.director.time = 1;
+        p.pendingLevels = 0; g._pendingLevels = 0;
+        p.ship.invincible = 999;
+        window.__openCount = 0;
+        const orig = g.levelup.open.bind(g.levelup);
+        g.levelup.open = (...a) => {{ window.__openCount++; return orig(...a); }};
+        const log = [];
+        let dupRejected = 0, dupAccepted = 0, reopened = 0;
+        for (let round = 0; round < 10; round++) {{
+          p.pendingLevels += __CONFIG.progression.picksPerLevel;
+          g._pendingLevels = p.pendingLevels;
+          for (let i = 0; i < 4 && !g.levelup.active; i++) g.update(1 / 30);
+          const openAtStart = window.__openCount;
+          const lv = g.levelup;
+          const active = !!lv.active;
+          const req = lv.picksRequired, left0 = lv.picksLeft;
+          const ids = (lv.choices || []).map((c) => c.id);
+          const unique = new Set(ids).size;
+          const legalAll = (lv.choices || []).every((c) => g._choiceLegal(p, c));
+          let a = -1;
+          for (let i = 0; i < (lv.choices || []).length; i++) if (lv.canSelect(i)) {{ a = i; break; }}
+          g._pickChoice(a);
+          const midActive = !!lv.active, midLeft = lv.picksLeft, midPending = p.pendingLevels;
+          const midOpens = window.__openCount;
+          if (midOpens !== openAtStart) reopened++;
+          const dup = g._pickChoice(a);
+          if (dup === false && lv.picksLeft === midLeft && p.pendingLevels === midPending) dupRejected++;
+          else dupAccepted++;
+          let b = -1;
+          for (let i = 0; i < (lv.choices || []).length; i++) {{
+            if (lv.canSelect(i) && g._choiceLegal(p, lv.choices[i])) {{ b = i; break; }}
+          }}
+          g._pickChoice(b);
+          const endActive = !!lv.active, endLeft = lv.picksLeft, endPending = p.pendingLevels;
+          const endOpens = window.__openCount;
+          if (endOpens !== openAtStart) reopened++;
+          log.push({{
+            round: round + 1, openAtStart, active, req, left0, ids, unique, legalAll, first: a,
+            midActive, midLeft, midPending, midOpens, dupRejected: dup === false,
+            second: b, endActive, endLeft, endPending, endOpens,
+          }});
+        }}
+        return {{
+          panels: window.__openCount, rounds: log.length, dupRejected, dupAccepted, reopened,
+          pendingAfter: p.pendingLevels, log,
+        }};
+      }})();""")
+    page.wait_for_timeout(220)
+    res10 = page.evaluate("""() => {
+      const g = __game, lv = g.levelup; lv.isFading(); g.render();
+      return { active: !!lv.active, choices: (lv.choices || []).length, picked: lv.pickedSet.size,
+               picksLeft: lv.picksLeft, playerId: lv.playerId };
+    }""")
+    checker.eq("连续升级10次: 恰好 10 个面板", run10["panels"], 10)
+    checker.eq("连续升级10次: 每轮都打开并完成", run10["rounds"], 10)
+    checker.eq("连续升级10次: 每次面板两张选择", run10["dupRejected"] + run10["dupAccepted"], 10)
+    checker.eq("连续升级10次: 0 次重复选择被接受", run10["dupAccepted"], 0)
+    checker.eq("连续升级10次: 0 次第一张后重开面板", run10["reopened"], 0)
+    checker.eq("连续升级10次: 20 次选择后无待选残留", run10["pendingAfter"], 0)
+    bad_rows = [
+        r for r in run10["log"]
+        if not (r["active"] and r["req"] == 2 and r["left0"] == 2 and r["unique"] == len(r["ids"])
+                and r["legalAll"] and r["midActive"] and r["midLeft"] == 1 and r["midPending"] == 1
+                and r["midOpens"] == r["openAtStart"] and r["endLeft"] == 0 and r["endPending"] == 0
+                and r["endOpens"] == r["openAtStart"] and r["openAtStart"] == r["round"])
+    ]
+    checker.ok("连续升级10次: 每轮单面板/双选/不重复/卡合法", not bad_rows, str(bad_rows[:2])[:600])
+    checker.ok("连续升级10次: 关闭后无残留",
+               (not res10["active"]) and res10["choices"] == 0 and res10["picked"] == 0
+               and res10["picksLeft"] == 0 and res10["playerId"] is None, str(res10))
+    # 将 10 轮原始记录输出到 stdout，作为回归原始输出证据
+    print("  LEVELUP10_RAW " + json.dumps(run10, ensure_ascii=False, separators=(",", ":")))
+    page_clean(checker, "升级选择2.0-连续10次", page, errs)
+    ctx.close()
+
+    # ── 确定性补位：合法选项不足 2 张 & 第二张前槽位刚满 ──
+    ctx, page, errs = open_page(browser, base)
+    fill = page.evaluate(f"""{R}.start('solo'); {R}.run(1);
+      (() => {{
+        const g = __game, p = g.players[0];
+        window.__R.clearLevelup(); g._openingCard = true; g.director.time = 1;
+        const W = __CONFIG.weapons;
+        for (const id of Object.keys(W)) p.weapons[id] = W[id].maxLevel;
+        for (const k of ['cannon', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge',
+          'frost', 'tentacle', 'mine', 'beacon', 'ballista', 'whalesong']) {{
+          if (p[k] && p[k].evolved !== undefined) p[k].evolved = true;
+        }}
+        const sets = [];
+        for (let i = 0; i < 6; i++) {{
+          p.pendingLevels = 0; g._pendingLevels = 0;
+          g._openChoices(p);
+          const ids = (g.levelup.choices || []).map((c) => c.id).sort();
+          const legal = (g.levelup.choices || []).every((c) => g._choiceLegal(p, c));
+          const distinct = new Set(ids).size === ids.length;
+          sets.push({{ ids, legal, distinct, n: ids.length }});
+          g.levelup._hardClose();
+        }}
+        return {{ sets }};
+      }})();""")
+    checker.ok("补位: 候选不足时仍给出 ≥2 张合法且不重复的卡",
+               all(s["n"] >= 2 and s["legal"] and s["distinct"] for s in fill["sets"]),
+               str(fill["sets"])[:400])
+    checker.ok("补位: 确定性为 船体修理 + 应急修补", all(s["ids"] == ["repair", "repair2"] for s in fill["sets"]),
+               str([s["ids"] for s in fill["sets"]])[:300])
+
+    slot = page.evaluate(f"""{R}.start('solo'); {R}.run(1);
+      (() => {{
+        const g = __game, p = g.players[0];
+        window.__R.clearLevelup(); g._openingCard = true; g.director.time = 1;
+        for (const k of Object.keys(p.weapons)) p.weapons[k] = 0;
+        p.weapons.broadside = 1; p.weapons.lightning = 1; p.weapons.lantern = 1; // 3/4 主动槽
+        p.pendingLevels = 2; g._pendingLevels = 2;
+        const cA = {{ kind: 'mine', id: 'mine', title: '获得 水雷', desc: '船尾布雷', level: '新武器' }};
+        const cB = {{ kind: 'beacon', id: 'beacon', title: '获得 灯塔光束', desc: '光柱扫射', level: '新武器' }};
+        const cR = g._fillerChoices()[0];
+        g.levelup.open([cA, cB, cR], 0, g._rerollState, p.weapons, null, {{ picks: 2, evolved: g._evolvedMap(p) }});
+        g.levelup.update(0.5);
+        const ok1 = g._pickChoice(0); // 拿水雷 → 主动槽 4/4 满
+        const lv = g.levelup;
+        const afterFirstIds = (lv.choices || []).map((c) => c.id);
+        const legalLeft = (lv.choices || []).map((c, i) => (!lv.isPicked(i) && c && g._choiceLegal(p, c)) ? 1 : 0);
+        let b = -1;
+        for (let i = 0; i < (lv.choices || []).length; i++) if (lv.canSelect(i) && g._choiceLegal(p, lv.choices[i])) {{ b = i; break; }}
+        const ok2 = b >= 0 ? g._pickChoice(b) : false;
+        return {{
+          ok1: !!ok1, activeAfterFirst: afterFirstIds.length > 0 && !!lv.choices.length,
+          activeCount: Object.keys(p.weapons).filter((k) => !__CONFIG.buildFocus.passives.includes(k) && p.weapons[k] > 0).length,
+          afterFirstIds, legalLeft, second: b, ok2: !!ok2,
+          left: lv.picksLeft, pending: p.pendingLevels, active: !!lv.active,
+        }};
+      }})();""")
+    checker.ok("补位: 第一张占满槽位后第二张不合法卡被替换",
+               slot["ok1"] and slot["afterFirstIds"][1] == "repair2"
+               and any(slot["legalLeft"]), str(slot))
+    checker.ok("补位: 第二张仍可完成且不卡死",
+               slot["ok2"] and slot["left"] == 0 and slot["pending"] == 0 and not slot["active"], str(slot))
+    page_clean(checker, "升级选择2.0-补位", page, errs)
+    ctx.close()
+
+    # ── 可达性保底唯一规则 & 不强制凑对/进化部件 ──
+    ctx, page, errs = open_page(browser, base)
+    reach = page.evaluate(f"""{R}.start('solo'); {R}.run(1);
+      (() => {{
+        const g = __game, p = g.players[0];
+        window.__R.clearLevelup(); g._openingCard = true; g.director.time = 1;
+        const W = __CONFIG.weapons;
+        // 状态 A：只有舷炮，没有风帆；相关集合 = 舷炮升级 / 风帆（已锚定可达进化线缺件）
+        for (const k of Object.keys(p.weapons)) p.weapons[k] = 0;
+        p.weapons.broadside = 1;
+        p.baseW = {{ ...p.weapons }};
+        let missingRelevant = 0;
+        const offerNoRelevant = [];
+        for (let i = 0; i < 120; i++) {{
+          p.pendingLevels = 0; g._pendingLevels = 0;
+          g._openChoices(p);
+          const ids = (g.levelup.choices || []).map((c) => c.id);
+          if (!ids.some((id) => id === 'broadside' || id === 'sail')) {{
+            missingRelevant++; if (offerNoRelevant.length < 2) offerNoRelevant.push(ids);
+          }}
+          g.levelup._hardClose();
+        }}
+        // 状态 B：引雷 2 级缺罗盘（旧逻辑会强制塞罗盘），检查是否仍可能不出现罗盘
+        for (const k of Object.keys(p.weapons)) p.weapons[k] = 0;
+        p.weapons.broadside = 1; p.weapons.lightning = 2; p.weapons.loader = 1;
+        p.baseW = {{ broadside: 1, sail: 0, lightning: 0, lantern: 0, dolphin: 0, whirlpool: 0,
+          charge: 0, frost: 0, tentacle: 0, mine: 0, beacon: 0, ballista: 0, whalesong: 0,
+          compass: 0, ram: 0, net: 0, school: 0, tide: 0, keel: 0, loader: 0, draught: 0 }};
+        let compassSeen = 0, compassOffers = 0;
+        for (let i = 0; i < 120; i++) {{
+          p.pendingLevels = 0; g._pendingLevels = 0;
+          g._openChoices(p);
+          const ids = (g.levelup.choices || []).map((c) => c.id);
+          if (ids.includes('compass')) compassSeen++;
+          else {{
+            compassOffers++;
+            if (!ids.some((id) => ['broadside', 'lightning', 'loader', 'compass'].includes(id))) compassOffers += 0;
+          }}
+          g.levelup._hardClose();
+        }}
+        return {{ missingRelevant, offerNoRelevant, compassSeen, compassOffers, trials: 120 }};
+      }})();""")
+    checker.eq("可达性保底: 120 次抽卡均含至少一张构筑可推进卡", reach["missingRelevant"], 0)
+    checker.ok("可达性保底: 不强制给进化部件（罗盘并非 100% 出现）",
+               reach["compassSeen"] > 0 and reach["compassOffers"] > 0,
+               f"seen={reach['compassSeen']} omit={reach['compassOffers']}")
+    # 已进化武器卡面显示「已进化」，未满足条件只写进度，不写死路
+    syn = page.evaluate("""() => {
+      const g = __game, p = g.players[0], lv = g.levelup;
+      const out = {};
+      for (const k of Object.keys(p.weapons)) p.weapons[k] = 0;
+      p.weapons.lightning = 2; p.weapons.compass = 0;
+      p.lightning.evolved = false;
+      lv.weapons = p.weapons; lv.evolved = g._evolvedMap(p);
+      out.unmet = lv._synergy({ kind: 'lightning', id: 'lightning', title: '引雷桅杆', desc: 'x', level: 'Lv2 → Lv3' });
+      out.passiveUnmet = lv._synergy({ kind: 'compass', id: 'compass', title: '罗盘', desc: 'x', level: 'Lv0 → Lv1' });
+      p.lightning.evolved = true;
+      lv.evolved = g._evolvedMap(p);
+      out.evolved = lv._synergy({ kind: 'lightning', id: 'lightning', title: '引雷桅杆', desc: 'x', level: 'Lv2 → Lv3' });
+      out.evoCard = lv._synergy({ kind: 'lightning', id: 'evolveLightning', evolve: true, title: '进化 · 风暴之心', desc: 'x', level: '形态质变' });
+      return out;
+    }""")
+    checker.ok("卡面·未满足: 显示目标与进度且无死路文案",
+               syn["unmet"] and "风暴之心" in syn["unmet"]["text"] and "/" in syn["unmet"]["text"]
+               and "死路" not in syn["unmet"]["text"] and "锁定" not in syn["unmet"]["text"], str(syn["unmet"]))
+    checker.ok("卡面·被动未满足: 显示可达条件",
+               syn["passiveUnmet"] and "风暴之心" in syn["passiveUnmet"]["text"]
+               and ("需" in syn["passiveUnmet"]["text"] or "即进化" in syn["passiveUnmet"]["text"]),
+               str(syn["passiveUnmet"]))
+    checker.ok("卡面·已进化: 显示已进化不复称可进化",
+               syn["evolved"] and "已进化" in syn["evolved"]["text"], str(syn["evolved"]))
+    checker.ok("卡面·进化卡: 写明由谁进化 + 条件已满足",
+               syn["evoCard"] and "进化" in syn["evoCard"]["text"] and "条件已满足" in syn["evoCard"]["text"],
+               str(syn["evoCard"]))
+    page_clean(checker, "升级选择2.0-保底与卡面", page, errs)
+    ctx.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -1049,6 +1480,8 @@ def main():
                     test_flow_and_bounds(browser, base, checker)
                 if do_all or "env" in only:
                     test_environment(browser, base, checker)
+                if do_all or "levelup" in only:
+                    test_levelup(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:
