@@ -1,0 +1,23 @@
+{
+  "out": "boss-tide-phase-1920x1080.png",
+  "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+  "status": "DRAFT",
+  "state": {
+    "t": 6.36,
+    "mode": "boss_rush",
+    "picks": 2,
+    "guard": 208,
+    "boss": {
+      "active": true,
+      "state": "telegraph",
+      "type": "reef",
+      "name": "珊瑚礁母",
+      "tide": true,
+      "trial": true,
+      "attack": "triple",
+      "hp": 68.5
+    }
+  },
+  "errors": [],
+  "captured_at": "2026-12-17T03:37:48+08:00"
+}
