@@ -5,6 +5,7 @@ from pathlib import Path
 ap=argparse.ArgumentParser()
 ap.add_argument('--evidence',required=True)
 ap.add_argument('--batch',type=int,default=1)
+ap.add_argument('--all',action='store_true')
 args=ap.parse_args()
 root=Path(args.evidence)
 raw=root/'raw'
@@ -12,6 +13,9 @@ runs=[]
 for p in sorted(raw.glob('run-*.json')):
     d=json.loads(p.read_text())
     if d.get('status')!='completed': continue
+    if not args.all:
+        lo=(args.batch-1)*5+1; hi=lo+4
+        if not lo<=d.get('run',0)<=hi: continue
     panels=d.get('panels',[])
     natural=next((x for x in panels if x.get('naturalFirst')),None)
     reached=natural.get('firstNaturalReachedAt') if natural else None
@@ -23,11 +27,21 @@ for p in sorted(raw.glob('run-*.json')):
     maxStep=max((((b['x']-a['x'])**2+(b['y']-a['y'])**2)**.5 for a,b in zip(ships,ships[1:])),default=0)
     tips=d.get('tips',[])
     control=next((x for x in tips if x.get('key')=='control'),None)
+    kill_gap='not_recorded'
+    if 'killEvents' in d:
+        kills=sorted(e['t'] for e in d.get('killEvents',[]) if 0<=e.get('t',-1)<=30)
+        gaps=[]; prev=0.0
+        for t in kills:
+            gaps.append((t-prev,prev,t)); prev=t
+        gaps.append((30-prev,prev,30.0))
+        longest=max(gaps) if gaps else (30.0,0.0,30.0)
+        kill_gap=round(longest[0],3)
     row={
       'run':d['run'],'status':d['status'],'viewport':f"{d['viewport'][0]}x{d['viewport'][1]}",
       'menuVisibleMs':d.get('menuVisibleMs'),'worldReadyMs':d.get('worldReadyMs'),
       'operableMsFromNavigationStart':d.get('operableMs'),'launchToOperableMs':d.get('launchToOperableMs'),
       'controlTipT':control and round(control['t'],3),
+      'longestNoKillGap0to30DirectorTime':kill_gap,
       'openingSupplyPanels':sum(x.get('source')=='opening_supply' for x in panels),
       'firstNaturalLv3At':round(reached,3) if reached is not None else None,
       'firstUpgradeIn25to40':bool(reached is not None and 25<=reached<=40),
@@ -39,7 +53,9 @@ for p in sorted(raw.glob('run-*.json')):
     }
     runs.append((d,row))
 
-with (root/f'batch-{args.batch:02d}'/'runs.csv').open('w',newline='',encoding='utf-8') as f:
+outdir=root/('all-10' if args.all else f'batch-{args.batch:02d}')
+outdir.mkdir(parents=True,exist_ok=True)
+with (outdir/'runs.csv').open('w',newline='',encoding='utf-8') as f:
     w=csv.DictWriter(f,fieldnames=list(runs[0][1]));w.writeheader();w.writerows(r for _,r in runs)
 
 bucket_rows=[]
@@ -59,7 +75,7 @@ for d,_ in runs:
           'killsInBucketFromEvents':kills,'killsCumulativeAtSampleEnd':last.get('kills'),
           'levelAtSampleEnd':last.get('level'),'xpAtSampleEnd':last.get('xp'),'hpAtSampleEnd':last.get('hp'),
           'sampleT':last.get('t')})
-with (root/f'batch-{args.batch:02d}'/'buckets-10s.csv').open('w',newline='',encoding='utf-8') as f:
+with (outdir/'buckets-10s.csv').open('w',newline='',encoding='utf-8') as f:
     w=csv.DictWriter(f,fieldnames=list(bucket_rows[0]));w.writeheader();w.writerows(bucket_rows)
 
 summary={
@@ -78,7 +94,7 @@ summary={
 times=[x for x in summary['firstUpgradeTimes'] if x is not None]
 if times:
     summary['firstUpgradeMin']=min(times);summary['firstUpgradeMedian']=statistics.median(times);summary['firstUpgradeMax']=max(times)
-(root/f'batch-{args.batch:02d}'/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
+(outdir/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
 
 media=[]
 for p in sorted((root/'videos').glob('*.webm')):

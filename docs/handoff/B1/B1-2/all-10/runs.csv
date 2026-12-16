@@ -1,0 +1,11 @@
+run,status,viewport,menuVisibleMs,worldReadyMs,operableMsFromNavigationStart,launchToOperableMs,controlTipT,longestNoKillGap0to30DirectorTime,openingSupplyPanels,firstNaturalLv3At,firstUpgradeIn25to40,firstUpgradeObserved,samplesWithJoystick,shipEndpointDisplacement,shipSampledVoyage,maxAdjacentShipStep,pageErrors,video,wallTimeout
+1,completed,960x540,362.8,1267.4,3721.8,1823.7,3.017,not_recorded,2,48.383,False,True,60,118.9,3372.6,481.2,0,videos/run-01.webm,False
+2,completed,960x540,260.9,1137.6,3595.9,1806.4,3.017,not_recorded,2,34.817,True,True,24,808.7,2550.8,577.4,0,videos/run-02.webm,False
+3,completed,960x540,264.2,1191.4,3959.3,1806.5,3.017,not_recorded,2,44.783,False,True,51,467.5,2992.0,363.6,0,videos/run-03.webm,False
+4,completed,960x540,273.9,1130.8,3670.8,1871.9,3.017,not_recorded,2,37.85,True,True,34,302.3,2309.7,652.6,0,videos/run-04.webm,False
+5,completed,960x540,283.1,1182.7,3560.1,1754.3,3.017,not_recorded,2,55.517,False,True,80,750.1,3537.6,357.9,0,videos/run-05.webm,False
+6,completed,960x540,345.8,1336.1,4158.5,1835.7,3.017,3.0,2,45.883,False,True,54,789.7,3394.4,441.1,0,videos/run-06.webm,False
+7,completed,960x540,305.3,1202.4,4032.8,1807.8,3.017,3.883,2,47.417,False,True,59,1289.9,3413.7,732.2,0,videos/run-07.webm,False
+8,completed,960x540,288.7,1187.0,3629.3,1763.3,3.017,3.533,2,48.483,False,True,62,620.2,2935.3,306.7,0,videos/run-08.webm,False
+9,completed,960x540,327.7,1212.9,4064.4,1822.8,3.017,3.733,2,43.017,False,True,48,235.7,3859.1,639.2,0,videos/run-09.webm,False
+10,completed,960x540,284.2,1195.4,3920.9,1812.7,3.016,5.767,2,49.45,False,True,66,480.4,3797.0,483.2,0,videos/run-10.webm,False
