@@ -212,6 +212,10 @@ export class LevelUp {
   // opts.evolved：{武器 id: 是否已进化}，卡面据此显示关系
   open(choices, playerId = null, reroll = null, weapons = null, hint = null, opts = {}) {
     this.active = true;
+    // B1-2/A2：6 秒开局补给与首次自然升级区分抬头（不改变 A1 的单面板双选）
+    this.kind = (opts && opts.kind) || 'level';
+    this.eyebrow = (opts && opts.eyebrow) || null;
+    this.title = (opts && opts.title) || null;
     this.choices = Array.isArray(choices) ? choices : [];
     this.playerId = playerId;
     this.weapons = weapons;
@@ -314,6 +318,9 @@ export class LevelUp {
     this.weapons = null;
     this.evolved = null;
     this.hint = null;
+    this.kind = 'level';
+    this.eyebrow = null;
+    this.title = null;
     this.notice = null;
     this.noticeT = 0;
     this.picksRequired = 1;
@@ -746,10 +753,10 @@ export class LevelUp {
     const chipY = subBase + (this._compact ? 10 : 14);
 
     // 标题块固定在卡片上方：卡片起点 = 标题块底部 + 间距，副标题不会被压住
-    fillText(ctx, 'T I D E   G A T E', w / 2, hd.y + (this._compact ? 9 : 10), {
+    fillText(ctx, this.eyebrow || 'T I D E   G A T E', w / 2, hd.y + (this._compact ? 9 : 10), {
       size: TYPE.tiny, weight: 'bold', color: E1.accentA(0.85), align: 'center',
     });
-    fillText(ctx, this.playerId === null ? '潮 流 闸 口' : `P${this.playerId + 1} · 潮 流 闸 口`, w / 2, titleBase, {
+    fillText(ctx, this.title || (this.playerId === null ? '潮 流 闸 口' : `P${this.playerId + 1} · 潮 流 闸 口`), w / 2, titleBase, {
       size: TYPE.title, weight: 'bold', color: E1.bright, align: 'center',
     });
     // 槽位满后卡池只剩升级/另一类新卡/补给（game._rollChoices 里过滤），

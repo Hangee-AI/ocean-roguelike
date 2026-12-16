@@ -1,0 +1,1328 @@
+[
+  {
+    "run": 1,
+    "seed": "sim1",
+    "status": "completed",
+    "biome": "village",
+    "firstNaturalLv3At": 36.575,
+    "firstUpgradeIn25to40": true,
+    "longestNoKillGap0to30": 5.167,
+    "kills0to30": 45,
+    "firstEvoAt": 112.358,
+    "pathReadyAt110": [
+      60.017,
+      "broadside",
+      "sail"
+    ],
+    "evoCardOfferedBy110": false,
+    "at3sFishInView": 8,
+    "at3sShipOnScreen": true,
+    "at3sJoystickActive": true,
+    "tips": [
+      "control",
+      "levelup",
+      "target",
+      "event",
+      "dash"
+    ],
+    "tipDuplicates": [],
+    "panels": 6,
+    "stageChanges0to90": 25,
+    "stageList": [
+      {
+        "t": 0.033,
+        "kind": "banner",
+        "text": "先救下湾口那条渔船｜靠过去，把它拖回湾里"
+      },
+      {
+        "t": 3.6,
+        "kind": "banner",
+        "text": "组合提示 · 修理包 可搭配 救生筏"
+      },
+      {
+        "t": 6.033,
+        "kind": "banner",
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群"
+      },
+      {
+        "t": 16.842,
+        "kind": "banner",
+        "text": "火上了渔屋 · 烧完会留下半箱东西"
+      },
+      {
+        "t": 18.008,
+        "kind": "banner",
+        "text": "前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深"
+      },
+      {
+        "t": 20.008,
+        "kind": "banner",
+        "text": "湾口的渔船还在漂｜再不去，火就烧到它了"
+      },
+      {
+        "t": 23.008,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 34.008,
+        "kind": "banner",
+        "text": "海面出现遇难船员 · 停留挂钩 · 护送到救援浮标 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+      },
+      {
+        "t": 38.008,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      },
+      {
+        "t": 40.008,
+        "kind": "phase",
+        "text": "起浪"
+      },
+      {
+        "t": 43.142,
+        "kind": "banner",
+        "text": "组合提示 · 超载火药 可搭配 漩涡瓶"
+      },
+      {
+        "t": 46.017,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 48.017,
+        "kind": "banner",
+        "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+      },
+      {
+        "t": 48.017,
+        "kind": "squad",
+        "text": "河豚哨群"
+      },
+      {
+        "t": 55.017,
+        "kind": "banner",
+        "text": "深海腐蚀 · 船体持续受损，注意补给"
+      },
+      {
+        "t": 57.883,
+        "kind": "banner",
+        "text": "第一次冲刺/穿甲 · 冲刺键 0.28 秒免伤；穿甲炮蓄满沿船头发射；大招贴身清场 + 1.2 秒无敌"
+      },
+      {
+        "t": 59.05,
+        "kind": "banner",
+        "text": "船肋加固 · 舷炮就位"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "涨潮 · 外圈暗礁沉没"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "船体自修 · 水手抢修完成"
+      },
+      {
+        "t": 62.017,
+        "kind": "banner",
+        "text": "一间渔屋还烧着 · 火里有人拍门｜靠近火屋停船 · 闯进去或泼火"
+      }
+    ],
+    "errors": 0
+  },
+  {
+    "run": 2,
+    "seed": "sim2",
+    "status": "completed",
+    "biome": "reef",
+    "firstNaturalLv3At": 38.642,
+    "firstUpgradeIn25to40": true,
+    "longestNoKillGap0to30": 3.5,
+    "kills0to30": 37,
+    "firstEvoAt": null,
+    "pathReadyAt110": [
+      86.025,
+      "lightning",
+      "compass"
+    ],
+    "evoCardOfferedBy110": false,
+    "at3sFishInView": 7,
+    "at3sShipOnScreen": true,
+    "at3sJoystickActive": true,
+    "tips": [
+      "control",
+      "levelup",
+      "target",
+      "event",
+      "dash"
+    ],
+    "tipDuplicates": [],
+    "panels": 6,
+    "stageChanges0to90": 22,
+    "stageList": [
+      {
+        "t": 0.033,
+        "kind": "banner",
+        "text": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它"
+      },
+      {
+        "t": 6.033,
+        "kind": "banner",
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群"
+      },
+      {
+        "t": 18.008,
+        "kind": "banner",
+        "text": "前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深"
+      },
+      {
+        "t": 20.008,
+        "kind": "banner",
+        "text": "珊瑚花园还在浅水环上｜靠近停住，珊瑚能帮你挡一阵"
+      },
+      {
+        "t": 23.008,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 34.008,
+        "kind": "banner",
+        "text": "海面出现风暴眼 · 驶入风暴眼抢分 · 船体持续受损 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+      },
+      {
+        "t": 38.008,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      },
+      {
+        "t": 40.008,
+        "kind": "phase",
+        "text": "起浪"
+      },
+      {
+        "t": 46.008,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 48.017,
+        "kind": "banner",
+        "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+      },
+      {
+        "t": 48.017,
+        "kind": "squad",
+        "text": "河豚哨群"
+      },
+      {
+        "t": 48.083,
+        "kind": "banner",
+        "text": "第一次冲刺/穿甲 · 冲刺键 0.28 秒免伤；穿甲炮蓄满沿船头发射；大招贴身清场 + 1.2 秒无敌"
+      },
+      {
+        "t": 54.25,
+        "kind": "banner",
+        "text": "组合提示 · 救生筏 可搭配 修理包"
+      },
+      {
+        "t": 55.017,
+        "kind": "banner",
+        "text": "深海腐蚀 · 船体持续受损，注意补给"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "涨潮 · 外圈暗礁沉没"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "船体自修 · 水手抢修完成"
+      },
+      {
+        "t": 61.617,
+        "kind": "banner",
+        "text": "船肋加固 · 舷炮就位"
+      },
+      {
+        "t": 62.017,
+        "kind": "banner",
+        "text": "礁盘里有东西在缓缓开合 · 活珊瑚醒了｜停船贴近 · 采它或留它"
+      },
+      {
+        "t": 69.017,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 78.025,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      }
+    ],
+    "errors": 0
+  },
+  {
+    "run": 3,
+    "seed": "sim3",
+    "status": "completed",
+    "biome": "graveyard",
+    "firstNaturalLv3At": 50.617,
+    "firstUpgradeIn25to40": false,
+    "longestNoKillGap0to30": 7.1,
+    "kills0to30": 24,
+    "firstEvoAt": 109.733,
+    "pathReadyAt110": [
+      101.025,
+      "frost",
+      "tide"
+    ],
+    "evoCardOfferedBy110": true,
+    "at3sFishInView": 5,
+    "at3sShipOnScreen": true,
+    "at3sJoystickActive": true,
+    "tips": [
+      "control",
+      "levelup",
+      "target",
+      "event",
+      "dash"
+    ],
+    "tipDuplicates": [],
+    "panels": 6,
+    "stageChanges0to90": 21,
+    "stageList": [
+      {
+        "t": 0.033,
+        "kind": "banner",
+        "text": "先打捞离你最近的那艘残骸｜贴住它，停船别动"
+      },
+      {
+        "t": 6.033,
+        "kind": "banner",
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群"
+      },
+      {
+        "t": 18.008,
+        "kind": "banner",
+        "text": "前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深"
+      },
+      {
+        "t": 20.008,
+        "kind": "banner",
+        "text": "残骸还在浑水里｜停船打捞，第一网有额外的东西"
+      },
+      {
+        "t": 23.008,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 34.008,
+        "kind": "banner",
+        "text": "海面出现漂流宝箱 · 靠近开箱 · 会引来伏击 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+      },
+      {
+        "t": 38.008,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      },
+      {
+        "t": 40.008,
+        "kind": "phase",
+        "text": "起浪"
+      },
+      {
+        "t": 46,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 48.017,
+        "kind": "banner",
+        "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+      },
+      {
+        "t": 48.017,
+        "kind": "squad",
+        "text": "河豚哨群"
+      },
+      {
+        "t": 54.883,
+        "kind": "banner",
+        "text": "第一次冲刺/穿甲 · 冲刺键 0.28 秒免伤；穿甲炮蓄满沿船头发射；大招贴身清场 + 1.2 秒无敌"
+      },
+      {
+        "t": 55.017,
+        "kind": "banner",
+        "text": "深海腐蚀 · 船体持续受损，注意补给"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "涨潮 · 外圈暗礁沉没"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "船体自修 · 水手抢修完成"
+      },
+      {
+        "t": 62.017,
+        "kind": "banner",
+        "text": "一具残骸还在动 · 缆绳绷得像有东西在拽｜贴住残骸停船 · 深捞或浅捞"
+      },
+      {
+        "t": 68.783,
+        "kind": "banner",
+        "text": "船肋加固 · 舷炮就位"
+      },
+      {
+        "t": 69.017,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 78.025,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      },
+      {
+        "t": 84.025,
+        "kind": "banner",
+        "text": "威胁 · 电鳗纵队｜被电麻会压转向，提前外切"
+      }
+    ],
+    "errors": 0
+  },
+  {
+    "run": 4,
+    "seed": "sim4",
+    "status": "completed",
+    "biome": "village",
+    "firstNaturalLv3At": 37.742,
+    "firstUpgradeIn25to40": true,
+    "longestNoKillGap0to30": 6.367,
+    "kills0to30": 43,
+    "firstEvoAt": null,
+    "pathReadyAt110": [
+      74.025,
+      "tentacle",
+      "school"
+    ],
+    "evoCardOfferedBy110": false,
+    "at3sFishInView": 9,
+    "at3sShipOnScreen": true,
+    "at3sJoystickActive": true,
+    "tips": [
+      "control",
+      "levelup",
+      "target",
+      "event",
+      "dash"
+    ],
+    "tipDuplicates": [],
+    "panels": 6,
+    "stageChanges0to90": 29,
+    "stageList": [
+      {
+        "t": 0.033,
+        "kind": "banner",
+        "text": "先救下湾口那条渔船｜靠过去，把它拖回湾里"
+      },
+      {
+        "t": 3.3,
+        "kind": "banner",
+        "text": "火上了渔屋 · 烧完会留下半箱东西"
+      },
+      {
+        "t": 4.533,
+        "kind": "banner",
+        "text": "火借风势 · 渔屋一间接一间烧过去"
+      },
+      {
+        "t": 6.033,
+        "kind": "banner",
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群"
+      },
+      {
+        "t": 9.267,
+        "kind": "banner",
+        "text": "组合提示 · 修理包 可搭配 救生筏"
+      },
+      {
+        "t": 18.008,
+        "kind": "banner",
+        "text": "前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深"
+      },
+      {
+        "t": 19.675,
+        "kind": "banner",
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶"
+      },
+      {
+        "t": 20.008,
+        "kind": "banner",
+        "text": "湾口的渔船还在漂｜再不去，火就烧到它了"
+      },
+      {
+        "t": 23.008,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 34.008,
+        "kind": "banner",
+        "text": "海面出现风暴眼 · 驶入风暴眼抢分 · 船体持续受损 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+      },
+      {
+        "t": 38.008,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      },
+      {
+        "t": 40.008,
+        "kind": "phase",
+        "text": "起浪"
+      },
+      {
+        "t": 46.017,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 48.017,
+        "kind": "banner",
+        "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+      },
+      {
+        "t": 48.017,
+        "kind": "squad",
+        "text": "河豚哨群"
+      },
+      {
+        "t": 50.25,
+        "kind": "banner",
+        "text": "第一次冲刺/穿甲 · 冲刺键 0.28 秒免伤；穿甲炮蓄满沿船头发射；大招贴身清场 + 1.2 秒无敌"
+      },
+      {
+        "t": 55.017,
+        "kind": "banner",
+        "text": "深海腐蚀 · 船体持续受损，注意补给"
+      },
+      {
+        "t": 55.783,
+        "kind": "banner",
+        "text": "宝箱 · 锁扣弹开，遗物浮出水面"
+      },
+      {
+        "t": 56.05,
+        "kind": "banner",
+        "text": "船肋加固 · 舷炮就位"
+      },
+      {
+        "t": 56.217,
+        "kind": "banner",
+        "text": "组合提示 · 超载火药 可搭配 漩涡瓶"
+      }
+    ],
+    "errors": 0
+  },
+  {
+    "run": 5,
+    "seed": "sim5",
+    "status": "completed",
+    "biome": "reef",
+    "firstNaturalLv3At": 43.075,
+    "firstUpgradeIn25to40": false,
+    "longestNoKillGap0to30": 4.233,
+    "kills0to30": 35,
+    "firstEvoAt": null,
+    "pathReadyAt110": [
+      86.017,
+      "lightning",
+      "compass"
+    ],
+    "evoCardOfferedBy110": false,
+    "at3sFishInView": 4,
+    "at3sShipOnScreen": true,
+    "at3sJoystickActive": true,
+    "tips": [
+      "control",
+      "levelup",
+      "target",
+      "event",
+      "dash"
+    ],
+    "tipDuplicates": [],
+    "panels": 5,
+    "stageChanges0to90": 22,
+    "stageList": [
+      {
+        "t": 0.033,
+        "kind": "banner",
+        "text": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它"
+      },
+      {
+        "t": 6.033,
+        "kind": "banner",
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群"
+      },
+      {
+        "t": 18,
+        "kind": "banner",
+        "text": "前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深"
+      },
+      {
+        "t": 20,
+        "kind": "banner",
+        "text": "珊瑚花园还在浅水环上｜靠近停住，珊瑚能帮你挡一阵"
+      },
+      {
+        "t": 23,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 34.008,
+        "kind": "banner",
+        "text": "海面出现遇难船员 · 停留挂钩 · 护送到救援浮标 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+      },
+      {
+        "t": 37.642,
+        "kind": "banner",
+        "text": "组合提示 · 救生筏 可搭配 修理包"
+      },
+      {
+        "t": 38.008,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      },
+      {
+        "t": 40.008,
+        "kind": "phase",
+        "text": "起浪"
+      },
+      {
+        "t": 46.008,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 47.908,
+        "kind": "banner",
+        "text": "第一次冲刺/穿甲 · 冲刺键 0.28 秒免伤；穿甲炮蓄满沿船头发射；大招贴身清场 + 1.2 秒无敌"
+      },
+      {
+        "t": 48.008,
+        "kind": "banner",
+        "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+      },
+      {
+        "t": 48.008,
+        "kind": "squad",
+        "text": "河豚哨群"
+      },
+      {
+        "t": 55.008,
+        "kind": "banner",
+        "text": "深海腐蚀 · 船体持续受损，注意补给"
+      },
+      {
+        "t": 59.85,
+        "kind": "banner",
+        "text": "船肋加固 · 舷炮就位"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "涨潮 · 外圈暗礁沉没"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "船体自修 · 水手抢修完成"
+      },
+      {
+        "t": 62.017,
+        "kind": "banner",
+        "text": "礁盘里有东西在缓缓开合 · 活珊瑚醒了｜停船贴近 · 采它或留它"
+      },
+      {
+        "t": 69.017,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 78.017,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      }
+    ],
+    "errors": 0
+  },
+  {
+    "run": 6,
+    "seed": "sim6",
+    "status": "completed",
+    "biome": "trench",
+    "firstNaturalLv3At": 31.375,
+    "firstUpgradeIn25to40": true,
+    "longestNoKillGap0to30": 4.733,
+    "kills0to30": 44,
+    "firstEvoAt": null,
+    "pathReadyAt110": null,
+    "evoCardOfferedBy110": false,
+    "at3sFishInView": 11,
+    "at3sShipOnScreen": true,
+    "at3sJoystickActive": true,
+    "tips": [
+      "control",
+      "levelup",
+      "target",
+      "event",
+      "dash"
+    ],
+    "tipDuplicates": [],
+    "panels": 6,
+    "stageChanges0to90": 26,
+    "stageList": [
+      {
+        "t": 0.033,
+        "kind": "banner",
+        "text": "去沟缘采一块裂谷晶｜停住别被吸进去，采到能借它上浮"
+      },
+      {
+        "t": 5.933,
+        "kind": "banner",
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶"
+      },
+      {
+        "t": 6.033,
+        "kind": "banner",
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群"
+      },
+      {
+        "t": 18.008,
+        "kind": "banner",
+        "text": "前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深"
+      },
+      {
+        "t": 20.008,
+        "kind": "banner",
+        "text": "裂谷晶还在沟缘｜吸力会把你往中心拖，算好航线"
+      },
+      {
+        "t": 23.008,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 24.808,
+        "kind": "banner",
+        "text": "史诗宝箱 · 锁扣弹开，遗物浮出水面"
+      },
+      {
+        "t": 25.608,
+        "kind": "banner",
+        "text": "组合提示 · 海怪号角 可搭配 漩涡瓶"
+      },
+      {
+        "t": 34.008,
+        "kind": "banner",
+        "text": "海面出现漂流宝箱 · 靠近开箱 · 会引来伏击 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+      },
+      {
+        "t": 38.008,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      },
+      {
+        "t": 40.008,
+        "kind": "phase",
+        "text": "起浪"
+      },
+      {
+        "t": 45.783,
+        "kind": "banner",
+        "text": "第一次冲刺/穿甲 · 冲刺键 0.28 秒免伤；穿甲炮蓄满沿船头发射；大招贴身清场 + 1.2 秒无敌"
+      },
+      {
+        "t": 46.017,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 48.017,
+        "kind": "banner",
+        "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+      },
+      {
+        "t": 48.017,
+        "kind": "squad",
+        "text": "河豚哨群"
+      },
+      {
+        "t": 52.917,
+        "kind": "banner",
+        "text": "组合提示 · 超载火药 可搭配 漩涡瓶"
+      },
+      {
+        "t": 55.017,
+        "kind": "banner",
+        "text": "深海腐蚀 · 船体持续受损，注意补给"
+      },
+      {
+        "t": 57.017,
+        "kind": "banner",
+        "text": "船肋加固 · 舷炮就位"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "涨潮 · 外圈暗礁沉没"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "船体自修 · 水手抢修完成"
+      }
+    ],
+    "errors": 0
+  },
+  {
+    "run": 7,
+    "seed": "sim7",
+    "status": "completed",
+    "biome": "reef",
+    "firstNaturalLv3At": 29.6,
+    "firstUpgradeIn25to40": true,
+    "longestNoKillGap0to30": 3.367,
+    "kills0to30": 54,
+    "firstEvoAt": 98.308,
+    "pathReadyAt110": [
+      72.008,
+      "broadside",
+      "sail"
+    ],
+    "evoCardOfferedBy110": true,
+    "at3sFishInView": 6,
+    "at3sShipOnScreen": true,
+    "at3sJoystickActive": true,
+    "tips": [
+      "control",
+      "levelup",
+      "target",
+      "event",
+      "dash"
+    ],
+    "tipDuplicates": [],
+    "panels": 5,
+    "stageChanges0to90": 22,
+    "stageList": [
+      {
+        "t": 0.033,
+        "kind": "banner",
+        "text": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它"
+      },
+      {
+        "t": 6.033,
+        "kind": "banner",
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群"
+      },
+      {
+        "t": 7.033,
+        "kind": "banner",
+        "text": "活珊瑚采到手｜礁盘里翻出一份补给，缺口洋流也认得了你"
+      },
+      {
+        "t": 7.1,
+        "kind": "banner",
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶"
+      },
+      {
+        "t": 14.733,
+        "kind": "banner",
+        "text": "组合提示 · 修理包 可搭配 救生筏"
+      },
+      {
+        "t": 18,
+        "kind": "banner",
+        "text": "前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深"
+      },
+      {
+        "t": 23,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 34,
+        "kind": "banner",
+        "text": "海面出现遇难船员 · 停留挂钩 · 护送到救援浮标 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+      },
+      {
+        "t": 38,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      },
+      {
+        "t": 40,
+        "kind": "phase",
+        "text": "起浪"
+      },
+      {
+        "t": 46,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 48.033,
+        "kind": "banner",
+        "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+      },
+      {
+        "t": 48.033,
+        "kind": "squad",
+        "text": "河豚哨群"
+      },
+      {
+        "t": 53.4,
+        "kind": "banner",
+        "text": "船肋加固 · 舷炮就位"
+      },
+      {
+        "t": 55.033,
+        "kind": "banner",
+        "text": "深海腐蚀 · 船体持续受损，注意补给"
+      },
+      {
+        "t": 60.033,
+        "kind": "banner",
+        "text": "涨潮 · 外圈暗礁沉没"
+      },
+      {
+        "t": 60.033,
+        "kind": "banner",
+        "text": "船体自修 · 水手抢修完成"
+      },
+      {
+        "t": 62.033,
+        "kind": "banner",
+        "text": "礁盘里有东西在缓缓开合 · 活珊瑚醒了｜停船贴近 · 采它或留它"
+      },
+      {
+        "t": 69,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 78.008,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      }
+    ],
+    "errors": 0
+  },
+  {
+    "run": 8,
+    "seed": "sim8",
+    "status": "completed",
+    "biome": "village",
+    "firstNaturalLv3At": 41.883,
+    "firstUpgradeIn25to40": false,
+    "longestNoKillGap0to30": 5.034,
+    "kills0to30": 40,
+    "firstEvoAt": null,
+    "pathReadyAt110": [
+      103.017,
+      "broadside",
+      "sail"
+    ],
+    "evoCardOfferedBy110": false,
+    "at3sFishInView": 5,
+    "at3sShipOnScreen": true,
+    "at3sJoystickActive": true,
+    "tips": [
+      "control",
+      "levelup",
+      "target",
+      "event",
+      "dash"
+    ],
+    "tipDuplicates": [],
+    "panels": 5,
+    "stageChanges0to90": 26,
+    "stageList": [
+      {
+        "t": 0.033,
+        "kind": "banner",
+        "text": "先救下湾口那条渔船｜靠过去，把它拖回湾里"
+      },
+      {
+        "t": 1.067,
+        "kind": "banner",
+        "text": "火上了渔屋 · 烧完会留下半箱东西"
+      },
+      {
+        "t": 2.3,
+        "kind": "banner",
+        "text": "火借风势 · 渔屋一间接一间烧过去"
+      },
+      {
+        "t": 2.8,
+        "kind": "banner",
+        "text": "组合提示 · 修理包 可搭配 救生筏"
+      },
+      {
+        "t": 3.833,
+        "kind": "banner",
+        "text": "渔船拖回湾口｜烧剩的半箱火药还在"
+      },
+      {
+        "t": 3.867,
+        "kind": "banner",
+        "text": "组合提示 · 超载火药 可搭配 漩涡瓶"
+      },
+      {
+        "t": 6.033,
+        "kind": "banner",
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群"
+      },
+      {
+        "t": 18.008,
+        "kind": "banner",
+        "text": "前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深"
+      },
+      {
+        "t": 23.008,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 34.008,
+        "kind": "banner",
+        "text": "海面出现风暴眼 · 驶入风暴眼抢分 · 船体持续受损 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+      },
+      {
+        "t": 38.008,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      },
+      {
+        "t": 40.008,
+        "kind": "phase",
+        "text": "起浪"
+      },
+      {
+        "t": 46.017,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 48.017,
+        "kind": "banner",
+        "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+      },
+      {
+        "t": 48.017,
+        "kind": "squad",
+        "text": "河豚哨群"
+      },
+      {
+        "t": 52.083,
+        "kind": "banner",
+        "text": "第一次冲刺/穿甲 · 冲刺键 0.28 秒免伤；穿甲炮蓄满沿船头发射；大招贴身清场 + 1.2 秒无敌"
+      },
+      {
+        "t": 55.017,
+        "kind": "banner",
+        "text": "深海腐蚀 · 船体持续受损，注意补给"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "涨潮 · 外圈暗礁沉没"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "船体自修 · 水手抢修完成"
+      },
+      {
+        "t": 62.017,
+        "kind": "banner",
+        "text": "一间渔屋还烧着 · 火里有人拍门｜靠近火屋停船 · 闯进去或泼火"
+      }
+    ],
+    "errors": 0
+  },
+  {
+    "run": 9,
+    "seed": "sim9",
+    "status": "completed",
+    "biome": "reef",
+    "firstNaturalLv3At": 50.275,
+    "firstUpgradeIn25to40": false,
+    "longestNoKillGap0to30": 5.966,
+    "kills0to30": 26,
+    "firstEvoAt": null,
+    "pathReadyAt110": [
+      51.008,
+      "broadside",
+      "sail"
+    ],
+    "evoCardOfferedBy110": false,
+    "at3sFishInView": 5,
+    "at3sShipOnScreen": true,
+    "at3sJoystickActive": true,
+    "tips": [
+      "control",
+      "levelup",
+      "target",
+      "event",
+      "dash"
+    ],
+    "tipDuplicates": [],
+    "panels": 5,
+    "stageChanges0to90": 25,
+    "stageList": [
+      {
+        "t": 0.033,
+        "kind": "banner",
+        "text": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它"
+      },
+      {
+        "t": 6.033,
+        "kind": "banner",
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群"
+      },
+      {
+        "t": 9.7,
+        "kind": "banner",
+        "text": "活珊瑚采到手｜礁盘里翻出一份补给，缺口洋流也认得了你"
+      },
+      {
+        "t": 9.733,
+        "kind": "banner",
+        "text": "组合提示 · 修理包 可搭配 救生筏"
+      },
+      {
+        "t": 9.9,
+        "kind": "banner",
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶"
+      },
+      {
+        "t": 18,
+        "kind": "banner",
+        "text": "前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深"
+      },
+      {
+        "t": 23,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 34,
+        "kind": "banner",
+        "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+      },
+      {
+        "t": 38,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      },
+      {
+        "t": 40.008,
+        "kind": "phase",
+        "text": "起浪"
+      },
+      {
+        "t": 46.008,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 48.008,
+        "kind": "banner",
+        "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+      },
+      {
+        "t": 48.008,
+        "kind": "squad",
+        "text": "河豚哨群"
+      },
+      {
+        "t": 49.475,
+        "kind": "banner",
+        "text": "第一次冲刺/穿甲 · 冲刺键 0.28 秒免伤；穿甲炮蓄满沿船头发射；大招贴身清场 + 1.2 秒无敌"
+      },
+      {
+        "t": 49.742,
+        "kind": "banner",
+        "text": "组合提示 · 漩涡瓶 可搭配 超载火药/顺风旗/静滞网/海怪号角"
+      },
+      {
+        "t": 55.008,
+        "kind": "banner",
+        "text": "深海腐蚀 · 船体持续受损，注意补给"
+      },
+      {
+        "t": 55.742,
+        "kind": "banner",
+        "text": "组合提示 · 海怪号角 可搭配 漩涡瓶"
+      },
+      {
+        "t": 60.008,
+        "kind": "banner",
+        "text": "涨潮 · 外圈暗礁沉没"
+      },
+      {
+        "t": 60.008,
+        "kind": "banner",
+        "text": "船体自修 · 水手抢修完成"
+      },
+      {
+        "t": 62.008,
+        "kind": "banner",
+        "text": "礁盘里有东西在缓缓开合 · 活珊瑚醒了｜停船贴近 · 采它或留它"
+      }
+    ],
+    "errors": 0
+  },
+  {
+    "run": 10,
+    "seed": "sim10",
+    "status": "completed",
+    "biome": "graveyard",
+    "firstNaturalLv3At": 88.492,
+    "firstUpgradeIn25to40": false,
+    "longestNoKillGap0to30": 7.8,
+    "kills0to30": 15,
+    "firstEvoAt": 115.292,
+    "pathReadyAt110": [
+      98.025,
+      "broadside",
+      "sail"
+    ],
+    "evoCardOfferedBy110": false,
+    "at3sFishInView": 6,
+    "at3sShipOnScreen": true,
+    "at3sJoystickActive": true,
+    "tips": [
+      "control",
+      "levelup",
+      "target",
+      "event",
+      "dash"
+    ],
+    "tipDuplicates": [],
+    "panels": 5,
+    "stageChanges0to90": 23,
+    "stageList": [
+      {
+        "t": 0.033,
+        "kind": "banner",
+        "text": "先打捞离你最近的那艘残骸｜贴住它，停船别动"
+      },
+      {
+        "t": 6.033,
+        "kind": "banner",
+        "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群"
+      },
+      {
+        "t": 6.067,
+        "kind": "banner",
+        "text": "船肋加固 · 舷炮就位"
+      },
+      {
+        "t": 18.008,
+        "kind": "banner",
+        "text": "前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深"
+      },
+      {
+        "t": 20.008,
+        "kind": "banner",
+        "text": "残骸还在浑水里｜停船打捞，第一网有额外的东西"
+      },
+      {
+        "t": 23.008,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 34.008,
+        "kind": "banner",
+        "text": "海面出现漂流宝箱 · 靠近开箱 · 会引来伏击 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+      },
+      {
+        "t": 38.008,
+        "kind": "banner",
+        "text": "海面躁动 · 援军入湾"
+      },
+      {
+        "t": 40.008,
+        "kind": "phase",
+        "text": "起浪"
+      },
+      {
+        "t": 46.017,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      },
+      {
+        "t": 48.017,
+        "kind": "banner",
+        "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+      },
+      {
+        "t": 48.017,
+        "kind": "squad",
+        "text": "河豚哨群"
+      },
+      {
+        "t": 55.017,
+        "kind": "banner",
+        "text": "深海腐蚀 · 船体持续受损，注意补给"
+      },
+      {
+        "t": 58.95,
+        "kind": "banner",
+        "text": "第一次冲刺/穿甲 · 冲刺键 0.28 秒免伤；穿甲炮蓄满沿船头发射；大招贴身清场 + 1.2 秒无敌"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "涨潮 · 外圈暗礁沉没"
+      },
+      {
+        "t": 60.017,
+        "kind": "banner",
+        "text": "船体自修 · 水手抢修完成"
+      },
+      {
+        "t": 62.017,
+        "kind": "banner",
+        "text": "一具残骸还在动 · 缆绳绷得像有东西在拽｜贴住残骸停船 · 深捞或浅捞"
+      },
+      {
+        "t": 62.383,
+        "kind": "banner",
+        "text": "组合提示 · 漩涡瓶 可搭配 超载火药/顺风旗/静滞网/海怪号角"
+      },
+      {
+        "t": 65.583,
+        "kind": "banner",
+        "text": "组合提示 · 顺风旗 可搭配 漩涡瓶"
+      },
+      {
+        "t": 69.017,
+        "kind": "banner",
+        "text": "物资刷新 · 海面浮起新的补给"
+      }
+    ],
+    "errors": 0
+  }
+]
