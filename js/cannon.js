@@ -19,6 +19,7 @@ export class Cannon {
     this._killFeed = 0;
     this.timer = 0;
     this.followT = 0;       // 帆船·顺浪追射的延时（0 = 无待发追射）
+    this.followLeft = 0;    // 熟练度「双联舵」：顺浪追射剩余轮数
     this.bullets = [];
     this.flashes = [];
     this.burning = [];
@@ -63,15 +64,25 @@ export class Cannon {
       this.timer = this.interval;
       this._fire(events);
       // 帆船·顺浪连射：顺浪滑行时在主齐射后补一轮追射，逆风/停船只有单轮。
-      if (sailRide) this.followT = (this.ship.ruleCfg && this.ship.ruleCfg.followDelay) || 0.14;
+      if (sailRide) {
+        const rc = this.ship.ruleCfg || {};
+        this.followLeft = Math.max(1, Math.min(3, rc.followCount || 1));
+        this.followT = rc.followDelay || 0.14;
+      }
     }
     if (this.followT > 0) {
       this.followT -= dt;
       if (this.followT <= 0) {
         this.followT = 0;
-        if (this.ship.shipRule === 'sail_riding' && this.ship.riding) {
+        const rc = this.ship.ruleCfg || {};
+        const hold = !!(this.ship.masteryFlags && this.ship.masteryFlags.hold);
+        if (this.ship.shipRule === 'sail_riding' && (this.ship.riding || hold)) {
           if (this.ship.ruleStats) this.ship.ruleStats.sailFollow++;
-          this._fire(events);
+          this._fire(events, true);
+          this.followLeft -= 1;
+          if (this.followLeft > 0) this.followT = rc.followDelay || 0.14;
+        } else {
+          this.followLeft = 0;
         }
       }
     }
@@ -106,7 +117,7 @@ export class Cannon {
           const rr = c.bulletRadius + f.radius;
           if (dx * dx + dy * dy < rr * rr) {
             dead = true;
-            this._explode(b.x, b.y, b.damage, fishes, events);
+            this._explode(b.x, b.y, b.damage, fishes, events, !!b.follow);
             break;
           }
         }
@@ -167,12 +178,14 @@ export class Cannon {
   }
 
   // 炮弹落点溅射：命中点周围一圈鱼一起吃伤害（成环鱼群才会"炸开"）
-  _explode(x, y, damage, fishes, events) {
+  _explode(x, y, damage, fishes, events, follow = false) {
     const c = CONFIG.cannon;
     const bl = this._blastPool.pop() || {};
     bl.x = x; bl.y = y; bl.t = c.blastTime; bl.r = c.splashRadius;
     this.blasts.push(bl);
     let hitAny = false;
+    const mf = this.ship.masteryFlags || {};
+    const rcfg = this.ship.ruleCfg || {};
     for (const f of fishes) {
       if (f.dead) continue;
       const dx = x - f.x, dy = y - f.y;
@@ -185,6 +198,19 @@ export class Cannon {
             events, playerId: this.ship.playerId, evolved: true,
             mods: this.ship.statusMods, x: f.x, y: f.y,
           });
+        }
+        // 帆船熟练度 4/5 级：追射落点附带冻缓/击退（只作用于顺浪追射）
+        if (follow && mf.slow) {
+          applyStatus(f, 'chill', {
+            events, playerId: this.ship.playerId, slowT: rcfg.followSlow || 0.8,
+            mods: this.ship.statusMods, x: f.x, y: f.y,
+          });
+        }
+        if (follow && mf.knock && !f.knockImmune) {
+          const dd = Math.hypot(dx, dy) || 1;
+          const k = rcfg.followKnock || 34;
+          f.x += (dx / dd) * k;
+          f.y += (dy / dd) * k;
         }
         f.hp -= damage * fishDamageMul(f);
         f.hitFlash = 1;
@@ -208,7 +234,7 @@ export class Cannon {
     }
   }
 
-  _fire(events) {
+  _fire(events, isFollow = false) {
     const c = CONFIG.cannon;
     const w = CONFIG.weapons.broadside;
     const evo = CONFIG.evolution;
@@ -229,6 +255,7 @@ export class Cannon {
         b.vy = Math.sin(a) * c.bulletSpeed;
         b.life = c.bulletLife * (this.ship.rangeMul || 1);
         b.damage = this.damage;
+        b.follow = isFollow;
         this.bullets.push(b);
       }
       const mf = this._flashPool.pop() || {};

@@ -16,11 +16,13 @@ const EVENT_ART = {
 };
 
 export class RunEvents {
-  constructor(map, rand, tier = 'high', images = null) {
+  constructor(map, rand, tier = 'high', images = null, opts = null) {
     this.map = map;
     this.rand = rand;
     this.tier = tier;
     this.images = images;
+    // P18-B5：潮汐档位可加密事件（opts.eventCount / eventTimes）；缺省 = 原版 3 个
+    this.opts = opts || null;
     this.list = [];
     // 事件回响：选择后 18~26 秒在原处发生的"第二拍"，只做轻量结果（补一件/几分/修一点/推鱼）
     this._echoes = [];
@@ -40,19 +42,24 @@ export class RunEvents {
       const j = Math.floor(this.rand() * (i + 1));
       const tmp = kinds[i]; kinds[i] = kinds[j]; kinds[j] = tmp;
     }
+    const o = this.opts || {};
+    const perRun = Math.max(1, Math.min(8, o.eventCount | 0 || RUN_EVENTS.perRun));
+    const times = Array.isArray(o.eventTimes) && o.eventTimes.length ? o.eventTimes : RUN_EVENTS.spawnTimes;
+    const timeOf = (i) => times[i] || (34 + i * 36);
     if (!this.bio) {
-      return kinds.slice(0, RUN_EVENTS.perRun).map((kind, i) => ({
-        kind,
-        time: RUN_EVENTS.spawnTimes[i] || (34 + i * 36),
-        spot: this._spot(),
-      }));
+      const out = [];
+      for (let i = 0; i < perRun; i++) {
+        out.push({ kind: kinds[i % kinds.length], time: timeOf(i), spot: this._spot() });
+      }
+      return out;
     }
-    const picked = kinds.slice(0, Math.max(1, RUN_EVENTS.perRun - 1));
+    const picked = kinds.slice(0, Math.max(1, perRun - 1));
+    const mid = Math.floor(perRun / 2);
     const plans = [];
     let ci = 0;
-    for (let i = 0; i < RUN_EVENTS.perRun; i++) {
-      const time = RUN_EVENTS.spawnTimes[i] || (34 + i * 36);
-      if (i === 1) {
+    for (let i = 0; i < perRun; i++) {
+      const time = timeOf(i);
+      if (i === mid) {
         plans.push({ kind: this.bio.kind, time, spot: this._bioSpot(this.bio) });
       } else {
         const kind = picked[ci++] || 'driftChest';

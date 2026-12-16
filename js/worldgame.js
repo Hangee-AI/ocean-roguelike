@@ -19,6 +19,7 @@ export class WorldGame extends LonglineGame {
     this._worldStyle = null;    // 本次启航强制使用的地图模板 id
     this._worldRegion = null;   // 本次启航的区域 id
     this._worldQuick = false;   // 是否快速模式（不写探索档）
+    this._worldTide = 0;        // P18-B5：本次启航的潮汐难度档位（0/1/2，来自海图选档）
     this._launching = false;
     this._worldPerks = [];      // 本次启航生效的图纸效果（用于开局横幅）
     this._perkPend = 0;         // 图纸横幅延迟：等开局海图引入结束再显示
@@ -137,6 +138,7 @@ export class WorldGame extends LonglineGame {
     this._worldRegion = regionId;
     this._worldQuick = !!quick;
     this._worldStyle = region.styleId;
+    this._worldTide = this.worldSave && this.worldSave.tideTier ? this.worldSave.tideTier(regionId) : 0;
     // 海图启航同样是“玩家主动开始”：首局也要吃到新手护航与局内引导
     this._noviceArmed = true;
     const bp = region.blueprint;
@@ -157,6 +159,7 @@ export class WorldGame extends LonglineGame {
     if (!this._worldRegion) {
       this._worldQuick = false;
       this._worldStyle = null;
+      this._worldTide = 0;
     }
     super.startRun();
   }
@@ -167,6 +170,7 @@ export class WorldGame extends LonglineGame {
     this._worldRegion = null;
     this._worldQuick = false;
     this._worldStyle = null;
+    this._worldTide = 0;
     super._toMenu();
     try { if (this.worldSave) { this.worldSave.reload(); this.world.sync(this.worldSave); } } catch (e) { /* ignore */ }
     if (fromWorld) this.enterWorld();

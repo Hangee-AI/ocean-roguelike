@@ -2357,6 +2357,290 @@ def test_monkey(browser, base, checker):
     ctx.close()
 
 
+def test_b5_longline(browser, base, checker):
+    """P18-B5：5 船×5 级熟练度 / 5 图×3 档潮汐 / 30+ 成就（老档与满级档都走一遍）。"""
+    print("\n[3.9] 长线目标：熟练度 / 潮汐难度 / 成就")
+
+    # ── 1. 老档（无任何熟练度/潮汐字段）：界面不空、不报错、打完一局后加字段且 v2 不变 ──
+    init_old = {
+        "nuchaogufan_archive_v1": json.dumps({
+            "v": 2, "runs": 5, "wins": 2, "bestKills": 40, "bestScore": 3000, "bestTime": 150,
+            "bossKills": 1, "fish": {"common": 3}, "maps": {"lagoon": 2},
+            "ach": {"first_win": {"at": 1, "run": 1}},
+        }),
+        "nuchaogufan_world_v1": json.dumps({
+            "v": 2,
+            "regions": {"lagoon": {"state": "located", "progress": 1, "cleared": False, "clears": 0}},
+            "clues": {"frag_lagoon": 1}, "blueprints": [],
+            "story": {"chapter": 1, "stage": 1, "ending": False, "nodes": []},
+            "pity": {"clueMiss": 0}, "daily": {"day": "", "runs": {}},
+        }),
+    }
+    ctx, page, errs = open_page(browser, base, init=init_old)
+    old = page.evaluate("""async () => {
+      const g = __game, m = g.menu;
+      const st = m._masteryOf('sail');
+      const next = m._nextUnlockInfo();
+      g.scene = 'menu';
+      m._openShipViewer(); g.render();
+      const viewer = { lv: m._masteryOf('sail').level, nextReward: m._masteryOf('sail').nextRewardText, paint: m._masteryOf('sail').paint };
+      m.showShipViewer = false; m.showShipyard = true; g.render(); m.showShipyard = false;
+      m.showCodex = true; m.codexTab = 8; g.render();
+      const ach = { pages: m._achNavRects && m._achNavRects.pages, page: m._achNavRects && m._achNavRects.page };
+      m.showCodex = false; g.scene = 'menu';
+      const arc = g.archive.data;
+      return { st, next, viewer, ach, mastery: arc.mastery, tide: arc.tide, v: arc.v };
+    }""")
+    checker.eq("B5 老档: 无熟练度字段默认 1 级", old["st"]["level"], 1)
+    checker.ok("B5 老档: 存档仍是 v2 且加字段默认空", old["v"] == 2 and old["mastery"] == {} and old["tide"] == {}, str(old)[:180])
+    checker.ok("B5 老档: 主菜单下一步解锁非空", bool(old["next"]["text"]) and "Lv1" in old["next"]["text"], str(old["next"]))
+    checker.ok("B5 老档: 船型页显示下一级给什么", bool(old["viewer"]["nextReward"]) and old["viewer"]["lv"] == 1, str(old["viewer"]))
+    checker.ok("B5 成就页: 30+ 条且分页可用", old["ach"]["pages"] >= 2, str(old["ach"]))
+    oldrun = page.evaluate("""() => {
+      const g = __game;
+      window.__R.start('solo', 'sail');
+      g.director.totalKills = 100; g.director.time = 180;
+      g._firstEvoAt = 90; g._levelMarks = [20, 40, 60, 90];
+      window.__R.forceEnd(true);
+      window.__R.settle('menu', 1);
+      const a = g.archive.data;
+      return { mastery: a.mastery, runs: a.runs, wins: a.wins, v: a.v, next: g.menu._nextUnlockInfo(),
+               ach: Object.keys(a.ach || {}) };
+    }""")
+    checker.ok("B5 老档: 打完一局累积本船熟练度", (oldrun["mastery"].get("sail") or 0) >= 100, str(oldrun["mastery"]))
+    checker.eq("B5 老档: 原局数保留 +1", oldrun["runs"], 6)
+    checker.eq("B5 老档: 原胜场保留 +1", oldrun["wins"], 3)
+    checker.eq("B5 老档: 存档 v2 未重写", oldrun["v"], 2)
+    checker.ok("B5 老档: 升级后主菜单下一步更新", "Lv2" in oldrun["next"]["text"] or "Lv3" in oldrun["next"]["text"], str(oldrun["next"]))
+    checker.ok("B5 老档: 新成就可写入", "ship_sail" in oldrun["ach"], str(oldrun["ach"])[:160])
+    page_clean(checker, "B5 老档", page, errs)
+    ctx.close()
+
+    # ── 2. 满级档：5 船满级、外观/规则生效；满级界面不空、下一步不空 ──
+    init_max = {
+        "nuchaogufan_archive_v1": json.dumps({
+            "v": 2, "runs": 30, "wins": 20, "bestKills": 200, "bestScore": 20000, "bestTime": 180, "bossKills": 8,
+            "mastery": {k: 820 for k in ("sail", "ram", "lantern", "ship_icebreaker", "ship_fisher")},
+            "fish": {"common": 5}, "maps": {"lagoon": 3},
+            "ach": {"first_win": {"at": 1, "run": 1}, "veteran": {"at": 2, "run": 10}},
+        }),
+        "nuchaogufan_world_v1": json.dumps({
+            "v": 2,
+            "regions": {"lagoon": {"state": "located", "progress": 1, "cleared": False, "clears": 0}},
+            "clues": {"frag_lagoon": 1},
+            "blueprints": ["ship_icebreaker", "ship_fisher"],
+            "story": {"chapter": 1, "stage": 1, "ending": False, "nodes": []},
+            "pity": {"clueMiss": 0}, "daily": {"day": "", "runs": {}},
+        }),
+    }
+    ctx, page, errs = open_page(browser, base, init=init_max)
+    mx = page.evaluate("""async () => {
+      const g = __game, m = g.menu;
+      const { applyShipMastery, masteryState } = await import('/js/mastery.js');
+      const states = {};
+      for (const id of ['sail','ram','lantern','ship_icebreaker','ship_fisher']) states[id] = masteryState(id, g.archive.masteryXp(id));
+      const flags = {};
+      for (const id of ['sail','ram','lantern','ship_icebreaker','ship_fisher']) {
+        const fake = { id: 0, ship: { x: 0, y: 0, ruleCfg: {}, masteryFlags: {}, radius: 22, angle: 0 } };
+        applyShipMastery(fake, id, 5);
+        flags[id] = { paint: fake.ship.masteryPaint, part: fake.ship.masteryPart, title: fake.ship.masteryTitle, flags: Object.keys(fake.ship.masteryFlags), cfg: fake.ship.ruleCfg };
+      }
+      g.scene = 'menu';
+      m._openShipViewer(); g.render();
+      const viewerMax = m._masteryOf('sail');
+      m.showShipViewer = false;
+      const next = m._nextUnlockInfo();
+      // 实际开局验证满级船规则/涂装写入局内船
+      m.ships.forEach((s) => { if (s.id === 'sail') m.selectedShip = m.ships.indexOf(s); });
+      window.__R.start('solo', 'sail');
+      const ship = g.players[0].ship;
+      return { states, flags, viewerMax, next, ship: { lv: ship.masteryLevel, paint: ship.masteryPaint, part: ship.masteryPart, flags: ship.masteryFlags, followCount: ship.ruleCfg.followCount } };
+    }""")
+    checker.ok("B5 满级档: 五船均 Lv5 满级", all(v["level"] == 5 and v["maxed"] for v in mx["states"].values()), str({k:v["level"] for k,v in mx["states"].items()}))
+    checker.ok("B5 满级档: 船型页熟练度卡非空（满级文案）", mx["viewerMax"]["maxed"] and bool(mx["viewerMax"]["nextRewardText"]), str(mx["viewerMax"])[:180])
+    checker.ok("B5 满级档: 主菜单下一步不空", bool(mx["next"]["text"]), str(mx["next"]))
+    f = mx["flags"]
+    checker.ok("B5 满级规则: 帆船追射/冻缓/击退生效", f["sail"]["paint"] and "follow2" in f["sail"]["flags"] and f["sail"]["cfg"].get("followCount") == 2 and "slow" in f["sail"]["flags"] and "knock" in f["sail"]["flags"], str(f["sail"])[:240])
+    checker.ok("B5 满级规则: 撞角扇区/无侧后惩罚/冻缓/震开生效", f["ram"]["cfg"].get("coneCos") == 0.26 and f["ram"]["cfg"].get("flankMul") == 1 and "chill" in f["ram"]["flags"] and "shock" in f["ram"]["flags"], str(f["ram"])[:240])
+    checker.ok("B5 满级规则: 灯船弹河豚/连锁/惊散/危险减伤生效", "puffer" not in f["lantern"]["cfg"].get("danger", []) and "chain" in f["lantern"]["flags"] and "fear" in f["lantern"]["flags"] and f["lantern"]["cfg"].get("dangerMul") == 0.5, str(f["lantern"])[:240])
+    checker.ok("B5 满级规则: 破冰号连锁/寒潮区/返还冷却生效", "chain" in f["ship_icebreaker"]["flags"] and f["ship_icebreaker"]["cfg"].get("patchRadius") and f["ship_icebreaker"]["cfg"].get("refundHits") == 2, str(f["ship_icebreaker"])[:240])
+    checker.ok("B5 满级规则: 渔火交替/连锁/余火/新火种生效", "weave" in f["ship_fisher"]["flags"] and "chain" in f["ship_fisher"]["flags"] and f["ship_fisher"]["cfg"].get("lifeBonus") and "spawn" in f["ship_fisher"]["flags"], str(f["ship_fisher"])[:240])
+    checker.ok("B5 满级档: 局内船继承熟练度涂装/构件/规则", mx["ship"]["lv"] == 5 and bool(mx["ship"]["paint"]) and mx["ship"]["followCount"] == 2, str(mx["ship"]))
+    page_clean(checker, "B5 满级档", page, errs)
+    ctx.close()
+
+    # ── 3. 5 图 × 3 档潮汐：选档持久化 / 敌人构成 / 事件密度 / 契约率 / 高难回报 ──
+    init_tide = {
+        "nuchaogufan_world_v1": json.dumps({
+            "v": 2,
+            "regions": {"lagoon": {"state": "surveyed", "progress": 3, "cleared": False, "clears": 0}},
+            "clues": {"frag_lagoon": 1}, "blueprints": [],
+            "story": {"chapter": 1, "stage": 1, "ending": False, "nodes": []},
+            "pity": {"clueMiss": 0}, "daily": {"day": "", "runs": {}}, "tide": {},
+        }),
+    }
+    ctx, page, errs = open_page(browser, base, init=init_tide)
+    tide = page.evaluate("""async () => {
+      const g = __game, m = g.menu;
+      const { tideMods } = await import('/js/tide.js');
+      const { ContractBoard } = await import('/js/contracts.js');
+      const all = [];
+      for (const style of ['lagoon','strait','isles','abyss','vortex']) {
+        for (let t = 0; t < 3; t++) {
+          const md = tideMods(style, t);
+          all.push({ style, tier: t, chance: md.contractChance, events: md.eventCount, relic: md.relicMul, score: md.scoreMul, mastery: md.masteryMul,
+                     elite: md.fauna ? md.fauna.elite : null, diff: md.diffText });
+        }
+      }
+      g.enterWorld();
+      const ws = g.world; ws.storyCard = null;
+      const recs = ws.tideRects.length;
+      const tr = ws.tideRects.find((r) => r.tier === 2);
+      ws.onTap(tr.x + tr.w / 2, tr.y + tr.h / 2);
+      const picked2 = g.worldSave.tideTier('lagoon');
+      const tr1 = ws.tideRects.find((r) => r.tier === 1);
+      ws.onTap(tr1.x + tr1.w / 2, tr1.y + tr1.h / 2);
+      const picked1 = g.worldSave.tideTier('lagoon');
+      // 切回怒潮并渲染海图，验证差异说明不报错
+      ws.onTap(tr.x + tr.w / 2, tr.y + tr.h / 2);
+      g.render();
+      let raw = localStorage.getItem('nuchaogufan_world_v1') || 'null';
+      for (let i = 0; i < 2 && typeof raw === 'string'; i++) raw = JSON.parse(raw);
+      const stored = (raw && raw.tide) || null;
+      return { all, recs, picked2, picked1, stored };
+    }""")
+    checker.eq("B5 潮汐: 海图详情 3 档按钮", tide["recs"], 3)
+    checker.ok("B5 潮汐: 点选档位立即持久化", tide["picked2"] == 2 and tide["picked1"] == 1 and tide["stored"].get("lagoon") == 2, str(tide)[:200])
+    ok_curve = True
+    for style in ("lagoon", "strait", "isles", "abyss", "vortex"):
+        rows = [x for x in tide["all"] if x["style"] == style]
+        if [x["chance"] for x in rows] != [0.25, 0.55, 0.85] or [x["events"] for x in rows] != [3, 4, 5]:
+            ok_curve = False
+        if [x["relic"] for x in rows] != [1.0, 1.2, 1.45] or [x["score"] for x in rows] != [1.0, 1.15, 1.3] or [x["mastery"] for x in rows] != [1.0, 1.25, 1.5]:
+            ok_curve = False
+        if rows[0]["elite"] is not None or rows[1]["elite"] != 1.35 or rows[2]["elite"] != 1.75:
+            ok_curve = False
+        if len({x["diff"] for x in rows}) < 3:
+            ok_curve = False
+        if any(not x["diff"] for x in rows):
+            ok_curve = False
+    checker.ok("B5 潮汐: 5 图×3 档 契约率/事件/构成/回报/差异说明齐全", ok_curve, str(tide["all"][:3]))
+
+    # 怒潮档实际开局 + 契约签约 + 结算回报/熟练度倍率/成就
+    run2 = page.evaluate("""() => {
+      const g = __game;
+      g._worldRegion = 'lagoon'; g._worldQuick = false; g._worldStyle = 'lagoon'; g._worldTide = 2;
+      g.seed = 'b5-tide2';
+      g._worldReady = false; g._bake = null;
+      g._ensureWorld();
+      for (let i = 0; i < 600 && !g._worldReady; i++) g._pumpBake(50);
+      g._pendingStart = false;
+      g.startRun();
+      if (g._pendingStart) { for (let i = 0; i < 600 && !g._worldReady; i++) g._pumpBake(50); g._pendingStart = false; g._startRunNow(); }
+      const out = {
+        tier: g._tideMods && g._tideMods.tier,
+        chance: g._tideMods && g._tideMods.contractChance,
+        eliteMult: g.fishSchool.tideMult && g.fishSchool.tideMult.elite,
+        planLen: g.runEvents._plan.length,
+        hasContracts: !!g.contracts,
+      };
+      // 强制本次刷出契约并停船签约
+      const cb = g.contracts;
+      cb.willOffer = true; cb.spawnAt = 0; cb.offer = null; cb.doneOffer = false; cb._placed = false;
+      cb.update(0.01, g);
+      if (cb.offer) {
+        const p = g.players[0];
+        p.ship.x = cb.offer.x; p.ship.y = cb.offer.y;
+        p.ship.invincible = 999;
+        for (let i = 0; i < 45 && cb.done < 1; i++) cb.update(1 / 30, g);
+      }
+      out.contractDone = cb.done;
+      out.runContracts = g._llRun.contracts;
+      out.scoreAfterContract = g.hud.score;
+      // 触发结算（固定 100 击杀 / 180s / 胜利）
+      g.players[0].level = 1;
+      g.director.totalKills = 100; g.director.time = 180;
+      g._firstEvoAt = null; g._levelMarks = [];
+      window.__R.clearLevelup();
+      window.__R.forceEnd(true);
+      out.pending = g._pending ? { relics: g._pending.relics, score: g._pending.score } : null;
+      window.__R.settle('menu', 1);
+      const a = g.archive.data;
+      out.archive = { mastery: a.mastery, tide: a.tide, ach: Object.keys(a.ach || {}), runs: a.runs };
+      return out;
+    }""")
+    checker.ok("B5 怒潮开局: 档位/契约率/精英构成/5 事件/契约入口生效",
+               run2["tier"] == 2 and run2["chance"] == 0.85 and run2["eliteMult"] == 1.75 and run2["planLen"] == 5 and run2["hasContracts"], str(run2)[:260])
+    checker.ok("B5 契约: 停船可签约并计入本局", run2["contractDone"] == 1 and run2["runContracts"] == 1 and run2["scoreAfterContract"] > 0, str(run2)[:200])
+    checker.ok("B5 怒潮回报: 遗物×1.45 / 分数×1.3 落到结算（含契约分）",
+               run2["pending"] and run2["pending"]["relics"] == 189 and run2["pending"]["score"] == 4212,
+               str(run2["pending"]))
+    checker.ok("B5 怒潮结算: 通关计数/熟练度×1.5 写入",
+               (run2["archive"]["tide"].get("lagoon") or [0, 0, 0])[2] == 1 and (run2["archive"]["mastery"].get("sail") or 0) >= 240,
+               str(run2["archive"])[:220])
+    ach2 = set(run2["archive"]["ach"])
+    checker.ok("B5 成就: 怒潮/海图/契约/驾驶船成就在实际结算解锁",
+               {"tide_rage_clear", "tide_rise_clear", "map_lagoon_clear", "contract_first", "ship_sail"} <= ach2, str(sorted(ach2)))
+    page_clean(checker, "B5 怒潮实战", page, errs)
+    ctx.close()
+
+    # 平潮基线：同样 100 杀/180s/胜利 → 无倍率、3 事件、无潮汐权重
+    ctx, page, errs = open_page(browser, base, init=init_tide)
+    run0 = page.evaluate("""() => {
+      const g = __game;
+      g._worldRegion = 'lagoon'; g._worldQuick = false; g._worldStyle = 'lagoon'; g._worldTide = 0;
+      g.seed = 'b5-tide0';
+      g._worldReady = false; g._bake = null;
+      g._ensureWorld();
+      for (let i = 0; i < 600 && !g._worldReady; i++) g._pumpBake(50);
+      g._pendingStart = false;
+      g.startRun();
+      if (g._pendingStart) { for (let i = 0; i < 600 && !g._worldReady; i++) g._pumpBake(50); g._pendingStart = false; g._startRunNow(); }
+      const out = { tier: g._tideMods && g._tideMods.tier, chance: g._tideMods && g._tideMods.contractChance,
+                    fishMult: g.fishSchool.tideMult, planLen: g.runEvents._plan.length };
+      g.players[0].level = 1;
+      g.director.totalKills = 100; g.director.time = 180;
+      g._firstEvoAt = null; g._levelMarks = [];
+      window.__R.clearLevelup(); window.__R.forceEnd(true);
+      out.pending = g._pending ? { relics: g._pending.relics, score: g._pending.score } : null;
+      window.__R.settle('menu', 1);
+      out.mastery = g.archive.data.mastery;
+      return out;
+    }""")
+    checker.ok("B5 平潮基线: 构成/3 事件/契约 25% 保持原样",
+               run0["tier"] == 0 and run0["chance"] == 0.25 and run0["fishMult"] is None and run0["planLen"] == 3, str(run0)[:220])
+    checker.ok("B5 平潮回报: 无倍率（遗物 130 / 分数 2980 / 熟练度 160）",
+               run0["pending"] and run0["pending"]["relics"] == 130 and run0["pending"]["score"] == 2980
+               and (run0["mastery"].get("sail") or 0) == 160, str(run0["pending"]) + " " + str(run0["mastery"]))
+    page_clean(checker, "B5 平潮基线", page, errs)
+    ctx.close()
+
+    # ── 4. 成就定义覆盖：≥30 条，含 5 船 / 5 图 / 新模式 / 图鉴 / 结局，未解锁有严格条件 ──
+    ctx, page, errs = open_page(browser, base)
+    cov = page.evaluate("""async () => {
+      const { ACHIEVEMENTS, evaluate } = await import('/js/achievements.js');
+      const ids = new Set(ACHIEVEMENTS.map((a) => a.id));
+      const ships = ['ship_sail','ship_ram','ship_lantern','ship_icebreaker','ship_fisher'].map((s) => ids.has(s));
+      const maps = ['map_lagoon_clear','ice_survive','map_isles_clear','map_abyss_clear','map_vortex_clear'].map((m) => ids.has(m));
+      const modes = ['endless_5min','endless_10min','no_supply_clear','bare_hull_clear','challenge_all'].map((m) => ids.has(m));
+      const codex = ['all_fish','all_bosses','all_weapons','all_evolutions','all_items','all_maps_codex'].map((m) => ids.has(m));
+      const ending = ['world_ending','world_all_blueprints','world_all_survey'].map((m) => ids.has(m));
+      const hintsOk = ACHIEVEMENTS.every((a) => a.name && a.hint && a.desc && a.hint.length >= 4);
+      const ev = evaluate({ win: true, mapStyle: 'vortex', tideTier: 2, shipId: 'ship_icebreaker', contractsDone: 1,
+                            kills: 10, time: 180, weapons: {}, evoNames: [], fishKinds: [], itemKinds: [] });
+      return { n: ACHIEVEMENTS.length, ships, maps, modes, codex, ending, hintsOk,
+               unique: new Set(ACHIEVEMENTS.map((a) => a.id)).size, ev };
+    }""")
+    checker.ok("B5 成就: 总数 ≥ 30 且 id 唯一", cov["n"] >= 30 and cov["unique"] == cov["n"], f"{cov['n']} / {cov['unique']}")
+    checker.ok("B5 成就: 覆盖 5 船 / 5 图 / 两种新模式 / 图鉴 / 结局",
+               all(cov["ships"]) and all(cov["maps"]) and all(cov["modes"]) and all(cov["codex"]) and all(cov["ending"]), str(cov)[:260])
+    checker.ok("B5 成就: 未解锁条件文案齐全", cov["hintsOk"] is True)
+    checker.ok("B5 成就: 判定可同时命中潮汐/海图/船型/契约",
+               {"tide_rage_clear", "map_vortex_clear", "ship_icebreaker", "contract_first"} <= set(cov["ev"]), str(cov["ev"]))
+    page_clean(checker, "B5 成就覆盖", page, errs)
+    ctx.close()
+
+
 def test_levelup(browser, base, checker):
     print("\n[7] 升级选择 2.0（单面板双选 / 暂停 / 补位 / 可达性保底）")
     R = "window.__R"
@@ -2781,7 +3065,7 @@ def test_levelup(browser, base, checker):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,e5,d3,c4,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -2819,6 +3103,8 @@ def main():
                     test_levelup(browser, base, checker)
                 if do_all or "c4" in only:
                     test_p18_c4(browser, base, checker)
+                if do_all or "b5" in only:
+                    test_b5_longline(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:
