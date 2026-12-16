@@ -757,7 +757,7 @@ export const CONFIG = {
     },
   },
 
-  // 反馈层（§5.4）
+  // 反馈层（§5.4 / P18-C1）
   feedback: {
     killNumberSize: 15,    // 小怪小数字
     killNumberLife: 0.7,
@@ -769,6 +769,29 @@ export const CONFIG = {
     hitShake: [0, 1.4, 3.2],      // 震屏幅度（像素）
     hitKnock: [0, 5, 10],         // 击退位移（世界像素）
     hitScare: [0, 0.15, 0.24],    // 击退后逃离时长（秒）
+    // P18-C1 硬上限：任何武器/连击/设置都不能越过（分级实测见 js/feedback.js）
+    caps: {
+      hitstop: 0.11,        // 单次顿帧上限（秒，AC-HIT-02 ≤110ms）
+      hitShake: 6.5,        // 单次命中屏震上限（像素）
+      screenShake: 16,      // 镜头总震幅上限（像素）
+      knock: 42,            // 击退位移上限（世界像素，含武器特性击退）
+      genericKnock: 14,     // 通用命中击退上限（世界像素）
+      hitFlash: 0.06,       // 鱼体命中白闪上限（秒，AC-HIT-05 60ms）
+      floaters: 24,         // 同屏飘字总上限
+      hitFloaters: 12,      // 同屏伤害数字上限（连续命中不糊屏）
+      impacts: 8,           // 同屏命中冲击形上限
+      kick: 4,              // 镜头定向后坐上限（像素）
+      punch: 0.08,          // 镜头缩放脉冲上限
+    },
+    // 低特效档 / 降低震动档的额外预算
+    reduced: {
+      hitFloaters: 8,
+      impacts: 4,
+      shakeScale: 0.35,
+      hitstopScale: 0.4,
+      flashScale: 0.4,
+      knockScale: 0.35,
+    },
   },
 
   // 摄像机

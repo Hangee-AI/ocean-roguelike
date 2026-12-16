@@ -17,6 +17,28 @@
 // 前后台：suspend()/resume() 由 Game 的 onHide/onShow 调用，后台不排新声部也不白耗电。
 const PENTA = [0, 3, 5, 7, 10, 12, 15, 17];     // 小调五声（钟声/拾取）
 
+// P18-C1：15 把武器 + 撞击的命中音色（与 js/feedback.js 的 HIT_PROFILES 一一对应；
+// 键名与 P18-C2 的 HIT_VOICES 保持一致，合入时可直接对齐）。
+const HIT_VOICES = {
+  cannon: { f: 520, wave: 'triangle', dur: 0.05, noise: 2200, filter: 'highpass', q: 0.8 },
+  lightning: { f: 1500, wave: 'sawtooth', dur: 0.07, noise: 3400, filter: 'highpass', q: 0.7 },
+  fire: { f: 360, wave: 'sawtooth', dur: 0.08, noise: 1100, filter: 'bandpass', q: 1.2 },
+  dolphin: { f: 980, wave: 'sine', dur: 0.06, noise: 2600, filter: 'highpass', q: 0.8 },
+  vortex: { f: 210, wave: 'sine', dur: 0.10, noise: 520, filter: 'lowpass', q: 0.9 },
+  charge: { f: 170, wave: 'triangle', dur: 0.09, noise: 900, filter: 'lowpass', q: 0.7 },
+  frost: { f: 1900, wave: 'sine', dur: 0.06, noise: 3900, filter: 'highpass', q: 0.8 },
+  mine: { f: 110, wave: 'sine', dur: 0.12, noise: 420, filter: 'lowpass', q: 0.6 },
+  beacon: { f: 740, wave: 'triangle', dur: 0.06, noise: 2400, filter: 'bandpass', q: 1.4 },
+  harpoon: { f: 310, wave: 'square', dur: 0.07, noise: 1700, filter: 'bandpass', q: 1.6 },
+  sonic: { f: 250, wave: 'sine', dur: 0.12, noise: 850, filter: 'lowpass', q: 0.8 },
+  tentacle: { f: 430, wave: 'triangle', dur: 0.06, noise: 2300, filter: 'bandpass', q: 1.1 },
+  trawl: { f: 290, wave: 'triangle', dur: 0.07, noise: 1400, filter: 'bandpass', q: 1.3 },
+  depth: { f: 150, wave: 'sine', dur: 0.14, noise: 380, filter: 'lowpass', q: 0.6 },
+  oilspray: { f: 190, wave: 'sine', dur: 0.10, noise: 700, filter: 'lowpass', q: 0.9 },
+  storm: { f: 160, wave: 'sawtooth', dur: 0.12, noise: 1500, filter: 'bandpass', q: 1.3 },
+  ram: { f: 125, wave: 'square', dur: 0.08, noise: 500, filter: 'lowpass', q: 0.6 },
+};
+
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smooth = (a, b, x) => {
   const t = clamp((x - a) / (b - a || 1), 0, 1);
@@ -644,16 +666,18 @@ export class Sound {
       case 'hit': {
         if (!this._can('hit', 0.045)) return;
         const src = opts.src || 'cannon';
-        const base = src === 'lightning' ? 2800
-          : src === 'frost' ? 1900
-            : src === 'sonic' ? 1000
-              : src === 'trawl' ? 1400
-                : src === 'depth' ? 380
-                  : src === 'oilspray' ? 700 : 2200;
-        const low = src === 'sonic' || src === 'depth' || src === 'oilspray';
-        this._noise(0.05, 0.038 * rnd(0.85, 1.1), base * rnd(0.85, 1.2),
-          low ? 'lowpass' : 'highpass', { ...sfx, q: 0.8 });
-        if (!this.low) this._tone(rnd(480, 920), 'triangle', 0.05, 0.016, { ...sfx, slide: 0.7 });
+        const v = HIT_VOICES[src];
+        if (v) {
+          this._noise(v.dur, 0.038 * rnd(0.85, 1.1), v.noise * rnd(0.85, 1.2), v.filter,
+            { ...sfx, q: v.q || 0.8 });
+          if (!this.low) this._tone(v.f * rnd(0.9, 1.1), v.wave, v.dur, 0.016, { ...sfx, slide: 0.7 });
+        } else {
+          // 未知 src：确定性回退（新内容合入前也不静音）
+          const low = src === 'sonic' || src === 'depth' || src === 'oilspray';
+          this._noise(0.05, 0.038 * rnd(0.85, 1.1), 1600 * rnd(0.85, 1.2),
+            low ? 'lowpass' : 'highpass', { ...sfx, q: 0.8 });
+          if (!this.low) this._tone(rnd(480, 920), 'triangle', 0.05, 0.016, { ...sfx, slide: 0.7 });
+        }
         break;
       }
       case 'net': {

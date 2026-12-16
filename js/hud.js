@@ -4,6 +4,7 @@ import { CONFIG } from './config.js';
 import { FEEL } from './content.js';
 import { theme, themeRadius } from './theme.js';
 import { actionButtons } from './actions.js';
+import { hitProfile } from './feedback.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
@@ -98,8 +99,10 @@ const EVO_PARTNER = {
 // 战斗中心可读性（纯表现层，不改任何平衡数值）：
 // 高密度命中时，同类飘字在短窗口内合并成一个累计数字；称号类文字只闪一次并收进击杀流。
 const CENTER_FEEDBACK = {
-  maxFloaters: 28,
-  hitMergeDist: 26,      // 同一目标（世界坐标近似）合并半径
+  maxFloaters: 24,
+  maxHitFloaters: 12,
+  maxImpacts: 8,
+  hitMergeDist: 44,      // 同一武器近邻目标合并半径（减少数字叠字）
   hitMergeWindow: 0.4,   // 短窗口，超过就重新起一条
   scoreMergeDist: 90,    // 近距离多杀合并（+1×5）
   scoreMergeWindow: 0.6,
@@ -112,7 +115,8 @@ const CENTER_FEEDBACK = {
 
 export class Hud {
   constructor(settings = null) {
-    this.settings = settings; // 玩家设置：色盲配色 / 文字大小（可为空）
+    this.settings = settings; // 玩家设置：色盲配色 / 文字大小 / 战斗反馈（可为空）
+    this.effectsLevel = 'high'; // 由 Game 注入：low/mid/high（低特效档减飘字/冲击上限）
     this.floaters = []; // 击杀飘字
     this._floaterPool = []; // 飘字对象池（高频命中时避免每秒新建数百对象）
     this._maxFloaters = CENTER_FEEDBACK.maxFloaters; // 飘字上限：超出复用最旧一条，密集怪海也不无限增长
@@ -269,7 +273,21 @@ export class Hud {
   // 飘字使用对象池 + 上限：复用最旧的一条，避免怪海下数组无界增长与 GC 抖动
   _pushFloater(x, y, text, t, size, color, extra) {
     let fl;
-    if (this.floaters.length >= this._maxFloaters) {
+    const kind = (extra && extra.kind) || 'misc';
+    const maxAll = Math.min(this._maxFloaters, CENTER_FEEDBACK.maxFloaters);
+    if (kind === 'hit') {
+      const hitLimit = this._hitFloaterLimit();
+      let hitN = 0;
+      for (const q of this.floaters) if (q.kind === 'hit') hitN++;
+      if (hitN >= hitLimit) {
+        const i = this.floaters.findIndex((q) => q.kind === 'hit');
+        if (i >= 0) {
+          const old = this.floaters.splice(i, 1)[0];
+          if (this._floaterPool.length < 64) this._floaterPool.push(old);
+        }
+      }
+    }
+    if (this.floaters.length >= maxAll) {
       fl = this.floaters.shift();
     } else {
       fl = this._floaterPool.pop() || {};
@@ -281,6 +299,27 @@ export class Hud {
     if (extra) Object.assign(fl, extra);
     this.floaters.push(fl);
     return fl;
+  }
+
+  _hitFloaterLimit() {
+    const caps = CONFIG.feedback.caps || {};
+    let lim = caps.hitFloaters || CENTER_FEEDBACK.maxHitFloaters;
+    const low = (CONFIG.feedback.reduced && CONFIG.feedback.reduced.hitFloaters) || 8;
+    if (this.effectsLevel === 'low') lim = Math.min(lim, low);
+    if (this._dmgNumMode() === 'lite') lim = Math.min(lim, 8);
+    return Math.max(2, lim);
+  }
+
+  _dmgNumMode() {
+    return this.settings ? this.settings.dmgNumMode : 'full';
+  }
+
+  _impactLimit() {
+    const caps = CONFIG.feedback.caps || {};
+    let lim = caps.impacts || CENTER_FEEDBACK.maxImpacts;
+    if (this.effectsLevel === 'low') lim = Math.min(lim, (CONFIG.feedback.reduced && CONFIG.feedback.reduced.impacts) || 4);
+    if (this.settings && this.settings.dmgNumMode === 'lite') lim = Math.min(lim, 6);
+    return Math.max(2, lim);
   }
 
   // 同一目标短窗口内的重复数字：找最近一条同类飘字合并，而不是再起一条新字。
@@ -340,7 +379,7 @@ export class Hud {
       // §5.4 击杀数字分层：精英大字金色，小怪数字按近距离多杀聚合成累计值。
       if (e.kind === 'elite') {
         this._pushFloater(e.x, e.y - 10, `精英击杀 +${e.score}`, 1.0, f.killNumberSize * 1.6, this._col('elite', T.hudAccent));
-        this._addImpact(e.x, e.y, 2);
+        this._addImpact(e.x, e.y, 2, e.src);
       } else {
         const fl = this._findMerge('score', e.x, e.y, CENTER_FEEDBACK.scoreMergeDist, CENTER_FEEDBACK.scoreMergeWindow);
         if (fl) {
@@ -417,20 +456,24 @@ export class Hud {
   _addHit(e) {
     const T = theme();
     if (e.miss) return;
+    const mode = this._dmgNumMode();
     const f = CONFIG.feedback;
     const dmg = e.damage || 0;
     const tier = dmg >= 70 ? 2 : dmg >= 30 ? 1 : 0;
     // 暴击：重击/精英击杀的视觉分层。普通伤害数字收小一点，暴击才明显但不遮画面。
     const crit = !!(e.crit || (tier === 2 && e.src) || (e.type === 'kill' && e.kind === 'elite'));
+    // 伤害数字关闭时仍保留命中冲击形（画面反馈与数字解耦，闪白由「命中闪白」开关单独控制）
+    if (mode === 'off') { this._addImpact(e.x, e.y, tier, e.src); return; }
     const base = f.killNumberSize * 0.8;
-    const size = base * (crit ? 1.5 : tier === 2 ? 1.42 : tier === 1 ? 1.24 : 1);
-    const life = f.killNumberLife * (crit ? 1.0 : tier === 2 ? 0.9 : tier === 1 ? 0.74 : 0.55);
+    const size = base * (crit ? 1.18 : tier === 2 ? 1.28 : tier === 1 ? 1.18 : 1);
+    const life = f.killNumberLife * (crit ? 0.82 : tier === 2 ? 0.78 : tier === 1 ? 0.7 : 0.55);
     const color = crit ? '#ffd24a'
       : tier === 2 ? this._col('hit2', T.hudAccent)
         : tier === 1 ? this._col('hit1', '#ffc07a')
           : this._col('hit0', 'rgba(255,200,140,0.9)');
+    const src = e.src || 'ram';
     const merged = this._findMerge('hit', e.x, e.y, CENTER_FEEDBACK.hitMergeDist, CENTER_FEEDBACK.hitMergeWindow,
-      (fl) => !!fl.crit === crit && fl.tier === tier);
+      (fl) => !!fl.crit === crit && fl.tier === tier && fl.src === src);
     if (merged) {
       if (merged.aggBase !== dmg) merged.aggSame = false;
       merged.aggSum += dmg;
@@ -438,27 +481,46 @@ export class Hud {
       merged.x = e.x; merged.y = e.y;
       const body = merged.aggSame && merged.aggCount > 1 ? `${merged.aggBase}×${merged.aggCount}` : `${merged.aggSum}`;
       merged.text = crit ? `暴击 ${body}` : body;
-      merged.t = Math.max(merged.t, life * 0.65);
-      merged.pop = Math.max(merged.pop || 0, crit ? 0.6 : 0.12);
+      merged.t = Math.max(merged.t, life * 0.55);
+      merged.pop = Math.max(merged.pop || 0, crit ? 0.55 : 0.12);
+    } else if (mode === 'lite' && tier === 0 && !crit) {
+      // 精简档：轻击不逐条飘字（多目标仍会走上面的 merge 汇总成一条），避免怪海刷屏
     } else {
       this._pushFloater(e.x, e.y, crit ? `暴击 ${dmg}` : `${dmg}`, life, size, color, {
         vx: (Math.random() - 0.5) * (tier ? 18 : 7),
         life,
-        pop: crit ? 0.75 : tier === 2 ? 0.8 : tier === 1 ? 0.45 : 0.2,
+        pop: crit ? 0.62 : tier === 2 ? 0.7 : tier === 1 ? 0.42 : 0.2,
         tier,
         crit,
+        src,
         kind: 'hit',
         aggSum: dmg,
         aggBase: dmg,
         aggCount: 1,
       });
     }
-    if (tier > 0) this._addImpact(e.x, e.y, tier);
+    this._addImpact(e.x, e.y, tier, e.src);
   }
 
-  _addImpact(x, y, tier) {
-    this.impacts.push({ x, y, t: 0.22, life: 0.22, tier, seed: Math.random() * 6.28 });
-    if (this.impacts.length > 10) this.impacts.shift();
+  _addImpact(x, y, tier, src = 'ram') {
+    if (this.settings && this.settings.flashScale <= 0) return;
+    if (this.effectsLevel === 'low' && tier < 2) return;
+    const prof = hitProfile(src);
+    // 轻击冲击形最多留 3 枚，避免持续伤害类武器把画面刷满；中/重击优先保留
+    if (tier === 0) {
+      let lightN = 0;
+      for (const im of this.impacts) if (im.tier === 0) lightN++;
+      if (lightN >= 3) {
+        const i = this.impacts.findIndex((im) => im.tier === 0);
+        if (i >= 0) this.impacts.splice(i, 1);
+      }
+    }
+    this.impacts.push({
+      x, y, t: 0.22, life: 0.22, tier, src, glyph: prof.glyph || 'burst',
+      color: prof.impact || '#ffe1a0', seed: Math.random() * 6.28,
+    });
+    const lim = this._impactLimit();
+    if (this.impacts.length > lim) this.impacts.shift();
   }
 
   // 当前可进化（含配套被动）的 id 集合：给构筑条做持续高亮，提示"该盯哪两张"
@@ -706,7 +768,7 @@ export class Hud {
     for (let i = this.floaters.length - 1; i >= 0; i--) {
       const fl = this.floaters[i];
       fl.t -= dt;
-      fl.y -= 34 * dt;
+      fl.y -= 38 * dt;
       if (fl.vx) fl.x += fl.vx * dt;
       // 弹出缩放：命中瞬间放大，快速回到 1
       if (fl.pop) fl.pop = Math.max(0, fl.pop - dt * 7);
@@ -1451,28 +1513,134 @@ export class Hud {
   }
 
   // 世界坐标飘字（需在相机变换内调用）
-  renderWorld(ctx, cam, ship = null) {
+  // opts: { w, h, avoid:[{x,y,r}] } —— avoid 为屏幕坐标的避让圆（摇杆等），命中数字/冲击形不得压住
+  renderWorld(ctx, cam, ship = null, opts = null) {
     const T = theme();
     const f = CONFIG.feedback;
-    // 命中冲击火花：短径向线，重档更长更亮（"打实"的落点）；船周自动减亮
+    const o = opts || {};
+    const sw = o.w || 0, sh = o.h || 0;
+    const zx = sw && cam.viewW ? sw / cam.viewW : 1;
+    const zy = sh && cam.viewH ? sh / cam.viewH : 1;
+    const avoid = o.avoid || [];
+    const blocked = (wx, wy) => {
+      if (!avoid.length) return false;
+      const sx = wx * zx, sy = wy * zy;
+      for (const c of avoid) {
+        const dx = sx - c.x, dy = sy - c.y;
+        if (dx * dx + dy * dy <= c.r * c.r) return true;
+      }
+      return false;
+    };
+    // 命中冲击火花：按武器的冲击形/颜色绘制（画在鱼之上、BOSS 预警之下）
     const shipSX = ship ? ship.x - cam.x : null;
     const shipSY = ship ? ship.y - cam.y : null;
     for (const im of this.impacts) {
       const px = im.x - cam.x, py = im.y - cam.y;
+      if (blocked(px, py)) continue;
       const k = Math.max(0, im.t / im.life);
       const near = (shipSX == null) ? 1 : 0.45 + 0.55 * Math.min(1, Math.hypot(px - shipSX, py - shipSY) / 120);
-      const r0 = im.tier >= 2 ? 7 : 4;
-      const r1 = (im.tier >= 2 ? 19 : 12) * (1.15 - k * 0.15);
+      const r0 = im.tier >= 2 ? 7 : im.tier === 1 ? 4 : 4;
+      const r1 = (im.tier >= 2 ? 19 : im.tier === 1 ? 12 : 12) * (1.15 - k * 0.15);
+      const glyph = im.glyph || 'burst';
+      const col = im.color || (im.tier >= 2 ? this._col('hit2', T.hudAccent) : this._col('hit1', '#ffc07a'));
+      const lw = im.tier >= 2 ? 2 : 1.6;
       ctx.save();
-      ctx.globalAlpha = k * k * near * (im.tier >= 2 ? 0.95 : 0.72);
-      ctx.strokeStyle = im.tier >= 2 ? this._col('hit2', T.hudAccent) : this._col('hit1', '#ffc07a');
-      ctx.lineWidth = im.tier >= 2 ? 2 : 1.3;
-      for (let i = 0; i < 6; i++) {
-        const a = im.seed + (i * Math.PI) / 3;
-        ctx.beginPath();
-        ctx.moveTo(px + Math.cos(a) * r0, py + Math.sin(a) * r0);
-        ctx.lineTo(px + Math.cos(a) * r1, py + Math.sin(a) * r1);
-        ctx.stroke();
+      ctx.globalAlpha = k * k * near * (im.tier >= 2 ? 0.95 : im.tier === 1 ? 0.72 : 0.68);
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'round';
+      if (glyph === 'ring') {
+        ctx.beginPath(); ctx.arc(px, py, r0 + (r1 - r0) * (1 - k), 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha *= 0.55;
+        ctx.beginPath(); ctx.arc(px, py, r0 + (r1 - r0) * (1 - k) * 0.55, 0, Math.PI * 2); ctx.stroke();
+      } else if (glyph === 'spiral') {
+        for (let i = 0; i < 2; i++) {
+          const a0 = im.seed + i * Math.PI + (1 - k) * 2.4;
+          ctx.beginPath();
+          ctx.arc(px, py, r1 * (0.62 + i * 0.26), a0, a0 + 1.5);
+          ctx.stroke();
+        }
+      } else if (glyph === 'fork') {
+        for (let i = 0; i < 3; i++) {
+          const a = im.seed + (i - 1) * 0.55;
+          ctx.beginPath();
+          ctx.moveTo(px + Math.cos(a) * r0, py + Math.sin(a) * r0);
+          ctx.lineTo(px + Math.cos(a + 0.22) * (r0 + r1) * 0.5, py + Math.sin(a + 0.22) * (r0 + r1) * 0.5);
+          ctx.lineTo(px + Math.cos(a) * r1, py + Math.sin(a) * r1);
+          ctx.stroke();
+        }
+      } else if (glyph === 'shard') {
+        for (let i = 0; i < 4; i++) {
+          const a = im.seed + i * Math.PI / 2 + 0.4;
+          ctx.beginPath();
+          ctx.moveTo(px + Math.cos(a) * r0, py + Math.sin(a) * r0);
+          ctx.lineTo(px + Math.cos(a) * r1, py + Math.sin(a) * r1);
+          ctx.moveTo(px + Math.cos(a + 0.5) * r0 * 1.4, py + Math.sin(a + 0.5) * r0 * 1.4);
+          ctx.lineTo(px + Math.cos(a + 0.5) * r1 * 0.75, py + Math.sin(a + 0.5) * r1 * 0.75);
+          ctx.stroke();
+        }
+      } else if (glyph === 'spike' || glyph === 'chevron') {
+        for (let i = 0; i < 3; i++) {
+          const a = im.seed + (i - 1) * 0.8;
+          const tip = glyph === 'spike' ? r1 * 1.25 : r1;
+          ctx.beginPath();
+          ctx.moveTo(px + Math.cos(a) * r0, py + Math.sin(a) * r0);
+          ctx.lineTo(px + Math.cos(a) * tip, py + Math.sin(a) * tip);
+          if (glyph === 'chevron') {
+            ctx.moveTo(px + Math.cos(a) * r1, py + Math.sin(a) * r1);
+            ctx.lineTo(px + Math.cos(a + 0.5) * r1 * 0.72, py + Math.sin(a + 0.5) * r1 * 0.72);
+          }
+          ctx.stroke();
+        }
+      } else if (glyph === 'geyser') {
+        for (let i = -1; i <= 1; i++) {
+          const ox = px + i * 5;
+          ctx.beginPath();
+          ctx.moveTo(ox, py);
+          ctx.lineTo(ox + i * 2, py - r1 * (1 - k * 0.3));
+          ctx.stroke();
+        }
+      } else if (glyph === 'beam') {
+        for (let i = -1; i <= 1; i++) {
+          const off = i * 4 + Math.sin(im.seed) * 3;
+          ctx.beginPath();
+          ctx.moveTo(px + off - 6, py - r1 * 0.4);
+          ctx.lineTo(px + off + 6, py + r1 * 0.4);
+          ctx.stroke();
+        }
+      } else if (glyph === 'net') {
+        for (let i = 0; i < 4; i++) {
+          const a = im.seed + i * Math.PI / 4;
+          ctx.beginPath();
+          ctx.moveTo(px - Math.cos(a) * r0, py - Math.sin(a) * r0);
+          ctx.lineTo(px + Math.cos(a) * r1, py + Math.sin(a) * r1);
+          ctx.stroke();
+        }
+      } else if (glyph === 'arc' || glyph === 'lash') {
+        for (const s of [-1, 1]) {
+          const a0 = im.seed + (s < 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+          ctx.beginPath();
+          ctx.arc(px, py, r1 * 0.75, a0, a0 + 1.1);
+          ctx.stroke();
+        }
+      } else if (glyph === 'ember' || glyph === 'splat') {
+        const n = glyph === 'ember' ? 4 : 5;
+        for (let i = 0; i < n; i++) {
+          const a = im.seed + (i / n) * Math.PI * 2;
+          const rr = r0 + (r1 - r0) * (0.5 + 0.5 * (1 - k));
+          ctx.beginPath();
+          ctx.arc(px + Math.cos(a) * rr, py + Math.sin(a) * rr, glyph === 'splat' ? 2.2 : 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        for (let i = 0; i < 6; i++) {
+          const a = im.seed + (i * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(px + Math.cos(a) * r0, py + Math.sin(a) * r0);
+          ctx.lineTo(px + Math.cos(a) * r1, py + Math.sin(a) * r1);
+          ctx.stroke();
+        }
       }
       ctx.restore();
     }
@@ -1519,6 +1687,7 @@ export class Hud {
         }
       }
       const life = fl.life || f.killNumberLife;
+      if (blocked(px, py)) return;
       const sc = 1 + (fl.pop || 0);
       ctx.save();
       ctx.globalAlpha = Math.min(1, fl.t / (life * 0.5));
@@ -1530,7 +1699,7 @@ export class Hud {
       // 暴击/称号加一块深色底衬：关键反馈靠「颜色 + 字重 + 底」区分，而不是继续堆白字。
       if (fl.crit || fl.title) {
         const tw = ctx.measureText(fl.text).width;
-        const pad = fl.title ? 6 : 5;
+        const pad = fl.title ? 6 : 4;
         const bx = -tw / 2 - pad, by = -fl.size - 3, bw2 = tw + pad * 2, bh2 = fl.size + 6;
         ctx.fillStyle = fl.title ? 'rgba(4,18,22,0.72)' : 'rgba(38,14,4,0.74)';
         ctx.beginPath();

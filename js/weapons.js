@@ -102,17 +102,17 @@ export class Lightning {
       const x = this.ship.x - cam.x, y = this.ship.y - 20 - cam.y;
       ctx.save();
       ctx.globalAlpha = 0.06 + 0.20 * k;
-      ctx.fillStyle = '#5fb8e8';
+      ctx.fillStyle = this.evolved ? '#ffd98e' : '#5fb8e8';
       ctx.beginPath();
       ctx.arc(x, y, 7 + 17 * k, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 0.32 + 0.30 * k;
-      ctx.fillStyle = '#eafaff';
+      ctx.fillStyle = this.evolved ? '#fff4d6' : '#eafaff';
       ctx.beginPath();
       ctx.arc(x, y, 2 + 3.2 * k, 0, Math.PI * 2);
       ctx.fill();
       // 聚电小电弧：三根短线绕桅顶抖，越接近开火越密
-      ctx.strokeStyle = '#bfe8ff';
+      ctx.strokeStyle = this.evolved ? '#ffe9b0' : '#bfe8ff';
       ctx.lineWidth = 1;
       for (let i = 0; i < 3; i++) {
         const a = (this.timer * 17 + i * 2.1) % (Math.PI * 2);
@@ -158,16 +158,16 @@ export class Lightning {
       ctx.save();
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
-      // 三层：外晕 → 中层 → 亮核（比旧版更细、更弱，保留形态但不糊屏）
-      stroke(8, '#2b7fa8', 0.10);
-      stroke(4, '#7fd6ff', 0.20);
-      stroke(1.3, '#eafaff', 0.72);
+      // 三层：外晕 → 中层 → 亮核（比旧版更清晰，保留形态但不糊屏）
+      stroke(10, this.evolved ? '#8a5a24' : '#2b7fa8', 0.14);
+      stroke(5, this.evolved ? '#ffcf8a' : '#7fd6ff', 0.30);
+      stroke(2.2, this.evolved ? '#fff0c8' : '#eafaff', 0.92);
       // 分叉
       const bi = 3;
       for (const side of [-1, 1]) {
         const bp = pts[bi];
-        ctx.globalAlpha = 0.28 * fade * near;
-        ctx.strokeStyle = '#bfe8ff';
+        ctx.globalAlpha = 0.34 * fade * near;
+        ctx.strokeStyle = this.evolved ? '#ffe9b0' : '#bfe8ff';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(bp.x, bp.y);
@@ -176,11 +176,11 @@ export class Lightning {
         ctx.stroke();
       }
       // 端点闪光
-      ctx.globalAlpha = 0.38 * fade * near;
-      ctx.fillStyle = '#cfeeff';
+      ctx.globalAlpha = 0.45 * fade * near;
+      ctx.fillStyle = this.evolved ? '#fff0c8' : '#cfeeff';
       for (const p of [pts[0], pts[pts.length - 1]]) {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 4.8, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 0.16 * fade * near;
@@ -189,22 +189,22 @@ export class Lightning {
       ctx.fill();
       // 落雷柱：目标点从天而降的竖向光柱 + 扩散冲击环（高度/亮度收一档）
       const tx = pts[pts.length - 1].x, ty = pts[pts.length - 1].y;
-      ctx.globalAlpha = 0.14 * fade * near;
-      ctx.strokeStyle = '#9fe0ff';
-      ctx.lineWidth = 5;
+      ctx.globalAlpha = 0.18 * fade * near;
+      ctx.strokeStyle = this.evolved ? '#ffcf8a' : '#9fe0ff';
+      ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.moveTo(tx, ty - 150);
       ctx.lineTo(tx, ty);
       ctx.stroke();
-      ctx.globalAlpha = 0.46 * fade * near;
-      ctx.strokeStyle = '#f0fbff';
-      ctx.lineWidth = 1.4;
+      ctx.globalAlpha = 0.62 * fade * near;
+      ctx.strokeStyle = this.evolved ? '#fff6dc' : '#f0fbff';
+      ctx.lineWidth = 2.1;
       ctx.beginPath();
       ctx.moveTo(tx, ty - 150);
       ctx.lineTo(tx, ty);
       ctx.stroke();
       ctx.globalAlpha = 0.28 * fade * near;
-      ctx.strokeStyle = '#bfe8ff';
+      ctx.strokeStyle = this.evolved ? '#ffe9b0' : '#bfe8ff';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(tx, ty, 8 + 26 * (1 - k), 0, Math.PI * 2);
@@ -619,6 +619,8 @@ export class Whirlpool {
             playerId: this.ship.playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1,
             kind: f.kind, damage: p.dmg, src: 'vortex',
           });
+        } else {
+          events.push({ type: 'hit', x: f.x, y: f.y, damage: p.dmg, src: 'vortex' });
         }
       }
     }
@@ -748,8 +750,9 @@ export class Charge {
           }
           f.hp -= dmg;
           f.hitFlash = 1;
-          f.x += dx * 34;
-          f.y += dy * 34;
+          const ks = this.ship.knockScale == null ? 1 : this.ship.knockScale;
+          f.x += dx * 34 * ks;
+          f.y += dy * 34 * ks;
           this.hits.add(f);
           events.push({ type: 'hit', x: f.x, y: f.y, damage: dmg, src: 'charge' });
           if (f.hp <= 0 && !f.dead) {
@@ -1265,8 +1268,9 @@ export class Tentacle {
       if (!f.knockImmune) {
         const dx = f.x - this.ship.x, dy = f.y - this.ship.y;
         const d = Math.hypot(dx, dy) || 1;
-        f.x += (dx / d) * w.knock;
-        f.y += (dy / d) * w.knock;
+        const ks = this.ship.knockScale == null ? 1 : this.ship.knockScale;
+        f.x += (dx / d) * w.knock * ks;
+        f.y += (dy / d) * w.knock * ks;
       }
       events.push({ type: 'hit', x: f.x, y: f.y, damage: dmg, src: 'tentacle' });
       if (f.hp <= 0 && !f.dead) {
@@ -1424,8 +1428,9 @@ export class Mine {
       hurt(f, m.dmg, events, this.ship.playerId, 'mine');
       if (!f.knockImmune) {
         const d = Math.sqrt(d2) || 1;
-        f.x += (dx / d) * CONFIG.weapons.mine.knock;
-        f.y += (dy / d) * CONFIG.weapons.mine.knock;
+        const ks = this.ship.knockScale == null ? 1 : this.ship.knockScale;
+        f.x += (dx / d) * CONFIG.weapons.mine.knock * ks;
+        f.y += (dy / d) * CONFIG.weapons.mine.knock * ks;
       }
       if (this.evolved) f.slowT = Math.max(f.slowT || 0, 1.4);
     }
@@ -1704,8 +1709,9 @@ export class Ballista {
         hurt(f, Math.round(dmg), events, this.ship.playerId, 'harpoon');
         if (!f.knockImmune) {
           const dxn = Math.cos(ang), dyn = Math.sin(ang);
-          f.x += dxn * w.knock;
-          f.y += dyn * w.knock;
+          const ks = this.ship.knockScale == null ? 1 : this.ship.knockScale;
+          f.x += dxn * w.knock * ks;
+          f.y += dyn * w.knock * ks;
         }
         if (b.hits >= b.max) { b.life = 0; break; }
       }
@@ -1845,8 +1851,9 @@ export class Whalesong {
         // 反制分工：硬壳免疫击退；河豚被声波推开会重置引信；鲱鱼被惊散
         if (!f.knockImmune) {
           const dd = d || 1;
-          f.x += (dx / dd) * 26;
-          f.y += (dy / dd) * 26;
+          const ks = this.ship.knockScale == null ? 1 : this.ship.knockScale;
+          f.x += (dx / dd) * 26 * ks;
+          f.y += (dy / dd) * 26 * ks;
         }
         if (f.kind === 'puffer') {
           f.puff = 0;
@@ -2332,8 +2339,9 @@ export class DepthCharge {
       if (!f.dead) f.slowT = Math.max(f.slowT || 0, 1.1);
       if (!f.knockImmune) {
         const d = Math.sqrt(d2) || 1;
-        f.x += (dx / d) * CONFIG.weapons.depthcharge.knock;
-        f.y += (dy / d) * CONFIG.weapons.depthcharge.knock;
+        const ks = this.ship.knockScale == null ? 1 : this.ship.knockScale;
+        f.x += (dx / d) * CONFIG.weapons.depthcharge.knock * ks;
+        f.y += (dy / d) * CONFIG.weapons.depthcharge.knock * ks;
       }
     }
     // 爆炸本身是火源：落点附近的油污区会被引爆（深弹 + 喷筒/雷区的组合）

@@ -487,7 +487,7 @@ export const FEEL = {
     lightStop: 0.022,
     lightCd: 0.28,           // 轻击顿帧冷却，避免机关枪式连击把世界冻住/拖慢走位
     midStop: 0.05,
-    heavyStop: 0.088,
+    heavyStop: 0.075,
     killExtra: 0.015,
     critExtra: 0.025,
     maxStop: 0.11,
