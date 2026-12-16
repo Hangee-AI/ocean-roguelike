@@ -6,13 +6,13 @@
     "manifestSha256": "9b5605bb9c23506793ce5e1174e15b071bf05743a5237e9d0888d4e919892fe2",
     "manifestFiles": 104,
     "git": {
-      "head": "413159c3f6e8c3853ae51136723d9138b1b70621",
+      "head": "3548c5b13fc6b9ad8f8787a9837ff7a0ffd1236e",
       "branch": "p18/integration2",
-      "dirty": true
+      "dirty": false
     },
-    "startedAt": "2026-12-17 05:28:50",
-    "finishedAt": "2026-12-17 05:32:40",
-    "elapsedSeconds": 229.8,
+    "startedAt": "2026-12-17 05:50:26",
+    "finishedAt": "2026-12-17 05:54:12",
+    "elapsedSeconds": 226.0,
     "python": "3.13.5",
     "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
     "browsers": [
