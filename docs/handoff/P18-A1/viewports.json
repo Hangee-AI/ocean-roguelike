@@ -1,0 +1,257 @@
+[
+  {
+    "viewport": [
+      320,
+      568
+    ],
+    "name": "320x568",
+    "panel0": {
+      "active": true,
+      "picksRequired": 2,
+      "picksLeft": 2,
+      "picksPerLevel": null,
+      "cards": [
+        {
+          "id": "draught",
+          "title": "吃水线改装",
+          "desc": "船体更厚 · 最大船体 +24",
+          "level": "Lv0 → Lv1",
+          "syn": "无进化线 · 纯属性加成"
+        },
+        {
+          "id": "beacon",
+          "title": "获得 灯塔光束",
+          "desc": "光柱扫射 · 灯室一转，光柱贴着海面扫过去；照到的鱼先焦，再慢下来。 它只扫一条线，转得慢；光柱背后，是它照不到的盲区。",
+          "level": "新武器 · 光束",
+          "syn": "进化 → 焚天灯塔 · 武器 1/2 · 罗盘 0/1"
+        },
+        {
+          "id": "broadside",
+          "title": "舷侧火炮",
+          "desc": "两舷齐射 · 每舷 3 发 · 伤害 7",
+          "level": "Lv1 → Lv2",
+          "syn": "进化 → 连环炮阵 · 武器 2/3 · 风帆 0/1"
+        }
+      ],
+      "cardRects": [
+        {
+          "x": 12,
+          "y": 96,
+          "w": 296,
+          "h": 130
+        },
+        {
+          "x": 12,
+          "y": 234,
+          "w": 296,
+          "h": 130
+        },
+        {
+          "x": 12,
+          "y": 372,
+          "w": 296,
+          "h": 130
+        }
+      ]
+    },
+    "afterFirst": {
+      "active": true,
+      "picksLeft": 1,
+      "picked": [
+        0
+      ],
+      "pending": 1
+    },
+    "afterSecond": {
+      "active": false,
+      "picksLeft": 0,
+      "picked": [
+        0,
+        1
+      ],
+      "pending": 0
+    },
+    "after": {
+      "active": false,
+      "choices": 0,
+      "picksLeft": 0,
+      "pending": 0,
+      "time": 6.89,
+      "scene": "game"
+    },
+    "video": "/tmp/p18a1_evidence/levelup_320x568.mp4",
+    "duration": 4.0,
+    "frames": 32,
+    "consoleErrs": []
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "name": "390x844",
+    "panel0": {
+      "active": true,
+      "picksRequired": 2,
+      "picksLeft": 2,
+      "picksPerLevel": null,
+      "cards": [
+        {
+          "id": "draught",
+          "title": "吃水线改装",
+          "desc": "船体更厚 · 最大船体 +24",
+          "level": "Lv0 → Lv1",
+          "syn": "无进化线 · 纯属性加成"
+        },
+        {
+          "id": "broadside",
+          "title": "舷侧火炮",
+          "desc": "两舷齐射 · 每舷 3 发 · 伤害 7",
+          "level": "Lv1 → Lv2",
+          "syn": "进化 → 连环炮阵 · 武器 2/3 · 风帆 0/1"
+        },
+        {
+          "id": "beacon",
+          "title": "获得 灯塔光束",
+          "desc": "光柱扫射 · 灯室一转，光柱贴着海面扫过去；照到的鱼先焦，再慢下来。 它只扫一条线，转得慢；光柱背后，是它照不到的盲区。",
+          "level": "新武器 · 光束",
+          "syn": "进化 → 焚天灯塔 · 武器 1/2 · 罗盘 0/1"
+        }
+      ],
+      "cardRects": [
+        {
+          "x": 12,
+          "y": 239,
+          "w": 366,
+          "h": 132
+        },
+        {
+          "x": 12,
+          "y": 381,
+          "w": 366,
+          "h": 132
+        },
+        {
+          "x": 12,
+          "y": 523,
+          "w": 366,
+          "h": 132
+        }
+      ]
+    },
+    "afterFirst": {
+      "active": true,
+      "picksLeft": 1,
+      "picked": [
+        0
+      ],
+      "pending": 1
+    },
+    "afterSecond": {
+      "active": false,
+      "picksLeft": 0,
+      "picked": [
+        0,
+        1
+      ],
+      "pending": 0
+    },
+    "after": {
+      "active": false,
+      "choices": 0,
+      "picksLeft": 0,
+      "pending": 0,
+      "time": 7.14,
+      "scene": "game"
+    },
+    "video": "/tmp/p18a1_evidence/levelup_390x844.mp4",
+    "duration": 4.0,
+    "frames": 32,
+    "consoleErrs": []
+  },
+  {
+    "viewport": [
+      1280,
+      720
+    ],
+    "name": "1280x720",
+    "panel0": {
+      "active": true,
+      "picksRequired": 2,
+      "picksLeft": 2,
+      "picksPerLevel": null,
+      "cards": [
+        {
+          "id": "draught",
+          "title": "吃水线改装",
+          "desc": "船体更厚 · 最大船体 +24",
+          "level": "Lv0 → Lv1",
+          "syn": "无进化线 · 纯属性加成"
+        },
+        {
+          "id": "broadside",
+          "title": "舷侧火炮",
+          "desc": "两舷齐射 · 每舷 3 发 · 伤害 7",
+          "level": "Lv1 → Lv2",
+          "syn": "进化 → 连环炮阵 · 武器 2/3 · 风帆 0/1"
+        },
+        {
+          "id": "beacon",
+          "title": "获得 灯塔光束",
+          "desc": "光柱扫射 · 灯室一转，光柱贴着海面扫过去；照到的鱼先焦，再慢下来。 它只扫一条线，转得慢；光柱背后，是它照不到的盲区。",
+          "level": "新武器 · 光束",
+          "syn": "进化 → 焚天灯塔 · 武器 1/2 · 罗盘 0/1"
+        }
+      ],
+      "cardRects": [
+        {
+          "x": 204,
+          "y": 279,
+          "w": 280,
+          "h": 212
+        },
+        {
+          "x": 500,
+          "y": 279,
+          "w": 280,
+          "h": 212
+        },
+        {
+          "x": 796,
+          "y": 279,
+          "w": 280,
+          "h": 212
+        }
+      ]
+    },
+    "afterFirst": {
+      "active": true,
+      "picksLeft": 1,
+      "picked": [
+        0
+      ],
+      "pending": 1
+    },
+    "afterSecond": {
+      "active": false,
+      "picksLeft": 0,
+      "picked": [
+        0,
+        1
+      ],
+      "pending": 0
+    },
+    "after": {
+      "active": false,
+      "choices": 0,
+      "picksLeft": 0,
+      "pending": 0,
+      "time": 7.14,
+      "scene": "game"
+    },
+    "video": "/tmp/p18a1_evidence/levelup_1280x720.mp4",
+    "duration": 4.0,
+    "frames": 32,
+    "consoleErrs": []
+  }
+]

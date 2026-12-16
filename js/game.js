@@ -37,7 +37,7 @@ import { Ads } from './ads.js';
 import { Boss } from './boss.js';
 import { BiomeBoss } from './biomeBoss.js';
 import { RunEvents } from './runEvents.js';
-import { MAPS, WEAPON_DESC, WEAPON_COST } from './codexdata.js';
+import { MAPS, WEAPON_DESC, WEAPON_COST, WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT } from './codexdata.js';
 import { Sound } from './audio.js';
 import { Telemetry } from './telemetry.js';
 import { Career } from './career.js';
@@ -1676,7 +1676,243 @@ export class Game {
     return CONFIG.run.stormRadius + (roomy - CONFIG.run.stormRadius) * (1 - k) * (1 - k);
   }
 
-  // 升级三选一：从可用池里抽 3 张
+  // 当前已进化标记（传给升级面板，卡面据此区分「可进化 / 已进化」）
+  _evolvedMap(p) {
+    const out = {};
+    for (const [inst, wKey] of this._evoPathList()) out[wKey] = !!(p[inst] && p[inst].evolved);
+    return out;
+  }
+
+  // 单张卡在当前玩家状态下是否合法（用于单面板第二次选择前的动态校验与补位）
+  _choiceLegal(p, ch) {
+    if (!p || !ch) return false;
+    const W = CONFIG.weapons || {};
+    const w = p.weapons || {};
+    const id = ch.id;
+    if (ch.filler || String(id).indexOf('repair') === 0) return true;
+    if (ch.evolve) {
+      const path = this._evoPathList().find(([, wKey]) => wKey === ch.kind);
+      if (!path) return false;
+      const [inst, wKey, pKey, needW] = path;
+      if (p[inst] && p[inst].evolved) return false;
+      const evo = CONFIG.evolution || {};
+      const needP = wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
+      return (w[wKey] | 0) >= needW && (w[pKey] | 0) >= needP;
+    }
+    const kind = ch.kind || ch.id;
+    const cfg = W[kind];
+    if (!cfg) return false;
+    const cur = w[kind] | 0;
+    if (cur >= cfg.maxLevel) return false;
+    if (cur === 0) {
+      const BF = CONFIG.buildFocus || {};
+      const passiveSet = new Set(BF.passives || []);
+      const SL = BF.slots || { weapons: 4, passives: 3 };
+      if (passiveSet.has(kind)) {
+        let n = 0;
+        for (const k of BF.passives || []) if ((w[k] | 0) > 0) n++;
+        if (n >= SL.passives) return false;
+      } else {
+        let n = 0;
+        for (const k of Object.keys(W)) if (!passiveSet.has(k) && (w[k] | 0) > 0) n++;
+        if (n >= SL.weapons) return false;
+      }
+    }
+    return true;
+  }
+
+  // 确定性补位卡：候选池合法卡不足本级选择次数（或第二张前槽位已满）时按固定顺序补入
+  // 回复量与 _pickChoice 的实际结算一致：30% / 20% / 10%
+  _fillerChoices() {
+    return [
+      {
+        kind: 'repair', id: 'repair', title: '船体修理',
+        desc: '立即回复 30% 船体 · 解毒/解电',
+        level: '消耗品', filler: true,
+      },
+      {
+        kind: 'repair2', id: 'repair2', title: '应急修补',
+        desc: '立即回复 20% 船体 · 解毒/解电',
+        level: '消耗品', filler: true,
+      },
+      {
+        kind: 'repair3', id: 'repair3', title: '应急补给',
+        desc: '立即回复 10% 船体 · 解毒/解电',
+        level: '消耗品', filler: true,
+      },
+    ];
+  }
+
+  // 当前可进入卡池的进化卡（条件满足 + 不早于 evoCardGate；仍按权重抽取，不强制置顶）
+  _evoCardChoices(p) {
+    const evo = CONFIG.evolution || {};
+    const w = p.weapons || {};
+    if (this.director && this.director.time < (FEEL.growth.evoCardGate || 0)) return [];
+    const out = [];
+    if (!p.cannon.evolved && w.broadside >= evo.broadsideLv && w.sail >= evo.sailLv) {
+      out.push({
+        kind: 'broadside', id: 'evolve', evolve: true, icon: 'evo_broadside',
+        title: '进化 · 连环炮阵',
+        desc: '每舷扇形 7 连发；炮弹引燃，油污遇火爆燃',
+        level: '形态质变',
+      });
+    }
+    if (!p.lightning.evolved && w.lightning >= evo.weaponLv && w.compass >= evo.passiveLv) {
+      out.push({
+        kind: 'lightning', id: 'evolveLightning', evolve: true, icon: 'evo_lightning',
+        title: '进化 · 风暴之心',
+        desc: '多重连锁闪电；湿身目标额外传导',
+        level: '形态质变',
+      });
+    }
+    if (!p.lantern.evolved && w.lantern >= evo.weaponLv && w.net >= evo.passiveLv) {
+      out.push({
+        kind: 'lantern', id: 'evolveLantern', evolve: true, icon: 'evo_lantern',
+        title: '进化 · 深渊诱灯',
+        desc: '聚怪持续灼烧；灯油点燃油污',
+        level: '形态质变',
+      });
+    }
+    if (!p.dolphin.evolved && w.dolphin >= evo.weaponLv && w.school >= evo.passiveLv) {
+      out.push({
+        kind: 'dolphin', id: 'evolveDolphin', evolve: true, icon: 'evo_dolphin',
+        title: '进化 · 鲸群',
+        desc: '海豚 +2，撕咬伤害大增',
+        level: '形态质变',
+      });
+    }
+    if (!p.whirlpool.evolved && w.whirlpool >= evo.weaponLv && w.tide >= evo.passiveLv) {
+      out.push({
+        kind: 'whirlpool', id: 'evolveWhirlpool', evolve: true, icon: 'evo_whirlpool',
+        title: '进化 · 深渊潮汐',
+        desc: '漩涡 +1；范围内持续打湿，接雷/冰',
+        level: '形态质变',
+      });
+    }
+    if (!p.charge.evolved && w.charge >= evo.weaponLv && w.ram >= evo.passiveLv) {
+      out.push({
+        kind: 'charge', id: 'evolveCharge', evolve: true, icon: 'evo_charge',
+        title: '进化 · 破城冲角',
+        desc: '冲刺更久；重击撞碎冻结目标',
+        level: '形态质变',
+      });
+    }
+    if (!p.frost.evolved && w.frost >= evo.weaponLv && w.tide >= evo.passiveLv) {
+      out.push({
+        kind: 'frost', id: 'evolveFrost', evolve: true, icon: 'evo_frost',
+        title: '进化 · 深渊寒潮',
+        desc: '领域扩大；湿身目标更快冻结',
+        level: '形态质变',
+      });
+    }
+    if (!p.tentacle.evolved && w.tentacle >= evo.weaponLv && w.school >= evo.passiveLv) {
+      out.push({
+        kind: 'tentacle', id: 'evolveTentacle', evolve: true, icon: 'evo_tentacle',
+        title: '进化 · 深渊触须',
+        desc: '触手 +1，抽打伤害大增',
+        level: '形态质变',
+      });
+    }
+    if (!p.mine.evolved && w.mine >= evo.weaponLv && w.tide >= evo.passiveLv) {
+      out.push({
+        kind: 'mine', id: 'evolveMine', evolve: true, icon: 'evo_mine',
+        title: '进化 · 深渊雷区',
+        desc: '爆炸扩大并留油污区；遇火引爆',
+        level: '形态质变',
+      });
+    }
+    if (!p.beacon.evolved && w.beacon >= evo.weaponLv && w.compass >= evo.passiveLv) {
+      out.push({
+        kind: 'beacon', id: 'evolveBeacon', evolve: true, icon: 'evo_beacon',
+        title: '进化 · 焚天灯塔',
+        desc: '双光束反向旋转，照射更长',
+        level: '形态质变',
+      });
+    }
+    if (!p.ballista.evolved && w.ballista >= evo.weaponLv && w.keel >= evo.passiveLv) {
+      out.push({
+        kind: 'ballista', id: 'evolveBallista', evolve: true, icon: 'evo_ballista',
+        title: '进化 · 鲸骨巨弩',
+        desc: '三连弩；重型弩矢击碎冻结目标',
+        level: '形态质变',
+      });
+    }
+    if (!p.whalesong.evolved && w.whalesong >= evo.weaponLv && w.school >= evo.passiveLv) {
+      out.push({
+        kind: 'whalesong', id: 'evolveWhalesong', evolve: true, icon: 'evo_whalesong',
+        title: '进化 · 深渊鲸歌',
+        desc: '双声波；命中打湿鱼群，接雷/冰',
+        level: '形态质变',
+      });
+    }
+    return out;
+  }
+
+  // 按权重无放回抽样：只影响出现概率/相关性，不预设卡位
+  _weightedSample(items, count) {
+    const rest = items.slice();
+    const out = [];
+    while (out.length < count && rest.length) {
+      let total = 0;
+      for (const it of rest) total += Math.max(0, it.weight);
+      let pick = rest.length - 1;
+      if (total > 0) {
+        let r = lrand() * total;
+        for (let i = 0; i < rest.length; i++) {
+          r -= Math.max(0, rest[i].weight);
+          if (r <= 0) { pick = i; break; }
+        }
+      }
+      out.push(rest[pick].card);
+      rest.splice(pick, 1);
+    }
+    return out;
+  }
+
+  // 第一张选完后：第二张前重新校验剩余卡（例如新武器/被动槽位刚被占满），
+  // 不合法卡按确定性补位规则替换为补给卡；保证剩余合法卡数 ≥ picksLeft。
+  _legalizePanel(p) {
+    const lv = this.levelup;
+    if (!p || !lv || !lv.active || lv.picksLeft <= 0) return;
+    const used = new Set();
+    for (let i = 0; i < lv.choices.length; i++) if (lv.choices[i]) used.add(lv.choices[i].id);
+    let countChanged = false;
+    for (let i = 0; i < lv.choices.length; i++) {
+      if (lv.isPicked(i)) continue;
+      const ch = lv.choices[i];
+      if (ch && this._choiceLegal(p, ch)) continue;
+      const fill = this._fillerChoices().find((f) => !used.has(f.id));
+      if (fill) {
+        lv.choices[i] = fill;
+        used.add(fill.id);
+      } else {
+        lv.choices[i] = null;
+      }
+    }
+    let legalN = 0;
+    for (let i = 0; i < lv.choices.length; i++) {
+      if (!lv.isPicked(i) && lv.choices[i] && this._choiceLegal(p, lv.choices[i])) legalN++;
+    }
+    while (legalN < lv.picksLeft) {
+      const fill = this._fillerChoices().find((f) => !used.has(f.id));
+      if (!fill) break;
+      const freeIdx = lv.choices.findIndex((c, i) => !lv.isPicked(i) && (!c || !this._choiceLegal(p, c)));
+      if (freeIdx >= 0) {
+        lv.choices[freeIdx] = fill;
+      } else if (lv.choices.length < 3) {
+        lv.choices.push(fill);
+        countChanged = true;
+      } else {
+        break;
+      }
+      used.add(fill.id);
+      legalN++;
+    }
+    if (countChanged) lv._layout();
+    this._markChoices(p, lv.choices.filter(Boolean));
+  }
+
+  // 升级双选：从可用池里按权重抽最多 3 张，同一面板内选满 picksPerLevel 张
   _openChoices(player = this.players[0], opts = {}) {
     const p = player;
     // 每次新升级给一次重抽机会（每局 1 次免费，之后看广告）
@@ -1848,31 +2084,49 @@ export class Game {
       desc: `立即回复 ${Math.round(CONFIG.items.repair * 100)}% 船体 · 解毒/解电`,
       level: '消耗品',
     });
-    // 卡池聚焦（附二§8）：先按"已投入的流派"倾斜，再保留随机位。
-    // 规则：
-    // 1) 主动武器槽位满 4 后不再发新武器，只发已有武器/被动/修理
-    // 2) 每次升级最多 2 张给已有武器升级，1 张给本流派新武器/被动
-    // 3) 流派由已持有卡加权计分，舷炮是全员基础不计分
-    const BF = CONFIG.buildFocus;
-    const passiveSet = new Set(BF.passives);
-    // 槽位上限：武器 4 / 被动 3（含开局套件）。满槽后该类"新卡"退出卡池，
-    // 只保留升级 / 另一类新卡 / 补给，三选一才有真正的取舍。
+    const BF = CONFIG.buildFocus || {};
+    const passiveSet = new Set(BF.passives || []);
     const SL = BF.slots || { weapons: 4, passives: 3 };
     const activeIds = Object.keys(W).filter((id) => !passiveSet.has(id));
     let ownedActive = 0, ownedPassive = 0;
     for (const id of activeIds) if (w[id] > 0) ownedActive++;
-    for (const id of BF.passives) if ((w[id] | 0) > 0) ownedPassive++;
+    for (const id of BF.passives || []) if ((w[id] | 0) > 0) ownedPassive++;
     if (ownedActive >= SL.weapons) {
       pool = pool.filter((c) => c.kind === 'repair' || passiveSet.has(c.id) || w[c.id] > 0);
     }
     if (ownedPassive >= SL.passives) {
       pool = pool.filter((c) => c.kind === 'repair' || !passiveSet.has(c.id) || w[c.id] > 0);
     }
-    let focus = null;
-    let bestScore = 0;
-    // 只看"进局后的主动投入"：起始套件只给微弱倾向票，不再把流派锁死
+    // 一句话规则前置：宽卡也能一眼读出这张卡是什么（窄卡仍用短句表）
+    for (const c of pool) {
+      if (c.id === 'repair') continue;
+      const short = WEAPON_LORE_SHORT[c.kind || c.id] || PASSIVE_LORE_SHORT[c.kind || c.id];
+      if (short && c.desc && String(c.desc).indexOf(short) < 0) c.desc = `${short} · ${c.desc}`;
+    }
+    // 进化卡：条件满足才进候选池；只提高权重，不再强制置顶/挤占卡位
+    const evo = CONFIG.evolution || {};
+    const evoChoices = this._evoCardChoices(p);
+    const poolById = new Map(pool.map((c) => [c.id, c]));
+    for (const c of evoChoices) {
+      if (!poolById.has(c.id)) { pool.push(c); poolById.set(c.id, c); }
+    }
+    const candidates = pool;
+    // 进化路径状态（仅用于相关性权重与唯一可达性保底）
+    const paths = this._evoPathList().map(([inst, wKey, pKey, needW, wName, pName, evoName]) => {
+      const evolved = !!(p[inst] && p[inst].evolved);
+      const needP = wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
+      const wCur = w[wKey] | 0;
+      const pCur = w[pKey] | 0;
+      return {
+        inst, wKey, pKey, needW, needP, wName, pName, evoName, evolved, wCur, pCur,
+        ready: !evolved && wCur >= needW && pCur >= needP,
+        steps: Math.max(0, needW - Math.min(wCur, needW)) + Math.max(0, needP - Math.min(pCur, needP)),
+      };
+    });
+    // 流派倾向只作为权重（不锁卡位、不自动补搭档）
+    let focusSet = null, bestScore = 0;
     const baseW = p.baseW || {};
-    for (const ids of Object.values(BF.archetypes)) {
+    for (const ids of Object.values(BF.archetypes || {})) {
       let score = 0;
       for (const id of ids) {
         const lv = w[id] || 0;
@@ -1881,253 +2135,159 @@ export class Game {
         score += 0.15;
         if (delta > 0) score += delta * (1 + lv * 0.15);
       }
-      if (score > bestScore) { bestScore = score; focus = ids; }
+      if (score > bestScore) { bestScore = score; focusSet = new Set(ids); }
     }
-    if (bestScore < 1) focus = null;
-    const focusSet = focus ? new Set(focus) : null;
-
-    // 抽卡：优先「已持有武器 + 其进化被动」，让 Build 收敛到能进化；
-    // 第三张留随机位（新武器/被动/修理），保留每局差异（§5.3 第一次进化在 1:30 的节拍底座）
-    const pairs = {
-      broadside: 'sail', lightning: 'compass', lantern: 'net',
-      dolphin: 'school', whirlpool: 'tide', charge: 'ram',
-      frost: 'tide', tentacle: 'school',
-      mine: 'tide', beacon: 'compass', ballista: 'keel', whalesong: 'school',
-    };
-    const owned = new Set();
-    for (const id of Object.keys(w)) if (w[id] > 0) owned.add(id);
-    for (const id of [...owned]) if (pairs[id]) owned.add(pairs[id]);
-    const shuffle = (arr) => {
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(lrand() * (i + 1));
-        const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    if (bestScore < 1) focusSet = null;
+    // 已投入构筑的可达性缺件（只对已持有武器或被动锚定的进化线计）
+    const buildAdvancing = new Map();
+    let advOrder = 0;
+    for (const path of paths) {
+      if (path.evolved || path.ready) continue;
+      const anchored = path.wCur > 0 || path.pCur > 0;
+      if (!anchored) continue;
+      const wOk = path.wCur >= path.needW || poolById.has(path.wKey);
+      const pOk = path.pCur >= path.needP || poolById.has(path.pKey);
+      if (!wOk || !pOk) continue;
+      if (path.wCur < path.needW && poolById.has(path.wKey) && !buildAdvancing.has(path.wKey)) {
+        buildAdvancing.set(path.wKey, { steps: path.steps, order: advOrder++ });
       }
-      return arr;
-    };
-    const focusOwned = shuffle(pool.filter((c) => owned.has(c.id)));
-    const focusNew = shuffle(pool.filter((c) => focusSet && focusSet.has(c.id) && !owned.has(c.id)));
-    // 新卡优先给本流派的"武器"，其次才是配套被动：保证召唤/新武器流真的能多一件核心装备
-    const focusNewWeapons = focusNew.filter((c) => !passiveSet.has(c.id));
-    const focusNewPassives = focusNew.filter((c) => passiveSet.has(c.id));
-    const restPool = shuffle(pool.filter((c) => !owned.has(c.id) && !(focusSet && focusSet.has(c.id))));
-    // 已定型后随机位只补修理/通用被动，不再混入其他流派新武器，避免中期把 Build 带歪
-    // 纯数值卡压缩：装填/吃水线这类纯数值被动不再占随机位（仍可升级已持有的），
-    // 随机位优先修理与能推进进化的配套被动。
-    const restFocus = bestScore >= 2
-      ? restPool.filter((c) => c.kind === 'repair' || (passiveSet.has(c.id) && c.id !== 'loader' && c.id !== 'draught'))
-      : restPool;
-    const choices = [];
-    if (bestScore < 2) {
-      // 流派未定型（0 或 1 张同流派卡）：不要过早锁死。
-      // - 完全未定型：给一张「中立升级」当等待位（优先舷炮），玩家可先不锁方向，
-      //   靠升级基础武器等想要的流派出现，避免被早期随机方向裹挟。
-      // - 已有 1 张本流派卡：本流派升级 + 本流派新武器，顺着已有卡收敛。
-      // 剩余位置给 2 个不同流派的核心新武器（每方向只展示代表武器，核心优先）。
-      const newWeapons = restPool.filter((c) => !passiveSet.has(c.id) && c.kind !== 'repair');
-      const used = new Set();
-      if (focusSet) {
-        const ownFocus = focusOwned.filter((c) => focusSet.has(c.id));
-        if (ownFocus.length) { choices.push(ownFocus[0]); used.add(ownFocus[0].id); }
-        const nf = focusNewWeapons.find((c) => !used.has(c.id));
-        if (nf && choices.length < 3) { choices.push(nf); used.add(nf.id); }
+      if (path.pCur < path.needP && poolById.has(path.pKey) && !buildAdvancing.has(path.pKey)) {
+        buildAdvancing.set(path.pKey, { steps: path.steps, order: advOrder++ });
+      }
+    }
+    const hpRatio = p.ship ? (p.ship.hp / Math.max(1, p.ship.maxHp)) : 1;
+    const relevant = new Set();
+    for (const c of candidates) {
+      if (c.evolve) { relevant.add(c.id); continue; }
+      const id = c.id || c.kind;
+      if ((w[id] | 0) > 0) relevant.add(c.id);
+      if (buildAdvancing.has(id)) relevant.add(c.id);
+      if (id === 'repair' && hpRatio < 0.45) relevant.add(c.id);
+    }
+    // 权重：只影响出现概率/相关性
+    const weights = new Map();
+    const poolIndex = new Map(candidates.map((c, i) => [c.id, i]));
+    for (const c of candidates) {
+      let weight = 1;
+      if (c.evolve) {
+        weight = 5;
+      } else if (c.id === 'repair') {
+        weight = hpRatio < 0.5 ? 1.8 : 0.9;
       } else {
-        const waitCard = focusOwned.find((c) => c.id === 'broadside') || focusOwned[0];
-        if (waitCard) { choices.push(waitCard); used.add(waitCard.id); }
+        const id = c.id || c.kind;
+        if ((w[id] | 0) > 0) weight *= 1.6;
+        else if (focusSet && focusSet.has(id)) weight *= 1.25;
+        if (buildAdvancing.has(id)) {
+          const st = buildAdvancing.get(id).steps;
+          weight *= 1.5 + Math.max(0, 2 - st) * 0.15;
+        }
       }
-      const dirs = shuffle(Object.values(BF.archetypes).slice());
-      for (const ids of dirs) {
-        if (choices.length >= 3) break;
-        // 核心优先：按流派表顺序取第一张未持有的代表武器，而不是随机抽，
-        // 保证"召唤=海豚、新武器=水雷、炮击=引雷"每次都能被看到。
-        const coreId = ids.find((id) => newWeapons.some((c) => c.id === id && !used.has(id)));
-        if (!coreId) continue;
-        const c = newWeapons.find((c) => c.id === coreId && !used.has(c.id));
-        if (!c) continue;
-        used.add(c.id); choices.push(c);
+      weights.set(c.id, weight);
+    }
+    const per = Math.max(1, CONFIG.progression.picksPerLevel || 1);
+    const want = opts.reroll
+      ? Math.max(1, this.levelup.picksRequired || per)
+      : (p.pendingLevels > 0 ? Math.min(per, p.pendingLevels) : per);
+    const offerSize = Math.min(3, candidates.length);
+    const choices = this._weightedSample(
+      candidates.map((card) => ({ card, weight: weights.get(card.id) || 1 })),
+      offerSize
+    );
+    // 唯一一条“走不通时给可达性保底”规则：
+    // 若抽出的卡里没有任何“当前构筑可推进卡”（已有升级 / 已锚定可达进化线缺件 /
+    // 已就绪进化卡 / 低血修理），按确定性优先级（已有升级 → 最近可达缺件 →
+    // 已就绪进化卡 → 低血修理）替换权重最低的一张；若不足 3 张则直接补入。
+    if (relevant.size && !choices.some((c) => relevant.has(c.id))) {
+      let bestCard = null;
+      const ownedCards = candidates.filter((c) => !c.evolve && c.id !== 'repair'
+        && (w[c.id] | 0) > 0 && this._choiceLegal(p, c));
+      if (ownedCards.length) {
+        bestCard = ownedCards.slice().sort((a, b) => {
+          const d = (weights.get(b.id) || 1) - (weights.get(a.id) || 1);
+          return d !== 0 ? d : (poolIndex.get(a.id) - poolIndex.get(b.id));
+        })[0];
       }
-      for (const c of newWeapons) {
-        if (choices.length >= 3) break;
-        if (!used.has(c.id)) { used.add(c.id); choices.push(c); }
+      if (!bestCard) {
+        const adv = [...buildAdvancing.entries()]
+          .sort((a, b) => (a[1].steps - b[1].steps) || (a[1].order - b[1].order))
+          .map(([id]) => poolById.get(id))
+          .filter((c) => c && this._choiceLegal(p, c));
+        if (adv.length) bestCard = adv[0];
       }
-      for (const c of focusOwned) {
-        if (choices.length >= 3) break;
-        if (!choices.includes(c)) choices.push(c);
+      if (!bestCard) {
+        bestCard = evoChoices.find((c) => this._choiceLegal(p, c)) || null;
       }
-    } else {
-      // 进化保底：某把武器已到进化等级、但配套被动还没到门槛时，优先给这张被动，
-      // 让"武器升级→进化"闭环稳定触发，而不是被新武器一直挤掉。
-      const evoPairs = {
-        broadside: 'sail', lightning: 'compass', lantern: 'net',
-        dolphin: 'school', tentacle: 'school', whalesong: 'school',
-        whirlpool: 'tide', frost: 'tide', mine: 'tide',
-        charge: 'ram', ballista: 'keel', beacon: 'compass',
-      };
-      const evCfg = CONFIG.evolution;
-      const needPassive = new Set();
-      for (const [wep, pas] of Object.entries(evoPairs)) {
-        if ((w[wep] || 0) >= evCfg.weaponLv && (w[pas] || 0) < evCfg.passiveLv) needPassive.add(pas);
-      }
-      if (needPassive.size) {
-        const pc = pool.find((card) => needPassive.has(card.id));
-        if (pc && !choices.includes(pc)) choices.push(pc);
-      }
-      // 进化路径优先：只差一级就进化的武器先升级，让形态质变稳定在中期触发
-      const evoOneAway = new Set();
-      for (const [wep, pas] of Object.entries(evoPairs)) {
-        if ((w[wep] || 0) === evCfg.weaponLv - 1 && (w[pas] || 0) >= evCfg.passiveLv) evoOneAway.add(wep);
-      }
-      for (const c of focusOwned) {
-        if (choices.length >= 2) break;
-        if (evoOneAway.has(c.id) && !choices.includes(c)) choices.push(c);
-      }
-      // 2 张已持有升级（保证主武器成长/进化）+ 1 张本流派新卡（形态变化）。
-      // 纯数值卡压缩放在"随机位"：见 restFocus 过滤，纯装填/吃水线不再占升级位。
-      for (const c of focusOwned) {
-        if (choices.length >= 2) break;
-        choices.push(c);
-      }
-      for (const c of focusNewWeapons) {
-        if (choices.length >= 3) break;
-        choices.push(c);
-      }
-      for (const c of focusNewPassives) {
-        if (choices.length >= 3) break;
-        choices.push(c);
-      }
-      // 随机位：只补修理/通用被动，保持流派纯度
-      for (const c of restFocus) {
-        if (choices.length >= 3) break;
-        choices.push(c);
-      }
-      for (const c of focusOwned) {
-        if (choices.length >= 3) break;
-        if (!choices.includes(c)) choices.push(c);
+      if (!bestCard && hpRatio < 0.45) bestCard = poolById.get('repair') || null;
+      if (bestCard && !choices.some((c) => c.id === bestCard.id)) {
+        if (choices.length < 3) {
+          choices.push(bestCard);
+        } else {
+          let ri = 0, rw = Infinity;
+          for (let i = 0; i < choices.length; i++) {
+            const wt = weights.get(choices[i].id) || 1;
+            if (wt < rw - 1e-9 || (Math.abs(wt - rw) < 1e-9 && i >= ri)) { rw = wt; ri = i; }
+          }
+          choices[ri] = bestCard;
+        }
       }
     }
-    shuffle(choices);
-    // 进化卡：三件武器各自的满级 + 配套被动，形态质变优先展示
-    const evo = CONFIG.evolution;
-    const evoChoices = [];
-    if (!p.cannon.evolved && w.broadside >= evo.broadsideLv && w.sail >= evo.sailLv) {
-      evoChoices.push({
-        kind: 'broadside', id: 'evolve', evolve: true, icon: 'evo_broadside',
-        title: '进化 · 连环炮阵',
-        desc: '每舷扇形 7 连发；炮弹引燃，油污遇火爆燃',
-        level: '形态质变',
-      });
+    // 确定性补位：合法选项不足本级选择次数时，按固定顺序补 船体修理/应急修补/应急补给
+    const used = new Set(choices.map((c) => c.id));
+    if (choices.length < want) {
+      for (const f of this._fillerChoices()) {
+        if (choices.length >= want) break;
+        if (!used.has(f.id)) { choices.push(f); used.add(f.id); }
+      }
     }
-    if (!p.lightning.evolved && w.lightning >= evo.weaponLv && w.compass >= evo.passiveLv) {
-      evoChoices.push({
-        kind: 'lightning', id: 'evolveLightning', evolve: true, icon: 'evo_lightning',
-        title: '进化 · 风暴之心',
-        desc: '多重连锁闪电；湿身目标额外传导',
-        level: '形态质变',
-      });
+    let extra = 1;
+    while (choices.length < want) {
+      const id = `repair${extra + 3}`;
+      if (!used.has(id)) {
+        choices.push({
+          kind: id, id, title: '应急补给',
+          desc: '立即回复 10% 船体 · 解毒/解电', level: '消耗品', filler: true,
+        });
+        used.add(id);
+      }
+      extra++;
+      if (extra > 8) break;
     }
-    if (!p.lantern.evolved && w.lantern >= evo.weaponLv && w.net >= evo.passiveLv) {
-      evoChoices.push({
-        kind: 'lantern', id: 'evolveLantern', evolve: true, icon: 'evo_lantern',
-        title: '进化 · 深渊诱灯',
-        desc: '聚怪持续灼烧；灯油点燃油污',
-        level: '形态质变',
-      });
+    // 只保留当前合法卡；若过滤后仍不足则再补位（防御）
+    const finalChoices = choices.filter((c) => c && this._choiceLegal(p, c));
+    if (finalChoices.length < want) {
+      for (const f of this._fillerChoices()) {
+        if (finalChoices.length >= want) break;
+        if (!finalChoices.some((c) => c.id === f.id)) finalChoices.push(f);
+      }
     }
-    // 新流派进化：召唤（海豚）/ 风暴（漩涡）/ 冲撞
-    if (!p.dolphin.evolved && w.dolphin >= evo.weaponLv && w.school >= evo.passiveLv) {
-      evoChoices.push({
-        kind: 'dolphin', id: 'evolveDolphin', evolve: true, icon: 'evo_dolphin',
-        title: '进化 · 鲸群',
-        desc: '海豚 +2，撕咬伤害大增',
-        level: '形态质变',
-      });
+    // 打乱顺序（保持同一套抽样结果；不把任何卡固定置顶）
+    for (let i = finalChoices.length - 1; i > 0; i--) {
+      const j = Math.floor(lrand() * (i + 1));
+      const tmp = finalChoices[i]; finalChoices[i] = finalChoices[j]; finalChoices[j] = tmp;
     }
-    if (!p.whirlpool.evolved && w.whirlpool >= evo.weaponLv && w.tide >= evo.passiveLv) {
-      evoChoices.push({
-        kind: 'whirlpool', id: 'evolveWhirlpool', evolve: true, icon: 'evo_whirlpool',
-        title: '进化 · 深渊潮汐',
-        desc: '漩涡 +1；范围内持续打湿，接雷/冰',
-        level: '形态质变',
-      });
-    }
-    if (!p.charge.evolved && w.charge >= evo.weaponLv && w.ram >= evo.passiveLv) {
-      evoChoices.push({
-        kind: 'charge', id: 'evolveCharge', evolve: true, icon: 'evo_charge',
-        title: '进化 · 破城冲角',
-        desc: '冲刺更久；重击撞碎冻结目标',
-        level: '形态质变',
-      });
-    }
-    if (!p.frost.evolved && w.frost >= evo.weaponLv && w.tide >= evo.passiveLv) {
-      evoChoices.push({
-        kind: 'frost', id: 'evolveFrost', evolve: true, icon: 'evo_frost',
-        title: '进化 · 深渊寒潮',
-        desc: '领域扩大；湿身目标更快冻结',
-        level: '形态质变',
-      });
-    }
-    if (!p.tentacle.evolved && w.tentacle >= evo.weaponLv && w.school >= evo.passiveLv) {
-      evoChoices.push({
-        kind: 'tentacle', id: 'evolveTentacle', evolve: true, icon: 'evo_tentacle',
-        title: '进化 · 深渊触须',
-        desc: '触手 +1，抽打伤害大增',
-        level: '形态质变',
-      });
-    }
-    // 路线图 §3：五把新武器各 1 条进化（形态质变）
-    if (!p.mine.evolved && w.mine >= evo.weaponLv && w.tide >= evo.passiveLv) {
-      evoChoices.push({
-        kind: 'mine', id: 'evolveMine', evolve: true, icon: 'evo_mine',
-        title: '进化 · 深渊雷区',
-        desc: '爆炸扩大并留油污区；遇火引爆',
-        level: '形态质变',
-      });
-    }
-    if (!p.beacon.evolved && w.beacon >= evo.weaponLv && w.compass >= evo.passiveLv) {
-      evoChoices.push({
-        kind: 'beacon', id: 'evolveBeacon', evolve: true, icon: 'evo_beacon',
-        title: '进化 · 焚天灯塔',
-        desc: '双光束反向旋转，照射更长',
-        level: '形态质变',
-      });
-    }
-    if (!p.ballista.evolved && w.ballista >= evo.weaponLv && w.keel >= evo.passiveLv) {
-      evoChoices.push({
-        kind: 'ballista', id: 'evolveBallista', evolve: true, icon: 'evo_ballista',
-        title: '进化 · 鲸骨巨弩',
-        desc: '三连弩；重型弩矢击碎冻结目标',
-        level: '形态质变',
-      });
-    }
-    if (!p.whalesong.evolved && w.whalesong >= evo.weaponLv && w.school >= evo.passiveLv) {
-      evoChoices.push({
-        kind: 'whalesong', id: 'evolveWhalesong', evolve: true, icon: 'evo_whalesong',
-        title: '进化 · 深渊鲸歌',
-        desc: '双声波；命中打湿鱼群，接雷/冰',
-        level: '形态质变',
-      });
-    }
-    // 首次进化的节奏闸门：卡可以"临门"，但进化形态不早于 1:25 降临，守住 ~1:30 爆点
-    if (this.director && this.director.time < (FEEL.growth.evoCardGate || 0)) evoChoices.length = 0;
-    if (evoChoices.length) {
-      evoChoices.reverse();
-      for (const c of evoChoices) choices.unshift(c);
-      choices.length = Math.min(choices.length, 3);
-    }
-    const ritual = this._markChoices(p, choices);
-    // 第一次升级：把“先拿主武器”的说明挂在面板副标题上，只出现一次
-    const levelGuide = this.onboarding ? this.onboarding.guide('levelup') : null;
+    const ritual = this._markChoices(p, finalChoices);
+    const levelGuide = !opts.reroll && this.onboarding ? this.onboarding.guide('levelup') : null;
     // 面板即暂停：清掉按住中的摇杆/蓄力/键盘手柄状态，关闭面板后不残留移动或按键
     if (this.input) { this._cancelCharges(); this.input.reset(); }
-    this.levelup.open(choices, this.players.length > 1 ? p.id : null, this._rerollState, p.weapons, levelGuide ? levelGuide.text : null);
+    if (!opts.reroll) {
+      this.levelup.open(
+        finalChoices,
+        this.players.length > 1 ? p.id : null,
+        this._rerollState,
+        p.weapons,
+        levelGuide ? levelGuide.text : null,
+        { picks: want, evolved: this._evolvedMap(p) }
+      );
+    } else {
+      this.levelup.setChoices(finalChoices);
+    }
     // 连升/双方同时升级会在同一帧串行开面板：只让第一次发声，避免 levelup 同音源叠响
     const nowMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     if (!this._choiceCueAt || nowMs - this._choiceCueAt > 80) {
       this._choiceCueAt = nowMs;
       this.sound.play('levelup');
-      // 获取仪式：进化临门 / 传说进化卡 / 史诗新武器各给一声可识别的额外提示
       if (ritual.oneAway || ritual.hasEvolve || ritual.hasNewWeapon) this.sound.play('item');
     }
-    // 运势统计与声音无关：无论是否被同帧去重都要记账
     if (ritual.hasEvolve) {
       if (this._luck) this._luck.legendary += 1;
     } else if (ritual.hasNewWeapon) {
@@ -2139,6 +2299,7 @@ export class Game {
   _rerollChoices() {
     const st = this._rerollState;
     if (!st || st.used) return;
+    if (this.levelup && this.levelup.picksLeft < this.levelup.picksRequired) return;
     const p = this.players[this.levelup.playerId ?? 0] || this.players[0];
     if (st.free) {
       this._freeReroll = Math.max(0, this._freeReroll - 1);
@@ -2158,9 +2319,23 @@ export class Game {
   }
 
   _pickChoice(idx) {
-    const ch = this.levelup.choices[idx];
-    if (!ch) return;
-    const p = this.players[this.levelup.playerId ?? 0] || this.players[0];
+    const lv = this.levelup;
+    if (!lv || !lv.active) return false;
+    const ch = lv.choices[idx];
+    if (!ch) return false;
+    const p = this.players[lv.playerId ?? 0] || this.players[0];
+    if (!lv.canSelect(idx)) {
+      if (lv.isPicked(idx)) {
+        lv.notice = '这张已选过 · 换个方向';
+        lv.noticeT = 1.6;
+      }
+      return false;
+    }
+    if (!this._choiceLegal(p, ch)) {
+      // 理论不会走到：第一张选完后已通过 _legalizePanel 替换/补位
+      this._legalizePanel(p);
+      return false;
+    }
     const W = CONFIG.weapons;
     if (ch.id === 'evolve') {
       this._evolve(p, 'broadside');
@@ -2234,20 +2409,28 @@ export class Game {
       const add = W.draught.per;
       p.ship.maxHp += add;
       p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + add);
-    } else if (ch.id === 'repair') {
-      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * 0.3);
+    } else if (ch.filler || String(ch.id).indexOf('repair') === 0) {
+      const k = ch.id === 'repair' ? 0.3 : ch.id === 'repair2' ? 0.2 : 0.1;
+      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * k);
     }
     this._syncWeaponMods(p);
-    this.levelup.close();
+    lv.markPicked(idx);
     // 选卡确认：进化卡由 evolve 事件统一发声，普通卡给一声轻确认
     if (!ch.evolve) this.sound.play('item');
     p.pendingLevels = Math.max(0, p.pendingLevels - 1);
-    // 连升或双方同时升级：按玩家顺序串行处理，世界暂停不会丢失任何一级
+    this._pendingLevels = this.players[0].pendingLevels;
+    if (lv.picksLeft > 0) {
+      // 同一面板继续第二张：不重开面板、不重置暂停；槽位等状态变化时确定性补位
+      this._legalizePanel(p);
+      return true;
+    }
+    lv.close();
+    // 本级两张选完才关闭；若还有连升/另一名玩家的待选级，再开下一个面板
     const next = p.pendingLevels > 0 && !p.wreck
       ? p
       : this.players.find((q) => q.pendingLevels > 0 && !q.wreck);
     if (next) this._openChoices(next);
-    this._pendingLevels = this.players[0].pendingLevels;
+    return true;
   }
 
   // 统计一名玩家已完成的进化形态数（结算与 HUD 的 ★ 用）
@@ -2296,12 +2479,16 @@ export class Game {
     let oneAway = false, hasEvolve = false, hasNewWeapon = false;
     const paths = this._evoPathList();
     for (const c of choices) {
+      c.oneAway = false;
       if (c.evolve) {
         c.rarity = 'evolve';
         hasEvolve = true;
         continue;
       }
-      if (c.id === 'repair') { c.rarity = 'numeric'; continue; }
+      if (c.filler || String(c.id).indexOf('repair') === 0) {
+        c.rarity = 'numeric';
+        continue;
+      }
       const isPassive = passiveSet.has(c.id);
       const owned = (w[c.id] | 0) > 0;
       if (!owned && !isPassive) { c.rarity = 'newWeapon'; hasNewWeapon = true; }
@@ -2310,9 +2497,10 @@ export class Game {
       // 差一张进化：这张卡补上武器最后一级，或补上最后一级被动
       for (const [inst, wKey, pKey, wLv] of paths) {
         if (p[inst] && p[inst].evolved) continue;
+        const needP = wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
         const wNow = w[wKey] | 0, pNow = w[pKey] | 0;
-        if (c.id === wKey && wNow === wLv - 1 && pNow >= evo.passiveLv) { c.oneAway = true; oneAway = true; }
-        if (c.id === pKey && pNow === evo.passiveLv - 1 && wNow >= wLv) { c.oneAway = true; oneAway = true; }
+        if (c.id === wKey && wNow === wLv - 1 && pNow >= needP) { c.oneAway = true; oneAway = true; }
+        if (c.id === pKey && pNow === needP - 1 && wNow >= wLv) { c.oneAway = true; oneAway = true; }
       }
       if (c.oneAway) c.rarity = 'synergy';
     }
