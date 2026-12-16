@@ -1,0 +1,1608 @@
+{
+  "runs": 20,
+  "finished": 20,
+  "wins": 12,
+  "panelsTotal": 161,
+  "picksTotal": 322,
+  "reopenWhileActive": 0,
+  "illegalPickClicks": 0,
+  "badPanels": 0,
+  "pendingLeft": 0,
+  "consoleErrs": 0,
+  "panelsAlwaysTwoPicks": true,
+  "evolutionsTotal": 24,
+  "detail": [
+    {
+      "seed": "scan0",
+      "ship": "sail",
+      "finished": true,
+      "win": true,
+      "time": 180.02,
+      "level": 10,
+      "kills": 768,
+      "panelsOpened": 9,
+      "panels": 9,
+      "totalPicks": 18,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "连环炮阵",
+        "深渊鲸歌"
+      ],
+      "weapons": {
+        "broadside": 5,
+        "sail": 2,
+        "whirlpool": 1,
+        "frost": 2,
+        "whalesong": 3,
+        "ram": 2,
+        "school": 2
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "frost",
+            "beacon",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "frost"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "charge",
+            "broadside",
+            "whirlpool"
+          ],
+          "picked": [
+            "broadside",
+            "whirlpool"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "whalesong",
+            "repair",
+            "sail"
+          ],
+          "picked": [
+            "sail",
+            "whalesong"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "scan29",
+      "ship": "sail",
+      "finished": true,
+      "win": false,
+      "time": 83.5,
+      "level": 5,
+      "kills": 183,
+      "panelsOpened": 4,
+      "panels": 4,
+      "totalPicks": 8,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [],
+      "weapons": {
+        "broadside": 4,
+        "beacon": 1,
+        "compass": 1,
+        "ram": 1,
+        "keel": 1
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "ram",
+            "whirlpool",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "ram"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "keel",
+            "loader",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "keel"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "draught",
+            "compass",
+            "charge"
+          ],
+          "picked": [
+            "compass",
+            "repair"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "scan2",
+      "ship": "sail",
+      "finished": true,
+      "win": true,
+      "time": 180.02,
+      "level": 10,
+      "kills": 761,
+      "panelsOpened": 9,
+      "panels": 9,
+      "totalPicks": 18,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "深渊触须"
+      ],
+      "weapons": {
+        "broadside": 5,
+        "lightning": 1,
+        "dolphin": 1,
+        "tentacle": 3,
+        "compass": 2,
+        "school": 3,
+        "tide": 2
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "tide",
+            "broadside",
+            "tentacle"
+          ],
+          "picked": [
+            "broadside",
+            "tentacle"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "broadside",
+            "dolphin",
+            "whalesong"
+          ],
+          "picked": [
+            "broadside",
+            "dolphin"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "tentacle",
+            "school",
+            "lantern"
+          ],
+          "picked": [
+            "tentacle",
+            "school"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "scan1",
+      "ship": "ram",
+      "finished": true,
+      "win": false,
+      "time": 104.83,
+      "level": 6,
+      "kills": 303,
+      "panelsOpened": 5,
+      "panels": 5,
+      "totalPicks": 10,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [],
+      "weapons": {
+        "broadside": 1,
+        "sail": 2,
+        "lantern": 1,
+        "dolphin": 2,
+        "charge": 2,
+        "ram": 3,
+        "loader": 2
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "frost",
+            "ram",
+            "dolphin"
+          ],
+          "picked": [
+            "ram",
+            "dolphin"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "loader",
+            "ram",
+            "dolphin"
+          ],
+          "picked": [
+            "ram",
+            "loader"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "lantern",
+            "sail",
+            "net"
+          ],
+          "picked": [
+            "sail",
+            "lantern"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "scan11",
+      "ship": "lantern",
+      "finished": true,
+      "win": true,
+      "time": 180.02,
+      "level": 12,
+      "kills": 816,
+      "panelsOpened": 11,
+      "panels": 11,
+      "totalPicks": 22,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "深渊诱灯"
+      ],
+      "weapons": {
+        "broadside": 5,
+        "lantern": 5,
+        "dolphin": 2,
+        "tentacle": 4,
+        "compass": 2,
+        "net": 2,
+        "draught": 2
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "compass",
+            "broadside",
+            "school"
+          ],
+          "picked": [
+            "broadside",
+            "compass"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "lantern",
+            "draught",
+            "net"
+          ],
+          "picked": [
+            "lantern",
+            "net"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "dolphin",
+            "repair",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "dolphin"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "sim1",
+      "ship": "sail",
+      "finished": true,
+      "win": false,
+      "time": 176.19,
+      "level": 11,
+      "kills": 764,
+      "panelsOpened": 10,
+      "panels": 10,
+      "totalPicks": 20,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "连环炮阵",
+        "鲸群"
+      ],
+      "weapons": {
+        "broadside": 3,
+        "sail": 3,
+        "lantern": 2,
+        "dolphin": 5,
+        "tentacle": 1,
+        "school": 2,
+        "keel": 3
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "broadside",
+            "beacon",
+            "dolphin"
+          ],
+          "picked": [
+            "broadside",
+            "dolphin"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "lantern",
+            "net",
+            "dolphin"
+          ],
+          "picked": [
+            "dolphin",
+            "lantern"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "mine",
+            "broadside",
+            "sail"
+          ],
+          "picked": [
+            "broadside",
+            "sail"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "sim2",
+      "ship": "sail",
+      "finished": true,
+      "win": false,
+      "time": 107.57,
+      "level": 5,
+      "kills": 278,
+      "panelsOpened": 4,
+      "panels": 4,
+      "totalPicks": 8,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [],
+      "weapons": {
+        "broadside": 4,
+        "sail": 1,
+        "lightning": 3,
+        "net": 1
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "broadside",
+            "loader",
+            "lightning"
+          ],
+          "picked": [
+            "broadside",
+            "lightning"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "sail",
+            "tentacle",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "sail"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "draught",
+            "lightning",
+            "net"
+          ],
+          "picked": [
+            "lightning",
+            "net"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "sim3",
+      "ship": "sail",
+      "finished": true,
+      "win": false,
+      "time": 81.23,
+      "level": 4,
+      "kills": 148,
+      "panelsOpened": 3,
+      "panels": 3,
+      "totalPicks": 6,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [],
+      "weapons": {
+        "broadside": 3,
+        "whalesong": 1,
+        "school": 2,
+        "keel": 1
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "school",
+            "broadside",
+            "repair"
+          ],
+          "picked": [
+            "broadside",
+            "school"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "school",
+            "keel",
+            "whirlpool"
+          ],
+          "picked": [
+            "keel",
+            "school"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "frost",
+            "whalesong",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "whalesong"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "a1",
+      "ship": "ram",
+      "finished": true,
+      "win": true,
+      "time": 180.02,
+      "level": 11,
+      "kills": 800,
+      "panelsOpened": 10,
+      "panels": 10,
+      "totalPicks": 20,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "连环炮阵",
+        "破城冲角"
+      ],
+      "weapons": {
+        "broadside": 4,
+        "sail": 2,
+        "dolphin": 2,
+        "whirlpool": 4,
+        "charge": 2,
+        "ram": 3,
+        "loader": 2
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "charge",
+            "dolphin",
+            "whirlpool"
+          ],
+          "picked": [
+            "dolphin",
+            "whirlpool"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "dolphin",
+            "whirlpool",
+            "net"
+          ],
+          "picked": [
+            "dolphin",
+            "whirlpool"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "repair",
+            "whirlpool",
+            "charge"
+          ],
+          "picked": [
+            "whirlpool",
+            "charge"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "a2",
+      "ship": "lantern",
+      "finished": true,
+      "win": true,
+      "time": 180.02,
+      "level": 10,
+      "kills": 748,
+      "panelsOpened": 9,
+      "panels": 9,
+      "totalPicks": 18,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "连环炮阵"
+      ],
+      "weapons": {
+        "broadside": 4,
+        "sail": 2,
+        "lightning": 5,
+        "lantern": 1,
+        "dolphin": 2,
+        "net": 1,
+        "keel": 3
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "sail",
+            "whalesong",
+            "keel"
+          ],
+          "picked": [
+            "keel",
+            "sail"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "lantern",
+            "lightning",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "lightning"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "broadside",
+            "sail",
+            "lightning"
+          ],
+          "picked": [
+            "broadside",
+            "lightning"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "b1",
+      "ship": "sail",
+      "finished": true,
+      "win": false,
+      "time": 174.59,
+      "level": 9,
+      "kills": 729,
+      "panelsOpened": 8,
+      "panels": 8,
+      "totalPicks": 16,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "鲸群"
+      ],
+      "weapons": {
+        "broadside": 5,
+        "sail": 2,
+        "dolphin": 2,
+        "tentacle": 3,
+        "whalesong": 1,
+        "school": 1,
+        "loader": 1
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "sail",
+            "charge",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "sail"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "loader",
+            "broadside",
+            "sail"
+          ],
+          "picked": [
+            "broadside",
+            "loader"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "dolphin",
+            "sail",
+            "frost"
+          ],
+          "picked": [
+            "sail",
+            "dolphin"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "b2",
+      "ship": "sail",
+      "finished": true,
+      "win": true,
+      "time": 180.02,
+      "level": 9,
+      "kills": 767,
+      "panelsOpened": 8,
+      "panels": 8,
+      "totalPicks": 16,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "连环炮阵",
+        "鲸群"
+      ],
+      "weapons": {
+        "broadside": 3,
+        "sail": 3,
+        "dolphin": 3,
+        "frost": 2,
+        "beacon": 1,
+        "school": 1,
+        "keel": 2
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "dolphin",
+            "ballista",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "dolphin"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "draught",
+            "frost",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "frost"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "frost",
+            "repair",
+            "keel"
+          ],
+          "picked": [
+            "keel",
+            "frost"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "c1",
+      "ship": "sail",
+      "finished": true,
+      "win": true,
+      "time": 180.02,
+      "level": 11,
+      "kills": 796,
+      "panelsOpened": 10,
+      "panels": 10,
+      "totalPicks": 20,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "深渊雷区",
+        "深渊鲸歌"
+      ],
+      "weapons": {
+        "broadside": 5,
+        "frost": 1,
+        "mine": 2,
+        "whalesong": 2,
+        "school": 3,
+        "tide": 1,
+        "loader": 3
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "broadside",
+            "ballista",
+            "mine"
+          ],
+          "picked": [
+            "broadside",
+            "mine"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "net",
+            "school",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "school"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "draught",
+            "whalesong",
+            "loader"
+          ],
+          "picked": [
+            "loader",
+            "whalesong"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "c2",
+      "ship": "ram",
+      "finished": true,
+      "win": true,
+      "time": 180.02,
+      "level": 10,
+      "kills": 760,
+      "panelsOpened": 9,
+      "panels": 9,
+      "totalPicks": 18,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "风暴之心"
+      ],
+      "weapons": {
+        "broadside": 3,
+        "lightning": 5,
+        "whirlpool": 2,
+        "charge": 1,
+        "compass": 3,
+        "ram": 3,
+        "keel": 2
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "frost",
+            "ram",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "ram"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "lightning",
+            "charge",
+            "whirlpool"
+          ],
+          "picked": [
+            "lightning",
+            "whirlpool"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "keel",
+            "charge",
+            "lightning"
+          ],
+          "picked": [
+            "lightning",
+            "keel"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "d1",
+      "ship": "lantern",
+      "finished": true,
+      "win": true,
+      "time": 180.02,
+      "level": 10,
+      "kills": 782,
+      "panelsOpened": 9,
+      "panels": 9,
+      "totalPicks": 18,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "连环炮阵",
+        "深渊诱灯"
+      ],
+      "weapons": {
+        "broadside": 5,
+        "sail": 2,
+        "lightning": 1,
+        "lantern": 3,
+        "charge": 4,
+        "net": 1,
+        "school": 3
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "net",
+            "school",
+            "charge"
+          ],
+          "picked": [
+            "school",
+            "charge"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "beacon",
+            "broadside",
+            "lightning"
+          ],
+          "picked": [
+            "broadside",
+            "lightning"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "charge",
+            "school",
+            "sail"
+          ],
+          "picked": [
+            "sail",
+            "school"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "d2",
+      "ship": "sail",
+      "finished": true,
+      "win": true,
+      "time": 180.02,
+      "level": 11,
+      "kills": 789,
+      "panelsOpened": 10,
+      "panels": 10,
+      "totalPicks": 20,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "鲸群"
+      ],
+      "weapons": {
+        "broadside": 4,
+        "dolphin": 3,
+        "whirlpool": 2,
+        "charge": 1,
+        "compass": 3,
+        "ram": 3,
+        "school": 3
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "whirlpool",
+            "lantern",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "whirlpool"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "whirlpool",
+            "lantern",
+            "charge"
+          ],
+          "picked": [
+            "whirlpool",
+            "charge"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "frost",
+            "broadside",
+            "dolphin"
+          ],
+          "picked": [
+            "broadside",
+            "dolphin"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "e1",
+      "ship": "sail",
+      "finished": true,
+      "win": true,
+      "time": 180.02,
+      "level": 10,
+      "kills": 761,
+      "panelsOpened": 9,
+      "panels": 9,
+      "totalPicks": 18,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "深渊触须",
+        "深渊鲸歌"
+      ],
+      "weapons": {
+        "broadside": 4,
+        "lightning": 3,
+        "tentacle": 4,
+        "whalesong": 2,
+        "ram": 2,
+        "school": 1,
+        "keel": 1
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "tentacle",
+            "broadside",
+            "lantern"
+          ],
+          "picked": [
+            "broadside",
+            "tentacle"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "school",
+            "whirlpool",
+            "lightning"
+          ],
+          "picked": [
+            "lightning",
+            "school"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "ram",
+            "broadside",
+            "whalesong"
+          ],
+          "picked": [
+            "broadside",
+            "ram"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "e2",
+      "ship": "sail",
+      "finished": true,
+      "win": false,
+      "time": 127.57,
+      "level": 8,
+      "kills": 449,
+      "panelsOpened": 7,
+      "panels": 7,
+      "totalPicks": 14,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "风暴之心"
+      ],
+      "weapons": {
+        "broadside": 3,
+        "lightning": 2,
+        "whirlpool": 1,
+        "mine": 1,
+        "compass": 2,
+        "tide": 1,
+        "keel": 2
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "draught",
+            "mine",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "mine"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "charge",
+            "compass",
+            "broadside"
+          ],
+          "picked": [
+            "broadside",
+            "compass"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "whirlpool",
+            "draught",
+            "tide"
+          ],
+          "picked": [
+            "whirlpool",
+            "tide"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "f1",
+      "ship": "ram",
+      "finished": true,
+      "win": true,
+      "time": 180.02,
+      "level": 9,
+      "kills": 766,
+      "panelsOpened": 8,
+      "panels": 8,
+      "totalPicks": 16,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "破城冲角"
+      ],
+      "weapons": {
+        "broadside": 3,
+        "dolphin": 2,
+        "charge": 2,
+        "tentacle": 3,
+        "ram": 3,
+        "tide": 2,
+        "loader": 2
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "charge",
+            "tentacle",
+            "dolphin"
+          ],
+          "picked": [
+            "dolphin",
+            "tentacle"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "tide",
+            "tentacle",
+            "loader"
+          ],
+          "picked": [
+            "loader",
+            "tentacle"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "charge",
+            "tide",
+            "loader"
+          ],
+          "picked": [
+            "loader",
+            "tide"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    },
+    {
+      "seed": "f2",
+      "ship": "lantern",
+      "finished": true,
+      "win": false,
+      "time": 171.79,
+      "level": 10,
+      "kills": 712,
+      "panelsOpened": 9,
+      "panels": 9,
+      "totalPicks": 18,
+      "reopenWhileActive": 0,
+      "illegalPickClicks": 0,
+      "badPanels": 0,
+      "evolutions": [
+        "深渊诱灯",
+        "深渊触须"
+      ],
+      "weapons": {
+        "broadside": 5,
+        "lantern": 3,
+        "tentacle": 2,
+        "whalesong": 2,
+        "ram": 3,
+        "net": 1,
+        "school": 3
+      },
+      "panelSample": [
+        {
+          "level": 2,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "school",
+            "lantern",
+            "draught"
+          ],
+          "picked": [
+            "school",
+            "lantern"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 3,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "whalesong",
+            "repair",
+            "ram"
+          ],
+          "picked": [
+            "ram",
+            "whalesong"
+          ],
+          "picks": 2
+        },
+        {
+          "level": 4,
+          "picksRequired": 2,
+          "picksLeft": 0,
+          "startLeft": 2,
+          "ids": [
+            "broadside",
+            "lantern",
+            "tentacle"
+          ],
+          "picked": [
+            "broadside",
+            "tentacle"
+          ],
+          "picks": 2
+        }
+      ],
+      "pendingLevelsLeft": 0,
+      "errs": [],
+      "consoleErrs": []
+    }
+  ]
+}

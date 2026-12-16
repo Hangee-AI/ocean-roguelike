@@ -20,7 +20,7 @@ const TEXTS = {
     color: '#ffe0a0', long: true,
   },
   levelup: {
-    text: '第一次升级 · 三选一：先拿一张主武器，这一局的构筑从这张开始',
+    text: '第一次升级 · 同一面板连选 2 张：先定这局的构筑方向',
     color: '#ffd98e', long: true,
   },
   dash: {

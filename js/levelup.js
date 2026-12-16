@@ -51,16 +51,23 @@ export class LevelUp {
     this.choices = [];
     this.playerId = null;
     this.weapons = null; // 当前武器等级（由 game 传入，用于卡片上的进化进度）
+    this.evolved = null; // 已进化标记（由 game 传入，避免卡面把已进化写成可进化）
     this.hint = null;    // 新手首升提示：替换一次副标题，之后恢复常规文案
     this.time = 0;
     this.gate = 0;   // 打开后的短暂输入屏蔽：防连点/误触在卡片入场瞬间连选两级
-    this._picked = -1;   // 本次点中的卡：关闭时给选中的卡一帧确认高亮
+    this._picked = -1;   // 最近点中的卡：关闭时给选中的卡一帧确认高亮
     this._closing = 0;   // >0 时面板淡出（期间世界继续，不阻塞下一帧输入）
     this.cards = [];
     this.reroll = { free: false, ad: false, used: true }; // 重抽（§10 刷新技能挂点）
-    this.notice = null;   // 重抽不可用时的点击回执（按钮灰了玩家仍会点）
+    this.notice = null;   // 重抽不可用/重复点击时的回执
     this.noticeT = 0;
     this._rerollBtn = { x: 0, y: 0, w: 160, h: 34 };
+    // 单面板双选：picksRequired 为本级需选张数，picksLeft 为剩余张数。
+    // 同一面板内重复点击已选卡不消耗次数；选满后才关闭面板。
+    this.picksRequired = 1;
+    this.picksLeft = 0;
+    this.pickedSet = new Set();
+    this.pickedList = [];
     this._layout();
   }
 
@@ -68,9 +75,11 @@ export class LevelUp {
   _layout() {
     const w = this.w, h = this.h;
     // 竖屏窄机（≤390）三列会把卡压到 ~110px，正文只能 7~8px：
-    // 改成三张上下堆叠、整卡可点；更宽的机型继续三列。
+    // 改成上下堆叠、整卡可点；更宽的机型继续多列。
     const stacked = w <= 390;
     const compact = h < 620;
+    // 实际可选卡数量（不足 3 张时按实际张数排版，补位后通常为 2~3）
+    const cardN = Math.max(1, Math.min(3, (this.choices && this.choices.length) || 3));
     const headerH = compact ? 78 : 100;
     const blockGap = compact ? 10 : 14;
     const bottomGap = compact ? 10 : 16;
@@ -99,10 +108,11 @@ export class LevelUp {
       const side = SPACE.sm;
       const cw = snap(w - side * 2);
       const rowGap = compact ? 8 : 10;
-      const room = h - SPACE.xs * 2 - headerH - blockGap - rowGap * 2
+      const rows = cardN;
+      const room = h - SPACE.xs * 2 - headerH - blockGap - rowGap * (rows - 1)
         - bottomGap - this._rerollBtn.h - noticeH;
-      const rowH = Math.max(104, Math.min(132, Math.floor(room / 3)));
-      const block = headerH + blockGap + rowH * 3 + rowGap * 2
+      const rowH = Math.max(104, Math.min(132, Math.floor(room / rows)));
+      const block = headerH + blockGap + rowH * rows + rowGap * (rows - 1)
         + bottomGap + this._rerollBtn.h + noticeH;
       const top = Math.max(SPACE.xs, snap((h - block) / 2));
       const x0 = snap((w - cw) / 2);
@@ -123,19 +133,20 @@ export class LevelUp {
         h: rowH,
       };
       this._slots = slots;
-      this.cards = [0, 1, 2].map((i) => ({
+      this.cards = Array.from({ length: rows }, (_, i) => ({
         x: x0, y: cardsY + i * (rowH + rowGap), w: cw, h: rowH,
       }));
       this._header = { x: x0, y: top, w: cw, h: headerH, gap: rowGap };
       this._rerollBtn.x = snap(w / 2 - this._rerollBtn.w / 2);
-      this._rerollBtn.y = cardsY + rowH * 3 + rowGap * 2 + bottomGap;
+      this._rerollBtn.y = cardsY + rowH * rows + rowGap * (rows - 1) + bottomGap;
       this.metrics = headerMetrics(top);
       return;
     }
 
-    // 三列：边距随宽度收窄，卡宽按剩余空间均分，三张卡完整落在屏内
+    // 多列：边距随宽度收窄，卡宽按剩余空间均分，所有卡完整落在屏内
     const side = w < 480 ? SPACE.sm : SPACE.lg;
-    const cw = snap(Math.max(92, Math.min(compact ? 232 : 280, (w - side * 2 - gap * 2) / 3)));
+    const cols = cardN;
+    const cw = snap(Math.max(92, Math.min(compact ? 232 : 280, (w - side * 2 - gap * (cols - 1)) / cols)));
     // tight：卡宽 <160 时标题收小、正文 11px；shortCopy：<210 时改用短句
     const tight = cw < 160;
     const shortCopy = cw < 210;
@@ -147,11 +158,11 @@ export class LevelUp {
     slots.padX = tight ? SPACE.xs : compact ? SPACE.sm : SPACE.md;
     const block = headerH + blockGap + slots.h + bottomGap + this._rerollBtn.h + noticeH;
     const top = Math.max(SPACE.xs, snap((h - block) / 2));
-    const total = cw * 3 + gap * 2;
+    const total = cw * cols + gap * (cols - 1);
     const x0 = snap((w - total) / 2);
     const cardsY = top + headerH + blockGap;
     this._slots = slots;
-    this.cards = [0, 1, 2].map((i) => ({ x: x0 + i * (cw + gap), y: cardsY, w: cw, h: slots.h }));
+    this.cards = Array.from({ length: cols }, (_, i) => ({ x: x0 + i * (cw + gap), y: cardsY, w: cw, h: slots.h }));
     this._header = { x: x0, y: top, w: total, h: headerH, gap };
     this._rerollBtn.x = snap(w / 2 - this._rerollBtn.w / 2);
     this._rerollBtn.y = cardsY + slots.h + bottomGap;
@@ -160,11 +171,14 @@ export class LevelUp {
 
   // reroll：{free, ad, used} 由 game 维护（每局 1 次免费，之后看广告）
   // weapons：当前武器等级表，用于显示「武器 Lv2 + 被动 Lv1 → 进化」的进度
-  open(choices, playerId = null, reroll = null, weapons = null, hint = null) {
+  // opts.picks：本次面板需完成的选卡次数（默认取 CONFIG.progression.picksPerLevel）
+  // opts.evolved：{武器 id: 是否已进化}，卡面据此显示关系
+  open(choices, playerId = null, reroll = null, weapons = null, hint = null, opts = {}) {
     this.active = true;
-    this.choices = choices;
+    this.choices = Array.isArray(choices) ? choices : [];
     this.playerId = playerId;
     this.weapons = weapons;
+    this.evolved = (opts && opts.evolved) || null;
     this.hint = hint || null;
     this.time = 0;
     // 只挡一帧多一点的误触；卡片入场动画允许在点击时继续，不再让玩家干等 0.25s
@@ -174,12 +188,63 @@ export class LevelUp {
     this.notice = null;
     this.noticeT = 0;
     if (reroll) this.reroll = reroll;
+    const per = (CONFIG.progression && CONFIG.progression.picksPerLevel) || 1;
+    const want = opts && opts.picks != null ? Number(opts.picks) : per;
+    // 兜底：面板需求不能超过当前实际卡数，避免缺卡时无法完成选择
+    this.picksRequired = Math.max(1, Math.min(Number.isFinite(want) ? want : per, Math.max(1, this.choices.length)));
+    this.picksLeft = this.picksRequired;
+    this.pickedSet = new Set();
+    this.pickedList = [];
+    for (const c of this.choices) if (c) delete c.picked;
+    this._layout();
+  }
+
+  // 重抽只替换同一面板里的卡，不关闭/重开面板，也不改变本级的选卡次数
+  setChoices(choices) {
+    if (!this.active) return false;
+    this.choices = Array.isArray(choices) ? choices : [];
+    this.pickedSet = new Set();
+    this.pickedList = [];
+    this.picksLeft = this.picksRequired;
+    this._picked = -1;
+    this.notice = null;
+    this.noticeT = 0;
+    this.time = 0;
+    this.gate = MOTION.fast;
+    for (const c of this.choices) if (c) delete c.picked;
+    this._layout();
+    return true;
+  }
+
+  // 面板内是否还能选这张卡（未选过且还有次数）
+  canSelect(idx) {
+    return this.active && this.picksLeft > 0 && idx >= 0 && idx < this.choices.length
+      && !!this.choices[idx] && !this.pickedSet.has(idx);
+  }
+
+  isPicked(idx) {
+    return this.pickedSet.has(idx);
+  }
+
+  // 记一张已选卡：仅消耗一次选择次数，不关闭面板
+  markPicked(idx) {
+    if (!this.canSelect(idx)) return false;
+    const ch = this.choices[idx];
+    if (!ch) return false;
+    this.pickedSet.add(idx);
+    this.pickedList.push(idx);
+    ch.picked = true;
+    this._picked = idx;
+    this.picksLeft = Math.max(0, this.picksLeft - 1);
+    this.notice = null;
+    this.noticeT = 0;
+    return true;
   }
 
   close() {
-    // 选中卡片后让面板淡出 0.12s 再消失；世界立即恢复，不把玩家锁在暂停里。
-    // 其余场景（回菜单/重开）立即关闭，避免残留一层遮罩盖到下一屏。
-    if (this.active && this._picked >= 0) {
+    // 两张都选完后让面板淡出 0.12s 再消失；世界立即恢复，不把玩家锁在暂停里。
+    // 未选满（结束/回菜单/重开）立即硬关，避免残留遮罩或选中状态。
+    if (this.active && this.picksLeft <= 0 && this.pickedList.length >= this.picksRequired) {
       this.active = false;
       this._closing = MOTION.fast;
       this._closeAt = (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -210,8 +275,15 @@ export class LevelUp {
     this.choices = [];
     this.playerId = null;
     this.weapons = null;
+    this.evolved = null;
+    this.hint = null;
     this.notice = null;
     this.noticeT = 0;
+    this.picksRequired = 1;
+    this.picksLeft = 0;
+    this.pickedSet = new Set();
+    this.pickedList = [];
+    this.reroll = { free: false, ad: false, used: true };
   }
 
   update(dt) {
@@ -238,6 +310,11 @@ export class LevelUp {
     const rpad = Math.max(0, (44 - rb.h) / 2);
     if (x >= rb.x && x <= rb.x + rb.w && y >= rb.y - rpad && y <= rb.y + rb.h + rpad) {
       const r = this.reroll;
+      if (this.picksLeft < this.picksRequired) {
+        this.notice = '已选 1 张 · 本面板不能重抽';
+        this.noticeT = 1.8;
+        return -1;
+      }
       if (!r.used && (r.free || r.ad)) return 'reroll';
       // 不可用时给回执：按钮虽已灰显，玩家仍会点，这里明确说明为什么没换
       this.notice = r.used ? '本局已重抽 · 不能再换' : '广告未配置 · 无法重抽';
@@ -245,10 +322,16 @@ export class LevelUp {
       return -1;
     }
     for (let i = 0; i < this.cards.length; i++) {
+      const ch = this.choices[i];
+      if (!ch) continue;
       const c = this.cards[i];
       const oy = (1 - this._appear(i)) * 18;
       if (x >= c.x && x <= c.x + c.w && y >= c.y + oy && y <= c.y + oy + c.h) {
-        this._picked = i;
+        if (this.pickedSet.has(i) || ch.picked) {
+          this.notice = '这张已选过 · 换个方向';
+          this.noticeT = 1.6;
+          return -1;
+        }
         return i;
       }
     }
@@ -262,7 +345,7 @@ export class LevelUp {
     if (ch.evolve) {
       return { tag: '进 化', bg0: 'rgba(60,44,18,0.97)', bg1: 'rgba(24,16,6,0.98)', band: 'rgba(255,214,120,0.42)', line: 'rgba(255,214,120,0.95)', halo: 'rgba(255,214,120,0.14)', title: '#ffe6ac' };
     }
-    if (ch.id === 'repair') {
+    if (ch.filler || String(ch.id).indexOf('repair') === 0) {
       return { tag: '补 给', bg0: 'rgba(14,36,28,0.96)', bg1: 'rgba(8,18,14,0.97)', band: 'rgba(120,220,160,0.30)', line: 'rgba(140,224,168,0.55)', halo: 'rgba(140,224,168,0.10)', title: '#dff5e6' };
     }
     if (passive.includes(ch.id)) {
@@ -281,34 +364,47 @@ export class LevelUp {
     return { w: evo.weaponLv || 2, p: evo.passiveLv || 1 };
   }
 
-  // 进化协同提示：武器卡显示「离进化还差多少 / 对应被动」，被动卡显示它能推进哪条进化线
+  // 进化协同提示：武器卡显示「离进化还差多少 / 对应被动」，被动卡显示它能推进哪条进化线。
+  // 未满足条件时只写真实进度与可达条件，绝不写"死路/锁定"。
   _synergy(ch) {
     if (ch.evolve) {
       const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind;
-      return { text: `由 ${base} 进化 · 形态质变`, ready: true, oneAway: false };
+      const need = this._need(ch.kind);
+      return {
+        text: `由 ${base} 进化 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`,
+        ready: true,
+        oneAway: false,
+      };
     }
     const w = this.weapons;
     if (!w) return null;
     const id = ch.kind || ch.id;
+    if (ch.filler || String(ch.id).indexOf('repair') === 0) {
+      return { text: '补给 · 不进进化', ready: false, oneAway: false, noEvo: true };
+    }
     const chain = EVO_CHAIN[id];
     if (chain) {
+      if (this.evolved && this.evolved[id]) {
+        return { text: '已进化 · 形态质变', ready: true, oneAway: false, evolved: true };
+      }
       const max = (CONFIG.weapons[id] || {}).maxLevel || 5;
       const cur = w[id] || 0;
       const next = Math.min(max, cur + 1);
       const partner = w[chain.withId] || 0;
       const need = this._need(id);
-      if (cur >= need.w && partner >= need.p) return { text: `可进化 · ${chain.name}`, ready: true, oneAway: false };
+      if (cur >= need.w && partner >= need.p) return { text: `可进化 · ${chain.name} · 条件已满足`, ready: true, oneAway: false };
       if (next >= need.w && partner >= need.p) {
         return { text: `差 1 张 · 进化就绪 · ${chain.name}`, ready: true, oneAway: true };
       }
-      // 始终写出目标形态名与图鉴路径：玩家能据此判断这张卡通向什么
+      // 始终写出目标形态名、所需等级与当前进度：玩家能据此判断这张卡通向什么
       return {
-        text: `进化路径 · →${chain.name} · ${Math.min(next, need.w)}/${need.w} · ${chain.withName} ${Math.min(partner, need.p)}/${need.p}`,
+        text: `进化 → ${chain.name} · 武器 ${Math.min(next, need.w)}/${need.w} · ${chain.withName} ${Math.min(partner, need.p)}/${need.p}`,
         ready: false,
         oneAway: false,
       };
     }
-    const partnerIds = Object.keys(EVO_CHAIN).filter((k) => EVO_CHAIN[k].withId === id);
+    const partnerIds = Object.keys(EVO_CHAIN)
+      .filter((k) => EVO_CHAIN[k].withId === id && !(this.evolved && this.evolved[k]));
     if (partnerIds.length) {
       const max = (CONFIG.weapons[id] || {}).maxLevel || 3;
       const next = Math.min(max, (w[id] || 0) + 1);
@@ -320,19 +416,24 @@ export class LevelUp {
       const names = ranked.slice(0, 2).map((r) => EVO_CHAIN[r.k].name).join(' / ');
       const more = ranked.length > 2 ? ` 等${ranked.length}条` : '';
       const ready = ranked.some((r) => r.ready);
+      const needP = this._need(ranked[0].k).p;
       return {
-        text: `${ready ? '差 1 张 · 补上这条进化线' : '推进进化'} · ${names}${more}`,
+        text: ready
+          ? `差 1 张 · 补被动到Lv${needP} 即进化 · ${names}${more}`
+          : `推进进化 · ${names}${more} · 需 被动Lv${needP}`,
         ready,
         oneAway: ready,
       };
     }
-    return null;
+    // 无进化线的纯属性被动（舷炮装填/吃水线改装）：直说与进化的关系，不留空
+    return { text: '无进化线 · 纯属性加成', ready: false, oneAway: false, noEvo: true };
   }
 
   // 稀有度角标（《发售路线图》§0 升级/技能：稀有度）：
   // 进化卡=传说；新武器=史诗；进化临门/配套被动=稀有；数值升级=普通。只影响标签，不改卡池概率。
   _rarity(ch) {
     if (ch.evolve) return FEEL.rarity.evolve;
+    if (ch.filler || String(ch.id).indexOf('repair') === 0) return FEEL.rarity.numeric;
     const syn = this._synergy(ch);
     if (syn && syn.oneAway) return FEEL.rarity.synergy;
     if (ch.rarity === 'newWeapon') return FEEL.rarity.newWeapon;
@@ -355,18 +456,29 @@ export class LevelUp {
     }
     const id = ch.kind || ch.id;
     return WEAPON_LORE_SHORT[id] || PASSIVE_LORE_SHORT[id]
-      || (ch.id === 'repair' ? String(ch.desc || '').split(' · ')[0] : ch.desc);
+      || ((ch.filler || String(ch.id).indexOf('repair') === 0)
+        ? String(ch.desc || '').split(' · ')[0] : ch.desc);
   }
 
   // 窄卡的协同条只保留结论：差1张/进化 + 形态名，去掉中间解释词
   _synText(syn, ch, compact) {
     if (!compact) return syn.text;
+    if (syn.noEvo) return syn.text;
     const parts = syn.text.split(' · ');
+    if (ch.evolve) {
+      const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind;
+      return `由${base}进化·条件已满足`;
+    }
+    if (syn.evolved) return '已进化·形态质变';
     if (syn.oneAway) {
       const tail = (parts[2] || parts[1] || '').split(' / ')[0].replace(/ 等\d+条$/, '');
       return `差1张·${tail}`;
     }
-    if (ch.evolve) return '进化·形态质变';
+    if (parts[0] && parts[0].indexOf('进化 → ') === 0) {
+      const name = parts[0].slice(6).trim();
+      const prog = parts[1] ? parts[1].replace(/^武器\s*/, '').split(' / ')[0] : '';
+      return prog ? `进化·${name} ${prog}` : `进化·${name}`;
+    }
     const tail = (parts[1] || '').split(' / ')[0].replace(/ 等\d+条$/, '').replace(/^→/, '');
     return tail ? `进化·${tail}` : syn.text;
   }
@@ -702,7 +814,7 @@ export class LevelUp {
     fillText(ctx, this.playerId === null ? '潮 流 闸 口' : `P${this.playerId + 1} · 潮 流 闸 口`, w / 2, titleBase, {
       size: TYPE.title, weight: 'bold', color: T.ink, align: 'center',
     });
-    // 槽位满后卡池只剩升级/另一类新卡/补给（game._openChoices 里过滤），
+    // 槽位满后卡池只剩升级/另一类新卡/补给（game._rollChoices 里过滤），
     // 但玩家看不到这条规则，会以为"新武器怎么不出了"。直接把槽位状态写在副标题上。
     const BF = CONFIG.buildFocus || {};
     const passiveSet = new Set(BF.passives || []);
@@ -718,14 +830,17 @@ export class LevelUp {
     // 事件/进化等池外途径可能让持有数超过上限，直接显示 "5/4" 会让玩家以为出错。
     // 显示钳到上限，仍用真实持有数判定是否已满。
     const wShown = Math.min(activeN, SL.weapons), pShown = Math.min(passiveN, SL.passives);
+    const pickN = this.pickedSet ? this.pickedSet.size : 0;
+    const pickTag = this.picksRequired > 1 ? `双选 ${pickN}/${this.picksRequired}` : '单选';
     const slotHint = wFull && pFull
-      ? `三 选 一 · 槽位已满 ${wShown}/${SL.weapons} · ${pShown}/${SL.passives}，只出升级与补给`
+      ? `${pickTag} · 槽位已满 ${wShown}/${SL.weapons} · ${pShown}/${SL.passives}，只出升级与补给`
       : wFull
-        ? `三 选 一 · 武器槽 ${wShown}/${SL.weapons} 已满，只出升级与被动`
+        ? `${pickTag} · 武器槽 ${wShown}/${SL.weapons} 已满，只出升级与被动`
         : pFull
-          ? `三 选 一 · 被动槽 ${pShown}/${SL.passives} 已满，只出升级与武器`
-          : `三 选 一 · 武器 ${wShown}/${SL.weapons} · 被动 ${pShown}/${SL.passives}`;
-    fillText(ctx, this.hint || slotHint, w / 2, subBase, {
+          ? `${pickTag} · 被动槽 ${pShown}/${SL.passives} 已满，只出升级与武器`
+          : `${pickTag} · 武器 ${wShown}/${SL.weapons} · 被动 ${pShown}/${SL.passives}`;
+    const subText = this.hint ? `${this.hint} · ${pickTag}` : slotHint;
+    fillText(ctx, subText, w / 2, subBase, {
       size: TYPE.body, color: this.hint ? T.accentA(0.92) : ((wFull || pFull) ? T.accentA(0.82) : T.dim),
       align: 'center', maxW: w - SPACE.xxl * 2,
     });
@@ -773,7 +888,26 @@ export class LevelUp {
       if (!ch) continue;
       const appear = this._appear(i);
       this._drawCard(ctx, this.cards[i], ch, appear, i, t, closeK);
-      // 选中的卡：整卡铺一层暖色 + 粗描边 + 外发光，点下去立刻能看出选了哪张
+      // 同面板第一张选定后：打暗并压「已选」章，剩余卡仍可点，不重开面板
+      if (this.pickedSet.has(i)) {
+        const c = this.cards[i];
+        const oy = (1 - appear) * 18;
+        ctx.save();
+        ctx.globalAlpha = closeK * 0.66;
+        ctx.fillStyle = 'rgba(6,14,18,0.72)';
+        this._round(ctx, c.x, c.y + oy, c.w, c.h, 12);
+        ctx.fill();
+        ctx.globalAlpha = closeK;
+        ctx.strokeStyle = '#ffe6ac';
+        ctx.lineWidth = 2;
+        this._round(ctx, c.x, c.y + oy + 1, c.w, c.h - 2, 12);
+        ctx.stroke();
+        fillText(ctx, '已 选', c.x + c.w / 2, c.y + oy + c.h / 2 + 5, {
+          size: TYPE.subtitle, weight: 'bold', color: '#ffe6ac', align: 'center',
+        });
+        ctx.restore();
+      }
+      // 最后点下的卡：关闭淡出时再叠一层暖色 + 粗描边 + 外发光
       if (this._closing > 0 && this._picked === i) {
         const c = this.cards[i];
         const oy = (1 - appear) * 18;
@@ -798,8 +932,11 @@ export class LevelUp {
     // 重抽（§10 刷新技能）：每局 1 次免费；之后看广告；广告不可用则灰显
     const r = this.reroll;
     const rb = this._rerollBtn;
-    const usable = !r.used && (r.free || r.ad);
-    const label = r.used ? '本局已重抽'
+    const pickLocked = this.picksLeft < this.picksRequired;
+    const pickedN = this.pickedSet ? this.pickedSet.size : 0;
+    const usable = !pickLocked && !r.used && (r.free || r.ad);
+    const label = pickLocked ? `已选 ${pickedN} 张 · 不可重抽`
+      : r.used ? '本局已重抽'
       : r.free ? '重 抽 · 免 费 1 次'
       : r.ad ? '重 抽 · 看广告'
       : '重抽 · 广告未配置';
