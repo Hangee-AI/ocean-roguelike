@@ -154,7 +154,7 @@ EXIT=0
 Playwright `channel=chrome`，1280×720：
 
 - 冷启动菜单：`scene='menu'`、`pageerror=0`、`console error=0`。
-- 32 秒局内：固定 30Hz 步长推进 960 次 `update`，局内时间 `director.time=32.13s`，`scene='game'`，`running=true`，玩家存活（HP 116/116）。
+- 32 秒局内：固定 30Hz 步长推进 960 次 `update`，局内时间 `director.time=32.13s`，`scene='game'`，玩家存活（HP 116/116）；截图前手动停 rAF（`running=false`）只为定格画面。
 - 同时另做 32 秒墙钟持续运行，`pageerror=0`、`console error=0`；无头 SwiftShader 只有约 1.4fps，所以墙钟 32 秒只推进了约 2 秒局内时间，故以固定步长补齐 30 秒以上局内逻辑覆盖。
 - console 仅 4 条 Chrome WebGL 性能 warning（`GPU stall due to ReadPixels`，截图读回导致，非游戏错误）。
 
