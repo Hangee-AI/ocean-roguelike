@@ -580,14 +580,24 @@ export const CONFIG = {
       // §8.3 精英鱼：中后期混入，击杀 30% 掉道具（风险区收益）
       elite:   { name: '精英鲈', w: [0, 0, 2, 5, 9],      radius: 2.10, hp: 7.0,  speed: 0.80, dmg: 2.2, xp: 9, elite: true },
     },
-    // 精英词缀（路线图 §3：3 种；具体词缀名文档未定，按现有风格补）
-    // 每种词缀都有明确反制，不做纯数值叠加：
-    //   迅捷 → 血少、吃减速（寒潮/灯塔/漩涡）；硬壳 → 免疫击退、吃船首弩穿甲
-    //   分裂 → 死亡分裂弱小鱼，吃范围清场（舷炮/雷暴/水雷）
+    // 精英词缀（P18-B3：6 种；各带独立行为/预警与反制，不做纯换色）
+    //   迅捷 → 高速追击，吃减速/灯塔；硬壳 → 免疫击退+顶盾，吃船首弩穿甲
+    //   分裂 → 半血/死亡分裂，吃范围清场；毒棘 → 贴身毒环，离开圈/远程/修理包解
+    //   雷躯 → 蓄电 1.05s 放圈，离开黄圈/静滞网打断；唤潮 → 蓄召小鱼，先打本体/范围清场
+    // biomes 用来把词缀绑到匹配的海域（礁湖/冰海/渔村/墓场/裂谷各至少 3 种）
     affixes: {
-      swift:    { name: '迅捷', speed: 1.4, hp: 0.75, ring: '#8fe8ff' },
-      shell:    { name: '硬壳', hp: 1.6, speed: 0.85, knockImmune: true, ring: '#ffd98e' },
-      splitter: { name: '分裂', hp: 0.9, split: 3, childHp: 0.55, ring: '#d8a8ff' },
+      swift:      { name: '迅捷', speed: 1.4, hp: 0.75, ring: '#8fe8ff', biomes: ['reef', 'ice', 'village'],
+        tip: '高速追击：用寒潮/灯塔减速后集火' },
+      shell:      { name: '硬壳', hp: 1.6, speed: 0.85, knockImmune: true, ring: '#ffd98e', biomes: ['reef', 'ice', 'graveyard'],
+        tip: '免疫击退、顶盾减伤：用鲸骨巨弩穿甲或等盾落' },
+      splitter:   { name: '分裂', hp: 0.9, split: 3, childHp: 0.55, ring: '#d8a8ff', biomes: ['village', 'graveyard', 'trench'],
+        tip: '半血/死亡分裂：用舷炮、雷暴、水雷范围清场' },
+      venom:      { name: '毒棘', hp: 1.05, speed: 0.92, ring: '#9fe86a', biomes: ['reef', 'village', 'graveyard'],
+        tip: '毒环贴身挂毒：保持距离远程打，中毒用修理包解' },
+      static:     { name: '雷躯', hp: 0.95, speed: 0.95, ring: '#ffe066', biomes: ['ice', 'trench'],
+        tip: '蓄电 1.05 秒后放电：离开黄圈或用静滞网冻结打断' },
+      tidecaller: { name: '唤潮', hp: 1.1, speed: 0.9, ring: '#8fd8ff', biomes: ['reef', 'village', 'trench'],
+        tip: '蓄召小鱼：先集火本体或用范围武器清场' },
     },
     eliteAffixChance: 0.85,
     // 鲱鱼群爆发：阶段 1 起周期整簇刷新，形成"包围感"

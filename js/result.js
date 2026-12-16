@@ -847,6 +847,7 @@ export class Result {
       case 'surge': return { glyph: '涌', color: E1.note, img: 'cause_surge' };
       case 'corrosion': return { glyph: '蚀', color: E1.note, img: 'cause_corrosion' };
       case 'tentacle': return { glyph: '须', color: E1.note, img: 'cause_tentacle' };
+      case 'elite': return { glyph: '精', color: E1.note, img: 'cause_fish' };
       case 'boss': return { glyph: '兽', color: E1.danger, img: 'cause_boss' };
       default: return { glyph: '沉', color: E1.note };
     }
