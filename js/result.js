@@ -4,7 +4,7 @@ import { Career } from './career.js';
 import { CONFIG } from './config.js';
 import { RETIRED_WEAPONS } from './codexdata.js';
 import { theme, themeRadius } from './theme.js';
-import { MOTION } from './ui.js';
+import { MOTION, E1, drawPanel, drawCard, drawButton, drawTag, drawBar, drawDivider } from './ui.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
@@ -151,9 +151,9 @@ export class Result {
     // 短屏（h < 430）压缩布局：《发售路线图》§4 机型适配（逻辑分辨率固定、按机型降档）
     // 按钮改为自底部锚定，保证 360 高度下主操作与分享入口都不出界。
     const compact = h < 430;
-    const bw = compact ? 140 : 152, bh = compact ? 32 : 40, gap = compact ? 12 : 16;
+    const bw = compact ? 132 : (w < 360 ? 140 : 152), bh = compact ? 36 : 44, gap = compact ? 12 : (w < 360 ? 12 : 16);
     const x0 = (w - (bw * 2 + gap)) / 2;
-    const adH = compact ? 22 : 30;
+    const adH = compact ? 26 : 34;
     const adW = compact ? 150 : 176;
     const adGap = compact ? 10 : 12;
     // 广告未配置 / 已翻倍：整块不建按钮，避免灰按钮和“广告未配置”占用视线
@@ -416,43 +416,11 @@ export class Result {
     // 战斗层压暗：结算页文字正后方不再透出船体/鱼群。
     // 深色主题再加一层中央阅读带，主体元素落到 95% 遮盖；浅色主题本身已接近实底。
     ctx.globalAlpha = appear;
-    ctx.fillStyle = T.scrim;
+    ctx.fillStyle = E1.darkA(0.93);
     ctx.fillRect(0, 0, w, h);
-    if (T.dark) {
-      const veil = ctx.createLinearGradient(0, h * 0.12, 0, h * 0.88);
-      veil.addColorStop(0, 'rgba(3,9,9,0)');
-      veil.addColorStop(0.2, 'rgba(3,9,9,0.5)');
-      veil.addColorStop(0.8, 'rgba(3,9,9,0.5)');
-      veil.addColorStop(1, 'rgba(3,9,9,0)');
-      ctx.fillStyle = veil;
-      ctx.fillRect(0, 0, w, h);
-    }
-
-    // 氛围：胜利是港口暖光 + 金色放射，失败是冷暗下沉（《发售路线图》§1 光向统一）
-    ctx.save();
-    const glow = ctx.createRadialGradient(w / 2, h * 0.18, 10, w / 2, h * 0.18, h * 0.9);
-    if (s.win) {
-      glow.addColorStop(0, T.accentA(0.20));
-      glow.addColorStop(1, T.accentA(0));
-    } else {
-      glow.addColorStop(0, 'rgba(120,40,36,0.16)');
-      glow.addColorStop(1, 'rgba(0,0,0,0)');
-    }
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, w, h);
-    if (s.win) {
-      ctx.globalAlpha = appear * 0.16;
-      ctx.strokeStyle = T.hi;
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2 + t * 0.05;
-        ctx.beginPath();
-        ctx.moveTo(w / 2 + Math.cos(a) * 54, h * 0.18 + Math.sin(a) * 54);
-        ctx.lineTo(w / 2 + Math.cos(a) * (h * 0.8), h * 0.18 + Math.sin(a) * (h * 0.8));
-        ctx.stroke();
-      }
-    }
-    ctx.restore();
+    // E1：单一扁平层级，不做放射光/渐变面；胜败只靠标题与一枚铜绿/危险色细边区分
+    ctx.fillStyle = s.win ? E1.accentA(0.55) : E1.dangerA(0.55);
+    ctx.fillRect(w / 2 - 28, h * 0.5 - (compact ? 128 : 140), 56, 2);
 
     // 结算叙事：页面上缘的「航海记」题记，绑定本局海图与死因。
     // 独立于中部的复盘行 / 死因卡，避免两套文案互相覆盖。
@@ -493,13 +461,9 @@ export class Result {
       const cardY = 84;
       ctx.save();
       ctx.globalAlpha = appear * 0.92;
-      ctx.fillStyle = T.dark ? 'rgba(6,18,22,0.8)' : 'rgba(10,34,38,0.66)';
-      this._round(ctx, cardX, cardY, cardW, cardH, 9);
-      ctx.fill();
-      ctx.strokeStyle = T.accentA(0.3);
-      ctx.lineWidth = 1;
-      this._round(ctx, cardX + 0.5, cardY + 0.5, cardW - 1, cardH - 1, 9);
-      ctx.stroke();
+      drawCard(ctx, cardX, cardY, cardW, cardH, { active: true });
+      ctx.fillStyle = E1.accent;
+      ctx.fillRect(cardX + 1, cardY + 7, 2, cardH - 14);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.globalAlpha = appear;
@@ -534,14 +498,14 @@ export class Result {
     // 标题
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = s.win ? T.ink : '#b4655a';
+    ctx.fillStyle = s.win ? E1.bright : E1.danger;
     ctx.font = `bold 34px ${T.font}`;
     const pvpTitle = s.online
       ? (s.win ? '对 局 胜 利' : (s.pvp ? '对 局 失 利' : '团 队 沉 没'))
       : s.pvp && (s.pvp.winner === 0 ? 'P1 胜 利' : s.pvp.winner === 1 ? 'P2 胜 利' : '同 归 于 尽');
     _snapText(ctx, pvpTitle || (s.win ? '撤 离 成 功' : (s.players ? '双 船 沉 没' : '船 沉 了')), w / 2, h * 0.5 - (compact ? 106 : 116));
 
-    ctx.fillStyle = 'rgba(170,196,202,0.72)';
+    ctx.fillStyle = E1.note;
     ctx.font = `13px ${T.font}`;
     const subLine = s.online
       ? (s.win ? '联机对局结束 · 带回本次战果' : '联机对局结束 · 下一次会更稳')
@@ -553,7 +517,7 @@ export class Result {
     // 评分（滚动计数）
     const scoreText = `${Math.round(this.shownScore)}`;
     const scoreY = h * 0.5 - (compact ? 42 : 54);
-    ctx.fillStyle = T.ink;
+    ctx.fillStyle = E1.bright;
     ctx.font = `bold 34px ${T.font}`;
     _snapText(ctx, scoreText, w / 2, scoreY);
 
@@ -561,16 +525,7 @@ export class Result {
     if (this.newBest) {
       const sw = ctx.measureText(scoreText).width;
       const bx = w / 2 + sw / 2 + 10, by = scoreY - 10;
-      ctx.fillStyle = T.accentA(0.16);
-      this._round(ctx, bx, by, 46, 18, 5);
-      ctx.fill();
-      ctx.strokeStyle = T.accentA(0.7);
-      ctx.lineWidth = 1;
-      this._round(ctx, bx, by, 46, 18, 5);
-      ctx.stroke();
-      ctx.fillStyle = T.accent;
-      ctx.font = `bold 10px ${T.font}`;
-      _snapText(ctx, '新纪录', bx + 23, by + 10);
+      drawTag(ctx, '新纪录', bx, by - 1, { size: 10, tone: 'accent' });
     }
     // 航海评级：独立一行放在分数正下方，不再跨区压住右上数字
     if (this.gradeK > 0 && !s.pvp) {
@@ -592,11 +547,11 @@ export class Result {
       const sc = 0.7 + this.gradeK * 0.3;
       ctx.translate(bx + badge / 2, by);
       ctx.scale(sc, sc);
-      ctx.strokeStyle = this.grade === 'S' ? T.accentA(0.75) : this.grade === 'A' ? T.success : T.lineA(0.5);
-      ctx.lineWidth = 1.2;
-      this._round(ctx, -badge / 2, -badge / 2, badge, badge, 6);
+      ctx.strokeStyle = this.grade === 'S' ? E1.paperA(0.85) : this.grade === 'A' ? E1.accentA(0.7) : E1.line;
+      ctx.lineWidth = 1;
+      this._round(ctx, -badge / 2, -badge / 2, badge, badge, 2);
       ctx.stroke();
-      ctx.fillStyle = this.grade === 'S' ? T.accent : this.grade === 'A' ? T.success : T.inkSoft;
+      ctx.fillStyle = this.grade === 'S' ? E1.paper : this.grade === 'A' ? E1.accentHi : E1.inkSoft;
       ctx.font = `bold 13px ${T.font}`;
       ctx.textAlign = 'center';
       _snapText(ctx, this.grade, 0, 1);
@@ -739,17 +694,17 @@ export class Result {
         for (const id of owned) {
           const lv = wv[id];
           const gold = lv >= 5;
-          ctx.fillStyle = T.row;
-          this._round(ctx, cx, cy, cw2, 26, 6);
+          ctx.fillStyle = E1.bg2;
+          this._round(ctx, cx, cy, cw2, 26, 2);
           ctx.fill();
-          ctx.strokeStyle = gold ? T.accentA(0.85) : T.lineA(0.4);
-          ctx.lineWidth = gold ? 1.2 : 1;
-          this._round(ctx, cx, cy, cw2, 26, 6);
+          ctx.strokeStyle = gold ? E1.paperA(0.8) : E1.line;
+          ctx.lineWidth = 1;
+          this._round(ctx, cx, cy, cw2, 26, 2);
           ctx.stroke();
           const img = this.images && this.images.get(id);
           if (img) {
             const sz = compact ? 16 : 18;
-            const sprite = _tintIcon(img, sz, sz, '#c2d0c9');
+            const sprite = _tintIcon(img, sz, sz, E1.inkSoft);
             if (sprite) {
               ctx.save();
               ctx.globalAlpha = 0.8;
@@ -790,7 +745,7 @@ export class Result {
         ? ` · 图鉴 +${this.codexNew}`
         : ` · 图鉴解锁 +${this.codexNew}${codexNames.length ? `（${codexNames.slice(0, 2).join(' / ')}${codexNames.length > 2 ? ` 等${codexNames.length}项` : ''}）` : ''}`)
       : '';
-    ctx.fillStyle = s.relics > 0 ? '#7fb39e' : T.dim;
+    ctx.fillStyle = s.relics > 0 ? E1.accentHi : E1.note;
     ctx.font = `12px ${T.font}`;
     // 今日目标：有可领取时占用遗物行（整行可点），否则并进遗物行做轻量进度展示
     const dly = s.daily;
@@ -850,48 +805,13 @@ export class Result {
         _snapText(ctx, b.label, b.x + b.w / 2, b.y + b.h / 2 + 1);
         continue;
       }
-      if (b.ad) {
-        ctx.fillStyle = T.accentA(0.16);
-      } else if (disabled) {
-        ctx.fillStyle = T.row;
-      } else if (b.primary) {
-        // 主行动实心：整屏最该点的按钮
-        ctx.fillStyle = T.primary;
-      } else if (b.secondary) {
-        // 次主行动描边，不与主行动争填充
-        ctx.fillStyle = 'rgba(8,24,24,0.45)';
-      } else {
-        ctx.fillStyle = T.row;
-      }
-      this._round(ctx, b.x, b.y, b.w, b.h, 9);
-      ctx.fill();
-      if (b.ad) {
-        ctx.strokeStyle = T.accentA(0.75);
-        ctx.lineWidth = 1.2;
-      } else if (disabled) {
-        ctx.strokeStyle = T.lineA(0.3);
-        ctx.lineWidth = 1;
-      } else if (b.primary) {
-        ctx.strokeStyle = T.accentA(0.9);
-        ctx.lineWidth = 1.6;
-      } else if (b.secondary) {
-        ctx.strokeStyle = T.accentA(0.58);
-        ctx.lineWidth = 1.4;
-      } else {
-        ctx.strokeStyle = T.lineA(0.45);
-        ctx.lineWidth = 1;
-      }
-      this._round(ctx, b.x, b.y, b.w, b.h, 9);
-      ctx.stroke();
-      if (b.ad) {
-        ctx.fillStyle = T.hi;
-        ctx.font = `bold 12px ${T.font}`;
-        _snapText(ctx, b.label, b.x + b.w / 2, b.y + b.h / 2);
-      } else {
-        ctx.fillStyle = disabled ? T.faint : b.primary ? T.primaryInk : b.secondary ? T.ink : T.btnInk;
-        ctx.font = b.mini ? `bold 12px ${T.font}` : `bold 15px ${T.font}`;
-        _snapText(ctx, b.label, b.x + b.w / 2, b.y + b.h / 2 + 1);
-      }
+      const style = disabled ? 'disabled' : b.ad ? 'ad' : b.primary ? 'primary' : b.secondary ? 'secondary' : 'ghost';
+      drawButton(ctx, b, b.label, {
+        style,
+        size: b.mini ? 12 : (compact ? 14 : 15),
+        font: T.font,
+        disabled,
+      });
     }
 
     // 失败复盘：按死因给一句具体建议（河豚/灯鮟鱇/母巢召唤物各有独立文案）
@@ -900,13 +820,13 @@ export class Result {
     // 种子行只在没有底部分享/录屏按钮时显示，避免与其重叠
     const hasMini = this.buttons.some((b) => b.mini);
     if (!compact && !hasMini) {
-      ctx.fillStyle = 'rgba(140,170,178,0.42)';
+      ctx.fillStyle = E1.dim;
       ctx.font = `11px ${T.font}`;
       _snapText(ctx, `种子 ${s.seed} · 遗物回港后可在船坞钉进龙骨`, w / 2, h - 14);
     }
     // 品牌角标：底部分享按钮占位时种子行会隐藏，名字单独留在左下角
     ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(140,170,178,0.34)';
+    ctx.fillStyle = E1.dim;
     ctx.font = `10px ${T.font}`;
     _snapText(ctx, '怒潮孤帆', 14, h - 12);
     ctx.restore();
@@ -917,18 +837,18 @@ export class Result {
   _causeMeta(key) {
     // 死因不再一因一色：统一压成低饱和玫瑰木，只保留 BOSS 一档危险色（美术宪法 §1）
     switch (key) {
-      case 'shark': return { glyph: '鲨', color: '#a98c82', img: 'cause_shark' };
-      case 'puffer': return { glyph: '豚', color: '#a98c82', img: 'cause_puffer' };
-      case 'angler': return { glyph: '鮟', color: '#a98c82', img: 'cause_angler' };
-      case 'summon': return { glyph: '巢', color: '#a98c82', img: 'cause_summon' };
-      case 'fish': return { glyph: '群', color: '#a98c82', img: 'cause_fish' };
-      case 'cannon': return { glyph: '炮', color: '#a98c82', img: 'cause_cannon' };
-      case 'storm': return { glyph: '风', color: '#a98c82', img: 'cause_storm' };
-      case 'surge': return { glyph: '涌', color: '#a98c82', img: 'cause_surge' };
-      case 'corrosion': return { glyph: '蚀', color: '#a98c82', img: 'cause_corrosion' };
-      case 'tentacle': return { glyph: '须', color: '#a98c82', img: 'cause_tentacle' };
-      case 'boss': return { glyph: '兽', color: '#b4655a', img: 'cause_boss' };
-      default: return { glyph: '沉', color: '#a98c82' };
+      case 'shark': return { glyph: '鲨', color: E1.note, img: 'cause_shark' };
+      case 'puffer': return { glyph: '豚', color: E1.note, img: 'cause_puffer' };
+      case 'angler': return { glyph: '鮟', color: E1.note, img: 'cause_angler' };
+      case 'summon': return { glyph: '巢', color: E1.note, img: 'cause_summon' };
+      case 'fish': return { glyph: '群', color: E1.note, img: 'cause_fish' };
+      case 'cannon': return { glyph: '炮', color: E1.note, img: 'cause_cannon' };
+      case 'storm': return { glyph: '风', color: E1.note, img: 'cause_storm' };
+      case 'surge': return { glyph: '涌', color: E1.note, img: 'cause_surge' };
+      case 'corrosion': return { glyph: '蚀', color: E1.note, img: 'cause_corrosion' };
+      case 'tentacle': return { glyph: '须', color: E1.note, img: 'cause_tentacle' };
+      case 'boss': return { glyph: '兽', color: E1.danger, img: 'cause_boss' };
+      default: return { glyph: '沉', color: E1.note };
     }
   }
 
@@ -949,33 +869,21 @@ export class Result {
     const y = compact ? 6 : 44; // 避开手机顶部安全区/刘海，同时不与标题区重叠
     ctx.save();
     // 底板 + 死因色描边
-    ctx.fillStyle = 'rgba(9,19,25,0.9)';
-    this._round(ctx, x, y, cw, ch, 10);
-    ctx.fill();
-    ctx.globalAlpha = 0.55;
-    ctx.strokeStyle = meta.color;
-    ctx.lineWidth = 1.2;
-    this._round(ctx, x, y, cw, ch, 10);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    // 左侧色条
+    drawCard(ctx, x, y, cw, ch, { active: s.causeKey === 'boss' });
     ctx.fillStyle = meta.color;
-    this._round(ctx, x, y + 12, 3, ch - 24, 1.5);
-    ctx.fill();
-    // 死因图腾：56px 源图按 28px（1/2）绘制
+    ctx.fillRect(x + 1, y + 10, 3, ch - 20);
+    // 死因图腾：单色剪影
     const ix = x + 14, iy = y + 12, is = 28;
-    ctx.fillStyle = 'rgba(255,255,255,0.055)';
-    this._round(ctx, ix, iy, is, is, 8);
+    ctx.fillStyle = E1.bg2;
+    this._round(ctx, ix, iy, is, is, 2);
     ctx.fill();
-    ctx.globalAlpha = 0.7;
-    ctx.strokeStyle = meta.color;
+    ctx.strokeStyle = E1.line;
     ctx.lineWidth = 1;
-    this._round(ctx, ix, iy, is, is, 8);
+    this._round(ctx, ix, iy, is, is, 2);
     ctx.stroke();
-    ctx.globalAlpha = 1;
     const causeImg = meta.img && this.images && this.images.get(meta.img);
     if (causeImg) {
-      const sprite = _tintIcon(causeImg, is, is, '#c2d0c9');
+      const sprite = _tintIcon(causeImg, is, is, E1.inkSoft);
       ctx.save();
       this._round(ctx, ix, iy, is, is, 8);
       ctx.clip();
@@ -992,13 +900,13 @@ export class Result {
     }
     // 文案：沉船原因 / 具体死因 / 建议
     ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(185,201,194,0.86)';
+    ctx.fillStyle = E1.note;
     ctx.font = `10px ${T.font}`;
     _snapText(ctx, '沉 船 原 因', x + 60, y + 16);
-    ctx.fillStyle = '#d8c7a4';
+    ctx.fillStyle = E1.paper;
     ctx.font = `bold 14px ${T.font}`;
     _snapText(ctx, s.cause || '船体耗尽', x + 60, y + 33);
-    ctx.fillStyle = 'rgba(201,216,209,0.84)';
+    ctx.fillStyle = E1.inkSoft;
     ctx.font = `11px ${T.font}`;
     _snapText(ctx, this._clipText(ctx, s.tip, cw - 76), x + 60, y + 49);
     ctx.restore();

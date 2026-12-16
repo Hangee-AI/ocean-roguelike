@@ -1,0 +1,158 @@
+{
+  "320x568": {
+    "start": {
+      "before": "menu",
+      "after": "game",
+      "clicks": 1,
+      "hits": true
+    },
+    "ship": {
+      "chip_h": 44,
+      "opened": true,
+      "focus": 1,
+      "selectedShip": 1,
+      "closed": true,
+      "use_h": 44
+    },
+    "modes": {
+      "opened": true,
+      "row_h": 60,
+      "selectedMode": 1
+    },
+    "settings": {
+      "opened": true,
+      "textScaleAfterClick": 1.15,
+      "colorblindAfterClick": true,
+      "row_h": 45
+    },
+    "levelup": {
+      "required": 2,
+      "card_h": 118,
+      "mid": {
+        "active": true,
+        "left": 1,
+        "picked": 1
+      },
+      "end": {
+        "active": false,
+        "left": 0,
+        "picked": 2
+      }
+    },
+    "result": {
+      "again_h": 44,
+      "restarted": {
+        "scene": "game",
+        "finished": false
+      },
+      "menu_h": 44,
+      "back": "menu"
+    },
+    "errors": [],
+    "http": []
+  },
+  "390x844": {
+    "start": {
+      "before": "menu",
+      "after": "game",
+      "clicks": 1,
+      "hits": true
+    },
+    "ship": {
+      "chip_h": 44,
+      "opened": true,
+      "focus": 1,
+      "selectedShip": 1,
+      "closed": true,
+      "use_h": 44
+    },
+    "modes": {
+      "opened": true,
+      "row_h": 60,
+      "selectedMode": 1
+    },
+    "settings": {
+      "opened": true,
+      "textScaleAfterClick": 1.15,
+      "colorblindAfterClick": true,
+      "row_h": 56
+    },
+    "levelup": {
+      "required": 2,
+      "card_h": 132,
+      "mid": {
+        "active": true,
+        "left": 1,
+        "picked": 1
+      },
+      "end": {
+        "active": false,
+        "left": 0,
+        "picked": 2
+      }
+    },
+    "result": {
+      "again_h": 44,
+      "restarted": {
+        "scene": "game",
+        "finished": false
+      },
+      "menu_h": 44,
+      "back": "menu"
+    },
+    "errors": [],
+    "http": []
+  },
+  "1280x720": {
+    "start": {
+      "before": "menu",
+      "after": "game",
+      "clicks": 1,
+      "hits": true
+    },
+    "ship": {
+      "chip_h": 44,
+      "opened": true,
+      "focus": 1,
+      "selectedShip": 1,
+      "closed": true,
+      "use_h": 44
+    },
+    "modes": {
+      "opened": true,
+      "row_h": 46,
+      "selectedMode": 1
+    },
+    "settings": {
+      "opened": true,
+      "textScaleAfterClick": 1.15,
+      "colorblindAfterClick": true,
+      "row_h": 44
+    },
+    "levelup": {
+      "required": 2,
+      "card_h": 212,
+      "mid": {
+        "active": true,
+        "left": 1,
+        "picked": 1
+      },
+      "end": {
+        "active": false,
+        "left": 0,
+        "picked": 2
+      }
+    },
+    "result": {
+      "again_h": 44,
+      "restarted": {
+        "scene": "game",
+        "finished": false
+      },
+      "menu_h": 44,
+      "back": "menu"
+    },
+    "errors": [],
+    "http": []
+  }
+}

@@ -37,8 +37,8 @@ export const ACTION = {
     autoFullTime: 2.2,     // B 方案自动充能到满所需秒数（满格沿船头自动发射；转向即瞄准）
   },
   ui: {
-    dashColor: '#8fe8ff',
-    chargeColor: '#ffd98e',
-    fullColor: '#ffe9b0',
+    dashColor: '#8fc4b0',
+    chargeColor: '#d8c7a4',
+    fullColor: '#d8c7a4',
   },
 };

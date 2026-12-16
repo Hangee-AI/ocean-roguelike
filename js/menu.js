@@ -8,6 +8,7 @@ import { Career } from './career.js';
 import { MenuBackdrop } from './menubg.js';
 import { readStored } from './storage.js';
 import { theme, themeRadius, cycleTheme, THEMES, getThemeId } from './theme.js';
+import { E1, drawPanel, drawCard, drawButton, drawTag, drawBar, drawDivider, hitBox } from './ui.js';
 import { LEGAL_DOCS, LEGAL_VERSION } from './legal.js';
 import { Archive } from './archive.js';
 import { WorldSave } from './worldsave.js';
@@ -51,12 +52,12 @@ function _thumbSize(max, src) {
 const LIGHT = { x: -0.74, y: -0.67 };
 // 去掉纯白与金黄色：青白降饱和成灰绿，层级只靠明度，不靠字号（美术宪法 §1）
 const INK = {
-  hero: '#e2ece7', title: '#c9d8d1', body: '#b9c9c2',
-  soft: '#93a79e', dim: '#73857e', faint: '#5a6a63',
-  brass: '#9a8968', brassDim: '#6b604b',
+  hero: '#e2ece7', title: '#c9d8d1', body: E1.inkSoft,
+  soft: '#a0b2aa', dim: '#73857e', faint: '#5c6d66',
+  brass: '#b9a37c', brassDim: '#7a6a4e',
 };
 // 图标单色材质：所有彩色小画统一浸成这一档灰绿（§5）
-const ICON_INK = '#c2d0c9';
+const ICON_INK = E1.inkSoft;
 
 // 船型查看层：1→3 阶与局内船体成长共用 config.ship.growth（名称/构件单一来源）
 const SHIP_GROWTH = CONFIG.ship.growth;
@@ -267,7 +268,7 @@ export class Menu {
 
   // 轮播在「剧情 · 海图」与独立模式之间循环；未选独立模式时主按钮回海图。
   _storyModeItem() {
-    return { id: 'story', name: '剧情 · 海图', desc: '大世界选区域 · 点此换模式', difficulty: '标准', cover: 'coverStory' };
+    return { id: 'solo', name: '单人清图', desc: '3 分钟一潮 · 一键起锚', difficulty: '标准', cover: 'coverStory' };
   }
 
   _modeItem() {
@@ -312,24 +313,24 @@ export class Menu {
 
   _layoutPortrait(w, h) {
     const compact = h < 700;
-    const m = Math.max(20, Math.min(30, w * 0.06));
-    const titleSize = Math.max(36, Math.min(52, w * 0.125));
-    const titleY = Math.max(96, Math.min(170, h * 0.17));
+    const m = Math.max(16, Math.min(28, w * 0.055));
+    const titleSize = compact ? Math.max(30, Math.min(42, w * 0.115)) : Math.max(36, Math.min(46, w * 0.12));
+    const titleY = compact ? Math.max(58, Math.min(98, h * 0.14)) : Math.max(96, Math.min(158, h * 0.17));
     this._titlePos = { x: m, y: titleY, size: titleSize, compact };
 
-    // 底部控制台：先按内容算出高度，再贴底
-    const side = Math.max(12, m - 8);
+    // 底部控制台：先按内容算出高度，再贴底；重要操作行统一 ≥44px
+    const side = Math.max(12, m - 6);
     const pw = w - side * 2;
-    const pad = compact ? 14 : 18;
-    const top = compact ? 34 : 42;
-    const primaryH = compact ? 60 : 76;
-    const rowH = compact ? 36 : 46;
-    const utilH = compact ? 26 : 32;
-    const gapA = compact ? 8 : 12;
-    const gapB = compact ? 8 : 12;
-    const gapC = compact ? 10 : 14;
-    const ph = Math.min(h - 58, top + primaryH + gapA + rowH + gapB + rowH * 3 + gapC + utilH + pad);
-    const py = h - Math.max(24, h * 0.042) - ph;
+    const pad = compact ? 12 : 16;
+    const top = compact ? 26 : 36;
+    const primaryH = compact ? 58 : 72;
+    const rowH = compact ? 44 : 46;
+    const utilH = compact ? 36 : 38;
+    const gapA = compact ? 6 : 10;
+    const gapB = compact ? 8 : 10;
+    const gapC = compact ? 8 : 12;
+    const ph = Math.min(h - 40, top + primaryH + gapA + rowH + gapB + rowH * 3 + gapC + utilH + pad);
+    const py = h - Math.max(22, h * 0.038) - ph;
     this._deck = { x: side, y: py, w: pw, h: ph, pad, compact };
     const ix = side + pad, iw = pw - pad * 2;
     let y = py + top;
@@ -347,12 +348,12 @@ export class Menu {
     });
     const utilY = py + ph - pad - utilH;
     const uw = iw / 4;
-    [['daily', '今日目标'], ['today', '个人最佳'], ['help', '航行须知'], ['settings', '设置']].forEach((u, i) => {
+    [['daily', '今日'], ['today', '最佳'], ['help', '须知'], ['settings', '设置']].forEach((u, i) => {
       this.buttons.push({ id: u[0], kind: 'util', label: u[1], x: ix + i * uw, y: utilY, w: uw, h: utilH, enabled: true });
     });
 
-    const chipY = titleY + (compact ? 72 : 84);
-    const chipH = compact ? 38 : 46;
+    const chipY = titleY + (compact ? 46 : 70);
+    const chipH = 44;
     const cw = (w - m * 2 - 10) / 2;
     // 模式轮播只保留不依赖海图的模式；单人剧情走下方「海图 · 大世界」。
     this._chips = [
@@ -372,8 +373,8 @@ export class Menu {
     // 低频入口（今日/最佳/须知/设置）缩到右上角一行注释，中间的海面全部留白给背景船。
     const barW = Math.min(Math.max(compact ? 330 : 356, w * 0.32), 430);
     const pad = compact ? 12 : 16;
-    const chipH = compact ? 34 : 40;
-    const primaryH = compact ? 50 : 60;
+    const chipH = 44;
+    const primaryH = compact ? 52 : 60;
     const linkH = compact ? 24 : 28;
     const gap1 = compact ? 7 : 10;
     const gap2 = compact ? 6 : 8;
@@ -417,19 +418,36 @@ export class Menu {
     if (this._portrait) {
       const p = { x: 12, y: 12, w: w - 24, h: h - 24 };
       const pad = 20;
-      // 短屏（320×568 / 360×640）：10 条改造必须一屏放下，压缩页眉与行距而不是裁掉末尾
       const short = h < 700;
-      const headH = short ? 112 : 142;
-      const top = p.y + headH, bottom = p.y + p.h - (short ? 20 : 40);
-      const gap = short ? 4 : 8;
-      const rowH = Math.max(short ? 34 : 42, Math.min(60, Math.floor((bottom - top - (ids.length - 1) * gap) / ids.length)));
+      const headH = short ? 96 : 142;
+      const top = p.y + headH, bottom = p.y + p.h - (short ? 12 : 40);
       this._yardPanel = p;
       this._yardRail = 0;
+      this._yardClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
+      if (short) {
+        // 320×568：11 条改造改 2 列，保证行高 ≥44（可点）且不裁掉末尾
+        const cols = 2, gapX = 8, gapY = 6;
+        const rows = Math.ceil(ids.length / cols);
+        const cw = (p.w - pad * 2 - gapX) / cols;
+        const rowH = Math.max(44, Math.min(76, Math.floor((bottom - top - gapY * (rows - 1)) / rows)));
+        this._yardCols = cols;
+        this._yardCompact = true;
+        this._yardRows = ids.map((id, i) => ({
+          id,
+          x: p.x + pad + (i % cols) * (cw + gapX),
+          y: top + Math.floor(i / cols) * (rowH + gapY),
+          w: cw, h: rowH,
+        }));
+        return;
+      }
+      this._yardCols = 1;
+      const gap = 8;
+      const rowH = Math.max(44, Math.min(60, Math.floor((bottom - top - (ids.length - 1) * gap) / ids.length)));
       this._yardCompact = rowH < 50;
       this._yardRows = ids.map((id, i) => ({ id, x: p.x + pad, y: top + i * (rowH + gap), w: p.w - pad * 2, h: rowH }));
-      this._yardClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
       return;
     }
+    this._yardCols = 2;
     const compact = h < 560;
     const pw = Math.min(compact ? 760 : 1000, w - 64);
     const phh = Math.min(compact ? 330 : 620, h - 56);
@@ -470,8 +488,8 @@ export class Menu {
     const compact = this._portrait ? ph < 430 : ph < 330;
     const pad = this._portrait ? 20 : 30;
     const bw = this._portrait ? Math.min(240, p.w - pad * 2) : 220;
-    const bh = compact ? 34 : 40;
-    const padB = compact ? 16 : pad;
+    const bh = 44;
+    const padB = compact ? 12 : pad;
     this._dailyClaim = { x: p.x + p.w - pad - bw, y: p.y + p.h - padB - bh, w: bw, h: bh };
   }
 
@@ -692,7 +710,7 @@ export class Menu {
   }
   _lobbyTap(x, y) {
     const r = this._lobbyRects();
-    const hit = (b) => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+    const hit = (b) => hitBox(b, x, y, 0, 44);
     if (hit(r.close)) { this._closeLobby(); return null; }
     const net = this.net;
     // 房间页：开始 / 进入对局 / 离开（先于模式切换，避免点到房间页上看不见的开关）
@@ -763,20 +781,18 @@ export class Menu {
     if (this.showLobby) return this._lobbyTap(x, y);
     if (this.showDaily) {
       const cb = this._dailyClaim;
-      if (cb && x >= cb.x && x <= cb.x + cb.w && y >= cb.y && y <= cb.y + cb.h) {
+      if (hitBox(cb, x, y, 0, 44)) {
         this._claimDaily();
         return null;
       }
-      const c = this._dailyClose;
-      const inClose = c && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h;
+      const inClose = hitBox(this._dailyClose, x, y, 0, 44);
       const p = this._dailyPanel;
       const inPanel = p && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
       if (inClose || !inPanel) { this.showDaily = false; this.dailyMsg = ''; }
       return null;
     }
     if (this.showBoard) {
-      const c = this._boardClose;
-      const inClose = x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h;
+      const inClose = hitBox(this._boardClose, x, y, 0, 44);
       const p = this._boardPanel;
       const inPanel = x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
       if (inClose || !inPanel) this.showBoard = false;
@@ -784,7 +800,7 @@ export class Menu {
     }
     if (this.showShipyard) {
       for (const r of this._yardRows) {
-        if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
+        if (hitBox(r, x, y, 0, 44)) {
           // 武器解锁节点满级后，点击改为"出海携带/卸下"，不再提示"已满级"
           if (this.meta.isMax(r.id) && r.id.endsWith('Unlock')) {
             const wid = r.id.replace('Unlock', '');
@@ -803,8 +819,7 @@ export class Menu {
           return null;
         }
       }
-      const c = this._yardClose;
-      const inClose = x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h;
+      const inClose = hitBox(this._yardClose, x, y, 0, 44);
       const p = this._yardPanel;
       const inPanel = x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
       if (inClose || !inPanel) this.showShipyard = false;
@@ -815,12 +830,12 @@ export class Menu {
       return null;
     }
     for (const b of this.buttons) {
-      // 触摸端容差：备注行/圆角边缘常被误点，向四周放宽 5px
-      if (x >= b.x - 5 && x <= b.x + b.w + 5 && y >= b.y - 5 && y <= b.y + b.h + 5) {
+      // 触摸端容差：备注行/圆角边缘常被误点，向四周放宽 5px；重要按钮命中区 ≥44
+      if (hitBox(b, x, y, 5, 44)) {
         this._tapFeedback(b.id);
         if (b.id === 'help') { this.showHelp = true; return null; }
         // 未选独立模式时，主行动指向唯一剧情入口（海图 · 大世界）。
-        if (b.id === 'start') { this._normalizeMode(); return this.selectedMode < 0 ? 'world' : 'start'; }
+        if (b.id === 'start') { this._normalizeMode(); return 'start'; }
         if (b.id === 'world') return 'world';
         if (b.id === 'lobby') { this._openLobby(); return null; }
         if (b.id === 'codex') {
@@ -838,7 +853,7 @@ export class Menu {
     }
     // 点击左侧 chips：切换模式 / 打开船型查看层
     for (const c of this._chips) {
-      if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
+      if (hitBox(c, x, y, 2, 44)) {
         this._tapFeedback(c.id);
         if (c.id === 'mode') {
           this._normalizeMode();
@@ -866,8 +881,8 @@ export class Menu {
     ctx.save();
     ctx.translate(sa.left, sa.top);
     this._renderTitle(ctx);
-    this._renderChips(ctx);
     this._renderDeck(ctx);
+    this._renderChips(ctx);
     this._renderButtons(ctx);
     this._renderFooter(ctx, seed);
 
@@ -889,7 +904,7 @@ export class Menu {
     const w = this.w, h = this.h;
     const groups = [
       { label: '体感反馈', keys: ['vibrate', 'music', 'sfx'] },
-      { label: '视觉显示', keys: ['colorblind', 'text', 'theme'] },
+      { label: '视觉显示', keys: ['colorblind', 'text'] },
       { label: '关于', keys: ['legal', 'guide'] },
     ];
     const portrait = this._portrait;
@@ -899,13 +914,14 @@ export class Menu {
       const pad = 22;
       // 短屏收紧页眉/行距，保证“关于”与隐私政策行不被完成按钮压住
       const short = h < 700;
-      const headH = short ? 110 : 150;
-      const doneH = short ? 44 : 48;
+      const headH = short ? 100 : 142;
+      const doneH = 44;
       const doneTop = p.y + p.h - doneH - (short ? 8 : 12);
-      const labelH = short ? 20 : 24;
-      const space = doneTop - (p.y + headH) - (short ? 44 : 16);
-      const rowH = Math.max(short ? 28 : 38, Math.min(56, Math.floor((space - 3 * labelH - (short ? 24 : 40)) / 8)));
-      const gap = short ? 12 : 20;
+      const labelH = short ? 16 : 22;
+      const space = doneTop - (p.y + headH) - (short ? 12 : 16);
+      const rowCount = groups.reduce((n, g) => n + g.keys.length, 0);
+      const gap = short ? 8 : 16;
+      const rowH = Math.max(44, Math.min(56, Math.floor((space - groups.length * labelH - gap * (groups.length - 1)) / rowCount)));
       let y = p.y + headH;
       groups.forEach((g, gi) => {
         labels.push({ label: g.label, y: y + 13, x: p.x + pad, w: p.w - pad * 2 });
@@ -926,12 +942,13 @@ export class Menu {
       const rail = compact ? 214 : 286;
       const pad = compact ? 20 : 34;
       const headH = compact ? 76 : 152;
-      const doneH = compact ? 30 : 44;
+      const doneH = compact ? 40 : 44;
       const doneTop = compact ? p.y + 16 : p.y + p.h - doneH - 20;
       const labelH = compact ? 18 : 24;
       const space = (compact ? p.y + p.h - 16 : doneTop) - (p.y + headH) - 12;
-      let rowH = Math.max(compact ? 22 : 26, Math.min(44, Math.floor((space - 3 * labelH - 30) / 8)));
-      const base = 8 * rowH + 3 * labelH;
+      const rowCount = groups.reduce((n, g) => n + g.keys.length, 0);
+      let rowH = Math.max(compact ? 30 : 44, Math.min(44, Math.floor((space - 3 * labelH - 24) / rowCount)));
+      const base = rowCount * rowH + 3 * labelH;
       const gap = Math.max(4, (space - base) / 3);
       let y = p.y + headH;
       groups.forEach((g, gi) => {
@@ -970,13 +987,14 @@ export class Menu {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = T.ink;
     ctx.font = `bold ${this._portrait ? 30 : (this.h < 560 ? 24 : 34)}px ${T.font}`;
-    _snapText(ctx, '设置', head.x, head.y + (this._portrait ? 52 : (this.h < 560 ? 46 : 54)));
+    const shortPortrait = this._portrait && this.h < 700;
+    _snapText(ctx, '设置', head.x, head.y + (this._portrait ? (shortPortrait ? 44 : 52) : (this.h < 560 ? 46 : 54)));
     ctx.fillStyle = T.dim;
     ctx.font = `12px ${T.font}`;
     const desc = this._portrait
       ? ['舵轮手感、舱灯与字色，拨正即生效。']
       : ['舵轮手感、舱灯与字色', '拨正即生效，记在这条船上。'];
-    if (this._portrait || this.h >= 560) {
+    if ((this._portrait && !shortPortrait) || (!this._portrait && this.h >= 560)) {
       desc.forEach((l, i) => _snapText(ctx, l, head.x, head.y + (this._portrait ? 76 : 80) + i * 17));
     }
     if (!this._portrait && this.h >= 560) {
@@ -988,25 +1006,15 @@ export class Menu {
 
     if (this._settingsRail) {
       const rx = p.x + this._settingsRail;
-      const vg = ctx.createLinearGradient(rx, p.y + 34, rx, p.y + p.h - 34);
-      vg.addColorStop(0, T.lineA(0.02));
-      vg.addColorStop(0.2, T.lineA(0.22));
-      vg.addColorStop(0.8, T.lineA(0.16));
-      vg.addColorStop(1, T.lineA(0.02));
-      ctx.fillStyle = vg;
+      ctx.fillStyle = E1.line;
       ctx.fillRect(rx, p.y + 34, 1, p.h - 68);
 
-      // 左栏底部：深度刻度，给空白一点水压感
+      // 左栏底部：深度刻度（E1 扁平实线）
       if (this.h >= 560) {
         const gx = head.x + 2;
         const gy0 = head.y + 164;
         const gy1 = p.y + p.h - 54;
-        const gg = ctx.createLinearGradient(gx, gy0, gx, gy1);
-        gg.addColorStop(0, T.lineA(0.03));
-        gg.addColorStop(0.25, T.lineA(0.22));
-        gg.addColorStop(0.85, T.lineA(0.16));
-        gg.addColorStop(1, T.lineA(0.02));
-        ctx.fillStyle = gg;
+        ctx.fillStyle = E1.line;
         ctx.fillRect(gx, gy0, 1, gy1 - gy0);
         for (let i = 0; i < 9; i++) {
           const ty = gy0 + (gy1 - gy0) * (i / 8);
@@ -1032,7 +1040,6 @@ export class Menu {
       sfx: s && s.sfx ? '开' : '关',
       colorblind: s && s.colorblind ? '开' : '关',
       text: s ? s.textLabel() : '标准',
-      theme: (THEMES[getThemeId()] || {}).name || '深海衬线',
       legal: '查看',
       guide: '查看',
     };
@@ -1051,29 +1058,25 @@ export class Menu {
       ctx.textAlign = 'left';
       ctx.fillStyle = T.inkSoft;
       ctx.font = `${this._portrait ? 14 : 13}px ${T.font}`;
+      const right = r.x + r.w;
+      const labelMax = right - r.x - (toggle[r.key] ? 86 : 62);
       _snapText(ctx, {
         vibrate: '震动反馈', music: '背景音乐', sfx: '音效',
-        colorblind: '色盲友好配色', text: '文字大小', theme: '界面主题',
+        colorblind: '色盲友好配色', text: '文字大小',
         legal: '隐私政策 / 用户协议', guide: '新手引导 · 重看',
-      }[r.key], r.x, r.y + r.h / 2);
+      }[r.key], r.x, r.y + r.h / 2, Math.max(40, labelMax));
       ctx.textAlign = 'right';
-      const right = r.x + r.w;
       if (toggle[r.key]) {
-        const pillW = 40, pillH = 20;
+        const pillW = 38, pillH = 20;
         const px = right - pillW, py = r.y + r.h / 2 - pillH / 2;
-        // 拨杆只做描边 + 小铜绿点，不再用糖果色发光（美术宪法 §1/§2）
-        ctx.fillStyle = on ? T.accentA(0.12) : (T.dark ? 'rgba(200,214,204,0.04)' : 'rgba(20,90,104,0.07)');
-        this._rrect(ctx, px, py, pillW, pillH, pillH / 2); ctx.fill();
-        ctx.strokeStyle = on ? T.accentA(0.55) : T.lineA(0.25);
-        ctx.lineWidth = 1;
-        this._rrect(ctx, px + 0.5, py + 0.5, pillW - 1, pillH - 1, pillH / 2); ctx.stroke();
-        ctx.fillStyle = on ? T.accent : T.dim;
-        ctx.beginPath();
-        ctx.arc(on ? px + pillW - 9 : px + 9, py + pillH / 2, 4.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = T.dim;
+        this._rrect(ctx, px, py, pillW, pillH, 2); ctx.fillStyle = on ? E1.accentA(0.14) : E1.bg2; ctx.fill();
+        this._rrect(ctx, px + 0.5, py + 0.5, pillW - 1, pillH - 1, 2);
+        ctx.strokeStyle = on ? E1.accentA(0.62) : E1.line; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = on ? E1.accent : E1.dim;
+        ctx.fillRect(on ? px + pillW - 12 : px + 4, py + 5, 8, pillH - 10);
+        ctx.fillStyle = E1.note;
         ctx.font = `11px ${T.font}`;
-        _snapText(ctx, values[r.key], right - pillW - 10, r.y + r.h / 2 + 1);
+        _snapText(ctx, values[r.key], right - pillW - 8, r.y + r.h / 2 + 1);
       } else {
         ctx.fillStyle = r.key === 'legal' ? T.dim : T.hi;
         ctx.font = `${r.key === 'legal' ? 12 : 13}px ${T.font}`;
@@ -1090,7 +1093,7 @@ export class Menu {
     }
 
     this._actionBtn(ctx, this._settingsDone, '完成', 'primary', 13);
-    if (this._portrait) {
+    if (this._portrait && this.h >= 700) {
       const ny = this._settingsDone.y - 34;
       this._rule(ctx, this._settingsDone.x, ny, this._settingsDone.w, 0.14);
       ctx.textAlign = 'left';
@@ -1108,7 +1111,7 @@ export class Menu {
     const close = this._settingsClose;
     const done = this._settingsDone;
     const panel = this._settingsPanel;
-    const hit = (b) => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+    const hit = (b) => hitBox(b, x, y, 0, 44);
     if (hit(close) || hit(done)) {
       this.showSettings = false;
       return null;
@@ -1120,7 +1123,6 @@ export class Menu {
           // 重看新手引导：直接打开图鉴「新手」页；不重置已看状态，避免局内提示再次打扰
           if (r.key === 'guide') { this.showSettings = false; this.showCodex = true; this.codexTab = 4; return null; }
           if (r.key === 'text') s.cycleText();
-          else if (r.key === 'theme') cycleTheme();
           else s.toggle(r.key);
           return null;
         }
@@ -1140,14 +1142,13 @@ export class Menu {
   }
 
   _legalTap(x, y) {
-    const close = this._legalClose;
-    if (close && x >= close.x && x <= close.x + close.w && y >= close.y && y <= close.y + close.h) {
+    if (hitBox(this._legalClose, x, y, 0, 44)) {
       this.showLegal = null;
       return null;
     }
     if (this.showLegal === 'index') {
       for (const b of this._legalButtons) {
-        if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+        if (hitBox(b, x, y, 0, 44)) {
           this._openLegalDoc(b.kind);
           return null;
         }
@@ -1157,7 +1158,7 @@ export class Menu {
       return null;
     }
     for (const b of this._legalNav) {
-      if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+      if (hitBox(b, x, y, 0, 44)) {
         const maxPage = Math.max(0, (this._legalPageCount || 1) - 1);
         this.legalPage = b.dir < 0
           ? Math.max(0, this.legalPage - 1)
@@ -1419,46 +1420,14 @@ export class Menu {
     return lines;
   }
 
-  // ── 材质：舷窗玻璃（深色 A 主题）/ 浅色主题沿用原玻璃卡 ──
+  // E1 面板：统一扁平材质（实底 + 1px 暗边 + 偏移 3px 暗底），不再使用舷窗/渐变贴图
   _panel(ctx, x, y, w, h, r = 18) {
     const T = theme();
-    if (T.dark) { this._portholePanel(ctx, x, y, w, h, r); return; }
-    ctx.save();
-    const g = ctx.createLinearGradient(0, y, 0, y + h);
-    g.addColorStop(0, 'rgba(255,255,255,0.96)');
-    g.addColorStop(1, 'rgba(243,250,251,0.96)');
-    ctx.fillStyle = g;
-    this._rrect(ctx, x, y, w, h, r);
-    ctx.fill();
-
-    ctx.save();
-    this._rrect(ctx, x, y, w, h, r);
-    ctx.clip();
-    const tg = ctx.createLinearGradient(0, y, 0, y + Math.min(150, h * 0.42));
-    tg.addColorStop(0, 'rgba(255,255,255,0.55)');
-    tg.addColorStop(1, 'rgba(150,225,235,0)');
-    ctx.fillStyle = tg;
-    ctx.fillRect(x, y, w, Math.min(150, h * 0.42));
-    const bg = ctx.createLinearGradient(0, y + h * 0.68, 0, y + h);
-    bg.addColorStop(0, 'rgba(0,0,0,0)');
-    bg.addColorStop(1, 'rgba(30,80,92,0.06)');
-    ctx.fillStyle = bg;
-    ctx.fillRect(x, y + h * 0.68, w, h * 0.32);
-    ctx.restore();
-
-    ctx.strokeStyle = T.lineA(0.45);
-    ctx.lineWidth = 1;
-    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r);
-    ctx.stroke();
-
-    const rim = ctx.createLinearGradient(x, y, x + w, y);
-    rim.addColorStop(0, 'rgba(190,245,250,0)');
-    rim.addColorStop(0.28, 'rgba(255,255,255,0.85)');
-    rim.addColorStop(0.72, 'rgba(255,255,255,0.7)');
-    rim.addColorStop(1, 'rgba(190,245,250,0)');
-    ctx.fillStyle = rim;
-    ctx.fillRect(x + r, y + 0.6, w - r * 2, 1);
-    ctx.restore();
+    drawPanel(ctx, x, y, w, h, {
+      r: 3,
+      fill: T.panel,
+      stroke: T.line,
+    });
   }
 
   _dpr() {
@@ -1498,417 +1467,17 @@ export class Menu {
     return c;
   }
 
-  // 舷窗：外圈旧木/铁框（左上受光更厚 / 右下背光更薄）+ 内层半透深玻璃
-  _portholePanel(ctx, x, y, w, h, r) {
-    const d = this._dpr();
-    const rr = Math.min(7, Math.max(3, r * 0.4));
-    const key = `p|${d}|${Math.round(w)}x${Math.round(h)}|${rr.toFixed(1)}`;
-    let e = this._matCache.get(key);
-    if (!e) {
-      e = this._bakePorthole(w, h, rr, d);
-      if (e) {
-        this._matCache.set(key, e);
-        // 只留「主控制台 + 最近一个弹层」，避免离屏画布堆积占内存
-        if (this._matCache.size > 2) this._matCache.delete(this._matCache.keys().next().value);
-      }
-    }
-    if (!e) {
-      // 离屏画布不可用时退回素色，不阻塞菜单
-      ctx.save();
-      ctx.fillStyle = 'rgba(6,18,23,0.92)';
-      this._rrect(ctx, x, y, w, h, rr); ctx.fill();
-      ctx.strokeStyle = 'rgba(150,168,160,0.45)'; ctx.lineWidth = 1;
-      this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, rr); ctx.stroke();
-      ctx.restore();
-      return;
-    }
-    ctx.drawImage(e.c, x - e.pad, y - e.pad, w + e.pad * 2, h + e.pad * 2);
-  }
-
-  _bakePorthole(w, h, r, dpr) {
-    const PAD = 22;
-    const c = _mkCanvas((w + PAD * 2) * dpr, (h + PAD * 2) * dpr);
-    if (!c) return null;
-    const g = c.getContext('2d');
-    if (!g) return null;
-    g.setTransform(dpr, 0, 0, dpr, PAD * dpr, PAD * dpr);
-
-    // 追加圆角矩形路径（不 beginPath，便于 evenodd 挖洞）
-    const add = (px, py, pw, ph, pr) => {
-      const k = Math.max(0, Math.min(pr, Math.min(pw, ph) / 2));
-      g.moveTo(px + k, py);
-      g.arcTo(px + pw, py, px + pw, py + ph, k);
-      g.arcTo(px + pw, py + ph, px, py + ph, k);
-      g.arcTo(px, py + ph, px, py, k);
-      g.arcTo(px, py, px + pw, py, k);
-      g.closePath();
-    };
-
-    // 外框收薄：原来 19px 厚木框像"工具软件弹窗"，改成细边框，海景能从玻璃里透出来
-    const tT = Math.max(3.0, r * 0.42);
-    const tL = Math.max(2.6, r * 0.36);
-    const tR = Math.max(2.2, r * 0.28);
-    const tB = Math.max(2.2, r * 0.26);
-    const ix = tL, iy = tT, iw = w - tL - tR, ih = h - tT - tB;
-    if (iw <= 8 || ih <= 8) return null;
-    const ir = Math.max(2, r - 2.2);
-
-    // 1) 接触阴影：偏右下、软，不做厚投影
-    g.save();
-    g.shadowColor = 'rgba(0,0,0,0.55)';
-    g.shadowBlur = 18;
-    g.shadowOffsetX = 2;
-    g.shadowOffsetY = 7;
-    g.fillStyle = 'rgba(4,10,13,0.55)';
-    g.beginPath(); add(0, 0, w, h, r); g.fill();
-    g.restore();
-
-    // 2) 旧木/铁外框：只在暖褐与灰绿之间做明暗，不再出现金黄（美术宪法 §1）
-    const brass = g.createLinearGradient(-w * 0.12, -h * 0.16, w * 1.12, h * 1.12);
-    brass.addColorStop(0, '#6b6151');
-    brass.addColorStop(0.18, '#51483a');
-    brass.addColorStop(0.46, '#3b342a');
-    brass.addColorStop(0.74, '#28231d');
-    brass.addColorStop(1, '#15130f');
-    g.beginPath(); add(0, 0, w, h, r);
-    g.fillStyle = brass;
-    g.fill();
-    // 框面整体再叠一层受光侧的灰绿柔光（框也有圆润厚度）
-    const frameSheen = g.createLinearGradient(0, 0, w * 0.62, h * 0.62);
-    frameSheen.addColorStop(0, 'rgba(200,214,204,0.12)');
-    frameSheen.addColorStop(0.5, 'rgba(200,214,204,0.03)');
-    frameSheen.addColorStop(1, 'rgba(200,214,204,0)');
-    g.fillStyle = frameSheen;
-    g.fill();
-
-    let seed = 20261203 + Math.round(w) * 7 + Math.round(h) * 13;
-    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-
-    // 框面拉丝 + 铜绿
-    g.save();
-    g.beginPath(); add(0, 0, w, h, r); g.clip();
-    for (let i = 0; i < 18; i++) {
-      const yy = (i + 0.5) * h / 18;
-      g.fillStyle = i % 3 ? 'rgba(206,214,200,0.035)' : 'rgba(12,10,6,0.06)';
-      g.fillRect(0, yy, w, 0.6);
-    }
-    for (let i = 0; i < 26; i++) {
-      const px = ix + rnd() * iw, py = iy + ih * (0.55 + rnd() * 0.45);
-      g.fillStyle = `rgba(111,175,152,${0.03 + rnd() * 0.05})`;
-      g.beginPath(); g.arc(px, py, 1 + rnd() * 3.5, 0, Math.PI * 2); g.fill();
-    }
-    g.restore();
-
-    // 挖出玻璃洞口（同时清掉洞内的接触阴影，玻璃透出真实背景）
-    g.save();
-    g.globalCompositeOperation = 'destination-out';
-    g.beginPath(); add(ix, iy, iw, ih, ir); g.fill();
-    g.restore();
-
-    // 3) 框的受光边 / 背光边
-    const litEdge = g.createLinearGradient(0, 0, w * 0.7, h * 0.7);
-    litEdge.addColorStop(0, 'rgba(214,226,214,0.52)');
-    litEdge.addColorStop(0.55, 'rgba(150,180,164,0.14)');
-    litEdge.addColorStop(1, 'rgba(150,180,164,0)');
-    g.strokeStyle = litEdge;
-    g.lineWidth = 1;
-    g.beginPath(); add(0.5, 0.5, w - 1, h - 1, r); g.stroke();
-    const darkEdge = g.createLinearGradient(w, h, w * 0.45, h * 0.45);
-    darkEdge.addColorStop(0, 'rgba(8,6,2,0.90)');
-    darkEdge.addColorStop(0.6, 'rgba(8,6,2,0.25)');
-    darkEdge.addColorStop(1, 'rgba(8,6,2,0)');
-    g.strokeStyle = darkEdge;
-    g.beginPath(); add(0.5, 0.5, w - 1, h - 1, r); g.stroke();
-
-    // 4) 内层玻璃：半透，背景明暗直接透上来
-    g.save();
-    g.beginPath(); add(ix, iy, iw, ih, ir); g.clip();
-
-    const glass = g.createLinearGradient(ix, iy, ix + iw * 0.9, iy + ih);
-    // 玻璃更透：让海面明暗能透上来（原来 0.66~0.94 几乎全黑，看着像贴了块黑板）
-    glass.addColorStop(0, 'rgba(8,24,31,0.50)');
-    glass.addColorStop(0.42, 'rgba(5,17,22,0.66)');
-    glass.addColorStop(0.78, 'rgba(3,12,16,0.76)');
-    glass.addColorStop(1, 'rgba(2,8,12,0.82)');
-    g.fillStyle = glass;
-    g.fillRect(ix, iy, iw, ih);
-    // 打底的一层冷暗（保持半透，但先把背景压到能托住文字）
-    g.fillStyle = 'rgba(2,8,12,0.18)';
-    g.fillRect(ix, iy, iw, ih);
-
-    // 玻璃四周内收的暗角：让玻璃有“厚度”和窗口感
-    const innerVig = g.createRadialGradient(
-      ix + iw * 0.46, iy + ih * 0.42, Math.min(iw, ih) * 0.18,
-      ix + iw * 0.5, iy + ih * 0.5, Math.max(iw, ih) * 0.78
-    );
-    innerVig.addColorStop(0, 'rgba(0,0,0,0)');
-    innerVig.addColorStop(0.68, 'rgba(0,4,6,0.10)');
-    innerVig.addColorStop(1, 'rgba(0,4,6,0.36)');
-    g.fillStyle = innerVig;
-    g.fillRect(ix, iy, iw, ih);
-
-    // 透光只从主光方向渗进来：不是上到下均匀渐变
-    const bloom = g.createRadialGradient(
-      ix - iw * 0.12, iy - ih * 0.08, 4,
-      ix + iw * 0.10, iy + ih * 0.06, Math.max(iw, ih) * 1.15
-    );
-    bloom.addColorStop(0, 'rgba(150,222,232,0.16)');
-    bloom.addColorStop(0.35, 'rgba(110,190,205,0.07)');
-    bloom.addColorStop(1, 'rgba(80,150,170,0)');
-    g.fillStyle = bloom;
-    g.fillRect(ix, iy, iw, ih);
-
-    // 玻璃上缘的一层薄雾（贴着框口凝住的水汽）
-    const haze = g.createLinearGradient(0, iy, 0, iy + ih * 0.22);
-    haze.addColorStop(0, 'rgba(196,228,232,0.06)');
-    haze.addColorStop(1, 'rgba(196,228,232,0)');
-    g.fillStyle = haze;
-    g.fillRect(ix, iy, iw, ih * 0.22);
-
-    // 水波反光：极淡横向弧线
-    for (let i = 0; i < 5; i++) {
-      const yy = iy + ih * (0.10 + i * 0.07);
-      g.strokeStyle = `rgba(190,236,240,${0.030 - i * 0.004})`;
-      g.lineWidth = 1;
-      g.beginPath();
-      for (let xx = ix; xx <= ix + iw; xx += 14) {
-        const y2 = yy + Math.sin(xx / 46 + i * 1.7) * 2.2;
-        if (xx === ix) g.moveTo(xx, y2); else g.lineTo(xx, y2);
-      }
-      g.stroke();
-    }
-
-    // 底部水汽
-    const vapor = g.createLinearGradient(0, iy + ih * 0.68, 0, iy + ih);
-    vapor.addColorStop(0, 'rgba(176,208,212,0)');
-    vapor.addColorStop(0.72, 'rgba(176,208,212,0.06)');
-    vapor.addColorStop(1, 'rgba(190,220,224,0.13)');
-    g.fillStyle = vapor;
-    g.fillRect(ix, iy + ih * 0.68, iw, ih * 0.32);
-
-    // 污渍：大而淡，位置随机但确定性
-    for (let i = 0; i < 4; i++) {
-      const cx = ix + iw * (0.2 + rnd() * 0.6);
-      const cy = iy + ih * (0.3 + rnd() * 0.55);
-      const rx = 26 + rnd() * 56, ry = rx * (0.45 + rnd() * 0.3);
-      g.save(); g.translate(cx, cy); g.scale(1, ry / rx);
-      const sg = g.createRadialGradient(0, 0, 1, 0, 0, rx);
-      sg.addColorStop(0, 'rgba(205,232,235,0.035)');
-      sg.addColorStop(0.6, 'rgba(200,228,232,0.018)');
-      sg.addColorStop(1, 'rgba(200,228,232,0)');
-      g.fillStyle = sg; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill();
-      g.restore();
-    }
-
-    // 擦拭痕
-    for (let i = 0; i < 7; i++) {
-      const yy = iy + ih * (0.12 + rnd() * 0.76);
-      const x0 = ix + rnd() * iw * 0.4;
-      g.strokeStyle = `rgba(210,240,243,${0.014 + rnd() * 0.018})`;
-      g.lineWidth = 0.7;
-      g.beginPath();
-      g.moveTo(x0, yy);
-      g.lineTo(x0 + iw * (0.18 + rnd() * 0.4), yy + (rnd() - 0.5) * 3);
-      g.stroke();
-    }
-
-    // 大面积的雾痕/水渍：低频，让玻璃不是一块均匀色板
-    for (let i = 0; i < 3; i++) {
-      const cx = ix + iw * (0.15 + rnd() * 0.7);
-      const cy = iy + ih * (0.2 + rnd() * 0.6);
-      const rx = 70 + rnd() * 90, ry = rx * (0.5 + rnd() * 0.4);
-      g.save(); g.translate(cx, cy); g.scale(1, ry / rx);
-      const mg = g.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx);
-      mg.addColorStop(0, 'rgba(188,220,224,0.028)');
-      mg.addColorStop(0.65, 'rgba(188,220,224,0.014)');
-      mg.addColorStop(1, 'rgba(188,220,224,0)');
-      g.fillStyle = mg; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill();
-      g.restore();
-    }
-
-    // 一道很淡的斜向天光反射（宽而软，不是塑料高光条）
-    const refl = g.createLinearGradient(ix - iw * 0.1, iy, ix + iw * 0.75, iy + ih * 0.9);
-    refl.addColorStop(0, 'rgba(190,230,236,0)');
-    refl.addColorStop(0.38, 'rgba(190,230,236,0.030)');
-    refl.addColorStop(0.62, 'rgba(190,230,236,0.012)');
-    refl.addColorStop(1, 'rgba(190,230,236,0)');
-    g.fillStyle = refl;
-    g.fillRect(ix, iy, iw, ih);
-
-    // 颗粒噪点：低强度，数量随面积
-    const specks = Math.round(iw * ih / 700);
-    for (let i = 0; i < specks; i++) {
-      const px = ix + rnd() * iw, py = iy + rnd() * ih;
-      const light = rnd() > 0.45;
-      g.fillStyle = light
-        ? `rgba(206,235,238,${0.03 + rnd() * 0.05})`
-        : `rgba(0,6,9,${0.03 + rnd() * 0.055})`;
-      g.fillRect(px, py, rnd() < 0.8 ? 1 : 1.6, 1);
-    }
-
-    // 冷凝水珠：贴近底边与左侧
-    const drops = Math.round(iw * ih / 2200);
-    for (let i = 0; i < drops; i++) {
-      const edge = rnd();
-      const px = edge < 0.7 ? ix + rnd() * iw : ix + rnd() * iw * 0.12;
-      const py = edge < 0.7 ? iy + ih * (0.72 + rnd() * 0.27) : iy + rnd() * ih;
-      const dr = 0.5 + rnd() * 1.7;
-      g.fillStyle = `rgba(196,232,236,${0.04 + rnd() * 0.055})`;
-      g.beginPath(); g.arc(px, py, dr, 0, Math.PI * 2); g.fill();
-      if (dr > 1.2) {
-        g.fillStyle = 'rgba(235,250,252,0.08)';
-        g.beginPath(); g.arc(px - dr * 0.3, py - dr * 0.35, dr * 0.32, 0, Math.PI * 2); g.fill();
-      }
-    }
-    // 底边流下的细水痕
-    for (let i = 0; i < 9; i++) {
-      const px = ix + iw * (0.08 + rnd() * 0.84);
-      const len = ih * (0.05 + rnd() * 0.12);
-      const sg = g.createLinearGradient(0, iy + ih - len, 0, iy + ih);
-      sg.addColorStop(0, 'rgba(190,224,228,0)');
-      sg.addColorStop(1, 'rgba(190,224,228,0.05)');
-      g.fillStyle = sg;
-      g.fillRect(px, iy + ih - len, 0.8 + rnd() * 0.8, len);
-    }
-    g.restore();
-
-    // 5) 玻璃厚度：内圈暗槽 + 极细折射亮线
-    const bevel = g.createLinearGradient(ix, iy, ix + iw, iy + ih);
-    bevel.addColorStop(0, 'rgba(0,0,0,0.36)');
-    bevel.addColorStop(0.35, 'rgba(0,0,0,0.14)');
-    bevel.addColorStop(1, 'rgba(0,0,0,0.52)');
-    g.strokeStyle = bevel;
-    g.lineWidth = 3;
-    g.beginPath(); add(ix + 1.5, iy + 1.5, iw - 3, ih - 3, Math.max(1, ir - 1)); g.stroke();
-
-    const topLine = g.createLinearGradient(ix, 0, ix + iw * 0.8, 0);
-    topLine.addColorStop(0, 'rgba(215,246,249,0.30)');
-    topLine.addColorStop(0.55, 'rgba(190,232,238,0.10)');
-    topLine.addColorStop(1, 'rgba(190,232,238,0)');
-    g.fillStyle = topLine;
-    g.fillRect(ix + Math.min(iw * 0.5, ir + 4), iy + 0.8, iw * 0.62, 0.9);
-
-    const leftLine = g.createLinearGradient(0, iy, 0, iy + ih * 0.75);
-    leftLine.addColorStop(0, 'rgba(215,246,249,0.22)');
-    leftLine.addColorStop(1, 'rgba(215,246,249,0)');
-    g.fillStyle = leftLine;
-    g.fillRect(ix + 0.8, iy + Math.min(ih * 0.4, ir + 4), 0.9, ih * 0.5);
-
-    // 下缘：冷色内反射（玻璃厚度）
-    g.fillStyle = 'rgba(120,192,208,0.10)';
-    g.fillRect(ix + ir, iy + ih - 1.6, iw - ir * 2, 0.8);
-
-    // 6) 框上的铆钉（受光面高光 + 背光面暗底）
-    const ny = tT * 0.5;
-    this._rivet(g, ix - tL * 0.5, ny + 0.8, 1.35);
-    this._rivet(g, ix + iw + tR * 0.5, ny + 0.8, 1.25);
-    this._rivet(g, ix - tL * 0.5, h - tB * 0.5, 1.15);
-    this._rivet(g, ix + iw + tR * 0.5, h - tB * 0.5, 1.1);
-    if (w > 220) {
-      this._rivet(g, ix + iw * 0.5, ny + 0.8, 1.15);
-      this._rivet(g, ix + iw * 0.5, h - tB * 0.5, 1.05);
-    }
-
-    return { c, pad: PAD, dpr };
-  }
-
-  _rivet(g, x, y, r) {
-    g.save();
-    g.fillStyle = 'rgba(12,8,3,0.85)';
-    g.beginPath(); g.arc(x, y + 0.4, r + 0.5, 0, Math.PI * 2); g.fill();
-    const rg = g.createRadialGradient(x - r * 0.5, y - r * 0.6, r * 0.15, x, y, r + 0.4);
-    rg.addColorStop(0, '#c8cec2');
-    rg.addColorStop(0.5, '#8a8f80');
-    rg.addColorStop(1, '#454a40');
-    g.fillStyle = rg;
-    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = 'rgba(30,20,8,0.5)';
-    g.lineWidth = 0.6;
-    g.beginPath(); g.moveTo(x - r * 0.7, y + r * 0.45); g.lineTo(x + r * 0.7, y - r * 0.45); g.stroke();
-    g.restore();
-  }
-
-  // 麻绳分隔线：低频编织感，替代等宽 1px 亮线
-  _ropeRule(ctx, x, y, w, alpha = 0.55) {
-    if (w <= 0) return;
-    ctx.save();
-    // 绳体（暖棕）
-    ctx.fillStyle = `rgba(92,72,44,${0.42 * alpha})`;
-    ctx.fillRect(x, y + 0.6, w, 1.2);
-    ctx.fillStyle = `rgba(0,0,0,${0.24 * alpha})`;
-    ctx.fillRect(x, y + 1.9, w, 0.8);
-    // 编织起伏
-    ctx.strokeStyle = `rgba(150,138,112,${0.30 * alpha})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let i = 0; i < w; i += 4) {
-      ctx.moveTo(x + i, y + 1.4);
-      ctx.lineTo(x + i + 2, y - 0.2);
-      ctx.lineTo(x + i + 4, y + 1.4);
-    }
-    ctx.stroke();
-    ctx.strokeStyle = `rgba(196,190,168,${0.16 * alpha})`;
-    ctx.beginPath();
-    for (let i = 1; i < w; i += 4) {
-      ctx.moveTo(x + i, y + 1.1);
-      ctx.lineTo(x + i + 2, y - 0.5);
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
-
   _card(ctx, x, y, w, h, opts = {}) {
-    const T = theme();
-    const dark = T.dark;
-    const r = opts.r === undefined ? 10 : opts.r;
-    if (dark) { this._glassTile(ctx, x, y, w, h, opts); return; }
-    ctx.save();
-    if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
-    ctx.fillStyle = opts.active ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.66)';
-    this._rrect(ctx, x, y, w, h, r);
-    ctx.fill();
-    const top = ctx.createLinearGradient(x, y, x, y + Math.min(28, h * 0.5));
-    top.addColorStop(0, 'rgba(255,255,255,0.5)');
-    top.addColorStop(1, 'rgba(190,240,246,0)');
-    ctx.fillStyle = top;
-    this._rrect(ctx, x, y, w, h, r);
-    ctx.fill();
-    ctx.strokeStyle = opts.active ? T.accentA(0.50) : T.lineA(0.28);
-    ctx.lineWidth = 1;
-    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r);
-    ctx.stroke();
-    ctx.restore();
+    drawCard(ctx, x, y, w, h, opts);
   }
 
-  // 深色主题的内嵌玻璃小卡：只做方向性明暗，不描等宽亮边
+  // 兼容旧调用：内嵌小卡同样使用扁平 E1 材质
   _glassTile(ctx, x, y, w, h, opts = {}) {
-    const r = Math.min(4, Math.max(2, (opts.r === undefined ? 10 : opts.r) * 0.35));
-    ctx.save();
-    if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
-    const g = ctx.createLinearGradient(x, y, x + w * 0.9, y + h);
-    g.addColorStop(0, opts.active ? 'rgba(40,92,98,0.52)' : 'rgba(10,26,32,0.52)');
-    g.addColorStop(1, opts.active ? 'rgba(16,48,54,0.62)' : 'rgba(4,12,16,0.62)');
-    ctx.fillStyle = g;
-    this._rrect(ctx, x, y, w, h, r); ctx.fill();
-    // 上/左受光，下/右背光
-    ctx.fillStyle = opts.active ? 'rgba(150,214,220,0.52)' : 'rgba(150,190,196,0.20)';
-    ctx.fillRect(x + r, y + 0.5, w - r * 2, 1);
-    ctx.fillStyle = 'rgba(0,0,0,0.30)';
-    ctx.fillRect(x + r, y + h - 1, w - r * 2, 1);
-    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
-    ctx.lineWidth = 1;
-    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r);
-    ctx.stroke();
-    ctx.restore();
+    drawCard(ctx, x, y, w, h, opts);
   }
 
   _rule(ctx, x, y, w, alpha = 0.16) {
-    const T = theme();
-    const g = ctx.createLinearGradient(x, y, x + w, y);
-    g.addColorStop(0, T.lineA(alpha));
-    g.addColorStop(1, T.lineA(alpha * 0.15));
-    ctx.fillStyle = g;
-    ctx.fillRect(x, Math.round(y), w, 1);
+    drawDivider(ctx, x, y, w, alpha);
   }
 
   _glyph(ctx, id, cx, cy, s, color, lw = 1.3) {
@@ -2047,140 +1616,54 @@ export class Menu {
     ctx.restore();
   }
 
-  // 主行动：黄铜铭牌（刻字、无内发光），左图标 + 大标题 + 英文小字 + 右箭头
+  // 主行动：深木压舱板 + 铜绿描边（E1：唯一高亮只做描边与左侧竖条）
   _primaryPlate(ctx, b) {
     const T = theme();
-    const dark = T.dark;
-    if (dark) { this._brassPlate(ctx, b); return; }
     const x = b.x, y = b.y, w = b.w, h = b.h;
     const press = this.pressed && this.pressed.id === b.id;
-    const labelSize = Math.max(15, Math.min(26, h * 0.26));
+    const rr = 2;
+    const labelSize = Math.max(15, Math.min(24, h * 0.26));
     ctx.save();
-    if (press) ctx.translate(0, 1.5);
-    const g = ctx.createLinearGradient(x, y, x, y + h);
-    g.addColorStop(0, T.primary);
-    g.addColorStop(1, T.accent);
-    ctx.fillStyle = g;
-    this._rrect(ctx, x, y, w, h, Math.min(16, h * 0.26));
+    if (press) ctx.translate(0, 1);
+    if (!press) {
+      this._rrect(ctx, x, y + 3, w, h, rr);
+      ctx.fillStyle = 'rgba(0,0,0,0.48)';
+      ctx.fill();
+    }
+    ctx.fillStyle = press ? E1.bg2 : E1.panelHi;
+    this._rrect(ctx, x, y, w, h, rr);
     ctx.fill();
-    // 顶部高光 + 底部内阴影
-    ctx.save();
-    this._rrect(ctx, x, y, w, h, Math.min(16, h * 0.26));
-    ctx.clip();
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    ctx.fillRect(x + 16, y + 1, w - 32, 1);
-    const sh = ctx.createLinearGradient(0, y + h * 0.7, 0, y + h);
-    sh.addColorStop(0, 'rgba(6,34,43,0)');
-    sh.addColorStop(1, 'rgba(0,0,0,0.12)');
-    ctx.fillStyle = sh;
-    ctx.fillRect(x, y + h * 0.7, w, h * 0.3);
-    ctx.restore();
-
-    const ink = T.primaryInk;
-    const iconX = x + Math.min(40, h * 0.42);
-    const iconY = y + h / 2;
-    this._glyph(ctx, 'start', iconX, iconY, Math.min(22, h * 0.36), 'rgba(255,255,255,0.82)', 1.3);
-
-    const tx = x + Math.min(70, h * 0.78);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = ink;
-    ctx.font = `bold ${labelSize}px ${T.font}`;
-    _snapText(ctx, b.label, tx, iconY - (h >= 64 ? 7 : 1));
-    if (h >= 62) {
-      ctx.fillStyle = 'rgba(230,240,235,0.78)';
-      ctx.font = `10px ${T.font}`;
-      this._tracked(ctx, b.sub || '', tx + 1, iconY + labelSize * 0.72, 1.8);
-    }
-    // 右侧箭头
-    const ax = x + w - Math.min(30, h * 0.34), ay = iconY;
-    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(ax - 4, ay - 5); ctx.lineTo(ax + 2, ay); ctx.lineTo(ax - 4, ay + 5);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // 主行动：深木压舱板。亮部只在上/左，铜绿只做一道内刻线（美术宪法 §1/§2）
-  _brassPlate(ctx, b) {
-    const T = theme();
-    const x = b.x, y = b.y, w = b.w, h = b.h;
-    const press = this.pressed && this.pressed.id === b.id;
-    const rr = Math.min(4, Math.max(2, h * 0.06));
-    const labelSize = Math.max(15, Math.min(26, h * 0.26));
-    ctx.save();
-    if (press) ctx.translate(0, 1.2);
-
-    ctx.fillStyle = 'rgba(0,0,0,0.38)';
-    this._rrect(ctx, x + 1, y + 2.4, w, h, rr); ctx.fill();
-
-    const g = ctx.createLinearGradient(x, y, x + w * 0.85, y + h);
-    g.addColorStop(0, '#22352e');
-    g.addColorStop(0.5, '#16251f');
-    g.addColorStop(1, '#0b1512');
-    ctx.fillStyle = g;
-    this._rrect(ctx, x, y, w, h, rr); ctx.fill();
-
-    ctx.save();
-    this._rrect(ctx, x, y, w, h, rr); ctx.clip();
-    // 木纹只留低频，不做金属拉丝
-    for (let i = 0; i < 7; i++) {
-      const yy = y + (i + 0.5) * h / 7;
-      ctx.fillStyle = i % 2 ? 'rgba(200,214,204,0.025)' : 'rgba(0,0,0,0.06)';
-      ctx.fillRect(x, yy, w, 0.7);
-    }
-    ctx.restore();
-
-    // 主行动柔光：左上受一盏青白光照，不是亮填充（亮部仍留给战斗）
-    ctx.save();
-    this._rrect(ctx, x, y, w, h, rr); ctx.clip();
-    const sheen = ctx.createLinearGradient(x, y, x + w * 0.78, y + h);
-    sheen.addColorStop(0, 'rgba(168,226,206,0.13)');
-    sheen.addColorStop(0.42, 'rgba(168,226,206,0.045)');
-    sheen.addColorStop(1, 'rgba(168,226,206,0)');
-    ctx.fillStyle = sheen;
-    ctx.fillRect(x, y, w, h);
-    ctx.restore();
-    // 左侧一道铜绿竖条：一眼分辨"这是主行动"
-    const bar = ctx.createLinearGradient(0, y + h * 0.18, 0, y + h * 0.82);
-    bar.addColorStop(0, 'rgba(111,175,152,0)');
-    bar.addColorStop(0.5, 'rgba(111,175,152,0.85)');
-    bar.addColorStop(1, 'rgba(111,175,152,0)');
-    ctx.fillStyle = bar;
-    ctx.fillRect(x + 1, y + h * 0.18, 2, h * 0.64);
-
-    // 外缘：上左受光、下右背光；铜绿只在受光侧
-    ctx.fillStyle = 'rgba(111,175,152,0.55)';
-    ctx.fillRect(x + rr, y + 0.5, w - rr * 2, 1);
-    ctx.fillRect(x + 0.5, y + rr, 1, h - rr * 2);
-    ctx.fillStyle = 'rgba(0,0,0,0.72)';
-    ctx.fillRect(x + rr, y + h - 1, w - rr * 2, 1);
-    ctx.fillRect(x + w - 1, y + rr, 1, h - rr * 2);
-    ctx.strokeStyle = 'rgba(0,0,0,0.34)';
+    ctx.fillStyle = 'rgba(143,196,176,0.20)';
+    ctx.fillRect(x + 2, y + 0.5, w - 4, 1);
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.fillRect(x + 2, y + h - 1, w - 4, 1);
+    ctx.strokeStyle = E1.accentA(0.72);
     ctx.lineWidth = 1;
-    this._rrect(ctx, x + 2.5, y + 2.5, w - 5, h - 5, Math.max(1, rr - 1));
+    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, rr);
     ctx.stroke();
+    // 左侧铜绿竖条：唯一高亮，一眼认出主行动
+    ctx.fillStyle = E1.accent;
+    ctx.fillRect(x + 1.5, y + Math.min(10, h * 0.18), 2, h - Math.min(20, h * 0.36));
 
-    const iconX = x + Math.min(40, h * 0.42);
+    const iconX = x + Math.min(38, h * 0.42);
     const iconY = y + h / 2;
-    this._glyph(ctx, 'start', iconX, iconY, Math.min(22, h * 0.36), 'rgba(111,175,152,0.9)', 1.3);
+    this._glyph(ctx, 'start', iconX, iconY, Math.min(22, h * 0.36), E1.accentHi, 1.4);
 
-    const tx = x + Math.min(70, h * 0.78);
+    const tx = x + Math.min(66, h * 0.76);
+    const avail = x + w - tx - Math.min(34, h * 0.38);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.font = `bold ${labelSize}px ${T.font}`;
-    ctx.fillStyle = INK.hero;
-    _snapText(ctx, b.label, tx, iconY - (h >= 64 ? 7 : 1));
-    if (h >= 62) {
+    ctx.fillStyle = E1.bright;
+    _snapText(ctx, b.label, tx, iconY - (h >= 60 ? 7 : 1), avail);
+    if (h >= 58) {
       ctx.font = `10px ${T.font}`;
-      ctx.fillStyle = 'rgba(150,168,160,0.72)';
-      this._tracked(ctx, b.sub || '', tx + 1, iconY + labelSize * 0.72, 1.8);
+      ctx.fillStyle = E1.note;
+      this._tracked(ctx, b.sub || '', tx + 1, iconY + labelSize * 0.78, 1.8);
     }
-    // 右侧箭头：轻微呼吸，提示"点这里出海"
-    const ax = x + w - Math.min(30, h * 0.34) + Math.sin(this.time * 3.2) * 1.6, ay = iconY;
-    ctx.strokeStyle = 'rgba(111,175,152,0.75)';
-    ctx.lineWidth = 1.4;
+    const ax = x + w - Math.min(28, h * 0.34), ay = iconY;
+    ctx.strokeStyle = E1.accentA(0.85);
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(ax - 4, ay - 5); ctx.lineTo(ax + 2, ay); ctx.lineTo(ax - 4, ay + 5);
     ctx.stroke();
@@ -2189,99 +1672,69 @@ export class Menu {
 
   _actionBtn(ctx, b, label, style = 'ghost', size = 12) {
     const T = theme();
-    const dark = T.dark;
-    const x = b.x, y = b.y, w = b.w, h = b.h;
-    const press = this.pressed && this.pressed.id === b.id;
-    const on = b.enabled !== false;
-    ctx.save();
-    if (press) ctx.translate(0, 1);
-    if (!on) ctx.globalAlpha = 0.42;
-    if (style === 'primary') {
-      if (dark) {
-        // 主行动不做亮填充：深玻璃 + 铜绿描边，亮部留给战斗焦点（§1/§3）
-        ctx.fillStyle = 'rgba(12,30,25,0.92)';
-        this._rrect(ctx, x, y, w, h, Math.min(12, h * 0.3)); ctx.fill();
-        ctx.strokeStyle = 'rgba(111,175,152,0.62)';
-        ctx.lineWidth = 1.4;
-        this._rrect(ctx, x + 0.7, y + 0.7, w - 1.4, h - 1.4, Math.min(12, h * 0.3)); ctx.stroke();
-      } else {
-        const g = ctx.createLinearGradient(x, y, x, y + h);
-        g.addColorStop(0, T.primary); g.addColorStop(1, T.accent);
-        ctx.fillStyle = g;
-        this._rrect(ctx, x, y, w, h, Math.min(12, h * 0.3)); ctx.fill();
-      }
-    } else {
-      ctx.fillStyle = dark ? 'rgba(255,255,255,0.055)' : 'rgba(255,255,255,0.72)';
-      this._rrect(ctx, x, y, w, h, Math.min(10, h * 0.3)); ctx.fill();
-      ctx.strokeStyle = T.lineA(dark ? 0.22 : 0.34);
-      ctx.lineWidth = 1;
-      this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, Math.min(10, h * 0.3)); ctx.stroke();
-    }
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = style === 'primary' ? (dark ? INK.hero : T.primaryInk) : (on ? T.inkSoft : T.faint);
-    ctx.font = `bold ${size}px ${T.font}`;
-    _snapText(ctx, label, x + w / 2, y + h / 2 + 1);
-    ctx.restore();
+    drawButton(ctx, b, label, {
+      style: style === 'primary' ? 'primary' : (style === 'danger' ? 'danger' : 'ghost'),
+      size,
+      pressed: !!(this.pressed && this.pressed.id === b.id),
+      disabled: b && b.enabled === false,
+      font: T.font,
+    });
   }
 
   _entryRow(ctx, b) {
     const T = theme();
-    const dark = T.dark;
     const x = b.x, y = b.y, w = b.w, h = b.h;
     const press = this.pressed && this.pressed.id === b.id;
     const dim = !b.enabled;
     ctx.save();
-    if (dim) ctx.globalAlpha = dark ? 0.62 : 0.52;
+    if (dim) ctx.globalAlpha = 0.55;
     if (press) {
-      ctx.fillStyle = dark ? 'rgba(111,175,152,0.07)' : T.accentA(0.08);
-      this._rrect(ctx, x - 8, y + 2, w + 16, h - 4, 8);
+      this._rrect(ctx, x - 6, y + 1, w + 12, h - 2, 2);
+      ctx.fillStyle = E1.panelHi;
       ctx.fill();
+      ctx.fillStyle = E1.accent;
+      ctx.fillRect(x - 6, y + 6, 2, h - 12);
     }
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillStyle = dark ? (dim ? 'rgba(115,133,126,0.42)' : 'rgba(111,175,152,0.72)') : T.accentA(dim ? 0.35 : 0.62);
-    ctx.font = `11px ${T.font}`;
+    ctx.fillStyle = press ? E1.accent : E1.dim;
+    ctx.font = `10px ${T.font}`;
     _snapText(ctx, b.index === 0 ? '—' : String(b.index).padStart(2, '0'), x, y + h / 2 + 1);
-    ctx.fillStyle = dark ? (dim ? 'rgba(115,133,126,0.55)' : INK.body) : (dim ? T.faint : T.inkSoft);
-    ctx.font = `bold ${h >= 44 ? 16 : 13}px ${T.font}`;
-    _snapText(ctx, b.label, x + 30, y + h / 2 + 1);
+    ctx.fillStyle = dim ? E1.dim : E1.ink;
+    ctx.font = `bold ${h >= 44 ? 15 : 13}px ${T.font}`;
+    const noteW = b.note ? Math.min(w * 0.45, Math.max(64, h >= 44 ? 120 : 90)) : 0;
+    _snapText(ctx, b.label, x + 28, y + h / 2 + 1, w - 28 - noteW - 16);
     if (b.note) {
       ctx.textAlign = 'right';
-      ctx.fillStyle = dark ? 'rgba(185,201,194,0.82)' : T.dim;
+      ctx.fillStyle = E1.note;
       ctx.font = `${h >= 44 ? 11 : 10}px ${T.font}`;
-      _snapText(ctx, b.note, x + w - (dim ? 4 : 22), y + h / 2 + 1);
+      _snapText(ctx, b.note, x + w - (dim ? 4 : 20), y + h / 2 + 1, noteW);
     }
     if (!dim) {
       const ax = x + w - 8, ay = y + h / 2;
-      ctx.strokeStyle = dark ? 'rgba(111,175,152,0.60)' : T.accentA(0.45);
+      ctx.strokeStyle = E1.accentA(0.6);
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
       ctx.stroke();
     }
-    if (dark) this._ropeRule(ctx, x + 30, y + h - 1, w - 30, 0.72);
-    else { ctx.fillStyle = T.lineA(0.10); ctx.fillRect(x + 30, y + h - 1, w - 30, 1); }
+    drawDivider(ctx, x + 28, y + h - 1, w - 28, press ? 0.02 : 0.18);
     ctx.restore();
   }
 
   _utilRow(ctx, b) {
     const T = theme();
-    const dark = T.dark;
     const press = this.pressed && this.pressed.id === b.id;
-    // 底栏是注释级信息：字号不低于 11px，深色主题用注释色 #A0B2AA（§3 亮度 ≥55%）
     const narrow = b.w < 74;
     const fs = narrow ? 11 : 12;
     const tx = b.x + (narrow ? 20 : 22);
-    const ink = dark ? 'rgba(160,178,170,0.95)' : T.dim;
+    const cy = b.y + b.h / 2;
     ctx.save();
     if (press) ctx.globalAlpha = 0.72;
-    const cy = b.y + b.h / 2;
-    this._glyph(ctx, b.id, b.x + 8, cy, 12, dark ? 'rgba(160,178,170,0.90)' : T.dim, 1.1);
+    this._glyph(ctx, b.id, b.x + 8, cy, 12, press ? E1.accent : E1.note, 1.1);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = ink;
-    // 今日目标：入口常驻显示 x/3；有可领取奖励时右侧亮一枚小点
+    ctx.fillStyle = press ? E1.bright : E1.note;
     let label = b.label;
     let claimable = false;
     if (b.id === 'daily' && this.daily) {
@@ -2292,358 +1745,154 @@ export class Menu {
       } catch (e) { /* 存档异常保持默认文案 */ }
     }
     ctx.font = `${fs}px ${T.font}`;
-    _snapText(ctx, label, tx, cy + 1);
+    _snapText(ctx, label, tx, cy + 1, b.x + b.w - tx - 4);
     if (claimable) {
-      ctx.fillStyle = T.hi;
+      ctx.fillStyle = E1.paper;
       ctx.beginPath();
-      ctx.arc(b.x + b.w - 7, cy, 2.6, 0, Math.PI * 2);
+      ctx.arc(b.x + b.w - 6, cy, 2.6, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   }
 
-  // 模式小牌上的成品图：封面铺底（挑战关）+ 左侧图标；返回文字需要右移的距离
-  _chipModeArt(ctx, x, y, w, h, item, r) {
-    if (!item || !this.images) return 0;
-    if (item.cover) {
-      const img = this.images.get(item.cover);
-      if (img) {
-        const ar = w / h;
-        const iw = img.width, ih = img.height;
-        let sw = iw, sh = ih, sx = 0, sy = 0;
-        if (iw / ih > ar) { sw = ih * ar; sx = (iw - sw) / 2; }
-        else { sh = iw / ar; sy = (ih - sh) / 2; }
-        ctx.save();
-        this._rrect(ctx, x, y, w, h, r);
-        ctx.clip();
-        ctx.globalAlpha = 0.72;
-        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = 'rgba(5,12,16,0.32)';
-        ctx.fillRect(x, y, w, h);
-        ctx.restore();
-      }
+  // 模式单色矢量图标：替代彩色封面缩略图（美术宪法 §5）
+  _modeIcon(ctx, id, cx, cy, s, color = ICON_INK) {
+    const h = s / 2;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (id === 'coop') {
+      ctx.beginPath(); ctx.arc(cx - h * 0.34, cy + h * 0.1, h * 0.34, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + h * 0.34, cy - h * 0.1, h * 0.34, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.06, cy); ctx.lineTo(cx + h * 0.06, cy); ctx.stroke();
+    } else if (id === 'endless') {
+      ctx.beginPath();
+      ctx.moveTo(cx - h * 0.7, cy);
+      ctx.quadraticCurveTo(cx - h * 0.35, cy - h * 0.7, cx, cy);
+      ctx.quadraticCurveTo(cx + h * 0.35, cy + h * 0.7, cx + h * 0.7, cy);
+      ctx.stroke();
+    } else if (id === 'challenge' || id === 'no_supply' || id === 'glass' || String(id).indexOf('challenge') === 0) {
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.45, cy + h * 0.6); ctx.lineTo(cx - h * 0.45, cy - h * 0.6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.45, cy - h * 0.55); ctx.lineTo(cx + h * 0.55, cy - h * 0.28); ctx.lineTo(cx - h * 0.45, cy); ctx.closePath(); ctx.fill();
+    } else {
+      // 单人清图 / 默认：罗盘
+      ctx.beginPath(); ctx.arc(cx, cy, h * 0.68, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - h * 0.46); ctx.lineTo(cx + h * 0.22, cy + h * 0.26);
+      ctx.lineTo(cx, cy + h * 0.12); ctx.lineTo(cx - h * 0.22, cy + h * 0.26);
+      ctx.closePath(); ctx.fill();
     }
-    const art = item.icon || item.art;
-    const img = art && this.images.get(art);
-    if (!img) return 0;
-    const maxS = Math.min(24, h - 12);
-    const k = Math.min(maxS / img.width, maxS / img.height);
-    // 图标统一画到 24px（96 源图 = 1/4），百分比缩放取整避免半像素发虚
-    const dw = Math.max(10, Math.round(img.width * k)), dh = Math.max(10, Math.round(img.height * k));
-    const sprite = this._iconSprite(img, dw, dh, ICON_INK);
-    if (sprite) {
-      ctx.save();
-      ctx.globalAlpha = 0.82;
-      ctx.drawImage(sprite, x + 9 + (maxS - dw) / 2, y + (h - dh) / 2, dw, dh);
-      ctx.restore();
-    }
-    return Math.max(dw, 22) + 5;
+    ctx.restore();
   }
 
+  // E1 选择牌：扁平行 + 单色剪影图标 + 当前值；不再使用木纹/封面渐变
   _chip(ctx, c) {
     const T = theme();
-    const dark = T.dark;
     const isMode = c.id === 'mode';
     const item = isMode ? this._modeItem() : this.ships[this.selectedShip];
     const press = this.pressed && this.pressed.id === c.id;
-    const x = c.x, y = c.y, w = c.w, h = c.h;
-    // 浮动条里的两枚小牌：改成薄玻璃行，木牌带封面图会把控制条搅成"小游戏弹窗"
-    if (c.inBar) { this._barChip(ctx, c, isMode, item); return; }
-    if (dark) { this._woodChip(ctx, c, isMode, item); return; }
+    const x = c.x, y = c.y + (press ? 1 : 0), w = c.w, h = c.h;
     ctx.save();
-    if (press) ctx.translate(0, 1);
-    ctx.fillStyle = 'rgba(255,255,255,0.74)';
-    this._rrect(ctx, x, y, w, h, Math.min(12, h * 0.3)); ctx.fill();
-    ctx.strokeStyle = T.lineA(0.36);
+    if (!press) {
+      this._rrect(ctx, x, y + 2, w, h, 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.fill();
+    }
+    this._rrect(ctx, x, y, w, h, 2);
+    ctx.fillStyle = press ? T.panelHi : 'rgba(8,26,24,0.88)';
+    ctx.fill();
+    ctx.fillStyle = 'rgba(143,196,176,0.18)';
+    ctx.fillRect(x + 2, y + 0.5, w - 4, 1);
+    ctx.fillStyle = E1.accent;
+    ctx.fillRect(x + 1, y + Math.min(8, h * 0.2), 2, h - Math.min(16, h * 0.4));
+    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 2);
+    ctx.strokeStyle = press ? E1.accentA(0.62) : E1.line;
     ctx.lineWidth = 1;
-    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, Math.min(12, h * 0.3)); ctx.stroke();
-    // 左侧短光条：把「可切换」这件事说清楚
-    const lg = ctx.createLinearGradient(x, y, x, y + h);
-    lg.addColorStop(0, T.accentA(0.85));
-    lg.addColorStop(1, T.accentA(0.15));
-    ctx.fillStyle = lg;
-    ctx.fillRect(x + 1, y + h * 0.28, 2, h * 0.44);
-    const artShift = this._chipModeArt(ctx, x, y, w, h, item, Math.min(12, h * 0.3));
-
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = T.accentA(0.66);
-    ctx.font = `10px ${T.font}`;
-    this._tracked(ctx, isMode ? '模 式' : '船 型', x + 13 + artShift, y + (h < 40 ? 13 : 16), 1.6);
-    ctx.fillStyle = T.ink;
-    ctx.font = `bold ${h < 40 ? 12 : 14}px ${T.font}`;
-    _snapText(ctx, item.name, x + 13 + artShift, y + h - (h < 40 ? 8 : 11));
-    const ax = x + w - 15, ay = y + h / 2;
-    ctx.strokeStyle = T.accentA(0.5);
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
     ctx.stroke();
-    ctx.restore();
-  }
-
-  // 浮动条内的选择行：一行标签 + 一行当前值 + 右侧箭头，只有一道细边
-  _barChip(ctx, c, isMode, item) {
-    const T = theme();
-    const press = this.pressed && this.pressed.id === c.id;
-    const x = c.x, y = c.y, w = c.w, h = c.h;
-    const rr = 9;
-    ctx.save();
-    if (press) ctx.translate(0, 1);
-    ctx.fillStyle = press ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.05)';
-    this._rrect(ctx, x, y, w, h, rr); ctx.fill();
-    ctx.strokeStyle = 'rgba(214,226,220,0.14)';
-    ctx.lineWidth = 1;
-    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, rr); ctx.stroke();
-    // 左侧一小段铜绿光条：仍然"可切换"
-    const lg = ctx.createLinearGradient(x, y, x, y + h);
-    lg.addColorStop(0, 'rgba(111,175,152,0.85)');
-    lg.addColorStop(1, 'rgba(111,175,152,0.10)');
-    ctx.fillStyle = lg;
-    ctx.fillRect(x + 1.5, y + h * 0.28, 2, h * 0.44);
+    let tx = x + 12;
+    if (isMode) {
+      const sz = Math.min(20, h - 16);
+      this._modeIcon(ctx, item.id, tx + sz / 2, y + h / 2, sz, press ? E1.accentHi : ICON_INK);
+      tx += sz + 8;
+    } else {
+      const img = item.art && this.images && this.images.get(item.art);
+      if (img) {
+        const sz = Math.min(22, h - 14);
+        const sprite = this._iconSprite(img, sz, sz, ICON_INK);
+        if (sprite) {
+          ctx.save();
+          ctx.globalAlpha = 0.85;
+          ctx.drawImage(sprite, tx, y + (h - sz) / 2, sz, sz);
+          ctx.restore();
+          tx += sz + 8;
+        }
+      }
+    }
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(150,168,160,0.82)';
+    ctx.fillStyle = E1.note;
     ctx.font = `10px ${T.font}`;
-    _snapText(ctx, isMode ? '模式' : '船型', x + 11, y + h * 0.32);
-    ctx.fillStyle = INK.title;
-    ctx.font = `bold ${h >= 40 ? 14 : 13}px ${T.font}`;
-    _snapText(ctx, item.name, x + 11, y + h * 0.68, w - 34);
-    const ax = x + w - 13, ay = y + h / 2;
-    ctx.strokeStyle = 'rgba(111,175,152,0.62)';
-    ctx.lineWidth = 1.2;
+    _snapText(ctx, isMode ? '模式' : '船型', tx, y + h * 0.32, w - (tx - x) - 20);
+    ctx.fillStyle = E1.bright;
+    ctx.font = `bold ${h >= 42 ? 14 : 13}px ${T.font}`;
+    _snapText(ctx, item.name, tx, y + h * 0.69, w - (tx - x) - 22);
+    const ax = x + w - 14, ay = y + h / 2;
+    ctx.strokeStyle = E1.accentA(0.7);
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
     ctx.stroke();
     ctx.restore();
   }
 
-  // 湿木小牌：木纹 + 湿面反光 + 黄铜包边/铜钉，和玻璃、铜牌区分层级
-  _woodChip(ctx, c, isMode, item) {
-    const T = theme();
-    const x = c.x, y = c.y, w = c.w, h = c.h;
-    const press = this.pressed && this.pressed.id === c.id;
-    const rr = Math.min(4, Math.max(2, h * 0.09));
-    ctx.save();
-    if (press) ctx.translate(0, 1);
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    this._rrect(ctx, x + 0.8, y + 2, w, h, rr); ctx.fill();
-
-    const g = ctx.createLinearGradient(x, y, x + w * 0.85, y + h);
-    g.addColorStop(0, '#45331f');
-    g.addColorStop(0.45, '#33261a');
-    g.addColorStop(1, '#1d1610');
-    ctx.fillStyle = g;
-    this._rrect(ctx, x, y, w, h, rr); ctx.fill();
-
-    ctx.save();
-    this._rrect(ctx, x, y, w, h, rr); ctx.clip();
-    let seed = 20261211 + Math.round(w) * 3 + Math.round(c.y) * 9;
-    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-    for (let i = 0; i < 7; i++) {
-      const yy = y + h * (0.14 + i * 0.115);
-      ctx.strokeStyle = i % 2 ? 'rgba(12,9,5,0.42)' : 'rgba(120,92,58,0.14)';
-      ctx.lineWidth = i % 2 ? 0.9 : 0.7;
-      ctx.beginPath();
-      for (let xx = x; xx <= x + w; xx += 9) {
-        const y2 = yy + Math.sin(xx / 24 + i) * 0.9;
-        if (xx === x) ctx.moveTo(xx, y2); else ctx.lineTo(xx, y2);
-      }
-      ctx.stroke();
-    }
-    // 木板拼缝：像一块钉在舷侧的旧甲板
-    for (const fx of [0.34, 0.67]) {
-      ctx.fillStyle = 'rgba(8,6,3,0.45)';
-      ctx.fillRect(x + w * fx, y + 1, 1, h - 2);
-      ctx.fillStyle = 'rgba(190,160,112,0.06)';
-      ctx.fillRect(x + w * fx + 1, y + 1, 0.8, h - 2);
-    }
-    ctx.fillStyle = 'rgba(8,6,3,0.30)';
-    ctx.fillRect(x, y + h * 0.5, w, 0.8);
-    // 湿面反光只落在受光侧
-    const sheen = ctx.createLinearGradient(x, y, x + w * 0.8, y + h * 0.9);
-    sheen.addColorStop(0, 'rgba(188,222,220,0.10)');
-    sheen.addColorStop(0.35, 'rgba(188,222,220,0.025)');
-    sheen.addColorStop(1, 'rgba(188,222,220,0)');
-    ctx.fillStyle = sheen;
-    ctx.fillRect(x, y, w, h);
-    // 木纹结疤
-    if (rnd() > 0.35) {
-      const kx = x + w * (0.55 + rnd() * 0.3), ky = y + h * (0.55 + rnd() * 0.2);
-      ctx.save();
-      ctx.translate(kx, ky);
-      ctx.scale(2.1, 1);
-      ctx.strokeStyle = 'rgba(10,7,4,0.32)';
-      ctx.lineWidth = 0.8;
-      ctx.beginPath(); ctx.arc(0, 0, 1.6, 0, Math.PI * 2); ctx.stroke();
-      ctx.restore();
-    }
-    ctx.restore();
-
-    const artShift = this._chipModeArt(ctx, x, y, w, h, item, rr);
-
-    // 旧铁包边：上左受光、下右背光，不做金黄
-    ctx.fillStyle = 'rgba(170,182,170,0.42)';
-    ctx.fillRect(x + rr, y + 0.5, w - rr * 2, 1);
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    ctx.fillRect(x + rr, y + h - 1, w - rr * 2, 1);
-    ctx.strokeStyle = 'rgba(0,0,0,0.30)';
-    ctx.lineWidth = 1;
-    this._rrect(ctx, x + 1.2, y + 1.2, w - 2.4, h - 2.4, Math.max(1, rr - 1));
-    ctx.stroke();
-    this._rivet(ctx, x + 5, y + h / 2, 1.15);
-    this._rivet(ctx, x + w - 5, y + h / 2, 1.15);
-    // 四角包角：只勾受光侧，避免又变成等宽描边
-    ctx.strokeStyle = 'rgba(170,182,170,0.38)';
-    ctx.lineWidth = 1;
-    for (const [bx, by, dx, dy] of [
-      [x + 2.5, y + 2.5, 1, 1], [x + w - 2.5, y + 2.5, -1, 1],
-      [x + 2.5, y + h - 2.5, 1, -1], [x + w - 2.5, y + h - 2.5, -1, -1],
-    ]) {
-      ctx.beginPath();
-      ctx.moveTo(bx + dx * 4, by);
-      ctx.lineTo(bx, by);
-      ctx.lineTo(bx, by + dy * 4);
-      ctx.stroke();
-    }
-
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = 'rgba(150,168,160,0.78)';
-    ctx.font = `10px ${T.font}`;
-    this._tracked(ctx, isMode ? '模 式' : '船 型', x + 13 + artShift, y + (h < 40 ? 13 : 16), 1.6);
-    const vy = y + h - (h < 40 ? 8 : 11);
-    ctx.font = `bold ${h < 40 ? 12 : 14}px ${T.font}`;
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    _snapText(ctx, item.name, x + 13.6 + artShift, vy + 1);
-    ctx.fillStyle = INK.title;
-    _snapText(ctx, item.name, x + 13 + artShift, vy);
-    const ax = x + w - 15, ay = y + h / 2;
-    ctx.strokeStyle = 'rgba(111,175,152,0.62)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // 控制台底板：横屏是左下角浮动条，竖屏是底部甲板
+  // 控制台底板：横屏是左下角浮动条，竖屏是底部甲板（E1 扁平材质）
   _renderDeck(ctx) {
     const d = this._deck;
     if (!d) return;
-    const T = theme();
-    const dark = T.dark;
     if (d.float) { this._floatingDeck(ctx, d); return; }
-    this._panel(ctx, d.x, d.y, d.w, d.h, this._portrait ? 20 : 18);
+    const T = theme();
+    drawPanel(ctx, d.x, d.y, d.w, d.h, { r: 3, fill: T.panel, stroke: T.line });
     ctx.save();
     ctx.textBaseline = 'alphabetic';
-    this._kicker(ctx, this._portrait ? '航 行 控 制' : '航 行 控 制', d.x + d.pad, d.y + (d.compact ? 19 : 24),
-      dark ? 'rgba(111,175,152,0.80)' : T.accentA(0.60));
+    this._kicker(ctx, '航 行 控 制', d.x + d.pad, d.y + (d.compact ? 19 : 24), E1.accentA(0.82));
     ctx.textAlign = 'right';
-    ctx.fillStyle = dark ? 'rgba(150,168,160,0.62)' : T.faint;
+    ctx.fillStyle = E1.dim;
     ctx.font = `10px ${T.font}`;
     _snapText(ctx, 'N O . 0 1', d.x + d.w - d.pad, d.y + (d.compact ? 19 : 24));
     ctx.restore();
   }
 
-  // 浮动控制条：一块薄玻璃压在海面上，不做整块面板——留白比包边更像"航控台"而不是弹窗
   _floatingDeck(ctx, d) {
-    const r = 16;
-    const { x, y, w, h } = d;
-    ctx.save();
-    // 落影（贴海面的一层淡影，不描边）
-    ctx.fillStyle = 'rgba(0,0,0,0.16)';
-    this._rrect(ctx, x + 2, y + 7, w, h, r); ctx.fill();
-    // 玻璃：上浅下深（压薄一点，海面透得出来）
-    const g = ctx.createLinearGradient(x, y, x, y + h);
-    g.addColorStop(0, 'rgba(7,16,20,0.48)');
-    g.addColorStop(1, 'rgba(4,10,14,0.30)');
-    ctx.fillStyle = g;
-    this._rrect(ctx, x, y, w, h, r); ctx.fill();
-    // 上沿受光 / 下沿压暗，只做两道，不加等宽描边
-    ctx.strokeStyle = 'rgba(214,226,220,0.16)';
-    ctx.lineWidth = 1;
-    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r); ctx.stroke();
-    ctx.strokeStyle = 'rgba(0,0,0,0.34)';
-    this._rrect(ctx, x + 1.5, y + 1.5, w - 3, h - 3, r - 1); ctx.stroke();
-    // 左上小铜绿角标：保留"仪表"语汇但不抢戏
-    const vg = ctx.createLinearGradient(x + 6, y + 10, x + 6, y + 34);
-    vg.addColorStop(0, 'rgba(111,175,152,0.60)');
-    vg.addColorStop(1, 'rgba(111,175,152,0)');
-    ctx.fillStyle = vg;
-    ctx.fillRect(x + 6, y + 10, 1.4, 24);
-    ctx.restore();
+    const T = theme();
+    drawPanel(ctx, d.x, d.y, d.w, d.h, { r: 3, fill: 'rgba(11,32,28,0.88)', stroke: T.line, offset: true });
+    ctx.fillStyle = E1.accent;
+    ctx.fillRect(d.x + 1, d.y + 12, 2, 22);
   }
 
   _renderTitle(ctx) {
     const T = theme();
-    const dark = T.dark;
     const tp = this._titlePos;
     if (!tp) return;
     const { x, y, size, compact } = tp;
     ctx.save();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    // 小标 + 左侧竖向光条
-    this._kicker(ctx, 'DEEP SEA ROGUELIKE  ·  第 二 章', x, y - size - (compact ? 14 : 20),
-      dark ? 'rgba(150,168,160,0.62)' : T.accentA(0.70));
-    const vg = ctx.createLinearGradient(x - 18, y - size, x - 18, y + 8);
-    if (dark) {
-      vg.addColorStop(0, 'rgba(111,175,152,0)');
-      vg.addColorStop(0.35, 'rgba(111,175,152,0.62)');
-      vg.addColorStop(1, 'rgba(111,175,152,0)');
-    } else {
-      vg.addColorStop(0, T.accentA(0));
-      vg.addColorStop(0.35, T.accentA(0.85));
-      vg.addColorStop(1, T.accentA(0));
-    }
-    ctx.fillStyle = vg;
-    ctx.fillRect(x - 20, y - size * 0.94, 1.5, size * 1.05);
-
-    const tg = ctx.createLinearGradient(x, y - size * 0.92, x, y + size * 0.08);
-    if (dark) {
-      tg.addColorStop(0, INK.hero);
-      tg.addColorStop(0.55, '#b3c6bd');
-      tg.addColorStop(1, '#7f9a90');
-    } else {
-      tg.addColorStop(0, T.title0);
-      tg.addColorStop(0.55, T.title1);
-      tg.addColorStop(1, T.accent);
-    }
+    this._kicker(ctx, 'DEEP SEA ROGUELIKE  ·  第 二 章', x, y - size - (compact ? 12 : 18), E1.accentA(0.8));
+    ctx.fillStyle = E1.accent;
+    ctx.fillRect(x - 18, y - size * 0.92, 2, size * 1.02);
     ctx.font = `bold ${size}px ${T.font}`;
-    if (dark) {
-      // 去掉发光：左上留一线受光，右下压暗，像刻在空气里的青白字
-      ctx.fillStyle = 'rgba(214,226,220,0.12)';
-      _snapText(ctx, '怒潮孤帆', x - 0.7, y - 0.8);
-      ctx.fillStyle = 'rgba(1,7,10,0.55)';
-      _snapText(ctx, '怒潮孤帆', x + 1.5, y + 2);
-    } else {
-      ctx.save();
-      ctx.shadowColor = 'rgba(20,100,120,0.18)';
-      ctx.shadowBlur = 26;
-      ctx.fillStyle = tg;
-      _snapText(ctx, '怒潮孤帆', x, y);
-      ctx.restore();
-    }
-    ctx.fillStyle = tg;
+    ctx.fillStyle = 'rgba(1,7,10,0.62)';
+    _snapText(ctx, '怒潮孤帆', x + 1.4, y + 1.8);
+    ctx.fillStyle = E1.bright;
     _snapText(ctx, '怒潮孤帆', x, y);
-
-    ctx.fillStyle = dark ? 'rgba(185,201,194,0.82)' : T.sub;
+    ctx.fillStyle = E1.inkSoft;
     ctx.font = `${compact ? 12 : 15}px ${T.font}`;
     _snapText(ctx, '三分钟一潮 · 活着回港，才算赢', x, y + (compact ? 22 : 30));
-
-    const lw = size * 2.6 + Math.sin(this.time * 0.7) * size * 0.18;
-    const lg = ctx.createLinearGradient(x, 0, x + lw, 0);
-    if (dark) {
-      lg.addColorStop(0, 'rgba(111,175,152,0.58)');
-      lg.addColorStop(1, 'rgba(111,175,152,0)');
-    } else {
-      lg.addColorStop(0, T.accentA(0.8));
-      lg.addColorStop(1, T.accentA(0));
-    }
-    ctx.fillStyle = lg;
-    ctx.fillRect(x, y + (compact ? 34 : 44), lw, 1.2);
+    ctx.fillStyle = E1.accentA(0.55);
+    ctx.fillRect(x, y + (compact ? 34 : 44), Math.min(size * 2.6, this.w - x * 2), 1);
     ctx.restore();
   }
 
@@ -2714,43 +1963,54 @@ export class Menu {
     _snapText(ctx, '拖动即摇杆 · 舷炮自动开火 · 撑到 2:50 撤离', p.x + pad, p.y + (this._portrait ? 90 : 100));
 
     const lines = [
-      ['移动', '按住屏幕任意位置拖动 = 虚拟摇杆'],
-      ['开火', '舷侧火炮自动齐射，无需操作'],
-      ['冲刺', '右下「冲刺」键：短促位移 + 0.28 秒免伤'],
-      ['穿甲', '穿甲炮自动充能，蓄满沿船头发射（破铁甲/力竭 BOSS）'],
-      ['升级', '击杀积累经验，升级时同一面板连选 2 张强化构筑'],
-      ['进化', '武器 Lv2 + 被动 Lv1 = 形态质变；舷炮 Lv3 + 风帆 Lv1'],
-      ['大招', '右下「风暴之眼」：清场 + 1.2 秒无敌，冷却 30 秒'],
-      ['联机', '主菜单「联机大厅」：快速匹配 / 建房 / 6 位房号加入'],
-      ['撤离', '2:50 撤离倒计时 10 秒，撑住即撤离成功'],
-      ['BOSS', '2:50 深海巨兽上涌；横扫扇区预警，力竭时贴身斩杀'],
-      ['借浪', '顺浪加成；高速蓄满自动跳浪，落地范围伤害 + 无敌'],
-      ['鲨鱼', '水面出现红色落点圈 = 立刻驶离，圈内会被撕咬'],
-      ['道具', '侦察 / 灯塔 / 斗篷：信息与生存，点击血条下方槽位使用'],
-      ['成长', '撤离打捞遗物，回船坞做永久改造'],
-      ['双人', '左右半屏各一套摇杆；超绳距减速，靠近残骸长按救援 3 秒'],
-      ['个人最佳', '每天同一种子，主菜单查看本机前五'],
+      ['移动', '任意处拖动 = 虚拟摇杆'],
+      ['开火', '舷侧火炮自动齐射'],
+      ['冲刺', '右下「冲刺」· 0.28 秒免伤'],
+      ['穿甲', '自动充能 · 满格沿船头射出'],
+      ['升级', '同一面板连选 2 张强化'],
+      ['进化', '主武器 + 同系被动 到火候'],
+      ['大招', '1.2 秒无敌 · 冷却 30 秒'],
+      ['联机', '主菜单「联机大厅」'],
+      ['撤离', '2:50 撤离倒计时 10 秒'],
+      ['BOSS', '2:50 巨兽上涌 · 力竭斩杀'],
+      ['借浪', '顺浪加成 · 满速自动跳浪'],
+      ['鲨鱼', '红色落点圈 = 立刻驶离'],
+      ['道具', '点血条下方槽位使用'],
+      ['成长', '撤离带回遗物 · 船坞改造'],
+      ['双人', '长按救援 3 秒 · 左右半屏各一套'],
+      ['个人最佳', '每天同一种子 · 本机前五'],
     ];
     const twoCol = !this._portrait && (p.w >= 760 || h < 560);
     const colW = twoCol ? (p.w - pad * 2 - 40) / 2 : p.w - pad * 2;
     const rowsPerCol = Math.ceil(lines.length / (twoCol ? 2 : 1));
     const top = p.y + (this._portrait ? 118 : 132);
     const bottom = p.y + p.h - (this._portrait ? 40 : 36);
-    const rowH = Math.max(18, Math.min(twoCol ? 48 : (this._portrait ? 30 : 38), Math.floor((bottom - top) / rowsPerCol)));
-    const rowOffset = Math.max(0, Math.floor((bottom - top - rowH * rowsPerCol) / 2));
+    const keyW = this._portrait ? 50 : 58;
+    const valW = colW - keyW;
+    const valSize = this._portrait ? 11 : 12;
+    ctx.font = `${valSize}px ${T.font}`;
+    const rowLines = lines.map(([k, v]) => this._wrap(ctx, v, valW, 2));
+    const lineH = Math.max(14, valSize + 5);
+    const totalLines = rowLines.reduce((n, ls) => n + ls.length, 0);
+    const gap = Math.max(0, Math.min(8, Math.floor(((bottom - top) - totalLines * lineH) / Math.max(1, lines.length - 1))));
+    let cy = top + Math.max(0, Math.floor(((bottom - top) - (totalLines * lineH + gap * (lines.length - 1))) / 2));
     lines.forEach(([k, v], i) => {
       const col = twoCol ? Math.floor(i / rowsPerCol) : 0;
       const row = twoCol ? i % rowsPerCol : i;
       const x = p.x + pad + col * (colW + 40);
-      const y = top + rowOffset + row * rowH;
+      const y = col === 0 ? cy : top + Math.max(0, Math.floor(((bottom - top) - (rowLines.slice(rowsPerCol).reduce((n, ls) => n + ls.length, 0) * lineH + gap * (rowsPerCol - 1)) / 2))) + row * (lineH + gap);
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
-      ctx.fillStyle = T.accentA(0.85);
-      ctx.font = `bold ${this._portrait ? 10 : 11}px ${T.font}`;
-      _snapText(ctx, k, x, y);
-      ctx.fillStyle = T.sub;
-      ctx.font = `${this._portrait ? 10 : 11.5}px ${T.font}`;
-      _snapText(ctx, v, x + (this._portrait ? 52 : 60), y, colW - (this._portrait ? 52 : 60));
+      ctx.fillStyle = E1.accent;
+      ctx.font = `bold ${valSize}px ${T.font}`;
+      _snapText(ctx, k, x, y + lineH / 2, keyW - 6);
+      ctx.fillStyle = E1.inkSoft;
+      ctx.font = `${valSize}px ${T.font}`;
+      const ls = rowLines[i];
+      for (let li = 0; li < ls.length; li++) {
+        _snapText(ctx, ls[li], x + keyW, y + li * lineH + lineH / 2, valW);
+      }
+      if (!twoCol) cy += ls.length * lineH + gap;
     });
     ctx.textAlign = 'center';
     ctx.fillStyle = T.faint;
@@ -2774,19 +2034,22 @@ export class Menu {
     const pad = this._portrait ? 20 : 30;
 
     if (this._portrait) {
-      this._kicker(ctx, 'D R Y D O C K', p.x + pad, p.y + 30, T.accentA(0.64));
+      const ys = h < 700;
+      if (!ys) this._kicker(ctx, 'D R Y D O C K', p.x + pad, p.y + 24, E1.accentA(0.85));
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = T.ink;
-      ctx.font = `bold 30px ${T.font}`;
-      _snapText(ctx, '船坞', p.x + pad, p.y + 64);
-      ctx.fillStyle = T.dim;
-      ctx.font = `10px ${T.font}`;
-      _snapText(ctx, '从海底捞上来的，钉进龙骨里', p.x + pad, p.y + 84);
-      // 遗物计数：右侧一枚发光胶囊
-      const cw = 116, ch = 42;
-      const cx = p.x + p.w - pad - cw - 42, cy = p.y + 26;
-      this._card(ctx, cx, cy, cw, ch, { active: true, r: 12 });
+      ctx.fillStyle = E1.bright;
+      ctx.font = `bold ${ys ? 26 : 30}px ${T.font}`;
+      _snapText(ctx, '船坞', p.x + pad, p.y + (ys ? 54 : 64));
+      if (!ys) {
+        ctx.fillStyle = E1.note;
+        ctx.font = `11px ${T.font}`;
+        _snapText(ctx, '从海底捞上来的，钉进龙骨里', p.x + pad, p.y + 84);
+      }
+      // 遗物计数：E1 扁平资源牌
+      const cw = 116, ch = 40;
+      const cx = p.x + p.w - pad - cw - 42, cy = p.y + (ys ? 14 : 24);
+      this._card(ctx, cx, cy, cw, ch, { active: true });
       this._glyph(ctx, 'relic', cx + 22, cy + ch / 2, 16, T.accent);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
@@ -2796,17 +2059,11 @@ export class Menu {
       ctx.fillStyle = T.dim;
       ctx.font = `10px ${T.font}`;
       _snapText(ctx, '遗物', cx + 40, cy + ch / 2 + 14);
-      this._rule(ctx, p.x + pad, p.y + 104, p.w - pad * 2, 0.16);
+      this._rule(ctx, p.x + pad, p.y + (ys ? 74 : 104), p.w - pad * 2, 0.20);
     } else {
       const rail = this._yardRail || 300;
       const rx = p.x + rail;
-      const vg = ctx.createLinearGradient(rx, p.y + 30, rx, p.y + p.h - 30);
-      vg.addColorStop(0, T.lineA(0.02));
-      vg.addColorStop(0.2, T.lineA(0.20));
-      vg.addColorStop(0.8, T.lineA(0.14));
-      vg.addColorStop(1, T.lineA(0.02));
-      ctx.fillStyle = vg;
-      ctx.fillRect(rx, p.y + 30, 1, p.h - 60);
+      drawDivider(ctx, rx, p.y + 30, 1, 0.22); ctx.fillRect(rx, p.y + 30, 1, p.h - 60);
 
       const compact = this.h < 560;
       this._kicker(ctx, 'D R Y D O C K', p.x + pad, p.y + (compact ? 30 : 42), T.accentA(0.64));
@@ -2881,6 +2138,33 @@ export class Menu {
       const press = this.pressed && this.pressed.id === r.id;
       ctx.save();
       if (press) ctx.translate(0, 1);
+      if (this._yardCols === 2 && this._portrait) {
+        this._card(ctx, r.x, r.y, r.w, r.h, { active: afford, alpha: maxed ? 0.72 : 1 });
+        const nameTxt2 = u.max > 1 ? `${u.name} ${lv}/${u.max}` : u.name;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = maxed ? E1.dim : E1.ink;
+        ctx.font = `bold 11px ${T.font}`;
+        _snapText(ctx, nameTxt2, r.x + 10, r.y + r.h * 0.34, r.w - 20);
+        ctx.font = `10px ${T.font}`;
+        if (maxed) {
+          const isUnlock = r.id.endsWith('Unlock');
+          const wid = isUnlock ? r.id.replace('Unlock', '') : '';
+          const equipped = isUnlock && this.meta.isEquipped(wid);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = equipped ? E1.accent : E1.note;
+          _snapText(ctx, isUnlock ? (equipped ? '出海携带' : '点击装上') : (u.max === 1 ? '已解锁' : '已满级'), r.x + 10, r.y + r.h * 0.68, r.w - 20);
+        } else {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = afford ? E1.paper : E1.dim;
+          _snapText(ctx, `${cost} 遗物`, r.x + 10, r.y + r.h * 0.68, r.w - 36);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = afford ? E1.accent : E1.note;
+          _snapText(ctx, afford ? (u.max === 1 ? '解锁' : '升级') : '不足', r.x + r.w - 10, r.y + r.h * 0.68, 28);
+        }
+        ctx.restore();
+        continue;
+      }
       this._card(ctx, r.x, r.y, r.w, r.h, { active: afford, alpha: maxed ? 0.72 : 1 });
       const compact = r.h < 56;
       const tight = compact && r.h < 42;
@@ -2918,7 +2202,7 @@ export class Menu {
         const isUnlock = r.id.endsWith('Unlock');
         const wid = isUnlock ? r.id.replace('Unlock', '') : '';
         const equipped = isUnlock && this.meta.isEquipped(wid);
-        ctx.fillStyle = equipped ? T.accent : 'rgba(127,179,158,0.78)';
+        ctx.fillStyle = equipped ? T.accent : E1.accentA(0.82);
         ctx.font = `bold ${compact ? 10 : 12}px ${T.font}`;
         _snapText(ctx, isUnlock ? (equipped ? '出海携带' : '点击装上') : (u.max === 1 ? '已解锁' : '已满级'),
           r.x + r.w - 14, r.y + r.h / 2 + 3);
@@ -2982,15 +2266,29 @@ export class Menu {
       const rosterBottom = p.y + 96 + 2 * ch + gap;
       const footerH = 44;
       const footerY = p.y + p.h - pad - footerH;
-      const statsH = 196;
-      const statsY = footerY - 12 - statsH;
-      const stageH = 104;
-      const stageY = statsY - 12 - stageH;
-      const portY = rosterBottom + 12;
-      this._shipPortraitBox = { x: p.x + pad, y: portY, w: p.w - pad * 2, h: Math.max(150, stageY - 12 - portY) };
-      const sw = (p.w - pad * 2 - 12) / 3;
-      this._shipStageRects = [0, 1, 2].map((i) => ({ x: p.x + pad + i * (sw + 6), y: stageY, w: sw, h: stageH }));
-      this._shipStatsBox = { x: p.x + pad, y: statsY, w: p.w - pad * 2, h: statsH };
+      this._shipCompactPortrait = p.h < 640;
+      if (this._shipCompactPortrait) {
+        // 320×568：立绘与数值并排，三阶卡横排在下方，避免三块区域重叠
+        const stageH = 92;
+        const stageY = footerY - 10 - stageH;
+        const mainY = rosterBottom + 10;
+        const mainH = Math.max(140, stageY - 10 - mainY);
+        const leftW = Math.floor((p.w - pad * 2 - 10) * 0.48);
+        this._shipPortraitBox = { x: p.x + pad, y: mainY, w: leftW, h: mainH };
+        this._shipStatsBox = { x: p.x + pad + leftW + 10, y: mainY, w: p.w - pad * 2 - leftW - 10, h: mainH };
+        const sw = (p.w - pad * 2 - 12) / 3;
+        this._shipStageRects = [0, 1, 2].map((i) => ({ x: p.x + pad + i * (sw + 6), y: stageY, w: sw, h: stageH }));
+      } else {
+        const statsH = 196;
+        const statsY = footerY - 12 - statsH;
+        const stageH = 104;
+        const stageY = statsY - 12 - stageH;
+        const portY = rosterBottom + 12;
+        this._shipPortraitBox = { x: p.x + pad, y: portY, w: p.w - pad * 2, h: Math.max(150, stageY - 12 - portY) };
+        const sw = (p.w - pad * 2 - 12) / 3;
+        this._shipStageRects = [0, 1, 2].map((i) => ({ x: p.x + pad + i * (sw + 6), y: stageY, w: sw, h: stageH }));
+        this._shipStatsBox = { x: p.x + pad, y: statsY, w: p.w - pad * 2, h: statsH };
+      }
       const bw = Math.min(176, p.w - pad * 2 - 120);
       this._shipUse = { x: p.x + (p.w - bw) / 2, y: footerY, w: bw, h: footerH };
       this._shipPrev = { x: p.x + pad, y: footerY, w: 44, h: footerH };
@@ -3001,7 +2299,7 @@ export class Menu {
       const cw = (p.w - pad * 2 - gap * 4) / 5;
       this._shipRosterRects = [];
       for (let i = 0; i < 5; i++) this._shipRosterRects.push({ x: p.x + pad + i * (cw + gap), y: p.y + 84, w: cw, h: ch });
-      const footerH = 34;
+      const footerH = 40;
       const footerY = p.y + p.h - 12 - footerH;
       const mainY = p.y + 84 + ch + 12;
       const mainH = footerY - 10 - mainY;
@@ -3021,7 +2319,7 @@ export class Menu {
       const cw = (p.w - pad * 2 - gap * 4) / 5;
       this._shipRosterRects = [];
       for (let i = 0; i < 5; i++) this._shipRosterRects.push({ x: p.x + pad + i * (cw + gap), y: p.y + 104, w: cw, h: ch });
-      const footerH = 42;
+      const footerH = 44;
       const footerY = p.y + p.h - pad - footerH;
       const mainY = p.y + 104 + ch + 18;
       const mainH = footerY - 12 - mainY;
@@ -3072,7 +2370,7 @@ export class Menu {
       return {
         id: s.id, name: s.name, art: s.art, desc: s.desc,
         kit, kitNames, perk: null, owned: true, selectable: true,
-        tint: s.id === 'ram' ? '#a9bcc1' : s.id === 'lantern' ? '#d6c59a' : '#a9bdb4',
+        tint: '#b9c9c2',
         feature: s.desc, unlock: '',
       };
     });
@@ -3088,8 +2386,8 @@ export class Menu {
         unlock: region ? `首通「${region.name}」` : '大世界图纸',
       });
     };
-    addBlueprintShip('ship_icebreaker', '破冰号', 'shipRamHull', '#b9d3d8');
-    addBlueprintShip('ship_fisher', '渔火号', 'shipLanternHull', '#dfb98f');
+    addBlueprintShip('ship_icebreaker', '破冰号', 'shipRamHull', '#b9c9c2');
+    addBlueprintShip('ship_fisher', '渔火号', 'shipLanternHull', '#b9c9c2');
     return roster;
   }
 
@@ -3154,7 +2452,7 @@ export class Menu {
   }
 
   _shipViewerTap(x, y) {
-    const hit = (r) => r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+    const hit = (r) => hitBox(r, x, y, 0, 44);
     if (hit(this._shipClose)) { this.showShipViewer = false; return null; }
     if (hit(this._shipPrev)) { this._shipFocusBy(-1); return null; }
     if (hit(this._shipNext)) { this._shipFocusBy(1); return null; }
@@ -3263,22 +2561,25 @@ export class Menu {
 
     const hullBox = { x: box.x + 14, y: box.y + 38, w: box.w - 28, h: box.h - 72 };
     this._drawShipStage(ctx, ship, stage, hullBox, { locked: !ship.owned, alpha: ship.owned ? 1 : 0.42, color: ship.tint });
+    const narrow = box.w < 180;
     if (!ship.owned) {
       this._shipLock(ctx, box.x + box.w / 2, box.y + box.h * 0.46, 18, T.faint);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = T.dim;
+      ctx.fillStyle = E1.note;
       ctx.font = `${this._portrait ? 11 : 12}px ${T.font}`;
-      _snapText(ctx, `未解锁 · ${ship.unlock}`, box.x + box.w / 2, box.y + box.h - 14, box.w - 24);
+      _snapText(ctx, narrow ? '未解锁' : `未解锁 · ${ship.unlock}`, box.x + box.w / 2, box.y + box.h - 10, box.w - 12);
     } else {
-      const label = stage === curStage
-        ? `当前 · 第 ${curStage} 阶 · ${SHIP_STAGE_NAMES[curStage]}`
-        : `预览 · 第 ${stage} 阶 · ${SHIP_STAGE_NAMES[stage]}`;
+      const label = narrow
+        ? (stage === curStage ? `当前·${curStage}阶 ${SHIP_STAGE_NAMES[curStage]}` : `预览·${stage}阶 ${SHIP_STAGE_NAMES[stage]}`)
+        : (stage === curStage
+          ? `当前 · 第 ${curStage} 阶 · ${SHIP_STAGE_NAMES[curStage]}`
+          : `预览 · 第 ${stage} 阶 · ${SHIP_STAGE_NAMES[stage]}`);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = stage === curStage ? T.accent : T.dim;
+      ctx.fillStyle = stage === curStage ? E1.accent : E1.note;
       ctx.font = `${this._portrait ? 11 : 12}px ${T.font}`;
-      _snapText(ctx, label, box.x + box.w / 2, box.y + box.h - 14, box.w - 24);
+      _snapText(ctx, label, box.x + box.w / 2, box.y + box.h - (narrow ? 8 : 14), box.w - 12);
     }
   }
 
@@ -3295,21 +2596,23 @@ export class Menu {
       alpha: !ship.owned ? 0.30 : stage <= curStage ? 0.95 : 0.50,
       color: ship.tint,
     });
+    const narrow = r.w < 128;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = viewing ? T.ink : T.dim;
-    ctx.font = `bold ${r.w < 120 ? 10 : 12}px ${T.font}`;
-    _snapText(ctx, `第 ${stage} 阶 · ${SHIP_STAGE_NAMES[stage]}`, r.x + 8, r.y + r.h - 16, r.w - 38);
+    ctx.fillStyle = viewing ? E1.bright : E1.note;
+    ctx.font = `bold ${narrow ? 10 : 12}px ${T.font}`;
+    const label = narrow ? `${stage}阶 ${SHIP_STAGE_NAMES[stage]}` : `第 ${stage} 阶 · ${SHIP_STAGE_NAMES[stage]}`;
+    _snapText(ctx, label, r.x + 8, r.y + r.h - (narrow ? 10 : 16), r.w - (narrow ? 16 : 38));
     if (current) {
       ctx.textAlign = 'right';
-      ctx.fillStyle = T.accent;
-      ctx.font = `${r.w < 120 ? 9 : 10}px ${T.font}`;
-      _snapText(ctx, '当前', r.x + r.w - 8, r.y + r.h - 16);
+      ctx.fillStyle = E1.accent;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, '当前', r.x + r.w - 8, r.y + (narrow ? 14 : r.h - 16));
     }
-    if (r.h >= 98) {
+    if (r.h >= 98 && !narrow) {
       ctx.textAlign = 'left';
-      ctx.fillStyle = T.faint;
-      ctx.font = `9px ${T.font}`;
+      ctx.fillStyle = E1.dim;
+      ctx.font = `10px ${T.font}`;
       _snapText(ctx, SHIP_STAGE_PARTS[stage].length ? SHIP_STAGE_PARTS[stage].join(' · ') : '无外挂构件',
         r.x + 8, r.y + r.h - 4, r.w - 16);
     }
@@ -3319,7 +2622,8 @@ export class Menu {
     if (!box) return;
     const T = theme();
     const portrait = this._portrait;
-    const pad = 14;
+    const narrow = box.w < 180;
+    const pad = narrow ? 9 : 14;
     const locked = !ship.owned;
     const st = this._shipStats(ship, this.meta.level('hull'), this.meta.level('sail'));
     const info = this._shipStageInfo();
@@ -3332,15 +2636,15 @@ export class Menu {
     ctx.fillStyle = locked ? T.faint : T.accentA(0.72);
     ctx.font = `10px ${T.font}`;
     _snapText(ctx, locked ? '解 锁 后 生 效' : '当 前 数 值', box.x + pad, box.y + 20);
-    const colCur = box.x + box.w * 0.56, colNext = box.x + box.w * 0.82;
+    const colCur = box.x + box.w * (narrow ? 0.64 : 0.56), colNext = box.x + box.w * (narrow ? 0.88 : 0.82);
     ctx.textAlign = 'center';
-    ctx.fillStyle = T.faint;
-    ctx.font = `9px ${T.font}`;
+    ctx.fillStyle = E1.note;
+    ctx.font = `10px ${T.font}`;
     _snapText(ctx, '当前', colCur, box.y + 20);
-    _snapText(ctx, info.next ? '下一阶' : '已到顶', colNext, box.y + 20);
+    _snapText(ctx, info.next ? (narrow ? '下阶' : '下一阶') : '已到顶', colNext, box.y + 20);
 
-    const rowH = this._shipShort ? 20 : portrait ? 21 : 30;
-    const top = box.y + (this._shipShort ? 28 : 34);
+    const rowH = this._shipShort ? 20 : narrow ? 17 : portrait ? 21 : 30;
+    const top = box.y + (this._shipShort ? 28 : narrow ? 32 : 34);
     const rows = [
       ['航速', `${st.speed}`, nx ? `${nx.speed}` : ''],
       ['转向', st.turn.toFixed(1), nx ? nx.turn.toFixed(1) : ''],
@@ -3350,33 +2654,39 @@ export class Menu {
       const y = top + i * rowH;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = T.dim;
+      ctx.fillStyle = E1.note;
       ctx.font = `${portrait ? 10 : 11}px ${T.font}`;
-      _snapText(ctx, k, box.x + pad, y);
+      _snapText(ctx, k, box.x + pad, y, box.w * (narrow ? 0.34 : 0.3));
       ctx.textAlign = 'center';
-      ctx.fillStyle = locked ? T.faint : T.ink;
-      ctx.font = `bold ${portrait ? 12 : 14}px ${T.font}`;
+      ctx.fillStyle = locked ? E1.dim : E1.ink;
+      ctx.font = `bold ${narrow ? 11 : portrait ? 12 : 14}px ${T.font}`;
       _snapText(ctx, v, colCur, y);
       ctx.textAlign = 'center';
-      ctx.fillStyle = nv && nv !== v ? T.accent : T.faint;
-      ctx.font = `${portrait ? 11 : 12}px ${T.font}`;
+      ctx.fillStyle = nv && nv !== v ? E1.accent : E1.dim;
+      ctx.font = `${narrow ? 10 : portrait ? 11 : 12}px ${T.font}`;
       _snapText(ctx, nv || '—', colNext, y);
     });
 
     let y = top + 3 * rowH;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = T.dim;
-    ctx.font = `${portrait ? 10 : 11}px ${T.font}`;
+    ctx.fillStyle = E1.note;
+    ctx.font = `${narrow ? 10 : portrait ? 10 : 11}px ${T.font}`;
     _snapText(ctx, '特性', box.x + pad, y);
-    ctx.fillStyle = locked ? T.faint : T.inkSoft;
-    ctx.font = `${portrait ? 10 : 11}px ${T.font}`;
-    _snapText(ctx, ship.feature || '—', box.x + box.w * 0.28, y, box.x + box.w - pad - box.x - box.w * 0.28);
-    y += portrait ? 18 : 22;
+    ctx.fillStyle = locked ? E1.dim : E1.inkSoft;
+    ctx.font = `${narrow ? 10 : portrait ? 10 : 11}px ${T.font}`;
+    if (narrow) {
+      ctx.textAlign = 'left';
+      _snapText(ctx, ship.feature || '—', box.x + pad, y + 14, box.w - pad * 2);
+      y += 30;
+    } else {
+      _snapText(ctx, ship.feature || '—', box.x + box.w * 0.28, y, box.x + box.w - pad - box.x - box.w * 0.28);
+      y += portrait ? 18 : 22;
+    }
     if (this._shipShort) return;  // 矮横屏只保留三项数值 + 特性，材料说明交给三阶卡
-    if (!locked && ship.kitNames && ship.kitNames.length) {
+    if (!locked && ship.kitNames && ship.kitNames.length && !narrow) {
       ctx.fillStyle = T.faint;
-      ctx.font = `9px ${T.font}`;
+      ctx.font = `10px ${T.font}`;
       _snapText(ctx, `开局：${ship.kitNames.join(' / ')}`, box.x + pad, y, box.w - pad * 2);
       y += portrait ? 16 : 20;
     }
@@ -3384,48 +2694,51 @@ export class Menu {
     const ny = y + 6;
     const nh = box.y + box.h - 12 - ny;
     if (nh <= 18) return;
-    ctx.fillStyle = T.dark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
-    this._rrect(ctx, box.x + pad - 4, ny, box.w - pad * 2 + 8, nh, 8);
+    ctx.fillStyle = T.dark ? 'rgba(214,226,220,0.04)' : 'rgba(0,0,0,0.04)';
+    this._rrect(ctx, box.x + pad - 4, ny, box.w - pad * 2 + 8, nh, 2);
     ctx.fill();
     const tx = box.x + pad + 2;
     const tw = box.w - pad * 2 - 8;
+    const fsm = narrow ? 10 : portrait ? 10 : 11;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     if (locked) {
-      ctx.fillStyle = T.dim;
-      ctx.font = `${portrait ? 10 : 11}px ${T.font}`;
-      _snapText(ctx, `未解锁 · ${ship.unlock}`, tx, ny + 7, tw);
-      if (ship.desc) {
-        ctx.fillStyle = T.faint;
-        ctx.font = `9px ${T.font}`;
+      ctx.fillStyle = E1.note;
+      ctx.font = `${fsm}px ${T.font}`;
+      _snapText(ctx, narrow ? '未解锁' : `未解锁 · ${ship.unlock}`, tx, ny + 7, tw);
+      if (ship.desc && !narrow) {
+        ctx.fillStyle = E1.dim;
+        ctx.font = `10px ${T.font}`;
         _snapText(ctx, ship.desc, tx, ny + 23, tw);
       }
     } else if (!info.next) {
-      ctx.fillStyle = T.accent;
-      ctx.font = `bold ${portrait ? 10 : 11}px ${T.font}`;
-      _snapText(ctx, '第 3 阶 · 构件齐全', tx, ny + 7, tw);
-      ctx.fillStyle = T.faint;
-      ctx.font = `9px ${T.font}`;
+      ctx.fillStyle = E1.accent;
+      ctx.font = `bold ${fsm}px ${T.font}`;
+      _snapText(ctx, narrow ? '3 阶 · 构件齐全' : '第 3 阶 · 构件齐全', tx, ny + 7, tw);
+      ctx.fillStyle = E1.dim;
+      ctx.font = `10px ${T.font}`;
       _snapText(ctx, `已加：${SHIP_STAGE_PARTS[3].join(' / ')}`, tx, ny + 23, tw);
     } else {
-      ctx.fillStyle = T.accent;
-      ctx.font = `bold ${portrait ? 10 : 11}px ${T.font}`;
-      _snapText(ctx, `下一阶 · 第 ${info.next} 阶 ${SHIP_STAGE_NAMES[info.next]}`, tx, ny + 7, tw);
-      ctx.fillStyle = T.dim;
+      ctx.fillStyle = E1.accent;
+      ctx.font = `bold ${fsm}px ${T.font}`;
+      _snapText(ctx, narrow ? `下阶·${SHIP_STAGE_NAMES[info.next]}` : `下一阶 · 第 ${info.next} 阶 ${SHIP_STAGE_NAMES[info.next]}`, tx, ny + 7, tw);
+      ctx.fillStyle = E1.note;
       ctx.font = `${portrait ? 9 : 10}px ${T.font}`;
       _snapText(ctx, `新增：${SHIP_STAGE_PARTS[info.next].join(' / ')}`, tx, ny + 23, tw);
-      ctx.fillStyle = T.hi;
-      ctx.font = `${portrait ? 9 : 10}px ${T.font}`;
-      const mat = info.inRun
-        ? `局内成长：等级 ${SHIP_GROWTH.level[info.next - 1]} 或 破浪龙骨 Lv${SHIP_GROWTH.keel[info.next - 1]}`
-        : info.relics > 0 ? `材料：遗物 × ${info.relics}（${info.items.join(' + ')}）` : '材料：已备齐';
-      _snapText(ctx, mat, tx, ny + 39, tw);
+      if (!narrow) {
+        ctx.fillStyle = E1.paper;
+        ctx.font = `${portrait ? 9 : 10}px ${T.font}`;
+        const mat = info.inRun
+          ? `局内成长：等级 ${SHIP_GROWTH.level[info.next - 1]} 或 破浪龙骨 Lv${SHIP_GROWTH.keel[info.next - 1]}`
+          : info.relics > 0 ? `材料：遗物 × ${info.relics}（${info.items.join(' + ')}）` : '材料：已备齐';
+        _snapText(ctx, mat, tx, ny + 39, tw);
+      }
     }
     // 横屏空间足够时补一张 1→3 阶构件清单，避免右侧留白
     if (nh > 100 && !locked) {
       const ly = ny + 72;
       ctx.fillStyle = T.faint;
-      ctx.font = `9px ${T.font}`;
+      ctx.font = `10px ${T.font}`;
       ctx.textBaseline = 'top';
       _snapText(ctx, '阶 段 构 件', tx, ly, tw);
       for (let n = 1; n <= 3; n++) {
@@ -3469,9 +2782,9 @@ export class Menu {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(cx + dir * 4, cy - 6);
-    ctx.lineTo(cx - dir * 4, cy);
-    ctx.lineTo(cx + dir * 4, cy + 6);
+    ctx.moveTo(cx - dir * 4, cy - 6);
+    ctx.lineTo(cx + dir * 4, cy);
+    ctx.lineTo(cx - dir * 4, cy + 6);
     ctx.stroke();
     ctx.restore();
   }
@@ -3767,14 +3080,13 @@ export class Menu {
   }
 
   _modeTap(x, y) {
-    const c = this._modeClose;
     const p = this._modePanel;
-    const inClose = c && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h;
+    const inClose = hitBox(this._modeClose, x, y, 0, 44);
     const inPanel = p && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
     if (inClose || !inPanel) { this.showModes = false; return null; }
     for (let i = 0; i < this._modeRows.length; i++) {
       const r = this._modeRows[i];
-      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
+      if (hitBox(r, x, y, 0, 44)) {
         this.selectedMode = this._modeItems[i].i;
         this.showModes = false;
         return null;
@@ -3785,45 +3097,19 @@ export class Menu {
 
   // 难度标签配色：标准/合作/进阶/困难/极难
   _diffTone(d) {
-    return d === '极难' ? '#ff8f8a'
-      : d === '困难' ? '#ffb08a'
-        : d === '进阶' ? '#ffcf9e'
-          : d === '合作' ? '#9fe8ff' : '#8fd6c8';
+    return d === '极难' || d === '困难' ? E1.danger : d === '进阶' ? E1.paper : E1.accent;
   }
 
   // 模式缩略图：挑战用封面铺满，其余用图标/船图居中；无图时留深底
   _modeThumb(ctx, x, y, s, m) {
-    ctx.save();
-    this._rrect(ctx, x, y, s, s, 8);
-    ctx.clip();
-    ctx.fillStyle = 'rgba(5,12,16,0.72)';
-    ctx.fillRect(x, y, s, s);
-    const key = m.cover || m.icon || (m.id === 'coop' ? 'shipMainHull' : 'mapLagoon');
-    const img = this.images && key && this.images.get(key);
-    if (img) {
-      if (m.cover) {
-        const iw = img.width, ih = img.height;
-        let sw = iw, sh = ih, sx = 0, sy = 0;
-        if (iw > ih) { sw = ih; sx = (iw - sw) / 2; }
-        else { sh = iw; sy = (ih - sh) / 2; }
-        ctx.globalAlpha = 0.9;
-        ctx.drawImage(img, sx, sy, sw, sh, x, y, s, s);
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = 'rgba(5,12,16,0.18)';
-        ctx.fillRect(x, y, s, s);
-      } else {
-        const k = Math.min(s * 0.62 / img.width, s * 0.62 / img.height);
-        const dw = img.width * k, dh = img.height * k;
-        ctx.globalAlpha = 0.92;
-        ctx.drawImage(img, x + (s - dw) / 2, y + (s - dh) / 2, dw, dh);
-        ctx.globalAlpha = 1;
-      }
-    }
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(214,242,244,0.16)';
+    this._rrect(ctx, x, y, s, s, 2);
+    ctx.fillStyle = E1.bg2;
+    ctx.fill();
+    ctx.strokeStyle = E1.line;
     ctx.lineWidth = 1;
-    this._rrect(ctx, x + 0.5, y + 0.5, s - 1, s - 1, 8);
+    this._rrect(ctx, x + 0.5, y + 0.5, s - 1, s - 1, 2);
     ctx.stroke();
+    this._modeIcon(ctx, m.id, x + s / 2, y + s / 2, s * 0.6, ICON_INK);
   }
 
   _renderModes(ctx) {
@@ -3834,71 +3120,52 @@ export class Menu {
     ctx.save();
     ctx.fillStyle = T.scrim;
     ctx.fillRect(0, 0, w, h);
-    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
-    const pad = this._portrait ? 20 : 26;
-    this._kicker(ctx, 'C H O O S E  V O Y A G E', p.x + pad, p.y + 32, T.accentA(0.64));
+    this._panel(ctx, p.x, p.y, p.w, p.h, 3);
+    const pad = this._portrait ? 18 : 24;
+    this._kicker(ctx, 'C H O O S E  V O Y A G E', p.x + pad, p.y + 30, E1.accentA(0.85));
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = T.ink;
-    ctx.font = `bold ${this._portrait ? 24 : 26}px ${T.font}`;
-    _snapText(ctx, '选择航程', p.x + pad, p.y + (this._portrait ? 64 : 66));
-    const c = this._modeClose;
-    ctx.strokeStyle = 'rgba(214,242,244,0.36)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(c.x + 6, c.y + 6); ctx.lineTo(c.x + c.w - 6, c.y + c.h - 6);
-    ctx.moveTo(c.x + c.w - 6, c.y + 6); ctx.lineTo(c.x + 6, c.y + c.h - 6);
-    ctx.stroke();
+    ctx.fillStyle = E1.bright;
+    ctx.font = `bold ${this._portrait ? 23 : 26}px ${T.font}`;
+    _snapText(ctx, '选择航程', p.x + pad, p.y + (this._portrait ? 60 : 64));
+    this._drawCloseX(ctx, this._modeClose, T);
     for (let i = 0; i < this._modeItems.length; i++) {
       const r = this._modeRows[i], it = this._modeItems[i];
       const cur = it.i === this.selectedMode;
       const m = it.m || {};
       const diff = m.difficulty || '标准';
       const tone = this._diffTone(diff);
-      ctx.fillStyle = cur ? T.accentA(0.12) : 'rgba(255,255,255,0.045)';
-      this._rrect(ctx, r.x, r.y, r.w, r.h, 10); ctx.fill();
+      const press = this.pressed && this.pressed.id === `modeRow${i}`;
+      ctx.fillStyle = cur ? E1.panelHi : (press ? E1.panel : E1.bg2);
+      this._rrect(ctx, r.x, r.y, r.w, r.h, 2); ctx.fill();
+      ctx.strokeStyle = cur ? E1.accentA(0.62) : E1.line;
+      ctx.lineWidth = 1;
+      this._rrect(ctx, r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 2); ctx.stroke();
       if (cur) {
-        ctx.strokeStyle = T.accentA(0.52); ctx.lineWidth = 1;
-        this._rrect(ctx, r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 10); ctx.stroke();
+        ctx.fillStyle = E1.accent;
+        ctx.fillRect(r.x + 1, r.y + 8, 2, r.h - 16);
       }
-      const tw = Math.min(54, r.h - 10);
-      const tx = r.x + 8;
+      const tw = Math.min(52, r.h - 12);
+      const tx = r.x + 10;
       this._modeThumb(ctx, tx, r.y + (r.h - tw) / 2, tw, m);
       const textX = tx + tw + 12;
-      // 难度标签：右上胶囊
-      ctx.font = `bold 9px ${T.font}`;
-      const bw = Math.ceil(ctx.measureText(diff).width) + 14;
-      const bh = 16;
-      const bx = r.x + r.w - 10 - bw;
-      const by = r.y + 8;
-      ctx.save();
-      ctx.globalAlpha = 0.16;
-      ctx.fillStyle = tone;
-      this._rrect(ctx, bx, by, bw, bh, 8); ctx.fill();
-      ctx.globalAlpha = 0.62;
-      ctx.strokeStyle = tone;
-      ctx.lineWidth = 1;
-      this._rrect(ctx, bx + 0.5, by + 0.5, bw - 1, bh - 1, 8); ctx.stroke();
-      ctx.globalAlpha = 1;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = tone;
-      _snapText(ctx, diff, bx + bw / 2, by + bh / 2 + 0.5);
-      ctx.restore();
+      const rightW = 60;
+      ctx.font = `bold 10px ${T.font}`;
+      const tagW = Math.ceil(ctx.measureText(diff).width) + 12;
+      drawTag(ctx, diff, r.x + r.w - 10, r.y + 9, { size: 10, tone: tone === E1.danger ? 'danger' : tone === E1.paper ? 'paper' : 'accent', align: 'right' });
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = cur ? T.hi : T.inkSoft;
+      ctx.fillStyle = cur ? E1.bright : E1.ink;
       ctx.font = `bold ${this._portrait ? 15 : 14}px ${T.font}`;
-      _snapText(ctx, m.name, textX, r.y + r.h * 0.34, bx - 8 - textX);
-      const descW = r.x + r.w - 12 - textX - (cur ? 34 : 0);
-      ctx.fillStyle = cur ? T.accentA(0.82) : T.dim;
-      ctx.font = `${this._portrait ? 10 : 9}px ${T.font}`;
-      _snapText(ctx, m.desc || '', textX, r.y + r.h * 0.72, descW);
+      _snapText(ctx, m.name, textX, r.y + r.h * 0.36, r.x + r.w - 10 - tagW - 8 - textX);
+      ctx.fillStyle = cur ? E1.accentHi : E1.note;
+      ctx.font = `${this._portrait ? 11 : 11}px ${T.font}`;
+      _snapText(ctx, m.desc || '', textX, r.y + r.h * 0.70, r.x + r.w - 12 - textX - (cur ? 34 : 0));
       if (cur) {
         ctx.textAlign = 'right';
-        ctx.fillStyle = T.hi;
-        ctx.font = `bold 9px ${T.font}`;
-        _snapText(ctx, '当前', r.x + r.w - 10, r.y + r.h * 0.72);
+        ctx.fillStyle = E1.accent;
+        ctx.font = `bold 10px ${T.font}`;
+        _snapText(ctx, '当前', r.x + r.w - 10, r.y + r.h * 0.70);
       }
     }
     ctx.restore();
@@ -3948,7 +3215,7 @@ export class Menu {
       ctx.font = `13px ${T.font}`;
       _snapText(ctx, '今天还没有记录 · 出航把分数写上去', cx, cy + 8);
       ctx.fillStyle = T.faint;
-      ctx.font = `9px ${T.font}`;
+      ctx.font = `10px ${T.font}`;
       _snapText(ctx, seed === todaySeed ? '每日 0 点换图，本机记录' : '分享航线 · 本机记录', cx, cy + 30);
     } else if (this._portrait) {
       const rowH = Math.min(64, Math.floor((bottom - top) / 5));
@@ -3956,10 +3223,10 @@ export class Menu {
         const y = top + i * rowH;
         if (i === 0) {
           ctx.fillStyle = T.accentA(0.07);
-          this._rrect(ctx, p.x + pad - 8, y + 2, p.w - pad * 2 + 16, rowH - 6, 10);
+          this._rrect(ctx, p.x + pad - 8, y + 2, p.w - pad * 2 + 16, rowH - 6, 2);
           ctx.fill();
         }
-        const medal = i === 0 ? T.hi : i === 1 ? '#b9c9c2' : i === 2 ? '#9a8968' : null;
+        const medal = i === 0 ? T.hi : i === 1 ? E1.inkSoft : i === 2 ? E1.paper : null;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = medal || T.dim;
@@ -3969,11 +3236,11 @@ export class Menu {
         ctx.font = `bold 18px ${T.font}`;
         _snapText(ctx, `${e.score}`, p.x + pad + 34, y + rowH / 2 - 6);
         ctx.fillStyle = T.dim;
-        ctx.font = `9px ${T.font}`;
+        ctx.font = `10px ${T.font}`;
         _snapText(ctx, `${e.kills} 杀 · Lv${e.level} · ${Number(e.time).toFixed(1)}s`, p.x + pad + 34, y + rowH / 2 + 13);
         ctx.textAlign = 'right';
         ctx.fillStyle = T.faint;
-        ctx.font = `9px ${T.font}`;
+        ctx.font = `10px ${T.font}`;
         _snapText(ctx, e.date || '', p.x + p.w - pad, y + rowH / 2);
       });
     } else {
@@ -3981,7 +3248,7 @@ export class Menu {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = T.dim;
-      ctx.font = `9px ${T.font}`;
+      ctx.font = `10px ${T.font}`;
       ['名次', '分数', '击杀', '等级', '存活'].forEach((l, i) => _snapText(ctx, l, p.x + cols[i], top));
       ctx.textAlign = 'right';
       _snapText(ctx, '日期', p.x + p.w - pad, top);
@@ -3990,10 +3257,10 @@ export class Menu {
         const y = top + 16 + i * rowH;
         if (i === 0) {
           ctx.fillStyle = T.accentA(0.07);
-          this._rrect(ctx, p.x + pad - 8, y - 5, p.w - pad * 2 + 16, rowH - 4, 8);
+          this._rrect(ctx, p.x + pad - 8, y - 5, p.w - pad * 2 + 16, rowH - 4, 2);
           ctx.fill();
         }
-        const medal = i === 0 ? T.hi : i === 1 ? '#b9c9c2' : i === 2 ? '#9a8968' : null;
+        const medal = i === 0 ? T.hi : i === 1 ? E1.inkSoft : i === 2 ? E1.paper : null;
         ctx.textBaseline = 'middle';
         ctx.textAlign = 'left';
         ctx.fillStyle = medal || T.dim;
@@ -4015,7 +3282,7 @@ export class Menu {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = T.faint;
-    ctx.font = `9px ${T.font}`;
+    ctx.font = `10px ${T.font}`;
     _snapText(ctx, '只保存本地前五；撤离与沉船都会计入', p.x + pad, p.y + p.h - 14);
     this._drawCloseX(ctx, this._boardClose, T);
     ctx.restore();
@@ -4076,7 +3343,7 @@ export class Menu {
       const rw = p.w - pad * 2;
       if (it.done) {
         ctx.fillStyle = T.accentA(it.claimed ? 0.035 : 0.07);
-        this._rrect(ctx, p.x + pad - 8, y + 2, rw + 16, rowH - 8, 10);
+        this._rrect(ctx, p.x + pad - 8, y + 2, rw + 16, rowH - 8, 2);
         ctx.fill();
       }
       ctx.textAlign = 'left';
@@ -4093,15 +3360,7 @@ export class Menu {
       const by = y + rowH * 0.56;
       const bw = p.w - pad * 2;
       const bh = 5;
-      ctx.fillStyle = T.lineA(0.14);
-      this._rrect(ctx, p.x + pad, by, bw, bh, bh / 2);
-      ctx.fill();
-      const k = Math.max(0, Math.min(1, it.cur / it.target));
-      if (k > 0) {
-        ctx.fillStyle = it.claimed ? T.accentA(0.35) : T.hi;
-        this._rrect(ctx, p.x + pad, by, Math.max(bh, bw * k), bh, bh / 2);
-        ctx.fill();
-      }
+      drawBar(ctx, p.x + pad, by, bw, bh + 2, Math.max(0, Math.min(1, it.cur / it.target)), { fill: it.claimed ? E1.dim : E1.accent });
       if (!it.done) {
         ctx.textAlign = 'left';
         ctx.fillStyle = T.faint;
@@ -4113,18 +3372,12 @@ export class Menu {
     // 领取按钮：可领取时高亮；不可领取时灰显并给出下一步
     const ready = s.claimable;
     ctx.save();
-    if (!ready) ctx.globalAlpha = 0.58;
-    this._card(ctx, claim.x, claim.y, claim.w, claim.h, { active: ready, r: 12 });
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = ready ? T.hi : T.dim;
-    ctx.font = `bold 13px ${T.font}`;
     const btnText = ready ? `领取 +${s.reward} 遗物` : (s.done >= s.total ? '今日目标已全部领取' : '继续航行推进目标');
-    _snapText(ctx, btnText, claim.x + claim.w / 2, claim.y + claim.h / 2);
+    drawButton(ctx, claim, btnText, { style: ready ? 'primary' : 'disabled', size: 13, font: T.font, maxW: claim.w - 16 });
     if (this.dailyMsg) {
       ctx.textAlign = 'right';
       ctx.fillStyle = T.faint;
-      ctx.font = `9px ${T.font}`;
+      ctx.font = `10px ${T.font}`;
       _snapText(ctx, this.dailyMsg, claim.x - 12, claim.y + claim.h / 2);
     }
     ctx.restore();
@@ -4175,12 +3428,12 @@ export class Menu {
     if (!connected) this._actionBtn(ctx, r.retry, '重连', 'ghost', 10);
 
     const drawToggle = (b, label, active, color, disabled) => {
-      ctx.fillStyle = disabled ? 'rgba(255,255,255,0.02)'
-        : (active ? T.accentA(0.16) : (T.dark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.6)'));
-      this._rrect(ctx, b.x, b.y, b.w, b.h, b.h / 2); ctx.fill();
+      ctx.fillStyle = disabled ? 'rgba(214,226,220,0.02)'
+        : (active ? T.accentA(0.16) : (T.dark ? 'rgba(214,226,220,0.04)' : 'rgba(214,226,220,0.6)'));
+      this._rrect(ctx, b.x, b.y, b.w, b.h, 2); ctx.fill();
       ctx.strokeStyle = disabled ? T.lineA(0.14) : (active ? color : T.lineA(0.24));
       ctx.lineWidth = active ? 1.2 : 1;
-      this._rrect(ctx, b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1, b.h / 2); ctx.stroke();
+      this._rrect(ctx, b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1, 2); ctx.stroke();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = disabled ? T.faint : (active ? T.hi : T.dim);
@@ -4188,8 +3441,8 @@ export class Menu {
       _snapText(ctx, label, b.x + b.w / 2, b.y + b.h / 2 + 1);
     };
     drawToggle(r.modePvp, WORLD.pvpEnabled ? '对战 PvP' : '竞技场 · 暂未开放',
-      WORLD.pvpEnabled && this.lobbyMode === 'pvp', 'rgba(255,150,120,0.8)', !WORLD.pvpEnabled);
-    drawToggle(r.modeCoop, '合作清图', this.lobbyMode === 'coop', 'rgba(150,232,207,0.8)', false);
+      WORLD.pvpEnabled && this.lobbyMode === 'pvp', E1.dangerA(0.72), !WORLD.pvpEnabled);
+    drawToggle(r.modeCoop, '合作清图', this.lobbyMode === 'coop', E1.accentA(0.75), false);
 
     this._actionBtn(ctx, r.quick, this.lobbyMode === 'coop' ? '快速匹配队友' : '快速匹配对手', 'primary', r.portrait ? 13 : 14);
     this._actionBtn(ctx, r.create, this.lobbyMode === 'coop' ? '创建合作房' : '创建房间', 'ghost', 11);
@@ -4200,7 +3453,7 @@ export class Menu {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = T.accentA(0.58);
-    ctx.font = `9px ${T.font}`;
+    ctx.font = `10px ${T.font}`;
     this._tracked(ctx, '等 待 中 的 房 间', r.rows[0].x, listTop - 12, 1.6);
 
     if (!this.rooms.length) {
@@ -4233,8 +3486,8 @@ export class Menu {
         const coop = room.mode === 'coop';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = coop ? 'rgba(150,232,207,0.92)' : 'rgba(255,160,130,0.92)';
-        ctx.font = `bold 9px ${T.font}`;
+        ctx.fillStyle = coop ? E1.accentHi : E1.danger;
+        ctx.font = `bold 10px ${T.font}`;
         _snapText(ctx, coop ? '合作' : '对战', row.x + 12, row.y + row.h / 2);
         ctx.fillStyle = T.ink;
         ctx.font = `bold ${r.portrait ? 15 : 17}px monospace`;
@@ -4255,7 +3508,7 @@ export class Menu {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = T.accentA(0.58);
-    ctx.font = `9px ${T.font}`;
+    ctx.font = `10px ${T.font}`;
     this._tracked(ctx, '房 号 加 入', r.codeBox.x, r.codeBox.y - 10, 1.6);
 
     const box = r.codeBox;
@@ -4281,11 +3534,11 @@ export class Menu {
       const active = k.id === 'kjoin' && usable;
       ctx.save();
       if (!usable) ctx.globalAlpha = 0.5;
-      ctx.fillStyle = active ? T.accentA(0.85) : (T.dark ? 'rgba(255,255,255,0.045)' : 'rgba(255,255,255,0.66)');
-      this._rrect(ctx, k.x, k.y, k.w, k.h, 7); ctx.fill();
-      ctx.strokeStyle = active ? 'rgba(255,236,190,0.6)' : T.lineA(0.20);
+      ctx.fillStyle = active ? T.accentA(0.85) : (T.dark ? 'rgba(214,226,220,0.045)' : 'rgba(214,226,220,0.66)');
+      this._rrect(ctx, k.x, k.y, k.w, k.h, 2); ctx.fill();
+      ctx.strokeStyle = active ? E1.accentA(0.6) : T.lineA(0.20);
       ctx.lineWidth = 1;
-      this._rrect(ctx, k.x + 0.5, k.y + 0.5, k.w - 1, k.h - 1, 7); ctx.stroke();
+      this._rrect(ctx, k.x + 0.5, k.y + 0.5, k.w - 1, k.h - 1, 2); ctx.stroke();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = active ? T.primaryInk : (usable ? T.inkSoft : T.faint);
@@ -4302,7 +3555,7 @@ export class Menu {
       _snapText(ctx, this.netError, p.x + pad, p.y + p.h - 16);
     } else {
       ctx.fillStyle = T.faint;
-      ctx.font = `9px ${T.font}`;
+      ctx.font = `10px ${T.font}`;
       _snapText(ctx, connected ? '同一张图 · 主机权威 · 断线 30 秒内可重连' : '连不上联机服时在线入口灰显，单机与本地双人照常可玩', p.x + pad, p.y + p.h - 16);
     }
     this._drawCloseX(ctx, r.close, T);
@@ -4352,7 +3605,7 @@ export class Menu {
       ctx.font = `bold ${portrait ? 12 : 13}px ${T.font}`;
       _snapText(ctx, q ? q.name : (coop ? '等待队友…' : '等待对手…'), sx + seatW / 2, seatY + seatH * 0.38);
       ctx.fillStyle = q ? T.success : T.faint;
-      ctx.font = `9px ${T.font}`;
+      ctx.font = `10px ${T.font}`;
       _snapText(ctx, q ? (q.role === 'host' ? '房主 · 已就位' : (coop ? '队友 · 已就位' : '客机 · 已就位')) : '空位', sx + seatW / 2, seatY + seatH * 0.68);
     }
     this._rule(ctx, p.x + pad, seatY + seatH + 26, p.w - pad * 2, 0.16);
@@ -4368,7 +3621,7 @@ export class Menu {
     this._actionBtn(ctx, startBtn, label, playing || canStart ? 'primary' : 'ghost', 14);
     ctx.textAlign = 'center';
     ctx.fillStyle = T.faint;
-    ctx.font = `9px ${T.font}`;
+    ctx.font = `10px ${T.font}`;
     _snapText(ctx, playing ? '对局已经开始' : (coop ? '禁友伤 · 全员沉没判负 · 3 分钟终局' : '2:30 建设 / 1:30 决战 · 7 武器无进化 · 击沉即胜'), p.x + p.w / 2, r.roomStart.y - 14);
 
     this._actionBtn(ctx, r.roomLeave, '离开房间', 'ghost', 11);
@@ -4427,10 +3680,14 @@ export class Menu {
       p = { x: 10, y: 10, w: w - 20, h: h - 20 };
       const pad = 18;
       close = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
-      const tabY = p.y + 96;
-      const tw = (p.w - pad * 2) / 9;
-      for (let i = 0; i < 9; i++) tabs.push({ id: `t${i}`, x: p.x + pad + i * tw, y: tabY, w: tw, h: 38 });
-      const contentY = tabY + 66;
+      const tabY = p.y + 94;
+      const tabGap = 4, tabH = 44;
+      const tw = (p.w - pad * 2 - tabGap * 4) / 5;
+      for (let i = 0; i < 9; i++) {
+        const col = i % 5, row = Math.floor(i / 5);
+        tabs.push({ id: `t${i}`, x: p.x + pad + col * (tw + tabGap), y: tabY + row * (tabH + tabGap), w: tw, h: tabH });
+      }
+      const contentY = tabY + tabH * 2 + tabGap + 12;
       content = { x: p.x + pad, y: contentY, w: p.w - pad * 2, h: p.y + p.h - 58 - contentY };
       action = { x: p.x + pad, y: p.y + p.h - 56, w: p.w - pad * 2, h: 44 };
     } else {
@@ -4441,7 +3698,7 @@ export class Menu {
       const pad = 32;
       close = { x: p.x + p.w - 48, y: p.y + (compact ? 14 : 18), w: 30, h: 30 };
       const tabX = p.x + (compact ? 16 : 22), tabY = p.y + (compact ? 74 : 110), tabW = rail - (compact ? 28 : 36);
-      const step = compact ? 20 : 40, tabH = compact ? 18 : 34;
+      const step = compact ? 28 : 44, tabH = compact ? 26 : 40;
       for (let i = 0; i < 9; i++) tabs.push({ id: `t${i}`, x: tabX, y: tabY + i * step, w: tabW, h: tabH });
       content = {
         x: p.x + rail + (compact ? 24 : 30),
@@ -4459,7 +3716,7 @@ export class Menu {
 
   _codexTap(x, y) {
     const r = this._codexRects();
-    const hit = (b) => b && x >= b.x - 6 && x <= b.x + b.w + 6 && y >= b.y - 6 && y <= b.y + b.h + 6;
+    const hit = (b) => hitBox(b, x, y, 6, 44);
     if (hit(r.close)) {
       this.showCodex = false;
       this._markTutorialSeen();
@@ -4565,11 +3822,9 @@ export class Menu {
       ctx.font = `bold 24px ${T.font}`;
       _snapText(ctx, '航海图鉴', p.x + pad, p.y + 60);
       // 进度条压在页签下缘
-      const barY = p.y + 142;
-      ctx.fillStyle = T.dark ? 'rgba(255,255,255,0.06)' : 'rgba(20,90,104,0.08)';
-      this._rrect(ctx, p.x + pad, barY, p.w - pad * 2 - 78, 3, 2); ctx.fill();
-      ctx.fillStyle = T.accentA(0.8);
-      this._rrect(ctx, p.x + pad, barY, (p.w - pad * 2 - 78) * ck, 3, 2); ctx.fill();
+      const barY = p.y + 72;
+      drawBar(ctx, p.x + pad + 90, barY, Math.max(40, p.w - pad * 2 - 90 - 78), 8, ck, {});
+      ctx.fillStyle = E1.dim;
       ctx.textAlign = 'right';
       ctx.fillStyle = T.dim;
       ctx.font = `10px ${T.font}`;
@@ -4601,7 +3856,7 @@ export class Menu {
         ctx.fillStyle = T.dim;
         ctx.font = `11px ${T.font}`;
         _snapText(ctx, `/ ${totalAll}`, p.x + pad + 34, sy + 32);
-        ctx.fillStyle = T.dark ? 'rgba(255,255,255,0.07)' : 'rgba(20,90,104,0.08)';
+        ctx.fillStyle = T.dark ? 'rgba(214,226,220,0.07)' : 'rgba(20,90,104,0.08)';
         this._rrect(ctx, p.x + pad, sy + 46, rail - pad * 2, 3, 2); ctx.fill();
         ctx.fillStyle = T.accentA(0.85);
         this._rrect(ctx, p.x + pad, sy + 46, (rail - pad * 2) * ck, 3, 2); ctx.fill();
@@ -4609,13 +3864,7 @@ export class Menu {
 
       // 版面竖向分栏线
       const rx = p.x + rail;
-      const vg = ctx.createLinearGradient(rx, p.y + 30, rx, p.y + p.h - 30);
-      vg.addColorStop(0, T.lineA(0.02));
-      vg.addColorStop(0.2, T.lineA(0.20));
-      vg.addColorStop(0.8, T.lineA(0.14));
-      vg.addColorStop(1, T.lineA(0.02));
-      ctx.fillStyle = vg;
-      ctx.fillRect(rx, p.y + 30, 1, p.h - 60);
+      drawDivider(ctx, rx, p.y + 30, 1, 0.22); ctx.fillRect(rx, p.y + 30, 1, p.h - 60);
 
       // 内容页眉
       const hx = p.x + rail + (p._compact ? 24 : 30);
@@ -4636,7 +3885,7 @@ export class Menu {
         const lm = Math.floor(last.t / 60), ls = Math.round(last.t % 60);
         const tag = last.w ? '撤离成功' : (CAUSE_LABEL[last.c] || '沉船');
         ctx.textAlign = 'right';
-        ctx.fillStyle = last.w ? 'rgba(127,179,158,0.88)' : T.dangerA(0.8);
+        ctx.fillStyle = last.w ? E1.accentA(0.9) : T.dangerA(0.8);
         ctx.font = `10px ${T.font}`;
         _snapText(ctx, `最近 ${tag} · ${lm}:${String(ls).padStart(2, '0')} · 击杀 ${last.k}`, p.x + p.w - 34, p.y + 58);
       }
@@ -4648,35 +3897,35 @@ export class Menu {
       const b = r.tabs[i];
       const active = this.codexTab === i;
       if (portrait) {
+        this._rrect(ctx, b.x, b.y, b.w, b.h, 2);
+        ctx.fillStyle = active ? E1.panelHi : E1.bg2;
+        ctx.fill();
+        ctx.strokeStyle = active ? E1.accentA(0.55) : E1.line;
+        ctx.lineWidth = 1;
+        this._rrect(ctx, b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1, 2);
+        ctx.stroke();
+        if (active) {
+          ctx.fillStyle = E1.accent;
+          ctx.fillRect(b.x + 1, b.y + b.h - 3, b.w - 2, 2);
+        }
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = active ? T.ink : T.dim;
-        ctx.font = `${active ? 'bold ' : ''}${active ? 12 : 11}px ${T.font}`;
-        _snapText(ctx, labels[i], b.x + b.w / 2, b.y + b.h / 2 + 1);
-        if (active) {
-          const ug = ctx.createLinearGradient(b.x + 10, 0, b.x + b.w - 10, 0);
-          ug.addColorStop(0, T.accentA(0));
-          ug.addColorStop(0.5, T.accentA(0.9));
-          ug.addColorStop(1, T.accentA(0));
-          ctx.fillStyle = ug;
-          ctx.fillRect(b.x + 8, b.y + b.h - 3, b.w - 16, 2);
-        }
+        ctx.fillStyle = active ? E1.bright : E1.dim;
+        ctx.font = `${active ? 'bold ' : ''}${11}px ${T.font}`;
+        _snapText(ctx, labels[i], b.x + b.w / 2, b.y + b.h / 2 + 1, b.w - 4);
       } else {
         if (active) {
-          ctx.fillStyle = T.accentA(0.10);
-          this._rrect(ctx, b.x - 8, b.y, b.w + 16, b.h, 8); ctx.fill();
-          const ag = ctx.createLinearGradient(0, b.y + 8, 0, b.y + b.h - 8);
-          ag.addColorStop(0, T.accentA(0.95));
-          ag.addColorStop(1, T.accentA(0.1));
-          ctx.fillStyle = ag;
-          ctx.fillRect(b.x - 8, b.y + 9, 2, b.h - 18);
+          ctx.fillStyle = E1.panelHi;
+          this._rrect(ctx, b.x - 8, b.y, b.w + 16, b.h, 2); ctx.fill();
+          ctx.fillStyle = E1.accent;
+          ctx.fillRect(b.x - 8, b.y + 6, 2, b.h - 12);
         }
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = active ? T.accentA(0.7) : T.dim;
+        ctx.fillStyle = active ? E1.accent : E1.dim;
         ctx.font = `10px ${T.font}`;
         _snapText(ctx, `0${i + 1}`, b.x + 4, b.y + b.h / 2);
-        ctx.fillStyle = active ? T.ink : T.dim;
+        ctx.fillStyle = active ? E1.bright : E1.dim;
         ctx.font = `${active ? 'bold ' : ''}${active ? (p._compact ? 12 : 14) : (p._compact ? 11 : 13)}px ${T.font}`;
         _snapText(ctx, labels[i], b.x + (p._compact ? 24 : 28), b.y + b.h / 2 + 1);
       }
@@ -4711,7 +3960,7 @@ export class Menu {
       steps.forEach(([n, title, desc], i) => {
         const cy = top + stepH * (i + 0.5);
         const rr = tiny ? 11 : (portrait ? 15 : 17);
-        ctx.fillStyle = T.dark ? 'rgba(7,20,27,0.96)' : 'rgba(255,255,255,0.96)';
+        ctx.fillStyle = T.dark ? 'rgba(7,20,27,0.96)' : 'rgba(214,226,220,0.96)';
         ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = T.accentA(0.55);
         ctx.lineWidth = 1;
@@ -4757,7 +4006,7 @@ export class Menu {
           retiredRows.push({
             id, name: old.name || id,
             desc: narrow ? (old.from || '已退役') : `${old.from || '已退役'} · ${old.lore || ''}`.trim(),
-            tag: '已退役', tagColor: 'rgba(146,162,156,0.88)', retired: true,
+            tag: '档案', tagColor: 'rgba(216,199,164,0.88)', retired: true,
           });
         }
       } else if (this.codexTab === 1) rows = Object.keys(CODEX_PASSIVE_DESC).map((id) => ({ id, name: (CONFIG.weapons[id] || {}).name || id, desc: (PASSIVE_SYNERGY[id] ? `[${PASSIVE_SYNERGY[id]}] ` : '') + CODEX_PASSIVE_DESC[id], tag: '' }));
@@ -4782,7 +4031,7 @@ export class Menu {
           retiredRows.push({
             id: `retired_evo_${old.name}`, name: old.name,
             desc: narrow ? `${old.from}的旧形态` : `${old.from}的旧形态 · ${old.lore || ''}`.trim(),
-            tag: '已退役', tagColor: 'rgba(146,162,156,0.88)', retired: true,
+            tag: '档案', tagColor: 'rgba(216,199,164,0.88)', retired: true,
           });
         }
       }
@@ -4791,7 +4040,7 @@ export class Menu {
       const colGap = tiny ? 8 : 10, rowGap = tiny ? 4 : 6;
       const colW = (content.w - colGap * (cols - 1)) / cols;
       const sections = retiredRows.length
-        ? [{ rows }, { title: '旧船坞 · 已退役', rows: retiredRows }]
+        ? [{ rows }, { title: '档案 · 旧船坞（历史内容）', rows: retiredRows }]
         : [{ rows }];
       const headerH = retiredRows.length ? (tiny ? 15 : 20) : 0;
       // 分组后主列表与旧船坞各自换行，实际行数按分组分别向上取整，避免最后一行被底部截掉。
@@ -5091,7 +4340,7 @@ export class Menu {
       }
       if (list[i]) {
         const r = list[i];
-        ctx.fillStyle = r.w ? 'rgba(127,179,158,0.9)' : T.dangerA(0.8);
+        ctx.fillStyle = r.w ? E1.accentA(0.92) : T.dangerA(0.8);
         ctx.font = `10px ${T.font}`;
         _snapText(ctx, `${r.w ? '撤离' : '沉船'} · ${r.s} 分`, p.x + half + 16, y);
         ctx.textAlign = 'right';
@@ -5186,11 +4435,8 @@ export class Menu {
         _snapText(ctx, label, p.x, y + 7);
         ctx.fillStyle = T.lineA(0.22);
         this._rrect(ctx, bx, y, bw, 8, 3); ctx.fill();
-        const g = ctx.createLinearGradient(bx, 0, bx + bw, 0);
-        g.addColorStop(0, T.dangerA(0.85));
-        g.addColorStop(1, T.dangerA(0.35));
-        ctx.fillStyle = g;
-        this._rrect(ctx, bx, y, Math.max(4, bw * (entries[i][1] / max)), 8, 3); ctx.fill();
+        ctx.fillStyle = E1.dangerA(0.72);
+        this._rrect(ctx, bx, y, Math.max(4, bw * (entries[i][1] / max)), 8, 2); ctx.fill();
         const pctD = totalD ? Math.round((entries[i][1] / totalD) * 100) : 0;
         ctx.textAlign = 'right';
         ctx.fillStyle = T.dim;
@@ -5216,7 +4462,7 @@ export class Menu {
         const y = recentY + (compact ? 16 : 24) + i * rowStep;
         const rm = Math.floor(r.t / 60), rs = Math.round(r.t % 60);
         const tag = r.w ? '撤离' : (CAUSE_LABEL[r.c] || '沉船');
-        ctx.fillStyle = r.w ? 'rgba(127,179,158,0.9)' : T.dangerA(0.82);
+        ctx.fillStyle = r.w ? E1.accentA(0.92) : T.dangerA(0.82);
         ctx.font = `10px ${T.font}`;
         _snapText(ctx, `${r.w ? '✓' : '×'} ${tag} · ${rm}:${String(rs).padStart(2, '0')}`, rightX, y + 7);
         ctx.textAlign = 'right';
@@ -5245,15 +4491,12 @@ export class Menu {
       const step = chartW / (arr.length - 1);
       const pxs = (i) => rightX + i * step;
       const pys = (r) => chartTop + chartH - ((r.s - minS) / span) * chartH;
-      const g = ctx.createLinearGradient(0, chartTop, 0, chartTop + chartH);
-      g.addColorStop(0, T.accentA(0.28));
-      g.addColorStop(1, T.accentA(0));
       ctx.beginPath();
       arr.forEach((r, i) => { if (i === 0) ctx.moveTo(pxs(i), pys(r)); else ctx.lineTo(pxs(i), pys(r)); });
       ctx.lineTo(pxs(arr.length - 1), chartTop + chartH);
       ctx.lineTo(pxs(0), chartTop + chartH);
       ctx.closePath();
-      ctx.fillStyle = g;
+      ctx.fillStyle = E1.accentA(0.10);
       ctx.fill();
       ctx.strokeStyle = T.accentA(0.75);
       ctx.lineWidth = 1.2;

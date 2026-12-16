@@ -46,6 +46,8 @@ import { Platform } from './platform.js';
 import { Daily } from './daily.js';
 import { Onboarding } from './onboarding.js';
 import { Actions, controlLayout } from './actions.js';
+import { setUiScale, patchContext, E1, tintImage } from './ui.js';
+import { theme } from './theme.js';
 
 // 道具名与配色（§8 四分法：生存/信息/干扰/强化；单人取生存+干扰+强化）
 const ITEM_NAME = {
@@ -4140,16 +4142,16 @@ export class Game {
       if (!p || !p.items.length) continue;
       ctx.save();
       const portrait = w < 520;
-      const titleSize = portrait ? 10 : 9;
+      const titleSize = 10;
       const iconR = portrait ? 9.5 : 8.5;
       // 道具槽标题：和上方构筑徽章分开，避免看成同一行
-      ctx.fillStyle = 'rgba(178,204,210,0.82)';
-      ctx.font = `bold ${titleSize}px sans-serif`;
+      ctx.fillStyle = E1.note;
+      ctx.font = `bold ${titleSize}px ${theme().font}`;
       ctx.textAlign = 'left';
       ctx.fillText('道具', s.x, s.y - 3);
-      ctx.fillStyle = 'rgba(6,16,22,0.8)';
+      ctx.fillStyle = E1.panel;
       ctx.fillRect(s.x, s.y, s.w, s.h);
-      ctx.strokeStyle = 'rgba(200,180,120,0.45)';
+      ctx.strokeStyle = E1.line;
       ctx.lineWidth = 1;
       ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
       // 沉船后道具槽不可用：压暗并标「沉船」，避免仍像可点
@@ -4158,8 +4160,8 @@ export class Game {
         ctx.fillStyle = '#04101a';
         ctx.fillRect(s.x, s.y, s.w, s.h);
         ctx.globalAlpha = 1;
-        ctx.fillStyle = '#ff9a82';
-        ctx.font = `bold ${titleSize}px sans-serif`;
+        ctx.fillStyle = E1.danger;
+        ctx.font = `bold ${titleSize}px ${theme().font}`;
         ctx.textAlign = 'center';
         ctx.fillText('沉 船', s.x + s.w / 2, s.y + 15);
         ctx.restore();
@@ -4167,7 +4169,7 @@ export class Game {
       }
       // 竖屏两格之间加分隔线，两个槽不再糊成一整块。
       if (s.detail) {
-        ctx.strokeStyle = 'rgba(200,180,120,0.22)';
+        ctx.strokeStyle = E1.line;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(s.x + s.w / 2 + 0.5, s.y + 3);
@@ -4180,13 +4182,13 @@ export class Game {
         const cy = s.y + 12;
         if (!kind) {
           ctx.globalAlpha = 0.42;
-          ctx.strokeStyle = '#a8c0c4';
+          ctx.strokeStyle = E1.lineStrong;
           ctx.beginPath();
           ctx.arc(cx, cy, iconR, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.globalAlpha = 0.55;
-          ctx.fillStyle = 'rgba(190,214,218,0.8)';
-          ctx.font = '8px sans-serif';
+          ctx.globalAlpha = 0.65;
+          ctx.fillStyle = E1.note;
+          ctx.font = `10px ${theme().font}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(s.detail ? '空' : '·', cx, s.detail ? s.y + 30 : cy);
@@ -4197,23 +4199,26 @@ export class Game {
         const spriteKey = kind === 'light' ? 'lantern' : kind;
         const img = this.images.get(spriteKey);
         const ir = iconR;
-        if (img) ctx.drawImage(img, cx - ir, cy - ir, ir * 2, ir * 2);
-        else {
-          ctx.fillStyle = ITEM_COLOR[kind] || '#ffb56a';
+        if (img) {
+          const sp = tintImage(img, ir * 2, ir * 2, E1.paper);
+          if (sp) ctx.drawImage(sp, cx - ir, cy - ir, ir * 2, ir * 2);
+          else ctx.drawImage(img, cx - ir, cy - ir, ir * 2, ir * 2);
+        } else {
+          ctx.fillStyle = E1.paper;
           ctx.beginPath();
           ctx.arc(cx, cy, ir - 3.5, 0, Math.PI * 2);
           ctx.fill();
         }
-        // 有道具：暖色细环，和空槽区分开
-        ctx.strokeStyle = 'rgba(255,214,140,0.4)';
+        // 有道具：铜绿细环，和空槽区分开
+        ctx.strokeStyle = E1.accentA(0.55);
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(cx, cy, ir + 0.5, 0, Math.PI * 2);
         ctx.stroke();
         // 竖屏把道具名写进槽内：只画图标时两个小圆点分不清是什么。
         if (s.detail) {
-          ctx.fillStyle = 'rgba(236,250,246,0.92)';
-          ctx.font = '8px sans-serif';
+          ctx.fillStyle = E1.ink;
+          ctx.font = `10px ${theme().font}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(ITEM_NAME[kind] || kind, cx, s.y + 30);
@@ -4224,12 +4229,12 @@ export class Game {
         if (fl && fl.playerId === s.playerId && fl.idx === i) {
           const a = Math.max(0, fl.t / fl.max);
           ctx.globalAlpha = a * 0.5;
-          ctx.fillStyle = '#ffe6a8';
+          ctx.fillStyle = E1.paperA(0.35);
           ctx.beginPath();
           ctx.arc(cx, s.y + 12, 11.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.globalAlpha = a;
-          ctx.strokeStyle = '#fff2c8';
+          ctx.strokeStyle = E1.paper;
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.arc(cx, s.y + 12, 12 + (1 - a) * 7, 0, Math.PI * 2);
@@ -4246,7 +4251,7 @@ export class Game {
         const comboKey = held.length === 2 ? [...held].sort().join('+') : '';
         const comboName = (CONFIG.items.comboHint || {})[comboKey];
         if (comboName) lines.push(`可组合 → ${comboName}${comboKey === 'raft+repair' ? '（先救生筏）' : ''}`);
-        ctx.font = '9px sans-serif';
+        ctx.font = `10px ${theme().font}`;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         let tw = 0;
@@ -5908,6 +5913,8 @@ export class Game {
 
   render() {
     const ui = this.ctx;
+    setUiScale(this.settings ? this.settings.textScale : 1);
+    patchContext(ui);
     const lowRes = this.renderScale < 1 && !!this.worldCtx;
     let ctx = lowRes ? this.worldCtx : this.ctx;
     const cam = this.camera;

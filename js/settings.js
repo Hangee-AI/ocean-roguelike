@@ -12,12 +12,13 @@ export const TEXT_SIZES = [
 
 // 色盲友好：避开红/绿对立，改用蓝/橙/黄；普通模式保留原暖色
 const PALETTE_NORMAL = {
-  hit0: 'rgba(255,200,140,0.9)', hit1: '#ffc07a', hit2: '#ffe1a0',
-  kill: '#cfeef2', elite: '#ffd98e', danger: '#ff7a6a', safe: '#9fe8cf',
+  hit0: 'rgba(216,199,164,0.9)', hit1: '#d8c7a4', hit2: '#e2ece7',
+  kill: '#d6e2dc', elite: '#d8c7a4', danger: '#b4655a', safe: '#6faf98',
 };
+// 色弱友好：避开红/绿对立，改用亮白/旧纸铜/铜绿三档，仍落在 E1 色板内
 const PALETTE_CB = {
-  hit0: '#bcd7ff', hit1: '#ffb000', hit2: '#4fc3ff',
-  kill: '#d7f0ff', elite: '#ffe066', danger: '#ff8c42', safe: '#4fa3ff',
+  hit0: '#e2ece7', hit1: '#d8c7a4', hit2: '#e2ece7',
+  kill: '#e2ece7', elite: '#d8c7a4', danger: '#b4655a', safe: '#8fc4b0',
 };
 
 export class Settings {

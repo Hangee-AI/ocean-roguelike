@@ -4,6 +4,8 @@
 import { CONFIG } from './config.js';
 import { fishDamageMul } from './content.js';
 import { ACTION } from './actionconfig.js';
+import { E1 } from './ui.js';
+import { theme } from './theme.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -505,32 +507,26 @@ export class Actions {
     const b = controlLayout(w, h, player.id, count, this.scheme);
     const dead = !!player.wreck || !player.ship || player.ship.hp <= 0;
     const time = this.time;
-    const tint = count > 1 && player.id === 1 ? '#8ee8e0' : ACTION.ui.dashColor;
-    this._renderDashButton(ctx, b.dash, dead, time, tint);
-    if (this.legacy && b.charge) this._renderChargeButton(ctx, b.charge, dead, time);
+    const tint = count > 1 && player.id === 1 ? E1.paper : E1.accentHi;
+    const tag = count > 1 ? `P${player.id + 1}` : '';
+    this._renderDashButton(ctx, b.dash, dead, time, tint, tag);
+    if (this.legacy && b.charge) this._renderChargeButton(ctx, b.charge, dead, time, tag);
   }
 
-  _renderDashButton(ctx, b, dead, time, tint = ACTION.ui.dashColor) {
+  _renderDashButton(ctx, b, dead, time, tint = ACTION.ui.dashColor, tag = '') {
     const cd = this.dashCd;
     const ready = !dead && cd <= 0.001;
     const k = 1 - clamp01(cd / ACTION.dash.cooldown);
     const pulse = 0.5 + 0.5 * Math.sin(time * 5.2 + 1.1);
     ctx.save();
-    if (ready) {
-      ctx.globalAlpha = 0.12 + pulse * 0.10;
-      ctx.fillStyle = tint;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r + 7 + pulse * 2, 0, TWO_PI);
-      ctx.fill();
-    }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = 'rgba(8,24,28,0.84)';
+    ctx.fillStyle = E1.panel;
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r, 0, TWO_PI);
     ctx.fill();
     if (this.dashDeny > 0) {
       ctx.globalAlpha = 0.5 + 0.45 * (this.dashDeny / 0.22);
-      ctx.strokeStyle = '#ff9a82';
+      ctx.strokeStyle = E1.danger;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r + 2, 0, TWO_PI);
@@ -538,11 +534,11 @@ export class Actions {
       ctx.globalAlpha = 1;
     }
     ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(120,170,180,0.25)';
+    ctx.strokeStyle = 'rgba(150,180,168,0.28)';
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r - 2.5, 0, TWO_PI);
     ctx.stroke();
-    ctx.strokeStyle = dead ? 'rgba(120,170,180,0.22)' : ready ? tint : 'rgba(127,216,208,0.7)';
+    ctx.strokeStyle = dead ? 'rgba(115,133,126,0.22)' : ready ? tint : E1.accentA(0.6);
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r - 2.5, -Math.PI / 2, -Math.PI / 2 + TWO_PI * k);
     ctx.stroke();
@@ -550,7 +546,7 @@ export class Actions {
     // 图标：双箭头
     ctx.save();
     ctx.globalAlpha = dead ? 0.28 : ready ? 1 : 0.5;
-    ctx.strokeStyle = dead ? '#7a8a8e' : ready ? tint : '#9fc8ce';
+    ctx.strokeStyle = dead ? E1.dim : ready ? tint : E1.inkSoft;
     ctx.lineWidth = 2.2;
     ctx.lineCap = 'round';
     for (let i = 0; i < 2; i++) {
@@ -566,28 +562,36 @@ export class Actions {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (dead) {
-      ctx.fillStyle = '#ff9a82';
-      ctx.font = 'bold 9px sans-serif';
+      ctx.fillStyle = E1.danger;
+      ctx.font = `bold 10px ${theme().font}`;
       ctx.fillText('沉 船', b.x, b.y - b.r + 8);
     } else {
       // 操作名收进按钮上半，操作提示固定到按钮正下方：不再和左侧「就绪」抢同一块空间。
-      ctx.fillStyle = ready ? `rgba(200,244,255,${0.6 + pulse * 0.4})` : 'rgba(190,220,225,0.85)';
-      ctx.font = 'bold 9px sans-serif';
-      ctx.fillText('冲刺', b.x, b.y - b.r + 8);
+      ctx.fillStyle = ready ? E1.bright : E1.inkSoft;
+      ctx.font = `bold 10px ${theme().font}`;
+      ctx.fillText('冲刺', b.x, b.y - b.r + 8, b.r * 2 - 4);
       if (cd > 0) {
-        ctx.fillStyle = '#e8f6f7';
-        ctx.font = 'bold 14px sans-serif';
+        ctx.fillStyle = E1.bright;
+        ctx.font = `bold 15px ${theme().font}`;
         ctx.fillText(`${Math.ceil(cd)}`, b.x, b.y + 1);
       }
-      ctx.fillStyle = 'rgba(170,205,212,0.72)';
-      ctx.font = '8px sans-serif';
+      ctx.fillStyle = E1.note;
+      ctx.font = `10px ${theme().font}`;
       // 新操作（B）明确为点按；不再提示双击（旧操作仅作 A/B 对照保留双击兼容）
       ctx.fillText(this.legacy ? '点按/双击' : '点按', b.x, b.y + b.r + 11);
+    }
+    if (tag) {
+      ctx.font = `bold 10px ${theme().font}`;
+      ctx.fillStyle = E1.bg;
+      ctx.fillRect(b.x - 13, b.y - b.r - 18, 26, 14);
+      ctx.strokeStyle = tint; ctx.lineWidth = 1; ctx.strokeRect(b.x - 12.5, b.y - b.r - 17.5, 25, 13);
+      ctx.fillStyle = tint; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(tag, b.x, b.y - b.r - 11);
     }
     ctx.restore();
   }
 
-  _renderChargeButton(ctx, b, dead, time) {
+  _renderChargeButton(ctx, b, dead, time, tag = '') {
     const k = clamp01(this.chargeT / ACTION.charge.holdFull);
     const ready = !dead && !this.charging && this.chargeCd <= 0.001;
     const full = this.charging && this.chargeT >= ACTION.charge.holdFull;
@@ -595,19 +599,19 @@ export class Actions {
     ctx.save();
     if (full) {
       ctx.globalAlpha = 0.22 + pulse * 0.20;
-      ctx.fillStyle = ACTION.ui.fullColor;
+      ctx.fillStyle = E1.paper;
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r + 9 + pulse * 3, 0, TWO_PI);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = 'rgba(8,24,28,0.84)';
+    ctx.fillStyle = E1.panel;
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r, 0, TWO_PI);
     ctx.fill();
     if (this.chargeDeny > 0) {
       ctx.globalAlpha = 0.5 + 0.45 * (this.chargeDeny / 0.22);
-      ctx.strokeStyle = '#ff9a82';
+      ctx.strokeStyle = E1.danger;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r + 2, 0, TWO_PI);
@@ -615,7 +619,7 @@ export class Actions {
       ctx.globalAlpha = 1;
     }
     ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(120,170,180,0.25)';
+    ctx.strokeStyle = 'rgba(150,180,168,0.28)';
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r - 2.5, 0, TWO_PI);
     ctx.stroke();
@@ -631,8 +635,8 @@ export class Actions {
     ctx.save();
     ctx.translate(0, 3);
     ctx.globalAlpha = dead ? 0.28 : 1;
-    ctx.strokeStyle = dead ? '#7a8a8e' : full ? ACTION.ui.fullColor : '#c8b17a';
-    ctx.fillStyle = dead ? '#66767a' : full ? ACTION.ui.fullColor : '#c8b17a';
+    ctx.strokeStyle = dead ? E1.dim : full ? E1.paper : E1.note;
+    ctx.fillStyle = dead ? E1.dim : full ? E1.paper : E1.note;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(b.x, b.y + 2, 8, 0, TWO_PI);
@@ -651,27 +655,25 @@ export class Actions {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (dead) {
-      ctx.fillStyle = '#ff9a82';
-      ctx.font = 'bold 9px sans-serif';
+      ctx.fillStyle = E1.danger;
+      ctx.font = `bold 10px ${theme().font}`;
       ctx.fillText('沉 船', b.x, b.y - b.r + 8);
     } else {
       // 操作名在按钮内上半，蓄力进度/操作提示统一落在按钮正下方。
-      ctx.fillStyle = this.charging
-        ? (full ? ACTION.ui.fullColor : 'rgba(255,233,192,0.9)')
-        : (ready ? 'rgba(255,232,176,0.85)' : 'rgba(190,220,220,0.72)');
-      ctx.font = 'bold 9px sans-serif';
-      ctx.fillText(this.charging ? '松开发射' : '蓄力', b.x, b.y - b.r + 8);
+      ctx.fillStyle = this.charging ? (full ? E1.paper : E1.ink) : (ready ? E1.paper : E1.note);
+      ctx.font = `bold 10px ${theme().font}`;
+      ctx.fillText(this.charging ? '松开发射' : '蓄力', b.x, b.y - b.r + 8, b.r * 2 - 4);
       if (this.charging) {
-        ctx.fillStyle = full ? ACTION.ui.fullColor : '#ffe9c0';
-        ctx.font = 'bold 11px sans-serif';
+        ctx.fillStyle = full ? E1.paper : E1.bright;
+        ctx.font = `bold 11px ${theme().font}`;
         ctx.fillText(full ? '穿甲就绪' : `${Math.round(k * 100)}%`, b.x, b.y + b.r + 12);
       } else if (this.chargeCd > 0) {
-        ctx.fillStyle = '#e8f6f7';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.fillStyle = E1.bright;
+        ctx.font = `bold 12px ${theme().font}`;
         ctx.fillText(`${this.chargeCd.toFixed(1)}`, b.x, b.y + b.r + 12);
       } else {
-        ctx.fillStyle = 'rgba(170,205,212,0.72)';
-        ctx.font = '8px sans-serif';
+        ctx.fillStyle = E1.note;
+        ctx.font = `10px ${theme().font}`;
         ctx.fillText('按住', b.x, b.y + b.r + 12);
       }
     }
