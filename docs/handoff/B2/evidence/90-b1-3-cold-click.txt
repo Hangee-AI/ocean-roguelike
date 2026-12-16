@@ -1,0 +1,50 @@
+[B1-3 cold] 320x568 outside #1: PASS
+[B1-3 cold] 320x568 outside #2: PASS
+[B1-3 cold] 320x568 outside #3: PASS
+[B1-3 cold] 320x568 outside #4: PASS
+[B1-3 cold] 320x568 outside #5: PASS
+[B1-3 cold] 320x568 outside #6: PASS
+[B1-3 cold] 320x568 outside #7: PASS
+[B1-3 cold] 320x568 outside #8: PASS
+[B1-3 cold] 320x568 outside #9: PASS
+[B1-3 cold] 320x568 outside #10: PASS
+[B1-3 cold] 320x568 continue #1: PASS
+[B1-3 cold] 320x568 continue #2: PASS
+[B1-3 cold] 320x568 continue #3: PASS
+[B1-3 cold] 320x568 continue #4: PASS
+[B1-3 cold] 320x568 continue #5: PASS
+[B1-3 cold] 320x568 continue #6: PASS
+[B1-3 cold] 320x568 continue #7: PASS
+[B1-3 cold] 320x568 continue #8: PASS
+[B1-3 cold] 320x568 continue #9: PASS
+[B1-3 cold] 320x568 continue #10: PASS
+[B1-3 cold] 390x844 outside #1: PASS
+[B1-3 cold] 390x844 outside #2: PASS
+[B1-3 cold] 390x844 outside #3: PASS
+[B1-3 cold] 390x844 outside #4: PASS
+[B1-3 cold] 390x844 outside #5: PASS
+[B1-3 cold] 390x844 outside #6: PASS
+[B1-3 cold] 390x844 outside #7: PASS
+[B1-3 cold] 390x844 outside #8: PASS
+[B1-3 cold] 390x844 outside #9: PASS
+[B1-3 cold] 390x844 outside #10: PASS
+[B1-3 cold] 390x844 continue #1: PASS
+[B1-3 cold] 390x844 continue #2: PASS
+[B1-3 cold] 390x844 continue #3: PASS
+[B1-3 cold] 390x844 continue #4: PASS
+[B1-3 cold] 390x844 continue #5: PASS
+[B1-3 cold] 390x844 continue #6: PASS
+[B1-3 cold] 390x844 continue #7: PASS
+[B1-3 cold] 390x844 continue #8: PASS
+[B1-3 cold] 390x844 continue #9: PASS
+[B1-3 cold] 390x844 continue #10: PASS
+[B1-3 cold] 1280x720 BLOCKED: existing menu gap crash
+{"320x568": {"outsideClose": 10, "outsideNoPenetration": 10, "continueFirstTap": 10, "outsidePass": 10, "continuePass": 10, "consoleErrors": 0, "pageErrors": 0}, "390x844": {"outsideClose": 10, "outsideNoPenetration": 10, "continueFirstTap": 10, "outsidePass": 10, "continuePass": 10, "consoleErrors": 0, "pageErrors": 0}, "pass": false}
+OVERALL BLOCKED/FAIL (1280 cold start not accepted)
+EXIT=2
+
+## 与分支内 docs/handoff/B1/B1-3/cold-click-results.json 的差异
+复跑后该文件与原证据仅差 3 个字段：generatedAt（时间戳）、commit（bb36898 → a84b18a）、pageErrors.stack 内的随机端口；
+320×568 与 390×844 的 outsideClose / outsideNoPenetration / continueFirstTap 均为 10/10，consoleErrors / pageErrors 均为 0。
+1280×720 记录 BLOCKED: existing menu gap crash（ReferenceError: gap is not defined @ js/menu.js:3017）。
+退出码 2 = 脚本约定的「外部阻塞」语义，不是 320/390 失败。

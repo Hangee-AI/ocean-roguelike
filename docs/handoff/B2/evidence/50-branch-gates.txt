@@ -1,0 +1,132 @@
+# B2-03 分支级三快门槛复跑（每个分支独立 worktree，未改分支）
+# 采集时间: 2026-12-16T13:41:12+08:00  环境: Node v22.23.4 / Linux 6.18.5
+# 方法: git -C <clone> worktree add --detach ../wt-<分支> origin/deliver/<分支>
+#       worktree 放在 clone 同级目录，避免被 server/package-check.mjs 算进包体
+
+===== deliver/B1-3 @ a84b18a (a84b18a2fff050a40fd7bcb3bf6b28860bced8c4) =====
+目录: /workspace/verify/wt-B1-3  HEAD: a84b18a2fff050a40fd7bcb3bf6b28860bced8c4
+$ node tools/build-gate.mjs --skip-sim
+[1/4] 语法解析 104 个文件 通过
+[2/4] 模块图 104 个文件 / 239 条本地 import，缺失 0
+[3/4] 重编译 SKIPPED（--skip-sim，模拟器未验证）
+[4/4] console 扫描 SKIPPED（--skip-sim）
+BUILD GATE: PASS
+EXIT=0
+$ node tools/check_text_values.mjs
+
+文案数值检查：33 项，失败 0 项。
+全部与 config 一致。
+EXIT=0
+$ node server/package-check.mjs
+[FAIL] 发布包混入非运行时文件：.gitignore
+发布包：256 文件 · 3.16 MB（上限 4.00 MB）
+体积构成：.js 2.06MB/99  .png 0.87MB/148  .jpg 0.23MB/3  .json 0.00MB/3  (none) 0.00MB/2
+PACK CHECK: FAIL
+EXIT=1
+
+===== deliver/B1-4 @ f3879a9 (f3879a95c7c02292f94aa8803435ac9fbb11dc86) =====
+目录: /workspace/verify/wt-B1-4  HEAD: f3879a95c7c02292f94aa8803435ac9fbb11dc86
+$ node tools/build-gate.mjs --skip-sim
+[1/4] 语法解析 104 个文件 通过
+[2/4] 模块图 104 个文件 / 239 条本地 import，缺失 0
+[3/4] 重编译 SKIPPED（--skip-sim，模拟器未验证）
+[4/4] console 扫描 SKIPPED（--skip-sim）
+BUILD GATE: PASS
+EXIT=0
+$ node tools/check_text_values.mjs
+
+文案数值检查：33 项，失败 0 项。
+全部与 config 一致。
+EXIT=0
+$ node server/package-check.mjs
+[FAIL] 发布包混入非运行时文件：.gitignore
+发布包：256 文件 · 3.16 MB（上限 4.00 MB）
+体积构成：.js 2.06MB/99  .png 0.87MB/148  .jpg 0.23MB/3  .json 0.00MB/3  (none) 0.00MB/2
+PACK CHECK: FAIL
+EXIT=1
+
+===== deliver/B1-5 @ d6d770d (d6d770d8bfee4b647f4b17975913693ca3d0978b) =====
+目录: /workspace/verify/wt-B1-5  HEAD: d6d770d8bfee4b647f4b17975913693ca3d0978b
+$ node tools/build-gate.mjs --skip-sim
+[1/4] 语法解析 104 个文件 通过
+[2/4] 模块图 104 个文件 / 239 条本地 import，缺失 0
+[3/4] 重编译 SKIPPED（--skip-sim，模拟器未验证）
+[4/4] console 扫描 SKIPPED（--skip-sim）
+BUILD GATE: PASS
+EXIT=0
+$ node tools/check_text_values.mjs
+
+文案数值检查：33 项，失败 0 项。
+全部与 config 一致。
+EXIT=0
+$ node server/package-check.mjs
+[FAIL] 发布包混入非运行时文件：.gitignore
+发布包：256 文件 · 3.16 MB（上限 4.00 MB）
+体积构成：.js 2.06MB/99  .png 0.87MB/148  .jpg 0.23MB/3  .json 0.00MB/3  (none) 0.00MB/2
+PACK CHECK: FAIL
+EXIT=1
+
+===== deliver/B1-6 @ 960f919 (960f9195fb6f9c75e70c24e19710ac51c8275310) =====
+目录: /workspace/verify/wt-B1-6  HEAD: 960f9195fb6f9c75e70c24e19710ac51c8275310
+$ node tools/build-gate.mjs --skip-sim
+[1/4] 语法解析 104 个文件 通过
+[2/4] 模块图 104 个文件 / 239 条本地 import，缺失 0
+[3/4] 重编译 SKIPPED（--skip-sim，模拟器未验证）
+[4/4] console 扫描 SKIPPED（--skip-sim）
+BUILD GATE: PASS
+EXIT=0
+$ node tools/check_text_values.mjs
+
+文案数值检查：33 项，失败 0 项。
+全部与 config 一致。
+EXIT=0
+$ node server/package-check.mjs
+[FAIL] 发布包混入非运行时文件：.gitignore
+[FAIL] 发布包混入非运行时文件：out/B1-6/webgl-fallback.patch
+发布包：257 文件 · 3.18 MB（上限 4.00 MB）
+体积构成：.js 2.06MB/99  .png 0.87MB/148  .jpg 0.23MB/3  .patch 0.02MB/1  .json 0.00MB/3
+PACK CHECK: FAIL
+EXIT=1
+
+===== deliver/B1-7 @ 6d71935 (6d71935520363d900105f9393c6e4e9d8946ae8d) =====
+目录: /workspace/verify/wt-B1-7  HEAD: 6d71935520363d900105f9393c6e4e9d8946ae8d
+$ node tools/build-gate.mjs --skip-sim
+[1/4] 语法解析 104 个文件 通过
+[2/4] 模块图 104 个文件 / 239 条本地 import，缺失 0
+[3/4] 重编译 SKIPPED（--skip-sim，模拟器未验证）
+[4/4] console 扫描 SKIPPED（--skip-sim）
+BUILD GATE: PASS
+EXIT=0
+$ node tools/check_text_values.mjs
+
+文案数值检查：33 项，失败 0 项。
+全部与 config 一致。
+EXIT=0
+$ node server/package-check.mjs
+[FAIL] 发布包混入非运行时文件：.gitignore
+发布包：256 文件 · 3.16 MB（上限 4.00 MB）
+体积构成：.js 2.06MB/99  .png 0.87MB/148  .jpg 0.23MB/3  .json 0.00MB/3  (none) 0.00MB/2
+PACK CHECK: FAIL
+EXIT=1
+
+===== deliver/B1-8 @ bbe27c9 (bbe27c9ddce455439f6fb2f0c690e44116f85bdb) =====
+目录: /workspace/verify/wt-B1-8  HEAD: bbe27c9ddce455439f6fb2f0c690e44116f85bdb
+$ node tools/build-gate.mjs --skip-sim
+[1/4] 语法解析 104 个文件 通过
+[2/4] 模块图 104 个文件 / 239 条本地 import，缺失 0
+[3/4] 重编译 SKIPPED（--skip-sim，模拟器未验证）
+[4/4] console 扫描 SKIPPED（--skip-sim）
+BUILD GATE: PASS
+EXIT=0
+$ node tools/check_text_values.mjs
+
+文案数值检查：33 项，失败 0 项。
+全部与 config 一致。
+EXIT=0
+$ node server/package-check.mjs
+[FAIL] 发布包混入非运行时文件：.gitignore
+发布包：256 文件 · 3.16 MB（上限 4.00 MB）
+体积构成：.js 2.06MB/99  .png 0.87MB/148  .jpg 0.23MB/3  .json 0.00MB/3  (none) 0.00MB/2
+PACK CHECK: FAIL
+EXIT=1
+

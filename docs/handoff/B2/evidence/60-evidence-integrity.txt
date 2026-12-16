@@ -1,0 +1,52 @@
+# B2-03 证据真实性复核
+# 采集时间: 2026-12-16T13:42:26+08:00  环境: Linux 6.18.5 / git 2.47.3
+
+## 1. B1-4 证据 zip
+$ sha256sum docs/handoff/B1/B1-4/evidence/p17-20261215.zip
+122becdc2e6e196c8d69b790ebbc66a116a27c87fdadcc08b7e265875827d2d8  /workspace/verify/wt-B1-4/docs/handoff/B1/B1-4/evidence/p17-20261215.zip
+$ stat -c '%s bytes' <zip>
+62892474 bytes
+$ unzip -t <zip> | tail -1
+No errors detected in compressed data of /workspace/verify/wt-B1-4/docs/handoff/B1/B1-4/evidence/p17-20261215.zip.
+$ unzip -Z1 <zip> | wc -l   （总条目）
+109
+$ 其中目录条目数
+2
+→ 声明值 122becdc…27d2d8 / 62,892,474 字节 / 109 entries = 107 文件 + 2 目录
+
+## 2. B1-7 正文与收包副本一致性
+SAME  五海域事件-首批.md  sha256=318d5610b681774e31a45501c4ec0a5556e72b1f7d8d1e1a39be0269a7f2780d
+SAME  航记图鉴-首批.md  sha256=ba6eee22f06ef404fbb6f3529ce979ee857fd2abe8e69191739336dc99587c04
+SAME  剧情卡修订-前两区及五区.md  sha256=cb49ec09af28158144772992f5c9a1c3f569eb456e6c4d7ccad0a673373b907d
+
+## 3. B1-8 SHA256SUMS.txt 校验
+$ sha256sum -c SHA256SUMS.txt | grep -c ': OK$'
+OK = 49 / 50
+$ sha256sum -c SHA256SUMS.txt 2>&1 | grep -v ': OK$'
+sha256sum: evidence/__pycache__/render_previews.cpython-313.pyc: 没有那个文件或目录
+evidence/__pycache__/render_previews.cpython-313.pyc: FAILED open or read
+sha256sum: WARNING: 1 listed file could not be read
+
+## 4. 补丁可应用性 + 应用后与分支文件逐字节比对
+### B1-3  docs/handoff/B1/B1-3/patches/B1-3-runtime.patch
+$ git apply --check <patch>
+APPLY-CHECK: OK
+  逐字节一致  js/input.js
+  逐字节一致  js/worldmap.js
+  逐字节一致  js/worldgame.js
+  不一致      tools/regress/run.py
+### B1-5  docs/handoff/B1/B1-5/patch/B1-5-runtime.patch
+$ git apply --check <patch>
+APPLY-CHECK: OK
+  逐字节一致  js/game.js
+  逐字节一致  js/seabed.js
+### B1-6  out/B1-6/webgl-fallback.patch
+$ git apply --check <patch>
+APPLY-CHECK: OK
+  逐字节一致  js/game.js
+  逐字节一致  js/seagl.js
+  逐字节一致  tools/regress/run.py
+
+## 5. 复核后 clean clone 状态
+$ git status --porcelain   （应为空）
+HEAD=28244a074c7b9d66eeaa8784973392cf43709bac

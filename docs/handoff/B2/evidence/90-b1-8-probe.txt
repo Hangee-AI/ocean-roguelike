@@ -1,0 +1,61 @@
+# B2-03 独立复跑 B1-8 capture-probe.mjs（2026-12-16 13:52 CST）
+# 环境: Node v22.23.4 / playwright(node) 1.61.0 / Google Chrome 157.0.8103.38 
+# 前置: cd <deliver/B1-8 worktree>; PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i playwright@1.61.0
+#       python3 -m http.server 8123 --bind 127.0.0.1   （与探针同一次 shell 内起停）
+# 注意: 本机 PATH 上的 google-chrome 是启动器 shim，B18_CHROME 必须指向真实二进制 /opt/google/chrome/chrome
+
+$ B18_BASE_URL=http://127.0.0.1:8123 B18_CHROME=/opt/google/chrome/chrome B18_OUT=/tmp/b18-reprobe node docs/handoff/B1/B1-8/evidence/capture-probe.mjs
+→ PROBE_EXIT=0
+
+## 产物清单（B18_OUT=/tmp/b18-reprobe，按脚本默认不写回仓库）
+boss-recover-960x540.png
+boss-telegraph-960x540.png
+combat-30s-960x540.png
+combat-90s-960x540.png
+evolve-after-960x540.png
+evolve-card-first-960x540.png
+levelup-first-960x540.png
+opening-02s-960x540.png
+probe-run-reproduced.json
+result-960x540.png
+storm-130s-960x540.png
+
+## 复现局关键字段（probe-run-reproduced.json 摘录）
+    "arch": "gunner",
+    "seed": "marketing008",
+    "tpl": "isles",
+    "ship": "sail",
+    "win": true,
+    "time": 180,
+    "level": 9,
+    "kills": 767,
+    "evolved": 1,
+    "bossState": "leave",
+    "bossKilled": false,
+    "bossSpawnT": 165.5,
+      "tpl": "群岛散布",
+      "level": 1,
+      "evolved": 0,
+      "bossState": "idle",
+      "level": 2,
+      "evolved": 0,
+      "bossState": "idle",
+      "level": 2,
+
+## 探针日志尾部
+    "evolve-card-first",
+    "evolve-after",
+    "storm-130s",
+    "boss-telegraph",
+    "boss-recover",
+    "result"
+  ],
+  "win": true,
+  "time": 180,
+  "bossSpawnT": 165.5,
+  "pageErrors": []
+}
+
+## 与分支内 evidence/probe-run-02.json 的差异口径
+分支内 probe-run-02.json 为交付方当次运行；本次为 B2-03 独立复跑，未逐字段 diff，仅确认脚本可跑通且产出同类产物。
+截图未入库：11 张 PNG 均在 /tmp/b18-reprobe，仓库内对应样张见 docs/handoff/B1/B1-8/screenshots/。

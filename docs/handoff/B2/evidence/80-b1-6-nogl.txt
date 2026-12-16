@@ -1,0 +1,26 @@
+# B2-03 独立复跑 deliver/B1-6 的 --only nogl（2026-12-16T13:42:10+08:00）
+# 环境: Node v22.23.4 / Chrome 157.0.8103.38 / Playwright(py) 1.61.0
+$ PYTHONUNBUFFERED=1 python tools/regress/run.py --only nogl
+服务: http://127.0.0.1:34343/preview.html
+浏览器: chrome
+
+[6] 无 WebGL 降级（B1-6）
+  PASS  无 WebGL: 浏览器确已关闭 WebGL
+  PASS  无 WebGL: 海面渲染器降级为 2D 兜底
+  PASS  无 WebGL: T+30s 帧仍在推进
+  PASS  无 WebGL: T+60s 帧仍在推进
+  PASS  无 WebGL: 船在移动
+  PASS  无 WebGL: 炮在开火（出现弹丸）
+  PASS  无 WebGL: 升级面板可打开并选择
+  PASS  无 WebGL: 2D 海面已渲染出非空画面
+  PASS  无 WebGL: 画面中心不是全黑
+  PASS  无 WebGL: 船沉后进入结算
+  PASS  无 WebGL: 结算页可返回菜单
+  PASS  无 WebGL: 无 console/page/HTTP 错误
+  PASS  无 WebGL: 无致命错误浮层
+  PASS  无 WebGL: 主循环未因异常停止
+
+========================================================================
+通过 14 项，失败 0 项
+========================================================================
+EXIT=0
