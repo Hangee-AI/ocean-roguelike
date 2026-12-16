@@ -8,6 +8,14 @@ import { ACTION } from './actionconfig.js';
 const TWO_PI = Math.PI * 2;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
+// 小号 UI 文字吸附整像素：按钮文案不作为半像素小数坐标绘制，避免发虚
+function snapText(ctx, text, x, y, maxW) {
+  const sx = Math.round(x);
+  const sy = Math.round(y);
+  if (maxW === undefined) ctx.fillText(text, sx, sy);
+  else ctx.fillText(text, sx, sy, maxW);
+}
+
 // 屏幕按钮几何：单人右下角一组；双人堆在各自大招上方，避开中央救援键。
 export function actionButtons(w, h, playerId = 0, count = 1) {
   if (count > 1) {
@@ -457,20 +465,20 @@ export class Actions {
     if (dead) {
       ctx.fillStyle = '#ff9a82';
       ctx.font = 'bold 9px sans-serif';
-      ctx.fillText('沉 船', b.x, b.y - b.r + 8);
+      snapText(ctx, '沉 船', b.x, b.y - b.r + 8);
     } else {
       // 操作名收进按钮上半，操作提示固定到按钮正下方：不再和左侧「就绪」抢同一块空间。
       ctx.fillStyle = ready ? `rgba(200,244,255,${0.6 + pulse * 0.4})` : 'rgba(190,220,225,0.85)';
       ctx.font = 'bold 9px sans-serif';
-      ctx.fillText('冲刺', b.x, b.y - b.r + 8);
+      snapText(ctx, '冲刺', b.x, b.y - b.r + 8);
       if (cd > 0) {
         ctx.fillStyle = '#e8f6f7';
         ctx.font = 'bold 14px sans-serif';
-        ctx.fillText(`${Math.ceil(cd)}`, b.x, b.y + 1);
+        snapText(ctx, `${Math.ceil(cd)}`, b.x, b.y + 1);
       }
       ctx.fillStyle = 'rgba(170,205,212,0.72)';
       ctx.font = '8px sans-serif';
-      ctx.fillText('双击/点按', b.x, b.y + b.r + 11);
+      snapText(ctx, '双击/点按', b.x, b.y + b.r + 11);
     }
     ctx.restore();
   }
@@ -541,26 +549,26 @@ export class Actions {
     if (dead) {
       ctx.fillStyle = '#ff9a82';
       ctx.font = 'bold 9px sans-serif';
-      ctx.fillText('沉 船', b.x, b.y - b.r + 8);
+      snapText(ctx, '沉 船', b.x, b.y - b.r + 8);
     } else {
       // 操作名在按钮内上半，蓄力进度/操作提示统一落在按钮正下方。
       ctx.fillStyle = this.charging
         ? (full ? ACTION.ui.fullColor : 'rgba(255,233,192,0.9)')
         : (ready ? 'rgba(255,232,176,0.85)' : 'rgba(190,220,220,0.72)');
       ctx.font = 'bold 9px sans-serif';
-      ctx.fillText(this.charging ? '松开发射' : '蓄力', b.x, b.y - b.r + 8);
+      snapText(ctx, this.charging ? '松开发射' : '蓄力', b.x, b.y - b.r + 8);
       if (this.charging) {
         ctx.fillStyle = full ? ACTION.ui.fullColor : '#ffe9c0';
         ctx.font = 'bold 11px sans-serif';
-        ctx.fillText(full ? '穿甲就绪' : `${Math.round(k * 100)}%`, b.x, b.y + b.r + 12);
+        snapText(ctx, full ? '穿甲就绪' : `${Math.round(k * 100)}%`, b.x, b.y + b.r + 12);
       } else if (this.chargeCd > 0) {
         ctx.fillStyle = '#e8f6f7';
         ctx.font = 'bold 12px sans-serif';
-        ctx.fillText(`${this.chargeCd.toFixed(1)}`, b.x, b.y + b.r + 12);
+        snapText(ctx, `${this.chargeCd.toFixed(1)}`, b.x, b.y + b.r + 12);
       } else {
         ctx.fillStyle = 'rgba(170,205,212,0.72)';
         ctx.font = '8px sans-serif';
-        ctx.fillText('按住', b.x, b.y + b.r + 12);
+        snapText(ctx, '按住', b.x, b.y + b.r + 12);
       }
     }
     ctx.restore();

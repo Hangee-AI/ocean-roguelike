@@ -1,0 +1,28 @@
+{
+  "dpr": 2,
+  "viewW": 390,
+  "viewH": 844,
+  "canvasW": 780,
+  "canvasH": 1688,
+  "effectiveDpr": 2,
+  "glW": 780,
+  "crop": {
+    "x": 10,
+    "y": 70,
+    "w": 370,
+    "h": 115
+  },
+  "tier": "high",
+  "tag": "before",
+  "screenshot": "docs/handoff/p18-e5/matrix/clarity/before-menu-dpr3.jpg",
+  "screenshotSize": [
+    1170,
+    2532
+  ],
+  "textCropSize": [
+    1110,
+    345
+  ],
+  "sharpnessLapVar": 161.55,
+  "textCropStd": 41.72
+}

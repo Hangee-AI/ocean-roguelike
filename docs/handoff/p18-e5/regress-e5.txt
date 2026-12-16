@@ -1,0 +1,46 @@
+服务: http://127.0.0.1:45433/preview.html
+浏览器: chrome
+
+[3.6] 画面质量与演出（P18-E5）
+  PASS  E5 质量档循环: auto→high→mid→low→auto
+  PASS  E5 设置持久化字段: quality/reduceShake/reduceFx
+  PASS  E5 设置面板新增 3 行（共 11 行）
+  PASS  E5 设置面板包含 quality/reduceShake/reduceFx
+  PASS  E5 设置记住画面档位/降震动/降特效
+  PASS  E5 设置面板 960x540: 11 行均在面板内
+  PASS  E5 设置面板 960x540: 无行与完成按钮重叠
+  PASS  E5 设置面板 390x844: 11 行均在面板内
+  PASS  E5 设置面板 390x844: 无行与完成按钮重叠
+  PASS  E5 设置面板 320x568: 11 行均在面板内
+  PASS  E5 设置面板 320x568: 无行与完成按钮重叠
+  PASS  E5 点设置行: 画面质量循环 + 降低震动可切换
+  PASS  E5 解锁转场: 船坞购买触发解锁横幅并即时入账
+  PASS  E5 设置与面板: 无 console/page/HTTP 错误
+  PASS  E5 设置与面板: 无致命错误浮层
+  PASS  E5 设置与面板: 主循环未因异常停止
+  PASS  E5 高画质: DPR 2.5 超采样、缩放 1.0、特效满档
+  PASS  E5 中画质: 世界 0.8x、DPR 上限 2、特效 1 档
+  PASS  E5 低画质: 世界 0.62x、DPR 1.5、特效 0 档、后处理关
+  PASS  E5 降低震动: 震屏/后坐/缩放脉冲全部为 0
+  PASS  E5 关闭降低震动后恢复震屏
+  PASS  E5 降低特效: 粒子/像素特效/后处理全关、尾迹上限收紧、禁止自动升档
+  PASS  E5 质量档与选项: 无 console/page/HTTP 错误
+  PASS  E5 质量档与选项: 无致命错误浮层
+  PASS  E5 质量档与选项: 主循环未因异常停止
+  PASS  E5 演出时长契约: 海图引入≤2.8s / 进化≤1.8s / BOSS≤2.4s
+  PASS  E5 关键演出点击即跳过（引入/进化/BOSS 登场）
+  PASS  E5 文字/UI 原生 DPR 绘制，世界层可独立降分辨率
+  PASS  E5 演出与清晰度: 无 console/page/HTTP 错误
+  PASS  E5 演出与清晰度: 无致命错误浮层
+  PASS  E5 演出与清晰度: 主循环未因异常停止
+  PASS  E5 无 WebGL: 自动切 2D 海面兜底（不抛异常）
+  PASS  E5 无 WebGL: 开局提示一次并推进 4 秒战斗
+  PASS  E5 无 WebGL: 可完成一局到结算页
+  PASS  E5 无 WebGL 兜底: 无 console/page/HTTP 错误
+  PASS  E5 无 WebGL 兜底: 无致命错误浮层
+  PASS  E5 无 WebGL 兜底: 主循环未因异常停止
+
+========================================================================
+通过 37 项，失败 0 项
+========================================================================
+EXIT=0

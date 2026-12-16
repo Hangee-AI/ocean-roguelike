@@ -292,8 +292,11 @@ def read_game(page):
     }; }""")
 
 
-def open_page(browser, base, seed="scan0", init=None, viewport=None, manual=True):
-    ctx = browser.new_context(viewport=viewport or VIEW)
+def open_page(browser, base, seed="scan0", init=None, viewport=None, manual=True, context_kwargs=None):
+    kwargs = dict(viewport=viewport or VIEW)
+    if context_kwargs:
+        kwargs.update(context_kwargs)
+    ctx = browser.new_context(**kwargs)
     page = ctx.new_page()
     page.set_default_timeout(240_000)
     errs = []
@@ -820,6 +823,216 @@ def test_environment(browser, base, checker):
     ctx.close()
 
 
+def test_presentation(browser, base, checker):
+    """P18-E5：画面质量三档 / 降低震动 / 降低特效 / DPR 与字号清晰度 / 演出跳过 / 无 WebGL 兜底。"""
+    print("\n[3.6] 画面质量与演出（P18-E5）")
+
+    # ── 设置项：默认值 / 循环 / 持久化 / 设置面板 11 行三视口不溢出 ──
+    ctx, page, errs = open_page(browser, base)
+    st = page.evaluate("""() => { const s=__game.settings;
+      const seq=[s.quality];
+      for(let i=0;i<4;i++){ s.cycleQuality(); seq.push(s.quality); }
+      s.set('quality','mid'); s.set('reduceShake',true); s.set('reduceFx',true);
+      return { seq, data: {...s.data}, label: s.qualityLabel(),
+        panelRows: (()=>{ const m=__game.menu; m.showSettings=true; __game.render();
+          return m._settingsRows.map(r=>({key:r.key,y:r.y,h:r.h})); })() };
+    }""")
+    checker.eq("E5 质量档循环: auto→high→mid→low→auto", st["seq"], ["auto", "high", "mid", "low", "auto"])
+    checker.ok("E5 设置持久化字段: quality/reduceShake/reduceFx",
+               st["data"]["quality"] == "mid" and st["data"]["reduceShake"] is True and st["data"]["reduceFx"] is True,
+               str(st["data"]))
+    checker.eq("E5 设置面板新增 3 行（共 11 行）", len(st["panelRows"]), 11)
+    checker.ok("E5 设置面板包含 quality/reduceShake/reduceFx",
+               all(any(r["key"] == k for r in st["panelRows"]) for k in ("quality", "reduceShake", "reduceFx")))
+    # 重新加载后从设置档恢复
+    page.reload(wait_until="load")
+    page.wait_for_function("window.__game && window.__game._worldReady", timeout=60_000)
+    page.evaluate("window.__game.running=false")
+    restored = page.evaluate("""() => { const s=__game.settings; const out={quality:s.quality, reduceShake:s.reduceShake, reduceFx:s.reduceFx};
+      for(const [k,v] of [['quality','auto'],['reduceShake',false],['reduceFx',false]]) s.set(k,v);
+      return out; }""")
+    checker.ok("E5 设置记住画面档位/降震动/降特效",
+               restored["quality"] == "mid" and restored["reduceShake"] is True and restored["reduceFx"] is True,
+               str(restored))
+    # 三视口设置面板排版：所有行在面板内、最后一行不压「完成」
+    for label, vp in (("960x540", {"width": 960, "height": 540}),
+                      ("390x844", {"width": 390, "height": 844}),
+                      ("320x568", {"width": 320, "height": 568})):
+        page.set_viewport_size(vp)
+        page.wait_for_timeout(120)
+        layout = page.evaluate("""() => { const m=__game.menu; m.showSettings=true; __game.render();
+          const p=m._settingsPanel, d=m._settingsDone;
+          const rows=m._settingsRows.map(r=>({key:r.key,y:r.y,h:r.h,w:r.w}));
+          const hitDone = rows.some(r => !(r.x + r.w <= d.x || r.x >= d.x + d.w || r.y + r.h <= d.y || r.y >= d.y + d.h));
+          return { n: rows.length, p, d,
+            inside: rows.every(r=>r.y >= p.y && r.y + r.h <= p.y + p.h + 0.5 && r.w > 20 && r.h >= 18),
+            clearDone: !hitDone && rows[rows.length-1].y + rows[rows.length-1].h <= p.y + p.h + 0.5 };
+        }""")
+        checker.ok(f"E5 设置面板 {label}: 11 行均在面板内", layout["n"] == 11 and layout["inside"], str(layout))
+        checker.ok(f"E5 设置面板 {label}: 无行与完成按钮重叠", layout["clearDone"], str(layout["d"]))
+    # 点设置行：画面质量循环 / 降低震动切换
+    tap = page.evaluate("""() => { const g=__game, m=g.menu, s=g.settings;
+      m.showSettings=true; __game.render();
+      const rows=m._settingsRows; const q=rows.find(r=>r.key==='quality'); const sh=rows.find(r=>r.key==='reduceShake');
+      s.set('quality','auto'); s.set('reduceShake',false);
+      m.onTap(q.x+q.w/2, q.y+q.h/2); const qAfter=s.quality;
+      m.onTap(sh.x+sh.w/2, sh.y+sh.h/2); const shAfter=s.reduceShake;
+      s.set('reduceShake',false);
+      return {qAfter, shAfter};
+    }""")
+    checker.ok("E5 点设置行: 画面质量循环 + 降低震动可切换",
+               tap["qAfter"] == "high" and tap["shAfter"] is True, str(tap))
+    # 解锁转场：船坞购买成功即触发底部解锁横幅并扣费入账
+    unlock = page.evaluate("""() => { const g=__game, m=g.menu;
+      m.showSettings = false; g.scene = 'menu'; m.showShipyard = true;
+      if (m._layoutYard) m._layoutYard();
+      g.meta.relics = 0; g.meta.addRelics(9999);
+      g.render();
+      const rows = m._yardRows || [];
+      const row = rows.find(r => !g.meta.isMax(r.id) && g.meta.cost(r.id) <= g.meta.relics);
+      if (!row) return { ok: false };
+      const before = g.meta.relics, cost = g.meta.cost(row.id);
+      m.onTap(row.x + row.w / 2, row.y + row.h / 2);
+      g.menu.update(0.05); g.render();
+      return { ok: !!(m._unlockToast && m._unlockToast.text), toast: m._unlockToast && m._unlockToast.text,
+               lvl: g.meta.level(row.id), spent: before - g.meta.relics, cost };
+    }""")
+    checker.ok("E5 解锁转场: 船坞购买触发解锁横幅并即时入账",
+               unlock.get("ok") and unlock.get("lvl", 0) >= 1 and unlock.get("spent") == unlock.get("cost"),
+               str(unlock))
+    page_clean(checker, "E5 设置与面板", page, errs)
+    ctx.close()
+
+    # ── 质量档运行时切换：DPR / 分辨率缩放 / 特效档 / 镜头震动 ──
+    ctx, page, errs = open_page(browser, base, context_kwargs={"device_scale_factor": 3})
+    page.evaluate("window.__game.running=false")
+    hi = page.evaluate("""() => { const g=__game; g.settings.set('quality','high');
+      return {tier:g.renderTier, scale:g.renderScale, dpr:g.dpr, fx:g._fxTier,
+              cw:g.canvas.width, ch:g.canvas.height, viewW:g.viewW, viewH:g.viewH}; }""")
+    checker.ok("E5 高画质: DPR 2.5 超采样、缩放 1.0、特效满档",
+               hi["tier"] == "high" and hi["scale"] == 1 and abs(hi["dpr"] - 2.5) < 1e-6 and hi["fx"] == 2
+               and hi["cw"] == int(hi["viewW"] * 2.5), str(hi))
+    mid = page.evaluate("""() => { const g=__game; g.settings.set('quality','mid');
+      return {tier:g.renderTier, scale:g.renderScale, dpr:g.dpr, fx:g._fxTier,
+              world:g.worldCanvas&&g.worldCanvas.width, gl:g.glCanvas.width, cw:g.canvas.width}; }""")
+    checker.ok("E5 中画质: 世界 0.8x、DPR 上限 2、特效 1 档",
+               mid["tier"] == "mid" and mid["scale"] == 0.8 and mid["dpr"] == 2 and mid["fx"] == 1
+               and mid["world"] == int(mid["cw"] * 0.8), str(mid))
+    lo = page.evaluate("""() => { const g=__game; g.settings.set('quality','low');
+      return {tier:g.renderTier, scale:g.renderScale, dpr:g.dpr, fx:g._fxTier,
+              world:g.worldCanvas&&g.worldCanvas.width, cw:g.canvas.width,
+              post:g.postfx.tier, seaLow:!!g.seaGL._low, seaFx:g.seaGL._fx}; }""")
+    checker.ok("E5 低画质: 世界 0.62x、DPR 1.5、特效 0 档、后处理关",
+               lo["tier"] == "low" and lo["scale"] == 0.62 and abs(lo["dpr"] - 1.5) < 1e-6 and lo["fx"] == 0
+               and lo["post"] == 0 and lo["seaLow"] and lo["seaFx"] == 0, str(lo))
+    # 降低震动：镜头震屏/后坐/缩放脉冲归零；关闭后恢复
+    shake = page.evaluate("""() => { const g=__game, c=g.camera;
+      g.settings.set('quality','high'); g.settings.set('reduceShake',true);
+      const sc=c.shakeScale;
+      c.addShake(20); c.addKick(1,0,5); c.punch(0.05);
+      const reduced={sc, shake:c.shake, kick:c.kickX, punch:c.punchK, hud:g.hud?g.hud._shakeScale():null};
+      g.settings.set('reduceShake',false); c.addShake(20);
+      return {reduced, back:{sc:c.shakeScale, shake:c.shake}};
+    }""")
+    r = shake["reduced"]
+    checker.ok("E5 降低震动: 震屏/后坐/缩放脉冲全部为 0",
+               r["sc"] == 0 and r["shake"] == 0 and r["kick"] == 0 and r["punch"] == 0, str(r))
+    checker.ok("E5 关闭降低震动后恢复震屏", shake["back"]["sc"] == 1 and shake["back"]["shake"] == 20, str(shake["back"]))
+    # 降低特效：特效/粒子/后处理全压到 0 档，海面仍可渲染
+    fxp = page.evaluate("""() => { const g=__game; g.settings.set('quality','auto'); g.settings.set('reduceFx',true);
+      const out={fx:g.vfx.quality, pfx:g.fx.quality, post:g.postfx.tier, wakes:g._maxWakes, seaLow:!!g.seaGL._low, autoQ:g.vfx.autoQuality};
+      g.settings.set('reduceFx',false);
+      return out; }""")
+    checker.ok("E5 降低特效: 粒子/像素特效/后处理全关、尾迹上限收紧、禁止自动升档",
+               fxp["fx"] == 0 and fxp["pfx"] == 0 and fxp["post"] == 0 and fxp["wakes"] == 180
+               and fxp["seaLow"] and fxp["autoQ"] is False, str(fxp))
+    page_clean(checker, "E5 质量档与选项", page, errs)
+    ctx.close()
+
+    # ── 演出跳过 + 单次遮挡时长契约 ──
+    ctx, page, errs = open_page(browser, base)
+    page.evaluate("window.__game.running=false")
+    cut = page.evaluate("""() => { const g=__game;
+      g.settings.set('quality','high'); g.settings.set('reduceShake',false); g.settings.set('reduceFx',false);
+      window.__R.start('solo');
+      g._introSeen = new Set();
+      g._showRunIntro(true);
+      const introDur = g.hud.intro && g.hud.intro.dur;
+      const skippedIntro = g.input.onTap(200, 200, true);
+      const introGone = !g.hud.intro;
+      g.hud.onEvent({type:'evolve', x:g.ship.x, y:g.ship.y, kind:'broadside', playerId:0});
+      const evoDur = g.hud.evo && g.hud.evo.dur;
+      const skippedEvo = g.input.onTap(200, 200, true);
+      const evoGone = !g.hud.evo;
+      g.hud.onEvent({type:'bossRise', x:g.ship.x, y:g.ship.y, name:'深海巨兽', bossType:'beast'});
+      const bossDur = g.hud.bossIntro && g.hud.bossIntro.dur;
+      const skippedBoss = g.input.onTap(200, 200, true);
+      const bossGone = !g.hud.bossIntro;
+      return {introDur, skippedIntro, introGone, evoDur, skippedEvo, evoGone, bossDur, skippedBoss, bossGone};
+    }""")
+    checker.ok("E5 演出时长契约: 海图引入≤2.8s / 进化≤1.8s / BOSS≤2.4s",
+               cut["introDur"] <= 2.81 and cut["evoDur"] <= 1.81 and cut["bossDur"] <= 2.41, str(cut))
+    checker.ok("E5 关键演出点击即跳过（引入/进化/BOSS 登场）",
+               cut["skippedIntro"] and cut["introGone"] and cut["skippedEvo"] and cut["evoGone"]
+               and cut["skippedBoss"] and cut["bossGone"], str(cut))
+    # 文字清晰度：DPR 变换与世界层降分辨率分离（UI 始终原生 DPR）
+    clarity = page.evaluate("""() => { const g=__game;
+      g.settings.set('quality','low'); g._resizeViewport && g._resizeViewport();
+      const m=g.ctx.getTransform();
+      const out={dpr:g.dpr, transform:m.a, worldDpr:g.worldDpr, scale:g.renderScale,
+                 uiNative: Math.abs(m.a - g.dpr) < 1e-6 && g.worldDpr < g.dpr};
+      g.settings.set('quality','high'); g._resizeViewport && g._resizeViewport();
+      return out; }""")
+    checker.ok("E5 文字/UI 原生 DPR 绘制，世界层可独立降分辨率",
+               clarity["uiNative"] and abs(clarity["transform"] - clarity["dpr"]) < 1e-6, str(clarity))
+    page_clean(checker, "E5 演出与清晰度", page, errs)
+    ctx.close()
+
+    # ── 无 WebGL 兜底：2D 海面仍可玩完整一局并结算 ──
+    no_webgl = """
+    (() => {
+      const orig = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+        if (String(type || '').toLowerCase().indexOf('webgl') >= 0) return null;
+        return orig.call(this, type, ...args);
+      };
+    })();
+    """
+    ctx = browser.new_context(viewport=VIEW)
+    page = ctx.new_page()
+    page.set_default_timeout(240_000)
+    errs = []
+    page.on("console", lambda m: errs.append(("console", m.type, m.text)) if m.type == "error" else None)
+    page.on("pageerror", lambda e: errs.append(("pageerror", str(e))))
+    page.on("response", lambda r: errs.append(("http", r.status, r.url)) if r.status >= 400 else None)
+    page.add_init_script(no_webgl)
+    page.goto(f"{base}?seed=scan0&tlm=off", wait_until="load")
+    page.wait_for_function("window.__game && window.__game._worldReady", timeout=60_000)
+    page.evaluate("window.__game.running=false")
+    install_helpers(page)
+    fb = page.evaluate("""() => { const g=__game;
+      g.settings.set('quality','high');
+      const before = { fallback: g._seaFallback, gl: g.seaGL };
+      g.render();
+      g.menu.showCodex=false; g.scene='menu';
+      const started = window.__R.start('solo');
+      const run = window.__R.run(4, {renderEvery: 4});
+      const noted = !!g._fallbackNoted;
+      const ended = window.__R.forceEnd(false);
+      g.render();
+      return { fallback: before.fallback, gl: before.gl, noted, run, ended,
+               scene: g.scene, result: !!(g.result && g.result.active),
+               hp: g.players && g.players[0] ? g.players[0].ship.hp : null };
+    }""")
+    checker.ok("E5 无 WebGL: 自动切 2D 海面兜底（不抛异常）",
+               fb["fallback"] is True and fb["gl"] is None, str(fb))
+    checker.ok("E5 无 WebGL: 开局提示一次并推进 4 秒战斗",
+               fb["noted"] and fb["run"]["t"] > 3.5 and fb["hp"] is not None and fb["hp"] == fb["hp"], str(fb["run"]))
+    checker.ok("E5 无 WebGL: 可完成一局到结算页", fb["ended"]["result"] and fb["scene"] == "result", str(fb["ended"]))
+    page_clean(checker, "E5 无 WebGL 兜底", page, errs)
+    ctx.close()
+
+
 def run_one_mixed(page, mode, seconds, win, challenge=None):
     """开一局并跑到指定秒数；返回结束快照。"""
     helper = "window.__R"
@@ -1018,7 +1231,7 @@ def test_monkey(browser, base, checker):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,e5,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -1048,6 +1261,8 @@ def main():
                     test_flow_and_bounds(browser, base, checker)
                 if do_all or "env" in only:
                     test_environment(browser, base, checker)
+                if do_all or "e5" in only:
+                    test_presentation(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:

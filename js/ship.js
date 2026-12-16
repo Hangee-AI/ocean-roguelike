@@ -135,6 +135,8 @@ export class Ship {
       }
     }
     const airK = this.airborne > 0 ? 0.35 : 1;
+    // 海面阵风强度：驱动帆腹鼓起与旗帜摆动（纯表现，不参与航速计算）
+    this.gust = sea && typeof sea.gust === 'number' ? sea.gust : 0;
 
     // 突进冲角：沿冲刺方向持续加速（极速倍率在下方上限处放大）
     if (this.ramming > 0) {
@@ -640,9 +642,12 @@ export class Ship {
     }
 
     // ── 帆与桅杆（前桅小帆 + 主桅大帆 + 船头三角帆）
-    // 顺浪满帆：借浪时帆腹再鼓一档，配 HUD 的「顺浪 +26%」形成因果闭环
-    const billow = Math.min(1.25, 0.4 + this.speedNorm * 0.6 + (this.riding ? 0.22 : 0));
-    const flutter = Math.sin(time * 3.1) * 0.06 * (1 - this.speedNorm);
+    // 顺浪满帆：借浪时帆腹再鼓一档，配 HUD 的「顺浪 +26%」形成因果闭环；
+    // 海面阵风（sea.gust）也会把帆腹吹鼓、让帆缘与桅旗抖得更明显。
+    const gust = Math.max(0, Math.min(1, this.gust || 0));
+    const billow = Math.min(1.35, 0.38 + this.speedNorm * 0.58 + (this.riding ? 0.22 : 0) + gust * 0.14);
+    const flutter = Math.sin(time * 3.1) * 0.06 * (1 - this.speedNorm)
+      + Math.sin(time * 5.4 + this.x * 0.01) * 0.018 * gust;
 
     // 船头三角帆：第 3 阶才有（船头尖 → 前桅，收窄一些，别把船体盖成白块）
     if (stage >= 3) {

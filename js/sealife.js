@@ -63,6 +63,8 @@ export class SeaLife {
       angle: this.rand() * TWO_PI,
       speed: 22 + this.rand() * 26,
       wander: this.rand() * TWO_PI,
+      spin: this.rand() * TWO_PI,
+      spinV: (2.0 + this.rand() * 2.2) * (this.rand() < 0.5 ? -1 : 1),
       members,
     };
   }
@@ -132,6 +134,7 @@ export class SeaLife {
 
       s.x += Math.cos(s.angle) * s.speed * dt;
       s.y += Math.sin(s.angle) * s.speed * dt;
+      s.spin = (s.spin || 0) + (s.spinV || 2.4) * dt;
 
       // 硬回避：已经贴到礁石边就推出并沿切线滑走，避免鱼群穿模
       for (const ob of obstacles) {
@@ -242,16 +245,21 @@ export class SeaLife {
       if (!inView(s.x, s.y, 80)) continue;
       const depth = this.seabed.depthAt(s.x, s.y);
       const a = (0.30 * (1 - depth * 0.75) + 0.05).toFixed(3);
+      // 鱼群缓慢绕中心打旋（成员偏移随 spin 转动），整群读成活物而非静止贴片
+      const spin = s.spin || 0;
+      const cs = Math.cos(spin), sn = Math.sin(spin);
       for (const mem of s.members) {
-        const px = s.x + mem.ox - cam.x;
-        const py = s.y + mem.oy - cam.y + Math.sin(this.time * 2 + mem.phase) * 2;
+        const ox = mem.ox * cs - mem.oy * sn;
+        const oy = mem.ox * sn + mem.oy * cs;
+        const px = s.x + ox - cam.x;
+        const py = s.y + oy - cam.y + Math.sin(this.time * 2 + mem.phase) * 2;
         ctx.save();
         ctx.translate(px, py);
-        ctx.rotate(s.angle);
+        ctx.rotate(s.angle + Math.sin(this.time * 1.4 + mem.phase) * 0.16);
         ctx.globalAlpha = a;
         ctx.fillStyle = '#060e14';
-        const sz = mem.size;
-        const wag = Math.sin(this.time * 3 + mem.phase) * 0.5;
+        const sz = mem.size * (0.92 + 0.10 * Math.sin(this.time * 1.8 + mem.phase));
+        const wag = Math.sin(this.time * 3.4 + mem.phase) * 0.7;
         // 尾鳍：每条都有，群像不再是叠在一起的条纹团
         ctx.beginPath();
         ctx.moveTo(-sz * 1.35, 0);

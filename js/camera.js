@@ -11,25 +11,41 @@ export class Camera {
     this.kickX = 0; // 定向后坐（开火/受击），与随机震屏分开，可读为"推了一下"
     this.kickY = 0;
     this.punchK = 0; // 缩放脉冲（开火时轻微推近）
+    // 玩家设置「降低震动」：0 = 完全关闭震屏/后坐/缩放脉冲（表现层只降幅度，不改判定）
+    this.shakeScale = 1;
     this._lookX = 0; // 阻尼后的预瞄向量
     this._lookY = 0;
     this._clamp();
   }
 
+  setShakeScale(scale) {
+    const s = Number(scale);
+    this.shakeScale = Math.max(0, Math.min(1, Number.isFinite(s) ? s : 1));
+    if (this.shakeScale <= 0) {
+      this.shake = 0;
+      this.kickX = 0;
+      this.kickY = 0;
+      this.punchK = 0;
+    }
+  }
+
   addShake(amount) {
-    this.shake = Math.max(this.shake, amount);
+    if (this.shakeScale <= 0) return;
+    this.shake = Math.max(this.shake, amount * this.shakeScale);
   }
 
   // 定向后坐：amount 为像素，方向由单位向量 (dx,dy) 给出
   addKick(dx, dy, amount) {
+    if (this.shakeScale <= 0) return;
     const d = Math.hypot(dx, dy) || 1;
-    this.kickX += (dx / d) * amount;
-    this.kickY += (dy / d) * amount;
+    this.kickX += (dx / d) * amount * this.shakeScale;
+    this.kickY += (dy / d) * amount * this.shakeScale;
   }
 
   // 镜头缩放脉冲：正数推近，负数拉远（开火震感）
   punch(amount) {
-    this.punchK += amount;
+    if (this.shakeScale <= 0) return;
+    this.punchK += amount * this.shakeScale;
   }
 
   update(dt) {

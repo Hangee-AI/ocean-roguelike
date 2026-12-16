@@ -104,7 +104,7 @@ window.addEventListener('unhandledrejection', (e) => __showErr('[promise] ' + (e
     getSystemInfoSync: () => ({
       windowWidth: W(), windowHeight: H(),
       screenWidth: W(), screenHeight: H(),
-      pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 3),
       platform: 'devtools', model: 'preview', system: 'browser',
     }),
     createCanvas: makeCanvas,
