@@ -18,6 +18,9 @@ import {
 import { runMasteryXp, masteryLevelForXp, masteryState, shipMasteryDef } from './mastery.js';
 import { tideMods, tideRewardText } from './tide.js';
 import { ContractBoard } from './contracts.js';
+import {
+  ENDGAME, endgameLayer, endgameCostText, endgameRewardText, endgameBriefText, segmentReward, EndgameMode,
+} from './endgame.js';
 
 // 结算页待落库快照：App 在结算页被系统杀掉时，下次启动补记，避免成绩丢失。
 // 落库前先删 key（至多一次），保证不会重复结算。
@@ -76,6 +79,8 @@ export class LonglineGame extends Game {
     this._llChallenge = null;
     this._llEndless = { limit: ENDLESS.baseDuration, stage: 0 };
     this._b1 = null;
+    // 三层终局：当前所在层（每局从第一层潮底开始；层间由结算页主动下潜）
+    this._eg = null;
     this._installModes();
     this._recoverPending();
     // 启动自愈：career 只是 archive 的派生视图，若上次结算有过写失败/漂移，这里以 archive 重算。
@@ -91,15 +96,44 @@ export class LonglineGame extends Game {
     markClaim(typeof d.id === 'string' ? d.id : '');
     const p = d.pending;
     try {
+      const run = d.run && typeof d.run === 'object' ? d.run : null;
+      const egLayer = Math.max(0, (run && run.endgameLayer | 0) || (p.endgame && p.endgame.layer | 0) || 0);
       const relics = Math.max(0, Math.min(999999, p.relics | 0));
       if (relics) this.meta.addRelics(relics);
+      if (egLayer >= 2) {
+        // 终局高层被系统杀掉后的补记：只补独立记录与遗物，不重复写普通局生涯
+        let achIds = run && Array.isArray(run.achIds) ? run.achIds.slice() : [];
+        if (!achIds.length) {
+          try {
+            this.archive.reload();
+            const ev = evaluate({
+              win: !!(run ? run.win : p.win),
+              kills: (run ? run.kills : p.kills) | 0,
+              time: Number((run ? run.time : p.time)) || 0,
+              endgameLayer: egLayer,
+            }, this.archive);
+            for (const id of ev) if (!achIds.includes(id)) achIds.push(id);
+          } catch (e) { /* 成就判定失败不阻断补记 */ }
+        }
+        this.archive.recordEndgame(egLayer, {
+          win: !!(run ? run.win : p.win),
+          kills: (run ? run.kills : p.kills) | 0,
+          score: (run ? run.score : p.score) | 0,
+          time: Number(run ? run.time : p.time) || 0,
+          bossKills: (run ? run.bossKills : p.bossKills) | 0,
+          achIds,
+        });
+        if (this.menu) {
+          try { this.menu.archive.reload(); } catch (e) { /* 忽略 */ }
+        }
+        return;
+      }
       Career.record({
         win: !!p.win, kills: p.kills | 0, score: p.score | 0,
         time: Number(p.time) || 0, causeKey: p.causeKey || 'unknown',
         bossKills: p.bossKills | 0, comboBest: p.comboBest | 0,
         dpsPeak: Number(p.dpsPeak) || 0,
       });
-      const run = d.run && typeof d.run === 'object' ? d.run : null;
       if (run) {
         const fishKinds = new Set(Array.isArray(run.fishKinds) ? run.fishKinds : []);
         const itemKinds = new Set(Array.isArray(run.itemKinds) ? run.itemKinds : []);
@@ -254,6 +288,12 @@ export class LonglineGame extends Game {
     this._llNoItems = false;
     this._llChallenge = null;
     this._b1 = null;
+    this._eg = {
+      layer: 1,
+      startT: 0, startKills: 0, startLevel: 1, startEvo: 0, startBoss: 0, startEventScore: 0, startCombo: 0,
+      deadline: null,
+      baseMode: null,
+    };
     const ch = challengeOfMode(id);
     if (id === BOSS_RUSH.id) {
       this.mode = new BossRushMode(base);
@@ -397,6 +437,15 @@ export class LonglineGame extends Game {
     }
     if (this._tideMods && this._worldRegion && this._tideMods.tier > 0) {
       ex.phase = `${ex.phase} · ${this._tideMods.name}`;
+    }
+    // 终局第 2/3 层：复用撤离倒计时位显示本层剩余时间与层名
+    if (this._eg && this._eg.layer >= 2) {
+      const cfg = endgameLayer(this._eg.layer);
+      ex.evacuating = true;
+      ex.remain = Math.max(0, (this._eg.deadline || 0) - this.director.time);
+      ex.endless = false;
+      ex.endgame = { layer: this._eg.layer, name: cfg.name, short: cfg.short || cfg.name.slice(0, 2) };
+      ex.phase = cfg.phase || cfg.name;
     }
     return ex;
   }
@@ -557,6 +606,11 @@ export class LonglineGame extends Game {
 
   _finishRun(win) {
     if (this.finished) return;
+    // 三层终局：第 2/3 层的"超时"在层内倒计时到期前忽略（由层截止时间触发清层）
+    if (win && this._eg && this._eg.layer >= 2 && this._eg.deadline != null
+      && this.director.time < this._eg.deadline - 0.001) {
+      return;
+    }
     // 无尽：3:00 的"超时胜利"改为延长一段，而不是结算
     if (win && this.mode && this.mode.id === ENDLESS.id) {
       const t = this.director.time;
@@ -573,6 +627,27 @@ export class LonglineGame extends Game {
       this._savePendingRun();
       return;
     }
+    const layer = this._eg ? this._eg.layer : 1;
+    if (layer >= 2) {
+      // 高层：_onPendingReady 已把 pending 改成本层增量并生成 this._llPending
+      super._finishRun(win);
+      const run = this._llPending;
+      let achIds = [];
+      try { this.archive.reload(); } catch (e) { /* 读档失败按内存档判定 */ }
+      if (run) {
+        try { achIds = evaluate(run, this.archive); } catch (e) { achIds = []; }
+        run.achIds = achIds;
+      }
+      if (achIds.length) {
+        const names = namesOf(achIds);
+        const text = `成就达成 · ${names.slice(0, 2).join(' / ')}${names.length > 2 ? ` 等 ${names.length} 项` : ''}`;
+        if (this.result && this.result.flashNotice) this.result.flashNotice(text, 2.6);
+      } else if (this.result && this.result.flashNotice && run && run.lootText) {
+        try { this.result.flashNotice(run.lootText, 3.2, true); } catch (e) { /* 提示失败不影响结算 */ }
+      }
+      this._savePendingRun();
+      return;
+    }
     const run = this._captureRun();
     run.win = !!win;
     if (this._b1 && this._b1.id === 'boss_rush') {
@@ -582,6 +657,7 @@ export class LonglineGame extends Game {
       run.b1 = 'daily_tide';
       run.tideDay = this._b1.day;
     }
+    run.endgameLayer = this._playersCfgSolo() ? 1 : 0;
     // 多开：成就判定前先合并磁盘档案，避免用旧快照漏判
     try { this.archive.reload(); } catch (e) { /* 读档失败按内存档判定 */ }
     // 熟练度经验先按「这艘船 + 潮位倍率」算好，供成就判定看升级后等级
@@ -661,7 +737,7 @@ export class LonglineGame extends Game {
     }
     if (this._pending) {
       run.score = this._pending.score | 0;
-      run.time = Number(this._pending.time) || run.time;
+      run.time = Number(this._pending.time) || 0;
     }
     run.win = !!win;
     this._llPending = run;
@@ -682,6 +758,366 @@ export class LonglineGame extends Game {
     this._savePendingRun();
   }
 
+  // 基础结算生成 _pending 后、打开结算页前调用：为终局层打标签 / 把第 2/3 层改成本层增量。
+  _onPendingReady() {
+    const p = this._pending;
+    if (!p || !this._eg) return;
+    const layer = this._eg.layer || 1;
+    if (layer <= 1) {
+      // 只有标准单人局（含世界航次）才进入三层终局；双人/联机/无尽/挑战保留原结算样式
+      if (this._playersCfgSolo()) p.endgame = { layer: 1 };
+      return;
+    }
+    const cfg = endgameLayer(layer);
+    const eg = this._eg;
+    const player = this.players[0];
+    const evoNow = this._evolvedCount(player);
+    const dKills = Math.max(0, this.director.totalKills - eg.startKills);
+    const dTime = Math.max(0, this.director.time - eg.startT);
+    const dLevels = Math.max(0, (player.level || 1) - eg.startLevel);
+    const dEvo = Math.max(0, evoNow - eg.startEvo);
+    const dBoss = Math.max(0, (this.bossKilled ? 1 : 0) - eg.startBoss);
+    const dEventScore = Math.max(0, (this.eventScore || 0) - eg.startEventScore);
+    const seg = segmentReward({
+      kills: dKills, time: dTime, levels: dLevels, evos: dEvo,
+      bossKills: dBoss, eventScore: dEventScore, win: !!p.win,
+    }, layer);
+    // 清层奖励：稀有补给（既有道具池；放不下折算遗物，不新增货币）
+    let rare = { kinds: [], overflow: 0, overflowRelics: 0 };
+    if (p.win && cfg.rareItems) rare = this._applyRareReward(player, cfg.rareItems);
+    const relics = Math.max(0, seg.relics + (rare.overflowRelics || 0));
+    const lootBits = [];
+    if (rare.kinds && rare.kinds.length) lootBits.push(`战利品 ${rare.kinds.join('/')}`);
+    if (rare.overflow) lootBits.push(`补给已满 · 折算 +${rare.overflowRelics} 遗物`);
+    const lootText = lootBits.join(' · ');
+
+    // 本层独立摘要（结算页只显示本层增量）
+    p.kills = dKills;
+    p.time = dTime;
+    p.score = seg.score;
+    p.relics = relics;
+    p.level = player.level;
+    p.bossKills = dBoss;
+    p.bossRelics = dBoss > 0 ? CONFIG.boss.relics : 0;
+    p.comboBest = Math.max(0, ((this.hud && this.hud.comboBest) || 0) - (eg.startCombo || 0));
+    p.narrative = null;
+    p.canRevive = false;
+    p.doubled = false;
+    p.endgame = {
+      layer,
+      win: !!p.win,
+      rareKinds: rare.kinds || [],
+      overflowRelics: rare.overflowRelics || 0,
+      lootText,
+      segment: true,
+    };
+    const map = this.mapGen && this.mapGen.map;
+    this._llPending = {
+      win: !!p.win,
+      kills: dKills,
+      time: dTime,
+      score: seg.score,
+      relics,
+      bossKills: dBoss,
+      bossType: this.boss ? this.boss.type : null,
+      mapStyle: map ? map.styleId : '',
+      fishKinds: this._llRun ? this._llRun.fishKinds : new Set(),
+      weapons: player.weapons ? { ...player.weapons } : {},
+      evoNames: this._evolveNames ? this._evolveNames(player) : [],
+      itemKinds: this._llRun ? this._llRun.itemKinds : new Set(),
+      itemsUsed: this._llRun ? this._llRun.itemsUsed : 0,
+      evolutions: dEvo,
+      endless: false,
+      challengeId: null,
+      endgameLayer: layer,
+      lootText,
+      achIds: [],
+    };
+  }
+
+  // 稀有补给：优先幽灵帆（一次性虚影）+ 既有稀有道具；槽位满则折算遗物
+  _applyRareReward(player, n) {
+    const names = { ghost: '幽灵帆', raft: '救生筏', stasis: '静滞网' };
+    const maxCarry = (CONFIG.items && CONFIG.items.maxCarry) || 2;
+    const kinds = [];
+    let overflow = 0;
+    for (let i = 0; i < (n | 0); i++) {
+      const kind = ENDGAME.rarePool[i % ENDGAME.rarePool.length];
+      if (kind === 'ghost') {
+        if (!player.ghost) { player.ghost = true; kinds.push(names.ghost); }
+        else overflow++;
+      } else {
+        if (!Array.isArray(player.items)) player.items = [];
+        if (player.items.length < maxCarry) { player.items.push(kind); kinds.push(names[kind] || kind); }
+        else overflow++;
+      }
+    }
+    return { kinds, overflow, overflowRelics: overflow * (ENDGAME.rareOverflowRelics || 0) };
+  }
+
+  _playersCfgSolo() {
+    if (this.players.length !== 1 || this.online || this.onlineSession) return false;
+    if (this._llChallenge) return false;
+    if (!this.mode || this.mode.id !== 'solo') return false;
+    return true;
+  }
+
+  _canEnterNextLayer(layer, p) {
+    if (!p || !this._eg) return false;
+    if (layer === 1) {
+      if (!p.endgame || (p.endgame.layer | 0) !== 1) return false;
+      return this._playersCfgSolo();
+    }
+    if (layer === 2) {
+      if (!p.endgame || (p.endgame.layer | 0) !== 2) return false;
+      return !!p.win;
+    }
+    return false;
+  }
+
+  // 结算页的三层终局视图（入口条件 / 代价回报 / 独立记录 / 低层保留提示）
+  _buildEndgameView() {
+    const p = this._pending;
+    if (!p || !p.endgame) return null;
+    const layer = p.endgame.layer | 0 || 1;
+    const cfg = endgameLayer(layer);
+    const win = !!p.win;
+    const canNext = this._canEnterNextLayer(layer, p);
+    const nextLayer = canNext ? layer + 1 : 0;
+    const ncfg = nextLayer ? endgameLayer(nextLayer) : null;
+    const egData = (this.archive && this.archive.data && this.archive.data.endgame) || {};
+    const rec = layer === 3 ? (egData.eye || {}) : layer === 2 ? (egData.abyss || {}) : {};
+    let resultTitle = null;
+    let subtitle = '';
+    let preserved = '';
+    if (layer === 1) {
+      subtitle = '第一层 潮底 · 代价3:00 · 回报遗物与记录';
+    } else if (layer === 2) {
+      resultTitle = win ? '深 渊 已 渡' : '深 渊 止 步';
+      preserved = '第 1 层 潮底 已计入';
+      subtitle = win ? '第二层 深渊续行 · 已渡 · 第1层已计入' : '第二层 深渊续行 · 止步 · 第1层已计入';
+    } else {
+      // 第三层：独立结算/独立记录，同时明确前两层成绩保留
+      resultTitle = win ? '海 眼 已 平' : '海 眼 吞 没';
+      preserved = '第 1–2 层已保留';
+      subtitle = win ? '第三层 海眼 · 已平 · 独立记录' : '第三层 海眼 · 止步 · 独立记录';
+    }
+    const lootText = p.endgame.lootText || '';
+    return {
+      layer,
+      key: cfg.id,
+      name: cfg.name,
+      full: cfg.full,
+      clear: win,
+      resultTitle,
+      subtitle,
+      preserved,
+      loot: lootText,
+      costText: endgameCostText(layer),
+      rewardText: endgameRewardText(layer),
+      priorRuns: rec.runs | 0,
+      best: {
+        bestScore: rec.bestScore | 0,
+        bestKills: rec.bestKills | 0,
+        bestTime: Number(rec.bestTime) || 0,
+        bestCombo: 0,
+        bestDps: 0,
+      },
+      next: ncfg ? {
+        layer: nextLayer,
+        key: ncfg.id,
+        name: ncfg.name,
+        full: ncfg.full,
+        cost: endgameCostText(nextLayer),
+        reward: endgameRewardText(nextLayer),
+        brief: endgameBriefText(nextLayer),
+        btnLabel: ncfg.btnLabel || '继续下潜',
+      } : null,
+    };
+  }
+
+  _resultStats(opts = {}) {
+    const s = super._resultStats(opts);
+    if (s && this._pending && this._pending.endgame) {
+      const eg = this._buildEndgameView();
+      if (eg) s.endgame = eg;
+    }
+    return s;
+  }
+
+  // 结算页点「深渊续行 / 海眼挑战」：先按代价结算当前层（低层记录即刻落库），再进下一层
+  _enterEndgameNext() {
+    const p = this._pending;
+    if (!this.result || !this.result.active || !p || !this._eg) return false;
+    const layer = this._eg.layer || 1;
+    if (!this._canEnterNextLayer(layer, p)) return false;
+    const target = layer + 1;
+    const cfg = endgameLayer(target);
+    if (cfg.relicCost) {
+      p.relics = Math.max(0, Math.round((p.relics | 0) * (1 - cfg.relicCost)));
+    }
+    // 低层先落库：高层失败不会回滚本层成绩
+    try { this._settleRun(); } catch (e) { /* 落库失败不阻断进入下一层 */ }
+    this._beginEndgameLayer(target);
+    return true;
+  }
+
+  _safeEndgamePoint(avoid) {
+    const map = this.mapGen && this.mapGen.map;
+    if (!map) return { x: 0, y: 0 };
+    const center = this.storm
+      ? { x: this.storm.cx, y: this.storm.cy }
+      : { x: map.center.x, y: map.center.y };
+    const maxR = this.storm ? Math.max(90, (this.stormRadius ? this.stormRadius() : 430) * 0.55) : 240;
+    const rocks = (map.rocks || []).filter((r) => r && !r.sunk);
+    const freeAt = (x, y) => {
+      if (x < 90 || y < 90 || x > map.width - 90 || y > map.height - 90) return false;
+      for (const r of rocks) {
+        const rr = (r.r || 0) + 34;
+        if ((x - r.x) ** 2 + (y - r.y) ** 2 < rr * rr) return false;
+      }
+      if (avoid && Math.hypot(x - avoid.x, y - avoid.y) < 220) return false;
+      return true;
+    };
+    const radii = [Math.min(maxR, 220), Math.min(maxR, 150), Math.min(maxR, 90)];
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      for (const rad of radii) {
+        const x = center.x + Math.cos(a) * rad;
+        const y = center.y + Math.sin(a) * rad;
+        if (freeAt(x, y)) return { x, y };
+      }
+    }
+    const sp = map.spawns && map.spawns[0];
+    if (sp && freeAt(sp.x, sp.y)) return { x: sp.x, y: sp.y };
+    return { x: center.x, y: center.y };
+  }
+
+  // 进入终局下一层：沿用当前构筑/武器/进化/道具，只付明码代价并重置层内状态
+  _beginEndgameLayer(target) {
+    const cfg = endgameLayer(target);
+    const player = this.players && this.players[0];
+    if (!player) return;
+    const prevBase = this.mode && this.mode.base ? this.mode.base : (this._eg && this._eg.baseMode) || this.mode;
+    const baseMode = prevBase && prevBase.base ? prevBase.base : prevBase;
+    const ship = player.ship;
+    const oldMax = ship.maxHp || CONFIG.ship.hp;
+    const oldHp = Math.max(0, ship.hp || 0);
+    const newMax = Math.max(20, Math.round(oldMax * (1 - (cfg.hpCost || 0))));
+    const hpKeep = Math.min(oldHp, newMax);
+    ship.maxHp = newMax;
+    ship.hp = Math.max(1, Math.min(newMax, Math.max(Math.round(newMax * (cfg.reviveHp || 0.6)), hpKeep)));
+    ship.vx = 0; ship.vy = 0;
+    ship.poison = 0; ship.shock = 0;
+    ship.invincible = Math.max(ship.invincible || 0, 2.5);
+    ship.cloaked = false; ship.airborne = 0; ship.ramming = 0;
+    if (typeof ship.jumpCharge === 'number') ship.jumpCharge = 0;
+    player.wreck = false; player._sinkFx = false; player._fatalGap = null; player.rescueProgress = 0;
+    player.usedLastStand = false; player.lastStandT = 0;
+    player.lastCause = null; player.lastKind = null; player.lastSummoned = false;
+    player.lastMoveName = null; player.lastBossMove = null; player.lastBossType = null; player.lastEliteAffix = null;
+    player.itemCd = 0;
+    if (player.buffs) {
+      for (const id of ['sail', 'powder', 'recon', 'light', 'cloak', 'raft', 'sonar']) player.buffs[id] = 0;
+    }
+    this.lastCause = null; this.lastMoveName = null; this.lastBossMove = null;
+    this.lastBossType = null; this.lastEliteAffix = null;
+
+    const map = this.mapGen && this.mapGen.map;
+    const bossAnchor = map ? {
+      x: this.storm ? this.storm.cx : map.center.x,
+      y: this.storm ? this.storm.cy : map.center.y,
+    } : { x: 0, y: 0 };
+    if (target >= 3) this.bossKilled = false;
+    const avoid = target >= 3
+      ? bossAnchor
+      : (this.boss && this.boss.active ? { x: this.boss.x, y: this.boss.y } : null);
+    const pt = this._safeEndgamePoint(avoid);
+    ship.x = pt.x; ship.y = pt.y;
+
+    this.mode = new EndgameMode(baseMode, cfg, target);
+    const mapStyle = map ? map.styleId : '';
+    this._llRun = {
+      itemsUsed: 0, itemKinds: new Set(), itemUsedKinds: new Set(),
+      evolutions: 0, fishKinds: new Set(), bossType: null, mapStyle,
+    };
+    this._eg = {
+      layer: target,
+      startT: this.director.time,
+      startKills: this.director.totalKills,
+      startLevel: player.level || 1,
+      startEvo: this._evolvedCount(player),
+      startBoss: target >= 3 ? 0 : (this.bossKilled ? 1 : 0),
+      startEventScore: this.eventScore || 0,
+      startCombo: (this.hud && this.hud.comboBest) || 0,
+      deadline: this.director.time + cfg.duration,
+      baseMode,
+    };
+
+    // 清掉上一层的表现/事件，再触发海眼 BOSS 上涌（上涌事件不能在这里被清掉）
+    if (this.vfx) this.vfx.clear();
+    if (this.fx) this.fx.clear();
+    if (this.events) this.events.length = 0;
+
+    // 海眼：海域 BOSS 在中心再度上涌（沿用既有招式与预警，不改时长）
+    if (cfg.boss && this.boss) {
+      try {
+        this.boss._events = this.events;
+        this.boss.trial = true;
+        this.boss.done = false;
+        this.boss.killed = false;
+        this.boss.active = false;
+        this.boss.spawn(bossAnchor);
+        const mul = cfg.bossHpMul || 1;
+        if (mul !== 1) {
+          this.boss.maxHp = Math.round(this.boss.maxHp * mul);
+          this.boss.hp = this.boss.maxHp;
+        }
+      } catch (e) { /* BOSS 重上涌失败不阻断海眼 */ }
+    }
+
+    this._pending = null;
+    this._llPending = null;
+    this._pendingId = null;
+    this.finished = false;
+    this.hitstop = 0; this.slowmo = 0; this.fade = 0.45;
+    this.evacuating = false;
+    this._openingCard = true;
+    this._sfxQueue = null;
+    this._lastResultNotice = '';
+    if (this.levelup) this.levelup.close();
+    this.result.close();
+    this.scene = 'game';
+    this.input.enabled = true;
+    this.input.reset();
+    if (this.camera) {
+      this.camera.x = ship.x - this.camera.viewW / 2;
+      this.camera.y = ship.y - this.camera.viewH / 2;
+      if (this.camera._clamp) this.camera._clamp();
+      if (this.camera.addShake) this.camera.addShake(4);
+    }
+
+    // 入场补给：沿用既有道具波 + 起点旁一件修理包，避免续行开场无资源
+    if (cfg.supply && typeof this._spawnItemWave === 'function') {
+      try { this._spawnItemWave(); } catch (e) { /* 道具波失败不阻断 */ }
+    }
+    if (!this._llNoItems && Array.isArray(this.itemNodes)) {
+      this.itemNodes.push({ x: ship.x + 46, y: ship.y + 22, kind: 'repair', taken: false });
+      if (map) map.itemNodes = this.itemNodes;
+    }
+
+    const text = target === 2
+      ? `深渊续行 · 撑过 ${cfg.duration} 秒 · 船体上限 -${Math.round((cfg.hpCost || 0) * 100)}%`
+      : `海眼开启 · 撑过 ${cfg.duration} 秒 · ${this.boss ? `${this.boss.bossName}再度上涌` : '极限挑战'}`;
+    this._banner(text, target === 2 ? '#ffb08a' : '#e0b0ff', true);
+    try {
+      this.telemetry.event('endgame_enter', {
+        layer: target, hp: Math.round(ship.hp), maxHp: ship.maxHp,
+        kills: this.director.totalKills, time: +this.director.time.toFixed(1),
+      });
+    } catch (e) { /* 埋点失败不影响 */ }
+  }
+
   // 把结算页待落库数据写盘：App 若在结算页被杀，下次启动补记（至多一次）
   _savePendingRun() {
     const p = this._pending;
@@ -700,6 +1136,7 @@ export class LonglineGame extends Game {
         bossKills: p.bossKills | 0, causeKey: p.causeKey || '',
         comboBest: p.comboBest | 0, dpsPeak: Number(p.dpsPeak) || 0,
         doubled: !!p.doubled,
+        endgame: p.endgame ? { layer: p.endgame.layer | 0, lootText: p.endgame.lootText || '' } : null,
       },
       run: run ? {
         win: !!run.win, kills: run.kills | 0, score: run.score | 0,
@@ -722,6 +1159,8 @@ export class LonglineGame extends Game {
         masteryMul: run.masteryMul || 1,
         masteryLevelBefore: run.masteryLevelBefore | 0,
         masteryLevelAfter: run.masteryLevelAfter | 0,
+        endgameLayer: run.endgameLayer | 0,
+        lootText: run.lootText || '',
       } : null,
     };
     savePending(data);
@@ -806,6 +1245,31 @@ export class LonglineGame extends Game {
     // 先删快照再落库：中途被杀最多丢这一次补偿，不会在下次启动重复结算
     clearPending();
     const pending = this._pending;
+    const eg = pending && pending.endgame;
+    if (eg && (eg.layer | 0) >= 2) {
+      // 终局第 2/3 层：独立结算/独立记录，不写普通局生涯/榜/图鉴总场次，低层已在进入前落库
+      const run = this._llPending;
+      this._pending = null;
+      this._llPending = null;
+      this._pendingId = null;
+      try {
+        const relics = Math.max(0, Math.min(999999, pending.relics | 0));
+        if (relics) this.meta.addRelics(relics);
+        this.archive.recordEndgame(eg.layer | 0, {
+          win: !!pending.win,
+          kills: pending.kills | 0,
+          score: pending.score | 0,
+          time: Number(pending.time) || 0,
+          bossKills: pending.bossKills | 0,
+          achIds: run && Array.isArray(run.achIds) ? run.achIds : [],
+        });
+      } catch (e) { /* 存档失败不影响结算 */ }
+      if (this.menu) {
+        try { this.menu.career = Career.load(); } catch (e) { /* 忽略 */ }
+        try { if (this.menu.archive) this.menu.archive.reload(); } catch (e) { /* 忽略 */ }
+      }
+      return null;
+    }
     const b1 = this._b1;
     const rank = super._settleRun();
     const run = this._llPending;

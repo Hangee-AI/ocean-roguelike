@@ -78,6 +78,10 @@ export const ACHIEVEMENTS = [
   // ── 世界档长线补充 ──
   { id: 'world_all_blueprints', name: '图纸齐全', desc: '集齐五张海域图纸', hint: '首通五片海，带回全部图纸', img: 'relic' },
   { id: 'world_all_survey', name: '测绘全图', desc: '五片海全部完成测绘', hint: '把每片海的测绘度都推进到 3/3', img: 'compass' },
+  // 三层终局（P18-A7）：结算页主动加码才解锁后两层
+  { id: 'endgame_tidefloor', name: '潮底', desc: '第一层 · 潮底：完成一次标准航行结算', hint: '打完一局标准航行（胜负皆可）', img: 'ach_first_win' },
+  { id: 'endgame_abyss', name: '深渊渡者', desc: '第二层 · 深渊续行：主动下潜并撑过 90 秒', hint: '在潮底结算页选择「深渊续行」并渡过多层', img: 'ach_endless_5min' },
+  { id: 'endgame_eye', name: '海眼终局', desc: '第三层 · 海眼：渡过多层后撑过海眼 60 秒', hint: '通过深渊续行后，在结算页挑战海眼', img: 'ach_boss_slayer' },
 ];
 
 const BY_ID = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));
@@ -160,6 +164,11 @@ export function evaluate(run = {}, archive = null) {
     return !!((c && (c.clears | 0) > 0) || (run.win && run.challengeId === id));
   };
   add('challenge_all', cleared('challenge:no_supply') && cleared('challenge:bare_hull'));
+
+  // 三层终局（P18-A7）
+  add('endgame_tidefloor', (run.endgameLayer | 0) === 1);
+  add('endgame_abyss', (run.endgameLayer | 0) === 2 && !!run.win);
+  add('endgame_eye', (run.endgameLayer | 0) === 3 && !!run.win);
 
   // 图鉴
   if (FISH_ORDER.length) {

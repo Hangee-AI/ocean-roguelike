@@ -19,6 +19,7 @@ import {
   WEAPON_LORE_SHORT,
 } from './codexdata.js';
 import { ACHIEVEMENTS } from './achievements.js';
+import { endgameRecordSummary } from './endgame.js';
 import { MOTION } from './ui.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
@@ -1678,6 +1679,14 @@ export class Menu {
     ctx.fillStyle = color || T.accentA(0.72);
     this._tracked(ctx, text, x, y, 2.2);
     ctx.restore();
+  }
+
+  _fitText(ctx, text, maxW) {
+    const s = String(text || '');
+    if (ctx.measureText(s).width <= maxW) return s;
+    let t = s;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
   }
 
   _wrap(ctx, text, maxW, maxLines = 2) {
@@ -4849,7 +4858,7 @@ export class Menu {
       ctx.font = `10px ${T.font}`;
       _snapText(ctx, opts.header, content.x, content.y + (tiny ? 9 : 12));
     }
-    const cols = tiny ? 3 : 2;
+    const cols = opts.cols || (tiny ? 3 : 2);
     const colGap = tiny ? 8 : 10, rowGap = tiny ? 4 : 6;
     const colW = (content.w - colGap * (cols - 1)) / cols;
     const rowsN = Math.ceil(rows.length / cols);
@@ -4895,11 +4904,16 @@ export class Menu {
         ctx.font = `${rowH >= 60 ? 11 : 10}px ${T.font}`;
         const line1 = locked ? it.hint : it.stats;
         _snapText(ctx, line1 || '', tx, y + (denseRow ? 24 : rowH >= 60 ? 29 : 27), maxW);
-        if (rowH >= 48) {
+        if (rowH >= 62) {
           ctx.fillStyle = T.sub;
           ctx.font = `${rowH >= 60 ? 11 : 10}px ${T.font}`;
           const lines = this._wrap(ctx, it.lore || '', maxW, 2);
           lines.forEach((line, li) => _snapText(ctx, line, tx, y + 43 + li * 11));
+        } else if (rowH >= 46) {
+          ctx.fillStyle = T.sub;
+          ctx.font = `10px ${T.font}`;
+          const line = this._fitText(ctx, it.lore || '', maxW);
+          _snapText(ctx, line, tx, y + rowH - 8);
         }
       } else {
         ctx.fillStyle = T.dim;
@@ -4964,14 +4978,19 @@ export class Menu {
 
   _renderAchievements(ctx, content) {
     const T = theme();
+    const data = (this.archive && this.archive.data) || {};
     const got = (this.archive && this.archive.data && this.archive.data.ach) || {};
     // 未解锁不再只给灰块：名字与「条件：…」直接写在卡面上，达成后换成结果描述
     const rows = ACHIEVEMENTS.map((a) => {
       const done = !!got[a.id];
+      // 三层终局：成就页直接带出各层独立记录（已渡/总局数/最高分）
+      const egLayer = a.id === 'endgame_tidefloor' ? 1 : a.id === 'endgame_abyss' ? 2 : a.id === 'endgame_eye' ? 3 : 0;
+      const rec = egLayer ? endgameRecordSummary(egLayer, data) : '';
       return {
         name: a.name, img: a.img || 'evolve', locked: false,
         stats: done ? a.desc : `条件：${a.hint}`,
-        lore: done ? '已达成' : '未达成 · 完成后自动记录',
+        rec,
+        lore: rec || (done ? '已达成' : '未达成 · 完成后自动记录'),
         hint: a.hint,
         tag: done ? '已达成' : '未达成',
         tagColor: done ? 'rgba(111,175,152,0.85)' : 'rgba(150,168,160,0.48)',
@@ -5026,6 +5045,47 @@ export class Menu {
     ctx.fillStyle = T.dim;
     ctx.font = `10px ${T.font}`;
     _snapText(ctx, `第 ${page + 1}/${pages} 页 · 共 ${rows.length} 条`, content.x + content.w / 2, navY + 2);
+  }
+
+  _renderAchievementsCompact(ctx, content, rows, header) {
+    const T = theme();
+    const headerH = 14;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.dim;
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, header, content.x, content.y + 9);
+    const cols = 2, gap = 3;
+    const colW = (content.w - gap * (cols - 1)) / cols;
+    const rowsN = Math.ceil(rows.length / cols);
+    const bodyH = content.h - headerH;
+    const rowH = Math.max(20, Math.floor((bodyH - (rowsN - 1) * gap) / Math.max(1, rowsN)));
+    for (let i = 0; i < rows.length; i++) {
+      const col = i % cols, row = Math.floor(i / cols);
+      const x = content.x + col * (colW + gap);
+      const y = content.y + headerH + row * (rowH + gap);
+      const cardH = rowH - 2;
+      const it = rows[i];
+      ctx.save();
+      this._card(ctx, x, y, colW, cardH, { r: 7 });
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.ink;
+      ctx.font = `bold 10px ${T.font}`;
+      const tagW = ctx.measureText(it.tag || '').width;
+      _snapText(ctx, it.name, x + 6, y + 11, colW - 14 - (tagW || 0));
+      ctx.fillStyle = T.dim;
+      ctx.font = `9px ${T.font}`;
+      const sub = it.rec || it.stats || '';
+      _snapText(ctx, this._fitText(ctx, sub, colW - 12), x + 6, y + cardH - 4);
+      if (it.tag) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = it.tagColor || T.dim;
+        ctx.font = `9px ${T.font}`;
+        _snapText(ctx, it.tag, x + colW - 6, y + 11);
+      }
+      ctx.restore();
+    }
   }
 
   // 战绩页（发售路线图 §3）：六项累计从事实源 archive 派生，Career 只补死因/最近局等展示字段

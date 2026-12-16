@@ -287,6 +287,7 @@ export class Game {
         else if (act === 'share') this._shareResult();
         else if (act === 'record') this._shareRecord();
         else if (act === 'daily-claim') this._claimDaily();
+        else if (act === 'endgame' && typeof this._enterEndgameNext === 'function') this._enterEndgameNext();
         // 禁用按钮也要有回执：否则玩家只会看到「点了没反应」
         else if (act === 'disabled-ad') {
           this.result.flashNotice(this.ads.available ? '本局遗物已翻倍 · 不能重复' : '广告未配置 · 暂不可用');
@@ -6744,6 +6745,8 @@ export class Game {
     };
     // 停录：失败页可把刚录的高光直接分享出去（能力缺失时无副作用）
     if (this.platform.hasRecorder()) this.platform.stopRecording();
+    // 长线/终局层可在打开结算前改写本层摘要（不改玩法主循环）
+    if (typeof this._onPendingReady === 'function') this._onPendingReady();
     // 沉船且单人：提供看广告原地复活（广告未配置时按钮灰显，不白送）
     this.result.open(this._resultStats());
     // 图鉴解锁：延后到胜/败短句之后，避免同帧两条大音叠在一起

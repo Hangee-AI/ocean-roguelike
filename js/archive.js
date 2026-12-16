@@ -27,6 +27,32 @@ const ALLOWED = {
   maps: MAP_ORDER,
 };
 
+// 三层终局的独立记录（只加字段，不动旧字段；旧档读入时自动补零）
+function blankEndgame() {
+  return {
+    abyss: { runs: 0, clears: 0, bestScore: 0, bestTime: 0, bestKills: 0 },
+    eye: { runs: 0, clears: 0, bestScore: 0, bestTime: 0, bestKills: 0 },
+    eyeUnlocked: false,
+  };
+}
+
+function normalizeEndgame(src) {
+  const out = blankEndgame();
+  if (!src || typeof src !== 'object') return out;
+  for (const key of ['abyss', 'eye']) {
+    const r = src[key] && typeof src[key] === 'object' ? src[key] : {};
+    out[key] = {
+      runs: clampCount(r.runs),
+      clears: Math.min(clampCount(r.runs), clampCount(r.clears)),
+      bestScore: clampCount(r.bestScore),
+      bestTime: Math.max(0, Math.min(99999, Number(r.bestTime) || 0)),
+      bestKills: clampCount(r.bestKills),
+    };
+  }
+  out.eyeUnlocked = !!src.eyeUnlocked || out.eye.clears > 0;
+  return out;
+}
+
 function blank() {
   return {
     v: SAVE_VERSION,
@@ -48,6 +74,7 @@ function blank() {
     mastery: {},       // shipId -> 累计熟练经验
     tide: {},          // mapStyle -> [平潮通关, 涨潮通关, 怒潮通关]
     contracts: 0,      // 累计完成深海契约次数
+    endgame: blankEndgame(),
     updatedAt: 0,
   };
 }
@@ -142,6 +169,7 @@ function normalize(d) {
     c.tide[id] = [0, 1, 2].map((i) => clampCount(arr[i]));
   }
   c.contracts = clampCount(d.contracts);
+  c.endgame = normalizeEndgame(d.endgame);
   c.updatedAt = Math.max(0, Number(d.updatedAt) || 0);
   return c;
 }
@@ -323,5 +351,45 @@ export class Archive {
     const a = this.data.tide[mapStyle];
     if (!Array.isArray(a)) return 0;
     return a[Math.max(0, Math.min(2, tier | 0))] | 0;
+  }
+
+  // 终局第二/三层独立落库：不碰普通局的 runs/wins/生涯最高，只写 endgame 档案与成就。
+  // run = { win, kills, score, time, bossKills, achIds }
+  recordEndgame(layer = 2, run = {}) {
+    if (isArchiveFuture()) {
+      reportSaveNotice(KEY, 'future', FUTURE_TEXT);
+      return {};
+    }
+    this.data = read();
+    if (isArchiveFuture()) return {};
+    const d = this.data;
+    if (!d.endgame || typeof d.endgame !== 'object') d.endgame = blankEndgame();
+    const key = layer >= 3 ? 'eye' : 'abyss';
+    const rec = d.endgame[key] || { runs: 0, clears: 0, bestScore: 0, bestTime: 0, bestKills: 0 };
+    rec.runs = clampCount((rec.runs | 0) + 1);
+    if (run.win) rec.clears = Math.min(rec.runs, clampCount((rec.clears | 0) + 1));
+    rec.bestScore = Math.max(clampCount(rec.bestScore), clampCount(run.score));
+    rec.bestTime = Math.max(
+      Math.max(0, Math.min(99999, Number(rec.bestTime) || 0)),
+      Math.max(0, Math.min(99999, Math.round((Number(run.time) || 0) * 10) / 10)),
+    );
+    rec.bestKills = Math.max(clampCount(rec.bestKills), clampCount(run.kills));
+    d.endgame[key] = rec;
+    if (key === 'abyss' && run.win) d.endgame.eyeUnlocked = true;
+
+    // 成就与其它档案一样由结算统一落库，避免重复解锁
+    for (const id of run.achIds || []) {
+      if (typeof id !== 'string' || !id) continue;
+      if (!d.ach[id]) d.ach[id] = { at: Date.now(), run: d.runs | 0 };
+    }
+    d.updatedAt = Date.now();
+    write(d);
+    return { layer: layer >= 3 ? 3 : 2, record: { ...rec } };
+  }
+
+  endgameRecord(layer = 2) {
+    const eg = this.data && this.data.endgame;
+    if (!eg) return null;
+    return (layer >= 3 ? eg.eye : eg.abyss) || null;
   }
 }
