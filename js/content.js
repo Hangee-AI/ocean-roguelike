@@ -571,7 +571,8 @@ export const BIOME_BOSSES = {
 // 这些模式里首轮循环后必定进入狂潮相位；普通单人局仍按 42% 血量触发。
 export function isTrialMode(modeId) {
   const id = String(modeId || '');
-  return id === 'endless' || id.startsWith('challenge:');
+  // B1：海王试炼/每日潮汐同样走试炼口径（首轮循环后进狂潮相位）
+  return id === 'endless' || id === 'boss_rush' || id === 'daily_tide' || id.startsWith('challenge:');
 }
 
 export function bossMoveMeta(type, move) {

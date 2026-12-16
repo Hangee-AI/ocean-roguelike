@@ -2603,6 +2603,7 @@ export class Game {
     const opening = source === 'opening_supply';
     const levelGuide = !opts.reroll && !opening && firstNatural && this.onboarding
       ? this.onboarding.guide('levelup') : null;
+    const hintText = opts.hint || (opening ? '开局补给不计入首次升级' : (levelGuide ? levelGuide.text : null));
     if (!opts.reroll) {
       // 面板即暂停：清掉按住中的摇杆/蓄力/键盘手柄状态，关闭面板后不残留移动或按键
       if (this.input) { this._cancelCharges(); this.input.reset(); }
@@ -2611,7 +2612,7 @@ export class Game {
         this.players.length > 1 ? p.id : null,
         this._rerollState,
         p.weapons,
-        opening ? '开局补给不计入首次升级' : (levelGuide ? levelGuide.text : null),
+        hintText,
         {
           picks: want, evolved: this._evolvedMap(p),
           kind: opening ? 'opening_supply' : 'level',
@@ -5900,11 +5901,11 @@ export class Game {
     this.sea.setSurge(waveTarget, dt);
 
     // 2:50 进入撤离倒计时（§5.3 收尾钩）
-    if (!this.finished && this.director.time >= CONFIG.run.evacuateAt) {
+    if (!this.finished && !(this.mode && this.mode.noEvac) && this.director.time >= CONFIG.run.evacuateAt) {
       this.evacuating = true;
     }
     this._updateEvacAudio();
-    if (!this.online) this._updateMapEvents(dt);
+    if (!this.online && !(this.mode && this.mode.noMapEvents)) this._updateMapEvents(dt);
     this._updateRunTips();
     this._updateShipRuleBanner();
 
@@ -6001,14 +6002,14 @@ export class Game {
     statusSystem.update(dt, this.fishSchool.fishes, this.events);
     updateShipRules(dt, this);
     const sharkTarget = this._sharkTarget(alive);
-    if (sharkTarget) this.shark.update(dt, sharkTarget, this.events, phaseParams.stage);
+    if (sharkTarget && !(this.mode && this.mode.noShark)) this.shark.update(dt, sharkTarget, this.events, phaseParams.stage);
     if (this.shark.pendingShake > 0) {
       this.camera.addShake(this.shark.pendingShake);
       this.shark.pendingShake = 0;
     }
 
     // 第六步收尾勾：2:50 深海巨兽在安全圈中心上涌
-    if (this.boss && !this._bossWarned && this.director.time >= CONFIG.boss.at - 8) {
+    if (this.boss && !this._bossWarned && !(this.mode && this.mode.noTimeout) && this.director.time >= CONFIG.boss.at - 8) {
       this._bossWarned = true;
       // 登场前 8 秒的"水下闷响"：给一记低频预告，让玩家有时间收拢；正式登场仍由 bossRise 发声
       if (this.sound) this.sound.play('bossSummon');
@@ -6035,9 +6036,9 @@ export class Game {
     this.seaLife.update(dt, cameraTarget);
     // 逐图机制：冰漂移/碎冰、渔屋燃烧、残骸挡弹与打捞、裂谷吸力与落石
     // 放在鱼群/炮弹更新之后，机制对当帧位置生效；事件随后统一结算
-    updateBiome(this, dt);
+    if (!(this.mode && this.mode.noBiome)) updateBiome(this, dt);
     // 局内随机事件：到点浮出、停留交互、风暴眼持续结算（不暂停、不弹窗）
-    if (this.runEvents) this.runEvents.update(dt, this);
+    if (this.runEvents && !(this.mode && this.mode.noRunEvents)) this.runEvents.update(dt, this);
     this._updateGulls(dt);
     this.camera.update(dt);
     this.camera.follow(dt, cameraTarget);
@@ -6291,11 +6292,12 @@ export class Game {
       }
       // 事件 → 音效（限频逻辑在 Sound 内部，怪海不会糊成噪音）
       this._soundEvent(e);
+      if (this.mode && this.mode.onEvent) this.mode.onEvent(e, this);
     }
     // 深海腐蚀：55s 起持续掉血并逐秒衰减；反制：2:00 船体自修/补给抬血线，无敌帧可暂停结算；
     // 腐蚀同样不会直接击沉（最低留 1 点船体），避免无可躲避的全局伤害成为死因。
     const at = CONFIG.ship.attrition;
-    if (at && this.director.time >= at.from) {
+    if (at && !(this.mode && this.mode.noAttrition) && this.director.time >= at.from) {
       if (!this._attritionWarned) {
         this._attritionWarned = true;
         this.hud.onEvent({ type: 'banner', text: '深海腐蚀 · 船体持续受损，2:00 自修与补给要留到中段（不会直接击沉）', color: '#ff9a8a' });
@@ -6356,7 +6358,7 @@ export class Game {
     // 单人船沉即失败；双人仅双沉失败。撑到 3:00 均为团队撤离
     if (!this.finished) {
       // 联机 PvP 2.0 是 4:00，不能沿用单机 3:00 超时
-      const timeout = !this.online && this.director.time >= CONFIG.run.duration;
+      const timeout = !this.online && !(this.mode && this.mode.noTimeout) && this.director.time >= CONFIG.run.duration;
       if (this.mode.isDefeated(this)) this._finishRun(false);
       else if (timeout) this._finishRun(true);
     }
@@ -6866,7 +6868,7 @@ export class Game {
       comboBest: p.comboBest || 0, dpsPeak: p.dpsPeak || 0,
     });
     let rank = null;
-    if (this.players.length === 1) {
+    if (this.players.length === 1 && !(this.mode && this.mode.noLeaderboard)) {
       const r = this.lb.submit(this.seed, {
         score: p.score, kills: p.kills, level: p.level, time: p.time,
       });

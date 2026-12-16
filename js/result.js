@@ -190,7 +190,9 @@ export class Result {
     }
     const online = !!(this.stats && this.stats.online);
     const canRematch = online && !!(this.stats && this.stats.canRematch);
-    const againLabel = !online ? '再闯一潮' : canRematch ? '同房重开' : '等待房主重开';
+    const againLabel = (this.stats && this.stats.againLabel)
+      ? this.stats.againLabel
+      : (!online ? '再闯一潮' : canRematch ? '同房重开' : '等待房主重开');
     // 主次分明：再闯一潮实心主行动，回海图描边次主行动
     this.buttons.push({ id: 'again', label: againLabel, x: x0, y: mainY, w: bw, h: bh, primary: true, disabled: online && !canRematch });
     // 世界航次：结算页已给出“下一步”，按钮直接写回海图，而不是含糊的“收帆回港”
@@ -415,8 +417,10 @@ export class Result {
     const compact = h < 430;
     const tiny = h < 392;
     // “下一步”放在页面上缘需要给标题留出空间；失败死因卡占住顶部时不叠放，改在下方显示
+    const b1 = s.b1 || null;
     const hasCauseCard = !s.win && !s.players && !!s.tip;
-    const showNextTop = !!s.nextStep && h >= 540 && !hasCauseCard;
+    const showNextTop = !!s.nextStep && !b1 && h >= 540 && !hasCauseCard;
+    const showB1Top = !!b1 && h >= 540 && !hasCauseCard && w >= 480;
     // 胜利页把顶部题记整体下移，留出安全边距并提到正文档字号
     const wideWin = !compact && !s.players && s.win;
 
@@ -432,7 +436,7 @@ export class Result {
 
     // 结算叙事：页面上缘的「航海记」题记，绑定本局海图与死因。
     // 独立于中部的复盘行 / 死因卡，避免两套文案互相覆盖。
-    if (s.narrative && s.narrative.text) {
+    if (!b1 && s.narrative && s.narrative.text) {
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -487,6 +491,33 @@ export class Result {
       ctx.restore();
     }
 
+    // P18-B1：海王试炼 / 每日潮汐 的模式信息卡（独立结算说明）
+    if (showB1Top) {
+      const cardW = Math.min(w - 120, 640);
+      const showBody = !!b1.short && cardW >= 360;
+      const cardH = showBody ? 40 : 34;
+      const cardX = w / 2 - cardW / 2;
+      const cardY = 84;
+      ctx.save();
+      ctx.globalAlpha = appear * 0.92;
+      drawCard(ctx, cardX, cardY, cardW, cardH, { active: true });
+      ctx.fillStyle = E1.accent;
+      ctx.fillRect(cardX + 1, cardY + 7, 2, cardH - 14);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.globalAlpha = appear;
+      ctx.fillStyle = T.accent;
+      ctx.font = `bold 13px ${T.font}`;
+      _snapText(ctx, this._clipText(ctx, b1.title, cardW - 28), w / 2, cardY + (showBody ? 13 : 17));
+      if (showBody) {
+        ctx.globalAlpha = appear;
+        ctx.fillStyle = T.inkSoft;
+        ctx.font = `12px ${T.font}`;
+        _snapText(ctx, this._clipText(ctx, b1.short, cardW - 28), w / 2, cardY + 28);
+      }
+      ctx.restore();
+    }
+
     // 本海域 BOSS 特写：胜利或死于 BOSS 时，在右侧压一张半透明立绘
     if (s.bossId && ((s.win && s.bossKilled) || s.causeKey === 'boss')) {
       const cap = { reef: 'Reef', ice: 'Ice', village: 'Village', graveyard: 'Graveyard', trench: 'Trench' }[s.bossId];
@@ -511,15 +542,18 @@ export class Result {
     const pvpTitle = s.online
       ? (s.win ? '对 局 胜 利' : (s.pvp ? '对 局 失 利' : '团 队 沉 没'))
       : s.pvp && (s.pvp.winner === 0 ? 'P1 胜 利' : s.pvp.winner === 1 ? 'P2 胜 利' : '同 归 于 尽');
-    _snapText(ctx, pvpTitle || (s.win ? '撤 离 成 功' : (s.players ? '双 船 沉 没' : '船 沉 了')), w / 2, h * 0.5 - (compact ? 106 : 116));
+    const mainTitle = (b1 && b1.headline) ? b1.headline : (pvpTitle || (s.win ? '撤 离 成 功' : (s.players ? '双 船 沉 没' : '船 沉 了')));
+    _snapText(ctx, mainTitle, w / 2, h * 0.5 - (compact ? 106 : 116));
 
     ctx.fillStyle = E1.note;
     ctx.font = `13px ${T.font}`;
     const subLine = s.online
       ? (s.win ? '联机对局结束 · 带回本次战果' : '联机对局结束 · 下一次会更稳')
-      : this._teamLine || (s.win
-        ? (this._firstWin ? '首次成功撤离 · 构筑已带回港口' : '你把构筑带回了港口')
-        : '差一点就能把构筑带回家');
+      : (b1 && b1.sub)
+        ? b1.sub
+        : (this._teamLine || (s.win
+          ? (this._firstWin ? '首次成功撤离 · 构筑已带回港口' : '你把构筑带回了港口')
+          : '差一点就能把构筑带回家'));
     _snapText(ctx, this._clipText(ctx, subLine, w - 40), w / 2, h * 0.5 - (compact ? 76 : 84));
 
     // 评分（滚动计数）
@@ -629,7 +663,12 @@ export class Result {
     const inlineNext = !!(s.nextStep && !showNextTop);
     // 解锁/收获细字进场：0.2s 自下浮入，退出仍按剩余时间淡出
     const noteIn = MOTION.easeOut(Math.min(1, (this._noticeAge || 0) / MOTION.panel));
-    if (quiet && !inlineNext) {
+    if (b1 && !showB1Top) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = T.inkSoft;
+      ctx.font = `bold 11px ${T.font}`;
+      _snapText(ctx, this._clipText(ctx, b1.short || b1.title || '', w - 40), w / 2, noteY);
+    } else if (quiet && !inlineNext) {
       ctx.save();
       ctx.textAlign = 'center';
       ctx.globalAlpha = Math.min(1, this._noticeT / 0.35) * noteIn;

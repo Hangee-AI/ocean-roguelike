@@ -1,0 +1,353 @@
+{
+  "ok": true,
+  "rounds": [
+    {
+      "round": 1,
+      "t": 48.07,
+      "cleared": 5,
+      "win": true,
+      "relics": 140,
+      "score": 6160,
+      "bossOrder": [
+        "reef",
+        "ice",
+        "village",
+        "graveyard",
+        "trench"
+      ],
+      "tideSeen": {
+        "reef": true,
+        "ice": true,
+        "village": true,
+        "graveyard": true,
+        "trench": true
+      },
+      "moves": {
+        "reef": [
+          "sector",
+          "triple"
+        ],
+        "ice": [
+          "charge",
+          "glacierSurge",
+          "iceFalls"
+        ],
+        "village": [
+          "fire",
+          "pyreCross"
+        ],
+        "graveyard": [
+          "broadside",
+          "volley"
+        ],
+        "trench": [
+          "maelstrom",
+          "ring"
+        ]
+      },
+      "telegraphs": 379,
+      "hints": {
+        "intro": 2,
+        "node": 4
+      },
+      "resultB1": {
+        "kind": "boss_rush",
+        "headline": "试炼通过",
+        "sub": "五王皆斩 · 海王试炼完成",
+        "title": "海王试炼 · 击破 5/5",
+        "short": "五王皆斩 · 每斩回血 30% + 选卡 · 试炼奖励 +140 遗物",
+        "lines": [
+          "击破 5/5 王",
+          "每斩回血 30% · 选卡节点 4 次",
+          "狂潮相位生效 · 失败可原模式重来"
+        ]
+      },
+      "againLabel": "再战一轮",
+      "lv": 6,
+      "fish": 10,
+      "restartFrames": 99,
+      "restartWallMs": 20.3,
+      "restartSecSim": 3.3
+    },
+    {
+      "round": 2,
+      "t": 48.2,
+      "cleared": 5,
+      "win": true,
+      "relics": 140,
+      "score": 5981,
+      "bossOrder": [
+        "reef",
+        "ice",
+        "village",
+        "graveyard",
+        "trench"
+      ],
+      "tideSeen": {
+        "reef": true,
+        "ice": true,
+        "village": true,
+        "graveyard": true,
+        "trench": true
+      },
+      "moves": {
+        "reef": [
+          "sector",
+          "triple"
+        ],
+        "ice": [
+          "charge",
+          "glacierSurge",
+          "iceFalls"
+        ],
+        "village": [
+          "fire",
+          "pyreCross"
+        ],
+        "graveyard": [
+          "broadside",
+          "volley"
+        ],
+        "trench": [
+          "maelstrom",
+          "ring"
+        ]
+      },
+      "telegraphs": 368,
+      "hints": {
+        "node": 4
+      },
+      "resultB1": {
+        "kind": "boss_rush",
+        "headline": "试炼通过",
+        "sub": "五王皆斩 · 海王试炼完成",
+        "title": "海王试炼 · 击破 5/5",
+        "short": "五王皆斩 · 每斩回血 30% + 选卡 · 试炼奖励 +140 遗物",
+        "lines": [
+          "击破 5/5 王",
+          "每斩回血 30% · 选卡节点 4 次",
+          "狂潮相位生效 · 失败可原模式重来"
+        ]
+      },
+      "againLabel": "再战一轮",
+      "lv": 6,
+      "fish": 10,
+      "restartFrames": 99,
+      "restartWallMs": 13.4,
+      "restartSecSim": 3.3
+    },
+    {
+      "round": 3,
+      "t": 48.17,
+      "cleared": 5,
+      "win": true,
+      "relics": 140,
+      "score": 5941,
+      "bossOrder": [
+        "reef",
+        "ice",
+        "village",
+        "graveyard",
+        "trench"
+      ],
+      "tideSeen": {
+        "reef": true,
+        "ice": true,
+        "village": true,
+        "graveyard": true,
+        "trench": true
+      },
+      "moves": {
+        "reef": [
+          "sector",
+          "triple"
+        ],
+        "ice": [
+          "charge",
+          "glacierSurge",
+          "iceFalls"
+        ],
+        "village": [
+          "fire",
+          "pyreCross"
+        ],
+        "graveyard": [
+          "broadside",
+          "volley"
+        ],
+        "trench": [
+          "maelstrom",
+          "ring"
+        ]
+      },
+      "telegraphs": 363,
+      "hints": {
+        "node": 4
+      },
+      "resultB1": {
+        "kind": "boss_rush",
+        "headline": "试炼通过",
+        "sub": "五王皆斩 · 海王试炼完成",
+        "title": "海王试炼 · 击破 5/5",
+        "short": "五王皆斩 · 每斩回血 30% + 选卡 · 试炼奖励 +140 遗物",
+        "lines": [
+          "击破 5/5 王",
+          "每斩回血 30% · 选卡节点 4 次",
+          "狂潮相位生效 · 失败可原模式重来"
+        ]
+      },
+      "againLabel": "再战一轮",
+      "lv": 6,
+      "fish": 10,
+      "restartFrames": 99,
+      "restartWallMs": 10.6,
+      "restartSecSim": 3.3
+    }
+  ],
+  "checks": [
+    {
+      "name": "入口: 模式面板 7 行且不出界",
+      "pass": true,
+      "detail": "{\"show\": true, \"panel\": {\"x\": 220, \"y\": 29, \"w\": 520, \"h\": 482}, \"vw\": 960, \"vh\": 540, \"head\": 74, \"foot\": {\"x\": 234, \"y\": 465, \"w\": 492, \"h\": 26}, \"items\": [\"单人清图\", \"同屏双人\", \"海王试炼\", \"每日潮汐\", \"无尽航行\", \"断粮航线\", \"残躯试航\"], \"rows\": [{\"x\": 234, \"y\": "
+    },
+    {
+      "name": "入口: 海王试炼行存在且有规则说明",
+      "pass": true,
+      "detail": "五王连战 · 斩后回血选卡五王连战 · 每斩回血 30% 并选 1 张卡 · 失败可重来"
+    },
+    {
+      "name": "入口: 点击直达海王试炼局内",
+      "pass": true,
+      "detail": "{\"scene\": \"game\", \"finished\": false, \"mode\": \"boss_rush\", \"seed\": \"scan0\", \"t\": 0, \"b1\": {\"id\": \"boss_rush\", \"phase\": \"intro\", \"day\": null, \"round\": 0, \"cleared\": 0, \"win\": false, \"firstRun\": null}, \""
+    },
+    {
+      "name": "规则: 无小怪潮/3:00 撤离被关闭（mode 标志）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "第1轮: 五王顺序正确",
+      "pass": true,
+      "detail": "['reef', 'ice', 'village', 'graveyard', 'trench']"
+    },
+    {
+      "name": "第1轮: 五王均进入狂潮相位",
+      "pass": true,
+      "detail": "{'reef': True, 'ice': True, 'village': True, 'graveyard': True, 'trench': True}"
+    },
+    {
+      "name": "第1轮: 每王均有预警招式",
+      "pass": true,
+      "detail": "{'reef': 2, 'ice': 3, 'village': 2, 'graveyard': 2, 'trench': 2}"
+    },
+    {
+      "name": "第1轮: 斩王潮汐补给节点出现 + 首轮出征整备双选",
+      "pass": true,
+      "detail": "{'intro': 2, 'node': 4}"
+    },
+    {
+      "name": "第1轮: 通关结算 5/5 且奖励既有遗物 140",
+      "pass": true,
+      "detail": "{\"kind\": \"boss_rush\", \"headline\": \"试炼通过\", \"sub\": \"五王皆斩 · 海王试炼完成\", \"title\": \"海王试炼 · 击破 5/5\", \"short\": \"五王皆斩 · 每斩回血 30% + 选卡 · 试炼奖励 +140 遗物\", \"lines\": [\"击破 5/5 王\", \"每斩回血 30% · 选卡节点 4 次\", \"狂潮相位生效 · 失败可原模式重来\"]}"
+    },
+    {
+      "name": "第1轮→重开: 点击即回到第 1 王战斗",
+      "pass": true,
+      "detail": "{\"scene\": \"game\", \"mode\": \"boss_rush\", \"cleared\": 0, \"frames\": 99, \"bossType\": \"reef\", \"lv\": 2}"
+    },
+    {
+      "name": "第2轮: 五王顺序正确",
+      "pass": true,
+      "detail": "['reef', 'ice', 'village', 'graveyard', 'trench']"
+    },
+    {
+      "name": "第2轮: 五王均进入狂潮相位",
+      "pass": true,
+      "detail": "{'reef': True, 'ice': True, 'village': True, 'graveyard': True, 'trench': True}"
+    },
+    {
+      "name": "第2轮: 每王均有预警招式",
+      "pass": true,
+      "detail": "{'reef': 2, 'ice': 3, 'village': 2, 'graveyard': 2, 'trench': 2}"
+    },
+    {
+      "name": "第2轮: 斩王潮汐补给节点出现",
+      "pass": true,
+      "detail": "{'node': 4}"
+    },
+    {
+      "name": "第2轮: 通关结算 5/5 且奖励既有遗物 140",
+      "pass": true,
+      "detail": "{\"kind\": \"boss_rush\", \"headline\": \"试炼通过\", \"sub\": \"五王皆斩 · 海王试炼完成\", \"title\": \"海王试炼 · 击破 5/5\", \"short\": \"五王皆斩 · 每斩回血 30% + 选卡 · 试炼奖励 +140 遗物\", \"lines\": [\"击破 5/5 王\", \"每斩回血 30% · 选卡节点 4 次\", \"狂潮相位生效 · 失败可原模式重来\"]}"
+    },
+    {
+      "name": "第2轮→重开: 点击即回到第 1 王战斗",
+      "pass": true,
+      "detail": "{\"scene\": \"game\", \"mode\": \"boss_rush\", \"cleared\": 0, \"frames\": 99, \"bossType\": \"reef\", \"lv\": 2}"
+    },
+    {
+      "name": "第3轮: 五王顺序正确",
+      "pass": true,
+      "detail": "['reef', 'ice', 'village', 'graveyard', 'trench']"
+    },
+    {
+      "name": "第3轮: 五王均进入狂潮相位",
+      "pass": true,
+      "detail": "{'reef': True, 'ice': True, 'village': True, 'graveyard': True, 'trench': True}"
+    },
+    {
+      "name": "第3轮: 每王均有预警招式",
+      "pass": true,
+      "detail": "{'reef': 2, 'ice': 3, 'village': 2, 'graveyard': 2, 'trench': 2}"
+    },
+    {
+      "name": "第3轮: 斩王潮汐补给节点出现",
+      "pass": true,
+      "detail": "{'node': 4}"
+    },
+    {
+      "name": "第3轮: 通关结算 5/5 且奖励既有遗物 140",
+      "pass": true,
+      "detail": "{\"kind\": \"boss_rush\", \"headline\": \"试炼通过\", \"sub\": \"五王皆斩 · 海王试炼完成\", \"title\": \"海王试炼 · 击破 5/5\", \"short\": \"五王皆斩 · 每斩回血 30% + 选卡 · 试炼奖励 +140 遗物\", \"lines\": [\"击破 5/5 王\", \"每斩回血 30% · 选卡节点 4 次\", \"狂潮相位生效 · 失败可原模式重来\"]}"
+    },
+    {
+      "name": "第3轮→重开: 点击即回到第 1 王战斗",
+      "pass": true,
+      "detail": "{\"scene\": \"game\", \"mode\": \"boss_rush\", \"cleared\": 0, \"frames\": 99, \"bossType\": \"reef\", \"lv\": 2}"
+    },
+    {
+      "name": "失败可重来: 船沉进入试炼中断结算",
+      "pass": true,
+      "detail": "{\"kind\": \"boss_rush\", \"headline\": \"试炼中断\", \"sub\": \"击破 0/5 王 · 船体耗尽\", \"title\": \"海王试炼 · 击破 0/5\", \"short\": \"已斩 0/5 · 补给节点 0 次 · 点「再战一轮」从第 1 王重来\", \"lines\": [\"击破 0/5 王\", \"每斩回血 30% · 选卡节点 0 次\", \"狂潮相位生效 · 失败可原模式重来\"]}"
+    },
+    {
+      "name": "失败结算: 写明已斩进度与重来方式",
+      "pass": true,
+      "detail": "已斩 0/5 · 补给节点 0 次 · 点「再战一轮」从第 1 王重来"
+    },
+    {
+      "name": "失败可重来: 再战一轮恢复新一局",
+      "pass": true,
+      "detail": "{\"scene\": \"game\", \"finished\": false, \"mode\": \"boss_rush\", \"seed\": \"scan0\", \"t\": 2.99, \"b1\": {\"id\": \"boss_rush\", \"phase\": \"fight\", \"day\": null, \"round\": 0, \"cleared\": 0, \"win\": fals"
+    },
+    {
+      "name": "失败可重来: 海王遁走同样判负并给重来",
+      "pass": true,
+      "detail": "{\"kind\": \"boss_rush\", \"headline\": \"试炼中断\", \"sub\": \"击破 0/5 王 · 海王遁走\", \"title\": \"海王试炼 · 击破 0/5\", \"short\": \"已斩 0/5 · 补给节点 0 次 · 点「再战一轮」从第 1 王重来\", \"lines\": [\"击破 0/5 王\", \"每斩回血 30% · 选卡节点 0 次\", \"狂潮相位生效 · 失败可原模式重来\"]}"
+    },
+    {
+      "name": "探针: console/pageerror/HTTP = 0",
+      "pass": true,
+      "detail": "([], [])"
+    },
+    {
+      "name": "探针: 无致命错误浮层",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "http": [],
+  "fatal": "",
+  "failed": []
+}

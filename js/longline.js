@@ -2,11 +2,19 @@
 // 说明：menu.js / hud.js / result.js 正由另一条线修改，这里只调用它们已有的公开方法
 // （hud.onEvent / result.flashNotice / menu.modes 数据），不覆盖它们的渲染与布局。
 import { Game } from './game.js';
+import { CONFIG } from './config.js';
 import { Archive } from './archive.js';
 import { Career } from './career.js';
 import { evaluate, namesOf } from './achievements.js';
 import { CHALLENGES, CHALLENGE_ORDER, challengeOfMode, ChallengeMode } from './challenges.js';
 import { ENDLESS, EndlessMode } from './endless.js';
+import { BiomeBoss } from './biomeBoss.js';
+import { BIOME_BOSSES } from './content.js';
+import { mulberry32, hashSeed } from './rng.js';
+import {
+  BOSS_RUSH, DAILY_TIDE, BossRushMode, DailyTideMode,
+  dailyTidePlan, tideDayKey, tideSeed, tideTodaySummary, tideHasDay, recordTideResult,
+} from './trials.js';
 
 // 结算页待落库快照：App 在结算页被系统杀掉时，下次启动补记，避免成绩丢失。
 // 落库前先删 key（至多一次），保证不会重复结算。
@@ -64,6 +72,7 @@ export class LonglineGame extends Game {
     this._llNoItems = false;
     this._llChallenge = null;
     this._llEndless = { limit: ENDLESS.baseDuration, stage: 0 };
+    this._b1 = null;
     this._installModes();
     this._recoverPending();
     // 启动自愈：career 只是 archive 的派生视图，若上次结算有过写失败/漂移，这里以 archive 重算。
@@ -111,11 +120,14 @@ export class LonglineGame extends Game {
           time: Number(p.time) || 0, bossKills: p.bossKills | 0,
         });
       }
-      if (d.solo) {
+      if (d.solo && !(run && run.b1)) {
         this.lb.submit(d.seed || this.seed, {
           score: p.score | 0, kills: p.kills | 0,
           level: p.level | 0, time: Number(p.time) || 0,
         });
+      }
+      if (run && run.b1 === 'daily_tide' && run.tide) {
+        try { recordTideResult(run.tide); } catch (e) { /* 补记失败不影响启动 */ }
       }
       // 菜单在 super() 里已加载过旧档，补结算后同步刷新首页生涯/图鉴数据
       if (this.menu) {
@@ -130,6 +142,8 @@ export class LonglineGame extends Game {
     const modes = this.menu && this.menu.modes;
     if (!Array.isArray(modes)) return;
     const add = (m) => { if (!modes.some((x) => x.id === m.id)) modes.push(m); };
+    add({ id: BOSS_RUSH.id, name: BOSS_RUSH.name, desc: BOSS_RUSH.desc, locked: false, icon: 'mode_boss_rush', difficulty: BOSS_RUSH.difficulty });
+    add({ id: DAILY_TIDE.id, name: DAILY_TIDE.name, desc: DAILY_TIDE.desc, locked: false, icon: 'mode_daily_tide', difficulty: DAILY_TIDE.difficulty });
     add({ id: ENDLESS.id, name: ENDLESS.name, desc: ENDLESS.desc, locked: false, icon: 'mode_endless', cover: 'coverEndless', difficulty: '进阶' });
     for (const key of CHALLENGE_ORDER) {
       const c = CHALLENGES[key];
@@ -140,6 +154,31 @@ export class LonglineGame extends Game {
         difficulty: key === 'bare_hull' ? '极难' : '困难',
       });
     }
+    if (this.menu) {
+      this.menu.trials = {
+        dailyTide: () => tideTodaySummary(),
+        bossRush: BOSS_RUSH,
+        dailyInfo: DAILY_TIDE,
+      };
+    }
+  }
+
+  // 每日潮汐：开跑前强制用当日种子重烘（通常首启种子就是当天，不会触发重烘）
+  startRun() {
+    const id = this._modeId();
+    if (id === DAILY_TIDE.id) {
+      const seed = tideSeed();
+      if (this.seed !== seed) {
+        this.seed = seed;
+        if (this._worldReady || this._bake) {
+          this._worldReady = false;
+          this._bake = null;
+          this._initWorld();
+          this._worldReady = true;
+        }
+      }
+    }
+    super.startRun();
   }
 
   _modeId() {
@@ -186,8 +225,51 @@ export class LonglineGame extends Game {
     this._pendingId = null;
     this._llNoItems = false;
     this._llChallenge = null;
+    this._b1 = null;
     const ch = challengeOfMode(id);
-    if (id === ENDLESS.id) {
+    if (id === BOSS_RUSH.id) {
+      this.mode = new BossRushMode(base);
+      this._b1 = {
+        id: 'boss_rush', order: BOSS_RUSH.order.slice(), round: 0, cleared: 0,
+        phase: 'intro', t: 0, spawnDelay: 0, introOpened: false,
+        winT: 0, win: false, failReason: null,
+      };
+      this._llNoItems = true;
+      if (Array.isArray(this.itemNodes)) this.itemNodes.length = 0;
+      if (this.mapGen && this.mapGen.map) this.mapGen.map.itemNodes = this.itemNodes;
+      // 独立规则：轻量伴随鱼群（武器有目标/击杀给经验）＋不刷道具波/地图事件/鲨鱼/腐蚀/风暴缩圈/3:00 撤离
+      if (this.fishSchool) {
+        if (Array.isArray(this.fishSchool.fishes) && this.fishSchool.fishes.length > 8) {
+          this.fishSchool.fishes.length = 8;
+        }
+      }
+      this._openingCard = true;
+      this._bossWarned = true;
+      // 预置第一王骨架（不激活），等开场整备后开场即战
+      this._prepareRushBoss(0);
+      // 试炼独立规则：跳过海图引入/新手护航
+      this._cine = null;
+      this.onboarding.active = false;
+      this.onboarding.novice = false;
+      this._runTips = [];
+      if (this.hud) this.hud.intro = null;
+      this._banner('海王试炼 · 五王连战｜每斩一王回复 30% 船体并选 1 张卡；失败可重来', '#ffd98e', true);
+    } else if (id === DAILY_TIDE.id) {
+      const plan = dailyTidePlan(tideDayKey());
+      this.mode = new DailyTideMode(base, plan);
+      this._b1 = { id: 'daily_tide', day: plan.day, plan, firstRun: null, win: false };
+      if (this.fishSchool) this.fishSchool.affixOverride = plan.affix;
+      if (plan.bonusPicks > 0) {
+        for (const p of this.players) if (p && !p.wreck) p.pendingLevels += plan.bonusPicks;
+      }
+      if (this.boss) this.boss.trial = true;
+      this._cine = null;
+      this.onboarding.active = false;
+      this.onboarding.novice = false;
+      this._runTips = [];
+      if (this.hud) this.hud.intro = null;
+      this._banner(`每日潮汐 · 今日种子 ${plan.seed}｜词缀「${plan.affixName}」｜契约 ${plan.contractText}`, '#8fd6e8', true);
+    } else if (id === ENDLESS.id) {
       this.mode = new EndlessMode(base);
       this._llEndless = { limit: ENDLESS.baseDuration, stage: 0 };
       this._banner('无尽航行 · 3:00 后继续，海况逐段恶化', '#ffb08a', true);
@@ -267,7 +349,147 @@ export class LonglineGame extends Game {
       ex.endlessNext = ex.remain;
       ex.phase = this._llEndless.stage > 0 ? `无尽 ${this._llEndless.stage}` : ex.phase;
     }
+    const b = this._b1;
+    if (b && b.id === 'boss_rush') {
+      const total = b.order.length;
+      ex.evacuating = false;
+      ex.phase = b.phase === 'win' ? `海王试炼 ${total}/${total}` : `海王试炼 ${Math.min(total, b.cleared + 1)}/${total}`;
+      const type = b.order[Math.min(total - 1, b.cleared)];
+      const def = BIOME_BOSSES[type];
+      ex.b1 = {
+        kind: 'boss_rush',
+        hudLine: b.phase === 'win' ? '五王已斩' : `已斩 ${b.cleared}/${total} · ${def ? def.name : ''}`,
+      };
+      ex.endless = false;
+    } else if (b && b.id === 'daily_tide' && b.plan) {
+      ex.b1 = {
+        kind: 'daily_tide',
+        hudLine: `种子 ${b.plan.seed} · ${b.plan.contractNames.join('/')}`,
+      };
+    }
     return ex;
+  }
+
+  // ── P18-B1：海王试炼 / 每日潮汐 运行时 ──
+  _prepareRushBoss(round) {
+    const order = (this._b1 && this._b1.order) || BOSS_RUSH.order;
+    const type = order[Math.min(order.length - 1, Math.max(0, round))];
+    const boss = new BiomeBoss(
+      this.mapGen.map,
+      mulberry32(hashSeed(this.seed + '::boss::r' + round)),
+      type,
+      { trial: true }
+    );
+    boss.tier = this.renderTier;
+    boss.active = false;
+    this.boss = boss;
+    this._bossSeg = null;
+    this.bossKilled = false;
+  }
+
+  _spawnRushBossNow() {
+    const b = this._b1;
+    if (!b || b.id !== 'boss_rush') return;
+    const type = b.order[Math.min(b.order.length - 1, b.round)];
+    const boss = new BiomeBoss(
+      this.mapGen.map,
+      mulberry32(hashSeed(this.seed + '::boss::r' + b.round)),
+      type,
+      { trial: true }
+    );
+    boss.tier = this.renderTier;
+    boss._events = this.events;
+    const c = this.mapGen.map.center;
+    boss.spawn({ x: c.x, y: c.y });
+    this.boss = boss;
+    this._bossSeg = null;
+    this._bossWarned = true;
+    b.phase = 'fight';
+  }
+
+  _b1OnEvent(e) {
+    const b = this._b1;
+    if (!b || b.id !== 'boss_rush') return;
+    if (!e || e.type !== 'bossKill' || b.phase !== 'fight') return;
+    b.cleared = Math.min(b.order.length, b.cleared + 1);
+    if (b.cleared >= b.order.length) {
+      b.phase = 'win';
+      b.win = true;
+      b.winT = 1.2;
+      this._banner('五王已斩 · 海王试炼通过', '#ffd98e', true);
+      return;
+    }
+    const p = this.players[0];
+    if (p && p.ship && !p.wreck) {
+      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * BOSS_RUSH.heal);
+      p.ship.poison = 0;
+      p.ship.shock = 0;
+      p.level += 1;
+      p.nextXp = this._xpForLevel(p.level);
+      p.pendingLevels += BOSS_RUSH.nodePicks;
+    }
+    b.phase = 'node';
+    this._banner(`第 ${b.cleared} 王已斩 · 潮汐补给：船体 +${Math.round(BOSS_RUSH.heal * 100)}% · 选 1 张卡`, '#9fe8cf', true);
+    if (p && p.pendingLevels > 0 && this.levelup && !this.levelup.active) {
+      this._openChoices(p, { hint: '海王试炼 · 潮汐补给' });
+    }
+  }
+
+  _updateB1(dt) {
+    const b = this._b1;
+    if (!b || this.scene !== 'game' || this.finished) return;
+    if (b.id !== 'boss_rush') return;
+    if (b.phase === 'intro') {
+      b.t += dt;
+      if (!b.introOpened && b.t >= 0.35) {
+        const p = this.players[0];
+        if (p && !p.wreck) {
+          p.level += 1;
+          p.nextXp = this._xpForLevel(p.level);
+          p.pendingLevels += BOSS_RUSH.openPicks;
+          if (this.levelup && !this.levelup.active) this._openChoices(p, { hint: '海王试炼 · 出征整备' });
+        }
+        b.introOpened = true;
+      }
+      if (b.introOpened && !(this.levelup && this.levelup.active)) {
+        b.phase = 'spawn';
+        b.spawnDelay = 0.55;
+      }
+    } else if (b.phase === 'spawn') {
+      if (this.levelup && this.levelup.active) return;
+      b.spawnDelay -= dt;
+      if (b.spawnDelay <= 0) this._spawnRushBossNow();
+    } else if (b.phase === 'fight') {
+      if (this.boss && this.boss.done && !this.boss.killed && this.boss.state !== 'dead') {
+        b.failReason = `海王「${this.boss.bossName}」遁走 · 试炼中断`;
+        this._finishRun(false);
+      }
+    } else if (b.phase === 'node') {
+      if (this.levelup && this.levelup.active) return;
+      if (this.boss && this.boss.active) {
+        // 缩短死亡演出，重开/进下一王更快
+        if (this.boss.timer > 0.35) this.boss.timer = 0.35;
+      }
+      if (!this.boss || !this.boss.active) {
+        b.round += 1;
+        if (b.round >= b.order.length) {
+          b.phase = 'win';
+          b.win = true;
+          b.winT = 0.6;
+        } else {
+          b.phase = 'spawn';
+          b.spawnDelay = 0.55;
+        }
+      }
+    } else if (b.phase === 'win') {
+      b.winT -= dt;
+      if (b.winT <= 0) this._finishRun(true);
+    }
+  }
+
+  update(dt) {
+    super.update(dt);
+    this._updateB1(dt);
   }
 
   _captureRun() {
@@ -317,12 +539,71 @@ export class LonglineGame extends Game {
     }
     const run = this._captureRun();
     run.win = !!win;
+    if (this._b1 && this._b1.id === 'boss_rush') {
+      run.bossKills = this._b1.cleared | 0;
+      run.b1 = 'boss_rush';
+    } else if (this._b1 && this._b1.id === 'daily_tide') {
+      run.b1 = 'daily_tide';
+      run.tideDay = this._b1.day;
+    }
     let achIds = [];
     // 多开：成就判定前先合并磁盘档案，避免用旧快照漏判
     try { this.archive.reload(); } catch (e) { /* 读档失败按内存档判定 */ }
     try { achIds = evaluate(run, this.archive); } catch (e) { achIds = []; }
     run.achIds = achIds;
     super._finishRun(win);
+    const b1 = this._b1;
+    if (this._pending && b1 && b1.id === 'boss_rush') {
+      const p = this._pending;
+      const sc = CONFIG.meta.score;
+      const totalLevels = this.players.reduce((sum, q) => sum + q.level, 0);
+      const evolved = this.players.reduce((sum, q) => sum + this._evolvedCount(q), 0);
+      const cleared = Math.min(b1.order.length, b1.cleared | 0);
+      const score = Math.round(
+        (this.director.totalKills || 0) * sc.kill +
+        totalLevels * sc.level +
+        this.director.time * sc.second +
+        evolved * sc.evolve +
+        cleared * BOSS_RUSH.perBossScore +
+        (win ? BOSS_RUSH.winScore : 0) +
+        (this.eventScore || 0)
+      );
+      const relics = cleared * BOSS_RUSH.perBossRelics + (win ? BOSS_RUSH.winRelics : 0);
+      p.score = score;
+      p.relics = relics;
+      p.bossKills = cleared;
+      p.bossRelics = cleared * BOSS_RUSH.perBossRelics;
+      p.canRevive = false;
+      if (b1.failReason) {
+        p.cause = b1.failReason;
+        p.causeKey = 'boss';
+        p.tip = '海王遁走也会中断试炼：盯住力竭窗口贴近输出，别让一轮空转。';
+      }
+      b1.finalRelics = relics;
+      b1.finalScore = score;
+      b1.win = !!win;
+      if (this.result && this.result.active) {
+        try { this.result.refresh(this._resultStats()); } catch (e) { /* 展示失败不影响结算 */ }
+      }
+    } else if (this._pending && b1 && b1.id === 'daily_tide' && b1.plan) {
+      const p = this._pending;
+      const first = !tideHasDay(b1.day);
+      b1.firstRun = first;
+      p.relics = first ? Math.round((p.relics || 0) * (b1.plan.relicMul || 1)) : 0;
+      p.canRevive = false;
+      b1.finalRelics = p.relics;
+      b1.win = !!win;
+      run.tide = {
+        day: b1.day, win: !!win, score: p.score | 0, time: Number(p.time) || 0,
+        relics: p.relics | 0, bossKills: p.bossKills | 0,
+      };
+      if (this.result && this.result.active) {
+        try { this.result.refresh(this._resultStats()); } catch (e) { /* ignore */ }
+        if (!first && this.result.flashNotice) {
+          try { this.result.flashNotice('今日首次结果已记录 · 重玩练习不计遗物奖励', 4, true); } catch (e) { /* ignore */ }
+        }
+      }
+    }
     if (this._pending) {
       run.score = this._pending.score | 0;
       run.time = Number(this._pending.time) || run.time;
@@ -368,6 +649,8 @@ export class LonglineGame extends Game {
         endless: !!run.endless,
         achIds: [...(run.achIds || [])],
         challengeId: run.challengeId || null,
+        b1: run.b1 || null,
+        tide: run.tide || null,
       } : null,
     };
     savePending(data);
@@ -383,6 +666,52 @@ export class LonglineGame extends Game {
     this._llPending = null; // 复活后本局继续，不把半局写进档案
     clearPending();
     return r;
+  }
+
+  _resultStats(opts = {}) {
+    const s = super._resultStats(opts);
+    if (!s) return s;
+    const b = this._b1;
+    if (b && b.id === 'boss_rush') {
+      const total = b.order.length;
+      const cleared = Math.min(total, b.cleared | 0);
+      s.lb = null;
+      s.canRevive = false;
+      s.daily = null;
+      s.againLabel = '再战一轮';
+      s.b1 = {
+        kind: 'boss_rush',
+        headline: s.win ? '试炼通过' : '试炼中断',
+        sub: s.win ? '五王皆斩 · 海王试炼完成' : `击破 ${cleared}/${total} 王${b.failReason ? ' · 海王遁走' : ' · 船体耗尽'}`,
+        title: `海王试炼 · 击破 ${cleared}/${total}`,
+        short: s.win
+          ? `五王皆斩 · 每斩回血 30% + 选卡 · 试炼奖励 +${b.finalRelics || 0} 遗物`
+          : `已斩 ${cleared}/${total} · 补给节点 ${cleared} 次 · 点「再战一轮」从第 1 王重来`,
+        lines: [`击破 ${cleared}/${total} 王`, `每斩回血 ${Math.round(BOSS_RUSH.heal * 100)}% · 选卡节点 ${Math.min(cleared, total - 1)} 次`, '狂潮相位生效 · 失败可原模式重来'],
+      };
+    } else if (b && b.id === 'daily_tide' && b.plan) {
+      const plan = b.plan;
+      const sum = tideTodaySummary(b.day);
+      const first = b.firstRun !== false;
+      s.lb = null;
+      s.canRevive = false;
+      s.againLabel = '再跑今日潮';
+      s.b1 = {
+        kind: 'daily_tide',
+        headline: s.win ? '潮汐完成' : '潮汐中断',
+        sub: `今日种子 ${plan.seed} · 词缀「${plan.affixName}」`,
+        title: `每日潮汐 · 今日种子 ${plan.seed}`,
+        short: first
+          ? `首次结果已记录 · 契约 ${plan.contractNames.join('/')} · 今日重玩不计奖励`
+          : `今日已挑战 · 本次为练习不计奖励 · 今日最佳 ${sum.best ? sum.best.score : 0}`,
+        lines: [
+          `种子 ${plan.seed} · 词缀「${plan.affixName}」`,
+          `契约 ${plan.contractText}`,
+          first ? '今日首次结果已记录（重玩不计奖励）' : `今日已挑战 · 最佳 ${sum.best ? sum.best.score : 0}`,
+        ],
+      };
+    }
+    return s;
   }
 
   _settleRun() {
@@ -406,10 +735,20 @@ export class LonglineGame extends Game {
     // 先删快照再落库：中途被杀最多丢这一次补偿，不会在下次启动重复结算
     clearPending();
     const pending = this._pending;
+    const b1 = this._b1;
     const rank = super._settleRun();
     const run = this._llPending;
     this._llPending = null;
     this._pendingId = null;
+    if (b1 && b1.id === 'daily_tide' && pending) {
+      try {
+        recordTideResult({
+          day: b1.day, win: !!pending.win, score: pending.score | 0,
+          time: Number(pending.time) || 0, relics: pending.relics | 0,
+          bossKills: pending.bossKills | 0,
+        });
+      } catch (e) { /* 记录失败不影响结算 */ }
+    }
     if (run) {
       try { this.archive.record(run); } catch (e) { /* 存档失败不影响结算 */ }
     } else if (pending) {
