@@ -1,0 +1,187 @@
+{
+  "task": "P18-D6R",
+  "status": "DRAFT",
+  "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+  "date_tag": "20261217",
+  "seed_expected": "20261217",
+  "mode": "daily_tide",
+  "contract_selection_ui": false,
+  "contract_ui_note": "B1 每日潮汐契约按日期固定，无交互式契约选择界面；已拍模式面板种子/词缀、局内 HUD 种子·契约名、结算页。",
+  "recording": {
+    "dt": "1/30",
+    "viewport": "540x960 CSS + dsf2 -> canvas 1080x1920",
+    "entry": "real mouse clicks: mode chip -> daily tide row -> start",
+    "random": "Math.random fixed-seed PRNG override before page load",
+    "date": "system local date (Asia/Shanghai), no __TIDE_DAY override",
+    "result_capture_aid": "player.ship.invincible kept >0 during run (equivalent to preview ?god=1) to guarantee full 180s settlement; no UI/debug marks",
+    "ui": "preview #hud hidden via CSS; canvas PNG captured directly (no browser chrome)"
+  },
+  "frames": [
+    {
+      "id": "SC-09",
+      "kind": "seed",
+      "file": "ncgf_p18d6r_src_SC-09_daily-seed_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "path": "frames/daily/1080x1920/ncgf_p18d6r_src_SC-09_daily-seed_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 479564,
+      "sha256": "8f95bb1a1de8ea2d96f00cc5a113d1b811dee070e7d9fc0f3f7c3e956999a71a",
+      "meta": {
+        "rowDesc": "今日 20261217 · 未挑战",
+        "footText": "今日种子 20261217 · 未挑战 · 词缀「分裂」",
+        "selectedMode": "daily_tide",
+        "dailyInfo": {
+          "day": "20261217",
+          "seed": "20261217",
+          "plan": {
+            "day": "20261217",
+            "seed": "20261217",
+            "contracts": [
+              {
+                "id": "brutal",
+                "name": "重浪",
+                "desc": "敌群伤害 +10%",
+                "dmgMul": 1.1
+              },
+              {
+                "id": "greed",
+                "name": "丰潮",
+                "desc": "遗物 +20% · 刷新 +6%",
+                "spawnMul": 1.06,
+                "relicMul": 1.2
+              }
+            ],
+            "contractNames": [
+              "重浪",
+              "丰潮"
+            ],
+            "contractText": "重浪（敌群伤害 +10%） · 丰潮（遗物 +20% · 刷新 +6%）",
+            "affix": "splitter",
+            "affixName": "分裂",
+            "spawnMul": 1.06,
+            "capMul": 1,
+            "speedMul": 1,
+            "dmgMul": 1.1,
+            "relicMul": 1.2,
+            "bonusPicks": 0
+          },
+          "challenged": false,
+          "first": null,
+          "attempts": 0,
+          "best": null
+        }
+      }
+    },
+    {
+      "id": "SC-10",
+      "kind": "contract",
+      "file": "ncgf_p18d6r_src_SC-10_daily-contract_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "path": "frames/daily/1080x1920/ncgf_p18d6r_src_SC-10_daily-contract_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 3026089,
+      "sha256": "3ae8b7f8823992b019c1ffc8866f9099487992f0941696cb96e1f4dd83119eb1",
+      "meta": {
+        "t": 14.01,
+        "kills": 14,
+        "level": 2,
+        "shipHp": 116,
+        "nearbyFish": 7,
+        "hudLine": "种子 20261217 · 重浪/丰潮",
+        "seed": "20261217",
+        "mode": "daily_tide"
+      }
+    },
+    {
+      "id": "SC-10",
+      "kind": "result",
+      "file": "ncgf_p18d6r_src_SC-10_daily-result_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "path": "frames/daily/1080x1920/ncgf_p18d6r_src_SC-10_daily-result_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 781442,
+      "sha256": "6cdd0b5e2729dd081412d8a331a3233c9f0c1f50f652bc1464c304b5f53e468b",
+      "meta": {
+        "finished": true,
+        "win": true,
+        "t": 180.03,
+        "kills": 822,
+        "level": 11,
+        "score": 11610,
+        "relics": 1022,
+        "resultB1": {
+          "kind": "daily_tide",
+          "headline": "潮汐完成",
+          "sub": "今日种子 20261217 · 词缀「分裂」",
+          "title": "每日潮汐 · 今日种子 20261217",
+          "short": "首次结果已记录 · 契约 重浪/丰潮 · 今日重玩不计奖励",
+          "lines": [
+            "种子 20261217 · 词缀「分裂」",
+            "契约 重浪（敌群伤害 +10%） · 丰潮（遗物 +20% · 刷新 +6%）",
+            "今日首次结果已记录（重玩不计奖励）"
+          ]
+        },
+        "plan": {
+          "day": "20261217",
+          "seed": "20261217",
+          "contracts": [
+            "重浪",
+            "丰潮"
+          ],
+          "contractText": "重浪（敌群伤害 +10%） · 丰潮（遗物 +20% · 刷新 +6%）",
+          "affix": "splitter",
+          "affixName": "分裂"
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "run": {
+    "seconds": 5.8,
+    "seed": "20261217",
+    "plan": {
+      "day": "20261217",
+      "seed": "20261217",
+      "contracts": [
+        "重浪",
+        "丰潮"
+      ],
+      "contractText": "重浪（敌群伤害 +10%） · 丰潮（遗物 +20% · 刷新 +6%）",
+      "affix": "splitter",
+      "affixName": "分裂"
+    },
+    "contract_meta": {
+      "t": 14.01,
+      "kills": 14,
+      "level": 2,
+      "shipHp": 116,
+      "nearbyFish": 7,
+      "hudLine": "种子 20261217 · 重浪/丰潮",
+      "seed": "20261217",
+      "mode": "daily_tide"
+    },
+    "result": {
+      "finished": true,
+      "win": true,
+      "t": 180.03,
+      "kills": 822,
+      "level": 11,
+      "hp": 76.6,
+      "score": 11610,
+      "relics": 1022,
+      "resultB1": {
+        "kind": "daily_tide",
+        "headline": "潮汐完成",
+        "sub": "今日种子 20261217 · 词缀「分裂」",
+        "title": "每日潮汐 · 今日种子 20261217",
+        "short": "首次结果已记录 · 契约 重浪/丰潮 · 今日重玩不计奖励",
+        "lines": [
+          "种子 20261217 · 词缀「分裂」",
+          "契约 重浪（敌群伤害 +10%） · 丰潮（遗物 +20% · 刷新 +6%）",
+          "今日首次结果已记录（重玩不计奖励）"
+        ]
+      }
+    }
+  },
+  "captured_at": "2026-12-17T06:19:46+08:00"
+}

@@ -1,0 +1,1772 @@
+{
+  "task": "P18-D6",
+  "updated_by": "P18-D6R",
+  "status": "DRAFT",
+  "updated_at": "2026-12-17T06:30:08+08:00",
+  "asset_root": "docs/handoff/P18/D6R/",
+  "note": "DRAFT：P18 尚未验收；所有新增素材来自候选分支 A5/B1，最终必须用验收通过的构建重拍并写入完整 SHA。",
+  "game_version": {
+    "base_main": "28244a074c7b9d66eeaa8784973392cf43709bac",
+    "candidates": [
+      {
+        "task": "P18-A5",
+        "branch": "deliver/P18-A5",
+        "commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+        "used_for": [
+          "SC-03/V30-03..07 五船规则局内特写"
+        ]
+      },
+      {
+        "task": "P18-B1",
+        "branch": "deliver/P18-B1",
+        "commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+        "includes": [
+          "B3 fa864c7"
+        ],
+        "used_for": [
+          "SC-04/SC-05 五王连拍",
+          "SC-09/SC-10 每日潮汐"
+        ]
+      }
+    ],
+    "acceptance": "PENDING",
+    "appid_env": "占位 tt0000000000000000（未取得真实 AppID）"
+  },
+  "status_changes": [
+    {
+      "item": "SC-03 / V30-03 帆船·顺浪追射",
+      "status_before": "待录（仅 main 帆船常规战斗占位）",
+      "status_after": "已录（DRAFT）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "source_branch": "deliver/P18-A5",
+      "seed": "scan0",
+      "duration_s": 7.0,
+      "files": [
+        "videos/ncgf_p18d6r_dyvid_V30-03_sail-follow_1080x1920_616dcf6_20261217_v01_DRAFT.mp4",
+        "srt/ncgf_p18d6r_dyvid_V30-03_sail-follow_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+        "frames/ship_rules/ncgf_p18d6r_src_V30-03_sail-follow-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png"
+      ],
+      "sha256": {
+        "videos/ncgf_p18d6r_dyvid_V30-03_sail-follow_1080x1920_616dcf6_20261217_v01_DRAFT.mp4": "450598b092a51b82efa9421d4bacf38547bcae2227259bb2a51c8a5b3ac3e3e0",
+        "srt/ncgf_p18d6r_dyvid_V30-03_sail-follow_1080x1920_616dcf6_20261217_v01_DRAFT.srt": "6332cd44c0d1830c6a913b238af31945fef52afa2a0b8d575daf262c6d82229d",
+        "frames/ship_rules/ncgf_p18d6r_src_V30-03_sail-follow-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png": "2016e747b01c1eaf523e3df5745fa60275935025fea092e7ea085676f7b746c1"
+      },
+      "notes": "规则触发：8.1s sailFollow=2, 9.167s sailFollow=3"
+    },
+    {
+      "item": "SC-03 / V30-04 撞角船·船首撞角",
+      "status_before": "待录",
+      "status_after": "已录（DRAFT）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "source_branch": "deliver/P18-A5",
+      "seed": "scan0",
+      "duration_s": 7.0,
+      "files": [
+        "videos/ncgf_p18d6r_dyvid_V30-04_ram-bow_1080x1920_616dcf6_20261217_v01_DRAFT.mp4",
+        "srt/ncgf_p18d6r_dyvid_V30-04_ram-bow_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+        "frames/ship_rules/ncgf_p18d6r_src_V30-04_ram-bow-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png"
+      ],
+      "sha256": {
+        "videos/ncgf_p18d6r_dyvid_V30-04_ram-bow_1080x1920_616dcf6_20261217_v01_DRAFT.mp4": "348563589a2fd14e5dbab2d152621e62673a4fc1df0d8f5a45f373ee8e7c15f5",
+        "srt/ncgf_p18d6r_dyvid_V30-04_ram-bow_1080x1920_616dcf6_20261217_v01_DRAFT.srt": "3df72f1e69f2d9d4fdcb4f3acda3e5c797a2bd8d54fbae1e81941c75c452a7c2",
+        "frames/ship_rules/ncgf_p18d6r_src_V30-04_ram-bow-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png": "63f4115a0931ad3ab45e1354ce8eafb15ae0716006915d698928b19135bb80cb"
+      },
+      "notes": "规则触发：6.967s ramFront=1, 7.833s ramFront=2"
+    },
+    {
+      "item": "SC-03 / V30-05 灯船·灯域庇护",
+      "status_before": "待录",
+      "status_after": "已录（DRAFT）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "source_branch": "deliver/P18-A5",
+      "seed": "scan0",
+      "duration_s": 7.0,
+      "files": [
+        "videos/ncgf_p18d6r_dyvid_V30-05_lantern-ward_1080x1920_616dcf6_20261217_v01_DRAFT.mp4",
+        "srt/ncgf_p18d6r_dyvid_V30-05_lantern-ward_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+        "frames/ship_rules/ncgf_p18d6r_src_V30-05_lantern-ward-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png"
+      ],
+      "sha256": {
+        "videos/ncgf_p18d6r_dyvid_V30-05_lantern-ward_1080x1920_616dcf6_20261217_v01_DRAFT.mp4": "757e0b93b2d1a09b580cf4a286d38120975a91c6bb431eb6e5dbd499056fa910",
+        "srt/ncgf_p18d6r_dyvid_V30-05_lantern-ward_1080x1920_616dcf6_20261217_v01_DRAFT.srt": "b9b5c7600ad098df04713631220349f1fbbe292ffb7f4bd0bc493f7d00c6300a",
+        "frames/ship_rules/ncgf_p18d6r_src_V30-05_lantern-ward-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png": "153504b2cd0a5319b7ac4461e636789f3df90cefe0e2214558d3c971f45e14b2"
+      },
+      "notes": "规则触发：26.733s wardRepel=6, 27.533s wardRepel=7, 30.667s wardRepel=8, 31.067s wardRepel=9"
+    },
+    {
+      "item": "SC-03 / V30-06 破冰号·冲刺冻缓",
+      "status_before": "待录",
+      "status_after": "已录（DRAFT）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "source_branch": "deliver/P18-A5",
+      "seed": "scan0",
+      "duration_s": 7.0,
+      "files": [
+        "videos/ncgf_p18d6r_dyvid_V30-06_icebreaker-dash_1080x1920_616dcf6_20261217_v01_DRAFT.mp4",
+        "srt/ncgf_p18d6r_dyvid_V30-06_icebreaker-dash_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+        "frames/ship_rules/ncgf_p18d6r_src_V30-06_icebreaker-dash-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png"
+      ],
+      "sha256": {
+        "videos/ncgf_p18d6r_dyvid_V30-06_icebreaker-dash_1080x1920_616dcf6_20261217_v01_DRAFT.mp4": "84979aa11ddaf21b36f6c55cf8615cff97cf97e0bcaf05ea0ecf95977640744e",
+        "srt/ncgf_p18d6r_dyvid_V30-06_icebreaker-dash_1080x1920_616dcf6_20261217_v01_DRAFT.srt": "620b16f406348f89397bc60b9bf0db91ad1036fe9821a6dc84274d4c5f4c4931",
+        "frames/ship_rules/ncgf_p18d6r_src_V30-06_icebreaker-dash-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png": "e169abdb7a8d0e387364a3c2b847c6feed4add186a9ddcf67f41ed156ea46610"
+      },
+      "notes": "规则触发：10.2s dashHits=4, 13.433s dashHits=5, 13.6s dashHits=6"
+    },
+    {
+      "item": "SC-03 / V30-07 渔火号·尾迹点燃",
+      "status_before": "待录",
+      "status_after": "已录（DRAFT）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "source_branch": "deliver/P18-A5",
+      "seed": "scan0",
+      "duration_s": 7.0,
+      "files": [
+        "videos/ncgf_p18d6r_dyvid_V30-07_fisher-trail_1080x1920_616dcf6_20261217_v01_DRAFT.mp4",
+        "srt/ncgf_p18d6r_dyvid_V30-07_fisher-trail_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+        "frames/ship_rules/ncgf_p18d6r_src_V30-07_fisher-trail-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png"
+      ],
+      "sha256": {
+        "videos/ncgf_p18d6r_dyvid_V30-07_fisher-trail_1080x1920_616dcf6_20261217_v01_DRAFT.mp4": "5c6090da8e9f2847ebfee43258bc5c0612755a86a5a7ec0b74fa6ded77d6c4e2",
+        "srt/ncgf_p18d6r_dyvid_V30-07_fisher-trail_1080x1920_616dcf6_20261217_v01_DRAFT.srt": "b34487e35f5710aaab9c6454a84edb51a2ee9a0f4f23fb930feb38f06abc41e1",
+        "frames/ship_rules/ncgf_p18d6r_src_V30-07_fisher-trail-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png": "541da6d609df2f8b46b25276015fe4ab5f009703f04cf61c4f284210b02e887c"
+      },
+      "notes": "规则触发：5.933s emberHits=3, 6.3s emberHits=4, 6.433s emberHits=5, 7.533s emberHits=6, 7.667s emberHits=7, 7.833s emberHits=8, 8s emberHits=9, 8.133s emberHits=10"
+    },
+    {
+      "item": "SC-04 五王登场（Boss Rush 一局内 5 王 × 1920×1080 + 1080×1920）",
+      "status_before": "待录（仅单帧候选/预警参考）",
+      "status_after": "已录（DRAFT）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "source_branch": "deliver/P18-B1（含 B3）",
+      "seed": "scan0",
+      "files": [
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_reef-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_ice-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_village-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_graveyard-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_trench-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_reef-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_ice-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_village-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_graveyard-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_trench-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png"
+      ],
+      "sha256": {
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_reef-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png": "67662a1031d2e5a98689e5769e7348fde801de0f92487c0129dfe7e0b8d1a75e",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_ice-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png": "222153cb46525f3f8c3fcddb09c59dc16108849caa8cc694c7668b6de589c8af",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_village-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png": "f0fc50a0c0050c4821eaf61c02d343f3a1526f96e6c4c1d484d040965f801b4d",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_graveyard-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png": "5091b5490ee480778fdd499fdc3acb7d85195f9ad210695fee5fc3ff016d481e",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_trench-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png": "81304ef840f3529fe49b8a53b4862e95dba7100353d8b483227e15b37d8982fe",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_reef-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png": "fc4efac1b9e29d0878b1706afa3df5e0d93b4b44255d4ef191b0e73d00e56eb8",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_ice-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png": "5fe8303422dc0af296eddcff129f2cd2914c55878014cb8d892d5479cdfc9d58",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_village-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png": "031478f159a7b0e2eee9fe06b3d3e32cf177cc172173b2eb9b23001900c4e317",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_graveyard-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png": "143c43a5d1ec2592179b19f34c36a1197fcfff402ce6a84fd29eaa018624cdf4",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_trench-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png": "94b8c34f6878d33129e02362e032eb19c204072e36b558476cb013e8468f3fbb"
+      },
+      "notes": "HUD 登场演出卡（名字/绰号/cue/WARNING 横带），五王同局顺序 reef→ice→village→graveyard→trench"
+    },
+    {
+      "item": "SC-05 五王狂潮相位（Boss Rush 一局内 5 王 × 1920×1080 + 1080×1920）",
+      "status_before": "待录（仅珊瑚礁母 1 帧横屏候选）",
+      "status_after": "已录（DRAFT）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "source_branch": "deliver/P18-B1（含 B3）",
+      "seed": "scan0",
+      "files": [
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_reef-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_ice-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_village-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_graveyard-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_trench-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_reef-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_ice-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_village-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_graveyard-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_trench-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png"
+      ],
+      "sha256": {
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_reef-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png": "35f1bfef3020224c3bb08bab708e5d1ef4f7eb899be7c7c3000e68e276b6db61",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_ice-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png": "664d2fdb8f5df7652817d720d86648233c657a38d8a9935f4401b65427136061",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_village-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png": "06a50ca18bb8ce3b906a5e908209ea78c241cb81cdeca5f7827369657f6e87a7",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_graveyard-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png": "4a65739dc7511b58bc05773aa46eb11a20025d69ef5ba38fee7697487907c321",
+        "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_trench-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png": "797288dddc1d262ba45a1cf8998f8eec33975afd44f8e1248c1a8e18421d6fd5",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_reef-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png": "a2590400e57092ed5948f22f15169b97a5a6097d988d3cad82b00696fed7b445",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_ice-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png": "3b401b50766be11c5e473bd54cc1e2ddf44de2af8aeff201cb5dc3d32ed58c70",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_village-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png": "66f83d93b7b33c71b090202f54ff6aa377c8feeca263bbc5971054baaa0f0daf",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_graveyard-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png": "9cc6a7f56e6531f6e6a328d6e326d606365d6724c14ce0fcd78b9f135fd7cda8",
+        "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_trench-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png": "389516b708635781a85bd8ccfbc6134aad5150a6377ed1fbd2ce3ab43459d9e9"
+      },
+      "notes": "每王 tideMove 预警帧 + 顶部狂潮横幅 + 血条「狂潮相位」+ 招式名；第 4 王录制时忽略无关 pacing 横幅避免覆盖"
+    },
+    {
+      "item": "SC-09 每日潮汐·当天真实日期种子（模式面板）",
+      "status_before": "待录（仅 20261217 假日期候选图）",
+      "status_after": "已录（DRAFT）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "source_branch": "deliver/P18-B1（含 B3）",
+      "seed": "20261217",
+      "files": [
+        "frames/daily/1080x1920/ncgf_p18d6r_src_SC-09_daily-seed_1080x1920_1a5e87f_20261217_v01_DRAFT.png"
+      ],
+      "sha256": {
+        "frames/daily/1080x1920/ncgf_p18d6r_src_SC-09_daily-seed_1080x1920_1a5e87f_20261217_v01_DRAFT.png": "8f95bb1a1de8ea2d96f00cc5a113d1b811dee070e7d9fc0f3f7c3e956999a71a"
+      },
+      "notes": "拍摄当天系统日期 20261217；面板显示今日 20261217 · 未挑战 + 今日种子/词缀「分裂」"
+    },
+    {
+      "item": "SC-10 每日潮汐·契约选择（局内契约 HUD）",
+      "status_before": "待录",
+      "status_after": "已录（DRAFT，HUD 展示；无交互式契约选择 UI）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "source_branch": "deliver/P18-B1（含 B3）",
+      "seed": "20261217",
+      "files": [
+        "frames/daily/1080x1920/ncgf_p18d6r_src_SC-10_daily-contract_1080x1920_1a5e87f_20261217_v01_DRAFT.png"
+      ],
+      "sha256": {
+        "frames/daily/1080x1920/ncgf_p18d6r_src_SC-10_daily-contract_1080x1920_1a5e87f_20261217_v01_DRAFT.png": "3ae8b7f8823992b019c1ffc8866f9099487992f0941696cb96e1f4dd83119eb1"
+      },
+      "notes": "P18-B1 契约按日期固定（今日 重浪/丰潮），无独立契约选择界面；本帧抓到局内 HUD「种子 20261217 · 重浪/丰潮」与战斗画面。"
+    },
+    {
+      "item": "SC-10 每日潮汐·结算页（首次结果已记录）",
+      "status_before": "待录",
+      "status_after": "已录（DRAFT）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "source_branch": "deliver/P18-B1（含 B3）",
+      "seed": "20261217",
+      "files": [
+        "frames/daily/1080x1920/ncgf_p18d6r_src_SC-10_daily-result_1080x1920_1a5e87f_20261217_v01_DRAFT.png"
+      ],
+      "sha256": {
+        "frames/daily/1080x1920/ncgf_p18d6r_src_SC-10_daily-result_1080x1920_1a5e87f_20261217_v01_DRAFT.png": "6cdd0b5e2729dd081412d8a331a3233c9f0c1f50f652bc1464c304b5f53e468b"
+      },
+      "notes": "真实 180s 完成局：潮汐完成 / 今日种子 20261217 / 词缀「分裂」/ 契约 重浪/丰潮 / 首次结果已记录；为完整跑完采用 invincible 拍摄辅助（等同 preview ?god=1）。"
+    },
+    {
+      "item": "V15-02-seq 连拍预览序列（1920x1080）",
+      "status_before": "待录（无连续/连拍视频）",
+      "status_after": "已录（DRAFT）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "files": [
+        "videos/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1920x1080_1a5e87f_20261217_v01_DRAFT.mp4",
+        "srt/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1920x1080_1a5e87f_20261217_v01_DRAFT.srt"
+      ],
+      "sha256": {
+        "videos/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1920x1080_1a5e87f_20261217_v01_DRAFT.mp4": "6a89c90077f19858f8223ac829a16af89ca80ef79d60f62ef0875eac66613872",
+        "srt/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1920x1080_1a5e87f_20261217_v01_DRAFT.srt": "5435a9931e1d8120a1974c121a63fac5e49ae17a790a63e57f4c1fda8c6f4144"
+      },
+      "notes": "由同局真实帧按时间顺序合成，配 SRT（每句 ≤10 字）"
+    },
+    {
+      "item": "V15-02-seq 连拍预览序列（1080x1920）",
+      "status_before": "待录（无连续/连拍视频）",
+      "status_after": "已录（DRAFT）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "files": [
+        "videos/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.mp4",
+        "srt/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.srt"
+      ],
+      "sha256": {
+        "videos/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.mp4": "ed7e761cfaccc5c1decdd0af9c9dae64f1ed5f7f0119a906ed8bae72a7d3f246",
+        "srt/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.srt": "5435a9931e1d8120a1974c121a63fac5e49ae17a790a63e57f4c1fda8c6f4144"
+      },
+      "notes": "由同局真实帧按时间顺序合成，配 SRT（每句 ≤10 字）"
+    },
+    {
+      "item": "V60-06-seq 连拍预览序列（1080x1920）",
+      "status_before": "待录（无连续/连拍视频）",
+      "status_after": "已录（DRAFT）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "files": [
+        "videos/ncgf_p18d6r_dyvid_V60-06_daily-tide-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.mp4",
+        "srt/ncgf_p18d6r_dyvid_V60-06_daily-tide-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.srt"
+      ],
+      "sha256": {
+        "videos/ncgf_p18d6r_dyvid_V60-06_daily-tide-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.mp4": "d07652e4b616192face0ac8aa033236702793427d248bf79c648fca9df37cc4d",
+        "srt/ncgf_p18d6r_dyvid_V60-06_daily-tide-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.srt": "b10d6cce08caa624934f78b1fc6a8ab6057ef5f660d6532b7bc997ba721d3660"
+      },
+      "notes": "由同局真实帧按时间顺序合成，配 SRT（每句 ≤10 字）"
+    }
+  ],
+  "assets": [
+    {
+      "id": "V30-03",
+      "kind": "clip",
+      "file": "videos/ncgf_p18d6r_dyvid_V30-03_sail-follow_1080x1920_616dcf6_20261217_v01_DRAFT.mp4",
+      "type": "video",
+      "size": "1080x1920",
+      "duration_s": 7.0,
+      "codec": "H.264 High yuv420p 30fps 10Mbps + AAC 48k 192k",
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:17:16+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录（仅 main 帆船常规战斗占位）",
+      "sha256": "450598b092a51b82efa9421d4bacf38547bcae2227259bb2a51c8a5b3ac3e3e0",
+      "bytes": 8724415,
+      "srt": "srt/ncgf_p18d6r_dyvid_V30-03_sail-follow_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+      "rule_triggers_in_clip": [
+        {
+          "k": 60,
+          "t": 8.1,
+          "stat": 2
+        },
+        {
+          "k": 92,
+          "t": 9.167,
+          "stat": 3
+        }
+      ]
+    },
+    {
+      "id": "V30-03",
+      "kind": "srt",
+      "file": "srt/ncgf_p18d6r_dyvid_V30-03_sail-follow_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+      "type": "subtitle",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:17:16+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录（仅 main 帆船常规战斗占位）",
+      "sha256": "6332cd44c0d1830c6a913b238af31945fef52afa2a0b8d575daf262c6d82229d",
+      "bytes": 165,
+      "srt": null,
+      "rule_triggers_in_clip": null
+    },
+    {
+      "id": "V30-03",
+      "kind": "poster",
+      "file": "frames/ship_rules/ncgf_p18d6r_src_V30-03_sail-follow-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:17:16+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录（仅 main 帆船常规战斗占位）",
+      "sha256": "2016e747b01c1eaf523e3df5745fa60275935025fea092e7ea085676f7b746c1",
+      "bytes": 3079371,
+      "srt": null,
+      "rule_triggers_in_clip": null
+    },
+    {
+      "id": "V30-04",
+      "kind": "clip",
+      "file": "videos/ncgf_p18d6r_dyvid_V30-04_ram-bow_1080x1920_616dcf6_20261217_v01_DRAFT.mp4",
+      "type": "video",
+      "size": "1080x1920",
+      "duration_s": 7.0,
+      "codec": "H.264 High yuv420p 30fps 10Mbps + AAC 48k 192k",
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:19:39+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录",
+      "sha256": "348563589a2fd14e5dbab2d152621e62673a4fc1df0d8f5a45f373ee8e7c15f5",
+      "bytes": 8711096,
+      "srt": "srt/ncgf_p18d6r_dyvid_V30-04_ram-bow_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+      "rule_triggers_in_clip": [
+        {
+          "k": 33,
+          "t": 6.967,
+          "stat": 1
+        },
+        {
+          "k": 60,
+          "t": 7.833,
+          "stat": 2
+        }
+      ]
+    },
+    {
+      "id": "V30-04",
+      "kind": "srt",
+      "file": "srt/ncgf_p18d6r_dyvid_V30-04_ram-bow_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+      "type": "subtitle",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:19:39+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录",
+      "sha256": "3df72f1e69f2d9d4fdcb4f3acda3e5c797a2bd8d54fbae1e81941c75c452a7c2",
+      "bytes": 168,
+      "srt": null,
+      "rule_triggers_in_clip": null
+    },
+    {
+      "id": "V30-04",
+      "kind": "poster",
+      "file": "frames/ship_rules/ncgf_p18d6r_src_V30-04_ram-bow-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:19:39+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录",
+      "sha256": "63f4115a0931ad3ab45e1354ce8eafb15ae0716006915d698928b19135bb80cb",
+      "bytes": 3242720,
+      "srt": null,
+      "rule_triggers_in_clip": null
+    },
+    {
+      "id": "V30-05",
+      "kind": "clip",
+      "file": "videos/ncgf_p18d6r_dyvid_V30-05_lantern-ward_1080x1920_616dcf6_20261217_v01_DRAFT.mp4",
+      "type": "video",
+      "size": "1080x1920",
+      "duration_s": 7.0,
+      "codec": "H.264 High yuv420p 30fps 10Mbps + AAC 48k 192k",
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:21:57+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录",
+      "sha256": "757e0b93b2d1a09b580cf4a286d38120975a91c6bb431eb6e5dbd499056fa910",
+      "bytes": 8702735,
+      "srt": "srt/ncgf_p18d6r_dyvid_V30-05_lantern-ward_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+      "rule_triggers_in_clip": [
+        {
+          "k": 60,
+          "t": 26.733,
+          "stat": 6
+        },
+        {
+          "k": 86,
+          "t": 27.533,
+          "stat": 7
+        },
+        {
+          "k": 194,
+          "t": 30.667,
+          "stat": 8
+        },
+        {
+          "k": 208,
+          "t": 31.067,
+          "stat": 9
+        }
+      ]
+    },
+    {
+      "id": "V30-05",
+      "kind": "srt",
+      "file": "srt/ncgf_p18d6r_dyvid_V30-05_lantern-ward_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+      "type": "subtitle",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:21:57+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录",
+      "sha256": "b9b5c7600ad098df04713631220349f1fbbe292ffb7f4bd0bc493f7d00c6300a",
+      "bytes": 162,
+      "srt": null,
+      "rule_triggers_in_clip": null
+    },
+    {
+      "id": "V30-05",
+      "kind": "poster",
+      "file": "frames/ship_rules/ncgf_p18d6r_src_V30-05_lantern-ward-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:21:57+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录",
+      "sha256": "153504b2cd0a5319b7ac4461e636789f3df90cefe0e2214558d3c971f45e14b2",
+      "bytes": 3236911,
+      "srt": null,
+      "rule_triggers_in_clip": null
+    },
+    {
+      "id": "V30-06",
+      "kind": "clip",
+      "file": "videos/ncgf_p18d6r_dyvid_V30-06_icebreaker-dash_1080x1920_616dcf6_20261217_v01_DRAFT.mp4",
+      "type": "video",
+      "size": "1080x1920",
+      "duration_s": 7.0,
+      "codec": "H.264 High yuv420p 30fps 10Mbps + AAC 48k 192k",
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:24:17+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录",
+      "sha256": "84979aa11ddaf21b36f6c55cf8615cff97cf97e0bcaf05ea0ecf95977640744e",
+      "bytes": 8753567,
+      "srt": "srt/ncgf_p18d6r_dyvid_V30-06_icebreaker-dash_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+      "rule_triggers_in_clip": [
+        {
+          "k": 60,
+          "t": 10.2,
+          "stat": 4
+        },
+        {
+          "k": 165,
+          "t": 13.433,
+          "stat": 5
+        },
+        {
+          "k": 172,
+          "t": 13.6,
+          "stat": 6
+        }
+      ]
+    },
+    {
+      "id": "V30-06",
+      "kind": "srt",
+      "file": "srt/ncgf_p18d6r_dyvid_V30-06_icebreaker-dash_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+      "type": "subtitle",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:24:17+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录",
+      "sha256": "620b16f406348f89397bc60b9bf0db91ad1036fe9821a6dc84274d4c5f4c4931",
+      "bytes": 165,
+      "srt": null,
+      "rule_triggers_in_clip": null
+    },
+    {
+      "id": "V30-06",
+      "kind": "poster",
+      "file": "frames/ship_rules/ncgf_p18d6r_src_V30-06_icebreaker-dash-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:24:17+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录",
+      "sha256": "e169abdb7a8d0e387364a3c2b847c6feed4add186a9ddcf67f41ed156ea46610",
+      "bytes": 2419098,
+      "srt": null,
+      "rule_triggers_in_clip": null
+    },
+    {
+      "id": "V30-07",
+      "kind": "clip",
+      "file": "videos/ncgf_p18d6r_dyvid_V30-07_fisher-trail_1080x1920_616dcf6_20261217_v01_DRAFT.mp4",
+      "type": "video",
+      "size": "1080x1920",
+      "duration_s": 7.0,
+      "codec": "H.264 High yuv420p 30fps 10Mbps + AAC 48k 192k",
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:26:47+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录",
+      "sha256": "5c6090da8e9f2847ebfee43258bc5c0612755a86a5a7ec0b74fa6ded77d6c4e2",
+      "bytes": 8797088,
+      "srt": "srt/ncgf_p18d6r_dyvid_V30-07_fisher-trail_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+      "rule_triggers_in_clip": [
+        {
+          "k": 7,
+          "t": 5.933,
+          "stat": 3
+        },
+        {
+          "k": 18,
+          "t": 6.3,
+          "stat": 4
+        },
+        {
+          "k": 23,
+          "t": 6.433,
+          "stat": 5
+        },
+        {
+          "k": 60,
+          "t": 7.533,
+          "stat": 6
+        },
+        {
+          "k": 65,
+          "t": 7.667,
+          "stat": 7
+        },
+        {
+          "k": 71,
+          "t": 7.833,
+          "stat": 8
+        },
+        {
+          "k": 78,
+          "t": 8,
+          "stat": 9
+        },
+        {
+          "k": 82,
+          "t": 8.133,
+          "stat": 10
+        }
+      ]
+    },
+    {
+      "id": "V30-07",
+      "kind": "srt",
+      "file": "srt/ncgf_p18d6r_dyvid_V30-07_fisher-trail_1080x1920_616dcf6_20261217_v01_DRAFT.srt",
+      "type": "subtitle",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:26:47+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录",
+      "sha256": "b34487e35f5710aaab9c6454a84edb51a2ee9a0f4f23fb930feb38f06abc41e1",
+      "bytes": 168,
+      "srt": null,
+      "rule_triggers_in_clip": null
+    },
+    {
+      "id": "V30-07",
+      "kind": "poster",
+      "file": "frames/ship_rules/ncgf_p18d6r_src_V30-07_fisher-trail-poster_1080x1920_616dcf6_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机录制（P18-A5 局内真实规则触发，固定种子/输入，无头 Chromium 直接取 canvas）",
+      "source_commit": "616dcf6f1fcf9c882a35e79bb8020cfe25d2a568",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:26:47+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "status_before": "待录",
+      "sha256": "541da6d609df2f8b46b25276015fe4ab5f009703f04cf61c4f284210b02e887c",
+      "bytes": 2530215,
+      "srt": null,
+      "rule_triggers_in_clip": null
+    },
+    {
+      "id": "SC-04",
+      "kind": "boss-entry",
+      "file": "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_reef-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1920x1080",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 1/5 王 珊瑚礁母 · 登场）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "67662a1031d2e5a98689e5769e7348fde801de0f92487c0129dfe7e0b8d1a75e",
+      "bytes": 2935102,
+      "state": {
+        "type": "reef",
+        "kind": "entry",
+        "t": 1.992,
+        "state": "rise",
+        "spawnT": 0.512,
+        "tide": false,
+        "attack": null,
+        "moveName": null,
+        "hp": 240,
+        "maxHp": 240,
+        "cleared": 0,
+        "banner": {
+          "text": "珊瑚礁母现身 · 珊瑚礁柱封路 · 扇形/对向/三向礁刺，力竭贴核心",
+          "t": 3.96
+        },
+        "intro": {
+          "mode": "rise",
+          "t": 1.04,
+          "name": "珊瑚礁母"
+        }
+      }
+    },
+    {
+      "id": "SC-05",
+      "kind": "boss-tide",
+      "file": "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_reef-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1920x1080",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 1/5 王 珊瑚礁母 · 狂潮相位）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "35f1bfef3020224c3bb08bab708e5d1ef4f7eb899be7c7c3000e68e276b6db61",
+      "bytes": 2928890,
+      "state": {
+        "type": "reef",
+        "kind": "tide",
+        "t": 6.525,
+        "state": "telegraph",
+        "spawnT": 1,
+        "tide": true,
+        "attack": "triple",
+        "moveName": "三向礁刺",
+        "hp": 184.7,
+        "maxHp": 240,
+        "cleared": 0,
+        "banner": {
+          "text": "狂潮相位 · 三向礁刺轮转，站到扇区缝隙里",
+          "t": 2.87
+        },
+        "intro": null
+      }
+    },
+    {
+      "id": "SC-04",
+      "kind": "boss-entry",
+      "file": "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_ice-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1920x1080",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 2/5 王 冰海巨鲸 · 登场）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "222153cb46525f3f8c3fcddb09c59dc16108849caa8cc694c7668b6de589c8af",
+      "bytes": 2811937,
+      "state": {
+        "type": "ice",
+        "kind": "entry",
+        "t": 11.525,
+        "state": "rise",
+        "spawnT": 0.512,
+        "tide": false,
+        "attack": null,
+        "moveName": null,
+        "hp": 250,
+        "maxHp": 250,
+        "cleared": 1,
+        "banner": {
+          "text": "冰海巨鲸现身 · 浮冰作掩体 · 直线破冰冲锋 / 冰棱坠落，撞冰僵直",
+          "t": 3.98
+        },
+        "intro": {
+          "mode": "rise",
+          "t": 1.02,
+          "name": "冰海巨鲸"
+        }
+      }
+    },
+    {
+      "id": "SC-05",
+      "kind": "boss-tide",
+      "file": "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_ice-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1920x1080",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 2/5 王 冰海巨鲸 · 狂潮相位）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "664d2fdb8f5df7652817d720d86648233c657a38d8a9935f4401b65427136061",
+      "bytes": 2964396,
+      "state": {
+        "type": "ice",
+        "kind": "tide",
+        "t": 17.058,
+        "state": "telegraph",
+        "spawnT": 1,
+        "tide": true,
+        "attack": "glacierSurge",
+        "moveName": "冰川奔涌",
+        "hp": 152.4,
+        "maxHp": 250,
+        "cleared": 1,
+        "banner": {
+          "text": "狂潮相位 · 冲锋沿路碎冰，先横切再绕开落点",
+          "t": 1.62
+        },
+        "intro": null
+      }
+    },
+    {
+      "id": "SC-04",
+      "kind": "boss-entry",
+      "file": "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_village-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1920x1080",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 3/5 王 焚村海妖 · 登场）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "f0fc50a0c0050c4821eaf61c02d343f3a1526f96e6c4c1d484d040965f801b4d",
+      "bytes": 2880859,
+      "state": {
+        "type": "village",
+        "kind": "entry",
+        "t": 24.958,
+        "state": "rise",
+        "spawnT": 0.512,
+        "tide": false,
+        "attack": null,
+        "moveName": null,
+        "hp": 235,
+        "maxHp": 235,
+        "cleared": 2,
+        "banner": {
+          "text": "焚村海妖现身 · 火圈落点 / 火墙推进，借渔屋换补给",
+          "t": 3.94
+        },
+        "intro": {
+          "mode": "rise",
+          "t": 1.06,
+          "name": "焚村海妖"
+        }
+      }
+    },
+    {
+      "id": "SC-05",
+      "kind": "boss-tide",
+      "file": "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_village-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1920x1080",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 3/5 王 焚村海妖 · 狂潮相位）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "06a50ca18bb8ce3b906a5e908209ea78c241cb81cdeca5f7827369657f6e87a7",
+      "bytes": 2902302,
+      "state": {
+        "type": "village",
+        "kind": "tide",
+        "t": 29.592,
+        "state": "telegraph",
+        "spawnT": 1,
+        "tide": true,
+        "attack": "pyreCross",
+        "moveName": "十字火墙",
+        "hp": 119.3,
+        "maxHp": 235,
+        "cleared": 2,
+        "banner": {
+          "text": "狂潮相位 · 十字火墙封路，退到墙外象限",
+          "t": 2.71
+        },
+        "intro": null
+      }
+    },
+    {
+      "id": "SC-04",
+      "kind": "boss-entry",
+      "file": "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_graveyard-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1920x1080",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 4/5 王 沉船缝合怪 · 登场）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "5091b5490ee480778fdd499fdc3acb7d85195f9ad210695fee5fc3ff016d481e",
+      "bytes": 2797293,
+      "state": {
+        "type": "graveyard",
+        "kind": "entry",
+        "t": 33.458,
+        "state": "rise",
+        "spawnT": 0.512,
+        "tide": false,
+        "attack": null,
+        "moveName": null,
+        "hp": 260,
+        "maxHp": 260,
+        "cleared": 3,
+        "banner": {
+          "text": "沉船缝合怪现身 · 残骸挡弹 · 三线舷炮 / 铁锚落区，躲到残骸背后",
+          "t": 3.94
+        },
+        "intro": {
+          "mode": "rise",
+          "t": 1.06,
+          "name": "沉船缝合怪"
+        }
+      }
+    },
+    {
+      "id": "SC-05",
+      "kind": "boss-tide",
+      "file": "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_graveyard-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1920x1080",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 4/5 王 沉船缝合怪 · 狂潮相位）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "4a65739dc7511b58bc05773aa46eb11a20025d69ef5ba38fee7697487907c321",
+      "bytes": 2939516,
+      "state": {
+        "type": "graveyard",
+        "kind": "tide",
+        "t": 38.192,
+        "state": "telegraph",
+        "spawnT": 1,
+        "tide": true,
+        "attack": "broadside",
+        "moveName": "五线齐射",
+        "hp": 124.5,
+        "maxHp": 260,
+        "cleared": 3,
+        "banner": {
+          "text": "狂潮相位 · 五线舷炮与锚落，借残骸或找射缝",
+          "t": 2.69
+        },
+        "intro": null
+      }
+    },
+    {
+      "id": "SC-04",
+      "kind": "boss-entry",
+      "file": "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-04_trench-entry_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1920x1080",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 5/5 王 裂谷之喉 · 登场）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "81304ef840f3529fe49b8a53b4862e95dba7100353d8b483227e15b37d8982fe",
+      "bytes": 2831667,
+      "state": {
+        "type": "trench",
+        "kind": "entry",
+        "t": 42.225,
+        "state": "rise",
+        "spawnT": 0.512,
+        "tide": false,
+        "attack": null,
+        "moveName": null,
+        "hp": 245,
+        "maxHp": 245,
+        "cleared": 4,
+        "banner": {
+          "text": "裂谷之喉现身 · 持续吸力拖船 · 环形冲击 / 沟底吐石",
+          "t": 3.94
+        },
+        "intro": {
+          "mode": "rise",
+          "t": 1.06,
+          "name": "裂谷之喉"
+        }
+      }
+    },
+    {
+      "id": "SC-05",
+      "kind": "boss-tide",
+      "file": "frames/bossrush/1920x1080/ncgf_p18d6r_src_SC-05_trench-tide_1920x1080_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1920x1080",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 5/5 王 裂谷之喉 · 狂潮相位）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "797288dddc1d262ba45a1cf8998f8eec33975afd44f8e1248c1a8e18421d6fd5",
+      "bytes": 2962852,
+      "state": {
+        "type": "trench",
+        "kind": "tide",
+        "t": 46.858,
+        "state": "telegraph",
+        "spawnT": 1,
+        "tide": true,
+        "attack": "maelstrom",
+        "moveName": "狂潮吸噬",
+        "hp": 116.3,
+        "maxHp": 245,
+        "cleared": 4,
+        "banner": {
+          "text": "狂潮相位 · 吸力加重 + 环击落石，贴喉口或远离沟缘",
+          "t": 2.63
+        },
+        "intro": null
+      }
+    },
+    {
+      "id": "SC-04",
+      "kind": "boss-entry",
+      "file": "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_reef-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 1/5 王 珊瑚礁母 · 登场）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "fc4efac1b9e29d0878b1706afa3df5e0d93b4b44255d4ef191b0e73d00e56eb8",
+      "bytes": 2799431,
+      "state": {
+        "type": "reef",
+        "kind": "entry",
+        "t": 1.992,
+        "state": "rise",
+        "spawnT": 0.512,
+        "tide": false,
+        "attack": null,
+        "moveName": null,
+        "hp": 240,
+        "maxHp": 240,
+        "cleared": 0,
+        "banner": {
+          "text": "珊瑚礁母现身 · 珊瑚礁柱封路 · 扇形/对向/三向礁刺，力竭贴核心",
+          "t": 3.96
+        },
+        "intro": {
+          "mode": "rise",
+          "t": 1.04,
+          "name": "珊瑚礁母"
+        }
+      }
+    },
+    {
+      "id": "SC-05",
+      "kind": "boss-tide",
+      "file": "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_reef-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 1/5 王 珊瑚礁母 · 狂潮相位）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "a2590400e57092ed5948f22f15169b97a5a6097d988d3cad82b00696fed7b445",
+      "bytes": 2516619,
+      "state": {
+        "type": "reef",
+        "kind": "tide",
+        "t": 6.525,
+        "state": "telegraph",
+        "spawnT": 1,
+        "tide": true,
+        "attack": "triple",
+        "moveName": "三向礁刺",
+        "hp": 184.7,
+        "maxHp": 240,
+        "cleared": 0,
+        "banner": {
+          "text": "狂潮相位 · 三向礁刺轮转，站到扇区缝隙里",
+          "t": 2.87
+        },
+        "intro": null
+      }
+    },
+    {
+      "id": "SC-04",
+      "kind": "boss-entry",
+      "file": "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_ice-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 2/5 王 冰海巨鲸 · 登场）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "5fe8303422dc0af296eddcff129f2cd2914c55878014cb8d892d5479cdfc9d58",
+      "bytes": 2597947,
+      "state": {
+        "type": "ice",
+        "kind": "entry",
+        "t": 11.525,
+        "state": "rise",
+        "spawnT": 0.512,
+        "tide": false,
+        "attack": null,
+        "moveName": null,
+        "hp": 250,
+        "maxHp": 250,
+        "cleared": 1,
+        "banner": {
+          "text": "冰海巨鲸现身 · 浮冰作掩体 · 直线破冰冲锋 / 冰棱坠落，撞冰僵直",
+          "t": 3.98
+        },
+        "intro": {
+          "mode": "rise",
+          "t": 1.02,
+          "name": "冰海巨鲸"
+        }
+      }
+    },
+    {
+      "id": "SC-05",
+      "kind": "boss-tide",
+      "file": "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_ice-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 2/5 王 冰海巨鲸 · 狂潮相位）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "3b401b50766be11c5e473bd54cc1e2ddf44de2af8aeff201cb5dc3d32ed58c70",
+      "bytes": 2705264,
+      "state": {
+        "type": "ice",
+        "kind": "tide",
+        "t": 17.058,
+        "state": "telegraph",
+        "spawnT": 1,
+        "tide": true,
+        "attack": "glacierSurge",
+        "moveName": "冰川奔涌",
+        "hp": 152.4,
+        "maxHp": 250,
+        "cleared": 1,
+        "banner": {
+          "text": "狂潮相位 · 冲锋沿路碎冰，先横切再绕开落点",
+          "t": 1.54
+        },
+        "intro": null
+      }
+    },
+    {
+      "id": "SC-04",
+      "kind": "boss-entry",
+      "file": "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_village-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 3/5 王 焚村海妖 · 登场）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "031478f159a7b0e2eee9fe06b3d3e32cf177cc172173b2eb9b23001900c4e317",
+      "bytes": 2772547,
+      "state": {
+        "type": "village",
+        "kind": "entry",
+        "t": 25.025,
+        "state": "rise",
+        "spawnT": 0.512,
+        "tide": false,
+        "attack": null,
+        "moveName": null,
+        "hp": 235,
+        "maxHp": 235,
+        "cleared": 2,
+        "banner": {
+          "text": "焚村海妖现身 · 火圈落点 / 火墙推进，借渔屋换补给",
+          "t": 3.96
+        },
+        "intro": {
+          "mode": "rise",
+          "t": 1.04,
+          "name": "焚村海妖"
+        }
+      }
+    },
+    {
+      "id": "SC-05",
+      "kind": "boss-tide",
+      "file": "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_village-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 3/5 王 焚村海妖 · 狂潮相位）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "66f83d93b7b33c71b090202f54ff6aa377c8feeca263bbc5971054baaa0f0daf",
+      "bytes": 2598652,
+      "state": {
+        "type": "village",
+        "kind": "tide",
+        "t": 29.658,
+        "state": "telegraph",
+        "spawnT": 1,
+        "tide": true,
+        "attack": "pyreCross",
+        "moveName": "十字火墙",
+        "hp": 117,
+        "maxHp": 235,
+        "cleared": 2,
+        "banner": {
+          "text": "狂潮相位 · 十字火墙封路，退到墙外象限",
+          "t": 2.73
+        },
+        "intro": null
+      }
+    },
+    {
+      "id": "SC-04",
+      "kind": "boss-entry",
+      "file": "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_graveyard-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 4/5 王 沉船缝合怪 · 登场）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "143c43a5d1ec2592179b19f34c36a1197fcfff402ce6a84fd29eaa018624cdf4",
+      "bytes": 2638613,
+      "state": {
+        "type": "graveyard",
+        "kind": "entry",
+        "t": 33.458,
+        "state": "rise",
+        "spawnT": 0.512,
+        "tide": false,
+        "attack": null,
+        "moveName": null,
+        "hp": 260,
+        "maxHp": 260,
+        "cleared": 3,
+        "banner": {
+          "text": "沉船缝合怪现身 · 残骸挡弹 · 三线舷炮 / 铁锚落区，躲到残骸背后",
+          "t": 3.92
+        },
+        "intro": {
+          "mode": "rise",
+          "t": 1.09,
+          "name": "沉船缝合怪"
+        }
+      }
+    },
+    {
+      "id": "SC-05",
+      "kind": "boss-tide",
+      "file": "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_graveyard-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 4/5 王 沉船缝合怪 · 狂潮相位）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "9cc6a7f56e6531f6e6a328d6e326d606365d6724c14ce0fcd78b9f135fd7cda8",
+      "bytes": 2588143,
+      "state": {
+        "type": "graveyard",
+        "kind": "tide",
+        "t": 38.192,
+        "state": "telegraph",
+        "spawnT": 1,
+        "tide": true,
+        "attack": "broadside",
+        "moveName": "五线齐射",
+        "hp": 120.9,
+        "maxHp": 260,
+        "cleared": 3,
+        "banner": {
+          "text": "狂潮相位 · 五线舷炮与锚落，借残骸或找射缝",
+          "t": 2.61
+        },
+        "intro": null
+      }
+    },
+    {
+      "id": "SC-04",
+      "kind": "boss-entry",
+      "file": "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-04_trench-entry_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 5/5 王 裂谷之喉 · 登场）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "94b8c34f6878d33129e02362e032eb19c204072e36b558476cb013e8468f3fbb",
+      "bytes": 2602178,
+      "state": {
+        "type": "trench",
+        "kind": "entry",
+        "t": 42.158,
+        "state": "rise",
+        "spawnT": 0.512,
+        "tide": false,
+        "attack": null,
+        "moveName": null,
+        "hp": 245,
+        "maxHp": 245,
+        "cleared": 4,
+        "banner": {
+          "text": "裂谷之喉现身 · 持续吸力拖船 · 环形冲击 / 沟底吐石",
+          "t": 3.98
+        },
+        "intro": {
+          "mode": "rise",
+          "t": 1.02,
+          "name": "裂谷之喉"
+        }
+      }
+    },
+    {
+      "id": "SC-05",
+      "kind": "boss-tide",
+      "file": "frames/bossrush/1080x1920/ncgf_p18d6r_src_SC-05_trench-tide_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（Boss Rush 一局内第 5/5 王 裂谷之喉 · 狂潮相位）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:28:10+08:00",
+      "device": "Chrome headless + SwiftShader 960x540/540x960 CSS dsf2（1920x1080 / 1080x1920）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "389516b708635781a85bd8ccfbc6134aad5150a6377ed1fbd2ce3ab43459d9e9",
+      "bytes": 2623267,
+      "state": {
+        "type": "trench",
+        "kind": "tide",
+        "t": 46.792,
+        "state": "telegraph",
+        "spawnT": 1,
+        "tide": true,
+        "attack": "maelstrom",
+        "moveName": "狂潮吸噬",
+        "hp": 113.2,
+        "maxHp": 245,
+        "cleared": 4,
+        "banner": {
+          "text": "狂潮相位 · 吸力加重 + 环击落石，贴喉口或远离沟缘",
+          "t": 2.75
+        },
+        "intro": null
+      }
+    },
+    {
+      "id": "SC-09",
+      "kind": "daily-seed",
+      "file": "frames/daily/1080x1920/ncgf_p18d6r_src_SC-09_daily-seed_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（每日潮汐 · seed，当天真实日期种子 20261217）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "20261217",
+      "captured_at": "2026-12-17T06:19:46+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "8f95bb1a1de8ea2d96f00cc5a113d1b811dee070e7d9fc0f3f7c3e956999a71a",
+      "bytes": 479564,
+      "meta": {
+        "rowDesc": "今日 20261217 · 未挑战",
+        "footText": "今日种子 20261217 · 未挑战 · 词缀「分裂」",
+        "selectedMode": "daily_tide",
+        "dailyInfo": {
+          "day": "20261217",
+          "seed": "20261217",
+          "plan": {
+            "day": "20261217",
+            "seed": "20261217",
+            "contracts": [
+              {
+                "id": "brutal",
+                "name": "重浪",
+                "desc": "敌群伤害 +10%",
+                "dmgMul": 1.1
+              },
+              {
+                "id": "greed",
+                "name": "丰潮",
+                "desc": "遗物 +20% · 刷新 +6%",
+                "spawnMul": 1.06,
+                "relicMul": 1.2
+              }
+            ],
+            "contractNames": [
+              "重浪",
+              "丰潮"
+            ],
+            "contractText": "重浪（敌群伤害 +10%） · 丰潮（遗物 +20% · 刷新 +6%）",
+            "affix": "splitter",
+            "affixName": "分裂",
+            "spawnMul": 1.06,
+            "capMul": 1,
+            "speedMul": 1,
+            "dmgMul": 1.1,
+            "relicMul": 1.2,
+            "bonusPicks": 0
+          },
+          "challenged": false,
+          "first": null,
+          "attempts": 0,
+          "best": null
+        }
+      }
+    },
+    {
+      "id": "SC-10",
+      "kind": "daily-contract",
+      "file": "frames/daily/1080x1920/ncgf_p18d6r_src_SC-10_daily-contract_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（每日潮汐 · contract，当天真实日期种子 20261217）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "20261217",
+      "captured_at": "2026-12-17T06:19:46+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "3ae8b7f8823992b019c1ffc8866f9099487992f0941696cb96e1f4dd83119eb1",
+      "bytes": 3026089,
+      "meta": {
+        "t": 14.01,
+        "kills": 14,
+        "level": 2,
+        "shipHp": 116,
+        "nearbyFish": 7,
+        "hudLine": "种子 20261217 · 重浪/丰潮",
+        "seed": "20261217",
+        "mode": "daily_tide"
+      }
+    },
+    {
+      "id": "SC-10",
+      "kind": "daily-result",
+      "file": "frames/daily/1080x1920/ncgf_p18d6r_src_SC-10_daily-result_1080x1920_1a5e87f_20261217_v01_DRAFT.png",
+      "type": "screenshot",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "实机截帧（每日潮汐 · result，当天真实日期种子 20261217）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "20261217",
+      "captured_at": "2026-12-17T06:19:46+08:00",
+      "device": "Chrome headless + SwiftShader 540x960 CSS dsf2 -> canvas 1080x1920",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "6cdd0b5e2729dd081412d8a331a3233c9f0c1f50f652bc1464c304b5f53e468b",
+      "bytes": 781442,
+      "meta": {
+        "finished": true,
+        "win": true,
+        "t": 180.03,
+        "kills": 822,
+        "level": 11,
+        "score": 11610,
+        "relics": 1022,
+        "resultB1": {
+          "kind": "daily_tide",
+          "headline": "潮汐完成",
+          "sub": "今日种子 20261217 · 词缀「分裂」",
+          "title": "每日潮汐 · 今日种子 20261217",
+          "short": "首次结果已记录 · 契约 重浪/丰潮 · 今日重玩不计奖励",
+          "lines": [
+            "种子 20261217 · 词缀「分裂」",
+            "契约 重浪（敌群伤害 +10%） · 丰潮（遗物 +20% · 刷新 +6%）",
+            "今日首次结果已记录（重玩不计奖励）"
+          ]
+        },
+        "plan": {
+          "day": "20261217",
+          "seed": "20261217",
+          "contracts": [
+            "重浪",
+            "丰潮"
+          ],
+          "contractText": "重浪（敌群伤害 +10%） · 丰潮（遗物 +20% · 刷新 +6%）",
+          "affix": "splitter",
+          "affixName": "分裂"
+        }
+      }
+    },
+    {
+      "id": "V15-02-seq",
+      "kind": "sequence",
+      "file": "videos/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1920x1080_1a5e87f_20261217_v01_DRAFT.mp4",
+      "type": "video",
+      "size": "1920x1080",
+      "duration_s": 20.0,
+      "codec": "H.264 High yuv420p 30fps 10Mbps + AAC 48k 192k",
+      "source": "由本卡已录真实帧按顺序合成的 DRAFT 连拍预览（帧序列来自同一次 Boss Rush / 每日潮汐运行）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:30:08+08:00",
+      "device": "ffmpeg concat（源帧为无头实机 canvas）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "6a89c90077f19858f8223ac829a16af89ca80ef79d60f62ef0875eac66613872",
+      "bytes": 8169770,
+      "srt": "srt/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1920x1080_1a5e87f_20261217_v01_DRAFT.srt"
+    },
+    {
+      "id": "V15-02-seq",
+      "kind": "srt",
+      "file": "srt/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1920x1080_1a5e87f_20261217_v01_DRAFT.srt",
+      "type": "subtitle",
+      "size": "1920x1080",
+      "duration_s": null,
+      "codec": null,
+      "source": "由本卡已录真实帧按顺序合成的 DRAFT 连拍预览（帧序列来自同一次 Boss Rush / 每日潮汐运行）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:30:08+08:00",
+      "device": "ffmpeg concat（源帧为无头实机 canvas）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "5435a9931e1d8120a1974c121a63fac5e49ae17a790a63e57f4c1fda8c6f4144",
+      "bytes": 533,
+      "srt": null
+    },
+    {
+      "id": "V15-02-seq",
+      "kind": "sequence",
+      "file": "videos/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.mp4",
+      "type": "video",
+      "size": "1080x1920",
+      "duration_s": 20.0,
+      "codec": "H.264 High yuv420p 30fps 10Mbps + AAC 48k 192k",
+      "source": "由本卡已录真实帧按顺序合成的 DRAFT 连拍预览（帧序列来自同一次 Boss Rush / 每日潮汐运行）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:30:08+08:00",
+      "device": "ffmpeg concat（源帧为无头实机 canvas）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "ed7e761cfaccc5c1decdd0af9c9dae64f1ed5f7f0119a906ed8bae72a7d3f246",
+      "bytes": 7681443,
+      "srt": "srt/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.srt"
+    },
+    {
+      "id": "V15-02-seq",
+      "kind": "srt",
+      "file": "srt/ncgf_p18d6r_dyvid_V15-02_bossrush-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.srt",
+      "type": "subtitle",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "由本卡已录真实帧按顺序合成的 DRAFT 连拍预览（帧序列来自同一次 Boss Rush / 每日潮汐运行）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "scan0",
+      "captured_at": "2026-12-17T06:30:08+08:00",
+      "device": "ffmpeg concat（源帧为无头实机 canvas）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "5435a9931e1d8120a1974c121a63fac5e49ae17a790a63e57f4c1fda8c6f4144",
+      "bytes": 533,
+      "srt": null
+    },
+    {
+      "id": "V60-06-seq",
+      "kind": "sequence",
+      "file": "videos/ncgf_p18d6r_dyvid_V60-06_daily-tide-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.mp4",
+      "type": "video",
+      "size": "1080x1920",
+      "duration_s": 9.0,
+      "codec": "H.264 High yuv420p 30fps 10Mbps + AAC 48k 192k",
+      "source": "由本卡已录真实帧按顺序合成的 DRAFT 连拍预览（帧序列来自同一次 Boss Rush / 每日潮汐运行）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "20261217",
+      "captured_at": "2026-12-17T06:30:08+08:00",
+      "device": "ffmpeg concat（源帧为无头实机 canvas）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "d07652e4b616192face0ac8aa033236702793427d248bf79c648fca9df37cc4d",
+      "bytes": 2525754,
+      "srt": "srt/ncgf_p18d6r_dyvid_V60-06_daily-tide-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.srt"
+    },
+    {
+      "id": "V60-06-seq",
+      "kind": "srt",
+      "file": "srt/ncgf_p18d6r_dyvid_V60-06_daily-tide-sequence_1080x1920_1a5e87f_20261217_v01_DRAFT.srt",
+      "type": "subtitle",
+      "size": "1080x1920",
+      "duration_s": null,
+      "codec": null,
+      "source": "由本卡已录真实帧按顺序合成的 DRAFT 连拍预览（帧序列来自同一次 Boss Rush / 每日潮汐运行）",
+      "source_commit": "1a5e87fab812a6e1e1e2d5ae751b4637192021a4",
+      "seed": "20261217",
+      "captured_at": "2026-12-17T06:30:08+08:00",
+      "device": "ffmpeg concat（源帧为无头实机 canvas）",
+      "license_status": "本卡内实机画面（DRAFT，未验收）",
+      "status": "已录（DRAFT）",
+      "sha256": "b10d6cce08caa624934f78b1fc6a8ab6057ef5f660d6532b7bc997ba721d3660",
+      "bytes": 172,
+      "srt": null
+    }
+  ],
+  "recordings": {
+    "ship_clips": {
+      "seed": "scan0",
+      "dt": "1/30",
+      "fps": 30,
+      "duration_s": 7.0,
+      "frames": 210,
+      "viewport": "540x960 CSS dsf2 -> canvas 1080x1920",
+      "video": "H.264 High yuv420p 10Mbps 2-pass + AAC 48k 192k silent placeholder",
+      "note": "录制视频时海面 GL 离屏层 540x960 渲染后 2x 合成；船/鱼/UI 与海报帧原生 1080x1920；无头软件 GL 录制限制，验收版需真机重录。"
+    },
+    "bossrush": {
+      "seed": "scan0",
+      "mode": "boss_rush",
+      "dt": "1/30",
+      "views": [
+        "1920x1080",
+        "1080x1920"
+      ],
+      "one_run_per_view": true,
+      "note": "五王同局；登场帧取 HUD 登场演出（state=rise, spawnT>=0.50）；狂潮帧取 tideMove telegraph 早段（timer 0.68–0.85）；忽略无关 pacing 横幅避免覆盖第 4 王狂潮横幅。"
+    },
+    "daily_tide": {
+      "date": "20261217",
+      "seed": "20261217",
+      "plan": {
+        "day": "20261217",
+        "seed": "20261217",
+        "contracts": [
+          "重浪",
+          "丰潮"
+        ],
+        "contractText": "重浪（敌群伤害 +10%） · 丰潮（遗物 +20% · 刷新 +6%）",
+        "affix": "splitter",
+        "affixName": "分裂"
+      },
+      "contract_selection_ui": false,
+      "note": "当天真实日期；B1 无交互式契约选择界面，契约按日期固定并在 HUD/结算展示；结算页跑满 180s（拍摄辅助 invincible，等同 preview ?god=1）。"
+    }
+  },
+  "remaining_pending": [
+    "官方 12+ 标识、健康忠告接入启动路径（js/boot.js）仍未在运行时展示",
+    "隐私政策/用户协议运营主体占位未替换；AppID 为占位",
+    "字体/音乐/美术/keyart 授权与 AI 生成台账未归档",
+    "验收通过构建完整 SHA 与最终重录（本卡全部为 DRAFT 候选分支素材）"
+  ],
+  "asset_path_note": "manifest 的 assets.file 相对 asset_root；仓库内为 docs/handoff/P18/D6R/，共享交付目录根即同一布局（videos/ frames/ srt/）"
+}
