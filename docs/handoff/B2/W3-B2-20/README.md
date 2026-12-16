@@ -7,6 +7,8 @@
 
 - **任务号**：B2-20（P17-B2 / Wave 3）
 - **分支**：`deliver/B2-20`（基于 `origin/deliver/B2-03` @ `46edbcfd3232ba25482642132f4fb0eddb338a62`）
+- **推送**：**BLOCKED_AUTH**（沙箱无 GitHub 凭据，`git push --dry-run` 返回 128）；
+  按约定改交 git bundle，绝对路径 / 大小 / sha256 / ref 见交付回执，未把任何凭据写入仓库或命令。
 - **commit SHA**：`2e5c672416689c0ba7f4b871519ed29196bbcfe0`（运行时代码提交）
 - **分支 tip**：运行时代码提交之上的 docs 文档提交；本文件写入后 `git rev-parse HEAD` 即为 tip（见交付回执）
 - **基线**：`28244a074c7b9d66eeaa8784973392cf43709bac`（2026-12-15）

@@ -3,6 +3,7 @@
 > **原型，未过 G1，不得计入验收通过。**
 
 - 分支：`deliver/B2-20`（基于 `deliver/B2-03` @ `46edbcfd3232ba25482642132f4fb0eddb338a62`）
+- 推送：BLOCKED_AUTH（无凭据）；交付方式为 git bundle，路径 / 大小 / sha256 / ref 见交付回执
 - 运行时代码提交：`2e5c672416689c0ba7f4b871519ed29196bbcfe0`
 - 基线：`28244a074c7b9d66eeaa8784973392cf43709bac`
 - 入口卡：[`B2/README.md`](B2/README.md) Wave 3 区 · 交付目录 [`B2/W3-B2-20/`](B2/W3-B2-20/README.md)

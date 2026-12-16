@@ -302,6 +302,7 @@
 
 - **任务 ID**：B2-20
 - **分支**：`deliver/B2-20`（基于 `deliver/B2-03` @ `46edbcfd3232ba25482642132f4fb0eddb338a62`）
+- **推送**：BLOCKED_AUTH（无凭据）；交付方式为 git bundle，绝对路径 / sha256 / ref 见交付回执
 - **commit SHA**：`2e5c672416689c0ba7f4b871519ed29196bbcfe0`（运行时代码）；分支 tip 为本文档提交（见交付回执）
 - **基线**：`28244a074c7b9d66eeaa8784973392cf43709bac`
 - **产物路径**：`js/input.js`、`js/game.js`、`js/worldgame.js`、`js/menu.js`、`preview.html`、
