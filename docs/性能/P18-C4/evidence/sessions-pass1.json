@@ -1,0 +1,3454 @@
+{
+  "script": "tools/perf/p18_c4_sessions.py",
+  "kind": "internal_scripted",
+  "note": "脚本驱动两套独立输入通道的内部双人会话，不是真人；用于验证机制/兼容/无乘客，不冒充真人测试。",
+  "secondsPerGame": 180,
+  "sessions": [
+    {
+      "id": "S1",
+      "name": "并舷护航（帆船）",
+      "ship": "sail",
+      "games": [
+        {
+          "mode": "coop",
+          "seed": "scan0",
+          "ship": "sail",
+          "profile": "escort",
+          "seconds": 180,
+          "wallMs": 8104,
+          "ended": true,
+          "scene": "result",
+          "finished": true,
+          "time": 180,
+          "win": false,
+          "localPlayers": 2,
+          "players": [
+            {
+              "id": 0,
+              "hull": "sail",
+              "level": 7,
+              "kills": 561,
+              "hp": 0,
+              "maxHp": 116,
+              "wreck": true,
+              "damage": 10754,
+              "picks": 12,
+              "pickIds": [
+                "broadside",
+                "broadside",
+                "broadside",
+                "broadside",
+                "dolphin",
+                "whalesong",
+                "sail",
+                "evolve",
+                "whalesong",
+                "whalesong",
+                "dolphin",
+                "whalesong"
+              ],
+              "dashes": 16,
+              "skillCasts": 6,
+              "itemsPicked": 18,
+              "healItemsUsed": 16,
+              "distMoved": 19527,
+              "weapons": {
+                "broadside": 5,
+                "sail": 1,
+                "lightning": 0,
+                "lantern": 0,
+                "dolphin": 2,
+                "whirlpool": 0,
+                "charge": 0,
+                "frost": 0,
+                "tentacle": 0,
+                "mine": 0,
+                "beacon": 0,
+                "ballista": 0,
+                "whalesong": 4,
+                "compass": 0,
+                "ram": 0,
+                "net": 0,
+                "school": 0,
+                "tide": 0,
+                "keel": 0,
+                "loader": 0,
+                "draught": 0
+              }
+            },
+            {
+              "id": 1,
+              "hull": "sail",
+              "level": 7,
+              "kills": 468,
+              "hp": 0,
+              "maxHp": 116,
+              "wreck": true,
+              "damage": 11222,
+              "picks": 12,
+              "pickIds": [
+                "broadside",
+                "broadside",
+                "broadside",
+                "broadside",
+                "lightning",
+                "ballista",
+                "lightning",
+                "lightning",
+                "ballista",
+                "sail",
+                "evolve",
+                "compass"
+              ],
+              "dashes": 17,
+              "skillCasts": 6,
+              "itemsPicked": 6,
+              "healItemsUsed": 5,
+              "distMoved": 19373,
+              "weapons": {
+                "broadside": 5,
+                "sail": 1,
+                "lightning": 3,
+                "lantern": 0,
+                "dolphin": 0,
+                "whirlpool": 0,
+                "charge": 0,
+                "frost": 0,
+                "tentacle": 0,
+                "mine": 0,
+                "beacon": 0,
+                "ballista": 2,
+                "whalesong": 0,
+                "compass": 1,
+                "ram": 0,
+                "net": 0,
+                "school": 0,
+                "tide": 0,
+                "keel": 0,
+                "loader": 0,
+                "draught": 0
+              }
+            }
+          ],
+          "chords": {
+            "total": 14,
+            "moments": [
+              {
+                "id": 1,
+                "t": 0.03,
+                "dist": 64,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2383,
+                  828
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 2,
+                "t": 12.08,
+                "dist": 46.3,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2020,
+                  485
+                ],
+                "hits": 2,
+                "blocks": 0
+              },
+              {
+                "id": 3,
+                "t": 24.15,
+                "dist": 105.3,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2088,
+                  290
+                ],
+                "hits": 2,
+                "blocks": 0
+              },
+              {
+                "id": 4,
+                "t": 36.2,
+                "dist": 16.3,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2810,
+                  332
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 5,
+                "t": 48.8,
+                "dist": 144.9,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2861,
+                  463
+                ],
+                "hits": 2,
+                "blocks": 0
+              },
+              {
+                "id": 6,
+                "t": 60.84,
+                "dist": 60.6,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  3051,
+                  627
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 7,
+                "t": 72.88,
+                "dist": 137.8,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2143,
+                  885
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 8,
+                "t": 85.08,
+                "dist": 149.1,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2017,
+                  1188
+                ],
+                "hits": 0,
+                "blocks": 1
+              },
+              {
+                "id": 9,
+                "t": 97.13,
+                "dist": 12.2,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1275,
+                  1634
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 10,
+                "t": 109.2,
+                "dist": 4.6,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1834,
+                  1558
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 11,
+                "t": 121.53,
+                "dist": 149.3,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1894,
+                  1744
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 12,
+                "t": 133.57,
+                "dist": 7.4,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2752,
+                  1892
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 13,
+                "t": 145.62,
+                "dist": 22.5,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  3057,
+                  1985
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 14,
+                "t": 158.12,
+                "dist": 149.7,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2811,
+                  2218
+                ],
+                "hits": 0,
+                "blocks": 0
+              }
+            ],
+            "history": [
+              {
+                "id": 1,
+                "t": 0.03,
+                "dist": 64,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 2,
+                "t": 12.08,
+                "dist": 46.3,
+                "gap": 0,
+                "hits": 2,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 3,
+                "t": 24.15,
+                "dist": 105.3,
+                "gap": 0,
+                "hits": 2,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 4,
+                "t": 36.2,
+                "dist": 16.3,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 5,
+                "t": 48.8,
+                "dist": 144.9,
+                "gap": 0,
+                "hits": 2,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 6,
+                "t": 60.84,
+                "dist": 60.6,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 7,
+                "t": 72.88,
+                "dist": 137.8,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 8,
+                "t": 85.08,
+                "dist": 149.1,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 1,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 9,
+                "t": 97.13,
+                "dist": 12.2,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 10,
+                "t": 109.2,
+                "dist": 4.6,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 11,
+                "t": 121.53,
+                "dist": 149.3,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 12,
+                "t": 133.57,
+                "dist": 7.4,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 13,
+                "t": 145.62,
+                "dist": 22.5,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 14,
+                "t": 158.12,
+                "dist": 149.7,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "soloDashes": 3,
+            "soloDashNoChord": 3
+          },
+          "rescues": {
+            "count": 1,
+            "events": [
+              {
+                "t": 177.4,
+                "rescued": 1,
+                "by": 0,
+                "x": 2059,
+                "y": 1937,
+                "hpAfter": 58
+              }
+            ]
+          },
+          "panels": {
+            "maxFrames": 7,
+            "stuck": false,
+            "pendingAtEnd": 0,
+            "activeAtEnd": false
+          },
+          "stats": {
+            "frames": 7089,
+            "updates": 7113,
+            "renders": 15,
+            "forceEndErr": null,
+            "resultErr": null
+          },
+          "result": {
+            "win": false,
+            "players": 2,
+            "coop": true,
+            "score": 13310,
+            "kills": 1029,
+            "level": 7
+          },
+          "errors": [],
+          "fatal": "",
+          "wallSec": 8.13,
+          "p0": [],
+          "p1": [],
+          "verdict": "PASS",
+          "map": "lagoon",
+          "session": "S1",
+          "game": 1
+        },
+        {
+          "mode": "coop",
+          "seed": "scan29",
+          "ship": "sail",
+          "profile": "escort",
+          "seconds": 180,
+          "wallMs": 8258,
+          "ended": true,
+          "scene": "result",
+          "finished": true,
+          "time": 180,
+          "win": false,
+          "localPlayers": 2,
+          "players": [
+            {
+              "id": 0,
+              "hull": "sail",
+              "level": 6,
+              "kills": 486,
+              "hp": 0,
+              "maxHp": 116,
+              "wreck": true,
+              "damage": 13368,
+              "picks": 10,
+              "pickIds": [
+                "broadside",
+                "broadside",
+                "broadside",
+                "broadside",
+                "mine",
+                "lightning",
+                "ballista",
+                "ballista",
+                "sail",
+                "evolve"
+              ],
+              "dashes": 18,
+              "skillCasts": 6,
+              "itemsPicked": 8,
+              "healItemsUsed": 7,
+              "distMoved": 17177,
+              "weapons": {
+                "broadside": 5,
+                "sail": 1,
+                "lightning": 1,
+                "lantern": 0,
+                "dolphin": 0,
+                "whirlpool": 0,
+                "charge": 0,
+                "frost": 0,
+                "tentacle": 0,
+                "mine": 1,
+                "beacon": 0,
+                "ballista": 2,
+                "whalesong": 0,
+                "compass": 0,
+                "ram": 0,
+                "net": 0,
+                "school": 0,
+                "tide": 0,
+                "keel": 0,
+                "loader": 0,
+                "draught": 0
+              }
+            },
+            {
+              "id": 1,
+              "hull": "sail",
+              "level": 9,
+              "kills": 578,
+              "hp": 0,
+              "maxHp": 116,
+              "wreck": true,
+              "damage": 10853,
+              "picks": 16,
+              "pickIds": [
+                "broadside",
+                "broadside",
+                "broadside",
+                "broadside",
+                "charge",
+                "lightning",
+                "dolphin",
+                "lightning",
+                "sail",
+                "evolve",
+                "sail",
+                "dolphin",
+                "compass",
+                "evolveLightning",
+                "school",
+                "evolveDolphin"
+              ],
+              "dashes": 17,
+              "skillCasts": 6,
+              "itemsPicked": 14,
+              "healItemsUsed": 13,
+              "distMoved": 18344,
+              "weapons": {
+                "broadside": 5,
+                "sail": 2,
+                "lightning": 2,
+                "lantern": 0,
+                "dolphin": 2,
+                "whirlpool": 0,
+                "charge": 1,
+                "frost": 0,
+                "tentacle": 0,
+                "mine": 0,
+                "beacon": 0,
+                "ballista": 0,
+                "whalesong": 0,
+                "compass": 1,
+                "ram": 0,
+                "net": 0,
+                "school": 1,
+                "tide": 0,
+                "keel": 0,
+                "loader": 0,
+                "draught": 0
+              }
+            }
+          ],
+          "chords": {
+            "total": 15,
+            "moments": [
+              {
+                "id": 1,
+                "t": 0.01,
+                "dist": 64,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2401,
+                  825
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 2,
+                "t": 12.35,
+                "dist": 0.3,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1713,
+                  628
+                ],
+                "hits": 3,
+                "blocks": 0
+              },
+              {
+                "id": 3,
+                "t": 24.42,
+                "dist": 3,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1733,
+                  664
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 4,
+                "t": 36.47,
+                "dist": 144.8,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2076,
+                  577
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 5,
+                "t": 48.53,
+                "dist": 92.3,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  0,
+                  0
+                ],
+                "mid": [
+                  2077,
+                  461
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 6,
+                "t": 60.93,
+                "dist": 148.8,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2161,
+                  812
+                ],
+                "hits": 1,
+                "blocks": 1
+              },
+              {
+                "id": 7,
+                "t": 72.98,
+                "dist": 133.5,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  0,
+                  0
+                ],
+                "mid": [
+                  2010,
+                  934
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 8,
+                "t": 85.05,
+                "dist": 136.4,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1729,
+                  1451
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 9,
+                "t": 97.09,
+                "dist": 49,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1386,
+                  971
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 10,
+                "t": 109.13,
+                "dist": 147.6,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1995,
+                  1133
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 11,
+                "t": 121.2,
+                "dist": 20,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2064,
+                  1671
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 12,
+                "t": 133.25,
+                "dist": 76.1,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1205,
+                  2232
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 13,
+                "t": 145.55,
+                "dist": 144.9,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  872,
+                  1858
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 14,
+                "t": 157.85,
+                "dist": 146.9,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  0,
+                  0
+                ],
+                "mid": [
+                  930,
+                  2054
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 15,
+                "t": 170.36,
+                "dist": 148.2,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  686,
+                  1994
+                ],
+                "hits": 0,
+                "blocks": 0
+              }
+            ],
+            "history": [
+              {
+                "id": 1,
+                "t": 0.01,
+                "dist": 64,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 2,
+                "t": 12.35,
+                "dist": 0.3,
+                "gap": 0,
+                "hits": 3,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 3,
+                "t": 24.42,
+                "dist": 3,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 4,
+                "t": 36.47,
+                "dist": 144.8,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 5,
+                "t": 48.53,
+                "dist": 92.3,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 6,
+                "t": 60.93,
+                "dist": 148.8,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 1,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 7,
+                "t": 72.98,
+                "dist": 133.5,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 8,
+                "t": 85.05,
+                "dist": 136.4,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 9,
+                "t": 97.09,
+                "dist": 49,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 10,
+                "t": 109.13,
+                "dist": 147.6,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 11,
+                "t": 121.2,
+                "dist": 20,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 12,
+                "t": 133.25,
+                "dist": 76.1,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 13,
+                "t": 145.55,
+                "dist": 144.9,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 14,
+                "t": 157.85,
+                "dist": 146.9,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 15,
+                "t": 170.36,
+                "dist": 148.2,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "soloDashes": 5,
+            "soloDashNoChord": 5
+          },
+          "rescues": {
+            "count": 0,
+            "events": []
+          },
+          "panels": {
+            "maxFrames": 7,
+            "stuck": false,
+            "pendingAtEnd": 0,
+            "activeAtEnd": false
+          },
+          "stats": {
+            "frames": 7160,
+            "updates": 7186,
+            "renders": 15,
+            "forceEndErr": null,
+            "resultErr": null
+          },
+          "result": {
+            "win": false,
+            "players": 2,
+            "coop": true,
+            "score": 14850,
+            "kills": 1064,
+            "level": 9
+          },
+          "errors": [],
+          "fatal": "",
+          "wallSec": 8.29,
+          "p0": [],
+          "p1": [],
+          "verdict": "PASS",
+          "map": "strait",
+          "session": "S1",
+          "game": 2
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "name": "轮流引怪（撞角船）",
+      "ship": "ram",
+      "games": [
+        {
+          "evalError": "Page.evaluate: TypeError: Cannot read properties of undefined (reading 'ship')\n    at g.hud.onEvent (eval at evaluate (:303:30), <anonymous>:34:78)\n    at WorldGame.update (http://127.0.0.1:36131/js/game.js:5173:43)\n    at WorldGame.update (http://127.0.0.1:36131/js/worldgame.js:180:11)\n    at eval (eval at evaluate (:303:30), <anonymous>:269:7)\n    at UtilityScript.evaluate (<anonymous>:310:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)",
+          "errors": [],
+          "fatal": "",
+          "wallSec": 0.68,
+          "p0": [
+            "evalError: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'ship')\n    at g.hud.onEvent (eval at evaluate (:303:30), <anonymous>:34:78)\n    at WorldGame.update (http://127.0.0.1:36131/js/g",
+            "未走到结算页"
+          ],
+          "p1": [],
+          "verdict": "P0",
+          "map": "isles",
+          "session": "S2",
+          "game": 1
+        },
+        {
+          "mode": "coop",
+          "seed": "scan1",
+          "ship": "ram",
+          "profile": "bait",
+          "seconds": 180,
+          "wallMs": 8197,
+          "ended": true,
+          "scene": "result",
+          "finished": true,
+          "time": 180,
+          "win": false,
+          "localPlayers": 2,
+          "players": [
+            {
+              "id": 0,
+              "hull": "ram",
+              "level": 7,
+              "kills": 566,
+              "hp": 0,
+              "maxHp": 116,
+              "wreck": true,
+              "damage": 11076,
+              "picks": 12,
+              "pickIds": [
+                "broadside",
+                "broadside",
+                "broadside",
+                "broadside",
+                "dolphin",
+                "whalesong",
+                "charge",
+                "evolveCharge",
+                "sail",
+                "evolve",
+                "whalesong",
+                "whalesong"
+              ],
+              "dashes": 15,
+              "skillCasts": 6,
+              "itemsPicked": 12,
+              "healItemsUsed": 10,
+              "distMoved": 23631,
+              "weapons": {
+                "broadside": 5,
+                "sail": 1,
+                "lightning": 0,
+                "lantern": 0,
+                "dolphin": 1,
+                "whirlpool": 0,
+                "charge": 2,
+                "frost": 0,
+                "tentacle": 0,
+                "mine": 0,
+                "beacon": 0,
+                "ballista": 0,
+                "whalesong": 3,
+                "compass": 0,
+                "ram": 1,
+                "net": 0,
+                "school": 0,
+                "tide": 0,
+                "keel": 0,
+                "loader": 0,
+                "draught": 0
+              }
+            },
+            {
+              "id": 1,
+              "hull": "ram",
+              "level": 9,
+              "kills": 528,
+              "hp": 0,
+              "maxHp": 116,
+              "wreck": true,
+              "damage": 13944,
+              "picks": 16,
+              "pickIds": [
+                "broadside",
+                "broadside",
+                "broadside",
+                "broadside",
+                "mine",
+                "mine",
+                "whalesong",
+                "charge",
+                "evolveCharge",
+                "sail",
+                "evolve",
+                "charge",
+                "mine",
+                "mine",
+                "tide",
+                "evolveMine"
+              ],
+              "dashes": 15,
+              "skillCasts": 6,
+              "itemsPicked": 12,
+              "healItemsUsed": 11,
+              "distMoved": 22968,
+              "weapons": {
+                "broadside": 5,
+                "sail": 1,
+                "lightning": 0,
+                "lantern": 0,
+                "dolphin": 0,
+                "whirlpool": 0,
+                "charge": 3,
+                "frost": 0,
+                "tentacle": 0,
+                "mine": 4,
+                "beacon": 0,
+                "ballista": 0,
+                "whalesong": 1,
+                "compass": 0,
+                "ram": 1,
+                "net": 0,
+                "school": 0,
+                "tide": 1,
+                "keel": 0,
+                "loader": 0,
+                "draught": 0
+              }
+            }
+          ],
+          "chords": {
+            "total": 15,
+            "moments": [
+              {
+                "id": 1,
+                "t": 0.03,
+                "dist": 64,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  853,
+                  769
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 2,
+                "t": 12.32,
+                "dist": 149.7,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1566,
+                  846
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 3,
+                "t": 24.38,
+                "dist": 65.8,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2213,
+                  1171
+                ],
+                "hits": 3,
+                "blocks": 0
+              },
+              {
+                "id": 4,
+                "t": 36.43,
+                "dist": 14.2,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1737,
+                  1240
+                ],
+                "hits": 2,
+                "blocks": 0
+              },
+              {
+                "id": 5,
+                "t": 48.5,
+                "dist": 87,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2344,
+                  1445
+                ],
+                "hits": 2,
+                "blocks": 0
+              },
+              {
+                "id": 6,
+                "t": 61.77,
+                "dist": 142.9,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2511,
+                  1268
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 7,
+                "t": 74.58,
+                "dist": 148.8,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2623,
+                  1920
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 8,
+                "t": 86.65,
+                "dist": 16.2,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2055,
+                  1164
+                ],
+                "hits": 0,
+                "blocks": 1
+              },
+              {
+                "id": 9,
+                "t": 98.72,
+                "dist": 148.9,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2238,
+                  1955
+                ],
+                "hits": 0,
+                "blocks": 1
+              },
+              {
+                "id": 10,
+                "t": 110.77,
+                "dist": 22.3,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1852,
+                  2030
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 11,
+                "t": 124.27,
+                "dist": 149.1,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1667,
+                  1557
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 12,
+                "t": 136.32,
+                "dist": 43,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  0,
+                  0
+                ],
+                "mid": [
+                  1486,
+                  1875
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 13,
+                "t": 148.38,
+                "dist": 115.8,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1876,
+                  1611
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 14,
+                "t": 160.45,
+                "dist": 38.7,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2193,
+                  1625
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 15,
+                "t": 172.52,
+                "dist": 24.2,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2894,
+                  854
+                ],
+                "hits": 0,
+                "blocks": 0
+              }
+            ],
+            "history": [
+              {
+                "id": 1,
+                "t": 0.03,
+                "dist": 64,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 2,
+                "t": 12.32,
+                "dist": 149.7,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 3,
+                "t": 24.38,
+                "dist": 65.8,
+                "gap": 0,
+                "hits": 3,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 4,
+                "t": 36.43,
+                "dist": 14.2,
+                "gap": 0,
+                "hits": 2,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 5,
+                "t": 48.5,
+                "dist": 87,
+                "gap": 0,
+                "hits": 2,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 6,
+                "t": 61.77,
+                "dist": 142.9,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 7,
+                "t": 74.58,
+                "dist": 148.8,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 8,
+                "t": 86.65,
+                "dist": 16.2,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 1,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 9,
+                "t": 98.72,
+                "dist": 148.9,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 1,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 10,
+                "t": 110.77,
+                "dist": 22.3,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 11,
+                "t": 124.27,
+                "dist": 149.1,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 12,
+                "t": 136.32,
+                "dist": 43,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 13,
+                "t": 148.38,
+                "dist": 115.8,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 14,
+                "t": 160.45,
+                "dist": 38.7,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 15,
+                "t": 172.52,
+                "dist": 24.2,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "soloDashes": 0,
+            "soloDashNoChord": 0
+          },
+          "rescues": {
+            "count": 0,
+            "events": []
+          },
+          "panels": {
+            "maxFrames": 6,
+            "stuck": false,
+            "pendingAtEnd": 0,
+            "activeAtEnd": false
+          },
+          "stats": {
+            "frames": 7298,
+            "updates": 7326,
+            "renders": 16,
+            "forceEndErr": null,
+            "resultErr": null
+          },
+          "result": {
+            "win": false,
+            "players": 2,
+            "coop": true,
+            "score": 15730,
+            "kills": 1094,
+            "level": 9
+          },
+          "errors": [],
+          "fatal": "",
+          "wallSec": 8.23,
+          "p0": [],
+          "p1": [],
+          "verdict": "PASS",
+          "map": "abyss",
+          "session": "S2",
+          "game": 2
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "name": "穿雾双灯（灯船）",
+      "ship": "lantern",
+      "games": [
+        {
+          "mode": "coop",
+          "seed": "scan11",
+          "ship": "lantern",
+          "profile": "lantern",
+          "seconds": 180,
+          "wallMs": 8067,
+          "ended": true,
+          "scene": "result",
+          "finished": true,
+          "time": 180,
+          "win": false,
+          "localPlayers": 2,
+          "players": [
+            {
+              "id": 0,
+              "hull": "lantern",
+              "level": 8,
+              "kills": 542,
+              "hp": 0,
+              "maxHp": 116,
+              "wreck": true,
+              "damage": 9846,
+              "picks": 14,
+              "pickIds": [
+                "broadside",
+                "broadside",
+                "broadside",
+                "broadside",
+                "charge",
+                "dolphin",
+                "charge",
+                "lantern",
+                "evolveLantern",
+                "sail",
+                "evolve",
+                "sail",
+                "ram",
+                "evolveCharge"
+              ],
+              "dashes": 15,
+              "skillCasts": 6,
+              "itemsPicked": 17,
+              "healItemsUsed": 15,
+              "distMoved": 21006,
+              "weapons": {
+                "broadside": 5,
+                "sail": 2,
+                "lightning": 0,
+                "lantern": 2,
+                "dolphin": 1,
+                "whirlpool": 0,
+                "charge": 2,
+                "frost": 0,
+                "tentacle": 0,
+                "mine": 0,
+                "beacon": 0,
+                "ballista": 0,
+                "whalesong": 0,
+                "compass": 0,
+                "ram": 1,
+                "net": 1,
+                "school": 0,
+                "tide": 0,
+                "keel": 0,
+                "loader": 0,
+                "draught": 0
+              }
+            },
+            {
+              "id": 1,
+              "hull": "lantern",
+              "level": 9,
+              "kills": 554,
+              "hp": 0,
+              "maxHp": 116,
+              "wreck": true,
+              "damage": 12056,
+              "picks": 16,
+              "pickIds": [
+                "broadside",
+                "broadside",
+                "broadside",
+                "broadside",
+                "mine",
+                "whalesong",
+                "lantern",
+                "evolveLantern",
+                "sail",
+                "evolve",
+                "sail",
+                "whalesong",
+                "mine",
+                "school",
+                "evolveWhalesong",
+                "lantern"
+              ],
+              "dashes": 19,
+              "skillCasts": 6,
+              "itemsPicked": 15,
+              "healItemsUsed": 11,
+              "distMoved": 18210,
+              "weapons": {
+                "broadside": 5,
+                "sail": 2,
+                "lightning": 0,
+                "lantern": 3,
+                "dolphin": 0,
+                "whirlpool": 0,
+                "charge": 0,
+                "frost": 0,
+                "tentacle": 0,
+                "mine": 2,
+                "beacon": 0,
+                "ballista": 0,
+                "whalesong": 2,
+                "compass": 0,
+                "ram": 0,
+                "net": 1,
+                "school": 1,
+                "tide": 0,
+                "keel": 0,
+                "loader": 0,
+                "draught": 0
+              }
+            }
+          ],
+          "chords": {
+            "total": 15,
+            "moments": [
+              {
+                "id": 1,
+                "t": 0.01,
+                "dist": 64,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2497,
+                  1160
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 2,
+                "t": 12.05,
+                "dist": 21,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1799,
+                  1185
+                ],
+                "hits": 2,
+                "blocks": 0
+              },
+              {
+                "id": 3,
+                "t": 24.12,
+                "dist": 22.9,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1633,
+                  1241
+                ],
+                "hits": 2,
+                "blocks": 0
+              },
+              {
+                "id": 4,
+                "t": 36.17,
+                "dist": 20.8,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1311,
+                  1182
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 5,
+                "t": 48.23,
+                "dist": 74.9,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  0,
+                  0
+                ],
+                "mid": [
+                  1517,
+                  1184
+                ],
+                "hits": 2,
+                "blocks": 0
+              },
+              {
+                "id": 6,
+                "t": 60.3,
+                "dist": 81.5,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1666,
+                  1037
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 7,
+                "t": 72.35,
+                "dist": 36.4,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1508,
+                  1102
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 8,
+                "t": 84.42,
+                "dist": 12.3,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1624,
+                  1149
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 9,
+                "t": 97.13,
+                "dist": 149.8,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1494,
+                  1141
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 10,
+                "t": 109.2,
+                "dist": 103.5,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  0,
+                  0
+                ],
+                "mid": [
+                  1091,
+                  730
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 11,
+                "t": 121.67,
+                "dist": 149.5,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  0,
+                  0
+                ],
+                "mid": [
+                  1112,
+                  966
+                ],
+                "hits": 2,
+                "blocks": 0
+              },
+              {
+                "id": 12,
+                "t": 134.32,
+                "dist": 149.3,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  0,
+                  0
+                ],
+                "mid": [
+                  1480,
+                  1167
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 13,
+                "t": 146.38,
+                "dist": 30.4,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1617,
+                  1094
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 14,
+                "t": 158.42,
+                "dist": 65.2,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1666,
+                  824
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 15,
+                "t": 172.36,
+                "dist": 147.6,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  0,
+                  0
+                ],
+                "mid": [
+                  1032,
+                  456
+                ],
+                "hits": 0,
+                "blocks": 0
+              }
+            ],
+            "history": [
+              {
+                "id": 1,
+                "t": 0.01,
+                "dist": 64,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 2,
+                "t": 12.05,
+                "dist": 21,
+                "gap": 0,
+                "hits": 2,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 3,
+                "t": 24.12,
+                "dist": 22.9,
+                "gap": 0,
+                "hits": 2,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 4,
+                "t": 36.17,
+                "dist": 20.8,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 5,
+                "t": 48.23,
+                "dist": 74.9,
+                "gap": 0,
+                "hits": 2,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 6,
+                "t": 60.3,
+                "dist": 81.5,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 7,
+                "t": 72.35,
+                "dist": 36.4,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 8,
+                "t": 84.42,
+                "dist": 12.3,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 9,
+                "t": 97.13,
+                "dist": 149.8,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 10,
+                "t": 109.2,
+                "dist": 103.5,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 11,
+                "t": 121.67,
+                "dist": 149.5,
+                "gap": 0,
+                "hits": 2,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 12,
+                "t": 134.32,
+                "dist": 149.3,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 13,
+                "t": 146.38,
+                "dist": 30.4,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 14,
+                "t": 158.42,
+                "dist": 65.2,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 15,
+                "t": 172.36,
+                "dist": 147.6,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "soloDashes": 4,
+            "soloDashNoChord": 4
+          },
+          "rescues": {
+            "count": 0,
+            "events": []
+          },
+          "panels": {
+            "maxFrames": 7,
+            "stuck": false,
+            "pendingAtEnd": 0,
+            "activeAtEnd": false
+          },
+          "stats": {
+            "frames": 7321,
+            "updates": 7351,
+            "renders": 16,
+            "forceEndErr": null,
+            "resultErr": null
+          },
+          "result": {
+            "win": false,
+            "players": 2,
+            "coop": true,
+            "score": 16220,
+            "kills": 1096,
+            "level": 9
+          },
+          "errors": [],
+          "fatal": "",
+          "wallSec": 8.09,
+          "p0": [],
+          "p1": [],
+          "verdict": "PASS",
+          "map": "vortex",
+          "session": "S3",
+          "game": 1
+        },
+        {
+          "mode": "coop",
+          "seed": "scan0",
+          "ship": "lantern",
+          "profile": "lantern",
+          "seconds": 180,
+          "wallMs": 8036,
+          "ended": true,
+          "scene": "result",
+          "finished": true,
+          "time": 180,
+          "win": false,
+          "localPlayers": 2,
+          "players": [
+            {
+              "id": 0,
+              "hull": "lantern",
+              "level": 6,
+              "kills": 485,
+              "hp": 0,
+              "maxHp": 116,
+              "wreck": true,
+              "damage": 10234,
+              "picks": 10,
+              "pickIds": [
+                "broadside",
+                "broadside",
+                "broadside",
+                "broadside",
+                "dolphin",
+                "lightning",
+                "dolphin",
+                "lantern",
+                "evolveLantern",
+                "sail"
+              ],
+              "dashes": 16,
+              "skillCasts": 6,
+              "itemsPicked": 14,
+              "healItemsUsed": 12,
+              "distMoved": 20892,
+              "weapons": {
+                "broadside": 5,
+                "sail": 1,
+                "lightning": 1,
+                "lantern": 2,
+                "dolphin": 2,
+                "whirlpool": 0,
+                "charge": 0,
+                "frost": 0,
+                "tentacle": 0,
+                "mine": 0,
+                "beacon": 0,
+                "ballista": 0,
+                "whalesong": 0,
+                "compass": 0,
+                "ram": 0,
+                "net": 1,
+                "school": 0,
+                "tide": 0,
+                "keel": 0,
+                "loader": 0,
+                "draught": 0
+              }
+            },
+            {
+              "id": 1,
+              "hull": "lantern",
+              "level": 7,
+              "kills": 544,
+              "hp": 0,
+              "maxHp": 116,
+              "wreck": true,
+              "damage": 10091,
+              "picks": 12,
+              "pickIds": [
+                "broadside",
+                "broadside",
+                "broadside",
+                "broadside",
+                "dolphin",
+                "dolphin",
+                "whalesong",
+                "lantern",
+                "evolveLantern",
+                "sail",
+                "evolve",
+                "sail"
+              ],
+              "dashes": 23,
+              "skillCasts": 6,
+              "itemsPicked": 11,
+              "healItemsUsed": 10,
+              "distMoved": 21986,
+              "weapons": {
+                "broadside": 5,
+                "sail": 2,
+                "lightning": 0,
+                "lantern": 2,
+                "dolphin": 2,
+                "whirlpool": 0,
+                "charge": 0,
+                "frost": 0,
+                "tentacle": 0,
+                "mine": 0,
+                "beacon": 0,
+                "ballista": 0,
+                "whalesong": 1,
+                "compass": 0,
+                "ram": 0,
+                "net": 1,
+                "school": 0,
+                "tide": 0,
+                "keel": 0,
+                "loader": 0,
+                "draught": 0
+              }
+            }
+          ],
+          "chords": {
+            "total": 15,
+            "moments": [
+              {
+                "id": 1,
+                "t": 0.03,
+                "dist": 64,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2383,
+                  828
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 2,
+                "t": 12.08,
+                "dist": 136.6,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  0,
+                  0
+                ],
+                "mid": [
+                  1897,
+                  694
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 3,
+                "t": 24.15,
+                "dist": 25.4,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1682,
+                  1160
+                ],
+                "hits": 2,
+                "blocks": 0
+              },
+              {
+                "id": 4,
+                "t": 36.2,
+                "dist": 18.5,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1358,
+                  938
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 5,
+                "t": 48.27,
+                "dist": 82.7,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1209,
+                  1124
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 6,
+                "t": 60.47,
+                "dist": 148.2,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1720,
+                  1809
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 7,
+                "t": 72.52,
+                "dist": 2.1,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2209,
+                  1766
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 8,
+                "t": 84.58,
+                "dist": 7.9,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1612,
+                  1578
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 9,
+                "t": 96.62,
+                "dist": 7.7,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  711,
+                  1556
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 10,
+                "t": 111.5,
+                "dist": 149.4,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1187,
+                  1173
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 11,
+                "t": 124.43,
+                "dist": 9.4,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  767,
+                  1528
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 12,
+                "t": 137.32,
+                "dist": 32.5,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  1710,
+                  1408
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 13,
+                "t": 149.38,
+                "dist": 41.8,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  3024,
+                  1784
+                ],
+                "hits": 1,
+                "blocks": 0
+              },
+              {
+                "id": 14,
+                "t": 161.43,
+                "dist": 20.9,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  1,
+                  1
+                ],
+                "mid": [
+                  2701,
+                  2266
+                ],
+                "hits": 0,
+                "blocks": 0
+              },
+              {
+                "id": 15,
+                "t": 173.79,
+                "dist": 146.6,
+                "gapMs": 0,
+                "by": [
+                  0,
+                  1
+                ],
+                "bothDashed": true,
+                "dashDelta": [
+                  0,
+                  0
+                ],
+                "mid": [
+                  2617,
+                  1994
+                ],
+                "hits": 0,
+                "blocks": 0
+              }
+            ],
+            "history": [
+              {
+                "id": 1,
+                "t": 0.03,
+                "dist": 64,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 2,
+                "t": 12.08,
+                "dist": 136.6,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 3,
+                "t": 24.15,
+                "dist": 25.4,
+                "gap": 0,
+                "hits": 2,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 4,
+                "t": 36.2,
+                "dist": 18.5,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 5,
+                "t": 48.27,
+                "dist": 82.7,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 6,
+                "t": 60.47,
+                "dist": 148.2,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 7,
+                "t": 72.52,
+                "dist": 2.1,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 8,
+                "t": 84.58,
+                "dist": 7.9,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 9,
+                "t": 96.62,
+                "dist": 7.7,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 10,
+                "t": 111.5,
+                "dist": 149.4,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 11,
+                "t": 124.43,
+                "dist": 9.4,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 12,
+                "t": 137.32,
+                "dist": 32.5,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 13,
+                "t": 149.38,
+                "dist": 41.8,
+                "gap": 0,
+                "hits": 1,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 14,
+                "t": 161.43,
+                "dist": 20.9,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": 15,
+                "t": 173.79,
+                "dist": 146.6,
+                "gap": 0,
+                "hits": 0,
+                "blocks": 0,
+                "by": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "soloDashes": 9,
+            "soloDashNoChord": 9
+          },
+          "rescues": {
+            "count": 0,
+            "events": []
+          },
+          "panels": {
+            "maxFrames": 6,
+            "stuck": false,
+            "pendingAtEnd": 0,
+            "activeAtEnd": false
+          },
+          "stats": {
+            "frames": 6988,
+            "updates": 7010,
+            "renders": 15,
+            "forceEndErr": null,
+            "resultErr": null
+          },
+          "result": {
+            "win": false,
+            "players": 2,
+            "coop": true,
+            "score": 13730,
+            "kills": 1029,
+            "level": 7
+          },
+          "errors": [],
+          "fatal": "",
+          "wallSec": 8.06,
+          "p0": [],
+          "p1": [],
+          "verdict": "PASS",
+          "map": "lagoon",
+          "session": "S3",
+          "game": 2
+        }
+      ]
+    }
+  ],
+  "solo": {
+    "mode": "solo",
+    "seed": "scan0",
+    "ship": "sail",
+    "profile": "solo",
+    "seconds": 180,
+    "wallMs": 7123,
+    "ended": true,
+    "scene": "result",
+    "finished": true,
+    "time": 172.6,
+    "win": false,
+    "localPlayers": 1,
+    "players": [
+      {
+        "id": 0,
+        "hull": "sail",
+        "level": 9,
+        "kills": 671,
+        "hp": -0.0,
+        "maxHp": 116,
+        "wreck": false,
+        "damage": 13587,
+        "picks": 16,
+        "pickIds": [
+          "broadside",
+          "broadside",
+          "broadside",
+          "broadside",
+          "lightning",
+          "lightning",
+          "ballista",
+          "sail",
+          "evolve",
+          "lightning",
+          "lightning",
+          "sail",
+          "compass",
+          "evolveLightning",
+          "ballista",
+          "compass"
+        ],
+        "dashes": 22,
+        "skillCasts": 0,
+        "itemsPicked": 3,
+        "healItemsUsed": 0,
+        "distMoved": 21049,
+        "weapons": {
+          "broadside": 5,
+          "sail": 2,
+          "lightning": 4,
+          "lantern": 0,
+          "dolphin": 0,
+          "whirlpool": 0,
+          "charge": 0,
+          "frost": 0,
+          "tentacle": 0,
+          "mine": 0,
+          "beacon": 0,
+          "ballista": 2,
+          "whalesong": 0,
+          "compass": 2,
+          "ram": 0,
+          "net": 0,
+          "school": 0,
+          "tide": 0,
+          "keel": 0,
+          "loader": 0,
+          "draught": 0
+        }
+      }
+    ],
+    "chords": {
+      "total": 0,
+      "moments": [],
+      "history": [],
+      "soloDashes": 0,
+      "soloDashNoChord": 0
+    },
+    "rescues": {
+      "count": 0,
+      "events": []
+    },
+    "panels": {
+      "maxFrames": 7,
+      "stuck": false,
+      "pendingAtEnd": 0,
+      "activeAtEnd": false
+    },
+    "stats": {
+      "frames": 6357,
+      "updates": 6373,
+      "renders": 14,
+      "forceEndErr": null,
+      "resultErr": null
+    },
+    "result": {
+      "win": false,
+      "players": null,
+      "coop": false,
+      "score": 9293,
+      "kills": 671,
+      "level": 9
+    },
+    "errors": [],
+    "fatal": "",
+    "wallSec": 7.14,
+    "p0": [],
+    "p1": [],
+    "verdict": "PASS"
+  },
+  "summary": {
+    "sessions": 3,
+    "games": 6,
+    "pass": 5,
+    "p0": 1,
+    "p1": 0,
+    "chordsTotal": 74,
+    "chordFishHits": 44,
+    "chordProjectileBlocks": 4,
+    "rescues": 1,
+    "soloVerdict": "PASS",
+    "allPass": false
+  }
+}

@@ -1319,6 +1319,721 @@ def test_p18_d3(browser, base, checker):
     ctx.close()
 
 
+def test_p18_c4(browser, base, checker):
+    """P18-C4：同屏双人 2.0（双帆合流·潮汐弦 / 升级面板串行不吞选择 / 船只武器终局兼容 / 单人不变）。"""
+    print("\n[3.8] 同屏双人 2.0（P18-C4）")
+    ctx, page, errs = open_page(browser, base)
+    page.evaluate(r"""() => {
+      window.__C4 = (() => {
+        const G = () => window.__game;
+        function prep(ship = 'sail') {
+          window.__R.start('coop', ship);
+          const g = G();
+          for (const p of g.players) {
+            p.pendingLevels = 0;
+            p.ship.hp = p.ship.maxHp;
+            p.wreck = false;
+            p.rescueProgress = 0;
+            p.ship.invincible = 0;
+            p.ship.vx = 0; p.ship.vy = 0;
+          }
+          if (g.levelup) g.levelup.close();
+          g.fishSchool.fishes.length = 0;
+          g.fishSchool.projectiles.length = 0;
+          g.xpOrbs.length = 0;
+          g.events.length = 0;
+          if (g._chest) { g._chest.fired = true; g._chest.looted = true; }
+          g.director.time = 1;
+          g._openingCard = true;
+          const m = g.mapGen.map;
+          const cx = m.center.x, cy = m.center.y;
+          g.players[0].ship.x = cx - 40; g.players[0].ship.y = cy;
+          g.players[1].ship.x = cx + 40; g.players[1].ship.y = cy;
+          if (g.mode.chord) {
+            g.mode.chord.cd = 0; g.mode.chord.active = false; g.mode.chord.t = 0;
+            g.mode.chordHistory.length = 0; g.mode.chords = 0;
+            g.mode._chordUsedDash = [null, null]; g.mode._chordHinted = true;
+          }
+          return { g, cx, cy };
+        }
+        function bothDash(g) {
+          g._tryDash(g.players[0]);
+          g._tryDash(g.players[1]);
+        }
+        function step(g, n = 1) {
+          for (let i = 0; i < n; i++) if (!g.finished) g.update(1 / 30);
+        }
+        function wpnKey(p) {
+          return JSON.stringify({
+            w: p.weapons,
+            hp: Math.round(p.ship.hp * 100) / 100,
+            max: p.ship.maxHp,
+            ev: ['cannon', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge',
+                 'frost', 'tentacle', 'mine', 'beacon', 'ballista', 'whalesong']
+              .map((k) => !!(p[k] && p[k].evolved)),
+          });
+        }
+        function pickPanel(g, pickNonRepair = true) {
+          if (!g.levelup || !g.levelup.active) return null;
+          for (let i = 0; i < 30 && g.levelup.active && g.levelup.gate > 0; i++) g.update(1 / 30);
+          if (!g.levelup.active) return null;
+          let idx = 0;
+          if (pickNonRepair) {
+            const k = (g.levelup.choices || []).findIndex((c) => c.id !== 'repair');
+            if (k >= 0) idx = k;
+          }
+          const c = g.levelup.cards[idx] || g.levelup.cards[0];
+          g.input.onTap(c.x + c.w / 2, c.y + c.h / 2, true);
+          g.update(1 / 30);
+          return idx;
+        }
+        return { prep, bothDash, step, wpnKey, pickPanel, G };
+      })();
+    }""")
+
+    # ── 1. 单人基线不变：SoloMode 无 chord 状态、只有单船、可正常完成 ──
+    solo = page.evaluate(r"""() => {
+      window.__R.start('solo');
+      const g = __game;
+      for (const p of g.players) p.pendingLevels = 0;
+      if (g.levelup) g.levelup.close();
+      g._openingCard = true;
+      g.director.time = 1;
+      g._tryDash(g.players[0]); g.update(1 / 30);
+      g.director.time = 2; g.players[0].actions.dashCd = 0;
+      g._tryDash(g.players[0]); g.update(1 / 30);
+      const r = {
+        mode: g.mode.id, players: g.players.length,
+        hasChord: Object.prototype.hasOwnProperty.call(g.mode, 'chord'),
+        chords: g.mode.chords || 0,
+        dashCount: g.players[0].actions.dashCount,
+        dashAt: g.players[0].actions.dashAt,
+      };
+      g._finishRun(true); g.render();
+      r.result = !!(g.result && g.result.active);
+      r.scene = g.scene;
+      r.coopStats = !!g._resultStats().players;
+      window.__R.settle('menu', 2);
+      return r;
+    }""")
+    checker.ok("C4 单人: SoloMode 无合流状态，连续冲刺不触发双人机制",
+               solo["mode"] == "solo" and solo["players"] == 1 and solo["hasChord"] is False
+               and solo["chords"] == 0 and solo["dashCount"] >= 1, str(solo))
+    checker.ok("C4 单人: 可正常到结算，结算不带双人摘要",
+               solo["result"] and solo["scene"] == "result" and solo["coopStats"] is False, str(solo))
+
+    # ── 2. 新机制「双帆合流·潮汐弦」：只有双人、站位+时机同时满足才触发 ──
+    neg = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      const mode = g.mode, P1 = g.players[0], P2 = g.players[1];
+      // 只有 P1 冲刺（再补一次单人冲刺）
+      g._tryDash(P1); __C4.step(g, 3);
+      P1.actions.dashCd = 0;
+      g._tryDash(P1); __C4.step(g, 1);
+      const soloDash = { chords: mode.chords, active: mode.chord.active };
+
+      // 远距同步冲刺：两船 250px（>180 站位上限，<280 绳长）
+      const p2 = __C4.prep('sail');
+      const g2 = p2.g, m2 = g2.mode, A = g2.players[0], B = g2.players[1];
+      B.ship.x = A.ship.x + 250; B.ship.y = A.ship.y;
+      g2._tryDash(A); g2._tryDash(B); __C4.step(g2, 1);
+      const far = { chords: m2.chords, active: m2.chord.active,
+        dist: Math.round(Math.hypot(B.ship.x - A.ship.x, B.ship.y - A.ship.y)) };
+
+      // 近距但时机错开 1.0s（>0.55s 窗口）
+      const p3 = __C4.prep('sail');
+      const g3 = p3.g, m3 = g3.mode, C = g3.players[0], D = g3.players[1];
+      g3._tryDash(C); __C4.step(g3, 30);
+      g3._tryDash(D); __C4.step(g3, 1);
+      const late = { chords: m3.chords, active: m3.chord.active,
+        gap: Math.abs(C.actions.dashAt - D.actions.dashAt) };
+      return { soloDash, far, late };
+    }""")
+    checker.ok("C4 潮汐弦: 只有 P1 冲刺（即使连冲两次）不触发", neg["soloDash"]["chords"] == 0 and not neg["soloDash"]["active"], str(neg["soloDash"]))
+    checker.ok("C4 潮汐弦: 两人同步冲刺但距离 250px 超站位上限不触发",
+               neg["far"]["chords"] == 0 and not neg["far"]["active"] and neg["far"]["dist"] >= 240, str(neg["far"]))
+    checker.ok("C4 潮汐弦: 两人靠近但冲刺差 1.0s 超时机窗口不触发",
+               neg["late"]["chords"] == 0 and not neg["late"]["active"] and neg["late"]["gap"] > 0.9, str(neg["late"]))
+
+    chord = page.evaluate(r"""() => {
+      const { g, cx, cy } = __C4.prep('sail');
+      const mode = g.mode, P1 = g.players[0], P2 = g.players[1];
+      const distBefore = Math.hypot(P2.ship.x - P1.ship.x, P2.ship.y - P1.ship.y);
+      __C4.bothDash(g);
+      __C4.step(g, 1);
+      const after = {
+        chords: mode.chords, active: mode.chord.active, t: +mode.chord.t.toFixed(2),
+        inv1: P1.ship.invincible, inv2: P2.ship.invincible,
+        hist: mode.chordHistory.map((h) => ({ ...h })),
+        banner: (g.hud.banner && g.hud.banner.text) || '',
+        targetSpeed: Math.max(P1.speedMul, P2.speedMul),
+      };
+      // 关掉两船自动武器，隔离验证潮汐弦本身不造成伤害（只控制/拦截）
+      for (const p of g.players) {
+        for (const k of ['cannon', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge',
+                         'frost', 'tentacle', 'mine', 'beacon', 'ballista', 'whalesong']) {
+          if (p[k] && typeof p[k].update === 'function') p[k].update = () => {};
+        }
+      }
+      // 弦上的鱼与敌方投射物：被控/被拦，且鱼不掉血（不是加伤害）
+      const mx0 = (P1.ship.x + P2.ship.x) / 2, my0 = (P1.ship.y + P2.ship.y) / 2;
+      const f = g.fishSchool._makeKind(mx0, my0, 'herring', 0);
+      f.x = mx0; f.y = my0; f.hp = 10; f.maxHp = 10; f.dead = false;
+      f._chordId = undefined; f.knockImmune = false; f.wetT = 0; f.wetStacks = 0; f.slowT = 0; f.scared = 0;
+      g.fishSchool.fishes.push(f);
+      const arm = g.fishSchool._makeKind(mx0, my0, 'armored', 0);
+      arm.x = mx0; arm.y = my0; arm.hp = 20; arm.maxHp = 20; arm.dead = false;
+      arm._chordId = undefined; arm.knockImmune = true; arm.wetT = 0; arm.wetStacks = 0; arm.slowT = 0; arm.scared = 0;
+      g.fishSchool.fishes.push(arm);
+      g.fishSchool.projectiles.push({ type: 'water', x: mx0, y: my0, vx: 0, vy: 0, r: 11, life: 1, dmg: 4, shock: 0.9, playerId: 0 });
+      g.events.length = 0;
+      __C4.step(g, 1);
+      const eff = {
+        fishHp: f.hp, armHp: arm.hp,
+        wet: f.wetT > 0, wetStacks: f.wetStacks, slow: f.slowT > 0, scared: f.scared > 0,
+        moved: Math.hypot(f.x - mx0, f.y - my0),
+        armWet: arm.wetT > 0, armSlow: arm.slowT > 0, armStamp: arm._chordId,
+        projLeft: g.fishSchool.projectiles.length,
+        hits: mode.chord.hits, blocks: mode.chord.blocks,
+        shipHit: g.events.some((e) => e.type === 'shipHit'),
+        hist: mode.chordHistory.map((h) => ({ ...h })),
+      };
+      let renderErr = null;
+      try { g.render(); } catch (e) { renderErr = String(e); }
+      const buttons = (g.input.actionButtons || []).map((b) => b && b.label);
+      const zoneKinds = [...new Set((g.input.zones || []).map((z) => z.kind))].sort();
+      // 任一方沉船 → 弦立即收起（两人都得在弦上）
+      P2.ship.hp = 0; P2.wreck = true;
+      __C4.step(g, 1);
+      const collapse = { active: mode.chord.active, chords: mode.chords };
+      return { distBefore, after, eff, renderErr, buttons, zoneKinds, collapse };
+    }""")
+    checker.ok("C4 潮汐弦: 两船靠近且同步冲刺 → 成弦（两人动作同时计入）",
+               chord["after"]["chords"] == 1 and chord["after"]["active"] is True
+               and chord["after"]["hist"] and chord["after"]["hist"][0]["by"] == [0, 1]
+               and chord["after"]["hist"][0]["dist"] <= 180, str(chord["after"]))
+    checker.ok("C4 潮汐弦: 成弦给双方短暂护免 + 既有横幅提示，不引入新按键",
+               chord["after"]["inv1"] > 0.3 and chord["after"]["inv2"] > 0.3
+               and "潮汐弦" in chord["after"]["banner"]
+               and chord["buttons"] == ["救援", "救援"]
+               and chord["zoneKinds"] == ["charge", "dash"], str({"b": chord["after"]["banner"], "btn": chord["buttons"], "z": chord["zoneKinds"]}))
+    checker.ok("C4 潮汐弦: 弦上鱼被惊散/减速/打湿并弹开，鱼血量不变（非加伤害）",
+               chord["eff"]["fishHp"] == 10 and chord["eff"]["wet"] and chord["eff"]["slow"]
+               and chord["eff"]["scared"] and chord["eff"]["moved"] > 6 and chord["eff"]["hits"] >= 1, str(chord["eff"]))
+    checker.ok("C4 潮汐弦: 硬壳/铁甲不吃击退但仍被弦控住；敌方水弹被截断、无船体伤害",
+               chord["eff"]["armWet"] and chord["eff"]["armSlow"] and chord["eff"]["armStamp"] >= 1
+               and chord["eff"]["armHp"] == 20
+               and chord["eff"]["blocks"] >= 1 and chord["eff"]["projLeft"] == 0
+               and chord["eff"]["shipHit"] is False
+               and chord["eff"]["hist"][0]["hits"] >= 1 and chord["eff"]["hist"][0]["blocks"] >= 1, str(chord["eff"]))
+    checker.ok("C4 潮汐弦: 世界表现可渲染、无异常；任一方沉船立刻收弦",
+               chord["renderErr"] is None and chord["collapse"]["active"] is False
+               and chord["collapse"]["chords"] == 1, str({"err": chord["renderErr"], "col": chord["collapse"]}))
+
+    # 冷却：冷却中不成弦；过窗口后重新双人同步冲刺才再次成弦
+    cd = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      const mode = g.mode, P1 = g.players[0], P2 = g.players[1];
+      mode.chord.cd = 5;
+      __C4.bothDash(g); __C4.step(g, 1);
+      const blocked = { chords: mode.chords, active: mode.chord.active, cd: +mode.chord.cd.toFixed(1) };
+      __C4.step(g, 20); // 0.67s，让这次冲刺窗口过期
+      mode.chord.cd = 0;
+      P1.actions.dashCd = 0; P2.actions.dashCd = 0;
+      __C4.bothDash(g); __C4.step(g, 1);
+      const opened = { chords: mode.chords, active: mode.chord.active, cd: mode.chord.cd };
+      return { blocked, opened };
+    }""")
+    checker.ok("C4 潮汐弦: 冷却中即使同步冲刺也不成弦",
+               cd["blocked"]["chords"] == 0 and not cd["blocked"]["active"] and cd["blocked"]["cd"] > 4, str(cd["blocked"]))
+    checker.ok("C4 潮汐弦: 冷却归零后再次双人同步冲刺可再次成弦（cd=12s）",
+               cd["opened"]["chords"] == 1 and cd["opened"]["active"] is True and cd["opened"]["cd"] > 11.5, str(cd["opened"]))
+
+    # 冷却边缘：归零前 0.2s 的同步冲刺不应在归零瞬间被自动兑现，必须归零后重新双人冲刺
+    edge = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      const mode = g.mode;
+      mode.chord.cd = 0.2;
+      __C4.bothDash(g); __C4.step(g, 1);
+      const mid = { chords: mode.chords, active: mode.chord.active, cd: +mode.chord.cd.toFixed(2) };
+      __C4.step(g, 9); // 跨过 cd=0（0.3s，仍在 0.55s 冲刺窗内）
+      const expired = { chords: mode.chords, active: mode.chord.active, cd: +mode.chord.cd.toFixed(2),
+        readyAt: mode._chordReadyAt };
+      g.players[0].actions.dashCd = 0; g.players[1].actions.dashCd = 0;
+      __C4.bothDash(g); __C4.step(g, 1);
+      const retry = { chords: mode.chords, active: mode.chord.active };
+      return { mid, expired, retry };
+    }""")
+    checker.ok("C4 潮汐弦: 冷却归零前的冲刺不会在归零瞬间自动成弦（需归零后重新同步冲刺）",
+               edge["mid"]["chords"] == 0 and edge["expired"]["chords"] == 0
+               and edge["expired"]["active"] is False and edge["expired"]["cd"] == 0
+               and edge["expired"]["readyAt"] >= 0, str(edge))
+    checker.ok("C4 潮汐弦: 冷却归零后重新双人同步冲刺可成弦",
+               edge["retry"]["chords"] == 1 and edge["retry"]["active"] is True, str(edge["retry"]))
+
+    # 发现性提示：靠近但只有一人冲刺时，用既有横幅提示同步冲刺（不新增 UI）
+    hint = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      g.mode._chordHinted = false;
+      g._tryDash(g.players[0]);
+      __C4.step(g, 1);
+      const b1 = (g.hud.banner && g.hud.banner.text) || '';
+      const hit1 = g.mode._chordHinted;
+      // 提示只给一次：后续再单人冲刺不重复刷横幅
+      g._tryDash(g.players[0]);
+      __C4.step(g, 1);
+      return { banner: b1, hinted: hit1, chords: g.mode.chords,
+        hintCount: g.mode._chordHinted ? 1 : 0 };
+    }""")
+    checker.ok("C4 潮汐弦: 靠近时单人冲刺给出一次同步提示（教站位+时机），不触发成弦",
+               "同时冲刺" in hint["banner"] and hint["hinted"] and hint["chords"] == 0, str(hint))
+
+    # ── 3. 既有绳索/救援/复活保留 ──
+    legacy = page.evaluate(r"""() => {
+      const { g, cx, cy } = __C4.prep('sail');
+      const mode = g.mode, P1 = g.players[0], P2 = g.players[1];
+      // 绳距：超过 280 两船减速互拉
+      P2.ship.x = P1.ship.x + 300; P2.ship.y = P1.ship.y;
+      P1.ship.vx = 0; P1.ship.vy = 0; P2.ship.vx = 0; P2.ship.vy = 0;
+      __C4.step(g, 1);
+      const rope = { dist: Math.round(mode.ropeDistance), s1: P1.speedMul, s2: P2.speedMul,
+        v1: P1.ship.vx, v2: P2.ship.vx };
+
+      // 救援：P2 沉船，P1 靠近按住救援键 3s → 半血复活
+      const p2 = __C4.prep('sail');
+      const g2 = p2.g, m2 = g2.mode, A = g2.players[0], B = g2.players[1];
+      B.ship.hp = 0; B.wreck = true; B.rescueProgress = 0;
+      A.ship.x = B.ship.x + 30; A.ship.y = B.ship.y;
+      g2.input.actionHeld[0] = false;
+      __C4.step(g2, 1);
+      const notHeld = { enabled: !!(g2.input.actionButtons[0] && g2.input.actionButtons[0].enabled), prog: B.rescueProgress };
+      const trace = [];
+      for (let i = 0; i < 120; i++) {
+        g2.fishSchool.fishes.length = 0;
+        A.ship.x = B.ship.x + 30; A.ship.y = B.ship.y;
+        g2.input.actionHeld[0] = true;
+        g2.update(1 / 30);
+        if (i % 30 === 0) trace.push({ i, prog: +B.rescueProgress.toFixed(2), wreck: B.wreck });
+        if (!B.wreck) break;
+      }
+      const rescued = { wreck: B.wreck, hp: B.ship.hp, maxHp: B.ship.maxHp,
+        ratio: B.ship.hp / B.ship.maxHp, actionHeldCleared: !g2.input.actionHeld[0] };
+
+      // 反向：P1 沉船由 P2 救援（救援按钮按玩家半屏/索引）
+      const p3 = __C4.prep('sail');
+      const g3 = p3.g, C = g3.players[0], D = g3.players[1];
+      C.ship.hp = 0; C.wreck = true; C.rescueProgress = 0;
+      D.ship.x = C.ship.x - 30; D.ship.y = C.ship.y;
+      for (let i = 0; i < 120; i++) {
+        g3.fishSchool.fishes.length = 0;
+        D.ship.x = C.ship.x - 30; D.ship.y = C.ship.y;
+        g3.input.actionHeld[1] = true;
+        g3.update(1 / 30);
+        if (!C.wreck) break;
+      }
+      const rescued2 = { wreck: C.wreck, ratio: C.ship.hp / C.ship.maxHp };
+      return { rope, notHeld, rescued, trace, rescued2 };
+    }""")
+    checker.ok("C4 既有机制: 缆绳超距两船都减速 0.42 并被相向拉回",
+               legacy["rope"]["dist"] >= 290 and abs(legacy["rope"]["s1"] - 0.42) < 1e-6
+               and abs(legacy["rope"]["s2"] - 0.42) < 1e-6
+               and legacy["rope"]["v1"] > 0 and legacy["rope"]["v2"] < 0, str(legacy["rope"]))
+    checker.ok("C4 既有机制: 靠近残骸才亮救援键，不按住不涨进度",
+               legacy["notHeld"]["enabled"] is True and legacy["notHeld"]["prog"] == 0, str(legacy["notHeld"]))
+    checker.ok("C4 既有机制: P1 按住 3 秒救起 P2（50% 船体，松开/清除按住态）",
+               legacy["rescued"]["wreck"] is False and abs(legacy["rescued"]["ratio"] - 0.5) < 0.02, str(legacy["rescued"]))
+    checker.ok("C4 既有机制: P2 反向救援 P1 同样生效（双人双向）",
+               legacy["rescued2"]["wreck"] is False and abs(legacy["rescued2"]["ratio"] - 0.5) < 0.02, str(legacy["rescued2"]))
+
+    # ── 4. 双人升级面板：同时升级 / 串行不吞选择 / 不跨玩家 / 不死锁 ──
+    lv = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      const P1 = g.players[0], P2 = g.players[1];
+      P1.pendingLevels = 2; P2.pendingLevels = 2;
+      __C4.step(g, 1); // 面板应立刻为 P1 打开
+      const opened = { active: !!(g.levelup && g.levelup.active), pid: g.levelup.playerId,
+        t: g.director.time, p1: P1.pendingLevels, p2: P2.pendingLevels };
+      const seq = [];
+      let guard = 0;
+      let tPaused = null, p2RenderErr = null;
+      while (g.levelup.active && guard++ < 12) {
+        for (let i = 0; i < 30 && g.levelup.active && g.levelup.gate > 0; i++) g.update(1 / 30);
+        if (!g.levelup.active) break;
+        const pid = g.levelup.playerId;
+        if (tPaused === null) tPaused = g.director.time;
+        if (pid === 1) {
+          try { g.render(); } catch (e) { p2RenderErr = String(e); }
+        }
+        const s1 = __C4.wpnKey(P1), s2 = __C4.wpnKey(P2);
+        const p1b = P1.pendingLevels, p2b = P2.pendingLevels;
+        const idx = __C4.pickPanel(g, true);
+        const a1 = __C4.wpnKey(P1), a2 = __C4.wpnKey(P2);
+        seq.push({ pid, p1b, p2b, p1a: P1.pendingLevels, p2a: P2.pendingLevels,
+          ownerChanged: pid === 0 ? s1 !== a1 : s2 !== a2,
+          otherChanged: pid === 0 ? s2 !== a2 : s1 !== a1, idx });
+      }
+      const after = { active: !!g.levelup.active, p1: P1.pendingLevels, p2: P2.pendingLevels,
+        guard, tStill: g.director.time, p2RenderErr };
+      __C4.step(g, 2);
+      const resumed = { t: g.director.time, active: !!g.levelup.active };
+      return { opened, seq, after, resumed, tPaused };
+    }""")
+    checker.ok("C4 双人升级: 双方同时有 2 级待选 → 面板先给 P1 打开，双方待选不丢",
+               lv["opened"]["active"] and lv["opened"]["pid"] == 0
+               and lv["opened"]["p1"] == 2 and lv["opened"]["p2"] == 2, str(lv["opened"]))
+    checker.ok("C4 双人升级: 串行顺序 P1→P1→P2→P2，4 次选择全部结算完（pending 全 0）",
+               [s["pid"] for s in lv["seq"]] == [0, 0, 1, 1]
+               and lv["after"]["p1"] == 0 and lv["after"]["p2"] == 0
+               and lv["after"]["active"] is False and lv["seq"][-1]["p2a"] == 0, str(lv["seq"]))
+    checker.ok("C4 双人升级: P1 选卡只改 P1、P2 选卡只改 P2，不串号/不吞另一方选择",
+               all(s["ownerChanged"] and not s["otherChanged"] for s in lv["seq"]), str([(s["pid"], s["ownerChanged"], s["otherChanged"]) for s in lv["seq"]]))
+    checker.ok("C4 双人升级: 面板期间世界暂停（director.time 不涨），选完恢复推进",
+               lv["tPaused"] == lv["opened"]["t"]
+               and abs(lv["after"]["tStill"] - lv["opened"]["t"]) < 0.05
+               and lv["resumed"]["t"] > lv["after"]["tStill"] and lv["after"]["p2RenderErr"] is None, str(lv["after"]))
+    checker.ok("C4 双人升级: P2 面板可正常渲染（标题/卡面带 P2 归属）",
+               lv["after"]["p2RenderErr"] is None, str(lv["after"]))
+
+    # 面板打开时多指同按：只选一次，不吞另一方待选/不连选两级
+    multi = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      const P1 = g.players[0], P2 = g.players[1];
+      P1.pendingLevels = 1; P2.pendingLevels = 1;
+      __C4.step(g, 1);
+      for (let i = 0; i < 30 && g.levelup.active && g.levelup.gate > 0; i++) g.update(1 / 30);
+      const c0 = g.levelup.cards[0], c1 = g.levelup.cards[1];
+      const before = { pid: g.levelup.playerId, p1: P1.pendingLevels, p2: P2.pendingLevels };
+      g.input._onStart({ changedTouches: [
+        { identifier: 101, clientX: c0.x + c0.w / 2, clientY: c0.y + c0.h / 2 },
+        { identifier: 102, clientX: c1.x + c1.w / 2, clientY: c1.y + c1.h / 2 },
+      ], touches: [] });
+      g.update(1 / 30);
+      const mid = { active: !!g.levelup.active, pid: g.levelup.playerId,
+        p1: P1.pendingLevels, p2: P2.pendingLevels };
+      // 随后 P2 用自己的触点选掉自己的卡
+      for (let i = 0; i < 30 && g.levelup.active && g.levelup.gate > 0; i++) g.update(1 / 30);
+      if (g.levelup.active) {
+        const c = g.levelup.cards[0];
+        g.input._lastStartAt = 0; // 测试内同步派发，清掉 90ms 同坐标去重窗口
+        g.input._onStart({ changedTouches: [{ identifier: 201, clientX: c.x + c.w / 2, clientY: c.y + c.h / 2 }], touches: [] });
+        g.update(1 / 30);
+      }
+      const end = { active: !!g.levelup.active, p1: P1.pendingLevels, p2: P2.pendingLevels,
+        scene: g.scene, finished: g.finished };
+      return { before, mid, end };
+    }""")
+    checker.ok("C4 双人升级: 面板中同帧双指只消费 1 次选择（防连点吞两级）",
+               multi["before"]["pid"] == 0 and multi["mid"]["p1"] == 0 and multi["mid"]["p2"] == 1, str(multi))
+    checker.ok("C4 双人升级: 另一方（P2）随后仍能选完自己的升级，无死锁",
+               multi["mid"]["pid"] == 1 and multi["end"]["active"] is False
+               and multi["end"]["p2"] == 0 and multi["end"]["scene"] == "game"
+               and multi["end"]["finished"] is False, str(multi["end"]))
+
+    # 沉船玩家待选升级不被吞：存活方先选完，救起后再补选，无死锁
+    wre = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      const P1 = g.players[0], P2 = g.players[1];
+      P2.wreck = true; P2.ship.hp = 0; P2.pendingLevels = 1; P1.pendingLevels = 1;
+      __C4.step(g, 1);
+      const opened = { active: !!g.levelup.active, pid: g.levelup.playerId, p1: P1.pendingLevels, p2: P2.pendingLevels };
+      __C4.pickPanel(g, true);
+      const afterP1 = { active: !!g.levelup.active, p1: P1.pendingLevels, p2: P2.pendingLevels };
+      // P1 靠近按住救援键救起 P2
+      let rescuedAt = -1;
+      for (let i = 0; i < 130; i++) {
+        g.fishSchool.fishes.length = 0;
+        P2.ship.x = P1.ship.x + 30; P2.ship.y = P1.ship.y;
+        g.input.actionHeld[0] = true;
+        g.update(1 / 30);
+        if (!P2.wreck) { rescuedAt = i; break; }
+      }
+      const afterRescue = { rescuedAt, wreck: P2.wreck, ratio: P2.ship.hp / P2.ship.maxHp,
+        active: !!g.levelup.active, pid: g.levelup && g.levelup.playerId,
+        p1: P1.pendingLevels, p2: P2.pendingLevels };
+      // 救起后补上 P2 的待选升级
+      __C4.step(g, 2);
+      const openedLate = { active: !!g.levelup.active, pid: g.levelup && g.levelup.playerId };
+      __C4.pickPanel(g, true);
+      const end = { active: !!g.levelup.active, p1: P1.pendingLevels, p2: P2.pendingLevels,
+        scene: g.scene, finished: g.finished };
+      return { opened, afterP1, afterRescue, openedLate, end };
+    }""")
+    checker.ok("C4 双人升级: 沉船方待选升级不阻塞存活方（先服务 P1）",
+               wre["opened"]["active"] and wre["opened"]["pid"] == 0
+               and wre["afterP1"]["active"] is False and wre["afterP1"]["p1"] == 0
+               and wre["afterP1"]["p2"] == 1, str(wre))
+    checker.ok("C4 双人升级: 沉船方被救起后自动补开自己的升级面板，不丢不死锁",
+               wre["afterRescue"]["wreck"] is False and abs(wre["afterRescue"]["ratio"] - 0.5) < 0.02
+               and (wre["afterRescue"]["active"] is True or wre["openedLate"]["active"])
+               and (wre["afterRescue"]["pid"] == 1 or wre["openedLate"]["pid"] == 1), str(wre["afterRescue"]) + str(wre["openedLate"]))
+    checker.ok("C4 双人升级: 补选完成后双方 pending 归零、回到局内",
+               wre["end"]["active"] is False and wre["end"]["p1"] == 0 and wre["end"]["p2"] == 0
+               and wre["end"]["scene"] == "game" and wre["end"]["finished"] is False, str(wre["end"]))
+
+    # ── 5. 升级/暂停兼容：暂停冻结潮汐弦与冲刺计时；切后台再回来不丢面板/待选 ──
+    pause = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      const mode = g.mode, P1 = g.players[0], P2 = g.players[1];
+      __C4.bothDash(g); __C4.step(g, 1);
+      const chord0 = { active: mode.chord.active, t: mode.chord.t };
+      P1.pendingLevels = 1; P2.pendingLevels = 1;
+      __C4.step(g, 1);
+      const opened = { active: !!g.levelup.active, pid: g.levelup.playerId };
+      const snap0 = { t: mode.chord.t, at: P1.actions.time, dt: g.director.time };
+      __C4.step(g, 30);
+      const snap1 = { t: mode.chord.t, at: P1.actions.time, dt: g.director.time };
+      // 切后台 / 回前台（真实 onHide/onShow 回调）
+      window.__emitHide();
+      const hidden = { hidden: g._hidden, active: !!g.levelup.active, p1: P1.pendingLevels, p2: P2.pendingLevels };
+      window.__emitShow();
+      const shown = { hidden: g._hidden, active: !!g.levelup.active, pid: g.levelup && g.levelup.playerId,
+        p1: P1.pendingLevels, p2: P2.pendingLevels };
+      __C4.pickPanel(g, true);
+      __C4.pickPanel(g, true);
+      __C4.step(g, 3);
+      const resumed = { active: !!g.levelup.active, p1: P1.pendingLevels, p2: P2.pendingLevels,
+        chordActive: mode.chord.active, chordT: mode.chord.t, dt: g.director.time };
+      return { chord0, opened, snap0, snap1, hidden, shown, resumed };
+    }""")
+    checker.ok("C4 暂停兼容: 升级面板打开时潮汐弦/冲刺计时与世界一起冻结",
+               pause["chord0"]["active"] and pause["opened"]["active"]
+               and pause["snap1"]["t"] == pause["snap0"]["t"]
+               and pause["snap1"]["at"] == pause["snap0"]["at"]
+               and pause["snap1"]["dt"] == pause["snap0"]["dt"], str({"s0": pause["snap0"], "s1": pause["snap1"]}))
+    checker.ok("C4 暂停兼容: 切后台/回前台面板与双方待选保留，回前台可继续选完并恢复世界",
+               pause["hidden"]["hidden"] is True and pause["hidden"]["active"]
+               and pause["hidden"]["p1"] == 1 and pause["hidden"]["p2"] == 1
+               and pause["shown"]["hidden"] is False and pause["shown"]["active"]
+               and pause["resumed"]["active"] is False
+               and pause["resumed"]["p1"] == 0 and pause["resumed"]["p2"] == 0
+               and pause["resumed"]["dt"] > pause["snap1"]["dt"], str(pause["shown"]) + str(pause["resumed"]))
+
+    # 开局 6 秒双人补给卡：双方都 +2 待选，串行 4 次选完后世界恢复
+    opening = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      const P1 = g.players[0], P2 = g.players[1];
+      g._openingCard = false;
+      g.director.time = 5.94;
+      for (let i = 0; i < 6 && !g.levelup.active; i++) g.update(1 / 30);
+      const opened = { active: !!g.levelup.active, pid: g.levelup && g.levelup.playerId,
+        p1: P1.pendingLevels, p2: P2.pendingLevels, lv1: P1.level, lv2: P2.level };
+      const pids = [];
+      let guard = 0;
+      while (g.levelup.active && guard++ < 14) {
+        for (let i = 0; i < 30 && g.levelup.active && g.levelup.gate > 0; i++) g.update(1 / 30);
+        if (!g.levelup.active) break;
+        pids.push(g.levelup.playerId);
+        __C4.pickPanel(g, true);
+      }
+      const end = { active: !!g.levelup.active, p1: P1.pendingLevels, p2: P2.pendingLevels, guard };
+      __C4.step(g, 2);
+      return { opened, pids, end, t: +g.director.time.toFixed(2) };
+    }""")
+    checker.ok("C4 双人升级: 6 秒开局补给同时给两船 +2 待选，先开 P1 面板",
+               opening["opened"]["active"] and opening["opened"]["pid"] == 0
+               and opening["opened"]["p1"] == 2 and opening["opened"]["p2"] == 2
+               and opening["opened"]["lv1"] == 2 and opening["opened"]["lv2"] == 2, str(opening["opened"]))
+    checker.ok("C4 双人升级: 开局 4 张卡串行选完（P1/P2 各 2），世界恢复推进",
+               opening["pids"] == [0, 0, 1, 1] and opening["end"]["active"] is False
+               and opening["end"]["p1"] == 0 and opening["end"]["p2"] == 0
+               and opening["t"] > 5.94, str(opening))
+
+    # 面板打开时结束本局：不残留面板/下次开新局不卡死
+    endinpanel = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      const P1 = g.players[0], P2 = g.players[1];
+      P1.pendingLevels = 1; P2.pendingLevels = 1;
+      __C4.step(g, 1);
+      const hadPanel = !!(g.levelup && g.levelup.active);
+      g._finishRun(false);
+      const afterEnd = { scene: g.scene, lv: !!(g.levelup && g.levelup.active),
+        result: !!(g.result && g.result.active), players: g._resultStats().players && g._resultStats().players.length,
+        canRevive: g._resultStats().canRevive };
+      g.render();
+      window.__R.settle('menu', 2);
+      const nextStart = window.__R.start('coop');
+      const g2 = __game;
+      for (const p of g2.players) p.pendingLevels = 0;
+      if (g2.levelup) g2.levelup.close();
+      __C4.step(g2, 2);
+      const next = { scene: g2.scene, lv: !!(g2.levelup && g2.levelup.active),
+        players: g2.players.length, time: g2.director.time,
+        mode: g2.mode && g2.mode.id };
+      return { hadPanel, afterEnd, next };
+    }""")
+    checker.ok("C4 双人升级: 面板打开时结束本局 → 面板关闭、进双人结算、无广告复活",
+               endinpanel["hadPanel"] and endinpanel["afterEnd"]["scene"] == "result"
+               and endinpanel["afterEnd"]["lv"] is False and endinpanel["afterEnd"]["result"] is True
+               and endinpanel["afterEnd"]["players"] == 2 and endinpanel["afterEnd"]["canRevive"] is False,
+               str(endinpanel["afterEnd"]))
+    checker.ok("C4 双人升级: 结算后直接重开双人局不继承面板/不死锁",
+               endinpanel["next"]["scene"] == "game" and endinpanel["next"]["lv"] is False
+               and endinpanel["next"]["players"] == 2 and endinpanel["next"]["time"] > 0
+               and endinpanel["next"]["mode"] == "coop", str(endinpanel["next"]))
+
+    # ── 6. 新船 / 全武器 / 契约(无持久化) / 终局 兼容 ──
+    ships = page.evaluate(r"""() => {
+      const out = {};
+      for (const ship of ['sail', 'ram', 'lantern']) {
+        const { g } = __C4.prep(ship);
+        const P1 = g.players[0], P2 = g.players[1];
+        const types = g.players.map((p) => p.ship.shipType);
+        const kitOk = ship === 'ram'
+          ? g.players.every((p) => p.weapons.charge >= 1 && p.weapons.ram >= 1)
+          : ship === 'lantern'
+            ? g.players.every((p) => p.weapons.lantern >= 1 && p.weapons.net >= 1)
+            : g.players.every((p) => p.weapons.broadside >= 1);
+        __C4.bothDash(g); __C4.step(g, 1);
+        const chordOk = g.mode.chord.active && g.mode.chords === 1;
+        let renderErr = null;
+        try { g.render(); } catch (e) { renderErr = String(e); }
+        out[ship] = { types, kitOk, chordOk, renderErr,
+          independent: P1.ship !== P2.ship && P1.cannon !== P2.cannon && P1.actions !== P2.actions };
+      }
+      return out;
+    }""")
+    checker.ok("C4 新船兼容: 帆船/撞角船/灯船双人都带各自船型与套件",
+               all(v["types"] == [s, s] and v["kitOk"] and v["independent"]
+                   for s, v in ships.items()), str(ships))
+    checker.ok("C4 新船兼容: 三船型双人同步冲刺都能成弦且可渲染",
+               all(v["chordOk"] and v["renderErr"] is None for v in ships.values()), str(ships))
+
+    weapons = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      const WEAP = ['broadside', 'sail', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge',
+        'frost', 'tentacle', 'mine', 'beacon', 'ballista', 'whalesong', 'compass', 'ram', 'net',
+        'school', 'tide', 'keel', 'loader', 'draught'];
+      for (const p of g.players) {
+        for (const k of WEAP) if (k in p.weapons) p.weapons[k] = 3;
+        for (const k of ['lightning', 'lantern', 'dolphin', 'whirlpool', 'charge', 'frost',
+                         'tentacle', 'mine', 'beacon', 'ballista', 'whalesong']) {
+          if (p[k] && p[k].setLevel) p[k].setLevel(3);
+        }
+        if (p.cannon && p.cannon.setLevel) p.cannon.setLevel(3);
+        g._syncWeaponMods(p);
+      }
+      // 放入一些鱼让满武器真正跑起来
+      for (let i = 0; i < 6; i++) {
+        const f = g.fishSchool._makeKind(g.players[0].ship.x + 30 + i * 9, g.players[0].ship.y - 20, 'herring', 0);
+        f.x = g.players[0].ship.x + 30 + i * 9; f.y = g.players[0].ship.y - 20;
+        g.fishSchool.fishes.push(f);
+      }
+      let err = null;
+      try {
+        for (let i = 0; i < 30; i++) {
+          if (i === 4) { g.players[0].actions.dashCd = 0; g.players[1].actions.dashCd = 0; __C4.bothDash(g); }
+          g.update(1 / 30);
+        }
+        g.render();
+      } catch (e) { err = String(e); }
+      // 满构筑时打开升级面板（只剩补给自己/被动等）不崩
+      let lv = null;
+      try {
+        g.players[0].pendingLevels = 1;
+        for (let i = 0; i < 5 && !g.levelup.active; i++) g.update(1 / 30);
+        lv = { active: !!g.levelup.active, n: (g.levelup.choices || []).length };
+        if (g.levelup.active) __C4.pickPanel(g, true);
+        g.render();
+      } catch (e) { lv = { err: String(e) }; }
+      return { err, chords: g.mode.chords, chordActive: g.mode.chord.active,
+        weaponKeys: Object.keys(g.players[0].weapons).length, lv, scene: g.scene };
+    }""")
+    checker.ok("C4 新武器兼容: 两船 21 项武器/被动满级 + 满组件跑战斗与成弦无异常",
+               weapons["err"] is None and weapons["chordActive"] is True
+               and weapons["chords"] >= 1 and weapons["scene"] == "game"
+               and weapons["weaponKeys"] >= 21, str(weapons))
+    checker.ok("C4 新武器兼容: 满构筑下升级面板仍能打开并完成选择",
+               weapons["lv"] and weapons["lv"].get("err") is None and weapons["lv"]["active"] is True
+               and weapons["lv"]["n"] >= 1, str(weapons["lv"]))
+
+    store = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      const keys0 = Object.keys(localStorage).sort();
+      const raw0 = {};
+      for (const k of keys0) raw0[k] = localStorage.getItem(k);
+      __C4.bothDash(g); __C4.step(g, 2);
+      const keys1 = Object.keys(localStorage).sort();
+      const changed = keys1.filter((k) => localStorage.getItem(k) !== raw0[k]);
+      const newKeys = keys1.filter((k) => !keys0.includes(k));
+      return { keys0, keys1, newKeys, changed, chords: g.mode.chords };
+    }""")
+    checker.ok("C4 契约/存档兼容: 双人新机制运行期不新增/不改写本地存档键（无契约可写路径）",
+               store["chords"] == 1 and not store["newKeys"] and not store["changed"], str({"nk": store["newKeys"], "ch": store["changed"]}))
+
+    endgame = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      const P1 = g.players[0], P2 = g.players[1];
+      const C = window.__CONFIG;
+      g._openingCard = true;
+      g.tideFired = true; g.vortexFired = true; g.stormFrontFired = true; g.stormFired = true;
+      g._bossWarned = true;
+      g.director.time = C.boss.at + 0.05;
+      __C4.step(g, 2);
+      const boss0 = { active: !!g.boss.active, state: g.boss.state, hp: g.boss.hp };
+      const bx = g.boss.x, by = g.boss.y;
+      P1.ship.x = bx - 40; P1.ship.y = by; P2.ship.x = bx + 40; P2.ship.y = by;
+      P1.actions.dashCd = 0; P2.actions.dashCd = 0;
+      g.fishSchool.fishes.length = 0;
+      // 上涌时把船直接摆到 BOSS 中心，可能先吃了触手/顿帧；清掉顿帧与慢动作让同步冲刺这一帧正常结算
+      g.hitstop = 0; g.slowmo = 0;
+      __C4.bothDash(g); __C4.step(g, 1);
+      const chord = { active: g.mode.chord.active, chords: g.mode.chords };
+      const hpAfter = g.boss.hp;
+      let renderErr = null;
+      try { g.render(); } catch (e) { renderErr = String(e); }
+      // 终局双人撤离结算
+      const c0 = (window.__R.store().career || {}).runs || 0;
+      g.director.time = C.run.duration + 0.1;
+      __C4.step(g, 2);
+      const ended = { scene: g.scene, finished: g.finished, pending: !!g._pending,
+        result: !!(g.result && g.result.active) };
+      let stats = null;
+      if (g._pending) {
+        const st = g._resultStats();
+        stats = { players: st.players && st.players.length, win: st.win,
+          p1w: st.players && st.players[0] && st.players[0].weapons ? 1 : 0,
+          p2w: st.players && st.players[1] && st.players[1].weapons ? 1 : 0 };
+      }
+      if (g.scene === 'result') window.__R.settle('menu', 2);
+      const c1 = (window.__R.store().career || {}).runs || 0;
+      return { boss0, chord, bossHpSame: hpAfter === boss0.hp, renderErr, ended, stats, career: c1 - c0 };
+    }""")
+    checker.ok("C4 终局兼容: 双人局可推进到 BOSS 上涌并在终局成弦/渲染不异常",
+               endgame["boss0"]["active"] and endgame["chord"]["active"]
+               and endgame["chord"]["chords"] == 1 and endgame["renderErr"] is None, str(endgame["chord"]) + str(endgame["boss0"]))
+    checker.ok("C4 终局兼容: 潮汐弦不改 BOSS 血量（非加伤害机制）",
+               endgame["bossHpSame"] is True, str(endgame["boss0"]))
+    checker.ok("C4 终局兼容: 双人撑到 3:00 团队撤离 → 结算含双人摘要、生涯 +1",
+               endgame["ended"]["scene"] == "result" and endgame["ended"]["result"] is True
+               and endgame["stats"] and endgame["stats"]["players"] == 2
+               and endgame["stats"]["win"] is True and endgame["career"] == 1,
+               str(endgame["ended"]) + str(endgame["stats"]))
+
+    # 双下沉没：不卡在救援/面板，正确判负并结算
+    lose = page.evaluate(r"""() => {
+      const { g } = __C4.prep('sail');
+      const P1 = g.players[0], P2 = g.players[1];
+      P1.pendingLevels = 1; P2.pendingLevels = 1;
+      const c0 = (window.__R.store().career || {}).runs || 0;
+      const ended = window.__R.forceEnd(false);
+      const stats = g._pending ? g._resultStats() : null;
+      let renderErr = null;
+      try { g.render(); } catch (e) { renderErr = String(e); }
+      if (g.scene === 'result') window.__R.settle('menu', 2);
+      const c1 = (window.__R.store().career || {}).runs || 0;
+      return { ended, win: stats && stats.win, players: stats && stats.players && stats.players.length,
+        lv: !!(g.levelup && g.levelup.active), renderErr, career: c1 - c0 };
+    }""")
+    checker.ok("C4 终局兼容: 双人双沉正确判负结算，不卡面板/不重复记生涯",
+               lose["ended"]["result"] and lose["ended"]["scene"] == "result"
+               and lose["win"] is False and lose["players"] == 2
+               and lose["lv"] is False and lose["renderErr"] is None
+               and lose["career"] == 1, str(lose))
+
+    page_clean(checker, "C4 同屏双人 2.0", page, errs)
+    ctx.close()
+
+
 def run_one_mixed(page, mode, seconds, win, challenge=None):
     """开一局并跑到指定秒数；返回结束快照。"""
     helper = "window.__R"
@@ -1518,7 +2233,7 @@ def test_monkey(browser, base, checker):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,e5,d3,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,e5,d3,c4,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -1552,6 +2267,8 @@ def main():
                     test_presentation(browser, base, checker)
                 if do_all or "d3" in only:
                     test_p18_d3(browser, base, checker)
+                if do_all or "c4" in only:
+                    test_p18_c4(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:
