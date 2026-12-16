@@ -1,0 +1,7 @@
+### 系统 python3（无 playwright）执行回归，复现环境缺依赖
+### python3 tools/regress/run.py --only saves
+Traceback (most recent call last):
+  File "/workspace/repo/tools/regress/run.py", line 34, in <module>
+    from playwright.sync_api import sync_playwright
+ModuleNotFoundError: No module named 'playwright'
+EXIT=1

@@ -1,0 +1,30 @@
+# B2-01 门禁复跑环境指纹
+
+采集时间: 2026-12-16 13:08 CST（门禁复跑区间 13:04–13:23）
+主机: Linux 6.18.5 x86_64 / Debian GNU/Linux 13 (trixie) / 5 vCPU
+git: git version 2.47.3
+node: v22.23.4
+npm: 10.9.9
+python3: Python 3.13.5
+playwright(python): 1.61.0  @ /workspace/.venv（本沙箱临时创建，未写入仓库）
+playwright(node): 未安装
+chrome: Google Chrome 157.0.8103.38（/usr/local/bin/google-chrome，`channel=chrome`）
+chromium: /usr/local/bin/chromium 与 /usr/local/bin/google-chrome 均解析到 /usr/local/bin/trae-browser（同一包装脚本），版本同为 157.0.8103.38
+msedge / Edge: NOT_FOUND（容器内无 Edge，回归脚本按 msedge → chrome → bundled 回退到 chrome）
+python3 侧 playwright 初始状态: 未安装（PEP 668 禁止系统级安装）→ 已在 /workspace/.venv 装 1.61.0；缺依赖时的原始报错见 38-test-regress-no-playwright.raw.txt
+douyinide（抖音开发者工具 CLI）: NOT_FOUND → build-gate 步骤 3/4 不可执行
+AppID: tt0000000000000000（project.config.json 占位值，无真实 AppID）
+远端: https://github.com/Hangee-AI/ocean-roguelike.git
+仓库 HEAD: 28244a074c7b9d66eeaa8784973392cf43709bac（2026-12-15 13:10:10 +0800）
+工作区改动: 仅本批新增的 docs/handoff/** 与 docs/handoff/B1/evidence/**，未改 js/**、assets/**、tools/**、project.config.json
+
+## 各命令用时（同一会话实测）
+
+| 命令 | 用时 |
+|---|---|
+| `node tools/build-gate.mjs` | ≈9.0 s（104 个文件逐个 `node --check`） |
+| `node tools/build-gate.mjs --skip-sim` | ≈9.0 s |
+| `node tools/check_text_values.mjs` | ≈0.11 s |
+| `node server/package-check.mjs` | ≈0.12 s |
+| `python tools/regress/run.py`（全量） | ≈9 min 25 s（13:13:14 → 13:22:39） |
+| `python tools/regress/run.py --only nogl`（B1-6 分支） | ≈1 min 40 s |
