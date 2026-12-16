@@ -185,7 +185,12 @@ python3 tools/sim/compare648.py --before docs/性能/P18-D2/summary-<before>.jso
 
 ## 8. 交付与证据（bundle / push）
 
-- 分支：`deliver/P18-D2`；push 结果与共享目录 bundle 路径见交付回执（随最终提交回填/由入口卡记录）。
-- 仓库内证据包：`docs/性能/P18-D2/`（REPORT、运行手册、base/pass2 648 结果与汇总、门禁与回归原始输出、`COMPARE-pass2-vs-base.md`）。
-- 若 push 不可用，按约定把 bundle + REPORT + sha256 + 证据包写到
-  `/trae/shared/agv2_470c4ec83f3ee052e6ac079033d33f92da03013b/P18-D2/`。
+- 分支：`deliver/P18-D2`（基线 `origin/main` = `28244a0`；提交 `46020a0` 工具/门禁/初版报告，`9282e7c` pass-2 文档与证据；最终提交见 bundle 内 `git log -1`）。
+- **push 结果：BLOCKED_AUTH**。使用提供的写权限 token 执行 `git push https://github.com/Hangee-AI/ocean-roguelike.git deliver/P18-D2:deliver/P18-D2` 返回 `remote: Invalid username or token` / rc=128；GitHub API 校验 token 返回 401 Bad credentials。未重试、未推 main、未 force。
+- **实际交付方式（bundle 回退）**：已写到共享目录
+  `/trae/shared/agv2_470c4ec83f3ee052e6ac079033d33f92da03013b/P18-D2/`：
+  - `ocean-roguelike-deliver-P18-D2.bundle`（包含 `deliver/P18-D2` 全部提交，可直接 `git clone`/`git fetch`）
+  - `REPORT.md`（本报告副本）、`运行手册.md`
+  - `SHA256SUMS`（bundle + 报告 + 证据包校验）
+  - `evidence/`（`docs/性能/P18-D2/` 的证据包，含 base/pass2 648 结果与汇总、COMPARE、门禁/回归/打包原始输出）
+- 仓库内证据包：`docs/性能/P18-D2/`（与共享目录一致；`tools/**`、`docs/**` 均不进小游戏发布包）。
