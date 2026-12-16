@@ -651,6 +651,8 @@ export class Game {
       pendingLevels: 0,
       kills: 0,
       lastCause: null,
+      lastKind: null,
+      lastSummoned: false,
       wreck: false,
       _sinkFx: false,
       rescueProgress: 0,
@@ -1197,20 +1199,28 @@ export class Game {
       }
     }
     // 深海涌流：2:04 预警、2:06 结算（中场强度检查点）
+    // 反制：预警内开大招/腾空/冲刺无敌帧可免这一下；结算不会直接击沉（最低留 1 点船体），
+    // 真正沉船仍来自可躲避的鱼群/鲨鱼/BOSS 等最后一击。
     if (R.surgeAt) {
       if (!this._surgeWarned && t >= R.surgeWarnAt) {
         this._surgeWarned = true;
-        this.hud.onEvent({ type: 'banner', text: '深海涌流逼近 · 补血或拉开', color: '#ffb08a' });
+        this.hud.onEvent({ type: 'banner', text: '深海涌流逼近 · 补血或开大招/腾空无敌躲过（不会直接击沉）', color: '#ffb08a' });
       }
       if (!this._surgeFired && t >= R.surgeAt) {
         this._surgeFired = true;
+        let hitAny = false;
         for (const p of this.players) {
           if (p.wreck || p.ship.hp <= 0) continue;
-          p.ship.hp = Math.max(0, p.ship.hp - p.ship.maxHp * (R.surgeDmg || 0));
-          if (p.ship.hp <= 0) { p.lastCause = 'surge'; p.lastKind = 'surge'; }
+          if (p.ship.invincible > 0 || p.ship.airborne > 0) continue;
+          p.ship.hp = Math.max(1, p.ship.hp - p.ship.maxHp * (R.surgeDmg || 0));
+          hitAny = true;
         }
-        this.hud.onEvent({ type: 'banner', text: '深海涌流 · 船体震荡', color: '#ff9a8a' });
-        this.camera.addShake(7);
+        this.hud.onEvent({
+          type: 'banner',
+          text: hitAny ? '深海涌流 · 船体震荡' : '深海涌流 · 无敌帧躲过冲击',
+          color: hitAny ? '#ff9a8a' : '#9fe8ff',
+        });
+        if (hitAny) this.camera.addShake(7);
       }
     }
     if (!this.stormFrontFired && t >= R.stormFrontAt) this._fireStormFront();
@@ -1251,6 +1261,7 @@ export class Game {
         }
         // 圈外：持续掉血 + 每 0.6 秒一次飘字（不能静默死）
         p.ship.hp -= R.stormDps * dt * CONFIG.ship.dmgTaken;
+        if (p.ship.hp <= 0) { p.lastCause = 'storm'; p.lastKind = 'storm'; }
         p.stormTick = (p.stormTick || 0) + dt;
         if (p.stormTick >= 0.6) {
           p.stormTick = 0;
@@ -2141,11 +2152,18 @@ export class Game {
       summon: '下局：召唤物围上来先打本体，别原地站桩',
       fish: '下局：保持移动，蓄满冲撞开路，少停船对拼',
       shark: '下局：鲨鱼出水纹先外切，别在正面加速',
+      eel: '下局：电鳗蓄电就横切，被电麻先拉开再还手',
+      poison: '下局：被毒刺鱼挂毒先拉开，别继续贴脸硬换',
+      coral: '下局：别贴着珊瑚开火，孢子云起来立刻驶离',
+      ice: '下局：冰面裂纹后先退开，别贴着冰盖补第二下',
+      fire: '下局：着火渔屋别贴着绕，火舌会一直舔船',
+      salvage: '下局：残血别在同一残骸贪深捞，怨气会补刀',
+      stormEye: '下局：风暴眼掉血很快，血线不够就退出圈',
       tentacle: '下局：触手暗影一出现就横移，别贴着巨兽绕',
       cannon: '下局：借礁石卡视线，等对方装填再压上',
       storm: '下局：盯小地图雾墙，留 10 秒提前回安全区',
-      surge: '下局：2:04 深海涌流前把血补到 70% 以上',
-      corrosion: '下局：别在腐蚀带恋战，沿安全区边缘绕行',
+      surge: '下局：2:04 涌流前留血线/大招无敌/腾空，结算后先拉开补血',
+      corrosion: '下局：55 秒后腐蚀持续压血线，2:00 自修/补给别提前用掉',
       boss: '下局：巨兽抬身就向外圈冲刺，别贪最后几炮',
     };
     return tips[causeKey] || '下局：先保船体再谈输出，补给能拾就拾';
@@ -4668,6 +4686,7 @@ export class Game {
       const spd = p.speedMul * (p.buffs.sail > 0 ? 1 + CONFIG.items.sailSpeed : 1)
         * (p.actions ? p.actions.speedMul() : 1);
       p.ship.update(dt, this.input.channel(p.id), this.sea, this.mapGen.map, spd);
+      if (p.ship.hp <= 0 && p.ship._killedByPoison) { p.lastCause = 'poison'; p.lastKind = 'poison'; }
       // 联机：武器由主机 PvpSim 的 arsenal 统一结算，本地不再跑假弹道
       if (!this.online) {
         p.cannon.update(dt, this.fishSchool.fishes, this.events);
@@ -4937,18 +4956,19 @@ export class Game {
       // 事件 → 音效（限频逻辑在 Sound 内部，怪海不会糊成噪音）
       this._soundEvent(e);
     }
-    // 深海腐蚀：100s 起持续掉血，压力前移到中场（不吃无敌帧，逼玩家用补给/走位换血）
+    // 深海腐蚀：55s 起持续掉血并逐秒衰减；反制：2:00 船体自修/补给抬血线，无敌帧可暂停结算；
+    // 腐蚀同样不会直接击沉（最低留 1 点船体），避免无可躲避的全局伤害成为死因。
     const at = CONFIG.ship.attrition;
     if (at && this.director.time >= at.from) {
       if (!this._attritionWarned) {
         this._attritionWarned = true;
-        this.hud.onEvent({ type: 'banner', text: '深海腐蚀 · 船体持续受损，注意补给', color: '#ff9a8a' });
+        this.hud.onEvent({ type: 'banner', text: '深海腐蚀 · 船体持续受损，2:00 自修与补给要留到中段（不会直接击沉）', color: '#ff9a8a' });
       }
       const k = at.dps * (1 + Math.max(0, this.director.time - at.from) / 60 * (at.ramp || 0));
       for (const p of this.players) {
         if (p.wreck || p.ship.hp <= 0) continue;
-        p.ship.hp = Math.max(0, p.ship.hp - k * dt);
-        if (p.ship.hp <= 0) { p.lastCause = 'corrosion'; p.lastKind = 'corrosion'; }
+        if (p.ship.invincible > 0 || p.ship.airborne > 0) continue;
+        p.ship.hp = Math.max(1, p.ship.hp - k * dt);
       }
     }
     this.mode.syncWrecks(this);
@@ -5186,10 +5206,17 @@ export class Game {
       bossRelics
     );
     const wreck = this.players.find((p) => p.wreck);
-    const causeSource = wreck?.lastCause || this.lastCause;
-    // 失败原因细分：河豚自爆 / 灯鮟鱇拖拽 / 母巢召唤物围杀，各给一句航行建议（仅在结算展示）
+    // 单人局没有 wreck 标记：按玩家自己的 lastCause 归因，才能覆盖涌流/腐蚀/冰/火/孢子等无 shipHit 帧的致死
+    const causePlayer = wreck || (this.players.length === 1 ? this.players[0] : null);
+    const causeSource = causePlayer?.lastCause || this.lastCause;
+    // 失败原因细分：河豚自爆 / 灯鮟鱇拖拽 / 母巢召唤物围杀 / 电鳗 / 毒刺，各给一句航行建议（仅在结算展示）
     const causeKey = causeSource === 'fish'
-      ? (wreck?.lastSummoned ? 'summon' : wreck?.lastKind === 'puffer' ? 'puffer' : wreck?.lastKind === 'angler' ? 'angler' : 'fish')
+      ? (causePlayer?.lastSummoned ? 'summon'
+        : causePlayer?.lastKind === 'puffer' ? 'puffer'
+        : causePlayer?.lastKind === 'angler' ? 'angler'
+        : causePlayer?.lastKind === 'eel' ? 'eel'
+        : causePlayer?.lastKind === 'poison' ? 'poison'
+        : 'fish')
       : causeSource;
     const cause = causeKey === 'shark' ? '被鲨鱼撕咬'
       : causeKey === 'puffer' ? '被河豚自爆炸沉'
@@ -5197,6 +5224,13 @@ export class Game {
       : causeKey === 'summon' ? '被母巢召唤物围沉'
       : causeKey === 'tentacle' ? '被巨兽触手抽沉'
       : causeKey === 'fish' ? '被鱼群撞沉'
+      : causeKey === 'eel' ? '被电鳗电麻击沉'
+      : causeKey === 'poison' ? '被毒刺鱼毒伤耗沉'
+      : causeKey === 'coral' ? '被珊瑚孢子灼沉'
+      : causeKey === 'ice' ? '被碎冰割沉'
+      : causeKey === 'fire' ? '被渔屋大火烧沉'
+      : causeKey === 'salvage' ? '被残骸怨气咬沉'
+      : causeKey === 'stormEye' ? '被风暴眼耗沉'
       : causeKey === 'cannon' ? '被对方炮火击沉'
       : causeKey === 'storm' ? '被风暴吞没'
       : causeKey === 'surge' ? '被深海涌流掀翻'
@@ -5209,11 +5243,18 @@ export class Game {
       summon: '母巢召唤物会成圈围杀：优先打本体，留大招破包围。',
       fish: '鱼群从侧后包抄：保持移动，冲撞蓄满就用来开路。',
       shark: '鲨鱼扑咬先出水纹：提前外切，别在它正面加速。',
+      eel: '电鳗蓄电时水面出电弧预警：横切离开直线，被电麻后先拉开再还手。',
+      poison: '毒刺鱼命中后持续掉血：别贴着它缠斗，保持移动或用修理包解毒。',
+      coral: '炮弹打中珊瑚会喷孢子：别贴着珊瑚开火，孢子云一起就驶离。',
+      ice: '冰面出现裂纹后再撞一下就会碎：裂了就先退开，别贴着冰盖补刀。',
+      fire: '渔屋起火后火舌会舔到船：别贴着燃烧的屋子绕圈。',
+      salvage: '同一处残骸深捞会吃怨气：想深捞先把船体垫高，别残血贪第二网。',
+      stormEye: '风暴眼抢分时船体持续受损：血线不够就退出来，别贪最后几秒。',
       tentacle: '触手落点先出现暗影：看到暗影立刻横移，别贴着巨兽绕圈。',
       cannon: '对炮别直线贴脸：借礁石卡视线，等对方装填再压上。',
       storm: '风暴边缘持续减速掉血：盯小地图雾墙，提前回安全区。',
-      surge: '深海涌流是全图固定伤害：提前把血补到 70% 以上，或留修理包硬吃。',
-      corrosion: '腐蚀带持续掉血：别在里面恋战，沿安全区边缘顺时针绕行。',
+      surge: '深海涌流固定扣 16% 最大船体但不会直接击沉（最低留 1 点）：预警内开大招/腾空/冲刺无敌可免，结算后立刻补血。',
+      corrosion: '55 秒起深海腐蚀持续掉血且逐秒衰减，不直接击沉（最低留 1 点）：2:00 船体自修/补给留到中段，无敌帧可暂停结算。',
       boss: '终局海兽的大招都有长前摇：看到预警线/圈就向外圈跑，别贪输出。',
     };
     // 复盘钩子：失败时算清“差多少血 / 差几秒进化”，并给下一局建议
@@ -5523,6 +5564,8 @@ export class Game {
     p.rescueProgress = 0;
     for (const id of ['sail', 'powder', 'recon', 'light', 'cloak']) p.buffs[id] = 0;
     p.lastCause = null;
+    p.lastKind = null;
+    p.lastSummoned = false;
     this.lastCause = null;
     this.finished = false;
     this.hitstop = 0;
