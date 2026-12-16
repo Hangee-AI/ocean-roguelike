@@ -1,0 +1,1 @@
+PASS 10 局：{"heavyTide": {"offered": 9, "accepted": 3, "rejected": 6, "acceptAllClaimMatch": true, "rejectAllClean": true}, "calmSea": {"offered": 7, "accepted": 3, "rejected": 4, "acceptAllClaimMatch": true, "rejectAllClean": true}, "sacrifice": {"offered": 9, "accepted": 3, "rejected": 6, "acceptAllClaimMatch": true, "rejectAllClean": true}}
