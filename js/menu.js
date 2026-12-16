@@ -106,7 +106,7 @@ const CODEX_WEAPON_DESC = {
 const CODEX_PASSIVE_DESC = {
   sail: '航速 +6%/级；与舷炮组成进化线',
   compass: '雷击范围 +15%', ram: '撞角附加撞击伤害', net: '诱灯范围 +15%',
-  school: '召唤物伤害 +24%', tide: '漩涡范围 +17%',
+  school: '召唤物伤害 +26%', tide: '漩涡范围 +17%',
   keel: '冲撞伤害 +20%', loader: '舷炮击沉鱼回填装填', draught: '最大船体 +24',
   ember: `燃烧的鱼会引燃附近鱼群（半径 ${(CONFIG.weapons.ember.radius[0])}→${(CONFIG.weapons.ember.radius[2])}）`,
   undertow: `冲刺/跳浪落点留下 ${CONFIG.weapons.undertow.time[0]}→${CONFIG.weapons.undertow.time[2]} 秒聚鱼暗流`,

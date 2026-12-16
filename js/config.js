@@ -128,7 +128,7 @@ export const CONFIG = {
     diveTime: 1.5,         // 潜回（露出背鳍）
     speedApproach: 132,
     speedCharge: 360,
-    damage: 12,            // P18-B6：10→12（三段前摇可躲；难度从不可躲全局伤害转回可躲攻击）
+    damage: 16,            // P18-B6R：12→14→15→16（P18-B6 已 10→12；三段前摇 2.2s/0.95s/0.55s 可躲，透明上调）
     hitRadius: 54,
     shake: 16,
     spawnDist: [420, 620],
@@ -275,7 +275,7 @@ export const CONFIG = {
     orb: {
       magnetRadius: 130,   // 进入此范围开始吸附
       earlyMagnetUntil: 40, // A2：前 40 秒磁吸范围加宽，首升级节奏不被散落荧光拉散
-      earlyMagnetBonus: 80, // 130 -> 210（仅前 40 秒，之后恢复原平衡值）
+      earlyMagnetBonus: 40, // P18-B6R：80→40（130 -> 170，仅前 40 秒；回收 A2 前段过宽吸附）
       magnetSpeed: 330,    // 吸附初速
       pickupRadius: 20,    // 真正拾取判定
       life: 26,            // 未拾取存在时间（最后 3 秒闪烁）
@@ -334,7 +334,8 @@ export const CONFIG = {
     dolphin: {
       name: '海豚伙伴', maxLevel: 5,
       count: [2, 2, 3, 4, 5],
-      damage: [19, 28, 37, 48, 62],
+      // P18-B6R2：召唤流核心输出回调约 14%（该流派无道具 65.4→目标 ~62，不动控场）
+      damage: [16, 23, 31, 41, 53],
       speed: [360, 390, 420, 450, 480],
       aggro: [420, 460, 500, 540, 580],
       orbit: 84,          // 无目标时绕船半径
@@ -366,7 +367,8 @@ export const CONFIG = {
     tentacle: {
       name: '章鱼幼体', maxLevel: 5,
       count: [1, 2, 3, 4, 5],
-      damage: [13, 20, 28, 36, 46],
+      // P18-B6R2：召唤流副输出回调约 13%（同上，与 dolphin 同步收口）
+      damage: [11, 17, 24, 31, 40],
       radius: [130, 150, 170, 190, 210],
       tick: 1.25,
       knock: 26,
@@ -388,7 +390,8 @@ export const CONFIG = {
     mine: {
       name: '水雷', maxLevel: 5,
       interval: [2.1, 1.85, 1.65, 1.45, 1.25],
-      damage: [58, 73, 90, 111, 136],
+      // P18-B6R2：新武器流核心清群手段回调约 24%（该流派无道具 67.9→目标 ~62，非削控场）
+      damage: [44, 56, 69, 85, 104],
       radius: [96, 105, 114, 124, 140],
       arm: [0.28, 0.25, 0.22, 0.19, 0.16],
       life: [7, 7.5, 8, 8.5, 9],
@@ -422,7 +425,8 @@ export const CONFIG = {
     whalesong: {
       name: '鲸歌', maxLevel: 5,
       interval: [3.8, 3.4, 3.0, 2.7, 2.4],
-      damage: [26, 36, 47, 59, 74],
+      // P18-B6R2：鲸歌是召唤/新武器共用的救场清群卡，回调约 13%（控场走灯塔/漩涡，不靠这里）
+      damage: [22, 31, 40, 51, 64],
       radius: [200, 235, 270, 305, 340],
       speed: [260, 300, 340, 380, 420],
       fuseLock: 1.8,   // 被声波吹到的河豚引信停摆时间（专属反制）
@@ -469,10 +473,12 @@ export const CONFIG = {
     // §5.2 首发武器表：引雷桅杆 / 照明灯笼
     lightning: {
       name: '引雷桅杆', maxLevel: 5,
-      interval: [3.0, 2.6, 2.2, 1.8, 1.4],
-      damage: [7, 9, 12, 15, 18],
+      // P18-B6R2：炮击流核心武器原本只占该流派伤害 1%（7–18 伤/3.0–1.4s，且湿身连锁需外源），
+      // 上调落雷频率/伤害/额外落雷，让它对得起“炮击流主动武器”的卡位（仍不改湿身连锁规则）。
+      interval: [2.45, 2.1, 1.8, 1.55, 1.3],
+      damage: [10, 13, 17, 21, 27],
       radius: 34,
-      extra: [0, 0, 1, 1, 2],   // 额外落雷数（连锁）
+      extra: [0, 1, 1, 2, 2],   // 额外落雷数（连锁）
       vsEel: 1.6,               // 导电：对电鳗 +60%（专属反制）
     },
     lantern: {
@@ -492,7 +498,7 @@ export const CONFIG = {
     },
     net: { name: '渔网', maxLevel: 3, desc: '诱灯范围 +15%' },
     // 新流派配套被动（进化条件 + 实际加成）
-    school: { name: '群游本能', maxLevel: 3, desc: '召唤物伤害 +34%', per: 0.34 },
+    school: { name: '群游本能', maxLevel: 3, desc: '召唤物伤害 +26%', per: 0.26 },  // P18-B6R2：0.34→0.26，召唤流专属被动回调
     tide: { name: '潮汐共鸣', maxLevel: 3, desc: '漩涡范围 +17%', per: 0.17 },
     keel: { name: '破浪龙骨', maxLevel: 3, desc: '冲撞伤害 +20%', per: 0.20 },
     // 炮击流辅助：装填与船体
@@ -645,7 +651,7 @@ export const CONFIG = {
     dashWindup: 0.28,    // 冲刺前摇：先减速亮预警环，给"贴近后仍有反应时间"
     dashRest: [1.6, 3.2],
     hp: 16,
-    touchDamage: 5,      // P18-B6：4→5（鱼群冲刺前摇 0.36s 可横切躲开）
+    touchDamage: 6,      // P18-B6R：5→6（P18-B6 已 4→5；7 会过冲，回退到 6 保 noitems 59–63）
     // 小怪种类：按压力阶段提高危险种权重（§5.1 怪海是燃料）
     // 路线图 §3：敌人 4 → 9（毒刺鱼 / 爆裂河豚 / 电鳗 / 灯鮟鱇 / 群体鲱鱼）
     kinds: {
@@ -655,9 +661,10 @@ export const CONFIG = {
       // 毒刺鱼：贴身命中后持续掉血，逼玩家不能一直贴脸硬扛
       poison:  { name: '毒刺鱼', w: [0, 8, 10, 11, 11],   radius: 0.86, hp: 0.9, speed: 1.05, dmg: 0.5, xp: 2, poison: { dps: 2.4, time: 3.2 } },
       // 爆裂河豚：靠近后鼓胀引信，炸开范围伤害（可提前拉开）；被鲸歌推开可解除引信（反制点）
-      // P18-B6：爆炸伤害 7→9；2.2s 鼓胀引信与 96px 半径都保留，可走位/鲸歌反制
+      // P18-B6R：爆炸伤害 9→11（P18-B6 已 7→9；试过 12 会使 noitems 58.6% 过冲，回退到 11）
+      // 2.2s 鼓胀引信与 96px 半径都保留，可走位/鲸歌反制
       // 爆炸同时伤鱼 → 可以故意把河豚引进鱼群，是"危险即资源"的玩法钩子
-      puffer:  { name: '爆裂河豚', w: [0, 6, 9, 11, 12],  radius: 1.35, hp: 1.8, speed: 0.72, dmg: 1.6, xp: 3, puff: { range: 205, fuse: 2.2, radius: 96, damage: 9, fishDamage: 11 } },
+      puffer:  { name: '爆裂河豚', w: [0, 6, 9, 11, 12],  radius: 1.35, hp: 1.8, speed: 0.72, dmg: 1.6, xp: 3, puff: { range: 205, fuse: 2.2, radius: 96, damage: 11, fishDamage: 11 } },
       // 电鳗：突进命中后电麻，短时间降极速与转向（高压走位失误惩罚）
       // 反制：引雷桅杆对电鳗 +60%（导电），寒潮/灯塔减速能废掉它的突进
       eel:     { name: '电鳗',   w: [0, 4, 7, 10, 11],    radius: 1.05, hp: 1.3, speed: 1.0,  dmg: 1.1, xp: 3, zap: { shock: 0.9 } },
@@ -796,7 +803,7 @@ export const CONFIG = {
     grapple: { range: 360, halfAngle: 0.75, max: 3, stun: 1.2, wet: 4.0, landDist: 58, spread: 26 },
     // 定海锚：2.2 秒不能移动，持续把船周鱼群吸近并减速；结束时震开打湿
     moor: { time: 2.2, radius: 210, pull: 150, slow: 0.5, repel: 120, wet: 3.0 },
-    waveEvery: 20,        // 每 20 秒刷新一波道具（P18-B6：23→20，补偿有道具臂在可躲攻击伤害上调后的续航）
+    waveEvery: 16,        // P18-B6R：20→16（有道具臂续航补偿；无道具臂 maxCarry=0 不拾取，仅回到 89–93）
     waveCount: 3,         // 每波数量（有道具侧续航补偿，无道具侧不受影响）
     maxWaves: 6,          // 一局最多 6 波（组合可玩与供给的折中）
     // 道具组合（§8 扩展）：同一窗口内连续使用两件道具，触发组合效果（不是简单叠加数值）

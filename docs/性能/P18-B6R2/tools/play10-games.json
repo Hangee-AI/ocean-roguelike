@@ -1,0 +1,62 @@
+[
+ {
+  "name": "game-01",
+  "seed": "sim13",
+  "arm": "noitems",
+  "arch": "gunner"
+ },
+ {
+  "name": "game-02",
+  "seed": "sim7",
+  "arm": "noitems",
+  "arch": "gunner"
+ },
+ {
+  "name": "game-03",
+  "seed": "sim1",
+  "arm": "noitems",
+  "arch": "gunner"
+ },
+ {
+  "name": "game-04",
+  "seed": "sim4",
+  "arm": "noitems",
+  "arch": "gunner"
+ },
+ {
+  "name": "game-05",
+  "seed": "sim23",
+  "arm": "noitems",
+  "arch": "gunner"
+ },
+ {
+  "name": "game-06",
+  "seed": "sim12",
+  "arm": "noitems",
+  "arch": "gunner"
+ },
+ {
+  "name": "game-07",
+  "seed": "sim51",
+  "arm": "noitems",
+  "arch": "gunner"
+ },
+ {
+  "name": "game-08",
+  "seed": "sim16",
+  "arm": "noitems",
+  "arch": "gunner"
+ },
+ {
+  "name": "game-09",
+  "seed": "sim61",
+  "arm": "noitems",
+  "arch": "gunner"
+ },
+ {
+  "name": "game-10",
+  "seed": "sim57",
+  "arm": "noitems",
+  "arch": "gunner"
+ }
+]
