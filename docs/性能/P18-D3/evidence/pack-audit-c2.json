@@ -1,0 +1,1278 @@
+{
+  "schema": "p18-d3-pack-audit-v1",
+  "root": "/workspace/c2-pack",
+  "maxMb": 4,
+  "limitBytes": 4194304,
+  "main": {
+    "count": 255,
+    "bytes": 3346949,
+    "mb": 3.192,
+    "byExt": {
+      ".png": {
+        "count": 148,
+        "size": 913479
+      },
+      ".jpg": {
+        "count": 3,
+        "size": 238671
+      },
+      ".js": {
+        "count": 99,
+        "size": 2190748
+      },
+      ".json": {
+        "count": 3,
+        "size": 2535
+      },
+      "(none)": {
+        "count": 1,
+        "size": 1093
+      },
+      ".txt": {
+        "count": 1,
+        "size": 423
+      }
+    },
+    "gzipBytes": 1851283,
+    "gzipMb": 1.766,
+    "headroomBytes": 847355,
+    "headroomMb": 0.808,
+    "pctOfLimit": 79.8
+  },
+  "subpackagesDeclared": [],
+  "subpackages": {
+    "count": 0,
+    "bytes": 0,
+    "mb": 0,
+    "byExt": {}
+  },
+  "breakdown": [
+    {
+      "ext": ".js",
+      "count": 99,
+      "size": 2190748,
+      "mb": 2.089
+    },
+    {
+      "ext": ".png",
+      "count": 148,
+      "size": 913479,
+      "mb": 0.871
+    },
+    {
+      "ext": ".jpg",
+      "count": 3,
+      "size": 238671,
+      "mb": 0.228
+    },
+    {
+      "ext": ".json",
+      "count": 3,
+      "size": 2535,
+      "mb": 0.002
+    },
+    {
+      "ext": "(none)",
+      "count": 1,
+      "size": 1093,
+      "mb": 0.001
+    },
+    {
+      "ext": ".txt",
+      "count": 1,
+      "size": 423,
+      "mb": 0
+    }
+  ],
+  "top": [
+    {
+      "rel": "js/game.js",
+      "size": 334552,
+      "kb": 326.7
+    },
+    {
+      "rel": "js/menu.js",
+      "size": 230921,
+      "kb": 225.5
+    },
+    {
+      "rel": "assets/keyart.jpg",
+      "size": 129711,
+      "kb": 126.7
+    },
+    {
+      "rel": "js/hud.js",
+      "size": 101845,
+      "kb": 99.5
+    },
+    {
+      "rel": "js/fish.js",
+      "size": 86607,
+      "kb": 84.6
+    },
+    {
+      "rel": "js/weapons.js",
+      "size": 74941,
+      "kb": 73.2
+    },
+    {
+      "rel": "assets/keyart_1024.jpg",
+      "size": 60911,
+      "kb": 59.5
+    },
+    {
+      "rel": "js/audio.js",
+      "size": 60581,
+      "kb": 59.2
+    },
+    {
+      "rel": "js/worldmap.js",
+      "size": 59738,
+      "kb": 58.3
+    },
+    {
+      "rel": "js/mapbiome.js",
+      "size": 59737,
+      "kb": 58.3
+    },
+    {
+      "rel": "js/ship.js",
+      "size": 55093,
+      "kb": 53.8
+    },
+    {
+      "rel": "js/mapgen.js",
+      "size": 54146,
+      "kb": 52.9
+    },
+    {
+      "rel": "js/runEvents.js",
+      "size": 52332,
+      "kb": 51.1
+    },
+    {
+      "rel": "js/levelup.js",
+      "size": 49624,
+      "kb": 48.5
+    },
+    {
+      "rel": "assets/tex/sand_ground.jpg",
+      "size": 48049,
+      "kb": 46.9
+    }
+  ],
+  "excludedAssets": [
+    {
+      "rel": "assets/sprites/fx_hit_1.png",
+      "size": 28184,
+      "reason": "仅开发预览页引用"
+    },
+    {
+      "rel": "assets/sprites/fx_hit_2.png",
+      "size": 230783,
+      "reason": "仅开发预览页引用"
+    },
+    {
+      "rel": "assets/sprites/fx_hit_3.png",
+      "size": 270571,
+      "reason": "仅开发预览页引用"
+    },
+    {
+      "rel": "assets/sprites/ship_art_rim.png",
+      "size": 18848,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/sprites/ship_lantern_hull_rim.png",
+      "size": 15990,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/sprites/ship_main_hull_rim.png",
+      "size": 17175,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/sprites/ship_ram_hull_rim.png",
+      "size": 16927,
+      "reason": "已排除（未引用）"
+    }
+  ],
+  "unusedInPack": [],
+  "splitPreview": {
+    "roots": [
+      "assets/codex/",
+      "assets/covers/",
+      "assets/boss/"
+    ],
+    "subpackage": {
+      "count": 31,
+      "bytes": 334780,
+      "mb": 0.319,
+      "byExt": {
+        ".png": {
+          "count": 31,
+          "size": 334780
+        }
+      }
+    },
+    "mainAfter": {
+      "count": 224,
+      "bytes": 3012169,
+      "mb": 2.873,
+      "byExt": {
+        ".png": {
+          "count": 117,
+          "size": 578699
+        },
+        ".jpg": {
+          "count": 3,
+          "size": 238671
+        },
+        ".js": {
+          "count": 99,
+          "size": 2190748
+        },
+        ".json": {
+          "count": 3,
+          "size": 2535
+        },
+        "(none)": {
+          "count": 1,
+          "size": 1093
+        },
+        ".txt": {
+          "count": 1,
+          "size": 423
+        }
+      }
+    },
+    "mainAfterMb": 2.873,
+    "lazyOnly": true,
+    "issues": [],
+    "targetOk": true
+  },
+  "violations": [],
+  "files": [
+    {
+      "rel": "assets/boss/boss_beast.png",
+      "size": 7680
+    },
+    {
+      "rel": "assets/boss/boss_nest.png",
+      "size": 7088
+    },
+    {
+      "rel": "assets/codex/boss_graveyard.png",
+      "size": 12580
+    },
+    {
+      "rel": "assets/codex/boss_graveyard_close.png",
+      "size": 8567
+    },
+    {
+      "rel": "assets/codex/boss_ice.png",
+      "size": 16313
+    },
+    {
+      "rel": "assets/codex/boss_ice_close.png",
+      "size": 8971
+    },
+    {
+      "rel": "assets/codex/boss_reef.png",
+      "size": 14911
+    },
+    {
+      "rel": "assets/codex/boss_reef_close.png",
+      "size": 9836
+    },
+    {
+      "rel": "assets/codex/boss_trench.png",
+      "size": 14087
+    },
+    {
+      "rel": "assets/codex/boss_trench_close.png",
+      "size": 8989
+    },
+    {
+      "rel": "assets/codex/boss_village.png",
+      "size": 13749
+    },
+    {
+      "rel": "assets/codex/boss_village_close.png",
+      "size": 8317
+    },
+    {
+      "rel": "assets/codex/fish_angler_art.png",
+      "size": 4096
+    },
+    {
+      "rel": "assets/codex/fish_armored_art.png",
+      "size": 4839
+    },
+    {
+      "rel": "assets/codex/fish_common_art.png",
+      "size": 4555
+    },
+    {
+      "rel": "assets/codex/fish_eel_art.png",
+      "size": 3340
+    },
+    {
+      "rel": "assets/codex/fish_elite_art.png",
+      "size": 4376
+    },
+    {
+      "rel": "assets/codex/fish_herring_art.png",
+      "size": 5050
+    },
+    {
+      "rel": "assets/codex/fish_poison_art.png",
+      "size": 4377
+    },
+    {
+      "rel": "assets/codex/fish_puffer_art.png",
+      "size": 4838
+    },
+    {
+      "rel": "assets/codex/fish_swift_art.png",
+      "size": 3034
+    },
+    {
+      "rel": "assets/codex/map_abyss.png",
+      "size": 8804
+    },
+    {
+      "rel": "assets/codex/map_isles.png",
+      "size": 11317
+    },
+    {
+      "rel": "assets/codex/map_lagoon.png",
+      "size": 12976
+    },
+    {
+      "rel": "assets/codex/map_strait.png",
+      "size": 14318
+    },
+    {
+      "rel": "assets/codex/map_vortex.png",
+      "size": 15631
+    },
+    {
+      "rel": "assets/covers/cover_bare_hull.png",
+      "size": 16766
+    },
+    {
+      "rel": "assets/covers/cover_coop.png",
+      "size": 26336
+    },
+    {
+      "rel": "assets/covers/cover_endless.png",
+      "size": 25108
+    },
+    {
+      "rel": "assets/covers/cover_no_supply.png",
+      "size": 11072
+    },
+    {
+      "rel": "assets/covers/cover_story.png",
+      "size": 22859
+    },
+    {
+      "rel": "assets/icons/ach_all_fish.png",
+      "size": 2730
+    },
+    {
+      "rel": "assets/icons/ach_boss_slayer.png",
+      "size": 2680
+    },
+    {
+      "rel": "assets/icons/ach_challenge_clear.png",
+      "size": 2489
+    },
+    {
+      "rel": "assets/icons/ach_deep_hunter.png",
+      "size": 2080
+    },
+    {
+      "rel": "assets/icons/ach_endless_5min.png",
+      "size": 2839
+    },
+    {
+      "rel": "assets/icons/ach_first_win.png",
+      "size": 2098
+    },
+    {
+      "rel": "assets/icons/ach_ice_survive.png",
+      "size": 1992
+    },
+    {
+      "rel": "assets/icons/ach_kill_300.png",
+      "size": 2486
+    },
+    {
+      "rel": "assets/icons/ach_no_item_win.png",
+      "size": 2037
+    },
+    {
+      "rel": "assets/icons/ach_triple_evo.png",
+      "size": 1907
+    },
+    {
+      "rel": "assets/icons/ach_veteran.png",
+      "size": 2282
+    },
+    {
+      "rel": "assets/icons/anchor.png",
+      "size": 2260
+    },
+    {
+      "rel": "assets/icons/ballista.png",
+      "size": 1626
+    },
+    {
+      "rel": "assets/icons/beacon.png",
+      "size": 1664
+    },
+    {
+      "rel": "assets/icons/broadside.png",
+      "size": 1607
+    },
+    {
+      "rel": "assets/icons/cause_angler.png",
+      "size": 1265
+    },
+    {
+      "rel": "assets/icons/cause_boss.png",
+      "size": 1804
+    },
+    {
+      "rel": "assets/icons/cause_cannon.png",
+      "size": 1164
+    },
+    {
+      "rel": "assets/icons/cause_corrosion.png",
+      "size": 1878
+    },
+    {
+      "rel": "assets/icons/cause_fish.png",
+      "size": 1376
+    },
+    {
+      "rel": "assets/icons/cause_puffer.png",
+      "size": 1299
+    },
+    {
+      "rel": "assets/icons/cause_shark.png",
+      "size": 1299
+    },
+    {
+      "rel": "assets/icons/cause_storm.png",
+      "size": 1334
+    },
+    {
+      "rel": "assets/icons/cause_summon.png",
+      "size": 1374
+    },
+    {
+      "rel": "assets/icons/cause_surge.png",
+      "size": 1581
+    },
+    {
+      "rel": "assets/icons/cause_tentacle.png",
+      "size": 1657
+    },
+    {
+      "rel": "assets/icons/charge.png",
+      "size": 1745
+    },
+    {
+      "rel": "assets/icons/cloak.png",
+      "size": 3165
+    },
+    {
+      "rel": "assets/icons/compass.png",
+      "size": 1825
+    },
+    {
+      "rel": "assets/icons/dolphin.png",
+      "size": 1974
+    },
+    {
+      "rel": "assets/icons/draught.png",
+      "size": 1907
+    },
+    {
+      "rel": "assets/icons/evacuate.png",
+      "size": 27138
+    },
+    {
+      "rel": "assets/icons/evo_ballista.png",
+      "size": 1876
+    },
+    {
+      "rel": "assets/icons/evo_beacon.png",
+      "size": 2380
+    },
+    {
+      "rel": "assets/icons/evo_broadside.png",
+      "size": 2582
+    },
+    {
+      "rel": "assets/icons/evo_charge.png",
+      "size": 2275
+    },
+    {
+      "rel": "assets/icons/evo_dolphin.png",
+      "size": 2645
+    },
+    {
+      "rel": "assets/icons/evo_frost.png",
+      "size": 2921
+    },
+    {
+      "rel": "assets/icons/evo_harpoon.png",
+      "size": 2137
+    },
+    {
+      "rel": "assets/icons/evo_lantern.png",
+      "size": 2417
+    },
+    {
+      "rel": "assets/icons/evo_lightning.png",
+      "size": 2573
+    },
+    {
+      "rel": "assets/icons/evo_mine.png",
+      "size": 2334
+    },
+    {
+      "rel": "assets/icons/evo_seagull.png",
+      "size": 2222
+    },
+    {
+      "rel": "assets/icons/evo_tentacle.png",
+      "size": 2767
+    },
+    {
+      "rel": "assets/icons/evo_thunderhead.png",
+      "size": 2318
+    },
+    {
+      "rel": "assets/icons/evo_vortexAnchor.png",
+      "size": 2272
+    },
+    {
+      "rel": "assets/icons/evo_whalesong.png",
+      "size": 2843
+    },
+    {
+      "rel": "assets/icons/evo_whirlpool.png",
+      "size": 2569
+    },
+    {
+      "rel": "assets/icons/evolve.png",
+      "size": 2402
+    },
+    {
+      "rel": "assets/icons/frost.png",
+      "size": 2442
+    },
+    {
+      "rel": "assets/icons/ghost.png",
+      "size": 2635
+    },
+    {
+      "rel": "assets/icons/harpoon.png",
+      "size": 1395
+    },
+    {
+      "rel": "assets/icons/horn.png",
+      "size": 3423
+    },
+    {
+      "rel": "assets/icons/keel.png",
+      "size": 1615
+    },
+    {
+      "rel": "assets/icons/lantern.png",
+      "size": 1631
+    },
+    {
+      "rel": "assets/icons/lightning.png",
+      "size": 1992
+    },
+    {
+      "rel": "assets/icons/loader.png",
+      "size": 1784
+    },
+    {
+      "rel": "assets/icons/mine.png",
+      "size": 1759
+    },
+    {
+      "rel": "assets/icons/mode_bare_hull.png",
+      "size": 3615
+    },
+    {
+      "rel": "assets/icons/mode_endless.png",
+      "size": 4424
+    },
+    {
+      "rel": "assets/icons/mode_no_supply.png",
+      "size": 3401
+    },
+    {
+      "rel": "assets/icons/net.png",
+      "size": 2324
+    },
+    {
+      "rel": "assets/icons/powder.png",
+      "size": 2330
+    },
+    {
+      "rel": "assets/icons/raft.png",
+      "size": 3356
+    },
+    {
+      "rel": "assets/icons/ram.png",
+      "size": 1881
+    },
+    {
+      "rel": "assets/icons/rarity_common.png",
+      "size": 3616
+    },
+    {
+      "rel": "assets/icons/rarity_epic.png",
+      "size": 4157
+    },
+    {
+      "rel": "assets/icons/rarity_legendary.png",
+      "size": 4446
+    },
+    {
+      "rel": "assets/icons/rarity_rare.png",
+      "size": 3674
+    },
+    {
+      "rel": "assets/icons/recon.png",
+      "size": 2922
+    },
+    {
+      "rel": "assets/icons/repair.png",
+      "size": 2616
+    },
+    {
+      "rel": "assets/icons/sail.png",
+      "size": 2152
+    },
+    {
+      "rel": "assets/icons/school.png",
+      "size": 2508
+    },
+    {
+      "rel": "assets/icons/seagull.png",
+      "size": 1818
+    },
+    {
+      "rel": "assets/icons/sonar.png",
+      "size": 3177
+    },
+    {
+      "rel": "assets/icons/stasis.png",
+      "size": 4042
+    },
+    {
+      "rel": "assets/icons/stat_bestkills.png",
+      "size": 1988
+    },
+    {
+      "rel": "assets/icons/stat_bestscore.png",
+      "size": 2110
+    },
+    {
+      "rel": "assets/icons/stat_bosskills.png",
+      "size": 1865
+    },
+    {
+      "rel": "assets/icons/stat_longest.png",
+      "size": 2237
+    },
+    {
+      "rel": "assets/icons/stat_runs.png",
+      "size": 2256
+    },
+    {
+      "rel": "assets/icons/stat_winrate.png",
+      "size": 2350
+    },
+    {
+      "rel": "assets/icons/tentacle.png",
+      "size": 2480
+    },
+    {
+      "rel": "assets/icons/thunderhead.png",
+      "size": 1760
+    },
+    {
+      "rel": "assets/icons/tide.png",
+      "size": 2602
+    },
+    {
+      "rel": "assets/icons/vortex.png",
+      "size": 3540
+    },
+    {
+      "rel": "assets/icons/vortexAnchor.png",
+      "size": 2325
+    },
+    {
+      "rel": "assets/icons/whalesong.png",
+      "size": 2487
+    },
+    {
+      "rel": "assets/icons/whirlpool.png",
+      "size": 2460
+    },
+    {
+      "rel": "assets/keyart.jpg",
+      "size": 129711
+    },
+    {
+      "rel": "assets/keyart_1024.jpg",
+      "size": 60911
+    },
+    {
+      "rel": "assets/sprites/boat_row.png",
+      "size": 8474
+    },
+    {
+      "rel": "assets/sprites/event_altar.png",
+      "size": 10560
+    },
+    {
+      "rel": "assets/sprites/event_chest.png",
+      "size": 5681
+    },
+    {
+      "rel": "assets/sprites/event_merchant.png",
+      "size": 8629
+    },
+    {
+      "rel": "assets/sprites/event_stormEye.png",
+      "size": 18542
+    },
+    {
+      "rel": "assets/sprites/event_survivor.png",
+      "size": 6025
+    },
+    {
+      "rel": "assets/sprites/fish.png",
+      "size": 2177
+    },
+    {
+      "rel": "assets/sprites/fish_angler.png",
+      "size": 14048
+    },
+    {
+      "rel": "assets/sprites/fish_armored.png",
+      "size": 16255
+    },
+    {
+      "rel": "assets/sprites/fish_barracuda.png",
+      "size": 10967
+    },
+    {
+      "rel": "assets/sprites/fish_common.png",
+      "size": 6937
+    },
+    {
+      "rel": "assets/sprites/fish_eel.png",
+      "size": 11956
+    },
+    {
+      "rel": "assets/sprites/fish_elite.png",
+      "size": 32035
+    },
+    {
+      "rel": "assets/sprites/fish_herring.png",
+      "size": 4815
+    },
+    {
+      "rel": "assets/sprites/fish_poison.png",
+      "size": 16320
+    },
+    {
+      "rel": "assets/sprites/fish_puffer.png",
+      "size": 18301
+    },
+    {
+      "rel": "assets/sprites/hut_stilt.png",
+      "size": 12876
+    },
+    {
+      "rel": "assets/sprites/kelp.png",
+      "size": 8707
+    },
+    {
+      "rel": "assets/sprites/lighthouse.png",
+      "size": 12026
+    },
+    {
+      "rel": "assets/sprites/net_rack.png",
+      "size": 11915
+    },
+    {
+      "rel": "assets/sprites/shark.png",
+      "size": 4433
+    },
+    {
+      "rel": "assets/sprites/ship.png",
+      "size": 3683
+    },
+    {
+      "rel": "assets/sprites/ship_art.png",
+      "size": 14823
+    },
+    {
+      "rel": "assets/sprites/ship_art_lit.png",
+      "size": 10627
+    },
+    {
+      "rel": "assets/sprites/ship_lantern_hull.png",
+      "size": 19424
+    },
+    {
+      "rel": "assets/sprites/ship_main_hull.png",
+      "size": 17065
+    },
+    {
+      "rel": "assets/sprites/ship_ram_hull.png",
+      "size": 19527
+    },
+    {
+      "rel": "assets/sprites/wreck.png",
+      "size": 18181
+    },
+    {
+      "rel": "assets/tex/sand_ground.jpg",
+      "size": 48049
+    },
+    {
+      "rel": "game.js",
+      "size": 844
+    },
+    {
+      "rel": "game.json",
+      "size": 113
+    },
+    {
+      "rel": "js/achievements.js",
+      "size": 4883
+    },
+    {
+      "rel": "js/actionconfig.js",
+      "size": 1854
+    },
+    {
+      "rel": "js/actions.js",
+      "size": 19527
+    },
+    {
+      "rel": "js/ads.js",
+      "size": 2792
+    },
+    {
+      "rel": "js/archive.js",
+      "size": 8792
+    },
+    {
+      "rel": "js/audio.js",
+      "size": 60581
+    },
+    {
+      "rel": "js/biomeBoss.js",
+      "size": 37617
+    },
+    {
+      "rel": "js/biomegold.js",
+      "size": 4117
+    },
+    {
+      "rel": "js/boss.js",
+      "size": 33445
+    },
+    {
+      "rel": "js/camera.js",
+      "size": 2446
+    },
+    {
+      "rel": "js/cannon.js",
+      "size": 13468
+    },
+    {
+      "rel": "js/career.js",
+      "size": 9268
+    },
+    {
+      "rel": "js/challenges.js",
+      "size": 2297
+    },
+    {
+      "rel": "js/codexdata.js",
+      "size": 26154
+    },
+    {
+      "rel": "js/config.js",
+      "size": 44611
+    },
+    {
+      "rel": "js/content.js",
+      "size": 24149
+    },
+    {
+      "rel": "js/daily.js",
+      "size": 4773
+    },
+    {
+      "rel": "js/director.js",
+      "size": 1472
+    },
+    {
+      "rel": "js/endless.js",
+      "size": 1963
+    },
+    {
+      "rel": "js/fauna.js",
+      "size": 4167
+    },
+    {
+      "rel": "js/fish.js",
+      "size": 86607
+    },
+    {
+      "rel": "js/fx.js",
+      "size": 10093
+    },
+    {
+      "rel": "js/game.js",
+      "size": 334552
+    },
+    {
+      "rel": "js/hud.js",
+      "size": 101845
+    },
+    {
+      "rel": "js/images.js",
+      "size": 13702
+    },
+    {
+      "rel": "js/input.js",
+      "size": 11375
+    },
+    {
+      "rel": "js/islesgold.js",
+      "size": 2169
+    },
+    {
+      "rel": "js/leaderboard.js",
+      "size": 2726
+    },
+    {
+      "rel": "js/legal.js",
+      "size": 22638
+    },
+    {
+      "rel": "js/levelup.js",
+      "size": 49624
+    },
+    {
+      "rel": "js/longline.js",
+      "size": 17086
+    },
+    {
+      "rel": "js/mapbiome.js",
+      "size": 59737
+    },
+    {
+      "rel": "js/mapgen.js",
+      "size": 54146
+    },
+    {
+      "rel": "js/mapstyle.js",
+      "size": 35183
+    },
+    {
+      "rel": "js/menu.js",
+      "size": 230921
+    },
+    {
+      "rel": "js/menubg.js",
+      "size": 21164
+    },
+    {
+      "rel": "js/meta.js",
+      "size": 5831
+    },
+    {
+      "rel": "js/modes.js",
+      "size": 7999
+    },
+    {
+      "rel": "js/net/client.js",
+      "size": 18597
+    },
+    {
+      "rel": "js/net/endpoint.js",
+      "size": 1488
+    },
+    {
+      "rel": "js/net/protocol.js",
+      "size": 6845
+    },
+    {
+      "rel": "js/net/snapshot.js",
+      "size": 5798
+    },
+    {
+      "rel": "js/net/storage.js",
+      "size": 2039
+    },
+    {
+      "rel": "js/net/transport.js",
+      "size": 2528
+    },
+    {
+      "rel": "js/onboarding.js",
+      "size": 5529
+    },
+    {
+      "rel": "js/pixelfx/LICENSE",
+      "size": 1093
+    },
+    {
+      "rel": "js/pixelfx/NOTICE.txt",
+      "size": 423
+    },
+    {
+      "rel": "js/pixelfx/core/actor.js",
+      "size": 4375
+    },
+    {
+      "rel": "js/pixelfx/core/color.js",
+      "size": 5283
+    },
+    {
+      "rel": "js/pixelfx/core/font.js",
+      "size": 5399
+    },
+    {
+      "rel": "js/pixelfx/core/fx.js",
+      "size": 5124
+    },
+    {
+      "rel": "js/pixelfx/core/index.js",
+      "size": 599
+    },
+    {
+      "rel": "js/pixelfx/core/math.js",
+      "size": 6102
+    },
+    {
+      "rel": "js/pixelfx/core/painter.js",
+      "size": 16842
+    },
+    {
+      "rel": "js/pixelfx/core/particles.js",
+      "size": 3242
+    },
+    {
+      "rel": "js/pixelfx/core/shapes.js",
+      "size": 2225
+    },
+    {
+      "rel": "js/pixelfx/core/sim.js",
+      "size": 19530
+    },
+    {
+      "rel": "js/pixelfx/fx/explosions/_lib.js",
+      "size": 23224
+    },
+    {
+      "rel": "js/pixelfx/fx/explosions/small-explosion.js",
+      "size": 8319
+    },
+    {
+      "rel": "js/pixelfx/fx/explosions/smoke-bomb.js",
+      "size": 9616
+    },
+    {
+      "rel": "js/pixelfx/fx/impacts/hit-spark.js",
+      "size": 4254
+    },
+    {
+      "rel": "js/pixelfx/fx/water/_lib.js",
+      "size": 9701
+    },
+    {
+      "rel": "js/pixelfx/fx/water/ripples.js",
+      "size": 3940
+    },
+    {
+      "rel": "js/pixelfx/fx/water/splash.js",
+      "size": 12985
+    },
+    {
+      "rel": "js/platform.js",
+      "size": 4130
+    },
+    {
+      "rel": "js/postfx.js",
+      "size": 5174
+    },
+    {
+      "rel": "js/pvp/arsenal.js",
+      "size": 7398
+    },
+    {
+      "rel": "js/pvp/boss-arena.js",
+      "size": 4870
+    },
+    {
+      "rel": "js/pvp/bot.js",
+      "size": 2764
+    },
+    {
+      "rel": "js/pvp/build.js",
+      "size": 4420
+    },
+    {
+      "rel": "js/pvp/choice-ui.js",
+      "size": 7209
+    },
+    {
+      "rel": "js/pvp/pvp-mode.js",
+      "size": 11220
+    },
+    {
+      "rel": "js/pvp/render-lite.js",
+      "size": 8768
+    },
+    {
+      "rel": "js/pvp/rules.js",
+      "size": 4467
+    },
+    {
+      "rel": "js/pvp/session.js",
+      "size": 22660
+    },
+    {
+      "rel": "js/pvp/sim.js",
+      "size": 28497
+    },
+    {
+      "rel": "js/result.js",
+      "size": 44750
+    },
+    {
+      "rel": "js/rng.js",
+      "size": 1916
+    },
+    {
+      "rel": "js/runEvents.js",
+      "size": 52332
+    },
+    {
+      "rel": "js/sea.js",
+      "size": 4201
+    },
+    {
+      "rel": "js/seabed.js",
+      "size": 21880
+    },
+    {
+      "rel": "js/seagl.js",
+      "size": 26434
+    },
+    {
+      "rel": "js/sealife.js",
+      "size": 17924
+    },
+    {
+      "rel": "js/settings.js",
+      "size": 4176
+    },
+    {
+      "rel": "js/shark.js",
+      "size": 18781
+    },
+    {
+      "rel": "js/ship.js",
+      "size": 55093
+    },
+    {
+      "rel": "js/statusConfig.js",
+      "size": 3126
+    },
+    {
+      "rel": "js/statuses.js",
+      "size": 18413
+    },
+    {
+      "rel": "js/storage.js",
+      "size": 746
+    },
+    {
+      "rel": "js/telemetry.js",
+      "size": 9111
+    },
+    {
+      "rel": "js/theme.js",
+      "size": 5881
+    },
+    {
+      "rel": "js/typography.js",
+      "size": 4514
+    },
+    {
+      "rel": "js/ui.js",
+      "size": 1732
+    },
+    {
+      "rel": "js/vfx.js",
+      "size": 41655
+    },
+    {
+      "rel": "js/watertile.js",
+      "size": 4164
+    },
+    {
+      "rel": "js/weapons.js",
+      "size": 74941
+    },
+    {
+      "rel": "js/worlddata.js",
+      "size": 15245
+    },
+    {
+      "rel": "js/worldgame.js",
+      "size": 22041
+    },
+    {
+      "rel": "js/worldmap.js",
+      "size": 59738
+    },
+    {
+      "rel": "js/worldsave.js",
+      "size": 10175
+    },
+    {
+      "rel": "package.json",
+      "size": 687
+    },
+    {
+      "rel": "project.config.json",
+      "size": 1735
+    }
+  ]
+}

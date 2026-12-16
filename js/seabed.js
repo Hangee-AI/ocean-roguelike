@@ -64,10 +64,28 @@ export class Seabed {
     cv.width = w; cv.height = h;
     const ctx = cv.getContext('2d');
     const img = ctx.createImageData(w, h);
+    // 深度网格的列插值与世界 x 坐标只和 px 有关；行插值在 stepBuild 中按 py 计算。
+    // 预计算与原 depthAt 完全相同的浮点运算顺序，避免每像素重复 floor/clamp。
+    const gw = this._gw;
+    const gh = this._gh;
+    const wxAt = new Float64Array(w);
+    const x0 = new Int32Array(w);
+    const x1 = new Int32Array(w);
+    const txAt = new Float64Array(w);
+    for (let px = 0; px < w; px++) {
+      const wx = ((px + 0.5) / w) * CONFIG.world.width;
+      const fxp = (wx / CONFIG.world.width) * gw - 0.5;
+      const ix0 = Math.max(0, Math.min(gw - 1, Math.floor(fxp)));
+      wxAt[px] = wx;
+      x0[px] = ix0;
+      x1[px] = Math.min(gw - 1, ix0 + 1);
+      txAt[px] = Math.max(0, Math.min(1, fxp - ix0));
+    }
     // 地图模板自带海床色优先：珊瑚白沙 / 冰海灰砾 / 渔村暖沙 / 墓场淤泥 / 裂谷黑岩
     const pal = (this.mapGen.map.palette && this.mapGen.map.palette.seabed) || {};
     this._bs = {
       cfg, s, w, h, cv, ctx, img, data: img.data, py: 0,
+      gw, gh, wxAt, x0, x1, txAt,
       sand: hexToRgb(pal.sandColor || cfg.sandColor),
       silt: hexToRgb(pal.siltColor || cfg.siltColor),
       abyss: hexToRgb(pal.abyssColor || cfg.abyssColor),
@@ -97,13 +115,24 @@ export class Seabed {
 
   stepBuild(rows) {
     const B = this._bs;
-    const { w, h, data, cfg, sand, silt, abyss } = B;
+    const { w, h, data, sand, silt, abyss, gw, gh, wxAt, x0, x1, txAt } = B;
+    const grid = this._grid;
     const end = Math.min(h, B.py + Math.max(1, rows | 0));
     for (let py = B.py; py < end; py++) {
       const wy = ((py + 0.5) / h) * CONFIG.world.height;
+      // 与 depthAt(wx, wy) 相同的行坐标、clamp 与双线性权重。
+      const fyp = (wy / CONFIG.world.height) * gh - 0.5;
+      const y0 = Math.max(0, Math.min(gh - 1, Math.floor(fyp)));
+      const y1 = Math.min(gh - 1, y0 + 1);
+      const ty = Math.max(0, Math.min(1, fyp - y0));
+      const row0 = y0 * gw, row1 = y1 * gw;
       for (let px = 0; px < w; px++) {
-        const wx = ((px + 0.5) / w) * CONFIG.world.width;
-        const depth = this.depthAt(wx, wy);
+        const wx = wxAt[px];
+        const gx0 = x0[px], gx1 = x1[px], tx = txAt[px];
+        const ga = grid[row0 + gx0], gb = grid[row0 + gx1];
+        const gc = grid[row1 + gx0], gd = grid[row1 + gx1];
+        const depth = (ga * (1 - tx) + gb * tx) * (1 - ty)
+          + (gc * (1 - tx) + gd * tx) * ty;
 
         // 三段基色插值：沙 → 淤泥 → 深渊
         let r, g, b;

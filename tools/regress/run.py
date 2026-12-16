@@ -1033,6 +1033,292 @@ def test_presentation(browser, base, checker):
     ctx.close()
 
 
+def test_p18_d3(browser, base, checker):
+    """P18-D3：低端自动分级/运行时自动降级/无 WebGL+离线可玩/海图重烘缓存/新视觉不绕开降级。"""
+    print("\n[3.7] 性能降级、离线与海图重烘（P18-D3）")
+
+    DEVICE_SHIM = """
+    (device) => {
+      let _tt;
+      Object.defineProperty(window, 'tt', {
+        configurable: true,
+        get() { return _tt; },
+        set(v) {
+          const orig = v.getSystemInfoSync.bind(v);
+          v.getSystemInfoSync = () => Object.assign({}, orig(), device);
+          _tt = v;
+        },
+      });
+    }
+    """
+    NO_WEBGL = """
+    (() => {
+      const orig = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+        if (String(type || '').toLowerCase().indexOf('webgl') >= 0) return null;
+        return orig.call(this, type, ...args);
+      };
+    })();
+    """
+
+    def open_device(device, dpr=3, no_webgl=False, offline_ext=False):
+        ctx = browser.new_context(viewport=VIEW, device_scale_factor=dpr)
+        if offline_ext:
+            # 只允许本地静态资源；任何外网/埋点/联机请求一律失败，模拟断网
+            def _route(route):
+                u = route.request.url
+                if u.startswith(base) or u.startswith("data:") or u.startswith("blob:") or u.startswith("http://127.0.0.1"):
+                    route.continue_()
+                else:
+                    route.abort()
+            ctx.route("**/*", _route)
+        page = ctx.new_page()
+        page.set_default_timeout(180_000)
+        errs = []
+        page.on("console", lambda m: errs.append(("console", m.type, m.text)) if m.type == "error" else None)
+        page.on("pageerror", lambda e: errs.append(("pageerror", str(e))))
+        page.on("response", lambda r: errs.append(("http", r.status, r.url)) if r.status >= 400 else None)
+        if device is not None:
+            page.add_init_script(f"({DEVICE_SHIM})({json.dumps(device)})")
+        if no_webgl:
+            page.add_init_script(NO_WEBGL)
+        page.goto(f"{base}?seed=scan0&tlm=off", wait_until="load")
+        page.wait_for_function("window.__game && window.__game._worldReady", timeout=90_000)
+        page.evaluate("window.__game.running = false")
+        install_helpers(page)
+        return ctx, page, errs
+
+    # ── 1. 低端/中端设备自动分级（不靠 ?tier= 强制） ──
+    ctx, page, errs = open_device({"benchmarkLevel": 5, "memorySize": 1024}, dpr=3)
+    low = page.evaluate("""() => { const g=__game;
+      g.settings.set('quality','auto');
+      return { deviceTier:g._deviceTier, tier:g.renderTier, scale:g.renderScale, dpr:g.dpr,
+        worldW:g.worldCanvas&&g.worldCanvas.width, fx:g._fxTier, vfx:g.vfx.quality, pfx:g.fx.quality,
+        post:g.postfx.tier, wakes:g._maxWakes, seaLow:g.seaGL?!!g.seaGL._low:null,
+        soundLow:!!g.sound.low, maxSfx:g.sound._maxSfx }; }""")
+    checker.eq("D3 低端自动分级: 设备档=low", low["deviceTier"], "low")
+    checker.ok("D3 低端自动分级: 世界层 0.62x / DPR 上限 1.5 / 特效 0 档 / 后处理关闭",
+               low["tier"] == "low" and low["scale"] == 0.62 and abs(low["dpr"] - 1.5) < 1e-6
+               and low["fx"] == 0 and low["vfx"] == 0 and low["pfx"] == 0 and low["post"] == 0
+               and (low["seaLow"] in (True, None)), str(low))
+    checker.ok("D3 低端自动分级: 离屏世界画布按 0.62×DPR 建立 + 尾迹上限收紧",
+               low["worldW"] == int(low["worldW"]) and low["worldW"] > 0 and low["wakes"] == 180
+               and low["worldW"] < int(960 * 1.5), str(low))
+    checker.ok("D3 低端自动分级: 音频声部预算进入低配档",
+               low["soundLow"] is True and (low["maxSfx"] or 0) <= 8, str(low))
+    run_low = page.evaluate("""() => { const g=__game; window.__R.start('solo');
+      const r = window.__R.run(5, { renderEvery: 2 });
+      return { run:r, scene:g.scene, low:g._lowQuality, hp:g.players[0].ship.hp };
+    }""")
+    checker.ok("D3 低端设备: 自动低配下可跑 5 秒并渲染",
+               run_low["scene"] == "game" and run_low["run"]["t"] > 4.5 and run_low["hp"] is not None, str(run_low["run"]))
+    page_clean(checker, "D3 低端自动分级", page, errs)
+    ctx.close()
+
+    ctx, page, errs = open_device({"benchmarkLevel": 22, "memorySize": 3072}, dpr=3)
+    mid = page.evaluate("""() => { const g=__game; g.settings.set('quality','auto');
+      return { tier:g.renderTier, scale:g.renderScale, dpr:g.dpr, fx:g._fxTier, post:g.postfx.tier, wakes:g._maxWakes }; }""")
+    checker.ok("D3 中端自动分级: 0.8x / DPR 上限 2 / 特效 1 档 / 后处理 mid",
+               mid["tier"] == "mid" and mid["scale"] == 0.8 and abs(mid["dpr"] - 2) < 1e-6
+               and mid["fx"] == 1 and mid["post"] == 1 and mid["wakes"] == 400, str(mid))
+    page_clean(checker, "D3 中端自动分级", page, errs)
+    ctx.close()
+
+    # ── 2. 运行时性能自动降级（连续 2s 平均 <45fps）：修复 scene==='play' 永不触发 ──
+    ctx, page, errs = open_page(browser, base, context_kwargs={"device_scale_factor": 2})
+    page.evaluate("window.__game.running=false; window.__game.settings.set('quality','high')")
+    pre = page.evaluate("""() => { const g=__game; window.__R.start('solo');
+      g.director.time = 2; g._perfT = 2; g._perfN = 40; g.update(1/60);
+      return { low:!!g._lowQuality, time:g.director.time }; }""")
+    checker.ok("D3 自动降级: 局内 5 秒前不误触发", pre["low"] is False, str(pre))
+    auto = page.evaluate("""() => { const g=__game; g.director.time = 6; g._perfT = 2; g._perfN = 40;
+      g.update(1/60);
+      const out = { low:!!g._lowQuality, fx:g._fxTier, vfx:g.vfx.quality, pfx:g.fx.quality,
+        post:g.postfx.tier, wakes:g._maxWakes, seaLow:g.seaGL?!!g.seaGL._low:null,
+        autoQ:g.vfx.autoQuality,
+        banner: (g.hud.floaters||[]).map(f=>f.text||'').join('|') + '|' + (g.hud.banner?g.hud.banner.text:'') };
+      return out; }""")
+    checker.ok("D3 自动降级: 慢帧 2s 后触发（scene=game），特效/后处理/海面/尾迹同步收窄",
+               auto["low"] is True and auto["fx"] == 0 and auto["vfx"] == 0 and auto["pfx"] == 0
+               and auto["post"] == 0 and auto["wakes"] == 180 and (auto["seaLow"] in (True, None))
+               and auto["autoQ"] is False, str(auto))
+    checker.ok("D3 自动降级: 给出可见提示横幅", "性能自动降级" in auto["banner"], auto["banner"][:120])
+    # 降级后切换其它设置不回弹，且继续运行不崩
+    sticky = page.evaluate("""() => { const g=__game;
+      g.settings.set('quality','auto'); g._applyPresentationSettings();
+      const a = { low:!!g._lowQuality, fx:g._fxTier, vfx:g.vfx.quality, post:g.postfx.tier, autoQ:g.vfx.autoQuality };
+      const r = window.__R.run(1.5, { renderEvery: 3 });
+      return { a, r, scene:g.scene }; }""")
+    checker.ok("D3 自动降级: 设置刷新后仍保持降级不回弹，且可继续跑",
+               sticky["a"]["low"] is True and sticky["a"]["fx"] == 0 and sticky["a"]["vfx"] == 0
+               and sticky["a"]["post"] == 0 and sticky["a"]["autoQ"] is False and sticky["r"]["t"] > 6, str(sticky))
+    page_clean(checker, "D3 运行时自动降级", page, errs)
+    ctx.close()
+
+    # ── 3. 断网 + 无 WebGL + 低配 + 降低特效：完整一局 + 重开一局 ──
+    ctx, page, errs = open_device({"benchmarkLevel": 4, "memorySize": 900}, dpr=2, no_webgl=True, offline_ext=True)
+    fb = page.evaluate("""() => { const g=__game; g.settings.set('reduceFx', true); g._applyPresentationSettings();
+      const before = { fallback:g._seaFallback, seaGL:g.seaGL, fx:g._fxTier, post:g.postfx.tier,
+        tier:g.renderTier, wakes:g._maxWakes, soundOk:!!g.sound };
+      g.menu.showCodex = false; g.scene = 'menu';
+      window.__R.start('solo');
+      const run1 = window.__R.run(4, { renderEvery: 2 });
+      const noted = !!g._fallbackNoted;
+      const ended = window.__R.forceEnd(false);
+      const r1 = { ended, scene:g.scene, result:!!(g.result&&g.result.active) };
+      // 结算 -> 回菜单 -> 再开一局：复用 2D 海面兜底与缓存海床
+      window.__R.settle('menu', 1);
+      window.__R.start('solo');
+      const run2 = window.__R.run(3, { renderEvery: 3 });
+      g.render();
+      return { before, run1, noted, r1, run2, scene:g.scene, errs:(window.__errs||[]).slice(0,3) };
+    }""")
+    checker.ok("D3 断网+无WebGL+低端: 初始化即进入 2D 海面兜底且特效全关",
+               fb["before"]["fallback"] is True and fb["before"]["seaGL"] is None
+               and fb["before"]["fx"] == 0 and fb["before"]["post"] == 0
+               and fb["before"]["tier"] == "low" and fb["before"]["soundOk"] is True, str(fb["before"]))
+    checker.ok("D3 断网+无WebGL: 第一局推进并完成到结算页",
+               fb["noted"] and fb["run1"]["t"] > 3.5 and fb["r1"]["result"] and fb["r1"]["scene"] == "result", str(fb["r1"]))
+    checker.ok("D3 断网+无WebGL: 结算后可直接再开第二局且不崩",
+               fb["run2"]["t"] > 2.5 and fb["scene"] == "game", str(fb["run2"]))
+    page_clean(checker, "D3 断网+无WebGL+低端", page, errs)
+    ctx.close()
+
+    # 降低特效时 2D 兜底动态浪线数量下降（新海面不绕开降级）
+    ctx, page, errs = open_device(None, dpr=1, no_webgl=True)
+    wave = page.evaluate("""() => { const g=__game; window.__R.start('solo');
+      const sea = g.sea, cam = g.camera;
+      const count = (reduce) => { g.settings.set('reduceFx', reduce); g._applyPresentationSettings();
+        let strokes = 0; const orig = g.ctx.stroke; g.ctx.stroke = function(){ strokes++; return orig.apply(this, arguments); };
+        try { g._renderSea2D(g.ctx, cam, sea); } finally { g.ctx.stroke = orig; }
+        return strokes; };
+      const full = count(false), reduced = count(true);
+      g.settings.set('reduceFx', false); g._applyPresentationSettings();
+      return { full, reduced }; }""")
+    checker.ok("D3 2D 海面兜底遵守降低特效（浪线 7→2）",
+               wave["full"] >= 5 and wave["reduced"] <= 2 and wave["reduced"] < wave["full"], str(wave))
+    page_clean(checker, "D3 2D 海面降级", page, errs)
+    ctx.close()
+
+    # 无 WebAudio 上下文（新音频/低端降级）：构造不抛错，播放/更新静默跳过，仍能进局
+    ctx = browser.new_context(viewport=VIEW)
+    page = ctx.new_page()
+    page.set_default_timeout(180_000)
+    errs = []
+    page.on("console", lambda m: errs.append(("console", m.type, m.text)) if m.type == "error" else None)
+    page.on("pageerror", lambda e: errs.append(("pageerror", str(e))))
+    page.add_init_script("""(() => {
+      try { Object.defineProperty(window, 'AudioContext', { value: undefined, configurable: true }); } catch (e) {}
+      try { Object.defineProperty(window, 'webkitAudioContext', { value: undefined, configurable: true }); } catch (e) {}
+    })();""")
+    page.goto(f"{base}?seed=scan0&tlm=off", wait_until="load")
+    page.wait_for_function("window.__game && window.__game._worldReady", timeout=90_000)
+    page.evaluate("window.__game.running = false")
+    install_helpers(page)
+    noaudio = page.evaluate("""() => { const g = __game, s = g.sound;
+      const before = { ok: s.ok, ctx: !!s.ctx };
+      try { s.unlock(); s.play('ui'); s.play('hit'); s.update(0.1, { storm: 0.1, scene: 'menu' }); } catch (e) { return { err: String(e) }; }
+      window.__R.start('solo', 'sail', false);
+      const r = window.__R.run(2.5, { renderEvery: 4 });
+      const after = { ok: s.ok, scene: g.scene, hp: g.players[0].ship.hp, maxSfx: s._maxSfx };
+      return { before, after, r, fatal: (document.getElementById('__err') || {}).textContent || '' };
+    }""")
+    checker.ok("D3 无 WebAudio 环境: 音频构造/播放/更新静默降级不抛错",
+               "err" not in noaudio and noaudio["before"]["ok"] is False and noaudio["after"]["ok"] is False
+               and noaudio["after"]["scene"] == "game", str(noaudio)[:400])
+    checker.ok("D3 无 WebAudio 环境: 仍可推进战斗（降级不影响玩法）",
+               noaudio.get("r", {}).get("t", 0) > 2 and noaudio["after"]["hp"] is not None, str(noaudio.get("r")))
+    page_clean(checker, "D3 无 WebAudio 降级", page, errs)
+    ctx.close()
+
+    # ── 4. 海图重烘：海床有界缓存 / 水面贴图复用 / 换取样式不阻塞、不泄漏 mapGen ──
+    ctx, page, errs = open_page(browser, base)
+    page.evaluate("window.__game.running=false; window.__game.settings.set('quality','high')")
+    bake = page.evaluate("""async () => {
+      const g = __game;
+      const waitReady = (ms=30000) => new Promise((resolve, reject) => {
+        const t0 = performance.now();
+        const tick = () => {
+          if (g._worldReady) return resolve(performance.now() - t0);
+          if (performance.now() - t0 > ms) return reject(new Error('bake timeout'));
+          // running=false 时由测试推动分帧烘焙（与主循环调用同口径）
+          try { if (g._bake && !g._worldReady) g._pumpBake(24); } catch (e) { /* 留到超时报错 */ }
+          requestAnimationFrame(tick);
+        };
+        tick();
+      });
+      const hashCv = (cv) => {
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < d.length; i += 97) { h ^= d[i]; h = Math.imul(h, 16777619); }
+        return h >>> 0;
+      };
+      const sbProto = Object.getPrototypeOf(g.seabed);
+      let buildCalls = 0;
+      const origStep = sbProto.stepBuild;
+      sbProto.stepBuild = function(...a){ buildCalls++; return origStep.apply(this, a); };
+      const launch = async (region) => {
+        if (g.scene !== 'menu' && g.scene !== 'world') g._toMenu();
+        buildCalls = 0;
+        const t0 = performance.now();
+        g._worldRegion = region;
+        g._doLaunchRegion(region, true);
+        const needBake = !!g._bake && !g._worldReady;
+        const waited = await waitReady();
+        const wall = performance.now() - t0;
+        return { needBake, wall, waited, buildCalls, ready: !!g._worldReady && g.scene === 'game',
+          style: g.mapGen.map.styleId, seed: g.mapGen.map.seed,
+          seabedHash: hashCv(g.seabed.canvas), cacheSize: g._seabedCache.size,
+          mapGenLeak: g.seabed.mapGen !== null, waterTile: !!g._waterTile,
+          waterRef: g._waterTile };
+      };
+      // 初始世界使用 scan0 lagoon；依次切到冰海/裂谷，再切回冰海（应命中缓存）
+      const a = await launch('strait');
+      const b = await launch('abyss');
+      const c = await launch('strait');
+      sbProto.stepBuild = origStep;
+      // 同一 Game 实例的水面贴图只烘焙一次
+      const sameWater = a.waterRef === c.waterRef;
+      return { a, b, c, sameWater, cacheSize: g._seabedCache.size };
+    }""")
+    checker.ok("D3 海图重烘: 冷切换可完成且记录缓存（strait/abyss）",
+               bake["a"]["ready"] and bake["b"]["ready"] and bake["a"]["buildCalls"] > 0 and bake["b"]["buildCalls"] > 0
+               and bake["a"]["cacheSize"] >= 1 and bake["b"]["cacheSize"] >= 2, str({k:bake["a"][k] for k in ("wall","buildCalls","cacheSize","style")}))
+    checker.ok("D3 海图重烘: 切回已烘风格命中缓存（stepBuild 0 次、海床像素一致）",
+               bake["c"]["ready"] and bake["c"]["buildCalls"] == 0 and bake["c"]["needBake"]
+               and bake["c"]["seabedHash"] == bake["a"]["seabedHash"], str({k:bake["c"][k] for k in ("wall","buildCalls","seabedHash","style")}))
+    checker.ok("D3 海图重烘: 水面贴图同一实例复用 + 缓存不持有旧 MapGen",
+               bake["sameWater"] and bake["a"]["mapGenLeak"] is False and bake["c"]["mapGenLeak"] is False
+               and bake["cacheSize"] <= 4, str({"sameWater":bake["sameWater"],"cache":bake["cacheSize"]}))
+    # 烘焙遮罩：前 250ms 不闪；之后只画小面板，不铺全屏黑底（不阻塞首帧）
+    overlay = page.evaluate("""() => { const g = __game;
+      const calls = [];
+      const mock = new Proxy({}, {
+        get(t, k) {
+          if (k in t) return t[k];
+          if (k === 'roundRect' || k === 'fillRect') t[k] = (...a) => calls.push([k, ...a]);
+          else if (['save','restore','beginPath','fill','fillText'].includes(k)) t[k] = (...a) => calls.push([k, ...a]);
+          else t[k] = undefined;
+          return t[k];
+        },
+        set(t, k, v) { t[k] = v; return true; },
+      });
+      g._pendingStart = true; g._bake = { done: 5, total: 10 }; g._bakeProgress = () => 0.5;
+      const origReady = g._worldReady; g._worldReady = false;
+      g._bakePendingAt = performance.now();
+      g._renderBakeOverlay(mock);
+      const early = calls.length;
+      g._bakePendingAt = performance.now() - 400;
+      g._renderBakeOverlay(mock);
+      const fullScreen = calls.some(c => c[0] === 'fillRect' && c[3] >= g.viewW && c[4] >= g.viewH);
+      g._pendingStart = false; g._bake = null; g._worldReady = origReady; delete g._bakeProgress;
+      return { early, total: calls.length, fullScreen }; }""")
+    checker.ok("D3 烘焙遮罩: 250ms 内不闪遮罩，之后轻量进度条不铺全屏黑底",
+               overlay["early"] == 0 and overlay["total"] > 0 and overlay["fullScreen"] is False, str(overlay))
+    page_clean(checker, "D3 海图重烘缓存", page, errs)
+    ctx.close()
+
+
 def run_one_mixed(page, mode, seconds, win, challenge=None):
     """开一局并跑到指定秒数；返回结束快照。"""
     helper = "window.__R"
@@ -1195,7 +1481,8 @@ def test_monkey(browser, base, checker):
     checker.ok("Monkey: 点击次数 ≥ 500", click_count >= 500, f"clicks={click_count}")
     checker.ok("Monkey: 主循环仍在跑（未卡死）", page.evaluate("__game.running") is True)
     checker.ok("Monkey: rAF 帧持续增长", f2 > f1, f"{f1} -> {f2}")
-    checker.ok("Monkey: 页面仍可交互", st["scene"] in ("menu", "game", "result"), str(st)[:200])
+    # 大世界海图 scene='world' 是正常场景（B2-22 已知断言白名单缺口，C2/B1-5 同修复）
+    checker.ok("Monkey: 页面仍可交互", st["scene"] in ("menu", "game", "result", "world"), str(st)[:200])
     page_clean(checker, "Monkey", page, errs)
     ctx.close()
 
@@ -1231,7 +1518,7 @@ def test_monkey(browser, base, checker):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,e5,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,e5,d3,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -1263,6 +1550,8 @@ def main():
                     test_environment(browser, base, checker)
                 if do_all or "e5" in only:
                     test_presentation(browser, base, checker)
+                if do_all or "d3" in only:
+                    test_p18_d3(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:
