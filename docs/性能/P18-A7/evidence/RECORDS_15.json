@@ -1,0 +1,1790 @@
+[
+ {
+  "seed": "sim11",
+  "ship": "sail",
+  "arch": "gunner",
+  "noItems": false,
+  "init": {
+   "scene": "game",
+   "map": {
+    "styleId": "lagoon",
+    "biome": "reef"
+   },
+   "hp": 116,
+   "maxHp": 116,
+   "meta": 0,
+   "archiveRuns": 0
+  },
+  "layers": [
+   {
+    "ok": true,
+    "error": null,
+    "steps": 6736,
+    "scene": "result",
+    "finished": true,
+    "layer": 1,
+    "win": true,
+    "duration": 180.01,
+    "totalTime": 180.01,
+    "kills": 733,
+    "score": 10570,
+    "relics": 763,
+    "cause": "被珊瑚孢子灼沉",
+    "causeKey": "coral",
+    "hp": 38,
+    "maxHp": 116,
+    "minHp": 36.3,
+    "minHpPct": 31,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "lagoon",
+      "biome": "reef"
+     },
+     "hp": 38,
+     "maxHp": 116,
+     "level": 9,
+     "weapons": {
+      "broadside": 4,
+      "sail": 2,
+      "mine": 1,
+      "beacon": 2,
+      "ballista": 2,
+      "compass": 3,
+      "loader": 2
+     },
+     "evoNames": [
+      "连环炮阵"
+     ],
+     "items": [],
+     "ghost": true
+    },
+    "result": {
+     "title": null,
+     "subtitle": "第一层 潮底 · 代价3:00 · 回报遗物与记录",
+     "next": 2,
+     "bossKilled": false,
+     "modeEndgame": false,
+     "preserved": "",
+     "loot": ""
+    },
+    "archived": {
+     "abyss": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": false
+    },
+    "metaRelics": 0
+   },
+   {
+    "ok": true,
+    "error": null,
+    "steps": 4093,
+    "scene": "result",
+    "finished": true,
+    "layer": 2,
+    "win": true,
+    "duration": 90.03,
+    "totalTime": 270.03,
+    "kills": 760,
+    "score": 10590,
+    "relics": 1695,
+    "cause": "被鲨鱼撕咬",
+    "causeKey": "shark",
+    "hp": 75.1,
+    "maxHp": 87,
+    "minHp": 52,
+    "minHpPct": 60,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "lagoon",
+      "biome": "reef"
+     },
+     "hp": 75.1,
+     "maxHp": 87,
+     "level": 12,
+     "weapons": {
+      "broadside": 5,
+      "sail": 3,
+      "mine": 2,
+      "beacon": 2,
+      "ballista": 3,
+      "compass": 3,
+      "loader": 3
+     },
+     "evoNames": [
+      "连环炮阵",
+      "焚天灯塔"
+     ],
+     "items": [
+      "raft"
+     ],
+     "ghost": true
+    },
+    "result": {
+     "title": "深 渊 已 渡",
+     "subtitle": "第二层 深渊续行 · 已渡 · 第1层已计入",
+     "next": 3,
+     "bossKilled": true,
+     "modeEndgame": true,
+     "preserved": "第 1 层 潮底 已计入",
+     "loot": "战利品 救生筏 · 补给已满 · 折算 +35 遗物"
+    },
+    "archived": {
+     "abyss": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": false
+    },
+    "metaRelics": 572
+   },
+   {
+    "ok": true,
+    "error": null,
+    "steps": 2941,
+    "scene": "result",
+    "finished": true,
+    "layer": 3,
+    "win": true,
+    "duration": 60,
+    "totalTime": 330.03,
+    "kills": 664,
+    "score": 8980,
+    "relics": 1623,
+    "cause": "被珊瑚孢子灼沉",
+    "causeKey": "coral",
+    "hp": 70.1,
+    "maxHp": 70,
+    "minHp": 49.3,
+    "minHpPct": 70,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "lagoon",
+      "biome": "reef"
+     },
+     "hp": 70.1,
+     "maxHp": 70,
+     "level": 15,
+     "weapons": {
+      "broadside": 5,
+      "sail": 3,
+      "mine": 2,
+      "beacon": 5,
+      "ballista": 5,
+      "compass": 3,
+      "loader": 3
+     },
+     "evoNames": [
+      "连环炮阵",
+      "焚天灯塔"
+     ],
+     "items": [
+      "repair",
+      "raft"
+     ],
+     "ghost": true
+    },
+    "result": {
+     "title": "海 眼 已 平",
+     "subtitle": "第三层 海眼 · 已平 · 独立记录",
+     "next": null,
+     "bossKilled": true,
+     "modeEndgame": true,
+     "preserved": "第 1–2 层已保留",
+     "loot": "战利品 救生筏 · 补给已满 · 折算 +35 遗物"
+    },
+    "archived": {
+     "abyss": {
+      "runs": 1,
+      "clears": 1,
+      "bestScore": 10590,
+      "bestTime": 90,
+      "bestKills": 760
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": true
+    },
+    "metaRelics": 1928
+   }
+  ],
+  "transitions": [
+   {
+    "from": 1,
+    "to": 2,
+    "scene": "game",
+    "layerNow": 2,
+    "pendingRelicsBefore": 763,
+    "costPercent": 25,
+    "relicCostActual": 191,
+    "metaBefore": 0,
+    "metaAfterSettle": 572,
+    "maxHpBefore": 116,
+    "maxHpAfter": 87,
+    "hpAfter": 52,
+    "timeStart": 180.0083333333257,
+    "deadline": 270.0083333333257,
+    "archiveRunsAfter": 1,
+    "mode": "abyss",
+    "abyssBefore": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    }
+   },
+   {
+    "from": 2,
+    "to": 3,
+    "scene": "game",
+    "layerNow": 3,
+    "pendingRelicsBefore": 1695,
+    "costPercent": 20,
+    "relicCostActual": 339,
+    "metaBefore": 572,
+    "metaAfterSettle": 1928,
+    "maxHpBefore": 87,
+    "maxHpAfter": 70,
+    "hpAfter": 70,
+    "timeStart": 270.0333333333322,
+    "deadline": 330.0333333333322,
+    "bossActive": true,
+    "abyssAfterSettle": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 10590,
+     "bestTime": 90,
+     "bestKills": 760
+    },
+    "eyeBefore": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    }
+   }
+  ],
+  "beforeSettle": {
+   "arch": {
+    "abyss": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 10590,
+     "bestTime": 90,
+     "bestKills": 760
+    },
+    "eye": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    },
+    "eyeUnlocked": true
+   },
+   "ach": [
+    "endgame_tidefloor",
+    "endgame_abyss"
+   ],
+   "archiveRuns": 1,
+   "wins": 1,
+   "meta": 1928
+  },
+  "afterSettle": {
+   "scene": "menu",
+   "arch": {
+    "abyss": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 10590,
+     "bestTime": 90,
+     "bestKills": 760
+    },
+    "eye": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 8980,
+     "bestTime": 60,
+     "bestKills": 664
+    },
+    "eyeUnlocked": true
+   },
+   "ach": [
+    "endgame_tidefloor",
+    "endgame_abyss",
+    "endgame_eye"
+   ],
+   "archiveRuns": 1,
+   "wins": 1,
+   "meta": 3551
+  },
+  "errs": [],
+  "elapsed": 2.17,
+  "consoleErrors": [],
+  "chainId": "C1"
+ },
+ {
+  "seed": "sim12",
+  "ship": "ram",
+  "arch": "summon",
+  "noItems": false,
+  "init": {
+   "scene": "game",
+   "map": {
+    "styleId": "abyss",
+    "biome": "graveyard"
+   },
+   "hp": 116,
+   "maxHp": 116,
+   "meta": 0,
+   "archiveRuns": 0
+  },
+  "layers": [
+   {
+    "ok": true,
+    "error": null,
+    "steps": 6479,
+    "scene": "result",
+    "finished": true,
+    "layer": 1,
+    "win": true,
+    "duration": 180.02,
+    "totalTime": 180.02,
+    "kills": 667,
+    "score": 11841,
+    "relics": 737,
+    "cause": "被灯鮟鱇拖进鱼群",
+    "causeKey": "angler",
+    "hp": 88,
+    "maxHp": 116,
+    "minHp": 2.2,
+    "minHpPct": 2,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "abyss",
+      "biome": "graveyard"
+     },
+     "hp": 88,
+     "maxHp": 116,
+     "level": 11,
+     "weapons": {
+      "broadside": 4,
+      "lightning": 4,
+      "charge": 5,
+      "mine": 2,
+      "compass": 2,
+      "ram": 1,
+      "tide": 2
+     },
+     "evoNames": [
+      "风暴之心",
+      "破城冲角",
+      "深渊雷区"
+     ],
+     "items": [],
+     "ghost": false
+    },
+    "result": {
+     "title": null,
+     "subtitle": "第一层 潮底 · 代价3:00 · 回报遗物与记录",
+     "next": 2,
+     "bossKilled": true,
+     "modeEndgame": false,
+     "preserved": "",
+     "loot": ""
+    },
+    "archived": {
+     "abyss": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": false
+    },
+    "metaRelics": 0
+   },
+   {
+    "ok": true,
+    "error": null,
+    "steps": 3757,
+    "scene": "result",
+    "finished": true,
+    "layer": 2,
+    "win": true,
+    "duration": 90.03,
+    "totalTime": 270.04,
+    "kills": 806,
+    "score": 9910,
+    "relics": 1707,
+    "cause": "被鱼群撞沉",
+    "causeKey": "fish",
+    "hp": 78.9,
+    "maxHp": 87,
+    "minHp": 37.1,
+    "minHpPct": 43,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "abyss",
+      "biome": "graveyard"
+     },
+     "hp": 78.9,
+     "maxHp": 87,
+     "level": 16,
+     "weapons": {
+      "broadside": 5,
+      "lightning": 5,
+      "charge": 5,
+      "mine": 5,
+      "compass": 3,
+      "ram": 3,
+      "tide": 3
+     },
+     "evoNames": [
+      "风暴之心",
+      "破城冲角",
+      "深渊雷区"
+     ],
+     "items": [
+      "raft"
+     ],
+     "ghost": true
+    },
+    "result": {
+     "title": "深 渊 已 渡",
+     "subtitle": "第二层 深渊续行 · 已渡 · 第1层已计入",
+     "next": 3,
+     "bossKilled": true,
+     "modeEndgame": true,
+     "preserved": "第 1 层 潮底 已计入",
+     "loot": "战利品 救生筏 · 补给已满 · 折算 +35 遗物"
+    },
+    "archived": {
+     "abyss": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": false
+    },
+    "metaRelics": 553
+   },
+   {
+    "ok": true,
+    "error": null,
+    "steps": 2467,
+    "scene": "result",
+    "finished": true,
+    "layer": 3,
+    "win": true,
+    "duration": 60.02,
+    "totalTime": 330.06,
+    "kills": 504,
+    "score": 7300,
+    "relics": 1303,
+    "cause": "被电鳗电麻击沉",
+    "causeKey": "eel",
+    "hp": 54.4,
+    "maxHp": 70,
+    "minHp": 39.8,
+    "minHpPct": 57,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "abyss",
+      "biome": "graveyard"
+     },
+     "hp": 54.4,
+     "maxHp": 70,
+     "level": 18,
+     "weapons": {
+      "broadside": 5,
+      "lightning": 5,
+      "charge": 5,
+      "mine": 5,
+      "compass": 3,
+      "ram": 3,
+      "tide": 3
+     },
+     "evoNames": [
+      "风暴之心",
+      "破城冲角",
+      "深渊雷区"
+     ],
+     "items": [
+      "raft"
+     ],
+     "ghost": true
+    },
+    "result": {
+     "title": "海 眼 已 平",
+     "subtitle": "第三层 海眼 · 已平 · 独立记录",
+     "next": null,
+     "bossKilled": true,
+     "modeEndgame": true,
+     "preserved": "第 1–2 层已保留",
+     "loot": "战利品 救生筏 · 补给已满 · 折算 +35 遗物"
+    },
+    "archived": {
+     "abyss": {
+      "runs": 1,
+      "clears": 1,
+      "bestScore": 9910,
+      "bestTime": 90,
+      "bestKills": 806
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": true
+    },
+    "metaRelics": 1919
+   }
+  ],
+  "transitions": [
+   {
+    "from": 1,
+    "to": 2,
+    "scene": "game",
+    "layerNow": 2,
+    "pendingRelicsBefore": 737,
+    "costPercent": 25,
+    "relicCostActual": 184,
+    "metaBefore": 0,
+    "metaAfterSettle": 553,
+    "maxHpBefore": 116,
+    "maxHpAfter": 87,
+    "hpAfter": 87,
+    "timeStart": 180.016666666659,
+    "deadline": 270.01666666665903,
+    "archiveRunsAfter": 1,
+    "mode": "abyss",
+    "abyssBefore": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    }
+   },
+   {
+    "from": 2,
+    "to": 3,
+    "scene": "game",
+    "layerNow": 3,
+    "pendingRelicsBefore": 1707,
+    "costPercent": 20,
+    "relicCostActual": 341,
+    "metaBefore": 553,
+    "metaAfterSettle": 1919,
+    "maxHpBefore": 87,
+    "maxHpAfter": 70,
+    "hpAfter": 70,
+    "timeStart": 270.0416666666658,
+    "deadline": 330.0416666666658,
+    "bossActive": true,
+    "abyssAfterSettle": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 9910,
+     "bestTime": 90,
+     "bestKills": 806
+    },
+    "eyeBefore": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    }
+   }
+  ],
+  "beforeSettle": {
+   "arch": {
+    "abyss": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 9910,
+     "bestTime": 90,
+     "bestKills": 806
+    },
+    "eye": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    },
+    "eyeUnlocked": true
+   },
+   "ach": [
+    "endgame_tidefloor",
+    "endgame_abyss"
+   ],
+   "archiveRuns": 1,
+   "wins": 1,
+   "meta": 1919
+  },
+  "afterSettle": {
+   "scene": "menu",
+   "arch": {
+    "abyss": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 9910,
+     "bestTime": 90,
+     "bestKills": 806
+    },
+    "eye": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 7300,
+     "bestTime": 60,
+     "bestKills": 504
+    },
+    "eyeUnlocked": true
+   },
+   "ach": [
+    "endgame_tidefloor",
+    "endgame_abyss",
+    "endgame_eye"
+   ],
+   "archiveRuns": 1,
+   "wins": 1,
+   "meta": 3222
+  },
+  "errs": [],
+  "elapsed": 2.06,
+  "consoleErrors": [],
+  "chainId": "C2"
+ },
+ {
+  "seed": "sim13",
+  "ship": "lantern",
+  "arch": "control",
+  "noItems": false,
+  "init": {
+   "scene": "game",
+   "map": {
+    "styleId": "lagoon",
+    "biome": "reef"
+   },
+   "hp": 116,
+   "maxHp": 116,
+   "meta": 0,
+   "archiveRuns": 0
+  },
+  "layers": [
+   {
+    "ok": true,
+    "error": null,
+    "steps": 6463,
+    "scene": "result",
+    "finished": true,
+    "layer": 1,
+    "win": true,
+    "duration": 180.02,
+    "totalTime": 180.02,
+    "kills": 728,
+    "score": 11900,
+    "relics": 798,
+    "cause": "被河豚自爆炸沉",
+    "causeKey": "puffer",
+    "hp": 108.9,
+    "maxHp": 116,
+    "minHp": 51.9,
+    "minHpPct": 45,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "lagoon",
+      "biome": "reef"
+     },
+     "hp": 108.9,
+     "maxHp": 116,
+     "level": 10,
+     "weapons": {
+      "broadside": 4,
+      "sail": 3,
+      "lightning": 4,
+      "lantern": 2,
+      "whaleoil": 2,
+      "compass": 2,
+      "net": 2
+     },
+     "evoNames": [
+      "风暴之心",
+      "燃海鲸油"
+     ],
+     "items": [],
+     "ghost": true
+    },
+    "result": {
+     "title": null,
+     "subtitle": "第一层 潮底 · 代价3:00 · 回报遗物与记录",
+     "next": 2,
+     "bossKilled": true,
+     "modeEndgame": false,
+     "preserved": "",
+     "loot": ""
+    },
+    "archived": {
+     "abyss": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": false
+    },
+    "metaRelics": 0
+   },
+   {
+    "ok": true,
+    "error": null,
+    "steps": 3762,
+    "scene": "result",
+    "finished": true,
+    "layer": 2,
+    "win": true,
+    "duration": 90.02,
+    "totalTime": 270.03,
+    "kills": 787,
+    "score": 10640,
+    "relics": 1669,
+    "cause": "被珊瑚孢子灼沉",
+    "causeKey": "coral",
+    "hp": 87,
+    "maxHp": 87,
+    "minHp": 67,
+    "minHpPct": 77,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "lagoon",
+      "biome": "reef"
+     },
+     "hp": 87,
+     "maxHp": 87,
+     "level": 14,
+     "weapons": {
+      "broadside": 5,
+      "sail": 3,
+      "lightning": 5,
+      "lantern": 2,
+      "whaleoil": 4,
+      "compass": 3,
+      "net": 3
+     },
+     "evoNames": [
+      "连环炮阵",
+      "风暴之心",
+      "深渊诱灯",
+      "燃海鲸油"
+     ],
+     "items": [
+      "raft",
+      "raft"
+     ],
+     "ghost": true
+    },
+    "result": {
+     "title": "深 渊 已 渡",
+     "subtitle": "第二层 深渊续行 · 已渡 · 第1层已计入",
+     "next": 3,
+     "bossKilled": true,
+     "modeEndgame": true,
+     "preserved": "第 1 层 潮底 已计入",
+     "loot": "战利品 救生筏 · 补给已满 · 折算 +35 遗物"
+    },
+    "archived": {
+     "abyss": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": false
+    },
+    "metaRelics": 599
+   },
+   {
+    "ok": true,
+    "error": null,
+    "steps": 2648,
+    "scene": "result",
+    "finished": true,
+    "layer": 3,
+    "win": true,
+    "duration": 60.01,
+    "totalTime": 330.04,
+    "kills": 676,
+    "score": 9100,
+    "relics": 1647,
+    "cause": "被珊瑚孢子灼沉",
+    "causeKey": "coral",
+    "hp": 70.1,
+    "maxHp": 70,
+    "minHp": 52.1,
+    "minHpPct": 74,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "lagoon",
+      "biome": "reef"
+     },
+     "hp": 70.1,
+     "maxHp": 70,
+     "level": 17,
+     "weapons": {
+      "broadside": 5,
+      "sail": 3,
+      "lightning": 5,
+      "lantern": 5,
+      "whaleoil": 5,
+      "compass": 3,
+      "net": 3
+     },
+     "evoNames": [
+      "连环炮阵",
+      "风暴之心",
+      "深渊诱灯",
+      "燃海鲸油"
+     ],
+     "items": [
+      "powder",
+      "raft"
+     ],
+     "ghost": true
+    },
+    "result": {
+     "title": "海 眼 已 平",
+     "subtitle": "第三层 海眼 · 已平 · 独立记录",
+     "next": null,
+     "bossKilled": true,
+     "modeEndgame": true,
+     "preserved": "第 1–2 层已保留",
+     "loot": "战利品 救生筏 · 补给已满 · 折算 +35 遗物"
+    },
+    "archived": {
+     "abyss": {
+      "runs": 1,
+      "clears": 1,
+      "bestScore": 10640,
+      "bestTime": 90,
+      "bestKills": 787
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": true
+    },
+    "metaRelics": 1934
+   }
+  ],
+  "transitions": [
+   {
+    "from": 1,
+    "to": 2,
+    "scene": "game",
+    "layerNow": 2,
+    "pendingRelicsBefore": 798,
+    "costPercent": 25,
+    "relicCostActual": 199,
+    "metaBefore": 0,
+    "metaAfterSettle": 599,
+    "maxHpBefore": 116,
+    "maxHpAfter": 87,
+    "hpAfter": 87,
+    "timeStart": 180.01666666665912,
+    "deadline": 270.01666666665915,
+    "archiveRunsAfter": 1,
+    "mode": "abyss",
+    "abyssBefore": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    }
+   },
+   {
+    "from": 2,
+    "to": 3,
+    "scene": "game",
+    "layerNow": 3,
+    "pendingRelicsBefore": 1669,
+    "costPercent": 20,
+    "relicCostActual": 334,
+    "metaBefore": 599,
+    "metaAfterSettle": 1934,
+    "maxHpBefore": 87,
+    "maxHpAfter": 70,
+    "hpAfter": 70,
+    "timeStart": 270.0333333333323,
+    "deadline": 330.0333333333323,
+    "bossActive": true,
+    "abyssAfterSettle": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 10640,
+     "bestTime": 90,
+     "bestKills": 787
+    },
+    "eyeBefore": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    }
+   }
+  ],
+  "beforeSettle": {
+   "arch": {
+    "abyss": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 10640,
+     "bestTime": 90,
+     "bestKills": 787
+    },
+    "eye": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    },
+    "eyeUnlocked": true
+   },
+   "ach": [
+    "endgame_tidefloor",
+    "endgame_abyss"
+   ],
+   "archiveRuns": 1,
+   "wins": 1,
+   "meta": 1934
+  },
+  "afterSettle": {
+   "scene": "menu",
+   "arch": {
+    "abyss": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 10640,
+     "bestTime": 90,
+     "bestKills": 787
+    },
+    "eye": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 9100,
+     "bestTime": 60,
+     "bestKills": 676
+    },
+    "eyeUnlocked": true
+   },
+   "ach": [
+    "endgame_tidefloor",
+    "endgame_abyss",
+    "endgame_eye"
+   ],
+   "archiveRuns": 1,
+   "wins": 1,
+   "meta": 3581
+  },
+  "errs": [],
+  "elapsed": 2.27,
+  "consoleErrors": [],
+  "chainId": "C3"
+ },
+ {
+  "seed": "sim14",
+  "ship": "sail",
+  "arch": "newgear",
+  "noItems": false,
+  "init": {
+   "scene": "game",
+   "map": {
+    "styleId": "lagoon",
+    "biome": "reef"
+   },
+   "hp": 116,
+   "maxHp": 116,
+   "meta": 0,
+   "archiveRuns": 0
+  },
+  "layers": [
+   {
+    "ok": true,
+    "error": null,
+    "steps": 6947,
+    "scene": "result",
+    "finished": true,
+    "layer": 1,
+    "win": true,
+    "duration": 180.02,
+    "totalTime": 180.02,
+    "kills": 784,
+    "score": 12960,
+    "relics": 854,
+    "cause": "被珊瑚礁母的「三向礁刺」击沉",
+    "causeKey": "boss",
+    "hp": 158.9,
+    "maxHp": 164,
+    "minHp": 83,
+    "minHpPct": 59,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "lagoon",
+      "biome": "reef"
+     },
+     "hp": 158.9,
+     "maxHp": 164,
+     "level": 10,
+     "weapons": {
+      "broadside": 4,
+      "tentacle": 2,
+      "ballista": 2,
+      "depthcharge": 2,
+      "school": 2,
+      "keel": 1,
+      "draught": 2
+     },
+     "evoNames": [
+      "深渊触须",
+      "鲸骨巨弩",
+      "连环震爆"
+     ],
+     "items": [],
+     "ghost": true
+    },
+    "result": {
+     "title": null,
+     "subtitle": "第一层 潮底 · 代价3:00 · 回报遗物与记录",
+     "next": 2,
+     "bossKilled": true,
+     "modeEndgame": false,
+     "preserved": "",
+     "loot": ""
+    },
+    "archived": {
+     "abyss": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": false
+    },
+    "metaRelics": 0
+   },
+   {
+    "ok": true,
+    "error": null,
+    "steps": 4089,
+    "scene": "result",
+    "finished": true,
+    "layer": 2,
+    "win": true,
+    "duration": 90.03,
+    "totalTime": 270.04,
+    "kills": 755,
+    "score": 9400,
+    "relics": 1605,
+    "cause": "被河豚自爆炸沉",
+    "causeKey": "puffer",
+    "hp": 147,
+    "maxHp": 147,
+    "minHp": 108.4,
+    "minHpPct": 87,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "lagoon",
+      "biome": "reef"
+     },
+     "hp": 147,
+     "maxHp": 147,
+     "level": 15,
+     "weapons": {
+      "broadside": 5,
+      "tentacle": 4,
+      "ballista": 5,
+      "depthcharge": 3,
+      "school": 3,
+      "keel": 2,
+      "draught": 3
+     },
+     "evoNames": [
+      "深渊触须",
+      "鲸骨巨弩",
+      "连环震爆"
+     ],
+     "items": [
+      "raft"
+     ],
+     "ghost": true
+    },
+    "result": {
+     "title": "深 渊 已 渡",
+     "subtitle": "第二层 深渊续行 · 已渡 · 第1层已计入",
+     "next": 3,
+     "bossKilled": true,
+     "modeEndgame": true,
+     "preserved": "第 1 层 潮底 已计入",
+     "loot": "战利品 救生筏 · 补给已满 · 折算 +35 遗物"
+    },
+    "archived": {
+     "abyss": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": false
+    },
+    "metaRelics": 641
+   },
+   {
+    "ok": true,
+    "error": null,
+    "steps": 3029,
+    "scene": "result",
+    "finished": true,
+    "layer": 3,
+    "win": true,
+    "duration": 60.02,
+    "totalTime": 330.06,
+    "kills": 706,
+    "score": 9320,
+    "relics": 1707,
+    "cause": "被灯鮟鱇拖进鱼群",
+    "causeKey": "angler",
+    "hp": 118.1,
+    "maxHp": 118,
+    "minHp": 91.1,
+    "minHpPct": 77,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "lagoon",
+      "biome": "reef"
+     },
+     "hp": 118.1,
+     "maxHp": 118,
+     "level": 17,
+     "weapons": {
+      "broadside": 5,
+      "tentacle": 5,
+      "ballista": 5,
+      "depthcharge": 4,
+      "school": 3,
+      "keel": 3,
+      "draught": 3
+     },
+     "evoNames": [
+      "深渊触须",
+      "鲸骨巨弩",
+      "连环震爆"
+     ],
+     "items": [
+      "light",
+      "raft"
+     ],
+     "ghost": true
+    },
+    "result": {
+     "title": "海 眼 已 平",
+     "subtitle": "第三层 海眼 · 已平 · 独立记录",
+     "next": null,
+     "bossKilled": true,
+     "modeEndgame": true,
+     "preserved": "第 1–2 层已保留",
+     "loot": "战利品 救生筏 · 补给已满 · 折算 +35 遗物"
+    },
+    "archived": {
+     "abyss": {
+      "runs": 1,
+      "clears": 1,
+      "bestScore": 9400,
+      "bestTime": 90,
+      "bestKills": 755
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": true
+    },
+    "metaRelics": 1925
+   }
+  ],
+  "transitions": [
+   {
+    "from": 1,
+    "to": 2,
+    "scene": "game",
+    "layerNow": 2,
+    "pendingRelicsBefore": 854,
+    "costPercent": 25,
+    "relicCostActual": 213,
+    "metaBefore": 0,
+    "metaAfterSettle": 641,
+    "maxHpBefore": 164,
+    "maxHpAfter": 123,
+    "hpAfter": 123,
+    "timeStart": 180.016666666659,
+    "deadline": 270.01666666665903,
+    "archiveRunsAfter": 1,
+    "mode": "abyss",
+    "abyssBefore": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    }
+   },
+   {
+    "from": 2,
+    "to": 3,
+    "scene": "game",
+    "layerNow": 3,
+    "pendingRelicsBefore": 1605,
+    "costPercent": 20,
+    "relicCostActual": 321,
+    "metaBefore": 641,
+    "metaAfterSettle": 1925,
+    "maxHpBefore": 147,
+    "maxHpAfter": 118,
+    "hpAfter": 118,
+    "timeStart": 270.0416666666658,
+    "deadline": 330.0416666666658,
+    "bossActive": true,
+    "abyssAfterSettle": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 9400,
+     "bestTime": 90,
+     "bestKills": 755
+    },
+    "eyeBefore": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    }
+   }
+  ],
+  "beforeSettle": {
+   "arch": {
+    "abyss": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 9400,
+     "bestTime": 90,
+     "bestKills": 755
+    },
+    "eye": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    },
+    "eyeUnlocked": true
+   },
+   "ach": [
+    "endgame_tidefloor",
+    "endgame_abyss"
+   ],
+   "archiveRuns": 1,
+   "wins": 1,
+   "meta": 1925
+  },
+  "afterSettle": {
+   "scene": "menu",
+   "arch": {
+    "abyss": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 9400,
+     "bestTime": 90,
+     "bestKills": 755
+    },
+    "eye": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 9320,
+     "bestTime": 60,
+     "bestKills": 706
+    },
+    "eyeUnlocked": true
+   },
+   "ach": [
+    "endgame_tidefloor",
+    "endgame_abyss",
+    "endgame_eye"
+   ],
+   "archiveRuns": 1,
+   "wins": 1,
+   "meta": 3632
+  },
+  "errs": [],
+  "elapsed": 2.33,
+  "consoleErrors": [],
+  "chainId": "C4"
+ },
+ {
+  "seed": "sim15",
+  "ship": "ram",
+  "arch": "gunner",
+  "noItems": false,
+  "init": {
+   "scene": "game",
+   "map": {
+    "styleId": "lagoon",
+    "biome": "reef"
+   },
+   "hp": 116,
+   "maxHp": 116,
+   "meta": 0,
+   "archiveRuns": 0
+  },
+  "layers": [
+   {
+    "ok": true,
+    "error": null,
+    "steps": 6484,
+    "scene": "result",
+    "finished": true,
+    "layer": 1,
+    "win": true,
+    "duration": 180.02,
+    "totalTime": 180.02,
+    "kills": 637,
+    "score": 10850,
+    "relics": 707,
+    "cause": "被珊瑚孢子灼沉",
+    "causeKey": "coral",
+    "hp": 104.8,
+    "maxHp": 140,
+    "minHp": 64.2,
+    "minHpPct": 55,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "lagoon",
+      "biome": "reef"
+     },
+     "hp": 104.8,
+     "maxHp": 140,
+     "level": 9,
+     "weapons": {
+      "broadside": 3,
+      "sail": 3,
+      "lightning": 4,
+      "charge": 2,
+      "trawl": 1,
+      "ram": 3,
+      "draught": 1
+     },
+     "evoNames": [
+      "连环炮阵",
+      "破城冲角"
+     ],
+     "items": [],
+     "ghost": true
+    },
+    "result": {
+     "title": null,
+     "subtitle": "第一层 潮底 · 代价3:00 · 回报遗物与记录",
+     "next": 2,
+     "bossKilled": true,
+     "modeEndgame": false,
+     "preserved": "",
+     "loot": ""
+    },
+    "archived": {
+     "abyss": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": false
+    },
+    "metaRelics": 0
+   },
+   {
+    "ok": true,
+    "error": null,
+    "steps": 3771,
+    "scene": "result",
+    "finished": true,
+    "layer": 2,
+    "win": true,
+    "duration": 90.02,
+    "totalTime": 270.03,
+    "kills": 756,
+    "score": 9410,
+    "relics": 1607,
+    "cause": "被风暴吞没",
+    "causeKey": "storm",
+    "hp": 149.4,
+    "maxHp": 153,
+    "minHp": 104.8,
+    "minHpPct": 69,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "lagoon",
+      "biome": "reef"
+     },
+     "hp": 149.4,
+     "maxHp": 153,
+     "level": 14,
+     "weapons": {
+      "broadside": 5,
+      "sail": 3,
+      "lightning": 5,
+      "charge": 5,
+      "trawl": 2,
+      "ram": 3,
+      "draught": 3
+     },
+     "evoNames": [
+      "连环炮阵",
+      "破城冲角"
+     ],
+     "items": [
+      "raft"
+     ],
+     "ghost": true
+    },
+    "result": {
+     "title": "深 渊 已 渡",
+     "subtitle": "第二层 深渊续行 · 已渡 · 第1层已计入",
+     "next": 3,
+     "bossKilled": true,
+     "modeEndgame": true,
+     "preserved": "第 1 层 潮底 已计入",
+     "loot": "战利品 救生筏 · 补给已满 · 折算 +35 遗物"
+    },
+    "archived": {
+     "abyss": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": false
+    },
+    "metaRelics": 530
+   },
+   {
+    "ok": true,
+    "error": null,
+    "steps": 2681,
+    "scene": "result",
+    "finished": true,
+    "layer": 3,
+    "win": true,
+    "duration": 60.01,
+    "totalTime": 330.04,
+    "kills": 633,
+    "score": 7790,
+    "relics": 1481,
+    "cause": "被珊瑚孢子灼沉",
+    "causeKey": "coral",
+    "hp": 122.1,
+    "maxHp": 122,
+    "minHp": 113.8,
+    "minHpPct": 93,
+    "lastStandAt": null,
+    "build": {
+     "map": {
+      "styleId": "lagoon",
+      "biome": "reef"
+     },
+     "hp": 122.1,
+     "maxHp": 122,
+     "level": 16,
+     "weapons": {
+      "broadside": 5,
+      "sail": 3,
+      "lightning": 5,
+      "charge": 5,
+      "trawl": 4,
+      "ram": 3,
+      "draught": 3
+     },
+     "evoNames": [
+      "连环炮阵",
+      "破城冲角"
+     ],
+     "items": [
+      "raft"
+     ],
+     "ghost": true
+    },
+    "result": {
+     "title": "海 眼 已 平",
+     "subtitle": "第三层 海眼 · 已平 · 独立记录",
+     "next": null,
+     "bossKilled": false,
+     "modeEndgame": true,
+     "preserved": "第 1–2 层已保留",
+     "loot": "战利品 救生筏 · 补给已满 · 折算 +35 遗物"
+    },
+    "archived": {
+     "abyss": {
+      "runs": 1,
+      "clears": 1,
+      "bestScore": 9410,
+      "bestTime": 90,
+      "bestKills": 756
+     },
+     "eye": {
+      "runs": 0,
+      "clears": 0,
+      "bestScore": 0,
+      "bestTime": 0,
+      "bestKills": 0
+     },
+     "eyeUnlocked": true
+    },
+    "metaRelics": 1816
+   }
+  ],
+  "transitions": [
+   {
+    "from": 1,
+    "to": 2,
+    "scene": "game",
+    "layerNow": 2,
+    "pendingRelicsBefore": 707,
+    "costPercent": 25,
+    "relicCostActual": 177,
+    "metaBefore": 0,
+    "metaAfterSettle": 530,
+    "maxHpBefore": 140,
+    "maxHpAfter": 105,
+    "hpAfter": 104.8,
+    "timeStart": 180.01666666665895,
+    "deadline": 270.0166666666589,
+    "archiveRunsAfter": 1,
+    "mode": "abyss",
+    "abyssBefore": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    }
+   },
+   {
+    "from": 2,
+    "to": 3,
+    "scene": "game",
+    "layerNow": 3,
+    "pendingRelicsBefore": 1607,
+    "costPercent": 20,
+    "relicCostActual": 321,
+    "metaBefore": 530,
+    "metaAfterSettle": 1816,
+    "maxHpBefore": 153,
+    "maxHpAfter": 122,
+    "hpAfter": 122,
+    "timeStart": 270.03333333333234,
+    "deadline": 330.03333333333234,
+    "bossActive": true,
+    "abyssAfterSettle": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 9410,
+     "bestTime": 90,
+     "bestKills": 756
+    },
+    "eyeBefore": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    }
+   }
+  ],
+  "beforeSettle": {
+   "arch": {
+    "abyss": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 9410,
+     "bestTime": 90,
+     "bestKills": 756
+    },
+    "eye": {
+     "runs": 0,
+     "clears": 0,
+     "bestScore": 0,
+     "bestTime": 0,
+     "bestKills": 0
+    },
+    "eyeUnlocked": true
+   },
+   "ach": [
+    "endgame_tidefloor",
+    "endgame_abyss"
+   ],
+   "archiveRuns": 1,
+   "wins": 1,
+   "meta": 1816
+  },
+  "afterSettle": {
+   "scene": "menu",
+   "arch": {
+    "abyss": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 9410,
+     "bestTime": 90,
+     "bestKills": 756
+    },
+    "eye": {
+     "runs": 1,
+     "clears": 1,
+     "bestScore": 7790,
+     "bestTime": 60,
+     "bestKills": 633
+    },
+    "eyeUnlocked": true
+   },
+   "ach": [
+    "endgame_tidefloor",
+    "endgame_abyss",
+    "endgame_eye"
+   ],
+   "archiveRuns": 1,
+   "wins": 1,
+   "meta": 3297
+  },
+  "errs": [],
+  "elapsed": 2.38,
+  "consoleErrors": [],
+  "chainId": "C5"
+ }
+]

@@ -1,0 +1,9 @@
+[sim] version=p18-d2-sim-1 tasks=648 seeds=81 archs=4 arms=['items', 'noitems'] workers=2
+[sim] base=http://127.0.0.1:40001
+[sim] worker 1/2 完成 324 局 / 275.87s / /opt/google/chrome/chrome
+[sim] worker 2/2 完成 324 局 / 272.3s / /opt/google/chrome/chrome
+[sim] 写入 /workspace/ocean-roguelike/docs/性能/P18-A7/evidence/results-648-a7.json / /workspace/ocean-roguelike/docs/性能/P18-A7/evidence/summary-648-a7.json · 278.9s
+{"totalRuns": 648, "errors": 0, "dependencyGapPp": 14.5, "uniqueCoreBuildsAll": 526}
+[sim] items: n=324 win=96.6% archRange=6.2pp firstLv=27.01s firstEvo=104.96s panels/lv=1.0 picks/lv=2.0 builds=278
+[sim] noitems: n=324 win=82.1% archRange=14.8pp firstLv=28.63s firstEvo=103.55s panels/lv=1.0 picks/lv=2.0 builds=267
+EXIT=0
