@@ -1,0 +1,39 @@
+{
+  "menu_ready_s": 2.2,
+  "start_button_h": 72,
+  "after_start_scene": "game",
+  "game_state": {
+    "scene": "game",
+    "t": 0,
+    "level": 1,
+    "fish": 0,
+    "weapons": [
+      "broadside",
+      "sail",
+      "lightning",
+      "lantern",
+      "dolphin",
+      "whirlpool",
+      "charge",
+      "frost",
+      "tentacle",
+      "mine",
+      "beacon",
+      "ballista",
+      "whalesong",
+      "trawl",
+      "depthcharge",
+      "whaleoil",
+      "compass",
+      "ram",
+      "net",
+      "school",
+      "tide",
+      "keel",
+      "loader",
+      "draught"
+    ]
+  },
+  "console_errors": [],
+  "http_errors": []
+}

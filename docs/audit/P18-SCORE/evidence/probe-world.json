@@ -1,0 +1,43 @@
+{
+  "after_world_click": "world",
+  "world_state": {
+    "mode": "story",
+    "sel": "lagoon",
+    "launch": {
+      "x": 26,
+      "y": 742,
+      "w": 338,
+      "h": 42
+    },
+    "story": true,
+    "storyTitle": "引子 · 环礁在合拢",
+    "launchable": true,
+    "safe": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "viewW": 390,
+    "viewH": 844
+  },
+  "auto_story_closed": true,
+  "after_launch_click": {
+    "scene": "world",
+    "story": false,
+    "storyTitle": null,
+    "storyMode": null,
+    "btn": null,
+    "launching": false,
+    "voyage": true,
+    "launchRect": {
+      "x": 26,
+      "y": 742,
+      "w": 338,
+      "h": 42
+    }
+  },
+  "launch_to_game_s": 1.278,
+  "console_errors": [],
+  "http_errors": []
+}

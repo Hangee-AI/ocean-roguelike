@@ -1,0 +1,36 @@
+{
+  "baseline": {
+    "bundle": "/trae/shared/agv2_470c4ec83f3ee052e6ac079033d33f92da03013b/P18-INT/P18-INT.bundle",
+    "bundle_sha256": "080894a272225e47bf9784c41ae768fce7248bbe4f06f9adc4e3cd812bbdcd01",
+    "code_commit": "6bbb2e3bd97d6772ad4eb50aeb0483f7ae705f8c",
+    "integration_head": "e056ca2f6d7ecbd7304bbddc33f24aa66edeaa5a",
+    "note": "P18-INT2 bundle 未生成；按任务书回退使用 P18-INT。e056ca2 仅为 docs/性能/P18-INT 追加，代码树同 6bbb2e3。"
+  },
+  "dimensions": [
+    {"id": "first3min", "name": "前 3 分钟体验", "weight": 20, "score": 13},
+    {"id": "build_depth", "name": "构筑深度", "weight": 15, "score": 11},
+    {"id": "combat_feel", "name": "战斗爽感", "weight": 15, "score": 8},
+    {"id": "content_random", "name": "内容量与随机性", "weight": 15, "score": 10},
+    {"id": "long_term", "name": "长线目标", "weight": 10, "score": 5},
+    {"id": "art_ui_audio_read", "name": "美术 UI 音频可读性", "weight": 10, "score": 6},
+    {"id": "tech_perf_pack", "name": "技术性能包体", "weight": 10, "score": 7},
+    {"id": "external_validation", "name": "外部验证", "weight": 5, "score": 0}
+  ],
+  "total": 60,
+  "max": 100,
+  "verdict": "不是 80% 候选；距 80 还差 20 分，且外部验证 0/5 BLOCKED。",
+  "unmerged_cards_estimate": [
+    {"card": "B5", "status": "已交付未合入", "estimate": 3.0, "focus": "长线目标 +3.0"},
+    {"card": "B4", "status": "已交付未合入", "estimate": 3.0, "focus": "构筑深度 +1.5 / 内容量与随机性 +1.5"},
+    {"card": "C1", "status": "已交付未合入", "estimate": 2.5, "focus": "战斗爽感 +2.5"},
+    {"card": "E2+E2R", "status": "已交付未合入", "estimate": 2.5, "focus": "美术 UI 音频可读性 +2.0 / 战斗爽感 +0.5"},
+    {"card": "B6R", "status": "已交付未合入", "estimate": 2.0, "focus": "前 3 分钟体验 +2.0"},
+    {"card": "A6+B2R", "status": "已交付未合入", "estimate": 2.0, "focus": "内容量与随机性 +2.0"},
+    {"card": "B1", "status": "已交付未合入", "estimate": 1.5, "focus": "内容量与随机性 +1.0 / 长线目标 +0.5"},
+    {"card": "A7", "status": "已交付未合入", "estimate": 1.5, "focus": "长线目标 +1.5"},
+    {"card": "A4", "status": "已交付未合入", "estimate": 1.5, "focus": "构筑深度 +1.5"},
+    {"card": "C4", "status": "已交付未合入", "estimate": 0.5, "focus": "内容量与随机性 +0.5"}
+  ],
+  "unmerged_estimate_sum": 20.0,
+  "unmerged_estimate_note": "乐观上限估计，合入后需以真实门禁/648/真机/真人复验为准；C4 的真人 3×2 仍 BLOCKED。"
+}
