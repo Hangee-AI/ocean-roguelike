@@ -12,7 +12,8 @@ import { E1, drawPanel, drawCard, drawButton, drawTag, drawBar, drawDivider, hit
 import { LEGAL_DOCS, LEGAL_VERSION } from './legal.js';
 import { Archive } from './archive.js';
 import { WorldSave } from './worldsave.js';
-import { regionForBlueprint, WORLD } from './worlddata.js';
+import { regionForBlueprint, REGIONS, WORLD } from './worlddata.js';
+import { masteryState, shipMasteryDef } from './mastery.js';
 import {
   entryView, progressOf, FISH_ORDER, BOSS_ORDER, MAP_ORDER,
   RETIRED_WEAPONS, RETIRED_WEAPON_ORDER, RETIRED_EVOLUTIONS, WEAPON_LORE_SHORT,
@@ -221,6 +222,9 @@ export class Menu {
     this.showLobby = false;
     this.showCodex = false;
     this.codexTab = 0;       // 0 武器 1 被动 2 道具 3 进化 4 新手 5 战绩 6 生态 7 海图 8 成就
+    this._achPage = 0;       // 成就页分页（30+ 条成就）
+    this._achNavRects = null;
+    this._nextRect = null;   // 主菜单「下一步解锁」提示条命中区
     this.career = Career.load(); // 生涯战绩（路线图 §3：图鉴/战绩页）
     this.archive = new Archive(); // 长线档案：鱼/BOSS/海图/成就（只读渲染，局内由 LonglineGame 落库）
     this.tutorialSeen = true;
@@ -325,6 +329,15 @@ export class Menu {
     this._layoutModes();
     this._layoutDaily();
     this._layoutShipViewer();
+    // P18-B5：主菜单「下一步解锁」提示条（横屏右上 / 竖屏模式牌下方）
+    if (this._portrait && this._chips && this._chips[0]) {
+      const c = this._chips[0];
+      this._nextRect = { x: c.x, y: c.y + c.h + 8, w: this.w - c.x * 2, h: 30 };
+    } else {
+      const m = Math.max(24, Math.min(64, this.w * 0.05));
+      const w = Math.min(380, Math.max(240, this.w * 0.42));
+      this._nextRect = { x: this.w - m - w, y: this.h < 560 ? 42 : 50, w, h: this.h < 560 ? 24 : 26 };
+    }
   }
 
   _layoutPortrait(w, h) {
@@ -435,7 +448,7 @@ export class Menu {
       const p = { x: 12, y: 12, w: w - 24, h: h - 24 };
       const pad = 20;
       const short = h < 700;
-      const headH = short ? 96 : 142;
+      const headH = short ? 118 : 142;
       const top = p.y + headH, bottom = p.y + p.h - (short ? 12 : 40);
       this._yardPanel = p;
       this._yardRail = 0;
@@ -849,6 +862,16 @@ export class Menu {
       if (inClose || !inPanel) this.showShipyard = false;
       return null;
     }
+    if (this._nextRect && hitBox(this._nextRect, x, y, 4, 44)) {
+      const info = this._nextUnlockInfo();
+      if (info.action === 'world') return 'world';
+      if (info.action === 'ship') { this._openShipViewer(); return null; }
+      this.showCodex = true;
+      try { if (this.archive) this.archive.reload(); } catch (e) { /* ignore */ }
+      this.codexTab = info.action === 'ach' ? 8 : 0;
+      this._achPage = 0;
+      return null;
+    }
     if (this.showHelp) {
       this.showHelp = false;
       return null;
@@ -869,7 +892,12 @@ export class Menu {
           return null;
         }
         if (b.id === 'settings') { this.showSettings = true; return null; }
-        if (b.id === 'shipyard') { this.showShipyard = true; this._yardMsg = ''; return null; }
+        if (b.id === 'shipyard') {
+          this.showShipyard = true;
+          this._yardMsg = '';
+          try { if (this.archive) this.archive.reload(); } catch (e) { /* ignore */ }
+          return null;
+        }
         if (b.id === 'daily') { this.showDaily = true; this.dailyMsg = ''; this._layoutDaily(); return null; }
         if (b.id === 'today') { this.showBoard = true; return null; }
         return null; // 其余不可用
@@ -909,6 +937,7 @@ export class Menu {
     this._renderChips(ctx);
     this._renderButtons(ctx);
     this._renderFooter(ctx, seed);
+    this._renderNextUnlock(ctx);
 
     if (this.showHelp) this._renderHelp(ctx);
     if (this.showShipyard) this._renderShipyard(ctx);
@@ -1961,6 +1990,115 @@ export class Menu {
     for (const c of this._chips) this._chip(ctx, c);
   }
 
+  // P18-B5：熟练度读取（archive 缺字段/旧档 = 0 经验 → 1 级）
+  _masteryOf(shipId) {
+    let xp = 0;
+    try { if (this.archive && this.archive.masteryXp) xp = this.archive.masteryXp(shipId); } catch (e) { xp = 0; }
+    return masteryState(shipId, xp);
+  }
+
+  // 主菜单「下一步该解锁什么」：当前船熟练度 → 其他船 → 海图下一区 → 下一条成就
+  // 按「当前船 + 档案更新时间」短缓存，避免菜单每帧重读世界档。
+  _nextUnlockInfo() {
+    const key = `${this.selectedShip}|${(this.archive && this.archive.data && this.archive.data.updatedAt) || 0}`;
+    if (this._nextCache && this._nextCache.key === key && Date.now() - this._nextCache.at < 900) {
+      return this._nextCache.info;
+    }
+    const info = this._computeNextUnlockInfo();
+    this._nextCache = { key, at: Date.now(), info };
+    return info;
+  }
+
+  _computeNextUnlockInfo() {
+    try {
+      const cur = this.currentShipId();
+      const st = this._masteryOf(cur);
+      if (!st.maxed) {
+        return {
+          text: `${st.name} Lv${st.level}→Lv${st.nextLevel} · ${st.xp}/${st.nextXp} 解锁「${st.nextName}」`,
+          action: 'ship',
+        };
+      }
+      let best = null;
+      for (const s of this.ships) {
+        const m = this._masteryOf(s.id);
+        if (m.maxed) continue;
+        if (!best || m.progress > best.progress) best = m;
+      }
+      if (best) return {
+        text: `${best.name} Lv${best.level}→Lv${best.nextLevel} · ${best.xp}/${best.nextXp} 解锁「${best.nextName}」`,
+        action: 'ship',
+      };
+      try {
+        if (!this._worldSave) this._worldSave = new WorldSave();
+        this._worldSave.reload();
+        const rec = this._worldSave.recommended ? this._worldSave.recommended() : null;
+        if (rec && rec.type === 'region' && rec.regionId) {
+          const r = REGIONS[rec.regionId];
+          const rst = this._worldSave.region(rec.regionId);
+          if (r && rst && !rst.cleared) {
+            return {
+              text: `首通「${r.name}」解锁 ${r.blueprint ? r.blueprint.name : '图纸'}`,
+              action: 'world',
+            };
+          }
+        }
+      } catch (e) { /* 世界档不可用则继续找成就 */ }
+      const got = (this.archive && this.archive.data && this.archive.data.ach) || {};
+      const nextA = ACHIEVEMENTS.find((a) => !got[a.id]);
+      if (nextA) return { text: `成就「${nextA.name}」· ${nextA.hint}`, action: 'ach' };
+      // 满级且成就全达成：给收集度/怒潮作为长期目标，不留空
+      try {
+        const arcData = (this.archive && this.archive.data) || {};
+        const mergedW = { ...(arcData.weapons || {}) };
+        const mergedE = { ...(arcData.evolutions || {}) };
+        const prog = progressOf({
+          fish: arcData.fish || {}, bosses: arcData.bosses || {}, weapons: mergedW,
+          evolutions: mergedE, items: arcData.items || {}, maps: arcData.maps || {},
+        });
+        if (prog && prog.total && prog.total.got < prog.total.total) {
+          return { text: `图鉴收录 ${prog.total.got}/${prog.total.total} · 还差 ${prog.total.total - prog.total.got} 项`, action: 'codex' };
+        }
+      } catch (e2) { /* 进度计算失败走兜底 */ }
+      return { text: '满级船长 · 继续挑战五海怒潮与深海契约', action: 'world' };
+    } catch (e) { /* 任何读档异常都不阻断首页 */ }
+    return { text: '航海图鉴 · 收集鱼群与图纸', action: 'codex' };
+  }
+
+  _renderNextUnlock(ctx) {
+    const r = this._nextRect;
+    if (!r || !this._chips || this.showHelp || this.showLegal) return;
+    const T = theme();
+    const info = this._nextUnlockInfo();
+    const h = r.h;
+    this._rrect(ctx, r.x, r.y, r.w, h, 2);
+    ctx.fillStyle = 'rgba(8,26,24,0.82)';
+    ctx.fill();
+    ctx.strokeStyle = T.accentA(0.38);
+    ctx.lineWidth = 1;
+    this._rrect(ctx, r.x + 0.5, r.y + 0.5, r.w - 1, h - 1, 2);
+    ctx.stroke();
+    ctx.fillStyle = T.accent;
+    ctx.beginPath();
+    ctx.arc(r.x + 11, r.y + h / 2, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = T.accentA(0.92);
+    ctx.font = `bold ${h >= 28 ? 10 : 9}px ${T.font}`;
+    _snapText(ctx, '下一步', r.x + 19, r.y + h / 2 + 1);
+    const labelW = 36;
+    ctx.fillStyle = T.inkSoft;
+    ctx.font = `${h >= 28 ? 10 : 9}px ${T.font}`;
+    const maxW = r.w - 19 - labelW - 8;
+    let txt = info.text;
+    if (ctx.measureText(txt).width > maxW) {
+      while (txt.length > 2 && ctx.measureText(`${txt}…`).width > maxW) txt = txt.slice(0, -1);
+      txt = `${txt}…`;
+    }
+    _snapText(ctx, txt, r.x + 19 + labelW, r.y + h / 2 + 1);
+  }
+
   _renderButtons(ctx) {
     for (const b of this.buttons) {
       if (b.kind === 'primary') this._primaryPlate(ctx, b);
@@ -2128,6 +2266,7 @@ export class Menu {
       ctx.font = `10px ${T.font}`;
       _snapText(ctx, '遗物', cx + 40, cy + ch / 2 + 14);
       this._rule(ctx, p.x + pad, p.y + (ys ? 74 : 104), p.w - pad * 2, 0.20);
+      this._renderYardMastery(ctx, T, p, pad, true, ys, 0);
     } else {
       const rail = this._yardRail || 300;
       const rx = p.x + rail;
@@ -2194,6 +2333,7 @@ export class Menu {
       ctx.font = `10px ${T.font}`;
       _snapText(ctx, `共 ${Object.keys(this.meta.table).length} 项`, p.x + p.w - pad - 44, p.y + (compact ? 34 : 48));
       this._rule(ctx, p.x + rail + pad, p.y + (compact ? 46 : 60), p.w - rail - pad * 2, 0.18);
+      this._renderYardMastery(ctx, T, p, pad, false, compact, rail);
     }
 
     const portrait = this._portrait;
@@ -2307,6 +2447,84 @@ export class Menu {
     ctx.restore();
   }
 
+  // P18-B5：船坞里的当前船型熟练度摘要（等级 / 下一级门槛 / 升级给什么）
+  _renderYardMastery(ctx, T, p, pad, portrait, compact, rail) {
+    try {
+      const shipId = this.currentShipId();
+      const st = this._masteryOf(shipId);
+      const def = shipMasteryDef(shipId);
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      const clipLine = (txt, maxW) => {
+        let t = txt;
+        if (ctx.measureText(t).width > maxW) {
+          while (t.length > 2 && ctx.measureText(`${t}…`).width > maxW) t = t.slice(0, -1);
+          t = `${t}…`;
+        }
+        return t;
+      };
+      if (portrait) {
+        const x = p.x + pad, w = p.w - pad * 2;
+        const y1 = p.y + (compact ? 88 : 119);
+        ctx.fillStyle = T.accentA(0.85);
+        ctx.font = `bold 9px ${T.font}`;
+        const head = `${def.name} 熟练度 Lv${st.level}/5 · ${st.xp}/${st.nextXp}`;
+        _snapText(ctx, clipLine(head, w), x, y1, w);
+        ctx.fillStyle = T.dim;
+        ctx.font = `9px ${T.font}`;
+        const l2 = st.maxed
+          ? '已满级 · 全部涂装与构件齐全'
+          : `升 Lv${st.nextLevel} 给：${st.nextRewardText}`;
+        _snapText(ctx, clipLine(l2, w), x, y1 + 14, w);
+      } else if (compact) {
+        const x = p.x + pad, w = Math.max(100, rail - pad * 2);
+        const y = p.y + 164;
+        ctx.fillStyle = T.accentA(0.85);
+        ctx.font = `bold 10px ${T.font}`;
+        _snapText(ctx, `${def.name} 熟练度 Lv${st.level}/5`, x, y, w);
+        ctx.fillStyle = T.dim;
+        ctx.font = `9px ${T.font}`;
+        _snapText(ctx, clipLine(st.maxed ? `经验 ${st.xp} · 已满级` : `经验 ${st.xp}/${st.nextXp} · 还需 ${st.need}`, w), x, y + 15, w);
+        const by = y + 22;
+        ctx.fillStyle = T.lineA(0.25);
+        this._rrect(ctx, x, by, w, 4, 2); ctx.fill();
+        ctx.fillStyle = T.accent;
+        this._rrect(ctx, x, by, Math.max(2, w * st.progress), 4, 2); ctx.fill();
+        ctx.fillStyle = T.paper;
+        ctx.font = `9px ${T.font}`;
+        const rw = st.maxed ? '满级：涂装与构件齐全' : `升 Lv${st.nextLevel} 给：${st.nextRewardText}`;
+        const lines = this._wrap(ctx, rw, w, 3);
+        lines.forEach((ln, i) => _snapText(ctx, ln, x, by + 17 + i * 12, w));
+      } else {
+        const x = p.x + pad, w = rail - pad * 2;
+        const y = p.y + p.h - 88;
+        ctx.fillStyle = T.accentA(0.85);
+        ctx.font = `bold 10px ${T.font}`;
+        _snapText(ctx, `熟练度 · ${def.name} Lv${st.level}/5${st.title ? ` · ${st.title}` : ''}`, x, y, w);
+        ctx.fillStyle = T.dim;
+        ctx.font = `9px ${T.font}`;
+        _snapText(ctx, st.maxed ? `经验 ${st.xp} · 已满级` : `经验 ${st.xp}/${st.nextXp} · 下一级还需 ${st.need}`, x, y + 14, w);
+        // 进度条
+        const by = y + 21;
+        ctx.fillStyle = T.lineA(0.25);
+        this._rrect(ctx, x, by, w, 4, 2); ctx.fill();
+        ctx.fillStyle = T.accent;
+        this._rrect(ctx, x, by, Math.max(2, w * st.progress), 4, 2); ctx.fill();
+        ctx.fillStyle = T.paper;
+        ctx.font = `9px ${T.font}`;
+        const nextTxt = st.maxed ? '满级：全部涂装与构件已解锁' : `升 Lv${st.nextLevel} 给：${st.nextRewardText}`;
+        let tt = nextTxt;
+        if (ctx.measureText(tt).width > w) {
+          while (tt.length > 2 && ctx.measureText(`${tt}…`).width > w) tt = tt.slice(0, -1);
+          tt = `${tt}…`;
+        }
+        _snapText(ctx, tt, x, by + 17, w);
+      }
+      ctx.restore();
+    } catch (e) { /* 熟练度展示失败不影响船坞 */ }
+  }
+
   // ── 船型查看层：船体实体/剪影、1→3 阶构件、当前数值与下一阶材料 ──
   _layoutShipViewer() {
     const w = this.w, h = this.h;
@@ -2408,6 +2626,7 @@ export class Menu {
 
   _openShipViewer() {
     this.showShipViewer = true;
+    try { if (this.archive) this.archive.reload(); } catch (e) { /* 熟练度读档失败按旧值 */ }
     try {
       if (!this._worldSave) this._worldSave = new WorldSave();
       this._worldSave.reload();
@@ -2633,7 +2852,8 @@ export class Menu {
     ctx.font = `bold ${compact ? 10 : 12}px ${T.font}`;
     _snapText(ctx, ship.name, tx, r.y + r.h * 0.38, Math.max(20, maxW));
     const inUse = this._shipInUse(ship);
-    const status = inUse ? '在用' : !ship.owned ? '未解锁' : ship.selectable ? '可切换' : '图纸船';
+    const mlv = this._masteryOf(ship.id).level;
+    const status = `${inUse ? '在用' : !ship.owned ? '未解锁' : ship.selectable ? '可切换' : '图纸船'} · Lv${mlv}`;
     ctx.fillStyle = inUse ? T.accent : !ship.owned ? T.faint : T.dim;
     ctx.font = `${compact ? 9 : 10}px ${T.font}`;
     _snapText(ctx, status, tx, r.y + r.h * 0.68, Math.max(20, maxW));
@@ -2780,7 +3000,13 @@ export class Menu {
       _snapText(ctx, ship.feature || '—', box.x + box.w * 0.28, y, box.x + box.w - pad - box.x - box.w * 0.28);
       y += portrait ? 18 : 22;
     }
-    if (this._shipShort) return;  // 矮横屏只保留三项数值 + 特性，材料说明交给三阶卡
+    const masteryH = this._shipShort ? 54 : narrow ? 58 : 66;
+    const masteryBox = { x: box.x + pad - 2, y: box.y + box.h - masteryH - 6, w: box.w - pad * 2 + 4, h: masteryH };
+    if (this._shipShort) {
+      // 矮横屏：数值 + 特性之后直接给熟练度（当前级/下一级门槛/升级给什么）
+      this._renderShipMasteryView(ctx, ship, masteryBox.x, masteryBox.y, masteryBox.w, masteryBox.h, true, T);
+      return;
+    }
     if (!locked && ship.kitNames && ship.kitNames.length && !narrow) {
       ctx.fillStyle = T.faint;
       ctx.font = `10px ${T.font}`;
@@ -2789,14 +3015,14 @@ export class Menu {
     }
 
     const ny = y + 6;
-    const nh = box.y + box.h - 12 - ny;
-    if (nh <= 18) return;
-    ctx.fillStyle = T.dark ? 'rgba(214,226,220,0.04)' : 'rgba(0,0,0,0.04)';
-    this._rrect(ctx, box.x + pad - 4, ny, box.w - pad * 2 + 8, nh, 2);
-    ctx.fill();
+    const nh = box.y + box.h - 12 - ny - masteryH - 6;
     const tx = box.x + pad + 2;
     const tw = box.w - pad * 2 - 8;
     const fsm = narrow ? 10 : portrait ? 10 : 11;
+    if (nh > 18) {
+    ctx.fillStyle = T.dark ? 'rgba(214,226,220,0.04)' : 'rgba(0,0,0,0.04)';
+    this._rrect(ctx, box.x + pad - 4, ny, box.w - pad * 2 + 8, nh, 2);
+    ctx.fill();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     if (locked) {
@@ -2846,6 +3072,60 @@ export class Menu {
         _snapText(ctx, `第 ${n} 阶 ${SHIP_STAGE_NAMES[n]}：${ps}`, tx, yy, tw);
       }
     }
+    }
+    // P18-B5：熟练度区块（固定在数值卡底部，不挤压阶段材料）
+    this._renderShipMasteryView(ctx, ship, masteryBox.x, masteryBox.y, masteryBox.w, masteryBox.h, false, T);
+  }
+
+  // 船型查看层的熟练度卡：当前几级 / 下一级要多少 / 升级给什么
+  _renderShipMasteryView(ctx, ship, x, y, w, h, compact, T) {
+    try {
+      const ms = this._masteryOf(ship.id);
+      const pad = 8;
+      const ix = x + pad, iw = w - pad * 2;
+      ctx.save();
+      ctx.fillStyle = T.dark ? 'rgba(214,226,220,0.05)' : 'rgba(0,0,0,0.05)';
+      this._rrect(ctx, x, y, w, h, 8);
+      ctx.fill();
+      ctx.strokeStyle = T.accentA(0.22);
+      ctx.lineWidth = 1;
+      this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 8);
+      ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.accentA(0.95);
+      ctx.font = `bold ${compact ? 9 : 10}px ${T.font}`;
+      const head = `熟练度 Lv${ms.level}/5「${ms.curName}」${ms.title ? ` · ${ms.title}` : ''}`;
+      _snapText(ctx, head, ix, y + 13, iw - 44);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.dim;
+      ctx.font = `${compact ? 9 : 10}px ${T.font}`;
+      _snapText(ctx, ms.maxed ? `${ms.xp} 满级` : `${ms.xp}/${ms.nextXp}`, x + w - pad, y + 13);
+      // 进度条
+      const by = y + 18;
+      ctx.fillStyle = T.lineA(0.22);
+      this._rrect(ctx, ix, by, iw, 4, 2); ctx.fill();
+      ctx.fillStyle = ms.maxed ? T.paper : T.accent;
+      this._rrect(ctx, ix, by, Math.max(2, iw * ms.progress), 4, 2); ctx.fill();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.paper;
+      ctx.font = `bold ${compact ? 9 : 10}px ${T.font}`;
+      const l2 = ms.maxed
+        ? '已达 5 级 · 全部涂装与构件齐全'
+        : `下一级 Lv${ms.nextLevel}「${ms.nextName}」· 还需 ${ms.need} 经验`;
+      _snapText(ctx, l2, ix, y + 33, iw);
+      ctx.fillStyle = T.dim;
+      ctx.font = `${compact ? 8 : 9}px ${T.font}`;
+      const rew = ms.maxed ? '满级后继续航行只累计熟练经验' : `升级给：${ms.nextRewardText}`;
+      if (compact) {
+        const lines = this._wrap(ctx, rew, iw, 2);
+        lines.forEach((ln, i) => _snapText(ctx, ln, ix, y + 45 + i * 11, iw));
+      } else {
+        const lines = this._wrap(ctx, rew, iw, 2);
+        lines.forEach((ln, i) => _snapText(ctx, ln, ix, y + 46 + i * 11, iw));
+      }
+      ctx.restore();
+    } catch (e) { /* 熟练度卡失败不影响数值展示 */ }
   }
 
   _renderShipUseButton(ctx, ship, T) {
@@ -3831,8 +4111,15 @@ export class Menu {
       if (hit(r.tabs[i])) {
         this.codexTab = i;
         if (i === 5) this.career = Career.load();
+        if (i === 8) this._achPage = 0;
         return null;
       }
+    }
+    // P18-B5：成就页翻页
+    if (this.codexTab === 8 && this._achNavRects) {
+      const n = this._achNavRects;
+      if (hitBox(n.prev, x, y, 4, 36) && n.page > 0) { this._achPage = n.page - 1; return null; }
+      if (hitBox(n.next, x, y, 4, 36) && n.page < n.pages - 1) { this._achPage = n.page + 1; return null; }
     }
     return null;
   }
@@ -4242,7 +4529,7 @@ export class Menu {
   // 生态 / 海图 / 成就：统一卡片列表。未解锁只画低透明度剪影 + 获取线索，解锁后给数值和小传。
   _renderCodexCards(ctx, content, rows, opts = {}) {
     const T = theme();
-    const tiny = content.h < 260;
+    const tiny = opts.forceFull ? false : content.h < 260;
     const headerH = opts.header ? (tiny ? 14 : 18) : 0;
     const bodyY = content.y + headerH;
     const bodyH = content.h - headerH - (opts.footerReserve || 0);
@@ -4258,7 +4545,7 @@ export class Menu {
     const colW = (content.w - colGap * (cols - 1)) / cols;
     const rowsN = Math.ceil(rows.length / cols);
     const rowCap = opts.footerReserve ? 28 : (tiny ? 34 : 78);
-    const rowH = Math.max(tiny ? 24 : 28, Math.min(rowCap,
+    const rowH = opts.rowHOverride || Math.max(tiny ? 24 : 28, Math.min(rowCap,
       Math.floor((bodyH - (rowsN - 1) * rowGap) / Math.max(1, rowsN))));
     for (let i = 0; i < rows.length; i++) {
       const col = i % cols, row = Math.floor(i / cols);
@@ -4367,21 +4654,69 @@ export class Menu {
   }
 
   _renderAchievements(ctx, content) {
+    const T = theme();
     const got = (this.archive && this.archive.data && this.archive.data.ach) || {};
+    // 未解锁不再只给灰块：名字与「条件：…」直接写在卡面上，达成后换成结果描述
     const rows = ACHIEVEMENTS.map((a) => {
       const done = !!got[a.id];
       return {
         name: a.name, img: a.img || 'evolve', locked: false,
-        stats: a.desc, lore: done ? '已达成' : a.hint, hint: a.hint,
+        stats: done ? a.desc : `条件：${a.hint}`,
+        lore: done ? '已达成' : '未达成 · 完成后自动记录',
+        hint: a.hint,
         tag: done ? '已达成' : '未达成',
-        tagColor: done ? 'rgba(111,175,152,0.85)' : null,
+        tagColor: done ? 'rgba(111,175,152,0.85)' : 'rgba(150,168,160,0.48)',
       };
     });
     const doneN = ACHIEVEMENTS.filter((a) => got[a.id]).length;
-    this._renderCodexCards(ctx, content, rows, {
-      header: `已达成 ${doneN}/${ACHIEVEMENTS.length} · 达成时会在结算页回执`,
-      footerReserve: 28,
+    // P18-B5：30+ 条成就分页展示（几何与 _renderCodexCards 完全一致，避免溢出）
+    const cols = 2;
+    const colGap = 10, rowGap = 6;
+    const headerH = 18;
+    const footerH = 24;
+    const bodyH = content.h - headerH - footerH;
+    const rowCap = content.h >= 430 ? 62 : 44;
+    const rowH = Math.max(34, Math.min(rowCap,
+      Math.floor((bodyH - 3 * rowGap) / 4)));
+    const rowsFit = Math.max(1, Math.floor((bodyH + rowGap) / (rowH + rowGap)));
+    const pageSize = Math.max(1, rowsFit * cols);
+    const pages = Math.max(1, Math.ceil(rows.length / pageSize));
+    this._achPage = Math.max(0, Math.min(pages - 1, this._achPage | 0));
+    const page = this._achPage;
+    const pageRows = rows.slice(page * pageSize, page * pageSize + pageSize);
+    this._renderCodexCards(ctx, content, pageRows, {
+      header: `已达成 ${doneN}/${rows.length} · 未达成卡面写解锁条件 · 结算页回执`,
+      footerReserve: footerH,
+      rowHOverride: rowH,
+      forceFull: true,
+      imgCap: rowH >= 54 ? 46 : 36,
     });
+    // 翻页条
+    const navY = content.y + content.h - 18;
+    const prev = { x: content.x, y: navY - 8, w: 56, h: 20 };
+    const next = { x: content.x + content.w - 56, y: navY - 8, w: 56, h: 20 };
+    this._achNavRects = { prev, next, page, pages };
+    const drawNav = (r, label, enabled) => {
+      this._rrect(ctx, r.x, r.y, r.w, r.h, 4);
+      ctx.fillStyle = enabled ? 'rgba(111,175,152,0.16)' : 'rgba(150,180,168,0.05)';
+      ctx.fill();
+      ctx.strokeStyle = enabled ? 'rgba(111,175,152,0.5)' : 'rgba(150,180,168,0.18)';
+      ctx.lineWidth = 1;
+      this._rrect(ctx, r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 4);
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = enabled ? T.accent : T.faint;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, label, r.x + r.w / 2, r.y + r.h / 2 + 1);
+    };
+    drawNav(prev, '‹ 上一页', page > 0);
+    drawNav(next, '下一页 ›', page < pages - 1);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = T.dim;
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, `第 ${page + 1}/${pages} 页 · 共 ${rows.length} 条`, content.x + content.w / 2, navY + 2);
   }
 
   // 战绩页（发售路线图 §3）：六项累计从事实源 archive 派生，Career 只补死因/最近局等展示字段

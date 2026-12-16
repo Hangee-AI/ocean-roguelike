@@ -6,6 +6,7 @@ import {
   STORY, storyForRegion,
 } from './worlddata.js';
 import { hashSeed, mulberry32, valueNoise1D } from './rng.js';
+import { TIDE_TIERS, clampTide, tideTierInfo, tideDiffText, tideRewardText } from './tide.js';
 
 const FONT = "Georgia, 'Songti SC', 'Microsoft YaHei', serif";
 const C = {
@@ -119,6 +120,8 @@ export class WorldMap {
     this.launchRect = null;
     this.randomRect = null;
     this.backRect = null;
+    this.tideRects = [];          // P18-B5：海图详情里的三档潮汐切换
+    this.tideBlock = null;
     this._fit = { scale: 0.2, ox: 0, oy: 0 };
     this.storyCard = null;     // 剧情卡：引子 / 首通线索 / 结局
     this.storyRect = null;
@@ -303,6 +306,24 @@ export class WorldMap {
     } else if (this.mode === 'quick' && this.sel && this.sel.type === 'region') {
       const r = this.save && this.save.region(this.sel.id);
       if (r && r.state === 'surveyed') this.launchRect = { x: p.x + 16, y: p.y + p.h - 58, w: p.w - 32, h: 42 };
+    }
+    // P18-B5：已定位区域的潮汐三档切换（位于启航按钮上方；绘制与点击共用这套坐标）
+    this.tideRects = [];
+    this.tideBlock = null;
+    if (this.sel && this.sel.type === 'region' && this.save) {
+      const sr = this.save.region(this.sel.id);
+      const visible = sr && sr.state !== 'unknown' && (!this.launchRect || sr.state === 'surveyed' || this.save.isLaunchable(this.sel.id));
+      if (visible) {
+        const gap = this.portrait ? 8 : 10;
+        const bw = (p.w - 32 - gap * 2) / 3;
+        const bh = this.portrait ? 22 : 28;
+        const rowY = (this.launchRect ? this.launchRect.y : p.y + p.h - 8) - (this.portrait ? 6 : 8) - bh;
+        const labelY = rowY - (this.portrait ? 16 : 20);
+        this.tideBlock = { x: p.x + 16, y: labelY, w: p.w - 32, h: rowY + bh - labelY };
+        for (let i = 0; i < 3; i++) {
+          this.tideRects.push({ x: p.x + 16 + i * (bw + gap), y: rowY, w: bw, h: bh, tier: i });
+        }
+      }
     }
     this._layoutStory();
   }
@@ -725,6 +746,17 @@ export class WorldMap {
           }
         }
         this._layout();
+        return null;
+      }
+    }
+
+    // P18-B5：潮汐难度三档切换（已定位区域在详情面板内直接切）
+    for (const tr of this.tideRects || []) {
+      if (inRect(x, y, tr, 4)) {
+        if (this.sel && this.sel.type === 'region' && this.save && this.save.setTide) {
+          this.save.setTide(this.sel.id, clampTide(tr.tier));
+          if (this.save.save) this.save.save();
+        }
         return null;
       }
     }
@@ -1287,7 +1319,9 @@ export class WorldMap {
     const pad = compact ? 12 : 16;
     const left = p.x + pad, right = p.x + p.w - pad;
     let y = p.y + (compact ? 22 : 26);
-    const clipBottom = this.launchRect ? this.launchRect.y - 6 : p.y + p.h - 8;
+    const clipBottom = this.launchRect
+      ? (this.tideBlock ? this.tideBlock.y - 4 : this.launchRect.y - 6)
+      : (this.tideBlock ? this.tideBlock.y - 4 : p.y + p.h - 8);
     ctx.save();
     ctx.beginPath();
     ctx.rect(p.x + 1, p.y + 1, p.w - 2, Math.max(0, clipBottom - p.y - 1));
@@ -1424,6 +1458,38 @@ export class WorldMap {
 
     // 启航按钮（画在裁剪区之外，按钮本身不被裁）
     ctx.restore();
+    // P18-B5：潮汐档位开关 + 当前档差异说明（始终在裁剪区外，保证看得见）
+    if (this.tideBlock && this.tideRects.length) {
+      const tb = this.tideBlock;
+      const curTier = (this.save && this.save.tideTier && this.save.tideTier(r.id)) || 0;
+      const info = tideTierInfo(curTier);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = C.hi;
+      ctx.font = `bold 10px ${FONT}`;
+      const head = `潮汐 · ${info.name}（${info.tag}）`;
+      snapText(ctx, head, tb.x, tb.y + 7);
+      ctx.fillStyle = curTier === 2 ? C.danger : (curTier === 1 ? C.hi : C.dim);
+      ctx.font = `8px ${FONT}`;
+      const headW = ctx.measureText(head).width;
+      clipText(ctx, `${tideDiffText(r.id, curTier)}`, tb.x + headW + 8, tb.y + 7, tb.w - headW - 8);
+      for (const tr of this.tideRects) {
+        const tier = tr.tier;
+        const on = tier === curTier;
+        const ti = TIDE_TIERS[tier];
+        rrect(ctx, tr.x, tr.y, tr.w, tr.h, 5);
+        ctx.fillStyle = on ? (tier === 2 ? 'rgba(180,101,90,0.22)' : 'rgba(111,175,152,0.20)') : C.row;
+        ctx.fill();
+        ctx.strokeStyle = on ? (tier === 2 ? C.danger : C.lineHi) : C.line;
+        ctx.lineWidth = on ? 1.5 : 1;
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = on ? C.ink : C.dim;
+        ctx.font = `${on ? 'bold ' : ''}11px ${FONT}`;
+        snapText(ctx, `${ti.name} ${ti.tag}`, tr.x + tr.w / 2, tr.y + tr.h / 2 + 1);
+      }
+    }
     if (this.launchRect) {
       const b = this.launchRect;
       rrect(ctx, b.x, b.y, b.w, b.h, 6);

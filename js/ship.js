@@ -43,6 +43,12 @@ export class Ship {
     this.stageScale = g ? g.stages[0].scale : 1;
     this.stageFlash = 0;        // 升阶瞬间的船体局部亮起（纯表现）
     this.skinId = 0;            // 船坞「船体涂装」解锁的外观形态
+    // 船型熟练度（P18-B5）：等级/涂装/构件/称号，只做外观与规则标记，默认 1 级无变化
+    this.masteryLevel = 1;
+    this.masteryFlags = {};
+    this.masteryPaint = null;
+    this.masteryPart = '';
+    this.masteryTitle = '';
     this.shipType = 'sail';     // 外观分支：sail / ram / lantern（蓝图船沿用既有外观分支）
     this.shipId = 'sail';       // 船型 id（sail / ram / lantern / ship_icebreaker / ship_fisher）
     this.artHullId = 'shipMainHull';
@@ -609,6 +615,7 @@ export class Ship {
     }
 
     this._drawHullSkin(ctx, artHullSrc ? AH : L, artHullSrc ? AW : W, time);
+    this._drawMasteryPaint(ctx, artHullSrc ? AH : L, artHullSrc ? AW : W, time);
     this._drawStageParts(ctx, hl, hw, time);
 
     // 帆装按阶数长（撞角船不张帆，靠铁甲/撞角认船）：
@@ -1412,6 +1419,40 @@ export class Ship {
     ctx.fillStyle = skin.trim;
     ctx.beginPath();
     ctx.arc(0, hl * 0.62, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 熟练度涂装：只画描边/桅旗/船尾灯，1 级或未解锁涂装时不画（零变化）
+  _drawMasteryPaint(ctx, L, W, time) {
+    const col = this.masteryPaint;
+    if (!col) return;
+    const hl = L / 2, hw = W / 2;
+    const pulse = 0.5 + 0.5 * Math.sin(time * 2.4 + this.x * 0.01);
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.4;
+    this._hullPath(ctx, hl * 0.99, hw * 0.99, 0.9);
+    ctx.stroke();
+    ctx.globalAlpha = 0.18 + 0.16 * pulse;
+    ctx.lineWidth = 4.5;
+    this._hullPath(ctx, hl * 0.99, hw * 0.99, 0.9);
+    ctx.stroke();
+    // 桅顶旗换成熟练度色
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = col;
+    const wave = Math.sin(time * 5) * 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -hl * 0.2);
+    ctx.lineTo(8, -hl * 0.2 + 2 + wave * 0.4);
+    ctx.lineTo(0, -hl * 0.2 + 5);
+    ctx.closePath();
+    ctx.fill();
+    // 船尾灯
+    ctx.globalAlpha = 0.35 + 0.35 * pulse;
+    ctx.beginPath();
+    ctx.arc(0, hl * 0.62, 3.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
