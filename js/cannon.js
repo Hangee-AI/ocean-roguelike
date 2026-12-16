@@ -3,6 +3,7 @@
 import { CONFIG } from './config.js';
 import { fishDamageMul } from './content.js';
 import { applyStatus, statusSystem } from './statuses.js';
+import { ART, WARN, WEAPON_ART, hexA as cHexA, halo as cannonHalo, inkStroke } from './artstyle.js';
 
 export class Cannon {
   constructor(ship) {
@@ -263,16 +264,19 @@ export class Cannon {
       ctx.restore();
     }
 
-    // 命中溅射：贴水面的泡沫环，不再用金色光圈
+    // 命中溅射：纸白泡沫环 + 墨线，高对比但不刺眼
     for (const bl of this.blasts) {
       const px = bl.x - cam.x, py = bl.y - cam.y;
       const k = bl.t / c.blastTime;
       ctx.save();
-      ctx.globalAlpha = k * 0.42;
-      ctx.strokeStyle = '#e4f3ef';
-      ctx.lineWidth = 1.6;
+      ctx.globalAlpha = k * 0.72;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.ellipse(px, py, bl.r * (1.15 - k * 0.5), bl.r * (1.15 - k * 0.5) * 0.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = ART.paperLight;
+      ctx.lineWidth = 1.6;
       ctx.stroke();
       ctx.restore();
     }
@@ -304,7 +308,8 @@ export class Cannon {
       }
     }
 
-    // 炮弹：深色铁球 + 短烟尾/水痕，不再拖橙色光尾
+    // 炮弹：纸白/琥珀亮球 + 粗墨线 + 柔晕（暗海里弹道必须一眼可读）
+    const wa = WEAPON_ART.cannon;
     for (const b of this.bullets) {
       const px = b.x - cam.x, py = b.y - cam.y;
       const a = Math.atan2(b.vy, b.vx);
@@ -312,41 +317,30 @@ export class Cannon {
       ctx.translate(px, py);
       ctx.rotate(a);
       ctx.lineCap = 'round';
-      // 余烟：两团淡灰烟拖在后方
-      ctx.globalAlpha = 0.13;
-      ctx.fillStyle = '#b0aca2';
-      ctx.beginPath();
-      ctx.arc(-15, 0.6, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 0.08;
-      ctx.beginPath();
-      ctx.arc(-24, 1.2, 2.3, 0, Math.PI * 2);
-      ctx.fill();
-      // 水痕/风线：短而淡，弹道仍可读
-      ctx.globalAlpha = 0.22;
-      ctx.strokeStyle = '#d8ecea';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(-26, 0);
-      ctx.lineTo(-5, 0);
-      ctx.stroke();
-      // 弹体：铁灰球 + 哑光高光
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = '#24231f';
-      ctx.beginPath();
-      ctx.arc(0, 0, c.bulletRadius, 0, Math.PI * 2);
-      ctx.fill();
+      // 柔和光晕 + 短尾迹
+      cannonHalo(ctx, 0, 0, c.bulletRadius * 2.6, c.bulletRadius * 2.2, wa.glow, 0.34);
       ctx.globalAlpha = 0.55;
-      ctx.fillStyle = '#6e6a60';
+      ctx.strokeStyle = wa.glow;
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.arc(-c.bulletRadius * 0.28, -c.bulletRadius * 0.28, c.bulletRadius * 0.38, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 0.5;
-      ctx.strokeStyle = '#0c0b09';
-      ctx.lineWidth = 0.8;
+      ctx.moveTo(-24, 0);
+      ctx.lineTo(-4, 0);
+      ctx.stroke();
+      // 弹体：暖纸色亮芯 + 墨线
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = wa.light;
       ctx.beginPath();
       ctx.arc(0, 0, c.bulletRadius, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.fill();
+      inkStroke(ctx, 2.2, ART.ink);
+      ctx.fillStyle = wa.main;
+      ctx.beginPath();
+      ctx.arc(c.bulletRadius * 0.22, c.bulletRadius * 0.20, c.bulletRadius * 0.58, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = ART.paperLight;
+      ctx.beginPath();
+      ctx.arc(-c.bulletRadius * 0.30, -c.bulletRadius * 0.30, c.bulletRadius * 0.30, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 

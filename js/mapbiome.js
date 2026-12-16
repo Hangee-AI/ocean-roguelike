@@ -8,6 +8,7 @@
 // （冰漂移+撞碎 / 渔屋点燃+补给 / 残骸挡弹+打捞 / 裂谷吸力+落石）。
 import { ISLES_GOLD } from './islesgold.js';
 import { STRAIT_GOLD, GRAVEYARD_GOLD, TRENCH_GOLD, REEF_GOLD } from './biomegold.js';
+import { ART, hexA as artHexA } from './artstyle.js';
 
 // 逐图机制常量：刻意不放进 config.js，避免与数值平衡线互相覆盖
 const MAP_FX = {
@@ -1320,16 +1321,27 @@ function drawLagoonWater(ctx, cam, map, fx, t, low) {
     const x = s.x - cam.x, y = s.y - cam.y;
     if (!inView(cam, x, y, s.rx)) continue;
     const sg = ctx.createRadialGradient(x, y, 4, x, y, Math.max(s.rx, s.ry));
-    sg.addColorStop(0, 'rgba(176,166,124,0.15)');
-    sg.addColorStop(0.6, 'rgba(158,150,110,0.08)');
-    sg.addColorStop(1, 'rgba(132,130,96,0)');
+    sg.addColorStop(0, 'rgba(168,152,104,0.26)');
+    sg.addColorStop(0.6, 'rgba(136,128,88,0.14)');
+    sg.addColorStop(1, 'rgba(110,108,74,0)');
     ctx.fillStyle = sg;
     ctx.beginPath();
     ctx.ellipse(x, y, s.rx, s.ry, s.a || 0, 0, TWO_PI);
     ctx.fill();
+    // 绘本墨线：浅滩外缘一圈暗墨 + 左上纸色受光弧，把"透底沙洲"从水面里勾出来
+    ctx.strokeStyle = artHexA(ART.ink, 0.34);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(x, y, s.rx * 0.96, s.ry * 0.92, s.a || 0, 0, TWO_PI);
+    ctx.stroke();
+    ctx.strokeStyle = artHexA(ART.paperLight, 0.30);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(x, y, s.rx * 0.90, s.ry * 0.86, s.a || 0, Math.PI * 1.02, Math.PI * 1.86);
+    ctx.stroke();
     // 沙纹：两道弧线，读成"水下的沙坡"
-    ctx.strokeStyle = 'rgba(224,212,166,0.16)';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(226,212,166,0.22)';
+    ctx.lineWidth = 1.4;
     for (let i = 0; i < 2; i++) {
       ctx.beginPath();
       ctx.ellipse(x, y, s.rx * (0.42 + i * 0.22), s.ry * (0.4 + i * 0.2), s.a || 0, 0.4, 2.4);
@@ -1344,8 +1356,8 @@ function drawLagoonWater(ctx, cam, map, fx, t, low) {
       const by = y + Math.sin(a) * rr * 0.72;
       const h = 9 + h1(i + 3, s.x) * 14;
       const sway = Math.sin(t * 1.3 + i) * 3;
-      ctx.strokeStyle = i % 3 ? 'rgba(26,78,58,0.42)' : 'rgba(46,116,82,0.42)';
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = i % 3 ? 'rgba(28,82,60,0.55)' : 'rgba(111,175,152,0.5)';
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(bx, by);
       ctx.quadraticCurveTo(bx + sway * 0.5, by - h * 0.6, bx + sway, by - h);
@@ -1395,37 +1407,41 @@ function drawIceWater(ctx, cam, map, fx, st, t, low) {
     const x = s.x - cam.x, y = s.y - cam.y;
     if (!inView(cam, x, y, Math.max(s.rx, s.ry) * 1.4)) continue;
     jaggedPath(ctx, x, y, s.rx, s.ry, s.a || 0, s.jag || 0.18, s.phase || 0);
-    const sg = ctx.createLinearGradient(x - s.rx, y - s.ry, x + s.rx, y + s.ry);
-    sg.addColorStop(0, 'rgba(226,245,250,0.58)');
-    sg.addColorStop(0.5, 'rgba(186,220,232,0.44)');
-    sg.addColorStop(1, 'rgba(120,166,186,0.34)');
-    ctx.fillStyle = sg;
+    // 平涂冰板：两档冰蓝 + 粗墨线（与浮冰/船/鱼同一套轮廓语言）
+    ctx.fillStyle = '#6E9EAC';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(236,250,255,0.72)';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = ART.ink;
+    ctx.lineWidth = 2.6;
+    ctx.globalAlpha = 0.85;
     ctx.stroke();
-    // 板内冰裂：暗蓝细线 + 白色折光
+    ctx.globalAlpha = 1;
     ctx.save();
     jaggedPath(ctx, x, y, s.rx, s.ry, s.a || 0, s.jag || 0.18, s.phase || 0);
     ctx.clip();
+    ctx.fillStyle = 'rgba(198,228,236,0.42)';
+    ctx.beginPath();
+    ctx.ellipse(x - s.rx * 0.16, y - s.ry * 0.18, s.rx * 0.72, s.ry * 0.62,
+      (s.a || 0) - 0.18, 0, TWO_PI);
+    ctx.fill();
+    // 板内冰裂：墨蓝折线 + 纸白折光
     for (let i = 0; i < 3; i++) {
       const px = x + (h1(i, s.x) - 0.5) * s.rx;
       const py = y + (h1(i + 4, s.y) - 0.5) * s.ry;
-      ctx.strokeStyle = i % 2 ? 'rgba(58,96,116,0.45)' : 'rgba(245,253,255,0.5)';
-      ctx.lineWidth = i % 2 ? 1.4 : 1;
+      ctx.strokeStyle = i % 2 ? 'rgba(22,54,66,0.62)' : 'rgba(242,252,254,0.62)';
+      ctx.lineWidth = i % 2 ? 1.8 : 1.4;
       ctx.beginPath();
       ctx.moveTo(px, py);
       ctx.lineTo(px + (h1(i + 1, s.x) - 0.5) * s.rx * 0.9, py + (h1(i + 2, s.y) - 0.5) * s.ry * 0.9);
       ctx.stroke();
     }
     ctx.restore();
-    // 霜光斜带
-    ctx.globalAlpha = 0.10 + 0.04 * Math.sin(t * 0.7 + (s.phase || 0));
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 5;
+    // 霜光斜带（受光上缘）
+    ctx.globalAlpha = 0.16 + 0.05 * Math.sin(t * 0.7 + (s.phase || 0));
+    ctx.strokeStyle = '#F2FBFD';
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(x - s.rx * 0.7, y + s.ry * 0.3);
-    ctx.lineTo(x + s.rx * 0.6, y - s.ry * 0.35);
+    ctx.moveTo(x - s.rx * 0.62, y + s.ry * 0.24);
+    ctx.lineTo(x + s.rx * 0.42, y - s.ry * 0.34);
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
@@ -1456,13 +1472,24 @@ function drawVillageWater(ctx, cam, map, fx, t, low) {
   const x = v.x - cam.x, y = v.y - cam.y;
   if (inView(cam, x, y, v.r * 2.2)) {
     const g = ctx.createRadialGradient(x, y, 20, x, y, v.r * 2.1);
-    g.addColorStop(0, 'rgba(160,172,126,0.12)');
-    g.addColorStop(0.55, 'rgba(124,154,118,0.07)');
-    g.addColorStop(1, 'rgba(74,120,108,0)');
+    g.addColorStop(0, 'rgba(196,150,86,0.20)');
+    g.addColorStop(0.5, 'rgba(150,132,86,0.11)');
+    g.addColorStop(1, 'rgba(78,118,104,0)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.ellipse(x, y, v.r * 2.1, v.r * 1.5, 0, 0, TWO_PI);
     ctx.fill();
+    // 浅滩墨线：暖沙外沿一圈暗墨 + 纸色受光弧
+    ctx.strokeStyle = artHexA(ART.ink, 0.28);
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(x, y, v.r * 1.82, v.r * 1.28, 0, 0, TWO_PI);
+    ctx.stroke();
+    ctx.strokeStyle = artHexA(ART.amberLight, 0.30);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(x, y, v.r * 1.72, v.r * 1.2, 0, Math.PI * 1.02, Math.PI * 1.84);
+    ctx.stroke();
     // 渔屋/渔船倒影：竖直拉长的暖色暗影
     for (const L of fx.huts || []) {
       if (!inView(cam, L.x - cam.x, L.y - cam.y, 220)) continue;

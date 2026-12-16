@@ -2386,8 +2386,8 @@ export class Menu {
         unlock: region ? `首通「${region.name}」` : '大世界图纸',
       });
     };
-    addBlueprintShip('ship_icebreaker', '破冰号', 'shipRamHull', '#b9c9c2');
-    addBlueprintShip('ship_fisher', '渔火号', 'shipLanternHull', '#b9c9c2');
+    addBlueprintShip('ship_icebreaker', '破冰号', 'shipIcebreakerHull', '#b9c9c2');
+    addBlueprintShip('ship_fisher', '渔火号', 'shipFisherHull', '#b9c9c2');
     return roster;
   }
 
@@ -2898,6 +2898,62 @@ export class Menu {
           ctx.fill();
         }
       }
+    } else if (id === 'ship_icebreaker') {
+      // 破冰号：双叉冰首 + 两舷霜甲（与船体贴图同一剪影语言）
+      ctx.fillStyle = 'rgba(159,200,216,0.92)';
+      ctx.strokeStyle = 'rgba(7,20,17,0.85)';
+      ctx.lineWidth = 1;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * w * 0.22, y + h * 0.16);
+        ctx.lineTo(cx + side * w * 0.10, y - h * 0.02);
+        ctx.lineTo(cx + side * w * 0.02, y + h * 0.10);
+        ctx.lineTo(cx + side * w * 0.08, y + h * 0.20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(214,238,245,0.9)';
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * w * 0.26, y + h * 0.42);
+        ctx.lineTo(cx + side * w * 0.42, y + h * 0.48);
+        ctx.lineTo(cx + side * w * 0.36, y + h * 0.62);
+        ctx.lineTo(cx + side * w * 0.24, y + h * 0.54);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(214,238,245,0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, y + h * 0.24);
+      ctx.lineTo(cx, y + h * 0.78);
+      ctx.stroke();
+    } else if (id === 'ship_fisher') {
+      // 渔火号：两舷浮筒 + 艉部双灯
+      ctx.strokeStyle = 'rgba(216,199,164,0.62)';
+      ctx.lineWidth = 1.2;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * w * 0.30, y + h * 0.30);
+        ctx.lineTo(cx + side * w * 0.56, y + h * 0.36);
+        ctx.lineTo(cx + side * w * 0.56, y + h * 0.72);
+        ctx.lineTo(cx + side * w * 0.30, y + h * 0.78);
+        ctx.stroke();
+      }
+      const lamp = (lx, ly, k) => {
+        ctx.fillStyle = `rgba(242,194,114,${(0.28 * k).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(lx, ly, w * 0.16 * k, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#F2C272';
+        ctx.beginPath();
+        ctx.arc(lx, ly, w * 0.055 * k, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      lamp(cx - w * 0.17, y + h * 0.88, 1);
+      lamp(cx + w * 0.17, y + h * 0.88, 1);
     } else if (id === 'lantern') {
       const lamp = (lx, ly, k) => {
         ctx.fillStyle = `rgba(255,201,120,${(0.26 * k).toFixed(3)})`;

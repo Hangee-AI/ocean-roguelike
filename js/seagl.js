@@ -6,6 +6,16 @@
 //   2) 任何 putImageData / texImage2D / 2D canvas→canvas drawImage 每帧调用 → 帧率崩到 1-3fps
 //   3) 因此拆成两个 pass，每个 pass 一张纹理；吸收用 GL alpha 混合实现，不用 canvas alpha
 import { CONFIG } from './config.js';
+import { biomeArt, hexA } from './artstyle.js';
+
+function _hexRgb(hex) {
+  const h = String(hex || '#000000').replace('#', '');
+  return [
+    (parseInt(h.slice(0, 2), 16) || 0) / 255,
+    (parseInt(h.slice(2, 4), 16) || 0) / 255,
+    (parseInt(h.slice(4, 6), 16) || 0) / 255,
+  ];
+}
 
 const VERT = `
 attribute vec2 a_pos;
@@ -120,23 +130,23 @@ void main() {
   float stSpec = 1.0;
   float stFog = 1.0;
   vec3 stTint = vec3(0.0);
-  if (u_style < 0.5) {          // 珊瑚礁湖：低饱和深海青绿，沙底可见
-    stTint = vec3(0.055, 0.20, 0.215);
-    stAbsorb = 0.68; stFoam = 0.62; stSpec = 0.55; stLight = 1.15;
-  } else if (u_style < 1.5) {   // 冰裂海峡：冷白高反光、少泡沫
-    stTint = vec3(0.22, 0.34, 0.40);
-    stAbsorb = 1.04; stFoam = 0.38; stSpec = 1.05; stLight = 0.45;
-    stFog = 1.12;
-  } else if (u_style < 2.5) {   // 渔村浅滩：暖绿浅水
-    stTint = vec3(0.13, 0.26, 0.21);
-    stAbsorb = 0.84; stFoam = 0.62; stSpec = 0.62; stLight = 0.95;
-  } else if (u_style < 3.5) {   // 沉船墓场：浑绿低能见度
-    stTint = vec3(0.10, 0.16, 0.12);
-    stAbsorb = 1.26; stFoam = 0.36; stSpec = 0.30; stLight = 0.35;
+  if (u_style < 0.5) {          // 珊瑚礁湖：墨青底 + 铜绿浅水
+    stTint = vec3(0.045, 0.165, 0.155);
+    stAbsorb = 0.72; stFoam = 0.58; stSpec = 0.46; stLight = 1.05;
+  } else if (u_style < 1.5) {   // 冰裂海峡：冷钢蓝、高反光、少泡沫
+    stTint = vec3(0.10, 0.20, 0.26);
+    stAbsorb = 1.02; stFoam = 0.34; stSpec = 0.88; stLight = 0.42;
+    stFog = 1.10;
+  } else if (u_style < 2.5) {   // 渔村浅滩：暖墨绿浅水
+    stTint = vec3(0.085, 0.175, 0.125);
+    stAbsorb = 0.86; stFoam = 0.58; stSpec = 0.50; stLight = 0.92;
+  } else if (u_style < 3.5) {   // 沉船墓场：墨绿浑水、低能见度
+    stTint = vec3(0.055, 0.105, 0.075);
+    stAbsorb = 1.28; stFoam = 0.30; stSpec = 0.22; stLight = 0.30;
     stFog = 1.55;
-  } else {                      // 深渊裂谷：近黑水体 + 沟缘微光
-    stTint = vec3(0.03, 0.07, 0.12);
-    stAbsorb = 1.16; stFoam = 0.46; stSpec = 0.55; stLight = 0.38;
+  } else {                      // 深渊裂谷：近黑墨蓝 + 沟缘微光
+    stTint = vec3(0.020, 0.045, 0.085);
+    stAbsorb = 1.18; stFoam = 0.40; stSpec = 0.42; stLight = 0.34;
     stFog = 1.30;
   }
   // 浅水移动光带：礁湖/渔村的"透底"关键线索（冰海/裂谷几乎不出）
@@ -151,14 +161,14 @@ void main() {
     vec3 sb = texture2D(u_seabed, (wp + refr) / u_world).rgb;
     // 浪峰透光落在海床上（浅水可见）
     sb += vec3(0.02, 0.05, 0.055) * max(0.0, hVis) * (1.0 - depth);
-    // 浅滩提亮：俯视下"能看见沙底"是浅海最直接的读图线索
-    sb *= 1.0 + 0.18 * (1.0 - depth) * (1.0 - depth);
+    // 浅滩提亮：俯视下"能看见沙底"是浅海最直接的读图线索（P18-E2：收进墨色海，不做米白底）
+    sb *= 1.0 + 0.10 * (1.0 - depth) * (1.0 - depth);
     // 区域地貌：海沟黑淤泥 / 礁盘珊瑚砂（与水面颜色使用同一套 calcZones，保证对得上）
     vec2 zones = calcZones(wp, depth);
-    sb = mix(sb, vec3(0.055, 0.072, 0.082), zones.y * 0.85);   // 海沟：黑淤泥
-    sb = mix(sb, vec3(0.300, 0.312, 0.246), zones.x * 0.55);   // 礁盘：珊瑚砂
+    sb = mix(sb, vec3(0.035, 0.050, 0.055), zones.y * 0.85);   // 海沟：黑淤泥
+    sb = mix(sb, vec3(0.165, 0.185, 0.145), zones.x * 0.55);   // 礁盘：暗珊瑚砂
     // 浅水透光：移动光带 + 碎光斑（礁湖/渔村的沙底会"动"，冰海/墓场/裂谷几乎无）
-    sb += vec3(0.11, 0.155, 0.125) * shallowK * stLight * (lightBand * 0.85 + dapple * 0.5);
+    sb += vec3(0.042, 0.066, 0.056) * shallowK * stLight * (lightBand * 0.65 + dapple * 0.35);
     // 冰海海床偏冷灰，墓场偏浑绿，裂谷压到近黑（与水面同一套 u_style，保证对得上）
     if (u_style >= 0.5 && u_style < 1.5) sb = mix(sb, sb * vec3(0.82, 0.94, 1.05) + vec3(0.02, 0.035, 0.05), 0.45);
     if (u_style >= 2.5) sb *= mix(1.0, 0.72, u_style - 2.5);
@@ -194,7 +204,7 @@ void main() {
     // 群系基调：整片海域统一色相，保证不同局截图一眼可区分
     scatter = mix(scatter, u_biomeColor * (0.55 + 0.45 * (0.5 + 0.5 * hVis)), u_biomeK);
     // 逐图水色：礁湖青绿通透 / 冰海冷白 / 渔村暖绿 / 墓场浑绿 / 裂谷墨蓝黑
-    scatter = mix(scatter, stTint * (0.42 + 0.58 * (0.5 + 0.5 * hVis)), 0.5);
+    scatter = mix(scatter, stTint * (0.42 + 0.58 * (0.5 + 0.5 * hVis)), 0.40);
 
     // 菲涅尔 + 天光反射（参考 fresnel 与 skyReflection 的天空渐变替代）
     float fresnel = (0.0204 + 0.9796 * pow(1.0 - facing, 5.0)) * smoothstep(0.0, 0.18, facing);
@@ -223,16 +233,16 @@ void main() {
     // 深海压暗：越深越接近墨蓝黑，浅滩保留青绿（暗黑海洋基调的对比来源）
     surf *= mix(0.38, 1.04, pow(clamp(1.0 - depth, 0.0, 1.0), 1.15));
     // 浅水光带落在水面：与海床光带同步移动，读成"光穿过水柱"（压亮压绿）
-    surf += vec3(0.030, 0.074, 0.068) * lightBand * shallowK * stLight * 0.45;
+    surf += vec3(0.020, 0.046, 0.042) * lightBand * shallowK * stLight * 0.45;
     // 细碎焦散：高频纹理交叉 + 低频明灭，替代整块白色高光贴片
     float causticTex = smoothstep(0.70, 0.96, t2.b) * smoothstep(0.55, 0.92, t1.b);
     float causticPulse = 0.55 + 0.45 * sin(u_time * 1.35 + wp.x * 0.024 + wp.y * 0.019);
-    surf += vec3(0.074, 0.118, 0.108) * causticTex * causticPulse * (0.35 + 0.65 * (1.0 - depth)) * stLight;
+    surf += vec3(0.040, 0.070, 0.064) * causticTex * causticPulse * (0.35 + 0.65 * (1.0 - depth)) * stLight;
 
     // 宽泽太阳光（粗糙度高光，俯视也能看到成片的波面亮区）
     vec3 Hsun = normalize(V + u_sun);
     float gloss = pow(max(dot(N, Hsun), 0.0), 10.0);
-    surf += u_sunColor * gloss * 0.10 * u_daylight * stSpec;
+    surf += u_sunColor * gloss * 0.055 * u_daylight * stSpec;
 
     // GGX 太阳高光（参考 distribution/sunF/geometry 三段）
     vec3 H = normalize(V + u_sun);
@@ -245,7 +255,7 @@ void main() {
                             2.0 * ndh * ndl / max(dot(V, H), 0.001)));
     float spec = min(distribution * sunF * geo / (4.0 * max(facing, 0.08)), 6.0);
     // 高光用细碎纹理打散：否则叠加波会形成一条条"金属线"
-    surf += u_sunColor * spec * u_daylight * 0.030 * (0.55 + 0.45 * t2.b) * stSpec;
+    surf += u_sunColor * spec * u_daylight * 0.018 * (0.55 + 0.45 * t2.b) * stSpec;
     // 太阳碎金：浪尖高频闪点（低档减半，避免小屏噪点）
     float sparkle = pow(max(0.0, t2.b - 0.45) * 2.0, 2.6);
     float glitter = sparkle * smoothstep(0.10, 0.72, facing) * u_daylight;
@@ -311,7 +321,7 @@ void main() {
     else if (u_style < 2.5) alpha *= mix(1.0, 0.82, 1.0 - depth);
     else alpha = clamp(alpha + 0.14, 0.0, 1.0);
     vec3 color = surf;
-    color = mix(color, u_foamColor * (0.42 + u_daylight * 0.92), foam);
+    color = mix(color, u_foamColor * (0.55 + u_daylight * 0.65), foam * 0.85);
     // 墓场：水体往浑绿压一点，但保留水面明暗纹理
     if (u_style >= 2.5 && u_style < 3.5) color = mix(color, vec3(0.075, 0.115, 0.088), 0.18);
 
@@ -326,17 +336,29 @@ void main() {
 
 export class SeaGL {
   constructor(canvas) {
-    const gl = canvas.getContext('webgl', {
-      alpha: false,              // 最终 alpha 恒为 1（blendFuncSeparate 强制），不依赖 canvas alpha
-      premultipliedAlpha: false,
-      antialias: false,
-      depth: false,
-      stencil: false,
-      preserveDrawingBuffer: true,
-    });
-    if (!gl) throw new Error('WebGL unavailable');
-    this.gl = gl;
+    let gl = null;
+    try {
+      gl = canvas.getContext('webgl', {
+        alpha: false,              // 最终 alpha 恒为 1（blendFuncSeparate 强制），不依赖 canvas alpha
+        premultipliedAlpha: false,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        preserveDrawingBuffer: true,
+      });
+    } catch (e) { gl = null; }
     this.canvas = canvas;
+    // 无 WebGL 降级：改走 2D 纸本海面（同一群系色板 + 海床 + 水纹线），保证低配/禁用 GL 仍可玩可看
+    if (!gl) {
+      this.gl = null;
+      this._2d = canvas.getContext('2d');
+      this._fx = 2;
+      this._style = 0;
+      this._low = false;
+      this._art = biomeArt('reef');
+      return;
+    }
+    this.gl = gl;
 
     this._quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this._quad);
@@ -394,6 +416,8 @@ export class SeaGL {
     this._biome = pal || biomes[this._map.biome] || biomes.reef || { tint: { r: 30, g: 96, b: 110 }, k: 0.35 };
     // 地图自带的水体风格编号：shader 用它切换五套"水体结构"而不是只换色
     this._style = (pal && pal.style) || 0;
+    this._art = biomeArt(this._map.biome || this._map.styleId);
+    if (!this._art) this._art = biomeArt(['reef', 'ice', 'village', 'graveyard', 'trench'][this._style] || 'reef');
   }
 
   // 画质档位（low/mid/high）：决定碎金/气泡等增量细节
@@ -481,26 +505,33 @@ export class SeaGL {
     const wd = sea.windDir || { x: 1, y: 0 };
     gl.uniform2f(u.u_wind, wd.x, wd.y);
 
+    const art = this._art || biomeArt('reef');
     const s = norm3(o.sunDir[0], o.sunDir[1], o.sunDir[2]);
     gl.uniform3f(u.u_sun, s[0], s[1], s[2]);
     gl.uniform3f(u.u_sunColor, o.sunColor.r / 255, o.sunColor.g / 255, o.sunColor.b / 255);
-    gl.uniform3f(u.u_waterColor, o.waterColor.r / 255, o.waterColor.g / 255, o.waterColor.b / 255);
-    gl.uniform3f(u.u_skyTop, o.skyTop.r / 255, o.skyTop.g / 255, o.skyTop.b / 255);
-    gl.uniform3f(u.u_skyHorizon, o.skyHorizon.r / 255, o.skyHorizon.g / 255, o.skyHorizon.b / 255);
-    gl.uniform3f(u.u_fogColor, o.fogColor.r / 255, o.fogColor.g / 255, o.fogColor.b / 255);
-    gl.uniform1f(u.u_daylight, o.daylight);
+    const wc = _hexRgb(art.water);
+    const st = _hexRgb(art.skyTop);
+    const sh = _hexRgb(art.skyHorizon);
+    const fc = _hexRgb(art.fog);
+    const fm = _hexRgb(art.foam);
+    const bt = _hexRgb(art.tint);
+    gl.uniform3f(u.u_waterColor, wc[0], wc[1], wc[2]);
+    gl.uniform3f(u.u_skyTop, st[0], st[1], st[2]);
+    gl.uniform3f(u.u_skyHorizon, sh[0], sh[1], sh[2]);
+    gl.uniform3f(u.u_fogColor, fc[0], fc[1], fc[2]);
+    gl.uniform1f(u.u_daylight, art.daylight);
     gl.uniform1f(u.u_rough, o.roughness);
-    gl.uniform1f(u.u_thick, o.thicknessScale);
+    const thickK = [1.85, 1.55, 1.55, 1.85, 1.75][this._style | 0] || 1.55;
+    gl.uniform1f(u.u_thick, o.thicknessScale * thickK);
     gl.uniform1f(u.u_refract, o.refract);
     gl.uniform1f(u.u_fogK, o.fogK);
     gl.uniform3f(u.u_absorb, o.absorb.r, o.absorb.g, o.absorb.b);
-    gl.uniform3f(u.u_foamColor, o.foamColor.r / 255, o.foamColor.g / 255, o.foamColor.b / 255);
-    const biome = this._biome || { tint: { r: 30, g: 96, b: 110 }, k: 0.35 };
-    gl.uniform3f(u.u_biomeColor, biome.tint.r / 255, biome.tint.g / 255, biome.tint.b / 255);
-    gl.uniform1f(u.u_biomeK, biome.k);
+    gl.uniform3f(u.u_foamColor, fm[0], fm[1], fm[2]);
+    gl.uniform3f(u.u_biomeColor, bt[0], bt[1], bt[2]);
+    gl.uniform1f(u.u_biomeK, art.tintK);
     gl.uniform1f(u.u_style, this._style || 0);
     gl.uniform1f(u.u_fx, this._fx === undefined ? 2 : this._fx);
-    gl.uniform1f(u.u_exposure, o.exposure);
+    gl.uniform1f(u.u_exposure, art.exposure || o.exposure);
 
     if (this._map) {
       gl.uniform2f(u.u_center, this._map.center.x, this._map.center.y);
@@ -516,8 +547,89 @@ export class SeaGL {
     }
   }
 
+  // 无 WebGL 降级海面：海床原图 + 群系墨色罩 + 纸本水纹线 + 光斑，低配仍与五海域同一套配色
+  _render2D(cam, sea, ship) {
+    const c = this._2d;
+    if (!c) return;
+    const cw = this.canvas.width, ch = this.canvas.height;
+    const art = this._art || biomeArt('reef');
+    const t = sea ? sea.time : 0;
+    const sx = cw / Math.max(1, cam.viewW || 1);
+    const sy = ch / Math.max(1, cam.viewH || 1);
+    c.save();
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'source-over';
+    c.fillStyle = art.fog;
+    c.fillRect(0, 0, cw, ch);
+    if (this._seabed && this._seabed.canvas) {
+      try {
+        const W = CONFIG.world.width, H = CONFIG.world.height;
+        const sw = Math.min(W - Math.max(0, cam.x), cam.viewW || W);
+        const sh = Math.min(H - Math.max(0, cam.y), cam.viewH || H);
+        if (sw > 0 && sh > 0) {
+          const sc = this._seabed.canvas;
+          const px = Math.max(0, cam.x) / W * sc.width;
+          const py = Math.max(0, cam.y) / H * sc.height;
+          const pw = sw / W * sc.width;
+          const ph = sh / H * sc.height;
+          c.globalAlpha = 0.88;
+          c.drawImage(sc, px, py, pw, ph, 0, 0, cw, ch);
+          c.globalAlpha = 1;
+        }
+      } catch (e) { /* 海床未就绪时退回纯色水 */ }
+    }
+    c.fillStyle = hexA(art.water, 0.60);
+    c.fillRect(0, 0, cw, ch);
+    // 纸本水纹：长弧线随波缓移，替代 GL 法线高光
+    c.lineCap = 'round';
+    for (let i = 0; i < 9; i++) {
+      const yy = (((i * 0.13 + t * 0.004) % 1.12) - 0.06) * ch;
+      c.strokeStyle = hexA(art.foam, 0.045 + (i % 3) * 0.022);
+      c.lineWidth = Math.max(1, 1.4 * sx);
+      c.beginPath();
+      for (let k = 0; k <= 12; k++) {
+        const xx = (k / 12) * cw;
+        const wy = yy + Math.sin(k * 0.85 + t * 0.35 + i * 1.7) * 16 * sy
+          + Math.sin(t * 0.22 + i) * 9 * sy;
+        if (k === 0) c.moveTo(xx, wy); else c.lineTo(xx, wy);
+      }
+      c.stroke();
+    }
+    // 浅水光斑
+    for (let i = 0; i < 7; i++) {
+      const px = ((i * 0.19 + 0.07 + Math.sin(t * 0.12 + i) * 0.03) % 1) * cw;
+      const py = ((i * 0.31 + 0.13 + Math.cos(t * 0.09 + i * 1.7) * 0.03) % 1) * ch;
+      c.globalAlpha = 0.045 + 0.02 * Math.sin(t * 0.8 + i);
+      c.fillStyle = art.glow;
+      c.beginPath();
+      c.ellipse(px, py, 70 * sx, 23 * sy, i * 0.7, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+    if (ship) {
+      const bx = (ship.x - cam.x) * sx, by = (ship.y - cam.y) * sy;
+      c.strokeStyle = hexA(art.foam, 0.10 + 0.12 * (ship.speedNorm || 0));
+      c.lineWidth = Math.max(1.2, 2 * sx);
+      for (const sd of [-1, 1]) {
+        c.beginPath();
+        c.moveTo(bx + sd * 8 * sx, by + 14 * sy);
+        c.quadraticCurveTo(bx + sd * 20 * sx, by + 46 * sy, bx + sd * 30 * sx, by + 92 * sy);
+        c.stroke();
+      }
+    }
+    // 纸页边缘压暗：中心亮、四角沉
+    const grd = c.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.25,
+      cw / 2, ch / 2, Math.max(cw, ch) * 0.72);
+    grd.addColorStop(0, 'rgba(0,0,0,0)');
+    grd.addColorStop(1, 'rgba(2,10,10,0.42)');
+    c.fillStyle = grd;
+    c.fillRect(0, 0, cw, ch);
+    c.restore();
+  }
+
   // 两趟：海底 → 水面（吸收用 GL alpha 混合，alpha 恒为 1）
   render(cam, sea, ship) {
+    if (!this.gl) { this._render2D(cam, sea, ship); return; }
     const gl = this.gl;
     // 画布会在 resize/旋转时重建后备缓冲，视口必须每帧跟回整窗，否则右侧/下侧留黑带
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);

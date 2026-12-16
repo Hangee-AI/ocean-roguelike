@@ -1,6 +1,7 @@
 // 地图专属地貌绘制：冰面 / 冰裂 / 渔村 / 浅滩 / 深沟 / 热泉余烬
 // 只负责画“这张图长什么样”，不参与碰撞与数值；具体密度由 MapGen 按 low/mid/high 生成。
 // 与 game.js 的通用地标（海藻/沉船/珊瑚/灯塔）分开，避免和画面特效线改同一批函数。
+import { ART, hexA as artHexA, halo as paintHalo, inkStroke } from './artstyle.js';
 
 // 与 game.js._rockPath 同一套不规则轮廓：保证冰面/礁石共用碰撞外形
 export function rockPath(ctx, rock, k = 1) {
@@ -46,45 +47,47 @@ export function drawIceRock(ctx, rock, t, h, tier) {
   ctx.fill();
   ctx.restore();
 
-  // ② 水线：深青边，把冰从深水里切出来
+  // ② 水线：深墨青边，把冰从深水里切出来
   ctx.globalAlpha = 1;
   rockPath(ctx, rock, 1.08);
-  ctx.fillStyle = '#1c3a46';
+  ctx.fillStyle = '#0B2530';
   ctx.fill();
 
-  // ③ 侧壁：从左下向右上错层叠，叠层数=高度感（冰脊更厚）
-  const layers = low ? 2 : ridge ? 5 : 3;
+  // ③ 侧壁：平涂错层叠（暗蓝 / 冰蓝 / 浅冰），层数=高度感（冰脊更厚）
+  const layers = low ? 2 : ridge ? 4 : 3;
+  const sideCols = ['#274A5A', '#3E6C7E', '#6E9EAC', '#A8CCD6'];
   for (let i = layers; i >= 1; i--) {
     const k = 1 - i * 0.075;
     ctx.save();
     ctx.translate(r * 0.055 * i, r * 0.05 * i);
     rockPath(ctx, rock, 0.98 * k);
-    const lg = ctx.createLinearGradient(-r * 0.8, -r * 0.9, r * 0.7, r * 1.0);
-    lg.addColorStop(0, '#f2fcfd');
-    lg.addColorStop(0.34, '#cfe7ec');
-    lg.addColorStop(0.72, '#8fb8c4');
-    lg.addColorStop(1, '#4f7684');
-    ctx.fillStyle = low ? (i % 2 ? '#dceef2' : '#b8d4dc') : lg;
+    ctx.fillStyle = sideCols[Math.min(sideCols.length - 1, layers - i)] || '#6E9EAC';
     ctx.fill();
+    inkStroke(ctx, 1.6, artHexA(ART.ink, 0.75));
     ctx.restore();
   }
 
-  // ④ 顶面（受光）：中心偏左上，薄冰透一点青
+  // ④ 顶面（受光）：偏左上，平涂浅冰 + 粗墨线勾边
   ctx.save();
   ctx.translate(-r * 0.10, -r * 0.14);
-  rockPath(ctx, rock, ridge ? 0.72 : 0.66);
-  ctx.fillStyle = low ? '#e8f6f9' : '#f2feff';
+  rockPath(ctx, rock, ridge ? 0.74 : 0.68);
+  ctx.fillStyle = '#C6E4EC';
+  ctx.fill();
+  inkStroke(ctx, 2.6, ART.ink);
+  // 顶面受光块（左上）
+  rockPath(ctx, rock, ridge ? 0.56 : 0.48);
+  ctx.fillStyle = '#E6F6FA';
   ctx.fill();
   ctx.restore();
 
-  // ⑤ 冰裂纹：裁剪在冰体内，按受击次数加裂（撞冰反馈）
+  // ⑤ 冰裂纹：墨蓝折线（撞冰反馈），按受击次数加裂
   ctx.save();
   rockPath(ctx, rock, 0.99);
   ctx.clip();
   const hits = rock.hits || 0;
   const crackN = 3 + Math.min(4, hits * 2);
-  ctx.strokeStyle = 'rgba(46,92,108,0.55)';
-  ctx.lineWidth = Math.max(1.2, r * 0.035);
+  ctx.strokeStyle = artHexA('#2A5A6C', 0.78);
+  ctx.lineWidth = Math.max(1.6, r * 0.045);
   for (let i = 0; i < crackN; i++) {
     const a = ph + i * 1.7;
     const r0 = r * (0.10 + (i % 3) * 0.08);
@@ -95,18 +98,18 @@ export function drawIceRock(ctx, rock, t, h, tier) {
     ctx.stroke();
   }
   if (ridge) {
-    // 冰脊棱线：横向长折光，强调"整条冰墙"
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-    ctx.lineWidth = Math.max(1.4, r * 0.05);
+    // 冰脊棱线：纸色长折光，强调"整条冰墙"
+    ctx.strokeStyle = artHexA('#F2FCFE', 0.72);
+    ctx.lineWidth = Math.max(2.0, r * 0.06);
     ctx.beginPath();
     ctx.moveTo(-r * 1.05 * girth, -r * 0.18);
     ctx.quadraticCurveTo(0, -r * 0.5, r * 1.0 * girth, -r * 0.05);
     ctx.stroke();
   }
-  // 雪帽/霜斑
-  ctx.globalAlpha = 0.8;
-  ctx.fillStyle = '#f8ffff';
-  const caps = ridge ? 4 : 2;
+  // 雪帽/霜斑：两笔纸白块
+  ctx.globalAlpha = 0.85;
+  ctx.fillStyle = '#F2FBFC';
+  const caps = ridge ? 3 : 2;
   for (let i = 0; i < caps; i++) {
     const a = ph * 1.7 + i * 1.9;
     ctx.beginPath();
@@ -116,17 +119,22 @@ export function drawIceRock(ctx, rock, t, h, tier) {
   }
   ctx.restore();
 
-  // ⑥ 受光边 + 水下冷边：把冰体从深水里"拎"出来
+  // ⑥ 外轮廓墨线 + 左上受光边
   rockPath(ctx, rock, 0.99);
-  ctx.globalAlpha = 0.7;
-  ctx.strokeStyle = '#eefdff';
-  ctx.lineWidth = ridge ? 2 : 1.4;
+  ctx.globalAlpha = 1;
+  inkStroke(ctx, ridge ? 3.2 : 2.8, ART.ink);
+  ctx.save();
+  rockPath(ctx, rock, 0.99);
+  ctx.clip();
+  ctx.strokeStyle = artHexA('#EAF8FC', 0.72);
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.arc(-r * 0.12, -r * 0.14, r * 0.94, Math.PI * 0.86, Math.PI * 1.92);
   ctx.stroke();
-  ctx.globalAlpha = 0.3;
-  ctx.strokeStyle = '#1a4a5a';
-  ctx.lineWidth = 2.4;
-  rockPath(ctx, rock, 1.06);
-  ctx.stroke();
+  ctx.restore();
+  ctx.globalAlpha = 0.35;
+  rockPath(ctx, rock, 1.08);
+  inkStroke(ctx, 2.2, '#1A4A5A');
 
   // ⑦ 撞冰白沫
   if (h > 0.1) {
@@ -227,7 +235,8 @@ export function drawHut(ctx, x, y, L, t, tier, images) {
     ctx.fillStyle = '#020c10';
     ctx.fillRect(x - w * 0.3, ay + 4 * s, w * 0.11, 14 * s);
     ctx.fillRect(x + w * 0.19, ay + 4 * s, w * 0.11, 14 * s);
-    // ③ 贴图本体：屋顶朝上、桩尖沉进水里
+    // ③ 贴图本体：屋顶朝上、桩尖沉进水里（先垫一圈柔和暖光/墨边，暗海里读得出屋子轮廓）
+    if (!L.burnt) paintHalo(ctx, x, top + h * 0.45, w * 0.72, h * 0.55, ART.amber, 0.10);
     ctx.globalAlpha = 1;
     ctx.drawImage(tex, x - w / 2, top, w, h);
     // ④ 烧毁：屋顶压暗
@@ -922,10 +931,10 @@ export function drawShoal(ctx, x, y, L, t) {
     const k = 1 + 0.12 * Math.sin(a * 3 + ph * 2.3) + 0.07 * Math.sin(a * 5 - ph);
     pts.push({ x: Math.cos(a) * r * k, y: Math.sin(a) * r * 0.72 * k });
   }
-  const g = ctx.createRadialGradient(-r * 0.14, -r * 0.12, r * 0.08, 0, 0, r);
-  g.addColorStop(0, 'rgba(204,190,138,0.30)');
-  g.addColorStop(0.52, 'rgba(178,166,114,0.16)');
-  g.addColorStop(1, 'rgba(150,150,110,0)');
+  const g = ctx.createRadialGradient(-r * 0.14, -r * 0.12, r * 0.08, 0, 0, r * 1.05);
+  g.addColorStop(0, 'rgba(178,158,104,0.44)');
+  g.addColorStop(0.55, 'rgba(142,128,86,0.28)');
+  g.addColorStop(1, 'rgba(110,108,74,0.06)');
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.moveTo((pts[n - 1].x + pts[0].x) / 2, (pts[n - 1].y + pts[0].y) / 2);
@@ -935,18 +944,22 @@ export function drawShoal(ctx, x, y, L, t) {
   }
   ctx.closePath();
   ctx.fill();
-  // 滩缘：一圈极淡的亮沙线，把沙洲从水里划出来
-  ctx.globalAlpha = 0.12;
-  ctx.strokeStyle = '#e2d6a6';
+  // 滩缘：墨线圈出沙洲轮廓（绘本里的一块暖沙）
+  ctx.globalAlpha = 0.72;
+  inkStroke(ctx, 2.4, artHexA(ART.ink, 0.8));
+  ctx.globalAlpha = 0.55;
+  ctx.strokeStyle = artHexA(ART.paperLight, 0.65);
   ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.08, -r * 0.12, r * 0.62, r * 0.38, 0, Math.PI * 1.02, Math.PI * 1.78);
   ctx.stroke();
 
-  // 沙纹：只画朝向观察者的几段弧（完整圆环会像波纹贴纸）
+  // 沙纹：纸色短弧，三档粗细
   for (let i = 0; i < 3; i++) {
     const rr = r * (0.3 + i * 0.2);
-    ctx.globalAlpha = 0.13 - i * 0.028;
-    ctx.strokeStyle = '#d8cf9e';
-    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.28 - i * 0.05;
+    ctx.strokeStyle = ART.paper;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.ellipse(0, 0, rr, rr * 0.7, 0, 0.2 + i * 0.25, Math.PI * 1.1 + i * 0.3);
     ctx.stroke();
@@ -985,19 +998,27 @@ export function drawEmber(ctx, x, y, L, t) {
   const pulse = 0.45 + 0.35 * Math.sin(t * 1.7 + ph);
   ctx.save();
   ctx.translate(x, y);
-  ctx.globalAlpha = 0.18 + 0.14 * pulse;
-  ctx.fillStyle = '#d2684a';
-  ctx.beginPath();
-  ctx.arc(0, 0, 16, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 0.7;
-  ctx.fillStyle = '#ffb27a';
-  ctx.beginPath();
-  ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
-  ctx.fill();
+  paintHalo(ctx, 0, 0, 26, 26, ART.coral, 0.20 + 0.10 * pulse);
   ctx.globalAlpha = 0.5;
-  ctx.strokeStyle = '#e07956';
-  ctx.lineWidth = 1;
+  ctx.fillStyle = '#3A2418';
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 9, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  inkStroke(ctx, 1.8, ART.ink);
+  ctx.globalAlpha = 0.95;
+  ctx.fillStyle = ART.amber;
+  ctx.beginPath();
+  ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  inkStroke(ctx, 1.4, ART.ink);
+  ctx.globalAlpha = 0.6;
+  ctx.fillStyle = ART.amberLight;
+  ctx.beginPath();
+  ctx.arc(-0.8, -0.8, 1.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 0.55;
+  ctx.strokeStyle = ART.coralLight;
+  ctx.lineWidth = 1.4;
   for (let i = 0; i < 3; i++) {
     const k = (t * 0.3 + i * 0.33 + ph) % 1;
     ctx.beginPath();

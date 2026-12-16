@@ -9,6 +9,9 @@ const SPRITES = {
   shipMainHull: 'assets/sprites/ship_main_hull.png',
   shipRamHull: 'assets/sprites/ship_ram_hull.png',
   shipLanternHull: 'assets/sprites/ship_lantern_hull.png',
+  // P18-E2：两艘图纸船也有独立剪影（不再复用三基础船体贴图）
+  shipIcebreakerHull: 'assets/sprites/ship_icebreaker_hull.png',
+  shipFisherHull: 'assets/sprites/ship_fisher_hull.png',
   // 成品美术（Meowa 生成）：玩家船与三种代表敌鱼
   shipArt: 'assets/sprites/ship_art.png',
   shipArtLit: 'assets/sprites/ship_art_lit.png',
