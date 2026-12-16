@@ -1,0 +1,12 @@
+[before-1 vs before-2（c15cefd，确定性修复后、数值改动前）]
+  1 manifest: cc00d2e54b82d2d59645684e9c268450df47dd026dec3841c3cc199519c5ac03
+  2 manifest: cc00d2e54b82d2d59645684e9c268450df47dd026dec3841c3cc199519c5ac03
+  runs: 648 / 648; per-run exact diffs: 0
+  vortex(裂谷) runs: 56; diffs: 0
+  conclusion: PASS 648/648 逐局一致（含裂谷 56/56）
+[after-1 vs after-2（57f1605，最终交付状态）]
+  1 manifest: 1d50938fb7e7a14e87aaf652f3333dec3d62524c6aa3372ddbc83d8a0c6f818b
+  2 manifest: 1d50938fb7e7a14e87aaf652f3333dec3d62524c6aa3372ddbc83d8a0c6f818b
+  runs: 648 / 648; per-run exact diffs: 0
+  vortex(裂谷) runs: 56; diffs: 0
+  conclusion: PASS 648/648 逐局一致（含裂谷 56/56）
