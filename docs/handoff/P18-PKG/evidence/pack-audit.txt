@@ -1,0 +1,7 @@
+主包：257 文件 · 3.3 MB（上限 4.00 MB，占比 82.5%，余量 0.7 MB，gzip 估算 1.802 MB）
+体积构成：.js 2.197MB/101  .png 0.871MB/148  .jpg 0.228MB/3  .json 0.003MB/3  (none) 0.001MB/1  .txt 0MB/1
+Top 文件：js/game.js 369KB  js/menu.js 200.2KB  assets/keyart.jpg 126.7KB  js/hud.js 102.7KB  js/fish.js 97.9KB  js/weapons.js 93.2KB  assets/keyart_1024.jpg 59.5KB  js/worldmap.js 58.8KB
+未用素材混入主包：0；已排除敏感/开发文件：OK
+分包候选（assets/codex/ / assets/covers/ / assets/boss/）：主包 → 2.981 MB，分包 0.319 MB，全部懒加载=true，≤3.2MB=true
+PACK AUDIT: PASS
+EXIT=0

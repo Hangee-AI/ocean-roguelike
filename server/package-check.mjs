@@ -22,23 +22,29 @@ function fail(msg) {
 }
 
 const config = JSON.parse(readFileSync(join(ROOT, 'project.config.json'), 'utf8'));
-const rules = ((config.packOptions && config.packOptions.ignore) || []).map((r) => ({
-  type: r.type,
-  value: String(r.value || '').replace(/\\/g, '/'),
-}));
+const rules = ((config.packOptions && config.packOptions.ignore) || []).map((r) => {
+  const type = r.type;
+  const raw = String(r.value || '');
+  return { type, value: type === 'regexp' ? raw : raw.replace(/\\/g, '/') };
+});
 
 function ignored(rel, isDir) {
   for (const r of rules) {
     if (r.type === 'folder' && (rel === r.value || rel.startsWith(`${r.value}/`))) return true;
     if (r.type === 'file' && !isDir && rel === r.value) return true;
     if (r.type === 'suffix' && !isDir && rel.endsWith(r.value)) return true;
+    if (r.type === 'prefix' && rel.startsWith(r.value)) return true;
+    if (r.type === 'regexp') {
+      try { if (new RegExp(r.value).test(rel)) return true; } catch (e) { /* 无效正则按未命中处理 */ }
+    }
   }
   return false;
 }
 
 // 必须排除项：缺一条就说明配置被改坏了
 const required = [
-  ['folder', '.git'], ['file', '.git'], ['file', '.gitignore'], ['folder', '.venv'],
+  ['folder', '.git'], ['file', '.git'], ['file', '.gitignore'], ['regexp', '^\\..*'],
+  ['folder', '.venv'], ['folder', 'node_modules'],
   ['folder', 'server'], ['folder', 'tools'], ['folder', 'docs'], ['folder', '_sim'],
   ['folder', 'ma'], ['folder', 'js.bak-20261202'], ['folder', '.shots'], ['folder', 'log'],
   ['file', 'preview.html'], ['file', '_sim_harness.html'], ['file', 'blockers.json'],
@@ -50,10 +56,25 @@ for (const [type, value] of required) {
   }
 }
 
+// 忽略规则回归：根目录点文件/点目录、依赖、测试夹具与开发文档必须被忽略，运行时代码必须保留。
+const regression = [
+  ['.gitignore', false, true], ['.env', false, true], ['.DS_Store', false, true],
+  ['.vscode/settings.json', false, true], ['.venv/bin/python', false, true],
+  ['node_modules/pkg/index.js', false, true], ['server/test/pvp.test.mjs', false, true],
+  ['tools/regress/run.py', false, true], ['docs/制作手册.md', false, true],
+  ['_sim_harness.html', false, true], ['preview.html', false, true], ['blockers.json', false, true],
+  ['js/game.js', false, false], ['assets/keyart.jpg', false, false],
+  ['game.js', false, false], ['game.json', false, false], ['project.config.json', false, false],
+];
+for (const [rel, isDir, shouldIgnore] of regression) {
+  if (ignored(rel, isDir) !== shouldIgnore) {
+    fail(`打包忽略回归失败：${rel} 应${shouldIgnore ? '被忽略' : '保留'}`);
+  }
+}
+
 const files = [];
 function walk(dir) {
   for (const name of readdirSync(dir)) {
-    if (name === '.git' || name === 'node_modules') continue;
     const abs = join(dir, name);
     const rel = abs.slice(ROOT.length + 1).split(sep).join('/');
     const st = statSync(abs);
@@ -68,7 +89,10 @@ function walk(dir) {
 walk(ROOT);
 
 // 双保险：即使 ignore 写错，也绝不能把敏感/开发文件算进包
-const forbidden = /^(server|tools|docs|_sim|ma|js\.bak-20261202|\.shots|log)\/|^(net-dev\.html|preview\.html|_sim_harness\.html|menu-concepts\.html|js\/net\/dev-page\.js)$/;
+const forbidden = /^(server|tools|docs|_sim|ma|js\.bak-20261202|\.shots|log|node_modules)\/|^(net-dev\.html|preview\.html|_sim_harness\.html|menu-concepts\.html|blockers\.json|js\/net\/dev-page\.js)$/;
+for (const f of files) {
+  if (f.rel.split('/').some((seg) => seg.startsWith('.'))) fail(`发布包混入点文件/点目录：${f.rel}`);
+}
 for (const f of files) {
   if (forbidden.test(f.rel)) fail(`发布包混入禁止文件：${f.rel}`);
 }
