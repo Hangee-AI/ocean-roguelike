@@ -3,6 +3,7 @@
 // 用途：GL pass0 采样做折射+焦散+吸收；alpha 通道同时是水体透明度分层的依据
 import { CONFIG } from './config.js';
 import { Rng } from './rng.js';
+import { biomeArt } from './artstyle.js';
 
 export class Seabed {
   constructor(mapGen, images) {
@@ -83,16 +84,17 @@ export class Seabed {
     }
     // 地图模板自带海床色优先：珊瑚白沙 / 冰海灰砾 / 渔村暖沙 / 墓场淤泥 / 裂谷黑岩
     const pal = (this.mapGen.map.palette && this.mapGen.map.palette.seabed) || {};
+    const art = biomeArt(this.mapGen.map.biome || this.mapGen.map.styleId).seabed;
     this._bs = {
       cfg, s, w, h, cv, ctx, img, data: img.data, py: 0,
       gw, gh, wxAt, x0, x1, txAt,
-      sand: hexToRgb(pal.sandColor || cfg.sandColor),
-      silt: hexToRgb(pal.siltColor || cfg.siltColor),
-      abyss: hexToRgb(pal.abyssColor || cfg.abyssColor),
+      sand: hexToRgb(art.sand || pal.sandColor || cfg.sandColor),
+      silt: hexToRgb(art.silt || pal.siltColor || cfg.siltColor),
+      abyss: hexToRgb(art.abyss || pal.abyssColor || cfg.abyssColor),
       rock: hexToRgb(pal.rockColor || cfg.rockColor),
-      grass: hexToRgb(pal.grassColor || cfg.grassColor),
-      wreck: hexToRgb(pal.wreckColor || cfg.wreckColor),
-      ripple: pal.rippleStrength || cfg.rippleStrength,
+      grass: hexToRgb(art.grass || pal.grassColor || cfg.grassColor),
+      wreck: hexToRgb(art.wreck || pal.wreckColor || cfg.wreckColor),
+      ripple: (pal.rippleStrength || cfg.rippleStrength) * 0.52,
     };
     // 手绘沙地纹理：预取 512×512 亮度表，逐像素只做一次乘法（镜像平铺）
     if (this.sandTex) {

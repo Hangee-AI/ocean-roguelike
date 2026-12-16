@@ -233,7 +233,7 @@ export class SeaLife {
       if (!inView(b.x, b.y, 20)) continue;
       const px = b.x - cam.x, py = b.y - cam.y;
       const a = Math.min(1, b.t * 2) * (1 - b.t / b.life) * 0.5;
-      ctx.strokeStyle = `rgba(190,225,230,${a.toFixed(3)})`;
+      ctx.strokeStyle = `rgba(196,218,206,${a.toFixed(3)})`;
       ctx.lineWidth = 0.9;
       ctx.beginPath();
       ctx.arc(px, py, b.r, 0, TWO_PI);
@@ -298,9 +298,9 @@ export class SeaLife {
       ctx.rotate(tilt);
       // 伞盖辉光
       const g = ctx.createRadialGradient(0, -r * 0.2, 0, 0, 0, r * 2.2);
-      g.addColorStop(0, `rgba(150,235,235,${(a * 0.5).toFixed(3)})`);
-      g.addColorStop(0.55, `rgba(90,180,200,${(a * 0.2).toFixed(3)})`);
-      g.addColorStop(1, 'rgba(60,120,150,0)');
+      g.addColorStop(0, `rgba(143,224,196,${(a * 0.55).toFixed(3)})`);
+      g.addColorStop(0.55, `rgba(111,175,152,${(a * 0.22).toFixed(3)})`);
+      g.addColorStop(1, 'rgba(48,110,100,0)');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(0, 0, r * 2.2, 0, TWO_PI);
@@ -308,9 +308,9 @@ export class SeaLife {
 
       // 伞体：半圆顶 + 四段波浪伞缘（水母的软轮廓）
       const bell = ctx.createLinearGradient(0, -r, 0, r * 0.3);
-      bell.addColorStop(0, `rgba(196,245,242,${(a * 0.9).toFixed(3)})`);
-      bell.addColorStop(0.55, `rgba(130,210,220,${(a * 0.62).toFixed(3)})`);
-      bell.addColorStop(1, `rgba(70,150,180,${(a * 0.18).toFixed(3)})`);
+      bell.addColorStop(0, `rgba(214,238,226,${(a * 0.9).toFixed(3)})`);
+      bell.addColorStop(0.55, `rgba(143,196,178,${(a * 0.62).toFixed(3)})`);
+      bell.addColorStop(1, `rgba(70,140,128,${(a * 0.18).toFixed(3)})`);
       ctx.fillStyle = bell;
       ctx.beginPath();
       ctx.ellipse(0, 0, r, r * (0.8 + pulse * 0.14), 0, Math.PI, TWO_PI);
@@ -322,14 +322,14 @@ export class SeaLife {
       ctx.closePath();
       ctx.fill();
       // 伞缘亮线
-      ctx.strokeStyle = `rgba(210,250,248,${(a * 0.85).toFixed(3)})`;
+      ctx.strokeStyle = `rgba(214,238,226,${(a * 0.85).toFixed(3)})`;
       ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.ellipse(0, 0, r * 0.98, r * 0.8, 0, Math.PI, TWO_PI);
       ctx.stroke();
       // 内腔/生殖腺：四叶，给伞体一点结构
       ctx.globalAlpha = a * 0.55;
-      ctx.fillStyle = 'rgba(255,190,210,0.75)';
+      ctx.fillStyle = 'rgba(232,179,106,0.78)';
       for (let k = 0; k < 4; k++) {
         const ang = Math.PI * 0.25 + k * Math.PI * 0.5;
         ctx.beginPath();
@@ -341,7 +341,7 @@ export class SeaLife {
       }
       // 口腕：4 条半透明粗带
       ctx.globalAlpha = a * 0.4;
-      ctx.strokeStyle = 'rgba(180,235,230,0.8)';
+      ctx.strokeStyle = 'rgba(169,212,193,0.8)';
       ctx.lineWidth = Math.max(1.6, r * 0.11);
       ctx.lineCap = 'round';
       for (let k = 0; k < 4; k++) {
@@ -361,20 +361,20 @@ export class SeaLife {
         const len = r * (1.5 + ((k + 3) % 3) * 0.22);
         const sway = Math.sin(this.time * 1.6 + k * 0.9 + j.phase) * r * 0.26;
         ctx.globalAlpha = a * 0.55;
-        ctx.strokeStyle = 'rgba(160,225,225,0.8)';
+        ctx.strokeStyle = 'rgba(168,206,192,0.8)';
         ctx.beginPath();
         ctx.moveTo(ox, r * 0.05);
         ctx.quadraticCurveTo(ox + sway * 0.6, r * 0.9, ox + sway, len);
         ctx.stroke();
         ctx.globalAlpha = a * 0.5 * (0.6 + 0.4 * Math.sin(this.time * 2 + k));
-        ctx.fillStyle = '#c8f6f2';
+        ctx.fillStyle = '#D8E8DC';
         ctx.beginPath();
         ctx.arc(ox + sway, len, 0.9, 0, TWO_PI);
         ctx.fill();
       }
       // 伞缘发光点
       ctx.globalAlpha = a * (0.4 + 0.3 * pulse);
-      ctx.fillStyle = '#d8fffb';
+      ctx.fillStyle = '#EAD9B8';
       for (let k = 0; k < 5; k++) {
         const ang = Math.PI + (k / 4) * Math.PI;
         ctx.beginPath();

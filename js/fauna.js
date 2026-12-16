@@ -31,15 +31,15 @@ export const BIOME_FAUNA = {
 // 每种鱼的“远看识别包”：体量倍率、精灵横向跨度、识别色、游动姿态。
 // span 是精灵宽度相对碰撞半径的倍数；scale 只放大绘制，不改变碰撞与伤害。
 export const KIND_LOOK = {
-  common:  { art: 'fishCommon',  scale: 1.00, span: 4.4, accent: '#6fe6ff', pose: 'flex' },
-  swift:   { art: 'fishBarracuda', scale: 1.08, span: 7.8, accent: '#7fe6ff', pose: 'straight' },
-  armored: { art: 'fishArmored', scale: 1.00, span: 5.2, accent: '#ffd98e', pose: 'heavy' },
-  poison:  { art: 'fishPoison',  scale: 1.00, span: 5.2, accent: '#a8f078', pose: 'bob' },
-  puffer:  { art: 'fishPuffer',  scale: 1.10, span: 4.2, accent: '#ff9a4c', pose: 'float' },
-  eel:     { art: 'fishEel',     scale: 1.00, span: 7.4, accent: '#7fd8ff', pose: 'serpent' },
-  angler:  { art: 'fishAngler',  scale: 1.10, span: 5.6, accent: '#ffce78', pose: 'drift' },
-  herring: { art: 'fishHerring', scale: 1.00, span: 5.2, accent: '#eafcff', pose: 'dart' },
-  elite:   { art: 'fishElite',   scale: 1.08, span: 5.0, accent: '#ffd98e', pose: 'heavy' },
+  common:  { art: 'fishCommon',  scale: 1.00, span: 4.4, accent: '#8FD8C8', pose: 'flex' },
+  swift:   { art: 'fishBarracuda', scale: 1.08, span: 7.8, accent: '#A8D8E0', pose: 'straight' },
+  armored: { art: 'fishArmored', scale: 1.00, span: 5.2, accent: '#E8C27A', pose: 'heavy' },
+  poison:  { art: 'fishPoison',  scale: 1.00, span: 5.2, accent: '#B8D47A', pose: 'bob' },
+  puffer:  { art: 'fishPuffer',  scale: 1.10, span: 4.2, accent: '#E89A5C', pose: 'float' },
+  eel:     { art: 'fishEel',     scale: 1.00, span: 7.4, accent: '#9FD8F0', pose: 'serpent' },
+  angler:  { art: 'fishAngler',  scale: 1.10, span: 5.6, accent: '#F2C272', pose: 'drift' },
+  herring: { art: 'fishHerring', scale: 1.00, span: 5.2, accent: '#D8E6E2', pose: 'dart' },
+  elite:   { art: 'fishElite',   scale: 1.08, span: 5.0, accent: '#F2D28A', pose: 'heavy' },
   // P18-B4 三类新敌人：局内走独立矢量形态（不借用旧贴图，避免换皮观感）
   rammer:  { scale: 1.12, span: 4.6, accent: '#ffb07a', pose: 'straight' },
   siphon:  { scale: 1.05, span: 3.8, accent: '#9fe8ff', pose: 'float' },

@@ -1,0 +1,23 @@
+{
+ "views": {
+  "320": {
+   "console": 0,
+   "pageerror": 0,
+   "http": 0
+  },
+  "390": {
+   "console": 0,
+   "pageerror": 0,
+   "http": 0
+  },
+  "1280": {
+   "console": 0,
+   "pageerror": 0,
+   "http": 0
+  }
+ },
+ "console": 0,
+ "pageerror": 0,
+ "http": 0,
+ "pass": true
+}

@@ -51,6 +51,7 @@ import { initShipRule, updateShipRules, renderShipRules } from './shipRules.js';
 import { setUiScale, patchContext, E1, tintImage } from './ui.js';
 import { theme } from './theme.js';
 import { hitProfile, feedbackSpec, WEAPON_SRC, FEEDBACK_TIERS } from './feedback.js';
+import { ART, biomeArt, hexA as artHexA, radialGlow, halo as paintHalo, inkStroke } from './artstyle.js';
 
 // 道具名与配色（§8 四分法：生存/信息/干扰/强化；单人取生存+干扰+强化）
 const ITEM_NAME = {
@@ -7200,6 +7201,7 @@ export class Game {
     // ①.4 逐图水体结构：环礁浅水/冰板/渔村暖水/墓场浑水/裂谷吸力纹
     // 画在通用水面之上、实体之下；每张图的水面"结构"不同，不只是换色
     renderBiomeWater(ctx, cam, this.mapGen.map, this._biome, this.sea.time, this.renderTier);
+    this._renderInkWaves(ctx, cam);
 
     // ①.5 雾墙边界（§6.3）：边缘浓雾 + 四角灯塔微光，进雾前先看见"危险"
     this._renderFog(ctx, cam);
@@ -7214,7 +7216,6 @@ export class Game {
 
     // ② 水下生物与鲨鱼暗影（半透明剪影，画在水面之上但按"水下"处理）
     this.seaLife.render(ctx, cam, this.viewW, this.viewH);
-    if (this.boss) this.boss.renderUnder(ctx, cam, this.sea);
     this.shark.renderUnder(ctx, cam, this.sea, this.images);
 
     // ③ 鲨鱼破水特效
@@ -7234,6 +7235,8 @@ export class Game {
     // ③ 礁石（暗黑岩礁+湿面受光+撞礁白沫）
     this._renderRocks(ctx, cam);
     this._renderLandmarks(ctx, cam, 'over');
+    // BOSS 主体压在地标之上（仍在鱼群/弹道/船体之下），避免被渔屋/浮标遮住剪影
+    if (this.boss) this.boss.renderUnder(ctx, cam, this.sea);
     // 专属事件交互圈压在地貌之上，避免被珊瑚/浮冰/残骸盖住
     if (this.runEvents && this.runEvents.renderOver) this.runEvents.renderOver(ctx, cam, this.sea.time);
     this._renderGulls(ctx, cam);
@@ -8252,8 +8255,10 @@ export class Game {
   }
 
   // 地标层：海藻 / 沉船 / 浮标（水面之上、礁石之下）与灯塔（礁石之上）
+  // Boss 出水时 over 层地标自动让位（近处半透明，最低 0.18），低画质档共用同一路径，确保不挡 Boss 剪影
   _renderLandmarks(ctx, cam, layer) {
     const t = this.sea.time;
+    const boss = this.boss && this.boss.active ? this.boss : null;
     for (const L of this.mapGen.map.landmarks || []) {
       const x = L.x - cam.x, y = L.y - cam.y;
       if (x < -260 || x > cam.viewW + 260 || y < -260 || y > cam.viewH + 260) continue;
@@ -8269,14 +8274,84 @@ export class Game {
         else if (L.type === 'shoal') drawShoal(ctx, x, y, L, t);
         else if (L.type === 'ember') drawEmber(ctx, x, y, L, t);
       } else if (layer === 'over') {
-        if (L.type === 'lighthouse') this._drawLighthouse(ctx, x, y, L, t);
-        else if (L.type === 'hut') drawHut(ctx, x, y, L, t, this.renderTier, this.images);
-        else if (L.type === 'boat') drawBoat(ctx, x, y, L, t, this.images);
+        const drawOver = () => {
+          if (L.type === 'lighthouse') this._drawLighthouse(ctx, x, y, L, t);
+          else if (L.type === 'hut') drawHut(ctx, x, y, L, t, this.renderTier, this.images);
+          else if (L.type === 'boat') drawBoat(ctx, x, y, L, t, this.images);
+        };
+        if (boss) {
+          const yieldR = 260 + (L.r || 52) * (L.scale || 1);
+          const bd = Math.hypot(L.x - boss.x, L.y - boss.y);
+          if (bd < yieldR) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0.18, Math.min(0.58, 0.18 + 0.40 * (bd / yieldR)));
+            drawOver();
+            ctx.restore();
+            continue;
+          }
+        }
+        drawOver();
       }
     }
   }
 
   // 深渊裂谷：只有漩涡图有 map.trench，其它图直接跳过
+  // P18-E2：绘本浪纹——世界锚定的粗墨浪脊 + 纸色受光弧，把海面从"泥水渐变"拉回成画出来的海
+  _renderInkWaves(ctx, cam) {
+    const m = this.mapGen && this.mapGen.map;
+    if (!m) return;
+    const pal = biomeArt(m.biome || m.styleId);
+    const t = this.sea.time;
+    const cell = 430;
+    const gx0 = Math.floor((cam.x - 200) / cell), gx1 = Math.ceil((cam.x + cam.viewW + 200) / cell);
+    const gy0 = Math.floor((cam.y - 140) / cell), gy1 = Math.ceil((cam.y + cam.viewH + 140) / cell);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let gy = gy0; gy <= gy1; gy++) {
+      for (let gx = gx0; gx <= gx1; gx++) {
+        const h1 = ((Math.imul(gx, 374761393) ^ Math.imul(gy, 668265263)) >>> 0) / 4294967296;
+        const h2 = ((Math.imul(gx + 7, 1274126177) ^ Math.imul(gy + 3, 2246822519)) >>> 0) / 4294967296;
+        if (h1 > 0.66) continue;
+        const cx = gx * cell + h2 * cell * 0.72 + Math.sin(t * 0.24 + h1 * 6) * 14;
+        const cy = gy * cell + h1 * cell * 0.78 + Math.cos(t * 0.19 + h2 * 5) * 10;
+        const px = cx - cam.x, py = cy - cam.y;
+        if (px < -240 || px > cam.viewW + 240 || py < -130 || py > cam.viewH + 130) continue;
+        const len = 96 + h2 * 110;
+        const tilt = (h1 - 0.5) * 0.5;
+        // 墨色浪脊（压暗）
+        ctx.globalAlpha = 0.34;
+        ctx.strokeStyle = ART.ink;
+        ctx.lineWidth = 5.4;
+        ctx.beginPath();
+        ctx.moveTo(px - len / 2, py);
+        ctx.bezierCurveTo(px - len * 0.2, py - 20 + tilt * 12, px + len * 0.12, py - 24 + tilt * 10, px + len / 2, py - 4);
+        ctx.stroke();
+        // 纸色受光弧（左上主光）
+        ctx.globalAlpha = 0.30;
+        ctx.strokeStyle = pal.foam;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(px - len * 0.42, py - 3);
+        ctx.bezierCurveTo(px - len * 0.16, py - 21 + tilt * 10, px + len * 0.12, py - 25 + tilt * 8, px + len * 0.36, py - 8);
+        ctx.stroke();
+        if (h1 < 0.36) {
+          ctx.globalAlpha = 0.24;
+          ctx.lineWidth = 1.8;
+          for (let k = 0; k < 2; k++) {
+            const tx = px - len * 0.18 + k * len * 0.26;
+            const ty = py - 9 - k * 3;
+            ctx.beginPath();
+            ctx.moveTo(tx - 9, ty + 4);
+            ctx.quadraticCurveTo(tx, ty - 5, tx + 9, ty + 3);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+    ctx.restore();
+  }
+
   _renderTrench(ctx, cam) {
     const T = this.mapGen.map.trench;
     if (!T) return;
@@ -8391,6 +8466,8 @@ export class Game {
       ctx.rotate((L.a || 0) + Math.sin(t * 0.6 + ph) * 0.012);
       const len = 140 * s;
       const wid = len * (tex.width / tex.height);
+      // 柔和冷边：让暗色残骸从墓场墨水里浮出来
+      paintHalo(ctx, 0, 0, wid * 0.85, len * 0.58, ART.verdigLight, 0.10);
       ctx.drawImage(tex, -wid / 2, -len / 2, wid, len);
       // 水线泡沫：沿船帮两段极淡的弧
       const foamA = 0.16 + Math.max(0, this.sea.heightAt(L.x, L.y, t)) * 0.22;
@@ -8809,36 +8886,26 @@ export class Game {
     ctx.restore();
   }
 
-  // 礁湖群系：珊瑚簇（暖色点题，避免整片青绿糊成一色）
+  // 礁湖群系：珊瑚簇（绘本平涂 + 粗墨线 + 柔和暖晕）
   _drawCoral(ctx, x, y, L, t) {
     const s = L.scale || 1;
     const ph = L.phase || 0;
     ctx.save();
     ctx.translate(x, y);
-    // 暖色光晕：珊瑚是水里的暖色点缀，先在冷底上垫一小团温度，面积压紧
-    const coralGlow = ctx.createRadialGradient(0, -12 * s, 2, 0, -12 * s, 34 * s);
-    coralGlow.addColorStop(0, 'rgba(255,142,112,0.16)');
-    coralGlow.addColorStop(1, 'rgba(255,142,112,0)');
-    ctx.fillStyle = coralGlow;
-    ctx.beginPath();
-    ctx.ellipse(0, -10 * s, 34 * s, 30 * s, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // 基岩：把珊瑚丛压在礁盘上
-    const rockG = ctx.createRadialGradient(-6, -5, 2, 0, 4, 38 * s);
-    rockG.addColorStop(0, 'rgba(22,34,30,0.9)');
-    rockG.addColorStop(1, 'rgba(4,12,11,0.15)');
-    ctx.globalAlpha = 0.85;
-    ctx.fillStyle = rockG;
+    // 柔和暖晕：只在冷底上垫一小团温度，不抢轮廓
+    paintHalo(ctx, 0, -12 * s, 40 * s, 34 * s, ART.coralLight, 0.16);
+    // 基岩：暗墨绿 + 墨线
+    ctx.fillStyle = ART.slate;
     ctx.beginPath();
     ctx.ellipse(0, 6 * s, 36 * s, 17 * s, 0, 0, Math.PI * 2);
     ctx.fill();
-    // 扇珊瑚：根部收暗、梢部提亮，避免整片发紫洗白
-    const fanG = ctx.createLinearGradient(0, 4 * s, 0, -34 * s);
-    fanG.addColorStop(0, 'rgba(118,44,66,0.8)');
-    fanG.addColorStop(0.55, 'rgba(178,76,96,0.76)');
-    fanG.addColorStop(1, 'rgba(226,122,124,0.72)');
-    ctx.globalAlpha = 0.62;
-    ctx.fillStyle = fanG;
+    inkStroke(ctx, 2.6, ART.ink);
+    ctx.strokeStyle = artHexA(ART.verdig, 0.5);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(-3 * s, 2 * s, 28 * s, 11 * s, 0, Math.PI * 1.05, Math.PI * 1.9);
+    ctx.stroke();
+    // 扇珊瑚：有限三块色（暗面 / 主面 / 受光面）+ 粗墨线
     ctx.beginPath();
     ctx.moveTo(-2 * s, 4 * s);
     ctx.quadraticCurveTo(-34 * s, -10 * s, -26 * s, -30 * s);
@@ -8846,67 +8913,66 @@ export class Game {
     ctx.quadraticCurveTo(8 * s, -20 * s, 22 * s, -28 * s);
     ctx.quadraticCurveTo(30 * s, -8 * s, 2 * s, 4 * s);
     ctx.closePath();
+    ctx.fillStyle = '#8A4A42';
     ctx.fill();
-    // 扇面外缘的暖色高光：让主形从深水里跳出来
-    ctx.globalAlpha = 0.5;
-    ctx.strokeStyle = 'rgba(244,150,132,0.7)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.globalAlpha = 0.34;
-    ctx.strokeStyle = 'rgba(226,148,156,0.5)';
-    ctx.lineWidth = 0.9;
+    inkStroke(ctx, 2.8, ART.ink);
+    ctx.beginPath();
+    ctx.moveTo(-1 * s, 2 * s);
+    ctx.quadraticCurveTo(-26 * s, -10 * s, -22 * s, -27 * s);
+    ctx.quadraticCurveTo(-8 * s, -16 * s, 0, -31 * s);
+    ctx.quadraticCurveTo(6 * s, -16 * s, 18 * s, -25 * s);
+    ctx.quadraticCurveTo(22 * s, -8 * s, 1 * s, 2 * s);
+    ctx.closePath();
+    ctx.fillStyle = ART.coral;
+    ctx.fill();
+    // 受光面（左上）
+    ctx.beginPath();
+    ctx.moveTo(0, -2 * s);
+    ctx.quadraticCurveTo(-18 * s, -10 * s, -16 * s, -23 * s);
+    ctx.quadraticCurveTo(-5 * s, -14 * s, 0, -28 * s);
+    ctx.closePath();
+    ctx.fillStyle = ART.coralLight;
+    ctx.fill();
+    // 扇骨：墨线而非彩色渐变
+    ctx.strokeStyle = artHexA(ART.ink, 0.6);
+    ctx.lineWidth = 1.2 * s;
     for (let i = -2; i <= 2; i++) {
       ctx.beginPath();
       ctx.moveTo(0, 2 * s);
       ctx.quadraticCurveTo(i * 9 * s, -16 * s, i * 15 * s, -30 * s);
       ctx.stroke();
     }
-    // 分支珊瑚：粗细渐变 + 分叉 + 顶端息肉
+    // 分支珊瑚：粗枝 + 分叉 + 顶端纸色息肉
     for (let i = 0; i < 9; i++) {
       const a = ph + i * 0.72;
       const bx = Math.cos(a) * 17 * s, by = Math.sin(a) * 8 * s + 2 * s;
       const h = (18 + (i % 3) * 9) * s;
       const sway = Math.sin(t * 1.1 + a) * 2.6;
       const tipx = bx + sway, tipy = by - h;
-      ctx.globalAlpha = 0.9;
-      ctx.fillStyle = i % 2 ? 'rgba(214,96,104,0.92)' : 'rgba(226,150,86,0.88)';
+      const col = i % 2 ? ART.coral : ART.amber;
+      ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.moveTo(bx - 2.6 * s, by);
-      ctx.quadraticCurveTo(bx - 1.6 * s + sway * 0.4, by - h * 0.55, tipx, tipy);
-      ctx.quadraticCurveTo(bx + 1.6 * s + sway * 0.4, by - h * 0.55, bx + 2.6 * s, by);
+      ctx.moveTo(bx - 3.2 * s, by);
+      ctx.quadraticCurveTo(bx - 2.0 * s + sway * 0.4, by - h * 0.55, tipx, tipy);
+      ctx.quadraticCurveTo(bx + 2.0 * s + sway * 0.4, by - h * 0.55, bx + 3.2 * s, by);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = 'rgba(96,42,40,0.35)';
-      ctx.lineWidth = 0.8 * s;
+      inkStroke(ctx, 1.8, ART.ink);
+      // 左缘受光短线
+      ctx.strokeStyle = artHexA(ART.paperLight, 0.75);
+      ctx.lineWidth = 1.2 * s;
+      ctx.beginPath();
+      ctx.moveTo(bx - 0.6 * s, by - 2 * s);
+      ctx.quadraticCurveTo(bx + sway * 0.5 - 0.6 * s, by - h * 0.6, tipx, tipy);
       ctx.stroke();
-      // 枝干迎光面：一根亮线，枝条不再是纯色剪影
-      ctx.globalAlpha = 0.42;
-      ctx.strokeStyle = 'rgba(255,196,158,0.75)';
-      ctx.lineWidth = 0.8 * s;
+      // 顶端息肉
+      ctx.fillStyle = (i + Math.floor(t * 2)) % 3 === 0 ? ART.paperLight : ART.amberLight;
       ctx.beginPath();
-      ctx.moveTo(bx + 1.4 * s, by - 1 * s);
-      ctx.quadraticCurveTo(bx + sway * 0.5 + 1.2 * s, by - h * 0.6, tipx, tipy);
+      ctx.arc(tipx, tipy, 2.3 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 1 * s;
       ctx.stroke();
-      if (i % 2 === 0) {
-        ctx.globalAlpha = 0.7;
-        ctx.lineWidth = 1.3 * s;
-        ctx.strokeStyle = 'rgba(196,120,92,0.8)';
-        ctx.beginPath();
-        ctx.moveTo(bx + sway * 0.55, by - h * 0.6);
-        ctx.quadraticCurveTo(bx + sway * 0.7 + 5 * s, by - h * 0.8, bx + sway + 7 * s, by - h * 0.92);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 0.62 + 0.26 * Math.sin(t * 2 + a);
-      ctx.fillStyle = '#ffd0a8';
-      ctx.beginPath();
-      ctx.arc(tipx, tipy, 2 * s, 0, Math.PI * 2);
-      ctx.fill();
-      // 顶端一点亮芯：远处也能认出这是活珊瑚
-      ctx.globalAlpha = 0.5;
-      ctx.fillStyle = '#fff0d6';
-      ctx.beginPath();
-      ctx.arc(tipx - 0.4 * s, tipy - 0.4 * s, 0.8 * s, 0, Math.PI * 2);
-      ctx.fill();
     }
     ctx.restore();
   }
@@ -9244,21 +9310,21 @@ export class Game {
         ctx.restore();
         continue;
       }
-      // 浅水光晕（礁盘：石头周围一圈更亮更青的水；用不规则外形，别画成圆环）
-      ctx.globalAlpha = 0.06;
-      ctx.fillStyle = '#3f8f86';
+      // 浅水光晕（礁盘：石头周围一圈更亮的墨青水）
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = '#3A8A80';
       this._rockPath(ctx, rock, 1.85);
       ctx.fill();
-      ctx.globalAlpha = 0.07;
+      ctx.globalAlpha = 0.10;
       this._rockPath(ctx, rock, 1.32);
       ctx.fill();
-      // 撞礁白沫：断续弧线（一圈完美圆环会露馅）
+      // 撞礁白沫：断续弧线
       for (let i = 0; i < 3; i++) {
         const a0 = (rock.phase || 0) + i * 2.1 + Math.sin(t * 0.6 + i) * 0.22;
         const spread = 0.5 + 0.22 * Math.sin(t * 0.9 + i * 1.7);
-        ctx.globalAlpha = foamA * (0.34 - i * 0.07);
-        ctx.strokeStyle = '#dceff1';
-        ctx.lineWidth = 1.6 + Math.max(0, h) * 2.2;
+        ctx.globalAlpha = foamA * (0.38 - i * 0.08);
+        ctx.strokeStyle = '#CFDFD8';
+        ctx.lineWidth = 1.8 + Math.max(0, h) * 2.2;
         ctx.beginPath();
         ctx.ellipse(0, 0, rock.r * (1.2 + i * 0.12), rock.r * (1.1 + i * 0.1), 0, a0, a0 + spread);
         ctx.stroke();
@@ -9267,107 +9333,66 @@ export class Game {
       // 水面投影（唯一光向左上 → 影子落右下）
       ctx.save();
       ctx.translate(rock.r * 0.1, rock.r * 0.15);
-      ctx.globalAlpha = 0.2;
+      ctx.globalAlpha = 0.26;
       ctx.fillStyle = '#02100f';
-      this._rockPath(ctx, rock, 1.02);
+      this._rockPath(ctx, rock, 1.04);
       ctx.fill();
       ctx.restore();
-      // 水下岩体（暗部）：径向渐变，顶部透一点水光，边缘沉黑
+      // 岩体：平涂三档（暗面 / 主面 / 受光面）+ 粗墨线，像绘本里挖出来的一块墨礁
       this._rockPath(ctx, rock, 1.0);
-      ctx.globalAlpha = 1;
-      const bodyG = ctx.createRadialGradient(-rock.r * 0.18, -rock.r * 0.22, 2, 0, 0, rock.r * 1.15);
-      bodyG.addColorStop(0, '#16242a');
-      bodyG.addColorStop(0.55, '#0d181c');
-      bodyG.addColorStop(1, '#060d10');
-      ctx.fillStyle = bodyG;
+      ctx.fillStyle = rock.kind === 'flat' ? '#182A2C' : '#132224';
       ctx.fill();
-      // 受光岩面（左上偏移，冷灰）：渐变收边，避免整面一个色
+      inkStroke(ctx, 2.8, ART.ink);
       ctx.save();
-      ctx.translate(-rock.r * 0.13, -rock.r * 0.16);
-      this._rockPath(ctx, rock, 0.84);
-      const litG = ctx.createRadialGradient(-rock.r * 0.22, -rock.r * 0.24, 2, 0, 0, rock.r * 0.9);
-      litG.addColorStop(0, rock.kind === 'flat' ? '#33504f' : '#3a565c');
-      litG.addColorStop(1, rock.kind === 'flat' ? '#1a2a2e' : '#1d2e33');
-      ctx.fillStyle = litG;
+      ctx.translate(-rock.r * 0.10, -rock.r * 0.13);
+      this._rockPath(ctx, rock, 0.80);
+      ctx.fillStyle = rock.kind === 'flat' ? '#2C4346' : '#284248';
+      ctx.fill();
+      inkStroke(ctx, 1.5, artHexA(ART.ink, 0.7));
+      ctx.restore();
+      ctx.save();
+      ctx.translate(-rock.r * 0.20, -rock.r * 0.25);
+      this._rockPath(ctx, rock, 0.50);
+      ctx.fillStyle = rock.kind === 'flat' ? '#3E585A' : '#3A565E';
       ctx.fill();
       ctx.restore();
-      // 岩顶（内缩更小，最亮面）：用渐变代替纯色块，顶部有光、边缘收暗
-      ctx.save();
-      ctx.translate(-rock.r * 0.2, -rock.r * 0.24);
-      this._rockPath(ctx, rock, 0.58);
-      const topG = ctx.createRadialGradient(-rock.r * 0.16, -rock.r * 0.18, 1, 0, 0, rock.r * 0.72);
-      topG.addColorStop(0, rock.kind === 'flat' ? '#3a5459' : '#426067');
-      topG.addColorStop(1, rock.kind === 'flat' ? '#25363a' : '#2a3d42');
-      ctx.fillStyle = topG;
-      ctx.fill();
-      ctx.restore();
-      // 左上缘受光描边（压进岩体内部，读得出体积）
+      // 受光上缘：一道纸色细亮线（左上 45°）
       ctx.save();
       this._rockPath(ctx, rock, 1.0);
       ctx.clip();
-      ctx.strokeStyle = 'rgba(150,182,182,0.18)';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = artHexA(ART.verdigLight, 0.42);
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(-rock.r * 0.16, -rock.r * 0.2, rock.r * 0.9, Math.PI * 0.82, Math.PI * 1.9);
+      ctx.arc(-rock.r * 0.12, -rock.r * 0.16, rock.r * 0.92, Math.PI * 0.86, Math.PI * 1.94);
       ctx.stroke();
       ctx.restore();
-      // 轮廓高光：沿左上外缘加一道细亮线，让礁石剪影从海面里"提"出来
-      ctx.save();
-      ctx.strokeStyle = 'rgba(196,224,220,0.22)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(-rock.r * 0.06, -rock.r * 0.08, rock.r * 1.0, Math.PI * 0.85, Math.PI * 1.85);
-      ctx.stroke();
-      ctx.restore();
-      // 岩缝（压暗的裂纹，避免"塑料块"）
+      // 岩缝：墨线折线
       ctx.save();
       this._rockPath(ctx, rock, 1.0);
       ctx.clip();
-      ctx.strokeStyle = 'rgba(6,12,14,0.55)';
-      ctx.lineWidth = 1.3;
-      for (let i = 0; i < 3; i++) {
-        const a = (rock.phase || 0) + i * 2.3;
-        const r0 = rock.r * (0.15 + i * 0.06);
+      ctx.strokeStyle = artHexA(ART.ink, 0.7);
+      ctx.lineWidth = 1.8;
+      for (let i = 0; i < 2; i++) {
+        const a = (rock.phase || 0) + i * 2.3 + 0.4;
+        const r0 = rock.r * (0.22 + i * 0.1);
         ctx.beginPath();
         ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
         ctx.lineTo(Math.cos(a + 0.35) * r0 * 1.9, Math.sin(a + 0.35) * r0 * 1.9);
-        ctx.lineTo(Math.cos(a + 0.1) * r0 * 2.6, Math.sin(a + 0.1) * r0 * 2.6);
+        ctx.lineTo(Math.cos(a + 0.1) * r0 * 2.5, Math.sin(a + 0.1) * r0 * 2.5);
         ctx.stroke();
       }
-      // 岩面颗粒：细碎小点（冷暖交替），远看是石质，近看不是一整块黑
-      for (let i = 0; i < 18; i++) {
-        const a = (rock.phase || 0) + i * 2.3999;
-        const rr = rock.r * (0.1 + ((i * 0.37) % 0.78));
-        const px = Math.cos(a) * rr;
-        const py = Math.sin(a) * rr * 0.9;
-        const rad = 0.8 + (i % 3) * 0.45;
-        ctx.globalAlpha = 0.16 + (i % 4) * 0.03;
-        ctx.fillStyle = i % 4 === 0 ? '#7f9a92' : i % 4 === 1 ? '#04090b'
-          : i % 4 === 2 ? '#42625e' : '#20343a';
-        ctx.beginPath();
-        ctx.arc(px, py, rad, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
       ctx.restore();
       if ((rock.moss || 0) > 0.45) {
-        ctx.globalAlpha = 0.5;
-        ctx.fillStyle = '#315a45';
+        ctx.globalAlpha = 0.8;
+        ctx.fillStyle = '#2F6A4C';
         ctx.beginPath();
         ctx.ellipse(-rock.r * 0.22, rock.r * 0.16, rock.r * 0.32, rock.r * 0.18, rock.phase || 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = ART.ink;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
         ctx.globalAlpha = 1;
       }
-      // 裂纹
-      ctx.globalAlpha = 0.35;
-      ctx.strokeStyle = '#060d11';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(-rock.r * 0.36, -rock.r * 0.3);
-      ctx.lineTo(-rock.r * 0.05, rock.r * 0.02);
-      ctx.lineTo(-rock.r * 0.2, rock.r * 0.38);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
       // 浪打礁石的飞沫点
       if (h > 0.12) {
         ctx.fillStyle = `rgba(226,244,246,${(0.35 * Math.min(1, h * 2)).toFixed(3)})`;

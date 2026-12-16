@@ -2,6 +2,7 @@
 // 关键体验：威胁来自"看不见的水下"——玩家先看到水面下的暗影、气泡、泥沙扰动与收紧的警告环，
 // 再被破水撕咬。因为本体画在海底合成层与水面层之间，水面泡沫会盖过它，真正的水下感。
 import { CONFIG } from './config.js';
+import { WARN, dangerDisc } from './artstyle.js';
 
 const TWO_PI = Math.PI * 2;
 
@@ -274,23 +275,12 @@ export class Shark {
       const txp = this.tx - cam.x, typ = this.ty - cam.y;
       const k = 1 - this.timer / cfg.chargeTime;
       const r = cfg.hitRadius;
+      // 落点危险区：统一红虚线 + 斜纹 + 呼吸（色弱/灰度也靠纹理读成敌方攻击）
+      dangerDisc(ctx, txp, typ, r, r, { t: sea.time, phase: this.seed || 0, lw: 2.6, hatchGap: 10, alpha: 0.72 + 0.28 * k });
       ctx.save();
-      // 落点填充（危险区）
-      ctx.globalAlpha = 0.20 + k * 0.22;
-      ctx.fillStyle = 'rgba(226,64,52,0.75)';
-      ctx.beginPath();
-      ctx.arc(txp, typ, r, 0, TWO_PI);
-      ctx.fill();
-      // 落点描边
-      ctx.globalAlpha = 0.55 + k * 0.45;
-      ctx.strokeStyle = 'rgba(248,120,96,0.95)';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.arc(txp, typ, r, 0, TWO_PI);
-      ctx.stroke();
-      // 收紧的倒计时环
+      // 收紧的倒计时环（纸色，仅作读条，不占危险色）
       ctx.globalAlpha = 0.85;
-      ctx.strokeStyle = 'rgba(255,196,120,0.95)';
+      ctx.strokeStyle = WARN.hatch;
       ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.arc(txp, typ, r * (1.9 - k * 0.9), -Math.PI / 2, -Math.PI / 2 + TWO_PI * k);
