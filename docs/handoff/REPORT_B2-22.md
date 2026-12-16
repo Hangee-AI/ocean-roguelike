@@ -96,6 +96,7 @@ Chrome 157.0.8103.38 headless / `--enable-unsafe-swiftshader`（**无 GPU**）/ 
 | `npm run check:text` | **PASS**，33 项 / 失败 0 | <1 s | `W3-B2-22/logs/21-check-text.txt` |
 | `node server/package-check.mjs` | **PASS**，255 文件 / 3.16 MB | <1 s | `W3-B2-22/logs/11-pack-after.txt` |
 | `PYTHONUNBUFFERED=1 python tools/regress/run.py` | **326 通过 / 1 失败** | ≈15 min | `W3-B2-22/logs/22-regress.txt` |
+| 独立干净 clone 复跑（build-gate + check:text + check:pack） | 三项全部 **EXIT=0** | — | `W3-B2-22/logs/40-clean-clone.txt` |
 | `python tools/regress/run.py --only monkey` | **22 通过 / 1 失败**（同一项，Monkey 组 + 连续 10 局） | ≈6 min | `W3-B2-22/logs/23-regress-monkey-r2.txt` |
 
 唯一失败：`Monkey: 页面仍可交互 {'scene': 'world', 'running': True, 'frames': 1425, ...}`（Monkey 组单独复跑为 `frames: 1192`，同一项）。

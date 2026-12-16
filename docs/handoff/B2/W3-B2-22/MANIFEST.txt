@@ -2,7 +2,7 @@
 
 # 路径相对仓库根；sha256 为文件内容哈希
 
-f9a9be5fdcb9053ed14c1421b4b2b312a776590643c436cf1e7d061816d87ee0     10070  docs/handoff/B2/W3-B2-22/README.md
+027ab56da45642da39832eb6ffd28229d060e70685eed76bb2dca40ff4e2994a     10181  docs/handoff/B2/W3-B2-22/README.md
 990fa656f3a3dbf515000a0255e6d2d75e9abf8447890eaa1e521ad736695f82     16431  docs/handoff/B2/W3-B2-22/artifacts/b22_boot_fps.py
 3693cbe4f93efd42524c8c8e49f92e0be28fec38368e603eae2545b1455a0675     38687  docs/handoff/B2/W3-B2-22/artifacts/boot-auto-390x844.json
 bd5ff58c87d3ffc23dd4afa890c2b422c598ad15efc45a652f6fe7aea06d1ccc     38696  docs/handoff/B2/W3-B2-22/artifacts/boot-high-960x540-r2.json
@@ -30,6 +30,7 @@ df9948142dc334a86826fdca7b25c821539fb8a8c530116953874722fc48302b       642  docs
 35095b77ef259eed992e38542b0402d233b098f7b78ee2942150d2285525610d      1567  docs/handoff/B2/W3-B2-22/logs/23-regress-monkey-r2.txt
 891759f9d9761f2a15bafae3c46d23e04d11208a055dc8ffac5da362ea5d525d      1533  docs/handoff/B2/W3-B2-22/logs/30-perf-summary.txt
 2453370802b03bef75bd570f8c07cede9bb76f73d4e715bd26169936978a08fb      3817  docs/handoff/B2/W3-B2-22/logs/31-boot-fps-summary.txt
+4b9dff3a2f1a80e4c8da760d871e5d6bd3bea7d33d63e5865a90fa5d6c7dd561       917  docs/handoff/B2/W3-B2-22/logs/40-clean-clone.txt
 bdf8644081af52ffdaa9c0a0a0b7250c2bd5559652b15085bff006b8ba09e0a8       436  docs/handoff/B2/W3-B2-22/logs/70-secret-scan.txt
 dee0eaf4563e66b8d8c9699b939c70e72a85b92dadb139d79dafa73c6f5bf3b1    368441  docs/handoff/B2/W3-B2-22/screenshots/auto-390x844/10-menu.png
 f3059219ad6bfbb5de5553bdbd0753380e3b2bf760df832b98eabf9d8cfed11f     99254  docs/handoff/B2/W3-B2-22/screenshots/auto-390x844/20-world.png
@@ -44,10 +45,10 @@ e11cbf2fd8631320f66ed4134e22d1965d5c721d114f5e1495dffde864be0b3a    115179  docs
 65c5d1a409c9c0847d6599add57563ccf70daca48904d7b9d698adb11004aec0    569495  docs/handoff/B2/W3-B2-22/screenshots/mid-960x540/30-first-run.png
 ad4f2855f49366c6a64d67ca29c25d0ed303a91f6447afa55214f71fa6f12283    247999  docs/handoff/B2/W3-B2-22/screenshots/mid-960x540/40-after-60s.png
 
-# 本目录 41 个文件（不含本清单）· 合计 4411735 字节
+# 本目录 42 个文件（不含本清单）· 合计 4412763 字节
 
 # 目录外改动
 
 1b8a413f0e89b461802041304013d8ac3f9e6c1e2a9416406258dd6f0c00f877      1735  project.config.json
-e28726f05339f45af239e3e6ded52c49948cd4e1ab9754007329835addf40b40     12902  docs/handoff/REPORT_B2-22.md
+232c0be7801d13f9c67b63972bf7700bae19519bfd021fbb68c9dcf43dea5605     13043  docs/handoff/REPORT_B2-22.md
 5f413dceb8e351a6bc6c2203c6f6b8e5313e3a5efafb3d336f6b59ebea0bc2c6     33968  docs/handoff/B2/README.md

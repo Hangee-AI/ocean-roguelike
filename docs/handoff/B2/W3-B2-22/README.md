@@ -35,6 +35,7 @@
   - `logs/23-regress-monkey-r2.txt`（Monkey 组单独复跑：22 通过 / 1 失败，同一项）
   - `logs/30-perf-summary.txt` + `artifacts/perf/*.json`（B1-5 冷切换探针复跑）
   - `logs/31-boot-fps-summary.txt` + `artifacts/boot-*.json`（首屏与 60 秒帧时间）
+  - `logs/40-clean-clone.txt`（独立 clone 后复跑 build-gate / check:text / check:pack，全部 EXIT=0）
   - `logs/70-secret-scan.txt`（密钥 / 私钥 / 手机号 / AppID 自检）
 - **截图**：
   - `screenshots/high-960x540/`（10 菜单 / 20 海图 / 30 首局 / 40 60 秒后；2026-12-16）
