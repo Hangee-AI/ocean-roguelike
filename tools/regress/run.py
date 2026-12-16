@@ -982,7 +982,9 @@ def test_monkey(browser, base, checker):
     checker.ok("Monkey: 点击次数 ≥ 500", click_count >= 500, f"clicks={click_count}")
     checker.ok("Monkey: 主循环仍在跑（未卡死）", page.evaluate("__game.running") is True)
     checker.ok("Monkey: rAF 帧持续增长", f2 > f1, f"{f1} -> {f2}")
-    checker.ok("Monkey: 页面仍可交互", st["scene"] in ("menu", "game", "result"), str(st)[:200])
+    # world = 大世界海图，同样可点击可返回；Monkey 终态落在海图是合法交互态，
+    # 不随机器 rAF 速度判失败（与 B1-3 的断言修正一致）
+    checker.ok("Monkey: 页面仍可交互", st["scene"] in ("menu", "game", "world", "result"), str(st)[:200])
     page_clean(checker, "Monkey", page, errs)
     ctx.close()
 

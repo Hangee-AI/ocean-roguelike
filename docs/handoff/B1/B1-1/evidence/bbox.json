@@ -1,0 +1,99 @@
+{
+ "method": "在关卡图片区域内，以卡片左上角背景为基准，对 RGB 欧氏距离 > 32 的像素求包围盒（不含底部文字行）",
+ "cases": {
+  "804x360": [
+   {
+    "stage": 1,
+    "bbox": [
+     101,
+     195,
+     120,
+     230
+    ],
+    "w": 20,
+    "h": 36,
+    "ratio_vs_stage3": 0.5,
+    "expected_ratio": 0.5,
+    "deviation_pct": 0.0,
+    "within_8pct": true
+   },
+   {
+    "stage": 2,
+    "bbox": [
+     216,
+     186,
+     237,
+     238
+    ],
+    "w": 22,
+    "h": 53,
+    "ratio_vs_stage3": 0.7361,
+    "expected_ratio": 0.75,
+    "deviation_pct": 1.85,
+    "within_8pct": true
+   },
+   {
+    "stage": 3,
+    "bbox": [
+     330,
+     177,
+     395,
+     248
+    ],
+    "w": 66,
+    "h": 72,
+    "ratio_vs_stage3": 1.0,
+    "expected_ratio": 1.0,
+    "deviation_pct": 0.0,
+    "within_8pct": true
+   }
+  ],
+  "1280x720": [
+   {
+    "stage": 1,
+    "bbox": [
+     174,
+     502,
+     204,
+     555
+    ],
+    "w": 31,
+    "h": 54,
+    "ratio_vs_stage3": 0.4954,
+    "expected_ratio": 0.5,
+    "deviation_pct": 0.92,
+    "within_8pct": true
+   },
+   {
+    "stage": 2,
+    "bbox": [
+     330,
+     488,
+     364,
+     568
+    ],
+    "w": 35,
+    "h": 81,
+    "ratio_vs_stage3": 0.7431,
+    "expected_ratio": 0.75,
+    "deviation_pct": 0.92,
+    "within_8pct": true
+   },
+   {
+    "stage": 3,
+    "bbox": [
+     486,
+     474,
+     531,
+     582
+    ],
+    "w": 46,
+    "h": 109,
+    "ratio_vs_stage3": 1.0,
+    "expected_ratio": 1.0,
+    "deviation_pct": 0.0,
+    "within_8pct": true
+   }
+  ]
+ }
+}

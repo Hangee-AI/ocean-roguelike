@@ -672,8 +672,9 @@ export class Ship {
     // 第 1 阶：一面"斜杠小三角帆"，缩到 1/8 屏也一眼是帆船；第 2 阶起换成双面方帆
     const solo = stage < 2;
     if (solo) {
-      // 小帆船：帆要压过整条船身，否则远看只是甲板上的一块白斑
-      this._lateenSail(ctx, mastMainY - mainSailL * 0.34, mainSailW * 1.55, mainSailL * 1.85, billow, flutter, time);
+      // 小帆船：单桅 + 斜桁三角帆。帆高要接近船身，但别宽到盖住两舷，
+      // 否则 0.56 倍船体上只剩一块横向白斑，读不出"一片三角帆"。
+      this._lateenSail(ctx, mastMainY - mainSailL * 0.46, mainSailW * 1.16, mainSailL * 1.72, billow, flutter, time);
     } else {
       this._mastSail(ctx, mastForeY, foreSailW, foreSailL, billow, flutter + 0.02, time, 0);  // 前桅
       this._mastSail(ctx, mastMainY, mainSailW, mainSailL, billow, flutter, time + 1.3, torn);  // 主桅
@@ -1162,24 +1163,27 @@ export class Ship {
   _lateenSail(ctx, my, sailW, sailLen, billow, flutter, t) {
     const w = sailW / 2;
     const l = sailLen;
-    const belly = l * (0.18 + billow * 0.22) + flutter * l * 0.5;
+    const belly = l * (0.12 + billow * 0.16) + flutter * l * 0.4;
     ctx.save();
-    // 帆影
+    // 帆影：整片三角帆的暗底，落在帆位右后方
     ctx.globalAlpha = 0.18;
     ctx.fillStyle = '#03100f';
     ctx.beginPath();
-    ctx.moveTo(0, my + 2);
-    ctx.quadraticCurveTo(w * 0.9, my + l * 0.55, 0, my + l + 3);
+    ctx.moveTo(w * 0.06, my + l * 0.1);
+    ctx.quadraticCurveTo(w * 0.72, my + l * 0.52, w * 0.62, my + l * 0.8);
+    ctx.quadraticCurveTo(w * 0.3, my + l * 0.86, 0, my + l);
+    ctx.lineTo(0, my);
     ctx.closePath();
     ctx.fill();
     ctx.globalAlpha = 1;
-    // 帆面：桅(0,my) → 帆角(w*0.86, my+l*0.3) → 帆脚(0, my+l)
+    // 帆面：桅顶(0,my) → 帆角(w*0.92, my+l*0.62) → 帆脚(0, my+l)
+    // 竖向帆前缘 + 斜向帆后缘，是最小尺寸下也成立的三角帆剪影
     ctx.beginPath();
     ctx.moveTo(0, my);
-    ctx.quadraticCurveTo(w * 0.46, my + l * 0.42, 0, my + l);
-    ctx.quadraticCurveTo(w * 0.9, my + l * 0.5 + belly * 0.3, w * 0.86, my + l * 0.3);
+    ctx.quadraticCurveTo(w * 0.52, my + l * 0.26, w * 0.92, my + l * 0.62);
+    ctx.quadraticCurveTo(w * 0.46, my + l * 0.7 + belly * 0.35, 0, my + l);
     ctx.closePath();
-    const g = ctx.createLinearGradient(0, my, w * 0.6, my + l);
+    const g = ctx.createLinearGradient(0, my, w * 0.7, my + l);
     g.addColorStop(0, '#f4eedb');
     g.addColorStop(0.55, '#ddd4b8');
     g.addColorStop(1, '#a89d82');
@@ -1188,27 +1192,39 @@ export class Ship {
     ctx.strokeStyle = 'rgba(44,32,16,0.8)';
     ctx.lineWidth = 1.1;
     ctx.stroke();
-    // 桅杆 + 斜杠
+    // 桅杆（贯穿帆前缘）
     ctx.strokeStyle = '#2a1c0e';
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(0, my - 3);
-    ctx.lineTo(0, my + l + 2);
+    ctx.moveTo(0, my - 4);
+    ctx.lineTo(0, my + l + 3);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(58,40,18,0.8)';
-    ctx.lineWidth = 1.1;
+    // 斜桁：从桅顶压向帆角，说明这是一片"挂起来的帆"
+    ctx.strokeStyle = 'rgba(58,40,18,0.85)';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(0, my + 1);
-    ctx.lineTo(w * 0.72, my + l * 0.26);
+    ctx.lineTo(w * 0.9, my + l * 0.61);
     ctx.stroke();
     // 顶旗：一点红，远看也能认出"有帆"
     const fl = Math.sin(t * 5) * 0.5;
     ctx.fillStyle = 'rgba(198,86,58,0.9)';
     ctx.beginPath();
-    ctx.moveTo(0, my - 3);
-    ctx.lineTo(w * 0.3 + fl, my - 1.5);
-    ctx.lineTo(0, my + 1);
+    ctx.moveTo(0, my - 4);
+    ctx.lineTo(w * 0.34 + fl, my - 2.4);
+    ctx.lineTo(0, my - 0.2);
     ctx.closePath();
+    ctx.fill();
+    // 艉桨：第 1 阶是"小舢板"，一支斜出的木桨是最直白的体量提示（纯表现）
+    ctx.strokeStyle = 'rgba(84,58,30,0.75)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.1, my + l * 0.96);
+    ctx.lineTo(w * 0.62, my + l * 1.22);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(120,88,48,0.85)';
+    ctx.beginPath();
+    ctx.ellipse(w * 0.66, my + l * 1.24, 3.2, 1.6, -0.32, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }

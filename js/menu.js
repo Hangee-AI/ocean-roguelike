@@ -3014,6 +3014,7 @@ export class Menu {
       this._shipPrev = { x: p.x + pad, y: footerY, w: 44, h: footerH };
       this._shipNext = { x: p.x + pad + 50, y: footerY, w: 44, h: footerH };
     } else {
+      const gap = 8, ch = 56;
       const cw = (p.w - pad * 2 - gap * 4) / 5;
       this._shipRosterRects = [];
       for (let i = 0; i < 5; i++) this._shipRosterRects.push({ x: p.x + pad + i * (cw + gap), y: p.y + 104, w: cw, h: ch });
@@ -3226,7 +3227,7 @@ export class Menu {
     const th = r.h - 12;
     const tw = Math.min(r.w * 0.34, th * 0.46);
     const box = { x: r.x + 7, y: r.y + 6, w: tw, h: th };
-    this._drawShipStage(ctx, ship, curStage, box, { locked: !ship.owned, alpha: ship.owned ? 0.95 : 0.32, color: ship.tint });
+    this._drawShipStage(ctx, ship, curStage, box, { locked: !ship.owned, alpha: ship.owned ? 0.95 : 0.32, color: ship.tint, stageScale: false });
     const tx = r.x + 7 + tw + 8;
     const maxW = r.x + r.w - 8 - tx;
     ctx.textAlign = 'left';
@@ -3506,19 +3507,26 @@ export class Menu {
     const alpha = opts.alpha === undefined ? 1 : opts.alpha;
     const color = opts.color || ship.tint || '#a9bdb4';
     const img = this.images && this.images.get(ship.art);
+    // 三阶体型差：查看层按 config.ship.growth 的 scale（0.56/0.84/1.12）同机位等比展示，
+    // 最高阶（1.12）吃满卡片，前两阶分别约占 50% / 75%；船型名单小图不缩，避免只剩十几像素。
+    const stages = SHIP_GROWTH.stages || [];
+    const topScale = stages.length ? stages[stages.length - 1].scale : 1;
+    const stageDef = stages[Math.max(0, Math.min(stages.length - 1, (stage | 0) - 1))];
+    const stageK = opts.stageScale === false || !topScale
+      ? 1 : Math.max(0.3, Math.min(1, (stageDef ? stageDef.scale : topScale) / topScale));
     let r;
     ctx.save();
     ctx.globalAlpha = alpha;
     if (img) {
-      const k = Math.min(box.w / img.width, box.h / img.height);
+      const k = Math.min(box.w / img.width, box.h / img.height) * stageK;
       const w = Math.max(1, img.width * k), h = Math.max(1, img.height * k);
       r = { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
       const sprite = this._iconSprite(img, Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), locked ? '#4c5b56' : color);
       if (sprite) ctx.drawImage(sprite, r.x, r.y, r.w, r.h);
       else this._shipHullFallback(ctx, r, locked ? '#4c5b56' : color);
     } else {
-      const w = Math.min(box.w, box.h * 0.44), h = box.h;
-      r = { x: box.x + (box.w - w) / 2, y: box.y, w, h };
+      const w = Math.min(box.w, box.h * 0.44) * stageK, h = box.h * stageK;
+      r = { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
       this._shipHullFallback(ctx, r, locked ? '#4c5b56' : color);
     }
     // 剪影也保留构件轮廓：只靠外层 alpha 压暗，玩家仍能看出进阶差异
@@ -3612,55 +3620,109 @@ export class Menu {
         }
       }
     } else {
-      // 帆船：第 1 阶一面小三角帆（与局内一致）→ 第 2 阶加方帆 → 第 3 阶加船头三角帆
-      const sail = (sy, sw, sl, alpha) => {
+      // 帆船三阶不靠缩放认人，靠帆装数量/形状：
+      //   第 1 阶 = 单桅斜桁三角帆 + 艉桨（小舢板）
+      //   第 2 阶 = 双桅方帆（带横桁）+ 撞角
+      //   第 3 阶 = 双桅方帆 + 船头三角帆 + 侧支索
+      // 40px 卡面下三角帆与方帆的外轮廓仍能分开。
+      const mastLine = (x0, y0, y1, lw) => {
+        ctx.strokeStyle = 'rgba(40,28,14,0.62)';
+        ctx.lineWidth = lw;
         ctx.beginPath();
-        ctx.moveTo(cx - sw / 2, sy);
-        ctx.quadraticCurveTo(cx, sy + sl * 0.32, cx + sw / 2, sy);
-        ctx.quadraticCurveTo(cx, sy + sl * 0.9, cx - sw / 2, sy);
-        ctx.closePath();
-        ctx.fillStyle = `rgba(214,206,186,${alpha})`;
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(70,58,36,0.35)';
-        ctx.lineWidth = 0.7;
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x0, y1);
         ctx.stroke();
       };
-      ctx.strokeStyle = 'rgba(40,28,14,0.55)';
-      ctx.lineWidth = 0.9;
-      ctx.beginPath();
-      ctx.moveTo(cx, y + h * 0.16);
-      ctx.lineTo(cx, y + h * 0.58);
-      ctx.stroke();
-      if (st >= 2) {
-        sail(y + h * 0.22, w * 0.62, h * 0.16, 0.92);
-        sail(y + h * 0.44, w * 0.50, h * 0.13, 0.86);
-      } else {
-        // 小三角帆：桅在左、帆面斜向右下，最小尺寸也是"帆船"剪影
+      const squareSail = (sy, sw, sl, alpha) => {
         ctx.beginPath();
-        ctx.moveTo(cx, y + h * 0.2);
-        ctx.quadraticCurveTo(cx + w * 0.26, y + h * 0.42, cx, y + h * 0.64);
-        ctx.quadraticCurveTo(cx + w * 0.3, y + h * 0.44, cx, y + h * 0.2);
+        ctx.moveTo(cx - sw / 2, sy);
+        ctx.quadraticCurveTo(cx - sw * 0.52, sy + sl * 0.55, cx - sw * 0.44, sy + sl);
+        ctx.quadraticCurveTo(cx, sy + sl * 1.16, cx + sw * 0.44, sy + sl);
+        ctx.quadraticCurveTo(cx + sw * 0.52, sy + sl * 0.55, cx + sw / 2, sy);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(228,220,200,0.95)';
+        ctx.fillStyle = `rgba(222,214,194,${alpha})`;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(60,46,24,0.6)';
+        ctx.strokeStyle = 'rgba(70,58,36,0.42)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+        // 横桁：一条横贯帆顶的深色线，方帆与小三角帆的分水岭
+        ctx.strokeStyle = 'rgba(48,34,16,0.78)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(cx - sw * 0.56, sy);
+        ctx.lineTo(cx + sw * 0.56, sy);
+        ctx.stroke();
+      };
+      if (st === 1) {
+        // 单桅小帆船：一根桅杆、一片斜桁三角帆、船头小旗、船尾一支桨
+        mastLine(cx, y + h * 0.10, y + h * 0.70, 1.25);
+        // 斜桁帆的帆宽约为船宽 1.6 倍：40px 卡面下仍是一片能读出"三角"的帆面
+        ctx.beginPath();
+        ctx.moveTo(cx, y + h * 0.14);
+        ctx.quadraticCurveTo(cx + w * 0.52, y + h * 0.30, cx + w * 0.82, y + h * 0.56);
+        ctx.quadraticCurveTo(cx + w * 0.36, y + h * 0.64, cx, y + h * 0.72);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(230,222,202,0.96)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(60,46,24,0.62)';
         ctx.lineWidth = 0.8;
+        ctx.stroke();
+        // 斜桁（从桅顶到帆角），把"三角帆"与方帆区分开
+        ctx.strokeStyle = 'rgba(54,38,18,0.72)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx, y + h * 0.15);
+        ctx.lineTo(cx + w * 0.81, y + h * 0.55);
+        ctx.stroke();
+        // 船尾桨：小舢板才有的推进器
+        ctx.strokeStyle = 'rgba(70,50,26,0.7)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx + w * 0.10, y + h * 0.78);
+        ctx.lineTo(cx + w * 0.30, y + h * 0.96);
         ctx.stroke();
         ctx.fillStyle = 'rgba(198,86,58,0.9)';
         ctx.beginPath();
-        ctx.moveTo(cx, y + h * 0.17);
-        ctx.lineTo(cx + w * 0.12, y + h * 0.19);
-        ctx.lineTo(cx, y + h * 0.21);
+        ctx.moveTo(cx, y + h * 0.09);
+        ctx.lineTo(cx + w * 0.15, y + h * 0.115);
+        ctx.lineTo(cx, y + h * 0.14);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // 第 2 阶起：前桅 + 主桅两面方帆
+        mastLine(cx, y + h * 0.08, y + h * 0.72, 1.15);
+        squareSail(y + h * 0.19, w * 0.62, h * 0.17, 0.94);
+        squareSail(y + h * 0.42, w * 0.52, h * 0.15, 0.88);
+        // 桅顶旗
+        ctx.fillStyle = 'rgba(198,86,58,0.9)';
+        ctx.beginPath();
+        ctx.moveTo(cx, y + h * 0.07);
+        ctx.lineTo(cx + w * 0.14, y + h * 0.095);
+        ctx.lineTo(cx, y + h * 0.12);
         ctx.closePath();
         ctx.fill();
       }
       if (st >= 3) {
+        // 船头三角帆（第 3 阶）：在方帆之前再补一片斜三角，剪影从"双方帆"变"前三桅"
         ctx.beginPath();
-        ctx.moveTo(cx - w * 0.05, y + h * 0.06);
-        ctx.quadraticCurveTo(cx + w * 0.22, y + h * 0.20, cx - w * 0.05, y + h * 0.34);
+        ctx.moveTo(cx, y + h * 0.03);
+        ctx.quadraticCurveTo(cx + w * 0.22, y + h * 0.10, cx + w * 0.20, y + h * 0.20);
+        ctx.quadraticCurveTo(cx + w * 0.08, y + h * 0.21, cx, y + h * 0.26);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(206,198,178,0.82)';
+        ctx.fillStyle = 'rgba(210,202,182,0.86)';
         ctx.fill();
+        ctx.strokeStyle = 'rgba(60,46,24,0.52)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+        // 侧支索：向两舷拉出的细线，三阶的"结构感"来源
+        ctx.strokeStyle = 'rgba(150,168,160,0.5)';
+        ctx.lineWidth = 0.7;
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(cx, y + h * 0.13);
+          ctx.lineTo(cx + side * w * 0.40, y + h * 0.40);
+          ctx.stroke();
+        }
       }
     }
     ctx.restore();

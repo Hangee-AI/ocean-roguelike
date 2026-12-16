@@ -1,0 +1,187 @@
+{
+ "game": [
+  {
+   "viewport": [
+    1024,
+    536
+   ],
+   "state": {
+    "scene": "game",
+    "players": 1,
+    "stage": 1,
+    "hp": 10.4,
+    "runTime": 33.4,
+    "menuOpen": false,
+    "errOverlay": false
+   },
+   "console_errors": [],
+   "console_error_count": 0,
+   "pageerrors": [],
+   "pageerror_count": 0,
+   "requestfailed": [],
+   "screenshot": "/workspace/evidence/final/game-1024x536.png"
+  },
+  {
+   "viewport": [
+    390,
+    844
+   ],
+   "state": {
+    "scene": "game",
+    "players": 1,
+    "stage": 1,
+    "hp": 4.1,
+    "runTime": 33.9,
+    "menuOpen": false,
+    "errOverlay": false
+   },
+   "console_errors": [],
+   "console_error_count": 0,
+   "pageerrors": [],
+   "pageerror_count": 0,
+   "requestfailed": [],
+   "screenshot": "/workspace/evidence/final/game-390x844.png"
+  },
+  {
+   "viewport": [
+    1280,
+    800
+   ],
+   "state": {
+    "scene": "game",
+    "players": 1,
+    "stage": 1,
+    "hp": 28.3,
+    "runTime": 33.2,
+    "menuOpen": false,
+    "errOverlay": false
+   },
+   "console_errors": [],
+   "console_error_count": 0,
+   "pageerrors": [],
+   "pageerror_count": 0,
+   "requestfailed": [],
+   "screenshot": "/workspace/evidence/final/game-1280x800.png"
+  }
+ ],
+ "cold": [
+  {
+   "viewport": [
+    1280,
+    720
+   ],
+   "state": {
+    "scene": "menu",
+    "menu": true,
+    "shipPanel": true,
+    "shipRoster": 5,
+    "errOverlay": false
+   },
+   "console_errors": [],
+   "console_error_count": 0,
+   "pageerrors": [],
+   "pageerror_count": 0,
+   "screenshot": "/workspace/evidence/final/cold-boot-1280x720.png"
+  },
+  {
+   "viewport": [
+    1024,
+    600
+   ],
+   "state": {
+    "scene": "menu",
+    "menu": true,
+    "shipPanel": true,
+    "shipRoster": 5,
+    "errOverlay": false
+   },
+   "console_errors": [],
+   "console_error_count": 0,
+   "pageerrors": [],
+   "pageerror_count": 0,
+   "screenshot": "/workspace/evidence/final/cold-boot-1024x600.png"
+  }
+ ],
+ "viewer": [
+  {
+   "viewport": [
+    804,
+    360
+   ],
+   "stage_rects": {
+    "stage": [
+     {
+      "x": 52,
+      "y": 172,
+      "w": 112.66666666666667,
+      "h": 108
+     },
+     {
+      "x": 170.66666666666669,
+      "y": 172,
+      "w": 112.66666666666667,
+      "h": 108
+     },
+     {
+      "x": 289.33333333333337,
+      "y": 172,
+      "w": 112.66666666666667,
+      "h": 108
+     }
+    ],
+    "panel": {
+     "x": 24,
+     "y": 24,
+     "w": 756,
+     "h": 312
+    }
+   },
+   "console_errors": [],
+   "console_error_count": 0,
+   "pageerrors": [],
+   "pageerror_count": 0,
+   "screenshot": "/workspace/evidence/final/viewer-804x360.png",
+   "silhouette_40px": "/workspace/evidence/final/silhouette-40px.png"
+  },
+  {
+   "viewport": [
+    1280,
+    720
+   ],
+   "stage_rects": {
+    "stage": [
+     {
+      "x": 108,
+      "y": 469.44,
+      "w": 155.6,
+      "h": 144.56
+     },
+     {
+      "x": 269.6,
+      "y": 469.44,
+      "w": 155.6,
+      "h": 144.56
+     },
+     {
+      "x": 431.2,
+      "y": 469.44,
+      "w": 155.6,
+      "h": 144.56
+     }
+    ],
+    "panel": {
+     "x": 80,
+     "y": 24,
+     "w": 1120,
+     "h": 672
+    }
+   },
+   "console_errors": [],
+   "console_error_count": 0,
+   "pageerrors": [],
+   "pageerror_count": 0,
+   "screenshot": "/workspace/evidence/final/viewer-1280x720.png",
+   "silhouette_40px": "/workspace/evidence/final/silhouette-40px.png"
+  }
+ ]
+}
