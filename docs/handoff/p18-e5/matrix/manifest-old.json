@@ -1,0 +1,264 @@
+{
+  "tag": "old",
+  "root": "/workspace/baseline-e5",
+  "items": {
+    "map-lagoon": {
+      "kind": "map",
+      "durationSec": 2.0,
+      "frames": 24,
+      "clip": "clips/old-map-lagoon.webm",
+      "still": "stills/old-map-lagoon.jpg",
+      "setup": {
+        "style": "lagoon",
+        "map": "lagoon",
+        "boss": null
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 142343
+    },
+    "map-strait": {
+      "kind": "map",
+      "durationSec": 2.0,
+      "frames": 24,
+      "clip": "clips/old-map-strait.webm",
+      "still": "stills/old-map-strait.jpg",
+      "setup": {
+        "style": "strait",
+        "map": "strait",
+        "boss": null
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 135505
+    },
+    "map-isles": {
+      "kind": "map",
+      "durationSec": 2.0,
+      "frames": 24,
+      "clip": "clips/old-map-isles.webm",
+      "still": "stills/old-map-isles.jpg",
+      "setup": {
+        "style": "isles",
+        "map": "isles",
+        "boss": null
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 137793
+    },
+    "map-abyss": {
+      "kind": "map",
+      "durationSec": 2.0,
+      "frames": 24,
+      "clip": "clips/old-map-abyss.webm",
+      "still": "stills/old-map-abyss.jpg",
+      "setup": {
+        "style": "abyss",
+        "map": "abyss",
+        "boss": null
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 133793
+    },
+    "map-vortex": {
+      "kind": "map",
+      "durationSec": 2.0,
+      "frames": 24,
+      "clip": "clips/old-map-vortex.webm",
+      "still": "stills/old-map-vortex.jpg",
+      "setup": {
+        "style": "vortex",
+        "map": "vortex",
+        "boss": null
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 134085
+    },
+    "boss-reef": {
+      "kind": "boss",
+      "durationSec": 2.2,
+      "frames": 26,
+      "clip": "clips/old-boss-reef.webm",
+      "still": "stills/old-boss-reef.jpg",
+      "setup": {
+        "style": "lagoon",
+        "map": "lagoon",
+        "boss": "reef",
+        "bossState": "rise"
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 142587
+    },
+    "boss-ice": {
+      "kind": "boss",
+      "durationSec": 2.2,
+      "frames": 26,
+      "clip": "clips/old-boss-ice.webm",
+      "still": "stills/old-boss-ice.jpg",
+      "setup": {
+        "style": "strait",
+        "map": "strait",
+        "boss": "ice",
+        "bossState": "rise"
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 143418
+    },
+    "boss-village": {
+      "kind": "boss",
+      "durationSec": 2.2,
+      "frames": 26,
+      "clip": "clips/old-boss-village.webm",
+      "still": "stills/old-boss-village.jpg",
+      "setup": {
+        "style": "isles",
+        "map": "isles",
+        "boss": "village",
+        "bossState": "rise"
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 142236
+    },
+    "boss-graveyard": {
+      "kind": "boss",
+      "durationSec": 2.2,
+      "frames": 26,
+      "clip": "clips/old-boss-graveyard.webm",
+      "still": "stills/old-boss-graveyard.jpg",
+      "setup": {
+        "style": "abyss",
+        "map": "abyss",
+        "boss": "graveyard",
+        "bossState": "rise"
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 142871
+    },
+    "boss-trench": {
+      "kind": "boss",
+      "durationSec": 2.2,
+      "frames": 26,
+      "clip": "clips/old-boss-trench.webm",
+      "still": "stills/old-boss-trench.jpg",
+      "setup": {
+        "style": "vortex",
+        "map": "vortex",
+        "boss": "trench",
+        "bossState": "rise"
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 142162
+    },
+    "evolve": {
+      "kind": "evolve",
+      "durationSec": 2.2,
+      "frames": 26,
+      "clip": "clips/old-evolve.webm",
+      "still": "stills/old-evolve.jpg",
+      "setup": {
+        "style": "lagoon",
+        "dur": 1.8
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 139438
+    },
+    "levelup": {
+      "kind": "levelup",
+      "durationSec": 2.0,
+      "frames": 24,
+      "clip": "clips/old-levelup.webm",
+      "still": "stills/old-levelup.jpg",
+      "setup": {
+        "style": "lagoon",
+        "active": true
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 98465
+    },
+    "result": {
+      "kind": "result",
+      "durationSec": 2.0,
+      "frames": 24,
+      "clip": "clips/old-result.webm",
+      "still": "stills/old-result.jpg",
+      "setup": {
+        "style": "lagoon",
+        "scene": "result",
+        "result": true
+      },
+      "scene": "result",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 105774
+    },
+    "colorblind": {
+      "kind": "colorblind",
+      "durationSec": 2.2,
+      "frames": 26,
+      "clip": "clips/old-colorblind.webm",
+      "still": "stills/old-colorblind.jpg",
+      "setup": {
+        "style": "lagoon",
+        "colorblind": true,
+        "reduceFx": false
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 146262
+    },
+    "lowfx": {
+      "kind": "lowfx",
+      "durationSec": 2.2,
+      "frames": 26,
+      "clip": "clips/old-lowfx.webm",
+      "still": "stills/old-lowfx.jpg",
+      "setup": {
+        "style": "lagoon",
+        "colorblind": false,
+        "reduceFx": false
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 145294
+    },
+    "unlock": {
+      "kind": "unlock",
+      "durationSec": 1.4,
+      "frames": 17,
+      "clip": "clips/old-unlock.webm",
+      "still": "stills/old-unlock.jpg",
+      "setup": {
+        "toast": null,
+        "msg": ""
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "sizeBytes": 53033
+    }
+  }
+}

@@ -33,12 +33,20 @@ function rrect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+// 小号 UI 文字吸附整像素：避免 10~12px 文字落在半像素上产生重影
+function snapText(ctx, text, x, y, maxW) {
+  const sx = Math.round(x);
+  const sy = Math.round(y);
+  if (maxW === undefined) ctx.fillText(text, sx, sy);
+  else ctx.fillText(text, sx, sy, maxW);
+}
+
 function clipText(ctx, text, x, y, maxW) {
   const s = String(text == null ? '' : text);
-  if (ctx.measureText(s).width <= maxW) { ctx.fillText(s, x, y); return; }
+  if (ctx.measureText(s).width <= maxW) { snapText(ctx, s, x, y); return; }
   let out = s;
   while (out.length > 1 && ctx.measureText(`${out}…`).width > maxW) out = out.slice(0, -1);
-  ctx.fillText(`${out}…`, x, y);
+  snapText(ctx, `${out}…`, x, y);
 }
 
 function wrapText(ctx, text, maxW, maxLines = 3) {
@@ -608,7 +616,7 @@ export class WorldMap {
     ctx.fillStyle = C.faint;
     ctx.font = `9px ${FONT}`;
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText('出港', x + 14, y + 4);
+    snapText(ctx, '出港', x + 14, y + 4);
     ctx.restore();
   }
 
@@ -683,7 +691,7 @@ export class WorldMap {
     ctx.stroke();
     ctx.fillStyle = C.ink;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(label, lx, ly + 1);
+    snapText(ctx, label, lx, ly + 1);
     ctx.restore();
   }
 
@@ -831,7 +839,7 @@ export class WorldMap {
       ctx.fillStyle = C.accentHi;
       ctx.font = `bold 13px ${FONT}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('终', sx, sy + 1);
+      snapText(ctx, '终', sx, sy + 1);
       ctx.restore();
     }
 
@@ -843,11 +851,11 @@ export class WorldMap {
     ctx.fillStyle = C.hi;
     ctx.font = `bold 10px ${FONT}`;
     const kindLabel = card.ending ? '结局 · 航线尽头' : (card.kind === 'clear' ? '线索' : '引子');
-    ctx.fillText(`剧情 · ${kindLabel} · ${REGIONS[card.region] ? REGIONS[card.region].name : ''}`, left, y);
+    snapText(ctx, `剧情 · ${kindLabel} · ${REGIONS[card.region] ? REGIONS[card.region].name : ''}`, left, y);
     y += 26;
     ctx.fillStyle = C.ink;
     ctx.font = `bold ${this.portrait ? 18 : 20}px ${FONT}`;
-    ctx.fillText(card.title, left, y);
+    snapText(ctx, card.title, left, y);
     y += 12;
     ctx.fillStyle = C.line;
     ctx.fillRect(left, y, r.w - pad * 2, 1);
@@ -859,7 +867,7 @@ export class WorldMap {
       const lines = wrapText(ctx, ln, r.w - pad * 2, 4);
       for (const s of lines) {
         if (y > this.storyBtn.y - 8) break;
-        ctx.fillText(s, left, y);
+        snapText(ctx, s, left, y);
         y += this.portrait ? 19 : 20;
       }
       y += 6;
@@ -875,7 +883,7 @@ export class WorldMap {
     ctx.font = `bold 13px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(card.footer || '继续', b.x + b.w / 2, b.y + b.h / 2 + 1);
+    snapText(ctx, card.footer || '继续', b.x + b.w / 2, b.y + b.h / 2 + 1);
     ctx.restore();
   }
 
@@ -899,7 +907,7 @@ export class WorldMap {
     ctx.fillStyle = C.inkOnAccent;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, cx, cy + 1);
+    snapText(ctx, text, cx, cy + 1);
     ctx.restore();
   }
 
@@ -918,10 +926,10 @@ export class WorldMap {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = C.ink;
     ctx.font = `bold ${this.portrait ? 17 : 22}px ${FONT}`;
-    ctx.fillText('大世界 · 旧海图', pad + 2, this.portrait ? 30 : 38);
+    snapText(ctx, '大世界 · 旧海图', pad + 2, this.portrait ? 30 : 38);
     ctx.font = `10px ${FONT}`;
     ctx.fillStyle = C.faint;
-    ctx.fillText(this.mode === 'story' ? 'STORY CHART · 一张正在翻开的旧海图' : 'QUICK SAIL · 不推进探索', pad + 2, this.portrait ? 44 : 54);
+    snapText(ctx, this.mode === 'story' ? 'STORY CHART · 一张正在翻开的旧海图' : 'QUICK SAIL · 不推进探索', pad + 2, this.portrait ? 44 : 54);
 
     for (const t of this.tabs) {
       const active = this.mode === t.id;
@@ -935,7 +943,7 @@ export class WorldMap {
       ctx.textBaseline = 'middle';
       ctx.fillStyle = active ? C.ink : C.dim;
       ctx.font = `bold ${this.portrait ? 12 : 13}px ${FONT}`;
-      ctx.fillText(t.label, t.x + t.w / 2, t.y + t.h / 2 + 1);
+      snapText(ctx, t.label, t.x + t.w / 2, t.y + t.h / 2 + 1);
     }
 
     rrect(ctx, this.backRect.x, this.backRect.y, this.backRect.w, this.backRect.h, 6);
@@ -946,7 +954,7 @@ export class WorldMap {
     ctx.fillStyle = C.dim;
     ctx.font = `12px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.fillText('收帆回港', this.backRect.x + this.backRect.w / 2, this.backRect.y + this.backRect.h / 2 + 1);
+    snapText(ctx, '收帆回港', this.backRect.x + this.backRect.w / 2, this.backRect.y + this.backRect.h / 2 + 1);
     ctx.restore();
   }
 
@@ -1046,7 +1054,7 @@ export class WorldMap {
       ctx.fillStyle = C.accentHi;
       ctx.font = `bold 11px ${FONT}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('终', p.x, p.y - 33);
+      snapText(ctx, '终', p.x, p.y - 33);
       ctx.restore();
     }
 
@@ -1096,7 +1104,7 @@ export class WorldMap {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = surveyed ? C.ink : C.soft;
     ctx.font = `bold ${rad >= 15 ? 12 : 11}px ${FONT}`;
-    ctx.fillText(r.glyph, p.x, p.y + 1);
+    snapText(ctx, r.glyph, p.x, p.y + 1);
 
     ctx.textBaseline = 'alphabetic';
     ctx.font = `bold 12px ${FONT}`;
@@ -1106,14 +1114,14 @@ export class WorldMap {
     ctx.fillStyle = st.cleared ? C.accentHi : C.dim;
     const locked = st.state !== 'unknown' && !this.save.isLaunchable(id);
     const word = st.cleared ? '已通关' : (surveyed ? '已测绘' : (locked ? '未解锁' : '可启航'));
-    ctx.fillText(word, p.x, p.y + rad + 30);
+    snapText(ctx, word, p.x, p.y + rad + 30);
     ctx.fillStyle = C.hi;
     ctx.font = `9px ${FONT}`;
-    ctx.fillText(stars(r.danger), p.x, p.y - rad - 8);
+    snapText(ctx, stars(r.danger), p.x, p.y - rad - 8);
     if (r.id === 'isles') {
       ctx.fillStyle = 'rgba(216,199,164,0.72)';
       ctx.font = `9px ${FONT}`;
-      ctx.fillText('航线终点', p.x, p.y + rad + 43);
+      snapText(ctx, '航线终点', p.x, p.y + rad + 43);
     }
   }
 
@@ -1167,7 +1175,7 @@ export class WorldMap {
       ctx.fillStyle = C.hi;
       ctx.font = `bold 10px ${FONT}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('图', 0, 1);
+      snapText(ctx, '图', 0, 1);
     } else {
       // 传闻：气泡 + 方向弧
       ctx.fillStyle = 'rgba(8,20,18,0.95)';
@@ -1179,7 +1187,7 @@ export class WorldMap {
       ctx.fillStyle = C.accentHi;
       ctx.font = `bold 11px ${FONT}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('谣', p.x, p.y + 1);
+      snapText(ctx, '谣', p.x, p.y + 1);
     }
     ctx.restore();
 
@@ -1211,7 +1219,7 @@ export class WorldMap {
     ctx.fillStyle = C.faint;
     ctx.font = `9px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.fillText('北', cx, cy - 24);
+    snapText(ctx, '北', cx, cy - 24);
     ctx.restore();
   }
 
@@ -1223,15 +1231,15 @@ export class WorldMap {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = C.ink;
     ctx.font = `bold 16px ${FONT}`;
-    ctx.fillText('快速航行 · 已测绘区域', mr.x + pad, mr.y + 28);
+    snapText(ctx, '快速航行 · 已测绘区域', mr.x + pad, mr.y + 28);
     ctx.fillStyle = C.faint;
     ctx.font = `10px ${FONT}`;
-    ctx.fillText('跳过海图与迷雾；不产图纸/线索/测绘度，只带回 60% 遗物。', mr.x + pad, mr.y + 44);
+    snapText(ctx, '跳过海图与迷雾；不产图纸/线索/测绘度，只带回 60% 遗物。', mr.x + pad, mr.y + 44);
 
     if (!this.quickRows.length) {
       ctx.fillStyle = C.dim;
       ctx.font = `12px ${FONT}`;
-      ctx.fillText('还没有已测绘区域。先回剧情模式完成一次初次测绘。', mr.x + pad, mr.y + 86);
+      snapText(ctx, '还没有已测绘区域。先回剧情模式完成一次初次测绘。', mr.x + pad, mr.y + 86);
     }
     for (const row of this.quickRows) {
       const r = REGIONS[row.id];
@@ -1246,15 +1254,15 @@ export class WorldMap {
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillStyle = C.ink;
       ctx.font = `bold 13px ${FONT}`;
-      ctx.fillText(r.name, row.x + 14, row.y + 18);
+      snapText(ctx, r.name, row.x + 14, row.y + 18);
       ctx.fillStyle = C.hi;
       ctx.font = `10px ${FONT}`;
-      ctx.fillText(stars(r.danger), row.x + 14, row.y + 34);
+      snapText(ctx, stars(r.danger), row.x + 14, row.y + 34);
       ctx.fillStyle = C.accentHi;
       ctx.font = `10px ${FONT}`;
-      ctx.fillText(`测绘 ${st.progress}/${WORLD.surveyMax}`, row.x + row.w - 84, row.y + 18);
+      snapText(ctx, `测绘 ${st.progress}/${WORLD.surveyMax}`, row.x + row.w - 84, row.y + 18);
       ctx.fillStyle = C.faint;
-      ctx.fillText(r.boss, row.x + row.w - 84, row.y + 34);
+      snapText(ctx, r.boss, row.x + row.w - 84, row.y + 34);
     }
 
     if (this.randomRect) {
@@ -1267,7 +1275,7 @@ export class WorldMap {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = C.ink;
       ctx.font = `bold 13px ${FONT}`;
-      ctx.fillText('随机启航 · 3:00', b.x + b.w / 2, b.y + b.h / 2 + 1);
+      snapText(ctx, '随机启航 · 3:00', b.x + b.w / 2, b.y + b.h / 2 + 1);
     }
   }
 
@@ -1290,7 +1298,7 @@ export class WorldMap {
     if (!this.sel) {
       ctx.fillStyle = C.dim;
       ctx.font = `12px ${FONT}`;
-      ctx.fillText('选择一处区域或线索查看详情。', left, y + 8);
+      snapText(ctx, '选择一处区域或线索查看详情。', left, y + 8);
       ctx.restore();
       return;
     }
@@ -1308,15 +1316,15 @@ export class WorldMap {
 
     ctx.fillStyle = C.hi;
     ctx.font = `bold 10px ${FONT}`;
-    ctx.fillText(quick ? 'Q U I C K  S A I L' : `R E G I O N · ${String(REGION_ORDER.indexOf(r.id) + 1).padStart(2, '0')}`, left, y);
+    snapText(ctx, quick ? 'Q U I C K  S A I L' : `R E G I O N · ${String(REGION_ORDER.indexOf(r.id) + 1).padStart(2, '0')}`, left, y);
     y += compact ? 21 : 25;
     ctx.fillStyle = C.ink;
     ctx.font = `bold ${compact ? 19 : 22}px ${FONT}`;
-    ctx.fillText(r.name, left, y);
+    snapText(ctx, r.name, left, y);
     ctx.fillStyle = C.hi;
     ctx.font = `12px ${FONT}`;
     ctx.textAlign = 'right';
-    ctx.fillText(stars(r.danger), right, y);
+    snapText(ctx, stars(r.danger), right, y);
     ctx.textAlign = 'left';
     y += compact ? 19 : 22;
 
@@ -1324,14 +1332,14 @@ export class WorldMap {
     ctx.font = `11px ${FONT}`;
     const locked = st.state !== 'unknown' && !this.save.isLaunchable(r.id);
     const stateWord = st.state === 'unknown' ? '未定位 · 迷雾中' : st.cleared ? '已测绘 · 已通关' : st.state === 'surveyed' ? '已测绘 · 可反复启航' : locked ? '已定位 · 未解锁' : '已定位 · 可启航';
-    ctx.fillText(stateWord, left, y);
+    snapText(ctx, stateWord, left, y);
     y += compact ? 17 : 20;
 
     // 测绘进度
     const prog = Math.max(0, Math.min(WORLD.surveyMax, st.progress | 0));
     ctx.fillStyle = C.dim;
     ctx.font = `11px ${FONT}`;
-    ctx.fillText('测绘进度', left, y);
+    snapText(ctx, '测绘进度', left, y);
     const bx = left + 62, bw = right - bx - 34;
     rrect(ctx, bx, y - 8, bw, 7, 3.5);
     ctx.fillStyle = 'rgba(150,180,168,0.16)';
@@ -1343,17 +1351,17 @@ export class WorldMap {
     }
     ctx.fillStyle = C.soft;
     ctx.font = `10px ${FONT}`;
-    ctx.fillText(`${prog}/${WORLD.surveyMax}`, right - 28, y);
+    snapText(ctx, `${prog}/${WORLD.surveyMax}`, right - 28, y);
     y += compact ? 20 : 24;
 
     if (st.state === 'unknown') {
       ctx.fillStyle = C.danger;
       ctx.font = `bold 12px ${FONT}`;
-      ctx.fillText('迷雾未散 · 先追查线索定位', left, y + 6);
+      snapText(ctx, '迷雾未散 · 先追查线索定位', left, y + 6);
       y += 30;
       ctx.fillStyle = C.dim;
       ctx.font = `12px ${FONT}`;
-      for (const ln of wrapText(ctx, r.desc, p.w - pad * 2, compact ? 2 : 4)) { ctx.fillText(ln, left, y); y += 18; }
+      for (const ln of wrapText(ctx, r.desc, p.w - pad * 2, compact ? 2 : 4)) { snapText(ctx, ln, left, y); y += 18; }
       ctx.restore();
       return;
     }
@@ -1362,11 +1370,11 @@ export class WorldMap {
     y += compact ? 2 : 6;
     ctx.fillStyle = C.hi;
     ctx.font = `bold 10px ${FONT}`;
-    ctx.fillText(quick ? '本次带回（快速）' : '本次可能带回', left, y);
+    snapText(ctx, quick ? '本次带回（快速）' : '本次可能带回', left, y);
     y += compact ? 15 : 18;
     ctx.fillStyle = C.soft;
     ctx.font = `11px ${FONT}`;
-    ctx.fillText(quick ? `遗物按 ${Math.round(WORLD.quickRelicRate * 100)}% 结算` : `遗物 ${r.relics[0]}–${r.relics[1]}`, left, y);
+    snapText(ctx, quick ? `遗物按 ${Math.round(WORLD.quickRelicRate * 100)}% 结算` : `遗物 ${r.relics[0]}–${r.relics[1]}`, left, y);
     y += compact ? 15 : 17;
     const gotBp = this.save.hasBlueprint && this.save.hasBlueprint(r.blueprint.id);
     ctx.fillStyle = gotBp ? C.accentHi : C.dim;
@@ -1382,7 +1390,7 @@ export class WorldMap {
       y += 15;
     }
     if (!quick) {
-      ctx.fillText(`BOSS：${r.boss}`, left, y);
+      snapText(ctx, `BOSS：${r.boss}`, left, y);
       y += compact ? 15 : 17;
     }
     clipText(ctx, `区域修正：${r.mods.join(' · ')}`, left, y, p.w - pad * 2);
@@ -1402,7 +1410,7 @@ export class WorldMap {
       ctx.fillStyle = C.dim;
       ctx.font = `12px ${FONT}`;
       const descLines = wrapText(ctx, quick ? '直接进入标准幸存者局：3 分钟、自动开火、升级三选一、割草 + BOSS。' : r.desc, p.w - pad * 2, 4);
-      for (const ln of descLines) { ctx.fillText(ln, left, y); y += 18; }
+      for (const ln of descLines) { snapText(ctx, ln, left, y); y += 18; }
     }
 
     // 锁定原因（默认不锁；保留强制顺序的展示位）
@@ -1410,7 +1418,7 @@ export class WorldMap {
       ctx.fillStyle = C.danger;
       ctx.font = `bold 11px ${FONT}`;
       const prev = this.save.prevOf(r.id);
-      ctx.fillText(`锁定：先完成${prev ? REGIONS[prev].name : '前置区域'}`, left, p.y + p.h - 70);
+      snapText(ctx, `锁定：先完成${prev ? REGIONS[prev].name : '前置区域'}`, left, p.y + p.h - 70);
     }
 
     // 启航按钮（画在裁剪区之外，按钮本身不被裁）
@@ -1425,7 +1433,7 @@ export class WorldMap {
       ctx.fillStyle = C.inkOnAccent;
       ctx.font = `bold 14px ${FONT}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(quick ? `快速启航 · 3:00 · ${Math.round(WORLD.quickRelicRate * 100)}% 遗物` : '启航 · 3:00 标准幸存者局', b.x + b.w / 2, b.y + b.h / 2 + 1);
+      snapText(ctx, quick ? `快速启航 · 3:00 · ${Math.round(WORLD.quickRelicRate * 100)}% 遗物` : '启航 · 3:00 标准幸存者局', b.x + b.w / 2, b.y + b.h / 2 + 1);
       ctx.textAlign = 'left';
     }
   }
@@ -1487,7 +1495,7 @@ export class WorldMap {
     ctx.fillStyle = C.hi;
     ctx.font = `bold 9px ${FONT}`;
     const pageNo = String(CLUE_ORDER.indexOf(clue.id) + 1).padStart(2, '0');
-    ctx.fillText(`航海日志 · 线索页 ${pageNo}`, left, yy);
+    snapText(ctx, `航海日志 · 线索页 ${pageNo}`, left, yy);
     // 类型印章
     const stamp = clue.type === 'fragment' ? '图' : clue.type === 'lighthouse' ? '灯' : '谣';
     const sx = right - 22, sy = card.y + 14;
@@ -1500,7 +1508,7 @@ export class WorldMap {
     ctx.fillStyle = C.accentHi;
     ctx.font = `bold 11px ${FONT}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(stamp, sx + 11, sy + 12);
+    snapText(ctx, stamp, sx + 11, sy + 12);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 
     yy += 26;
@@ -1521,7 +1529,7 @@ export class WorldMap {
     const prog = this.save.clueProgress(clue.id);
     clipText(ctx, clue.hint || '', left, yy, right - left - 30);
     ctx.textAlign = 'right';
-    ctx.fillText(`${prog}/${clue.total}`, right, yy);
+    snapText(ctx, `${prog}/${clue.total}`, right, yy);
     ctx.textAlign = 'left';
     yy += 18;
     ctx.strokeStyle = 'rgba(150,180,168,0.22)';
@@ -1531,13 +1539,13 @@ export class WorldMap {
     ctx.font = `11px ${FONT}`;
     for (const ln of wrapText(ctx, clue.text, right - left, 5)) {
       if (yy > card.y + card.h - 34) break;
-      ctx.fillText(ln, left, yy); yy += 17;
+      snapText(ctx, ln, left, yy); yy += 17;
     }
     ctx.fillStyle = C.faint;
     ctx.font = `9px ${FONT}`;
     for (const ln of wrapText(ctx, '线索不靠随机：首通必定位下一区；异常缺片时，连续 2 次返航后第 3 次补齐。', right - left, 2)) {
       if (yy > card.y + card.h - 14) break;
-      ctx.fillText(ln, left, yy); yy += 14;
+      snapText(ctx, ln, left, yy); yy += 14;
     }
     ctx.restore();
 
@@ -1583,7 +1591,7 @@ export class WorldMap {
     ctx.font = `10px ${FONT}`;
     const statW = ctx.measureText(stat).width;
     ctx.fillStyle = C.faint;
-    ctx.fillText(stat, o.x + o.w - 10, o.y + o.h / 2);
+    snapText(ctx, stat, o.x + o.w - 10, o.y + o.h / 2);
     ctx.textAlign = 'left';
     ctx.fillStyle = C.soft;
     ctx.font = `11px ${FONT}`;

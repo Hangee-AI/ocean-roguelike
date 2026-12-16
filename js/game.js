@@ -94,16 +94,26 @@ export class Game {
     // 入口层分辨率分级（发售路线图 §0 性能行）：UI 永远按设备 DPR 清晰绘制；
     // 低端机只把「世界层」降到内部分辨率再放大合成，HUD/升级/结算仍是原生清晰度。
     const info = systemInfo || {};
+    // 玩家设置先建：画面质量档位要在首帧前决定 DPR/分辨率缩放，不能等构造末尾
+    this.settings = new Settings();
     const bench = Number(info.benchmarkLevel ?? -1);
     const mem = Number(info.memorySize || 0);
-    let tier = 'high';
-    if ((bench > 0 && bench <= 10) || (mem > 0 && mem < 2048)) tier = 'low';
-    else if ((bench > 0 && bench <= 25) || (mem > 0 && mem < 4096)) tier = 'mid';
+    let deviceTier = 'high';
+    if ((bench > 0 && bench <= 10) || (mem > 0 && mem < 2048)) deviceTier = 'low';
+    else if ((bench > 0 && bench <= 25) || (mem > 0 && mem < 4096)) deviceTier = 'mid';
     const forced = (typeof globalThis !== 'undefined' && globalThis.__RENDER_TIER) || info.renderTier;
-    if (forced === 'low' || forced === 'mid' || forced === 'high') tier = forced;
+    const forcedTier = (forced === 'low' || forced === 'mid' || forced === 'high') ? forced : null;
+    this._deviceTier = deviceTier;
+    this._forcedTier = forcedTier;
+    let tier = deviceTier;
+    const prefQ = this.settings.quality;
+    if (prefQ === 'low' || prefQ === 'mid' || prefQ === 'high') tier = prefQ;
+    if (forcedTier) tier = forcedTier;
     this.renderTier = tier;
-    this.renderScale = tier === 'low' ? 0.62 : tier === 'mid' ? 0.8 : 1;
-    this.dpr = Math.min(info.pixelRatio || 1, 2);
+    this.renderScale = this._scaleForTier(tier);
+    this._appliedScale = this.renderScale;
+    this._rawDpr = Math.max(1, Number(info.pixelRatio || 1));
+    this.dpr = Math.min(this._rawDpr, this._dprCapForTier(tier));
     // 画布尺寸只认「整窗」：安全区只收 UI 排版区，绝不缩 canvas 本身
     this.viewW = Math.max(1, Math.round(info.windowWidth || 1));
     this.viewH = Math.max(1, Math.round(info.windowHeight || 1));
@@ -140,10 +150,12 @@ export class Game {
     // 像素特效层挂到战斗特效层：命中/爆炸/沉船按档位生成，vfx 未接入时自动跳过
     this.vfx.attachFx(this.fx);
     // 画面档位：low 关后处理/少粒子，mid 保留分级，high 全开（移动端 60fps 优先）
-    this._fxTier = tier === 'low' ? 0 : tier === 'mid' ? 1 : 2;
+    // 设置里勾「降低特效」时一律压到 0 档（粒子/像素特效/后处理同时收掉）
+    this._fxTier = this.settings.reduceFx ? 0 : (tier === 'low' ? 0 : tier === 'mid' ? 1 : 2);
     this.vfx.setQuality(this._fxTier);
+    this.fx.setQuality(this._fxTier);
     // 屏幕空间后处理：只保留极轻色彩分级；无轮廓光/无脉冲/无泛光（不读回画布）
-    this.postfx = new PostFX(tier);
+    this.postfx = new PostFX(this.settings.reduceFx || tier === 'low' ? 'low' : tier);
     this.mode = createMode('solo');
 
     // 每日种子（§7.1 每日种子排行榜的低成本起点）：默认当天；
@@ -163,9 +175,8 @@ export class Game {
       if (/^[0-9A-Za-z_-]{4,32}$/.test(s)) this.seed = s;
     } catch (e) { /* 平台不支持启动参数：回退当天种子 */ }
 
-    // 玩家设置（震动/配色/字号）与平台能力（安全区/前后台/分享/录屏）
+    // 平台能力（安全区/前后台/分享/录屏）
     // 没有 tt API 的环境由 Settings/Platform 内部静默降级
-    this.settings = new Settings();
     this.platform = new Platform();
     this.safe = this.platform.safe;
     this._clampSafe();
@@ -193,8 +204,11 @@ export class Game {
     // 音效与音乐（附录待补）：程序化合成，环境不支持时静默降级
     // 低端机把声部预算/分层一起收窄（见 js/audio.js 的 low 档）
     this.sound = new Sound({ tier });
-    // 设置里的音乐/音效开关即时生效（不打断已排队的节点，只改总线增益）
-    this.settings.subscribe(() => this._applyAudioSettings());
+    // 设置里的音乐/音效/画面档位开关即时生效（不打断已排队的节点，只改总线增益）
+    this.settings.subscribe(() => {
+      this._applyAudioSettings();
+      this._applyPresentationSettings();
+    });
     this._applyAudioSettings();
 
     // 上线观测：轻量事件 + 崩溃上报（本地缓存/失败退避/可后台关闭，不阻塞主循环）
@@ -274,6 +288,8 @@ export class Game {
         else if (idx >= 0) this._pickChoice(idx);
         return true;
       }
+      // 局内：关键演出（海图引入/进化/BOSS 登场）点击任意处立即跳过
+      if (this.hud && this.hud.skipCutscene && this.hud.skipCutscene()) return true;
       // 局内 HUD 画在安全区内：点击坐标同步减去安全区内边距
       const sa = this.safe || { top: 0, left: 0, right: 0, bottom: 0 };
       const ux = x - sa.left, uy = y - sa.top;
@@ -337,6 +353,7 @@ export class Game {
     });
     this._bindViewportEvents();
     this._resizeViewport();
+    this._applyPresentationSettings(true);
 
     this.lastTs = 0;
     this.running = false;
@@ -421,7 +438,8 @@ export class Game {
     const full = this._fullWindowSize(sys, winW, winH);
     const w = Math.max(1, full.w);
     const h = Math.max(1, full.h);
-    const dpr = Math.min((sys && sys.pixelRatio) || this.dpr || 1, 2);
+    this._rawDpr = Math.max(1, Number((sys && sys.pixelRatio) || this._rawDpr || this.dpr || 1));
+    const dpr = Math.min(this._rawDpr, this._dprCapForTier(this.renderTier));
     const same = w === this.viewW && h === this.viewH && dpr === this.dpr;
     // 尺寸没变也要保证 CSS 铺满（部分容器只改 CSS，不改 systemInfo）
     this._applyCanvasCss(w, h);
@@ -448,13 +466,16 @@ export class Game {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     this.worldDpr = Math.max(0.5, dpr * this.renderScale);
-    if (this.worldCanvas) {
+    if (this.worldCanvas && this.renderScale < 1) {
       this.worldCanvas.width = Math.floor(w * this.worldDpr);
       this.worldCanvas.height = Math.floor(h * this.worldDpr);
       this.worldCtx.setTransform(this.worldDpr, 0, 0, this.worldDpr, 0, 0);
+      this.glCanvas.width = this.worldCanvas.width;
+      this.glCanvas.height = this.worldCanvas.height;
+    } else {
+      this.glCanvas.width = this.canvas.width;
+      this.glCanvas.height = this.canvas.height;
     }
-    this.glCanvas.width = this.worldCanvas ? this.worldCanvas.width : this.canvas.width;
-    this.glCanvas.height = this.worldCanvas ? this.worldCanvas.height : this.canvas.height;
 
     if (cam) {
       cam.viewW = w / z;
@@ -503,6 +524,90 @@ export class Game {
     if (!this.sound || !this.settings) return;
     this.sound.setMusicOn(this.settings.music);
     this.sound.setSfxOn(this.settings.sfx);
+  }
+
+  // 画面质量三档：高/中/低分别决定世界分辨率缩放、DPR 上限与特效档
+  _scaleForTier(tier) {
+    return tier === 'low' ? 0.62 : tier === 'mid' ? 0.8 : 1;
+  }
+
+  _dprCapForTier(tier) {
+    // 高端屏超采样 2.5x（比 2x 再清晰一档，内存/填充率仍可控）；中端 2x；低端 1.5x
+    return tier === 'low' ? 1.5 : tier === 'mid' ? 2 : 2.5;
+  }
+
+  _fxReduced() {
+    return !!(this.settings && this.settings.reduceFx);
+  }
+
+  // 运行时切换世界层分辨率（高 1.0 / 中 0.8 / 低 0.62）：UI 始终走原生 DPR
+  _setRenderScale(scale) {
+    const next = Math.max(0.5, Math.min(1, Number(scale) || 1));
+    this.renderScale = next;
+    this._appliedScale = next;
+    if (!this.canvas) return;
+    const w = this.viewW || 1, h = this.viewH || 1;
+    const d = this.dpr || 1;
+    this.worldDpr = Math.max(0.5, d * next);
+    if (next < 1) {
+      if (!this.worldCanvas) {
+        this.worldCanvas = tt.createCanvas();
+        this.worldCtx = this.worldCanvas.getContext('2d');
+      }
+      const ww = Math.max(1, Math.floor(w * this.worldDpr));
+      const wh = Math.max(1, Math.floor(h * this.worldDpr));
+      if (this.worldCanvas.width !== ww || this.worldCanvas.height !== wh) {
+        this.worldCanvas.width = ww;
+        this.worldCanvas.height = wh;
+      }
+      if (this.worldCtx) this.worldCtx.setTransform(this.worldDpr, 0, 0, this.worldDpr, 0, 0);
+    }
+    if (this.glCanvas) {
+      const gw = next < 1 && this.worldCanvas ? this.worldCanvas.width : this.canvas.width;
+      const gh = next < 1 && this.worldCanvas ? this.worldCanvas.height : this.canvas.height;
+      if (this.glCanvas.width !== gw || this.glCanvas.height !== gh) {
+        this.glCanvas.width = gw;
+        this.glCanvas.height = gh;
+      }
+    }
+  }
+
+  // 画面设置总入口：设置面板改任意项、进入世界、新开一局都会调用。
+  // 只改表现层档位，不碰地图/武器/伤害/节奏等玩法数据。
+  _applyPresentationSettings(initial = false) {
+    if (!this.settings) return;
+    const pref = this.settings.quality;
+    const nextTier = this._forcedTier
+      || ((pref === 'low' || pref === 'mid' || pref === 'high') ? pref : this._deviceTier)
+      || this.renderTier;
+    this.renderTier = nextTier;
+    const nextScale = this._scaleForTier(nextTier);
+    this._appliedScale = this._appliedScale ?? this.renderScale;
+    if (nextScale !== this._appliedScale) this._setRenderScale(nextScale);
+    const cap = this._dprCapForTier(nextTier);
+    const wantDpr = Math.min(this._rawDpr || this.dpr || 1, cap);
+    if (!initial && Math.abs(wantDpr - this.dpr) > 1e-4) {
+      try { this._resizeViewport(); } catch (e) { /* 尺寸刷新失败不影响下一帧 */ }
+    }
+    const reduceFx = this.settings.reduceFx;
+    this._fxTier = reduceFx ? 0 : (nextTier === 'low' ? 0 : nextTier === 'mid' ? 1 : 2);
+    // 降低特效/显式画质档锁定后，不再让 vfx 帧预算自动把档位升回去；仅「自动」档允许自适应
+    if (this.vfx) {
+      this.vfx.autoQuality = !reduceFx && pref === 'auto';
+      this.vfx.setQuality(this._fxTier);
+    }
+    if (this.fx) this.fx.setQuality(this._fxTier);
+    if (this.postfx) this.postfx.setTier((reduceFx || nextTier === 'low') ? 'low' : nextTier);
+    if (this.seaGL) {
+      if (this.seaGL.setTier) this.seaGL.setTier(nextTier);
+      if (this.seaGL.setLowQuality) this.seaGL.setLowQuality(reduceFx || nextTier === 'low' || !!this._lowQuality);
+    }
+    if (this.fishSchool && this.fishSchool.setTier) this.fishSchool.setTier(nextTier);
+    if (this.camera && this.camera.setShakeScale) this.camera.setShakeScale(this.settings.reduceShake ? 0 : 1);
+    if (this.menu && this.menu.bg && this.menu.bg.setTier) this.menu.bg.setTier(nextTier);
+    this._maxWakes = (reduceFx || nextTier === 'low') ? 180 : 400;
+    this._fxTierApplied = this._fxTier;
+    return { tier: nextTier, renderScale: this.renderScale, dpr: this.dpr, fxTier: this._fxTier, reduceShake: this.settings.reduceShake, reduceFx };
   }
 
   _toMenu() {
@@ -756,16 +861,16 @@ export class Game {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#f4e3bd';
     ctx.font = 'bold 22px sans-serif';
-    ctx.fillText('正在生成海域…', w / 2, h / 2 - 20);
-    const bw = Math.min(360, w * 0.52), bh = 8;
-    const bx = (w - bw) / 2, by = h / 2 + 16;
+    ctx.fillText('正在生成海域…', Math.round(w / 2), Math.round(h / 2 - 20));
+    const bw = Math.floor(Math.min(360, w * 0.52)), bh = 8;
+    const bx = Math.floor((w - bw) / 2), by = Math.floor(h / 2 + 16);
     ctx.fillStyle = 'rgba(255,255,255,0.16)';
     ctx.fillRect(bx, by, bw, bh);
     ctx.fillStyle = '#e8c37a';
-    ctx.fillRect(bx, by, bw * p, bh);
+    ctx.fillRect(bx, by, Math.round(bw * p), bh);
     ctx.fillStyle = 'rgba(220,235,240,0.72)';
     ctx.font = '12px sans-serif';
-    ctx.fillText(`${Math.round(p * 100)}%`, w / 2, by + 26);
+    ctx.fillText(`${Math.round(p * 100)}%`, Math.round(w / 2), Math.round(by + 26));
     ctx.restore();
   }
 
@@ -783,11 +888,19 @@ export class Game {
   _finishWorldFromAssets() {
     // 水面法线/泡沫贴图只烘焙一次（可平铺，重开不重算）
     if (!this._waterTile) this._waterTile = buildWaterTile();
-    if (!this.seaGL) this.seaGL = new SeaGL(this.glCanvas);
-    // 海面档位跟随入口性能分级：low 关高光细节，mid 减半，high 全开
-    if (this.seaGL.setTier) this.seaGL.setTier(this.renderTier);
-    this.seaGL.setSeabed(this.seabed);
-    this.seaGL.setWaterTile(this._waterTile);
+    // 无 WebGL 设备不崩：SeaGL 取不到上下文返回 ok=false，改走 2D 海面兜底
+    if (!this.seaGL) {
+      try { this.seaGL = new SeaGL(this.glCanvas); } catch (e) { this.seaGL = null; }
+    }
+    this._seaFallback = !this.seaGL || this.seaGL.ok === false;
+    if (!this._seaFallback) {
+      // 海面档位跟随入口性能分级：low 关高光细节，mid 减半，high 全开
+      if (this.seaGL.setTier) this.seaGL.setTier(this.renderTier);
+      this.seaGL.setSeabed(this.seabed);
+      this.seaGL.setWaterTile(this._waterTile);
+    } else {
+      this.seaGL = null;
+    }
     this._causticPattern = null; // 已废弃（焦散改为 GL 加法 draw）
     this.seaLife = new SeaLife(this.mapGen.map, mulberry32(hashSeed(this.seed + '::sealife')), this.seabed);
     this._initGulls();
@@ -800,6 +913,7 @@ export class Game {
     this.hud = new Hud(this.settings);
     this.hud.onComboCue = (tier) => this._onComboCue(tier);
     this.wakeParticles = [];
+    this._applyPresentationSettings();
   }
 
   // 镜头放大：世界渲染在「视野单位」里进行，2D/GL 两趟同时按 zoom 放大到屏幕
@@ -817,6 +931,7 @@ export class Game {
     const zoom = this._cameraZoom();
     const cam = new Camera(this.viewW / zoom, this.viewH / zoom, target.x, target.y);
     cam.zoom = zoom;
+    if (cam.setShakeScale && this.settings) cam.setShakeScale(this.settings.reduceShake ? 0 : 1);
     return cam;
   }
 
@@ -865,6 +980,11 @@ export class Game {
           color: '#ffd98e',
         });
       }
+    }
+    // 无 WebGL 降级路径开局提示一次（不影响正常路径）
+    if (this._seaFallback && !this._fallbackNoted) {
+      this._fallbackNoted = true;
+      if (this.hud) this.hud.onEvent({ type: 'banner', text: '当前设备不支持 WebGL · 已切换 2D 海面', color: '#ffd98e', long: true });
     }
   }
 
@@ -1046,6 +1166,7 @@ export class Game {
     // 同一张图再次进入则跳过（同会话记过 / 图鉴已到访都算见过）。
     this._cine = null;
     this._rumble = null;
+    this._applyPresentationSettings();
     this._showRunIntro(false);
   }
 
@@ -1062,16 +1183,17 @@ export class Game {
       && this.archive.unlocked('maps', style));
     if (!force && (this._introSeen.has(style) || archived)) return false;
     this._introSeen.add(style);
-    this._cine = { t: 0, dur: 4.2, punch: 0.05 };
+    // 演出时长契约：单次遮挡 ≤2.8s，点击任意处可立即跳过
+    this._cine = { t: 0, dur: 2.8, punch: 0.05 };
     if (this.hud && this.hud.showIntro) {
       const base = info.intro || info.bio;
       this.hud.showIntro({
         name: info.name,
         tag: info.biome,
-        // 首局在氛围文案后接一句“去哪儿、为什么”，让 4 秒引入同时承担目标说明
+        // 首局在氛围文案后接一句“去哪儿、为什么”，让短引入同时承担目标说明
         line: this.onboarding ? this.onboarding.introLine(base) : base,
         color: 'rgba(232,214,168,0.72)',
-        dur: 4.2,
+        dur: 2.8,
       });
     }
     return true;
@@ -1121,7 +1243,7 @@ export class Game {
     const map = this.mapGen && this.mapGen.map;
     const fx = (map && map.fx) || {};
     const x = e.x, y = e.y;
-    this._cine = { t: 0, dur: 3.4, punch: 0.045 };
+    this._cine = { t: 0, dur: 2.4, punch: 0.045 };
     if (type === 'ice') {
       // 冰面震动：一段持续余震，震感从强到弱
       this.camera.addShake(16);
@@ -4366,10 +4488,12 @@ export class Game {
 
   _updateWakes(dt) {
     this._wakeAcc += dt;
+    const lowFx = this._fxReduced() || this.renderTier === 'low';
+    const wakeGap = CONFIG.ship.wakeRate * (lowFx ? 1.7 : 1);
     for (const p of this.players) {
       const s = p.ship;
       if (p.wreck || s.hp <= 0) continue;
-      if (s.speedNorm > 0.2 && this._wakeAcc >= CONFIG.ship.wakeRate) {
+      if (s.speedNorm > 0.2 && this._wakeAcc >= wakeGap) {
         const backA = s.angle + Math.PI;
         const p = this._takeWake();
         p.x = s.x + Math.cos(backA) * CONFIG.ship.hullLength * 0.4 + (Math.random() - 0.5) * 10;
@@ -4379,8 +4503,8 @@ export class Game {
         p.t = 0.9;
         this.wakeParticles.push(p);
       }
-      // 船头劈浪：高速时船头两侧飞溅白沫
-      if (s.speedNorm > 0.35) {
+      // 船头劈浪：高速时船头两侧飞溅白沫（低特效档隔帧生成，降粒子不降可读性）
+      if (s.speedNorm > 0.35 && (!lowFx || this._wakeAcc >= wakeGap)) {
         const bowX = s.x + Math.cos(s.angle) * CONFIG.ship.hullLength * 0.45;
         const bowY = s.y + Math.sin(s.angle) * CONFIG.ship.hullLength * 0.45;
         for (const side of [-1, 1]) {
@@ -4396,7 +4520,7 @@ export class Game {
         }
       }
     }
-    if (this._wakeAcc >= CONFIG.ship.wakeRate) this._wakeAcc = 0;
+    if (this._wakeAcc >= wakeGap) this._wakeAcc = 0;
     for (let i = this.wakeParticles.length - 1; i >= 0; i--) {
       const p = this.wakeParticles[i];
       p.t -= dt;
@@ -5691,8 +5815,12 @@ export class Game {
     if (this.scene === 'menu') {
       // 世界层未就绪时只画菜单（主视觉底图由 menu 自己铺满，视觉一致）
       if (!this._worldReady) { this.menu.render(ui, this.seed); this._renderBakeOverlay(ui); return; }
-      this.seaGL.render(cam, this.sea, null);
-      ctx.drawImage(this.glCanvas, 0, 0, this.viewW, this.viewH);
+      if (this._seaFallback) {
+        this._renderSea2D(ctx, cam, this.sea);
+      } else {
+        this.seaGL.render(cam, this.sea, null);
+        ctx.drawImage(this.glCanvas, 0, 0, this.viewW, this.viewH);
+      }
       this.seaLife.render(ctx, cam, this.viewW, this.viewH);
       if (lowRes) ui.drawImage(this.worldCanvas, 0, 0, this.viewW, this.viewH);
       this.menu.render(ui, this.seed);
@@ -5710,10 +5838,14 @@ export class Game {
 
     let _t0 = Date.now();
 
-    // ① 海面：海底 + 水面两趟（GL 内混合，输出不透明）→ 2D
-    this.seaGL.render(cam, this.sea, this.ship);
+    // ① 海面：海底 + 水面两趟（GL 内混合，输出不透明）→ 2D；无 WebGL 走 2D 兜底
+    if (this._seaFallback) {
+      this._renderSea2D(ctx, cam, this.sea);
+    } else {
+      this.seaGL.render(cam, this.sea, this.ship);
+      ctx.drawImage(this.glCanvas, 0, 0, this.viewW, this.viewH);
+    }
     this._profMark('sea');
-    ctx.drawImage(this.glCanvas, 0, 0, this.viewW, this.viewH);
     this._profMark('composite');
     // ①.3 水面碎光 / ①.35 水下体积光：屏幕空间、不受镜头缩放影响，压在世界实体下面
     this._renderWaterDapple(ctx);
@@ -5764,25 +5896,41 @@ export class Game {
     if (this.runEvents && this.runEvents.renderOver) this.runEvents.renderOver(ctx, cam, this.sea.time);
     this._renderGulls(ctx, cam);
 
-    // ④ 尾迹与船头白沫
+    // ④ 尾迹与船头白沫：泡沫压成扁椭圆，船头水花带一点向上的水芒
     for (const p of this.wakeParticles) {
       const px = p.x - cam.x, py = p.y - cam.y;
-      ctx.save();
+      const k = Math.max(0, p.t);
+      if (k <= 0) continue;
       if (p.bow) {
-        ctx.globalAlpha = Math.max(0, p.t) * 1.3;
-        ctx.fillStyle = '#dceef2';
+        ctx.save();
+        const a = Math.atan2(p.vy || 0, p.vx || 0);
+        ctx.translate(px, py);
+        ctx.rotate(a);
+        ctx.globalAlpha = k * 1.25;
+        ctx.fillStyle = '#e6f6f7';
         ctx.beginPath();
-        ctx.ellipse(px, py, p.r * 1.4, p.r * 0.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, p.r * 1.8, p.r * 0.62, 0, 0, Math.PI * 2);
         ctx.fill();
-      } else {
-        ctx.globalAlpha = Math.max(0, p.t) * 0.4;
-        ctx.strokeStyle = '#cfe8ec';
-        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = k * 0.5;
         ctx.beginPath();
-        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.ellipse(-p.r * 0.6, 0, p.r * 1.1, p.r * 0.34, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.globalAlpha = k * 0.38;
+        ctx.strokeStyle = '#cfe8ec';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(px, py, p.r * 1.25, p.r * 0.78, 0, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.globalAlpha = k * 0.16;
+        ctx.fillStyle = '#e8f7f7';
+        ctx.beginPath();
+        ctx.ellipse(px, py, p.r * 1.25, p.r * 0.78, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
-      ctx.restore();
     }
 
     // ⑤ 诱灯圈 → 道具点 → 经验荧光 → 鱼群 → 炮弹/火光 → 船 → 闪电
@@ -6025,6 +6173,14 @@ export class Game {
     if (this.scene === 'result' && this.result.active) this.result.render(ctx);
     this._profMark('hud');
 
+    // 进局淡入（0.36s）：从深色海面过渡到战斗画面，避免硬切（只在局内生效，不盖结算页）
+    if (this.scene === 'game' && this.fade > 0) {
+      ui.save();
+      ui.fillStyle = `rgba(3,8,11,${Math.min(1, this.fade * this.fade).toFixed(3)})`;
+      ui.fillRect(0, 0, this.viewW, this.viewH);
+      ui.restore();
+    }
+
     // 恢复相机（震屏偏移只在渲染期生效）
     cam.x = baseX;
     cam.y = baseY;
@@ -6155,9 +6311,63 @@ export class Game {
     ctx.restore();
   }
 
+  // 2D 海面兜底：无 WebGL 时复用已烘焙海床贴图 + 群系水色 + 低开销动态浪线
+  _renderSea2D(ctx, cam, sea) {
+    const W = CONFIG.world.width, H = CONFIG.world.height;
+    const m = this.mapGen && this.mapGen.map;
+    const pal = (m && m.palette) || {};
+    const water = pal.water || {};
+    const tint = water.tint || { r: 30, g: 96, b: 110 };
+    const k = water.k == null ? 0.35 : water.k;
+    const vw = this.viewW, vh = this.viewH;
+    const t = sea ? sea.time : 0;
+    const surge = sea && sea.surge ? sea.surge : 1;
+    ctx.save();
+    const cv = this.seabed && this.seabed.canvas;
+    if (cv) {
+      const sx = Math.max(0, cam.x / W * cv.width);
+      const sy = Math.max(0, cam.y / H * cv.height);
+      const sw = Math.max(1, cam.viewW / W * cv.width);
+      const sh = Math.max(1, cam.viewH / H * cv.height);
+      ctx.drawImage(cv, sx, sy, sw, sh, 0, 0, vw, vh);
+    } else {
+      ctx.fillStyle = '#071a20';
+      ctx.fillRect(0, 0, vw, vh);
+    }
+    // 水体色：上浅下深，与 GL 水色的低饱和冷调保持一致
+    const g = ctx.createLinearGradient(0, 0, 0, vh);
+    g.addColorStop(0, `rgba(${tint.r},${tint.g},${tint.b},${(0.34 + k * 0.35).toFixed(3)})`);
+    g.addColorStop(1, `rgba(${Math.round(tint.r * 0.62)},${Math.round(tint.g * 0.62)},${Math.round(tint.b * 0.62)},${(0.52 + k * 0.28).toFixed(3)})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, vw, vh);
+    // 动态浪线：随海面时间平移，风暴档加深加厚（低特效时只留 2 条）
+    const lines = this._fxReduced() || this.renderTier === 'low' ? 2 : 7;
+    ctx.lineWidth = 1.2 + Math.min(1.2, surge * 0.5);
+    for (let i = 0; i < lines; i++) {
+      const seed = (i * 97) / Math.max(1, lines);
+      const y = (((seed + t * (0.012 + i * 0.0016)) % 1) * (vh + 90)) - 45;
+      ctx.strokeStyle = `rgba(214,242,244,${(0.07 + 0.06 * Math.sin(t * 0.5 + i * 1.7)).toFixed(3)})`;
+      ctx.beginPath();
+      for (let x = -20; x <= vw + 20; x += 32) {
+        const yy = y + Math.sin((x + t * 34 + i * 53) * 0.018 + i) * (5 + 2 * surge)
+          + Math.sin((x - t * 22) * 0.007 + i * 1.7) * 4;
+        if (x === -20) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+    }
+    // 左上主光斜向柔光：保持与全局主光一致的受光方向
+    const lg = ctx.createLinearGradient(0, 0, vw * 0.7, vh * 0.8);
+    lg.addColorStop(0, 'rgba(190,232,224,0.075)');
+    lg.addColorStop(0.55, 'rgba(180,220,214,0.02)');
+    lg.addColorStop(1, 'rgba(180,220,214,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(0, 0, vw, vh);
+    ctx.restore();
+  }
+
   // 水面碎光：一次性生成柔光斑平铺图，逐帧只平移/平铺（低端档关闭）
   _renderWaterDapple(ctx) {
-    if (this.renderTier === 'low') return;
+    if (this.renderTier === 'low' || this._fxReduced()) return;
     if (!this._dapple) {
       const S = 256;
       let c = null;
@@ -6200,6 +6410,7 @@ export class Game {
 
   // 水下体积光：从左上（全局主光方向）斜射的几束柔光，纯氛围
   _renderGodRays(ctx) {
+    if (this._fxReduced()) return;
     const W = this.viewW, H = this.viewH;
     const t = this.sea.time;
     const beams = this.renderTier === 'low' ? 2 : this.renderTier === 'mid' ? 3 : 4;
@@ -6244,11 +6455,13 @@ export class Game {
 
   // 海洋雪：三层视差微粒 + 少量柔光大颗粒，补水下纵深（纯氛围，不参与判定）
   _renderMarineSnow(ctx, cam) {
+    if (this._fxReduced()) return;
     const W = this.viewW + 80, H = this.viewH + 80;
     const t = this.sea.time;
     const wrap = (v, m) => ((v % m) + m) % m;
+    const layers = this.renderTier === 'low' ? 1 : 3;
     ctx.save();
-    for (let layer = 0; layer < 3; layer++) {
+    for (let layer = 0; layer < layers; layer++) {
       const par = 0.1 + layer * 0.12;
       const n = 16 + layer * 9;
       const a0 = 0.05 + layer * 0.035;   // 低透明浮游颗粒，不再像白色噪点
@@ -6267,7 +6480,8 @@ export class Game {
       }
     }
     // 少量带柔光的大颗粒：给近景一点"悬浮物"的实感
-    for (let i = 0; i < 7; i++) {
+    const bigN = this.renderTier === 'low' ? 0 : 7;
+    for (let i = 0; i < bigN; i++) {
       const sx = ((i * 53) % 71) / 71;
       const sy = ((i * 29) % 67) / 67;
       const x = wrap(sx * W + t * 5 + cam.x * 0.32, W) - 40;
@@ -7484,6 +7698,10 @@ export class Game {
 
   _drawLighthouse(ctx, x, y, L, t) {
     const s = (L.r || 50) / 50;
+    const phase = L.phase || 0;
+    // 光束呼吸 + 塔基水纹：灯在转，也照亮脚下的一圈浪
+    const beamK = 0.80 + 0.20 * Math.sin(t * 1.35 + phase);
+    const ripple = 0.5 + 0.5 * Math.sin(t * 2.1 + phase);
     // Meowa 成品塔身优先；加载失败时退回矢量灯塔
     const tex = this.images && this.images.get('lighthouse');
     if (tex) {
@@ -7491,23 +7709,32 @@ export class Game {
       const w = h * (tex.width / tex.height);
       const top = 12 * s - h;
       const ly = top + h * 0.115;
-      const beamA = t * 0.55 + (L.phase || 0);
+      const beamA = t * 0.55 + phase;
       ctx.save();
       ctx.translate(x, y);
+      // 塔基水纹：两圈缓慢扩散的冷白细环
+      ctx.strokeStyle = `rgba(214,240,238,${(0.10 + 0.10 * ripple).toFixed(3)})`;
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < 2; i++) {
+        ctx.beginPath();
+        ctx.ellipse(0, 8 * s, (24 + i * 12 + ripple * 6) * s, (11 + i * 4 + ripple * 2.4) * s, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       // 旋转光柱：从贴图灯室位置射出，压在塔身下面
       for (const off of [0, Math.PI]) {
         const a = beamA + off;
-        const ex = Math.cos(a) * 300, ey = ly + Math.sin(a) * 300;
+        const reach = 300 * (0.94 + 0.06 * beamK);
+        const ex = Math.cos(a) * reach, ey = ly + Math.sin(a) * reach;
         const lg = ctx.createLinearGradient(0, ly, ex, ey);
-        lg.addColorStop(0, 'rgba(255,233,176,0.22)');
-        lg.addColorStop(0.45, 'rgba(255,233,176,0.075)');
+        lg.addColorStop(0, `rgba(255,233,176,${(0.22 * beamK).toFixed(3)})`);
+        lg.addColorStop(0.45, `rgba(255,233,176,${(0.075 * beamK).toFixed(3)})`);
         lg.addColorStop(1, 'rgba(255,233,176,0)');
         ctx.globalAlpha = 1;
         ctx.fillStyle = lg;
         ctx.beginPath();
         ctx.moveTo(0, ly);
-        ctx.lineTo(Math.cos(a - 0.13) * 300, ly + Math.sin(a - 0.13) * 300);
-        ctx.lineTo(Math.cos(a + 0.13) * 300, ly + Math.sin(a + 0.13) * 300);
+        ctx.lineTo(Math.cos(a - 0.13) * reach, ly + Math.sin(a - 0.13) * reach);
+        ctx.lineTo(Math.cos(a + 0.13) * reach, ly + Math.sin(a + 0.13) * reach);
         ctx.closePath();
         ctx.fill();
       }
@@ -7526,23 +7753,32 @@ export class Game {
       return;
     }
     const H = 68 * s;
-    const beam = (t * 0.55 + (L.phase || 0));
+    const beam = (t * 0.55 + phase);
     ctx.save();
     ctx.translate(x, y);
+    // 塔基水纹与灯芯同节奏呼吸
+    ctx.strokeStyle = `rgba(214,240,238,${(0.10 + 0.10 * ripple).toFixed(3)})`;
+    ctx.lineWidth = 1.1;
+    for (let i = 0; i < 2; i++) {
+      ctx.beginPath();
+      ctx.ellipse(0, 8 * s, (24 + i * 12 + ripple * 6) * s, (11 + i * 4 + ripple * 2.4) * s, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     // 光柱：两束扇形（先画，压在塔下；沿光束方向渐隐，避免"纸板三角"）
     for (const off of [0, Math.PI]) {
       const a = beam + off;
-      const ex = Math.cos(a) * 300, ey = -H * 0.7 + Math.sin(a) * 300;
+      const reach = 300 * (0.94 + 0.06 * beamK);
+      const ex = Math.cos(a) * reach, ey = -H * 0.7 + Math.sin(a) * reach;
       const lg = ctx.createLinearGradient(0, -H * 0.7, ex, ey);
-      lg.addColorStop(0, 'rgba(255,233,176,0.22)');
-      lg.addColorStop(0.45, 'rgba(255,233,176,0.075)');
+      lg.addColorStop(0, `rgba(255,233,176,${(0.22 * beamK).toFixed(3)})`);
+      lg.addColorStop(0.45, `rgba(255,233,176,${(0.075 * beamK).toFixed(3)})`);
       lg.addColorStop(1, 'rgba(255,233,176,0)');
       ctx.globalAlpha = 1;
       ctx.fillStyle = lg;
       ctx.beginPath();
       ctx.moveTo(0, -H * 0.72);
-      ctx.lineTo(Math.cos(a - 0.13) * 300, -H * 0.7 + Math.sin(a - 0.13) * 300);
-      ctx.lineTo(Math.cos(a + 0.13) * 300, -H * 0.7 + Math.sin(a + 0.13) * 300);
+      ctx.lineTo(Math.cos(a - 0.13) * reach, -H * 0.7 + Math.sin(a - 0.13) * reach);
+      ctx.lineTo(Math.cos(a + 0.13) * reach, -H * 0.7 + Math.sin(a + 0.13) * reach);
       ctx.closePath();
       ctx.fill();
     }

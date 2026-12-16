@@ -1,0 +1,100 @@
+{
+  "items": [
+    {
+      "item": "boss-graveyard",
+      "file": "compare/compare-boss-graveyard.jpg",
+      "old": "stills/old-boss-graveyard.jpg",
+      "new": "stills/new-boss-graveyard.jpg"
+    },
+    {
+      "item": "boss-ice",
+      "file": "compare/compare-boss-ice.jpg",
+      "old": "stills/old-boss-ice.jpg",
+      "new": "stills/new-boss-ice.jpg"
+    },
+    {
+      "item": "boss-reef",
+      "file": "compare/compare-boss-reef.jpg",
+      "old": "stills/old-boss-reef.jpg",
+      "new": "stills/new-boss-reef.jpg"
+    },
+    {
+      "item": "boss-trench",
+      "file": "compare/compare-boss-trench.jpg",
+      "old": "stills/old-boss-trench.jpg",
+      "new": "stills/new-boss-trench.jpg"
+    },
+    {
+      "item": "boss-village",
+      "file": "compare/compare-boss-village.jpg",
+      "old": "stills/old-boss-village.jpg",
+      "new": "stills/new-boss-village.jpg"
+    },
+    {
+      "item": "colorblind",
+      "file": "compare/compare-colorblind.jpg",
+      "old": "stills/old-colorblind.jpg",
+      "new": "stills/new-colorblind.jpg"
+    },
+    {
+      "item": "evolve",
+      "file": "compare/compare-evolve.jpg",
+      "old": "stills/old-evolve.jpg",
+      "new": "stills/new-evolve.jpg"
+    },
+    {
+      "item": "levelup",
+      "file": "compare/compare-levelup.jpg",
+      "old": "stills/old-levelup.jpg",
+      "new": "stills/new-levelup.jpg"
+    },
+    {
+      "item": "lowfx",
+      "file": "compare/compare-lowfx.jpg",
+      "old": "stills/old-lowfx.jpg",
+      "new": "stills/new-lowfx.jpg"
+    },
+    {
+      "item": "map-abyss",
+      "file": "compare/compare-map-abyss.jpg",
+      "old": "stills/old-map-abyss.jpg",
+      "new": "stills/new-map-abyss.jpg"
+    },
+    {
+      "item": "map-isles",
+      "file": "compare/compare-map-isles.jpg",
+      "old": "stills/old-map-isles.jpg",
+      "new": "stills/new-map-isles.jpg"
+    },
+    {
+      "item": "map-lagoon",
+      "file": "compare/compare-map-lagoon.jpg",
+      "old": "stills/old-map-lagoon.jpg",
+      "new": "stills/new-map-lagoon.jpg"
+    },
+    {
+      "item": "map-strait",
+      "file": "compare/compare-map-strait.jpg",
+      "old": "stills/old-map-strait.jpg",
+      "new": "stills/new-map-strait.jpg"
+    },
+    {
+      "item": "map-vortex",
+      "file": "compare/compare-map-vortex.jpg",
+      "old": "stills/old-map-vortex.jpg",
+      "new": "stills/new-map-vortex.jpg"
+    },
+    {
+      "item": "result",
+      "file": "compare/compare-result.jpg",
+      "old": "stills/old-result.jpg",
+      "new": "stills/new-result.jpg"
+    },
+    {
+      "item": "unlock",
+      "file": "compare/compare-unlock.jpg",
+      "old": "stills/old-unlock.jpg",
+      "new": "stills/new-unlock.jpg"
+    }
+  ]
+}

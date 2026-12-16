@@ -96,6 +96,7 @@ export class Result {
     this.buttons = [];
     this.notice = '';          // 结算页临时提示（禁用按钮/分享失败的即时反馈）
     this._noticeT = 0;
+    this._noticeAge = 0;
     this.newBest = false;      // 本局刷新个人最高分
     this.newBestKills = false;
     this.newBestTime = false;
@@ -219,6 +220,7 @@ export class Result {
     this.time = 0;
     this.notice = '';
     this._noticeT = 0;
+    this._noticeAge = 0;
     this._noticeQuiet = false;
     this.shownScore = 0;
     this.grade = this._gradeOf(stats);
@@ -338,6 +340,7 @@ export class Result {
     this.stats = null;
     this.notice = '';
     this._noticeT = 0;
+    this._noticeAge = 0;
     this._noticeQuiet = false;
     this._dailyHit = null;
   }
@@ -347,12 +350,14 @@ export class Result {
   flashNotice(text, dur = 2.2, quiet = false) {
     this.notice = text || '';
     this._noticeT = this.notice ? dur : 0;
+    this._noticeAge = 0;
     this._noticeQuiet = !!quiet && !!this.notice;
   }
 
   update(dt) {
     if (!this.active) return;
     this.time += dt;
+    this._noticeAge += dt;
     if (this._noticeT > 0) {
       this._noticeT = Math.max(0, this._noticeT - dt);
       if (this._noticeT === 0) this.notice = '';
@@ -664,13 +669,15 @@ export class Result {
     const noteY = h * 0.5 + (compact ? 34 : 46);
     const quiet = !!(this._noticeQuiet && this.notice);
     const inlineNext = !!(s.nextStep && !showNextTop);
+    // 解锁/收获细字进场：0.2s 自下浮入，退出仍按剩余时间淡出
+    const noteIn = MOTION.easeOut(Math.min(1, (this._noticeAge || 0) / MOTION.panel));
     if (quiet && !inlineNext) {
       ctx.save();
       ctx.textAlign = 'center';
-      ctx.globalAlpha = Math.min(1, this._noticeT / 0.35);
+      ctx.globalAlpha = Math.min(1, this._noticeT / 0.35) * noteIn;
       ctx.fillStyle = T.sub;
       ctx.font = `10px ${T.font}`;
-      _snapText(ctx, this._clipText(ctx, this.notice, w - 56), w / 2, noteY);
+      _snapText(ctx, this._clipText(ctx, this.notice, w - 56), w / 2, noteY + (1 - noteIn) * 6);
       ctx.restore();
     } else if (inlineNext) {
       ctx.textAlign = 'center';
@@ -819,10 +826,10 @@ export class Result {
     } else if (this.notice && !this._noticeQuiet) {
       // 禁用/分享反馈复用遗物行：不挤占短屏的按钮区，提示自动淡出
       const prevA = ctx.globalAlpha;
-      ctx.globalAlpha = prevA * Math.min(1, this._noticeT / 0.35);
+      ctx.globalAlpha = prevA * Math.min(1, this._noticeT / 0.35) * noteIn;
       ctx.fillStyle = T.hi;
       ctx.font = `bold 12px ${T.font}`;
-      _snapText(ctx, this._clipText(ctx, this.notice, w - 56), w / 2, relicY);
+      _snapText(ctx, this._clipText(ctx, this.notice, w - 56), w / 2, relicY + (1 - noteIn) * 6);
       ctx.globalAlpha = prevA;
     } else if (dailyClaim) {
       ctx.fillStyle = T.hi;

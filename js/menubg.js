@@ -51,6 +51,19 @@ export class MenuBackdrop {
     if (this.theme === 'A') this.cloud = this._buildCloud();
   }
 
+  // 设置里切换画面质量后即时生效：只重建受档位影响的预烘焙层
+  setTier(tier) {
+    const t = tier === 'low' || tier === 'mid' ? tier : 'high';
+    if (t === this.tier) return;
+    this.tier = t;
+    this.quality = t === 'low' ? 0 : t === 'mid' ? 1 : 2;
+    this.static = null;
+    this.cloud = null;
+    this.scrim = null;
+    this.glow = null;
+    this.beam = null;
+  }
+
   resetStats() {
     this.stats = { n: 0, total: 0, max: 0, samples: [] };
   }

@@ -17,6 +17,7 @@ import {
   RETIRED_WEAPONS, RETIRED_WEAPON_ORDER, RETIRED_EVOLUTIONS, WEAPON_LORE_SHORT,
 } from './codexdata.js';
 import { ACHIEVEMENTS } from './achievements.js';
+import { MOTION } from './ui.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
@@ -228,6 +229,7 @@ export class Menu {
     this._reconnectAt = 0;
     this.rematchPending = false; // 结算「同房重开」：等待 room-rematched
     this.notice = null;
+    this._unlockToast = null; // 船坞解锁/升级完成后的短促横幅（纯表现）
     this.selectedMode = -1;   // -1 = 剧情入口（海图选区域），也是主按钮默认落点
     this.selectedShip = 0;
     // 单人剧情统一从大世界海图启航；主菜单轮播只保留不依赖海图的模式（同屏双人/无尽/挑战）。
@@ -493,6 +495,11 @@ export class Menu {
     if (this.notice) {
       this.notice.t -= dt;
       if (this.notice.t <= 0) this.notice = null;
+    }
+    if (this._unlockToast) {
+      this._unlockToast.age += dt;
+      this._unlockToast.t -= dt;
+      if (this._unlockToast.t <= 0) this._unlockToast = null;
     }
     // 同房重开完全走 room/rematch 专用协议；收到 room-rematched 后由 match 事件自动进局
     if (this.rematchPending && this.onlineRoom && this.onlineRoom.status === 'playing') {
@@ -794,6 +801,9 @@ export class Menu {
               ? `出海装备最多 ${maxN} 件`
               : st === true ? '已装上船' : st === false ? '已卸下' : '';
           } else if (this.meta.buy(r.id)) {
+            const nm = (this.meta.table[r.id] && this.meta.table[r.id].name) || '改造';
+            const lvl = this.meta.level(r.id);
+            this._unlockToast = { text: lvl <= 1 ? `已解锁 · ${nm}` : `${nm} · Lv ${lvl}`, t: 2.1, age: 0 };
             this._yardMsg = '';
           } else if (this.meta.isMax(r.id)) {
             this._yardMsg = '该改造已满级';
@@ -882,6 +892,33 @@ export class Menu {
     if (this.showShipViewer) this._renderShipViewer(ctx);
     if (this.showModes) this._renderModes(ctx);
     ctx.restore();
+
+    // 解锁/升级转场：一条底部浮入的短横幅，0.2s ease-out 进场、尾段淡出
+    const ut = this._unlockToast;
+    if (ut) {
+      const ein = MOTION.easeOut(Math.min(1, ut.age / MOTION.panel));
+      const out = Math.min(1, ut.t / 0.35);
+      const al = Math.min(1, ein * out);
+      const tw = Math.min(vw - 80, Math.max(180, ctx.measureText(ut.text).width + 70));
+      const bx = Math.round((vw - tw) / 2);
+      const by = Math.round(vh - 76 + (1 - ein) * 12);
+      ctx.save();
+      ctx.globalAlpha = al;
+      ctx.fillStyle = 'rgba(5,14,13,0.92)';
+      this._rrect(ctx, bx, by, tw, 32, 10);
+      ctx.fill();
+      ctx.strokeStyle = T.accentA(0.65);
+      ctx.lineWidth = 1.2;
+      this._rrect(ctx, bx + 0.5, by + 0.5, tw - 1, 31, 10);
+      ctx.stroke();
+      ctx.fillStyle = T.accent;
+      ctx.fillRect(bx + 12, by + 15, 3, 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `bold 13px ${T.font}`;
+      _snapText(ctx, ut.text, bx + tw / 2, by + 17, tw - 28);
+      ctx.restore();
+    }
   }
 
   // ── 设置面板：震动 / 色盲友好配色 / 文字大小（点行循环，点外部关闭） ──
@@ -889,26 +926,31 @@ export class Menu {
     const w = this.w, h = this.h;
     const groups = [
       { label: '体感反馈', keys: ['vibrate', 'music', 'sfx'] },
-      { label: '视觉显示', keys: ['colorblind', 'text', 'theme'] },
+      { label: '视觉显示', keys: ['quality', 'reduceShake', 'reduceFx', 'colorblind', 'text', 'theme'] },
       { label: '关于', keys: ['legal', 'guide'] },
     ];
+    // 行数按实际分组动态计算：后续再加设置行也不会挤出面板/压住「完成」
+    const totalRows = groups.reduce((n, g) => n + g.keys.length, 0);
     const portrait = this._portrait;
     const rows = [], labels = [];
     if (portrait) {
       const p = { x: 12, y: 12, w: w - 24, h: h - 24 };
       const pad = 22;
-      // 短屏收紧页眉/行距，保证“关于”与隐私政策行不被完成按钮压住
+      // 短屏收紧页眉/行距，保证 11 行设置与「关于」组不被完成按钮压住
       const short = h < 700;
-      const headH = short ? 110 : 150;
+      const headH = short ? 104 : 150;
       const doneH = short ? 44 : 48;
       const doneTop = p.y + p.h - doneH - (short ? 8 : 12);
-      const labelH = short ? 20 : 24;
-      const space = doneTop - (p.y + headH) - (short ? 44 : 16);
-      const rowH = Math.max(short ? 28 : 38, Math.min(56, Math.floor((space - 3 * labelH - (short ? 24 : 40)) / 8)));
-      const gap = short ? 12 : 20;
+      const labelH = short ? 17 : 21;
+      const space = doneTop - (p.y + headH) - 6;
+      const minGap = short ? 6 : 10;
+      const rowSpace = space - groups.length * labelH - (groups.length - 1) * minGap;
+      const rowH = Math.max(short ? 22 : 26, Math.min(short ? 44 : 52, Math.floor(rowSpace / totalRows)));
+      const used = groups.length * labelH + totalRows * rowH;
+      const gap = Math.max(minGap, (space - used) / Math.max(1, groups.length - 1));
       let y = p.y + headH;
       groups.forEach((g, gi) => {
-        labels.push({ label: g.label, y: y + 13, x: p.x + pad, w: p.w - pad * 2 });
+        labels.push({ label: g.label, y: y + 12, x: p.x + pad, w: p.w - pad * 2 });
         y += labelH;
         for (const key of g.keys) { rows.push({ key, x: p.x + pad, y, w: p.w - pad * 2, h: rowH }); y += rowH; }
         if (gi < groups.length - 1) y += gap;
@@ -925,24 +967,26 @@ export class Menu {
       const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
       const rail = compact ? 214 : 286;
       const pad = compact ? 20 : 34;
-      const headH = compact ? 76 : 152;
+      const headH = compact ? 70 : 152;
       const doneH = compact ? 30 : 44;
       const doneTop = compact ? p.y + 16 : p.y + p.h - doneH - 20;
-      const labelH = compact ? 18 : 24;
-      const space = (compact ? p.y + p.h - 16 : doneTop) - (p.y + headH) - 12;
-      let rowH = Math.max(compact ? 22 : 26, Math.min(44, Math.floor((space - 3 * labelH - 30) / 8)));
-      const base = 8 * rowH + 3 * labelH;
-      const gap = Math.max(4, (space - base) / 3);
+      const labelH = compact ? 16 : 20;
+      const space = (compact ? p.y + p.h - 12 : doneTop) - (p.y + headH) - 6;
+      const minGap = compact ? 3 : 5;
+      const rowSpace = space - groups.length * labelH - (groups.length - 1) * minGap;
+      const rowH = Math.max(compact ? 18 : 22, Math.min(compact ? 42 : 44, Math.floor(rowSpace / totalRows)));
+      const used = groups.length * labelH + totalRows * rowH;
+      const gap = Math.max(minGap, (space - used) / Math.max(1, groups.length - 1));
       let y = p.y + headH;
       groups.forEach((g, gi) => {
-        labels.push({ label: g.label, y: y + (compact ? 9 : 13), x: p.x + rail + pad, w: p.w - rail - pad * 2 });
+        labels.push({ label: g.label, y: y + (compact ? 8 : 11), x: p.x + rail + pad, w: p.w - rail - pad * 2 });
         y += labelH;
         for (const key of g.keys) { rows.push({ key, x: p.x + rail + pad, y, w: p.w - rail - pad * 2, h: rowH }); y += rowH; }
         if (gi < groups.length - 1) y += gap;
       });
       this._settingsPanel = p;
       this._settingsRail = rail;
-      this._settingsHead = { x: p.x + pad, y: p.y + (compact ? 24 : 38), w: rail - pad * 2 };
+      this._settingsHead = { x: p.x + pad, y: p.y + (compact ? 22 : 38), w: rail - pad * 2 };
       this._settingsDone = compact
         ? { x: p.x + p.w - 152, y: p.y + 16, w: 96, h: doneH }
         : { x: p.x + p.w - pad - 152, y: doneTop, w: 152, h: doneH };
@@ -1030,13 +1074,16 @@ export class Menu {
       vibrate: s && s.vibrate ? '开' : '关',
       music: s && s.music ? '开' : '关',
       sfx: s && s.sfx ? '开' : '关',
+      quality: s ? s.qualityLabel() : '自动',
+      reduceShake: s && s.reduceShake ? '开' : '关',
+      reduceFx: s && s.reduceFx ? '开' : '关',
       colorblind: s && s.colorblind ? '开' : '关',
       text: s ? s.textLabel() : '标准',
       theme: (THEMES[getThemeId()] || {}).name || '深海衬线',
       legal: '查看',
       guide: '查看',
     };
-    const toggle = { vibrate: 1, music: 1, sfx: 1, colorblind: 1 };
+    const toggle = { vibrate: 1, music: 1, sfx: 1, reduceShake: 1, reduceFx: 1, colorblind: 1 };
     for (const g of this._settingsGroups) {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
@@ -1053,6 +1100,7 @@ export class Menu {
       ctx.font = `${this._portrait ? 14 : 13}px ${T.font}`;
       _snapText(ctx, {
         vibrate: '震动反馈', music: '背景音乐', sfx: '音效',
+        quality: '画面质量', reduceShake: '降低震动', reduceFx: '降低特效',
         colorblind: '色盲友好配色', text: '文字大小', theme: '界面主题',
         legal: '隐私政策 / 用户协议', guide: '新手引导 · 重看',
       }[r.key], r.x, r.y + r.h / 2);
@@ -1120,6 +1168,7 @@ export class Menu {
           // 重看新手引导：直接打开图鉴「新手」页；不重置已看状态，避免局内提示再次打扰
           if (r.key === 'guide') { this.showSettings = false; this.showCodex = true; this.codexTab = 4; return null; }
           if (r.key === 'text') s.cycleText();
+          else if (r.key === 'quality') s.cycleQuality();
           else if (r.key === 'theme') cycleTheme();
           else s.toggle(r.key);
           return null;
@@ -3014,6 +3063,8 @@ export class Menu {
       this._shipPrev = { x: p.x + pad, y: footerY, w: 44, h: footerH };
       this._shipNext = { x: p.x + pad + 50, y: footerY, w: 44, h: footerH };
     } else {
+      // 宽横屏（≥720 高）：名单 5 列，给船型卡留 56px 高与 10px 列距
+      const gap = 10, ch = 56;
       const cw = (p.w - pad * 2 - gap * 4) / 5;
       this._shipRosterRects = [];
       for (let i = 0; i < 5; i++) this._shipRosterRects.push({ x: p.x + pad + i * (cw + gap), y: p.y + 104, w: cw, h: ch });

@@ -326,30 +326,43 @@ void main() {
 
 export class SeaGL {
   constructor(canvas) {
-    const gl = canvas.getContext('webgl', {
-      alpha: false,              // 最终 alpha 恒为 1（blendFuncSeparate 强制），不依赖 canvas alpha
-      premultipliedAlpha: false,
-      antialias: false,
-      depth: false,
-      stencil: false,
-      preserveDrawingBuffer: true,
-    });
-    if (!gl) throw new Error('WebGL unavailable');
-    this.gl = gl;
+    // 无 WebGL 设备不抛异常：返回 ok=false 的空壳，由 game 走 2D 海面兜底。
+    // 正常路径完全不变（成功取得上下文后所有调用与原来一致）。
+    this.ok = false;
+    this.gl = null;
     this.canvas = canvas;
+    let gl = null;
+    try {
+      gl = canvas && canvas.getContext ? canvas.getContext('webgl', {
+        alpha: false,              // 最终 alpha 恒为 1（blendFuncSeparate 强制），不依赖 canvas alpha
+        premultipliedAlpha: false,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        preserveDrawingBuffer: true,
+      }) : null;
+    } catch (e) { gl = null; }
+    if (!gl) return;
+    this.gl = gl;
 
     this._quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this._quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 
-    this._prog = this._program(VERT, FRAG);
-    this._u = this._uniforms(this._prog, [
+    try {
+      this._prog = this._program(VERT, FRAG);
+      this._u = this._uniforms(this._prog, [
       'u_cam', 'u_view', 'u_world', 'u_eye', 'u_time', 'u_pass',
       'u_seabed', 'u_water', 'u_waves', 'u_ampSum', 'u_steep', 'u_surge', 'u_gust', 'u_wind', 'u_low',
       'u_sun', 'u_sunColor', 'u_waterColor', 'u_skyTop', 'u_skyHorizon', 'u_fogColor',
       'u_daylight', 'u_rough', 'u_thick', 'u_refract', 'u_fogK', 'u_absorb',
-      'u_foamColor', 'u_biomeColor', 'u_biomeK', 'u_style', 'u_fx', 'u_center', 'u_innerR', 'u_midR', 'u_boat', 'u_boatSpeed', 'u_exposure',
-    ]);
+        'u_foamColor', 'u_biomeColor', 'u_biomeK', 'u_style', 'u_fx', 'u_center', 'u_innerR', 'u_midR', 'u_boat', 'u_boatSpeed', 'u_exposure',
+      ]);
+    } catch (e) {
+      this.gl = null;
+      this._prog = null;
+      return;
+    }
     this._fx = 2;      // 画质档位：2 高 / 1 中 / 0 低
     this._style = 0;   // 0 礁湖 1 冰海 2 渔村 3 墓场 4 裂谷
 
@@ -382,6 +395,7 @@ export class SeaGL {
 
     gl.disable(gl.DEPTH_TEST);
     gl.viewport(0, 0, canvas.width, canvas.height);
+    this.ok = true;
   }
 
   setSeabed(seabed) {
@@ -399,7 +413,7 @@ export class SeaGL {
   // 画质档位（low/mid/high）：决定碎金/气泡等增量细节
   setTier(tier) {
     this._fx = tier === 'low' ? 0 : tier === 'mid' ? 1 : 2;
-    if (tier === 'low') this._low = true;
+    this._low = tier === 'low';
   }
 
   setWaterTile(tile) {
@@ -442,6 +456,7 @@ export class SeaGL {
 
   _uploadOnce() {
     const gl = this.gl;
+    if (!gl) return;
     if (!this._texReady && this._seabed) {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, this._tex);
@@ -458,6 +473,7 @@ export class SeaGL {
 
   _setup(cam, sea, pass, ship) {
     const gl = this.gl;
+    if (!gl) return;
     const o = CONFIG.ocean;
     const u = this._u;
     gl.useProgram(this._prog);
@@ -519,6 +535,7 @@ export class SeaGL {
   // 两趟：海底 → 水面（吸收用 GL alpha 混合，alpha 恒为 1）
   render(cam, sea, ship) {
     const gl = this.gl;
+    if (!this.ok || !gl || !this._prog) return;
     // 画布会在 resize/旋转时重建后备缓冲，视口必须每帧跟回整窗，否则右侧/下侧留黑带
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     this._uploadOnce();

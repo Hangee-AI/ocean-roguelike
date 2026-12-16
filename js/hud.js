@@ -494,7 +494,7 @@ export class Hud {
     this._setBanner(`${playerId ? `P${playerId + 1} ` : ''}进化就绪 · ${names}`, T.hudAccent, 3.4);
   }
 
-  // 进化演出状态：闪白 → 冲击波 → 武器名定格 → 淡出（2.4s）
+  // 进化演出状态：形态名定格 + 淡出（1.8s，点击任意处可立即跳过）
   _startEvolve(e) {
     const T = theme();
     const info = EVO_INFO[e.kind] || { name: '形态质变', color: T.hudAccent };
@@ -511,20 +511,33 @@ export class Hud {
         ph: Math.random() * 6.28,
       });
     }
-    this.evo = { t: 0, dur: 2.4, kind: e.kind, playerId: e.playerId, name: info.name, color: info.color, particles };
+    this.evo = { t: 0, dur: 1.8, kind: e.kind, playerId: e.playerId, name: info.name, color: info.color, particles };
   }
 
-  // 开局海图引入：海域名 + 一句氛围文案，3~5 秒淡入淡出；只读展示，不接管输入。
+  // 开局海图引入：海域名 + 一句氛围文案，≤2.8s 淡入淡出；点击任意处可跳过。
   showIntro(info = {}) {
     if (!info || !info.name) return;
     this.intro = {
       t: 0,
-      dur: Math.max(2.6, Math.min(5, Number(info.dur) || 4.4)),
+      dur: Math.max(1.8, Math.min(2.8, Number(info.dur) || 2.8)),
       name: info.name,
       tag: info.tag || '',
       line: info.line || '',
       color: info.color || 'rgba(232,214,168,0.72)',
     };
+  }
+
+  // 点击跳过当前关键演出（海图引入 / 进化定格 / BOSS 登场）；返回是否确实跳过了演出
+  skipCutscene() {
+    let hit = false;
+    if (this.intro) { this.intro = null; hit = true; }
+    if (this.evo) { this.evo = null; hit = true; }
+    if (this.bossIntro) { this.bossIntro = null; hit = true; }
+    return hit;
+  }
+
+  _shakeScale() {
+    return this.settings && this.settings.reduceShake ? 0 : 1;
   }
 
   // 开局海图引入：只用字体层级与细线做"航海日志"感，不加光晕、不压暗战场中心。
@@ -597,12 +610,12 @@ export class Hud {
     ctx.restore();
   }
 
-  // Boss 演出状态：上涌（3.4s，红调压场）与暴怒（1.7s，短促警示）
+  // Boss 演出状态：上涌（2.4s，红调压场）与暴怒（1.4s，短促警示），点击可跳过
   _startBossIntro(e, mode) {
     const isRage = mode === 'rage';
     this.bossIntro = {
       t: 0,
-      dur: isRage ? 1.7 : 3.4,
+      dur: isRage ? 1.4 : 2.4,
       mode,
       bossType: e.bossType || null,
       name: e.name || (e.bossType === 'nest' ? '沉船母巢' : '深海巨兽'),
@@ -1188,11 +1201,11 @@ export class Hud {
     const alpha = Math.min(fadeIn, fadeOut);
 
     ctx.save();
-    // 暗场：中心留亮，视线锁在进化标题上
+    // 暗场：中心留亮，视线锁在进化标题上（压暗减一档，战斗与预警仍可读）
     const g = ctx.createRadialGradient(cx, cy, 30, cx, cy, Math.max(w, h) * 0.62);
-    g.addColorStop(0, `rgba(4,12,16,${0.52 * alpha})`);
-    g.addColorStop(0.7, `rgba(2,7,11,${0.86 * alpha})`);
-    g.addColorStop(1, `rgba(2,7,11,${0.94 * alpha})`);
+    g.addColorStop(0, `rgba(4,12,16,${0.36 * alpha})`);
+    g.addColorStop(0.7, `rgba(2,7,11,${0.68 * alpha})`);
+    g.addColorStop(1, `rgba(2,7,11,${0.80 * alpha})`);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
 
@@ -1306,11 +1319,11 @@ export class Hud {
     const cx = w / 2, cy = h * 0.4;
 
     ctx.save();
-    // 暗场偏红：危险感来自边缘，中心仍留出战场可读性
+    // 暗场偏红：危险感来自边缘，中心仍留出战场可读性（BOSS 扇形预警必须看得见）
     const g = ctx.createRadialGradient(cx, cy, 40, cx, cy, Math.max(w, h) * 0.66);
-    g.addColorStop(0, `rgba(24,5,3,${(0.26 * alpha).toFixed(3)})`);
-    g.addColorStop(0.62, `rgba(12,3,2,${(0.62 * alpha).toFixed(3)})`);
-    g.addColorStop(1, `rgba(3,2,2,${(0.86 * alpha).toFixed(3)})`);
+    g.addColorStop(0, `rgba(24,5,3,${(0.16 * alpha).toFixed(3)})`);
+    g.addColorStop(0.62, `rgba(12,3,2,${(0.44 * alpha).toFixed(3)})`);
+    g.addColorStop(1, `rgba(3,2,2,${(0.68 * alpha).toFixed(3)})`);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
 
@@ -1393,8 +1406,8 @@ export class Hud {
       _snapText(ctx, epithet, cx, cy - 30);
     }
 
-    // 名称从下方砸入，落定时带一次微震
-    const shake = t < 0.6 ? Math.sin(t * 58) * (1 - t / 0.6) * 3 : 0;
+    // 名称从下方砸入，落定时带一次微震（设置「降低震动」时关闭）
+    const shake = this._shakeScale() > 0 && t < 0.6 ? Math.sin(t * 58) * (1 - t / 0.6) * 3 : 0;
     ctx.globalAlpha = alpha * ease;
     ctx.save();
     ctx.translate(cx + shake, cy + 8 - (1 - ease) * 26);
@@ -1491,7 +1504,7 @@ export class Hud {
         ctx.lineWidth = 3;
         ctx.strokeText(`精英 · ${m.name}`, px, py - 32 - k * 12);
         ctx.fillStyle = m.color;
-        ctx.fillText(`精英 · ${m.name}`, px, py - 32 - k * 12);
+        _snapText(ctx, `精英 · ${m.name}`, px, py - 32 - k * 12);
       }
       ctx.restore();
     }
@@ -2090,6 +2103,23 @@ export class Hud {
     this._renderIntro(ctx, w, h);
     this._renderBossIntro(ctx, w, h, extra);
     this._renderEvolve(ctx, w, h);
+    // 关键演出可跳过：底部一行轻提示，不影响战斗主区域
+    if (this.intro || this.bossIntro || this.evo) {
+      const cue = this.bossIntro && this.bossIntro.mode === 'rage' ? '' : '点 击 任 意 处 跳 过';
+      if (cue) {
+        ctx.save();
+        ctx.globalAlpha = 0.52;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `bold 10px ${T.font}`;
+        ctx.strokeStyle = 'rgba(4,10,14,0.8)';
+        ctx.lineWidth = 3;
+        ctx.strokeText(cue, Math.round(w / 2), Math.round(h - 18));
+        ctx.fillStyle = 'rgba(232,242,238,0.86)';
+        _snapText(ctx, cue, w / 2, h - 18);
+        ctx.restore();
+      }
+    }
   }
 
   // 屏幕空间 UI

@@ -1,0 +1,28 @@
+{
+  "dpr": 2.5,
+  "viewW": 390,
+  "viewH": 844,
+  "canvasW": 975,
+  "canvasH": 2110,
+  "effectiveDpr": 2.5,
+  "glW": 975,
+  "crop": {
+    "x": 10,
+    "y": 70,
+    "w": 370,
+    "h": 115
+  },
+  "tier": "high",
+  "tag": "after",
+  "screenshot": "docs/handoff/p18-e5/matrix/clarity/after-menu-dpr3.jpg",
+  "screenshotSize": [
+    1170,
+    2532
+  ],
+  "textCropSize": [
+    1110,
+    345
+  ],
+  "sharpnessLapVar": 246.52,
+  "textCropStd": 41.97
+}
