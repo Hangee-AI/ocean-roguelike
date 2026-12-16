@@ -588,7 +588,8 @@ def test_flow_and_bounds(browser, base, checker):
       (() => {{
         const g = __game, p = g.players[0];
         const z = g.input.zones || [];
-        const dash = z.find((x) => x.kind === 'dash'), chg = z.find((x) => x.kind === 'charge');
+        // P18-E4：新操作（B）为冲刺+风暴之眼两键（charge 区域改为 skill）；旧操作（A）仍为 dash+charge
+        const dash = z.find((x) => x.kind === 'dash'), chg = z.find((x) => x.kind === 'charge' || x.kind === 'skill');
         const out = {{ dash: !!dash, charge: !!chg }};
         if (dash && chg) {{
           g.input._onStart({{ changedTouches: [{{ identifier: 1, clientX: dash.x, clientY: dash.y }}], touches: [] }});
@@ -605,7 +606,7 @@ def test_flow_and_bounds(browser, base, checker):
         }}
         return out;
       }})();""")
-    checker.ok("操作: 冲刺/蓄力区域存在", combo.get("dash") and combo.get("charge"), str(combo))
+    checker.ok("操作: 冲刺/动作键区域存在", combo.get("dash") and combo.get("charge"), str(combo))
     checker.ok("操作: 边蓄力边冲刺不产生 NaN", combo.get("finite") is True, str(combo))
 
     # 0 血同时被多个伤害源命中：只结算一次

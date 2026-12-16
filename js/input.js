@@ -1,9 +1,10 @@
 // 多指输入（§9.2）：单人全屏一套摇杆；双人左右半屏各一套，cancel 只释放自己的手指
 import { CONFIG } from './config.js';
 import { ACTION } from './actionconfig.js';
+import { AltInput } from './input_alt.js';
 
-// 模拟器会把一次点击派发两次；只合并同一位置的重复事件，窗口压到 90ms，
-// 既能吃掉同帧重复派发，又不会把玩家 100ms 内的第二次快速点击吞掉。
+// 模拟器会把一次点击派发两次。只合并仍未结束的同一次触摸；
+// 不同触点共用位置窗口兜底，触点结束后的新点击不再受 90ms 限制（吸收 B1-3 点击可靠性）。
 const DUP_TAP_MS = 90;
 
 // 三段摇杆曲线：在 [输入比例, 输出推力] 控制点之间做 smoothstep 插值。
@@ -49,12 +50,20 @@ export class Input {
     this.onZoneDown = null;
     this.onZoneMove = null;
     this.onZoneUp = null;
-    this.onDoubleTap = null;
+    this.onDoubleTap = null; // 仅旧操作（A）挂载；新操作（B）不使用双击
     this._zoneTouch = new Map();
     this._tapTrack = new Map();
+    this._activeStarts = new Map();
     this._lastTapAt = 0;
     this._lastTapX = 0;
     this._lastTapY = 0;
+    // 键盘/手柄适配：只映射移动/冲刺/风暴之眼；回调由 Game 绑定
+    this.alt = new AltInput();
+    this.alt.onDash = (id, src) => { this.lastAltSource = src; if (this.onAltDash) this.onAltDash(id, src); };
+    this.alt.onSkill = (id, src) => { this.lastAltSource = src; if (this.onAltSkill) this.onAltSkill(id, src); };
+    this.onAltDash = null;
+    this.onAltSkill = null;
+    this.lastAltSource = 'none';
 
     tt.onTouchStart((e) => this._onStart(e));
     tt.onTouchMove((e) => this._onMove(e));
@@ -69,17 +78,34 @@ export class Input {
   get mag() { return this.channels[0].mag; }
 
   channel(id) {
-    return this.channels[id] || this.channels[0];
+    const touch = this.channels[id] || this.channels[0];
+    if (touch.active) return touch;
+    if (this.alt) {
+      const v = this.alt.channel(id);
+      if (v && v.active) return v;
+    }
+    return touch;
+  }
+
+  // 每帧由 Game 在局内调用；active=false 时清空键盘/手柄状态（暂停/升级/切后台不残留）
+  pollAlt(active = true) {
+    if (!this.alt) return;
+    if (!this.enabled || !active) { this.alt.setEnabled(false); return; }
+    this.alt.setEnabled(true);
+    this.alt.poll();
   }
 
   setMode(mode) {
     this.mode = mode;
     this.reset();
+    if (this.alt) this.alt.setMode(mode);
     if (mode === 'coop') {
       const y = this.screenH - 66;
       const cx = this.screenW / 2;
+      // 窄屏把救援键略向中心收，给各自半屏外侧的冲刺/技能键留出非重叠区
+      const off = Math.min(62, Math.max(44, cx - 116));
       this.actionButtons = [0, 1].map((id) => ({
-        x: cx + (id === 0 ? -62 : 62), y,
+        x: cx + (id === 0 ? -off : off), y,
         r: 29,
         label: '救援',
         enabled: false,
@@ -117,6 +143,8 @@ export class Input {
     this._actionTouch = [null, null];
     this._zoneTouch.clear();
     this._tapTrack.clear();
+    this._activeStarts.clear();
+    if (this.alt) { this.alt.clear(); this.alt.setEnabled(this.enabled); }
     this._lastTapAt = 0;
   }
 
@@ -131,14 +159,18 @@ export class Input {
   }
 
   _onStart(e) {
-    const t0 = e.changedTouches[0];
+    const touches = e.changedTouches;
+    const t0 = touches && touches[0];
     if (!t0) return;
-    // 当前模拟器会把一次点击派发两次；同位置短窗去重，防止模式切换两次/双指通道串号
     const now = Date.now();
-    const sig = `${Math.round(t0.clientX)},${Math.round(t0.clientY)}`;
-    if (this._lastStartSig === sig && now - this._lastStartAt < DUP_TAP_MS) return;
-    this._lastStartSig = sig;
-    this._lastStartAt = now;
+    const id0 = t0.identifier == null ? 0 : t0.identifier;
+    const sig0 = `${Math.round(t0.clientX)},${Math.round(t0.clientY)}`;
+    // 只合并“上一次按下尚未结束”的重复 start；end/cancel 会删除记录，
+    // 因此玩家快速抬起再点同一按钮，不会在 90ms 窗口内被误吞（B1-3）。
+    for (const active of this._activeStarts.values()) {
+      if (active.sig === sig0 && now - active.at < DUP_TAP_MS) return;
+    }
+    this._activeStarts.set(id0, { sig: sig0, at: now });
     // 菜单/升级/结算等非局内态：只有第一根手指参与 UI 判定，
     // 双指同帧按下时不会把一次点击派发成两个面板动作。
     if (!this.enabled) {
@@ -191,7 +223,11 @@ export class Input {
     const curve = c.curve || 1;
     for (const t of e.changedTouches) {
       // 操作轴按钮：长按拖动用于蓄力瞄准，不进入摇杆
-      const zone = this._zoneTouch.get(t.identifier);
+      let zone = this._zoneTouch.get(t.identifier);
+      // 浏览器预览的 pointermove 会把 identifier 重置成 1；单触点时按当前唯一热区兜底
+      if (!zone && !this._zoneTouch.has(t.identifier) && this._zoneTouch.size === 1) {
+        zone = this._zoneTouch.values().next().value;
+      }
       if (zone) {
         if (this.onZoneMove) this.onZoneMove(zone, t.clientX, t.clientY, t.identifier);
         continue;
@@ -200,7 +236,11 @@ export class Input {
       if (tr && Math.hypot(t.clientX - tr.x, t.clientY - tr.y) > ACTION.dash.tapMaxMove) {
         tr.moved = true;
       }
-      const ch = this.channels.find((q) => q.touchId === t.identifier);
+      let ch = this.channels.find((q) => q.touchId === t.identifier);
+      if (!ch) {
+        const act = this.channels.filter((q) => q.active);
+        if (act.length === 1) ch = act[0];
+      }
       if (!ch) continue;
       const dx = t.clientX - ch.originX;
       const dy = t.clientY - ch.originY;
@@ -224,6 +264,34 @@ export class Input {
 
   _onEnd(e) {
     for (const t of e.changedTouches) {
+      if (t.identifier == null) {
+        // 浏览器预览的 pointerup 不带 identifier：按“结束当前触点”收尾（真机事件恒带 identifier）。
+        // 依次释放热区/动作键/摇杆，并让双击判定仍可读到唯一的短点记录。
+        if (this.onZoneUp) {
+          for (const [id, zone] of this._zoneTouch) this.onZoneUp(zone, t.clientX, t.clientY, id);
+        }
+        this._zoneTouch.clear();
+        for (const tr of this._tapTrack.values()) {
+          const dur = Date.now() - tr.at;
+          if (this.onDoubleTap && !tr.moved && dur <= ACTION.dash.tapMaxMs) this._tapEnd(t.clientX, t.clientY);
+          else this._lastTapAt = 0;
+        }
+        this._tapTrack.clear();
+        for (let i = 0; i < 2; i++) {
+          if (this._actionTouch[i] != null) { this._actionTouch[i] = null; this.actionHeld[i] = false; }
+        }
+        for (const ch of this.channels) this._releaseChannel(ch);
+        this._activeStarts.clear();
+        continue;
+      }
+      const touchId = t.identifier;
+      this._activeStarts.delete(touchId);
+      // 模拟器重复 start 可能复用同一位置却给不同 identifier：按落点清理，
+      // 避免已结束触摸的短窗兜底误拦之后的新点击。
+      const sig = `${Math.round(t.clientX)},${Math.round(t.clientY)}`;
+      for (const [id, active] of this._activeStarts) {
+        if (active.sig === sig) this._activeStarts.delete(id);
+      }
       const zone = this._zoneTouch.get(t.identifier);
       if (zone) {
         this._zoneTouch.delete(t.identifier);
@@ -233,7 +301,7 @@ export class Input {
         if (tr) {
           this._tapTrack.delete(t.identifier);
           const dur = Date.now() - tr.at;
-          if (!tr.moved && dur <= ACTION.dash.tapMaxMs) this._tapEnd(t.clientX, t.clientY);
+          if (this.onDoubleTap && !tr.moved && dur <= ACTION.dash.tapMaxMs) this._tapEnd(t.clientX, t.clientY);
           else this._lastTapAt = 0;
         }
       }

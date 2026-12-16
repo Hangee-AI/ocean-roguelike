@@ -8,27 +8,78 @@ import { ACTION } from './actionconfig.js';
 const TWO_PI = Math.PI * 2;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
-// 屏幕按钮几何：单人右下角一组；双人堆在各自大招上方，避开中央救援键。
-export function actionButtons(w, h, playerId = 0, count = 1) {
+// 屏幕按钮几何（P18-E4）：绘制、热区与 HUD 共用同一份坐标，保证点得到、画得准、三视口不重叠。
+//   legacy      = 旧操作 A：冲刺 + 蓄力 + 大招（HUD 左下）3 键
+//   streamlined = 新操作 B：冲刺 + 风暴之眼（右下并排）2 键；蓄力炮自动充能
+export function controlLayout(w, h, playerId = 0, count = 1, scheme = 'streamlined') {
+  const legacy = scheme === 'legacy';
   if (count > 1) {
     const sx = w / 2 + (playerId === 0 ? -150 : 150);
-    const sy = h - 64;
+    if (legacy) {
+      if (w < 520) {
+        // 旧操作在窄屏双人时原先会出屏；按半屏外侧竖排兼容（仍保留 3 键 + 双击）
+        const x = playerId === 0 ? 44 : w - 44;
+        return {
+          dash: { x, y: h - 178, r: 20 },
+          charge: { x, y: h - 118, r: 21 },
+          skill: { x, y: h - 54, r: 24 },
+        };
+      }
+      const sy = h - 64;
+      return {
+        dash: { x: sx - 34, y: sy - 70, r: 22 },
+        charge: { x: sx + 34, y: sy - 70, r: 26 },
+        skill: { x: sx, y: h - 64, r: 31 },
+      };
+    }
+    // B：窄屏把每人的冲刺/技能竖排到各自半屏外侧，给中央救援键让位
+    if (w < 520) {
+      const x = playerId === 0 ? 44 : w - 44;
+      return {
+        dash: { x, y: h - 136, r: 22 },
+        charge: null,
+        skill: { x, y: h - 62, r: 26 },
+      };
+    }
     return {
-      dash: { x: sx - 34, y: sy - 64, r: 22 },
-      charge: { x: sx + 34, y: sy - 64, r: 26 },
+      dash: { x: sx - 34, y: h - 136, r: 22 },
+      charge: null,
+      skill: { x: sx, y: h - 64, r: 28 },
     };
   }
-  // 横屏：蓄力固定右下安全区（12px 边距），冲刺并排在其左侧；竖屏保留原分层。
+  if (legacy) {
+    // 旧操作几何保持与 A 方案基线一致（对照用）
+    if (w >= 520) {
+      return {
+        dash: { x: w - 104, y: h - 48, r: 24 },
+        charge: { x: w - 40, y: h - 52, r: 28 },
+        skill: { x: 84, y: h - 78, r: 31 },
+      };
+    }
+    return {
+      dash: { x: w - 152, y: h - 52, r: 24 },
+      charge: { x: w - 72, y: h - 156, r: 28 },
+      skill: { x: 84, y: h - 78, r: 31 },
+    };
+  }
+  // B：助攻右拇指双键（冲刺在左、风暴之眼在右），左手只负责摇杆
   if (w >= 520) {
     return {
-      dash: { x: w - 104, y: h - 48, r: 24 },
-      charge: { x: w - 40, y: h - 52, r: 28 },
+      dash: { x: w - 126, y: h - 50, r: 24 },
+      charge: null,
+      skill: { x: w - 52, y: h - 52, r: 28 },
     };
   }
   return {
     dash: { x: w - 152, y: h - 52, r: 24 },
-    charge: { x: w - 72, y: h - 156, r: 28 },
+    charge: null,
+    skill: { x: w - 64, y: h - 70, r: 28 },
   };
+}
+
+// 兼容旧调用点：仅取动作键（不含 HUD 技能键）
+export function actionButtons(w, h, playerId = 0, count = 1, scheme = 'streamlined') {
+  return controlLayout(w, h, playerId, count, scheme);
 }
 
 // 线段与圆相交：弹速很快，必须按上一帧到本帧的扫掠判定，避免穿模。
@@ -43,8 +94,10 @@ function segCircle(x0, y0, x1, y1, cx, cy, r) {
 }
 
 export class Actions {
-  constructor(ship) {
+  constructor(ship, scheme = 'streamlined') {
     this.ship = ship;
+    this.scheme = scheme === 'legacy' ? 'legacy' : 'streamlined';
+    this.legacy = this.scheme === 'legacy';
     this.dashCd = 0;
     this.dashDeny = 0;
     this.dashWakeAcc = 0;
@@ -53,6 +106,9 @@ export class Actions {
     this.chargeCd = 0;
     this.chargeDeny = 0;
     this.fullNoted = false;
+    // B 方案自动充能：0→1 自动蓄满，满格沿船头（转向即瞄准）自动发射穿甲炮
+    this.autoCharge = 0;
+    this.autoCd = 0;
     this.aimAngle = ship.angle;
     this.aimManual = false;
     this.originX = 0;
@@ -60,11 +116,13 @@ export class Actions {
     this.touchId = null;
     this.shots = [];
     this.time = 0;
+    this.stats = { dash: 0, chargeShots: 0, chargeHits: 0, chargeKills: 0 };
   }
 
   // 蓄力期间走位受限：主循环把该倍率乘进 Ship.update 的 speedMul。
+  // B 方案自动充能不再拖慢船速（去掉“按住蓄力就减速”的隐性操作成本）。
   speedMul() {
-    return this.charging ? ACTION.charge.moveMul : 1;
+    return this.legacy && this.charging ? ACTION.charge.moveMul : 1;
   }
 
   alive(player) {
@@ -88,6 +146,7 @@ export class Actions {
     s.dashAngle = a;
     s.invincible = Math.max(s.invincible || 0, ACTION.dash.invincible);
     this.dashWakeAcc = 0;
+    this.stats.dash++;
     if (game) {
       if (game.vfx) {
         game.vfx.splash(s.x, s.y, 0.75, a);
@@ -131,18 +190,10 @@ export class Actions {
     this.aimManual = true;
   }
 
-  releaseCharge(game, player, touchId = null) {
-    if (!this.charging) return false;
-    if (touchId !== null && this.touchId !== null && touchId !== this.touchId) return false;
-    const k = clamp01(this.chargeT / ACTION.charge.holdFull);
-    const minOk = this.chargeT >= ACTION.charge.minHold;
-    this.charging = false;
-    this.chargeT = 0;
-    this.touchId = null;
-    if (!minOk || !this.alive(player)) return false;
-    this.chargeCd = ACTION.charge.cooldown;
+  // 发射一发穿甲炮（旧方案松开触发 / 新方案自动蓄满触发共用）
+  _fireCharge(game, player, angle, k) {
     const s = this.ship;
-    const a = this.aimManual ? this.aimAngle : s.angle;
+    const a = angle;
     const dmg = ACTION.charge.damageMin + (ACTION.charge.damageMax - ACTION.charge.damageMin) * k;
     const bx = s.x + Math.cos(a) * 26;
     const by = s.y + Math.sin(a) * 26;
@@ -157,6 +208,7 @@ export class Actions {
       hitSet: new Set(),
       bossHit: false,
     });
+    this.stats.chargeShots++;
     if (game) {
       if (game.vfx) {
         game.vfx.fire(s.x, s.y, a, { evo: k >= 0.995 });
@@ -175,6 +227,20 @@ export class Actions {
     return true;
   }
 
+  releaseCharge(game, player, touchId = null) {
+    if (!this.charging) return false;
+    if (touchId !== null && this.touchId !== null && touchId !== this.touchId) return false;
+    const k = clamp01(this.chargeT / ACTION.charge.holdFull);
+    const minOk = this.chargeT >= ACTION.charge.minHold;
+    this.charging = false;
+    this.chargeT = 0;
+    this.touchId = null;
+    if (!minOk || !this.alive(player)) return false;
+    this.chargeCd = ACTION.charge.cooldown;
+    const a = this.aimManual ? this.aimAngle : this.ship.angle;
+    return this._fireCharge(game, player, a, k);
+  }
+
   cancelCharge() {
     this.charging = false;
     this.chargeT = 0;
@@ -185,6 +251,8 @@ export class Actions {
   // 沉船/结束：清掉一切进行中的操作，避免下一帧还按着蓄力
   cancelAll() {
     this.cancelCharge();
+    this.autoCharge = 0;
+    this.autoCd = 0;
     this.dashCd = 0;
     this.dashDeny = 0;
     this.chargeCd = 0;
@@ -202,6 +270,20 @@ export class Actions {
     if (!this.alive(player)) {
       this.cancelAll();
       return;
+    }
+
+    // B 方案：穿甲炮自动充能，满格沿船头方向发射（转向扫射：走位即瞄准，不加自动瞄准）
+    if (!this.legacy) {
+      if (this.autoCd > 0) {
+        this.autoCd = Math.max(0, this.autoCd - dt);
+      } else if (this.autoCharge < 1) {
+        this.autoCharge = Math.min(1, this.autoCharge + dt / ACTION.charge.autoFullTime);
+      }
+      if (this.autoCharge >= 1) {
+        this.autoCharge = 0;
+        this.autoCd = ACTION.charge.cooldown;
+        this._fireCharge(game, player, this.ship.angle, 1);
+      }
     }
 
     // 冲刺中：船尾持续甩浪花（Ship.update 负责实际位移与碰撞）
@@ -273,8 +355,10 @@ export class Actions {
           f.hitFlash = 1;
           f.scared = Math.max(f.scared || 0, 0.9);
           b.hits++;
+          this.stats.chargeHits++;
           if (f.hp <= 0 && !f.dead) {
             f.dead = true;
+            this.stats.chargeKills++;
             game.events.push({
               type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score, kind: f.kind,
               playerId: player.id, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1,
@@ -335,6 +419,32 @@ export class Actions {
       ctx.restore();
     }
 
+    // B 方案：船周自动充能环（填充进度 = 穿甲炮充能；满格即沿船头自动发射）
+    if (!this.legacy && s.hp > 0) {
+      const sx = s.x - cam.x, sy = s.y - cam.y;
+      const k = clamp01(this.autoCharge);
+      const cooling = this.autoCd > 0;
+      if (k > 0.015 || cooling) {
+        const r = 30;
+        ctx.save();
+        ctx.lineCap = 'round';
+        // 深底衬：亮水上也读得出充能进度
+        ctx.globalAlpha = 0.32;
+        ctx.strokeStyle = 'rgba(4,20,17,0.85)';
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, -Math.PI / 2, -Math.PI / 2 + TWO_PI * (cooling ? 0 : k));
+        ctx.stroke();
+        ctx.globalAlpha = cooling ? 0.22 : 0.38 + 0.42 * k;
+        ctx.strokeStyle = k >= 0.995 ? ACTION.ui.fullColor : ACTION.ui.chargeColor;
+        ctx.lineWidth = 1.6 + 0.9 * k;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, -Math.PI / 2, -Math.PI / 2 + TWO_PI * (cooling ? 0 : k));
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     if (s.dashT > 0) {
       const sx = s.x - cam.x, sy = s.y - cam.y;
       const a = s.dashAngle;
@@ -390,16 +500,17 @@ export class Actions {
     }
   }
 
-  // 屏幕层：两个操作键（右下，安全区内；由 game 在主画布 UI 段调用）
+  // 屏幕层：动作键（由 game 在主画布 UI 段调用）；B 方案只画冲刺，技能键由 HUD 同布局绘制
   renderUI(ctx, w, h, player, count = 1) {
-    const b = actionButtons(w, h, player.id, count);
+    const b = controlLayout(w, h, player.id, count, this.scheme);
     const dead = !!player.wreck || !player.ship || player.ship.hp <= 0;
     const time = this.time;
-    this._renderDashButton(ctx, b.dash, dead, time);
-    this._renderChargeButton(ctx, b.charge, dead, time);
+    const tint = count > 1 && player.id === 1 ? '#8ee8e0' : ACTION.ui.dashColor;
+    this._renderDashButton(ctx, b.dash, dead, time, tint);
+    if (this.legacy && b.charge) this._renderChargeButton(ctx, b.charge, dead, time);
   }
 
-  _renderDashButton(ctx, b, dead, time) {
+  _renderDashButton(ctx, b, dead, time, tint = ACTION.ui.dashColor) {
     const cd = this.dashCd;
     const ready = !dead && cd <= 0.001;
     const k = 1 - clamp01(cd / ACTION.dash.cooldown);
@@ -407,7 +518,7 @@ export class Actions {
     ctx.save();
     if (ready) {
       ctx.globalAlpha = 0.12 + pulse * 0.10;
-      ctx.fillStyle = ACTION.ui.dashColor;
+      ctx.fillStyle = tint;
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r + 7 + pulse * 2, 0, TWO_PI);
       ctx.fill();
@@ -431,7 +542,7 @@ export class Actions {
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r - 2.5, 0, TWO_PI);
     ctx.stroke();
-    ctx.strokeStyle = dead ? 'rgba(120,170,180,0.22)' : ready ? ACTION.ui.dashColor : 'rgba(127,216,208,0.7)';
+    ctx.strokeStyle = dead ? 'rgba(120,170,180,0.22)' : ready ? tint : 'rgba(127,216,208,0.7)';
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r - 2.5, -Math.PI / 2, -Math.PI / 2 + TWO_PI * k);
     ctx.stroke();
@@ -439,7 +550,7 @@ export class Actions {
     // 图标：双箭头
     ctx.save();
     ctx.globalAlpha = dead ? 0.28 : ready ? 1 : 0.5;
-    ctx.strokeStyle = dead ? '#7a8a8e' : ready ? ACTION.ui.dashColor : '#9fc8ce';
+    ctx.strokeStyle = dead ? '#7a8a8e' : ready ? tint : '#9fc8ce';
     ctx.lineWidth = 2.2;
     ctx.lineCap = 'round';
     for (let i = 0; i < 2; i++) {
@@ -470,7 +581,8 @@ export class Actions {
       }
       ctx.fillStyle = 'rgba(170,205,212,0.72)';
       ctx.font = '8px sans-serif';
-      ctx.fillText('双击/点按', b.x, b.y + b.r + 11);
+      // 新操作（B）明确为点按；不再提示双击（旧操作仅作 A/B 对照保留双击兼容）
+      ctx.fillText(this.legacy ? '点按/双击' : '点按', b.x, b.y + b.r + 11);
     }
     ctx.restore();
   }

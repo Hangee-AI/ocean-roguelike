@@ -2716,9 +2716,11 @@ export class Menu {
     const lines = [
       ['移动', '按住屏幕任意位置拖动 = 虚拟摇杆'],
       ['开火', '舷侧火炮自动齐射，无需操作'],
+      ['冲刺', '右下「冲刺」键：短促位移 + 0.28 秒免伤'],
+      ['穿甲', '穿甲炮自动充能，蓄满沿船头发射（破铁甲/力竭 BOSS）'],
       ['升级', '击杀积累经验，升级时三选一强化构筑'],
       ['进化', '武器 Lv2 + 被动 Lv1 = 形态质变；舷炮 Lv3 + 风帆 Lv1'],
-      ['大招', '右下「风暴之眼」：清场 + 短暂无敌，冷却 30 秒'],
+      ['大招', '右下「风暴之眼」：清场 + 1.2 秒无敌，冷却 30 秒'],
       ['联机', '主菜单「联机大厅」：快速匹配 / 建房 / 6 位房号加入'],
       ['撤离', '2:50 撤离倒计时 10 秒，撑住即撤离成功'],
       ['BOSS', '2:50 深海巨兽上涌；横扫扇区预警，力竭时贴身斩杀'],
@@ -3014,6 +3016,8 @@ export class Menu {
       this._shipPrev = { x: p.x + pad, y: footerY, w: 44, h: footerH };
       this._shipNext = { x: p.x + pad + 50, y: footerY, w: 44, h: footerH };
     } else {
+      // 1280×720 冷启动崩溃修复：该分支此前漏定义 gap/ch（与 B1-1 r2 da9f930 同修）
+      const gap = 8, ch = 56;
       const cw = (p.w - pad * 2 - gap * 4) / 5;
       this._shipRosterRects = [];
       for (let i = 0; i < 5; i++) this._shipRosterRects.push({ x: p.x + pad + i * (cw + gap), y: p.y + 104, w: cw, h: ch });

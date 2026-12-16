@@ -22,7 +22,7 @@ const PALETTE_CB = {
 
 export class Settings {
   constructor() {
-    this.data = { vibrate: true, colorblind: false, textScale: 1, music: true, sfx: true };
+    this.data = { vibrate: true, colorblind: false, textScale: 1, music: true, sfx: true, controlScheme: 'streamlined' };
     this._subs = [];
     try {
       const s = readStored(SKEY, LEGACY_SKEY);
@@ -30,6 +30,18 @@ export class Settings {
       if (obj && typeof obj === 'object') Object.assign(this.data, obj);
     } catch (e) { /* 存储不可用则用默认值 */ }
     if (!TEXT_SIZES.some((t) => t.v === this.data.textScale)) this.data.textScale = 1;
+    if (this.data.controlScheme !== 'legacy' && this.data.controlScheme !== 'streamlined') {
+      this.data.controlScheme = 'streamlined';
+    }
+    // 预览/验收 A/B 对照：?controls=legacy 强制旧操作（A），?controls=streamlined 强制新操作（B）。
+    // 仅本次会话生效，不写回存档，避免验收脚本污染玩家设置。
+    try {
+      if (typeof location !== 'undefined' && location.search) {
+        const q = new URLSearchParams(location.search).get('controls');
+        if (q === 'legacy' || q === 'a' || q === 'A') this.data.controlScheme = 'legacy';
+        else if (q === 'streamlined' || q === 'new' || q === 'b' || q === 'B') this.data.controlScheme = 'streamlined';
+      }
+    } catch (e) { /* 无 location 环境：沿用默认 */ }
   }
 
   get vibrate() { return !!this.data.vibrate; }
@@ -37,6 +49,8 @@ export class Settings {
   get textScale() { return this.data.textScale || 1; }
   get music() { return !!this.data.music; }
   get sfx() { return !!this.data.sfx; }
+  get controlScheme() { return this.data.controlScheme === 'legacy' ? 'legacy' : 'streamlined'; }
+  get legacyControls() { return this.controlScheme === 'legacy'; }
 
   // 设置变更订阅：Game 用来即时应用音乐/音效开关
   subscribe(fn) {

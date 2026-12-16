@@ -24,7 +24,7 @@ const TEXTS = {
     color: '#ffd98e', long: true,
   },
   dash: {
-    text: '第一次冲刺/蓄力 · 冲刺 0.28 秒免伤；蓄力松开放穿甲炮；大招贴身清场 + 1.2 秒无敌',
+    text: '第一次冲刺/穿甲 · 冲刺键 0.28 秒免伤；穿甲炮蓄满沿船头发射；大招贴身清场 + 1.2 秒无敌',
     color: '#9fe8ff', long: true,
   },
   event: {
