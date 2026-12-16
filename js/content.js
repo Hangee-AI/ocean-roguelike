@@ -34,6 +34,8 @@ export const FISH_BEHAVIOR = {
     chaseMul: 1.18,
   },
   // 精英词缀的"行为"部分（数值词缀仍在 config.fish.affixes）
+  // 6 种词缀各有独立动作/预警与反制，不做纯换色换数值：
+  //   迅捷/硬壳/分裂（旧 3 种）+ 毒棘（毒环贴身）/雷躯（蓄电放电）/唤潮（蓄召小鱼）
   elite: {
     swiftDashMul: 1.25,   // 迅捷：冲得更快、休息更短
     swiftRestMul: 0.62,
@@ -41,6 +43,21 @@ export const FISH_BEHAVIOR = {
     shellBraceCd: 4.2,
     splitAtHp: 0.5,       // 分裂：半血先裂一次，死亡再裂一次
     splitChildren: 2,
+    venomRadius: 92,      // 毒棘：贴身毒环半径（圈内才挂毒，离开即安全）
+    venomCd: 1.8,
+    venomTime: 2.4,
+    venomDps: 1.8,
+    staticRadius: 105,    // 雷躯：蓄电 1.05s 后放电，黄圈内命中
+    staticCharge: 1.05,
+    staticCd: 4.2,
+    staticRange: 210,     // 进入这个距离才会起手蓄电
+    staticDamage: 4,
+    staticShock: 0.8,
+    tideSummonCharge: 0.95, // 唤潮：蓄召 0.95s 后吐 2 条小鱼
+    tideSummonCd: 6.5,
+    tideSummonCount: 2,
+    tideSummonRange: 520,
+    tideSummonMax: 4,
   },
 };
 
@@ -364,13 +381,24 @@ export const BIOME_BOSSES = {
     epithet: '环礁的活体',
     // 动机：整片环礁是它的身体，它要把最后一个缺口也封死在身后。
     cue: '整片环礁活了过来 · 它要把最后一个缺口封死',
-    hint: '珊瑚礁柱升起封路 · 扇形礁刺',
+    hint: '珊瑚礁柱封路 · 扇形/对向/三向礁刺，力竭贴核心',
     color: '#ff9a9a', accent: '#ffd0a0',
     hp: 240, cycles: 3, enrageCycles: 2,
-    riseTime: 1.25, telegraph: 0.95, enrageTelegraph: 0.62, strike: 0.32, recover: 1.9,
+    riseTime: 2.0, telegraph: 1.1, enrageTelegraph: 1.0, strike: 0.32, recover: 1.9,
     damage: 7, turnSpeed: 1.5,
-    sector: { radius: 330, inner: 70, arc: 1.12 },
+    // 三种几何可区分的礁刺：扇形（单面）、对向（直角安全区）、三向（两道缝）
+    sector: { radius: 260, inner: 64, arc: 0.92 },
+    cross: { radius: 260, inner: 64, arc: 0.58, count: 2 },
+    triple: { radius: 260, inner: 64, arc: 0.48, count: 3 },
+    patternSeq: ['sector', 'cross', 'sector'],
+    tideMove: 'triple',
     pillars: { perCycle: 2, max: 6, radius: 30, ring: [170, 260] },
+    moves: {
+      sector: { name: '扇形礁刺', tip: '见红扇区就沿径向退出，或贴近礁母躲进内圈' },
+      cross: { name: '对向礁刺', tip: '两道扇区对向扫，站到侧面直角方向' },
+      triple: { name: '三向礁刺', tip: '三向扇区留两道缝，别贴着礁母绕圈' },
+    },
+    tide: { name: '狂潮相位', line: '狂潮相位 · 三向礁刺轮转，站到扇区缝隙里' },
     exhaustedDps: 68, exhaustedRadius: 270,
     recoverLine: '礁壳松开一道缝 · 核心就在缝里',
     enrageLine: '珊瑚柱一根根立起 · 它要把退路全封死',
@@ -383,13 +411,23 @@ export const BIOME_BOSSES = {
     epithet: '浮冰下的旧神',
     // 动机：它守着最后一块不化的冰，冰下压着没走出去的船队。
     cue: '它守着最后一块不化的冰 · 冰下的船队还没走',
-    hint: '浮冰作掩体 · 直线破冰冲锋，撞冰僵直',
+    hint: '浮冰作掩体 · 直线破冰冲锋 / 冰棱坠落，撞冰僵直',
     color: '#b8ecff', accent: '#eafcff',
     hp: 250, cycles: 3, enrageCycles: 2,
-    riseTime: 1.25, telegraph: 0.9, enrageTelegraph: 0.6, strike: 0.55, recover: 2.0,
+    riseTime: 2.0, telegraph: 1.05, enrageTelegraph: 1.0, strike: 0.75, recover: 2.0,
     damage: 8, turnSpeed: 2.0,
     charge: { length: 560, width: 96, speed: 760, stunRecover: 1.1 },
+    iceFalls: { n: 4, radius: 80, spread: 150, warning: 1.05, damage: 7 },
+    glacierFalls: { n: 3, radius: 76, warning: 1.05, spacing: 0.4 },
+    patternSeq: ['charge', 'iceFalls', 'charge'],
+    tideMove: 'glacierSurge',
     floes: { n: 3, radius: [26, 38], ring: [180, 260] },
+    moves: {
+      charge: { name: '破冰直线冲锋', tip: '看到冰蓝直线立刻横切，或把巨鲸引去撞浮冰' },
+      iceFalls: { name: '冰棱坠落', tip: '冰圈先显形，离开落点圈再贴近输出' },
+      glacierSurge: { name: '冰川奔涌', tip: '先横切冲锋线，再绕开沿路碎冰圈' },
+    },
+    tide: { name: '狂潮相位', line: '狂潮相位 · 冲锋沿路碎冰，先横切再绕开落点' },
     exhaustedDps: 68, exhaustedRadius: 270,
     recoverLine: '它撞碎了冰，也撞空了自己 · 趁现在贴近',
     enrageLine: '海峡又冻上一层 · 它把最后一块厚冰也撞开了',
@@ -402,13 +440,23 @@ export const BIOME_BOSSES = {
     epithet: '灰烬里的哭腔',
     // 登场先交代"她为什么在这"：村里烧死的人没地方去，她回来点第二次火。
     cue: '烧死的人留在灰里 · 她回来点第二次火',
-    hint: '她把渔屋一间间点着 · 火圈往甲板上落',
+    hint: '火圈落点 / 火墙推进，借渔屋换补给',
     color: '#ff9a5c', accent: '#ffe0a0',
     hp: 235, cycles: 3, enrageCycles: 2,
-    riseTime: 1.2, telegraph: 1.0, enrageTelegraph: 0.66, strike: 0.4, recover: 1.9,
+    riseTime: 2.0, telegraph: 1.1, enrageTelegraph: 1.0, strike: 0.4, recover: 1.9,
     damage: 6, turnSpeed: 1.6,
-    fire: { circles: 3, radius: 100, spread: 120, patchTime: 4.5, patchDps: 2.2, igniteHut: 260 },
+    fire: { circles: 3, radius: 90, spread: 120, patchTime: 4.5, patchDps: 2.2, igniteHut: 260 },
+    wall: { width: 78, length: 500, patchRadius: 66, patchTime: 3.2, damage: 6 },
+    pyreCross: { width: 60, length: 300, patchRadius: 62, patchTime: 3.0, damage: 6 },
+    patternSeq: ['fire', 'fireWall', 'fire'],
+    tideMove: 'pyreCross',
     exhaustedDps: 68, exhaustedRadius: 270,
+    moves: {
+      fire: { name: '火圈落点', tip: '火圈先落地再燃烧，移出圈外再贴近' },
+      fireWall: { name: '火墙推进', tip: '火墙是一条直线，横向走出墙宽再回位' },
+      pyreCross: { name: '十字火墙', tip: '两道火墙交叉成十字，退到斜角安全象限' },
+    },
+    tide: { name: '狂潮相位', line: '狂潮相位 · 十字火墙封路，退到墙外象限' },
     // 火阶段台词与渔村绑定：力竭、暴怒、收束都不离开这片浅滩
     recoverLine: '她烧空了 · 火圈暗下去，贴到跟前打',
     enrageLine: '渔村第二次烧起来 · 她在火里催得更急',
@@ -421,15 +469,25 @@ export const BIOME_BOSSES = {
     epithet: '万船的缝合者',
     // 动机：它把沉船缝成一具身体，不让任何一艘船再离开这片浑水。
     cue: '它把沉船缝成一具身体 · 不让任何一艘船离开',
-    hint: '残骸挡弹 · 三线舷炮，躲到残骸背后',
+    hint: '残骸挡弹 · 三线舷炮 / 铁锚落区，躲到残骸背后',
     color: '#c8b090', accent: '#ffe3a2',
     hp: 260, cycles: 3, enrageCycles: 2,
-    riseTime: 1.3, telegraph: 1.0, enrageTelegraph: 0.66, strike: 0.45, recover: 1.95,
+    riseTime: 2.0, telegraph: 1.1, enrageTelegraph: 1.0, strike: 0.45, recover: 1.95,
     damage: 7, turnSpeed: 1.2,
-    volley: { rays: 3, spread: 0.36, length: 560, width: 52, blockers: true },
+    volley: { rays: 3, spread: 0.55, length: 560, width: 36, blockers: true },
+    tideVolley: { rays: 5, spread: 0.52, length: 560, width: 30, blockers: true },
+    anchorFalls: { n: 3, radius: 80, spread: 130, warning: 1.05, damage: 7 },
+    patternSeq: ['volley', 'anchor', 'volley'],
+    tideMove: 'broadside',
     // 暴怒：把最近的残骸拖离原位——旧掩体挪位，炮线重新洗牌
     wrecks: { n: 2, swing: 0.42, push: 1.12, tween: 1.1, splash: 90, shake: 9 },
     exhaustedDps: 68, exhaustedRadius: 270,
+    moves: {
+      volley: { name: '三线舷炮', tip: '三条炮线有射缝，躲到残骸背后可挡弹' },
+      anchor: { name: '铁锚落区', tip: '锚影先落圈，移出圈外；残骸不挡锚' },
+      broadside: { name: '五线齐射', tip: '五条炮线同显，借残骸挡弹或穿扇间射缝' },
+    },
+    tide: { name: '狂潮相位', line: '狂潮相位 · 五线舷炮与锚落，借残骸或找射缝' },
     recoverLine: '铁链松了半圈 · 残骸背后是它的空档',
     enrageLine: '铁链绞紧 · 残骸被拖离原位，炮线换了方向',
     killLine: '缝合散开 · 墓场这一回真的沉了底',
@@ -441,23 +499,50 @@ export const BIOME_BOSSES = {
     epithet: '沟底的咽喉',
     // 动机：沟底饿得太久，吸力就是它的呼吸。
     cue: '沟底饿了太久 · 吸力就是它的呼吸',
-    hint: '持续吸力拖船 · 落石与环形冲击',
+    hint: '持续吸力拖船 · 环形冲击 / 沟底吐石',
     color: '#8fb8ff', accent: '#d8e8ff',
     hp: 245, cycles: 3, enrageCycles: 2,
-    riseTime: 1.25, telegraph: 0.95, enrageTelegraph: 0.62, strike: 0.4, recover: 1.9,
+    riseTime: 2.0, telegraph: 1.1, enrageTelegraph: 1.0, strike: 0.4, recover: 1.9,
     damage: 7, turnSpeed: 1.0,
-    pull: { radius: 520, force: 150, telegraphMul: 1.8 },
-    ring: { inner: 64, outer: 380 },
-    falls: { n: 2, radius: 92, warning: 1.05 },
+    pull: { radius: 520, force: 120, telegraphMul: 1.5 },
+    ring: { inner: 72, outer: 280 },
+    falls: { n: 3, radius: 80, warning: 1.1, damage: 7 },
+    tideFalls: { n: 4, radius: 82, warning: 1.05, damage: 7 },
+    patternSeq: ['ring', 'voidFalls', 'ring'],
+    tideMove: 'maelstrom',
     // 暴怒：沟缘塌下两块岩体，掩体与卡位同时改写
     collapse: { n: 2, radius: 42, ring: [0.92, 1.05], minShip: 180, shake: 8 },
     exhaustedDps: 68, exhaustedRadius: 270,
+    moves: {
+      ring: { name: '环形冲击', tip: '环击只扫内圈到外圈，贴喉口或退到外圈之外' },
+      voidFalls: { name: '沟底吐石', tip: '落石圈先显形，离开圈再贴近喉口' },
+      maelstrom: { name: '狂潮吸噬', tip: '吸力加重且环击+落石同来：贴喉口或退到外圈之外' },
+    },
+    tide: { name: '狂潮相位', line: '狂潮相位 · 吸力加重 + 环击落石，贴喉口或远离沟缘' },
     recoverLine: '它吸空了一口气 · 贴近沟缘打它的喉口',
     enrageLine: '吸力陡然加重 · 沟底开始吐石',
     killLine: '咽喉合上 · 你从裂谷的呼吸里挣了出来',
     leaveLine: '它把吸力收了回去 · 沟底还在等你',
     enrageAt: 0.42, score: 800, relics: 40, shake: 16,
   },
+};
+
+// 狂潮相位的触发口径：挑战关（困难/极难）与无尽航行都算试炼/高难度，
+// 这些模式里首轮循环后必定进入狂潮相位；普通单人局仍按 42% 血量触发。
+export function isTrialMode(modeId) {
+  const id = String(modeId || '');
+  return id === 'endless' || id.startsWith('challenge:');
+}
+
+export function bossMoveMeta(type, move) {
+  const def = BIOME_BOSSES[type];
+  const m = def && def.moves && def.moves[move];
+  return m || { name: move || '海兽攻击', tip: '看清预警线/圈再走位，别贪输出' };
+}
+
+// 旧 BOSS 数值兜底（保留给非五图 / 调试场景；正常对局不会用到）
+export const LEGACY_BOSS = {
+  at: CONFIG.boss.at,
 };
 
 // ── 「爽点」层：连杀 / 打击感 / 前期成长 / 稀有度 / 节奏 / 处决 ──────────

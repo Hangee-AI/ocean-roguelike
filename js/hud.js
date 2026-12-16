@@ -629,14 +629,17 @@ export class Hud {
   // Boss 演出状态：上涌（2.4s，红调压场）与暴怒（1.4s，短促警示），点击可跳过
   _startBossIntro(e, mode) {
     const isRage = mode === 'rage';
+    const biomeBoss = e.bossType && e.bossType !== 'nest' && e.bossType !== 'beast';
     this.bossIntro = {
       t: 0,
-      dur: isRage ? 1.4 : 2.4,
+      // 五海域 BOSS 的上涌演出与 riseTime 对齐（2.0s），保证首次预警不被压场遮住；普通巨兽保留 E5 缩短后的 2.4s
+      dur: isRage ? 1.4 : (biomeBoss ? 2.0 : 2.4),
       mode,
       bossType: e.bossType || null,
       name: e.name || (e.bossType === 'nest' ? '沉船母巢' : '深海巨兽'),
       epithet: isRage ? '' : (e.epithet || ''),
       cue: e.cue || '',
+      phaseName: e.phaseName || '',
       color: isRage ? '#b4655a' : (e.color || '#b4655a'),
     };
   }
@@ -1395,7 +1398,8 @@ export class Hud {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     // BOSS 半身像：压场虚影，让出场演出不只有文字
-    const pic = extra && extra.images && extra.images.get(b.bossType === 'nest' ? 'bossNest' : 'bossBeast');
+    const BOSS_PIC = { reef: 'bossReef', ice: 'bossIce', village: 'bossVillage', graveyard: 'bossGraveyard', trench: 'bossTrench', nest: 'bossNest', beast: 'bossBeast' };
+    const pic = extra && extra.images && extra.images.get(BOSS_PIC[b.bossType] || 'bossBeast');
     if (pic) {
       const sz = Math.min(250, Math.max(150, Math.min(w, h) * 0.36));
       ctx.save();
@@ -1412,7 +1416,7 @@ export class Hud {
     // 标签：警示条 + 事件名（深描边保证压在巨兽亮部也读得清）
     ctx.globalAlpha = labelA;
     ctx.font = `bold 11px ${T.font}`;
-    const warn = isRage ? 'W A R N I N G · 二 阶 段' : 'W A R N I N G · 深 海 威 胁';
+    const warn = isRage ? `W A R N I N G · ${b.phaseName || '二 阶 段'}` : 'W A R N I N G · 深 海 威 胁';
     ctx.strokeStyle = 'rgba(10,3,2,0.85)';
     ctx.lineWidth = 3;
     ctx.strokeText(warn, cx, cy - 58);
@@ -1454,9 +1458,8 @@ export class Hud {
     ctx.stroke();
     ctx.fillStyle = 'rgba(255,235,226,0.95)';
     ctx.font = `bold 12px ${T.font}`;
-    const sub = isRage
-      ? '横扫更急 · 触手再起'
-      : (b.cue || (b.bossType === 'nest' ? '残骸化作礁石 · 触手封锁海面' : '触手立起成礁 · 三次横扫后力竭'));
+    const sub = (isRage ? (b.cue || b.phaseName || '二阶段 · 攻势更急') : b.cue)
+      || (b.bossType === 'nest' ? '残骸化作礁石 · 触手封锁海面' : '触手立起成礁 · 三次横扫后力竭');
     // 副标题压在巨兽暖橙亮部上会糊：先垫一条暗底衬，再描边填字
     const tw = ctx.measureText(sub).width;
     const bwid = tw + 22, bhgt = 20;
@@ -1612,7 +1615,8 @@ export class Hud {
     const enrageAt = (CONFIG.boss && CONFIG.boss.enrageAt) || 0.42;
     const rage = b.state !== 'recover' && (b.enraged !== undefined ? !!b.enraged : k <= enrageAt);
     // BOSS 头像：血条左侧一枚圆形徽章，战斗中随时能确认面对的是谁
-    const portrait = extra.images && extra.images.get(b.type === 'nest' ? 'bossNest' : 'bossBeast');
+    const BOSS_PIC = { reef: 'bossReef', ice: 'bossIce', village: 'bossVillage', graveyard: 'bossGraveyard', trench: 'bossTrench', nest: 'bossNest', beast: 'bossBeast' };
+    const portrait = extra.images && extra.images.get(BOSS_PIC[b.type] || 'bossBeast');
     if (portrait) {
       const ps = 40, px = x - ps - 8, py = y + bh / 2 - ps / 2;
       ctx.save();
@@ -1630,7 +1634,8 @@ export class Hud {
     ctx.textAlign = 'center';
     ctx.fillStyle = b.state === 'recover' ? '#6faf98' : '#ffe0d2';
     ctx.font = `bold 12px ${T.font}`;
-    const title = b.state === 'recover' ? `${bname} · 力竭（贴身输出）` : rage ? `${bname} · 二阶段` : bname.split('').join(' ');
+    const phaseLabel = (b.tide || b.enraged) ? '狂潮相位' : '二阶段';
+    const title = b.state === 'recover' ? `${bname} · 力竭（贴身输出）` : rage ? `${bname} · ${phaseLabel}` : bname.split('').join(' ');
     _snapText(ctx, title, w / 2, y - 9);
     // 剩余血量百分比：斩杀线一眼可读（力竭期不显示，避免与“力竭”语义混淆）
     if (b.state !== 'recover') {
@@ -1677,7 +1682,7 @@ export class Hud {
       this._plate(ctx, w / 2 - 54, y + bh + 2, 108, 16, 0.78, 6);
       ctx.fillStyle = 'rgba(255,176,152,0.96)';
       ctx.font = `bold 10px ${T.font}`;
-      _snapText(ctx, '暴怒 · 二阶段', w / 2, y + bh + 11);
+      _snapText(ctx, `暴怒 · ${phaseLabel}`, w / 2, y + bh + 11);
     }
     ctx.restore();
   }
@@ -1797,7 +1802,7 @@ export class Hud {
     const b = this.banner;
     if (!b) return;
     // BOSS 存活期间只留 BOSS/撤离相关横幅，避免“风暴来袭”等抢焦点
-    if (this._bossOn && !/巨兽|母巢|力竭|撤离/.test(b.text)) return;
+    if (this._bossOn && !/(巨兽|母巢|力竭|撤离|狂潮|沉船|珊瑚|巨鲸|海妖|裂谷|礁壳|吸力|破冰|铁链|渔村|缝合)/.test(b.text)) return;
     const dur = b.dur || 2.6;
     const a = Math.min(1, b.t / 0.5) * Math.min(1, (dur - b.t) / 0.3);
     ctx.save();

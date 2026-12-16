@@ -1,6 +1,6 @@
 // 鱼群（§5.1 怪海是燃料：武器爽不爽取决于炸在什么上）
 // 基础行为：游荡 → 近船冲撞；路线图 §3 补 5 种鱼（毒刺 / 河豚 / 电鳗 / 鮟鱇 / 鲱鱼）
-// 精英词缀（3 种）：迅捷 / 硬壳 / 分裂（文档未定名，按现有暗黑海洋风格补）
+// 精英词缀（6 种）：迅捷 / 硬壳 / 分裂 / 毒棘 / 雷躯 / 唤潮（按海域匹配，各带预警与反制）
 import { CONFIG } from './config.js';
 import { lrand } from './rng.js';
 import { BIOME_FAUNA, KIND_LOOK, TIER_BUDGET, bodyRadiusOf } from './fauna.js';
@@ -8,6 +8,7 @@ import { FISH_BEHAVIOR, FISH_AI, fishDamageMul } from './content.js';
 import { applyStatus } from './statuses.js';
 
 const TWO_PI = Math.PI * 2;
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 // 通用冲刺前摇：行为时长与预警 V 形水纹共用同一个值，避免"动作结束了预警还没画满"
 const DASH_WINDUP = (FISH_AI.common && FISH_AI.common.dashWindup) || CONFIG.fish.dashWindup || 0.28;
@@ -137,12 +138,17 @@ export class FishSchool {
     const k = kinds[kind];
     let hp = c.hp * k.hp * hpMul;
     let speedK = k.speed;
-    // 精英词缀：只挂在精英身上，肉眼可辨（环色 + 行为）
+    // 精英词缀：只挂在精英身上，按海域过滤（五图各至少 3 种），肉眼可辨（环色 + 行为）
     let affix = null;
     if (k.elite) {
       if (this.rand() < c.eliteAffixChance) {
-        const list = Object.keys(c.affixes);
-        affix = list[Math.floor(this.rand() * list.length)];
+        const all = Object.keys(c.affixes);
+        const list = all.filter((id) => {
+          const A = c.affixes[id];
+          return !A.biomes || !this.biome || A.biomes.includes(this.biome);
+        });
+        const pool = list.length ? list : all;
+        affix = pool[Math.floor(this.rand() * pool.length)];
         const A = c.affixes[affix];
         if (A.hp) hp *= A.hp;
         if (A.speed) speedK *= A.speed;
@@ -213,6 +219,11 @@ export class FishSchool {
     f.zapY = y;
     f.splitDone = false;
     f.fromNest = false;     // 母巢召唤标记不能带到下一条鱼
+    // 新词缀（毒棘/雷躯/唤潮）的蓄力与冷却状态，必须随对象池逐条清空
+    f.affixCd = affix ? (0.8 + this.rand() * 1.4) : 0;
+    f.affixCharge = 0;
+    f.affixFlash = 0;
+    f.affixCount = 0;
     // ── 主动性 / 攻击编排状态（本轮新增）──
     f.role = 'chase';       // 追击角色：intercept 拦位 / flank 包抄 / chase 直追
     f.roleT = this.rand() * 1.2;
@@ -315,6 +326,7 @@ export class FishSchool {
       f.summonCd = Math.max(0, (f.summonCd || 0) - dt);
       f.roleT = (f.roleT || 0) - dt;
       f.tel = Math.max(0, (f.tel || 0) - dt * 2.2);
+      f.affixFlash = Math.max(0, (f.affixFlash || 0) - dt * 3);
       // 静滞网（道具）：冻结期间完全停住，但照常吃伤害
       f.frozenT = Math.max(0, (f.frozenT || 0) - dt);
       if (f.frozenT > 0) {
@@ -497,6 +509,80 @@ export class FishSchool {
         events.push({ type: 'eliteSplit', x: f.x, y: f.y, affix: 'splitter' });
       }
 
+      // ── 新精英词缀（P18-B3）：蓄力/预警 → 结算，全部可反制 ──
+      if (f.kind === 'elite' && f.affix) {
+        const EB = B.elite;
+        f.affixCd = Math.max(0, (f.affixCd || 0) - dt);
+        if (f.affix === 'venom') {
+          // 毒棘：贴身毒环内周期挂毒（离开圈即安全，修理包可解）
+          if (d < EB.venomRadius + ship.radius * 0.4 && f.affixCd <= 0 && !(ship.invincible > 0)) {
+            ship.poison = Math.max(ship.poison || 0, EB.venomTime);
+            ship.poisonDps = Math.max(ship.poisonDps || 0, EB.venomDps);
+            f.affixCd = EB.venomCd;
+            f.affixFlash = 1;
+            events.push({ type: 'poison', x: ship.x, y: ship.y, playerId: ship.playerId, source: 'elite', affix: 'venom' });
+          }
+        } else if (f.affix === 'static') {
+          // 雷躯：1.05 秒蓄电后放电，预警黄圈内命中并电麻
+          if (f.affixCharge > 0) {
+            f.affixCharge -= dt;
+            f.tel = Math.max(f.tel, 1 - f.affixCharge / EB.staticCharge);
+            if (f.affixCharge <= 0) {
+              f.affixCharge = 0;
+              f.affixCd = EB.staticCd;
+              f.affixFlash = 1;
+              events.push({ type: 'eelZap', x: f.x, y: f.y, x2: ship.x, y2: ship.y });
+              events.push({ type: 'eliteTell', x: f.x, y: f.y, radius: EB.staticRadius, color: '#ffe066', release: true });
+              if (d < EB.staticRadius + ship.radius * 0.6 && !(ship.invincible > 0)) {
+                const dmg = EB.staticDamage * (p.dmgMul || 1);
+                ship.hp -= dmg * CONFIG.ship.dmgTaken;
+                ship.shock = Math.max(ship.shock || 0, EB.staticShock);
+                events.push({
+                  type: 'shipHit', x: ship.x, y: ship.y, sx: f.x, sy: f.y,
+                  damage: Math.round(dmg), source: 'elite', kind: 'elite',
+                  eliteAffix: 'static', playerId: ship.playerId,
+                });
+              }
+            }
+          } else if (d < EB.staticRange && f.affixCd <= 0 && !(ship.invincible > 0)) {
+            f.affixCharge = EB.staticCharge;
+            f.affixCd = EB.staticCd + EB.staticCharge;
+            events.push({
+              type: 'eliteTell', x: f.x, y: f.y, radius: EB.staticRadius,
+              color: '#ffe066', move: 'static', charge: EB.staticCharge,
+            });
+          }
+        } else if (f.affix === 'tidecaller') {
+          // 唤潮：0.95 秒蓄召后吐 2 条小鱼（先打本体或范围清场可反制）
+          if (f.affixCharge > 0) {
+            f.affixCharge -= dt;
+            f.tel = Math.max(f.tel, 1 - f.affixCharge / EB.tideSummonCharge);
+            if (f.affixCharge <= 0) {
+              f.affixCharge = 0;
+              f.affixCd = EB.tideSummonCd;
+              f.affixFlash = 1;
+              const n = Math.min(EB.tideSummonCount, EB.tideSummonMax - (f.affixCount || 0));
+              for (let k = 0; k < n; k++) {
+                const a = this.rand() * TWO_PI, dd = 32 + this.rand() * 20;
+                const nf = this._makeKind(f.x + Math.cos(a) * dd, f.y + Math.sin(a) * dd, 'herring', stage);
+                nf.roleT = 0;
+                this.fishes.push(nf);
+              }
+              f.affixCount = (f.affixCount || 0) + n;
+              events.push({ type: 'eliteSplit', x: f.x, y: f.y, affix: 'tidecaller', radius: 60, color: '#8fd8ff' });
+            }
+          } else if (d < EB.tideSummonRange && f.affixCd <= 0
+            && (f.affixCount || 0) < EB.tideSummonMax && !(ship.invincible > 0)) {
+            f.affixCharge = EB.tideSummonCharge;
+            f.affixCd = EB.tideSummonCd + EB.tideSummonCharge;
+            events.push({
+              type: 'eliteTell', x: f.x, y: f.y, radius: 70,
+              color: '#8fd8ff', move: 'tidecaller', charge: EB.tideSummonCharge,
+            });
+          }
+        }
+      }
+
       if (f.scared > 0) {
         // 海怪号角：受惊逃散，不再贴船冲撞
         const fleeA = Math.atan2(-dy, -dx);
@@ -627,6 +713,7 @@ export class FishSchool {
             * (f.kind === 'puffer' ? FISH_BEHAVIOR.puffer.chaseMul : 1)
             * (f.kind === 'angler' ? FISH_AI.angler.creepMul : 1);
         }
+        if ((f.affix === 'static' || f.affix === 'tidecaller') && f.affixCharge > 0) sp = 0;
         if (f.brace > 0) {
           // 顶盾：几乎停住，把"正面硬抗"读成一个可等待的窗口
           sp *= (f.kind === 'elite' ? 0.2 : FISH_BEHAVIOR.armored.braceSlow);
@@ -718,14 +805,22 @@ export class FishSchool {
               f.zapY = ship.y;
               events.push({ type: 'eelZap', x: f.x, y: f.y, x2: ship.x, y2: ship.y });
             }
-            // 毒刺鱼：附加持续中毒
-            if (kc.poison) {
-              ship.poison = Math.max(ship.poison || 0, kc.poison.time);
-              ship.poisonDps = Math.max(ship.poisonDps || 0, kc.poison.dps);
-              events.push({ type: 'poison', x: ship.x, y: ship.y, playerId: ship.playerId });
+            // 毒刺鱼 / 毒棘精英：附加持续中毒
+            if (kc.poison || f.affix === 'venom') {
+              const pv = kc.poison || { time: FISH_BEHAVIOR.elite.venomTime, dps: FISH_BEHAVIOR.elite.venomDps };
+              ship.poison = Math.max(ship.poison || 0, pv.time);
+              ship.poisonDps = Math.max(ship.poisonDps || 0, pv.dps);
+              events.push({
+                type: 'poison', x: ship.x, y: ship.y, playerId: ship.playerId,
+                ...(f.affix === 'venom' ? { source: 'elite', affix: 'venom' } : {}),
+              });
             }
             ship.hp -= dmg * CONFIG.ship.dmgTaken;
-            events.push({ type: 'shipHit', x: ship.x, y: ship.y, sx: f.x, sy: f.y, damage: Math.round(dmg), source: 'fish', kind: f.kind, summoned: !!f.fromNest, playerId: ship.playerId });
+            events.push({
+              type: 'shipHit', x: ship.x, y: ship.y, sx: f.x, sy: f.y, damage: Math.round(dmg),
+              source: f.kind === 'elite' ? 'elite' : 'fish', kind: f.kind,
+              eliteAffix: f.affix || null, summoned: !!f.fromNest, playerId: ship.playerId,
+            });
             }
           }
         }
@@ -1054,6 +1149,8 @@ export class FishSchool {
 
       ctx.save();
       ctx.translate(px, py);
+      // 词缀预警环：画在鱼体之下、旋转缩放之前，世界半径精确可读
+      if (f.kind === 'elite' && f.affix) this._drawAffixTell(ctx, f);
       ctx.rotate(f.angle);
       ctx.scale(f.scale, f.scale);
       // 形体预警：起手时身体压扁/拉长（不靠光晕）；鱼自己"变姿势"才是可读的前摇
@@ -1632,6 +1729,35 @@ export class FishSchool {
         ctx.lineTo(a, r * 0.08);
         ctx.stroke();
       }
+    } else if (f.affix === 'venom') {
+      ctx.fillStyle = 'rgba(159,232,106,0.72)';
+      for (let i = 0; i < 4; i++) {
+        const x = r * (0.34 - i * 0.24);
+        ctx.beginPath();
+        ctx.moveTo(x - r * 0.05, -r * 0.46);
+        ctx.lineTo(x, -r * 0.68);
+        ctx.lineTo(x + r * 0.05, -r * 0.46);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (f.affix === 'static') {
+      ctx.strokeStyle = 'rgba(255,224,102,0.8)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.36, -r * 0.14);
+      ctx.lineTo(-r * 0.1, r * 0.04);
+      ctx.lineTo(-r * 0.2, -r * 0.2);
+      ctx.lineTo(r * 0.16, 0);
+      ctx.stroke();
+    } else if (f.affix === 'tidecaller') {
+      ctx.strokeStyle = 'rgba(143,216,255,0.72)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.86, -0.9, 0.9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.02, Math.PI - 0.75, Math.PI + 0.75);
+      ctx.stroke();
     }
   }
 
@@ -1682,6 +1808,91 @@ export class FishSchool {
     ctx.moveTo(-r * 0.7, r * 0.02);
     ctx.quadraticCurveTo(r * 0.1, r * 0.12, r * 0.9, r * 0.04);
     ctx.stroke();
+  }
+
+  // 精英词缀预警环（世界坐标半径，不随鱼体旋转/缩放）：
+  //   毒棘=常驻绿色毒环；雷躯=黄圈蓄电；唤潮=蓝圈蓄召。低透明虚线，不盖弹道。
+  _drawAffixTell(ctx, f) {
+    const EB = FISH_BEHAVIOR.elite;
+    const t = f.wobble || 0;
+    ctx.save();
+    if (f.affix === 'venom') {
+      const r = EB.venomRadius;
+      const flash = f.affixFlash || 0;
+      ctx.globalAlpha = 0.20 + 0.10 * Math.sin(t * 1.6) + flash * 0.25;
+      ctx.fillStyle = '#9fe86a';
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, TWO_PI);
+      ctx.fill();
+      ctx.globalAlpha = 0.48 + flash * 0.3;
+      ctx.strokeStyle = '#b8ff8a';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([7, 6]);
+      ctx.lineDashOffset = -t * 7;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, TWO_PI);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // 毒环边缘的 3 枚毒滴，读成"毒素领域"而不是普通圈
+      ctx.fillStyle = '#c8ff9a';
+      for (let i = 0; i < 3; i++) {
+        const a = t * 0.5 + i * 2.094;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * r, Math.sin(a) * r, 3.2, 0, TWO_PI);
+        ctx.fill();
+      }
+    } else if (f.affix === 'static' && f.affixCharge > 0) {
+      const r = EB.staticRadius;
+      const k = clamp01(1 - f.affixCharge / EB.staticCharge);
+      ctx.globalAlpha = 0.08 + 0.16 * k;
+      ctx.fillStyle = '#ffe066';
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, TWO_PI);
+      ctx.fill();
+      ctx.globalAlpha = 0.6 + 0.25 * k;
+      ctx.strokeStyle = '#ffe066';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([9, 6]);
+      ctx.lineDashOffset = t * 10;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, TWO_PI);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // 收缩内圈：缩到中心即放电
+      ctx.globalAlpha = 0.55 + 0.3 * k;
+      ctx.strokeStyle = '#fff3a8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(5, r * (1 - k)), 0, TWO_PI);
+      ctx.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = i * (Math.PI / 3) + t * 0.4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r * 0.94, Math.sin(a) * r * 0.94);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.stroke();
+      }
+    } else if (f.affix === 'tidecaller' && f.affixCharge > 0) {
+      const k = clamp01(1 - f.affixCharge / EB.tideSummonCharge);
+      const r = 58 + 22 * k;
+      ctx.globalAlpha = 0.22 + 0.22 * k;
+      ctx.strokeStyle = '#8fd8ff';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 5]);
+      ctx.lineDashOffset = -t * 9;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, TWO_PI);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (let i = 0; i < 3; i++) {
+        const a = t * 0.9 + i * 2.094;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (r + 7), Math.sin(a) * (r + 7));
+        ctx.lineTo(Math.cos(a) * (r + 15), Math.sin(a) * (r + 15));
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 
   // 成品精灵绘制：统一朝向 +x（素材面朝右）
@@ -1750,6 +1961,61 @@ export class FishSchool {
       }
       ctx.restore();
     }
+    // 毒棘：背脊一排绿色毒棘 + 腹下毒滴（轮廓级差异，不是只换环色）
+    if (f.kind === 'elite' && f.affix === 'venom') {
+      ctx.save();
+      ctx.globalAlpha *= 0.58;
+      ctx.fillStyle = '#9fe86a';
+      for (let i = 0; i < 4; i++) {
+        const x = -w * 0.18 + i * w * 0.13;
+        ctx.beginPath();
+        ctx.moveTo(x - w * 0.025, -h * 0.42);
+        ctx.lineTo(x, -h * (0.58 + (i % 2) * 0.06));
+        ctx.lineTo(x + w * 0.025, -h * 0.42);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(w * 0.2, h * 0.4, 2.4, 0, TWO_PI);
+      ctx.arc(-w * 0.1, h * 0.43, 1.9, 0, TWO_PI);
+      ctx.fill();
+      ctx.restore();
+    }
+    // 雷躯：躯干上一条闪电纹 + 两根电须（蓄电时更亮）
+    if (f.kind === 'elite' && f.affix === 'static') {
+      ctx.save();
+      ctx.globalAlpha *= f.affixCharge > 0 ? 0.85 : 0.5;
+      ctx.strokeStyle = '#ffe066';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.22, -h * 0.12);
+      ctx.lineTo(-w * 0.06, h * 0.02);
+      ctx.lineTo(-w * 0.12, -h * 0.16);
+      ctx.lineTo(w * 0.08, 0);
+      ctx.stroke();
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.02, -h * 0.44);
+      ctx.lineTo(w * 0.08, -h * 0.58);
+      ctx.moveTo(w * 0.12, -h * 0.42);
+      ctx.lineTo(w * 0.24, -h * 0.55);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 唤潮：身周两道月牙水纹（蓄召时更亮）
+    if (f.kind === 'elite' && f.affix === 'tidecaller') {
+      ctx.save();
+      ctx.globalAlpha *= f.affixCharge > 0 ? 0.8 : 0.46;
+      ctx.strokeStyle = '#8fd8ff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, w * 0.36, -0.9, 0.9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, w * 0.48, Math.PI - 0.75, Math.PI + 0.75);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // 游动姿态：重甲慢摆、毒刺上下浮、鲱鱼高频抖、梭鱼直线、精英缓慢压水
     let bob = 0, roll = 0, freq = 0.9, amp = 0.03;
@@ -1784,7 +2050,7 @@ export class FishSchool {
     ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h);
     if (f.hitFlash > 0) {
       ctx.save();
-      ctx.globalAlpha *= 0.42;
+      ctx.globalAlpha *= 0.30;
       ctx.fillStyle = '#ff5a4a';
       ctx.beginPath(); ctx.ellipse(0, 0, w * 0.28, h * 0.34, 0, 0, TWO_PI); ctx.fill();
       ctx.restore();
