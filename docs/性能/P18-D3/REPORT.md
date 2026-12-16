@@ -104,6 +104,7 @@
 ### 2.4 最重场景（固定负载：vortex 166s + 风暴 + BOSS + 满武器满进化；120 帧 `update+render`）
 
 > `heavy` 小节测量期显式屏蔽运行时慢帧自动降级（`_perfT=-1e9`），保证前后是同一工作量；自动降级效果单列在 §2.5。
+> 原始日志：`perf-before.json` / `perf-after.json` 的 `heavy` 段以重跑为准（见 `perf-*-heavy.log`）；`perf-*.log` 为首次全量日志（其中 heavy 行为旧版会触发自动降级的数字，不用于 §2.4 表）。
 
 | 配置 | 帧 avg ms（前→后） | p95 ms（前→后） | fps（前→后） | 纹理 MB（前→后） | JS 堆 MB（前→后） | vfx 活跃 / fx / 尾迹（后） | 画布非黑 |
 |---|---:|---:|---:|---:|---:|---|---:|
@@ -238,7 +239,20 @@ $ python3 tools/regress/run.py
 
 ## 6. Pass-2：改了什么 / 还差什么
 
-（待干净 clone 复跑完成后回填）
+### 6.1 pass-2 主动找差距后改掉的
+
+1. **首轮全量回归 404/1**：唯一失败 `Monkey: 页面仍可交互 {'scene':'world'}` 是 B2-22 已记录的断言白名单缺口（E5 基线 327 项里同样存在，C2/B1-5 均仅补测试白名单）。按同口径把合法场景 `world` 加入 Monkey 终态断言（不改玩法/不改主循环），复跑 **405/0**；首轮日志保留 `evidence/regress-full-firstrun-404-1.txt`。
+2. **最重场景前后负载不一致**：修复“局内慢帧自动降级”后，`heavy` 探针第一版在 after 的 240 帧预热期因慢帧触发了自动降级（vfx 308→80），before 不会触发，导致前后不是同一工作量。已在 `heavy` 采样期固定 `_perfT=-1e9`（显式保持请求档位与满特效）串行重跑 before/after，自动降级效果单列到 `degrade.runtime-auto-downshift`；见 §2.4 / §2.5。
+3. **stage 目录混入审计清单**：`pack-audit --stage` 初版把 `__pack-manifest.json` 写进 stage 目录，与“stage = 真实发布文件集合”的口径冲突；改为写到 stage 同级 `<stage>.manifest.json`，stage 根严格只剩 255 个发布文件（+ 可选测试垫片 `preview.html`）。
+4. **干净 clone 按发布流程实跑**：从 `main@28244a0` 新 clone → 取 E5 bundle（`19b4105`）→ 取 D3 bundle（`c9e7990`）→ `checkout deliver/P18-D3`，依次运行 `build-gate --skip-sim`、`check:text`、`check:pack`、`release-check --skip-sim`、`pack-audit --split-preview`、`pack-audit --stage`、`pack-smoke`、`regress --only d3`：**全部 PASS/EXIT=0**；stage 根 256 文件 = 255 发布文件 + 1 preview 测试垫片、禁止文件 0、`outsidePackRequests=[]`；正常进局 151/151 图就绪/0 错误，断网+无 WebGL 进局非黑 100%/0 错误。完整输出：`evidence/clean-clone.txt`、`evidence/pack-smoke-clean.json`。
+
+### 6.2 还差什么
+
+- **真机/AppID/抖音 IDE 全部 BLOCKED**（§7）：55fps、冷启动 <3s、发热/内存峰值、真实打包 `--pack`、模拟器重编译与真机录屏均未验证；当前只有桌面 SwiftShader 代理数据。
+- **真实分包未实施**（裁定暂不分包，主包 3.182 MiB ≤4 MiB）；`tt.loadSubpackage` 首下/弱网失败回退无法在本环境验证。一旦 A3/B4 触发 3.60 MiB 余量线，按 `包体预算.md` §4 实施并补真机验收。
+- **C2/A3/B4 合入后的最终整包**：C2 已在其分支实测（+35,007 B，0 音频素材，3.192 MiB）并给出 D3+C2 投影 3.216 MiB；A3/B4 尚未合入，只有预算规则，需合入后复跑 `npm run check:pack` 与 `p18_d3_pack_smoke.py`。
+- **生产运行时冒烟**：本地用 `preview.html` 垫片模拟 `tt`（它不进发布包）；真实抖音运行时（`tt.createCanvas`/`tt.createWebAudioContext`/真机 GL 驱动）仍需 IDE/真机复跑同一流程。
+- **浏览器无头无法代表真机 GPU**：最重场景帧时绝对值 178–438 ms（2–6fps）只用于同机相对比较；不能据此宣称“中端 ≥55fps 达标”。
 
 ---
 

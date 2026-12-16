@@ -1,0 +1,127 @@
+== clean clone pass-2: /workspace/p18-d3-clean
+== HEAD=c9e7990 branch=deliver/P18-D3
+== apply order: main@28244a0 -> E5@19b4105 -> D3@c9e7990
+
+$ node tools/build-gate.mjs --skip-sim
+[1/4] 语法解析 104 个文件 通过
+[2/4] 模块图 104 个文件 / 240 条本地 import，缺失 0
+[3/4] 重编译 SKIPPED（--skip-sim，模拟器未验证）
+[4/4] console 扫描 SKIPPED（--skip-sim）
+BUILD GATE: PASS
+EXIT=0
+
+$ npm run check:text
+
+> ocean-roguelike@0.5.0 check:text
+> node tools/check_text_values.mjs
+
+
+文案数值检查：33 项，失败 0 项。
+全部与 config 一致。
+EXIT=0
+
+$ npm run check:pack
+
+> ocean-roguelike@0.5.0 check:pack
+> node server/package-check.mjs
+
+发布包：255 文件 · 3.18 MB（上限 4.00 MB）
+体积构成：.js 2.08MB/99  .png 0.87MB/148  .jpg 0.23MB/3  .json 0.00MB/3  (none) 0.00MB/1
+PACK CHECK: PASS（docs/、.shots/、_sim/、tools/、server/、js.bak/、开发页与中间件均已排除）
+EXIT=0
+
+$ node tools/release-check.mjs --skip-sim
+[PASS] 语法门禁（模拟器跳过）
+[PASS] 文案数值门禁
+[PASS] server 测试
+[PASS] 打包裁剪门禁
+[PASS] 降级/注入断言（5 项）
+
+RELEASE CHECK: PASS（5 项）
+未验证项：模拟器重编译与 console 扫描（--skip-sim）
+EXIT=0
+
+$ node tools/pack-audit.mjs --split-preview
+主包：255 文件 · 3.182 MB（上限 4.00 MB，占比 79.56%，余量 0.818 MB，gzip 估算 1.765 MB）
+体积构成：.js 2.08MB/99  .png 0.871MB/148  .jpg 0.228MB/3  .json 0.002MB/3  (none) 0.001MB/1  .txt 0MB/1
+Top 文件：js/game.js 339.3KB  js/menu.js 227.6KB  assets/keyart.jpg 126.7KB  js/hud.js 100.7KB  js/fish.js 84.6KB  js/weapons.js 73.2KB  assets/keyart_1024.jpg 59.5KB  js/worldmap.js 58.7KB
+未用素材混入主包：0；已排除敏感/开发文件：OK
+分包候选（assets/codex/ / assets/covers/ / assets/boss/）：主包 → 2.863 MB，分包 0.319 MB，全部懒加载=true，≤3.2MB=true
+PACK AUDIT: PASS
+EXIT=0
+
+$ node tools/pack-audit.mjs --stage /tmp/pack-stage-clean --with-preview --quiet
+staged 255 files → /tmp/pack-stage-clean (+preview.html 测试垫片)；清单 /tmp/pack-stage-clean.manifest.json
+PACK AUDIT: PASS
+EXIT=0
+stage root:
+assets
+game.js
+game.json
+js
+package.json
+preview.html
+project.config.json
+stage file count: 256 (255 pack + 1 preview shim = 256)
+forbidden in stage: 0
+
+$ python3 tools/perf/p18_d3_pack_smoke.py --root /tmp/pack-stage-clean
+[pack-smoke normal] ok=True lum={'lum': 45.3, 'nonBlackPct': 98} images={'ready': 151, 'total': 151, 'scene': 'game', 'readyWorld': True, 'tier': 'high'} requests=250 errs=0
+[pack-smoke no-webgl] ok=True lum={'lum': 88.8, 'nonBlackPct': 100} state={'scene': 'game', 'fallback': True, 'seaGL': False, 'tier': 'low', 'fx': 0, 'noted': True, 'err': ''} errs=0
+wrote /tmp/pack-smoke-clean.json
+EXIT=0
+outsidePackRequests: []
+
+$ python3 tools/regress/run.py --only d3
+服务: http://127.0.0.1:43487/preview.html
+浏览器: chrome
+
+[3.7] 性能降级、离线与海图重烘（P18-D3）
+  PASS  D3 低端自动分级: 设备档=low
+  PASS  D3 低端自动分级: 世界层 0.62x / DPR 上限 1.5 / 特效 0 档 / 后处理关闭
+  PASS  D3 低端自动分级: 离屏世界画布按 0.62×DPR 建立 + 尾迹上限收紧
+  PASS  D3 低端自动分级: 音频声部预算进入低配档
+  PASS  D3 低端设备: 自动低配下可跑 5 秒并渲染
+  PASS  D3 低端自动分级: 无 console/page/HTTP 错误
+  PASS  D3 低端自动分级: 无致命错误浮层
+  PASS  D3 低端自动分级: 主循环未因异常停止
+  PASS  D3 中端自动分级: 0.8x / DPR 上限 2 / 特效 1 档 / 后处理 mid
+  PASS  D3 中端自动分级: 无 console/page/HTTP 错误
+  PASS  D3 中端自动分级: 无致命错误浮层
+  PASS  D3 中端自动分级: 主循环未因异常停止
+  PASS  D3 自动降级: 局内 5 秒前不误触发
+  PASS  D3 自动降级: 慢帧 2s 后触发（scene=game），特效/后处理/海面/尾迹同步收窄
+  PASS  D3 自动降级: 给出可见提示横幅
+  PASS  D3 自动降级: 设置刷新后仍保持降级不回弹，且可继续跑
+  PASS  D3 运行时自动降级: 无 console/page/HTTP 错误
+  PASS  D3 运行时自动降级: 无致命错误浮层
+  PASS  D3 运行时自动降级: 主循环未因异常停止
+  PASS  D3 断网+无WebGL+低端: 初始化即进入 2D 海面兜底且特效全关
+  PASS  D3 断网+无WebGL: 第一局推进并完成到结算页
+  PASS  D3 断网+无WebGL: 结算后可直接再开第二局且不崩
+  PASS  D3 断网+无WebGL+低端: 无 console/page/HTTP 错误
+  PASS  D3 断网+无WebGL+低端: 无致命错误浮层
+  PASS  D3 断网+无WebGL+低端: 主循环未因异常停止
+  PASS  D3 2D 海面兜底遵守降低特效（浪线 7→2）
+  PASS  D3 2D 海面降级: 无 console/page/HTTP 错误
+  PASS  D3 2D 海面降级: 无致命错误浮层
+  PASS  D3 2D 海面降级: 主循环未因异常停止
+  PASS  D3 无 WebAudio 环境: 音频构造/播放/更新静默降级不抛错
+  PASS  D3 无 WebAudio 环境: 仍可推进战斗（降级不影响玩法）
+  PASS  D3 无 WebAudio 降级: 无 console/page/HTTP 错误
+  PASS  D3 无 WebAudio 降级: 无致命错误浮层
+  PASS  D3 无 WebAudio 降级: 主循环未因异常停止
+  PASS  D3 海图重烘: 冷切换可完成且记录缓存（strait/abyss）
+  PASS  D3 海图重烘: 切回已烘风格命中缓存（stepBuild 0 次、海床像素一致）
+  PASS  D3 海图重烘: 水面贴图同一实例复用 + 缓存不持有旧 MapGen
+  PASS  D3 烘焙遮罩: 250ms 内不闪遮罩，之后轻量进度条不铺全屏黑底
+  PASS  D3 海图重烘缓存: 无 console/page/HTTP 错误
+  PASS  D3 海图重烘缓存: 无致命错误浮层
+  PASS  D3 海图重烘缓存: 主循环未因异常停止
+
+========================================================================
+通过 41 项，失败 0 项
+========================================================================
+EXIT=0
+
+== git status (should be clean) ==
