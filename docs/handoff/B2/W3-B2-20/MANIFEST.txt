@@ -1,0 +1,41 @@
+# B2-20 文件清单（2026-12-16）
+
+本目录 27 个文件（logs/ 被 .gitignore 的 `logs/` 规则命中，本批用 `git add -f` 强制入库）：
+
+| 路径 | 字节 | sha256 |
+|---|---:|---|
+| `README.md` | 7104 | `18089d68e4e62e744a2b7b70727bac0114f327693727441c3f0cbf5f61fa3f40` |
+| `artifacts/b220_e2e.py` | 16285 | `03ae5c0b1ed6dfd0f56ac72036cca3dba682687a0bff2acd25704134e0086b68` |
+| `artifacts/e2e-report.json` | 4165 | `39cff3ab8f5bd765f52c63d387a77c4069eef05201f0eb2757191164f09050d0` |
+| `logs/10-build-gate.txt` | 273 | `9d54b1180f35f6a6f5e5a3e75ea4bd65ca7efe51dede6e3be77dc74a89c539e1` |
+| `logs/20-check-text.txt` | 174 | `0cec5f620c5d53fe2cd44c49b2f199fb59e789d1559dbf4b6e33eac25f3143d7` |
+| `logs/30-regress.txt` | 16127 | `38277448b1a266c89a260ef61641d9d258b69f8e562883e0faea57733d214309` |
+| `logs/31-regress-r2.txt` | 16134 | `90d36275a47945d7f461aed3bea65801064911dd85ed6134358cc8c28e4a7def` |
+| `logs/32-regress-baseline-main-28244a0.txt` | 16177 | `52107e785893db515e7c658b42951c5df2607aa8a9514d3b4428bfc9ff53c8e1` |
+| `logs/40-pack-check-pre-existing.txt` | 258 | `24c215e0497a0a80f07b58fed83aa415175ea35c4b6d83bd37569cdc75d2c7d8` |
+| `logs/60-e2e-console.txt` | 2534 | `d0e7d340c1af3546a4fc1d725854e87f7558980c8a2fcb586a38621d259b085d` |
+| `logs/70-secret-scan.txt` | 1657 | `2515e621a9f560a440fa22638d114b7795174b6d186083c38b902ad8a92c5ff0` |
+| `screenshots/10-menu-keyboard-960x540.png` | 588242 | `45ff8694d4da32cc4b8f0608dfef0fefb3097513daee625426a3f6bda099153f` |
+| `screenshots/11-menu-gamepad-960x540.png` | 589154 | `6cb04836536dfddeb837c041cc7a252e061e8762f2ccde3fc6e4e4693311a7e9` |
+| `screenshots/20-game-keyboard-960x540.png` | 689767 | `a513dc2858a5ff9af5553957c5a2dd1d3f3526f0e6f5c0f1e262618d3f13b2b3` |
+| `screenshots/21-game-keyboard-action-960x540.png` | 720099 | `9b25a2cb7773487e1bc7ac98870493e8cc3d5fd40e5defd7ec3922633e92a0bf` |
+| `screenshots/22-game-gamepad-960x540.png` | 689840 | `dbeb65f58cf95f85ce8c4ba24f58c10ec8f431ff05933304e3f287032ce48e3b` |
+| `screenshots/30-levelup-keyboard-960x540.png` | 265225 | `217c6327a0a88c975bf734291deca9c462c5c7bbb6b28e3d0c4fdb0a666b5be3` |
+| `screenshots/31-game-after-pick-960x540.png` | 688248 | `d86e680ebc0ccced3d356a706f7fb2e033181d410aa40f9803fdc017aa7de42a` |
+| `screenshots/40-pause-keyboard-960x540.png` | 415253 | `b4453b015067a5d149a10d34ff904b8c1b2b336ce253b4011196aec933fe2440` |
+| `screenshots/41-pause-gamepad-960x540.png` | 436859 | `f23b9093e283c97c30ca6ef85dfec9527bd3e0489261d19c291e67441850b98b` |
+| `screenshots/50-result-keyboard-960x540.png` | 360657 | `295845c1d455391a7d2541ed2748e85d0df256fbc64d2d3be363801220da2849` |
+| `screenshots/51-restart-keyboard-960x540.png` | 672025 | `1e207b60baf10b8fb35e5f0034344bebf74dd9e1884646f0a1162d279cf9c117` |
+| `screenshots/52-result-gamepad-960x540.png` | 354595 | `09ea020475cc2e7559ea6aba2c253d1f4dcae29d2eed5603cec9b5d94bc9ac74` |
+| `screenshots/53-restart-gamepad-960x540.png` | 676211 | `c3c9011dc15c588e677f880d2a3559521d46c851c2870a3a9efb4892717e66bd` |
+| `screenshots/54-gamepad-unplugged-960x540.png` | 670377 | `756fde8ff916e74a89a9027cb73966b4bb6db7ea90f23cf3da78512db348dde2` |
+| `screenshots/60-game-touch-stick-960x540.png` | 680207 | `1f32b993887e99fab2664f5f1b46cb8ad6f3ed0bf65098a3b69de3bcca142739` |
+| `screenshots/61-game-touch-dash-960x540.png` | 678405 | `03908af55553372f2d33f6f51f9b9232fec276c63121097c4e180e31eaa29c33` |
+
+## 运行时代码改动文件（分支 deliver/B2-20，commit 2e5c672416689c0ba7f4b871519ed29196bbcfe0）
+
+- `js/input.js`（20335 字节，sha256 `63646bd1c2a24f691fcf3ea8e494525da3fdc72575ce50b94fc058f06e9456de`）
+- `js/game.js`（348086 字节，sha256 `3a69b566a1710f6961b4887535cbae9463c93b393d628892b4c469f7708d57cc`）
+- `js/worldgame.js`（22145 字节，sha256 `92362e5fcbe181c3a637c7660faf7415acc0c983562959fd4ddb9aa50e2692e5`）
+- `js/menu.js`（230631 字节，sha256 `860c39ae30bcef038bf1fb91c440084faef11c0bb1df51f881be7c75f83721a3`）
+- `preview.html`（74122 字节，sha256 `e691a61471253dda500c37996b1410405e682197c7754887e7365a91a72125ff`）

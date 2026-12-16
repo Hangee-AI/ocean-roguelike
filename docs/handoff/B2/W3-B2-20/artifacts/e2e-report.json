@@ -1,0 +1,143 @@
+{
+  "scenarios": {
+    "keyboard": {
+      "device": {
+        "device": "keyboard",
+        "padConnected": false,
+        "padId": ""
+      },
+      "device_after_key": {
+        "device": "keyboard",
+        "padConnected": false,
+        "padId": ""
+      },
+      "screen_menu": "10-menu-keyboard-960x540.png",
+      "focus_menu": "m-start",
+      "scene_after_enter": "world",
+      "world_to_game": true,
+      "scene_game": "game",
+      "screen_game": "20-game-keyboard-960x540.png",
+      "move": {
+        "dx": 3.94,
+        "dy": 0.22
+      },
+      "dash_cd": 3.1500000000000004,
+      "skill_cd": 29.9875,
+      "screen_game_action": "21-game-keyboard-action-960x540.png",
+      "levelup_probe": {
+        "scene": "game",
+        "running": true,
+        "paused": false,
+        "level": 18,
+        "pending": 34,
+        "active": true,
+        "wreck": false,
+        "hp": 116
+      },
+      "levelup_active": true,
+      "levelup_focus": "card-0",
+      "screen_levelup": "30-levelup-keyboard-960x540.png",
+      "levelup_closed": true,
+      "level_after_pick": 18,
+      "screen_after_pick": "31-game-after-pick-960x540.png",
+      "paused": true,
+      "screen_pause": "40-pause-keyboard-960x540.png",
+      "resumed": true,
+      "result_focus": "r-again",
+      "screen_result": "50-result-keyboard-960x540.png",
+      "restarted_scene": "game",
+      "restarted_result_active": false,
+      "screen_restart": "51-restart-keyboard-960x540.png"
+    },
+    "gamepad": {
+      "device": {
+        "device": "gamepad",
+        "padConnected": true,
+        "padId": "Mock Standard Pad (B2-20 prototype)"
+      },
+      "screen_menu": "11-menu-gamepad-960x540.png",
+      "scene_after_a": "world",
+      "scene_game": "game",
+      "screen_game": "22-game-gamepad-960x540.png",
+      "move": {
+        "dx": 3.58,
+        "dy": 0.8
+      },
+      "dash_cd": 3.1500000000000004,
+      "skill_cd": 29.9875,
+      "paused": true,
+      "screen_pause": "41-pause-gamepad-960x540.png",
+      "resumed": true,
+      "result_focus": "r-again",
+      "screen_result": "52-result-gamepad-960x540.png",
+      "restarted_scene": "game",
+      "screen_restart": "53-restart-gamepad-960x540.png",
+      "after_unplug": {
+        "device": "keyboard",
+        "padConnected": false,
+        "padId": "Mock Standard Pad (B2-20 prototype)"
+      },
+      "unplug_hint": "手柄已断开 · 已切回键盘/触控",
+      "screen_unplug": "54-gamepad-unplugged-960x540.png"
+    },
+    "touch": {
+      "device_before": {
+        "device": "keyboard",
+        "padConnected": false,
+        "padId": ""
+      },
+      "touch_channel": {
+        "active": true,
+        "dx": 1,
+        "dy": 0,
+        "mag": 1
+      },
+      "device_during_touch": {
+        "device": "touch",
+        "padConnected": false,
+        "padId": ""
+      },
+      "screen_touch_stick": "60-game-touch-stick-960x540.png",
+      "touch_vs_keyboard": {
+        "active": true,
+        "dx": 1,
+        "dy": 0,
+        "mag": 1,
+        "device": "touch"
+      },
+      "touch_release": {
+        "active": false,
+        "mag": 0
+      },
+      "double_dash": {
+        "ok": 1,
+        "cd": 3.0500000000000007
+      },
+      "screen_touch_dash": "61-game-touch-dash-960x540.png"
+    }
+  },
+  "console": [
+    {
+      "scenario": "keyboard",
+      "type": "warning",
+      "text": "[.WebGL-0x3a5c001b7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "scenario": "keyboard",
+      "type": "warning",
+      "text": "[.WebGL-0x3a5c001b7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "scenario": "keyboard",
+      "type": "warning",
+      "text": "[.WebGL-0x3a5c001b7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "scenario": "keyboard",
+      "type": "warning",
+      "text": "[.WebGL-0x3a5c001b7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    }
+  ],
+  "pageerror": [],
+  "notes": []
+}

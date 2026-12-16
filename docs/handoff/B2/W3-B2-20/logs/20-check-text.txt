@@ -1,0 +1,9 @@
+$ npm run check:text
+
+> ocean-roguelike@0.5.0 check:text
+> node tools/check_text_values.mjs
+
+
+文案数值检查：33 项，失败 0 项。
+全部与 config 一致。
+EXIT=0

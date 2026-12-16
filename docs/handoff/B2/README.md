@@ -256,7 +256,7 @@
 
 ## 3. B2 波次入口（Wave 0–3）
 
-**四个波次目前均无交付物。** 下表是登记位；每波交付后把「任务 ID / 分支 / SHA / 文件清单 / 测试命令 / 原始输出 / 日期」补齐，
+**Wave 0–2 目前均无交付物；Wave 3 已登记 B2-20（三套输入原型，未过 G1）。** 下表是登记位；每波交付后把「任务 ID / 分支 / SHA / 文件清单 / 测试命令 / 原始输出 / 日期」补齐，
 并按 [TEMPLATE.md](TEMPLATE.md) 建 `docs/handoff/B2/W<N>-<任务号>/README.md`。
 
 ### 3.1 总表
@@ -266,7 +266,7 @@
 | Wave 0 | 待派发 | — | — | `docs/handoff/B2/W0-<任务号>/` | **待交付** |
 | Wave 1 | 待派发 | — | — | `docs/handoff/B2/W1-<任务号>/` | **待交付** |
 | Wave 2 | 待派发 | — | — | `docs/handoff/B2/W2-<任务号>/` | **待交付** |
-| Wave 3 | 待派发 | — | — | `docs/handoff/B2/W3-<任务号>/` | **待交付** |
+| Wave 3 | B2-20 | `deliver/B2-20` | `2e5c672416689c0ba7f4b871519ed29196bbcfe0` | `docs/handoff/B2/W3-B2-20/` | **待验收（原型，未过 G1，不得计入验收通过）** |
 
 > 「待派发」= 仓库内没有对应的 B2 任务书或分支，本批不臆造任务 ID。
 
@@ -296,11 +296,40 @@
 - **测试命令**：—　**测试原始输出**：—　**打包 / 生成日期**：—
 - **已知限制**：—　**验收状态**：**待交付**
 
-#### Wave 3 —— 待交付
+#### Wave 3 —— B2-20 键盘＋手柄＋触控三套输入（原型）
 
-- **任务 ID**：待派发　**分支**：—　**commit SHA**：—　**文件清单**：—
-- **测试命令**：—　**测试原始输出**：—　**打包 / 生成日期**：—
-- **已知限制**：—　**验收状态**：**待交付**
+> **原型，未过 G1，不得计入验收通过。**
+
+- **任务 ID**：B2-20
+- **分支**：`deliver/B2-20`（基于 `deliver/B2-03` @ `46edbcfd3232ba25482642132f4fb0eddb338a62`）
+- **commit SHA**：`2e5c672416689c0ba7f4b871519ed29196bbcfe0`（运行时代码）；分支 tip 为本文档提交（见交付回执）
+- **基线**：`28244a074c7b9d66eeaa8784973392cf43709bac`
+- **产物路径**：`js/input.js`、`js/game.js`、`js/worldgame.js`、`js/menu.js`、`preview.html`、
+  `docs/handoff/B2/W3-B2-20/`（README / logs / screenshots / artifacts / MANIFEST）
+- **文件清单**：`docs/handoff/B2/W3-B2-20/MANIFEST.txt`
+- **测试命令**：
+  ```bash
+  node tools/build-gate.mjs --skip-sim
+  npm run check:text
+  PYTHONUNBUFFERED=1 python tools/regress/run.py
+  ```
+- **测试原始输出**：
+  - `W3-B2-20/logs/10-build-gate.txt`（EXIT=0）
+  - `W3-B2-20/logs/20-check-text.txt`（EXIT=0，33/0）
+  - `W3-B2-20/logs/30-regress.txt`（EXIT=1，326/1；`31-regress-r2.txt` 同结果）
+  - `W3-B2-20/logs/32-regress-baseline-main-28244a0.txt`（基线同样 326/1）
+  - `W3-B2-20/logs/60-e2e-console.txt`（console error 0 / pageerror 0）
+- **截图 / 录屏**：`W3-B2-20/screenshots/`（960×540，键盘 8 张 / 手柄 6 张 / 触控 2 张，2026-12-16）
+- **打包 / 生成日期**：2026-12-16
+- **已知限制**：
+  1. 手柄证据为注入 `navigator.getGamepads` 假设备，沙箱无真实手柄；真机 / 桌面容器未验。
+  2. Gamepad API 只在浏览器/桌面容器可用，抖音真机仍走触控（真机 BLOCKED，同 B2 其他项）。
+  3. 暂停为原型：联机局不支持；触控端没有暂停按钮。
+  4. 键盘/手柄只驱动 1P；键位写死，无自定义/布局切换。
+  5. `1280×720` 桌面档 BLOCKED（沿用 B1-1）。
+  6. 回归 326/1：Monkey「页面仍可交互」落在 `scene='world'`，基线 `28244a0` 同样失败，
+     非本批引入；B2-03 记录的 327/0 在本沙箱不可复现，未改测试绕过。
+- **验收状态**：**待验收（原型，未过 G1，不得计入验收通过）**
 
 ### 3.3 每波交付时的登记流程
 

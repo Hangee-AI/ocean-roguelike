@@ -1,0 +1,56 @@
+# B2-20 三套输入 真 Chrome 分步截图运行记录
+
+$ python3 -m http.server 8123 --bind 127.0.0.1   # 仓库根目录
+$ REPO_ROOT=$(git rev-parse --show-toplevel) B2_20_BASE=http://127.0.0.1:8123/preview.html \
+    python docs/handoff/B2/W3-B2-20/artifacts/b220_e2e.py
+
+浏览器：Google Chrome 157.0.8103.38 headless（Playwright 1.61，channel=chrome）
+视口：960x540 DPR=1；手柄为注入的 navigator.getGamepads 假设备（无真实手柄硬件）
+
+## keyboard
+- device: {"device": "keyboard", "padConnected": false, "padId": ""}
+- device_after_key: {"device": "keyboard", "padConnected": false, "padId": ""}
+- focus_menu: m-start
+- scene_after_enter: world
+- world_to_game: True
+- scene_game: game
+- move: {"dx": 3.94, "dy": 0.22}
+- dash_cd: 3.1500000000000004
+- skill_cd: 29.9875
+- levelup_focus: card-0
+- levelup_closed: True
+- levelup_probe: {"scene": "game", "running": true, "paused": false, "level": 18, "pending": 34, "active": true, "wreck": false, "hp": 116}
+- paused: True
+- resumed: True
+- result_focus: r-again
+- restarted_scene: game
+- restarted_result_active: False
+
+## gamepad
+- device: {"device": "gamepad", "padConnected": true, "padId": "Mock Standard Pad (B2-20 prototype)"}
+- scene_game: game
+- move: {"dx": 3.58, "dy": 0.8}
+- dash_cd: 3.1500000000000004
+- skill_cd: 29.9875
+- paused: True
+- resumed: True
+- result_focus: r-again
+- restarted_scene: game
+- after_unplug: {"device": "keyboard", "padConnected": false, "padId": "Mock Standard Pad (B2-20 prototype)"}
+- unplug_hint: 手柄已断开 · 已切回键盘/触控
+
+## touch
+- touch_channel: {"active": true, "dx": 1, "dy": 0, "mag": 1}
+- touch_vs_keyboard: {"active": true, "dx": 1, "dy": 0, "mag": 1, "device": "touch"}
+- touch_release: {"active": false, "mag": 0}
+- double_dash: {"ok": 1, "cd": 3.0500000000000007}
+
+## console / pageerror
+
+- console error: 0
+- pageerror: 0
+- console warning: 4（均为 headless SwiftShader 的 ReadPixels 性能提示，非页面错误）
+  - [keyboard] [.WebGL-0x3a5c001b7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+  - [keyboard] [.WebGL-0x3a5c001b7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+  - [keyboard] [.WebGL-0x3a5c001b7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+  - [keyboard] [.WebGL-0x3a5c001b7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
