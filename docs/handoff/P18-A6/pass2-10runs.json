@@ -1,0 +1,2255 @@
+{
+  "ok": true,
+  "checks": {
+    "runs": true,
+    "allFinished": true,
+    "eachAccepted3": true,
+    "eachRejected3": true,
+    "claimsTrue": true,
+    "rejectsClean": true,
+    "noErrors": true
+  },
+  "decisionCounts": {
+    "heavyTide": {
+      "offered": 9,
+      "accepted": 3,
+      "rejected": 6,
+      "acceptAllClaimMatch": true,
+      "rejectAllClean": true
+    },
+    "calmSea": {
+      "offered": 7,
+      "accepted": 3,
+      "rejected": 4,
+      "acceptAllClaimMatch": true,
+      "rejectAllClean": true
+    },
+    "sacrifice": {
+      "offered": 9,
+      "accepted": 3,
+      "rejected": 6,
+      "acceptAllClaimMatch": true,
+      "rejectAllClean": true
+    }
+  },
+  "runs": [
+    {
+      "runIndex": 1,
+      "seedLabel": "lagoon:scan0",
+      "map": "lagoon",
+      "time": 108.6,
+      "win": false,
+      "forced": false,
+      "kills": 210,
+      "level": 5,
+      "hpEnd": -1.2,
+      "hpMin": -1.2,
+      "maxHpEnd": 87,
+      "relics": 250,
+      "contract": {
+        "win": false,
+        "title": "潮汐契约 · 献祭/静海",
+        "short": "静海：结算 +40 遗物 · 献祭：船体 116→87 · 舷炮已进化",
+        "accepted": [
+          "sacrifice",
+          "calmSea"
+        ],
+        "rejected": [],
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": true,
+            "reason": "tap"
+          },
+          {
+            "id": "calmSea",
+            "accept": true,
+            "reason": "tap"
+          }
+        ],
+        "bonus": {
+          "calmTicks": 10,
+          "calmBonus": 40,
+          "heavyRelicMul": 1,
+          "relicsBefore": 210,
+          "relicsAfter": 250
+        },
+        "sacrifice": {
+          "maxHpBefore": 116,
+          "maxHpAfter": 87,
+          "hpBefore": 102,
+          "hpAfter": 87,
+          "itemLost": "powder",
+          "extraHullCut": 0,
+          "evolved": "broadside"
+        }
+      },
+      "resultCard": {
+        "title": "潮汐契约 · 献祭/静海",
+        "short": "静海：结算 +40 遗物 · 献祭：船体 116→87 · 舷炮已进化"
+      },
+      "codexContracts": [
+        "calmSea",
+        "sacrifice"
+      ],
+      "decisions": [
+        {
+          "runIndex": 1,
+          "seedLabel": "lagoon:scan0",
+          "id": "sacrifice",
+          "name": "献祭契约",
+          "accept": true,
+          "tapped": true,
+          "at": 35,
+          "before": {
+            "hp": 101.73,
+            "maxHp": 116,
+            "items": [
+              "cloak",
+              "powder"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 61,
+            "time": 35,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "after": {
+            "hp": 87,
+            "maxHp": 87,
+            "items": [
+              "cloak"
+            ],
+            "cannonEvolved": true,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 61,
+            "time": 35,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "offeredAt": 35,
+          "chance": 0.8,
+          "card": {
+            "rule": "黑潮献祭：以船体与补给为祭，立刻换来一次不可撤销的形态质变。",
+            "cost": "代价：最大船体 -25%，并失去 1 件已有补给（无补给则再扣 10% 最大船体），不可撤销。",
+            "benefit": "收益：舷侧火炮立刻进化为「连环炮阵」，不可退回。",
+            "refuse": "拒绝：船体与补给原样保留，不扣任何东西。"
+          },
+          "claimMatch": true,
+          "observed": {
+            "maxHp": [
+              116,
+              87
+            ],
+            "items": [
+              [
+                "cloak",
+                "powder"
+              ],
+              [
+                "cloak"
+              ]
+            ],
+            "cannonEvolved": [
+              false,
+              true
+            ]
+          }
+        },
+        {
+          "runIndex": 1,
+          "seedLabel": "lagoon:scan0",
+          "id": "calmSea",
+          "name": "静海契约",
+          "accept": true,
+          "tapped": true,
+          "at": 70.03,
+          "before": {
+            "hp": 64,
+            "maxHp": 87,
+            "items": [
+              "cloak",
+              "light"
+            ],
+            "cannonEvolved": true,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 184,
+            "time": 70.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "after": {
+            "hp": 64,
+            "maxHp": 87,
+            "items": [
+              "cloak",
+              "light"
+            ],
+            "cannonEvolved": true,
+            "weaponRate": 0,
+            "tune": {
+              "spawnRate": 2.34,
+              "cap": 23,
+              "speedMul": 0.884,
+              "dmgMul": 0.85
+            },
+            "kills": 184,
+            "time": 70.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "offeredAt": 70,
+          "chance": 0.8,
+          "card": {
+            "rule": "封炮静海：本局所有主动武器停火，敌群变稀变慢；撑得越久，结算遗物越多。",
+            "cost": "代价：主动武器停火，放弃自动火力与击杀成长。",
+            "benefit": "收益：敌群刷新 -35%、同屏上限约 -25%、速度/伤害 -15%；每存活 10 秒 +4 遗物，撤离成功再 ×1.5。",
+            "refuse": "拒绝：炮口照常，不扣遗物、不扣船体。"
+          },
+          "claimMatch": true,
+          "observed": {
+            "weaponRate": 0,
+            "spawnRate": [
+              3.6,
+              2.34
+            ],
+            "cap": [
+              30,
+              23
+            ],
+            "speedMul": [
+              1.04,
+              0.884
+            ],
+            "dmgMul": [
+              1,
+              0.85
+            ]
+          }
+        }
+      ],
+      "errs": []
+    },
+    {
+      "runIndex": 2,
+      "seedLabel": "lagoon:scan0",
+      "map": "lagoon",
+      "time": 103.8,
+      "win": false,
+      "forced": false,
+      "kills": 202,
+      "level": 5,
+      "hpEnd": -5.3,
+      "hpMin": -5.3,
+      "maxHpEnd": 87,
+      "relics": 327,
+      "contract": {
+        "win": false,
+        "title": "潮汐契约 · 献祭/重潮/静海",
+        "short": "重潮：遗物 +35% · 静海：结算 +40 遗物 · 献祭：船体 116→87 · 舷炮已进化",
+        "accepted": [
+          "sacrifice",
+          "heavyTide",
+          "calmSea"
+        ],
+        "rejected": [],
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": true,
+            "reason": "tap"
+          },
+          {
+            "id": "heavyTide",
+            "accept": true,
+            "reason": "tap"
+          },
+          {
+            "id": "calmSea",
+            "accept": true,
+            "reason": "tap"
+          }
+        ],
+        "bonus": {
+          "calmTicks": 10,
+          "calmBonus": 40,
+          "heavyRelicMul": 1.35,
+          "relicsBefore": 202,
+          "relicsAfter": 327
+        },
+        "sacrifice": {
+          "maxHpBefore": 116,
+          "maxHpAfter": 87,
+          "hpBefore": 97,
+          "hpAfter": 87,
+          "itemLost": "horn",
+          "extraHullCut": 0,
+          "evolved": "broadside"
+        }
+      },
+      "resultCard": {
+        "title": "潮汐契约 · 献祭/重潮/静海",
+        "short": "重潮：遗物 +35% · 静海：结算 +40 遗物 · 献祭：船体 116→87 · 舷炮已进化"
+      },
+      "codexContracts": [
+        "heavyTide",
+        "calmSea",
+        "sacrifice"
+      ],
+      "decisions": [
+        {
+          "runIndex": 2,
+          "seedLabel": "lagoon:scan0",
+          "id": "sacrifice",
+          "name": "献祭契约",
+          "accept": true,
+          "tapped": true,
+          "at": 35,
+          "before": {
+            "hp": 96.68,
+            "maxHp": 116,
+            "items": [
+              "cloak",
+              "horn"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 56,
+            "time": 35,
+            "metaRelics": 250,
+            "pending": false
+          },
+          "after": {
+            "hp": 87,
+            "maxHp": 87,
+            "items": [
+              "cloak"
+            ],
+            "cannonEvolved": true,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 56,
+            "time": 35,
+            "metaRelics": 250,
+            "pending": false
+          },
+          "offeredAt": 35,
+          "chance": 0.8,
+          "card": {
+            "rule": "黑潮献祭：以船体与补给为祭，立刻换来一次不可撤销的形态质变。",
+            "cost": "代价：最大船体 -25%，并失去 1 件已有补给（无补给则再扣 10% 最大船体），不可撤销。",
+            "benefit": "收益：舷侧火炮立刻进化为「连环炮阵」，不可退回。",
+            "refuse": "拒绝：船体与补给原样保留，不扣任何东西。"
+          },
+          "claimMatch": true,
+          "observed": {
+            "maxHp": [
+              116,
+              87
+            ],
+            "items": [
+              [
+                "cloak",
+                "horn"
+              ],
+              [
+                "cloak"
+              ]
+            ],
+            "cannonEvolved": [
+              false,
+              true
+            ]
+          }
+        },
+        {
+          "runIndex": 2,
+          "seedLabel": "lagoon:scan0",
+          "id": "heavyTide",
+          "name": "重潮契约",
+          "accept": true,
+          "tapped": true,
+          "at": 55.03,
+          "before": {
+            "hp": 86.96,
+            "maxHp": 87,
+            "items": [
+              "cloak",
+              "light"
+            ],
+            "cannonEvolved": true,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 124,
+            "time": 55.03,
+            "metaRelics": 250,
+            "pending": false
+          },
+          "after": {
+            "hp": 86.96,
+            "maxHp": 87,
+            "items": [
+              "cloak",
+              "light"
+            ],
+            "cannonEvolved": true,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 4.608,
+              "cap": 35,
+              "speedMul": 1.144,
+              "dmgMul": 1.12
+            },
+            "kills": 124,
+            "time": 55.03,
+            "metaRelics": 250,
+            "pending": false
+          },
+          "offeredAt": 55,
+          "chance": 0.8,
+          "card": {
+            "rule": "接下重潮：整局敌群更密、更凶，换来遗物与卡质提升。",
+            "cost": "代价：敌群刷新 +28%、同屏上限约 +15%、速度 +10%、伤害 +12%，整局不退潮。",
+            "benefit": "收益：遗物结算 +35%；升级三选一优先补新武器/高质卡。",
+            "refuse": "拒绝：潮水照旧，不扣遗物、不扣船体。"
+          },
+          "claimMatch": true,
+          "observed": {
+            "spawnRate": [
+              3.6,
+              4.608
+            ],
+            "cap": [
+              30,
+              35
+            ],
+            "speedMul": [
+              1.04,
+              1.144
+            ],
+            "dmgMul": [
+              1,
+              1.12
+            ]
+          }
+        },
+        {
+          "runIndex": 2,
+          "seedLabel": "lagoon:scan0",
+          "id": "calmSea",
+          "name": "静海契约",
+          "accept": true,
+          "tapped": true,
+          "at": 70.03,
+          "before": {
+            "hp": 77.41,
+            "maxHp": 87,
+            "items": [
+              "cloak",
+              "light"
+            ],
+            "cannonEvolved": true,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 4.608,
+              "cap": 35,
+              "speedMul": 1.144,
+              "dmgMul": 1.12
+            },
+            "kills": 188,
+            "time": 70.03,
+            "metaRelics": 250,
+            "pending": false
+          },
+          "after": {
+            "hp": 77.41,
+            "maxHp": 87,
+            "items": [
+              "cloak",
+              "light"
+            ],
+            "cannonEvolved": true,
+            "weaponRate": 0,
+            "tune": {
+              "spawnRate": 2.9952,
+              "cap": 26,
+              "speedMul": 0.9724,
+              "dmgMul": 0.952
+            },
+            "kills": 188,
+            "time": 70.03,
+            "metaRelics": 250,
+            "pending": false
+          },
+          "offeredAt": 70,
+          "chance": 0.8,
+          "card": {
+            "rule": "封炮静海：本局所有主动武器停火，敌群变稀变慢；撑得越久，结算遗物越多。",
+            "cost": "代价：主动武器停火，放弃自动火力与击杀成长。",
+            "benefit": "收益：敌群刷新 -35%、同屏上限约 -25%、速度/伤害 -15%；每存活 10 秒 +4 遗物，撤离成功再 ×1.5。",
+            "refuse": "拒绝：炮口照常，不扣遗物、不扣船体。"
+          },
+          "claimMatch": true,
+          "observed": {
+            "weaponRate": 0,
+            "spawnRate": [
+              4.608,
+              2.9952
+            ],
+            "cap": [
+              35,
+              26
+            ],
+            "speedMul": [
+              1.144,
+              0.9724
+            ],
+            "dmgMul": [
+              1.12,
+              0.952
+            ]
+          }
+        }
+      ],
+      "errs": []
+    },
+    {
+      "runIndex": 3,
+      "seedLabel": "strait:scan29",
+      "map": "strait",
+      "time": 70.8,
+      "win": false,
+      "forced": false,
+      "kills": 206,
+      "level": 5,
+      "hpEnd": -1.9,
+      "hpMin": -1.9,
+      "maxHpEnd": 116,
+      "relics": 316,
+      "contract": {
+        "win": false,
+        "title": "潮汐契约 · 重潮/静海",
+        "short": "重潮：遗物 +35% · 静海：结算 +28 遗物",
+        "accepted": [
+          "heavyTide",
+          "calmSea"
+        ],
+        "rejected": [],
+        "decisions": [
+          {
+            "id": "heavyTide",
+            "accept": true,
+            "reason": "tap"
+          },
+          {
+            "id": "calmSea",
+            "accept": true,
+            "reason": "tap"
+          }
+        ],
+        "bonus": {
+          "calmTicks": 7,
+          "calmBonus": 28,
+          "heavyRelicMul": 1.35,
+          "relicsBefore": 206,
+          "relicsAfter": 316
+        },
+        "sacrifice": null
+      },
+      "resultCard": {
+        "title": "潮汐契约 · 重潮/静海",
+        "short": "重潮：遗物 +35% · 静海：结算 +28 遗物"
+      },
+      "codexContracts": [
+        "heavyTide",
+        "calmSea"
+      ],
+      "decisions": [
+        {
+          "runIndex": 3,
+          "seedLabel": "strait:scan29",
+          "id": "heavyTide",
+          "name": "重潮契约",
+          "accept": true,
+          "tapped": true,
+          "at": 55.03,
+          "before": {
+            "hp": 30.33,
+            "maxHp": 116,
+            "items": [
+              "repair",
+              "sonar"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 132,
+            "time": 55.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "after": {
+            "hp": 30.33,
+            "maxHp": 116,
+            "items": [
+              "repair",
+              "sonar"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 4.608,
+              "cap": 35,
+              "speedMul": 1.144,
+              "dmgMul": 1.12
+            },
+            "kills": 132,
+            "time": 55.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "offeredAt": 55,
+          "chance": 0.8,
+          "card": {
+            "rule": "接下重潮：整局敌群更密、更凶，换来遗物与卡质提升。",
+            "cost": "代价：敌群刷新 +28%、同屏上限约 +15%、速度 +10%、伤害 +12%，整局不退潮。",
+            "benefit": "收益：遗物结算 +35%；升级三选一优先补新武器/高质卡。",
+            "refuse": "拒绝：潮水照旧，不扣遗物、不扣船体。"
+          },
+          "claimMatch": true,
+          "observed": {
+            "spawnRate": [
+              3.6,
+              4.608
+            ],
+            "cap": [
+              30,
+              35
+            ],
+            "speedMul": [
+              1.04,
+              1.144
+            ],
+            "dmgMul": [
+              1,
+              1.12
+            ]
+          }
+        },
+        {
+          "runIndex": 3,
+          "seedLabel": "strait:scan29",
+          "id": "calmSea",
+          "name": "静海契约",
+          "accept": true,
+          "tapped": true,
+          "at": 70.03,
+          "before": {
+            "hp": 2.75,
+            "maxHp": 116,
+            "items": [
+              "repair",
+              "sonar"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 4.608,
+              "cap": 35,
+              "speedMul": 1.144,
+              "dmgMul": 1.12
+            },
+            "kills": 206,
+            "time": 70.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "after": {
+            "hp": 2.75,
+            "maxHp": 116,
+            "items": [
+              "repair",
+              "sonar"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 0,
+            "tune": {
+              "spawnRate": 2.9952,
+              "cap": 26,
+              "speedMul": 0.9724,
+              "dmgMul": 0.952
+            },
+            "kills": 206,
+            "time": 70.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "offeredAt": 70,
+          "chance": 0.8,
+          "card": {
+            "rule": "封炮静海：本局所有主动武器停火，敌群变稀变慢；撑得越久，结算遗物越多。",
+            "cost": "代价：主动武器停火，放弃自动火力与击杀成长。",
+            "benefit": "收益：敌群刷新 -35%、同屏上限约 -25%、速度/伤害 -15%；每存活 10 秒 +4 遗物，撤离成功再 ×1.5。",
+            "refuse": "拒绝：炮口照常，不扣遗物、不扣船体。"
+          },
+          "claimMatch": true,
+          "observed": {
+            "weaponRate": 0,
+            "spawnRate": [
+              4.608,
+              2.9952
+            ],
+            "cap": [
+              35,
+              26
+            ],
+            "speedMul": [
+              1.144,
+              0.9724
+            ],
+            "dmgMul": [
+              1.12,
+              0.952
+            ]
+          }
+        }
+      ],
+      "errs": []
+    },
+    {
+      "runIndex": 4,
+      "seedLabel": "strait:scan29",
+      "map": "strait",
+      "time": 180,
+      "win": true,
+      "forced": false,
+      "kills": 964,
+      "level": 10,
+      "hpEnd": 31.1,
+      "hpMin": 0,
+      "maxHpEnd": 97,
+      "relics": 1342,
+      "contract": {
+        "win": true,
+        "title": "潮汐契约 · 献祭/重潮",
+        "short": "重潮：遗物 +35% · 献祭：船体 116→87 · 舷炮已进化",
+        "accepted": [
+          "sacrifice",
+          "heavyTide"
+        ],
+        "rejected": [
+          "calmSea"
+        ],
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": true,
+            "reason": "tap"
+          },
+          {
+            "id": "heavyTide",
+            "accept": true,
+            "reason": "tap"
+          },
+          {
+            "id": "calmSea",
+            "accept": false,
+            "reason": "tap"
+          }
+        ],
+        "bonus": {
+          "calmTicks": 18,
+          "calmBonus": 0,
+          "heavyRelicMul": 1.35,
+          "relicsBefore": 994,
+          "relicsAfter": 1342
+        },
+        "sacrifice": {
+          "maxHpBefore": 116,
+          "maxHpAfter": 87,
+          "hpBefore": 83,
+          "hpAfter": 83,
+          "itemLost": "sonar",
+          "extraHullCut": 0,
+          "evolved": "broadside"
+        }
+      },
+      "resultCard": {
+        "title": "潮汐契约 · 献祭/重潮",
+        "short": "重潮：遗物 +35% · 献祭：船体 116→87 · 舷炮已进化"
+      },
+      "codexContracts": [
+        "heavyTide",
+        "calmSea",
+        "sacrifice"
+      ],
+      "decisions": [
+        {
+          "runIndex": 4,
+          "seedLabel": "strait:scan29",
+          "id": "sacrifice",
+          "name": "献祭契约",
+          "accept": true,
+          "tapped": true,
+          "at": 35,
+          "before": {
+            "hp": 82.54,
+            "maxHp": 116,
+            "items": [
+              "repair",
+              "sonar"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 69,
+            "time": 35,
+            "metaRelics": 316,
+            "pending": false
+          },
+          "after": {
+            "hp": 82.54,
+            "maxHp": 87,
+            "items": [
+              "repair"
+            ],
+            "cannonEvolved": true,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 69,
+            "time": 35,
+            "metaRelics": 316,
+            "pending": false
+          },
+          "offeredAt": 35,
+          "chance": 0.8,
+          "card": {
+            "rule": "黑潮献祭：以船体与补给为祭，立刻换来一次不可撤销的形态质变。",
+            "cost": "代价：最大船体 -25%，并失去 1 件已有补给（无补给则再扣 10% 最大船体），不可撤销。",
+            "benefit": "收益：舷侧火炮立刻进化为「连环炮阵」，不可退回。",
+            "refuse": "拒绝：船体与补给原样保留，不扣任何东西。"
+          },
+          "claimMatch": true,
+          "observed": {
+            "maxHp": [
+              116,
+              87
+            ],
+            "items": [
+              [
+                "repair",
+                "sonar"
+              ],
+              [
+                "repair"
+              ]
+            ],
+            "cannonEvolved": [
+              false,
+              true
+            ]
+          }
+        },
+        {
+          "runIndex": 4,
+          "seedLabel": "strait:scan29",
+          "id": "heavyTide",
+          "name": "重潮契约",
+          "accept": true,
+          "tapped": true,
+          "at": 55.03,
+          "before": {
+            "hp": 86.21,
+            "maxHp": 87,
+            "items": [
+              "repair"
+            ],
+            "cannonEvolved": true,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 143,
+            "time": 55.03,
+            "metaRelics": 316,
+            "pending": false
+          },
+          "after": {
+            "hp": 86.21,
+            "maxHp": 87,
+            "items": [
+              "repair"
+            ],
+            "cannonEvolved": true,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 4.608,
+              "cap": 35,
+              "speedMul": 1.144,
+              "dmgMul": 1.12
+            },
+            "kills": 143,
+            "time": 55.03,
+            "metaRelics": 316,
+            "pending": false
+          },
+          "offeredAt": 55,
+          "chance": 0.8,
+          "card": {
+            "rule": "接下重潮：整局敌群更密、更凶，换来遗物与卡质提升。",
+            "cost": "代价：敌群刷新 +28%、同屏上限约 +15%、速度 +10%、伤害 +12%，整局不退潮。",
+            "benefit": "收益：遗物结算 +35%；升级三选一优先补新武器/高质卡。",
+            "refuse": "拒绝：潮水照旧，不扣遗物、不扣船体。"
+          },
+          "claimMatch": true,
+          "observed": {
+            "spawnRate": [
+              3.6,
+              4.608
+            ],
+            "cap": [
+              30,
+              35
+            ],
+            "speedMul": [
+              1.04,
+              1.144
+            ],
+            "dmgMul": [
+              1,
+              1.12
+            ]
+          }
+        },
+        {
+          "runIndex": 4,
+          "seedLabel": "strait:scan29",
+          "id": "calmSea",
+          "name": "静海契约",
+          "accept": false,
+          "tapped": true,
+          "at": 70.03,
+          "before": {
+            "hp": 75.15,
+            "maxHp": 87,
+            "items": [
+              "repair",
+              "stasis"
+            ],
+            "cannonEvolved": true,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 4.608,
+              "cap": 35,
+              "speedMul": 1.144,
+              "dmgMul": 1.12
+            },
+            "kills": 210,
+            "time": 70.03,
+            "metaRelics": 316,
+            "pending": false
+          },
+          "after": {
+            "hp": 75.15,
+            "maxHp": 87,
+            "items": [
+              "repair",
+              "stasis"
+            ],
+            "cannonEvolved": true,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 4.608,
+              "cap": 35,
+              "speedMul": 1.144,
+              "dmgMul": 1.12
+            },
+            "kills": 210,
+            "time": 70.03,
+            "metaRelics": 316,
+            "pending": false
+          },
+          "offeredAt": 70,
+          "chance": 0.8,
+          "card": {
+            "rule": "封炮静海：本局所有主动武器停火，敌群变稀变慢；撑得越久，结算遗物越多。",
+            "cost": "代价：主动武器停火，放弃自动火力与击杀成长。",
+            "benefit": "收益：敌群刷新 -35%、同屏上限约 -25%、速度/伤害 -15%；每存活 10 秒 +4 遗物，撤离成功再 ×1.5。",
+            "refuse": "拒绝：炮口照常，不扣遗物、不扣船体。"
+          },
+          "rejectClean": true
+        }
+      ],
+      "errs": []
+    },
+    {
+      "runIndex": 5,
+      "seedLabel": "isles:scan2",
+      "map": "isles",
+      "time": 180,
+      "win": true,
+      "forced": false,
+      "kills": 788,
+      "level": 10,
+      "hpEnd": 28.5,
+      "hpMin": 0.2,
+      "maxHpEnd": 116,
+      "relics": 818,
+      "contract": {
+        "win": true,
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮 · 遗物与船体原样",
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "heavyTide"
+        ],
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "reason": "tap"
+          },
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "reason": "tap"
+          }
+        ],
+        "bonus": {
+          "calmTicks": 18,
+          "calmBonus": 0,
+          "heavyRelicMul": 1,
+          "relicsBefore": 818,
+          "relicsAfter": 818
+        },
+        "sacrifice": null
+      },
+      "resultCard": {
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮 · 遗物与船体原样"
+      },
+      "codexContracts": [
+        "heavyTide",
+        "sacrifice"
+      ],
+      "decisions": [
+        {
+          "runIndex": 5,
+          "seedLabel": "isles:scan2",
+          "id": "sacrifice",
+          "name": "献祭契约",
+          "accept": false,
+          "tapped": true,
+          "at": 35,
+          "before": {
+            "hp": 84.98,
+            "maxHp": 116,
+            "items": [
+              "repair"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 74,
+            "time": 35,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "after": {
+            "hp": 84.98,
+            "maxHp": 116,
+            "items": [
+              "repair"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 74,
+            "time": 35,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "offeredAt": 35,
+          "chance": 0.8,
+          "card": {
+            "rule": "黑潮献祭：以船体与补给为祭，立刻换来一次不可撤销的形态质变。",
+            "cost": "代价：最大船体 -25%，并失去 1 件已有补给（无补给则再扣 10% 最大船体），不可撤销。",
+            "benefit": "收益：舷侧火炮立刻进化为「连环炮阵」，不可退回。",
+            "refuse": "拒绝：船体与补给原样保留，不扣任何东西。"
+          },
+          "rejectClean": true
+        },
+        {
+          "runIndex": 5,
+          "seedLabel": "isles:scan2",
+          "id": "heavyTide",
+          "name": "重潮契约",
+          "accept": false,
+          "tapped": true,
+          "at": 55.03,
+          "before": {
+            "hp": 60.93,
+            "maxHp": 116,
+            "items": [
+              "repair",
+              "raft"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 137,
+            "time": 55.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "after": {
+            "hp": 60.93,
+            "maxHp": 116,
+            "items": [
+              "repair",
+              "raft"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 137,
+            "time": 55.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "offeredAt": 55,
+          "chance": 0.8,
+          "card": {
+            "rule": "接下重潮：整局敌群更密、更凶，换来遗物与卡质提升。",
+            "cost": "代价：敌群刷新 +28%、同屏上限约 +15%、速度 +10%、伤害 +12%，整局不退潮。",
+            "benefit": "收益：遗物结算 +35%；升级三选一优先补新武器/高质卡。",
+            "refuse": "拒绝：潮水照旧，不扣遗物、不扣船体。"
+          },
+          "rejectClean": true
+        }
+      ],
+      "errs": []
+    },
+    {
+      "runIndex": 6,
+      "seedLabel": "isles:scan2",
+      "map": "isles",
+      "time": 68.8,
+      "win": false,
+      "forced": false,
+      "kills": 161,
+      "level": 5,
+      "hpEnd": -0.8,
+      "hpMin": -0.8,
+      "maxHpEnd": 116,
+      "relics": 161,
+      "contract": {
+        "win": false,
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮 · 遗物与船体原样",
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "heavyTide"
+        ],
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "reason": "tap"
+          },
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "reason": "tap"
+          }
+        ],
+        "bonus": {
+          "calmTicks": 6,
+          "calmBonus": 0,
+          "heavyRelicMul": 1,
+          "relicsBefore": 161,
+          "relicsAfter": 161
+        },
+        "sacrifice": null
+      },
+      "resultCard": {
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮 · 遗物与船体原样"
+      },
+      "codexContracts": [
+        "heavyTide",
+        "sacrifice"
+      ],
+      "decisions": [
+        {
+          "runIndex": 6,
+          "seedLabel": "isles:scan2",
+          "id": "sacrifice",
+          "name": "献祭契约",
+          "accept": false,
+          "tapped": true,
+          "at": 35,
+          "before": {
+            "hp": 68.19,
+            "maxHp": 116,
+            "items": [
+              "powder",
+              "recon"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 49,
+            "time": 35,
+            "metaRelics": 818,
+            "pending": false
+          },
+          "after": {
+            "hp": 68.19,
+            "maxHp": 116,
+            "items": [
+              "powder",
+              "recon"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 49,
+            "time": 35,
+            "metaRelics": 818,
+            "pending": false
+          },
+          "offeredAt": 35,
+          "chance": 0.8,
+          "card": {
+            "rule": "黑潮献祭：以船体与补给为祭，立刻换来一次不可撤销的形态质变。",
+            "cost": "代价：最大船体 -25%，并失去 1 件已有补给（无补给则再扣 10% 最大船体），不可撤销。",
+            "benefit": "收益：舷侧火炮立刻进化为「连环炮阵」，不可退回。",
+            "refuse": "拒绝：船体与补给原样保留，不扣任何东西。"
+          },
+          "rejectClean": true
+        },
+        {
+          "runIndex": 6,
+          "seedLabel": "isles:scan2",
+          "id": "heavyTide",
+          "name": "重潮契约",
+          "accept": false,
+          "tapped": true,
+          "at": 55.03,
+          "before": {
+            "hp": 49.9,
+            "maxHp": 116,
+            "items": [
+              "powder",
+              "recon"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 107,
+            "time": 55.03,
+            "metaRelics": 818,
+            "pending": false
+          },
+          "after": {
+            "hp": 49.9,
+            "maxHp": 116,
+            "items": [
+              "powder",
+              "recon"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 107,
+            "time": 55.03,
+            "metaRelics": 818,
+            "pending": false
+          },
+          "offeredAt": 55,
+          "chance": 0.8,
+          "card": {
+            "rule": "接下重潮：整局敌群更密、更凶，换来遗物与卡质提升。",
+            "cost": "代价：敌群刷新 +28%、同屏上限约 +15%、速度 +10%、伤害 +12%，整局不退潮。",
+            "benefit": "收益：遗物结算 +35%；升级三选一优先补新武器/高质卡。",
+            "refuse": "拒绝：潮水照旧，不扣遗物、不扣船体。"
+          },
+          "rejectClean": true
+        }
+      ],
+      "errs": []
+    },
+    {
+      "runIndex": 7,
+      "seedLabel": "abyss:scan1",
+      "map": "abyss",
+      "time": 100.4,
+      "win": false,
+      "forced": false,
+      "kills": 321,
+      "level": 7,
+      "hpEnd": -2.9,
+      "hpMin": -2.9,
+      "maxHpEnd": 116,
+      "relics": 321,
+      "contract": {
+        "win": false,
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮 · 遗物与船体原样",
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "heavyTide"
+        ],
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "reason": "tap"
+          },
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "reason": "tap"
+          }
+        ],
+        "bonus": {
+          "calmTicks": 10,
+          "calmBonus": 0,
+          "heavyRelicMul": 1,
+          "relicsBefore": 321,
+          "relicsAfter": 321
+        },
+        "sacrifice": null
+      },
+      "resultCard": {
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮 · 遗物与船体原样"
+      },
+      "codexContracts": [
+        "heavyTide",
+        "sacrifice"
+      ],
+      "decisions": [
+        {
+          "runIndex": 7,
+          "seedLabel": "abyss:scan1",
+          "id": "sacrifice",
+          "name": "献祭契约",
+          "accept": false,
+          "tapped": true,
+          "at": 35,
+          "before": {
+            "hp": 77,
+            "maxHp": 116,
+            "items": [
+              "repair"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 63,
+            "time": 35,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "after": {
+            "hp": 77,
+            "maxHp": 116,
+            "items": [
+              "repair"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 63,
+            "time": 35,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "offeredAt": 35,
+          "chance": 0.8,
+          "card": {
+            "rule": "黑潮献祭：以船体与补给为祭，立刻换来一次不可撤销的形态质变。",
+            "cost": "代价：最大船体 -25%，并失去 1 件已有补给（无补给则再扣 10% 最大船体），不可撤销。",
+            "benefit": "收益：舷侧火炮立刻进化为「连环炮阵」，不可退回。",
+            "refuse": "拒绝：船体与补给原样保留，不扣任何东西。"
+          },
+          "rejectClean": true
+        },
+        {
+          "runIndex": 7,
+          "seedLabel": "abyss:scan1",
+          "id": "heavyTide",
+          "name": "重潮契约",
+          "accept": false,
+          "tapped": true,
+          "at": 55.03,
+          "before": {
+            "hp": 49.67,
+            "maxHp": 116,
+            "items": [
+              "repair",
+              "cloak"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 126,
+            "time": 55.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "after": {
+            "hp": 49.67,
+            "maxHp": 116,
+            "items": [
+              "repair",
+              "cloak"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 126,
+            "time": 55.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "offeredAt": 55,
+          "chance": 0.8,
+          "card": {
+            "rule": "接下重潮：整局敌群更密、更凶，换来遗物与卡质提升。",
+            "cost": "代价：敌群刷新 +28%、同屏上限约 +15%、速度 +10%、伤害 +12%，整局不退潮。",
+            "benefit": "收益：遗物结算 +35%；升级三选一优先补新武器/高质卡。",
+            "refuse": "拒绝：潮水照旧，不扣遗物、不扣船体。"
+          },
+          "rejectClean": true
+        }
+      ],
+      "errs": []
+    },
+    {
+      "runIndex": 8,
+      "seedLabel": "abyss:scan1",
+      "map": "abyss",
+      "time": 180,
+      "win": true,
+      "forced": false,
+      "kills": 800,
+      "level": 12,
+      "hpEnd": 104.1,
+      "hpMin": 32.4,
+      "maxHpEnd": 116,
+      "relics": 830,
+      "contract": {
+        "win": true,
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮/静海 · 遗物与船体原样",
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "heavyTide",
+          "calmSea"
+        ],
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "reason": "tap"
+          },
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "reason": "tap"
+          },
+          {
+            "id": "calmSea",
+            "accept": false,
+            "reason": "tap"
+          }
+        ],
+        "bonus": {
+          "calmTicks": 18,
+          "calmBonus": 0,
+          "heavyRelicMul": 1,
+          "relicsBefore": 830,
+          "relicsAfter": 830
+        },
+        "sacrifice": null
+      },
+      "resultCard": {
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮/静海 · 遗物与船体原样"
+      },
+      "codexContracts": [
+        "heavyTide",
+        "calmSea",
+        "sacrifice"
+      ],
+      "decisions": [
+        {
+          "runIndex": 8,
+          "seedLabel": "abyss:scan1",
+          "id": "sacrifice",
+          "name": "献祭契约",
+          "accept": false,
+          "tapped": true,
+          "at": 35,
+          "before": {
+            "hp": 98.53,
+            "maxHp": 116,
+            "items": [
+              "repair"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 73,
+            "time": 35,
+            "metaRelics": 321,
+            "pending": false
+          },
+          "after": {
+            "hp": 98.53,
+            "maxHp": 116,
+            "items": [
+              "repair"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 73,
+            "time": 35,
+            "metaRelics": 321,
+            "pending": false
+          },
+          "offeredAt": 35,
+          "chance": 0.8,
+          "card": {
+            "rule": "黑潮献祭：以船体与补给为祭，立刻换来一次不可撤销的形态质变。",
+            "cost": "代价：最大船体 -25%，并失去 1 件已有补给（无补给则再扣 10% 最大船体），不可撤销。",
+            "benefit": "收益：舷侧火炮立刻进化为「连环炮阵」，不可退回。",
+            "refuse": "拒绝：船体与补给原样保留，不扣任何东西。"
+          },
+          "rejectClean": true
+        },
+        {
+          "runIndex": 8,
+          "seedLabel": "abyss:scan1",
+          "id": "heavyTide",
+          "name": "重潮契约",
+          "accept": false,
+          "tapped": true,
+          "at": 55.03,
+          "before": {
+            "hp": 87,
+            "maxHp": 116,
+            "items": [
+              "repair",
+              "recon"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 138,
+            "time": 55.03,
+            "metaRelics": 321,
+            "pending": false
+          },
+          "after": {
+            "hp": 87,
+            "maxHp": 116,
+            "items": [
+              "repair",
+              "recon"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 138,
+            "time": 55.03,
+            "metaRelics": 321,
+            "pending": false
+          },
+          "offeredAt": 55,
+          "chance": 0.8,
+          "card": {
+            "rule": "接下重潮：整局敌群更密、更凶，换来遗物与卡质提升。",
+            "cost": "代价：敌群刷新 +28%、同屏上限约 +15%、速度 +10%、伤害 +12%，整局不退潮。",
+            "benefit": "收益：遗物结算 +35%；升级三选一优先补新武器/高质卡。",
+            "refuse": "拒绝：潮水照旧，不扣遗物、不扣船体。"
+          },
+          "rejectClean": true
+        },
+        {
+          "runIndex": 8,
+          "seedLabel": "abyss:scan1",
+          "id": "calmSea",
+          "name": "静海契约",
+          "accept": false,
+          "tapped": true,
+          "at": 70.03,
+          "before": {
+            "hp": 78.43,
+            "maxHp": 116,
+            "items": [
+              "repair",
+              "recon"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 198,
+            "time": 70.03,
+            "metaRelics": 321,
+            "pending": false
+          },
+          "after": {
+            "hp": 78.43,
+            "maxHp": 116,
+            "items": [
+              "repair",
+              "recon"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 198,
+            "time": 70.03,
+            "metaRelics": 321,
+            "pending": false
+          },
+          "offeredAt": 70,
+          "chance": 0.8,
+          "card": {
+            "rule": "封炮静海：本局所有主动武器停火，敌群变稀变慢；撑得越久，结算遗物越多。",
+            "cost": "代价：主动武器停火，放弃自动火力与击杀成长。",
+            "benefit": "收益：敌群刷新 -35%、同屏上限约 -25%、速度/伤害 -15%；每存活 10 秒 +4 遗物，撤离成功再 ×1.5。",
+            "refuse": "拒绝：炮口照常，不扣遗物、不扣船体。"
+          },
+          "rejectClean": true
+        }
+      ],
+      "errs": []
+    },
+    {
+      "runIndex": 9,
+      "seedLabel": "vortex:scan11",
+      "map": "vortex",
+      "time": 180,
+      "win": true,
+      "forced": false,
+      "kills": 807,
+      "level": 13,
+      "hpEnd": 68.3,
+      "hpMin": 30.6,
+      "maxHpEnd": 116,
+      "relics": 837,
+      "contract": {
+        "win": true,
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮/静海 · 遗物与船体原样",
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "heavyTide",
+          "calmSea"
+        ],
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "reason": "tap"
+          },
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "reason": "tap"
+          },
+          {
+            "id": "calmSea",
+            "accept": false,
+            "reason": "tap"
+          }
+        ],
+        "bonus": {
+          "calmTicks": 18,
+          "calmBonus": 0,
+          "heavyRelicMul": 1,
+          "relicsBefore": 837,
+          "relicsAfter": 837
+        },
+        "sacrifice": null
+      },
+      "resultCard": {
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮/静海 · 遗物与船体原样"
+      },
+      "codexContracts": [
+        "heavyTide",
+        "calmSea",
+        "sacrifice"
+      ],
+      "decisions": [
+        {
+          "runIndex": 9,
+          "seedLabel": "vortex:scan11",
+          "id": "sacrifice",
+          "name": "献祭契约",
+          "accept": false,
+          "tapped": true,
+          "at": 35,
+          "before": {
+            "hp": 108.08,
+            "maxHp": 116,
+            "items": [
+              "sail",
+              "horn"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 76,
+            "time": 35,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "after": {
+            "hp": 108.08,
+            "maxHp": 116,
+            "items": [
+              "sail",
+              "horn"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 76,
+            "time": 35,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "offeredAt": 35,
+          "chance": 0.8,
+          "card": {
+            "rule": "黑潮献祭：以船体与补给为祭，立刻换来一次不可撤销的形态质变。",
+            "cost": "代价：最大船体 -25%，并失去 1 件已有补给（无补给则再扣 10% 最大船体），不可撤销。",
+            "benefit": "收益：舷侧火炮立刻进化为「连环炮阵」，不可退回。",
+            "refuse": "拒绝：船体与补给原样保留，不扣任何东西。"
+          },
+          "rejectClean": true
+        },
+        {
+          "runIndex": 9,
+          "seedLabel": "vortex:scan11",
+          "id": "heavyTide",
+          "name": "重潮契约",
+          "accept": false,
+          "tapped": true,
+          "at": 55.03,
+          "before": {
+            "hp": 87.95,
+            "maxHp": 116,
+            "items": [
+              "sail",
+              "horn"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 134,
+            "time": 55.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "after": {
+            "hp": 87.95,
+            "maxHp": 116,
+            "items": [
+              "sail",
+              "horn"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 134,
+            "time": 55.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "offeredAt": 55,
+          "chance": 0.8,
+          "card": {
+            "rule": "接下重潮：整局敌群更密、更凶，换来遗物与卡质提升。",
+            "cost": "代价：敌群刷新 +28%、同屏上限约 +15%、速度 +10%、伤害 +12%，整局不退潮。",
+            "benefit": "收益：遗物结算 +35%；升级三选一优先补新武器/高质卡。",
+            "refuse": "拒绝：潮水照旧，不扣遗物、不扣船体。"
+          },
+          "rejectClean": true
+        },
+        {
+          "runIndex": 9,
+          "seedLabel": "vortex:scan11",
+          "id": "calmSea",
+          "name": "静海契约",
+          "accept": false,
+          "tapped": true,
+          "at": 70.03,
+          "before": {
+            "hp": 71.75,
+            "maxHp": 116,
+            "items": [
+              "sail",
+              "horn"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 194,
+            "time": 70.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "after": {
+            "hp": 71.75,
+            "maxHp": 116,
+            "items": [
+              "sail",
+              "horn"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 194,
+            "time": 70.03,
+            "metaRelics": 0,
+            "pending": false
+          },
+          "offeredAt": 70,
+          "chance": 0.8,
+          "card": {
+            "rule": "封炮静海：本局所有主动武器停火，敌群变稀变慢；撑得越久，结算遗物越多。",
+            "cost": "代价：主动武器停火，放弃自动火力与击杀成长。",
+            "benefit": "收益：敌群刷新 -35%、同屏上限约 -25%、速度/伤害 -15%；每存活 10 秒 +4 遗物，撤离成功再 ×1.5。",
+            "refuse": "拒绝：炮口照常，不扣遗物、不扣船体。"
+          },
+          "rejectClean": true
+        }
+      ],
+      "errs": []
+    },
+    {
+      "runIndex": 10,
+      "seedLabel": "vortex:scan11",
+      "map": "vortex",
+      "time": 111.6,
+      "win": false,
+      "forced": false,
+      "kills": 364,
+      "level": 8,
+      "hpEnd": -1.1,
+      "hpMin": -1.1,
+      "maxHpEnd": 116,
+      "relics": 364,
+      "contract": {
+        "win": false,
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮/静海 · 遗物与船体原样",
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "heavyTide",
+          "calmSea"
+        ],
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "reason": "tap"
+          },
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "reason": "tap"
+          },
+          {
+            "id": "calmSea",
+            "accept": false,
+            "reason": "tap"
+          }
+        ],
+        "bonus": {
+          "calmTicks": 11,
+          "calmBonus": 0,
+          "heavyRelicMul": 1,
+          "relicsBefore": 364,
+          "relicsAfter": 364
+        },
+        "sacrifice": null
+      },
+      "resultCard": {
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮/静海 · 遗物与船体原样"
+      },
+      "codexContracts": [
+        "heavyTide",
+        "calmSea",
+        "sacrifice"
+      ],
+      "decisions": [
+        {
+          "runIndex": 10,
+          "seedLabel": "vortex:scan11",
+          "id": "sacrifice",
+          "name": "献祭契约",
+          "accept": false,
+          "tapped": true,
+          "at": 35,
+          "before": {
+            "hp": 93.06,
+            "maxHp": 116,
+            "items": [
+              "vortex",
+              "stasis"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 64,
+            "time": 35,
+            "metaRelics": 837,
+            "pending": false
+          },
+          "after": {
+            "hp": 93.06,
+            "maxHp": 116,
+            "items": [
+              "vortex",
+              "stasis"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 2.2,
+              "cap": 18,
+              "speedMul": 1,
+              "dmgMul": 1
+            },
+            "kills": 64,
+            "time": 35,
+            "metaRelics": 837,
+            "pending": false
+          },
+          "offeredAt": 35,
+          "chance": 0.8,
+          "card": {
+            "rule": "黑潮献祭：以船体与补给为祭，立刻换来一次不可撤销的形态质变。",
+            "cost": "代价：最大船体 -25%，并失去 1 件已有补给（无补给则再扣 10% 最大船体），不可撤销。",
+            "benefit": "收益：舷侧火炮立刻进化为「连环炮阵」，不可退回。",
+            "refuse": "拒绝：船体与补给原样保留，不扣任何东西。"
+          },
+          "rejectClean": true
+        },
+        {
+          "runIndex": 10,
+          "seedLabel": "vortex:scan11",
+          "id": "heavyTide",
+          "name": "重潮契约",
+          "accept": false,
+          "tapped": true,
+          "at": 55.03,
+          "before": {
+            "hp": 57.13,
+            "maxHp": 116,
+            "items": [
+              "vortex",
+              "stasis"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 124,
+            "time": 55.03,
+            "metaRelics": 837,
+            "pending": false
+          },
+          "after": {
+            "hp": 57.13,
+            "maxHp": 116,
+            "items": [
+              "vortex",
+              "stasis"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 124,
+            "time": 55.03,
+            "metaRelics": 837,
+            "pending": false
+          },
+          "offeredAt": 55,
+          "chance": 0.8,
+          "card": {
+            "rule": "接下重潮：整局敌群更密、更凶，换来遗物与卡质提升。",
+            "cost": "代价：敌群刷新 +28%、同屏上限约 +15%、速度 +10%、伤害 +12%，整局不退潮。",
+            "benefit": "收益：遗物结算 +35%；升级三选一优先补新武器/高质卡。",
+            "refuse": "拒绝：潮水照旧，不扣遗物、不扣船体。"
+          },
+          "rejectClean": true
+        },
+        {
+          "runIndex": 10,
+          "seedLabel": "vortex:scan11",
+          "id": "calmSea",
+          "name": "静海契约",
+          "accept": false,
+          "tapped": true,
+          "at": 70.03,
+          "before": {
+            "hp": 55.81,
+            "maxHp": 116,
+            "items": [
+              "vortex",
+              "stasis"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 177,
+            "time": 70.03,
+            "metaRelics": 837,
+            "pending": false
+          },
+          "after": {
+            "hp": 55.81,
+            "maxHp": 116,
+            "items": [
+              "vortex",
+              "stasis"
+            ],
+            "cannonEvolved": false,
+            "weaponRate": 1,
+            "tune": {
+              "spawnRate": 3.6,
+              "cap": 30,
+              "speedMul": 1.04,
+              "dmgMul": 1
+            },
+            "kills": 177,
+            "time": 70.03,
+            "metaRelics": 837,
+            "pending": false
+          },
+          "offeredAt": 70,
+          "chance": 0.8,
+          "card": {
+            "rule": "封炮静海：本局所有主动武器停火，敌群变稀变慢；撑得越久，结算遗物越多。",
+            "cost": "代价：主动武器停火，放弃自动火力与击杀成长。",
+            "benefit": "收益：敌群刷新 -35%、同屏上限约 -25%、速度/伤害 -15%；每存活 10 秒 +4 遗物，撤离成功再 ×1.5。",
+            "refuse": "拒绝：炮口照常，不扣遗物、不扣船体。"
+          },
+          "rejectClean": true
+        }
+      ],
+      "errs": []
+    }
+  ],
+  "pageErrs": []
+}
