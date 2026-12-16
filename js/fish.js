@@ -243,6 +243,11 @@ export class FishSchool {
     f.summonCharge = 0;     // 鮟鱇召唤前摇
     f.summonCd = 5 + this.rand() * 4;
     f.summoned = 0;
+    // P18-B4 新敌人 / 新被动状态：全部逐项清空，避免对象池复用串状态
+    f.rushT = 0; f.rushWindup = 0; f.rushCd = 1.6 + this.rand() * 2.2; f.rushAng = 0;
+    f.siphonCharge = 0; f.siphonCd = 2.0 + this.rand() * 3.0; f.siphonTx = x; f.siphonTy = y;
+    f.empowerCharge = 0; f.empowerCd = 2.4 + this.rand() * 3.4; f.empowerT = 0; f.empowerPulse = 0;
+    f.stunT = 0; f.barnacleT = 0; f.barnacleCd = 0; f.barnacleAmp = 0;
     f.tel = 0;              // 形体预警强度 0..1（由行为状态驱动，供渲染使用）
     return f;
   }
@@ -276,7 +281,8 @@ export class FishSchool {
       const f = this.fishes[i];
       if (f.dead) continue;
       if (f.mode === 'windup' || f.mode === 'dash' || f.zapCharge > 0
-        || f.inkCharge > 0 || f.summonCharge > 0 || f.press > 0) busy++;
+        || f.inkCharge > 0 || f.summonCharge > 0 || f.press > 0
+        || f.rushWindup > 0 || f.rushT > 0 || f.siphonCharge > 0 || f.empowerCharge > 0) busy++;
     }
     const budget = Math.min(BUD.max, Math.round(BUD.base + stage * BUD.perStage));
     this._atkBudget = Math.max(0, budget - busy);
@@ -333,6 +339,14 @@ export class FishSchool {
       f.press = Math.max(0, (f.press || 0) - dt);
       f.inkCd = Math.max(0, (f.inkCd || 0) - dt);
       f.summonCd = Math.max(0, (f.summonCd || 0) - dt);
+      f.rushCd = Math.max(0, (f.rushCd || 0) - dt);
+      f.siphonCd = Math.max(0, (f.siphonCd || 0) - dt);
+      f.empowerCd = Math.max(0, (f.empowerCd || 0) - dt);
+      f.empowerT = Math.max(0, (f.empowerT || 0) - dt);
+      f.empowerPulse = Math.max(0, (f.empowerPulse || 0) - dt);
+      f.stunT = Math.max(0, (f.stunT || 0) - dt);
+      f.barnacleT = Math.max(0, (f.barnacleT || 0) - dt);
+      f.barnacleCd = Math.max(0, (f.barnacleCd || 0) - dt);
       f.roleT = (f.roleT || 0) - dt;
       f.tel = Math.max(0, (f.tel || 0) - dt * 2.2);
       f.affixFlash = Math.max(0, (f.affixFlash || 0) - dt * 3);
@@ -341,6 +355,12 @@ export class FishSchool {
       if (f.frozenT > 0) {
         f.vx = 0;
         f.vy = 0;
+        continue;
+      }
+      // 裂礁鱼撞礁僵直：停住露出破绽（僵直期受伤 +50%）
+      if (f.stunT > 0) {
+        f.vx = 0; f.vy = 0;
+        f.rushT = 0; f.rushWindup = 0;
         continue;
       }
 
@@ -365,6 +385,24 @@ export class FishSchool {
       const d2 = dx * dx + dy * dy;
       const d = Math.sqrt(d2) || 1;
       const aggro = d2 < c.aggroRange * c.aggroRange;
+
+      // 声饵铃：范围内的鱼改扑声饵（丢下船、不攻击），给聚怪/脱身一个决策窗口
+      const decoy = p && p.decoy && p.decoy.t > 0
+        && (f.x - p.decoy.x) ** 2 + (f.y - p.decoy.y) ** 2 < p.decoy.radius ** 2 ? p.decoy : null;
+      if (decoy) {
+        const ddx = decoy.x - f.x, ddy = decoy.y - f.y;
+        const dd = Math.hypot(ddx, ddy) || 1;
+        const ta = Math.atan2(ddy, ddx);
+        f.angle = lerpAngle(f.angle, ta, Math.min(1, dt * 4.5));
+        const sp = c.chaseSpeed * 0.95 * p.speedMul * (f.speedK || 1) * (f.slowT > 0 ? 0.55 : 1);
+        const go = dd > 28 ? 1 : 0.08;
+        f.vx = Math.cos(f.angle) * sp * go;
+        f.vy = Math.sin(f.angle) * sp * go;
+        f.x = clamp(f.x + f.vx * dt, 30, this.map.width - 30);
+        f.y = clamp(f.y + f.vy * dt, 30, this.map.height - 30);
+        this._avoidRocks(f);
+        continue;
+      }
 
       // 灯鮟鱇：诱灯先蓄力（红圈收拢）再拉船——蓄力结束前冲出半径即可免拉/免伤
       if (f.kind === 'angler') {
@@ -452,6 +490,96 @@ export class FishSchool {
 
       // ── 行为差异：不换外观，改"怎么打到你" ──
       const B = FISH_BEHAVIOR;
+
+      // ── P18-B4 三类新敌人：各自独立行为与可反制窗口 ──
+      // 裂礁鱼（压迫）：前摇后沿锁定直线冲撞；撞礁/撞边僵直 1.6s 并易伤
+      if (f.kind === 'rammer') {
+        const R = FISH_AI.rammer;
+        if (f.rushWindup > 0) {
+          f.rushWindup -= dt;
+          f.tel = Math.max(f.tel, 0.35 + 0.65 * (1 - f.rushWindup / R.windup));
+          if (f.rushWindup <= 0) {
+            f.rushT = R.time;
+            f.tel = 0.8;
+            events.push({ type: 'rammerRush', x: f.x, y: f.y, ang: f.rushAng, playerId: ship.playerId });
+          }
+        } else if (f.rushT > 0) {
+          f.rushT -= dt;
+          f.tel = Math.max(f.tel, 0.5);
+          if (this._rammerHitObstacle(f)) {
+            f.rushT = 0;
+            f.stunT = R.stun;
+            f.rushCd = R.cd;
+            f.tel = 0;
+            events.push({ type: 'rammerCrash', x: f.x, y: f.y, playerId: ship.playerId });
+          } else if (f.rushT <= 0) {
+            f.rushCd = R.cd;
+            f.mode = 'orbit';
+            f.modeT = 1.4;
+          }
+        } else if (aggro && d < R.range && f.rushCd <= 0 && this._atkBudget > 0) {
+          this._atkBudget--;
+          f.rushWindup = R.windup;
+          f.rushAng = Math.atan2(ship.y + ship.vy * 0.25 - f.y, ship.x + ship.vx * 0.25 - f.x);
+          f.rushCd = R.cd;
+        }
+      } else if (f.kind === 'siphon') {
+        // 潮喷贝（区域封控）：停下来锁落点蓄力，出逆流封控区（减速 + 外推，不掉血）
+        const S = FISH_AI.siphon;
+        if (f.siphonCharge > 0) {
+          f.siphonCharge -= dt;
+          f.tel = Math.max(f.tel, 0.35 + 0.65 * (1 - f.siphonCharge / S.charge));
+          if (f.siphonCharge <= 0) {
+            this.zones.push({
+              type: 'press', x: f.siphonTx, y: f.siphonTy, r: S.radius,
+              t: S.zoneTime, max: S.zoneTime, drag: S.drag, push: S.push,
+            });
+            events.push({ type: 'siphonZone', x: f.siphonTx, y: f.siphonTy, radius: S.radius, playerId: ship.playerId });
+            f.siphonCd = S.cd;
+          }
+        } else if (aggro && d < S.range && f.siphonCd <= 0 && this._atkBudget > 0) {
+          this._atkBudget--;
+          f.siphonCharge = S.charge;
+          f.siphonTx = clamp(ship.x + (ship.vx || 0) * 0.35, 40, this.map.width - 40);
+          f.siphonTy = clamp(ship.y + (ship.vy || 0) * 0.35, 40, this.map.height - 40);
+        }
+      } else if (f.kind === 'herald') {
+        // 鸣潮鱼（支援）：蓄力后给周围鱼清状态、回血并短暂加速；杀它/打断它即可拆支援
+        const H = FISH_AI.herald;
+        if (f.empowerCharge > 0) {
+          f.empowerCharge -= dt;
+          f.tel = Math.max(f.tel, 0.35 + 0.65 * (1 - f.empowerCharge / H.charge));
+          if (f.empowerCharge <= 0) {
+            let n = 0;
+            for (const o of this.fishes) {
+              if (o === f || o.dead) continue;
+              const rr = H.pulseRadius + (o.radius || 0);
+              if ((o.x - f.x) ** 2 + (o.y - f.y) ** 2 > rr * rr) continue;
+              o.empowerT = Math.max(o.empowerT || 0, H.buffTime);
+              o.burnT = 0; o.burnDps = 0; o.burnTick = 0;
+              o.slowT = 0; o.frozenT = 0; o.chillT = 0; o.freezeMeter = 0; o.oilT = 0;
+              if (o.hp > 0 && o.hp < o.maxHp) o.hp = Math.min(o.maxHp, o.hp + o.maxHp * H.heal);
+              n++;
+            }
+            f.empowerPulse = 0.6;
+            f.empowerCd = H.cd;
+            events.push({ type: 'heraldPulse', x: f.x, y: f.y, radius: H.pulseRadius, count: n, playerId: ship.playerId });
+          }
+        } else if (aggro && d < H.far && f.empowerCd <= 0 && this._atkBudget > 0) {
+          let allies = 0;
+          for (const o of this.fishes) {
+            if (o === f || o.dead) continue;
+            if ((o.x - f.x) ** 2 + (o.y - f.y) ** 2 <= H.pulseRadius * H.pulseRadius) {
+              allies++;
+              if (allies >= H.minAllies) break;
+            }
+          }
+          if (allies >= H.minAllies) {
+            this._atkBudget--;
+            f.empowerCharge = H.charge;
+          }
+        }
+      }
 
       // 电鳗：中距停下蓄电 → 抛射带电水弹（可躲；贴脸仍会接触电击）
       if (f.kind === 'eel') {
@@ -606,7 +734,10 @@ export class FishSchool {
         const isSwift = f.kind === 'swift';
         // 通用冲刺前摇统一走 content.js（手册 §1.5：0.35–1.0s），config 的定稿值只作兜底
         const GW = DASH_WINDUP;
+        let aimX = ship.x, aimY = ship.y;
+        const customAI = f.kind === 'rammer' || f.kind === 'siphon' || f.kind === 'herald';
         // 主动性角色：每隔约 1 秒换一次（拦位 / 包抄 / 直追），鱼群不会排成一条线
+        if (!customAI) {
         if (f.kind === 'common' || f.kind === 'poison') {
           const CA = FISH_AI.common;
           if (f.roleT <= 0) {
@@ -616,7 +747,6 @@ export class FishSchool {
           }
         }
         // 目标点：拦位 = 玩家前方路径；包抄 = 侧翼；鲱鱼 = 个体固定环位
-        let aimX = ship.x, aimY = ship.y;
         if (f.kind === 'common' || f.kind === 'poison') {
           const CA = FISH_AI.common;
           const ha = Math.atan2(ship.vy, ship.vx) || ship.angle;
@@ -676,12 +806,57 @@ export class FishSchool {
             f.modeT = (c.dashRest[0] + this.rand() * (c.dashRest[1] - c.dashRest[0])) * restMul;
           }
         }
+        }
 
         const toShip = Math.atan2(aimY - f.y, aimX - f.x);
         const sk = f.speedK || 1;
         let targetA, sp;
         const sl = f.slowT > 0 ? 0.55 : 1;
-        if (f.kind === 'eel' && f.zapCharge > 0) {
+        if (f.kind === 'rammer' && f.rushWindup > 0) {
+          targetA = f.rushAng;
+          sp = 0;
+        } else if (f.kind === 'rammer' && f.rushT > 0) {
+          targetA = f.rushAng;
+          sp = c.chaseSpeed * FISH_AI.rammer.speed * p.speedMul * sk;
+        } else if (f.kind === 'siphon' && f.siphonCharge > 0) {
+          targetA = Math.atan2(f.siphonTy - f.y, f.siphonTx - f.x);
+          sp = 0;
+        } else if (f.kind === 'herald' && f.empowerCharge > 0) {
+          targetA = toShip;
+          sp = 0;
+        } else if (f.kind === 'siphon') {
+          const S = FISH_AI.siphon;
+          if (d < S.minRange) {
+            targetA = toShip + Math.PI + f.orbitDir * 0.4;
+            sp = c.chaseSpeed * 0.9 * p.speedMul * sk * sl;
+          } else if (d > S.range) {
+            targetA = toShip;
+            sp = c.chaseSpeed * 0.8 * p.speedMul * sk * sl;
+          } else {
+            targetA = toShip + f.orbitDir * 1.2;
+            sp = c.orbitSpeed * 0.7 * p.speedMul * sk * sl;
+          }
+        } else if (f.kind === 'herald') {
+          const H = FISH_AI.herald;
+          if (d < H.near) {
+            targetA = toShip + Math.PI + f.orbitDir * 0.6;
+            sp = c.chaseSpeed * 1.1 * p.speedMul * sk * sl;
+          } else if (d > H.far) {
+            targetA = toShip;
+            sp = c.chaseSpeed * 0.9 * p.speedMul * sk * sl;
+          } else {
+            targetA = toShip + f.orbitDir * 1.35;
+            sp = c.orbitSpeed * 0.85 * p.speedMul * sk * sl;
+          }
+        } else if (f.kind === 'rammer') {
+          if (d > 300) {
+            targetA = toShip;
+            sp = c.chaseSpeed * 0.9 * p.speedMul * sk * sl;
+          } else {
+            targetA = toShip + f.orbitDir * 1.2;
+            sp = c.orbitSpeed * 0.8 * p.speedMul * sk * sl;
+          }
+        } else if (f.kind === 'eel' && f.zapCharge > 0) {
           // 蓄电时原地不动，只把身体转向锁定方向
           targetA = f.zapAng;
           sp = 0;
@@ -727,6 +902,8 @@ export class FishSchool {
           // 顶盾：几乎停住，把"正面硬抗"读成一个可等待的窗口
           sp *= (f.kind === 'elite' ? 0.2 : FISH_BEHAVIOR.armored.braceSlow);
         }
+        // 鸣潮鱼支援：被强化鱼短暂加速（清状态/回血在 pulse 时已结算）
+        if ((f.empowerT || 0) > 0) sp *= FISH_AI.herald.haste;
         const turnRate = f.mode === 'orbit' ? 4.2
           : f.kind === 'armored' && f.press > 0 ? 2.2 : 3.5;
         f.angle = lerpAngle(f.angle, targetA, Math.min(1, dt * turnRate));
@@ -806,6 +983,24 @@ export class FishSchool {
               if (ship.ruleStats) ship.ruleStats.ramFlank++;
             }
             if (wardRule && isDanger && ship.ruleStats) ship.ruleStats.wardDanger++;
+            // 裂礁鱼冲撞命中：比普通接触更重；命中后结束冲撞
+            if (f.kind === 'rammer' && f.rushT > 0) {
+              dmg *= FISH_AI.rammer.hitMul;
+              f.rushT = 0;
+              f.mode = 'orbit';
+              f.modeT = 1.2;
+              f.rushCd = FISH_AI.rammer.cd;
+            }
+            // 藤壶敷甲（P18-B4 被动）：撞船的鱼被藤壶拖慢并易伤
+            if ((ship.barnacleLevel || 0) > 0 && (f.barnacleCd || 0) <= 0) {
+              const BW = CONFIG.weapons.barnacle;
+              const lv = Math.min(BW.maxLevel, ship.barnacleLevel) - 1;
+              f.barnacleT = Math.max(f.barnacleT || 0, BW.time[lv]);
+              f.barnacleAmp = BW.amp[lv];
+              f.barnacleCd = BW.cd;
+              f.slowT = Math.max(f.slowT || 0, BW.time[lv]);
+              events.push({ type: 'barnacle', x: f.x, y: f.y, playerId: ship.playerId });
+            }
             // 电鳗：命中即电麻（极速/转向下降），读成"被电了一下"
             if (kc.zap) {
               ship.shock = Math.max(ship.shock || 0, kc.zap.shock);
@@ -890,6 +1085,12 @@ export class FishSchool {
           const k = Math.exp(-dt * z.drag);
           s.vx *= k;
           s.vy *= k;
+          // 潮喷贝逆流封控区：除了拖慢，还持续把船往外推（封路不伤血）
+          if (z.type === 'press' && z.push) {
+            const d = Math.hypot(dx, dy) || 1;
+            s.vx += (dx / d) * z.push * dt;
+            s.vy += (dy / d) * z.push * dt;
+          }
         }
       }
     }
@@ -932,6 +1133,18 @@ export class FishSchool {
       }
     }
     if (this.zones.length > 24) this.zones.splice(0, this.zones.length - 24);
+  }
+
+  // 裂礁鱼冲撞是否撞上礁石/边界（撞上即僵直，给玩家"引礁"反制）
+  _rammerHitObstacle(f) {
+    const m = this.map;
+    if (f.x < 46 || f.x > m.width - 46 || f.y < 46 || f.y > m.height - 46) return true;
+    for (const rock of m.rocks) {
+      if (rock.sunk) continue;
+      const rr = rock.r + f.radius + 8;
+      if ((f.x - rock.x) ** 2 + (f.y - rock.y) ** 2 < rr * rr) return true;
+    }
+    return false;
   }
 
   _inkPuddle(x, y, b) {
@@ -1129,7 +1342,8 @@ export class FishSchool {
     this._prewarmed = true;
     const cx = cam.x + cam.viewW / 2;
     const cy = cam.y + cam.viewH / 2;
-    const kinds = ['common', 'swift', 'armored', 'poison', 'puffer', 'eel', 'angler', 'herring', 'elite'];
+    const kinds = ['common', 'swift', 'armored', 'poison', 'puffer', 'eel', 'angler', 'herring', 'elite',
+      'rammer', 'siphon', 'herald'];
     const keep = this.fishes;
     ctx.save();
     ctx.translate(-10000, -10000);
@@ -1139,6 +1353,9 @@ export class FishSchool {
       if (kind === 'puffer') f.puff = 0.5;
       if (kind === 'angler') f.lureCharge = 0.5;
       if (kind === 'eel' || kind === 'swift' || kind === 'armored') { f.mode = 'dash'; f.modeT = 0.3; }
+      if (kind === 'rammer') { f.rushWindup = 0.4; f.rushAng = 0; }
+      if (kind === 'siphon') { f.siphonCharge = 0.4; f.siphonTx = cx + 120; f.siphonTy = cy; }
+      if (kind === 'herald') { f.empowerCharge = 0.4; }
       this.fishes = [f];
       this.render(ctx, cam, sea, images);
       f.hitFlash = 1;
@@ -1258,6 +1475,12 @@ export class FishSchool {
         this._drawAngler(ctx, f, r);
       } else if (f.kind === 'herring') {
         this._drawHerring(ctx, f, r);
+      } else if (f.kind === 'rammer') {
+        this._drawRammer(ctx, f, r);
+      } else if (f.kind === 'siphon') {
+        this._drawSiphon(ctx, f, r);
+      } else if (f.kind === 'herald') {
+        this._drawHerald(ctx, f, r);
       } else if (f.kind === 'armored') {
         // 铁甲鱼：宽体六边盾甲 + 黄铜包边，远看是「一块会动的甲板」而不是纺锤鱼
         const hit = this._hitOn(f);
@@ -1517,6 +1740,123 @@ export class FishSchool {
         }
         ctx.restore();
       }
+      // P18-B4 新敌人预警：裂礁鱼直线冲撞道 / 潮喷贝落点圈 / 鸣潮鱼支援脉冲圈
+      if (f.kind === 'rammer' && (f.rushWindup > 0 || f.rushT > 0)) {
+        const R = FISH_AI.rammer;
+        const charging = f.rushWindup > 0;
+        const k = charging ? 1 - f.rushWindup / R.windup : 1;
+        const len = charging ? R.range * 0.95 * k : R.range * 0.95;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(f.rushAng || 0);
+        ctx.globalAlpha = charging ? 0.2 + 0.35 * k : 0.5;
+        ctx.strokeStyle = charging ? '#ffd0a0' : '#ffe8c8';
+        ctx.lineWidth = 1.4;
+        for (const s of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(r * 0.8, s * r * 0.55);
+          ctx.lineTo(len, s * r * 0.55);
+          ctx.stroke();
+        }
+        ctx.globalAlpha *= 0.7;
+        ctx.setLineDash([10, 12]);
+        ctx.beginPath();
+        ctx.moveTo(r * 0.8, 0);
+        ctx.lineTo(len, 0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+      if (f.kind === 'siphon' && f.siphonCharge > 0) {
+        const S = FISH_AI.siphon;
+        const k = 1 - f.siphonCharge / S.charge;
+        const tx = f.siphonTx - cam.x, ty = f.siphonTy - cam.y;
+        ctx.save();
+        ctx.globalAlpha = 0.24 + 0.32 * k;
+        ctx.strokeStyle = '#9fe8ff';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(tx, ty, S.radius, S.radius * 0.78, 0, 0, TWO_PI);
+        ctx.stroke();
+        ctx.globalAlpha *= 0.55;
+        ctx.beginPath();
+        ctx.ellipse(tx, ty, S.radius * (1 - k * 0.45), S.radius * (1 - k * 0.45) * 0.78, 0, 0, TWO_PI);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (f.kind === 'herald' && (f.empowerCharge > 0 || f.empowerPulse > 0)) {
+        const H = FISH_AI.herald;
+        ctx.save();
+        if (f.empowerCharge > 0) {
+          const k = 1 - f.empowerCharge / H.charge;
+          ctx.globalAlpha = 0.16 + 0.26 * k;
+          ctx.strokeStyle = '#b8f0a8';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(px, py, H.pulseRadius * (0.35 + 0.65 * k), 0, TWO_PI);
+          ctx.stroke();
+          // 支援连线：让玩家一眼读出"它在奶哪几条鱼"
+          ctx.globalAlpha = 0.22 + 0.2 * k;
+          ctx.lineWidth = 1;
+          let links = 0;
+          for (const o of this.fishes) {
+            if (o === f || o.dead || links >= 6) continue;
+            const ddx = o.x - f.x, ddy = o.y - f.y;
+            if (ddx * ddx + ddy * ddy > H.pulseRadius * H.pulseRadius) continue;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(o.x - cam.x, o.y - cam.y);
+            ctx.stroke();
+            links++;
+          }
+        } else {
+          const k = f.empowerPulse / 0.6;
+          ctx.globalAlpha = 0.45 * k;
+          ctx.strokeStyle = '#c8ffb0';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(px, py, H.pulseRadius * (1.08 - 0.35 * k), 0, TWO_PI);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // 被动/敌人状态标记：藤壶（被撞后易伤）、鸣潮支援（加速）、僵直
+      if (f.barnacleT > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.75;
+        ctx.strokeStyle = '#d8c08a';
+        ctx.lineWidth = 1.4;
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.arc(px + i * r * 0.55, py + (i === 0 ? -r * 0.85 : r * 0.1), r * 0.24, Math.PI * 0.15, Math.PI * 0.95);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (f.empowerT > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.55 + 0.2 * Math.sin(f.wobble * 4);
+        ctx.strokeStyle = '#b8f0a8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(px, py, r * 1.62, 0, TWO_PI);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (f.stunT > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = '#ffe08a';
+        ctx.lineWidth = 1.6;
+        const a = f.wobble * 1.8;
+        for (let i = 0; i < 3; i++) {
+          const aa = a + i * 2.094;
+          ctx.beginPath();
+          ctx.arc(px + Math.cos(aa) * r * 1.25, py - r * 1.35 + Math.sin(aa) * 4, 2.4, 0, TWO_PI);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       if (f.kind === 'puffer' && f.puff > 0.08) {
         // 引信警示：水面开始翻滚冒泡（形体/水面变化），越满泡越密
         const P = CONFIG.fish.kinds.puffer.puff;
@@ -1566,6 +1906,34 @@ export class FishSchool {
           ctx.moveTo(px + Math.cos(a) * z.r * 0.72, py + Math.sin(a) * z.r * 0.6);
           ctx.quadraticCurveTo(px + Math.cos(a + 0.2) * z.r * 1.08, py + Math.sin(a + 0.2) * z.r * 0.9,
             px + Math.cos(a + 0.35) * z.r * 1.24, py + Math.sin(a + 0.35) * z.r * 0.98);
+          ctx.stroke();
+        }
+      } else if (z.type === 'press') {
+        // 潮喷贝逆流封控区：浅蓝外圈 + 向外箭头（只拖慢/外推，不伤血）
+        ctx.globalAlpha = 0.2 * k + 0.1;
+        ctx.fillStyle = '#3a7a88';
+        ctx.beginPath();
+        ctx.ellipse(px, py, z.r, z.r * 0.78, 0, 0, TWO_PI);
+        ctx.fill();
+        ctx.globalAlpha = 0.5 * k + 0.22;
+        ctx.strokeStyle = '#bfeef5';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(px, py, z.r, z.r * 0.78, 0, 0, TWO_PI);
+        ctx.stroke();
+        ctx.globalAlpha *= 0.75;
+        for (let i = 0; i < 6; i++) {
+          const a = i * 1.047 + (z.max - z.t) * 0.8;
+          const r0 = z.r * 0.35, r1 = z.r * 0.75;
+          const ax = px + Math.cos(a) * r0, ay = py + Math.sin(a) * r0 * 0.78;
+          const bx = px + Math.cos(a) * r1, by = py + Math.sin(a) * r1 * 0.78;
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx - Math.cos(a - 0.35) * 7, by - Math.sin(a - 0.35) * 5);
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx - Math.cos(a + 0.35) * 7, by - Math.sin(a + 0.35) * 5);
           ctx.stroke();
         }
       } else {
@@ -1633,6 +2001,154 @@ export class FishSchool {
       }
       ctx.restore();
     }
+  }
+
+  // 裂礁鱼：宽楔形重甲 + 双前额撞角；前摇时身体后压，冲撞时角尖发亮
+  _drawRammer(ctx, f, r) {
+    const hit = f.hitFlash > 0;
+    const wag = Math.sin(f.wobble * 0.7) * 0.45;
+    const rush = f.rushT > 0;
+    const wind = f.rushWindup > 0;
+    const stun = f.stunT > 0;
+    // 尾扇
+    ctx.beginPath();
+    ctx.moveTo(-r * 1.25, 0);
+    ctx.lineTo(-r * 2.05, -r * 0.62 + wag * r * 0.25);
+    ctx.lineTo(-r * 1.7, 0);
+    ctx.lineTo(-r * 2.05, r * 0.62 + wag * r * 0.25);
+    ctx.closePath();
+    ctx.fillStyle = hit ? '#7a3232' : '#2a2520';
+    ctx.fill();
+    // 宽楔形躯干（比铁甲更尖、更靠前）
+    ctx.beginPath();
+    ctx.moveTo(r * 1.78, 0);
+    ctx.lineTo(r * 0.86, -r * 0.72);
+    ctx.lineTo(-r * 0.55, -r * 0.86);
+    ctx.lineTo(-r * 1.5, -r * 0.42);
+    ctx.lineTo(-r * 1.5, r * 0.42);
+    ctx.lineTo(-r * 0.55, r * 0.86);
+    ctx.lineTo(r * 0.86, r * 0.72);
+    ctx.closePath();
+    ctx.fillStyle = hit ? '#8a3a3a' : (stun ? '#3a2e28' : '#4a2f25');
+    ctx.fill();
+    // 背脊甲片
+    ctx.strokeStyle = hit ? '#ffd0d0' : 'rgba(255,196,140,0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(r * 0.7, -r * 0.56);
+    ctx.lineTo(-r * 0.5, -r * 0.68);
+    ctx.lineTo(-r * 1.3, -r * 0.34);
+    ctx.stroke();
+    // 双前额撞角：冲撞/蓄力时亮起
+    ctx.strokeStyle = hit ? '#ffd0d0' : (rush ? '#ffd98e' : wind ? '#c8a070' : 'rgba(210,180,150,0.45)');
+    ctx.lineWidth = rush ? 2.6 : 1.6;
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(r * 1.3, s * r * 0.34);
+      ctx.lineTo(r * 2.15, s * r * 0.5);
+      ctx.stroke();
+    }
+    // 眼
+    ctx.fillStyle = stun ? '#888' : (hit ? '#fff' : '#ffcf7a');
+    ctx.beginPath();
+    ctx.arc(r * 0.92, -r * 0.22, r * 0.11, 0, TWO_PI);
+    ctx.fill();
+    if (wind) {
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.strokeStyle = '#ffd98e';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.5, 0, TWO_PI);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // 潮喷贝：厚壳 + 喷口；蓄力时壳缝张开（形体预警）
+  _drawSiphon(ctx, f, r) {
+    const hit = f.hitFlash > 0;
+    const charge = f.siphonCharge > 0;
+    // 扇形贝壳
+    ctx.beginPath();
+    ctx.moveTo(-r * 1.2, 0);
+    ctx.quadraticCurveTo(-r * 0.4, -r * 1.1, r * 1.15, -r * 0.5);
+    ctx.quadraticCurveTo(r * 1.5, 0, r * 1.15, r * 0.5);
+    ctx.quadraticCurveTo(-r * 0.4, r * 1.1, -r * 1.2, 0);
+    ctx.closePath();
+    ctx.fillStyle = hit ? '#8a3a3a' : '#315d62';
+    ctx.fill();
+    // 壳纹
+    ctx.strokeStyle = hit ? '#ffd0d0' : 'rgba(190,238,240,0.45)';
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 4; i++) {
+      const a = -0.75 + i * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(-r * 1.1, 0);
+      ctx.quadraticCurveTo(r * 0.1, Math.sin(a) * r * 0.9, r * 1.1, Math.sin(a) * r * 0.62);
+      ctx.stroke();
+    }
+    // 喷口（蓄力时张开）
+    const open = charge ? 1.15 : 0.85;
+    ctx.fillStyle = hit ? '#8a3a3a' : '#0e2228';
+    ctx.beginPath();
+    ctx.ellipse(r * 1.25, 0, r * 0.36 * open, r * 0.42, 0, 0, TWO_PI);
+    ctx.fill();
+    ctx.strokeStyle = charge ? '#9fe8ff' : 'rgba(190,238,240,0.55)';
+    ctx.lineWidth = charge ? 2 : 1.3;
+    ctx.stroke();
+    // 水珠/眼
+    ctx.fillStyle = charge ? '#d8fbff' : '#a8e8f0';
+    ctx.beginPath();
+    ctx.arc(r * 0.45, -r * 0.25, r * 0.12, 0, TWO_PI);
+    ctx.fill();
+  }
+
+  // 鸣潮鱼：细长鱼身 + 头冠共鸣鳍；蓄力时头冠张开并泛绿光
+  _drawHerald(ctx, f, r) {
+    const hit = f.hitFlash > 0;
+    const wag = Math.sin(f.wobble * 1.3) * 0.5;
+    const charge = f.empowerCharge > 0;
+    // 叉尾
+    ctx.beginPath();
+    ctx.moveTo(-r * 1.05, 0);
+    ctx.lineTo(-r * 1.85, -r * 0.55 + wag * r * 0.3);
+    ctx.lineTo(-r * 1.45, 0);
+    ctx.lineTo(-r * 1.85, r * 0.55 + wag * r * 0.3);
+    ctx.closePath();
+    ctx.fillStyle = hit ? '#7a3232' : '#1c3a2e';
+    ctx.fill();
+    // 躯干
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.35, r * 0.58, 0, 0, TWO_PI);
+    ctx.fillStyle = hit ? '#8a3a3a' : '#2a5642';
+    ctx.fill();
+    ctx.strokeStyle = hit ? '#ffd0d0' : 'rgba(180,240,170,0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    // 头冠共鸣鳍
+    const spread = charge ? 1.35 : 1;
+    ctx.fillStyle = hit ? '#8a3a3a' : (charge ? '#b8f0a8' : '#3f7a5c');
+    for (let i = 0; i < 3; i++) {
+      const a = -0.55 + i * 0.55;
+      const len = r * (1.1 + (i === 1 ? 0.35 : 0)) * spread;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.65, 0);
+      ctx.lineTo(r * 0.65 + Math.cos(a) * len, Math.sin(a) * len);
+      ctx.lineTo(r * 0.85, Math.sin(a) * r * 0.2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // 鸣囊
+    ctx.fillStyle = charge ? '#d8ffb8' : '#9fe8a8';
+    ctx.beginPath();
+    ctx.arc(r * 0.75, r * 0.18, r * (charge ? 0.28 : 0.18), 0, TWO_PI);
+    ctx.fill();
+    // 眼
+    ctx.fillStyle = hit ? '#fff' : '#eaffd8';
+    ctx.beginPath();
+    ctx.arc(r * 0.95, -r * 0.18, r * 0.1, 0, TWO_PI);
+    ctx.fill();
   }
 
   // 精英鲈：独立剪影（厚躯干 + 背脊棘冠 + 分叉尾 + 鳃线/齿光），

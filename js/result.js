@@ -65,7 +65,7 @@ const BUILD_LABEL = [
   ['whalesong', '歌'], ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
   ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
-  ['loader', '填'], ['draught', '吃'],
+  ['loader', '填'], ['draught', '吃'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
   ['attrSpeed', '速'], ['attrTurn', '舵'], ['attrReload', '填'],
   ['attrRange', '程'], ['attrHull', '体'],
 ];
@@ -82,6 +82,7 @@ const WEAPON_NAME = {
 const PASSIVE_NAME = {
   compass: '罗盘', ram: '撞角强化', net: '渔网', school: '群游', tide: '潮汐',
   keel: '龙骨', loader: '装填', draught: '吃水线',
+  ember: '余烬引线', undertow: '暗流锚', barnacle: '藤壶敷甲',
 };
 
 export class Result {

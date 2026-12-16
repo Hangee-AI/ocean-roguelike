@@ -77,7 +77,7 @@ const BUILD_GLYPH = [
   ['whalesong', '歌'], ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
   ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
-  ['loader', '填'], ['draught', '吃'],
+  ['loader', '填'], ['draught', '吃'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
   ['attrSpeed', '速'], ['attrTurn', '舵'], ['attrReload', '填'],
   ['attrRange', '程'], ['attrHull', '体'],
 ];
@@ -388,7 +388,7 @@ export class LevelUp {
 
   // 卡片分类：E1 只给标签与描边层级，不做彩色卡底
   _cat(ch) {
-    const passive = ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught'];
+    const passive = ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught', 'ember', 'undertow', 'barnacle'];
     const summon = ['dolphin', 'tentacle'];
     if (ch.evolve) {
       return { tag: '进 化', tone: 'paper', bg: E1.panelHi, band: E1.paperA(0.20), line: E1.paperA(0.82), halo: E1.paperA(0.10), title: E1.paper };
@@ -998,7 +998,7 @@ export class LevelUp {
       ctx.moveTo(-13, 8);
       ctx.lineTo(13, 8);
       ctx.stroke();
-    } else if (kind === 'anchor') {
+    } else if (kind === 'anchor' || kind === 'moor') {
       ctx.beginPath();
       ctx.arc(0, 2, 10, Math.PI * 0.12, Math.PI * 0.88);
       ctx.stroke();
@@ -1006,6 +1006,11 @@ export class LevelUp {
       ctx.moveTo(0, -12);
       ctx.lineTo(0, 2);
       ctx.stroke();
+      if (kind === 'moor') {
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0.2, Math.PI * 0.9);
+        ctx.stroke();
+      }
     } else if (kind === 'sail') {
       ctx.beginPath();
       ctx.moveTo(0, -13);
@@ -1024,8 +1029,8 @@ export class LevelUp {
       ctx.lineTo(2, -2);
       ctx.closePath();
       ctx.fill();
-    } else if (kind === 'harpoon') {
-      // 鱼叉：杆 + 倒钩
+    } else if (kind === 'harpoon' || kind === 'grapple') {
+      // 鱼叉：[杆 + 倒钩]；拖钩索多一道回卷弧
       ctx.beginPath();
       ctx.moveTo(0, 12);
       ctx.lineTo(0, -8);
@@ -1040,6 +1045,81 @@ export class LevelUp {
       ctx.moveTo(-6, 9);
       ctx.lineTo(6, 9);
       ctx.stroke();
+      if (kind === 'grapple') {
+        ctx.beginPath();
+        ctx.arc(7, 10, 7, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.stroke();
+      }
+    } else if (kind === 'tar') {
+      // 焦油罐：罐体 + 滴落
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.rect(-8, -4, 16, 15);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-5, -4);
+      ctx.lineTo(-3, -11);
+      ctx.lineTo(3, -11);
+      ctx.lineTo(5, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 5, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (kind === 'bell') {
+      // 声饵铃：铃身 + 声波弧
+      ctx.beginPath();
+      ctx.moveTo(0, -12);
+      ctx.quadraticCurveTo(10, -8, 9, 6);
+      ctx.lineTo(-9, 6);
+      ctx.quadraticCurveTo(-10, -8, 0, -12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = 2;
+      for (let i = 1; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.arc(0, 1, 10 + i * 4, -0.7, 0.7);
+        ctx.stroke();
+      }
+    } else if (kind === 'ember') {
+      // 余烬引线：火苗 + 引线
+      ctx.beginPath();
+      ctx.moveTo(0, -12);
+      ctx.quadraticCurveTo(9, -1, 4, 9);
+      ctx.quadraticCurveTo(0, 4, -4, 9);
+      ctx.quadraticCurveTo(-9, -1, 0, -12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-11, 10);
+      ctx.quadraticCurveTo(0, 14, 11, 10);
+      ctx.stroke();
+    } else if (kind === 'undertow') {
+      // 暗流锚：三道回流旋臂
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const a0 = i * 2.09;
+        ctx.beginPath();
+        ctx.arc(0, 0, 11, a0, a0 + 1.35);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, 4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (kind === 'barnacle') {
+      // 藤壶敷甲：三层壳弧
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = 2.2;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.arc(i * 7, 5, 6, Math.PI * 1.05, Math.PI * 1.95);
+        ctx.stroke();
+      }
     } else if (kind === 'lantern') {
       ctx.beginPath();
       ctx.arc(0, 0, 8.5, 0, Math.PI * 2);

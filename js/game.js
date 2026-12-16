@@ -58,12 +58,14 @@ const ITEM_NAME = {
   ghost: '幽灵帆', vortex: '漩涡瓶', horn: '海怪号角',
   recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷',
   raft: '救生筏', sonar: '声呐浮标', stasis: '静滞网',
+  tar: '焦油罐', bell: '声饵铃', grapple: '拖钩索', moor: '定海锚',
 };
 const ITEM_COLOR = {
   repair: '#7fe0b0', sail: '#8ec8ff', powder: '#ffb56a',
   ghost: '#cfe0ff', vortex: '#7fd0c8', horn: '#d09a6a',
   recon: '#ffe08a', light: '#ffe9b0', cloak: '#8fd8a8',
   raft: '#a8e8c8', sonar: '#8fd8ff', stasis: '#c8b8ff',
+  tar: '#b89a6a', bell: '#d8e8a8', grapple: '#ffcf8e', moor: '#9fd8e8',
 };
 // 道具槽旁的“一句话效果”：槽里只有图标时玩家无法判断该先用哪件。
 // 所有数值直接从 CONFIG.items 取，数值线调整后文案自动跟随，不再需要人肉同步。
@@ -74,7 +76,7 @@ function itemTip(kind) {
     case 'repair': return `回血 ${pct(ic.repair)} · 解毒/解电`;
     case 'sail': return `极速 +${pct(ic.sailSpeed)} · ${ic.sailTime}s`;
     case 'powder': return `炮伤 +${pct(ic.powderDamage)} · ${ic.powderTime}s`;
-    case 'ghost': return `免死一次 · 回 ${pct(ic.ghostHp)} 血`;
+    case 'ghost': return `${pct(ic.ghostThreshold)} 血触发虚影 ${ic.ghostInvincible}s · 清毒/解电`;
     case 'vortex': return `漩涡聚鱼 ${ic.vortexTime}s`;
     case 'horn': return '惊散周围鱼群';
     case 'recon': return `标记补给/宝箱 ${ic.reconTime}s`;
@@ -83,12 +85,16 @@ function itemTip(kind) {
     case 'raft': return `持续回血 ${pct(ic.raft.heal)} / ${ic.raft.time}s`;
     case 'sonar': return `威胁透视 ${ic.sonar.time}s`;
     case 'stasis': return `冻结鱼群 ${ic.stasis.time}s`;
+    case 'tar': return `焦油区减速 ${pct(ic.tar.slow)} / ${ic.tar.time}s · 遇火成海`;
+    case 'bell': return `声饵引鱼 ${ic.bell.time}s · 结束震散`;
+    case 'grapple': return `钩鱼 ${ic.grapple.max} 条 · 定身 ${ic.grapple.stun}s`;
+    case 'moor': return `定船 ${ic.moor.time}s · 吸鱼并减速`;
   }
   return '';
 }
 // 可变刷新池（幽灵帆只在宝箱区定点刷，不进随机池）：前 3 个是地图初始保底补给
 // 初始三件给「修理 + 顺风 + 漩涡」：顺风+漩涡开即可触发组合，供给减少后组合仍可玩
-const ITEM_POOL = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'sonar', 'stasis'];
+const ITEM_POOL = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'sonar', 'stasis', 'tar', 'bell', 'grapple', 'moor'];
 // 波次池不含修理/顺风：这两类仍由地图初始点与雾带保底供给，避免波次变成纯补给抬高胜率（保持原供给节奏）
 // 休闲口径 B：修理包回到波次池，抬高“有道具”局的上限；顺风旗仍由地图初始点保底
 const ITEM_WAVE_POOL = ITEM_POOL.filter((k) => k !== 'sail');
@@ -778,7 +784,7 @@ export class Game {
       mine: 0, beacon: 0, ballista: 0, whalesong: 0,
       trawl: 0, depthcharge: 0, whaleoil: 0,
       compass: 0, ram: 0, net: 0, school: 0, tide: 0, keel: 0,
-      loader: 0, draught: 0,
+      loader: 0, draught: 0, ember: 0, undertow: 0, barnacle: 0,
     };
     // 船坞解锁的武器不再开局全塞：只带"出海前挑好的装备"（meta.loadout），
     // 其余靠局内升级拿，否则一进局就五把武器，三选一没有构筑空间。
@@ -873,7 +879,7 @@ export class Game {
       items: [],            // 持有道具（§8：上限 2，拾取后点击使用）
       ghost: false,         // 幽灵帆：被动保命，不占道具槽（全场限 1）
       usedLastStand: false, // 应急浮力：末段一次免费保命（基础生存）
-      buffs: { sail: 0, powder: 0, recon: 0, light: 0, cloak: 0, raft: 0, sonar: 0 },
+      buffs: { sail: 0, powder: 0, recon: 0, light: 0, cloak: 0, raft: 0, sonar: 0, moor: 0 },
       itemCd: 0,
       // 主动大招（发售路线图 §0「主动技能（大招）与冷却 UI」）：字段名与 hud.js 的 ULTIMATE 对齐。
       // 冷却归玩法层计时，HUD 只读 cd/maxCd 画径向进度；世界/联机接入时保留这套字段即可。
@@ -1362,6 +1368,11 @@ export class Game {
       this.itemNodes.push({ x, y, kind: fogKinds[i % fogKinds.length], taken: false, fog: true });
     }
     this.tempVortices = [];
+    // P18-B4 道具场地/暗流：跨局必须清空，避免上一局的焦油/声饵/暗流残留
+    this.itemZones = [];
+    this.undertows = [];
+    this.activeDecoy = null;
+    this._emberCd = 0;
     this._itemWaveT = 0;
     this._itemWaveN = 0;
     // 波次道具类型：独立随机流洗牌发牌（不扰动 eventRand 的潮汐/漩涡/风暴序列），防固定背板
@@ -2343,8 +2354,8 @@ export class Game {
         level: w.whalesong === 0 ? '新武器 · 环击' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
-    // 配套被动（进化条件）
-    for (const id of ['compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught']) {
+    // 配套被动（进化条件）+ P18-B4 通用被动
+    for (const id of ['compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught', 'ember', 'undertow', 'barnacle']) {
       if (w[id] < W[id].maxLevel) {
         pool.push({
           kind: id, id,
@@ -2497,6 +2508,23 @@ export class Game {
         }
         if (ri >= 0) choices[ri] = card;
         else if (choices.length < 3) choices.push(card);
+      }
+    }
+    // P18-B4：每 4 级保证一张未持有的新被动（ember/undertow/barnacle/loader）进候选，
+    // 避免被「本流派新武器」永久挤出卡池；其余等级仍保持权重抽样。
+    if (p.level % 4 === 0) {
+      const b4PassiveIds = ['ember', 'undertow', 'barnacle', 'loader'];
+      const b4New = pool.filter((c) => b4PassiveIds.includes(c.id) && !((w[c.id] | 0) > 0));
+      if (b4New.length && !choices.some((c) => b4PassiveIds.includes(c.id))) {
+        let ri = -1, rw = Infinity;
+        for (let i = 0; i < choices.length; i++) {
+          const c = choices[i];
+          if (c.evolve) continue;
+          const wt = weights.get(c.id) || 1;
+          if (wt < rw - 1e-9 || (Math.abs(wt - rw) < 1e-9 && i >= ri)) { rw = wt; ri = i; }
+        }
+        if (ri >= 0) choices[ri] = b4New[0];
+        else if (choices.length < 3) choices.push(b4New[0]);
       }
     }
     // 唯一一条“走不通时给可达性保底”规则：
@@ -2735,7 +2763,8 @@ export class Game {
       p.weapons.sail++;
       p.ship.sailBonus = W.sail.speedBonus[p.weapons.sail - 1];
     } else if (ch.id === 'compass' || ch.id === 'ram' || ch.id === 'net'
-      || ch.id === 'school' || ch.id === 'tide' || ch.id === 'keel' || ch.id === 'loader') {
+      || ch.id === 'school' || ch.id === 'tide' || ch.id === 'keel' || ch.id === 'loader'
+      || ch.id === 'ember' || ch.id === 'undertow' || ch.id === 'barnacle') {
       p.weapons[ch.id]++;
       this._syncWeaponMods(p);
     } else if (ch.id === 'draught') {
@@ -2927,6 +2956,9 @@ export class Game {
       shark: '下局：鲨鱼出水纹先外切，别在正面加速',
       eel: '下局：电鳗蓄电就横切，被电麻先拉开再还手',
       poison: '下局：被毒刺鱼挂毒先拉开，别继续贴脸硬换',
+      rammer: '下局：裂礁鱼低头蓄力就横切，或引它撞礁换僵直再打',
+      siphon: '下局：潮喷贝落点圈亮起就绕开，趁它蓄力先拆掉',
+      herald: '下局：鸣潮鱼连线一亮先拆支援，或留鲸歌/静滞打断它',
       coral: '下局：别贴着珊瑚开火，孢子云起来立刻驶离',
       ice: '下局：冰面裂纹后先退开，别贴着冰盖补第二下',
       fire: '下局：着火渔屋别贴着绕，火舌会一直舔船',
@@ -3132,31 +3164,41 @@ export class Game {
       });
     } else if (kind === 'powder') {
       p.buffs.powder = ic.powderTime;
-      // 火药后接漩涡（或漩涡已落地）→ 烈焰漩涡
+      // 火药后接漩涡（或漩涡已落地）→ 烈焰漩涡；火药点着焦油区（或使用焦油时已点燃）→ 火海
       const v = this._comboVortexNear(p.ship);
+      const tz = this._comboTarNear(p.ship);
+      if (tz) {
+        tz.burning = true;
+        tz.burnT = Math.max(tz.burnT || 0, ic.tar.burnTime);
+      }
       const combo = !!v || comboWith === 'vortex';
       if (v) v.combo = 'fire';
       this.events.push({
         type: 'item', x: p.ship.x, y: p.ship.y,
-        text: combo ? '组合 · 烈焰漩涡' : `炮伤 +${Math.round(ic.powderDamage * 100)}%`, playerId: p.id,
+        text: tz ? '组合 · 火海' : combo ? '组合 · 烈焰漩涡' : `炮伤 +${Math.round(ic.powderDamage * 100)}%`, playerId: p.id,
       });
     } else if (kind === 'vortex') {
       const a = p.ship.angle + Math.PI;
+      const decoy = this.activeDecoy;
+      const bellCombo = comboWith === 'bell' || !!(decoy && decoy.t > 0);
       const combo = comboWith === 'powder' ? 'fire'
         : comboWith === 'stasis' ? 'ice'
           : comboWith === 'sail' ? 'wind'
             : comboWith === 'horn' ? 'tide'
-              // 强化类道具的持续窗口内投放漩涡也算组合（火药/顺风 buff 期间）
-              : p.buffs.powder > 0 ? 'fire'
-                : p.buffs.sail > 0 ? 'wind' : null;
+              : bellCombo ? 'wind'
+                // 强化类道具的持续窗口内投放漩涡也算组合（火药/顺风 buff 期间）
+                : p.buffs.powder > 0 ? 'fire'
+                  : p.buffs.sail > 0 ? 'wind' : null;
       const rK = combo === 'wind' ? ic.combo.windVortex.radius
         : combo === 'tide' ? ic.combo.tideVortex.radius : 1;
+      const vx = bellCombo && decoy ? decoy.x : p.ship.x + Math.cos(a) * 70;
+      const vy = bellCombo && decoy ? decoy.y : p.ship.y + Math.sin(a) * 70;
       this.tempVortices.push({
-        x: p.ship.x + Math.cos(a) * 70, y: p.ship.y + Math.sin(a) * 70,
+        x: vx, y: vy,
         r: ic.vortexRadius * rK, t: ic.vortexTime, grow: 1,
         combo, ownerId: p.id, age: 0, tick: 0,
       });
-      const label = { fire: '烈焰漩涡', ice: '冰封漩涡', wind: '疾风漩涡', tide: '惊涛漩涡' }[combo];
+      const label = bellCombo ? '聚渔漩涡' : { fire: '烈焰漩涡', ice: '冰封漩涡', wind: '疾风漩涡', tide: '惊涛漩涡' }[combo];
       this.events.push({
         type: 'item', x: p.ship.x, y: p.ship.y,
         text: label ? `组合 · ${label}` : '投放 漩涡瓶',
@@ -3224,7 +3266,101 @@ export class Game {
       // 幽灵帆被动生效，见 _updateGhostRevives（不进道具槽）
       p.ghost = true;
       this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '幽灵帆 · 沉船时自动触发', playerId: p.id });
+    } else if (kind === 'tar') {
+      // 焦油罐：前方铺减速区；火药窗口/火药在身会直接点成火海
+      const T = ic.tar;
+      const a = p.ship.angle;
+      const m = this.mapGen.map;
+      const zx = Math.max(40, Math.min(m.width - 40, p.ship.x + Math.cos(a) * T.throwDist));
+      const zy = Math.max(40, Math.min(m.height - 40, p.ship.y + Math.sin(a) * T.throwDist));
+      const burning = comboWith === 'powder' || p.buffs.powder > 0;
+      this.itemZones.push({
+        type: 'tar', x: zx, y: zy, r: T.radius, t: T.time, max: T.time,
+        burning, burnT: burning ? T.burnTime : 0, tick: 0, ownerId: p.id, seed: Math.random() * 6.28,
+      });
+      this.events.push({
+        type: 'item', x: p.ship.x, y: p.ship.y,
+        text: burning ? '组合 · 火海' : '焦油罐 · 减速区', playerId: p.id,
+      });
+    } else if (kind === 'bell') {
+      // 声饵铃：抛出固定声饵，范围内鱼群改扑声饵；结束时震散并打湿
+      const Bc = ic.bell;
+      const a = p.ship.angle;
+      const m = this.mapGen.map;
+      this.activeDecoy = {
+        x: Math.max(40, Math.min(m.width - 40, p.ship.x + Math.cos(a) * Bc.throwDist)),
+        y: Math.max(40, Math.min(m.height - 40, p.ship.y + Math.sin(a) * Bc.throwDist)),
+        t: Bc.time, max: Bc.time, radius: Bc.radius, pulseRadius: Bc.pulseRadius,
+        ownerId: p.id, seed: Math.random() * 6.28,
+      };
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '声饵铃 · 引开鱼群', playerId: p.id });
+    } else if (kind === 'grapple') {
+      // 拖钩索：把船头前锥内最近的鱼钩到船首并定身打湿（面向与站位决定收益）
+      const G = ic.grapple;
+      const a = p.ship.angle, ca = Math.cos(a), sa = Math.sin(a);
+      const cosHalf = Math.cos(G.halfAngle);
+      const cand = [];
+      for (const f of this.fishSchool.fishes) {
+        if (f.dead) continue;
+        const dx = f.x - p.ship.x, dy = f.y - p.ship.y;
+        const dd = Math.hypot(dx, dy);
+        if (dd < 1 || dd > G.range) continue;
+        if ((dx * ca + dy * sa) / dd < cosHalf) continue;
+        cand.push({ f, d: dd });
+      }
+      cand.sort((u, v) => u.d - v.d);
+      const take = cand.slice(0, G.max);
+      const m = this.mapGen.map;
+      for (let i = 0; i < take.length; i++) {
+        const f = take[i].f;
+        const off = (i - (take.length - 1) / 2) * G.spread;
+        const bx = p.ship.x + ca * G.landDist - sa * off;
+        const by = p.ship.y + sa * G.landDist + ca * off;
+        f.x = Math.max(30, Math.min(m.width - 30, bx));
+        f.y = Math.max(30, Math.min(m.height - 30, by));
+        f.frozenT = Math.max(f.frozenT || 0, G.stun);
+        f.wetT = Math.max(f.wetT || 0, G.wet);
+        f.wetStacks = Math.max(f.wetStacks || 1, 1);
+        f._statusPid = p.id;
+      }
+      if (this.vfx && this.vfx.shock) this.vfx.shock(p.ship.x + ca * G.landDist, p.ship.y + sa * G.landDist, 42, '#ffe0a0', 0.3);
+      this.events.push({
+        type: 'item', x: p.ship.x, y: p.ship.y,
+        text: take.length ? `拖钩索 · 钩住${take.length}条` : '拖钩索 · 前方无鱼', playerId: p.id,
+      });
+    } else if (kind === 'moor') {
+      // 定海锚：短时间不能移动，船周持续聚鱼+减速；结束震开打湿
+      const Mo = ic.moor;
+      p.buffs.moor = Mo.time;
+      p._moorActive = true;
+      p.ship.vx = 0;
+      p.ship.vy = 0;
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: `定海锚 · 收网 ${Mo.time}s`, playerId: p.id });
     }
+  }
+
+  // 船附近的焦油区（用于火药点火组合）
+  _comboTarNear(ship) {
+    for (let i = (this.itemZones || []).length - 1; i >= 0; i--) {
+      const z = this.itemZones[i];
+      if (z.type !== 'tar') continue;
+      const rr = z.r + 120;
+      if ((z.x - ship.x) ** 2 + (z.y - ship.y) ** 2 <= rr * rr) return z;
+    }
+    return null;
+  }
+
+  // 暗流：冲刺/跳浪落点留下聚鱼减速涡（P18-B4 被动「暗流锚」）
+  _spawnUndertow(p, x, y) {
+    const lv = (p.weapons && p.weapons.undertow) | 0;
+    if (lv <= 0) return;
+    const U = CONFIG.weapons.undertow;
+    const i = Math.max(0, Math.min(U.maxLevel - 1, lv - 1));
+    this.undertows.push({
+      x, y, r: U.radius[i], t: U.time[i], max: U.time[i],
+      pull: U.pull[i], ownerId: p.id, age: 0,
+    });
+    if (this.undertows.length > 8) this.undertows.splice(0, this.undertows.length - 8);
   }
 
   // 组合可发现性：拾取到可组合道具时，提示它能搭配谁（每种道具每局只提示一次）
@@ -3255,6 +3391,8 @@ export class Game {
       const land = p.ship.landed;
       if (!land) continue;
       p.ship.landed = null;
+      // 暗流锚：跳浪落点同样留下暗流（与冲刺落点共用一套聚鱼涡）
+      this._spawnUndertow(p, land.x, land.y);
       this.events.push({ type: 'jumpSlam', x: land.x, y: land.y, playerId: p.id });
       this.vfx.splash(land.x, land.y, 1.45);
       this.vfx.shock(land.x, land.y, j.radius * 0.9, null, 0.55);
@@ -3613,6 +3751,7 @@ export class Game {
       this._itemWaveN++;
       this._spawnItemWave();
     }
+    this._updateItemFields(dt);
     this._updateTempVortices(dt);
     this._updateChest(dt);
     this._updateEliteFx(dt);
@@ -3632,6 +3771,50 @@ export class Game {
       }
       for (const id of ['sail', 'powder', 'recon', 'light', 'cloak', 'raft', 'sonar']) {
         if (p.buffs[id] > 0) p.buffs[id] = Math.max(0, p.buffs[id] - dt);
+      }
+      // 定海锚：持续聚鱼+减速，结束时震开打湿（期间主循环锁输入）
+      if (p.buffs.moor > 0) {
+        const Mo = ic.moor;
+        p.buffs.moor = Math.max(0, p.buffs.moor - dt);
+        if (!p.wreck) {
+          const fs = this.fishSchool;
+          if (p.buffs.moor > 0 && fs) {
+            for (const f of fs.fishes) {
+              if (f.dead) continue;
+              const dx = p.ship.x - f.x, dy = p.ship.y - f.y;
+              const dd = Math.hypot(dx, dy) || 1;
+              if (dd > Mo.radius + f.radius) continue;
+              const k = (1 - Math.min(1, dd / (Mo.radius + f.radius))) * Mo.pull * dt;
+              f.x += (dx / dd) * k;
+              f.y += (dy / dd) * k;
+              f.slowT = Math.max(f.slowT || 0, 0.25);
+            }
+          } else if (p.buffs.moor <= 0) {
+            // 收网释放：把仍贴着船周的鱼震开并打湿
+            let n = 0;
+            if (fs) {
+              for (const f of fs.fishes) {
+                if (f.dead) continue;
+                const dx = f.x - p.ship.x, dy = f.y - p.ship.y;
+                const dd = Math.hypot(dx, dy) || 1;
+                if (dd > Mo.radius + f.radius) continue;
+                f.x += (dx / dd) * Mo.repel * 0.35;
+                f.y += (dy / dd) * Mo.repel * 0.35;
+                f.wetT = Math.max(f.wetT || 0, Mo.wet);
+                f.wetStacks = Math.max(f.wetStacks || 1, 1);
+                f._statusPid = p.id;
+                n++;
+              }
+            }
+            p._moorActive = false;
+            if (this.vfx && this.vfx.shock) this.vfx.shock(p.ship.x, p.ship.y, Mo.radius, '#bfeef5', 0.45);
+            this.events.push({
+              type: 'item', x: p.ship.x, y: p.ship.y,
+              text: n ? `定海锚 · 震开${n}条鱼` : '定海锚 · 收锚',
+              playerId: p.id,
+            });
+          }
+        }
       }
       // 救生筏：持续回复（受上限约束）
       if (p.buffs.raft > 0 && !p.wreck) {
@@ -3834,6 +4017,140 @@ export class Game {
     }
   }
 
+  // P18-B4 道具场地/声饵/暗流/余烬：每帧推进（在鱼群移动前结算，位置为上一帧，30Hz 足够）
+  _updateItemFields(dt) {
+    const ic = CONFIG.items;
+    const fs = this.fishSchool;
+    const fishes = fs ? fs.fishes : [];
+    const events = this.events;
+    // 焦油区：减速+油污；有火（或已被火药点着）转火海
+    for (let i = this.itemZones.length - 1; i >= 0; i--) {
+      const z = this.itemZones[i];
+      z.t -= dt;
+      if (z.t <= 0) { this.itemZones.splice(i, 1); continue; }
+      const T = ic.tar;
+      const owner = this.players[z.ownerId] || this.players[0];
+      const mods = owner && owner.ship ? owner.ship.statusMods : null;
+      let hasFire = false;
+      if (z.burning) {
+        z.burnT -= dt;
+        if (z.burnT <= 0) z.burning = false;
+      }
+      for (const f of fishes) {
+        if (f.dead) continue;
+        const rr = z.r + (f.radius || 0);
+        if ((f.x - z.x) ** 2 + (f.y - z.y) ** 2 > rr * rr) continue;
+        f.oilT = Math.max(f.oilT || 0, 1.0);
+        f.slowT = Math.max(f.slowT || 0, 0.3);
+        if ((f.burnT || 0) > 0) hasFire = true;
+      }
+      if (!z.burning && hasFire) {
+        z.burning = true;
+        z.burnT = T.burnTime;
+        events.push({ type: 'statusText', x: z.x, y: z.y, text: '焦油起火', color: '#ffb06a' });
+      }
+      if (z.burning) {
+        z.tick = (z.tick || 0) - dt;
+        if (z.tick <= 0) {
+          z.tick = T.burnTick;
+          for (const f of fishes) {
+            if (f.dead) continue;
+            const rr = z.r + (f.radius || 0);
+            if ((f.x - z.x) ** 2 + (f.y - z.y) ** 2 > rr * rr) continue;
+            f.burnT = Math.max(f.burnT || 0, 1.2);
+            f.burnDps = Math.max(f.burnDps || 0, T.burnDps);
+            if (f.burnTick == null) f.burnTick = 0;
+            if (f._statusPid == null) f._statusPid = z.ownerId;
+          }
+        }
+      }
+    }
+    // 声饵铃：到时震散并打湿
+    if (this.activeDecoy) {
+      const D = this.activeDecoy;
+      D.t -= dt;
+      if (D.t <= 0) {
+        const Bc = ic.bell;
+        let n = 0;
+        for (const f of fishes) {
+          if (f.dead) continue;
+          const dx = f.x - D.x, dy = f.y - D.y;
+          const dd = Math.hypot(dx, dy) || 1;
+          if (dd > D.pulseRadius + (f.radius || 0)) continue;
+          f.x += (dx / dd) * 24;
+          f.y += (dy / dd) * 24;
+          f.slowT = Math.max(f.slowT || 0, 0.4);
+          f.wetT = Math.max(f.wetT || 0, Bc.wet);
+          f.wetStacks = Math.max(f.wetStacks || 1, 1);
+          f._statusPid = D.ownerId;
+          n++;
+        }
+        if (this.vfx && this.vfx.shock) this.vfx.shock(D.x, D.y, D.pulseRadius, '#d8e8a8', 0.45);
+        events.push({
+          type: 'item', x: D.x, y: D.y,
+          text: n ? `声饵铃 · 震散${n}条鱼` : '声饵铃 · 消散', playerId: D.ownerId,
+        });
+        this.activeDecoy = null;
+      }
+    }
+    // 暗流（暗流锚）：持续把鱼往落点吸并减速
+    for (let i = this.undertows.length - 1; i >= 0; i--) {
+      const u = this.undertows[i];
+      u.t -= dt;
+      u.age += dt;
+      if (u.t <= 0) { this.undertows.splice(i, 1); continue; }
+      for (const f of fishes) {
+        if (f.dead) continue;
+        const dx = u.x - f.x, dy = u.y - f.y;
+        const dd = Math.hypot(dx, dy) || 1;
+        if (dd > u.r + (f.radius || 0) || dd < 6) continue;
+        const k = (1 - Math.min(1, dd / u.r)) * u.pull * dt;
+        f.x += (dx / dd) * k;
+        f.y += (dy / dd) * k;
+        f.slowT = Math.max(f.slowT || 0, 0.25);
+      }
+    }
+    // 余烬引线（新被动）：燃烧的鱼把火引向附近未燃烧的鱼
+    let emberOwner = null, emberLv = 0;
+    for (const p of this.players) {
+      const lv = (p.weapons && p.weapons.ember) | 0;
+      if (lv > emberLv) { emberLv = lv; emberOwner = p; }
+    }
+    if (emberLv > 0) {
+      this._emberCd = (this._emberCd || 0) - dt;
+      if (this._emberCd <= 0) {
+        const EW = CONFIG.weapons.ember;
+        const idx = Math.max(0, Math.min(EW.maxLevel - 1, emberLv - 1));
+        const R = EW.radius[idx];
+        const srcs = [];
+        for (const f of fishes) if (!f.dead && (f.burnT || 0) > 0) srcs.push(f);
+        if (srcs.length) this._emberCd = EW.cd;
+        let spread = 0;
+        const hitSet = new Set();
+        for (const s of srcs) {
+          if (spread >= 3) break;
+          let best = null, bd = R * R;
+          for (const o of fishes) {
+            if (o === s || o.dead || (o.burnT || 0) > 0 || hitSet.has(o)) continue;
+            const d2 = (o.x - s.x) ** 2 + (o.y - s.y) ** 2;
+            if (d2 < bd) { bd = d2; best = o; }
+          }
+          if (!best) continue;
+          hitSet.add(best);
+          spread++;
+          statusSystem.apply(best, 'burn', {
+            playerId: (s._statusPid != null ? s._statusPid : emberOwner.id),
+            mods: emberOwner.ship.statusMods, fishes, events, x: best.x, y: best.y,
+          });
+          events.push({ type: 'statusText', x: best.x, y: best.y, text: '余烬传火', color: '#ffb06a' });
+        }
+        if (spread > 0) {
+          // 传火后给一次小反馈：不叠大面积闪烁，沿用状态文字即可
+        }
+      }
+    }
+  }
+
   // 道具刷新波：资源点倾向中圈与危险区，位置经种子随机
   _spawnItemWave() {
     const m = this.mapGen.map;
@@ -3992,6 +4309,123 @@ export class Game {
       p.ship.shock = 0;
       this.camera.addShake(3);
       this.hud.onEvent({ type: 'banner', text: '幽灵帆 · 虚影脱离', color: '#cfe0ff' });
+    }
+  }
+
+  // P18-B4 道具场地与被动场：焦油区 / 声饵铃 / 暗流 / 定海锚（画在鱼群之下）
+  _renderItemFields(ctx, cam) {
+    const t = this.sea ? this.sea.time : 0;
+    for (const z of this.itemZones || []) {
+      const x = z.x - cam.x, y = z.y - cam.y;
+      if (x < -z.r - 20 || x > cam.viewW + z.r + 20 || y < -z.r - 20 || y > cam.viewH + z.r + 20) continue;
+      const k = Math.max(0, Math.min(1, z.t / (z.max || 1)));
+      ctx.save();
+      ctx.globalAlpha = 0.26 * k + 0.12;
+      ctx.fillStyle = z.burning ? '#3a2418' : '#14100c';
+      ctx.beginPath();
+      ctx.ellipse(x, y, z.r, z.r * 0.72, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.45 * k + 0.2;
+      ctx.strokeStyle = z.burning ? '#ff9a4a' : '#b89a6a';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(x, y, z.r * 0.94, z.r * 0.68, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      if (z.burning) {
+        ctx.globalAlpha = 0.5 * k + 0.25;
+        ctx.fillStyle = '#ff9a4a';
+        for (let i = 0; i < 10; i++) {
+          const a = z.seed + i * 0.63 + t * 0.6;
+          const rr = z.r * (0.2 + ((i * 0.37) % 0.6));
+          const fx = x + Math.cos(a) * rr, fy = y + Math.sin(a) * rr * 0.66;
+          const h = 6 + 8 * Math.abs(Math.sin(t * 5 + i));
+          ctx.beginPath();
+          ctx.moveTo(fx - 3, fy);
+          ctx.quadraticCurveTo(fx, fy - h, fx + 3, fy);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else {
+        ctx.globalAlpha = 0.3 * k + 0.15;
+        ctx.fillStyle = '#6a563c';
+        for (let i = 0; i < 7; i++) {
+          const a = z.seed + i * 1.1 + t * 0.15;
+          const rr = z.r * (0.18 + ((i * 0.41) % 0.62));
+          ctx.beginPath();
+          ctx.ellipse(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7, 5 + (i % 2) * 2, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+    if (this.activeDecoy) {
+      const D = this.activeDecoy;
+      const x = D.x - cam.x, y = D.y - cam.y;
+      const k = Math.max(0, Math.min(1, D.t / (D.max || 1)));
+      ctx.save();
+      ctx.globalAlpha = 0.16 + 0.14 * k;
+      ctx.fillStyle = '#d8e8a8';
+      ctx.beginPath();
+      ctx.arc(x, y, D.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = '#d8e8a8';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([12, 16]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const pulse = 1 + 0.1 * Math.sin(t * 6);
+      ctx.globalAlpha = 0.75;
+      ctx.fillStyle = '#d8e8a8';
+      ctx.beginPath();
+      ctx.arc(x, y, 7 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = '#f0ffd0';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(x, y, 15 + Math.sin(t * 4) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const u of this.undertows || []) {
+      const x = u.x - cam.x, y = u.y - cam.y;
+      if (x < -u.r || x > cam.viewW + u.r || y < -u.r || y > cam.viewH + u.r) continue;
+      const k = Math.max(0, Math.min(1, u.t / (u.max || 1)));
+      ctx.save();
+      ctx.globalAlpha = 0.35 * k + 0.16;
+      ctx.strokeStyle = '#8fd8e8';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 3; i++) {
+        const a0 = t * 1.6 + i * 2.094;
+        ctx.beginPath();
+        ctx.arc(x, y, u.r * (0.35 + i * 0.2), a0, a0 + 1.35);
+        ctx.stroke();
+      }
+      ctx.globalAlpha *= 0.7;
+      ctx.beginPath();
+      ctx.ellipse(x, y, u.r, u.r * 0.78, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of this.players) {
+      if (!p || p.wreck || !(p.buffs && p.buffs.moor > 0)) continue;
+      const Mo = CONFIG.items.moor;
+      const x = p.ship.x - cam.x, y = p.ship.y - cam.y;
+      ctx.save();
+      ctx.globalAlpha = 0.28 + 0.12 * Math.sin(t * 5);
+      ctx.strokeStyle = '#9fd8e8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(x, y, Mo.radius, Mo.radius * 0.78, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha *= 0.8;
+      for (let i = 0; i < 4; i++) {
+        const a = t * 1.2 + i * 1.571;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(a) * Mo.radius * 0.92, y + Math.sin(a) * Mo.radius * 0.72);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
   }
 
@@ -5509,10 +5943,18 @@ export class Game {
     for (const p of this.players) {
       if (p.wreck || p.ship.hp <= 0) continue;
       // 操作轴：冲刺位移写进 Ship，蓄力期间降低航速（风险）；不蓄力时倍率为 1，不影响既有平衡
-      if (p.actions) p.actions.update(dt, this, p);
+      // 定海锚期间禁用冲刺/蓄力动作，保证「定船」规则不被动作轴绕过
+      if (p.buffs.moor > 0) { p.ship.dashT = 0; p.ship.ramming = 0; }
+      if (p.actions && p.buffs.moor <= 0) p.actions.update(dt, this, p);
+      // 暗流锚：冲刺结束在落点留下聚鱼暗流（高度/冲刺中不重复生成，只在结束帧触发）
+      const wasDash = p._dashPrev || 0;
+      if (wasDash > 0 && p.ship.dashT <= 0) this._spawnUndertow(p, p.ship.x, p.ship.y);
+      p._dashPrev = p.ship.dashT;
       const spd = p.speedMul * (p.buffs.sail > 0 ? 1 + CONFIG.items.sailSpeed : 1)
         * (p.actions ? p.actions.speedMul() : 1);
-      p.ship.update(dt, this.input.channel(p.id), this.sea, this.mapGen.map, spd);
+      // 定海锚：生效期间锁住输入（船只被钉住），船只仍走同一套碰撞/浪推逻辑
+      const inp = p.buffs.moor > 0 ? { active: false, dx: 0, dy: 0, mag: 0 } : this.input.channel(p.id);
+      p.ship.update(dt, inp, this.sea, this.mapGen.map, p.buffs.moor > 0 ? 0 : spd);
       if (p.ship.hp <= 0 && p.ship._killedByPoison) { p.lastCause = 'poison'; p.lastKind = 'poison'; }
       // 联机：武器由主机 PvpSim 的 arsenal 统一结算，本地不再跑假弹道
       if (!this.online) {
@@ -5542,9 +5984,14 @@ export class Game {
     this._profMark('entity');
 
     const alive = this.players.filter((p) => !p.wreck && p.ship.hp > 0).map((p) => p.ship);
-    for (const p of this.players) p.ship.ramLevel = p.weapons.ram || 0;
+    for (const p of this.players) {
+      p.ship.ramLevel = p.weapons.ram || 0;
+      p.ship.barnacleLevel = p.weapons.barnacle || 0;
+    }
     const phaseParams = this.mode.tunePhase(phase);
     phaseParams.stage = Math.max(0, CONFIG.pressure.indexOf(phase));
+    // 声饵铃：范围内鱼群本帧改扑声饵（由 fish.js 读取）
+    phaseParams.decoy = this.activeDecoy;
     this.fishSchool.update(dt, alive, this.camera, this.camera.viewW, this.camera.viewH, this.events, phaseParams);
     // 灯笼在鱼群移动后拉拽，聚怪才读得出来
     for (const p of this.players) {
@@ -6150,6 +6597,9 @@ export class Game {
         : causePlayer?.lastKind === 'angler' ? 'angler'
         : causePlayer?.lastKind === 'eel' ? 'eel'
         : causePlayer?.lastKind === 'poison' ? 'poison'
+        : causePlayer?.lastKind === 'rammer' ? 'rammer'
+        : causePlayer?.lastKind === 'siphon' ? 'siphon'
+        : causePlayer?.lastKind === 'herald' ? 'herald'
         : 'fish')
       : causeSource;
     const bossType = wreck?.lastBossType || this.lastBossType || (this.boss && this.boss.type) || 'reef';
@@ -6167,6 +6617,9 @@ export class Game {
       : causeKey === 'fish' ? '被鱼群撞沉'
       : causeKey === 'eel' ? '被电鳗电麻击沉'
       : causeKey === 'poison' ? '被毒刺鱼毒伤耗沉'
+      : causeKey === 'rammer' ? '被裂礁鱼撞沉'
+      : causeKey === 'siphon' ? '被潮喷贝封路撞沉'
+      : causeKey === 'herald' ? '被鸣潮鱼支援的鱼群围沉'
       : causeKey === 'coral' ? '被珊瑚孢子灼沉'
       : causeKey === 'ice' ? '被碎冰割沉'
       : causeKey === 'fire' ? '被渔屋大火烧沉'
@@ -6187,6 +6640,9 @@ export class Game {
       shark: '鲨鱼扑咬先出水纹：提前外切，别在它正面加速。',
       eel: '电鳗蓄电时水面出电弧预警：横切离开直线，被电麻后先拉开再还手。',
       poison: '毒刺鱼命中后持续掉血：别贴着它缠斗，保持移动或用修理包解毒。',
+      rammer: '裂礁鱼低头蓄力后会沿直线冲撞：横切让开冲撞道，或引它撞礁——僵直期更脆。',
+      siphon: '潮喷贝停下张嘴就是锁落点：离开落点圈；蓄力时是它最脆的窗口。',
+      herald: '鸣潮鱼连线一亮就给周围鱼清状态回血加速：先拆它，或留控制打断蓄力。',
       coral: '炮弹打中珊瑚会喷孢子：别贴着珊瑚开火，孢子云一起就驶离。',
       ice: '冰面出现裂纹后再撞一下就会碎：裂了就先退开，别贴着冰盖补刀。',
       fire: '渔屋起火后火舌会舔到船：别贴着燃烧的屋子绕圈。',
@@ -6826,6 +7282,7 @@ export class Game {
     // 油污区画在水面、鱼群下方；组合特效（电弧/爆燃/碎冰）压在鱼群与船体之下
     statusSystem.renderGround(ctx, cam);
     renderShipRules(ctx, cam, this);
+    this._renderItemFields(ctx, cam);
     this._renderEliteFx(ctx, cam, 'entry');
     // ── 高频战斗特效层（电弧/连锁/冲击/水花）统一放在实体之前：
     //    玩家船、敌鱼、BOSS 的轮廓永远压在这些白线上，可读性优先于华丽度。

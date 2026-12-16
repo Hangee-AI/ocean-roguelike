@@ -123,14 +123,51 @@ export const FISH_AI = {
     },
     summon: { charge: 0.8, cd: 9, count: 2, max: 4, range: 560 },
   },
+  // P18-B4 新敌人：三种不同角色（压迫 / 区域封控 / 支援），全部有可读前摇与反制手段
+  // 裂礁鱼（压迫）：锁定直线冲撞；撞礁/撞边僵直 1.6s，僵直期间受伤 +50%（引礁反制）
+  rammer: {
+    range: 360,           // 进入此距离开始蓄力
+    windup: 0.95,         // 冲撞前摇（直线水纹 + 身体后压）
+    speed: 3.15,          // 冲撞速度倍率（相对 fish.chaseSpeed）
+    time: 0.78,           // 冲撞时长
+    hitMul: 1.35,         // 冲撞命中伤害倍率（相对接触伤害）
+    cd: 4.6,
+    stun: 1.6,            // 撞礁/撞边僵直
+    stunDmgMul: 1.5,      // 僵直期易伤
+  },
+  // 潮喷贝（区域封控）：停下来朝落点蓄力 0.9s，生成 2.8s 逆流封控区（减速 + 外推）
+  siphon: {
+    range: 380,
+    minRange: 190,
+    charge: 0.9,
+    cd: 5.8,
+    radius: 94,
+    zoneTime: 2.8,
+    drag: 1.5,
+    push: 160,
+  },
+  // 鸣潮鱼（支援）：保持中远距，蓄力 1.0s 给范围内友军清状态、回血并短暂加速
+  herald: {
+    near: 230,
+    far: 520,
+    charge: 1.0,
+    cd: 7.2,
+    pulseRadius: 235,
+    buffTime: 5.0,
+    haste: 1.22,
+    heal: 0.22,
+    minAllies: 2,
+  },
 };
 
 // 由武器命中点统一乘上（weapons.hurt / cannon._explode / anchor），
-// 让"顶盾"不是特效而是真的需要换角度或等窗口。
+// 让"顶盾 / 僵直 / 藤壶"不是特效而是真的需要换角度或等窗口。
 export function fishDamageMul(f) {
   if (!f) return 1;
   if (f.kind === 'armored' && f.brace > 0) return FISH_BEHAVIOR.armored.braceMul;
   if (f.kind === 'elite' && f.affix === 'shell' && f.brace > 0) return FISH_BEHAVIOR.elite.shellBraceMul;
+  if (f.kind === 'rammer' && (f.stunT || 0) > 0) return FISH_AI.rammer.stunDmgMul;
+  if ((f.barnacleT || 0) > 0) return 1 + (f.barnacleAmp || 0);
   return 1;
 }
 

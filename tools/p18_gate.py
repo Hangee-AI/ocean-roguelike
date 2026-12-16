@@ -952,9 +952,223 @@ def test_sim_driver(browser, base, gate):
         gate.add("FAIL", "包体.测试/仿真逻辑不进入游戏包", f"异常: {e}", evidence={"trace": traceback.format_exc()[-800:]})
 
 
+# ── 8. B4 新内容：被动 12+修理 / 道具 16 / 新敌人 3 类（新增数据进 D2 门禁）──
+
+def test_b4_content(browser, base, gate):
+    print("\n[8] B4 新内容：3 被动 / 4 道具 / 3 类新敌人")
+    ctx, page, errs = open_preview(browser, base)
+    try:
+        res = page.evaluate("""async () => {
+          const CFG = (await import('/js/config.js')).CONFIG;
+          const CD = await import('/js/codexdata.js');
+          const FN = await import('/js/fauna.js');
+          const g = window.__game;
+          g.running = false;
+          __P.start('solo');
+          g._openingCard = false;
+          const p = g.players[0];
+          const out = { issues: [] };
+          const NEW_P = ['ember', 'undertow', 'barnacle'];
+          const NEW_I = ['tar', 'bell', 'grapple', 'moor'];
+          const NEW_E = ['rammer', 'siphon', 'herald'];
+          // 1) 数量与数据表/codex 覆盖
+          out.counts = {
+            passives: CD.PASSIVE_ORDER.length, passiveCfg: CFG.buildFocus.passives.length,
+            items: CD.ITEM_ORDER.length, fish: CD.FISH_ORDER.length,
+            kinds: Object.keys(CFG.fish.kinds).length,
+          };
+          if (CD.PASSIVE_ORDER.length < 12) out.issues.push('PASSIVE_ORDER < 12');
+          if (CFG.buildFocus.passives.length < 12) out.issues.push('buildFocus.passives < 12');
+          if (CD.ITEM_ORDER.length < 16) out.issues.push('ITEM_ORDER < 16');
+          if (CD.FISH_ORDER.length < 12) out.issues.push('FISH_ORDER < 12');
+          const full = { fish: {}, weapons: {}, items: {}, maps: {} };
+          for (const id of NEW_P) {
+            if (!CFG.weapons[id]) out.issues.push(`config 缺被动 ${id}`);
+            if (!CFG.buildFocus.passives.includes(id)) out.issues.push(`buildFocus 缺被动 ${id}`);
+            if (!CD.PASSIVE_ORDER.includes(id)) out.issues.push(`PASSIVE_ORDER 缺 ${id}`);
+            const v = CD.entryView('passives', id, { weapons: { [id]: 1 } });
+            if (!v || v.placeholder || !v.name || !v.stats || !v.lore) out.issues.push(`图鉴缺被动 ${id}`);
+          }
+          for (const id of NEW_I) {
+            if (!CFG.items[id]) out.issues.push(`config 缺道具 ${id}`);
+            if (!CD.ITEM_ORDER.includes(id)) out.issues.push(`ITEM_ORDER 缺 ${id}`);
+            const v = CD.entryView('items', id, { items: { [id]: 1 } });
+            if (!v || v.placeholder || !v.name || !v.stats || !v.lore) out.issues.push(`图鉴缺道具 ${id}`);
+          }
+          for (const id of NEW_E) {
+            const k = CFG.fish.kinds[id];
+            if (!k) { out.issues.push(`config 缺敌人 ${id}`); continue; }
+            if (!CD.FISH_ORDER.includes(id)) out.issues.push(`FISH_ORDER 缺 ${id}`);
+            if (!Array.isArray(k.w) || !k.w.some((v) => v > 0)) out.issues.push(`敌人 ${id} 无可出现权重`);
+            for (const bm of Object.values(FN.BIOME_FAUNA)) {
+              if (!bm.mult || bm.mult[id] == null) out.issues.push(`BIOME_FAUNA 缺 ${id}`);
+            }
+            if (!FN.KIND_LOOK[id]) out.issues.push(`KIND_LOOK 缺 ${id}`);
+            const v = CD.entryView('fish', id, { fish: { [id]: 1 } });
+            if (!v || v.placeholder || !v.name || !v.stats || !v.lore) out.issues.push(`图鉴缺敌人 ${id}`);
+          }
+          // 2) 被动选卡路径：合成一张卡后走 _pickChoice，确认等级与生效字段
+          const pickOne = (id) => {
+            const q = g.players[0];
+            q.pendingLevels = 1; q.weapons[id] = 0;
+            g.levelup.choices = [{ kind: id, id, title: id, desc: id, level: 'Lv0 → Lv1' }];
+            g.levelup.active = true;
+            g.levelup.playerId = 0;
+            g._pickChoice(0);
+            return q.weapons[id] || 0;
+          };
+          out.picked = {};
+          for (const id of NEW_P) out.picked[id] = pickOne(id);
+          for (const id of NEW_P) if (out.picked[id] !== 1) out.issues.push(`被动 ${id} 选卡未生效`);
+          // 3) 被动机制：余烬传火 / 藤壶易伤 / 暗流生成与拉动 / loader 回填字段
+          const clearFish = () => { g.fishSchool.fishes.length = 0; g.fishSchool.zones.length = 0; };
+          const step = (n) => { for (let i = 0; i < n; i++) { if (g.finished) break; if (g.levelup && g.levelup.active) { g._pickChoice(0); continue; } g.update(1 / 30); } };
+          // 余烬
+          clearFish();
+          p.weapons.ember = 1;
+          const src = g.fishSchool._makeKind(300, 300, 'common', 4); src.x = 300; src.y = 300; src.burnT = 1.4; src.burnDps = 2;
+          const tgt = g.fishSchool._makeKind(370, 300, 'common', 4); tgt.x = 370; tgt.y = 300;
+          g.fishSchool.fishes.push(src, tgt);
+          step(5);
+          out.ember = tgt.burnT > 0;
+          if (!out.ember) out.issues.push('余烬引线未传火');
+          // 藤壶：撞船的鱼被拖慢并写入易伤倍率
+          clearFish();
+          p.weapons.barnacle = 1; p.ship.x = 300; p.ship.y = 300; p.ship.invincible = 0;
+          const fb = g.fishSchool._makeKind(310, 300, 'common', 4); fb.x = 310; fb.y = 300; fb.touchCd = 0;
+          g.fishSchool.fishes.push(fb);
+          step(5);
+          out.barnacle = (fb.barnacleT || 0) > 0 && (fb.barnacleAmp || 0) > 0 && fb.slowT > 0;
+          if (!out.barnacle) out.issues.push('藤壶敷甲未生效');
+          // 暗流：冲刺结束生成并拉动
+          clearFish(); g.undertows.length = 0;
+          p.weapons.undertow = 1; p.ship.x = 300; p.ship.y = 300; p.actions.dashCd = 0;
+          const fu = g.fishSchool._makeKind(450, 300, 'common', 4); fu.x = 450; fu.y = 300;
+          g.fishSchool.fishes.push(fu);
+          const dashOk = p.actions.tryDash(g, p, 0);
+          step(2); p.ship.dashT = 0.01; step(2);
+          const u = g.undertows[0];
+          const fux = fu.x;
+          step(8);
+          out.undertow = { dashOk, spawned: !!u, pulled: u ? (fux - fu.x) > 1 : false, slowed: fu.slowT > 0 };
+          if (!out.undertow.spawned || !out.undertow.pulled) out.issues.push('暗流锚未生成/未拉鱼');
+          // loader 重做：击杀回填字段与真实减少 timer
+          p.weapons.loader = 3; g._syncWeaponMods(p);
+          clearFish();
+          const fk = g.fishSchool._makeKind(300, 320, 'common', 4); fk.x = 300; fk.y = 320; fk.hp = 1; fk.maxHp = 1;
+          g.fishSchool.fishes.push(fk);
+          p.cannon.timer = 0.42;
+          p.cannon.bullets = [{ x: 300, y: 320, vx: 0, vy: 0, life: 1, damage: 99 }];
+          p.cannon.update(1 / 30, g.fishSchool.fishes, g.events);
+          out.loader = { refill: p.cannon.loaderRefill, timer: +p.cannon.timer.toFixed(3) };
+          if (!(p.cannon.loaderRefill > 0) || !(p.cannon.timer < 0.35)) out.issues.push('舷炮装填重做未生效');
+          // 4) 道具使用：每件走真实 _useItem，并验证产生可见机制
+          clearFish(); g.itemZones.length = 0; g.undertows.length = 0; g.activeDecoy = null;
+          p.ship.x = 300; p.ship.y = 300; p.ship.angle = 0; p.buffs.moor = 0;
+          const use = (kind) => {
+            const q = g.players[0];
+            q.items = [kind]; q.itemCd = 0;
+            const before = { z: g.itemZones.length, d: !!g.activeDecoy, frozen: 0, moor: q.buffs.moor };
+            g._useItem(q, 0);
+            return before;
+          };
+          const fT = g.fishSchool._makeKind(390, 300, 'common', 4); fT.x = 390; fT.y = 300;
+          g.fishSchool.fishes.push(fT);
+          use('tar'); step(3);
+          out.tar = { zone: g.itemZones.some((z) => z.type === 'tar'), slowed: fT.slowT > 0, oil: fT.oilT > 0 };
+          if (!out.tar.zone || !out.tar.slowed) out.issues.push('焦油罐未生成/未减速');
+          // 火药点着焦油
+          p.buffs.powder = 0; p._lastItem = { kind: 'tar', t: 0 }; p.itemCd = 0; p.items = ['powder'];
+          g._useItem(p, 0); step(2);
+          out.tarFire = g.itemZones.some((z) => z.burning);
+          if (!out.tarFire) out.issues.push('火药未点着焦油');
+          use('bell'); step(1);
+          const decoyOn = !!g.activeDecoy;
+          g.activeDecoy.t = 0.05; step(3);
+          out.bell = { decoy: decoyOn, gone: !g.activeDecoy, wet: fT.wetT > 0 };
+          if (!out.bell.decoy || !out.bell.gone) out.issues.push('声饵铃未生成/未结束');
+          clearFish();
+          p.ship.x = 300; p.ship.y = 300; p.ship.angle = 0; p.ship.vx = 0; p.ship.vy = 0;
+          const fg1 = g.fishSchool._makeKind(480, 280, 'common', 4); fg1.x = 480; fg1.y = 280;
+          const fg2 = g.fishSchool._makeKind(200, 300, 'common', 4); fg2.x = 200; fg2.y = 300;
+          g.fishSchool.fishes.push(fg1, fg2);
+          use('grapple');
+          out.grapple = { pulled: fg1.x < 400 && fg1.frozenT > 0, behind: fg2.frozenT <= 0, wet: fg1.wetT > 0 };
+          if (!out.grapple.pulled || !out.grapple.behind) out.issues.push('拖钩索未只钩前方鱼');
+          p.buffs.moor = 0;
+          const fm = g.fishSchool._makeKind(420, 300, 'common', 4); fm.x = 420; fm.y = 300;
+          g.fishSchool.fishes.push(fm);
+          use('moor'); step(10);
+          const fishPull = fm.x < 420;
+          out.moor = { buff: p.buffs.moor > 0, fishPull };
+          if (!out.moor.buff || !out.moor.fishPull) out.issues.push('定海锚未定船/聚鱼');
+          p.buffs.moor = 0.01; step(3);
+          out.moorRelease = { wet: fm.wetT > 0, off: p.buffs.moor === 0 };
+          if (!out.moorRelease.off) out.issues.push('定海锚未释放');
+          // 5) 新敌人行为：各自独立机制可触发
+          // 裂礁鱼
+          clearFish();
+          p.ship.x = 300; p.ship.y = 300; p.ship.vx = 0; p.ship.vy = 0;
+          const fr = g.fishSchool._makeKind(520, 300, 'rammer', 4); fr.x = 520; fr.y = 300; fr.rushCd = 0;
+          g.fishSchool.fishes.push(fr);
+          step(5);
+          const ramWind = fr.rushWindup > 0;
+          step(34);
+          const ramRush = fr.rushT > 0 || fr.stunT > 0;
+          out.rammer = { wind: ramWind, rush: ramRush };
+          if (!ramWind || !ramRush) out.issues.push('裂礁鱼未蓄力/未冲撞');
+          // 潮喷贝
+          clearFish();
+          p.ship.x = 300; p.ship.y = 300;
+          const fs2 = g.fishSchool._makeKind(520, 300, 'siphon', 4); fs2.x = 520; fs2.y = 300; fs2.siphonCd = 0;
+          g.fishSchool.fishes.push(fs2);
+          step(62);
+          const press = g.fishSchool.zones.find((z) => z.type === 'press');
+          let pushed = false;
+          if (press) {
+            p.ship.x = press.x; p.ship.y = press.y; p.ship.vx = 0; p.ship.vy = 0;
+            step(5);
+            pushed = Math.hypot(p.ship.vx, p.ship.vy) > 0.5 || Math.hypot(p.ship.x - press.x, p.ship.y - press.y) > 0.5;
+          }
+          out.siphon = { zone: !!press, pushed };
+          if (!press || !pushed) out.issues.push('潮喷贝未生成封控区/未外推');
+          // 鸣潮鱼
+          clearFish();
+          p.ship.x = 300; p.ship.y = 300;
+          const fh = g.fishSchool._makeKind(720, 300, 'herald', 4); fh.x = 720; fh.y = 300; fh.empowerCd = 0;
+          const fa = g.fishSchool._makeKind(800, 300, 'common', 4); fa.x = 800; fa.y = 300; fa.hp = 5; fa.maxHp = 20; fa.burnT = 2; fa.slowT = 2;
+          const fc = g.fishSchool._makeKind(800, 360, 'common', 4); fc.x = 800; fc.y = 360;
+          g.fishSchool.fishes.push(fh, fa, fc);
+          step(52);
+          out.herald = { charged: fh.empowerCd > 0 || fh.empowerPulse > 0, aEmp: fa.empowerT > 0, cleansed: fa.burnT <= 0 && fa.slowT <= 0, healed: fa.hp > 5 };
+          if (!out.herald.aEmp || !out.herald.cleansed || !out.herald.healed) out.issues.push('鸣潮鱼未清状态/回血/加速');
+          // 6) 获取入口：道具波池含新道具；组合提示可用
+          clearFish(); g.itemNodes.length = 0; g.itemBag.length = 0;
+          for (let i = 0; i < 12; i++) g._spawnItemWave();
+          const waveKinds = new Set(g.itemNodes.map((n) => n.kind));
+          out.waveHasNew = NEW_I.filter((id) => waveKinds.has(id));
+          for (const id of NEW_I) if (!waveKinds.has(id)) out.issues.push(`道具波池缺 ${id}`);
+          out.comboHints = Object.keys(CFG.items.comboHint || {}).filter((k) => k.includes('tar') || k.includes('bell'));
+          if (out.comboHints.length < 2) out.issues.push('新组合提示缺失');
+          // 7) 探头日志
+          out.errs = window.__errs ? window.__errs.slice(0, 5) : [];
+          return out;
+        }""")
+        issues = res.get("issues") or []
+        bad_errs = [e for e in (res.get("errs") or []) if "favicon" not in str(e)]
+        ok = not issues and not bad_errs and not errs
+        gate.add("PASS" if ok else "FAIL", "B4.新内容数据/机制/入口",
+                 f"被动 {res.get('counts',{}).get('passives')} / 道具 {res.get('counts',{}).get('items')} / 敌人 {res.get('counts',{}).get('fish')}; 问题={issues[:4]}",
+                 evidence=res if not ok else {k: res[k] for k in ("counts", "picked", "ember", "barnacle", "undertow", "loader", "tar", "tarFire", "bell", "grapple", "moor", "moorRelease", "rammer", "siphon", "herald", "waveHasNew", "comboHints")})
+    except Exception as e:
+        gate.add("FAIL", "B4.新内容数据/机制/入口", f"异常: {e}", evidence={"trace": traceback.format_exc()[-1200:]})
+    finally:
+        ctx.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="", help="逗号分隔：levelup,weapons,blueprint,modes,save,nowebgl,sim")
+    ap.add_argument("--only", default="", help="逗号分隔：levelup,weapons,blueprint,modes,save,nowebgl,sim,b4")
     ap.add_argument("--strict", action="store_true", help="BLOCKED 也按失败退出")
     ap.add_argument("--out", default="", help="写 JSON 证据到指定路径")
     args = ap.parse_args()
@@ -983,6 +1197,8 @@ def main():
                     test_no_webgl(browser, base, gate)
                 if do("sim"):
                     test_sim_driver(browser, base, gate)
+                if do("b4"):
+                    test_b4_content(browser, base, gate)
             finally:
                 browser.close()
     finally:
