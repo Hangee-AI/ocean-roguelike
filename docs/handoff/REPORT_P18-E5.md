@@ -5,7 +5,7 @@
 - 基线：`main @ 28244a0`（本卡实际 fetch 后 HEAD；任务书写的 28244a0 未变）
 - 交付分支：`deliver/P18-E5`
 - 交付 HEAD：以 `git log -1 --oneline deliver/P18-E5` 为准（报告随最终提交入库）
-- 状态：功能/门禁/浏览器实拍全绿；真机、抖音模拟器重编译、5 人盲测 = **BLOCKED**（无 AppID / `douyinide` / 真人，见 §7）
+- 状态：功能/门禁/浏览器实拍全绿；真机、抖音模拟器重编译、5 人盲测 = **BLOCKED**（无 AppID / `douyinide` / 真人，见 §6）；远端 push 凭据 401 = **BLOCKED_AUTH**，按约定以共享盘 bundle 交付（见 §7）
 
 ---
 
@@ -195,6 +195,7 @@ docs/handoff/p18-e5/
 
 | 项 | 原因 | 处理 |
 |---|---|---|
+| 远端 push `deliver/P18-E5` | 提供凭据经 GitHub API 为 401 Bad credentials | 标 BLOCKED_AUTH；以共享盘 bundle + REPORT + sha256 交付，未推 main/未 force |
 | 真机三档性能/内存/冷启动/发热 | 无测试机/无 AppID | 标 BLOCKED；提供浏览器代理探针与复跑命令 |
 | 抖音模拟器重编译/真机录屏 | 本环境无 `douyinide`，AppID 占位 | `build-gate --skip-sim` 已跑；录屏矩阵以浏览器逐帧实拍交付，标明非平台录屏 |
 | 5 名陌生玩家/画质主观验收 | 无真人资源 | 标 BLOCKED，不伪造数据 |
@@ -202,8 +203,14 @@ docs/handoff/p18-e5/
 
 ---
 
-## 7. 交付方式
+## 7. 交付方式（实际结果）
 
-（见交付消息：优先 push `deliver/P18-E5`；若远端凭据不可用则按约定写入
-`/trae/shared/agv2_470c4ec83f3ee052e6ac079033d33f92da03013b/P18-E5/`
-的 `P18-E5.bundle` + `REPORT_P18-E5.md` + `P18-E5.bundle.sha256`，并在此处注明。）
+- **远端 push：BLOCKED_AUTH / 未交付到远端。**
+  `git push -u origin deliver/P18-E5` 返回 `remote: Invalid username or token. Password authentication is not supported for Git operations.`；随后用同一凭据请求 `GET https://api.github.com/user` 与 `/repos/Hangee-AI/ocean-roguelike` 均为 **401 Bad credentials**（凭据无效/已失效）。未推 `main`、未 `push -f`、未改 `.git/config` 远端地址；token 未写入任何仓库文件/报告/提交。
+- **实际交付（共享盘 bundle）：**
+  - 分支：本地 `deliver/P18-E5`，交付 HEAD 以 `git log -1 --oneline deliver/P18-E5` 为准（本报告随最终提交入库）。
+  - bundle：`/trae/shared/agv2_470c4ec83f3ee052e6ac079033d33f92da03013b/P18-E5/P18-E5.bundle`
+    （范围 `deliver/P18-E5 ^main`，前置 `28244a0`，内含代码、报告、矩阵与证据）
+  - 报告副本：`/trae/shared/agv2_470c4ec83f3ee052e6ac079033d33f92da03013b/P18-E5/REPORT_P18-E5.md`
+  - 校验：同目录 `P18-E5.bundle.sha256`（`sha256sum P18-E5.bundle`）。
+  - 应用方式：`git fetch <bundle> deliver/P18-E5:deliver/P18-E5` 或 `git bundle unbundle <bundle>`。
