@@ -59,7 +59,7 @@ npm start
 npm test
 ```
 
-客户端默认在开发环境连接 `ws://127.0.0.1:8787/ws`。生产构建必须注入 `globalThis.__NET_ENV = 'production'` 和 `globalThis.__NET_URL = 'wss://你的域名/ws'`；未配置生产地址时联机入口不可用，不会回退到本机地址。广告单元和遥测地址同样需要通过构建期配置注入。
+客户端不内置任何本机或开发默认地址：只有构建期注入 `globalThis.__NET_URL = 'wss://你的域名/ws'`（生产可配 `globalThis.__NET_ENV = 'production'`）或开发页显式 `?server=` 时才会出网；未配置时联机入口置灰并显示说明，彻底不发起网络连接。广告单元和遥测地址同样需要通过构建期配置注入。
 
 部署步骤见 [server/部署手册.md](server/部署手册.md) 与 [联机接入说明.md](联机接入说明.md)。
 

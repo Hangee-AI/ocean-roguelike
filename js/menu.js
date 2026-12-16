@@ -354,12 +354,13 @@ export class Menu {
     y += primaryH + gapA;
     this.buttons.push({ id: 'world', kind: 'entry', label: '海图 · 大世界', note: '迷雾 / 线索 / 区域', x: ix, y, w: iw, h: rowH, enabled: true, index: 0 });
     y += rowH + gapB;
+    const netReady = !!this._netUrl();
     [
-      ['lobby', '联机大厅', '呼号 / 同屏'],
+      ['lobby', '联机大厅', netReady ? '呼号 / 同屏' : '暂未开放'],
       ['codex', '航海图鉴', '火力 · 进化 · 旧航记'],
       ['shipyard', '船坞', '龙骨与压舱'],
     ].forEach((s, i) => {
-      this.buttons.push({ id: s[0], kind: 'entry', label: s[1], note: s[2], x: ix, y, w: iw, h: rowH, enabled: true, index: i + 1 });
+      this.buttons.push({ id: s[0], kind: 'entry', label: s[1], note: s[2], x: ix, y, w: iw, h: rowH, enabled: s[0] !== 'lobby' || netReady, index: i + 1 });
       y += rowH;
     });
     const utilY = py + ph - pad - utilH;
@@ -410,9 +411,10 @@ export class Menu {
     this.buttons.push({ id: 'start', kind: 'primary', label: '起锚出海', sub: 'ENTER THE SEA', x: bx + pad, y: primaryY, w: innerW, h: primaryH, primary: true, enabled: true });
 
     // 二级入口收成一行小字，不再各占一行
+    const netReady = !!this._netUrl();
     const linkY = primaryY + primaryH + gap2;
-    [['world', '海图'], ['codex', '图鉴'], ['shipyard', '船坞'], ['lobby', '联机']].forEach((s, i) => {
-      this.buttons.push({ id: s[0], kind: 'link', label: s[1], x: bx + pad + i * (innerW / 4), y: linkY, w: innerW / 4, h: linkH, sep: i < 3, enabled: true });
+    [['world', '海图'], ['codex', '图鉴'], ['shipyard', '船坞'], ['lobby', netReady ? '联机' : '联机·未开放']].forEach((s, i) => {
+      this.buttons.push({ id: s[0], kind: 'link', label: s[1], x: bx + pad + i * (innerW / 4), y: linkY, w: innerW / 4, h: linkH, sep: i < 3, enabled: s[0] !== 'lobby' || netReady });
     });
 
     // 低频入口：右上角一行，按屏幕宽度右对齐
@@ -570,8 +572,8 @@ export class Menu {
     if (this.net && this.net.room) this.net.leaveRoom();
   }
 
-  // 地址解析见 js/net/endpoint.js：构建期注入 __NET_URL（生产 wss）→ 开发默认本地服。
-  // 生产环境未注入时返回空串，_ensureNet 会把联机入口标为不可用，绝不回退到 127.0.0.1。
+  // 地址解析见 js/net/endpoint.js：仅使用构建期注入的 __NET_URL（或开发页显式 ?server=）。
+  // 未配置时返回空串，主菜单入口置灰、大厅只给一句人话说明，不发起任何网络连接。
   _netUrl() {
     return resolveNetEndpoint({
       search: (globalThis.location && globalThis.location.search) || '',
@@ -586,7 +588,7 @@ export class Menu {
     const url = this._netUrl();
     if (!url) {
       this.netState = 'unconfigured';
-      this.netError = '联机未配置：构建时注入 wss 地址后再开放';
+      this.netError = '联机功能暂未开放，单人与同屏双人照常可玩';
       return;
     }
     this.net = new NetClient({ url, autoReconnect: true });
@@ -751,8 +753,8 @@ export class Menu {
       return null;
     }
     if (!net) {
-      // 生产包未注入 wss 地址：所有在线动作给同一句可解释提示，不静默吞点击
-      this.netError = this.netError || '联机未配置：构建时注入 wss 地址后再开放';
+      // 未配置联机地址：所有在线动作给同一句可解释提示，不静默吞点击
+      this.netError = this.netError || '联机功能暂未开放，单人与同屏双人照常可玩';
       return null;
     }
     if (hit(r.retry)) { this.netError = ''; this.netState = 'connecting'; net.retry(); return null; }
@@ -1975,7 +1977,9 @@ export class Menu {
     const T = theme();
     const dark = T.dark;
     const press = this.pressed && this.pressed.id === b.id;
+    const dim = b.enabled === false;
     ctx.save();
+    if (dim) ctx.globalAlpha = 0.45;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = dark
@@ -2038,7 +2042,7 @@ export class Menu {
       ['升级', '同一面板连选 2 张强化'],
       ['进化', '主武器 + 同系被动 到火候'],
       ['大招', '1.2 秒无敌 · 冷却 30 秒'],
-      ['联机', '主菜单「联机大厅」'],
+      ['联机', '暂未开放 · 单机与同屏双人照常'],
       ['撤离', '2:50 撤离倒计时 10 秒'],
       ['BOSS', '2:50 巨兽上涌 · 力竭斩杀'],
       ['借浪', '顺浪加成 · 满速自动跳浪'],
@@ -3498,10 +3502,46 @@ export class Menu {
     ctx.fillRect(0, 0, w, h);
     this._panel(ctx, p.x, p.y, p.w, p.h, 20);
 
+    // 未注入联机地址：只给一句人话说明，不绘制任何可点的在线动作，避免点了没反应
+    const unconfigured = this.netState === 'unconfigured' || !this._netUrl();
+    if (unconfigured) {
+      const compact = r.compact;
+      this._kicker(ctx, 'N E T W O R K  ·  联 机', p.x + pad, p.y + (compact ? 24 : (r.portrait ? 22 : 34)), T.accentA(0.62));
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.ink;
+      ctx.font = `bold ${r.portrait ? 24 : (compact ? 22 : 30)}px ${T.font}`;
+      _snapText(ctx, '联机大厅', p.x + pad, p.y + (r.portrait ? 52 : (compact ? 46 : 70)));
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, '○ 暂未开放', p.x + p.w - pad - (r.portrait ? 0 : (compact ? 210 : 44)), p.y + (r.portrait ? 58 : (compact ? 40 : 58)));
+
+      const cw = Math.min(p.w - pad * 2, 520);
+      const cx = p.x + (p.w - cw) / 2;
+      const cy = p.y + p.h / 2 - (r.portrait ? 60 : 44);
+      this._card(ctx, cx, cy, cw, 128, { r: 12 });
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = T.hi;
+      ctx.font = `bold ${r.portrait ? 17 : 20}px ${T.font}`;
+      _snapText(ctx, '联机功能暂未开放', cx + cw / 2, cy + 42);
+      ctx.fillStyle = T.inkSoft;
+      ctx.font = `12px ${T.font}`;
+      _snapText(ctx, '单人与同屏双人照常可玩，无需联网。', cx + cw / 2, cy + 74);
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, '联机开放后会通过更新说明通知。', cx + cw / 2, cy + 98);
+      this._drawCloseX(ctx, r.close, T);
+      ctx.restore();
+      return;
+    }
+
     const stateMap = {
       idle: '未连接', connecting: '连接中…', open: '已连接', lobby: '已连接', waiting: '房间等待中',
       playing: '对局中', reconnecting: '重连中…', offline: '联机服未连接', closed: '已断开',
-      unconfigured: '联机未配置',
+      unconfigured: '暂未开放',
     };
     const connected = !!(this.net && this.net.connected);
     const compact = r.compact;

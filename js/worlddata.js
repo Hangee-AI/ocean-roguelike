@@ -15,8 +15,8 @@ export const WORLD = {
   storyHighlight: true,
   // 2) 快速模式跳过地图、不给图纸，只按比例给遗物
   quickRelicRate: 0.6,
-  // 3) 首发含联机：PvP 入口开放；服务地址由构建期 __NET_URL 注入，未注入时大厅给出“联机未配置”
-  pvpEnabled: true,
+  // 3) PvP 1.0 暂不上线（D5 已列 BLOCKED）；联机地址未注入时主菜单入口置灰，不发起任何网络连接
+  pvpEnabled: false,
   // 4) 材料不进钱包，结算折算成区域测绘度 0~3
   materialToSurvey: true,
   surveyMax: 3,

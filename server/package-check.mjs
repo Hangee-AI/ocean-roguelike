@@ -107,6 +107,22 @@ for (const f of files) {
   if (!ok) fail(`发布包混入非运行时文件：${f.rel}`);
 }
 
+// 发布包内容扫描（P0-2）：不许出现本机地址 / 明文 ws / 开发端口。
+// 只扫真正进小游戏包的文件；server/、tools/、docs/、preview.html 等不打包，不参与。
+const TEXT_EXT = new Set(['', '.js', '.mjs', '.cjs', '.json', '.html', '.htm', '.css', '.txt', '.svg']);
+const LOCAL_ADDR_RE = /(?:127(?:\.\d{1,3}){3}|localhost|\[::1\]|0\.0\.0\.0|\bws:\/\/|:(?:8787)\b)/i;
+const localHits = [];
+for (const f of files) {
+  if (!TEXT_EXT.has(extname(f.rel).toLowerCase())) continue;
+  const lines = readFileSync(join(ROOT, f.rel), 'utf8').split(/\r?\n/);
+  lines.forEach((line, i) => {
+    if (LOCAL_ADDR_RE.test(line)) localHits.push(`${f.rel}:${i + 1}: ${line.trim().slice(0, 120)}`);
+  });
+}
+if (localHits.length) {
+  fail(`发布包出现本机地址/明文 ws/开发端口（${localHits.length} 处）：\n  ${localHits.join('\n  ')}`);
+}
+
 const total = files.reduce((s, f) => s + f.size, 0);
 const byExt = new Map();
 for (const f of files) {

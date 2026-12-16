@@ -50,11 +50,13 @@ async function assertions() {
     const oldUrl = globalThis.__NET_URL;
     delete globalThis.__NET_URL;
     globalThis.__NET_ENV = 'production';
-    assert(resolveNetEndpoint({ search: '' }).url === '', '生产环境未注入地址时必须返回空串，不能回退 127.0.0.1');
+    assert(resolveNetEndpoint({ search: '' }).url === '', '生产环境未注入地址时必须返回空串，不能回退本机地址');
     globalThis.__NET_ENV = 'development';
-    assert(resolveNetEndpoint({ search: '' }).url.startsWith('ws://127.0.0.1'), '开发环境默认本地地址');
+    assert(resolveNetEndpoint({ search: '' }).url === '', '开发环境未注入地址时也不得内置本机默认地址');
+    globalThis.__NET_URL = 'wss://example.invalid/ws';
+    assert(resolveNetEndpoint({ search: '' }).url === 'wss://example.invalid/ws', '注入 __NET_URL 时应使用注入地址');
     if (oldEnv === undefined) delete globalThis.__NET_ENV; else globalThis.__NET_ENV = oldEnv;
-    if (oldUrl !== undefined) globalThis.__NET_URL = oldUrl;
+    if (oldUrl === undefined) delete globalThis.__NET_URL; else globalThis.__NET_URL = oldUrl;
 
     const { Ads } = await import(pathToFileURL(join(ROOT, 'js/ads.js')).href);
     const ads = new Ads();
