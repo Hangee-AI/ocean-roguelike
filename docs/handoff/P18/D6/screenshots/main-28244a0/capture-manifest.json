@@ -1,0 +1,406 @@
+{
+  "task": "P18-D6",
+  "status": "DRAFT",
+  "note": "main 基线实机截图；P18 新内容（五船规则/狂潮相位/海王试炼/每日潮汐）不在此构建，需在验收通过的构建上重拍并写入完整 SHA。",
+  "repo_commit": "28244a074c7b9d66eeaa8784973392cf43709bac",
+  "commit_short": "28244a0",
+  "worktree_dirty_at_capture": true,
+  "captured_at": "2026-12-17T03:33:17+08:00",
+  "chrome": "/opt/google/chrome/chrome",
+  "viewport_note": "1920x1080 = 960x540 CSS + dsf 2；1080x1920 = 540x960 CSS + dsf 2（规避 main 1280+ 的 gap is not defined）",
+  "shots": [
+    {
+      "file": "SC-01-menu-1920x1080.png",
+      "kind": "menu",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1464269,
+      "sha256": "0cb31e62c29f3c43182c72abfe02262a30c565ffa615a950ddf84192efdc2b37",
+      "seconds": 5.7,
+      "errors": [],
+      "state": {
+        "scene": "menu",
+        "ships": [
+          {
+            "id": "sail",
+            "name": "帆船"
+          },
+          {
+            "id": "ram",
+            "name": "撞角船"
+          },
+          {
+            "id": "lantern",
+            "name": "灯船"
+          }
+        ],
+        "modes": [
+          {
+            "id": "solo",
+            "name": "单人清图"
+          },
+          {
+            "id": "coop",
+            "name": "同屏双人"
+          },
+          {
+            "id": "endless",
+            "name": "无尽航行"
+          },
+          {
+            "id": "challenge:no_supply",
+            "name": "断粮航线"
+          },
+          {
+            "id": "challenge:bare_hull",
+            "name": "残躯试航"
+          }
+        ],
+        "size": [
+          960,
+          540
+        ]
+      }
+    },
+    {
+      "file": "SC-01-menu-1080x1920.png",
+      "kind": "menu",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 1583631,
+      "sha256": "4492f2f957768359d2589088087acb5094fdbedcbacab89b2478f2bd8cecd94a",
+      "seconds": 10.8,
+      "errors": [],
+      "state": {
+        "scene": "menu",
+        "ships": [
+          {
+            "id": "sail",
+            "name": "帆船"
+          },
+          {
+            "id": "ram",
+            "name": "撞角船"
+          },
+          {
+            "id": "lantern",
+            "name": "灯船"
+          }
+        ],
+        "modes": [
+          {
+            "id": "solo",
+            "name": "单人清图"
+          },
+          {
+            "id": "coop",
+            "name": "同屏双人"
+          },
+          {
+            "id": "endless",
+            "name": "无尽航行"
+          },
+          {
+            "id": "challenge:no_supply",
+            "name": "断粮航线"
+          },
+          {
+            "id": "challenge:bare_hull",
+            "name": "残躯试航"
+          }
+        ],
+        "size": [
+          540,
+          960
+        ]
+      }
+    },
+    {
+      "file": "SC-02-shipviewer-1920x1080.png",
+      "kind": "shipviewer",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1553260,
+      "sha256": "387b917521a1ce0900cfe092651bfc5fb0c01e95a790ae1de9b65aefc68e31c2",
+      "seconds": 8.1,
+      "errors": [],
+      "state": {
+        "scene": "menu",
+        "showShipViewer": true,
+        "ships": [
+          {
+            "id": "sail",
+            "name": "帆船",
+            "desc": "均衡 · 舷侧火炮",
+            "locked": false
+          },
+          {
+            "id": "ram",
+            "name": "撞角船",
+            "desc": "冲撞流 · 冲角起步",
+            "locked": false
+          },
+          {
+            "id": "lantern",
+            "name": "灯船",
+            "desc": "灯诱流 · 灯笼起步",
+            "locked": false
+          }
+        ]
+      }
+    },
+    {
+      "file": "SC-02-shipviewer-1080x1920.png",
+      "kind": "shipviewer",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 1477991,
+      "sha256": "945667ea30dee7152e54763be9a20d0c365956b997d0b4fb0588408f1b6ca25c",
+      "seconds": 14.6,
+      "errors": [],
+      "state": {
+        "scene": "menu",
+        "showShipViewer": true,
+        "ships": [
+          {
+            "id": "sail",
+            "name": "帆船",
+            "desc": "均衡 · 舷侧火炮",
+            "locked": false
+          },
+          {
+            "id": "ram",
+            "name": "撞角船",
+            "desc": "冲撞流 · 冲角起步",
+            "locked": false
+          },
+          {
+            "id": "lantern",
+            "name": "灯船",
+            "desc": "灯诱流 · 灯笼起步",
+            "locked": false
+          }
+        ]
+      }
+    },
+    {
+      "file": "SC-03-combat-sail-1920x1080.png",
+      "kind": "combat",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1851978,
+      "sha256": "3c42b211a7f2f4e5745b4734a488112569ae83a57ef93fcc60f2f85d84487afe",
+      "seconds": 7.0,
+      "errors": [],
+      "state": {
+        "t": 24.03,
+        "level": 2,
+        "hp": 999999,
+        "fish": 14,
+        "finished": false
+      }
+    },
+    {
+      "file": "SC-03-combat-sail-1080x1920.png",
+      "kind": "combat",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 1761885,
+      "sha256": "4eff10344e09cf945c359f32d67b62bbfdde9080d18a203573089b98418b9788",
+      "seconds": 26.5,
+      "errors": [],
+      "state": {
+        "t": 24.02,
+        "level": 2,
+        "hp": 999999,
+        "fish": 16,
+        "finished": false
+      }
+    },
+    {
+      "file": "SC-04-levelup-1920x1080.png",
+      "kind": "levelup",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 709386,
+      "sha256": "030a3d700f2ad66d199a90204037374acd9981f8989a9639864529ba5cd8d22a",
+      "seconds": 6.7,
+      "errors": [],
+      "state": {
+        "t": 6.03,
+        "active": true,
+        "choices": [
+          {
+            "id": "lantern",
+            "name": null,
+            "rarity": "newWeapon"
+          },
+          {
+            "id": "broadside",
+            "name": null,
+            "rarity": "numeric"
+          },
+          {
+            "id": "mine",
+            "name": null,
+            "rarity": "newWeapon"
+          }
+        ]
+      }
+    },
+    {
+      "file": "SC-05-boss-telegraph-1920x1080.png",
+      "kind": "boss",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1954214,
+      "sha256": "19fa9cef2615cf6697053d6204e45f534a21718702d50e75c438565207d8f64a",
+      "seconds": 7.8,
+      "errors": [],
+      "state": {
+        "t": 166.76,
+        "boss": {
+          "active": true,
+          "state": "telegraph",
+          "type": "ice",
+          "name": "冰海巨鲸",
+          "hp": 250,
+          "maxHp": 250
+        },
+        "finished": false
+      }
+    },
+    {
+      "file": "SC-06-modes-1920x1080.png",
+      "kind": "modes",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1074635,
+      "sha256": "c8e0a37df4b3317b04f760ffab6b5778ebe32c30b7cdf410ed6f24f1ee396f11",
+      "seconds": 7.8,
+      "errors": [],
+      "state": {
+        "scene": "menu",
+        "showModes": true,
+        "items": [
+          null,
+          {
+            "id": "coop",
+            "name": "同屏双人",
+            "desc": "两船一屏，缆绳相牵"
+          },
+          {
+            "id": "endless",
+            "name": "无尽航行",
+            "desc": "3:00 后继续 · 每段更凶"
+          },
+          {
+            "id": "challenge:no_supply",
+            "name": "断粮航线",
+            "desc": "无补给 · 每日种子"
+          },
+          {
+            "id": "challenge:bare_hull",
+            "name": "残躯试航",
+            "desc": "六成船体 · 每日种子"
+          }
+        ]
+      }
+    },
+    {
+      "file": "SC-06-modes-1080x1920.png",
+      "kind": "modes",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 1062537,
+      "sha256": "32538063eca56baf56b87e9375ecba38b42aa576cba4ed3e969ba18610c0440d",
+      "seconds": 14.4,
+      "errors": [],
+      "state": {
+        "scene": "menu",
+        "showModes": true,
+        "items": [
+          null,
+          {
+            "id": "coop",
+            "name": "同屏双人",
+            "desc": "两船一屏，缆绳相牵"
+          },
+          {
+            "id": "endless",
+            "name": "无尽航行",
+            "desc": "3:00 后继续 · 每段更凶"
+          },
+          {
+            "id": "challenge:no_supply",
+            "name": "断粮航线",
+            "desc": "无补给 · 每日种子"
+          },
+          {
+            "id": "challenge:bare_hull",
+            "name": "残躯试航",
+            "desc": "六成船体 · 每日种子"
+          }
+        ]
+      }
+    },
+    {
+      "file": "SC-07-result-1920x1080.png",
+      "kind": "result",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1994304,
+      "sha256": "22daede01d465df6dcb9e36012888650b6e712455a56ddb9ca68c95ee847b839",
+      "seconds": 7.3,
+      "errors": [],
+      "state": {
+        "t": 85.67,
+        "finished": false,
+        "scene": "game"
+      }
+    },
+    {
+      "file": "SC-08-daily-goals-1920x1080.png",
+      "kind": "daily",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1156261,
+      "sha256": "5371eda53e42431a6cfc035782c22892dc5047efd86c2ba396157d2a5521304f",
+      "seconds": 8.0,
+      "errors": [],
+      "state": {
+        "scene": "menu",
+        "showDaily": true
+      }
+    },
+    {
+      "file": "SC-09-world-1920x1080.png",
+      "kind": "world",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 302225,
+      "sha256": "6970e89dcfb027412b3fd6b938e916364f082ac9a46ce1f73bc663b4f361d365",
+      "seconds": 5.5,
+      "errors": [],
+      "state": {
+        "scene": "world"
+      }
+    },
+    {
+      "file": "SC-10-codex-1920x1080.png",
+      "kind": "codex",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1208473,
+      "sha256": "e1e24acdda6c8bbd66ca0a571c8a7cfff04e2dfa3f84d235ffe71374682f1c22",
+      "seconds": 8.0,
+      "errors": [],
+      "state": {
+        "scene": "menu",
+        "showCodex": true
+      }
+    }
+  ],
+  "errors": [],
+  "finished_at": "2026-12-17T03:35:36+08:00"
+}
