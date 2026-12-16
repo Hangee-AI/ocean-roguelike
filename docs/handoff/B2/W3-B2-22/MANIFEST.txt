@@ -30,7 +30,7 @@ df9948142dc334a86826fdca7b25c821539fb8a8c530116953874722fc48302b       642  docs
 35095b77ef259eed992e38542b0402d233b098f7b78ee2942150d2285525610d      1567  docs/handoff/B2/W3-B2-22/logs/23-regress-monkey-r2.txt
 891759f9d9761f2a15bafae3c46d23e04d11208a055dc8ffac5da362ea5d525d      1533  docs/handoff/B2/W3-B2-22/logs/30-perf-summary.txt
 2453370802b03bef75bd570f8c07cede9bb76f73d4e715bd26169936978a08fb      3817  docs/handoff/B2/W3-B2-22/logs/31-boot-fps-summary.txt
-4b9dff3a2f1a80e4c8da760d871e5d6bd3bea7d33d63e5865a90fa5d6c7dd561       917  docs/handoff/B2/W3-B2-22/logs/40-clean-clone.txt
+a175d780811bd8bba4ce332a73262d13dd66c7284db28e52f503c68a4278ceff      1018  docs/handoff/B2/W3-B2-22/logs/40-clean-clone.txt
 bdf8644081af52ffdaa9c0a0a0b7250c2bd5559652b15085bff006b8ba09e0a8       436  docs/handoff/B2/W3-B2-22/logs/70-secret-scan.txt
 dee0eaf4563e66b8d8c9699b939c70e72a85b92dadb139d79dafa73c6f5bf3b1    368441  docs/handoff/B2/W3-B2-22/screenshots/auto-390x844/10-menu.png
 f3059219ad6bfbb5de5553bdbd0753380e3b2bf760df832b98eabf9d8cfed11f     99254  docs/handoff/B2/W3-B2-22/screenshots/auto-390x844/20-world.png
@@ -45,7 +45,7 @@ e11cbf2fd8631320f66ed4134e22d1965d5c721d114f5e1495dffde864be0b3a    115179  docs
 65c5d1a409c9c0847d6599add57563ccf70daca48904d7b9d698adb11004aec0    569495  docs/handoff/B2/W3-B2-22/screenshots/mid-960x540/30-first-run.png
 ad4f2855f49366c6a64d67ca29c25d0ed303a91f6447afa55214f71fa6f12283    247999  docs/handoff/B2/W3-B2-22/screenshots/mid-960x540/40-after-60s.png
 
-# 本目录 42 个文件（不含本清单）· 合计 4413889 字节
+# 本目录 42 个文件（不含本清单）· 合计 4413990 字节
 
 # 目录外改动
 
