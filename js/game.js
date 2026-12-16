@@ -791,6 +791,8 @@ export class Game {
       level: 1,
       nextXp: this._xpForLevel(1),
       pendingLevels: 0,
+      _naturalChoicePicks: 0,
+      _openingSupplyPicks: 0,
       kills: 0,
       lastCause: null,
       lastKind: null,
@@ -1111,6 +1113,72 @@ export class Game {
     });
   }
 
+  // 开局鱼群：复用现有鱼对象（不增加总数），放在出生点两侧（船初始舷炮方向）与
+  // 朝向地图中心的两簇开阔水面，让 0–30 秒始终有可打目标、3 秒镜头内能看见鱼群
+  // （A2「前 90 秒重做」；不改鱼种数值、不改总刷新数）。
+  _seedOpeningPack() {
+    const fs = this.fishSchool, p = this.players && this.players[0], map = this.mapGen && this.mapGen.map;
+    if (!fs || !fs.fishes || !fs.fishes.length || !p || !p.ship || !map) return;
+    const blockers = (map.rocks || [])
+      .concat((map.fx && map.fx.wrecks) || [], (map.fx && map.fx.huts) || [], (map.fx && map.fx.floes) || [],
+        (map.landmarks || []).filter((L) => L && L.type === 'coral'));
+    const ship = p.ship;
+    const side = (ship.angle || 0) + Math.PI / 2;
+    let bx = map.center.x - ship.x, by = map.center.y - ship.y;
+    const bl = Math.hypot(bx, by) || 1;
+    bx /= bl; by /= bl;
+    const base = Math.atan2(by, bx);
+    const shotSpread = (CONFIG.weapons && CONFIG.weapons.broadside && CONFIG.weapons.broadside.spread) || 0.2;
+    const packs = [
+      // 四发首轮舷炮的弹道附近各放 2 条鱼（130/165px，前后错开；保证开场 1 秒内有目标与命中）
+      { a: side - shotSpread, d: 130, n: 1 },
+      { a: side - shotSpread, d: 165, n: 1 },
+      { a: side + shotSpread, d: 130, n: 1 },
+      { a: side + shotSpread, d: 165, n: 1 },
+      { a: side + Math.PI - shotSpread, d: 130, n: 1 },
+      { a: side + Math.PI - shotSpread, d: 165, n: 1 },
+      { a: side + Math.PI + shotSpread, d: 130, n: 1 },
+      { a: side + Math.PI + shotSpread, d: 165, n: 1 },
+      // 另两簇放在前方中距离，形成可持续打法的小鱼群（3 秒镜头内可见）
+      { a: base - 0.65, d: 200, n: 2 },
+      { a: base + 0.65, d: 210, n: 2 },
+    ];
+    const blockedAt = (x, y, pad) => {
+      for (const r of blockers) {
+        if (!r || r.sunk) continue;
+        const rr = (r.r || r.radius || 0) + pad;
+        if ((x - r.x) * (x - r.x) + (y - r.y) * (y - r.y) < rr * rr) return true;
+      }
+      return false;
+    };
+    const clearLine = (x, y) => {
+      for (const k of [0.35, 0.7, 1]) {
+        if (blockedAt(ship.x + (x - ship.x) * k, ship.y + (y - ship.y) * k, 12)) return false;
+      }
+      return true;
+    };
+    let idx = 0;
+    for (const pk of packs) {
+      for (let j = 0; j < pk.n && idx < fs.fishes.length; j++, idx++) {
+        let placed = false;
+        for (let k = 0; k < 10 && !placed; k++) {
+          const sideSign = k % 2 ? 1 : -1;
+          const a = pk.a + sideSign * Math.ceil(k / 2) * 0.12;
+          const d = pk.d + (j - (pk.n - 1) / 2) * 16 + (k % 3) * 10;
+          const x = ship.x + Math.cos(a) * d;
+          const y = ship.y + Math.sin(a) * d;
+          if (x < 120 || x > map.width - 120 || y < 120 || y > map.height - 120) continue;
+          if (blockedAt(x, y, 40) || !clearLine(x, y)) continue;
+          const f = fs.fishes[idx];
+          f.x = x; f.y = y; f.vx = 0; f.vy = 0;
+          f.mode = 'approach'; f.modeT = 0;
+          f.angle = a + Math.PI; f.wanderA = a + Math.PI;
+          placed = true;
+        }
+      }
+    }
+  }
+
   _resetRun() {
     this.online = false;
     if (this.onlineSession) {
@@ -1130,6 +1198,9 @@ export class Game {
     this.fishSchool = new FishSchool(this.mapGen.map, mulberry32(hashSeed(this.seed + '::fish')), this.renderTier);
     this.shark = new Shark(this.mapGen.map, mulberry32(hashSeed(this.seed + '::shark')));
     this.seaLife = new SeaLife(this.mapGen.map, mulberry32(hashSeed(this.seed + '::sealife')), this.seabed);
+    // P18-A2 开局鱼群：把前 12 条鱼布在出生点两侧舷炮弹道与前方开阔水面，
+    // 保证 3 秒内镜头里有鱼群、前 30 秒不断目标；不新增怪物数量、不改鱼种数值。
+    this._seedOpeningPack();
     const target = this.mode.cameraTarget(this);
     this.camera = this._makeCamera(target);
     this.hud = new Hud(this.settings);
@@ -1140,7 +1211,11 @@ export class Game {
     this._dpsPeak = 0;
     this._luck = { rareCards: 0, epicChest: 0, legendary: 0 };
     this._pacingIdx = 0;
-    this._openingCard = false; // 开局 3 秒送一次三选一，保证"前期必变强"
+    this._openingCard = false; // 6 秒开局补给：独立于自然经验升级统计
+    this._firstNaturalLv3At = null;   // A2：首次自然经验 Lv2→Lv3 的局内时间（6 秒开局补给不计）
+    this._firstNaturalChoiceAt = null;
+    this._choiceSource = 'natural';
+    this._phaseShown = 0;             // A2：已播报的压力阶段序号（0–90 秒阶段变化可感知）
     this._stageBannerQueue = []; // 局内升阶横幅（三选一关闭后再播）
     // 鱼种绘制路径预热（纯性能，不改变任何玩法）：见 FishSchool.prewarm
     if (this.fishSchool.prewarm) this.fishSchool.prewarm(this.ctx, this.camera, this.sea, this.images);
@@ -1411,6 +1486,23 @@ export class Game {
   _updateMapEvents(dt) {
     const R = CONFIG.run;
     const t = this.director.time;
+    // A2：0–90 秒阶段变化要可感知——压力表阶跃（40s 起浪 / 90s 加压）给明确海况播报
+    if (this._phaseShown == null) this._phaseShown = 0;
+    const plist = CONFIG.pressure || [];
+    let pi = 0;
+    for (let i = 0; i < plist.length; i++) if (t >= plist[i].t) pi = i;
+    while (this._phaseShown < pi && this._phaseShown < 2) {
+      this._phaseShown++;
+      const ph = plist[this._phaseShown];
+      if (!ph) break;
+      const text = ph.name === '起浪'
+        ? '海况 · 起浪｜鱼群增援，浪涌加大'
+        : (ph.name === '加压' ? '海况 · 加压｜成队鱼群与精英混入' : `海况 · ${ph.name}`);
+      this.hud.onEvent({
+        type: 'banner', text, long: true,
+        color: ph.name === '加压' ? '#ffd98e' : '#9fe8d8',
+      });
+    }
     if (!this.tideFired && t >= R.tideAt) this._fireTide();
     if (!this.vortexFired && t >= R.vortexAt) this._fireVortex();
     // 船体自修：不依赖道具的基础回血，缓解 80–160s 的无道具生存压力
@@ -1917,13 +2009,30 @@ export class Game {
   // 升级双选：从可用池里按权重抽最多 3 张，同一面板内选满 picksPerLevel 张
   _openChoices(player = this.players[0], opts = {}) {
     const p = player;
+    // A2/B1-2：6 秒开局补给与自然经验升级分开记账（口径：自然首升级 = Lv2→Lv3，不含开局补给）
+    const source = opts.source
+      || (opts.reroll ? this._choiceSource
+        : (((p._openingSupplyPicks || 0) > 0 && (p._naturalChoicePicks || 0) <= 0) ? 'opening_supply' : 'natural'));
+    if (!opts.reroll) this._choiceSource = source;
+    const firstNatural = source === 'natural' && !opts.reroll
+      && this._firstNaturalLv3At != null && this._firstNaturalChoiceAt == null;
+    if (firstNatural) this._firstNaturalChoiceAt = this.director ? this.director.time : 0;
     // 每次新升级给一次重抽机会（每局 1 次免费，之后看广告）
     if (!opts.reroll) {
       this._rerollState = { free: this._freeReroll > 0, ad: this.ads.available, used: false };
       this.telemetry.event('run_levelup', {
         level: p.level, pending: p.pendingLevels,
         weapons: Object.keys(p.weapons).filter((k) => p.weapons[k] > 0).length,
+        source, openingSupply: source === 'opening_supply', firstNaturalLv3: firstNatural,
+        reachedAt: firstNatural ? this._firstNaturalLv3At : undefined,
       });
+      if (firstNatural) {
+        this.telemetry.event('run_first_upgrade', {
+          fromLevel: 2, toLevel: 3,
+          reachedAt: +(this._firstNaturalLv3At || 0).toFixed(2),
+          openedAt: +(this._firstNaturalChoiceAt || 0).toFixed(2),
+        });
+      }
     }
     const W = CONFIG.weapons;
     const w = p.weapons;
@@ -2172,7 +2281,8 @@ export class Game {
     for (const c of candidates) {
       let weight = 1;
       if (c.evolve) {
-        weight = 5;
+        // A2：已就绪进化卡权重 5→7（仍按权重抽样、不置顶/不强制），让 80–110s 首进化窗口稳定
+        weight = 7;
       } else if (c.id === 'repair') {
         weight = hpRatio < 0.5 ? 1.8 : 0.9;
       } else {
@@ -2180,8 +2290,9 @@ export class Game {
         if ((w[id] | 0) > 0) weight *= 1.6;
         else if (focusSet && focusSet.has(id)) weight *= 1.25;
         if (buildAdvancing.has(id)) {
+          // A2：已锚定进化线缺件权重 1.5→2.3，降低「缺配套被动一直没刷到」的断档概率
           const st = buildAdvancing.get(id).steps;
-          weight *= 1.5 + Math.max(0, 2 - st) * 0.15;
+          weight *= 2.3 + Math.max(0, 2 - st) * 0.2;
         }
       }
       weights.set(c.id, weight);
@@ -2268,7 +2379,9 @@ export class Game {
       const tmp = finalChoices[i]; finalChoices[i] = finalChoices[j]; finalChoices[j] = tmp;
     }
     const ritual = this._markChoices(p, finalChoices);
-    const levelGuide = !opts.reroll && this.onboarding ? this.onboarding.guide('levelup') : null;
+    const opening = source === 'opening_supply';
+    const levelGuide = !opts.reroll && !opening && firstNatural && this.onboarding
+      ? this.onboarding.guide('levelup') : null;
     if (!opts.reroll) {
       // 面板即暂停：清掉按住中的摇杆/蓄力/键盘手柄状态，关闭面板后不残留移动或按键
       if (this.input) { this._cancelCharges(); this.input.reset(); }
@@ -2277,8 +2390,13 @@ export class Game {
         this.players.length > 1 ? p.id : null,
         this._rerollState,
         p.weapons,
-        levelGuide ? levelGuide.text : null,
-        { picks: want, evolved: this._evolvedMap(p) }
+        opening ? '开局补给不计入首次升级' : (levelGuide ? levelGuide.text : null),
+        {
+          picks: want, evolved: this._evolvedMap(p),
+          kind: opening ? 'opening_supply' : 'level',
+          eyebrow: opening ? 'O P E N I N G   S U P P L Y' : null,
+          title: opening ? '开局补给 · 双选两张' : null,
+        }
       );
     } else {
       this.levelup.setChoices(finalChoices);
@@ -2419,7 +2537,13 @@ export class Game {
     lv.markPicked(idx);
     // 选卡确认：进化卡由 evolve 事件统一发声，普通卡给一声轻确认
     if (!ch.evolve) this.sound.play('item');
+    const pickedSource = this._choiceSource;
     p.pendingLevels = Math.max(0, p.pendingLevels - 1);
+    if (pickedSource === 'opening_supply') {
+      p._openingSupplyPicks = Math.max(0, (p._openingSupplyPicks || 0) - 1);
+    } else {
+      p._naturalChoicePicks = Math.max(0, (p._naturalChoicePicks || 0) - 1);
+    }
     this._pendingLevels = this.players[0].pendingLevels;
     if (lv.picksLeft > 0) {
       // 同一面板继续第二张：不重开面板、不重置暂停；槽位等状态变化时确定性补位
@@ -2915,8 +3039,10 @@ export class Game {
 
   _updateRunTips() {
     if (!this.onboarding || !this.director) return;
+    // 开局引入（0–4.2s）显示期间先不取提示，避免提示被标记已看却没真正展示
+    if (this.hud && this.hud.intro) return;
     const tip = this.onboarding.poll(this.director.time);
-    if (tip) this.events.push({ type: 'banner', text: tip.text, color: tip.color, long: !!tip.long });
+    if (tip) this.events.push({ type: 'banner', text: tip.text, color: tip.color, long: !!tip.long, tip: true, tipKey: tip.key });
   }
 
   // 操作轴：冲刺方向优先跟随当前摇杆，静止时沿船头；冷却中给一次回执
@@ -2933,7 +3059,7 @@ export class Game {
   _noteGuide(key) {
     if (!this.onboarding || !this.hud || !this.hud.onEvent) return;
     const tip = this.onboarding.guide(key);
-    if (tip) this.hud.onEvent({ type: 'banner', text: tip.text, color: tip.color, long: !!tip.long });
+    if (tip) this.hud.onEvent({ type: 'banner', text: tip.text, color: tip.color, long: !!tip.long, tip: true, tipKey: key });
   }
 
   // 给 runEvents 等外部模块取文本（只返回一次；无引导时返回空串）
@@ -4629,13 +4755,20 @@ export class Game {
     let ups = 0;
     while (player.xp >= player.nextXp && player.level < g.maxLevel) {
       player.xp -= player.nextXp;
+      const previousLevel = player.level;
       player.level++;
+      // A2/B1-2：只有自然经验 Lv2→Lv3 才是「自然首升级」；6 秒开局补给不计入。
+      if (previousLevel === 2 && player.level === 3 && this._firstNaturalLv3At == null && this.director) {
+        this._firstNaturalLv3At = this.director.time;
+      }
       // 属性点面板未接入：不再发点，避免“永远花不掉”的空承诺
       player.nextXp = this._xpForLevel(player.level);
       ups++;
     }
     if (player.level >= g.maxLevel) player.xp = Math.min(player.xp, player.nextXp);
-    player.pendingLevels += ups * (CONFIG.progression.picksPerLevel || 1);
+    const picks = ups * (CONFIG.progression.picksPerLevel || 1);
+    player.pendingLevels += picks;
+    player._naturalChoicePicks = (player._naturalChoicePicks || 0) + picks;
     // 记升级时间点：失败结算用“每级平均耗时 × 还差几级”估算差几秒进化
     if (ups > 0 && this.director) {
       (this._levelMarks || (this._levelMarks = [])).push({ t: this.director.time, lv: player.level });
@@ -4667,6 +4800,8 @@ export class Game {
 
   _updateOrbs(dt) {
     const c = CONFIG.progression.orb;
+    const early = this.director && c.earlyMagnetUntil && this.director.time < c.earlyMagnetUntil;
+    const magR = c.magnetRadius + (early ? (c.earlyMagnetBonus || 0) : 0);
     for (let i = this.xpOrbs.length - 1; i >= 0; i--) {
       const o = this.xpOrbs[i];
       o.t -= dt;
@@ -4679,7 +4814,7 @@ export class Game {
       o.px = o.x;
       o.py = o.y;
       o.pull = 0;
-      let best = null, bd = c.magnetRadius * c.magnetRadius;
+      let best = null, bd = magR * magR;
       for (const p of this.players) {
         if (p.wreck || p.ship.hp <= 0) continue;
         const dx = p.ship.x - o.x, dy = p.ship.y - o.y;
@@ -4690,7 +4825,7 @@ export class Game {
       o.pull = 1;
       const dx = best.ship.x - o.x, dy = best.ship.y - o.y;
       const d = Math.sqrt(bd) || 1;
-      const sp = c.magnetSpeed * (1.2 - Math.min(1, d / c.magnetRadius) * 0.6);
+      const sp = c.magnetSpeed * (1.2 - Math.min(1, d / magR) * 0.6);
       o.x += (dx / d) * sp * dt;
       o.y += (dy / d) * sp * dt;
       if (d <= c.pickupRadius) {
@@ -4961,6 +5096,14 @@ export class Game {
       const altActive = this.scene === 'game' && !(this.levelup && this.levelup.active);
       this.input.pollAlt(altActive);
     }
+    // 升级选择期间暂停世界（只保留海面呼吸）：优先于命中顿帧，避免顿帧冻结面板动画/入场门槛
+    if (this.scene === 'game' && this.levelup && this.levelup.active) {
+      this.hitstop = 0;
+      this.levelup.update(dt);
+      this.seaLife.update(dt * 0.3, this.ship);
+      this.sound.update(dt, { storm: 0.18, scene: 'levelup' });
+      return;
+    }
     // 命中顿帧：中/重档命中后冻结世界一瞬。联机不冻结，避免本地时钟与权威快照错位。
     if (this.scene === 'game' && this.hitstop > 0 && !this.online) {
       this.hitstop = Math.max(0, this.hitstop - dt);
@@ -5042,13 +5185,6 @@ export class Game {
     // 进局淡入 0.36s，与 panels 的 MOTION.page 同一档节奏（原 0.45s 偏拖）
     if (this.fade > 0) this.fade = Math.max(0, this.fade - dt * 2.8);
 
-    // 升级选择期间暂停世界（只保留海面呼吸）
-    if (this.levelup && this.levelup.active) {
-      this.levelup.update(dt);
-      this.seaLife.update(dt * 0.3, this.ship);
-      this.sound.update(dt, { storm: 0.18, scene: 'levelup' });
-      return;
-    }
     // 升阶横幅在三选一关闭后才播（避免被面板遮住、计时耗光）
     this._flushStageBanners();
 
@@ -5416,14 +5552,16 @@ export class Game {
       }
     }
     this._updateGhostRevives();
-    // 开局补给：第 6 秒送一次升级三选一，避免前三四十秒只有数值、没有"变强"瞬间
+    // 开局补给：第 6 秒送一次升级双选，避免前三四十秒只有数值、没有"变强"瞬间
     if (!this.online && !this._openingCard && this.director.time >= 6) {
       this._openingCard = true;
       for (const q of this.players) {
         if (q.wreck) continue;
         q.level++;
         q.nextXp = this._xpForLevel(q.level);
-        q.pendingLevels += (CONFIG.progression.picksPerLevel || 1);
+        const supplyPicks = (CONFIG.progression.picksPerLevel || 1);
+        q.pendingLevels += supplyPicks;
+        q._openingSupplyPicks = (q._openingSupplyPicks || 0) + supplyPicks;
       }
       // 三选一面板紧接着打开，横幅会被面板压住、选完才浮现，反而像"选完才提示"
       // 这里不再排队横幅：面板标题与卡面本身已经足够说明"先选一张"

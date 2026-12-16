@@ -245,6 +245,8 @@ export const CONFIG = {
     // 击杀掉落"深海荧光"：走位拾取再升级，而不是原地白送经验
     orb: {
       magnetRadius: 130,   // 进入此范围开始吸附
+      earlyMagnetUntil: 40, // A2：前 40 秒磁吸范围加宽，首升级节奏不被散落荧光拉散
+      earlyMagnetBonus: 80, // 130 -> 210（仅前 40 秒，之后恢复原平衡值）
       magnetSpeed: 330,    // 吸附初速
       pickupRadius: 20,    // 真正拾取判定
       life: 26,            // 未拾取存在时间（最后 3 秒闪烁）

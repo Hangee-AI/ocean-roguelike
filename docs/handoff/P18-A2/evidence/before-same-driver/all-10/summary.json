@@ -1,0 +1,1424 @@
+{
+  "batch": "P18-A2 all-10",
+  "runCount": 10,
+  "clock": "director.time; fixed update(1/30) in logic evidence; 960x540 DPR1 fresh context",
+  "firstUpgradeDefinition": "natural XP Lv2 -> Lv3; 6s opening supply excluded",
+  "firstUpgradeTimes": [
+    36.575,
+    38.642,
+    50.617,
+    37.742,
+    43.075,
+    31.375,
+    29.6,
+    41.883,
+    50.275,
+    88.492
+  ],
+  "firstUpgradeIn25to40": 5,
+  "observed": 10,
+  "firstUpgradeMin": 29.6,
+  "firstUpgradeMedian": 40.263,
+  "firstUpgradeMax": 88.492,
+  "longestNoKillGapMax": 7.8,
+  "runsNoOver6sGap": 7,
+  "killEventsRetainedPerRun": true,
+  "firstEvoTimes": [
+    112.358,
+    109.733,
+    98.308,
+    115.292
+  ],
+  "firstEvoMedian": 111.046,
+  "runsEvolvedBy110": 2,
+  "runsPathReadyBy110": 9,
+  "runsEvoCardOfferedBy110": 2,
+  "runs3sEvidence": 10,
+  "runs3StageChanges": 10,
+  "runsTipNoDup": 10,
+  "runsZeroErrors": 10,
+  "rows": [
+    {
+      "run": 1,
+      "seed": "sim1",
+      "status": "completed",
+      "viewport": "960x540",
+      "biome": "village",
+      "style": "isles",
+      "openingSupplyPanels": 0,
+      "firstNaturalLv3At": 36.575,
+      "firstUpgradeIn25to40": true,
+      "longestNoKillGap0to30DirectorTime": 5.167,
+      "kills0to30": 45,
+      "firstEvoAt": 112.358,
+      "firstEvoBy110": false,
+      "pathReadyAt110": 60.017,
+      "pathReadyWeapon": "broadside",
+      "pathReadyPassive": "sail",
+      "evoCardOfferedBy110": false,
+      "at3sFishInView": 8,
+      "at3sShipOnScreen": true,
+      "at3sJoystickActive": true,
+      "at3sJoystickRealDrag": {
+        "active": true,
+        "dx": 0.96,
+        "dy": -0.28,
+        "mag": 0.6,
+        "originX": 211,
+        "originY": 389,
+        "knobX": 259,
+        "knobY": 375
+      },
+      "stageChanges0to90": 13,
+      "stageCategories0to90": 6,
+      "stageFirstCategories": "biome_event,supply,event,enemy,risk,terrain",
+      "tips": "control|levelup|target|event|dash",
+      "tipDuplicates": "",
+      "panels": 6,
+      "pageErrors": 0
+    },
+    {
+      "run": 2,
+      "seed": "sim2",
+      "status": "completed",
+      "viewport": "960x540",
+      "biome": "reef",
+      "style": "lagoon",
+      "openingSupplyPanels": 0,
+      "firstNaturalLv3At": 38.642,
+      "firstUpgradeIn25to40": true,
+      "longestNoKillGap0to30DirectorTime": 3.5,
+      "kills0to30": 37,
+      "firstEvoAt": null,
+      "firstEvoBy110": false,
+      "pathReadyAt110": 86.025,
+      "pathReadyWeapon": "lightning",
+      "pathReadyPassive": "compass",
+      "evoCardOfferedBy110": false,
+      "at3sFishInView": 7,
+      "at3sShipOnScreen": true,
+      "at3sJoystickActive": true,
+      "at3sJoystickRealDrag": {
+        "active": true,
+        "dx": 0.96,
+        "dy": -0.28,
+        "mag": 0.6,
+        "originX": 211,
+        "originY": 389,
+        "knobX": 259,
+        "knobY": 375
+      },
+      "stageChanges0to90": 11,
+      "stageCategories0to90": 6,
+      "stageFirstCategories": "supply,event,enemy,risk,terrain,biome_event",
+      "tips": "control|levelup|target|event|dash",
+      "tipDuplicates": "",
+      "panels": 6,
+      "pageErrors": 0
+    },
+    {
+      "run": 3,
+      "seed": "sim3",
+      "status": "completed",
+      "viewport": "960x540",
+      "biome": "graveyard",
+      "style": "abyss",
+      "openingSupplyPanels": 0,
+      "firstNaturalLv3At": 50.617,
+      "firstUpgradeIn25to40": false,
+      "longestNoKillGap0to30DirectorTime": 7.1,
+      "kills0to30": 24,
+      "firstEvoAt": 109.733,
+      "firstEvoBy110": true,
+      "pathReadyAt110": 101.025,
+      "pathReadyWeapon": "frost",
+      "pathReadyPassive": "tide",
+      "evoCardOfferedBy110": true,
+      "at3sFishInView": 5,
+      "at3sShipOnScreen": true,
+      "at3sJoystickActive": true,
+      "at3sJoystickRealDrag": {
+        "active": true,
+        "dx": 0.96,
+        "dy": -0.28,
+        "mag": 0.6,
+        "originX": 211,
+        "originY": 389,
+        "knobX": 259,
+        "knobY": 375
+      },
+      "stageChanges0to90": 12,
+      "stageCategories0to90": 6,
+      "stageFirstCategories": "biome_event,supply,event,enemy,risk,terrain",
+      "tips": "control|levelup|target|event|dash",
+      "tipDuplicates": "",
+      "panels": 6,
+      "pageErrors": 0
+    },
+    {
+      "run": 4,
+      "seed": "sim4",
+      "status": "completed",
+      "viewport": "960x540",
+      "biome": "village",
+      "style": "isles",
+      "openingSupplyPanels": 0,
+      "firstNaturalLv3At": 37.742,
+      "firstUpgradeIn25to40": true,
+      "longestNoKillGap0to30DirectorTime": 6.367,
+      "kills0to30": 43,
+      "firstEvoAt": null,
+      "firstEvoBy110": false,
+      "pathReadyAt110": 74.025,
+      "pathReadyWeapon": "tentacle",
+      "pathReadyPassive": "school",
+      "evoCardOfferedBy110": false,
+      "at3sFishInView": 9,
+      "at3sShipOnScreen": true,
+      "at3sJoystickActive": true,
+      "at3sJoystickRealDrag": {
+        "active": true,
+        "dx": 0.96,
+        "dy": -0.28,
+        "mag": 0.6,
+        "originX": 211,
+        "originY": 389,
+        "knobX": 259,
+        "knobY": 375
+      },
+      "stageChanges0to90": 14,
+      "stageCategories0to90": 6,
+      "stageFirstCategories": "biome_event,supply,event,enemy,risk,terrain",
+      "tips": "control|levelup|target|event|dash",
+      "tipDuplicates": "",
+      "panels": 6,
+      "pageErrors": 0
+    },
+    {
+      "run": 5,
+      "seed": "sim5",
+      "status": "completed",
+      "viewport": "960x540",
+      "biome": "reef",
+      "style": "lagoon",
+      "openingSupplyPanels": 0,
+      "firstNaturalLv3At": 43.075,
+      "firstUpgradeIn25to40": false,
+      "longestNoKillGap0to30DirectorTime": 4.233,
+      "kills0to30": 35,
+      "firstEvoAt": null,
+      "firstEvoBy110": false,
+      "pathReadyAt110": 86.017,
+      "pathReadyWeapon": "lightning",
+      "pathReadyPassive": "compass",
+      "evoCardOfferedBy110": false,
+      "at3sFishInView": 4,
+      "at3sShipOnScreen": true,
+      "at3sJoystickActive": true,
+      "at3sJoystickRealDrag": {
+        "active": true,
+        "dx": 0.96,
+        "dy": -0.28,
+        "mag": 0.6,
+        "originX": 211,
+        "originY": 389,
+        "knobX": 259,
+        "knobY": 375
+      },
+      "stageChanges0to90": 11,
+      "stageCategories0to90": 6,
+      "stageFirstCategories": "supply,event,enemy,risk,terrain,biome_event",
+      "tips": "control|levelup|target|event|dash",
+      "tipDuplicates": "",
+      "panels": 5,
+      "pageErrors": 0
+    },
+    {
+      "run": 6,
+      "seed": "sim6",
+      "status": "completed",
+      "viewport": "960x540",
+      "biome": "trench",
+      "style": "vortex",
+      "openingSupplyPanels": 0,
+      "firstNaturalLv3At": 31.375,
+      "firstUpgradeIn25to40": true,
+      "longestNoKillGap0to30DirectorTime": 4.733,
+      "kills0to30": 44,
+      "firstEvoAt": null,
+      "firstEvoBy110": false,
+      "pathReadyAt110": null,
+      "pathReadyWeapon": null,
+      "pathReadyPassive": null,
+      "evoCardOfferedBy110": false,
+      "at3sFishInView": 11,
+      "at3sShipOnScreen": true,
+      "at3sJoystickActive": true,
+      "at3sJoystickRealDrag": {
+        "active": true,
+        "dx": 0.96,
+        "dy": -0.28,
+        "mag": 0.6,
+        "originX": 211,
+        "originY": 389,
+        "knobX": 259,
+        "knobY": 375
+      },
+      "stageChanges0to90": 11,
+      "stageCategories0to90": 6,
+      "stageFirstCategories": "supply,event,enemy,risk,terrain,biome_event",
+      "tips": "control|levelup|target|event|dash",
+      "tipDuplicates": "",
+      "panels": 6,
+      "pageErrors": 0
+    },
+    {
+      "run": 7,
+      "seed": "sim7",
+      "status": "completed",
+      "viewport": "960x540",
+      "biome": "reef",
+      "style": "lagoon",
+      "openingSupplyPanels": 0,
+      "firstNaturalLv3At": 29.6,
+      "firstUpgradeIn25to40": true,
+      "longestNoKillGap0to30DirectorTime": 3.367,
+      "kills0to30": 54,
+      "firstEvoAt": 98.308,
+      "firstEvoBy110": true,
+      "pathReadyAt110": 72.008,
+      "pathReadyWeapon": "broadside",
+      "pathReadyPassive": "sail",
+      "evoCardOfferedBy110": true,
+      "at3sFishInView": 6,
+      "at3sShipOnScreen": true,
+      "at3sJoystickActive": true,
+      "at3sJoystickRealDrag": {
+        "active": true,
+        "dx": 0.96,
+        "dy": -0.28,
+        "mag": 0.6,
+        "originX": 211,
+        "originY": 389,
+        "knobX": 259,
+        "knobY": 375
+      },
+      "stageChanges0to90": 12,
+      "stageCategories0to90": 6,
+      "stageFirstCategories": "biome_event,supply,event,enemy,risk,terrain",
+      "tips": "control|levelup|target|event|dash",
+      "tipDuplicates": "",
+      "panels": 5,
+      "pageErrors": 0
+    },
+    {
+      "run": 8,
+      "seed": "sim8",
+      "status": "completed",
+      "viewport": "960x540",
+      "biome": "village",
+      "style": "isles",
+      "openingSupplyPanels": 0,
+      "firstNaturalLv3At": 41.883,
+      "firstUpgradeIn25to40": false,
+      "longestNoKillGap0to30DirectorTime": 5.034,
+      "kills0to30": 40,
+      "firstEvoAt": null,
+      "firstEvoBy110": false,
+      "pathReadyAt110": 103.017,
+      "pathReadyWeapon": "broadside",
+      "pathReadyPassive": "sail",
+      "evoCardOfferedBy110": false,
+      "at3sFishInView": 5,
+      "at3sShipOnScreen": true,
+      "at3sJoystickActive": true,
+      "at3sJoystickRealDrag": {
+        "active": true,
+        "dx": 0.96,
+        "dy": -0.28,
+        "mag": 0.6,
+        "originX": 211,
+        "originY": 389,
+        "knobX": 259,
+        "knobY": 375
+      },
+      "stageChanges0to90": 14,
+      "stageCategories0to90": 6,
+      "stageFirstCategories": "biome_event,supply,event,enemy,risk,terrain",
+      "tips": "control|levelup|target|event|dash",
+      "tipDuplicates": "",
+      "panels": 5,
+      "pageErrors": 0
+    },
+    {
+      "run": 9,
+      "seed": "sim9",
+      "status": "completed",
+      "viewport": "960x540",
+      "biome": "reef",
+      "style": "lagoon",
+      "openingSupplyPanels": 0,
+      "firstNaturalLv3At": 50.275,
+      "firstUpgradeIn25to40": false,
+      "longestNoKillGap0to30DirectorTime": 5.966,
+      "kills0to30": 26,
+      "firstEvoAt": null,
+      "firstEvoBy110": false,
+      "pathReadyAt110": 51.008,
+      "pathReadyWeapon": "broadside",
+      "pathReadyPassive": "sail",
+      "evoCardOfferedBy110": false,
+      "at3sFishInView": 5,
+      "at3sShipOnScreen": true,
+      "at3sJoystickActive": true,
+      "at3sJoystickRealDrag": {
+        "active": true,
+        "dx": 0.96,
+        "dy": -0.28,
+        "mag": 0.6,
+        "originX": 211,
+        "originY": 389,
+        "knobX": 259,
+        "knobY": 375
+      },
+      "stageChanges0to90": 12,
+      "stageCategories0to90": 6,
+      "stageFirstCategories": "biome_event,supply,event,enemy,risk,terrain",
+      "tips": "control|levelup|target|event|dash",
+      "tipDuplicates": "",
+      "panels": 5,
+      "pageErrors": 0
+    },
+    {
+      "run": 10,
+      "seed": "sim10",
+      "status": "completed",
+      "viewport": "960x540",
+      "biome": "graveyard",
+      "style": "abyss",
+      "openingSupplyPanels": 0,
+      "firstNaturalLv3At": 88.492,
+      "firstUpgradeIn25to40": false,
+      "longestNoKillGap0to30DirectorTime": 7.8,
+      "kills0to30": 15,
+      "firstEvoAt": 115.292,
+      "firstEvoBy110": false,
+      "pathReadyAt110": 98.025,
+      "pathReadyWeapon": "broadside",
+      "pathReadyPassive": "sail",
+      "evoCardOfferedBy110": false,
+      "at3sFishInView": 6,
+      "at3sShipOnScreen": true,
+      "at3sJoystickActive": true,
+      "at3sJoystickRealDrag": {
+        "active": true,
+        "dx": 0.96,
+        "dy": -0.28,
+        "mag": 0.6,
+        "originX": 211,
+        "originY": 389,
+        "knobX": 259,
+        "knobY": 375
+      },
+      "stageChanges0to90": 12,
+      "stageCategories0to90": 6,
+      "stageFirstCategories": "biome_event,supply,event,enemy,risk,terrain",
+      "tips": "control|levelup|target|event|dash",
+      "tipDuplicates": "",
+      "panels": 5,
+      "pageErrors": 0
+    }
+  ],
+  "stages": [
+    {
+      "run": 1,
+      "seed": "sim1",
+      "stageEvents": [
+        {
+          "t": 16.84,
+          "category": "biome_event",
+          "text": "火上了渔屋 · 烧完会留下半箱东西"
+        },
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现遇难船员 · 停留挂钩 · 护送到救援浮标 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 46.02,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "河豚哨群"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        },
+        {
+          "t": 62.02,
+          "category": "biome_event",
+          "text": "一间渔屋还烧着 · 火里有人拍门｜靠近火屋停船 · 闯进去或泼火"
+        },
+        {
+          "t": 69.02,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 84.03,
+          "category": "enemy",
+          "text": "威胁 · 电鳗纵队｜被电麻会压转向，提前外切"
+        },
+        {
+          "t": 84.03,
+          "category": "enemy",
+          "text": "电鳗纵队"
+        },
+        {
+          "t": 89.99,
+          "category": "biome_event",
+          "text": "屋顶烧穿 · 火借风势，点着了邻屋"
+        }
+      ],
+      "firstByCategory": [
+        {
+          "t": 16.84,
+          "category": "biome_event",
+          "text": "火上了渔屋 · 烧完会留下半箱东西"
+        },
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现遇难船员 · 停留挂钩 · 护送到救援浮标 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "seed": "sim2",
+      "stageEvents": [
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现风暴眼 · 驶入风暴眼抢分 · 船体持续受损 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 46.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "河豚哨群"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        },
+        {
+          "t": 62.02,
+          "category": "biome_event",
+          "text": "礁盘里有东西在缓缓开合 · 活珊瑚醒了｜停船贴近 · 采它或留它"
+        },
+        {
+          "t": 69.02,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 84.03,
+          "category": "enemy",
+          "text": "威胁 · 电鳗纵队｜被电麻会压转向，提前外切"
+        },
+        {
+          "t": 84.03,
+          "category": "enemy",
+          "text": "电鳗纵队"
+        }
+      ],
+      "firstByCategory": [
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现风暴眼 · 驶入风暴眼抢分 · 船体持续受损 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        },
+        {
+          "t": 62.02,
+          "category": "biome_event",
+          "text": "礁盘里有东西在缓缓开合 · 活珊瑚醒了｜停船贴近 · 采它或留它"
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "seed": "sim3",
+      "stageEvents": [
+        {
+          "t": 20.01,
+          "category": "biome_event",
+          "text": "残骸还在浑水里｜停船打捞，第一网有额外的东西"
+        },
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现漂流宝箱 · 靠近开箱 · 会引来伏击 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 46,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "河豚哨群"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        },
+        {
+          "t": 62.02,
+          "category": "biome_event",
+          "text": "一具残骸还在动 · 缆绳绷得像有东西在拽｜贴住残骸停船 · 深捞或浅捞"
+        },
+        {
+          "t": 69.02,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 84.03,
+          "category": "enemy",
+          "text": "威胁 · 电鳗纵队｜被电麻会压转向，提前外切"
+        },
+        {
+          "t": 84.03,
+          "category": "enemy",
+          "text": "电鳗纵队"
+        }
+      ],
+      "firstByCategory": [
+        {
+          "t": 20.01,
+          "category": "biome_event",
+          "text": "残骸还在浑水里｜停船打捞，第一网有额外的东西"
+        },
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现漂流宝箱 · 靠近开箱 · 会引来伏击 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        }
+      ]
+    },
+    {
+      "run": 4,
+      "seed": "sim4",
+      "stageEvents": [
+        {
+          "t": 3.3,
+          "category": "biome_event",
+          "text": "火上了渔屋 · 烧完会留下半箱东西"
+        },
+        {
+          "t": 4.53,
+          "category": "biome_event",
+          "text": "火借风势 · 渔屋一间接一间烧过去"
+        },
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现风暴眼 · 驶入风暴眼抢分 · 船体持续受损 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 46.02,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "河豚哨群"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        },
+        {
+          "t": 62.02,
+          "category": "biome_event",
+          "text": "一间渔屋还烧着 · 火里有人拍门｜靠近火屋停船 · 闯进去或泼火"
+        },
+        {
+          "t": 69.02,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 84.03,
+          "category": "enemy",
+          "text": "威胁 · 电鳗纵队｜被电麻会压转向，提前外切"
+        },
+        {
+          "t": 84.03,
+          "category": "enemy",
+          "text": "电鳗纵队"
+        },
+        {
+          "t": 89.99,
+          "category": "biome_event",
+          "text": "屋顶烧穿 · 火借风势，点着了邻屋"
+        }
+      ],
+      "firstByCategory": [
+        {
+          "t": 3.3,
+          "category": "biome_event",
+          "text": "火上了渔屋 · 烧完会留下半箱东西"
+        },
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现风暴眼 · 驶入风暴眼抢分 · 船体持续受损 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        }
+      ]
+    },
+    {
+      "run": 5,
+      "seed": "sim5",
+      "stageEvents": [
+        {
+          "t": 23,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现遇难船员 · 停留挂钩 · 护送到救援浮标 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 46.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 48.01,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 48.01,
+          "category": "enemy",
+          "text": "河豚哨群"
+        },
+        {
+          "t": 55.01,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        },
+        {
+          "t": 62.02,
+          "category": "biome_event",
+          "text": "礁盘里有东西在缓缓开合 · 活珊瑚醒了｜停船贴近 · 采它或留它"
+        },
+        {
+          "t": 69.02,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 84.02,
+          "category": "enemy",
+          "text": "威胁 · 电鳗纵队｜被电麻会压转向，提前外切"
+        },
+        {
+          "t": 84.02,
+          "category": "enemy",
+          "text": "电鳗纵队"
+        }
+      ],
+      "firstByCategory": [
+        {
+          "t": 23,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现遇难船员 · 停留挂钩 · 护送到救援浮标 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 48.01,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 55.01,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        },
+        {
+          "t": 62.02,
+          "category": "biome_event",
+          "text": "礁盘里有东西在缓缓开合 · 活珊瑚醒了｜停船贴近 · 采它或留它"
+        }
+      ]
+    },
+    {
+      "run": 6,
+      "seed": "sim6",
+      "stageEvents": [
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现漂流宝箱 · 靠近开箱 · 会引来伏击 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 46.02,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "河豚哨群"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        },
+        {
+          "t": 62.02,
+          "category": "biome_event",
+          "text": "沟底吐上一批货 · 吸力正在变紧｜沟缘停船 · 趁吸力变紧前抢"
+        },
+        {
+          "t": 69.02,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 84.03,
+          "category": "enemy",
+          "text": "威胁 · 电鳗纵队｜被电麻会压转向，提前外切"
+        },
+        {
+          "t": 84.03,
+          "category": "enemy",
+          "text": "电鳗纵队"
+        }
+      ],
+      "firstByCategory": [
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现漂流宝箱 · 靠近开箱 · 会引来伏击 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        },
+        {
+          "t": 62.02,
+          "category": "biome_event",
+          "text": "沟底吐上一批货 · 吸力正在变紧｜沟缘停船 · 趁吸力变紧前抢"
+        }
+      ]
+    },
+    {
+      "run": 7,
+      "seed": "sim7",
+      "stageEvents": [
+        {
+          "t": 7.03,
+          "category": "biome_event",
+          "text": "活珊瑚采到手｜礁盘里翻出一份补给，缺口洋流也认得了你"
+        },
+        {
+          "t": 23,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34,
+          "category": "event",
+          "text": "海面出现遇难船员 · 停留挂钩 · 护送到救援浮标 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 46,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 48.03,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 48.03,
+          "category": "enemy",
+          "text": "河豚哨群"
+        },
+        {
+          "t": 55.03,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.03,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        },
+        {
+          "t": 62.03,
+          "category": "biome_event",
+          "text": "礁盘里有东西在缓缓开合 · 活珊瑚醒了｜停船贴近 · 采它或留它"
+        },
+        {
+          "t": 69,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 84.01,
+          "category": "enemy",
+          "text": "威胁 · 电鳗纵队｜被电麻会压转向，提前外切"
+        },
+        {
+          "t": 84.01,
+          "category": "enemy",
+          "text": "电鳗纵队"
+        }
+      ],
+      "firstByCategory": [
+        {
+          "t": 7.03,
+          "category": "biome_event",
+          "text": "活珊瑚采到手｜礁盘里翻出一份补给，缺口洋流也认得了你"
+        },
+        {
+          "t": 23,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34,
+          "category": "event",
+          "text": "海面出现遇难船员 · 停留挂钩 · 护送到救援浮标 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 48.03,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 55.03,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.03,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        }
+      ]
+    },
+    {
+      "run": 8,
+      "seed": "sim8",
+      "stageEvents": [
+        {
+          "t": 1.07,
+          "category": "biome_event",
+          "text": "火上了渔屋 · 烧完会留下半箱东西"
+        },
+        {
+          "t": 2.3,
+          "category": "biome_event",
+          "text": "火借风势 · 渔屋一间接一间烧过去"
+        },
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现风暴眼 · 驶入风暴眼抢分 · 船体持续受损 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 46.02,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "河豚哨群"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        },
+        {
+          "t": 62.02,
+          "category": "biome_event",
+          "text": "一间渔屋还烧着 · 火里有人拍门｜靠近火屋停船 · 闯进去或泼火"
+        },
+        {
+          "t": 69.02,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 84.02,
+          "category": "enemy",
+          "text": "威胁 · 电鳗纵队｜被电麻会压转向，提前外切"
+        },
+        {
+          "t": 84.02,
+          "category": "enemy",
+          "text": "电鳗纵队"
+        },
+        {
+          "t": 89.98,
+          "category": "biome_event",
+          "text": "屋顶烧穿 · 火借风势，点着了邻屋"
+        }
+      ],
+      "firstByCategory": [
+        {
+          "t": 1.07,
+          "category": "biome_event",
+          "text": "火上了渔屋 · 烧完会留下半箱东西"
+        },
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现风暴眼 · 驶入风暴眼抢分 · 船体持续受损 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        }
+      ]
+    },
+    {
+      "run": 9,
+      "seed": "sim9",
+      "stageEvents": [
+        {
+          "t": 9.7,
+          "category": "biome_event",
+          "text": "活珊瑚采到手｜礁盘里翻出一份补给，缺口洋流也认得了你"
+        },
+        {
+          "t": 23,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34,
+          "category": "event",
+          "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 46.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 48.01,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 48.01,
+          "category": "enemy",
+          "text": "河豚哨群"
+        },
+        {
+          "t": 55.01,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.01,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        },
+        {
+          "t": 62.01,
+          "category": "biome_event",
+          "text": "礁盘里有东西在缓缓开合 · 活珊瑚醒了｜停船贴近 · 采它或留它"
+        },
+        {
+          "t": 69.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 84.02,
+          "category": "enemy",
+          "text": "威胁 · 电鳗纵队｜被电麻会压转向，提前外切"
+        },
+        {
+          "t": 84.02,
+          "category": "enemy",
+          "text": "电鳗纵队"
+        }
+      ],
+      "firstByCategory": [
+        {
+          "t": 9.7,
+          "category": "biome_event",
+          "text": "活珊瑚采到手｜礁盘里翻出一份补给，缺口洋流也认得了你"
+        },
+        {
+          "t": 23,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34,
+          "category": "event",
+          "text": "海面出现商船补给 · 停留领取补给 · 8 秒后有追兵 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 48.01,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 55.01,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.01,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        }
+      ]
+    },
+    {
+      "run": 10,
+      "seed": "sim10",
+      "stageEvents": [
+        {
+          "t": 20.01,
+          "category": "biome_event",
+          "text": "残骸还在浑水里｜停船打捞，第一网有额外的东西"
+        },
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现漂流宝箱 · 靠近开箱 · 会引来伏击 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 46.02,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "河豚哨群"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        },
+        {
+          "t": 62.02,
+          "category": "biome_event",
+          "text": "一具残骸还在动 · 缆绳绷得像有东西在拽｜贴住残骸停船 · 深捞或浅捞"
+        },
+        {
+          "t": 69.02,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 84.02,
+          "category": "enemy",
+          "text": "威胁 · 电鳗纵队｜被电麻会压转向，提前外切"
+        },
+        {
+          "t": 84.02,
+          "category": "enemy",
+          "text": "电鳗纵队"
+        }
+      ],
+      "firstByCategory": [
+        {
+          "t": 20.01,
+          "category": "biome_event",
+          "text": "残骸还在浑水里｜停船打捞，第一网有额外的东西"
+        },
+        {
+          "t": 23.01,
+          "category": "supply",
+          "text": "物资刷新 · 海面浮起新的补给"
+        },
+        {
+          "t": 34.01,
+          "category": "event",
+          "text": "海面出现漂流宝箱 · 靠近开箱 · 会引来伏击 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+        },
+        {
+          "t": 48.02,
+          "category": "enemy",
+          "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+        },
+        {
+          "t": 55.02,
+          "category": "risk",
+          "text": "深海腐蚀 · 船体持续受损，注意补给"
+        },
+        {
+          "t": 60.02,
+          "category": "terrain",
+          "text": "涨潮 · 外圈暗礁沉没"
+        }
+      ]
+    }
+  ]
+}

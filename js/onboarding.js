@@ -10,17 +10,18 @@ const ORDER = ['intro', 'control', 'target', 'levelup', 'dash', 'event'];
 
 const TEXTS = {
   control: {
-    at: 6,
-    text: '拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群',
+    at: 3,
+    text: '按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群',
     color: '#9fe8d8', long: true,
   },
   target: {
-    at: 18,
-    text: '前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深',
+    // P18-A2：目标提示前置到 10 秒内（原 18s），让新玩家首屏就知道「活下来 + 升 3 级 + 2:50 撤离」
+    at: 8,
+    text: '前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离',
     color: '#ffe0a0', long: true,
   },
   levelup: {
-    text: '第一次升级 · 同一面板连选 2 张：先定这局的构筑方向',
+    text: '首次经验升级 · 同一面板连选 2 张：先定这局的构筑方向',
     color: '#ffd98e', long: true,
   },
   dash: {

@@ -314,8 +314,10 @@ export class Hud {
 
   // 所有横幅的唯一入口：教程、事件、海况、满包/组合回执都落到同一份状态，
   // 绘制统一由 _renderBanner 做宽度折行与安全边距。
-  _setBanner(text, color = '#e2ece7', dur = 2.6) {
-    this.banner = { text: text || '', t: dur, dur, color };
+  // priority：教程提示（2）优先于普通事件横幅（0），避免被同帧海况/组合提示顶掉。
+  _setBanner(text, color = '#e2ece7', dur = 2.6, priority = 0) {
+    if (this.banner && this.banner.t > 0 && (this.banner.priority || 0) > priority) return;
+    this.banner = { text: text || '', t: dur, dur, color, priority };
   }
 
   onEvent(e) {
@@ -393,7 +395,7 @@ export class Hud {
       // 称号类文字：同名短窗口去重，只闪一次；随后收进右侧击杀流，不和伤害数字抢位置。
       this._pushStatusTitle(e);
     } else if (e.type === 'banner') {
-      this._setBanner(e.text, e.color || '#e2ece7', e.long ? 5 : 2.6);
+      this._setBanner(e.text, e.color || '#e2ece7', e.long ? 5 : 2.6, e.tip ? 2 : 0);
     } else if (e.type === 'evolve') {
       this._startEvolve(e);
     } else if (e.type === 'bossRise') {
@@ -607,7 +609,12 @@ export class Hud {
       ctx.globalAlpha = a * 0.92;
       ctx.fillStyle = 'rgba(214,232,232,0.88)';
       ctx.font = `12px ${T.font}`;
-      _snapText(ctx, it.line, w / 2, y + 31, w - 48);
+      // P18-A2：窄竖屏（<520）按像素折行，避免目标长句被右侧击球/小地图压住
+      const lineMaxW = w < 520 ? Math.max(170, w - 120) : w - 48;
+      const lines = w < 520 ? this._wrapLines(ctx, it.line, lineMaxW, 3) : [it.line];
+      for (let i = 0; i < lines.length; i++) {
+        _snapText(ctx, lines[i], w / 2, y + 31 + i * 16, lineMaxW);
+      }
     }
     ctx.restore();
   }
