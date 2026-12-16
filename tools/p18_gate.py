@@ -1011,10 +1011,16 @@ def test_b4_content(browser, base, gate):
           const pickOne = (id) => {
             const q = g.players[0];
             q.pendingLevels = 1; q.weapons[id] = 0;
+            // A1 单面板双选语义：补其门禁直接构造面板时缺失的选择状态字段
             g.levelup.choices = [{ kind: id, id, title: id, desc: id, level: 'Lv0 → Lv1' }];
             g.levelup.active = true;
             g.levelup.playerId = 0;
+            g.levelup.picksRequired = 1;
+            g.levelup.picksLeft = 1;
+            g.levelup.pickedSet = new Set();
+            g.levelup.pickedList = [];
             g._pickChoice(0);
+            if (g.levelup.active) g.levelup.close();
             return q.weapons[id] || 0;
           };
           out.picked = {};

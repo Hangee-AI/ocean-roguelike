@@ -256,6 +256,8 @@ export class Contracts {
   eligible(id) {
     const g = this.game;
     if (!g || g.online || !g.players || g.players.length !== 1) return false;
+    // P18-INT2 接线：B1 海王试炼/每日潮汐是独立规则（每日自带契约池），不叠 A6 潮汐契约卡
+    if (g._b1) return false;
     if (this.accepted.has(id) || this.offers[id]) return false;
     if (id === 'sacrifice') {
       const p = g.players[0];
@@ -348,6 +350,9 @@ export class Contracts {
   }
 
   // 每帧在 super.update 之后调用：用导演时钟推进契约计时（升级/顿帧暂停时不计）。
+  // 与 B2R runEvents 同帧到点：super.update 先落事件，再由这里开契约卡；契约卡绘制在
+  // 世界/事件圈之上，且下一帧 ContractGame.update 因 isBlocking() 直接返回（事件计时冻结），
+  // 因此同一帧出现时**契约先弹**，契约解决后事件圈原样继续。
   afterUpdate() {
     const g = this.game;
     if (!g || g.scene !== 'game' || g.finished || g.online || g.players.length !== 1) return;

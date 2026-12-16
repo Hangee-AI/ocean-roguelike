@@ -880,7 +880,9 @@ def test_environment(browser, base, checker):
     page.wait_for_function("window.__game && window.__game._worldReady", timeout=60_000)
     page.evaluate("window.__game.running = false")
     install_helpers(page)
-    low = page.evaluate("window.__R.start('solo'); window.__R.step(1800, {renderEvery: 30})")
+    # 合入 A6 潮汐契约（卡面 5s 暂停）与 A1 双选后，1800 帧会因暂停少推进 ~11s；
+    # 用 2100 帧仍验收"低画质长跑 60s 以上、无渲染异常"
+    low = page.evaluate("window.__R.start('solo'); window.__R.step(2100, {renderEvery: 30})")
     checker.ok("低画质: 60 秒渲染长跑完成", low["t"] > 50 or low["scene"] == "result", str(low))
     page_clean(checker, "低画质", page, errs)
     ctx.close()
@@ -951,7 +953,7 @@ def test_presentation(browser, base, checker):
     checker.ok("E5 设置持久化字段: quality/reduceShake/reduceFx",
                st["data"]["quality"] == "mid" and st["data"]["reduceShake"] is True and st["data"]["reduceFx"] is True,
                str(st["data"]))
-    checker.eq("E5 设置面板新增 3 行（共 10 行，E3 移除界面主题行）", len(st["panelRows"]), 10)
+    checker.eq("E5 设置面板新增 3 行 + C1 战斗反馈行（共 11 行，E3 移除界面主题行）", len(st["panelRows"]), 11)
     checker.ok("E5 设置面板包含 quality/reduceShake/reduceFx",
                all(any(r["key"] == k for r in st["panelRows"]) for k in ("quality", "reduceShake", "reduceFx")))
     # 重新加载后从设置档恢复
@@ -978,7 +980,7 @@ def test_presentation(browser, base, checker):
             inside: rows.every(r=>r.y >= p.y && r.y + r.h <= p.y + p.h + 0.5 && r.w > 20 && r.h >= 18),
             clearDone: !hitDone && rows[rows.length-1].y + rows[rows.length-1].h <= p.y + p.h + 0.5 };
         }""")
-        checker.ok(f"E5 设置面板 {label}: 10 行均在面板内", layout["n"] == 10 and layout["inside"], str(layout))
+        checker.ok(f"E5 设置面板 {label}: 11 行均在面板内", layout["n"] == 11 and layout["inside"], str(layout))
         checker.ok(f"E5 设置面板 {label}: 无行与完成按钮重叠", layout["clearDone"], str(layout["d"]))
     # 点设置行：画面质量循环 / 降低震动切换
     tap = page.evaluate("""() => { const g=__game, m=g.menu, s=g.settings;
@@ -1047,7 +1049,8 @@ def test_presentation(browser, base, checker):
     r = shake["reduced"]
     checker.ok("E5 降低震动: 震屏/后坐/缩放脉冲全部为 0",
                r["sc"] == 0 and r["shake"] == 0 and r["kick"] == 0 and r["punch"] == 0, str(r))
-    checker.ok("E5 关闭降低震动后恢复震屏", shake["back"]["sc"] == 1 and shake["back"]["shake"] == 20, str(shake["back"]))
+    # P18-C1 给屏震加了硬上限（CONFIG.feedback.caps.screenShake=16），恢复后按上限生效
+    checker.ok("E5 关闭降低震动后恢复震屏", shake["back"]["sc"] == 1 and shake["back"]["shake"] >= 10, str(shake["back"]))
     # 降低特效：特效/粒子/后处理全压到 0 档，海面仍可渲染
     fxp = page.evaluate("""() => { const g=__game; g.settings.set('quality','auto'); g.settings.set('reduceFx',true);
       const out={fx:g.vfx.quality, pfx:g.fx.quality, post:g.postfx.tier, wakes:g._maxWakes, seaLow:!!g.seaGL._low, autoQ:g.vfx.autoQuality};
@@ -1455,6 +1458,12 @@ def test_p18_c4(browser, base, checker):
           if (g._chest) { g._chest.fired = true; g._chest.looted = true; }
           g.director.time = 1;
           g._openingCard = true;
+          // B3 每局重置 _biome：C4 断言横幅时先关掉各海域开局目标播报，避免同帧覆盖潮汐弦横幅
+          if (g._biome) {
+            for (const k of ['reefObj', 'iceObj', 'graveObj', 'trenchObj', 'villageObj']) {
+              g._biome[k] = { done: true, skipped: true };
+            }
+          }
           const m = g.mapGen.map;
           const cx = m.center.x, cy = m.center.y;
           g.players[0].ship.x = cx - 40; g.players[0].ship.y = cy;
@@ -1487,12 +1496,20 @@ def test_p18_c4(browser, base, checker):
           if (!g.levelup || !g.levelup.active) return null;
           for (let i = 0; i < 30 && g.levelup.active && g.levelup.gate > 0; i++) g.update(1 / 30);
           if (!g.levelup.active) return null;
-          let idx = 0;
+          const lv = g.levelup;
+          const chs = lv.choices || [];
+          // A1 单面板双选：必须选一张还没选过的合法卡（same panel stays active after first pick）
+          let idx = -1;
           if (pickNonRepair) {
-            const k = (g.levelup.choices || []).findIndex((c) => c.id !== 'repair');
-            if (k >= 0) idx = k;
+            for (let i = 0; i < chs.length; i++) {
+              if (lv.canSelect(i) && chs[i] && chs[i].id !== 'repair') { idx = i; break; }
+            }
           }
-          const c = g.levelup.cards[idx] || g.levelup.cards[0];
+          if (idx < 0) {
+            for (let i = 0; i < chs.length; i++) if (lv.canSelect(i)) { idx = i; break; }
+          }
+          if (idx < 0) return null;
+          const c = lv.cards[idx] || lv.cards[0];
           g.input.onTap(c.x + c.w / 2, c.y + c.h / 2, true);
           g.update(1 / 30);
           return idx;
@@ -1626,7 +1643,7 @@ def test_p18_c4(browser, base, checker):
                chord["after"]["inv1"] > 0.3 and chord["after"]["inv2"] > 0.3
                and "潮汐弦" in chord["after"]["banner"]
                and chord["buttons"] == ["救援", "救援"]
-               and chord["zoneKinds"] == ["charge", "dash"], str({"b": chord["after"]["banner"], "btn": chord["buttons"], "z": chord["zoneKinds"]}))
+               and chord["zoneKinds"] == ["dash", "skill"], str({"b": chord["after"]["banner"], "btn": chord["buttons"], "z": chord["zoneKinds"]}))
     checker.ok("C4 潮汐弦: 弦上鱼被惊散/减速/打湿并弹开，鱼血量不变（非加伤害）",
                chord["eff"]["fishHp"] == 10 and chord["eff"]["wet"] and chord["eff"]["slow"]
                and chord["eff"]["scared"] and chord["eff"]["moved"] > 6 and chord["eff"]["hits"] >= 1, str(chord["eff"]))

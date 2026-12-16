@@ -733,8 +733,8 @@ export class Vfx {
   }
 
   // 进化/变强演出：按武器档走各自的形体爆发（一眼可见的质变，不是一行字）
-  evolveSignature(kind, x, y) {
-    const p = evolveProfile(kind);
+  evolveSignature(kind, x, y, variant = 'base') {
+    const p = evolveProfile(kind, variant);
     const fam = FAM[p.fam] || FAM.default;
     this.splash(x, y, 1.5);
     this._ring(x, y, 10, 176, 0.62, R_WAVE, 2.6, 0.38, Math.random() * 9);

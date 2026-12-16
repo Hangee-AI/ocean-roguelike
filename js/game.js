@@ -692,8 +692,8 @@ export class Game {
     if (this.fx && this.fx.setQuality) this.fx.setQuality(q);
     if (this.hud) this.hud.effectsLevel = q === 0 ? 'low' : q === 1 ? 'mid' : 'high';
     if (this.seaGL && this.seaGL.setLowQuality) {
-      // 低特效档只压低战斗粒子与后处理，不改变海面渲染分辨率（性能降级走 _lowQuality）
-      this.seaGL.setLowQuality(this._lowQuality || this.renderTier === 'low');
+      // 低特效档/E5 降低特效压低战斗粒子与海面细节，不改变世界渲染分辨率（性能降级走 _lowQuality）
+      this.seaGL.setLowQuality(!!s.reduceFx || this._lowQuality || this.renderTier === 'low');
     }
   }
 
@@ -1110,7 +1110,9 @@ export class Game {
     const zoom = this._cameraZoom();
     const cam = new Camera(this.viewW / zoom, this.viewH / zoom, target.x, target.y);
     cam.zoom = zoom;
-    if (cam.setShakeScale && this.settings) cam.setShakeScale(this.settings.reduceShake ? 0 : 1);
+    if (cam.setShakeScale && this.settings) {
+      cam.setShakeScale(this.settings.reduceShake ? 0 : this.settings.shakeScale);
+    }
     return cam;
   }
 
@@ -3012,7 +3014,9 @@ export class Game {
     this.vfx.shock(player.ship.x, player.ship.y, 280, null, 0.95);
     this.vfx.evolveBurst(player.ship.x, player.ship.y, isBranch ? '#ffe0b0' : '#e8f6f4');
     // P18-C1：按武器档再叠一圈本系形体爆发（15 条进化各自可辨，不是只弹一行字）
-    if (this.vfx.evolveSignature) this.vfx.evolveSignature(kind, player.ship.x, player.ship.y);
+    if (this.vfx.evolveSignature) {
+      this.vfx.evolveSignature(kind, player.ship.x, player.ship.y, isBranch ? 'branch' : 'base');
+    }
     // 镜头推拉：先短促推近再自然回落，配合慢动作读成"形态变了"
     this.camera.punch(efx.punch);
     this.camera.addKick(Math.cos(player.ship.angle || 0), Math.sin(player.ship.angle || 0), 2.6);

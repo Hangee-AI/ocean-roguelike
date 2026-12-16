@@ -27,6 +27,13 @@ export const WEAPON_SRC = {
 
 export const SRC_WEAPON = Object.fromEntries(Object.entries(WEAPON_SRC).map(([w, s]) => [s, w]));
 
+// P18-A4 分支进化 → 独立反馈键（与主进化共用同一套分级/上限，只换命中形体与识别色）
+export const BRANCH_SRC = {
+  mine: 'mineBranch',
+  ballista: 'harpoonBranch',
+  whalesong: 'sonicBranch',
+};
+
 // 每个命中 src 一份反馈档案：
 //   style  → vfx.js 命中形体分支
 //   shake  → 命中屏震系数（轻/中/重基值 × 系数，再受设置与上限约束）
@@ -96,6 +103,18 @@ export const HIT_PROFILES = {
     src: 'oilspray', weapon: 'whaleoil', name: '鲸油喷筒', style: 'oilspray', fam: 'oilspray',
     shake: 0.58, kick: 0.1, punch: 0, impact: '#d8b06a', glyph: 'splat', flash: 0.7, evolve: 'oilspray',
   },
+  mineBranch: {
+    src: 'mineBranch', weapon: 'mine', name: '迎潮猎雷', style: 'mine', fam: 'mine', branch: true,
+    shake: 1.05, kick: 0.7, punch: 0.002, impact: '#8fe8ff', glyph: 'ring', flash: 1.0, evolve: 'mineBranch',
+  },
+  harpoonBranch: {
+    src: 'harpoonBranch', weapon: 'ballista', name: '猎首重弩', style: 'harpoon', fam: 'harpoon', branch: true,
+    shake: 0.95, kick: 0.65, punch: 0, impact: '#ffe0b0', glyph: 'spike', flash: 0.95, evolve: 'harpoonBranch',
+  },
+  sonicBranch: {
+    src: 'sonicBranch', weapon: 'whalesong', name: '引潮鲸歌', style: 'sonic', fam: 'sonic', branch: true,
+    shake: 0.85, kick: 0.3, punch: 0, impact: '#c8a8ff', glyph: 'spiral', flash: 0.85, evolve: 'sonicBranch',
+  },
   ram: {
     src: 'ram', weapon: null, name: '撞击', style: 'ram', fam: 'default',
     shake: 1.0, kick: 0.5, punch: 0, impact: '#e8f6f4', glyph: 'burst', flash: 1.0, evolve: 'ram',
@@ -108,8 +127,10 @@ export function hitProfile(src) {
   return HIT_PROFILES[src] || DEFAULT_PROFILE;
 }
 
-export function evolveProfile(kind) {
-  const src = WEAPON_SRC[kind] || (HIT_PROFILES[kind] ? kind : 'cannon');
+export function evolveProfile(kind, variant = 'base') {
+  const src = (variant === 'branch' && BRANCH_SRC[kind])
+    ? BRANCH_SRC[kind]
+    : (WEAPON_SRC[kind] || (HIT_PROFILES[kind] ? kind : 'cannon'));
   return hitProfile(src);
 }
 
@@ -178,6 +199,10 @@ export function feedbackSpec(settings = null) {
         shake: s.shakeScale, hitstop: s.hitstopScale, flash: s.flashScale, knock: s.knockScale,
       } : { shake: 1, hitstop: 1, flash: 1, knock: 1 },
     },
+    branches: Object.entries(BRANCH_SRC).map(([kind, src]) => {
+      const p = hitProfile(src);
+      return { kind, src, name: p.name, impact: p.impact, glyph: p.glyph };
+    }),
     weapons: Object.values(WEAPON_SRC).map((src) => {
       const p = hitProfile(src);
       return {
