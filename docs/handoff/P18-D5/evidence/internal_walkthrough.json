@@ -1,0 +1,1447 @@
+{
+  "times": {
+    "menu": 2.37,
+    "world": 14.61,
+    "launch_to_playable": 4.3
+  },
+  "init": {
+    "t": 0.52,
+    "scene": "game",
+    "finished": false,
+    "lv": 1,
+    "hp": 116,
+    "lp": false,
+    "evo": null,
+    "marks": [],
+    "w": {
+      "broadside": 1,
+      "sail": 0,
+      "lightning": 0,
+      "lantern": 0,
+      "dolphin": 0,
+      "whirlpool": 0,
+      "charge": 0,
+      "frost": 0,
+      "tentacle": 0,
+      "mine": 0,
+      "beacon": 0,
+      "ballista": 0,
+      "whalesong": 0,
+      "compass": 0,
+      "ram": 0,
+      "net": 0,
+      "school": 0,
+      "tide": 0,
+      "keel": 0,
+      "loader": 0,
+      "draught": 0
+    },
+    "evolved": 0,
+    "pending": 0
+  },
+  "final": {
+    "t": 180.01,
+    "scene": "result",
+    "finished": true,
+    "lv": 10,
+    "hp": 5.9,
+    "lp": false,
+    "evo": 94.71679999999719,
+    "marks": [
+      26.92,
+      54.65,
+      75.95,
+      94.72,
+      110.88,
+      132.18,
+      145.38,
+      162.92
+    ],
+    "w": {
+      "broadside": 5,
+      "sail": 3,
+      "lightning": 0,
+      "lantern": 2,
+      "dolphin": 0,
+      "whirlpool": 0,
+      "charge": 0,
+      "frost": 0,
+      "tentacle": 0,
+      "mine": 0,
+      "beacon": 0,
+      "ballista": 0,
+      "whalesong": 0,
+      "compass": 3,
+      "ram": 3,
+      "net": 0,
+      "school": 0,
+      "tide": 0,
+      "keel": 0,
+      "loader": 0,
+      "draught": 0
+    },
+    "evolved": 1,
+    "pending": 0
+  },
+  "result": {
+    "win": true,
+    "time": 180.00846666665907,
+    "cause": "被风暴吞没",
+    "causeKey": "storm",
+    "tip": "",
+    "level": 10,
+    "kills": 762,
+    "score": 10820
+  },
+  "panels": [
+    {
+      "t": 6.02,
+      "level": 2,
+      "pending": 2,
+      "opening": true,
+      "hint": "第一次升级 · 三选一：先拿一张主武器，这一局的构筑从这张开始",
+      "choices": [
+        {
+          "id": "mine",
+          "kind": "mine",
+          "title": "获得 水雷",
+          "evolve": false,
+          "level": "新武器 · 控场"
+        },
+        {
+          "id": "lightning",
+          "kind": "lightning",
+          "title": "获得 引雷桅杆",
+          "evolve": false,
+          "level": "新武器"
+        },
+        {
+          "id": "broadside",
+          "kind": "broadside",
+          "title": "舷侧火炮",
+          "evolve": false,
+          "level": "Lv1 → Lv2"
+        }
+      ]
+    },
+    {
+      "t": 6.02,
+      "level": 2,
+      "pending": 1,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "broadside",
+          "kind": "broadside",
+          "title": "舷侧火炮",
+          "evolve": false,
+          "level": "Lv2 → Lv3"
+        },
+        {
+          "id": "mine",
+          "kind": "mine",
+          "title": "获得 水雷",
+          "evolve": false,
+          "level": "新武器 · 控场"
+        },
+        {
+          "id": "lightning",
+          "kind": "lightning",
+          "title": "获得 引雷桅杆",
+          "evolve": false,
+          "level": "新武器"
+        }
+      ]
+    },
+    {
+      "t": 26.92,
+      "level": 3,
+      "pending": 2,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "broadside",
+          "kind": "broadside",
+          "title": "舷侧火炮",
+          "evolve": false,
+          "level": "Lv3 → Lv4"
+        },
+        {
+          "id": "charge",
+          "kind": "charge",
+          "title": "获得 突进冲角",
+          "evolve": false,
+          "level": "新武器 · 冲撞"
+        },
+        {
+          "id": "lantern",
+          "kind": "lantern",
+          "title": "获得 照明灯笼",
+          "evolve": false,
+          "level": "新武器"
+        }
+      ]
+    },
+    {
+      "t": 26.92,
+      "level": 3,
+      "pending": 1,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "whirlpool",
+          "kind": "whirlpool",
+          "title": "获得 唤潮螺",
+          "evolve": false,
+          "level": "新武器 · 控场"
+        },
+        {
+          "id": "broadside",
+          "kind": "broadside",
+          "title": "舷侧火炮",
+          "evolve": false,
+          "level": "Lv4 → Lv5"
+        },
+        {
+          "id": "dolphin",
+          "kind": "dolphin",
+          "title": "获得 海豚伙伴",
+          "evolve": false,
+          "level": "新武器 · 召唤"
+        }
+      ]
+    },
+    {
+      "t": 54.65,
+      "level": 4,
+      "pending": 2,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "sail",
+          "kind": "sail",
+          "title": "风帆",
+          "evolve": false,
+          "level": "Lv0 → Lv1"
+        },
+        {
+          "id": "charge",
+          "kind": "charge",
+          "title": "获得 突进冲角",
+          "evolve": false,
+          "level": "新武器 · 冲撞"
+        },
+        {
+          "id": "whirlpool",
+          "kind": "whirlpool",
+          "title": "获得 唤潮螺",
+          "evolve": false,
+          "level": "新武器 · 控场"
+        }
+      ]
+    },
+    {
+      "t": 54.65,
+      "level": 4,
+      "pending": 1,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "sail",
+          "kind": "sail",
+          "title": "风帆",
+          "evolve": false,
+          "level": "Lv1 → Lv2"
+        },
+        {
+          "id": "lightning",
+          "kind": "lightning",
+          "title": "获得 引雷桅杆",
+          "evolve": false,
+          "level": "新武器"
+        },
+        {
+          "id": "lantern",
+          "kind": "lantern",
+          "title": "获得 照明灯笼",
+          "evolve": false,
+          "level": "新武器"
+        }
+      ]
+    },
+    {
+      "t": 75.95,
+      "level": 5,
+      "pending": 2,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "sail",
+          "kind": "sail",
+          "title": "风帆",
+          "evolve": false,
+          "level": "Lv2 → Lv3"
+        },
+        {
+          "id": "ram",
+          "kind": "ram",
+          "title": "撞角",
+          "evolve": false,
+          "level": "Lv0 → Lv1"
+        },
+        {
+          "id": "lantern",
+          "kind": "lantern",
+          "title": "获得 照明灯笼",
+          "evolve": false,
+          "level": "新武器"
+        }
+      ]
+    },
+    {
+      "t": 75.95,
+      "level": 5,
+      "pending": 1,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "lantern",
+          "kind": "lantern",
+          "title": "获得 照明灯笼",
+          "evolve": false,
+          "level": "新武器"
+        },
+        {
+          "id": "net",
+          "kind": "net",
+          "title": "渔网",
+          "evolve": false,
+          "level": "Lv0 → Lv1"
+        },
+        {
+          "id": "ram",
+          "kind": "ram",
+          "title": "撞角",
+          "evolve": false,
+          "level": "Lv0 → Lv1"
+        }
+      ]
+    },
+    {
+      "t": 94.72,
+      "level": 6,
+      "pending": 2,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "evolve",
+          "kind": "broadside",
+          "title": "进化 · 连环炮阵",
+          "evolve": true,
+          "level": "形态质变"
+        },
+        {
+          "id": "lantern",
+          "kind": "lantern",
+          "title": "照明灯笼",
+          "evolve": false,
+          "level": "Lv1 → Lv2"
+        },
+        {
+          "id": "net",
+          "kind": "net",
+          "title": "渔网",
+          "evolve": false,
+          "level": "Lv0 → Lv1"
+        }
+      ]
+    },
+    {
+      "t": 94.72,
+      "level": 6,
+      "pending": 1,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "ram",
+          "kind": "ram",
+          "title": "撞角",
+          "evolve": false,
+          "level": "Lv0 → Lv1"
+        },
+        {
+          "id": "lantern",
+          "kind": "lantern",
+          "title": "照明灯笼",
+          "evolve": false,
+          "level": "Lv1 → Lv2"
+        },
+        {
+          "id": "net",
+          "kind": "net",
+          "title": "渔网",
+          "evolve": false,
+          "level": "Lv0 → Lv1"
+        }
+      ]
+    },
+    {
+      "t": 110.88,
+      "level": 7,
+      "pending": 2,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "compass",
+          "kind": "compass",
+          "title": "罗盘",
+          "evolve": false,
+          "level": "Lv0 → Lv1"
+        },
+        {
+          "id": "net",
+          "kind": "net",
+          "title": "渔网",
+          "evolve": false,
+          "level": "Lv0 → Lv1"
+        },
+        {
+          "id": "ram",
+          "kind": "ram",
+          "title": "撞角",
+          "evolve": false,
+          "level": "Lv1 → Lv2"
+        }
+      ]
+    },
+    {
+      "t": 110.88,
+      "level": 7,
+      "pending": 1,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "repair",
+          "kind": "repair",
+          "title": "船体修理",
+          "evolve": false,
+          "level": "消耗品"
+        },
+        {
+          "id": "compass",
+          "kind": "compass",
+          "title": "罗盘",
+          "evolve": false,
+          "level": "Lv1 → Lv2"
+        },
+        {
+          "id": "lantern",
+          "kind": "lantern",
+          "title": "照明灯笼",
+          "evolve": false,
+          "level": "Lv1 → Lv2"
+        }
+      ]
+    },
+    {
+      "t": 132.18,
+      "level": 8,
+      "pending": 2,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "lantern",
+          "kind": "lantern",
+          "title": "照明灯笼",
+          "evolve": false,
+          "level": "Lv1 → Lv2"
+        },
+        {
+          "id": "compass",
+          "kind": "compass",
+          "title": "罗盘",
+          "evolve": false,
+          "level": "Lv2 → Lv3"
+        },
+        {
+          "id": "repair",
+          "kind": "repair",
+          "title": "船体修理",
+          "evolve": false,
+          "level": "消耗品"
+        }
+      ]
+    },
+    {
+      "t": 132.18,
+      "level": 8,
+      "pending": 1,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "ram",
+          "kind": "ram",
+          "title": "撞角",
+          "evolve": false,
+          "level": "Lv1 → Lv2"
+        },
+        {
+          "id": "repair",
+          "kind": "repair",
+          "title": "船体修理",
+          "evolve": false,
+          "level": "消耗品"
+        },
+        {
+          "id": "lantern",
+          "kind": "lantern",
+          "title": "照明灯笼",
+          "evolve": false,
+          "level": "Lv1 → Lv2"
+        }
+      ]
+    },
+    {
+      "t": 145.38,
+      "level": 9,
+      "pending": 2,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "ram",
+          "kind": "ram",
+          "title": "撞角",
+          "evolve": false,
+          "level": "Lv2 → Lv3"
+        },
+        {
+          "id": "repair",
+          "kind": "repair",
+          "title": "船体修理",
+          "evolve": false,
+          "level": "消耗品"
+        },
+        {
+          "id": "lantern",
+          "kind": "lantern",
+          "title": "照明灯笼",
+          "evolve": false,
+          "level": "Lv1 → Lv2"
+        }
+      ]
+    },
+    {
+      "t": 145.38,
+      "level": 9,
+      "pending": 1,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "repair",
+          "kind": "repair",
+          "title": "船体修理",
+          "evolve": false,
+          "level": "消耗品"
+        },
+        {
+          "id": "lantern",
+          "kind": "lantern",
+          "title": "照明灯笼",
+          "evolve": false,
+          "level": "Lv1 → Lv2"
+        }
+      ]
+    },
+    {
+      "t": 162.92,
+      "level": 10,
+      "pending": 2,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "lantern",
+          "kind": "lantern",
+          "title": "照明灯笼",
+          "evolve": false,
+          "level": "Lv1 → Lv2"
+        },
+        {
+          "id": "repair",
+          "kind": "repair",
+          "title": "船体修理",
+          "evolve": false,
+          "level": "消耗品"
+        }
+      ]
+    },
+    {
+      "t": 162.92,
+      "level": 10,
+      "pending": 1,
+      "opening": true,
+      "hint": null,
+      "choices": [
+        {
+          "id": "repair",
+          "kind": "repair",
+          "title": "船体修理",
+          "evolve": false,
+          "level": "消耗品"
+        },
+        {
+          "id": "lantern",
+          "kind": "lantern",
+          "title": "照明灯笼",
+          "evolve": false,
+          "level": "Lv2 → Lv3"
+        }
+      ]
+    }
+  ],
+  "banners": [
+    {
+      "t": 6.02,
+      "text": "拖左摇杆移动 · 船会侧舷自动开炮，转向把炮线扫过鱼群"
+    },
+    {
+      "t": 7.58,
+      "text": "宝箱 · 锁扣弹开，遗物浮出水面"
+    },
+    {
+      "t": 8.08,
+      "text": "组合提示 · 静滞网 可搭配 漩涡瓶"
+    },
+    {
+      "t": 8.28,
+      "text": "组合提示 · 海怪号角 可搭配 漩涡瓶"
+    },
+    {
+      "t": 18.02,
+      "text": "前 30 秒目标 · 先活下来：捡发光补给、凑满第一级，别追太深"
+    },
+    {
+      "t": 20.02,
+      "text": "珊瑚花园还在浅水环上｜靠近停住，珊瑚能帮你挡一阵"
+    },
+    {
+      "t": 23.02,
+      "text": "物资刷新 · 海面浮起新的补给"
+    },
+    {
+      "t": 34.02,
+      "text": "海面出现沉没祭坛 · 停留献祭 25% 船体 · 换永久强化 · 第一次事件 · 停进光圈，看完收益再决定要不要拿"
+    },
+    {
+      "t": 38.02,
+      "text": "海面躁动 · 援军入湾"
+    },
+    {
+      "t": 46.02,
+      "text": "物资刷新 · 海面浮起新的补给"
+    },
+    {
+      "t": 48.02,
+      "text": "威胁 · 河豚哨群｜鼓胀就横切拉开"
+    },
+    {
+      "t": 54.65,
+      "text": "船肋加固 · 舷炮就位"
+    },
+    {
+      "t": 55.02,
+      "text": "深海腐蚀 · 船体持续受损，注意补给"
+    },
+    {
+      "t": 60.02,
+      "text": "涨潮 · 外圈暗礁沉没"
+    },
+    {
+      "t": 60.02,
+      "text": "船体自修 · 水手抢修完成"
+    },
+    {
+      "t": 62.02,
+      "text": "礁盘里有东西在缓缓开合 · 活珊瑚醒了｜停船贴近 · 采它或留它"
+    },
+    {
+      "t": 69.02,
+      "text": "物资刷新 · 海面浮起新的补给"
+    },
+    {
+      "t": 78.02,
+      "text": "海面躁动 · 援军入湾"
+    },
+    {
+      "t": 84.02,
+      "text": "威胁 · 电鳗纵队｜被电麻会压转向，提前外切"
+    },
+    {
+      "t": 92.02,
+      "text": "物资刷新 · 海面浮起新的补给"
+    },
+    {
+      "t": 92.78,
+      "text": "沉没祭坛 · 祭坛回响 · 航速 +6%"
+    },
+    {
+      "t": 92.78,
+      "text": "幽灵帆 · 虚影脱离"
+    },
+    {
+      "t": 94.32,
+      "text": "迅捷精英 · 高速追击，吃减速与灯塔"
+    },
+    {
+      "t": 97.12,
+      "text": "精英击破 · 战利品落海"
+    },
+    {
+      "t": 99.68,
+      "text": "死里逃生 · 船体只剩一层，先拉满舵撤开"
+    },
+    {
+      "t": 100.02,
+      "text": "威胁 · 深海伏击｜贴身连爆，立刻横切脱离"
+    },
+    {
+      "t": 106.02,
+      "text": "海面出现漂流宝箱 · 靠近开箱 · 会引来伏击"
+    },
+    {
+      "t": 115.02,
+      "text": "物资刷新 · 海面浮起新的补给"
+    },
+    {
+      "t": 118.02,
+      "text": "海面躁动 · 援军入湾"
+    },
+    {
+      "t": 118.02,
+      "text": "威胁 · 鮟鱇诱猎队｜诱灯蓄力就冲出红圈"
+    },
+    {
+      "t": 120.02,
+      "text": "新漩涡浮现 · 别被卷进去"
+    },
+    {
+      "t": 120.02,
+      "text": "船体自修 · 水手抢修完成"
+    },
+    {
+      "t": 124.02,
+      "text": "深海涌流逼近 · 补血或拉开"
+    },
+    {
+      "t": 126.02,
+      "text": "深海涌流 · 船体震荡"
+    },
+    {
+      "t": 126.02,
+      "text": "珊瑚合上了口 · 你什么也没取走"
+    },
+    {
+      "t": 130.02,
+      "text": "风暴前锋 · 浪涌上升，海面变险"
+    },
+    {
+      "t": 130.15,
+      "text": "分裂精英 · 死亡分裂，优先范围清场"
+    },
+    {
+      "t": 131.92,
+      "text": "硬壳精英 · 免疫击退，用鲸骨巨弩穿甲"
+    },
+    {
+      "t": 133.88,
+      "text": "精英击破 · 战利品落海"
+    },
+    {
+      "t": 136.02,
+      "text": "威胁 · 电鳗伏击｜被电麻会压转向，先向外切"
+    },
+    {
+      "t": 136.68,
+      "text": "精英击破 · 战利品落海"
+    },
+    {
+      "t": 138.02,
+      "text": "物资刷新 · 海面浮起新的补给"
+    },
+    {
+      "t": 141.35,
+      "text": "精英击破 · 战利品落海"
+    },
+    {
+      "t": 141.35,
+      "text": "精英鱼掉落 · 海怪号角"
+    },
+    {
+      "t": 145.38,
+      "text": "帆索张满 · 舵轮就位"
+    },
+    {
+      "t": 148.02,
+      "text": "威胁 · 精英护卫｜硬壳用船首弩，迅捷用减速"
+    },
+    {
+      "t": 148.32,
+      "text": "精英击破 · 战利品落海"
+    },
+    {
+      "t": 149.42,
+      "text": "精英击破 · 战利品落海"
+    },
+    {
+      "t": 152.65,
+      "text": "精英击破 · 战利品落海"
+    },
+    {
+      "t": 157.35,
+      "text": "精英击破 · 战利品落海"
+    },
+    {
+      "t": 157.52,
+      "text": "水下传来闷响 · 珊瑚礁母正在上涌 · 打不过就绕圈跑，撑到 3:00 撤离"
+    },
+    {
+      "t": 158.02,
+      "text": "海面躁动 · 援军入湾"
+    },
+    {
+      "t": 160.02,
+      "text": "风暴来袭 · 向安全海域靠拢"
+    },
+    {
+      "t": 165.52,
+      "text": "珊瑚礁母现身 · 珊瑚礁柱升起封路 · 扇形礁刺"
+    },
+    {
+      "t": 166.24,
+      "text": "精英击破 · 战利品落海"
+    },
+    {
+      "t": 166.58,
+      "text": "精英击破 · 战利品落海"
+    },
+    {
+      "t": 166.58,
+      "text": "精英鱼掉落 · 海怪号角"
+    },
+    {
+      "t": 168.11,
+      "text": "礁壳松开一道缝 · 核心就在缝里"
+    },
+    {
+      "t": 171.31,
+      "text": "礁壳松开一道缝 · 核心就在缝里"
+    },
+    {
+      "t": 174.51,
+      "text": "礁壳松开一道缝 · 核心就在缝里"
+    },
+    {
+      "t": 175.94,
+      "text": "精英击破 · 战利品落海"
+    },
+    {
+      "t": 175.94,
+      "text": "精英鱼掉落 · 超载火药"
+    },
+    {
+      "t": 176.38,
+      "text": "珊瑚重新合拢 · 它把缺口留给下一艘船"
+    },
+    {
+      "t": 179.98,
+      "text": "精英击破 · 战利品落海"
+    },
+    {
+      "t": 179.98,
+      "text": "精英鱼掉落 · 静滞网"
+    }
+  ],
+  "clicks": [
+    {
+      "t": 6.02,
+      "level": 2,
+      "pending_before": 2,
+      "picked": {
+        "id": "broadside",
+        "title": "舷侧火炮",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "mine",
+          "title": "获得 水雷",
+          "evolve": false
+        },
+        {
+          "id": "lightning",
+          "title": "获得 引雷桅杆",
+          "evolve": false
+        },
+        {
+          "id": "broadside",
+          "title": "舷侧火炮",
+          "evolve": false
+        }
+      ],
+      "after_lp": true,
+      "after_pending": 1,
+      "evo": null
+    },
+    {
+      "t": 6.02,
+      "level": 2,
+      "pending_before": 1,
+      "picked": {
+        "id": "broadside",
+        "title": "舷侧火炮",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "broadside",
+          "title": "舷侧火炮",
+          "evolve": false
+        },
+        {
+          "id": "mine",
+          "title": "获得 水雷",
+          "evolve": false
+        },
+        {
+          "id": "lightning",
+          "title": "获得 引雷桅杆",
+          "evolve": false
+        }
+      ],
+      "after_lp": false,
+      "after_pending": 0,
+      "evo": null
+    },
+    {
+      "t": 26.92,
+      "level": 3,
+      "pending_before": 2,
+      "picked": {
+        "id": "broadside",
+        "title": "舷侧火炮",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "broadside",
+          "title": "舷侧火炮",
+          "evolve": false
+        },
+        {
+          "id": "charge",
+          "title": "获得 突进冲角",
+          "evolve": false
+        },
+        {
+          "id": "lantern",
+          "title": "获得 照明灯笼",
+          "evolve": false
+        }
+      ],
+      "after_lp": true,
+      "after_pending": 1,
+      "evo": null
+    },
+    {
+      "t": 26.92,
+      "level": 3,
+      "pending_before": 1,
+      "picked": {
+        "id": "broadside",
+        "title": "舷侧火炮",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "whirlpool",
+          "title": "获得 唤潮螺",
+          "evolve": false
+        },
+        {
+          "id": "broadside",
+          "title": "舷侧火炮",
+          "evolve": false
+        },
+        {
+          "id": "dolphin",
+          "title": "获得 海豚伙伴",
+          "evolve": false
+        }
+      ],
+      "after_lp": false,
+      "after_pending": 0,
+      "evo": null
+    },
+    {
+      "t": 54.65,
+      "level": 4,
+      "pending_before": 2,
+      "picked": {
+        "id": "sail",
+        "title": "风帆",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "sail",
+          "title": "风帆",
+          "evolve": false
+        },
+        {
+          "id": "charge",
+          "title": "获得 突进冲角",
+          "evolve": false
+        },
+        {
+          "id": "whirlpool",
+          "title": "获得 唤潮螺",
+          "evolve": false
+        }
+      ],
+      "after_lp": true,
+      "after_pending": 1,
+      "evo": null
+    },
+    {
+      "t": 54.65,
+      "level": 4,
+      "pending_before": 1,
+      "picked": {
+        "id": "sail",
+        "title": "风帆",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "sail",
+          "title": "风帆",
+          "evolve": false
+        },
+        {
+          "id": "lightning",
+          "title": "获得 引雷桅杆",
+          "evolve": false
+        },
+        {
+          "id": "lantern",
+          "title": "获得 照明灯笼",
+          "evolve": false
+        }
+      ],
+      "after_lp": false,
+      "after_pending": 0,
+      "evo": null
+    },
+    {
+      "t": 75.95,
+      "level": 5,
+      "pending_before": 2,
+      "picked": {
+        "id": "sail",
+        "title": "风帆",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "sail",
+          "title": "风帆",
+          "evolve": false
+        },
+        {
+          "id": "ram",
+          "title": "撞角",
+          "evolve": false
+        },
+        {
+          "id": "lantern",
+          "title": "获得 照明灯笼",
+          "evolve": false
+        }
+      ],
+      "after_lp": true,
+      "after_pending": 1,
+      "evo": null
+    },
+    {
+      "t": 75.95,
+      "level": 5,
+      "pending_before": 1,
+      "picked": {
+        "id": "lantern",
+        "title": "获得 照明灯笼",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "lantern",
+          "title": "获得 照明灯笼",
+          "evolve": false
+        },
+        {
+          "id": "net",
+          "title": "渔网",
+          "evolve": false
+        },
+        {
+          "id": "ram",
+          "title": "撞角",
+          "evolve": false
+        }
+      ],
+      "after_lp": false,
+      "after_pending": 0,
+      "evo": null
+    },
+    {
+      "t": 94.72,
+      "level": 6,
+      "pending_before": 2,
+      "picked": {
+        "id": "evolve",
+        "title": "进化 · 连环炮阵",
+        "evolve": true
+      },
+      "choices": [
+        {
+          "id": "evolve",
+          "title": "进化 · 连环炮阵",
+          "evolve": true
+        },
+        {
+          "id": "lantern",
+          "title": "照明灯笼",
+          "evolve": false
+        },
+        {
+          "id": "net",
+          "title": "渔网",
+          "evolve": false
+        }
+      ],
+      "after_lp": true,
+      "after_pending": 1,
+      "evo": 94.71679999999719
+    },
+    {
+      "t": 94.72,
+      "level": 6,
+      "pending_before": 1,
+      "picked": {
+        "id": "ram",
+        "title": "撞角",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "ram",
+          "title": "撞角",
+          "evolve": false
+        },
+        {
+          "id": "lantern",
+          "title": "照明灯笼",
+          "evolve": false
+        },
+        {
+          "id": "net",
+          "title": "渔网",
+          "evolve": false
+        }
+      ],
+      "after_lp": false,
+      "after_pending": 0,
+      "evo": 94.71679999999719
+    },
+    {
+      "t": 110.88,
+      "level": 7,
+      "pending_before": 2,
+      "picked": {
+        "id": "compass",
+        "title": "罗盘",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "compass",
+          "title": "罗盘",
+          "evolve": false
+        },
+        {
+          "id": "net",
+          "title": "渔网",
+          "evolve": false
+        },
+        {
+          "id": "ram",
+          "title": "撞角",
+          "evolve": false
+        }
+      ],
+      "after_lp": true,
+      "after_pending": 1,
+      "evo": 94.71679999999719
+    },
+    {
+      "t": 110.88,
+      "level": 7,
+      "pending_before": 1,
+      "picked": {
+        "id": "compass",
+        "title": "罗盘",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "repair",
+          "title": "船体修理",
+          "evolve": false
+        },
+        {
+          "id": "compass",
+          "title": "罗盘",
+          "evolve": false
+        },
+        {
+          "id": "lantern",
+          "title": "照明灯笼",
+          "evolve": false
+        }
+      ],
+      "after_lp": false,
+      "after_pending": 0,
+      "evo": 94.71679999999719
+    },
+    {
+      "t": 132.18,
+      "level": 8,
+      "pending_before": 2,
+      "picked": {
+        "id": "compass",
+        "title": "罗盘",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "lantern",
+          "title": "照明灯笼",
+          "evolve": false
+        },
+        {
+          "id": "compass",
+          "title": "罗盘",
+          "evolve": false
+        },
+        {
+          "id": "repair",
+          "title": "船体修理",
+          "evolve": false
+        }
+      ],
+      "after_lp": true,
+      "after_pending": 1,
+      "evo": 94.71679999999719
+    },
+    {
+      "t": 132.18,
+      "level": 8,
+      "pending_before": 1,
+      "picked": {
+        "id": "ram",
+        "title": "撞角",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "ram",
+          "title": "撞角",
+          "evolve": false
+        },
+        {
+          "id": "repair",
+          "title": "船体修理",
+          "evolve": false
+        },
+        {
+          "id": "lantern",
+          "title": "照明灯笼",
+          "evolve": false
+        }
+      ],
+      "after_lp": false,
+      "after_pending": 0,
+      "evo": 94.71679999999719
+    },
+    {
+      "t": 145.38,
+      "level": 9,
+      "pending_before": 2,
+      "picked": {
+        "id": "ram",
+        "title": "撞角",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "ram",
+          "title": "撞角",
+          "evolve": false
+        },
+        {
+          "id": "repair",
+          "title": "船体修理",
+          "evolve": false
+        },
+        {
+          "id": "lantern",
+          "title": "照明灯笼",
+          "evolve": false
+        }
+      ],
+      "after_lp": true,
+      "after_pending": 1,
+      "evo": 94.71679999999719
+    },
+    {
+      "t": 145.38,
+      "level": 9,
+      "pending_before": 1,
+      "picked": {
+        "id": "repair",
+        "title": "船体修理",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "repair",
+          "title": "船体修理",
+          "evolve": false
+        },
+        {
+          "id": "lantern",
+          "title": "照明灯笼",
+          "evolve": false
+        }
+      ],
+      "after_lp": false,
+      "after_pending": 0,
+      "evo": 94.71679999999719
+    },
+    {
+      "t": 162.92,
+      "level": 10,
+      "pending_before": 2,
+      "picked": {
+        "id": "lantern",
+        "title": "照明灯笼",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "lantern",
+          "title": "照明灯笼",
+          "evolve": false
+        },
+        {
+          "id": "repair",
+          "title": "船体修理",
+          "evolve": false
+        }
+      ],
+      "after_lp": true,
+      "after_pending": 1,
+      "evo": 94.71679999999719
+    },
+    {
+      "t": 162.92,
+      "level": 10,
+      "pending_before": 1,
+      "picked": {
+        "id": "repair",
+        "title": "船体修理",
+        "evolve": false
+      },
+      "choices": [
+        {
+          "id": "repair",
+          "title": "船体修理",
+          "evolve": false
+        },
+        {
+          "id": "lantern",
+          "title": "照明灯笼",
+          "evolve": false
+        }
+      ],
+      "after_lp": false,
+      "after_pending": 0,
+      "evo": 94.71679999999719
+    }
+  ],
+  "errs": [],
+  "kind": "internal_walkthrough_not_human_data",
+  "label": "内部走查，非真人数据，不计入 R1/G1",
+  "environment": {
+    "base_commit": "28244a074c7b9d66eeaa8784973392cf43709bac",
+    "browser": "Google Chrome 157.0.8103.38 headless SwiftShader",
+    "viewport": "390x844 @ dpr2",
+    "url": "http://127.0.0.1:8125/preview.html?seed=scan0&tlm=off",
+    "input": "real mouse pointer on UI; 30Hz Game.update stepping for full run"
+  },
+  "start_flow_wall_clock_clean_run": {
+    "seed": 20261217,
+    "reload_to_worldReady_s": 2.32,
+    "start_click_to_world_scene_s": 0.06,
+    "launch_to_scene_game_s": 2.64,
+    "launch_to_playable_s": 4.33,
+    "note": "clean run without intermediate screenshots; screenshot overhead excluded"
+  },
+  "death_run": {
+    "seed": "scan0",
+    "outcome": "sunk",
+    "time_s": 100.32,
+    "level": 5,
+    "cause": "被鲨鱼撕咬",
+    "causeKey": "shark",
+    "win": false,
+    "panels": 8,
+    "errs": []
+  },
+  "pass1_to_pass2_template_fixes": [
+    "10 秒可玩拆为 A 首屏→可操作 / B 点起锚→可操作",
+    "剧情卡单独计时/读卡/点空/理解项",
+    "首升级拆 6s 开局补给与首次自然 XP 升级，并记录同级第二面板",
+    "第一次选择与第一次升级选择分离",
+    "结算先分撤离/沉船/退出，仅沉船填死因，禁用内部 causeKey 当屏幕死因",
+    "进化不依赖单张截图，记录是否看到进化卡/演出/音效与能否描述变化",
+    "构建 commit/分支/输入方式前置到表头",
+    "拒绝/退出/no-show/内部 INT-* 独立登记与计数",
+    "原话与推断分列，增加矛盾表与失败原话表",
+    "录入完整性自检清单"
+  ]
+}

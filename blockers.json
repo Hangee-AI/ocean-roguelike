@@ -1,0 +1,709 @@
+{
+  "schema": "p18-d5-blockers-v1",
+  "generated_at": "2026-12-17",
+  "repo": "https://github.com/Hangee-AI/ocean-roguelike",
+  "base_commit": "28244a074c7b9d66eeaa8784973392cf43709bac",
+  "branch": "deliver/P18-D5",
+  "scope": "P18-D5 真人试玩、真机与发布阻塞（只读/只写文档；不代替真人/真机结论）",
+  "source_of_truth": "BLOCKERS.md",
+  "status_legend": {
+    "BLOCKED": "当前环境/外部资源/配置不足，无法执行或验收",
+    "PARTIAL": "有部分本地证据，但完整验收被阻塞",
+    "OPEN": "工程内待修（非外部资源阻塞）",
+    "NEEDS_DECISION": "需产品/负责人拍板后才能确定路径"
+  },
+  "summary": {
+    "total": 20,
+    "by_status": {
+      "BLOCKED": 17,
+      "NEEDS_DECISION": 2,
+      "OPEN": 1
+    },
+    "by_severity": {
+      "P0": 9,
+      "P1": 10,
+      "P2": 1
+    },
+    "human_samples": {
+      "R1": {
+        "required_min": 3,
+        "target": 5,
+        "current_valid": 0,
+        "recommended_recruit": 5,
+        "max_recruit_with_backup": 7,
+        "runs_per_player": 1,
+        "status": "BLOCKED"
+      },
+      "G1": {
+        "required_min": 5,
+        "target": 5,
+        "current_valid": 0,
+        "recommended_recruit": 7,
+        "max_recruit_with_backup": 8,
+        "runs_per_player_min": 2,
+        "must_not_have_participated_in": ["R1"],
+        "status": "BLOCKED"
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "APPID-REAL",
+      "title": "真实 AppID 与可运行验证环境",
+      "category": "release",
+      "release_gate": "R2",
+      "status": "BLOCKED",
+      "severity": "P0",
+      "owner": "运营主体（注册/认证/提供 AppID）+ 发布负责人（配置/打包验证）",
+      "owners": ["运营主体", "发布负责人", "测试"],
+      "source": [
+        "project.config.json:1",
+        "README.md:31",
+        "RELEASE-GAP.md P0-1",
+        "docs/release/资质与备案清单.md D2",
+        "本地实跑：build-gate --skip-sim PASS；无 douyinide / 占位 appid"
+      ],
+      "current_state": "project.config.json 的 appid 仍为占位 tt0000000000000000；平台账号无可用 AppID（RELEASE-GAP 2026-12-11 记录 get-user-appids 返回空），模拟器/真机预览/真实打包/上传均不可用。",
+      "progress": "0/1 AppID；占位配置仍在",
+      "impact": "模拟器重编译与 console 扫描、真实打包/预览码、真机冒烟、真机真人测试、商店提审全部无法验收。",
+      "unlock_condition": "完成主体注册/认证并创建小游戏取得真实 AppID；由有配置写入权限的 owner 替换 project.config.json；在装有抖音开发者工具的环境跑 node tools/build-gate.mjs --pack 退出码 0 并产出预览码；真机扫码冷启动进主菜单并完成一局。",
+      "verification": [
+        "模拟器 console 无 appid 不存在",
+        "build-gate --pack 退出码 0 且产出预览码",
+        "真机冷启动进入主菜单并完成一局无报错"
+      ],
+      "needed": {
+        "people": 0,
+        "assets": ["真实 AppID", "装有抖音开发者工具的机器", "真机一台"],
+        "method": "开放平台主体认证后创建小游戏；配置 owner 替换 AppID 并复跑打包/真机"
+      },
+      "blocked_by": ["主体认证", "真实 AppID", "抖音开发者工具环境"],
+      "evidence": ["BLOCKERS.md §1.1", "project.config.json:1"],
+      "next_action": "运营主体按 docs/release/资质与备案清单.md 先完成 D1/D2，并把 AppID 交给发布负责人。"
+    },
+    {
+      "id": "DEVICE-ANDROID",
+      "title": "Android 中端/低端真机矩阵",
+      "category": "device",
+      "release_gate": "R2",
+      "status": "BLOCKED",
+      "severity": "P0",
+      "owner": "测试/设备 owner + 性能 owner",
+      "owners": ["测试/设备 owner", "性能 owner", "客户端"],
+      "source": [
+        "RELEASE-GAP.md P1-5",
+        "docs/制作手册.md 附录 E.1/E.2",
+        "P18-D2/REPORT.md §7（648 为 headless 玩法层，录制/真机验收另行完成）",
+        "D5 卡面：Android 中端/低端"
+      ],
+      "current_state": "0 台 Android 真机；当前只有 headless Chrome/SwiftShader 与 Linux 环境，不能代表真机触控、帧率、发热、内存。",
+      "progress": "0/2 台（中端 1 + 低端 1）",
+      "impact": "无法验证真机触控、冷启动、5 分钟稳定性、低端自动降级、前后台、安全区；任何“真机已验证”结论不成立。",
+      "unlock_condition": "提供 Android 中端 1 台 + 低端 1 台（记录型号/系统/网络）+ 可运行构建；每台跑 制作手册 E.2 单机冒烟 10 项 与 5 分钟性能，记录平均/最低 FPS、峰值内存、冷启动、发热；中端 ≥55fps、低端自动降级且不崩。",
+      "verification": [
+        "E.2 冒烟 10/10 每台通过",
+        "中端平均/最低 FPS 记录且 ≥55fps",
+        "低端强制 low 档不崩且自动降级生效",
+        "前后台 30s 恢复不花屏/不丢进度"
+      ],
+      "needed": {
+        "people": 1,
+        "assets": ["Android 中端真机 1 台", "Android 低端真机 1 台", "可运行构建（真实 AppID 或本地预览包）"],
+        "method": "测试 owner 按制作手册 E.1/E.2 执行并留截图/录屏/性能记录"
+      },
+      "blocked_by": ["APPID-REAL（真机预览/构建）", "真机设备"],
+      "evidence": ["BLOCKERS.md §1.2", "docs/制作手册.md 附录 E.2"],
+      "next_action": "设备 owner 确认机型与系统；AppID 解锁后按 E.2 执行。"
+    },
+    {
+      "id": "DEVICE-DESKTOP",
+      "title": "Win10/11 × Chrome/Edge/Firefox 浏览器矩阵",
+      "category": "device",
+      "release_gate": "R2",
+      "status": "BLOCKED",
+      "severity": "P1",
+      "owner": "测试/前端兼容 owner",
+      "owners": ["测试", "前端兼容 owner"],
+      "source": [
+        "D5 卡面：Win10/11×Chrome/Edge/Firefox",
+        "P18-D2/REPORT.md §2 运行环境（Linux/Chrome 157 headless）",
+        "README.md（浏览器回归列 Edge）"
+      ],
+      "current_state": "无 Windows 机器与 Edge/Firefox 实测证据；现有仅 Linux headless Chrome 157（D2）与本地 Chrome 157 内部走查（D5）。",
+      "progress": "0/6 格（Win10+Win11 × Chrome/Edge/Firefox；最低覆盖 2 OS × 3 浏览器）",
+      "impact": "浏览器兼容性、键鼠操作、窗口尺寸/预览行为未验证；不能在报告写“桌面浏览器已验证”。",
+      "unlock_condition": "提供 Win10 与 Win11 环境（实体机/虚拟机）+ Chrome/Edge/Firefox 稳定版；每格验证 preview/发布包加载无报错、主菜单→海图/剧情卡→可玩、整局/结算、键鼠操作、1280×720/390×844/320×568 不遮挡；记录浏览器版本、截图/录屏、console 错误。",
+      "verification": [
+        "6 格全部记录版本与结果",
+        "console/pageerror 为 0",
+        "关键流程与三视口布局不遮挡"
+      ],
+      "needed": {
+        "people": 1,
+        "assets": ["Win10 环境", "Win11 环境", "Chrome/Edge/Firefox"],
+        "method": "逐格执行同一脚本/手测清单，留版本与截图"
+      },
+      "blocked_by": ["Windows 环境与浏览器实例"],
+      "evidence": ["BLOCKERS.md §1.3"],
+      "next_action": "测试 owner 建 6 格矩阵；可先用本地静态 server + preview.html 执行，真机/IDE 解锁后补发布包。"
+    },
+    {
+      "id": "HUMAN-R1",
+      "title": "R1 首触基线：3–5 名首次接触新玩家",
+      "category": "human",
+      "release_gate": "R1-G1",
+      "status": "BLOCKED",
+      "severity": "P0",
+      "owner": "D5/测试负责人 + 用户/招募联系人",
+      "owners": ["D5/测试负责人", "招募联系人", "用户/运营主体"],
+      "source": [
+        "D5 卡面：R1 基线轮 3–5 名首次接触新玩家",
+        "docs/handoff/P18-D5/05-R1与G1排期表.md",
+        "docs/handoff/P18-D5/01-招募文案.md",
+        "docs/handoff/P18-D5/04-单场观察表.md"
+      ],
+      "current_state": "0 名有效外部新玩家（最低要求 3，目标 5）。本环境无外部真人资源；未用内部/AI 冒充。",
+      "progress": "0/3（最低）；0/5（目标）",
+      "impact": "真人基线缺失：10 秒内进入可玩、30 秒复述目标、第一次选择、首升级、首次进化、死因理解、再玩意愿、卡面/反馈障碍无真人结论；A2/B3/B6/C3 返修闭环无输入。",
+      "unlock_condition": "按 01-招募文案.md 招募 5–7 名（有效至少 3、目标 5）18+ 外部首触玩家（非项目成员/外包/家属、未玩过/看过）；签 02-知情同意.md；每人 1 局约 30–35 分钟；按 03 编号、04 记录、录屏归档。",
+      "verification": [
+        "有效样本 ≥3（目标 5）",
+        "每份观察表完整性自检通过且无直接标识",
+        "录屏/回放可核对时间与原话",
+        "排期表记录拒绝/no-show/退出"
+      ],
+      "needed": {
+        "people": 5,
+        "minimum_valid": 3,
+        "recruit_buffer": 2,
+        "runs_per_player": 1,
+        "session_minutes": 35,
+        "method": "转发 docs/handoff/P18-D5/01-招募文案.md，按 05 排期，观察员按 04 记录；内部人员标 INT-* 不计入"
+      },
+      "blocked_by": ["外部真人受试者", "招募与答谢资源", "R1 冻结构建拍板"],
+      "evidence": ["BLOCKERS.md §1.4", "docs/handoff/P18-D5/05-R1与G1排期表.md"],
+      "next_action": "用户确认 R1 构建（是否先合入 A1/E4 等分支）、招募人与答谢；按 01 发招募、填 05 排期。"
+    },
+    {
+      "id": "HUMAN-G1",
+      "title": "G1 复测：≥5 名全新玩家，每人至少 2 局",
+      "category": "human",
+      "release_gate": "R1-G1",
+      "status": "BLOCKED",
+      "severity": "P0",
+      "owner": "D5/测试负责人 + 用户/招募联系人",
+      "owners": ["D5/测试负责人", "招募联系人", "用户/运营主体"],
+      "source": [
+        "D5 卡面：G1 复测至少 5 名未参与过的新玩家（每人至少 2 局）",
+        "docs/handoff/P18-D5/05-R1与G1排期表.md",
+        "docs/handoff/P18-D5/06-真人结论回填与A2-B3-B6-C3闭环.md"
+      ],
+      "current_state": "0/5 名有效全新玩家；G1 参与者不得参加 R1、不得看过/玩过游戏，且必须同一场完成 2 局。",
+      "progress": "0/5（每人 0/2 局）",
+      "impact": "无法验证 R1 返修是否生效，也无法关闭 P0/P1 真人项与 A2/B3/B6/C3 闭环。",
+      "unlock_condition": "R1 完成并在返修后冻结 G1 构建；按 01 招募 7–8 名全新玩家（非 R1、非内部、18+、首触）；每人同一场完成 2 局约 45 分钟；按 04 填写两局列、03 编号、06 回填并判定 PASS/FAIL。",
+      "verification": [
+        "有效完成 ≥5 名，每人 2 局全部完成",
+        "与 R1 编号无重复、无人参加 R1",
+        "每份观察表两局数据齐全",
+        "R1 的 P0/P1 均有 PASS/FAIL 结论"
+      ],
+      "needed": {
+        "people": 5,
+        "recruit_buffer": 3,
+        "runs_per_player_min": 2,
+        "session_minutes": 45,
+        "must_not_have_participated_in": ["R1"],
+        "method": "按 05 排期表执行；可复用同场附加 A1/E1/E3/E4 真人问题（需构建包含对应分支）"
+      },
+      "blocked_by": ["R1 完成与返修", "外部全新真人受试者", "G1 冻结构建拍板"],
+      "evidence": ["BLOCKERS.md §1.5", "docs/handoff/P18-D5/05-R1与G1排期表.md"],
+      "next_action": "R1 结束后冻结 G1 构建并预约全新玩家；未到位保持 BLOCKED。"
+    },
+    {
+      "id": "PACK-REAL",
+      "title": "包体实测与真实打包",
+      "category": "package",
+      "release_gate": "R2",
+      "status": "BLOCKED",
+      "severity": "P0",
+      "owner": "发布/打包 owner（D3）+ 测试",
+      "owners": ["发布/打包 owner（D3）", "测试"],
+      "source": [
+        "本地实跑：npm run check:pack",
+        "RELEASE-GAP.md P1-6",
+        "docs/release/资质与备案清单.md",
+        "P18-A1/REPORT_P18-A1.md §10.3",
+        "P18-B3/REPORT_P18-B3.md §8.2",
+        "P18-E4/REPORT_P18-E4.md §5",
+        "P18-D2/REPORT.md §6.5"
+      ],
+      "current_state": "check:pack 返回 FAIL：发布包混入非运行时文件 .gitignore；256 文件 / 3.16 MB（上限 4.00 MB；.js 2.06MB/99、.png 0.87MB/148、.jpg 0.23MB/3、.json 0.00MB/3、none 0.00MB/2）。真实 build-gate --pack 因占位 AppID 未跑；平台实际包体/下载未测。",
+      "progress": "PARTIAL：有 check:pack 数字但 FAIL；无真实打包/平台包体",
+      "impact": "包体门禁未 PASS、真实上传/下载/首包体积未知；提审前无法确认包体合规与低端机下载体验。",
+      "unlock_condition": "打包 owner 修忽略规则/package-check 白名单使 .gitignore 不混入且 check:pack PASS；真实 AppID 就位后 build-gate --pack 退出码 0；记录真实包文件数/体积/预览码大小；真机记录下载与启动耗时。",
+      "verification": [
+        "npm run check:pack PASS 且无 .gitignore",
+        "build-gate --pack 退出码 0 + 预览码",
+        "记录真实包体文件数/体积与真机下载/启动耗时"
+      ],
+      "needed": {
+        "people": 0,
+        "assets": ["真实 AppID", "可写 project.config.json 的 owner"],
+        "method": "D3/发布 owner 修忽略规则；D5 只记录不修改配置"
+      },
+      "blocked_by": ["APPID-REAL", "project.config.json 忽略规则修复（D3）"],
+      "evidence": ["BLOCKERS.md §1.6", "本地 check:pack 输出"],
+      "next_action": "把本地输出交 D3/打包 owner；AppID 到位后复跑 check:pack 与 --pack。"
+    },
+    {
+      "id": "STORE-QUALIFICATION",
+      "title": "资质与备案：主体/软著/版号/小游戏备案/类目/实名防沉迷",
+      "category": "compliance",
+      "release_gate": "R2",
+      "status": "BLOCKED",
+      "severity": "P0",
+      "owner": "运营主体/法务 + 发布负责人",
+      "owners": ["运营主体", "法务", "发布负责人"],
+      "source": [
+        "docs/release/资质与备案清单.md D1–D15 / G1–G10",
+        "RELEASE-GAP.md P0-3"
+      ],
+      "current_state": "工程内无软著/版号/小游戏备案/ICP 等记录，是否已外部办理需运营主体确认；主体认证、类目（捕鱼/海战可能触发更严审核与版号要求）、实名认证/防沉迷未确认。",
+      "progress": "0（外部办理，工程内无记录）",
+      "impact": "后台必填资质不全将被驳回，不能提审上架；类目/版号未确认可能导致广告/变现路径不可行。",
+      "unlock_condition": "按开放平台当期要求完成：主体认证；软著；按类目/变现确认版号；小游戏备案；若上线联机则 ICP/域名实名/证书/公安备案；后台确认类目、实名/防沉迷、适龄；准备内容自审/承诺函/图标截图简介且名称一致。",
+      "verification": [
+        "开放平台后台必填资质全部齐全",
+        "类目确认书面记录",
+        "软著/版号/备案号与实际主体/游戏名一致",
+        "实名/防沉迷后台已开启"
+      ],
+      "needed": {
+        "people": 1,
+        "assets": ["营业执照/身份信息", "软著/版号/备案材料", "平台后台账号"],
+        "method": "运营主体按 docs/release/资质与备案清单.md §三/§四办理，研发配合提供材料"
+      },
+      "blocked_by": ["主体认证", "外部机构审批周期", "类目/版号口径确认"],
+      "evidence": ["BLOCKERS.md §1.7", "docs/release/资质与备案清单.md"],
+      "next_action": "运营主体先确认“是否首发带广告/联机”与类目，再并行启动软著与备案。"
+    },
+    {
+      "id": "STORE-PRIVACY",
+      "title": "隐私政策/用户协议与数据口径",
+      "category": "compliance",
+      "release_gate": "R2",
+      "status": "BLOCKED",
+      "severity": "P0",
+      "owner": "合规/运营主体 + 客户端",
+      "owners": ["合规/运营主体", "客户端"],
+      "source": [
+        "js/legal.js:16-21（主体占位符）及全文",
+        "js/menu.js:186-192/1057/1119/1228-1237",
+        "js/config.js:808-826",
+        "docs/release/隐私政策.md",
+        "docs/release/用户协议.md",
+        "docs/release/资质与备案清单.md D7/D8/R6"
+      ],
+      "current_state": "PARTIAL：游戏内「设置→关于→隐私政策/用户协议」已内置（js/legal.js，文本进包），版本 0.5.0 与 package/config 对齐；但正文仍保留【运营主体全称】等占位；平台隐私保护指引/协议未配置；当前埋点 endpoint='' 不上传、广告 unitId='' 未启用、生产联机未注入，政策口径需在启用任何一项前同步更新。",
+      "progress": "PARTIAL：入口与内置文本已有；主体信息/后台配置未完成",
+      "impact": "主体占位或政策与实际能力不一致会被以隐私/资质驳回；启用广告/联机/埋点若未改政策将造成口径漂移。",
+      "unlock_condition": "替换 js/legal.js 与 docs/release 全部【】占位并与认证主体一致；确认埋点/广告/联机保持关闭或同步改政策；开放平台提交隐私保护指引/用户协议/适龄/权限；真机或模拟器打开两份文档截图留证；版本号与提审一致。",
+      "verification": [
+        "全局检索 js/legal.js 无【】占位",
+        "游戏内设置→关于可打开两份文档（断网也可）",
+        "平台后台隐私指引/协议已提交",
+        "隐私口径与 config 能力一致（endpoint/unitId/net 状态）"
+      ],
+      "needed": {
+        "people": 0,
+        "assets": ["主体信息", "联系方式", "平台后台权限"],
+        "method": "运营主体提供主体信息；客户端同步 js/legal.js 与 docs；合规复核后提交"
+      },
+      "blocked_by": ["主体认证信息", "平台后台配置", "是否启用广告/联机/埋点的拍板"],
+      "evidence": ["BLOCKERS.md §1.8", "js/legal.js", "js/menu.js"],
+      "next_action": "运营主体填写主体信息；客户端确认 legal.js 与最新政策同步（含 A1 后“双选”措辞）。"
+    },
+    {
+      "id": "STORE-AGE-PERMISSIONS",
+      "title": "适龄 12+ / 健康忠告 / 权限与未成年保护",
+      "category": "compliance",
+      "release_gate": "R2",
+      "status": "BLOCKED",
+      "severity": "P0",
+      "owner": "客户端/美术 + 运营主体 + 合规复核",
+      "owners": ["客户端", "美术", "运营主体", "合规复核"],
+      "source": [
+        "js/boot.js:6-8/190-216",
+        "project.config.json packOptions.ignore 含 js/boot.js",
+        "game.js:4-16（未 import Boot）",
+        "docs/release/适龄提示.md",
+        "docs/release/资质与备案清单.md D9/D10/R3/R4"
+      ],
+      "current_state": "js/boot.js 有「适龄级别 12+」与完整 8 句健康忠告（自绘徽章），但 game.js 未引入 Boot 且 boot.js 被 packOptions.ignore 排除 → 当前运行时启动页不展示；官方 12+ 标识/平台适龄配置/实名防沉迷未确认；无敏感权限调用（无 login/定位/相机/麦克风/通讯录/相册/剪贴板/支付），分享/录屏为用户主动触发。",
+      "progress": "BLOCKED：运行时不可见 + 非官方标识 + 后台未配置",
+      "impact": "适龄提示/健康忠告未上屏与未用官方标识属提审硬项；文档仍写“仅两句/自拟”，与实际代码漂移。",
+      "unlock_condition": "接入实际启动路径或平台启动页展示官方 12+ 标识（不改色/不变形）与完整 8 句健康忠告；后台配置适龄 12+、实名/防沉迷、隐私权限声明；真机截图留证；同步修正 docs/release/适龄提示.md 与资质清单的过期描述。",
+      "verification": [
+        "真机/模拟器启动页可见官方 12+ 标识与 8 句忠告截图",
+        "后台适龄/实名防沉迷/隐私权限已配置",
+        "全工程检索无自绘徽章替代官方标识"
+      ],
+      "needed": {
+        "people": 0,
+        "assets": ["平台官方 12+ 标识资源", "平台后台权限"],
+        "method": "客户端/美术接入官方资源；运营主体后台配置"
+      },
+      "blocked_by": ["官方标识资源", "后台配置", "js/** 代码修复（不在 D5 写入边界）"],
+      "evidence": ["BLOCKERS.md §1.9", "js/boot.js", "project.config.json", "game.js"],
+      "next_action": "交客户端 owner 决定接入 Boot 或平台启动页；更新过期文档。"
+    },
+    {
+      "id": "ADS-DEFER",
+      "title": "广告变现：首发启用或延期",
+      "category": "decision",
+      "release_gate": "R2",
+      "status": "NEEDS_DECISION",
+      "severity": "P1",
+      "owner": "产品 + 运营主体 + 客户端",
+      "owners": ["产品", "运营主体", "客户端"],
+      "source": [
+        "js/config.js:808-814",
+        "js/ads.js",
+        "RELEASE-GAP.md P1-4",
+        "docs/release/资质与备案清单.md D12/G2",
+        "发售路线图.md 开头 vs 设计文档.md §10"
+      ],
+      "current_state": "CONFIG.ads.unitId=''；js/ads.js 不初始化、available=false；复活/刷新/遗物翻倍入口灰显并提示广告未配置；无流量主/广告位；广告是否要求版号未确认。",
+      "progress": "未配置；两条路径未拍板",
+      "impact": "若首发想带广告，链路不通且可能触发版号/资质门槛；若不带，需在提审口径与隐私保持一致并保留灰显，避免半成品入口造成困惑。",
+      "unlock_condition": "产品拍板：①延期→保持 unitId='' 与灰显、提审说明写明无广告、隐私政策保持未启用；或 ②启用→开通流量主+创建激励视频广告位+填 unitId+确认版号/主体资质+真机验证三入口（完整观看发奖、取消/失败不发奖、无填充灰显、频控）+同步改隐私政策。",
+      "verification": [
+        "产品决策记录",
+        "延期：灰显+提审说明+隐私一致",
+        "启用：真机三入口通过全部边界"
+      ],
+      "needed": {
+        "people": 1,
+        "method": "产品先拍板；延期无需开发；启用走流量主/广告位/资质与真机验证"
+      },
+      "blocked_by": ["产品拍板", "流量主/广告位资质（若启用）", "版号（若启用）"],
+      "evidence": ["BLOCKERS.md §2.1", "js/config.js:808-814"],
+      "next_action": "产品确认首发是否带广告；若延期写入提审说明。"
+    },
+    {
+      "id": "PVP-DEFER",
+      "title": "联机/PvP：首发上线或延期",
+      "category": "decision",
+      "release_gate": "R2",
+      "status": "NEEDS_DECISION",
+      "severity": "P0",
+      "severity_note": "若拍板延期则降为提审口径/入口灰显事项；若首发上线则为 P0",
+      "owner": "产品 + 联机 owner + 运营主体",
+      "owners": ["产品", "联机 owner（server/client）", "运营主体"],
+      "source": [
+        "RELEASE-GAP.md P0-2",
+        "联机接入说明.md",
+        "docs/release/资质与备案清单.md D11/G4",
+        "js/net/endpoint.js",
+        "js/menu.js:535-550/708-725",
+        "发售路线图.md §5/§6 vs 设计文档.md §10"
+      ],
+      "current_state": "客户端生产未注入 __NET_URL/__NET_ENV=production → 返回空、联机入口灰显，不回退 127.0.0.1；开发默认 ws://127.0.0.1:8787/ws；服务端单进程内存房间、无账号鉴权/持久化；无 wss 域名/ICP/证书/后台白名单/探活告警。文档对联机是否首发存在冲突。",
+      "progress": "未拍板；生产链路未落地",
+      "impact": "若首发带联机则真机 100% 不可用且合规/备案缺失；若不带则入口与提审口径必须一致，避免半成品/误导。",
+      "unlock_condition": "产品拍板：①延期→锁/灰显联机与 PvP 入口、文案一致、提审说明注明、发布包全局无 127.0.0.1/ws://、隐私政策保持生产未注入口径；或 ②上线→注入 wss 地址、ICP/域名实名/证书/后台白名单、服务端鉴权加固（tt.login/token 签名）、/healthz 探活告警、双真机不同网络连续 5 局（建房/加入/开局/断线 30s 重连/同房重开/空位/房主离开）。",
+      "verification": [
+        "产品决策记录",
+        "延期：入口灰显/锁定+发布包无本机地址+提审说明",
+        "上线：双真机 5 局与 /healthz 记录"
+      ],
+      "needed": {
+        "people": 2,
+        "assets": ["产品拍板", "wss 域名/ICP/证书/后台白名单", "双真机不同网络"],
+        "method": "先拍板；延期走文案/入口一致，上线走部署手册与双机验收"
+      },
+      "blocked_by": ["产品拍板", "域名/ICP/白名单（若上线）", "真机双机（若上线）"],
+      "evidence": ["BLOCKERS.md §2.2", "RELEASE-GAP.md P0-2"],
+      "next_action": "产品先在“首发单机”与“首发联机”之间拍板；建议在 R2 前给出书面决定。"
+    },
+    {
+      "id": "WEBGL-FALLBACK",
+      "title": "无 WebGL 兜底缺失",
+      "category": "code",
+      "release_gate": "R2-after-merge",
+      "status": "OPEN",
+      "severity": "P1",
+      "owner": "渲染/B1-6 owner",
+      "owners": ["渲染/B1-6 owner", "客户端"],
+      "source": [
+        "js/seagl.js:337",
+        "P18-D2/REPORT.md §3.4/§6.2",
+        "tools/p18_gate.py 环境.无 WebGL 可完成一局 BLOCKED(dep:B1-6)"
+      ],
+      "current_state": "SeaGL 构造在无 WebGL 时直接 throw Error('WebGL unavailable')；_pumpBake→_finishWorldFromAssets 抛错、render 二次报错，无 2D 兜底；D2 门禁 BLOCKED。",
+      "progress": "OPEN：代码未修",
+      "impact": "低端机/关闭 WebGL/部分浏览器环境可能白屏或无法完成一局；与 DEVICE-ANDROID 低端体验相关。",
+      "unlock_condition": "增加 2D 海面兜底并通过 D2 门禁“无 WebGL 可完成一局”；或在确认目标设备全部支持 WebGL 后提供禁用 WebGL/低端机实测证据并记录风险接受。",
+      "verification": [
+        "无 WebGL（--disable-webgl 或 stub）能进入主菜单并完成一局",
+        "p18_gate 环境.无 WebGL 可完成一局 PASS 或书面风险接受"
+      ],
+      "needed": {
+        "people": 0,
+        "method": "渲染 owner 加 2D 兜底；测试用禁用 WebGL 验证"
+      },
+      "blocked_by": ["B1-6 代码分支", "主线合入"],
+      "evidence": ["BLOCKERS.md §3", "js/seagl.js:337"],
+      "next_action": "交渲染/B1-6 owner；D5 不改 js。"
+    },
+    {
+      "id": "A1-HUMAN-5",
+      "title": "P18-A1 5 名新玩家盲测",
+      "category": "merged-blocker",
+      "release_gate": "R1-G1",
+      "status": "BLOCKED",
+      "severity": "P1",
+      "owner": "A1 owner + D5",
+      "owners": ["A1 owner", "D5/测试负责人"],
+      "source": [
+        "P18-A1/REPORT_P18-A1.md §3 第5行",
+        "P18-A1/REPORT_P18-A1.md §10.1"
+      ],
+      "current_state": "0/5；A1 分支未并入 main；当前 HEAD 仍每级 2 面板（D2 报告 2.0 次/级）。",
+      "progress": "0/5",
+      "impact": "升级选择 2.0 的真人可理解性未验证（至少 3/5 玩两局后说出两个想尝试的构筑方向）。",
+      "unlock_condition": "A1 合入候选构建；5 名外部新玩家每人≥2 局；至少 3/5 能说出两个想尝试的构筑方向；可与 G1 同场复用同 5 名新玩家并追加问题；记录录屏+访谈。",
+      "verification": [
+        "5 名外部新玩家完成 ≥2 局",
+        "≥3/5 说出两个想尝试的构筑方向",
+        "G1 构建包含 A1 的 commit 记录"
+      ],
+      "needed": {
+        "people": 5,
+        "runs_per_player_min": 2,
+        "method": "复用 G1 同场（构建含 A1）追加 A1 问题；或单独招募",
+        "reuse": "G1 external new players if build includes A1"
+      },
+      "blocked_by": ["A1 分支合入/候选构建", "外部真人受试者"],
+      "evidence": ["BLOCKERS.md §3", "P18-A1/REPORT_P18-A1.md"],
+      "next_action": "主线决定 A1 合入 R1 或 G1 构建；若合入，在 G1 观察表追加构筑方向问题。"
+    },
+    {
+      "id": "B3-HUMAN-BLIND",
+      "title": "P18-B3 真人盲测（Boss 预警可读/可躲）",
+      "category": "merged-blocker",
+      "release_gate": "R1-G1",
+      "status": "BLOCKED",
+      "severity": "P1",
+      "owner": "B3 owner + D5",
+      "owners": ["B3 owner", "D5/测试负责人"],
+      "source": [
+        "P18-B3/REPORT_P18-B3.md §8.2",
+        "P18-B3 报告 §7（15 招躲避实跑仅机检/几何隔离）"
+      ],
+      "current_state": "0/5；已有 15 招可躲实跑+预警/录屏证据，但未获得真人样本；B3 分支未并入 main。",
+      "progress": "0/5",
+      "impact": "“5 名玩家 3 秒读懂预警/知道怎么躲”未验证，视觉最终拍板未完成。",
+      "unlock_condition": "B3 合入候选构建或使用其录屏/截图；5 名外部新玩家 3 秒读懂 Boss 预警并说出躲法；记录原话与错误项；视觉拍板记录。",
+      "verification": [
+        "5 名外部新玩家盲测记录",
+        "预警可读/可躲通过或记录失败项",
+        "视觉拍板结论"
+      ],
+      "needed": {
+        "people": 5,
+        "method": "看预警片段/截图或真机试玩，逐人记录；可与 G1 同场追加（需构建含 B3）"
+      },
+      "blocked_by": ["B3 分支合入/候选构建", "外部真人受试者"],
+      "evidence": ["BLOCKERS.md §3", "P18-B3/REPORT_P18-B3.md §8.2"],
+      "next_action": "B3 owner 提供盲测素材；D5 在 R1/G1 组织 5 人回填。"
+    },
+    {
+      "id": "E4-HUMAN-5",
+      "title": "P18-E4 5 名新玩家操作盲测",
+      "category": "merged-blocker",
+      "release_gate": "R1-G1",
+      "status": "BLOCKED",
+      "severity": "P1",
+      "owner": "E4 owner + D5",
+      "owners": ["E4 owner", "D5/测试负责人"],
+      "source": [
+        "P18-E4/REPORT_P18-E4.md §7",
+        "P18-E4/REPORT_P18-E4.md §3（A/B 30 局脚本对照）"
+      ],
+      "current_state": "0/5；已有三视口触控模拟/键盘/注入手柄/A-B 脚本，但无真人；E4 分支未并入 main；HEAD 当前仍是旧操作（3 键+双击/蓄力）。",
+      "progress": "0/5",
+      "impact": "4/5 无需口头帮助完成移动/开炮/冲刺/技能、3/5 说出两套动作用途、A/B 对比未验证。",
+      "unlock_condition": "E4 合入候选构建；5 名外部新玩家；同构建可用 ?controls=legacy 做 A/B 对照；观察是否无需口头帮助完成移动/开炮/冲刺/技能与误触/流失；记录两套动作用途；可与 G1 复用（需构建含 E4）。",
+      "verification": [
+        "5 名新玩家盲测记录",
+        "≥4/5 无需口头帮助完成四项操作",
+        "≥3/5 说出两套动作用途",
+        "A/B 完成率/误触/流失记录"
+      ],
+      "needed": {
+        "people": 5,
+        "method": "G1 同场追加或单独；需构建含 E4；记录 A/B 顺序与结果"
+      },
+      "blocked_by": ["E4 分支合入/候选构建", "外部真人受试者"],
+      "evidence": ["BLOCKERS.md §3", "P18-E4/REPORT_P18-E4.md §7"],
+      "next_action": "主线决定 E4 是否进入 R1 基线；若进入，先更新观察表/帮助页的“双键/自动充能”文案。"
+    },
+    {
+      "id": "E4-TOUCH-DEVICE",
+      "title": "P18-E4 真机触控验证",
+      "category": "merged-blocker",
+      "release_gate": "R2",
+      "status": "BLOCKED",
+      "severity": "P1",
+      "owner": "E4 owner + 测试",
+      "owners": ["E4 owner", "测试/设备 owner"],
+      "source": [
+        "P18-E4/REPORT_P18-E4.md §4.2",
+        "P18-E4/REPORT_P18-E4.md §7"
+      ],
+      "current_state": "仅浏览器 pointer 事件/视口布局模拟，非真机手指触控；无真机热区/误触/切后台数据。",
+      "progress": "0/真机",
+      "impact": "真机触控可靠性（20 连操作不丢、热区不误触、暂停/切后台无残留）未验证。",
+      "unlock_condition": "Android 真机可用且构建含 E4；真机手指 20 连操作（摇杆八方向/冲刺/技能），记录丢点/误触/暂停/切后台/双人归属；留录屏。",
+      "verification": [
+        "真机 20 连操作不丢、热区不误触",
+        "暂停/切后台无残留",
+        "截图/录屏记录"
+      ],
+      "needed": {
+        "people": 1,
+        "assets": ["Android 真机（配合 DEVICE-ANDROID）"],
+        "method": "E4 owner 提供探针或手测清单；测试执行"
+      },
+      "blocked_by": ["DEVICE-ANDROID", "APPID-REAL（真机包）", "E4 分支合入"],
+      "evidence": ["BLOCKERS.md §3", "P18-E4/REPORT_P18-E4.md §4.2/§7"],
+      "next_action": "与 DEVICE-ANDROID 合并安排真机时段。"
+    },
+    {
+      "id": "E4-GAMEPAD",
+      "title": "P18-E4 实体手柄验证",
+      "category": "merged-blocker",
+      "release_gate": "P2",
+      "status": "BLOCKED",
+      "severity": "P2",
+      "owner": "E4 owner + 测试",
+      "owners": ["E4 owner", "测试"],
+      "source": [
+        "P18-E4/REPORT_P18-E4.md §4.3",
+        "P18-E4/REPORT_P18-E4.md §7（synthetic_gamepad_api_injection）"
+      ],
+      "current_state": "仅用标准 Gamepad API 注入验证，无实体手柄。",
+      "progress": "0/1 实体手柄",
+      "impact": "实体手柄映射、双人归属、失焦清空未在真实硬件验证；属于体验项非首发阻断。",
+      "unlock_condition": "提供 1 只有线/蓝牙手柄 + 可运行环境；20 连操作（左摇杆方向 + A/RT 冲刺 + B/X 大招）+ 双人 pad0/pad1 归属 + 失焦清空；记录手柄型号/连接方式。",
+      "verification": [
+        "实体手柄 20 连操作通过",
+        "双人 pad0/pad1 归属正确",
+        "失焦/暂停清空"
+      ],
+      "needed": {
+        "people": 1,
+        "assets": ["实体手柄 1 只"],
+        "method": "E4 owner 提供映射清单，测试执行"
+      },
+      "blocked_by": ["实体手柄硬件", "可运行环境"],
+      "evidence": ["BLOCKERS.md §3", "P18-E4/REPORT_P18-E4.md §4.3"],
+      "next_action": "若产品不承诺手柄支持，可记录为“不支持/不验收”并关闭。"
+    },
+    {
+      "id": "D2-DEVICE-FPS",
+      "title": "D2 真机帧率/性能实测",
+      "category": "merged-blocker",
+      "release_gate": "R2",
+      "status": "BLOCKED",
+      "severity": "P1",
+      "owner": "性能/D2 owner + 测试",
+      "owners": ["性能/D2 owner", "测试/设备 owner"],
+      "source": [
+        "P18-D2/REPORT.md §7 还差什么",
+        "P18-D2/REPORT.md §8",
+        "RELEASE-GAP.md P1-5",
+        "docs/制作手册.md 附录 E.2 第 8 项"
+      ],
+      "current_state": "D2 648 局是无头玩法层数据（Linux/headless Chrome SwiftShader，960×540，不渲染）；未测真机帧率/内存/发热/冷启动。",
+      "progress": "0 台真机；无帧率证据",
+      "impact": "“中端真机 5 分钟不掉帧、低端自动降级不崩”无证据；不能把 648 或无头数据写成真机性能。",
+      "unlock_condition": "Android 中端/低端（及可选高端）真机，每台跑完整 5 分钟局+BOSS；用 globalThis.__RENDER_TIER 强制 low/mid/high；记录平均/最低 FPS、峰值内存、冷启动秒数、发热备注、崩溃；中端≥55fps、低端自动降级不崩。",
+      "verification": [
+        "每台设备记录 FPS/内存/冷启动/发热",
+        "中端平均≥55fps",
+        "低端强制 low 档自动降级且不崩",
+        "无崩溃/脚本错误"
+      ],
+      "needed": {
+        "people": 1,
+        "assets": ["Android 中端/低端真机", "性能采样工具/日志"],
+        "method": "按制作手册 E.2 性能记录表执行；可与 DEVICE-ANDROID 同场"
+      },
+      "blocked_by": ["DEVICE-ANDROID", "APPID-REAL", "真机性能记录环境"],
+      "evidence": ["BLOCKERS.md §3", "P18-D2/REPORT.md §7/§8"],
+      "next_action": "与 DEVICE-ANDROID 合并执行；D2 报告保持“无头 648 不等于真机帧率”的边界。"
+    },
+    {
+      "id": "E1-HUMAN-READ",
+      "title": "P18-E1 5 人可读性抽查",
+      "category": "merged-blocker",
+      "release_gate": "R1-G1",
+      "status": "BLOCKED",
+      "severity": "P1",
+      "owner": "E1 owner + D5",
+      "owners": ["E1 owner", "D5/测试负责人"],
+      "source": [
+        "P18-E1/REPORT_P18-E1.md §7.1",
+        "P18-E1/docs/art/P18-art-bible.md §10.3"
+      ],
+      "current_state": "0/5；机检 21/21 对比度通过、剪影/令牌已验，但无真人静帧抽查。",
+      "progress": "0/5",
+      "impact": "“5 名未参与设计者看 3 秒指认玩家/敌人/危险/拾取 4/5”未验证；视觉最终可读性缺真人证据。",
+      "unlock_condition": "按 art-bible §10.3：5 名未参与设计者看 1280×720 与 390×844 静帧各 3 秒，指认玩家船/敌人/危险区/可拾取物，4/5 全对 PASS；40px 剪影 10 选 1 ≥4/5；色弱模拟复看并记录错误项。可在 G1 结束后附加（避免先看截图影响首触）。",
+      "verification": [
+        "5 人结果表（玩家/敌人/危险/拾取）",
+        "40px 剪影识别结果",
+        "色弱模式错误项记录"
+      ],
+      "needed": {
+        "people": 5,
+        "method": "R1/G1 结束后加做静帧 3 秒指认；或单独招募未看过游戏的 5 人"
+      },
+      "blocked_by": ["外部真人受试者"],
+      "evidence": ["BLOCKERS.md §3", "P18-art-bible.md §10.3"],
+      "next_action": "准备官方的 1280/390 静帧与 40px 剪影测试片，随 G1 附加执行。"
+    },
+    {
+      "id": "E3-HUMAN-BLIND",
+      "title": "P18-E3 真人盲测 / 真机 3 秒找入口",
+      "category": "merged-blocker",
+      "release_gate": "R1-G1",
+      "status": "BLOCKED",
+      "severity": "P1",
+      "owner": "E3 owner + D5",
+      "owners": ["E3 owner", "D5/测试负责人"],
+      "source": [
+        "P18-E3/REPORT_P18-E3.md §8.1",
+        "P18-E3/REPORT_P18-E3.md §8.8"
+      ],
+      "current_state": "0/5；仅三视口截图、点击路径与 44px 命中区检查；E3 分支未并入 main。",
+      "progress": "0/5",
+      "impact": "“真人 3 秒找到开局/选船/升级/重开”与真机触控未验证。",
+      "unlock_condition": "E3 合入候选构建；5 名外部新玩家在真机/统一视口下完成 3 秒找入口任务（开局/选船/升级/重开）；记录成功/失败与时间；可与 G1 复用或单独安排。",
+      "verification": [
+        "5 名外部新玩家 3 秒任务记录",
+        "真机触控/入口不被遮挡"
+      ],
+      "needed": {
+        "people": 5,
+        "method": "G1 同场或单独执行；需构建含 E3；真机优先"
+      },
+      "blocked_by": ["E3 分支合入/候选构建", "外部真人受试者", "真机（真机子项）"],
+      "evidence": ["BLOCKERS.md §3", "P18-E3/REPORT_P18-E3.md §8.1/§8.8"],
+      "next_action": "E3 owner 确认是否进入 G1 构建；D5 追加 3 秒找入口观察列。"
+    }
+  ]
+}
