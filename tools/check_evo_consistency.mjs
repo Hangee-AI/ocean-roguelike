@@ -109,7 +109,7 @@ const {
 // ── ③ 消费者派生视图 ────────────────────────────────────────────────
 {
   const issues = [];
-  const { EVOLUTIONS: CODEX } = await import(pathToFileURL(join(ROOT, 'js/codexdata.js')).href);
+  const { EVOLUTIONS: CODEX, evolutionStats } = await import(pathToFileURL(join(ROOT, 'js/codexdata.js')).href);
   const { EVO_CHAIN } = await import(pathToFileURL(join(ROOT, 'js/levelup.js')).href);
   const { EVO_INFO, EVO_PARTNER, EVO_STATES } = await import(pathToFileURL(join(ROOT, 'js/hud.js')).href);
   const { CODEX_EVOLVE, EVO_SYNERGY } = await import(pathToFileURL(join(ROOT, 'js/menu.js')).href);
@@ -120,6 +120,10 @@ const {
     if (c.name !== e.name || c.weapon !== e.id || c.passive !== e.passive || c.lore !== e.lore) {
       issues.push(`图鉴第 ${i + 1} 条与表不一致：${JSON.stringify(c)}`);
     }
+    // 图鉴数值行必须与表门槛一致（舷炮 Lv3、其余 Lv2 都由 evoNeed 现算）
+    const need = evoNeed(e);
+    const expectStats = `${CONFIG.weapons[e.id].name} Lv${need.weapon} + ${CONFIG.weapons[e.passive].name} Lv${need.passive}`;
+    if (evolutionStats(c) !== expectStats) issues.push(`图鉴 ${e.name} 门槛行「${evolutionStats(c)}」≠「${expectStats}」`);
     const chain = EVO_CHAIN[e.id];
     if (!chain) issues.push(`levelup EVO_CHAIN 缺 ${e.id}`);
     else {
