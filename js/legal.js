@@ -104,7 +104,7 @@ app_crash ｜ kind、message、stack；window_error 另含 filename、line、col
 
 存储键 ｜ 内容 ｜ 用途 ｜ 是否上传
 nuchaogufan_meta_v1 ｜ 遗物数量、船坞改造等级、出海装备 ｜ 局外成长存档 ｜ 否
-nuchaogufan_archive_v1 ｜ 生涯六项累计、图鉴解锁、成就、挑战记录（v2 事实源） ｜ 生涯/图鉴/成就 ｜ 否
+nuchaogufan_archive_v1 ｜ 生涯六项累计、图鉴解锁、成就、挑战记录、三层终局记录（v2 事实源） ｜ 生涯/图鉴/成就 ｜ 否
 nuchaogufan_career_v1 ｜ 死亡原因、最近 5 局、连胜、图鉴解锁态（archive 的派生扩展） ｜ 生涯/战绩展示 ｜ 否
 nuchaogufan_world_v1 ｜ 五区测绘度、线索、图纸、剧情节点、每日局数 ｜ 大世界探索 ｜ 否
 nuchaogufan_pending_v1 / nuchaogufan_pending_claim_v1 ｜ 结算页待落库快照与补结算认领标记 ｜ 防止结算丢失/重复 ｜ 否

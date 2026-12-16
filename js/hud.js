@@ -2327,19 +2327,21 @@ export class Hud {
     }
 
     // 撤离倒计时（§5.3 收尾钩：2:50 起，撑住 10 秒把构筑带回家）
+    // 三层终局的第 2/3 层复用同一倒计时位，只换标题与副文案（不改布局）
     if (extra && extra.evacuating && !extra.finished) {
       const remain = Math.max(0, extra.remain);
       const ey = portrait ? 214 : 42;
+      const eg = extra.endgame || null;
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       this._plate(ctx, w / 2 - 92, ey, 184, 50, 0.84, 2);
       ctx.fillStyle = E1.paper;
       ctx.font = `bold 30px ${T.font}`;
-      _snapText(ctx, `撤离 ${Math.ceil(remain)}`, w / 2, ey + 21);
+      _snapText(ctx, eg ? `${eg.short} ${Math.ceil(remain)}` : `撤离 ${Math.ceil(remain)}`, w / 2, ey + 21);
       ctx.fillStyle = E1.bright;
       ctx.font = `12px ${T.font}`;
-      _snapText(ctx, '撑住，把构筑带回家', w / 2, ey + 42);
+      _snapText(ctx, eg ? `${eg.name} · 撑住，拿回战果` : '撑住，把构筑带回家', w / 2, ey + 42);
       ctx.restore();
     }
 

@@ -21,6 +21,10 @@ export const ACHIEVEMENTS = [
   { id: 'world_five_seas', name: '五海通图', desc: '定位全部 5 片海域', hint: '把五片海的迷雾全部推开', img: 'evolve' },
   { id: 'world_first_clear', name: '首航归港', desc: '首次测绘通关任意海域', hint: '撑到 2:50 并成功撤离', img: 'anchor' },
   { id: 'world_ending', name: '航线收束', desc: '走完五区主线，看到结局', hint: '通关渔村浅滩的终局航次', img: 'evacuate' },
+  // 三层终局（P18-A7）：结算页主动加码才解锁后两层
+  { id: 'endgame_tidefloor', name: '潮底', desc: '第一层 · 潮底：完成一次标准航行结算', hint: '打完一局标准航行（胜负皆可）', img: 'ach_first_win' },
+  { id: 'endgame_abyss', name: '深渊渡者', desc: '第二层 · 深渊续行：主动下潜并撑过 90 秒', hint: '在潮底结算页选择「深渊续行」并渡过多层', img: 'ach_endless_5min' },
+  { id: 'endgame_eye', name: '海眼终局', desc: '第三层 · 海眼：渡过多层后撑过海眼 60 秒', hint: '通过深渊续行后，在结算页挑战海眼', img: 'ach_boss_slayer' },
 ];
 
 const BY_ID = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));
@@ -46,6 +50,9 @@ export function evaluate(run = {}, archive = null) {
   add('deep_hunter', ((data.bossKills | 0) + Math.max(0, run.bossKills | 0)) >= 3);
   add('challenge_clear', !!run.challengeId && !!run.win);
   add('veteran', ((data.runs | 0) + 1) >= 10);
+  add('endgame_tidefloor', (run.endgameLayer | 0) === 1);
+  add('endgame_abyss', (run.endgameLayer | 0) === 2 && !!run.win);
+  add('endgame_eye', (run.endgameLayer | 0) === 3 && !!run.win);
   if (FISH_ORDER.length) {
     const have = new Set(Object.keys(data.fish || {}).filter((k) => (data.fish[k] | 0) > 0));
     for (const k of run.fishKinds || []) have.add(k);
