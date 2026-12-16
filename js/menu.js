@@ -3014,6 +3014,8 @@ export class Menu {
       this._shipPrev = { x: p.x + pad, y: footerY, w: 44, h: footerH };
       this._shipNext = { x: p.x + pad + 50, y: footerY, w: 44, h: footerH };
     } else {
+      // 常规横屏：5 张船型卡一行，gap/ch 与矮横屏、竖屏保持同一套间距
+      const gap = 8, ch = 44;
       const cw = (p.w - pad * 2 - gap * 4) / 5;
       this._shipRosterRects = [];
       for (let i = 0; i < 5; i++) this._shipRosterRects.push({ x: p.x + pad + i * (cw + gap), y: p.y + 104, w: cw, h: ch });
@@ -3506,19 +3508,25 @@ export class Menu {
     const alpha = opts.alpha === undefined ? 1 : opts.alpha;
     const color = opts.color || ship.tint || '#a9bdb4';
     const img = this.images && this.images.get(ship.art);
+    // 三阶缩略也按局内 stageScale 收放：第 1 阶只有第 3 阶的一半大，
+    // 避免查看层把三阶画成同一尺寸、只剩几根细线可辨。
+    const stages = SHIP_GROWTH.stages || [];
+    const si = Math.max(0, Math.min(stages.length - 1, (stage | 0) - 1));
+    const maxScale = stages.length ? stages[stages.length - 1].scale : 1;
+    const stageRel = stages.length ? stages[si].scale / maxScale : 1;
     let r;
     ctx.save();
     ctx.globalAlpha = alpha;
     if (img) {
-      const k = Math.min(box.w / img.width, box.h / img.height);
+      const k = Math.min(box.w / img.width, box.h / img.height) * stageRel;
       const w = Math.max(1, img.width * k), h = Math.max(1, img.height * k);
       r = { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
       const sprite = this._iconSprite(img, Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), locked ? '#4c5b56' : color);
       if (sprite) ctx.drawImage(sprite, r.x, r.y, r.w, r.h);
       else this._shipHullFallback(ctx, r, locked ? '#4c5b56' : color);
     } else {
-      const w = Math.min(box.w, box.h * 0.44), h = box.h;
-      r = { x: box.x + (box.w - w) / 2, y: box.y, w, h };
+      const w = Math.max(1, Math.min(box.w, box.h * 0.44) * stageRel), h = Math.max(1, box.h * stageRel);
+      r = { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
       this._shipHullFallback(ctx, r, locked ? '#4c5b56' : color);
     }
     // 剪影也保留构件轮廓：只靠外层 alpha 压暗，玩家仍能看出进阶差异
@@ -3655,11 +3663,28 @@ export class Menu {
         ctx.fill();
       }
       if (st >= 3) {
+        // 第 3 阶：后桅第三段帆 + 艏三角帆，缩略图上呈"三条白带 + 船头三角"，
+        // 与第 2 阶的"两条白带"直接分开（不是把同一剪影放大）。
+        sail(y + h * 0.59, w * 0.40, h * 0.10, 0.8);
         ctx.beginPath();
         ctx.moveTo(cx - w * 0.05, y + h * 0.06);
         ctx.quadraticCurveTo(cx + w * 0.22, y + h * 0.20, cx - w * 0.05, y + h * 0.34);
         ctx.closePath();
         ctx.fillStyle = 'rgba(206,198,178,0.82)';
+        ctx.fill();
+        // 艉旗杆：越过船尾的一小截轮廓，纯剪影下也能与第 2 阶分开
+        ctx.strokeStyle = 'rgba(42,29,16,0.85)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, y + h * 0.84);
+        ctx.lineTo(cx, y + h * 1.01);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(190,74,52,0.9)';
+        ctx.beginPath();
+        ctx.moveTo(cx, y + h * 0.93);
+        ctx.lineTo(cx + w * 0.10, y + h * 0.95);
+        ctx.lineTo(cx, y + h * 0.98);
+        ctx.closePath();
         ctx.fill();
       }
     }

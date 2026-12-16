@@ -421,6 +421,19 @@ export class Ship {
       ctx.lineCap = 'butt';
     }
 
+    // ── 第 1 阶：成品船体只到船首尖，补一根短艏斜桅。
+    // 作用有二：最小船也有"船头朝前"的读法；缩略剪影的长度基准与后两阶对齐。
+    if (artHullSrc && stage < 2) {
+      ctx.strokeStyle = '#2a1d10';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(0, -AH * 0.5 + 5);
+      ctx.lineTo(0, -AH * 0.5 - 4.5);
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+    }
+
     // ── 船首破浪白沫（速度越快越明显）
     const spdK = this.speedNorm || 0;
     if (spdK > 0.08) {
@@ -602,10 +615,10 @@ export class Ship {
     }
 
     this._drawHullSkin(ctx, artHullSrc ? AH : L, artHullSrc ? AW : W, time);
-    this._drawStageParts(ctx, hl, hw, time);
+    this._drawStageParts(ctx, hl, hw, time, artHullSrc ? AH : 0);
 
     // 帆装按阶数长（撞角船不张帆，靠铁甲/撞角认船）：
-    // 第 1 阶只有主桅一面小帆（小舢板）→ 第 2 阶加前帆与索具 → 第 3 阶再上船头三角帆与舵。
+    // 第 1 阶一面斜挂三角帆（小舢板）→ 第 2 阶前/主双面方帆 → 第 3 阶前/主/后三段方帆 + 艏三角帆。
     // 注意：必须画在船体贴图之上，否则帆被不透明船体盖住（此前就画在下面，导致"看不出进化"）。
     if (this.shipType !== 'ram') {
     // ── 索具：艏斜桅→前桅→主桅→艉 + 两舷侧支索（让船读起来"有结构"）
@@ -665,10 +678,19 @@ export class Ship {
     // 灯船是渔船：帆收一档，把辨识度让给船灯与渔网
     const sailK = this.shipType === 'lantern' ? 0.76 : 1;
     const torn = hpK < 0.45 ? Math.min(1, (0.45 - hpK) / 0.45) : 0;
-    const foreSailW = (artHullSrc ? W * 0.74 : W * 0.84) * sailK;
     const mainSailW = (artHullSrc ? W * 0.9 : W * 1.0) * sailK;
-    const foreSailL = (artHullSrc ? L * 0.22 : L * 0.24) * sailK;
-    const mainSailL = (artHullSrc ? L * 0.3 : L * 0.32) * sailK;
+    // 第 1 阶：一面"斜杠小三角帆"，缩到 1/8 屏也一眼是帆船；第 2 阶起换成方帆。
+    // 第 2/3 阶不能只是"多一台炮"：40px 缩略下，白色帆面是唯一稳定的剪影信息。
+    // 所以第 3 阶改成前/主/后三段方帆（帆面更短、三带分离），再叠艏三角帆；
+    // 第 2 阶保持两段宽帆。两阶在缩略图上分别是"两条白带"与"三条白带"，不靠等比放大也分得开。
+    const thirds = stage >= 3;
+    const foreSailW = (artHullSrc ? W * 0.74 : W * 0.84) * sailK * (thirds ? 0.92 : 1);
+    const foreSailL = (artHullSrc ? L * 0.22 : L * 0.24) * sailK * (thirds ? 0.72 : 1);
+    const mainSailL = (artHullSrc ? L * 0.3 : L * 0.32) * sailK * (thirds ? 0.62 : 1);
+    const mainMastY = thirds ? mastMainY - AH * 0.1 : mastMainY;
+    const mizzenW = mainSailW * 0.62;
+    const mizzenL = mainSailL * 0.56;
+    const mizzenY = mastMainY + AH * 0.16;
     // 第 1 阶：一面"斜杠小三角帆"，缩到 1/8 屏也一眼是帆船；第 2 阶起换成双面方帆
     const solo = stage < 2;
     if (solo) {
@@ -676,7 +698,9 @@ export class Ship {
       this._lateenSail(ctx, mastMainY - mainSailL * 0.34, mainSailW * 1.55, mainSailL * 1.85, billow, flutter, time);
     } else {
       this._mastSail(ctx, mastForeY, foreSailW, foreSailL, billow, flutter + 0.02, time, 0);  // 前桅
-      this._mastSail(ctx, mastMainY, mainSailW, mainSailL, billow, flutter, time + 1.3, torn);  // 主桅
+      this._mastSail(ctx, mainMastY, mainSailW, mainSailL, billow, flutter, time + 1.3, torn);  // 主桅
+      // 后桅：第 3 阶才有的第三段帆，压住艉楼前缘，给缩略图补第三道白带
+      if (thirds) this._mastSail(ctx, mizzenY, mizzenW, mizzenL, billow, flutter + 0.04, time + 2.1, torn * 0.5);
     }
 
     // ── 舵（船尾，第 3 阶成型）
@@ -765,9 +789,11 @@ export class Ship {
   }
 
   // 局内逐阶长出的外挂构件（与船型查看层同源）：第 1 阶只有船体，第 2 阶炮位+撞角，第 3 阶帆索+舵轮+甲板灯
-  _drawStageParts(ctx, hl, hw, time) {
+  // artLen：成品船体贴图的长边（无贴图传 0）。艉旗杆要越过贴图船尾，剪影才读得出来。
+  _drawStageParts(ctx, hl, hw, time, artLen = 0) {
     const stage = this.stage || 1;
     if (stage < 2) return;
+    const hullTail = artLen ? artLen * 0.5 : hl;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -795,7 +821,8 @@ export class Ship {
     for (let i = 0; i < gunRows; i++) {
       const gy = -hl * 0.18 + i * hl * 0.22;
       for (const side of [-1, 1]) {
-        const bx = side * hw * 0.86;
+        // 炮口贴住船帮但不越出剪影：缩略图的 bbox 只该由体型与帆装决定，不被炮管撑大
+        const bx = side * hw * 0.80;
         ctx.fillStyle = 'rgba(8,10,9,0.92)';
         ctx.fillRect(side > 0 ? bx : bx - 5, gy - 2.5, 5, 5);
         ctx.fillStyle = '#6b5a3e';
@@ -845,6 +872,33 @@ export class Ship {
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(lx, ly, 5, 0, Math.PI * 2);
+      ctx.stroke();
+      // 艉旗杆 + 三角旗 + 艉灯：第 3 阶独有的"尾巴"，越过船尾一截。
+      // 三面帆在缩略图里是三条白带，这根尾巴负责把纯黑白剪影也分出第 2/3 阶。
+      const poleTop = hullTail * 0.8;
+      const poleTip = hullTail + Math.max(5, hullTail * 0.10);
+      ctx.strokeStyle = 'rgba(42,29,16,0.95)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, poleTop);
+      ctx.lineTo(0, poleTip);
+      ctx.stroke();
+      const flagFlap = Math.sin(time * 4.2) * 1.2;
+      ctx.fillStyle = 'rgba(190,74,52,0.95)';
+      ctx.beginPath();
+      ctx.moveTo(0, poleTip - 4.2);
+      ctx.lineTo(6.5 + flagFlap, poleTip - 2.2);
+      ctx.lineTo(0, poleTip + 0.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = `rgba(255,214,150,${(0.9 * pulse).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(0, poleTip - 1.4, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,214,150,0.3)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, poleTip - 1.4, 4.6, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();

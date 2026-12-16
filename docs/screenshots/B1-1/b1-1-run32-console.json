@@ -1,0 +1,33 @@
+{
+  "pageerrors": [],
+  "console_errors": [],
+  "console_warnings": [
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x1304001aaa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x1304001aaa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x1304001aaa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x1304001aaa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    }
+  ],
+  "final": {
+    "scene": "game",
+    "running": false,
+    "t": 32.13,
+    "stage": 1,
+    "scale": 0.56,
+    "radius": 16,
+    "hp": 116,
+    "playerLevel": 2,
+    "err": ""
+  }
+}
