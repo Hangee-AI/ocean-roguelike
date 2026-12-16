@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-<div id="hud">preview · 拖动=摇杆</div>
+<div id="hud">preview · 拖动=摇杆 · WASD=移动 · Enter=确认 · Esc=暂停</div>
 <script>
 // 把运行时错误直接画到页面上，方便无头截图排查
 function __showErr(msg) {
@@ -73,15 +73,30 @@ window.addEventListener('unhandledrejection', (e) => __showErr('[promise] ' + (e
     }
   });
 
+  // 指针 → 触摸：identifier 必须按 pointerId 稳定复用，否则 pointerup 的 identifier
+  // 与 pointerdown 对不上，摇杆会一直保持按下（真机 touch 事件本来就有稳定 identifier）。
+  const pointerIds = new Map();
   window.addEventListener('pointerdown', (e) => {
-    e.identifier = uid++;
+    const id = uid++;
+    pointerIds.set(e.pointerId, id);
+    e.identifier = id;
     e.changed = [e];
     emit('start', e);
     e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId);
   });
-  window.addEventListener('pointermove', (e) => { e.identifier = e.identifier || 1; e.changed = [e]; emit('move', e); });
-  window.addEventListener('pointerup', (e) => { e.changed = [e]; emit('end', e); });
-  window.addEventListener('pointercancel', (e) => { e.changed = [e]; emit('cancel', e); });
+  window.addEventListener('pointermove', (e) => { e.identifier = pointerIds.get(e.pointerId) || 1; e.changed = [e]; emit('move', e); });
+  window.addEventListener('pointerup', (e) => {
+    e.identifier = pointerIds.get(e.pointerId) || 1;
+    e.changed = [e];
+    emit('end', e);
+    pointerIds.delete(e.pointerId);
+  });
+  window.addEventListener('pointercancel', (e) => {
+    e.identifier = pointerIds.get(e.pointerId) || 1;
+    e.changed = [e];
+    emit('cancel', e);
+    pointerIds.delete(e.pointerId);
+  });
 
   // 分辨率分级调试：?tier=low|mid|high 强制入口档位
   try {

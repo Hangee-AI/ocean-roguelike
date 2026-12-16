@@ -173,6 +173,7 @@ export class WorldGame extends LonglineGame {
 
   update(dt) {
     if (this.scene === 'world') {
+      this._updateInputDevices(dt);
       this.world.setViewport(this.viewW, this.viewH, this.safe);
       this.world.update(dt);
       return;
@@ -200,6 +201,8 @@ export class WorldGame extends LonglineGame {
       this.world.render(ui);
       ui.restore();
       if (this._pendingStart) this._renderBakeOverlay(ui);
+      this._renderInputFocus(ui);
+      this._renderInputHints(ui);
       return;
     }
     super.render();

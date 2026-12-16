@@ -320,6 +320,15 @@ export class Game {
       if (p && p.actions && !p.wreck && p.ship.hp > 0) this._tryDash(p);
     };
 
+    // ── 键盘 / 手柄：Wave 3 可丢弃原型 ──
+    // 局内暂停（此前没有暂停态）、UI 焦点、设备提示都挂在这一层，不改玩法数值。
+    this.paused = false;
+    this._focusIdx = 0;
+    this._focusSig = '';
+    this._inputHintMsg = '';
+    this._inputHintT = 0;
+    this.input.onInput = () => { if (this.sound) this.sound.unlock(); };
+
     // 前后台恢复：隐藏时暂停推进并清空时间基准，回前台不会一次性补进一大段 dt
     this.platform.onHide(() => {
       this._hidden = true;
@@ -505,6 +514,343 @@ export class Game {
     this.sound.setSfxOn(this.settings.sfx);
   }
 
+  // ── 键盘 / 手柄：Wave 3 可丢弃原型 ──
+  // 只做输入接线与最小暂停层；不碰平衡数值、不改既有触摸链路。
+  _updateInputDevices(dt) {
+    if (!this.input) return;
+    const gameplay = this.scene === 'game' && !this.paused
+      && !(this.levelup && this.levelup.active) && !(this.result && this.result.active);
+    const acts = this.input.pollDevices(dt, gameplay);
+    for (const a of acts) this._onInputAction(a);
+    if (this._inputHintT > 0) this._inputHintT = Math.max(0, this._inputHintT - dt);
+    this._syncFocus();
+  }
+
+  _flashInputHint(text) {
+    this._inputHintMsg = text || '';
+    this._inputHintT = text ? 3.2 : 0;
+    if (this.hud && this.hud.onEvent && this.scene === 'game') {
+      this.hud.onEvent({ type: 'banner', text, color: '#9fe8e0' });
+    }
+  }
+
+  _onInputAction(a) {
+    if (a === 'gamepad-connected') {
+      const info = this.input.deviceInfo();
+      this._flashInputHint(`手柄已连接${info.padId ? ` · ${String(info.padId).slice(0, 24)}` : ''} · 左摇杆移动 / RB 冲刺 / LB 大招 / Start 暂停`);
+      return;
+    }
+    if (a === 'gamepad-disconnected') {
+      this._flashInputHint('手柄已断开 · 已切回键盘/触控');
+      return;
+    }
+    if (a === 'pause') {
+      if (this.scene === 'game') this._togglePause();
+      else if (this.paused) this._togglePause(false);
+      return;
+    }
+    if (a === 'back') {
+      if (this.paused) { this._togglePause(false); this._toMenu(); return; }
+      if (this.scene === 'menu' && this._closeMenuOverlay()) return;
+      if (this.scene === 'world' && this.world && this.world.backRect) {
+        this.input.onTap(this.world.backRect.x + this.world.backRect.w / 2 + (this.safe.left || 0),
+          this.world.backRect.y + this.world.backRect.h / 2 + (this.safe.top || 0), true);
+        return;
+      }
+      return;
+    }
+    if (this.paused) {
+      if (a === 'confirm') this._activateFocus();
+      else if (a === 'up' || a === 'left') this._moveFocus(-1);
+      else if (a === 'down' || a === 'right') this._moveFocus(1);
+      return;
+    }
+    // 局内动作：升级面板打开时不吃冲刺/技能，避免误操作
+    if (this.scene === 'game' && !(this.levelup && this.levelup.active) && this.players && this.players[0]) {
+      if (a === 'dash') { this._tryDash(this.players[0]); return; }
+      if (a === 'skill') { this._castSkill(this.players[0]); return; }
+    }
+    if (this.scene === 'menu' && (a === 'confirm' || a === 'back') && this._closeMenuOverlay()) return;
+    if (a === 'confirm') this._activateFocus();
+    else if (a === 'up' || a === 'left') this._moveFocus(-1);
+    else if (a === 'down' || a === 'right') this._moveFocus(1);
+  }
+
+  _closeMenuOverlay() {
+    const m = this.menu;
+    if (!m) return false;
+    const flags = ['showHelp', 'showSettings', 'showCodex', 'showBoard', 'showDaily',
+      'showLobby', 'showShipyard', 'showShipViewer', 'showModes'];
+    for (const f of flags) {
+      if (m[f]) { m[f] = false; return true; }
+    }
+    return false;
+  }
+
+  // 暂停层（原型）：只冻结世界，不给数值加成
+  _togglePause(force) {
+    if (this.scene !== 'game') return false;
+    if (this.levelup && this.levelup.active) return false;
+    if (this.online) { this._flashInputHint('联机局暂停未接入 · 原型只做单人'); return false; }
+    const next = force === undefined ? !this.paused : !!force;
+    if (next === this.paused) return next;
+    this.paused = next;
+    this.input.clearKeys();
+    this.input.reset();
+    this._cancelCharges();
+    this._focusIdx = 0;
+    this._focusSig = '';
+    return next;
+  }
+
+  _pauseRects() {
+    const w = this.viewW, h = this.viewH;
+    const bw = Math.min(204, Math.max(120, (w - 72) / 2)), bh = 44, gap = 14;
+    const y = Math.round(h / 2 + 20);
+    return [
+      { id: 'resume', kind: 'pause', label: '继续航行', x: Math.round(w / 2 - bw - gap / 2), y, w: bw, h: bh },
+      { id: 'menu', kind: 'pause', label: '收帆回港', x: Math.round(w / 2 + gap / 2), y, w: bw, h: bh },
+    ];
+  }
+
+  _focusOffset() {
+    return (this.scene === 'menu' || this.scene === 'world')
+      ? { x: this.safe.left || 0, y: this.safe.top || 0 }
+      : { x: 0, y: 0 };
+  }
+
+  // 焦点列表：菜单按钮 / 海图节点 / 三选一卡 / 结算按钮 / 暂停按钮
+  _focusItems() {
+    if (this.paused) return this._pauseRects();
+    if (this.scene === 'world' && this.world) {
+      const wd = this.world;
+      if (wd.storyCard) return wd.storyBtn ? [{ ...wd.storyBtn, id: 'story', kind: 'story' }] : [];
+      const items = [];
+      for (const t of wd.tabs || []) items.push({ ...t, id: `tab-${t.id}`, kind: 'tab' });
+      if (wd.mode === 'quick') {
+        for (const r of wd.quickRows || []) items.push({ ...r, id: `q-${r.id}`, kind: 'quick' });
+        if (wd.randomRect) items.push({ ...wd.randomRect, id: 'random', kind: 'random' });
+      } else {
+        for (const id of Object.keys(wd.regionRects || {})) {
+          const r = wd.regionRects[id];
+          if (r) items.push({ ...r, id: `r-${id}`, kind: 'region', regionId: id });
+        }
+        for (const id of Object.keys(wd.clueRects || {})) {
+          const r = wd.clueRects[id];
+          if (r) items.push({ ...r, id: `c-${id}`, kind: 'clue', clueId: id });
+        }
+      }
+      if (wd.launchRect) items.push({ ...wd.launchRect, id: 'launch', kind: 'launch' });
+      if (wd.backRect) items.push({ ...wd.backRect, id: 'back', kind: 'back' });
+      return items;
+    }
+    if (this.scene === 'menu' && this.menu) {
+      if (this.menu.showHelp || this.menu.showSettings || this.menu.showCodex || this.menu.showBoard
+        || this.menu.showDaily || this.menu.showLobby || this.menu.showShipyard
+        || this.menu.showShipViewer || this.menu.showModes) return [];
+      return (this.menu.buttons || []).filter((b) => b && b.enabled !== false)
+        .map((b) => ({ ...b, id: `m-${b.id}`, kind: 'menu' }));
+    }
+    if (this.levelup && this.levelup.active) {
+      const items = (this.levelup.cards || []).map((c, i) => ({ ...c, id: `card-${i}`, kind: 'card', idx: i }));
+      const rb = this.levelup._rerollBtn;
+      if (rb) items.push({ ...rb, id: 'reroll', kind: 'reroll' });
+      return items;
+    }
+    if (this.scene === 'result' && this.result && this.result.active) {
+      return (this.result.buttons || []).filter((b) => b && !b.disabled)
+        .map((b) => ({ ...b, id: `r-${b.id}`, kind: 'result' }));
+    }
+    return [];
+  }
+
+  _focusSigOf(items) {
+    return `${this.scene}|${this.paused ? 1 : 0}|${this.levelup && this.levelup.active ? 1 : 0}|${items.map((i) => i.id).join(',')}`;
+  }
+
+  _syncFocus() {
+    const items = this._focusItems();
+    const sig = this._focusSigOf(items);
+    if (sig !== this._focusSig) {
+      this._focusSig = sig;
+      let pref = 0;
+      for (const id of ['m-start', 'resume', 'r-again', 'card-0']) {
+        const i = items.findIndex((it) => it.id === id);
+        if (i >= 0) { pref = i; break; }
+      }
+      this._focusIdx = pref;
+    }
+    if (this._focusIdx >= items.length) this._focusIdx = Math.max(0, items.length - 1);
+  }
+
+  _moveFocus(dir) {
+    const items = this._focusItems();
+    if (!items.length) return;
+    this._focusIdx = (this._focusIdx + (dir < 0 ? -1 : 1) + items.length) % items.length;
+    this._focusSig = this._focusSigOf(items);
+  }
+
+  _activateFocus() {
+    const items = this._focusItems();
+    if (!items.length) return;
+    const it = items[Math.min(this._focusIdx, items.length - 1)];
+    if (it.kind === 'pause') {
+      if (it.id === 'resume') this._togglePause(false);
+      else { this.paused = false; this._toMenu(); }
+      return;
+    }
+    const off = this._focusOffset();
+    this.input.onTap(it.x + it.w / 2 + off.x, it.y + it.h / 2 + off.y, true);
+    // 海图：选中区域后焦点直接送到「启航」，再按一次确认即可出发
+    if (this.scene === 'world' && ['region', 'clue', 'quick', 'random', 'tab'].includes(it.kind)) {
+      const after = this._focusItems();
+      const li = after.findIndex((q) => q.id === 'launch');
+      if (li >= 0) { this._focusIdx = li; this._focusSig = this._focusSigOf(after); }
+    }
+  }
+
+  _isDesktopUI() {
+    const d = this.input && this.input.deviceInfo ? this.input.deviceInfo().device : 'touch';
+    return d === 'keyboard' || d === 'gamepad';
+  }
+
+  _deviceLine() {
+    const d = this.input && this.input.deviceInfo ? this.input.deviceInfo().device : 'touch';
+    if (d === 'keyboard') return '键盘 · WASD/方向键 移动 · 空格 冲刺 · J 大招 · Esc 暂停 · Q 返回';
+    if (d === 'gamepad') return '手柄 · 左摇杆 移动 · RB 冲刺 · LB 大招 · Start 暂停 · B 返回';
+    return '触控 · 拖动 摇杆 · 双击 冲刺 · 点右下 大招';
+  }
+
+  _renderInputFocus(ctx) {
+    if (!this._isDesktopUI()) return;
+    const items = this._focusItems();
+    if (!items.length) return;
+    const it = items[Math.min(this._focusIdx, items.length - 1)];
+    const off = this._focusOffset();
+    const x = it.x + off.x, y = it.y + off.y;
+    ctx.save();
+    ctx.globalAlpha = 0.95;
+    ctx.strokeStyle = '#ffe9b0';
+    ctx.lineWidth = 2.2;
+    ctx.shadowColor = 'rgba(255,233,176,0.55)';
+    ctx.shadowBlur = 8;
+    if (typeof ctx.roundRect === 'function') {
+      ctx.beginPath();
+      ctx.roundRect(x - 3, y - 3, it.w + 6, it.h + 6, 8);
+      ctx.stroke();
+    } else {
+      ctx.strokeRect(x - 3, y - 3, it.w + 6, it.h + 6);
+    }
+    ctx.restore();
+  }
+
+  // 输入提示条：菜单给三套方案（含手柄连接状态），局内只给当前设备一套
+  _renderInputHints(ctx) {
+    const info = this.input && this.input.deviceInfo
+      ? this.input.deviceInfo() : { device: 'touch', padConnected: false, padId: '' };
+    const sa = this.safe || { top: 0, right: 0, bottom: 0, left: 0 };
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    if (this.scene === 'menu') {
+      const lines = [
+        ['触控', '拖动=摇杆 · 双击=冲刺 · 点右下=大招'],
+        ['键盘', 'WASD/方向键=移动 · 空格=冲刺 · J=大招 · Esc=暂停 · Q=返回'],
+        ['手柄', info.padConnected
+          ? '左摇杆=移动 · RB=冲刺 · LB=大招 · Start=暂停 · B=返回'
+          : '未检测到手柄 · 连接后自动识别（左摇杆 / RB / LB / Start）'],
+      ];
+      const pw = Math.min(430, this.viewW - 24);
+      const ph = 74;
+      const deck = this.menu && this.menu._deck;
+      let px = this.viewW - sa.right - pw - 12;
+      let py = deck ? Math.min(deck.y - ph - 8, this.viewH - sa.bottom - ph - 12) : this.viewH - sa.bottom - ph - 12;
+      if (py < sa.top + 8) py = sa.top + 8;
+      ctx.globalAlpha = 0.86;
+      ctx.fillStyle = 'rgba(5,16,20,0.72)';
+      ctx.fillRect(px, py, pw, ph);
+      ctx.strokeStyle = 'rgba(159,232,224,0.28)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+      ctx.textAlign = 'left';
+      ctx.font = '10px sans-serif';
+      lines.forEach(([k, v], i) => {
+        const yy = py + 15 + i * 18;
+        const active = (info.device === 'keyboard' && k === '键盘')
+          || (info.device === 'gamepad' && k === '手柄')
+          || (info.device === 'touch' && k === '触控');
+        ctx.fillStyle = active ? '#ffe9b0' : 'rgba(159,232,224,0.72)';
+        ctx.fillText(active ? `▶ ${k}` : `  ${k}`, px + 10, yy);
+        ctx.fillStyle = active ? 'rgba(240,246,244,0.92)' : 'rgba(200,222,226,0.62)';
+        ctx.fillText(v, px + 46, yy);
+      });
+    } else {
+      const text = this.scene === 'world'
+        ? '海图 · 方向键/摇杆 选择 · Enter/A 确认 · Q/B 返回'
+        : (this.scene === 'result' ? '结算 · 方向键/摇杆 选择 · Enter/A 确认' : this._deviceLine());
+      ctx.font = '11px sans-serif';
+      const tw = ctx.measureText(text).width;
+      const bw = tw + 22, bh = 20;
+      const bx = Math.round((this.viewW - bw) / 2);
+      const by = Math.round(this.viewH - sa.bottom - bh - 8);
+      ctx.globalAlpha = 0.78;
+      ctx.fillStyle = 'rgba(5,16,20,0.68)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = 'rgba(226,240,240,0.86)';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, this.viewW / 2, by + bh / 2 + 0.5);
+    }
+    if (this._inputHintT > 0 && this._inputHintMsg) {
+      const msg = this._inputHintMsg;
+      ctx.font = '12px sans-serif';
+      const tw = ctx.measureText(msg).width;
+      const bw = Math.min(this.viewW - 24, tw + 26), bh = 24;
+      const bx = Math.round((this.viewW - bw) / 2);
+      const by = Math.round(sa.top + 10);
+      ctx.globalAlpha = Math.min(1, this._inputHintT);
+      ctx.fillStyle = 'rgba(8,24,28,0.86)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = '#c8fff0';
+      ctx.textAlign = 'center';
+      ctx.fillText(msg, this.viewW / 2, by + bh / 2 + 1);
+    }
+    ctx.restore();
+  }
+
+  // 暂停层：原型只做“停/继续/回港”，不写入任何玩法状态
+  _renderPause(ctx) {
+    const w = this.viewW, h = this.viewH;
+    ctx.save();
+    ctx.fillStyle = 'rgba(3,10,14,0.72)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f2e6c8';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText('已暂停', w / 2, h / 2 - 64);
+    ctx.fillStyle = 'rgba(210,230,235,0.75)';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(this._deviceLine(), w / 2, h / 2 - 28);
+    for (const b of this._pauseRects()) {
+      const active = this._isDesktopUI() && this._focusItems()[this._focusIdx] && this._focusItems()[this._focusIdx].id === b.id;
+      ctx.fillStyle = active ? 'rgba(255,233,176,0.18)' : 'rgba(8,24,28,0.82)';
+      ctx.strokeStyle = active ? '#ffe9b0' : 'rgba(159,232,224,0.45)';
+      ctx.lineWidth = active ? 2 : 1.2;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(b.x, b.y, b.w, b.h, 10);
+      else ctx.rect(b.x, b.y, b.w, b.h);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#e8f3ef';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 + 1);
+    }
+    ctx.fillStyle = 'rgba(200,220,225,0.55)';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('Enter / A 确认 · Esc / Start 继续 · Q / B 回港', w / 2, h / 2 + 92);
+    ctx.restore();
+  }
+
   _toMenu() {
     const wasRun = this.scene === 'game';
     if (this.onlineSession) {
@@ -528,6 +874,7 @@ export class Game {
     this.fade = 0;
     this.hitstop = 0;
     this.slowmo = 0;
+    this.paused = false;
     if (this.levelup) this.levelup.close();
     // 回到菜单首页：关掉上次可能停留的二级面板（编队/设置/图鉴/大厅等）
     if (this.menu) {
@@ -842,6 +1189,7 @@ export class Game {
   _startRunNow() {
     this._resetRun();
     this.result.close();
+    this.paused = false;
     this.scene = 'game';
     this.fade = 1;
     this.input.enabled = true;
@@ -4508,6 +4856,11 @@ export class Game {
   }
 
   update(dt) {
+    // 键盘/手柄边沿每帧先消费：菜单导航、暂停、局内动作都走同一条入口。
+    this._updateInputDevices(dt);
+    // 输入可能在本帧把菜单切到海图：海图由 WorldGame.update 接管，这里立即让出，
+    // 否则会继续走局内分支并访问尚未创建的 director。
+    if (this.scene === 'world') return;
     // 世界层还没烘焙完：只更新菜单，避免访问 this.sea/this.camera
     if (!this._worldReady) { if (this.menu) this.menu.update(dt); return; }
     // 命中顿帧：中/重档命中后冻结世界一瞬。联机不冻结，避免本地时钟与权威快照错位。
@@ -4587,6 +4940,16 @@ export class Game {
       this._pollResultNotice();
       this.sound.setTheme('result');
       this.sound.update(dt, { storm: 0.1, scene: 'result', win: !!(this._pending && this._pending.win) });
+      return;
+    }
+
+    // 局内暂停（键盘 Esc / 手柄 Start）：世界、敌人、计时全部冻结，只保留海面呼吸
+    if (this.paused) {
+      this.sea.update(dt);
+      this.seaLife.update(dt * 0.3, this.ship);
+      if (this.postfx) this.postfx.update(dt);
+      if (this.hud) this.hud.update(dt * 0.4);
+      this.sound.update(dt, { storm: 0.16, scene: 'levelup' });
       return;
     }
 
@@ -5154,6 +5517,7 @@ export class Game {
   _finishRun(win) {
     if (this.finished) return;
     this.finished = true;
+    this.paused = false;
     // 防御：任何路径在升级面板打开时结束本局，都不能把三选一叠在结算页上
     if (this.levelup) this.levelup.close();
     this.fx.clear();
@@ -5690,12 +6054,14 @@ export class Game {
     // ── 主菜单：海面做背景 + 菜单 UI
     if (this.scene === 'menu') {
       // 世界层未就绪时只画菜单（主视觉底图由 menu 自己铺满，视觉一致）
-      if (!this._worldReady) { this.menu.render(ui, this.seed); this._renderBakeOverlay(ui); return; }
+      if (!this._worldReady) { this.menu.render(ui, this.seed); this._renderBakeOverlay(ui); this._renderInputFocus(ui); this._renderInputHints(ui); return; }
       this.seaGL.render(cam, this.sea, null);
       ctx.drawImage(this.glCanvas, 0, 0, this.viewW, this.viewH);
       this.seaLife.render(ctx, cam, this.viewW, this.viewH);
       if (lowRes) ui.drawImage(this.worldCanvas, 0, 0, this.viewW, this.viewH);
       this.menu.render(ui, this.seed);
+      this._renderInputFocus(ui);
+      this._renderInputHints(ui);
       return;
     }
 
@@ -6023,6 +6389,10 @@ export class Game {
 
     // 撤离结算（成功/沉船共用同一面板）
     if (this.scene === 'result' && this.result.active) this.result.render(ctx);
+    // 键盘/手柄原型层：暂停遮罩 → 焦点框 → 输入提示条（永远压在最上层）
+    if (this.paused) this._renderPause(ctx);
+    this._renderInputFocus(ctx);
+    this._renderInputHints(ctx);
     this._profMark('hud');
 
     // 恢复相机（震屏偏移只在渲染期生效）

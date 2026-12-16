@@ -6,6 +6,26 @@ import { ACTION } from './actionconfig.js';
 // 既能吃掉同帧重复派发，又不会把玩家 100ms 内的第二次快速点击吞掉。
 const DUP_TAP_MS = 90;
 
+// ── 键盘 / 手柄映射（Wave 3 原型）──
+// 语义动作：up/down/left/right 在菜单里是导航、在局内是移动；dash/skill/pause/back 全局同义。
+const KEY_ACTIONS = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
+  Space: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash',
+  KeyJ: 'skill', KeyK: 'skill',
+  Escape: 'pause', KeyP: 'pause',
+  Enter: 'confirm', NumpadEnter: 'confirm',
+  KeyQ: 'back', Backspace: 'back',
+};
+// 标准 Gamepad 映射：0=A 1=B 4=LB 5=RB 6=LT 7=RT 9=Start 12~15=十字键
+const PAD_BUTTON_ACTIONS = {
+  0: 'confirm', 1: 'back', 4: 'skill', 6: 'skill', 5: 'dash', 7: 'dash', 9: 'pause',
+  12: 'up', 13: 'down', 14: 'left', 15: 'right',
+};
+const PAD_DEAD = 0.22;
+const PAD_NAV_AT = 0.55;
+const PAD_NAV_REPEAT = 0.34;
+
 // 三段摇杆曲线：在 [输入比例, 输出推力] 控制点之间做 smoothstep 插值。
 // 比单一指数曲线更容易读出"轻推到底推了几成"，微调段也不会一跳就快。
 function segCurve(n, pts) {
@@ -56,6 +76,18 @@ export class Input {
     this._lastTapX = 0;
     this._lastTapY = 0;
 
+    // ── 桌面输入（键盘 / 手柄）：Wave 3 可丢弃原型，只进预览与桌面容器 ──
+    // 三套输入共用同一组摇杆通道，但每帧只允许一个来源写入，避免双重位移/双冲刺。
+    this.device = this._defaultDevice();
+    this.onInput = null;          // 任意键/手柄被按下时回调（解锁音频）
+    this._actions = [];           // 待消费的按键边沿（up/down/confirm/dash/...）
+    this._keys = new Set();
+    this._pad = { connected: false, index: -1, id: '', prev: [] };
+    this._padNavX = 0;
+    this._padNavY = 0;
+    this._padNavT = 0;
+    this._bindDesktop();
+
     tt.onTouchStart((e) => this._onStart(e));
     tt.onTouchMove((e) => this._onMove(e));
     tt.onTouchEnd((e) => this._onEnd(e));
@@ -70,6 +102,207 @@ export class Input {
 
   channel(id) {
     return this.channels[id] || this.channels[0];
+  }
+
+  // 键盘 / 手柄监听：只在浏览器容器存在时挂载，小游戏真机走原触摸链路。
+  _bindDesktop() {
+    try {
+      if (typeof window === 'undefined' || !window.addEventListener) return;
+      window.addEventListener('keydown', (e) => this._onKey(e, true));
+      window.addEventListener('keyup', (e) => this._onKey(e, false));
+      window.addEventListener('blur', () => this._keys.clear());
+      window.addEventListener('gamepadconnected', (e) => {
+        const gp = e.gamepad || {};
+        this._pad.connected = true;
+        this._pad.index = gp.index != null ? gp.index : this._pad.index;
+        this._pad.id = gp.id || this._pad.id;
+        this.device = 'gamepad';
+        this._actions.push('gamepad-connected');
+      });
+      window.addEventListener('gamepaddisconnected', () => {
+        this._pad.connected = false;
+        this._pad.index = -1;
+        this._pad.prev = [];
+        this._keys.clear();
+        this.device = this._defaultDevice();
+        this._actions.push('gamepad-disconnected');
+      });
+    } catch (e) { /* 非浏览器容器：保持纯触摸 */ }
+  }
+
+  _defaultDevice() {
+    // 桌面容器优先键盘（鼠标/触控板是 fine pointer）；移动端沿用触控
+    try {
+      if (typeof window !== 'undefined' && window.matchMedia
+        && window.matchMedia('(pointer: fine)').matches) return 'keyboard';
+    } catch (e) { /* ignore */ }
+    const touch = typeof navigator !== 'undefined' && (navigator.maxTouchPoints || 0) > 0;
+    return touch ? 'touch' : 'keyboard';
+  }
+
+  _onKey(e, down) {
+    const code = e.code || '';
+    const act = KEY_ACTIONS[code];
+    if (!act) return;
+    // 方向键/空格会滚动页面，预览页必须吃掉默认行为（不拦截 F5/F12 等浏览器键）
+    try { e.preventDefault(); } catch (err) { /* ignore */ }
+    if (!down) { this._keys.delete(code); return; }
+    if (e.repeat) return;
+    this._keys.add(code);
+    // 最近使用的设备接管提示；触摸仍按着时不抢提示，避免"手在拖摇杆、提示已跳键盘"
+    const touchOn = this.channels.some((c) => c.active && c.touchId !== null);
+    if (!touchOn) this.device = 'keyboard';
+    this._actions.push(act);
+    if (this.onInput) this.onInput();
+  }
+
+  clearKeys() {
+    this._keys.clear();
+  }
+
+  // 手柄轮询 + 摇杆/按键边沿。dt 用于摇杆导航重复。
+  _readPad(dt) {
+    const none = { dx: 0, dy: 0, mag: 0 };
+    if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return none;
+    let list = [];
+    try { list = navigator.getGamepads() || []; } catch (e) { return none; }
+    let gp = null;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i] && list[i].connected) { gp = list[i]; break; }
+    }
+    if (!gp) {
+      if (this._pad.connected) {
+        this._pad.connected = false;
+        this._pad.index = -1;
+        this._pad.prev = [];
+        this.device = this._defaultDevice();
+        this._actions.push('gamepad-disconnected');
+      }
+      return none;
+    }
+    if (!this._pad.connected) {
+      this._pad.connected = true;
+      this._pad.index = gp.index;
+      this._pad.id = gp.id || 'gamepad';
+      this._actions.push('gamepad-connected');
+    }
+    const b = gp.buttons || [];
+    const pressed = (i) => !!(b[i] && (b[i].pressed || b[i].value > 0.5));
+    // 按键边沿
+    for (let i = 0; i < b.length; i++) {
+      const now = pressed(i);
+      const was = !!this._pad.prev[i];
+      if (now && !was) {
+        const act = PAD_BUTTON_ACTIONS[i];
+        if (act) this._actions.push(act);
+        this.device = 'gamepad';
+        if (this.onInput) this.onInput();
+      }
+      this._pad.prev[i] = now;
+    }
+    // 左摇杆
+    const ax = gp.axes && Number.isFinite(gp.axes[0]) ? gp.axes[0] : 0;
+    const ay = gp.axes && Number.isFinite(gp.axes[1]) ? gp.axes[1] : 0;
+    let dx = 0, dy = 0, mag = 0;
+    const len = Math.hypot(ax, ay);
+    if (len > PAD_DEAD) {
+      dx = ax / len; dy = ay / len;
+      mag = Math.min(1, (len - PAD_DEAD) / (1 - PAD_DEAD));
+    }
+    // 十字键：数字移动与键帽完全一致
+    let kx = 0, ky = 0;
+    if (pressed(14)) kx -= 1;
+    if (pressed(15)) kx += 1;
+    if (pressed(12)) ky -= 1;
+    if (pressed(13)) ky += 1;
+    if (kx || ky) {
+      const l = Math.hypot(kx, ky);
+      dx = kx / l; dy = ky / l; mag = Math.max(mag, 0.85);
+    }
+    // 菜单导航：摇杆推到 PAD_NAV_AT 以上产生一次方向边沿，按住按 PAD_NAV_REPEAT 重复
+    this._padNavT = Math.max(0, (this._padNavT || 0) - (dt || 0));
+    let nx = 0, ny = 0;
+    if (Math.abs(ax) > PAD_NAV_AT || Math.abs(ay) > PAD_NAV_AT) {
+      if (Math.abs(ax) >= Math.abs(ay)) nx = Math.sign(ax);
+      else ny = Math.sign(ay);
+    }
+    if (nx || ny) {
+      this.device = 'gamepad';
+      const changed = nx !== this._padNavX || ny !== this._padNavY;
+      if (changed || this._padNavT <= 0) {
+        this._actions.push(nx < 0 ? 'left' : nx > 0 ? 'right' : ny < 0 ? 'up' : 'down');
+        this._padNavT = changed ? 0.45 : PAD_NAV_REPEAT;
+      }
+    } else {
+      this._padNavT = 0;
+    }
+    this._padNavX = nx;
+    this._padNavY = ny;
+    return { dx, dy, mag };
+  }
+
+  // 每帧调用：返回本帧语义动作边沿，并在 allowMove 时把键盘/手柄写进 0 号通道。
+  pollDevices(dt, allowMove = true) {
+    const out = this._actions.slice();
+    this._actions.length = 0;
+    // 先判触摸占用：触摸中的这一帧，键盘/手柄既不写位移也不抢提示
+    const touchOn = this.channels.some((c) => c.active && c.touchId !== null);
+    const pad = this._readPad(dt);
+    let kx = 0, ky = 0;
+    if (this._keys.has('KeyA') || this._keys.has('ArrowLeft')) kx -= 1;
+    if (this._keys.has('KeyD') || this._keys.has('ArrowRight')) kx += 1;
+    if (this._keys.has('KeyW') || this._keys.has('ArrowUp')) ky -= 1;
+    if (this._keys.has('KeyS') || this._keys.has('ArrowDown')) ky += 1;
+    const klen = Math.hypot(kx, ky);
+    const padMove = pad.mag > 0.05;
+    if (padMove) this.device = 'gamepad';
+    else if (klen > 0) this.device = 'keyboard';
+
+    // 触摸占用时，键盘/手柄的位移与冲刺/技能一律让位（暂停/返回/确认仍可用）
+    if (touchOn) {
+      this.device = 'touch';
+      this._releaseVirtual();
+      return out;
+    }
+    if (!allowMove) {
+      this._releaseVirtual();
+      return out;
+    }
+    const ch = this.channels[0];
+    let dx = 0, dy = 0, mag = 0;
+    if (padMove) {
+      dx = pad.dx; dy = pad.dy; mag = pad.mag;
+    } else if (klen > 0) {
+      dx = kx / klen; dy = ky / klen; mag = 1;
+    }
+    if (mag > 0) {
+      ch.touchId = null;
+      ch.active = true;
+      ch.virtual = true;
+      ch.dx = dx; ch.dy = dy; ch.mag = mag;
+      // 虚拟摇杆没有屏幕原点：render() 会跳过 virtual 通道，不画幽灵摇杆
+      if (!ch.originX && !ch.originY) {
+        ch.originX = this.screenW * 0.22;
+        ch.originY = this.screenH * 0.72;
+      }
+    } else {
+      this._releaseVirtual();
+    }
+    return out;
+  }
+
+  _releaseVirtual() {
+    const ch = this.channels[0];
+    if (ch && ch.virtual) this._releaseChannel(ch);
+  }
+
+  // 供 UI 提示：当前生效设备 + 手柄连接状态
+  deviceInfo() {
+    return {
+      device: this.device,
+      padConnected: !!this._pad.connected,
+      padId: this._pad.id || '',
+    };
   }
 
   setMode(mode) {
@@ -118,6 +351,8 @@ export class Input {
     this._zoneTouch.clear();
     this._tapTrack.clear();
     this._lastTapAt = 0;
+    this._keys.clear();
+    this._actions.length = 0;
   }
 
   _release(index = 0) {
@@ -127,12 +362,14 @@ export class Input {
   _releaseChannel(ch) {
     ch.touchId = null;
     ch.active = false;
+    ch.virtual = false;
     ch.dx = 0; ch.dy = 0; ch.mag = 0;
   }
 
   _onStart(e) {
     const t0 = e.changedTouches[0];
     if (!t0) return;
+    this.device = 'touch';
     // 当前模拟器会把一次点击派发两次；同位置短窗去重，防止模式切换两次/双指通道串号
     const now = Date.now();
     const sig = `${Math.round(t0.clientX)},${Math.round(t0.clientY)}`;
@@ -268,7 +505,7 @@ export class Input {
   render(ctx) {
     const c = CONFIG.joystick;
     for (const ch of this.channels) {
-      if (!ch.active) continue;
+      if (!ch.active || ch.virtual) continue;
       ctx.save();
       ctx.globalAlpha = 0.28;
       ctx.strokeStyle = ch.id === 0 ? '#f0d79c' : '#9fe8e0';
