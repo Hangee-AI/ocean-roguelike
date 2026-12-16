@@ -888,10 +888,11 @@ export class Menu {
   _settingsLayout() {
     const w = this.w, h = this.h;
     const groups = [
-      { label: '体感反馈', keys: ['vibrate', 'music', 'sfx'] },
+      { label: '体感反馈', keys: ['vibrate', 'music', 'musicVolume', 'sfx', 'sfxVolume'] },
       { label: '视觉显示', keys: ['colorblind', 'text', 'theme'] },
       { label: '关于', keys: ['legal', 'guide'] },
     ];
+    const totalRows = groups.reduce((n, g) => n + g.keys.length, 0);
     const portrait = this._portrait;
     const rows = [], labels = [];
     if (portrait) {
@@ -904,8 +905,9 @@ export class Menu {
       const doneTop = p.y + p.h - doneH - (short ? 8 : 12);
       const labelH = short ? 20 : 24;
       const space = doneTop - (p.y + headH) - (short ? 44 : 16);
-      const rowH = Math.max(short ? 28 : 38, Math.min(56, Math.floor((space - 3 * labelH - (short ? 24 : 40)) / 8)));
       const gap = short ? 12 : 20;
+      const rowH = Math.max(20, Math.min(56,
+        Math.floor((space - groups.length * labelH - (groups.length - 1) * gap) / totalRows)));
       let y = p.y + headH;
       groups.forEach((g, gi) => {
         labels.push({ label: g.label, y: y + 13, x: p.x + pad, w: p.w - pad * 2 });
@@ -930,9 +932,10 @@ export class Menu {
       const doneTop = compact ? p.y + 16 : p.y + p.h - doneH - 20;
       const labelH = compact ? 18 : 24;
       const space = (compact ? p.y + p.h - 16 : doneTop) - (p.y + headH) - 12;
-      let rowH = Math.max(compact ? 22 : 26, Math.min(44, Math.floor((space - 3 * labelH - 30) / 8)));
-      const base = 8 * rowH + 3 * labelH;
-      const gap = Math.max(4, (space - base) / 3);
+      const rowH = Math.max(14, Math.min(44,
+        Math.floor((space - groups.length * labelH - 12) / totalRows)));
+      const base = totalRows * rowH + groups.length * labelH;
+      const gap = Math.max(4, (space - base) / (groups.length - 1));
       let y = p.y + headH;
       groups.forEach((g, gi) => {
         labels.push({ label: g.label, y: y + (compact ? 9 : 13), x: p.x + rail + pad, w: p.w - rail - pad * 2 });
@@ -1029,7 +1032,9 @@ export class Menu {
     const values = {
       vibrate: s && s.vibrate ? '开' : '关',
       music: s && s.music ? '开' : '关',
+      musicVolume: s && s.volumeLabel ? s.volumeLabel('musicVolume') : '高',
       sfx: s && s.sfx ? '开' : '关',
+      sfxVolume: s && s.volumeLabel ? s.volumeLabel('sfxVolume') : '高',
       colorblind: s && s.colorblind ? '开' : '关',
       text: s ? s.textLabel() : '标准',
       theme: (THEMES[getThemeId()] || {}).name || '深海衬线',
@@ -1052,7 +1057,8 @@ export class Menu {
       ctx.fillStyle = T.inkSoft;
       ctx.font = `${this._portrait ? 14 : 13}px ${T.font}`;
       _snapText(ctx, {
-        vibrate: '震动反馈', music: '背景音乐', sfx: '音效',
+        vibrate: '震动反馈', music: '背景音乐', musicVolume: '音乐音量',
+        sfx: '音效', sfxVolume: '音效音量',
         colorblind: '色盲友好配色', text: '文字大小', theme: '界面主题',
         legal: '隐私政策 / 用户协议', guide: '新手引导 · 重看',
       }[r.key], r.x, r.y + r.h / 2);
@@ -1121,6 +1127,7 @@ export class Menu {
           if (r.key === 'guide') { this.showSettings = false; this.showCodex = true; this.codexTab = 4; return null; }
           if (r.key === 'text') s.cycleText();
           else if (r.key === 'theme') cycleTheme();
+          else if (r.key === 'musicVolume' || r.key === 'sfxVolume') s.cycleVolume(r.key);
           else s.toggle(r.key);
           return null;
         }
