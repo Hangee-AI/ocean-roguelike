@@ -1,0 +1,760 @@
+{
+  "sha": "576bb3a",
+  "views": {
+    "reef": {
+      "1440x810": {
+        "warn": {
+          "state": "warn",
+          "t": 40.27,
+          "anchor": {
+            "x": 2291.6,
+            "y": 1990.9
+          }
+        },
+        "active": {
+          "state": "active",
+          "t": 0.9,
+          "stats": {
+            "biome": "reef",
+            "id": "coralBloom",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40,
+            "fishPushed": 6,
+            "pickups": 1,
+            "itemPickups": 0,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "fade": {
+          "state": "fade",
+          "t": 0.3,
+          "stats": {
+            "biome": "reef",
+            "id": "coralBloom",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40,
+            "fishPushed": 6,
+            "pickups": 1,
+            "itemPickups": 0,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "errors": []
+      },
+      "390x844": {
+        "warn": {
+          "state": "warn",
+          "t": 40.32,
+          "anchor": {
+            "x": 2291.6,
+            "y": 1990.9
+          }
+        },
+        "active": {
+          "state": "active",
+          "t": 0.87,
+          "stats": {
+            "biome": "reef",
+            "id": "coralBloom",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40.02,
+            "fishPushed": 7,
+            "pickups": 1,
+            "itemPickups": 0,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "fade": {
+          "state": "fade",
+          "t": 0.33,
+          "stats": {
+            "biome": "reef",
+            "id": "coralBloom",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40.02,
+            "fishPushed": 7,
+            "pickups": 1,
+            "itemPickups": 0,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "errors": []
+      }
+    },
+    "ice": {
+      "1440x810": {
+        "warn": {
+          "state": "warn",
+          "t": 40.3,
+          "anchor": {
+            "x": 960,
+            "y": 792
+          }
+        },
+        "active": {
+          "state": "active",
+          "t": 1.5,
+          "stats": {
+            "biome": "ice",
+            "id": "iceCalving",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40,
+            "fishPushed": 1,
+            "pickups": 0,
+            "itemPickups": 0,
+            "routeOpened": 1,
+            "iceStrikes": 2,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "fade": {
+          "state": "fade",
+          "t": 0.37,
+          "stats": {
+            "biome": "ice",
+            "id": "iceCalving",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40,
+            "fishPushed": 3,
+            "pickups": 0,
+            "itemPickups": 0,
+            "routeOpened": 1,
+            "iceStrikes": 4,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "errors": []
+      },
+      "390x844": {
+        "warn": {
+          "state": "warn",
+          "t": 40.28,
+          "anchor": {
+            "x": 960,
+            "y": 792
+          }
+        },
+        "active": {
+          "state": "active",
+          "t": 1.5,
+          "stats": {
+            "biome": "ice",
+            "id": "iceCalving",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40.02,
+            "fishPushed": 2,
+            "pickups": 0,
+            "itemPickups": 0,
+            "routeOpened": 1,
+            "iceStrikes": 2,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "fade": {
+          "state": "fade",
+          "t": 0.37,
+          "stats": {
+            "biome": "ice",
+            "id": "iceCalving",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40.02,
+            "fishPushed": 4,
+            "pickups": 0,
+            "itemPickups": 0,
+            "routeOpened": 1,
+            "iceStrikes": 4,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "errors": []
+      }
+    },
+    "graveyard": {
+      "1440x810": {
+        "warn": {
+          "state": "warn",
+          "t": 40.33,
+          "anchor": {
+            "x": 1196.6,
+            "y": 981.2
+          }
+        },
+        "active": {
+          "state": "active",
+          "t": 1.9,
+          "stats": {
+            "biome": "graveyard",
+            "id": "ghostBroadside",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40,
+            "fishPushed": 0,
+            "pickups": 1,
+            "itemPickups": 1,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 2,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "fade": {
+          "state": "fade",
+          "t": 0.27,
+          "stats": {
+            "biome": "graveyard",
+            "id": "ghostBroadside",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40,
+            "fishPushed": 0,
+            "pickups": 1,
+            "itemPickups": 1,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 2,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "errors": []
+      },
+      "390x844": {
+        "warn": {
+          "state": "warn",
+          "t": 40.35,
+          "anchor": {
+            "x": 1196.6,
+            "y": 981.2
+          }
+        },
+        "active": {
+          "state": "active",
+          "t": 1.9,
+          "stats": {
+            "biome": "graveyard",
+            "id": "ghostBroadside",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40.02,
+            "fishPushed": 0,
+            "pickups": 1,
+            "itemPickups": 1,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 2,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "fade": {
+          "state": "fade",
+          "t": 0.3,
+          "stats": {
+            "biome": "graveyard",
+            "id": "ghostBroadside",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40.02,
+            "fishPushed": 0,
+            "pickups": 1,
+            "itemPickups": 1,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 2,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "errors": []
+      }
+    },
+    "trench": {
+      "1440x810": {
+        "warn": {
+          "state": "warn",
+          "t": 40.28,
+          "anchor": {
+            "x": 1600,
+            "y": 1200
+          }
+        },
+        "active": {
+          "state": "active",
+          "t": 1.6,
+          "stats": {
+            "biome": "trench",
+            "id": "abyssGeyser",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40.02,
+            "fishPushed": 0,
+            "pickups": 0,
+            "itemPickups": 0,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 2,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "fade": {
+          "state": "fade",
+          "t": 0.33,
+          "stats": {
+            "biome": "trench",
+            "id": "abyssGeyser",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40.02,
+            "fishPushed": 0,
+            "pickups": 0,
+            "itemPickups": 0,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 4,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "errors": []
+      },
+      "390x844": {
+        "warn": {
+          "state": "warn",
+          "t": 40.32,
+          "anchor": {
+            "x": 1600,
+            "y": 1200
+          }
+        },
+        "active": {
+          "state": "active",
+          "t": 1.6,
+          "stats": {
+            "biome": "trench",
+            "id": "abyssGeyser",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40.02,
+            "fishPushed": 0,
+            "pickups": 0,
+            "itemPickups": 0,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 2,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "fade": {
+          "state": "fade",
+          "t": 0.33,
+          "stats": {
+            "biome": "trench",
+            "id": "abyssGeyser",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40.02,
+            "fishPushed": 0,
+            "pickups": 0,
+            "itemPickups": 0,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 4,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "errors": []
+      }
+    },
+    "village": {
+      "1440x810": {
+        "warn": {
+          "state": "warn",
+          "t": 40.27,
+          "anchor": {
+            "x": 1686.5,
+            "y": 964.7
+          }
+        },
+        "active": {
+          "state": "active",
+          "t": 1.87,
+          "stats": {
+            "biome": "village",
+            "id": "lanternTide",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40,
+            "fishPushed": 0,
+            "pickups": 0,
+            "itemPickups": 0,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "fade": {
+          "state": "fade",
+          "t": 0.4,
+          "stats": {
+            "biome": "village",
+            "id": "lanternTide",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40,
+            "fishPushed": 0,
+            "pickups": 0,
+            "itemPickups": 0,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "errors": []
+      },
+      "390x844": {
+        "warn": {
+          "state": "warn",
+          "t": 40.28,
+          "anchor": {
+            "x": 1686.5,
+            "y": 964.7
+          }
+        },
+        "active": {
+          "state": "active",
+          "t": 1.73,
+          "stats": {
+            "biome": "village",
+            "id": "lanternTide",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40.02,
+            "fishPushed": 0,
+            "pickups": 0,
+            "itemPickups": 0,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "fade": {
+          "state": "fade",
+          "t": 0.4,
+          "stats": {
+            "biome": "village",
+            "id": "lanternTide",
+            "fired": 1,
+            "activated": 1,
+            "firedAt": 40.02,
+            "fishPushed": 0,
+            "pickups": 0,
+            "itemPickups": 0,
+            "routeOpened": 0,
+            "iceStrikes": 0,
+            "iceHits": 0,
+            "volleys": 0,
+            "volleyHits": 0,
+            "eruptions": 0,
+            "geyserHits": 0,
+            "raftRides": 0,
+            "soundStart": 1,
+            "soundPeak": 1
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  "lowTier": {
+    "reef": {
+      "state": "active",
+      "t": 0.83,
+      "stats": {
+        "biome": "reef",
+        "id": "coralBloom",
+        "fired": 1,
+        "activated": 1,
+        "firedAt": 40.02,
+        "fishPushed": 4,
+        "pickups": 1,
+        "itemPickups": 0,
+        "routeOpened": 0,
+        "iceStrikes": 0,
+        "iceHits": 0,
+        "volleys": 0,
+        "volleyHits": 0,
+        "eruptions": 0,
+        "geyserHits": 0,
+        "raftRides": 0,
+        "soundStart": 1,
+        "soundPeak": 1
+      },
+      "low": true,
+      "errors": []
+    },
+    "ice": {
+      "state": "active",
+      "t": 1.5,
+      "stats": {
+        "biome": "ice",
+        "id": "iceCalving",
+        "fired": 1,
+        "activated": 1,
+        "firedAt": 40.02,
+        "fishPushed": 0,
+        "pickups": 0,
+        "itemPickups": 0,
+        "routeOpened": 1,
+        "iceStrikes": 2,
+        "iceHits": 0,
+        "volleys": 0,
+        "volleyHits": 0,
+        "eruptions": 0,
+        "geyserHits": 0,
+        "raftRides": 0,
+        "soundStart": 1,
+        "soundPeak": 1
+      },
+      "low": true,
+      "errors": []
+    },
+    "graveyard": {
+      "state": "active",
+      "t": 1.9,
+      "stats": {
+        "biome": "graveyard",
+        "id": "ghostBroadside",
+        "fired": 1,
+        "activated": 1,
+        "firedAt": 40,
+        "fishPushed": 0,
+        "pickups": 0,
+        "itemPickups": 0,
+        "routeOpened": 0,
+        "iceStrikes": 0,
+        "iceHits": 0,
+        "volleys": 2,
+        "volleyHits": 0,
+        "eruptions": 0,
+        "geyserHits": 0,
+        "raftRides": 0,
+        "soundStart": 1,
+        "soundPeak": 1
+      },
+      "low": true,
+      "errors": []
+    },
+    "trench": {
+      "state": "active",
+      "t": 1.6,
+      "stats": {
+        "biome": "trench",
+        "id": "abyssGeyser",
+        "fired": 1,
+        "activated": 1,
+        "firedAt": 40,
+        "fishPushed": 0,
+        "pickups": 0,
+        "itemPickups": 0,
+        "routeOpened": 0,
+        "iceStrikes": 0,
+        "iceHits": 0,
+        "volleys": 0,
+        "volleyHits": 0,
+        "eruptions": 2,
+        "geyserHits": 0,
+        "raftRides": 0,
+        "soundStart": 1,
+        "soundPeak": 1
+      },
+      "low": true,
+      "errors": []
+    },
+    "village": {
+      "state": "active",
+      "t": 1.8,
+      "stats": {
+        "biome": "village",
+        "id": "lanternTide",
+        "fired": 1,
+        "activated": 1,
+        "firedAt": 40,
+        "fishPushed": 0,
+        "pickups": 0,
+        "itemPickups": 0,
+        "routeOpened": 0,
+        "iceStrikes": 0,
+        "iceHits": 0,
+        "volleys": 0,
+        "volleyHits": 0,
+        "eruptions": 0,
+        "geyserHits": 0,
+        "raftRides": 0,
+        "soundStart": 1,
+        "soundPeak": 1
+      },
+      "low": true,
+      "errors": []
+    }
+  },
+  "edge": {
+    "reef": {
+      "state": "active",
+      "offscreen": true
+    },
+    "ice": {
+      "state": "active",
+      "offscreen": true
+    },
+    "graveyard": {
+      "state": "active",
+      "offscreen": true
+    },
+    "trench": {
+      "state": "active",
+      "offscreen": true
+    },
+    "village": {
+      "state": "active",
+      "offscreen": true
+    }
+  },
+  "ts": "2026-12-18 00:34:45"
+}

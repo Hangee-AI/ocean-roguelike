@@ -1,0 +1,194 @@
+{
+  "runsPerMap": 48,
+  "maps": {
+    "reef": {
+      "n": 48,
+      "wins": 44,
+      "winRate": 91.7,
+      "arms": {
+        "items": {
+          "n": 24,
+          "wins": 21,
+          "winRate": 87.5
+        },
+        "noitems": {
+          "n": 24,
+          "wins": 23,
+          "winRate": 95.8
+        }
+      },
+      "meanDuration": 173.8,
+      "medianDuration": 180.0,
+      "minDuration": 101.8,
+      "maxDuration": 180.0,
+      "errors": 0,
+      "spectacleIds": [
+        "coralBloom"
+      ],
+      "spectacleFired": 48,
+      "spectacleActivated": 48,
+      "spectacleStates": [
+        "done"
+      ],
+      "causes": {
+        "fish": 4
+      }
+    },
+    "ice": {
+      "n": 48,
+      "wins": 23,
+      "winRate": 47.9,
+      "arms": {
+        "items": {
+          "n": 24,
+          "wins": 17,
+          "winRate": 70.8
+        },
+        "noitems": {
+          "n": 24,
+          "wins": 6,
+          "winRate": 25.0
+        }
+      },
+      "meanDuration": 140.9,
+      "medianDuration": 155.8,
+      "minDuration": 68.8,
+      "maxDuration": 180.0,
+      "errors": 0,
+      "spectacleIds": [
+        "iceCalving"
+      ],
+      "spectacleFired": 48,
+      "spectacleActivated": 48,
+      "spectacleStates": [
+        "done"
+      ],
+      "causes": {
+        "fish": 10,
+        "shark": 5,
+        "ice": 4,
+        "eel": 2,
+        "angler": 1,
+        "boss": 1,
+        "poison": 1,
+        "rammer": 1
+      }
+    },
+    "graveyard": {
+      "n": 48,
+      "wins": 34,
+      "winRate": 70.8,
+      "arms": {
+        "items": {
+          "n": 24,
+          "wins": 19,
+          "winRate": 79.2
+        },
+        "noitems": {
+          "n": 24,
+          "wins": 15,
+          "winRate": 62.5
+        }
+      },
+      "meanDuration": 162.5,
+      "medianDuration": 180.0,
+      "minDuration": 81.9,
+      "maxDuration": 180.0,
+      "errors": 0,
+      "spectacleIds": [
+        "ghostBroadside"
+      ],
+      "spectacleFired": 48,
+      "spectacleActivated": 48,
+      "spectacleStates": [
+        "done"
+      ],
+      "causes": {
+        "shark": 7,
+        "angler": 3,
+        "eel": 2,
+        "fish": 1,
+        "rammer": 1
+      }
+    },
+    "trench": {
+      "n": 48,
+      "wins": 19,
+      "winRate": 39.6,
+      "arms": {
+        "items": {
+          "n": 24,
+          "wins": 11,
+          "winRate": 45.8
+        },
+        "noitems": {
+          "n": 24,
+          "wins": 8,
+          "winRate": 33.3
+        }
+      },
+      "meanDuration": 131.7,
+      "medianDuration": 111.4,
+      "minDuration": 66.5,
+      "maxDuration": 180.0,
+      "errors": 0,
+      "spectacleIds": [
+        "abyssGeyser"
+      ],
+      "spectacleFired": 48,
+      "spectacleActivated": 48,
+      "spectacleStates": [
+        "done"
+      ],
+      "causes": {
+        "fish": 10,
+        "puffer": 6,
+        "shark": 6,
+        "angler": 5,
+        "eel": 2
+      }
+    },
+    "village": {
+      "n": 48,
+      "wins": 41,
+      "winRate": 85.4,
+      "arms": {
+        "items": {
+          "n": 24,
+          "wins": 21,
+          "winRate": 87.5
+        },
+        "noitems": {
+          "n": 24,
+          "wins": 20,
+          "winRate": 83.3
+        }
+      },
+      "meanDuration": 171.8,
+      "medianDuration": 180.0,
+      "minDuration": 100.7,
+      "maxDuration": 180.0,
+      "errors": 0,
+      "spectacleIds": [
+        "lanternTide"
+      ],
+      "spectacleFired": 48,
+      "spectacleActivated": 48,
+      "spectacleStates": [
+        "done"
+      ],
+      "causes": {
+        "fish": 3,
+        "angler": 2,
+        "rammer": 1,
+        "shark": 1
+      }
+    }
+  },
+  "total": {
+    "n": 240,
+    "wins": 161,
+    "errors": 0,
+    "winRate": 67.1
+  }
+}

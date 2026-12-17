@@ -1,0 +1,679 @@
+服务: http://127.0.0.1:47587/preview.html
+浏览器: chrome
+
+[1] 存档与结算
+  PASS  清档: 生涯 0 局
+  PASS  清档: 遗物 0
+  PASS  清档: 新档直接写 archive v2
+  PASS  清档: 首次进入不弹图鉴
+  PASS  清档: 新手标记仍为未读
+  PASS  清档: 无存档异常提示
+  PASS  清档: 无 console/page/HTTP 错误
+  PASS  清档: 无致命错误浮层
+  PASS  清档: 主循环未因异常停止
+  PASS  旧档: 遗物迁移
+  PASS  旧档: 船坞等级迁移
+  PASS  旧档: 生涯局数迁移
+  PASS  旧档: v3 无追踪数据视为全解锁
+  PASS  旧档: 无 console/page/HTTP 错误
+  PASS  旧档: 无致命错误浮层
+  PASS  旧档: 主循环未因异常停止
+  PASS  统一·只有 career: 迁移写版本号
+  PASS  统一·只有 career: archive.runs
+  PASS  统一·只有 career: career.runs 与事实源一致
+  PASS  统一·只有 career: archive.wins
+  PASS  统一·只有 career: career.wins 与事实源一致
+  PASS  统一·只有 career: archive.bestKills
+  PASS  统一·只有 career: career.bestKills 与事实源一致
+  PASS  统一·只有 career: archive.bestScore
+  PASS  统一·只有 career: career.bestScore 与事实源一致
+  PASS  统一·只有 career: archive.bestTime
+  PASS  统一·只有 career: career.bestTime 与事实源一致
+  PASS  统一·只有 career: archive.bossKills
+  PASS  统一·只有 career: career.bossKills 与事实源一致
+  PASS  统一·只有 career: 无 console/page/HTTP 错误
+  PASS  统一·只有 career: 无致命错误浮层
+  PASS  统一·只有 career: 主循环未因异常停止
+  PASS  统一·只有 archive: 迁移写版本号
+  PASS  统一·只有 archive: archive.runs
+  PASS  统一·只有 archive: career.runs 与事实源一致
+  PASS  统一·只有 archive: archive.wins
+  PASS  统一·只有 archive: career.wins 与事实源一致
+  PASS  统一·只有 archive: archive.bestKills
+  PASS  统一·只有 archive: career.bestKills 与事实源一致
+  PASS  统一·只有 archive: archive.bestScore
+  PASS  统一·只有 archive: career.bestScore 与事实源一致
+  PASS  统一·只有 archive: archive.bestTime
+  PASS  统一·只有 archive: career.bestTime 与事实源一致
+  PASS  统一·只有 archive: archive.bossKills
+  PASS  统一·只有 archive: career.bossKills 与事实源一致
+  PASS  统一·只有 archive: 图鉴计数不丢
+  PASS  统一·只有 archive: 海图计数不丢
+  PASS  统一·只有 archive: 无 console/page/HTTP 错误
+  PASS  统一·只有 archive: 无致命错误浮层
+  PASS  统一·只有 archive: 主循环未因异常停止
+  PASS  统一·两者冲突: 迁移写版本号
+  PASS  统一·两者冲突: archive.runs
+  PASS  统一·两者冲突: career.runs 与事实源一致
+  PASS  统一·两者冲突: archive.wins
+  PASS  统一·两者冲突: career.wins 与事实源一致
+  PASS  统一·两者冲突: archive.bestKills
+  PASS  统一·两者冲突: career.bestKills 与事实源一致
+  PASS  统一·两者冲突: archive.bestScore
+  PASS  统一·两者冲突: career.bestScore 与事实源一致
+  PASS  统一·两者冲突: archive.bestTime
+  PASS  统一·两者冲突: career.bestTime 与事实源一致
+  PASS  统一·两者冲突: archive.bossKills
+  PASS  统一·两者冲突: career.bossKills 与事实源一致
+  PASS  统一·冲突: 战绩页 runs 派生自 archive
+  PASS  统一·冲突: 战绩页 bestKills 派生自 archive
+  PASS  统一·两者冲突: 无 console/page/HTTP 错误
+  PASS  统一·两者冲突: 无致命错误浮层
+  PASS  统一·两者冲突: 主循环未因异常停止
+  PASS  统一·两者为空: 迁移写版本号
+  PASS  统一·两者为空: archive.runs
+  PASS  统一·两者为空: career.runs 与事实源一致
+  PASS  统一·两者为空: archive.wins
+  PASS  统一·两者为空: career.wins 与事实源一致
+  PASS  统一·两者为空: archive.bestKills
+  PASS  统一·两者为空: career.bestKills 与事实源一致
+  PASS  统一·两者为空: archive.bestScore
+  PASS  统一·两者为空: career.bestScore 与事实源一致
+  PASS  统一·两者为空: archive.bestTime
+  PASS  统一·两者为空: career.bestTime 与事实源一致
+  PASS  统一·两者为空: archive.bossKills
+  PASS  统一·两者为空: career.bossKills 与事实源一致
+  PASS  统一·两者为空: 无 console/page/HTTP 错误
+  PASS  统一·两者为空: 无致命错误浮层
+  PASS  统一·两者为空: 主循环未因异常停止
+  PASS  统一·旧版本号: 迁移写版本号
+  PASS  统一·旧版本号: archive.runs
+  PASS  统一·旧版本号: career.runs 与事实源一致
+  PASS  统一·旧版本号: archive.wins
+  PASS  统一·旧版本号: career.wins 与事实源一致
+  PASS  统一·旧版本号: archive.bestKills
+  PASS  统一·旧版本号: career.bestKills 与事实源一致
+  PASS  统一·旧版本号: archive.bestScore
+  PASS  统一·旧版本号: career.bestScore 与事实源一致
+  PASS  统一·旧版本号: archive.bestTime
+  PASS  统一·旧版本号: career.bestTime 与事实源一致
+  PASS  统一·旧版本号: archive.bossKills
+  PASS  统一·旧版本号: career.bossKills 与事实源一致
+  PASS  统一·旧版本号: v3 生涯视为全解锁
+  PASS  统一·旧版本号: 重载后 archive.runs 不重复迁移
+  PASS  统一·旧版本号: 重载后 archive.wins 不重复迁移
+  PASS  统一·旧版本号: 重载后 archive.bestKills 不重复迁移
+  PASS  统一·旧版本号: 重载后 archive.bestScore 不重复迁移
+  PASS  统一·旧版本号: 重载后 archive.bestTime 不重复迁移
+  PASS  统一·旧版本号: 重载后 archive.bossKills 不重复迁移
+  PASS  统一·旧版本号: 无 console/page/HTTP 错误
+  PASS  统一·旧版本号: 无致命错误浮层
+  PASS  统一·旧版本号: 主循环未因异常停止
+  PASS  损坏档: 可启动且无异常
+  PASS  损坏档: 档案归零
+  PASS  损坏档: 生涯归零
+  PASS  损坏档: 有明确提示
+  PASS  损坏档: nuchaogufan_archive_v1 原档已备份
+  PASS  损坏档: nuchaogufan_career_v1 原档已备份
+  PASS  损坏档: nuchaogufan_world_v1 原档已备份
+  PASS  损坏档: archive 修复后为 v2
+  PASS  损坏档: 菜单提示已就绪
+  PASS  损坏档: 无 console/page/HTTP 错误
+  PASS  损坏档: 无致命错误浮层
+  PASS  损坏档: 主循环未因异常停止
+  PASS  缺字段: 可启动且无异常
+  PASS  缺字段: 局数取整
+  PASS  缺字段: 胜场不超过局数
+  PASS  缺字段: 非法鱼 id 被丢弃
+  PASS  缺字段: 船坞等级取整
+  PASS  缺字段: 生涯局数取整
+  PASS  缺字段: 无 console/page/HTTP 错误
+  PASS  缺字段: 无致命错误浮层
+  PASS  缺字段: 主循环未因异常停止
+  PASS  未来版本: 可启动且无异常
+  PASS  未来版本: 档案归零
+  PASS  未来版本: 生涯归零
+  PASS  未来版本: 有明确只读提示
+  PASS  未来版本: 结算后不覆盖 nuchaogufan_archive_v1
+  PASS  未来版本: 结算后不覆盖 nuchaogufan_career_v1
+  PASS  未来版本: 结算后不覆盖 nuchaogufan_meta_v1
+  PASS  未来版本: 结算后不覆盖 nuchaogufan_daily_v1
+  PASS  未来版本: 结算后不覆盖 nuchaogufan_lb_v1
+  PASS  未来版本: 结算后不覆盖 nuchaogufan_world_v1
+  PASS  未来版本: 无 console/page/HTTP 错误
+  PASS  未来版本: 无致命错误浮层
+  PASS  未来版本: 主循环未因异常停止
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 迁移到 v2
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 迁移保留 runs
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 迁移保留 wins
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 迁移保留 bestKills
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 迁移保留 bestScore
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 迁移保留 bestTime
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 迁移保留 bossKills
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 船坞遗物保留
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 船坞涂装保留
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 旧解锁补发 ballistaUnlock
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 旧解锁补发 whirlpoolUnlock
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 出海装备保留
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 开局带出船坞武器 ballista
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 船体涂装生效
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 继续一局后 runs+1
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 继续一局后 wins+1
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 新成就落库
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 武器图鉴继续记录
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 重载后 v2 仍在
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 重载后 runs 仍在
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 重载后成就仍在
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 重载后船坞解锁仍在
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 重载后出海装备仍在
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 无 console/page/HTTP 错误
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 无致命错误浮层
+  PASS  旧档A·改名日前(ocean_* v3 + meta v1): 主循环未因异常停止
+  PASS  旧档B·新键生涯v5(无archive): 迁移到 v2
+  PASS  旧档B·新键生涯v5(无archive): 迁移保留 runs
+  PASS  旧档B·新键生涯v5(无archive): 迁移保留 wins
+  PASS  旧档B·新键生涯v5(无archive): 迁移保留 bestKills
+  PASS  旧档B·新键生涯v5(无archive): 迁移保留 bestScore
+  PASS  旧档B·新键生涯v5(无archive): 迁移保留 bestTime
+  PASS  旧档B·新键生涯v5(无archive): 迁移保留 bossKills
+  PASS  旧档B·新键生涯v5(无archive): 船坞遗物保留
+  PASS  旧档B·新键生涯v5(无archive): 船坞涂装保留
+  PASS  旧档B·新键生涯v5(无archive): 旧解锁补发 ballistaUnlock
+  PASS  旧档B·新键生涯v5(无archive): 旧解锁补发 whirlpoolUnlock
+  PASS  旧档B·新键生涯v5(无archive): 出海装备保留
+  PASS  旧档B·新键生涯v5(无archive): 开局带出船坞武器 lightning
+  PASS  旧档B·新键生涯v5(无archive): 船体涂装生效
+  PASS  旧档B·新键生涯v5(无archive): 继续一局后 runs+1
+  PASS  旧档B·新键生涯v5(无archive): 继续一局后 wins+1
+  PASS  旧档B·新键生涯v5(无archive): 新成就落库
+  PASS  旧档B·新键生涯v5(无archive): 武器图鉴继续记录
+  PASS  旧档B·新键生涯v5(无archive): 重载后 v2 仍在
+  PASS  旧档B·新键生涯v5(无archive): 重载后 runs 仍在
+  PASS  旧档B·新键生涯v5(无archive): 重载后成就仍在
+  PASS  旧档B·新键生涯v5(无archive): 重载后船坞解锁仍在
+  PASS  旧档B·新键生涯v5(无archive): 重载后出海装备仍在
+  PASS  旧档B·新键生涯v5(无archive): 无 console/page/HTTP 错误
+  PASS  旧档B·新键生涯v5(无archive): 无致命错误浮层
+  PASS  旧档B·新键生涯v5(无archive): 主循环未因异常停止
+  PASS  旧档C·archive v1 与 career v5 冲突: 迁移到 v2
+  PASS  旧档C·archive v1 与 career v5 冲突: 迁移保留 runs
+  PASS  旧档C·archive v1 与 career v5 冲突: 迁移保留 wins
+  PASS  旧档C·archive v1 与 career v5 冲突: 迁移保留 bestKills
+  PASS  旧档C·archive v1 与 career v5 冲突: 迁移保留 bestScore
+  PASS  旧档C·archive v1 与 career v5 冲突: 迁移保留 bestTime
+  PASS  旧档C·archive v1 与 career v5 冲突: 迁移保留 bossKills
+  PASS  旧档C·archive v1 与 career v5 冲突: 船坞遗物保留
+  PASS  旧档C·archive v1 与 career v5 冲突: 船坞涂装保留
+  PASS  旧档C·archive v1 与 career v5 冲突: 旧解锁补发 ballistaUnlock
+  PASS  旧档C·archive v1 与 career v5 冲突: 旧解锁补发 whirlpoolUnlock
+  PASS  旧档C·archive v1 与 career v5 冲突: 出海装备保留
+  PASS  旧档C·archive v1 与 career v5 冲突: 继续一局后 runs+1
+  PASS  旧档C·archive v1 与 career v5 冲突: 继续一局后 wins+1
+  PASS  旧档C·archive v1 与 career v5 冲突: 新成就落库
+  PASS  旧档C·archive v1 与 career v5 冲突: 图鉴鱼计数保留+本局
+  PASS  旧档C·archive v1 与 career v5 冲突: 退役武器记录保留
+  PASS  旧档C·archive v1 与 career v5 冲突: 退役进化记录保留
+  PASS  旧档C·archive v1 与 career v5 冲突: 挑战记录保留
+  PASS  旧档C·archive v1 与 career v5 冲突: 原成就保留
+  PASS  旧档C·archive v1 与 career v5 冲突: 重载后 v2 仍在
+  PASS  旧档C·archive v1 与 career v5 冲突: 重载后 runs 仍在
+  PASS  旧档C·archive v1 与 career v5 冲突: 重载后成就仍在
+  PASS  旧档C·archive v1 与 career v5 冲突: 重载后船坞解锁仍在
+  PASS  旧档C·archive v1 与 career v5 冲突: 重载后出海装备仍在
+  PASS  旧档C·archive v1 与 career v5 冲突: 无 console/page/HTTP 错误
+  PASS  旧档C·archive v1 与 career v5 冲突: 无致命错误浮层
+  PASS  旧档C·archive v1 与 career v5 冲突: 主循环未因异常停止
+  PASS  双开: 遗物合并
+  PASS  双开: 生涯合并
+  PASS  双开: 图鉴合并
+  PASS  双开: 今日目标合并
+  PASS  双开: 排行榜两条
+  PASS  双开: 无 console/page/HTTP 错误
+  PASS  双开: 无致命错误浮层
+  PASS  双开: 主循环未因异常停止
+  PASS  结算页: 已写待落库快照
+  PASS  结算页被杀: 生涯补记一次
+  PASS  结算页被杀: 图鉴补记一次
+  PASS  结算页被杀: 遗物补记
+  PASS  结算页被杀: 快照已清除
+  PASS  二次启动: 不重复记生涯
+  PASS  二次启动: 不重复记图鉴
+  PASS  结算页被杀: 无 console/page/HTTP 错误
+  PASS  结算页被杀: 无致命错误浮层
+  PASS  结算页被杀: 主循环未因异常停止
+  PASS  双开补结算: 只记一局生涯
+  PASS  双开补结算: 只记一局图鉴
+  PASS  双开补结算: 无 console/page/HTTP 错误
+  PASS  双开补结算: 无致命错误浮层
+  PASS  双开补结算: 主循环未因异常停止
+
+[2] 极端操作与边界条件
+  PASS  升级面板: 时间到能打开
+  PASS  升级面板: 重抽只生效一次并置灰
+  PASS  升级面板: 连点不会卡在面板
+  PASS  面板中结束: 面板被关闭
+  PASS  面板中结束: 进入结算页
+  PASS  操作: 冲刺/动作键区域存在
+  PASS  操作: 边蓄力边冲刺不产生 NaN
+  PASS  0 血多伤害源: 生涯只 +1
+  PASS  0 血多伤害源: 图鉴只 +1
+  PASS  撤离最后 0 秒: 进入结算
+  PASS  撤离最后 0 秒: 生涯只 +1
+  PASS  无尽: 3:00 后进入第 1 段
+  PASS  无尽: 下一段上限 4:00
+  PASS  无尽: 跨段不结算
+  PASS  无尽: 沉船后正常结算一次
+  PASS  挑战·断粮: 不掉道具
+  PASS  挑战: 图鉴记录通关 +1
+  PASS  BOSS+事件: 同帧触发不报错
+  PASS  船贴地图边界: 坐标被夹住且数值有限
+  PASS  船压礁石: 不产生 NaN
+  PASS  同屏鱼上限: 不超封顶
+  PASS  极端操作与边界: 无 console/page/HTTP 错误
+  PASS  极端操作与边界: 无致命错误浮层
+  PASS  极端操作与边界: 主循环未因异常停止
+
+[3] 环境异常
+  PASS  切后台: 暂停推进
+  PASS  回前台: 恢复推进且无大跳
+  PASS  回前台: lastTs 立即重置为 0
+  PASS  切后台: 无 console/page/HTTP 错误
+  PASS  切后台: 无致命错误浮层
+  PASS  切后台: 主循环未因异常停止
+  PASS  竖屏: 视口与菜单布局更新
+  PASS  升级面板中横竖屏切换: 面板仍在且视口更新
+  PASS  结算页中横竖屏切换: 正常渲染
+  PASS  横竖屏: 无 console/page/HTTP 错误
+  PASS  横竖屏: 无致命错误浮层
+  PASS  横竖屏: 主循环未因异常停止
+  PASS  低画质: 60 秒渲染长跑完成
+  PASS  低画质: 无 console/page/HTTP 错误
+  PASS  低画质: 无致命错误浮层
+  PASS  低画质: 主循环未因异常停止
+  PASS  极端安全区: 按钮热区仍为有限正数
+  PASS  安全区: 无 console/page/HTTP 错误
+  PASS  安全区: 无致命错误浮层
+  PASS  安全区: 主循环未因异常停止
+  PASS  断网联机: 入口不抛异常
+  PASS  断网联机: 给出离线/未配置状态
+  PASS  断网联机: 无 console/page/HTTP 错误
+  PASS  断网联机: 无致命错误浮层
+  PASS  断网联机: 主循环未因异常停止
+
+[3.6] 画面质量与演出（P18-E5）
+  PASS  E5 质量档循环: auto→high→mid→low→auto
+  PASS  E5 设置持久化字段: quality/reduceShake/reduceFx
+  PASS  E5 设置面板新增 3 行 + C1 战斗反馈行（共 11 行，E3 移除界面主题行）
+  PASS  E5 设置面板包含 quality/reduceShake/reduceFx
+  PASS  E5 设置记住画面档位/降震动/降特效
+  PASS  E5 设置面板 960x540: 11 行均在面板内
+  PASS  E5 设置面板 960x540: 无行与完成按钮重叠
+  PASS  E5 设置面板 390x844: 11 行均在面板内
+  PASS  E5 设置面板 390x844: 无行与完成按钮重叠
+  PASS  E5 设置面板 320x568: 11 行均在面板内
+  PASS  E5 设置面板 320x568: 无行与完成按钮重叠
+  PASS  E5 点设置行: 画面质量循环 + 降低震动可切换
+  PASS  E5 解锁转场: 船坞购买触发解锁横幅并即时入账
+  PASS  E5 设置与面板: 无 console/page/HTTP 错误
+  PASS  E5 设置与面板: 无致命错误浮层
+  PASS  E5 设置与面板: 主循环未因异常停止
+  PASS  E5 高画质: DPR 2.5 超采样、缩放 1.0、特效满档
+  PASS  E5 中画质: 世界 0.8x、DPR 上限 2、特效 1 档
+  PASS  E5 低画质: 世界 0.62x、DPR 1.5、特效 0 档、后处理关
+  PASS  E5 降低震动: 震屏/后坐/缩放脉冲全部为 0
+  PASS  E5 关闭降低震动后恢复震屏
+  PASS  E5 降低特效: 粒子/像素特效/后处理全关、尾迹上限收紧、禁止自动升档
+  PASS  E5 质量档与选项: 无 console/page/HTTP 错误
+  PASS  E5 质量档与选项: 无致命错误浮层
+  PASS  E5 质量档与选项: 主循环未因异常停止
+  PASS  E5 演出时长契约: 海图引入≤2.8s / 进化≤1.8s / BOSS≤2.4s
+  PASS  E5 关键演出点击即跳过（引入/进化/BOSS 登场）
+  PASS  E5 文字/UI 原生 DPR 绘制，世界层可独立降分辨率
+  PASS  E5 演出与清晰度: 无 console/page/HTTP 错误
+  PASS  E5 演出与清晰度: 无致命错误浮层
+  PASS  E5 演出与清晰度: 主循环未因异常停止
+  PASS  E5 无 WebGL: 自动切 2D 海面兜底（不抛异常）
+  PASS  E5 无 WebGL: 开局提示一次并推进 4 秒战斗
+  PASS  E5 无 WebGL: 可完成一局到结算页
+  PASS  E5 无 WebGL 兜底: 无 console/page/HTTP 错误
+  PASS  E5 无 WebGL 兜底: 无致命错误浮层
+  PASS  E5 无 WebGL 兜底: 主循环未因异常停止
+
+[3.7] 性能降级、离线与海图重烘（P18-D3）
+  PASS  D3 低端自动分级: 设备档=low
+  PASS  D3 低端自动分级: 世界层 0.62x / DPR 上限 1.5 / 特效 0 档 / 后处理关闭
+  PASS  D3 低端自动分级: 离屏世界画布按 0.62×DPR 建立 + 尾迹上限收紧
+  PASS  D3 低端自动分级: 音频声部预算进入低配档
+  PASS  D3 低端设备: 自动低配下可跑 5 秒并渲染
+  PASS  D3 低端自动分级: 无 console/page/HTTP 错误
+  PASS  D3 低端自动分级: 无致命错误浮层
+  PASS  D3 低端自动分级: 主循环未因异常停止
+  PASS  D3 中端自动分级: 0.8x / DPR 上限 2 / 特效 1 档 / 后处理 mid
+  PASS  D3 中端自动分级: 无 console/page/HTTP 错误
+  PASS  D3 中端自动分级: 无致命错误浮层
+  PASS  D3 中端自动分级: 主循环未因异常停止
+  PASS  D3 自动降级: 局内 5 秒前不误触发
+  PASS  D3 自动降级: 慢帧 2s 后触发（scene=game），特效/后处理/海面/尾迹同步收窄
+  PASS  D3 自动降级: 给出可见提示横幅
+  PASS  D3 自动降级: 设置刷新后仍保持降级不回弹，且可继续跑
+  PASS  D3 运行时自动降级: 无 console/page/HTTP 错误
+  PASS  D3 运行时自动降级: 无致命错误浮层
+  PASS  D3 运行时自动降级: 主循环未因异常停止
+  PASS  D3 断网+无WebGL+低端: 初始化即进入 2D 海面兜底且特效全关
+  PASS  D3 断网+无WebGL: 第一局推进并完成到结算页
+  PASS  D3 断网+无WebGL: 结算后可直接再开第二局且不崩
+  PASS  D3 断网+无WebGL+低端: 无 console/page/HTTP 错误
+  PASS  D3 断网+无WebGL+低端: 无致命错误浮层
+  PASS  D3 断网+无WebGL+低端: 主循环未因异常停止
+  PASS  D3 2D 海面兜底遵守降低特效（浪线 7→2）
+  PASS  D3 2D 海面降级: 无 console/page/HTTP 错误
+  PASS  D3 2D 海面降级: 无致命错误浮层
+  PASS  D3 2D 海面降级: 主循环未因异常停止
+  PASS  D3 无 WebAudio 环境: 音频构造/播放/更新静默降级不抛错
+  PASS  D3 无 WebAudio 环境: 仍可推进战斗（降级不影响玩法）
+  PASS  D3 无 WebAudio 降级: 无 console/page/HTTP 错误
+  PASS  D3 无 WebAudio 降级: 无致命错误浮层
+  PASS  D3 无 WebAudio 降级: 主循环未因异常停止
+  PASS  D3 海图重烘: 冷切换可完成且记录缓存（strait/abyss）
+  PASS  D3 海图重烘: 切回已烘风格命中缓存（stepBuild 0 次、海床像素一致）
+  PASS  D3 海图重烘: 水面贴图同一实例复用 + 缓存不持有旧 MapGen
+  PASS  D3 烘焙遮罩: 250ms 内不闪遮罩，之后轻量进度条不铺全屏黑底
+  PASS  D3 海图重烘缓存: 无 console/page/HTTP 错误
+  PASS  D3 海图重烘缓存: 无致命错误浮层
+  PASS  D3 海图重烘缓存: 主循环未因异常停止
+
+[7] 升级选择 2.0（单面板双选 / 暂停 / 补位 / 可达性保底）
+  PASS  双选: 一次升级打开一个面板
+  PASS  双选: picksPerLevel 仍为 2
+  PASS  双选: 面板需选 2 张
+  PASS  双选: 初始剩余 2 次且待选 2
+  PASS  双选: 同面板卡不重复
+  PASS  卡面: 名称/规则/等级齐备
+  PASS  卡面: 不出现死路/锁定文案
+  PASS  卡面: 每张卡都写明与进化的关系/可达条件
+  PASS  卡面: 武器/被动均显示进化关系与进度
+  PASS  双选: 面板期间倒计时与伤害暂停
+  PASS  双选: 第一张后仍在同一面板
+  PASS  双选: 第一张后不重开面板
+  PASS  双选: 第一张后仍暂停
+  PASS  双选: 不能重复选同一张
+  PASS  双选: 重复点击不重开面板
+  PASS  双选: 第二张后关闭且待选清零
+  PASS  双选: 第二张后不重开面板
+  PASS  双选: 关闭后无残留状态
+  PASS  双选: 关闭后世界恢复推进
+  PASS  升级选择2.0-主流程: 无 console/page/HTTP 错误
+  PASS  升级选择2.0-主流程: 无致命错误浮层
+  PASS  升级选择2.0-主流程: 主循环未因异常停止
+  PASS  输入·鼠标: 同一面板完成两张
+  PASS  输入·触屏: 同一面板完成两张
+  PASS  升级选择2.0-输入: 无 console/page/HTTP 错误
+  PASS  升级选择2.0-输入: 无致命错误浮层
+  PASS  升级选择2.0-输入: 主循环未因异常停止
+  PASS  连续升级10次: 恰好 10 个面板
+  PASS  连续升级10次: 每轮都打开并完成
+  PASS  连续升级10次: 每次面板两张选择
+  PASS  连续升级10次: 0 次重复选择被接受
+  PASS  连续升级10次: 0 次第一张后重开面板
+  PASS  连续升级10次: 20 次选择后无待选残留
+  PASS  连续升级10次: 每轮单面板/双选/不重复/卡合法
+  PASS  连续升级10次: 关闭后无残留
+  LEVELUP10_RAW {"panels":10,"rounds":10,"dupRejected":10,"dupAccepted":0,"reopened":0,"pendingAfter":0,"log":[{"round":1,"openAtStart":1,"active":true,"req":2,"left0":2,"ids":["barnacle","broadside","whalesong"],"unique":3,"legalAll":true,"first":0,"midActive":true,"midLeft":1,"midPending":1,"midOpens":1,"dupRejected":true,"second":1,"endActive":false,"endLeft":0,"endPending":0,"endOpens":1},{"round":2,"openAtStart":2,"active":true,"req":2,"left0":2,"ids":["whirlpool","tentacle","broadside"],"unique":3,"legalAll":true,"first":0,"midActive":true,"midLeft":1,"midPending":1,"midOpens":2,"dupRejected":true,"second":1,"endActive":false,"endLeft":0,"endPending":0,"endOpens":2},{"round":3,"openAtStart":3,"active":true,"req":2,"left0":2,"ids":["barnacle","school","depthcharge"],"unique":3,"legalAll":true,"first":0,"midActive":true,"midLeft":1,"midPending":1,"midOpens":3,"dupRejected":true,"second":1,"endActive":false,"endLeft":0,"endPending":0,"endOpens":3},{"round":4,"openAtStart":4,"active":true,"req":2,"left0":2,"ids":["barnacle","ram","dolphin"],"unique":3,"legalAll":true,"first":0,"midActive":true,"midLeft":1,"midPending":1,"midOpens":4,"dupRejected":true,"second":1,"endActive":false,"endLeft":0,"endPending":0,"endOpens":4},{"round":5,"openAtStart":5,"active":true,"req":2,"left0":2,"ids":["ram","school","whalesong"],"unique":3,"legalAll":true,"first":0,"midActive":true,"midLeft":1,"midPending":1,"midOpens":5,"dupRejected":true,"second":1,"endActive":false,"endLeft":0,"endPending":0,"endOpens":5},{"round":6,"openAtStart":6,"active":true,"req":2,"left0":2,"ids":["lightning","dolphin","broadside"],"unique":3,"legalAll":true,"first":0,"midActive":true,"midLeft":1,"midPending":1,"midOpens":6,"dupRejected":true,"second":1,"endActive":false,"endLeft":0,"endPending":0,"endOpens":6},{"round":7,"openAtStart":7,"active":true,"req":2,"left0":2,"ids":["tentacle","ram","repair"],"unique":3,"legalAll":true,"first":0,"midActive":true,"midLeft":1,"midPending":1,"midOpens":7,"dupRejected":true,"second":1,"endActive":false,"endLeft":0,"endPending":0,"endOpens":7},{"round":8,"openAtStart":8,"active":true,"req":2,"left0":2,"ids":["tentacle","whirlpool","lightning"],"unique":3,"legalAll":true,"first":0,"midActive":true,"midLeft":1,"midPending":1,"midOpens":8,"dupRejected":true,"second":1,"endActive":false,"endLeft":0,"endPending":0,"endOpens":8},{"round":9,"openAtStart":9,"active":true,"req":2,"left0":2,"ids":["repair","lightning","school"],"unique":3,"legalAll":true,"first":0,"midActive":true,"midLeft":1,"midPending":1,"midOpens":9,"dupRejected":true,"second":1,"endActive":false,"endLeft":0,"endPending":0,"endOpens":9},{"round":10,"openAtStart":10,"active":true,"req":2,"left0":2,"ids":["broadside","whirlpool","tentacle"],"unique":3,"legalAll":true,"first":0,"midActive":true,"midLeft":1,"midPending":1,"midOpens":10,"dupRejected":true,"second":1,"endActive":false,"endLeft":0,"endPending":0,"endOpens":10}]}
+  PASS  升级选择2.0-连续10次: 无 console/page/HTTP 错误
+  PASS  升级选择2.0-连续10次: 无致命错误浮层
+  PASS  升级选择2.0-连续10次: 主循环未因异常停止
+  PASS  补位: 候选不足时仍给出 ≥2 张合法且不重复的卡
+  PASS  补位: 确定性为 船体修理 + 应急修补
+  PASS  补位: 第一张占满槽位后第二张不合法卡被替换
+  PASS  补位: 第二张仍可完成且不卡死
+  PASS  升级选择2.0-补位: 无 console/page/HTTP 错误
+  PASS  升级选择2.0-补位: 无致命错误浮层
+  PASS  升级选择2.0-补位: 主循环未因异常停止
+  PASS  可达性保底: 120 次抽卡均含至少一张构筑可推进卡
+  PASS  可达性保底: 不强制给进化部件（罗盘并非 100% 出现）
+  PASS  卡面·未满足: 显示目标与进度且无死路文案
+  PASS  卡面·被动未满足: 显示可达条件
+  PASS  卡面·已进化: 显示已进化不复称可进化
+  PASS  卡面·进化卡: 写明由谁进化 + 条件已满足
+  PASS  升级选择2.0-保底与卡面: 无 console/page/HTTP 错误
+  PASS  升级选择2.0-保底与卡面: 无致命错误浮层
+  PASS  升级选择2.0-保底与卡面: 主循环未因异常停止
+
+[3.8] 同屏双人 2.0（P18-C4）
+  PASS  C4 单人: SoloMode 无合流状态，连续冲刺不触发双人机制
+  PASS  C4 单人: 可正常到结算，结算不带双人摘要
+  PASS  C4 潮汐弦: 只有 P1 冲刺（即使连冲两次）不触发
+  PASS  C4 潮汐弦: 两人同步冲刺但距离 250px 超站位上限不触发
+  PASS  C4 潮汐弦: 两人靠近但冲刺差 1.0s 超时机窗口不触发
+  PASS  C4 潮汐弦: 两船靠近且同步冲刺 → 成弦（两人动作同时计入）
+  PASS  C4 潮汐弦: 成弦给双方短暂护免 + 既有横幅提示，不引入新按键
+  PASS  C4 潮汐弦: 弦上鱼被惊散/减速/打湿并弹开，鱼血量不变（非加伤害）
+  PASS  C4 潮汐弦: 硬壳/铁甲不吃击退但仍被弦控住；敌方水弹被截断、无船体伤害
+  PASS  C4 潮汐弦: 世界表现可渲染、无异常；任一方沉船立刻收弦
+  PASS  C4 潮汐弦: 冷却中即使同步冲刺也不成弦
+  PASS  C4 潮汐弦: 冷却归零后再次双人同步冲刺可再次成弦（cd=12s）
+  PASS  C4 潮汐弦: 冷却归零前的冲刺不会在归零瞬间自动成弦（需归零后重新同步冲刺）
+  PASS  C4 潮汐弦: 冷却归零后重新双人同步冲刺可成弦
+  PASS  C4 潮汐弦: 靠近时单人冲刺给出一次同步提示（教站位+时机），不触发成弦
+  PASS  C4 既有机制: 缆绳超距两船都减速 0.42 并被相向拉回
+  PASS  C4 既有机制: 靠近残骸才亮救援键，不按住不涨进度
+  PASS  C4 既有机制: P1 按住 3 秒救起 P2（50% 船体，松开/清除按住态）
+  PASS  C4 既有机制: P2 反向救援 P1 同样生效（双人双向）
+  PASS  C4 双人升级: 双方同时有 2 级待选 → 面板先给 P1 打开，双方待选不丢
+  PASS  C4 双人升级: 串行顺序 P1→P1→P2→P2，4 次选择全部结算完（pending 全 0）
+  PASS  C4 双人升级: P1 选卡只改 P1、P2 选卡只改 P2，不串号/不吞另一方选择
+  PASS  C4 双人升级: 面板期间世界暂停（director.time 不涨），选完恢复推进
+  PASS  C4 双人升级: P2 面板可正常渲染（标题/卡面带 P2 归属）
+  PASS  C4 双人升级: 面板中同帧双指只消费 1 次选择（防连点吞两级）
+  PASS  C4 双人升级: 另一方（P2）随后仍能选完自己的升级，无死锁
+  PASS  C4 双人升级: 沉船方待选升级不阻塞存活方（先服务 P1）
+  PASS  C4 双人升级: 沉船方被救起后自动补开自己的升级面板，不丢不死锁
+  PASS  C4 双人升级: 补选完成后双方 pending 归零、回到局内
+  PASS  C4 暂停兼容: 升级面板打开时潮汐弦/冲刺计时与世界一起冻结
+  PASS  C4 暂停兼容: 切后台/回前台面板与双方待选保留，回前台可继续选完并恢复世界
+  PASS  C4 双人升级: 6 秒开局补给同时给两船 +2 待选，先开 P1 面板
+  PASS  C4 双人升级: 开局 4 张卡串行选完（P1/P2 各 2），世界恢复推进
+  PASS  C4 双人升级: 面板打开时结束本局 → 面板关闭、进双人结算、无广告复活
+  PASS  C4 双人升级: 结算后直接重开双人局不继承面板/不死锁
+  PASS  C4 新船兼容: 帆船/撞角船/灯船双人都带各自船型与套件
+  PASS  C4 新船兼容: 三船型双人同步冲刺都能成弦且可渲染
+  PASS  C4 新武器兼容: 两船 21 项武器/被动满级 + 满组件跑战斗与成弦无异常
+  PASS  C4 新武器兼容: 满构筑下升级面板仍能打开并完成选择
+  PASS  C4 契约/存档兼容: 双人新机制运行期不新增/不改写本地存档键（无契约可写路径）
+  PASS  C4 终局兼容: 双人局可推进到 BOSS 上涌并在终局成弦/渲染不异常
+  PASS  C4 终局兼容: 潮汐弦不改 BOSS 血量（非加伤害机制）
+  PASS  C4 终局兼容: 双人撑到 3:00 团队撤离 → 结算含双人摘要、生涯 +1
+  PASS  C4 终局兼容: 双人双沉正确判负结算，不卡面板/不重复记生涯
+  PASS  C4 同屏双人 2.0: 无 console/page/HTTP 错误
+  PASS  C4 同屏双人 2.0: 无致命错误浮层
+  PASS  C4 同屏双人 2.0: 主循环未因异常停止
+
+[3.9] 长线目标：熟练度 / 潮汐难度 / 成就
+  PASS  B5 老档: 无熟练度字段默认 1 级
+  PASS  B5 老档: 存档仍是 v2 且加字段默认空
+  PASS  B5 老档: 主菜单下一步解锁非空
+  PASS  B5 老档: 船型页显示下一级给什么
+  PASS  B5 成就页: 30+ 条且分页可用
+  PASS  B5 老档: 打完一局累积本船熟练度
+  PASS  B5 老档: 原局数保留 +1
+  PASS  B5 老档: 原胜场保留 +1
+  PASS  B5 老档: 存档 v2 未重写
+  PASS  B5 老档: 升级后主菜单下一步更新
+  PASS  B5 老档: 新成就可写入
+  PASS  B5 老档: 无 console/page/HTTP 错误
+  PASS  B5 老档: 无致命错误浮层
+  PASS  B5 老档: 主循环未因异常停止
+  PASS  B5 满级档: 五船均 Lv5 满级
+  PASS  B5 满级档: 船型页熟练度卡非空（满级文案）
+  PASS  B5 满级档: 主菜单下一步不空
+  PASS  B5 满级规则: 帆船追射/冻缓/击退生效
+  PASS  B5 满级规则: 撞角扇区/无侧后惩罚/冻缓/震开生效
+  PASS  B5 满级规则: 灯船弹河豚/连锁/惊散/危险减伤生效
+  PASS  B5 满级规则: 破冰号连锁/寒潮区/返还冷却生效
+  PASS  B5 满级规则: 渔火交替/连锁/余火/新火种生效
+  PASS  B5 满级档: 局内船继承熟练度涂装/构件/规则
+  PASS  B5 满级档: 无 console/page/HTTP 错误
+  PASS  B5 满级档: 无致命错误浮层
+  PASS  B5 满级档: 主循环未因异常停止
+  PASS  B5 潮汐: 海图详情 3 档按钮
+  PASS  B5 潮汐: 点选档位立即持久化
+  PASS  B5 潮汐: 5 图×3 档 契约率/事件/构成/回报/差异说明齐全
+  PASS  B5 怒潮开局: 档位/契约率/精英构成/5 事件/契约入口生效
+  PASS  B5 契约: 停船可签约并计入本局
+  PASS  B5 怒潮回报: 遗物×1.45 / 分数×1.3 落到结算（含契约分）
+  PASS  B5 怒潮结算: 通关计数/熟练度×1.5 写入
+  PASS  B5 成就: 怒潮/海图/契约/驾驶船成就在实际结算解锁
+  PASS  B5 怒潮实战: 无 console/page/HTTP 错误
+  PASS  B5 怒潮实战: 无致命错误浮层
+  PASS  B5 怒潮实战: 主循环未因异常停止
+  PASS  B5 平潮基线: 构成/3 事件/契约 25% 保持原样
+  PASS  B5 平潮回报: 无倍率（遗物 130 / 分数 2980 / 熟练度 160）
+  PASS  B5 平潮基线: 无 console/page/HTTP 错误
+  PASS  B5 平潮基线: 无致命错误浮层
+  PASS  B5 平潮基线: 主循环未因异常停止
+  PASS  B5 成就: 总数 ≥ 30 且 id 唯一
+  PASS  B5 成就: 覆盖 5 船 / 5 图 / 两种新模式 / 图鉴 / 结局
+  PASS  B5 成就: 未解锁条件文案齐全
+  PASS  B5 成就: 判定可同时命中潮汐/海图/船型/契约
+  PASS  B5 成就覆盖: 无 console/page/HTTP 错误
+  PASS  B5 成就覆盖: 无致命错误浮层
+  PASS  B5 成就覆盖: 主循环未因异常停止
+
+[4] 20 局混合模式 × 五张地图
+  PASS  lagoon/solo: 完成并进入结算
+  PASS  lagoon/solo: 生涯本局只 +1
+  PASS  lagoon/solo: 图鉴本局只 +1
+  PASS  lagoon/solo: 无残留待结算
+  PASS  lagoon/coop: 完成并进入结算
+  PASS  lagoon/coop: 生涯本局只 +1
+  PASS  lagoon/coop: 图鉴本局只 +1
+  PASS  lagoon/coop: 无残留待结算
+  PASS  lagoon/endless: 完成并进入结算
+  PASS  lagoon/endless: 生涯本局只 +1
+  PASS  lagoon/endless: 图鉴本局只 +1
+  PASS  lagoon/endless: 无残留待结算
+  PASS  lagoon/challenge:no_supply: 完成并进入结算
+  PASS  lagoon/challenge:no_supply: 生涯本局只 +1
+  PASS  lagoon/challenge:no_supply: 图鉴本局只 +1
+  PASS  lagoon/challenge:no_supply: 无残留待结算
+  PASS  lagoon: 长跑数组有界
+  PASS  20 局/lagoon: 无 console/page/HTTP 错误
+  PASS  20 局/lagoon: 无致命错误浮层
+  PASS  20 局/lagoon: 主循环未因异常停止
+  PASS  strait/solo: 完成并进入结算
+  PASS  strait/solo: 生涯本局只 +1
+  PASS  strait/solo: 图鉴本局只 +1
+  PASS  strait/solo: 无残留待结算
+  PASS  strait/coop: 完成并进入结算
+  PASS  strait/coop: 生涯本局只 +1
+  PASS  strait/coop: 图鉴本局只 +1
+  PASS  strait/coop: 无残留待结算
+  PASS  strait/endless: 完成并进入结算
+  PASS  strait/endless: 生涯本局只 +1
+  PASS  strait/endless: 图鉴本局只 +1
+  PASS  strait/endless: 无残留待结算
+  PASS  strait/challenge:bare_hull: 完成并进入结算
+  PASS  strait/challenge:bare_hull: 生涯本局只 +1
+  PASS  strait/challenge:bare_hull: 图鉴本局只 +1
+  PASS  strait/challenge:bare_hull: 无残留待结算
+  PASS  strait: 长跑数组有界
+  PASS  20 局/strait: 无 console/page/HTTP 错误
+  PASS  20 局/strait: 无致命错误浮层
+  PASS  20 局/strait: 主循环未因异常停止
+  PASS  isles/solo: 完成并进入结算
+  PASS  isles/solo: 生涯本局只 +1
+  PASS  isles/solo: 图鉴本局只 +1
+  PASS  isles/solo: 无残留待结算
+  PASS  isles/coop: 完成并进入结算
+  PASS  isles/coop: 生涯本局只 +1
+  PASS  isles/coop: 图鉴本局只 +1
+  PASS  isles/coop: 无残留待结算
+  PASS  isles/endless: 完成并进入结算
+  PASS  isles/endless: 生涯本局只 +1
+  PASS  isles/endless: 图鉴本局只 +1
+  PASS  isles/endless: 无残留待结算
+  PASS  isles/challenge:no_supply: 完成并进入结算
+  PASS  isles/challenge:no_supply: 生涯本局只 +1
+  PASS  isles/challenge:no_supply: 图鉴本局只 +1
+  PASS  isles/challenge:no_supply: 无残留待结算
+  PASS  isles: 长跑数组有界
+  PASS  20 局/isles: 无 console/page/HTTP 错误
+  PASS  20 局/isles: 无致命错误浮层
+  PASS  20 局/isles: 主循环未因异常停止
+  PASS  abyss/solo: 完成并进入结算
+  PASS  abyss/solo: 生涯本局只 +1
+  PASS  abyss/solo: 图鉴本局只 +1
+  PASS  abyss/solo: 无残留待结算
+  PASS  abyss/coop: 完成并进入结算
+  PASS  abyss/coop: 生涯本局只 +1
+  PASS  abyss/coop: 图鉴本局只 +1
+  PASS  abyss/coop: 无残留待结算
+  PASS  abyss/endless: 完成并进入结算
+  PASS  abyss/endless: 生涯本局只 +1
+  PASS  abyss/endless: 图鉴本局只 +1
+  PASS  abyss/endless: 无残留待结算
+  PASS  abyss/challenge:bare_hull: 完成并进入结算
+  PASS  abyss/challenge:bare_hull: 生涯本局只 +1
+  PASS  abyss/challenge:bare_hull: 图鉴本局只 +1
+  PASS  abyss/challenge:bare_hull: 无残留待结算
+  PASS  abyss: 长跑数组有界
+  PASS  20 局/abyss: 无 console/page/HTTP 错误
+  PASS  20 局/abyss: 无致命错误浮层
+  PASS  20 局/abyss: 主循环未因异常停止
+  PASS  vortex/solo: 完成并进入结算
+  PASS  vortex/solo: 生涯本局只 +1
+  PASS  vortex/solo: 图鉴本局只 +1
+  PASS  vortex/solo: 无残留待结算
+  PASS  vortex/coop: 完成并进入结算
+  PASS  vortex/coop: 生涯本局只 +1
+  PASS  vortex/coop: 图鉴本局只 +1
+  PASS  vortex/coop: 无残留待结算
+  PASS  vortex/endless: 完成并进入结算
+  PASS  vortex/endless: 生涯本局只 +1
+  PASS  vortex/endless: 图鉴本局只 +1
+  PASS  vortex/endless: 无残留待结算
+  PASS  vortex/challenge:no_supply: 完成并进入结算
+  PASS  vortex/challenge:no_supply: 生涯本局只 +1
+  PASS  vortex/challenge:no_supply: 图鉴本局只 +1
+  PASS  vortex/challenge:no_supply: 无残留待结算
+  PASS  vortex: 长跑数组有界
+  PASS  20 局/vortex: 无 console/page/HTTP 错误
+  PASS  20 局/vortex: 无致命错误浮层
+  PASS  20 局/vortex: 主循环未因异常停止
+  PASS  20 局: 总场次
+  PASS  20 局: 图鉴总局数（含双人摘要）
+  PASS  20 局: 生涯总局数
+  PASS  20 局: 覆盖五张地图
+  PASS  20 局: 覆盖单人/双人/无尽/挑战
+  PASS  20 局: 全程无 console/page/HTTP 错误
+
+[5] Monkey：500+ 次随机点击
+  PASS  Monkey: 点击次数 ≥ 500
+  PASS  Monkey: 主循环仍在跑（未卡死）
+  PASS  Monkey: rAF 帧持续增长
+  PASS  Monkey: 页面仍可交互
+  PASS  Monkey: 无 console/page/HTTP 错误
+  PASS  Monkey: 无致命错误浮层
+  PASS  Monkey: 主循环未因异常停止
+
+[6] 连续 10 局不重启（内存/计数）
+  PASS  连续 10 局 #1: 数组有界
+  PASS  连续 10 局 #2: 数组有界
+  PASS  连续 10 局 #3: 数组有界
+  PASS  连续 10 局 #4: 数组有界
+  PASS  连续 10 局 #5: 数组有界
+  PASS  连续 10 局 #6: 数组有界
+  PASS  连续 10 局 #7: 数组有界
+  PASS  连续 10 局 #8: 数组有界
+  PASS  连续 10 局 #9: 数组有界
+  PASS  连续 10 局 #10: 数组有界
+  PASS  连续 10 局: 生涯 +10
+  PASS  连续 10 局: 图鉴 +10
+  PASS  连续 10 局: 堆内存无明显暴涨
+  PASS  连续 10 局: 无 console/page/HTTP 错误
+  PASS  连续 10 局: 无致命错误浮层
+  PASS  连续 10 局: 主循环未因异常停止
+
+========================================================================
+通过 650 项，失败 0 项
+========================================================================
