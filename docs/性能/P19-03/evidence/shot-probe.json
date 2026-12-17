@@ -1,0 +1,132 @@
+{
+ "960x540": {
+  "tip_control": {
+   "t": 4,
+   "banner": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+   "bannerT": 1.25,
+   "intro": false,
+   "hideBanner": false,
+   "zones": [
+    {
+     "kind": "dash",
+     "x": 834,
+     "y": 490,
+     "r": 24
+    },
+    {
+     "kind": "skill",
+     "x": 908,
+     "y": 488,
+     "r": 28
+    }
+   ]
+  },
+  "tip_target": {
+   "t": 6.6,
+   "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+   "bannerT": 1.4,
+   "intro": false,
+   "hideBanner": false,
+   "zones": [
+    {
+     "kind": "dash",
+     "x": 834,
+     "y": 490,
+     "r": 24
+    },
+    {
+     "kind": "skill",
+     "x": 908,
+     "y": 488,
+     "r": 28
+    }
+   ]
+  },
+  "clean_85": {
+   "t": 8.5,
+   "banner": null,
+   "bannerT": null,
+   "intro": false,
+   "hideBanner": false,
+   "zones": [
+    {
+     "kind": "dash",
+     "x": 834,
+     "y": 490,
+     "r": 24
+    },
+    {
+     "kind": "skill",
+     "x": 908,
+     "y": 488,
+     "r": 28
+    }
+   ]
+  }
+ },
+ "390x844": {
+  "tip_control": {
+   "t": 4,
+   "banner": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+   "bannerT": 1.25,
+   "intro": false,
+   "hideBanner": false,
+   "zones": [
+    {
+     "kind": "dash",
+     "x": 238,
+     "y": 792,
+     "r": 24
+    },
+    {
+     "kind": "skill",
+     "x": 326,
+     "y": 774,
+     "r": 28
+    }
+   ]
+  },
+  "tip_target": {
+   "t": 6.6,
+   "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+   "bannerT": 1.4,
+   "intro": false,
+   "hideBanner": false,
+   "zones": [
+    {
+     "kind": "dash",
+     "x": 238,
+     "y": 792,
+     "r": 24
+    },
+    {
+     "kind": "skill",
+     "x": 326,
+     "y": 774,
+     "r": 28
+    }
+   ]
+  },
+  "clean_85": {
+   "t": 8.5,
+   "banner": null,
+   "bannerT": null,
+   "intro": false,
+   "hideBanner": false,
+   "zones": [
+    {
+     "kind": "dash",
+     "x": 238,
+     "y": 792,
+     "r": 24
+    },
+    {
+     "kind": "skill",
+     "x": 326,
+     "y": 774,
+     "r": 28
+    }
+   ]
+  }
+ }
+}

@@ -1887,6 +1887,24 @@ export class Game {
     return out;
   }
 
+  // P19-03：若某条已持有武器的进化只差配套被动，则该被动不受 "3 个被动槽位" 封顶过滤；
+  // 否则玩家前 3 个被动一旦不是配套，进化线会被永久锁死（首进化 ≤80s 无法达成）。
+  // 只放宽"可选"，不赠送、不自动选、不替换已选卡。
+  _isEvoMissingPassive(p, kind) {
+    const evo = CONFIG.evolution || {};
+    const w = (p && p.weapons) || {};
+    if ((w[kind] | 0) > 0) return false;
+    // 只保障首进化（45–80s）；拿到首进化后回到原有槽位规则，避免中后期强度二次膨胀。
+    if (this._evolvedCount(p) > 0) return false;
+    for (const [inst, wKey, pKey, needW] of this._evoPathList()) {
+      if (pKey !== kind) continue;
+      if (p[inst] && p[inst].evolved) continue;
+      const needP = wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
+      if ((w[wKey] | 0) >= needW && (w[pKey] | 0) < needP) return true;
+    }
+    return false;
+  }
+
   // 单张卡在当前玩家状态下是否合法（用于单面板第二次选择前的动态校验与补位）
   _choiceLegal(p, ch) {
     if (!p || !ch) return false;
@@ -1915,7 +1933,7 @@ export class Game {
       if (passiveSet.has(kind)) {
         let n = 0;
         for (const k of BF.passives || []) if ((w[k] | 0) > 0) n++;
-        if (n >= SL.passives) return false;
+        if (n >= SL.passives && !this._isEvoMissingPassive(p, kind)) return false;
       } else {
         let n = 0;
         for (const k of Object.keys(W)) if (!passiveSet.has(k) && (w[k] | 0) > 0) n++;
@@ -1951,7 +1969,12 @@ export class Game {
   _evoCardChoices(p) {
     const evo = CONFIG.evolution || {};
     const w = p.weapons || {};
-    if (this.director && this.director.time < (FEEL.growth.evoCardGate || 0)) return [];
+    // P19-03：首进化闸门走 config.evolution.cardGate（45s），后续进化走 cardGateAfter（100s）；
+    // 缺省回退旧 FEEL 80s。
+    const gateFirst = evo.cardGate != null ? evo.cardGate : (FEEL.growth.evoCardGate || 0);
+    const gateAfter = evo.cardGateAfter != null ? evo.cardGateAfter : gateFirst;
+    const gate = this._evolvedCount(p) > 0 ? gateAfter : gateFirst;
+    if (this.director && this.director.time < gate) return [];
     const out = [];
     if (!p.cannon.evolved && w.broadside >= evo.broadsideLv && w.sail >= evo.sailLv) {
       out.push({
@@ -2396,7 +2419,8 @@ export class Game {
       pool = pool.filter((c) => c.kind === 'repair' || passiveSet.has(c.id) || w[c.id] > 0);
     }
     if (ownedPassive >= SL.passives) {
-      pool = pool.filter((c) => c.kind === 'repair' || !passiveSet.has(c.id) || w[c.id] > 0);
+      pool = pool.filter((c) => c.kind === 'repair' || !passiveSet.has(c.id) || w[c.id] > 0
+        || this._isEvoMissingPassive(p, c.id));
     }
     // 一句话规则前置：宽卡也能一眼读出这张卡是什么（窄卡仍用短句表）
     for (const c of pool) {
@@ -2471,8 +2495,11 @@ export class Game {
     for (const c of candidates) {
       let weight = 1;
       if (c.evolve) {
-        // A2：已就绪进化卡权重 5→7（仍按权重抽样、不置顶/不强制），让 80–110s 首进化窗口稳定
-        weight = 7;
+        // P19-03：首进化就绪卡走 config.evolution.cardWeight（45–80s 首进化窗口）；
+        // 后续进化回到 cardWeightAfter（旧 7），避免多进化把 3 分钟强度整体抬高。
+        // 仍按权重抽样、不置顶/不强制/不自动送。
+        const evo = CONFIG.evolution || {};
+        weight = this._evolvedCount(p) > 0 ? (evo.cardWeightAfter || 7) : (evo.cardWeight || 7);
       } else if (c.id === 'repair') {
         weight = hpRatio < 0.5 ? 1.8 : 0.9;
       } else {
@@ -2482,9 +2509,11 @@ export class Game {
         // P18-A4：分支进化武器未持有时略提权重，避免被新武器池稀释到看不见
         if ((w[id] | 0) === 0 && ['ballista', 'mine', 'whalesong'].includes(id)) weight *= 1.25;
         if (buildAdvancing.has(id)) {
-          // A2：已锚定进化线缺件权重 1.5→2.3，降低「缺配套被动一直没刷到」的断档概率
+          // P19-03：首进化前把已锚定进化线缺件权重提高到 12（只差 1 件）/ 8（差 2 件），
+          // 避免配套卡在 45–80s 窗口里刷不出来；首进化完成后回到 A2 原权重（2.3），
+          // 不额外放大 100s 后的多进化滚雪球。仍按权重抽样（不置顶/不强制）。
           const st = buildAdvancing.get(id).steps;
-          weight *= 2.3 + Math.max(0, 2 - st) * 0.2;
+          weight *= this._evolvedCount(p) > 0 ? (2.3 + Math.max(0, 2 - st) * 0.2) : (8 + Math.max(0, 2 - st) * 4);
         }
       }
       weights.set(c.id, weight);
@@ -3440,10 +3469,20 @@ export class Game {
 
   _updateRunTips() {
     if (!this.onboarding || !this.director) return;
-    // 开局引入（0–4.2s）显示期间先不取提示，避免提示被标记已看却没真正展示
+    // 开局引入（0–2.8s）显示期间先不取提示，避免提示被标记已看却没真正展示
     if (this.hud && this.hud.intro) return;
-    const tip = this.onboarding.poll(this.director.time);
-    if (tip) this.events.push({ type: 'banner', text: tip.text, color: tip.color, long: !!tip.long, tip: true, tipKey: tip.key });
+    const R = CONFIG.run && CONFIG.run.rhythm;
+    // P19-03：开场两条引导（操作/前 30 秒目标）提前落位并用 2.6s 短横幅，保证 8s 内淡出；
+    // 只影响开场轮询节奏，不删提示、不改内容、不改摇杆/血条/动作键布局。
+    const lead = R && R.openingTipLead ? R.openingTipLead : 0;
+    const tip = this.onboarding.poll(this.director.time + lead);
+    if (tip) {
+      const opening = tip.key === 'control' || tip.key === 'target';
+      this.events.push({
+        type: 'banner', text: tip.text, color: tip.color,
+        long: opening ? false : !!tip.long, tip: true, tipKey: tip.key,
+      });
+    }
   }
 
   // 船型规则横幅：让"这艘船在局内到底改了什么"开局可见，和船型页描述同一句。
@@ -5449,13 +5488,14 @@ export class Game {
     if (text) this.hud.onEvent({ type: 'banner', text, color: CONFIG.ship.growth.bannerColor });
   }
 
-  // 等级需求：以 CONFIG 的 xpBase/xpGrowth 为底，只在前 3 级乘早鸟折扣。
-  // 这样 config 那条线调经验曲线时仍然生效，不会被我们的表覆盖。
+  // 等级需求：以 CONFIG 的 xpBase/xpGrowth 为底，再乘早鸟/节奏倍率。
+  // P19-03：优先读 CONFIG.progression.levelXpMul（节奏配置单一事实源），缺省回退 FEEL 原表。
   _xpForLevel(level) {
     const g = CONFIG.progression;
     const base = g.xpBase * Math.pow(g.xpGrowth, level - 1);
-    const em = (FEEL.growth.earlyLevelMul || [])[level - 1];
-    return Math.round(base * (em || 1));
+    const cfgMul = Array.isArray(g.levelXpMul) ? g.levelXpMul[level - 1] : undefined;
+    const em = cfgMul !== undefined ? cfgMul : (FEEL.growth.earlyLevelMul || [])[level - 1];
+    return Math.round(base * (em != null ? em : 1));
   }
 
   _gainXp(player, amount) {

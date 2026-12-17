@@ -271,6 +271,11 @@ export const CONFIG = {
     maxLevel: 18,
     picksPerLevel: 2, // 每级给 2 张卡：暂停减半，但单级收益更强
     killXp: 1,        // 默认掉落经验值（鱼种可覆盖；各鱼种自带 xp，此项仅兜底）
+    // P19-03 三分钟节奏重写：前段升级门槛前置、后段回调（覆盖 FEEL.growth.earlyLevelMul）。
+    // 目标：首升级中位 ≤25s（旧 30.7/33.9s），45–80s 首进化（旧 101.8/101.2s）。
+    // 下标 0..8 = Lv1→2..Lv9→10 的倍率；Lv10 起沿用 xpGrowth 原线。
+    // 累计经验到 Lv9：772（旧 779），终盘等级/强度不膨胀；只是把前 6 级提前兑现。
+    levelXpMul: [0.72, 0.52, 0.68, 0.65, 0.69, 0.73, 1.11, 1.44, 1.54],
     // 击杀掉落"深海荧光"：走位拾取再升级，而不是原地白送经验
     orb: {
       magnetRadius: 130,   // 进入此范围开始吸附
@@ -521,6 +526,26 @@ export const CONFIG = {
   // ── 第三步：完整3分钟局 + 撤离结算 + 局外成长（§3 循环闭合）
   run: {
     duration: 180,       // 一局总时长 3:00
+    // P19-03 三分钟节奏表（配置即单一事实源；区间单位为秒，含端点语义由验收脚本按闭区间统计）
+    // 0–5s 已可操控且正在交战；5–25s 首升级；25–45s 首个精英/招牌事件；
+    // 45–80s 首进化；80–110s 第二次构筑决策/第二波高潮；2:15–2:30 Boss 入场；
+    // 2:50 撤离窗；3:00 结算。总时长保持 180s。
+    rhythm: {
+      openingCombat: [0, 5],
+      firstUpgrade: [5, 25],
+      firstEliteOrEvent: [25, 45],
+      firstEvolution: [45, 80],
+      secondDecisionOrClimax: [80, 110],
+      bossEnter: [135, 150],
+      evacAt: 170,
+      settleAt: 180,
+      openingHintFadeBy: 8,       // 开场引导横幅必须在 8s 内淡出
+      openingTipLead: 2.6,        // 开场引导提前量：让 3s/8s 两条提示在 2.8s 后落位、8.0s 前淡完
+      maxTargetGap: 4,            // 无目标/无敌人可打的最长空档上限（秒）
+      minPanelsBefore90: 2,       // 前 90s 至少 2 次升级面板
+      minEliteOrEventBefore90: 1, // 前 90s 至少 1 次精英/事件
+      minEvolveRateBefore90: 0.70,// 前 90s 进化率 ≥70%
+    },
     evacuateAt: 170,     // 2:50 撤离倒计时（§5.3 收尾钩）
     tideAt: 60,          // 1:00 潮汐：外圈暗礁沉没，浅滩拖慢船（§7.4-1）
     vortexAt: 120,       // 2:00 新漩涡浮现（§7.4-2）
@@ -572,6 +597,15 @@ export const CONFIG = {
     sailLv: 1,
     weaponLv: 2,        // 武器 2 级即可进化：控制卡量不变的前提下，让 3 分钟内稳定吃到 2~3 次形态质变
     passiveLv: 1,       // 配套被动 1 级即可
+    // P19-03：首进化节奏窗口 45–80s（新增配置项，不改上面的进化门槛）。
+    // cardGate：进化卡最早进入候选池的局内时间（旧 FEEL.growth.evoCardGate=80s）；
+    // cardWeight：首进化就绪时抽取权重（旧 7），仍按权重抽取、不置顶/不自动送/不强制替换；
+    // cardGateAfter / cardWeightAfter：完成首进化后，后续进化回到 100s 闸门与旧权重 7，
+    // 对应节奏表 80–110s「第二次构筑决策」，避免 3 分钟内进化数量二次膨胀。
+    cardGate: 45,
+    cardWeight: 24,
+    cardGateAfter: 100,
+    cardWeightAfter: 7,
     fan: 5,             // 连环炮阵：每舷 5 连发
     fanSpread: 0.62,
     burnDps: 6,
@@ -920,7 +954,7 @@ export const CONFIG = {
   // 第六步：收尾勾 BOSS（§5.3 2:50 深海巨兽上涌 / 附录待补）
   // 站桩巨兽：破水横扫逼迫走位，扫完力竭贴身才能造成伤害（击杀高收益）
   boss: {
-    at: 165.5,           // 2:45.5 上涌（提前 4.5s；原 2:50 只剩 10s，高手 bot 只吃到 1 个窗口）
+    at: 140,             // P19-03：2:20 上涌（落在 2:15–2:30 Boss 入场窗口；原 2:45.5 只留 10s 收尾）
     riseTime: 1.2,       // 上涌预警（水下巨影+漩涡）
     hp: 240,
     sweeps: 3,           // 上涌期横扫次数

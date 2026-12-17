@@ -1,0 +1,36 @@
+PASS  648 错误=0 且 648/648  runs=648 errors=0
+PASS  648 items 首升级中位 ≤25s  21.76s
+PASS  648 items 首进化中位 ≤80s  62.49s
+PASS  648 items 90s 前进化率 ≥70%  95.1%
+PASS  648 items 单面板双选保持  panels/lv=1.0 picks/lv=2.0
+PASS  648 items 首升级 ≤90s（≥2 面板）  324/324
+PASS  648 noitems 首升级中位 ≤25s  23.11s
+PASS  648 noitems 首进化中位 ≤80s  65.82s
+PASS  648 noitems 90s 前进化率 ≥70%  91.7%
+PASS  648 noitems 单面板双选保持  panels/lv=1.0 picks/lv=2.0
+PASS  648 noitems 首升级 ≤90s（≥2 面板）  324/324
+PASS  30 局探针无错误  n=30
+PASS  30 局探针无敌人空档 ≤4s  max=0s
+PASS  30 局探针 760px 内无目标空档 ≤4s  max=0s
+PASS  30局 items 首升级中位 ≤25s  
+PASS  30局 items 首进化中位 ≤80s  
+PASS  30局 items 前 90s 进化率 ≥70%  
+PASS  30局 items 前 90s ≥2 面板  
+PASS  30局 items 前 90s ≥1 精英/事件  
+PASS  30局 items 25–45s 首个精英/招牌事件  
+PASS  30局 items 80–110s 第二决策/高潮（存活局）  
+PASS  30局 items Boss 入场 2:15–2:30  [140.008, 140.025, 140.033]
+PASS  30局 items 撤离窗 2:50  [170.008, 170.017, 170.033]
+PASS  30局 items 结算 3:00  [180.008, 180.017, 180.033]
+PASS  30局 noitems 首升级中位 ≤25s  
+PASS  30局 noitems 首进化中位 ≤80s  
+PASS  30局 noitems 前 90s 进化率 ≥70%  
+PASS  30局 noitems 前 90s ≥2 面板  
+PASS  30局 noitems 前 90s ≥1 精英/事件  
+PASS  30局 noitems 25–45s 首个精英/招牌事件  
+PASS  30局 noitems 80–110s 第二决策/高潮（存活局）  
+PASS  30局 noitems Boss 入场 2:15–2:30  [140.008, 140.033]
+PASS  30局 noitems 撤离窗 2:50  [170.008, 170.017, 170.033]
+PASS  30局 noitems 结算 3:00  [180.008, 180.017, 180.033]
+
+P19-03 CHECK: PASS (34/34)
