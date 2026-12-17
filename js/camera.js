@@ -48,12 +48,12 @@ export class Camera {
     this.kickY = Math.max(-cap, Math.min(cap, this.kickY + (dy / d) * add));
   }
 
-  // 镜头缩放脉冲：正数推近，负数拉远（开火震感）
+  // 镜头缩放脉冲：正数推近，负数拉远（开火震感 / 击杀拉远）
   punch(amount) {
     const k = this.shakeScale == null ? 1 : this.shakeScale;
     if (k <= 0) return;
     const cap = (CONFIG.feedback && CONFIG.feedback.caps && CONFIG.feedback.caps.punch) || 0.08;
-    this.punchK = Math.min(cap, this.punchK + amount * k);
+    this.punchK = Math.max(-cap, Math.min(cap, this.punchK + amount * k));
   }
 
   update(dt) {
@@ -68,7 +68,7 @@ export class Camera {
     this.kickY *= kd;
     if (Math.abs(this.kickX) < 0.05) this.kickX = 0;
     if (Math.abs(this.kickY) < 0.05) this.kickY = 0;
-    if (this.punchK > 0.0001) this.punchK *= Math.exp(-dt * 11);
+    if (Math.abs(this.punchK) > 0.0001) this.punchK *= Math.exp(-dt * 11);
     else this.punchK = 0;
   }
 

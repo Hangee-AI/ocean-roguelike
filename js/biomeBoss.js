@@ -107,7 +107,8 @@ export class BiomeBoss {
     eventsPush(this, {
       type: 'bossRise', x: this.x, y: this.y,
       name: this.def.name, bossType: this.type, enraged: false,
-      trial: !!this.trial,
+      trial: !!this.trial, phase: 1, epithet: this.def.epithet || '', cue: this.def.cue || '',
+      color: this.def.color || '',
     });
     eventsPush(this, { type: 'banner', text: `${this.def.name}现身 · ${this.def.hint}`, color: this.def.color, long: true });
   }
@@ -721,9 +722,26 @@ export class BiomeBoss {
     this.pendingShake = d.shake;
     const phaseName = (d.tide && d.tide.name) || '狂潮相位';
     const line = (d.tide && d.tide.line) || d.enrageLine || `${d.name} · 狂潮相位`;
+    // P19-07 规则层信号：明确告知"招式池切换"与解锁的新招，不只是换色/加血
+    const newMove = d.tideMove || '';
+    const newMeta = (d.moves && d.moves[newMove]) || {};
+    const basePool = (d.patternSeq && d.patternSeq.length) ? d.patternSeq.slice() : [];
+    const nextPool = newMove && !basePool.includes(newMove) ? basePool.concat([newMove]) : basePool.slice();
+    const ruleSignal = newMove ? {
+      kind: 'movePoolSwitch',
+      phase: 2,
+      from: basePool,
+      to: nextPool,
+      added: [newMove],
+      newMove,
+      newMoveName: newMeta.name || newMove,
+      newMoveTip: newMeta.tip || '',
+      text: `二阶段 · 招式池切换：解锁【${newMeta.name || newMove}】`,
+    } : null;
     eventsPush(this, {
       type: 'bossRage', x: this.x, y: this.y, name: d.name, bossType: this.type,
-      tide: true, trial: reason === 'trial', phaseName, cue: line,
+      tide: true, trial: reason === 'trial', phase: 2, phaseName, cue: line,
+      ruleSignal, newMove, newMoveName: newMeta.name || '', stageText: d.enrageLine || '',
     });
     eventsPush(this, { type: 'banner', text: line, color: '#ff7a5c', long: true });
   }
@@ -828,7 +846,10 @@ export class BiomeBoss {
     this.falls.length = 0;
     this.fires.length = 0;
     this.pendingShake = d.shake;
-    eventsPush(this, { type: 'bossKill', x: this.x, y: this.y, score: d.score, relics: d.relics, bossType: this.type });
+    eventsPush(this, {
+      type: 'bossKill', x: this.x, y: this.y, score: d.score, relics: d.relics,
+      bossType: this.type, killName: d.name, killLine: d.killLine || `斩杀${d.name} · 遗物散落海面`,
+    });
     eventsPush(this, {
       type: 'banner',
       text: d.killLine || `斩杀${d.name} · 遗物散落海面`,
