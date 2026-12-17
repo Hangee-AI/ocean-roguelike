@@ -237,7 +237,7 @@ export class Game {
 
     // 主菜单（首页）：船/模式/开始游戏都在这一页，后续内容挂这里
     this.scene = 'menu';
-    this.menu = new Menu(this.viewW, this.viewH, this.meta, this.images, this.lb, this.settings, { tier, daily: this.daily });
+    this.menu = new Menu(this.viewW, this.viewH, this.meta, this.images, this.lb, this.settings, { tier, daily: this.daily, sound: this.sound });
     this.menu.setSafeArea(this.safe, this.viewW, this.viewH);
     // 主菜单在背景绘制后叠一层轻分级（UI 文字保持原生清晰、不被后处理影响）
     this.menu.postfx = this.postfx;

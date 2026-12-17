@@ -1,0 +1,211 @@
+{
+  "errors": [],
+  "http": [],
+  "viewports": {
+    "320": {
+      "panel": {
+        "x": 12,
+        "y": 12,
+        "w": 296,
+        "h": 544
+      },
+      "boxes": {
+        "mastery": {
+          "x": 32,
+          "y": 78,
+          "w": 256,
+          "h": 112
+        },
+        "unlock": {
+          "x": 32,
+          "y": 194,
+          "w": 256,
+          "h": 54
+        }
+      },
+      "rows": 11,
+      "boxesIn": true,
+      "rowsIn": true,
+      "overlapMasteryUnlock": false,
+      "rowsOverlapUnlock": false,
+      "rowsOverlapMastery": false,
+      "minRowH": 45,
+      "unlock": {
+        "ships": "1/2 渔火号 差1条线索定位渔村浅滩",
+        "weapons": "2/6 next=海豚哨 diff=170",
+        "codex": "14/86"
+      },
+      "errText": ""
+    },
+    "390": {
+      "panel": {
+        "x": 12,
+        "y": 12,
+        "w": 366,
+        "h": 820
+      },
+      "boxes": {
+        "mastery": {
+          "x": 32,
+          "y": 112,
+          "w": 326,
+          "h": 112
+        },
+        "unlock": {
+          "x": 32,
+          "y": 228,
+          "w": 326,
+          "h": 60
+        }
+      },
+      "rows": 11,
+      "boxesIn": true,
+      "rowsIn": true,
+      "overlapMasteryUnlock": false,
+      "rowsOverlapUnlock": false,
+      "rowsOverlapMastery": false,
+      "minRowH": 44,
+      "unlock": {
+        "ships": "1/2 渔火号 差1条线索定位渔村浅滩",
+        "weapons": "2/6 next=海豚哨 diff=170",
+        "codex": "14/86"
+      },
+      "errText": ""
+    },
+    "1280": {
+      "panel": {
+        "x": 140,
+        "y": 50,
+        "w": 1000,
+        "h": 620
+      },
+      "boxes": {
+        "mastery": {
+          "x": 170,
+          "y": 254,
+          "w": 240,
+          "h": 136
+        },
+        "unlock": {
+          "x": 170,
+          "y": 396,
+          "w": 240,
+          "h": 104
+        }
+      },
+      "rows": 11,
+      "boxesIn": true,
+      "rowsIn": true,
+      "overlapMasteryUnlock": false,
+      "rowsOverlapUnlock": false,
+      "rowsOverlapMastery": false,
+      "minRowH": 65,
+      "unlock": {
+        "ships": "1/2 渔火号 差1条线索定位渔村浅滩",
+        "weapons": "2/6 next=海豚哨 diff=170",
+        "codex": "14/86"
+      },
+      "errText": ""
+    }
+  },
+  "receipts": {
+    "upgrade_320": {
+      "toast": {
+        "text": "加固船肋 · Lv 2/3",
+        "sub": "下一级 Lv3/3：最大船体 +12 · 还需 120 遗物",
+        "t": 2.75,
+        "age": 0.05
+      },
+      "calls": [
+        "levelup"
+      ],
+      "lv": 2
+    },
+    "unlock_320": {
+      "toast": {
+        "text": "已解锁 · 引雷索具",
+        "sub": "武器「引雷桅杆」可出海携带 · 点击切换出海装备",
+        "t": 2.75,
+        "age": 0.05
+      },
+      "calls": [
+        "item"
+      ],
+      "lv": 1
+    },
+    "upgrade_390": {
+      "toast": {
+        "text": "加固船肋 · Lv 2/3",
+        "sub": "下一级 Lv3/3：最大船体 +12 · 还需 120 遗物",
+        "t": 2.75,
+        "age": 0.05
+      },
+      "calls": [
+        "levelup"
+      ],
+      "lv": 2
+    },
+    "unlock_390": {
+      "toast": {
+        "text": "已解锁 · 引雷索具",
+        "sub": "武器「引雷桅杆」可出海携带 · 点击切换出海装备",
+        "t": 2.75,
+        "age": 0.05
+      },
+      "calls": [
+        "item"
+      ],
+      "lv": 1
+    },
+    "upgrade_1280": {
+      "toast": {
+        "text": "加固船肋 · Lv 2/3",
+        "sub": "下一级 Lv3/3：最大船体 +12 · 还需 120 遗物",
+        "t": 2.75,
+        "age": 0.05
+      },
+      "calls": [
+        "levelup"
+      ],
+      "lv": 2
+    },
+    "unlock_1280": {
+      "toast": {
+        "text": "已解锁 · 引雷索具",
+        "sub": "武器「引雷桅杆」可出海携带 · 点击切换出海装备",
+        "t": 2.75,
+        "age": 0.05
+      },
+      "calls": [
+        "item"
+      ],
+      "lv": 1
+    }
+  },
+  "result": {
+    "notice": "熟练度提升 · 帆船 Lv2「青帆」· 得规则 · 顺浪追射不要求仍在浪上 · 下一级 Lv3「双联舵」给：构件「双索艉舵」 · 规则 · 顺浪追射连发两轮",
+    "calls": [
+      "victory",
+      "levelup"
+    ],
+    "before": 1,
+    "after": 2
+  },
+  "shipview": {
+    "320": {
+      "id": "ship_fisher",
+      "owned": false,
+      "unlockText": "差1条线索定位渔村浅滩"
+    },
+    "390": {
+      "id": "ship_fisher",
+      "owned": false,
+      "unlockText": "差1条线索定位渔村浅滩"
+    },
+    "1280": {
+      "id": "ship_fisher",
+      "owned": false,
+      "unlockText": "差1条线索定位渔村浅滩"
+    }
+  }
+}

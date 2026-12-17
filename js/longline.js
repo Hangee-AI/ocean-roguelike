@@ -747,12 +747,16 @@ export class LonglineGame extends Game {
         const text = `成就达成 · ${names.slice(0, 2).join(' / ')}${names.length > 2 ? ` 等 ${names.length} 项` : ''}`;
         this.result.flashNotice(text, 2.6);
       }
-      // 熟练度升级回执：告诉玩家升到几级、拿到什么
+      // 熟练度升级回执：告诉玩家升到几级、拿到什么、下一级给什么
       if (run.shipId && run.masteryLevelAfter > run.masteryLevelBefore) {
-        const st = masteryState(run.shipId, (this.archive.masteryXp ? this.archive.masteryXp(run.shipId) : 0) + run.masteryXp);
+        const afterXp = (this.archive.masteryXp ? this.archive.masteryXp(run.shipId) : 0) + run.masteryXp;
+        const st = masteryState(run.shipId, afterXp);
         const def = shipMasteryDef(run.shipId);
-        const txt = `熟练度提升 · ${def.name} Lv${run.masteryLevelAfter}「${st.curName}」· ${st.curRewards.slice(-1)[0] || ''}`;
-        this.result.flashNotice(txt, 3.2);
+        const got = st.curRewards.slice(-1)[0] || '';
+        const nextTxt = st.maxed ? '已满级' : `下一级 Lv${st.nextLevel}「${st.nextName}」给：${st.nextRewardText}`;
+        const txt = `熟练度提升 · ${def.name} Lv${st.level}「${st.curName}」· 得${got} · ${nextTxt}`;
+        this.result.flashNotice(txt, 4.2);
+        if (this.sound) { try { this.sound.play('levelup'); } catch (e) { /* 音效失败不影响结算 */ } }
       }
     }
     this._savePendingRun();
