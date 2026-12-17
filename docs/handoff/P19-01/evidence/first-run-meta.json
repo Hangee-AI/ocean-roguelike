@@ -1,0 +1,51 @@
+{
+  "menuFrames": 18,
+  "startClicked": true,
+  "startRunAt": 0,
+  "firstOpeningPanel": 6,
+  "firstNaturalPanel": 39.2,
+  "firstEvolve": 103.6,
+  "evolutions": [
+    {
+      "t": 103.6,
+      "name": "连环炮阵"
+    },
+    {
+      "t": 129.3,
+      "name": "鲸骨巨弩"
+    }
+  ],
+  "contracts": [
+    {
+      "t": 35,
+      "id": "sacrifice",
+      "decision": "reject"
+    },
+    {
+      "t": 55,
+      "id": "heavyTide",
+      "decision": "reject"
+    },
+    {
+      "t": 70,
+      "id": "calmSea",
+      "decision": "reject"
+    }
+  ],
+  "bossAt": 165.5,
+  "bossType": "trench",
+  "finishAt": 180,
+  "win": true,
+  "score": 11640,
+  "level": 11,
+  "kills": 782,
+  "evoNames": [
+    "连环炮阵",
+    "猎首重弩"
+  ],
+  "frames": 2483,
+  "fps": 10,
+  "errs": [],
+  "html": "/tmp/clean-machine/ocean-playable-p19/ocean-roguelike.html",
+  "version": "ac07c7d2f2a7b719003993ae236c2775ada328fc"
+}

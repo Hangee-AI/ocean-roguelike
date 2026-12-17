@@ -1,0 +1,114 @@
+{
+  "fps": 12,
+  "segments": [
+    [
+      "menu",
+      30
+    ],
+    [
+      "menu-modes",
+      90
+    ],
+    [
+      "combat",
+      120
+    ],
+    [
+      "levelup",
+      96
+    ],
+    [
+      "contract",
+      96
+    ],
+    [
+      "evolve",
+      96
+    ],
+    [
+      "boss",
+      96
+    ],
+    [
+      "result",
+      96
+    ]
+  ],
+  "old": {
+    "menu": {
+      "kind": "menu"
+    },
+    "menu-modes": {
+      "kind": "menu-modes",
+      "rows": 5
+    },
+    "combat": {
+      "kind": "combat",
+      "t": 1.0666666666666678
+    },
+    "levelup": {
+      "kind": "levelup",
+      "choices": [
+        "引雷桅杆",
+        "风帆",
+        "获得 照明灯笼"
+      ]
+    },
+    "contract": {
+      "kind": "contract",
+      "offered": null
+    },
+    "evolve": {
+      "kind": "evolve",
+      "evolved": true
+    },
+    "boss": {
+      "kind": "boss",
+      "boss": "reef"
+    },
+    "result": {
+      "kind": "result",
+      "scene": "result"
+    }
+  },
+  "new": {
+    "menu": {
+      "kind": "menu"
+    },
+    "menu-modes": {
+      "kind": "menu-modes",
+      "rows": 7
+    },
+    "combat": {
+      "kind": "combat",
+      "t": 1.0333333333333345
+    },
+    "levelup": {
+      "kind": "levelup",
+      "choices": [
+        "吃水线改装",
+        "舷侧火炮",
+        "潮汐共鸣"
+      ]
+    },
+    "contract": {
+      "kind": "contract",
+      "offered": "sacrifice"
+    },
+    "evolve": {
+      "kind": "evolve",
+      "evolved": true
+    },
+    "boss": {
+      "kind": "boss",
+      "boss": "reef"
+    },
+    "result": {
+      "kind": "result",
+      "scene": "result"
+    }
+  },
+  "errsOld": [],
+  "errsNew": [],
+  "totalFrames": 720
+}
