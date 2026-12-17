@@ -1,0 +1,25 @@
+{
+  "version": "0e4121127daca0e2d7c1e615a10d409e5e0e75b5",
+  "packageVersion": "P19-INT3 v2",
+  "builtFrom": "p19/integration",
+  "htmlBytes": 3740080,
+  "htmlSha256": "c221e0a50adeabafa495bd6ec99c6db9738ed77e1eb86c62cd1c5c7fcca24281",
+  "zip": {
+    "file": "/tmp/p19-int3-out/ocean-playable-p19.zip",
+    "bytes": 2068981,
+    "sha256": "eed06c2908b579502b8cca2a0af573e89e9f7902ede97b59affc474d5ad21b54"
+  },
+  "minigameZip": {
+    "file": "/tmp/p19-int3-out/ocean-roguelike-p19-minigame.zip",
+    "bytes": 1964920,
+    "sha256": "99ed8fb520fbc9260067ee798ad33f21f4b2175a6a83514b74a30a1c1981ee98"
+  },
+  "files": [
+    "README.md",
+    "ocean-roguelike.html",
+    "start-linux.sh",
+    "start-macos.command",
+    "start-windows.bat",
+    "玩家可见更新.md"
+  ]
+}

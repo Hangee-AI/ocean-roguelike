@@ -1,0 +1,222 @@
+{
+  "version": "0e4121127daca0e2d7c1e615a10d409e5e0e75b5",
+  "html": "/tmp/clean-int3/ocean-playable-p19/ocean-roguelike.html",
+  "items": {
+    "menu@320x568": {
+      "file": "P19-01_0e41211_menu_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "menu"
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 202148
+    },
+    "levelup@320x568": {
+      "file": "P19-01_0e41211_levelup_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "levelup",
+        "active": true,
+        "choices": [
+          "舷侧火炮",
+          "获得 拖网",
+          "引雷桅杆"
+        ]
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 57624
+    },
+    "first-evolve@320x568": {
+      "file": "P19-01_0e41211_first-evolve_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "first-evolve",
+        "evolved": true
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 362026
+    },
+    "boss@320x568": {
+      "file": "P19-01_0e41211_boss_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "boss",
+        "boss": "reef",
+        "state": "rise",
+        "t": 165.79166666666703
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 375762
+    },
+    "result@320x568": {
+      "file": "P19-01_0e41211_result_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "result",
+        "scene": "result",
+        "result": true
+      },
+      "scene": "result",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 166579
+    },
+    "menu@390x844": {
+      "file": "P19-01_0e41211_menu_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "menu"
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 365285
+    },
+    "levelup@390x844": {
+      "file": "P19-01_0e41211_levelup_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "levelup",
+        "active": true,
+        "choices": [
+          "舷侧火炮",
+          "获得 拖网",
+          "引雷桅杆"
+        ]
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 68038
+    },
+    "first-evolve@390x844": {
+      "file": "P19-01_0e41211_first-evolve_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "first-evolve",
+        "evolved": true
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 629368
+    },
+    "boss@390x844": {
+      "file": "P19-01_0e41211_boss_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "boss",
+        "boss": "reef",
+        "state": "rise",
+        "t": 165.79166666666703
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 623894
+    },
+    "result@390x844": {
+      "file": "P19-01_0e41211_result_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "result",
+        "scene": "result",
+        "result": true
+      },
+      "scene": "result",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 267153
+    },
+    "menu@1280x720": {
+      "file": "P19-01_0e41211_menu_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "menu"
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 1313773
+    },
+    "levelup@1280x720": {
+      "file": "P19-01_0e41211_levelup_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "levelup",
+        "active": true,
+        "choices": [
+          "舷侧火炮",
+          "获得 拖网",
+          "引雷桅杆"
+        ]
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 101001
+    },
+    "first-evolve@1280x720": {
+      "file": "P19-01_0e41211_first-evolve_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "first-evolve",
+        "evolved": true
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 1676485
+    },
+    "boss@1280x720": {
+      "file": "P19-01_0e41211_boss_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "boss",
+        "boss": "reef",
+        "state": "rise",
+        "t": 165.79166666666703
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 1662959
+    },
+    "result@1280x720": {
+      "file": "P19-01_0e41211_result_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "result",
+        "scene": "result",
+        "result": true
+      },
+      "scene": "result",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 571338
+    }
+  }
+}

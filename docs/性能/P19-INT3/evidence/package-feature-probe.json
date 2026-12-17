@@ -1,0 +1,43 @@
+{
+  "p19_04": {
+    "renderEvolveBanner": "function",
+    "evolveBannerRect": "function",
+    "flushEvoFx": "function",
+    "evoPerfField": false
+  },
+  "p19_08": {
+    "drawFriendlyZone": "function",
+    "collectHudAvoid": "function",
+    "bossWarningObstacles": "function",
+    "floaterLayout": "function",
+    "overlapReport": "function",
+    "hudObstacles": "function",
+    "statusBadges": "function"
+  },
+  "evolution": {
+    "active": true,
+    "dur": 1.35,
+    "morph": "舷炮展开 · 铜甲炮廊",
+    "variant": "base",
+    "bannerRect": {
+      "x": 430,
+      "y": 77.4,
+      "w": 420,
+      "h": 90,
+      "cx": 640,
+      "cy": 122.4
+    },
+    "evolvedFlag": true,
+    "evoPerf": {
+      "queuedAt": 4060.0999999996275,
+      "playedAt": 4060.2000000001863,
+      "delayMs": 0.10000000055879354,
+      "reduced": false,
+      "kinds": [
+        "broadside"
+      ],
+      "dur": 1.35
+    }
+  },
+  "errors": []
+}
