@@ -16,6 +16,8 @@ const argv = process.argv.slice(2);
 const opt = (n, d = '') => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
 const outDir = resolve(opt('--out-dir', join(ROOT, 'dist/p19-01')));
 const version = opt('--version', '');
+const label = opt('--label', 'P19-INT3 v2');
+const builtFrom = opt('--from', 'p19/integration');
 const esbuild = process.env.ESBUILD || opt('--esbuild', 'esbuild');
 
 function run(cmd, args, cwd = ROOT) {
@@ -51,7 +53,7 @@ try {
   if (missing.length) throw new Error(`bundle 引用了不存在的素材：${missing.join(', ')}`);
   bundle = bundle.replace(/<\/script/g, '<\\/script');
 
-  const comment = `<!-- 怒潮孤帆 P19-01 桌面可玩包 · 版本 p18/integration4${version ? ` @ ${version}` : ''} -->\n`;
+  const comment = `<!-- 怒潮孤帆 ${label} 桌面可玩包 · 版本 ${builtFrom}${version ? ` @ ${version}` : ''} -->\n`;
   const outHtml = `${comment}${head}<script>\n${bundle}\n</script>\n</body>\n</html>\n`;
 
   // 3) 组装可玩包目录
@@ -66,9 +68,9 @@ try {
   chmodSync(join(pkgDir, 'start-macos.command'), 0o755);
   chmodSync(join(pkgDir, 'start-linux.sh'), 0o755);
 
-  const readme = `# 怒潮孤帆 · 桌面可玩包（P19-01）
+  const readme = `# 怒潮孤帆 · 桌面可玩包（${label}）
 
-- 版本：p18/integration4${version ? ` @ ${version}` : ''}
+- 版本：${builtFrom}${version ? ` @ ${version}` : ''}
 - 一局 3 分钟：活到 3:00 撤离；击败 Boss 可得额外奖励。
 - **不需要安装 Node / Python / 任何运行库**，解压后双击即可玩。
 
@@ -110,7 +112,8 @@ try {
   const sha256 = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
   const manifest = {
     version,
-    builtFrom: 'p18/integration4',
+    packageVersion: label,
+    builtFrom,
     htmlBytes: Buffer.byteLength(outHtml),
     htmlSha256: sha256(join(pkgDir, 'ocean-roguelike.html')),
     zip: { file: zipPath, bytes: statSync(zipPath).size, sha256: sha256(zipPath) },
