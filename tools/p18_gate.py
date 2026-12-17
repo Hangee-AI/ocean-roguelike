@@ -302,7 +302,10 @@ def test_weapons_and_evolutions(browser, base, gate):
         page.evaluate("""async () => {
           window.__CFG = (await import('/js/config.js')).CONFIG;
           const cd = await import('/js/codexdata.js');
-          window.__CD = { WEAPON_ORDER: cd.WEAPON_ORDER, PASSIVE_ORDER: cd.PASSIVE_ORDER, EVOLUTIONS: cd.EVOLUTIONS };
+          window.__CD = {
+            WEAPON_ORDER: cd.WEAPON_ORDER, PASSIVE_ORDER: cd.PASSIVE_ORDER, EVOLUTIONS: cd.EVOLUTIONS,
+            RETIRED_EVOLUTIONS: cd.RETIRED_EVOLUTIONS || [],
+          };
         }""")
         res = page.evaluate("""() => {
           const C = window.__CD, CFG = window.__CFG;
@@ -394,6 +397,7 @@ def test_weapons_and_evolutions(browser, base, gate):
           const failures = matrix.filter((m) => !m.ok);
           return {
             weaponCount: C.WEAPON_ORDER.length, evoCount: C.EVOLUTIONS.length,
+            retiredEvoCount: C.RETIRED_EVOLUTIONS.length,
             issues, failures, matrixCount: matrix.length,
             branchDetected: branchStyles.size > 0, branchStyles: [...branchStyles],
             branchGroups, branchIssues,
@@ -408,12 +412,15 @@ def test_weapons_and_evolutions(browser, base, gate):
             gate.add("PASS", "内容.武器/进化矩阵",
                      f"{res['matrixCount']}/{res['matrixCount']} 当前武器均可生成进化卡并生效（{res['weaponCount']} 武器 / {res['evoCount']} 进化）",
                      evidence={"weaponCount": res["weaponCount"], "evoCount": res["evoCount"]})
-        if res["weaponCount"] >= 15 and res["evoCount"] >= 18:
+        # P19-10：保留 15 武器与 18 条进化去向（部分低选取进化退役归档，在用矩阵按活跃条目校验）
+        evo_total = res["evoCount"] + res.get("retiredEvoCount", 0)
+        if res["weaponCount"] >= 15 and evo_total >= 18:
             gate.add("PASS", "内容.15 武器 / 18 进化",
-                     f"{res['weaponCount']} 武器 / {res['evoCount']} 进化", evidence={"weaponCount": res["weaponCount"], "evoCount": res["evoCount"]})
+                     f"{res['weaponCount']} 武器 / {evo_total} 进化去向（在用 {res['evoCount']} + 退役档案 {res.get('retiredEvoCount', 0)}）",
+                     evidence={"weaponCount": res["weaponCount"], "evoCount": res["evoCount"], "retiredEvoCount": res.get("retiredEvoCount", 0)})
         else:
             gate.add("BLOCKED", "内容.15 武器 / 18 进化",
-                     f"当前 HEAD 为 {res['weaponCount']} 武器 / {res['evoCount']} 进化，目标依赖未合入分支",
+                     f"当前 HEAD 为 {res['weaponCount']} 武器 / {evo_total} 进化去向，目标依赖未合入分支",
                      dep="待合入(A4/B1/B4/C1/C4)", evidence={"weaponCount": res["weaponCount"], "evoCount": res["evoCount"]})
         if res["branchDetected"]:
             if res.get("branchIssues"):
@@ -977,9 +984,11 @@ def test_b4_content(browser, base, gate):
             items: CD.ITEM_ORDER.length, fish: CD.FISH_ORDER.length,
             kinds: Object.keys(CFG.fish.kinds).length,
           };
-          if (CD.PASSIVE_ORDER.length < 12) out.issues.push('PASSIVE_ORDER < 12');
-          if (CFG.buildFocus.passives.length < 12) out.issues.push('buildFocus.passives < 12');
-          if (CD.ITEM_ORDER.length < 16) out.issues.push('ITEM_ORDER < 16');
+          const retiredPassive = (CD.RETIRED_PASSIVE_ORDER || []).length;
+          const retiredItem = (CD.RETIRED_ITEM_ORDER || []).length;
+          if (CD.PASSIVE_ORDER.length + retiredPassive < 12) out.issues.push('PASSIVE_ORDER(活跃+退役) < 12');
+          if (CFG.buildFocus.passives.length + retiredPassive < 12) out.issues.push('buildFocus.passives(活跃+退役) < 12');
+          if (CD.ITEM_ORDER.length + retiredItem < 16) out.issues.push('ITEM_ORDER(活跃+退役) < 16');
           if (CD.FISH_ORDER.length < 12) out.issues.push('FISH_ORDER < 12');
           const full = { fish: {}, weapons: {}, items: {}, maps: {} };
           for (const id of NEW_P) {

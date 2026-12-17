@@ -134,16 +134,13 @@ function _tintIcon(img, w, h, color) {
 const EVO_CHAIN = {
   broadside: { name: '连环炮阵', withId: 'sail', withName: '风帆' },
   lightning: { name: '风暴之心', withId: 'compass', withName: '罗盘' },
-  lantern: { name: '深渊诱灯', withId: 'net', withName: '渔网' },
-  dolphin: { name: '鲸群', withId: 'school', withName: '群游本能' },
   whirlpool: { name: '深渊潮汐', withId: 'tide', withName: '潮汐共鸣' },
-  charge: { name: '破城冲角', withId: 'ram', withName: '撞角' },
   frost: { name: '深渊寒潮', withId: 'tide', withName: '潮汐共鸣' },
   tentacle: { name: '深渊触须', withId: 'school', withName: '群游本能' },
   mine: { name: '深渊雷区', branchName: '迎潮猎雷', withId: 'tide', withName: '潮汐共鸣' },
   beacon: { name: '焚天灯塔', withId: 'compass', withName: '罗盘' },
-  ballista: { name: '鲸骨巨弩', branchName: '猎首重弩', withId: 'keel', withName: '破浪龙骨' },
-  whalesong: { name: '深渊鲸歌', branchName: '引潮鲸歌', withId: 'school', withName: '群游本能' },
+  ballista: { name: '猎首重弩', withId: 'keel', withName: '破浪龙骨' },
+  whalesong: { name: '引潮鲸歌', withId: 'school', withName: '群游本能' },
   trawl: { name: '深渊拖网', withId: 'tide', withName: '潮汐共鸣' },
   depthcharge: { name: '连环震爆', withId: 'keel', withName: '破浪龙骨' },
   whaleoil: { name: '燃海鲸油', withId: 'net', withName: '渔网' },
@@ -158,9 +155,7 @@ const BUILD_GLYPH = [
   ['whalesong', '歌'], ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
   ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
-  ['loader', '填'], ['draught', '吃'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
-  ['attrSpeed', '速'], ['attrTurn', '舵'], ['attrReload', '填'],
-  ['attrRange', '程'], ['attrHull', '体'],
+  ['loader', '填'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
 ];
 
 export class LevelUp {
@@ -537,7 +532,7 @@ export class LevelUp {
 
   // 卡片分类：E1 只给标签与描边层级，不做彩色卡底
   _cat(ch) {
-    const passive = ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught', 'ember', 'undertow', 'barnacle'];
+    const passive = ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle'];
     const summon = ['dolphin', 'tentacle'];
     if (ch.evolve) {
       return { tag: '进 化', tone: 'paper', bg: E1.panelHi, band: E1.paperA(0.20), line: E1.paperA(0.82), halo: E1.paperA(0.10), title: E1.paper };
@@ -637,8 +632,13 @@ export class LevelUp {
         oneAway: ready,
       };
     }
-    // 无进化线的纯属性被动（舷炮装填/吃水线改装）：直说与进化的关系，不留空
-    return { text: '无进化线 · 纯属性加成', ready: false, oneAway: false, noEvo: true };
+    // 无进化线的卡：武器/被动都明确写“不进进化”，不留空、不写死路
+    const passiveSet = new Set((CONFIG.buildFocus && CONFIG.buildFocus.passives) || []);
+    const isPassive = passiveSet.has(ch.kind || ch.id);
+    return {
+      text: isPassive ? '无进化线 · 独立机制被动' : '无进化线 · 升满即成型',
+      ready: false, oneAway: false, noEvo: true,
+    };
   }
 
   // 稀有度角标（《发售路线图》§0 升级/技能：稀有度）：
@@ -1476,23 +1476,6 @@ export class LevelUp {
       ctx.lineTo(5, -4);
       ctx.closePath();
       ctx.fill();
-    } else if (kind === 'draught') {
-      // 吃水线改装：船体 + 水线
-      ctx.beginPath();
-      ctx.moveTo(-12, -2);
-      ctx.lineTo(9, -2);
-      ctx.lineTo(13, 4);
-      ctx.lineTo(-14, 4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = ctx.fillStyle;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let x = -12; x <= 12; x += 4) {
-        const y = 8 + Math.sin(x * 0.5) * 1.6;
-        if (x === -12) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
     } else if (kind === 'mine') {
       // 水雷：带刺铁球 + 锚链
       ctx.strokeStyle = ctx.fillStyle;
@@ -1671,24 +1654,6 @@ export class LevelUp {
         ctx.arc(0, 0, 11 + i * 3, -0.9, 0.5);
         ctx.stroke();
       }
-    } else if (kind === 'attrSpeed' || kind === 'attrTurn' || kind === 'attrReload'
-      || kind === 'attrRange' || kind === 'attrHull') {
-      // 基础属性：船体轮廓 + 向上箭头（与武器卡的"新增装备"区分）
-      ctx.beginPath();
-      ctx.arc(0, 0, 12, 0, Math.PI * 2);
-      ctx.strokeStyle = ctx.fillStyle;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0, -9);
-      ctx.lineTo(7, -1);
-      ctx.lineTo(3, -1);
-      ctx.lineTo(3, 8);
-      ctx.lineTo(-3, 8);
-      ctx.lineTo(-3, -1);
-      ctx.lineTo(-7, -1);
-      ctx.closePath();
-      ctx.fill();
     } else {
       ctx.fillRect(-3, -11, 6, 22);
       ctx.fillRect(-11, -3, 22, 6);

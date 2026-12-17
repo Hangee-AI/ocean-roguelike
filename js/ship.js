@@ -1263,7 +1263,7 @@ export class Ship {
       ctx.arc(0, -hl * 0.86, 2.6, 0, Math.PI * 2);
       ctx.fill();
     }
-    // 照明灯笼：船尾挂灯 + 暖光；进化成深渊诱灯后转铜绿大光晕
+    // 照明灯笼：船尾挂灯 + 暖光（P19-10 起无进化形态，保留 evolved 渲染兜底）
     if (w.lantern > 0) {
       const evo = p.lantern && p.lantern.evolved;
       const wa = WEAPON_ART.lantern;

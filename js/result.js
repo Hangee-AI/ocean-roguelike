@@ -65,23 +65,21 @@ const BUILD_LABEL = [
   ['whalesong', '歌'], ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
   ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
-  ['loader', '填'], ['draught', '吃'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
-  ['attrSpeed', '速'], ['attrTurn', '舵'], ['attrReload', '填'],
-  ['attrRange', '程'], ['attrHull', '体'],
+  ['loader', '填'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
 ];
 
 // 结算「最佳武器」显示名：武器优先，没有武器时回退被动。
 // 旧档遗留的退役 id 走 CONFIG.weapons 兜底，不报错、不空白。
 const WEAPON_NAME = {
   broadside: '舷炮', sail: '风帆', lightning: '引雷桅',
-  lantern: '灯笼', dolphin: '鲸群', whirlpool: '唤潮螺', charge: '冲角',
+  lantern: '灯笼', dolphin: '海豚', whirlpool: '唤潮螺', charge: '冲角',
   frost: '寒潮', tentacle: '触须', mine: '水雷', beacon: '灯塔',
   ballista: '巨弩', whalesong: '鲸歌',
   trawl: '拖网', depthcharge: '深弹', whaleoil: '喷筒',
 };
 const PASSIVE_NAME = {
   compass: '罗盘', ram: '撞角强化', net: '渔网', school: '群游', tide: '潮汐',
-  keel: '龙骨', loader: '装填', draught: '吃水线',
+  keel: '龙骨', loader: '装填',
   ember: '余烬引线', undertow: '暗流锚', barnacle: '藤壶敷甲',
 };
 

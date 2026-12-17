@@ -300,25 +300,14 @@ export const CONFIG = {
     // 出海装备：船坞解锁的武器不再开局全塞，改为出海前从已解锁里挑，最多带这么多件。
     loadoutMax: 2,
     focusChoices: 2,      // 每次升级至少 2 张卡来自当前流派（进化卡额外优先）
-    passives: ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught', 'ember', 'undertow', 'barnacle'],
-    // 基础属性点面板尚未接入：停止发点，避免玩家拿到永久花不掉、也没有收益的点数。
-    // 面板上线后把 attrPointEvery 改回 6 并同时给 attrStats.per 非零收益，再按 B 口径复跑。
-    attrPointEvery: 0,
-    // 属性点面板尚未接入 UI，正式局实际只有"零分配"一种形态；
-    // 为让"分配/不分配"两种评测同时落在 B 区间，单项收益暂设为 0，待面板上线后按同一口径重新给收益
-    attrStats: {
-      attrSpeed: { name: '航速', maxLevel: 4, per: 0, desc: '极速 +0%' },
-      attrTurn: { name: '转向', maxLevel: 4, per: 0, desc: '转向速度 +0%' },
-      attrReload: { name: '装填', maxLevel: 4, per: 0, desc: '武器冷却 -0%' },
-      attrRange: { name: '射程', maxLevel: 4, per: 0, desc: '武器射程 +0%' },
-      attrHull: { name: '船体', maxLevel: 4, per: 0, desc: '最大船体 +0' },
-    },
+    // P19-10：删除未接 UI、零收益的基础属性点死系统；只保留真实可选的 11 张被动
+    passives: ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle'],
     // 舷炮是全员开局基础，不参与流派计分（否则所有人会被锁进炮击流）
     archetypes: {
-      gunner: ['lightning', 'ballista', 'loader', 'compass', 'ram', 'keel', 'draught'],
+      gunner: ['lightning', 'ballista', 'loader', 'compass', 'ram', 'keel'],
       summon: ['dolphin', 'tentacle', 'whalesong', 'school'],
       // P18-A3：三把新武器挂进现有流派的最前端，进局即可自然出现并收敛到配套被动
-      newgear: ['depthcharge', 'mine', 'beacon', 'ballista', 'whalesong', 'keel', 'tide', 'draught', 'compass', 'school'],
+      newgear: ['depthcharge', 'mine', 'beacon', 'ballista', 'whalesong', 'keel', 'tide', 'compass', 'school'],
       control: ['trawl', 'whirlpool', 'frost', 'beacon', 'tide'],
       ram: ['charge', 'ram', 'keel'],
       lure: ['whaleoil', 'lantern', 'net', 'sail', 'ram'],
@@ -472,7 +461,7 @@ export const CONFIG = {
       slickTime: [2.6, 2.9, 3.2, 3.5, 3.8],
     },
     sail: {
-      name: '风帆', maxLevel: 3,
+      name: '风帆', maxLevel: 3, desc: '航速 +6%/级；与舷炮组成进化线',
       speedBonus: [0.06, 0.12, 0.18],
     },
     // §5.2 首发武器表：引雷桅杆 / 照明灯笼
@@ -495,22 +484,22 @@ export const CONFIG = {
       burnTick: 0.5,
     },
     // 配套被动：罗盘/撞角/渔网（进化条件）
-    compass: { name: '罗盘', maxLevel: 3, desc: '雷击范围 +15%' },
+    compass: { name: '罗盘', maxLevel: 3, desc: '雷击连锁范围 +15%/级 · Lv3 额外连锁 +1' },
     ram: {
-      name: '撞角', maxLevel: 3, desc: '撞击伤害 +8',
+      name: '撞角', maxLevel: 3, desc: '撞角附加撞击伤害与击退 · 冲撞附带湿身',
       hit: [0, 6, 11, 18],   // 撞上鱼的额外伤害（Lv0 无撞角；实测撞角船过强，下调）
       knock: 24,            // 被撞飞的鱼向后退开
     },
-    net: { name: '渔网', maxLevel: 3, desc: '诱灯范围 +15%' },
+    net: { name: '渔网', maxLevel: 3, desc: '燃烧伤害与油污时长 +12%/级' },
     // 新流派配套被动（进化条件 + 实际加成）
-    school: { name: '群游本能', maxLevel: 3, desc: '召唤物伤害 +26%', per: 0.26 },  // P18-B6R2：0.34→0.26，召唤流专属被动回调
-    tide: { name: '潮汐共鸣', maxLevel: 3, desc: '漩涡范围 +17%', per: 0.17 },
-    keel: { name: '破浪龙骨', maxLevel: 3, desc: '冲撞伤害 +20%', per: 0.20 },
+    school: { name: '群游本能', maxLevel: 3, desc: '召唤物伤害 +26%/级 · 命中附带湿身', per: 0.26 },  // P18-B6R2：0.34→0.26，召唤流专属被动回调
+    tide: { name: '潮汐共鸣', maxLevel: 3, desc: '漩涡范围、寒潮伤害与湿身时长 +17%/级', per: 0.17 },
+    keel: { name: '破浪龙骨', maxLevel: 3, desc: '冲撞伤害与碎冰 +20%/级', per: 0.20 },
     // 炮击流辅助：装填与船体
     // 重做（P18-A3 pass-2）：旧「舷炮射速 +3%」是纯数值死项（30 局 0 次入池）；
     // 改为击杀回填——舷炮击沉鱼群会推进下一轮装填，清群越顺，齐射越密。
     loader: { name: '舷炮装填', maxLevel: 3, desc: '舷炮击沉鱼会回填下一轮装填', refill: [0.035, 0.055, 0.08] },
-    draught: { name: '吃水线改装', maxLevel: 3, desc: '最大船体 +24', per: 24 },
+    // P19-10：删除纯数值被动「吃水线改装」（最大船体 +24/级，图鉴还写了不存在的减速代价）
     // P18-B4 新被动：都是机制而非纯数值，各自改变一个决策/产生可见联动
     ember: { name: '余烬引线', maxLevel: 3, desc: '燃烧的鱼会引燃附近的鱼', radius: [120, 160, 205], cd: 2.4 },
     undertow: {
@@ -725,7 +714,7 @@ export const CONFIG = {
       swift:      { name: '迅捷', speed: 1.4, hp: 0.75, ring: '#8fe8ff', biomes: ['reef', 'ice', 'village'],
         tip: '高速追击：用寒潮/灯塔减速后集火' },
       shell:      { name: '硬壳', hp: 1.6, speed: 0.85, knockImmune: true, ring: '#ffd98e', biomes: ['reef', 'ice', 'graveyard'],
-        tip: '免疫击退、顶盾减伤：用鲸骨巨弩穿甲或等盾落' },
+        tip: '免疫击退、顶盾减伤：用船首弩/猎首重弩穿甲或等盾落' },
       splitter:   { name: '分裂', hp: 0.9, split: 3, childHp: 0.55, ring: '#d8a8ff', biomes: ['village', 'graveyard', 'trench'],
         tip: '半血/死亡分裂：用舷炮、雷暴、水雷范围清场' },
       venom:      { name: '毒棘', hp: 1.05, speed: 0.92, ring: '#9fe86a', biomes: ['reef', 'village', 'graveyard'],
@@ -820,7 +809,7 @@ export const CONFIG = {
     // §8.1 信息类：海鸟侦察（高亮资源/威胁）/ 雾中灯塔（照明+风暴免伤）/ 海藻斗篷（隐身反侦察）
     // 路线图 §3：道具 9 → 12（文档未定名/数值，按 §8.1 四分法补）
     raft: { heal: 1.0, time: 4.5 },        // 生存：救生筏，4.5 秒持续回复 100%
-    sonar: { time: 10 },                  // 信息：声呐浮标，10 秒
+    sonar: { time: 10 },                  // 信息：威胁透视时长（P19-10 并入「海鸟侦察」，数值不动）
     stasis: { radius: 300, time: 1.8, slow: 3.4 }, // 干扰：静滞网冻结 1.8 秒
     reconTime: 6,
     lightTime: 3,

@@ -7,7 +7,7 @@ import { mulberry32, hashSeed } from './rng.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const ITEM_KINDS = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'sonar', 'stasis', 'tar', 'bell', 'grapple', 'moor'];
+const ITEM_KINDS = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'stasis', 'tar', 'bell', 'grapple', 'moor'];
 
 // 六种异象数据：文案/规则/图鉴同源；键位与 runEvents / hud 完全一致
 export const ANOMALY_ORDER = ['reverseTide', 'thunderstorm', 'bloodMoon', 'fishRun', 'driftFog', 'goldTide'];

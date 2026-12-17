@@ -1031,7 +1031,7 @@ export class ContractBoard {
     let dropped = 0;
     const wantItems = Math.max(0, R.contractItems | 0);
     if (!game._llNoItems && wantItems > 0 && Array.isArray(game.itemNodes)) {
-      const kinds = ['repair', 'powder', 'sail', 'ghost', 'vortex', 'horn', 'stasis', 'sonar'];
+      const kinds = ['repair', 'powder', 'sail', 'ghost', 'vortex', 'horn', 'stasis', 'recon'];
       for (let i = 0; i < wantItems; i++) {
         const a = this.rng() * TWO_PI;
         const d = 34 + this.rng() * 44;

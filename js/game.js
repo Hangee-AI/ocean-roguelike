@@ -61,14 +61,14 @@ const ITEM_NAME = {
   repair: '修理包', sail: '顺风旗', powder: '超载火药',
   ghost: '幽灵帆', vortex: '漩涡瓶', horn: '海怪号角',
   recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷',
-  raft: '救生筏', sonar: '声呐浮标', stasis: '静滞网',
+  raft: '救生筏', stasis: '静滞网',
   tar: '焦油罐', bell: '声饵铃', grapple: '拖钩索', moor: '定海锚',
 };
 const ITEM_COLOR = {
   repair: '#7fe0b0', sail: '#8ec8ff', powder: '#ffb56a',
   ghost: '#cfe0ff', vortex: '#7fd0c8', horn: '#d09a6a',
   recon: '#ffe08a', light: '#ffe9b0', cloak: '#8fd8a8',
-  raft: '#a8e8c8', sonar: '#8fd8ff', stasis: '#c8b8ff',
+  raft: '#a8e8c8', stasis: '#c8b8ff',
   tar: '#b89a6a', bell: '#d8e8a8', grapple: '#ffcf8e', moor: '#9fd8e8',
 };
 // 道具槽旁的“一句话效果”：槽里只有图标时玩家无法判断该先用哪件。
@@ -83,11 +83,10 @@ function itemTip(kind) {
     case 'ghost': return `${pct(ic.ghostThreshold)} 血触发虚影 ${ic.ghostInvincible}s · 清毒/解电`;
     case 'vortex': return `漩涡聚鱼 ${ic.vortexTime}s`;
     case 'horn': return '惊散周围鱼群';
-    case 'recon': return `标记补给/宝箱 ${ic.reconTime}s`;
+    case 'recon': return `资源高亮 ${ic.reconTime}s · 威胁透视 ${ic.sonar.time}s`;
     case 'light': return `照明 + 风暴免伤 ${ic.lightTime}s`;
     case 'cloak': return `隐身 ${ic.cloakTime}s · 不被索敌`;
     case 'raft': return `持续回血 ${pct(ic.raft.heal)} / ${ic.raft.time}s`;
-    case 'sonar': return `威胁透视 ${ic.sonar.time}s`;
     case 'stasis': return `冻结鱼群 ${ic.stasis.time}s`;
     case 'tar': return `焦油区减速 ${pct(ic.tar.slow)} / ${ic.tar.time}s · 遇火成海`;
     case 'bell': return `声饵引鱼 ${ic.bell.time}s · 结束震散`;
@@ -98,7 +97,7 @@ function itemTip(kind) {
 }
 // 可变刷新池（幽灵帆只在宝箱区定点刷，不进随机池）：前 3 个是地图初始保底补给
 // 初始三件给「修理 + 顺风 + 漩涡」：顺风+漩涡开即可触发组合，供给减少后组合仍可玩
-const ITEM_POOL = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'sonar', 'stasis', 'tar', 'bell', 'grapple', 'moor'];
+const ITEM_POOL = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'stasis', 'tar', 'bell', 'grapple', 'moor'];
 // 波次池不含修理/顺风：这两类仍由地图初始点与雾带保底供给，避免波次变成纯补给抬高胜率（保持原供给节奏）
 // 休闲口径 B：修理包回到波次池，抬高“有道具”局的上限；顺风旗仍由地图初始点保底
 const ITEM_WAVE_POOL = ITEM_POOL.filter((k) => k !== 'sail');
@@ -789,7 +788,7 @@ export class Game {
       mine: 0, beacon: 0, ballista: 0, whalesong: 0,
       trawl: 0, depthcharge: 0, whaleoil: 0,
       compass: 0, ram: 0, net: 0, school: 0, tide: 0, keel: 0,
-      loader: 0, draught: 0, ember: 0, undertow: 0, barnacle: 0,
+      loader: 0, ember: 0, undertow: 0, barnacle: 0,
     };
     // 船坞解锁的武器不再开局全塞：只带"出海前挑好的装备"（meta.loadout），
     // 其余靠局内升级拿，否则一进局就五把武器，三选一没有构筑空间。
@@ -861,8 +860,6 @@ export class Game {
       whaleoil,
       weapons,
       baseW,
-      attrAlloc: { attrSpeed: 0, attrTurn: 0, attrReload: 0, attrRange: 0, attrHull: 0 },
-      attrPoints: 0,
       xp: 0,
       level: 1,
       nextXp: this._xpForLevel(1),
@@ -2070,7 +2067,7 @@ export class Game {
       out.push({
         kind: 'broadside', id: 'evolve', evolve: true, icon: 'evo_broadside',
         title: '进化 · 连环炮阵',
-        desc: '每舷扇形 7 连发；炮弹引燃，油污遇火爆燃',
+        desc: `每舷扇形 ${evo.fan} 连发；炮弹引燃，油污遇火爆燃`,
         level: '形态质变',
       });
     }
@@ -2082,35 +2079,11 @@ export class Game {
         level: '形态质变',
       });
     }
-    if (!p.lantern.evolved && w.lantern >= evo.weaponLv && w.net >= evo.passiveLv) {
-      out.push({
-        kind: 'lantern', id: 'evolveLantern', evolve: true, icon: 'evo_lantern',
-        title: '进化 · 深渊诱灯',
-        desc: '聚怪持续灼烧；灯油点燃油污',
-        level: '形态质变',
-      });
-    }
-    if (!p.dolphin.evolved && w.dolphin >= evo.weaponLv && w.school >= evo.passiveLv) {
-      out.push({
-        kind: 'dolphin', id: 'evolveDolphin', evolve: true, icon: 'evo_dolphin',
-        title: '进化 · 鲸群',
-        desc: '海豚 +2，撕咬伤害大增',
-        level: '形态质变',
-      });
-    }
     if (!p.whirlpool.evolved && w.whirlpool >= evo.weaponLv && w.tide >= evo.passiveLv) {
       out.push({
         kind: 'whirlpool', id: 'evolveWhirlpool', evolve: true, icon: 'evo_whirlpool',
         title: '进化 · 深渊潮汐',
         desc: '漩涡 +1；范围内持续打湿，接雷/冰',
-        level: '形态质变',
-      });
-    }
-    if (!p.charge.evolved && w.charge >= evo.weaponLv && w.ram >= evo.passiveLv) {
-      out.push({
-        kind: 'charge', id: 'evolveCharge', evolve: true, icon: 'evo_charge',
-        title: '进化 · 破城冲角',
-        desc: '冲刺更久；重击撞碎冻结目标',
         level: '形态质变',
       });
     }
@@ -2153,14 +2126,8 @@ export class Game {
         level: '形态质变',
       });
     }
+    // P19-10：船首弩/鲸歌主形态退役，保留分支形态作为唯一进化去向
     if (!p.ballista.evolved && w.ballista >= evo.weaponLv && w.keel >= evo.passiveLv) {
-      out.push({
-        kind: 'ballista', id: 'evolveBallista', evolve: true, icon: 'evo_ballista',
-        title: '进化 · 鲸骨巨弩',
-        desc: '三连弩；重型弩矢击碎冻结目标',
-        level: '形态质变',
-      });
-      // P18-A4 分支：与主进化同门槛互斥二选一
       out.push({
         kind: 'ballista', id: 'evolveBallistaBranch', evolve: true, branch: true, evoVariant: 'branch', icon: 'evo_ballista',
         title: '分支进化 · 猎首重弩',
@@ -2170,20 +2137,13 @@ export class Game {
     }
     if (!p.whalesong.evolved && w.whalesong >= evo.weaponLv && w.school >= evo.passiveLv) {
       out.push({
-        kind: 'whalesong', id: 'evolveWhalesong', evolve: true, icon: 'evo_whalesong',
-        title: '进化 · 深渊鲸歌',
-        desc: '双声波；命中打湿鱼群，接雷/冰',
-        level: '形态质变',
-      });
-      // P18-A4 分支：与主进化同门槛互斥二选一
-      out.push({
         kind: 'whalesong', id: 'evolveWhalesongBranch', evolve: true, branch: true, evoVariant: 'branch', icon: 'evo_whalesong',
         title: '分支进化 · 引潮鲸歌',
         desc: '把普通鱼群向心收拢并冻住；危险鱼不买账，也不再被推开/吹灭引信',
         level: '形态质变',
       });
     }
-    // P18-A3：三把新武器各 1 条进化
+    // P18-A3：三把新武器各 1 条进化（P19-10 保留，待 5 人复述与 P19-11 校准后复评）
     if (!p.trawl.evolved && w.trawl >= evo.weaponLv && w.tide >= evo.passiveLv) {
       out.push({
         kind: 'trawl', id: 'evolveTrawl', evolve: true, icon: 'evo_trawl',
@@ -2482,7 +2442,7 @@ export class Game {
       });
     }
     // 配套被动（进化条件）+ P18-B4 通用被动
-    for (const id of ['compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught', 'ember', 'undertow', 'barnacle']) {
+    for (const id of ['compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle']) {
       if (w[id] < W[id].maxLevel) {
         pool.push({
           kind: id, id,
@@ -2816,14 +2776,8 @@ export class Game {
       this._evolve(p, 'broadside');
     } else if (ch.id === 'evolveLightning') {
       this._evolve(p, 'lightning');
-    } else if (ch.id === 'evolveLantern') {
-      this._evolve(p, 'lantern');
-    } else if (ch.id === 'evolveDolphin') {
-      this._evolve(p, 'dolphin');
     } else if (ch.id === 'evolveWhirlpool') {
       this._evolve(p, 'whirlpool');
-    } else if (ch.id === 'evolveCharge') {
-      this._evolve(p, 'charge');
     } else if (ch.id === 'evolveFrost') {
       this._evolve(p, 'frost');
     } else if (ch.id === 'evolveTentacle') {
@@ -2834,12 +2788,8 @@ export class Game {
       this._evolve(p, 'mine', 'branch');
     } else if (ch.id === 'evolveBeacon') {
       this._evolve(p, 'beacon');
-    } else if (ch.id === 'evolveBallista') {
-      this._evolve(p, 'ballista', 'base');
     } else if (ch.id === 'evolveBallistaBranch') {
       this._evolve(p, 'ballista', 'branch');
-    } else if (ch.id === 'evolveWhalesong') {
-      this._evolve(p, 'whalesong', 'base');
     } else if (ch.id === 'evolveWhalesongBranch') {
       this._evolve(p, 'whalesong', 'branch');
     } else if (ch.id === 'evolveTrawl') {
@@ -2901,11 +2851,6 @@ export class Game {
       || ch.id === 'ember' || ch.id === 'undertow' || ch.id === 'barnacle') {
       p.weapons[ch.id]++;
       this._syncWeaponMods(p);
-    } else if (ch.id === 'draught') {
-      p.weapons.draught++;
-      const add = W.draught.per;
-      p.ship.maxHp += add;
-      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + add);
     } else if (ch.filler || String(ch.id).indexOf('repair') === 0) {
       const k = ch.id === 'repair' ? 0.3 : ch.id === 'repair2' ? 0.2 : 0.1;
       p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * k);
@@ -2949,7 +2894,7 @@ export class Game {
 
   // 统计一名玩家已完成的进化形态数（结算与 HUD 的 ★ 用）
   _evolvedCount(p) {
-    return ['cannon', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge', 'frost', 'tentacle',
+    return ['cannon', 'lightning', 'whirlpool', 'frost', 'tentacle',
       'mine', 'beacon', 'ballista', 'whalesong', 'trawl', 'depthcharge', 'whaleoil']
       .reduce((n, k) => n + (p[k] && p[k].evolved ? 1 : 0), 0);
   }
@@ -2957,11 +2902,10 @@ export class Game {
   // 进化形态名称（结算页把 ★ 展开成玩家看得懂的名字）
   _evolveNames(p) {
     const map = [
-      ['cannon', '连环炮阵'], ['lightning', '风暴之心'], ['lantern', '深渊诱灯'],
-      ['dolphin', '鲸群'], ['whirlpool', '深渊潮汐'], ['charge', '破城冲角'],
-      ['frost', '深渊寒潮'], ['tentacle', '深渊触须'],
-      ['mine', '深渊雷区'], ['beacon', '焚天灯塔'], ['ballista', '鲸骨巨弩'],
-      ['whalesong', '深渊鲸歌'],
+      ['cannon', '连环炮阵'], ['lightning', '风暴之心'],
+      ['whirlpool', '深渊潮汐'], ['frost', '深渊寒潮'], ['tentacle', '深渊触须'],
+      ['mine', '深渊雷区'], ['beacon', '焚天灯塔'],
+      ['ballista', '猎首重弩'], ['whalesong', '引潮鲸歌'],
       ['trawl', '深渊拖网'], ['depthcharge', '连环震爆'], ['whaleoil', '燃海鲸油'],
     ];
     const branchName = { mine: '迎潮猎雷', ballista: '猎首重弩', whalesong: '引潮鲸歌' };
@@ -2969,22 +2913,19 @@ export class Game {
       .map(([k, n]) => (p[k].variant === 'branch' && branchName[k] ? branchName[k] : n));
   }
 
-  // 进化路径表（与 _evolutionGap / 进化卡共用）
+  // 进化路径表（与 _evolutionGap / 进化卡共用；P19-10 已移除 5 条退役进化）
   _evoPathList() {
     const evo = CONFIG.evolution;
     return [
       ['cannon', 'broadside', 'sail', evo.broadsideLv, '舷炮', '风帆', '连环炮阵'],
       ['lightning', 'lightning', 'compass', evo.weaponLv, '引雷桅', '罗盘', '风暴之心'],
-      ['lantern', 'lantern', 'net', evo.weaponLv, '灯笼', '渔网', '深渊诱灯'],
-      ['dolphin', 'dolphin', 'school', evo.weaponLv, '鲸群', '群游', '鲸群'],
       ['whirlpool', 'whirlpool', 'tide', evo.weaponLv, '唤潮螺', '潮汐', '深渊潮汐'],
-      ['charge', 'charge', 'ram', evo.weaponLv, '冲角', '撞角', '破城冲角'],
       ['frost', 'frost', 'tide', evo.weaponLv, '寒潮', '潮汐', '深渊寒潮'],
       ['tentacle', 'tentacle', 'school', evo.weaponLv, '触须', '群游', '深渊触须'],
       ['mine', 'mine', 'tide', evo.weaponLv, '水雷', '潮汐', '深渊雷区'],
       ['beacon', 'beacon', 'compass', evo.weaponLv, '灯塔', '罗盘', '焚天灯塔'],
-      ['ballista', 'ballista', 'keel', evo.weaponLv, '巨弩', '龙骨', '鲸骨巨弩'],
-      ['whalesong', 'whalesong', 'school', evo.weaponLv, '鲸歌', '群游', '深渊鲸歌'],
+      ['ballista', 'ballista', 'keel', evo.weaponLv, '巨弩', '龙骨', '猎首重弩'],
+      ['whalesong', 'whalesong', 'school', evo.weaponLv, '鲸歌', '群游', '引潮鲸歌'],
       ['trawl', 'trawl', 'tide', evo.weaponLv, '拖网', '潮汐', '深渊拖网'],
       ['depthcharge', 'depthcharge', 'keel', evo.weaponLv, '深弹', '龙骨', '连环震爆'],
       ['whaleoil', 'whaleoil', 'net', evo.weaponLv, '喷筒', '渔网', '燃海鲸油'],
@@ -3031,23 +2972,7 @@ export class Game {
   _evolutionGap(p) {
     if (!p) return null;
     const evo = CONFIG.evolution;
-    const paths = [
-      ['cannon', 'broadside', 'sail', evo.broadsideLv, '舷炮', '风帆', '连环炮阵'],
-      ['lightning', 'lightning', 'compass', evo.weaponLv, '引雷桅', '罗盘', '风暴之心'],
-      ['lantern', 'lantern', 'net', evo.weaponLv, '灯笼', '渔网', '深渊诱灯'],
-      ['dolphin', 'dolphin', 'school', evo.weaponLv, '鲸群', '群游', '鲸群'],
-      ['whirlpool', 'whirlpool', 'tide', evo.weaponLv, '唤潮螺', '潮汐', '深渊潮汐'],
-      ['charge', 'charge', 'ram', evo.weaponLv, '冲角', '撞角', '破城冲角'],
-      ['frost', 'frost', 'tide', evo.weaponLv, '寒潮', '潮汐', '深渊寒潮'],
-      ['tentacle', 'tentacle', 'school', evo.weaponLv, '触须', '群游', '深渊触须'],
-      ['mine', 'mine', 'tide', evo.weaponLv, '水雷', '潮汐', '深渊雷区'],
-      ['beacon', 'beacon', 'compass', evo.weaponLv, '灯塔', '罗盘', '焚天灯塔'],
-      ['ballista', 'ballista', 'keel', evo.weaponLv, '巨弩', '龙骨', '鲸骨巨弩'],
-      ['whalesong', 'whalesong', 'school', evo.weaponLv, '鲸歌', '群游', '深渊鲸歌'],
-      ['trawl', 'trawl', 'tide', evo.weaponLv, '拖网', '潮汐', '深渊拖网'],
-      ['depthcharge', 'depthcharge', 'keel', evo.weaponLv, '深弹', '龙骨', '连环震爆'],
-      ['whaleoil', 'whaleoil', 'net', evo.weaponLv, '喷筒', '渔网', '燃海鲸油'],
-    ];
+    const paths = this._evoPathList();
     const wv = p.weapons || {};
     let best = null;
     for (const [inst, wKey, pKey, wLv, wName, pName, evoName] of paths) {
@@ -3121,9 +3046,9 @@ export class Game {
     if (this._firstEvoAt == null) this._firstEvoAt = this.director ? this.director.time : 0;
     const branchName = { mine: '迎潮猎雷', ballista: '猎首重弩', whalesong: '引潮鲸歌' };
     const baseName = {
-      cannon: '连环炮阵', lightning: '风暴之心', lantern: '深渊诱灯', dolphin: '鲸群',
-      whirlpool: '深渊潮汐', charge: '破城冲角', frost: '深渊寒潮', tentacle: '深渊触须',
-      mine: '深渊雷区', beacon: '焚天灯塔', ballista: '鲸骨巨弩', whalesong: '深渊鲸歌',
+      cannon: '连环炮阵', lightning: '风暴之心',
+      whirlpool: '深渊潮汐', frost: '深渊寒潮', tentacle: '深渊触须',
+      mine: '深渊雷区', beacon: '焚天灯塔', ballista: '猎首重弩', whalesong: '引潮鲸歌',
       trawl: '深渊拖网', depthcharge: '连环震爆', whaleoil: '燃海鲸油',
     };
     const isBranch = variant === 'branch' && !!branchName[kind];
@@ -3205,53 +3130,6 @@ export class Game {
   }
 
   // 新流派被动加成（群游/潮汐/龙骨）：升级时同步到对应武器实例
-  // 基础属性点 → 船体/武器实例（与被动分开计算，互不覆盖）
-  _syncAttrs(p) {
-    const A = CONFIG.buildFocus.attrStats;
-    const a = p.attrAlloc || {};
-    const k = (id) => (a[id] || 0) * A[id].per;
-    p.ship.attrSpeed = k('attrSpeed');
-    p.ship.attrTurn = k('attrTurn');
-    p.ship.cdMul = Math.max(0.5, 1 - k('attrReload'));
-    p.ship.rangeMul = 1 + k('attrRange');
-  }
-
-  // 属性点面板数据接口（界面线只读这个，不碰内部结构）
-  getAttrPanel(player = this.players[0]) {
-    const p = player;
-    const A = CONFIG.buildFocus.attrStats;
-    return {
-      points: p.attrPoints || 0,
-      every: CONFIG.buildFocus.attrPointEvery,
-      items: Object.entries(A).map(([id, cfg]) => ({
-        id,
-        name: cfg.name,
-        desc: cfg.desc,
-        level: (p.attrAlloc && p.attrAlloc[id]) || 0,
-        maxLevel: cfg.maxLevel,
-        canUp: (p.attrPoints || 0) > 0 && ((p.attrAlloc && p.attrAlloc[id]) || 0) < cfg.maxLevel,
-      })),
-    };
-  }
-
-  // 玩家分配 1 点：返回 { ok, id, level, points }，界面线点击后直接刷新 getAttrPanel
-  spendAttr(id, player = this.players[0]) {
-    const p = player;
-    const A = CONFIG.buildFocus.attrStats[id];
-    if (!A || (p.attrPoints || 0) <= 0) return { ok: false, reason: 'no-point' };
-    const cur = (p.attrAlloc && p.attrAlloc[id]) || 0;
-    if (cur >= A.maxLevel) return { ok: false, reason: 'max' };
-    p.attrAlloc[id] = cur + 1;
-    p.attrPoints -= 1;
-    if (id === 'attrHull') {
-      p.ship.maxHp += A.per;
-      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + A.per);
-    }
-    this._syncAttrs(p);
-    this._syncWeaponMods(p);
-    return { ok: true, id, level: p.attrAlloc[id], points: p.attrPoints };
-  }
-
   _syncWeaponMods(p) {
     const W = CONFIG.weapons;
     const w = p.weapons;
@@ -3408,9 +3286,10 @@ export class Game {
         text: tv ? `组合 · 惊涛漩涡 · 惊散${n}条鱼` : `号角 惊散${n}条鱼`, playerId: p.id,
       });
     } else if (kind === 'recon') {
-      // 海鸟侦察：资源/宝箱/鲨鱼全图高亮（小地图 + 世界脉冲）
+      // 海鸟侦察（P19-10 合并声呐浮标）：资源/宝箱高亮 + 威胁透视，两者各用原时长
       p.buffs.recon = ic.reconTime;
-      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '海鸟侦察 · 全图标记', playerId: p.id });
+      p.buffs.sonar = ic.sonar.time;
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '海鸟侦察 · 资源与威胁高亮', playerId: p.id });
     } else if (kind === 'light') {
       // 雾中灯塔：照明圈 + 风暴免伤 + 暗角减弱
       p.buffs.light = ic.lightTime;
@@ -3424,10 +3303,6 @@ export class Game {
       // 生存：持续回复（比修理包慢，但总量更高，适合拉开距离后回血）
       p.buffs.raft = ic.raft.time;
       this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '救生筏 · 持续回复', playerId: p.id });
-    } else if (kind === 'sonar') {
-      // 信息：鱼群/鲨鱼/BOSS 高亮，穿雾读威胁（见 _renderSonar）
-      p.buffs.sonar = ic.sonar.time;
-      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '声呐浮标 · 威胁高亮', playerId: p.id });
     } else if (kind === 'stasis') {
       // 干扰：静滞网冻结范围内鱼群（对怪生效，单人版）
       const R = ic.stasis.radius;
@@ -3830,7 +3705,7 @@ export class Game {
       const info = (CONFIG.fish.affixes || {})[affix];
       const tip = (info && info.tip) || {
         swift: '高速追击，吃减速与灯塔',
-        shell: '免疫击退，用鲸骨巨弩穿甲',
+        shell: '免疫击退，用船首弩/猎首重弩穿甲',
         splitter: '死亡分裂，优先范围清场',
       }[affix];
       if (tip && info) {
@@ -5813,7 +5688,7 @@ export class Game {
       light: player.buffs.light > 0,
       cloak: player.buffs.cloak > 0,
       // 新道具常驻 buff 条：救生筏（回血）/ 声呐浮标（探鱼）
-      buffs: { raft: player.buffs.raft || 0, sonar: player.buffs.sonar || 0 },
+      buffs: { raft: player.buffs.raft || 0, recon: player.buffs.recon || 0, sonar: player.buffs.sonar || 0 },
       shark: { x: this.shark.x, y: this.shark.y },
       // 主动大招：HUD 只读冷却，施放由 game._castSkill 结算（字段与 hud.js ULTIMATE 对齐）
       skill: player.skill,
@@ -6484,7 +6359,7 @@ export class Game {
         // 鲸歌吹灭河豚引信：贴水面的泡沫环，读成"这只河豚暂时哑火"
         this.vfx.shock(e.x, e.y, 46, null, 0.4);
       } else if (e.type === 'pierce') {
-        // 鲸骨巨弩穿甲：木屑/硬壳碎块被打穿，说明"这一箭打对了"
+        // 船首弩/猎首重弩穿甲：木屑/硬壳碎块被打穿，说明"这一箭打对了"
         this.vfx.pierce(e.x, e.y);
       } else if (e.type === 'depthBoom') {
         // 深水炸弹落海：陡直水柱 + 双环；近处给震屏，和普通水雷爆点区分

@@ -200,20 +200,17 @@ export const ULTIMATE = {
   shake: 12,
 };
 
-// 进化形态名与配色（与 game.js 的 evolve 事件 kind 对齐；文字来自设计文档 §5.2 与 game._evolveNames）
+// 进化形态名与配色（与 game.js 的 evolve 事件 kind 对齐；P19-10 已移除 5 条退役进化）
 const EVO_INFO = {
   broadside: { name: '连环炮阵', color: '#d8c7a4' },
   lightning: { name: '风暴之心', color: '#8fc4b0' },
-  lantern: { name: '深渊诱灯', color: '#d8c7a4' },
-  dolphin: { name: '鲸群', color: '#8fc4b0' },
   whirlpool: { name: '深渊潮汐', color: '#8fc4b0' },
-  charge: { name: '破城冲角', color: '#ffc25e' },
   frost: { name: '深渊寒潮', color: '#8fc4b0' },
   tentacle: { name: '深渊触须', color: '#8fc4b0' },
   mine: { name: '深渊雷区', color: '#ffd27a' },
   beacon: { name: '焚天灯塔', color: '#d8c7a4' },
-  ballista: { name: '鲸骨巨弩', color: '#ffcf8e' },
-  whalesong: { name: '深渊鲸歌', color: '#8fc4b0' },
+  ballista: { name: '猎首重弩', color: '#ffe0b0' },
+  whalesong: { name: '引潮鲸歌', color: '#c8a8ff' },
   trawl: { name: '深渊拖网', color: '#8fc4b0' },
   depthcharge: { name: '连环震爆', color: '#d8c7a4' },
   whaleoil: { name: '燃海鲸油', color: '#ffc25e' },
@@ -222,24 +219,20 @@ const EVO_INFO = {
 // P18-A4 分支进化形态名与配色（与主进化同门槛二选一，演出/就绪横幅按所选形态显示）
 const EVO_BRANCH_INFO = {
   mine: { name: '迎潮猎雷', color: '#8fe8ff' },
-  ballista: { name: '猎首重弩', color: '#ffe0b0' },
-  whalesong: { name: '引潮鲸歌', color: '#c8a8ff' },
 };
 
 // P19-04 进化演出副标题：一句话点明这次「看见自己变了」的形变，而不是冷冰冰的换数值
+// P19-10：移除 5 条退役进化（深渊诱灯/鲸群/破城冲角/鲸骨巨弩/深渊鲸歌）后，只保留在用形态
 const EVO_MORPH = {
   broadside: '舷炮展开 · 铜甲炮廊',
   lightning: '桅顶双叉 · 常驻电弧',
-  lantern: '船尾巨灯 · 眼瞳灯域',
-  dolphin: '双豚领航 · 鲸群成形',
   whirlpool: '旋螺绕船 · 四臂深涡',
-  charge: '铁甲船首 · 双刺破城',
   frost: '霜甲覆舷 · 八棱寒潮',
   tentacle: '两舷盘触 · 深渊眼纹',
   mine: '双联链雷 · 八刺雷体',
   beacon: '船首双塔 · 双灯同照',
-  ballista: '巨弩张臂 · 三矢待发',
-  whalesong: '双角鲸歌 · 常驻声环',
+  ballista: '独矢重弩 · 猎首钉身',
+  whalesong: '双角聚潮 · 内吸声环',
   trawl: '双绞金网 · 停船不瘪',
   depthcharge: '四筒抛架 · 连环震爆',
   whaleoil: '双罐双管 · 双扇燃海',
@@ -250,7 +243,7 @@ const EVO_MORPH_BRANCH = {
   whalesong: '双角聚潮 · 内吸声环',
 };
 
-// 构筑条顺序与缩写（与 config.weapons / levelup 的 15 武器 + 9 被动一致）
+// 构筑条顺序与缩写（与 config.weapons / levelup 的 15 武器 + 11 被动一致）
 const BUILD_STRIP = [
   ['broadside', '炮'], ['sail', '帆'], ['lightning', '雷'],
   ['lantern', '灯'], ['dolphin', '豚'], ['whirlpool', '涡'],
@@ -259,20 +252,16 @@ const BUILD_STRIP = [
   ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
   ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
-  ['loader', '填'], ['draught', '吃'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
-  ['attrSpeed', '速'], ['attrTurn', '舵'], ['attrReload', '填'],
-  ['attrRange', '程'], ['attrHull', '体'],
+  ['loader', '填'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
 ];
-const EVO_STATES = ['cannon', 'lightning', 'lantern', 'dolphin', 'whirlpool',
-  'charge', 'frost', 'tentacle', 'mine', 'beacon', 'ballista', 'whalesong',
-  'trawl', 'depthcharge', 'whaleoil'];
+const EVO_STATES = ['cannon', 'lightning', 'whirlpool', 'frost', 'tentacle', 'mine', 'beacon',
+  'ballista', 'whalesong', 'trawl', 'depthcharge', 'whaleoil'];
 
 // 进化配套被动（与 levelup.js 的 EVO_CHAIN 对齐，只取判定所需字段）：
 // 用于局内「进化就绪」提示，形态名复用 EVO_INFO。
 const EVO_PARTNER = {
-  broadside: 'sail', lightning: 'compass', lantern: 'net',
-  dolphin: 'school', whirlpool: 'tide',
-  charge: 'ram', frost: 'tide', tentacle: 'school', mine: 'tide',
+  broadside: 'sail', lightning: 'compass', whirlpool: 'tide',
+  frost: 'tide', tentacle: 'school', mine: 'tide',
   beacon: 'compass', ballista: 'keel', whalesong: 'school',
   trawl: 'tide', depthcharge: 'keel', whaleoil: 'net',
 };
@@ -1605,15 +1594,18 @@ export class Hud {
     if (!buffs) return;
     const rows = [
       ['raft', '救生筏', (CONFIG.items.raft || {}).time || 5, '#6faf98'],
-      ['sonar', '声呐浮标', (CONFIG.items.sonar || {}).time || 12, '#8fc4b0'],
+      ['recon', '海鸟侦察', Math.max((CONFIG.items.reconTime || 6), ((CONFIG.items.sonar || {}).time || 10)), '#8fc4b0'],
     ];
+    const buffTime = (id) => (id === 'recon'
+      ? Math.max(buffs.recon || 0, buffs.sonar || 0)
+      : (buffs[id] || 0));
     if (compact) {
       // 竖屏折叠：每个 buff 一个小图标点 + 名称 + 秒数，横排一条，不再占两条计时行
       let xx = x;
       for (const [id, label, , color] of rows) {
-        const t = buffs[id] || 0;
+        const t = buffTime(id);
         if (t <= 0) continue;
-        const short = id === 'raft' ? '救生筏' : '声呐';
+        const short = id === 'raft' ? '救生筏' : '侦察';
         const pw = 64;
         this._plate(ctx, xx, y - 8, pw, 16, 0.72, 6);
         ctx.save();
@@ -1633,7 +1625,7 @@ export class Hud {
     }
     let yy = y;
     for (const [id, label, max, color] of rows) {
-      const t = buffs[id] || 0;
+      const t = buffTime(id);
       if (t <= 0) continue;
       ctx.save();
       // 亮水上的细条必须带底衬，否则只剩一条浅色进度

@@ -240,6 +240,7 @@ export class WorldGame extends LonglineGame {
   }
 
   // 图纸效果：只读取世界档，不改 config 平衡值；同一图纸每局生效一次。
+  // 属性点死系统已删（P19-10）：图纸的转向加成直接写进 ship.attrTurn，不会再有刷新覆盖。
   // 非船型蓝图（武器/被动）在世界启航时全局生效；船型蓝图只跟"设为在用"的船走本船规则。
   _applyWorldPerks() {
     const p = this.players && this.players[0];
@@ -277,12 +278,6 @@ export class WorldGame extends LonglineGame {
       if (!label && (perk.turn || perk.speed || perk.hull)) label = `${bp.name}：${bp.short || bp.effect}`;
       if (label) this._worldPerks.push(label);
     }
-  }
-
-  // 属性点刷新 attrTurn 时把图纸的转向加成补回去，避免"分配属性后图纸消失"。
-  _syncAttrs(p) {
-    super._syncAttrs(p);
-    if (p && p.ship && this._bpTurn) p.ship.attrTurn = (p.ship.attrTurn || 0) + this._bpTurn;
   }
 
   // 快速模式：不给图纸/线索/测绘度，遗物按比例结算（默认 60%）

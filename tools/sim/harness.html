@@ -46,12 +46,12 @@ const SIM_VERSION = 'p18-d2-sim-1';
 
 // 流派偏好（沿用制作手册 §5.2 的 4 流派口径；只用于无头 bot 选卡）
 const PREF = {
-  gunner: ['broadside', 'lightning', 'compass', 'loader', 'ram', 'keel', 'draught', 'sail', 'ballista', 'barnacle', 'ember'],
+  gunner: ['broadside', 'lightning', 'compass', 'loader', 'ram', 'keel', 'sail', 'ballista', 'barnacle', 'ember'],
   summon: ['dolphin', 'tentacle', 'school', 'whalesong', 'broadside', 'sail', 'barnacle'],
   control: ['whirlpool', 'frost', 'tide', 'beacon', 'broadside', 'sail', 'undertow', 'barnacle'],
-  newgear: ['mine', 'ballista', 'beacon', 'whalesong', 'tide', 'draught', 'compass', 'broadside', 'sail', 'ember', 'undertow'],
+  newgear: ['mine', 'ballista', 'beacon', 'whalesong', 'tide', 'compass', 'broadside', 'sail', 'ember', 'undertow'],
 };
-const PASSIVES = new Set(['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught', 'ember', 'undertow', 'barnacle']);
+const PASSIVES = new Set(['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle']);
 // P18-B4 新被动：只用于仿真 bot 的「愿意试新卡」偏好，避免新机制被已持有升级卡淹没（不改游戏卡池概率）
 const B4_NEW = new Set(['ember', 'undertow', 'barnacle']);
 

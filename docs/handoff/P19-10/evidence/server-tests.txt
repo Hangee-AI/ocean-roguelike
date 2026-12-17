@@ -1,0 +1,201 @@
+TAP version 13
+# Subtest: 两台客户端真实联机对战 + 断线重连 + 再来一局
+ok 1 - 两台客户端真实联机对战 + 断线重连 + 再来一局
+  ---
+  duration_ms: 2469.627488
+  type: 'test'
+  ...
+# Subtest: 房主断线自动重连：房间与座位保留，客机恢复快照
+ok 2 - 房主断线自动重连：房间与座位保留，客机恢复快照
+  ---
+  duration_ms: 2597.731283
+  type: 'test'
+  ...
+# Subtest: 2:30 进入决战期、风暴缩圈、3:00 结算
+ok 3 - 2:30 进入决战期、风暴缩圈、3:00 结算
+  ---
+  duration_ms: 7.543213
+  type: 'test'
+  ...
+# Subtest: 同种子同输入 → 快照逐字节一致（主机权威可复现）
+ok 4 - 同种子同输入 → 快照逐字节一致（主机权威可复现）
+  ---
+  duration_ms: 40.589912
+  type: 'test'
+  ...
+# Subtest: 决战期互相炮击直至沉船，胜者获得击杀分
+ok 5 - 决战期互相炮击直至沉船，胜者获得击杀分
+  ---
+  duration_ms: 2.594061
+  type: 'test'
+  ...
+# Subtest: 圈外按 DPS 掉血，沉船即结束
+ok 6 - 圈外按 DPS 掉血，沉船即结束
+  ---
+  duration_ms: 0.809857
+  type: 'test'
+  ...
+# Subtest: 快照缓冲按 100ms 延迟插值，角度走最短路径
+ok 7 - 快照缓冲按 100ms 延迟插值，角度走最短路径
+  ---
+  duration_ms: 0.847207
+  type: 'test'
+  ...
+# Subtest: 本地试玩会话：木偶会移动，3 分钟规则可跑完
+ok 8 - 本地试玩会话：木偶会移动，3 分钟规则可跑完
+  ---
+  duration_ms: 7.531019
+  type: 'test'
+  ...
+# Subtest: 房主权威 + 客机输入/快照往返（真实时间 1 秒）
+ok 9 - 房主权威 + 客机输入/快照往返（真实时间 1 秒）
+  ---
+  duration_ms: 987.959018
+  type: 'test'
+  ...
+# Subtest: 4:00 相位：2:30 进决战，4:00 收圈到 300
+ok 10 - 4:00 相位：2:30 进决战，4:00 收圈到 300
+  ---
+  duration_ms: 0.982743
+  type: 'test'
+  ...
+# Subtest: 鱼击杀经验 → 升级 → 3 张卡；单卡只能刷新一次
+ok 11 - 鱼击杀经验 → 升级 → 3 张卡；单卡只能刷新一次
+  ---
+  duration_ms: 2.487066
+  type: 'test'
+  ...
+# Subtest: 选卡真应用：build/武器实例同步，非法卡号被拒
+ok 12 - 选卡真应用：build/武器实例同步，非法卡号被拒
+  ---
+  duration_ms: 0.59396
+  type: 'test'
+  ...
+# Subtest: 复活点拾取 + 沉船回生，保留 build/经验
+ok 13 - 复活点拾取 + 沉船回生，保留 build/经验
+  ---
+  duration_ms: 0.678166
+  type: 'test'
+  ...
+# Subtest: 无复活充能：沉船即结束，击杀者得分
+ok 14 - 无复活充能：沉船即结束，击杀者得分
+  ---
+  duration_ms: 0.439372
+  type: 'test'
+  ...
+# Subtest: 真实武器：引雷桅杆在决战期能打掉敌船 HP
+ok 15 - 真实武器：引雷桅杆在决战期能打掉敌船 HP
+  ---
+  duration_ms: 2.788383
+  type: 'test'
+  ...
+# Subtest: 快照 2.0 字段齐全且 <32KB
+ok 16 - 快照 2.0 字段齐全且 <32KB
+  ---
+  duration_ms: 41.133417
+  type: 'test'
+  ...
+# [room] 创建 398061 (pvp) by 房主
+# [room] 客机 加入 398061
+# [room] 398061 第 1 局开始
+# [room] 398061 房主 断线，保留 30s
+# [room] 398061 客机 断线，保留 30s
+# Subtest: 建房 / 加入 / 开局：房号与座位正确
+ok 17 - 建房 / 加入 / 开局：房号与座位正确
+  ---
+  duration_ms: 32.026217
+  type: 'test'
+  ...
+# [room] 创建 156904 (pvp) by 房主
+# [room] 客机 加入 156904
+# [room] 156904 第 1 局开始
+# [room] 156904 房主 断线，保留 30s
+# [room] 156904 客机 断线，保留 30s
+# Subtest: 输入上报与快照下发只按角色转发
+ok 18 - 输入上报与快照下发只按角色转发
+  ---
+  duration_ms: 10.321626
+  type: 'test'
+  ...
+# [room] 创建 316928 (pvp) by 房主
+# [room] 客机 加入 316928
+# [room] 316928 第 1 局开始
+# [room] 316928 客机 断线，保留 30s
+# [room] 316928 房主 断线，保留 30s
+# [room] 316928 客机 断线，保留 30s
+# Subtest: 客机断线 30s 内用令牌重连：座位/对局保留并补发快照
+ok 19 - 客机断线 30s 内用令牌重连：座位/对局保留并补发快照
+  ---
+  duration_ms: 10.853638
+  type: 'test'
+  ...
+# [room] 创建 125145 (pvp) by 房主
+# [room] 客机 加入 125145
+# [room] 125145 房主 断线，保留 30s
+# [room] 125145 客机 断线，保留 30s
+# Subtest: 重连凭证被占用时拒绝第二条连接
+ok 20 - 重连凭证被占用时拒绝第二条连接
+  ---
+  duration_ms: 9.085779
+  type: 'test'
+  ...
+# [room] 创建 172294 (pvp) by 房主
+# [room] 客机 加入 172294
+# [room] 172294 第 1 局开始
+# [room] 172294 客机 断线，保留 0s
+# [room] 172294 客机重连超时，座位释放
+# [room] 172294 房主 断线，保留 0s
+# Subtest: 客机重连超时：座位释放，房主回到等待状态
+ok 21 - 客机重连超时：座位释放，房主回到等待状态
+  ---
+  duration_ms: 503.099356
+  type: 'test'
+  ...
+# [room] 创建 477724 (pvp) by 房主
+# [room] 客机 加入 477724
+# [room] 477724 房主 断线，保留 0s
+# [room] 477724 关闭 (host-timeout)
+# [room] 477724 房主重连超时，房间关闭
+# Subtest: 房主重连超时：房间关闭并通知客机
+ok 22 - 房主重连超时：房间关闭并通知客机
+  ---
+  duration_ms: 502.328735
+  type: 'test'
+  ...
+# [room] 创建 204588 (pvp) by A
+# [room] B 加入 204588
+# [room] 204588 B 断线，保留 30s
+# [room] 204588 A 断线，保留 30s
+# Subtest: 房号 / 房间状态错误处理
+ok 23 - 房号 / 房间状态错误处理
+  ---
+  duration_ms: 5.90922
+  type: 'test'
+  ...
+# Subtest: 协议版本不匹配直接拒绝
+ok 24 - 协议版本不匹配直接拒绝
+  ---
+  duration_ms: 2.344913
+  type: 'test'
+  ...
+# Subtest: 心跳超时会断开静默连接
+ok 25 - 心跳超时会断开静默连接
+  ---
+  duration_ms: 602.614257
+  type: 'test'
+  ...
+# Subtest: ping/pong 返回服务器时间
+ok 26 - ping/pong 返回服务器时间
+  ---
+  duration_ms: 3.401026
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5231.946824

@@ -2,14 +2,13 @@
 import { CONFIG } from '../config.js';
 
 export const WEAPON_IDS = ['broadside', 'lightning', 'frost', 'ballista', 'mine', 'beacon', 'whalesong'];
-export const PASSIVE_IDS = ['sail', 'loader', 'compass', 'tide', 'draught'];
+export const PASSIVE_IDS = ['sail', 'loader', 'compass', 'tide'];
 
 const PASSIVE_META = {
-  sail: { name: '风帆', desc: '航速 +6%' },
-  loader: { name: '舷炮装填', desc: '舷炮冷却 -3%' },
-  compass: { name: '罗盘', desc: '雷击范围 +15%' },
-  tide: { name: '潮汐共鸣', desc: '寒潮伤害 +17%' },
-  draught: { name: '吃水线改装', desc: '最大船体 +24' },
+  sail: { name: '风帆', desc: '航速 +6%/级' },
+  loader: { name: '舷炮装填', desc: '舷炮冷却 -3%/级' },
+  compass: { name: '罗盘', desc: '雷击连锁范围 +15%/级 · Lv3 额外连锁 +1' },
+  tide: { name: '潮汐共鸣', desc: '寒潮伤害 +17%/级' },
 };
 
 const WEAPON_SET = new Set(WEAPON_IDS);

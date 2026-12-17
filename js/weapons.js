@@ -1,5 +1,5 @@
 // §5.2 新增武器：引雷桅杆 / 鱼叉炮台 / 照明灯笼
-// 每件一句话规则；满级 + 指定被动 → 进化质变（风暴之心 / 鲸骨巨叉 / 深渊诱灯）
+// 每件一句话规则；满级 + 指定被动 → 进化质变（如风暴之心 / 深渊潮汐；部分武器 P19-10 起无进化线）
 import { CONFIG } from './config.js';
 import { lrand } from './rng.js';
 import { fishDamageMul } from './content.js';

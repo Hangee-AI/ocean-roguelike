@@ -460,7 +460,7 @@ class CoopMode {
       light: game.players.some((p) => p.buffs && p.buffs.light > 0),
       shark: { x: game.shark.x, y: game.shark.y },
       buffs: game.players[0] && game.players[0].buffs
-        ? { raft: game.players[0].buffs.raft || 0, sonar: game.players[0].buffs.sonar || 0 }
+        ? { raft: game.players[0].buffs.raft || 0, recon: game.players[0].buffs.recon || 0, sonar: game.players[0].buffs.sonar || 0 }
         : null,
       boss: game.boss && game.boss.active
         ? { hp: Math.round(game.boss.hp), maxHp: game.boss.maxHp, state: game.boss.state, name: game.boss.name, type: game.boss.type }
