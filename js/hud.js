@@ -167,6 +167,7 @@ export class Hud {
     this._clearCd = 0;
     this._evoDone = new Set();   // 本局已完成演出的进化（playerId:形态名）
     this._evoHinted = new Set(); // 本局已提示过“就绪”的进化（与完成分开，避免横幅后高亮消失）
+    this.anomaly = null;         // P19-06 本局潮汐异象：图标/一句话/高亮（由 anomalies.js 注入）
   }
 
   _scale() {
@@ -2036,6 +2037,7 @@ export class Hud {
     vg.addColorStop(1, `rgba(0,0,0,${va})`);
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, w, h);
+    this._renderAnomalyOverlay(ctx, w, h);
 
     const narrowCoop = w < 520;
     for (const p of players) {
@@ -2147,6 +2149,7 @@ export class Hud {
       this._readable(ctx, ropeTxt, w / 2, h - 5,
         tense ? HUD_BRIGHT.danger : warn ? HUD_BRIGHT.accent : HUD_BRIGHT.inkSoft);
     }
+    this._renderAnomalyBadge(ctx, w, h, true);
     this._renderOverlay(ctx, w, h, extra);
   }
 
@@ -2165,6 +2168,276 @@ export class Hud {
         w / 2, extra.evacuating ? 108 : 66, HUD_BRIGHT.danger);
       ctx.restore();
     }
+  }
+
+  // ── P19-06 潮汐异象：HUD 专属图标 + 入场一句话 + 暂停可查 + 沉雾高亮 ──
+  _anomalyGeometry(w, h, coop) {
+    const portrait = w < 520;
+    if (coop) return { x: 16, y: portrait ? 92 : 88, maxW: portrait ? 132 : 190 };
+    if (portrait) return { x: 16, y: 114, maxW: Math.min(148, w - 32) };
+    return { x: 20, y: 158, maxW: 200 };
+  }
+
+  _drawAnomalyIcon(ctx, id, x, y, size, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 24, size / 24);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.9;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (id === 'reverseTide') {
+      for (let k = 0; k < 3; k++) {
+        const yy = 6 + k * 5;
+        ctx.beginPath();
+        ctx.moveTo(2, yy);
+        ctx.quadraticCurveTo(7, yy - 3, 12, yy);
+        ctx.quadraticCurveTo(17, yy + 3, 21, yy);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(14, 13);
+      ctx.lineTo(21, 14);
+      ctx.lineTo(16, 19);
+      ctx.stroke();
+    } else if (id === 'thunderstorm') {
+      ctx.beginPath();
+      ctx.arc(8, 9, 4.4, Math.PI * 0.9, Math.PI * 1.9);
+      ctx.arc(14, 9, 5, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(13, 10);
+      ctx.lineTo(9, 15);
+      ctx.lineTo(13, 15);
+      ctx.lineTo(10, 21);
+      ctx.stroke();
+    } else if (id === 'bloodMoon') {
+      ctx.beginPath();
+      ctx.arc(12, 12, 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath();
+      ctx.arc(10, 10, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.arc(16, 15, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (id === 'fishRun') {
+      for (const [fx, fy, s] of [[7, 7, 1], [16, 12, 0.85], [8, 18, 0.8]]) {
+        ctx.beginPath();
+        ctx.ellipse(fx, fy, 4.2 * s, 2.2 * s, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(fx + 4 * s, fy);
+        ctx.lineTo(fx + 7 * s, fy - 2.4 * s);
+        ctx.lineTo(fx + 7 * s, fy + 2.4 * s);
+        ctx.closePath();
+        ctx.stroke();
+      }
+    } else if (id === 'driftFog') {
+      for (let k = 0; k < 3; k++) {
+        ctx.globalAlpha = 0.9 - k * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(2, 7 + k * 5);
+        ctx.lineTo(22, 7 + k * 5);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.moveTo(12, 4);
+      ctx.lineTo(16, 20);
+      ctx.lineTo(8, 20);
+      ctx.closePath();
+      ctx.stroke();
+    } else if (id === 'goldTide') {
+      ctx.beginPath();
+      ctx.moveTo(12, 3); ctx.lineTo(19, 12); ctx.lineTo(12, 21); ctx.lineTo(5, 12);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.arc(12, 12, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(12, 1); ctx.lineTo(12, 3);
+      ctx.moveTo(21, 12); ctx.lineTo(23, 12);
+      ctx.moveTo(12, 21); ctx.lineTo(12, 23);
+      ctx.moveTo(1, 12); ctx.lineTo(3, 12);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  _renderAnomalyOverlay(ctx, w, h) {
+    const a = this.anomaly;
+    if (!a || a.id !== 'driftFog') return;
+    const T = theme();
+    const t = this.time;
+    const low = this.effectsLevel === 'low';
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, w, h);
+    ctx.clip();
+    const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.16, w / 2, h / 2, Math.max(w, h) * 0.62);
+    vg.addColorStop(0, 'rgba(190,210,214,0.02)');
+    vg.addColorStop(0.52, 'rgba(184,204,210,0.20)');
+    vg.addColorStop(1, 'rgba(174,196,204,0.44)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, w, h);
+    const n = low ? 2 : 4;
+    for (let i = 0; i < n; i++) {
+      const seed = ((i * 61) % 17) / 17;
+      const bx = ((seed * w + t * (9 + i * 3)) % (w + 240)) - 120;
+      const by = ((seed * h + Math.sin(t * 0.22 + i * 1.7) * 22) % h + h) % h;
+      ctx.fillStyle = `rgba(198,216,220,${(0.05 + 0.02 * Math.sin(t * 0.6 + i)).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.ellipse(bx, by, 120 + i * 24, 56 + i * 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 灯塔/宝箱/危险区高亮压在雾之上，低画质也不关闭
+    const hs = a.highlights || [];
+    for (let i = 0; i < hs.length; i++) {
+      const m = hs[i];
+      const pulse = 0.5 + 0.5 * Math.sin(t * 4 + i);
+      ctx.save();
+      ctx.globalAlpha = 0.92;
+      ctx.strokeStyle = m.color;
+      ctx.lineWidth = m.edge ? 2.4 : 2;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r * 0.72 + pulse * 4, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 0.82;
+      ctx.fillStyle = m.color;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.edge ? 4.5 : 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      const label = m.label || '';
+      if (label) {
+        ctx.font = `bold 10px ${T.font}`;
+        const tw = ctx.measureText(label).width;
+        const lx = Math.max(4, Math.min(w - tw - 14, m.x - tw / 2 - 5));
+        const ly = Math.max(4, Math.min(h - 20, m.y - m.r * 0.72 - 20));
+        ctx.globalAlpha = 0.88;
+        ctx.fillStyle = 'rgba(8,22,24,0.86)';
+        ctx.fillRect(lx, ly, tw + 10, 15);
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(lx + 0.5, ly + 0.5, tw + 9, 14);
+        ctx.globalAlpha = 0.98;
+        ctx.fillStyle = '#f2f8f4';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, lx + 5 + tw / 2, ly + 8);
+      }
+      ctx.restore();
+    }
+  }
+
+  _renderAnomalyBadge(ctx, w, h, coop = false) {
+    const a = this.anomaly;
+    if (!a) return;
+    const T = theme();
+    const g = this._anomalyGeometry(w, h, coop);
+    const dur = a.dur || 5;
+    const entry = a.t < dur;
+    const inA = Math.min(1, a.t / 0.35);
+    const outA = entry ? Math.min(1, Math.max(0, (dur - a.t) / 0.45)) : 1;
+    const alpha = entry ? Math.min(inA, outA) : 1;
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const icon = 22;
+    let cardW = g.maxW;
+    let cardH = 28;
+    let lines = [];
+    if (entry) {
+      ctx.font = `10px ${T.font}`;
+      lines = this._wrapLines(ctx, a.line || '', g.maxW - icon - 14, 3).slice(0, 2);
+      cardH = Math.max(34, 10 + 12 + lines.length * 11 + 5);
+    } else {
+      ctx.font = `bold 11px ${T.font}`;
+      const tw = ctx.measureText(a.name || '').width;
+      cardW = Math.min(g.maxW, icon + 18 + tw + 8);
+    }
+    this._plate(ctx, g.x, g.y, cardW, cardH, 0.86, 8);
+    ctx.fillStyle = a.color || T.hudAccent;
+    ctx.fillRect(g.x + 3, g.y + 4, 3, cardH - 8);
+    this._drawAnomalyIcon(ctx, a.id, g.x + 8, g.y + (cardH - icon) / 2, icon, a.color || T.hudAccent);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    if (entry) {
+      ctx.fillStyle = a.color || T.hudAccent;
+      ctx.font = `bold 11px ${T.font}`;
+      ctx.fillText(a.name || '', g.x + 8 + icon + 4, g.y + 12);
+      ctx.fillStyle = 'rgba(238,248,244,0.94)';
+      ctx.font = `10px ${T.font}`;
+      for (let i = 0; i < lines.length; i++) {
+        ctx.fillText(lines[i], g.x + 8 + icon + 4, g.y + 25 + i * 11);
+      }
+      ctx.globalAlpha = alpha * (0.32 + 0.22 * Math.sin(this.time * 6));
+      ctx.strokeStyle = a.color || T.hudAccent;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(g.x + 0.5, g.y + 0.5, cardW - 1, cardH - 1);
+    } else {
+      ctx.fillStyle = 'rgba(232,244,240,0.94)';
+      ctx.font = `bold 11px ${T.font}`;
+      ctx.fillText(a.name || '', g.x + 8 + icon + 4, g.y + cardH / 2 + 1);
+    }
+    ctx.restore();
+  }
+
+  // 暂停（升级面板）可查：在面板之上补一张异象说明卡
+  renderAnomalyPause(ctx, w, h) {
+    const a = this.anomaly;
+    if (!a) return;
+    const T = theme();
+    const tiny = w < 520 && h < 620;
+    const x = tiny ? 6 : 14;
+    const y = tiny ? 8 : 12;
+    const maxW = tiny ? 96 : Math.min(Math.max(180, w - 28), 244);
+    ctx.save();
+    if (tiny) {
+      ctx.font = `9px ${T.font}`;
+      const lines = this._wrapLines(ctx, a.line || '', maxW - 12, 3).slice(0, 3);
+      const hh = 30 + lines.length * 10 + 4;
+      this._plate(ctx, x, y, maxW, hh, 0.94, 8);
+      ctx.fillStyle = a.color || T.hudAccent;
+      ctx.fillRect(x + 3, y + 4, 2.5, hh - 8);
+      this._drawAnomalyIcon(ctx, a.id, x + 7, y + 6, 16, a.color || T.hudAccent);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = a.color || T.hudAccent;
+      ctx.font = `bold 9px ${T.font}`;
+      ctx.fillText(`异象 · ${a.name}`, x + 26, y + 14);
+      ctx.fillStyle = 'rgba(238,248,244,0.94)';
+      ctx.font = `9px ${T.font}`;
+      for (let i = 0; i < lines.length; i++) {
+        ctx.fillText(lines[i], x + 7, y + 30 + i * 10);
+      }
+    } else {
+      ctx.font = `10px ${T.font}`;
+      const lines = this._wrapLines(ctx, a.line || '', maxW - 40, 3).slice(0, 2);
+      const hh = 8 + 12 + lines.length * 12 + 4;
+      this._plate(ctx, x, y, maxW, hh, 0.94, 8);
+      ctx.fillStyle = a.color || T.hudAccent;
+      ctx.fillRect(x + 3, y + 4, 3, hh - 8);
+      this._drawAnomalyIcon(ctx, a.id, x + 8, y + (hh - 22) / 2, 22, a.color || T.hudAccent);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = a.color || T.hudAccent;
+      ctx.font = `bold 11px ${T.font}`;
+      ctx.fillText(`本局潮汐异象 · ${a.name}`, x + 36, y + 12);
+      ctx.fillStyle = 'rgba(238,248,244,0.94)';
+      ctx.font = `10px ${T.font}`;
+      for (let i = 0; i < lines.length; i++) {
+        ctx.fillText(lines[i], x + 36, y + 25 + i * 12);
+      }
+    }
+    ctx.restore();
   }
 
   // 环境演出叠层（设计文档 §6.3 氛围事件 / §6.1 暗黑质感）
@@ -2353,6 +2626,7 @@ export class Hud {
 
     // 风暴/迷雾环境演出（§6.3）：压在船体之上、HUD 之下，界面文字始终可读
     this._renderWeather(ctx, w, h, extra);
+    this._renderAnomalyOverlay(ctx, w, h);
 
     // 竖屏顶部先留两行横幅，再排血条/信息板；横屏保持贴顶。
     const rc = this._rightColumn(w, h);
@@ -2581,6 +2855,7 @@ export class Hud {
     this._renderSkill(ctx, w, h, 0, extra && extra.skill, 1, extra && extra.wreck);
     // 新道具持续 buff（救生筏/声呐）：竖屏折叠到血条下方，横屏保留细条
     if (!(extra && extra.wreck)) this._renderBuffBars(ctx, bx, buffY, extra && extra.buffs, buffCompact);
+    this._renderAnomalyBadge(ctx, w, h, false);
     // 全屏演出叠层
     this._renderOverlay(ctx, w, h, extra);
 
