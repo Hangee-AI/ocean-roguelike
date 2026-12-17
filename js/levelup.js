@@ -6,7 +6,88 @@ import { SPACE, TYPE, snap, setFont, fillText, wrapLines, drawParagraph } from '
 import { theme, themeRadius } from './theme.js';
 import { MOTION, E1, drawButton, drawTag } from './ui.js';
 // 窄卡用图鉴层维护的短句版：长句在 110px 卡宽下会被切成碎行
-import { WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT } from './codexdata.js';
+import {
+  WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT, WEAPON_DESC, WEAPON_COST,
+  P18_NEW, p18BadgeActive, p18CardIsNew,
+} from './codexdata.js';
+import { RunEvents } from './runEvents.js';
+
+// ── P19-02：新档前三局「每次三选至少 1 张 P18 新武器卡」＋首局新事件曝光 ──
+// 本轮文件边界只允许改 levelup/menu/codexdata/hud，因此把保障挂在选卡面板入口与事件计划器外壳，
+// 不改 config/game 的数值与发牌概率：只替换一张既有非进化卡，不强制玩家选择。
+// 存档不可用（如 648 无头仿真壳）时关闭保障，保证既有平衡口径不被扰动。
+const P18_NEW_WEAPON_TAG = { trawl: '拖曳', depthcharge: '远投', whaleoil: '喷油' };
+const P18_NEW_EVENT_KINDS = P18_NEW.events.slice();
+const P18_RUN_EVENT_KINDS = ['driftChest', 'altar', 'merchant', 'stormEye', 'survivor', 'tideBell', 'wreckCache', 'fogLamp'];
+let _p18StorageProbe = null;
+
+function p18StorageOk() {
+  if (_p18StorageProbe !== null) return _p18StorageProbe;
+  try {
+    const k = 'nuchaogufan_p19_probe';
+    tt.setStorageSync(k, '1');
+    const ok = String(tt.getStorageSync(k)) === '1';
+    try { tt.removeStorageSync(k); } catch (e) { /* ignore */ }
+    _p18StorageProbe = ok;
+  } catch (e) { _p18StorageProbe = false; }
+  return _p18StorageProbe;
+}
+
+function parseStoredJson(raw) {
+  let v = raw;
+  for (let i = 0; i < 2 && typeof v === 'string'; i++) {
+    if (!v) return null;
+    try { v = JSON.parse(v); } catch (e) { return null; }
+  }
+  return v && typeof v === 'object' ? v : null;
+}
+
+function p18RunCount() {
+  if (!p18StorageOk()) return 999;
+  try {
+    const a = parseStoredJson(tt.getStorageSync('nuchaogufan_archive_v1'));
+    const c = parseStoredJson(tt.getStorageSync('nuchaogufan_career_v1'));
+    return Math.max(Number(a && a.runs) || 0, Number(c && c.runs) || 0);
+  } catch (e) { return 999; }
+}
+
+// 首局事件保障：首局的三条事件计划至少含 1 条 P18 新事件（潮钟/沉船暗格/雾中浮灯）。
+(function installP18FirstRunEventGuard() {
+  try {
+    const proto = RunEvents && RunEvents.prototype;
+    if (!proto || typeof proto._makePlan !== 'function' || proto.__p19EventGuard) return;
+    const orig = proto._makePlan;
+    proto._makePlan = function patchedMakePlan() {
+      const plan = orig.apply(this, arguments);
+      try {
+        if (p18BadgeActive() && p18StorageOk() && p18RunCount() === 0 && Array.isArray(plan)) {
+          // 新档第一局：最早一条通用事件位必须是 P18 新事件（0:34 浮出，玩家能实际遇到）
+          const idx = plan.findIndex((p) => p && P18_RUN_EVENT_KINDS.includes(p.kind) && !P18_NEW_EVENT_KINDS.includes(p.kind));
+          if (idx >= 0) {
+            const firstRunSlot = plan.findIndex((p) => p && P18_RUN_EVENT_KINDS.includes(p.kind));
+            if (idx === firstRunSlot) {
+              const fresh = P18_NEW_EVENT_KINDS.filter((k) => !plan.some((p) => p && p.kind === k));
+              const pool = fresh.length ? fresh : P18_NEW_EVENT_KINDS;
+              let r = 0;
+              try { r = typeof this.rand === 'function' ? this.rand() : 0; } catch (e) { r = 0; }
+              const pick = pool[Math.abs(Math.floor(r * pool.length)) % pool.length];
+              plan[idx] = Object.assign({}, plan[idx], { kind: pick });
+            }
+          }
+        }
+      } catch (e) { /* 保障失败不阻断正常事件计划 */ }
+      return plan;
+    };
+    proto.__p19EventGuard = true;
+  } catch (e) { /* ignore */ }
+})();
+
+function p18WeaponUpgradeDesc(id, lv, W) {
+  if (id === 'trawl') return `网长 ${W.length[lv]} · 伤害 ${W.damage[lv]}`;
+  if (id === 'depthcharge') return `爆炸 ${W.damage[lv]} · 范围 ${W.radius[lv]}`;
+  if (id === 'whaleoil') return `射程 ${W.range[lv]} · 油池 ${W.slickTime[lv]}s`;
+  return W.desc || '升级';
+}
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
@@ -109,7 +190,75 @@ export class LevelUp {
     this.picksLeft = 0;
     this.pickedSet = new Set();
     this.pickedList = [];
+    this._p18InjectSeq = 0;
     this._layout();
+  }
+
+  // P19-02 新档前三局保障：三选里没有 P18 新武器卡时，用一张合法新武器卡替换一张「非构筑可推进」的卡。
+  // 「构筑可推进」判定与 game.js 的可达性保底口径对齐（已有武器升级 / 已锚定进化线缺件 / 修理 / 进化），
+  // 避免把既有保底卡挤掉；只保证「露出」，不自动替玩家选，也不改其他卡概率/权重。
+  _p18EnsureNewWeapon(choices, weapons, evolved = null) {
+    if (!p18BadgeActive() || !p18StorageOk() || p18RunCount() >= 3) return choices;
+    if (!Array.isArray(choices) || !choices.length || !weapons) return choices;
+    if (choices.some((c) => c && !c.evolve && P18_NEW.weapons.includes(c.kind || c.id))) return choices;
+    const BF = CONFIG.buildFocus || {};
+    const passiveSet = new Set(BF.passives || []);
+    const slots = (BF.slots && BF.slots.weapons) || 4;
+    let ownedActive = 0;
+    for (const id of Object.keys(CONFIG.weapons || {})) {
+      if (!passiveSet.has(id) && (weapons[id] | 0) > 0) ownedActive++;
+    }
+    const taken = new Set(choices.map((c) => c && c.id).filter(Boolean));
+    const legal = P18_NEW.weapons.filter((id) => {
+      const W = CONFIG.weapons[id];
+      if (!W) return false;
+      const lv = weapons[id] | 0;
+      if (lv >= (W.maxLevel || 5)) return false;
+      if (taken.has(id)) return false;
+      return lv > 0 || ownedActive < slots;
+    });
+    if (!legal.length) return choices;
+    const id = legal[(this._p18InjectSeq++) % legal.length];
+    const W = CONFIG.weapons[id];
+    const lv = weapons[id] | 0;
+    const card = {
+      kind: id, id,
+      title: lv === 0 ? `获得 ${W.name}` : W.name,
+      desc: lv === 0
+        ? `${WEAPON_DESC[id]} ${WEAPON_COST[id]}`
+        : p18WeaponUpgradeDesc(id, lv, W),
+      level: lv === 0 ? `新武器 · ${P18_NEW_WEAPON_TAG[id] || '新增'}` : `Lv${lv} → Lv${lv + 1}`,
+      rarity: 'newWeapon',
+      p18New: true,
+    };
+    const isRelevant = (c) => {
+      if (!c) return true;
+      if (c.evolve) return true;
+      if (c.filler || String(c.id).indexOf('repair') === 0) return true;
+      const wid = c.kind || c.id;
+      if ((weapons[wid] | 0) > 0) return true; // 已持有升级卡
+      if (passiveSet.has(wid)) {
+        for (const k of Object.keys(EVO_CHAIN)) {
+          if (EVO_CHAIN[k].withId === wid && (weapons[k] | 0) > 0 && !(evolved && evolved[k])) return true;
+        }
+        return false;
+      }
+      const chain = EVO_CHAIN[wid];
+      if (chain && (weapons[chain.withId] | 0) > 0 && !(evolved && evolved[wid])) return true;
+      return false;
+    };
+    let ri = -1;
+    for (let i = choices.length - 1; i >= 0; i--) {
+      const c = choices[i];
+      if (!c || c.id === id) continue;
+      if (isRelevant(c)) continue;
+      ri = i;
+      break;
+    }
+    if (ri < 0) return choices;
+    const out = choices.slice();
+    out[ri] = card;
+    return out;
   }
 
   // 三张卡共用同一栅格与同一组内容槽：卡高、页脚基线、描述左缘都由 slots 决定
@@ -220,7 +369,7 @@ export class LevelUp {
     this.kind = (opts && opts.kind) || 'level';
     this.eyebrow = (opts && opts.eyebrow) || null;
     this.title = (opts && opts.title) || null;
-    this.choices = Array.isArray(choices) ? choices : [];
+    this.choices = this._p18EnsureNewWeapon(Array.isArray(choices) ? choices : [], weapons, (opts && opts.evolved) || this.evolved || null);
     this.playerId = playerId;
     this.weapons = weapons;
     this.evolved = (opts && opts.evolved) || null;
@@ -247,7 +396,7 @@ export class LevelUp {
   // 重抽只替换同一面板里的卡，不关闭/重开面板，也不改变本级的选卡次数
   setChoices(choices) {
     if (!this.active) return false;
-    this.choices = Array.isArray(choices) ? choices : [];
+    this.choices = this._p18EnsureNewWeapon(Array.isArray(choices) ? choices : [], this.weapons, this.evolved || null);
     this.pickedSet = new Set();
     this.pickedList = [];
     this.picksLeft = this.picksRequired;
@@ -504,6 +653,14 @@ export class LevelUp {
     return FEEL.rarity.numeric;
   }
 
+  // P19-02：P18 新武器/新进化卡在顶栏居中挂一枚不遮挡的「新」标记（只在本版本显示）
+  _p18Badge(ctx, ch, x, y, cw, band) {
+    if (!p18BadgeActive() || !p18CardIsNew(ch)) return;
+    drawTag(ctx, '新', x + cw / 2, y + Math.max(2, (band - 12) / 2), {
+      size: 8, tone: 'paper', padX: 3, h: 12, align: 'center',
+    });
+  }
+
   // 窄卡标题去掉空格（「进化 · 深渊潮汐」→「进化·深渊潮汐」），15px 内不压字
   _cardTitle(ch, tight) {
     const text = String(ch.title || '').replace(/^获得\s*/, '');
@@ -587,6 +744,7 @@ export class LevelUp {
     const syn0 = this._synergy(ch);
     const rarTone = rar.label === '传说' ? E1.paper : rar.label === '普通' ? E1.dim : E1.accentHi;
     fillText(ctx, rar.label, x + cw - S.padX, bandBase, { size: TYPE.caption, weight: 'bold', color: rarTone, align: 'right' });
+    this._p18Badge(ctx, ch, x, y, cw, S.band);
     // 进化临门：只剩一圈不抢眼的旧纸铜细边
     if (syn0 && syn0.oneAway) {
       ctx.strokeStyle = E1.paperA(0.72);
@@ -690,6 +848,7 @@ export class LevelUp {
     const syn0 = this._synergy(ch);
     const rarTone = rar.label === '传说' ? E1.paper : rar.label === '普通' ? E1.dim : E1.accentHi;
     fillText(ctx, rar.label, x + cw - padX, bandBase, { size: TYPE.caption, weight: 'bold', color: rarTone, align: 'right' });
+    this._p18Badge(ctx, ch, x, y, cw, S.band);
     if (syn0 && syn0.oneAway) {
       ctx.strokeStyle = E1.paperA(0.72);
       ctx.lineWidth = 1.2;

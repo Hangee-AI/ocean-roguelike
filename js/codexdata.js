@@ -498,3 +498,69 @@ export function progressOf(data = {}) {
   out.total = { got: gotAll, total: totalAll, pct: totalAll ? gotAll / totalAll : 0 };
   return out;
 }
+
+// ── P19-02：P18 新内容清单 / 「新」标记 / 首次可体验路径 ─────────────
+// 只在本版本（telemetry.version）打「新」标记；版本号一升自动收起，避免旧内容长期挂新。
+export const P18_NEW_TAG_VERSION = '0.5.0';
+export const P18_NEW = {
+  weapons: ['trawl', 'depthcharge', 'whaleoil'],
+  evolutions: ['深渊拖网', '连环震爆', '燃海鲸油', '猎首重弩', '迎潮猎雷', '引潮鲸歌'],
+  items: ['tar', 'bell', 'grapple', 'moor'],
+  enemies: ['rammer', 'siphon', 'herald'],
+  contracts: ['heavyTide', 'calmSea', 'sacrifice'],
+  modes: ['boss_rush', 'daily_tide'],
+  events: ['tideBell', 'wreckCache', 'fogLamp'],
+};
+export const P18_EVENT_KINDS = P18_NEW.events.slice();
+
+export function p18BadgeActive() {
+  return String((CONFIG.telemetry || {}).version || '') === P18_NEW_TAG_VERSION;
+}
+
+export function isP18NewWeapon(id) {
+  return P18_NEW.weapons.includes(id);
+}
+
+export function isP18NewEvolution(name) {
+  return P18_NEW.evolutions.includes(name);
+}
+
+export function p18CardIsNew(ch) {
+  if (!ch) return false;
+  if (ch.evolve) {
+    if (ch.id && /branch/i.test(ch.id)) return true;
+    const title = String(ch.title || '');
+    if (P18_NEW.evolutions.some((n) => title.includes(n))) return true;
+    return ['trawl', 'depthcharge', 'whaleoil'].includes(ch.kind) && /trawl|depthcharge|whaleoil/i.test(String(ch.id || ''))
+      ? true : false;
+  }
+  return P18_NEW.weapons.includes(ch.kind || ch.id);
+}
+
+// 首次可体验路径表：每条新内容的正常游玩首次入口/时间（代码里的图鉴页与交付报告共用一份）。
+// group: weapons/evolutions/items/enemies/contracts/modes/endgame
+export const P18_CATALOG = [
+  { group: 'weapons', id: 'trawl', name: '拖网', role: '武器', rule: '沿航迹拖网兜鱼', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
+  { group: 'weapons', id: 'depthcharge', name: '深水炸弹', role: '武器', rule: '船头远投定点爆', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
+  { group: 'weapons', id: 'whaleoil', name: '鲸油喷筒', role: '武器', rule: '喷油减速待火点燃', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
+  { group: 'evolutions', id: '深渊拖网', name: '深渊拖网', role: '进化', rule: '网更宽兜鱼收心', time: '约 0:45–1:30（拖网 Lv2 + 潮汐共鸣 Lv1）' },
+  { group: 'evolutions', id: '连环震爆', name: '连环震爆', role: '进化', rule: '双弹齐投范围更大', time: '约 0:45–1:30（深水炸弹 Lv2 + 破浪龙骨 Lv1）' },
+  { group: 'evolutions', id: '燃海鲸油', name: '燃海鲸油', role: '进化', rule: '喷更远一次两滩', time: '约 0:45–1:30（鲸油喷筒 Lv2 + 渔网 Lv1）' },
+  { group: 'evolutions', id: '猎首重弩', name: '猎首重弩', role: '分支进化', rule: '单发重弩锁头钉住', time: '约 1:00–1:40（船首弩 Lv2 + 破浪龙骨 Lv1 二选一）' },
+  { group: 'evolutions', id: '迎潮猎雷', name: '迎潮猎雷', role: '分支进化', rule: '抛雷近炸湿身拖慢', time: '约 1:00–1:40（水雷 Lv2 + 潮汐共鸣 Lv1 二选一）' },
+  { group: 'evolutions', id: '引潮鲸歌', name: '引潮鲸歌', role: '分支进化', rule: '内吸聚鱼不推不灭', time: '约 1:00–1:40（鲸歌 Lv2 + 群游本能 Lv1 二选一）' },
+  { group: 'items', id: 'tar', name: '焦油罐', role: '道具', rule: '铺焦油遇火成海', time: '0:16 起道具波（每 16 秒一波，首次 30 分钟内可遇）' },
+  { group: 'items', id: 'bell', name: '声饵铃', role: '道具', rule: '抛饵聚鱼结束震湿', time: '0:16 起道具波（每 16 秒一波，首次 30 分钟内可遇）' },
+  { group: 'items', id: 'grapple', name: '拖钩索', role: '道具', rule: '钩船头前方鱼定身', time: '0:16 起道具波（每 16 秒一波，首次 30 分钟内可遇）' },
+  { group: 'items', id: 'moor', name: '定海锚', role: '道具', rule: '停船聚鱼收锚震开', time: '0:16 起道具波（每 16 秒一波，首次 30 分钟内可遇）' },
+  { group: 'enemies', id: 'rammer', name: '裂礁鱼', role: '敌人', rule: '直线冲撞撞礁僵直', time: '1:30 加压阶段起混入鱼群' },
+  { group: 'enemies', id: 'siphon', name: '潮喷贝', role: '敌人', rule: '落点逆流拖慢外推', time: '0:40 起浪阶段起混入鱼群' },
+  { group: 'enemies', id: 'herald', name: '鸣潮鱼', role: '敌人', rule: '为鱼群清状态回血', time: '0:40 起浪阶段起混入鱼群' },
+  { group: 'contracts', id: 'heavyTide', name: '重潮契约', role: '契约', rule: '强敌换遗物卡质', time: '0:55 出现（单局 80% 概率，可拒绝）', condition: '单局 0:55 出现契约卡，接受或拒绝都算已遇' },
+  { group: 'contracts', id: 'calmSea', name: '静海契约', role: '契约', rule: '封炮撑久换遗物', time: '1:10 出现（单局 80% 概率，可拒绝）', condition: '单局 1:10 出现契约卡，接受或拒绝都算已遇' },
+  { group: 'contracts', id: 'sacrifice', name: '献祭契约', role: '契约', rule: '船体换舷炮进化', time: '0:35 出现（单局 80% 概率，可拒绝）', condition: '单局 0:35 出现契约卡（需舷炮未进化），接受或拒绝都算已遇' },
+  { group: 'modes', id: 'boss_rush', name: '海王试炼', role: '模式', rule: '五王连战回血选卡', time: '主菜单一级入口卡片 1 次点击直达', condition: '默认开放；若锁定需通关任意海图 1 次' },
+  { group: 'modes', id: 'daily_tide', name: '每日潮汐', role: '模式', rule: '每日同种子竞速', time: '主菜单一级入口卡片 1 次点击直达', condition: '默认开放；每日 0 点刷新种子' },
+  { group: 'endgame', id: 'abyss', name: '深渊续行', role: '终局', rule: '结算页下潜九十秒', time: '任意局结算页点「深渊续行」进入', condition: '任意局结算页主动下潜（船体上限 -25%）' },
+  { group: 'endgame', id: 'eye', name: '海眼', role: '终局', rule: '海眼再战海域头目', time: '通关深渊续行后解锁', condition: '通关深渊续行后，结算页出现「海眼挑战」' },
+];
