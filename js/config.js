@@ -121,7 +121,7 @@ export const CONFIG = {
 
   // 鲨鱼精英：小鱼人R式三段攻击（水下逼近 → 破水撕咬 → 潜回）
   shark: {
-    cooldown: 19,          // 两次袭击间隔
+    cooldown: 16,          // 两次袭击间隔（P19-11：19→16，无道具臂首要死因；有道具臂靠幽灵帆补偿）
     approachTime: 2.2,     // 水下逼近（可躲避的预警段）
     chargeTime: 0.95,      // 加速突进（警告环收紧）
     breachTime: 0.55,      // 破水撕咬（伤害判定点）
@@ -164,9 +164,9 @@ export const CONFIG = {
     wakeRate: 0.05,      // 尾迹泡沫生成间隔（秒）
     hp: 116,
     dmgTaken: 0.90,      // 基础减伤：所有来源的船体伤害 ×0.90
-    regen: 0.365,         // 基础被动回复（点/秒）
+    regen: 0.26,         // 基础被动回复（点/秒；P19-11：0.365→0.26，削减无道具臂被动续航）
     // 应急浮力（§8.4 依赖差收口）：末段一次免费保命，只给"没有道具兜底"的船
-    lastStand: { from: 135, hp: 0.32, invincible: 0.9 },
+    lastStand: { from: 135, hp: 0.26, invincible: 0.8 }, // P19-11：0.32/0.9→0.26/0.8，收窄末段免费保命
     // 深海腐蚀（§5.3 开场-中场强度）：55s 起船体持续受损并逐步衰减（ramp 为负=前期重、后期轻），
     // 制造"先掉血、要取舍补给"的前期压力，而不是把致死量堆到末段
     attrition: { from: 55, dps: 1.35, ramp: -0.48 },
@@ -799,7 +799,7 @@ export const CONFIG = {
     sailSpeed: 0.24,      // 极速 +24%
     powderTime: 10,        // 超载火药：10 秒
     powderDamage: 0.42,   // 武器伤害 +42%
-    ghostInvincible: 7.0, // 幽灵帆：低血时进入 7 秒虚影窗口（不是免死复活）
+    ghostInvincible: 12.0, // 幽灵帆：低血时进入 12 秒虚影窗口（P19-11：7→12，有道具臂续航补偿）
     ghostThreshold: 0.28, // 幽灵帆触发血量阈值
     vortexRadius: 190,    // 漩涡瓶：临时漩涡半径
     vortexTime: 6.0,      // 漩涡瓶：持续 6 秒

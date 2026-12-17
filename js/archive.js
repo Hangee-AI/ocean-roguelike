@@ -7,6 +7,7 @@ import {
 import {
   FISH_ORDER, BOSS_ORDER, WEAPON_ORDER, PASSIVE_ORDER, EVOLUTIONS, ITEM_ORDER, MAP_ORDER, progressOf,
   RETIRED_WEAPON_ORDER, RETIRED_EVOLUTION_NAMES,
+  RETIRED_PASSIVE_ORDER, RETIRED_ITEM_ORDER,
 } from './codexdata.js';
 import { SHIP_MASTERY, runMasteryXp, masteryLevelForXp } from './mastery.js';
 
@@ -21,9 +22,9 @@ const EVO_NAMES = EVOLUTIONS.map((e) => e.name);
 const ALLOWED = {
   fish: FISH_ORDER,
   bosses: BOSS_ORDER,
-  weapons: [...WEAPON_ORDER, ...PASSIVE_ORDER, ...RETIRED_WEAPON_ORDER],
+  weapons: [...WEAPON_ORDER, ...PASSIVE_ORDER, ...RETIRED_WEAPON_ORDER, ...RETIRED_PASSIVE_ORDER],
   evolutions: [...EVO_NAMES, ...RETIRED_EVOLUTION_NAMES],
-  items: ITEM_ORDER,
+  items: [...ITEM_ORDER, ...RETIRED_ITEM_ORDER],
   maps: MAP_ORDER,
 };
 

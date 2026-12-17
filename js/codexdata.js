@@ -343,7 +343,7 @@ export const ITEM_RULE = {
   repair: `立刻回复 ${Math.round(CONFIG.items.repair * 100)}% 船体 · 解毒/解电`,
   sail: '12 秒顺风加速 · 极速 +24%',
   powder: '10 秒火药增伤 · 炮伤 +42%',
-  ghost: '幽灵帆：血量低于 28% 触发 7 秒虚影 · 清毒/解电',
+  ghost: '幽灵帆：血量低于 28% 触发 12 秒虚影 · 清毒/解电',
   vortex: '漩涡瓶 6 秒：聚鱼',
   horn: '海怪号角：惊散周围鱼 3.2 秒',
   recon: '海鸟侦察：资源高亮 6 秒 · 威胁透视 10 秒',
@@ -486,10 +486,11 @@ export function entryView(group, id, data = {}) {
     cat = meta.biome;
   } else if (group === 'evolutions') {
     const evo = EVOLUTIONS.find((e) => e.name === id);
+    const retired = evo ? null : RETIRED_EVOLUTIONS.find((e) => e.name === id);
     meta = { name: id };
-    stats = evolutionStats(evo);
-    lore = evo ? evo.lore : '';
-    cat = '进化';
+    stats = evo ? evolutionStats(evo) : (retired ? `${retired.from} · 已退役` : '');
+    lore = evo ? evo.lore : (retired ? retired.lore : '');
+    cat = retired ? '已退役' : '进化';
   }
   if (!meta) return null;
   const bucket = group === 'boss' ? 'bosses' : (group === 'weapons' || group === 'passives') ? 'weapons' : group;

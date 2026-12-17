@@ -17,6 +17,8 @@ import { masteryState, shipMasteryDef } from './mastery.js';
 import {
   entryView, progressOf, FISH_ORDER, BOSS_ORDER, MAP_ORDER,
   WEAPON_ORDER, PASSIVE_ORDER, ITEM_ORDER, EVOLUTIONS,
+  RETIRED_WEAPON_ORDER, RETIRED_WEAPONS, RETIRED_PASSIVE_ORDER, RETIRED_PASSIVES,
+  RETIRED_ITEM_ORDER, RETIRED_ITEMS, RETIRED_EVOLUTIONS,
   WEAPON_LORE, PASSIVE_RULE, ITEM_RULE, ITEM_NAMES, ITEM_CAT,
   WEAPON_LORE_SHORT, P18_NEW, P18_CATALOG, p18BadgeActive,
   isP18NewEvolution, isP18NewWeapon,
@@ -5091,23 +5093,56 @@ export class Menu {
             tagColor: isNew ? 'rgba(216,199,164,0.92)' : undefined,
           };
         });
-        // 退役武器不进局也不上图鉴，旧档白名单见 codexdata.RETIRED_WEAPONS。
-      } else if (this.codexTab === 1) rows = PASSIVE_ORDER.map((id) => ({
-        id,
-        name: (CONFIG.weapons[id] || {}).name || id,
-        desc: (PASSIVE_SYNERGY[id] ? `[${PASSIVE_SYNERGY[id]}] ` : '') + PASSIVE_RULE[id],
-        tag: '',
-      }));
-      else if (this.codexTab === 2) rows = ITEM_ORDER.map((id) => {
-        const isNew = p18BadgeActive() && P18_NEW.items.includes(id);
-        return {
+        // P19-11：旧档里确实解锁过的退役武器，放进「旧船坞」并加可见「已退役」徽标；
+        // 新档不展示永远找不到的卡。
+        for (const id of RETIRED_WEAPON_ORDER) {
+          if ((mergedWeapons[id] | 0) <= 0) continue;
+          const old = RETIRED_WEAPONS[id] || {};
+          retiredRows.push({
+            id, name: old.name || id, retired: true,
+            desc: narrow ? (old.from || '已退役') : `${old.from || '已退役'} · ${old.lore || ''}`.trim(),
+            tag: '已退役',
+          });
+        }
+      } else if (this.codexTab === 1) {
+        rows = PASSIVE_ORDER.map((id) => ({
           id,
-          name: ITEM_NAMES[id] || id,
-          desc: ITEM_RULE[id],
-          tag: isNew ? '新' : (ITEM_CAT[id] || ['道具'])[0],
-          tagColor: isNew ? 'rgba(216,199,164,0.92)' : (ITEM_CAT[id] || [])[1],
-        };
-      });
+          name: (CONFIG.weapons[id] || {}).name || id,
+          desc: (PASSIVE_SYNERGY[id] ? `[${PASSIVE_SYNERGY[id]}] ` : '') + PASSIVE_RULE[id],
+          tag: '',
+        }));
+        for (const id of RETIRED_PASSIVE_ORDER) {
+          if ((mergedWeapons[id] | 0) <= 0) continue;
+          const old = RETIRED_PASSIVES[id] || {};
+          retiredRows.push({
+            id, name: old.name || id, retired: true,
+            desc: narrow ? (old.from || '已退役') : `${old.desc || ''} · ${old.from || '已退役'}`.trim(),
+            tag: '已退役',
+          });
+        }
+      }
+      else if (this.codexTab === 2) {
+        rows = ITEM_ORDER.map((id) => {
+          const isNew = p18BadgeActive() && P18_NEW.items.includes(id);
+          return {
+            id,
+            name: ITEM_NAMES[id] || id,
+            desc: ITEM_RULE[id],
+            tag: isNew ? '新' : (ITEM_CAT[id] || ['道具'])[0],
+            tagColor: isNew ? 'rgba(216,199,164,0.92)' : (ITEM_CAT[id] || [])[1],
+          };
+        });
+        const itemSeen = arcData.items || {};
+        for (const id of RETIRED_ITEM_ORDER) {
+          if ((itemSeen[id] | 0) <= 0) continue;
+          const old = RETIRED_ITEMS[id] || {};
+          retiredRows.push({
+            id, name: old.name || id, retired: true,
+            desc: narrow ? (old.from || '已退役') : `${old.from || '已退役'} · ${old.lore || ''}`.trim(),
+            tag: '已退役',
+          });
+        }
+      }
       else {
         const evo = CONFIG.evolution || {};
         rows = CODEX_EVOLVE.map(([wId, pId, name]) => {
@@ -5125,11 +5160,19 @@ export class Menu {
             tagColor: isNew ? 'rgba(216,199,164,0.92)' : undefined,
           };
         });
-        // 退役进化同样不在图鉴展示（它们依赖的旧武器已不进局）。
+        for (const old of RETIRED_EVOLUTIONS) {
+          if ((mergedEvo[old.name] | 0) <= 0) continue;
+          retiredRows.push({
+            id: `retired_evo_${old.name}`, name: old.name, retired: true,
+            desc: narrow ? `${old.from} · 已退役` : `${old.from} · ${old.lore || ''}`.trim(),
+            tag: '已退役',
+          });
+        }
       }
       const tiny = content.h < 260;
       const cols = tiny ? 3 : 2;
-      const colGap = tiny ? 8 : 10, rowGap = tiny ? 4 : 6;
+      const colGap = tiny ? 8 : 10;
+      let rowGap = tiny ? 4 : 6;
       const colW = (content.w - colGap * (cols - 1)) / cols;
       const sections = retiredRows.length
         ? [{ rows }, { title: '档案 · 旧船坞（历史内容）', rows: retiredRows }]
@@ -5137,6 +5180,8 @@ export class Menu {
       const headerH = retiredRows.length ? (tiny ? 15 : 20) : 0;
       // 分组后主列表与旧船坞各自换行，实际行数按分组分别向上取整，避免最后一行被底部截掉。
       const rowsN = sections.reduce((n, sec) => n + Math.ceil(sec.rows.length / cols), 0);
+      // 窄屏旧档带旧船坞时行数变多：优先收紧行距保住 28px 行高，避免退役徽标被底部截掉。
+      if (portrait && retiredRows.length && Math.floor((content.h - headerH - (rowsN - 1) * rowGap) / rowsN) < 28) rowGap = 2;
       const rowH = Math.max(tiny ? 24 : 28, Math.min(portrait ? 60 : (tiny ? 32 : 46), Math.floor((content.h - headerH - (rowsN - 1) * rowGap) / rowsN)));
       let curY = content.y;
       let stop = false;
@@ -5197,7 +5242,8 @@ export class Menu {
           ctx.textBaseline = 'alphabetic';
           ctx.fillStyle = T.ink;
           ctx.font = `bold ${tiny ? 10 : (rowH >= 54 ? 13 : (rowH >= 40 ? 12 : 11))}px ${T.font}`;
-          _snapText(ctx, it.name, tx, y + rowH * (tiny ? 0.58 : 0.38));
+          const nameMaxW = it.tag === '已退役' ? colW - (tx - x) - 46 : undefined;
+          _snapText(ctx, it.name, tx, y + rowH * (tiny ? 0.58 : 0.38), nameMaxW);
           if (!tiny) {
             ctx.fillStyle = T.sub;
             ctx.font = `${rowH >= 54 ? 11 : 10}px ${T.font}`;
@@ -5208,6 +5254,8 @@ export class Menu {
         if (!locked && it.tag) {
           if (it.tag === '新') {
             drawTag(ctx, '新', x + colW - 7, y + (tiny ? rowH * 0.58 - 10 : 5), { size: 8, tone: 'paper', padX: 3, h: 12, align: 'right' });
+          } else if (it.tag === '已退役') {
+            drawTag(ctx, '已退役', x + colW - 7, y + (tiny ? 2 : 5), { size: tiny ? 7 : 8, tone: 'danger', padX: 3, h: tiny ? 10 : 12, align: 'right' });
           } else {
             ctx.textAlign = 'right';
             const hi = it.tag === '进化';
