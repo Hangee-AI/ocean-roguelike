@@ -1,0 +1,283 @@
+{
+  "html": "/workspace/ocean-roguelike/deliver/P19-13/ocean-roguelike-p19-rc1.html",
+  "htmlBytes": 3727562,
+  "runs": [
+    {
+      "run": 1,
+      "wallMenuMs": 1368.4,
+      "perfMenuMs": 1388.3,
+      "clickToPlayableMs": 303.5,
+      "menu": {
+        "scene": "menu",
+        "title": "怒潮孤帆 · P19-rc1 可玩 Demo",
+        "buttons": [
+          "start",
+          "world",
+          "lobby",
+          "codex",
+          "shipyard",
+          "daily",
+          "today",
+          "help",
+          "settings"
+        ],
+        "startBtn": {
+          "x": 216,
+          "y": 432.81600000000003,
+          "w": 364.48,
+          "h": 72
+        },
+        "canvas": [
+          1080,
+          1920
+        ],
+        "nonEmpty": true
+      },
+      "game": {
+        "scene": "game",
+        "running": true,
+        "t": 0.38,
+        "ship": {
+          "x": 704.3,
+          "y": 1118.9,
+          "hp": 116,
+          "maxHp": 116
+        },
+        "level": 1
+      },
+      "timeAdvance": 0.2,
+      "requests": [
+        "file:///workspace/ocean-roguelike/deliver/P19-13/ocean-roguelike-p19-rc1.html"
+      ],
+      "offlineNoNetwork": true,
+      "errors": []
+    },
+    {
+      "run": 2,
+      "wallMenuMs": 1341.6,
+      "perfMenuMs": 1368.3,
+      "clickToPlayableMs": 307.9,
+      "menu": {
+        "scene": "menu",
+        "title": "怒潮孤帆 · P19-rc1 可玩 Demo",
+        "buttons": [
+          "start",
+          "world",
+          "lobby",
+          "codex",
+          "shipyard",
+          "daily",
+          "today",
+          "help",
+          "settings"
+        ],
+        "startBtn": {
+          "x": 216,
+          "y": 432.81600000000003,
+          "w": 364.48,
+          "h": 72
+        },
+        "canvas": [
+          1080,
+          1920
+        ],
+        "nonEmpty": true
+      },
+      "game": {
+        "scene": "game",
+        "running": true,
+        "t": 0.38,
+        "ship": {
+          "x": 704.3,
+          "y": 1118.9,
+          "hp": 116,
+          "maxHp": 116
+        },
+        "level": 1
+      },
+      "timeAdvance": 0.2,
+      "requests": [
+        "file:///workspace/ocean-roguelike/deliver/P19-13/ocean-roguelike-p19-rc1.html"
+      ],
+      "offlineNoNetwork": true,
+      "errors": []
+    },
+    {
+      "run": 3,
+      "wallMenuMs": 1349.8,
+      "perfMenuMs": 1376.3,
+      "clickToPlayableMs": 301.2,
+      "menu": {
+        "scene": "menu",
+        "title": "怒潮孤帆 · P19-rc1 可玩 Demo",
+        "buttons": [
+          "start",
+          "world",
+          "lobby",
+          "codex",
+          "shipyard",
+          "daily",
+          "today",
+          "help",
+          "settings"
+        ],
+        "startBtn": {
+          "x": 216,
+          "y": 432.81600000000003,
+          "w": 364.48,
+          "h": 72
+        },
+        "canvas": [
+          1080,
+          1920
+        ],
+        "nonEmpty": true
+      },
+      "game": {
+        "scene": "game",
+        "running": true,
+        "t": 0.37,
+        "ship": {
+          "x": 704.2,
+          "y": 1118.9,
+          "hp": 116,
+          "maxHp": 116
+        },
+        "level": 1
+      },
+      "timeAdvance": 0.2,
+      "requests": [
+        "file:///workspace/ocean-roguelike/deliver/P19-13/ocean-roguelike-p19-rc1.html"
+      ],
+      "offlineNoNetwork": true,
+      "errors": []
+    },
+    {
+      "run": 4,
+      "wallMenuMs": 1321.4,
+      "perfMenuMs": 1346.6,
+      "clickToPlayableMs": 303.0,
+      "menu": {
+        "scene": "menu",
+        "title": "怒潮孤帆 · P19-rc1 可玩 Demo",
+        "buttons": [
+          "start",
+          "world",
+          "lobby",
+          "codex",
+          "shipyard",
+          "daily",
+          "today",
+          "help",
+          "settings"
+        ],
+        "startBtn": {
+          "x": 216,
+          "y": 432.81600000000003,
+          "w": 364.48,
+          "h": 72
+        },
+        "canvas": [
+          1080,
+          1920
+        ],
+        "nonEmpty": true
+      },
+      "game": {
+        "scene": "game",
+        "running": true,
+        "t": 0.38,
+        "ship": {
+          "x": 704.3,
+          "y": 1118.9,
+          "hp": 116,
+          "maxHp": 116
+        },
+        "level": 1
+      },
+      "timeAdvance": 0.2,
+      "requests": [
+        "file:///workspace/ocean-roguelike/deliver/P19-13/ocean-roguelike-p19-rc1.html"
+      ],
+      "offlineNoNetwork": true,
+      "errors": []
+    },
+    {
+      "run": 5,
+      "wallMenuMs": 1413.4,
+      "perfMenuMs": 1438.7,
+      "clickToPlayableMs": 304.9,
+      "menu": {
+        "scene": "menu",
+        "title": "怒潮孤帆 · P19-rc1 可玩 Demo",
+        "buttons": [
+          "start",
+          "world",
+          "lobby",
+          "codex",
+          "shipyard",
+          "daily",
+          "today",
+          "help",
+          "settings"
+        ],
+        "startBtn": {
+          "x": 216,
+          "y": 432.81600000000003,
+          "w": 364.48,
+          "h": 72
+        },
+        "canvas": [
+          1080,
+          1920
+        ],
+        "nonEmpty": true
+      },
+      "game": {
+        "scene": "game",
+        "running": true,
+        "t": 0.38,
+        "ship": {
+          "x": 704.3,
+          "y": 1118.9,
+          "hp": 116,
+          "maxHp": 116
+        },
+        "level": 1
+      },
+      "timeAdvance": 0.2,
+      "requests": [
+        "file:///workspace/ocean-roguelike/deliver/P19-13/ocean-roguelike-p19-rc1.html"
+      ],
+      "offlineNoNetwork": true,
+      "errors": []
+    }
+  ],
+  "summary": {
+    "menuWallMsMedian": 1349.8,
+    "menuWallMsMin": 1321.4,
+    "menuWallMsMax": 1413.4,
+    "menuPerfMsMedian": 1376.3,
+    "clickToPlayableMsMedian": 303.5,
+    "clickToPlayableMsMin": 301.2,
+    "clickToPlayableMsMax": 307.9,
+    "offlineOkAll": true,
+    "errorsAll": [],
+    "menuTitle": "怒潮孤帆 · P19-rc1 可玩 Demo",
+    "menuButtons": [
+      "start",
+      "world",
+      "lobby",
+      "codex",
+      "shipyard",
+      "daily",
+      "today",
+      "help",
+      "settings"
+    ],
+    "canvas": [
+      1080,
+      1920
+    ]
+  }
+}
