@@ -1,0 +1,1094 @@
+{
+  "ts": "2026-12-18 00:53:21",
+  "sha": "04cf16b",
+  "checks": {
+    "trigger:reef:deterministic": {
+      "ok": true,
+      "detail": {
+        "bio": "reef",
+        "mapBiome": "reef",
+        "id": "coralBloom",
+        "warnState": "warn",
+        "fired": 1,
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 2291.6,
+          "y": 1990.9
+        },
+        "activeState": "active",
+        "activated": 1,
+        "plays": [
+          {
+            "n": "spectacle",
+            "biome": "reef",
+            "phase": "start"
+          },
+          {
+            "n": "spectacle",
+            "biome": "reef",
+            "phase": "peak"
+          }
+        ]
+      }
+    },
+    "sound:reef": {
+      "ok": true,
+      "detail": [
+        {
+          "n": "spectacle",
+          "biome": "reef",
+          "phase": "start"
+        },
+        {
+          "n": "spectacle",
+          "biome": "reef",
+          "phase": "peak"
+        }
+      ]
+    },
+    "mechanic:reef": {
+      "ok": true,
+      "detail": {
+        "fishPush": 188.3,
+        "fishSlow": 1.3,
+        "pickups": 5,
+        "scoreGain": 72,
+        "itemGain": 1,
+        "itemPickups": 1,
+        "ok": true,
+        "stats": {
+          "biome": "reef",
+          "id": "coralBloom",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40.02,
+          "fishPushed": 1,
+          "pickups": 5,
+          "itemPickups": 1,
+          "routeOpened": 0,
+          "iceStrikes": 0,
+          "iceHits": 0,
+          "volleys": 0,
+          "volleyHits": 0,
+          "eruptions": 0,
+          "geyserHits": 0,
+          "raftRides": 0,
+          "soundStart": 1,
+          "soundPeak": 1
+        },
+        "errs": []
+      }
+    },
+    "errors:reef": {
+      "ok": true,
+      "detail": {
+        "page": [],
+        "runtime": []
+      }
+    },
+    "trigger:ice:deterministic": {
+      "ok": true,
+      "detail": {
+        "bio": "ice",
+        "mapBiome": "ice",
+        "id": "iceCalving",
+        "warnState": "warn",
+        "fired": 1,
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 960,
+          "y": 792
+        },
+        "activeState": "active",
+        "activated": 1,
+        "plays": [
+          {
+            "n": "spectacle",
+            "biome": "ice",
+            "phase": "start"
+          },
+          {
+            "n": "spectacle",
+            "biome": "ice",
+            "phase": "peak"
+          }
+        ]
+      }
+    },
+    "sound:ice": {
+      "ok": true,
+      "detail": [
+        {
+          "n": "spectacle",
+          "biome": "ice",
+          "phase": "start"
+        },
+        {
+          "n": "spectacle",
+          "biome": "ice",
+          "phase": "peak"
+        }
+      ]
+    },
+    "mechanic:ice": {
+      "ok": true,
+      "detail": {
+        "routeOpened": 1,
+        "rockSunk": true,
+        "zones": 4,
+        "hpBefore": 116,
+        "hpDrop": 8.12,
+        "iceStrikes": 2,
+        "dodgeHpDrop": 0,
+        "ok": true,
+        "stats": {
+          "biome": "ice",
+          "id": "iceCalving",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40.02,
+          "fishPushed": 0,
+          "pickups": 0,
+          "itemPickups": 0,
+          "routeOpened": 1,
+          "iceStrikes": 5,
+          "iceHits": 1,
+          "volleys": 0,
+          "volleyHits": 0,
+          "eruptions": 0,
+          "geyserHits": 0,
+          "raftRides": 0,
+          "soundStart": 1,
+          "soundPeak": 1
+        },
+        "errs": []
+      }
+    },
+    "errors:ice": {
+      "ok": true,
+      "detail": {
+        "page": [],
+        "runtime": []
+      }
+    },
+    "trigger:graveyard:deterministic": {
+      "ok": true,
+      "detail": {
+        "bio": "graveyard",
+        "mapBiome": "graveyard",
+        "id": "ghostBroadside",
+        "warnState": "warn",
+        "fired": 1,
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 1196.64,
+          "y": 981.24
+        },
+        "activeState": "active",
+        "activated": 1,
+        "plays": [
+          {
+            "n": "spectacle",
+            "biome": "graveyard",
+            "phase": "start"
+          },
+          {
+            "n": "spectacle",
+            "biome": "graveyard",
+            "phase": "peak"
+          }
+        ]
+      }
+    },
+    "sound:graveyard": {
+      "ok": true,
+      "detail": [
+        {
+          "n": "spectacle",
+          "biome": "graveyard",
+          "phase": "start"
+        },
+        {
+          "n": "spectacle",
+          "biome": "graveyard",
+          "phase": "peak"
+        }
+      ]
+    },
+    "mechanic:graveyard": {
+      "ok": true,
+      "detail": {
+        "lanes": 2,
+        "hpDrop": 8.7,
+        "volleyHits": 1,
+        "pickupsSpawned": 2,
+        "scoreGain": 152,
+        "itemGain": 3,
+        "dodgeHpDrop": 0,
+        "ok": true,
+        "stats": {
+          "biome": "graveyard",
+          "id": "ghostBroadside",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40.02,
+          "fishPushed": 0,
+          "pickups": 2,
+          "itemPickups": 1,
+          "routeOpened": 0,
+          "iceStrikes": 0,
+          "iceHits": 0,
+          "volleys": 3,
+          "volleyHits": 0,
+          "eruptions": 0,
+          "geyserHits": 0,
+          "raftRides": 0,
+          "soundStart": 1,
+          "soundPeak": 1
+        },
+        "errs": []
+      }
+    },
+    "errors:graveyard": {
+      "ok": true,
+      "detail": {
+        "page": [],
+        "runtime": []
+      }
+    },
+    "trigger:trench:deterministic": {
+      "ok": true,
+      "detail": {
+        "bio": "trench",
+        "mapBiome": "trench",
+        "id": "abyssGeyser",
+        "warnState": "warn",
+        "fired": 1,
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 1600,
+          "y": 1200
+        },
+        "activeState": "active",
+        "activated": 1,
+        "plays": [
+          {
+            "n": "spectacle",
+            "biome": "trench",
+            "phase": "start"
+          },
+          {
+            "n": "spectacle",
+            "biome": "trench",
+            "phase": "peak"
+          }
+        ]
+      }
+    },
+    "sound:trench": {
+      "ok": true,
+      "detail": [
+        {
+          "n": "spectacle",
+          "biome": "trench",
+          "phase": "start"
+        },
+        {
+          "n": "spectacle",
+          "biome": "trench",
+          "phase": "peak"
+        }
+      ]
+    },
+    "mechanic:trench": {
+      "ok": true,
+      "detail": {
+        "geysers": 4,
+        "hpDrop": 7.54,
+        "geyserHits": 1,
+        "pushDist": 72,
+        "dodgeHpDrop": 0,
+        "ok": true,
+        "stats": {
+          "biome": "trench",
+          "id": "abyssGeyser",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40.02,
+          "fishPushed": 1,
+          "pickups": 0,
+          "itemPickups": 0,
+          "routeOpened": 0,
+          "iceStrikes": 0,
+          "iceHits": 0,
+          "volleys": 0,
+          "volleyHits": 0,
+          "eruptions": 4,
+          "geyserHits": 0,
+          "raftRides": 0,
+          "soundStart": 1,
+          "soundPeak": 1
+        },
+        "errs": []
+      }
+    },
+    "errors:trench": {
+      "ok": true,
+      "detail": {
+        "page": [],
+        "runtime": []
+      }
+    },
+    "trigger:village:deterministic": {
+      "ok": true,
+      "detail": {
+        "bio": "village",
+        "mapBiome": "village",
+        "id": "lanternTide",
+        "warnState": "warn",
+        "fired": 1,
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 1686.53,
+          "y": 964.71
+        },
+        "activeState": "active",
+        "activated": 1,
+        "plays": [
+          {
+            "n": "spectacle",
+            "biome": "village",
+            "phase": "start"
+          },
+          {
+            "n": "spectacle",
+            "biome": "village",
+            "phase": "peak"
+          }
+        ]
+      }
+    },
+    "sound:village": {
+      "ok": true,
+      "detail": [
+        {
+          "n": "spectacle",
+          "biome": "village",
+          "phase": "start"
+        },
+        {
+          "n": "spectacle",
+          "biome": "village",
+          "phase": "peak"
+        }
+      ]
+    },
+    "mechanic:village": {
+      "ok": true,
+      "detail": {
+        "rafts": 3,
+        "pickups": 5,
+        "scoreGain": 126,
+        "itemGain": 1,
+        "raftRides": 1,
+        "velKick": 127.3,
+        "ok": true,
+        "stats": {
+          "biome": "village",
+          "id": "lanternTide",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40.02,
+          "fishPushed": 0,
+          "pickups": 5,
+          "itemPickups": 1,
+          "routeOpened": 0,
+          "iceStrikes": 0,
+          "iceHits": 0,
+          "volleys": 0,
+          "volleyHits": 0,
+          "eruptions": 0,
+          "geyserHits": 0,
+          "raftRides": 1,
+          "soundStart": 1,
+          "soundPeak": 1
+        },
+        "errs": []
+      }
+    },
+    "errors:village": {
+      "ok": true,
+      "detail": {
+        "page": [],
+        "runtime": []
+      }
+    },
+    "rerun:reef": {
+      "ok": true,
+      "detail": {
+        "id": "coralBloom",
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 2291.6,
+          "y": 1990.9
+        },
+        "t": 40.02
+      }
+    },
+    "rerun:reef:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "rerun:trench": {
+      "ok": true,
+      "detail": {
+        "id": "abyssGeyser",
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 1600,
+          "y": 1200
+        },
+        "t": 40.02
+      }
+    },
+    "rerun:trench:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "lowTier:reef": {
+      "ok": true,
+      "detail": {
+        "state": "active",
+        "low": true,
+        "tier": "low",
+        "stats": {
+          "biome": "reef",
+          "id": "coralBloom",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40.02,
+          "fishPushed": 2,
+          "pickups": 0,
+          "itemPickups": 0,
+          "routeOpened": 0,
+          "iceStrikes": 0,
+          "iceHits": 0,
+          "volleys": 0,
+          "volleyHits": 0,
+          "eruptions": 0,
+          "geyserHits": 0,
+          "raftRides": 0,
+          "soundStart": 1,
+          "soundPeak": 1
+        }
+      }
+    },
+    "lowTier:reef:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "lowTier:ice": {
+      "ok": true,
+      "detail": {
+        "state": "active",
+        "low": true,
+        "tier": "low",
+        "stats": {
+          "biome": "ice",
+          "id": "iceCalving",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40,
+          "fishPushed": 0,
+          "pickups": 0,
+          "itemPickups": 0,
+          "routeOpened": 1,
+          "iceStrikes": 0,
+          "iceHits": 0,
+          "volleys": 0,
+          "volleyHits": 0,
+          "eruptions": 0,
+          "geyserHits": 0,
+          "raftRides": 0,
+          "soundStart": 1,
+          "soundPeak": 1
+        }
+      }
+    },
+    "lowTier:ice:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "lowTier:graveyard": {
+      "ok": true,
+      "detail": {
+        "state": "active",
+        "low": true,
+        "tier": "low",
+        "stats": {
+          "biome": "graveyard",
+          "id": "ghostBroadside",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40,
+          "fishPushed": 0,
+          "pickups": 0,
+          "itemPickups": 0,
+          "routeOpened": 0,
+          "iceStrikes": 0,
+          "iceHits": 0,
+          "volleys": 0,
+          "volleyHits": 0,
+          "eruptions": 0,
+          "geyserHits": 0,
+          "raftRides": 0,
+          "soundStart": 1,
+          "soundPeak": 1
+        }
+      }
+    },
+    "lowTier:graveyard:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "lowTier:trench": {
+      "ok": true,
+      "detail": {
+        "state": "active",
+        "low": true,
+        "tier": "low",
+        "stats": {
+          "biome": "trench",
+          "id": "abyssGeyser",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40,
+          "fishPushed": 0,
+          "pickups": 0,
+          "itemPickups": 0,
+          "routeOpened": 0,
+          "iceStrikes": 0,
+          "iceHits": 0,
+          "volleys": 0,
+          "volleyHits": 0,
+          "eruptions": 0,
+          "geyserHits": 0,
+          "raftRides": 0,
+          "soundStart": 1,
+          "soundPeak": 1
+        }
+      }
+    },
+    "lowTier:trench:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "lowTier:village": {
+      "ok": true,
+      "detail": {
+        "state": "active",
+        "low": true,
+        "tier": "low",
+        "stats": {
+          "biome": "village",
+          "id": "lanternTide",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40.02,
+          "fishPushed": 0,
+          "pickups": 0,
+          "itemPickups": 0,
+          "routeOpened": 0,
+          "iceStrikes": 0,
+          "iceHits": 0,
+          "volleys": 0,
+          "volleyHits": 0,
+          "eruptions": 0,
+          "geyserHits": 0,
+          "raftRides": 0,
+          "soundStart": 1,
+          "soundPeak": 1
+        }
+      }
+    },
+    "lowTier:village:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "layers:under-boss-ship-hud-input": {
+      "ok": true,
+      "detail": {
+        "under": 287306,
+        "over": 291368,
+        "bossWarn": 292236,
+        "ship": 296996,
+        "screen": 297884,
+        "hud": 298577,
+        "input": 298964
+      }
+    }
+  },
+  "mechanics": {
+    "reef": {
+      "trigger": {
+        "bio": "reef",
+        "mapBiome": "reef",
+        "id": "coralBloom",
+        "warnState": "warn",
+        "fired": 1,
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 2291.6,
+          "y": 1990.9
+        },
+        "activeState": "active",
+        "activated": 1,
+        "plays": [
+          {
+            "n": "spectacle",
+            "biome": "reef",
+            "phase": "start"
+          },
+          {
+            "n": "spectacle",
+            "biome": "reef",
+            "phase": "peak"
+          }
+        ]
+      },
+      "mech": {
+        "fishPush": 188.3,
+        "fishSlow": 1.3,
+        "pickups": 5,
+        "scoreGain": 72,
+        "itemGain": 1,
+        "itemPickups": 1,
+        "ok": true,
+        "stats": {
+          "biome": "reef",
+          "id": "coralBloom",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40.02,
+          "fishPushed": 1,
+          "pickups": 5,
+          "itemPickups": 1,
+          "routeOpened": 0,
+          "iceStrikes": 0,
+          "iceHits": 0,
+          "volleys": 0,
+          "volleyHits": 0,
+          "eruptions": 0,
+          "geyserHits": 0,
+          "raftRides": 0,
+          "soundStart": 1,
+          "soundPeak": 1
+        },
+        "errs": []
+      }
+    },
+    "ice": {
+      "trigger": {
+        "bio": "ice",
+        "mapBiome": "ice",
+        "id": "iceCalving",
+        "warnState": "warn",
+        "fired": 1,
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 960,
+          "y": 792
+        },
+        "activeState": "active",
+        "activated": 1,
+        "plays": [
+          {
+            "n": "spectacle",
+            "biome": "ice",
+            "phase": "start"
+          },
+          {
+            "n": "spectacle",
+            "biome": "ice",
+            "phase": "peak"
+          }
+        ]
+      },
+      "mech": {
+        "routeOpened": 1,
+        "rockSunk": true,
+        "zones": 4,
+        "hpBefore": 116,
+        "hpDrop": 8.12,
+        "iceStrikes": 2,
+        "dodgeHpDrop": 0,
+        "ok": true,
+        "stats": {
+          "biome": "ice",
+          "id": "iceCalving",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40.02,
+          "fishPushed": 0,
+          "pickups": 0,
+          "itemPickups": 0,
+          "routeOpened": 1,
+          "iceStrikes": 5,
+          "iceHits": 1,
+          "volleys": 0,
+          "volleyHits": 0,
+          "eruptions": 0,
+          "geyserHits": 0,
+          "raftRides": 0,
+          "soundStart": 1,
+          "soundPeak": 1
+        },
+        "errs": []
+      }
+    },
+    "graveyard": {
+      "trigger": {
+        "bio": "graveyard",
+        "mapBiome": "graveyard",
+        "id": "ghostBroadside",
+        "warnState": "warn",
+        "fired": 1,
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 1196.64,
+          "y": 981.24
+        },
+        "activeState": "active",
+        "activated": 1,
+        "plays": [
+          {
+            "n": "spectacle",
+            "biome": "graveyard",
+            "phase": "start"
+          },
+          {
+            "n": "spectacle",
+            "biome": "graveyard",
+            "phase": "peak"
+          }
+        ]
+      },
+      "mech": {
+        "lanes": 2,
+        "hpDrop": 8.7,
+        "volleyHits": 1,
+        "pickupsSpawned": 2,
+        "scoreGain": 152,
+        "itemGain": 3,
+        "dodgeHpDrop": 0,
+        "ok": true,
+        "stats": {
+          "biome": "graveyard",
+          "id": "ghostBroadside",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40.02,
+          "fishPushed": 0,
+          "pickups": 2,
+          "itemPickups": 1,
+          "routeOpened": 0,
+          "iceStrikes": 0,
+          "iceHits": 0,
+          "volleys": 3,
+          "volleyHits": 0,
+          "eruptions": 0,
+          "geyserHits": 0,
+          "raftRides": 0,
+          "soundStart": 1,
+          "soundPeak": 1
+        },
+        "errs": []
+      }
+    },
+    "trench": {
+      "trigger": {
+        "bio": "trench",
+        "mapBiome": "trench",
+        "id": "abyssGeyser",
+        "warnState": "warn",
+        "fired": 1,
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 1600,
+          "y": 1200
+        },
+        "activeState": "active",
+        "activated": 1,
+        "plays": [
+          {
+            "n": "spectacle",
+            "biome": "trench",
+            "phase": "start"
+          },
+          {
+            "n": "spectacle",
+            "biome": "trench",
+            "phase": "peak"
+          }
+        ]
+      },
+      "mech": {
+        "geysers": 4,
+        "hpDrop": 7.54,
+        "geyserHits": 1,
+        "pushDist": 72,
+        "dodgeHpDrop": 0,
+        "ok": true,
+        "stats": {
+          "biome": "trench",
+          "id": "abyssGeyser",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40.02,
+          "fishPushed": 1,
+          "pickups": 0,
+          "itemPickups": 0,
+          "routeOpened": 0,
+          "iceStrikes": 0,
+          "iceHits": 0,
+          "volleys": 0,
+          "volleyHits": 0,
+          "eruptions": 4,
+          "geyserHits": 0,
+          "raftRides": 0,
+          "soundStart": 1,
+          "soundPeak": 1
+        },
+        "errs": []
+      }
+    },
+    "village": {
+      "trigger": {
+        "bio": "village",
+        "mapBiome": "village",
+        "id": "lanternTide",
+        "warnState": "warn",
+        "fired": 1,
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 1686.53,
+          "y": 964.71
+        },
+        "activeState": "active",
+        "activated": 1,
+        "plays": [
+          {
+            "n": "spectacle",
+            "biome": "village",
+            "phase": "start"
+          },
+          {
+            "n": "spectacle",
+            "biome": "village",
+            "phase": "peak"
+          }
+        ]
+      },
+      "mech": {
+        "rafts": 3,
+        "pickups": 5,
+        "scoreGain": 126,
+        "itemGain": 1,
+        "raftRides": 1,
+        "velKick": 127.3,
+        "ok": true,
+        "stats": {
+          "biome": "village",
+          "id": "lanternTide",
+          "fired": 1,
+          "activated": 1,
+          "firedAt": 40.02,
+          "fishPushed": 0,
+          "pickups": 5,
+          "itemPickups": 1,
+          "routeOpened": 0,
+          "iceStrikes": 0,
+          "iceHits": 0,
+          "volleys": 0,
+          "volleyHits": 0,
+          "eruptions": 0,
+          "geyserHits": 0,
+          "raftRides": 1,
+          "soundStart": 1,
+          "soundPeak": 1
+        },
+        "errs": []
+      }
+    }
+  },
+  "determinism": {
+    "reef": {
+      "first": {
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 2291.6,
+          "y": 1990.9
+        }
+      },
+      "rerun": {
+        "id": "coralBloom",
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 2291.6,
+          "y": 1990.9
+        },
+        "t": 40.02
+      },
+      "same": true
+    },
+    "trench": {
+      "first": {
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 1600,
+          "y": 1200
+        }
+      },
+      "rerun": {
+        "id": "abyssGeyser",
+        "firedAt": 40.02,
+        "anchor": {
+          "x": 1600,
+          "y": 1200
+        },
+        "t": 40.02
+      },
+      "same": true
+    }
+  },
+  "lowTier": {
+    "reef": {
+      "state": "active",
+      "low": true,
+      "tier": "low",
+      "stats": {
+        "biome": "reef",
+        "id": "coralBloom",
+        "fired": 1,
+        "activated": 1,
+        "firedAt": 40.02,
+        "fishPushed": 2,
+        "pickups": 0,
+        "itemPickups": 0,
+        "routeOpened": 0,
+        "iceStrikes": 0,
+        "iceHits": 0,
+        "volleys": 0,
+        "volleyHits": 0,
+        "eruptions": 0,
+        "geyserHits": 0,
+        "raftRides": 0,
+        "soundStart": 1,
+        "soundPeak": 1
+      }
+    },
+    "ice": {
+      "state": "active",
+      "low": true,
+      "tier": "low",
+      "stats": {
+        "biome": "ice",
+        "id": "iceCalving",
+        "fired": 1,
+        "activated": 1,
+        "firedAt": 40,
+        "fishPushed": 0,
+        "pickups": 0,
+        "itemPickups": 0,
+        "routeOpened": 1,
+        "iceStrikes": 0,
+        "iceHits": 0,
+        "volleys": 0,
+        "volleyHits": 0,
+        "eruptions": 0,
+        "geyserHits": 0,
+        "raftRides": 0,
+        "soundStart": 1,
+        "soundPeak": 1
+      }
+    },
+    "graveyard": {
+      "state": "active",
+      "low": true,
+      "tier": "low",
+      "stats": {
+        "biome": "graveyard",
+        "id": "ghostBroadside",
+        "fired": 1,
+        "activated": 1,
+        "firedAt": 40,
+        "fishPushed": 0,
+        "pickups": 0,
+        "itemPickups": 0,
+        "routeOpened": 0,
+        "iceStrikes": 0,
+        "iceHits": 0,
+        "volleys": 0,
+        "volleyHits": 0,
+        "eruptions": 0,
+        "geyserHits": 0,
+        "raftRides": 0,
+        "soundStart": 1,
+        "soundPeak": 1
+      }
+    },
+    "trench": {
+      "state": "active",
+      "low": true,
+      "tier": "low",
+      "stats": {
+        "biome": "trench",
+        "id": "abyssGeyser",
+        "fired": 1,
+        "activated": 1,
+        "firedAt": 40,
+        "fishPushed": 0,
+        "pickups": 0,
+        "itemPickups": 0,
+        "routeOpened": 0,
+        "iceStrikes": 0,
+        "iceHits": 0,
+        "volleys": 0,
+        "volleyHits": 0,
+        "eruptions": 0,
+        "geyserHits": 0,
+        "raftRides": 0,
+        "soundStart": 1,
+        "soundPeak": 1
+      }
+    },
+    "village": {
+      "state": "active",
+      "low": true,
+      "tier": "low",
+      "stats": {
+        "biome": "village",
+        "id": "lanternTide",
+        "fired": 1,
+        "activated": 1,
+        "firedAt": 40.02,
+        "fishPushed": 0,
+        "pickups": 0,
+        "itemPickups": 0,
+        "routeOpened": 0,
+        "iceStrikes": 0,
+        "iceHits": 0,
+        "volleys": 0,
+        "volleyHits": 0,
+        "eruptions": 0,
+        "geyserHits": 0,
+        "raftRides": 0,
+        "soundStart": 1,
+        "soundPeak": 1
+      }
+    }
+  },
+  "failures": [],
+  "pass": 35,
+  "fail": 0
+}
