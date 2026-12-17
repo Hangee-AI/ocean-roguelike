@@ -113,4 +113,9 @@ P19-13 完成：
 
 - 复现命令见 `docs/handoff/P19-13/SHOTLIST.md` §4。
 - 分支：`deliver/P19-13`（基于 `p19-rc1` 09c3b8a；仅新增 `deliver/P19-13/**`、`docs/handoff/P19-13/**`、`docs/handoff/REPORT_P19-13.md`）。
-- 远程验证命令：`git ls-remote origin refs/heads/deliver/P19-13`（输出见交付回复与 `docs/handoff/P19-13/evidence/ls-remote.txt`）。
+- 远程验证命令：`git ls-remote origin refs/heads/deliver/P19-13`
+  - 推送交付物提交后实测输出（原始记录 `docs/handoff/P19-13/evidence/ls-remote.txt`）：
+    ```
+    39f223dd313a844a08daa9a4d2df78faeba684b0	refs/heads/deliver/P19-13
+    ```
+  - 说明：`39f223d` 为交付物（视频/Demo/镜头表/工具/本报告）提交；随后仅追加 `ls-remote` 证据文件与本段记录的文档提交，远端 `deliver/P19-13` HEAD 会再前进一个文档提交，可用同一命令复核。
