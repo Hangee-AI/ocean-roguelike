@@ -2,6 +2,7 @@
 // 原则：不暂停、不弹窗、不打断操作。事件先在海面出现可读标记，玩家用"靠近/停留"做取舍。
 // 所有数值在 js/content.js（本轮新开），不碰 config.js 的定稿平衡。
 import { RUN_EVENTS, BIOME_EVENTS, runEventVariant } from './content.js';
+import { AnomalyRuntime } from './anomalies.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -32,6 +33,8 @@ export class RunEvents {
     this.biome = map.biome || 'reef';
     this.bio = BIOME_EVENTS[this.biome] || null;
     this._plan = this._makePlan();
+    // P19-06 潮汐异象：每局随机 1 种，和事件/契约/难度/模式并行
+    this.anomaly = null;
   }
 
   // 每局 3 个事件：本图专属 1 条 + 通用事件抽 2 条，顺序/落点都吃种子。
@@ -177,6 +180,12 @@ export class RunEvents {
 
   update(dt, game) {
     this.t += dt;
+    // 异象先跑：它改的是全图规则层，不依赖本图事件是否已生成
+    // 联机 PvP 由主机权威同步，本地不叠加异象规则，避免双方世界状态不一致
+    if (!this.anomaly && game && !game.online && game.players && game.mapGen) {
+      this.anomaly = new AnomalyRuntime(this.map, game);
+    }
+    if (this.anomaly && !(game && game.online)) this.anomaly.update(dt, game);
     // 到点浮出：每局 3 个，不重叠在开局
     while (this._spawned < this._plan.length && this.t >= this._plan[this._spawned].time) {
       this._spawn(this._plan[this._spawned], game);
@@ -977,6 +986,7 @@ export class RunEvents {
 
   // ── 绘制（世界坐标；game.render 已应用相机缩放）──
   render(ctx, cam, time = 0) {
+    if (this.anomaly) this.anomaly.render(ctx, cam, time, 'under');
     for (const ev of this.list) {
       const px = ev.x - cam.x, py = ev.y - cam.y;
       if (px < -180 || px > cam.viewW + 180 || py < -180 || py > cam.viewH + 180) continue;
@@ -1044,6 +1054,7 @@ export class RunEvents {
 
   // 地貌之后补画一层：专属事件/选项圈事件的交互圈与名称不被珊瑚/浮冰/残骸盖住
   renderOver(ctx, cam, time = 0) {
+    if (this.anomaly) this.anomaly.render(ctx, cam, time, 'over');
     for (const ev of this.list) {
       if (!ev.bio && !ev.choice) continue;
       const px = ev.x - cam.x, py = ev.y - cam.y;

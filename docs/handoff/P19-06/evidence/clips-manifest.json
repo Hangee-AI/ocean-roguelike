@@ -1,0 +1,79 @@
+{
+  "sha": "2b72129",
+  "fps": 15,
+  "viewport": "960x540",
+  "clips": {
+    "reverseTide": {
+      "file": "P19-06_2b72129_reverseTide_960x540_7s.mp4",
+      "duration": 7,
+      "fps": 15,
+      "seed": "scan10",
+      "setup": {
+        "id": "reverseTide",
+        "t": 0.72,
+        "goldChests": 0
+      },
+      "errors": []
+    },
+    "thunderstorm": {
+      "file": "P19-06_2b72129_thunderstorm_960x540_8s.mp4",
+      "duration": 8,
+      "fps": 15,
+      "seed": "scan2",
+      "setup": {
+        "id": "thunderstorm",
+        "t": 0.55,
+        "goldChests": 0
+      },
+      "errors": []
+    },
+    "bloodMoon": {
+      "file": "P19-06_2b72129_bloodMoon_960x540_8s.mp4",
+      "duration": 8,
+      "fps": 15,
+      "seed": "scan4",
+      "setup": {
+        "id": "bloodMoon",
+        "t": 0.88,
+        "goldChests": 0
+      },
+      "errors": []
+    },
+    "fishRun": {
+      "file": "P19-06_2b72129_fishRun_960x540_8s.mp4",
+      "duration": 8,
+      "fps": 15,
+      "seed": "scan5",
+      "setup": {
+        "id": "fishRun",
+        "t": 0.92,
+        "goldChests": 0
+      },
+      "errors": []
+    },
+    "driftFog": {
+      "file": "P19-06_2b72129_driftFog_960x540_7s.mp4",
+      "duration": 7,
+      "fps": 15,
+      "seed": "scan0",
+      "setup": {
+        "id": "driftFog",
+        "t": 0.72,
+        "goldChests": 0
+      },
+      "errors": []
+    },
+    "goldTide": {
+      "file": "P19-06_2b72129_goldTide_960x540_8s.mp4",
+      "duration": 8,
+      "fps": 15,
+      "seed": "scan1",
+      "setup": {
+        "id": "goldTide",
+        "t": 0.95,
+        "goldChests": 1
+      },
+      "errors": []
+    }
+  }
+}
