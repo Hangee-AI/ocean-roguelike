@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 发布包裁剪门禁（对应《部署手册》§9）：按 project.config.json 的 packOptions.ignore 实算。
-// 校验 server/、tools/、js.bak/、开发页、文档等不会进入小游戏包，并输出体积。
+// 校验 server/、tools/、js.bak/、开发页、文档、根点文件等不会进入小游戏包，并输出体积。
 // 用法：
 //   npm run pack:check
 //   node package-check.mjs --max-mb 3.2
@@ -16,31 +16,44 @@ const maxMbArg = (() => {
 })();
 const maxMb = Number.isFinite(maxMbArg) && maxMbArg > 0 ? maxMbArg : 4;
 
+let failCount = 0;
 function fail(msg) {
-  console.log(`[FAIL] ${msg}`);
+  failCount++;
+  if (failCount <= 30) console.log(`[FAIL] ${msg}`);
+  if (failCount === 31) console.log('[FAIL] ... 其余失败项已省略');
   process.exitCode = 1;
 }
 
 const config = JSON.parse(readFileSync(join(ROOT, 'project.config.json'), 'utf8'));
 const rules = ((config.packOptions && config.packOptions.ignore) || []).map((r) => ({
   type: r.type,
-  value: String(r.value || '').replace(/\\/g, '/'),
+  // regexp 保留原始转义；其余路径规则统一为正斜杠
+  value: r.type === 'regexp' ? String(r.value || '') : String(r.value || '').replace(/\\/g, '/'),
 }));
+for (const r of rules) {
+  if (r.type === 'regexp') {
+    try { r.re = new RegExp(r.value); } catch (e) { fail(`ignore regexp 无法编译：${r.value}（${e.message}）`); }
+  }
+}
 
 function ignored(rel, isDir) {
   for (const r of rules) {
     if (r.type === 'folder' && (rel === r.value || rel.startsWith(`${r.value}/`))) return true;
     if (r.type === 'file' && !isDir && rel === r.value) return true;
     if (r.type === 'suffix' && !isDir && rel.endsWith(r.value)) return true;
+    if (r.type === 'prefix' && rel.startsWith(r.value)) return true;
+    if (r.type === 'regexp' && r.re && r.re.test(rel)) return true;
   }
   return false;
 }
 
 // 必须排除项：缺一条就说明配置被改坏了
 const required = [
-  ['folder', '.git'], ['file', '.git'], ['file', '.gitignore'], ['folder', '.venv'],
+  ['folder', '.git'], ['file', '.git'], ['regexp', '^\\..*'], ['file', '.gitignore'],
+  ['folder', '.venv'], ['folder', 'node_modules'],
   ['folder', 'server'], ['folder', 'tools'], ['folder', 'docs'], ['folder', '_sim'],
   ['folder', 'ma'], ['folder', 'js.bak-20261202'], ['folder', '.shots'], ['folder', 'log'],
+  ['folder', 'logs'], ['folder', 'test-results'], ['folder', 'playwright-report'],
   ['file', 'preview.html'], ['file', '_sim_harness.html'], ['file', 'blockers.json'],
   ['suffix', '.md'],
 ];
@@ -50,10 +63,30 @@ for (const [type, value] of required) {
   }
 }
 
+// 忽略规则回归：根点文件/依赖/开发目录必须排除，运行时文件必须保留
+const regression = [
+  ['.gitignore', false, true], ['.env', false, true], ['.DS_Store', false, true],
+  ['.vscode', true, true], ['.idea', true, true], ['.venv', true, true],
+  ['node_modules', true, true], ['server', true, true], ['tools', true, true],
+  ['docs', true, true], ['_sim', true, true], ['_sim_harness.html', false, true],
+  ['preview.html', false, true], ['blockers.json', false, true], ['README.md', false, true],
+  ['logs', true, true], ['test-results', true, true], ['playwright-report', true, true],
+  ['js/game.js', false, false], ['game.js', false, false], ['game.json', false, false],
+  ['project.config.json', false, false], ['package.json', false, false],
+  ['assets/sprites/ship.png', false, false],
+];
+let regressionFailed = 0;
+for (const [rel, isDir, expectIgnored] of regression) {
+  if (ignored(rel, isDir) !== expectIgnored) {
+    regressionFailed++;
+    fail(`ignore 回归：${rel}${isDir ? '/' : ''} 应${expectIgnored ? '被忽略' : '保留'}，实际${expectIgnored ? '未忽略' : '被忽略'}`);
+  }
+}
+if (!regressionFailed) console.log(`忽略规则回归：${regression.length}/${regression.length} 通过（根点文件/依赖/开发目录排除，运行时文件保留）`);
+
 const files = [];
 function walk(dir) {
   for (const name of readdirSync(dir)) {
-    if (name === '.git' || name === 'node_modules') continue;
     const abs = join(dir, name);
     const rel = abs.slice(ROOT.length + 1).split(sep).join('/');
     const st = statSync(abs);
@@ -67,8 +100,8 @@ function walk(dir) {
 }
 walk(ROOT);
 
-// 双保险：即使 ignore 写错，也绝不能把敏感/开发文件算进包
-const forbidden = /^(server|tools|docs|_sim|ma|js\.bak-20261202|\.shots|log)\/|^(net-dev\.html|preview\.html|_sim_harness\.html|menu-concepts\.html|js\/net\/dev-page\.js)$/;
+// 双保险：即使 ignore 写错，也绝不能把敏感/开发文件/根点文件算进包
+const forbidden = /^(server|tools|docs|_sim|ma|js\.bak-20261202|\.shots|log|logs|node_modules|test-results|playwright-report)\/|^(net-dev\.html|preview\.html|_sim_harness\.html|menu-concepts\.html|blockers\.json|js\/net\/dev-page\.js)$|(?:^|\/)\.[^/]+/;
 for (const f of files) {
   if (forbidden.test(f.rel)) fail(`发布包混入禁止文件：${f.rel}`);
 }
@@ -108,5 +141,5 @@ if (total > maxMb * 1024 * 1024) {
 if (process.exitCode) {
   console.error('PACK CHECK: FAIL');
 } else {
-  console.log('PACK CHECK: PASS（docs/、.shots/、_sim/、tools/、server/、js.bak/、开发页与中间件均已排除）');
+  console.log('PACK CHECK: PASS（根点文件、docs/、.shots/、_sim/、tools/、server/、js.bak/、开发页与中间件均已排除）');
 }
