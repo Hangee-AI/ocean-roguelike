@@ -1,0 +1,257 @@
+{
+  "views": [
+    {
+      "view": "320x568",
+      "checks": [
+        {
+          "name": "内容矩阵 15 武器/11 被动/15 道具/13 可用进化",
+          "pass": true,
+          "detail": "{'weapons': 15, 'passives': 11, 'items': 15, 'evos': 13, 'retiredEvos': 9, 'retiredPassives': 1, 'retiredItems': 1, 'hasDraught': False, 'activeHasSonar': False, 'activeHasDraught': False, 'retiredEvoNames': ['鲸骨巨叉', '风暴鸥群', '天怒雷暴', '深渊锚链', '深渊诱灯', '破城冲角', '鲸骨巨弩', '鲸群', '深渊鲸歌']}"
+        },
+        {
+          "name": "5 条低选取进化 + 1 被动 + 1 道具已退役归档",
+          "pass": true,
+          "detail": "retiredEvos=9 (含旧档 4)"
+        },
+        {
+          "name": "退役内容不再进配置/活跃卡池",
+          "pass": true,
+          "detail": "{'hasDraught': False, 'activeHasSonar': False, 'activeHasDraught': False}"
+        },
+        {
+          "name": "同屏只保留一个模态层（逐入口 + 跨入口切换）",
+          "pass": true,
+          "detail": "{\"steps\": [{\"id\": \"help\", \"tapped\": true, \"active\": [\"showHelp\"], \"afterClose\": []}, {\"id\": \"settings\", \"tapped\": true, \"active\": [\"showSettings\"], \"afterClose\": []}, {\"id\": \"codex\", \"tapped\": true, \"active\": [\"showCodex\"], \"afterClose\": []}, {\"id\": \"shipyard\", \"tapped\": true, \"active\": [\"showShipyard\"], \"afterClose\": []}, {\"id\": \"daily\", \"tapped\": true, \"active\": [\"showDaily\"], \"afterClose\": []}, {\"id\": \"today\", \"ta"
+        },
+        {
+          "name": "图鉴 10 页签均可渲染无异常",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "新手提示最多 3 条（开局时间轴只弹 control/target 各一次）",
+          "pass": true,
+          "detail": "{'firstRunSeen': ['control', 'target'], 'tipsLen': 0}"
+        },
+        {
+          "name": "新手引导只认 control/target/levelup（dash/event/intro 不再出现）",
+          "pass": true,
+          "detail": "[{'k': 'control', 'hit': False}, {'k': 'target', 'hit': False}, {'k': 'levelup', 'hit': True}, {'k': 'dash', 'hit': False}, {'k': 'event', 'hit': False}, {'k': 'intro', 'hit': False}]"
+        },
+        {
+          "name": "第二次开局不重复弹新手提示",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "海鸟侦察使用后同时触发资源高亮与威胁透视",
+          "pass": true,
+          "detail": "{'recon': 6, 'sonar': 10, 'itemKinds': ['repair', 'sail', 'vortex', 'ghost', 'repair', 'light', 'recon']}"
+        },
+        {
+          "name": "道具节点不再生成 sonar",
+          "pass": true,
+          "detail": "{'recon', 'light', 'ghost', 'sail', 'vortex', 'repair'}"
+        },
+        {
+          "name": "主菜单「起锚出海」按钮存在且在屏内",
+          "pass": true,
+          "detail": "{'has': True, 'x': 160, 'y': 283.82399999999996, 'label': '起锚出海', 'inView': True}"
+        },
+        {
+          "name": "1 次点击进入可控局（≤3 次，无二次确认/弹窗卡住）",
+          "pass": true,
+          "detail": "{'scene': 'game', 'players': 1, 'input': True, 'modalOpen': 0, 'levelup': False}"
+        },
+        {
+          "name": "真实点击开局无 console/page 错误",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "本视口全程无 console/page/HTTP 错误",
+          "pass": true,
+          "detail": "[]"
+        }
+      ]
+    },
+    {
+      "view": "390x844",
+      "checks": [
+        {
+          "name": "内容矩阵 15 武器/11 被动/15 道具/13 可用进化",
+          "pass": true,
+          "detail": "{'weapons': 15, 'passives': 11, 'items': 15, 'evos': 13, 'retiredEvos': 9, 'retiredPassives': 1, 'retiredItems': 1, 'hasDraught': False, 'activeHasSonar': False, 'activeHasDraught': False, 'retiredEvoNames': ['鲸骨巨叉', '风暴鸥群', '天怒雷暴', '深渊锚链', '深渊诱灯', '破城冲角', '鲸骨巨弩', '鲸群', '深渊鲸歌']}"
+        },
+        {
+          "name": "5 条低选取进化 + 1 被动 + 1 道具已退役归档",
+          "pass": true,
+          "detail": "retiredEvos=9 (含旧档 4)"
+        },
+        {
+          "name": "退役内容不再进配置/活跃卡池",
+          "pass": true,
+          "detail": "{'hasDraught': False, 'activeHasSonar': False, 'activeHasDraught': False}"
+        },
+        {
+          "name": "同屏只保留一个模态层（逐入口 + 跨入口切换）",
+          "pass": true,
+          "detail": "{\"steps\": [{\"id\": \"help\", \"tapped\": true, \"active\": [\"showHelp\"], \"afterClose\": []}, {\"id\": \"settings\", \"tapped\": true, \"active\": [\"showSettings\"], \"afterClose\": []}, {\"id\": \"codex\", \"tapped\": true, \"active\": [\"showCodex\"], \"afterClose\": []}, {\"id\": \"shipyard\", \"tapped\": true, \"active\": [\"showShipyard\"], \"afterClose\": []}, {\"id\": \"daily\", \"tapped\": true, \"active\": [\"showDaily\"], \"afterClose\": []}, {\"id\": \"today\", \"ta"
+        },
+        {
+          "name": "图鉴 10 页签均可渲染无异常",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "新手提示最多 3 条（开局时间轴只弹 control/target 各一次）",
+          "pass": true,
+          "detail": "{'firstRunSeen': ['control', 'target'], 'tipsLen': 0}"
+        },
+        {
+          "name": "新手引导只认 control/target/levelup（dash/event/intro 不再出现）",
+          "pass": true,
+          "detail": "[{'k': 'control', 'hit': False}, {'k': 'target', 'hit': False}, {'k': 'levelup', 'hit': True}, {'k': 'dash', 'hit': False}, {'k': 'event', 'hit': False}, {'k': 'intro', 'hit': False}]"
+        },
+        {
+          "name": "第二次开局不重复弹新手提示",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "海鸟侦察使用后同时触发资源高亮与威胁透视",
+          "pass": true,
+          "detail": "{'recon': 6, 'sonar': 10, 'itemKinds': ['repair', 'sail', 'vortex', 'ghost', 'repair', 'light', 'recon']}"
+        },
+        {
+          "name": "道具节点不再生成 sonar",
+          "pass": true,
+          "detail": "{'recon', 'light', 'ghost', 'sail', 'vortex', 'repair'}"
+        },
+        {
+          "name": "主菜单「起锚出海」按钮存在且在屏内",
+          "pass": true,
+          "detail": "{'has': True, 'x': 195, 'y': 505.928, 'label': '起锚出海', 'inView': True}"
+        },
+        {
+          "name": "1 次点击进入可控局（≤3 次，无二次确认/弹窗卡住）",
+          "pass": true,
+          "detail": "{'scene': 'game', 'players': 1, 'input': True, 'modalOpen': 0, 'levelup': False}"
+        },
+        {
+          "name": "真实点击开局无 console/page 错误",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "本视口全程无 console/page/HTTP 错误",
+          "pass": true,
+          "detail": "[]"
+        }
+      ]
+    },
+    {
+      "view": "1280x720",
+      "checks": [
+        {
+          "name": "内容矩阵 15 武器/11 被动/15 道具/13 可用进化",
+          "pass": true,
+          "detail": "{'weapons': 15, 'passives': 11, 'items': 15, 'evos': 13, 'retiredEvos': 9, 'retiredPassives': 1, 'retiredItems': 1, 'hasDraught': False, 'activeHasSonar': False, 'activeHasDraught': False, 'retiredEvoNames': ['鲸骨巨叉', '风暴鸥群', '天怒雷暴', '深渊锚链', '深渊诱灯', '破城冲角', '鲸骨巨弩', '鲸群', '深渊鲸歌']}"
+        },
+        {
+          "name": "5 条低选取进化 + 1 被动 + 1 道具已退役归档",
+          "pass": true,
+          "detail": "retiredEvos=9 (含旧档 4)"
+        },
+        {
+          "name": "退役内容不再进配置/活跃卡池",
+          "pass": true,
+          "detail": "{'hasDraught': False, 'activeHasSonar': False, 'activeHasDraught': False}"
+        },
+        {
+          "name": "同屏只保留一个模态层（逐入口 + 跨入口切换）",
+          "pass": true,
+          "detail": "{\"steps\": [{\"id\": \"help\", \"tapped\": true, \"active\": [\"showHelp\"], \"afterClose\": []}, {\"id\": \"settings\", \"tapped\": true, \"active\": [\"showSettings\"], \"afterClose\": []}, {\"id\": \"codex\", \"tapped\": true, \"active\": [\"showCodex\"], \"afterClose\": []}, {\"id\": \"shipyard\", \"tapped\": true, \"active\": [\"showShipyard\"], \"afterClose\": []}, {\"id\": \"daily\", \"tapped\": true, \"active\": [\"showDaily\"], \"afterClose\": []}, {\"id\": \"today\", \"ta"
+        },
+        {
+          "name": "图鉴 10 页签均可渲染无异常",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "新手提示最多 3 条（开局时间轴只弹 control/target 各一次）",
+          "pass": true,
+          "detail": "{'firstRunSeen': ['control', 'target'], 'tipsLen': 0}"
+        },
+        {
+          "name": "新手引导只认 control/target/levelup（dash/event/intro 不再出现）",
+          "pass": true,
+          "detail": "[{'k': 'control', 'hit': False}, {'k': 'target', 'hit': False}, {'k': 'levelup', 'hit': True}, {'k': 'dash', 'hit': False}, {'k': 'event', 'hit': False}, {'k': 'intro', 'hit': False}]"
+        },
+        {
+          "name": "第二次开局不重复弹新手提示",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "海鸟侦察使用后同时触发资源高亮与威胁透视",
+          "pass": true,
+          "detail": "{'recon': 6, 'sonar': 10, 'itemKinds': ['repair', 'sail', 'vortex', 'ghost', 'repair', 'light', 'recon']}"
+        },
+        {
+          "name": "道具节点不再生成 sonar",
+          "pass": true,
+          "detail": "{'recon', 'light', 'ghost', 'sail', 'vortex', 'repair'}"
+        },
+        {
+          "name": "主菜单「起锚出海」按钮存在且在屏内",
+          "pass": true,
+          "detail": "{'has': True, 'x': 268.8, 'y': 609.2, 'label': '起锚出海', 'inView': True}"
+        },
+        {
+          "name": "1 次点击进入可控局（≤3 次，无二次确认/弹窗卡住）",
+          "pass": true,
+          "detail": "{'scene': 'game', 'players': 1, 'input': True, 'modalOpen': 0, 'levelup': False}"
+        },
+        {
+          "name": "真实点击开局无 console/page 错误",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "本视口全程无 console/page/HTTP 错误",
+          "pass": true,
+          "detail": "[]"
+        }
+      ]
+    },
+    {
+      "view": "old-save",
+      "checks": [
+        {
+          "name": "旧档含退役进化/被动/道具：可开局、图鉴不崩、进度只计活跃项",
+          "pass": true,
+          "detail": {
+            "err": "",
+            "weaponTotal": 15,
+            "passiveTotal": 11,
+            "itemTotal": 15,
+            "evoTotal": 13,
+            "hasDraught": false,
+            "hasSonar": false,
+            "scene": "game",
+            "players": 1
+          }
+        },
+        {
+          "name": "旧档全程无 console/page 错误",
+          "pass": true,
+          "detail": "[]"
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "passed": 44,
+  "total": 44
+}

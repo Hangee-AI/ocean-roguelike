@@ -1,0 +1,216 @@
+{
+  "version": "09c3b8a064b4f3e204c671486f20b73e405184aa",
+  "html": "/tmp/p19-11/clean2/ocean-playable-p19/ocean-roguelike.html",
+  "items": {
+    "menu@320x568": {
+      "file": "P19-11_09c3b8a_menu_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "menu"
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 202011
+    },
+    "levelup@320x568": {
+      "file": "P19-11_09c3b8a_levelup_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "levelup",
+        "active": true,
+        "choices": [
+          "舷侧火炮",
+          "获得 拖网",
+          "引雷桅杆"
+        ]
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 57750
+    },
+    "codex@320x568": {
+      "file": "P19-11_09c3b8a_codex_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "codex",
+        "tab": 3
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 113551
+    },
+    "first-evolve@320x568": {
+      "file": "P19-11_09c3b8a_first-evolve_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "first-evolve",
+        "evolved": true
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 362628
+    },
+    "result@320x568": {
+      "file": "P19-11_09c3b8a_result_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "result",
+        "scene": "result",
+        "result": true
+      },
+      "scene": "result",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 166599
+    },
+    "menu@390x844": {
+      "file": "P19-11_09c3b8a_menu_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "menu"
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 365093
+    },
+    "levelup@390x844": {
+      "file": "P19-11_09c3b8a_levelup_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "levelup",
+        "active": true,
+        "choices": [
+          "舷侧火炮",
+          "获得 拖网",
+          "引雷桅杆"
+        ]
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 68030
+    },
+    "codex@390x844": {
+      "file": "P19-11_09c3b8a_codex_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "codex",
+        "tab": 3
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 162804
+    },
+    "first-evolve@390x844": {
+      "file": "P19-11_09c3b8a_first-evolve_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "first-evolve",
+        "evolved": true
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 629759
+    },
+    "result@390x844": {
+      "file": "P19-11_09c3b8a_result_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "result",
+        "scene": "result",
+        "result": true
+      },
+      "scene": "result",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 267155
+    },
+    "menu@1280x720": {
+      "file": "P19-11_09c3b8a_menu_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "menu"
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 1314200
+    },
+    "levelup@1280x720": {
+      "file": "P19-11_09c3b8a_levelup_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "levelup",
+        "active": true,
+        "choices": [
+          "舷侧火炮",
+          "获得 拖网",
+          "引雷桅杆"
+        ]
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 100822
+    },
+    "codex@1280x720": {
+      "file": "P19-11_09c3b8a_codex_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "codex",
+        "tab": 3
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 280644
+    },
+    "first-evolve@1280x720": {
+      "file": "P19-11_09c3b8a_first-evolve_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "first-evolve",
+        "evolved": true
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 1676801
+    },
+    "result@1280x720": {
+      "file": "P19-11_09c3b8a_result_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "result",
+        "scene": "result",
+        "result": true
+      },
+      "scene": "result",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 572363
+    }
+  }
+}

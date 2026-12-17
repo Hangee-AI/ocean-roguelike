@@ -1,0 +1,207 @@
+{
+  "views": [
+    {
+      "view": "320x568",
+      "checks": [
+        {
+          "name": "P19-02 首屏两张模式入口卡在屏内",
+          "pass": true,
+          "detail": "[{'id': 'boss_rush', 'x': 12, 'y': 165.82399999999996, 'w': 144, 'h': 46}, {'id': 'daily_tide', 'x': 164, 'y': 165.82399999999996, 'w': 144, 'h': 46}]"
+        },
+        {
+          "name": "P19-02 版本 0.5.0 新标记生效且入口可读",
+          "pass": true,
+          "detail": "{'version': '0.5.0', 'badge': True, 'states': [{'id': 'boss_rush', 'unlocked': True, 'isNew': True, 'name': '海王试炼'}, {'id': 'daily_tide', 'unlocked': True, 'isNew': True, 'name': '每日潮汐'}]}"
+        },
+        {
+          "name": "P19-02 入口卡不压底部控制台 / 下一步条",
+          "pass": true,
+          "detail": "{'deck': {'x': 12, 'y': 235.82399999999996, 'w': 296, 'h': 314}, 'next': {'x': 12, 'y': 214.82399999999996, 'w': 296, 'h': 19}}"
+        },
+        {
+          "name": "P19-02 图鉴新增第 10 枚「新潮」页签且全部在屏内",
+          "pass": true,
+          "detail": "{'tabs': 10, 'rows': 23}"
+        },
+        {
+          "name": "P19-02 新潮页含 P18 新内容清单（≥22 条）",
+          "pass": true,
+          "detail": "23"
+        },
+        {
+          "name": "P19-02 真实点击「新潮」页签切换成功",
+          "pass": true,
+          "detail": "{'tab': 9, 'show': True}"
+        },
+        {
+          "name": "P19-09 船坞熟练度矩阵/解锁进度/改造卡均在面板内且不重叠",
+          "pass": true,
+          "detail": "{'rows': 11, 'minRowH': 45, 'boxes': True, 'rowsIn': True, 'overlap': True}"
+        },
+        {
+          "name": "P19-09 320/390 行高 ≥44 可点（1280 宽松行高）",
+          "pass": true,
+          "detail": "minRowH=45"
+        },
+        {
+          "name": "P19-09 5 船 × 5 级熟练度等级矩阵正确",
+          "pass": true,
+          "detail": "{'levels': {'sail': 3, 'ram': 2, 'lantern': 1, 'ship_icebreaker': 5, 'ship_fisher': 4}, 'unlock': {'ships': '0/2', 'weapons': '1/6', 'next': '船首弩架', 'codexGot': 0}}"
+        },
+        {
+          "name": "P19-09 船坞升级真实点击触发双行回执 + levelup 音效",
+          "pass": true,
+          "detail": "{'before': {'relics': 2000, 'hull': 1}, 'after': {'relics': 1940, 'hull': 2}, 'toast': {'text': '加固船肋 · Lv 2/3', 'sub': '下一级 Lv3/3：最大船体 +12 · 还需 120 遗物'}, 'calls': ['levelup', 'ui']}"
+        },
+        {
+          "name": "P19-09 武器解锁真实点击触发解锁回执 + item 音效",
+          "pass": true,
+          "detail": "{'toast': {'text': '已解锁 · 海豚哨', 'sub': '武器「海豚伙伴」可出海携带 · 点击切换出海装备'}, 'calls': ['item', 'ui'], 'lvl': 1}"
+        },
+        {
+          "name": "P19-INT2 补充探针：无 console/page/HTTP 错误",
+          "pass": true,
+          "detail": "{'errors': [], 'http': [], 'fatal': ''}"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "view": "390x844",
+      "checks": [
+        {
+          "name": "P19-02 首屏两张模式入口卡在屏内",
+          "pass": true,
+          "detail": "[{'id': 'boss_rush', 'x': 15.45, 'y': 271.48, 'w': 175.55, 'h': 78}, {'id': 'daily_tide', 'x': 199, 'y': 271.48, 'w': 175.55, 'h': 78}]"
+        },
+        {
+          "name": "P19-02 版本 0.5.0 新标记生效且入口可读",
+          "pass": true,
+          "detail": "{'version': '0.5.0', 'badge': True, 'states': [{'id': 'boss_rush', 'unlocked': True, 'isNew': True, 'name': '海王试炼'}, {'id': 'daily_tide', 'unlocked': True, 'isNew': True, 'name': '每日潮汐'}]}"
+        },
+        {
+          "name": "P19-02 入口卡不压底部控制台 / 下一步条",
+          "pass": true,
+          "detail": "{'deck': {'x': 15.45, 'y': 433.928, 'w': 359.1, 'h': 378}, 'next': {'x': 15.45, 'y': 352.48, 'w': 359.1, 'h': 30}}"
+        },
+        {
+          "name": "P19-02 图鉴新增第 10 枚「新潮」页签且全部在屏内",
+          "pass": true,
+          "detail": "{'tabs': 10, 'rows': 23}"
+        },
+        {
+          "name": "P19-02 新潮页含 P18 新内容清单（≥22 条）",
+          "pass": true,
+          "detail": "23"
+        },
+        {
+          "name": "P19-02 真实点击「新潮」页签切换成功",
+          "pass": true,
+          "detail": "{'tab': 9, 'show': True}"
+        },
+        {
+          "name": "P19-09 船坞熟练度矩阵/解锁进度/改造卡均在面板内且不重叠",
+          "pass": true,
+          "detail": "{'rows': 11, 'minRowH': 44, 'boxes': True, 'rowsIn': True, 'overlap': True}"
+        },
+        {
+          "name": "P19-09 320/390 行高 ≥44 可点（1280 宽松行高）",
+          "pass": true,
+          "detail": "minRowH=44"
+        },
+        {
+          "name": "P19-09 5 船 × 5 级熟练度等级矩阵正确",
+          "pass": true,
+          "detail": "{'levels': {'sail': 3, 'ram': 2, 'lantern': 1, 'ship_icebreaker': 5, 'ship_fisher': 4}, 'unlock': {'ships': '0/2', 'weapons': '1/6', 'next': '船首弩架', 'codexGot': 0}}"
+        },
+        {
+          "name": "P19-09 船坞升级真实点击触发双行回执 + levelup 音效",
+          "pass": true,
+          "detail": "{'before': {'relics': 2000, 'hull': 1}, 'after': {'relics': 1940, 'hull': 2}, 'toast': {'text': '加固船肋 · Lv 2/3', 'sub': '下一级 Lv3/3：最大船体 +12 · 还需 120 遗物'}, 'calls': ['levelup', 'ui']}"
+        },
+        {
+          "name": "P19-09 武器解锁真实点击触发解锁回执 + item 音效",
+          "pass": true,
+          "detail": "{'toast': {'text': '已解锁 · 海豚哨', 'sub': '武器「海豚伙伴」可出海携带 · 点击切换出海装备'}, 'calls': ['item', 'ui'], 'lvl': 1}"
+        },
+        {
+          "name": "P19-INT2 补充探针：无 console/page/HTTP 错误",
+          "pass": true,
+          "detail": "{'errors': [], 'http': [], 'fatal': ''}"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "view": "1280x720",
+      "checks": [
+        {
+          "name": "P19-02 首屏两张模式入口卡在屏内",
+          "pass": true,
+          "detail": "[{'id': 'boss_rush', 'x': 766, 'y': 104, 'w': 220, 'h': 112}, {'id': 'daily_tide', 'x': 996, 'y': 104, 'w': 220, 'h': 112}]"
+        },
+        {
+          "name": "P19-02 版本 0.5.0 新标记生效且入口可读",
+          "pass": true,
+          "detail": "{'version': '0.5.0', 'badge': True, 'states': [{'id': 'boss_rush', 'unlocked': True, 'isNew': True, 'name': '海王试炼'}, {'id': 'daily_tide', 'unlocked': True, 'isNew': True, 'name': '每日潮汐'}]}"
+        },
+        {
+          "name": "P19-02 入口卡不压底部控制台 / 下一步条",
+          "pass": true,
+          "detail": "{'deck': {'x': 64, 'y': 509.20000000000005, 'w': 409.6, 'h': 182}, 'next': {'x': 836, 'y': 50, 'w': 380, 'h': 26}}"
+        },
+        {
+          "name": "P19-02 图鉴新增第 10 枚「新潮」页签且全部在屏内",
+          "pass": true,
+          "detail": "{'tabs': 10, 'rows': 23}"
+        },
+        {
+          "name": "P19-02 新潮页含 P18 新内容清单（≥22 条）",
+          "pass": true,
+          "detail": "23"
+        },
+        {
+          "name": "P19-02 真实点击「新潮」页签切换成功",
+          "pass": true,
+          "detail": "{'tab': 9, 'show': True}"
+        },
+        {
+          "name": "P19-09 船坞熟练度矩阵/解锁进度/改造卡均在面板内且不重叠",
+          "pass": true,
+          "detail": "{'rows': 11, 'minRowH': 65, 'boxes': True, 'rowsIn': True, 'overlap': True}"
+        },
+        {
+          "name": "P19-09 320/390 行高 ≥44 可点（1280 宽松行高）",
+          "pass": true,
+          "detail": "minRowH=65"
+        },
+        {
+          "name": "P19-09 5 船 × 5 级熟练度等级矩阵正确",
+          "pass": true,
+          "detail": "{'levels': {'sail': 3, 'ram': 2, 'lantern': 1, 'ship_icebreaker': 5, 'ship_fisher': 4}, 'unlock': {'ships': '0/2', 'weapons': '1/6', 'next': '船首弩架', 'codexGot': 0}}"
+        },
+        {
+          "name": "P19-09 船坞升级真实点击触发双行回执 + levelup 音效",
+          "pass": true,
+          "detail": "{'before': {'relics': 2000, 'hull': 1}, 'after': {'relics': 1940, 'hull': 2}, 'toast': {'text': '加固船肋 · Lv 2/3', 'sub': '下一级 Lv3/3：最大船体 +12 · 还需 120 遗物'}, 'calls': ['levelup', 'ui']}"
+        },
+        {
+          "name": "P19-09 武器解锁真实点击触发解锁回执 + item 音效",
+          "pass": true,
+          "detail": "{'toast': {'text': '已解锁 · 海豚哨', 'sub': '武器「海豚伙伴」可出海携带 · 点击切换出海装备'}, 'calls': ['item', 'ui'], 'lvl': 1}"
+        },
+        {
+          "name": "P19-INT2 补充探针：无 console/page/HTTP 错误",
+          "pass": true,
+          "detail": "{'errors': [], 'http': [], 'fatal': ''}"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "checks": [],
+  "failures": [],
+  "ok": true,
+  "passed": 36,
+  "total": 36
+}
