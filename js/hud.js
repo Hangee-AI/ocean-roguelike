@@ -6,6 +6,7 @@ import { theme, themeRadius } from './theme.js';
 import { controlLayout } from './actions.js';
 import { E1, drawBar, drawPanel, drawCard, drawTag, tintImage } from './ui.js';
 import { hitProfile } from './feedback.js';
+import { p18BadgeActive, isP18NewEvolution } from './codexdata.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
@@ -601,7 +602,10 @@ export class Hud {
         ph: Math.random() * 6.28,
       });
     }
-    this.evo = { t: 0, dur: 1.8, kind: e.kind, playerId: e.playerId, name: info.name, color: info.color, particles };
+    this.evo = {
+      t: 0, dur: 1.8, kind: e.kind, playerId: e.playerId, name: info.name, color: info.color, particles,
+      isNew: p18BadgeActive() && isP18NewEvolution(info.name),
+    };
   }
 
   // 开局海图引入：海域名 + 一句氛围文案，≤2.8s 淡入淡出；点击任意处可跳过。
@@ -1377,8 +1381,12 @@ export class Hud {
     ctx.globalAlpha = labelA;
     ctx.fillStyle = T.hudAccent;
     ctx.font = `bold 11px ${T.font}`;
-    const label = e.playerId !== null && e.playerId !== undefined ? `P${e.playerId + 1} · 进 化` : '进 化';
+    const baseLabel = e.playerId !== null && e.playerId !== undefined ? `P${e.playerId + 1} · 进 化` : '进 化';
+    const label = e.isNew ? `${baseLabel} · 新` : baseLabel;
     _snapText(ctx, label, cx, cy - 34);
+    if (e.isNew) {
+      drawTag(ctx, '新', cx + Math.min(118, Math.max(48, w * 0.16)), cy - 25, { size: 9, tone: 'paper', padX: 4, h: 15, align: 'center' });
+    }
 
     // 标题砸入：缩放从 1.22 回到 1，深色描边 + 亮金填充，闪白亮部也读得清
     ctx.globalAlpha = alpha * ease;

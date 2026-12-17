@@ -6,7 +6,7 @@ import { resolveNetEndpoint } from './net/endpoint.js';
 import { CONFIG } from './config.js';
 import { Career } from './career.js';
 import { MenuBackdrop } from './menubg.js';
-import { readStored, getSaveNotices } from './storage.js';
+import { readStored, getSaveNotices, parseSaveRaw } from './storage.js';
 import { theme, themeRadius, cycleTheme, THEMES, getThemeId } from './theme.js';
 import { E1, drawPanel, drawCard, drawButton, drawTag, drawBar, drawDivider, hitBox } from './ui.js';
 import { LEGAL_DOCS, LEGAL_VERSION } from './legal.js';
@@ -16,7 +16,8 @@ import { regionForBlueprint, REGIONS, WORLD } from './worlddata.js';
 import { masteryState, shipMasteryDef } from './mastery.js';
 import {
   entryView, progressOf, FISH_ORDER, BOSS_ORDER, MAP_ORDER,
-  WEAPON_LORE_SHORT,
+  WEAPON_LORE_SHORT, P18_NEW, P18_CATALOG, p18BadgeActive,
+  isP18NewEvolution, isP18NewWeapon,
 } from './codexdata.js';
 import { ACHIEVEMENTS } from './achievements.js';
 import { endgameRecordSummary } from './endgame.js';
@@ -242,6 +243,7 @@ export class Menu {
     this._achPage = 0;       // 成就页分页（30+ 条成就）
     this._achNavRects = null;
     this._nextRect = null;   // 主菜单「下一步解锁」提示条命中区
+    this._entryCards = [];   // P19-02：主菜单一级「海王试炼 / 每日潮汐」入口卡
     this.career = Career.load(); // 生涯战绩（路线图 §3：图鉴/战绩页）
     this.archive = new Archive(); // 长线档案：鱼/BOSS/海图/成就（只读渲染，局内由 LonglineGame 落库）
     this.tutorialSeen = true;
@@ -355,28 +357,68 @@ export class Menu {
       const w = Math.min(380, Math.max(240, this.w * 0.42));
       this._nextRect = { x: this.w - m - w, y: this.h < 560 ? 42 : 50, w, h: this.h < 560 ? 24 : 26 };
     }
+    this._layoutEntryCards();
+  }
+
+  // P19-02：主菜单一级区域的两张模式入口卡（海王试炼 / 每日潮汐）。
+  // 竖屏放在标题/模式牌与底部控制台之间；横屏放在右上「下一步」条下方，避开左下控制条。
+  _layoutEntryCards() {
+    const w = this.w, h = this.h;
+    if (this._portrait) {
+      const compact = h < 700;
+      const m = Math.max(16, Math.min(28, w * 0.055));
+      const side = Math.max(12, m - 6);
+      const gap = 8;
+      const cw = (w - side * 2 - gap) / 2;
+      const ch = compact ? 46 : 78;
+      const chip = this._chips && this._chips[0];
+      let y = chip ? chip.y + chip.h + (compact ? 6 : 14) : (compact ? 166 : 270);
+      const deckY = this._deck ? this._deck.y : h - 40;
+      // 竖屏「下一步」条挪到入口卡下方，避免与入口卡重叠
+      const nextH = compact ? 19 : 30;
+      const need = ch + 3 + nextH;
+      if (y + need > deckY - 2) y = Math.max(0, deckY - 2 - need);
+      this._entryCards = [
+        { id: 'boss_rush', x: side, y, w: cw, h: ch },
+        { id: 'daily_tide', x: side + cw + gap, y, w: cw, h: ch },
+      ];
+      this._nextRect = { x: side, y: y + ch + 3, w: w - side * 2, h: nextH };
+      return;
+    }
+    const compact = h < 560;
+    const m = Math.max(24, Math.min(64, w * 0.05));
+    const cw = Math.min(compact ? 200 : 220, Math.max(compact ? 150 : 180, (w - m * 2) * 0.21));
+    const ch = compact ? 92 : 112;
+    const gap = 10;
+    const x0 = w - m - (cw * 2 + gap);
+    let y = compact ? 76 : 104;
+    if (this._nextRect) y = Math.max(y, this._nextRect.y + this._nextRect.h + 10);
+    this._entryCards = [
+      { id: 'boss_rush', x: x0, y, w: cw, h: ch },
+      { id: 'daily_tide', x: x0 + cw + gap, y, w: cw, h: ch },
+    ];
   }
 
   _layoutPortrait(w, h) {
     const compact = h < 700;
     const m = Math.max(16, Math.min(28, w * 0.055));
     const titleSize = compact ? Math.max(30, Math.min(42, w * 0.115)) : Math.max(36, Math.min(46, w * 0.12));
-    const titleY = compact ? Math.max(58, Math.min(98, h * 0.14)) : Math.max(96, Math.min(158, h * 0.17));
+    const titleY = compact ? Math.max(52, Math.min(84, h * 0.125)) : Math.max(96, Math.min(158, h * 0.17));
     this._titlePos = { x: m, y: titleY, size: titleSize, compact };
 
     // 底部控制台：先按内容算出高度，再贴底；重要操作行统一 ≥44px
     const side = Math.max(12, m - 6);
     const pw = w - side * 2;
-    const pad = compact ? 12 : 16;
-    const top = compact ? 26 : 36;
-    const primaryH = compact ? 58 : 72;
+    const pad = compact ? 10 : 16;
+    const top = compact ? 20 : 36;
+    const primaryH = compact ? 56 : 72;
     const rowH = compact ? 44 : 46;
     const utilH = compact ? 36 : 38;
-    const gapA = compact ? 6 : 10;
-    const gapB = compact ? 8 : 10;
-    const gapC = compact ? 8 : 12;
+    const gapA = compact ? 4 : 10;
+    const gapB = compact ? 6 : 10;
+    const gapC = compact ? 6 : 12;
     const ph = Math.min(h - 40, top + primaryH + gapA + rowH + gapB + rowH * 3 + gapC + utilH + pad);
-    const py = h - Math.max(22, h * 0.038) - ph;
+    const py = h - Math.max(compact ? 18 : 22, h * (compact ? 0.032 : 0.038)) - ph;
     this._deck = { x: side, y: py, w: pw, h: ph, pad, compact };
     const ix = side + pad, iw = pw - pad * 2;
     let y = py + top;
@@ -893,6 +935,8 @@ export class Menu {
       this.showHelp = false;
       return null;
     }
+    const entryAct = this._entryCardTap(x, y);
+    if (entryAct) return entryAct;
     for (const b of this.buttons) {
       // 触摸端容差：备注行/圆角边缘常被误点，向四周放宽 5px；重要按钮命中区 ≥44
       if (hitBox(b, x, y, 5, 44)) {
@@ -952,6 +996,7 @@ export class Menu {
     this._renderTitle(ctx);
     this._renderDeck(ctx);
     this._renderChips(ctx);
+    this._renderEntryCards(ctx);
     this._renderButtons(ctx);
     this._renderFooter(ctx, seed);
     this._renderNextUnlock(ctx);
@@ -2147,6 +2192,7 @@ export class Menu {
     } else if (isMode && item && item.id === 'boss_rush') {
       kick = '试炼 · 五王连战';
     }
+    if (isMode && item && p18BadgeActive() && P18_NEW.modes.includes(item.id)) kick = `新 · ${kick}`;
     _snapText(ctx, kick, tx, y + h * 0.32, w - (tx - x) - 20);
     ctx.fillStyle = E1.bright;
     ctx.font = `bold ${h >= 42 ? 14 : 13}px ${T.font}`;
@@ -3753,6 +3799,10 @@ export class Menu {
       const info = this._modeDailyInfo();
       if (info) return `今日 ${info.seed} · ${info.challenged ? `已挑战${info.best ? ` 最佳 ${info.best.score}` : ''}` : '未挑战'}`;
     }
+    if (m.id === 'boss_rush') {
+      const st = this._modeEntryState('boss_rush');
+      return `${m.desc || ''} · ${st.rec}`;
+    }
     return m.desc || '';
   }
 
@@ -3775,6 +3825,151 @@ export class Menu {
     if (m.id === 'bare_hull') return m.rule || '开局船体只有 60% · 敌人更凶';
     if (m.id === 'coop') return '两船一屏 · 缆绳相牵 · 救援与团队击杀';
     return '活过 3 分钟，带回构筑 · 2:50 撤离';
+  }
+
+  // ── P19-02：主菜单一级模式入口卡（海王试炼 / 每日潮汐） ──────────────
+  _modeEntryDef(id) {
+    if (id === 'boss_rush') return { name: '海王试炼', rule: '五王连战 · 斩后回血选卡', shortCond: '通关任意海图' };
+    return { name: '每日潮汐', rule: '今日固定种子 · 同潮竞速', shortCond: '每日 0 点刷新' };
+  }
+
+  _modeEntryState(id) {
+    const def = this._modeEntryDef(id);
+    const m = (this.modes || []).find((x) => x && x.id === id) || null;
+    const unlocked = !!(m && !m.locked);
+    if (id === 'daily_tide') {
+      const info = this._modeDailyInfo();
+      const best = info && info.best ? info.best : null;
+      const status = unlocked
+        ? (info && info.challenged ? `已解锁 · 最佳 ${best ? best.score : 0} 分` : '已解锁 · 今日未挑战')
+        : `未解锁 · ${def.shortCond} (0/1)`;
+      return {
+        id, name: (m && m.name) || def.name, rule: (m && m.desc) || def.rule,
+        unlocked, status, condition: '每日 0 点刷新 · 任何时候可进', progress: unlocked ? '已解锁' : '0/1',
+        isNew: p18BadgeActive(), mode: m,
+      };
+    }
+    const arc = (this.archive && this.archive.data) || {};
+    const bosses = Object.keys(arc.bosses || {}).filter((k) => (arc.bosses[k] | 0) > 0).length;
+    const bestScore = arc.bestScore | 0;
+    const wins = arc.wins | 0;
+    const cleared = Math.min(1, wins);
+    const rec = bestScore > 0 ? `最佳 ${bestScore} 分 · 斩王图鉴 ${Math.min(5, bosses)}/5` : `最佳 暂无 · 斩王图鉴 ${Math.min(5, bosses)}/5`;
+    const status = unlocked
+      ? `已解锁 · 最佳 ${bestScore > 0 ? `${bestScore} 分` : '暂无'}`
+      : `未解锁 · ${def.shortCond} (${cleared}/1)`;
+    return {
+      id, name: (m && m.name) || def.name, rule: (m && m.desc) || def.rule,
+      unlocked, status, rec,
+      condition: '通关任意海图 1 次', progress: `${cleared}/1`,
+      isNew: p18BadgeActive(), mode: m,
+    };
+  }
+
+  _entryCardTap(x, y) {
+    for (const c of this._entryCards || []) {
+      if (!hitBox(c, x, y, 3, 44)) continue;
+      const st = this._modeEntryState(c.id);
+      this._tapFeedback(`entry_${c.id}`);
+      if (!st.mode) {
+        this._unlockToast = { text: `模式未载入 · ${st.name}`, t: 2.4, age: 0 };
+        return null;
+      }
+      if (!st.unlocked) {
+        this._unlockToast = { text: `未解锁 · ${st.name} · 条件：${st.condition} · 进度 ${st.progress}`, t: 2.8, age: 0 };
+        return null;
+      }
+      const mi = this.modes.findIndex((m) => m && m.id === c.id);
+      if (mi < 0) {
+        this._unlockToast = { text: `模式未载入 · ${st.name}`, t: 2.4, age: 0 };
+        return null;
+      }
+      this.selectedMode = mi;
+      this._normalizeMode();
+      return 'start';
+    }
+    return null;
+  }
+
+  _renderEntryCards(ctx) {
+    if (!this._entryCards || !this._entryCards.length) return;
+    for (const c of this._entryCards) this._drawModeEntryCard(ctx, c, this._modeEntryState(c.id));
+  }
+
+  _drawModeEntryCard(ctx, c, st) {
+    const T = theme();
+    const press = this.pressed && this.pressed.id === `entry_${c.id}`;
+    const x = c.x, y = c.y + (press ? 1 : 0), w = c.w, h = c.h;
+    const tight = h < 70 || w < 168;
+    const accent = st.unlocked ? E1.accentHi : E1.danger;
+    ctx.save();
+    this._rrect(ctx, x, y + 2, w, h, 3);
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.fill();
+    this._rrect(ctx, x, y, w, h, 3);
+    ctx.fillStyle = press ? E1.panelHi : 'rgba(8,26,24,0.90)';
+    ctx.fill();
+    ctx.fillStyle = 'rgba(143,196,176,0.16)';
+    ctx.fillRect(x + 2, y + 0.5, w - 4, 1);
+    ctx.fillStyle = accent;
+    ctx.fillRect(x + 1, y + 8, 2, h - 16);
+    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 3);
+    ctx.strokeStyle = press ? E1.accentA(0.7) : (st.unlocked ? E1.line : E1.dangerA(0.5));
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    const pad = tight ? 7 : 10;
+    const btnW = tight ? 30 : 58;
+    const btnH = tight ? h - 14 : 24;
+    const btn = { x: x + w - pad - btnW, y: y + (tight ? 7 : h - 8 - btnH), w: btnW, h: btnH };
+    const textW = w - pad * 2 - (tight ? btnW + 4 : 0);
+    const iconS = tight ? 12 : 18;
+    const ix = x + pad + iconS / 2;
+    const iy = tight ? y + 13 : y + 19;
+    this._modeIcon(ctx, c.id, ix, iy, iconS, st.unlocked ? E1.note : E1.danger);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = st.unlocked ? E1.bright : E1.inkSoft;
+    ctx.font = `bold ${tight ? 11 : 15}px ${T.font}`;
+    _snapText(ctx, st.name, ix + iconS / 2 + 4, y + (tight ? 17 : 23), Math.max(30, textW - iconS));
+
+    if (tight) {
+      ctx.fillStyle = E1.note;
+      ctx.font = `8px ${T.font}`;
+      _snapText(ctx, st.rule, x + pad, y + 30, textW);
+      ctx.fillStyle = st.unlocked ? E1.accentHi : E1.paper;
+      ctx.font = `8px ${T.font}`;
+      const status = st.unlocked ? st.status.replace('已解锁 · ', '') : `未解锁·${st.condition.replace('通关任意海图 1 次', '通关任意海图')} ${st.progress}`;
+      _snapText(ctx, status, x + pad, y + 42, textW);
+    } else {
+      ctx.fillStyle = E1.note;
+      ctx.font = `10px ${T.font}`;
+      _snapText(ctx, st.rule, x + pad, y + 39, w - pad * 2);
+      ctx.fillStyle = st.unlocked ? E1.accentHi : E1.paper;
+      ctx.font = `9px ${T.font}`;
+      _snapText(ctx, st.unlocked ? st.status : `未解锁 · ${st.condition} (${st.progress})`, x + pad, y + 55, w - pad * 2 - btnW - 4);
+    }
+    if (st.isNew) {
+      const bx = tight ? x + pad + textW - 2 : x + w - pad;
+      drawTag(ctx, '新', bx, y + (tight ? 4 : 6), { size: 8, tone: 'paper', padX: 3, h: 12, align: 'right' });
+    }
+    // 进入按钮：未解锁也保留点击回执（卡面+toast 都写明条件与进度）
+    this._rrect(ctx, btn.x, btn.y + 1, btn.w, btn.h, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.36)';
+    ctx.fill();
+    this._rrect(ctx, btn.x, btn.y, btn.w, btn.h, 2);
+    ctx.fillStyle = st.unlocked ? E1.accent : E1.bg2;
+    ctx.fill();
+    ctx.strokeStyle = st.unlocked ? E1.accentHiA(0.8) : E1.dangerA(0.55);
+    ctx.lineWidth = 1;
+    this._rrect(ctx, btn.x + 0.5, btn.y + 0.5, btn.w - 1, btn.h - 1, 2);
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = st.unlocked ? E1.bg : E1.paper;
+    ctx.font = `bold ${tight ? 9 : 11}px ${T.font}`;
+    _snapText(ctx, st.unlocked ? (tight ? '进入' : '进入 ›') : '条件', btn.x + btn.w / 2, btn.y + btn.h / 2 + 1);
+    ctx.restore();
   }
 
   _modeTap(x, y) {
@@ -3857,7 +4052,12 @@ export class Menu {
       ctx.textBaseline = 'middle';
       ctx.fillStyle = cur ? E1.bright : E1.ink;
       ctx.font = `bold ${this._portrait ? 15 : 14}px ${T.font}`;
-      _snapText(ctx, m.name, textX, r.y + r.h * 0.36, r.x + r.w - 10 - tagW - 8 - textX);
+      const nameMaxW = r.x + r.w - 10 - tagW - 8 - textX;
+      _snapText(ctx, m.name, textX, r.y + r.h * 0.36, nameMaxW);
+      if (p18BadgeActive() && P18_NEW.modes.includes(m.id)) {
+        const nw = Math.min(nameMaxW, ctx.measureText(String(m.name || '')).width);
+        drawTag(ctx, '新', textX + nw + 8, r.y + r.h * 0.36 - 10, { size: 8, tone: 'paper', padX: 3, h: 12, align: 'left' });
+      }
       ctx.fillStyle = cur ? E1.accentHi : E1.note;
       ctx.font = `${this._portrait ? 11 : 11}px ${T.font}`;
       const rowDesc = this._modeRowDesc(m);
@@ -4393,12 +4593,14 @@ export class Menu {
       const tabY = p.y + 94;
       const tabGap = 4, tabH = 44;
       const tw = (p.w - pad * 2 - tabGap * 4) / 5;
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 10; i++) {
         const col = i % 5, row = Math.floor(i / 5);
         tabs.push({ id: `t${i}`, x: p.x + pad + col * (tw + tabGap), y: tabY + row * (tabH + tabGap), w: tw, h: tabH });
       }
       const contentY = tabY + tabH * 2 + tabGap + 12;
-      content = { x: p.x + pad, y: contentY, w: p.w - pad * 2, h: p.y + p.h - 58 - contentY };
+      // 纯阅读页（生态/海图/成就/新潮）不画底部行动按钮，把底部留白让给内容区
+      const bottomReserve = this.codexTab >= 6 ? 14 : 58;
+      content = { x: p.x + pad, y: contentY, w: p.w - pad * 2, h: p.y + p.h - bottomReserve - contentY };
       action = { x: p.x + pad, y: p.y + p.h - 56, w: p.w - pad * 2, h: 44 };
     } else {
       const compact = h < 560;
@@ -4408,13 +4610,19 @@ export class Menu {
       const pad = 32;
       close = { x: p.x + p.w - 48, y: p.y + (compact ? 14 : 18), w: 30, h: 30 };
       const tabX = p.x + (compact ? 16 : 22), tabY = p.y + (compact ? 74 : 110), tabW = rail - (compact ? 28 : 36);
-      const step = compact ? 28 : 44, tabH = compact ? 26 : 40;
-      for (let i = 0; i < 9; i++) tabs.push({ id: `t${i}`, x: tabX, y: tabY + i * step, w: tabW, h: tabH });
+      // P19-02：页签从 9 个增到 10 个（新增「新潮」），按左栏可用高度动态收步长，保证不压底部进度
+      const tabOff = compact ? 74 : 110;
+      const tabBottom = compact ? p.h - 12 : p.h - 104;
+      const step = Math.max(compact ? 22 : 30, Math.min(compact ? 25 : 38, Math.floor((tabBottom - tabOff) / 10)));
+      const tabH = Math.min(compact ? 24 : 34, step - 2);
+      for (let i = 0; i < 10; i++) tabs.push({ id: `t${i}`, x: tabX, y: tabY + i * step, w: tabW, h: tabH });
+      const contentTop = compact ? 78 : 104;
+      const contentBottom = this.codexTab >= 6 ? (compact ? 12 : 24) : (compact ? 52 : 96);
       content = {
         x: p.x + rail + (compact ? 24 : 30),
-        y: p.y + (compact ? 78 : 104),
+        y: p.y + contentTop,
         w: p.w - rail - (compact ? 48 : 64),
-        h: p.h - (compact ? 78 : 104) - (compact ? 52 : 96),
+        h: p.h - contentTop - contentBottom,
       };
       action = { x: p.x + p.w - (compact ? 24 : 34) - 190, y: p.y + p.h - (compact ? 50 : 62), w: 190, h: compact ? 40 : 44 };
       p._rail = rail;
@@ -4441,7 +4649,9 @@ export class Menu {
       return firstVoyage ? 'world' : 'start';
     }
     for (let i = 0; i < r.tabs.length; i++) {
-      if (hit(r.tabs[i])) {
+      // 页签增至 10 个后横屏间距收紧，用精确矩形命中避免相邻页签的 44px 容差互相抢占
+      const t = r.tabs[i];
+      if (x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h) {
         this.codexTab = i;
         if (i === 5) this.career = Career.load();
         if (i === 8) this._achPage = 0;
@@ -4588,10 +4798,10 @@ export class Menu {
       ctx.textAlign = 'left';
       ctx.fillStyle = T.ink;
       ctx.font = `bold ${p._compact ? 15 : 20}px ${T.font}`;
-      _snapText(ctx, ['武器', '被动', '道具', '进化', '新手', '战绩', '生态', '海图', '成就'][this.codexTab], hx, p.y + (p._compact ? 46 : 58));
+      _snapText(ctx, ['武器', '被动', '道具', '进化', '新手', '战绩', '生态', '海图', '成就', '新潮'][this.codexTab], hx, p.y + (p._compact ? 46 : 58));
       ctx.fillStyle = T.dim;
       ctx.font = `${p._compact ? 10 : 11}px ${T.font}`;
-      _snapText(ctx, ['舷侧火力与形态进化', '随主炮长大的暗劲', '舱底备货，一刻定生死', '主炮与被动烧成一体', '前 30 秒的生存指引', '本船生涯与最近一潮', '海面下的众生与巨影', '五片海，五种脾气', '航程碑 · 刻在龙骨上的旧事'][this.codexTab], hx, p.y + (p._compact ? 62 : 78));
+      _snapText(ctx, ['舷侧火力与形态进化', '随主炮长大的暗劲', '舱底备货，一刻定生死', '主炮与被动烧成一体', '前 30 秒的生存指引', '本船生涯与最近一潮', '海面下的众生与巨影', '五片海，五种脾气', '航程碑 · 刻在龙骨上的旧事', '本版新增 · 未解锁可直接预览'][this.codexTab], hx, p.y + (p._compact ? 62 : 78));
       const last = cr.recent && cr.recent[0];
       if (p._compact) {
         ctx.textAlign = 'right';
@@ -4609,7 +4819,7 @@ export class Menu {
     }
 
     // 页签
-    const labels = ['武器', '被动', '道具', '进化', '新手', '战绩', '生态', '海图', '成就'];
+    const labels = ['武器', '被动', '道具', '进化', '新手', '战绩', '生态', '海图', '成就', '新潮'];
     for (let i = 0; i < r.tabs.length; i++) {
       const b = r.tabs[i];
       const active = this.codexTab === i;
@@ -4702,6 +4912,8 @@ export class Menu {
       this._renderVoyage(ctx, content);
     } else if (this.codexTab === 8) {
       this._renderAchievements(ctx, content);
+    } else if (this.codexTab === 9) {
+      this._renderNewWave(ctx, content);
     } else {
       let rows;
       const retiredRows = [];
@@ -4709,17 +4921,24 @@ export class Menu {
       const narrow = portrait || content.w < 600;
       // 武器/被动页不再逐行重复 Lv5（§4 做减法）；未收录改为空白占位，不再逐条写“未收录”
       if (this.codexTab === 0) {
-        rows = Object.keys(CODEX_WEAPON_DESC).map((id) => ({
-          id,
-          name: (CONFIG.weapons[id] || {}).name || id,
-          desc: (STATUS_SYNERGY[id] ? `[${STATUS_SYNERGY[id]}] ` : '')
-            + (narrow && WEAPON_LORE_SHORT[id] ? WEAPON_LORE_SHORT[id] : CODEX_WEAPON_DESC[id]),
-          tag: '',
-        }));
+        rows = Object.keys(CODEX_WEAPON_DESC).map((id) => {
+          const isNew = p18BadgeActive() && isP18NewWeapon(id);
+          return {
+            id,
+            name: (CONFIG.weapons[id] || {}).name || id,
+            desc: (STATUS_SYNERGY[id] ? `[${STATUS_SYNERGY[id]}] ` : '')
+              + (narrow && WEAPON_LORE_SHORT[id] ? WEAPON_LORE_SHORT[id] : CODEX_WEAPON_DESC[id]),
+            tag: isNew ? '新' : '',
+            tagColor: isNew ? 'rgba(216,199,164,0.92)' : undefined,
+          };
+        });
         // 退役武器（Harpoon/Thunderhead/Seagull/VortexAnchor 等）只保留旧档白名单与配色代码，
         // 不进局也不上图鉴，避免玩家在图鉴里看到永远找不到的武器。
       } else if (this.codexTab === 1) rows = Object.keys(CODEX_PASSIVE_DESC).map((id) => ({ id, name: (CONFIG.weapons[id] || {}).name || id, desc: (PASSIVE_SYNERGY[id] ? `[${PASSIVE_SYNERGY[id]}] ` : '') + CODEX_PASSIVE_DESC[id], tag: '' }));
-      else if (this.codexTab === 2) rows = Object.keys(CODEX_ITEM_DESC).map((id) => ({ id, name: ({ repair: '修理包', sail: '顺风旗', powder: '超载火药', ghost: '幽灵帆', vortex: '漩涡瓶', horn: '海怪号角', recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷', raft: '救生筏', sonar: '声呐浮标', stasis: '静滞网', tar: '焦油罐', bell: '声饵铃', grapple: '拖钩索', moor: '定海锚' })[id] || id, desc: CODEX_ITEM_DESC[id], tag: (ITEM_CAT[id] || ['道具'])[0], tagColor: (ITEM_CAT[id] || [])[1] }));
+      else if (this.codexTab === 2) rows = Object.keys(CODEX_ITEM_DESC).map((id) => {
+        const isNew = p18BadgeActive() && P18_NEW.items.includes(id);
+        return { id, name: ({ repair: '修理包', sail: '顺风旗', powder: '超载火药', ghost: '幽灵帆', vortex: '漩涡瓶', horn: '海怪号角', recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷', raft: '救生筏', sonar: '声呐浮标', stasis: '静滞网', tar: '焦油罐', bell: '声饵铃', grapple: '拖钩索', moor: '定海锚' })[id] || id, desc: CODEX_ITEM_DESC[id], tag: isNew ? '新' : (ITEM_CAT[id] || ['道具'])[0], tagColor: isNew ? 'rgba(216,199,164,0.92)' : (ITEM_CAT[id] || [])[1] };
+      });
       else {
         const evo = CONFIG.evolution || {};
         rows = CODEX_EVOLVE.map(([wId, pId, name]) => {
@@ -4727,12 +4946,14 @@ export class Menu {
           const needP = wId === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
           const wName = (CONFIG.weapons[wId] || {}).name || wId;
           const pName = (CONFIG.weapons[pId] || {}).name || pId;
+          const isNew = p18BadgeActive() && isP18NewEvolution(name);
           return {
             id: `evo_${wId}`,
             name,
             desc: `${EVO_SYNERGY[name] ? `[${EVO_SYNERGY[name]}] ` : ''}`
               + (narrow ? `${wName}+${pName}` : `${wName} Lv${needW} + ${pName} Lv${needP}`),
-            tag: '进化',
+            tag: isNew ? '新' : '进化',
+            tagColor: isNew ? 'rgba(216,199,164,0.92)' : undefined,
           };
         });
         // 退役进化同样不在图鉴展示（它们依赖的旧武器已不进局）。
@@ -4816,11 +5037,15 @@ export class Menu {
         }
         ctx.restore();
         if (!locked && it.tag) {
-          ctx.textAlign = 'right';
-          const hi = it.tag === '进化';
-          ctx.fillStyle = it.tagColor || (hi ? T.accentA(0.9) : 'rgba(150,168,160,0.78)');
-          ctx.font = `10px ${T.font}`;
-          _snapText(ctx, it.tag, x + colW - 7, y + (tiny ? rowH * 0.58 : 13));
+          if (it.tag === '新') {
+            drawTag(ctx, '新', x + colW - 7, y + (tiny ? rowH * 0.58 - 10 : 5), { size: 8, tone: 'paper', padX: 3, h: 12, align: 'right' });
+          } else {
+            ctx.textAlign = 'right';
+            const hi = it.tag === '进化';
+            ctx.fillStyle = it.tagColor || (hi ? T.accentA(0.9) : 'rgba(150,168,160,0.78)');
+            ctx.font = `10px ${T.font}`;
+            _snapText(ctx, it.tag, x + colW - 7, y + (tiny ? rowH * 0.58 : 13));
+          }
         }
         }
         if (stop) break;
@@ -4921,13 +5146,43 @@ export class Menu {
         _snapText(ctx, locked ? it.hint : it.stats, tx, y + cardH * 0.8, maxW);
       }
       if (it.tag) {
-        ctx.textAlign = 'right';
-        ctx.fillStyle = it.tagColor || (locked ? T.dim : 'rgba(150,168,160,0.78)');
-        ctx.font = `10px ${T.font}`;
-        _snapText(ctx, it.tag, x + colW - 7, y + (tiny ? 11 : 12));
+        if (it.tag === '新' && p18BadgeActive()) {
+          drawTag(ctx, '新', x + colW - 7, y + 3, { size: 8, tone: 'paper', padX: 3, h: 12, align: 'right' });
+        } else {
+          ctx.textAlign = 'right';
+          ctx.fillStyle = it.tagColor || (locked ? T.dim : 'rgba(150,168,160,0.78)');
+          ctx.font = `10px ${T.font}`;
+          _snapText(ctx, it.tag, x + colW - 7, y + (tiny ? 11 : 12));
+        }
       }
       ctx.restore();
     }
+  }
+
+  _contractStore() {
+    try {
+      const p = parseSaveRaw(readStored('nuchaogufan_contracts_v1', ''));
+      return p && !p.empty && !p.bad ? p.data : null;
+    } catch (e) { return null; }
+  }
+
+  _p18ContractProgress(id) {
+    const arc = (this.archive && this.archive.data) || {};
+    const seen = ((arc.maps || {})[id] | 0) > 0;
+    const st = this._contractStore();
+    const c = st && st.contract && st.contract[id] ? st.contract[id] : null;
+    const offered = c ? (c.offered | 0) : 0;
+    return {
+      seen: seen || offered > 0,
+      offered,
+      accepted: c ? (c.accepted | 0) : 0,
+      rejected: c ? (c.rejected | 0) : 0,
+    };
+  }
+
+  _p18ContractProgressText(id) {
+    const p = this._p18ContractProgress(id);
+    return `${p.seen ? '已遇 1/1' : '未遇 0/1'}${p.accepted ? ` · 已接受 ${p.accepted}` : ''}`;
   }
 
   _renderEcology(ctx, content) {
@@ -4936,10 +5191,12 @@ export class Menu {
     for (const id of FISH_ORDER) {
       const v = entryView('fish', id, data);
       if (!v) continue;
+      const isNew = p18BadgeActive() && P18_NEW.enemies.includes(id);
       rows.push({
         name: v.name, img: v.art || v.sprite, locked: v.locked,
         stats: v.stats, lore: v.lore, hint: v.hint,
-        tag: v.locked ? '未收录' : v.cat, tagColor: v.locked ? null : 'rgba(111,175,152,0.75)',
+        tag: v.locked ? '未收录' : (isNew ? '新' : v.cat),
+        tagColor: isNew && !v.locked ? 'rgba(216,199,164,0.92)' : (v.locked ? null : 'rgba(111,175,152,0.75)'),
       });
     }
     for (const id of BOSS_ORDER) {
@@ -4961,6 +5218,19 @@ export class Menu {
   _renderVoyage(ctx, content) {
     const data = (this.archive && this.archive.data) || {};
     const rows = MAP_ORDER.map((id) => {
+      // P19-02：契约条目（P18 新内容）未遇也直接显示名称/规则/条件/进度，不再藏成占位块
+      if (P18_NEW.contracts.includes(id)) {
+        const cat = P18_CATALOG.find((x) => x.group === 'contracts' && x.id === id);
+        const v = entryView('maps', id, data);
+        if (!cat) return null;
+        return {
+          name: (v && v.name) || cat.name, img: '', locked: false,
+          stats: `${cat.role} · ${cat.rule} · ${String(cat.time).split('（')[0]}`,
+          lore: `进度：${this._p18ContractProgressText(id)} · ${String(cat.time).split('（')[0]} 出现，接受/拒绝均算已遇`,
+          hint: '', tag: p18BadgeActive() ? '新' : '契约',
+          tagColor: p18BadgeActive() ? 'rgba(216,199,164,0.92)' : 'rgba(150,168,160,0.70)',
+        };
+      }
       const v = entryView('maps', id, data);
       if (!v) return null;
       return {
@@ -4972,8 +5242,117 @@ export class Menu {
     const prog = progressOf(data);
     this._renderCodexCards(ctx, content, rows, {
       header: `海图 ${prog.maps.got}/${prog.maps.total} · 每张海图第一次存活 30 秒后收录`,
-      imgCap: 72,
+      imgCap: 72, forceFull: true,
     });
+  }
+
+  _p18NewRows() {
+    const arc = (this.archive && this.archive.data) || {};
+    const eg = arc.endgame || {};
+    return P18_CATALOG.map((it) => {
+      let progress = '';
+      if (it.group === 'contracts') progress = this._p18ContractProgressText(it.id);
+      else if (it.group === 'modes') {
+        const st = this._modeEntryState(it.id);
+        progress = st.unlocked ? '已解锁' : `未解锁 ${st.progress}`;
+      } else if (it.group === 'endgame') {
+        if (it.id === 'abyss') {
+          const r = eg.abyss || {};
+          progress = `${r.runs | 0} 次 / 通关 ${r.clears | 0}`;
+        } else {
+          const r = eg.eye || {};
+          progress = `${r.runs | 0} 次 / ${eg.eyeUnlocked ? '已解锁' : '未解锁'}`;
+        }
+      }
+      return { ...it, progress, isNew: p18BadgeActive() };
+    });
+  }
+
+  // P19-02 图鉴新增页签「新潮」：P18 全部新内容（武器/进化/道具/敌人/契约/模式 + 终局）
+  // 名称、定位、一句规则全部直接可见；未解锁也照常预览，契约/终局显示条件与进度。
+  _renderNewWave(ctx, content) {
+    const T = theme();
+    // 终局条件/进度放在页脚，避免小屏 23 项压成看不清的细行
+    const rows = this._p18NewRows().filter((it) => it.group !== 'endgame');
+    const cols = content.w >= 420 ? 3 : 2;
+    const gapX = 5;
+    const gapY = content.h < 300 ? 3 : 5;
+    const rowsN = Math.ceil(rows.length / cols);
+    const headH = content.h < 220 ? 12 : 16;
+    const footH = content.h >= 230 ? 22 : 0;
+    const bodyH = content.h - headH - footH;
+    const rowH = Math.max(17, Math.floor((bodyH - (rowsN - 1) * gapY) / rowsN));
+    const colW = (content.w - gapX * (cols - 1)) / cols;
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.dim;
+    ctx.font = `bold ${content.h < 220 ? 9 : 10}px ${T.font}`;
+    _snapText(ctx, `本版新增 ${rows.length} 项 · 未解锁也可预览（名称 / 定位 / 一句规则）`, content.x, content.y + 10, content.w);
+    const y0 = content.y + headH;
+    for (let i = 0; i < rows.length; i++) {
+      const it = rows[i];
+      const col = i % cols, row = Math.floor(i / cols);
+      const x = content.x + col * (colW + gapX);
+      const y = y0 + row * (rowH + gapY);
+      const cardH = rowH - 2;
+      if (y + cardH > content.y + content.h + 1) break;
+      const small = cardH < 40;
+      ctx.save();
+      this._card(ctx, x, y, colW, cardH, { r: 6 });
+      ctx.fillStyle = it.isNew ? E1.paperA(0.55) : T.accentA(0.25);
+      ctx.fillRect(x + 1, y + 3, 1.5, Math.max(4, cardH - 6));
+      const tx = x + 7;
+      const prog = it.progress || '';
+      const progW = prog ? Math.min(colW * 0.40, content.w < 420 ? 36 : 54) : 0;
+      const nameFs = small ? 8.5 : 10;
+      const nameBase = y + (small ? Math.max(8.5, Math.min(11, cardH * 0.43)) : 12);
+      const roleFs = small ? 7 : 8;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.ink;
+      ctx.font = `bold ${nameFs}px ${T.font}`;
+      const roleW = small ? (Array.from(it.role).length * 7) : 0;
+      const nameMax = colW - 14 - (it.isNew ? 16 : 0) - (small ? roleW + 3 : 0);
+      _snapText(ctx, it.name, tx, nameBase, Math.max(24, nameMax));
+      if (small) {
+        const nw = Math.min(Math.max(24, nameMax), ctx.measureText(String(it.name)).width);
+        ctx.fillStyle = T.accentA(0.85);
+        ctx.font = `${roleFs}px ${T.font}`;
+        _snapText(ctx, it.role, tx + nw + 3, nameBase, roleW + 2);
+        ctx.fillStyle = T.sub;
+        ctx.font = `${cardH < 22 ? 7 : 8}px ${T.font}`;
+        _snapText(ctx, it.rule, tx, y + cardH - 2, Math.max(20, colW - 14 - progW - 2));
+      } else {
+        ctx.fillStyle = T.accentA(0.85);
+        ctx.font = `8px ${T.font}`;
+        _snapText(ctx, it.role, tx, y + 22, Math.max(30, colW - 14 - (it.isNew ? 16 : 0)));
+        ctx.fillStyle = T.sub;
+        ctx.font = `9px ${T.font}`;
+        _snapText(ctx, it.rule, tx, y + Math.min(cardH - 3, 35), Math.max(20, colW - 14 - progW - 2));
+      }
+      if (it.isNew) drawTag(ctx, '新', x + colW - 5, y + 3, { size: 7, tone: 'paper', padX: 2, h: 10, align: 'right' });
+      if (prog) {
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = it.group === 'contracts' || it.group === 'modes' ? E1.accentHi : T.dim;
+        ctx.font = `${small ? 7 : 8}px ${T.font}`;
+        _snapText(ctx, prog, x + colW - 5, y + cardH - 2, progW + 4);
+      }
+      ctx.restore();
+    }
+    if (footH) {
+      const eg = (this.archive && this.archive.data && this.archive.data.endgame) || {};
+      const cs = P18_NEW.contracts.filter((id) => this._p18ContractProgress(id).seen).length;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.dim;
+      ctx.font = `8px ${T.font}`;
+      const fy = content.y + content.h - 10;
+      _snapText(ctx, `契约 0:35/0:55/1:10 各出现一次（80%）· 已遇 ${cs}/3 · 可接受/拒绝`, content.x, fy, content.w);
+      _snapText(ctx, `终局 结算页主动下潜 · 深渊 ${(eg.abyss && eg.abyss.runs) | 0} 次 / 海眼 ${(eg.eye && eg.eye.runs) | 0} 次 ${eg.eyeUnlocked ? '已解锁' : '通关深渊解锁'}`, content.x, fy + 10, content.w);
+    }
+    ctx.restore();
   }
 
   _renderAchievements(ctx, content) {
