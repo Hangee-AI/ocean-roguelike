@@ -182,6 +182,11 @@ ESBUILD=<esbuild 0.28.2> node docs/handoff/P19-01/tools/build-playable.mjs \
 ## 8. 推送与 `git ls-remote` 证明
 
 - 推送方式：`git push origin p19/integration`（**非 force**）；未把 token 写入 remote URL / commit / 本报告 / 日志。
-- 推送后执行：`git ls-remote --heads origin p19/integration`，结果见 `docs/性能/P19-INT3/evidence/ls-remote.txt`。
+- 推送结果：`1852c31..c637e99  p19/integration -> p19/integration`（退出码 0，无 403）。
+- 推送后执行 `git ls-remote --heads origin p19/integration` 的实际输出（`docs/性能/P19-INT3/evidence/ls-remote.txt`）：
 
-（待推送后填入实际输出。）
+```
+c637e99eda23705e25c12df83ee02d37e5381422	refs/heads/p19/integration
+```
+
+> 上述 `c637e99` 为合入 P19-04/P19-08、v2 构建脚本、全部门禁/性能/冒烟/包体证据与本报告的首个推送提交；本行所在提交为在其上的 docs-only 更新（补录 ls-remote 证明），推送后最终远端头见共享盘 `ls-remote-final.txt`。
