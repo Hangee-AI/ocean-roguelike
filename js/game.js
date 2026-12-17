@@ -36,6 +36,7 @@ import { Leaderboard } from './leaderboard.js';
 import { Ads } from './ads.js';
 import { Boss } from './boss.js';
 import { BiomeBoss } from './biomeBoss.js';
+import { BOSS_SHOW_SPECS, bossShowSpec, applyBossShow, updateBossShows, renderBossStageFx } from './bossshows.js';
 import { RunEvents } from './runEvents.js';
 import { MAPS, WEAPON_DESC, WEAPON_COST, WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT } from './codexdata.js';
 import { Sound } from './audio.js';
@@ -1443,6 +1444,10 @@ export class Game {
     this.boss.tier = this.renderTier;
     this.bossKilled = false;
     this._bossWarned = false;
+    // P19-07 三段演出：舞台叠层/观测日志每局清空
+    this._bossStageFx = [];
+    this._bossShowLog = [];
+    this._bossShowState = null;
     // 局内随机事件：每局从 5 类里抽 3 类，顺序/落点走独立随机流（不扰动 eventRand）
     this.runEvents = new RunEvents(
       this.mapGen.map,
@@ -1497,8 +1502,10 @@ export class Game {
       const c = this._cine;
       c.t += dt;
       const p = Math.min(1, c.t / Math.max(0.01, c.dur));
-      if (p < 0.85 && c.punch) {
-        this.camera.punchK = Math.max(this.camera.punchK || 0, c.punch * (1 - p / 0.85));
+      const s = this.settings || {};
+      const camK = s.reduceShake ? 0 : (s.reduceFx ? 0.25 : 1);
+      if (p < 0.85 && c.punch && camK > 0) {
+        this.camera.punchK = Math.max(this.camera.punchK || 0, c.punch * camK * (1 - p / 0.85));
       }
       if (c.t >= c.dur) this._cine = null;
     }
@@ -1528,18 +1535,23 @@ export class Game {
     }
   }
 
-  // 海域 BOSS 登场时的环境反应：每张图用本图地形回应"它上来了"。
-  // 只做表现与既有地形状态（点燃渔屋），不新增伤害/不碰 config 平衡。
+  // P19-07 海域 BOSS 登场：每张图用本图地形回应"它上来了"。
+  // 演出只做表现与既有地形状态（点燃渔屋），不新增伤害/不碰 config 平衡。
   _bossEntrance(e) {
-    const type = (this.boss && this.boss.type) || 'reef';
+    const type = (this.boss && this.boss.type) || e.bossType || 'reef';
     const map = this.mapGen && this.mapGen.map;
     const fx = (map && map.fx) || {};
     const x = e.x, y = e.y;
-    this._cine = { t: 0, dur: 2.4, punch: 0.045 };
+    const show = applyBossShow(this, 'entrance', e);
+    const deg = show.deg;
+    const camSpec = show.spec.entrance.camera;
+    // 运镜慢推由 _updateCine 读设置降级；reduceShake 时 punch=0
+    this._cine = { t: 0, dur: camSpec.dur, punch: camSpec.punch };
     if (type === 'ice') {
       // 冰面震动：一段持续余震，震感从强到弱
-      this.camera.addShake(16);
-      this._rumble = { t: 1.8, max: 1.8, amp: 5 };
+      this._rumble = deg.camScale > 0
+        ? { t: 1.8, max: 1.8, amp: 5 * deg.camScale }
+        : null;
       this.vfx.shock(x, y, 240, '#bfeaff', 0.9);
     } else if (type === 'village') {
       // 渔村火光：最近的两间渔屋被余波点燃，mapbiome 会继续烧完并留下补给
@@ -1555,29 +1567,99 @@ export class Game {
         if (st && st.burnFx) st.burnFx.push({ x: L.x, y: L.y, t: 4.2, max: 4.2, phase: Math.random() * Math.PI * 2 });
         this.vfx.shock(L.x, L.y, 62, '#ff9a5c', 0.6);
       }
-      this.camera.addShake(9);
       this.vfx.shock(x, y, 200, '#ff9a5c', 0.8);
     } else if (type === 'graveyard') {
-      // 残骸作响：铁链绷紧、木板松动
-      this.camera.addShake(13);
+      // 残骸作响：铁链绷紧、木板松动（低特效减少飞散数量）
       const wrecks = fx.wrecks || [];
-      for (const L of wrecks.slice(0, 3)) {
+      const n = Math.max(1, Math.round(3 * deg.fxScale));
+      for (const L of wrecks.slice(0, n)) {
         this.vfx.wood(L.x, L.y, Math.random() * Math.PI * 2, 0.8);
       }
       this.vfx.shock(x, y, 210, '#c8b090', 0.8);
     } else if (type === 'trench') {
       // 裂谷吸力增强：沟缘同心压力环 + 更重的镜头压迫 + 1.8s 额外吸力
-      this.camera.addShake(14);
       this._cine.pull = 1.8;
       const T = fx.trench;
       if (T) this.vfx.shock(T.x, T.y, T.r1 * 0.72, '#8fb8ff', 1.1);
       this.vfx.shock(x, y, 200, '#8fb8ff', 0.8);
     } else {
       // 珊瑚礁湖：礁柱升起带起一圈浑水与碎屑
-      this.camera.addShake(12);
       this.vfx.splash(x, y, 1.4);
       this.vfx.shock(x, y, 220, '#ff9a9a', 0.85);
     }
+    e.segment = 'entrance';
+    e.blocking = false;
+    e.stageText = show.seg.stage.label;
+    e.showColor = show.spec.color;
+    e.showAccent = show.spec.accent;
+    e.showDur = show.seg.dur;
+  }
+
+  // P19-07 二阶段转场：地形已由 biomeBoss._enrage 改写；这里叠加镜头/冲击/规则提示信号。
+  // 规则层信号（招式池切换 + 新招名/提示）来自 bossRage.ruleSignal，HUD 展示并常驻血条副标。
+  _bossPhase(e) {
+    const type = (this.boss && this.boss.type) || e.bossType || 'reef';
+    const show = applyBossShow(this, 'phase', e);
+    const deg = show.deg;
+    const x = e.x, y = e.y;
+    // 舞台冲击波随本图色；低特效由 vfx 档位与舞台叠层共同收敛
+    this.vfx.shock(x, y, 170, show.spec.color, 0.5);
+    if (type === 'graveyard') {
+      const wrecks = (this.mapGen && this.mapGen.map && this.mapGen.map.fx && this.mapGen.map.fx.wrecks) || [];
+      const n = Math.max(1, Math.round(2 * deg.fxScale));
+      for (const L of wrecks.slice(0, n)) this.vfx.wood(L.x, L.y, Math.random() * Math.PI * 2, 0.7);
+    }
+    if (!e.ruleSignal) {
+      const d = this.boss && this.boss.def;
+      const mv = d && d.tideMove;
+      if (mv) {
+        const meta = (d.moves && d.moves[mv]) || {};
+        e.ruleSignal = {
+          kind: 'movePoolSwitch', phase: 2, added: [mv], newMove: mv,
+          newMoveName: meta.name || mv, newMoveTip: meta.tip || '',
+          text: `二阶段 · 招式池切换：解锁【${meta.name || mv}】`,
+        };
+      }
+    }
+    e.segment = 'phase';
+    e.blocking = false;
+    e.stageText = show.seg.stage.label;
+    e.showColor = show.spec.color;
+    e.showAccent = show.spec.accent;
+    e.showDur = show.seg.dur;
+  }
+
+  // P19-07 击杀高潮：每只 BOSS 独立镜头/音效/舞台收束；撤离倒计时开始后不慢动作、不压倒计时。
+  _bossKillClimax(e) {
+    const type = (this.boss && this.boss.type) || e.bossType || 'reef';
+    const def = (this.boss && this.boss.def) || {};
+    const evac = !!(this.evacuating && !this.finished);
+    const show = applyBossShow(this, 'kill', e);
+    const deg = show.deg;
+    const ex = FEEL.execute || {};
+    const motionK = deg.reduceShake ? 0 : (deg.reduceFx ? 0.4 : 1);
+    if (!evac) {
+      if (ex.hitstop && motionK > 0) this._applyHitstop(ex.hitstop * motionK);
+      if (ex.slowmo && motionK > 0) this.slowmo = Math.max(this.slowmo || 0, ex.slowmo * motionK);
+    }
+    // 既有水花/木屑/冲击保留；数量由 vfx 质量档在低特效时自然收敛
+    this.vfx.boom(e.x, e.y, 2.4, 'boss');
+    this.vfx.wood(e.x, e.y, Math.random() * Math.PI * 2, 2.2);
+    this.vfx.shock(e.x, e.y, 320, null, 1.0);
+    this.vfx.shock(e.x, e.y, 180, null, 0.7);
+    this.vfx.splash(e.x, e.y, 2.1);
+    if (this.settings && this.settings.vibrate) {
+      this.platform.vibrate(evac || deg.degraded ? 'medium' : 'heavy');
+    }
+    e.segment = 'kill';
+    e.blocking = false;
+    e.evacCompact = evac;
+    e.killName = e.killName || def.name || (this.boss && this.boss.bossName) || '巨兽';
+    e.killLine = e.killLine || def.killLine || `斩杀${e.killName} · 遗物散落海面`;
+    e.stageText = show.seg.stage.label;
+    e.showColor = show.spec.color;
+    e.showAccent = show.spec.accent;
+    e.showDur = show.seg.dur;
   }
 
   // 结算叙事：胜利/失败各一句，绑定本局海图；失败时把既有死因拼在句首。
@@ -5637,7 +5719,19 @@ export class Game {
       // 主动大招：HUD 只读冷却，施放由 game._castSkill 结算（字段与 hud.js ULTIMATE 对齐）
       skill: player.skill,
       boss: this.boss && this.boss.active
-        ? { hp: Math.round(this.boss.hp), maxHp: this.boss.maxHp, state: this.boss.state, enraged: !!this.boss.enraged, tide: !!this.boss.tide, trial: !!this.boss.trial, move: this.boss.attack, name: this.boss.name, type: this.boss.type }
+        ? (() => {
+          const def = this.boss.def || null;
+          const tideMove = def && def.tideMove ? def.tideMove : '';
+          const tideMoveName = def && def.moves && def.moves[tideMove]
+            ? def.moves[tideMove].name : '';
+          return {
+            hp: Math.round(this.boss.hp), maxHp: this.boss.maxHp, state: this.boss.state,
+            enraged: !!this.boss.enraged, tide: !!this.boss.tide, trial: !!this.boss.trial,
+            move: this.boss.attack, name: this.boss.name, type: this.boss.type,
+            phase: this.boss.tide ? 2 : 1, tideMove, tideMoveName,
+            stage: this.boss.state === 'recover' ? 'recover' : this.boss.state,
+          };
+        })()
         : null,
     };
   }
@@ -6042,7 +6136,10 @@ export class Game {
       // 联机 PvP 2.0：BOSS 由主机 PvpSim 单独生成/同步，本地不再刷第二只
       if (!this.online) this.boss.update(dt, alive, this.events, this.director.time, anchor);
       if (this.boss.pendingShake > 0) {
-        this.camera.addShake(this.boss.pendingShake);
+        // 低特效/降低震动统一收敛 BOSS 事件震屏，避免绕过设置
+        const s = this.settings || {};
+        const psc = s.reduceShake ? 0 : (s.reduceFx ? 0.35 : 1);
+        if (psc > 0) this.camera.addShake(this.boss.pendingShake * psc);
         this.boss.pendingShake = 0;
       }
       this._updateBossBarAudio();
@@ -6060,6 +6157,7 @@ export class Game {
     this.camera.update(dt);
     this.camera.follow(dt, cameraTarget);
     this._updateCine(dt);
+    updateBossShows(this, dt);
 
     // 船尾迹与船头白沫（两艘船共用同一粒子系统）
     this._updateWakes(dt);
@@ -6193,19 +6291,8 @@ export class Game {
       } else if (e.type === 'bossKill') {
         this.bossKilled = true;
         this._bossSeg = 0;
-        // BOSS 处决：整局最重的一档——110ms 封顶顿帧 + 0.42s 慢动作 + 强震屏 + 镜头形变
-        const ex = FEEL.execute;
-        this._applyHitstop(ex.hitstop);
-        this.slowmo = Math.max(this.slowmo || 0, ex.slowmo);
-        this.camera.addShake(ex.shake);
-        this.camera.punch(ex.punch);
-        this.camera.addKick(Math.cos(this.players[0].ship.angle || 0), Math.sin(this.players[0].ship.angle || 0), 3.2);
-        this.vfx.boom(e.x, e.y, 2.4, 'boss');
-        this.vfx.wood(e.x, e.y, Math.random() * Math.PI * 2, 2.2);
-        this.vfx.shock(e.x, e.y, 320, null, 1.0);
-        this.vfx.shock(e.x, e.y, 180, null, 0.7);
-        this.vfx.splash(e.x, e.y, 2.1);
-        if (this.settings.vibrate) this.platform.vibrate('heavy');
+        // P19-07 击杀高潮：五海域各自镜头/音效/舞台收束；撤离倒计时期间不慢动作不压屏
+        this._bossKillClimax(e);
       } else if (e.type === 'bossSummon') {
         // 沉船母巢召唤：直接吐进鱼群，受场上数量预算约束（路线图 §4 同屏 ≤60）
         const cap = CONFIG.bossNest.summonCap;
@@ -6225,11 +6312,6 @@ export class Game {
         }
       } else if (e.type === 'bossRise') {
         this._bossSeg = 4;   // 新 BOSS / 二次上涌：血条分段重新计数
-        // 巨兽上涌：重震 + 短暂慢动作。水幕/气泡/涟漪由 boss.js 自绘，
-        // 不再叠通用等离子爆点（其紫白闪光会盖住巨兽剪影，读不出造型）
-        this.camera.addShake(10);
-        this.slowmo = Math.max(this.slowmo || 0, 0.22);
-        if (this.settings.vibrate) this.platform.vibrate('heavy');
         // 五海域专属：把绰号 / 环境提示 / 本图色一并交给 HUD 的登场演出
         const def = this.boss && this.boss.def;
         if (def) {
@@ -6238,10 +6320,14 @@ export class Game {
           e.color = def.color || '';
         }
         this._bossEntrance(e);
+        // 上涌慢动作同样受降级：降低震动/特效时压短或取消，不打断 3 分钟节奏
+        const s = this.settings || {};
+        const slow = s.reduceShake ? 0 : (s.reduceFx ? 0.08 : 0.22);
+        if (slow > 0) this.slowmo = Math.max(this.slowmo || 0, slow);
+        if (this.settings && this.settings.vibrate) this.platform.vibrate(s.reduceShake || s.reduceFx ? 'medium' : 'heavy');
       } else if (e.type === 'bossRage') {
-        // 二阶段暴怒：短促震屏 + 赤红冲击波（boss.js 自绘，战斗继续）
-        this.camera.addShake(8);
-        this.vfx.shock(e.x, e.y, 180, null, 0.5);
+        // 二阶段转场：规则层信号（招式池切换）+ 本图镜头/音效/舞台回应；不慢动作、不锁输入
+        this._bossPhase(e);
       } else if (e.type === 'eliteSpawn') {
         // 精英入场：落点水花 + 贴水面泡沫环，让玩家先看见再决定打/绕
         this._eliteEntry(e.x, e.y, e.affix);
@@ -6400,9 +6486,15 @@ export class Game {
       case 'depthBoom': this.sound.play('depthBoom'); break;
       case 'oilSpray': this.sound.play('oil'); break;
       case 'jumpSlam': this.sound.play('jump'); break;
-      case 'bossKill': this.sound.play('bossDead'); break;
-      case 'bossRise': this.sound.play('bossRise'); break;
-      case 'bossRage': this.sound.play('bossRage'); break;
+      case 'bossKill':
+        this.sound.play(BOSS_SHOW_SPECS[e.bossType] ? `bossKill_${e.bossType}` : 'bossDead');
+        break;
+      case 'bossRise':
+        this.sound.play(BOSS_SHOW_SPECS[e.bossType] ? `bossRise_${e.bossType}` : 'bossRise');
+        break;
+      case 'bossRage':
+        this.sound.play(BOSS_SHOW_SPECS[e.bossType] ? `bossPhase_${e.bossType}` : 'bossRage');
+        break;
       case 'bossSummon': this.sound.play('bossSummon'); break;
       case 'bossTelegraph': this.sound.play('bossTell'); break;
       case 'bossSweep': this.sound.play('bossSweep'); break;
@@ -7330,6 +7422,8 @@ export class Game {
     this.fx.render(ctx, cam);
     // 攻击特效层：三段式爆点/残影/冲击环，世界层降级时跟随低分辨率合成
     this.vfx.render(ctx, cam);
+    // P19-07 BOSS 三段舞台叠层：压在水面/战斗特效之上、鱼群与船体之下
+    renderBossStageFx(ctx, cam, this);
     this._renderPickupFx(ctx, cam);
     // 鱼群实体压在所有战斗特效之上（同屏最大者优先不被遮挡）
     this.fishSchool.render(ctx, cam, this.sea, this.images);

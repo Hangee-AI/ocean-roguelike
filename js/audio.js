@@ -646,10 +646,56 @@ export class Sound {
     g.connect(bus);
   }
 
+  // P19-07 五海域 BOSS 三段（入场/二阶段/击杀）专属音色：
+  // 同一套合成器，按海域换音区/材质，按段落换长度与走向；低端机自动少一层。
+  _bossShowSound(name) {
+    const m = /^boss(Rise|Phase|Kill)_(reef|ice|village|graveyard|trench)$/.exec(name);
+    if (!m) return;
+    if (!this._can(name, 0.32)) return;
+    const seg = m[1];
+    const type = m[2];
+    const sfx = { track: 'sfx' };
+    const low = this.low;
+    // 五海域音色基底：不同根音 + 波形 + 噪声频段，听得出是哪片海
+    const base = {
+      reef: { root: 74, wave: 'triangle', hi: 392, noise: 420, ntype: 'bandpass', nsweep: 720, slide: seg === 'Rise' ? 1.18 : seg === 'Phase' ? 1.42 : 0.86 },
+      ice: { root: 196, wave: 'sine', hi: 1174, noise: 3400, ntype: 'highpass', nsweep: 5200, slide: seg === 'Rise' ? 1.25 : seg === 'Phase' ? 1.55 : 0.7 },
+      village: { root: 110, wave: 'sawtooth', hi: 330, noise: 900, ntype: 'bandpass', nsweep: 220, slide: seg === 'Rise' ? 1.3 : seg === 'Phase' ? 1.5 : 0.75 },
+      graveyard: { root: 55, wave: 'square', hi: 185, noise: 1600, ntype: 'bandpass', nsweep: 380, slide: seg === 'Rise' ? 1.15 : seg === 'Phase' ? 1.36 : 0.8 },
+      trench: { root: 42, wave: 'sawtooth', hi: 126, noise: 160, ntype: 'lowpass', nsweep: 760, slide: seg === 'Rise' ? 1.32 : seg === 'Phase' ? 1.65 : 0.6 },
+    }[type];
+    if (!base) return;
+    if (seg === 'Rise') {
+      const dur = 1.8;
+      this._tone(base.root, base.wave, dur, 0.105, { ...sfx, slide: base.slide });
+      this._noise(dur * 0.9, 0.085, base.noise, base.ntype, { ...sfx, sweep: base.nsweep });
+      if (!low) {
+        this._tone(base.root * 2, 'triangle', 1.2, 0.04, { ...sfx, delay: 0.22, slide: 0.86 });
+        this._tone(base.hi, 'sine', 0.7, 0.026, { ...sfx, delay: 0.42, slide: 1.04 });
+      }
+    } else if (seg === 'Phase') {
+      const dur = 1.05;
+      this._tone(base.root * 1.5, base.wave, dur * 0.8, 0.10, { ...sfx, slide: base.slide });
+      this._tone(base.root * 2.25, 'triangle', dur * 0.6, 0.045, { ...sfx, delay: 0.12, slide: 1.48 });
+      this._noise(dur * 0.85, 0.075, base.noise * 1.5, base.ntype, { ...sfx, sweep: base.nsweep * 1.3, q: 1.6 });
+      if (!low) this._tone(base.hi * 1.5, 'sine', 0.55, 0.03, { ...sfx, delay: 0.28, slide: 1.3 });
+    } else {
+      const dur = 1.55;
+      this._tone(base.root * 0.75, 'sine', dur, 0.12, { ...sfx, slide: 0.52 });
+      this._tone(base.root, base.wave, dur * 0.72, 0.08, { ...sfx, slide: 0.62 });
+      this._noise(dur * 0.85, 0.10, base.noise, base.ntype, { ...sfx, sweep: base.nsweep * 0.4 });
+      if (!low) {
+        this._tone(base.hi, 'sine', 0.85, 0.032, { ...sfx, delay: 0.28, slide: 1.32 });
+        this._tone(base.hi * 1.5, 'triangle', 0.75, 0.024, { ...sfx, delay: 0.42, slide: 1.18 });
+      }
+    }
+  }
+
   // ── 音效 ──────────────────────────────────────────────────────────────
   // opts: { src, damage, evo } 只影响音色/力度，不改变玩法
   play(name, opts = {}) {
     if (!this.ok || this._bgPaused || !this.sfxOn) return;
+    if (/^boss(Rise|Phase|Kill)_/.test(name)) { this._bossShowSound(name); return; }
     const sfx = { track: 'sfx' };
     switch (name) {
       case 'cannon': {

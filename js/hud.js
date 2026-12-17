@@ -141,6 +141,7 @@ export class Hud {
     this.hideBanner = false;  // 升级三选一打开时隐藏横幅，避免与卡片标题叠字
     this.evo = null;          // 进化全屏演出（《发售路线图》§0 升级/技能：进化演出）
     this.bossIntro = null;    // Boss 上涌 / 暴怒演出（深海威胁的压迫感）
+    this.bossKillCue = null;  // P19-07 击杀高潮卡（五海域各自收束文案，≤0.75s，不挡撤离倒计时）
     this.eliteMarks = [];     // 精英入场标记（世界坐标涟漪 + 词缀名）
     this.castFx = 0;          // 大招施放的全屏闪光余量
     this.skillPulse = 0;      // 大招按钮就绪呼吸相位
@@ -434,10 +435,18 @@ export class Hud {
       }
     } else if (e.type === 'bossKill') {
       this._bumpCombo(3);
-      this._pushFloater(e.x, e.y - 60, `斩杀巨兽 +${e.score}`, 1.8, 20, this._col('elite', T.hudAccent));
-      this._pushFeed({ kind: 'elite', score: e.score, text: '处决 · 深海巨兽' });
+      const kName = e.killName || '巨兽';
+      const kLine = e.killLine || `斩杀${kName} · 遗物散落海面`;
+      this._pushFloater(e.x, e.y - 60, `斩杀${kName} +${e.score}`, 1.8, 20, this._col('elite', T.hudAccent));
+      this._pushFeed({ kind: 'elite', score: e.score, text: `处决 · ${kName}` });
       this.executeFx = 1;
-      this.streakEnd = { n: Math.max(this.combo, 10), best: this.combo, t: 2.6, dur: 2.6, boss: true };
+      this.bossKillCue = {
+        t: 0, dur: e.showDur || 0.75, name: kName, line: kLine,
+        stageText: e.stageText || '',
+        color: e.showColor || '#d8c7a4', accent: e.showAccent || '#ffd98e',
+        evacuating: !!e.evacCompact, blocking: false,
+      };
+      this.streakEnd = { n: Math.max(this.combo, 10), best: this.combo, t: 2.6, dur: 2.6, boss: true, name: kName };
     } else if (e.type === 'jumpSlam') {
       this._pushFloater(e.x, e.y - 34, '跳 浪 !', 0.9, 19, '#d8c7a4');
     } else if (e.type === 'xp') {
@@ -617,17 +626,25 @@ export class Hud {
     };
   }
 
-  // 点击跳过当前关键演出（海图引入 / 进化定格 / BOSS 登场）；返回是否确实跳过了演出
+  // 点击跳过当前关键演出（海图引入 / 进化定格 / BOSS 登场）；返回是否消费这次点击
   skipCutscene() {
     let hit = false;
-    if (this.intro) { this.intro = null; hit = true; }
-    if (this.evo) { this.evo = null; hit = true; }
-    if (this.bossIntro) { this.bossIntro = null; hit = true; }
-    return hit;
+    let consumed = false;
+    if (this.intro) { this.intro = null; hit = true; consumed = true; }
+    if (this.evo) { this.evo = null; hit = true; consumed = true; }
+    if (this.bossIntro) {
+      const blocking = this.bossIntro.blocking !== false;
+      this.bossIntro = null; hit = true;
+      if (blocking) consumed = true;
+    }
+    return consumed;
   }
 
   _shakeScale() {
-    return this.settings && this.settings.reduceShake ? 0 : 1;
+    if (!this.settings) return 1;
+    if (this.settings.reduceShake) return 0;
+    if (this.settings.reduceFx) return 0.35;
+    return 1;
   }
 
   // 开局海图引入：只用字体层级与细线做"航海日志"感，不加光晕、不压暗战场中心。
@@ -705,21 +722,32 @@ export class Hud {
     ctx.restore();
   }
 
-  // Boss 演出状态：上涌（2.4s，红调压场）与暴怒（1.4s，短促警示），点击可跳过
+  // Boss 演出状态：上涌（2.0s）与二阶段转场（0.75s，短促警示），点击可跳过但不吞输入
   _startBossIntro(e, mode) {
     const isRage = mode === 'rage';
     const biomeBoss = e.bossType && e.bossType !== 'nest' && e.bossType !== 'beast';
+    const specDur = biomeBoss ? (e.showDur || (isRage ? 0.75 : 2.0)) : (isRage ? 1.4 : 2.4);
+    const rs = e.ruleSignal || null;
+    const ruleText = rs
+      ? `${rs.text || `二阶段 · 招式池切换：解锁【${rs.newMoveName || rs.newMove || ''}】`}${rs.newMoveTip ? ` · ${rs.newMoveTip}` : ''}`
+      : '';
     this.bossIntro = {
       t: 0,
-      // 五海域 BOSS 的上涌演出与 riseTime 对齐（2.0s），保证首次预警不被压场遮住；普通巨兽保留 E5 缩短后的 2.4s
-      dur: isRage ? 1.4 : (biomeBoss ? 2.0 : 2.4),
+      dur: specDur,
       mode,
+      segment: e.segment || (isRage ? 'phase' : 'entrance'),
       bossType: e.bossType || null,
       name: e.name || (e.bossType === 'nest' ? '沉船母巢' : '深海巨兽'),
       epithet: isRage ? '' : (e.epithet || ''),
       cue: e.cue || '',
       phaseName: e.phaseName || '',
-      color: isRage ? '#b4655a' : (e.color || '#b4655a'),
+      ruleText,
+      newMoveName: rs ? (rs.newMoveName || rs.newMove || '') : (e.newMoveName || ''),
+      stageText: e.stageText || '',
+      color: isRage ? (e.showColor || '#b4655a') : (e.showColor || e.color || '#b4655a'),
+      accent: isRage ? (e.showAccent || '#ffd98e') : (e.showAccent || e.color || '#d8c7a4'),
+      // P19-07：五海域 BOSS 演出不拦截输入（可点击跳过，但触控仍落到摇杆/按钮）
+      blocking: !biomeBoss,
     };
   }
 
@@ -840,6 +868,13 @@ export class Hud {
     if (this.bossIntro) {
       this.bossIntro.t += dt;
       if (this.bossIntro.t >= this.bossIntro.dur) this.bossIntro = null;
+    }
+    if (this.bossKillCue) {
+      this.bossKillCue.t += dt;
+      if (this.bossKillCue.t >= this.bossKillCue.dur) {
+        this.bossKillCue = null;
+        this.executeFx = 0;
+      }
     }
     for (let i = this.eliteMarks.length - 1; i >= 0; i--) {
       this.eliteMarks[i].t += dt;
@@ -1418,19 +1453,24 @@ export class Hud {
     if (!b) return;
     // 撤离最后 10 秒二阶段才触发时不压屏：倒计时和走位优先，血条标题仍会写"二阶段"
     if (b.mode === 'rage' && extra && extra.evacuating && !extra.finished) return;
+    // 演出绝不压住高危预警前摇：BOSS 处于 telegraph 时让位给预警扇区/射线
+    if (extra && extra.boss && extra.boss.state === 'telegraph') return;
+    const lowFx = !!(this.settings && this.settings.reduceFx);
     const t = b.t;
-    const fadeIn = Math.min(1, t / 0.22);
-    const fadeOut = Math.min(1, Math.max(0, (b.dur - t) / 0.5));
+    const short = b.dur < 1.0; // 二阶段转场 0.75s：入场/副标题/规则信号提前到位
+    const fadeIn = Math.min(1, t / (short ? 0.08 : 0.22));
+    const fadeOut = Math.min(1, Math.max(0, (b.dur - t) / (short ? 0.16 : 0.5)));
     const alpha = Math.min(fadeIn, fadeOut);
     const isRage = b.mode === 'rage';
     const cx = w / 2, cy = h * 0.4;
 
     ctx.save();
     // 暗场偏红：危险感来自边缘，中心仍留出战场可读性（BOSS 扇形预警必须看得见）
+    const darkK = (isRage ? 0.78 : 1) * (lowFx ? 0.58 : 1);
     const g = ctx.createRadialGradient(cx, cy, 40, cx, cy, Math.max(w, h) * 0.66);
-    g.addColorStop(0, `rgba(24,5,3,${(0.16 * alpha).toFixed(3)})`);
-    g.addColorStop(0.62, `rgba(12,3,2,${(0.44 * alpha).toFixed(3)})`);
-    g.addColorStop(1, `rgba(3,2,2,${(0.68 * alpha).toFixed(3)})`);
+    g.addColorStop(0, `rgba(24,5,3,${(0.16 * alpha * darkK).toFixed(3)})`);
+    g.addColorStop(0.62, `rgba(12,3,2,${(0.44 * alpha * darkK).toFixed(3)})`);
+    g.addColorStop(1, `rgba(3,2,2,${(0.68 * alpha * darkK).toFixed(3)})`);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
 
@@ -1461,13 +1501,14 @@ export class Hud {
     ctx.fillStyle = bg;
     ctx.fillRect(0, by2 - 46, w, 46);
 
-    // 上涌气泡：从屏幕底部升起，越往上越淡（"有东西从深处上来"）
-    for (let i = 0; i < 22; i++) {
+    // 上涌气泡：从屏幕底部升起，越往上越淡（"有东西从深处上来"）；低特效减少数量
+    const bubbleN = lowFx ? 6 : 22;
+    for (let i = 0; i < bubbleN; i++) {
       const seed = (i * 97 % 23) / 23;
       const cycle = ((t * 0.55 + seed) % 1);
       const px = cx + Math.sin(i * 2.7 + t * 0.6) * (70 + seed * w * 0.34);
       const py = h - cycle * h * 0.78;
-      ctx.globalAlpha = (1 - cycle) * 0.42 * alpha;
+      ctx.globalAlpha = (1 - cycle) * (lowFx ? 0.3 : 0.42) * alpha;
       ctx.fillStyle = i % 3 === 0 ? '#b4655a' : T.hudDim;
       ctx.beginPath();
       ctx.arc(px, py, 1.2 + seed * 2.4, 0, Math.PI * 2);
@@ -1482,15 +1523,15 @@ export class Hud {
     if (pic) {
       const sz = Math.min(250, Math.max(150, Math.min(w, h) * 0.36));
       ctx.save();
-      ctx.globalAlpha = alpha * 0.38;
+      ctx.globalAlpha = alpha * (lowFx ? 0.22 : 0.38);
       ctx.drawImage(pic, cx - sz / 2, cy - sz / 2 - 8, sz, sz);
       ctx.restore();
     }
     const clamp01 = (v) => Math.max(0, Math.min(1, v));
-    const reveal = clamp01((t - 0.14) / 0.3);
+    const reveal = clamp01((t - (short ? 0.03 : 0.14)) / (short ? 0.12 : 0.3));
     const ease = 1 - Math.pow(1 - reveal, 3);
-    const labelA = alpha * clamp01((t - 0.08) / 0.2);
-    const subA = alpha * clamp01((t - 0.62) / 0.3);
+    const labelA = alpha * clamp01((t - (short ? 0.02 : 0.08)) / (short ? 0.06 : 0.2));
+    const subA = alpha * clamp01((t - (short ? 0.14 : 0.62)) / (short ? 0.08 : 0.3));
 
     // 标签：警示条 + 事件名（深描边保证压在巨兽亮部也读得清）
     ctx.globalAlpha = labelA;
@@ -1560,6 +1601,50 @@ export class Hud {
     ctx.strokeText(sub, cx, cy + 60);
     ctx.fillStyle = '#d8c7a4';
     _snapText(ctx, sub, cx, cy + 60);
+
+    // P19-07 二阶段规则层信号：明确写出"招式池切换 + 解锁新招 + 一句话应对"，不是只换色
+    if (b.ruleText) {
+      const maxW = Math.min(w - 44, 460);
+      ctx.font = `bold ${w < 520 ? 11 : 12}px ${T.font}`;
+      const lines = this._wrapLines(ctx, b.ruleText, maxW - 20, 3);
+      const lineH = 15;
+      const panelH = lines.length * lineH + (b.stageText ? 16 : 0) + 12;
+      const py0 = cy + 78;
+      ctx.globalAlpha = subA * 0.9;
+      ctx.fillStyle = 'rgba(5,3,4,0.9)';
+      ctx.beginPath();
+      const rr = 8, pwid = maxW, px0 = cx - pwid / 2;
+      ctx.moveTo(px0 + rr, py0);
+      ctx.arcTo(px0 + pwid, py0, px0 + pwid, py0 + panelH, rr);
+      ctx.arcTo(px0 + pwid, py0 + panelH, px0, py0 + panelH, rr);
+      ctx.arcTo(px0, py0 + panelH, px0, py0, rr);
+      ctx.arcTo(px0, py0, px0 + pwid, py0, rr);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = b.accent || '#ffd98e';
+      ctx.fillRect(px0 + 4, py0 + 5, 3, panelH - 10);
+      ctx.globalAlpha = subA;
+      ctx.fillStyle = b.accent || '#ffd98e';
+      ctx.textAlign = 'center';
+      for (let i = 0; i < lines.length; i++) {
+        _snapText(ctx, lines[i], cx, py0 + 8 + i * lineH + 6, maxW - 20);
+      }
+      if (b.stageText) {
+        ctx.fillStyle = 'rgba(224,238,236,0.86)';
+        ctx.font = `${w < 520 ? 10 : 11}px ${T.font}`;
+        _snapText(ctx, this._clip(ctx, `舞台 · ${b.stageText}`, maxW - 20), cx, py0 + 10 + lines.length * lineH + 5, maxW - 20);
+      }
+    } else if (b.stageText) {
+      // 入场/击杀也把"舞台发生了什么"以一行小字说清，避免只剩名字
+      const maxW = Math.min(w - 44, 440);
+      ctx.globalAlpha = subA * 0.92;
+      ctx.font = `${w < 520 ? 10 : 11}px ${T.font}`;
+      ctx.fillStyle = 'rgba(5,3,4,0.78)';
+      const swid = Math.min(maxW, ctx.measureText(b.stageText).width + 20);
+      ctx.fillRect(cx - swid / 2, cy + 76, swid, 18);
+      ctx.fillStyle = 'rgba(232,242,238,0.9)';
+      _snapText(ctx, this._clip(ctx, `舞台 · ${b.stageText}`, maxW - 12), cx, cy + 85, maxW - 12);
+    }
     ctx.restore();
   }
 
@@ -1865,10 +1950,14 @@ export class Hud {
     ctx.lineWidth = 1;
     ctx.strokeRect(x - 2, y - 2, bw + 4, bh + 4);
     if (rage) {
-      this._plate(ctx, w / 2 - 54, y + bh + 2, 108, 16, 0.78, 6);
-      ctx.fillStyle = 'rgba(255,176,152,0.96)';
+      // 规则层信号常驻：二阶段后血条副标直接写解锁的新招名（不只是一行颜色/文字提示）
+      const newMove = b.tide ? (b.tideMoveName || b.tideMove || '') : '';
+      const subLabel = newMove ? `二阶段 · 新招【${newMove}】` : `暴怒 · ${phaseLabel}`;
       ctx.font = `bold 10px ${T.font}`;
-      _snapText(ctx, `暴怒 · ${phaseLabel}`, w / 2, y + bh + 11);
+      const slw = Math.min(210, Math.ceil(ctx.measureText(subLabel).width) + 20);
+      this._plate(ctx, w / 2 - slw / 2, y + bh + 2, slw, 16, 0.78, 6);
+      ctx.fillStyle = 'rgba(255,176,152,0.96)';
+      _snapText(ctx, subLabel, w / 2, y + bh + 11, slw - 8);
     }
     ctx.restore();
   }
@@ -1970,7 +2059,7 @@ export class Hud {
     ctx.font = `bold 13px ${T.font}`;
     ctx.fillStyle = s.boss ? '#d8c7a4' : '#d8c7a4';
     const raw = s.boss
-      ? '处决 · 巨兽沉没'
+      ? `处决 · ${s.name ? `${s.name}沉没` : '巨兽沉没'}`
       : `连杀终结 ×${s.n} · 本段最高 ×${s.best}`;
     // 同样是固定居中文字：数字变大时也不能顶出 16px 安全边距。
     const txt = this._clip(ctx, raw, w - 32);
@@ -2282,38 +2371,56 @@ export class Hud {
       ctx.restore();
     }
     if (this.executeFx > 0) {
-      const k = this.executeFx;              // 1 → 0
-      const e = 1 - k;                       // 0 → 1
-      const T2 = theme();
-      ctx.save();
-      // 上下两条横向水线先夹住画面，中间"处决"二字砸下；不用全屏泛白
-      ctx.globalAlpha = Math.min(1, k * 2) * 0.8;
-      const half = Math.min(w, h) * 0.5;
-      const wy = h * 0.30;
-      ctx.fillStyle = 'rgba(230,248,250,0.55)';
-      ctx.fillRect(w / 2 - half * (0.35 + e * 0.5), wy, half * (0.7 + e), 1.2);
-      ctx.fillRect(w / 2 - half * (0.35 + e * 0.5), wy + 74, half * (0.7 + e), 1.2);
-      ctx.globalAlpha = Math.min(1, k * 2.4);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const sc = 1 + (1 - k) * 0.18;
-      ctx.translate(w / 2, wy + 38);
-      ctx.scale(sc, sc);
-      ctx.font = `bold ${Math.round(Math.min(46, w * 0.07))}px ${T2.font}`;
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = 'rgba(4,20,17,0.82)';
-      ctx.lineWidth = 5;
-      ctx.strokeText('处 决', 0, 0);
-      ctx.fillStyle = '#d8c7a4';
-      _snapText(ctx, '处 决', 0, 0);
-      ctx.globalAlpha *= 0.7;
-      ctx.font = `bold 11px ${T2.font}`;
-      ctx.strokeStyle = 'rgba(4,20,17,0.78)';
-      ctx.lineWidth = 3;
-      ctx.strokeText('BOSS 斩杀 · 遗物散落海面', 0, 30);
-      ctx.fillStyle = '#d8c7a4';
-      _snapText(ctx, 'BOSS 斩杀 · 遗物散落海面', 0, 30);
-      ctx.restore();
+      const cue = this.bossKillCue;
+      const k = cue ? Math.max(0, 1 - cue.t / Math.max(0.01, cue.dur)) : this.executeFx;
+      if (k > 0) {
+        const e = 1 - k;                       // 0 → 1
+        const T2 = theme();
+        const evac = !!((cue && cue.evacuating) || (extra && extra.evacuating && !extra.finished));
+        const lowFx = !!(this.settings && this.settings.reduceFx);
+        const wy = evac ? Math.min(h * 0.64, h - 152) : h * 0.30;
+        const accent = cue ? (cue.color || '#d8c7a4') : '#d8c7a4';
+        const mainRaw = cue ? (cue.line || '处 决') : '处 决';
+        const subRaw = cue
+          ? `BOSS 斩杀 · ${cue.name} · 遗物散落海面`
+          : 'BOSS 斩杀 · 遗物散落海面';
+        ctx.save();
+        // 上下两条横向水线先夹住画面，中间处决文案砸下；不用全屏泛白
+        ctx.globalAlpha = Math.min(1, k * 2) * (lowFx ? 0.5 : 0.8);
+        const half = Math.min(w, h) * (evac ? 0.3 : 0.5);
+        ctx.fillStyle = 'rgba(230,248,250,0.55)';
+        ctx.fillRect(w / 2 - half * (0.35 + e * 0.5), wy, half * (0.7 + e), 1.2);
+        ctx.fillRect(w / 2 - half * (0.35 + e * 0.5), wy + (evac ? 86 : 100), half * (0.7 + e), 1.2);
+        ctx.globalAlpha = Math.min(1, k * 2.4);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const bigSize = Math.round(Math.min(evac ? 26 : 40, w * 0.062));
+        ctx.font = `bold ${bigSize}px ${T2.font}`;
+        ctx.lineJoin = 'round';
+        const lines = this._wrapLines(ctx, mainRaw, w - 44, 2);
+        const lh = Math.round(bigSize * 1.16);
+        const dateY = wy + 38 - ((lines.length - 1) * lh) / 2 - (evac ? 8 : 0);
+        const sc = evac ? 1 : 1 + (1 - k) * 0.16;
+        ctx.translate(w / 2, dateY);
+        ctx.scale(sc, sc);
+        ctx.strokeStyle = 'rgba(4,20,17,0.82)';
+        ctx.lineWidth = 5;
+        for (let i = 0; i < lines.length; i++) {
+          ctx.strokeText(lines[i], 0, i * lh);
+          ctx.fillStyle = i === 0 ? '#f0e4c6' : accent;
+          _snapText(ctx, lines[i], 0, i * lh, w - 44);
+        }
+        ctx.globalAlpha *= 0.82;
+        ctx.font = `bold ${w < 520 ? 10 : 11}px ${T2.font}`;
+        ctx.strokeStyle = 'rgba(4,20,17,0.78)';
+        ctx.lineWidth = 3;
+        const sub = this._clip(ctx, subRaw, w - 44);
+        const subY = ((lines.length - 1) * lh) / 2 + lh + 6;
+        ctx.strokeText(sub, 0, subY);
+        ctx.fillStyle = accent;
+        _snapText(ctx, sub, 0, subY, w - 44);
+        ctx.restore();
+      }
     }
     this._renderIntro(ctx, w, h);
     this._renderBossIntro(ctx, w, h, extra);
