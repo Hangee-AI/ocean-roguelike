@@ -158,8 +158,10 @@ ESBUILD=<esbuild 0.28.2> node docs/handoff/P19-01/tools/build-playable.mjs \
 - 推送后 `git ls-remote --heads origin p19/integration` 实际输出（详见 `evidence/ls-remote.txt`）：
 
 ```
-（见 evidence/ls-remote.txt；首推提交与本行所在 docs-only 提交见 §5.1）
+b2ffeffa69c8d52812728f3e1be263b6caae52ae	refs/heads/p19/integration
 ```
+
+- tag 复核：`git ls-remote --tags origin p19-rc1` 输出为空（未打、未推 tag）。
 
 ### 5.1 推送记录
 
