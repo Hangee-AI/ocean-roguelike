@@ -393,6 +393,15 @@ window.__sim = {
       bossKilled: !!game.bossKilled,
       mapStyle: game.mapGen && game.mapGen.map ? game.mapGen.map.styleId : null,
       mapTemplate: game.mapGen && game.mapGen.map ? game.mapGen.map.template : null,
+      spectacle: game.spectacle ? {
+        id: game.spectacle.def && game.spectacle.def.id,
+        biome: game.spectacle.biome,
+        state: game.spectacle.state,
+        fired: game.spectacle.stats.fired,
+        activated: game.spectacle.stats.activated,
+        firedAt: game.spectacle.stats.firedAt,
+        stats: game.spectacle.stats,
+      } : null,
       errs: window.__errs.slice(errStart),
       steps,
     };

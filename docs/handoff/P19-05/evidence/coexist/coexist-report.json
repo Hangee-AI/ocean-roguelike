@@ -1,0 +1,309 @@
+{
+  "ts": "2026-12-18 00:38:26",
+  "sha": "e26c667",
+  "maps": {
+    "reef": {
+      "biome": "reef",
+      "spectacle": {
+        "id": "coralBloom",
+        "state": "active",
+        "fired": 1,
+        "activated": 1
+      },
+      "anomaly": {
+        "id": "fishRun",
+        "t": 43.07,
+        "hudId": "fishRun"
+      },
+      "errs": []
+    },
+    "ice": {
+      "biome": "ice",
+      "spectacle": {
+        "id": "iceCalving",
+        "state": "active",
+        "fired": 1,
+        "activated": 1
+      },
+      "anomaly": {
+        "id": "bloodMoon",
+        "t": 43.17,
+        "hudId": "bloodMoon"
+      },
+      "errs": []
+    },
+    "graveyard": {
+      "biome": "graveyard",
+      "spectacle": {
+        "id": "ghostBroadside",
+        "state": "active",
+        "fired": 1,
+        "activated": 1
+      },
+      "anomaly": {
+        "id": "thunderstorm",
+        "t": 43.17,
+        "hudId": "thunderstorm"
+      },
+      "errs": []
+    },
+    "trench": {
+      "biome": "trench",
+      "spectacle": {
+        "id": "abyssGeyser",
+        "state": "active",
+        "fired": 1,
+        "activated": 1
+      },
+      "anomaly": {
+        "id": "goldTide",
+        "t": 43.1,
+        "hudId": "goldTide"
+      },
+      "errs": []
+    },
+    "village": {
+      "biome": "village",
+      "spectacle": {
+        "id": "lanternTide",
+        "state": "active",
+        "fired": 1,
+        "activated": 1
+      },
+      "anomaly": {
+        "id": "driftFog",
+        "t": 43.17,
+        "hudId": "driftFog"
+      },
+      "errs": []
+    }
+  },
+  "checks": {
+    "coexist:reef:1440x810": {
+      "ok": true,
+      "detail": {
+        "res": {
+          "biome": "reef",
+          "spectacle": {
+            "id": "coralBloom",
+            "state": "active",
+            "fired": 1,
+            "activated": 1
+          },
+          "anomaly": {
+            "id": "fishRun",
+            "t": 43.07,
+            "hudId": "fishRun"
+          },
+          "errs": []
+        },
+        "pageErrors": []
+      }
+    },
+    "coexist:reef:390x844": {
+      "ok": true,
+      "detail": {
+        "res": {
+          "biome": "reef",
+          "spectacle": {
+            "id": "coralBloom",
+            "state": "active",
+            "fired": 1,
+            "activated": 1
+          },
+          "anomaly": {
+            "id": "fishRun",
+            "t": 43.15,
+            "hudId": "fishRun"
+          },
+          "errs": []
+        },
+        "pageErrors": []
+      }
+    },
+    "coexist:ice:1440x810": {
+      "ok": true,
+      "detail": {
+        "res": {
+          "biome": "ice",
+          "spectacle": {
+            "id": "iceCalving",
+            "state": "active",
+            "fired": 1,
+            "activated": 1
+          },
+          "anomaly": {
+            "id": "bloodMoon",
+            "t": 43.17,
+            "hudId": "bloodMoon"
+          },
+          "errs": []
+        },
+        "pageErrors": []
+      }
+    },
+    "coexist:ice:390x844": {
+      "ok": true,
+      "detail": {
+        "res": {
+          "biome": "ice",
+          "spectacle": {
+            "id": "iceCalving",
+            "state": "active",
+            "fired": 1,
+            "activated": 1
+          },
+          "anomaly": {
+            "id": "bloodMoon",
+            "t": 43.22,
+            "hudId": "bloodMoon"
+          },
+          "errs": []
+        },
+        "pageErrors": []
+      }
+    },
+    "coexist:graveyard:1440x810": {
+      "ok": true,
+      "detail": {
+        "res": {
+          "biome": "graveyard",
+          "spectacle": {
+            "id": "ghostBroadside",
+            "state": "active",
+            "fired": 1,
+            "activated": 1
+          },
+          "anomaly": {
+            "id": "thunderstorm",
+            "t": 43.17,
+            "hudId": "thunderstorm"
+          },
+          "errs": []
+        },
+        "pageErrors": []
+      }
+    },
+    "coexist:graveyard:390x844": {
+      "ok": true,
+      "detail": {
+        "res": {
+          "biome": "graveyard",
+          "spectacle": {
+            "id": "ghostBroadside",
+            "state": "active",
+            "fired": 1,
+            "activated": 1
+          },
+          "anomaly": {
+            "id": "thunderstorm",
+            "t": 43.18,
+            "hudId": "thunderstorm"
+          },
+          "errs": []
+        },
+        "pageErrors": []
+      }
+    },
+    "coexist:trench:1440x810": {
+      "ok": true,
+      "detail": {
+        "res": {
+          "biome": "trench",
+          "spectacle": {
+            "id": "abyssGeyser",
+            "state": "active",
+            "fired": 1,
+            "activated": 1
+          },
+          "anomaly": {
+            "id": "goldTide",
+            "t": 43.1,
+            "hudId": "goldTide"
+          },
+          "errs": []
+        },
+        "pageErrors": []
+      }
+    },
+    "coexist:trench:390x844": {
+      "ok": true,
+      "detail": {
+        "res": {
+          "biome": "trench",
+          "spectacle": {
+            "id": "abyssGeyser",
+            "state": "active",
+            "fired": 1,
+            "activated": 1
+          },
+          "anomaly": {
+            "id": "goldTide",
+            "t": 43.18,
+            "hudId": "goldTide"
+          },
+          "errs": []
+        },
+        "pageErrors": []
+      }
+    },
+    "coexist:village:1440x810": {
+      "ok": true,
+      "detail": {
+        "res": {
+          "biome": "village",
+          "spectacle": {
+            "id": "lanternTide",
+            "state": "active",
+            "fired": 1,
+            "activated": 1
+          },
+          "anomaly": {
+            "id": "driftFog",
+            "t": 43.17,
+            "hudId": "driftFog"
+          },
+          "errs": []
+        },
+        "pageErrors": []
+      }
+    },
+    "coexist:village:390x844": {
+      "ok": true,
+      "detail": {
+        "res": {
+          "biome": "village",
+          "spectacle": {
+            "id": "lanternTide",
+            "state": "active",
+            "fired": 1,
+            "activated": 1
+          },
+          "anomaly": {
+            "id": "driftFog",
+            "t": 43.12,
+            "hudId": "driftFog"
+          },
+          "errs": []
+        },
+        "pageErrors": []
+      }
+    },
+    "coexist:noRunEvents:bothOff": {
+      "ok": true,
+      "detail": {
+        "res": {
+          "t": 46.3,
+          "anomaly": false,
+          "spectacleFired": 0,
+          "spectacleState": "idle",
+          "errs": []
+        },
+        "pageErrors": []
+      }
+    }
+  },
+  "failures": [],
+  "pass": 11,
+  "fail": 0
+}

@@ -1,0 +1,1791 @@
+{
+  "ts": "2026-12-18 00:39:14",
+  "sha": "e26c667",
+  "checks": {
+    "mechanic:driftFog": {
+      "ok": true,
+      "detail": {
+        "id": "driftFog",
+        "want": "driftFog",
+        "ok": true,
+        "highlights": [
+          "宝箱",
+          "灯塔"
+        ],
+        "hudHighlights": 2
+      }
+    },
+    "mechanic:driftFog:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "mechanic:goldTide": {
+      "ok": true,
+      "detail": {
+        "id": "goldTide",
+        "want": "goldTide",
+        "ok": true,
+        "goldFish": 1,
+        "goldChests": 1,
+        "fishDropItems": 1,
+        "fishDropXp": 1,
+        "chestDropItems": 1,
+        "chestScore": 60
+      }
+    },
+    "mechanic:goldTide:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "mechanic:thunderstorm": {
+      "ok": true,
+      "detail": {
+        "id": "thunderstorm",
+        "want": "thunderstorm",
+        "ok": true,
+        "hpDrop": 12.34,
+        "fishHp": 62,
+        "strikes": 1,
+        "invDodged": true
+      }
+    },
+    "mechanic:thunderstorm:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "mechanic:bloodMoon": {
+      "ok": true,
+      "detail": {
+        "id": "bloodMoon",
+        "want": "bloodMoon",
+        "ok": true,
+        "repairGain": 52.2,
+        "repairExpected": 52.2,
+        "raftGain": 6.44,
+        "raftExpected": 6.44,
+        "regenGain": 0.0061,
+        "eliteRewards": 1,
+        "eliteDropItems": 1,
+        "eliteDropXp": 2,
+        "healMul": 0.5
+      }
+    },
+    "mechanic:bloodMoon:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "mechanic:fishRun": {
+      "ok": true,
+      "detail": {
+        "id": "fishRun",
+        "want": "fishRun",
+        "ok": true,
+        "waves": 1,
+        "spawned": 7,
+        "shoal": 7
+      }
+    },
+    "mechanic:fishRun:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "mechanic:reverseTide": {
+      "ok": true,
+      "detail": {
+        "id": "reverseTide",
+        "want": "reverseTide",
+        "ok": true,
+        "shipMove": 35.73,
+        "dir": {
+          "a": -1.5707963267948966,
+          "cx": 0,
+          "cy": -1
+        },
+        "aligned": 35.73,
+        "pushed": 28
+      }
+    },
+    "mechanic:reverseTide:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:driftFog:320x568": {
+      "ok": true,
+      "detail": {
+        "id": "driftFog",
+        "t": 1.53,
+        "line": "远处看不清，灯塔宝箱危险区高亮",
+        "lines": [
+          "远处看不清，灯塔宝箱危",
+          "险区高亮"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 212,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 168,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "沉雾",
+        "unlocked": true
+      }
+    },
+    "ui:driftFog:320x568:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:driftFog:390x844": {
+      "ok": true,
+      "detail": {
+        "id": "driftFog",
+        "t": 1.48,
+        "line": "远处看不清，灯塔宝箱危险区高亮",
+        "lines": [
+          "远处看不清，灯塔宝箱危",
+          "险区高亮"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 282,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 238,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "沉雾",
+        "unlocked": true
+      }
+    },
+    "ui:driftFog:390x844:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:driftFog:1280x720": {
+      "ok": true,
+      "detail": {
+        "id": "driftFog",
+        "t": 1.53,
+        "line": "远处看不清，灯塔宝箱危险区高亮",
+        "lines": [
+          "远处看不清，灯塔宝箱危险区高亮"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 20,
+          "y": 158,
+          "w": 200,
+          "h": 38
+        },
+        "mm": {
+          "x": 1116,
+          "y": 94,
+          "w": 148,
+          "h": 111
+        },
+        "panel": {
+          "x": 1100,
+          "y": 20,
+          "w": 164,
+          "h": 64
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "沉雾",
+        "unlocked": true
+      }
+    },
+    "ui:driftFog:1280x720:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:goldTide:320x568": {
+      "ok": true,
+      "detail": {
+        "id": "goldTide",
+        "t": 1.48,
+        "line": "金鱼金箱现身，追宝要离安全路",
+        "lines": [
+          "金鱼金箱现身，追宝要离",
+          "安全路"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 212,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 168,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "金潮",
+        "unlocked": true
+      }
+    },
+    "ui:goldTide:320x568:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:goldTide:390x844": {
+      "ok": true,
+      "detail": {
+        "id": "goldTide",
+        "t": 1.48,
+        "line": "金鱼金箱现身，追宝要离安全路",
+        "lines": [
+          "金鱼金箱现身，追宝要离",
+          "安全路"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 282,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 238,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "金潮",
+        "unlocked": true
+      }
+    },
+    "ui:goldTide:390x844:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:goldTide:1280x720": {
+      "ok": true,
+      "detail": {
+        "id": "goldTide",
+        "t": 1.53,
+        "line": "金鱼金箱现身，追宝要离安全路",
+        "lines": [
+          "金鱼金箱现身，追宝要离安全路"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 20,
+          "y": 158,
+          "w": 200,
+          "h": 38
+        },
+        "mm": {
+          "x": 1116,
+          "y": 94,
+          "w": 148,
+          "h": 111
+        },
+        "panel": {
+          "x": 1100,
+          "y": 20,
+          "w": 164,
+          "h": 64
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "金潮",
+        "unlocked": true
+      }
+    },
+    "ui:goldTide:1280x720:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:thunderstorm:320x568": {
+      "ok": true,
+      "detail": {
+        "id": "thunderstorm",
+        "t": 1.48,
+        "line": "雷区可引鱼入圈，站圈内挨劈",
+        "lines": [
+          "雷区可引鱼入圈，站圈内",
+          "挨劈"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 212,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 168,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "雷暴",
+        "unlocked": true
+      }
+    },
+    "ui:thunderstorm:320x568:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:thunderstorm:390x844": {
+      "ok": true,
+      "detail": {
+        "id": "thunderstorm",
+        "t": 1.53,
+        "line": "雷区可引鱼入圈，站圈内挨劈",
+        "lines": [
+          "雷区可引鱼入圈，站圈内",
+          "挨劈"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 282,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 238,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "雷暴",
+        "unlocked": true
+      }
+    },
+    "ui:thunderstorm:390x844:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:thunderstorm:1280x720": {
+      "ok": true,
+      "detail": {
+        "id": "thunderstorm",
+        "t": 1.53,
+        "line": "雷区可引鱼入圈，站圈内挨劈",
+        "lines": [
+          "雷区可引鱼入圈，站圈内挨劈"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 20,
+          "y": 158,
+          "w": 200,
+          "h": 38
+        },
+        "mm": {
+          "x": 1116,
+          "y": 94,
+          "w": 148,
+          "h": 111
+        },
+        "panel": {
+          "x": 1100,
+          "y": 20,
+          "w": 164,
+          "h": 64
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "雷暴",
+        "unlocked": true
+      }
+    },
+    "ui:thunderstorm:1280x720:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:bloodMoon:320x568": {
+      "ok": true,
+      "detail": {
+        "id": "bloodMoon",
+        "t": 1.45,
+        "line": "治疗削弱，精英必掉补给",
+        "lines": [
+          "治疗削弱，精英必掉补给"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 38
+        },
+        "mm": {
+          "x": 212,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 168,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "血月",
+        "unlocked": true
+      }
+    },
+    "ui:bloodMoon:320x568:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:bloodMoon:390x844": {
+      "ok": true,
+      "detail": {
+        "id": "bloodMoon",
+        "t": 1.45,
+        "line": "治疗削弱，精英必掉补给",
+        "lines": [
+          "治疗削弱，精英必掉补给"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 38
+        },
+        "mm": {
+          "x": 282,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 238,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "血月",
+        "unlocked": true
+      }
+    },
+    "ui:bloodMoon:390x844:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:bloodMoon:1280x720": {
+      "ok": true,
+      "detail": {
+        "id": "bloodMoon",
+        "t": 1.5,
+        "line": "治疗削弱，精英必掉补给",
+        "lines": [
+          "治疗削弱，精英必掉补给"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 20,
+          "y": 158,
+          "w": 200,
+          "h": 38
+        },
+        "mm": {
+          "x": 1116,
+          "y": 94,
+          "w": 148,
+          "h": 111
+        },
+        "panel": {
+          "x": 1100,
+          "y": 20,
+          "w": 164,
+          "h": 64
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "血月",
+        "unlocked": true
+      }
+    },
+    "ui:bloodMoon:1280x720:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:fishRun:320x568": {
+      "ok": true,
+      "detail": {
+        "id": "fishRun",
+        "t": 1.45,
+        "line": "大群鱼潮压来，抢清场或绕开",
+        "lines": [
+          "大群鱼潮压来，抢清场或",
+          "绕开"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 212,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 168,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "鱼汛",
+        "unlocked": true
+      }
+    },
+    "ui:fishRun:320x568:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:fishRun:390x844": {
+      "ok": true,
+      "detail": {
+        "id": "fishRun",
+        "t": 1.45,
+        "line": "大群鱼潮压来，抢清场或绕开",
+        "lines": [
+          "大群鱼潮压来，抢清场或",
+          "绕开"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 282,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 238,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "鱼汛",
+        "unlocked": true
+      }
+    },
+    "ui:fishRun:390x844:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:fishRun:1280x720": {
+      "ok": true,
+      "detail": {
+        "id": "fishRun",
+        "t": 1.5,
+        "line": "大群鱼潮压来，抢清场或绕开",
+        "lines": [
+          "大群鱼潮压来，抢清场或绕开"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 20,
+          "y": 158,
+          "w": 200,
+          "h": 38
+        },
+        "mm": {
+          "x": 1116,
+          "y": 94,
+          "w": 148,
+          "h": 111
+        },
+        "panel": {
+          "x": 1100,
+          "y": 20,
+          "w": 164,
+          "h": 64
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "鱼汛",
+        "unlocked": true
+      }
+    },
+    "ui:fishRun:1280x720:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:reverseTide:320x568": {
+      "ok": true,
+      "detail": {
+        "id": "reverseTide",
+        "t": 1.47,
+        "line": "单向水流推船，顺流快逆流慢",
+        "lines": [
+          "单向水流推船，顺流快逆",
+          "流慢"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 212,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 168,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "逆潮",
+        "unlocked": true
+      }
+    },
+    "ui:reverseTide:320x568:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:reverseTide:390x844": {
+      "ok": true,
+      "detail": {
+        "id": "reverseTide",
+        "t": 1.38,
+        "line": "单向水流推船，顺流快逆流慢",
+        "lines": [
+          "单向水流推船，顺流快逆",
+          "流慢"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 282,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 238,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "逆潮",
+        "unlocked": true
+      }
+    },
+    "ui:reverseTide:390x844:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "ui:reverseTide:1280x720": {
+      "ok": true,
+      "detail": {
+        "id": "reverseTide",
+        "t": 1.47,
+        "line": "单向水流推船，顺流快逆流慢",
+        "lines": [
+          "单向水流推船，顺流快逆流慢"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 20,
+          "y": 158,
+          "w": 200,
+          "h": 38
+        },
+        "mm": {
+          "x": 1116,
+          "y": 94,
+          "w": 148,
+          "h": 111
+        },
+        "panel": {
+          "x": 1100,
+          "y": 20,
+          "w": 164,
+          "h": 64
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "逆潮",
+        "unlocked": true
+      }
+    },
+    "ui:reverseTide:1280x720:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "pause:accessible": {
+      "ok": true,
+      "detail": {
+        "active": true,
+        "wrapped": true,
+        "anomaly": "bloodMoon"
+      }
+    },
+    "pause:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "codex:beforeRun": {
+      "ok": true,
+      "detail": {
+        "before": 8,
+        "after": 8,
+        "names": [
+          "逆潮",
+          "雷暴",
+          "血月",
+          "鱼汛",
+          "沉雾",
+          "金潮"
+        ]
+      }
+    },
+    "codex:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "low:thunderWarning": {
+      "ok": true,
+      "detail": {
+        "id": "thunderstorm",
+        "zones": 1,
+        "low": true
+      }
+    },
+    "low:thunderErrors": {
+      "ok": true,
+      "detail": []
+    },
+    "low:fogHighlights": {
+      "ok": true,
+      "detail": {
+        "id": "driftFog",
+        "highlights": 2,
+        "hud": 2
+      }
+    },
+    "low:fogErrors": {
+      "ok": true,
+      "detail": []
+    },
+    "mode:solo": {
+      "ok": true,
+      "detail": {
+        "anomaly": "reverseTide",
+        "gameAnomaly": "reverseTide",
+        "players": 1,
+        "hud": true
+      }
+    },
+    "mode:coop": {
+      "ok": true,
+      "detail": {
+        "anomaly": "reverseTide",
+        "gameAnomaly": "reverseTide",
+        "players": 2,
+        "hud": true
+      }
+    },
+    "mode:boss_rush": {
+      "ok": true,
+      "detail": {
+        "anomaly": null,
+        "gameAnomaly": null,
+        "players": 1,
+        "hud": false
+      }
+    },
+    "mode:daily_tide": {
+      "ok": true,
+      "detail": {
+        "anomaly": "driftFog",
+        "gameAnomaly": "driftFog",
+        "players": 1,
+        "hud": true
+      }
+    },
+    "mode:endless": {
+      "ok": true,
+      "detail": {
+        "anomaly": "reverseTide",
+        "gameAnomaly": "reverseTide",
+        "players": 1,
+        "hud": true
+      }
+    },
+    "mode:challenge:no_supply": {
+      "ok": true,
+      "detail": {
+        "anomaly": "reverseTide",
+        "gameAnomaly": "reverseTide",
+        "players": 1,
+        "hud": true
+      }
+    },
+    "mode:challenge:bare_hull": {
+      "ok": true,
+      "detail": {
+        "anomaly": "reverseTide",
+        "gameAnomaly": "reverseTide",
+        "players": 1,
+        "hud": true
+      }
+    },
+    "modes:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "coop:bothPushed": {
+      "ok": true,
+      "detail": {
+        "anomaly": "reverseTide",
+        "players": 2,
+        "p0Move": 34.1,
+        "p1Move": 39.8,
+        "aligned0": 34,
+        "aligned1": 39,
+        "hud": true
+      }
+    },
+    "world:contractCoexist": {
+      "ok": true,
+      "detail": {
+        "anomaly": "reverseTide",
+        "contract": true,
+        "contracts": true,
+        "tide": 2,
+        "plan": 5
+      }
+    },
+    "world:errors": {
+      "ok": true,
+      "detail": []
+    },
+    "novice:pool": {
+      "ok": true,
+      "detail": {
+        "bad": 0,
+        "seen": {
+          "fishRun": 304,
+          "reverseTide": 303,
+          "goldTide": 286,
+          "driftFog": 307
+        },
+        "all": {
+          "reverseTide": 1064,
+          "bloodMoon": 993,
+          "driftFog": 1042,
+          "goldTide": 981,
+          "thunderstorm": 953,
+          "fishRun": 967
+        }
+      }
+    },
+    "novice:errors": {
+      "ok": true,
+      "detail": []
+    }
+  },
+  "errors": [],
+  "mechanics": {
+    "driftFog": {
+      "id": "driftFog",
+      "want": "driftFog",
+      "ok": true,
+      "highlights": [
+        "宝箱",
+        "灯塔"
+      ],
+      "hudHighlights": 2
+    },
+    "goldTide": {
+      "id": "goldTide",
+      "want": "goldTide",
+      "ok": true,
+      "goldFish": 1,
+      "goldChests": 1,
+      "fishDropItems": 1,
+      "fishDropXp": 1,
+      "chestDropItems": 1,
+      "chestScore": 60
+    },
+    "thunderstorm": {
+      "id": "thunderstorm",
+      "want": "thunderstorm",
+      "ok": true,
+      "hpDrop": 12.34,
+      "fishHp": 62,
+      "strikes": 1,
+      "invDodged": true
+    },
+    "bloodMoon": {
+      "id": "bloodMoon",
+      "want": "bloodMoon",
+      "ok": true,
+      "repairGain": 52.2,
+      "repairExpected": 52.2,
+      "raftGain": 6.44,
+      "raftExpected": 6.44,
+      "regenGain": 0.0061,
+      "eliteRewards": 1,
+      "eliteDropItems": 1,
+      "eliteDropXp": 2,
+      "healMul": 0.5
+    },
+    "fishRun": {
+      "id": "fishRun",
+      "want": "fishRun",
+      "ok": true,
+      "waves": 1,
+      "spawned": 7,
+      "shoal": 7
+    },
+    "reverseTide": {
+      "id": "reverseTide",
+      "want": "reverseTide",
+      "ok": true,
+      "shipMove": 35.73,
+      "dir": {
+        "a": -1.5707963267948966,
+        "cx": 0,
+        "cy": -1
+      },
+      "aligned": 35.73,
+      "pushed": 28
+    }
+  },
+  "ui": {
+    "driftFog": {
+      "320x568": {
+        "id": "driftFog",
+        "t": 1.53,
+        "line": "远处看不清，灯塔宝箱危险区高亮",
+        "lines": [
+          "远处看不清，灯塔宝箱危",
+          "险区高亮"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 212,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 168,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "沉雾",
+        "unlocked": true
+      },
+      "390x844": {
+        "id": "driftFog",
+        "t": 1.48,
+        "line": "远处看不清，灯塔宝箱危险区高亮",
+        "lines": [
+          "远处看不清，灯塔宝箱危",
+          "险区高亮"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 282,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 238,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "沉雾",
+        "unlocked": true
+      },
+      "1280x720": {
+        "id": "driftFog",
+        "t": 1.53,
+        "line": "远处看不清，灯塔宝箱危险区高亮",
+        "lines": [
+          "远处看不清，灯塔宝箱危险区高亮"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 20,
+          "y": 158,
+          "w": 200,
+          "h": 38
+        },
+        "mm": {
+          "x": 1116,
+          "y": 94,
+          "w": 148,
+          "h": 111
+        },
+        "panel": {
+          "x": 1100,
+          "y": 20,
+          "w": 164,
+          "h": 64
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "沉雾",
+        "unlocked": true
+      }
+    },
+    "goldTide": {
+      "320x568": {
+        "id": "goldTide",
+        "t": 1.48,
+        "line": "金鱼金箱现身，追宝要离安全路",
+        "lines": [
+          "金鱼金箱现身，追宝要离",
+          "安全路"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 212,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 168,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "金潮",
+        "unlocked": true
+      },
+      "390x844": {
+        "id": "goldTide",
+        "t": 1.48,
+        "line": "金鱼金箱现身，追宝要离安全路",
+        "lines": [
+          "金鱼金箱现身，追宝要离",
+          "安全路"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 282,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 238,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "金潮",
+        "unlocked": true
+      },
+      "1280x720": {
+        "id": "goldTide",
+        "t": 1.53,
+        "line": "金鱼金箱现身，追宝要离安全路",
+        "lines": [
+          "金鱼金箱现身，追宝要离安全路"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 20,
+          "y": 158,
+          "w": 200,
+          "h": 38
+        },
+        "mm": {
+          "x": 1116,
+          "y": 94,
+          "w": 148,
+          "h": 111
+        },
+        "panel": {
+          "x": 1100,
+          "y": 20,
+          "w": 164,
+          "h": 64
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "金潮",
+        "unlocked": true
+      }
+    },
+    "thunderstorm": {
+      "320x568": {
+        "id": "thunderstorm",
+        "t": 1.48,
+        "line": "雷区可引鱼入圈，站圈内挨劈",
+        "lines": [
+          "雷区可引鱼入圈，站圈内",
+          "挨劈"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 212,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 168,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "雷暴",
+        "unlocked": true
+      },
+      "390x844": {
+        "id": "thunderstorm",
+        "t": 1.53,
+        "line": "雷区可引鱼入圈，站圈内挨劈",
+        "lines": [
+          "雷区可引鱼入圈，站圈内",
+          "挨劈"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 282,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 238,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "雷暴",
+        "unlocked": true
+      },
+      "1280x720": {
+        "id": "thunderstorm",
+        "t": 1.53,
+        "line": "雷区可引鱼入圈，站圈内挨劈",
+        "lines": [
+          "雷区可引鱼入圈，站圈内挨劈"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 20,
+          "y": 158,
+          "w": 200,
+          "h": 38
+        },
+        "mm": {
+          "x": 1116,
+          "y": 94,
+          "w": 148,
+          "h": 111
+        },
+        "panel": {
+          "x": 1100,
+          "y": 20,
+          "w": 164,
+          "h": 64
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "雷暴",
+        "unlocked": true
+      }
+    },
+    "bloodMoon": {
+      "320x568": {
+        "id": "bloodMoon",
+        "t": 1.45,
+        "line": "治疗削弱，精英必掉补给",
+        "lines": [
+          "治疗削弱，精英必掉补给"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 38
+        },
+        "mm": {
+          "x": 212,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 168,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "血月",
+        "unlocked": true
+      },
+      "390x844": {
+        "id": "bloodMoon",
+        "t": 1.45,
+        "line": "治疗削弱，精英必掉补给",
+        "lines": [
+          "治疗削弱，精英必掉补给"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 38
+        },
+        "mm": {
+          "x": 282,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 238,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "血月",
+        "unlocked": true
+      },
+      "1280x720": {
+        "id": "bloodMoon",
+        "t": 1.5,
+        "line": "治疗削弱，精英必掉补给",
+        "lines": [
+          "治疗削弱，精英必掉补给"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 20,
+          "y": 158,
+          "w": 200,
+          "h": 38
+        },
+        "mm": {
+          "x": 1116,
+          "y": 94,
+          "w": 148,
+          "h": 111
+        },
+        "panel": {
+          "x": 1100,
+          "y": 20,
+          "w": 164,
+          "h": 64
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "血月",
+        "unlocked": true
+      }
+    },
+    "fishRun": {
+      "320x568": {
+        "id": "fishRun",
+        "t": 1.45,
+        "line": "大群鱼潮压来，抢清场或绕开",
+        "lines": [
+          "大群鱼潮压来，抢清场或",
+          "绕开"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 212,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 168,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "鱼汛",
+        "unlocked": true
+      },
+      "390x844": {
+        "id": "fishRun",
+        "t": 1.45,
+        "line": "大群鱼潮压来，抢清场或绕开",
+        "lines": [
+          "大群鱼潮压来，抢清场或",
+          "绕开"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 282,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 238,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "鱼汛",
+        "unlocked": true
+      },
+      "1280x720": {
+        "id": "fishRun",
+        "t": 1.5,
+        "line": "大群鱼潮压来，抢清场或绕开",
+        "lines": [
+          "大群鱼潮压来，抢清场或绕开"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 20,
+          "y": 158,
+          "w": 200,
+          "h": 38
+        },
+        "mm": {
+          "x": 1116,
+          "y": 94,
+          "w": 148,
+          "h": 111
+        },
+        "panel": {
+          "x": 1100,
+          "y": 20,
+          "w": 164,
+          "h": 64
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "鱼汛",
+        "unlocked": true
+      }
+    },
+    "reverseTide": {
+      "320x568": {
+        "id": "reverseTide",
+        "t": 1.47,
+        "line": "单向水流推船，顺流快逆流慢",
+        "lines": [
+          "单向水流推船，顺流快逆",
+          "流慢"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 212,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 168,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "逆潮",
+        "unlocked": true
+      },
+      "390x844": {
+        "id": "reverseTide",
+        "t": 1.38,
+        "line": "单向水流推船，顺流快逆流慢",
+        "lines": [
+          "单向水流推船，顺流快逆",
+          "流慢"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 16,
+          "y": 114,
+          "w": 148,
+          "h": 49
+        },
+        "mm": {
+          "x": 282,
+          "y": 112,
+          "w": 92,
+          "h": 69
+        },
+        "panel": {
+          "x": 238,
+          "y": 44,
+          "w": 136,
+          "h": 58
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "逆潮",
+        "unlocked": true
+      },
+      "1280x720": {
+        "id": "reverseTide",
+        "t": 1.47,
+        "line": "单向水流推船，顺流快逆流慢",
+        "lines": [
+          "单向水流推船，顺流快逆流慢"
+        ],
+        "inView": true,
+        "overlapPanel": false,
+        "overlapMm": false,
+        "geom": {
+          "x": 20,
+          "y": 158,
+          "w": 200,
+          "h": 38
+        },
+        "mm": {
+          "x": 1116,
+          "y": 94,
+          "w": 148,
+          "h": 111
+        },
+        "panel": {
+          "x": 1100,
+          "y": 20,
+          "w": 164,
+          "h": 64
+        },
+        "codexLenBefore": 8,
+        "codexLenAfter": 8,
+        "codexEntry": "逆潮",
+        "unlocked": true
+      }
+    }
+  },
+  "modes": {
+    "ids": [
+      "solo",
+      "coop",
+      "boss_rush",
+      "daily_tide",
+      "endless",
+      "challenge:no_supply",
+      "challenge:bare_hull"
+    ],
+    "out": {
+      "solo": {
+        "anomaly": "reverseTide",
+        "gameAnomaly": "reverseTide",
+        "players": 1,
+        "hud": true
+      },
+      "coop": {
+        "anomaly": "reverseTide",
+        "gameAnomaly": "reverseTide",
+        "players": 2,
+        "hud": true
+      },
+      "boss_rush": {
+        "anomaly": null,
+        "gameAnomaly": null,
+        "players": 1,
+        "hud": false
+      },
+      "daily_tide": {
+        "anomaly": "driftFog",
+        "gameAnomaly": "driftFog",
+        "players": 1,
+        "hud": true
+      },
+      "endless": {
+        "anomaly": "reverseTide",
+        "gameAnomaly": "reverseTide",
+        "players": 1,
+        "hud": true
+      },
+      "challenge:no_supply": {
+        "anomaly": "reverseTide",
+        "gameAnomaly": "reverseTide",
+        "players": 1,
+        "hud": true
+      },
+      "challenge:bare_hull": {
+        "anomaly": "reverseTide",
+        "gameAnomaly": "reverseTide",
+        "players": 1,
+        "hud": true
+      }
+    }
+  },
+  "coop": {
+    "anomaly": "reverseTide",
+    "players": 2,
+    "p0Move": 34.1,
+    "p1Move": 39.8,
+    "aligned0": 34,
+    "aligned1": 39,
+    "hud": true
+  },
+  "worldContract": {
+    "anomaly": "reverseTide",
+    "contract": true,
+    "contracts": true,
+    "tide": 2,
+    "plan": 5
+  },
+  "novicePool": {
+    "bad": 0,
+    "seen": {
+      "fishRun": 304,
+      "reverseTide": 303,
+      "goldTide": 286,
+      "driftFog": 307
+    },
+    "all": {
+      "reverseTide": 1064,
+      "bloodMoon": 993,
+      "driftFog": 1042,
+      "goldTide": 981,
+      "thunderstorm": 953,
+      "fishRun": 967
+    }
+  },
+  "failures": [],
+  "passed": true
+}
