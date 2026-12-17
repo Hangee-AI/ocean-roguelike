@@ -1,0 +1,264 @@
+{
+  "version": "ac07c7d2f2a7b719003993ae236c2775ada328fc",
+  "html": "/tmp/clean-machine/ocean-playable-p19/ocean-roguelike.html",
+  "items": {
+    "menu@320x568": {
+      "file": "P19-01_ac07c7d_menu_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "menu"
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 200922
+    },
+    "start@320x568": {
+      "file": "P19-01_ac07c7d_start_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "start",
+        "t": 2.366666666666663,
+        "scene": "game"
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 351542
+    },
+    "levelup@320x568": {
+      "file": "P19-01_ac07c7d_levelup_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "levelup",
+        "active": true,
+        "choices": [
+          "获得 拖网",
+          "获得 寒潮领域",
+          "舷侧火炮"
+        ]
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 54818
+    },
+    "first-evolve@320x568": {
+      "file": "P19-01_ac07c7d_first-evolve_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "first-evolve",
+        "evolved": true
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 307628
+    },
+    "boss@320x568": {
+      "file": "P19-01_ac07c7d_boss_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "boss",
+        "boss": "reef",
+        "state": "rise",
+        "t": 165.79166666666703
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 372346
+    },
+    "result@320x568": {
+      "file": "P19-01_ac07c7d_result_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "result",
+        "scene": "result",
+        "result": true
+      },
+      "scene": "result",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 165712
+    },
+    "menu@390x844": {
+      "file": "P19-01_ac07c7d_menu_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "menu"
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 381110
+    },
+    "start@390x844": {
+      "file": "P19-01_ac07c7d_start_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "start",
+        "t": 2.366666666666663,
+        "scene": "game"
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 607811
+    },
+    "levelup@390x844": {
+      "file": "P19-01_ac07c7d_levelup_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "levelup",
+        "active": true,
+        "choices": [
+          "获得 拖网",
+          "获得 寒潮领域",
+          "舷侧火炮"
+        ]
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 62891
+    },
+    "first-evolve@390x844": {
+      "file": "P19-01_ac07c7d_first-evolve_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "first-evolve",
+        "evolved": true
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 527529
+    },
+    "boss@390x844": {
+      "file": "P19-01_ac07c7d_boss_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "boss",
+        "boss": "reef",
+        "state": "rise",
+        "t": 165.79166666666703
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 620163
+    },
+    "result@390x844": {
+      "file": "P19-01_ac07c7d_result_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "result",
+        "scene": "result",
+        "result": true
+      },
+      "scene": "result",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 265684
+    },
+    "menu@1280x720": {
+      "file": "P19-01_ac07c7d_menu_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "menu"
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 1344914
+    },
+    "start@1280x720": {
+      "file": "P19-01_ac07c7d_start_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "start",
+        "t": 2.366666666666663,
+        "scene": "game"
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 1635154
+    },
+    "levelup@1280x720": {
+      "file": "P19-01_ac07c7d_levelup_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "levelup",
+        "active": true,
+        "choices": [
+          "获得 拖网",
+          "获得 寒潮领域",
+          "舷侧火炮"
+        ]
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 101231
+    },
+    "first-evolve@1280x720": {
+      "file": "P19-01_ac07c7d_first-evolve_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "first-evolve",
+        "evolved": true
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 1380411
+    },
+    "boss@1280x720": {
+      "file": "P19-01_ac07c7d_boss_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "boss",
+        "boss": "reef",
+        "state": "rise",
+        "t": 165.79166666666703
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 1646013
+    },
+    "result@1280x720": {
+      "file": "P19-01_ac07c7d_result_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "result",
+        "scene": "result",
+        "result": true
+      },
+      "scene": "result",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 562231
+    }
+  }
+}

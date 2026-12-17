@@ -210,7 +210,7 @@ def main():
     url = pathlib.Path(args.html).resolve().as_uri() + "?seed=p19firstrun&tlm=off"
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=CHROME, headless=True)
-        ctx = browser.new_context(viewport={"width": 960, "height": 540})
+        ctx = browser.new_context(viewport={"width": 640, "height": 360})
         page = ctx.new_page(); page.set_default_timeout(300000)
         errs = []
         page.on("pageerror", lambda e: errs.append(("pageerror", str(e))))

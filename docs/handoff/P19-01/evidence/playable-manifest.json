@@ -1,0 +1,24 @@
+{
+  "version": "ac07c7d2f2a7b719003993ae236c2775ada328fc",
+  "builtFrom": "p18/integration4",
+  "htmlBytes": 3600504,
+  "htmlSha256": "be48a128ee4d2ecd68ef8e145b01f977d094eef200c539e8f5e7e716e2ebe2ad",
+  "zip": {
+    "file": "/trae/shared/agv2_f69b6387a955e59764a8b254ba750209438f7668/P19-01/ocean-playable-p19.zip",
+    "bytes": 2024337,
+    "sha256": "5e890346bc40bcfff52883e4c97846939db814a8954deb70fc047f16456b7a5c"
+  },
+  "minigameZip": {
+    "file": "/trae/shared/agv2_f69b6387a955e59764a8b254ba750209438f7668/P19-01/ocean-roguelike-p19-minigame.zip",
+    "bytes": 1892619,
+    "sha256": "59d83ec90b957e6ee4935b9b1d1155384b1d9619dd17ea2d9cb96daab5926d75"
+  },
+  "files": [
+    "README.md",
+    "ocean-roguelike.html",
+    "start-linux.sh",
+    "start-macos.command",
+    "start-windows.bat",
+    "玩家可见更新.md"
+  ]
+}
