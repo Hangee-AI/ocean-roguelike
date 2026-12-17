@@ -37,6 +37,7 @@ import { Ads } from './ads.js';
 import { Boss } from './boss.js';
 import { BiomeBoss } from './biomeBoss.js';
 import { RunEvents } from './runEvents.js';
+import { SpectacleRuntime } from './spectacles.js';
 import { MAPS, WEAPON_DESC, WEAPON_COST, WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT } from './codexdata.js';
 import { Sound } from './audio.js';
 import { Telemetry } from './telemetry.js';
@@ -1265,6 +1266,8 @@ export class Game {
 
   _resetRun() {
     this.online = false;
+    this.spectacle = null;
+    this.spectacles = [];
     // P18-B5：潮汐难度（基础 Game 无海图档 → null = 原样）；契约由长线层按潮位创建
     this._tideMods = this._getTideMods ? this._getTideMods() : null;
     this.contractBoard = null;
@@ -1451,6 +1454,8 @@ export class Game {
       this.images,
       this._tideMods ? { eventCount: this._tideMods.eventCount, eventTimes: this._tideMods.eventTimes } : null
     );
+    // P19-05 五海必见奇观：每图固定 1 次、确定性时刻触发；与 RunEvents 异象互不读写
+    this.spectacle = new SpectacleRuntime(this.mapGen.map, this);
     if (this._makeContracts) {
       try { this.contractBoard = this._makeContracts(); } catch (e) { this.contractBoard = null; }
     }
@@ -6055,6 +6060,8 @@ export class Game {
     if (!(this.mode && this.mode.noBiome)) updateBiome(this, dt);
     // 局内随机事件：到点浮出、停留交互、风暴眼持续结算（不暂停、不弹窗）
     if (this.runEvents && !(this.mode && this.mode.noRunEvents)) this.runEvents.update(dt, this);
+    // P19-05 五海必见奇观：与异象同局并行；联机 PvP / BossRush(noRunEvents) 不叠加
+    if (this.spectacle && !this.online && !(this.mode && this.mode.noRunEvents)) this.spectacle.update(dt, this);
     if (this.contractBoard && this.contractBoard.update) this.contractBoard.update(dt, this);
     this._updateGulls(dt);
     this.camera.update(dt);
@@ -7227,6 +7234,8 @@ export class Game {
     this._renderMarineSnow(ctx, cam);
     // ①.8 顺浪方向（§6.2 借浪）：贴船画出浪的下坡方向，解释 HUD 的「顺浪 +26%」
     this._renderRideCue(ctx, cam);
+    // P19-05 奇观水下层：只在实体之下铺光/裂纹/潮纹，不挡任何预警
+    if (this.spectacle && !this.online) this.spectacle.render(ctx, cam, this.sea.time, 'under');
 
     // ② 水下生物与鲨鱼暗影（半透明剪影，画在水面之上但按"水下"处理）
     this.seaLife.render(ctx, cam, this.viewW, this.viewH);
@@ -7335,6 +7344,8 @@ export class Game {
     this.fishSchool.render(ctx, cam, this.sea, this.images);
     // 鱼的状态标记（引信冻结/母巢召唤）压在鱼身上、精英击破特效之下
     this._renderFishStatus(ctx, cam);
+    // P19-05 奇观信号层：压在鱼群之上、船体与 BOSS 预警之下
+    if (this.spectacle && !this.online) this.spectacle.render(ctx, cam, this.sea.time, 'over');
     this._renderEliteFx(ctx, cam, 'kill');
     // 声呐浮标（信息道具）：鱼群/鲨鱼/BOSS 高亮，穿雾读威胁
     if (this.players.some((p) => p.buffs.sonar > 0)) this._renderSonar(ctx, cam);
@@ -7515,6 +7526,10 @@ export class Game {
       this.postfx.render(ui, this.viewW, this.viewH, focus ? { focus } : undefined);
     }
 
+    // P19-05 奇观屏外边缘指向：画在 HUD / 摇杆之下，不遮 BOSS 预警与操作
+    if (this.spectacle && !this.online && this.scene !== 'result') {
+      this.spectacle.renderScreen(ctx, this.viewW, this.viewH, this.sea.time);
+    }
     // ⑥ 屏幕UI → 道具槽 → 摇杆（结算面板下隐藏，避免 HUD 与结算文案打架）
     if (this.scene !== 'result') {
       // 安全区适配：HUD/道具槽在扣除刘海/圆角后的矩形内排版；摇杆仍用整屏坐标

@@ -821,6 +821,75 @@ export class Sound {
         this._tone(55, 'sine', 2.2, 0.05, {...sfx, slide: 0.7 });
         break;
       }
+      case 'spectacle': {
+        // P19-05 五海奇观：每种海图一条独立音色，起势/高峰/命中分层
+        if (!this._can('spectacle', 0.26)) return;
+        const b = opts.biome || 'reef';
+        const phase = opts.phase || 'start';
+        if (b === 'reef') {
+          if (phase === 'peak') {
+            this._tone(220, 'triangle', 0.9, 0.05, { ...sfx, slide: 1.5 });
+            this._tone(330, 'sine', 0.8, 0.035, { ...sfx, delay: 0.06, slide: 1.3 });
+            this._tone(495, 'sine', 0.7, 0.025, { ...sfx, delay: 0.12, slide: 1.2 });
+            this._noise(0.55, 0.02, 3200, 'highpass', { ...sfx, sweep: 5200 });
+          } else {
+            this._tone(392, 'sine', 0.5, 0.028, { ...sfx, slide: 1.4 });
+            this._tone(523, 'triangle', 0.55, 0.02, { ...sfx, delay: 0.1, slide: 1.35 });
+            this._noise(0.4, 0.014, 2400, 'highpass', { ...sfx, sweep: 4200 });
+          }
+        } else if (b === 'ice') {
+          if (phase === 'hit') {
+            this._noise(0.22, 0.08, 2600, 'highpass', { ...sfx, sweep: 900 });
+            this._tone(120, 'triangle', 0.22, 0.05, { ...sfx, slide: 0.55 });
+          } else if (phase === 'peak') {
+            this._noise(0.7, 0.09, 900, 'bandpass', { ...sfx, sweep: 220, q: 1.4 });
+            this._tone(52, 'sine', 0.75, 0.11, { ...sfx, slide: 0.55 });
+            this._tone(880, 'sine', 0.28, 0.018, { ...sfx, delay: 0.04, slide: 1.7 });
+          } else {
+            this._noise(0.35, 0.045, 1800, 'highpass', { ...sfx, sweep: 900 });
+            this._tone(98, 'triangle', 0.4, 0.04, { ...sfx, slide: 1.4 });
+          }
+        } else if (b === 'graveyard') {
+          if (phase === 'hit') {
+            this._tone(74, 'sawtooth', 0.28, 0.075, { ...sfx, slide: 0.6 });
+            this._noise(0.3, 0.07, 420, 'lowpass', { ...sfx, sweep: 160 });
+          } else if (phase === 'peak') {
+            this._tone(49, 'sawtooth', 0.8, 0.095, { ...sfx, slide: 0.72 });
+            this._noise(0.55, 0.085, 320, 'lowpass', { ...sfx, sweep: 110 });
+            this._tone(196, 'sine', 0.55, 0.024, { ...sfx, delay: 0.12, slide: 0.8 });
+          } else {
+            this._tone(98, 'sine', 0.9, 0.04, { ...sfx, slide: 0.92 });
+            this._tone(147, 'triangle', 0.8, 0.02, { ...sfx, delay: 0.5, slide: 0.95 });
+            this._noise(0.5, 0.02, 520, 'bandpass', { ...sfx, sweep: 300, q: 1.2 });
+          }
+        } else if (b === 'trench') {
+          if (phase === 'hit') {
+            this._noise(0.32, 0.07, 1100, 'bandpass', { ...sfx, sweep: 2200, q: 1.5 });
+            this._tone(88, 'sine', 0.3, 0.055, { ...sfx, slide: 1.2 });
+          } else if (phase === 'peak') {
+            this._noise(0.85, 0.075, 280, 'bandpass', { ...sfx, sweep: 1500, q: 1.2 });
+            this._tone(42, 'sine', 0.9, 0.11, { ...sfx, slide: 0.7 });
+            this._tone(72, 'triangle', 0.65, 0.04, { ...sfx, delay: 0.1, slide: 1.3 });
+          } else {
+            this._tone(46, 'sawtooth', 0.7, 0.045, { ...sfx, slide: 0.85 });
+            this._noise(0.55, 0.035, 220, 'lowpass', { ...sfx, sweep: 120 });
+          }
+        } else {
+          // village：暖灯铃声
+          if (phase === 'peak') {
+            const notes = [0, 4, 7, 12];
+            notes.forEach((semi, i) => {
+              this._tone(semiToHz(392, semi), 'sine', 0.55, 0.032, { ...sfx, delay: i * 0.09, slide: 1.08 });
+            });
+            this._noise(0.6, 0.016, 3600, 'highpass', { ...sfx, sweep: 5200 });
+          } else {
+            this._tone(523, 'sine', 0.42, 0.03, { ...sfx, slide: 1.12 });
+            this._tone(659, 'sine', 0.5, 0.024, { ...sfx, delay: 0.12, slide: 1.1 });
+            this._noise(0.38, 0.012, 3000, 'highpass', { ...sfx, sweep: 4400 });
+          }
+        }
+        break;
+      }
       case 'ui': {
         this._tone(520, 'square', 0.05, 0.03, sfx);
         break;
