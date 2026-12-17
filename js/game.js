@@ -7359,6 +7359,211 @@ export class Game {
     };
   }
 
+  // ── P19-08 友方/玩家区域视觉语言（只画不判）────────────────────────────
+  // 敌方危险区 = 红虚线 + 45°斜纹 + 呼吸（artstyle.dangerPath 已有）；
+  // 玩家伤害/自伤/友方区 = 琥珀亮环 + 实线双环 + 同心涟漪 + 8 向刻线（无斜纹、无移动虚线）。
+  // 灰度/色弱下两者靠「纹样方向/形状 + 亮度」双重可分，不只靠红/琥珀色相。
+  _drawFriendlyZone(ctx, x, y, r, t, opts = {}) {
+    if (!(r > 0)) return;
+    const k = opts.alpha === undefined ? 1 : opts.alpha;
+    if (k <= 0) return;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3.2 + (opts.phase || 0));
+    const bright = '#F6D79C';
+    const amber = '#E8B36A';
+    ctx.save();
+    ctx.globalAlpha = k;
+    // 暗底 + 亮琥珀柔填：灰度下整体亮度高于敌方深红底
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(4,16,15,0.22)';
+    ctx.fill();
+    ctx.fillStyle = `rgba(246,215,156,${(0.075 + 0.035 * pulse).toFixed(3)})`;
+    ctx.fill();
+    // 实线双环（墨底 + 亮琥珀）：与敌方「移动虚线」形成线型差异
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(4,16,15,0.86)';
+    ctx.lineWidth = 4.6;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = bright;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = `rgba(246,215,156,${0.72 + 0.22 * pulse})`;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(x, y, r - 5, 0, Math.PI * 2); ctx.stroke();
+    // 同心涟漪（2 圈实线环）
+    for (const rr of [r * 0.62, r * 0.36]) {
+      ctx.strokeStyle = `rgba(246,215,156,${0.34 + 0.2 * pulse})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.stroke();
+    }
+    // 8 向实线刻线（玩家区标记；非移动、非虚线）
+    ctx.lineCap = 'round';
+    const rot = opts.rotate || 0;
+    for (let i = 0; i < 8; i++) {
+      const a = rot + i * Math.PI / 4;
+      const r0 = r * 0.88, r1 = r * 1.02;
+      ctx.strokeStyle = 'rgba(4,16,15,0.78)';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0);
+      ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1);
+      ctx.stroke();
+      ctx.strokeStyle = bright;
+      ctx.lineWidth = opts.tickW || 1.7;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0);
+      ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1);
+      ctx.stroke();
+    }
+    // 中心菱形（友方归属标记）
+    if (opts.center !== false) {
+      const s = Math.max(3, Math.min(7, r * 0.06));
+      ctx.strokeStyle = 'rgba(4,16,15,0.8)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath();
+      ctx.stroke();
+      ctx.strokeStyle = amber;
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 玩家水雷 / 深弹落点等对手方友好的琥珀区域叠加同一套「实线双环+同心涟漪+刻线」语言
+  _renderPlayerFriendlyZones(ctx, cam) {
+    if (!this.players || this.online) return;
+    const t = this.sea ? this.sea.time : 0;
+    for (const p of this.players) {
+      if (!p || p.wreck) continue;
+      // 已上膛水雷的爆破范围（weapons.js 保留琥珀虚线，这里叠无斜纹的同心环/刻线）
+      const mines = p.mine && p.mine.mines ? p.mine.mines : null;
+      if (mines) {
+        for (const m of mines) {
+          if (!(m.age >= m.arm)) continue;
+          const mx = m.x - cam.x, my = m.y - cam.y;
+          if (mx < -m.r || mx > cam.viewW + m.r || my < -m.r || my > cam.viewH + m.r) continue;
+          this._drawFriendlyZone(ctx, mx, my, m.r * 0.55, t, { alpha: 0.96, phase: m.seed, tickW: 1.8 });
+        }
+      }
+      // 深水炸弹落点圈
+      const bombs = p.depthcharge && p.depthcharge.bombs ? p.depthcharge.bombs : null;
+      if (bombs) {
+        for (const b of bombs) {
+          const bx = b.tx - cam.x, by = b.ty - cam.y;
+          if (bx < -b.radius || bx > cam.viewW + b.radius || by < -b.radius || by > cam.viewH + b.radius) continue;
+          this._drawFriendlyZone(ctx, bx, by, b.radius, t, { alpha: 0.84, phase: b.seed, center: false, tickW: 1.6 });
+        }
+      }
+    }
+  }
+
+  // BOSS 预警几何（世界危险区换算成屏幕坐标障碍；供飘字避让与重叠检测）
+  _bossWarningObstacles(cam) {
+    const b = this.boss;
+    if (!b || !b.active || b.state === 'dead' || b.state === 'leave') return [];
+    const out = [];
+    const tag = 'boss_zone';
+    const zoom = this.camera && cam.viewW ? this.viewW / cam.viewW : 1;
+    const toS = (wx, wy) => [(wx - cam.x) * zoom, (wy - cam.y) * zoom];
+    const [bx, by] = toS(b.x, b.y);
+    const d = b.def || {};
+    const addSeg = (x1, y1, x2, y2, width) => {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 1) return;
+      const [cx, cy] = toS((x1 + x2) / 2, (y1 + y2) / 2);
+      out.push({
+        type: 'obb', cx, cy, ux: dx / len, uy: dy / len,
+        hl: (len / 2) * zoom, hw: Math.max(6, width / 2) * zoom, tag,
+      });
+    };
+    if (b.state === 'telegraph') {
+      const atk = b.attack || (b.archetype === 'glacier' ? 'charge'
+        : b.archetype === 'pyre' ? 'fire'
+          : b.archetype === 'wrecklord' ? 'volley'
+            : b.type === 'trench' ? 'ring' : 'sector');
+      if (atk === 'sector' || atk === 'cross' || atk === 'triple') {
+        const cfg = atk === 'sector' ? d.sector : atk === 'cross' ? d.cross : d.triple;
+        if (cfg && cfg.radius) out.push({ type: 'circle', x: bx, y: by, r: cfg.radius * zoom, tag });
+      } else if (atk === 'charge' || atk === 'glacierSurge') {
+        const C = d.charge;
+        if (C && C.length && C.width) {
+          const [cx, cy] = toS(b.x + Math.cos(b.aim || 0) * C.length / 2, b.y + Math.sin(b.aim || 0) * C.length / 2);
+          out.push({
+            type: 'obb', cx, cy, ux: Math.cos(b.aim || 0), uy: Math.sin(b.aim || 0),
+            hl: C.length / 2 * zoom, hw: C.width / 2 * zoom, tag,
+          });
+        }
+      } else if (atk === 'fire') {
+        const R = (d.fire && d.fire.radius) || 120;
+        for (const c of (b.fireAt || [])) {
+          const [sx, sy] = toS(c.x, c.y);
+          out.push({ type: 'circle', x: sx, y: sy, r: R * zoom, tag });
+        }
+      } else if (atk === 'fireWall' || atk === 'pyreCross') {
+        for (const w of (b.walls || [])) addSeg(w.x1, w.y1, w.x2, w.y2, w.width || 60);
+      } else if (atk === 'volley' || atk === 'broadside') {
+        const V = atk === 'volley' ? d.volley : d.tideVolley;
+        if (V && V.length && V.width) {
+          for (const a of (b.rays || [])) {
+            addSeg(b.x, b.y, b.x + Math.cos(a) * V.length, b.y + Math.sin(a) * V.length, V.width);
+          }
+        }
+      } else if (atk === 'ring' || atk === 'maelstrom') {
+        const R = d.ring && d.ring.outer;
+        if (R) out.push({ type: 'circle', x: bx, y: by, r: R * zoom, tag });
+      }
+      if (b.moveLabelT > 0) {
+        out.push({ type: 'rect', x: bx - 110 * zoom, y: by - 178 * zoom, w: 220 * zoom, h: 36 * zoom, tag });
+      }
+    }
+    for (const f of (b.fires || [])) {
+      const [sx, sy] = toS(f.x, f.y);
+      out.push({ type: 'circle', x: sx, y: sy, r: f.r * zoom, tag });
+    }
+    for (const f of (b.falls || [])) {
+      const [sx, sy] = toS(f.x, f.y);
+      out.push({ type: 'circle', x: sx, y: sy, r: f.r * zoom, tag });
+    }
+    return out;
+  }
+
+  _collectHudAvoid(cam, sw, sh, extra) {
+    const ship = this.players && this.players[0] ? this.players[0].ship : null;
+    const player = this.players && this.players[0] ? this.players[0] : null;
+    const count = this.players ? this.players.length : 1;
+    const avoid = this.hud ? this.hud.hudObstacles(sw, sh, extra, { ship, player, count }) : [];
+    // 激活中的摇杆（外圈 + 杆头全包络）
+    const jr = (CONFIG.joystick.radius || 68) + (CONFIG.joystick.knobRadius || 30) + 14;
+    if (this.input && this.input.channels) {
+      for (const ch of this.input.channels) {
+        if (ch && ch.active) {
+          avoid.push({
+            type: 'circle', x: ch.originX, y: ch.originY, r: jr, tag: 'joystick',
+            // 避让用外扩包络（含杆头行程）；重叠统计用实际画出来的底盘圈 + 杆头圈
+            reportShapes: [
+              { type: 'circle', x: ch.originX, y: ch.originY, r: CONFIG.joystick.radius || 68 },
+              { type: 'circle', x: ch.knobX, y: ch.knobY, r: CONFIG.joystick.knobRadius || 30 },
+            ],
+          });
+        }
+      }
+    }
+    // 道具槽（含标题与说明区）
+    if (this.players) {
+      for (const s of this.itemSlots(sw)) {
+        const p = this.players[s.playerId];
+        if (p && p.items && p.items.length) {
+          avoid.push({ type: 'rect', x: s.x - 4, y: s.y - 16, w: s.w + 8, h: s.h + 20, tag: 'other' });
+        }
+      }
+    }
+    // BOSS 预警（血条/横幅由 hudObstacles 给；这里是世界危险区 + 招式名）
+    for (const s of this._bossWarningObstacles(cam)) avoid.push(s);
+    return avoid;
+  }
+
   render() {
     const ui = this.ctx;
     setUiScale(this.settings ? this.settings.textScale : 1);
@@ -7512,6 +7717,8 @@ export class Game {
     // ── 高频战斗特效层（电弧/连锁/冲击/水花）统一放在实体之前：
     //    玩家船、敌鱼、BOSS 的轮廓永远压在这些白线上，可读性优先于华丽度。
     statusSystem.renderFx(ctx, cam, this.players[0] ? this.players[0].ship : null);
+    // P19-08：玩家水雷/深弹落点等友方琥珀区统一叠「实线双环 + 同心涟漪 + 8 向刻线」语言
+    this._renderPlayerFriendlyZones(ctx, cam);
     if (!this.online) {
       for (const p of this.players) {
         p.frost.render(ctx, cam);
@@ -7546,13 +7753,8 @@ export class Game {
     // P18-C1：世界飘字（伤害/击杀）压在鱼群之上、BOSS 预警/弹幕与船体之下，
     // 并避让激活中的摇杆——保证预警、弹幕和操作区不被数字遮挡。
     if (this.scene !== 'result' && this.hud) {
-      const avoid = [];
-      if (this.input && this.input.channels) {
-        const jr = (CONFIG.joystick.radius || 68) + (CONFIG.joystick.knobRadius || 30) + 14;
-        for (const ch of this.input.channels) {
-          if (ch && ch.active) avoid.push({ x: ch.originX, y: ch.originY, r: jr });
-        }
-      }
+      const hudExtraData = this.hudExtra(this.players[0]);
+      const avoid = this._collectHudAvoid(cam, this.viewW, this.viewH, hudExtraData);
       this.hud.renderWorld(ctx, cam, this.players[0] ? this.players[0].ship : null, {
         w: this.viewW, h: this.viewH, avoid,
       });
@@ -7562,27 +7764,15 @@ export class Game {
     }
     this.mode.renderWorld(ctx, this);
     // 跳浪落点预览：腾空时就画出落地伤害圈，告诉玩家"这一跳会砸到哪一圈"
+    // P19-08：玩家友方区改用「琥珀实线双环+同心涟漪+8向刻线」，不再用移动虚线（避免与敌方危险区虚线混淆）
     for (const p of this.players) {
       if (p.wreck || !(p.ship.airborne > 0)) continue;
       const sx = p.ship.x - cam.x, sy = p.ship.y - cam.y;
       const r = CONFIG.sea.jump.radius;
       const t = this.sea.time;
-      ctx.save();
-      ctx.globalAlpha = 0.3 + 0.1 * Math.sin(t * 6);
-      ctx.strokeStyle = '#ffe9b0';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([9, 7]);
-      ctx.lineDashOffset = -t * 34;
-      ctx.beginPath();
-      ctx.arc(sx, sy, r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 0.07;
-      ctx.fillStyle = '#ffe9b0';
-      ctx.beginPath();
-      ctx.arc(sx, sy, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      this._drawFriendlyZone(ctx, sx, sy, r, t, {
+        alpha: 0.76 + 0.1 * Math.sin(t * 6), phase: p.id * 1.3, tickW: 1.7,
+      });
     }
     // 雾中灯塔：船周照明圈（暗角同步减弱，见 hud）
     for (const p of this.players) {
@@ -7615,6 +7805,73 @@ export class Game {
         ctx.beginPath();
         ctx.arc(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr * 0.7, 4 + (i % 3), 0, Math.PI * 2);
         ctx.fill();
+      }
+      // P19-08：中毒附加「点状虚线环」——灰度/色弱下与减速/护免的实线环区分
+      ctx.globalAlpha = 0.6;
+      ctx.strokeStyle = '#c8e89a';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([1.5, 5]);
+      ctx.beginPath();
+      ctx.arc(sx, sy, 31, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+    // P19-08 减速：船尾双回退箭头 + 缺口实线环（不靠颜色；与中毒点线、护免双环、护盾分段弧区分）
+    for (const p of this.players) {
+      if (p.wreck) continue;
+      const slowed = p.ship.inFog || p.ship.shock > 0 || (p.speedMul != null && p.speedMul < 0.999);
+      if (!slowed) continue;
+      const sx = p.ship.x - cam.x, sy = p.ship.y - cam.y;
+      const t = this.sea.time;
+      const back = (p.ship.angle || 0) + Math.PI;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(4,16,15,0.85)';
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 29, 0.35, Math.PI * 2 - 0.35);
+      ctx.stroke();
+      ctx.strokeStyle = '#d8c7a4';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 29, 0.35, Math.PI * 2 - 0.35);
+      ctx.stroke();
+      // 船尾两枚向后的实线箭头（速度下降的方向线索）
+      ctx.strokeStyle = '#e2ece7';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 2; i++) {
+        const d = 34 + i * 8 + Math.sin(t * 5 + i) * 2;
+        const ax = sx + Math.cos(back) * d;
+        const ay = sy + Math.sin(back) * d;
+        for (const s of [-1, 1]) {
+          const a = back + s * 0.6;
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(ax + Math.cos(a) * 7, ay + Math.sin(a) * 7);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    // P19-08 护盾（寒潮护体）：船周三段厚实弧（分段=护盾纹样，与护免双整环/中毒点环区分）
+    for (const p of this.players) {
+      if (p.wreck) continue;
+      const hasGuard = (p.weapons && (p.weapons.frost || 0) > 0);
+      if (!hasGuard) continue;
+      const sx = p.ship.x - cam.x, sy = p.ship.y - cam.y;
+      const t = this.sea.time;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(t * 0.5);
+      for (let i = 0; i < 3; i++) {
+        const a0 = i * (Math.PI * 2 / 3) + 0.16;
+        const a1 = a0 + Math.PI * 2 / 3 - 0.32;
+        ctx.strokeStyle = 'rgba(4,16,15,0.82)';
+        ctx.lineWidth = 4.6;
+        ctx.beginPath(); ctx.arc(0, 0, 36, a0, a1); ctx.stroke();
+        ctx.strokeStyle = '#e8d8b4';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(0, 0, 36, a0, a1); ctx.stroke();
       }
       ctx.restore();
     }
@@ -7665,18 +7922,30 @@ export class Game {
     }
     // 海鸟侦察：资源/宝箱的世界脉冲（小地图同步高亮）
     if (this.players.some((p) => p.buffs.recon > 0)) this._drawReconPulse(ctx, cam);
-    // 幽灵帆无敌：船周淡蓝护环
+    // 幽灵帆/护免：船周淡蓝双环 + 4 枚菱形刻度（无伤窗口的非颜色线索）
     for (const p of this.players) {
       if (p.wreck || !(p.ship.invincible > 0)) continue;
       const sx = p.ship.x - cam.x, sy = p.ship.y - cam.y;
       const t = this.sea.time;
+      const rr = 34 + Math.sin(t * 5) * 3;
       ctx.save();
-      ctx.globalAlpha = 0.26 + Math.sin(t * 8) * 0.08;
+      ctx.globalAlpha = 0.5 + Math.sin(t * 8) * 0.1;
       ctx.strokeStyle = '#cfe0ff';
       ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(sx, sy, 34 + Math.sin(t * 5) * 3, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(sx, sy, rr, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.34;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(sx, sy, rr - 5, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.75;
+      ctx.fillStyle = '#e8f0ff';
+      for (let i = 0; i < 4; i++) {
+        const a = t * 1.6 + i * Math.PI / 2;
+        const mx = sx + Math.cos(a) * rr;
+        const my = sy + Math.sin(a) * rr;
+        ctx.beginPath();
+        ctx.moveTo(mx, my - 3); ctx.lineTo(mx + 3, my); ctx.lineTo(mx, my + 3); ctx.lineTo(mx - 3, my);
+        ctx.closePath(); ctx.fill();
+      }
       ctx.restore();
     }
 

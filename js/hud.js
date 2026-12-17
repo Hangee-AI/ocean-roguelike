@@ -36,6 +36,154 @@ function _snapText(ctx, text, x, y, maxW) {
   else ctx.fillText(text, sx, sy, maxW);
 }
 
+// P19-08 状态视觉语言：图标形状 + 文字 + 边框纹样三重冗余，不靠颜色单一维度。
+// 每枚徽章固定「形状（图标）/ 线型（边框）/ 文字（名称+剩余秒）」三种线索。
+const STATUS_STYLE = {
+  slow:   { color: '#8fc4b0', border: 'dash',  tag: '减速' },
+  poison: { color: '#b8d47a', border: 'dot',   tag: '中毒' },
+  immune: { color: '#cfe0ff', border: 'double', tag: '护免' },
+  shield: { color: '#d8c7a4', border: 'solid', tag: '护盾' },
+  lowhp:  { color: '#d98b7e', border: 'hatch', tag: '低血' },
+};
+
+// 状态徽章文字宽度估算（不依赖 ctx，保证绘制与避让/重叠检测用同一份几何）
+function _statusTextW(text, size = 10) {
+  let w = 0;
+  for (const ch of Array.from(String(text))) {
+    const c = ch.codePointAt(0);
+    if (c >= 0x2e80) w += size * 1.04;
+    else if (ch === ' ') w += size * 0.32;
+    else if (/[0-9]/.test(ch)) w += size * 0.62;
+    else w += size * 0.60;
+  }
+  return w;
+}
+
+// 把矩形/OBB/圆统一成 SAT 可测的形状，供飘字避让与重叠统计共用
+function _rectObb(r) {
+  return { type: 'obb', cx: r.x + r.w / 2, cy: r.y + r.h / 2, ux: 1, uy: 0, hl: r.w / 2, hw: r.h / 2, tag: r.tag };
+}
+function _shapeObb(s) {
+  if (!s) return null;
+  if (s.type === 'obb') return s;
+  if (s.type === 'rect' || (s.w !== undefined && s.h !== undefined)) return _rectObb(s);
+  return null;
+}
+function _obbCorners(o) {
+  const nx = -o.uy, ny = o.ux;
+  const ax = o.ux * o.hl, ay = o.uy * o.hl;
+  const bx = nx * o.hw, by = ny * o.hw;
+  return [
+    [o.cx - ax - bx, o.cy - ay - by],
+    [o.cx + ax - bx, o.cy + ay - by],
+    [o.cx + ax + bx, o.cy + ay + by],
+    [o.cx - ax + bx, o.cy - ay + by],
+  ];
+}
+// 两个 OBB 的 SAT 交叠：返回最小分离向量（把 a 推离 b 所需位移）
+// 注意：a 完全落在 b 内时，按“到 b 最近边”算位移，不能只按自身宽度推（会一直卡在 b 里）。
+function _overlapObb(a, b) {
+  const ca = _obbCorners(a), cb = _obbCorners(b);
+  const axes = [[a.ux, a.uy], [-a.uy, a.ux], [b.ux, b.uy], [-b.uy, b.ux]];
+  let best = null;
+  for (const [ax, ay] of axes) {
+    let minA = Infinity, maxA = -Infinity, minB = Infinity, maxB = -Infinity;
+    for (const p of ca) { const v = p[0] * ax + p[1] * ay; if (v < minA) minA = v; if (v > maxA) maxA = v; }
+    for (const p of cb) { const v = p[0] * ax + p[1] * ay; if (v < minB) minB = v; if (v > maxB) maxB = v; }
+    if (maxA <= minB || maxB <= minA) return null;
+    const centerA = (minA + maxA) / 2, centerB = (minB + maxB) / 2;
+    // 把 a 的最近边移到 b 的对应边之外
+    const shift = centerA >= centerB ? (maxB - minA) : -(maxA - minB);
+    const depth = Math.abs(shift);
+    if (!best || depth < Math.abs(best.depth)) {
+      best = { dx: ax * shift, dy: ay * shift, depth: shift };
+    }
+  }
+  return best;
+}
+function _overlapCircleObb(c, o) {
+  const nx = -o.uy, ny = o.ux;
+  const dx = c.x - o.cx, dy = c.y - o.cy;
+  const lx = dx * o.ux + dy * o.uy;
+  const ly = dx * nx + dy * ny;
+  const qx = Math.max(-o.hl, Math.min(o.hl, lx));
+  const qy = Math.max(-o.hw, Math.min(o.hw, ly));
+  let ox = lx - qx, oy = ly - qy;
+  let dist = Math.hypot(ox, oy);
+  if (dist >= c.r) return null;
+  if (dist > 1e-6) {
+    // 圆心在盒外：把圆沿最近点法线推出
+    const k = (c.r - dist);
+    const ux = ox / dist, uy = oy / dist;
+    const wx = ux * o.ux + uy * nx;
+    const wy = ux * o.uy + uy * ny;
+    return { dx: -wx * k, dy: -wy * k };
+  }
+  // 圆心在盒内：从最近的面推出
+  const px = o.hl - Math.abs(lx), py = o.hw - Math.abs(ly);
+  if (px < py) {
+    const s = lx >= 0 ? 1 : -1;
+    const k = px + c.r;
+    return { dx: -s * o.ux * k, dy: -s * o.uy * k };
+  }
+  const s = ly >= 0 ? 1 : -1;
+  const k = py + c.r;
+  return { dx: s * nx * k, dy: s * ny * k };
+}
+function _overlapCircleCircle(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const d = Math.hypot(dx, dy);
+  const need = a.r + b.r;
+  if (d >= need) return null;
+  if (d < 1e-6) return { dx: need, dy: 0 };
+  const k = need - d;
+  return { dx: (dx / d) * k, dy: (dy / d) * k };
+}
+function _shapesOverlap(a, b) {
+  if (a.type === 'circle' && b.type === 'circle') return !!_overlapCircleCircle(a, b);
+  if (a.type === 'circle') return !!_overlapCircleObb(a, _shapeObb(b));
+  if (b.type === 'circle') return !!_overlapCircleObb(b, _shapeObb(a));
+  return !!_overlapObb(_shapeObb(a), _shapeObb(b));
+}
+// 把矩形（飘字）推出障碍形状；返回位移后矩形
+function _pushRectOutOfShapes(rect, shapes) {
+  let r = { x: rect.x, y: rect.y, w: rect.w, h: rect.h };
+  for (let pass = 0; pass < 5; pass++) {
+    let moved = false;
+    const ob = _shapeObb(r);
+    for (const s of shapes) {
+      if (s.type === 'circle') {
+        // 圆障碍：按包围圆把矩形整体推出圆（矩形完全落在圆内也能一次脱出）
+        const rHalf = Math.hypot(ob.hl, ob.hw);
+        let dx = ob.cx - s.x, dy = ob.cy - s.y;
+        const d = Math.hypot(dx, dy);
+        const need = s.r + rHalf;
+        if (d < need) {
+          if (d < 1e-6) { dx = 1; dy = 0; }
+          const dd = d < 1e-6 ? 1 : d;
+          const k = need - d;
+          r.x += (dx / dd) * k;
+          r.y += (dy / dd) * k;
+          ob.cx += (dx / dd) * k;
+          ob.cy += (dy / dd) * k;
+          moved = true;
+        }
+      } else {
+        const mtv = _overlapObb(ob, _shapeObb(s));
+        if (mtv) {
+          r.x += mtv.dx;
+          r.y += mtv.dy;
+          ob.cx += mtv.dx;
+          ob.cy += mtv.dy;
+          moved = true;
+        }
+      }
+    }
+    if (!moved) break;
+  }
+  return r;
+}
+
 
 // 主动大招「风暴之眼」：对应《发售路线图》§0「升级/技能」行的主动技能（大招）与冷却 UI。
 // 文档未给具体数值，按既有风格推定：30 秒冷却、贴身清场、短暂无敌，作为每 10 秒一个爽点里的
@@ -304,6 +452,286 @@ export class Hud {
       feedTop: portrait ? mmTop + mmH + 10 : (tight ? mmTop : mmTop + mmH + 10),
       feedRight: portrait ? w - 22 : (tight ? w - 16 - panelW - 14 : w - 22),
     };
+  }
+
+  // P19-08：关键状态的稳定视觉语言（形状/线型/文字三重冗余；只读现有状态，不改判定）
+  _statusList(ship, extra = null, player = null) {
+    const out = [];
+    if (!ship || ship.wreck) return out;
+    const hpK = Math.max(0, ship.hp / (ship.maxHp || CONFIG.ship.hp));
+    const shock = ship.shock > 0;
+    const fog = !!ship.inFog || !!(extra && extra.fog);
+    const ropeSlow = !!(player && player.speedMul != null && player.speedMul < 0.999);
+    if (shock || fog || ropeSlow) {
+      out.push({
+        id: 'slow',
+        label: '减速',
+        short: '减速',
+        cause: shock ? '电麻' : fog ? '迷雾' : '缆绳',
+        t: shock ? Math.max(0, ship.shock) : 0,
+      });
+    }
+    if (ship.poison > 0) {
+      out.push({ id: 'poison', label: `中毒 ${Math.ceil(ship.poison)}s`, short: '中毒', t: ship.poison });
+    }
+    const inv = Math.max(ship.invincible || 0, ship.airborne || 0);
+    const lightGuard = !!(extra && extra.light);
+    if (inv > 0 || lightGuard) {
+      out.push({
+        id: 'immune',
+        label: inv > 0 ? `护免 ${Math.ceil(inv)}s` : '护免',
+        short: '护免',
+        t: inv,
+      });
+    }
+    const frostLv = extra && extra.weapons ? (extra.weapons.frost || 0) : 0;
+    const hasShield = frostLv > 0 || !!(extra && extra.shield);
+    if (hasShield) {
+      out.push({ id: 'shield', label: '护盾', short: '护盾', t: 0 });
+    }
+    if (hpK <= 0.3) {
+      out.push({ id: 'lowhp', label: `低血 ${Math.round(hpK * 100)}%`, short: '低血', t: 0 });
+    }
+    return out;
+  }
+
+  // 把状态徽章按可用宽度折成 1~2 行；返回每枚徽章矩形与总高度
+  _statusLayout(statuses, maxW, y0) {
+    const h = 22, gap = 4, pad = 6, iconW = 14;
+    const items = [];
+    let x = 0, y = y0, rows = 0;
+    for (const st of statuses) {
+      const label = st.label || st.short || '';
+      const w = Math.ceil(pad * 2 + iconW + 4 + _statusTextW(label, 10)) + 1;
+      if (rows === 0) rows = 1;
+      if (x > 0 && x + w > maxW && rows < 2) { x = 0; y += h + gap; rows++; }
+      items.push({
+        st, x, y, w, h,
+        // 供布局避让使用的绝对坐标由调用方再加 bx
+      });
+      x += w + gap;
+    }
+    const height = rows <= 1 ? h : h * 2 + gap;
+    return { items, height, rows: Math.max(1, rows) };
+  }
+
+  // 左侧竖列（血条/经验/等级/状态/构筑/buff）统一布局：绘制、避让、重叠统计共用
+  _leftLayout(w, h, extra, ship, player = null) {
+    const rc = this._rightColumn(w, h);
+    const portrait = rc.portrait;
+    const bx = portrait ? 16 : 20;
+    const by = rc.top;
+    const bw = portrait ? Math.max(96, rc.panelX - bx - 8) : 180;
+    const bh = 12;
+    const xh = 5;
+    const xy = by + bh + 6;
+    const labelY = xy + xh + 18;
+    const statuses = this._statusList(ship, extra, player);
+    const statusMaxW = portrait ? bw : Math.max(bw, Math.min(340, Math.max(bw, w * 0.36)));
+    const statusY = portrait ? labelY + 81 : labelY + 9;
+    const sl = this._statusLayout(statuses, statusMaxW, statusY);
+    // 竖屏状态最多 2 行预留 48px；横屏 5 枚短线宽排 1 行（放不下则 2 行）
+    const statusH = portrait ? 48 : (sl.height > 24 ? 48 : 24);
+    const chip = portrait ? 26 : 27;
+    const maxW = portrait ? bw : Math.min(300, Math.max(bw, w * 0.30));
+    const perRow = Math.max(1, Math.floor((maxW + 8) / (chip + 8)));
+    // 横屏道具槽固定在 y=124..160，构筑徽章必须从 164 之后开始，避免叠到道具槽
+    const cy0 = portrait ? statusY + statusH + 6 : Math.max(statusY + statusH + 6, 164);
+    const buildBottom = cy0 + chip * 2 + 6;
+    const buffCompact = portrait;
+    const buffY = portrait ? labelY + 18 : buildBottom + 12;
+    const buffH = 36;
+    const leftBottom = portrait ? buildBottom : buffY + buffH;
+    const evacEy = portrait ? leftBottom + 10 : 42;
+    const evacuating = !!(extra && extra.evacuating && !extra.finished);
+    const feedTop = portrait && evacuating ? evacEy + 64 : rc.feedTop;
+    const leftW = portrait ? bw + 8 : Math.max(bw + 8, maxW + 8, statusMaxW + 8);
+    return {
+      rc, portrait, bx, by, bw, bh, xh, xy, labelY, statuses, statusY, statusH, sl,
+      chip, maxW, perRow, cy0, buildBottom, buffCompact, buffY, leftBottom, leftW,
+      evacEy, evacuating, feedTop,
+    };
+  }
+
+  // 屏幕空间障碍（避让飘字/重叠检测共用）：返回 rect/circle/obb，tag 标明语义类别
+  hudObstacles(w, h, extra = null, opts = {}) {
+    const L = this._leftLayout(w, h, extra, opts.ship || null, opts.player || null);
+    const rc = L.rc;
+    const obs = [];
+    // 血条 + 经验 + 等级 + 状态 + 构筑（含 buff 条）合并为左上信息块
+    obs.push({
+      type: 'rect', x: L.bx - 6, y: L.by - 6, w: L.leftW + 6, h: L.leftBottom - L.by + 12,
+      tag: 'health_bar',
+    });
+    // 右上信息板 / 小地图
+    obs.push({
+      type: 'rect', x: rc.panelX - 4, y: rc.panelY - 4, w: rc.panelW + 8, h: rc.panelH + 8,
+      tag: 'other',
+    });
+    obs.push({
+      type: 'rect', x: w - 16 - rc.mmW - 4, y: rc.mmTop - 4, w: rc.mmW + 8, h: rc.mmH + 8,
+      tag: 'other',
+    });
+    // 击杀流（BOSS/演出期间隐藏时不计入障碍）
+    const feedRows = (this._bossOn || this.evo || this.bossIntro) ? 0 : Math.min(this.feed.length, FEEL.combo.feedMax);
+    if (feedRows > 0) {
+      const rowH = L.portrait ? 23 : 20;
+      obs.push({
+        type: 'rect', x: w - 214, y: L.feedTop - 10, w: 204, h: feedRows * rowH + 8,
+        tag: 'other',
+      });
+    }
+    // 连杀徽章
+    if (this.combo >= 3) {
+      const cy = Math.min(h - 200, L.rc.tight ? rc.mmTop + rc.mmH + 24 : L.feedTop + 118);
+      obs.push({ type: 'rect', x: w - 126, y: cy - 14, w: 114, h: 28, tag: 'other' });
+    }
+    // 顶部横幅（Boss/事件预警）
+    const hasTopBanner = !!(this.banner && !this.hideBanner && !this.evo && !this.bossIntro && !this.intro);
+    const bossRelated = extra && extra.boss ? true
+      : !!(this.banner && /巨兽|母巢|风暴|撤离|危险|BOSS|WARNING|狂潮|沉船|海妖|巨鲸|裂谷|礁壳|渔获|威胁/.test(this.banner.text || ''));
+    if (hasTopBanner || this.bossIntro) {
+      const bfs = L.portrait ? 10 : 12;
+      const maxTextW = Math.max(120, w - 32);
+      const text = this.banner ? (this.banner.text || '') : '';
+      const tw = _statusTextW(text, bfs);
+      const maxLines = L.portrait ? 2 : 1;
+      const lines = Math.max(1, Math.min(maxLines, Math.ceil(tw / maxTextW)));
+      const bw = Math.min(w - 32, Math.min(tw, maxTextW) + 30);
+      const bh = lines * (bfs + 4) + 8;
+      obs.push({ type: 'rect', x: w / 2 - bw / 2, y: 2, w: bw, h: bh, tag: bossRelated ? 'boss_warning' : 'other' });
+      if (this.bossIntro) {
+        // 登场演出只占中心标题区，不把整屏算成 HUD 障碍
+        obs.push({ type: 'rect', x: w / 2 - 150, y: h * 0.4 - 80, w: 300, h: 190, tag: bossRelated ? 'boss_warning' : 'other' });
+      }
+    }
+    // 撤离倒计时
+    if (L.evacuating) {
+      obs.push({ type: 'rect', x: w / 2 - 96, y: L.evacEy - 4, w: 192, h: 58, tag: 'evac_countdown' });
+    }
+    // BOSS 血条 / 标题 / 暴怒段（竖屏改右对齐上移，避开摇杆与右下技能键；无头像）
+    if (extra && extra.boss) {
+      if (L.portrait) obs.push({ type: 'rect', x: w - 16 - 180 - 8, y: h - 184, w: 196, h: 58, tag: 'boss_warning' });
+      else obs.push({ type: 'rect', x: w / 2 - 142, y: h - 102, w: 284, h: 76, tag: 'boss_warning' });
+    }
+    // 操作轴按钮（冲刺/大招）
+    const scheme = this._scheme();
+    const count = opts.count || 1;
+    for (let i = 0; i < count; i++) {
+      const b = controlLayout(w, h, i, count, scheme);
+      if (b.dash) obs.push({ type: 'circle', x: b.dash.x, y: b.dash.y, r: b.dash.r + 8, tag: 'other' });
+      if (b.charge) obs.push({ type: 'circle', x: b.charge.x, y: b.charge.y, r: b.charge.r + 8, tag: 'other' });
+      if (b.skill) obs.push({ type: 'circle', x: b.skill.x, y: b.skill.y, r: b.skill.r + 8, tag: 'other' });
+    }
+    return obs;
+  }
+
+  // 状态徽章绘制：每枚 = 图标形状 + 文字 + 边框线型（dash/dot/double/solid/hatch）
+  _renderStatusBadges(ctx, L, T) {
+    const statuses = L.statuses || [];
+    if (!statuses.length) return [];
+    const drawn = [];
+    for (const it of L.sl.items) {
+      const st = it.st;
+      const style = STATUS_STYLE[st.id] || STATUS_STYLE.slow;
+      const color = this._col(st.id === 'lowhp' ? 'danger' : st.id === 'shield' ? 'elite' : 'safe', style.color);
+      const x = L.bx + it.x, y = it.y, w = it.w, h = it.h;
+      // 深底衬
+      this._plate(ctx, x, y, w, h, 0.86, 4);
+      // 边框线型：灰度下也能只靠线型区分
+      ctx.save();
+      ctx.strokeStyle = color;
+      if (style.border === 'dash') {
+        ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+      } else if (style.border === 'dot') {
+        ctx.setLineDash([1.5, 3]); ctx.lineWidth = 1.6;
+        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+      } else if (style.border === 'double') {
+        ctx.setLineDash([]); ctx.lineWidth = 1;
+        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+        ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
+      } else if (style.border === 'hatch') {
+        ctx.setLineDash([]); ctx.lineWidth = 1.4;
+        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x + 1.5, y + 1.5, w - 3, h - 3); ctx.clip();
+        ctx.lineWidth = 1; ctx.globalAlpha = 0.55;
+        for (let d = -h; d < w + h; d += 5) {
+          ctx.beginPath(); ctx.moveTo(x + d, y + h); ctx.lineTo(x + d + h, y); ctx.stroke();
+        }
+        ctx.restore();
+      } else {
+        ctx.setLineDash([]); ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+      }
+      ctx.restore();
+      // 图标形状
+      this._drawStatusIcon(ctx, st.id, x + 6 + 7, y + h / 2, 14, color);
+      // 文字
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = `bold 10px ${T.font}`;
+      ctx.fillStyle = color;
+      _snapText(ctx, st.label || st.short, x + 6 + 14 + 4, y + h / 2 + 0.5);
+      ctx.restore();
+      drawn.push({ x, y, w, h, id: st.id });
+    }
+    return drawn;
+  }
+
+  _drawStatusIcon(ctx, id, cx, cy, size, color) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    if (id === 'slow') {
+      // 减速：双下箭头（速度回落）
+      ctx.lineWidth = 1.8;
+      for (let i = 0; i < 2; i++) {
+        const oy = -3 + i * 5;
+        ctx.beginPath();
+        ctx.moveTo(-4.5, oy); ctx.lineTo(0, oy + 4); ctx.lineTo(4.5, oy);
+        ctx.stroke();
+      }
+    } else if (id === 'poison') {
+      // 中毒：三滴毒泡 + 下坠尾滴
+      for (const [dx, dy, r] of [[-3.4, -2, 2.1], [3.2, -2.8, 1.9], [0.4, 2.4, 2.5]]) {
+        ctx.beginPath(); ctx.arc(dx, dy, r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0.4, 5); ctx.lineTo(0.4, 7); ctx.stroke();
+    } else if (id === 'immune') {
+      // 护免：双同心环（无伤窗口）
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 0, 5.6, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'shield') {
+      // 护盾：盾牌剪影（平顶 + 尖底）
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -6.4); ctx.lineTo(5.4, -4.4); ctx.lineTo(5.4, 0.6);
+      ctx.quadraticCurveTo(4.6, 4.8, 0, 6.6);
+      ctx.quadraticCurveTo(-4.6, 4.8, -5.4, 0.6);
+      ctx.lineTo(-5.4, -4.4); ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -3.4); ctx.lineTo(0, 3); ctx.stroke();
+    } else if (id === 'lowhp') {
+      // 低血：三角警示 + 感叹号
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -6); ctx.lineTo(6, 5); ctx.lineTo(-6, 5); ctx.closePath();
+      ctx.stroke();
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(0, -2.6); ctx.lineTo(0, 1.6); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 3.5, 0.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
 
   // 飘字使用对象池 + 上限：复用最旧的一条，避免怪海下数组无界增长与 GC 抖动
@@ -1707,25 +2135,124 @@ export class Hud {
     ctx.restore();
   }
 
-  // 世界坐标飘字（需在相机变换内调用）
-  // opts: { w, h, avoid:[{x,y,r}] } —— avoid 为屏幕坐标的避让圆（摇杆等），命中数字/冲击形不得压住
-  renderWorld(ctx, cam, ship = null, opts = null) {
+  // 点/小半径是否落在屏幕障碍里（支持 rect / circle / obb）
+  _pointBlocked(sx, sy, avoid, pad = 0) {
+    if (!avoid || !avoid.length) return false;
+    const p = pad || 1;
+    for (const s of avoid) {
+      if (s.type === 'circle') {
+        if (Math.hypot(sx - s.x, sy - s.y) <= s.r + pad) return true;
+      } else if (s.type === 'obb') {
+        const pt = { type: 'obb', cx: sx, cy: sy, ux: 1, uy: 0, hl: p, hw: p };
+        if (_overlapObb(pt, s)) return true;
+      } else if (s.type === 'rect') {
+        if (sx >= s.x - pad && sx <= s.x + s.w + pad && sy >= s.y - pad && sy <= s.y + s.h + pad) return true;
+      }
+    }
+    return false;
+  }
+
+  // 飘字最终屏幕几何：船体净空 → 屏幕障碍避让 → 屏幕边界 → 飘字互不压字
+  // 绘制与重叠统计共用这一份布局，保证“测到的”就是“画出来的”。
+  floaterLayout(ctx, cam, ship = null, opts = null) {
     const T = theme();
-    const f = CONFIG.feedback;
     const o = opts || {};
     const sw = o.w || 0, sh = o.h || 0;
     const zx = sw && cam.viewW ? sw / cam.viewW : 1;
     const zy = sh && cam.viewH ? sh / cam.viewH : 1;
     const avoid = o.avoid || [];
-    const blocked = (wx, wy) => {
-      if (!avoid.length) return false;
-      const sx = wx * zx, sy = wy * zy;
-      for (const c of avoid) {
-        const dx = sx - c.x, dy = sy - c.y;
-        if (dx * dx + dy * dy <= c.r * c.r) return true;
+    const shipX = ship ? ship.x - cam.x : null;
+    const shipY = ship ? ship.y - cam.y : null;
+    const drawOrder = [];
+    for (const fl of this.floaters) if (!fl.title) drawOrder.push(fl);
+    for (const fl of this.floaters) if (fl.title) drawOrder.push(fl);
+    const placed = [];
+    const out = [];
+    for (const fl of drawOrder) {
+      let px = fl.x - cam.x, py = fl.y - cam.y;
+      if (shipX != null) {
+        const dx = px - shipX, dy = py - shipY;
+        const d = Math.hypot(dx, dy);
+        if (d < CENTER_FEEDBACK.shipClearR) {
+          const ux = d > 0.001 ? dx / d : -0.62;
+          const uy = d > 0.001 ? dy / d : -0.78;
+          px = shipX + ux * CENTER_FEEDBACK.shipClearR;
+          py = shipY + uy * CENTER_FEEDBACK.shipClearR;
+        }
       }
-      return false;
-    };
+      const sc = 1 + (fl.pop || 0);
+      const size = fl.size * sc;
+      ctx.save();
+      ctx.font = `bold ${fl.size}px ${T.font}`;
+      const twRaw = ctx.measureText(fl.text).width;
+      ctx.restore();
+      const tw = twRaw * sc;
+      const padX = 4, padY = 3;
+      let rect = {
+        x: px * zx - tw / 2 - padX,
+        y: py * zy - size * 0.92 - padY,
+        w: tw + padX * 2,
+        h: size * 1.25 + padY * 2,
+      };
+      if (avoid.length) rect = _pushRectOutOfShapes(rect, avoid);
+      if (sw > 0) {
+        rect.x = Math.max(4, Math.min(sw - rect.w - 4, rect.x));
+        if (sh > 0) rect.y = Math.max(4, Math.min(sh - rect.h - 4, rect.y));
+        if (avoid.length) rect = _pushRectOutOfShapes(rect, avoid);
+        if (rect.x < 2 || rect.y < 2 || rect.x + rect.w > sw - 2 || (sh && rect.y + rect.h > sh - 2)) continue;
+      }
+      let hit = false;
+      if (avoid.length) {
+        for (const s of avoid) {
+          if (s.type === 'circle') {
+            if (_overlapCircleObb({ x: s.x, y: s.y, r: s.r }, _shapeObb(rect))) { hit = true; break; }
+          } else if (_overlapObb(_shapeObb(rect), _shapeObb(s))) { hit = true; break; }
+        }
+      }
+      if (hit) continue;
+      // 飘字之间也不互相压字：按顺序上下微调，实在挤不下就本帧不画
+      let placedOk = false;
+      const baseY = rect.y;
+      for (const dy of [0, -(rect.h + 3), rect.h + 3, -2 * (rect.h + 3), 2 * (rect.h + 3), -3 * (rect.h + 3), 3 * (rect.h + 3)]) {
+        const cand = { x: rect.x, y: baseY + dy, w: rect.w, h: rect.h };
+        if (sh && (cand.y < 2 || cand.y + cand.h > sh - 2)) continue;
+        let bad = false;
+        for (const p of placed) {
+          if (cand.x < p.x + p.w && cand.x + cand.w > p.x && cand.y < p.y + p.h && cand.y + cand.h > p.y) { bad = true; break; }
+        }
+        if (bad) continue;
+        if (avoid.length) {
+          for (const s of avoid) {
+            if (s.type === 'circle') {
+              if (_overlapCircleObb({ x: s.x, y: s.y, r: s.r }, _shapeObb(cand))) { bad = true; break; }
+            } else if (_overlapObb(_shapeObb(cand), _shapeObb(s))) { bad = true; break; }
+          }
+        }
+        if (bad) continue;
+        rect = cand;
+        placedOk = true;
+        break;
+      }
+      if (!placedOk) continue;
+      placed.push(rect);
+      const cx = rect.x + rect.w / 2;
+      const pxLocal = zx ? cx / zx : cx;
+      const pyLocal = zy ? (rect.y + size * 0.92 + padY) / zy : rect.y;
+      out.push({ fl, rect, px: pxLocal, py: pyLocal, sc, sx: cx, sy: rect.y + rect.h / 2 });
+    }
+    return out;
+  }
+
+  // 世界坐标飘字（需在相机变换内调用）
+  // opts: { w, h, avoid:[...] } —— avoid 为屏幕坐标障碍（HUD/摇杆/Boss 预警等）
+  renderWorld(ctx, cam, ship = null, opts = null) {
+    const T = theme();
+    const o = opts || {};
+    const sw = o.w || 0, sh = o.h || 0;
+    const zx = sw && cam.viewW ? sw / cam.viewW : 1;
+    const zy = sh && cam.viewH ? sh / cam.viewH : 1;
+    const avoid = o.avoid || [];
+    const blocked = (wx, wy) => this._pointBlocked(wx * zx, wy * zy, avoid, 4);
     // 命中冲击火花：按武器的冲击形/颜色绘制（画在鱼之上、BOSS 预警之下）
     const shipSX = ship ? ship.x - cam.x : null;
     const shipSY = ship ? ship.y - cam.y : null;
@@ -1865,31 +2392,18 @@ export class Hud {
       }
       ctx.restore();
     }
-    // 飘字分两遍：普通数字先画，称号类最后画——称号只在触发瞬间短闪，且不压船体轮廓。
-    // 船体净空：落点离船太近的飘字沿径向推到船体轮廓外，保证玩家船始终读得清。
-    const shipX = ship ? ship.x - cam.x : null;
-    const shipY = ship ? ship.y - cam.y : null;
-    const drawFloater = (fl) => {
-      let px = fl.x - cam.x, py = fl.y - cam.y;
-      if (shipX != null) {
-        const dx = px - shipX, dy = py - shipY;
-        const d = Math.hypot(dx, dy);
-        if (d < CENTER_FEEDBACK.shipClearR) {
-          const ux = d > 0.001 ? dx / d : -0.62;
-          const uy = d > 0.001 ? dy / d : -0.78;
-          px = shipX + ux * CENTER_FEEDBACK.shipClearR;
-          py = shipY + uy * CENTER_FEEDBACK.shipClearR;
-        }
-      }
-      const life = fl.life || f.killNumberLife;
-      if (blocked(px, py)) return;
-      const sc = 1 + (fl.pop || 0);
+    // 飘字使用与重叠检测完全相同的最终布局（船体净空 + HUD/摇杆/Boss 预警避让 + 互不压字）
+    const layout = this.floaterLayout(ctx, cam, ship, { w: sw, h: sh, avoid });
+    for (const item of layout) {
+      const fl = item.fl;
+      const life = fl.life || CONFIG.feedback.killNumberLife;
+      const sc = item.sc;
       ctx.save();
       ctx.globalAlpha = Math.min(1, fl.t / (life * 0.5));
       ctx.fillStyle = fl.color;
       ctx.font = `bold ${fl.size}px ${T.font}`;
       ctx.textAlign = 'center';
-      ctx.translate(px, py);
+      ctx.translate(item.px, item.py);
       if (sc !== 1) ctx.scale(sc, sc);
       // 暴击/称号加一块深色底衬：关键反馈靠「颜色 + 字重 + 底」区分，而不是继续堆白字。
       if (fl.crit || fl.title) {
@@ -1917,13 +2431,63 @@ export class Hud {
       ctx.strokeText(fl.text, 0, 0);
       ctx.fillText(fl.text, 0, 0);
       ctx.restore();
+    }
+  }
+
+  // 重叠检测（只读）：返回本帧伤害数字与 HUD/摇杆/Boss 预警/血条/撤离倒计时的几何重叠清单
+  overlapReport(ctx, cam, w, h, ship, extra = null, opts = {}) {
+    const avoid = opts.avoid || [];
+    const layout = this.floaterLayout(ctx, cam, ship, { w, h, avoid });
+    const elements = [];
+    for (const it of layout) {
+      elements.push({ type: 'rect', x: it.rect.x, y: it.rect.y, w: it.rect.w, h: it.rect.h, tag: 'damage_numbers' });
+    }
+    const HUD_TAGS = new Set(['health_bar', 'boss_warning', 'evac_countdown', 'joystick']);
+    for (const s of avoid) {
+      const rawTag = s.tag || 'other';
+      // 世界层 Boss 危险区单独归 boss_zone：只检查它和伤害数字的互压，不与屏幕 HUD 互算
+      if (rawTag !== 'boss_zone' && !HUD_TAGS.has(rawTag)) continue;
+      if (rawTag === 'joystick' && Array.isArray(s.reportShapes)) {
+        for (const rs of s.reportShapes) elements.push({ type: rs.type, x: rs.x, y: rs.y, r: rs.r, tag: rawTag });
+        continue;
+      }
+      if (s.type === 'circle') elements.push({ type: 'circle', x: s.x, y: s.y, r: s.r, tag: rawTag });
+      else if (s.type === 'obb') elements.push({ type: 'obb', cx: s.cx, cy: s.cy, ux: s.ux, uy: s.uy, hl: s.hl, hw: s.hw, tag: rawTag });
+      else elements.push({ type: 'rect', x: s.x, y: s.y, w: s.w, h: s.h, tag: rawTag });
+    }
+    const overlaps = [];
+    const byCat = {};
+    for (const e of elements) byCat[e.tag] = (byCat[e.tag] || 0) + 1;
+    for (let i = 0; i < elements.length; i++) {
+      for (let j = i + 1; j < elements.length; j++) {
+        const a = elements[i], b = elements[j];
+        if (a.tag === b.tag) continue;
+        // boss_zone 只和 damage_numbers 比较（归到 boss_warning 类）
+        const aZone = a.tag === 'boss_zone', bZone = b.tag === 'boss_zone';
+        if (aZone && b.tag !== 'damage_numbers') continue;
+        if (bZone && a.tag !== 'damage_numbers') continue;
+        if (_shapesOverlap(a, b)) {
+          const ta = aZone ? 'boss_warning' : a.tag;
+          const tb = bZone ? 'boss_warning' : b.tag;
+          overlaps.push({ a: ta, b: tb });
+        }
+      }
+    }
+    // 同类合并便于阅读
+    const summary = {};
+    for (const o of overlaps) {
+      const key = o.a < o.b ? `${o.a}×${o.b}` : `${o.b}×${o.a}`;
+      summary[key] = (summary[key] || 0) + 1;
+    }
+    return {
+      viewport: { w, h },
+      elements: byCat,
+      damageNumbersDrawn: layout.length,
+      damageNumbersActive: this.floaters.length,
+      overlapCount: overlaps.length,
+      byPair: summary,
+      overlaps: overlaps.slice(0, 40),
     };
-    for (const fl of this.floaters) {
-      if (!fl.title) drawFloater(fl);
-    }
-    for (const fl of this.floaters) {
-      if (fl.title) drawFloater(fl);
-    }
   }
 
   // BOSS 血条（2:50 深海巨兽上涌时显示；力竭提示贴条）
@@ -1935,8 +2499,12 @@ export class Hud {
     // BOSS 存活时，HUD 进入“战斗焦点”模式：普通事件横幅让位给 BOSS
     this._bossOn = !!b;
     if (!b) return;
-    const bw = 224, bh = 7;
-    const x = w / 2 - bw / 2, y = h - 72;
+    // 竖屏窄屏：Boss 血条右对齐上移、不画头像，给底部摇杆/技能键让出安全区
+    const narrow = w < 520;
+    const bw = narrow ? 180 : 224, bh = 7;
+    const x = narrow ? w - 16 - bw : w / 2 - bw / 2;
+    const y = narrow ? h - 160 : h - 72;
+    const cx = x + bw / 2;
     ctx.save();
     // BOSS 名称由玩法层提供（深海巨兽 / 沉船母巢），HUD 不再写死
     const bname = b.name || (b.type === 'nest' ? '沉船母巢' : '深海巨兽');
@@ -1944,9 +2512,9 @@ export class Hud {
     // 二阶段阈值以玩法层为准（CONFIG.boss.enrageAt=0.42）；b.enraged 缺失时才退回阈值
     const enrageAt = (CONFIG.boss && CONFIG.boss.enrageAt) || 0.42;
     const rage = b.state !== 'recover' && (b.enraged !== undefined ? !!b.enraged : k <= enrageAt);
-    // BOSS 头像：血条左侧一枚圆形徽章，战斗中随时能确认面对的是谁
+    // BOSS 头像：血条左侧一枚圆形徽章，战斗中随时能确认面对的是谁（窄屏省略，避免压摇杆）
     const BOSS_PIC = { reef: 'bossReef', ice: 'bossIce', village: 'bossVillage', graveyard: 'bossGraveyard', trench: 'bossTrench', nest: 'bossNest', beast: 'bossBeast' };
-    const portrait = extra.images && extra.images.get(BOSS_PIC[b.type] || 'bossBeast');
+    const portrait = narrow ? null : (extra.images && extra.images.get(BOSS_PIC[b.type] || 'bossBeast'));
     if (portrait) {
       const ps = 40, px = x - ps - 8, py = y + bh / 2 - ps / 2;
       ctx.save();
@@ -1966,7 +2534,7 @@ export class Hud {
     ctx.font = `bold 12px ${T.font}`;
     const phaseLabel = (b.tide || b.enraged) ? '狂潮相位' : '二阶段';
     const title = b.state === 'recover' ? `${bname} · 力竭（贴身输出）` : rage ? `${bname} · ${phaseLabel}` : bname.split('').join(' ');
-    _snapText(ctx, title, w / 2, y - 9);
+    _snapText(ctx, narrow ? this._clip(ctx, title, bw - 34) : title, narrow ? cx - 4 : cx, y - 9);
     // 剩余血量百分比：斩杀线一眼可读（力竭期不显示，避免与“力竭”语义混淆）
     if (b.state !== 'recover') {
       ctx.textAlign = 'right';
@@ -2014,9 +2582,9 @@ export class Hud {
       const subLabel = newMove ? `二阶段 · 新招【${newMove}】` : `暴怒 · ${phaseLabel}`;
       ctx.font = `bold 10px ${T.font}`;
       const slw = Math.min(210, Math.ceil(ctx.measureText(subLabel).width) + 20);
-      this._plate(ctx, w / 2 - slw / 2, y + bh + 2, slw, 16, 0.78, 6);
+      this._plate(ctx, cx - slw / 2, y + bh + 2, slw, 16, 0.78, 6);
       ctx.fillStyle = 'rgba(255,176,152,0.96)';
-      _snapText(ctx, subLabel, w / 2, y + bh + 11, slw - 8);
+      _snapText(ctx, subLabel, cx, y + bh + 11, slw - 8);
     }
     ctx.restore();
   }
@@ -2794,16 +3362,30 @@ export class Hud {
     this._renderAnomalyOverlay(ctx, w, h);
 
     // 竖屏顶部先留两行横幅，再排血条/信息板；横屏保持贴顶。
-    const rc = this._rightColumn(w, h);
-    const portrait = rc.portrait;
-
-    // 血条（左上，单独一行）
-    const bh = 12;
-    const bx = portrait ? 16 : 20;
-    const by = rc.top;
-    const bw = portrait ? Math.max(96, rc.panelX - bx - 8) : 180;
+    // 左侧竖列（血条/等级/状态/构筑/避让）统一走 _leftLayout，和重叠检测同源。
+    const L = this._leftLayout(w, h, extra, ship, null);
+    const rc = L.rc;
+    const portrait = L.portrait;
+    const { bx, by, bw, bh } = L;
     const hpK = Math.max(0, ship.hp / (ship.maxHp || CONFIG.ship.hp));
     drawBar(ctx, bx - 2, by - 2, bw + 4, bh + 4, hpK, { fill: hpK > 0.35 ? E1.accent : E1.danger });
+
+    // 低血：血条上叠斜纹（非颜色线索，灰度也能读出「这条血见底」）
+    if (hpK <= 0.3 && !ship.wreck) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(bx - 2, by - 2, bw + 4, bh + 4);
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(4,16,15,0.58)';
+      ctx.lineWidth = 1.4;
+      for (let d = -bh; d < bw + bh; d += 6) {
+        ctx.beginPath();
+        ctx.moveTo(bx + d, by + bh + 2);
+        ctx.lineTo(bx + d + bh + 4, by - 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // 血量百分比（条内右对齐，压深色描边保证浅色条上也读得清）
     ctx.save();
@@ -2815,7 +3397,7 @@ export class Hud {
     _snapText(ctx, `${Math.round(hpK * 100)}%`, bx + bw - 4, by + bh - 2);
     ctx.restore();
 
-    // 低血演出：红色暗角呼吸（保留暗角，去掉屏幕细边），提示「船体危急」
+    // 低血演出：红色暗角呼吸 + 三角警示（非颜色线索），提示「船体危急」
     if (hpK <= 0.3 && !ship.wreck) {
       const pulse = 0.5 + 0.5 * Math.sin(this.time * 7);
       const k = 1 - hpK / 0.3;
@@ -2827,16 +3409,31 @@ export class Hud {
       ctx.fillRect(0, 0, w, h);
       ctx.textAlign = 'left';
       ctx.font = `bold 10px ${T.font}`;
-      this._readable(ctx, '船体危急', bx + 5, by + bh - 2,
-        `rgba(125,32,19,${0.62 + 0.38 * pulse})`);
+      // 三角叹号图标（非颜色线索）：灰度下也读得出「低血警报」
+      ctx.save();
+      ctx.translate(bx + 8, by + bh - 3);
+      ctx.strokeStyle = '#f4e4d6';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(0, -5); ctx.lineTo(5, 4); ctx.lineTo(-5, 4); ctx.closePath();
+      ctx.stroke();
+      ctx.fillStyle = '#f4e4d6';
+      ctx.fillRect(-0.8, -2, 1.6, 3);
+      ctx.fillRect(-0.8, 2.2, 1.6, 1.2);
+      ctx.restore();
+      this._readable(ctx, '船体危急', bx + 17, by + bh - 2,
+        `rgba(255,226,214,${0.72 + 0.26 * pulse})`);
       ctx.restore();
     }
 
+    // 状态徽章行（P19-08）：减速/中毒/护免/护盾/低血固定位，图标+文字+边框三线索
+    this._renderStatusBadges(ctx, L, T);
+
     // 等级 / 经验 / 阶段 / 构筑（原型B）
-    let buffY = by + 120;
-    let buffCompact = false;
+    const buffY = L.buffY;
+    const buffCompact = L.buffCompact;
     if (extra) {
-      const xb = bx, xw = bw, xh = 5, xy = by + bh + 6;
+      const xb = bx, xw = bw, xh = L.xh, xy = L.xy;
       const k = Math.max(0, Math.min(1, extra.xp / Math.max(1, extra.nextXp)));
       drawBar(ctx, xb - 2, xy - 2, xw + 4, xh + 4, k, { fill: E1.accentHi });
       // 经验拾取累计提示：贴在经验条右端，不进入战斗中心
@@ -2849,7 +3446,7 @@ export class Hud {
         ctx.restore();
       }
 
-      const labelY = xy + xh + 18;
+      const labelY = L.labelY;
       ctx.textAlign = 'left';
       ctx.font = `bold 13px ${T.font}`;
       this._readable(ctx, `Lv ${extra.level}`, xb, labelY, HUD_BRIGHT.ink);
@@ -2880,15 +3477,11 @@ export class Hud {
       // 构筑图标条：武器徽章（有素材用素材，缺图标缩写成单字），最多两行，Build 成型可见
       const owned = BUILD_STRIP.filter(([id]) => (wv[id] || 0) > 0);
       const evoHot = this._evoReadyIds(wv, 0);
-      const maxW = portrait ? bw : Math.min(300, Math.max(bw, w * 0.30));
-      const chip = portrait ? 26 : 27;
-      const perRow = Math.max(1, Math.floor((maxW + 8) / (chip + 8)));
-      // 竖屏道具槽占 labelY+39 ~ +75：构筑徽章再下移一行，避免和道具槽叠成一块空底盘。
-      const cy0 = portrait ? labelY + 81 : xy + 30;
-      if (portrait) {
-        buffY = labelY + 18;
-        buffCompact = true;
-      }
+      const maxW = L.maxW;
+      const chip = L.chip;
+      const perRow = L.perRow;
+      // 竖屏道具槽占 labelY+39 ~ +75；状态行固定在道具槽下方，构筑徽章再下移一行。
+      const cy0 = L.cy0;
       let cx = xb, cy = cy0, shown = 0;
       for (const [id, glyph] of owned) {
         const lv = wv[id] || 0;
@@ -2955,7 +3548,7 @@ export class Hud {
     // 三层终局的第 2/3 层复用同一倒计时位，只换标题与副文案（不改布局）
     if (extra && extra.evacuating && !extra.finished) {
       const remain = Math.max(0, extra.remain);
-      const ey = portrait ? 214 : 42;
+      const ey = L.evacEy;
       const eg = extra.endgame || null;
       ctx.save();
       ctx.textAlign = 'center';
@@ -3005,9 +3598,9 @@ export class Hud {
       ? 118
       : (extra && extra.evacuating && !extra.finished ? 118 : 54);
     // 短屏右侧已经分栏：连杀数字落在地图下方，避免压住小地图/击杀流
-    const comboEdgeY = Math.min(h - 200, rc.tight ? rc.mmTop + rc.mmH + 24 : rc.feedTop + 118);
+    const comboEdgeY = Math.min(h - 200, rc.tight ? rc.mmTop + rc.mmH + 24 : L.feedTop + 118);
     this._renderCombo(ctx, w, { x: w - 20, y: comboEdgeY, flashY: comboFlashY });
-    this._renderKillFeed(ctx, w, rc.feedTop, rc.feedRight);
+    this._renderKillFeed(ctx, w, L.feedTop, rc.feedRight);
     this._renderStreakEnd(ctx, w, h);
 
     // 小地图（右上，信息板下方）：全图结构感知——三圈/礁石环/宝箱/道具/船
