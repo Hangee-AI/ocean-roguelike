@@ -1,0 +1,366 @@
+{
+  "seedMap": {
+    "sim7": "reverseTide",
+    "sim8": "reverseTide",
+    "sim11": "reverseTide",
+    "sim17": "reverseTide",
+    "sim25": "reverseTide",
+    "sim5": "thunderstorm",
+    "sim6": "thunderstorm",
+    "sim12": "thunderstorm",
+    "sim15": "thunderstorm",
+    "sim19": "thunderstorm",
+    "sim4": "bloodMoon",
+    "sim10": "bloodMoon",
+    "sim13": "bloodMoon",
+    "sim18": "bloodMoon",
+    "sim20": "bloodMoon",
+    "sim1": "fishRun",
+    "sim9": "fishRun",
+    "sim14": "fishRun",
+    "sim26": "fishRun",
+    "sim29": "fishRun",
+    "sim3": "driftFog",
+    "sim21": "driftFog",
+    "sim36": "driftFog",
+    "sim39": "driftFog",
+    "sim46": "driftFog",
+    "sim2": "goldTide",
+    "sim16": "goldTide",
+    "sim22": "goldTide",
+    "sim27": "goldTide",
+    "sim35": "goldTide"
+  },
+  "seedsPerAnomaly": 5,
+  "runsPerAnomaly": 40,
+  "results": {
+    "bloodMoon": {
+      "n": 40,
+      "wins": 27,
+      "winRate": 67.5,
+      "arms": {
+        "items": {
+          "n": 20,
+          "winRate": 90.0
+        },
+        "noitems": {
+          "n": 20,
+          "winRate": 45.0
+        }
+      },
+      "meanDuration": 154.7,
+      "medianDuration": 180.0,
+      "errors": 0,
+      "causes": {
+        "eel": 4,
+        "angler": 2,
+        "boss": 2,
+        "fish": 2,
+        "rammer": 2,
+        "shark": 1
+      },
+      "minDuration": 73.1,
+      "maxDuration": 180.0
+    },
+    "driftFog": {
+      "n": 40,
+      "wins": 29,
+      "winRate": 72.5,
+      "arms": {
+        "items": {
+          "n": 20,
+          "winRate": 75.0
+        },
+        "noitems": {
+          "n": 20,
+          "winRate": 70.0
+        }
+      },
+      "meanDuration": 157.9,
+      "medianDuration": 180.0,
+      "errors": 0,
+      "causes": {
+        "puffer": 4,
+        "angler": 2,
+        "fish": 2,
+        "eel": 1,
+        "poison": 1,
+        "rammer": 1
+      },
+      "minDuration": 78.0,
+      "maxDuration": 180.0
+    },
+    "fishRun": {
+      "n": 40,
+      "wins": 37,
+      "winRate": 92.5,
+      "arms": {
+        "items": {
+          "n": 20,
+          "winRate": 90.0
+        },
+        "noitems": {
+          "n": 20,
+          "winRate": 95.0
+        }
+      },
+      "meanDuration": 176.8,
+      "medianDuration": 180.0,
+      "errors": 0,
+      "causes": {
+        "fish": 1,
+        "puffer": 1,
+        "shark": 1
+      },
+      "minDuration": 110.4,
+      "maxDuration": 180.0
+    },
+    "goldTide": {
+      "n": 40,
+      "wins": 32,
+      "winRate": 80.0,
+      "arms": {
+        "items": {
+          "n": 20,
+          "winRate": 90.0
+        },
+        "noitems": {
+          "n": 20,
+          "winRate": 70.0
+        }
+      },
+      "meanDuration": 163.6,
+      "medianDuration": 180.0,
+      "errors": 0,
+      "causes": {
+        "eel": 2,
+        "fish": 2,
+        "ice": 1,
+        "puffer": 1,
+        "rammer": 1,
+        "shark": 1
+      },
+      "minDuration": 77.9,
+      "maxDuration": 180.0
+    },
+    "reverseTide": {
+      "n": 40,
+      "wins": 25,
+      "winRate": 62.5,
+      "arms": {
+        "items": {
+          "n": 20,
+          "winRate": 70.0
+        },
+        "noitems": {
+          "n": 20,
+          "winRate": 55.0
+        }
+      },
+      "meanDuration": 154.1,
+      "medianDuration": 180.0,
+      "errors": 0,
+      "causes": {
+        "shark": 5,
+        "fish": 4,
+        "puffer": 3,
+        "eel": 2,
+        "elite": 1
+      },
+      "minDuration": 66.4,
+      "maxDuration": 180.0
+    },
+    "thunderstorm": {
+      "n": 40,
+      "wins": 30,
+      "winRate": 75.0,
+      "arms": {
+        "items": {
+          "n": 20,
+          "winRate": 85.0
+        },
+        "noitems": {
+          "n": 20,
+          "winRate": 65.0
+        }
+      },
+      "meanDuration": 167.8,
+      "medianDuration": 180.0,
+      "errors": 0,
+      "causes": {
+        "shark": 4,
+        "fish": 2,
+        "angler": 1,
+        "eel": 1,
+        "puffer": 1,
+        "rammer": 1
+      },
+      "minDuration": 87.2,
+      "maxDuration": 180.0
+    }
+  },
+  "baselineSameSeeds": {
+    "bloodMoon": {
+      "n": 40,
+      "wins": 30,
+      "winRate": 75.0,
+      "arms": {
+        "items": {
+          "n": 20,
+          "winRate": 90.0
+        },
+        "noitems": {
+          "n": 20,
+          "winRate": 60.0
+        }
+      },
+      "meanDuration": 159.0,
+      "medianDuration": 180.0,
+      "errors": 0,
+      "causes": {
+        "fish": 3,
+        "ice": 2,
+        "shark": 2,
+        "eel": 1,
+        "poison": 1,
+        "rammer": 1
+      },
+      "minDuration": 77.7,
+      "maxDuration": 180.0
+    },
+    "driftFog": {
+      "n": 40,
+      "wins": 29,
+      "winRate": 72.5,
+      "arms": {
+        "items": {
+          "n": 20,
+          "winRate": 75.0
+        },
+        "noitems": {
+          "n": 20,
+          "winRate": 70.0
+        }
+      },
+      "meanDuration": 157.9,
+      "medianDuration": 180.0,
+      "errors": 0,
+      "causes": {
+        "puffer": 4,
+        "angler": 2,
+        "fish": 2,
+        "eel": 1,
+        "poison": 1,
+        "rammer": 1
+      },
+      "minDuration": 78.0,
+      "maxDuration": 180.0
+    },
+    "fishRun": {
+      "n": 40,
+      "wins": 37,
+      "winRate": 92.5,
+      "arms": {
+        "items": {
+          "n": 20,
+          "winRate": 90.0
+        },
+        "noitems": {
+          "n": 20,
+          "winRate": 95.0
+        }
+      },
+      "meanDuration": 174.9,
+      "medianDuration": 180.0,
+      "errors": 0,
+      "causes": {
+        "angler": 1,
+        "fish": 1,
+        "shark": 1
+      },
+      "minDuration": 100.7,
+      "maxDuration": 180.0
+    },
+    "goldTide": {
+      "n": 40,
+      "wins": 28,
+      "winRate": 70.0,
+      "arms": {
+        "items": {
+          "n": 20,
+          "winRate": 75.0
+        },
+        "noitems": {
+          "n": 20,
+          "winRate": 65.0
+        }
+      },
+      "meanDuration": 160.2,
+      "medianDuration": 180.0,
+      "errors": 0,
+      "causes": {
+        "rammer": 4,
+        "eel": 3,
+        "elite": 1,
+        "fish": 1,
+        "ice": 1,
+        "puffer": 1,
+        "shark": 1
+      },
+      "minDuration": 87.9,
+      "maxDuration": 180.0
+    },
+    "reverseTide": {
+      "n": 40,
+      "wins": 27,
+      "winRate": 67.5,
+      "arms": {
+        "items": {
+          "n": 20,
+          "winRate": 90.0
+        },
+        "noitems": {
+          "n": 20,
+          "winRate": 45.0
+        }
+      },
+      "meanDuration": 162.0,
+      "medianDuration": 180.0,
+      "errors": 0,
+      "causes": {
+        "fish": 6,
+        "puffer": 3,
+        "shark": 3,
+        "angler": 1
+      },
+      "minDuration": 101.2,
+      "maxDuration": 180.0
+    },
+    "thunderstorm": {
+      "n": 40,
+      "wins": 32,
+      "winRate": 80.0,
+      "arms": {
+        "items": {
+          "n": 20,
+          "winRate": 85.0
+        },
+        "noitems": {
+          "n": 20,
+          "winRate": 75.0
+        }
+      },
+      "meanDuration": 164.9,
+      "medianDuration": 180.0,
+      "errors": 0,
+      "causes": {
+        "shark": 4,
+        "eel": 2,
+        "fish": 1,
+        "puffer": 1
+      },
+      "minDuration": 80.7,
+      "maxDuration": 180.0
+    }
+  }
+}

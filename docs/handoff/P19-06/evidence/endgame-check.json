@@ -1,0 +1,25 @@
+{
+  "result": {
+    "before": {
+      "anomaly": "reverseTide",
+      "layer": 1
+    },
+    "layer2": {
+      "anomaly": "reverseTide",
+      "layer": 2,
+      "mode": "solo",
+      "hud": "reverseTide",
+      "scene": "game",
+      "players": 1
+    },
+    "layer3": {
+      "anomaly": "reverseTide",
+      "layer": 3,
+      "mode": "solo",
+      "hud": "reverseTide",
+      "scene": "game",
+      "boss": true
+    }
+  },
+  "errors": []
+}
