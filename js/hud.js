@@ -78,6 +78,30 @@ const EVO_BRANCH_INFO = {
   whalesong: { name: '引潮鲸歌', color: '#c8a8ff' },
 };
 
+// P19-04 进化演出副标题：一句话点明这次「看见自己变了」的形变，而不是冷冰冰的换数值
+const EVO_MORPH = {
+  broadside: '舷炮展开 · 铜甲炮廊',
+  lightning: '桅顶双叉 · 常驻电弧',
+  lantern: '船尾巨灯 · 眼瞳灯域',
+  dolphin: '双豚领航 · 鲸群成形',
+  whirlpool: '旋螺绕船 · 四臂深涡',
+  charge: '铁甲船首 · 双刺破城',
+  frost: '霜甲覆舷 · 八棱寒潮',
+  tentacle: '两舷盘触 · 深渊眼纹',
+  mine: '双联链雷 · 八刺雷体',
+  beacon: '船首双塔 · 双灯同照',
+  ballista: '巨弩张臂 · 三矢待发',
+  whalesong: '双角鲸歌 · 常驻声环',
+  trawl: '双绞金网 · 停船不瘪',
+  depthcharge: '四筒抛架 · 连环震爆',
+  whaleoil: '双罐双管 · 双扇燃海',
+};
+const EVO_MORPH_BRANCH = {
+  mine: '船头抛雷 · 青蓝猎环',
+  ballista: '独矢重弩 · 猎首钉身',
+  whalesong: '双角聚潮 · 内吸声环',
+};
+
 // 构筑条顺序与缩写（与 config.weapons / levelup 的 15 武器 + 9 被动一致）
 const BUILD_STRIP = [
   ['broadside', '炮'], ['sail', '帆'], ['lightning', '雷'],
@@ -587,12 +611,22 @@ export class Hud {
     this._setBanner(`${playerId ? `P${playerId + 1} ` : ''}进化就绪 · ${names}`, T.hudAccent, 3.4);
   }
 
-  // 进化演出状态：形态名定格 + 淡出（1.8s，点击任意处可立即跳过）
+  // 减少动效（沿用设置里的「降低特效 / 降低震动」；P19-04 也接受显式 reduceMotion）
+  _reduceMotion() {
+    const s = this.settings;
+    if (!s) return false;
+    if (typeof s.reduceMotion === 'boolean') return s.reduceMotion;
+    return !!(s.reduceFx || s.reduceShake);
+  }
+
+  // 进化演出状态：P19-04 紧凑标题条 + 形变副标题（≤1.35s，减少动效降到 0.42s）。
+  // 不再全屏压暗，避免盖住 BOSS 预警/弹幕与击杀、撤离倒计时。
   _startEvolve(e) {
     const T = theme();
     const baseInfo = EVO_INFO[e.kind] || { name: '形态质变', color: T.hudAccent };
     const branchInfo = EVO_BRANCH_INFO[e.kind];
-    const info = (e.evoVariant === 'branch' && branchInfo)
+    const isBranch = e.evoVariant === 'branch' && !!branchInfo;
+    const info = isBranch
       ? branchInfo
       : (e.evoName && !baseInfo ? { name: e.evoName, color: T.hudAccent } : baseInfo);
     const pid = e.playerId || 0;
@@ -601,19 +635,18 @@ export class Hud {
     if (branchInfo) this._evoDone.add(`${pid}:${branchInfo.name}`);
     this._evoHinted.add(`${pid}:${info.name}`);
     this._evoHinted.add(`${pid}:${baseInfo.name}`);
-    const particles = [];
-    for (let i = 0; i < 46; i++) {
-      const a = Math.random() * Math.PI * 2;
-      particles.push({
-        a,
-        r: 40 + Math.random() * 150,
-        sp: 36 + Math.random() * 96,
-        size: 1.2 + Math.random() * 2.6,
-        ph: Math.random() * 6.28,
-      });
-    }
+    const fx = FEEL.evolveFx || {};
+    const reduced = this._reduceMotion();
+    const lowFx = this.effectsLevel === 'low';
+    const dur = reduced
+      ? (fx.durReduced || 0.42)
+      : (lowFx ? (fx.durLowFx || 1.1) : (fx.dur || 1.35));
+    const morph = isBranch
+      ? (EVO_MORPH_BRANCH[e.kind] || '')
+      : (EVO_MORPH[e.kind] || '');
     this.evo = {
-      t: 0, dur: 1.8, kind: e.kind, playerId: e.playerId, name: info.name, color: info.color, particles,
+      t: 0, dur, kind: e.kind, playerId: e.playerId, name: info.name, color: info.color,
+      morph, variant: isBranch ? 'branch' : 'base', reduced, lowFx,
       isNew: p18BadgeActive() && isP18NewEvolution(info.name),
     };
   }
@@ -812,7 +845,7 @@ export class Hud {
     if (this.feed.length > FEEL.combo.feedMax) this.feed.shift();
   }
 
-  update(dt) {
+  update(dt, realDt = dt) {
     this.time += dt;
     this.comboPop = Math.max(0, this.comboPop - dt * 4);
     this.comboTierFx = Math.max(0, this.comboTierFx - dt * 2.2);
@@ -867,7 +900,8 @@ export class Hud {
       if (this.banner.t <= 0) this.banner = null;
     }
     if (this.evo) {
-      this.evo.t += dt;
+      // 进化演出计时走真实时间：不能被慢动作/顿帧拉长（P19-04：选卡→确认→演出→局内 ≤1.8s）
+      this.evo.t += realDt;
       if (this.evo.t >= this.evo.dur) this.evo = null;
     }
     if (this.bossIntro) {
@@ -1336,122 +1370,138 @@ export class Hud {
     ctx.restore();
   }
 
-  // 进化全屏演出（《发售路线图》§0 / §2：进化是每局最值钱的定格画面）
-  _renderEvolve(ctx, w, h) {
+  // P19-04 进化演出：紧凑标题条（不再全屏压暗）。
+  // 位置避开击杀/时间信息板、撤离倒计时与 BOSS 血条；调用方在世界层 BOSS 预警/弹幕之前绘制，
+  // 因此不会盖住预警、弹幕或 HUD 计数。
+  evolveBannerRect(w, h, extra) {
+    const portrait = w < 520;
+    const evac = !!(extra && extra.evacuating && !extra.finished);
+    const cw = Math.min(420, Math.max(204, w * (portrait ? 0.72 : 0.44)));
+    const ch = portrait ? 70 : 90;
+    let cy;
+    if (portrait) {
+      // 竖屏：落在右上信息板（y44..102）下方、左侧构筑徽章（约 y166 起）上方；标题居中不压 minimap
+      cy = 104 + ch / 2;
+    } else if (evac) {
+      // 横屏撤离倒计时在 y=42..92 顶部中央，标题条让到它下面
+      cy = 92 + 12 + ch / 2;
+    } else {
+      cy = Math.max(46 + ch / 2, h * 0.17);
+    }
+    cy = Math.min(cy, h - 116 - ch / 2);
+    cy = Math.max(cy, ch / 2 + 12);
+    return { x: w / 2 - cw / 2, y: cy - ch / 2, w: cw, h: ch, cx: w / 2, cy };
+  }
+
+  renderEvolveBanner(ctx, w, h, extra) {
     const T = theme();
     const e = this.evo;
     if (!e) return;
     const t = e.t;
-    const cx = w / 2, cy = h * 0.42;
-    const fadeIn = Math.min(1, t / 0.16);
-    const fadeOut = Math.min(1, Math.max(0, (e.dur - t) / 0.42));
+    const reduced = !!e.reduced;
+    const fadeIn = reduced ? 1 : Math.min(1, t / 0.12);
+    const fadeOut = Math.min(1, Math.max(0, (e.dur - t) / (reduced ? 0.12 : 0.28)));
     const alpha = Math.min(fadeIn, fadeOut);
+    if (alpha <= 0) return;
+    const r = this.evolveBannerRect(w, h, extra);
+    const portrait = w < 520;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const reveal = reduced ? 1 : clamp01((t - 0.05) / 0.20);
+    const ease = 1 - Math.pow(1 - reveal, 3);
 
     ctx.save();
-    // 暗场：中心留亮，视线锁在进化标题上（压暗减一档，战斗与预警仍可读）
-    const g = ctx.createRadialGradient(cx, cy, 30, cx, cy, Math.max(w, h) * 0.62);
-    g.addColorStop(0, `rgba(4,12,16,${0.36 * alpha})`);
-    g.addColorStop(0.7, `rgba(2,7,11,${0.68 * alpha})`);
-    g.addColorStop(1, `rgba(2,7,11,${0.80 * alpha})`);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
+    // 只在标题条附近压一条窄暗带，不做全屏暗幕（不遮战斗区域与 BOSS 预警）
+    const band = ctx.createLinearGradient(0, r.y - 14, 0, r.y + r.h + 14);
+    band.addColorStop(0, 'rgba(4,12,14,0)');
+    band.addColorStop(0.35, `rgba(4,12,14,${(0.30 * alpha).toFixed(3)})`);
+    band.addColorStop(0.65, `rgba(4,12,14,${(0.30 * alpha).toFixed(3)})`);
+    band.addColorStop(1, 'rgba(4,12,14,0)');
+    ctx.fillStyle = band;
+    ctx.fillRect(0, r.y - 14, w, r.h + 28);
 
-    // 进化不再闪白、不再放射光束/冲击环/金色光点：只留暗场与标题定格
-    // （力量感交给世界层的水面形变、泡沫墙与镜头推拉）
+    // 标题承托板（仅卡片大小，深底 + 细边）
+    ctx.globalAlpha = alpha * 0.96;
+    const rr = 10;
+    ctx.beginPath();
+    ctx.moveTo(r.x + rr, r.y);
+    ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, rr);
+    ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, rr);
+    ctx.arcTo(r.x, r.y + r.h, r.x, r.y, rr);
+    ctx.arcTo(r.x, r.y, r.x + r.w, r.y, rr);
+    ctx.closePath();
+    ctx.fillStyle = T.hudPanel;
+    ctx.fill();
+    ctx.strokeStyle = e.color;
+    ctx.globalAlpha = alpha * 0.62;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    // 上下金线（航海日志章节感）
+    ctx.globalAlpha = alpha * 0.7;
+    ctx.strokeStyle = T.hudAccentA(0.62);
+    ctx.beginPath();
+    ctx.moveTo(r.cx - r.w * 0.36, r.y + 5);
+    ctx.lineTo(r.cx + r.w * 0.36, r.y + 5);
+    ctx.moveTo(r.cx - r.w * 0.36, r.y + r.h - 5);
+    ctx.lineTo(r.cx + r.w * 0.36, r.y + r.h - 5);
+    ctx.stroke();
+    // 板面扫光（正常档才做，减少动效直接静态）
+    if (!reduced && t > 0.16 && t < 0.72) {
+      const sk = (t - 0.16) / 0.56;
+      const sx = r.x - 50 + sk * (r.w + 100);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(r.x, r.y, r.w, r.h);
+      ctx.clip();
+      const sg = ctx.createLinearGradient(sx - 60, 0, sx + 60, 0);
+      sg.addColorStop(0, 'rgba(255,236,190,0)');
+      sg.addColorStop(0.5, `rgba(255,242,205,${(0.14 * alpha).toFixed(3)})`);
+      sg.addColorStop(1, 'rgba(255,236,190,0)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(sx - 60, r.y, 120, r.h);
+      ctx.restore();
+    }
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // 揭示节奏：0.18s 起标题砸入并回弹，小字先行、副标题最后浮现，避免"一下全出现"
-    const clamp01 = (v) => Math.max(0, Math.min(1, v));
-    const reveal = clamp01((t - 0.18) / 0.26);
-    const ease = 1 - Math.pow(1 - reveal, 3);
-    const labelA = alpha * clamp01((t - 0.1) / 0.2);
-    const subA = alpha * clamp01((t - 0.55) / 0.3);
-
-    // 标题承托板：把世界里的爆炸压到背景，文字才读得清（暗场 + 细金边）
-    const pw = Math.min(520, w * 0.56), ph = 136;
-    const px0 = cx - pw / 2, py0 = cy - 58;
-    ctx.save();
-    ctx.globalAlpha = alpha * 0.96;
-    ctx.fillStyle = T.hudPanel;
-    ctx.beginPath();
-    const rr = 16;
-    ctx.moveTo(px0 + rr, py0);
-    ctx.arcTo(px0 + pw, py0, px0 + pw, py0 + ph, rr);
-    ctx.arcTo(px0 + pw, py0 + ph, px0, py0 + ph, rr);
-    ctx.arcTo(px0, py0 + ph, px0, py0, rr);
-    ctx.arcTo(px0, py0, px0 + pw, py0, rr);
-    ctx.closePath();
-    ctx.fill();
-    // 板面扫光：一道同色微光从左掠过（0.25–0.95s，只做一次），像揭牌
-    if (t > 0.25 && t < 0.95) {
-      const sk = (t - 0.25) / 0.7;
-      const sx = px0 - 60 + sk * (pw + 120);
-      ctx.save();
-      ctx.clip();
-      const sg = ctx.createLinearGradient(sx - 70, 0, sx + 70, 0);
-      sg.addColorStop(0, 'rgba(255,236,190,0)');
-      sg.addColorStop(0.5, `rgba(255,242,205,${(0.20 * alpha).toFixed(3)})`);
-      sg.addColorStop(1, 'rgba(255,236,190,0)');
-      ctx.fillStyle = sg;
-      ctx.fillRect(sx - 70, py0, 140, ph);
-      ctx.restore();
-    }
-    ctx.globalAlpha = alpha * 0.5;
-    ctx.strokeStyle = e.color;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    // 上下金色细线，像航海日志里的章节分隔
-    ctx.globalAlpha = alpha * 0.75;
-    ctx.strokeStyle = T.hudAccentA(0.62);
-    ctx.beginPath();
-    ctx.moveTo(cx - 150, py0 + 6);
-    ctx.lineTo(cx + 150, py0 + 6);
-    ctx.moveTo(cx - 150, py0 + ph - 6);
-    ctx.lineTo(cx + 150, py0 + ph - 6);
-    ctx.stroke();
-    ctx.restore();
-
-    // 上方小字 + 进化名（黑色描边保证在爆炸亮部也读得清）
-    ctx.globalAlpha = labelA;
+    // 上方小字
+    ctx.globalAlpha = alpha * (reduced ? 1 : clamp01((t - 0.02) / 0.14));
     ctx.fillStyle = T.hudAccent;
-    ctx.font = `bold 11px ${T.font}`;
+    ctx.font = `bold 10px ${T.font}`;
     const baseLabel = e.playerId !== null && e.playerId !== undefined ? `P${e.playerId + 1} · 进 化` : '进 化';
     const label = e.isNew ? `${baseLabel} · 新` : baseLabel;
-    _snapText(ctx, label, cx, cy - 34);
-    if (e.isNew) {
-      drawTag(ctx, '新', cx + Math.min(118, Math.max(48, w * 0.16)), cy - 25, { size: 9, tone: 'paper', padX: 4, h: 15, align: 'center' });
-    }
+    _snapText(ctx, label, r.cx, r.y + 16, r.w - 20);
 
-    // 标题砸入：缩放从 1.22 回到 1，深色描边 + 亮金填充，闪白亮部也读得清
+    // 进化名（窄屏自适应字号，4 字名在 320 宽也放得下）
+    const titleSize = Math.min(portrait ? 26 : 34, Math.max(20, w * 0.065));
     ctx.globalAlpha = alpha * ease;
     ctx.save();
-    ctx.translate(cx, cy + 2);
-    const pop = 1 + (1 - ease) * 0.22;
+    ctx.translate(r.cx, r.cy + 1);
+    const pop = reduced ? 1 : 1 + (1 - ease) * 0.14;
     ctx.scale(pop, pop);
-    ctx.font = `bold 42px ${T.font}`;
-    ctx.strokeStyle = 'rgba(4,10,14,0.9)';
-    ctx.lineWidth = 5;
-    ctx.strokeText(e.name, 0, 0);
+    ctx.font = `bold ${titleSize}px ${T.font}`;
+    ctx.strokeStyle = 'rgba(4,10,14,0.92)';
+    ctx.lineWidth = 4;
+    ctx.strokeText(e.name, 0, 0, r.w - 22);
     ctx.fillStyle = '#d8c7a4';
-    ctx.shadowColor = 'rgba(0,0,0,0.95)';
-    ctx.shadowBlur = 10;
-    _snapText(ctx, e.name, 0, 0);
-    ctx.shadowBlur = 0;
+    _snapText(ctx, e.name, 0, 0, r.w - 22);
     ctx.restore();
 
-    // 分隔线与副标题（最后浮现，给足标题的定格时间）
-    ctx.globalAlpha = subA;
-    ctx.strokeStyle = T.hudAccentA(0.55);
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(cx - 120, cy + 34);
-    ctx.lineTo(cx + 120, cy + 34);
-    ctx.stroke();
+    // 形变副标题：点明「看见自己变了」的具体形态
+    ctx.globalAlpha = alpha * (reduced ? 1 : clamp01((t - 0.24) / 0.2));
     ctx.fillStyle = T.hudDim;
-    ctx.font = `12px ${T.font}`;
-    _snapText(ctx, '形 态 质 变 · 火 力 全 开', cx, cy + 52);
+    ctx.font = `11px ${T.font}`;
+    _snapText(ctx, e.morph || '形 态 质 变', r.cx, r.y + r.h - 14, r.w - 20);
+
+    // 跳过提示（关键演出点击任意处可跳过，保留既有契约）
+    const cueY = Math.min(h - 14, r.y + r.h + 16);
+    ctx.globalAlpha = alpha * 0.52;
+    ctx.font = `bold 10px ${T.font}`;
+    ctx.strokeStyle = 'rgba(4,10,14,0.8)';
+    ctx.lineWidth = 3;
+    ctx.strokeText('点 击 任 意 处 跳 过', Math.round(r.cx), Math.round(cueY));
+    ctx.fillStyle = 'rgba(232,242,238,0.86)';
+    _snapText(ctx, '点 击 任 意 处 跳 过', r.cx, cueY);
     ctx.restore();
   }
 
@@ -2705,9 +2755,9 @@ export class Hud {
     }
     this._renderIntro(ctx, w, h);
     this._renderBossIntro(ctx, w, h, extra);
-    this._renderEvolve(ctx, w, h);
     // 关键演出可跳过：底部一行轻提示，不影响战斗主区域
-    if (this.intro || this.bossIntro || this.evo) {
+    // （进化条由 Game 在世界层绘制，自带跳过提示，这里不再重复画）
+    if (this.intro || this.bossIntro) {
       const cue = this.bossIntro && this.bossIntro.mode === 'rage' ? '' : '点 击 任 意 处 跳 过';
       if (cue) {
         ctx.save();

@@ -1184,5 +1184,12 @@ export const FEEL = {
     banner: true,
   },
   execute: { hitstop: 0.12, slowmo: 0.42, shake: 16, punch: 0.06 },
-  evolveFx: { slowmo: 0.5, shake: 12, punch: 0.05 },
+  // P19-04 进化演出：选卡确认后回到局内 ≤1.8s；减少动效降级到短横幅且不慢动作/不震屏
+  evolveFx: {
+    slowmo: 0.5, shake: 12, punch: 0.05,
+    dur: 1.35,          // 正常演出时长（含淡入淡出）
+    durLowFx: 1.1,      // 低特效档：稍短、粒子更少
+    durReduced: 0.42,   // 减少动效：只留短促标题条，无镜头/慢动作
+    bannerDelay: 0.02,
+  },
 };

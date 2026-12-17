@@ -98,6 +98,30 @@ export class Lightning {
 
   render(ctx, cam) {
     const wa = WEAPON_ART.lightning;
+    // 风暴之心：进化后桅顶双叉常驻电弧（持续形态，不等开火前摇）
+    if (this.level > 0 && this.evolved) {
+      const ex = this.ship.x - cam.x, ey = this.ship.y - 20 - cam.y;
+      ctx.save();
+      const ph = (this.timer * 5.5) % 6.28;
+      ctx.globalAlpha = 0.52 + 0.22 * Math.sin(ph * 2);
+      ctx.strokeStyle = wa.light;
+      ctx.lineWidth = 1.3;
+      ctx.lineJoin = 'round';
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(ex, ey - 9);
+        ctx.lineTo(ex + sd * (7 + 2 * Math.sin(ph + sd)), ey - 15);
+        ctx.lineTo(ex + sd * 4, ey - 21);
+        ctx.lineTo(ex + sd * (11 + Math.sin(ph * 1.7)), ey - 26);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 0.34;
+      ctx.strokeStyle = wa.main;
+      ctx.beginPath();
+      ctx.arc(ex, ey - 9, 10 + 1.5 * Math.sin(ph), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     // 开火前摇：桅顶聚电（纯表现，不改变射击间隔与落点）
     if (this.level > 0 && this.timer > 0 && this.timer < 0.38) {
       const k = 1 - this.timer / 0.38; // 0→1：越接近开火越亮、电弧越长
@@ -442,6 +466,26 @@ export class Lantern {
       ctx.arc(x, y, r * (0.86 + i * 0.1), a0, a0 + 1.1);
       ctx.stroke();
     }
+    // 深渊诱灯：内圈灯瞳 + 六道引鱼刻度（持续形态，区别于普通照明灯笼的单薄灯域）
+    if (this.evolved) {
+      const inner = r * 0.46;
+      ctx.globalAlpha = 0.42 + 0.14 * Math.sin(this.phase * 2.2);
+      ctx.strokeStyle = ART.verdig;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(x, y, inner, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = wa.light;
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 6; i++) {
+        const a = this.phase * 0.35 + i * Math.PI / 3;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(a) * inner * 0.72, y + Math.sin(a) * inner * 0.72);
+        ctx.lineTo(x + Math.cos(a) * inner * 1.18, y + Math.sin(a) * inner * 1.18);
+        ctx.stroke();
+      }
+    }
     ctx.restore();
   }
 }
@@ -547,6 +591,8 @@ export class Dolphin {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(d.angle);
+      // 鲸群进化：体型放大一档，背上加琥珀背脊（形态区分，不是换色粒子）
+      if (this.evolved) ctx.scale(1.16, 1.16);
       // 水花环（咬中瞬间放大）
       ctx.globalAlpha = 0.42 + d.flash * 0.35;
       ctx.strokeStyle = this.evolved ? ART.amber : wa.glow;
@@ -575,6 +621,21 @@ export class Dolphin {
       ctx.closePath();
       ctx.fill();
       inkStroke(ctx, 1.8, ART.ink);
+      if (this.evolved) {
+        // 鲸群领队：琥珀背脊 + 第二道水环
+        ctx.fillStyle = ART.amber;
+        ctx.beginPath();
+        ctx.moveTo(-6, -6);
+        ctx.lineTo(1, -13);
+        ctx.lineTo(4, -6);
+        ctx.closePath();
+        ctx.fill();
+        inkStroke(ctx, 1.2, ART.ink);
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        inkStroke(ctx, 1.2, ART.amber);
+      }
       // 尾鳍
       ctx.fillStyle = wa.main;
       ctx.beginPath();
@@ -751,8 +812,9 @@ export class Whirlpool {
         ctx.globalAlpha = (pass === 0 ? 0.72 : 0.62) * k;
         ctx.strokeStyle = pass === 0 ? ART.ink : accent;
         ctx.lineWidth = pass === 0 ? (this.evolved ? 5.4 : 4.6) : (this.evolved ? 2.8 : 2.2);
-        for (let i = 0; i < 3; i++) {
-          const a0 = p.seed + i * 2.1 - p.t * 3.4;
+        const arms = this.evolved ? 4 : 3;
+        for (let i = 0; i < arms; i++) {
+          const a0 = p.seed + i * (Math.PI * 2 / arms) - p.t * 3.4;
           ctx.beginPath();
           for (let s = 0; s <= 10; s++) {
             const rr = p.r * (0.12 + 0.82 * s / 10);
@@ -772,6 +834,15 @@ export class Whirlpool {
       ctx.strokeStyle = ART.ink;
       ctx.lineWidth = 1.4;
       ctx.stroke();
+      // 深渊潮汐：内圈暗涡环，和普通三臂漩涡区分
+      if (this.evolved) {
+        ctx.globalAlpha = 0.62 * k;
+        ctx.strokeStyle = ART.amber;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r * 0.42, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.restore();
     }
   }
@@ -886,8 +957,9 @@ export class Charge {
       ctx.globalAlpha = (pass === 0 ? 0.55 : 0.8) * Math.min(1, this.ship.ramming / 0.25);
       ctx.strokeStyle = pass === 0 ? ART.ink : accent;
       ctx.lineWidth = pass === 0 ? (this.evolved ? 6.4 : 5.2) : (this.evolved ? 3.4 : 2.6);
-      for (let i = 0; i < 3; i++) {
-        const off = (i - 1) * 16;
+      const lanes = this.evolved ? 4 : 3;
+      for (let i = 0; i < lanes; i++) {
+        const off = (i - (lanes - 1) / 2) * (this.evolved ? 13 : 16);
         ctx.beginPath();
         ctx.moveTo(16, off);
         ctx.lineTo(64, off * 1.35);
@@ -1286,9 +1358,10 @@ export class FrostAura {
       ctx.arc(0, 0, r * (0.985 + i * 0.006), a0, a0 + 0.86);
       ctx.stroke();
     }
-    // 冰晶（六角短棱，缓慢公转）：纸白 + 墨线
-    for (let i = 0; i < 6; i++) {
-      const a = this.t * 0.7 + i * (Math.PI / 3);
+    // 冰晶（六角短棱，缓慢公转）：纸白 + 墨线；深渊寒潮多两枚并在内圈立起霜环
+    const shards = this.evolved ? 8 : 6;
+    for (let i = 0; i < shards; i++) {
+      const a = this.t * (this.evolved ? 0.85 : 0.7) + i * (Math.PI * 2 / shards);
       const cx = Math.cos(a) * r * 0.9, cy = Math.sin(a) * r * 0.9;
       ctx.save();
       ctx.translate(cx, cy);
@@ -1303,10 +1376,29 @@ export class FrostAura {
       ctx.strokeStyle = ART.ink;
       ctx.lineWidth = 3;
       ctx.stroke();
-      ctx.strokeStyle = wa.light;
+      ctx.strokeStyle = this.evolved ? ART.amberLight : wa.light;
       ctx.lineWidth = 1.4;
       ctx.stroke();
       ctx.restore();
+    }
+    if (this.evolved) {
+      // 深渊寒潮：内圈霜环 + 四枚小菱形冰核（持续形态）
+      ctx.globalAlpha = 0.36 + 0.12 * k;
+      ctx.strokeStyle = ART.iceLight;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.54, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 0.72;
+      for (let i = 0; i < 4; i++) {
+        const a = -this.t * 0.55 + i * Math.PI / 2;
+        const dx = Math.cos(a) * r * 0.54, dy = Math.sin(a) * r * 0.54;
+        ctx.beginPath();
+        ctx.moveTo(dx, dy - 4.4); ctx.lineTo(dx + 2.8, dy); ctx.lineTo(dx, dy + 4.4); ctx.lineTo(dx - 2.8, dy);
+        ctx.closePath();
+        ctx.fillStyle = ART.iceLight; ctx.fill();
+        inkStroke(ctx, 1.2, ART.ink);
+      }
     }
     // 起手环：判定前 0.18s 从领域外缘收进来，提示"下一拍要落"
     if (this.tick > 0 && this.tick < 0.18) {
@@ -1426,25 +1518,30 @@ export class Tentacle {
       ctx.lineCap = 'round';
       ctx.globalAlpha = 0.95;
       ctx.strokeStyle = ART.ink;
-      ctx.lineWidth = 11;
+      ctx.lineWidth = this.evolved ? 12.4 : 11;
       ctx.beginPath();
       ctx.moveTo(Math.cos(base) * 18, Math.sin(base) * 18);
       ctx.quadraticCurveTo(cx, cy, ex, ey);
       ctx.stroke();
       ctx.strokeStyle = this.evolved ? ART.coralLight : wa.main;
-      ctx.lineWidth = 7;
+      ctx.lineWidth = this.evolved ? 8.2 : 7;
       ctx.stroke();
       ctx.globalAlpha = 0.55;
       ctx.strokeStyle = wa.light;
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = this.evolved ? 2.8 : 2.2;
       ctx.stroke();
-      // 吸盘：纸色 + 墨圈
+      // 吸盘：纸色 + 墨圈；深渊触须尖端带琥珀钩环
       ctx.globalAlpha = 1;
       ctx.fillStyle = this.evolved ? wa.light : ART.paperDim;
       ctx.beginPath();
-      ctx.arc(ex, ey, 3.4, 0, Math.PI * 2);
+      ctx.arc(ex, ey, this.evolved ? 4.2 : 3.4, 0, Math.PI * 2);
       ctx.fill();
       inkStroke(ctx, 1.6, ART.ink);
+      if (this.evolved) {
+        ctx.beginPath();
+        ctx.arc(ex, ey, 2.0, 0, Math.PI * 2);
+        inkStroke(ctx, 1.2, ART.amber);
+      }
       // 抽打轨迹：起手式弧线（flash 越高越亮），让"这一鞭打到了"有方向
       if (this.flash > 0) {
         ctx.globalAlpha = 0.55 * this.flash;
@@ -1673,24 +1770,26 @@ export class Mine {
         ctx.lineWidth = 2;
         ctx.stroke();
       }
-      // 雷体 + 触角：墨圈 + 平涂铁壳 + 纸色高光
+      // 雷体 + 触角：墨圈 + 平涂铁壳 + 纸色高光；深渊雷区雷体更大、八触角
       ctx.globalAlpha = 1;
+      const bodyR = this.evolved ? 11.2 : 9.5;
       ctx.fillStyle = wa.main;
       ctx.beginPath();
-      ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+      ctx.arc(0, 0, bodyR, 0, Math.PI * 2);
       ctx.fill();
       inkStroke(ctx, 2.4, ART.ink);
       ctx.fillStyle = wa.light;
       ctx.beginPath();
-      ctx.arc(-3, -3, 2.6, 0, Math.PI * 2);
+      ctx.arc(-3, -3, this.evolved ? 3.0 : 2.6, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = ART.ink;
       ctx.lineWidth = 2.4;
-      for (let i = 0; i < 6; i++) {
-        const a = i / 6 * Math.PI * 2 + m.seed;
+      const spikes = this.evolved ? 8 : 6;
+      for (let i = 0; i < spikes; i++) {
+        const a = i / spikes * Math.PI * 2 + m.seed;
         ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 8, Math.sin(a) * 8);
-        ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 14);
+        ctx.moveTo(Math.cos(a) * (bodyR - 1.2), Math.sin(a) * (bodyR - 1.2));
+        ctx.lineTo(Math.cos(a) * (bodyR + (this.evolved ? 6.4 : 4.5)), Math.sin(a) * (bodyR + (this.evolved ? 6.4 : 4.5)));
         ctx.stroke();
       }
       // 引信灯：警戒时亮琥珀并带光晕（玩家伤害区只用琥珀/纸白，红色留给敌方危险区）
@@ -1840,18 +1939,38 @@ export class Beacon {
         ctx.stroke();
       }
     }
-    // 灯室：琥珀芯 + 墨圈 + 柔晕
-    weaponHalo(ctx, 0, 0, 32, 32, wa.glow, 0.32 * pulse);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = wa.light;
-    ctx.beginPath();
-    ctx.arc(0, 0, 6, 0, Math.PI * 2);
-    ctx.fill();
-    inkStroke(ctx, 2, ART.ink);
-    ctx.fillStyle = ART.paperLight;
-    ctx.beginPath();
-    ctx.arc(-1.4, -1.4, 2.2, 0, Math.PI * 2);
-    ctx.fill();
+    // 灯室：琥珀芯 + 墨圈 + 柔晕；焚天灯塔为双灯头双芯
+    weaponHalo(ctx, 0, 0, this.evolved ? 40 : 32, this.evolved ? 40 : 32, wa.glow, 0.32 * pulse);
+    if (this.evolved) {
+      ctx.globalAlpha = 0.7 + 0.2 * Math.sin(this.phase * 3);
+      ctx.strokeStyle = ART.paperLight;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
+      ctx.stroke();
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.arc(sd * 7, 0, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = wa.light;
+        ctx.fill();
+        inkStroke(ctx, 1.6, ART.ink);
+        ctx.beginPath();
+        ctx.arc(sd * 7 - 1, -1, 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = ART.paperLight;
+        ctx.fill();
+      }
+    } else {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = wa.light;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, Math.PI * 2);
+      ctx.fill();
+      inkStroke(ctx, 2, ART.ink);
+      ctx.fillStyle = ART.paperLight;
+      ctx.beginPath();
+      ctx.arc(-1.4, -1.4, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 }
@@ -2177,6 +2296,17 @@ export class Ballista {
       ctx.closePath();
       ctx.fill();
       inkStroke(ctx, 1.8, ART.ink);
+      if (this.evolved) {
+        // 鲸骨巨弩：三重扇形弩矢带骨白尾羽，和单发普通弩矢一眼区分
+        ctx.strokeStyle = ART.paperLight;
+        ctx.lineWidth = 1.6;
+        for (const sd of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(-12, 0);
+          ctx.lineTo(-20, sd * 4.4);
+          ctx.stroke();
+        }
+      }
       }
       ctx.restore();
     }
@@ -2291,6 +2421,33 @@ export class Whalesong {
       ctx.beginPath();
       ctx.arc(x, y, 96 - 66 * k, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.restore();
+    }
+    // 深渊鲸歌：船周常驻双声环（进化形态持续可见，不等开波）
+    if (this.level > 0 && this.evolved) {
+      const sx = this.ship.x - cam.x, sy = this.ship.y - cam.y;
+      const ph = (this.timer * 2.2) % 1;
+      ctx.save();
+      for (let i = 0; i < 2; i++) {
+        const rr = 34 + i * 13 + ph * 6;
+        ctx.globalAlpha = 0.20 + 0.12 * (1 - ph) - i * 0.05;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(sx, sy, rr, 0, Math.PI * 2);
+        ctx.stroke();
+        if (this.variant === 'branch') {
+          // 引潮鲸歌：环上四枚向内箭头
+          ctx.globalAlpha *= 1.2;
+          for (let j = 0; j < 4; j++) {
+            const a = j * Math.PI / 2 + this.timer * 0.4;
+            ctx.beginPath();
+            ctx.moveTo(sx + Math.cos(a) * (rr + 3), sy + Math.sin(a) * (rr + 3));
+            ctx.lineTo(sx + Math.cos(a) * (rr - 4), sy + Math.sin(a) * (rr - 4));
+            ctx.stroke();
+          }
+        }
+      }
       ctx.restore();
     }
     for (const wv of this.waves) {
@@ -2626,12 +2783,40 @@ export class Trawl {
       ctx.lineTo(mx - px * hw, my - py * hw);
       ctx.stroke();
     }
-    // 网口浮子（两个小木浮）
+    if (this.evolved) {
+      // 深渊拖网：双层斜网眼 + 加粗金边，和普通单层拖网区分
+      ctx.lineWidth = 0.9;
+      for (let i = 0; i < steps; i++) {
+        const k0 = i / steps, k1 = (i + 1) / steps;
+        const hw0 = half0 + (half1 - half0) * k0;
+        const hw1 = half0 + (half1 - half0) * k1;
+        const ax = x0 + (x1 - x0) * k0, ay = y0 + (y1 - y0) * k0;
+        const bx2 = x0 + (x1 - x0) * k1, by2 = y0 + (y1 - y0) * k1;
+        ctx.globalAlpha = (0.10 + 0.14 * g.speedK);
+        ctx.beginPath();
+        ctx.moveTo(ax + px * hw0, ay + py * hw0);
+        ctx.lineTo(bx2 - px * hw1, by2 - py * hw1);
+        ctx.moveTo(ax - px * hw0, ay - py * hw0);
+        ctx.lineTo(bx2 + px * hw1, by2 + py * hw1);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 0.34 + 0.2 * g.speedK;
+      ctx.strokeStyle = '#ffd98e';
+      ctx.lineWidth = 2.2;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(x0 + px * half0 * s, y0 + py * half0 * s);
+        ctx.lineTo(x1 + px * half1 * s, y1 + py * half1 * s);
+        ctx.stroke();
+      }
+    }
+    // 网口浮子（两个小木浮；进化后多两枚并改金边）
     ctx.globalAlpha = 0.75;
     ctx.fillStyle = this.evolved ? '#ffe2a8' : '#d8c8a0';
-    for (const s of [-1, 1]) {
+    const floatS = this.evolved ? [-1, -0.34, 0.34, 1] : [-1, 1];
+    for (const s of floatS) {
       ctx.beginPath();
-      ctx.arc(x1 + px * half1 * s, y1 + py * half1 * s, 2.6, 0, Math.PI * 2);
+      ctx.arc(x1 + px * half1 * s, y1 + py * half1 * s, this.evolved ? 2.9 : 2.6, 0, Math.PI * 2);
       ctx.fill();
     }
     // 兜住鱼的一拍：网眼亮一下 + 落网点
@@ -2831,6 +3016,22 @@ export class DepthCharge {
         ctx.lineTo(Math.cos(a) * b.radius * 1.06, Math.sin(a) * b.radius * 1.06);
         ctx.stroke();
       }
+      if (this.evolved) {
+        // 连环震爆：副圈 + 四角斜刻线，落点一眼区别于单发深弹
+        ctx.globalAlpha = 0.42 + 0.2 * (1 - k);
+        ctx.strokeStyle = '#ffe2a8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.radius * 0.66, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 4; i++) {
+          const a = i * (Math.PI / 2) + Math.PI / 4;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * b.radius * 0.86, Math.sin(a) * b.radius * 0.86);
+          ctx.lineTo(Math.cos(a) * b.radius * 1.12, Math.sin(a) * b.radius * 1.12);
+          ctx.stroke();
+        }
+      }
       ctx.restore();
       // 抛物线弹体（在飞行段）
       const fl = b.t - b.delay;
@@ -2989,22 +3190,29 @@ export class WhaleOil {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(sp.angle);
-    // 锥形油雾：深琥珀色扇面（与炮口硝烟/灯光区分开）
+    // 锥形油雾：深琥珀色扇面（与炮口硝烟/灯光区分开）；燃海鲸油为双喷口双扇面
     const g = ctx.createRadialGradient(0, 0, 12, 0, 0, sp.range);
     g.addColorStop(0, sp.evolved ? 'rgba(255,206,120,0.34)' : 'rgba(214,176,96,0.30)');
     g.addColorStop(0.55, 'rgba(36,28,16,0.20)');
     g.addColorStop(1, 'rgba(24,20,12,0)');
     ctx.globalAlpha = 0.85 * k;
     ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(10, 0);
-    ctx.arc(0, 0, sp.range, -sp.half, sp.half);
-    ctx.closePath();
-    ctx.fill();
-    // 油流股：几条从喷口甩出的粗油线
+    const cones = sp.evolved ? [-0.16, 0.16] : [0];
+    for (const off of cones) {
+      ctx.save();
+      ctx.rotate(off);
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.arc(0, 0, sp.range * (sp.evolved ? 0.96 : 1), -sp.half * (sp.evolved ? 0.86 : 1), sp.half * (sp.evolved ? 0.86 : 1));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    // 油流股：几条从喷口甩出的粗油线（进化后七股并带亮琥珀芯）
     ctx.lineCap = 'round';
-    for (let i = -2; i <= 2; i++) {
-      const a = (i / 2) * sp.half * 0.86;
+    const streams = sp.evolved ? 3 : 2;
+    for (let i = -streams; i <= streams; i++) {
+      const a = (i / streams) * sp.half * 0.86;
       const len = sp.range * (0.62 + 0.28 * ((i + 3) % 3) / 2) * (0.72 + 0.28 * k);
       ctx.globalAlpha = 0.5 * k;
       ctx.strokeStyle = i % 2 ? '#e0b46a' : '#5a4a2c';
