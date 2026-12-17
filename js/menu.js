@@ -205,6 +205,7 @@ export class Menu {
     this.bg = new MenuBackdrop(images, null, { tier: opts.tier });
     this.lb = lb;              // 每日种子排行榜（本地）
     this.settings = settings;  // 玩家设置（震动/配色/字号）
+    this.sound = opts.sound || null; // 船坞升级/解锁回执音效（由 Game 注入）
     this.daily = opts.daily || null; // 每日目标（与局内共用同一实例）
     this.trials = opts.trials || null; // B1：海王试炼/每日潮汐入口信息（LonglineGame 注入）
     this.showSettings = false;
@@ -500,6 +501,7 @@ export class Menu {
   }
 
   // 船坞（永久改造）：横屏左栏说明 + 右侧两列改造卡；竖屏单列
+  // P19-09：左栏/顶部新增「5 船×5 级熟练度矩阵」与「船型/武器/图鉴解锁进度」两块
   _layoutYard() {
     const w = this.w, h = this.h;
     const ids = Object.keys(this.meta.table);
@@ -507,14 +509,15 @@ export class Menu {
       const p = { x: 12, y: 12, w: w - 24, h: h - 24 };
       const pad = 20;
       const short = h < 700;
-      const headH = short ? 118 : 142;
-      const top = p.y + headH, bottom = p.y + p.h - (short ? 12 : 40);
       this._yardPanel = p;
       this._yardRail = 0;
       this._yardClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
       if (short) {
-        // 320×568：11 条改造改 2 列，保证行高 ≥44（可点）且不裁掉末尾
-        const cols = 2, gapX = 8, gapY = 6;
+        // 320×568：顶部熟练度矩阵 + 解锁进度；11 条改造改 2 列，保证行高 ≥44（可点）且不裁掉末尾
+        this._yardMasteryBox = { x: p.x + pad, y: p.y + 66, w: p.w - pad * 2, h: 112 };
+        this._yardUnlockBox = { x: p.x + pad, y: p.y + 182, w: p.w - pad * 2, h: 54 };
+        const top = p.y + 240, bottom = p.y + p.h - 12;
+        const cols = 2, gapX = 8, gapY = 4;
         const rows = Math.ceil(ids.length / cols);
         const cw = (p.w - pad * 2 - gapX) / cols;
         const rowH = Math.max(44, Math.min(76, Math.floor((bottom - top - gapY * (rows - 1)) / rows)));
@@ -528,8 +531,11 @@ export class Menu {
         }));
         return;
       }
+      this._yardMasteryBox = { x: p.x + pad, y: p.y + 100, w: p.w - pad * 2, h: 112 };
+      this._yardUnlockBox = { x: p.x + pad, y: p.y + 216, w: p.w - pad * 2, h: 60 };
+      const top = p.y + 280, bottom = p.y + p.h - 32;
       this._yardCols = 1;
-      const gap = 8;
+      const gap = 2;
       const rowH = Math.max(44, Math.min(60, Math.floor((bottom - top - (ids.length - 1) * gap) / ids.length)));
       this._yardCompact = rowH < 50;
       this._yardRows = ids.map((id, i) => ({ id, x: p.x + pad, y: top + i * (rowH + gap), w: p.w - pad * 2, h: rowH }));
@@ -542,6 +548,12 @@ export class Menu {
     const p = { x: (w - pw) / 2, y: (h - phh) / 2, w: pw, h: phh };
     const rail = compact ? 214 : 300;
     const pad = compact ? 18 : 30;
+    this._yardMasteryBox = compact
+      ? { x: p.x + pad, y: p.y + 130, w: rail - pad * 2, h: 114 }
+      : { x: p.x + pad, y: p.y + 204, w: rail - pad * 2, h: 136 };
+    this._yardUnlockBox = compact
+      ? { x: p.x + pad, y: p.y + 246, w: rail - pad * 2, h: 54 }
+      : { x: p.x + pad, y: p.y + 346, w: rail - pad * 2, h: 104 };
     const x0 = p.x + rail + pad, x1 = p.x + p.w - pad;
     const top = p.y + (compact ? 76 : 108);
     const bottom = p.y + p.h - (compact ? 34 : 62);
@@ -626,6 +638,11 @@ export class Menu {
 
   _tapFeedback(id) {
     this.pressed = { id, t: 0.14 };
+  }
+
+  // 局外回执音效：不依赖 Game 内部状态；未注入 sound 时静默
+  _playSfx(name) {
+    try { if (this.sound && typeof this.sound.play === 'function') this.sound.play(name); } catch (e) { /* ignore */ }
   }
 
   // ── 联机大厅（《发售路线图》§5；接线清单见 js/net/联机大厅接入说明.md §4） ──
@@ -903,9 +920,27 @@ export class Menu {
               ? `出海装备最多 ${maxN} 件`
               : st === true ? '已装上船' : st === false ? '已卸下' : '';
           } else if (this.meta.buy(r.id)) {
-            const nm = (this.meta.table[r.id] && this.meta.table[r.id].name) || '改造';
+            const u = this.meta.table[r.id] || {};
+            const nm = u.name || '改造';
             const lvl = this.meta.level(r.id);
-            this._unlockToast = { text: lvl <= 1 ? `已解锁 · ${nm}` : `${nm} · Lv ${lvl}`, t: 2.1, age: 0 };
+            const max = u.max || 1;
+            const isUnlock = r.id.endsWith('Unlock');
+            let sub = '';
+            if (isUnlock) {
+              const wid = r.id.replace('Unlock', '');
+              const wname = (CONFIG.weapons[wid] && CONFIG.weapons[wid].name) || nm;
+              sub = `武器「${wname}」可出海携带 · 点击切换出海装备`;
+            } else if (lvl >= max) {
+              sub = `已满级 · ${u.desc || '效果全部生效'}`;
+            } else {
+              const nextCost = (u.cost && u.cost[lvl]) || 0;
+              sub = `下一级 Lv${lvl + 1}/${max}：${u.desc || ''} · 还需 ${nextCost} 遗物`;
+            }
+            this._unlockToast = {
+              text: isUnlock ? `已解锁 · ${nm}` : `${nm} · Lv ${lvl}/${max}`,
+              sub, t: 2.8, age: 0,
+            };
+            this._playSfx(isUnlock ? 'item' : 'levelup');
             this._yardMsg = '';
           } else if (this.meta.isMax(r.id)) {
             this._yardMsg = '该改造已满级';
@@ -956,7 +991,9 @@ export class Menu {
         if (b.id === 'shipyard') {
           this.showShipyard = true;
           this._yardMsg = '';
+          try { this.career = Career.load(); } catch (e) { /* ignore */ }
           try { if (this.archive) this.archive.reload(); } catch (e) { /* ignore */ }
+          try { if (!this._worldSave) this._worldSave = new WorldSave(); this._worldSave.reload(); } catch (e) { /* ignore */ }
           return null;
         }
         if (b.id === 'daily') { this.showDaily = true; this.dailyMsg = ''; this._layoutDaily(); return null; }
@@ -1013,30 +1050,41 @@ export class Menu {
     if (this.showModes) this._renderModes(ctx);
     ctx.restore();
 
-    // 解锁/升级转场：一条底部浮入的短横幅，0.2s ease-out 进场、尾段淡出
+    // 解锁/升级转场：底部浮入横幅（标题 + 下一级给什么），0.2s ease-out 进场、尾段淡出
     const ut = this._unlockToast;
     if (ut) {
       const ein = MOTION.easeOut(Math.min(1, ut.age / MOTION.panel));
       const out = Math.min(1, ut.t / 0.35);
       const al = Math.min(1, ein * out);
-      const tw = Math.min(vw - 80, Math.max(180, ctx.measureText(ut.text).width + 70));
-      const bx = Math.round((vw - tw) / 2);
-      const by = Math.round(vh - 76 + (1 - ein) * 12);
+      const hasSub = !!ut.sub;
       ctx.save();
+      ctx.font = `bold 13px ${T.font}`;
+      const twTitle = ctx.measureText(ut.text).width + 70;
+      ctx.font = `10px ${T.font}`;
+      const twSub = hasSub ? ctx.measureText(ut.sub).width + 56 : 0;
+      const tw = Math.min(vw - 48, Math.max(200, twTitle, twSub));
+      const th = hasSub ? 48 : 32;
+      const bx = Math.round((vw - tw) / 2);
+      const by = Math.round(vh - 22 - th + (1 - ein) * 12);
       ctx.globalAlpha = al;
       ctx.fillStyle = 'rgba(5,14,13,0.92)';
-      this._rrect(ctx, bx, by, tw, 32, 10);
+      this._rrect(ctx, bx, by, tw, th, 10);
       ctx.fill();
       ctx.strokeStyle = T.accentA(0.65);
       ctx.lineWidth = 1.2;
-      this._rrect(ctx, bx + 0.5, by + 0.5, tw - 1, 31, 10);
+      this._rrect(ctx, bx + 0.5, by + 0.5, tw - 1, th - 1, 10);
       ctx.stroke();
       ctx.fillStyle = T.accent;
-      ctx.fillRect(bx + 12, by + 15, 3, 2);
+      ctx.fillRect(bx + 12, by + (hasSub ? 17 : 15), 3, 2);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = `bold 13px ${T.font}`;
-      _snapText(ctx, ut.text, bx + tw / 2, by + 17, tw - 28);
+      _snapText(ctx, ut.text, bx + tw / 2, by + (hasSub ? 16 : 17), tw - 32);
+      if (hasSub) {
+        ctx.fillStyle = T.inkSoft;
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, this._fitText(ctx, ut.sub, tw - 32), bx + tw / 2, by + 34, tw - 32);
+      }
       ctx.restore();
     }
   }
@@ -2514,7 +2562,7 @@ export class Menu {
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = E1.bright;
       ctx.font = `bold ${ys ? 26 : 30}px ${T.font}`;
-      _snapText(ctx, '船坞', p.x + pad, p.y + (ys ? 54 : 64));
+      _snapText(ctx, '船坞', p.x + pad, p.y + (ys ? 42 : 64));
       if (!ys) {
         ctx.fillStyle = E1.note;
         ctx.font = `11px ${T.font}`;
@@ -2522,7 +2570,7 @@ export class Menu {
       }
       // 遗物计数：E1 扁平资源牌
       const cw = 116, ch = 40;
-      const cx = p.x + p.w - pad - cw - 42, cy = p.y + (ys ? 14 : 24);
+      const cx = p.x + p.w - pad - cw - 42, cy = p.y + (ys ? 10 : 24);
       this._card(ctx, cx, cy, cw, ch, { active: true });
       this._glyph(ctx, 'relic', cx + 22, cy + ch / 2, 16, T.accent);
       ctx.textAlign = 'left';
@@ -2533,8 +2581,9 @@ export class Menu {
       ctx.fillStyle = T.dim;
       ctx.font = `10px ${T.font}`;
       _snapText(ctx, '遗物', cx + 40, cy + ch / 2 + 14);
-      this._rule(ctx, p.x + pad, p.y + (ys ? 74 : 104), p.w - pad * 2, 0.20);
-      this._renderYardMastery(ctx, T, p, pad, true, ys, 0);
+      this._rule(ctx, p.x + pad, p.y + (ys ? 56 : 96), p.w - pad * 2, 0.20);
+      this._renderYardMastery(ctx, T, this._yardMasteryBox, ys);
+      this._renderYardUnlockProgress(ctx, T, this._yardUnlockBox, false);
     } else {
       const rail = this._yardRail || 300;
       const rx = p.x + rail;
@@ -2551,7 +2600,7 @@ export class Menu {
       ctx.font = `11px ${T.font}`;
       _snapText(ctx, '一次打捞，长久受用', p.x + pad, p.y + (compact ? 80 : 112));
 
-      const gy = p.y + (compact ? 104 : 162);
+      const gy = p.y + (compact ? 96 : 134);
       this._glyph(ctx, 'relic', p.x + pad + 9, gy + 10, 20, T.accent);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
@@ -2560,25 +2609,22 @@ export class Menu {
       _snapText(ctx, `${this.meta.relics}`, p.x + pad + 26, gy + 20);
       ctx.fillStyle = T.dim;
       ctx.font = `10px ${T.font}`;
-      _snapText(ctx, '舱底遗物', p.x + pad + 26, gy + (compact ? 34 : 42));
+      _snapText(ctx, '舱底遗物', p.x + pad + 26, gy + (compact ? 34 : 40));
       if (!compact) {
         ctx.fillStyle = T.dim;
-        ctx.font = `11px ${T.font}`;
-        ['每趟回港按战果清点；', '攒够了，就在这儿钉进龙骨。'].forEach((l, i) => {
-          _snapText(ctx, l, p.x + pad, gy + 72 + i * 16);
-        });
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, '每趟回港按战果清点，攒够钉进龙骨', p.x + pad, gy + 58);
         ctx.fillStyle = T.faint;
         ctx.font = `10px ${T.font}`;
-        _snapText(ctx, '钉进龙骨，长久受用', p.x + pad, p.y + p.h - 26);
+        _snapText(ctx, '钉进龙骨，长久受用', p.x + pad, p.y + p.h - 24);
         // 当前船型立绘：直接用局内分层船壳，保证船坞与实机一致
         const shipInfo = this.ships[this.selectedShip];
         const shipArt = shipInfo && shipInfo.art && this.images && this.images.get(shipInfo.art);
         if (shipArt) {
-          // 船体原图 420px 高：210/105 为整数倍，避免横屏放大发虚
-          const avail = p.h - 300;
-          const sh = avail >= 210 ? 210 : (avail >= 105 ? 105 : Math.round(avail));
+          // 船体原图 420px 高：105 为整数倍，避免横屏放大发虚
+          const sh = 105;
           const sw = Math.round(sh * (shipArt.width / shipArt.height));
-          const sx = p.x + rail - pad - sw - 6, sy = gy + 44;
+          const sx = p.x + rail - pad - sw - 6, sy = p.y + 462;
           // 船坞立绘也收成单色剪影：只读轮廓与结构，不抢铜绿（美术宪法 §5）
           const hull = this._iconSprite(shipArt, sw, sh, '#8fa79e');
           ctx.save();
@@ -2587,7 +2633,7 @@ export class Menu {
           ctx.restore();
           ctx.fillStyle = T.accentA(0.66);
           ctx.font = `10px ${T.font}`;
-          this._tracked(ctx, `当 前 船 型 · ${shipInfo.name}`, sx + sw / 2 - 34, sy + sh + 18, 1.2);
+          this._tracked(ctx, `当 前 船 型 · ${shipInfo.name}`, sx + sw / 2 - 34, sy + sh + 16, 1.2);
         }
       }
       // 右栏标题
@@ -2601,7 +2647,8 @@ export class Menu {
       ctx.font = `10px ${T.font}`;
       _snapText(ctx, `共 ${Object.keys(this.meta.table).length} 项`, p.x + p.w - pad - 44, p.y + (compact ? 34 : 48));
       this._rule(ctx, p.x + rail + pad, p.y + (compact ? 46 : 60), p.w - rail - pad * 2, 0.18);
-      this._renderYardMastery(ctx, T, p, pad, false, compact, rail);
+      this._renderYardMastery(ctx, T, this._yardMasteryBox, compact);
+      this._renderYardUnlockProgress(ctx, T, this._yardUnlockBox, compact);
     }
 
     const portrait = this._portrait;
@@ -2633,10 +2680,12 @@ export class Menu {
         } else {
           ctx.textAlign = 'left';
           ctx.fillStyle = afford ? E1.paper : E1.dim;
-          _snapText(ctx, `${cost} 遗物`, r.x + 10, r.y + r.h * 0.68, r.w - 36);
+          _snapText(ctx, `${cost} 遗物`, r.x + 10, r.y + r.h * 0.68, r.w - 58);
           ctx.textAlign = 'right';
           ctx.fillStyle = afford ? E1.accent : E1.note;
-          _snapText(ctx, afford ? (u.max === 1 ? '解锁' : '升级') : '不足', r.x + r.w - 10, r.y + r.h * 0.68, 28);
+          ctx.font = `9px ${T.font}`;
+          const rightTxt = afford ? (u.max === 1 ? '解锁' : '升级') : `差${cost - this.meta.relics}`;
+          _snapText(ctx, rightTxt, r.x + r.w - 8, r.y + r.h * 0.68, 48);
         }
         ctx.restore();
         continue;
@@ -2715,82 +2764,215 @@ export class Menu {
     ctx.restore();
   }
 
-  // P18-B5：船坞里的当前船型熟练度摘要（等级 / 下一级门槛 / 升级给什么）
-  _renderYardMastery(ctx, T, p, pad, portrait, compact, rail) {
+  // P19-09：图鉴收录进度（与图鉴页同口径：档案 + 旧生涯档并集）
+  _codexProgress() {
+    const cr = this.career || Career.load();
+    const arcData = (this.archive && this.archive.data) || {};
+    const allW = Object.keys(CODEX_WEAPON_DESC);
+    const allP = Object.keys(CODEX_PASSIVE_DESC);
+    const seenW = cr.seenAll ? allW.concat(allP) : (cr.seenW || []);
+    const seenE = cr.seenAll ? CODEX_EVOLVE.map((e) => e[2]) : (cr.seenE || []);
+    const mergedWeapons = { ...(arcData.weapons || {}) };
+    for (const id of seenW) mergedWeapons[id] = mergedWeapons[id] || 1;
+    const mergedEvo = { ...(arcData.evolutions || {}) };
+    for (const name of seenE) mergedEvo[name] = mergedEvo[name] || 1;
+    return progressOf({
+      fish: arcData.fish || {}, bosses: arcData.bosses || {}, weapons: mergedWeapons,
+      evolutions: mergedEvo, items: arcData.items || {}, maps: arcData.maps || {},
+    });
+  }
+
+  // P19-09：船坞解锁进度数据（船型图纸 / 武器解锁节点 / 图鉴收录）——只读展示，不改数值
+  _yardUnlockData() {
+    let ws = this._worldSave;
+    if (!ws) {
+      try { ws = this._worldSave = new WorldSave(); } catch (e) { ws = null; }
+    }
+    const shipRows = [];
+    for (const s of this.ships) {
+      const def = CONFIG.ships.find((x) => x.id === s.id) || {};
+      const bpId = def.blueprint || s.blueprint || null;
+      if (!bpId) continue;
+      const region = regionForBlueprint(bpId);
+      let owned = false;
+      try { owned = !!(ws && ws.hasBlueprint && ws.hasBlueprint(bpId)); } catch (e) { owned = false; }
+      let missing = '';
+      if (!owned) {
+        if (region) {
+          let rst = null;
+          try { rst = ws && ws.region ? ws.region(region.id) : null; } catch (e) { rst = null; }
+          const prog = rst ? (rst.progress | 0) : 0;
+          if (!rst || rst.state === 'unknown') missing = `差1条线索定位${region.name}`;
+          else if (!rst.cleared) missing = `差首通${region.name}(${prog}/${WORLD.surveyMax})`;
+          else missing = `差首通奖励${region.name}`;
+        } else missing = '差图纸解锁';
+      }
+      shipRows.push({ id: s.id, name: s.name, owned, missing });
+    }
+    const shipLocked = shipRows.filter((x) => !x.owned);
+    const weaponRows = [];
+    for (const id of Object.keys(this.meta.table)) {
+      if (!id.endsWith('Unlock')) continue;
+      const u = this.meta.table[id];
+      const owned = this.meta.level(id) > 0;
+      const cost = owned ? 0 : ((u.cost && u.cost[this.meta.level(id)]) || 0);
+      weaponRows.push({ id, name: u.name, owned, cost, diff: owned ? 0 : Math.max(0, cost - this.meta.relics) });
+    }
+    const weaponLocked = weaponRows.filter((x) => !x.owned).sort((a, b) => a.diff - b.diff || a.cost - b.cost);
+    let codex = null;
+    try { codex = this._codexProgress(); } catch (e) { codex = null; }
+    return {
+      ships: { owned: shipRows.length - shipLocked.length, total: shipRows.length, locked: shipLocked },
+      weapons: {
+        owned: weaponRows.length - weaponLocked.length, total: weaponRows.length,
+        next: weaponLocked[0] || null,
+        loadout: (this.meta.loadout || []).length,
+        max: (CONFIG.buildFocus && CONFIG.buildFocus.loadoutMax) || 2,
+      },
+      codex,
+    };
+  }
+
+  // P19-09：船坞熟练度矩阵——5 船 × 5 级一眼可读 + 当前船下一级给什么
+  _renderYardMastery(ctx, T, box, compact) {
+    if (!box) return;
     try {
-      const shipId = this.currentShipId();
-      const st = this._masteryOf(shipId);
-      const def = shipMasteryDef(shipId);
+      const { x, y, w, h } = box;
+      const curId = this.currentShipId();
+      const curShip = this.ships.find((s) => s.id === curId) || this.ships[0];
+      const curSt = this._masteryOf(curId);
+      const rows = this.ships.map((s) => ({ ship: s, st: this._masteryOf(s.id), cur: s.id === curId }));
+      const fs = compact ? 9 : 10;
+      const rowH = compact ? 12 : (h >= 150 ? 20 : h >= 125 ? 16 : 14);
       ctx.save();
+      // 标题
       ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      const clipLine = (txt, maxW) => {
-        let t = txt;
-        if (ctx.measureText(t).width > maxW) {
-          while (t.length > 2 && ctx.measureText(`${t}…`).width > maxW) t = t.slice(0, -1);
-          t = `${t}…`;
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = T.accentA(0.9);
+      ctx.font = `bold ${fs}px ${T.font}`;
+      _snapText(ctx, '熟练度 · 5 船 × 5 级', x, y + 8, w);
+      let ry = y + (compact ? 18 : 20);
+      const nameW = compact ? 38 : 44;
+      const pipGap = compact ? 8 : 10;
+      const pipR = compact ? 2.3 : 2.8;
+      for (const row of rows) {
+        const st = row.st;
+        const cy = ry + rowH / 2;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = row.cur ? T.hi : T.inkSoft;
+        ctx.font = `${row.cur ? 'bold ' : ''}${fs}px ${T.font}`;
+        _snapText(ctx, row.ship.name, x, cy, nameW - 4);
+        for (let i = 0; i < 5; i++) {
+          const px = x + nameW + i * pipGap;
+          ctx.beginPath();
+          if (i < st.level) {
+            ctx.fillStyle = i + 1 === st.level ? T.accent : T.accentA(0.48);
+            ctx.arc(px, cy, pipR, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = T.lineA(0.34);
+            ctx.lineWidth = 1;
+            ctx.arc(px, cy, pipR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
         }
-        return t;
-      };
-      if (portrait) {
-        const x = p.x + pad, w = p.w - pad * 2;
-        const y1 = p.y + (compact ? 88 : 119);
-        ctx.fillStyle = T.accentA(0.85);
-        ctx.font = `bold 9px ${T.font}`;
-        const head = `${def.name} 熟练度 Lv${st.level}/5 · ${st.xp}/${st.nextXp}`;
-        _snapText(ctx, clipLine(head, w), x, y1, w);
-        ctx.fillStyle = T.dim;
-        ctx.font = `9px ${T.font}`;
-        const l2 = st.maxed
-          ? '已满级 · 全部涂装与构件齐全'
-          : `升 Lv${st.nextLevel} 给：${st.nextRewardText}`;
-        _snapText(ctx, clipLine(l2, w), x, y1 + 14, w);
-      } else if (compact) {
-        const x = p.x + pad, w = Math.max(100, rail - pad * 2);
-        const y = p.y + 164;
-        ctx.fillStyle = T.accentA(0.85);
-        ctx.font = `bold 10px ${T.font}`;
-        _snapText(ctx, `${def.name} 熟练度 Lv${st.level}/5`, x, y, w);
-        ctx.fillStyle = T.dim;
-        ctx.font = `9px ${T.font}`;
-        _snapText(ctx, clipLine(st.maxed ? `经验 ${st.xp} · 已满级` : `经验 ${st.xp}/${st.nextXp} · 还需 ${st.need}`, w), x, y + 15, w);
-        const by = y + 22;
-        ctx.fillStyle = T.lineA(0.25);
-        this._rrect(ctx, x, by, w, 4, 2); ctx.fill();
-        ctx.fillStyle = T.accent;
-        this._rrect(ctx, x, by, Math.max(2, w * st.progress), 4, 2); ctx.fill();
-        ctx.fillStyle = T.paper;
-        ctx.font = `9px ${T.font}`;
-        const rw = st.maxed ? '满级：涂装与构件齐全' : `升 Lv${st.nextLevel} 给：${st.nextRewardText}`;
-        const lines = this._wrap(ctx, rw, w, 3);
-        lines.forEach((ln, i) => _snapText(ctx, ln, x, by + 17 + i * 12, w));
-      } else {
-        const x = p.x + pad, w = rail - pad * 2;
-        const y = p.y + p.h - 88;
-        ctx.fillStyle = T.accentA(0.85);
-        ctx.font = `bold 10px ${T.font}`;
-        _snapText(ctx, `熟练度 · ${def.name} Lv${st.level}/5${st.title ? ` · ${st.title}` : ''}`, x, y, w);
-        ctx.fillStyle = T.dim;
-        ctx.font = `9px ${T.font}`;
-        _snapText(ctx, st.maxed ? `经验 ${st.xp} · 已满级` : `经验 ${st.xp}/${st.nextXp} · 下一级还需 ${st.need}`, x, y + 14, w);
-        // 进度条
-        const by = y + 21;
-        ctx.fillStyle = T.lineA(0.25);
-        this._rrect(ctx, x, by, w, 4, 2); ctx.fill();
-        ctx.fillStyle = T.accent;
-        this._rrect(ctx, x, by, Math.max(2, w * st.progress), 4, 2); ctx.fill();
-        ctx.fillStyle = T.paper;
-        ctx.font = `9px ${T.font}`;
-        const nextTxt = st.maxed ? '满级：全部涂装与构件已解锁' : `升 Lv${st.nextLevel} 给：${st.nextRewardText}`;
-        let tt = nextTxt;
-        if (ctx.measureText(tt).width > w) {
-          while (tt.length > 2 && ctx.measureText(`${tt}…`).width > w) tt = tt.slice(0, -1);
-          tt = `${tt}…`;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = st.maxed ? T.paper : T.dim;
+        ctx.font = `${compact ? 8 : 9}px ${T.font}`;
+        const info = st.maxed ? `Lv5 满级 ${st.xp}` : `Lv${st.level} ${st.xp}/${st.nextXp}`;
+        _snapText(ctx, info, x + w, cy + 0.5, w - nameW - 5 * pipGap - 4);
+        ry += rowH;
+      }
+      // 当前船下一级：说清还差多少、升级给什么
+      const detailY = ry + 2;
+      const lh = compact ? 9 : 10;
+      const maxLines = Math.max(0, Math.floor((y + h - detailY) / lh));
+      if (maxLines > 0) {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = T.accentA(0.92);
+        ctx.font = `${compact ? 8 : 9}px ${T.font}`;
+        const l1 = curSt.maxed
+          ? `${curShip.name} Lv5「${curSt.curName}」满级`
+          : `${curShip.name} Lv${curSt.level}「${curSt.curName}」→ Lv${curSt.nextLevel}「${curSt.nextName}」· 还差 ${curSt.need} 经验`;
+        _snapText(ctx, this._fitText(ctx, l1, w), x, detailY + lh - 2, w);
+        if (maxLines > 1) {
+          ctx.fillStyle = T.paper;
+          const l2 = curSt.maxed
+            ? '满级：全部涂装与构件齐全 · 继续航行仍累计经验'
+            : `升级给：${curSt.nextRewardText}`;
+          const lines = this._wrap(ctx, l2, w, maxLines - 1);
+          lines.forEach((ln, i) => _snapText(ctx, ln, x, detailY + (i + 2) * lh - 2, w));
         }
-        _snapText(ctx, tt, x, by + 17, w);
       }
       ctx.restore();
     } catch (e) { /* 熟练度展示失败不影响船坞 */ }
+  }
+
+  // P19-09：船坞解锁进度——船型图纸 / 武器解锁 / 图鉴收录，写清「差什么、还差多少」
+  _renderYardUnlockProgress(ctx, T, box, compact) {
+    if (!box) return;
+    try {
+      const { x, y, w, h } = box;
+      const data = this._yardUnlockData();
+      const fs = compact ? 8 : (h >= 80 ? 10 : 9);
+      const lh = compact ? 9 : (h >= 80 ? 12 : 10);
+      const headBase = y + fs + 2;
+      const startY = headBase + lh;
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.accentA(0.9);
+      ctx.font = `bold ${fs + 1}px ${T.font}`;
+      _snapText(ctx, '解锁进度 · 差什么 / 还差多少', x, headBase, w);
+      const raw = [];
+      // 船型（蓝图船）
+      if (data.ships.total) {
+        if (!data.ships.locked.length) {
+          raw.push(`船 ${data.ships.owned}/${data.ships.total} 全部解锁`);
+        } else {
+          const miss = data.ships.locked.map((s) => `${s.name} ${s.missing}`).join(' / ');
+          raw.push(`船 ${data.ships.owned}/${data.ships.total} ${miss}`);
+        }
+      }
+      // 武器（船坞解锁节点）
+      const wn = data.weapons;
+      if (wn.total) {
+        if (wn.next) {
+          raw.push(wn.next.diff > 0
+            ? `武 ${wn.owned}/${wn.total} ${wn.next.name} 还差 ${wn.next.diff} 遗物`
+            : `武 ${wn.owned}/${wn.total} ${wn.next.name} 可解锁（${wn.next.cost} 遗物）`);
+        } else {
+          raw.push(`武 ${wn.owned}/${wn.total} 全部解锁 · 出海可带 ${wn.loadout}/${wn.max}`);
+        }
+      }
+      // 图鉴
+      const c = data.codex;
+      if (c && c.total && c.total.total) {
+        const miss = c.total.total - c.total.got;
+        let line = `鉴 ${c.total.got}/${c.total.total} 还差 ${miss} 项`;
+        if (w >= 240 || h >= 80) {
+          line += ` · 鱼${c.fish.got}/${c.fish.total} 兽${c.boss.got}/${c.boss.total} 图${c.maps.got}/${c.maps.total}`;
+        }
+        raw.push(line);
+      }
+      ctx.font = `${fs}px ${T.font}`;
+      let cy = startY;
+      const bottom = y + h - 2;
+      for (const text of raw) {
+        if (cy > bottom) break;
+        const room = Math.max(1, Math.floor((bottom - cy) / lh) + 1);
+        const lines = this._wrap(ctx, text, w, room);
+        ctx.fillStyle = T.inkSoft;
+        ctx.font = `${fs}px ${T.font}`;
+        for (const ln of lines) {
+          if (cy > bottom) break;
+          _snapText(ctx, ln, x, cy, w);
+          cy += lh;
+        }
+      }
+      ctx.restore();
+    } catch (e) { /* 解锁进度展示失败不影响船坞 */ }
   }
 
   // ── 船型查看层：船体实体/剪影、1→3 阶构件、当前数值与下一阶材料 ──
@@ -2955,6 +3137,23 @@ export class Menu {
       this._worldSave.reload();
       return !!(this._worldSave.hasBlueprint && this._worldSave.hasBlueprint(bpId));
     } catch (e) { return false; }
+  }
+
+  // P19-09：蓝图船未解锁时写清「差什么、还差多少」（线索 / 首通 / 测绘进度）
+  _shipUnlockText(ship) {
+    const bpId = ship && (ship.blueprint || (CONFIG.ships.find((x) => x.id === ship.id) || {}).blueprint);
+    if (!bpId) return (ship && ship.unlock) || '';
+    const region = regionForBlueprint(bpId);
+    if (!region) return (ship && ship.unlock) || '大世界图纸';
+    let rst = null;
+    try {
+      if (!this._worldSave) this._worldSave = new WorldSave();
+      this._worldSave.reload();
+      rst = this._worldSave.region(region.id);
+    } catch (e) { rst = null; }
+    if (!rst || rst.state === 'unknown') return `差1条线索定位${region.name}`;
+    if (!rst.cleared) return `差首通${region.name}(${rst.progress | 0}/${WORLD.surveyMax})`;
+    return `差首通奖励${region.name}`;
   }
 
   // 当前在用船型：蓝图船未解锁/旧档缺失时回落到基础船，避免"看得到选不了/选了不生效"。
@@ -3152,7 +3351,8 @@ export class Menu {
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = E1.note;
       ctx.font = `${this._portrait ? 11 : 12}px ${T.font}`;
-      _snapText(ctx, narrow ? '未解锁' : `未解锁 · ${ship.unlock}`, box.x + box.w / 2, box.y + box.h - 10, box.w - 12);
+      const unlockTxt = this._shipUnlockText(ship);
+      _snapText(ctx, narrow ? '未解锁' : `未解锁 · ${unlockTxt}`, box.x + box.w / 2, box.y + box.h - 10, box.w - 12);
     } else {
       const label = narrow
         ? (stage === curStage ? `当前·${curStage}阶 ${SHIP_STAGE_NAMES[curStage]}` : `预览·${stage}阶 ${SHIP_STAGE_NAMES[stage]}`)
@@ -3296,7 +3496,7 @@ export class Menu {
     if (locked) {
       ctx.fillStyle = E1.note;
       ctx.font = `${fsm}px ${T.font}`;
-      _snapText(ctx, narrow ? '未解锁' : `未解锁 · ${ship.unlock}`, tx, ny + 7, tw);
+      _snapText(ctx, narrow ? '未解锁' : `未解锁 · ${this._shipUnlockText(ship)}`, tx, ny + 7, tw);
       if (ship.desc && !narrow) {
         ctx.fillStyle = E1.dim;
         ctx.font = `10px ${T.font}`;
