@@ -719,6 +719,8 @@ export class Ship {
     // 船型标记最后画：灯船灯晕/渔网、撞角船铁甲要压在帆与构件之上，否则被帆挡住
     this._drawShipType(ctx, L, W, time);
     if (rig) this._drawRig(ctx, rig, L, W, time);
+    // P19-04：进化后的持续形变层（15 条进化各有可辨剪影，不依赖一次性粒子）
+    if (rig) this._drawEvoForms(ctx, rig, hl, hw, time);
     if (this.stageFlash > 0) this._drawStageFlash(ctx, hl, hw, time);
 
     // ── 战损：船尾拖烟 / 濒危余烬（只读本船血量，纯表现；裂纹在船帮内侧单独绘制）
@@ -1285,6 +1287,476 @@ export class Ship {
       ctx.arc(lx - 0.8, ly - 0.8, 1.3, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  // P19-04 进化形变：15 条进化各自在船体/武器上留下持续可见的剪影变化。
+  // 只读 rig（玩家对象）里的 evolved / variant，不改任何碰撞、数值与判定。
+  _drawEvoForms(ctx, p, hl, hw, time) {
+    if (!p) return;
+    const w = p.weapons || {};
+    const t = time || 0;
+    const outline = (fill, lw = 1.8) => {
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.strokeStyle = ART.ink; ctx.lineWidth = lw;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+    };
+    const ink = (lw = 1.6, color = ART.ink) => {
+      ctx.strokeStyle = color; ctx.lineWidth = lw;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+    };
+    const ring = (x, y, r, fill, lw = 1.6) => {
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); outline(fill, lw);
+    };
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3.2);
+    ctx.save();
+
+    // 1. 连环炮阵：两舷铜甲炮廊 + 三排双管炮口（进化前只有小炮门）
+    if (p.cannon && p.cannon.evolved) {
+      const wa = WEAPON_ART.broadside;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(side * hw * 1.02, -hl * 0.38);
+        ctx.lineTo(side * hw * 1.26, -hl * 0.28);
+        ctx.lineTo(side * hw * 1.26, hl * 0.30);
+        ctx.lineTo(side * hw * 1.02, hl * 0.40);
+        ctx.closePath();
+        outline('#3a2a1c', 2.2);
+        for (let i = 0; i < 3; i++) {
+          const gy = -hl * 0.22 + i * hl * 0.23;
+          for (const dy of [-2.6, 2.6]) {
+            ctx.beginPath();
+            ctx.moveTo(side * hw * 1.06, gy + dy);
+            ctx.lineTo(side * hw * 1.46, gy + dy);
+            ink(3.6);
+            ctx.beginPath();
+            ctx.moveTo(side * hw * 1.06, gy + dy);
+            ctx.lineTo(side * hw * 1.44, gy + dy);
+            ink(1.6, i === 1 ? wa.light : wa.main);
+          }
+          ring(side * hw * 1.13, gy, 3.6, wa.dark, 1.4);
+          ctx.beginPath(); ctx.arc(side * hw * 1.13, gy, 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = wa.glow; ctx.fill();
+        }
+      }
+    }
+
+    // 2. 风暴之心：船尾双叉引雷高桅 + 线圈环 + 常驻小电弧
+    if (p.lightning && p.lightning.evolved) {
+      const wa = WEAPON_ART.lightning;
+      const mx = -hw * 0.34, baseY = hl * 0.56, topY = -hl * 0.74;
+      ctx.beginPath(); ctx.moveTo(mx, baseY); ctx.lineTo(mx, topY); ink(4.6);
+      ctx.beginPath(); ctx.moveTo(mx, baseY); ctx.lineTo(mx, topY); ink(2.0, wa.main);
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(mx, topY + 4);
+        ctx.quadraticCurveTo(mx + sd * hw * 0.55, topY - 4, mx + sd * hw * 0.52, topY - hl * 0.30);
+        ink(3.6);
+        ctx.beginPath();
+        ctx.moveTo(mx, topY + 4);
+        ctx.quadraticCurveTo(mx + sd * hw * 0.55, topY - 4, mx + sd * hw * 0.52, topY - hl * 0.30);
+        ink(1.5, wa.light);
+      }
+      ctx.beginPath(); ctx.arc(mx, -hl * 0.10, 6.4, 0, Math.PI * 2); ink(1.8, wa.glow);
+      ctx.beginPath(); ctx.moveTo(mx - hw * 0.38, -hl * 0.36); ctx.lineTo(mx + hw * 0.38, -hl * 0.36); ink(1.6);
+      ctx.save();
+      ctx.globalAlpha = 0.5 + 0.34 * pulse;
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(mx + sd * hw * 0.50, topY - hl * 0.30);
+        ctx.lineTo(mx + sd * hw * 0.10, topY - hl * 0.20);
+        ctx.lineTo(mx + sd * hw * 0.34, topY - hl * 0.12);
+        ink(1.3, wa.light);
+      }
+      ctx.restore();
+      shipHalo(ctx, mx, topY - 2, 12, 12, wa.glow, 0.34);
+      ring(mx, topY - 2, 4.2, wa.light, 1.6);
+    }
+
+    // 3. 深渊诱灯：船尾吊架 + 巨型铜绿灯体（眼形灯芯）+ 两舷副灯
+    if (p.lantern && p.lantern.evolved) {
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.74, hl * 0.56);
+      ctx.quadraticCurveTo(0, hl * 0.44, hw * 0.74, hl * 0.56);
+      ink(2.6);
+      const lx = 0, ly = hl * 0.92;
+      ctx.beginPath(); ctx.moveTo(lx, hl * 0.5); ctx.lineTo(lx, ly - 9); ink(1.4);
+      shipHalo(ctx, lx, ly, 20, 20, ART.verdig, 0.32);
+      ctx.beginPath();
+      ctx.moveTo(lx, ly - 10);
+      ctx.quadraticCurveTo(lx + 9, ly - 3, lx + 6, ly + 6);
+      ctx.quadraticCurveTo(lx, ly + 11, lx - 6, ly + 6);
+      ctx.quadraticCurveTo(lx - 9, ly - 3, lx, ly - 10);
+      ctx.closePath(); outline(ART.verdigLight, 2.0);
+      ctx.beginPath(); ctx.ellipse(lx, ly, 4.4, 2.3, 0, 0, Math.PI * 2);
+      ctx.fillStyle = ART.ink; ctx.fill();
+      ctx.beginPath(); ctx.arc(lx, ly, 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = ART.amberLight; ctx.fill();
+      for (const sd of [-1, 1]) {
+        const sx = sd * hw * 0.78, sy = hl * 0.62;
+        ctx.beginPath(); ctx.moveTo(sx, hl * 0.56); ctx.lineTo(sx, sy - 5); ink(1.2);
+        ring(sx, sy, 4.2, ART.amberLight, 1.4);
+        ctx.beginPath(); ctx.arc(sx, sy, 1.4, 0, Math.PI * 2);
+        ctx.fillStyle = ART.ink; ctx.fill();
+      }
+    }
+
+    // 4. 鲸群：船头双豚领航像 + 两道前导水弧
+    if (p.dolphin && p.dolphin.evolved) {
+      const wa = WEAPON_ART.dolphin;
+      for (const sd of [-1, 1]) {
+        ctx.save();
+        ctx.translate(sd * hw * 0.80, -hl * 0.76);
+        ctx.rotate(sd * 0.52);
+        ctx.beginPath();
+        ctx.moveTo(-11, 0);
+        ctx.quadraticCurveTo(-2, -9, 10, -2);
+        ctx.quadraticCurveTo(2, 5, -6, 2);
+        ctx.lineTo(-12, 7); ctx.lineTo(-9, 1);
+        ctx.closePath(); outline(wa.light, 1.8);
+        ctx.beginPath(); ctx.moveTo(-3, -5); ctx.lineTo(3, -11); ctx.lineTo(5, -4); ctx.closePath();
+        outline(ART.amber, 1.2);
+        ctx.beginPath(); ctx.arc(4, -1.5, 1.2, 0, Math.PI * 2);
+        ctx.fillStyle = ART.ink; ctx.fill();
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(0, -hl * 0.84, hw * 0.92, -Math.PI * 0.78, -Math.PI * 0.22);
+      ink(1.6, wa.glow);
+    }
+
+    // 5. 深渊潮汐：船周旋螺水环 + 船首海螺 + 两舷涡鳍
+    if (p.whirlpool && p.whirlpool.evolved) {
+      const wa = WEAPON_ART.whirlpool;
+      ctx.save();
+      ctx.globalAlpha = 0.32;
+      for (let i = 0; i < 3; i++) {
+        const a0 = t * 0.8 + i * (Math.PI * 2 / 3);
+        ctx.beginPath();
+        for (let s = 0; s <= 12; s++) {
+          const rr = hl * 0.96 * (1 - 0.34 * s / 12);
+          const aa = a0 + s * 0.28;
+          const xx = Math.cos(aa) * rr, yy = Math.sin(aa) * rr * 0.86;
+          if (s === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+        }
+        ink(2.0, ART.verdigLight);
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.translate(0, -hl * 0.80);
+      ctx.rotate(t * 0.45);
+      shipHalo(ctx, 0, 0, 14, 14, wa.glow, 0.28);
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 8.6 - i * 2.4, i * 1.1, i * 1.1 + Math.PI * 1.35);
+        ink(3.4);
+        ctx.beginPath();
+        ctx.arc(0, 0, 8.6 - i * 2.4, i * 1.1, i * 1.1 + Math.PI * 1.35);
+        ink(1.6, i === 0 ? ART.paperLight : wa.light);
+      }
+      ctx.restore();
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(sd * hw * 0.98, -hl * 0.06);
+        ctx.quadraticCurveTo(sd * hw * 1.56, hl * 0.02, sd * hw * 1.62, hl * 0.22);
+        ctx.quadraticCurveTo(sd * hw * 1.26, hl * 0.14, sd * hw * 1.0, hl * 0.20);
+        ctx.closePath(); outline(ART.verdig, 1.8);
+      }
+    }
+
+    // 6. 破城冲角：巨型铁甲船首 + 双倒刺 + 铆钉
+    if (p.charge && p.charge.evolved) {
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.86, -hl * 0.54);
+      ctx.lineTo(0, -hl * 1.54);
+      ctx.lineTo(hw * 0.86, -hl * 0.54);
+      ctx.quadraticCurveTo(0, -hl * 0.72, -hw * 0.86, -hl * 0.54);
+      ctx.closePath(); outline(ART.slate, 2.4);
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(sd * hw * 0.56, -hl * 0.82);
+        ctx.lineTo(sd * hw * 1.16, -hl * 0.50);
+        ctx.lineTo(sd * hw * 0.46, -hl * 0.50);
+        ctx.closePath(); outline(ART.slateLight, 2.0);
+        ctx.beginPath(); ctx.moveTo(sd * hw * 0.82, -hl * 0.28); ctx.lineTo(sd * hw * 0.60, hl * 0.18);
+        ink(3.0);
+        ctx.beginPath(); ctx.moveTo(sd * hw * 0.80, -hl * 0.28); ctx.lineTo(sd * hw * 0.58, hl * 0.18);
+        ink(1.4, ART.slateLight);
+      }
+      ctx.beginPath(); ctx.moveTo(0, -hl * 1.50); ctx.lineTo(0, -hl * 0.66); ink(1.6, ART.paperLight);
+      for (const [rx, ry] of [[-6, -hl * 0.55], [6, -hl * 0.55], [0, -hl * 0.90]]) {
+        ctx.beginPath(); ctx.arc(rx, ry, 1.5, 0, Math.PI * 2); ctx.fillStyle = ART.paperLight; ctx.fill();
+      }
+    }
+
+    // 7. 深渊寒潮：两舷霜甲 + 船首冰冠 + 四枚常驻冰棱
+    if (p.frost && p.frost.evolved) {
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(sd * hw * 0.96, -hl * 0.46);
+        ctx.lineTo(sd * hw * 1.18, -hl * 0.18);
+        ctx.lineTo(sd * hw * 0.96, hl * 0.12);
+        ctx.lineTo(sd * hw * 0.56, -hl * 0.12);
+        ctx.closePath(); outline(ART.ice, 1.8);
+        ctx.beginPath();
+        ctx.moveTo(sd * hw * 0.90, -hl * 0.32);
+        ctx.lineTo(sd * hw * 1.05, -hl * 0.16);
+        ctx.lineTo(sd * hw * 0.90, 0);
+        ctx.closePath(); ctx.fillStyle = ART.iceLight; ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.42, -hl * 0.78);
+      ctx.lineTo(0, -hl * 1.10);
+      ctx.lineTo(hw * 0.42, -hl * 0.78);
+      ctx.lineTo(0, -hl * 0.86);
+      ctx.closePath(); outline(ART.ice, 1.6);
+      for (let i = 0; i < 4; i++) {
+        const a = t * 0.5 + i * Math.PI / 2;
+        const cx = Math.cos(a) * hl * 0.72, cy = Math.sin(a) * hl * 0.62;
+        ctx.save();
+        ctx.translate(cx, cy); ctx.rotate(a);
+        ctx.beginPath();
+        ctx.moveTo(0, -6); ctx.lineTo(3, 0); ctx.lineTo(0, 6); ctx.lineTo(-3, 0);
+        ctx.closePath(); outline(ART.iceLight, 1.4);
+        ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, 4); ink(0.9, ART.ice);
+        ctx.restore();
+      }
+    }
+
+    // 8. 深渊触须：两舷盘卷触手 + 吸盘 + 船首深渊眼纹
+    if (p.tentacle && p.tentacle.evolved) {
+      const wa = WEAPON_ART.tentacle;
+      for (const sd of [-1, 1]) {
+        const curl = () => {
+          ctx.beginPath();
+          ctx.moveTo(sd * hw * 0.86, hl * 0.04);
+          ctx.bezierCurveTo(sd * hw * 1.66, hl * 0.20, sd * hw * 1.20, hl * 0.56, sd * hw * 1.70, hl * 0.70);
+        };
+        curl(); ink(7.4);
+        curl(); ink(4.4, ART.coralLight);
+        curl(); ink(1.4, wa.light);
+        for (const [px, py] of [[sd * hw * 1.34, hl * 0.22], [sd * hw * 1.36, hl * 0.44], [sd * hw * 1.56, hl * 0.60]]) {
+          ring(px, py, 2.0, wa.light, 1.0);
+        }
+      }
+      ctx.beginPath(); ctx.ellipse(0, -hl * 0.62, 6.4, 4.2, 0, 0, Math.PI * 2);
+      outline(wa.dark, 1.6);
+      ctx.beginPath(); ctx.arc(0, -hl * 0.62, 1.8, 0, Math.PI * 2);
+      ctx.fillStyle = ART.amber; ctx.fill();
+    }
+
+    // 9. 深渊雷区：船尾双联链雷架 + 船首猎雷标记（分支用青蓝）
+    if (p.mine && p.mine.evolved) {
+      const hunt = p.mine.variant === 'branch';
+      const col = hunt ? '#8fe8ff' : ART.amber;
+      const my = hl * 0.80;
+      ctx.beginPath(); ctx.moveTo(-hw * 0.76, my); ctx.lineTo(hw * 0.76, my); ink(2.2);
+      ctx.beginPath(); ctx.moveTo(-hw * 0.76, my); ctx.lineTo(hw * 0.76, my); ink(1.0, col);
+      for (const sd of [-1, 1]) {
+        const mx = sd * hw * 0.56, mry = hl * 0.98;
+        shipHalo(ctx, mx, mry, 13, 13, col, 0.28);
+        ctx.beginPath(); ctx.arc(mx, mry, 6.2, 0, Math.PI * 2);
+        outline(WEAPON_ART.mine.main, 1.8);
+        for (let i = 0; i < 8; i++) {
+          const a = i * Math.PI / 4;
+          ctx.beginPath();
+          ctx.moveTo(mx + Math.cos(a) * 5.2, mry + Math.sin(a) * 5.2);
+          ctx.lineTo(mx + Math.cos(a) * 8.8, mry + Math.sin(a) * 8.8);
+          ink(2.0);
+        }
+        ctx.beginPath(); ctx.arc(mx, mry, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.fill();
+      }
+      if (hunt) {
+        for (let i = 0; i < 2; i++) {
+          ctx.beginPath();
+          ctx.arc(0, -hl * 0.78, hw * (0.42 + i * 0.28), -Math.PI * 0.78, -Math.PI * 0.22);
+          ink(1.8, '#8fe8ff');
+        }
+      }
+    }
+
+    // 10. 焚天灯塔：船首双灯头灯塔（塔身条纹 + 顶冠）
+    if (p.beacon && p.beacon.evolved) {
+      const wa = WEAPON_ART.beacon;
+      const by = -hl * 0.72;
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.34, by);
+      ctx.lineTo(-hw * 0.24, -hl * 1.26);
+      ctx.lineTo(hw * 0.24, -hl * 1.26);
+      ctx.lineTo(hw * 0.34, by);
+      ctx.closePath(); outline(ART.woodDark, 2.0);
+      for (const yy of [-hl * 0.92, -hl * 1.10]) {
+        ctx.beginPath();
+        ctx.moveTo(-hw * 0.32 + (yy + hl * 0.72) * -0.06, yy);
+        ctx.lineTo(hw * 0.32 - (yy + hl * 0.72) * -0.06, yy);
+        ink(1.4, ART.paperDim);
+      }
+      ctx.beginPath(); ctx.rect(-hw * 0.44, -hl * 1.34, hw * 0.88, 5.2);
+      outline(ART.paperDim, 1.4);
+      for (const sd of [-1, 1]) {
+        const lx = sd * hw * 0.22, ly = -hl * 1.44;
+        shipHalo(ctx, lx, ly, 9, 9, wa.glow, 0.36);
+        ring(lx, ly, 4.0, wa.light, 1.6);
+      }
+      ctx.beginPath();
+      ctx.moveTo(0, -hl * 1.72);
+      ctx.lineTo(-hw * 0.20, -hl * 1.36);
+      ctx.lineTo(hw * 0.20, -hl * 1.36);
+      ctx.closePath(); outline(ART.slate, 1.6);
+    }
+
+    // 11. 鲸骨巨弩：船首巨弩臂 + 三矢待发（分支：单发巨型猎首重矢）
+    if (p.ballista && p.ballista.evolved) {
+      const hunt = p.ballista.variant === 'branch';
+      const wa = WEAPON_ART.ballista;
+      const by = -hl * 0.72;
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(0, by + 2);
+        ctx.quadraticCurveTo(sd * hw * 0.92, by - 8, sd * hw * 1.55, by + 3);
+        ink(6.2);
+        ctx.beginPath();
+        ctx.moveTo(0, by + 2);
+        ctx.quadraticCurveTo(sd * hw * 0.92, by - 8, sd * hw * 1.55, by + 3);
+        ink(3.4, ART.paperLight);
+        ring(sd * hw * 1.55, by + 3, 3.2, ART.paperDim, 1.4);
+      }
+      ctx.beginPath(); ctx.moveTo(0, by + 2); ctx.lineTo(0, -hl * 0.16); ink(4.0);
+      ctx.beginPath(); ctx.moveTo(0, by + 2); ctx.lineTo(0, -hl * 0.16); ink(2.0, ART.woodLight);
+      ctx.beginPath();
+      ctx.moveTo(-hw * 1.55, by + 3); ctx.lineTo(0, by - 2); ctx.lineTo(hw * 1.55, by + 3);
+      ink(1.2, ART.paper);
+      if (hunt) {
+        ctx.beginPath(); ctx.moveTo(0, by - 6); ctx.lineTo(0, -hl * 1.50); ink(3.6);
+        ctx.beginPath(); ctx.moveTo(0, by - 6); ctx.lineTo(0, -hl * 1.46); ink(1.8, '#ffe0b0');
+        ctx.beginPath();
+        ctx.moveTo(0, -hl * 1.60); ctx.lineTo(-6, -hl * 1.38); ctx.lineTo(0, -hl * 1.44);
+        ctx.lineTo(6, -hl * 1.38); ctx.closePath(); outline('#ffe0b0', 1.8);
+      } else {
+        for (const sd of [-1, 0, 1]) {
+          const ox = sd * hw * 0.32;
+          ctx.beginPath(); ctx.moveTo(ox, by - 4); ctx.lineTo(ox * 1.25, -hl * 1.22); ink(2.4);
+          ctx.beginPath(); ctx.moveTo(ox, by - 4); ctx.lineTo(ox * 1.25, -hl * 1.22); ink(1.0, wa.light);
+          ctx.beginPath();
+          ctx.moveTo(ox * 1.25, -hl * 1.34);
+          ctx.lineTo(ox * 1.25 - 3, -hl * 1.18);
+          ctx.lineTo(ox * 1.25 + 3, -hl * 1.18);
+          ctx.closePath(); outline(wa.light, 1.0);
+        }
+      }
+    }
+
+    // 12. 深渊鲸歌：船首双鲸骨号角 + 常驻声波弧（分支：内吸紫调）
+    if (p.whalesong && p.whalesong.evolved) {
+      const branch = p.whalesong.variant === 'branch';
+      const wa = WEAPON_ART.whalesong;
+      const col = branch ? '#c8a8ff' : '#ffd98e';
+      for (const sd of [-1, 1]) {
+        const horn = () => {
+          ctx.beginPath();
+          ctx.moveTo(sd * hw * 0.35, -hl * 0.60);
+          ctx.bezierCurveTo(sd * hw * 0.75, -hl * 1.05, sd * hw * 1.40, -hl * 1.10, sd * hw * 1.55, -hl * 0.72);
+        };
+        horn(); ink(6.0);
+        horn(); ink(3.4, wa.light);
+        ctx.beginPath(); ctx.ellipse(sd * hw * 1.55, -hl * 0.72, 4.2, 2.6, sd * 0.5, 0, Math.PI * 2);
+        outline(wa.main, 1.4);
+      }
+      ctx.save();
+      ctx.globalAlpha = 0.28 + 0.20 * pulse;
+      for (let i = 0; i < 2; i++) {
+        ctx.beginPath();
+        ctx.arc(0, -hl * 0.40, hl * 0.58 + i * 8 + pulse * 2, -Math.PI * 0.80, -Math.PI * 0.20);
+        ink(1.6, col);
+      }
+      ctx.restore();
+    }
+
+    // 13. 深渊拖网：船尾双绞盘 + 金线网架 + 常驻网兜（停船也张着）
+    if (p.trawl && p.trawl.evolved) {
+      const col = ART.paper;
+      for (const sd of [-1, 1]) {
+        const dx = sd * hw * 0.36, dy = hl * 0.56;
+        ring(dx, dy, 5.4, ART.woodLight, 1.8);
+        ring(dx, dy, 2.2, ART.paper, 1.0);
+        ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(sd * hw * 1.06, hl * 0.96);
+        ink(3.2);
+        ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(sd * hw * 1.06, hl * 0.96);
+        ink(1.6, ART.woodLight);
+      }
+      const y0 = hl * 0.68, y1 = hl * 1.14;
+      ctx.save();
+      ctx.globalAlpha = 0.78;
+      for (const sd of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(sd * hw * 0.46, y0); ctx.lineTo(sd * hw * 1.06, y1);
+        ink(1.8);
+        ctx.beginPath(); ctx.moveTo(sd * hw * 0.46, y0); ctx.lineTo(sd * hw * 1.06, y1);
+        ink(0.8, col);
+      }
+      for (let i = 1; i <= 3; i++) {
+        const k = i / 3;
+        const halfw = hw * (0.46 + 0.68 * k), yy = y0 + (y1 - y0) * k;
+        ctx.beginPath(); ctx.moveTo(-halfw, yy); ctx.lineTo(halfw, yy); ink(1.0, col);
+      }
+      for (const k of [-0.5, 0, 0.5]) {
+        ctx.beginPath();
+        ctx.moveTo(hw * 0.46 * k, y0);
+        ctx.lineTo(hw * 1.06 * k, y1);
+        ink(0.8, col);
+      }
+      for (const sd of [-1, 1]) ring(sd * hw * 1.06, y1, 2.6, ART.amberLight, 1.0);
+      ctx.restore();
+    }
+
+    // 14. 连环震爆：船首两舷双联深弹抛射架（四枚弹筒 + 引信）
+    if (p.depthcharge && p.depthcharge.evolved) {
+      const col = '#ffd98e';
+      for (const sd of [-1, 1]) {
+        const x = sd * hw * 0.62, y0 = -hl * 0.82, y1 = -hl * 0.48;
+        ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x + sd * 4, y1);
+        ink(4.8);
+        ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x + sd * 4, y1);
+        ink(2.4, ART.slate);
+        for (let i = 0; i < 2; i++) {
+          const cx = x + sd * (i * 4 + 2), cy = y0 + (y1 - y0) * (0.2 + i * 0.46);
+          ctx.save();
+          ctx.translate(cx, cy); ctx.rotate(sd * 0.30);
+          ctx.beginPath(); ctx.ellipse(0, 0, 4.0, 6.0, 0, 0, Math.PI * 2);
+          outline(WEAPON_ART.mine.main, 1.6);
+          ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(4, 0); ink(1.6, col);
+          ctx.beginPath(); ctx.arc(0, 6, 1.4, 0, Math.PI * 2);
+          ctx.fillStyle = col; ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.62, -hl * 0.60);
+      ctx.quadraticCurveTo(0, -hl * 0.50, hw * 0.62, -hl * 0.60);
+      ink(1.4);
+    }
+
+    // 15. 燃海鲸油：两舷铜箍油罐 + 双管喷口
+    if (p.whaleoil && p.whaleoil.evolved) {
+      for (const sd of [-1, 1]) {
+        const tx = sd * hw * 0.78, ty = hl * 0.08;
+        ctx.beginPath(); ctx.ellipse(tx, ty, 4.8, 7.2, 0, 0, Math.PI * 2);
+        outline(ART.woodDark, 1.8);
+        ctx.beginPath(); ctx.ellipse(tx, ty + 1, 2.7, 4.0, 0, 0, Math.PI * 2);
+        outline(ART.amber, 1.0);
+        ctx.beginPath(); ctx.moveTo(tx - 4.7, ty - 2); ctx.lineTo(tx + 4.7, ty - 2); ink(1.2, ART.paperLight);
+        ctx.beginPath(); ctx.moveTo(tx - 4.7, ty + 2); ctx.lineTo(tx + 4.7, ty + 2); ink(1.2, ART.paperLight);
+        ctx.beginPath();
+        ctx.moveTo(tx, ty - 7);
+        ctx.quadraticCurveTo(tx, -hl * 0.55, sd * hw * 0.28, -hl * 0.84);
+        ink(3.0);
+        ctx.beginPath();
+        ctx.moveTo(tx, ty - 7);
+        ctx.quadraticCurveTo(tx, -hl * 0.55, sd * hw * 0.28, -hl * 0.84);
+        ink(1.4, ART.amber);
+        ring(sd * hw * 0.28, -hl * 0.87, 3.0, ART.amberLight, 1.2);
+      }
+    }
+
+    ctx.restore();
   }
 
   // 横帆（俯视：横桁横在船宽方向，帆腹向船尾鼓起 + 拼缝 + 受光弧带）

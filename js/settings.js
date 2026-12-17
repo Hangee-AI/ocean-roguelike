@@ -91,6 +91,8 @@ export class Settings {
   get quality() { return this.data.quality || 'auto'; }
   get reduceShake() { return !!this.data.reduceShake; }
   get reduceFx() { return !!this.data.reduceFx; }
+  // P19-04：「减少动效」沿用视觉显示里的「降低特效」（也兼容显式 reduceMotion 字段）
+  get reduceMotion() { return !!(this.data.reduceFx || this.data.reduceMotion || this.data.reduceShake); }
   get controlScheme() { return this.data.controlScheme === 'legacy' ? 'legacy' : 'streamlined'; }
   get legacyControls() { return this.controlScheme === 'legacy'; }
 

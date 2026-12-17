@@ -1323,6 +1323,9 @@ export class Game {
     this._runTips = this.onboarding.tips;
     this._levelMarks = [];      // 升级时间点：结算预估“还差几秒进化”
     this._firstEvoAt = null;    // 第一次进化时刻
+    this._pendingEvoFx = [];    // P19-04：等升级面板关闭后再播的进化演出
+    this._evoQueuedAt = 0;
+    this._evoPerf = null;       // 最近一次进化演出计时（探针/报告可读）
     this._dailyNoted = false;   // 本局是否已计入每日目标（复活不重复计）
     this.director = new Director();
     this.levelup = new LevelUp(this.viewW, this.viewH, this.images);
@@ -2823,6 +2826,8 @@ export class Game {
       ? p
       : this.players.find((q) => q.pendingLevels > 0 && !q.wreck);
     if (next) this._openChoices(next);
+    // 面板已关且没有下一张面板时才播进化演出（保证演出不被面板遮挡、计时不被暂停冻结）
+    if (!(this.levelup && this.levelup.active)) this._flushEvoFx();
     return true;
   }
 
@@ -3008,30 +3013,79 @@ export class Game {
     const isBranch = variant === 'branch' && !!branchName[kind];
     const evoName = isBranch ? branchName[kind] : (baseName[instKey] || '形态质变');
     this.telemetry.event('run_evolve', { kind, variant: isBranch ? 'branch' : 'base', level: player.level });
-    // 形态质变：最重一档短震动（设置可关）
-    if (this.settings.vibrate) this.platform.vibrate('heavy');
+    // 玩法状态立即生效（选卡后同一面板的第二张卡/后续面板要读到最新形态）
     inst.evolved = true;
     inst.variant = isBranch ? 'branch' : 'base';
     if (kind === 'broadside' && typeof inst.evolve === 'function') inst.evolve();
-    // 整局高光：更长的慢动作 + 双圈水墙 + 更明显的镜头形变
-    const efx = FEEL.evolveFx;
-    this.slowmo = Math.max(evo.slowmo || 0, efx.slowmo);
-    this.camera.addShake(efx.shake);
-    this.events.push({
-      type: 'evolve', x: player.ship.x, y: player.ship.y, playerId: player.id, kind,
-      evoVariant: isBranch ? 'branch' : 'base', evoName,
+    // P19-04：演出先排队，等升级面板关闭后再播，避免被面板压住或计时冻结；
+    // 确认关闭面板后同一帧触发，总节奏（面板淡出 0.12s + 演出 ≤1.35s）≤1.8s。
+    (this._pendingEvoFx || (this._pendingEvoFx = [])).push({
+      player, kind, variant: isBranch ? 'branch' : 'base', evoName,
     });
-    // 形态质变：水面被顶起、泡沫墙推开、水柱成弧线——用形体表达力量，不再用色光
-    this.vfx.shock(player.ship.x, player.ship.y, 190, null, 0.7);
-    this.vfx.shock(player.ship.x, player.ship.y, 280, null, 0.95);
-    this.vfx.evolveBurst(player.ship.x, player.ship.y, isBranch ? '#ffe0b0' : '#e8f6f4');
-    // P18-C1：按武器档再叠一圈本系形体爆发（15 条进化各自可辨，不是只弹一行字）
-    if (this.vfx.evolveSignature) {
-      this.vfx.evolveSignature(kind, player.ship.x, player.ship.y, isBranch ? 'branch' : 'base');
+    this._evoQueuedAt = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    if (!(this.levelup && this.levelup.active)) this._flushEvoFx();
+  }
+
+  // 减少动效：沿用设置里的「降低特效/降低震动」（或显式 reduceMotion）
+  _evoMotionReduced() {
+    const s = this.settings;
+    if (!s) return false;
+    if (typeof s.reduceMotion === 'boolean') return s.reduceMotion;
+    return !!(s.reduceFx || s.reduceShake);
+  }
+
+  // 播放排队的进化演出（形态质变瞬间）：正常档慢动作+震屏+水墙；减少动效只留短横幅与持久形变
+  _flushEvoFx() {
+    const q = this._pendingEvoFx;
+    if (!q || !q.length) return;
+    this._pendingEvoFx = [];
+    const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const reduced = this._evoMotionReduced();
+    const efx = FEEL.evolveFx || {};
+    const evo = CONFIG.evolution || {};
+    const primary = q[q.length - 1];
+    const p = primary.player;
+    if (!reduced && this.settings.vibrate) this.platform.vibrate('heavy');
+    for (const it of q) {
+      this.events.push({
+        type: 'evolve', x: it.player.ship.x, y: it.player.ship.y, playerId: it.player.id,
+        kind: it.kind, evoVariant: it.variant, evoName: it.evoName,
+      });
     }
-    // 镜头推拉：先短促推近再自然回落，配合慢动作读成"形态变了"
-    this.camera.punch(efx.punch);
-    this.camera.addKick(Math.cos(player.ship.angle || 0), Math.sin(player.ship.angle || 0), 2.6);
+    if (reduced) {
+      // 减少动效：不慢动作、不震屏、不推镜头、不撒水墙/粒子；只留短横幅与持久形变
+      this.slowmo = 0;
+    } else {
+      this.slowmo = Math.max(evo.slowmo || 0, efx.slowmo || 0);
+      if (this.camera) {
+        if (this.camera.addShake) this.camera.addShake(efx.shake || 12);
+        if (this.camera.punch) this.camera.punch(efx.punch || 0.05);
+        if (this.camera.addKick) {
+          this.camera.addKick(Math.cos(p.ship.angle || 0), Math.sin(p.ship.angle || 0), 2.6);
+        }
+      }
+      for (const it of q) {
+        if (!this.vfx) continue;
+        const sx = it.player.ship.x, sy = it.player.ship.y;
+        if (this.vfx.shock) {
+          this.vfx.shock(sx, sy, 190, null, 0.7);
+          this.vfx.shock(sx, sy, 280, null, 0.95);
+        }
+        if (this.vfx.evolveBurst) {
+          this.vfx.evolveBurst(sx, sy, it.variant === 'branch' ? '#ffe0b0' : '#e8f6f4');
+        }
+        // P18-C1：按武器档再叠一圈本系形体爆发（15 条进化各自可辨）
+        if (this.vfx.evolveSignature) this.vfx.evolveSignature(it.kind, sx, sy, it.variant);
+      }
+    }
+    this._evoPerf = {
+      queuedAt: this._evoQueuedAt || now,
+      playedAt: now,
+      delayMs: Math.max(0, now - (this._evoQueuedAt || now)),
+      reduced,
+      kinds: q.map((x) => x.kind),
+      dur: reduced ? (efx.durReduced || 0.42) : ((this._fxTier === 0 || (this.hud && this.hud.effectsLevel === 'low')) ? (efx.durLowFx || 1.1) : (efx.dur || 1.35)),
+    };
   }
 
   // 新流派被动加成（群游/潮汐/龙骨）：升级时同步到对应武器实例
@@ -5799,6 +5853,7 @@ export class Game {
   update(dt) {
     // 世界层还没烘焙完：只更新菜单，避免访问 this.sea/this.camera
     if (!this._worldReady) { if (this.menu) this.menu.update(dt); return; }
+    const rawDt = dt; // 慢动作会缩小 dt；演出计时/HUD 需要真实时间
     if (this._hitstopLock > 0) this._hitstopLock = Math.max(0, this._hitstopLock - dt);
     // 键盘/手柄：放在顿帧早退之前读取，命中顿帧期间按下的冲刺/大招不丢边沿；
     // 非局内/升级面板期间强制清空，避免暂停或切后台后残留按键。
@@ -5813,6 +5868,11 @@ export class Game {
       this.seaLife.update(dt * 0.3, this.ship);
       this.sound.update(dt, { storm: 0.18, scene: 'levelup' });
       return;
+    }
+    // 面板被外部硬关时，把排队的进化演出补播出来
+    if (this.scene === 'game' && this._pendingEvoFx && this._pendingEvoFx.length
+      && !(this.levelup && this.levelup.active)) {
+      this._flushEvoFx();
     }
     // 命中顿帧：中/重档命中后冻结世界一瞬。联机不冻结，避免本地时钟与权威快照错位。
     if (this.scene === 'game' && this.hitstop > 0 && !this.online) {
@@ -6361,7 +6421,7 @@ export class Game {
     this._updateLastStand();
     for (const e of this.events) this.hud.onEvent(e);
     this.events.length = 0;
-    this.hud.update(dt);
+    this.hud.update(dt, rawDt);
     this._profMark('hud');
 
     // 联机局：权威会话一结束就进结算，不等本地 3 分钟计时
@@ -7352,10 +7412,7 @@ export class Game {
         w: this.viewW, h: this.viewH, avoid,
       });
     }
-    // BOSS 横扫预警/破水白沫压在鱼群之上、船之下，读得清又不挡操作
-    if (this.boss) this.boss.renderOver(ctx, cam);
     for (const p of this.players) {
-      if (!this.online) p.cannon.render(ctx, cam);
       if (p.actions) p.actions.renderWorld(ctx, cam, this.sea.time);
     }
     this.mode.renderWorld(ctx, this);
@@ -7489,6 +7546,24 @@ export class Game {
       if (cloaked) { ctx.save(); ctx.globalAlpha = 0.42; }
       p.ship.render(ctx, cam, this.sea.time, this.images, p);
       if (cloaked) ctx.restore();
+    }
+
+    // P19-04 进化演出：画在船体之上、BOSS 预警/弹幕与屏幕 HUD 之下：
+    //   先让玩家看见标题与形变，再让预警圈/弹幕/击杀数/撤离倒计时压在最上层，互不遮挡。
+    if (this.hud && this.hud.evo) {
+      ctx.save();
+      const z = zoom || 1;
+      if (z !== 1) ctx.scale(1 / z, 1 / z);
+      const p0 = this.players && this.players[0];
+      const ex = p0 ? this.hudExtra(p0) : null;
+      this.hud.renderEvolveBanner(ctx, this.viewW, this.viewH,
+        ex ? { evacuating: ex.evacuating, finished: ex.finished } : null);
+      ctx.restore();
+    }
+    // BOSS 预警/弹幕压在船体与进化演出之上，读得清、不被任何表演遮住
+    if (this.boss) this.boss.renderOver(ctx, cam);
+    for (const p of this.players) {
+      if (!this.online) p.cannon.render(ctx, cam);
     }
 
     ctx.restore();

@@ -1,0 +1,955 @@
+{
+  "kinds": {
+    "broadside": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 1392.5,
+          "playedAt": 1392.7999999998137,
+          "delayMs": 0.2999999998137355,
+          "reduced": false,
+          "kinds": [
+            "broadside"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "舷炮展开 · 铜甲炮廊",
+          "reduced": false,
+          "name": "连环炮阵"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 64,
+        "t": 1.0666666666666667
+      },
+      "roiDiff": {
+        "meanAbsDiff": 2.267,
+        "changedFrac": 0.0423
+      }
+    },
+    "lightning": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 3478.2000000001863,
+          "playedAt": 3478.2000000001863,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "lightning"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "桅顶双叉 · 常驻电弧",
+          "reduced": false,
+          "name": "风暴之心"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 63,
+        "t": 1.05
+      },
+      "roiDiff": {
+        "meanAbsDiff": 2.716,
+        "changedFrac": 0.036
+      }
+    },
+    "lantern": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 5469.4000000003725,
+          "playedAt": 5469.4000000003725,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "lantern"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "船尾巨灯 · 眼瞳灯域",
+          "reduced": false,
+          "name": "深渊诱灯"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 62,
+        "t": 1.0333333333333334
+      },
+      "roiDiff": {
+        "meanAbsDiff": 10.269,
+        "changedFrac": 0.1147
+      }
+    },
+    "dolphin": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 7493.600000000559,
+          "playedAt": 7493.700000000186,
+          "delayMs": 0.09999999962747097,
+          "reduced": false,
+          "kinds": [
+            "dolphin"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "双豚领航 · 鲸群成形",
+          "reduced": false,
+          "name": "鲸群"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 64,
+        "t": 1.0666666666666667
+      },
+      "roiDiff": {
+        "meanAbsDiff": 2.335,
+        "changedFrac": 0.0212
+      }
+    },
+    "whirlpool": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 9481.200000000186,
+          "playedAt": 9481.200000000186,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "whirlpool"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "旋螺绕船 · 四臂深涡",
+          "reduced": false,
+          "name": "深渊潮汐"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 62,
+        "t": 1.0333333333333334
+      },
+      "roiDiff": {
+        "meanAbsDiff": 1.649,
+        "changedFrac": 0.0272
+      }
+    },
+    "charge": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 11448.5,
+          "playedAt": 11448.5,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "charge"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "铁甲船首 · 双刺破城",
+          "reduced": false,
+          "name": "破城冲角"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 62,
+        "t": 1.0333333333333334
+      },
+      "roiDiff": {
+        "meanAbsDiff": 2.579,
+        "changedFrac": 0.0407
+      }
+    },
+    "frost": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 13438.5,
+          "playedAt": 13438.5,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "frost"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "霜甲覆舷 · 八棱寒潮",
+          "reduced": false,
+          "name": "深渊寒潮"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 63,
+        "t": 1.05
+      },
+      "roiDiff": {
+        "meanAbsDiff": 2.938,
+        "changedFrac": 0.0341
+      }
+    },
+    "tentacle": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 15433.400000000373,
+          "playedAt": 15433.400000000373,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "tentacle"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "两舷盘触 · 深渊眼纹",
+          "reduced": false,
+          "name": "深渊触须"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 62,
+        "t": 1.0333333333333334
+      },
+      "roiDiff": {
+        "meanAbsDiff": 16.839,
+        "changedFrac": 0.2218
+      }
+    },
+    "mine": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 17438.299999999814,
+          "playedAt": 17438.299999999814,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "mine"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "双联链雷 · 八刺雷体",
+          "reduced": false,
+          "name": "深渊雷区"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 62,
+        "t": 1.0333333333333334
+      },
+      "roiDiff": {
+        "meanAbsDiff": 16.813,
+        "changedFrac": 0.2562
+      }
+    },
+    "beacon": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 19480.5,
+          "playedAt": 19480.5,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "beacon"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "船首双塔 · 双灯同照",
+          "reduced": false,
+          "name": "焚天灯塔"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 64,
+        "t": 1.0666666666666667
+      },
+      "roiDiff": {
+        "meanAbsDiff": 4.171,
+        "changedFrac": 0.0615
+      }
+    },
+    "ballista": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 21438.799999999814,
+          "playedAt": 21438.799999999814,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "ballista"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "巨弩张臂 · 三矢待发",
+          "reduced": false,
+          "name": "鲸骨巨弩"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 62,
+        "t": 1.0333333333333334
+      },
+      "roiDiff": {
+        "meanAbsDiff": 2.901,
+        "changedFrac": 0.0265
+      }
+    },
+    "whalesong": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 23428.700000000186,
+          "playedAt": 23428.700000000186,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "whalesong"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "双角鲸歌 · 常驻声环",
+          "reduced": false,
+          "name": "深渊鲸歌"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 62,
+        "t": 1.0333333333333334
+      },
+      "roiDiff": {
+        "meanAbsDiff": 3.826,
+        "changedFrac": 0.052
+      }
+    },
+    "trawl": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 25397.200000000186,
+          "playedAt": 25397.200000000186,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "trawl"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "双绞金网 · 停船不瘪",
+          "reduced": false,
+          "name": "深渊拖网"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 62,
+        "t": 1.0333333333333334
+      },
+      "roiDiff": {
+        "meanAbsDiff": 3.733,
+        "changedFrac": 0.0412
+      }
+    },
+    "depthcharge": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 27387.700000000186,
+          "playedAt": 27387.700000000186,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "depthcharge"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "四筒抛架 · 连环震爆",
+          "reduced": false,
+          "name": "连环震爆"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 63,
+        "t": 1.05
+      },
+      "roiDiff": {
+        "meanAbsDiff": 1.601,
+        "changedFrac": 0.0208
+      }
+    },
+    "whaleoil": {
+      "evolve": {
+        "before": 0,
+        "after": 1,
+        "evo": true,
+        "perf": {
+          "queuedAt": 29336.299999999814,
+          "playedAt": 29336.299999999814,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "whaleoil"
+          ],
+          "dur": 1.35
+        },
+        "dur": 1.35
+      },
+      "during": {
+        "evo": {
+          "t": 0.31666666666666665,
+          "dur": 1.35,
+          "morph": "双罐双管 · 双扇燃海",
+          "reduced": false,
+          "name": "燃海鲸油"
+        },
+        "slowmo": 0.1833333333333334
+      },
+      "after": {
+        "frames": 62,
+        "t": 1.0333333333333334
+      },
+      "roiDiff": {
+        "meanAbsDiff": 2.573,
+        "changedFrac": 0.0368
+      }
+    }
+  },
+  "timing": {
+    "normal_single_pick": {
+      "panel": {
+        "idx": 0,
+        "picks": 1,
+        "choices": [
+          {
+            "id": "evolveLightning",
+            "evolve": true,
+            "title": "进化 · 风暴之心"
+          },
+          {
+            "id": "mine",
+            "evolve": false,
+            "title": "获得 水雷"
+          },
+          {
+            "id": "school",
+            "evolve": false,
+            "title": "群游本能"
+          }
+        ]
+      },
+      "afterFirstClick": {
+        "levelupActive": false,
+        "picksLeft": 0,
+        "evo": null,
+        "pending": 0,
+        "evolved": true,
+        "slowmo": 0.5,
+        "evoPerf": {
+          "queuedAt": 37450.60000000056,
+          "playedAt": 37450.700000000186,
+          "delayMs": 0.09999999962747097,
+          "reduced": false,
+          "kinds": [
+            "lightning"
+          ],
+          "dur": 1.35
+        }
+      },
+      "afterSecondClick": null,
+      "result": {
+        "frames": 81,
+        "simTime": 1.35,
+        "startFrame": 1,
+        "started": true,
+        "perf": {
+          "queuedAt": 37450.60000000056,
+          "playedAt": 37450.700000000186,
+          "delayMs": 0.09999999962747097,
+          "reduced": false,
+          "kinds": [
+            "lightning"
+          ],
+          "dur": 1.35
+        },
+        "evo": null
+      }
+    },
+    "normal_two_pick": {
+      "panel": {
+        "idx": 0,
+        "picks": 2,
+        "choices": [
+          {
+            "id": "evolveLightning",
+            "evolve": true,
+            "title": "进化 · 风暴之心"
+          },
+          {
+            "id": "broadside",
+            "evolve": false,
+            "title": "舷侧火炮"
+          },
+          {
+            "id": "ram",
+            "evolve": false,
+            "title": "撞角"
+          }
+        ]
+      },
+      "afterFirstClick": {
+        "levelupActive": true,
+        "picksLeft": 1,
+        "evo": null,
+        "pending": 1,
+        "evolved": true,
+        "slowmo": 0,
+        "evoPerf": null
+      },
+      "afterSecondClick": {
+        "levelupActive": false,
+        "picksLeft": 0,
+        "evo": null,
+        "pending": 0,
+        "evolved": true,
+        "slowmo": 0.5,
+        "evoPerf": {
+          "queuedAt": 38353.60000000056,
+          "playedAt": 38361.60000000056,
+          "delayMs": 8,
+          "reduced": false,
+          "kinds": [
+            "lightning"
+          ],
+          "dur": 1.35
+        }
+      },
+      "result": {
+        "frames": 83,
+        "simTime": 1.3833333333333333,
+        "startFrame": 1,
+        "started": true,
+        "perf": {
+          "queuedAt": 38353.60000000056,
+          "playedAt": 38361.60000000056,
+          "delayMs": 8,
+          "reduced": false,
+          "kinds": [
+            "lightning"
+          ],
+          "dur": 1.35
+        },
+        "evo": null
+      }
+    },
+    "reduce_motion": {
+      "panel": {
+        "idx": 0,
+        "picks": 1,
+        "choices": [
+          {
+            "id": "evolveCharge",
+            "evolve": true,
+            "title": "进化 · 破城冲角"
+          },
+          {
+            "id": "dolphin",
+            "evolve": false,
+            "title": "获得 海豚伙伴"
+          },
+          {
+            "id": "undertow",
+            "evolve": false,
+            "title": "暗流锚"
+          }
+        ]
+      },
+      "afterFirstClick": {
+        "levelupActive": false,
+        "picksLeft": 0,
+        "evo": null,
+        "pending": 0,
+        "evolved": true,
+        "slowmo": 0,
+        "evoPerf": {
+          "queuedAt": 38827.799999999814,
+          "playedAt": 38827.90000000037,
+          "delayMs": 0.10000000055879354,
+          "reduced": true,
+          "kinds": [
+            "charge"
+          ],
+          "dur": 0.42
+        }
+      },
+      "afterSecondClick": null,
+      "result": {
+        "frames": 26,
+        "simTime": 0.43333333333333335,
+        "startFrame": 1,
+        "started": true,
+        "perf": {
+          "queuedAt": 38827.799999999814,
+          "playedAt": 38827.90000000037,
+          "delayMs": 0.10000000055879354,
+          "reduced": true,
+          "kinds": [
+            "charge"
+          ],
+          "dur": 0.42
+        },
+        "evo": null
+      }
+    },
+    "low_fx_tier": {
+      "panel": {
+        "idx": 0,
+        "picks": 1,
+        "choices": [
+          {
+            "id": "evolveCharge",
+            "evolve": true,
+            "title": "进化 · 破城冲角"
+          },
+          {
+            "id": "whaleoil",
+            "evolve": false,
+            "title": "获得 鲸油喷筒"
+          },
+          {
+            "id": "sail",
+            "evolve": false,
+            "title": "风帆"
+          }
+        ]
+      },
+      "afterFirstClick": {
+        "levelupActive": false,
+        "picksLeft": 0,
+        "evo": null,
+        "pending": 0,
+        "evolved": true,
+        "slowmo": 0.5,
+        "evoPerf": {
+          "queuedAt": 39339.40000000037,
+          "playedAt": 39339.40000000037,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "charge"
+          ],
+          "dur": 1.1
+        }
+      },
+      "afterSecondClick": null,
+      "result": {
+        "frames": 67,
+        "simTime": 1.1166666666666667,
+        "startFrame": 1,
+        "started": true,
+        "perf": {
+          "queuedAt": 39339.40000000037,
+          "playedAt": 39339.40000000037,
+          "delayMs": 0,
+          "reduced": false,
+          "kinds": [
+            "charge"
+          ],
+          "dur": 1.1
+        },
+        "evo": null
+      }
+    }
+  },
+  "lowfx": {
+    "evolve": {
+      "before": 0,
+      "after": 1,
+      "evo": true,
+      "perf": {
+        "queuedAt": 40007.700000000186,
+        "playedAt": 40007.700000000186,
+        "delayMs": 0,
+        "reduced": false,
+        "kinds": [
+          "charge"
+        ],
+        "dur": 1.1
+      },
+      "dur": 1.1
+    },
+    "during": {
+      "evo": {
+        "t": 0.31666666666666665,
+        "dur": 1.1,
+        "morph": "铁甲船首 · 双刺破城",
+        "reduced": false,
+        "name": "破城冲角"
+      },
+      "slowmo": 0.1833333333333334
+    },
+    "after": {
+      "frames": 47,
+      "t": 0.7833333333333333
+    },
+    "roiDiff": {
+      "meanAbsDiff": 7.763,
+      "changedFrac": 0.1611
+    }
+  },
+  "reduced": {
+    "evolve": {
+      "before": 0,
+      "after": 1,
+      "evo": true,
+      "perf": {
+        "queuedAt": 41380.299999999814,
+        "playedAt": 41380.299999999814,
+        "delayMs": 0,
+        "reduced": true,
+        "kinds": [
+          "charge"
+        ],
+        "dur": 0.42
+      },
+      "dur": 0.42
+    },
+    "during": {
+      "evo": {
+        "t": 0.31666666666666665,
+        "dur": 0.42,
+        "morph": "铁甲船首 · 双刺破城",
+        "reduced": true,
+        "name": "破城冲角"
+      },
+      "slowmo": 0
+    },
+    "after": {
+      "frames": 7,
+      "t": 0.11666666666666667
+    },
+    "roiDiff": {
+      "meanAbsDiff": 6.2,
+      "changedFrac": 0.0786
+    }
+  },
+  "occlusion": {
+    "bannerRect": {
+      "x": 270,
+      "y": 104,
+      "w": 420,
+      "h": 90,
+      "cx": 480,
+      "cy": 149
+    },
+    "overlap": {
+      "kill_panel": false,
+      "evac": false,
+      "bossbar": false
+    },
+    "hudCropDiff": {
+      "kill_panel": {
+        "meanAbsDiff": 0.0,
+        "changedFrac": 0.0
+      },
+      "evac": {
+        "meanAbsDiff": 0.0,
+        "changedFrac": 0.0
+      }
+    },
+    "bossRedPixelsInBanner": 896,
+    "bulletPixel": [
+      221,
+      200,
+      153
+    ],
+    "bulletPixelBright": true
+  },
+  "viewport": {
+    "320x568": {
+      "bannerRect": {
+        "x": 44.80000000000001,
+        "y": 104,
+        "w": 230.39999999999998,
+        "h": 70,
+        "cx": 160,
+        "cy": 139
+      },
+      "overlapKillPanel": false,
+      "overlapEvac": false,
+      "errors": []
+    },
+    "390x844": {
+      "bannerRect": {
+        "x": 54.599999999999994,
+        "y": 104,
+        "w": 280.8,
+        "h": 70,
+        "cx": 195,
+        "cy": 139
+      },
+      "overlapKillPanel": false,
+      "overlapEvac": false,
+      "errors": []
+    },
+    "1280x720": {
+      "bannerRect": {
+        "x": 430,
+        "y": 104,
+        "w": 420,
+        "h": 90,
+        "cx": 640,
+        "cy": 149
+      },
+      "overlapKillPanel": false,
+      "overlapEvac": false,
+      "errors": []
+    }
+  },
+  "branches": {
+    "mine": {
+      "diff": {
+        "meanAbsDiff": 2.639,
+        "changedFrac": 0.0469
+      }
+    },
+    "ballista": {
+      "diff": {
+        "meanAbsDiff": 2.857,
+        "changedFrac": 0.0317
+      }
+    },
+    "whalesong": {
+      "diff": {
+        "meanAbsDiff": 3.903,
+        "changedFrac": 0.0558
+      }
+    }
+  }
+}
