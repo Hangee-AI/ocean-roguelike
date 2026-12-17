@@ -1,0 +1,498 @@
+{
+ "960x540": {
+  "viewport": [
+   960,
+   540
+  ],
+  "finalT": 10.03,
+  "finalIntro": false,
+  "finalBanner": null,
+  "firstKillT": 0.7,
+  "banners": [
+   {
+    "text": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "firstT": 0.03,
+    "lastT": 2.77,
+    "bannerT": 4.97
+   },
+   {
+    "text": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+    "firstT": 2.8,
+    "lastT": 5.33,
+    "bannerT": 0.03
+   },
+   {
+    "text": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "firstT": 5.43,
+    "lastT": 7.93,
+    "bannerT": 0.01
+   }
+  ],
+  "lastBannerT": 7.93,
+  "autoPicks": 2,
+  "maxZeroEnemyGap": 0,
+  "shipMovedAt5": 749.7,
+  "levelupKindAt6": 6.03,
+  "traceSample": [
+   {
+    "t": 0.03,
+    "intro": true,
+    "banner": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "bannerT": 5,
+    "bannerDur": 5,
+    "levelOpen": false,
+    "kills": 0,
+    "shipMoved": 0.4
+   },
+   {
+    "t": 0.5,
+    "intro": true,
+    "banner": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "bannerT": 5,
+    "bannerDur": 5,
+    "levelOpen": false,
+    "kills": 0,
+    "shipMoved": 35.5
+   },
+   {
+    "t": 0.93,
+    "intro": true,
+    "banner": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "bannerT": 5,
+    "bannerDur": 5,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 85.8
+   },
+   {
+    "t": 1.43,
+    "intro": true,
+    "banner": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "bannerT": 5,
+    "bannerDur": 5,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 140.1
+   },
+   {
+    "t": 1.93,
+    "intro": true,
+    "banner": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "bannerT": 5,
+    "bannerDur": 5,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 215.8
+   },
+   {
+    "t": 2.43,
+    "intro": true,
+    "banner": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "bannerT": 5,
+    "bannerDur": 5,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 295.1
+   },
+   {
+    "t": 2.93,
+    "intro": false,
+    "banner": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+    "bannerT": 2.43,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 370.1
+   },
+   {
+    "t": 3.43,
+    "intro": false,
+    "banner": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+    "bannerT": 1.93,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 445.1
+   },
+   {
+    "t": 3.93,
+    "intro": false,
+    "banner": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+    "bannerT": 1.43,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 520.1
+   },
+   {
+    "t": 4.43,
+    "intro": false,
+    "banner": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+    "bannerT": 0.93,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 595.1
+   },
+   {
+    "t": 4.93,
+    "intro": false,
+    "banner": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+    "bannerT": 0.43,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 653.6
+   },
+   {
+    "t": 5.43,
+    "intro": false,
+    "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "bannerT": 2.57,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 702.2
+   },
+   {
+    "t": 5.87,
+    "intro": false,
+    "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "bannerT": 2.09,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 747.7
+   },
+   {
+    "t": 6.37,
+    "intro": false,
+    "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "bannerT": 1.59,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 749.7
+   },
+   {
+    "t": 6.87,
+    "intro": false,
+    "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "bannerT": 1.09,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 750
+   },
+   {
+    "t": 7.33,
+    "intro": false,
+    "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "bannerT": 0.61,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 750
+   },
+   {
+    "t": 7.83,
+    "intro": false,
+    "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "bannerT": 0.11,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 750.1
+   },
+   {
+    "t": 8.33,
+    "intro": false,
+    "banner": null,
+    "bannerT": null,
+    "bannerDur": null,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 750.1
+   },
+   {
+    "t": 8.83,
+    "intro": false,
+    "banner": null,
+    "bannerT": null,
+    "bannerDur": null,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 750
+   },
+   {
+    "t": 9.3,
+    "intro": false,
+    "banner": null,
+    "bannerT": null,
+    "bannerDur": null,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 750
+   },
+   {
+    "t": 9.73,
+    "intro": false,
+    "banner": null,
+    "bannerT": null,
+    "bannerDur": null,
+    "levelOpen": false,
+    "kills": 4,
+    "shipMoved": 749.7
+   }
+  ],
+  "errs": []
+ },
+ "390x844": {
+  "viewport": [
+   390,
+   844
+  ],
+  "finalT": 10.03,
+  "finalIntro": false,
+  "finalBanner": null,
+  "firstKillT": 0.7,
+  "banners": [
+   {
+    "text": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "firstT": 0.03,
+    "lastT": 2.77,
+    "bannerT": 4.97
+   },
+   {
+    "text": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+    "firstT": 2.8,
+    "lastT": 5.33,
+    "bannerT": 0.03
+   },
+   {
+    "text": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "firstT": 5.43,
+    "lastT": 7.93,
+    "bannerT": 0.01
+   }
+  ],
+  "lastBannerT": 7.93,
+  "autoPicks": 2,
+  "maxZeroEnemyGap": 0,
+  "shipMovedAt5": 749.7,
+  "levelupKindAt6": 6.03,
+  "traceSample": [
+   {
+    "t": 0.03,
+    "intro": true,
+    "banner": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "bannerT": 5,
+    "bannerDur": 5,
+    "levelOpen": false,
+    "kills": 0,
+    "shipMoved": 0.4
+   },
+   {
+    "t": 0.5,
+    "intro": true,
+    "banner": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "bannerT": 5,
+    "bannerDur": 5,
+    "levelOpen": false,
+    "kills": 0,
+    "shipMoved": 35.5
+   },
+   {
+    "t": 0.93,
+    "intro": true,
+    "banner": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "bannerT": 5,
+    "bannerDur": 5,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 85.8
+   },
+   {
+    "t": 1.43,
+    "intro": true,
+    "banner": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "bannerT": 5,
+    "bannerDur": 5,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 140.1
+   },
+   {
+    "t": 1.93,
+    "intro": true,
+    "banner": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "bannerT": 5,
+    "bannerDur": 5,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 215.8
+   },
+   {
+    "t": 2.43,
+    "intro": true,
+    "banner": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+    "bannerT": 5,
+    "bannerDur": 5,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 295.1
+   },
+   {
+    "t": 2.93,
+    "intro": false,
+    "banner": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+    "bannerT": 2.43,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 370.1
+   },
+   {
+    "t": 3.43,
+    "intro": false,
+    "banner": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+    "bannerT": 1.93,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 445.1
+   },
+   {
+    "t": 3.93,
+    "intro": false,
+    "banner": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+    "bannerT": 1.43,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 520.1
+   },
+   {
+    "t": 4.43,
+    "intro": false,
+    "banner": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+    "bannerT": 0.93,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 595.1
+   },
+   {
+    "t": 4.93,
+    "intro": false,
+    "banner": "按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群",
+    "bannerT": 0.43,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 653.6
+   },
+   {
+    "t": 5.43,
+    "intro": false,
+    "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "bannerT": 2.57,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 1,
+    "shipMoved": 702.2
+   },
+   {
+    "t": 5.87,
+    "intro": false,
+    "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "bannerT": 2.09,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 747.7
+   },
+   {
+    "t": 6.37,
+    "intro": false,
+    "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "bannerT": 1.59,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 749.7
+   },
+   {
+    "t": 6.87,
+    "intro": false,
+    "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "bannerT": 1.09,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 750
+   },
+   {
+    "t": 7.33,
+    "intro": false,
+    "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "bannerT": 0.61,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 750
+   },
+   {
+    "t": 7.83,
+    "intro": false,
+    "banner": "前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离",
+    "bannerT": 0.11,
+    "bannerDur": 2.6,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 750.1
+   },
+   {
+    "t": 8.33,
+    "intro": false,
+    "banner": null,
+    "bannerT": null,
+    "bannerDur": null,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 750.1
+   },
+   {
+    "t": 8.83,
+    "intro": false,
+    "banner": null,
+    "bannerT": null,
+    "bannerDur": null,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 750
+   },
+   {
+    "t": 9.3,
+    "intro": false,
+    "banner": null,
+    "bannerT": null,
+    "bannerDur": null,
+    "levelOpen": false,
+    "kills": 2,
+    "shipMoved": 750
+   },
+   {
+    "t": 9.73,
+    "intro": false,
+    "banner": null,
+    "bannerT": null,
+    "bannerDur": null,
+    "levelOpen": false,
+    "kills": 4,
+    "shipMoved": 749.7
+   }
+  ],
+  "errs": []
+ }
+}

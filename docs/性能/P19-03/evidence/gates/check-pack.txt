@@ -1,0 +1,3 @@
+发布包：266 文件 · 3.54 MB（上限 4.00 MB）
+体积构成：.js 2.57MB/108  .png 0.74MB/150  .jpg 0.23MB/3  .json 0.00MB/3  (none) 0.00MB/1
+PACK CHECK: PASS（docs/、.shots/、_sim/、tools/、server/、js.bak/、开发页与中间件均已排除）
