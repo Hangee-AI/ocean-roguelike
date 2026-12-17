@@ -1,0 +1,77 @@
+{
+  "checks": [
+    {
+      "name": "活跃进化为 13 条且不含 5 条退役进化",
+      "pass": true,
+      "detail": "{'active': 13, 'retiredInActive': []}"
+    },
+    {
+      "name": "卡池 450 次抽样无退役进化/被动/道具",
+      "pass": true,
+      "detail": "{'sampled': 1350, 'leaked': []}"
+    },
+    {
+      "name": "图鉴页签 0 实际绘制文本无退役内容",
+      "pass": true,
+      "detail": "{'totalTexts': 159, 'retiredHits': [], 'hasRetiredMark': False, 'sample': []}"
+    },
+    {
+      "name": "图鉴页签 1 实际绘制文本无退役内容",
+      "pass": true,
+      "detail": "{'totalTexts': 148, 'retiredHits': [], 'hasRetiredMark': False, 'sample': ['风帆']}"
+    },
+    {
+      "name": "图鉴页签 2 实际绘制文本无退役内容",
+      "pass": true,
+      "detail": "{'totalTexts': 171, 'retiredHits': [], 'hasRetiredMark': False, 'sample': ['海鸟侦察', '海鸟侦察：资源高亮 6 秒 · 威胁透视 10 秒']}"
+    },
+    {
+      "name": "图鉴页签 3 实际绘制文本无退役内容",
+      "pass": true,
+      "detail": "{'totalTexts': 165, 'retiredHits': [], 'hasRetiredMark': False, 'sample': ['连环炮阵', '[引燃→油污爆燃] 舷侧火炮 Lv3 + 风帆 Lv1', '风暴之心']}"
+    },
+    {
+      "name": "图鉴页签 0-3 未渲染“已退役”徽标（P19-10 菜单隐藏退役分组，retiredRows 恒空）",
+      "pass": true,
+      "detail": "{'0': False, '1': False, '2': False, '3': False}"
+    },
+    {
+      "name": "数据层 entryView 对退役被动/道具/武器标注 已退役",
+      "pass": true,
+      "detail": "{'passive_draught_cat': '已退役', 'item_sonar_cat': '已退役', 'weapon_harpoon_cat': '已退役', 'evolution_retired_cat': '进化', 'evolution_retired_lore': ''}"
+    },
+    {
+      "name": "新档过程无 console/page 错误",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "旧档含全部 5 条退役进化：可开图鉴/船坞/开局且无异常",
+      "pass": true,
+      "detail": "{'tabErr': '', 'scene': 'game', 'players': 1}"
+    },
+    {
+      "name": "旧档进度只计活跃项（15 武器 / 11 被动 / 15 道具 / 13 进化）",
+      "pass": true,
+      "detail": "{'weaponTotal': 15, 'passiveTotal': 11, 'itemTotal': 15, 'evoTotal': 13}"
+    },
+    {
+      "name": "旧档 5 条退役进化历史记录保留在白名单内",
+      "pass": true,
+      "detail": "{'深渊诱灯': 1, '破城冲角': 1, '鲸骨巨弩': 1, '鲸群': 1, '深渊鲸歌': 1, '鲸骨巨叉': 1, '连环炮阵': 1}"
+    },
+    {
+      "name": "旧档开局不把退役被动/道具塞进玩家构筑",
+      "pass": true,
+      "detail": "{'draught': False, 'sonar': False}"
+    },
+    {
+      "name": "旧档全程无 console/page 错误",
+      "pass": true,
+      "detail": "[]"
+    }
+  ],
+  "failures": [],
+  "passed": 14,
+  "total": 14
+}

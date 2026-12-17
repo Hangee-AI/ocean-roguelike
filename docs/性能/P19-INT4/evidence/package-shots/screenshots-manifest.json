@@ -1,0 +1,328 @@
+{
+  "version": "2e6e19a17e364901e815d59bf829a0f8641fded9",
+  "packageVersion": "P19-INT4 v3",
+  "html": "/tmp/int4/clean/ocean-playable-p19/ocean-roguelike.html",
+  "items": {
+    "menu@320x568": {
+      "file": "P19-INT4_2e6e19a_menu_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "menu"
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 202011
+    },
+    "levelup@320x568": {
+      "file": "P19-INT4_2e6e19a_levelup_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "levelup",
+        "active": true,
+        "choices": [
+          "引雷桅杆",
+          "获得 寒潮领域",
+          "获得 鲸油喷筒"
+        ],
+        "retiredHits": []
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 59041
+    },
+    "codex@320x568": {
+      "file": "P19-INT4_2e6e19a_codex_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "codex",
+        "tabs": {
+          "0": {
+            "texts": 132,
+            "retiredHits": [],
+            "hasRetiredMark": false,
+            "sample": []
+          },
+          "1": {
+            "texts": 121,
+            "retiredHits": [],
+            "hasRetiredMark": false,
+            "sample": [
+              "风帆"
+            ]
+          },
+          "2": {
+            "texts": 144,
+            "retiredHits": [],
+            "hasRetiredMark": false,
+            "sample": [
+              "海鸟侦察",
+              "海鸟侦察：资源高亮 6 秒 · 威胁透视 10 秒"
+            ]
+          },
+          "3": {
+            "texts": 138,
+            "retiredHits": [],
+            "hasRetiredMark": false,
+            "sample": [
+              "连环炮阵",
+              "[引燃→油污爆燃] 舷侧火炮+风帆",
+              "风暴之心"
+            ]
+          }
+        }
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 101949
+    },
+    "first-evolve@320x568": {
+      "file": "P19-INT4_2e6e19a_first-evolve_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "first-evolve",
+        "evolved": true,
+        "name": "连环炮阵",
+        "morph": "舷炮展开 · 铜甲炮廊"
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 362237
+    },
+    "result@320x568": {
+      "file": "P19-INT4_2e6e19a_result_320x568.png",
+      "w": 320,
+      "h": 568,
+      "info": {
+        "kind": "result",
+        "scene": "result",
+        "result": true
+      },
+      "scene": "result",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 165603
+    },
+    "menu@390x844": {
+      "file": "P19-INT4_2e6e19a_menu_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "menu"
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 365313
+    },
+    "levelup@390x844": {
+      "file": "P19-INT4_2e6e19a_levelup_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "levelup",
+        "active": true,
+        "choices": [
+          "引雷桅杆",
+          "获得 寒潮领域",
+          "获得 鲸油喷筒"
+        ],
+        "retiredHits": []
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 69401
+    },
+    "codex@390x844": {
+      "file": "P19-INT4_2e6e19a_codex_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "codex",
+        "tabs": {
+          "0": {
+            "texts": 145,
+            "retiredHits": [],
+            "hasRetiredMark": false,
+            "sample": []
+          },
+          "1": {
+            "texts": 134,
+            "retiredHits": [],
+            "hasRetiredMark": false,
+            "sample": [
+              "风帆"
+            ]
+          },
+          "2": {
+            "texts": 157,
+            "retiredHits": [],
+            "hasRetiredMark": false,
+            "sample": [
+              "海鸟侦察",
+              "海鸟侦察：资源高亮 6 秒 · 威胁透视 10 秒"
+            ]
+          },
+          "3": {
+            "texts": 151,
+            "retiredHits": [],
+            "hasRetiredMark": false,
+            "sample": [
+              "连环炮阵",
+              "[引燃→油污爆燃] 舷侧火炮+风帆",
+              "风暴之心"
+            ]
+          }
+        }
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 146120
+    },
+    "first-evolve@390x844": {
+      "file": "P19-INT4_2e6e19a_first-evolve_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "first-evolve",
+        "evolved": true,
+        "name": "连环炮阵",
+        "morph": "舷炮展开 · 铜甲炮廊"
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 630127
+    },
+    "result@390x844": {
+      "file": "P19-INT4_2e6e19a_result_390x844.png",
+      "w": 390,
+      "h": 844,
+      "info": {
+        "kind": "result",
+        "scene": "result",
+        "result": true
+      },
+      "scene": "result",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 267418
+    },
+    "menu@1280x720": {
+      "file": "P19-INT4_2e6e19a_menu_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "menu"
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 1313906
+    },
+    "levelup@1280x720": {
+      "file": "P19-INT4_2e6e19a_levelup_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "levelup",
+        "active": true,
+        "choices": [
+          "引雷桅杆",
+          "获得 寒潮领域",
+          "获得 鲸油喷筒"
+        ],
+        "retiredHits": []
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 109344
+    },
+    "codex@1280x720": {
+      "file": "P19-INT4_2e6e19a_codex_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "codex",
+        "tabs": {
+          "0": {
+            "texts": 159,
+            "retiredHits": [],
+            "hasRetiredMark": false,
+            "sample": []
+          },
+          "1": {
+            "texts": 148,
+            "retiredHits": [],
+            "hasRetiredMark": false,
+            "sample": [
+              "风帆"
+            ]
+          },
+          "2": {
+            "texts": 171,
+            "retiredHits": [],
+            "hasRetiredMark": false,
+            "sample": [
+              "海鸟侦察",
+              "海鸟侦察：资源高亮 6 秒 · 威胁透视 10 秒"
+            ]
+          },
+          "3": {
+            "texts": 165,
+            "retiredHits": [],
+            "hasRetiredMark": false,
+            "sample": [
+              "连环炮阵",
+              "[引燃→油污爆燃] 舷侧火炮 Lv3 + 风帆 Lv1",
+              "风暴之心"
+            ]
+          }
+        }
+      },
+      "scene": "menu",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 252170
+    },
+    "first-evolve@1280x720": {
+      "file": "P19-INT4_2e6e19a_first-evolve_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "first-evolve",
+        "evolved": true,
+        "name": "连环炮阵",
+        "morph": "舷炮展开 · 铜甲炮廊"
+      },
+      "scene": "game",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 1676261
+    },
+    "result@1280x720": {
+      "file": "P19-INT4_2e6e19a_result_1280x720.png",
+      "w": 1280,
+      "h": 720,
+      "info": {
+        "kind": "result",
+        "scene": "result",
+        "result": true
+      },
+      "scene": "result",
+      "errOverlay": "",
+      "errs": [],
+      "bytes": 572329
+    }
+  }
+}
