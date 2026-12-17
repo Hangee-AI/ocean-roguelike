@@ -1,0 +1,616 @@
+{
+  "source": "docs/性能/P19-INT2/results-int2-648.json",
+  "sourceGit": {
+    "head": "04cf16b360bf6d5182d4f4a8510ae606460067ff",
+    "branch": "p19/integration",
+    "dirty": true
+  },
+  "runs": 648,
+  "arms": {
+    "items": {
+      "n": 324,
+      "winRate": 92.3,
+      "weapons": {
+        "ballista": {
+          "picks": 95,
+          "pickRate": 29.3,
+          "wins": 88,
+          "winRate": 92.6
+        },
+        "beacon": {
+          "picks": 97,
+          "pickRate": 29.9,
+          "wins": 89,
+          "winRate": 91.8
+        },
+        "broadside": {
+          "picks": 324,
+          "pickRate": 100.0,
+          "wins": 299,
+          "winRate": 92.3
+        },
+        "charge": {
+          "picks": 38,
+          "pickRate": 11.7,
+          "wins": 34,
+          "winRate": 89.5
+        },
+        "depthcharge": {
+          "picks": 49,
+          "pickRate": 15.1,
+          "wins": 43,
+          "winRate": 87.8
+        },
+        "dolphin": {
+          "picks": 72,
+          "pickRate": 22.2,
+          "wins": 70,
+          "winRate": 97.2
+        },
+        "frost": {
+          "picks": 76,
+          "pickRate": 23.5,
+          "wins": 76,
+          "winRate": 100.0
+        },
+        "lantern": {
+          "picks": 45,
+          "pickRate": 13.9,
+          "wins": 38,
+          "winRate": 84.4
+        },
+        "lightning": {
+          "picks": 50,
+          "pickRate": 15.4,
+          "wins": 44,
+          "winRate": 88.0
+        },
+        "mine": {
+          "picks": 97,
+          "pickRate": 29.9,
+          "wins": 89,
+          "winRate": 91.8
+        },
+        "tentacle": {
+          "picks": 63,
+          "pickRate": 19.4,
+          "wins": 60,
+          "winRate": 95.2
+        },
+        "trawl": {
+          "picks": 45,
+          "pickRate": 13.9,
+          "wins": 37,
+          "winRate": 82.2
+        },
+        "whaleoil": {
+          "picks": 38,
+          "pickRate": 11.7,
+          "wins": 35,
+          "winRate": 92.1
+        },
+        "whalesong": {
+          "picks": 118,
+          "pickRate": 36.4,
+          "wins": 116,
+          "winRate": 98.3
+        },
+        "whirlpool": {
+          "picks": 70,
+          "pickRate": 21.6,
+          "wins": 68,
+          "winRate": 97.1
+        }
+      },
+      "passives": {
+        "barnacle": {
+          "picks": 50,
+          "pickRate": 15.4,
+          "wins": 50,
+          "winRate": 100.0
+        },
+        "compass": {
+          "picks": 63,
+          "pickRate": 19.4,
+          "wins": 54,
+          "winRate": 85.7
+        },
+        "draught": {
+          "picks": 46,
+          "pickRate": 14.2,
+          "wins": 44,
+          "winRate": 95.7
+        },
+        "ember": {
+          "picks": 57,
+          "pickRate": 17.6,
+          "wins": 54,
+          "winRate": 94.7
+        },
+        "keel": {
+          "picks": 53,
+          "pickRate": 16.4,
+          "wins": 49,
+          "winRate": 92.5
+        },
+        "loader": {
+          "picks": 163,
+          "pickRate": 50.3,
+          "wins": 148,
+          "winRate": 90.8
+        },
+        "net": {
+          "picks": 25,
+          "pickRate": 7.7,
+          "wins": 21,
+          "winRate": 84.0
+        },
+        "ram": {
+          "picks": 30,
+          "pickRate": 9.3,
+          "wins": 28,
+          "winRate": 93.3
+        },
+        "sail": {
+          "picks": 285,
+          "pickRate": 88.0,
+          "wins": 266,
+          "winRate": 93.3
+        },
+        "school": {
+          "picks": 59,
+          "pickRate": 18.2,
+          "wins": 56,
+          "winRate": 94.9
+        },
+        "tide": {
+          "picks": 92,
+          "pickRate": 28.4,
+          "wins": 83,
+          "winRate": 90.2
+        },
+        "undertow": {
+          "picks": 65,
+          "pickRate": 20.1,
+          "wins": 56,
+          "winRate": 86.2
+        }
+      },
+      "evolutions": {
+        "引潮鲸歌": {
+          "picks": 25,
+          "pickRate": 7.7,
+          "wins": 25,
+          "winRate": 100.0
+        },
+        "深渊寒潮": {
+          "picks": 37,
+          "pickRate": 11.4,
+          "wins": 37,
+          "winRate": 100.0
+        },
+        "深渊拖网": {
+          "picks": 15,
+          "pickRate": 4.6,
+          "wins": 10,
+          "winRate": 66.7
+        },
+        "深渊潮汐": {
+          "picks": 33,
+          "pickRate": 10.2,
+          "wins": 33,
+          "winRate": 100.0
+        },
+        "深渊触须": {
+          "picks": 26,
+          "pickRate": 8.0,
+          "wins": 24,
+          "winRate": 92.3
+        },
+        "深渊诱灯": {
+          "picks": 4,
+          "pickRate": 1.2,
+          "wins": 2,
+          "winRate": 50.0
+        },
+        "深渊雷区": {
+          "picks": 22,
+          "pickRate": 6.8,
+          "wins": 20,
+          "winRate": 90.9
+        },
+        "深渊鲸歌": {
+          "picks": 15,
+          "pickRate": 4.6,
+          "wins": 14,
+          "winRate": 93.3
+        },
+        "焚天灯塔": {
+          "picks": 33,
+          "pickRate": 10.2,
+          "wins": 30,
+          "winRate": 90.9
+        },
+        "燃海鲸油": {
+          "picks": 3,
+          "pickRate": 0.9,
+          "wins": 3,
+          "winRate": 100.0
+        },
+        "猎首重弩": {
+          "picks": 20,
+          "pickRate": 6.2,
+          "wins": 17,
+          "winRate": 85.0
+        },
+        "破城冲角": {
+          "picks": 5,
+          "pickRate": 1.5,
+          "wins": 5,
+          "winRate": 100.0
+        },
+        "迎潮猎雷": {
+          "picks": 14,
+          "pickRate": 4.3,
+          "wins": 14,
+          "winRate": 100.0
+        },
+        "连环炮阵": {
+          "picks": 273,
+          "pickRate": 84.3,
+          "wins": 260,
+          "winRate": 95.2
+        },
+        "连环震爆": {
+          "picks": 13,
+          "pickRate": 4.0,
+          "wins": 11,
+          "winRate": 84.6
+        },
+        "风暴之心": {
+          "picks": 19,
+          "pickRate": 5.9,
+          "wins": 17,
+          "winRate": 89.5
+        },
+        "鲸群": {
+          "picks": 16,
+          "pickRate": 4.9,
+          "wins": 16,
+          "winRate": 100.0
+        },
+        "鲸骨巨弩": {
+          "picks": 10,
+          "pickRate": 3.1,
+          "wins": 10,
+          "winRate": 100.0
+        }
+      },
+      "itemCombos": {
+        "冰封漩涡": {
+          "picks": 27,
+          "pickRate": 8.3,
+          "wins": 27,
+          "winRate": 100.0
+        },
+        "急救": {
+          "picks": 12,
+          "pickRate": 3.7,
+          "wins": 12,
+          "winRate": 100.0
+        },
+        "惊涛漩涡": {
+          "picks": 23,
+          "pickRate": 7.1,
+          "wins": 23,
+          "winRate": 100.0
+        },
+        "火海": {
+          "picks": 36,
+          "pickRate": 11.1,
+          "wins": 36,
+          "winRate": 100.0
+        },
+        "烈焰漩涡": {
+          "picks": 50,
+          "pickRate": 15.4,
+          "wins": 48,
+          "winRate": 96.0
+        },
+        "疾风漩涡": {
+          "picks": 46,
+          "pickRate": 14.2,
+          "wins": 46,
+          "winRate": 100.0
+        },
+        "聚渔漩涡": {
+          "picks": 20,
+          "pickRate": 6.2,
+          "wins": 20,
+          "winRate": 100.0
+        }
+      }
+    },
+    "noitems": {
+      "n": 324,
+      "winRate": 80.6,
+      "weapons": {
+        "ballista": {
+          "picks": 105,
+          "pickRate": 32.4,
+          "wins": 86,
+          "winRate": 81.9
+        },
+        "beacon": {
+          "picks": 86,
+          "pickRate": 26.5,
+          "wins": 73,
+          "winRate": 84.9
+        },
+        "broadside": {
+          "picks": 324,
+          "pickRate": 100.0,
+          "wins": 261,
+          "winRate": 80.6
+        },
+        "charge": {
+          "picks": 33,
+          "pickRate": 10.2,
+          "wins": 28,
+          "winRate": 84.8
+        },
+        "depthcharge": {
+          "picks": 51,
+          "pickRate": 15.7,
+          "wins": 37,
+          "winRate": 72.5
+        },
+        "dolphin": {
+          "picks": 57,
+          "pickRate": 17.6,
+          "wins": 47,
+          "winRate": 82.5
+        },
+        "frost": {
+          "picks": 64,
+          "pickRate": 19.8,
+          "wins": 63,
+          "winRate": 98.4
+        },
+        "lantern": {
+          "picks": 39,
+          "pickRate": 12.0,
+          "wins": 31,
+          "winRate": 79.5
+        },
+        "lightning": {
+          "picks": 76,
+          "pickRate": 23.5,
+          "wins": 60,
+          "winRate": 78.9
+        },
+        "mine": {
+          "picks": 104,
+          "pickRate": 32.1,
+          "wins": 89,
+          "winRate": 85.6
+        },
+        "tentacle": {
+          "picks": 61,
+          "pickRate": 18.8,
+          "wins": 51,
+          "winRate": 83.6
+        },
+        "trawl": {
+          "picks": 36,
+          "pickRate": 11.1,
+          "wins": 24,
+          "winRate": 66.7
+        },
+        "whaleoil": {
+          "picks": 43,
+          "pickRate": 13.3,
+          "wins": 37,
+          "winRate": 86.0
+        },
+        "whalesong": {
+          "picks": 113,
+          "pickRate": 34.9,
+          "wins": 94,
+          "winRate": 83.2
+        },
+        "whirlpool": {
+          "picks": 62,
+          "pickRate": 19.1,
+          "wins": 53,
+          "winRate": 85.5
+        }
+      },
+      "passives": {
+        "barnacle": {
+          "picks": 64,
+          "pickRate": 19.8,
+          "wins": 51,
+          "winRate": 79.7
+        },
+        "compass": {
+          "picks": 73,
+          "pickRate": 22.5,
+          "wins": 58,
+          "winRate": 79.5
+        },
+        "draught": {
+          "picks": 38,
+          "pickRate": 11.7,
+          "wins": 37,
+          "winRate": 97.4
+        },
+        "ember": {
+          "picks": 47,
+          "pickRate": 14.5,
+          "wins": 35,
+          "winRate": 74.5
+        },
+        "keel": {
+          "picks": 61,
+          "pickRate": 18.8,
+          "wins": 45,
+          "winRate": 73.8
+        },
+        "loader": {
+          "picks": 170,
+          "pickRate": 52.5,
+          "wins": 139,
+          "winRate": 81.8
+        },
+        "net": {
+          "picks": 28,
+          "pickRate": 8.6,
+          "wins": 24,
+          "winRate": 85.7
+        },
+        "ram": {
+          "picks": 40,
+          "pickRate": 12.3,
+          "wins": 33,
+          "winRate": 82.5
+        },
+        "sail": {
+          "picks": 300,
+          "pickRate": 92.6,
+          "wins": 244,
+          "winRate": 81.3
+        },
+        "school": {
+          "picks": 51,
+          "pickRate": 15.7,
+          "wins": 39,
+          "winRate": 76.5
+        },
+        "tide": {
+          "picks": 85,
+          "pickRate": 26.2,
+          "wins": 71,
+          "winRate": 83.5
+        },
+        "undertow": {
+          "picks": 42,
+          "pickRate": 13.0,
+          "wins": 29,
+          "winRate": 69.0
+        }
+      },
+      "evolutions": {
+        "引潮鲸歌": {
+          "picks": 12,
+          "pickRate": 3.7,
+          "wins": 11,
+          "winRate": 91.7
+        },
+        "深渊寒潮": {
+          "picks": 26,
+          "pickRate": 8.0,
+          "wins": 26,
+          "winRate": 100.0
+        },
+        "深渊拖网": {
+          "picks": 14,
+          "pickRate": 4.3,
+          "wins": 11,
+          "winRate": 78.6
+        },
+        "深渊潮汐": {
+          "picks": 18,
+          "pickRate": 5.6,
+          "wins": 15,
+          "winRate": 83.3
+        },
+        "深渊触须": {
+          "picks": 13,
+          "pickRate": 4.0,
+          "wins": 11,
+          "winRate": 84.6
+        },
+        "深渊诱灯": {
+          "picks": 5,
+          "pickRate": 1.5,
+          "wins": 4,
+          "winRate": 80.0
+        },
+        "深渊雷区": {
+          "picks": 20,
+          "pickRate": 6.2,
+          "wins": 16,
+          "winRate": 80.0
+        },
+        "深渊鲸歌": {
+          "picks": 12,
+          "pickRate": 3.7,
+          "wins": 10,
+          "winRate": 83.3
+        },
+        "焚天灯塔": {
+          "picks": 27,
+          "pickRate": 8.3,
+          "wins": 25,
+          "winRate": 92.6
+        },
+        "燃海鲸油": {
+          "picks": 7,
+          "pickRate": 2.2,
+          "wins": 7,
+          "winRate": 100.0
+        },
+        "猎首重弩": {
+          "picks": 14,
+          "pickRate": 4.3,
+          "wins": 12,
+          "winRate": 85.7
+        },
+        "破城冲角": {
+          "picks": 12,
+          "pickRate": 3.7,
+          "wins": 10,
+          "winRate": 83.3
+        },
+        "迎潮猎雷": {
+          "picks": 16,
+          "pickRate": 4.9,
+          "wins": 16,
+          "winRate": 100.0
+        },
+        "连环炮阵": {
+          "picks": 284,
+          "pickRate": 87.7,
+          "wins": 239,
+          "winRate": 84.2
+        },
+        "连环震爆": {
+          "picks": 14,
+          "pickRate": 4.3,
+          "wins": 12,
+          "winRate": 85.7
+        },
+        "风暴之心": {
+          "picks": 27,
+          "pickRate": 8.3,
+          "wins": 21,
+          "winRate": 77.8
+        },
+        "鲸群": {
+          "picks": 15,
+          "pickRate": 4.6,
+          "wins": 14,
+          "winRate": 93.3
+        },
+        "鲸骨巨弩": {
+          "picks": 16,
+          "pickRate": 4.9,
+          "wins": 11,
+          "winRate": 68.8
+        }
+      },
+      "itemCombos": {}
+    }
+  }
+}

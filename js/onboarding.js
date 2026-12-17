@@ -5,13 +5,13 @@ import { readStored } from './storage.js';
 
 const KEY = 'nuchaogufan_run_tips_v4';
 const LEGACY_KEYS = ['nuchaogufan_run_tips_v3', 'nuchaogufan_run_tips_v2'];
-// 五处引导：开局引入 / 前 30 秒目标 / 第一次升级 / 第一次冲刺或蓄力 / 第一个事件
-const ORDER = ['intro', 'control', 'target', 'levelup', 'dash', 'event'];
+// P19-10：新手提示收敛到 3 条（操作 / 前 30 秒目标 / 首次升级双选），逐条落档不重复弹。
+const ORDER = ['control', 'target', 'levelup'];
 
 const TEXTS = {
   control: {
     at: 3,
-    text: '按住屏幕任意处拖动 = 摇杆 · 侧舷自动开炮，转向扫过鱼群',
+    text: '拖动屏幕移动 · 侧舷自动开炮；右下冲刺 0.28 秒免伤，大招 1.2 秒无敌',
     color: '#9fe8d8', long: true,
   },
   target: {
@@ -23,14 +23,6 @@ const TEXTS = {
   levelup: {
     text: '首次经验升级 · 同一面板连选 2 张：先定这局的构筑方向',
     color: '#ffd98e', long: true,
-  },
-  dash: {
-    text: '第一次冲刺/穿甲 · 冲刺键 0.28 秒免伤；穿甲炮蓄满沿船头发射；大招贴身清场 + 1.2 秒无敌',
-    color: '#9fe8ff', long: true,
-  },
-  event: {
-    text: '第一次事件 · 停进光圈，看完收益再决定要不要拿',
-    color: '#9fe8cf', long: false,
   },
 };
 
@@ -94,7 +86,9 @@ export class Onboarding {
     }
     if (this.active && !this._seen.target) {
       const t = TEXTS.target;
-      this.tips.push({ key: 'target', at: t.at, text: t.text, color: t.color, long: !!t.long });
+      // 世界启航目标直接合入第 2 条提示，不再单独叠开场横幅
+      const text = this.goal ? `${this.goal} · 撑到 2:50 撤离` : t.text;
+      this.tips.push({ key: 'target', at: t.at, text, color: t.color, long: !!t.long });
     }
   }
 
@@ -106,12 +100,9 @@ export class Onboarding {
     } catch (e) { /* 无存储环境下不记录，至少本局不再重复 */ }
   }
 
-  // 开局 4 秒引入：首局把“去哪儿、为什么”接在氛围文案后面；只接线一次。
+  // P19-10：不再往海图引入里追加第二条“目标”提示；去哪儿/为什么已并入 target 提示。
   introLine(base = '') {
-    const b = base || '';
-    if (!this.novice || this._seen.intro) return b;
-    this._mark('intro');
-    return b ? `${b} ${this.goal}` : this.goal;
+    return base || '';
   }
 
   // 非时间触发的提示（升级面板 / 冲刺蓄力 / 第一个事件）：取一次即写档

@@ -6,7 +6,7 @@ import { AnomalyRuntime } from './anomalies.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const ITEM_KINDS = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'sonar', 'stasis', 'tar', 'bell', 'grapple', 'moor'];
+const ITEM_KINDS = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'stasis', 'tar', 'bell', 'grapple', 'moor'];
 // 事件场景物件成品图：最长边=交互圈直径，视觉范围与可交互范围一致，远看也有存在感
 const EVENT_ART = {
   driftChest: { id: 'eventChest', size: 124 },

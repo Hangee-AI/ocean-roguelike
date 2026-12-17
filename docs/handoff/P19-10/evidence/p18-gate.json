@@ -1,0 +1,871 @@
+{
+  "gate": "P18-D2",
+  "time": "2026-12-18 02:07:28",
+  "counts": {
+    "PASS": 22,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "results": [
+    {
+      "status": "PASS",
+      "name": "升级.单次升级单面板 + 两次选择",
+      "detail": "panels=1 picks=2 choices=[3]",
+      "dep": "",
+      "evidence": {
+        "panels": 1,
+        "picks": 2,
+        "lens": [
+          3
+        ],
+        "lv": 2,
+        "pend0": 2,
+        "pendingAfter": 0,
+        "activeAfter": false,
+        "cfg": {
+          "picks": 2
+        }
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "回归.面板中结束本局不叠面板",
+      "detail": "正常路径通过",
+      "dep": "",
+      "evidence": {
+        "opened": true,
+        "normalOk": true,
+        "opened2": true,
+        "mutantStillOpen": true,
+        "mutationCaught": true
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "回归.旧 bug 变异可被用例捕获",
+      "detail": "变异（levelup.close 置空）后断言结果=FAIL，证明重新引入旧 bug 测试会失败",
+      "dep": "",
+      "evidence": {
+        "opened": true,
+        "normalOk": true,
+        "opened2": true,
+        "mutantStillOpen": true,
+        "mutationCaught": true
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "内容.武器/进化矩阵",
+      "detail": "13/13 当前武器均可生成进化卡并生效（15 武器 / 13 进化）",
+      "dep": "",
+      "evidence": {
+        "weaponCount": 15,
+        "evoCount": 13
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "内容.15 武器 / 18 进化",
+      "detail": "15 武器 / 22 进化去向（在用 13 + 退役档案 9）",
+      "dep": "",
+      "evidence": {
+        "weaponCount": 15,
+        "evoCount": 13,
+        "retiredEvoCount": 9
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "内容.分支进化",
+      "detail": "检测到 1 把武器分支定义且通过结构校验",
+      "dep": "",
+      "evidence": {
+        "branchStyles": [
+          "branch",
+          "multi:mine"
+        ],
+        "branchGroups": {
+          "mine": [
+            {
+              "name": "深渊雷区",
+              "passive": "tide",
+              "desc": ""
+            },
+            {
+              "name": "迎潮猎雷",
+              "passive": "tide",
+              "desc": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "内容.船型开局套件",
+      "detail": "5 艘船均可开局且套件生效: ['sail', 'ram', 'lantern', 'ship_icebreaker', 'ship_fisher']",
+      "dep": "",
+      "evidence": {
+        "count": 5,
+        "ships": [
+          {
+            "id": "sail",
+            "shipType": "sail",
+            "shipId": "sail",
+            "rule": "sail_riding",
+            "expectRule": "sail_riding",
+            "kitOk": true,
+            "finite": true,
+            "weapons": {
+              "broadside": 1
+            },
+            "menuHas": true
+          },
+          {
+            "id": "ram",
+            "shipType": "ram",
+            "shipId": "ram",
+            "rule": "ram_bow",
+            "expectRule": "ram_bow",
+            "kitOk": true,
+            "finite": true,
+            "weapons": {
+              "broadside": 1,
+              "charge": 1,
+              "ram": 1
+            },
+            "menuHas": true
+          },
+          {
+            "id": "lantern",
+            "shipType": "lantern",
+            "shipId": "lantern",
+            "rule": "lantern_ward",
+            "expectRule": "lantern_ward",
+            "kitOk": true,
+            "finite": true,
+            "weapons": {
+              "broadside": 1,
+              "lantern": 1,
+              "net": 1
+            },
+            "menuHas": true
+          },
+          {
+            "id": "ship_icebreaker",
+            "shipType": "ram",
+            "shipId": "ship_icebreaker",
+            "rule": "icebreaker_dash",
+            "expectRule": "icebreaker_dash",
+            "kitOk": true,
+            "finite": true,
+            "weapons": {
+              "broadside": 1
+            },
+            "menuHas": true
+          },
+          {
+            "id": "ship_fisher",
+            "shipType": "lantern",
+            "shipId": "ship_fisher",
+            "rule": "fisher_trail",
+            "expectRule": "fisher_trail",
+            "kitOk": true,
+            "finite": true,
+            "weapons": {
+              "broadside": 1
+            },
+            "menuHas": true
+          }
+        ],
+        "menuIds": [
+          "sail",
+          "ram",
+          "lantern",
+          "ship_icebreaker",
+          "ship_fisher"
+        ]
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "内容.5 船",
+      "detail": "5 艘",
+      "dep": "",
+      "evidence": {
+        "ids": [
+          "sail",
+          "ram",
+          "lantern",
+          "ship_icebreaker",
+          "ship_fisher"
+        ]
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "世界.蓝图船/武器/遗物效果",
+      "detail": "6/6 项通过（含破冰号/渔火号船型效果）",
+      "dep": "",
+      "evidence": {
+        "base": {
+          "ballista": 0,
+          "whirlpool": 0,
+          "maxHp": 116,
+          "metaSpeed": 0,
+          "attrTurn": 0,
+          "perks": [],
+          "ballistaLv": 0,
+          "whirlpoolLv": 0
+        },
+        "all": {
+          "ballista": 1,
+          "whirlpool": 1,
+          "maxHp": 129.92,
+          "metaSpeed": 0,
+          "attrTurn": 0,
+          "perks": [
+            "武器「礁刺」：开局自带穿透船首弩",
+            "遗物「缝合帆」：船体上限 +12%",
+            "武器「裂谷螺」：开局自带唤潮螺"
+          ],
+          "ballistaLv": 1,
+          "whirlpoolLv": 1
+        },
+        "each": {
+          "weapon_reefspike": {
+            "ballista": 1,
+            "whirlpool": 0,
+            "maxHp": 116,
+            "metaSpeed": 0,
+            "attrTurn": 0,
+            "perks": [
+              "武器「礁刺」：开局自带穿透船首弩"
+            ],
+            "ballistaLv": 1,
+            "whirlpoolLv": 0
+          },
+          "ship_icebreaker": {
+            "ballista": 0,
+            "whirlpool": 0,
+            "maxHp": 116,
+            "metaSpeed": 0,
+            "attrTurn": 0,
+            "perks": [],
+            "ballistaLv": 0,
+            "whirlpoolLv": 0
+          },
+          "relic_sewnsail": {
+            "ballista": 0,
+            "whirlpool": 0,
+            "maxHp": 129.92,
+            "metaSpeed": 0,
+            "attrTurn": 0,
+            "perks": [
+              "遗物「缝合帆」：船体上限 +12%"
+            ],
+            "ballistaLv": 0,
+            "whirlpoolLv": 0
+          },
+          "weapon_trenchanchor": {
+            "ballista": 0,
+            "whirlpool": 1,
+            "maxHp": 116,
+            "metaSpeed": 0,
+            "attrTurn": 0,
+            "perks": [
+              "武器「裂谷螺」：开局自带唤潮螺"
+            ],
+            "ballistaLv": 0,
+            "whirlpoolLv": 1
+          },
+          "ship_fisher": {
+            "ballista": 0,
+            "whirlpool": 0,
+            "maxHp": 116,
+            "metaSpeed": 0,
+            "attrTurn": 0,
+            "perks": [],
+            "ballistaLv": 0,
+            "whirlpoolLv": 0
+          }
+        }
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "终局.大世界结局收束",
+      "detail": "ending=True unlocked=ship_fisher step=下一步 · 航线收束，自由探索",
+      "dep": "",
+      "evidence": {
+        "ending": true,
+        "flag": true,
+        "unlocked": "ship_fisher",
+        "stepTitle": "下一步 · 航线收束，自由探索",
+        "stepLines": [
+          "船型「渔火号」：船尾渔火点燃追兵，已解锁 · 在船型页设为在用",
+          "渔村浅滩测绘 2/3",
+          "航线收束 · 自由探索已开启"
+        ],
+        "hasFisher": true
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "终局.五海域专属 BOSS 上涌",
+      "detail": "五图 BOSS 类型/上涌/数值均正常",
+      "dep": "",
+      "evidence": {
+        "lagoon": {
+          "styleId": "lagoon",
+          "bossType": "reef",
+          "active": true,
+          "state": "telegraph",
+          "hp": 240,
+          "name": "珊瑚礁母",
+          "scene": "game",
+          "finite": true
+        },
+        "strait": {
+          "styleId": "strait",
+          "bossType": "ice",
+          "active": true,
+          "state": "telegraph",
+          "hp": 250,
+          "name": "冰海巨鲸",
+          "scene": "game",
+          "finite": true
+        },
+        "isles": {
+          "styleId": "isles",
+          "bossType": "village",
+          "active": true,
+          "state": "telegraph",
+          "hp": 235,
+          "name": "焚村海妖",
+          "scene": "game",
+          "finite": true
+        },
+        "abyss": {
+          "styleId": "abyss",
+          "bossType": "graveyard",
+          "active": true,
+          "state": "telegraph",
+          "hp": 260,
+          "name": "沉船缝合怪",
+          "scene": "game",
+          "finite": true
+        },
+        "vortex": {
+          "styleId": "vortex",
+          "bossType": "trench",
+          "active": true,
+          "state": "telegraph",
+          "hp": 245,
+          "name": "裂谷之喉",
+          "scene": "game",
+          "finite": true
+        }
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "内容.契约入口探测",
+      "detail": "已发现契约实现: {'found': ['/js/contracts.js'], 'hasConfig': False, 'hasGame': True, 'contractMode': [], 'modes': ['solo', 'coop', 'boss_rush', 'daily_tide', 'endless', 'challenge:no_supply', 'challenge:bare_hull']}",
+      "dep": "",
+      "evidence": {
+        "found": [
+          "/js/contracts.js"
+        ],
+        "hasConfig": false,
+        "hasGame": true,
+        "contractMode": [],
+        "modes": [
+          "solo",
+          "coop",
+          "boss_rush",
+          "daily_tide",
+          "endless",
+          "challenge:no_supply",
+          "challenge:bare_hull"
+        ]
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "模式.无尽/断粮/残躯入口与规则",
+      "detail": "modes=['solo', 'coop', 'boss_rush', 'daily_tide', 'endless', 'challenge:no_supply', 'challenge:bare_hull']",
+      "dep": "",
+      "evidence": {
+        "modes": [
+          "solo",
+          "coop",
+          "boss_rush",
+          "daily_tide",
+          "endless",
+          "challenge:no_supply",
+          "challenge:bare_hull"
+        ],
+        "idOk": true,
+        "stage": 1,
+        "limit": 240,
+        "endlessNotDone": true,
+        "endlessEnd": {
+          "scene": "result",
+          "pending": true
+        },
+        "chNo": {
+          "id": "challenge:no_supply",
+          "noItems": true,
+          "itemNodes": 0
+        },
+        "chHull": {
+          "id": "challenge:bare_hull",
+          "hp": 69.6,
+          "maxHp": 116,
+          "ratio": 0.6
+        }
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "双人.同屏双人关键流程",
+      "detail": "双生/缆绳/沉船救援/双沉结算均通过",
+      "dep": "",
+      "evidence": {
+        "spawned": {
+          "id": "coop",
+          "count": 2,
+          "gap": 64,
+          "wantGap": 64
+        },
+        "rope": {
+          "dist": 480,
+          "mul0": 0.42,
+          "mul1": 0.42,
+          "ropeSpeed": 0.42
+        },
+        "wreck": {
+          "p1wreck": true,
+          "scene": "game",
+          "finished": false
+        },
+        "revived": {
+          "p1wreck": false,
+          "hpRatio": 0.5001048850574713,
+          "rescueSeen": true,
+          "scene": "game"
+        },
+        "defeat": {
+          "scene": "result",
+          "pending": true,
+          "result": true
+        }
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "存档.旧 ocean_* 键迁移",
+      "detail": "relics=42 runs=6",
+      "dep": "",
+      "evidence": {
+        "meta": {
+          "v": 1,
+          "relics": 42,
+          "upgrades": {
+            "hull": 2,
+            "sail": 1,
+            "lookout": 0,
+            "powder": 0,
+            "ballistaUnlock": 0,
+            "lightningUnlock": 0,
+            "dolphinUnlock": 0,
+            "tentacleUnlock": 0,
+            "frostUnlock": 0,
+            "whirlpoolUnlock": 0,
+            "paint": 0
+          },
+          "loadout": []
+        },
+        "career": {
+          "v": 3,
+          "runs": 6,
+          "wins": 2,
+          "bestKills": 123,
+          "bestScore": 456
+        }
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "存档.archive/career 合并迁移且重载不重复",
+      "detail": "merged=True reload=True",
+      "dep": "",
+      "evidence": {
+        "archive": {
+          "v": 2,
+          "runs": 7,
+          "wins": 4,
+          "bestKills": 99,
+          "bestScore": 9000,
+          "bestTime": 200,
+          "bossKills": 5,
+          "fish": {},
+          "bosses": {},
+          "weapons": {},
+          "evolutions": {},
+          "items": {},
+          "maps": {},
+          "ach": {},
+          "challenge": {},
+          "mastery": {},
+          "tide": {},
+          "contracts": 0,
+          "endgame": {
+            "abyss": {
+              "runs": 0,
+              "clears": 0,
+              "bestScore": 0,
+              "bestTime": 0,
+              "bestKills": 0
+            },
+            "eye": {
+              "runs": 0,
+              "clears": 0,
+              "bestScore": 0,
+              "bestTime": 0,
+              "bestKills": 0
+            },
+            "eyeUnlocked": false
+          },
+          "updatedAt": 0
+        },
+        "career": {
+          "v": 5,
+          "runs": 7,
+          "wins": 4,
+          "bestKills": 99,
+          "bestScore": 9000,
+          "bestTime": 200,
+          "bestCombo": 0,
+          "bestDps": 0,
+          "deathsByCause": {},
+          "bossKills": 5,
+          "streak": 0,
+          "bestStreak": 0,
+          "recent": [],
+          "seenW": [],
+          "seenE": [],
+          "seenAll": false,
+          "updatedAt": 1797530832444
+        }
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "存档.世界档 v1→v2 迁移",
+      "detail": "isles=unknown blueprints=['weapon_reefspike']",
+      "dep": "",
+      "evidence": {
+        "v": 2,
+        "isles": {
+          "state": "unknown",
+          "progress": 0,
+          "cleared": false,
+          "boss": false,
+          "firstClear": false,
+          "clears": 0
+        },
+        "lagoon": {
+          "state": "surveyed",
+          "progress": 3,
+          "cleared": true,
+          "boss": true,
+          "firstClear": true,
+          "clears": 1
+        },
+        "blueprints": [
+          "weapon_reefspike"
+        ],
+        "nodes": [
+          "lagoon_intro"
+        ],
+        "ending": false
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "存档.损坏/未来版本回落默认",
+      "detail": "{'runs': 0, 'metaRelics': 0, 'worldV': 2, 'worldIsles': 'unknown'}",
+      "dep": "",
+      "evidence": {
+        "runs": 0,
+        "metaRelics": 0,
+        "worldV": 2,
+        "worldIsles": "unknown"
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "环境.无 WebGL 可完成一局",
+      "detail": "players=1 scene=game",
+      "dep": "",
+      "evidence": {
+        "hasGame": true,
+        "scene": "menu",
+        "worldReady": true,
+        "hasSeaGL": false,
+        "ctxId": "?",
+        "errs": [],
+        "errText": "",
+        "started": true,
+        "ran": true,
+        "sceneAfter": "game",
+        "players": 1,
+        "hp": 116,
+        "result": true
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "仿真.648 驱动可运行且同种子可复现",
+      "detail": "version=p18-d2-sim-1 win=True same=True missing=[]",
+      "dep": "",
+      "evidence": {
+        "info": {
+          "version": "p18-d2-sim-1",
+          "weapons": [
+            "broadside",
+            "lightning",
+            "lantern",
+            "dolphin",
+            "whirlpool",
+            "charge",
+            "frost",
+            "mine",
+            "beacon",
+            "ballista",
+            "whalesong",
+            "tentacle",
+            "trawl",
+            "depthcharge",
+            "whaleoil"
+          ],
+          "evolutions": [
+            "broadside->sail:连环炮阵",
+            "lightning->compass:风暴之心",
+            "whirlpool->tide:深渊潮汐",
+            "frost->tide:深渊寒潮",
+            "mine->tide:深渊雷区",
+            "beacon->compass:焚天灯塔",
+            "tentacle->school:深渊触须",
+            "trawl->tide:深渊拖网",
+            "depthcharge->keel:连环震爆",
+            "whaleoil->net:燃海鲸油",
+            "ballista->keel:猎首重弩",
+            "mine->tide:迎潮猎雷",
+            "whalesong->school:引潮鲸歌"
+          ],
+          "ships": [
+            "sail",
+            "ram",
+            "lantern",
+            "ship_icebreaker",
+            "ship_fisher"
+          ],
+          "picksPerLevelConfig": 2,
+          "goals": {
+            "xpBase": 50,
+            "xpGrowth": 1.14,
+            "maxLevel": 18,
+            "picksPerLevel": 2,
+            "killXp": 1,
+            "levelXpMul": [
+              0.72,
+              0.52,
+              0.68,
+              0.65,
+              0.69,
+              0.73,
+              1.11,
+              1.44,
+              1.54
+            ],
+            "orb": {
+              "magnetRadius": 130,
+              "earlyMagnetUntil": 40,
+              "earlyMagnetBonus": 40,
+              "magnetSpeed": 330,
+              "pickupRadius": 20,
+              "life": 26,
+              "max": 140,
+              "capMerge": 999
+            },
+            "levelPause": true
+          }
+        },
+        "run1": {
+          "win": true,
+          "duration": 180.03,
+          "causeKey": "puffer",
+          "firstLevelAt": 19.141666666666776,
+          "firstEvoAt": 73.26,
+          "panelsPerLevel": 1,
+          "picksPerLevel": 2,
+          "weapons": {
+            "broadside": 5,
+            "whirlpool": 2,
+            "charge": 2,
+            "ballista": 2
+          },
+          "evoNames": [
+            "连环炮阵",
+            "深渊潮汐"
+          ],
+          "level": 10,
+          "evolutions": 2
+        },
+        "run2": {
+          "win": true,
+          "duration": 180.03,
+          "causeKey": "puffer",
+          "firstLevelAt": 19.141666666666776,
+          "firstEvoAt": 73.26,
+          "panelsPerLevel": 1,
+          "picksPerLevel": 2,
+          "weapons": {
+            "broadside": 5,
+            "whirlpool": 2,
+            "charge": 2,
+            "ballista": 2
+          },
+          "evoNames": [
+            "连环炮阵",
+            "深渊潮汐"
+          ],
+          "level": 10,
+          "evolutions": 2
+        },
+        "noitems": {
+          "win": true,
+          "duration": 180.01,
+          "causeKey": "coral",
+          "firstLevelAt": 27.275000000000514,
+          "firstEvoAt": 72.72,
+          "panelsPerLevel": 1,
+          "picksPerLevel": 2,
+          "weapons": {
+            "broadside": 3,
+            "whirlpool": 1,
+            "ballista": 3,
+            "depthcharge": 3
+          },
+          "evoNames": [
+            "连环炮阵",
+            "猎首重弩",
+            "连环震爆"
+          ],
+          "level": 9,
+          "evolutions": 3
+        }
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "包体.测试/仿真逻辑不进入游戏包",
+      "detail": "打包文件 269 个，测试泄漏 0；package-check: 发布包：269 文件 · 3.70 MB（上限 4.00 MB）",
+      "dep": "",
+      "evidence": {
+        "leaked": [],
+        "packageCheckLine": "发布包：269 文件 · 3.70 MB（上限 4.00 MB）",
+        "packageCheckExit": 0,
+        "packageCheckTail": [
+          "忽略规则回归：24/24 通过（根点文件/依赖/开发目录排除，运行时文件保留）",
+          "发布包：269 文件 · 3.70 MB（上限 4.00 MB）",
+          "体积构成：.js 2.72MB/111  .png 0.74MB/150  .jpg 0.23MB/3  .json 0.00MB/3  (none) 0.00MB/1",
+          "PACK CHECK: PASS（根点文件、docs/、.shots/、_sim/、tools/、server/、js.bak/、开发页与中间件均已排除）"
+        ]
+      }
+    },
+    {
+      "status": "PASS",
+      "name": "B4.新内容数据/机制/入口",
+      "detail": "被动 11 / 道具 15 / 敌人 12; 问题=[]",
+      "dep": "",
+      "evidence": {
+        "counts": {
+          "passives": 11,
+          "passiveCfg": 11,
+          "items": 15,
+          "fish": 12,
+          "kinds": 12
+        },
+        "picked": {
+          "ember": 1,
+          "undertow": 1,
+          "barnacle": 1
+        },
+        "ember": true,
+        "barnacle": true,
+        "undertow": {
+          "dashOk": true,
+          "spawned": true,
+          "pulled": true,
+          "slowed": true
+        },
+        "loader": {
+          "refill": 0.08,
+          "timer": 0.307
+        },
+        "tar": {
+          "zone": true,
+          "slowed": true,
+          "oil": true
+        },
+        "tarFire": true,
+        "bell": {
+          "decoy": true,
+          "gone": true,
+          "wet": true
+        },
+        "grapple": {
+          "pulled": true,
+          "behind": true,
+          "wet": true
+        },
+        "moor": {
+          "buff": true,
+          "fishPull": true
+        },
+        "moorRelease": {
+          "wet": true,
+          "off": true
+        },
+        "rammer": {
+          "wind": true,
+          "rush": true
+        },
+        "siphon": {
+          "zone": true,
+          "pushed": true
+        },
+        "herald": {
+          "charged": true,
+          "aEmp": true,
+          "cleansed": true,
+          "healed": true
+        },
+        "waveHasNew": [
+          "tar",
+          "bell",
+          "grapple",
+          "moor"
+        ],
+        "comboHints": [
+          "powder+tar",
+          "bell+vortex"
+        ]
+      }
+    }
+  ]
+}

@@ -96,8 +96,6 @@ export function createArsenal(sim, ship) {
       const sail = Math.max(0, Math.round(p.sail || 0));
       ship.speedBonus = 0.06 * sail;
 
-      const draught = Math.max(0, Math.round(p.draught || 0));
-      ship.maxHp = (ship.baseMaxHp || ship.maxHp) + 24 * draught;
       ship.hp = Math.min(ship.hp, ship.maxHp);
     },
     update(dt, fish, events) {

@@ -233,21 +233,30 @@ export const RETIRED_EVOLUTIONS = [
   { name: '风暴鸥群', from: '海鸥群', lore: '鸥群铺开时，远处的鱼还没靠近就先少了一半。' },
   { name: '天怒雷暴', from: '雷暴云', lore: '雷暴云压低到桅杆高度，落雷密得像雨。' },
   { name: '深渊锚链', from: '漩涡锚', lore: '前后双锚同时落水，整条航道都在往中间塌。' },
+  // P19-10 卡池清理：648 选取率长期低于 5% 且与本体/分支职责重复的 5 条进化退役
+  { name: '深渊诱灯', from: '照明灯笼 · P19-10 退役', lore: '灯域变成一口井，鱼被吸进来，再被烧成荧光。已并入照明灯笼本体的诱鱼+灼烧。' },
+  { name: '破城冲角', from: '突进冲角 · P19-10 退役', lore: '冲角把船变成一枚会回头的炮弹。纯延长冲刺/增伤，与突进冲角本体重复。' },
+  { name: '鲸骨巨弩', from: '船首弩 · P19-10 退役', lore: '三连重弩成扇面展开，硬壳也只是一层纸。由分支「猎首重弩」的单点钉杀替代。' },
+  { name: '鲸群', from: '海豚伙伴 · P19-10 退役', lore: '一头海豚变成一群，整片海面都在替你冲锋。纯数量/伤害，不产生新决策。' },
+  { name: '深渊鲸歌', from: '鲸歌 · P19-10 退役', lore: '双声波叠在一起，鱼群被推成两半。与分支「引潮鲸歌」的向心聚怪职责冲突，保留分支。' },
 ];
 export const RETIRED_EVOLUTION_NAMES = RETIRED_EVOLUTIONS.map((e) => e.name);
 
-// ── 被动（12）───────────────────────────────────────────────────────
-export const PASSIVE_ORDER = ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'draught', 'ember', 'undertow', 'barnacle'];
+// ── 被动（11）───────────────────────────────────────────────────────
+export const PASSIVE_ORDER = ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle'];
+export const RETIRED_PASSIVE_ORDER = ['draught'];
+export const RETIRED_PASSIVES = {
+  draught: { name: '吃水线改装', desc: '最大船体 +24/级', lore: '吃水线改装换来更厚的船体。', from: '被动 · P19-10 退役：纯数值且图鉴承诺了不存在的减速代价' },
+};
 export const PASSIVE_LORE = {
   sail: '多一块帆，就多一分在风暴里掉头的余地。',
-  compass: '罗盘不指北，只指雷会落在哪里。',
-  ram: '撞角是把"躲"换成"撞"的改装。',
-  net: '渔网让灯照到的地方变成真正的陷阱。',
-  school: '群游本能：召唤物会学着鱼群一起围猎。',
-  tide: '潮汐共鸣把漩涡与雷暴的范围一起推大。',
-  keel: '破浪龙骨让冲撞更重，也更难停下。',
+  compass: '罗盘不指北，只把感电的连锁往外推一圈。',
+  ram: '撞角是把"躲"换成"撞"的改装；撞上去还会把鱼打湿。',
+  net: '渔网淋过灯油：火沾上就久烧，油污也挂得更久。',
+  school: '群游本能：召唤物会学着鱼群一起围猎，咬中就把鱼打湿。',
+  tide: '潮汐共鸣把漩涡、寒潮与湿身一起往深里推。',
+  keel: '破浪龙骨让冲撞更重，碎冰也更碎。',
   loader: '装填索具缩短舷炮的呼吸；鱼沉得越多，下一轮来得越快。',
-  draught: '吃水线改装换来更厚的船体，也换来更慢的转向。',
   ember: '火星不灭，它只沿着鱼群一路借道。',
   undertow: '船冲过去的地方，海自己会留下一口回流的涡。',
   barnacle: '撞上来的东西，先替船背上一层甩不掉的壳。',
@@ -256,32 +265,34 @@ export const PASSIVE_LORE = {
 // 三选一窄卡用的短句版（与武器同理）：不写画面，只写这一级拿到什么。
 export const PASSIVE_LORE_SHORT = {
   sail: '航速提升',
-  compass: '雷击范围',
-  ram: '撞角强化',
-  net: '诱灯范围',
-  school: '召唤增伤',
-  tide: '漩涡雷暴范围',
-  keel: '冲撞更重',
+  compass: '感电连锁',
+  ram: '撞角与湿身',
+  net: '火油更久',
+  school: '召唤增伤打湿',
+  tide: '水冰控场更久',
+  keel: '冲撞与碎冰',
   loader: '击沉回填装填',
-  draught: '船体更厚',
   ember: '燃烧传火',
   undertow: '冲刺落点聚鱼',
   barnacle: '撞船者拖慢易伤',
 };
 
-// ── 进化（12 条，一把武器一条）──────────────────────────────────────
+// 被动规则唯一来源：局内卡面 / 图鉴 / 单一数据源检查都读这里（数值仍只在 config.js）
+export const PASSIVE_RULE = Object.fromEntries(
+  [...PASSIVE_ORDER, ...RETIRED_PASSIVE_ORDER].map((id) => [
+    id,
+    ((CONFIG.weapons || {})[id] || RETIRED_PASSIVES[id] || {}).desc || '',
+  ]),
+);
+
+// ── 进化（13 条可用；5 条低选取/职责重复的已于 P19-10 退役见 RETIRED_EVOLUTIONS）──
 export const EVOLUTIONS = [
   { name: '连环炮阵', weapon: 'broadside', passive: 'sail', lore: '两舷炮口连成一片，齐射变成持续的火墙。' },
   { name: '风暴之心', weapon: 'lightning', passive: 'compass', lore: '落雷开始自己找目标，电鳗的每一次突进都像在献祭。' },
-  { name: '深渊诱灯', weapon: 'lantern', passive: 'net', lore: '灯域变成一口井，鱼被吸进来，再被烧成荧光。' },
-  { name: '鲸群', weapon: 'dolphin', passive: 'school', lore: '一头海豚变成一群，整片海面都在替你冲锋。' },
   { name: '深渊潮汐', weapon: 'whirlpool', passive: 'tide', lore: '漩涡不再消失，它只是换一个更深的中心。' },
-  { name: '破城冲角', weapon: 'charge', passive: 'ram', lore: '冲角把船变成一枚会回头的炮弹。' },
   { name: '深渊寒潮', weapon: 'frost', passive: 'tide', lore: '寒潮冻住的不只是鱼，还有它们扑上来的那口气。' },
   { name: '深渊雷区', weapon: 'mine', passive: 'tide', lore: '水雷开始连环引爆，船尾拖出一条会炸的路。' },
   { name: '焚天灯塔', weapon: 'beacon', passive: 'compass', lore: '双光束交叉扫过海面，照到的地方只剩焦痕。' },
-  { name: '鲸骨巨弩', weapon: 'ballista', passive: 'keel', lore: '三连重弩成扇面展开，硬壳也只是一层纸。' },
-  { name: '深渊鲸歌', weapon: 'whalesong', passive: 'school', lore: '双声波叠在一起，鱼群被推成两半。' },
   { name: '深渊触须', weapon: 'tentacle', passive: 'school', lore: '幼体长成，触手开始主动把鱼拖向船底。' },
   { name: '深渊拖网', weapon: 'trawl', passive: 'tide', lore: '网口张开到船身两侧，兜住的鱼被一路拖回网心。' },
   { name: '连环震爆', weapon: 'depthcharge', passive: 'keel', lore: '两枚深弹一前一后砸进海里，整片海面都被从底下掀起来。' },
@@ -292,16 +303,21 @@ export const EVOLUTIONS = [
   { name: '引潮鲸歌', weapon: 'whalesong', passive: 'school', branch: true, lore: '声波不再把人推开，而是把普通鱼群往船周里收，湿寒交加把它们冻在船边；河豚、电鳗与鮟鱇不吃这套，引信也不再被吹灭，换来的是把整团饵鱼押到炮口前。' },
 ];
 
-// ── 道具（16）───────────────────────────────────────────────────────
-export const ITEM_ORDER = ['repair', 'raft', 'ghost', 'sail', 'powder', 'vortex', 'horn', 'stasis', 'recon', 'light', 'cloak', 'sonar', 'tar', 'bell', 'grapple', 'moor'];
+// ── 道具（15）───────────────────────────────────────────────────────
+// P19-10：声呐浮标（怪/威胁透视）并入海鸟侦察（资源 + 威胁高亮），不再单列卡池/图鉴
+export const ITEM_ORDER = ['repair', 'raft', 'ghost', 'sail', 'powder', 'vortex', 'horn', 'stasis', 'recon', 'light', 'cloak', 'tar', 'bell', 'grapple', 'moor'];
+export const RETIRED_ITEM_ORDER = ['sonar'];
+export const RETIRED_ITEMS = {
+  sonar: { name: '声呐浮标', lore: '把黑暗里的轮廓一个个点出来。', from: '信息道具 · P19-10 并入海鸟侦察' },
+};
 export const ITEM_NAMES = {
   repair: '修理包', raft: '救生筏', ghost: '幽灵帆', sail: '顺风旗', powder: '超载火药', vortex: '漩涡瓶',
-  horn: '海怪号角', stasis: '静滞网', recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷', sonar: '声呐浮标',
+  horn: '海怪号角', stasis: '静滞网', recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷',
   tar: '焦油罐', bell: '声饵铃', grapple: '拖钩索', moor: '定海锚',
 };
 export const ITEM_CAT = {
   repair: ['生存', '#9fe8cf'], raft: ['生存', '#9fe8cf'], ghost: ['生存', '#9fe8cf'], moor: ['生存', '#9fe8cf'],
-  recon: ['信息', '#8fd8ff'], light: ['信息', '#8fd8ff'], cloak: ['信息', '#8fd8ff'], sonar: ['信息', '#8fd8ff'],
+  recon: ['信息', '#8fd8ff'], light: ['信息', '#8fd8ff'], cloak: ['信息', '#8fd8ff'],
   horn: ['干扰', '#d8a8ff'], vortex: ['干扰', '#d8a8ff'], stasis: ['干扰', '#d8a8ff'], tar: ['干扰', '#d8a8ff'], bell: ['干扰', '#d8a8ff'],
   powder: ['强化', '#ffd98e'], sail: ['强化', '#ffd98e'], grapple: ['强化', '#ffd98e'],
 };
@@ -314,14 +330,31 @@ export const ITEM_LORE = {
   vortex: '把一小片海拧成瓶，扔出去。',
   horn: '海怪的号角，吹散的是鱼，不是恐惧。',
   stasis: '静滞网落下时，连浪花都停半拍。',
-  recon: '海鸟看得比你远，也比你先怕。',
+  recon: '海鸟看得比你远，也比你先怕：补给、宝箱与威胁一起标出来。',
   light: '雾中灯塔只照亮船周，但足够让你看清脚下的路。',
   cloak: '海藻斗篷让鱼群忘记你，鲨鱼也是。',
-  sonar: '声呐浮标把黑暗里的轮廓一个个点出来。',
   tar: '一罐熬稠的焦油，泼出去就粘住一片海；点火之前，它只是慢。',
   bell: '铃响的地方有鱼，船在不在那里不重要。',
   grapple: '把够得着的鱼拽到船头来——前提是你正好面向它。',
   moor: '把锚砸进浪里：船停两秒，海替你收网。',
+};
+// 道具规则唯一来源（编号/时长/数值全部来自 config.js；单源检查与 check:text 都读这里）
+export const ITEM_RULE = {
+  repair: `立刻回复 ${Math.round(CONFIG.items.repair * 100)}% 船体 · 解毒/解电`,
+  sail: '12 秒顺风加速 · 极速 +24%',
+  powder: '10 秒火药增伤 · 炮伤 +42%',
+  ghost: '幽灵帆：血量低于 28% 触发 7 秒虚影 · 清毒/解电',
+  vortex: '漩涡瓶 6 秒：聚鱼',
+  horn: '海怪号角：惊散周围鱼 3.2 秒',
+  recon: '海鸟侦察：资源高亮 6 秒 · 威胁透视 10 秒',
+  light: '雾中灯塔：照亮船周 3 秒 · 风暴免伤',
+  cloak: '海藻斗篷：隐身 6 秒',
+  raft: `救生筏：${CONFIG.items.raft.time} 秒持续回复 ${Math.round(CONFIG.items.raft.heal * 100)}%`,
+  stasis: '静滞网：冻结 1.8 秒',
+  tar: `焦油罐：${CONFIG.items.tar.time} 秒减速区 · 减速 ${Math.round(CONFIG.items.tar.slow * 100)}% · 火药点成火海`,
+  bell: `声饵铃：${CONFIG.items.bell.time} 秒引鱼 · 半径 ${CONFIG.items.bell.radius} · 结束震散打湿`,
+  grapple: `拖钩索：钩船头前 ${CONFIG.items.grapple.max} 条鱼 · 定身 ${CONFIG.items.grapple.stun} 秒并打湿`,
+  moor: `定海锚：定船 ${CONFIG.items.moor.time} 秒 · 半径 ${CONFIG.items.moor.radius} 聚鱼减速 · 结束震开打湿`,
 };
 
 // ── 解锁线索 / 数值 ─────────────────────────────────────────────────
@@ -365,7 +398,9 @@ export function weaponStats(id) {
 
 export function passiveStats(id) {
   const w = (CONFIG.weapons || {})[id];
-  return w ? (w.desc || `最高 Lv${w.maxLevel}`) : '';
+  if (w) return w.desc || `最高 Lv${w.maxLevel}`;
+  const rp = RETIRED_PASSIVES[id];
+  return rp ? rp.desc : '';
 }
 
 export function itemStats(id) {
@@ -379,10 +414,10 @@ export function itemStats(id) {
     case 'vortex': return `${num(ic.vortexTime, 1)}s 漩涡 · 半径 ${num(ic.vortexRadius)}`;
     case 'horn': return `惊散 ${num(ic.hornRadius)} 范围 · ${num(ic.hornScare, 1)}s`;
     case 'stasis': return `冻结 ${num(ic.stasis && ic.stasis.time, 1)}s · 半径 ${num(ic.stasis && ic.stasis.radius)}`;
-    case 'recon': return `${num(ic.reconTime, 0)}s 资源高亮`;
-    case 'light': return `${num(ic.lightTime, 0)}s 照明 · 半径 ${num(ic.lightRadius)}`;
-    case 'cloak': return `${num(ic.cloakTime, 0)}s 隐身`;
-    case 'sonar': return `${num(ic.sonar && ic.sonar.time, 0)}s 威胁高亮`;
+    case 'recon': return `${num(ic.reconTime, 0)}s 资源高亮 · ${num(ic.sonar && ic.sonar.time, 0)}s 威胁透视`;
+    case 'light': return `${num(ic.lightTime, 0)}s 照明 · 风暴免伤 · 半径 ${num(ic.lightRadius)}`;
+    case 'cloak': return `${num(ic.cloakTime, 0)}s 隐身 · 不被索敌`;
+    case 'sonar': return `${num(ic.sonar && ic.sonar.time, 0)}s 威胁高亮（已并入海鸟侦察）`;
     case 'tar': return `${num(ic.tar && ic.tar.time, 1)}s 焦油区 · 减速 ${pct((ic.tar && ic.tar.slow) || 0)}`;
     case 'bell': return `${num(ic.bell && ic.bell.time, 1)}s 声饵 · 半径 ${num(ic.bell && ic.bell.radius)}`;
     case 'grapple': return `钩 ${num(ic.grapple && ic.grapple.max)} 条 · 定身 ${num(ic.grapple && ic.grapple.stun, 1)}s`;
@@ -431,15 +466,17 @@ export function entryView(group, id, data = {}) {
     lore = WEAPON_LORE[id] || (retired && retired.lore) || '';
     cat = retired ? '已退役' : '武器';
   } else if (group === 'passives') {
-    meta = { name: ((CONFIG.weapons || {})[id] || {}).name || id };
+    const rp = RETIRED_PASSIVES[id];
+    meta = { name: ((CONFIG.weapons || {})[id] || rp || {}).name || id };
     stats = passiveStats(id);
-    lore = PASSIVE_LORE[id] || '';
-    cat = '被动';
+    lore = PASSIVE_LORE[id] || (rp && rp.lore) || '';
+    cat = rp ? '已退役' : '被动';
   } else if (group === 'items') {
-    meta = { name: ITEM_NAMES[id] || id };
+    const ri = RETIRED_ITEMS[id];
+    meta = { name: ITEM_NAMES[id] || (ri && ri.name) || id };
     stats = itemStats(id);
-    lore = ITEM_LORE[id] || '';
-    cat = (ITEM_CAT[id] || ['道具'])[0];
+    lore = ITEM_LORE[id] || (ri && ri.lore) || '';
+    cat = ri ? '已退役' : (ITEM_CAT[id] || ['道具'])[0];
   } else if (group === 'maps') {
     meta = MAPS[id];
     if (!meta) return null;
@@ -471,7 +508,7 @@ export function entryView(group, id, data = {}) {
     : group === 'boss' ? BOSS[id].hint
       : group === 'maps' ? MAPS[id].hint
         : group === 'evolutions' ? '完成一次对应进化'
-          : group === 'items' ? '拾取并使用一次该道具'
+          : (group === 'items' && !RETIRED_ITEMS[id]) ? '拾取并使用一次该道具'
             : '升级双选中持有一次';
   return { group, id, locked, count, name: meta.name, cat, stats, lore, sprite, art, hint };
 }

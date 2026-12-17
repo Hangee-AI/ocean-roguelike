@@ -16,6 +16,8 @@ import { regionForBlueprint, REGIONS, WORLD } from './worlddata.js';
 import { masteryState, shipMasteryDef } from './mastery.js';
 import {
   entryView, progressOf, FISH_ORDER, BOSS_ORDER, MAP_ORDER,
+  WEAPON_ORDER, PASSIVE_ORDER, ITEM_ORDER, EVOLUTIONS,
+  WEAPON_LORE, PASSIVE_RULE, ITEM_RULE, ITEM_NAMES, ITEM_CAT,
   WEAPON_LORE_SHORT, P18_NEW, P18_CATALOG, p18BadgeActive,
   isP18NewEvolution, isP18NewWeapon,
 } from './codexdata.js';
@@ -84,53 +86,8 @@ function _mkCanvas(w, h) {
 }
 
 
-// 图鉴文案：一句航海语汇描述 + 一句真实机制代价，不写数值。
-const CODEX_WEAPON_DESC = {
-  broadside: '两舷炮口贴着浪线张开，鱼群从哪边过，哪边就犁出一道白浪。它只认两舷，船头船尾是空档；鱼贴上来时，炮口转不过来。',
-  lightning: '桅顶先亮一下，雷再落下来；被点名的鱼，连旁边的水一起导电。雷只找最近的，落完要等云再聚；鱼一散，它就劈空。',
-  lantern: '灯不照路，只把饵鱼一层层骗到船边；灯油滴进水里，海面自己烧起来。河豚、电鳗、鮟鱇不买灯的账；灯域之外，火够不着。',
-  dolphin: '海豚不认船，只认最近的鱼；你转舵，它们先一步扑上去。只咬最近的，鱼一多就顾此失彼；离船太远，会被浪叫回来。',
-  whirlpool: '螺号一响，最密的那团鱼底下先塌出一个涡；鱼越挤，涡转得越沉。它先把鱼拧成一团，河豚也一起被拧进来；空放一次，只能等下一阵潮。',
-  charge: '船头压低，整条船像一枚离膛的炮弹；撞开的缺口，就是你逃出去的路。冲出去就收不回；撞进鱼堆，也可能撞进河豚的引信。',
-  tentacle: '幼体趴在船尾，触手先探出去，谁贴得最近，就先挨一鞭。手短，只打船边；抽开的鱼，也可能被抽出你的火圈。',
-  frost: '船周的海水先结出一层薄霜，靠上来的鱼越游越慢，最后连扑上来的那口气都冻住。它冻得死鱼，却杀得慢；只护船周，远处的冷枪它管不着。',
-  mine: '水雷从船尾滑下去，引信亮着，等追兵自己撞上来；炸开时，连海面都跟着塌一下。雷要上膛，贴脸才炸；只布在船尾，鱼从船头来就白等。',
-  beacon: '灯室一转，光柱贴着海面扫过去；照到的鱼先焦，再慢下来。它只扫一条线，转得慢；光柱背后，是它照不到的盲区。',
-  ballista: '船头一沉，重弩贴着浪面钻出去，硬壳在它面前像一层湿纸。只打船头那一条线，转舵就断火；一矢落空，装填白费。',
-  whalesong: '一声鲸歌从船底推出去，鱼群像被一只大手抹开；河豚的引信，也在声浪里灭了。它把鱼推开，也把你的炮线推开；伤害不重，救的是命，不是账。',
-  trawl: '船尾拖着一张张开的大网，船开到哪里，网就把身后的鱼一路兜住，湿透的鳞片挂在网眼上。停船网就瘪下去；它只兜船尾拖过的那条路，船头来的鱼它管不着。',
-  depthcharge: '深水炸弹从船头抛出去，越过船边的鱼群，落到远处最密的那一团才沉下去炸开。近处和船侧都是它的死角；船头没对准远处鱼群，它就不落弹；引信还要等一息，鱼散了就只炸起一柱水。',
-  whaleoil: '鲸油顺着船头喷筒泼出去，把面朝的那片鱼浇得又黏又滑，海面也浮起一层油。油本身烧不死鱼；没有火源，它只是让鱼游得慢一点。',
-};
-// 撞角的配置描述与分级表不一致，这里只写机制、不写数字，避免图鉴给出错误承诺。
-// 其余条目保持手写文案，由 tools/check_text_values.mjs 对照 config 校验。
-const CODEX_PASSIVE_DESC = {
-  sail: '航速 +6%/级；与舷炮组成进化线',
-  compass: '雷击范围 +15%', ram: '撞角附加撞击伤害', net: '诱灯范围 +15%',
-  school: '召唤物伤害 +26%', tide: '漩涡范围 +17%',
-  keel: '冲撞伤害 +20%', loader: '舷炮击沉鱼回填装填', draught: '最大船体 +24',
-  ember: `燃烧的鱼会引燃附近鱼群（半径 ${(CONFIG.weapons.ember.radius[0])}→${(CONFIG.weapons.ember.radius[2])}）`,
-  undertow: `冲刺/跳浪落点留下 ${CONFIG.weapons.undertow.time[0]}→${CONFIG.weapons.undertow.time[2]} 秒聚鱼暗流`,
-  barnacle: `撞船的鱼被藤壶拖慢并易伤 ${Math.round(CONFIG.weapons.barnacle.amp[0] * 100)}%→${Math.round(CONFIG.weapons.barnacle.amp[2] * 100)}%`,
-};
-const CODEX_ITEM_DESC = {
-  // 数值直接从 config 取值：另一条线调平衡时图鉴不会漂移
-  repair: `立刻回复 ${Math.round(CONFIG.items.repair * 100)}% 船体 · 解毒/解电`, sail: '12 秒顺风加速 · 极速 +24%', powder: '10 秒火药增伤 · 炮伤 +42%',
-  ghost: '幽灵帆：血量低于 28% 触发 7 秒虚影', vortex: '漩涡瓶 6 秒：聚鱼', horn: '海怪号角：惊散周围鱼 3.2 秒',
-  recon: '海鸟侦察：资源高亮 6 秒', light: '雾中灯塔：照亮船周 3 秒', cloak: '海藻斗篷：隐身 6 秒',
-  raft: `救生筏：${CONFIG.items.raft.time} 秒持续回复 ${Math.round(CONFIG.items.raft.heal * 100)}%`, sonar: '声呐浮标：10 秒探鱼', stasis: '静滞网：冻结 1.8 秒',
-  tar: `焦油罐：${CONFIG.items.tar.time} 秒减速区 · 减速 ${Math.round(CONFIG.items.tar.slow * 100)}% · 火药点成火海`,
-  bell: `声饵铃：${CONFIG.items.bell.time} 秒引鱼 · 半径 ${CONFIG.items.bell.radius} · 结束震散打湿`,
-  grapple: `拖钩索：钩船头前 ${CONFIG.items.grapple.max} 条鱼到船首 · 定身 ${CONFIG.items.grapple.stun} 秒并打湿`,
-  moor: `定海锚：定船 ${CONFIG.items.moor.time} 秒 · 半径 ${CONFIG.items.moor.radius} 聚鱼减速 · 结束震开打湿`,
-};
-// 道具四分法（设计文档 §8.1）：只标定位，不再给四种彩色（美术宪法 §1）
-const ITEM_CAT = {
-  repair: ['生存'], raft: ['生存'], ghost: ['生存'], moor: ['生存'],
-  recon: ['信息'], light: ['信息'], cloak: ['信息'],
-  sonar: ['信息'], horn: ['干扰'], vortex: ['干扰'],
-  stasis: ['干扰'], tar: ['干扰'], bell: ['干扰'], powder: ['强化'], sail: ['强化'], grapple: ['强化'],
-};
+// 图鉴文案统一从 codexdata 单一来源读取（P19-10）：武器=WEAPON_LORE、被动=PASSIVE_RULE、
+// 道具=ITEM_RULE/ITEM_NAMES/ITEM_CAT；菜单不再保留第二份手写表。
 // 战绩页死因显示名（与 result.js 的死因分类一致）
 const CAUSE_LABEL = {
   puffer: '河豚自爆', angler: '灯鮟鱇拖拽', summon: '母巢围杀', fish: '鱼群撞沉',
@@ -148,34 +105,18 @@ const STATUS_SYNERGY = {
 const PASSIVE_SYNERGY = {
   sail: '无状态·直接数值', compass: '感电连锁更远', ram: '冲撞附带湿身', net: '燃烧/油污更久',
   school: '召唤物命中打湿', tide: '湿身/冻结更稳', keel: '碎冰更狠', loader: '击沉回填舷炮',
-  draught: '无状态·直接数值', ember: '燃烧传火', undertow: '冲刺落点聚鱼',
-  barnacle: '撞船者拖慢易伤',
+  ember: '燃烧传火', undertow: '冲刺落点聚鱼', barnacle: '撞船者拖慢易伤',
 };
 const EVO_SYNERGY = {
   '连环炮阵': '引燃→油污爆燃', '风暴之心': '湿身额外传导',
-  '深渊诱灯': '灯油点燃油污', '鲸群': '召唤物打湿',
-  '深渊潮汐': '持续打湿', '破城冲角': '撞碎冻结',
-  '深渊寒潮': '湿→冻结', '深渊触须': '召唤物打湿', '深渊雷区': '留油→遇火引爆',
-  '焚天灯塔': '点燃油污', '鲸骨巨弩': '击碎冻结', '深渊鲸歌': '声波打湿',
+  '深渊潮汐': '持续打湿', '深渊寒潮': '湿→冻结', '深渊触须': '召唤物打湿',
+  '深渊雷区': '留油→遇火引爆', '焚天灯塔': '点燃油污',
   '深渊拖网': '拖网打湿聚拢', '连环震爆': '击碎冻结 / 引爆油池', '燃海鲸油': '双油池引燃',
   // P18-A4 分支进化
   '猎首重弩': '高价值单体 → 钉身集火', '迎潮猎雷': '船头抛雷 → 震湿接雷/冰', '引潮鲸歌': '向心聚怪（不推开/不解引信）',
 };
-const CODEX_EVOLVE = [
-  ['broadside', 'sail', '连环炮阵'], ['lightning', 'compass', '风暴之心'],
-  ['lantern', 'net', '深渊诱灯'],
-  ['dolphin', 'school', '鲸群'],
-  ['whirlpool', 'tide', '深渊潮汐'],
-  ['charge', 'ram', '破城冲角'], ['frost', 'tide', '深渊寒潮'],
-  ['tentacle', 'school', '深渊触须'], ['mine', 'tide', '深渊雷区'],
-  ['beacon', 'compass', '焚天灯塔'], ['ballista', 'keel', '鲸骨巨弩'],
-  ['whalesong', 'school', '深渊鲸歌'],
-  ['trawl', 'tide', '深渊拖网'], ['depthcharge', 'keel', '连环震爆'],
-  ['whaleoil', 'net', '燃海鲸油'],
-  // P18-A4 分支进化（与主进化同门槛、同组互斥二选一）
-  ['mine', 'tide', '迎潮猎雷'], ['ballista', 'keel', '猎首重弩'],
-  ['whalesong', 'school', '引潮鲸歌'],
-];
+// 进化列表单一来源：直接由 codexdata.EVOLUTIONS 生成，不再手写第二张表（P19-10）
+const CODEX_EVOLVE = EVOLUTIONS.map((e) => [e.weapon, e.passive, e.name]);
 
 const ERR_TEXT = {
   offline: '联机服未连接，请检查网络或点击重新连接',
@@ -297,6 +238,15 @@ export class Menu {
 
   setSaveNotice(text) {
     this.saveNoticeText = text || '';
+  }
+
+  // P19-10：同屏只保留一个模态层——任何顶层面板打开前先关掉其它面板
+  _closeModals(keep = null) {
+    for (const k of ['showSettings', 'showFeedback', 'showShipyard', 'showShipViewer',
+      'showBoard', 'showDaily', 'showModes', 'showLobby', 'showCodex', 'showHelp']) {
+      if (k !== keep) this[k] = false;
+    }
+    if (keep !== 'showLegal') this.showLegal = null;
   }
 
   // 模式轮播只展示不依赖海图的模式；solo 由海图启航，不在这里循环。
@@ -647,6 +597,7 @@ export class Menu {
 
   // ── 联机大厅（《发售路线图》§5；接线清单见 js/net/联机大厅接入说明.md §4） ──
   _openLobby() {
+    this._closeModals('showLobby');
     this.showLobby = true;
     this.netError = '';
     this._ensureNet();
@@ -960,6 +911,7 @@ export class Menu {
       const info = this._nextUnlockInfo();
       if (info.action === 'world') return 'world';
       if (info.action === 'ship') { this._openShipViewer(); return null; }
+      this._closeModals('showCodex');
       this.showCodex = true;
       try { if (this.archive) this.archive.reload(); } catch (e) { /* ignore */ }
       this.codexTab = info.action === 'ach' ? 8 : 0;
@@ -976,19 +928,21 @@ export class Menu {
       // 触摸端容差：备注行/圆角边缘常被误点，向四周放宽 5px；重要按钮命中区 ≥44
       if (hitBox(b, x, y, 5, 44)) {
         this._tapFeedback(b.id);
-        if (b.id === 'help') { this.showHelp = true; return null; }
+        if (b.id === 'help') { this._closeModals('showHelp'); this.showHelp = true; return null; }
         // 未选独立模式时，主行动指向唯一剧情入口（海图 · 大世界）。
         if (b.id === 'start') { this._normalizeMode(); return 'start'; }
         if (b.id === 'world') return 'world';
         if (b.id === 'lobby') { this._openLobby(); return null; }
         if (b.id === 'codex') {
+          this._closeModals('showCodex');
           this.showCodex = true;
           try { this.career = Career.load(); } catch (e) { /* 存档异常也先打开图鉴 */ }
           try { this.archive.reload(); } catch (e) { /* 长线档案异常不影响原有图鉴 */ }
           return null;
         }
-        if (b.id === 'settings') { this.showSettings = true; this.showFeedback = false; return null; }
+        if (b.id === 'settings') { this._closeModals('showSettings'); this.showSettings = true; this.showFeedback = false; return null; }
         if (b.id === 'shipyard') {
+          this._closeModals('showShipyard');
           this.showShipyard = true;
           this._yardMsg = '';
           try { this.career = Career.load(); } catch (e) { /* ignore */ }
@@ -996,8 +950,8 @@ export class Menu {
           try { if (!this._worldSave) this._worldSave = new WorldSave(); this._worldSave.reload(); } catch (e) { /* ignore */ }
           return null;
         }
-        if (b.id === 'daily') { this.showDaily = true; this.dailyMsg = ''; this._layoutDaily(); return null; }
-        if (b.id === 'today') { this.showBoard = true; return null; }
+        if (b.id === 'daily') { this._closeModals('showDaily'); this.showDaily = true; this.dailyMsg = ''; this._layoutDaily(); return null; }
+        if (b.id === 'today') { this._closeModals('showBoard'); this.showBoard = true; return null; }
         return null; // 其余不可用
       }
     }
@@ -1008,6 +962,7 @@ export class Menu {
         if (c.id === 'mode') {
           this._normalizeMode();
           // 点模式牌不再暗中轮播：直接摊开全部模式，让无尽/挑战可见
+          this._closeModals('showModes');
           this.showModes = true;
           this._layoutModes();
         } else {
@@ -1484,9 +1439,9 @@ export class Menu {
     if (s) {
       for (const r of this._settingsRows) {
         if (hit(r)) {
-          if (r.key === 'legal') { this.showSettings = false; this.showLegal = 'index'; return null; }
+          if (r.key === 'legal') { this._closeModals('showLegal'); this.showLegal = 'index'; return null; }
           // 重看新手引导：直接打开图鉴「新手」页；不重置已看状态，避免局内提示再次打扰
-          if (r.key === 'guide') { this.showSettings = false; this.showCodex = true; this.codexTab = 4; return null; }
+          if (r.key === 'guide') { this._closeModals('showCodex'); this.showCodex = true; this.codexTab = 4; return null; }
           if (r.key === 'feedback') { this.showFeedback = true; return null; }
           if (r.key === 'text') s.cycleText();
           else if (r.key === 'quality') s.cycleQuality();
@@ -1503,6 +1458,7 @@ export class Menu {
   }
   _openLegalDoc(kind) {
     if (!LEGAL_DOCS[kind]) return;
+    this._closeModals('showLegal');
     this.showLegal = kind;
     this.legalPage = 0;
     this._legalLines = [];
@@ -2465,6 +2421,8 @@ export class Menu {
   _renderHelp(ctx) {
     const T = theme();
     const w = this.w, h = this.h;
+    const bossAt = Math.max(0, Math.floor(CONFIG.boss.at || 0));
+    const bossMMSS = `${Math.floor(bossAt / 60)}:${String(bossAt % 60).padStart(2, '0')}`;
     const pw = Math.min(this._portrait ? w - 24 : 920, w - 24);
     const ph = Math.min(h - 28, this._portrait ? 580 : Math.min(560, h - 56));
     const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
@@ -2490,11 +2448,11 @@ export class Menu {
       ['冲刺', '右下「冲刺」· 0.28 秒免伤'],
       ['穿甲', '自动充能 · 满格沿船头射出'],
       ['升级', '同一面板连选 2 张强化'],
-      ['进化', '主武器 + 同系被动 到火候'],
+      ['进化', '主武器 + 同系被动 到火候（部分武器无进化线）'],
       ['大招', '1.2 秒无敌 · 冷却 30 秒'],
       ['联机', '主菜单「联机大厅」'],
       ['撤离', '2:50 撤离倒计时 10 秒'],
-      ['BOSS', '2:50 巨兽上涌 · 力竭斩杀'],
+      ['BOSS', `${bossMMSS} 巨兽上涌 · 力竭斩杀`],
       ['借浪', '顺浪加成 · 满速自动跳浪'],
       ['鲨鱼', '红色落点圈 = 立刻驶离'],
       ['道具', '点血条下方槽位使用'],
@@ -2768,10 +2726,10 @@ export class Menu {
   _codexProgress() {
     const cr = this.career || Career.load();
     const arcData = (this.archive && this.archive.data) || {};
-    const allW = Object.keys(CODEX_WEAPON_DESC);
-    const allP = Object.keys(CODEX_PASSIVE_DESC);
+    const allW = WEAPON_ORDER;
+    const allP = PASSIVE_ORDER;
     const seenW = cr.seenAll ? allW.concat(allP) : (cr.seenW || []);
-    const seenE = cr.seenAll ? CODEX_EVOLVE.map((e) => e[2]) : (cr.seenE || []);
+    const seenE = cr.seenAll ? EVOLUTIONS.map((e) => e.name) : (cr.seenE || []);
     const mergedWeapons = { ...(arcData.weapons || {}) };
     for (const id of seenW) mergedWeapons[id] = mergedWeapons[id] || 1;
     const mergedEvo = { ...(arcData.evolutions || {}) };
@@ -3075,6 +3033,7 @@ export class Menu {
   }
 
   _openShipViewer() {
+    this._closeModals('showShipViewer');
     this.showShipViewer = true;
     try { if (this.archive) this.archive.reload(); } catch (e) { /* 熟练度读档失败按旧值 */ }
     try {
@@ -4922,12 +4881,12 @@ export class Menu {
     ctx.fillRect(0, 0, w, h);
     this._panel(ctx, p.x, p.y, p.w, p.h, 20);
 
-    const allW = Object.keys(CODEX_WEAPON_DESC);
-    const allP = Object.keys(CODEX_PASSIVE_DESC);
+    const allW = WEAPON_ORDER;
+    const allP = PASSIVE_ORDER;
     // 长线档案 + 旧生涯档合并：老玩家的武器/进化解锁仍然算数，新档补鱼/BOSS/海图/道具
     const arcData = (this.archive && this.archive.data) || {};
     const seenW = cr.seenAll ? allW.concat(allP) : (cr.seenW || []);
-    const seenE = cr.seenAll ? CODEX_EVOLVE.map((e) => e[2]) : (cr.seenE || []);
+    const seenE = cr.seenAll ? EVOLUTIONS.map((e) => e.name) : (cr.seenE || []);
     const mergedWeapons = { ...(arcData.weapons || {}) };
     for (const id of seenW) mergedWeapons[id] = mergedWeapons[id] || 1;
     const mergedEvo = { ...(arcData.evolutions || {}) };
@@ -5121,23 +5080,33 @@ export class Menu {
       const narrow = portrait || content.w < 600;
       // 武器/被动页不再逐行重复 Lv5（§4 做减法）；未收录改为空白占位，不再逐条写“未收录”
       if (this.codexTab === 0) {
-        rows = Object.keys(CODEX_WEAPON_DESC).map((id) => {
+        rows = WEAPON_ORDER.map((id) => {
           const isNew = p18BadgeActive() && isP18NewWeapon(id);
           return {
             id,
             name: (CONFIG.weapons[id] || {}).name || id,
             desc: (STATUS_SYNERGY[id] ? `[${STATUS_SYNERGY[id]}] ` : '')
-              + (narrow && WEAPON_LORE_SHORT[id] ? WEAPON_LORE_SHORT[id] : CODEX_WEAPON_DESC[id]),
+              + (narrow && WEAPON_LORE_SHORT[id] ? WEAPON_LORE_SHORT[id] : WEAPON_LORE[id]),
             tag: isNew ? '新' : '',
             tagColor: isNew ? 'rgba(216,199,164,0.92)' : undefined,
           };
         });
-        // 退役武器（Harpoon/Thunderhead/Seagull/VortexAnchor 等）只保留旧档白名单与配色代码，
-        // 不进局也不上图鉴，避免玩家在图鉴里看到永远找不到的武器。
-      } else if (this.codexTab === 1) rows = Object.keys(CODEX_PASSIVE_DESC).map((id) => ({ id, name: (CONFIG.weapons[id] || {}).name || id, desc: (PASSIVE_SYNERGY[id] ? `[${PASSIVE_SYNERGY[id]}] ` : '') + CODEX_PASSIVE_DESC[id], tag: '' }));
-      else if (this.codexTab === 2) rows = Object.keys(CODEX_ITEM_DESC).map((id) => {
+        // 退役武器不进局也不上图鉴，旧档白名单见 codexdata.RETIRED_WEAPONS。
+      } else if (this.codexTab === 1) rows = PASSIVE_ORDER.map((id) => ({
+        id,
+        name: (CONFIG.weapons[id] || {}).name || id,
+        desc: (PASSIVE_SYNERGY[id] ? `[${PASSIVE_SYNERGY[id]}] ` : '') + PASSIVE_RULE[id],
+        tag: '',
+      }));
+      else if (this.codexTab === 2) rows = ITEM_ORDER.map((id) => {
         const isNew = p18BadgeActive() && P18_NEW.items.includes(id);
-        return { id, name: ({ repair: '修理包', sail: '顺风旗', powder: '超载火药', ghost: '幽灵帆', vortex: '漩涡瓶', horn: '海怪号角', recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷', raft: '救生筏', sonar: '声呐浮标', stasis: '静滞网', tar: '焦油罐', bell: '声饵铃', grapple: '拖钩索', moor: '定海锚' })[id] || id, desc: CODEX_ITEM_DESC[id], tag: isNew ? '新' : (ITEM_CAT[id] || ['道具'])[0], tagColor: isNew ? 'rgba(216,199,164,0.92)' : (ITEM_CAT[id] || [])[1] };
+        return {
+          id,
+          name: ITEM_NAMES[id] || id,
+          desc: ITEM_RULE[id],
+          tag: isNew ? '新' : (ITEM_CAT[id] || ['道具'])[0],
+          tagColor: isNew ? 'rgba(216,199,164,0.92)' : (ITEM_CAT[id] || [])[1],
+        };
       });
       else {
         const evo = CONFIG.evolution || {};
