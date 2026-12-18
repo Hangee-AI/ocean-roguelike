@@ -140,9 +140,21 @@ python3 verify_clean_run_v4.py --html /tmp/int6-play/ocean-playable-p20/ocean-ro
 - **PASS**：`ok=true`、**`win=true`**、**`time=180.0s`**、score **11200**、Lv **9**、击杀 **736**、Boss `reef`（t=140s）、首次升级 6s、首次进化 62.1s（深渊拖网）；**0 错误、0 外网请求**（唯一请求为 `file:///tmp/int6-play/ocean-playable-p20/ocean-roguelike.html?seed=p19firstrun5&tlm=off`）。
 - 与 P19-11 v4 / P20-INT5 基线完全一致（11200 分 / 180s / 736 击杀），说明 07/08/09 合流与资源分包未改玩法判定与数值。证据：`evidence/clean-run-int6.json`。
 
-## 6. `git ls-remote` 与远端状态
+## 6. 推送与 `git ls-remote` 证明
 
-（推送后补录，见下节/`evidence/ls-remote.txt`）
+- 推送命令：`GIT_ASKPASS=<临时脚本> GIT_TERMINAL_PROMPT=0 git push origin p20/integration`（非 force；未推 main；未动 `p19-rc1` tag；本地 `.git/config` 无 `credential.helper`，remote URL 不含 token）。
+- 推送结果：**SUCCESS**，`99870a3..67e6f5c  p20/integration -> p20/integration`（未触发 401，无需共享盘 bundle）。
+- 推送后 `git ls-remote origin ...` 实测输出（`evidence/ls-remote.txt`）：
+
+```text
+74a8129503d4f0afdb5ddd27cf92c0db9eadcb65	refs/heads/deliver/P20-07
+84b6dfbb686face8344b05d5fa0c0460acc2d016	refs/heads/deliver/P20-08
+2fc36c024d89eacd30e5d2f83bf16292877e6e4a	refs/heads/deliver/P20-09
+67e6f5c62f0e280177575200b57dceaa56599e9a	refs/heads/p20/integration
+0942d678ff04946731818a468ff6f3898d7c7d56	refs/tags/p19-rc1
+```
+
+> `p19-rc1` 仍指向 annotated tag 对象 `0942d67` → commit `09c3b8a`（未动）。`67e6f5c` 为证据/报告提交；本条补录作为其后 docs-only 提交推到同一 `p20/integration`，最终远端头以 `git ls-remote` 为准。
 
 ## 7. 说明与遗留
 
