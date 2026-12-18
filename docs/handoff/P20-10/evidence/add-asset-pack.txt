@@ -1,0 +1,12 @@
+已生成 assets/p20/manifest.json + 3 张图集（1.6KB / 7 帧 / 3 个 9-slice）
+  icons: assets/p20/atlas/atlas_icons.a104c414.png 128x64 0.4KB / 3 帧
+  illustrations: assets/p20/atlas/atlas_illustrations.09b62e71.png 128x64 0.7KB / 1 帧
+  ui9: assets/p20/atlas/atlas_ui9.af439b0e.png 128x128 0.5KB / 3 帧
+ATLAS CHECK: PASS（7 帧 / 3 图集 / 3 个 9-slice）
+  icons: assets/p20/atlas/atlas_icons.a104c414.png 128x64 0.4KB / 3 帧
+  illustrations: assets/p20/atlas/atlas_illustrations.09b62e71.png 128x64 0.7KB / 1 帧
+  ui9: assets/p20/atlas/atlas_ui9.af439b0e.png 128x128 0.5KB / 3 帧
+忽略规则回归：24/24 通过（根点文件/依赖/开发目录排除，运行时文件保留）
+发布包：267 文件 · 3.92 MB（上限 4.00 MB）
+体积构成：.js 2.81MB/113  .png 0.66MB/142  .woff2 0.28MB/2  .jpg 0.16MB/3  .json 0.01MB/4
+PACK CHECK: PASS（根点文件、docs/、.shots/、_sim/、tools/、server/、js.bak/、开发页与中间件均已排除）

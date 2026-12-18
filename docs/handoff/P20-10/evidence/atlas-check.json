@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "groups": {
+    "icons": {
+      "file": "assets/p20/atlas/atlas_icons.1eb86701.png",
+      "size": [
+        64,
+        128
+      ],
+      "bytes": 318,
+      "frames": 2
+    },
+    "illustrations": {
+      "file": "assets/p20/atlas/atlas_illustrations.09b62e71.png",
+      "size": [
+        128,
+        64
+      ],
+      "bytes": 757,
+      "frames": 1
+    },
+    "ui9": {
+      "file": "assets/p20/atlas/atlas_ui9.af439b0e.png",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 544,
+      "frames": 3
+    }
+  },
+  "frameCount": 6,
+  "nineSlice": 3,
+  "problems": []
+}

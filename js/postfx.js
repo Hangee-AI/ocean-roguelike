@@ -188,3 +188,138 @@ export class PostFX {
     }
   }
 }
+
+// ── 全屏遮罩/模糊层（P20-10 性能契约）─────────────────────────────────────
+// 新增全屏模糊或多层叠加必须走这个入口，按画质档自动降级：
+//   low  ：1 层纯色遮罩，0 模糊，0 渐变叠加（与 reduceFx / 低端机一致）
+//   mid  ：2 层（纯色遮罩 + 1 层渐变压暗），0 模糊
+//   high ：预烘焙 1/4 分辨率模糊快照（缓存，不逐帧读回）+ 遮罩 + 渐变；平台不支持 ctx.filter 时自动退回 mid
+// 任何全屏模糊只能在打开面板时 prepare() 一次，不允许每帧 filter/readback。
+export const BACKDROP_TIERS = Object.freeze({
+  low: Object.freeze({ level: 0, maxLayers: 1, blur: false, label: '低' }),
+  mid: Object.freeze({ level: 1, maxLayers: 2, blur: false, label: '中' }),
+  high: Object.freeze({ level: 2, maxLayers: 3, blur: true, label: '高' }),
+});
+
+function normalizeBackdropTier(tier) {
+  if (typeof tier === 'number') return tier <= 0 ? 'low' : tier === 1 ? 'mid' : 'high';
+  const t = String(tier || '').toLowerCase();
+  return t === 'low' || t === 'mid' || t === 'high' ? t : 'high';
+}
+
+export function resolveBackdropTier(renderTier, settings) {
+  if (settings && settings.reduceFx) return 'low';
+  const t = normalizeBackdropTier(renderTier);
+  return t === 'low' ? 'low' : t;
+}
+
+export class BackdropFX {
+  constructor(tier = 'high') {
+    this.tier = 'high';
+    this.def = BACKDROP_TIERS.high;
+    this._blurCanvas = null;
+    this._blurCtx = null;
+    this._key = '';
+    this._filterSupported = null;
+    this._blurActive = false;
+    this.stats = { tier: 'high', layers: 0, blur: false, cached: false };
+    this.setTier(tier);
+  }
+
+  setTier(tier) {
+    const t = normalizeBackdropTier(tier);
+    if (t === this.tier && this.def === BACKDROP_TIERS[t]) return;
+    this.tier = t;
+    this.def = BACKDROP_TIERS[t];
+    this._invalidate();
+  }
+
+  _invalidate() {
+    this._key = '';
+    this._blurCanvas = null;
+    this._blurCtx = null;
+    this._blurActive = false;
+  }
+
+  _canFilter() {
+    if (this._filterSupported !== null) return this._filterSupported;
+    try {
+      const c = makeCanvas(4, 4);
+      const g = c && c.getContext('2d');
+      if (!g) { this._filterSupported = false; return false; }
+      g.filter = 'blur(1px)';
+      this._filterSupported = g.filter === 'blur(1px)';
+    } catch (e) { this._filterSupported = false; }
+    return this._filterSupported;
+  }
+
+  // 在打开全屏面板/模态时调用一次：抓当前画面 → 1/4 降采样 + 模糊，缓存在离屏 canvas。
+  // 仅 high 档且平台支持 ctx.filter 时才生成模糊；失败/低端直接不生成（draw 自动退回低层数）。
+  prepare(snapshot, w, h, key = '') {
+    if (this.def.level < 2 || !snapshot || !this._canFilter()) {
+      this._blurActive = false;
+      return false;
+    }
+    const W = Math.max(1, Math.round(w)), H = Math.max(1, Math.round(h));
+    const cacheKey = `${W}x${H}|${key}`;
+    if (this._blurCanvas && this._key === cacheKey) return true;
+    const qw = Math.max(1, Math.ceil(W / 4)), qh = Math.max(1, Math.ceil(H / 4));
+    if (!this._blurCanvas) this._blurCanvas = makeCanvas(qw, qh);
+    else if (this._blurCanvas.width !== qw || this._blurCanvas.height !== qh) {
+      this._blurCanvas.width = qw; this._blurCanvas.height = qh;
+    }
+    if (!this._blurCanvas) { this._blurActive = false; return false; }
+    const g = this._blurCanvas.getContext('2d');
+    if (!g) { this._blurActive = false; return false; }
+    try {
+      g.clearRect(0, 0, qw, qh);
+      g.filter = 'blur(2px)';
+      g.drawImage(snapshot, 0, 0, qw, qh);
+      g.filter = 'none';
+      this._key = cacheKey;
+      this._blurActive = true;
+      return true;
+    } catch (e) {
+      this._blurActive = false;
+      return false;
+    }
+  }
+
+  // 绘制全屏遮罩：低画质永远只有 1 层纯色；返回本次实际层数/是否模糊（供性能用例断言）
+  draw(ctx, x, y, w, h, opts = {}) {
+    const lvl = this.def.level;
+    let layers = 0;
+    let blur = false;
+    const alpha = opts.alpha == null ? 1 : Math.max(0, Math.min(1, opts.alpha));
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    // 第 1 层：纯色底（所有档位都有，保证文字对比）
+    ctx.fillStyle = opts.scrim || 'rgba(4,16,19,0.72)';
+    ctx.fillRect(x, y, w, h);
+    layers++;
+    // 第 2 层：mid/high 的渐变压暗；low 明确不叠
+    if (lvl >= 1) {
+      const g = ctx.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, opts.top || 'rgba(4,16,19,0.18)');
+      g.addColorStop(0.55, 'rgba(4,16,19,0)');
+      g.addColorStop(1, opts.bottom || 'rgba(0,6,8,0.34)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+      layers++;
+    }
+    // 第 3 层：high 模糊快照（来自 prepare 的缓存，不每帧 filter/readback）
+    if (lvl >= 2 && this._blurActive && this._blurCanvas) {
+      try {
+        ctx.save();
+        ctx.globalAlpha *= opts.blurAlpha == null ? 0.55 : opts.blurAlpha;
+        ctx.drawImage(this._blurCanvas, x, y, w, h);
+        ctx.restore();
+        layers++;
+        blur = true;
+      } catch (e) { /* 模糊层失败不影响遮罩 */ }
+    }
+    ctx.restore();
+    this.stats = { tier: this.tier, layers, blur, cached: !!this._key };
+    return this.stats;
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "schema": "p20-atlas-manifest-v1",
+  "generatedBy": "tools/assets/build_atlas.mjs",
+  "convention": {
+    "sources": {
+      "icons": "assets/p20/icons/<name>.png",
+      "illustrations": "assets/p20/illustrations/<name>.png",
+      "ui9": "assets/p20/ui9/<name>.png + assets/p20/ui9/insets.json [left,top,right,bottom]"
+    },
+    "frameId": "<group>/<name>",
+    "padding": 2,
+    "compression": "atlas PNG 8-bit RGBA / zlib level 9；源素材 PNG8-256 量化（图标≤4KB/插画≤20KB）；产物内容寻址文件名可长期缓存",
+    "cache": "atlas 文件名含内容哈希 → Cache-Control: public, max-age=31536000, immutable；manifest.json 短缓存/no-cache，按 sha256 校验"
+  },
+  "atlases": {
+    "icons": {
+      "file": "assets/p20/atlas/atlas_icons.1eb86701.png",
+      "size": [
+        64,
+        128
+      ],
+      "bytes": 318,
+      "sha256": "1eb86701e4e967747c612cbe7e040913b819b2f40b0116f244b7067da67834f6",
+      "frames": 2
+    },
+    "illustrations": {
+      "file": "assets/p20/atlas/atlas_illustrations.09b62e71.png",
+      "size": [
+        128,
+        64
+      ],
+      "bytes": 757,
+      "sha256": "09b62e711c798f58ccb6be8c866800307c66b9ccdd5eecbcabd217c30e20a627",
+      "frames": 1
+    },
+    "ui9": {
+      "file": "assets/p20/atlas/atlas_ui9.af439b0e.png",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 544,
+      "sha256": "af439b0ea300acb26d1ed392e5336448c488519b6096f53304e5ede22d20b7df",
+      "frames": 3
+    }
+  },
+  "frames": {
+    "icons/mark_anchor": {
+      "atlas": "icons",
+      "x": 2,
+      "y": 2,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/icons/mark_anchor.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "0f4047e9af9540f7",
+      "insets": null,
+      "nineSlice": false
+    },
+    "icons/mark_wave": {
+      "atlas": "icons",
+      "x": 2,
+      "y": 36,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/icons/mark_wave.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "68ae623ee98b5aa1",
+      "insets": null,
+      "nineSlice": false
+    },
+    "illustrations/sea_card": {
+      "atlas": "illustrations",
+      "x": 2,
+      "y": 2,
+      "w": 96,
+      "h": 54,
+      "source": "assets/p20/illustrations/sea_card.png",
+      "sourceSize": [
+        96,
+        54
+      ],
+      "hash": "102d2d4378a21098",
+      "insets": null,
+      "nineSlice": false
+    },
+    "ui9/button_brass": {
+      "atlas": "ui9",
+      "x": 2,
+      "y": 2,
+      "w": 48,
+      "h": 48,
+      "source": "assets/p20/ui9/button_brass.png",
+      "sourceSize": [
+        48,
+        48
+      ],
+      "hash": "acc5b6cbd3b9ebf8",
+      "insets": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "nineSlice": true
+    },
+    "ui9/panel_ink": {
+      "atlas": "ui9",
+      "x": 52,
+      "y": 2,
+      "w": 48,
+      "h": 48,
+      "source": "assets/p20/ui9/panel_ink.png",
+      "sourceSize": [
+        48,
+        48
+      ],
+      "hash": "18af8e0d36e47f50",
+      "insets": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "nineSlice": true
+    },
+    "ui9/panel_paper": {
+      "atlas": "ui9",
+      "x": 2,
+      "y": 52,
+      "w": 48,
+      "h": 48,
+      "source": "assets/p20/ui9/panel_paper.png",
+      "sourceSize": [
+        48,
+        48
+      ],
+      "hash": "cc4f9157f590047e",
+      "insets": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "nineSlice": true
+    }
+  },
+  "nineSlice": {
+    "ui9/button_brass": {
+      "frame": "ui9/button_brass",
+      "insets": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "sourceSize": [
+        48,
+        48
+      ],
+      "minWidth": 25,
+      "minHeight": 25
+    },
+    "ui9/panel_ink": {
+      "frame": "ui9/panel_ink",
+      "insets": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "sourceSize": [
+        48,
+        48
+      ],
+      "minWidth": 25,
+      "minHeight": 25
+    },
+    "ui9/panel_paper": {
+      "frame": "ui9/panel_paper",
+      "insets": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "sourceSize": [
+        48,
+        48
+      ],
+      "minWidth": 25,
+      "minHeight": 25
+    }
+  }
+}

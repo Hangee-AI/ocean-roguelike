@@ -1,5 +1,6 @@
 // 图片资源注册表：tt.createImage 异步加载，未就绪时 UI 自动退回简笔图标
 // 只在启动时创建一次，不参与每帧纹理上传
+import { P20Atlas } from './p20atlas.js';
 // 首屏只加载主视觉与局内精灵；卡面图标延迟到首次使用（图鉴/升级/HUD）再加载
 const SPRITES = {
   ship: 'assets/sprites/ship.png',
@@ -112,20 +113,13 @@ const ICONS = {
   // 进化形态卡面：evo_<原武器 id>，与原武器共用同一套视角/描边/光照
   evo_broadside: 'assets/icons/evo_broadside.png',
   evo_lightning: 'assets/icons/evo_lightning.png',
-  evo_harpoon: 'assets/icons/evo_harpoon.png',
-  evo_lantern: 'assets/icons/evo_lantern.png',
-  evo_dolphin: 'assets/icons/evo_dolphin.png',
-  evo_seagull: 'assets/icons/evo_seagull.png',
   evo_whirlpool: 'assets/icons/evo_whirlpool.png',
-  evo_thunderhead: 'assets/icons/evo_thunderhead.png',
-  evo_charge: 'assets/icons/evo_charge.png',
   evo_frost: 'assets/icons/evo_frost.png',
   evo_tentacle: 'assets/icons/evo_tentacle.png',
   evo_mine: 'assets/icons/evo_mine.png',
   evo_beacon: 'assets/icons/evo_beacon.png',
   evo_ballista: 'assets/icons/evo_ballista.png',
   evo_whalesong: 'assets/icons/evo_whalesong.png',
-  evo_vortexAnchor: 'assets/icons/evo_vortexAnchor.png',
   evacuate: 'assets/icons/evacuate.png',
   // 图鉴立绘（Meowa 生成）：5 海域终局 BOSS + 5 张海图场景
   bossReef: 'assets/codex/boss_reef.png',
@@ -167,10 +161,6 @@ const ICONS = {
   cause_tentacle: 'assets/icons/cause_tentacle.png',
   cause_boss: 'assets/icons/cause_boss.png',
   // 稀有度边框（普通 / 稀有 / 史诗 / 传说）
-  rarity_common: 'assets/icons/rarity_common.png',
-  rarity_rare: 'assets/icons/rarity_rare.png',
-  rarity_epic: 'assets/icons/rarity_epic.png',
-  rarity_legendary: 'assets/icons/rarity_legendary.png',
   // 图鉴鱼群专绘（本批 Meowa 生成）
   fishCommonArt: 'assets/codex/fish_common_art.png',
   fishSwiftArt: 'assets/codex/fish_swift_art.png',
@@ -209,6 +199,18 @@ export class Images {
     this._imgs = {};
     this._iconsLoaded = false;
     this.low = !!opts.low; // 低端机：主视觉改用 1024 宽版本，省约 2.5MB 解码内存
+    // P20 图集按需加载：new Images 时不拉 manifest/图集，避免拖慢首屏；
+    // UI 首次需要新图标时调用 ensureP20()，失败由调用方保留矢量/文字回退。
+    this.p20 = new P20Atlas();
+    this._p20Loading = null;
+  }
+
+  // 按需加载 P20 图集（manifest + 已登记的最新图集）；失败返回 null 不抛出
+  ensureP20() {
+    if (this.p20.manifest) return Promise.resolve(this.p20);
+    if (this._p20Loading) return this._p20Loading;
+    this._p20Loading = this.p20.load().then(() => this.p20.preload()).then(() => this.p20).catch(() => null);
+    return this._p20Loading;
   }
 
   loadAll() {

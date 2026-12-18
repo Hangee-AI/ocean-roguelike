@@ -1,6 +1,7 @@
 // 界面主题：P18-E1《美术宪法》唯一色板（深海黑青 + 暗木褐 + 唯一铜绿）。
 // 主菜单、升级、结算、图鉴、船坞、HUD 共用同一套语义 token；主题只保留字体气质差异。
 import { readStored } from './storage.js';
+import { fontStack, ensureFonts } from './fonts.js';
 
 const SKEY = 'nuchaogufan_theme_v1';
 
@@ -59,10 +60,11 @@ function build(def) {
   return t;
 }
 
+ensureFonts();
 export const THEMES = {
-  A: build({ id: 'A', name: '深海衬线', font: "Georgia, 'Songti SC', 'Times New Roman', serif" }),
-  B: build({ id: 'B', name: '手绘航海', font: "Georgia, 'Kaiti SC', 'STKaiti', 'Songti SC', serif" }),
-  C: build({ id: 'C', name: '干净扁平', font: "'PingFang SC', 'Microsoft YaHei', sans-serif" }),
+  A: build({ id: 'A', name: '深海衬线', font: fontStack('title') }),
+  B: build({ id: 'B', name: '手绘航海', font: fontStack('title') }),
+  C: build({ id: 'C', name: '干净扁平', font: fontStack('body') }),
 };
 
 export const THEME_ORDER = ['A', 'B', 'C'];

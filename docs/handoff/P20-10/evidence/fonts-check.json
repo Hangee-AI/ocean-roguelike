@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "failures": [],
+  "charset": {
+    "total": 1634,
+    "cjk": 1493,
+    "common": 1614,
+    "rare": 20
+  },
+  "families": {
+    "title": {
+      "file": "assets/fonts/nuchao-serif-title.woff2",
+      "bytes": 56312,
+      "maxBytes": 122880,
+      "glyphCount": 379
+    },
+    "body": {
+      "file": "assets/fonts/nuchao-sans-body.woff2",
+      "bytes": 235212,
+      "maxBytes": 256000,
+      "glyphCount": 1634
+    }
+  },
+  "totalBytes": 291524,
+  "missingCharset": 0,
+  "titleMissing": 0
+}

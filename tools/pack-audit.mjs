@@ -99,7 +99,10 @@ function walkJs(dir, out = []) {
 }
 const jsFiles = [join(rootDir, 'game.js'), ...walkJs(join(rootDir, 'js'))];
 const jsText = Object.fromEntries(jsFiles.map((p) => [relative(rootDir, p).split(sep).join('/'), readFileSync(p, 'utf8')]));
-const allText = Object.entries(jsText).map(([p, t]) => `${p}\n${t}`).join('\n');
+const manifestRefs = ['assets/p20/manifest.json', 'tools/fonts/fonts.manifest.json']
+  .map((rel) => { try { return readFileSync(join(rootDir, rel), 'utf8'); } catch { return ''; } }).join('\n');
+const allText = Object.entries(jsText).map(([p, t]) => `${p}\n${t}`).join('\n') + '\n' + manifestRefs;
+const LICENSE_OR_NOTICE = new Set(['assets/fonts/OFL.txt', 'js/pixelfx/LICENSE', 'js/pixelfx/NOTICE.txt']);
 const previewText = (() => { try { return readFileSync(join(rootDir, 'preview.html'), 'utf8'); } catch { return ''; } })();
 
 const assetFiles = [];
@@ -119,7 +122,7 @@ for (const rel of assetFiles) {
   const inPreview = previewText.includes(rel);
   if (matches(rel, false, rules)) {
     excludedAssets.push({ rel, size: statSync(join(rootDir, rel)).size, reason: inPreview && !inJs ? '仅开发预览页引用' : (inJs ? '已排除（业务配置）' : '已排除（未引用）') });
-  } else if (!inJs) {
+  } else if (!inJs && !LICENSE_OR_NOTICE.has(rel)) {
     unusedInPack.push({ rel, size: statSync(join(rootDir, rel)).size });
   }
 }
