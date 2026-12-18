@@ -12,6 +12,19 @@ export const TEXT_SIZES = [
   { v: 1.3, label: '特大' },
 ];
 
+// P20-09 音量档：音乐/音效各自四档（静音/低/中/高）；UI 五类短音效跟随音效音量档
+export const VOLUMES = [
+  { v: 0, label: '静音', gain: 0 },
+  { v: 1, label: '低', gain: 0.35 },
+  { v: 2, label: '中', gain: 0.68 },
+  { v: 3, label: '高', gain: 1 },
+];
+function volumeOf(level) {
+  const list = VOLUMES;
+  const v = list.find((x) => x.v === (level | 0));
+  return v || list[list.length - 1];
+}
+
 // 画面质量档：auto 跟随入口设备分级；其余三档显式覆盖（特效/粒子/震动/分辨率一并生效）。
 export const QUALITIES = [
   { v: 'auto', label: '自动' },
@@ -53,6 +66,7 @@ export class Settings {
   constructor() {
     this.data = {
       vibrate: true, colorblind: false, textScale: 1, music: true, sfx: true,
+      musicVol: 3, sfxVol: 3,
       quality: 'auto', reduceShake: false, reduceFx: false, controlScheme: 'streamlined',
       ...FB_DEFAULT,
     };
@@ -60,10 +74,25 @@ export class Settings {
     try {
       const s = readStored(SKEY, LEGACY_SKEY);
       const obj = typeof s === 'string' ? JSON.parse(s) : s;
-      if (obj && typeof obj === 'object') Object.assign(this.data, obj);
+      if (obj && typeof obj === 'object') {
+        const hasMV = obj.musicVol != null, hasSV = obj.sfxVol != null;
+        Object.assign(this.data, obj);
+        // 旧档只有 music/sfx 布尔：迁移为音量档（true→高，false→静音）
+        if (!hasMV) this.data.musicVol = obj.music === false ? 0 : 3;
+        if (!hasSV) this.data.sfxVol = obj.sfx === false ? 0 : 3;
+      }
     } catch (e) { /* 存储不可用则用默认值 */ }
     if (!TEXT_SIZES.some((t) => t.v === this.data.textScale)) this.data.textScale = 1;
     if (!QUALITIES.some((q) => q.v === this.data.quality)) this.data.quality = 'auto';
+    // 旧档只有 music/sfx 布尔：迁移为音量档（true→高，false→静音）
+    if (!VOLUMES.some((v) => v.v === this.data.musicVol)) {
+      this.data.musicVol = this.data.music === false ? 0 : 3;
+    }
+    if (!VOLUMES.some((v) => v.v === this.data.sfxVol)) {
+      this.data.sfxVol = this.data.sfx === false ? 0 : 3;
+    }
+    this.data.music = this.data.musicVol > 0;
+    this.data.sfx = this.data.sfxVol > 0;
     this.data.reduceShake = !!this.data.reduceShake;
     this.data.reduceFx = !!this.data.reduceFx;
     if (this.data.controlScheme !== 'legacy' && this.data.controlScheme !== 'streamlined') {
@@ -88,8 +117,22 @@ export class Settings {
   get vibrate() { return !!this.data.vibrate; }
   get colorblind() { return !!this.data.colorblind; }
   get textScale() { return this.data.textScale || 1; }
-  get music() { return !!this.data.music; }
-  get sfx() { return !!this.data.sfx; }
+  get music() { return this.data.musicVol > 0; }
+  get sfx() { return this.data.sfxVol > 0; }
+  get musicVolume() { return volumeOf(this.data.musicVol).gain; }
+  get sfxVolume() { return volumeOf(this.data.sfxVol).gain; }
+  volumeLabel(kind) { return volumeOf(this.data[kind + 'Vol']).label; }
+  cycleVolume(kind) {
+    if (kind !== 'music' && kind !== 'sfx') return null;
+    const key = kind + 'Vol';
+    const cur = this.data[key] | 0;
+    const i = VOLUMES.findIndex((v) => v.v === cur);
+    const next = VOLUMES[(i + 1) % VOLUMES.length];
+    this.data[key] = next.v;
+    this.data[kind] = next.v > 0;
+    this.save();
+    return next;
+  }
   get quality() { return this.data.quality || 'auto'; }
   get reduceShake() { return !!this.data.reduceShake; }
   get reduceFx() { return !!this.data.reduceFx; }
@@ -153,6 +196,20 @@ export class Settings {
   }
 
   set(key, value) {
+    if (key === 'music' || key === 'sfx') {
+      const vol = value ? (this.data[key + 'Vol'] > 0 ? this.data[key + 'Vol'] : 3) : 0;
+      this.data[key + 'Vol'] = vol;
+      this.data[key] = vol > 0;
+      this.save();
+      return !!this.data[key];
+    }
+    if (key === 'musicVol' || key === 'sfxVol') {
+      const v = VOLUMES.some((x) => x.v === (value | 0)) ? (value | 0) : 3;
+      this.data[key] = v;
+      this.data[key === 'musicVol' ? 'music' : 'sfx'] = v > 0;
+      this.save();
+      return v;
+    }
     this.data[key] = value;
     this.save();
     return value;

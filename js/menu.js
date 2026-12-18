@@ -13,7 +13,7 @@ import { COLOR as C, FONT, alpha as tokAlpha, SPACE as GSPACE, TYPE as GTYPE, ST
 import {
   PaperCard, InkCard, PrimaryButton, SecondaryButton, IconBadge, Toast as InkToast, Bar,
   seal as inkSeal, rope as inkRope, brassNail as inkNail, glyph as inkGlyph, cutPath as inkCut,
-  paperGrain as inkPaperGrain, hit as inkHit,
+  brassTicks, paperGrain as inkPaperGrain, hit as inkHit,
 } from './design/components.js';
 import { drawIcon as drawSvgIcon } from './design/icons.js';
 import { drawRarityEdge, CARD_RARITY } from './design/card.js';
@@ -188,6 +188,7 @@ export class Menu {
     this.trials = opts.trials || null; // B1：海王试炼/每日潮汐入口信息（LonglineGame 注入）
     this.showSettings = false;
     this.showFeedback = false;  // 设置 → 战斗反馈二级面板（P18-C1）
+    this._lastSfx = null;       // P20-09：本次点击对应的 UI 音效类别（由 Game 统一播放）
     this._settingsRows = [];
     this._feedbackRows = [];
     // 隐私政策 / 用户协议：文本内置在 js/legal.js，设置页进入（.md 不进发布包）
@@ -651,9 +652,16 @@ export class Menu {
   // 地址解析见 js/net/endpoint.js：构建期注入 __NET_URL（生产 wss）→ 开发默认本地服。
   // 生产环境未注入时返回空串，_ensureNet 会把联机入口标为不可用，绝不回退到 127.0.0.1。
   _netUrl() {
-    return resolveNetEndpoint({
+    const res = resolveNetEndpoint({
       search: (globalThis.location && globalThis.location.search) || '',
-    }).url;
+    });
+    // 开发默认 8787：若页面只是挂在其它端口的静态预览/离线包，不去连一个不存在的本地服（避免无谓连接报错）
+    if (res.source === 'default-dev' && typeof globalThis.location !== 'undefined') {
+      const loc = globalThis.location;
+      const port = String(loc.port || '');
+      if ((loc.protocol === 'http:' || loc.protocol === 'https:' || loc.protocol === 'file:') && port !== '8787') return '';
+    }
+    return res.url;
   }
 
   _ensureNet() {
@@ -872,6 +880,7 @@ export class Menu {
     const sx = x - sa.left, sy = y - sa.top;
     x = sx;
     y = sy;
+    this._lastSfx = 'ui_btn';
     if (this.showLegal) return this._legalTap(x, y);
     if (this.showShipViewer) return this._shipViewerTap(x, y);
     if (this.showModes) return this._modeTap(x, y);
@@ -968,8 +977,8 @@ export class Menu {
         this._tapFeedback(b.id);
         if (b.id === 'help') { this._closeModals('showHelp'); this.showHelp = true; return null; }
         // 未选独立模式时，主行动指向唯一剧情入口（海图 · 大世界）。
-        if (b.id === 'start') { this._normalizeMode(); return 'start'; }
-        if (b.id === 'world') return 'world';
+        if (b.id === 'start') { this._normalizeMode(); this._lastSfx = 'ui_confirm'; return 'start'; }
+        if (b.id === 'world') { this._lastSfx = 'ui_confirm'; return 'world'; }
         if (b.id === 'lobby') { this._openLobby(); return null; }
         if (b.id === 'codex') {
           this._closeModals('showCodex');
@@ -1204,24 +1213,69 @@ export class Menu {
     this._feedbackGroups = labels;
   }
 
+  // 纸面面板公用底：墨海遮罩 + 旧纸卡 + 黄铜刻度（P20-09 设置/反馈统一纸面）
+  _paperSheet(ctx, p, w, h) {
+    ctx.save();
+    ctx.fillStyle = tokAlpha(C.inkWash, 0.94);
+    ctx.fillRect(0, 0, w, h);
+    const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75);
+    g.addColorStop(0, tokAlpha(C.ink, 0));
+    g.addColorStop(1, tokAlpha(C.inkWash, 0.72));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    PaperCard(ctx, p, { cut: 12, nails: true, innerLine: true, fill: C.paper });
+    brassTicks(ctx, p.x + 20, p.y + p.h - 10, p.w - 40, Math.max(6, Math.min(14, Math.floor(p.w / 46))), {
+      dir: 'up', len: 3, alpha: 0.48,
+    });
+    ctx.restore();
+  }
+
+  _paperCloseX(ctx, c) {
+    ctx.save();
+    ctx.fillStyle = tokAlpha(C.paperHi, 0.7);
+    ctx.beginPath();
+    ctx.arc(c.x + c.w / 2, c.y + c.h / 2, Math.min(c.w, c.h) / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = tokAlpha(C.paperShadow, 0.9);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.strokeStyle = C.paperInk;
+    ctx.lineWidth = 1.5;
+    const k = c.w * 0.24;
+    ctx.beginPath();
+    ctx.moveTo(c.x + c.w / 2 - k, c.y + c.h / 2 - k);
+    ctx.lineTo(c.x + c.w / 2 + k, c.y + c.h / 2 + k);
+    ctx.moveTo(c.x + c.w / 2 + k, c.y + c.h / 2 - k);
+    ctx.lineTo(c.x + c.w / 2 - k, c.y + c.h / 2 + k);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _paperRule(ctx, x, y, w, a = 0.4) {
+    ctx.save();
+    ctx.fillStyle = tokAlpha(C.paperShadow, a);
+    ctx.fillRect(Math.round(x), Math.round(y), Math.max(0, w), 1);
+    ctx.restore();
+  }
+
   _renderFeedback(ctx) {
     const T = theme();
     const w = this.w, h = this.h;
     this._feedbackLayout();
     const p = this._settingsPanel;
-    ctx.save();
-    ctx.fillStyle = T.scrim;
-    ctx.fillRect(0, 0, w, h);
-    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
     const head = this._feedbackHead;
     const s = this.settings;
-    this._kicker(ctx, 'S Y S T E M  ·  打 击 反 馈', head.x, head.y + 12, T.accentA(0.64));
+    this._paperSheet(ctx, p, w, h);
+    ctx.save();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = T.ink;
+    ctx.fillStyle = tokAlpha(C.cinnabarDim, 0.92);
+    ctx.font = `bold 10px ${T.font}`;
+    this._tracked(ctx, 'S Y S T E M  ·  打 击 反 馈', head.x, head.y + 12, 2.2);
+    ctx.fillStyle = C.paperInk;
     ctx.font = `bold ${this._portrait ? 30 : (this.h < 560 ? 24 : 34)}px ${T.font}`;
     _snapText(ctx, '战斗反馈', head.x, head.y + (this._portrait ? 52 : (this.h < 560 ? 46 : 54)));
-    ctx.fillStyle = T.dim;
+    ctx.fillStyle = C.paperInkSoft;
     ctx.font = `12px ${T.font}`;
     if (this._portrait || this.h >= 560) {
       const desc = this._portrait
@@ -1230,19 +1284,14 @@ export class Menu {
       desc.forEach((l, i) => _snapText(ctx, l, head.x, head.y + (this._portrait ? 76 : 80) + i * 17));
     }
     if (!this._portrait && this.h >= 560) {
-      this._rule(ctx, head.x, head.y + 116, head.w, 0.20);
-      ctx.fillStyle = T.faint;
+      this._paperRule(ctx, head.x, head.y + 116, head.w, 0.42);
+      ctx.fillStyle = tokAlpha(C.paperInkSoft, 0.78);
       ctx.font = `10px ${T.font}`;
       _snapText(ctx, '改动立即生效 · 记在这条船上', head.x, head.y + 138);
     }
     if (this._settingsRail) {
       const rx = p.x + this._settingsRail;
-      const vg = ctx.createLinearGradient(rx, p.y + 34, rx, p.y + p.h - 34);
-      vg.addColorStop(0, T.lineA(0.02));
-      vg.addColorStop(0.2, T.lineA(0.22));
-      vg.addColorStop(0.8, T.lineA(0.16));
-      vg.addColorStop(1, T.lineA(0.02));
-      ctx.fillStyle = vg;
+      ctx.fillStyle = tokAlpha(C.paperShadow, 0.55);
       ctx.fillRect(rx, p.y + 34, 1, p.h - 68);
     }
     const labels = {
@@ -1252,116 +1301,115 @@ export class Menu {
     for (const g of this._feedbackGroups) {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = T.accentA(0.62);
-      ctx.font = `10px ${T.font}`;
+      ctx.fillStyle = tokAlpha(C.cinnabarDim, 0.85);
+      ctx.font = `bold 10px ${T.font}`;
       this._tracked(ctx, g.label, g.x, g.y, 1.8);
-      this._rule(ctx, g.x + 62, g.y - 3, g.w - 62, 0.16);
+      this._paperRule(ctx, g.x + 62, g.y - 3, g.w - 62, 0.36);
     }
     for (const r of this._feedbackRows) {
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
-      ctx.fillStyle = T.inkSoft;
+      ctx.fillStyle = C.paperInk;
       ctx.font = `${this._portrait ? 14 : 13}px ${T.font}`;
       _snapText(ctx, labels[r.key] || r.key, r.x, r.y + r.h / 2);
       ctx.textAlign = 'right';
       const right = r.x + r.w;
       const val = s ? s.optionLabel(r.key) : '标准';
       const off = val === '关闭' || val === '精简';
-      ctx.fillStyle = off ? T.dim : T.hi;
+      ctx.fillStyle = off ? C.paperInkSoft : C.cinnabarDim;
       ctx.font = `${this._portrait ? 13 : 12}px ${T.font}`;
       _snapText(ctx, val, right - 16, r.y + r.h / 2 + 1);
       const ax = right - 6, ay = r.y + r.h / 2;
-      ctx.strokeStyle = T.accentA(0.45);
+      ctx.strokeStyle = tokAlpha(C.paperInk, 0.7);
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
       ctx.stroke();
-      ctx.fillStyle = T.lineA(0.10);
-      ctx.fillRect(r.x, r.y + r.h - 1, r.w, 1);
+      this._paperRule(ctx, r.x, r.y + r.h - 1, r.w, 0.24);
     }
     this._actionBtn(ctx, this._feedbackDone, '返回', 'primary', 13);
-    this._drawCloseX(ctx, this._feedbackClose, T);
+    this._paperCloseX(ctx, this._feedbackClose);
     ctx.restore();
   }
 
   _feedbackTap(x, y) {
     const s = this.settings;
     const hit = (b) => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
-    if (hit(this._feedbackClose)) { this.showFeedback = false; this.showSettings = false; return null; }
-    if (hit(this._feedbackDone)) { this.showFeedback = false; return null; }
+    if (hit(this._feedbackClose)) { this.showFeedback = false; this.showSettings = false; this._lastSfx = 'ui_cancel'; return null; }
+    if (hit(this._feedbackDone)) { this.showFeedback = false; this._lastSfx = 'ui_confirm'; return null; }
     if (s) {
       for (const r of this._feedbackRows) {
-        if (hit(r)) { s.cycleOption(r.key); return null; }
+        if (hit(r)) { s.cycleOption(r.key); this._lastSfx = 'ui_toggle'; return null; }
       }
     }
     const panel = this._settingsPanel;
     if (!panel || x < panel.x || x > panel.x + panel.w || y < panel.y || y > panel.y + panel.h) {
       this.showFeedback = false;
       this.showSettings = false;
+      this._lastSfx = 'ui_cancel';
     }
     return null;
   }
 
-  // ── 设置面板：描述留在左栏，选项按语义分组；行间用细线而不是一只只盒子 ──
+  // ── 设置面板：纸面手记（P20-09）；描述留左栏，选项按语义分组 ──
   _renderSettings(ctx) {
     if (this.showFeedback) { this._renderFeedback(ctx); return; }
     const T = theme();
     const w = this.w, h = this.h;
     this._settingsLayout();
     const p = this._settingsPanel;
+    const s = this.settings;
+    const portrait = this._portrait;
+    const shortPortrait = portrait && h < 700;
+    this._paperSheet(ctx, p, w, h);
     ctx.save();
-    ctx.fillStyle = T.scrim;
-    ctx.fillRect(0, 0, w, h);
-    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
 
     const head = this._settingsHead;
-    const s = this.settings;
-    this._kicker(ctx, 'S Y S T E M  ·  偏 好', head.x, head.y + 12, T.accentA(0.64));
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = T.ink;
-    ctx.font = `bold ${this._portrait ? 30 : (this.h < 560 ? 24 : 34)}px ${T.font}`;
-    const shortPortrait = this._portrait && this.h < 700;
-    _snapText(ctx, '设置', head.x, head.y + (this._portrait ? (shortPortrait ? 44 : 52) : (this.h < 560 ? 46 : 54)));
-    ctx.fillStyle = T.dim;
+    ctx.fillStyle = tokAlpha(C.cinnabarDim, 0.92);
+    ctx.font = `bold 10px ${T.font}`;
+    this._tracked(ctx, 'S Y S T E M  ·  偏 好', head.x, head.y + 12, 2.2);
+    ctx.fillStyle = C.paperInk;
+    ctx.font = `bold ${portrait ? 30 : (h < 560 ? 24 : 34)}px ${T.font}`;
+    _snapText(ctx, '设置', head.x, head.y + (portrait ? (shortPortrait ? 44 : 52) : (h < 560 ? 46 : 54)));
+    ctx.fillStyle = C.paperInkSoft;
     ctx.font = `12px ${T.font}`;
-    const desc = this._portrait
+    const desc = portrait
       ? ['舵轮手感、舱灯与字色，拨正即生效。']
       : ['舵轮手感、舱灯与字色', '拨正即生效，记在这条船上。'];
-    if ((this._portrait && !shortPortrait) || (!this._portrait && this.h >= 560)) {
-      desc.forEach((l, i) => _snapText(ctx, l, head.x, head.y + (this._portrait ? 76 : 80) + i * 17));
+    if ((portrait && !shortPortrait) || (!portrait && h >= 560)) {
+      desc.forEach((l, i) => _snapText(ctx, l, head.x, head.y + (portrait ? 76 : 80) + i * 17));
     }
-    if (!this._portrait && this.h >= 560) {
-      this._rule(ctx, head.x, head.y + 116, head.w, 0.20);
-      ctx.fillStyle = T.faint;
+    if (!portrait && h >= 560) {
+      this._paperRule(ctx, head.x, head.y + 116, head.w, 0.42);
+      ctx.fillStyle = tokAlpha(C.paperInkSoft, 0.78);
       ctx.font = `10px ${T.font}`;
       _snapText(ctx, '航行途中也能回来拨正', head.x, head.y + 138);
     }
 
     if (this._settingsRail) {
       const rx = p.x + this._settingsRail;
-      ctx.fillStyle = E1.line;
+      ctx.fillStyle = tokAlpha(C.paperShadow, 0.55);
       ctx.fillRect(rx, p.y + 34, 1, p.h - 68);
-
-      // 左栏底部：深度刻度（E1 扁平实线）
-      if (this.h >= 560) {
+      // 左栏底部：纸面深度刻度（黄铜细线 + 朱砂刻点）
+      if (h >= 560) {
         const gx = head.x + 2;
         const gy0 = head.y + 164;
         const gy1 = p.y + p.h - 54;
-        ctx.fillStyle = E1.line;
+        ctx.fillStyle = tokAlpha(C.paperShadow, 0.7);
         ctx.fillRect(gx, gy0, 1, gy1 - gy0);
         for (let i = 0; i < 9; i++) {
           const ty = gy0 + (gy1 - gy0) * (i / 8);
-          ctx.fillStyle = T.lineA(i % 2 ? 0.20 : 0.34);
+          ctx.fillStyle = tokAlpha(C.paperInkSoft, i % 2 ? 0.32 : 0.52);
           ctx.fillRect(gx, ty, i % 2 ? 6 : 11, 1);
         }
         const markY = gy0 + (gy1 - gy0) * 0.64;
-        // 不发光：只留一枚铜绿刻度点（美术宪法 §2）
-        ctx.fillStyle = T.accentA(0.9);
+        ctx.fillStyle = C.cinnabar;
         ctx.beginPath(); ctx.arc(gx, markY, 2.0, 0, Math.PI * 2); ctx.fill();
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = T.faint;
+        ctx.fillStyle = tokAlpha(C.paperInkSoft, 0.72);
         ctx.font = `10px ${T.font}`;
         this._tracked(ctx, 'D E P T H  ·  1 2 8  M', gx, gy1 + 16, 1.2);
       }
@@ -1371,8 +1419,8 @@ export class Menu {
     const values = {
       vibrate: s && s.vibrate ? '开' : '关',
       feedback: s && s.feedbackSummary ? s.feedbackSummary() : '标准',
-      music: s && s.music ? '开' : '关',
-      sfx: s && s.sfx ? '开' : '关',
+      music: s && s.volumeLabel ? s.volumeLabel('music') : '高',
+      sfx: s && s.volumeLabel ? s.volumeLabel('sfx') : '高',
       quality: s ? s.qualityLabel() : '自动',
       reduceShake: s && s.reduceShake ? '开' : '关',
       reduceFx: s && s.reduceFx ? '开' : '关',
@@ -1381,67 +1429,72 @@ export class Menu {
       legal: '查看',
       guide: '查看',
     };
-    const toggle = { vibrate: 1, music: 1, sfx: 1, reduceShake: 1, reduceFx: 1, colorblind: 1 };
+    const toggle = { vibrate: 1, reduceShake: 1, reduceFx: 1, colorblind: 1 };
+    const volumeRow = { music: 1, sfx: 1 };
+    const labels = {
+      vibrate: '震动反馈', feedback: '战斗反馈', music: '音乐音量', sfx: '音效音量',
+      quality: '画面质量', reduceShake: '减弱镜头震动', reduceFx: '减少动效',
+      colorblind: '色弱模式', text: '字号',
+      legal: '隐私政策 / 用户协议', guide: '新手引导 · 重看',
+    };
     for (const g of this._settingsGroups) {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = T.accentA(0.62);
-      ctx.font = `10px ${T.font}`;
+      ctx.fillStyle = tokAlpha(C.cinnabarDim, 0.85);
+      ctx.font = `bold 10px ${T.font}`;
       this._tracked(ctx, g.label, g.x, g.y, 1.8);
-      this._rule(ctx, g.x + 62, g.y - 3, g.w - 62, 0.16);
+      this._paperRule(ctx, g.x + 62, g.y - 3, g.w - 62, 0.36);
     }
     for (const r of this._settingsRows) {
       const on = values[r.key] === '开';
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
-      ctx.fillStyle = T.inkSoft;
-      ctx.font = `${this._portrait ? 14 : 13}px ${T.font}`;
+      ctx.fillStyle = C.paperInk;
+      ctx.font = `${portrait ? 14 : 13}px ${T.font}`;
       const right = r.x + r.w;
-      const labelMax = right - r.x - (toggle[r.key] ? 86 : 62);
-      _snapText(ctx, {
-        vibrate: '震动反馈', feedback: '战斗反馈', music: '背景音乐', sfx: '音效',
-        quality: '画面质量', reduceShake: '降低震动', reduceFx: '降低特效',
-        colorblind: '色盲友好配色', text: '文字大小',
-        legal: '隐私政策 / 用户协议', guide: '新手引导 · 重看',
-      }[r.key], r.x, r.y + r.h / 2, Math.max(40, labelMax));
+      const labelMax = right - r.x - (toggle[r.key] ? 86 : (volumeRow[r.key] ? 92 : 62));
+      _snapText(ctx, labels[r.key] || r.key, r.x, r.y + r.h / 2, Math.max(40, labelMax));
       ctx.textAlign = 'right';
       if (toggle[r.key]) {
         const pillW = 38, pillH = 20;
         const px = right - pillW, py = r.y + r.h / 2 - pillH / 2;
-        this._rrect(ctx, px, py, pillW, pillH, 2); ctx.fillStyle = on ? E1.accentA(0.14) : E1.bg2; ctx.fill();
+        this._rrect(ctx, px, py, pillW, pillH, 2);
+        ctx.fillStyle = on ? C.paperHi : C.paperDim;
+        ctx.fill();
         this._rrect(ctx, px + 0.5, py + 0.5, pillW - 1, pillH - 1, 2);
-        ctx.strokeStyle = on ? E1.accentA(0.62) : E1.line; ctx.lineWidth = 1; ctx.stroke();
-        ctx.fillStyle = on ? E1.accent : E1.dim;
+        ctx.strokeStyle = on ? C.brassDim : tokAlpha(C.paperShadow, 0.9);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = on ? C.cinnabar : C.paperShadow;
         ctx.fillRect(on ? px + pillW - 12 : px + 4, py + 5, 8, pillH - 10);
-        ctx.fillStyle = E1.note;
+        ctx.fillStyle = on ? C.cinnabarDim : C.paperInkSoft;
         ctx.font = `11px ${T.font}`;
         _snapText(ctx, values[r.key], right - pillW - 8, r.y + r.h / 2 + 1);
       } else {
-        ctx.fillStyle = r.key === 'legal' ? T.dim : T.hi;
+        if (volumeRow[r.key]) {
+          // 音量档：四格黄铜刻度（静音=0 格）
+          const lv = s ? (s.data[r.key + 'Vol'] | 0) : 3;
+          const tx = right - 56, ty = r.y + r.h / 2 + 6;
+          for (let i = 0; i < 4; i++) {
+            ctx.fillStyle = i < lv ? C.brassDim : tokAlpha(C.paperShadow, 0.6);
+            ctx.fillRect(tx + i * 7, ty - (i + 1) * 2, 4, (i + 1) * 2);
+          }
+        }
+        ctx.fillStyle = r.key === 'legal' ? C.paperInkSoft : C.cinnabarDim;
         ctx.font = `${r.key === 'legal' ? 12 : 13}px ${T.font}`;
         _snapText(ctx, values[r.key], right - 16, r.y + r.h / 2 + 1);
         const ax = right - 6, ay = r.y + r.h / 2;
-        ctx.strokeStyle = T.accentA(0.45);
+        ctx.strokeStyle = tokAlpha(C.paperInk, 0.7);
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
         ctx.stroke();
       }
-      ctx.fillStyle = T.lineA(0.10);
-      ctx.fillRect(r.x, r.y + r.h - 1, r.w, 1);
+      this._paperRule(ctx, r.x, r.y + r.h - 1, r.w, 0.24);
     }
 
     this._actionBtn(ctx, this._settingsDone, '完成', 'primary', 13);
-    if (this._portrait && this.h >= 700) {
-      const ny = this._settingsDone.y - 34;
-      this._rule(ctx, this._settingsDone.x, ny, this._settingsDone.w, 0.14);
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = T.faint;
-      ctx.font = `10px ${T.font}`;
-      _snapText(ctx, '拨正即生效 · 记在这条船上', this._settingsDone.x, ny + 16);
-    }
-    this._drawCloseX(ctx, this._settingsClose, T);
+    this._paperCloseX(ctx, this._settingsClose);
     ctx.restore();
   }
 
@@ -1455,18 +1508,21 @@ export class Menu {
     if (hit(close) || hit(done)) {
       this.showSettings = false;
       this.showFeedback = false;
+      this._lastSfx = hit(done) ? 'ui_confirm' : 'ui_cancel';
       return null;
     }
     if (s) {
       for (const r of this._settingsRows) {
         if (hit(r)) {
-          if (r.key === 'legal') { this._closeModals('showLegal'); this.showLegal = 'index'; return null; }
+          if (r.key === 'legal') { this._closeModals('showLegal'); this.showLegal = 'index'; this._lastSfx = 'ui_btn'; return null; }
           // 重看新手引导：直接打开图鉴「新手」页；不重置已看状态，避免局内提示再次打扰
-          if (r.key === 'guide') { this._closeModals('showCodex'); this.showCodex = true; this.codexTab = 4; return null; }
-          if (r.key === 'feedback') { this.showFeedback = true; return null; }
+          if (r.key === 'guide') { this._closeModals('showCodex'); this.showCodex = true; this.codexTab = 4; this._lastSfx = 'ui_btn'; return null; }
+          if (r.key === 'feedback') { this.showFeedback = true; this._lastSfx = 'ui_btn'; return null; }
           if (r.key === 'text') s.cycleText();
           else if (r.key === 'quality') s.cycleQuality();
+          else if (r.key === 'music' || r.key === 'sfx') s.cycleVolume(r.key);
           else s.toggle(r.key);
+          this._lastSfx = 'ui_toggle';
           return null;
         }
       }
@@ -1474,6 +1530,7 @@ export class Menu {
     if (!panel || x < panel.x || x > panel.x + panel.w || y < panel.y || y > panel.y + panel.h) {
       this.showSettings = false;
       this.showFeedback = false;
+      this._lastSfx = 'ui_cancel';
     }
     return null;
   }

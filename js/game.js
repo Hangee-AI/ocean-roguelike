@@ -54,7 +54,8 @@ import { initShipRule, updateShipRules, renderShipRules } from './shipRules.js';
 import { applyShipMastery } from './mastery.js';
 import { setUiScale, patchContext, E1, tintImage } from './ui.js';
 import { COLOR as C, FONT, alpha as tokAlpha } from './design/tokens.js';
-import { cutPath as inkCut, brassNail, brassTicks, Bar as GaugeBar } from './design/components.js';
+import { cutPath as inkCut, brassNail, brassTicks, Bar as GaugeBar, PaperCard, PrimaryButton, SecondaryButton, seal as inkSeal } from './design/components.js';
+import { transitionDuration, transitionSpec, drawTransitionOverlay, TRANSITION_INPUT_LOCK } from './transition.js';
 import { xpMarker, itemToken, worldTag } from './design/worldkit.js';
 import { drawIcon as drawSvgIcon, hasSvgIcon } from './design/icons.js';
 import { theme } from './theme.js';
@@ -249,6 +250,14 @@ export class Game {
     this.menu.postfx = this.postfx;
     this.result = new Result(this.viewW, this.viewH, this.images);
     this.fade = 0;               // 进局淡入
+    this._fadeDur = transitionDuration('enter', this.settings.reduceMotion);
+    this._menuTrans = null;      // 回菜单转场
+    this._bossTrans = null;      // Boss 入场后转场
+    this._bossIntroWas = false;
+    this._transLog = [];         // 转场实测记录（探针/报告读取）
+    this.paused = false;         // 局内暂停（纸签 + 两个按钮）
+    this._pauseBtns = null;
+    this._lastPauseAt = 0;
     this.input.enabled = false;  // 菜单态不接管摇杆
     // 返回 true = 点击被 UI 消费（不再成为摇杆原点）
     this.input.onTap = (x, y, primary = true) => {
@@ -265,7 +274,7 @@ export class Game {
         const act = this.menu.onTap(x, y);
         const claimedAfter = this.daily && this.daily.state ? Object.keys(this.daily.state.claimed).length : -1;
         if (claimedBefore >= 0 && claimedAfter > claimedBefore) this.sound.play('item');
-        else this.sound.play('ui');
+        else this.sound.play(this.menu._lastSfx || 'ui_btn');
         if (act === 'start') { this._noviceArmed = true; this.startRun(); }
         else if (act === 'world' && this.enterWorld) this.enterWorld();
         else if (act === 'online') this.startOnline();
@@ -276,7 +285,11 @@ export class Game {
         if (!primary) return true;
         const act = this.result.onTap(x, y);
         // 结算页按钮统一给一次轻量回执；daily-claim 由 _claimDaily 按成功/失败选音
-        if (act && act !== 'daily-claim') this.sound.play('ui');
+        if (act && act !== 'daily-claim') {
+          const kind = /^disabled/.test(act) ? 'ui_error'
+            : (act === 'again' || act === 'menu' || act === 'endgame') ? 'ui_confirm' : 'ui_btn';
+          this.sound.play(kind);
+        }
         if (act === 'again') {
           if (this.online) {
             // 仅房主发 room/rematch；客机按钮禁用，收到 room-rematched 后自动进新局
@@ -312,6 +325,16 @@ export class Game {
         const idx = this.levelup.onTap(x, y);
         if (idx === 'reroll') this._rerollChoices();
         else if (idx >= 0) this._pickChoice(idx);
+        return true;
+      }
+      // P20-09 暂停：暂停态只认暂停面板两个按钮；未暂停时先命中暂停纸签
+      if (this.scene === 'game' && this.paused) {
+        if (!primary) return true;
+        this._pauseTap(x, y);
+        return true;
+      }
+      if (this.scene === 'game' && !this.online && this._pauseBtnHit(x, y)) {
+        this.openPause();
         return true;
       }
       // 局内：关键演出（海图引入/进化/BOSS 登场）点击任意处立即跳过
@@ -380,6 +403,19 @@ export class Game {
       const p = this.players[pid] || this.players[0];
       if (p) this._castSkill(p);
     };
+    // P20-09 暂停快捷键：Esc / P（不占触控；仅单人/同屏离线局）
+    try {
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        this._onPauseKey = (e) => {
+          if (!e || (e.code !== 'Escape' && e.code !== 'KeyP')) return;
+          if (this.scene !== 'game' || this.online || (this.levelup && this.levelup.active)) return;
+          try { e.preventDefault(); } catch (err) { /* ignore */ }
+          if (this.paused) this.closePause(true);
+          else this.openPause();
+        };
+        window.addEventListener('keydown', this._onPauseKey);
+      }
+    } catch (e) { /* 无 window 环境：仅触控暂停按钮 */ }
 
     // 前后台恢复：隐藏时暂停推进并清空时间基准，回前台不会一次性补进一大段 dt
     this.platform.onHide(() => {
@@ -607,6 +643,8 @@ export class Game {
     if (!this.sound || !this.settings) return;
     this.sound.setMusicOn(this.settings.music);
     this.sound.setSfxOn(this.settings.sfx);
+    if (this.sound.setMusicVolume) this.sound.setMusicVolume(this.settings.musicVolume);
+    if (this.sound.setSfxVolume) this.sound.setSfxVolume(this.settings.sfxVolume);
   }
 
   // 画面质量三档：高/中/低分别决定世界分辨率缩放、DPR 上限与特效档
@@ -740,6 +778,171 @@ export class Game {
     return feedbackSpec(this.settings);
   }
 
+  // ── P20-09 统一转场记录 + 暂停（纸签 + 两个按钮）──────────────────────
+  _logTransition(kind, dur) {
+    const rec = {
+      kind, durMs: Math.round(Math.max(0, dur) * 1000),
+      inputLockMs: TRANSITION_INPUT_LOCK,
+      at: Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now())),
+    };
+    this._transLog.push(rec);
+    if (this._transLog.length > 24) this._transLog.shift();
+    return rec;
+  }
+
+  _startBossTransition() {
+    const dur = transitionDuration('boss', this.settings && this.settings.reduceMotion);
+    if (dur <= 0) return;
+    this._bossTrans = { t: 0, dur };
+    this._logTransition('boss', dur);
+  }
+
+  // 探针/报告读取：统一规格 + 最近转场实测
+  transitionInfo() {
+    return {
+      spec: transitionSpec(),
+      log: this._transLog.slice(),
+      active: {
+        enter: this.fade > 0 ? 'enter' : null,
+        boss: this._bossTrans ? 'boss' : null,
+        menu: this._menuTrans ? 'menu' : null,
+        result: (this.result && this.result.active && this.result.time < (this.result.appearDur || 0.36)) ? 'result' : null,
+      },
+      paused: !!this.paused,
+    };
+  }
+
+  _pauseBtnRect(sw, sh) {
+    const portrait = sw < 520;
+    const w = 52, h = 24;
+    if (portrait) return { x: Math.round(sw / 2 - w / 2 - 6), y: Math.round(sh - 62), w, h };
+    return { x: Math.round(sw / 2 - w / 2), y: 54, w, h };
+  }
+
+  _pauseBtnHit(x, y) {
+    const sa = this.safe || { top: 0, left: 0, right: 0, bottom: 0 };
+    const sw = Math.max(160, this.viewW - sa.left - sa.right);
+    const sh = Math.max(160, this.viewH - sa.top - sa.bottom);
+    const r = this._pauseBtnRect(sw, sh);
+    const ux = x - sa.left, uy = y - sa.top;
+    const hw = Math.max(r.w, 44), hh = Math.max(r.h, 44);
+    const hx = r.x - (hw - r.w) / 2, hy = r.y - (hh - r.h) / 2;
+    return ux >= hx && ux <= hx + hw && uy >= hy && uy <= hy + hh;
+  }
+
+  _renderPauseButton(ctx, sa, sw, sh) {
+    const r = this._pauseBtnRect(sw, sh);
+    const x = sa.left + r.x, y = sa.top + r.y;
+    ctx.save();
+    if (this.hud && typeof this.hud._paperTag === 'function') {
+      this.hud._paperTag(ctx, x, y, r.w, r.h, {
+        fill: C.paperHi, stroke: tokAlpha(C.paperShadow, 0.95), accent: C.cinnabar,
+      });
+    } else {
+      inkCut(ctx, { x, y, w: r.w, h: r.h }, 4);
+      ctx.fillStyle = C.paper;
+      ctx.fill();
+      ctx.strokeStyle = tokAlpha(C.paperShadow, 0.95);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    brassTicks(ctx, x + 8, y + r.h - 2, r.w - 16, 4, { dir: 'up', len: 2, alpha: 0.42 });
+    ctx.fillStyle = C.paperInk;
+    ctx.font = `bold 11px ${FONT.display}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('暂停', Math.round(x + r.w / 2 + 3), Math.round(y + r.h / 2 + 1));
+    ctx.restore();
+  }
+
+  openPause() {
+    if (this.scene !== 'game' || this.online || this.paused) return false;
+    if (this.levelup && this.levelup.active) return false;
+    this.paused = true;
+    if (this.input) this.input.reset();
+    this._cancelCharges();
+    if (this.sound) this.sound.play('ui_btn');
+    return true;
+  }
+
+  closePause(resume = true) {
+    if (!this.paused) return false;
+    this.paused = false;
+    this._pauseBtns = null;
+    if (this.input) this.input.reset();
+    if (this.sound) this.sound.play(resume ? 'ui_confirm' : 'ui_cancel');
+    return true;
+  }
+
+  _pauseTap(x, y) {
+    const b = this._pauseBtns;
+    if (!b) return;
+    const hit = (r) => {
+      if (!r) return false;
+      const hw = Math.max(r.w, 44), hh = Math.max(r.h, 44);
+      const hx = r.x - (hw - r.w) / 2, hy = r.y - (hh - r.h) / 2;
+      return x >= hx && x <= hx + hw && y >= hy && y <= hy + hh;
+    };
+    if (hit(b.continue)) { this.closePause(true); return; }
+    if (hit(b.menu)) {
+      this.paused = false;
+      this._pauseBtns = null;
+      if (this.input) this.input.reset();
+      if (this.sound) this.sound.play('ui_cancel');
+      this._toMenu();
+      return;
+    }
+  }
+
+  _renderPauseOverlay(ctx, w, h) {
+    const portrait = w < 520;
+    ctx.save();
+    ctx.fillStyle = tokAlpha(C.inkWash, 0.84);
+    ctx.fillRect(0, 0, w, h);
+    const pw = Math.min(w - 32, portrait ? 360 : 420);
+    const ph = Math.min(h - 32, portrait ? 292 : 272);
+    const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
+    PaperCard(ctx, p, { cut: 12, nails: true, innerLine: true, fill: C.paper });
+    brassTicks(ctx, p.x + 18, p.y + p.h - 10, p.w - 36, 12, { dir: 'up', len: 3, alpha: 0.48 });
+    // 纸签：暂停
+    const tagW = 74, tagH = 24;
+    const tx = p.x + pw / 2 - tagW / 2, ty = p.y + 18;
+    inkCut(ctx, { x: tx, y: ty, w: tagW, h: tagH }, 4);
+    ctx.fillStyle = C.paperHi;
+    ctx.fill();
+    ctx.strokeStyle = tokAlpha(C.cinnabar, 0.9);
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = C.cinnabar;
+    ctx.fillRect(tx + 2.5, ty + 5, 2.5, tagH - 10);
+    brassNail(ctx, tx + tagW - 6, ty + tagH / 2, 1.3, { alpha: 0.9 });
+    ctx.fillStyle = C.cinnabar;
+    ctx.font = `bold 12px ${FONT.display}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('暂 停', Math.round(tx + tagW / 2), Math.round(ty + tagH / 2 + 1));
+
+    ctx.fillStyle = C.paperInk;
+    ctx.font = `bold ${portrait ? 24 : 27}px ${FONT.display}`;
+    ctx.fillText('潮 流 暂 歇', Math.round(p.x + pw / 2), Math.round(p.y + 74));
+    ctx.fillStyle = C.paperInkSoft;
+    ctx.font = `12px ${FONT.body}`;
+    ctx.fillText('航程已暂停 · 世界静止', Math.round(p.x + pw / 2), Math.round(p.y + 102));
+
+    const gap = 12;
+    const bh = 48;
+    const bw = Math.min(158, Math.floor((pw - 44 - gap) / 2));
+    const bx0 = p.x + (pw - (bw * 2 + gap)) / 2;
+    const by = p.y + ph - 26 - bh;
+    const rContinue = { x: bx0, y: by, w: bw, h: bh, id: 'pause-continue' };
+    const rMenu = { x: bx0 + bw + gap, y: by, w: bw, h: bh, id: 'pause-menu' };
+    this._pauseBtns = { continue: rContinue, menu: rMenu };
+    PrimaryButton(ctx, rContinue, { label: '继续航行', state: 'default', labelSize: 15, arrow: false });
+    SecondaryButton(ctx, rMenu, { label: '回船坞', tone: 'paper', state: 'default', size: 15, borderAlpha: 0.8 });
+    brassTicks(ctx, bx0 + 8, by + bh + 6, bw * 2 + gap - 16, 10, { dir: 'down', len: 3, alpha: 0.45 });
+    ctx.restore();
+  }
+
   _toMenu() {
     const wasRun = this.scene === 'game';
     if (this.onlineSession) {
@@ -752,8 +955,18 @@ export class Game {
       this.onlineSession = null;
     }
     this.online = false;
+    const fromScene = this.scene;
     this.scene = 'menu';
+    this.paused = false;
     this.input.enabled = false;
+    this._bossTrans = null;
+    this._bossIntroWas = false;
+    // P20-09 回菜单转场：从局内/结算返回时走统一 0.36s（减少动效 0.12s）
+    if (fromScene !== 'menu') {
+      const dur = transitionDuration('menu', this.settings && this.settings.reduceMotion);
+      this._menuTrans = { t: 0, dur };
+      this._logTransition('menu', dur);
+    }
     // 局中直接退出：结束本局录屏，避免录像状态跨局继续（结算页退出时已由 _finishRun 停过）
     if (wasRun && this.platform.hasRecorder()) this.platform.stopRecording();
     this.result.close();
@@ -1196,7 +1409,13 @@ export class Game {
     // 性能采样从进局重新计窗，避免菜单/烘焙期帧时污染首个 2s 自动降级判断
     this._perfT = 0;
     this._perfN = 0;
+    this._fadeDur = transitionDuration('enter', this.settings && this.settings.reduceMotion);
     this.fade = 1;
+    this._menuTrans = null;
+    this._bossTrans = null;
+    this._bossIntroWas = false;
+    this.paused = false;
+    this._logTransition('enter', this._fadeDur);
     this.input.enabled = true;
     // 埋点：开局（联机房间事件由 startOnline 另发）
     const modeId = (this.menu.modes[this.menu.selectedMode] || {}).id || 'solo';
@@ -6022,12 +6241,21 @@ export class Game {
     }
     // 世界层还没烘焙完：只更新菜单，避免访问 this.sea/this.camera
     if (!this._worldReady) { if (this.menu) this.menu.update(dt); return; }
+    // 统一转场计时：回菜单 / Boss 入场后（不锁输入）
+    if (this._menuTrans) {
+      this._menuTrans.t += dt;
+      if (this._menuTrans.t >= this._menuTrans.dur) this._menuTrans = null;
+    }
+    if (this._bossTrans) {
+      this._bossTrans.t += dt;
+      if (this._bossTrans.t >= this._bossTrans.dur) this._bossTrans = null;
+    }
     const rawDt = dt; // 慢动作会缩小 dt；演出计时/HUD 需要真实时间
     if (this._hitstopLock > 0) this._hitstopLock = Math.max(0, this._hitstopLock - dt);
     // 键盘/手柄：放在顿帧早退之前读取，命中顿帧期间按下的冲刺/大招不丢边沿；
-    // 非局内/升级面板期间强制清空，避免暂停或切后台后残留按键。
+    // 非局内/升级面板/暂停期间强制清空，避免暂停或切后台后残留按键。
     if (this.input) {
-      const altActive = this.scene === 'game' && !(this.levelup && this.levelup.active);
+      const altActive = this.scene === 'game' && !(this.levelup && this.levelup.active) && !this.paused;
       this.input.pollAlt(altActive);
     }
     // 升级选择期间暂停世界（只保留海面呼吸）：优先于命中顿帧，避免顿帧冻结面板动画/入场门槛
@@ -6037,6 +6265,23 @@ export class Game {
       this.seaLife.update(dt * 0.3, this.ship);
       this.sound.update(dt, { storm: 0.18, scene: 'levelup' });
       return;
+    }
+    // P20-09 暂停：世界完全静止，只保留海面呼吸与压低的音频
+    if (this.scene === 'game' && this.paused) {
+      this.hitstop = 0;
+      if (this.seaLife) this.seaLife.update(dt * 0.3, this.ship);
+      if (this.hud) this.hud.update(dt * 0.3);
+      this.sound.update(dt, { storm: 0.18, scene: 'levelup' });
+      return;
+    }
+    // Boss 入场演出结束（或被跳过）后，接一段统一节奏转场
+    if (this.scene === 'game' && this.hud) {
+      const bi = !!this.hud.bossIntro;
+      if (bi) this._bossIntroWas = true;
+      else if (this._bossIntroWas) {
+        this._bossIntroWas = false;
+        this._startBossTransition();
+      }
     }
     // 面板被外部硬关时，把排队的进化演出补播出来
     if (this.scene === 'game' && this._pendingEvoFx && this._pendingEvoFx.length
@@ -6121,8 +6366,8 @@ export class Game {
       return;
     }
 
-    // 进局淡入 0.36s，与 panels 的 MOTION.page 同一档节奏（原 0.45s 偏拖）
-    if (this.fade > 0) this.fade = Math.max(0, this.fade - dt * 2.8);
+    // P20-09 进局转场：统一 0.36s（减少动效 0.12s），按 _fadeDur 递减
+    if (this.fade > 0) this.fade = Math.max(0, this.fade - dt / Math.max(0.001, this._fadeDur));
 
     // 升阶横幅在三选一关闭后才播（避免被面板遮住、计时耗光）
     this._flushStageBanners();
@@ -6457,6 +6702,7 @@ export class Game {
           e.color = def.color || '';
         }
         this._bossEntrance(e);
+        this._bossIntroWas = true; // P20-09：入场演出结束/跳过后接统一节奏转场
         // 上涌慢动作同样受降级：降低震动/特效时压短或取消，不打断 3 分钟节奏
         const s = this.settings || {};
         const slow = s.reduceShake ? 0 : (s.reduceFx ? 0.08 : 0.22);
@@ -6803,6 +7049,9 @@ export class Game {
   _finishRun(win) {
     if (this.finished) return;
     this.finished = true;
+    this.paused = false;
+    this._bossTrans = null;
+    this._bossIntroWas = false;
     // 防御：任何路径在升级面板打开时结束本局，都不能把三选一叠在结算页上
     if (this.levelup) this.levelup.close();
     this.fx.clear();
@@ -6975,6 +7224,10 @@ export class Game {
     // 长线/终局层可在打开结算前改写本层摘要（不改玩法主循环）
     if (typeof this._onPendingReady === 'function') this._onPendingReady();
     // 沉船且单人：提供看广告原地复活（广告未配置时按钮灰显，不白送）
+    const resDur = transitionDuration('result', this.settings && this.settings.reduceMotion);
+    this.result.appearDur = resDur;
+    this.result.colorblind = !!(this.settings && this.settings.colorblind);
+    this._logTransition('result', resDur);
     this.result.open(this._resultStats());
     // 图鉴解锁：延后到胜/败短句之后，避免同帧两条大音叠在一起
     if (this.result.codexNew > 0) this._queueSfx('item', 0.9);
@@ -7033,6 +7286,34 @@ export class Game {
         enemyName: enemy.name || '对手',
       };
     })() : null;
+    const evoListFor = (q) => {
+      if (!q) return [];
+      try {
+        return this._evoPathList().filter(([inst]) => q[inst] && q[inst].evolved)
+          .map(([inst, wKey, pKey, needW, wName, pName, evoName]) => ({
+            id: `evo_${wKey}`, weapon: wKey, name: evoName, base: wName, passive: pName,
+          }));
+      } catch (e) { return []; }
+    };
+    const anomalyInfo = (() => {
+      const a = this.anomaly || (this.runEvents && this.runEvents.anomaly && this.runEvents.anomaly.def
+        ? { id: this.runEvents.anomaly.id, name: this.runEvents.anomaly.def.name, line: this.runEvents.anomaly.def.line, color: this.runEvents.anomaly.def.color }
+        : null);
+      return a ? { id: a.id, name: a.name, line: a.line || '', color: a.color || '' } : null;
+    })();
+    const specInfo = (() => {
+      const sp = this.spectacle;
+      if (!sp || !sp.def) return null;
+      const st = sp.stats || {};
+      return {
+        id: sp.def.id || sp.biome || '',
+        biome: sp.biome || '',
+        name: sp.def.name || sp.def.short || '',
+        short: sp.def.short || sp.def.name || '',
+        fired: !!(st.fired | 0),
+        activated: !!(st.activated | 0),
+      };
+    })();
     const result = {
       win: p.win,
       canShare: !!this.platform.canShare,
@@ -7057,10 +7338,15 @@ export class Game {
       weapons: { ...((this.players[0] && this.players[0].weapons) || {}) },
       evolved: evolvedCount > 0,
       evoNames: this._evolveNames(this.players[0]),
+      evoList: evoListFor(this.players[0]),
+      bossName: this.boss && this.boss.bossName ? this.boss.bossName : '',
+      anomaly: anomalyInfo,
+      spectacle: specInfo,
       players: this.players.length > 1 ? this.players.map((q) => ({
         weapons: { ...q.weapons },
         evolved: this._evolvedCount(q) > 0,
         evoNames: this._evolveNames(q),
+        evoList: evoListFor(q),
         wreck: q.wreck,
         level: q.level,
         kills: q.kills,
@@ -7099,6 +7385,10 @@ export class Game {
       result.weapons = { ...((pv.self && pv.self.build && pv.self.build.weapons) || {}) };
       result.evolved = false;
       result.evoNames = [];
+      result.evoList = [];
+      result.anomaly = null;
+      result.spectacle = null;
+      result.bossName = '';
     }
     return result;
   }
@@ -7203,6 +7493,7 @@ export class Game {
   _revive() {
     this._pending = null; // 复活：本次沉船不结算（遗物/排行榜都不落库）
     this.result.close();
+    this.paused = false;
     if (this.sound) this.sound.play('levelup');
     const p = this.players[0];
     const s = p.ship;
@@ -7619,6 +7910,7 @@ export class Game {
       this.seaLife.render(ctx, cam, this.viewW, this.viewH);
       if (lowRes) ui.drawImage(this.worldCanvas, 0, 0, this.viewW, this.viewH);
       this.menu.render(ui, this.seed);
+      if (this._menuTrans) drawTransitionOverlay(ui, this.viewW, this.viewH, this._menuTrans.t / Math.max(0.001, this._menuTrans.dur), { kind: 'menu' });
       return;
     }
 
@@ -8110,14 +8402,27 @@ export class Game {
 
     // 撤离结算（成功/沉船共用同一面板）
     if (this.scene === 'result' && this.result.active) this.result.render(ctx);
+
+    // P20-09 暂停纸签按钮 / 暂停面板（屏幕层，安全区坐标换算）
+    if (this.scene === 'game' && !lvLayer) {
+      const sa = this.safe || { top: 0, left: 0, right: 0, bottom: 0 };
+      const sw = Math.max(160, this.viewW - sa.left - sa.right);
+      const sh = Math.max(160, this.viewH - sa.top - sa.bottom);
+      if (this.paused) {
+        this._renderPauseOverlay(ui, this.viewW, this.viewH);
+      } else if (!this.online && this.players && this.players.length && !this.finished) {
+        this._renderPauseButton(ui, sa, sw, sh);
+      }
+    }
+    // Boss 入场后转场（统一 0.36s / 减少动效 0.12s，不锁输入）
+    if (this.scene === 'game' && this._bossTrans) {
+      drawTransitionOverlay(ui, this.viewW, this.viewH, this._bossTrans.t / Math.max(0.001, this._bossTrans.dur), { kind: 'boss' });
+    }
     this._profMark('hud');
 
-    // 进局淡入（0.36s）：从深色海面过渡到战斗画面，避免硬切（只在局内生效，不盖结算页）
+    // 进局转场（统一 0.36s / 减少动效 0.12s）：从墨色海面过渡到战斗画面
     if (this.scene === 'game' && this.fade > 0) {
-      ui.save();
-      ui.fillStyle = `rgba(3,8,11,${Math.min(1, this.fade * this.fade).toFixed(3)})`;
-      ui.fillRect(0, 0, this.viewW, this.viewH);
-      ui.restore();
+      drawTransitionOverlay(ui, this.viewW, this.viewH, 1 - this.fade, { kind: 'enter' });
     }
 
     // 恢复相机（震屏偏移只在渲染期生效）
