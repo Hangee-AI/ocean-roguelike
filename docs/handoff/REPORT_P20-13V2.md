@@ -151,5 +151,5 @@ fd3e59035c7288cfa99068a35cd77d57b8ecb78d	refs/tags/p20-rc1^{}
 ```
 
 - 核对：`main` 未推（仍为 `28244a07...`）；`p20-rc1` 未移动（`c08de154...` → `fd3e5903...`）；`p20-rc2` 未移动（`47c4d8ca...` → `57476088...`）。
-- 说明：本报告与本段证据随后作为 docs-only 提交推送，远端 `deliver/P20-13V2` HEAD 会再前进一个文档提交（可用同一 `ls-remote` 命令复核；最终记录见 `evidence/ls-remote-final.txt`）。
+- 说明：本报告与本段证据随后作为 docs-only 提交推送，远端 `deliver/P20-13V2` HEAD 会再前进一个文档提交（可用同一 `ls-remote` 命令复核）。
 - 凭据：PAT 仅经临时 `GIT_ASKPASS`（Username→`x-access-token`，Password→token）使用，未写入 remote URL / git config / 报告 / 日志 / 提交；未使用 force push。
