@@ -1,7 +1,8 @@
 // 界面主题：P20「墨海手记」唯一色板（风暴墨海 + 船长航海手记）。
 // 全局令牌集中在 js/design/tokens.js；这里只把旧语义字段映射到新令牌，保证所有旧页面收敛。
 import { readStored } from './storage.js';
-import { COLOR as C, FONT, alpha } from './design/tokens.js';
+import { COLOR as C, alpha } from './design/tokens.js';
+import { fontStack, ensureFonts } from './fonts.js';
 
 const SKEY = 'nuchaogufan_theme_v1';
 
@@ -76,10 +77,11 @@ function build(def) {
   return t;
 }
 
+ensureFonts();
 export const THEMES = {
-  A: build({ id: 'A', name: '墨海手记', font: FONT.display }),
-  B: build({ id: 'B', name: '手记 · 行书', font: FONT.display }),
-  C: build({ id: 'C', name: '手记 · 铜版', font: FONT.body }),
+  A: build({ id: 'A', name: '墨海手记', font: fontStack('title') }),
+  B: build({ id: 'B', name: '手记 · 行书', font: fontStack('title') }),
+  C: build({ id: 'C', name: '手记 · 铜版', font: fontStack('body') }),
 };
 
 export const THEME_ORDER = ['A', 'B', 'C'];

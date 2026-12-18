@@ -73,6 +73,18 @@ const removedFiles = [
   'assets/sprites/ship_ram_hull_rim.png',
   'assets/sprites/ship_lantern_hull_rim.png',
   'assets/sprites/ship_art_rim.png',
+  // P20-10 旧素材清理：退役进化卡面（P19-10 起不再有卡片使用）与未使用稀有度边框
+  'assets/icons/evo_harpoon.png',
+  'assets/icons/evo_lantern.png',
+  'assets/icons/evo_dolphin.png',
+  'assets/icons/evo_seagull.png',
+  'assets/icons/evo_thunderhead.png',
+  'assets/icons/evo_charge.png',
+  'assets/icons/evo_vortexAnchor.png',
+  'assets/icons/rarity_common.png',
+  'assets/icons/rarity_rare.png',
+  'assets/icons/rarity_epic.png',
+  'assets/icons/rarity_legendary.png',
 ];
 for (const rel of removedFiles) {
   if (existsSync(join(ROOT, rel))) fail(`应已删除但仍存在：${rel}`);

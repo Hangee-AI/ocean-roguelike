@@ -1,0 +1,3 @@
+[self-test] 正常对比：PASS (changed=0.0000%, mean=0.000)
+[self-test] 注入标题右移 48px：已触发失败 (changed=1.5093%, mean=1.829)
+SNAPSHOT SELF-TEST: PASS

@@ -13,40 +13,154 @@
   "condition": {},
   "packOptions": {
     "ignore": [
-      { "type": "folder", "value": ".git" },
-      { "type": "file", "value": ".git" },
-      { "type": "regexp", "value": "^\\..*" },
-      { "type": "file", "value": ".gitignore" },
-      { "type": "file", "value": "blockers.json" },
-      { "type": "folder", "value": ".venv" },
-      { "type": "folder", "value": "node_modules" },
-      { "type": "folder", "value": ".vscode" },
-      { "type": "folder", "value": ".idea" },
-      { "type": "folder", "value": ".trae" },
-      { "type": "folder", "value": ".codex" },
-      { "type": "folder", "value": ".cursor" },
-      { "type": "folder", "value": "server" },
-      { "type": "folder", "value": "tools" },
-      { "type": "folder", "value": "docs" },
-      { "type": "folder", "value": "_sim" },
-      { "type": "folder", "value": "ma" },
-      { "type": "folder", "value": ".shots" },
-      { "type": "folder", "value": "log" },
-      { "type": "folder", "value": "logs" },
-      { "type": "folder", "value": "test-results" },
-      { "type": "folder", "value": "playwright-report" },
-      { "type": "folder", "value": "__pycache__" },
-      { "type": "folder", "value": "js.bak-20261202" },
-      { "type": "file", "value": "preview.html" },
-      { "type": "file", "value": "_sim_harness.html" },
-      { "type": "suffix", "value": ".md" },
-      { "type": "file", "value": "发售路线图.md" },
-      { "type": "file", "value": "联机接入说明.md" },
-      { "type": "file", "value": "设计文档.md" },
-      { "type": "file", "value": "js/net/联机大厅接入说明.md" },
-      { "type": "file", "value": "assets/sprites/fx_hit_1.png" },
-      { "type": "file", "value": "assets/sprites/fx_hit_2.png" },
-      { "type": "file", "value": "assets/sprites/fx_hit_3.png" }
+      {
+        "type": "folder",
+        "value": ".git"
+      },
+      {
+        "type": "file",
+        "value": ".git"
+      },
+      {
+        "type": "regexp",
+        "value": "^\\..*"
+      },
+      {
+        "type": "file",
+        "value": ".gitignore"
+      },
+      {
+        "type": "file",
+        "value": "blockers.json"
+      },
+      {
+        "type": "folder",
+        "value": ".venv"
+      },
+      {
+        "type": "folder",
+        "value": "node_modules"
+      },
+      {
+        "type": "folder",
+        "value": ".vscode"
+      },
+      {
+        "type": "folder",
+        "value": ".idea"
+      },
+      {
+        "type": "folder",
+        "value": ".trae"
+      },
+      {
+        "type": "folder",
+        "value": ".codex"
+      },
+      {
+        "type": "folder",
+        "value": ".cursor"
+      },
+      {
+        "type": "folder",
+        "value": "server"
+      },
+      {
+        "type": "folder",
+        "value": "tools"
+      },
+      {
+        "type": "folder",
+        "value": "docs"
+      },
+      {
+        "type": "folder",
+        "value": "_sim"
+      },
+      {
+        "type": "folder",
+        "value": "ma"
+      },
+      {
+        "type": "folder",
+        "value": ".shots"
+      },
+      {
+        "type": "folder",
+        "value": "log"
+      },
+      {
+        "type": "folder",
+        "value": "logs"
+      },
+      {
+        "type": "folder",
+        "value": "test-results"
+      },
+      {
+        "type": "folder",
+        "value": "playwright-report"
+      },
+      {
+        "type": "folder",
+        "value": "__pycache__"
+      },
+      {
+        "type": "folder",
+        "value": "js.bak-20261202"
+      },
+      {
+        "type": "file",
+        "value": "preview.html"
+      },
+      {
+        "type": "file",
+        "value": "_sim_harness.html"
+      },
+      {
+        "type": "suffix",
+        "value": ".md"
+      },
+      {
+        "type": "file",
+        "value": "发售路线图.md"
+      },
+      {
+        "type": "file",
+        "value": "联机接入说明.md"
+      },
+      {
+        "type": "file",
+        "value": "设计文档.md"
+      },
+      {
+        "type": "file",
+        "value": "js/net/联机大厅接入说明.md"
+      },
+      {
+        "type": "file",
+        "value": "assets/sprites/fx_hit_1.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/sprites/fx_hit_2.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/sprites/fx_hit_3.png"
+      },
+      {
+        "type": "folder",
+        "value": "assets/p20/icons"
+      },
+      {
+        "type": "folder",
+        "value": "assets/p20/illustrations"
+      },
+      {
+        "type": "folder",
+        "value": "assets/p20/ui9"
+      }
     ]
   }
 }

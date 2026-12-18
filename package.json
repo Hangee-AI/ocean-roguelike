@@ -12,7 +12,18 @@
     "release:check": "node tools/release-check.mjs",
     "release:check:ci": "node tools/release-check.mjs --skip-sim",
     "test:regress": "python tools/regress/run.py",
-    "test:regress:quick": "python tools/regress/run.py --quick"
+    "test:regress:quick": "python tools/regress/run.py --quick",
+    "assets:build": "node tools/assets/build_atlas.mjs",
+    "assets:check": "node tools/assets/build_atlas.mjs --check",
+    "assets:runtime": "python3 tools/assets/verify_runtime.py",
+    "fonts:build": "node tools/fonts/extract_charset.mjs && python3 tools/fonts/build_fonts.py",
+    "check:fonts": "node tools/fonts/check_fonts.mjs",
+    "test:snapshots": "python3 tools/ui_snapshots/run.py",
+    "test:snapshots:update": "python3 tools/ui_snapshots/run.py --update",
+    "perf:p20-10": "python3 tools/perf/p20_10_perf.py --root . --out docs/handoff/P20-10/evidence/perf-after.json",
+    "test": "node tools/build-gate.mjs --skip-sim && npm run check:text && npm run assets:check && npm run check:fonts && npm run check:p20-guards && npm run check:pack && npm run test:snapshots && npm run test:snapshots:self",
+    "check:p20-guards": "node tools/checks/p20_10_guards.mjs",
+    "test:snapshots:self": "python3 tools/ui_snapshots/run.py --self-test"
   },
   "engines": {
     "node": ">=22"
