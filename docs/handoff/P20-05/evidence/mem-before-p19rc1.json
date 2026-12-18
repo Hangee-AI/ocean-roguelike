@@ -1,0 +1,48 @@
+{
+  "label": "p19-rc1",
+  "root": "/tmp/base-p19-rc1",
+  "configs": {
+    "1280x720-high": {
+      "textureMB": 23.6,
+      "textureMPx": 6.19,
+      "heapUsedMB": 9.6,
+      "heapTotalMB": 15,
+      "textures": 117,
+      "iconsLoaded": 112,
+      "canvas": {
+        "dpr": 1,
+        "tier": "high",
+        "w": 1280,
+        "h": 720
+      }
+    },
+    "960x540-high": {
+      "textureMB": 20.53,
+      "textureMPx": 5.38,
+      "heapUsedMB": 9.6,
+      "heapTotalMB": 16.5,
+      "textures": 117,
+      "iconsLoaded": 112,
+      "canvas": {
+        "dpr": 1,
+        "tier": "high",
+        "w": 960,
+        "h": 540
+      }
+    },
+    "390x844-high": {
+      "textureMB": 18.93,
+      "textureMPx": 4.96,
+      "heapUsedMB": 9.5,
+      "heapTotalMB": 20.2,
+      "textures": 117,
+      "iconsLoaded": 112,
+      "canvas": {
+        "dpr": 1,
+        "tier": "high",
+        "w": 390,
+        "h": 844
+      }
+    }
+  }
+}

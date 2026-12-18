@@ -1,0 +1,48 @@
+{
+  "label": "p20-05",
+  "root": "/workspace/ocean-roguelike",
+  "configs": {
+    "1280x720-high": {
+      "textureMB": 23.55,
+      "textureMPx": 6.17,
+      "heapUsedMB": 9.9,
+      "heapTotalMB": 15.6,
+      "textures": 117,
+      "iconsLoaded": 112,
+      "canvas": {
+        "dpr": 1,
+        "tier": "high",
+        "w": 1280,
+        "h": 720
+      }
+    },
+    "960x540-high": {
+      "textureMB": 20.66,
+      "textureMPx": 5.42,
+      "heapUsedMB": 9.9,
+      "heapTotalMB": 20.3,
+      "textures": 125,
+      "iconsLoaded": 120,
+      "canvas": {
+        "dpr": 1,
+        "tier": "high",
+        "w": 960,
+        "h": 540
+      }
+    },
+    "390x844-high": {
+      "textureMB": 18.92,
+      "textureMPx": 4.96,
+      "heapUsedMB": 9.9,
+      "heapTotalMB": 20.8,
+      "textures": 117,
+      "iconsLoaded": 112,
+      "canvas": {
+        "dpr": 1,
+        "tier": "high",
+        "w": 390,
+        "h": 844
+      }
+    }
+  }
+}

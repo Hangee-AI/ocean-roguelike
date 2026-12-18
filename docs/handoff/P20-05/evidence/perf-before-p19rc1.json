@@ -1,0 +1,5696 @@
+{
+  "label": "baseline-p19-rc1",
+  "root": "/tmp/base-p19-rc1",
+  "seed": "scan11",
+  "browser": "chrome-headless",
+  "configs": {
+    "1280x720-high": {
+      "map": "vortex",
+      "directorTime": 166,
+      "bossActive": true,
+      "bossState": "rise",
+      "storm": true,
+      "prof": {
+        "frames": 120,
+        "fps": 1.2,
+        "ms": {
+          "frame": {
+            "avg": 820.46,
+            "p50": 809.5,
+            "p95": 889.5,
+            "p99": 903,
+            "max": 979.8
+          },
+          "update": {
+            "avg": 0.04,
+            "p50": 0,
+            "p95": 0.1,
+            "p99": 0.3,
+            "max": 0.5
+          },
+          "render": {
+            "avg": 820.42,
+            "p50": 809.5,
+            "p95": 889.5,
+            "p99": 902.9,
+            "max": 979.8
+          },
+          "sea": {
+            "avg": 768.84,
+            "p50": 758,
+            "p95": 834.8,
+            "p99": 850.2,
+            "max": 852.8
+          },
+          "entity": {
+            "avg": 3.79,
+            "p50": 3,
+            "p95": 7.2,
+            "p99": 8.5,
+            "max": 39.1
+          },
+          "ai": {
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "hud": {
+            "avg": 47.77,
+            "p50": 45.9,
+            "p95": 55.5,
+            "p99": 64.3,
+            "max": 88.7
+          },
+          "composite": {
+            "avg": 0.01,
+            "p50": 0,
+            "p95": 0.1,
+            "p99": 0.1,
+            "max": 0.2
+          },
+          "other": {
+            "avg": 0.05,
+            "p50": 0,
+            "p95": 0.2,
+            "p99": 0.3,
+            "max": 0.5
+          }
+        },
+        "share": {
+          "sea": 93.7,
+          "entity": 0.5,
+          "ai": 0,
+          "hud": 5.8,
+          "composite": 0,
+          "other": 0
+        },
+        "mem": {
+          "heap": {
+            "usedMB": 13,
+            "totalMB": 14.7,
+            "limitMB": 4192
+          },
+          "textureMB": 21.89,
+          "textureMPx": 5.74,
+          "textures": [
+            {
+              "name": "keyart",
+              "w": 1600,
+              "h": 720,
+              "kb": 4500
+            },
+            {
+              "name": "main-canvas",
+              "w": 1280,
+              "h": 720,
+              "kb": 3600
+            },
+            {
+              "name": "gl-canvas",
+              "w": 1280,
+              "h": 720,
+              "kb": 3600
+            },
+            {
+              "name": "seabed",
+              "w": 800,
+              "h": 600,
+              "kb": 1875
+            },
+            {
+              "name": "sandTex",
+              "w": 384,
+              "h": 384,
+              "kb": 576
+            },
+            {
+              "name": "shipMainHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipRamHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipLanternHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipIcebreakerHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipFisherHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "fishElite",
+              "w": 340,
+              "h": 255,
+              "kb": 339
+            },
+            {
+              "name": "eventStormEye",
+              "w": 282,
+              "h": 300,
+              "kb": 330
+            },
+            {
+              "name": "minimap-tide:148",
+              "w": 296,
+              "h": 222,
+              "kb": 257
+            },
+            {
+              "name": "watertile",
+              "w": 256,
+              "h": 256,
+              "kb": 256
+            },
+            {
+              "name": "shipArt",
+              "w": 182,
+              "h": 320,
+              "kb": 228
+            },
+            {
+              "name": "shipArtLit",
+              "w": 182,
+              "h": 320,
+              "kb": 228
+            },
+            {
+              "name": "shark",
+              "w": 256,
+              "h": 199,
+              "kb": 199
+            },
+            {
+              "name": "fishPoison",
+              "w": 260,
+              "h": 195,
+              "kb": 198
+            },
+            {
+              "name": "fx-smoke",
+              "w": 260,
+              "h": 176,
+              "kb": 179
+            },
+            {
+              "name": "fishEel",
+              "w": 320,
+              "h": 138,
+              "kb": 173
+            },
+            {
+              "name": "fishArmored",
+              "w": 260,
+              "h": 169,
+              "kb": 172
+            },
+            {
+              "name": "wreck",
+              "w": 135,
+              "h": 320,
+              "kb": 169
+            },
+            {
+              "name": "eventAltar",
+              "w": 195,
+              "h": 210,
+              "kb": 160
+            },
+            {
+              "name": "fishPuffer",
+              "w": 200,
+              "h": 187,
+              "kb": 146
+            },
+            {
+              "name": "lighthouse",
+              "w": 135,
+              "h": 256,
+              "kb": 135
+            },
+            {
+              "name": "eventMerchant",
+              "w": 138,
+              "h": 240,
+              "kb": 129
+            },
+            {
+              "name": "fishAngler",
+              "w": 200,
+              "h": 150,
+              "kb": 117
+            },
+            {
+              "name": "fishCommon",
+              "w": 220,
+              "h": 135,
+              "kb": 116
+            },
+            {
+              "name": "hut",
+              "w": 150,
+              "h": 192,
+              "kb": 113
+            },
+            {
+              "name": "fishBarracuda",
+              "w": 260,
+              "h": 108,
+              "kb": 110
+            },
+            {
+              "name": "fishHerring",
+              "w": 200,
+              "h": 125,
+              "kb": 98
+            },
+            {
+              "name": "netRack",
+              "w": 192,
+              "h": 125,
+              "kb": 94
+            },
+            {
+              "name": "eventSurvivor",
+              "w": 121,
+              "h": 170,
+              "kb": 80
+            },
+            {
+              "name": "ship",
+              "w": 102,
+              "h": 192,
+              "kb": 77
+            },
+            {
+              "name": "kelp",
+              "w": 98,
+              "h": 200,
+              "kb": 77
+            },
+            {
+              "name": "eventChest",
+              "w": 130,
+              "h": 150,
+              "kb": 76
+            },
+            {
+              "name": "fx-splash",
+              "w": 176,
+              "h": 100,
+              "kb": 69
+            },
+            {
+              "name": "boatRow",
+              "w": 90,
+              "h": 192,
+              "kb": 68
+            },
+            {
+              "name": "raft",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "sonar",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "stasis",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "powder",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "vortex",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "horn",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "recon",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "cloak",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "ghost",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "tar",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "bell",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "fx-hitSpark",
+              "w": 136,
+              "h": 80,
+              "kb": 43
+            },
+            {
+              "name": "broadside",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "anchor",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "sail",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "lightning",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "harpoon",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "lantern",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "dolphin",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "whirlpool",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "charge",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "thunderhead",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "seagull",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "tentacle",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "frost",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "mine",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "beacon",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "ballista",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "whalesong",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "vortexAnchor",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "light",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "compass",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "ram",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "net",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "school",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "tide",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "keel",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "loader",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "draught",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "ember",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "undertow",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "barnacle",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "grapple",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "moor",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "evolve",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "fish",
+              "w": 128,
+              "h": 68,
+              "kb": 34
+            },
+            {
+              "name": "fx-ripples",
+              "w": 136,
+              "h": 52,
+              "kb": 28
+            }
+          ],
+          "pool": {
+            "fish": 40,
+            "fishFree": 8,
+            "bullets": 10,
+            "bulletFree": 0,
+            "floaters": 15,
+            "floatersFree": 0,
+            "impacts": 4,
+            "wakes": 0,
+            "wakesFree": 0,
+            "fx": 4,
+            "fxFree": 0,
+            "xpOrbs": 8,
+            "events": 0
+          }
+        }
+      },
+      "wallMs": 98456.8,
+      "unitFps": 1.2,
+      "particles": {
+        "vfxActive": 42,
+        "vfxRingLive": 6,
+        "fxItems": 4,
+        "wakes": 0,
+        "floaters": 15,
+        "fish": 40,
+        "bullets": 10,
+        "xpOrbs": 8
+      },
+      "canvas": {
+        "dpr": 1,
+        "renderTier": "high",
+        "renderScale": 1,
+        "viewW": 1280,
+        "viewH": 720,
+        "mainW": 1280,
+        "mainH": 720,
+        "glW": 1280,
+        "worldW": 0,
+        "seaFallback": false
+      },
+      "mem": {
+        "heap": {
+          "usedMB": 12.2,
+          "totalMB": 14.7,
+          "limitMB": 4192
+        },
+        "textureMB": 21.89,
+        "textureMPx": 5.74,
+        "textures": [
+          {
+            "name": "keyart",
+            "w": 1600,
+            "h": 720,
+            "kb": 4500
+          },
+          {
+            "name": "main-canvas",
+            "w": 1280,
+            "h": 720,
+            "kb": 3600
+          },
+          {
+            "name": "gl-canvas",
+            "w": 1280,
+            "h": 720,
+            "kb": 3600
+          },
+          {
+            "name": "seabed",
+            "w": 800,
+            "h": 600,
+            "kb": 1875
+          },
+          {
+            "name": "sandTex",
+            "w": 384,
+            "h": 384,
+            "kb": 576
+          },
+          {
+            "name": "shipMainHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipRamHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipLanternHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipIcebreakerHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipFisherHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "fishElite",
+            "w": 340,
+            "h": 255,
+            "kb": 339
+          },
+          {
+            "name": "eventStormEye",
+            "w": 282,
+            "h": 300,
+            "kb": 330
+          },
+          {
+            "name": "minimap-tide:148",
+            "w": 296,
+            "h": 222,
+            "kb": 257
+          },
+          {
+            "name": "watertile",
+            "w": 256,
+            "h": 256,
+            "kb": 256
+          },
+          {
+            "name": "shipArt",
+            "w": 182,
+            "h": 320,
+            "kb": 228
+          },
+          {
+            "name": "shipArtLit",
+            "w": 182,
+            "h": 320,
+            "kb": 228
+          },
+          {
+            "name": "shark",
+            "w": 256,
+            "h": 199,
+            "kb": 199
+          },
+          {
+            "name": "fishPoison",
+            "w": 260,
+            "h": 195,
+            "kb": 198
+          },
+          {
+            "name": "fx-smoke",
+            "w": 260,
+            "h": 176,
+            "kb": 179
+          },
+          {
+            "name": "fishEel",
+            "w": 320,
+            "h": 138,
+            "kb": 173
+          },
+          {
+            "name": "fishArmored",
+            "w": 260,
+            "h": 169,
+            "kb": 172
+          },
+          {
+            "name": "wreck",
+            "w": 135,
+            "h": 320,
+            "kb": 169
+          },
+          {
+            "name": "eventAltar",
+            "w": 195,
+            "h": 210,
+            "kb": 160
+          },
+          {
+            "name": "fishPuffer",
+            "w": 200,
+            "h": 187,
+            "kb": 146
+          },
+          {
+            "name": "lighthouse",
+            "w": 135,
+            "h": 256,
+            "kb": 135
+          },
+          {
+            "name": "eventMerchant",
+            "w": 138,
+            "h": 240,
+            "kb": 129
+          },
+          {
+            "name": "fishAngler",
+            "w": 200,
+            "h": 150,
+            "kb": 117
+          },
+          {
+            "name": "fishCommon",
+            "w": 220,
+            "h": 135,
+            "kb": 116
+          },
+          {
+            "name": "hut",
+            "w": 150,
+            "h": 192,
+            "kb": 113
+          },
+          {
+            "name": "fishBarracuda",
+            "w": 260,
+            "h": 108,
+            "kb": 110
+          },
+          {
+            "name": "fishHerring",
+            "w": 200,
+            "h": 125,
+            "kb": 98
+          },
+          {
+            "name": "netRack",
+            "w": 192,
+            "h": 125,
+            "kb": 94
+          },
+          {
+            "name": "eventSurvivor",
+            "w": 121,
+            "h": 170,
+            "kb": 80
+          },
+          {
+            "name": "ship",
+            "w": 102,
+            "h": 192,
+            "kb": 77
+          },
+          {
+            "name": "kelp",
+            "w": 98,
+            "h": 200,
+            "kb": 77
+          },
+          {
+            "name": "eventChest",
+            "w": 130,
+            "h": 150,
+            "kb": 76
+          },
+          {
+            "name": "fx-splash",
+            "w": 176,
+            "h": 100,
+            "kb": 69
+          },
+          {
+            "name": "boatRow",
+            "w": 90,
+            "h": 192,
+            "kb": 68
+          },
+          {
+            "name": "raft",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "sonar",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "stasis",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "powder",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "vortex",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "horn",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "recon",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "cloak",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "ghost",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "tar",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "bell",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "fx-hitSpark",
+            "w": 136,
+            "h": 80,
+            "kb": 43
+          },
+          {
+            "name": "broadside",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "anchor",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "sail",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "lightning",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "harpoon",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "lantern",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "dolphin",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "whirlpool",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "charge",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "thunderhead",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "seagull",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "tentacle",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "frost",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "mine",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "beacon",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "ballista",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "whalesong",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "vortexAnchor",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "light",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "compass",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "ram",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "net",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "school",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "tide",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "keel",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "loader",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "draught",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "ember",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "undertow",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "barnacle",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "grapple",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "moor",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "evolve",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "fish",
+            "w": 128,
+            "h": 68,
+            "kb": 34
+          },
+          {
+            "name": "fx-ripples",
+            "w": 136,
+            "h": 52,
+            "kb": 28
+          }
+        ],
+        "pool": {
+          "fish": 40,
+          "fishFree": 8,
+          "bullets": 10,
+          "bulletFree": 0,
+          "floaters": 15,
+          "floatersFree": 0,
+          "impacts": 4,
+          "wakes": 0,
+          "wakesFree": 0,
+          "fx": 4,
+          "fxFree": 0,
+          "xpOrbs": 8,
+          "events": 0
+        }
+      },
+      "err": "",
+      "errs": [],
+      "startup": {
+        "menuReadyMs": 426.4,
+        "worldReadyMs": 2514.6,
+        "pageReadyWallMs": 2537.6
+      },
+      "measureWallMs": 98550.8
+    },
+    "960x540-high": {
+      "map": "vortex",
+      "directorTime": 166,
+      "bossActive": true,
+      "bossState": "rise",
+      "storm": true,
+      "prof": {
+        "frames": 120,
+        "fps": 2.3,
+        "ms": {
+          "frame": {
+            "avg": 436.8,
+            "p50": 432.6,
+            "p95": 473.5,
+            "p99": 489.5,
+            "max": 492.2
+          },
+          "update": {
+            "avg": 0.04,
+            "p50": 0,
+            "p95": 0.1,
+            "p99": 0.2,
+            "max": 0.6
+          },
+          "render": {
+            "avg": 436.76,
+            "p50": 432.6,
+            "p95": 473.5,
+            "p99": 489.5,
+            "max": 492.2
+          },
+          "sea": {
+            "avg": 431.8,
+            "p50": 427.8,
+            "p95": 465.3,
+            "p99": 470.6,
+            "max": 482.5
+          },
+          "entity": {
+            "avg": 3.33,
+            "p50": 2.7,
+            "p95": 6,
+            "p99": 9,
+            "max": 31.8
+          },
+          "ai": {
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "hud": {
+            "avg": 1.62,
+            "p50": 1.3,
+            "p95": 1.9,
+            "p99": 2.6,
+            "max": 26.3
+          },
+          "composite": {
+            "avg": 0.01,
+            "p50": 0,
+            "p95": 0.1,
+            "p99": 0.1,
+            "max": 0.2
+          },
+          "other": {
+            "avg": 0.05,
+            "p50": 0,
+            "p95": 0.1,
+            "p99": 0.2,
+            "max": 0.6
+          }
+        },
+        "share": {
+          "sea": 98.9,
+          "entity": 0.8,
+          "ai": 0,
+          "hud": 0.4,
+          "composite": 0,
+          "other": 0
+        },
+        "mem": {
+          "heap": {
+            "usedMB": 12.6,
+            "totalMB": 18.9,
+            "limitMB": 4192
+          },
+          "textureMB": 17.83,
+          "textureMPx": 4.67,
+          "textures": [
+            {
+              "name": "keyart",
+              "w": 1600,
+              "h": 720,
+              "kb": 4500
+            },
+            {
+              "name": "main-canvas",
+              "w": 960,
+              "h": 540,
+              "kb": 2025
+            },
+            {
+              "name": "gl-canvas",
+              "w": 960,
+              "h": 540,
+              "kb": 2025
+            },
+            {
+              "name": "seabed",
+              "w": 800,
+              "h": 600,
+              "kb": 1875
+            },
+            {
+              "name": "sandTex",
+              "w": 384,
+              "h": 384,
+              "kb": 576
+            },
+            {
+              "name": "shipMainHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipRamHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipLanternHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipIcebreakerHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipFisherHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "fishElite",
+              "w": 340,
+              "h": 255,
+              "kb": 339
+            },
+            {
+              "name": "eventStormEye",
+              "w": 282,
+              "h": 300,
+              "kb": 330
+            },
+            {
+              "name": "minimap-tide:148",
+              "w": 296,
+              "h": 222,
+              "kb": 257
+            },
+            {
+              "name": "watertile",
+              "w": 256,
+              "h": 256,
+              "kb": 256
+            },
+            {
+              "name": "shipArt",
+              "w": 182,
+              "h": 320,
+              "kb": 228
+            },
+            {
+              "name": "shipArtLit",
+              "w": 182,
+              "h": 320,
+              "kb": 228
+            },
+            {
+              "name": "shark",
+              "w": 256,
+              "h": 199,
+              "kb": 199
+            },
+            {
+              "name": "fishPoison",
+              "w": 260,
+              "h": 195,
+              "kb": 198
+            },
+            {
+              "name": "fx-smoke",
+              "w": 260,
+              "h": 176,
+              "kb": 179
+            },
+            {
+              "name": "fishEel",
+              "w": 320,
+              "h": 138,
+              "kb": 173
+            },
+            {
+              "name": "fishArmored",
+              "w": 260,
+              "h": 169,
+              "kb": 172
+            },
+            {
+              "name": "wreck",
+              "w": 135,
+              "h": 320,
+              "kb": 169
+            },
+            {
+              "name": "eventAltar",
+              "w": 195,
+              "h": 210,
+              "kb": 160
+            },
+            {
+              "name": "fishPuffer",
+              "w": 200,
+              "h": 187,
+              "kb": 146
+            },
+            {
+              "name": "lighthouse",
+              "w": 135,
+              "h": 256,
+              "kb": 135
+            },
+            {
+              "name": "eventMerchant",
+              "w": 138,
+              "h": 240,
+              "kb": 129
+            },
+            {
+              "name": "fishAngler",
+              "w": 200,
+              "h": 150,
+              "kb": 117
+            },
+            {
+              "name": "fishCommon",
+              "w": 220,
+              "h": 135,
+              "kb": 116
+            },
+            {
+              "name": "hut",
+              "w": 150,
+              "h": 192,
+              "kb": 113
+            },
+            {
+              "name": "fishBarracuda",
+              "w": 260,
+              "h": 108,
+              "kb": 110
+            },
+            {
+              "name": "fishHerring",
+              "w": 200,
+              "h": 125,
+              "kb": 98
+            },
+            {
+              "name": "netRack",
+              "w": 192,
+              "h": 125,
+              "kb": 94
+            },
+            {
+              "name": "eventSurvivor",
+              "w": 121,
+              "h": 170,
+              "kb": 80
+            },
+            {
+              "name": "ship",
+              "w": 102,
+              "h": 192,
+              "kb": 77
+            },
+            {
+              "name": "kelp",
+              "w": 98,
+              "h": 200,
+              "kb": 77
+            },
+            {
+              "name": "eventChest",
+              "w": 130,
+              "h": 150,
+              "kb": 76
+            },
+            {
+              "name": "fx-splash",
+              "w": 176,
+              "h": 100,
+              "kb": 69
+            },
+            {
+              "name": "boatRow",
+              "w": 90,
+              "h": 192,
+              "kb": 68
+            },
+            {
+              "name": "raft",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "fx-hitSpark",
+              "w": 136,
+              "h": 80,
+              "kb": 43
+            },
+            {
+              "name": "broadside",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "anchor",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "sail",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "lightning",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "harpoon",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "lantern",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "dolphin",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "whirlpool",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "charge",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "thunderhead",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "seagull",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "tentacle",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "frost",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "mine",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "beacon",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "ballista",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "whalesong",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "vortexAnchor",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "light",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "ember",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "undertow",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "grapple",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "moor",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "fish",
+              "w": 128,
+              "h": 68,
+              "kb": 34
+            },
+            {
+              "name": "fx-ripples",
+              "w": 136,
+              "h": 52,
+              "kb": 28
+            }
+          ],
+          "pool": {
+            "fish": 40,
+            "fishFree": 8,
+            "bullets": 10,
+            "bulletFree": 0,
+            "floaters": 15,
+            "floatersFree": 0,
+            "impacts": 4,
+            "wakes": 0,
+            "wakesFree": 0,
+            "fx": 4,
+            "fxFree": 0,
+            "xpOrbs": 8,
+            "events": 0
+          }
+        }
+      },
+      "wallMs": 52418.4,
+      "unitFps": 2.3,
+      "particles": {
+        "vfxActive": 42,
+        "vfxRingLive": 6,
+        "fxItems": 4,
+        "wakes": 0,
+        "floaters": 15,
+        "fish": 40,
+        "bullets": 10,
+        "xpOrbs": 8
+      },
+      "canvas": {
+        "dpr": 1,
+        "renderTier": "high",
+        "renderScale": 1,
+        "viewW": 960,
+        "viewH": 540,
+        "mainW": 960,
+        "mainH": 540,
+        "glW": 960,
+        "worldW": 0,
+        "seaFallback": false
+      },
+      "mem": {
+        "heap": {
+          "usedMB": 12.1,
+          "totalMB": 17.7,
+          "limitMB": 4192
+        },
+        "textureMB": 17.83,
+        "textureMPx": 4.67,
+        "textures": [
+          {
+            "name": "keyart",
+            "w": 1600,
+            "h": 720,
+            "kb": 4500
+          },
+          {
+            "name": "main-canvas",
+            "w": 960,
+            "h": 540,
+            "kb": 2025
+          },
+          {
+            "name": "gl-canvas",
+            "w": 960,
+            "h": 540,
+            "kb": 2025
+          },
+          {
+            "name": "seabed",
+            "w": 800,
+            "h": 600,
+            "kb": 1875
+          },
+          {
+            "name": "sandTex",
+            "w": 384,
+            "h": 384,
+            "kb": 576
+          },
+          {
+            "name": "shipMainHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipRamHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipLanternHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipIcebreakerHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipFisherHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "fishElite",
+            "w": 340,
+            "h": 255,
+            "kb": 339
+          },
+          {
+            "name": "eventStormEye",
+            "w": 282,
+            "h": 300,
+            "kb": 330
+          },
+          {
+            "name": "minimap-tide:148",
+            "w": 296,
+            "h": 222,
+            "kb": 257
+          },
+          {
+            "name": "watertile",
+            "w": 256,
+            "h": 256,
+            "kb": 256
+          },
+          {
+            "name": "shipArt",
+            "w": 182,
+            "h": 320,
+            "kb": 228
+          },
+          {
+            "name": "shipArtLit",
+            "w": 182,
+            "h": 320,
+            "kb": 228
+          },
+          {
+            "name": "shark",
+            "w": 256,
+            "h": 199,
+            "kb": 199
+          },
+          {
+            "name": "fishPoison",
+            "w": 260,
+            "h": 195,
+            "kb": 198
+          },
+          {
+            "name": "fx-smoke",
+            "w": 260,
+            "h": 176,
+            "kb": 179
+          },
+          {
+            "name": "fishEel",
+            "w": 320,
+            "h": 138,
+            "kb": 173
+          },
+          {
+            "name": "fishArmored",
+            "w": 260,
+            "h": 169,
+            "kb": 172
+          },
+          {
+            "name": "wreck",
+            "w": 135,
+            "h": 320,
+            "kb": 169
+          },
+          {
+            "name": "eventAltar",
+            "w": 195,
+            "h": 210,
+            "kb": 160
+          },
+          {
+            "name": "fishPuffer",
+            "w": 200,
+            "h": 187,
+            "kb": 146
+          },
+          {
+            "name": "lighthouse",
+            "w": 135,
+            "h": 256,
+            "kb": 135
+          },
+          {
+            "name": "eventMerchant",
+            "w": 138,
+            "h": 240,
+            "kb": 129
+          },
+          {
+            "name": "fishAngler",
+            "w": 200,
+            "h": 150,
+            "kb": 117
+          },
+          {
+            "name": "fishCommon",
+            "w": 220,
+            "h": 135,
+            "kb": 116
+          },
+          {
+            "name": "hut",
+            "w": 150,
+            "h": 192,
+            "kb": 113
+          },
+          {
+            "name": "fishBarracuda",
+            "w": 260,
+            "h": 108,
+            "kb": 110
+          },
+          {
+            "name": "fishHerring",
+            "w": 200,
+            "h": 125,
+            "kb": 98
+          },
+          {
+            "name": "netRack",
+            "w": 192,
+            "h": 125,
+            "kb": 94
+          },
+          {
+            "name": "eventSurvivor",
+            "w": 121,
+            "h": 170,
+            "kb": 80
+          },
+          {
+            "name": "ship",
+            "w": 102,
+            "h": 192,
+            "kb": 77
+          },
+          {
+            "name": "kelp",
+            "w": 98,
+            "h": 200,
+            "kb": 77
+          },
+          {
+            "name": "eventChest",
+            "w": 130,
+            "h": 150,
+            "kb": 76
+          },
+          {
+            "name": "fx-splash",
+            "w": 176,
+            "h": 100,
+            "kb": 69
+          },
+          {
+            "name": "boatRow",
+            "w": 90,
+            "h": 192,
+            "kb": 68
+          },
+          {
+            "name": "raft",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "fx-hitSpark",
+            "w": 136,
+            "h": 80,
+            "kb": 43
+          },
+          {
+            "name": "broadside",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "anchor",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "sail",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "lightning",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "harpoon",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "lantern",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "dolphin",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "whirlpool",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "charge",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "thunderhead",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "seagull",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "tentacle",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "frost",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "mine",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "beacon",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "ballista",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "whalesong",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "vortexAnchor",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "light",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "ember",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "undertow",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "grapple",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "moor",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "fish",
+            "w": 128,
+            "h": 68,
+            "kb": 34
+          },
+          {
+            "name": "fx-ripples",
+            "w": 136,
+            "h": 52,
+            "kb": 28
+          }
+        ],
+        "pool": {
+          "fish": 40,
+          "fishFree": 8,
+          "bullets": 10,
+          "bulletFree": 0,
+          "floaters": 15,
+          "floatersFree": 0,
+          "impacts": 4,
+          "wakes": 0,
+          "wakesFree": 0,
+          "fx": 4,
+          "fxFree": 0,
+          "xpOrbs": 8,
+          "events": 0
+        }
+      },
+      "err": "",
+      "errs": [],
+      "startup": {
+        "menuReadyMs": 344.8,
+        "worldReadyMs": 1726,
+        "pageReadyWallMs": 1743.2
+      },
+      "measureWallMs": 52513.8
+    },
+    "390x844-high": {
+      "map": "vortex",
+      "directorTime": 166,
+      "bossActive": true,
+      "bossState": "rise",
+      "storm": true,
+      "prof": {
+        "frames": 120,
+        "fps": 3.6,
+        "ms": {
+          "frame": {
+            "avg": 280.07,
+            "p50": 275.9,
+            "p95": 298.7,
+            "p99": 304,
+            "max": 370.9
+          },
+          "update": {
+            "avg": 0.04,
+            "p50": 0,
+            "p95": 0.1,
+            "p99": 0.2,
+            "max": 0.3
+          },
+          "render": {
+            "avg": 280.03,
+            "p50": 275.9,
+            "p95": 298.7,
+            "p99": 303.9,
+            "max": 370.9
+          },
+          "sea": {
+            "avg": 275.15,
+            "p50": 272.5,
+            "p95": 293.9,
+            "p99": 300.1,
+            "max": 326
+          },
+          "entity": {
+            "avg": 3.18,
+            "p50": 2.5,
+            "p95": 5.9,
+            "p99": 12.7,
+            "max": 35
+          },
+          "ai": {
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "hud": {
+            "avg": 1.69,
+            "p50": 1.2,
+            "p95": 2.1,
+            "p99": 6.2,
+            "max": 32.2
+          },
+          "composite": {
+            "avg": 0.01,
+            "p50": 0,
+            "p95": 0.1,
+            "p99": 0.1,
+            "max": 0.1
+          },
+          "other": {
+            "avg": 0.05,
+            "p50": 0,
+            "p95": 0.2,
+            "p99": 0.2,
+            "max": 0.3
+          }
+        },
+        "share": {
+          "sea": 98.2,
+          "entity": 1.1,
+          "ai": 0,
+          "hud": 0.6,
+          "composite": 0,
+          "other": 0
+        },
+        "mem": {
+          "heap": {
+            "usedMB": 13.2,
+            "totalMB": 18.2,
+            "limitMB": 4192
+          },
+          "textureMB": 15.72,
+          "textureMPx": 4.12,
+          "textures": [
+            {
+              "name": "keyart",
+              "w": 1600,
+              "h": 720,
+              "kb": 4500
+            },
+            {
+              "name": "seabed",
+              "w": 800,
+              "h": 600,
+              "kb": 1875
+            },
+            {
+              "name": "main-canvas",
+              "w": 390,
+              "h": 844,
+              "kb": 1286
+            },
+            {
+              "name": "gl-canvas",
+              "w": 390,
+              "h": 844,
+              "kb": 1286
+            },
+            {
+              "name": "sandTex",
+              "w": 384,
+              "h": 384,
+              "kb": 576
+            },
+            {
+              "name": "shipMainHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipRamHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipLanternHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipIcebreakerHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipFisherHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "fishElite",
+              "w": 340,
+              "h": 255,
+              "kb": 339
+            },
+            {
+              "name": "eventStormEye",
+              "w": 282,
+              "h": 300,
+              "kb": 330
+            },
+            {
+              "name": "watertile",
+              "w": 256,
+              "h": 256,
+              "kb": 256
+            },
+            {
+              "name": "shipArt",
+              "w": 182,
+              "h": 320,
+              "kb": 228
+            },
+            {
+              "name": "shipArtLit",
+              "w": 182,
+              "h": 320,
+              "kb": 228
+            },
+            {
+              "name": "shark",
+              "w": 256,
+              "h": 199,
+              "kb": 199
+            },
+            {
+              "name": "fishPoison",
+              "w": 260,
+              "h": 195,
+              "kb": 198
+            },
+            {
+              "name": "fx-smoke",
+              "w": 260,
+              "h": 176,
+              "kb": 179
+            },
+            {
+              "name": "fishEel",
+              "w": 320,
+              "h": 138,
+              "kb": 173
+            },
+            {
+              "name": "fishArmored",
+              "w": 260,
+              "h": 169,
+              "kb": 172
+            },
+            {
+              "name": "wreck",
+              "w": 135,
+              "h": 320,
+              "kb": 169
+            },
+            {
+              "name": "eventAltar",
+              "w": 195,
+              "h": 210,
+              "kb": 160
+            },
+            {
+              "name": "fishPuffer",
+              "w": 200,
+              "h": 187,
+              "kb": 146
+            },
+            {
+              "name": "lighthouse",
+              "w": 135,
+              "h": 256,
+              "kb": 135
+            },
+            {
+              "name": "eventMerchant",
+              "w": 138,
+              "h": 240,
+              "kb": 129
+            },
+            {
+              "name": "fishAngler",
+              "w": 200,
+              "h": 150,
+              "kb": 117
+            },
+            {
+              "name": "fishCommon",
+              "w": 220,
+              "h": 135,
+              "kb": 116
+            },
+            {
+              "name": "hut",
+              "w": 150,
+              "h": 192,
+              "kb": 113
+            },
+            {
+              "name": "fishBarracuda",
+              "w": 260,
+              "h": 108,
+              "kb": 110
+            },
+            {
+              "name": "minimap-tide:92",
+              "w": 184,
+              "h": 138,
+              "kb": 99
+            },
+            {
+              "name": "fishHerring",
+              "w": 200,
+              "h": 125,
+              "kb": 98
+            },
+            {
+              "name": "netRack",
+              "w": 192,
+              "h": 125,
+              "kb": 94
+            },
+            {
+              "name": "eventSurvivor",
+              "w": 121,
+              "h": 170,
+              "kb": 80
+            },
+            {
+              "name": "ship",
+              "w": 102,
+              "h": 192,
+              "kb": 77
+            },
+            {
+              "name": "kelp",
+              "w": 98,
+              "h": 200,
+              "kb": 77
+            },
+            {
+              "name": "eventChest",
+              "w": 130,
+              "h": 150,
+              "kb": 76
+            },
+            {
+              "name": "fx-splash",
+              "w": 176,
+              "h": 100,
+              "kb": 69
+            },
+            {
+              "name": "boatRow",
+              "w": 90,
+              "h": 192,
+              "kb": 68
+            },
+            {
+              "name": "fx-hitSpark",
+              "w": 136,
+              "h": 80,
+              "kb": 43
+            },
+            {
+              "name": "broadside",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "anchor",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "sail",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "lightning",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "harpoon",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "lantern",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "light",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "ember",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "grapple",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "moor",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "fish",
+              "w": 128,
+              "h": 68,
+              "kb": 34
+            },
+            {
+              "name": "fx-ripples",
+              "w": 136,
+              "h": 52,
+              "kb": 28
+            }
+          ],
+          "pool": {
+            "fish": 40,
+            "fishFree": 8,
+            "bullets": 10,
+            "bulletFree": 0,
+            "floaters": 15,
+            "floatersFree": 0,
+            "impacts": 4,
+            "wakes": 0,
+            "wakesFree": 0,
+            "fx": 4,
+            "fxFree": 0,
+            "xpOrbs": 8,
+            "events": 0
+          }
+        }
+      },
+      "wallMs": 33610,
+      "unitFps": 3.6,
+      "particles": {
+        "vfxActive": 42,
+        "vfxRingLive": 6,
+        "fxItems": 4,
+        "wakes": 0,
+        "floaters": 15,
+        "fish": 40,
+        "bullets": 10,
+        "xpOrbs": 8
+      },
+      "canvas": {
+        "dpr": 1,
+        "renderTier": "high",
+        "renderScale": 1,
+        "viewW": 390,
+        "viewH": 844,
+        "mainW": 390,
+        "mainH": 844,
+        "glW": 390,
+        "worldW": 0,
+        "seaFallback": false
+      },
+      "mem": {
+        "heap": {
+          "usedMB": 12.1,
+          "totalMB": 18.2,
+          "limitMB": 4192
+        },
+        "textureMB": 15.72,
+        "textureMPx": 4.12,
+        "textures": [
+          {
+            "name": "keyart",
+            "w": 1600,
+            "h": 720,
+            "kb": 4500
+          },
+          {
+            "name": "seabed",
+            "w": 800,
+            "h": 600,
+            "kb": 1875
+          },
+          {
+            "name": "main-canvas",
+            "w": 390,
+            "h": 844,
+            "kb": 1286
+          },
+          {
+            "name": "gl-canvas",
+            "w": 390,
+            "h": 844,
+            "kb": 1286
+          },
+          {
+            "name": "sandTex",
+            "w": 384,
+            "h": 384,
+            "kb": 576
+          },
+          {
+            "name": "shipMainHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipRamHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipLanternHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipIcebreakerHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipFisherHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "fishElite",
+            "w": 340,
+            "h": 255,
+            "kb": 339
+          },
+          {
+            "name": "eventStormEye",
+            "w": 282,
+            "h": 300,
+            "kb": 330
+          },
+          {
+            "name": "watertile",
+            "w": 256,
+            "h": 256,
+            "kb": 256
+          },
+          {
+            "name": "shipArt",
+            "w": 182,
+            "h": 320,
+            "kb": 228
+          },
+          {
+            "name": "shipArtLit",
+            "w": 182,
+            "h": 320,
+            "kb": 228
+          },
+          {
+            "name": "shark",
+            "w": 256,
+            "h": 199,
+            "kb": 199
+          },
+          {
+            "name": "fishPoison",
+            "w": 260,
+            "h": 195,
+            "kb": 198
+          },
+          {
+            "name": "fx-smoke",
+            "w": 260,
+            "h": 176,
+            "kb": 179
+          },
+          {
+            "name": "fishEel",
+            "w": 320,
+            "h": 138,
+            "kb": 173
+          },
+          {
+            "name": "fishArmored",
+            "w": 260,
+            "h": 169,
+            "kb": 172
+          },
+          {
+            "name": "wreck",
+            "w": 135,
+            "h": 320,
+            "kb": 169
+          },
+          {
+            "name": "eventAltar",
+            "w": 195,
+            "h": 210,
+            "kb": 160
+          },
+          {
+            "name": "fishPuffer",
+            "w": 200,
+            "h": 187,
+            "kb": 146
+          },
+          {
+            "name": "lighthouse",
+            "w": 135,
+            "h": 256,
+            "kb": 135
+          },
+          {
+            "name": "eventMerchant",
+            "w": 138,
+            "h": 240,
+            "kb": 129
+          },
+          {
+            "name": "fishAngler",
+            "w": 200,
+            "h": 150,
+            "kb": 117
+          },
+          {
+            "name": "fishCommon",
+            "w": 220,
+            "h": 135,
+            "kb": 116
+          },
+          {
+            "name": "hut",
+            "w": 150,
+            "h": 192,
+            "kb": 113
+          },
+          {
+            "name": "fishBarracuda",
+            "w": 260,
+            "h": 108,
+            "kb": 110
+          },
+          {
+            "name": "minimap-tide:92",
+            "w": 184,
+            "h": 138,
+            "kb": 99
+          },
+          {
+            "name": "fishHerring",
+            "w": 200,
+            "h": 125,
+            "kb": 98
+          },
+          {
+            "name": "netRack",
+            "w": 192,
+            "h": 125,
+            "kb": 94
+          },
+          {
+            "name": "eventSurvivor",
+            "w": 121,
+            "h": 170,
+            "kb": 80
+          },
+          {
+            "name": "ship",
+            "w": 102,
+            "h": 192,
+            "kb": 77
+          },
+          {
+            "name": "kelp",
+            "w": 98,
+            "h": 200,
+            "kb": 77
+          },
+          {
+            "name": "eventChest",
+            "w": 130,
+            "h": 150,
+            "kb": 76
+          },
+          {
+            "name": "fx-splash",
+            "w": 176,
+            "h": 100,
+            "kb": 69
+          },
+          {
+            "name": "boatRow",
+            "w": 90,
+            "h": 192,
+            "kb": 68
+          },
+          {
+            "name": "fx-hitSpark",
+            "w": 136,
+            "h": 80,
+            "kb": 43
+          },
+          {
+            "name": "broadside",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "anchor",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "sail",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "lightning",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "harpoon",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "lantern",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "light",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "ember",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "grapple",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "moor",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "fish",
+            "w": 128,
+            "h": 68,
+            "kb": 34
+          },
+          {
+            "name": "fx-ripples",
+            "w": 136,
+            "h": 52,
+            "kb": 28
+          }
+        ],
+        "pool": {
+          "fish": 40,
+          "fishFree": 8,
+          "bullets": 10,
+          "bulletFree": 0,
+          "floaters": 15,
+          "floatersFree": 0,
+          "impacts": 4,
+          "wakes": 0,
+          "wakesFree": 0,
+          "fx": 4,
+          "fxFree": 0,
+          "xpOrbs": 8,
+          "events": 0
+        }
+      },
+      "err": "",
+      "errs": [],
+      "startup": {
+        "menuReadyMs": 337.5,
+        "worldReadyMs": 1410.2,
+        "pageReadyWallMs": 1431.4
+      },
+      "measureWallMs": 33694.9
+    },
+    "960x540-mid": {
+      "map": "vortex",
+      "directorTime": 166,
+      "bossActive": true,
+      "bossState": "rise",
+      "storm": true,
+      "prof": {
+        "frames": 120,
+        "fps": 3.2,
+        "ms": {
+          "frame": {
+            "avg": 309.98,
+            "p50": 295.8,
+            "p95": 355.8,
+            "p99": 540.5,
+            "max": 548.9
+          },
+          "update": {
+            "avg": 0.05,
+            "p50": 0,
+            "p95": 0.1,
+            "p99": 0.4,
+            "max": 0.6
+          },
+          "render": {
+            "avg": 309.93,
+            "p50": 295.6,
+            "p95": 355.8,
+            "p99": 540.4,
+            "max": 548.9
+          },
+          "sea": {
+            "avg": 274.32,
+            "p50": 270.5,
+            "p95": 291.1,
+            "p99": 296.7,
+            "max": 331.4
+          },
+          "entity": {
+            "avg": 3.33,
+            "p50": 2.7,
+            "p95": 5.7,
+            "p99": 8.8,
+            "max": 34.7
+          },
+          "ai": {
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "hud": {
+            "avg": 32.26,
+            "p50": 21.4,
+            "p95": 26.7,
+            "p99": 265.4,
+            "max": 274.1
+          },
+          "composite": {
+            "avg": 0.01,
+            "p50": 0,
+            "p95": 0.1,
+            "p99": 0.1,
+            "max": 0.1
+          },
+          "other": {
+            "avg": 0.06,
+            "p50": 0,
+            "p95": 0.2,
+            "p99": 0.4,
+            "max": 0.6
+          }
+        },
+        "share": {
+          "sea": 88.5,
+          "entity": 1.1,
+          "ai": 0,
+          "hud": 10.4,
+          "composite": 0,
+          "other": 0
+        },
+        "mem": {
+          "heap": {
+            "usedMB": 13.7,
+            "totalMB": 17.4,
+            "limitMB": 4192
+          },
+          "textureMB": 18,
+          "textureMPx": 4.72,
+          "textures": [
+            {
+              "name": "keyart",
+              "w": 1600,
+              "h": 720,
+              "kb": 4500
+            },
+            {
+              "name": "main-canvas",
+              "w": 960,
+              "h": 540,
+              "kb": 2025
+            },
+            {
+              "name": "seabed",
+              "w": 800,
+              "h": 600,
+              "kb": 1875
+            },
+            {
+              "name": "gl-canvas",
+              "w": 768,
+              "h": 432,
+              "kb": 1296
+            },
+            {
+              "name": "world-offscreen",
+              "w": 768,
+              "h": 432,
+              "kb": 1296
+            },
+            {
+              "name": "sandTex",
+              "w": 384,
+              "h": 384,
+              "kb": 576
+            },
+            {
+              "name": "shipMainHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipRamHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipLanternHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipIcebreakerHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipFisherHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "fishElite",
+              "w": 340,
+              "h": 255,
+              "kb": 339
+            },
+            {
+              "name": "eventStormEye",
+              "w": 282,
+              "h": 300,
+              "kb": 330
+            },
+            {
+              "name": "minimap-tide:148",
+              "w": 296,
+              "h": 222,
+              "kb": 257
+            },
+            {
+              "name": "watertile",
+              "w": 256,
+              "h": 256,
+              "kb": 256
+            },
+            {
+              "name": "shipArt",
+              "w": 182,
+              "h": 320,
+              "kb": 228
+            },
+            {
+              "name": "shipArtLit",
+              "w": 182,
+              "h": 320,
+              "kb": 228
+            },
+            {
+              "name": "shark",
+              "w": 256,
+              "h": 199,
+              "kb": 199
+            },
+            {
+              "name": "fishPoison",
+              "w": 260,
+              "h": 195,
+              "kb": 198
+            },
+            {
+              "name": "fishEel",
+              "w": 320,
+              "h": 138,
+              "kb": 173
+            },
+            {
+              "name": "fishArmored",
+              "w": 260,
+              "h": 169,
+              "kb": 172
+            },
+            {
+              "name": "wreck",
+              "w": 135,
+              "h": 320,
+              "kb": 169
+            },
+            {
+              "name": "eventAltar",
+              "w": 195,
+              "h": 210,
+              "kb": 160
+            },
+            {
+              "name": "fishPuffer",
+              "w": 200,
+              "h": 187,
+              "kb": 146
+            },
+            {
+              "name": "lighthouse",
+              "w": 135,
+              "h": 256,
+              "kb": 135
+            },
+            {
+              "name": "eventMerchant",
+              "w": 138,
+              "h": 240,
+              "kb": 129
+            },
+            {
+              "name": "fishAngler",
+              "w": 200,
+              "h": 150,
+              "kb": 117
+            },
+            {
+              "name": "fishCommon",
+              "w": 220,
+              "h": 135,
+              "kb": 116
+            },
+            {
+              "name": "hut",
+              "w": 150,
+              "h": 192,
+              "kb": 113
+            },
+            {
+              "name": "fishBarracuda",
+              "w": 260,
+              "h": 108,
+              "kb": 110
+            },
+            {
+              "name": "fishHerring",
+              "w": 200,
+              "h": 125,
+              "kb": 98
+            },
+            {
+              "name": "netRack",
+              "w": 192,
+              "h": 125,
+              "kb": 94
+            },
+            {
+              "name": "eventSurvivor",
+              "w": 121,
+              "h": 170,
+              "kb": 80
+            },
+            {
+              "name": "ship",
+              "w": 102,
+              "h": 192,
+              "kb": 77
+            },
+            {
+              "name": "kelp",
+              "w": 98,
+              "h": 200,
+              "kb": 77
+            },
+            {
+              "name": "eventChest",
+              "w": 130,
+              "h": 150,
+              "kb": 76
+            },
+            {
+              "name": "fx-smoke",
+              "w": 169,
+              "h": 115,
+              "kb": 76
+            },
+            {
+              "name": "boatRow",
+              "w": 90,
+              "h": 192,
+              "kb": 68
+            },
+            {
+              "name": "broadside",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "anchor",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "sail",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "lightning",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "harpoon",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "lantern",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "dolphin",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "whirlpool",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "charge",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "thunderhead",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "seagull",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "tentacle",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "frost",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "mine",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "light",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "ember",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "undertow",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "grapple",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "moor",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "fish",
+              "w": 128,
+              "h": 68,
+              "kb": 34
+            },
+            {
+              "name": "fx-splash",
+              "w": 115,
+              "h": 65,
+              "kb": 29
+            },
+            {
+              "name": "fx-hitSpark",
+              "w": 89,
+              "h": 52,
+              "kb": 18
+            },
+            {
+              "name": "fx-ripples",
+              "w": 89,
+              "h": 34,
+              "kb": 12
+            }
+          ],
+          "pool": {
+            "fish": 40,
+            "fishFree": 8,
+            "bullets": 10,
+            "bulletFree": 0,
+            "floaters": 15,
+            "floatersFree": 0,
+            "impacts": 4,
+            "wakes": 0,
+            "wakesFree": 0,
+            "fx": 4,
+            "fxFree": 0,
+            "xpOrbs": 8,
+            "events": 0
+          }
+        }
+      },
+      "wallMs": 37199.3,
+      "unitFps": 3.2,
+      "particles": {
+        "vfxActive": 30,
+        "vfxRingLive": 6,
+        "fxItems": 4,
+        "wakes": 0,
+        "floaters": 15,
+        "fish": 40,
+        "bullets": 10,
+        "xpOrbs": 8
+      },
+      "canvas": {
+        "dpr": 1,
+        "renderTier": "mid",
+        "renderScale": 0.8,
+        "viewW": 960,
+        "viewH": 540,
+        "mainW": 960,
+        "mainH": 540,
+        "glW": 768,
+        "worldW": 768,
+        "seaFallback": false
+      },
+      "mem": {
+        "heap": {
+          "usedMB": 11.7,
+          "totalMB": 17.4,
+          "limitMB": 4192
+        },
+        "textureMB": 18,
+        "textureMPx": 4.72,
+        "textures": [
+          {
+            "name": "keyart",
+            "w": 1600,
+            "h": 720,
+            "kb": 4500
+          },
+          {
+            "name": "main-canvas",
+            "w": 960,
+            "h": 540,
+            "kb": 2025
+          },
+          {
+            "name": "seabed",
+            "w": 800,
+            "h": 600,
+            "kb": 1875
+          },
+          {
+            "name": "gl-canvas",
+            "w": 768,
+            "h": 432,
+            "kb": 1296
+          },
+          {
+            "name": "world-offscreen",
+            "w": 768,
+            "h": 432,
+            "kb": 1296
+          },
+          {
+            "name": "sandTex",
+            "w": 384,
+            "h": 384,
+            "kb": 576
+          },
+          {
+            "name": "shipMainHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipRamHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipLanternHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipIcebreakerHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipFisherHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "fishElite",
+            "w": 340,
+            "h": 255,
+            "kb": 339
+          },
+          {
+            "name": "eventStormEye",
+            "w": 282,
+            "h": 300,
+            "kb": 330
+          },
+          {
+            "name": "minimap-tide:148",
+            "w": 296,
+            "h": 222,
+            "kb": 257
+          },
+          {
+            "name": "watertile",
+            "w": 256,
+            "h": 256,
+            "kb": 256
+          },
+          {
+            "name": "shipArt",
+            "w": 182,
+            "h": 320,
+            "kb": 228
+          },
+          {
+            "name": "shipArtLit",
+            "w": 182,
+            "h": 320,
+            "kb": 228
+          },
+          {
+            "name": "shark",
+            "w": 256,
+            "h": 199,
+            "kb": 199
+          },
+          {
+            "name": "fishPoison",
+            "w": 260,
+            "h": 195,
+            "kb": 198
+          },
+          {
+            "name": "fishEel",
+            "w": 320,
+            "h": 138,
+            "kb": 173
+          },
+          {
+            "name": "fishArmored",
+            "w": 260,
+            "h": 169,
+            "kb": 172
+          },
+          {
+            "name": "wreck",
+            "w": 135,
+            "h": 320,
+            "kb": 169
+          },
+          {
+            "name": "eventAltar",
+            "w": 195,
+            "h": 210,
+            "kb": 160
+          },
+          {
+            "name": "fishPuffer",
+            "w": 200,
+            "h": 187,
+            "kb": 146
+          },
+          {
+            "name": "lighthouse",
+            "w": 135,
+            "h": 256,
+            "kb": 135
+          },
+          {
+            "name": "eventMerchant",
+            "w": 138,
+            "h": 240,
+            "kb": 129
+          },
+          {
+            "name": "fishAngler",
+            "w": 200,
+            "h": 150,
+            "kb": 117
+          },
+          {
+            "name": "fishCommon",
+            "w": 220,
+            "h": 135,
+            "kb": 116
+          },
+          {
+            "name": "hut",
+            "w": 150,
+            "h": 192,
+            "kb": 113
+          },
+          {
+            "name": "fishBarracuda",
+            "w": 260,
+            "h": 108,
+            "kb": 110
+          },
+          {
+            "name": "fishHerring",
+            "w": 200,
+            "h": 125,
+            "kb": 98
+          },
+          {
+            "name": "netRack",
+            "w": 192,
+            "h": 125,
+            "kb": 94
+          },
+          {
+            "name": "eventSurvivor",
+            "w": 121,
+            "h": 170,
+            "kb": 80
+          },
+          {
+            "name": "ship",
+            "w": 102,
+            "h": 192,
+            "kb": 77
+          },
+          {
+            "name": "kelp",
+            "w": 98,
+            "h": 200,
+            "kb": 77
+          },
+          {
+            "name": "eventChest",
+            "w": 130,
+            "h": 150,
+            "kb": 76
+          },
+          {
+            "name": "fx-smoke",
+            "w": 169,
+            "h": 115,
+            "kb": 76
+          },
+          {
+            "name": "boatRow",
+            "w": 90,
+            "h": 192,
+            "kb": 68
+          },
+          {
+            "name": "broadside",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "anchor",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "sail",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "lightning",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "harpoon",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "lantern",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "dolphin",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "whirlpool",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "charge",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "thunderhead",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "seagull",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "tentacle",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "frost",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "mine",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "light",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "ember",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "undertow",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "grapple",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "moor",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "fish",
+            "w": 128,
+            "h": 68,
+            "kb": 34
+          },
+          {
+            "name": "fx-splash",
+            "w": 115,
+            "h": 65,
+            "kb": 29
+          },
+          {
+            "name": "fx-hitSpark",
+            "w": 89,
+            "h": 52,
+            "kb": 18
+          },
+          {
+            "name": "fx-ripples",
+            "w": 89,
+            "h": 34,
+            "kb": 12
+          }
+        ],
+        "pool": {
+          "fish": 40,
+          "fishFree": 8,
+          "bullets": 10,
+          "bulletFree": 0,
+          "floaters": 15,
+          "floatersFree": 0,
+          "impacts": 4,
+          "wakes": 0,
+          "wakesFree": 0,
+          "fx": 4,
+          "fxFree": 0,
+          "xpOrbs": 8,
+          "events": 0
+        }
+      },
+      "err": "",
+      "errs": [],
+      "startup": {
+        "menuReadyMs": 309.2,
+        "worldReadyMs": 1443.7,
+        "pageReadyWallMs": 1460.9
+      },
+      "measureWallMs": 37325.6
+    },
+    "960x540-low": {
+      "map": "vortex",
+      "directorTime": 166,
+      "bossActive": true,
+      "bossState": "rise",
+      "storm": true,
+      "prof": {
+        "frames": 120,
+        "fps": 5.3,
+        "ms": {
+          "frame": {
+            "avg": 190.43,
+            "p50": 181,
+            "p95": 198.5,
+            "p99": 256.7,
+            "max": 588.6
+          },
+          "update": {
+            "avg": 0.04,
+            "p50": 0,
+            "p95": 0.1,
+            "p99": 0.2,
+            "max": 0.3
+          },
+          "render": {
+            "avg": 190.39,
+            "p50": 181,
+            "p95": 198.5,
+            "p99": 256.7,
+            "max": 588.6
+          },
+          "sea": {
+            "avg": 165.75,
+            "p50": 162.7,
+            "p95": 177.9,
+            "p99": 179.4,
+            "max": 195
+          },
+          "entity": {
+            "avg": 3.06,
+            "p50": 2.6,
+            "p95": 4.3,
+            "p99": 8.4,
+            "max": 31.1
+          },
+          "ai": {
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "hud": {
+            "avg": 21.56,
+            "p50": 14,
+            "p95": 21.1,
+            "p99": 49,
+            "max": 414.1
+          },
+          "composite": {
+            "avg": 0.01,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0.1,
+            "max": 0.1
+          },
+          "other": {
+            "avg": 0.05,
+            "p50": 0,
+            "p95": 0.2,
+            "p99": 0.2,
+            "max": 0.3
+          }
+        },
+        "share": {
+          "sea": 87,
+          "entity": 1.6,
+          "ai": 0,
+          "hud": 11.3,
+          "composite": 0,
+          "other": 0
+        },
+        "mem": {
+          "heap": {
+            "usedMB": 12.4,
+            "totalMB": 17.6,
+            "limitMB": 4192
+          },
+          "textureMB": 13.63,
+          "textureMPx": 3.57,
+          "textures": [
+            {
+              "name": "main-canvas",
+              "w": 960,
+              "h": 540,
+              "kb": 2025
+            },
+            {
+              "name": "seabed",
+              "w": 800,
+              "h": 600,
+              "kb": 1875
+            },
+            {
+              "name": "keyart",
+              "w": 1024,
+              "h": 461,
+              "kb": 1844
+            },
+            {
+              "name": "gl-canvas",
+              "w": 595,
+              "h": 334,
+              "kb": 776
+            },
+            {
+              "name": "world-offscreen",
+              "w": 595,
+              "h": 334,
+              "kb": 776
+            },
+            {
+              "name": "sandTex",
+              "w": 384,
+              "h": 384,
+              "kb": 576
+            },
+            {
+              "name": "shipMainHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipRamHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipLanternHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipIcebreakerHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipFisherHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "fishElite",
+              "w": 340,
+              "h": 255,
+              "kb": 339
+            },
+            {
+              "name": "eventStormEye",
+              "w": 282,
+              "h": 300,
+              "kb": 330
+            },
+            {
+              "name": "minimap-tide:148",
+              "w": 296,
+              "h": 222,
+              "kb": 257
+            },
+            {
+              "name": "watertile",
+              "w": 256,
+              "h": 256,
+              "kb": 256
+            },
+            {
+              "name": "shipArt",
+              "w": 182,
+              "h": 320,
+              "kb": 228
+            },
+            {
+              "name": "shipArtLit",
+              "w": 182,
+              "h": 320,
+              "kb": 228
+            },
+            {
+              "name": "shark",
+              "w": 256,
+              "h": 199,
+              "kb": 199
+            },
+            {
+              "name": "fishPoison",
+              "w": 260,
+              "h": 195,
+              "kb": 198
+            },
+            {
+              "name": "fishEel",
+              "w": 320,
+              "h": 138,
+              "kb": 173
+            },
+            {
+              "name": "fishArmored",
+              "w": 260,
+              "h": 169,
+              "kb": 172
+            },
+            {
+              "name": "wreck",
+              "w": 135,
+              "h": 320,
+              "kb": 169
+            },
+            {
+              "name": "eventAltar",
+              "w": 195,
+              "h": 210,
+              "kb": 160
+            },
+            {
+              "name": "fishPuffer",
+              "w": 200,
+              "h": 187,
+              "kb": 146
+            },
+            {
+              "name": "lighthouse",
+              "w": 135,
+              "h": 256,
+              "kb": 135
+            },
+            {
+              "name": "eventMerchant",
+              "w": 138,
+              "h": 240,
+              "kb": 129
+            },
+            {
+              "name": "fishAngler",
+              "w": 200,
+              "h": 150,
+              "kb": 117
+            },
+            {
+              "name": "fishCommon",
+              "w": 220,
+              "h": 135,
+              "kb": 116
+            },
+            {
+              "name": "hut",
+              "w": 150,
+              "h": 192,
+              "kb": 113
+            },
+            {
+              "name": "fishBarracuda",
+              "w": 260,
+              "h": 108,
+              "kb": 110
+            },
+            {
+              "name": "fishHerring",
+              "w": 200,
+              "h": 125,
+              "kb": 98
+            },
+            {
+              "name": "netRack",
+              "w": 192,
+              "h": 125,
+              "kb": 94
+            },
+            {
+              "name": "eventSurvivor",
+              "w": 121,
+              "h": 170,
+              "kb": 80
+            },
+            {
+              "name": "ship",
+              "w": 102,
+              "h": 192,
+              "kb": 77
+            },
+            {
+              "name": "kelp",
+              "w": 98,
+              "h": 200,
+              "kb": 77
+            },
+            {
+              "name": "eventChest",
+              "w": 130,
+              "h": 150,
+              "kb": 76
+            },
+            {
+              "name": "boatRow",
+              "w": 90,
+              "h": 192,
+              "kb": 68
+            },
+            {
+              "name": "fish",
+              "w": 128,
+              "h": 68,
+              "kb": 34
+            },
+            {
+              "name": "fx-splash",
+              "w": 88,
+              "h": 50,
+              "kb": 17
+            },
+            {
+              "name": "fx-hitSpark",
+              "w": 68,
+              "h": 40,
+              "kb": 11
+            },
+            {
+              "name": "fx-ripples",
+              "w": 68,
+              "h": 26,
+              "kb": 7
+            }
+          ],
+          "pool": {
+            "fish": 40,
+            "fishFree": 8,
+            "bullets": 10,
+            "bulletFree": 0,
+            "floaters": 14,
+            "floatersFree": 0,
+            "impacts": 0,
+            "wakes": 0,
+            "wakesFree": 0,
+            "fx": 3,
+            "fxFree": 0,
+            "xpOrbs": 8,
+            "events": 0
+          }
+        }
+      },
+      "wallMs": 22853.3,
+      "unitFps": 5.3,
+      "particles": {
+        "vfxActive": 12,
+        "vfxRingLive": 6,
+        "fxItems": 3,
+        "wakes": 0,
+        "floaters": 14,
+        "fish": 40,
+        "bullets": 10,
+        "xpOrbs": 8
+      },
+      "canvas": {
+        "dpr": 1,
+        "renderTier": "low",
+        "renderScale": 0.62,
+        "viewW": 960,
+        "viewH": 540,
+        "mainW": 960,
+        "mainH": 540,
+        "glW": 595,
+        "worldW": 595,
+        "seaFallback": false
+      },
+      "mem": {
+        "heap": {
+          "usedMB": 11.2,
+          "totalMB": 16.8,
+          "limitMB": 4192
+        },
+        "textureMB": 13.63,
+        "textureMPx": 3.57,
+        "textures": [
+          {
+            "name": "main-canvas",
+            "w": 960,
+            "h": 540,
+            "kb": 2025
+          },
+          {
+            "name": "seabed",
+            "w": 800,
+            "h": 600,
+            "kb": 1875
+          },
+          {
+            "name": "keyart",
+            "w": 1024,
+            "h": 461,
+            "kb": 1844
+          },
+          {
+            "name": "gl-canvas",
+            "w": 595,
+            "h": 334,
+            "kb": 776
+          },
+          {
+            "name": "world-offscreen",
+            "w": 595,
+            "h": 334,
+            "kb": 776
+          },
+          {
+            "name": "sandTex",
+            "w": 384,
+            "h": 384,
+            "kb": 576
+          },
+          {
+            "name": "shipMainHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipRamHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipLanternHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipIcebreakerHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipFisherHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "fishElite",
+            "w": 340,
+            "h": 255,
+            "kb": 339
+          },
+          {
+            "name": "eventStormEye",
+            "w": 282,
+            "h": 300,
+            "kb": 330
+          },
+          {
+            "name": "minimap-tide:148",
+            "w": 296,
+            "h": 222,
+            "kb": 257
+          },
+          {
+            "name": "watertile",
+            "w": 256,
+            "h": 256,
+            "kb": 256
+          },
+          {
+            "name": "shipArt",
+            "w": 182,
+            "h": 320,
+            "kb": 228
+          },
+          {
+            "name": "shipArtLit",
+            "w": 182,
+            "h": 320,
+            "kb": 228
+          },
+          {
+            "name": "shark",
+            "w": 256,
+            "h": 199,
+            "kb": 199
+          },
+          {
+            "name": "fishPoison",
+            "w": 260,
+            "h": 195,
+            "kb": 198
+          },
+          {
+            "name": "fishEel",
+            "w": 320,
+            "h": 138,
+            "kb": 173
+          },
+          {
+            "name": "fishArmored",
+            "w": 260,
+            "h": 169,
+            "kb": 172
+          },
+          {
+            "name": "wreck",
+            "w": 135,
+            "h": 320,
+            "kb": 169
+          },
+          {
+            "name": "eventAltar",
+            "w": 195,
+            "h": 210,
+            "kb": 160
+          },
+          {
+            "name": "fishPuffer",
+            "w": 200,
+            "h": 187,
+            "kb": 146
+          },
+          {
+            "name": "lighthouse",
+            "w": 135,
+            "h": 256,
+            "kb": 135
+          },
+          {
+            "name": "eventMerchant",
+            "w": 138,
+            "h": 240,
+            "kb": 129
+          },
+          {
+            "name": "fishAngler",
+            "w": 200,
+            "h": 150,
+            "kb": 117
+          },
+          {
+            "name": "fishCommon",
+            "w": 220,
+            "h": 135,
+            "kb": 116
+          },
+          {
+            "name": "hut",
+            "w": 150,
+            "h": 192,
+            "kb": 113
+          },
+          {
+            "name": "fishBarracuda",
+            "w": 260,
+            "h": 108,
+            "kb": 110
+          },
+          {
+            "name": "fishHerring",
+            "w": 200,
+            "h": 125,
+            "kb": 98
+          },
+          {
+            "name": "netRack",
+            "w": 192,
+            "h": 125,
+            "kb": 94
+          },
+          {
+            "name": "eventSurvivor",
+            "w": 121,
+            "h": 170,
+            "kb": 80
+          },
+          {
+            "name": "ship",
+            "w": 102,
+            "h": 192,
+            "kb": 77
+          },
+          {
+            "name": "kelp",
+            "w": 98,
+            "h": 200,
+            "kb": 77
+          },
+          {
+            "name": "eventChest",
+            "w": 130,
+            "h": 150,
+            "kb": 76
+          },
+          {
+            "name": "boatRow",
+            "w": 90,
+            "h": 192,
+            "kb": 68
+          },
+          {
+            "name": "fish",
+            "w": 128,
+            "h": 68,
+            "kb": 34
+          },
+          {
+            "name": "fx-splash",
+            "w": 88,
+            "h": 50,
+            "kb": 17
+          },
+          {
+            "name": "fx-hitSpark",
+            "w": 68,
+            "h": 40,
+            "kb": 11
+          },
+          {
+            "name": "fx-ripples",
+            "w": 68,
+            "h": 26,
+            "kb": 7
+          }
+        ],
+        "pool": {
+          "fish": 40,
+          "fishFree": 8,
+          "bullets": 10,
+          "bulletFree": 0,
+          "floaters": 14,
+          "floatersFree": 0,
+          "impacts": 0,
+          "wakes": 0,
+          "wakesFree": 0,
+          "fx": 3,
+          "fxFree": 0,
+          "xpOrbs": 8,
+          "events": 0
+        }
+      },
+      "err": "",
+      "errs": [],
+      "startup": {
+        "menuReadyMs": 277.7,
+        "worldReadyMs": 1142.5,
+        "pageReadyWallMs": 1160.0
+      },
+      "measureWallMs": 22935.6
+    },
+    "390x844-high-dpr3": {
+      "map": "vortex",
+      "directorTime": 166,
+      "bossActive": true,
+      "bossState": "rise",
+      "storm": true,
+      "prof": {
+        "frames": 120,
+        "fps": 0.6,
+        "ms": {
+          "frame": {
+            "avg": 1698.67,
+            "p50": 1692.9,
+            "p95": 1753.5,
+            "p99": 1782.2,
+            "max": 1788.9
+          },
+          "update": {
+            "avg": 0.05,
+            "p50": 0,
+            "p95": 0.1,
+            "p99": 0.5,
+            "max": 1
+          },
+          "render": {
+            "avg": 1698.62,
+            "p50": 1692.9,
+            "p95": 1753.4,
+            "p99": 1782.2,
+            "max": 1788.9
+          },
+          "sea": {
+            "avg": 1693.82,
+            "p50": 1689.1,
+            "p95": 1745.1,
+            "p99": 1777.3,
+            "max": 1785.1
+          },
+          "entity": {
+            "avg": 3.22,
+            "p50": 2.7,
+            "p95": 5.5,
+            "p99": 7.5,
+            "max": 32.7
+          },
+          "ai": {
+            "avg": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "hud": {
+            "avg": 1.57,
+            "p50": 1.2,
+            "p95": 1.9,
+            "p99": 2.4,
+            "max": 28.3
+          },
+          "composite": {
+            "avg": 0.01,
+            "p50": 0,
+            "p95": 0.1,
+            "p99": 0.1,
+            "max": 0.1
+          },
+          "other": {
+            "avg": 0.06,
+            "p50": 0,
+            "p95": 0.2,
+            "p99": 0.5,
+            "max": 1
+          }
+        },
+        "share": {
+          "sea": 99.7,
+          "entity": 0.2,
+          "ai": 0,
+          "hud": 0.1,
+          "composite": 0,
+          "other": 0
+        },
+        "mem": {
+          "heap": {
+            "usedMB": 12.3,
+            "totalMB": 14.4,
+            "limitMB": 4192
+          },
+          "textureMB": 30.49,
+          "textureMPx": 7.99,
+          "textures": [
+            {
+              "name": "main-canvas",
+              "w": 975,
+              "h": 2110,
+              "kb": 8036
+            },
+            {
+              "name": "gl-canvas",
+              "w": 975,
+              "h": 2110,
+              "kb": 8036
+            },
+            {
+              "name": "keyart",
+              "w": 1600,
+              "h": 720,
+              "kb": 4500
+            },
+            {
+              "name": "seabed",
+              "w": 800,
+              "h": 600,
+              "kb": 1875
+            },
+            {
+              "name": "sandTex",
+              "w": 384,
+              "h": 384,
+              "kb": 576
+            },
+            {
+              "name": "shipMainHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipRamHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipLanternHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipIcebreakerHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "shipFisherHull",
+              "w": 200,
+              "h": 480,
+              "kb": 375
+            },
+            {
+              "name": "fishElite",
+              "w": 340,
+              "h": 255,
+              "kb": 339
+            },
+            {
+              "name": "eventStormEye",
+              "w": 282,
+              "h": 300,
+              "kb": 330
+            },
+            {
+              "name": "watertile",
+              "w": 256,
+              "h": 256,
+              "kb": 256
+            },
+            {
+              "name": "shipArt",
+              "w": 182,
+              "h": 320,
+              "kb": 228
+            },
+            {
+              "name": "shipArtLit",
+              "w": 182,
+              "h": 320,
+              "kb": 228
+            },
+            {
+              "name": "shark",
+              "w": 256,
+              "h": 199,
+              "kb": 199
+            },
+            {
+              "name": "fishPoison",
+              "w": 260,
+              "h": 195,
+              "kb": 198
+            },
+            {
+              "name": "fx-smoke",
+              "w": 260,
+              "h": 176,
+              "kb": 179
+            },
+            {
+              "name": "fishEel",
+              "w": 320,
+              "h": 138,
+              "kb": 173
+            },
+            {
+              "name": "fishArmored",
+              "w": 260,
+              "h": 169,
+              "kb": 172
+            },
+            {
+              "name": "wreck",
+              "w": 135,
+              "h": 320,
+              "kb": 169
+            },
+            {
+              "name": "eventAltar",
+              "w": 195,
+              "h": 210,
+              "kb": 160
+            },
+            {
+              "name": "fishPuffer",
+              "w": 200,
+              "h": 187,
+              "kb": 146
+            },
+            {
+              "name": "lighthouse",
+              "w": 135,
+              "h": 256,
+              "kb": 135
+            },
+            {
+              "name": "eventMerchant",
+              "w": 138,
+              "h": 240,
+              "kb": 129
+            },
+            {
+              "name": "fishAngler",
+              "w": 200,
+              "h": 150,
+              "kb": 117
+            },
+            {
+              "name": "fishCommon",
+              "w": 220,
+              "h": 135,
+              "kb": 116
+            },
+            {
+              "name": "hut",
+              "w": 150,
+              "h": 192,
+              "kb": 113
+            },
+            {
+              "name": "fishBarracuda",
+              "w": 260,
+              "h": 108,
+              "kb": 110
+            },
+            {
+              "name": "minimap-tide:92",
+              "w": 184,
+              "h": 138,
+              "kb": 99
+            },
+            {
+              "name": "fishHerring",
+              "w": 200,
+              "h": 125,
+              "kb": 98
+            },
+            {
+              "name": "netRack",
+              "w": 192,
+              "h": 125,
+              "kb": 94
+            },
+            {
+              "name": "eventSurvivor",
+              "w": 121,
+              "h": 170,
+              "kb": 80
+            },
+            {
+              "name": "ship",
+              "w": 102,
+              "h": 192,
+              "kb": 77
+            },
+            {
+              "name": "kelp",
+              "w": 98,
+              "h": 200,
+              "kb": 77
+            },
+            {
+              "name": "eventChest",
+              "w": 130,
+              "h": 150,
+              "kb": 76
+            },
+            {
+              "name": "fx-splash",
+              "w": 176,
+              "h": 100,
+              "kb": 69
+            },
+            {
+              "name": "boatRow",
+              "w": 90,
+              "h": 192,
+              "kb": 68
+            },
+            {
+              "name": "raft",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "sonar",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "stasis",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "powder",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "vortex",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "horn",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "recon",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "cloak",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "ghost",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "tar",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "bell",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "repair",
+              "w": 128,
+              "h": 128,
+              "kb": 64
+            },
+            {
+              "name": "fx-hitSpark",
+              "w": 136,
+              "h": 80,
+              "kb": 43
+            },
+            {
+              "name": "broadside",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "anchor",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "sail",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "lightning",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "harpoon",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "lantern",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "dolphin",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "whirlpool",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "charge",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "thunderhead",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "seagull",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "tentacle",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "frost",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "mine",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "beacon",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "ballista",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "whalesong",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "vortexAnchor",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "light",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "compass",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "ram",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "net",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "school",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "tide",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "keel",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "loader",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "draught",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "ember",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "undertow",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "barnacle",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "grapple",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "moor",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "evolve",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "evo_broadside",
+              "w": 96,
+              "h": 96,
+              "kb": 36
+            },
+            {
+              "name": "fish",
+              "w": 128,
+              "h": 68,
+              "kb": 34
+            },
+            {
+              "name": "fx-ripples",
+              "w": 136,
+              "h": 52,
+              "kb": 28
+            }
+          ],
+          "pool": {
+            "fish": 40,
+            "fishFree": 8,
+            "bullets": 10,
+            "bulletFree": 0,
+            "floaters": 15,
+            "floatersFree": 0,
+            "impacts": 4,
+            "wakes": 0,
+            "wakesFree": 0,
+            "fx": 4,
+            "fxFree": 0,
+            "xpOrbs": 8,
+            "events": 0
+          }
+        }
+      },
+      "wallMs": 203842.7,
+      "unitFps": 0.6,
+      "particles": {
+        "vfxActive": 42,
+        "vfxRingLive": 6,
+        "fxItems": 4,
+        "wakes": 0,
+        "floaters": 15,
+        "fish": 40,
+        "bullets": 10,
+        "xpOrbs": 8
+      },
+      "canvas": {
+        "dpr": 2.5,
+        "renderTier": "high",
+        "renderScale": 1,
+        "viewW": 390,
+        "viewH": 844,
+        "mainW": 975,
+        "mainH": 2110,
+        "glW": 975,
+        "worldW": 0,
+        "seaFallback": false
+      },
+      "mem": {
+        "heap": {
+          "usedMB": 12.1,
+          "totalMB": 13.9,
+          "limitMB": 4192
+        },
+        "textureMB": 30.49,
+        "textureMPx": 7.99,
+        "textures": [
+          {
+            "name": "main-canvas",
+            "w": 975,
+            "h": 2110,
+            "kb": 8036
+          },
+          {
+            "name": "gl-canvas",
+            "w": 975,
+            "h": 2110,
+            "kb": 8036
+          },
+          {
+            "name": "keyart",
+            "w": 1600,
+            "h": 720,
+            "kb": 4500
+          },
+          {
+            "name": "seabed",
+            "w": 800,
+            "h": 600,
+            "kb": 1875
+          },
+          {
+            "name": "sandTex",
+            "w": 384,
+            "h": 384,
+            "kb": 576
+          },
+          {
+            "name": "shipMainHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipRamHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipLanternHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipIcebreakerHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "shipFisherHull",
+            "w": 200,
+            "h": 480,
+            "kb": 375
+          },
+          {
+            "name": "fishElite",
+            "w": 340,
+            "h": 255,
+            "kb": 339
+          },
+          {
+            "name": "eventStormEye",
+            "w": 282,
+            "h": 300,
+            "kb": 330
+          },
+          {
+            "name": "watertile",
+            "w": 256,
+            "h": 256,
+            "kb": 256
+          },
+          {
+            "name": "shipArt",
+            "w": 182,
+            "h": 320,
+            "kb": 228
+          },
+          {
+            "name": "shipArtLit",
+            "w": 182,
+            "h": 320,
+            "kb": 228
+          },
+          {
+            "name": "shark",
+            "w": 256,
+            "h": 199,
+            "kb": 199
+          },
+          {
+            "name": "fishPoison",
+            "w": 260,
+            "h": 195,
+            "kb": 198
+          },
+          {
+            "name": "fx-smoke",
+            "w": 260,
+            "h": 176,
+            "kb": 179
+          },
+          {
+            "name": "fishEel",
+            "w": 320,
+            "h": 138,
+            "kb": 173
+          },
+          {
+            "name": "fishArmored",
+            "w": 260,
+            "h": 169,
+            "kb": 172
+          },
+          {
+            "name": "wreck",
+            "w": 135,
+            "h": 320,
+            "kb": 169
+          },
+          {
+            "name": "eventAltar",
+            "w": 195,
+            "h": 210,
+            "kb": 160
+          },
+          {
+            "name": "fishPuffer",
+            "w": 200,
+            "h": 187,
+            "kb": 146
+          },
+          {
+            "name": "lighthouse",
+            "w": 135,
+            "h": 256,
+            "kb": 135
+          },
+          {
+            "name": "eventMerchant",
+            "w": 138,
+            "h": 240,
+            "kb": 129
+          },
+          {
+            "name": "fishAngler",
+            "w": 200,
+            "h": 150,
+            "kb": 117
+          },
+          {
+            "name": "fishCommon",
+            "w": 220,
+            "h": 135,
+            "kb": 116
+          },
+          {
+            "name": "hut",
+            "w": 150,
+            "h": 192,
+            "kb": 113
+          },
+          {
+            "name": "fishBarracuda",
+            "w": 260,
+            "h": 108,
+            "kb": 110
+          },
+          {
+            "name": "minimap-tide:92",
+            "w": 184,
+            "h": 138,
+            "kb": 99
+          },
+          {
+            "name": "fishHerring",
+            "w": 200,
+            "h": 125,
+            "kb": 98
+          },
+          {
+            "name": "netRack",
+            "w": 192,
+            "h": 125,
+            "kb": 94
+          },
+          {
+            "name": "eventSurvivor",
+            "w": 121,
+            "h": 170,
+            "kb": 80
+          },
+          {
+            "name": "ship",
+            "w": 102,
+            "h": 192,
+            "kb": 77
+          },
+          {
+            "name": "kelp",
+            "w": 98,
+            "h": 200,
+            "kb": 77
+          },
+          {
+            "name": "eventChest",
+            "w": 130,
+            "h": 150,
+            "kb": 76
+          },
+          {
+            "name": "fx-splash",
+            "w": 176,
+            "h": 100,
+            "kb": 69
+          },
+          {
+            "name": "boatRow",
+            "w": 90,
+            "h": 192,
+            "kb": 68
+          },
+          {
+            "name": "raft",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "sonar",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "stasis",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "powder",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "vortex",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "horn",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "recon",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "cloak",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "ghost",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "tar",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "bell",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "repair",
+            "w": 128,
+            "h": 128,
+            "kb": 64
+          },
+          {
+            "name": "fx-hitSpark",
+            "w": 136,
+            "h": 80,
+            "kb": 43
+          },
+          {
+            "name": "broadside",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "anchor",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "sail",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "lightning",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "harpoon",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "lantern",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "dolphin",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "whirlpool",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "charge",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "thunderhead",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "seagull",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "tentacle",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "frost",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "mine",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "beacon",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "ballista",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "whalesong",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "vortexAnchor",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "light",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "compass",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "ram",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "net",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "school",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "tide",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "keel",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "loader",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "draught",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "ember",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "undertow",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "barnacle",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "grapple",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "moor",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "evolve",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "evo_broadside",
+            "w": 96,
+            "h": 96,
+            "kb": 36
+          },
+          {
+            "name": "fish",
+            "w": 128,
+            "h": 68,
+            "kb": 34
+          },
+          {
+            "name": "fx-ripples",
+            "w": 136,
+            "h": 52,
+            "kb": 28
+          }
+        ],
+        "pool": {
+          "fish": 40,
+          "fishFree": 8,
+          "bullets": 10,
+          "bulletFree": 0,
+          "floaters": 15,
+          "floatersFree": 0,
+          "impacts": 4,
+          "wakes": 0,
+          "wakesFree": 0,
+          "fx": 4,
+          "fxFree": 0,
+          "xpOrbs": 8,
+          "events": 0
+        }
+      },
+      "err": "",
+      "errs": [],
+      "startup": {
+        "menuReadyMs": 559.3,
+        "worldReadyMs": 3267.7,
+        "pageReadyWallMs": 3280.1
+      },
+      "measureWallMs": 203925.9
+    }
+  }
+}
