@@ -4,7 +4,14 @@ import { Career } from './career.js';
 import { CONFIG } from './config.js';
 import { RETIRED_WEAPONS } from './codexdata.js';
 import { theme, themeRadius } from './theme.js';
-import { MOTION, E1, drawPanel, drawCard, drawButton, drawTag, drawBar, drawDivider } from './ui.js';
+import { MOTION } from './ui.js';
+import { COLOR as C, FONT, TYPE, SPACE, RADIUS, alpha as tokAlpha } from './design/tokens.js';
+import {
+  PaperCard, InkCard, PrimaryButton, SecondaryButton, cutPath as inkCut,
+  brassNail, brassTicks, seal as inkSeal, hit as inkHit,
+} from './design/components.js';
+import { drawIcon as drawSvgIcon, hasSvgIcon } from './design/icons.js';
+import { transitionAlpha } from './transition.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
@@ -106,6 +113,9 @@ export class Result {
     this._mvp = -1;            // 双人击杀最高者（并列/0 杀不给）
     this._hasPrev = false;
     this._dailyHit = null;     // “今日目标”领取热区（只有可领取时存在）
+    this.appearDur = 0.36;     // P20-09 统一结算转场时长（减少动效 0.12）
+    this.colorblind = false;
+    this._sheet = null;
     this._layout();
   }
 
@@ -149,89 +159,86 @@ export class Result {
   _layout() {
     const w = this.w, h = this.h;
     const sb = this._safeBottom();
-    const coop = !!(this.stats && this.stats.players);
-    // 短屏（h < 430）压缩布局：《发售路线图》§4 机型适配（逻辑分辨率固定、按机型降档）
-    // 按钮改为自底部锚定，保证 360 高度下主操作与分享入口都不出界。
+    const portrait = w < 520;
     const compact = h < 430;
-    const bw = compact ? 132 : (w < 360 ? 140 : 152), bh = compact ? 36 : 44, gap = compact ? 12 : (w < 360 ? 12 : 16);
-    const x0 = (w - (bw * 2 + gap)) / 2;
-    const adH = compact ? 26 : 34;
-    const adW = compact ? 150 : 176;
-    const adGap = compact ? 10 : 12;
-    // 广告未配置 / 已翻倍：整块不建按钮，避免灰按钮和“广告未配置”占用视线
+    const pad = portrait ? (w < 350 ? 12 : 16) : (compact ? 14 : 22);
+    let sx, sy, sw, sh;
+    if (portrait) { sx = 10; sy = 10; sw = w - 20; sh = h - 20; }
+    else { sw = Math.min(w - 32, 820); sh = Math.min(h - 24, 620); sx = (w - sw) / 2; sy = (h - sh) / 2; }
+    const sheet = { x: sx, y: sy, w: sw, h: sh, pad, portrait, compact };
+    this._sheet = sheet;
+    const btnH = compact ? 36 : (portrait ? 48 : 46);
+    const gap = 12;
+    const btnW = compact ? 132 : (portrait ? Math.min(150, Math.floor((sw - pad * 2 - gap) / 2)) : 170);
+    const safeBottom = Math.min(sb, portrait ? 20 : 12);
+    const btnY = sy + sh - pad - btnH - safeBottom;
+    const rowW = btnW * 2 + gap;
+    const bx0 = w / 2 - rowW / 2;
+    this.buttons = [];
+    // 辅助行（终局下潜 / 广告 / 分享录屏）都排在主按钮之上，不与主/次按钮抢层级
+    let auxY = btnY - 8;
+    const online = !!(this.stats && this.stats.online);
+    const canRematch = online && !!(this.stats && this.stats.canRematch);
+    const egNext = !!(this.stats && this.stats.endgame && this.stats.endgame.next);
+    if (egNext) {
+      const nl = this.stats.endgame.next;
+      const ew = Math.min(portrait ? sw - pad * 2 : 260, 280);
+      const eh = compact ? 26 : 30;
+      auxY -= eh;
+      this.buttons.push({
+        id: 'endgame', label: nl.btnLabel || '继续下潜',
+        x: w / 2 - ew / 2, y: auxY, w: ew, h: eh, aux: true,
+      });
+      auxY -= 6;
+    }
     const adsOk = !!(this.stats && this.stats.adAvailable);
     const doubled = !!(this.stats && this.stats.doubled);
     const adsVisible = adsOk && !doubled;
-    let adY, mainY;
-    if (compact) {
-      mainY = h - 64 - sb;
-      adY = mainY - adH - 6;
-    } else {
-      // 常规屏：整体上提 12px，给底部「分享/录屏」与种子行留出安全边距
-      adY = h * 0.5 + (coop ? 126 : 130);
-      // 广告行不可见时，主按钮直接补上这块空间，不留空洞
-      mainY = adsVisible ? adY + adH + 10 : adY;
-    }
-    this._adY = adY;
-    this._adH = adH;
-    this.buttons = [];
-    // 广告行：复活（仅沉船）/ 遗物翻倍（§10）
-    const canRevive = !!(this.stats && this.stats.canRevive);
+    const adH = compact ? 26 : 32;
+    const adW = compact ? 150 : 176;
+    const adGap = 10;
     if (adsVisible) {
+      const canRevive = !!(this.stats && this.stats.canRevive);
+      auxY -= adH;
       if (canRevive) {
         const rx = w / 2 - adW - adGap / 2;
-        this.buttons.push({ id: 'revive', label: '借风复活', x: rx, y: adY, w: adW, h: adH, ad: true });
-        this.buttons.push({ id: 'double', label: '遗物翻倍', x: rx + adW + adGap, y: adY, w: adW, h: adH, ad: true });
+        this.buttons.push({ id: 'revive', label: '借风复活', x: rx, y: auxY, w: adW, h: adH, ad: true, aux: true });
+        this.buttons.push({ id: 'double', label: '遗物翻倍', x: rx + adW + adGap, y: auxY, w: adW, h: adH, ad: true, aux: true });
       } else {
-        this.buttons.push({ id: 'double', label: '借风 · 遗物翻倍', x: w / 2 - 110, y: adY, w: 220, h: adH, ad: true });
+        this.buttons.push({ id: 'double', label: '借风 · 遗物翻倍', x: w / 2 - 110, y: auxY, w: 220, h: adH, ad: true, aux: true });
       }
+      auxY -= 6;
     }
-    const online = !!(this.stats && this.stats.online);
-    const canRematch = online && !!(this.stats && this.stats.canRematch);
-    const againLabel = (this.stats && this.stats.againLabel)
-      ? this.stats.againLabel
-      : (!online ? '再闯一潮' : canRematch ? '同房重开' : '等待房主重开');
-    // 三层终局：可选下潜时主行扩成三列（终局主动作 + 再闯 + 回港），沿用同一按钮样式
-    const egNext = !!(this.stats && this.stats.endgame && this.stats.endgame.next);
-    const cols = egNext ? 3 : 2;
-    const bwUse = egNext ? Math.floor((Math.min(w - 16, 470) - gap * 2) / 3) : bw;
-    const xStart = egNext ? (w - (bwUse * cols + gap * (cols - 1))) / 2 : x0;
-    let bx = xStart;
-    if (egNext) {
-      const nl = this.stats.endgame.next;
-      this.buttons.push({
-        id: 'endgame', label: nl.btnLabel || '继续下潜', x: bx, y: mainY, w: bwUse, h: bh, primary: true,
-      });
-      bx += bwUse + gap;
-    }
-    // 主次分明：有终局下潜时把主行动让给下潜；否则再闯一潮实心主行动
-    this.buttons.push({
-      id: 'again', label: againLabel, x: bx, y: mainY, w: bwUse, h: bh,
-      primary: !egNext, secondary: egNext, disabled: online && !canRematch,
-    });
-    bx += bwUse + gap;
-    // 世界航次：结算页已给出“下一步”，按钮直接写回海图，而不是含糊的“收帆回港”
-    const menuLabel = egNext
-      ? (this.stats && this.stats.nextStep ? '回海图' : '收帆回港')
-      : (this.stats && this.stats.nextStep ? '回海图 · 下一步' : '收帆回港');
-    this.buttons.push({ id: 'menu', label: menuLabel, x: bx, y: mainY, w: bwUse, h: bh, secondary: true });
-
-    // 失败入口：分享战绩 / 分享刚录下的高光（能力缺失时对应按钮不出现）
-    // 分享战绩/录屏：单人局胜负都可晒构筑（路线图 §3「结算分数/晒构筑」）
     const shareable = !online && !(this.stats && this.stats.players);
     if (shareable) {
       const extras = [];
       if (this.stats && this.stats.canShare) extras.push({ id: 'share', label: '留下航记' });
       if (this.stats && this.stats.canRecord) extras.push({ id: 'record', label: '录下这一潮' });
-      // 分享/录屏降为文字按钮，不再与主行动抢按钮高度
-      const ew = compact ? 84 : 92, eg = compact ? 18 : 24, eh = compact ? 22 : 26;
-      const total = extras.length * ew + Math.max(0, extras.length - 1) * eg;
-      const ey = compact ? h - 26 - sb : mainY + bh + 14;
-      const ex = (w - total) / 2;
-      extras.forEach((b, i) => this.buttons.push({
-        id: b.id, label: b.label, x: ex + i * (ew + eg), y: ey, w: ew, h: eh, mini: true, text: true,
-      }));
+      if (extras.length) {
+        const ew = compact ? 84 : 92, eg = compact ? 18 : 24, eh = compact ? 22 : 26;
+        const total = extras.length * ew + Math.max(0, extras.length - 1) * eg;
+        auxY -= eh;
+        const ex = (w - total) / 2;
+        extras.forEach((b, i) => this.buttons.push({
+          id: b.id, label: b.label, x: ex + i * (ew + eg), y: auxY, w: ew, h: eh, mini: true, text: true, aux: true,
+        }));
+      }
     }
+    this._auxTop = auxY;
+    // 唯一主/次按钮：再来一局（主）+ 回船坞（次）
+    this.buttons.push({
+      id: 'again',
+      label: online ? (canRematch ? '同房重开' : '等待房主重开') : '再来一局',
+      x: bx0, y: btnY, w: btnW, h: btnH,
+      primary: true, disabled: online && !canRematch,
+    });
+    this.buttons.push({
+      id: 'menu', label: '回船坞', x: bx0 + btnW + gap, y: btnY, w: btnW, h: btnH, secondary: true,
+    });
+    // 与基线按钮枚举顺序保持一致（广告→终局→再来→回船坞→分享/录屏），减少回归 Monkey 目标索引漂移
+    const order = { revive: 0, double: 0, endgame: 1, again: 2, menu: 3, share: 4, record: 4 };
+    this.buttons.sort((a, b) => (order[a.id] ?? 9) - (order[b.id] ?? 9));
+    this._mainRow = { x: bx0, y: btnY, w: rowW, h: btnH, gap, btnW };
   }
 
   open(stats) {
@@ -426,191 +433,130 @@ export class Result {
     return null;
   }
 
+
+  // ── P20-09 结算页：墨海手记纸面版式 ──────────────────────────────────
+  _wrapText(ctx, text, maxW, maxLines = 2) {
+    const chars = Array.from(String(text || ''));
+    const lines = [];
+    let cur = '';
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (cur && ctx.measureText(cur + ch).width > maxW) {
+        lines.push(cur);
+        cur = ch;
+        if (lines.length >= maxLines - 1) {
+          let rest = chars.slice(i).join('');
+          while (rest.length > 1 && ctx.measureText(rest + '…').width > maxW) rest = rest.slice(0, -1);
+          lines.push(rest + '…');
+          return lines;
+        }
+      } else cur += ch;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  _paperTag(ctx, x, y, w, h, opts = {}) {
+    const cut = Math.min(4, Math.max(2, Math.min(w, h) * 0.26));
+    inkCut(ctx, { x, y: y + 1.5, w, h }, cut);
+    ctx.fillStyle = tokAlpha(C.shadow, 0.26);
+    ctx.fill();
+    inkCut(ctx, { x, y, w, h }, cut);
+    ctx.fillStyle = opts.fill || C.paperHi;
+    ctx.fill();
+    ctx.strokeStyle = opts.stroke || tokAlpha(C.paperShadow, 0.95);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    if (opts.accent) {
+      ctx.fillStyle = opts.accent;
+      ctx.fillRect(x + 1.5, y + Math.min(4, h * 0.18), 2, Math.max(2, h - Math.min(8, h * 0.36)));
+    }
+    if (w >= 26 && h >= 14) brassNail(ctx, x + 5, y + h / 2, 1.2, { alpha: 0.9 });
+    if (opts.ticks && w >= 56) {
+      brassTicks(ctx, x + 10, y + h - 2, w - 20, Math.max(4, Math.min(10, Math.floor(w / 36))), {
+        dir: 'up', len: 2.4, alpha: 0.42,
+      });
+    }
+  }
+
+  _drawIcon(ctx, id, cx, cy, size, color) {
+    if (!id) return false;
+    if (hasSvgIcon(id) && drawSvgIcon(ctx, id, cx, cy, size, color, { strokeWidth: 1.6 })) return true;
+    if (String(id).indexOf('evo_') === 0) {
+      const base = String(id).slice(4);
+      if (hasSvgIcon(base) && drawSvgIcon(ctx, base, cx, cy, size, color, { strokeWidth: 1.6 })) return true;
+    }
+    const img = this.images && this.images.get ? this.images.get(id) : null;
+    if (img) {
+      const sp = _tintIcon(img, size, size, color);
+      if (sp) {
+        ctx.drawImage(sp, Math.round(cx - size / 2), Math.round(cy - size / 2), size, size);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  _chipText(ctx, text, x, y, w, h, opts = {}) {
+    this._paperTag(ctx, x, y, w, h, {
+      fill: opts.fill || C.paperHi,
+      stroke: opts.stroke || tokAlpha(C.paperShadow, 0.95),
+      accent: opts.accent || null,
+      ticks: !!opts.ticks,
+    });
+    ctx.save();
+    ctx.fillStyle = opts.color || C.paperInk;
+    ctx.font = `${opts.bold === false ? '' : 'bold '}${opts.size || 11}px ${opts.font || FONT.body}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(text), Math.round(x + w / 2 + 3), Math.round(y + h / 2 + 1), Math.max(20, w - 12));
+    ctx.restore();
+  }
+
   render(ctx) {
-    const T = theme();
     if (!this.active || !this.stats) return;
-    this._dailyHit = null;
     const s = this.stats;
     const w = this.w, h = this.h;
     const t = this.time;
-    const appear = MOTION.easeOut(t / MOTION.panel);
-    const coop = !!s.players;
-    // 短屏压缩（《发售路线图》§4 机型适配）：h < 430 收紧纵向节奏，h < 392 构筑改单行文本
-    const compact = h < 430;
-    const tiny = h < 392;
-    // “下一步”放在页面上缘需要给标题留出空间；失败死因卡占住顶部时不叠放，改在下方显示
-    const b1 = s.b1 || null;
-    const hasCauseCard = !s.win && !s.players && !!s.tip;
-    const showNextTop = !!s.nextStep && !b1 && h >= 540 && !hasCauseCard;
-    const showB1Top = !!b1 && h >= 540 && !hasCauseCard && w >= 480;
-    // 胜利页把顶部题记整体下移，留出安全边距并提到正文档字号
-    const wideWin = !compact && !s.players && s.win;
-    // 三层终局：结算页分层标识 + 可选的下一层入口（沿用现有卡片/按钮样式）
-    const eg = s.endgame || null;
-    const egNext = !!(eg && eg.next);
-    const egTop = !!(eg && h >= 540 && !hasCauseCard && !s.nextStep && (egNext || eg.layer >= 2));
-    const egInline = !!(eg && !egTop && (egNext || eg.preserved || eg.loot));
+    const sheet = this._sheet || { x: 10, y: 10, w: w - 20, h: h - 20, pad: 16, portrait: w < 520, compact: h < 430 };
+    const pad = sheet.pad;
+    const portrait = sheet.portrait;
+    const compact = sheet.compact;
+    const innerX = sheet.x + pad;
+    const innerW = sheet.w - pad * 2;
+    const k = Math.max(0, Math.min(1, t / Math.max(0.001, this.appearDur || 0.36)));
+    const appear = MOTION.easeOut(k);
+    this._dailyHit = null;
+
+    // 背景墨海 + 暗角
+    ctx.save();
+    ctx.fillStyle = tokAlpha(C.inkWash, 0.93);
+    ctx.fillRect(0, 0, w, h);
+    const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.78);
+    vg.addColorStop(0, tokAlpha(C.ink, 0));
+    vg.addColorStop(1, tokAlpha(C.inkWash, 0.78));
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
 
     ctx.save();
-    // 战斗层压暗：结算页文字正后方不再透出船体/鱼群。
-    // 深色主题再加一层中央阅读带，主体元素落到 95% 遮盖；浅色主题本身已接近实底。
     ctx.globalAlpha = appear;
-    ctx.fillStyle = E1.darkA(0.93);
-    ctx.fillRect(0, 0, w, h);
-    // E1：单一扁平层级，不做放射光/渐变面；胜败只靠标题与一枚铜绿/危险色细边区分
-    ctx.fillStyle = s.win ? E1.accentA(0.55) : E1.dangerA(0.55);
-    ctx.fillRect(w / 2 - 28, h * 0.5 - (compact ? 128 : 140), 56, 2);
 
-    // 结算叙事：页面上缘的「航海记」题记，绑定本局海图与死因。
-    // 独立于中部的复盘行 / 死因卡，避免两套文案互相覆盖。
-    if (!b1 && s.narrative && s.narrative.text) {
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      if (compact && hasCauseCard) {
-        // 短屏失败：死因卡与标题之间只剩一行高度，收成单行题记
-        ctx.globalAlpha = appear * 0.78;
-        ctx.fillStyle = 'rgba(222,194,184,0.9)';
-        ctx.font = `11px ${T.font}`;
-        const one = `${s.narrative.map || ''} · ${s.narrative.text}`;
-        _snapText(ctx, this._clipText(ctx, one, w - 24), w / 2, h * 0.5 - 65);
-      } else {
-        // 胜利页整体下移；失败保留死因卡下方的位置
-        const ny = wideWin ? 48 : (compact ? 14 : (hasCauseCard ? 112 : 40));
-        ctx.globalAlpha = appear;
-        ctx.fillStyle = wideWin ? T.accent : T.sub;
-        ctx.font = `bold ${wideWin ? 12 : 11}px ${T.font}`;
-        _snapText(ctx, `航 海 记 · ${s.narrative.map || ''}`, w / 2, ny);
-        ctx.fillStyle = wideWin ? T.inkSoft : (s.win ? T.inkSoft : 'rgba(222,194,184,0.9)');
-        ctx.font = `${wideWin ? 13 : 11}px ${T.font}`;
-        _snapText(ctx, this._clipText(ctx, s.narrative.text, w - 64), w / 2, ny + (wideWin ? 21 : 16));
-      }
-      ctx.restore();
-    }
+    // 纸面主卡
+    PaperCard(ctx, sheet, { cut: 12, nails: true, innerLine: true, fill: C.paper });
+    brassTicks(ctx, sheet.x + 20, sheet.y + sheet.h - 10, sheet.w - 40, Math.max(8, Math.min(16, Math.floor(sheet.w / 48))), {
+      dir: 'up', len: 3, alpha: 0.45,
+    });
 
-    // 下一步（世界航次）：哪片海亮了、图纸下次启航怎么生效——不是只给分数。
-    // 高屏放在页面上缘；短屏空间不够，改在下方高光行单独一行显示（见下）。
-    if (showNextTop && !egTop) {
-      const ns = s.nextStep;
-      const cardW = Math.min(w - 120, 640);
-      // 窄竖屏放不下“图纸效果”长句：只留标题，细节交给下方「本局收获」细字
-      const showBody = !!ns.short && cardW >= 360;
-      const cardH = showBody ? 40 : 34;
-      const cardX = w / 2 - cardW / 2;
-      const cardY = 84;
-      ctx.save();
-      ctx.globalAlpha = appear * 0.92;
-      drawCard(ctx, cardX, cardY, cardW, cardH, { active: true });
-      ctx.fillStyle = E1.accent;
-      ctx.fillRect(cardX + 1, cardY + 7, 2, cardH - 14);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.globalAlpha = appear;
-      ctx.fillStyle = T.accent;
-      ctx.font = `bold 13px ${T.font}`;
-      _snapText(ctx, this._clipText(ctx, ns.title, cardW - 28), w / 2, cardY + (showBody ? 13 : 17));
-      if (showBody) {
-        ctx.globalAlpha = appear;
-        ctx.fillStyle = T.inkSoft;
-        ctx.font = `12px ${T.font}`;
-        _snapText(ctx, this._clipText(ctx, ns.short, cardW - 28), w / 2, cardY + 28);
-      }
-      ctx.restore();
-    }
-
-    // P18-B1：海王试炼 / 每日潮汐 的模式信息卡（独立结算说明）
-    if (showB1Top) {
-      const cardW = Math.min(w - 120, 640);
-      const showBody = !!b1.short && cardW >= 360;
-      const cardH = showBody ? 40 : 34;
-      const cardX = w / 2 - cardW / 2;
-      const cardY = 84;
-      ctx.save();
-      ctx.globalAlpha = appear * 0.92;
-      drawCard(ctx, cardX, cardY, cardW, cardH, { active: true });
-      ctx.fillStyle = E1.accent;
-      ctx.fillRect(cardX + 1, cardY + 7, 2, cardH - 14);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.globalAlpha = appear;
-      ctx.fillStyle = T.accent;
-      ctx.font = `bold 13px ${T.font}`;
-      _snapText(ctx, this._clipText(ctx, b1.title, cardW - 28), w / 2, cardY + (showBody ? 13 : 17));
-      if (showBody) {
-        ctx.globalAlpha = appear;
-        ctx.fillStyle = T.inkSoft;
-        ctx.font = `12px ${T.font}`;
-        _snapText(ctx, this._clipText(ctx, b1.short, cardW - 28), w / 2, cardY + 28);
-      }
-      ctx.restore();
-    }
-
-    // 三层终局卡片：顶栏给出当前层与可选加码的代价/回报（读得清再决定）
-    if (egTop) {
-      const cardW = Math.min(w - 40, 640);
-      const cardH = egNext ? 58 : 40;
-      const cardX = w / 2 - cardW / 2;
-      const cardY = 76;
-      ctx.save();
-      ctx.globalAlpha = appear * 0.94;
-      drawCard(ctx, cardX, cardY, cardW, cardH, { active: egNext });
-      ctx.fillStyle = E1.accent;
-      ctx.fillRect(cardX + 1, cardY + 7, 2, cardH - 14);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.globalAlpha = appear;
-      ctx.fillStyle = T.accent;
-      ctx.font = `bold 12px ${T.font}`;
-      const head = egNext
-        ? `终局 · ${eg.full} → ${eg.next.name}`
-        : `终局 · ${eg.full}${eg.clear ? ' · 已渡' : ' · 止步'}`;
-      _snapText(ctx, this._clipText(ctx, head, cardW - 28), w / 2, cardY + 14);
-      if (egNext) {
-        const fs = w < 380 ? 10 : 11;
-        ctx.fillStyle = T.inkSoft;
-        ctx.font = `${fs}px ${T.font}`;
-        _snapText(ctx, this._clipText(ctx, `代价：${eg.next.cost}`, cardW - 28), w / 2, cardY + 31);
-        ctx.fillStyle = T.accent;
-        ctx.font = `bold ${fs}px ${T.font}`;
-        _snapText(ctx, this._clipText(ctx, `回报：${eg.next.reward}`, cardW - 28), w / 2, cardY + 46);
-      } else {
-        ctx.fillStyle = T.inkSoft;
-        ctx.font = `11px ${T.font}`;
-        const note = [eg.preserved, eg.loot].filter(Boolean).join(' · ');
-        _snapText(ctx, this._clipText(ctx, note, cardW - 28), w / 2, cardY + 29);
-      }
-      ctx.restore();
-    }
-
-    // 本海域 BOSS 特写：胜利或死于 BOSS 时，在右侧压一张半透明立绘
-    if (s.bossId && ((s.win && s.bossKilled) || s.causeKey === 'boss')) {
-      const cap = { reef: 'Reef', ice: 'Ice', village: 'Village', graveyard: 'Graveyard', trench: 'Trench' }[s.bossId];
-      const pic = cap && this.images && this.images.get(`boss${cap}Close`);
-      if (pic) {
-        // 176px 立绘按 88px（1/2）绘制，避免大屏把半透明 BOSS 拉糊
-        const sz = Math.min(compact ? 88 : 148, w * 0.2, 88);
-        const px = w - sz - (compact ? 10 : 22);
-        const py = h * 0.5 - (compact ? 150 : 190);
-        ctx.save();
-        ctx.globalAlpha = appear * (s.win ? 0.42 : 0.3);
-        ctx.drawImage(pic, px, py, sz, sz);
-        ctx.restore();
-      }
-    }
-
-    // 标题
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = s.win ? E1.bright : E1.danger;
-    ctx.font = `bold 34px ${T.font}`;
+    // ── 页眉：航海记题签 + 标题 + 副题 + 评级印章 ──
+    const b1 = s.b1 || null;
+    const eg = s.endgame || null;
+    const egNext = !!(eg && eg.next);
+    const coop = !!s.players;
     const pvpTitle = s.online
       ? (s.win ? '对 局 胜 利' : (s.pvp ? '对 局 失 利' : '团 队 沉 没'))
       : s.pvp && (s.pvp.winner === 0 ? 'P1 胜 利' : s.pvp.winner === 1 ? 'P2 胜 利' : '同 归 于 尽');
     const mainTitle = (b1 && b1.headline) ? b1.headline : (pvpTitle || (eg && eg.resultTitle) || (s.win ? '撤 离 成 功' : (s.players ? '双 船 沉 没' : '船 沉 了')));
-    _snapText(ctx, mainTitle, w / 2, h * 0.5 - (compact ? 106 : 116));
-
-    ctx.fillStyle = E1.note;
-    ctx.font = `13px ${T.font}`;
     const subLine = s.online
       ? (s.win ? '联机对局结束 · 带回本次战果' : '联机对局结束 · 下一次会更稳')
       : (b1 && b1.sub)
@@ -618,253 +564,311 @@ export class Result {
         : ((eg && eg.subtitle) || this._teamLine || (s.win
           ? (this._firstWin ? '首次成功撤离 · 构筑已带回港口' : '你把构筑带回了港口')
           : '差一点就能把构筑带回家'));
-    _snapText(ctx, this._clipText(ctx, subLine, w - 40), w / 2, h * 0.5 - (compact ? 76 : 84));
-
-    // 评分（滚动计数）
-    const scoreText = `${Math.round(this.shownScore)}`;
-    const scoreY = h * 0.5 - (compact ? 42 : 54);
-    ctx.fillStyle = E1.bright;
-    ctx.font = `bold 34px ${T.font}`;
-    _snapText(ctx, scoreText, w / 2, scoreY);
-
-    // 新纪录：分数右侧小金牌，给「这一局比之前都强」一个即时反馈
-    if (this.newBest) {
-      const sw = ctx.measureText(scoreText).width;
-      const bx = w / 2 + sw / 2 + 10, by = scoreY - 10;
-      drawTag(ctx, '新纪录', bx, by - 1, { size: 10, tone: 'accent' });
+    const mapName = (s.narrative && s.narrative.map) || '';
+    let y = sheet.y + pad;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = tokAlpha(C.cinnabarDim, 0.9);
+    ctx.font = `bold 10px ${FONT.body}`;
+    ctx.fillText(`航 海 手 记${mapName ? ` · ${mapName}` : ''} · 种子 ${s.seed}`, Math.round(innerX), Math.round(y + 10));
+    y += portrait ? 20 : 18;
+    const sealSize = portrait ? 46 : 50;
+    const titleMaxW = innerW - (s.pvp ? 0 : sealSize + 18);
+    ctx.fillStyle = s.win || b1 || eg ? C.paperInk : C.cinnabar;
+    ctx.font = `bold ${portrait ? 28 : (compact ? 26 : 32)}px ${FONT.display}`;
+    ctx.fillText(this._clipText(ctx, mainTitle, titleMaxW), Math.round(innerX), Math.round(y + (portrait ? 30 : 30)));
+    y += portrait ? 40 : 38;
+    ctx.fillStyle = C.paperInkSoft;
+    ctx.font = `${portrait ? 12 : 13}px ${FONT.body}`;
+    const subLines = this._wrapText(ctx, subLine, innerW - (portrait ? 0 : 10), 2);
+    for (const ln of subLines) {
+      ctx.fillText(ln, Math.round(innerX), Math.round(y + 10));
+      y += 17;
     }
-    // 航海评级：独立一行放在分数正下方，不再跨区压住右上数字
+    // 评级印章
     if (this.gradeK > 0 && !s.pvp) {
-      const goal = this._gradeGoal(s);
-      // 徽章已经显示评级字母，旁边只补“距下一档还差多少”，不再重复 C/B/A
-      const label = goal
-        ? `距 ${goal.grade} 级还差 ${goal.need} 分`
-        : '已达本档最高评级';
+      const sc = 0.72 + this.gradeK * 0.28;
       ctx.save();
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.font = `11px ${T.font}`;
-      const tw = ctx.measureText(label).width;
-      const badge = 22;
-      const total = badge + 8 + tw;
-      const bx = w / 2 - total / 2;
-      const by = h * 0.5 - (compact ? 22 : 25);
-      ctx.globalAlpha = this.gradeK;
-      const sc = 0.7 + this.gradeK * 0.3;
-      ctx.translate(bx + badge / 2, by);
+      ctx.globalAlpha = appear * this.gradeK;
+      ctx.translate(sheet.x + sheet.w - pad - sealSize / 2, sheet.y + pad + sealSize / 2 + 4);
       ctx.scale(sc, sc);
-      ctx.strokeStyle = this.grade === 'S' ? E1.paperA(0.85) : this.grade === 'A' ? E1.accentA(0.7) : E1.line;
-      ctx.lineWidth = 1;
-      this._round(ctx, -badge / 2, -badge / 2, badge, badge, 2);
-      ctx.stroke();
-      ctx.fillStyle = this.grade === 'S' ? E1.paper : this.grade === 'A' ? E1.accentHi : E1.inkSoft;
-      ctx.font = `bold 13px ${T.font}`;
-      ctx.textAlign = 'center';
-      _snapText(ctx, this.grade, 0, 1);
-      ctx.restore();
-      ctx.save();
-      ctx.globalAlpha = this.gradeK;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = T.sub;
-      ctx.font = `11px ${T.font}`;
-      _snapText(ctx, label, bx + badge + 8, by);
+      inkSeal(ctx, 0, 0, sealSize, this.grade, {
+        alpha: 0.94,
+        color: this.grade === 'S' ? C.brass : C.cinnabar,
+        ink: this.grade === 'S' ? C.ink : C.paper,
+      });
       ctx.restore();
     }
+    const hasCause = !s.win && !s.players && !!(s.tip || s.cause);
+    // 叙事句：横屏失败时让位给死因卡（避免同屏重复），竖屏/胜利保留
+    if (!b1 && s.narrative && s.narrative.text && (portrait || !hasCause)) {
+      ctx.fillStyle = C.paperInkSoft;
+      ctx.font = `11px ${FONT.body}`;
+      const nl = this._wrapText(ctx, s.narrative.text, innerW, 2);
+      for (const ln of nl) {
+        ctx.fillText(ln, Math.round(innerX), Math.round(y + 8));
+        y += 15;
+      }
+    }
+    y += 4;
+    // 模式信息（海王试炼/每日潮汐）与世界航次下一步：保留既有说明，不丢信息
+    const infoLines = [];
+    if (b1 && (b1.short || b1.title)) infoLines.push(b1.short || b1.title);
+    if (s.nextStep && (s.nextStep.title || s.nextStep.short)) infoLines.push(s.nextStep.title || s.nextStep.short);
+    for (const info of infoLines) {
+      ctx.fillStyle = C.paperInkSoft;
+      ctx.font = `bold 11px ${FONT.body}`;
+      const il = this._wrapText(ctx, info, innerW, 2);
+      for (const ln of il) { ctx.fillText(ln, Math.round(innerX), Math.round(y + 10)); y += 15; }
+      y += 2;
+    }
 
-    // 四项统计：统一网格。标签在上、数值在下，四列同字号、同基线。
+    // ── 分数行 ──
+    const scoreText = `${Math.round(this.shownScore)}`;
+    ctx.fillStyle = C.paperInk;
+    ctx.font = `bold ${portrait ? 34 : 36}px ${FONT.data}`;
+    ctx.fillText(scoreText, Math.round(innerX), Math.round(y + 30));
+    const sw2 = ctx.measureText(scoreText).width;
+    ctx.fillStyle = C.paperInkSoft;
+    ctx.font = `bold 11px ${FONT.body}`;
+    ctx.fillText('分', Math.round(innerX + sw2 + 6), Math.round(y + 29));
+    if (this.newBest) {
+      this._paperTag(ctx, innerX + sw2 + 26, y + 8, 46, 18, { fill: C.paperHi, stroke: tokAlpha(C.cinnabar, 0.85), accent: C.cinnabar });
+      ctx.fillStyle = C.cinnabar;
+      ctx.font = `bold 10px ${FONT.body}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('新纪录', Math.round(innerX + sw2 + 52), Math.round(y + 18));
+      ctx.textAlign = 'left';
+    }
+    const goal = this._gradeGoal(s);
+    if (goal && this.gradeK > 0) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = C.paperInkSoft;
+      ctx.font = `11px ${FONT.body}`;
+      ctx.fillText(`距 ${goal.grade} 级还差 ${goal.need} 分`, Math.round(innerX + innerW), Math.round(y + 26));
+      ctx.textAlign = 'left';
+    }
+    y += portrait ? 46 : (compact ? 32 : 34);
+
+    // ── 死因卡（失败保留死因 + 避免提示）──
+    if (hasCause) {
+      y = this._renderCauseCard(ctx, s, innerX, y, innerW, { compact: compact || !portrait, portrait });
+    }
+
+    // ── 四项统计（黄铜刻度）──
     const statList = [
       ['击杀', `${s.kills}`],
       ['等级', `Lv ${s.level}`],
       ['存活', `${s.time.toFixed(1)}s`],
       ['连杀', `×${s.comboBest || 0}`],
     ];
-    if (compact) {
-      const colW = Math.min(104, (w - 24) / 4);
-      const sx = w / 2 - colW * 1.5;
-      statList.forEach((it, i) => {
-        const cx = sx + i * colW;
-        ctx.fillStyle = T.sub;
-        ctx.font = `10px ${T.font}`;
-        _snapText(ctx, it[0], cx, h * 0.5 + 16);
-        ctx.fillStyle = T.ink;
-        ctx.font = `bold 15px ${T.font}`;
-        _snapText(ctx, it[1], cx, h * 0.5 + 2);
-      });
-    } else {
-      const gridW = Math.min(w - 160, 520);
-      const cellW = gridW / 4;
-      const gridX = w / 2 - gridW / 2;
-      const gridTop = h * 0.5 - 8;
-      ctx.strokeStyle = T.lineA(0.16);
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(gridX, gridTop);
-      ctx.lineTo(gridX + gridW, gridTop);
-      ctx.stroke();
-      statList.forEach((it, i) => {
-        const cx = gridX + cellW * (i + 0.5);
-        if (i > 0) {
-          ctx.strokeStyle = T.lineA(0.12);
-          ctx.beginPath();
-          ctx.moveTo(gridX + cellW * i, gridTop + 6);
-          ctx.lineTo(gridX + cellW * i, gridTop + 34);
-          ctx.stroke();
-        }
-        ctx.fillStyle = T.sub;
-        ctx.font = `10px ${T.font}`;
-        _snapText(ctx, it[0], cx, gridTop + 12);
-        ctx.fillStyle = T.ink;
-        ctx.font = `bold 16px ${T.font}`;
-        _snapText(ctx, it[1], cx, gridTop + 30);
-      });
-    }
+    const statH = compact ? 38 : (portrait ? 52 : 40);
+    const cellW = innerW / 4;
+    ctx.save();
+    ctx.fillStyle = tokAlpha(C.paperShadow, 0.55);
+    ctx.fillRect(Math.round(innerX), Math.round(y), Math.round(innerW), 1);
+    statList.forEach((it, i) => {
+      const cx = innerX + cellW * (i + 0.5);
+      if (i > 0) {
+        ctx.fillStyle = tokAlpha(C.paperShadow, 0.42);
+        ctx.fillRect(Math.round(innerX + cellW * i), Math.round(y + 8), 1, statH - 18);
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = C.paperInkSoft;
+      ctx.font = `bold 10px ${FONT.body}`;
+      ctx.fillText(it[0], Math.round(cx), Math.round(y + 18));
+      ctx.fillStyle = C.paperInk;
+      ctx.font = `bold ${portrait ? 17 : 18}px ${FONT.data}`;
+      ctx.fillText(it[1], Math.round(cx), Math.round(y + 40), cellW - 8);
+    });
+    brassTicks(ctx, innerX + 10, y + statH - 2, innerW - 20, Math.max(8, Math.min(14, Math.floor(innerW / 54))), {
+      dir: 'up', len: 2.8, alpha: 0.42,
+    });
+    ctx.restore();
+    y += statH + 8;
 
-    // 统计下方的一行：优先“本局收获”细字（首通/图纸/哪片海亮了），其次短屏下一步，
-    // 再次失败复盘/本局高光。只占一行，不与构筑图标抢位置。
-    const noteY = h * 0.5 + (compact ? 34 : 46);
-    const quiet = !!(this._noticeQuiet && this.notice);
-    const inlineNext = !!(s.nextStep && !showNextTop && !egInline);
-    // 解锁/收获细字进场：0.2s 自下浮入，退出仍按剩余时间淡出
-    const noteIn = MOTION.easeOut(Math.min(1, (this._noticeAge || 0) / MOTION.panel));
-    if (b1 && !showB1Top) {
-      ctx.textAlign = 'center';
-      ctx.fillStyle = T.inkSoft;
-      ctx.font = `bold 11px ${T.font}`;
-      _snapText(ctx, this._clipText(ctx, b1.short || b1.title || '', w - 40), w / 2, noteY);
-    } else if (quiet && !inlineNext && !egInline) {
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.globalAlpha = Math.min(1, this._noticeT / 0.35) * noteIn;
-      ctx.fillStyle = T.sub;
-      ctx.font = `10px ${T.font}`;
-      _snapText(ctx, this._clipText(ctx, this.notice, w - 56), w / 2, noteY + (1 - noteIn) * 6);
-      ctx.restore();
-    } else if (egInline) {
-      const line = egNext
-        ? (w < 480 ? (eg.next.brief || `${eg.next.name}：${eg.next.cost} → ${eg.next.reward}`)
-          : `可选 ${eg.next.full}：${eg.next.cost} → ${eg.next.reward}`)
-        : [`终局 · ${eg.full}${eg.clear ? ' 已渡' : ' 止步'}`, eg.preserved, eg.loot].filter(Boolean).join(' · ');
-      ctx.textAlign = 'center';
-      ctx.fillStyle = egNext ? T.accent : T.inkSoft;
-      ctx.font = `bold ${w < 480 ? 10 : 11}px ${T.font}`;
-      _snapText(ctx, this._clipText(ctx, line, w - 40), w / 2, noteY);
-    } else if (inlineNext) {
-      ctx.textAlign = 'center';
-      ctx.fillStyle = T.inkSoft;
-      ctx.font = `bold 11px ${T.font}`;
-      // 短屏只放“去哪”这一句，细节留给海图与上方细字，避免长句横穿统计网格
-      const nextLine = s.nextStep.title || s.nextStep.short;
-      _snapText(ctx, this._clipText(ctx, nextLine, w - 40), w / 2, noteY);
-    } else if (!s.players && !s.win && s.nearMiss) {
-      const nm = s.nearMiss;
+    // 失败复盘/下一局建议（保留避免提示）
+    if (!s.players && !s.win) {
       const bits = [];
-      if (nm.hpGap != null) bits.push(`差 ${nm.hpGap} 血`);
-      if (nm.evoGap) {
-        bits.push(nm.evoGap.ready ? `${nm.evoGap.name}进化已就绪` : `差约 ${nm.evoGap.seconds} 秒进化`);
+      if (s.nearMiss) {
+        if (s.nearMiss.hpGap != null) bits.push(`差 ${s.nearMiss.hpGap} 血`);
+        if (s.nearMiss.evoGap) {
+          const egp = s.nearMiss.evoGap;
+          bits.push(egp.ready ? `${egp.name}进化已就绪` : `差约 ${egp.seconds} 秒进化`);
+        }
       }
       if (s.nextTip) bits.push(String(s.nextTip).replace(/^下局：/, ''));
       if (bits.length) {
-        ctx.textAlign = 'center';
-        ctx.fillStyle = T.inkSoft;
-        ctx.font = `bold 11px ${T.font}`;
-        _snapText(ctx, this._clipText(ctx, `复盘 · ${bits.join(' · ')}`, w - 40), w / 2, noteY);
+        ctx.fillStyle = C.paperInkSoft;
+        ctx.font = `bold 11px ${FONT.body}`;
+        const ln = this._wrapText(ctx, `复盘 · ${bits.join(' · ')}`, innerW, 2);
+        for (const l of ln) { ctx.fillText(l, Math.round(innerX), Math.round(y + 9)); y += 13; }
+        y += 2;
       }
-    } else if (!s.players && this._highlight) {
-      // 本局高光（单人/非联机）：最佳武器 + 两条战绩，补足结算信息密度
-      const bits = [];
-      if (this._highlight.best) bits.push(`最佳武器 ${this._highlight.best.name} Lv${this._highlight.best.lv}`);
-      for (const t of this._highlight.tags) bits.push(t);
-      ctx.textAlign = 'center';
-      ctx.fillStyle = T.inkSoft;
-      ctx.font = `bold 11px ${T.font}`;
-      _snapText(ctx, this._clipText(ctx, `本局最佳 · ${bits.join(' · ')}`, w - 40), w / 2, noteY);
     }
 
-    // 构筑（晒构筑）；双人分别展示，避免团队结算吞掉个人 Build
+    // 双人：保留每人一行战果（最佳武器/构筑/幸存状态）
     if (s.players) {
-      s.players.forEach((p, i) => {
-        const parts = BUILD_LABEL.filter(([id]) => (p.weapons[id] || 0) > 0)
-          .map(([id, label]) => `${label}${p.weapons[id]}`);
-        if (p.evolved) parts.push(`★${p.evoNames && p.evoNames.length ? p.evoNames.join('/') : '进化'}`);
-        parts.push(p.wreck ? '残骸' : '幸存');
-        const bw = this._bestWeapon(p.weapons);
-        const bestTag = bw ? ` · 最佳 ${bw.name}${bw.lv}` : '';
-        const line = `${i === this._mvp ? 'MVP · ' : ''}P${i + 1} Lv${p.level || 0} · 击杀 ${p.kills || 0}${bestTag} · ${parts.join(' · ')}`;
-        ctx.fillStyle = i === this._mvp || i === 0 ? T.ink : T.sub;
-        ctx.font = `bold 10px ${T.font}`;
-        _snapText(ctx, this._clipText(ctx, line, w - 40), w / 2, h * 0.5 + 34 + i * 17);
+      s.players.forEach((pl, i) => {
+        const parts = BUILD_LABEL.filter(([id]) => (pl.weapons[id] || 0) > 0)
+          .map(([id, label]) => `${label}${pl.weapons[id]}`);
+        if (pl.evolved) parts.push(`★${pl.evoNames && pl.evoNames.length ? pl.evoNames.join('/') : '进化'}`);
+        parts.push(pl.wreck ? '残骸' : '幸存');
+        const bw2 = this._bestWeapon(pl.weapons);
+        const bestTag = bw2 ? ` · 最佳 ${bw2.name}${bw2.lv}` : '';
+        const line = `${i === this._mvp ? 'MVP · ' : ''}P${i + 1} Lv${pl.level || 0} · 击杀 ${pl.kills || 0}${bestTag} · ${parts.join(' · ')}`;
+        ctx.fillStyle = i === this._mvp || i === 0 ? C.paperInk : C.paperInkSoft;
+        ctx.font = `bold 10px ${FONT.body}`;
+        ctx.fillText(this._clipText(ctx, line, innerW), Math.round(innerX), Math.round(y + 10));
+        y += 14;
       });
-    } else {
-      const wv = s.weapons;
-      const owned = BUILD_LABEL.map(([id]) => id).filter((id) => (wv[id] || 0) > 0);
-      if (tiny) {
-        // 极短屏：构筑改为单行文本，避免图标行与广告/按钮区相撞
-        const parts = BUILD_LABEL.filter(([id]) => (wv[id] || 0) > 0)
-          .map(([id, label]) => `${label}${wv[id]}`);
-        if (s.evolved) parts.push(`★${s.evoNames && s.evoNames.length ? s.evoNames.join('/') : '进化'}`);
-        ctx.textAlign = 'center';
-        ctx.fillStyle = T.sub;
-        ctx.font = `bold 10px ${T.font}`;
-        _snapText(ctx, this._clipText(ctx, `构筑 ${parts.join(' ')}`, w - 36), w / 2, h * 0.5 + 52);
-      } else {
-        // 构筑图标行（晒构筑）：图标 + 等级，满级金边，进化后加 ★
-        const cw2 = compact ? 30 : 34, gap2 = compact ? 6 : 7;
-        const total = owned.length * cw2 + Math.max(0, owned.length - 1) * gap2;
-        let cx = w / 2 - total / 2;
-        const cy = h * 0.5 + (compact ? 42 : 62);
-        for (const id of owned) {
-          const lv = wv[id];
-          const gold = lv >= 5;
-          ctx.fillStyle = E1.bg2;
-          this._round(ctx, cx, cy, cw2, 26, 2);
-          ctx.fill();
-          ctx.strokeStyle = gold ? E1.paperA(0.8) : E1.line;
-          ctx.lineWidth = 1;
-          this._round(ctx, cx, cy, cw2, 26, 2);
-          ctx.stroke();
-          const img = this.images && this.images.get(id);
-          if (img) {
-            const sz = compact ? 16 : 18;
-            const sprite = _tintIcon(img, sz, sz, E1.inkSoft);
-            if (sprite) {
-              ctx.save();
-              ctx.globalAlpha = 0.8;
-              ctx.drawImage(sprite, cx + (compact ? 6 : 8), cy + 4, sz, sz);
-              ctx.restore();
-            }
-          } else {
-            // 无素材图时退回构筑缩写，避免新武器在结算构筑栏只剩一个空框
-            const gl = BUILD_LABEL.find(([bid]) => bid === id);
-            ctx.fillStyle = '#c2d0c9';
-            ctx.font = `bold 11px ${T.font}`;
-            ctx.textAlign = 'center';
-            _snapText(ctx, gl ? gl[1] : id.slice(0, 1), cx + cw2 / 2, cy + 17);
-          }
-          ctx.fillStyle = gold ? T.accent : T.sub;
-          ctx.font = `bold 10px ${T.font}`;
-          ctx.textAlign = 'right';
-          _snapText(ctx, `${lv}`, cx + cw2 - 3, cy + 23);
-          cx += cw2 + gap2;
-        }
-        if (s.evolved) {
-          ctx.textAlign = 'center';
-          ctx.fillStyle = T.accentA(0.95);
-          ctx.font = `bold 12px ${T.font}`;
-          _snapText(ctx, `★ ${(s.evoNames && s.evoNames.length ? s.evoNames.join(' / ') : '进化')}`, w / 2, cy + (compact ? 34 : 44));
-        }
-        ctx.textAlign = 'center';
-      }
+      y += 2;
     }
 
-    // 遗物（含 BOSS 斩杀奖励；翻倍后标记 ×2）
-    // 短屏把今日榜名次并进同一行，省掉第二行高度
-    // 短屏按钮按安全区上移时，遗物行同步上移，避免与广告按钮叠字
-    const relicY = compact
-      ? h * 0.5 + (coop ? 72 : (tiny ? 74 : (s.evolved ? 96 : 84))) - this._safeBottom()
-      : h * 0.5 + (coop ? 84 : (s.evolved ? 118 : 108));
+    // ── 本局航迹（P20 版式：进化武器图标+名称 / Boss 击杀 / 异象名 / 奇观触发）──
+    const footerTop = Math.min((this._auxTop != null ? this._auxTop : (this._mainRow ? this._mainRow.y : sheet.y + sheet.h - pad - 48)) - 8, sheet.y + sheet.h - pad - 4);
+    const avail = Math.max(64, footerTop - y);
+    const hlH = Math.min(portrait ? 172 : 168, avail - (s.relics != null ? (portrait ? 26 : 20) : 4));
+    if (hlH > 56) {
+      const hlY = y;
+      inkCut(ctx, { x: innerX, y: hlY, w: innerW, h: hlH }, 6);
+      ctx.fillStyle = tokAlpha(C.paperHi, 0.72);
+      ctx.fill();
+      ctx.strokeStyle = tokAlpha(C.paperShadow, 0.9);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = C.cinnabar;
+      ctx.fillRect(innerX + 1.5, hlY + 7, 2.5, hlH - 14);
+      brassTicks(ctx, innerX + 12, hlY + hlH - 2, innerW - 24, Math.max(6, Math.min(14, Math.floor(innerW / 54))), {
+        dir: 'up', len: 2.4, alpha: 0.38,
+      });
+      let hy = hlY + 8;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = tokAlpha(C.cinnabarDim, 0.9);
+      ctx.font = `bold 10px ${FONT.body}`;
+      ctx.fillText('本 局 航 迹', Math.round(innerX + 12), Math.round(hy + 8));
+      hy += 15;
+      const maxY = hlY + hlH - 8;
+
+      // 1) 进化武器：图标 + 名称
+      const evoList = Array.isArray(s.evoList) ? s.evoList : [];
+      if (evoList.length || (s.evoNames && s.evoNames.length)) {
+        const items = evoList.length ? evoList
+          : (s.evoNames || []).map((nm) => ({ id: '', name: nm }));
+        ctx.fillStyle = C.paperInkSoft;
+        ctx.font = `bold 9px ${FONT.body}`;
+        ctx.fillText('进化武器', Math.round(innerX + 12), Math.round(hy + 8));
+        hy += 12;
+        const iconS = portrait ? 24 : 24;
+        const rowH = iconS + 4;
+        let ix = innerX + 12;
+        const maxX = innerX + innerW - 12;
+        for (const evo of items) {
+          const nm = evo.name || '进化';
+          ctx.font = `bold ${portrait ? 11 : 12}px ${FONT.body}`;
+          const tw = ctx.measureText(nm).width;
+          const itemW = iconS + 6 + Math.min(tw, 74) + 14;
+          if (ix + itemW > maxX && ix > innerX + 12) { ix = innerX + 12; hy += rowH; }
+          if (hy + rowH > maxY) break;
+          this._paperTag(ctx, ix, hy, iconS + 4, iconS + 4, { fill: C.paper, stroke: tokAlpha(C.brassDim, 0.85), accent: C.cinnabar });
+          const drawn = this._drawIcon(ctx, evo.id || '', ix + (iconS + 4) / 2, hy + (iconS + 4) / 2, iconS - 4, C.paperInk);
+          if (!drawn) {
+            ctx.fillStyle = C.cinnabar;
+            ctx.font = `bold ${Math.round(iconS * 0.55)}px ${FONT.display}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(Array.from(nm)[0] || '进', Math.round(ix + (iconS + 4) / 2), Math.round(hy + (iconS + 4) / 2 + 1));
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+          }
+          ctx.fillStyle = C.paperInk;
+          ctx.font = `bold ${portrait ? 11 : 12}px ${FONT.body}`;
+          ctx.fillText(nm, Math.round(ix + iconS + 8), Math.round(hy + (iconS + 4) / 2 + 4), Math.max(40, maxX - ix - iconS - 8));
+          ix += itemW;
+        }
+        hy += rowH + 2;
+      }
+
+      // 2) Boss 击杀 / 异象 / 奇观 触发：纸签横排
+      const badges = [];
+      if (s.bossKilled) badges.push({ label: `斩杀巨兽 · ${s.bossName || '终局海兽'}`, accent: C.cinnabar, glyph: '兽' });
+      if (s.anomaly && s.anomaly.name) badges.push({ label: `异象 · ${s.anomaly.name}`, accent: C.brassDim });
+      if (s.spectacle && s.spectacle.fired) {
+        badges.push({ label: `奇观 · ${s.spectacle.name}${s.spectacle.activated ? ' · 已触发' : ''}`, accent: C.brass });
+      }
+      if (badges.length) {
+        let bx = innerX + 12;
+        const maxX = innerX + innerW - 12;
+        const bh = 20;
+        for (const bd of badges) {
+          ctx.font = `bold 10px ${FONT.body}`;
+          const tw = ctx.measureText(bd.label).width;
+          const bw = Math.min(maxX - innerX - 24, tw + 26 + ((bd.icon || bd.glyph) ? 14 : 0));
+          if (bx + bw > maxX && bx > innerX + 12) { bx = innerX + 12; hy += bh + 4; }
+          if (hy + bh > maxY) break;
+          this._paperTag(ctx, bx, hy, bw, bh, { fill: C.paperHi, stroke: tokAlpha(C.paperShadow, 0.95), accent: bd.accent });
+          let tx = bx + 12;
+          if (bd.glyph) {
+            inkSeal(ctx, bx + 12, hy + bh / 2, 15, bd.glyph, { color: C.cinnabar, ink: C.paper, alpha: 0.95, rotate: -0.04 });
+            tx = bx + 21;
+          } else if (bd.icon) {
+            if (this._drawIcon(ctx, bd.icon, bx + 12, hy + bh / 2, 13, C.paperInk)) tx = bx + 20;
+          }
+          ctx.fillStyle = C.paperInk;
+          ctx.font = `bold 10px ${FONT.body}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(bd.label, Math.round(tx), Math.round(hy + bh / 2 + 1), Math.max(20, bx + bw - tx - 8));
+          bx += bw + 6;
+        }
+        hy += bh + 6;
+      }
+
+      // 3) 构筑图标行（保留晒构筑；空间不足自动截断）
+      const wv = s.weapons || {};
+      const owned = BUILD_LABEL.map(([id]) => id).filter((id) => (wv[id] || 0) > 0);
+      if (owned.length && hy + 34 <= maxY) {
+        ctx.fillStyle = C.paperInkSoft;
+        ctx.font = `bold 9px ${FONT.body}`;
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText('构筑', Math.round(innerX + 12), Math.round(hy + 9));
+        let bx = innerX + 42;
+        const cw2 = compact ? 26 : 28, gap2 = 5;
+        const maxX = innerX + innerW - 12;
+        for (const id of owned) {
+          if (bx + cw2 > maxX) break;
+          const lv = wv[id] | 0;
+          const gold = lv >= 5;
+          this._paperTag(ctx, bx, hy, cw2, 26, {
+            fill: gold ? C.paperHi : C.paper,
+            stroke: gold ? tokAlpha(C.cinnabar, 0.85) : tokAlpha(C.brassDim, 0.8),
+            accent: gold ? C.cinnabar : null,
+          });
+          const drawn = this._drawIcon(ctx, id, bx + cw2 / 2, hy + 12, 16, C.paperInk);
+          if (!drawn) {
+            const gl = BUILD_LABEL.find(([bid]) => bid === id);
+            ctx.fillStyle = C.paperInk;
+            ctx.font = `bold 11px ${FONT.body}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(gl ? gl[1] : id.slice(0, 1), bx + cw2 / 2, hy + 12);
+          }
+          ctx.fillStyle = gold ? C.cinnabar : C.paperInkSoft;
+          ctx.font = `bold 9px ${FONT.data}`;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillText(String(lv), bx + cw2 - 3, hy + 24);
+          bx += cw2 + gap2;
+        }
+        hy += 32;
+      }
+    }
+    y = Math.min(footerTop, y + hlH + 8);
+
+    // ── 遗物 / 今日目标 / 图鉴 / 榜单（保留原信息）──
     const bossTag = s.bossRelics > 0 ? `（含巨兽 +${s.bossRelics}）` : '';
-    // 榜单信息并入遗物行：避免单独一行贴到广告按钮，窄屏也少一行
     const lbTag = s.lb && !coop
       ? (s.lb.rank ? ` · 本机今日第${s.lb.rank}` : (s.lb.best ? ` · 本机今日最佳 ${s.lb.best.score}` : ''))
       : '';
@@ -874,111 +878,117 @@ export class Result {
         ? ` · 图鉴 +${this.codexNew}`
         : ` · 图鉴解锁 +${this.codexNew}${codexNames.length ? `（${codexNames.slice(0, 2).join(' / ')}${codexNames.length > 2 ? ` 等${codexNames.length}项` : ''}）` : ''}`)
       : '';
-    ctx.fillStyle = s.relics > 0 ? E1.accentHi : E1.note;
-    ctx.font = `12px ${T.font}`;
-    // 今日目标：有可领取时占用遗物行（整行可点），否则并进遗物行做轻量进度展示
     const dly = s.daily;
-    const onlinePvp = !!(s.online && s.pvp);
     let dailyTag = '';
     let dailyClaim = '';
     if (dly) {
       if (dly.claimable) dailyClaim = `今日目标 ${dly.done}/${dly.total} 达成 · 点此领取 +${dly.reward} 遗物`;
       else if (dly.done > 0) dailyTag = `今日目标 ${dly.done}/${dly.total}${dly.done >= dly.total ? ' 已领取' : ''}`;
     }
-    // 优先级：遗物 → 今日目标 → 图鉴 → 今日榜。窄屏把图鉴/榜单折到第二行，
-    // 不再用省略号吃掉「图鉴解锁」里的具体物品名。
     let relicMain = `打捞遗物 +${s.relics}${s.doubled ? ' ×2' : ''}${bossTag}（累计 ${s.totalRelics}）`;
     if (dailyTag) relicMain += ` · ${dailyTag}`;
     let relicSub = `${codexTag}${lbTag}`.replace(/^ · /, '');
-    const splitRelic = (compact || tiny || w < 380) && relicSub;
-    let relicText = this._clipText(ctx, splitRelic ? relicMain : (relicMain + (relicSub ? ` · ${relicSub}` : '')), w - 40);
-    if (splitRelic) relicSub = this._clipText(ctx, relicSub, w - 40);
-    if (onlinePvp) {
-      // 联机 PvP 不显示单机遗物/图鉴/今日榜，只给权威比分
-      ctx.fillStyle = T.inkSoft;
-      ctx.font = `bold 12px ${T.font}`;
-      const p = s.pvp;
-      const line = `比分 ${p.selfName || '我方'} ${p.selfScore || 0} : ${p.enemyScore || 0} ${p.enemyName || '对手'}`;
-      _snapText(ctx, this._clipText(ctx, line, w - 40), w / 2, relicY);
-    } else if (this.notice && !this._noticeQuiet) {
-      // 禁用/分享反馈复用遗物行：不挤占短屏的按钮区，提示自动淡出
-      const prevA = ctx.globalAlpha;
-      ctx.globalAlpha = prevA * Math.min(1, this._noticeT / 0.35) * noteIn;
-      ctx.fillStyle = T.hi;
-      ctx.font = `bold 12px ${T.font}`;
-      _snapText(ctx, this._clipText(ctx, this.notice, w - 56), w / 2, relicY + (1 - noteIn) * 6);
-      ctx.globalAlpha = prevA;
-    } else if (dailyClaim) {
-      ctx.fillStyle = T.hi;
-      ctx.font = `bold 12px ${T.font}`;
-      const shown = this._clipText(ctx, dailyClaim, w - 40);
-      _snapText(ctx, shown, w / 2, relicY);
-      const tw = Math.min(ctx.measureText(shown).width, w - 40);
-      this._dailyHit = { x: w / 2 - tw / 2 - 10, y: relicY - 30, w: tw + 20, h: 44 };
-    } else {
-      _snapText(ctx, relicText, w / 2, relicY);
-      if (splitRelic) {
-        ctx.font = `10px ${T.font}`;
-        ctx.fillStyle = T.dim;
-        _snapText(ctx, relicSub, w / 2, relicY + 15);
+    const noticeHere = !!(this.notice && !this._noticeQuiet && !s.online);
+    if (y + 16 <= sheet.y + sheet.h - pad - 44) {
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = `12px ${FONT.body}`;
+      if (noticeHere) {
+        ctx.fillStyle = C.cinnabar;
+        ctx.fillText(this._clipText(ctx, this.notice, innerW), Math.round(innerX), Math.round(y + 13));
+      } else if (dailyClaim) {
+        ctx.fillStyle = C.cinnabar;
+        const shown = this._clipText(ctx, dailyClaim, innerW);
+        ctx.fillText(shown, Math.round(innerX), Math.round(y + 13));
+        const tw = Math.min(ctx.measureText(shown).width, innerW);
+        this._dailyHit = { x: innerX - 6, y: y - 8, w: tw + 12, h: 44 };
+      } else if (s.online && s.pvp) {
+        const p = s.pvp;
+        ctx.fillStyle = C.paperInk;
+        ctx.font = `bold 12px ${FONT.body}`;
+        ctx.fillText(this._clipText(ctx, `比分 ${p.selfName || '我方'} ${p.selfScore || 0} : ${p.enemyScore || 0} ${p.enemyName || '对手'}`, innerW), Math.round(innerX), Math.round(y + 13));
+      } else {
+        ctx.fillStyle = s.relics > 0 ? C.cinnabarDim : C.paperInkSoft;
+        const line = this._clipText(ctx, relicMain + (relicSub ? ` · ${relicSub}` : ''), innerW);
+        ctx.fillText(line, Math.round(innerX), Math.round(y + 13));
       }
     }
 
-    // 按钮（广告行：复活/翻倍；主行：再来/回海图；分享/录屏：文字）
+    // ── 辅助行（终局下潜 / 广告 / 分享）与唯一主/次按钮 ──
     for (const b of this.buttons) {
-      const disabled = !!b.disabled;
-      // 分享/录屏降为文字按钮：不画底板，不与主行动抢视觉
+      if (b.id === 'again' || b.id === 'menu') continue;
       if (b.text) {
-        ctx.fillStyle = disabled ? T.faint : T.sub;
-        ctx.font = `12px ${T.font}`;
-        _snapText(ctx, b.label, b.x + b.w / 2, b.y + b.h / 2 + 1);
+        ctx.fillStyle = C.paperInkSoft;
+        ctx.font = `11px ${FONT.body}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(b.label, Math.round(b.x + b.w / 2), Math.round(b.y + b.h / 2 + 1));
         continue;
       }
-      const style = disabled ? 'disabled' : b.ad ? 'ad' : b.primary ? 'primary' : b.secondary ? 'secondary' : 'ghost';
-      drawButton(ctx, b, b.label, {
-        style,
-        size: b.mini ? 12 : (compact ? 14 : 15),
-        font: T.font,
-        disabled,
+      const accent = b.id === 'endgame' ? C.cinnabar : (b.id === 'revive' ? C.brass : C.brassDim);
+      this._chipText(ctx, b.label, b.x, b.y, b.w, b.h, {
+        fill: b.id === 'endgame' ? C.paperHi : C.paper,
+        stroke: tokAlpha(b.id === 'endgame' ? C.cinnabar : C.brassDim, 0.85),
+        accent,
+        color: b.id === 'endgame' ? C.cinnabar : C.paperInk,
+        size: b.aux ? 11 : 12,
+        ticks: b.id === 'endgame',
+      });
+    }
+    for (const b of this.buttons) {
+      if (b.id !== 'again' && b.id !== 'menu') continue;
+      const disabled = !!b.disabled;
+      if (b.primary) {
+        PrimaryButton(ctx, b, {
+          label: b.label,
+          state: disabled ? 'disabled' : 'default',
+          labelSize: compact ? 14 : (portrait ? 16 : 15),
+          arrow: false,
+        });
+      } else {
+        SecondaryButton(ctx, b, {
+          label: b.label,
+          tone: 'paper',
+          state: disabled ? 'disabled' : 'default',
+          size: compact ? 13 : (portrait ? 15 : 14),
+          borderAlpha: 0.82,
+        });
+      }
+    }
+    if (this._mainRow) {
+      brassTicks(ctx, this._mainRow.x + 10, this._mainRow.y + this._mainRow.h + 5, this._mainRow.w - 20, 12, {
+        dir: 'down', len: 3, alpha: 0.45,
       });
     }
 
-    // 失败复盘：按死因给一句具体建议（河豚/灯鮟鱇/母巢召唤物各有独立文案）
-    if (!s.win && !s.players && s.tip) this._renderCauseCard(ctx, s, w);
-
-    // 种子行只在没有底部分享/录屏按钮时显示，避免与其重叠
-    const hasMini = this.buttons.some((b) => b.mini);
-    if (!compact && !hasMini) {
-      ctx.fillStyle = E1.dim;
-      ctx.font = `11px ${T.font}`;
-      _snapText(ctx, `种子 ${s.seed} · 遗物回港后可在船坞钉进龙骨`, w / 2, h - 14);
-    }
-    // 品牌角标：底部分享按钮占位时种子行会隐藏，名字单独留在左下角
-    ctx.textAlign = 'left';
-    ctx.fillStyle = E1.dim;
-    ctx.font = `10px ${T.font}`;
-    _snapText(ctx, '怒潮孤帆', 14, h - 12);
     ctx.restore();
+
+    // 统一结算转场：墨色遮罩按统一曲线退去
+    const veil = transitionAlpha(k);
+    if (veil > 0.002) {
+      ctx.save();
+      ctx.fillStyle = tokAlpha(C.inkWash, Math.min(0.96, veil));
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
   }
 
-  // 死因卡片：把已有的 causeKey / cause / tip 做成「图标 + 死因 + 建议」一屏可读的卡片
-  // 需求来源：设计文档 §8 死因分类 + 发售路线图 §6 P3「新手引导」；不新增文案，只重排既有信息
+  // 死因卡片：纸签 + 死因图腾 + 死因 + 避免提示（保留既有文案与图标）
   _causeMeta(key) {
-    // 死因不再一因一色：统一压成低饱和玫瑰木，只保留 BOSS 一档危险色（美术宪法 §1）
     switch (key) {
-      case 'shark': return { glyph: '鲨', color: E1.note, img: 'cause_shark' };
-      case 'puffer': return { glyph: '豚', color: E1.note, img: 'cause_puffer' };
-      case 'angler': return { glyph: '鮟', color: E1.note, img: 'cause_angler' };
-      case 'summon': return { glyph: '巢', color: E1.note, img: 'cause_summon' };
-      case 'fish': return { glyph: '群', color: E1.note, img: 'cause_fish' };
-      case 'cannon': return { glyph: '炮', color: E1.note, img: 'cause_cannon' };
-      case 'storm': return { glyph: '风', color: E1.note, img: 'cause_storm' };
-      case 'surge': return { glyph: '涌', color: E1.note, img: 'cause_surge' };
-      case 'corrosion': return { glyph: '蚀', color: E1.note, img: 'cause_corrosion' };
-      case 'tentacle': return { glyph: '须', color: E1.note, img: 'cause_tentacle' };
-      case 'elite': return { glyph: '精', color: E1.note, img: 'cause_fish' };
-      case 'boss': return { glyph: '兽', color: E1.danger, img: 'cause_boss' };
-      default: return { glyph: '沉', color: E1.note };
+      case 'shark': return { glyph: '鲨', color: C.paperInkSoft, img: 'cause_shark' };
+      case 'puffer': return { glyph: '豚', color: C.paperInkSoft, img: 'cause_puffer' };
+      case 'angler': return { glyph: '鮟', color: C.paperInkSoft, img: 'cause_angler' };
+      case 'summon': return { glyph: '巢', color: C.paperInkSoft, img: 'cause_summon' };
+      case 'fish': return { glyph: '群', color: C.paperInkSoft, img: 'cause_fish' };
+      case 'cannon': return { glyph: '炮', color: C.paperInkSoft, img: 'cause_cannon' };
+      case 'storm': return { glyph: '风', color: C.paperInkSoft, img: 'cause_storm' };
+      case 'surge': return { glyph: '涌', color: C.paperInkSoft, img: 'cause_surge' };
+      case 'corrosion': return { glyph: '蚀', color: C.paperInkSoft, img: 'cause_corrosion' };
+      case 'tentacle': return { glyph: '须', color: C.paperInkSoft, img: 'cause_tentacle' };
+      case 'elite': return { glyph: '精', color: C.paperInkSoft, img: 'cause_fish' };
+      case 'boss': return { glyph: '兽', color: C.cinnabar, img: 'cause_boss' };
+      default: return { glyph: '沉', color: C.paperInkSoft };
     }
   }
 
@@ -989,57 +999,56 @@ export class Result {
     return t + '…';
   }
 
-  _renderCauseCard(ctx, s, w) {
-    const T = theme();
+  _renderCauseCard(ctx, s, x, y, w, opts = {}) {
     const meta = this._causeMeta(s.causeKey);
-    const compact = this.h < 430;
-    const cw = Math.min(w - 36, 520);
-    const ch = compact ? 54 : 58;
-    const x = w / 2 - cw / 2;
-    const y = compact ? 6 : 44; // 避开手机顶部安全区/刘海，同时不与标题区重叠
+    const compact = !!opts.compact;
+    const portrait = !!opts.portrait;
+    const is = compact ? 24 : 28;
     ctx.save();
-    // 底板 + 死因色描边
-    drawCard(ctx, x, y, cw, ch, { active: s.causeKey === 'boss' });
-    ctx.fillStyle = meta.color;
-    ctx.fillRect(x + 1, y + 10, 3, ch - 20);
-    // 死因图腾：单色剪影
-    const ix = x + 14, iy = y + 12, is = 28;
-    ctx.fillStyle = E1.bg2;
-    this._round(ctx, ix, iy, is, is, 2);
+    ctx.font = `11px ${FONT.body}`;
+    const tipLines = this._wrapText(ctx, s.tip || '', w - is - 34, 2);
+    const ch = Math.max(compact ? 44 : 54, (compact ? 28 : 34) + tipLines.length * 14);
+    this._paperTag(ctx, x, y, w, ch, {
+      fill: C.paperHi,
+      stroke: s.causeKey === 'boss' ? tokAlpha(C.cinnabar, 0.9) : tokAlpha(C.paperShadow, 0.95),
+      accent: s.causeKey === 'boss' ? C.cinnabar : C.brassDim,
+    });
+    const ix = x + 12, iy = y + (ch - is) / 2;
+    inkCut(ctx, { x: ix, y: iy, w: is, h: is }, 4);
+    ctx.fillStyle = C.paper;
     ctx.fill();
-    ctx.strokeStyle = E1.line;
+    ctx.strokeStyle = tokAlpha(C.brassDim, 0.8);
     ctx.lineWidth = 1;
-    this._round(ctx, ix, iy, is, is, 2);
     ctx.stroke();
-    const causeImg = meta.img && this.images && this.images.get(meta.img);
-    if (causeImg) {
-      const sprite = _tintIcon(causeImg, is, is, E1.inkSoft);
-      ctx.save();
-      this._round(ctx, ix, iy, is, is, 8);
-      ctx.clip();
-      if (sprite) {
-        ctx.globalAlpha = 0.78;
-        ctx.drawImage(sprite, ix, iy, is, is);
+    const img = meta.img && this.images && this.images.get ? this.images.get(meta.img) : null;
+    if (img) {
+      const sp = _tintIcon(img, is - 4, is - 4, C.paperInk);
+      if (sp) ctx.drawImage(sp, ix + 2, iy + 2, is - 4, is - 4);
+      else {
+        ctx.fillStyle = meta.color;
+        ctx.font = `bold 15px ${FONT.display}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(meta.glyph, ix + is / 2, iy + is / 2 + 1);
       }
-      ctx.restore();
     } else {
-      ctx.textAlign = 'center';
       ctx.fillStyle = meta.color;
-      ctx.font = `bold 17px ${T.font}`;
-      _snapText(ctx, meta.glyph, ix + is / 2, iy + is / 2 + 1);
+      ctx.font = `bold 15px ${FONT.display}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(meta.glyph, ix + is / 2, iy + is / 2 + 1);
     }
-    // 文案：沉船原因 / 具体死因 / 建议
     ctx.textAlign = 'left';
-    ctx.fillStyle = E1.note;
-    ctx.font = `10px ${T.font}`;
-    _snapText(ctx, '沉 船 原 因', x + 60, y + 16);
-    ctx.fillStyle = E1.paper;
-    ctx.font = `bold 14px ${T.font}`;
-    _snapText(ctx, s.cause || '船体耗尽', x + 60, y + 33);
-    ctx.fillStyle = E1.inkSoft;
-    ctx.font = `11px ${T.font}`;
-    _snapText(ctx, this._clipText(ctx, s.tip, cw - 76), x + 60, y + 49);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = C.paperInkSoft;
+    ctx.font = `bold 9px ${FONT.body}`;
+    ctx.fillText('沉 船 原 因', Math.round(ix + is + 10), Math.round(y + (compact ? 13 : 16)));
+    ctx.fillStyle = s.causeKey === 'boss' ? C.cinnabar : C.paperInk;
+    ctx.font = `bold ${portrait ? 13 : 14}px ${FONT.display}`;
+    ctx.fillText(this._clipText(ctx, s.cause || '船体耗尽', w - is - 34), Math.round(ix + is + 10), Math.round(y + (compact ? 28 : 32)));
+    ctx.fillStyle = C.paperInkSoft;
+    ctx.font = `11px ${FONT.body}`;
+    tipLines.forEach((ln, i) => ctx.fillText(ln, Math.round(ix + is + 10), Math.round(y + (compact ? 42 : 47) + i * 14)));
     ctx.restore();
+    return y + ch + 8;
   }
 
   _round(ctx, x, y, w, h, r) {

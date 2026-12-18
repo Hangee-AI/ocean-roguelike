@@ -17,6 +17,16 @@
 // 前后台：suspend()/resume() 由 Game 的 onHide/onShow 调用，后台不排新声部也不白耗电。
 const PENTA = [0, 3, 5, 7, 10, 12, 15, 17];     // 小调五声（钟声/拾取）
 
+// P20-09 UI 五类短音效统一入口（按钮/切换/确认/取消/错误）
+export const UI_SFX = Object.freeze({
+  button: 'ui_btn',
+  toggle: 'ui_toggle',
+  confirm: 'ui_confirm',
+  cancel: 'ui_cancel',
+  error: 'ui_error',
+});
+export const UI_SFX_SPEC = Object.freeze({ wave: 'triangle', gain: 0.036 });
+
 // P18-C1：15 把武器 + 撞击的命中音色（与 js/feedback.js 的 HIT_PROFILES 一一对应；
 // 键名与 P18-C2 的 HIT_VOICES 保持一致，合入时可直接对齐）。
 const HIT_VOICES = {
@@ -69,6 +79,8 @@ export class Sound {
     this.theme = null;       // 'menu' | 'game' | 'boss' | 'result'
     this.musicOn = true;
     this.sfxOn = true;
+    this.musicVol = 1;
+    this.sfxVol = 1;
     this.sceneK = 1;         // 场景整体压低（升级暂停时用）
 
     this._noiseBuf = null;
@@ -253,12 +265,25 @@ export class Sound {
 
   setMusicOn(on) {
     this.musicOn = !!on;
-    this._ramp(this.musicGain, on ? 1 : 0, 0.08);
+    this._ramp(this.musicGain, on ? this.musicVol : 0, 0.08);
   }
 
   setSfxOn(on) {
     this.sfxOn = !!on;
-    this._ramp(this.sfxGain, on ? 1 : 0, 0.06);
+    this._ramp(this.sfxGain, on ? this.sfxVol : 0, 0.06);
+  }
+
+  // P20-09 音量档：0..1，由设置页四档映射；UI 五类短音效同走 sfxGain
+  setMusicVolume(v) {
+    const k = Math.max(0, Math.min(1, Number(v) || 0));
+    this.musicVol = k;
+    this._ramp(this.musicGain, this.musicOn ? k : 0, 0.08);
+  }
+
+  setSfxVolume(v) {
+    const k = Math.max(0, Math.min(1, Number(v) || 0));
+    this.sfxVol = k;
+    this._ramp(this.sfxGain, this.sfxOn ? k : 0, 0.06);
   }
 
   _ramp(node, target, time) {
@@ -691,10 +716,26 @@ export class Sound {
     }
   }
 
+  // P20-09 统一 UI 音色：同一波形/同一峰值增益/同一短包络
+  _uiTone(freq, dur, sfx) {
+    this._tone(freq, UI_SFX_SPEC.wave, dur, UI_SFX_SPEC.gain, { ...sfx, attack: 0.004 });
+  }
+
+  // 探针/报告读取：五类 UI 音效与当前音量档
+  uiSfxInfo() {
+    return {
+      classes: { ...UI_SFX },
+      spec: { ...UI_SFX_SPEC },
+      sfxOn: this.sfxOn,
+      sfxVol: this.sfxVol,
+      musicVol: this.musicVol,
+    };
+  }
+
   // ── 音效 ──────────────────────────────────────────────────────────────
   // opts: { src, damage, evo } 只影响音色/力度，不改变玩法
   play(name, opts = {}) {
-    if (!this.ok || this._bgPaused || !this.sfxOn) return;
+    if (!this.ok || this._bgPaused || !this.sfxOn || this.sfxVol <= 0.001) return;
     if (/^boss(Rise|Phase|Kill)_/.test(name)) { this._bossShowSound(name); return; }
     const sfx = { track: 'sfx' };
     switch (name) {
@@ -952,13 +993,41 @@ export class Sound {
         break;
       }
       case 'cardDeny': {
-        // 已选/不可用：短促下行否定音
+        // 已选/不可用：与「错误」类 UI 音效同一音色/同一音量（P20-09）
         if (!this._can('cardDeny', 0.08)) return;
-        this._tone(210, 'square', 0.06, 0.016, { ...sfx, slide: 0.78 });
+        this._uiTone(240, 0.075, sfx);
+        this._uiTone(190, 0.085, { ...sfx, delay: 0.06 });
         break;
       }
-      case 'ui': {
-        this._tone(520, 'square', 0.05, 0.03, sfx);
+      // P20-09 五类 UI 短音效：统一三角波 + 同一峰值增益（0.036），只以音高/两音走向区分；
+      // 全部走 sfxGain，跟随设置里的音效音量档；无 WebAudio 上下文时 play 入口已静默降级。
+      case 'ui':
+      case 'ui_btn': {
+        if (!this._can('ui_btn', 0.03)) return;
+        this._uiTone(520, 0.055, sfx);
+        break;
+      }
+      case 'ui_toggle': {
+        if (!this._can('ui_toggle', 0.03)) return;
+        this._uiTone(660, 0.05, sfx);
+        break;
+      }
+      case 'ui_confirm': {
+        if (!this._can('ui_confirm', 0.05)) return;
+        this._uiTone(620, 0.06, sfx);
+        this._uiTone(830, 0.07, { ...sfx, delay: 0.055 });
+        break;
+      }
+      case 'ui_cancel': {
+        if (!this._can('ui_cancel', 0.05)) return;
+        this._uiTone(480, 0.06, sfx);
+        this._uiTone(360, 0.07, { ...sfx, delay: 0.05 });
+        break;
+      }
+      case 'ui_error': {
+        if (!this._can('ui_error', 0.08)) return;
+        this._uiTone(240, 0.075, sfx);
+        this._uiTone(190, 0.085, { ...sfx, delay: 0.06 });
         break;
       }
       default:

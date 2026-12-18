@@ -1,0 +1,823 @@
+{
+  "views": [
+    {
+      "view": "1280x720",
+      "layout": {
+        "sw": 1280,
+        "sh": 720,
+        "rects": {
+          "left": {
+            "x": 10,
+            "y": 6,
+            "w": 314,
+            "h": 286
+          },
+          "info": {
+            "x": 1110,
+            "y": 12,
+            "w": 156,
+            "h": 54
+          },
+          "minimap": {
+            "x": 1134,
+            "y": 74,
+            "w": 132,
+            "h": 99
+          },
+          "boss": {
+            "x": 490,
+            "y": 648,
+            "w": 300,
+            "h": 48
+          }
+        },
+        "overlaps": [],
+        "boundsFail": [],
+        "touchOk": true,
+        "zones": [
+          {
+            "name": "dash",
+            "x": 1154,
+            "y": 670,
+            "r": 24
+          },
+          {
+            "name": "skill",
+            "x": 1228,
+            "y": 668,
+            "r": 28
+          }
+        ],
+        "safe": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "ev": {
+          "x": 430,
+          "y": 77.4,
+          "w": 420,
+          "h": 90,
+          "cx": 640,
+          "cy": 122.4
+        },
+        "evBounds": true,
+        "evOverlap": [],
+        "ban": {
+          "x": 550,
+          "y": 12,
+          "w": 180,
+          "h": 24
+        },
+        "bossCovered": false,
+        "warnCount": 2,
+        "transOk": true,
+        "layoutStable": true,
+        "transform": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "e": 0,
+          "f": 0,
+          "w": 1280,
+          "h": 720
+        },
+        "dpr": 1,
+        "paperTags": 32,
+        "plates": 7
+      },
+      "checks": [
+        {
+          "name": "HUD 无越界",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "HUD 模块互不遮挡",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "动作键触控 ≥44px",
+          "pass": true,
+          "detail": "[{'name': 'dash', 'x': 1154, 'y': 670, 'r': 24}, {'name': 'skill', 'x': 1228, 'y': 668, 'r': 28}]"
+        },
+        {
+          "name": "进化标题在安全区内且不压 HUD/Boss 条",
+          "pass": true,
+          "detail": "{'ev': {'x': 430, 'y': 77.4, 'w': 420, 'h': 90, 'cx': 640, 'cy': 122.4}, 'over': []}"
+        },
+        {
+          "name": "Boss 预警存在且 Boss 本体不被 HUD 覆盖",
+          "pass": true,
+          "detail": "{'warn': 2, 'covered': False}"
+        },
+        {
+          "name": "镜头缩放/震屏时 HUD 变换与布局不变",
+          "pass": true,
+          "detail": "{'transOk': True, 'layoutStable': True, 'tr': {'a': 1, 'b': 0, 'c': 0, 'd': 1, 'e': 0, 'f': 0, 'w': 1280, 'h': 720}}"
+        },
+        {
+          "name": "新 HUD 纸签/铜牌组件在用",
+          "pass": true,
+          "detail": "{'paperTags': 32, 'plates': 7}"
+        },
+        {
+          "name": "低画质档生效且无全屏后处理/滤镜",
+          "pass": true,
+          "detail": "{'tier': 'low', 'postfx': 0, 'fx': 0, 'colorblind': True, 'danger': '#E26A56', 'safe': '#6FBDB1', 'dangerPixels': 15166, 'pickupPixels': 648, 'xpPixels': 84, 'shipPixels': 1776, 'filters': {'canvasFilter': 'none'}}"
+        },
+        {
+          "name": "低画质+色弱：危险预警仍可见",
+          "pass": true,
+          "detail": "15166"
+        },
+        {
+          "name": "低画质+色弱：可拾取物仍可见",
+          "pass": true,
+          "detail": "{'pickup': 648, 'xp': 84}"
+        },
+        {
+          "name": "低画质+色弱：玩家船体可读",
+          "pass": true,
+          "detail": "1776"
+        },
+        {
+          "name": "色弱 palette 危险/安全可分",
+          "pass": true,
+          "detail": "{'danger': '#E26A56', 'safe': '#6FBDB1'}"
+        },
+        {
+          "name": "无 console/page 错误",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "lowCb": {
+        "tier": "low",
+        "postfx": 0,
+        "fx": 0,
+        "colorblind": true,
+        "danger": "#E26A56",
+        "safe": "#6FBDB1",
+        "dangerPixels": 15166,
+        "pickupPixels": 648,
+        "xpPixels": 84,
+        "shipPixels": 1776,
+        "filters": {
+          "canvasFilter": "none"
+        }
+      }
+    },
+    {
+      "view": "960x540",
+      "layout": {
+        "sw": 960,
+        "sh": 540,
+        "rects": {
+          "left": {
+            "x": 10,
+            "y": 6,
+            "w": 302,
+            "h": 286
+          },
+          "info": {
+            "x": 790,
+            "y": 12,
+            "w": 156,
+            "h": 54
+          },
+          "minimap": {
+            "x": 814,
+            "y": 74,
+            "w": 132,
+            "h": 99
+          },
+          "boss": {
+            "x": 330,
+            "y": 468,
+            "w": 300,
+            "h": 48
+          }
+        },
+        "overlaps": [],
+        "boundsFail": [],
+        "touchOk": true,
+        "zones": [
+          {
+            "name": "dash",
+            "x": 834,
+            "y": 490,
+            "r": 24
+          },
+          {
+            "name": "skill",
+            "x": 908,
+            "y": 488,
+            "r": 28
+          }
+        ],
+        "safe": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "ev": {
+          "x": 270,
+          "y": 72,
+          "w": 420,
+          "h": 90,
+          "cx": 480,
+          "cy": 117
+        },
+        "evBounds": true,
+        "evOverlap": [],
+        "ban": {
+          "x": 390,
+          "y": 12,
+          "w": 180,
+          "h": 24
+        },
+        "bossCovered": false,
+        "warnCount": 2,
+        "transOk": true,
+        "layoutStable": true,
+        "transform": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "e": 0,
+          "f": 0,
+          "w": 960,
+          "h": 540
+        },
+        "dpr": 1,
+        "paperTags": 32,
+        "plates": 7
+      },
+      "checks": [
+        {
+          "name": "HUD 无越界",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "HUD 模块互不遮挡",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "动作键触控 ≥44px",
+          "pass": true,
+          "detail": "[{'name': 'dash', 'x': 834, 'y': 490, 'r': 24}, {'name': 'skill', 'x': 908, 'y': 488, 'r': 28}]"
+        },
+        {
+          "name": "进化标题在安全区内且不压 HUD/Boss 条",
+          "pass": true,
+          "detail": "{'ev': {'x': 270, 'y': 72, 'w': 420, 'h': 90, 'cx': 480, 'cy': 117}, 'over': []}"
+        },
+        {
+          "name": "Boss 预警存在且 Boss 本体不被 HUD 覆盖",
+          "pass": true,
+          "detail": "{'warn': 2, 'covered': False}"
+        },
+        {
+          "name": "镜头缩放/震屏时 HUD 变换与布局不变",
+          "pass": true,
+          "detail": "{'transOk': True, 'layoutStable': True, 'tr': {'a': 1, 'b': 0, 'c': 0, 'd': 1, 'e': 0, 'f': 0, 'w': 960, 'h': 540}}"
+        },
+        {
+          "name": "新 HUD 纸签/铜牌组件在用",
+          "pass": true,
+          "detail": "{'paperTags': 32, 'plates': 7}"
+        },
+        {
+          "name": "低画质档生效且无全屏后处理/滤镜",
+          "pass": true,
+          "detail": "{'tier': 'low', 'postfx': 0, 'fx': 0, 'colorblind': True, 'danger': '#E26A56', 'safe': '#6FBDB1', 'dangerPixels': 15155, 'pickupPixels': 614, 'xpPixels': 89, 'shipPixels': 1803, 'filters': {'canvasFilter': 'none'}}"
+        },
+        {
+          "name": "低画质+色弱：危险预警仍可见",
+          "pass": true,
+          "detail": "15155"
+        },
+        {
+          "name": "低画质+色弱：可拾取物仍可见",
+          "pass": true,
+          "detail": "{'pickup': 614, 'xp': 89}"
+        },
+        {
+          "name": "低画质+色弱：玩家船体可读",
+          "pass": true,
+          "detail": "1803"
+        },
+        {
+          "name": "色弱 palette 危险/安全可分",
+          "pass": true,
+          "detail": "{'danger': '#E26A56', 'safe': '#6FBDB1'}"
+        },
+        {
+          "name": "无 console/page 错误",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "lowCb": {
+        "tier": "low",
+        "postfx": 0,
+        "fx": 0,
+        "colorblind": true,
+        "danger": "#E26A56",
+        "safe": "#6FBDB1",
+        "dangerPixels": 15155,
+        "pickupPixels": 614,
+        "xpPixels": 89,
+        "shipPixels": 1803,
+        "filters": {
+          "canvasFilter": "none"
+        }
+      }
+    },
+    {
+      "view": "390x844",
+      "layout": {
+        "sw": 390,
+        "sh": 844,
+        "rects": {
+          "left": {
+            "x": 6,
+            "y": 6,
+            "w": 228,
+            "h": 266
+          },
+          "info": {
+            "x": 244,
+            "y": 12,
+            "w": 132,
+            "h": 52
+          },
+          "minimap": {
+            "x": 288,
+            "y": 72,
+            "w": 88,
+            "h": 66
+          },
+          "boss": {
+            "x": 12,
+            "y": 682,
+            "w": 366,
+            "h": 46
+          }
+        },
+        "overlaps": [],
+        "boundsFail": [],
+        "touchOk": true,
+        "zones": [
+          {
+            "name": "dash",
+            "x": 238,
+            "y": 792,
+            "r": 24
+          },
+          {
+            "name": "skill",
+            "x": 326,
+            "y": 774,
+            "r": 28
+          }
+        ],
+        "safe": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "ev": {
+          "x": 54.599999999999994,
+          "y": 282,
+          "w": 280.8,
+          "h": 70,
+          "cx": 195,
+          "cy": 317
+        },
+        "evBounds": true,
+        "evOverlap": [],
+        "ban": {
+          "x": 105,
+          "y": 282,
+          "w": 180,
+          "h": 24
+        },
+        "bossCovered": false,
+        "warnCount": 2,
+        "transOk": true,
+        "layoutStable": true,
+        "transform": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "e": 0,
+          "f": 0,
+          "w": 390,
+          "h": 844
+        },
+        "dpr": 1,
+        "paperTags": 32,
+        "plates": 7
+      },
+      "checks": [
+        {
+          "name": "HUD 无越界",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "HUD 模块互不遮挡",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "动作键触控 ≥44px",
+          "pass": true,
+          "detail": "[{'name': 'dash', 'x': 238, 'y': 792, 'r': 24}, {'name': 'skill', 'x': 326, 'y': 774, 'r': 28}]"
+        },
+        {
+          "name": "进化标题在安全区内且不压 HUD/Boss 条",
+          "pass": true,
+          "detail": "{'ev': {'x': 54.599999999999994, 'y': 282, 'w': 280.8, 'h': 70, 'cx': 195, 'cy': 317}, 'over': []}"
+        },
+        {
+          "name": "Boss 预警存在且 Boss 本体不被 HUD 覆盖",
+          "pass": true,
+          "detail": "{'warn': 2, 'covered': False}"
+        },
+        {
+          "name": "镜头缩放/震屏时 HUD 变换与布局不变",
+          "pass": true,
+          "detail": "{'transOk': True, 'layoutStable': True, 'tr': {'a': 1, 'b': 0, 'c': 0, 'd': 1, 'e': 0, 'f': 0, 'w': 390, 'h': 844}}"
+        },
+        {
+          "name": "新 HUD 纸签/铜牌组件在用",
+          "pass": true,
+          "detail": "{'paperTags': 32, 'plates': 7}"
+        },
+        {
+          "name": "低画质档生效且无全屏后处理/滤镜",
+          "pass": true,
+          "detail": "{'tier': 'low', 'postfx': 0, 'fx': 0, 'colorblind': True, 'danger': '#E26A56', 'safe': '#6FBDB1', 'dangerPixels': 14649, 'pickupPixels': 564, 'xpPixels': 78, 'shipPixels': 1760, 'filters': {'canvasFilter': 'none'}}"
+        },
+        {
+          "name": "低画质+色弱：危险预警仍可见",
+          "pass": true,
+          "detail": "14649"
+        },
+        {
+          "name": "低画质+色弱：可拾取物仍可见",
+          "pass": true,
+          "detail": "{'pickup': 564, 'xp': 78}"
+        },
+        {
+          "name": "低画质+色弱：玩家船体可读",
+          "pass": true,
+          "detail": "1760"
+        },
+        {
+          "name": "色弱 palette 危险/安全可分",
+          "pass": true,
+          "detail": "{'danger': '#E26A56', 'safe': '#6FBDB1'}"
+        },
+        {
+          "name": "无 console/page 错误",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "lowCb": {
+        "tier": "low",
+        "postfx": 0,
+        "fx": 0,
+        "colorblind": true,
+        "danger": "#E26A56",
+        "safe": "#6FBDB1",
+        "dangerPixels": 14649,
+        "pickupPixels": 564,
+        "xpPixels": 78,
+        "shipPixels": 1760,
+        "filters": {
+          "canvasFilter": "none"
+        }
+      }
+    }
+  ],
+  "failures": [],
+  "static": {
+    "sansSerifLeft": {
+      "js/hud.js": 0,
+      "js/game.js": 0,
+      "js/actions.js": 0,
+      "js/cannon.js": 0,
+      "js/fish.js": 0,
+      "js/boss.js": 0,
+      "js/biomeBoss.js": 0,
+      "js/runEvents.js": 0,
+      "js/input.js": 0,
+      "js/levelup.js": 0,
+      "js/design/worldkit.js": 0
+    },
+    "worldkitImports": {
+      "js/game.js": true,
+      "js/cannon.js": true,
+      "js/fish.js": true,
+      "js/biomeBoss.js": true,
+      "js/runEvents.js": true
+    },
+    "bossUsesP19DangerPath": true,
+    "hasBlackPanelVars": {
+      "js/hud.js": 0,
+      "js/game.js": 0,
+      "js/actions.js": 0,
+      "js/cannon.js": 0,
+      "js/fish.js": 0,
+      "js/boss.js": 0,
+      "js/biomeBoss.js": 0,
+      "js/runEvents.js": 0,
+      "js/input.js": 0,
+      "js/levelup.js": 0,
+      "js/design/worldkit.js": 0
+    },
+    "hasPauseTag": true,
+    "hasShipBadge": true,
+    "hasPaperTag": true,
+    "hasStickHint": true
+  },
+  "random10": {
+    "seed": 20261218,
+    "frames": [
+      {
+        "t": 175.1,
+        "map": "vortex",
+        "shipPixels": 2453,
+        "shipLum": 70.7,
+        "shipStd": 36.7,
+        "enemyVis": 35,
+        "enemyNear": 7,
+        "pick": {
+          "kind": "xp",
+          "d": 39
+        },
+        "pickPixels": 203,
+        "redPixels": 66600,
+        "bulletPixels": 505,
+        "fish": 51,
+        "orbs": 5,
+        "err": "",
+        "idx": 1,
+        "seed": "scan11",
+        "target": 176,
+        "file": "screenshots/random10/rand_01_scan11_176s.png",
+        "errs": []
+      },
+      {
+        "t": 161.2,
+        "map": "vortex",
+        "shipPixels": 4187,
+        "shipLum": 76.6,
+        "shipStd": 36.4,
+        "enemyVis": 29,
+        "enemyNear": 11,
+        "pick": {
+          "kind": "xp",
+          "d": 76
+        },
+        "pickPixels": 82,
+        "redPixels": 81399,
+        "bulletPixels": 380,
+        "fish": 43,
+        "orbs": 7,
+        "err": "",
+        "idx": 2,
+        "seed": "scan11",
+        "target": 162,
+        "file": "screenshots/random10/rand_02_scan11_162s.png",
+        "errs": []
+      },
+      {
+        "t": 87.4,
+        "map": "isles",
+        "shipPixels": 3636,
+        "shipLum": 82.4,
+        "shipStd": 34.6,
+        "enemyVis": 15,
+        "enemyNear": 76,
+        "pick": {
+          "kind": "xp",
+          "d": 151
+        },
+        "pickPixels": 26,
+        "redPixels": 50311,
+        "bulletPixels": 423,
+        "fish": 27,
+        "orbs": 7,
+        "err": "",
+        "idx": 3,
+        "seed": "scan2",
+        "target": 88,
+        "file": "screenshots/random10/rand_03_scan2_88s.png",
+        "errs": []
+      },
+      {
+        "t": 107.2,
+        "map": "lagoon",
+        "shipPixels": 1623,
+        "shipLum": 81.4,
+        "shipStd": 28.6,
+        "enemyVis": 22,
+        "enemyNear": 49,
+        "pick": {
+          "kind": "xp",
+          "d": 151
+        },
+        "pickPixels": 48,
+        "redPixels": 35944,
+        "bulletPixels": 244,
+        "fish": 37,
+        "orbs": 8,
+        "err": "",
+        "idx": 4,
+        "seed": "scan0",
+        "target": 108,
+        "file": "screenshots/random10/rand_04_scan0_108s.png",
+        "errs": []
+      },
+      {
+        "t": 87.6,
+        "map": "lagoon",
+        "shipPixels": 2336,
+        "shipLum": 84.1,
+        "shipStd": 32.3,
+        "enemyVis": 18,
+        "enemyNear": 30,
+        "pick": {
+          "kind": "xp",
+          "d": 107
+        },
+        "pickPixels": 304,
+        "redPixels": 16228,
+        "bulletPixels": 390,
+        "fish": 29,
+        "orbs": 2,
+        "err": "",
+        "idx": 5,
+        "seed": "scan0",
+        "target": 88,
+        "file": "screenshots/random10/rand_05_scan0_88s.png",
+        "errs": []
+      },
+      {
+        "t": 175.1,
+        "map": "abyss",
+        "shipPixels": 3858,
+        "shipLum": 75.1,
+        "shipStd": 40.2,
+        "enemyVis": 36,
+        "enemyNear": 3,
+        "pick": {
+          "kind": "xp",
+          "d": 212
+        },
+        "pickPixels": 41,
+        "redPixels": 63214,
+        "bulletPixels": 329,
+        "fish": 52,
+        "orbs": 2,
+        "err": "",
+        "idx": 6,
+        "seed": "scan1",
+        "target": 176,
+        "file": "screenshots/random10/rand_06_scan1_176s.png",
+        "errs": []
+      },
+      {
+        "t": 151.1,
+        "map": "strait",
+        "shipPixels": 2841,
+        "shipLum": 77.7,
+        "shipStd": 38.6,
+        "enemyVis": 28,
+        "enemyNear": 22,
+        "pick": {
+          "kind": "xp",
+          "d": 153
+        },
+        "pickPixels": 57,
+        "redPixels": 81316,
+        "bulletPixels": 617,
+        "fish": 42,
+        "orbs": 6,
+        "err": "",
+        "idx": 7,
+        "seed": "scan29",
+        "target": 152,
+        "file": "screenshots/random10/rand_07_scan29_152s.png",
+        "errs": []
+      },
+      {
+        "t": 73.6,
+        "map": "abyss",
+        "shipPixels": 1724,
+        "shipLum": 55.2,
+        "shipStd": 39.3,
+        "enemyVis": 18,
+        "enemyNear": 16,
+        "pick": {
+          "kind": "xp",
+          "d": 169
+        },
+        "pickPixels": 49,
+        "redPixels": 35706,
+        "bulletPixels": 285,
+        "fish": 30,
+        "orbs": 2,
+        "err": "",
+        "idx": 8,
+        "seed": "scan1",
+        "target": 74,
+        "file": "screenshots/random10/rand_08_scan1_74s.png",
+        "errs": []
+      },
+      {
+        "t": 73.4,
+        "map": "isles",
+        "shipPixels": 4273,
+        "shipLum": 84.4,
+        "shipStd": 35.9,
+        "enemyVis": 14,
+        "enemyNear": 28,
+        "pick": {
+          "kind": "xp",
+          "d": 92
+        },
+        "pickPixels": 206,
+        "redPixels": 46507,
+        "bulletPixels": 440,
+        "fish": 25,
+        "orbs": 8,
+        "err": "",
+        "idx": 9,
+        "seed": "scan2",
+        "target": 74,
+        "file": "screenshots/random10/rand_09_scan2_74s.png",
+        "errs": []
+      },
+      {
+        "t": 135.2,
+        "map": "strait",
+        "shipPixels": 3111,
+        "shipLum": 79.8,
+        "shipStd": 39.7,
+        "enemyVis": 28,
+        "enemyNear": 38,
+        "pick": {
+          "kind": "xp",
+          "d": 14
+        },
+        "pickPixels": 536,
+        "redPixels": 68950,
+        "bulletPixels": 457,
+        "fish": 44,
+        "orbs": 6,
+        "err": "",
+        "idx": 10,
+        "seed": "scan29",
+        "target": 136,
+        "file": "screenshots/random10/rand_10_scan29_136s.png",
+        "errs": []
+      }
+    ],
+    "contact": "screenshots/random10/contact_sheet.png"
+  },
+  "safeArea": {
+    "ok": true,
+    "sw": 390,
+    "sh": 766,
+    "boundsFail": [],
+    "overlaps": [],
+    "evOverlap": [],
+    "transform": {
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "e": 0,
+      "f": 44,
+      "w": 390,
+      "h": 766
+    }
+  },
+  "ok": true
+}

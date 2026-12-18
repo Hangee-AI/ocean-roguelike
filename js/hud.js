@@ -1085,9 +1085,9 @@ export class Hud {
   // 所有横幅的唯一入口：教程、事件、海况、满包/组合回执都落到同一份状态，
   // 绘制统一由 _renderBanner 做宽度折行与安全边距。
   // priority：教程提示（2）优先于普通事件横幅（0），避免被同帧海况/组合提示顶掉。
-  _setBanner(text, color = C.bone, dur = 2.6, priority = 0) {
+  _setBanner(text, color = C.bone, dur = 2.6, priority = 0, tip = false) {
     if (this.banner && this.banner.t > 0 && (this.banner.priority || 0) > priority) return;
-    this.banner = { text: text || '', t: dur, dur, color, priority };
+    this.banner = { text: text || '', t: dur, dur, color, priority, tip: !!tip };
   }
 
   onEvent(e) {
@@ -1173,7 +1173,7 @@ export class Hud {
       // 称号类文字：同名短窗口去重，只闪一次；随后收进右侧击杀流，不和伤害数字抢位置。
       this._pushStatusTitle(e);
     } else if (e.type === 'banner') {
-      this._setBanner(e.text, e.color || C.bone, e.long ? 5 : 2.6, e.tip ? 2 : 0);
+      this._setBanner(e.text, e.color || C.bone, e.long ? 5 : 2.6, e.tip ? 2 : 0, !!e.tip);
     } else if (e.type === 'evolve') {
       this._startEvolve(e);
     } else if (e.type === 'bossRise') {
@@ -3015,9 +3015,32 @@ export class Hud {
     ctx.textBaseline = 'middle';
     // 贴顶窄条：竖屏允许两行，左右各留 16px 安全边距；仍不进入战斗区中部。
     const portrait = w < 520;
-    const maxLines = portrait ? 2 : 1;
-    // 统一左右各 16px 安全边距；文案按实际像素宽度折行，不再靠固定居中硬顶出屏。
-    const maxTextW = Math.max(120, w - 32);
+    const isTip = !!b.tip;
+    let maxLines = portrait ? 2 : 1;
+    let maxTextW = Math.max(120, w - 32);
+    let maxBoxW = w - 32;
+    let cx = w / 2;
+    let by = this.modalCompact ? (w < 520 ? 58 : 40) : this._topBannerY(w);
+    // P20-09 新手引导纸签：竖屏放到左侧构筑/道具之下；横屏只占左右 HUD 之间的中缝，不遮血条/摇杆/动作键。
+    if (isTip && !this.modalCompact) {
+      const L = this._lastLayout && this._lastLayout.L;
+      maxLines = 2;
+      if (portrait) {
+        maxBoxW = Math.max(160, w - 32);
+        maxTextW = Math.max(120, maxBoxW - 32);
+        cx = w / 2;
+        by = Math.max(this._topBannerY(w), (L ? L.leftBottom + 12 : 0));
+      } else {
+        const leftEdge = L ? L.bx + L.leftW + 10 : 16;
+        const rightEdge = L ? L.rc.panelX - 10 : w - 16;
+        const gapW = Math.max(180, rightEdge - leftEdge);
+        maxBoxW = gapW;
+        maxTextW = Math.max(120, gapW - 28);
+        cx = (leftEdge + rightEdge) / 2;
+        by = 12;
+      }
+    }
+    // 统一左右安全边距；文案按实际像素宽度折行，不再靠固定居中硬顶出屏。
     let bfs = Math.max(10, Math.round((portrait ? 10 : 12) * this._scale()));
     ctx.font = `bold ${bfs}px ${T.font}`;
     let lines = this._wrapLines(ctx, b.text, maxTextW, maxLines);
@@ -3029,19 +3052,23 @@ export class Hud {
     const lh = bfs + 4;
     const bh = lines.length * lh + 8;
     const tw = Math.max(...lines.map((ln) => ctx.measureText(ln).width));
-    const bw = Math.min(w - 32, tw + 32);
-    const bx = w / 2 - bw / 2;
-    // P20-04 模态期让开页眉与紧凑状态条；常规态走 P20-05 安全位（横屏贴顶/竖屏让到左下构筑之下）。
-    const by = this.modalCompact ? (w < 520 ? 58 : 40) : this._topBannerY(w);
+    const bw = Math.min(maxBoxW, tw + 32);
+    const bx = cx - bw / 2;
     const dangerBanner = /巨兽|母巢|风暴|撤离|危险/.test(b.text);
     this._paperTag(ctx, bx, by, bw, bh, {
       fill: dangerBanner ? C.paperHi : C.paper,
       stroke: dangerBanner ? tokAlpha(C.cinnabar, 0.9) : tokAlpha(C.paperShadow, 0.95),
-      accent: dangerBanner ? C.cinnabar : C.brassDim,
+      accent: isTip ? C.brass : (dangerBanner ? C.cinnabar : C.brassDim),
     });
+    if (isTip && bw >= 64) {
+      brassTicks(ctx, bx + 10, by + bh - 2, bw - 20, Math.max(4, Math.min(10, Math.floor(bw / 36))), {
+        dir: 'up', len: 2.4, alpha: 0.42,
+      });
+    }
+    this._lastBannerRect = { x: bx, y: by, w: bw, h: bh, tip: isTip, text: b.text || '' };
     ctx.fillStyle = dangerBanner ? C.cinnabar : C.paperInk;
     for (let i = 0; i < lines.length; i++) {
-      _snapText(ctx, lines[i], w / 2 + 4, by + 4 + lh * i + lh / 2);
+      _snapText(ctx, lines[i], cx + 4, by + 4 + lh * i + lh / 2);
     }
     ctx.restore();
   }
