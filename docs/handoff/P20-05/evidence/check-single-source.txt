@@ -1,0 +1,98 @@
+[PASS] 武器列表无重复
+[PASS] 被动列表无重复
+[PASS] 道具列表无重复
+[PASS] 进化列表无重复 · 13 条
+[PASS] config.weapons 的主动武器 = WEAPON_ORDER · config 15 / codex 15
+[PASS] buildFocus.passives = PASSIVE_ORDER · 11 项
+[PASS] 退役被动 draught 不在活跃表
+[PASS] 退役道具 sonar 不在活跃表
+[PASS] 退役进化 鲸骨巨叉 不在活跃表
+[PASS] 退役进化 风暴鸥群 不在活跃表
+[PASS] 退役进化 天怒雷暴 不在活跃表
+[PASS] 退役进化 深渊锚链 不在活跃表
+[PASS] 退役进化 深渊诱灯 不在活跃表
+[PASS] 退役进化 破城冲角 不在活跃表
+[PASS] 退役进化 鲸骨巨弩 不在活跃表
+[PASS] 退役进化 鲸群 不在活跃表
+[PASS] 退役进化 深渊鲸歌 不在活跃表
+[PASS] 被动规则非空 sail
+[PASS] 被动规则非空 compass
+[PASS] 被动规则非空 ram
+[PASS] 被动规则非空 net
+[PASS] 被动规则非空 school
+[PASS] 被动规则非空 tide
+[PASS] 被动规则非空 keel
+[PASS] 被动规则非空 loader
+[PASS] 被动规则非空 ember
+[PASS] 被动规则非空 undertow
+[PASS] 被动规则非空 barnacle
+[PASS] 渔网文案不再冒充诱灯范围
+[PASS] 罗盘文案写明感电连锁
+[PASS] 潮汐文案写明湿身/寒潮
+[PASS] 龙骨文案写明碎冰
+[PASS] 群游文案写明打湿
+[PASS] 进化 连环炮阵 武器/被动有效
+[PASS] 进化 连环炮阵 图鉴非空
+[PASS] 进化 风暴之心 武器/被动有效
+[PASS] 进化 风暴之心 图鉴非空
+[PASS] 进化 深渊潮汐 武器/被动有效
+[PASS] 进化 深渊潮汐 图鉴非空
+[PASS] 进化 深渊寒潮 武器/被动有效
+[PASS] 进化 深渊寒潮 图鉴非空
+[PASS] 进化 深渊雷区 武器/被动有效
+[PASS] 进化 深渊雷区 图鉴非空
+[PASS] 进化 焚天灯塔 武器/被动有效
+[PASS] 进化 焚天灯塔 图鉴非空
+[PASS] 进化 深渊触须 武器/被动有效
+[PASS] 进化 深渊触须 图鉴非空
+[PASS] 进化 深渊拖网 武器/被动有效
+[PASS] 进化 深渊拖网 图鉴非空
+[PASS] 进化 连环震爆 武器/被动有效
+[PASS] 进化 连环震爆 图鉴非空
+[PASS] 进化 燃海鲸油 武器/被动有效
+[PASS] 进化 燃海鲸油 图鉴非空
+[PASS] 进化 猎首重弩 武器/被动有效
+[PASS] 进化 猎首重弩 图鉴非空
+[PASS] 进化 迎潮猎雷 武器/被动有效
+[PASS] 进化 迎潮猎雷 图鉴非空
+[PASS] 进化 引潮鲸歌 武器/被动有效
+[PASS] 进化 引潮鲸歌 图鉴非空
+[PASS] 道具规则/名称/小传齐全 repair
+[PASS] 道具规则/名称/小传齐全 raft
+[PASS] 道具规则/名称/小传齐全 ghost
+[PASS] 道具规则/名称/小传齐全 sail
+[PASS] 道具规则/名称/小传齐全 powder
+[PASS] 道具规则/名称/小传齐全 vortex
+[PASS] 道具规则/名称/小传齐全 horn
+[PASS] 道具规则/名称/小传齐全 stasis
+[PASS] 道具规则/名称/小传齐全 recon
+[PASS] 道具规则/名称/小传齐全 light
+[PASS] 道具规则/名称/小传齐全 cloak
+[PASS] 道具规则/名称/小传齐全 tar
+[PASS] 道具规则/名称/小传齐全 bell
+[PASS] 道具规则/名称/小传齐全 grapple
+[PASS] 道具规则/名称/小传齐全 moor
+[PASS] 菜单不再手写武器/被动/道具图鉴表
+[PASS] 菜单道具分类不再手写第二份
+[PASS] 菜单进化列表由 EVOLUTIONS 派生
+[PASS] 菜单无退役进化残留 鲸骨巨叉
+[PASS] 菜单无退役进化残留 风暴鸥群
+[PASS] 菜单无退役进化残留 天怒雷暴
+[PASS] 菜单无退役进化残留 深渊锚链
+[PASS] 菜单无退役进化残留 深渊诱灯
+[PASS] 菜单无退役进化残留 破城冲角
+[PASS] 菜单无退役进化残留 鲸骨巨弩
+[PASS] 菜单无退役进化残留 鲸群
+[PASS] 菜单无退役进化残留 深渊鲸歌
+[PASS] 菜单无退役道具声呐浮标
+[PASS] 菜单无退役被动吃水线改装
+[PASS] 局内道具池不含 sonar
+[PASS] 局内初始武器表不含 draught
+[PASS] 局内道具名表不含 sonar
+[PASS] 局内进化卡池不含退役主形态
+[PASS] 局内进化路径表由单一来源生成
+[PASS] 新手提示最多 3 条 · control/target/levelup
+[PASS] 菜单单模态层开关
+
+单一数据源检查：全部通过
+EXIT=0

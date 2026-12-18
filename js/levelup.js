@@ -855,6 +855,23 @@ export class LevelUp {
     ctx.save();
     ctx.globalAlpha = closeK;
 
+    // 暂停态纸签：选牌期间世界暂停，左上角明确标出状态
+    ctx.save();
+    inkCut(ctx, { x: 12, y: 12, w: 48, h: 20 }, 4);
+    ctx.fillStyle = C.paper;
+    ctx.fill();
+    ctx.strokeStyle = tokAlpha(C.cinnabar, 0.85);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = C.cinnabar;
+    ctx.fillRect(14, 16, 2, 12);
+    ctx.fillStyle = C.paperInk;
+    ctx.font = `bold 11px ${T.font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('暂 停', 39, 23);
+    ctx.restore();
+
     const hd = this._header;
     const compact = this._compact;
     const titleBase = hd.y + (compact ? 31 : 37);

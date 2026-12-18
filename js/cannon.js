@@ -3,7 +3,8 @@
 import { CONFIG } from './config.js';
 import { fishDamageMul } from './content.js';
 import { applyStatus, statusSystem } from './statuses.js';
-import { ART, WARN, WEAPON_ART, hexA as cHexA, halo as cannonHalo, inkStroke } from './artstyle.js';
+import { ART, WARN, hexA as cHexA, inkStroke } from './artstyle.js';
+import { playerBullet } from './design/worldkit.js';
 
 export class Cannon {
   constructor(ship) {
@@ -358,39 +359,15 @@ export class Cannon {
       }
     }
 
-    // 炮弹：纸白/琥珀亮球 + 粗墨线 + 柔晕（暗海里弹道必须一眼可读）
-    const wa = WEAPON_ART.cannon;
+    // 玩家子弹：黄铜/骨白尖梭弹（P20-05 统一弹道编码，替代圆形光球）
     for (const b of this.bullets) {
       const px = b.x - cam.x, py = b.y - cam.y;
       const a = Math.atan2(b.vy, b.vx);
       ctx.save();
-      ctx.translate(px, py);
-      ctx.rotate(a);
-      ctx.lineCap = 'round';
-      // 柔和光晕 + 短尾迹
-      cannonHalo(ctx, 0, 0, c.bulletRadius * 2.6, c.bulletRadius * 2.2, wa.glow, 0.34);
-      ctx.globalAlpha = 0.55;
-      ctx.strokeStyle = wa.glow;
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(-24, 0);
-      ctx.lineTo(-4, 0);
-      ctx.stroke();
-      // 弹体：暖纸色亮芯 + 墨线
       ctx.globalAlpha = 1;
-      ctx.fillStyle = wa.light;
-      ctx.beginPath();
-      ctx.arc(0, 0, c.bulletRadius, 0, Math.PI * 2);
-      ctx.fill();
-      inkStroke(ctx, 2.2, ART.ink);
-      ctx.fillStyle = wa.main;
-      ctx.beginPath();
-      ctx.arc(c.bulletRadius * 0.22, c.bulletRadius * 0.20, c.bulletRadius * 0.58, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = ART.paperLight;
-      ctx.beginPath();
-      ctx.arc(-c.bulletRadius * 0.30, -c.bulletRadius * 0.30, c.bulletRadius * 0.30, 0, Math.PI * 2);
-      ctx.fill();
+      playerBullet(ctx, px, py, a, {
+        r: c.bulletRadius, follow: !!b.follow, evolved: !!this.evolved,
+      });
       ctx.restore();
     }
 

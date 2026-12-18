@@ -2,6 +2,7 @@
 import { CONFIG } from './config.js';
 import { ACTION } from './actionconfig.js';
 import { AltInput } from './input_alt.js';
+import { COLOR as C, FONT, alpha } from './design/tokens.js';
 
 // 模拟器会把一次点击派发两次。只合并仍未结束的同一次触摸；
 // 不同触点共用位置窗口兜底，触点结束后的新点击不再受 90ms 限制（吸收 B1-3 点击可靠性）。
@@ -337,26 +338,51 @@ export class Input {
     const c = CONFIG.joystick;
     for (const ch of this.channels) {
       if (!ch.active) continue;
+      const accent = ch.id === 0 ? C.brass : C.waveHi;
       ctx.save();
-      ctx.globalAlpha = 0.28;
-      ctx.strokeStyle = ch.id === 0 ? '#f0d79c' : '#9fe8e0';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(ch.originX, ch.originY, c.radius, 0, Math.PI * 2);
-      ctx.stroke();
+      // 墨盘 + 黄铜外圈 + 12 枚刻度：与右下动作键同一套甲板仪表语言
+      ctx.globalAlpha = 0.42;
+      ctx.fillStyle = alpha(C.ink2, 0.72);
+      ctx.beginPath(); ctx.arc(ch.originX, ch.originY, c.radius, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.62;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(ch.originX, ch.originY, c.radius, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.5;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6;
+        const r0 = c.radius - (i % 3 === 0 ? 7 : 4), r1 = c.radius - 0.8;
+        ctx.beginPath();
+        ctx.moveTo(ch.originX + Math.cos(a) * r0, ch.originY + Math.sin(a) * r0);
+        ctx.lineTo(ch.originX + Math.cos(a) * r1, ch.originY + Math.sin(a) * r1);
+        ctx.stroke();
+      }
       // 死区提示：内圈细线，中心抖动不会推船
       if (c.deadZone > 0) {
-        ctx.globalAlpha = 0.14;
+        ctx.globalAlpha = 0.26;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(ch.originX, ch.originY, c.deadZone, 0, Math.PI * 2);
         ctx.stroke();
       }
-      ctx.globalAlpha = 0.5;
-      ctx.fillStyle = ch.id === 0 ? '#f4e3bd' : '#c4fff4';
+      // 杆头：黄铜扣 + 墨边 + 十字刻线
+      ctx.globalAlpha = 0.86;
+      ctx.fillStyle = alpha(C.ink, 0.78);
+      ctx.beginPath(); ctx.arc(ch.knobX, ch.knobY, c.knobRadius + 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.arc(ch.knobX, ch.knobY, c.knobRadius, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = alpha(C.ink, 0.85);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.strokeStyle = alpha(C.ink, 0.55);
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(ch.knobX, ch.knobY, c.knobRadius, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(ch.knobX - c.knobRadius * 0.42, ch.knobY);
+      ctx.lineTo(ch.knobX + c.knobRadius * 0.42, ch.knobY);
+      ctx.moveTo(ch.knobX, ch.knobY - c.knobRadius * 0.42);
+      ctx.lineTo(ch.knobX, ch.knobY + c.knobRadius * 0.42);
+      ctx.stroke();
       ctx.restore();
     }
 
@@ -365,29 +391,29 @@ export class Input {
       for (let i = 0; i < 2; i++) {
         const b = this.actionButtons[i];
         if (!b) continue;
+        const accent = i === 0 ? C.brassHi : C.waveHi;
         ctx.save();
-        ctx.globalAlpha = b.enabled ? 0.92 : 0.22;
-        ctx.fillStyle = 'rgba(8,24,28,0.86)';
-        ctx.strokeStyle = i === 0 ? '#ffd98e' : '#8ee8e0';
+        ctx.globalAlpha = b.enabled ? 0.94 : 0.26;
+        ctx.fillStyle = C.ink2;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = alpha(accent, 0.82);
         ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fill();
         ctx.stroke();
         if (b.progress > 0) {
-          ctx.strokeStyle = '#c8fff0';
+          ctx.strokeStyle = C.paperHi;
           ctx.lineWidth = 3.4;
           ctx.beginPath();
           ctx.arc(b.x, b.y, b.r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * b.progress);
           ctx.stroke();
         }
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#e8f3ef';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = C.bone;
+        ctx.font = `bold 12px ${FONT.display}`;
         ctx.fillText(b.label, b.x, b.y + 1);
-        ctx.fillStyle = 'rgba(190,220,220,0.65)';
-        ctx.font = '10px sans-serif';
-        ctx.fillText(`P${i + 1} 长按`, b.x, b.y + 15);
+        ctx.fillStyle = C.boneDim;
+        ctx.font = `10px ${FONT.display}`;
+        ctx.fillText(`P${i + 1} 长按`, b.x, b.y + 16);
         ctx.restore();
       }
     }

@@ -3,6 +3,8 @@
 // 所有数值在 js/content.js（本轮新开），不碰 config.js 的定稿平衡。
 import { RUN_EVENTS, BIOME_EVENTS, runEventVariant } from './content.js';
 import { AnomalyRuntime } from './anomalies.js';
+import { COLOR as C, FONT } from './design/tokens.js';
+import { interactRing, worldTag } from './design/worldkit.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -1041,9 +1043,9 @@ export class RunEvents {
       ctx.closePath();
       ctx.fill();
       ctx.rotate(-ang);
-      ctx.globalAlpha = 0.82;
-      ctx.fillStyle = '#e8f6f7';
-      ctx.font = '11px "Noto Sans SC", sans-serif';
+      ctx.globalAlpha = 0.84;
+      ctx.fillStyle = C.bone;
+      ctx.font = `bold 11px ${FONT.display}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const d = Math.round(Math.hypot(dx, dy) / 10);
@@ -1097,22 +1099,10 @@ export class RunEvents {
   _marker(ctx, x, y, ev, t) {
     const col = ev.def.color;
     const r = ev.def.radius;
-    // 水面标记圈：告诉玩家"这是可交互区域"，不是装饰
+    // 可交互区域：双线 + 四向菱形铜码（与拾取物同族，替代圆光晕）
     ctx.save();
-    ctx.globalAlpha *= 0.28 + 0.08 * Math.sin(t * 2.2 + ev.phase);
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([10, 9]);
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, TWO_PI);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    // 外扩脉冲
-    const k = ((t * 0.4 + ev.phase) % 1);
-    ctx.globalAlpha *= 0.55;
-    ctx.beginPath();
-    ctx.arc(x, y, r + k * 46, 0, TWO_PI);
-    ctx.stroke();
+    ctx.globalAlpha *= 0.55 + 0.2 * Math.sin(t * 2.2 + ev.phase);
+    interactRing(ctx, x, y, r, col, t + ev.phase, { alpha: 0.92 });
     ctx.restore();
     // 读条环（停留交互）；专属事件/选项圈事件的读条画在选项圈上
     if (ev.hold > 0.02 && !ev.used && !ev.bio && !ev.choice) {
@@ -1137,17 +1127,11 @@ export class RunEvents {
     const below = viewH > 0 && y > viewH * 0.56;
     const gap = ev.bio ? 40 : 26;
     ctx.save();
-    ctx.font = 'bold 12px "Microsoft YaHei",sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.globalAlpha *= 0.94;
-    const w = ctx.measureText(label).width + 14;
+    ctx.globalAlpha *= 0.96;
     let ly = below ? y + halfH + (ev.bio ? 40 : 7) : y - halfH - gap;
-    if (viewH > 0) ly = Math.max(4, Math.min(viewH - 23, ly));
-    ctx.fillStyle = 'rgba(4,10,14,0.78)';
-    ctx.fillRect(x - w / 2, ly, w, 19);
-    ctx.fillStyle = ev.def.color;
-    ctx.fillText(label, x, ly + 10);
+    ly += 9;
+    if (viewH > 0) ly = Math.max(12, Math.min(viewH - 12, ly));
+    worldTag(ctx, x, ly, label, { size: 12, accent: ev.def.color, maxW: 200 });
     ctx.restore();
   }
 
@@ -1187,32 +1171,17 @@ export class RunEvents {
         ctx.arc(ox, oy, rr + 6, -Math.PI / 2, -Math.PI / 2 + TWO_PI * k);
         ctx.stroke();
         // 读条文字：让玩家确认"停住了、在涨"
-        ctx.globalAlpha = 0.92;
-        ctx.font = 'bold 11px "Microsoft YaHei",sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = o.opt.color;
-        ctx.fillText(k > 0.6 ? '快好了' : '停船中', ox, oy);
+        ctx.globalAlpha = 0.95;
+        worldTag(ctx, ox, oy, k > 0.6 ? '快好了' : '停船中', { size: 11, accent: o.opt.color });
       } else if (ev.nearKey === o.opt.key) {
         // 已经停进容差圈但还没开始读条：直接告诉玩家"别动"
-        ctx.globalAlpha = 0.9;
-        ctx.font = 'bold 11px "Microsoft YaHei",sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#ffe6a8';
-        ctx.fillText('停住 1 秒', ox, oy);
+        ctx.globalAlpha = 0.95;
+        worldTag(ctx, ox, oy, '停住 1 秒', { size: 11, accent: C.brassHi });
       }
       const outward = o.y < ev.y ? -1 : 1;
-      const ly = oy + outward * (o.ring + 13);
-      ctx.globalAlpha = 1;
-      ctx.font = 'bold 12px "Microsoft YaHei",sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const w = ctx.measureText(o.opt.label).width + 12;
-      ctx.fillStyle = 'rgba(4,10,14,0.80)';
-      ctx.fillRect(ox - w / 2, ly - 9, w, 18);
-      ctx.fillStyle = o.opt.color;
-      ctx.fillText(o.opt.label, ox, ly);
+      const ly = oy + outward * (o.ring + 16);
+      ctx.globalAlpha = 0.96;
+      worldTag(ctx, ox, ly, o.opt.label, { size: 12, accent: o.opt.color, maxW: 190 });
       ctx.restore();
     }
   }

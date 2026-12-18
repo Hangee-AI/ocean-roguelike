@@ -20,6 +20,30 @@ function snapText(ctx, text, x, y, maxW) {
   else ctx.fillText(text, sx, sy, maxW);
 }
 
+// 「墨海手记」操作键状态纸签：就绪/冷却/沉船三态清楚，替代旧黑底小字
+function statePaper(ctx, b, text, tone = 'ready') {
+  const h = 16;
+  ctx.font = `bold 10px ${theme().font}`;
+  const w = Math.min(96, Math.max(54, Math.ceil(ctx.measureText(String(text)).width) + 18));
+  const x = Math.round(b.x - w / 2), y = Math.round(b.y + b.r + 4);
+  const accent = tone === 'ready' ? C.brass : tone === 'danger' ? C.cinnabar : C.brassDim;
+  inkCut(ctx, { x, y: y + 1.5, w, h }, 3);
+  ctx.fillStyle = tokAlpha(C.shadow, 0.3);
+  ctx.fill();
+  inkCut(ctx, { x, y, w, h }, 3);
+  ctx.fillStyle = tone === 'ready' ? C.paperHi : C.paper;
+  ctx.fill();
+  ctx.strokeStyle = tokAlpha(tone === 'ready' ? C.brass : C.paperShadow, 0.9);
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = accent;
+  ctx.fillRect(x + 1.5, y + 4, 2, h - 8);
+  ctx.fillStyle = tone === 'danger' ? C.cinnabar : C.paperInk;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  snapText(ctx, text, b.x + 3, y + h / 2 + 0.5, w - 12);
+}
+
 // 屏幕按钮几何（P18-E4）：绘制、热区与 HUD 共用同一份坐标，保证点得到、画得准、三视口不重叠。
 //   legacy      = 旧操作 A：冲刺 + 蓄力 + 大招（HUD 左下）3 键
 //   streamlined = 新操作 B：冲刺 + 风暴之眼（右下并排）2 键；蓄力炮自动充能
@@ -595,9 +619,9 @@ export class Actions {
     if (dead) {
       ctx.fillStyle = E1.danger;
       ctx.font = `bold 10px ${theme().font}`;
-      snapText(ctx, '沉 船', b.x, b.y - b.r + 8);
+      snapText(ctx, '冲 刺', b.x, b.y - b.r + 8);
+      statePaper(ctx, b, '沉 船', 'danger');
     } else {
-      // 操作名收进按钮上半，操作提示固定到按钮正下方：不再和左侧「就绪」抢同一块空间。
       ctx.fillStyle = ready ? E1.bright : E1.inkSoft;
       ctx.font = `bold 10px ${theme().font}`;
       snapText(ctx, '冲刺', b.x, b.y - b.r + 8, b.r * 2 - 4);
@@ -605,17 +629,20 @@ export class Actions {
         ctx.fillStyle = E1.bright;
         ctx.font = `bold 15px ${theme().font}`;
         snapText(ctx, `${Math.ceil(cd)}`, b.x, b.y + 1);
+        ctx.fillStyle = E1.inkSoft;
+        ctx.font = `9px ${theme().font}`;
+        snapText(ctx, '冷却', b.x, b.y + 16);
       }
-      ctx.fillStyle = E1.note;
-      ctx.font = `10px ${theme().font}`;
-      // 新操作（B）明确为点按；不再提示双击（旧操作仅作 A/B 对照保留双击兼容）
-      snapText(ctx, this.legacy ? '点按/双击' : '点按', b.x, b.y + b.r + 11);
+      statePaper(ctx, b, ready ? '就绪' : `冷却 ${Math.ceil(cd)}s`, ready ? 'ready' : 'cooling');
     }
     if (tag) {
       ctx.font = `bold 10px ${theme().font}`;
-      ctx.fillStyle = E1.bg;
-      ctx.fillRect(b.x - 13, b.y - b.r - 18, 26, 14);
-      ctx.strokeStyle = tint; ctx.lineWidth = 1; ctx.strokeRect(b.x - 12.5, b.y - b.r - 17.5, 25, 13);
+      ctx.fillStyle = C.ink;
+      inkCut(ctx, { x: b.x - 13, y: b.y - b.r - 18, w: 26, h: 14 }, 2);
+      ctx.fill();
+      ctx.strokeStyle = tint; ctx.lineWidth = 1;
+      inkCut(ctx, { x: b.x - 12.5, y: b.y - b.r - 17.5, w: 25, h: 13 }, 2);
+      ctx.stroke();
       ctx.fillStyle = tint; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(tag, b.x, b.y - b.r - 11);
     }
@@ -701,24 +728,35 @@ export class Actions {
     if (dead) {
       ctx.fillStyle = E1.danger;
       ctx.font = `bold 10px ${theme().font}`;
-      snapText(ctx, '沉 船', b.x, b.y - b.r + 8);
+      snapText(ctx, '蓄 力', b.x, b.y - b.r + 8);
+      statePaper(ctx, b, '沉 船', 'danger');
     } else {
-      // 操作名在按钮内上半，蓄力进度/操作提示统一落在按钮正下方。
       ctx.fillStyle = this.charging ? (full ? E1.paper : E1.ink) : (ready ? E1.paper : E1.note);
       ctx.font = `bold 10px ${theme().font}`;
       snapText(ctx, this.charging ? '松开发射' : '蓄力', b.x, b.y - b.r + 8, b.r * 2 - 4);
       if (this.charging) {
         ctx.fillStyle = full ? E1.paper : E1.bright;
         ctx.font = `bold 11px ${theme().font}`;
-        snapText(ctx, full ? '穿甲就绪' : `${Math.round(k * 100)}%`, b.x, b.y + b.r + 12);
+        snapText(ctx, full ? '满' : `${Math.round(k * 100)}%`, b.x, b.y + 1);
+        statePaper(ctx, b, full ? '穿甲就绪' : `蓄力 ${Math.round(k * 100)}%`, full ? 'ready' : 'cooling');
       } else if (this.chargeCd > 0) {
         ctx.fillStyle = E1.bright;
         ctx.font = `bold 12px ${theme().font}`;
-        snapText(ctx, `${this.chargeCd.toFixed(1)}`, b.x, b.y + b.r + 12);
+        snapText(ctx, `${this.chargeCd.toFixed(1)}`, b.x, b.y + 1);
+        statePaper(ctx, b, `冷却 ${this.chargeCd.toFixed(1)}s`, 'cooling');
       } else {
-        ctx.fillStyle = E1.note;
-        ctx.font = `10px ${theme().font}`;
-        snapText(ctx, '按住', b.x, b.y + b.r + 12);
+        statePaper(ctx, b, '就绪', 'ready');
+      }
+      if (tag) {
+        ctx.font = `bold 10px ${theme().font}`;
+        ctx.fillStyle = C.ink;
+        inkCut(ctx, { x: b.x - 13, y: b.y - b.r - 18, w: 26, h: 14 }, 2);
+        ctx.fill();
+        ctx.strokeStyle = C.brass; ctx.lineWidth = 1;
+        inkCut(ctx, { x: b.x - 12.5, y: b.y - b.r - 17.5, w: 25, h: 13 }, 2);
+        ctx.stroke();
+        ctx.fillStyle = C.brassHi; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(tag, b.x, b.y - b.r - 11);
       }
     }
     ctx.restore();

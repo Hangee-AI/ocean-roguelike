@@ -2,6 +2,7 @@
 // 设计：站桩巨兽三次"破水横扫"（红色扇区预警）逼走位；扫完力竭，贴身才能输出。
 // 击杀给大额分数+遗物；没击杀也不影响正常撤离（收尾钩是机会不是门槛）。
 import { CONFIG } from './config.js';
+import { dangerPath, WARN } from './artstyle.js';
 
 const TWO_PI = Math.PI * 2;
 
@@ -836,16 +837,21 @@ export class Boss {
       const k = 1 - Math.max(0, this.timer) / b.telegraph;
       const R = b.sweepRadius;
       ctx.translate(px, py);
-      // 扇区由窄到宽扫过，红色越满越危险
-      ctx.fillStyle = `rgba(255,110,80,${(0.14 + 0.2 * k).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, R, this.sweepAngle - b.sweepArc, this.sweepAngle + b.sweepArc);
-      ctx.closePath();
-      ctx.fill();
+      // 与 P19-08 统一敌方预警语言：红虚线 + 45° 斜纹 + 呼吸（低画质也不关）
+      const sectorPath = () => {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, R, this.sweepAngle - b.sweepArc, this.sweepAngle + b.sweepArc);
+        ctx.closePath();
+      };
+      dangerPath(ctx, sectorPath, {
+        t, phase: 0.5, lw: 2.6, hatchGap: 12, alpha: 0.78 + 0.22 * k,
+        bounds: { x: -R, y: -R, w: R * 2, h: R * 2 },
+      });
       // 两条边界射线：把"巨兽从哪扫到哪"说清楚
-      ctx.strokeStyle = `rgba(255,170,130,${(0.4 + 0.45 * k).toFixed(3)})`;
+      ctx.strokeStyle = WARN.hatch;
       ctx.lineWidth = 2.5;
+      ctx.globalAlpha = 0.55 + 0.35 * k;
       for (const s of [-1, 1]) {
         const a = this.sweepAngle + s * b.sweepArc;
         ctx.beginPath();
@@ -854,11 +860,13 @@ export class Boss {
         ctx.stroke();
       }
       // 收缩中的外弧：越贴近外圈越该跑
-      ctx.strokeStyle = `rgba(255,190,150,${(0.35 + 0.5 * k).toFixed(3)})`;
+      ctx.strokeStyle = WARN.hatch;
       ctx.lineWidth = 3;
+      ctx.globalAlpha = 0.45 + 0.45 * k;
       ctx.beginPath();
       ctx.arc(0, 0, R * (0.35 + 0.65 * k), this.sweepAngle - b.sweepArc, this.sweepAngle + b.sweepArc);
       ctx.stroke();
+      ctx.globalAlpha = 1;
     } else if (this.state === 'sweep') {
       ctx.translate(px, py);
       ctx.globalAlpha = 0.7;

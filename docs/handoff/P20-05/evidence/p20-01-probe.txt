@@ -1,0 +1,2 @@
+P20 probe: 39/39 PASS; failures=0
+EXIT=0
