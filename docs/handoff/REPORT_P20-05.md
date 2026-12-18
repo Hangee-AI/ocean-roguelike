@@ -159,13 +159,18 @@
 
 - 本地分支：`deliver/P20-05`（基于 `deliver/P20-01` @ `372a0e9`）
 - 代码提交：`eae0e77701e3561037f4fd3e76a6cc05e6c1879b`（feat(P20-05)；本报告与证据/截图为后续 docs 提交）
-- 推送状态：待推送（推送后补录远端 SHA 与 `git ls-remote` 原始输出）
+- 推送状态：已推送 `deliver/P20-05` 到 origin（非 force，RC 0；`* [new branch] deliver/P20-05 -> deliver/P20-05`）
+- 推送时远端 HEAD：`01b75136ee7aa1de1a2953b8e19136dee3a7def3`（本报告与证据/截图的 docs 提交；其后另有 docs-only 远端证明提交）
 - 推送命令环境：无 token remote；临时 `GIT_ASKPASS`（Username→`x-access-token`，Password→PAT）；`GIT_TERMINAL_PROMPT=0`；非 force 推送 `deliver/P20-05`。
 - 推送后 `git ls-remote --heads origin refs/heads/deliver/P20-05` 原始输出：见下文补录 / `evidence/ls-remote.txt`。
 
 ```
-（推送后补录；同时写入 evidence/ls-remote.txt）
+01b75136ee7aa1de1a2953b8e19136dee3a7def3	refs/heads/deliver/P20-05
 ```
+
+- 推送后 `git rev-parse HEAD`：`01b75136ee7aa1de1a2953b8e19136dee3a7def3`
+- `git remote -v`：`origin https://github.com/Hangee-AI/ocean-roguelike.git`（fetch/push 均不含 token）
+- 原始输出同时存于 `evidence/ls-remote.txt`
 
 ## 8. 已知限制 / 未做
 
