@@ -136,4 +136,20 @@
 
 ## 8. 推送与 git ls-remote 证明
 
-（推送后补录）
+- 推送命令：`GIT_ASKPASS=<临时脚本> GIT_TERMINAL_PROMPT=0 git -c credential.helper= push origin HEAD:refs/heads/deliver/P20-13V2`（非 force；未推 `main`；未移动任何 tag）
+- 交付物提交：**`19c50ebbea9722ec39b6acde8bc4e352087bc821`**（`feat(P20-13V2): rc2 对外 Demo、30s 竖屏卖点片与商店截图重建`）
+- 推送结果：**SUCCESS**，`5747608..19c50eb  HEAD -> deliver/P20-13V2`（新建远端分支）；未触发 403/401。
+- 推送后 `git ls-remote origin refs/heads/deliver/P20-13V2 refs/heads/main refs/tags/p20-rc1 'refs/tags/p20-rc1^{}' refs/tags/p20-rc2 'refs/tags/p20-rc2^{}'` 实测输出（原始记录 `docs/review/p20/P20-13V2/evidence/ls-remote.txt`）：
+
+```text
+19c50ebbea9722ec39b6acde8bc4e352087bc821	refs/heads/deliver/P20-13V2
+28244a074c7b9d66eeaa8784973392cf43709bac	refs/heads/main
+c08de15401f68a635a0eb3cc52a07cc26b5ee103	refs/tags/p20-rc1
+fd3e59035c7288cfa99068a35cd77d57b8ecb78d	refs/tags/p20-rc1^{}
+47c4d8caf6a80a12762a90f5cbcd4e4c7785c0e4	refs/tags/p20-rc2
+57476088a9e6a3a97fd50ac9813ec3e106ff8cab	refs/tags/p20-rc2^{}
+```
+
+- 核对：`main` 未推（仍为 `28244a07...`）；`p20-rc1` 未移动（`c08de154...` → `fd3e5903...`）；`p20-rc2` 未移动（`47c4d8ca...` → `57476088...`）。
+- 说明：本报告与本段证据随后作为 docs-only 提交推送，远端 `deliver/P20-13V2` HEAD 会再前进一个文档提交（可用同一 `ls-remote` 命令复核；最终记录见 `evidence/ls-remote-final.txt`）。
+- 凭据：PAT 仅经临时 `GIT_ASKPASS`（Username→`x-access-token`，Password→token）使用，未写入 remote URL / git config / 报告 / 日志 / 提交；未使用 force push。
