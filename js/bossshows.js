@@ -5,11 +5,13 @@
 //   reduceShake（降低震动/镜头震动）：镜头抖动、缩放、后坐全部归零；
 //   reduceFx（降低特效/减少动效）：舞台粒子数量×0.35、覆盖层更克制，镜头×0.25；
 //   两者都保留预警扇区/规则信号/关键文案的可读性。
+import { ART, P20_COLOR } from './artstyle.js';
+
 export const BOSS_SHOW_SPECS = {
   reef: {
     name: '珊瑚礁母',
-    color: '#ff9a9a',
-    accent: '#ffd0a0',
+    color: P20_COLOR.wave,
+    accent: P20_COLOR.brass,
     entrance: {
       camera: { shake: 12, punch: 0.055, kick: 2.4, dur: 2.0 },
       sfx: 'bossRise_reef',
@@ -28,8 +30,8 @@ export const BOSS_SHOW_SPECS = {
   },
   ice: {
     name: '冰海巨鲸',
-    color: '#b8ecff',
-    accent: '#eafcff',
+    color: P20_COLOR.wave,
+    accent: P20_COLOR.brass,
     entrance: {
       camera: { shake: 16, punch: 0.060, kick: 3.0, dur: 2.0 },
       sfx: 'bossRise_ice',
@@ -48,8 +50,8 @@ export const BOSS_SHOW_SPECS = {
   },
   village: {
     name: '焚村海妖',
-    color: '#ff9a5c',
-    accent: '#ffe0a0',
+    color: P20_COLOR.wave,
+    accent: P20_COLOR.brass,
     entrance: {
       camera: { shake: 10, punch: 0.048, kick: 2.0, dur: 2.0 },
       sfx: 'bossRise_village',
@@ -68,8 +70,8 @@ export const BOSS_SHOW_SPECS = {
   },
   graveyard: {
     name: '沉船缝合怪',
-    color: '#c8b090',
-    accent: '#ffe3a2',
+    color: P20_COLOR.wave,
+    accent: P20_COLOR.brass,
     entrance: {
       camera: { shake: 14, punch: 0.055, kick: 2.8, dur: 2.0 },
       sfx: 'bossRise_graveyard',
@@ -88,8 +90,8 @@ export const BOSS_SHOW_SPECS = {
   },
   trench: {
     name: '裂谷之喉',
-    color: '#8fb8ff',
-    accent: '#d8e8ff',
+    color: P20_COLOR.wave,
+    accent: P20_COLOR.brass,
     entrance: {
       camera: { shake: 13, punch: 0.060, kick: 3.4, dur: 2.0 },
       sfx: 'bossRise_trench',
@@ -247,27 +249,42 @@ export function renderBossStageFx(ctx, cam, game) {
     ctx.save();
     ctx.translate(px, py);
     if (f.glyph === 'ring') {
-      // 主环：入场/击杀外扩，转场短促外扩，裂谷入场反向内收
+      // P20-08：转场环统一灯金/潮青 + 木刻断弧（4 段弧 + 刻线），不做圆形发光/满圆
       const e = 1 - Math.pow(1 - k, 2);
       const inward = f.biome === 'trench' && f.segment === 'entrance';
       const rr = inward ? f.r1 - (f.r1 - f.r0) * e : f.r0 + (f.r1 - f.r0) * e;
-      ctx.globalAlpha = a0 * 0.55;
-      ctx.strokeStyle = f.accent || '#e8f6f4';
-      ctx.lineWidth = f.segment === 'kill' ? 4.2 : 3.0;
+      ctx.globalAlpha = a0 * 0.62;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = f.segment === 'kill' ? 4.0 : 3.2;
+      for (let i = 0; i < 4; i++) {
+        const a0s = i * Math.PI / 2 + 0.22;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rr, rr * 0.66, 0, a0s, a0s + Math.PI / 2 - 0.44);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = a0 * 0.72;
+      ctx.strokeStyle = f.accent || ART.amber;
+      ctx.lineWidth = f.segment === 'kill' ? 2.8 : 2.2;
+      for (let i = 0; i < 4; i++) {
+        const a0s = i * Math.PI / 2 + 0.22;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rr, rr * 0.66, 0, a0s, a0s + Math.PI / 2 - 0.44);
+        ctx.stroke();
+      }
+      // 内侧细弧 + 8 向短刻线（潮青）
+      ctx.globalAlpha = a0 * 0.34;
+      ctx.strokeStyle = f.color || ART.verdig;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.ellipse(0, 0, rr, rr * 0.66, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, rr * 0.78, rr * 0.52, 0, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.globalAlpha = a0 * 0.24;
-      ctx.strokeStyle = f.color || '#e8f6f4';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rr * 0.74, rr * 0.49, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      // 第二圈错相位，低特效时仍保留一层但更淡
-      ctx.globalAlpha = a0 * 0.2;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rr * 1.16, rr * 0.77, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4 + k * 0.3;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * rr * 1.05, Math.sin(a) * rr * 0.70);
+        ctx.lineTo(Math.cos(a) * rr * 1.14, Math.sin(a) * rr * 0.76);
+        ctx.stroke();
+      }
     } else {
       const e = 1 - Math.pow(1 - k, 2);
       const outward = f.segment === 'kill' ? 1.15 : 1;
@@ -276,9 +293,9 @@ export function renderBossStageFx(ctx, cam, game) {
       const y = Math.sin(f.a) * dist * 0.66;
       const spin = f.a + t * 0.5 + (f.idx || 0) * 0.3;
       ctx.globalAlpha = a0 * 0.7;
-      ctx.strokeStyle = f.color || '#e8f6f4';
-      ctx.fillStyle = f.accent || f.color || '#e8f6f4';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = f.color || ART.verdig;
+      ctx.fillStyle = f.accent || f.color || ART.amber;
+      ctx.lineWidth = 2.0;
       const s = f.size || 3;
       if (f.biome === 'reef') {
         // 珊瑚枝：三叉短枝 + 端点亮斑

@@ -46,6 +46,27 @@ const SPRITES = {
   eventSurvivor: 'assets/sprites/event_survivor.png',
 };
 
+// P20-08：P20-06 关键插画运行时子集（船 5×3 阶、海图徽章 5、Boss 肖像 5；源资产在 assets/p20 不打包）
+// 按需加载：只在当前局实际画到的那一张时 get() 才加载，避免一次性把 25 张文纹理塞进内存。
+const P20_ON_DEMAND = new Set();
+for (const kind of ['sail', 'ram', 'lantern', 'icebreaker', 'fisher']) {
+  for (const stage of [1, 2, 3]) {
+    const id = `p20Ship_${kind}_s${stage}`;
+    SPRITES[id] = `assets/p20/runtime/ships/ship_${kind}_s${stage}.png`;
+    P20_ON_DEMAND.add(id);
+  }
+}
+for (const key of ['lagoon', 'strait', 'isles', 'abyss', 'vortex']) {
+  const id = `p20Map_${key}`;
+  SPRITES[id] = `assets/p20/runtime/maps/map_${key}_badge.png`;
+  P20_ON_DEMAND.add(id);
+}
+for (const key of ['reef', 'ice', 'village', 'graveyard', 'trench']) {
+  const id = `p20Boss_${key}`;
+  SPRITES[id] = `assets/p20/runtime/bosses/boss_${key}_portrait.png`;
+  P20_ON_DEMAND.add(id);
+}
+
 // 非战斗重图：图鉴立绘 / 五区 BOSS 特写 / 挑战封面。启动不加载，菜单空闲期分批预热；
 // 首次使用时 get() 兜底触发单张加载，避免开局把解码成本压在首帧。
 const LAZY_SPRITES = new Set([
@@ -214,7 +235,7 @@ export class Images {
   loadAll() {
     // 首屏只加载主视觉与局内精灵，避免一次性拉 40+ 张卡面
     for (const id of Object.keys(SPRITES)) {
-      if (LAZY_SPRITES.has(id)) continue;
+      if (LAZY_SPRITES.has(id) || P20_ON_DEMAND.has(id)) continue;
       this.load(id, SPRITES[id]);
     }
     this.load('keyart', this.low ? 'assets/keyart_1024.jpg' : 'assets/keyart.jpg');
@@ -306,6 +327,7 @@ export class Images {
   }
 
   get(id) {
+    if (P20_ON_DEMAND.has(id) && !this._imgs[id]) this.load(id, SPRITES[id]);
     // 挑战封面同时登记在 LAZY_SPRITES，但地址在 ICONS 而不是 SPRITES；
     // 两处都查，避免把 undefined 当成图片地址去请求 /undefined。
     if (LAZY_SPRITES.has(id) && !this._imgs[id]) this.load(id, SPRITES[id] || ICONS[id]);

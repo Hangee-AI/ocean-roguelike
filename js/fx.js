@@ -28,18 +28,18 @@ const CFG = {
 // 满了先挤掉优先级最低的：爆炸/烟不被水面涟漪挤掉
 const PRI = { ripples: 0, hitSpark: 1, splash: 2, smoke: 2, explosion: 3 };
 
-// 统一成项目的冷色海面：深水→浪冠，白只留给浪尖
-const WATER_PAL = ['#0a2026', '#123840', '#1d525c', '#2f707a', '#559aa0', '#8cc3c4', '#cfe8e4', '#ffffff'];
-const HIT_PAL = ['#0d2530', '#1f5561', '#3f8d99', '#79c3c9', '#bfe9e8', '#eafffb', '#ffffff'];
-const SMOKE_PAL = ['#0f1214', '#1d2226', '#2d3439', '#424b51', '#5b666c', '#7d898f', '#aab4b9'];
-const SMOKE_CAN = ['#161310', '#2a241d', '#443a2e', '#68594a', '#9c8b74'];
+// P20-08：像素特效统一到「墨海/潮青 + 灯金/骨白」六色令牌（不出现纯白，不再另起色相）
+const WATER_PAL = ['#06161B', '#0C2A2A', '#123B3B', '#1F5852', '#2E766C', '#4A9E93', '#8FC4B4', '#F0E6D2'];
+const HIT_PAL = ['#06161B', '#123B3B', '#2E766C', '#4A9E93', '#8FC4B4', '#D9C08A', '#F0E6D2'];
+const SMOKE_PAL = ['#06161B', '#0E1F21', '#183033', '#253F42', '#365256', '#4C696C', '#6E8786'];
+const SMOKE_CAN = ['#1C1410', '#2A1E14', '#3A2A1C', '#4A3420', '#6A4C2C'];
 
 // 每类特效的调色与附加参数（light 关闭，烟团的紫味改成船炮的灰）
 const OPT = {
   splash: { palette: WATER_PAL, stone: false },
   ripples: { palette: WATER_PAL },
   hitSpark: { palette: HIT_PAL },
-  explosion: { stone: '#3f4a52' },
+  explosion: { stone: '#1E4A48' },
   smoke: { palette: SMOKE_PAL, canister: SMOKE_CAN },
 };
 

@@ -729,21 +729,30 @@ function drawVillageObjectiveMark(ctx, cam, st, t) {
   if (!inView(cam, x, y, 180)) return;
   const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
   ctx.save();
-  ctx.globalAlpha = 0.24 + 0.3 * pulse;
-  ctx.strokeStyle = '#ffd98e';
-  ctx.lineWidth = 1.6;
-  ctx.setLineDash([6, 7]);
-  ctx.beginPath();
-  ctx.arc(x, y, O.markerR + pulse * 9, 0, TWO_PI);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  // P20-08：目标点走「灯金实线双环 + 4 向菱形刻线」，不用移动虚线（让位给敌方危险区编码）
+  ctx.globalAlpha = 0.72 + 0.18 * pulse;
+  ctx.strokeStyle = ART.ink;
+  ctx.lineWidth = 4.0;
+  ctx.beginPath(); ctx.arc(x, y, O.markerR + pulse * 6, 0, TWO_PI); ctx.stroke();
+  ctx.strokeStyle = ART.amber;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.arc(x, y, O.markerR + pulse * 6, 0, TWO_PI); ctx.stroke();
+  ctx.globalAlpha = 0.45;
+  ctx.beginPath(); ctx.arc(x, y, O.markerR * 0.72, 0, TWO_PI); ctx.stroke();
+  ctx.globalAlpha = 0.85;
+  ctx.fillStyle = ART.amberLight;
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + t * 0.5;
+    const dx = x + Math.cos(a) * (O.markerR + 6), dy = y + Math.sin(a) * (O.markerR + 6);
+    ctx.beginPath(); ctx.moveTo(dx, dy - 4); ctx.lineTo(dx + 4, dy); ctx.lineTo(dx, dy + 4); ctx.lineTo(dx - 4, dy); ctx.closePath(); ctx.fill();
+  }
   // 已经贴住时，画一段进度弧（拖船读条）
   if (o.hold > 0) {
-    ctx.globalAlpha = 0.85;
-    ctx.strokeStyle = '#fff0c0';
-    ctx.lineWidth = 2.2;
+    ctx.globalAlpha = 0.95;
+    ctx.strokeStyle = ART.bone ? ART.bone : ART.paperLight;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.arc(x, y, O.markerR + 16, -Math.PI / 2, -Math.PI / 2 + TWO_PI * Math.min(1, o.hold / O.hold));
+    ctx.arc(x, y, O.markerR + 13, -Math.PI / 2, -Math.PI / 2 + TWO_PI * Math.min(1, o.hold / O.hold));
     ctx.stroke();
   }
   ctx.restore();
@@ -755,20 +764,29 @@ function drawObjectiveRing(ctx, cam, x, y, markerR, color, t, hold, holdNeed) {
   if (!inView(cam, sx, sy, 200)) return;
   const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
   ctx.save();
-  ctx.globalAlpha = 0.22 + 0.3 * pulse;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1.6;
-  ctx.setLineDash([6, 7]);
-  ctx.beginPath();
-  ctx.arc(sx, sy, markerR + pulse * 9, 0, TWO_PI);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  // 目标圈统一灯金实线双环 + 菱形刻线（与敌方红虚线+斜纹彻底分区）
+  ctx.globalAlpha = 0.70 + 0.20 * pulse;
+  ctx.strokeStyle = ART.ink;
+  ctx.lineWidth = 4.0;
+  ctx.beginPath(); ctx.arc(sx, sy, markerR + pulse * 6, 0, TWO_PI); ctx.stroke();
+  ctx.strokeStyle = ART.amber;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.arc(sx, sy, markerR + pulse * 6, 0, TWO_PI); ctx.stroke();
+  ctx.globalAlpha = 0.42;
+  ctx.beginPath(); ctx.arc(sx, sy, markerR * 0.72, 0, TWO_PI); ctx.stroke();
+  ctx.globalAlpha = 0.85;
+  ctx.fillStyle = ART.amberLight;
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + t * 0.5;
+    const dx = sx + Math.cos(a) * (markerR + 6), dy = sy + Math.sin(a) * (markerR + 6);
+    ctx.beginPath(); ctx.moveTo(dx, dy - 4); ctx.lineTo(dx + 4, dy); ctx.lineTo(dx, dy + 4); ctx.lineTo(dx - 4, dy); ctx.closePath(); ctx.fill();
+  }
   if (hold > 0 && holdNeed > 0) {
-    ctx.globalAlpha = 0.85;
-    ctx.strokeStyle = '#fff0c0';
-    ctx.lineWidth = 2.2;
+    ctx.globalAlpha = 0.95;
+    ctx.strokeStyle = ART.paperLight;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.arc(sx, sy, markerR + 16, -Math.PI / 2, -Math.PI / 2 + TWO_PI * Math.min(1, hold / holdNeed));
+    ctx.arc(sx, sy, markerR + 13, -Math.PI / 2, -Math.PI / 2 + TWO_PI * Math.min(1, hold / holdNeed));
     ctx.stroke();
   }
   ctx.restore();
@@ -778,21 +796,21 @@ function drawIceObjectiveMark(ctx, cam, st, t) {
   const o = st && st.iceObj;
   if (!o || o.done || o.skipped || !o.gate || o.gate.sunk) return;
   const O = STRAIT_GOLD.objective;
-  drawObjectiveRing(ctx, cam, o.gate.x, o.gate.y, O.markerR, '#bfeaff', t, o.gate.hits || 0, 3);
+  drawObjectiveRing(ctx, cam, o.gate.x, o.gate.y, O.markerR, ART.amber, t, o.gate.hits || 0, 3);
 }
 
 function drawGraveObjectiveMark(ctx, cam, st, t) {
   const o = st && st.graveObj;
   if (!o || o.done || o.skipped || !o.wreck) return;
   const O = GRAVEYARD_GOLD.objective;
-  drawObjectiveRing(ctx, cam, o.wreck.x, o.wreck.y, O.markerR, '#e8d8a0', t, o.wreck.salvageT || 0, GRAVEYARD_GOLD.salvage.hold);
+  drawObjectiveRing(ctx, cam, o.wreck.x, o.wreck.y, O.markerR, ART.amber, t, o.wreck.salvageT || 0, GRAVEYARD_GOLD.salvage.hold);
 }
 
 function drawTrenchObjectiveMark(ctx, cam, st, t) {
   const o = st && st.trenchObj;
   if (!o || o.done || o.skipped) return;
   const O = TRENCH_GOLD.objective;
-  drawObjectiveRing(ctx, cam, o.x, o.y, O.markerR, '#9fd8ea', t, o.hold, O.hold);
+  drawObjectiveRing(ctx, cam, o.x, o.y, O.markerR, ART.amber, t, o.hold, O.hold);
   // 晶石本体：一枚缓慢旋转的冷光菱形
   const x = o.x - cam.x, y = o.y - cam.y;
   if (!inView(cam, x, y, 120)) return;
@@ -818,7 +836,7 @@ function drawReefObjectiveMark(ctx, cam, st, t) {
   const o = st && st.reefObj;
   if (!o || o.done || o.skipped || !o.garden) return;
   const O = REEF_GOLD.objective;
-  drawObjectiveRing(ctx, cam, o.garden.x, o.garden.y, O.markerR, '#ffc0b0', t, o.hold, O.hold);
+  drawObjectiveRing(ctx, cam, o.garden.x, o.garden.y, O.markerR, ART.amber, t, o.hold, O.hold);
 }
 
 // 碎冰爆裂：一圈向外炸开的白裂
@@ -884,8 +902,8 @@ function drawDebris(ctx, cam, st, t) {
     const k = Math.max(0, Math.min(1, d.t / TRENCH_GOLD.fall.debrisLife));
     ctx.save();
     ctx.globalAlpha = 0.72;
-    ctx.fillStyle = '#2a343c';
-    ctx.strokeStyle = 'rgba(180,196,208,0.5)';
+    ctx.fillStyle = '#1C2A2C';
+    ctx.strokeStyle = 'rgba(240,230,210,0.38)';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.ellipse(x, y, r.r * 1.05, r.r * 0.82, 0.4, 0, TWO_PI);
@@ -1308,13 +1326,13 @@ function drawLagoonWater(ctx, cam, map, fx, t, low) {
   // 环带浅水：一圈明显更亮更青的通透水
   const g = ctx.createRadialGradient(cx, cy, map.innerR * 0.86, cx, cy, map.midR * 1.5);
   // 只留两道很窄的环带：避免整屏出现一块"无层次的大渐变"（塑料感主因）
-  g.addColorStop(0, 'rgba(36,98,104,0)');
-  g.addColorStop(0.44, 'rgba(42,104,110,0.012)');
-  g.addColorStop(0.50, 'rgba(46,112,118,0.042)');
-  g.addColorStop(0.55, 'rgba(40,96,102,0.016)');
-  g.addColorStop(0.60, 'rgba(46,112,118,0.032)');
-  g.addColorStop(0.65, 'rgba(32,82,90,0.010)');
-  g.addColorStop(1, 'rgba(18,54,64,0)');
+  g.addColorStop(0, 'rgba(30,94,86,0)');
+  g.addColorStop(0.44, 'rgba(42,104,96,0.012)');
+  g.addColorStop(0.50, 'rgba(74,158,147,0.070)');
+  g.addColorStop(0.55, 'rgba(40,96,90,0.024)');
+  g.addColorStop(0.60, 'rgba(74,158,147,0.052)');
+  g.addColorStop(0.65, 'rgba(32,82,78,0.016)');
+  g.addColorStop(1, 'rgba(18,54,56,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, cam.viewW, cam.viewH);
 
@@ -1323,9 +1341,9 @@ function drawLagoonWater(ctx, cam, map, fx, t, low) {
     const x = s.x - cam.x, y = s.y - cam.y;
     if (!inView(cam, x, y, s.rx)) continue;
     const sg = ctx.createRadialGradient(x, y, 4, x, y, Math.max(s.rx, s.ry));
-    sg.addColorStop(0, 'rgba(168,152,104,0.26)');
-    sg.addColorStop(0.6, 'rgba(136,128,88,0.14)');
-    sg.addColorStop(1, 'rgba(110,108,74,0)');
+    sg.addColorStop(0, 'rgba(176,152,100,0.20)');
+    sg.addColorStop(0.6, 'rgba(136,124,84,0.10)');
+    sg.addColorStop(1, 'rgba(110,104,72,0)');
     ctx.fillStyle = sg;
     ctx.beginPath();
     ctx.ellipse(x, y, s.rx, s.ry, s.a || 0, 0, TWO_PI);
@@ -1373,7 +1391,7 @@ function drawLagoonWater(ctx, cam, map, fx, t, low) {
     const by = h1(i, 13) * cam.viewH + Math.cos(t * 0.19 + i * 1.7) * 14;
     const k = 0.5 + 0.5 * Math.sin(t * 0.9 + i * 2.3);
     ctx.globalAlpha = 0.018 + 0.028 * k;
-    ctx.strokeStyle = '#cfe8e2';
+    ctx.strokeStyle = ART.verdigLight;
     ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.ellipse(bx, by, 7 + k * 10, 2.6 + k * 3.2, i * 0.7, 0, TWO_PI);
@@ -1410,7 +1428,7 @@ function drawIceWater(ctx, cam, map, fx, st, t, low) {
     if (!inView(cam, x, y, Math.max(s.rx, s.ry) * 1.4)) continue;
     jaggedPath(ctx, x, y, s.rx, s.ry, s.a || 0, s.jag || 0.18, s.phase || 0);
     // 平涂冰板：两档冰蓝 + 粗墨线（与浮冰/船/鱼同一套轮廓语言）
-    ctx.fillStyle = '#6E9EAC';
+    ctx.fillStyle = '#3A6572';
     ctx.fill();
     ctx.strokeStyle = ART.ink;
     ctx.lineWidth = 2.6;
@@ -1420,7 +1438,7 @@ function drawIceWater(ctx, cam, map, fx, st, t, low) {
     ctx.save();
     jaggedPath(ctx, x, y, s.rx, s.ry, s.a || 0, s.jag || 0.18, s.phase || 0);
     ctx.clip();
-    ctx.fillStyle = 'rgba(198,228,236,0.42)';
+    ctx.fillStyle = 'rgba(184,214,216,0.34)';
     ctx.beginPath();
     ctx.ellipse(x - s.rx * 0.16, y - s.ry * 0.18, s.rx * 0.72, s.ry * 0.62,
       (s.a || 0) - 0.18, 0, TWO_PI);
@@ -1429,7 +1447,7 @@ function drawIceWater(ctx, cam, map, fx, st, t, low) {
     for (let i = 0; i < 3; i++) {
       const px = x + (h1(i, s.x) - 0.5) * s.rx;
       const py = y + (h1(i + 4, s.y) - 0.5) * s.ry;
-      ctx.strokeStyle = i % 2 ? 'rgba(22,54,66,0.62)' : 'rgba(242,252,254,0.62)';
+      ctx.strokeStyle = i % 2 ? 'rgba(10,32,40,0.72)' : 'rgba(240,230,210,0.58)';
       ctx.lineWidth = i % 2 ? 1.8 : 1.4;
       ctx.beginPath();
       ctx.moveTo(px, py);
@@ -1439,7 +1457,7 @@ function drawIceWater(ctx, cam, map, fx, st, t, low) {
     ctx.restore();
     // 霜光斜带（受光上缘）
     ctx.globalAlpha = 0.16 + 0.05 * Math.sin(t * 0.7 + (s.phase || 0));
-    ctx.strokeStyle = '#F2FBFD';
+    ctx.strokeStyle = ART.paperLight;
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(x - s.rx * 0.62, y + s.ry * 0.24);
@@ -1474,9 +1492,9 @@ function drawVillageWater(ctx, cam, map, fx, t, low) {
   const x = v.x - cam.x, y = v.y - cam.y;
   if (inView(cam, x, y, v.r * 2.2)) {
     const g = ctx.createRadialGradient(x, y, 20, x, y, v.r * 2.1);
-    g.addColorStop(0, 'rgba(196,150,86,0.20)');
-    g.addColorStop(0.5, 'rgba(150,132,86,0.11)');
-    g.addColorStop(1, 'rgba(78,118,104,0)');
+    g.addColorStop(0, 'rgba(180,146,78,0.16)');
+    g.addColorStop(0.5, 'rgba(140,124,80,0.09)');
+    g.addColorStop(1, 'rgba(60,110,96,0)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.ellipse(x, y, v.r * 2.1, v.r * 1.5, 0, 0, TWO_PI);
@@ -1510,7 +1528,7 @@ function drawVillageWater(ctx, cam, map, fx, t, low) {
     const sx = sh.x - cam.x, sy = sh.y - cam.y;
     const r = sh.r || 70;
     if (!inView(cam, sx, sy, r * 1.4)) continue;
-    ctx.strokeStyle = 'rgba(226,216,164,0.18)';
+    ctx.strokeStyle = 'rgba(217,164,65,0.20)';
     ctx.lineWidth = 1.3;
     for (let i = 0; i < 2; i++) {
       const k = (t * 0.14 + i * 0.5 + (sh.phase || 0) * 0.1) % 1;
@@ -1524,7 +1542,7 @@ function drawVillageWater(ctx, cam, map, fx, t, low) {
 // 墓场：浑绿低能见度 + 油污 + 漂浮碎屑
 function drawGraveyardWater(ctx, cam, map, fx, t, low) {
   // 整体薄雾：压低能见度（保留水面纹理）
-  ctx.fillStyle = 'rgba(24,52,40,0.13)';
+  ctx.fillStyle = 'rgba(18,44,36,0.15)';
   ctx.fillRect(0, 0, cam.viewW, cam.viewH);
   // 漂移的浑水团：边界清晰一点，避免又变成整片换色
   const n = low ? 4 : 7;
@@ -1587,7 +1605,7 @@ function drawTrenchWater(ctx, cam, map, fx, st, t, low) {
     const a0 = t * 0.16 + i * 0.62;
     const rr = r0 + (r1 - r0) * ((i % 5) / 5);
     ctx.globalAlpha = 0.10 + 0.03 * Math.sin(t + i);
-    ctx.strokeStyle = i % 3 === 0 ? '#8fcbe0' : '#4f8ea6';
+    ctx.strokeStyle = i % 3 === 0 ? ART.amber : '#3E7C78';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.arc(x, y, rr, a0, a0 + 0.9);
@@ -1599,7 +1617,7 @@ function drawTrenchWater(ctx, cam, map, fx, st, t, low) {
     if (!inView(cam, px, py, 40)) continue;
     const k = 0.5 + 0.5 * Math.sin(t * 1.4 + p.phase);
     ctx.globalAlpha = 0.12 + 0.16 * k;
-    ctx.fillStyle = '#9fd8ea';
+    ctx.fillStyle = ART.amberLight;
     ctx.beginPath();
     ctx.arc(px, py, 2.2 + k * 1.6, 0, TWO_PI);
     ctx.fill();
@@ -1626,7 +1644,7 @@ function drawTrenchWater(ctx, cam, map, fx, st, t, low) {
     } else {
       const k = Math.max(0, f.impact / 0.5);
       ctx.globalAlpha = 0.6 * k;
-      ctx.strokeStyle = '#ffd7a8';
+      ctx.strokeStyle = ART.amberLight;
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(px, py, 40 + (1 - k) * 70, 0, TWO_PI);

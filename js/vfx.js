@@ -3,6 +3,7 @@
 // 不使用发光粒子、光点、光晕、光圈、bloom、全屏闪白或色脉冲；同屏全部 source-over 绘制。
 // 性能：所有对象固定容量环形覆写；按 low/mid/high 降级粒子数量与上限。
 import { hitProfile, evolveProfile } from './feedback.js';
+import { ART, P20_COLOR, hexA } from './artstyle.js';
 
 const K_DROP = 0;   // 水珠：带一条弯水线，靠重力画出弧线
 const K_FOAM = 1;   // 泡沫碎屑：贴水面的白色不规则小块
@@ -21,28 +22,28 @@ const R_WALL = 2;   // 泡沫墙：大招/冲击波推起的厚泡沫带
 
 // 武器家族只保留"碎屑材质/水色"，不再用颜色爆点区分
 const FAM = {
-  default: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#6b4a28', scale: '#cfe4e8' },
-  cannon: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#7a552e', scale: '#c8dde2' },
-  fire: { water: '#e8f6f4', foam: '#eadfd0', wood: '#3e2c18', scale: '#d8c8b8' },
-  beacon: { water: '#e8f6f4', foam: '#e8e4d4', wood: '#6a5a3a', scale: '#d8d0b8' },
-  ram: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#5c4428', scale: '#c8dde2' },
-  lightning: { water: '#dff2f6', foam: '#dceef2', wood: '#4a3a24', scale: '#c0dde6' },
-  electric: { water: '#dff2f6', foam: '#dceef2', wood: '#4a3a24', scale: '#c0dde6' },
-  harpoon: { water: '#e8f6f4', foam: '#e8e4d4', wood: '#6b5230', scale: '#d8d0b8' },
-  anchor: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#5c4a36', scale: '#c8d8de' },
-  frost: { water: '#e8f6f4', foam: '#eef4f4', wood: '#5a4a34', scale: '#d8e8f0' },
-  sonic: { water: '#e8f6f4', foam: '#e4f0f0', wood: '#4c3c28', scale: '#d0dce4' },
-  dolphin: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#4c3c28', scale: '#c8dde2' },
-  tentacle: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#4a3a24', scale: '#c8dde2' },
-  vortex: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#4a3a24', scale: '#c8dde6' },
-  mine: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#3e2c18', scale: '#c8dde2' },
-  poison: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#3e2c18', scale: '#c8dde2' },
-  storm: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#4a3a24', scale: '#c8dde2' },
-  charge: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#5c4428', scale: '#c8dde2' },
-  trawl: { water: '#e4f0ee', foam: '#dbe8e4', wood: '#5a4a30', scale: '#c8dcd8' },
-  depth: { water: '#e8f6f4', foam: '#e6f1f0', wood: '#3e2c18', scale: '#c8dde2' },
-  oilspray: { water: '#e8f6f4', foam: '#e6dccc', wood: '#3e2c18', scale: '#d8c8b8' },
-  boss: { water: '#e8f6f4', foam: '#e4f3ef', wood: '#3a2814', scale: '#c8dde2' },
+  default: { water: ART.paper, foam: '#DCD8C4', wood: ART.wood, scale: ART.verdigLight },
+  cannon: { water: ART.paper, foam: '#DCD8C4', wood: ART.woodLight, scale: ART.verdigLight },
+  fire: { water: ART.paper, foam: '#E8DCC6', wood: '#3A2A1C', scale: '#C8B89C' },
+  beacon: { water: ART.paper, foam: '#E4DCC4', wood: '#4A4030', scale: '#D8CCA8' },
+  ram: { water: ART.paper, foam: '#DCD8C4', wood: '#4A3420', scale: ART.verdigLight },
+  lightning: { water: ART.verdigLight, foam: '#C8DCD4', wood: ART.wood, scale: ART.paper },
+  electric: { water: ART.verdigLight, foam: '#C8DCD4', wood: ART.wood, scale: ART.paper },
+  harpoon: { water: ART.paper, foam: '#E4DCC4', wood: ART.woodLight, scale: '#D8CCA8' },
+  anchor: { water: ART.paper, foam: '#DCD8C4', wood: '#4A3A2A', scale: ART.verdigLight },
+  frost: { water: ART.paper, foam: ART.paperLight, wood: '#4A4030', scale: ART.iceLight },
+  sonic: { water: ART.paper, foam: ART.verdigLight, wood: '#3A3024', scale: '#D0DCD4' },
+  dolphin: { water: ART.paper, foam: '#DCD8C4', wood: '#3A3024', scale: ART.verdigLight },
+  tentacle: { water: ART.paper, foam: '#DCD8C4', wood: ART.wood, scale: ART.verdigLight },
+  vortex: { water: ART.paper, foam: '#DCD8C4', wood: ART.wood, scale: ART.verdigLight },
+  mine: { water: ART.paper, foam: '#DCD8C4', wood: '#3A2A1C', scale: ART.verdigLight },
+  poison: { water: ART.paper, foam: '#DCD8C4', wood: '#3A2A1C', scale: ART.verdigLight },
+  storm: { water: ART.paper, foam: '#DCD8C4', wood: ART.wood, scale: ART.verdigLight },
+  charge: { water: ART.paper, foam: '#DCD8C4', wood: '#4A3420', scale: ART.verdigLight },
+  trawl: { water: '#E4ECE2', foam: '#D4D8C8', wood: '#4A4030', scale: ART.verdigLight },
+  depth: { water: ART.paper, foam: '#D8E0D4', wood: '#3A2A1C', scale: ART.verdigLight },
+  oilspray: { water: ART.paper, foam: '#E4D8C0', wood: '#3A2A1C', scale: '#D8C4A4' },
+  boss: { water: ART.paper, foam: '#DCD8C4', wood: '#3A2A1C', scale: ART.verdigLight },
 };
 const WOOD_SRC = { cannon: 1, harpoon: 1, ballista: 1, ram: 1, anchor: 1, mine: 1, boss: 1 };
 
@@ -235,7 +236,7 @@ export class Vfx {
     p.vx = (Math.random() - 0.5) * 14;
     p.vy = -18 - Math.random() * 30;
     p.t = life; p.max = life; p.size = r; p.size2 = r;
-    p.col = col || '#d8f6f2'; p.drag = 0.92; p.grav = 0;
+    p.col = col || ART.paper; p.drag = 0.92; p.grav = 0;
     p.rot = 0; p.rotv = 0; p.seed = Math.random() * 9;
     return p;
   }
@@ -299,7 +300,7 @@ export class Vfx {
       const jd = (6 + Math.random() * 14) * Math.max(0.5, sc);
       this._drop(x + Math.cos(ja) * jd, y + Math.sin(ja) * jd * 0.7, a, sp,
         0.3 + Math.random() * 0.36, 0.8 + Math.random() * 1.0 * Math.max(0.5, sc),
-        i % 3 === 0 ? '#ffffff' : '#d8eeec', 190, 1);
+        i % 3 === 0 ? ART.paperLight : '#d8eeec', 190, 1);
     }
     if (this.quality > 0) {
       const fn = this._n(2 + Math.round(2 * sc));
@@ -308,7 +309,7 @@ export class Vfx {
         this._foam(x + Math.cos(a) * (6 + Math.random() * 18 * sc),
           y + Math.sin(a) * (4 + Math.random() * 10 * sc),
           a, 18 + Math.random() * 26, 0.42 + Math.random() * 0.3,
-          1.2 + Math.random() * 2.2 * sc, '#e4f3ef');
+          1.2 + Math.random() * 2.2 * sc, ART.paper);
       }
     }
   }
@@ -428,7 +429,7 @@ export class Vfx {
       const sp = R * (0.8 + Math.random() * 0.7);
       this._drop(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7, a, sp,
         0.32 + Math.random() * 0.3, 1.4 + Math.random() * 1.8,
-        i % 3 === 0 ? '#ffffff' : '#d8eeec', 190, 1);
+        i % 3 === 0 ? ART.paperLight : '#d8eeec', 190, 1);
     }
     if (this.quality > 0) {
       const fn = this._n(18);
@@ -437,13 +438,13 @@ export class Vfx {
         const d = R * (0.35 + Math.random() * 0.55);
         this._foam(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7,
           a, 24 + Math.random() * 44, 0.6 + Math.random() * 0.5,
-          1.6 + Math.random() * 3.2, '#e4f3ef');
+          1.6 + Math.random() * 3.2, ART.paper);
       }
     }
   }
 
   // 进化：水面顶起一圈浪，水柱从船周喷起，没有光环
-  evolveBurst(x, y, color = '#e8f6f4') {
+  evolveBurst(x, y, color = ART.paper) {
     this.splash(x, y, 1.7);
     this._ring(x, y, 12, 190, 0.62, R_WAVE, 2.6, 0.4, Math.random() * 9);
     this._ring(x, y, 28, 236, 0.85, R_FOAM, 2.0, 0.3, Math.random() * 9);
@@ -453,7 +454,7 @@ export class Vfx {
       const d = 18 + Math.random() * 26;
       this._drop(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7, a,
         150 + Math.random() * 170, 0.4 + Math.random() * 0.35,
-        1.4 + Math.random() * 1.6, i % 3 === 0 ? '#ffffff' : color, 190, 1);
+        1.4 + Math.random() * 1.6, i % 3 === 0 ? ART.paperLight : color, 190, 1);
     }
   }
 
@@ -489,7 +490,7 @@ export class Vfx {
     if (kill) {
       if (heavy) this._ring(x, y, 8 * kindSc, (52 + 10 * ti) * kindSc, 0.5, R_WAVE, 1.6, 0.3, Math.random() * 9);
       const cn = this.quality === 0 ? 1 : this._n(heavy ? 3 + ti : 1);
-      const chunkCol = p.style === 'frost' ? '#dff8ff' : (heavy ? fam.wood : fam.scale);
+      const chunkCol = p.style === 'frost' ? ART.iceLight : (heavy ? fam.wood : fam.scale);
       for (let i = 0; i < cn; i++) {
         const a = a0 + (Math.random() - 0.5) * 2.8;
         this._chunk(x, y, a, 100 + Math.random() * 120, 0.35 + Math.random() * 0.25,
@@ -535,7 +536,7 @@ export class Vfx {
       case 'lightning': {
         // 引雷桅杆：冷白电弧碎屑 + 少量水珠 + 细泡沫环，无血雾/木屑
         ringFoam(22 + 8 * ti, 0.24, 1.6, 0.56);
-        drops(5, Math.random() * 6.28, 6.28, 180, 320, '#eafaff', 60, 0.12, 0.24, 1.0, 2.0);
+        drops(5, Math.random() * 6.28, 6.28, 180, 320, ART.paperLight, 60, 0.12, 0.24, 1.0, 2.0);
         drops(3, a0, 2.2, 130, 220, '#bfe8ff', 120, 0.16, 0.28, 1.0, 1.8);
         scales(1, '#d8f0f6');
         break;
@@ -599,7 +600,7 @@ export class Vfx {
             (1.4 + Math.random() * 1.7) * sc,
             i % 3 === 0 ? '#e8fcff' : i % 3 === 1 ? '#bff2ff' : '#9fe8ff');
         }
-        drops(3, a0, 2.4, 80, 150, '#eafcff', 60, 0.18, 0.3, 1.0, 1.6);
+        drops(3, a0, 2.4, 80, 150, ART.paper, 60, 0.18, 0.3, 1.0, 1.6);
         break;
       }
       case 'mine': {
@@ -747,12 +748,12 @@ export class Vfx {
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
       this._drop(x + Math.cos(a) * 24, y + Math.sin(a) * 16, a, 140 + Math.random() * 150,
-        0.38 + Math.random() * 0.32, 1.4 + Math.random() * 1.6, i % 4 === 0 ? '#ffffff' : fam.water, 190, 1);
+        0.38 + Math.random() * 0.32, 1.4 + Math.random() * 1.6, i % 4 === 0 ? ART.paperLight : fam.water, 190, 1);
     }
   }
 
   // 武器升级（选卡变强）：船周一圈武器材质色环 + 少量同系碎屑，立刻看见"这把变强了"
-  levelUp(x, y, kind = null, color = '#b8e8dc') {
+  levelUp(x, y, kind = null, color = ART.verdigLight) {
     const p = kind ? evolveProfile(kind) : null;
     const fam = (p && FAM[p.fam]) || FAM.default;
     const col = color || fam.water;
@@ -804,7 +805,7 @@ export class Vfx {
     for (let i = 0; i < (this.quality === 0 ? 2 : this._n(4)); i++) {
       const a = back + (Math.random() - 0.5) * 1.6;
       this._foam(x + Math.cos(back) * (24 + Math.random() * 16), y + Math.sin(back) * (24 + Math.random() * 12),
-        a, 20 + Math.random() * 30, 0.5 + Math.random() * 0.3, 1.4 + Math.random() * 2.4, '#e4f3ef');
+        a, 20 + Math.random() * 30, 0.5 + Math.random() * 0.3, 1.4 + Math.random() * 2.4, ART.paper);
     }
   }
 
@@ -930,7 +931,7 @@ export class Vfx {
       const a = -Math.PI / 2 + (Math.random() - 0.5) * 0.95;
       this._drop(x + (Math.random() - 0.5) * radius * 0.35, y, a,
         220 + Math.random() * 260, 0.45 + Math.random() * 0.3,
-        1.5 + Math.random() * 2.2, i % 3 === 0 ? '#ffffff' : (evolved ? '#fff0d0' : '#dff2f4'), 280, 1);
+        1.5 + Math.random() * 2.2, i % 3 === 0 ? ART.paperLight : (evolved ? '#fff0d0' : '#dff2f4'), 280, 1);
     }
     const bn = this.quality === 0 ? 4 : this._n(10);
     for (let i = 0; i < bn; i++) {
@@ -1068,7 +1069,7 @@ export class Vfx {
         ctx.ellipse(x, y, p.size * grow, p.size * grow * 0.55, p.rot, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = k * 0.16;
-        ctx.strokeStyle = '#6d7f78';
+        ctx.strokeStyle = ART.slateLight;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.ellipse(x, y, p.size * grow * 0.8, p.size * grow * 0.44, p.rot, 0, Math.PI * 2);
@@ -1113,13 +1114,13 @@ export class Vfx {
         // 水面被压下去的暗色凹陷 + 浪冠白线
         ctx.globalAlpha = fade * 0.55;
         ctx.strokeStyle = 'rgba(6,24,28,1)';
-        ctx.lineWidth = Math.max(1.4, r.w * 2.2 * (1 - k) + 1);
+        ctx.lineWidth = Math.max(2.0, 2.4 * (0.6 + 0.4 * (1 - k)));
         ctx.beginPath();
         ctx.ellipse(x, y, rad * 1.04, rad * 1.04 * yk, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.globalAlpha = fade * 0.5;
-        ctx.strokeStyle = '#dfeeec';
-        ctx.lineWidth = Math.max(0.8, r.w * (1 - k) + 0.5);
+        ctx.strokeStyle = ART.paper;
+        ctx.lineWidth = Math.max(1.4, 1.8 * (0.6 + 0.4 * (1 - k)));
         ctx.beginPath();
         ctx.ellipse(x, y, rad, rad * yk, 0, 0, Math.PI * 2);
         ctx.stroke();
@@ -1127,21 +1128,21 @@ export class Vfx {
         // 泡沫墙：暗色水槽 → 厚泡沫带 → 锯齿状浪冠 → 沿圈翻起的泡沫块
         ctx.globalAlpha = fade * 0.5;
         ctx.strokeStyle = 'rgba(4,18,22,1)';
-        ctx.lineWidth = Math.max(3, r.w * 3.4 * (0.45 + 0.75 * (1 - k)));
+        ctx.lineWidth = Math.max(3.2, 3.2 * (0.5 + 0.5 * (1 - k)));
         ctx.beginPath();
         ctx.ellipse(x, y, rad * 1.03, rad * 1.03 * yk, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.globalAlpha = fade * 0.45;
-        ctx.strokeStyle = '#b6d6d2';
-        ctx.lineWidth = Math.max(4, r.w * 2.0 * (0.55 + 0.8 * (1 - k)));
+        ctx.strokeStyle = ART.verdigLight;
+        ctx.lineWidth = Math.max(2.4, 2.4 * (0.6 + 0.4 * (1 - k)));
         ctx.beginPath();
         ctx.ellipse(x, y, rad, rad * yk, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.globalAlpha = fade * 0.88;
-        ctx.strokeStyle = '#f2fbf8';
+        ctx.strokeStyle = ART.paperLight;
         ctx.setLineDash([rad * 0.16, rad * 0.09]);
         ctx.lineDashOffset = r.seed * 8 - k * 30;
-        ctx.lineWidth = Math.max(1.4, r.w * (1 - k) * 1.25 + 0.9);
+        ctx.lineWidth = Math.max(1.6, 1.6 * (0.6 + 0.4 * (1 - k)));
         ctx.beginPath();
         ctx.ellipse(x, y, rad, rad * yk, 0, 0, Math.PI * 2);
         ctx.stroke();
@@ -1154,13 +1155,13 @@ export class Vfx {
           const fx = x + Math.cos(a) * rad;
           const fy = y + Math.sin(a) * rad * yk;
           ctx.globalAlpha = fade * (0.48 + 0.32 * (1 - k));
-          ctx.fillStyle = '#eef8f5';
+          ctx.fillStyle = ART.paper;
           ctx.beginPath();
           ctx.ellipse(fx, fy - lift * 7, 2.6 + lift * 3.8, 1.7 + lift * 2.8, a, 0, Math.PI * 2);
           ctx.fill();
           if (i % 2 === 0) {
             ctx.globalAlpha = fade * 0.32 * (1 - k);
-            ctx.strokeStyle = '#eef8f5';
+            ctx.strokeStyle = ART.paper;
             ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.moveTo(x + Math.cos(a) * rad * 0.94, y + Math.sin(a) * rad * 0.94 * yk);
@@ -1171,10 +1172,10 @@ export class Vfx {
       } else {
         // 泡沫环：贴水面的虚线泡沫，内侧再补一圈细泡沫
         ctx.globalAlpha = fade * 0.68;
-        ctx.strokeStyle = '#e8f5f2';
+        ctx.strokeStyle = ART.paper;
         ctx.setLineDash([rad * 0.28, rad * 0.18]);
         ctx.lineDashOffset = r.seed * 6 - k * 24;
-        ctx.lineWidth = Math.max(0.8, r.w * (0.7 + 0.6 * (1 - k)));
+        ctx.lineWidth = Math.max(1.2, 1.6 * (0.6 + 0.4 * (1 - k)));
         ctx.beginPath();
         ctx.ellipse(x, y, rad, rad * yk, 0, 0, Math.PI * 2);
         ctx.stroke();
@@ -1275,7 +1276,7 @@ export class Vfx {
         ctx.closePath();
         ctx.fill();
         ctx.globalAlpha = Math.min(1, k) * 0.4;
-        ctx.strokeStyle = '#6f8a90';
+        ctx.strokeStyle = ART.slateLight;
         ctx.lineWidth = 0.6;
         ctx.beginPath();
         ctx.ellipse(0, 0, p.size * 0.7, p.size2 * 0.7, 0, 0, Math.PI);
@@ -1290,7 +1291,7 @@ export class Vfx {
         ctx.arc(x, y, rr, 0, Math.PI * 2);
         ctx.stroke();
         ctx.globalAlpha = k * 0.45;
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = ART.paperLight;
         ctx.beginPath();
         ctx.arc(x - rr * 0.32, y - rr * 0.32, rr * 0.24, 0, Math.PI * 2);
         ctx.fill();

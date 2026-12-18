@@ -44,6 +44,12 @@
       { "type": "file", "value": "联机接入说明.md" },
       { "type": "file", "value": "设计文档.md" },
       { "type": "file", "value": "js/net/联机大厅接入说明.md" },
+      { "type": "folder", "value": "assets/p20/src" },
+      { "type": "folder", "value": "assets/p20/export" },
+      { "type": "folder", "value": "assets/p20/preview" },
+      { "type": "folder", "value": "assets/p20/tools" },
+      { "type": "folder", "value": "assets/p20/first48h" },
+      { "type": "file", "value": "assets/p20/manifest.json" },
       { "type": "file", "value": "assets/sprites/fx_hit_1.png" },
       { "type": "file", "value": "assets/sprites/fx_hit_2.png" },
       { "type": "file", "value": "assets/sprites/fx_hit_3.png" }

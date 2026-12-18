@@ -8,7 +8,7 @@
 import { CONFIG } from './config.js';
 import { BIOME_BOSSES } from './content.js';
 import { ISLES_GOLD } from './islesgold.js';
-import { ART, WARN, hexA as bossHexA, radialGlow, halo as bossHalo, inkStroke, dangerPath, dangerDisc } from './artstyle.js';
+import { ART, WARN, hexA as bossHexA, inkStroke, dangerPath, dangerDisc } from './artstyle.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -885,7 +885,7 @@ export class BiomeBoss {
   }
 
   // ─────────────── 渲染 ───────────────
-  renderUnder(ctx, cam, sea) {
+  renderUnder(ctx, cam, sea, images = null) {
     if (!this.active) return;
     const px = this.x - cam.x, py = this.y - cam.y;
     const t = sea ? sea.time : this.time;
@@ -919,17 +919,10 @@ export class BiomeBoss {
     ctx.globalAlpha = this.state === 'dead'
       ? Math.max(0, this.timer / 1.6) * 0.85
       : 0.6 + 0.4 * k;
-    // 焦点柔光：BOSS 出水后像从墨海里"点"出来的一团光，轮廓永远压过背景
-    if (this.state !== 'dead') {
-      const glowCol = this.type === 'reef' ? ART.coralLight
-        : this.type === 'ice' ? ART.iceLight
-        : this.type === 'village' ? ART.amber
-        : this.type === 'graveyard' ? ART.paper
-        : ART.ice;
-      const glowK = this.type === 'ice' || this.type === 'graveyard' ? 0.24 : 0.19;
-      radialGlow(ctx, 0, 0, 200, glowCol, glowK * this.spawnT);
-    }
-    this._drawBody(ctx, t);
+    // P20-08：去掉圆形焦点光晕；有 P20-06 木刻肖像时以肖像为主辨识面（旧剪影仅作兜底）
+    const portraitImg = images && images.get ? images.get(`p20Boss_${this.type}`) : null;
+    if (!portraitImg) this._drawBody(ctx, t);
+    this._drawPortrait(ctx, t, images);
     ctx.restore();
   }
 
@@ -1348,6 +1341,44 @@ export class BiomeBoss {
     ctx.restore();
   }
 
+  // P20-08：P20-06 Boss 肖像/关键帧 —— 木刻线描主视觉，叠在既有剪影之上；
+  // 只替换/强化外观，不改任何读招、预警、阶段或判定。
+  _drawPortrait(ctx, t, images) {
+    const imgs = images || this._images;
+    if (!imgs || !imgs.get) return;
+    const img = imgs.get(`p20Boss_${this.type}`);
+    if (!img) return;
+    const baseA = ctx.globalAlpha;
+    const deadK = this.state === 'dead' ? Math.max(0, this.timer / 1.6) : 1;
+    const breathe = 1 + 0.018 * Math.sin(t * 2.1 + (this.type === 'village' ? 1.2 : 0));
+    const tumble = this.type === 'ice' ? Math.sin(t * 1.4) * 0.02 : 0;
+    // 不同 Boss 的肖像占幅：鲸/缝合怪更横，海妖更窄高
+    const S = this.type === 'ice' ? 344 : this.type === 'village' ? 300 : this.type === 'trench' ? 332 : 330;
+    ctx.save();
+    ctx.globalAlpha = baseA * (this.state === 'dead' ? deadK * 0.88 : 0.96);
+    ctx.scale(breathe, breathe);
+    ctx.rotate(tumble);
+    // 墨底线稿衬底（非发光、非圆环）：把肖像从墨海里切出来
+    ctx.fillStyle = 'rgba(6,22,27,0.42)';
+    ctx.beginPath();
+    ctx.ellipse(0, S * 0.06, S * 0.46, S * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.drawImage(img, -S / 2, -S / 2, S, S);
+    // 铜钉四角刻线（与 P20-06 肖像边框同一语言，不遮预警）
+    ctx.globalAlpha = baseA * 0.72;
+    ctx.strokeStyle = ART.amber;
+    ctx.lineWidth = 2.2;
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4;
+      const r0 = S * 0.45, r1 = S * 0.52;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0 + S * 0.04);
+      ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1 + S * 0.04);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   // 五种剪影：颜色/轮廓/附属结构都不同，远看能认出是哪片海的终局
   // P18-E2：统一「绘本墨线 + 有限色块 + 焦点柔光」，剪影在 40px 仍可区分。
   _drawBody(ctx, t) {
@@ -1366,9 +1397,9 @@ export class BiomeBoss {
       ctx.quadraticCurveTo(-152, 36, -164, 78);
       ctx.quadraticCurveTo(-100, 26, -66, 0);
       ctx.closePath();
-      ctx.fillStyle = '#26465A';
+      ctx.fillStyle = '#123B3B';
       ctx.fill(); ink(4.8);
-      ctx.fillStyle = '#3E6880';
+      ctx.fillStyle = '#2C665D';
       ctx.beginPath();
       ctx.moveTo(-78, 0);
       ctx.quadraticCurveTo(-108, -22, -152, -62);
@@ -1400,7 +1431,7 @@ export class BiomeBoss {
         ctx.quadraticCurveTo(-22, s * 96, -70, s * 74);
         ctx.quadraticCurveTo(-32, s * 52, 6, s * 28);
         ctx.closePath();
-        ctx.fillStyle = '#2F5870';
+        ctx.fillStyle = '#1E5556';
         ctx.fill(); ink(4);
       }
       // 主躯干：平涂三块（暗腹 / 主背 / 左上受光）
@@ -1410,11 +1441,11 @@ export class BiomeBoss {
       ctx.quadraticCurveTo(-122, 0, -94, 36);
       ctx.bezierCurveTo(-24, 70, 84, 62, 140, 0);
       ctx.closePath();
-      ctx.fillStyle = '#234A5E';
+      ctx.fillStyle = '#123B3B';
       ctx.fill();
       ctx.save();
       ctx.clip();
-      ctx.fillStyle = '#3A6A84';
+      ctx.fillStyle = '#2C665D';
       ctx.beginPath();
       ctx.moveTo(130, 0);
       ctx.bezierCurveTo(76, -55, -24, -62, -90, -32);
@@ -1422,7 +1453,7 @@ export class BiomeBoss {
       ctx.bezierCurveTo(-20, -24, 76, -20, 130, 0);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = '#C4E2EC';
+      ctx.fillStyle = '#B8D6D8';
       ctx.beginPath();
       ctx.ellipse(-10, 36, 98, 24, 0.04, 0, TWO_PI);
       ctx.fill();
@@ -1512,12 +1543,12 @@ export class BiomeBoss {
         ctx.closePath();
       };
       bodyPath();
-      ctx.fillStyle = '#241510';
+      ctx.fillStyle = '#1C1410';
       ctx.fill();
       ctx.save(); ctx.clip();
-      ctx.fillStyle = '#3E2218';
+      ctx.fillStyle = '#3A2A1C';
       ctx.beginPath(); ctx.ellipse(-14, -8, 28, 54, -0.1, 0, TWO_PI); ctx.fill();
-      ctx.fillStyle = '#B8553A';
+      ctx.fillStyle = '#C94B3A';
       ctx.beginPath(); ctx.ellipse(-4, 48, 34, 18, 0, 0, TWO_PI); ctx.fill();
       ctx.restore();
       bodyPath(); ink(5);
@@ -1529,7 +1560,7 @@ export class BiomeBoss {
         ctx.quadraticCurveTo(s * 112, -52, s * 88, -26);
         ctx.quadraticCurveTo(s * 68, -6, s * 42, 12);
         ctx.closePath();
-        ctx.fillStyle = '#2E1C14';
+        ctx.fillStyle = '#2A1E14';
         ctx.fill(); ink(4);
         // 三根纸色爪
         for (let k = 0; k < 3; k++) {
@@ -1582,7 +1613,7 @@ export class BiomeBoss {
         ctx.lineTo(i * 15 + 7 + Math.sin(t * 3 + i) * 6, 98 + Math.abs(i) * 3);
         ctx.lineTo(i * 15 + 13, 62);
         ctx.closePath();
-        ctx.fillStyle = i % 2 ? '#3A2418' : '#4A2C1A';
+        ctx.fillStyle = i % 2 ? '#3A2A1C' : '#4A3420';
         ctx.fill(); ink(2.8);
       }
       ctx.restore();
@@ -1634,12 +1665,12 @@ export class BiomeBoss {
         ctx.closePath();
       };
       hull();
-      ctx.fillStyle = '#3A2818';
+      ctx.fillStyle = '#3A2A1C';
       ctx.fill();
       ctx.save(); ctx.clip();
-      ctx.fillStyle = '#5A4026';
+      ctx.fillStyle = '#4A3420';
       ctx.beginPath(); ctx.ellipse(-6, -30, 98, 26, 0, 0, TWO_PI); ctx.fill();
-      ctx.fillStyle = '#8A6840';
+      ctx.fillStyle = '#5A4026';
       ctx.beginPath(); ctx.ellipse(-18, -40, 72, 11, 0, 0, TWO_PI); ctx.fill();
       // 板缝
       ctx.strokeStyle = bossHexA(ART.ink, 0.6);
@@ -1704,7 +1735,7 @@ export class BiomeBoss {
         ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * 0.78);
         ctx.lineTo(Math.cos(a + half) * 108, Math.sin(a + half) * 80);
         ctx.closePath();
-        ctx.fillStyle = big ? '#28425E' : '#1C2C42';
+        ctx.fillStyle = big ? '#1E4A52' : '#123B3B';
         ctx.fill(); ink(4.2);
         if (big) {
           ctx.beginPath();
@@ -1718,10 +1749,10 @@ export class BiomeBoss {
       }
       // 外环
       ctx.beginPath(); ctx.ellipse(0, 0, 128, 94, 0, 0, TWO_PI);
-      ctx.fillStyle = '#16263C'; ctx.fill(); ink(5);
+      ctx.fillStyle = '#0B2426'; ctx.fill(); ink(5);
       // 内环（口）
       ctx.beginPath(); ctx.ellipse(0, 0, 88, 63, 0, 0, TWO_PI);
-      ctx.fillStyle = '#040A14'; ctx.fill(); ink(4);
+      ctx.fillStyle = '#06161B'; ctx.fill(); ink(4);
       // 齿：内外两圈三角，纸色/冰色 + 墨线
       for (let ring = 0; ring < 2; ring++) {
         const n = ring === 0 ? 14 : 10;
@@ -1741,7 +1772,19 @@ export class BiomeBoss {
       }
       // 深渊核：冷光 + 墨瞳
       const pulse = 0.5 + 0.5 * Math.sin(t * 2.6);
-      bossHalo(ctx, 0, 0, 52, 42, ART.ice, 0.34 + 0.24 * pulse);
+      // 裂谷核心：不画圆形光晕，用四芒刻线替代
+      ctx.save();
+      ctx.globalAlpha *= 0.6 + 0.25 * pulse;
+      ctx.strokeStyle = ART.amberLight;
+      ctx.lineWidth = 2.2;
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + 0.35;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 40, Math.sin(a) * 34);
+        ctx.lineTo(Math.cos(a) * (58 + pulse * 6), Math.sin(a) * (48 + pulse * 5));
+        ctx.stroke();
+      }
+      ctx.restore();
       ctx.fillStyle = ART.ice;
       ctx.beginPath(); ctx.arc(0, 0, 26 + pulse * 7, 0, TWO_PI); ctx.fill(); ink(3.6);
       ctx.fillStyle = ART.inkBlue;
@@ -1811,7 +1854,7 @@ export class BiomeBoss {
       }
       // 主冠：平涂三块（位置略下移，给头顶鹿角让出剪影空间）
       ctx.beginPath(); ctx.ellipse(0, 12, 116, 76, 0, 0, TWO_PI);
-      ctx.fillStyle = '#4A2824'; ctx.fill(); ink(5);
+      ctx.fillStyle = '#3A2A20'; ctx.fill(); ink(5);
       ctx.save(); ctx.clip();
       ctx.fillStyle = ART.coral;
       ctx.beginPath(); ctx.ellipse(-16, -4, 88, 52, -0.1, 0, TWO_PI); ctx.fill();
@@ -1830,7 +1873,7 @@ export class BiomeBoss {
       ctx.quadraticCurveTo(2, 48, 44, 26);
       ctx.quadraticCurveTo(18, 56, -22, 50);
       ctx.closePath();
-      ctx.fillStyle = '#12090A';
+      ctx.fillStyle = '#120B0A';
       ctx.fill(); ink(3);
       ctx.fillStyle = ART.paper;
       for (let i = 0; i < 5; i++) {
@@ -1840,7 +1883,19 @@ export class BiomeBoss {
         ctx.closePath(); ctx.fill(); ink(1.6);
       }
       // 核心眼：纸白虹膜 + 墨瞳 + 光晕
-      bossHalo(ctx, 34, 0, 34, 34, ART.amberLight, 0.34);
+      // 核心眼：灯金四芒刻线（不画圆形光晕）
+      ctx.save();
+      ctx.globalAlpha *= 0.55 + 0.2 * Math.sin(t * 2.2);
+      ctx.strokeStyle = ART.amberLight;
+      ctx.lineWidth = 1.8;
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + 0.35;
+        ctx.beginPath();
+        ctx.moveTo(34 + Math.cos(a) * 22, Math.sin(a) * 22);
+        ctx.lineTo(34 + Math.cos(a) * 36, Math.sin(a) * 36);
+        ctx.stroke();
+      }
+      ctx.restore();
       ctx.fillStyle = ART.paperLight;
       ctx.beginPath(); ctx.arc(34, 0, 17, 0, TWO_PI); ctx.fill(); ink(3);
       ctx.fillStyle = ART.amber;

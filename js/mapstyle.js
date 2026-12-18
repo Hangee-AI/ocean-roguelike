@@ -1,7 +1,7 @@
 // 地图专属地貌绘制：冰面 / 冰裂 / 渔村 / 浅滩 / 深沟 / 热泉余烬
 // 只负责画“这张图长什么样”，不参与碰撞与数值；具体密度由 MapGen 按 low/mid/high 生成。
 // 与 game.js 的通用地标（海藻/沉船/珊瑚/灯塔）分开，避免和画面特效线改同一批函数。
-import { ART, WARN, hexA as artHexA, halo as paintHalo, inkStroke } from './artstyle.js';
+import { ART, WARN, hexA as artHexA, inkStroke } from './artstyle.js';
 
 // 与 game.js._rockPath 同一套不规则轮廓：保证冰面/礁石共用碰撞外形
 export function rockPath(ctx, rock, k = 1) {
@@ -55,7 +55,7 @@ export function drawIceRock(ctx, rock, t, h, tier) {
 
   // ③ 侧壁：平涂错层叠（暗蓝 / 冰蓝 / 浅冰），层数=高度感（冰脊更厚）
   const layers = low ? 2 : ridge ? 4 : 3;
-  const sideCols = ['#274A5A', '#3E6C7E', '#6E9EAC', '#A8CCD6'];
+  const sideCols = ['#14303A', '#274C58', '#3F727C', '#86AEB6'];
   for (let i = layers; i >= 1; i--) {
     const k = 1 - i * 0.075;
     ctx.save();
@@ -71,12 +71,12 @@ export function drawIceRock(ctx, rock, t, h, tier) {
   ctx.save();
   ctx.translate(-r * 0.10, -r * 0.14);
   rockPath(ctx, rock, ridge ? 0.74 : 0.68);
-  ctx.fillStyle = '#C6E4EC';
+  ctx.fillStyle = '#B8D2D4';
   ctx.fill();
-  inkStroke(ctx, 2.6, ART.ink);
+  inkStroke(ctx, 3.0, ART.ink);
   // 顶面受光块（左上）
   rockPath(ctx, rock, ridge ? 0.56 : 0.48);
-  ctx.fillStyle = '#E6F6FA';
+  ctx.fillStyle = '#E4ECE2';
   ctx.fill();
   ctx.restore();
 
@@ -86,7 +86,7 @@ export function drawIceRock(ctx, rock, t, h, tier) {
   ctx.clip();
   const hits = rock.hits || 0;
   const crackN = 3 + Math.min(4, hits * 2);
-  ctx.strokeStyle = artHexA('#2A5A6C', 0.78);
+  ctx.strokeStyle = artHexA(ART.tide, 0.85);
   ctx.lineWidth = Math.max(1.6, r * 0.045);
   for (let i = 0; i < crackN; i++) {
     const a = ph + i * 1.7;
@@ -99,7 +99,7 @@ export function drawIceRock(ctx, rock, t, h, tier) {
   }
   if (ridge) {
     // 冰脊棱线：纸色长折光，强调"整条冰墙"
-    ctx.strokeStyle = artHexA('#F2FCFE', 0.72);
+    ctx.strokeStyle = artHexA(ART.paper, 0.78);
     ctx.lineWidth = Math.max(2.0, r * 0.06);
     ctx.beginPath();
     ctx.moveTo(-r * 1.05 * girth, -r * 0.18);
@@ -108,7 +108,7 @@ export function drawIceRock(ctx, rock, t, h, tier) {
   }
   // 雪帽/霜斑：两笔纸白块
   ctx.globalAlpha = 0.85;
-  ctx.fillStyle = '#F2FBFC';
+  ctx.fillStyle = ART.paper;
   const caps = ridge ? 3 : 2;
   for (let i = 0; i < caps; i++) {
     const a = ph * 1.7 + i * 1.9;
@@ -122,11 +122,11 @@ export function drawIceRock(ctx, rock, t, h, tier) {
   // ⑥ 外轮廓墨线 + 左上受光边
   rockPath(ctx, rock, 0.99);
   ctx.globalAlpha = 1;
-  inkStroke(ctx, ridge ? 3.2 : 2.8, ART.ink);
+  inkStroke(ctx, ridge ? 3.6 : 3.1, ART.ink);
   ctx.save();
   rockPath(ctx, rock, 0.99);
   ctx.clip();
-  ctx.strokeStyle = artHexA('#EAF8FC', 0.72);
+  ctx.strokeStyle = artHexA(ART.paperLight, 0.78);
   ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.arc(-r * 0.12, -r * 0.14, r * 0.94, Math.PI * 0.86, Math.PI * 1.92);
@@ -185,14 +185,14 @@ export function drawIceCrack(ctx, x, y, L, t) {
   ctx.stroke();
   // 冰晶高光：先铺一层宽冷光，保证 1280 总览下也读得出裂缝
   ctx.globalAlpha = pulse * 0.22;
-  ctx.strokeStyle = '#d8f2f6';
+  ctx.strokeStyle = ART.paper;
   ctx.lineWidth = 7;
   ctx.beginPath();
   ctx.moveTo(pts[0].x, pts[0].y);
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
   ctx.stroke();
   ctx.globalAlpha = Math.min(0.85, pulse + 0.1);
-  ctx.strokeStyle = '#d9f4f8';
+  ctx.strokeStyle = ART.paperLight;
   ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.moveTo(pts[0].x, pts[0].y);
@@ -236,7 +236,6 @@ export function drawHut(ctx, x, y, L, t, tier, images) {
     ctx.fillRect(x - w * 0.3, ay + 4 * s, w * 0.11, 14 * s);
     ctx.fillRect(x + w * 0.19, ay + 4 * s, w * 0.11, 14 * s);
     // ③ 贴图本体：屋顶朝上、桩尖沉进水里（先垫一圈柔和暖光/墨边，暗海里读得出屋子轮廓）
-    if (!L.burnt) paintHalo(ctx, x, top + h * 0.45, w * 0.72, h * 0.55, ART.amber, 0.10);
     ctx.globalAlpha = 1;
     ctx.drawImage(tex, x - w / 2, top, w, h);
     // ④ 烧毁：屋顶压暗
@@ -247,30 +246,31 @@ export function drawHut(ctx, x, y, L, t, tier, images) {
       ctx.ellipse(x, top + h * 0.32, w * 0.4, h * 0.3, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-    // ⑤ 暖灯：贴在贴图灯位，活着的屋子会呼吸
+    // ⑤ 暖灯：灯金四芒刻线（不画圆形光晕，避免和预警圈混淆）
     if (!L.burnt) {
       const pulse = 0.6 + 0.3 * Math.sin(t * 2.1 + ph);
       const ly = top + h * 0.66;
-      const g = ctx.createRadialGradient(x, ly, 1, x, ly, 22 * s);
-      g.addColorStop(0, `rgba(255,206,126,${(0.2 + 0.1 * pulse).toFixed(3)})`);
-      g.addColorStop(0.5, 'rgba(255,170,80,0.05)');
-      g.addColorStop(1, 'rgba(255,150,60,0)');
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(x, ly, 22 * s, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.save();
+      ctx.globalAlpha = 0.55 + 0.3 * pulse;
+      ctx.strokeStyle = ART.amberLight;
+      ctx.lineWidth = Math.max(1.2, 1.6 * s);
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + (i % 2 ? 0.35 : -0.2);
+        const r0 = 3.2 * s, r1 = (9 + 3 * pulse) * s;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(a) * r0, ly + Math.sin(a) * r0);
+        ctx.lineTo(x + Math.cos(a) * r1, ly + Math.sin(a) * r1);
+        ctx.stroke();
+      }
+      ctx.fillStyle = ART.paperLight;
+      ctx.beginPath(); ctx.arc(x, ly, 2.0 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
     // ⑥ 被点燃：火舌 + 浓烟（机制不变，火焰贴在贴图屋顶上）
     if (L.burning > 0 || L.burnt) {
       const fireK = L.burning > 0 ? Math.min(1, L.burning / 1.2 + 0.35) : 0;
       if (fireK > 0) {
         const cy = top + h * 0.3;
-        ctx.globalAlpha = 0.16 + 0.08 * Math.sin(t * 9 + ph);
-        ctx.fillStyle = WARN.danger;
-        ctx.beginPath();
-        ctx.arc(x, cy, 28 * s, 0, Math.PI * 2);
-        ctx.fill();
         for (let i = 0; i < 3; i++) {
           const flick = Math.sin(t * 11 + i * 2.1 + ph) * 2.4;
           ctx.globalAlpha = (0.85 - i * 0.18) * fireK;
@@ -464,16 +464,17 @@ export function drawHut(ctx, x, y, L, t, tier, images) {
     ctx.globalAlpha = 0.9;
     ctx.fillStyle = `rgba(255,214,132,${(0.55 + 0.4 * lit).toFixed(3)})`;
     ctx.fillRect(-11 * s, -10.5 * s, 9 * s, 7 * s);
-    // 光晕：径向渐变，避免一个硬边黄圈
-    const glow = ctx.createRadialGradient(-6.5 * s, -7 * s, 1 * s, -6.5 * s, -7 * s, 22 * s);
-    glow.addColorStop(0, `rgba(255,216,142,${(0.3 + 0.1 * lit).toFixed(3)})`);
-    glow.addColorStop(0.55, `rgba(255,198,112,${(0.1 + 0.04 * lit).toFixed(3)})`);
-    glow.addColorStop(1, 'rgba(255,180,90,0)');
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(-6.5 * s, -7 * s, 22 * s, 0, Math.PI * 2);
-    ctx.fill();
+    // 灯金窗棱洒光：四道短刻线 + 平台暖斑，不用圆形径向光晕
+    ctx.globalAlpha = 0.45 + 0.25 * lit;
+    ctx.strokeStyle = ART.amberLight;
+    ctx.lineWidth = Math.max(1.0, 1.3 * s);
+    for (let i = 0; i < 4; i++) {
+      const a = -0.4 + i * 0.72;
+      ctx.beginPath();
+      ctx.moveTo((-6.5 + Math.cos(a) * 8) * s, (-7 + Math.sin(a) * 6) * s);
+      ctx.lineTo((-6.5 + Math.cos(a) * (16 + 3 * lit)) * s, (-7 + Math.sin(a) * (12 + 2 * lit)) * s);
+      ctx.stroke();
+    }
     // 窗光洒到平台上的暖斑
     ctx.globalAlpha = 0.16 + 0.06 * lit;
     ctx.beginPath();
@@ -506,14 +507,16 @@ export function drawHut(ctx, x, y, L, t, tier, images) {
   ctx.stroke();
   if (!L.burnt) {
     const lamp = 0.6 + 0.3 * Math.sin(t * 2.6 + ph * 1.7);
-    const lampG = ctx.createRadialGradient(14 * s, -19 * s, 0.6 * s, 14 * s, -19 * s, 10 * s);
-    lampG.addColorStop(0, `rgba(255,212,138,${(0.28 + 0.12 * lamp).toFixed(3)})`);
-    lampG.addColorStop(1, 'rgba(255,190,110,0)');
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = lampG;
-    ctx.beginPath();
-    ctx.arc(14 * s, -19 * s, 10 * s, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.globalAlpha = 0.55 + 0.3 * lamp;
+    ctx.strokeStyle = ART.amberLight;
+    ctx.lineWidth = 1.2 * s;
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + 0.4;
+      ctx.beginPath();
+      ctx.moveTo((14 + Math.cos(a) * 3.6) * s, (-19 + Math.sin(a) * 3.6) * s);
+      ctx.lineTo((14 + Math.cos(a) * 8.5) * s, (-19 + Math.sin(a) * 8.5) * s);
+      ctx.stroke();
+    }
     ctx.globalAlpha = 0.95;
     ctx.fillStyle = `rgba(255,222,150,${(0.55 + 0.35 * lamp).toFixed(3)})`;
     ctx.beginPath();
@@ -621,13 +624,7 @@ export function drawHut(ctx, x, y, L, t, tier, images) {
       ctx.fill();
     }
     if (fireK > 0) {
-      // 火光晕
-      ctx.globalAlpha = 0.16 + 0.08 * Math.sin(t * 9 + ph);
-      ctx.fillStyle = WARN.danger;
-      ctx.beginPath();
-      ctx.arc(0, -12 * s, 40 * s, 0, Math.PI * 2);
-      ctx.fill();
-      // 火舌：三层由大到小，带随机摆动
+      // 火舌：三层由大到小，带随机摆动（去圆形火光晕）
       for (let i = 0; i < 3; i++) {
         const flick = Math.sin(t * 11 + i * 2.1 + ph) * 3 * s;
         ctx.globalAlpha = (0.85 - i * 0.18) * fireK;
@@ -848,17 +845,19 @@ export function drawBoat(ctx, x, y, L, t, images) {
     const wid = len * (tex.width / tex.height);
     ctx.globalAlpha = 1;
     ctx.drawImage(tex, -wid / 2, -len / 2, wid, len);
-    // 船尾灯：保留原来"夜里能看见渔船"的信标
+    // 船尾灯：灯金四芒信标（无圆形光晕）
     const pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + ph);
     const ly = len * 0.34;
-    const g = ctx.createRadialGradient(0, ly, 1, 0, ly, 9 * s);
-    g.addColorStop(0, `rgba(255,224,150,${(0.24 + 0.14 * pulse).toFixed(3)})`);
-    g.addColorStop(1, 'rgba(255,200,110,0)');
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(0, ly, 9 * s, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.globalAlpha = 0.5 + 0.3 * pulse;
+    ctx.strokeStyle = ART.amberLight;
+    ctx.lineWidth = 1.3 * s;
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 2.4 * s, ly + Math.sin(a) * 2.4 * s);
+      ctx.lineTo(Math.cos(a) * (6 + 2 * pulse) * s, ly + Math.sin(a) * (6 + 2 * pulse) * s);
+      ctx.stroke();
+    }
     ctx.globalAlpha = 0.9;
     ctx.fillStyle = `rgba(255,226,158,${(0.55 + 0.35 * pulse).toFixed(3)})`;
     ctx.beginPath();
@@ -903,11 +902,16 @@ export function drawBoat(ctx, x, y, L, t, images) {
   ctx.lineTo(2 * s, -26 * s);
   ctx.stroke();
   const pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + ph);
-  ctx.globalAlpha = 0.2 + 0.12 * pulse;
-  ctx.fillStyle = '#ffe0a0';
-  ctx.beginPath();
-  ctx.arc(2 * s, -27 * s, 9 * s, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.globalAlpha = 0.5 + 0.3 * pulse;
+  ctx.strokeStyle = ART.amberLight;
+  ctx.lineWidth = 1.3 * s;
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(2 * s + Math.cos(a) * 2.6 * s, -27 * s + Math.sin(a) * 2.6 * s);
+    ctx.lineTo(2 * s + Math.cos(a) * (6.4 + 2 * pulse) * s, -27 * s + Math.sin(a) * (6.4 + 2 * pulse) * s);
+    ctx.stroke();
+  }
   ctx.globalAlpha = 1;
   ctx.fillStyle = `rgba(255,226,158,${(0.6 + 0.35 * pulse).toFixed(3)})`;
   ctx.beginPath();
@@ -932,9 +936,9 @@ export function drawShoal(ctx, x, y, L, t) {
     pts.push({ x: Math.cos(a) * r * k, y: Math.sin(a) * r * 0.72 * k });
   }
   const g = ctx.createRadialGradient(-r * 0.14, -r * 0.12, r * 0.08, 0, 0, r * 1.05);
-  g.addColorStop(0, 'rgba(178,158,104,0.44)');
-  g.addColorStop(0.55, 'rgba(142,128,86,0.28)');
-  g.addColorStop(1, 'rgba(110,108,74,0.06)');
+  g.addColorStop(0, 'rgba(170,156,112,0.36)');
+  g.addColorStop(0.55, 'rgba(132,124,90,0.22)');
+  g.addColorStop(1, 'rgba(100,104,80,0.05)');
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.moveTo((pts[n - 1].x + pts[0].x) / 2, (pts[n - 1].y + pts[0].y) / 2);
@@ -973,7 +977,7 @@ export function drawShoal(ctx, x, y, L, t) {
     const py = Math.sin(a) * rr * 0.68;
     const sz = 1.3 + (i % 3) * 0.7;
     ctx.globalAlpha = 0.34;
-    ctx.fillStyle = i % 3 === 0 ? '#d2c9a2' : '#8a9080';
+    ctx.fillStyle = i % 3 === 0 ? ART.paper : ART.slateLight;
     ctx.beginPath();
     ctx.ellipse(px, py, sz, sz * 0.68, a, 0, Math.PI * 2);
     ctx.fill();
@@ -981,7 +985,7 @@ export function drawShoal(ctx, x, y, L, t) {
 
   // 两道浅水波纹，提示“这里水浅”
   ctx.globalAlpha = 0.2;
-  ctx.strokeStyle = '#d8d0a0';
+  ctx.strokeStyle = ART.paper;
   ctx.lineWidth = 1.1;
   for (let i = 0; i < 2; i++) {
     const k = (t * 0.14 + i * 0.5 + ph * 0.1) % 1;
@@ -998,7 +1002,17 @@ export function drawEmber(ctx, x, y, L, t) {
   const pulse = 0.45 + 0.35 * Math.sin(t * 1.7 + ph);
   ctx.save();
   ctx.translate(x, y);
-  paintHalo(ctx, 0, 0, 26, 26, ART.coral, 0.20 + 0.10 * pulse);
+  // 热源用四道短刻线表示（不用圆形光晕，不与预警圈混淆）
+  ctx.globalAlpha = 0.45 + 0.25 * pulse;
+  ctx.strokeStyle = ART.amber;
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + 0.4;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 7, Math.sin(a) * 7);
+    ctx.lineTo(Math.cos(a) * (13 + 3 * pulse), Math.sin(a) * (13 + 3 * pulse));
+    ctx.stroke();
+  }
   ctx.globalAlpha = 0.5;
   ctx.fillStyle = '#3A2418';
   ctx.beginPath();
@@ -1060,7 +1074,7 @@ export function drawTrench(ctx, cam, T, t, tier) {
     ctx.fill();
     // 裂谷边缘冷光：只在迎光侧亮
     ctx.globalAlpha = (0.16 + 0.05 * Math.sin(t * 0.8 + i)) * (low ? 0.7 : 1);
-    ctx.strokeStyle = i === 0 ? '#5a9ab0' : '#3f7a92';
+    ctx.strokeStyle = i === 0 ? ART.verdig : '#2C5A5C';
     ctx.lineWidth = low ? 2 : 3 - i * 0.4;
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pts[0].y);
@@ -1069,7 +1083,7 @@ export function drawTrench(ctx, cam, T, t, tier) {
   }
   // 沟底一点热光，和余烬呼应
   ctx.globalAlpha = 0.12 + 0.05 * Math.sin(t * 1.4);
-  ctx.fillStyle = '#c86446';
+  ctx.fillStyle = ART.amber;
   ctx.beginPath();
   ctx.arc(0, 0, T.r0 * 0.5, 0, Math.PI * 2);
   ctx.fill();

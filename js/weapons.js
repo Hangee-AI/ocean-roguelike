@@ -5,7 +5,25 @@ import { lrand } from './rng.js';
 import { fishDamageMul } from './content.js';
 import { applyStatus, statusSystem } from './statuses.js';
 import { STATUS } from './statusConfig.js';
-import { ART, WEAPON_ART, hexA as wHexA, halo as weaponHalo, radialGlow, inkStroke } from './artstyle.js';
+import { ART, WEAPON_ART, hexA as wHexA, inkStroke } from './artstyle.js';
+
+// P20-08：武器灯点统一四芒刻线（去圆形光晕）
+function wTicks(ctx, x, y, rx, ry, color, alpha = 0.55) {
+  if (!(alpha > 0)) return;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + 0.38;
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(a) * rx * 0.55, y + Math.sin(a) * ry * 0.55);
+    ctx.lineTo(x + Math.cos(a) * rx * 1.45, y + Math.sin(a) * ry * 1.45);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 
 // 统一的命中结算（新武器共用）：伤害 / 受击闪 / 击杀事件
 function hurt(f, dmg, events, playerId, src) {
@@ -1744,18 +1762,18 @@ export class Mine {
         ctx.arc(0, 0, 10 + 34 * kd, 0, Math.PI * 2);
         ctx.stroke();
       }
-      // 玩家水雷的爆破范围：琥珀色虚线（红=敌方危险区，避免敌我混淆）
+      // 玩家水雷范围由 game._drawFriendlyZone 统一画（实线双环+刻线）；这里只留引信刻线，不叠虚线/光晕
       if (armed) {
-        weaponHalo(ctx, 0, 0, m.r * 0.62, m.r * 0.62, wa.glow, 0.14 + pulse * 0.07);
-        ctx.globalAlpha = 0.52 + pulse * 0.24;
+        ctx.globalAlpha = 0.55 + pulse * 0.25;
         ctx.strokeStyle = ART.amber;
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([7, 6]);
-        ctx.lineDashOffset = -m.age * 14;
-        ctx.beginPath();
-        ctx.arc(0, 0, m.r * 0.55, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 4; i++) {
+          const a = i * Math.PI / 2 + m.seed;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * m.r * 0.48, Math.sin(a) * m.r * 0.48);
+          ctx.lineTo(Math.cos(a) * m.r * 0.58, Math.sin(a) * m.r * 0.58);
+          ctx.stroke();
+        }
       }
       // 上膛进度弧：未警戒时绕雷体转一圈，玩家能读出"还要多久才炸"
       if (!armed) {
@@ -1792,8 +1810,8 @@ export class Mine {
         ctx.lineTo(Math.cos(a) * (bodyR + (this.evolved ? 6.4 : 4.5)), Math.sin(a) * (bodyR + (this.evolved ? 6.4 : 4.5)));
         ctx.stroke();
       }
-      // 引信灯：警戒时亮琥珀并带光晕（玩家伤害区只用琥珀/纸白，红色留给敌方危险区）
-      if (armed) weaponHalo(ctx, 0, -2, 12, 12, wa.glow, 0.3 + pulse * 0.25);
+      // 引信灯：警戒时灯金四芒刻线（玩家伤害区只用灯金/骨白，红色留给敌方危险区）
+      if (armed) wTicks(ctx, 0, -2, 12, 12, ART.amberLight, 0.55 + pulse * 0.3);
       ctx.fillStyle = armed ? ART.amberLight : wa.glow;
       ctx.globalAlpha = armed ? 0.95 : 0.6;
       ctx.beginPath();
@@ -1939,8 +1957,8 @@ export class Beacon {
         ctx.stroke();
       }
     }
-    // 灯室：琥珀芯 + 墨圈 + 柔晕；焚天灯塔为双灯头双芯
-    weaponHalo(ctx, 0, 0, this.evolved ? 40 : 32, this.evolved ? 40 : 32, wa.glow, 0.32 * pulse);
+    // 灯室：琥珀芯 + 墨圈 + 四芒刻线；焚天灯塔为双灯头双芯
+    wTicks(ctx, 0, 0, this.evolved ? 40 : 32, this.evolved ? 40 : 32, ART.amberLight, 0.45 + 0.25 * pulse);
     if (this.evolved) {
       ctx.globalAlpha = 0.7 + 0.2 * Math.sin(this.phase * 3);
       ctx.strokeStyle = ART.paperLight;
@@ -2222,7 +2240,7 @@ export class Ballista {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(this.aim || this.ship.angle);
-      weaponHalo(ctx, 36, 0, 34, 24, wa.glow, 0.35 * k);
+      wTicks(ctx, 30, 0, 30, 22, ART.amberLight, 0.45 * k);
       ctx.globalAlpha = 0.95 * k;
       ctx.fillStyle = wa.light;
       ctx.beginPath();
@@ -2269,7 +2287,7 @@ export class Ballista {
         ctx.fill();
       } else {
         ctx.globalAlpha = 0.95;
-      weaponHalo(ctx, 4, 0, 26, 12, wa.glow, 0.28);
+      // P20-08：弩矢去光晕，靠墨线 + 纸色亮芯读弹道
       ctx.globalAlpha = 1;
       // 粗弩矢 + 拖尾：墨线压底 + 纸色亮芯
       ctx.strokeStyle = wHexA(wa.glow, 0.45);

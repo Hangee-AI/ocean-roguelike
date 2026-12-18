@@ -3,7 +3,7 @@
 import { CONFIG } from './config.js';
 import { fishDamageMul } from './content.js';
 import { applyStatus, statusSystem } from './statuses.js';
-import { ART, WARN, WEAPON_ART, hexA as cHexA, halo as cannonHalo, inkStroke } from './artstyle.js';
+import { ART, WARN, WEAPON_ART, hexA as cHexA, inkStroke } from './artstyle.js';
 
 export class Cannon {
   constructor(ship) {
@@ -367,9 +367,8 @@ export class Cannon {
       ctx.translate(px, py);
       ctx.rotate(a);
       ctx.lineCap = 'round';
-      // 柔和光晕 + 短尾迹
-      cannonHalo(ctx, 0, 0, c.bulletRadius * 2.6, c.bulletRadius * 2.2, wa.glow, 0.34);
-      ctx.globalAlpha = 0.55;
+      // 短尾迹（去圆形光晕，弹体靠墨线+暖芯在暗海可读）
+      ctx.globalAlpha = 0.62;
       ctx.strokeStyle = wa.glow;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
