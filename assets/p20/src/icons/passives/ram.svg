@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="geometricPrecision">
+<defs>
+  <pattern id="hI" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#06161B" stroke-width="2.2"/>
+  </pattern>
+  <pattern id="hW" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#123B3B" stroke-width="2.4"/>
+  </pattern>
+  <pattern id="hB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#123B3B" stroke-width="2.0"/>
+  </pattern>
+  <pattern id="xI" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0 8 L8 0 M0 0 L8 8" stroke="#06161B" stroke-width="1.8" fill="none"/>
+  </pattern>
+  <pattern id="dotsI" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.5" fill="#06161B"/>
+  </pattern>
+  <pattern id="dotsB" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.4" fill="#F0E6D2"/>
+  </pattern>
+</defs>
+<path d="M18,84 L76,64 L108,84 L84,108 L34,108 Z" fill="#123B3B" stroke="#06161B" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M18,84 L76,64 L108,84 L84,108 L34,108 Z" fill="url(#hI)" opacity="0.35"/><path d="M74,62 L122,84 L96,92 L82,78 Z" fill="#D9A441" stroke="#06161B" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/><line x1="84" y1="76" x2="106" y2="86" stroke="#F0E6D2" stroke-width="2.8" stroke-linecap="round" /><polygon points="94,90 108,108 86,102" fill="#D9A441" stroke="#06161B" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><polygon points="64,58 74,40 86,62" fill="#D9A441" stroke="#06161B" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8,112 Q14.5,107.5 21.0,112 Q27.5,116.5 34.0,112 Q40.5,116.5 47.0,112 Q53.5,107.5 60.0,112 Q66.5,107.5 73.0,112 Q79.5,116.5 86.0,112 Q92.5,116.5 99.0,112 Q105.5,107.5 112.0,112" fill="none" stroke="#4A9E93" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/><polygon points="123.0,84.0 112.68700576850888,86.68700576850888 110.0,97.0 107.31299423149112,86.68700576850888 97.0,84.0 107.31299423149112,81.31299423149112 110.0,71.0 112.68700576850888,81.31299423149112" fill="#C94B3A" stroke="#06161B" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>

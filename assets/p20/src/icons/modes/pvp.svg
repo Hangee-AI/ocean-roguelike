@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="geometricPrecision">
+<defs>
+  <pattern id="hI" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#06161B" stroke-width="2.2"/>
+  </pattern>
+  <pattern id="hW" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#123B3B" stroke-width="2.4"/>
+  </pattern>
+  <pattern id="hB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#123B3B" stroke-width="2.0"/>
+  </pattern>
+  <pattern id="xI" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0 8 L8 0 M0 0 L8 8" stroke="#06161B" stroke-width="1.8" fill="none"/>
+  </pattern>
+  <pattern id="dotsI" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.5" fill="#06161B"/>
+  </pattern>
+  <pattern id="dotsB" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.4" fill="#F0E6D2"/>
+  </pattern>
+</defs>
+<path d="M21,6 L113,6 L122,21 L122,113 L113,122 L21,122 L6,113 L6,21 Z" fill="#123B3B" stroke="#06161B" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="64" cy="66" r="40" fill="none" stroke="#D9A441" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="64" cy="66" r="40" fill="none" stroke="#06161B" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 8"/><line x1="94" y1="38" x2="34" y2="94" stroke="#F0E6D2" stroke-width="7.0" stroke-linecap="round" /><line x1="94" y1="38" x2="34" y2="94" stroke="#06161B" stroke-width="2.2" stroke-linecap="round" /><polygon points="96,30 86,40 94,46" fill="#D9A441" stroke="#06161B" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M80,84 L94,94" fill="none" stroke="#C94B3A" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/><line x1="34" y1="38" x2="94" y2="94" stroke="#F0E6D2" stroke-width="7.0" stroke-linecap="round" /><line x1="34" y1="38" x2="94" y2="94" stroke="#06161B" stroke-width="2.2" stroke-linecap="round" /><polygon points="32,30 42,40 34,46" fill="#D9A441" stroke="#06161B" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M48,84 L34,94" fill="none" stroke="#C94B3A" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/><polygon points="64,50 78,58 76,78 64,88 52,78 50,58" fill="#123B3B" stroke="#06161B" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="64" cy="68" r="5" fill="#C94B3A" stroke="#06161B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="geometricPrecision">
+<defs>
+  <pattern id="hI" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#06161B" stroke-width="2.2"/>
+  </pattern>
+  <pattern id="hW" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#123B3B" stroke-width="2.4"/>
+  </pattern>
+  <pattern id="hB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#123B3B" stroke-width="2.0"/>
+  </pattern>
+  <pattern id="xI" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0 8 L8 0 M0 0 L8 8" stroke="#06161B" stroke-width="1.8" fill="none"/>
+  </pattern>
+  <pattern id="dotsI" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.5" fill="#06161B"/>
+  </pattern>
+  <pattern id="dotsB" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.4" fill="#F0E6D2"/>
+  </pattern>
+</defs>
+<line x1="34" y1="10" x2="34" y2="116" stroke="#06161B" stroke-width="6.0" stroke-linecap="round" /><line x1="34" y1="10" x2="34" y2="116" stroke="#D9A441" stroke-width="3.0" stroke-linecap="round" /><circle cx="34" cy="10" r="6" fill="#D9A441" stroke="#06161B" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M40,20 L112,38 L40,62 Z" fill="#C94B3A" stroke="#06161B" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M40,20 L112,38 L40,62 Z" fill="url(#hI)" opacity="0.3"/><line x1="46" y1="32" x2="96" y2="38" stroke="#F0E6D2" stroke-width="2.8" stroke-linecap="round" /><path d="M8,78 Q22,70 34,76" fill="none" stroke="#4A9E93" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M4,94 Q22,84 40,92" fill="none" stroke="#4A9E93" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M14,108 Q34,98 56,106" fill="none" stroke="#4A9E93" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M56,114 Q59.875,110.5 63.75,114 Q67.625,117.5 71.5,114 Q75.375,117.5 79.25,114 Q83.125,110.5 87.0,114 Q90.875,110.5 94.75,114 Q98.625,117.5 102.5,114 Q106.375,117.5 110.25,114 Q114.125,110.5 118.0,114" fill="none" stroke="#4A9E93" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/></svg>

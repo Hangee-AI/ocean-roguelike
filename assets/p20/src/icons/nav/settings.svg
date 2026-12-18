@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="geometricPrecision">
+<defs>
+  <pattern id="hI" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#06161B" stroke-width="2.2"/>
+  </pattern>
+  <pattern id="hW" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#123B3B" stroke-width="2.4"/>
+  </pattern>
+  <pattern id="hB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#123B3B" stroke-width="2.0"/>
+  </pattern>
+  <pattern id="xI" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0 8 L8 0 M0 0 L8 8" stroke="#06161B" stroke-width="1.8" fill="none"/>
+  </pattern>
+  <pattern id="dotsI" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.5" fill="#06161B"/>
+  </pattern>
+  <pattern id="dotsB" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.4" fill="#F0E6D2"/>
+  </pattern>
+</defs>
+<line x1="98.0" y1="64.0" x2="112.0" y2="64.0" stroke="#D9A441" stroke-width="13.0" stroke-linecap="round" /><line x1="88.0" y1="88.0" x2="97.9" y2="97.9" stroke="#D9A441" stroke-width="13.0" stroke-linecap="round" /><line x1="64.0" y1="98.0" x2="64.0" y2="112.0" stroke="#D9A441" stroke-width="13.0" stroke-linecap="round" /><line x1="40.0" y1="88.0" x2="30.1" y2="97.9" stroke="#D9A441" stroke-width="13.0" stroke-linecap="round" /><line x1="30.0" y1="64.0" x2="16.0" y2="64.0" stroke="#D9A441" stroke-width="13.0" stroke-linecap="round" /><line x1="40.0" y1="40.0" x2="30.1" y2="30.1" stroke="#D9A441" stroke-width="13.0" stroke-linecap="round" /><line x1="64.0" y1="30.0" x2="64.0" y2="16.0" stroke="#D9A441" stroke-width="13.0" stroke-linecap="round" /><line x1="88.0" y1="40.0" x2="97.9" y2="30.1" stroke="#D9A441" stroke-width="13.0" stroke-linecap="round" /><circle cx="64" cy="64" r="34" fill="#D9A441" stroke="#06161B" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/><circle cx="64" cy="64" r="34" fill="url(#hI)" opacity="0.35"/><circle cx="64" cy="64" r="20" fill="#123B3B" stroke="#06161B" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/><circle cx="64" cy="64" r="10" fill="#F0E6D2" stroke="#06161B" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/><circle cx="83.1" cy="83.1" r="3.4" fill="#F0E6D2" stroke="#06161B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/><circle cx="44.9" cy="83.1" r="3.4" fill="#F0E6D2" stroke="#06161B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/><circle cx="44.9" cy="44.9" r="3.4" fill="#F0E6D2" stroke="#06161B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/><circle cx="83.1" cy="44.9" r="3.4" fill="#F0E6D2" stroke="#06161B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/></svg>
