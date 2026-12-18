@@ -5,6 +5,8 @@ import { CONFIG } from './config.js';
 import { fishDamageMul } from './content.js';
 import { ACTION } from './actionconfig.js';
 import { E1 } from './ui.js';
+import { COLOR as C, alpha as tokAlpha } from './design/tokens.js';
+import { cutPath as inkCut, brassNail, brassTicks } from './design/components.js';
 import { theme } from './theme.js';
 
 const TWO_PI = Math.PI * 2;
@@ -166,7 +168,7 @@ export class Actions {
     if (game) {
       if (game.vfx) {
         game.vfx.splash(s.x, s.y, 0.75, a);
-        game.vfx.shock(s.x, s.y, 46, '#bfeaff', 0.36);
+        game.vfx.shock(s.x, s.y, 46, C.paperHi, 0.36);
       }
       if (game.camera) game.camera.punch(0.012);
       // 冲刺用短促破水声（jump 的扫频噪声），与 UI 点击音分开，避免保命动作被读成按钮反馈
@@ -228,7 +230,7 @@ export class Actions {
     if (game) {
       if (game.vfx) {
         game.vfx.fire(s.x, s.y, a, { evo: k >= 0.995 });
-        game.vfx.shock(bx, by, 30 + 26 * k, '#ffe9b0', 0.32);
+        game.vfx.shock(bx, by, 30 + 26 * k, C.paper, 0.32);
       }
       if (game.camera) {
         game.camera.addShake(k >= 0.995 ? 3.2 : 1.8);
@@ -419,7 +421,7 @@ export class Actions {
       const len = 220 + 280 * k;
       ctx.save();
       ctx.globalAlpha = 0.18 + 0.5 * k;
-      ctx.strokeStyle = k >= 0.995 ? ACTION.ui.fullColor : 'rgba(198,236,242,0.9)';
+      ctx.strokeStyle = k >= 0.995 ? ACTION.ui.fullColor : tokAlpha(C.paperHi, 0.9);
       ctx.lineWidth = 1.2 + 2.2 * k;
       ctx.setLineDash([9, 8]);
       ctx.lineDashOffset = -time * 70;
@@ -429,7 +431,7 @@ export class Actions {
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.globalAlpha = 0.10 + 0.10 * k;
-      ctx.fillStyle = k >= 0.995 ? ACTION.ui.fullColor : '#bfeaff';
+      ctx.fillStyle = k >= 0.995 ? ACTION.ui.fullColor : C.paperHi;
       ctx.beginPath();
       ctx.arc(sx, sy, 18 + 10 * k, 0, TWO_PI);
       ctx.fill();
@@ -447,7 +449,7 @@ export class Actions {
         ctx.lineCap = 'round';
         // 深底衬：亮水上也读得出充能进度
         ctx.globalAlpha = 0.32;
-        ctx.strokeStyle = 'rgba(4,20,17,0.85)';
+        ctx.strokeStyle = tokAlpha(C.inkWash, 0.85);
         ctx.lineWidth = 4.2;
         ctx.beginPath();
         ctx.arc(sx, sy, r, -Math.PI / 2, -Math.PI / 2 + TWO_PI * (cooling ? 0 : k));
@@ -467,7 +469,7 @@ export class Actions {
       const a = s.dashAngle;
       ctx.save();
       ctx.globalAlpha = 0.28;
-      ctx.strokeStyle = '#d8f4ff';
+      ctx.strokeStyle = C.paperHi;
       ctx.lineWidth = 2;
       for (let i = -1; i <= 1; i += 2) {
         ctx.beginPath();
@@ -487,7 +489,7 @@ export class Actions {
       ctx.rotate(a);
       // 尾迹
       ctx.globalAlpha = 0.22;
-      ctx.strokeStyle = k >= 0.99 ? ACTION.ui.fullColor : '#9fe8ff';
+      ctx.strokeStyle = k >= 0.99 ? ACTION.ui.fullColor : C.bone;
       ctx.lineWidth = 3 + 2 * k;
       ctx.beginPath();
       ctx.moveTo(-66, 0);
@@ -495,7 +497,7 @@ export class Actions {
       ctx.stroke();
       // 弹体：长梭形穿甲弹
       ctx.globalAlpha = 0.95;
-      ctx.fillStyle = '#182226';
+      ctx.fillStyle = C.ink2;
       ctx.beginPath();
       ctx.moveTo(18, 0);
       ctx.lineTo(-10, -5);
@@ -504,7 +506,7 @@ export class Actions {
       ctx.closePath();
       ctx.fill();
       ctx.globalAlpha = 0.85;
-      ctx.strokeStyle = k >= 0.99 ? ACTION.ui.fullColor : '#c8f4ff';
+      ctx.strokeStyle = k >= 0.99 ? ACTION.ui.fullColor : C.paperHi;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(18, 0);
@@ -535,10 +537,24 @@ export class Actions {
     const pulse = 0.5 + 0.5 * Math.sin(time * 5.2 + 1.1);
     ctx.save();
     ctx.globalAlpha = 1;
-    ctx.fillStyle = E1.panel;
+    ctx.fillStyle = C.ink2;
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r, 0, TWO_PI);
     ctx.fill();
+    ctx.strokeStyle = tokAlpha(C.brass, 0.72);
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    // 黄铜刻度环
+    ctx.strokeStyle = tokAlpha(C.brass, 0.5);
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const r1 = b.r - 4.5, r2 = b.r - (i % 3 === 0 ? 0.5 : 1.8);
+      ctx.beginPath();
+      ctx.moveTo(b.x + Math.cos(a) * r1, b.y + Math.sin(a) * r1);
+      ctx.lineTo(b.x + Math.cos(a) * r2, b.y + Math.sin(a) * r2);
+      ctx.stroke();
+    }
     if (this.dashDeny > 0) {
       ctx.globalAlpha = 0.5 + 0.45 * (this.dashDeny / 0.22);
       ctx.strokeStyle = E1.danger;
@@ -549,11 +565,11 @@ export class Actions {
       ctx.globalAlpha = 1;
     }
     ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(150,180,168,0.28)';
+    ctx.strokeStyle = tokAlpha(C.brass, 0.28);
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r - 2.5, 0, TWO_PI);
     ctx.stroke();
-    ctx.strokeStyle = dead ? 'rgba(115,133,126,0.22)' : ready ? tint : E1.accentA(0.6);
+    ctx.strokeStyle = dead ? tokAlpha(C.boneFaint, 0.22) : ready ? tint : E1.accentA(0.6);
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r - 2.5, -Math.PI / 2, -Math.PI / 2 + TWO_PI * k);
     ctx.stroke();
@@ -620,10 +636,23 @@ export class Actions {
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = E1.panel;
+    ctx.fillStyle = C.ink2;
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r, 0, TWO_PI);
     ctx.fill();
+    ctx.strokeStyle = tokAlpha(C.brass, 0.72);
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.strokeStyle = tokAlpha(C.brass, 0.5);
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const r1 = b.r - 4.5, r2 = b.r - (i % 3 === 0 ? 0.5 : 1.8);
+      ctx.beginPath();
+      ctx.moveTo(b.x + Math.cos(a) * r1, b.y + Math.sin(a) * r1);
+      ctx.lineTo(b.x + Math.cos(a) * r2, b.y + Math.sin(a) * r2);
+      ctx.stroke();
+    }
     if (this.chargeDeny > 0) {
       ctx.globalAlpha = 0.5 + 0.45 * (this.chargeDeny / 0.22);
       ctx.strokeStyle = E1.danger;
@@ -634,14 +663,14 @@ export class Actions {
       ctx.globalAlpha = 1;
     }
     ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(150,180,168,0.28)';
+    ctx.strokeStyle = tokAlpha(C.brass, 0.28);
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r - 2.5, 0, TWO_PI);
     ctx.stroke();
     const ringK = this.charging ? k : this.chargeCd > 0 ? 0 : 1;
     ctx.strokeStyle = dead
-      ? 'rgba(120,170,180,0.22)'
-      : full ? ACTION.ui.fullColor : 'rgba(255,217,142,0.85)';
+      ? tokAlpha(C.boneFaint, 0.22)
+      : full ? C.brassHi : C.brass;
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r - 2.5, -Math.PI / 2, -Math.PI / 2 + TWO_PI * ringK);
     ctx.stroke();

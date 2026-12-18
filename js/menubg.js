@@ -2,6 +2,7 @@
 // 主题：A=冷深海电影感；B=手绘航海图；C=扁平潮汐渐变
 // 主题由 theme.js 统一管理，切主题时自动重建静态层；逐帧只做 drawImage 与少量波线。
 import { getThemeId } from './theme.js';
+import { COLOR as C, alpha as tokAlpha } from './design/tokens.js';
 const DPR_MAX = 2;
 
 function makeCanvas(w, h) {
@@ -47,6 +48,7 @@ export class MenuBackdrop {
     this.static = null;
     this.cloud = null;
     this.scrim = null;
+    this._inkSea = null;
     if (this.theme === 'B') this.static = this._buildPaper();
     if (this.theme === 'A') this.cloud = this._buildCloud();
   }
@@ -70,21 +72,9 @@ export class MenuBackdrop {
 
   draw(ctx, w, h, t) {
     const t0 = now();
-    // 设置里切主题后立即换壁纸：清空预烘焙层并重建
-    const th = getThemeId();
-    if (th !== this.theme) {
-      this.theme = th;
-      this.static = null;
-      this.cloud = null;
-      this.scrim = null;
-      this._artAt = -1;
-      this.w = 0;
-      this.h = 0;
-    }
+    // P20「墨海手记」：主菜单背景统一为风暴墨海手绘海面（不再按旧主题切三套）
     if (w !== this.w || h !== this.h) this.resize(w, h);
-    if (this.theme === 'A') this._drawA(ctx, w, h, t || 0);
-    else if (this.theme === 'B') this._drawB(ctx, w, h, t || 0);
-    else this._drawC(ctx, w, h, t || 0);
+    this._drawInkSea(ctx, w, h, t || 0);
     const ms = now() - t0;
     const s = this.stats;
     s.n++;
@@ -92,6 +82,172 @@ export class MenuBackdrop {
     if (ms > s.max) s.max = ms;
     s.samples.push(ms);
     if (s.samples.length > 240) s.samples.shift();
+  }
+
+  // ── 墨海手记：风暴墨海 + 手绘浪线 + 黄铜月轮 + 旧纸颗粒 ──
+  // 静态层预烘焙（渐变/月轮/纸纹），逐帧只画 3 层动态浪线与雨丝。
+  _buildInkSea(w, h) {
+    const c = makeCanvas(w, h);
+    if (!c) return null;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    const sky = g.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, C.inkWash);
+    sky.addColorStop(0.42, C.ink);
+    sky.addColorStop(0.72, C.ink3);
+    sky.addColorStop(1, C.tide);
+    g.fillStyle = sky;
+    g.fillRect(0, 0, w, h);
+    const hz = h * 0.58;
+    // 海雾与天光：单主光来自左上
+    const glow = g.createRadialGradient(w * 0.20, h * 0.30, 0, w * 0.20, h * 0.30, Math.max(w, h) * 0.55);
+    glow.addColorStop(0, tokAlpha(C.wave, 0.14));
+    glow.addColorStop(0.45, tokAlpha(C.tide, 0.08));
+    glow.addColorStop(1, tokAlpha(C.ink, 0));
+    g.fillStyle = glow;
+    g.fillRect(0, 0, w, h);
+    // 黄铜月轮：手记里的罗盘月，外圈刻度
+    const mx = w * 0.79, my = h * (h < 520 ? 0.25 : 0.22);
+    const mr = Math.min(w, h) * (h < 520 ? 0.085 : 0.105);
+    const mh = g.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 2.6);
+    mh.addColorStop(0, tokAlpha(C.brass, 0.20));
+    mh.addColorStop(0.35, tokAlpha(C.brass, 0.07));
+    mh.addColorStop(1, tokAlpha(C.brass, 0));
+    g.fillStyle = mh;
+    g.beginPath(); g.arc(mx, my, mr * 2.6, 0, Math.PI * 2); g.fill();
+    g.fillStyle = C.brass;
+    g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.fill();
+    g.fillStyle = tokAlpha(C.bone, 0.16);
+    g.beginPath(); g.arc(mx - mr * 0.22, my - mr * 0.24, mr * 0.62, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = tokAlpha(C.brass, 0.42);
+    g.lineWidth = 1;
+    g.beginPath(); g.arc(mx, my, mr * 1.32, 0, Math.PI * 2); g.stroke();
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const r1 = mr * 1.32, r2 = mr * (i % 4 === 0 ? 1.52 : 1.42);
+      g.beginPath();
+      g.moveTo(mx + Math.cos(a) * r1, my + Math.sin(a) * r1);
+      g.lineTo(mx + Math.cos(a) * r2, my + Math.sin(a) * r2);
+      g.stroke();
+    }
+    // 远处海平线：雾带
+    const fog = g.createLinearGradient(0, hz - 36, 0, hz + 44);
+    fog.addColorStop(0, tokAlpha(C.wave, 0));
+    fog.addColorStop(0.55, tokAlpha(C.wave, 0.12));
+    fog.addColorStop(1, tokAlpha(C.ink, 0));
+    g.fillStyle = fog;
+    g.fillRect(0, hz - 36, w, 80);
+    g.strokeStyle = tokAlpha(C.bone, 0.16);
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(0, Math.round(hz) + 0.5);
+    g.lineTo(w, Math.round(hz) + 0.5);
+    g.stroke();
+    // 远帆剪影：墨色小船，提示「孤帆」
+    const sx = w * 0.64, sy = hz - 6;
+    const ss = Math.min(w, h) * 0.075;
+    g.save();
+    g.translate(sx, sy);
+    g.fillStyle = tokAlpha(C.ink, 0.92);
+    g.beginPath();
+    g.moveTo(-ss * 0.95, -ss * 0.06);
+    g.quadraticCurveTo(0, ss * 0.26, ss * 0.95, -ss * 0.06);
+    g.lineTo(ss * 0.62, ss * 0.20);
+    g.lineTo(-ss * 0.62, ss * 0.20);
+    g.closePath(); g.fill();
+    g.beginPath();
+    g.moveTo(0, -ss * 1.15);
+    g.quadraticCurveTo(ss * 0.68, -ss * 0.40, ss * 0.42, -ss * 0.10);
+    g.lineTo(0, -ss * 0.10);
+    g.closePath(); g.fill();
+    g.beginPath();
+    g.moveTo(-ss * 0.08, -ss * 0.95);
+    g.quadraticCurveTo(-ss * 0.56, -ss * 0.34, -ss * 0.36, -ss * 0.10);
+    g.lineTo(-ss * 0.08, -ss * 0.10);
+    g.closePath(); g.fill();
+    g.restore();
+    // 近景礁石/浪脊
+    g.fillStyle = tokAlpha(C.inkWash, 0.82);
+    g.beginPath();
+    g.moveTo(0, h);
+    g.lineTo(0, h * 0.90);
+    for (let i = 0; i <= 8; i++) {
+      const x = (w * i) / 8;
+      const y = h * (0.90 + Math.sin(i * 1.7 + 0.6) * 0.035);
+      g.quadraticCurveTo(x - w / 16, y - h * 0.025, x, y);
+    }
+    g.lineTo(w, h);
+    g.closePath(); g.fill();
+    // 旧纸颗粒 + 暗角
+    const vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.78);
+    vg.addColorStop(0, tokAlpha(C.inkWash, 0));
+    vg.addColorStop(1, tokAlpha(C.inkWash, 0.62));
+    g.fillStyle = vg;
+    g.fillRect(0, 0, w, h);
+    // 纸纹：低对比横线
+    for (let i = 0; i < 34; i++) {
+      const y = (i / 34) * h + Math.sin(i * 7.1) * 3;
+      g.fillStyle = i % 3 === 0 ? tokAlpha(C.bone, 0.028) : tokAlpha(C.inkWash, 0.05);
+      g.fillRect(0, y, w, 1);
+    }
+    return c;
+  }
+
+  _drawInkSea(ctx, w, h, t) {
+    const q = this.quality;
+    if (!this._inkSea) this._inkSea = this._buildInkSea(w, h);
+    if (this._inkSea) ctx.drawImage(this._inkSea, 0, 0, w, h);
+    else { ctx.fillStyle = C.ink; ctx.fillRect(0, 0, w, h); }
+    const hz = h * 0.58;
+    // 动态手绘浪线：三条，低频起伏
+    const layers = q === 0 ? 1 : q === 1 ? 2 : 3;
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let l = 0; l < layers; l++) {
+      const baseY = h * (0.66 + l * 0.10);
+      const amp = h * (0.012 + l * 0.006);
+      const freq = 0.010 + l * 0.004;
+      const speed = 0.25 + l * 0.18;
+      ctx.strokeStyle = l === 0 ? tokAlpha(C.wave, 0.28) : l === 1 ? tokAlpha(C.boneDim, 0.20) : tokAlpha(C.bone, 0.12);
+      ctx.lineWidth = l === 0 ? 1.4 : 1.1;
+      ctx.beginPath();
+      const step = q === 0 ? 18 : 10;
+      for (let x = -20; x <= w + 20; x += step) {
+        const y = baseY + Math.sin(x * freq + t * speed + l * 1.9) * amp + Math.sin(x * freq * 2.3 - t * speed * 0.6) * amp * 0.42;
+        if (x <= -20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      // 浪尖白沫点
+      if (q > 0) {
+        ctx.fillStyle = tokAlpha(C.bone, 0.16);
+        for (let x = 40; x < w; x += 120 + l * 40) {
+          const px = x + Math.sin(t * speed + x) * 16;
+          const py = baseY + Math.sin(px * freq + t * speed + l * 1.9) * amp - 4;
+          ctx.fillRect(Math.round(px), Math.round(py), 8, 1);
+        }
+      }
+    }
+    // 斜雨丝：少量，不抢 UI
+    if (q > 0) {
+      ctx.strokeStyle = tokAlpha(C.boneDim, 0.12);
+      ctx.lineWidth = 1;
+      const n = q === 1 ? 7 : 14;
+      for (let i = 0; i < n; i++) {
+        const rx = ((i * 173 + t * (38 + i % 3 * 9)) % (w + 80)) - 40;
+        const ry = ((i * 97 + t * (72 + i % 4 * 12)) % (h * 0.86)) - 20;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 12, ry + 34);
+        ctx.stroke();
+      }
+    }
+    // 底部海雾压暗
+    const btm = ctx.createLinearGradient(0, h * 0.72, 0, h);
+    btm.addColorStop(0, tokAlpha(C.inkWash, 0));
+    btm.addColorStop(1, tokAlpha(C.inkWash, 0.56));
+    ctx.fillStyle = btm;
+    ctx.fillRect(0, h * 0.72, w, h * 0.28);
+    ctx.restore();
   }
 
   // ── current：保持现有主视觉，叠加低对比动效 ──
@@ -104,9 +260,9 @@ export class MenuBackdrop {
       ctx.drawImage(art, (w - dw) / 2, (h - dh) / 2, dw, dh);
     } else {
       const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, '#061420');
-      g.addColorStop(0.6, '#08222c');
-      g.addColorStop(1, '#04141c');
+      g.addColorStop(0, C.ink);
+      g.addColorStop(0.6, C.ink2);
+      g.addColorStop(1, C.ink);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
     }
@@ -117,8 +273,8 @@ export class MenuBackdrop {
     for (let i = 0; i < 3; i++) {
       const x = w * (0.2 + i * 0.28) + Math.sin(t * 0.07 + i * 1.7) * w * 0.02;
       const g = ctx.createLinearGradient(x, 0, x + h * 0.4, h);
-      g.addColorStop(0, 'rgba(150,225,235,0.055)');
-      g.addColorStop(1, 'rgba(150,225,235,0)');
+      g.addColorStop(0, tokAlpha(C.waveHi, 0.055));
+      g.addColorStop(1, tokAlpha(C.waveHi, 0));
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.moveTo(x, 0);
@@ -134,21 +290,21 @@ export class MenuBackdrop {
     for (let i = 0; i < 3; i++) {
       const y = h * (0.74 + i * 0.075);
       this._wave(ctx, w, y, 3 + i * 1.5, 90 + i * 30, i * 1.9, 0.35 + i * 0.08, t,
-        `rgba(160,225,230,${0.1 - i * 0.02})`, 1);
+        tokAlpha(C.paper, 0.1 - i * 0.02), 1);
     }
 
     // 远景鱼群剪影：最慢层
-    this._school(ctx, ((t * 8) % (w + 260)) - 130, h * 0.30, 9, 1.5, t, 'rgba(180,220,225,0.10)');
+    this._school(ctx, ((t * 8) % (w + 260)) - 130, h * 0.30, 9, 1.5, t, tokAlpha(C.paper, 0.10));
 
     // 压暗 + 暗角（沿用原菜单参数）
     const k = art ? 0.66 : 1;
     const g2 = ctx.createLinearGradient(0, 0, w * 0.75, 0);
-    g2.addColorStop(0, `rgba(3,10,15,${0.84 * k})`);
-    g2.addColorStop(0.55, `rgba(3,10,15,${0.50 * k})`);
-    g2.addColorStop(1, `rgba(3,10,15,${0.14 * k})`);
+    g2.addColorStop(0, tokAlpha(C.inkWash, 0.84 * k));
+    g2.addColorStop(0.55, tokAlpha(C.inkWash, 0.50 * k));
+    g2.addColorStop(1, tokAlpha(C.inkWash, 0.14 * k));
     ctx.fillStyle = g2;
     ctx.fillRect(0, 0, w, h);
-    this._vignette(ctx, w, h, 'rgba(0,0,0,0.55)');
+    this._vignette(ctx, w, h, tokAlpha(C.inkWash, 0.55));
   }
 
   // ── A：冷深海电影感（keyart 主视觉 + 缓慢视差 / 水波 / 光斑）──
@@ -164,10 +320,10 @@ export class MenuBackdrop {
     } else {
       // 素材未就绪：保留原深海渐变 + 云层，先有画面再等主视觉
       const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, '#020910');
-      g.addColorStop(0.45, '#072430');
-      g.addColorStop(0.75, '#06202b');
-      g.addColorStop(1, '#020c13');
+      g.addColorStop(0, C.inkWash);
+      g.addColorStop(0.45, C.ink3);
+      g.addColorStop(0.75, C.ink2);
+      g.addColorStop(1, C.inkWash);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
       if (this.cloud) {
@@ -195,11 +351,11 @@ export class MenuBackdrop {
     for (let i = 0; i < waves; i++) {
       const y = h * (0.63 + i * 0.08);
       this._wave(ctx, w, y, 3 + i * 1.8, 110 + i * 30, i * 1.5, 0.36 + i * 0.1, t,
-        `rgba(140,220,232,${0.15 - i * 0.025})`, q === 0 ? 1.4 : 1.2, step);
+        tokAlpha(C.waveHi, 0.15 - i * 0.025), q === 0 ? 1.4 : 1.2, step);
     }
 
     // 近景浪花点：只在高端档保留
-    if (q === 2) this._foam(ctx, w, h * 0.92, 20, t, 'rgba(180,235,240,0.22)');
+    if (q === 2) this._foam(ctx, w, h * 0.92, 20, t, tokAlpha(C.bone, 0.22));
 
     // 压暗 + 暗角：预烘焙，逐帧一次 drawImage（含海平线雾带）
     if (!this.scrim) this.scrim = this._buildScrim(w, h);
@@ -207,12 +363,12 @@ export class MenuBackdrop {
       ctx.drawImage(this.scrim, 0, 0, w, h);
     } else {
       const g2 = ctx.createLinearGradient(0, 0, w * 0.75, 0);
-      g2.addColorStop(0, 'rgba(3,10,15,0.52)');
-      g2.addColorStop(0.55, 'rgba(3,10,15,0.31)');
-      g2.addColorStop(1, 'rgba(3,10,15,0.084)');
+      g2.addColorStop(0, tokAlpha(C.inkWash, 0.52));
+      g2.addColorStop(0.55, tokAlpha(C.inkWash, 0.31));
+      g2.addColorStop(1, tokAlpha(C.inkWash, 0.084));
       ctx.fillStyle = g2;
       ctx.fillRect(0, 0, w, h);
-      this._vignette(ctx, w, h, 'rgba(0,4,8,0.6)');
+      this._vignette(ctx, w, h, tokAlpha(C.inkWash, 0.6));
     }
   }
 
@@ -275,31 +431,31 @@ export class MenuBackdrop {
     if (!c) return null;
     const g = c.getContext('2d');
     const lg = g.createLinearGradient(0, 0, w * 0.75, 0);
-    lg.addColorStop(0, 'rgba(3,10,15,0.52)');
-    lg.addColorStop(0.55, 'rgba(3,10,15,0.31)');
-    lg.addColorStop(1, 'rgba(3,10,15,0.084)');
+    lg.addColorStop(0, tokAlpha(C.inkWash, 0.52));
+    lg.addColorStop(0.55, tokAlpha(C.inkWash, 0.31));
+    lg.addColorStop(1, tokAlpha(C.inkWash, 0.084));
     g.fillStyle = lg;
     g.fillRect(0, 0, w, h);
 
     // 海平线雾带：压住主视觉的地平线，菜单文字不打架
     const hz = h * 0.56;
     const hg = g.createLinearGradient(0, hz - 16, 0, hz + 16);
-    hg.addColorStop(0, 'rgba(120,200,215,0)');
-    hg.addColorStop(0.5, 'rgba(120,200,215,0.10)');
-    hg.addColorStop(1, 'rgba(120,200,215,0)');
+    hg.addColorStop(0, tokAlpha(C.waveHi, 0));
+    hg.addColorStop(0.5, tokAlpha(C.waveHi, 0.10));
+    hg.addColorStop(1, tokAlpha(C.waveHi, 0));
     g.fillStyle = hg;
     g.fillRect(0, hz - 16, w, 32);
 
     // 底部压暗：页脚/提示行可读
     const bg = g.createLinearGradient(0, h * 0.82, 0, h);
-    bg.addColorStop(0, 'rgba(2,8,12,0)');
-    bg.addColorStop(1, 'rgba(2,8,12,0.30)');
+    bg.addColorStop(0, tokAlpha(C.inkWash, 0));
+    bg.addColorStop(1, tokAlpha(C.inkWash, 0.30));
     g.fillStyle = bg;
     g.fillRect(0, h * 0.82, w, h * 0.18);
 
     const vg = g.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(0,4,8,0.58)');
+    vg.addColorStop(0, tokAlpha(C.inkWash, 0));
+    vg.addColorStop(1, tokAlpha(C.inkWash, 0.58));
     g.fillStyle = vg;
     g.fillRect(0, 0, w, h);
     return c;
@@ -311,9 +467,9 @@ export class MenuBackdrop {
     if (!c) return null;
     const g = c.getContext('2d');
     const rg = g.createRadialGradient(size / 2, size / 2, 1, size / 2, size / 2, size / 2);
-    rg.addColorStop(0, 'rgba(215,248,252,0.85)');
-    rg.addColorStop(0.35, 'rgba(150,225,235,0.32)');
-    rg.addColorStop(1, 'rgba(120,200,215,0)');
+    rg.addColorStop(0, tokAlpha(C.paperHi, 0.85));
+    rg.addColorStop(0.35, tokAlpha(C.waveHi, 0.32));
+    rg.addColorStop(1, tokAlpha(C.waveHi, 0));
     g.fillStyle = rg;
     g.fillRect(0, 0, size, size);
     return c;
@@ -331,18 +487,18 @@ export class MenuBackdrop {
     g.lineTo(0, bh);
     g.closePath();
     const lg = g.createLinearGradient(0, 0, 0, bh);
-    lg.addColorStop(0, 'rgba(150,225,238,0.26)');
-    lg.addColorStop(0.55, 'rgba(120,195,212,0.10)');
-    lg.addColorStop(1, 'rgba(100,170,190,0)');
+    lg.addColorStop(0, tokAlpha(C.waveHi, 0.26));
+    lg.addColorStop(0.55, tokAlpha(C.waveHi, 0.10));
+    lg.addColorStop(1, tokAlpha(C.waveHi, 0));
     g.fillStyle = lg;
     g.fill();
     // 左右边缘淡出，避免出现生硬的直边光柱
     g.globalCompositeOperation = 'destination-in';
     const hg = g.createLinearGradient(0, 0, bw, 0);
-    hg.addColorStop(0, 'rgba(0,0,0,0)');
-    hg.addColorStop(0.3, 'rgba(0,0,0,0.9)');
-    hg.addColorStop(0.7, 'rgba(0,0,0,0.9)');
-    hg.addColorStop(1, 'rgba(0,0,0,0)');
+    hg.addColorStop(0, tokAlpha(C.inkWash, 0));
+    hg.addColorStop(0.3, tokAlpha(C.inkWash, 0.9));
+    hg.addColorStop(0.7, tokAlpha(C.inkWash, 0.9));
+    hg.addColorStop(1, tokAlpha(C.inkWash, 0));
     g.fillStyle = hg;
     g.fillRect(0, 0, bw, bh);
     g.globalCompositeOperation = 'source-over';
@@ -353,7 +509,7 @@ export class MenuBackdrop {
   _drawB(ctx, w, h, t) {
     if (this.static) ctx.drawImage(this.static, 0, 0, w, h);
     else {
-      ctx.fillStyle = '#e8d8b6';
+      ctx.fillStyle = C.paper;
       ctx.fillRect(0, 0, w, h);
     }
 
@@ -361,15 +517,15 @@ export class MenuBackdrop {
     for (let i = 0; i < 4; i++) {
       const y = h * (0.66 + i * 0.08);
       this._wave(ctx, w, y, 2.5 + i, 46 + i * 14, i * 2.2, 0.28 + i * 0.06, t,
-        `rgba(58,74,66,${0.30 - i * 0.05})`, 1);
+        tokAlpha(C.tide, 0.30 - i * 0.05), 1);
     }
     // 小帆船剪影漂移（近景）：贴近下缘，避开提示与页脚
     const bx = ((t * 10) % (w + 180)) - 120;
-    this._boat(ctx, bx, h * 0.86, 1.0, 'rgba(52,42,28,0.55)');
+    this._boat(ctx, bx, h * 0.86, 1.0, tokAlpha(C.ink3, 0.55));
 
     // 纸面浮尘/纤维：轻漂移
     ctx.save();
-    ctx.fillStyle = 'rgba(90,70,44,0.18)';
+    ctx.fillStyle = tokAlpha(C.brassDim, 0.18);
     for (let i = 0; i < 18; i++) {
       const x = ((i * 137 + t * (4 + (i % 3) * 3)) % (w + 20)) - 10;
       const y = (i * 53) % h;
@@ -378,31 +534,31 @@ export class MenuBackdrop {
     ctx.restore();
 
     // 暖棕暗角
-    this._vignette(ctx, w, h, 'rgba(60,40,18,0.34)');
+    this._vignette(ctx, w, h, tokAlpha(C.ink2, 0.34));
   }
 
   // ── C：干净扁平潮汐渐变 ──
   _drawC(ctx, w, h, t) {
     const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
-    sky.addColorStop(0, '#f6fcff');
-    sky.addColorStop(1, '#c9ecf4');
+    sky.addColorStop(0, C.paperHi);
+    sky.addColorStop(1, C.paperHi);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h * 0.62);
 
     // 太阳：柔光圆
     const sunX = w * 0.22, sunY = h * 0.30, R = Math.min(w, h) * 0.13;
     const sg = ctx.createRadialGradient(sunX, sunY, R * 0.2, sunX, sunY, R * 2.1);
-    sg.addColorStop(0, 'rgba(255,236,196,0.95)');
-    sg.addColorStop(0.35, 'rgba(255,225,175,0.45)');
-    sg.addColorStop(1, 'rgba(255,225,175,0)');
+    sg.addColorStop(0, tokAlpha(C.bone, 0.95));
+    sg.addColorStop(0.35, tokAlpha(C.paper, 0.45));
+    sg.addColorStop(1, tokAlpha(C.paper, 0));
     ctx.fillStyle = sg;
     ctx.fillRect(0, 0, w, h * 0.62);
 
     // 海面：三条扁平色带，正弦边界缓慢横移
     const bands = [
-      ['#6fd3de', '#3fb4c6', h * 0.62, 8, 0.10],
-      ['#2ea3b8', '#1a8ea4', h * 0.74, 6, 0.14],
-      ['#15879e', '#0d6f86', h * 0.86, 5, 0.18],
+      [C.waveHi, C.waveHi, h * 0.62, 8, 0.10],
+      [C.wave, C.wave, h * 0.74, 6, 0.14],
+      [C.wave, C.waveDim, h * 0.86, 5, 0.18],
     ];
     for (let b = 0; b < bands.length; b++) {
       const [c0, c1, top, amp, sp] = bands[b];
@@ -422,12 +578,12 @@ export class MenuBackdrop {
     }
 
     // 极简鱼群
-    this._school(ctx, ((t * 12) % (w + 220)) - 110, h * 0.52, 7, 1.2, t, 'rgba(255,255,255,0.55)');
+    this._school(ctx, ((t * 12) % (w + 220)) - 110, h * 0.52, 7, 1.2, t, tokAlpha(C.paperHi, 0.55));
 
     // 波浪白线
     for (let i = 0; i < 2; i++) {
       this._wave(ctx, w, h * (0.70 + i * 0.13), 2 + i, 80, i * 3, 0.22 + i * 0.05, t,
-        'rgba(255,255,255,0.35)', 1.4);
+        tokAlpha(C.paperHi, 0.35), 1.4);
     }
   }
 
@@ -444,9 +600,9 @@ export class MenuBackdrop {
     for (const [px, py, rx, ry] of puffs) {
       const x = px * cw, y = py * ch;
       const gg = g.createRadialGradient(x, y, 1, x, y, rx * cw);
-      gg.addColorStop(0, 'rgba(150,205,215,0.30)');
-      gg.addColorStop(0.55, 'rgba(110,170,185,0.14)');
-      gg.addColorStop(1, 'rgba(90,150,165,0)');
+      gg.addColorStop(0, tokAlpha(C.waveHi, 0.30));
+      gg.addColorStop(0.55, tokAlpha(C.waveHi, 0.14));
+      gg.addColorStop(1, tokAlpha(C.wave, 0));
       g.fillStyle = gg;
       g.save();
       g.translate(x, y);
@@ -465,34 +621,34 @@ export class MenuBackdrop {
     const c = makeCanvas(w, h);
     if (!c) return null;
     const g = c.getContext('2d');
-    g.fillStyle = '#e9d9b7';
+    g.fillStyle = C.paper;
     g.fillRect(0, 0, w, h);
     // 纸纹斑点（确定性伪随机）
     let seed = 20261202;
     const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     for (let i = 0; i < 900; i++) {
       const x = rnd() * w, y = rnd() * h;
-      g.fillStyle = `rgba(120,95,58,${0.025 + rnd() * 0.05})`;
+      g.fillStyle = tokAlpha(C.brassDim, 0.025 + rnd() * 0.05);
       g.fillRect(x, y, rnd() < 0.8 ? 1 : 2, 1);
     }
     // 茶渍
     for (let i = 0; i < 3; i++) {
       const x = rnd() * w, y = rnd() * h, r = 60 + rnd() * 160;
       const rg = g.createRadialGradient(x, y, r * 0.2, x, y, r);
-      rg.addColorStop(0, 'rgba(150,110,55,0.05)');
-      rg.addColorStop(1, 'rgba(150,110,55,0)');
+      rg.addColorStop(0, tokAlpha(C.brassDim, 0.05));
+      rg.addColorStop(1, tokAlpha(C.brassDim, 0));
       g.fillStyle = rg;
       g.fillRect(x - r, y - r, r * 2, r * 2);
     }
     // 墨线海岸：左下角岛屿 + 等高线
-    g.strokeStyle = 'rgba(64,54,36,0.32)';
+    g.strokeStyle = tokAlpha(C.tide, 0.32);
     g.lineWidth = 1.2;
     g.beginPath();
     g.moveTo(-10, h * 0.72);
     g.bezierCurveTo(w * 0.12, h * 0.62, w * 0.22, h * 0.78, w * 0.34, h * 0.70);
     g.bezierCurveTo(w * 0.42, h * 0.65, w * 0.45, h * 0.82, w * 0.54, h * 0.86);
     g.stroke();
-    g.strokeStyle = 'rgba(64,54,36,0.18)';
+    g.strokeStyle = tokAlpha(C.tide, 0.18);
     g.beginPath();
     g.moveTo(-10, h * 0.78);
     g.bezierCurveTo(w * 0.14, h * 0.70, w * 0.26, h * 0.86, w * 0.4, h * 0.78);
@@ -501,7 +657,7 @@ export class MenuBackdrop {
     // 右上罗盘玫瑰（淡）
     g.save();
     g.translate(w * 0.90, h * 0.16);
-    g.strokeStyle = 'rgba(90,66,38,0.22)';
+    g.strokeStyle = tokAlpha(C.brassDim, 0.22);
     g.lineWidth = 1;
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
@@ -612,7 +768,7 @@ export class MenuBackdrop {
 
   _vignette(ctx, w, h, color) {
     const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(0, tokAlpha(C.inkWash, 0));
     vg.addColorStop(1, color);
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, w, h);

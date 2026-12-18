@@ -2,6 +2,7 @@
 // 存储不可用时使用默认值；设置对象由 Game 持有，HUD 直接读取，改完立即生效。
 import { readStored } from './storage.js';
 import { CONFIG } from './config.js';
+import { COLOR as C, alpha } from './design/tokens.js';
 const SKEY = 'nuchaogufan_settings_v1';
 const LEGACY_SKEY = 'ocean_settings_v1'; // 改名前的旧键：只读迁移，保留一个版本
 
@@ -37,14 +38,15 @@ function reducedScale(key, fallback) {
 }
 
 // 色盲友好：避开红/绿对立，改用蓝/橙/黄；普通模式保留原暖色
+// 墨海手记：伤害/击杀/危险/安全全部走令牌，不再使用旧铜绿/散色
 const PALETTE_NORMAL = {
-  hit0: 'rgba(216,199,164,0.9)', hit1: '#d8c7a4', hit2: '#e2ece7',
-  kill: '#d6e2dc', elite: '#d8c7a4', danger: '#b4655a', safe: '#6faf98',
+  hit0: alpha(C.brass, 0.9), hit1: C.brassHi, hit2: C.bone,
+  kill: C.bone, elite: C.brass, danger: C.cinnabar, safe: C.brassHi,
 };
-// 色弱友好：避开红/绿对立，改用亮白/旧纸铜/铜绿三档，仍落在 E1 色板内
+// 色弱友好：避开红/绿对立，改用骨白/黄铜/朱砂高亮三档 + 形状冗余
 const PALETTE_CB = {
-  hit0: '#e2ece7', hit1: '#d8c7a4', hit2: '#e2ece7',
-  kill: '#e2ece7', elite: '#d8c7a4', danger: '#b4655a', safe: '#8fc4b0',
+  hit0: C.bone, hit1: C.brassHi, hit2: C.bone,
+  kill: C.bone, elite: C.brassHi, danger: C.cinnabarHi, safe: C.waveHi,
 };
 
 export class Settings {

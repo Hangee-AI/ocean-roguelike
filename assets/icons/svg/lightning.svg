@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <title>引雷桅杆 lightning</title>
+  <path class="s" d="M11 28 V4"/>
+  <path class="s" d="M5 28 H17"/>
+  <path class="s" d="M6 12 H16"/>
+  <path class="s" d="M8 17 H14"/>
+  <path class="s" d="M11 4 L17.5 7 L11 10"/>
+  <path class="s" d="M26 4 L19 13.5 H23 L17 23 L28 11.5 H23.5 L26.5 4 Z"/>
+  <path class="s" d="M6 22 Q8.5 24 11 22 M5 25 H17"/>
+  <path class="s" d="M20 26 H27"/>
+</svg>

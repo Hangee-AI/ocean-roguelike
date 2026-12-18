@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <title>风暴之心（引雷桅杆进化）</title>
+  <path class="s" d="M16 27 C10 22.5 6 18.8 6 14.2 A6.2 6.2 0 0 1 16 10.4 A6.2 6.2 0 0 1 26 14.2 C26 18.8 22 22.5 16 27 Z"/>
+  <path class="s" d="M15 7 L11 13.5 H14.2 L12.4 19 L18 12.2 H14.6 Z"/>
+  <path class="s" d="M16 2 V4 M5 6 L6.5 7.5 M27 6 L25.5 7.5 M3 15 H5 M27 15 H29"/>
+  <path class="s" d="M9.5 21.5 L6.5 24 M22.5 21.5 L25.5 24"/>
+  <path class="s" d="M16 18 V23"/>
+  <path class="f" d="M15.2 11.8 L13.4 14.6 H15.2 L14.6 16.4 L16.8 13.4 H15.1 Z"/>
+</svg>

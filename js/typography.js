@@ -15,7 +15,7 @@ export const TYPE = {
 export const LINE = {
   caption: 12, tiny: 13, small: 14, body: 16, cardTitle: 22, title: 30,
 };
-export const FONT = 'sans-serif';
+export const FONT = "'Noto Serif CJK SC', 'Songti SC', 'STSong', Georgia, serif";
 
 // 字体族跟随界面主题：A 衬线 / B 手写体 / C 无衬线。
 // 需要固定字体（如房号等宽）时显式传 family。

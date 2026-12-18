@@ -5,6 +5,9 @@ import { FEEL } from './content.js';
 import { SPACE, TYPE, snap, setFont, fillText, wrapLines, drawParagraph } from './typography.js';
 import { theme, themeRadius } from './theme.js';
 import { MOTION, E1, drawButton, drawTag } from './ui.js';
+import { COLOR as C, alpha as tokAlpha } from './design/tokens.js';
+import { PaperCard, InkCard, SecondaryButton, seal as inkSeal, cutPath as inkCut, brassNail } from './design/components.js';
+import { drawIcon as drawSvgIcon, hasSvgIcon } from './design/icons.js';
 // 窄卡用图鉴层维护的短句版：长句在 110px 卡宽下会被切成碎行
 import {
   WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT, WEAPON_DESC, WEAPON_COST,
@@ -91,43 +94,6 @@ function p18WeaponUpgradeDesc(id, lv, W) {
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
-
-// 单色图标材质（美术宪法 §5）：按图源+尺寸+颜色缓存，离屏着色一次
-const _ICON_CACHE = new WeakMap();
-function _mkCanvas(w, h) {
-  let c = null;
-  try { if (globalThis.tt && tt.createCanvas) c = tt.createCanvas(); } catch (e) { /* ignore */ }
-  if (!c && typeof document !== 'undefined') c = document.createElement('canvas');
-  if (!c) return null;
-  c.width = Math.max(1, Math.floor(w));
-  c.height = Math.max(1, Math.floor(h));
-  return c;
-}
-function _tintIcon(img, w, h, color) {
-  if (!img) return null;
-  const cw = Math.max(1, Math.round(w)), ch = Math.max(1, Math.round(h));
-  let m = _ICON_CACHE.get(img);
-  if (!m) { m = new Map(); _ICON_CACHE.set(img, m); }
-  const key = `${cw}x${ch}|${color}`;
-  let c = m.get(key);
-  if (c) return c;
-  c = _mkCanvas(cw, ch);
-  if (!c) return null;
-  const g = c.getContext('2d');
-  if (!g) return null;
-  g.clearRect(0, 0, cw, ch);
-  g.drawImage(img, 0, 0, cw, ch);
-  g.globalCompositeOperation = 'source-atop';
-  g.globalAlpha = 0.86;
-  g.fillStyle = color;
-  g.fillRect(0, 0, cw, ch);
-  g.globalAlpha = 1;
-  g.globalCompositeOperation = 'source-over';
-  if (m.size > 48) m.clear();
-  m.set(key, c);
-  return c;
-}
-
 
 // 进化协同表：武器 → 需要的被动与形态名（与 设计文档 §5.2 / config.evolution 对齐）。
 // 卡片上把「进化线」讲清楚，解决玩家不知道该先点哪张的决策成本（发售路线图 §0 协同提示）。
@@ -530,23 +496,38 @@ export class LevelUp {
     return -1;
   }
 
-  // 卡片分类：E1 只给标签与描边层级，不做彩色卡底
+  // 卡片分类：墨海手记纸卡——统一旧纸底，只用标签/描边/印章区分类型
   _cat(ch) {
     const passive = ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle'];
     const summon = ['dolphin', 'tentacle'];
     if (ch.evolve) {
-      return { tag: '进 化', tone: 'paper', bg: E1.panelHi, band: E1.paperA(0.20), line: E1.paperA(0.82), halo: E1.paperA(0.10), title: E1.paper };
+      return {
+        tag: '进 化', bg: C.paperHi, band: tokAlpha(C.cinnabar, 0.16), line: tokAlpha(C.cinnabar, 0.88),
+        title: C.paperInk, ink: C.cinnabar, seal: '进化',
+      };
     }
     if (ch.filler || String(ch.id).indexOf('repair') === 0) {
-      return { tag: '补 给', tone: 'accent', bg: E1.panel, band: E1.accentA(0.10), line: E1.accentA(0.34), halo: E1.accentA(0.06), title: E1.inkSoft };
+      return {
+        tag: '补 给', bg: C.paperDim, band: tokAlpha(C.wave, 0.16), line: tokAlpha(C.paperInkSoft, 0.72),
+        title: C.paperInk, ink: C.waveDim, seal: null,
+      };
     }
     if (passive.includes(ch.id)) {
-      return { tag: '被 动', tone: 'dim', bg: E1.bg2, band: 'rgba(160,178,170,0.12)', line: E1.lineStrong, halo: 'rgba(160,178,170,0.06)', title: E1.ink };
+      return {
+        tag: '被 动', bg: C.paper, band: tokAlpha(C.paperShadow, 0.34), line: tokAlpha(C.paperInkSoft, 0.78),
+        title: C.paperInk, ink: C.paperInk, seal: null,
+      };
     }
     if (summon.includes(ch.id)) {
-      return { tag: '召 唤', tone: 'accent', bg: E1.panel, band: E1.accentA(0.14), line: E1.accentA(0.48), halo: E1.accentA(0.10), title: E1.bright };
+      return {
+        tag: '召 唤', bg: C.paper, band: tokAlpha(C.wave, 0.18), line: tokAlpha(C.waveDim, 0.86),
+        title: C.paperInk, ink: C.waveDim, seal: null,
+      };
     }
-    return { tag: '武 器', tone: 'accent', bg: E1.panel, band: E1.accentA(0.16), line: E1.accentA(0.52), halo: E1.accentA(0.08), title: E1.bright };
+    return {
+      tag: '武 器', bg: C.paperHi, band: tokAlpha(C.brass, 0.22), line: tokAlpha(C.brassDim, 0.86),
+      title: C.paperInk, ink: C.paperInk, seal: null,
+    };
   }
 
   // 进化门槛以 config.evolution 为准（武器 Lv2 + 配套被动 Lv1；舷炮为 Lv3 + 风帆 Lv1）
@@ -716,56 +697,38 @@ export class LevelUp {
     const cx = x + cw / 2;
     ctx.save();
     ctx.globalAlpha = appear * fadeMul;
-    // 扁卡底：实底 + 1px 暗边 + 偏移 2px 暗底，无渐变/发光
-    this._round(ctx, x, y + 2, cw, chh, 2);
-    ctx.fillStyle = 'rgba(0,0,0,0.46)';
-    ctx.fill();
-    this._round(ctx, x, y, cw, chh, 2);
-    ctx.fillStyle = cat.bg;
-    ctx.fill();
-    ctx.fillStyle = 'rgba(143,196,176,0.18)';
-    ctx.fillRect(x + 2, y + 0.5, cw - 4, 1);
-    // 顶部分类色带
+    PaperCard(ctx, { x, y, w: cw, h: chh }, {
+      cut: 10, fill: cat.bg, stroke: cat.line, active: false, shadow: true,
+      grainLines: S.tight ? 5 : 8, stains: 1, nails: false,
+      lineWidth: ch.evolve ? 1.6 : 1.1,
+    });
+    // 顶部分类色带（纸面上的墨色标）
     ctx.save();
-    this._round(ctx, x, y, cw, chh, 2);
+    inkCut(ctx, { x, y, w: cw, h: chh }, 10);
     ctx.clip();
     ctx.fillStyle = cat.band;
     ctx.fillRect(x, y, cw, S.band);
+    ctx.fillStyle = tokAlpha(C.paperShadow, 0.7);
+    ctx.fillRect(x, y + S.band - 1, cw, 1);
     ctx.restore();
-    this._round(ctx, x + 0.5, y + 0.5, cw - 1, chh - 1, 2);
-    ctx.strokeStyle = cat.line;
-    ctx.lineWidth = ch.evolve ? 1.5 : 1;
-    ctx.stroke();
-
-    const bandBase = y + S.band / 2 + 3;
-    fillText(ctx, cat.tag, x + S.padX, bandBase, { size: TYPE.tiny, weight: 'bold', color: cat.title });
-    // 稀有度角标（右上）
-    const rar = this._rarity(ch);
-    const syn0 = this._synergy(ch);
-    const rarTone = rar.label === '传说' ? E1.paper : rar.label === '普通' ? E1.dim : E1.accentHi;
-    fillText(ctx, rar.label, x + cw - S.padX, bandBase, { size: TYPE.caption, weight: 'bold', color: rarTone, align: 'right' });
-    this._p18Badge(ctx, ch, x, y, cw, S.band);
-    // 进化临门：只剩一圈不抢眼的旧纸铜细边
-    if (syn0 && syn0.oneAway) {
-      ctx.strokeStyle = E1.paperA(0.72);
-      ctx.lineWidth = 1.2;
-      this._round(ctx, x + 2, y + 2, cw - 4, chh - 4, 2);
-      ctx.stroke();
+    if (ch.evolve) {
+      // 朱砂印章：进化牌一眼可辨（不靠彩色卡底）
+      const ss = S.tight ? 26 : 30;
+      if (cat.seal) inkSeal(ctx, x + cw - ss * 0.72, y + S.iconY, ss, cat.seal, { alpha: 0.94, rotate: 0.05 });
     }
 
-    // 图标：单色剪影 + 极简圆环（不使用彩色稀有度画框）
-    const iy = snap(y + S.iconY);
-    ctx.fillStyle = cat.halo;
-    ctx.beginPath();
-    ctx.arc(cx, iy, S.iconSize * 0.56, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = ch.evolve ? E1.paperA(0.55) : E1.line;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(cx, iy, S.iconSize * 0.56, 0, Math.PI * 2);
-    ctx.stroke();
+    const bandBase = y + S.band / 2 + 3;
+    fillText(ctx, cat.tag, x + S.padX, bandBase, { size: TYPE.tiny, weight: 'bold', color: cat.ink });
+    const rar = this._rarity(ch);
+    const syn0 = this._synergy(ch);
+    const rarTone = rar.label === '传说' ? C.cinnabar : rar.label === '普通' ? C.paperInkSoft : C.brassDim;
+    fillText(ctx, rar.label, x + cw - S.padX, bandBase, { size: TYPE.caption, weight: 'bold', color: rarTone, align: 'right' });
+    this._p18Badge(ctx, ch, x, y, cw, S.band);
+
+    // 图标：木刻/铜版画线描（无圆形光环、无位图圆团）
+    const iy = snap(y + S.iconY - 2);
     const iconKind = ch.icon || (ch.evolve ? 'evolve' : ch.kind);
-    this._icon(ctx, iconKind, cx, iy, S.iconSize, ch.evolve ? E1.paper : E1.inkSoft);
+    this._icon(ctx, iconKind, cx, iy, S.iconSize, ch.evolve ? C.cinnabarDim : C.paperInk);
     if (ch.evolve && ch.icon && ch.icon.indexOf('evo_') === 0) {
       this._lineageBadge(ctx, ch.icon.slice(4), cx, iy, S.iconSize, appear);
     }
@@ -781,40 +744,40 @@ export class LevelUp {
     const lines = wrapLines(ctx, desc, cw - S.padX * 2, 2);
     drawParagraph(ctx, lines, x + S.padX, y + S.descY, S.descLH, {
       size: descSize,
-      color: E1.inkSoft,
+      color: C.paperInkSoft,
       maxW: cw - S.padX * 2,
     });
 
-    // 进化协同提示
+    // 进化协同提示：纸面内嵌墨线签
     const syn = this._synergy(ch);
     if (syn) {
       const synText = this._synText(syn, ch, S.tight);
       const py = y + S.synY;
-      this._round(ctx, x + S.padX, py, cw - S.padX * 2, S.synH, 2);
-      ctx.fillStyle = syn.ready ? E1.paperA(0.10) : E1.bg;
+      inkCut(ctx, { x: x + S.padX, y: py, w: cw - S.padX * 2, h: S.synH }, 5);
+      ctx.fillStyle = syn.ready ? tokAlpha(C.brass, 0.18) : tokAlpha(C.paperHi, 0.55);
       ctx.fill();
-      ctx.strokeStyle = syn.ready ? E1.paperA(0.42) : E1.line;
+      ctx.strokeStyle = syn.ready ? tokAlpha(C.brassDim, 0.9) : tokAlpha(C.paperInkSoft, 0.42);
       ctx.lineWidth = 1;
       ctx.stroke();
       fillText(ctx, synText, cx, py + S.synH / 2 + 4, {
         size: 11, weight: syn.ready ? 'bold' : '',
-        color: syn.ready ? E1.paper : E1.note,
+        color: syn.ready ? C.cinnabarDim : C.paperInkSoft,
         align: 'center', maxW: cw - S.padX * 2 - 8,
       });
     }
 
     // 底部分隔 + 等级
-    ctx.fillStyle = E1.line;
+    ctx.fillStyle = tokAlpha(C.paperShadow, 0.75);
     ctx.fillRect(x + S.padX, y + S.dividerY, cw - S.padX * 2, 1);
     fillText(ctx, ch.level, cx, y + S.levelY, {
       size: TYPE.small, weight: 'bold',
-      color: ch.evolve ? E1.paper : E1.note,
+      color: ch.evolve ? C.cinnabarDim : C.paperInkSoft,
       align: 'center', tabular: true, maxW: cw - S.padX * 2,
     });
     ctx.restore();
   }
 
-  // 竖屏窄机：图标在左、文案在右的三行堆叠卡（E1 扁平）
+  // 竖屏窄机：图标在左、文案在右的三行堆叠纸卡（墨海手记）
   _drawCardStacked(ctx, c, ch, appear, i, t, fadeMul = 1) {
     const S = this._slots;
     const cat = this._cat(ch);
@@ -823,59 +786,40 @@ export class LevelUp {
     const padX = S.padX;
     ctx.save();
     ctx.globalAlpha = appear * fadeMul;
-    this._round(ctx, x, y + 2, cw, chh, 2);
-    ctx.fillStyle = 'rgba(0,0,0,0.46)';
-    ctx.fill();
-    this._round(ctx, x, y, cw, chh, 2);
-    ctx.fillStyle = cat.bg;
-    ctx.fill();
-    ctx.fillStyle = E1.accent;
-    ctx.fillRect(x + 1, y + Math.min(8, chh * 0.18), 2, chh - Math.min(16, chh * 0.36));
+    PaperCard(ctx, { x, y, w: cw, h: chh }, {
+      cut: 10, fill: cat.bg, stroke: cat.line, shadow: true,
+      grainLines: 6, stains: 1, nails: false, lineWidth: ch.evolve ? 1.6 : 1.1,
+    });
     ctx.save();
-    this._round(ctx, x, y, cw, chh, 2);
+    inkCut(ctx, { x, y, w: cw, h: chh }, 10);
     ctx.clip();
     ctx.fillStyle = cat.band;
     ctx.fillRect(x, y, cw, S.band);
+    ctx.fillStyle = tokAlpha(C.paperShadow, 0.7);
+    ctx.fillRect(x, y + S.band - 1, cw, 1);
     ctx.restore();
-    this._round(ctx, x + 0.5, y + 0.5, cw - 1, chh - 1, 2);
-    ctx.strokeStyle = cat.line;
-    ctx.lineWidth = ch.evolve ? 1.5 : 1;
-    ctx.stroke();
+    if (ch.evolve && cat.seal) inkSeal(ctx, x + cw - 22, y + chh - 24, 28, cat.seal, { alpha: 0.92, rotate: 0.05 });
 
     const bandBase = y + S.band / 2 + 3;
-    fillText(ctx, cat.tag, x + padX, bandBase, { size: TYPE.tiny, weight: 'bold', color: cat.title });
+    fillText(ctx, cat.tag, x + padX, bandBase, { size: TYPE.tiny, weight: 'bold', color: cat.ink });
     const rar = this._rarity(ch);
     const syn0 = this._synergy(ch);
-    const rarTone = rar.label === '传说' ? E1.paper : rar.label === '普通' ? E1.dim : E1.accentHi;
+    const rarTone = rar.label === '传说' ? C.cinnabar : rar.label === '普通' ? C.paperInkSoft : C.brassDim;
     fillText(ctx, rar.label, x + cw - padX, bandBase, { size: TYPE.caption, weight: 'bold', color: rarTone, align: 'right' });
     this._p18Badge(ctx, ch, x, y, cw, S.band);
-    if (syn0 && syn0.oneAway) {
-      ctx.strokeStyle = E1.paperA(0.72);
-      ctx.lineWidth = 1.2;
-      this._round(ctx, x + 2, y + 2, cw - 4, chh - 4, 2);
-      ctx.stroke();
-    }
 
+    // 图标：木刻/铜版画线描，左侧方章位（无圆团）
     const iconCX = x + padX + S.iconSize / 2;
     const iconCY = y + S.band + (chh - S.band) / 2;
-    ctx.fillStyle = cat.halo;
-    ctx.beginPath();
-    ctx.arc(iconCX, iconCY, S.iconSize * 0.54, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = ch.evolve ? E1.paperA(0.55) : E1.line;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(iconCX, iconCY, S.iconSize * 0.54, 0, Math.PI * 2);
-    ctx.stroke();
     const iconKind = ch.icon || (ch.evolve ? 'evolve' : ch.kind);
-    this._icon(ctx, iconKind, iconCX, iconCY, S.iconSize, ch.evolve ? E1.paper : E1.inkSoft);
+    this._icon(ctx, iconKind, iconCX, iconCY, S.iconSize, ch.evolve ? C.cinnabarDim : C.paperInk);
     if (ch.evolve && ch.icon && ch.icon.indexOf('evo_') === 0) {
       this._lineageBadge(ctx, ch.icon.slice(4), iconCX, iconCY, S.iconSize, appear);
     }
 
     const tx = x + padX + S.iconSize + S.textGap;
-    const textW = x + cw - padX - tx;
-    const levelColor = ch.evolve ? E1.paper : E1.note;
+    const textW = x + cw - padX - tx - (ch.evolve ? 24 : 0);
+    const levelColor = ch.evolve ? C.cinnabarDim : C.paperInkSoft;
     fillText(ctx, ch.level, x + cw - padX, y + S.titleY, {
       size: TYPE.small, weight: 'bold', align: 'right', tabular: true, color: levelColor,
     });
@@ -888,20 +832,20 @@ export class LevelUp {
     const desc = this._cardDesc(ch, true);
     setFont(ctx, TYPE.body);
     drawParagraph(ctx, wrapLines(ctx, desc, textW, 2), tx, y + S.descY, S.descLH, {
-      size: TYPE.body, color: E1.inkSoft, maxW: textW,
+      size: TYPE.body, color: C.paperInkSoft, maxW: textW,
     });
     const syn = this._synergy(ch);
     if (syn) {
       const py = y + S.synY;
-      this._round(ctx, tx, py, textW, S.synH, 2);
-      ctx.fillStyle = syn.ready ? E1.paperA(0.10) : E1.bg;
+      inkCut(ctx, { x: tx, y: py, w: textW, h: S.synH }, 5);
+      ctx.fillStyle = syn.ready ? tokAlpha(C.brass, 0.18) : tokAlpha(C.paperHi, 0.55);
       ctx.fill();
-      ctx.strokeStyle = syn.ready ? E1.paperA(0.42) : E1.line;
+      ctx.strokeStyle = syn.ready ? tokAlpha(C.brassDim, 0.9) : tokAlpha(C.paperInkSoft, 0.42);
       ctx.lineWidth = 1;
       ctx.stroke();
       fillText(ctx, this._synText(syn, ch, true), tx + textW / 2, py + S.synH / 2 + 4, {
         size: 11, weight: syn.ready ? 'bold' : '',
-        color: syn.ready ? E1.paper : E1.note,
+        color: syn.ready ? C.cinnabarDim : C.paperInkSoft,
         align: 'center', maxW: textW - 8,
       });
     }
@@ -913,33 +857,52 @@ export class LevelUp {
     if (!this.active && !fading) return;
     const w = this.w, h = this.h;
     const t = this.time;
-    // 选中后 0.12s 淡出：世界继续跑，只有面板退场，避免"点完瞬间硬切"
     const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     const closeK = fading ? Math.max(0, 1 - (now - this._closeAt) / (MOTION.fast * 1000)) : 1;
 
     ctx.save();
     ctx.globalAlpha = closeK;
-    // 暂停态要彻底盖住背后 HUD：单层 scrim 还有 7~10% 透出，窄机会看到被裁的血条/巡逻条。
-    // 叠两层等价于 ~99% 不透明，同时保留主题色，不另造一块死黑。
-    ctx.fillStyle = E1.darkA(0.93);
+    // 墨海遮罩：实墨底 + 单主光暗角，不叠旧深绿半透明
+    ctx.fillStyle = tokAlpha(C.inkWash, 0.95);
     ctx.fillRect(0, 0, w, h);
+    const vg = ctx.createRadialGradient(w / 2, h * 0.42, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.78);
+    vg.addColorStop(0, tokAlpha(C.tide, 0.16));
+    vg.addColorStop(1, tokAlpha(C.inkWash, 0.72));
+    ctx.fillStyle = vg;
     ctx.fillRect(0, 0, w, h);
-    // E1 扁平：不叠径向光晕，阅读由卡片自身层级承担
+    // 手记暗纹：两道淡浪线
+    ctx.save();
+    ctx.strokeStyle = tokAlpha(C.wave, 0.10);
+    ctx.lineWidth = 1;
+    for (let l = 0; l < 2; l++) {
+      const y0 = h * (0.10 + l * 0.82);
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 16) {
+        const yy = y0 + Math.sin(x * 0.018 + l * 1.7 + t * 0.2) * 5;
+        if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
 
     const hd = this._header;
     const titleBase = hd.y + (this._compact ? 32 : 40);
     const subBase = titleBase + (this._compact ? 18 : 20);
     const chipY = subBase + (this._compact ? 10 : 14);
 
-    // 标题块固定在卡片上方：卡片起点 = 标题块底部 + 间距，副标题不会被压住
     fillText(ctx, this.eyebrow || 'T I D E   G A T E', w / 2, hd.y + (this._compact ? 9 : 10), {
-      size: TYPE.tiny, weight: 'bold', color: E1.accentA(0.85), align: 'center',
+      size: TYPE.tiny, weight: 'bold', color: tokAlpha(C.brass, 0.9), align: 'center',
     });
-    fillText(ctx, this.title || (this.playerId === null ? '潮 流 闸 口' : `P${this.playerId + 1} · 潮 流 闸 口`), w / 2, titleBase, {
-      size: TYPE.title, weight: 'bold', color: E1.bright, align: 'center',
+    const titleText = this.title || (this.playerId === null ? '潮 流 闸 口' : `P${this.playerId + 1} · 潮 流 闸 口`);
+    fillText(ctx, titleText, w / 2, titleBase, {
+      size: TYPE.title, weight: 'bold', color: C.bone, align: 'center',
     });
-    // 槽位满后卡池只剩升级/另一类新卡/补给（game._rollChoices 里过滤），
-    // 但玩家看不到这条规则，会以为"新武器怎么不出了"。直接把槽位状态写在副标题上。
+    // 朱砂小印：贴在标题右侧（空间不够则不画，不压标题）
+    setFont(ctx, TYPE.title, 'bold');
+    const titleW = ctx.measureText(titleText).width;
+    const sealX = w / 2 + titleW / 2 + 22;
+    if (sealX + 14 < w - 8) inkSeal(ctx, sealX, titleBase - 10, 28, '择', { alpha: 0.9 });
+
     const BF = CONFIG.buildFocus || {};
     const passiveSet = new Set(BF.passives || []);
     const SL = BF.slots || { weapons: 4, passives: 3 };
@@ -951,8 +914,6 @@ export class LevelUp {
       }
     }
     const wFull = activeN >= SL.weapons, pFull = passiveN >= SL.passives;
-    // 事件/进化等池外途径可能让持有数超过上限，直接显示 "5/4" 会让玩家以为出错。
-    // 显示钳到上限，仍用真实持有数判定是否已满。
     const wShown = Math.min(activeN, SL.weapons), pShown = Math.min(passiveN, SL.passives);
     const pickN = this.pickedSet ? this.pickedSet.size : 0;
     const pickTag = this.picksRequired > 1 ? `双选 ${pickN}/${this.picksRequired}` : '单选';
@@ -965,12 +926,11 @@ export class LevelUp {
           : `${pickTag} · 武器 ${wShown}/${SL.weapons} · 被动 ${pShown}/${SL.passives}`;
     const subText = this.hint ? `${this.hint} · ${pickTag}` : slotHint;
     fillText(ctx, subText, w / 2, subBase, {
-      size: TYPE.body, color: this.hint ? E1.accentHi : ((wFull || pFull) ? E1.accent : E1.note),
+      size: TYPE.body, color: this.hint ? C.brassHi : ((wFull || pFull) ? C.waveHi : C.boneDim),
       align: 'center', maxW: w - SPACE.xxl * 2,
     });
 
-    // 当前构筑摘要：三选一时 HUD 被压暗，玩家看不到已拿到的武器/被动，
-    // 卡片上的「进化 x/y」就失去参照。这里按构筑条缩写列出等级，决策有上下文。
+    // 当前构筑摘要：墨底黄铜刻度小牌
     if (this.weapons) {
       const owned = BUILD_GLYPH.filter(([id]) => (this.weapons[id] | 0) > 0);
       if (owned.length) {
@@ -986,23 +946,24 @@ export class LevelUp {
         const lw = ctx.measureText(label).width;
         const totalW = lw + SPACE.xs + shown.length * chipW + Math.max(0, shown.length - 1) * gapChip + (more ? 16 : 0);
         let bx = snap((w - totalW) / 2);
-        fillText(ctx, label, bx, by + 13, { size: TYPE.caption, color: T.dim });
+        fillText(ctx, label, bx, by + 13, { size: TYPE.caption, color: C.boneFaint });
         bx = snap(bx + lw + SPACE.xs);
         for (const [id, glyph] of shown) {
           const lv = this.weapons[id] | 0;
-          ctx.fillStyle = E1.bg2;
-          ctx.fillRect(bx, by, chipW, chipH);
-          ctx.strokeStyle = lv >= 5 ? E1.accentA(0.62) : E1.line;
+          inkCut(ctx, { x: bx, y: by, w: chipW, h: chipH }, 3);
+          ctx.fillStyle = C.ink2;
+          ctx.fill();
+          ctx.strokeStyle = lv >= 5 ? tokAlpha(C.brassHi, 0.85) : tokAlpha(C.brass, 0.45);
           ctx.lineWidth = 1;
-          ctx.strokeRect(bx + 0.5, by + 0.5, chipW - 1, chipH - 1);
+          ctx.stroke();
           fillText(ctx, `${glyph}${lv}`, bx + chipW / 2, by + 13, {
             size: TYPE.tiny, weight: 'bold', align: 'center', tabular: true, maxW: chipW - 4,
-            color: lv >= 5 ? E1.paper : E1.ink,
+            color: lv >= 5 ? C.brassHi : C.bone,
           });
           bx += chipW + gapChip;
         }
         if (more) {
-          fillText(ctx, `+${owned.length - shown.length}`, bx, by + 13, { size: TYPE.caption, color: T.dim });
+          fillText(ctx, `+${owned.length - shown.length}`, bx, by + 13, { size: TYPE.caption, color: C.boneFaint });
         }
       }
     }
@@ -1012,44 +973,38 @@ export class LevelUp {
       if (!ch) continue;
       const appear = this._appear(i);
       this._drawCard(ctx, this.cards[i], ch, appear, i, t, closeK);
-      // 同面板第一张选定后：打暗并压「已选」章，剩余卡仍可点，不重开面板
       if (this.pickedSet.has(i)) {
         const c = this.cards[i];
         const oy = (1 - appear) * 18;
         ctx.save();
-        ctx.globalAlpha = closeK * 0.74;
-        ctx.fillStyle = E1.bg;
-        this._round(ctx, c.x, c.y + oy, c.w, c.h, 2);
+        ctx.globalAlpha = closeK * 0.62;
+        inkCut(ctx, { x: c.x, y: c.y + oy, w: c.w, h: c.h }, 10);
+        ctx.fillStyle = C.ink;
         ctx.fill();
         ctx.globalAlpha = closeK;
-        ctx.strokeStyle = E1.paper;
-        ctx.lineWidth = 1.5;
-        this._round(ctx, c.x + 0.5, c.y + oy + 0.5, c.w - 1, c.h - 1, 2);
+        ctx.strokeStyle = C.cinnabar;
+        ctx.lineWidth = 1.8;
         ctx.stroke();
-        fillText(ctx, '已 选', c.x + c.w / 2, c.y + oy + c.h / 2 + 5, {
-          size: TYPE.subtitle, weight: 'bold', color: E1.paper, align: 'center',
-        });
+        inkSeal(ctx, c.x + c.w / 2, c.y + oy + c.h / 2, 46, '已选', { alpha: 0.96, rotate: -0.05 });
         ctx.restore();
       }
-      // 最后点下的卡：关闭淡出时再叠一层暖色 + 粗描边 + 外发光
       if (this._closing > 0 && this._picked === i) {
         const c = this.cards[i];
         const oy = (1 - appear) * 18;
         ctx.save();
         ctx.globalAlpha = closeK * 0.9;
-        ctx.fillStyle = E1.paperA(0.12);
-        this._round(ctx, c.x, c.y + oy, c.w, c.h, 2);
+        inkCut(ctx, { x: c.x, y: c.y + oy, w: c.w, h: c.h }, 10);
+        ctx.fillStyle = tokAlpha(C.cinnabar, 0.10);
         ctx.fill();
         ctx.globalAlpha = closeK;
-        ctx.strokeStyle = E1.paper;
-        ctx.lineWidth = 2;
-        this._round(ctx, c.x + 0.5, c.y + oy + 0.5, c.w - 1, c.h - 1, 2);
+        ctx.strokeStyle = C.cinnabar;
+        ctx.lineWidth = 2.4;
         ctx.stroke();
         ctx.restore();
       }
     }
 
-    // 重抽（§10 刷新技能）：每局 1 次免费；之后看广告；广告不可用则灰显
+    // 重抽：次级按钮（纸墨描边，不用黄铜实底）
     const r = this.reroll;
     const rb = this._rerollBtn;
     const pickLocked = this.picksLeft < this.picksRequired;
@@ -1060,82 +1015,49 @@ export class LevelUp {
       : r.free ? '重 抽 · 免 费 1 次'
       : r.ad ? '重 抽 · 看广告'
       : '重抽 · 广告未配置';
-    ctx.save();
-    this._round(ctx, rb.x, rb.y + 2, rb.w, rb.h, 2);
-    ctx.fillStyle = 'rgba(0,0,0,0.42)';
-    ctx.fill();
-    this._round(ctx, rb.x, rb.y, rb.w, rb.h, 2);
-    ctx.fillStyle = usable ? E1.panelHi : E1.bg2;
-    ctx.fill();
-    ctx.strokeStyle = usable ? E1.accentA(0.68) : E1.line;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    if (usable) {
-      ctx.fillStyle = E1.accent;
-      ctx.fillRect(rb.x + 1, rb.y + 8, 2, rb.h - 16);
-    }
-    fillText(ctx, label, rb.x + rb.w / 2, rb.y + rb.h / 2 + 4, {
-      size: TYPE.label, weight: 'bold', color: usable ? E1.ink : E1.dim, align: 'center', maxW: rb.w - 12,
+    SecondaryButton(ctx, rb, {
+      label, tone: 'dark', disabled: !usable, size: 13,
+      borderAlpha: usable ? 0.72 : 0.28,
     });
-    ctx.restore();
 
-    // 重抽不可用时的点击回执：按钮下方一行暖红小字，1.8s 后自动消失
     if (this.notice) {
       fillText(ctx, this.notice, rb.x + rb.w / 2, rb.y + rb.h + 14, {
-        size: TYPE.tiny, color: E1.danger, align: 'center',
+        size: TYPE.tiny, color: C.cinnabarHi, align: 'center',
       });
     }
     ctx.restore();
   }
 
-  // 进化承接徽标：主图标右上侧挂原武器小徽标，避免遮挡进化形态本身
+  // 进化承接徽标：主图标右上侧挂原武器小方章（木刻线描，不用圆团）
   _lineageBadge(ctx, baseKind, x, y, size, appear) {
-    const r = Math.max(7, size * 0.19);
-    const bx = x + size * 0.62;
-    const by = y + size * 0.30;
+    const r = Math.max(8, size * 0.21);
+    const bx = x + size * 0.66;
+    const by = y + size * 0.28;
     ctx.save();
     ctx.globalAlpha = appear * 0.96;
-    // 指向主图标的承接箭头
-    ctx.strokeStyle = E1.paperA(0.78);
+    ctx.strokeStyle = tokAlpha(C.cinnabar, 0.75);
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(bx - r - 5.5, by - r * 0.55);
+    ctx.moveTo(bx - r - 5, by - r * 0.5);
     ctx.lineTo(bx - r - 1.5, by);
-    ctx.lineTo(bx - r - 5.5, by + r * 0.55);
+    ctx.lineTo(bx - r - 5, by + r * 0.5);
     ctx.stroke();
-    // 原武器徽标
-    ctx.fillStyle = E1.bg;
-    ctx.beginPath();
-    ctx.arc(bx, by, r + 1.5, 0, Math.PI * 2);
+    inkCut(ctx, { x: bx - r, y: by - r, w: r * 2, h: r * 2 }, 3);
+    ctx.fillStyle = C.paperHi;
     ctx.fill();
-    ctx.strokeStyle = E1.paperA(0.9);
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(bx, by, r + 1.5, 0, Math.PI * 2);
+    ctx.strokeStyle = C.cinnabar;
+    ctx.lineWidth = 1.2;
     ctx.stroke();
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(bx, by, r, 0, Math.PI * 2);
-    ctx.clip();
-    this._icon(ctx, baseKind, bx, by + 1, r * 1.75);
-    ctx.restore();
+    this._icon(ctx, baseKind, bx, by, r * 1.6, C.paperInk);
     ctx.restore();
   }
 
   _icon(ctx, kind, x, y, size = 42, color = E1.inkSoft) {
-    const img = this.images && this.images.get(kind);
     const s = size;
-    if (img) {
-      const sprite = _tintIcon(img, s, s, color);
-      ctx.save();
-      ctx.imageSmoothingEnabled = true;
-      ctx.globalAlpha = 0.9;
-      if (sprite) ctx.drawImage(sprite, x - s / 2, y - s / 2 - 2, s, s);
-      else ctx.drawImage(img, x - s / 2, y - s / 2 - 2, s, s);
-      ctx.restore();
-      return;
-    }
-    // 进化图未就绪：先用原武器图标/矢量兜底，避免卡面出现空光圈
+    // P20：6 个木刻/铜版画 SVG 图标（2 武器 + 2 被动 + 2 进化）优先于旧位图
+    if (hasSvgIcon(kind) && drawSvgIcon(ctx, kind, x, y, s, color, { strokeWidth: 1.6 })) return;
+    if (kind.indexOf('evo_') === 0 && hasSvgIcon(kind.slice(4)) && drawSvgIcon(ctx, kind.slice(4), x, y, s, color, { strokeWidth: 1.6 })) return;
+    // 进化图统一回落到原武器的木刻/线描矢量（不用旧位图圆团）
     if (kind.indexOf('evo_') === 0) {
       this._icon(ctx, kind.slice(4), x, y, size, color);
       return;

@@ -1,6 +1,7 @@
-// 界面主题：P18-E1《美术宪法》唯一色板（深海黑青 + 暗木褐 + 唯一铜绿）。
-// 主菜单、升级、结算、图鉴、船坞、HUD 共用同一套语义 token；主题只保留字体气质差异。
+// 界面主题：P20「墨海手记」唯一色板（风暴墨海 + 船长航海手记）。
+// 全局令牌集中在 js/design/tokens.js；这里只把旧语义字段映射到新令牌，保证所有旧页面收敛。
 import { readStored } from './storage.js';
+import { COLOR as C, FONT, alpha } from './design/tokens.js';
 
 const SKEY = 'nuchaogufan_theme_v1';
 
@@ -8,61 +9,77 @@ function rgba(rgb, a) {
   return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
 }
 
-const E1_BASE = {
-  radius: 2,
+const BRASS_RGB = [217, 164, 65];
+const WAVE_RGB = [74, 158, 147];
+const CINNABAR_RGB = [201, 75, 58];
+
+const INK_BASE = {
+  radius: 4,
   dark: true,
   shadow: false,
-  scrim: 'rgba(4,16,15,0.92)',
-  scrimSoft: 'rgba(4,16,15,0.78)',
-  panel: 'rgba(11,32,28,0.97)',
-  panelHi: 'rgba(16,42,36,0.97)',
-  row: 'rgba(8,26,24,0.88)',
-  rowHi: 'rgba(16,42,36,0.90)',
-  ink: '#d6e2dc',
-  inkSoft: '#b9c9c2',
-  title0: '#e2ece7',
-  title1: '#8fc4b0',
-  sub: 'rgba(185,201,194,0.86)',
-  dim: '#a0b2aa',
-  faint: '#73857e',
-  accent: '#6faf98',
-  accentRgb: [111, 175, 152],
-  hi: '#d8c7a4',
-  line: 'rgba(150,180,168,0.28)',
-  lineRgb: [150, 180, 168],
-  primary: '#102a24',
-  primaryInk: '#e2ece7',
-  primaryLine: 'rgba(111,175,152,0.72)',
-  btnBg: 'rgba(8,26,24,0.88)',
-  btnInk: '#b9c9c2',
-  chipBg: 'rgba(8,26,24,0.88)',
-  chipKey: '#a0b2aa',
-  note: '#a0b2aa',
-  tipBg: null,
-  tipInk: '#b9c9c2',
-  danger: '#b4655a',
-  dangerRgb: [180, 101, 90],
-  success: '#6faf98',
-  hudPanel: 'rgba(11,32,28,0.88)',
-  hudInk: '#d6e2dc',
-  hudDim: '#a0b2aa',
-  hudAccent: '#6faf98',
-  hudAccentRgb: [111, 175, 152],
+  // 遮罩与面板均为实墨色，不用旧深绿半透明
+  scrim: alpha(C.inkWash, 0.94),
+  scrimSoft: alpha(C.inkWash, 0.80),
+  panel: C.ink2,
+  panelHi: C.tide,
+  row: C.ink,
+  rowHi: C.ink3,
+  ink: C.bone,
+  inkSoft: C.boneDim,
+  title0: C.paperHi,
+  title1: C.brassHi,
+  sub: alpha(C.boneDim, 0.88),
+  dim: C.boneFaint,
+  faint: alpha(C.boneFaint, 0.72),
+  accent: C.brass,
+  accentRgb: BRASS_RGB,
+  hi: C.brassHi,
+  line: alpha(C.brass, 0.28),
+  lineRgb: BRASS_RGB,
+  primary: C.brass,
+  primaryInk: C.ink,
+  primaryLine: alpha(C.brassHi, 0.78),
+  btnBg: C.ink2,
+  btnInk: C.boneDim,
+  chipBg: C.ink2,
+  chipKey: C.boneFaint,
+  note: C.boneFaint,
+  tipBg: C.ink3,
+  tipInk: C.bone,
+  danger: C.cinnabar,
+  dangerRgb: CINNABAR_RGB,
+  success: C.waveHi,
+  hudPanel: C.ink2,
+  hudInk: C.bone,
+  hudDim: C.boneDim,
+  hudAccent: C.brass,
+  hudAccentRgb: BRASS_RGB,
+  // 新令牌直出（业务页只读这些）
+  brass: C.brass,
+  brassHi: C.brassHi,
+  wave: C.wave,
+  cinnabar: C.cinnabar,
+  bone: C.bone,
+  paper: C.paper,
+  paperInk: C.paperInk,
+  paperInkSoft: C.paperInkSoft,
+  waveRgb: WAVE_RGB,
 };
 
 function build(def) {
-  const t = { ...E1_BASE, ...def };
+  const t = { ...INK_BASE, ...def };
   t.accentA = (a) => rgba(t.accentRgb, a);
   t.lineA = (a) => rgba(t.lineRgb, a);
   t.dangerA = (a) => rgba(t.dangerRgb, a);
   t.hudAccentA = (a) => rgba(t.hudAccentRgb, a);
+  t.waveA = (a) => rgba(WAVE_RGB, a);
   return t;
 }
 
 export const THEMES = {
-  A: build({ id: 'A', name: '深海衬线', font: "Georgia, 'Songti SC', 'Times New Roman', serif" }),
-  B: build({ id: 'B', name: '手绘航海', font: "Georgia, 'Kaiti SC', 'STKaiti', 'Songti SC', serif" }),
-  C: build({ id: 'C', name: '干净扁平', font: "'PingFang SC', 'Microsoft YaHei', sans-serif" }),
+  A: build({ id: 'A', name: '墨海手记', font: FONT.display }),
+  B: build({ id: 'B', name: '手记 · 行书', font: FONT.display }),
+  C: build({ id: 'C', name: '手记 · 铜版', font: FONT.body }),
 };
 
 export const THEME_ORDER = ['A', 'B', 'C'];
