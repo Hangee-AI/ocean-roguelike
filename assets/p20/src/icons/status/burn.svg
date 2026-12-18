@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="geometricPrecision">
+<defs>
+  <pattern id="hI" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#06161B" stroke-width="2.2"/>
+  </pattern>
+  <pattern id="hW" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#123B3B" stroke-width="2.4"/>
+  </pattern>
+  <pattern id="hB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#123B3B" stroke-width="2.0"/>
+  </pattern>
+  <pattern id="xI" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0 8 L8 0 M0 0 L8 8" stroke="#06161B" stroke-width="1.8" fill="none"/>
+  </pattern>
+  <pattern id="dotsI" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.5" fill="#06161B"/>
+  </pattern>
+  <pattern id="dotsB" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.4" fill="#F0E6D2"/>
+  </pattern>
+</defs>
+<path d="M21,6 L113,6 L122,21 L122,113 L113,122 L21,122 L6,113 L6,21 Z" fill="#123B3B" stroke="#06161B" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M64,23.1 C73.9,42.900000000000006 90.4,52.8 85.45,72.6 C80.5,92.4 47.5,92.4 42.55,72.6 C39.25,56.1 55.75,46.2 64,23.1 Z" fill="#C94B3A" stroke="#06161B" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M64,49.5 C70.6,62.7 77.2,69.3 73.9,79.2 C68.95,90.75 54.1,89.1 52.45,75.9 C52.45,66 60.7,59.4 64,49.5 Z" fill="#D9A441"/><path d="M28,100 Q64,90 100,100" fill="none" stroke="#D9A441" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/><polygon points="94.0,38.0 86.12132034355965,40.121320343559645 84.0,48.0 81.87867965644035,40.121320343559645 74.0,38.0 81.87867965644035,35.878679656440355 84.0,28.0 86.12132034355965,35.878679656440355" fill="#D9A441" stroke="#06161B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/><polygon points="44.0,48.0 37.83847763108503,49.83847763108503 36.0,56.0 34.16152236891497,49.83847763108503 28.0,48.0 34.16152236891497,46.16152236891497 36.0,40.0 37.83847763108502,46.16152236891497" fill="#D9A441" stroke="#06161B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>

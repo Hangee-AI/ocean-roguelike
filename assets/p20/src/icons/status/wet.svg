@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="geometricPrecision">
+<defs>
+  <pattern id="hI" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#06161B" stroke-width="2.2"/>
+  </pattern>
+  <pattern id="hW" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#123B3B" stroke-width="2.4"/>
+  </pattern>
+  <pattern id="hB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#123B3B" stroke-width="2.0"/>
+  </pattern>
+  <pattern id="xI" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0 8 L8 0 M0 0 L8 8" stroke="#06161B" stroke-width="1.8" fill="none"/>
+  </pattern>
+  <pattern id="dotsI" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.5" fill="#06161B"/>
+  </pattern>
+  <pattern id="dotsB" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.4" fill="#F0E6D2"/>
+  </pattern>
+</defs>
+<path d="M21,6 L113,6 L122,21 L122,113 L113,122 L21,122 L6,113 L6,21 Z" fill="#123B3B" stroke="#06161B" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M64,14 C84,40 96,54 96,70 C96,90 82,104 64,104 C46,104 32,90 32,70 C32,54 44,40 64,14 Z" fill="#4A9E93" stroke="#06161B" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M64,14 C84,40 96,54 96,70 C96,90 82,104 64,104 C46,104 32,90 32,70 C32,54 44,40 64,14 Z" fill="url(#hI)" opacity="0.28"/><path d="M48,66 Q46,78 54,88" fill="none" stroke="#F0E6D2" stroke-width="4.0" stroke-linecap="round" opacity="0.9"/><path d="M44,84 Q54,92 64,86 Q74,80 84,86" fill="none" stroke="#F0E6D2" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" opacity="0.8"/><circle cx="78" cy="40" r="5" fill="#F0E6D2" stroke="#06161B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
