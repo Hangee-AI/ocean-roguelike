@@ -1,0 +1,13 @@
+$ git bundle verify
+/trae/shared/agv2_61d84177bf03fe6348c895adf254f045a8a97687/P20-03/p20-03-deliver.bundle 可以
+这个归档包中含有这个引用：
+60bf7ef7202cf07a83d90e39248badfb695751ff refs/heads/deliver/P20-03
+这个归档包需要这个引用：
+372a0e95f17037bd2fb277ceecfb4155e84cb8ec 
+该归档包使用的哈希算法：sha1
+
+$ git rev-parse deliver/P20-03
+60bf7ef7202cf07a83d90e39248badfb695751ff
+
+-rw-r--r-- 1 trae trae 7.7M 12月 18 11:02 /trae/shared/agv2_61d84177bf03fe6348c895adf254f045a8a97687/P20-03/p20-03-deliver.bundle
+916ddb32f0f877b8cba6fb75766ea3f39eedff0b009a27105d5b6ae7b221f0f5  /trae/shared/agv2_61d84177bf03fe6348c895adf254f045a8a97687/P20-03/p20-03-deliver.bundle

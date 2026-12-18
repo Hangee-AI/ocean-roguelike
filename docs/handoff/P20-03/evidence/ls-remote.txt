@@ -1,0 +1,5 @@
+$ git ls-remote origin refs/heads/deliver/P20-03
+[exit=0]
+
+$ git ls-remote origin refs/heads/deliver/P20-01
+372a0e95f17037bd2fb277ceecfb4155e84cb8ec	refs/heads/deliver/P20-01

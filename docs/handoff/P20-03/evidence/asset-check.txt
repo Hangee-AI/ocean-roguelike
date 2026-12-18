@@ -1,0 +1,50 @@
+== Logo SVG ==
+assets/ui/logo/logo_title_color.svg: viewBox=0 0 4800 1320 size=4800x1320 bytes=29318 sha256=17b2a1ed9b6b
+assets/ui/logo/logo_title_mono.svg: viewBox=0 0 4800 1320 size=4800x1320 bytes=27061 sha256=391d9a9c7275
+docs/art/P20-03/logo/logo_title_mono_ink.svg: viewBox=0 0 4800 1320 size=4800x1320 bytes=27061 sha256=56b56781c5c4
+
+== Logo PNG ==
+logo_title_color_1024.png: 1024x282 alpha_corners=[0, 0, 0, 0] bytes=158917
+logo_title_color_32.png: 116x32 alpha_corners=[0, 0, 0, 0] bytes=8239
+logo_title_color_4096.png: 4096x1126 alpha_corners=[0, 0, 0, 0] bytes=390198
+logo_title_color_512.png: 512x141 alpha_corners=[0, 0, 0, 0] bytes=67435
+logo_title_color_64.png: 233x64 alpha_corners=[0, 0, 0, 0] bytes=23997
+logo_title_mono_1024.png: 1024x282 alpha_corners=[0, 0, 0, 0] bytes=142971
+logo_title_mono_32.png: 116x32 alpha_corners=[0, 0, 0, 0] bytes=7800
+logo_title_mono_4096.png: 4096x1126 alpha_corners=[0, 0, 0, 0] bytes=325498
+logo_title_mono_512.png: 512x141 alpha_corners=[0, 0, 0, 0] bytes=62324
+logo_title_mono_64.png: 233x64 alpha_corners=[0, 0, 0, 0] bytes=22667
+logo_title_mono_ink_1024.png: 1024x282 alpha_corners=[0, 0, 0, 0] bytes=103375
+logo_title_mono_ink_32.png: 116x32 alpha_corners=[0, 0, 0, 0] bytes=6400
+logo_title_mono_ink_4096.png: 4096x1126 alpha_corners=[0, 0, 0, 0] bytes=308793
+logo_title_mono_ink_64.png: 233x64 alpha_corners=[0, 0, 0, 0] bytes=17351
+
+== Mockups ==
+menu_1280x720.png: 1280x720
+menu_1280x720_annotated.png: 1280x720
+menu_390x844.png: 390x844
+menu_390x844_annotated.png: 390x844
+menu_960x540.png: 960x540
+menu_960x540_annotated.png: 960x540
+old_vs_new_menu.png: 1600x800
+
+== Touch target min check (from layout spec) ==
+1280: min side=48px PASS
+  CTA: 344x72 PASS
+  secondary: 176x56 PASS
+  nav item min: 136x48 PASS
+  handnote: 320x88 PASS
+960: min side=48px PASS
+  CTA: 280x64 PASS
+  secondary: 152x56 PASS
+  nav item min: 96x48 PASS
+  handnote: 264x72 PASS
+390: min side=48px PASS
+  CTA: 358x64 PASS
+  secondary: 179x48 PASS
+  nav row1: 167x48 PASS
+  nav row2 min: 65x48 PASS
+  handnote: 358x56 PASS
+
+== 8px grid check (component sizes/heights) ==
+all listed sizes divisible by 8: False bad= [358]
