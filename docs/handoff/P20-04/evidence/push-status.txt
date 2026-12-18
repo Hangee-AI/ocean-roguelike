@@ -1,0 +1,10 @@
+P20-04 push attempt: BLOCKED (HTTP 401)
+- branch: deliver/P20-04
+- local code commit: 8668a9b143ffd85335b83427b4869e6fb06942d9
+- local docs commit: 6724815c4be9810b30f9c5e167aefe8557880adc
+- .git/config credential.helper: absent (no-helper)
+- remote URL: https://github.com/Hangee-AI/ocean-roguelike.git (no token)
+- askpass probe: username=x-access-token / password from env $P20_PAT OK
+- git push output: remote: Invalid username or token. Password authentication is not supported for Git operations. / fatal: Authentication failed
+- GitHub API check (GET https://api.github.com/user with same PAT): HTTP 401 {"message":"Bad credentials"}
+- conclusion: PAT invalid/expired; stopped immediately per 401 rule; no push performed; no ls-remote proof claimed.

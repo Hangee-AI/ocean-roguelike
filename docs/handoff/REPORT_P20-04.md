@@ -100,14 +100,23 @@
 - 三视口：`new_levelup_1280x720.png`、`new_levelup_960x540.png`、`new_levelup_390x844.png`（及 icons a/b 三视口）。
 - 旧基线：`old_levelup_1280x720.png`、`old_levelup_960x540.png`、`old_levelup_390x844.png`（由 `/workspace/repo-old` 的 `372a0e9` 独立 worktree 同脚本拍摄）。
 
-## 9. 分支与远端证明
+## 9. 分支与远端状态（推送 401 阻塞，已交 bundle）
 
 - 本地分支：`deliver/P20-04`，基于 `deliver/P20-01` @ `372a0e9`。
-- 远端 URL 不含 token；推送前已检查 `.git/config` 无残留 `credential.helper`（如存在先移除）。
-- 推送方式：PAT 仅通过临时 `GIT_ASKPASS` 注入（Username → `x-access-token`，Password → 环境变量），不落盘、不进 remote URL、不写入日志/报告；非 force 推送。
-- 推送结果：`（待补录）`
-- `git ls-remote origin refs/heads/deliver/P20-04`：`（待补录）`
-- 交付 bundle（备用）：`/trae/shared/agv2_f56419f4d5e04fe9a8bf23326d491ae3ca6fc92b/P20-04/p20-04-deliver.bundle`
+- 本地产出提交：
+  - 代码：`8668a9b143ffd85335b83427b4869e6fb06942d9`（`feat(P20-04)`）
+  - 报告/截图/证据：`6724815c4be9810b30f9c5e167aefe8557880adc`（`docs(P20-04)`）
+  - 其后另有 docs-only 提交补录 401 阻塞与本 bundle 路径。
+- 远端 URL 不含 token；推送前已检查 `.git/config` 无残留 `credential.helper`（输出 `no-helper`）。
+- 推送尝试：PAT 仅通过临时 `GIT_ASKPASS` 注入（Username → `x-access-token`，Password → 环境变量 `P20_PAT`），`GIT_TERMINAL_PROMPT=0`，非 force。
+- **结果：401 鉴权失败，已按规则立刻停手**：
+  - `git push -u origin deliver/P20-04` → `remote: Invalid username or token. Password authentication is not supported for Git operations.`（未推送任何提交，未伪造 `git ls-remote` 证明）
+  - 用同一 PAT 调 `https://api.github.com/user` → `HTTP:401 {"message":"Bad credentials"}`，确认是 PAT 本身失效/过期而非本地 `credential.helper` 抢占（探针脚本验证 Username/Password 输出正常）。
+  - 证据：`docs/handoff/P20-04/evidence/push-status.txt`。
+- 交付 bundle（备用，含 `372a0e9..deliver/P20-04` 全量提交）：
+  - `/trae/shared/agv2_f56419f4d5e04fe9a8bf23326d491ae3ca6fc92b/P20-04/p20-04-deliver.bundle`
+  - SHA256 与交接说明见同目录 `SHA256.txt` / `HANDOFF.md`。
+- `git ls-remote` 证明：**无（推送 401，未连接远端成功；不报假 push）**；待有效 PAT 重试后用 `git bundle` 或重新推送补录。
 
 ## 10. 已知限制 / 未做
 
