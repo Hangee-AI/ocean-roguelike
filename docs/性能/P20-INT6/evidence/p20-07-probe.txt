@@ -1,0 +1,3 @@
+/workspace/repo/docs/handoff/P20-07/tools/probe_p20_07.py:148: SyntaxWarning: invalid escape sequence '\/'
+  ck('未解锁船显示解锁条件与进度', lockedShipTexts.some((t) => /解锁/.test(t)) && lockedShipTexts.some((t) => /0\/1|0\/3|首通|追查|领取/.test(t)), lockedShipTexts.filter((t) => /解锁|首通|追查|领取/.test(t)).slice(0, 6));
+P20-07 probe: 138/138 PASS; failures=0

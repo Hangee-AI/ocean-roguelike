@@ -1,0 +1,8 @@
+范围：UI 三屏 + 组件库 + 交互层（11 个文件）
+旧色值/旧深绿面板：UI 范围 0 命中；全 js 历史 53 命中（worldmap/artstyle/postfx 等非本轮三屏遗留，见下）
+  全 js 旧色值分布： js/artstyle.js=12 js/biomeBoss.js=4 js/content.js=16 js/fx.js=1 js/mapbiome.js=1 js/pixelfx/core/color.js=1 js/postfx.js=3 js/runEvents.js=4 js/sealife.js=1 js/ship.js=3 js/vfx.js=6 js/worldgame.js=1
+旧字体：0 命中
+残留圆团图标：0 命中
+开发用文字：0 命中
+emoji：0 命中
+UI 文件手写色值：0（仅 tokens.js 定义）

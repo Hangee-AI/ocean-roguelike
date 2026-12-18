@@ -1,0 +1,1 @@
+P20-05 probe: 39/39 checks; failures=0; random frames=10
