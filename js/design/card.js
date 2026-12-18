@@ -253,7 +253,16 @@ export function CardFrame(ctx, r, view, opts = {}) {
     grainLines: row ? 6 : 8, stains: 1, nails: false,
     lineWidth: rarityKey === 'legendary' ? 1.6 : 1.1,
   });
-  drawRarityEdge(ctx, b, rarityKey);
+  // P20-06 卡框接入 P20-10 图集：按稀有度懒加载（首次遇到该稀有度才拉对应图集）；
+  // 图集未就绪/加载失败时保留原有矢量边饰兜底，保证首帧与离线都不空白。
+  let atlasFrameDrawn = false;
+  if (opts.atlas && typeof opts.atlas.draw9Slice === 'function') {
+    const frameId = `card_${rarityKey}/card_frame_${rarityKey}`;
+    atlasFrameDrawn = opts.atlas.draw9Slice(ctx, frameId, b.x, b.y, b.w, b.h, {
+      alpha: disabled ? 0.68 : (pressed ? 0.9 : 1),
+    });
+  }
+  if (!atlasFrameDrawn) drawRarityEdge(ctx, b, rarityKey);
 
   // 顶带：卡种 + 稀有度（文字 + 点数），色弱不靠色
   ctx.save();

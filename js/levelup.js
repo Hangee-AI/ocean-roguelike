@@ -778,6 +778,14 @@ export class LevelUp {
     const view = this._cardView(ch);
     const state = this._cardState(i);
     const stampK = this._stamps.has(i) ? this._stamps.get(i) : (this.pickedSet.has(i) ? 1 : 0);
+    // 卡框按稀有度懒加载：只预取本帧实际出现的稀有度图集
+    if (this.images && this.images.ensureP20Group) {
+      if (!this._p20CardReq) this._p20CardReq = new Set();
+      if (!this._p20CardReq.has(view.rarity)) {
+        this._p20CardReq.add(view.rarity);
+        this.images.ensureP20Group(`card_${view.rarity}`);
+      }
+    }
     const layout = CardFrame(ctx, c, view, {
       layout: this._slots.row ? 'row' : 'column',
       state,
@@ -787,6 +795,7 @@ export class LevelUp {
       stampText: '已选',
       colorblind: this.colorblind,
       p18New: view.p18New,
+      atlas: this.images && this.images.p20,
       iconFallback: (c2, kind, x, y, size, color) => {
         this._icon(c2, kind, x, y, size, color);
         return true;

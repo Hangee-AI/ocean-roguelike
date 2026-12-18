@@ -52,10 +52,10 @@ export function alpha(hex, a) {
 }
 
 export const FONT = Object.freeze({
-  // 手记标题：衬线/宋体骨架；正文：宋体；数据：等宽推进
-  display: "'Noto Serif CJK SC', 'Songti SC', 'STSong', Georgia, serif",
-  body: "'Noto Serif CJK SC', 'Songti SC', 'STSong', Georgia, serif",
-  data: "'Noto Sans Mono CJK SC', 'DejaVu Sans Mono', 'Courier New', monospace",
+  // 手记标题：P20-10 双字体子集优先（NuChao Serif / NuChao Sans），离线回退系统宋体/等宽
+  display: "'NuChao Serif', 'NuChao Sans', 'Noto Serif CJK SC', 'Songti SC', 'STSong', Georgia, serif",
+  body: "'NuChao Sans', 'Noto Serif CJK SC', 'Songti SC', 'STSong', Georgia, serif",
+  data: "'NuChao Sans', 'Noto Sans Mono CJK SC', 'DejaVu Sans Mono', 'Courier New', monospace",
 });
 
 export const TYPE = Object.freeze({

@@ -878,7 +878,7 @@ export class Hud {
   }
 
   // 状态徽章绘制：每枚 = 图标形状 + 文字 + 边框线型（dash/dot/double/solid/hatch）
-  _renderStatusBadges(ctx, L, T) {
+  _renderStatusBadges(ctx, L, T, atlas = null) {
     const statuses = L.statuses || [];
     if (!statuses.length) return [];
     const drawn = [];
@@ -923,8 +923,8 @@ export class Hud {
         ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
       }
       ctx.restore();
-      // 图标形状（纸面用深墨版，保证对比）
-      this._drawStatusIcon(ctx, st.id, x + 6 + 7, y + h / 2, 14, inkCol);
+      // 图标形状（纸面用深墨版，保证对比）；P20-06 HUD 图集就绪时优先位图，未就绪回退矢量
+      this._drawStatusIcon(ctx, st.id, x + 6 + 7, y + h / 2, 14, inkCol, atlas);
       // 文字
       ctx.save();
       ctx.textAlign = 'left';
@@ -938,7 +938,12 @@ export class Hud {
     return drawn;
   }
 
-  _drawStatusIcon(ctx, id, cx, cy, size, color) {
+  _drawStatusIcon(ctx, id, cx, cy, size, color, atlas = null) {
+    const p20Key = id === 'slow' ? 'speed' : (id === 'immune' || id === 'shield') ? 'guard' : id === 'lowhp' ? 'hull' : id;
+    if (atlas && typeof atlas.drawFrame === 'function'
+      && atlas.drawFrame(ctx, `hud/status_${p20Key}`, cx - size / 2, cy - size / 2, size, size, { alpha: 0.95 })) {
+      return;
+    }
     ctx.save();
     ctx.translate(cx, cy);
     ctx.strokeStyle = color;
@@ -3799,7 +3804,7 @@ export class Hud {
     }
 
     // 状态徽章行（P19-08）：减速/中毒/护免/护盾/低血固定位，图标+文字+边框三线索
-    this._renderStatusBadges(ctx, L, T);
+    this._renderStatusBadges(ctx, L, T, extra && extra.images && extra.images.p20);
 
     // 等级 / 经验 / 阶段 / 构筑（原型B）
     const buffY = L.buffY;

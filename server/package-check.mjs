@@ -25,6 +25,11 @@ function fail(msg) {
 }
 
 const config = JSON.parse(readFileSync(join(ROOT, 'project.config.json'), 'utf8'));
+const gameJson = JSON.parse(readFileSync(join(ROOT, 'game.json'), 'utf8'));
+const subRoots = (Array.isArray(gameJson.subpackages) ? gameJson.subpackages : [])
+  .map((s) => String((s && s.root) || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, ''))
+  .filter(Boolean);
+const inSub = (rel) => subRoots.some((r) => rel === r || rel.startsWith(`${r}/`));
 const rules = ((config.packOptions && config.packOptions.ignore) || []).map((r) => ({
   type: r.type,
   // regexp 保留原始转义；其余路径规则统一为正斜杠
@@ -116,9 +121,12 @@ for (const f of files) {
   if (!ok) fail(`发布包混入非运行时文件：${f.rel}`);
 }
 
-const total = files.reduce((s, f) => s + f.size, 0);
+const mainFiles = files.filter((f) => !inSub(f.rel));
+const subFiles = files.filter((f) => inSub(f.rel));
+const total = mainFiles.reduce((s, f) => s + f.size, 0);
+const subTotal = subFiles.reduce((s, f) => s + f.size, 0);
 const byExt = new Map();
-for (const f of files) {
+for (const f of mainFiles) {
   const ext = extname(f.rel).toLowerCase() || '(none)';
   const cur = byExt.get(ext) || { count: 0, size: 0 };
   cur.count++;
@@ -132,8 +140,15 @@ const top = [...byExt.entries()]
   .map(([ext, v]) => `${ext} ${mb(v.size)}MB/${v.count}`)
   .join('  ');
 
-console.log(`发布包：${files.length} 文件 · ${mb(total)} MB（上限 ${maxMb.toFixed(2)} MB）`);
+console.log(`发布包：${mainFiles.length} 文件 · ${mb(total)} MB（主包，上限 ${maxMb.toFixed(2)} MB）`);
 console.log(`体积构成：${top}`);
+if (subRoots.length) {
+  for (const f of subFiles) {
+    if (!f.rel.startsWith('assets/')) fail(`分包内出现非资源文件：${f.rel}`);
+  }
+  console.log(`分包：${subFiles.length} 文件 · ${mb(subTotal)} MB（${subRoots.join(', ')}，独立/按需加载）`);
+  if (subTotal > 20 * 1024 * 1024) fail(`分包合计 ${mb(subTotal)} MB 超过上限 20.00 MB`);
+}
 if (total > maxMb * 1024 * 1024) {
   fail(`主包 ${mb(total)} MB 超过上限 ${maxMb.toFixed(2)} MB`);
 }

@@ -18,6 +18,9 @@ const outDir = resolve(opt('--out-dir', join(ROOT, 'dist/p19-01')));
 const version = opt('--version', '');
 const label = opt('--label', 'P19-INT3 v2');
 const builtFrom = opt('--from', 'p19/integration');
+const pkgName = opt('--pkg-name', 'ocean-playable-p19');
+const zipName = opt('--zip-name', `${pkgName}.zip`);
+const mgZipName = opt('--minigame-zip', 'ocean-roguelike-p19-minigame.zip');
 const esbuild = process.env.ESBUILD || opt('--esbuild', 'esbuild');
 
 function run(cmd, args, cwd = ROOT) {
@@ -30,7 +33,13 @@ function run(cmd, args, cwd = ROOT) {
 const html = readFileSync(join(ROOT, 'preview.html'), 'utf8');
 const m = html.match(/<script type="module">\n([\s\S]*)\n<\/script>\s*<\/body>/);
 if (!m) throw new Error('preview.html 中未找到模块脚本');
-const head = html.slice(0, m.index);
+let head = html.slice(0, m.index);
+// P20-INT5：@font-face 字体同样内联为 data URL，离线 file:// 单文件不再依赖相对路径
+head = head.replace(/url\((['"]?)\.?\/?(assets\/fonts\/[^)'"]+)\1\)/g, (all, q, rel) => {
+  const p = join(ROOT, rel);
+  if (!existsSync(p)) return all;
+  return `url('data:font/woff2;base64,${readFileSync(p).toString('base64')}')`;
+});
 let body = m[1];
 const importLine = "import { game } from './game.js';";
 if (!body.includes(importLine)) throw new Error('preview.html 模块入口缺少 game.js import');
@@ -44,10 +53,23 @@ try {
 
   // 2) 把 assets/** 全部内联为 data URL（含 preview 里的 fx_hit 引用）
   const mime = (p) => (/\.jpe?g$/i.test(p) ? 'image/jpeg' : /\.png$/i.test(p) ? 'image/png' : 'application/octet-stream');
+  // P20-INT5：manifest 内的图集路径先替换成 data URL，再把 manifest 作为 data URL 内联，
+  // 否则离线 file:// 下 P20Atlas 取不到 assets/p20/atlas/*.png（会退回矢量，卡框/字体换装丢失）。
+  const manifestP = join(ROOT, 'assets/p20/manifest.json');
+  if (existsSync(manifestP)) {
+    const man = JSON.parse(readFileSync(manifestP, 'utf8'));
+    for (const info of Object.values(man.atlases || {})) {
+      if (!info || !info.file) continue;
+      const ap = join(ROOT, info.file);
+      if (existsSync(ap)) info.file = `data:image/png;base64,${readFileSync(ap).toString('base64')}`;
+    }
+    const manData = `data:application/json;base64,${Buffer.from(JSON.stringify(man), 'utf8').toString('base64')}`;
+    bundle = bundle.replace(/(['"])assets\/p20\/manifest\.json\1/g, `${JSON.stringify(manData)}`);
+  }
   const missing = [];
   bundle = bundle.replace(/(['"])(assets\/[A-Za-z0-9_/.\-]+)\1/g, (all, q, rel) => {
     const p = join(ROOT, rel);
-    if (!existsSync(p)) { missing.push(rel); return all; }
+    if (!existsSync(p) || !statSync(p).isFile()) { if (!existsSync(p)) missing.push(rel); return all; }
     return `${q}data:${mime(rel)};base64,${readFileSync(p).toString('base64')}${q}`;
   });
   if (missing.length) throw new Error(`bundle 引用了不存在的素材：${missing.join(', ')}`);
@@ -57,7 +79,6 @@ try {
   const outHtml = `${comment}${head}<script>\n${bundle}\n</script>\n</body>\n</html>\n`;
 
   // 3) 组装可玩包目录
-  const pkgName = 'ocean-playable-p19';
   const pkgDir = join(outDir, pkgName);
   if (existsSync(pkgDir)) rmSync(pkgDir, { recursive: true, force: true });
   mkdirSync(pkgDir, { recursive: true });
@@ -98,14 +119,14 @@ try {
 
   // 4) 打 zip（保留 unix 可执行位）
   mkdirSync(outDir, { recursive: true });
-  const zipPath = join(outDir, 'ocean-playable-p19.zip');
+  const zipPath = join(outDir, zipName);
   if (existsSync(zipPath)) rmSync(zipPath);
   run('zip', ['-r', '-X', '-q', zipPath, pkgName], outDir);
 
   // 5) 小游戏导入包（按 packOptions.ignore 实算，供抖音开发者工具导入）
   const stage = join(tmp, 'stage');
   run(process.execPath, ['tools/pack-audit.mjs', '--stage', stage, '--quiet']);
-  const mgZip = join(outDir, 'ocean-roguelike-p19-minigame.zip');
+  const mgZip = join(outDir, mgZipName);
   if (existsSync(mgZip)) rmSync(mgZip);
   run('zip', ['-r', '-X', '-q', mgZip, '.'], stage);
 

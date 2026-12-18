@@ -21,7 +21,13 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const P20 = join(ROOT, 'assets', 'p20');
 const ATLAS_DIR = join(P20, 'atlas');
 const MANIFEST = join(P20, 'manifest.json');
-const GROUPS = ['icons', 'illustrations', 'ui9'];
+// 源目录约定（运行时只带 manifest + 内容寻址图集，源目录被 packOptions.ignore 排除）：
+//   icons/illustrations/ui9 + P20-06 接入的卡框分组（按稀有度拆分，运行时按需懒加载）与 hud 延后预热图集
+const GROUPS = [
+  'icons', 'illustrations', 'ui9',
+  'card_common', 'card_rare', 'card_epic', 'card_legendary',
+  'hud',
+];
 const PAD = 2;
 const MAX_WIDTH = 1024;
 const argv = process.argv.slice(2);
@@ -150,9 +156,11 @@ const sha = (b) => createHash('sha256').update(b).digest('hex');
 const nextPow2 = (v) => { let n = 1; while (n < v) n <<= 1; return n; };
 
 function readInsets(group) {
-  if (group !== 'ui9') return null;
-  const p = join(P20, 'ui9', 'insets.json');
-  if (!existsSync(p)) throw new Error('缺少 assets/p20/ui9/insets.json（9-slice 必须声明四边距）');
+  const p = join(P20, group, 'insets.json');
+  if (!existsSync(p)) {
+    if (group === 'ui9') throw new Error('缺少 assets/p20/ui9/insets.json（9-slice 必须声明四边距）');
+    return null;
+  }
   const raw = JSON.parse(readFileSync(p, 'utf8'));
   const out = {};
   for (const [k, v] of Object.entries(raw)) {
@@ -208,19 +216,22 @@ function pack(items) {
   return { w: width, h: height, data, placed };
 }
 
-const insets = readInsets('ui9');
+const groupInsets = {};
 const allGroups = {};
 for (const group of GROUPS) {
+  groupInsets[group] = readInsets(group);
   allGroups[group] = collect(group);
 }
-const ui9Names = new Set((allGroups.ui9 || []).map((it) => it.id));
-if (insets) {
-  for (const id of ui9Names) if (!insets[id]) throw new Error(`ui9/${id}.png 缺少 insets.json 边距声明`);
-  for (const k of Object.keys(insets)) if (!ui9Names.has(k)) throw new Error(`insets.json 声明了不存在的 ui9/${k}.png`);
-  for (const it of allGroups.ui9 || []) {
+for (const group of GROUPS) {
+  const insets = groupInsets[group];
+  if (!insets) continue;
+  const names = new Set((allGroups[group] || []).map((it) => it.id));
+  for (const id of names) if (!insets[id]) throw new Error(`${group}/${id}.png 缺少 insets.json 边距声明`);
+  for (const k of Object.keys(insets)) if (!names.has(k)) throw new Error(`${group}/insets.json 声明了不存在的 ${group}/${k}.png`);
+  for (const it of allGroups[group] || []) {
     const [l, t, r, b] = insets[it.id];
     if (l + r >= it.w || t + b >= it.h) {
-      throw new Error(`ui9/${it.id}.png 边距 [${insets[it.id]}] 与尺寸 ${it.w}x${it.h} 冲突（必须 左右/上下 留出至少 1px 中心）`);
+      throw new Error(`${group}/${it.id}.png 边距 [${insets[it.id]}] 与尺寸 ${it.w}x${it.h} 冲突（必须 左右/上下 留出至少 1px 中心）`);
     }
   }
 }
@@ -233,6 +244,8 @@ const manifest = {
       icons: 'assets/p20/icons/<name>.png',
       illustrations: 'assets/p20/illustrations/<name>.png',
       ui9: 'assets/p20/ui9/<name>.png + assets/p20/ui9/insets.json [left,top,right,bottom]',
+      cards: 'assets/p20/card_<rarity>/card_frame_<rarity>.png + insets.json（按稀有度分图集懒加载）',
+      hud: 'assets/p20/hud/<name>.png（HUD 图标图集，首帧后延后预热）',
     },
     frameId: '<group>/<name>',
     padding: PAD,
@@ -260,6 +273,7 @@ for (const group of GROUPS) {
     sha256: sha(png),
     frames: packed.placed.length,
   };
+  const gIns = groupInsets[group];
   for (const it of packed.placed) {
     const fid = `${it.group}/${it.id}`;
     const frame = {
@@ -268,17 +282,17 @@ for (const group of GROUPS) {
       source: it.rel,
       sourceSize: [it.w, it.h],
       hash: it.sourceHash.slice(0, 16),
-      insets: it.group === 'ui9' ? insets[it.id] : null,
-      nineSlice: it.group === 'ui9',
+      insets: gIns ? gIns[it.id] : null,
+      nineSlice: !!(gIns && gIns[it.id]),
     };
     manifest.frames[fid] = frame;
-    if (it.group === 'ui9') {
+    if (gIns && gIns[it.id]) {
       manifest.nineSlice[fid] = {
         frame: fid,
-        insets: insets[it.id],
+        insets: gIns[it.id],
         sourceSize: [it.w, it.h],
-        minWidth: insets[it.id][0] + insets[it.id][2] + 1,
-        minHeight: insets[it.id][1] + insets[it.id][3] + 1,
+        minWidth: gIns[it.id][0] + gIns[it.id][2] + 1,
+        minHeight: gIns[it.id][1] + gIns[it.id][3] + 1,
       };
     }
   }

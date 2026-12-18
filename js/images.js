@@ -122,16 +122,16 @@ const ICONS = {
   evo_whalesong: 'assets/icons/evo_whalesong.png',
   evacuate: 'assets/icons/evacuate.png',
   // 图鉴立绘（Meowa 生成）：5 海域终局 BOSS + 5 张海图场景
-  bossReef: 'assets/codex/boss_reef.png',
-  bossIce: 'assets/codex/boss_ice.png',
-  bossVillage: 'assets/codex/boss_village.png',
-  bossGraveyard: 'assets/codex/boss_graveyard.png',
-  bossTrench: 'assets/codex/boss_trench.png',
-  mapLagoon: 'assets/codex/map_lagoon.png',
-  mapStrait: 'assets/codex/map_strait.png',
-  mapIsles: 'assets/codex/map_isles.png',
-  mapAbyss: 'assets/codex/map_abyss.png',
-  mapVortex: 'assets/codex/map_vortex.png',
+  bossReef: 'assets/art/codex/boss_reef.png',
+  bossIce: 'assets/art/codex/boss_ice.png',
+  bossVillage: 'assets/art/codex/boss_village.png',
+  bossGraveyard: 'assets/art/codex/boss_graveyard.png',
+  bossTrench: 'assets/art/codex/boss_trench.png',
+  mapLagoon: 'assets/art/codex/map_lagoon.png',
+  mapStrait: 'assets/art/codex/map_strait.png',
+  mapIsles: 'assets/art/codex/map_isles.png',
+  mapAbyss: 'assets/art/codex/map_abyss.png',
+  mapVortex: 'assets/art/codex/map_vortex.png',
   // 长线成就图标（本批 Meowa 生成）
   ach_first_win: 'assets/icons/ach_first_win.png',
   ach_no_item_win: 'assets/icons/ach_no_item_win.png',
@@ -162,21 +162,21 @@ const ICONS = {
   cause_boss: 'assets/icons/cause_boss.png',
   // 稀有度边框（普通 / 稀有 / 史诗 / 传说）
   // 图鉴鱼群专绘（本批 Meowa 生成）
-  fishCommonArt: 'assets/codex/fish_common_art.png',
-  fishSwiftArt: 'assets/codex/fish_swift_art.png',
-  fishArmoredArt: 'assets/codex/fish_armored_art.png',
-  fishPoisonArt: 'assets/codex/fish_poison_art.png',
-  fishPufferArt: 'assets/codex/fish_puffer_art.png',
-  fishEelArt: 'assets/codex/fish_eel_art.png',
-  fishAnglerArt: 'assets/codex/fish_angler_art.png',
-  fishHerringArt: 'assets/codex/fish_herring_art.png',
-  fishEliteArt: 'assets/codex/fish_elite_art.png',
+  fishCommonArt: 'assets/art/codex/fish_common_art.png',
+  fishSwiftArt: 'assets/art/codex/fish_swift_art.png',
+  fishArmoredArt: 'assets/art/codex/fish_armored_art.png',
+  fishPoisonArt: 'assets/art/codex/fish_poison_art.png',
+  fishPufferArt: 'assets/art/codex/fish_puffer_art.png',
+  fishEelArt: 'assets/art/codex/fish_eel_art.png',
+  fishAnglerArt: 'assets/art/codex/fish_angler_art.png',
+  fishHerringArt: 'assets/art/codex/fish_herring_art.png',
+  fishEliteArt: 'assets/art/codex/fish_elite_art.png',
   // 五海域 BOSS 特写（结算页备用立绘）
-  bossReefClose: 'assets/codex/boss_reef_close.png',
-  bossIceClose: 'assets/codex/boss_ice_close.png',
-  bossVillageClose: 'assets/codex/boss_village_close.png',
-  bossGraveyardClose: 'assets/codex/boss_graveyard_close.png',
-  bossTrenchClose: 'assets/codex/boss_trench_close.png',
+  bossReefClose: 'assets/art/codex/boss_reef_close.png',
+  bossIceClose: 'assets/art/codex/boss_ice_close.png',
+  bossVillageClose: 'assets/art/codex/boss_village_close.png',
+  bossGraveyardClose: 'assets/art/codex/boss_graveyard_close.png',
+  bossTrenchClose: 'assets/art/codex/boss_trench_close.png',
   // 战绩页统计图标
   statRuns: 'assets/icons/stat_runs.png',
   statWinrate: 'assets/icons/stat_winrate.png',
@@ -185,13 +185,13 @@ const ICONS = {
   statLongest: 'assets/icons/stat_longest.png',
   statBosskills: 'assets/icons/stat_bosskills.png',
   // BOSS 半身像与挑战关封面
-  bossBeast: 'assets/boss/boss_beast.png',
-  bossNest: 'assets/boss/boss_nest.png',
-  coverNoSupply: 'assets/covers/cover_no_supply.png',
-  coverBareHull: 'assets/covers/cover_bare_hull.png',
-  coverStory: 'assets/covers/cover_story.png',
-  coverCoop: 'assets/covers/cover_coop.png',
-  coverEndless: 'assets/covers/cover_endless.png',
+  bossBeast: 'assets/art/boss/boss_beast.png',
+  bossNest: 'assets/art/boss/boss_nest.png',
+  coverNoSupply: 'assets/art/covers/cover_no_supply.png',
+  coverBareHull: 'assets/art/covers/cover_bare_hull.png',
+  coverStory: 'assets/art/covers/cover_story.png',
+  coverCoop: 'assets/art/covers/cover_coop.png',
+  coverEndless: 'assets/art/covers/cover_endless.png',
 };
 
 export class Images {
@@ -203,14 +203,64 @@ export class Images {
     // UI 首次需要新图标时调用 ensureP20()，失败由调用方保留矢量/文字回退。
     this.p20 = new P20Atlas();
     this._p20Loading = null;
+    this._p20Hud = null;
+    this._artPkg = null;
+    this._artReady = false; // 非战斗重图分包（assets/art）是否可用；浏览器/无平台 API 直接为 true
   }
 
-  // 按需加载 P20 图集（manifest + 已登记的最新图集）；失败返回 null 不抛出
+  // 非战斗重图分包：仅当平台提供 tt.loadSubpackage 时按需拉取；失败/超时静默回退（Images.get 返回 null）
+  ensureArtPackage() {
+    if (this._artPkg) return this._artPkg;
+    this._artPkg = new Promise((resolve) => {
+      let done = false;
+      const finish = (ok) => {
+        if (done) return;
+        done = true;
+        this._artReady = !!ok;
+        resolve(!!ok);
+      };
+      try {
+        if (typeof tt === 'undefined' || typeof tt.loadSubpackage !== 'function') { finish(true); return; }
+        const task = tt.loadSubpackage({
+          name: 'art',
+          success: () => finish(true),
+          fail: () => finish(false),
+          complete: (res) => finish(!res || !res.errMsg || /ok|success/i.test(String(res.errMsg))),
+        });
+        if (task && typeof task.then === 'function') task.then(() => finish(true)).catch(() => finish(false));
+        if (typeof setTimeout === 'function') setTimeout(() => finish(false), 4000);
+      } catch (e) {
+        finish(false);
+      }
+    });
+    return this._artPkg;
+  }
+
+  _isArtAsset(src) {
+    return typeof src === 'string' && src.startsWith('assets/art/');
+  }
+
+  // 按需加载 P20 图集 manifest（只拉索引，不预载全部图集，避免拖慢首屏）
   ensureP20() {
     if (this.p20.manifest) return Promise.resolve(this.p20);
     if (this._p20Loading) return this._p20Loading;
-    this._p20Loading = this.p20.load().then(() => this.p20.preload()).then(() => this.p20).catch(() => null);
+    this._p20Loading = this.p20.load().then(() => this.p20).catch(() => null);
     return this._p20Loading;
+  }
+
+  // 按分组加载图集：卡框按稀有度懒加载 / HUD 图集延后预热
+  ensureP20Group(group) {
+    const groups = Array.isArray(group) ? group : [group];
+    return this.ensureP20().then((atlas) => {
+      if (!atlas) return null;
+      return atlas.preload(groups).then(() => atlas).catch(() => null);
+    });
+  }
+
+  ensureP20Hud() {
+    if (this._p20Hud) return this._p20Hud;
+    this._p20Hud = this.ensureP20Group('hud');
+    return this._p20Hud;
   }
 
   loadAll() {
@@ -233,26 +283,33 @@ export class Images {
       if (typeof setTimeout === 'function') setTimeout(kick, 1800);
       else kick();
     }
+    // HUD 图集延后预热：首帧与菜单稳定后再加载，不占首屏带宽；失败静默回退矢量图标
+    if (!this._p20Hud && typeof setTimeout === 'function') setTimeout(() => this.ensureP20Hud(), 1600);
   }
 
   // 非战斗重图分批预热（每帧 4 张），全部就绪后标记 _extraLoaded
   ensureExtra() {
     if (this._extraLoaded || this._extraLoading) return;
     this._extraLoading = true;
-    const ids = [...LAZY_SPRITES].filter((id) => SPRITES[id] && !this._imgs[id]);
-    let i = 0;
-    const step = () => {
-      const end = Math.min(ids.length, i + 4);
-      for (; i < end; i++) this.load(ids[i], SPRITES[ids[i]]);
-      if (i < ids.length) {
-        if (typeof setTimeout === 'function') setTimeout(step, 0);
-        else step();
-      } else {
-        this._extraLoaded = true;
-        this._extraLoading = false;
-      }
-    };
-    step();
+    this.ensureArtPackage().then((artOk) => {
+      const ids = [...LAZY_SPRITES].filter((id) => {
+        const src = SPRITES[id] || ICONS[id];
+        return src && !this._imgs[id] && (!this._isArtAsset(src) || artOk);
+      });
+      let i = 0;
+      const step = () => {
+        const end = Math.min(ids.length, i + 4);
+        for (; i < end; i++) this.load(ids[i], SPRITES[ids[i]] || ICONS[ids[i]]);
+        if (i < ids.length) {
+          if (typeof setTimeout === 'function') setTimeout(step, 0);
+          else step();
+        } else {
+          this._extraLoaded = true;
+          this._extraLoading = false;
+        }
+      };
+      step();
+    });
   }
 
   // 首次打开图鉴 / 升级三选一 / HUD 取图标时触发，全生命周期只执行一次；
@@ -261,17 +318,19 @@ export class Images {
     if (this._iconsLoaded) return;
     this._iconsLoaded = true;
     this._warming = true; // 之后的 onload 顺手解码，避免首次升级时在局内解码
-    const ids = Object.keys(ICONS);
-    let i = 0;
-    const step = () => {
-      const end = Math.min(ids.length, i + 8);
-      for (; i < end; i++) this.load(ids[i], ICONS[ids[i]]);
-      if (i < ids.length) {
-        if (typeof setTimeout === 'function') setTimeout(step, 0);
-        else step();
-      }
-    };
-    step();
+    this.ensureArtPackage().then((artOk) => {
+      const ids = Object.keys(ICONS).filter((id) => !this._isArtAsset(ICONS[id]) || artOk);
+      let i = 0;
+      const step = () => {
+        const end = Math.min(ids.length, i + 8);
+        for (; i < end; i++) this.load(ids[i], ICONS[ids[i]]);
+        if (i < ids.length) {
+          if (typeof setTimeout === 'function') setTimeout(step, 0);
+          else step();
+        }
+      };
+      step();
+    });
   }
 
   // 把解码成本挪到加载完成的那次事件里；每张图一次 drawImage 到 32×32 预热画布。
@@ -289,6 +348,10 @@ export class Images {
 
   load(id, src) {
     if (this._imgs[id]) return;
+    if (this._isArtAsset(src) && !this._artReady) {
+      this.ensureArtPackage().then((ok) => { if (ok) this.load(id, src); });
+      return;
+    }
     try {
       const img = tt.createImage();
       img.onload = () => {

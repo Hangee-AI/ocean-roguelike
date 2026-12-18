@@ -160,6 +160,58 @@
       {
         "type": "folder",
         "value": "assets/p20/ui9"
+      },
+      {
+        "type": "folder",
+        "value": "assets/p20/src"
+      },
+      {
+        "type": "folder",
+        "value": "assets/p20/export"
+      },
+      {
+        "type": "folder",
+        "value": "assets/p20/preview"
+      },
+      {
+        "type": "folder",
+        "value": "assets/p20/first48h"
+      },
+      {
+        "type": "folder",
+        "value": "assets/p20/tools"
+      },
+      {
+        "type": "file",
+        "value": "assets/p20/artpack-manifest.json"
+      },
+      {
+        "type": "folder",
+        "value": "assets/p20/card_common"
+      },
+      {
+        "type": "folder",
+        "value": "assets/p20/card_rare"
+      },
+      {
+        "type": "folder",
+        "value": "assets/p20/card_epic"
+      },
+      {
+        "type": "folder",
+        "value": "assets/p20/card_legendary"
+      },
+      {
+        "type": "folder",
+        "value": "assets/p20/hud"
+      },
+      {
+        "type": "folder",
+        "value": "assets/icons/svg"
+      },
+      {
+        "type": "folder",
+        "value": "assets/ui/logo"
       }
     ]
   }

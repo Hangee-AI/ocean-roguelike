@@ -5,7 +5,9 @@
     "sources": {
       "icons": "assets/p20/icons/<name>.png",
       "illustrations": "assets/p20/illustrations/<name>.png",
-      "ui9": "assets/p20/ui9/<name>.png + assets/p20/ui9/insets.json [left,top,right,bottom]"
+      "ui9": "assets/p20/ui9/<name>.png + assets/p20/ui9/insets.json [left,top,right,bottom]",
+      "cards": "assets/p20/card_<rarity>/card_frame_<rarity>.png + insets.json（按稀有度分图集懒加载）",
+      "hud": "assets/p20/hud/<name>.png（HUD 图标图集，首帧后延后预热）"
     },
     "frameId": "<group>/<name>",
     "padding": 2,
@@ -42,6 +44,56 @@
       "bytes": 544,
       "sha256": "af439b0ea300acb26d1ed392e5336448c488519b6096f53304e5ede22d20b7df",
       "frames": 3
+    },
+    "card_common": {
+      "file": "assets/p20/atlas/atlas_card_common.55ea14d2.png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 5978,
+      "sha256": "55ea14d249e365d2b360735e9f95df7df987fbf36b4680183a1798d5f8bb328f",
+      "frames": 1
+    },
+    "card_rare": {
+      "file": "assets/p20/atlas/atlas_card_rare.9e5109be.png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 6021,
+      "sha256": "9e5109be828c4e2906c7d5c7f606fd8312bdbca970c037248da53ef26c29331e",
+      "frames": 1
+    },
+    "card_epic": {
+      "file": "assets/p20/atlas/atlas_card_epic.3d125325.png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 6389,
+      "sha256": "3d12532518a862320ac9f1f7c15c4fb35fec9fc8d6ba2d96c59297b1fd623831",
+      "frames": 1
+    },
+    "card_legendary": {
+      "file": "assets/p20/atlas/atlas_card_legendary.718d9f9e.png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 6994,
+      "sha256": "718d9f9e798df2d052ae6bfc5295fad09860c70fe8f7fad60878f71ba1a2cf4c",
+      "frames": 1
+    },
+    "hud": {
+      "file": "assets/p20/atlas/atlas_hud.1b86cec9.png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 24011,
+      "sha256": "1b86cec9123822a524e6652a7375b110e653a7aadeb3e72e14266236af9325d3",
+      "frames": 28
     }
   },
   "frames": {
@@ -149,6 +201,506 @@
         12
       ],
       "nineSlice": true
+    },
+    "card_common/card_frame_common": {
+      "atlas": "card_common",
+      "x": 2,
+      "y": 2,
+      "w": 192,
+      "h": 192,
+      "source": "assets/p20/card_common/card_frame_common.png",
+      "sourceSize": [
+        192,
+        192
+      ],
+      "hash": "20f624369d96eb70",
+      "insets": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "nineSlice": true
+    },
+    "card_rare/card_frame_rare": {
+      "atlas": "card_rare",
+      "x": 2,
+      "y": 2,
+      "w": 192,
+      "h": 192,
+      "source": "assets/p20/card_rare/card_frame_rare.png",
+      "sourceSize": [
+        192,
+        192
+      ],
+      "hash": "546ccf119a3f84ed",
+      "insets": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "nineSlice": true
+    },
+    "card_epic/card_frame_epic": {
+      "atlas": "card_epic",
+      "x": 2,
+      "y": 2,
+      "w": 192,
+      "h": 192,
+      "source": "assets/p20/card_epic/card_frame_epic.png",
+      "sourceSize": [
+        192,
+        192
+      ],
+      "hash": "3236994c729d8111",
+      "insets": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "nineSlice": true
+    },
+    "card_legendary/card_frame_legendary": {
+      "atlas": "card_legendary",
+      "x": 2,
+      "y": 2,
+      "w": 192,
+      "h": 192,
+      "source": "assets/p20/card_legendary/card_frame_legendary.png",
+      "sourceSize": [
+        192,
+        192
+      ],
+      "hash": "9a6835cecff45399",
+      "insets": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "nineSlice": true
+    },
+    "hud/nav_back": {
+      "atlas": "hud",
+      "x": 2,
+      "y": 2,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/nav_back.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "e15c4d58fcd55c8d",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/nav_close": {
+      "atlas": "hud",
+      "x": 36,
+      "y": 2,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/nav_close.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "9130fbef1dff1a72",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/nav_codex": {
+      "atlas": "hud",
+      "x": 70,
+      "y": 2,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/nav_codex.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "022228783a5dbaa0",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/nav_dock": {
+      "atlas": "hud",
+      "x": 104,
+      "y": 2,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/nav_dock.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "90befd06e9be5102",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/nav_home": {
+      "atlas": "hud",
+      "x": 138,
+      "y": 2,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/nav_home.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "a593f8dc2928d022",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/nav_map": {
+      "atlas": "hud",
+      "x": 172,
+      "y": 2,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/nav_map.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "a6903317f60a4894",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/nav_pause": {
+      "atlas": "hud",
+      "x": 206,
+      "y": 2,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/nav_pause.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "7c9b18fb009a0c84",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/nav_retry": {
+      "atlas": "hud",
+      "x": 2,
+      "y": 36,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/nav_retry.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "52624c90ab54c6e4",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/nav_settings": {
+      "atlas": "hud",
+      "x": 36,
+      "y": 36,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/nav_settings.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "b4a639ffc6d02890",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/nav_share": {
+      "atlas": "hud",
+      "x": 70,
+      "y": 36,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/nav_share.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "5df360cf7b050cb8",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/nav_sound": {
+      "atlas": "hud",
+      "x": 104,
+      "y": 36,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/nav_sound.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "561c25583acf61c2",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/nav_start": {
+      "atlas": "hud",
+      "x": 138,
+      "y": 36,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/nav_start.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "d93dc0c2d38929e9",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_boss": {
+      "atlas": "hud",
+      "x": 172,
+      "y": 36,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_boss.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "438ab7e712995bf9",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_burn": {
+      "atlas": "hud",
+      "x": 206,
+      "y": 36,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_burn.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "c40d898e1ba8d576",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_chill": {
+      "atlas": "hud",
+      "x": 2,
+      "y": 70,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_chill.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "e0bf58475f4cadb3",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_combo": {
+      "atlas": "hud",
+      "x": 36,
+      "y": 70,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_combo.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "88accdb65c13bf02",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_freeze": {
+      "atlas": "hud",
+      "x": 70,
+      "y": 70,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_freeze.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "910ee8bae826d7f2",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_guard": {
+      "atlas": "hud",
+      "x": 104,
+      "y": 70,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_guard.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "bd43d6d5a8c8a336",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_hull": {
+      "atlas": "hud",
+      "x": 138,
+      "y": 70,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_hull.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "cf3359c76a04e305",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_oil": {
+      "atlas": "hud",
+      "x": 172,
+      "y": 70,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_oil.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "87d806a4faa4d11a",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_poison": {
+      "atlas": "hud",
+      "x": 206,
+      "y": 70,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_poison.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "c274de1f08c2bc54",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_score": {
+      "atlas": "hud",
+      "x": 2,
+      "y": 104,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_score.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "cde56dfe8d5cede6",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_shatter": {
+      "atlas": "hud",
+      "x": 36,
+      "y": 104,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_shatter.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "d56109d61f0fbc09",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_shock": {
+      "atlas": "hud",
+      "x": 70,
+      "y": 104,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_shock.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "d32a044e698cc20e",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_speed": {
+      "atlas": "hud",
+      "x": 104,
+      "y": 104,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_speed.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "0003dfed798b7fe4",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_timer": {
+      "atlas": "hud",
+      "x": 138,
+      "y": 104,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_timer.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "58006cf1435f1f27",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_ultimate": {
+      "atlas": "hud",
+      "x": 172,
+      "y": 104,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_ultimate.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "895761c6679f8332",
+      "insets": null,
+      "nineSlice": false
+    },
+    "hud/status_wet": {
+      "atlas": "hud",
+      "x": 206,
+      "y": 104,
+      "w": 32,
+      "h": 32,
+      "source": "assets/p20/hud/status_wet.png",
+      "sourceSize": [
+        32,
+        32
+      ],
+      "hash": "8ec2c301aaca43f7",
+      "insets": null,
+      "nineSlice": false
     }
   },
   "nineSlice": {
@@ -196,6 +748,66 @@
       ],
       "minWidth": 25,
       "minHeight": 25
+    },
+    "card_common/card_frame_common": {
+      "frame": "card_common/card_frame_common",
+      "insets": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "sourceSize": [
+        192,
+        192
+      ],
+      "minWidth": 97,
+      "minHeight": 97
+    },
+    "card_rare/card_frame_rare": {
+      "frame": "card_rare/card_frame_rare",
+      "insets": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "sourceSize": [
+        192,
+        192
+      ],
+      "minWidth": 97,
+      "minHeight": 97
+    },
+    "card_epic/card_frame_epic": {
+      "frame": "card_epic/card_frame_epic",
+      "insets": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "sourceSize": [
+        192,
+        192
+      ],
+      "minWidth": 97,
+      "minHeight": 97
+    },
+    "card_legendary/card_frame_legendary": {
+      "frame": "card_legendary/card_frame_legendary",
+      "insets": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "sourceSize": [
+        192,
+        192
+      ],
+      "minWidth": 97,
+      "minHeight": 97
     }
   }
 }

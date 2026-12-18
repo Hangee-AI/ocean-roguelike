@@ -5,7 +5,7 @@
   python3 assets/p20/tools/build_assets.py
 
 流程：几何 SVG 源码 → Chromium 无头栅格化（透明底）→ PNG/WebP 导出
-      → 预览/对照图 → manifest.json → first48h 先行包 → 自检。
+      → 预览/对照图 → artpack-manifest.json（P20-INT5 起与 P20-10 运行时 manifest.json 分流）→ first48h 先行包 → 自检。
 只依赖：Python3 + Pillow + 本机 /opt/google/chrome/chrome。
 全部图形为自绘矢量（无外部图片、无字体嵌入、无 AI 位图）。
 """
@@ -437,7 +437,7 @@ def main():
             "preview/key_illustrations.png", "preview/card_9slice_guide.png", "preview/card_frames.png",
         ],
     }
-    write_text(ROOT / "manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2))
+    write_text(ROOT / "artpack-manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2))
     print("manifest written; icons =", total_icons)
     print("done ->", ROOT)
 
@@ -745,7 +745,7 @@ def make_first48h_sheet(picked_meta, exp, out_path):
         "限色：只用 ink #06161B / tide #123B3B / wave #4A9E93 / brass #D9A441 / bone #F0E6D2 / cinnabar #C94B3A。",
         "剪影：每个图标一个可命名的主体剪影；32px 仍能辨轮廓；禁止 emoji、浅色圆团、无身份剪影、笔触混用。",
         "来源：全部为自绘矢量 SVG（可复现），无 AI 位图、无外部素材、无字体嵌入；旧 assets/icons 的 Meowa 位图不混入本包。",
-        "接入：图标见 export/icons/{png128,png32,webp128,webp32}/<category>/<key>.*；卡框见 export/ui/；完整清单见 manifest.json。",
+        "接入：图标见 export/icons/{png128,png32,webp128,webp32}/<category>/<key>.*；卡框见 export/ui/；完整清单见 artpack-manifest.json（运行时图集索引见 manifest.json）。",
     ]
     for i, r in enumerate(rules):
         d.text((48, 680 + i * 30), "· " + r, font=font(FONT_SANS, 14), fill=BONE if i < 4 else WAVE)

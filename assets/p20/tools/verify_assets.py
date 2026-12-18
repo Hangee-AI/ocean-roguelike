@@ -69,7 +69,7 @@ def check_png(path: Path, size: int):
 
 
 def main():
-    man = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+    man = json.loads((ROOT / "artpack-manifest.json").read_text(encoding="utf-8"))
     icons = man["icons"]
     ok(len(icons) == 108, f"icon count {len(icons)} != 108")
     by_cat = {}

@@ -3,5 +3,11 @@
   "showStatusBar": false,
   "networkTimeout": {
     "request": 10000
-  }
+  },
+  "subpackages": [
+    {
+      "name": "art",
+      "root": "assets/art"
+    }
+  ]
 }

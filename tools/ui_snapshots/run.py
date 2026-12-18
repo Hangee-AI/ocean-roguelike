@@ -57,6 +57,13 @@ async () => {
   } catch (e) {}
   try { g.images.ensureIcons && g.images.ensureIcons(); } catch (e) {}
   try { g.images.ensureExtra && g.images.ensureExtra(); } catch (e) {}
+  // P20-INT5：图集（卡框按稀有度 / HUD 延后预热）在快照前显式加载完成，保证跨机确定性
+  try {
+    if (g.images.ensureP20) {
+      const atlas = await g.images.ensureP20();
+      if (atlas) await atlas.preload();
+    }
+  } catch (e) {}
   const t0 = performance.now();
   while (performance.now() - t0 < 6000) {
     const imgs = g.images && g.images._imgs ? Object.values(g.images._imgs) : [];

@@ -154,7 +154,7 @@ function parseImagesSets() {
   return { eager, lazyPaths, lazy: [...lazy] };
 }
 const sets = parseImagesSets();
-const SPLIT_ROOTS = ['assets/codex/', 'assets/covers/', 'assets/boss/'];
+const SPLIT_ROOTS = ['assets/art/'];
 const splitFiles = allPacked.filter((f) => SPLIT_ROOTS.some((p) => f.rel.startsWith(p)));
 const splitMain = allPacked.filter((f) => !splitFiles.includes(f));
 const splitIssues = [];

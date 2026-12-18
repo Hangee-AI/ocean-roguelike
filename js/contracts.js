@@ -754,6 +754,14 @@ export class Contracts {
     const btnReserve = l.h - (l.btnY - l.y) + 8;
     const view = this._offerView(o, secLeft);
     const appear = Math.max(0, Math.min(1, (o.t || 0) / 0.2 + (o.t > 0 ? 0.5 : 0)));
+    const gImages = this.game && this.game.images;
+    if (gImages && gImages.ensureP20Group) {
+      if (!this._p20CardReq) this._p20CardReq = new Set();
+      if (!this._p20CardReq.has(view.rarity)) {
+        this._p20CardReq.add(view.rarity);
+        gImages.ensureP20Group(`card_${view.rarity}`);
+      }
+    }
     const cardLayout = CardFrame(ctx, { x: l.x, y: l.y, w: l.w, h: l.h }, view, {
       layout: 'column',
       state: 'default',
@@ -761,6 +769,7 @@ export class Contracts {
       bottomReserve: btnReserve,
       monogram: view.monogram,
       footerH: 30,
+      atlas: gImages && gImages.p20,
     });
     this.lastCardSpec = { view, violations: cardLayout.violations || [], layout: cardLayout };
     // 按钮：拒绝（纸面次按钮） / 接受（黄铜主按钮，一屏唯一）

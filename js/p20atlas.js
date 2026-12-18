@@ -9,6 +9,7 @@ export class P20Atlas {
     this.manifestUrl = opts.manifestUrl || 'assets/p20/manifest.json';
     this._images = new Map();
     this._loading = new Map();
+    this._failed = new Set();
     this._createImage = opts.createImage || (() => {
       try { if (typeof tt !== 'undefined' && tt.createImage) return tt.createImage(); } catch (e) { /* ignore */ }
       if (typeof Image !== 'undefined') return new Image();
@@ -37,10 +38,17 @@ export class P20Atlas {
     return Promise.all(names.map((g) => this._loadAtlas(g))).then((r) => r.every(Boolean));
   }
 
+  // 单组懒加载（卡框按稀有度、HUD 延后预热共用入口）
+  ensureGroup(group) {
+    if (!this.manifest) return Promise.resolve(false);
+    return this._loadAtlas(group);
+  }
+
   _loadAtlas(group) {
     const info = this.manifest && this.manifest.atlases && this.manifest.atlases[group];
     if (!info) return Promise.resolve(false);
     if (this._images.has(group)) return Promise.resolve(true);
+    if (this._failed.has(group)) return Promise.resolve(false);
     if (this._loading.has(group)) return this._loading.get(group);
     const p = new Promise((resolve) => {
       const img = this._createImage();
@@ -50,6 +58,7 @@ export class P20Atlas {
         if (done) return;
         done = true;
         if (ok) { try { img.__ready = true; } catch (e) { /* ignore */ } this._images.set(group, img); }
+        else this._failed.add(group);
         resolve(ok);
       };
       img.onload = () => finish(true);
@@ -80,7 +89,10 @@ export class P20Atlas {
     const f = this.frame(id);
     if (!f) return false;
     const img = this.image(f.atlas);
-    if (!img) return false;
+    if (!img) {
+      if (opts.lazy !== false) this._loadAtlas(f.atlas);
+      return false;
+    }
     const sx = opts.sx == null ? f.x : f.x + opts.sx;
     const sy = opts.sy == null ? f.y : f.y + opts.sy;
     const sw = opts.sw == null ? f.w : opts.sw;
@@ -98,7 +110,10 @@ export class P20Atlas {
     const f = this.frame(id);
     if (!ns || !f) return false;
     const img = this.image(f.atlas);
-    if (!img) return false;
+    if (!img) {
+      if (opts.lazy !== false) this._loadAtlas(f.atlas);
+      return false;
+    }
     const [l, t, r, b] = ns.insets;
     const okW = Math.max(ns.minWidth, w);
     const okH = Math.max(ns.minHeight, h);
