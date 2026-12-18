@@ -1,0 +1,426 @@
+{
+  "views": [
+    {
+      "view": "1280x720",
+      "checks": [
+        {
+          "name": "三选面板打开且保留双选",
+          "pass": true,
+          "detail": "{'active': True, 'req': 2, 'cardN': 3, 't0': [{'face': 'back', 'appear': 0}, {'face': 'back', 'appear': 0}, {'face': 'back', 'appear': 0}], 't2': [{'face': 'front', 'state': 'default'}, {'face': 'front', 'state': 'default'}, {'face': 'front', 'state': 'default'}], 'snd': ['levelup', 'cardFlip', 'item'], 'spec': {'checked': 3, 'violations': []}}"
+        },
+        {
+          "name": "翻牌入场：起手背面 → 稳定正面",
+          "pass": true,
+          "detail": "[{'face': 'back', 'appear': 0}, {'face': 'back', 'appear': 0}, {'face': 'back', 'appear': 0}]"
+        },
+        {
+          "name": "翻牌短音效 cardFlip",
+          "pass": true,
+          "detail": "['levelup', 'cardFlip', 'item']"
+        },
+        {
+          "name": "实际三张卡卡面规范 0 违规",
+          "pass": true,
+          "detail": "{'checked': 3, 'violations': []}"
+        },
+        {
+          "name": "三张卡互不遮挡且全在屏内",
+          "pass": true,
+          "detail": "[{'x': 204, 'y': 180, 'w': 280, 'h': 390}, {'x': 500, 'y': 180, 'w': 280, 'h': 390}, {'x': 796, 'y': 180, 'w': 280, 'h': 390}]"
+        },
+        {
+          "name": "卡不遮页眉 / 重抽钮在屏内",
+          "pass": true,
+          "detail": "{'header': {'x': 204, 'y': 90, 'w': 872, 'h': 76}, 'reroll': {'x': 560, 'y': 582, 'w': 160, 'h': 34}}"
+        },
+        {
+          "name": "页眉一行：双选进度 + 当前构筑 + 槽位",
+          "pass": true,
+          "detail": "{'row': {'x': 204, 'y': 146, 'w': 872, 'h': 20}, 'progress': {'x': 204, 'y': 146, 'w': 59, 'h': 20}, 'slots': {'x': 1019, 'y': 146, 'w': 57, 'h': 20}, 'build': {'x': 271, 'y': 146, 'w': 740, 'h': 20}}"
+        },
+        {
+          "name": "信息规范：名称≤6 / 规则≤2行 / 进化1行 / 层级固定",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "名/图标/规则层级与字号固定",
+          "pass": true,
+          "detail": "[20, 20, 20]"
+        },
+        {
+          "name": "超限文案触发违规而非缩字号",
+          "pass": true,
+          "detail": "{'spec': {'nameMax': 6, 'ruleMaxLines': 2, 'evoMaxLines': 1, 'nameSize': 20, 'ruleSize': 12, 'evoSize': 11, 'footerSize': 11, 'kindSize': 10, 'raritySize': 10, 'ruleLineH': 17, 'rowRuleLineH': 15, 'hierarchy': ['icon', 'name', 'rule', 'evo', 'footer'], 'longToken': 12}, 'ok': False, 'fields': ['name', 'rule', 'evo'], 'rarities': {'common': {'key': 'common', 'label': '普通', 'pips': 1, 'tone': '#46524F', 'edge': '#B7A481'}, 'rare': {'key': 'rare', 'label': '稀有', 'pips': 2, 'tone': '#5E4620', 'edge': '#8C6A2E'}, 'epic': {'key': 'epic', 'label': '史诗', 'pips': 3, 'tone': '#5E4620', 'edge': '#5E4620'"
+        },
+        {
+          "name": "字号/行数常量冻结",
+          "pass": true,
+          "detail": "{'nameMax': 6, 'ruleMaxLines': 2, 'evoMaxLines': 1, 'nameSize': 20, 'ruleSize': 12, 'evoSize': 11, 'footerSize': 11, 'kindSize': 10, 'raritySize': 10, 'ruleLineH': 17, 'rowRuleLineH': 15, 'hierarchy': ['icon', 'name', 'rule', 'evo', 'footer'], 'longToken': 12}"
+        },
+        {
+          "name": "稀有度边饰：形状点数+文字双线索（色弱可辨）",
+          "pass": true,
+          "detail": "{'common': {'key': 'common', 'label': '普通', 'pips': 1, 'tone': '#46524F', 'edge': '#B7A481'}, 'rare': {'key': 'rare', 'label': '稀有', 'pips': 2, 'tone': '#5E4620', 'edge': '#8C6A2E'}, 'epic': {'key': 'epic', 'label': '史诗', 'pips': 3, 'tone': '#5E4620', 'edge': '#5E4620'}, 'legendary': {'key': 'legendary', 'label': '传说', 'pips': 4, 'tone': '#8E2F25', 'edge': '#C94B3A'}}"
+        },
+        {
+          "name": "按下态：点卡即进入 pressed",
+          "pass": true,
+          "detail": "['pressed', 'default', 'default']"
+        },
+        {
+          "name": "选中态：盖章 + 禁用不可重复选",
+          "pass": true,
+          "detail": "{'s1': [{'state': 'selected', 'disabled': True}, {'state': 'default', 'disabled': False}, {'state': 'default', 'disabled': False}], 'stamp': True}"
+        },
+        {
+          "name": "禁用态：CardFrame 可渲染 disabled",
+          "pass": true,
+          "detail": "disabled"
+        },
+        {
+          "name": "已选重复点击被拒 + 提示 + cardDeny",
+          "pass": true,
+          "detail": "{'ret': -1, 'deny': True, 'notice': '这张已选过 · 换个方向', 'left': 1}"
+        },
+        {
+          "name": "盖章短音效 cardStamp / 否定短音效 cardDeny",
+          "pass": true,
+          "detail": "['cardStamp', 'item', 'cardDeny', 'cardStamp', 'item']"
+        },
+        {
+          "name": "双选流程保留：同一面板选满 2 张才关",
+          "pass": true,
+          "detail": "{'mid': {'active': True, 'left': 1, 'req': 2, 'picked': 1}, 'end': {'active': False, 'left': 0, 'pending': 0}}"
+        },
+        {
+          "name": "图标位按 P20-06 标准（32 viewBox / 1.6 描边 / 无位图圆团）",
+          "pass": true,
+          "detail": "{'id': 'P20-06', 'version': 1, 'viewBox': 32, 'stroke': 1.6, 'endpoints': 'round', 'format': 'svg-path', 'bitmap': False, 'roundBlob': False, 'emoji': False, 'slot': 'js/design/icons.js#installIconPack'}"
+        },
+        {
+          "name": "默认接 P20-01 六图标且留替换位",
+          "pass": true,
+          "detail": "{'before': {'standard': {'id': 'P20-06', 'version': 1, 'viewBox': 32, 'stroke': 1.6, 'endpoints': 'round', 'format': 'svg-path', 'bitmap': False, 'roundBlob': False, 'emoji': False, 'slot': 'js/design/icons.js#installIconPack'}, 'source': 'P20-01-six', 'replaceable': True, 'icons': ['broadside', 'compass', 'evo_broadside', 'evo_lightning', 'lightning', 'sail']}, 'after': {'standard': {'id': 'P20-06', 'version': 1, 'viewBox': 32, 'stroke': 1.6, 'endpoints': 'round', 'format': 'svg-path', 'bitmap': False, 'roundBlob': False, 'emoji': False, 'slot': 'js/design/icons.js#installIconPack'}, 'source'"
+        },
+        {
+          "name": "图标槽可绘制 SVG / 单字方章兜底（非圆团/emoji）",
+          "pass": true,
+          "detail": "{'r1': {'drawn': True, 'source': 'p20-01-svg'}, 'r2': {'drawn': True, 'source': 'monogram'}}"
+        },
+        {
+          "name": "模态紧凑战斗状态条：HUD 血量/等级/时间保留",
+          "pass": true,
+          "detail": "{'n': 3900, 'bright': 1977}"
+        },
+        {
+          "name": "模态不遮 Boss 横幅预警",
+          "pass": true,
+          "detail": "{'before': {'n': 9020, 'bright': 0}, 'after': {'n': 9020, 'bright': 707}}"
+        },
+        {
+          "name": "模态不遮 Boss 前摇预警（世界预警压在卡片之上）",
+          "pass": true,
+          "detail": "3"
+        },
+        {
+          "name": "契约卡复用统一卡框（kind=contract / 纸面 / 稀有度 / 规则 / 进化提示）",
+          "pass": true,
+          "detail": "{'view': {'id': 'heavyTide', 'kind': 'contract', 'rarity': 'epic', 'name': '重潮契约', 'rule': '接下重潮：整局敌群更密、更凶，换来遗物与卡质提升。', 'evo': '不选自动拒绝 · 剩 5 秒', 'evoTone': '', 'icon': 'contract_heavyTide', 'monogram': '重', 'footer': '代价 刷新+28% 伤害+12% ｜ 收益 遗物+35%', 'p18New': False}, 'spec': [], 'insideBtn': True, 'compact': True, 'kind': 'contract', 'name': '重潮契约'}"
+        },
+        {
+          "name": "无 console / page 错误",
+          "pass": true,
+          "detail": "[]"
+        }
+      ]
+    },
+    {
+      "view": "960x540",
+      "checks": [
+        {
+          "name": "三选面板打开且保留双选",
+          "pass": true,
+          "detail": "{'active': True, 'req': 2, 'cardN': 3, 't0': [{'face': 'back', 'appear': 0}, {'face': 'back', 'appear': 0}, {'face': 'back', 'appear': 0}], 't2': [{'face': 'front', 'state': 'default'}, {'face': 'front', 'state': 'default'}, {'face': 'front', 'state': 'default'}], 'snd': ['levelup', 'cardFlip', 'item'], 'spec': {'checked': 3, 'violations': []}}"
+        },
+        {
+          "name": "翻牌入场：起手背面 → 稳定正面",
+          "pass": true,
+          "detail": "[{'face': 'back', 'appear': 0}, {'face': 'back', 'appear': 0}, {'face': 'back', 'appear': 0}]"
+        },
+        {
+          "name": "翻牌短音效 cardFlip",
+          "pass": true,
+          "detail": "['levelup', 'cardFlip', 'item']"
+        },
+        {
+          "name": "实际三张卡卡面规范 0 违规",
+          "pass": true,
+          "detail": "{'checked': 3, 'violations': []}"
+        },
+        {
+          "name": "三张卡互不遮挡且全在屏内",
+          "pass": true,
+          "detail": "[{'x': 48, 'y': 140, 'w': 280, 'h': 336}, {'x': 340, 'y': 140, 'w': 280, 'h': 336}, {'x': 632, 'y': 140, 'w': 280, 'h': 336}]"
+        },
+        {
+          "name": "卡不遮页眉 / 重抽钮在屏内",
+          "pass": true,
+          "detail": "{'header': {'x': 48, 'y': 66, 'w': 864, 'h': 64}, 'reroll': {'x': 400, 'y': 484, 'w': 160, 'h': 34}}"
+        },
+        {
+          "name": "页眉一行：双选进度 + 当前构筑 + 槽位",
+          "pass": true,
+          "detail": "{'row': {'x': 48, 'y': 114, 'w': 864, 'h': 20}, 'progress': {'x': 48, 'y': 114, 'w': 59, 'h': 20}, 'slots': {'x': 855, 'y': 114, 'w': 57, 'h': 20}, 'build': {'x': 115, 'y': 114, 'w': 732, 'h': 20}}"
+        },
+        {
+          "name": "信息规范：名称≤6 / 规则≤2行 / 进化1行 / 层级固定",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "名/图标/规则层级与字号固定",
+          "pass": true,
+          "detail": "[20, 20, 20]"
+        },
+        {
+          "name": "960×540 三卡可读：名称 20 / 图标≥80 / 进化 1 行可定位",
+          "pass": true,
+          "detail": "[(96, 20, 22), (96, 20, 22), (96, 20, 22)]"
+        },
+        {
+          "name": "超限文案触发违规而非缩字号",
+          "pass": true,
+          "detail": "{'spec': {'nameMax': 6, 'ruleMaxLines': 2, 'evoMaxLines': 1, 'nameSize': 20, 'ruleSize': 12, 'evoSize': 11, 'footerSize': 11, 'kindSize': 10, 'raritySize': 10, 'ruleLineH': 17, 'rowRuleLineH': 15, 'hierarchy': ['icon', 'name', 'rule', 'evo', 'footer'], 'longToken': 12}, 'ok': False, 'fields': ['name', 'rule', 'evo'], 'rarities': {'common': {'key': 'common', 'label': '普通', 'pips': 1, 'tone': '#46524F', 'edge': '#B7A481'}, 'rare': {'key': 'rare', 'label': '稀有', 'pips': 2, 'tone': '#5E4620', 'edge': '#8C6A2E'}, 'epic': {'key': 'epic', 'label': '史诗', 'pips': 3, 'tone': '#5E4620', 'edge': '#5E4620'"
+        },
+        {
+          "name": "字号/行数常量冻结",
+          "pass": true,
+          "detail": "{'nameMax': 6, 'ruleMaxLines': 2, 'evoMaxLines': 1, 'nameSize': 20, 'ruleSize': 12, 'evoSize': 11, 'footerSize': 11, 'kindSize': 10, 'raritySize': 10, 'ruleLineH': 17, 'rowRuleLineH': 15, 'hierarchy': ['icon', 'name', 'rule', 'evo', 'footer'], 'longToken': 12}"
+        },
+        {
+          "name": "稀有度边饰：形状点数+文字双线索（色弱可辨）",
+          "pass": true,
+          "detail": "{'common': {'key': 'common', 'label': '普通', 'pips': 1, 'tone': '#46524F', 'edge': '#B7A481'}, 'rare': {'key': 'rare', 'label': '稀有', 'pips': 2, 'tone': '#5E4620', 'edge': '#8C6A2E'}, 'epic': {'key': 'epic', 'label': '史诗', 'pips': 3, 'tone': '#5E4620', 'edge': '#5E4620'}, 'legendary': {'key': 'legendary', 'label': '传说', 'pips': 4, 'tone': '#8E2F25', 'edge': '#C94B3A'}}"
+        },
+        {
+          "name": "按下态：点卡即进入 pressed",
+          "pass": true,
+          "detail": "['pressed', 'default', 'default']"
+        },
+        {
+          "name": "选中态：盖章 + 禁用不可重复选",
+          "pass": true,
+          "detail": "{'s1': [{'state': 'selected', 'disabled': True}, {'state': 'default', 'disabled': False}, {'state': 'default', 'disabled': False}], 'stamp': True}"
+        },
+        {
+          "name": "禁用态：CardFrame 可渲染 disabled",
+          "pass": true,
+          "detail": "disabled"
+        },
+        {
+          "name": "已选重复点击被拒 + 提示 + cardDeny",
+          "pass": true,
+          "detail": "{'ret': -1, 'deny': True, 'notice': '这张已选过 · 换个方向', 'left': 1}"
+        },
+        {
+          "name": "盖章短音效 cardStamp / 否定短音效 cardDeny",
+          "pass": true,
+          "detail": "['cardStamp', 'item', 'cardDeny', 'cardStamp', 'item']"
+        },
+        {
+          "name": "双选流程保留：同一面板选满 2 张才关",
+          "pass": true,
+          "detail": "{'mid': {'active': True, 'left': 1, 'req': 2, 'picked': 1}, 'end': {'active': False, 'left': 0, 'pending': 0}}"
+        },
+        {
+          "name": "图标位按 P20-06 标准（32 viewBox / 1.6 描边 / 无位图圆团）",
+          "pass": true,
+          "detail": "{'id': 'P20-06', 'version': 1, 'viewBox': 32, 'stroke': 1.6, 'endpoints': 'round', 'format': 'svg-path', 'bitmap': False, 'roundBlob': False, 'emoji': False, 'slot': 'js/design/icons.js#installIconPack'}"
+        },
+        {
+          "name": "默认接 P20-01 六图标且留替换位",
+          "pass": true,
+          "detail": "{'before': {'standard': {'id': 'P20-06', 'version': 1, 'viewBox': 32, 'stroke': 1.6, 'endpoints': 'round', 'format': 'svg-path', 'bitmap': False, 'roundBlob': False, 'emoji': False, 'slot': 'js/design/icons.js#installIconPack'}, 'source': 'P20-01-six', 'replaceable': True, 'icons': ['broadside', 'compass', 'evo_broadside', 'evo_lightning', 'lightning', 'sail']}, 'after': {'standard': {'id': 'P20-06', 'version': 1, 'viewBox': 32, 'stroke': 1.6, 'endpoints': 'round', 'format': 'svg-path', 'bitmap': False, 'roundBlob': False, 'emoji': False, 'slot': 'js/design/icons.js#installIconPack'}, 'source'"
+        },
+        {
+          "name": "图标槽可绘制 SVG / 单字方章兜底（非圆团/emoji）",
+          "pass": true,
+          "detail": "{'r1': {'drawn': True, 'source': 'p20-01-svg'}, 'r2': {'drawn': True, 'source': 'monogram'}}"
+        },
+        {
+          "name": "模态紧凑战斗状态条：HUD 血量/等级/时间保留",
+          "pass": true,
+          "detail": "{'n': 3900, 'bright': 2032}"
+        },
+        {
+          "name": "模态不遮 Boss 横幅预警",
+          "pass": true,
+          "detail": "{'before': {'n': 6754, 'bright': 0}, 'after': {'n': 6754, 'bright': 707}}"
+        },
+        {
+          "name": "模态不遮 Boss 前摇预警（世界预警压在卡片之上）",
+          "pass": true,
+          "detail": "3"
+        },
+        {
+          "name": "契约卡复用统一卡框（kind=contract / 纸面 / 稀有度 / 规则 / 进化提示）",
+          "pass": true,
+          "detail": "{'view': {'id': 'heavyTide', 'kind': 'contract', 'rarity': 'epic', 'name': '重潮契约', 'rule': '接下重潮：整局敌群更密、更凶，换来遗物与卡质提升。', 'evo': '不选自动拒绝 · 剩 5 秒', 'evoTone': '', 'icon': 'contract_heavyTide', 'monogram': '重', 'footer': '代价 刷新+28% 伤害+12% ｜ 收益 遗物+35%', 'p18New': False}, 'spec': [], 'insideBtn': True, 'compact': True, 'kind': 'contract', 'name': '重潮契约'}"
+        },
+        {
+          "name": "色弱档可渲染且规范 0 违规",
+          "pass": true,
+          "detail": "{'colorblind': True, 'lvCB': True, 'spec': {'checked': 3, 'violations': []}, 'states': ['default', 'default', 'default'], 'rarities': ['legendary', 'rare', 'rare']}"
+        },
+        {
+          "name": "960×540 文字对比度 ≥4.5（名称/规则/进化提示）",
+          "pass": true,
+          "detail": "{'ink': 10.941301545093427, 'soft': 5.990325627816135, 'ready': 5.98281578935301, 'brass': 6.5138632273934}"
+        },
+        {
+          "name": "无 console / page 错误",
+          "pass": true,
+          "detail": "[]"
+        }
+      ]
+    },
+    {
+      "view": "390x844",
+      "checks": [
+        {
+          "name": "三选面板打开且保留双选",
+          "pass": true,
+          "detail": "{'active': True, 'req': 2, 'cardN': 3, 't0': [{'face': 'back', 'appear': 0}, {'face': 'back', 'appear': 0}, {'face': 'back', 'appear': 0}], 't2': [{'face': 'front', 'state': 'default'}, {'face': 'front', 'state': 'default'}, {'face': 'front', 'state': 'default'}], 'snd': ['levelup', 'cardFlip', 'item'], 'spec': {'checked': 3, 'violations': []}}"
+        },
+        {
+          "name": "翻牌入场：起手背面 → 稳定正面",
+          "pass": true,
+          "detail": "[{'face': 'back', 'appear': 0}, {'face': 'back', 'appear': 0}, {'face': 'back', 'appear': 0}]"
+        },
+        {
+          "name": "翻牌短音效 cardFlip",
+          "pass": true,
+          "detail": "['levelup', 'cardFlip', 'item']"
+        },
+        {
+          "name": "实际三张卡卡面规范 0 违规",
+          "pass": true,
+          "detail": "{'checked': 3, 'violations': []}"
+        },
+        {
+          "name": "三张卡互不遮挡且全在屏内",
+          "pass": true,
+          "detail": "[{'x': 8, 'y': 184, 'w': 374, 'h': 168}, {'x': 8, 'y': 360, 'w': 374, 'h': 168}, {'x': 8, 'y': 536, 'w': 374, 'h': 168}]"
+        },
+        {
+          "name": "卡不遮页眉 / 重抽钮在屏内",
+          "pass": true,
+          "detail": "{'header': {'x': 8, 'y': 100, 'w': 374, 'h': 76}, 'reroll': {'x': 115, 'y': 712, 'w': 160, 'h': 34}}"
+        },
+        {
+          "name": "页眉一行：双选进度 + 当前构筑 + 槽位",
+          "pass": true,
+          "detail": "{'row': {'x': 8, 'y': 156, 'w': 374, 'h': 20}, 'progress': {'x': 8, 'y': 156, 'w': 59, 'h': 20}, 'slots': {'x': 325, 'y': 156, 'w': 57, 'h': 20}, 'build': {'x': 75, 'y': 156, 'w': 242, 'h': 20}}"
+        },
+        {
+          "name": "信息规范：名称≤6 / 规则≤2行 / 进化1行 / 层级固定",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "名/图标/规则层级与字号固定",
+          "pass": true,
+          "detail": "[20, 20, 20]"
+        },
+        {
+          "name": "超限文案触发违规而非缩字号",
+          "pass": true,
+          "detail": "{'spec': {'nameMax': 6, 'ruleMaxLines': 2, 'evoMaxLines': 1, 'nameSize': 20, 'ruleSize': 12, 'evoSize': 11, 'footerSize': 11, 'kindSize': 10, 'raritySize': 10, 'ruleLineH': 17, 'rowRuleLineH': 15, 'hierarchy': ['icon', 'name', 'rule', 'evo', 'footer'], 'longToken': 12}, 'ok': False, 'fields': ['name', 'rule', 'evo'], 'rarities': {'common': {'key': 'common', 'label': '普通', 'pips': 1, 'tone': '#46524F', 'edge': '#B7A481'}, 'rare': {'key': 'rare', 'label': '稀有', 'pips': 2, 'tone': '#5E4620', 'edge': '#8C6A2E'}, 'epic': {'key': 'epic', 'label': '史诗', 'pips': 3, 'tone': '#5E4620', 'edge': '#5E4620'"
+        },
+        {
+          "name": "字号/行数常量冻结",
+          "pass": true,
+          "detail": "{'nameMax': 6, 'ruleMaxLines': 2, 'evoMaxLines': 1, 'nameSize': 20, 'ruleSize': 12, 'evoSize': 11, 'footerSize': 11, 'kindSize': 10, 'raritySize': 10, 'ruleLineH': 17, 'rowRuleLineH': 15, 'hierarchy': ['icon', 'name', 'rule', 'evo', 'footer'], 'longToken': 12}"
+        },
+        {
+          "name": "稀有度边饰：形状点数+文字双线索（色弱可辨）",
+          "pass": true,
+          "detail": "{'common': {'key': 'common', 'label': '普通', 'pips': 1, 'tone': '#46524F', 'edge': '#B7A481'}, 'rare': {'key': 'rare', 'label': '稀有', 'pips': 2, 'tone': '#5E4620', 'edge': '#8C6A2E'}, 'epic': {'key': 'epic', 'label': '史诗', 'pips': 3, 'tone': '#5E4620', 'edge': '#5E4620'}, 'legendary': {'key': 'legendary', 'label': '传说', 'pips': 4, 'tone': '#8E2F25', 'edge': '#C94B3A'}}"
+        },
+        {
+          "name": "按下态：点卡即进入 pressed",
+          "pass": true,
+          "detail": "['pressed', 'default', 'default']"
+        },
+        {
+          "name": "选中态：盖章 + 禁用不可重复选",
+          "pass": true,
+          "detail": "{'s1': [{'state': 'selected', 'disabled': True}, {'state': 'default', 'disabled': False}, {'state': 'default', 'disabled': False}], 'stamp': True}"
+        },
+        {
+          "name": "禁用态：CardFrame 可渲染 disabled",
+          "pass": true,
+          "detail": "disabled"
+        },
+        {
+          "name": "已选重复点击被拒 + 提示 + cardDeny",
+          "pass": true,
+          "detail": "{'ret': -1, 'deny': True, 'notice': '这张已选过 · 换个方向', 'left': 1}"
+        },
+        {
+          "name": "盖章短音效 cardStamp / 否定短音效 cardDeny",
+          "pass": true,
+          "detail": "['cardStamp', 'item', 'cardDeny', 'cardStamp', 'item']"
+        },
+        {
+          "name": "双选流程保留：同一面板选满 2 张才关",
+          "pass": true,
+          "detail": "{'mid': {'active': True, 'left': 1, 'req': 2, 'picked': 1}, 'end': {'active': False, 'left': 0, 'pending': 0}}"
+        },
+        {
+          "name": "图标位按 P20-06 标准（32 viewBox / 1.6 描边 / 无位图圆团）",
+          "pass": true,
+          "detail": "{'id': 'P20-06', 'version': 1, 'viewBox': 32, 'stroke': 1.6, 'endpoints': 'round', 'format': 'svg-path', 'bitmap': False, 'roundBlob': False, 'emoji': False, 'slot': 'js/design/icons.js#installIconPack'}"
+        },
+        {
+          "name": "默认接 P20-01 六图标且留替换位",
+          "pass": true,
+          "detail": "{'before': {'standard': {'id': 'P20-06', 'version': 1, 'viewBox': 32, 'stroke': 1.6, 'endpoints': 'round', 'format': 'svg-path', 'bitmap': False, 'roundBlob': False, 'emoji': False, 'slot': 'js/design/icons.js#installIconPack'}, 'source': 'P20-01-six', 'replaceable': True, 'icons': ['broadside', 'compass', 'evo_broadside', 'evo_lightning', 'lightning', 'sail']}, 'after': {'standard': {'id': 'P20-06', 'version': 1, 'viewBox': 32, 'stroke': 1.6, 'endpoints': 'round', 'format': 'svg-path', 'bitmap': False, 'roundBlob': False, 'emoji': False, 'slot': 'js/design/icons.js#installIconPack'}, 'source'"
+        },
+        {
+          "name": "图标槽可绘制 SVG / 单字方章兜底（非圆团/emoji）",
+          "pass": true,
+          "detail": "{'r1': {'drawn': True, 'source': 'p20-01-svg'}, 'r2': {'drawn': True, 'source': 'monogram'}}"
+        },
+        {
+          "name": "模态紧凑战斗状态条：HUD 血量/等级/时间保留",
+          "pass": true,
+          "detail": "{'n': 3900, 'bright': 1972}"
+        },
+        {
+          "name": "模态不遮 Boss 横幅预警",
+          "pass": true,
+          "detail": "{'before': {'n': 2750, 'bright': 0}, 'after': {'n': 2750, 'bright': 506}}"
+        },
+        {
+          "name": "模态不遮 Boss 前摇预警（世界预警压在卡片之上）",
+          "pass": true,
+          "detail": "3"
+        },
+        {
+          "name": "契约卡复用统一卡框（kind=contract / 纸面 / 稀有度 / 规则 / 进化提示）",
+          "pass": true,
+          "detail": "{'view': {'id': 'heavyTide', 'kind': 'contract', 'rarity': 'epic', 'name': '重潮契约', 'rule': '接下重潮：整局敌群更密、更凶，换来遗物与卡质提升。', 'evo': '不选自动拒绝 · 剩 5 秒', 'evoTone': '', 'icon': 'contract_heavyTide', 'monogram': '重', 'footer': '代价 刷新+28% 伤害+12% ｜ 收益 遗物+35%', 'p18New': False}, 'spec': [], 'insideBtn': True, 'compact': True, 'kind': 'contract', 'name': '重潮契约'}"
+        },
+        {
+          "name": "无 console / page 错误",
+          "pass": true,
+          "detail": "[]"
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "ok": true
+}
