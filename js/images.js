@@ -53,18 +53,18 @@ const P20_ON_DEMAND = new Set();
 for (const kind of ['sail', 'ram', 'lantern', 'icebreaker', 'fisher']) {
   for (const stage of [1, 2, 3]) {
     const id = `p20Ship_${kind}_s${stage}`;
-    SPRITES[id] = `assets/p20/runtime/ships/ship_${kind}_s${stage}.png`;
+    SPRITES[id] = `assets/art/p20/runtime/ships/ship_${kind}_s${stage}.png`;
     P20_ON_DEMAND.add(id);
   }
 }
 for (const key of ['lagoon', 'strait', 'isles', 'abyss', 'vortex']) {
   const id = `p20Map_${key}`;
-  SPRITES[id] = `assets/p20/runtime/maps/map_${key}_badge.png`;
+  SPRITES[id] = `assets/art/p20/runtime/maps/map_${key}_badge.png`;
   P20_ON_DEMAND.add(id);
 }
 for (const key of ['reef', 'ice', 'village', 'graveyard', 'trench']) {
   const id = `p20Boss_${key}`;
-  SPRITES[id] = `assets/p20/runtime/bosses/boss_${key}_portrait.png`;
+  SPRITES[id] = `assets/art/p20/runtime/bosses/boss_${key}_portrait.png`;
   P20_ON_DEMAND.add(id);
 }
 
@@ -154,33 +154,33 @@ const ICONS = {
   mapAbyss: 'assets/art/codex/map_abyss.png',
   mapVortex: 'assets/art/codex/map_vortex.png',
   // 长线成就图标（本批 Meowa 生成）
-  ach_first_win: 'assets/icons/ach_first_win.png',
-  ach_no_item_win: 'assets/icons/ach_no_item_win.png',
-  ach_triple_evo: 'assets/icons/ach_triple_evo.png',
-  ach_ice_survive: 'assets/icons/ach_ice_survive.png',
-  ach_boss_slayer: 'assets/icons/ach_boss_slayer.png',
-  ach_kill_300: 'assets/icons/ach_kill_300.png',
-  ach_endless_5min: 'assets/icons/ach_endless_5min.png',
-  ach_all_fish: 'assets/icons/ach_all_fish.png',
-  ach_deep_hunter: 'assets/icons/ach_deep_hunter.png',
-  ach_challenge_clear: 'assets/icons/ach_challenge_clear.png',
-  ach_veteran: 'assets/icons/ach_veteran.png',
+  ach_first_win: 'assets/art/icons/ach_first_win.png',
+  ach_no_item_win: 'assets/art/icons/ach_no_item_win.png',
+  ach_triple_evo: 'assets/art/icons/ach_triple_evo.png',
+  ach_ice_survive: 'assets/art/icons/ach_ice_survive.png',
+  ach_boss_slayer: 'assets/art/icons/ach_boss_slayer.png',
+  ach_kill_300: 'assets/art/icons/ach_kill_300.png',
+  ach_endless_5min: 'assets/art/icons/ach_endless_5min.png',
+  ach_all_fish: 'assets/art/icons/ach_all_fish.png',
+  ach_deep_hunter: 'assets/art/icons/ach_deep_hunter.png',
+  ach_challenge_clear: 'assets/art/icons/ach_challenge_clear.png',
+  ach_veteran: 'assets/art/icons/ach_veteran.png',
   // 模式图标（无尽 / 断粮 / 残躯）
-  mode_endless: 'assets/icons/mode_endless.png',
-  mode_no_supply: 'assets/icons/mode_no_supply.png',
-  mode_bare_hull: 'assets/icons/mode_bare_hull.png',
+  mode_endless: 'assets/art/icons/mode_endless.png',
+  mode_no_supply: 'assets/art/icons/mode_no_supply.png',
+  mode_bare_hull: 'assets/art/icons/mode_bare_hull.png',
   // 结算页死因图标
-  cause_shark: 'assets/icons/cause_shark.png',
-  cause_puffer: 'assets/icons/cause_puffer.png',
-  cause_angler: 'assets/icons/cause_angler.png',
-  cause_summon: 'assets/icons/cause_summon.png',
-  cause_fish: 'assets/icons/cause_fish.png',
-  cause_cannon: 'assets/icons/cause_cannon.png',
-  cause_storm: 'assets/icons/cause_storm.png',
-  cause_surge: 'assets/icons/cause_surge.png',
-  cause_corrosion: 'assets/icons/cause_corrosion.png',
-  cause_tentacle: 'assets/icons/cause_tentacle.png',
-  cause_boss: 'assets/icons/cause_boss.png',
+  cause_shark: 'assets/art/icons/cause_shark.png',
+  cause_puffer: 'assets/art/icons/cause_puffer.png',
+  cause_angler: 'assets/art/icons/cause_angler.png',
+  cause_summon: 'assets/art/icons/cause_summon.png',
+  cause_fish: 'assets/art/icons/cause_fish.png',
+  cause_cannon: 'assets/art/icons/cause_cannon.png',
+  cause_storm: 'assets/art/icons/cause_storm.png',
+  cause_surge: 'assets/art/icons/cause_surge.png',
+  cause_corrosion: 'assets/art/icons/cause_corrosion.png',
+  cause_tentacle: 'assets/art/icons/cause_tentacle.png',
+  cause_boss: 'assets/art/icons/cause_boss.png',
   // 稀有度边框（普通 / 稀有 / 史诗 / 传说）
   // 图鉴鱼群专绘（本批 Meowa 生成）
   fishCommonArt: 'assets/art/codex/fish_common_art.png',
@@ -199,12 +199,12 @@ const ICONS = {
   bossGraveyardClose: 'assets/art/codex/boss_graveyard_close.png',
   bossTrenchClose: 'assets/art/codex/boss_trench_close.png',
   // 战绩页统计图标
-  statRuns: 'assets/icons/stat_runs.png',
-  statWinrate: 'assets/icons/stat_winrate.png',
-  statBestkills: 'assets/icons/stat_bestkills.png',
-  statBestscore: 'assets/icons/stat_bestscore.png',
-  statLongest: 'assets/icons/stat_longest.png',
-  statBosskills: 'assets/icons/stat_bosskills.png',
+  statRuns: 'assets/art/icons/stat_runs.png',
+  statWinrate: 'assets/art/icons/stat_winrate.png',
+  statBestkills: 'assets/art/icons/stat_bestkills.png',
+  statBestscore: 'assets/art/icons/stat_bestscore.png',
+  statLongest: 'assets/art/icons/stat_longest.png',
+  statBosskills: 'assets/art/icons/stat_bosskills.png',
   // BOSS 半身像与挑战关封面
   bossBeast: 'assets/art/boss/boss_beast.png',
   bossNest: 'assets/art/boss/boss_nest.png',

@@ -5476,9 +5476,9 @@ export class Game {
         inkStroke(ctx, 1.6, ART.ink);
       }
       // 实线双弧（无虚线）：远看也知道是"可拾取"，与敌方虚线+斜纹危险区分区
-      ctx.globalAlpha = 0.85;
+      ctx.globalAlpha = 0.9;
       ctx.strokeStyle = ART.paperLight;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2.8;
       const rot = t * 1.15 + n.x * 0.02;
       for (let i = 0; i < 2; i++) {
         const a0 = rot + i * Math.PI;
@@ -5495,7 +5495,7 @@ export class Game {
       if (near < 210) {
         const a = Math.min(1, (210 - near) / 80);
         ctx.globalAlpha = a;
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = `bold 12px ${FONT.display}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const label = ITEM_NAME[n.kind] || '';
@@ -6000,7 +6000,7 @@ export class Game {
         }
       }
       // 菱形晶体：墨线勾边 + 潮青/灯金平涂（不画圆形光晕）
-      const r = 5.4 * spr * big;
+      const r = 6.4 * spr * big;
       ctx.globalAlpha = 0.95 * fade;
       ctx.beginPath();
       ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.82, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.82, y);

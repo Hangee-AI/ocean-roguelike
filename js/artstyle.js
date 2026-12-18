@@ -21,6 +21,12 @@ export const ART = Object.freeze({
   seaLight: '#2C665D',
   verd: '#4A9E93',
   verdLight: '#86C4B4',
+  // P20-08 局内脚本按令牌名引用；与 P20_COLOR 同源，补齐别名避免绘制取色落空
+  verdig: '#4A9E93',
+  verdigLight: '#86C4B4',
+  tide: '#123B3B',
+  brass: '#D9A441',
+  bone: '#F0E6D2',
   paper: '#F0E6D2',
   paperLight: '#F7EEDC',
   paperDim: '#B8A98C',
