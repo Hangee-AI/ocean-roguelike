@@ -1,0 +1,16 @@
+P20-14 探针/门禁复跑记录（基线 ce61b35，deliver/P20-14 工作树）
+命令与实测输出：
+- python3 docs/handoff/P20-04/tools/probe_p20_04.py -> P20-04 probe: 81/81 PASS; failures=0
+- python3 docs/handoff/P20-05/tools/probe_p20_05.py -> P20-05 probe: 39/39 checks; failures=0; random frames=10
+- python3 docs/handoff/P20-07/tools/probe_p20_07.py -> P20-07 probe: 138/138 PASS; failures=0
+- python3 docs/handoff/P20-09/tools/probe_p20_09.py -> P20-09 probe: 65/65 PASS; failures=0
+- python3 tools/p19_08_overlap.py --viewports 390x844,960x540,1280x720 --out-dir docs/handoff/P20-14/evidence/overlap-after
+  [390x844] overlap=0 drawn=5/13 pairs={} errs=0 pass=True
+  [960x540] overlap=0 drawn=5/13 pairs={} errs=0 pass=True
+  [1280x720] overlap=0 drawn=9/13 pairs={} errs=0 pass=True
+  OVERLAP CHECK: PASS
+- python3 docs/handoff/P20-14/tools/probe_p20_14.py --phase after
+  result: 1280/960/390 overlap=0 allMin44=True shareBottomPlus5=share recordBottomPlus5=record
+  codex: 1280/960/390 prev=57x45 next=57x45（连续几何 56x44，扫描含端点）
+  pauseDash 390: eff 52x44，overlap=false，probePoint(210,792) pauseHit=false dashHit=true pausedAfterTap=false
+  yard 960: rowH=48 rowGap=56 overlaps=[] tap400_214=遗物不足 · 还差 80

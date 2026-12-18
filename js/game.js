@@ -815,7 +815,8 @@ export class Game {
   _pauseBtnRect(sw, sh) {
     const portrait = sw < 520;
     const w = 52, h = 24;
-    if (portrait) return { x: Math.round(sw / 2 - w / 2 - 6), y: Math.round(sh - 62), w, h };
+    // 竖屏左移：暂停 52×44 有效热区与右下冲刺键 (r+6) 热区留出间隔，避免重叠带内暂停抢点击
+    if (portrait) return { x: Math.round(sw / 2 - w / 2 - 14), y: Math.round(sh - 62), w, h };
     return { x: Math.round(sw / 2 - w / 2), y: 54, w, h };
   }
 
