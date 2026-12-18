@@ -1,0 +1,4 @@
+clone: git clone -b deliver/P20-10 --single-branch (from commit 5b44925)
+npm test exit=0   (build-gate/check:text/assets:check/check:fonts/check:p20-guards/check:pack/18 snapshots/self-test)
+npm run release:check:ci exit=0 (5 PASS; simulator skipped by --skip-sim)
+Full logs: clean-clone-npm-test.log / clean-clone-release-check-ci.log
