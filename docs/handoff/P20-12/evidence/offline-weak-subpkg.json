@@ -1,0 +1,397 @@
+{
+  "offline": {
+    "bootReadySec": 1.5,
+    "reqs": 270,
+    "reqsRestart": 268,
+    "menuNonBlank": {
+      "ok": true,
+      "n": 600,
+      "mean": 70.7,
+      "std": 78.22,
+      "unique": 49,
+      "blackRatio": 0,
+      "w": 960,
+      "h": 540
+    },
+    "resultNonBlank": {
+      "ok": true,
+      "n": 600,
+      "mean": 172.44,
+      "std": 86.03,
+      "unique": 25,
+      "blackRatio": 0,
+      "w": 960,
+      "h": 540
+    },
+    "restartNonBlank": {
+      "ok": true,
+      "n": 600,
+      "mean": 70.46,
+      "std": 78,
+      "unique": 49,
+      "blackRatio": 0,
+      "w": 960,
+      "h": 540
+    },
+    "archive": {
+      "v": 2,
+      "runs": 1,
+      "wins": 1,
+      "bestKills": 20,
+      "bestScore": 2140,
+      "bestTime": 172,
+      "bossKills": 0,
+      "fish": {},
+      "bosses": {},
+      "weapons": {
+        "broadside": 1
+      },
+      "evolutions": {},
+      "items": {},
+      "maps": {
+        "lagoon": 1
+      },
+      "ach": {
+        "first_win": {
+          "at": 1797582263336,
+          "run": 1
+        },
+        "no_item_win": {
+          "at": 1797582263336,
+          "run": 1
+        },
+        "ship_sail": {
+          "at": 1797582263336,
+          "run": 1
+        },
+        "map_lagoon_clear": {
+          "at": 1797582263336,
+          "run": 1
+        },
+        "endgame_tidefloor": {
+          "at": 1797582263336,
+          "run": 1
+        }
+      },
+      "challenge": {},
+      "mastery": {
+        "sail": 141
+      },
+      "tide": {
+        "lagoon": [
+          1,
+          0,
+          0
+        ]
+      },
+      "contracts": 0,
+      "endgame": {
+        "abyss": {
+          "runs": 0,
+          "clears": 0,
+          "bestScore": 0,
+          "bestTime": 0,
+          "bestKills": 0
+        },
+        "eye": {
+          "runs": 0,
+          "clears": 0,
+          "bestScore": 0,
+          "bestTime": 0,
+          "bestKills": 0
+        },
+        "eyeUnlocked": false
+      },
+      "updatedAt": 1797582263336
+    },
+    "errors": []
+  },
+  "weak4g": {
+    "dclSec": 6.85,
+    "gameObjSec": 6.96,
+    "worldReadySec": 8.64,
+    "requests": 268,
+    "perf": {
+      "n": 230,
+      "bytes": 4206063,
+      "dcl": 6844,
+      "load": -1797582266389
+    },
+    "nonBlank": {
+      "ok": true,
+      "n": 600,
+      "mean": 70.72,
+      "std": 78.26,
+      "unique": 48,
+      "blackRatio": 0,
+      "w": 960,
+      "h": 540
+    },
+    "errors": []
+  },
+  "subpkgDegrade": {
+    "artReady": {
+      "artReady": false,
+      "calls": 1
+    },
+    "screens": {
+      "menu": {
+        "ok": true,
+        "n": 600,
+        "mean": 70.72,
+        "std": 78.26,
+        "unique": 48,
+        "blackRatio": 0,
+        "w": 960,
+        "h": 540
+      },
+      "shipyard": {
+        "ok": true,
+        "n": 600,
+        "mean": 30.08,
+        "std": 27.68,
+        "unique": 45,
+        "blackRatio": 0,
+        "w": 960,
+        "h": 540
+      },
+      "codex0": {
+        "ok": true,
+        "n": 600,
+        "mean": 96.47,
+        "std": 86.94,
+        "unique": 21,
+        "blackRatio": 0,
+        "w": 960,
+        "h": 540
+      },
+      "codex11": {
+        "ok": true,
+        "n": 600,
+        "mean": 94.78,
+        "std": 88.54,
+        "unique": 26,
+        "blackRatio": 0,
+        "w": 960,
+        "h": 540
+      },
+      "codex15": {
+        "ok": true,
+        "n": 600,
+        "mean": 81.77,
+        "std": 83.53,
+        "unique": 28,
+        "blackRatio": 0,
+        "w": 960,
+        "h": 540
+      },
+      "worldmap": {
+        "ok": true,
+        "n": 600,
+        "mean": 162.47,
+        "std": 81.45,
+        "unique": 57,
+        "blackRatio": 0,
+        "w": 960,
+        "h": 540
+      },
+      "game": {
+        "ok": true,
+        "n": 600,
+        "mean": 45.01,
+        "std": 28.09,
+        "unique": 84,
+        "blackRatio": 0,
+        "w": 960,
+        "h": 540
+      }
+    },
+    "worldCards": 5,
+    "game": {
+      "scene": "game",
+      "players": 1
+    },
+    "artAttempts": 4,
+    "errors": [
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "timeout": {
+      "res": {
+        "ok": false,
+        "elapsedSinceFirstCallMs": 4000,
+        "artReady": false,
+        "calls": 1
+      },
+      "nonBlank": {
+        "ok": true,
+        "n": 600,
+        "mean": 70.7,
+        "std": 78.22,
+        "unique": 49,
+        "blackRatio": 0,
+        "w": 960,
+        "h": 540
+      },
+      "errors": []
+    }
+  },
+  "subpkgRequests": {
+    "phases": [
+      {
+        "label": "initial_menu_after_prewarm",
+        "uniqueTotal": 63,
+        "new": 63
+      },
+      {
+        "label": "shipyard",
+        "uniqueTotal": 64,
+        "new": 1
+      },
+      {
+        "label": "codex_all16",
+        "uniqueTotal": 66,
+        "new": 2
+      },
+      {
+        "label": "worldmap",
+        "uniqueTotal": 66,
+        "new": 0
+      },
+      {
+        "label": "game_and_boss",
+        "uniqueTotal": 69,
+        "new": 3
+      }
+    ],
+    "requestedUnique": 69,
+    "subpackageFiles": 92,
+    "requestedBytes": 1246005,
+    "subpackageBytes": 1418936,
+    "notRequested": [
+      "assets/art/p20/atlas/atlas_bosses.cf23a948.png",
+      "assets/art/p20/runtime/bosses/boss_graveyard_portrait.png",
+      "assets/art/p20/runtime/bosses/boss_ice_portrait.png",
+      "assets/art/p20/runtime/bosses/boss_trench_portrait.png",
+      "assets/art/p20/runtime/bosses/boss_village_portrait.png",
+      "assets/art/p20/runtime/maps/map_abyss_badge.png",
+      "assets/art/p20/runtime/maps/map_isles_badge.png",
+      "assets/art/p20/runtime/maps/map_strait_badge.png",
+      "assets/art/p20/runtime/maps/map_vortex_badge.png",
+      "assets/art/p20/runtime/ships/ship_fisher_s1.png",
+      "assets/art/p20/runtime/ships/ship_fisher_s2.png",
+      "assets/art/p20/runtime/ships/ship_fisher_s3.png",
+      "assets/art/p20/runtime/ships/ship_icebreaker_s1.png",
+      "assets/art/p20/runtime/ships/ship_icebreaker_s2.png",
+      "assets/art/p20/runtime/ships/ship_icebreaker_s3.png",
+      "assets/art/p20/runtime/ships/ship_lantern_s1.png",
+      "assets/art/p20/runtime/ships/ship_lantern_s2.png",
+      "assets/art/p20/runtime/ships/ship_lantern_s3.png",
+      "assets/art/p20/runtime/ships/ship_ram_s1.png",
+      "assets/art/p20/runtime/ships/ship_ram_s2.png",
+      "assets/art/p20/runtime/ships/ship_ram_s3.png",
+      "assets/art/p20/runtime/ships/ship_sail_s2.png",
+      "assets/art/p20/runtime/ships/ship_sail_s3.png"
+    ]
+  },
+  "failures": [],
+  "checks": [
+    {
+      "name": "断网首启：菜单非白屏",
+      "pass": true,
+      "detail": "{'ok': True, 'n': 600, 'mean': 70.7, 'std': 78.22, 'unique': 49, 'blackRatio': 0, 'w': 960, 'h': 540}"
+    },
+    {
+      "name": "断网首启：无 console/page 错误与致命浮层",
+      "pass": true,
+      "detail": "{'errs': [], 'fatal': ''}"
+    },
+    {
+      "name": "断网首启：0 外网请求",
+      "pass": true,
+      "detail": "{'reqs': 268, 'failed': []}"
+    },
+    {
+      "name": "断网局内可进入并渲染",
+      "pass": true,
+      "detail": "{'play': {'scene': 'result', 'active': True, 'nb': None}, 'nb': {'ok': True, 'n': 600, 'mean': 172.44, 'std': 86.03, 'unique': 25, 'blackRatio': 0, 'w': 960, 'h': 540}}"
+    },
+    {
+      "name": "断网结算落档 archive runs=1",
+      "pass": true,
+      "detail": "{'v': 2, 'runs': 1, 'wins': 1, 'bestKills': 20, 'bestScore': 2140, 'bestTime': 172, 'bossKills': 0, 'fish': {}, 'bosses': {}, 'weapons': {'broadside': 1}, 'evolutions': {}, 'items': {}, 'maps': {'lagoon': 1}, 'ach': {'first_win': {'at': 1797582263336, 'run': 1}, 'no_item_win': {'at': 1797582263336, 'run': 1}, 'ship_sail': {'at': 1797582263336, 'run': 1}, 'map_lagoon_clear': {'at': 1797582263336, 'run': 1}, 'endgame_tidefloor': {'at': 1797582263336, 'run': 1}}, 'challenge': {}, 'mastery': {'sail'"
+    },
+    {
+      "name": "断网重开：菜单非白屏",
+      "pass": true,
+      "detail": "{'ok': True, 'n': 600, 'mean': 70.46, 'std': 78, 'unique': 49, 'blackRatio': 0, 'w': 960, 'h': 540}"
+    },
+    {
+      "name": "断网重开：存档仍在（archive runs=1）",
+      "pass": true,
+      "detail": "{'v': 2, 'runs': 1, 'wins': 1, 'bestKills': 20, 'bestScore': 2140, 'bestTime': 172, 'bossKills': 0, 'fish': {}, 'bosses': {}, 'weapons': {'broadside': 1}, 'evolutions': {}, 'items': {}, 'maps': {'lagoon': 1}, 'ach': {'first_win': {'at': 1797582263336, 'run': 1}, 'no_item_win': {'at': 1797582263336, 'run': 1}, 'ship_sail': {'at': 1797582263336, 'run': 1}, 'map_lagoon_clear': {'at': 1797582263336, 'run': 1}, 'endgame_tidefloor': {'at': 1797582263336, 'run': 1}}, 'challenge': {}, 'mastery': {'sail'"
+    },
+    {
+      "name": "断网重开：无错误/无外网请求",
+      "pass": true,
+      "detail": "{'errs': [], 'failed': []}"
+    },
+    {
+      "name": "4G 首屏菜单非白屏",
+      "pass": true,
+      "detail": "{'ok': True, 'n': 600, 'mean': 70.72, 'std': 78.26, 'unique': 48, 'blackRatio': 0, 'w': 960, 'h': 540}"
+    },
+    {
+      "name": "4G 首屏无错误",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "4G 首次加载可完成（_worldReady）",
+      "pass": true,
+      "detail": "8.64"
+    },
+    {
+      "name": "分包失败：ensureArtPackage 返回 false 且调用了 loadSubpackage",
+      "pass": true,
+      "detail": "{'artReady': False, 'calls': 1}"
+    },
+    {
+      "name": "分包失败：各界面均非白屏",
+      "pass": true,
+      "detail": "{'menu': True, 'shipyard': True, 'codex0': True, 'codex11': True, 'codex15': True, 'worldmap': True, 'game': True}"
+    },
+    {
+      "name": "分包失败：海图 5 张航路卡仍渲染",
+      "pass": true,
+      "detail": "5"
+    },
+    {
+      "name": "分包失败：仍可开局进入 game",
+      "pass": true,
+      "detail": "{'scene': 'game', 'players': 1}"
+    },
+    {
+      "name": "分包失败：无 JS/page 错误与致命浮层（仅预期拦截资源失败）",
+      "pass": true,
+      "detail": "{'errs': [], 'resourceErr': 4, 'fatal': ''}"
+    },
+    {
+      "name": "分包超时：4s 回退 false 且菜单仍渲染",
+      "pass": true,
+      "detail": "{'res': {'ok': False, 'elapsedSinceFirstCallMs': 4000, 'artReady': False, 'calls': 1}, 'nb': {'ok': True, 'n': 600, 'mean': 70.7, 'std': 78.22, 'unique': 49, 'blackRatio': 0, 'w': 960, 'h': 540}, 'errs': []}"
+    },
+    {
+      "name": "分包实际请求：初始化/预热后即加载大部分子包资源",
+      "pass": true,
+      "detail": "69"
+    },
+    {
+      "name": "分包实际请求数 ≤ 子包总文件数 92",
+      "pass": true,
+      "detail": "{'requested': 69, 'total': 92}"
+    }
+  ]
+}

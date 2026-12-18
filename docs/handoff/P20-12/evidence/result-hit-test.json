@@ -1,0 +1,137 @@
+{
+  "1280x720": {
+    "buttons": [
+      {
+        "id": "endgame",
+        "x": 510,
+        "y": 564,
+        "w": 260,
+        "h": 30
+      },
+      {
+        "id": "again",
+        "x": 464,
+        "y": 602,
+        "w": 170,
+        "h": 46
+      },
+      {
+        "id": "menu",
+        "x": 646,
+        "y": 602,
+        "w": 170,
+        "h": 46
+      },
+      {
+        "id": "share",
+        "x": 536,
+        "y": 532,
+        "w": 92,
+        "h": 26
+      },
+      {
+        "id": "record",
+        "x": 652,
+        "y": 532,
+        "w": 92,
+        "h": 26
+      }
+    ],
+    "shareCenter": "share",
+    "shareBottomPlus5": "endgame",
+    "shareBottomPlus8": "endgame",
+    "recordBottomPlus5": "endgame",
+    "endgameTopMinus2": "endgame",
+    "gapPoint": "endgame"
+  },
+  "960x540": {
+    "buttons": [
+      {
+        "id": "endgame",
+        "x": 350,
+        "y": 422,
+        "w": 260,
+        "h": 30
+      },
+      {
+        "id": "again",
+        "x": 304,
+        "y": 460,
+        "w": 170,
+        "h": 46
+      },
+      {
+        "id": "menu",
+        "x": 486,
+        "y": 460,
+        "w": 170,
+        "h": 46
+      },
+      {
+        "id": "share",
+        "x": 376,
+        "y": 390,
+        "w": 92,
+        "h": 26
+      },
+      {
+        "id": "record",
+        "x": 492,
+        "y": 390,
+        "w": 92,
+        "h": 26
+      }
+    ],
+    "shareCenter": "share",
+    "shareBottomPlus5": "endgame",
+    "shareBottomPlus8": "endgame",
+    "recordBottomPlus5": "endgame",
+    "endgameTopMinus2": "endgame",
+    "gapPoint": "endgame"
+  },
+  "390x844": {
+    "buttons": [
+      {
+        "id": "endgame",
+        "x": 55,
+        "y": 732,
+        "w": 280,
+        "h": 30
+      },
+      {
+        "id": "again",
+        "x": 39,
+        "y": 770,
+        "w": 150,
+        "h": 48
+      },
+      {
+        "id": "menu",
+        "x": 201,
+        "y": 770,
+        "w": 150,
+        "h": 48
+      },
+      {
+        "id": "share",
+        "x": 91,
+        "y": 700,
+        "w": 92,
+        "h": 26
+      },
+      {
+        "id": "record",
+        "x": 207,
+        "y": 700,
+        "w": 92,
+        "h": 26
+      }
+    ],
+    "shareCenter": "share",
+    "shareBottomPlus5": "endgame",
+    "shareBottomPlus8": "endgame",
+    "recordBottomPlus5": "endgame",
+    "endgameTopMinus2": "endgame",
+    "gapPoint": "endgame"
+  }
+}

@@ -1,0 +1,275 @@
+{
+  "script": "tools/p19_08_capture.py",
+  "time": "2026-12-18 16:25:55",
+  "base": "p18/integration4@ed41ebe",
+  "viewports": [
+    "390x844",
+    "1280x800",
+    "960x540"
+  ],
+  "scenes": [
+    "mixed-core",
+    "boss-telegraph",
+    "statuses",
+    "zones",
+    "lowhp-evac"
+  ],
+  "screenshots": [
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/390x844-mixed-core.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "scene": "mixed-core",
+      "info": {
+        "kind": "mixed-core",
+        "vw": 390,
+        "vh": 844,
+        "viewW": 390,
+        "viewH": 844,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/390x844-boss-telegraph.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "scene": "boss-telegraph",
+      "info": {
+        "kind": "boss-telegraph",
+        "vw": 390,
+        "vh": 844,
+        "viewW": 390,
+        "viewH": 844,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/390x844-statuses.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "scene": "statuses",
+      "info": {
+        "kind": "statuses",
+        "vw": 390,
+        "vh": 844,
+        "viewW": 390,
+        "viewH": 844,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/390x844-zones.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "scene": "zones",
+      "info": {
+        "kind": "zones",
+        "vw": 390,
+        "vh": 844,
+        "viewW": 390,
+        "viewH": 844,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/390x844-lowhp-evac.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "scene": "lowhp-evac",
+      "info": {
+        "kind": "lowhp-evac",
+        "vw": 390,
+        "vh": 844,
+        "viewW": 390,
+        "viewH": 844,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/1280x800-mixed-core.png",
+      "viewport": [
+        1280,
+        800
+      ],
+      "scene": "mixed-core",
+      "info": {
+        "kind": "mixed-core",
+        "vw": 1280,
+        "vh": 800,
+        "viewW": 1280,
+        "viewH": 800,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/1280x800-boss-telegraph.png",
+      "viewport": [
+        1280,
+        800
+      ],
+      "scene": "boss-telegraph",
+      "info": {
+        "kind": "boss-telegraph",
+        "vw": 1280,
+        "vh": 800,
+        "viewW": 1280,
+        "viewH": 800,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/1280x800-statuses.png",
+      "viewport": [
+        1280,
+        800
+      ],
+      "scene": "statuses",
+      "info": {
+        "kind": "statuses",
+        "vw": 1280,
+        "vh": 800,
+        "viewW": 1280,
+        "viewH": 800,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/1280x800-zones.png",
+      "viewport": [
+        1280,
+        800
+      ],
+      "scene": "zones",
+      "info": {
+        "kind": "zones",
+        "vw": 1280,
+        "vh": 800,
+        "viewW": 1280,
+        "viewH": 800,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/1280x800-lowhp-evac.png",
+      "viewport": [
+        1280,
+        800
+      ],
+      "scene": "lowhp-evac",
+      "info": {
+        "kind": "lowhp-evac",
+        "vw": 1280,
+        "vh": 800,
+        "viewW": 1280,
+        "viewH": 800,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/960x540-mixed-core.png",
+      "viewport": [
+        960,
+        540
+      ],
+      "scene": "mixed-core",
+      "info": {
+        "kind": "mixed-core",
+        "vw": 960,
+        "vh": 540,
+        "viewW": 960,
+        "viewH": 540,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/960x540-boss-telegraph.png",
+      "viewport": [
+        960,
+        540
+      ],
+      "scene": "boss-telegraph",
+      "info": {
+        "kind": "boss-telegraph",
+        "vw": 960,
+        "vh": 540,
+        "viewW": 960,
+        "viewH": 540,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/960x540-statuses.png",
+      "viewport": [
+        960,
+        540
+      ],
+      "scene": "statuses",
+      "info": {
+        "kind": "statuses",
+        "vw": 960,
+        "vh": 540,
+        "viewW": 960,
+        "viewH": 540,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/960x540-zones.png",
+      "viewport": [
+        960,
+        540
+      ],
+      "scene": "zones",
+      "info": {
+        "kind": "zones",
+        "vw": 960,
+        "vh": 540,
+        "viewW": 960,
+        "viewH": 540,
+        "zoom": 0.95
+      }
+    },
+    {
+      "file": "docs/handoff/P20-12/evidence/p19-08-capture/screens/960x540-lowhp-evac.png",
+      "viewport": [
+        960,
+        540
+      ],
+      "scene": "lowhp-evac",
+      "info": {
+        "kind": "lowhp-evac",
+        "vw": 960,
+        "vh": 540,
+        "viewW": 960,
+        "viewH": 540,
+        "zoom": 0.95
+      }
+    }
+  ],
+  "errors": {
+    "browser": []
+  },
+  "colorblind": {
+    "raw_scene": "docs/handoff/P20-12/evidence/p19-08-capture/colorblind/zone_pair_raw.png",
+    "compare_sheet": "docs/handoff/P20-12/evidence/p19-08-capture/colorblind_zones_compare.png",
+    "simulations": [
+      "normal",
+      "protanopia",
+      "deuteranopia",
+      "tritanopia",
+      "achromatomaly",
+      "gray"
+    ],
+    "contrast_json": "docs/handoff/P20-12/evidence/p19-08-capture/grayscale-contrast.json"
+  }
+}

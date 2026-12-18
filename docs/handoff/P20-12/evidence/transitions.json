@@ -1,0 +1,179 @@
+{
+  "runs": [
+    {
+      "mode": "normal",
+      "setup": {
+        "scene": "menu",
+        "spec": {
+          "kinds": [
+            "enter",
+            "boss",
+            "result",
+            "menu"
+          ],
+          "duration": 0.36,
+          "reducedDuration": 0.12,
+          "inputLockMs": 0,
+          "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+        },
+        "reduceMotion": false
+      },
+      "transitions": {
+        "enter": {
+          "kind": "enter",
+          "active0": "enter",
+          "enabled0": true,
+          "pausedDuring": true,
+          "inputLockMs": 0,
+          "measuredMs": 400,
+          "fadeDur": 0.36,
+          "log": [
+            {
+              "kind": "enter",
+              "durMs": 360,
+              "inputLockMs": 0,
+              "at": 2336
+            }
+          ]
+        },
+        "boss": {
+          "kind": "boss",
+          "active0": true,
+          "pausedDuring": true,
+          "dur": 0.36,
+          "preSteps": 2,
+          "measuredMs": 367,
+          "log": [
+            {
+              "kind": "boss",
+              "durMs": 360,
+              "inputLockMs": 0,
+              "at": 2376
+            }
+          ]
+        },
+        "result": {
+          "kind": "result",
+          "active0": true,
+          "appearDur": 0.36,
+          "inputAccepted": true,
+          "inputLockMs": 0,
+          "measuredMs": 367,
+          "steps": 22,
+          "log": [
+            {
+              "kind": "result",
+              "durMs": 360,
+              "inputLockMs": 0,
+              "at": 2391
+            }
+          ]
+        },
+        "menu": {
+          "kind": "menu",
+          "active0": true,
+          "settingsOpened": true,
+          "dur": 0.36,
+          "measuredMs": 367,
+          "log": [
+            {
+              "kind": "menu",
+              "durMs": 360,
+              "inputLockMs": 0,
+              "at": 2408
+            }
+          ]
+        }
+      },
+      "errors": []
+    },
+    {
+      "mode": "reduced",
+      "setup": {
+        "scene": "menu",
+        "spec": {
+          "kinds": [
+            "enter",
+            "boss",
+            "result",
+            "menu"
+          ],
+          "duration": 0.36,
+          "reducedDuration": 0.12,
+          "inputLockMs": 0,
+          "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+        },
+        "reduceMotion": true
+      },
+      "transitions": {
+        "enter": {
+          "kind": "enter",
+          "active0": "enter",
+          "enabled0": true,
+          "pausedDuring": true,
+          "inputLockMs": 0,
+          "measuredMs": 133,
+          "fadeDur": 0.12,
+          "log": [
+            {
+              "kind": "enter",
+              "durMs": 120,
+              "inputLockMs": 0,
+              "at": 2174
+            }
+          ]
+        },
+        "boss": {
+          "kind": "boss",
+          "active0": true,
+          "pausedDuring": true,
+          "dur": 0.12,
+          "preSteps": 2,
+          "measuredMs": 133,
+          "log": [
+            {
+              "kind": "boss",
+              "durMs": 120,
+              "inputLockMs": 0,
+              "at": 2214
+            }
+          ]
+        },
+        "result": {
+          "kind": "result",
+          "active0": true,
+          "appearDur": 0.12,
+          "inputAccepted": true,
+          "inputLockMs": 0,
+          "measuredMs": 133,
+          "steps": 8,
+          "log": [
+            {
+              "kind": "result",
+              "durMs": 120,
+              "inputLockMs": 0,
+              "at": 2238
+            }
+          ]
+        },
+        "menu": {
+          "kind": "menu",
+          "active0": true,
+          "settingsOpened": true,
+          "dur": 0.12,
+          "measuredMs": 133,
+          "log": [
+            {
+              "kind": "menu",
+              "durMs": 120,
+              "inputLockMs": 0,
+              "at": 2252
+            }
+          ]
+        }
+      },
+      "errors": []
+    }
+  ],
+  "failures": []
+}

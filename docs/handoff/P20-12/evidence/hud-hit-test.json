@@ -1,0 +1,109 @@
+{
+  "390x844": {
+    "pause": {
+      "x": 163,
+      "y": 782,
+      "w": 52,
+      "h": 24
+    },
+    "pauseHitBox": {
+      "x": 163,
+      "y": 772,
+      "w": 52,
+      "h": 44
+    },
+    "dash": {
+      "kind": "dash",
+      "playerId": 0,
+      "x": 238,
+      "y": 792,
+      "r": 24
+    },
+    "zoneHitR": 30,
+    "hits": [
+      {
+        "x": 210,
+        "y": 792,
+        "pause": true,
+        "zone": true
+      },
+      {
+        "x": 212,
+        "y": 792,
+        "pause": true,
+        "zone": true
+      },
+      {
+        "x": 214,
+        "y": 792,
+        "pause": true,
+        "zone": true
+      },
+      {
+        "x": 216,
+        "y": 792,
+        "pause": false,
+        "zone": true
+      },
+      {
+        "x": 220,
+        "y": 792,
+        "pause": false,
+        "zone": true
+      }
+    ]
+  },
+  "960x540_yard": {
+    "r0": {
+      "id": "hull",
+      "x": 332,
+      "y": 181,
+      "w": 249,
+      "h": 30
+    },
+    "r2": {
+      "id": "lookout",
+      "x": 332,
+      "y": 219,
+      "w": 249,
+      "h": 30
+    },
+    "res": [
+      {
+        "x": 400,
+        "y": 214,
+        "msg": "遗物不足 · 还差 30",
+        "relicsBefore": 0,
+        "relicsAfter": 0
+      },
+      {
+        "x": 400,
+        "y": 216,
+        "msg": "遗物不足 · 还差 30",
+        "relicsBefore": 0,
+        "relicsAfter": 0
+      },
+      {
+        "x": 400,
+        "y": 218,
+        "msg": "遗物不足 · 还差 30",
+        "relicsBefore": 0,
+        "relicsAfter": 0
+      },
+      {
+        "x": 400,
+        "y": 220,
+        "msg": "遗物不足 · 还差 80",
+        "relicsBefore": 0,
+        "relicsAfter": 0
+      },
+      {
+        "x": 400,
+        "y": 222,
+        "msg": "遗物不足 · 还差 80",
+        "relicsBefore": 0,
+        "relicsAfter": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "source_scene": "docs/handoff/P20-12/evidence/p19-08-capture/colorblind/zone_pair_raw.png",
+  "scene": {
+    "viewport": [
+      1280,
+      720
+    ],
+    "enemy_center": {
+      "sx": 358.40000000000003,
+      "sy": 360
+    },
+    "friendly_center": {
+      "sx": 921.5999999999999,
+      "sy": 360
+    },
+    "zone_radius_px": 85.5
+  },
+  "semantic_colors": {
+    "enemy_stroke": "#D24A3C",
+    "enemy_deep": "#5A1713",
+    "enemy_hatch": "#F2D8C4",
+    "friendly_bright": "#F6D79C",
+    "friendly_amber": "#E8B36A",
+    "pattern_cue": {
+      "enemy": "移动虚线描边 + 内部 45° 斜纹 + 呼吸",
+      "friendly": "实线双环 + 同心涟漪 + 8 向实线刻线（无斜纹/无移动虚线）"
+    }
+  },
+  "variants": {
+    "normal": {
+      "label": "正常色觉",
+      "semantic_contrast_stroke_vs_friendly_bright": 3.16,
+      "semantic_contrast_stroke_vs_friendly_amber": 2.32,
+      "semantic_luminance": {
+        "enemy_stroke": 0.1893,
+        "enemy_deep": 0.0283,
+        "enemy_hatch": 0.7197,
+        "friendly_bright": 0.7059,
+        "friendly_amber": 0.5044
+      },
+      "rendered_ring_p95_luminance": {
+        "enemy": 0.1009,
+        "friendly": 0.5651,
+        "contrast": 4.08
+      },
+      "rendered_fill_mean_luminance": {
+        "enemy": 0.0631,
+        "friendly": 0.0294,
+        "contrast": 1.42
+      }
+    },
+    "protanopia": {
+      "label": "红色盲（Protanopia）",
+      "semantic_contrast_stroke_vs_friendly_bright": 3.97,
+      "semantic_contrast_stroke_vs_friendly_amber": 2.8,
+      "semantic_luminance": {
+        "enemy_stroke": 0.1317,
+        "enemy_deep": 0.019,
+        "enemy_hatch": 0.6957,
+        "friendly_bright": 0.6713,
+        "friendly_amber": 0.4597
+      },
+      "rendered_ring_p95_luminance": {
+        "enemy": 0.0936,
+        "friendly": 0.5383,
+        "contrast": 4.1
+      },
+      "rendered_fill_mean_luminance": {
+        "enemy": 0.0573,
+        "friendly": 0.029,
+        "contrast": 1.36
+      }
+    },
+    "deuteranopia": {
+      "label": "绿色盲（Deuteranopia）",
+      "semantic_contrast_stroke_vs_friendly_bright": 2.81,
+      "semantic_contrast_stroke_vs_friendly_amber": 2.1,
+      "semantic_luminance": {
+        "enemy_stroke": 0.2271,
+        "enemy_deep": 0.0345,
+        "enemy_hatch": 0.7351,
+        "friendly_bright": 0.7275,
+        "friendly_amber": 0.5327
+      },
+      "rendered_ring_p95_luminance": {
+        "enemy": 0.1057,
+        "friendly": 0.5818,
+        "contrast": 4.06
+      },
+      "rendered_fill_mean_luminance": {
+        "enemy": 0.0669,
+        "friendly": 0.0296,
+        "contrast": 1.47
+      }
+    },
+    "tritanopia": {
+      "label": "蓝黄色盲（Tritanopia）",
+      "semantic_contrast_stroke_vs_friendly_bright": 3.15,
+      "semantic_contrast_stroke_vs_friendly_amber": 2.3,
+      "semantic_luminance": {
+        "enemy_stroke": 0.188,
+        "enemy_deep": 0.0282,
+        "enemy_hatch": 0.7171,
+        "friendly_bright": 0.6996,
+        "friendly_amber": 0.4986
+      },
+      "rendered_ring_p95_luminance": {
+        "enemy": 0.1005,
+        "friendly": 0.5601,
+        "contrast": 4.05
+      },
+      "rendered_fill_mean_luminance": {
+        "enemy": 0.0628,
+        "friendly": 0.0292,
+        "contrast": 1.42
+      }
+    },
+    "achromatomaly": {
+      "label": "全色弱（Achromatomaly 60%）",
+      "semantic_contrast_stroke_vs_friendly_bright": 3.16,
+      "semantic_contrast_stroke_vs_friendly_amber": 2.32,
+      "semantic_luminance": {
+        "enemy_stroke": 0.1893,
+        "enemy_deep": 0.0283,
+        "enemy_hatch": 0.7197,
+        "friendly_bright": 0.7059,
+        "friendly_amber": 0.5044
+      },
+      "rendered_ring_p95_luminance": {
+        "enemy": 0.1009,
+        "friendly": 0.5651,
+        "contrast": 4.08
+      },
+      "rendered_fill_mean_luminance": {
+        "enemy": 0.0631,
+        "friendly": 0.0294,
+        "contrast": 1.42
+      }
+    },
+    "gray": {
+      "label": "全色盲 / 灰度",
+      "semantic_contrast_stroke_vs_friendly_bright": 3.16,
+      "semantic_contrast_stroke_vs_friendly_amber": 2.32,
+      "semantic_luminance": {
+        "enemy_stroke": 0.1893,
+        "enemy_deep": 0.0283,
+        "enemy_hatch": 0.7197,
+        "friendly_bright": 0.7059,
+        "friendly_amber": 0.5044
+      },
+      "rendered_ring_p95_luminance": {
+        "enemy": 0.1009,
+        "friendly": 0.5651,
+        "contrast": 4.08
+      },
+      "rendered_fill_mean_luminance": {
+        "enemy": 0.0631,
+        "friendly": 0.0294,
+        "contrast": 1.42
+      }
+    }
+  }
+}
