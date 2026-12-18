@@ -1,0 +1,5 @@
+[390x844] overlap=0 drawn=5/13 pairs={} errs=0 pass=True
+[960x540] overlap=0 drawn=5/13 pairs={} errs=0 pass=True
+[1280x720] overlap=0 drawn=9/13 pairs={} errs=0 pass=True
+OVERLAP CHECK: PASS
+summary: /workspace/ocean-roguelike/docs/性能/P20-INT7/evidence/overlap/overlap-summary.json

@@ -1,0 +1,8 @@
+[result 1280x720] overlap=0 allMin44=True shareBottomPlus5=share recordBottomPlus5=record
+[result 960x540] overlap=0 allMin44=True shareBottomPlus5=share recordBottomPlus5=record
+[result 390x844] overlap=0 allMin44=True shareBottomPlus5=share recordBottomPlus5=record
+[codex 1280x720] prev=57x45 next=57x45
+[codex 960x540] prev=57x45 next=57x45
+[codex 390x844] prev=57x45 next=57x45
+[pauseDash 390] {"rect": {"x": 155, "y": 782, "w": 52, "h": 24}, "eff": {"x": 155, "y": 772, "w": 52, "h": 44}, "effW": 52, "effH": 44, "dash": {"kind": "dash", "x": 238, "y": 792, "r": 24, "hitR": 30}, "overlap": false, "probePoint": {"x": 210, "y": 792, "pauseHit": false, "dashHit": true, "pausedAfterTap": false}, "allMin44": true}
+[yard 960] {"overlaps": [], "tap400_214": "遗物不足 · 还差 80", "tap400_220": "遗物不足 · 还差 80", "rowH": 48, "rowGap": 56, "allMin44": true}

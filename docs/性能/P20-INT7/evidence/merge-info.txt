@@ -1,0 +1,16 @@
+baseline integration: c69824a23f138767b9d80dfb902e31e78a3b50c5 (contains ce61b35 base + P20-13 docs)
+deliver/P20-14: 17f11b641f867f0adc76d6e8f03513e1b674d251
+merge-base: ce61b3546c8594d5db3cd22a50da55baf1552f39
+merge-commit: 284eb4b109796c8cba63d42ba9725ed7f857082a
+final-code-commit: 57476088a9e6a3a97fd50ac9813ec3e106ff8cab
+conflicts: none (git merge --no-ff clean)
+--- js diff names vs c69824a ---
+js/game.js
+js/hud.js
+js/menu.js
+js/result.js
+--- js diff vs deliver/P20-14 (should be empty) ---
+--- merge commit parents ---
+284eb4b109796c8cba63d42ba9725ed7f857082a
+c69824a23f138767b9d80dfb902e31e78a3b50c5 17f11b641f867f0adc76d6e8f03513e1b674d251
+Merge remote-tracking branch 'origin/deliver/P20-14' into p20/integration

@@ -1,0 +1,8 @@
+rebaselined 5 images (git show --name-only 5747608):
+tools/ui_snapshots/baseline/hud_390x844.png
+tools/ui_snapshots/baseline/result_1280x720.png
+tools/ui_snapshots/baseline/result_390x844.png
+tools/ui_snapshots/baseline/result_960x540.png
+tools/ui_snapshots/baseline/shipyard_960x540.png
+before rebaseline failures: hud_390x844 0.2494%, result_960x540 1.1889%, result_390x844 0.3232%, shipyard_960x540 14.5829%
+result_1280x720 subthreshold 0.1155% but real P20-14 aux-row layout diff (bbox 561,529-725,551), rebaselined for accuracy
