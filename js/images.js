@@ -50,23 +50,35 @@ const SPRITES = {
 // P20-08：P20-06 关键插画运行时子集（船 5×3 阶、海图徽章 5、Boss 肖像 5；源资产在 assets/p20 不打包）
 // 按需加载：只在当前局实际画到的那一张时 get() 才加载，避免一次性把 25 张文纹理塞进内存。
 const P20_ON_DEMAND = new Set();
-for (const kind of ['sail', 'ram', 'lantern', 'icebreaker', 'fisher']) {
-  for (const stage of [1, 2, 3]) {
-    const id = `p20Ship_${kind}_s${stage}`;
-    SPRITES[id] = `assets/art/p20/runtime/ships/ship_${kind}_s${stage}.png`;
-    P20_ON_DEMAND.add(id);
-  }
-}
-for (const key of ['lagoon', 'strait', 'isles', 'abyss', 'vortex']) {
-  const id = `p20Map_${key}`;
-  SPRITES[id] = `assets/art/p20/runtime/maps/map_${key}_badge.png`;
-  P20_ON_DEMAND.add(id);
-}
-for (const key of ['reef', 'ice', 'village', 'graveyard', 'trench']) {
-  const id = `p20Boss_${key}`;
-  SPRITES[id] = `assets/art/p20/runtime/bosses/boss_${key}_portrait.png`;
-  P20_ON_DEMAND.add(id);
-}
+// 显式字面量登记：便于离线可玩包构建把运行时子集内联为 data URL（INT6）
+const P20_RUNTIME_SPRITES = {
+  p20Ship_sail_s1: 'assets/art/p20/runtime/ships/ship_sail_s1.png',
+  p20Ship_sail_s2: 'assets/art/p20/runtime/ships/ship_sail_s2.png',
+  p20Ship_sail_s3: 'assets/art/p20/runtime/ships/ship_sail_s3.png',
+  p20Ship_ram_s1: 'assets/art/p20/runtime/ships/ship_ram_s1.png',
+  p20Ship_ram_s2: 'assets/art/p20/runtime/ships/ship_ram_s2.png',
+  p20Ship_ram_s3: 'assets/art/p20/runtime/ships/ship_ram_s3.png',
+  p20Ship_lantern_s1: 'assets/art/p20/runtime/ships/ship_lantern_s1.png',
+  p20Ship_lantern_s2: 'assets/art/p20/runtime/ships/ship_lantern_s2.png',
+  p20Ship_lantern_s3: 'assets/art/p20/runtime/ships/ship_lantern_s3.png',
+  p20Ship_icebreaker_s1: 'assets/art/p20/runtime/ships/ship_icebreaker_s1.png',
+  p20Ship_icebreaker_s2: 'assets/art/p20/runtime/ships/ship_icebreaker_s2.png',
+  p20Ship_icebreaker_s3: 'assets/art/p20/runtime/ships/ship_icebreaker_s3.png',
+  p20Ship_fisher_s1: 'assets/art/p20/runtime/ships/ship_fisher_s1.png',
+  p20Ship_fisher_s2: 'assets/art/p20/runtime/ships/ship_fisher_s2.png',
+  p20Ship_fisher_s3: 'assets/art/p20/runtime/ships/ship_fisher_s3.png',
+  p20Map_lagoon: 'assets/art/p20/runtime/maps/map_lagoon_badge.png',
+  p20Map_strait: 'assets/art/p20/runtime/maps/map_strait_badge.png',
+  p20Map_isles: 'assets/art/p20/runtime/maps/map_isles_badge.png',
+  p20Map_abyss: 'assets/art/p20/runtime/maps/map_abyss_badge.png',
+  p20Map_vortex: 'assets/art/p20/runtime/maps/map_vortex_badge.png',
+  p20Boss_reef: 'assets/art/p20/runtime/bosses/boss_reef_portrait.png',
+  p20Boss_ice: 'assets/art/p20/runtime/bosses/boss_ice_portrait.png',
+  p20Boss_village: 'assets/art/p20/runtime/bosses/boss_village_portrait.png',
+  p20Boss_graveyard: 'assets/art/p20/runtime/bosses/boss_graveyard_portrait.png',
+  p20Boss_trench: 'assets/art/p20/runtime/bosses/boss_trench_portrait.png',
+};
+for (const [id, src] of Object.entries(P20_RUNTIME_SPRITES)) { SPRITES[id] = src; P20_ON_DEMAND.add(id); }
 
 // 非战斗重图：图鉴立绘 / 五区 BOSS 特写 / 挑战封面。启动不加载，菜单空闲期分批预热；
 // 首次使用时 get() 兜底触发单张加载，避免开局把解码成本压在首帧。
