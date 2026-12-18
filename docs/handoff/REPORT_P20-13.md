@@ -137,7 +137,18 @@ fd3e59035c7288cfa99068a35cd77d57b8ecb78d	refs/tags/p20-rc1^{}
 ```
 
 - `git cat-file -t p20-rc1` → `tag`；`git rev-parse p20-rc1^{commit}` → `fd3e59035c7288cfa99068a35cd77d57b8ecb78d`。
-- 分支推送与最终 `ls-remote` 证明见 `evidence/ls-remote-final.txt`（本报告与证据作为 `p20/integration` 的 docs-only 提交推送，非 force）。
+- 分支推送：`ce61b35..17f71c2  p20/integration -> p20/integration`（非 force；未推 `main`；`p19-rc1` 保持 `0942d67 → 09c3b8a` 未动）。
+- 推送后 `git ls-remote origin refs/heads/p20/integration 'refs/tags/p20-rc1*' 'refs/tags/p19-rc1*'` 实测输出（`evidence/ls-remote-final.txt`）：
+
+```text
+17f71c284f49f9fe8984b01eca56af6ff31d8540	refs/heads/p20/integration
+0942d678ff04946731818a468ff6f3898d7c7d56	refs/tags/p19-rc1
+09c3b8a064b4f3e204c671486f20b73e405184aa	refs/tags/p19-rc1^{}
+c08de15401f68a635a0eb3cc52a07cc26b5ee103	refs/tags/p20-rc1
+fd3e59035c7288cfa99068a35cd77d57b8ecb78d	refs/tags/p20-rc1^{}
+```
+
+> 本条补录（`ls-remote-final.txt`）作为其后 docs-only 提交推到同一 `p20/integration`，不改 `js/**` 与 648 联合指纹；最终远端头以 `git ls-remote` 为准。
 
 ## 6. 说明与残余
 
