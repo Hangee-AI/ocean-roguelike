@@ -1,0 +1,3 @@
+265da2e870b6f499f0a0cb257f53c674ced5a87c046d0044f76d09de07ecbe1c  ocean-playable-p20.zip
+265da2e870b6f499f0a0cb257f53c674ced5a87c046d0044f76d09de07ecbe1c  /tmp/p20-13-pkg/ocean-playable-p20.zip
+a9939a6fbe0305e5b94eae85897a3e88a34150f6cf98f55ba0636a89fd197abd  /tmp/p20-13-pkg/ocean-roguelike-p20-minigame.zip

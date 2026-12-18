@@ -1,0 +1,567 @@
+{
+  "label": "p19-rc1",
+  "root": "/tmp/ocean-p19rc1",
+  "seed": "scan11",
+  "runs": 7,
+  "schema": "perf-k14-equiv-v1",
+  "configs": {
+    "960x540-high": {
+      "runs": [
+        {
+          "map": "vortex",
+          "tier": "high",
+          "wallMs": 26335.6,
+          "avgFrameMs": 438.92,
+          "p95FrameMs": 457.4,
+          "fps": 2.278,
+          "mem": {
+            "heapUsedMB": 11.9,
+            "textureMB": 16.92,
+            "textureCount": 40,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 15,
+              "floatersFree": 0,
+              "impacts": 3,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 4,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "high",
+            "renderScale": 1,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 1
+        },
+        {
+          "map": "vortex",
+          "tier": "high",
+          "wallMs": 26445.5,
+          "avgFrameMs": 440.75,
+          "p95FrameMs": 467.1,
+          "fps": 2.269,
+          "mem": {
+            "heapUsedMB": 12,
+            "textureMB": 17.34,
+            "textureCount": 52,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 15,
+              "floatersFree": 0,
+              "impacts": 3,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 4,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "high",
+            "renderScale": 1,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 2
+        },
+        {
+          "map": "vortex",
+          "tier": "high",
+          "wallMs": 26574.8,
+          "avgFrameMs": 442.9,
+          "p95FrameMs": 486.7,
+          "fps": 2.258,
+          "mem": {
+            "heapUsedMB": 11.9,
+            "textureMB": 17.1,
+            "textureCount": 45,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 15,
+              "floatersFree": 0,
+              "impacts": 3,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 4,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "high",
+            "renderScale": 1,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 3
+        },
+        {
+          "map": "vortex",
+          "tier": "high",
+          "wallMs": 26692.8,
+          "avgFrameMs": 444.87,
+          "p95FrameMs": 479.1,
+          "fps": 2.248,
+          "mem": {
+            "heapUsedMB": 12,
+            "textureMB": 16.92,
+            "textureCount": 40,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 15,
+              "floatersFree": 0,
+              "impacts": 3,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 4,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "high",
+            "renderScale": 1,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 4
+        },
+        {
+          "map": "vortex",
+          "tier": "high",
+          "wallMs": 26536.6,
+          "avgFrameMs": 442.27,
+          "p95FrameMs": 470.8,
+          "fps": 2.261,
+          "mem": {
+            "heapUsedMB": 11.9,
+            "textureMB": 16.92,
+            "textureCount": 40,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 15,
+              "floatersFree": 0,
+              "impacts": 3,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 4,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "high",
+            "renderScale": 1,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 5
+        },
+        {
+          "map": "vortex",
+          "tier": "high",
+          "wallMs": 26592.6,
+          "avgFrameMs": 443.2,
+          "p95FrameMs": 467.9,
+          "fps": 2.256,
+          "mem": {
+            "heapUsedMB": 12,
+            "textureMB": 17.27,
+            "textureCount": 50,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 15,
+              "floatersFree": 0,
+              "impacts": 3,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 4,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "high",
+            "renderScale": 1,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 6
+        },
+        {
+          "map": "vortex",
+          "tier": "high",
+          "wallMs": 26715.1,
+          "avgFrameMs": 445.25,
+          "p95FrameMs": 465.9,
+          "fps": 2.246,
+          "mem": {
+            "heapUsedMB": 12,
+            "textureMB": 17.41,
+            "textureCount": 54,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 15,
+              "floatersFree": 0,
+              "impacts": 3,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 4,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "high",
+            "renderScale": 1,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 7
+        }
+      ],
+      "median": {
+        "fps": 2.258,
+        "avgFrameMs": 442.9,
+        "p95FrameMs": 467.9,
+        "textureMB": 17.1,
+        "heapUsedMB": 12,
+        "totalMB": 29.0,
+        "errors": 0
+      }
+    },
+    "960x540-low": {
+      "runs": [
+        {
+          "map": "vortex",
+          "tier": "low",
+          "wallMs": 11493.7,
+          "avgFrameMs": 191.55,
+          "p95FrameMs": 202.5,
+          "fps": 5.221,
+          "mem": {
+            "heapUsedMB": 11.1,
+            "textureMB": 13.62,
+            "textureCount": 40,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 14,
+              "floatersFree": 0,
+              "impacts": 0,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 3,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "low",
+            "renderScale": 0.62,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 1
+        },
+        {
+          "map": "vortex",
+          "tier": "low",
+          "wallMs": 11729.9,
+          "avgFrameMs": 195.49,
+          "p95FrameMs": 212.3,
+          "fps": 5.115,
+          "mem": {
+            "heapUsedMB": 11.1,
+            "textureMB": 13.62,
+            "textureCount": 40,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 14,
+              "floatersFree": 0,
+              "impacts": 0,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 3,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "low",
+            "renderScale": 0.62,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 2
+        },
+        {
+          "map": "vortex",
+          "tier": "low",
+          "wallMs": 11654.4,
+          "avgFrameMs": 194.23,
+          "p95FrameMs": 211,
+          "fps": 5.148,
+          "mem": {
+            "heapUsedMB": 11.1,
+            "textureMB": 13.62,
+            "textureCount": 40,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 14,
+              "floatersFree": 0,
+              "impacts": 0,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 3,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "low",
+            "renderScale": 0.62,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 3
+        },
+        {
+          "map": "vortex",
+          "tier": "low",
+          "wallMs": 11546.9,
+          "avgFrameMs": 192.44,
+          "p95FrameMs": 207.7,
+          "fps": 5.196,
+          "mem": {
+            "heapUsedMB": 11.1,
+            "textureMB": 13.62,
+            "textureCount": 40,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 14,
+              "floatersFree": 0,
+              "impacts": 0,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 3,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "low",
+            "renderScale": 0.62,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 4
+        },
+        {
+          "map": "vortex",
+          "tier": "low",
+          "wallMs": 11645,
+          "avgFrameMs": 194.08,
+          "p95FrameMs": 208.6,
+          "fps": 5.153,
+          "mem": {
+            "heapUsedMB": 11.1,
+            "textureMB": 13.62,
+            "textureCount": 40,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 14,
+              "floatersFree": 0,
+              "impacts": 0,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 3,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "low",
+            "renderScale": 0.62,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 5
+        },
+        {
+          "map": "vortex",
+          "tier": "low",
+          "wallMs": 11735.9,
+          "avgFrameMs": 195.59,
+          "p95FrameMs": 207.7,
+          "fps": 5.113,
+          "mem": {
+            "heapUsedMB": 11.1,
+            "textureMB": 13.62,
+            "textureCount": 40,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 14,
+              "floatersFree": 0,
+              "impacts": 0,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 3,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "low",
+            "renderScale": 0.62,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 6
+        },
+        {
+          "map": "vortex",
+          "tier": "low",
+          "wallMs": 11498.4,
+          "avgFrameMs": 191.63,
+          "p95FrameMs": 199.6,
+          "fps": 5.218,
+          "mem": {
+            "heapUsedMB": 11.1,
+            "textureMB": 13.62,
+            "textureCount": 40,
+            "pool": {
+              "fish": 41,
+              "fishFree": 7,
+              "bullets": 10,
+              "bulletFree": 0,
+              "floaters": 14,
+              "floatersFree": 0,
+              "impacts": 0,
+              "wakes": 0,
+              "wakesFree": 0,
+              "fx": 3,
+              "fxFree": 0,
+              "xpOrbs": 8,
+              "events": 0
+            }
+          },
+          "canvas": {
+            "dpr": 1,
+            "renderTier": "low",
+            "renderScale": 0.62,
+            "mainW": 960,
+            "mainH": 540
+          },
+          "err": "",
+          "errs": [],
+          "run": 7
+        }
+      ],
+      "median": {
+        "fps": 5.153,
+        "avgFrameMs": 194.08,
+        "p95FrameMs": 207.7,
+        "textureMB": 13.62,
+        "heapUsedMB": 11.1,
+        "totalMB": 24.72,
+        "errors": 0
+      }
+    }
+  }
+}

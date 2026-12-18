@@ -1,0 +1,121 @@
+[p19-rc1] 960x540-high run 1/7: fps=2.278 avg=438.92ms p95=457.4ms tex=16.92MB heap=11.9MB errs=0
+[p19-rc1] 960x540-high run 2/7: fps=2.269 avg=440.75ms p95=467.1ms tex=17.34MB heap=12MB errs=0
+[p19-rc1] 960x540-high run 3/7: fps=2.258 avg=442.9ms p95=486.7ms tex=17.1MB heap=11.9MB errs=0
+[p19-rc1] 960x540-high run 4/7: fps=2.248 avg=444.87ms p95=479.1ms tex=16.92MB heap=12MB errs=0
+[p19-rc1] 960x540-high run 5/7: fps=2.261 avg=442.27ms p95=470.8ms tex=16.92MB heap=11.9MB errs=0
+[p19-rc1] 960x540-high run 6/7: fps=2.256 avg=443.2ms p95=467.9ms tex=17.27MB heap=12MB errs=0
+[p19-rc1] 960x540-high run 7/7: fps=2.246 avg=445.25ms p95=465.9ms tex=17.41MB heap=12MB errs=0
+[p19-rc1] 960x540-low run 1/7: fps=5.221 avg=191.55ms p95=202.5ms tex=13.62MB heap=11.1MB errs=0
+[p19-rc1] 960x540-low run 2/7: fps=5.115 avg=195.49ms p95=212.3ms tex=13.62MB heap=11.1MB errs=0
+[p19-rc1] 960x540-low run 3/7: fps=5.148 avg=194.23ms p95=211ms tex=13.62MB heap=11.1MB errs=0
+[p19-rc1] 960x540-low run 4/7: fps=5.196 avg=192.44ms p95=207.7ms tex=13.62MB heap=11.1MB errs=0
+----------------------------------------
+Exception occurred during processing of request from----------------------------------------
+----------------------------------------
+ Exception occurred during processing of request from Exception occurred during processing of request from ('127.0.0.1', 39858)
+('127.0.0.1', 39824)('127.0.0.1', 39870)
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 424, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 424, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 679, in do_GET
+    self.copyfile(f, self.wfile)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 679, in do_GET
+    self.copyfile(f, self.wfile)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/http/server.py", line 881, in copyfile
+    shutil.copyfileobj(source, outputfile)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/http/server.py", line 424, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 679, in do_GET
+    self.copyfile(f, self.wfile)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/http/server.py", line 881, in copyfile
+    shutil.copyfileobj(source, outputfile)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/shutil.py", line 204, in copyfileobj
+    fdst_write(buf)
+    ~~~~~~~~~~^^^^^
+  File "/usr/lib/python3.13/shutil.py", line 204, in copyfileobj
+    fdst_write(buf)
+    ~~~~~~~~~~^^^^^
+  File "/usr/lib/python3.13/http/server.py", line 881, in copyfile
+    shutil.copyfileobj(source, outputfile)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/shutil.py", line 204, in copyfileobj
+    fdst_write(buf)
+    ~~~~~~~~~~^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+  File "/usr/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+--------------------------------------------------------------------------------
+
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+[p19-rc1] 960x540-low run 5/7: fps=5.153 avg=194.08ms p95=208.6ms tex=13.62MB heap=11.1MB errs=0
+[p19-rc1] 960x540-low run 6/7: fps=5.113 avg=195.59ms p95=207.7ms tex=13.62MB heap=11.1MB errs=0
+[p19-rc1] 960x540-low run 7/7: fps=5.218 avg=191.63ms p95=199.6ms tex=13.62MB heap=11.1MB errs=0
+wrote /workspace/docs/性能/P20-13/evidence/perf-baseline-runs7.json
+EXIT=0
