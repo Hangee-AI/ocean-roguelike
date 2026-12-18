@@ -1,0 +1,25 @@
+{
+  "preload": true,
+  "frames": 177,
+  "atlases": 13,
+  "nineSlice": 7,
+  "frameOk": true,
+  "frameBad": false,
+  "nineOk": true,
+  "nineBad": false,
+  "nonEmpty": 18709,
+  "centerAlpha": 246,
+  "insets": [
+    12,
+    12,
+    12,
+    12
+  ],
+  "frameRect": {
+    "x": 2,
+    "y": 52,
+    "w": 48,
+    "h": 48
+  },
+  "ok": true
+}

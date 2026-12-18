@@ -120,7 +120,7 @@ export function checkCardSpec(ctx, view, opts = {}) {
   return { ok: violations.length === 0, violations };
 }
 
-function drawRarityEdge(ctx, b, key) {
+export function drawRarityEdge(ctx, b, key) {
   const rr = CARD_RARITY[key] || CARD_RARITY.common;
   const tone = rr.edge;
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
