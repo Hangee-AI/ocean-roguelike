@@ -1,0 +1,91 @@
+{
+  "label": "after",
+  "root": "/workspace/ocean-roguelike",
+  "seed": "scan11",
+  "configs": {
+    "960x540-high": {
+      "map": "vortex",
+      "tier": "high",
+      "wallMs": 19186.7,
+      "avgFrameMs": 319.77,
+      "p95FrameMs": 342.1,
+      "fps": 3.13,
+      "prof": {
+        "avgFrameMs": 319.77,
+        "p95FrameMs": 342.1,
+        "renderAvgMs": 319.77
+      },
+      "mem": {
+        "heapUsedMB": 12,
+        "textureMB": 17.52,
+        "textureCount": 57,
+        "pool": {
+          "fish": 41,
+          "fishFree": 7,
+          "bullets": 10,
+          "bulletFree": 0,
+          "floaters": 15,
+          "floatersFree": 0,
+          "impacts": 3,
+          "wakes": 0,
+          "wakesFree": 0,
+          "fx": 4,
+          "fxFree": 0,
+          "xpOrbs": 8,
+          "events": 0
+        }
+      },
+      "canvas": {
+        "dpr": 1,
+        "renderTier": "high",
+        "renderScale": 1,
+        "mainW": 960,
+        "mainH": 540
+      },
+      "err": "",
+      "errs": []
+    },
+    "960x540-low": {
+      "map": "vortex",
+      "tier": "low",
+      "wallMs": 8582.6,
+      "avgFrameMs": 143.03,
+      "p95FrameMs": 149.3,
+      "fps": 6.99,
+      "prof": {
+        "avgFrameMs": 143.03,
+        "p95FrameMs": 149.3,
+        "renderAvgMs": 143.03
+      },
+      "mem": {
+        "heapUsedMB": 11.1,
+        "textureMB": 13.62,
+        "textureCount": 40,
+        "pool": {
+          "fish": 41,
+          "fishFree": 7,
+          "bullets": 10,
+          "bulletFree": 0,
+          "floaters": 14,
+          "floatersFree": 0,
+          "impacts": 0,
+          "wakes": 0,
+          "wakesFree": 0,
+          "fx": 3,
+          "fxFree": 0,
+          "xpOrbs": 8,
+          "events": 0
+        }
+      },
+      "canvas": {
+        "dpr": 1,
+        "renderTier": "low",
+        "renderScale": 0.62,
+        "mainW": 960,
+        "mainH": 540
+      },
+      "err": "",
+      "errs": []
+    }
+  }
+}

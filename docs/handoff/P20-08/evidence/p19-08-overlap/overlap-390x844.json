@@ -1,0 +1,35 @@
+{
+  "viewport": {
+    "w": 390,
+    "h": 844
+  },
+  "game": {
+    "viewW": 390,
+    "viewH": 844
+  },
+  "seed": "scan2",
+  "scene": "mixed-battle + boss-fire-telegraph + evac + active-joystick + 5-status",
+  "report": {
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "elements": {
+      "damage_numbers": 11,
+      "health_bar": 1,
+      "boss_warning": 2,
+      "evac_countdown": 1,
+      "joystick": 2,
+      "boss_zone": 5
+    },
+    "damageNumbersDrawn": 11,
+    "damageNumbersActive": 13,
+    "overlapCount": 0,
+    "byPair": {},
+    "overlaps": [],
+    "errors": [],
+    "pass": true
+  },
+  "errors": [],
+  "pass": true
+}

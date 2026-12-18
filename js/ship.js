@@ -1,7 +1,7 @@
 // 船（§2 船=主角；§5.4 转向手感：惯性视觉、街机手感，转向延迟≤100ms；§6.2 浪推船+横摇）
 // 俯视双桅帆船：船壳/甲板板缝/艉楼/炮门/双横帆/船头三角帆/桅顶旗，浪上横摇+随浪起伏
 import { CONFIG } from './config.js';
-import { ART, WEAPON_ART, hexA as shipHexA, halo as shipHalo, radialGlow, inkStroke } from './artstyle.js';
+import { ART, WEAPON_ART, hexA as shipHexA, inkStroke } from './artstyle.js';
 
 // 船体贴图的纯色剪影缓存：暗边/轮廓光各画一次，成本固定，不逐帧重算
 const _SIL_CACHE = new WeakMap();
@@ -24,6 +24,24 @@ function _silCanvas(img, color) {
   g.fillRect(0, 0, nw, nh);
   byColor.set(color, c);
   return c;
+}
+
+// P20-08：灯点统一用四芒刻线（去掉圆形光晕，避免与敌方预警圈混淆）
+function lampTicks(ctx, x, y, r, color = ART.amberLight, alpha = 0.62, lw = 1.5) {
+  if (!(r > 0) || !(alpha > 0)) return;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.strokeStyle = color;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = lw;
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + 0.38;
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5);
+    ctx.lineTo(x + Math.cos(a) * r * 1.55, y + Math.sin(a) * r * 1.55);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 export class Ship {
@@ -93,6 +111,14 @@ export class Ship {
     this.hitShake = 0;
     this.hitDir = 0;
     this._lastHp = this.hp;
+  }
+
+  // P20-08：局内五船各自的永久外观分支（蓝图船不再只复用 ram/lantern 画法）
+  _shipKind() {
+    const id = this.shipId || '';
+    if (id === 'ship_icebreaker') return 'icebreaker';
+    if (id === 'ship_fisher') return 'fisher';
+    return this.shipType || 'sail';
   }
 
   // 阶数推进：外观缩放与碰撞半径同步更新；返回是否跨阶（游戏层据此给横幅/震屏）
@@ -324,6 +350,7 @@ export class Ship {
   render(ctx, cam, time = 0, images = null, rig = null) {
     const c = CONFIG.ship;
     const stage = this.stage || 1;
+    const kind = this._shipKind();
     const sscale = this.stageScale || 1;
     const air = this.airLift || 0; // 跳浪腾空高度（影子留在水面）
     let px = this.x - cam.x, py = this.y - cam.y + this.heave;
@@ -378,15 +405,6 @@ export class Ship {
     ctx.beginPath();
     ctx.ellipse(0, 0, hw * 0.95, hl * 0.92, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
-
-    // 船周柔和光晕：低饱和墨海里的焦点，保证玩家船永远是画面最高优先级的可读主体
-    ctx.save();
-    ctx.translate(px, py - air);
-    ctx.rotate(this.angle + Math.PI / 2);
-    if (sscale !== 1) ctx.scale(sscale, sscale);
-    const haloPulse = 0.86 + 0.14 * Math.sin(time * 1.8 + this.x * 0.01);
-    radialGlow(ctx, 0, 0, hl * 1.45, ART.verdigLight, 0.15 * haloPulse);
     ctx.restore();
 
     ctx.save();
@@ -631,7 +649,7 @@ export class Ship {
     // 帆装按阶数长（撞角船不张帆，靠铁甲/撞角认船）：
     // 第 1 阶只有主桅一面小帆（小舢板）→ 第 2 阶加前帆与索具 → 第 3 阶再上船头三角帆与舵。
     // 注意：必须画在船体贴图之上，否则帆被不透明船体盖住（此前就画在下面，导致"看不出进化"）。
-    if (this.shipType !== 'ram') {
+    if (kind !== 'ram') {
     // ── 索具：艏斜桅→前桅→主桅→艉 + 两舷侧支索（让船读起来"有结构"）
     // 桅位：贴图船体的桅杆落点按贴图比例取；矢量船沿用原比例
     const mastForeY = artHullSrc ? -AH * 0.154 : -L * 0.2;
@@ -693,7 +711,7 @@ export class Ship {
 
     // 帆要"读得出进化"：主帆再放大一档（原来 0.66W×0.2L 太小，远看像甲板花纹）
     // 灯船是渔船：帆收一档，把辨识度让给船灯与渔网
-    const sailK = this.shipType === 'lantern' ? 0.76 : 1;
+    const sailK = kind === 'lantern' ? 0.76 : kind === 'fisher' ? 0.72 : kind === 'icebreaker' ? 0.94 : 1;
     const torn = hpK < 0.45 ? Math.min(1, (0.45 - hpK) / 0.45) : 0;
     const foreSailW = (artHullSrc ? W * 0.74 : W * 0.84) * sailK;
     const mainSailW = (artHullSrc ? W * 0.9 : W * 1.0) * sailK;
@@ -793,7 +811,51 @@ export class Ship {
       }
       ctx.restore();
     }
+    // P20-08：接 P20-06 三阶船图 —— 船尾甲板铜印（常态小徽记，抬升局内辨识）
+    const crest = images && images.get(`p20Ship_${kind}_s${stage}`);
+    if (crest) {
+      const cr = Math.max(6.6, hw * 0.40);
+      const cx = 0, cy = hl * 0.60;
+      ctx.save();
+      ctx.globalAlpha *= 0.96;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(6,22,27,0.82)';
+      ctx.fill();
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr - 1, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(crest, cx - cr, cy - cr, cr * 2, cr * 2);
+      ctx.restore();
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = ART.amber;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(cx, cy, cr + 1.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     ctx.restore();
+
+    // P20-08：升阶瞬间在船顶亮出 P20-06 对应阶船图（短暂铭牌，淡出；不参与判定）
+    if (this.stageFlash > 0) {
+      const stamp = images && images.get(`p20Ship_${kind}_s${stage}`);
+      if (stamp) {
+        const a = Math.min(1, this.stageFlash * 1.5);
+        const sz = 92;
+        const sx = px, sy = py - air - 92;
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.fillStyle = 'rgba(6,22,27,0.78)';
+        ctx.beginPath(); ctx.arc(sx, sy, sz * 0.52, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = ART.ink; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = ART.amber; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(sx, sy, sz * 0.52 + 2.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.drawImage(stamp, sx - sz / 2, sy - sz / 2, sz, sz);
+        ctx.restore();
+      }
+    }
   }
 
   // 局内逐阶长出的外挂构件（与船型查看层同源）：第 1 阶只有船体，第 2 阶炮位+撞角，第 3 阶帆索+舵轮+甲板灯
@@ -803,8 +865,9 @@ export class Ship {
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    // 撞角：船首包铁尖刺 + 中线高光（撞角船自带更长的铁角，这里不再叠一根）
-    if (this.shipType !== 'ram') {
+    // 撞角：船首包铁尖刺 + 中线高光（撞角/破冰/渔火各有专用船首，不再叠通用尖刺）
+    const kind = this._shipKind();
+    if (kind !== 'ram' && kind !== 'icebreaker' && kind !== 'fisher') {
     ctx.beginPath();
     ctx.moveTo(0, -hl - 14);
     ctx.lineTo(-hw * 0.3, -hl * 0.9);
@@ -869,7 +932,7 @@ export class Ship {
       // 甲板灯
       const lx = hw * 0.36, ly = hl * 0.3;
       const pulse = 0.72 + 0.28 * Math.sin(time * 3.1);
-      shipHalo(ctx, lx, ly, 11, 11, ART.amber, 0.26 * pulse);
+      lampTicks(ctx, lx, ly, 11, ART.amberLight, 0.50 + 0.25 * pulse);
       ctx.fillStyle = ART.amberLight;
       ctx.beginPath();
       ctx.arc(lx, ly, 2.4, 0, Math.PI * 2);
@@ -920,7 +983,16 @@ export class Ship {
   _drawShipType(ctx, L, W, time) {
     const hl = L / 2, hw = W / 2;
     const stage = this.stage || 1;
-    if (this.shipType === 'ram') {
+    const kind = this._shipKind();
+    if (kind === 'icebreaker') {
+      _drawIcebreakerLook(ctx, hl, hw, stage, time);
+      return;
+    }
+    if (kind === 'fisher') {
+      _drawFisherLook(ctx, hl, hw, stage, time);
+      return;
+    }
+    if (kind === 'ram') {
       ctx.save();
       // 两舷铁甲条：包铁是撞角船的识别符，第 1 阶就有，第 2 阶起加厚
       const plateK = stage >= 2 ? 1 : 0.68;
@@ -1015,7 +1087,7 @@ export class Ship {
         ctx.fill();
       }
       ctx.restore();
-    } else if (this.shipType === 'lantern') {
+    } else if (kind === 'lantern') {
       ctx.save();
       const pulse = 0.78 + 0.22 * Math.sin(time * 3.2);
       // 一盏灯：墨色灯杆 + 柔和琥珀光晕 + 灯罩 + 纸白灯芯
@@ -1032,7 +1104,7 @@ export class Ship {
         ctx.moveTo(x * 0.44, y);
         ctx.quadraticCurveTo(x + 0.6 * k, y - 6 * k, x + 0.6 * k, y - 15 * k);
         ctx.stroke();
-        shipHalo(ctx, x, y - 21 * k, 24 * k, 24 * k, ART.amber, 0.34 * pulse);
+        lampTicks(ctx, x, y - 21 * k, 24 * k, ART.amberLight, 0.42 + 0.24 * pulse, 1.7 * k);
         ctx.fillStyle = ART.amber;
         ctx.beginPath();
         ctx.arc(x, y - 21 * k, 8 * k, 0, Math.PI * 2);
@@ -1121,7 +1193,7 @@ export class Ship {
       ctx.moveTo(mx - 0.5, my);
       ctx.lineTo(mx - 0.5, my - 17);
       ctx.stroke();
-      shipHalo(ctx, mx, my - 19, 8, 8, wa.glow, evo ? 0.34 : 0.18);
+      lampTicks(ctx, mx, my - 19, 8, wa.light, evo ? 0.62 : 0.34, 1.3);
       ctx.fillStyle = evo ? wa.light : wa.main;
       ctx.beginPath();
       ctx.arc(mx, my - 19, 2.2, 0, Math.PI * 2);
@@ -1170,7 +1242,7 @@ export class Ship {
     if (w.beacon > 0) {
       // 船头灯室
       const wa = WEAPON_ART.beacon;
-      shipHalo(ctx, 0, -hl * 0.66, 10, 10, wa.glow, 0.24);
+      lampTicks(ctx, 0, -hl * 0.66, 10, wa.light, 0.45, 1.4);
       ctx.fillStyle = p.beacon && p.beacon.evolved ? wa.light : wa.main;
       ctx.beginPath();
       ctx.arc(0, -hl * 0.66, 2.8, 0, Math.PI * 2);
@@ -1274,7 +1346,7 @@ export class Ship {
       ctx.moveTo(lx, ly - 10);
       ctx.lineTo(lx, ly - 4);
       ctx.stroke();
-      shipHalo(ctx, lx, ly, evo ? 18 : 13, evo ? 18 : 13, evo ? ART.verdig : wa.glow, evo ? 0.34 : 0.26);
+      lampTicks(ctx, lx, ly, evo ? 18 : 13, evo ? ART.verdigLight : wa.light, evo ? 0.62 : 0.48, 1.6);
       ctx.fillStyle = evo ? ART.verdigLight : wa.main;
       ctx.beginPath();
       ctx.arc(lx, ly, 3.4, 0, Math.PI * 2);
@@ -1368,7 +1440,7 @@ export class Ship {
         ink(1.3, wa.light);
       }
       ctx.restore();
-      shipHalo(ctx, mx, topY - 2, 12, 12, wa.glow, 0.34);
+      lampTicks(ctx, mx, topY - 2, 12, wa.light, 0.62, 1.6);
       ring(mx, topY - 2, 4.2, wa.light, 1.6);
     }
 
@@ -1380,7 +1452,7 @@ export class Ship {
       ink(2.6);
       const lx = 0, ly = hl * 0.92;
       ctx.beginPath(); ctx.moveTo(lx, hl * 0.5); ctx.lineTo(lx, ly - 9); ink(1.4);
-      shipHalo(ctx, lx, ly, 20, 20, ART.verdig, 0.32);
+      lampTicks(ctx, lx, ly, 20, ART.verdigLight, 0.58, 1.7);
       ctx.beginPath();
       ctx.moveTo(lx, ly - 10);
       ctx.quadraticCurveTo(lx + 9, ly - 3, lx + 6, ly + 6);
@@ -1443,7 +1515,7 @@ export class Ship {
       ctx.save();
       ctx.translate(0, -hl * 0.80);
       ctx.rotate(t * 0.45);
-      shipHalo(ctx, 0, 0, 14, 14, wa.glow, 0.28);
+      lampTicks(ctx, 0, 0, 14, wa.light, 0.52, 1.5);
       for (let i = 0; i < 3; i++) {
         ctx.beginPath();
         ctx.arc(0, 0, 8.6 - i * 2.4, i * 1.1, i * 1.1 + Math.PI * 1.35);
@@ -1552,7 +1624,7 @@ export class Ship {
       ctx.beginPath(); ctx.moveTo(-hw * 0.76, my); ctx.lineTo(hw * 0.76, my); ink(1.0, col);
       for (const sd of [-1, 1]) {
         const mx = sd * hw * 0.56, mry = hl * 0.98;
-        shipHalo(ctx, mx, mry, 13, 13, col, 0.28);
+        lampTicks(ctx, mx, mry, 13, col, 0.52, 1.5);
         ctx.beginPath(); ctx.arc(mx, mry, 6.2, 0, Math.PI * 2);
         outline(WEAPON_ART.mine.main, 1.8);
         for (let i = 0; i < 8; i++) {
@@ -1594,7 +1666,7 @@ export class Ship {
       outline(ART.paperDim, 1.4);
       for (const sd of [-1, 1]) {
         const lx = sd * hw * 0.22, ly = -hl * 1.44;
-        shipHalo(ctx, lx, ly, 9, 9, wa.glow, 0.36);
+        lampTicks(ctx, lx, ly, 9, wa.light, 0.60, 1.4);
         ring(lx, ly, 4.0, wa.light, 1.6);
       }
       ctx.beginPath();
@@ -1799,6 +1871,17 @@ export class Ship {
     ctx.lineTo(w * 0.7, my + l * 0.9);
     ctx.closePath();
     ctx.fill();
+    // 灯金帆脚箍带 + 木刻斜排线
+    ctx.fillStyle = shipHexA(ART.amber, 0.72);
+    ctx.fillRect(0, my + l * 0.78, w * 0.52, Math.max(1.6, l * 0.055));
+    ctx.strokeStyle = shipHexA(ART.ink, 0.34);
+    ctx.lineWidth = 0.9;
+    for (let i = 1; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(w * 0.06 * i, my + l * 0.82);
+      ctx.lineTo(w * 0.22 + w * 0.06 * i, my + l * 0.42);
+      ctx.stroke();
+    }
     ctx.restore();
     ctx.beginPath();
     ctx.moveTo(0, my);
@@ -1806,7 +1889,7 @@ export class Ship {
     ctx.quadraticCurveTo(w * 0.9, my + l * 0.5 + belly * 0.3, w * 0.86, my + l * 0.3);
     ctx.closePath();
     ctx.strokeStyle = ART.ink;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 2.4;
     ctx.stroke();
     // 桅杆 + 斜杠
     ctx.strokeStyle = ART.ink;
@@ -1869,6 +1952,19 @@ export class Ship {
     ctx.fillRect(-sw, my, sw * 2, sailLen * 0.34 + belly * 0.2);
     ctx.fillStyle = ART.paperDim;
     ctx.fillRect(-sw, my + sailLen * 0.62 + belly * 0.4, sw * 2, sailLen * 0.6 + belly);
+    // 灯金帆脚箍带（P20-06 五船共用识别色）
+    ctx.fillStyle = shipHexA(ART.amber, 0.72);
+    ctx.fillRect(-sw, my + sailLen * 0.80 + belly * 0.3, sw * 2, Math.max(1.8, sailLen * 0.06));
+    // 木刻斜排线（右下暗面）
+    ctx.strokeStyle = shipHexA(ART.ink, 0.34);
+    ctx.lineWidth = 0.9;
+    for (let i = -3; i <= 3; i++) {
+      const x = i * sw * 0.3;
+      ctx.beginPath();
+      ctx.moveTo(x, my + sailLen * 0.86 + belly * 0.45);
+      ctx.lineTo(x + sw * 0.22, my + sailLen * 0.40);
+      ctx.stroke();
+    }
     // 帆布拼缝：墨线
     ctx.strokeStyle = shipHexA(ART.ink, 0.30);
     ctx.lineWidth = 1.1;
@@ -1882,7 +1978,7 @@ export class Ship {
     ctx.restore();
     sailPath();
     ctx.strokeStyle = ART.ink;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 2.4;
     ctx.stroke();
 
     // 战损破口：主帆被撕开一角，透出暗底；破口随血量扩大
@@ -2033,6 +2129,171 @@ export class Ship {
     ctx.bezierCurveTo(-w, -l * 0.1, -w * 0.9, -l * 0.52, 0, -l);
     ctx.closePath();
   }
+}
+
+// P20-08：破冰号 / 渔火号 局内永久外观（对应 P20-06 五船三阶的船首/帆/灯/旗语言）
+function _drawIcebreakerLook(ctx, hl, hw, stage, time) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const k = stage >= 2 ? 1 : 0.72;
+  // 加强梁：第 2 阶起沿船身纵向包两道墨青钢梁 + 铜钉
+  if (stage >= 2) {
+    for (const sx of [-1, 1]) {
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 4.6;
+      ctx.beginPath();
+      ctx.moveTo(sx * hw * 0.66, -hl * 0.58);
+      ctx.lineTo(sx * hw * 0.72, hl * 0.42);
+      ctx.stroke();
+      ctx.strokeStyle = ART.verdig;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(sx * hw * 0.66, -hl * 0.58);
+      ctx.lineTo(sx * hw * 0.72, hl * 0.42);
+      ctx.stroke();
+      ctx.fillStyle = ART.amber;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(sx * hw * 0.68, (-hl * 0.44) + i * hl * 0.34, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  // 船首破冰刃：s1 短楔 / s2 长刃 / s3 双刃 + 侧冰排
+  const blade = stage >= 3 ? hl * 0.62 : stage >= 2 ? hl * 0.48 : hl * 0.26;
+  ctx.beginPath();
+  ctx.moveTo(0, -hl - blade);
+  ctx.lineTo(hw * 0.42, -hl * 0.78);
+  ctx.lineTo(hw * 0.26, -hl * 0.54);
+  ctx.lineTo(-hw * 0.26, -hl * 0.54);
+  ctx.lineTo(-hw * 0.42, -hl * 0.78);
+  ctx.closePath();
+  ctx.fillStyle = ART.ice;
+  ctx.fill();
+  inkStroke(ctx, 2.4, ART.ink);
+  // 冰刃中脊受光 + 铜箍
+  ctx.strokeStyle = ART.paperLight;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(0, -hl - blade + 2);
+  ctx.lineTo(0, -hl * 0.58);
+  ctx.stroke();
+  ctx.strokeStyle = ART.amber;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(-hw * 0.38, -hl * 0.76);
+  ctx.lineTo(hw * 0.38, -hl * 0.76);
+  ctx.stroke();
+  if (stage >= 2) {
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(sx * hw * 0.34, -hl * 0.58);
+      ctx.lineTo(sx * hw * 0.78, -hl * 0.50);
+      ctx.lineTo(sx * hw * 0.58, -hl * 0.38);
+      ctx.closePath();
+      ctx.fillStyle = ART.iceLight;
+      ctx.fill();
+      inkStroke(ctx, 1.6, ART.ink);
+    }
+  }
+  if (stage >= 3) {
+    // 两舷冰排与雪线
+    for (const sx of [-1, 1]) {
+      for (let i = 0; i < 2; i++) {
+        const yy = -hl * 0.18 + i * hl * 0.36;
+        ctx.beginPath();
+        ctx.moveTo(sx * hw * 0.98, yy - 5);
+        ctx.lineTo(sx * hw * 1.22, yy);
+        ctx.lineTo(sx * hw * 0.98, yy + 6);
+        ctx.closePath();
+        ctx.fillStyle = ART.iceLight;
+        ctx.fill();
+        inkStroke(ctx, 1.6, ART.ink);
+      }
+    }
+  }
+  // 桅顶旗：铜青底朱砂尖（破冰号与普通帆船区分）
+  const wave = Math.sin(time * 5) * 1.4;
+  ctx.beginPath();
+  ctx.moveTo(0, -hl * 0.84);
+  ctx.lineTo(hw * 0.54, -hl * 0.78 + wave * 0.4);
+  ctx.lineTo(0, -hl * 0.72);
+  ctx.closePath();
+  ctx.fillStyle = ART.verdigLight;
+  ctx.fill();
+  inkStroke(ctx, 1.3, ART.ink);
+  ctx.restore();
+}
+
+function _drawFisherLook(ctx, hl, hw, stage, time) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const pulse = 0.5 + 0.5 * Math.sin(time * 5.2);
+  // 船尾渔火盆：铜盆 + 朱砂火舌（三阶逐级加高）
+  const fireAt = (x, y, k) => {
+    ctx.fillStyle = ART.ink;
+    ctx.beginPath(); ctx.ellipse(x, y + 2, 8 * k, 4 * k, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ART.wood;
+    ctx.beginPath(); ctx.ellipse(x, y, 7 * k, 3.4 * k, 0, 0, Math.PI * 2); ctx.fill();
+    inkStroke(ctx, 1.4, ART.ink);
+    for (let i = 0; i < 3; i++) {
+      const fl = Math.sin(time * 9 + i * 1.8) * 2.2 * k;
+      ctx.beginPath();
+      ctx.moveTo(x + (i - 1) * 4.2 * k, y - 2 * k);
+      ctx.quadraticCurveTo(x + (i - 1) * 4.8 * k + fl, y - (10 + i * 2) * k, x + (i - 1) * 3.4 * k, y - (18 + i * 3) * k);
+      ctx.quadraticCurveTo(x + (i - 1) * 1.6 * k, y - 8 * k, x + (i - 1) * 1.4 * k, y - 2 * k);
+      ctx.closePath();
+      ctx.fillStyle = i === 1 ? ART.amberLight : (i === 0 ? ART.amber : ART.coral);
+      ctx.fill();
+      inkStroke(ctx, 1.0, ART.ink);
+    }
+    lampTicks(ctx, x, y - 12 * k, 12 * k, ART.amberLight, 0.42 + 0.22 * pulse, 1.3);
+  };
+  // 船尾大渔火（第 1 阶即有）
+  fireAt(hw * 0.5, hl * 0.56, stage >= 3 ? 1.15 : 0.95);
+  // 第 2 阶：两舷渔网架
+  if (stage >= 2) {
+    for (const sx of [-1, 1]) {
+      const x0 = sx * hw * 0.88;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(x0, -hl * 0.28); ctx.lineTo(x0, hl * 0.26); ctx.stroke();
+      ctx.strokeStyle = ART.woodLight;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x0, -hl * 0.28); ctx.lineTo(x0, hl * 0.26); ctx.stroke();
+      // 网面：网格线 + 黄铜浮子
+      ctx.strokeStyle = shipHexA(ART.paper, 0.62);
+      ctx.lineWidth = 1.0;
+      for (let i = 0; i < 3; i++) {
+        const yy = -hl * 0.2 + i * hl * 0.16;
+        ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x0 + sx * hw * 0.34, yy + hl * 0.06); ctx.stroke();
+      }
+      for (let i = 0; i < 2; i++) {
+        const xx = x0 + sx * hw * (0.14 + i * 0.16);
+        ctx.beginPath(); ctx.moveTo(xx, -hl * 0.24); ctx.lineTo(xx, hl * 0.24); ctx.stroke();
+      }
+      ctx.fillStyle = ART.amber;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath(); ctx.arc(x0 + sx * hw * 0.34, -hl * 0.2 + i * hl * 0.16 + hl * 0.06, 1.7, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+  // 第 3 阶：船头渔火盆 + 旗
+  if (stage >= 3) {
+    fireAt(0, -hl * 0.74, 0.8);
+    const wave = Math.sin(time * 5) * 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -hl * 0.86);
+    ctx.lineTo(hw * 0.46, -hl * 0.80 + wave * 0.4);
+    ctx.lineTo(0, -hl * 0.74);
+    ctx.closePath();
+    ctx.fillStyle = ART.coral;
+    ctx.fill();
+    inkStroke(ctx, 1.2, ART.ink);
+  }
+  ctx.restore();
 }
 
 function lerpAngle(a, b, t) {

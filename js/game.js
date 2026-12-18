@@ -59,7 +59,7 @@ import { xpMarker, itemToken, worldTag } from './design/worldkit.js';
 import { drawIcon as drawSvgIcon, hasSvgIcon } from './design/icons.js';
 import { theme } from './theme.js';
 import { hitProfile, feedbackSpec, WEAPON_SRC, FEEDBACK_TIERS } from './feedback.js';
-import { ART, biomeArt, hexA as artHexA, radialGlow, halo as paintHalo, inkStroke } from './artstyle.js';
+import { ART, biomeArt, hexA as artHexA, inkStroke } from './artstyle.js';
 
 // 道具名与配色（§8 四分法：生存/信息/干扰/强化；单人取生存+干扰+强化）
 const ITEM_NAME = {
@@ -1607,7 +1607,7 @@ export class Game {
       this._rumble = deg.camScale > 0
         ? { t: 1.8, max: 1.8, amp: 5 * deg.camScale }
         : null;
-      this.vfx.shock(x, y, 240, '#bfeaff', 0.9);
+      this.vfx.shock(x, y, 240, ART.verdig, 0.9);
     } else if (type === 'village') {
       // 渔村火光：最近的两间渔屋被余波点燃，mapbiome 会继续烧完并留下补给
       const huts = fx.huts || [];
@@ -1620,9 +1620,9 @@ export class Game {
         L.burning = 4.2;
         L.burnMax = 4.2;
         if (st && st.burnFx) st.burnFx.push({ x: L.x, y: L.y, t: 4.2, max: 4.2, phase: Math.random() * Math.PI * 2 });
-        this.vfx.shock(L.x, L.y, 62, '#ff9a5c', 0.6);
+        this.vfx.shock(L.x, L.y, 62, ART.amber, 0.6);
       }
-      this.vfx.shock(x, y, 200, '#ff9a5c', 0.8);
+      this.vfx.shock(x, y, 200, ART.amber, 0.8);
     } else if (type === 'graveyard') {
       // 残骸作响：铁链绷紧、木板松动（低特效减少飞散数量）
       const wrecks = fx.wrecks || [];
@@ -1630,17 +1630,17 @@ export class Game {
       for (const L of wrecks.slice(0, n)) {
         this.vfx.wood(L.x, L.y, Math.random() * Math.PI * 2, 0.8);
       }
-      this.vfx.shock(x, y, 210, '#c8b090', 0.8);
+      this.vfx.shock(x, y, 210, ART.verdig, 0.8);
     } else if (type === 'trench') {
       // 裂谷吸力增强：沟缘同心压力环 + 更重的镜头压迫 + 1.8s 额外吸力
       this._cine.pull = 1.8;
       const T = fx.trench;
-      if (T) this.vfx.shock(T.x, T.y, T.r1 * 0.72, '#8fb8ff', 1.1);
-      this.vfx.shock(x, y, 200, '#8fb8ff', 0.8);
+      if (T) this.vfx.shock(T.x, T.y, T.r1 * 0.72, ART.verdig, 1.1);
+      this.vfx.shock(x, y, 200, ART.verdig, 0.8);
     } else {
       // 珊瑚礁湖：礁柱升起带起一圈浑水与碎屑
       this.vfx.splash(x, y, 1.4);
-      this.vfx.shock(x, y, 220, '#ff9a9a', 0.85);
+      this.vfx.shock(x, y, 220, ART.amber, 0.85);
     }
     e.segment = 'entrance';
     e.blocking = false;
@@ -3730,16 +3730,20 @@ export class Game {
       const x = cx - cam.x, y = cy - cam.y;
       if (x < -120 || x > w + 120 || y < -120 || y > h + 120) continue;
       const pulse = 0.5 + Math.sin(t * 2 + cx * 0.01) * 0.2;
-      ctx.globalAlpha = 0.14 * pulse;
-      ctx.fillStyle = '#ffe9b0';
+      ctx.globalAlpha = 0.55 * pulse;
+      ctx.strokeStyle = ART.amberLight;
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + 0.3;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(a) * 6, y + Math.sin(a) * 6);
+        ctx.lineTo(x + Math.cos(a) * 18, y + Math.sin(a) * 18);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 0.9 * pulse;
+      ctx.fillStyle = ART.paperLight;
       ctx.beginPath();
-      ctx.arc(x, y, 30, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 0.85 * pulse;
-      ctx.fillStyle = '#fff3cf';
-      ctx.beginPath();
-      ctx.arc(x, y, 4, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(x, y - 4); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 4); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
   }
@@ -3804,14 +3808,14 @@ export class Game {
         for (let i = 0; i < 2; i++) {
           const q = (p + i * 0.22) % 1;
           ctx.globalAlpha = (1 - q) * 0.5;
-          ctx.strokeStyle = i ? '#cfe6e2' : '#e8f5f2';
+          ctx.strokeStyle = i ? ART.verdigLight : ART.paper;
           ctx.lineWidth = 2.4 * (1 - q) + 0.7;
           ctx.beginPath();
           ctx.ellipse(x, y, 10 + q * 62, (10 + q * 62) * 0.46, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
         // 翻起的水珠：沿椭圆边缘向上抛
-        ctx.fillStyle = '#e4f3ef';
+        ctx.fillStyle = ART.paper;
         for (let i = 0; i < 8; i++) {
           const a = f.seed + i * 0.785;
           const dr = 12 + p * 40;
@@ -3823,7 +3827,7 @@ export class Game {
           ctx.fill();
         }
         // 上升气泡：从水面里翻出来
-        ctx.strokeStyle = '#d8eeea';
+        ctx.strokeStyle = ART.verdigLight;
         ctx.lineWidth = 1;
         for (let i = 0; i < 4; i++) {
           const q = (p * 1.4 + i * 0.25) % 1;
@@ -3836,12 +3840,12 @@ export class Game {
         // 普通鱼死亡：短促水花 + 几滴溅射，补上"鱼被打没了"的落点
         const rr = 4 + p * 16;
         ctx.globalAlpha = fade * 0.55;
-        ctx.strokeStyle = '#e8fbf5';
+        ctx.strokeStyle = ART.paper;
         ctx.lineWidth = 1.4 * fade + 0.4;
         ctx.beginPath();
         ctx.ellipse(x, y, rr, rr * 0.55, 0, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = '#dff8f0';
+        ctx.fillStyle = ART.verdigLight;
         for (let i = 0; i < 7; i++) {
           const a = f.seed + i * 0.9;
           const dr = 5 + p * 20;
@@ -3854,7 +3858,7 @@ export class Game {
         }
       } else {
         // 击杀：碎屑外翻 + 水珠，不再用金色冲击环
-        ctx.fillStyle = '#8a7a62';
+        ctx.fillStyle = ART.amber;
         for (let i = 0; i < 6; i++) {
           const a = f.seed + i * 1.05 + p * 0.35;
           const rr = 10 + p * (36 + (i % 3) * 8);
@@ -5200,40 +5204,91 @@ export class Game {
       })) continue;
       const x = n.x - cam.x, y = n.y - cam.y;
       if (x < -40 || x > this.viewW + 40 || y < -40 || y > this.viewH + 40) continue;
-      const col = n.kind === 'ghost' ? C.bone : C.brassHi;
+      // P20-08：拾取物统一灯金/骨白，取消圆形光晕；用墨盘 + 菱形刻线 + 实线双弧聚焦
+      const col = ITEM_COLOR[n.kind] || ART.amber;
       const iconId = n.kind === 'light' ? 'lantern' : n.kind;
       const icon = this.images && this.images.get(iconId);
       const bob = Math.sin(t * 2.1 + n.x * 0.012) * 2.4;
+      const pulse = 0.94 + 0.06 * Math.sin(t * 2.6 + n.x * 0.03);
       const sz = n.kind === 'ghost' ? 38 : 34;
+      const cy = y + bob;
       ctx.save();
-      // 纸签方牌：黄铜切角外框 + 纸面 + 四角铜码 + 底部地图签尖角（不再是圆光球）
-      const r = itemToken(ctx, x, y, sz, { color: col, t, bob, phase: n.x * 0.02 });
+      // 水面投影
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = '#03161B';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 14, 15, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // 灯金四芒刻线（替代原来的三层圆形光晕）
+      ctx.globalAlpha = 0.72 * pulse;
+      ctx.strokeStyle = ART.amber;
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + 0.78;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(a) * 16, cy + Math.sin(a) * 16);
+        ctx.lineTo(x + Math.cos(a) * 24, cy + Math.sin(a) * 24);
+        ctx.stroke();
+      }
+      // 墨底盘 + 铜环：把图标从墨海里切出来
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = 'rgba(6,22,27,0.78)';
+      ctx.beginPath();
+      ctx.arc(x, cy, sz * 0.64, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      ctx.strokeStyle = ART.amber;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(x, cy, sz * 0.64 + 2.6, 0, Math.PI * 2);
+      ctx.stroke();
       if (icon) {
         ctx.globalAlpha = 0.98;
-        ctx.drawImage(icon, r.x, r.y, r.w, r.h);
+        ctx.drawImage(icon, x - sz / 2, cy - sz / 2, sz, sz);
       } else {
         ctx.globalAlpha = 0.95;
-        ctx.fillStyle = C.paperInk;
+        ctx.fillStyle = col;
         ctx.beginPath();
-        ctx.moveTo(x, y + bob - r.h * 0.34);
-        ctx.lineTo(x + r.w * 0.34, y + bob);
-        ctx.lineTo(x, y + bob + r.h * 0.34);
-        ctx.lineTo(x - r.w * 0.34, y + bob);
+        ctx.moveTo(x, cy - 8); ctx.lineTo(x + 8, cy); ctx.lineTo(x, cy + 8); ctx.lineTo(x - 8, cy);
         ctx.closePath();
         ctx.fill();
+        inkStroke(ctx, 1.6, ART.ink);
       }
-      // 靠近时出纸签名：先知道是什么再决定绕不绕路
+      // 实线双弧（无虚线）：远看也知道是"可拾取"，与敌方虚线+斜纹危险区分区
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = ART.paperLight;
+      ctx.lineWidth = 1.8;
+      const rot = t * 1.15 + n.x * 0.02;
+      for (let i = 0; i < 2; i++) {
+        const a0 = rot + i * Math.PI;
+        ctx.beginPath();
+        ctx.arc(x, cy, 22, a0, a0 + 1.05);
+        ctx.stroke();
+      }
+      // 靠近时标出道具名
       let near = Infinity;
       for (const p of this.players) {
         if (p.wreck) continue;
         near = Math.min(near, Math.hypot(p.ship.x - n.x, p.ship.y - n.y));
       }
-      if (near < 170) {
-        const a = Math.min(1, (170 - near) / 70);
+      if (near < 210) {
+        const a = Math.min(1, (210 - near) / 80);
         ctx.globalAlpha = a;
-        worldTag(ctx, x, y + bob - sz * 0.82, ITEM_NAME[n.kind] || '', {
-          size: 10, accent: col, maxW: 130, viewW: this.viewW,
-        });
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const label = ITEM_NAME[n.kind] || '';
+        const tw = Math.ceil(ctx.measureText(label).width) + 12;
+        const ly = cy - 31;
+        ctx.fillStyle = 'rgba(6,22,27,0.86)';
+        ctx.fillRect(x - tw / 2, ly - 7, tw, 14);
+        ctx.strokeStyle = ART.amber;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x - tw / 2 + 0.5, ly - 6.5, tw - 1, 13);
+        ctx.fillStyle = ART.paperLight;
+        ctx.fillText(label, x, ly);
       }
       ctx.restore();
     }
@@ -5250,11 +5305,14 @@ export class Game {
       if (x < -60 || x > this.viewW + 60 || y < -60 || y > this.viewH + 60) continue;
       const k = (t * 0.75 + (n.x + n.y) * 0.001) % 1;
       ctx.save();
-      ctx.globalAlpha = (1 - k) * 0.5;
-      ctx.strokeStyle = '#ffe08a';
-      ctx.lineWidth = 1.5;
+      // 灯金菱形脉冲（不用圆环，避免与预警圈混淆）
+      const r = 14 + k * 34;
+      ctx.globalAlpha = (1 - k) * 0.62;
+      ctx.strokeStyle = ART.amber;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(x, y, 16 + k * 44, 0, Math.PI * 2);
+      ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y);
+      ctx.closePath();
       ctx.stroke();
       ctx.restore();
     }
@@ -5701,29 +5759,51 @@ export class Game {
       const x = o.x - cam.x, y = o.y - cam.y;
       if (x < -30 || x > this.viewW + 30 || y < -30 || y > this.viewH + 30) continue;
       const fade = o.t < 3 ? 0.35 + 0.65 * Math.abs(Math.sin(o.t * 9)) : 1;
-      const pulse = 1 + Math.sin(o.phase) * 0.12;
+      const spr = 1 + Math.sin(o.phase) * 0.12;
       const big = Math.min(1.7, 1 + (o.value - 1) * 0.12);
       const gold = o.value > 1;
       ctx.save();
-      // 磁吸拖尾：两颗渐隐小菱形（不再是圆形光点）
+      // 磁吸拖尾：菱形晶片而非圆光点
       if (o.pull && o.px !== undefined) {
         const dx = o.px - o.x, dy = o.py - o.y;
         const len = Math.hypot(dx, dy);
         if (len > 1.5) {
           for (let k = 1; k <= 2; k++) {
             const px = x + dx * (k / 2.4), py = y + dy * (k / 2.4);
-            ctx.globalAlpha = (0.34 * fade) / k;
-            ctx.fillStyle = gold ? C.brassHi : C.waveHi;
-            const rr = (3.4 / k) * big;
+            const rr = (3.0 / k) * big;
+            ctx.globalAlpha = (0.32 * fade) / k;
+            ctx.fillStyle = gold ? ART.amberLight : ART.verdigLight;
             ctx.beginPath();
-            ctx.moveTo(px, py - rr); ctx.lineTo(px + rr, py); ctx.lineTo(px, py + rr); ctx.lineTo(px - rr, py);
-            ctx.closePath();
-            ctx.fill();
+            ctx.moveTo(px, py - rr); ctx.lineTo(px + rr * 0.8, py); ctx.lineTo(px, py + rr); ctx.lineTo(px - rr * 0.8, py);
+            ctx.closePath(); ctx.fill();
           }
           ctx.globalAlpha = 1;
         }
       }
-      xpMarker(ctx, x, y, 8.8 * big, { gold, fade, pulse });
+      // 菱形晶体：墨线勾边 + 潮青/灯金平涂（不画圆形光晕）
+      const r = 5.4 * spr * big;
+      ctx.globalAlpha = 0.95 * fade;
+      ctx.beginPath();
+      ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.82, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.82, y);
+      ctx.closePath();
+      ctx.fillStyle = gold ? ART.amber : ART.verdigLight;
+      ctx.fill();
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      // 左上受光小菱面 + 中心刻线
+      ctx.globalAlpha = 0.9 * fade;
+      ctx.fillStyle = gold ? ART.paperLight : ART.paper;
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.1, y - r * 0.7); ctx.lineTo(x + r * 0.28, y - r * 0.06);
+      ctx.lineTo(x - r * 0.06, y + r * 0.06); ctx.lineTo(x - r * 0.42, y - r * 0.3);
+      ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 0.55 * fade;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y - r * 0.55); ctx.lineTo(x, y + r * 0.55);
+      ctx.stroke();
       ctx.restore();
     }
   }
@@ -7573,6 +7653,7 @@ export class Game {
     // ①.4 逐图水体结构：环礁浅水/冰板/渔村暖水/墓场浑水/裂谷吸力纹
     // 画在通用水面之上、实体之下；每张图的水面"结构"不同，不只是换色
     renderBiomeWater(ctx, cam, this.mapGen.map, this._biome, this.sea.time, this.renderTier);
+    this._renderMapSeal(ctx, cam);
     this._renderInkWaves(ctx, cam);
 
     // ①.5 雾墙边界（§6.3）：边缘浓雾 + 四角灯塔微光，进雾前先看见"危险"
@@ -7610,7 +7691,7 @@ export class Game {
     this._renderRocks(ctx, cam);
     this._renderLandmarks(ctx, cam, 'over');
     // BOSS 主体压在地标之上（仍在鱼群/弹道/船体之下），避免被渔屋/浮标遮住剪影
-    if (this.boss) this.boss.renderUnder(ctx, cam, this.sea);
+    if (this.boss) this.boss.renderUnder(ctx, cam, this.sea, this.images);
     // 专属事件交互圈压在地貌之上，避免被珊瑚/浮冰/残骸盖住
     if (this.runEvents && this.runEvents.renderOver) this.runEvents.renderOver(ctx, cam, this.sea.time);
     if (this.contractBoard && this.contractBoard.render) this.contractBoard.render(ctx, cam, this.sea.time);
@@ -7627,7 +7708,7 @@ export class Game {
         ctx.translate(px, py);
         ctx.rotate(a);
         ctx.globalAlpha = k * 1.25;
-        ctx.fillStyle = '#e6f6f7';
+        ctx.fillStyle = ART.paper;
         ctx.beginPath();
         ctx.ellipse(0, 0, p.r * 1.8, p.r * 0.62, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -7639,13 +7720,13 @@ export class Game {
       } else {
         ctx.save();
         ctx.globalAlpha = k * 0.38;
-        ctx.strokeStyle = '#cfe8ec';
+        ctx.strokeStyle = ART.verdigLight;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.ellipse(px, py, p.r * 1.25, p.r * 0.78, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.globalAlpha = k * 0.16;
-        ctx.fillStyle = '#e8f7f7';
+        ctx.fillStyle = ART.paper;
         ctx.beginPath();
         ctx.ellipse(px, py, p.r * 1.25, p.r * 0.78, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -8066,39 +8147,41 @@ export class Game {
     }
   }
 
-  // 拾取反馈：菱形扩散 + 5 枚菱形火花（与拾取物星/方牌同族，不用圆形光斑）
+  // 拾取反馈（P20-08）：灯金菱形扩散 + 短刻线火花，不再画圆形扩散环/发光
   _renderPickupFx(ctx, cam) {
     for (const f of this._pickupFx) {
       const k = 1 - Math.max(0, f.t) / f.max; // 0→1
       const x = f.x - cam.x, y = f.y - cam.y;
       const ghost = f.kind === 'ghost';
-      const col = ghost ? C.bone : C.brassHi;
+      const col = ghost ? ART.paperLight : ART.amber;
+      const r = 12 + k * 34;
       ctx.save();
-      ctx.strokeStyle = col;
-      ctx.globalAlpha = (1 - k) * 0.95;
-      ctx.lineWidth = 2.6;
-      const rr = 10 + k * 30;
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 4.6;
       ctx.beginPath();
-      ctx.moveTo(x, y - rr); ctx.lineTo(x + rr, y); ctx.lineTo(x, y + rr); ctx.lineTo(x - rr, y);
+      ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y);
       ctx.closePath();
       ctx.stroke();
-      ctx.fillStyle = col;
-      for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2 + 0.4;
-        const d = 8 + k * 28;
-        const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * 0.8;
-        const s = 1.6 * (1 - k) + 0.8;
-        ctx.globalAlpha = (1 - k) * 0.9;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      // 8 向短刻线（无圆点）
+      ctx.strokeStyle = ART.paperLight;
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.4;
+        const r0 = 10 + k * 22, r1 = r0 + 7 * (1 - k * 0.5);
         ctx.beginPath();
-        ctx.moveTo(px, py - s); ctx.lineTo(px + s, py); ctx.lineTo(px, py + s); ctx.lineTo(px - s, py);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0 * 0.82);
+        ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1 * 0.82);
+        ctx.stroke();
       }
       ctx.restore();
     }
   }
 
-  // 拾取图标飞向槽位：纸签方牌沿贝塞尔弧线飞入，落位点亮槽位（不再用圆形光晕）
+  // 拾取图标飞向槽位：屏幕空间二次贝塞尔弧线，落位时点亮槽位（灯金墨线，无圆形发光）
   _renderPickupFly(ctx, sw, sa) {
     if (!this._pickupFly.length) return;
     const slots = this.itemSlots(sw);
@@ -8110,12 +8193,10 @@ export class Game {
       const ey = slot.detail ? slot.y + (slot.h > 32 ? 15 : 13) : slot.y + slot.h / 2;
       const k = Math.min(1, f.t / f.dur);
       const ease = 1 - Math.pow(1 - k, 2);
-      // 弧线控制点：中点沿法线向上拱起，避免直线飞行
       const mx = (sx + ex) / 2, my = (sy + ey) / 2;
       let nx = -(ey - sy), ny = ex - sx;
       const len = Math.hypot(nx, ny) || 1;
-      nx /= len;
-      ny /= len;
+      nx /= len; ny /= len;
       if (ny > 0) { nx = -nx; ny = -ny; }
       const cx = mx + nx * 60, cy = my + ny * 60;
       const bez = (u) => {
@@ -8128,46 +8209,55 @@ export class Game {
       const img = this.images && this.images.get
         ? this.images.get(f.kind === 'light' ? 'lantern' : f.kind)
         : null;
-      const sz = 30 * (1 - ease * 0.42);
-      // 拖尾：三枚渐隐菱形，读得出运动方向
+      const sc = 36 * (1 - ease * 0.5);
+      // 拖尾：短菱形刻度，不用发光团
       for (let j = 3; j >= 1; j--) {
         const u = Math.max(0, ease - j * 0.1);
         const [tx, ty] = bez(u);
-        const ts = (5 - j) * (1 - j / 4.5);
-        ctx.globalAlpha = 0.32 * (1 - j / 4) * (1 - ease * 0.5);
-        ctx.fillStyle = C.brassHi;
+        ctx.globalAlpha = 0.34 * (1 - j / 4);
+        ctx.fillStyle = ART.amberLight;
+        const rr = sc * 0.16;
         ctx.beginPath();
-        ctx.moveTo(tx, ty - ts); ctx.lineTo(tx + ts, ty); ctx.lineTo(tx, ty + ts); ctx.lineTo(tx - ts, ty);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(tx, ty - rr); ctx.lineTo(tx + rr, ty); ctx.lineTo(tx, ty + rr); ctx.lineTo(tx - rr, ty);
+        ctx.closePath(); ctx.fill();
+        if (img) {
+          ctx.globalAlpha *= 0.7;
+          ctx.drawImage(img, tx - sc * 0.35, ty - sc * 0.35, sc * 0.7, sc * 0.7);
+        }
       }
       const [x, y] = bez(ease);
       ctx.globalAlpha = 1;
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(Math.sin(k * Math.PI) * 0.14);
-      const rect = itemToken(ctx, 0, 0, sz, { color: C.brassHi, t: k * 1.6 });
-      if (img) ctx.drawImage(img, rect.x, rect.y, rect.w, rect.h);
+      ctx.rotate(Math.sin(k * Math.PI) * 0.24);
+      // 墨底菱形托 + 灯金描边：暗海/低画质下轮廓也清楚
+      const rad = sc * 0.62;
+      ctx.fillStyle = 'rgba(6,22,27,0.86)';
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -rad); ctx.lineTo(rad, 0); ctx.lineTo(0, rad); ctx.lineTo(-rad, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = ART.amber;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      if (img) ctx.drawImage(img, -sc / 2, -sc / 2, sc, sc);
       else {
-        ctx.fillStyle = C.paperInk;
+        ctx.fillStyle = ITEM_COLOR[f.kind] || ART.amber;
         ctx.beginPath();
-        ctx.moveTo(0, -rect.h * 0.34); ctx.lineTo(rect.w * 0.34, 0);
-        ctx.lineTo(0, rect.h * 0.34); ctx.lineTo(-rect.w * 0.34, 0);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(0, -sc / 2); ctx.lineTo(sc / 2, 0); ctx.lineTo(0, sc / 2); ctx.lineTo(-sc / 2, 0);
+        ctx.closePath(); ctx.fill();
+        inkStroke(ctx, 1.6, ART.ink);
       }
       ctx.restore();
-      // 接近槽位：菱形收束（非圆光点）
       if (k > 0.8) {
-        const q = (k - 0.8) / 0.2;
-        const rr = 5 + q * 16;
-        ctx.globalAlpha = (1 - q) * 0.6;
-        ctx.strokeStyle = C.brassHi;
-        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = ((k - 0.8) / 0.2) * 0.6;
+        ctx.strokeStyle = ART.amberLight;
+        ctx.lineWidth = 2;
+        const rr = 8 + (k - 0.8) * 30;
         ctx.beginPath();
         ctx.moveTo(ex, ey - rr); ctx.lineTo(ex + rr, ey); ctx.lineTo(ex, ey + rr); ctx.lineTo(ex - rr, ey);
-        ctx.closePath();
-        ctx.stroke();
+        ctx.closePath(); ctx.stroke();
       }
     }
     ctx.globalAlpha = 1;
@@ -8375,35 +8465,49 @@ export class Game {
 
     ctx.save();
 
-    // 高危圈底光：开箱后更暖更亮
-    const g = ctx.createRadialGradient(px, py, 0, px, py, chest.r * 2.2);
-    g.addColorStop(0, `rgba(255,200,90,${(0.12 + ease * 0.14) * pulse})`);
-    g.addColorStop(0.55, `rgba(255,180,70,${0.05 * pulse})`);
-    g.addColorStop(1, 'rgba(255,200,90,0)');
-    ctx.fillStyle = g;
+    // P20-08：宝箱区用灯金四芒刻线 + 菱形框定（去圆形底光，不与敌方预警圈混淆）
+    ctx.save();
+    ctx.globalAlpha = (0.55 + 0.25 * ease) * pulse + 0.2;
+    ctx.strokeStyle = ART.amber;
+    ctx.lineWidth = 2.0;
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4;
+      ctx.beginPath();
+      ctx.moveTo(px + Math.cos(a) * (chest.r * 0.92 + ease * 6), py + Math.sin(a) * (chest.r * 0.72 + ease * 4));
+      ctx.lineTo(px + Math.cos(a) * (chest.r * 1.30 + ease * 10), py + Math.sin(a) * (chest.r * 1.02 + ease * 8));
+      ctx.stroke();
+    }
+    ctx.globalAlpha *= 0.6;
+    const dR = chest.r * 1.02;
     ctx.beginPath();
-    ctx.arc(px, py, chest.r * 2.2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(px, py - dR * 0.78); ctx.lineTo(px + dR, py); ctx.lineTo(px, py + dR * 0.78); ctx.lineTo(px - dR, py);
+    ctx.closePath(); ctx.stroke();
+    ctx.restore();
 
-    // 开箱扩散金环：给"开了"一个明确的节奏点
+    // 开箱扩散：墨线 + 灯金菱形（非圆环）
     if (c.fired && c.t < 1.2) {
       const q = c.t / 1.2;
-      ctx.globalAlpha = (1 - q) * 0.5;
-      ctx.strokeStyle = '#ffdf9a';
-      ctx.lineWidth = 2.5 * (1 - q) + 0.5;
+      const rr = 26 + q * 92;
+      ctx.save();
+      ctx.globalAlpha = (1 - q) * 0.7;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 4.2;
       ctx.beginPath();
-      ctx.arc(px, py, 26 + q * 110, 0, Math.PI * 2);
+      ctx.moveTo(px, py - rr * 0.72); ctx.lineTo(px + rr, py); ctx.lineTo(px, py + rr * 0.72); ctx.lineTo(px - rr, py);
+      ctx.closePath(); ctx.stroke();
+      ctx.strokeStyle = ART.amberLight;
+      ctx.lineWidth = 2.0;
       ctx.stroke();
-      ctx.globalAlpha = 1;
+      ctx.restore();
     }
 
     // 光柱与放射光：掀盖后出现，数秒后收回成余晖
     if (ease > 0.02) {
       const fade = c.t > 2.2 ? Math.max(0.18, 1 - (c.t - 2.2) / 2.4) : 1;
       const beam = ctx.createLinearGradient(0, py - 150, 0, py + 4);
-      beam.addColorStop(0, 'rgba(255,215,130,0)');
-      beam.addColorStop(0.55, `rgba(255,206,116,${0.2 * ease * fade})`);
-      beam.addColorStop(1, `rgba(255,232,170,${0.36 * ease * fade})`);
+      beam.addColorStop(0, 'rgba(240,230,210,0)');
+      beam.addColorStop(0.55, `rgba(217,164,65,${0.2 * ease * fade})`);
+      beam.addColorStop(1, `rgba(240,230,210,${0.36 * ease * fade})`);
       ctx.fillStyle = beam;
       ctx.beginPath();
       ctx.moveTo(px - 8, py - 4);
@@ -8413,7 +8517,7 @@ export class Game {
       ctx.closePath();
       ctx.fill();
       ctx.globalAlpha = 0.1 * ease * fade;
-      ctx.strokeStyle = '#ffe6ac';
+      ctx.strokeStyle = ART.amberLight;
       ctx.lineWidth = 1;
       for (let i = 0; i < 7; i++) {
         const a = -Math.PI / 2 + (i - 3) * 0.26 + Math.sin(t * 0.5 + i) * 0.02;
@@ -8439,7 +8543,7 @@ export class Game {
         const sx2 = px + Math.sin(i * 2.1 + c.t * 0.8) * (10 + ph * 26);
         const sy2 = py - 4 - ph * 82;
         ctx.globalAlpha = (1 - ph) * (c.t > 2.4 ? 0.25 : 0.8);
-        ctx.fillStyle = i % 3 ? '#ffe6a0' : '#bff4ff';
+        ctx.fillStyle = i % 3 ? ART.amberLight : ART.paperLight;
         ctx.beginPath();
         ctx.arc(sx2, sy2, 1 + (i % 3) * 0.7, 0, Math.PI * 2);
         ctx.fill();
@@ -8463,8 +8567,8 @@ export class Game {
       ctx.closePath();
       ctx.fill();
       const ig = ctx.createLinearGradient(0, -6, 0, 3);
-      ig.addColorStop(0, `rgba(255,214,130,${0.25 * ease})`);
-      ig.addColorStop(1, `rgba(255,196,90,${0.75 * ease})`);
+      ig.addColorStop(0, `rgba(217,164,65,${0.25 * ease})`);
+      ig.addColorStop(1, `rgba(240,200,120,${0.75 * ease})`);
       ctx.fillStyle = ig;
       ctx.beginPath();
       ctx.moveTo(-14, -5);
@@ -8474,7 +8578,7 @@ export class Game {
       ctx.closePath();
       ctx.fill();
       ctx.globalAlpha = 0.85 * ease;
-      ctx.fillStyle = '#ffd77a';
+      ctx.fillStyle = ART.amberLight;
       for (let i = 0; i < 5; i++) {
         ctx.beginPath();
         ctx.arc(-8 + i * 4, 0.5 + (i % 2) * 1.2, 1.7, 0, Math.PI * 2);
@@ -8798,6 +8902,24 @@ export class Game {
 
   // 深渊裂谷：只有漩涡图有 map.trench，其它图直接跳过
   // P18-E2：绘本浪纹——世界锚定的粗墨浪脊 + 纸色受光弧，把海面从"泥水渐变"拉回成画出来的海
+  // P20-08：P20-06 海图徽章作为海床铜印（低透明度、压在实体与预警之下，只做海域身份）
+  _renderMapSeal(ctx, cam) {
+    const m = this.mapGen && this.mapGen.map;
+    if (!m) return;
+    const style = m.styleId || 'lagoon';
+    const img = this.images && this.images.get(`p20Map_${style}`);
+    if (!img) return;
+    const x = m.center.x - cam.x, y = m.center.y - cam.y;
+    const size = Math.min(400, Math.max(240, (m.midR || 520) * 0.72));
+    if (x < -size || x > cam.viewW + size || y < -size || y > cam.viewH + size) return;
+    const low = this.renderTier === 'low' || this._fxReduced();
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = low ? 0.045 : 0.075;
+    ctx.drawImage(img, -size / 2, -size / 2, size, size);
+    ctx.restore();
+  }
+
   _renderInkWaves(ctx, cam) {
     const m = this.mapGen && this.mapGen.map;
     if (!m) return;
@@ -8967,8 +9089,13 @@ export class Game {
       ctx.rotate((L.a || 0) + Math.sin(t * 0.6 + ph) * 0.012);
       const len = 140 * s;
       const wid = len * (tex.width / tex.height);
-      // 柔和冷边：让暗色残骸从墓场墨水里浮出来
-      paintHalo(ctx, 0, 0, wid * 0.85, len * 0.58, ART.verdigLight, 0.10);
+      // 轮廓墨边（不画圆形光晕）：让暗色残骸从墓场墨水里浮出来
+      ctx.save();
+      ctx.globalAlpha *= 0.55;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = Math.max(2, 3.2 * s);
+      ctx.strokeRect(-wid * 0.46, -len * 0.47, wid * 0.92, len * 0.94);
+      ctx.restore();
       ctx.drawImage(tex, -wid / 2, -len / 2, wid, len);
       // 水线泡沫：沿船帮两段极淡的弧
       const foamA = 0.16 + Math.max(0, this.sea.heightAt(L.x, L.y, t)) * 0.22;
@@ -9364,12 +9491,17 @@ export class Game {
     ctx.lineTo(3.6, -14.6);
     ctx.stroke();
     const pulse = 0.55 + 0.45 * Math.sin(t * 2.4 + ph);
-    // 光晕
-    ctx.globalAlpha = 0.12 + 0.1 * pulse;
-    ctx.fillStyle = '#ffe6a8';
-    ctx.beginPath();
-    ctx.arc(0, -14.6, 15, 0, Math.PI * 2);
-    ctx.fill();
+    // 灯芯四芒刻线（去圆形光晕）
+    ctx.globalAlpha = 0.55 + 0.35 * pulse;
+    ctx.strokeStyle = ART.amberLight;
+    ctx.lineWidth = 1.3;
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + 0.35;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 3.4, -14.6 + Math.sin(a) * 3.4);
+      ctx.lineTo(Math.cos(a) * (8 + 2.4 * pulse), -14.6 + Math.sin(a) * (8 + 2.4 * pulse));
+      ctx.stroke();
+    }
     // 灯芯
     ctx.globalAlpha = 1;
     ctx.fillStyle = `rgba(255,232,168,${(0.55 + 0.45 * pulse).toFixed(3)})`;
@@ -9393,8 +9525,7 @@ export class Game {
     const ph = L.phase || 0;
     ctx.save();
     ctx.translate(x, y);
-    // 柔和暖晕：只在冷底上垫一小团温度，不抢轮廓
-    paintHalo(ctx, 0, -12 * s, 40 * s, 34 * s, ART.coralLight, 0.16);
+    // P20-08：珊瑚不画圆形光晕，用墨线/受光边立起来
     // 基岩：暗墨绿 + 墨线
     ctx.fillStyle = ART.slate;
     ctx.beginPath();
@@ -9539,15 +9670,17 @@ export class Game {
     ctx.beginPath();
     ctx.ellipse(0, -20 * s, 4.4 * s, 2 * s, 0, 0, Math.PI * 2);
     ctx.fill();
-    // 泉口暖光晕：黑烟柱顶部有一点热源
-    const halo = ctx.createRadialGradient(0, -22 * s, 1, 0, -22 * s, 22 * s);
-    halo.addColorStop(0, `rgba(210,104,74,${(0.16 + 0.08 * Math.sin(t * 2.6 + ph)).toFixed(3)})`);
-    halo.addColorStop(1, 'rgba(210,104,74,0)');
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(0, -22 * s, 22 * s, 0, Math.PI * 2);
-    ctx.fill();
+    // 泉口热源：灯金四芒短刻线（不用圆形光晕）
+    ctx.globalAlpha = 0.55 + 0.25 * Math.sin(t * 2.6 + ph);
+    ctx.strokeStyle = ART.amberLight;
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + 0.4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 6 * s, -22 * s + Math.sin(a) * 6 * s);
+      ctx.lineTo(Math.cos(a) * (12 + 3 * Math.sin(t * 2 + i)) * s, -22 * s + Math.sin(a) * (12 + 3 * Math.sin(t * 2 + i)) * s);
+      ctx.stroke();
+    }
     // 烟柱：多股上升的黑烟，越上头越散
     for (let i = 0; i < 6; i++) {
       const k = (t * 0.2 + i * 0.17 + ph) % 1;
@@ -9666,15 +9799,18 @@ export class Game {
       }
       ctx.globalAlpha = 1;
       ctx.drawImage(tex, -w / 2, top, w, h);
-      // 灯芯呼吸：叠在贴图灯室上
+      // 灯芯呼吸：灯金四芒刻线（不用圆形光晕）
       const pulse = 0.6 + 0.4 * Math.sin(t * 3 + (L.phase || 0));
-      const g = ctx.createRadialGradient(0, ly, 1, 0, ly, 14 * s);
-      g.addColorStop(0, `rgba(255,232,168,${(0.34 * pulse).toFixed(3)})`);
-      g.addColorStop(1, 'rgba(255,220,140,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, ly, 14 * s, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.globalAlpha = 0.55 + 0.3 * pulse;
+      ctx.strokeStyle = ART.amberLight;
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + 0.3;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 4 * s, ly + Math.sin(a) * 4 * s);
+        ctx.lineTo(Math.cos(a) * (10 + 4 * pulse) * s, ly + Math.sin(a) * (10 + 4 * pulse) * s);
+        ctx.stroke();
+      }
       ctx.restore();
       return;
     }
@@ -9743,11 +9879,16 @@ export class Game {
     ctx.beginPath();
     ctx.arc(0, -H * 0.83, 4 * s, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = 0.22 * pulse;
-    ctx.fillStyle = '#ffe9b0';
-    ctx.beginPath();
-    ctx.arc(0, -H * 0.83, 17 * s, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.globalAlpha = 0.55 + 0.3 * pulse;
+    ctx.strokeStyle = ART.amberLight;
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + 0.3;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 4 * s, -H * 0.83 + Math.sin(a) * 4 * s);
+      ctx.lineTo(Math.cos(a) * (10 + 4 * pulse) * s, -H * 0.83 + Math.sin(a) * (10 + 4 * pulse) * s);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
