@@ -7,6 +7,9 @@ import { WEAPON_DESC, WEAPON_COST, MAP_ORDER, MAPS } from './codexdata.js';
 import { theme } from './theme.js';
 import { readStored } from './storage.js';
 import { mulberry32, hashSeed } from './rng.js';
+import { COLOR as C, alpha as tokAlpha, FONT, TYPE } from './design/tokens.js';
+import { PrimaryButton, SecondaryButton } from './design/components.js';
+import { CardFrame } from './design/card.js';
 
 const STORE_KEY = 'nuchaogufan_contracts_v1';
 const STORE_VERSION = 1;
@@ -677,17 +680,17 @@ export class Contracts {
     };
   }
 
-  // ── 绘制：契约卡（沿用现有主题面板/按钮色，不动任何既有 UI 布局） ──
+  // ── 绘制：契约卡复用 P20-04 统一卡框（纸面 + 稀有度边饰 + 图标/名称/规则/进化提示/页脚）──
   _layoutCard() {
     const g = this.game;
     const w = g.viewW || 960;
     const h = g.viewH || 540;
-    const cw = Math.min(560, Math.max(280, w - (w < 480 ? 24 : 40)));
-    const ch = Math.min(h - 32, 372);
+    const cw = Math.min(600, Math.max(288, w - (w < 480 ? 24 : 48)));
+    const ch = Math.min(h - 28, 404);
     const cx = Math.round((w - cw) / 2);
-    const cy = Math.round(Math.max(16, (h - ch) / 2 - 4));
-    const pad = w < 480 ? 18 : 22;
-    const btnH = 42;
+    const cy = Math.round(Math.max(16, (h - ch) / 2));
+    const pad = w < 480 ? 16 : 22;
+    const btnH = 44;
     const btnY = cy + ch - btnH - pad;
     const gap = 12;
     const bw = Math.max(104, (cw - pad * 2 - gap) / 2);
@@ -697,95 +700,76 @@ export class Contracts {
     return this.offerLayout;
   }
 
+  _offerView(o, secLeft) {
+    const def = o.def;
+    const e = def.effect || {};
+    const pct = (v) => `${Math.round(Math.abs(v) * 100)}%`;
+    let cost = '';
+    let benefit = '';
+    if (o.id === 'heavyTide') {
+      cost = `刷新+${pct((e.spawn || 1.28) - 1)} 伤害+${pct((e.dmg || 1.12) - 1)}`;
+      benefit = `遗物+${pct((e.relicMul || 1.35) - 1)}`;
+    } else if (o.id === 'calmSea') {
+      cost = `武器停火 敌群-${pct(1 - (e.spawn || 0.65))}`;
+      benefit = `每${e.interval || CALM_INTERVAL}秒+${e.relicStep || CALM_RELIC_STEP}遗物`;
+    } else {
+      cost = `船体-${pct(SAC_HULL_CUT)} 失1补给`;
+      benefit = '舷炮立刻进化';
+    }
+    return {
+      id: o.id,
+      kind: 'contract',
+      rarity: o.id === 'sacrifice' ? 'legendary' : (o.id === 'heavyTide' ? 'epic' : 'rare'),
+      name: def.name,
+      rule: def.rule,
+      evo: `不选自动拒绝 · 剩 ${secLeft} 秒`,
+      evoTone: secLeft <= 2 ? 'ready' : '',
+      icon: `contract_${o.id}`,
+      monogram: Array.from(String(def.name || '契'))[0],
+      footer: `代价 ${cost} ｜ 收益 ${benefit}`,
+      p18New: false,
+    };
+  }
+
   renderOffer(ctx) {
     const o = this.activeOffer;
     if (!o) return;
     const g = this.game;
-    const T = theme();
     const l = this._layoutCard();
-    const def = o.def;
     const w = g.viewW || 960, h = g.viewH || 540;
-    ctx.save();
-    // 模态压暗：与升级三选一/结算同系深色遮罩
-    ctx.fillStyle = T.scrim || 'rgba(3,9,9,0.90)';
-    ctx.fillRect(0, 0, w, h);
-    // 卡片
-    rrect(ctx, l.x, l.y, l.w, l.h, 12);
-    ctx.fillStyle = T.panel || 'rgba(8,20,18,0.97)';
-    ctx.fill();
-    ctx.strokeStyle = def.color || T.accent || '#6faf98';
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    // 内框线
-    ctx.strokeStyle = T.line || 'rgba(150,180,168,0.32)';
-    ctx.lineWidth = 1;
-    rrect(ctx, l.x + 8, l.y + 8, l.w - 16, l.h - 16, 8);
-    ctx.stroke();
-
-    const left = l.x + l.pad;
-    const maxW = l.w - l.pad * 2;
-    let y = l.y + 36;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = T.accent || '#6faf98';
-    ctx.font = `bold 11px ${T.font || 'sans-serif'}`;
-    ctx.fillText(`潮 汐 契 约 · ${def.tag || ''}`, left, y);
-    y += 28;
-    ctx.fillStyle = T.ink || '#d6e2dc';
-    ctx.font = `bold ${l.w < 360 ? 20 : 24}px ${T.font || 'sans-serif'}`;
-    ctx.fillText(def.name, left, y);
-    y += 10;
-    ctx.strokeStyle = T.line || 'rgba(150,180,168,0.32)';
-    ctx.beginPath();
-    ctx.moveTo(left, y);
-    ctx.lineTo(left + maxW, y);
-    ctx.stroke();
-    y += 24;
-
-    const block = (label, text, color) => {
-      ctx.fillStyle = color;
-      ctx.font = `bold 11px ${T.font || 'sans-serif'}`;
-      ctx.fillText(label, left, y);
-      y += 16;
-      ctx.fillStyle = T.inkSoft || T.ink || '#b9c9c2';
-      ctx.font = `${l.w < 400 ? 12 : 13}px ${T.font || 'sans-serif'}`;
-      const lines = wrapText(ctx, text, maxW, 2);
-      for (const ln of lines) {
-        ctx.fillText(ln, left, y);
-        y += l.w < 400 ? 17 : 19;
-      }
-      y += 8;
-    };
-    block('规 则', def.rule, T.ink || '#d6e2dc');
-    block('代 价', def.cost, T.danger || '#b4655a');
-    block('收 益', def.benefit, T.success || '#7fb39e');
-
-    // 拒绝提示：不选/超时也不扣
     const secLeft = Math.max(0, Math.ceil(DECISION_TIME - o.t));
-    ctx.fillStyle = T.dim || 'rgba(160,178,170,0.88)';
-    ctx.font = `${l.w < 400 ? 10 : 11}px ${T.font || 'sans-serif'}`;
-    ctx.fillText(`${def.refuse}　不选则 ${secLeft} 秒后自动拒绝`, left, l.btnY - 12);
+    ctx.save();
+    // 模态遮罩：顶部完整让出紧凑战斗状态条（HUD / Boss 横幅保持可读），其下压暗聚焦契约卡
+    const topClear = w < 520 ? 94 : 62;
+    const sg = ctx.createLinearGradient(0, 0, 0, h);
+    const k1 = Math.min(0.98, topClear / Math.max(1, h));
+    const k2 = Math.min(1, (topClear + 34) / Math.max(1, h));
+    sg.addColorStop(0, tokAlpha(C.inkWash, 0));
+    sg.addColorStop(k1, tokAlpha(C.inkWash, 0));
+    sg.addColorStop(k2, tokAlpha(C.inkWash, 0.92));
+    sg.addColorStop(1, tokAlpha(C.inkWash, 0.92));
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, w, h);
 
-    // 按钮：拒绝（描边） / 接受（实心主题色）
-    const btn = (b, label, primary, color) => {
-      rrect(ctx, b.x, b.y, b.w, b.h, 8);
-      ctx.fillStyle = primary ? (T.primary || '#2c4a41') : (T.btnBg || 'rgba(6,16,14,0.64)');
-      ctx.fill();
-      ctx.strokeStyle = primary ? (T.primaryLine || 'rgba(140,180,164,0.42)') : (T.line || 'rgba(150,180,168,0.32)');
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = primary ? (T.primaryInk || '#e6f0eb') : (T.btnInk || '#c9d8d1');
-      ctx.font = `bold 14px ${T.font || 'sans-serif'}`;
-      ctx.fillText(label, b.x + b.w / 2, b.y + b.h / 2 + 1);
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-    };
-    btn(l.reject, '拒绝 · 不扣东西', false, def.color);
-    btn(l.accept, '接受契约', true, def.color);
+    const btnReserve = l.h - (l.btnY - l.y) + 8;
+    const view = this._offerView(o, secLeft);
+    const appear = Math.max(0, Math.min(1, (o.t || 0) / 0.2 + (o.t > 0 ? 0.5 : 0)));
+    const cardLayout = CardFrame(ctx, { x: l.x, y: l.y, w: l.w, h: l.h }, view, {
+      layout: 'column',
+      state: 'default',
+      appear: o.t < 0.12 ? Math.min(1, 0.5 + o.t / 0.24) : 1,
+      bottomReserve: btnReserve,
+      monogram: view.monogram,
+      footerH: 30,
+    });
+    this.lastCardSpec = { view, violations: cardLayout.violations || [], layout: cardLayout };
+    // 按钮：拒绝（纸面次按钮） / 接受（黄铜主按钮，一屏唯一）
+    SecondaryButton(ctx, l.reject, {
+      label: '拒绝 · 不扣东西', tone: 'paper', size: 13, arrow: false,
+    });
+    PrimaryButton(ctx, l.accept, {
+      label: '接受契约', size: 14, arrow: false, compact: true,
+    });
     ctx.restore();
   }
 

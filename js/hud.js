@@ -304,6 +304,7 @@ export class Hud {
     this.banner = null;       // 地图事件横幅（潮汐/漩涡/风暴）
     this.intro = null;        // 开局海图引入（海域名 + 一句氛围文案，不打断操作）
     this.hideBanner = false;  // 升级三选一打开时隐藏横幅，避免与卡片标题叠字
+    this.modalCompact = false; // P20-04 三选/契约模态：只保留核心战斗状态条，避免被卡片遮挡
     this.evo = null;          // 进化全屏演出（《发售路线图》§0 升级/技能：进化演出）
     this.bossIntro = null;    // Boss 上涌 / 暴怒演出（深海威胁的压迫感）
     this.bossKillCue = null;  // P19-07 击杀高潮卡（五海域各自收束文案，≤0.75s，不挡撤离倒计时）
@@ -599,10 +600,10 @@ export class Hud {
       const cy = Math.min(h - 200, L.rc.tight ? rc.mmTop + rc.mmH + 24 : L.feedTop + 118);
       obs.push({ type: 'rect', x: w - 126, y: cy - 14, w: 114, h: 28, tag: 'other' });
     }
-    // 顶部横幅（Boss/事件预警）
-    const hasTopBanner = !!(this.banner && !this.hideBanner && !this.evo && !this.bossIntro && !this.intro);
-    const bossRelated = extra && extra.boss ? true
-      : !!(this.banner && /巨兽|母巢|风暴|撤离|危险|BOSS|WARNING|狂潮|沉船|海妖|巨鲸|裂谷|礁壳|渔获|威胁/.test(this.banner.text || ''));
+    // 顶部横幅（Boss/事件预警）；升级三选一压掉普通地图横幅，但 Boss/危险预警必须保留
+    const bossBanner = !!(this.banner && /巨兽|母巢|风暴|撤离|危险|BOSS|WARNING|狂潮|沉船|海妖|巨鲸|裂谷|礁壳|渔获|威胁/.test(this.banner.text || ''));
+    const hasTopBanner = !!(this.banner && (!this.hideBanner || bossBanner) && !this.evo && !this.bossIntro && !this.intro);
+    const bossRelated = extra && extra.boss ? true : bossBanner;
     if (hasTopBanner || this.bossIntro) {
       const bfs = L.portrait ? 10 : 12;
       const maxTextW = Math.max(120, w - 32);
@@ -2731,7 +2732,8 @@ export class Hud {
 
   _renderBanner(ctx, w, h) {
     const T = theme();
-    if (this.hideBanner || this.evo || this.bossIntro || this.intro) return;
+    const bossBanner = !!(this.banner && /巨兽|母巢|风暴|撤离|危险|BOSS|WARNING|狂潮|沉船|海妖|巨鲸|裂谷|礁壳|渔获|威胁/.test(this.banner.text || ''));
+    if ((this.hideBanner && !bossBanner) || this.evo || this.bossIntro || this.intro) return;
     const b = this.banner;
     if (!b) return;
     // BOSS 存活期间只留 BOSS/撤离相关横幅，避免“风暴来袭”等抢焦点
@@ -2760,7 +2762,7 @@ export class Hud {
     const tw = Math.max(...lines.map((ln) => ctx.measureText(ln).width));
     const bw = Math.min(w - 32, tw + 30);
     const bx = w / 2 - bw / 2;
-    const by = 2;
+    const by = this.modalCompact ? (w < 520 ? 58 : 40) : 2;
     this._plate(ctx, bx, by, bw, bh, 0.9, 2);
     // 左侧保留事件原色的一小段标记，文字统一用亮色压深底
     ctx.fillStyle = /巨兽|母巢|风暴|撤离|危险/.test(b.text) ? E1.danger : E1.accent;
@@ -3374,8 +3376,69 @@ export class Hud {
     }
   }
 
+  // P20-04 模态期紧凑战斗状态条：血量/经验/等级/阶段 + 击杀/时间 + Boss 预警仍可读，
+  // 其余道具槽/小地图/构筑条让位给卡面（卡面不与 HUD 互压）。
+  _renderModalHud(ctx, w, h, ship, extra) {
+    const T = theme();
+    const portrait = w < 520;
+    const bx = portrait ? 10 : 16;
+    const by = portrait ? 8 : 10;
+    const bw = portrait ? Math.min(168, w * 0.48) : 190;
+    const bh = 10, xh = 5;
+    const hpK = Math.max(0, (ship && ship.hp) || 0) / Math.max(1, (ship && ship.maxHp) || CONFIG.ship.hp);
+    GaugeBar(ctx, { x: bx - 2, y: by - 2, w: bw + 4, h: bh + 4 }, {
+      value: hpK, fill: hpK > 0.35 ? C.wave : C.cinnabar, danger: hpK <= 0.35,
+      ticks: 10, frame: true, frameAlpha: 0.9, frameWidth: 1.2, hi: C.bone,
+    });
+    if (extra) {
+      const k = Math.max(0, Math.min(1, extra.xp / Math.max(1, extra.nextXp)));
+      GaugeBar(ctx, { x: bx - 2, y: by + bh + 6, w: bw + 4, h: xh + 4 }, {
+        value: k, fill: C.brass, ticks: 10, frame: true, frameAlpha: 0.84, frameWidth: 1, hi: C.brassHi,
+      });
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = `bold 12px ${T.font}`;
+      ctx.fillStyle = C.bone;
+      _snapText(ctx, `Lv ${extra.level || 1}`, bx, by + bh + xh + 21);
+      ctx.font = `bold 11px ${T.font}`;
+      ctx.fillStyle = C.brassHi;
+      _snapText(ctx, String(extra.phase || ''), bx + 44, by + bh + xh + 21);
+      ctx.restore();
+    }
+    // 右上：击杀 + 时间（与完整 HUD 同口径）
+    const pw = portrait ? 128 : 164;
+    const ph = portrait ? 40 : 42;
+    const px = w - (portrait ? 10 : 16) - pw;
+    const py = by;
+    this._plate(ctx, px, py, pw, ph, 0.9, 8);
+    const mm2 = Math.floor((this.time || 0) / 60), ss2 = Math.floor((this.time || 0) % 60);
+    const timeStr = `${String(mm2).padStart(2, '0')}:${String(ss2).padStart(2, '0')}`;
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = C.brass;
+    ctx.font = `bold 9px ${T.font}`;
+    _snapText(ctx, '击杀', px + 14, py + 14);
+    ctx.fillStyle = C.bone;
+    ctx.font = `bold 14px ${T.font}`;
+    _snapText(ctx, String(this.score || 0), px + 14, py + 29);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = C.brassHi;
+    ctx.font = `bold 13px ${T.font}`;
+    _snapText(ctx, timeStr, px + pw - 14, py + 14);
+    const remain = Math.max(0, CONFIG.run.duration - (this.time || 0));
+    ctx.fillStyle = C.boneDim;
+    ctx.font = `bold 9px ${T.font}`;
+    _snapText(ctx, `距风暴 ${Math.ceil(remain)}s`, px + pw - 14, py + 29);
+    ctx.restore();
+    // Boss / 撤离等预警横幅：模态下保留（位置让开状态条与页眉）
+    this._renderBanner(ctx, w, h);
+  }
+
   // 屏幕空间 UI
   renderScreen(ctx, w, h, ship, mapGen, shark, extra) {
+    if (this.modalCompact) { this._renderModalHud(ctx, w, h, ship, extra); return; }
     const T = theme();
     const f = CONFIG.feedback;
     this._checkEvoReady(extra && extra.weapons, 0);

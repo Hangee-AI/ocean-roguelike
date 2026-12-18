@@ -15,8 +15,63 @@ export const ICON_LABELS = Object.freeze({
 
 export const ICON_SIX = Object.freeze(ICON_NAMES);
 
+// P20-06 资产标准（图标位接入规范）：32×32 viewBox / 1.6 描边 / 圆角端点 / SVG path 矢量重绘；
+// 禁止位图、浅色圆团、emoji。P20-06 未回来前默认接 P20-01 的 6 个图标，留好替换位：
+//   后续由 P20-06 产物调用 installIconPack({ version:'P20-06', viewBox:32, stroke:1.6, icons:{ id:[[kind,d],...] } })
+export const ICON_ASSET_STANDARD = Object.freeze({
+  id: 'P20-06',
+  version: 1,
+  viewBox: ICON.viewBox,
+  stroke: ICON.stroke,
+  endpoints: 'round',
+  format: 'svg-path',
+  bitmap: false,
+  roundBlob: false,
+  emoji: false,
+  slot: 'js/design/icons.js#installIconPack',
+});
+
+let externalPack = null;
+
+export function installIconPack(pack) {
+  if (!pack || typeof pack !== 'object') return false;
+  const src = pack.icons || pack.ICON_DATA || pack;
+  if (!src || typeof src !== 'object') return false;
+  if (pack.viewBox != null && Number(pack.viewBox) !== ICON.viewBox) return false;
+  if (pack.stroke != null && Math.abs(Number(pack.stroke) - ICON.stroke) > 1e-6) return false;
+  const clean = {};
+  for (const [k, v] of Object.entries(src)) {
+    if (Array.isArray(v) && v.length) clean[k] = v;
+  }
+  if (!Object.keys(clean).length) return false;
+  externalPack = {
+    version: String(pack.version || 'P20-06'),
+    viewBox: ICON.viewBox,
+    stroke: ICON.stroke,
+    icons: clean,
+  };
+  cache.clear();
+  return true;
+}
+
+export function clearIconPack() {
+  externalPack = null;
+  cache.clear();
+}
+
+export function iconSlotInfo() {
+  const names = new Set(Object.keys(ICON_DATA));
+  if (externalPack) for (const k of Object.keys(externalPack.icons)) names.add(k);
+  return {
+    standard: ICON_ASSET_STANDARD,
+    source: externalPack ? `pack:${externalPack.version}` : 'P20-01-six',
+    replaceable: true,
+    icons: [...names],
+  };
+}
+
 export function hasSvgIcon(name) {
-  return !!ICON_DATA[name];
+  return !!(ICON_DATA[name] || (externalPack && externalPack.icons[name]));
 }
 
 const NUM = /[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g;
@@ -152,14 +207,17 @@ function buildPath(ctx, d, ox, oy, scale) {
 }
 
 function getCommands(name) {
-  if (!cache.has(name)) cache.set(name, ICON_DATA[name] || null);
+  if (!cache.has(name)) {
+    const ext = externalPack && externalPack.icons ? externalPack.icons[name] : null;
+    cache.set(name, ext || ICON_DATA[name] || null);
+  }
   return cache.get(name);
 }
 
 // 在 (cx, cy) 居中绘制 size px 图标；统一以 32 视框缩放到 1.6 描边
 export function drawIcon(ctx, name, cx, cy, size, color, opts = {}) {
   let key = name;
-  if (!ICON_DATA[key] && String(key).indexOf('evo_') === 0) key = String(key).slice(4);
+  if (!hasSvgIcon(key) && String(key).indexOf('evo_') === 0) key = String(key).slice(4);
   const cmds = getCommands(key);
   if (!cmds) return false;
   const s = (Number(size) || 32) / ICON.viewBox;
@@ -184,4 +242,38 @@ export function drawIcon(ctx, name, cx, cy, size, color, opts = {}) {
   return true;
 }
 
-export const ICONS = Object.freeze({ drawIcon, hasSvgIcon, ICON_SIX, ICON_LABELS, ICON_DATA });
+// 卡框图标槽统一入口：P20-06 替换包 → P20-01 6 图标 → 调用方线描兜底 → 单字方章（绝不圆团/emoji）
+export function drawCardIcon(ctx, kind, cx, cy, size, color, opts = {}) {
+  if (hasSvgIcon(kind) && drawIcon(ctx, kind, cx, cy, size, color, opts)) {
+    const ext = externalPack && externalPack.icons && externalPack.icons[kind];
+    return { drawn: true, source: ext ? 'p20-06-pack' : 'p20-01-svg' };
+  }
+  if (typeof opts.fallback === 'function' && opts.fallback(ctx, kind, cx, cy, size, color) !== false) {
+    return { drawn: true, source: 'line-fallback' };
+  }
+  if (opts.monogram) {
+    const s = Math.max(10, size * 0.6);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.4;
+    const r = size * 0.42;
+    ctx.beginPath();
+    ctx.moveTo(cx - r, cy - r + 4); ctx.lineTo(cx + r - 4, cy - r);
+    ctx.lineTo(cx + r, cy + r - 4); ctx.lineTo(cx - r + 4, cy + r);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.font = `bold ${Math.round(s)}px ${opts.font || 'serif'}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(opts.monogram).slice(0, 1), cx, cy + 1);
+    ctx.restore();
+    return { drawn: true, source: 'monogram' };
+  }
+  return { drawn: false, source: 'none' };
+}
+
+export const ICONS = Object.freeze({
+  drawIcon, drawCardIcon, hasSvgIcon, ICON_SIX, ICON_LABELS, ICON_DATA,
+  ICON_ASSET_STANDARD, installIconPack, clearIconPack, iconSlotInfo,
+});

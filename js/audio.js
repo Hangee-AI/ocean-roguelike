@@ -936,6 +936,27 @@ export class Sound {
         }
         break;
       }
+      case 'cardFlip': {
+        // 卡牌翻开：短促纸页摩擦 + 上行轻音，不抢升级主音
+        if (!this._can('cardFlip', 0.06)) return;
+        this._noise(0.09, 0.030, 1600, 'bandpass', { ...sfx, sweep: 2800, q: 1.2 });
+        this._tone(560, 'triangle', 0.07, 0.020, { ...sfx, slide: 1.35 });
+        break;
+      }
+      case 'cardStamp': {
+        // 盖章落定：低频轻闷落 + 高频纸面回弹
+        if (!this._can('cardStamp', 0.05)) return;
+        this._tone(126, 'sine', 0.11, 0.055, { ...sfx, slide: 0.62 });
+        this._noise(0.06, 0.038, 760, 'lowpass', { ...sfx, sweep: 320 });
+        this._tone(880, 'triangle', 0.08, 0.016, { ...sfx, delay: 0.02 });
+        break;
+      }
+      case 'cardDeny': {
+        // 已选/不可用：短促下行否定音
+        if (!this._can('cardDeny', 0.08)) return;
+        this._tone(210, 'square', 0.06, 0.016, { ...sfx, slide: 0.78 });
+        break;
+      }
       case 'ui': {
         this._tone(520, 'square', 0.05, 0.03, sfx);
         break;

@@ -6,8 +6,9 @@ import { SPACE, TYPE, snap, setFont, fillText, wrapLines, drawParagraph } from '
 import { theme, themeRadius } from './theme.js';
 import { MOTION, E1, drawButton, drawTag } from './ui.js';
 import { COLOR as C, alpha as tokAlpha } from './design/tokens.js';
-import { PaperCard, InkCard, SecondaryButton, seal as inkSeal, cutPath as inkCut, brassNail } from './design/components.js';
-import { drawIcon as drawSvgIcon, hasSvgIcon } from './design/icons.js';
+import { SecondaryButton, seal as inkSeal, cutPath as inkCut } from './design/components.js';
+import { drawIcon as drawSvgIcon, hasSvgIcon, iconSlotInfo } from './design/icons.js';
+import { CardFrame, CARD_SPEC, normalizeCardName } from './design/card.js';
 // 窄卡用图鉴层维护的短句版：长句在 110px 卡宽下会被切成碎行
 import {
   WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT, WEAPON_DESC, WEAPON_COST,
@@ -124,6 +125,29 @@ const BUILD_GLYPH = [
   ['loader', '填'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
 ];
 
+// P20-04 卡面信息规范：一句规则（新武器/新召唤避免长段图鉴文案；升级卡用 config 实时数值）
+// 名称 ≤6 字、规则 ≤2 行、进化提示 1 行，全部由 CardFrame 实测约束，超限必须改写而不是缩字号。
+const WEAPON_CARD_RULE = {
+  broadside: '两舷齐射·炮口贴浪线',
+  lightning: '引雷点杀·水面导电',
+  lantern: '诱鱼灼烧·灯域点亮',
+  dolphin: '海豚补刀·追最近鱼',
+  whirlpool: '最密处聚怪·船底生涡',
+  charge: '突进撞开·冲出一道缺口',
+  frost: '船周减速·薄霜冻慢来敌',
+  mine: '船尾布雷·追兵撞上即爆',
+  beacon: '光柱扫射·沿线灼烧',
+  ballista: '船头破甲·重弩钻透硬壳',
+  whalesong: '推场解引信·鲸歌震开鱼群',
+  tentacle: '触手近防·贴船先挨一鞭',
+  trawl: '船尾拖网·一路兜住身后鱼',
+  depthcharge: '远投震爆·落远处最密鱼群',
+  whaleoil: '喷油待燃·泼油让鱼变慢',
+};
+
+const PASSIVE_IDS = new Set(['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle']);
+const SUMMON_IDS = new Set(['dolphin', 'tentacle']);
+
 export class LevelUp {
   constructor(w, h, images) {
     this.w = w;
@@ -152,6 +176,14 @@ export class LevelUp {
     this.pickedSet = new Set();
     this.pickedList = [];
     this._p18InjectSeq = 0;
+    // P20-04：按下态 / 盖章动效 / 规范检查报告
+    this._press = { idx: -1, t: 0 };
+    this._deny = { idx: -1, t: 0 };
+    this._stamps = new Map();
+    this.lastCardLayouts = [];
+    this.cardSpec = { checked: 0, violations: [] };
+    this.sound = null;
+    this.colorblind = false;
     this._layout();
   }
 
@@ -222,32 +254,28 @@ export class LevelUp {
     return out;
   }
 
-  // 三张卡共用同一栅格与同一组内容槽：卡高、页脚基线、描述左缘都由 slots 决定
+  // P20-04 三选布局：三张卡共用一个栅格；页眉只留标题 + 一行「双选进度 / 当前构筑 / 槽位」；
+  // 顶部保留战斗状态条（HUD / Boss 预警）不被遮；卡片、重抽钮、回执全部落在屏内且互不遮挡。
   _layout() {
     const w = this.w, h = this.h;
-    // 竖屏窄机（≤390）三列会把卡压到 ~110px，正文只能 7~8px：
-    // 改成上下堆叠、整卡可点；更宽的机型继续多列。
+    // 竖屏窄机（≤390）三列会把每张卡压到 ~110px：改用行式整卡（图标左/文案右），更宽的机型多列
     const stacked = w <= 390;
     const compact = h < 620;
-    // 实际可选卡数量（不足 3 张时按实际张数排版，补位后通常为 2~3）
     const cardN = Math.max(1, Math.min(3, (this.choices && this.choices.length) || 3));
-    const headerH = compact ? 78 : 100;
-    const blockGap = compact ? 10 : 14;
-    const bottomGap = compact ? 10 : 16;
-    const noticeH = 14; // 重抽不可用的回执行始终预留，避免贴底被裁
-    const gap = compact ? SPACE.sm : SPACE.md;
+    const headerH = compact ? 64 : 76;
     this._mode = stacked ? 'stacked' : 'columns';
     this._compact = compact;
 
     const headerMetrics = (top) => {
-      const titleBase = top + (compact ? 32 : 40);
-      const subBase = titleBase + (compact ? 18 : 20);
+      const titleBase = top + (compact ? 31 : 37);
+      const rowY = top + (compact ? 48 : 56);
       return {
         compact,
         header: {
           ...this._header, top,
-          captionY: top + (compact ? 9 : 10),
-          titleY: titleBase, subY: subBase, chipY: subBase + (compact ? 10 : 14),
+          captionY: top + (compact ? 8 : 10),
+          titleY: titleBase,
+          rowY,
         },
         cards: this.cards.map((c) => ({ ...c })),
         slots: { ...this._slots },
@@ -256,34 +284,23 @@ export class LevelUp {
     };
 
     if (stacked) {
-      const side = SPACE.sm;
+      const side = SPACE.xs;
       const cw = snap(w - side * 2);
-      const rowGap = compact ? 8 : 10;
+      const rowGap = 8;
       const rows = cardN;
-      const room = h - SPACE.xs * 2 - headerH - blockGap - rowGap * (rows - 1)
-        - bottomGap - this._rerollBtn.h - noticeH;
-      const rowH = Math.max(100, Math.min(compact ? 118 : 132, Math.floor(room / rows)));
+      const headerTop = 100; // 顶部让出紧凑战斗状态条（血条/时间）+ Boss 预警横幅
+      const bottomGap = 8;
+      const blockGap = 8;
+      const noticeH = 14;
+      const room = h - headerTop - headerH - blockGap - rowGap * (rows - 1)
+        - bottomGap - this._rerollBtn.h - noticeH - 8;
+      const rowH = Math.max(126, Math.min(168, Math.floor(room / rows)));
       const block = headerH + blockGap + rowH * rows + rowGap * (rows - 1)
         + bottomGap + this._rerollBtn.h + noticeH;
-      const top = Math.max(16, snap((h - block) / 2));
+      const top = Math.max(headerTop, snap((h - block) / 2));
       const x0 = snap((w - cw) / 2);
       const cardsY = top + headerH + blockGap;
-      const slots = {
-        stacked: true,
-        tight: false,
-        shortCopy: true,
-        band: 18,
-        padX: SPACE.sm,
-        iconSize: 46,
-        textGap: 10,
-        titleY: 46,
-        descY: 66,
-        descLH: 16,
-        synY: rowH - 30,
-        synH: 20,
-        h: rowH,
-      };
-      this._slots = slots;
+      this._slots = { stacked: true, row: true, h: rowH };
       this.cards = Array.from({ length: rows }, (_, i) => ({
         x: x0, y: cardsY + i * (rowH + rowGap), w: cw, h: rowH,
       }));
@@ -294,29 +311,27 @@ export class LevelUp {
       return;
     }
 
-    // 多列：边距随宽度收窄，卡宽按剩余空间均分，所有卡完整落在屏内
+    // 多列：三张等宽卡 + 同一内容槽；卡高尽量吃满但不压页眉/重抽/回执
     const side = w < 480 ? SPACE.sm : SPACE.lg;
     const cols = cardN;
-    const cw = snap(Math.max(92, Math.min(compact ? 232 : 280, (w - side * 2 - gap * (cols - 1)) / cols)));
-    // tight：卡宽 <160 时标题收小、正文 11px；shortCopy：<210 时改用短句
-    const tight = cw < 160;
-    const shortCopy = cw < 210;
-    const slots = tight
-      ? { band: 20, iconSize: 40, iconY: 44, titleY: 88, descY: 104, descLH: 15, synY: 125, synH: 18, dividerY: 146, levelY: 162, h: 176, tight: true, shortCopy }
-      : compact
-        ? { band: 20, iconSize: 34, iconY: 44, titleY: 82, descY: 100, descLH: 15, synY: 120, synH: 18, dividerY: 142, levelY: 158, h: 170, tight: false, shortCopy }
-        : { band: 24, iconSize: 48, iconY: 64, titleY: 118, descY: 135, descLH: 16, synY: 160, synH: 20, dividerY: 184, levelY: 200, h: 212, tight: false, shortCopy };
-    slots.padX = tight ? SPACE.xs : compact ? SPACE.sm : SPACE.md;
-    const block = headerH + blockGap + slots.h + bottomGap + this._rerollBtn.h + noticeH;
-    const top = Math.max(SPACE.xs, snap((h - block) / 2));
+    const gap = compact ? SPACE.sm : SPACE.md;
+    const cw = snap(Math.max(96, Math.min(280, (w - side * 2 - gap * (cols - 1)) / cols)));
+    const headerTop = compact ? 66 : 80;
+    const blockGap = compact ? 10 : 14;
+    const bottomGap = compact ? 8 : 12;
+    const noticeH = 14;
+    const availH = h - headerTop - headerH - blockGap - bottomGap - this._rerollBtn.h - noticeH - 8;
+    const cardH = Math.max(216, Math.min(390, availH));
+    const block = headerH + blockGap + cardH + bottomGap + this._rerollBtn.h + noticeH;
+    const top = Math.max(headerTop, snap((h - block) / 2));
     const total = cw * cols + gap * (cols - 1);
     const x0 = snap((w - total) / 2);
     const cardsY = top + headerH + blockGap;
-    this._slots = slots;
-    this.cards = Array.from({ length: cols }, (_, i) => ({ x: x0 + i * (cw + gap), y: cardsY, w: cw, h: slots.h }));
+    this._slots = { stacked: false, row: false, h: cardH };
+    this.cards = Array.from({ length: cols }, (_, i) => ({ x: x0 + i * (cw + gap), y: cardsY, w: cw, h: cardH }));
     this._header = { x: x0, y: top, w: total, h: headerH, gap };
     this._rerollBtn.x = snap(w / 2 - this._rerollBtn.w / 2);
-    this._rerollBtn.y = cardsY + slots.h + bottomGap;
+    this._rerollBtn.y = cardsY + cardH + bottomGap;
     this.metrics = headerMetrics(top);
   }
 
@@ -342,6 +357,11 @@ export class LevelUp {
     this._closing = 0;
     this.notice = null;
     this.noticeT = 0;
+    this._press = { idx: -1, t: 0 };
+    this._deny = { idx: -1, t: 0 };
+    this._stamps = new Map();
+    this.lastCardLayouts = [];
+    this.cardSpec = { checked: 0, violations: [] };
     if (reroll) this.reroll = reroll;
     const per = (CONFIG.progression && CONFIG.progression.picksPerLevel) || 1;
     const want = opts && opts.picks != null ? Number(opts.picks) : per;
@@ -364,6 +384,11 @@ export class LevelUp {
     this._picked = -1;
     this.notice = null;
     this.noticeT = 0;
+    this._press = { idx: -1, t: 0 };
+    this._deny = { idx: -1, t: 0 };
+    this._stamps = new Map();
+    this.lastCardLayouts = [];
+    this.cardSpec = { checked: 0, violations: [] };
     this.time = 0;
     this.gate = MOTION.fast;
     for (const c of this.choices) if (c) delete c.picked;
@@ -390,6 +415,7 @@ export class LevelUp {
     this.pickedList.push(idx);
     ch.picked = true;
     this._picked = idx;
+    this._stamps.set(idx, 0);
     this.picksLeft = Math.max(0, this.picksLeft - 1);
     this.notice = null;
     this.noticeT = 0;
@@ -442,12 +468,29 @@ export class LevelUp {
     this.pickedSet = new Set();
     this.pickedList = [];
     this.reroll = { free: false, ad: false, used: true };
+    this._press = { idx: -1, t: 0 };
+    this._deny = { idx: -1, t: 0 };
+    this._stamps = new Map();
+    this.lastCardLayouts = [];
   }
 
   update(dt) {
     if (!this.active) return;
     this.time += dt;
     if (this.gate > 0) this.gate = Math.max(0, this.gate - dt);
+    if (this._press.t > 0) {
+      this._press.t = Math.max(0, this._press.t - dt);
+      if (this._press.t <= 0) this._press.idx = -1;
+    }
+    if (this._deny.t > 0) {
+      this._deny.t = Math.max(0, this._deny.t - dt);
+      if (this._deny.t <= 0) this._deny.idx = -1;
+    }
+    for (const [idx, t] of this._stamps) {
+      const nt = t + dt / 0.22;
+      if (nt >= 1) this._stamps.delete(idx);
+      else this._stamps.set(idx, nt);
+    }
     if (this.noticeT > 0) {
       this.noticeT = Math.max(0, this.noticeT - dt);
       if (this.noticeT <= 0) this.notice = null;
@@ -483,51 +526,146 @@ export class LevelUp {
       const ch = this.choices[i];
       if (!ch) continue;
       const c = this.cards[i];
-      const oy = (1 - this._appear(i)) * 18;
-      if (x >= c.x && x <= c.x + c.w && y >= c.y + oy && y <= c.y + oy + c.h) {
+      if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
         if (this.pickedSet.has(i) || ch.picked) {
           this.notice = '这张已选过 · 换个方向';
           this.noticeT = 1.6;
+          this._deny = { idx: i, t: 0.18 };
+          if (this.sound) this.sound.play('cardDeny');
           return -1;
         }
+        // 按下态：保留一小段按压反馈，随后由选中/盖章态接管
+        this._press = { idx: i, t: 0.1 };
         return i;
       }
     }
     return -1;
   }
 
-  // 卡片分类：墨海手记纸卡——统一旧纸底，只用标签/描边/印章区分类型
-  _cat(ch) {
-    const passive = ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle'];
-    const summon = ['dolphin', 'tentacle'];
+  // 统一卡种：武器 / 被动 / 召唤 / 补给（道具）/ 进化；契约由 contracts.js 复用同一 CardFrame
+  _kindOf(ch) {
+    if (ch.evolve) return 'evolve';
+    if (ch.filler || String(ch.id || '').indexOf('repair') === 0) return 'item';
+    if (PASSIVE_IDS.has(ch.id) || PASSIVE_IDS.has(ch.kind)) return 'passive';
+    if (SUMMON_IDS.has(ch.id) || SUMMON_IDS.has(ch.kind)) return 'summon';
+    return 'weapon';
+  }
+
+  _rarityKey(ch) {
+    const lbl = this._rarity(ch).label;
+    if (lbl === '传说') return 'legendary';
+    if (lbl === '史诗') return 'epic';
+    if (lbl === '稀有') return 'rare';
+    return 'common';
+  }
+
+  // 一句规则（≤2 行）：升级卡读 config 实时数值；新武器/新召唤用短规则表，避免长段图鉴文案
+  _ruleFor(ch, kind) {
+    const id = ch.kind || ch.id || '';
+    if (kind === 'evolve') {
+      return String(ch.desc || '').split(/[；;，,]/)[0].trim() || '形态质变';
+    }
+    if (kind === 'item') {
+      return String(ch.desc || '').split(/[；;，,]/)[0].trim() || '恢复船体';
+    }
+    const short = WEAPON_LORE_SHORT[id] || PASSIVE_LORE_SHORT[id] || '';
+    let d = String(ch.desc || '');
+    if (short && d.indexOf(`${short} · `) === 0) d = d.slice(short.length + 3);
+    const isNew = /^获得/.test(String(ch.title || '')) || /^新武器/.test(String(ch.level || ''));
+    if (WEAPON_CARD_RULE[id] && (isNew || d.indexOf('。') >= 0 || d.length > 26)) {
+      return WEAPON_CARD_RULE[id];
+    }
+    return d || WEAPON_CARD_RULE[id] || short || '效果见规则';
+  }
+
+  // 进化路径（1 行）：只保留结论/进度，固定 11px 不缩字号、不换行
+  _evoHintFor(ch, kind) {
     if (ch.evolve) {
+      const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind || '';
       return {
-        tag: '进 化', bg: C.paperHi, band: tokAlpha(C.cinnabar, 0.16), line: tokAlpha(C.cinnabar, 0.88),
-        title: C.paperInk, ink: C.cinnabar, seal: '进化',
+        text: ch.branch ? `由${base}分支·二选一` : `由${base}进化`,
+        tone: 'ready',
       };
     }
-    if (ch.filler || String(ch.id).indexOf('repair') === 0) {
+    if (kind === 'item') return { text: '补给·不进进化', tone: '' };
+    const id = ch.kind || ch.id;
+    const w = this.weapons;
+    if (this.evolved && this.evolved[id]) {
+      const chain = EVO_CHAIN[id];
+      return { text: `已进化·${chain ? (chain.branchName || chain.name) : '形态质变'}`, tone: 'evolved' };
+    }
+    const chain = EVO_CHAIN[id];
+    if (chain) {
+      const target = chain.branchName || chain.name;
+      if (!w) return { text: `→${target}`, tone: '' };
+      const need = this._need(id);
+      const max = (CONFIG.weapons[id] || {}).maxLevel || 5;
+      const cur = w[id] || 0;
+      const next = Math.min(max, cur + 1);
+      const partner = w[chain.withId] || 0;
+      if (cur >= need.w && partner >= need.p) return { text: `可进化→${target}`, tone: 'ready' };
+      if (next >= need.w && partner >= need.p) return { text: `差1张→${target}`, tone: 'oneAway' };
       return {
-        tag: '补 给', bg: C.paperDim, band: tokAlpha(C.wave, 0.16), line: tokAlpha(C.paperInkSoft, 0.72),
-        title: C.paperInk, ink: C.waveDim, seal: null,
+        text: `→${target} ${Math.min(next, need.w)}/${need.w}·${Math.min(partner, need.p)}/${need.p}`,
+        tone: '',
       };
     }
-    if (passive.includes(ch.id)) {
+    const partnerIds = Object.keys(EVO_CHAIN)
+      .filter((k) => EVO_CHAIN[k].withId === id && !(this.evolved && this.evolved[k]));
+    if (partnerIds.length) {
+      const ranked = partnerIds.map((k) => {
+        const need = this._need(k);
+        const partnerLv = w ? (w[k] || 0) : 0;
+        const selfNext = w ? Math.min((CONFIG.weapons[id] || {}).maxLevel || 3, (w[id] || 0) + 1) : 0;
+        return {
+          k,
+          owned: partnerLv > 0,
+          ready: !!w && partnerLv >= need.w && selfNext >= need.p,
+        };
+      }).sort((a, b) => (b.owned - a.owned) || (b.ready - a.ready));
+      const top = ranked[0];
+      const c0 = EVO_CHAIN[top.k];
+      const nm = c0.branchName || c0.name;
+      const more = ranked.length > 1 ? ` +${ranked.length - 1}` : '';
       return {
-        tag: '被 动', bg: C.paper, band: tokAlpha(C.paperShadow, 0.34), line: tokAlpha(C.paperInkSoft, 0.78),
-        title: C.paperInk, ink: C.paperInk, seal: null,
+        text: `${top.ready ? '就绪' : '推进'}→${nm}${more}`,
+        tone: top.ready ? 'oneAway' : '',
       };
     }
-    if (summon.includes(ch.id)) {
-      return {
-        tag: '召 唤', bg: C.paper, band: tokAlpha(C.wave, 0.18), line: tokAlpha(C.waveDim, 0.86),
-        title: C.paperInk, ink: C.waveDim, seal: null,
-      };
-    }
+    return { text: '无进化线', tone: '' };
+  }
+
+  _cardView(ch) {
+    const kind = this._kindOf(ch);
+    const rarity = this._rarityKey(ch);
+    const name = normalizeCardName(ch.title || CONFIG.weapons[ch.kind || ch.id]?.name || ch.id || '');
+    const rule = this._ruleFor(ch, kind);
+    const evo = this._evoHintFor(ch, kind);
+    const icon = ch.icon || (ch.evolve && ch.kind ? `evo_${ch.kind}` : (ch.kind || ch.id));
+    const baseId = kind === 'evolve' ? (String(ch.icon || '').indexOf('evo_') === 0 ? String(ch.icon).slice(4) : (ch.kind || '')) : '';
     return {
-      tag: '武 器', bg: C.paperHi, band: tokAlpha(C.brass, 0.22), line: tokAlpha(C.brassDim, 0.86),
-      title: C.paperInk, ink: C.paperInk, seal: null,
+      id: ch.id || ch.kind,
+      kind,
+      rarity,
+      name,
+      rule,
+      evo: evo.text,
+      evoTone: evo.tone,
+      icon,
+      baseId,
+      baseName: baseId ? ((CONFIG.weapons[baseId] || {}).name || baseId) : '',
+      footer: ch.level || '',
+      p18New: !!(p18BadgeActive() && p18CardIsNew(ch)),
     };
+  }
+
+  _cardState(i) {
+    if (this._press && this._press.idx === i && this._press.t > 0) return 'pressed';
+    if (this.pickedSet.has(i)) return 'selected';
+    if (this.picksLeft <= 0) return 'disabled';
+    const ch = this.choices[i];
+    if (ch && ch.picked) return 'disabled';
+    return 'default';
   }
 
   // 进化门槛以 config.evolution 为准（武器 Lv2 + 配套被动 Lv1；舷炮为 Lv3 + 风帆 Lv1）
@@ -634,244 +772,64 @@ export class LevelUp {
     return FEEL.rarity.numeric;
   }
 
-  // P19-02：P18 新武器/新进化卡在顶栏居中挂一枚不遮挡的「新」标记（只在本版本显示）
-  _p18Badge(ctx, ch, x, y, cw, band) {
-    if (!p18BadgeActive() || !p18CardIsNew(ch)) return;
-    drawTag(ctx, '新', x + cw / 2, y + Math.max(2, (band - 12) / 2), {
-      size: 8, tone: 'paper', padX: 3, h: 12, align: 'center',
-    });
-  }
-
-  // 窄卡标题去掉空格（「进化 · 深渊潮汐」→「进化·深渊潮汐」），15px 内不压字
-  _cardTitle(ch, tight) {
-    const text = String(ch.title || '').replace(/^获得\s*/, '');
-    return tight ? text.replace(/\s*·\s*/g, '·') : text;
-  }
-
-  // 窄卡只放"这件东西做什么"的短句；宽卡保留完整描述（含数值）
-  _cardDesc(ch, short) {
-    if (!short) return ch.desc;
-    if (ch.evolve) {
-      // 进化卡没有短句字段：取 desc 的第一分句，避免整句被切成碎行
-      return String(ch.desc || '').split(/[；;，,]/)[0].trim() || ch.level || '形态质变';
-    }
-    const id = ch.kind || ch.id;
-    return WEAPON_LORE_SHORT[id] || PASSIVE_LORE_SHORT[id]
-      || ((ch.filler || String(ch.id).indexOf('repair') === 0)
-        ? String(ch.desc || '').split(' · ')[0] : ch.desc);
-  }
-
-  // 窄卡的协同条只保留结论：差1张/进化 + 形态名，去掉中间解释词
-  _synText(syn, ch, compact) {
-    if (!compact) return syn.text;
-    if (syn.noEvo) return syn.text;
-    const parts = syn.text.split(' · ');
-    const clean = (s) => String(s || '').replace(/（.*?）/g, '').replace(/ 等\d+条$/, '').replace(/\s*\/\s*/g, '/').replace(/^→/, '');
-    if (ch.evolve) {
-      const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind;
-      return ch.branch ? `由${base}分支进化·二选一` : `由${base}进化·条件已满足`;
-    }
-    if (syn.evolved) return '已进化·形态质变';
-    if (syn.oneAway) {
-      const tail = clean(parts[2] || parts[1]);
-      return `差1张·${tail}`;
-    }
-    if (parts[0] && parts[0].indexOf('进化 → ') === 0) {
-      const name = clean(parts[0].slice(6).trim());
-      const prog = parts[1] ? parts[1].replace(/^武器\s*/, '').split(' / ')[0] : '';
-      return prog ? `进化·${name} ${prog}` : `进化·${name}`;
-    }
-    const tail = clean((parts[1] || '').split(' / ')[0]);
-    return tail ? `进化·${tail}` : syn.text;
-  }
-
+  // P20-04：统一卡框绘制（CardFrame）+ 翻牌入场 + 选中/按下/禁用三态 + 盖章动效。
+  // 规范实测结果写入 this.cardSpec，超限只记违规（不改字号）；探针据此断言 0 违规。
   _drawCard(ctx, c, ch, appear, i, t, fadeMul = 1) {
-    const S = this._slots;
-    if (S.stacked) {
-      this._drawCardStacked(ctx, c, ch, appear, i, t, fadeMul);
-      return;
-    }
-    const cat = this._cat(ch);
-    const oy = (1 - appear) * 12;
-    const x = c.x, y = c.y + oy, cw = c.w, chh = c.h;
-    const cx = x + cw / 2;
-    ctx.save();
-    ctx.globalAlpha = appear * fadeMul;
-    PaperCard(ctx, { x, y, w: cw, h: chh }, {
-      cut: 10, fill: cat.bg, stroke: cat.line, active: false, shadow: true,
-      grainLines: S.tight ? 5 : 8, stains: 1, nails: false,
-      lineWidth: ch.evolve ? 1.6 : 1.1,
+    const view = this._cardView(ch);
+    const state = this._cardState(i);
+    const stampK = this._stamps.has(i) ? this._stamps.get(i) : (this.pickedSet.has(i) ? 1 : 0);
+    const layout = CardFrame(ctx, c, view, {
+      layout: this._slots.row ? 'row' : 'column',
+      state,
+      appear,
+      alpha: fadeMul,
+      stamp: stampK,
+      stampText: '已选',
+      colorblind: this.colorblind,
+      p18New: view.p18New,
+      iconFallback: (c2, kind, x, y, size, color) => {
+        this._icon(c2, kind, x, y, size, color);
+        return true;
+      },
     });
-    // 顶部分类色带（纸面上的墨色标）
-    ctx.save();
-    inkCut(ctx, { x, y, w: cw, h: chh }, 10);
-    ctx.clip();
-    ctx.fillStyle = cat.band;
-    ctx.fillRect(x, y, cw, S.band);
-    ctx.fillStyle = tokAlpha(C.paperShadow, 0.7);
-    ctx.fillRect(x, y + S.band - 1, cw, 1);
-    ctx.restore();
-    if (ch.evolve) {
-      // 朱砂印章：进化牌一眼可辨（不靠彩色卡底）
-      const ss = S.tight ? 26 : 30;
-      if (cat.seal) inkSeal(ctx, x + cw - ss * 0.72, y + S.iconY, ss, cat.seal, { alpha: 0.94, rotate: 0.05 });
-    }
-
-    const bandBase = y + S.band / 2 + 3;
-    fillText(ctx, cat.tag, x + S.padX, bandBase, { size: TYPE.tiny, weight: 'bold', color: cat.ink });
-    const rar = this._rarity(ch);
-    const syn0 = this._synergy(ch);
-    const rarTone = rar.label === '传说' ? C.cinnabar : rar.label === '普通' ? C.paperInkSoft : C.brassDim;
-    fillText(ctx, rar.label, x + cw - S.padX, bandBase, { size: TYPE.caption, weight: 'bold', color: rarTone, align: 'right' });
-    this._p18Badge(ctx, ch, x, y, cw, S.band);
-
-    // 图标：木刻/铜版画线描（无圆形光环、无位图圆团）
-    const iy = snap(y + S.iconY - 2);
-    const iconKind = ch.icon || (ch.evolve ? 'evolve' : ch.kind);
-    this._icon(ctx, iconKind, cx, iy, S.iconSize, ch.evolve ? C.cinnabarDim : C.paperInk);
-    if (ch.evolve && ch.icon && ch.icon.indexOf('evo_') === 0) {
-      this._lineageBadge(ctx, ch.icon.slice(4), cx, iy, S.iconSize, appear);
-    }
-
-    const titleText = this._cardTitle(ch, S.tight);
-    fillText(ctx, titleText, cx, y + S.titleY, {
-      size: S.tight ? 14 : TYPE.cardTitle, weight: 'bold', color: cat.title, align: 'center', maxW: cw - S.padX * 2,
+    if (!this.lastCardLayouts[i]) this.lastCardLayouts[i] = {};
+    this.lastCardLayouts[i] = Object.assign(this.lastCardLayouts[i], layout, {
+      state,
+      stateKey: state,
+      selected: this.pickedSet.has(i),
+      disabled: !this.canSelect(i),
+      cardRect: { x: c.x, y: c.y, w: c.w, h: c.h },
+      neverStamps: false,
     });
-
-    const desc = this._cardDesc(ch, S.shortCopy);
-    const descSize = S.tight ? TYPE.small : (this._compact ? TYPE.small : TYPE.body);
-    setFont(ctx, descSize);
-    const lines = wrapLines(ctx, desc, cw - S.padX * 2, 2);
-    drawParagraph(ctx, lines, x + S.padX, y + S.descY, S.descLH, {
-      size: descSize,
-      color: C.paperInkSoft,
-      maxW: cw - S.padX * 2,
-    });
-
-    // 进化协同提示：纸面内嵌墨线签
-    const syn = this._synergy(ch);
-    if (syn) {
-      const synText = this._synText(syn, ch, S.tight);
-      const py = y + S.synY;
-      inkCut(ctx, { x: x + S.padX, y: py, w: cw - S.padX * 2, h: S.synH }, 5);
-      ctx.fillStyle = syn.ready ? tokAlpha(C.brass, 0.18) : tokAlpha(C.paperHi, 0.55);
-      ctx.fill();
-      ctx.strokeStyle = syn.ready ? tokAlpha(C.brassDim, 0.9) : tokAlpha(C.paperInkSoft, 0.42);
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      fillText(ctx, synText, cx, py + S.synH / 2 + 4, {
-        size: 11, weight: syn.ready ? 'bold' : '',
-        color: syn.ready ? C.cinnabarDim : C.paperInkSoft,
-        align: 'center', maxW: cw - S.padX * 2 - 8,
-      });
+    if (layout.violations && layout.violations.length) {
+      for (const v of layout.violations) {
+        this.cardSpec.violations.push({ card: view.id, name: view.name, ...v });
+      }
     }
-
-    // 底部分隔 + 等级
-    ctx.fillStyle = tokAlpha(C.paperShadow, 0.75);
-    ctx.fillRect(x + S.padX, y + S.dividerY, cw - S.padX * 2, 1);
-    fillText(ctx, ch.level, cx, y + S.levelY, {
-      size: TYPE.small, weight: 'bold',
-      color: ch.evolve ? C.cinnabarDim : C.paperInkSoft,
-      align: 'center', tabular: true, maxW: cw - S.padX * 2,
-    });
-    ctx.restore();
+    this.cardSpec.checked++;
   }
 
-  // 竖屏窄机：图标在左、文案在右的三行堆叠纸卡（墨海手记）
-  _drawCardStacked(ctx, c, ch, appear, i, t, fadeMul = 1) {
-    const S = this._slots;
-    const cat = this._cat(ch);
-    const oy = (1 - appear) * 12;
-    const x = c.x, y = c.y + oy, cw = c.w, chh = c.h;
-    const padX = S.padX;
-    ctx.save();
-    ctx.globalAlpha = appear * fadeMul;
-    PaperCard(ctx, { x, y, w: cw, h: chh }, {
-      cut: 10, fill: cat.bg, stroke: cat.line, shadow: true,
-      grainLines: 6, stains: 1, nails: false, lineWidth: ch.evolve ? 1.6 : 1.1,
-    });
-    ctx.save();
-    inkCut(ctx, { x, y, w: cw, h: chh }, 10);
-    ctx.clip();
-    ctx.fillStyle = cat.band;
-    ctx.fillRect(x, y, cw, S.band);
-    ctx.fillStyle = tokAlpha(C.paperShadow, 0.7);
-    ctx.fillRect(x, y + S.band - 1, cw, 1);
-    ctx.restore();
-    if (ch.evolve && cat.seal) inkSeal(ctx, x + cw - 22, y + chh - 24, 28, cat.seal, { alpha: 0.92, rotate: 0.05 });
-
-    const bandBase = y + S.band / 2 + 3;
-    fillText(ctx, cat.tag, x + padX, bandBase, { size: TYPE.tiny, weight: 'bold', color: cat.ink });
-    const rar = this._rarity(ch);
-    const syn0 = this._synergy(ch);
-    const rarTone = rar.label === '传说' ? C.cinnabar : rar.label === '普通' ? C.paperInkSoft : C.brassDim;
-    fillText(ctx, rar.label, x + cw - padX, bandBase, { size: TYPE.caption, weight: 'bold', color: rarTone, align: 'right' });
-    this._p18Badge(ctx, ch, x, y, cw, S.band);
-
-    // 图标：木刻/铜版画线描，左侧方章位（无圆团）
-    const iconCX = x + padX + S.iconSize / 2;
-    const iconCY = y + S.band + (chh - S.band) / 2;
-    const iconKind = ch.icon || (ch.evolve ? 'evolve' : ch.kind);
-    this._icon(ctx, iconKind, iconCX, iconCY, S.iconSize, ch.evolve ? C.cinnabarDim : C.paperInk);
-    if (ch.evolve && ch.icon && ch.icon.indexOf('evo_') === 0) {
-      this._lineageBadge(ctx, ch.icon.slice(4), iconCX, iconCY, S.iconSize, appear);
-    }
-
-    const tx = x + padX + S.iconSize + S.textGap;
-    const textW = x + cw - padX - tx - (ch.evolve ? 24 : 0);
-    const levelColor = ch.evolve ? C.cinnabarDim : C.paperInkSoft;
-    fillText(ctx, ch.level, x + cw - padX, y + S.titleY, {
-      size: TYPE.small, weight: 'bold', align: 'right', tabular: true, color: levelColor,
-    });
-    setFont(ctx, TYPE.small, 'bold');
-    const lw = ctx.measureText(String(ch.level)).width;
-    fillText(ctx, this._cardTitle(ch, false), tx, y + S.titleY, {
-      size: S.tight ? 15 : 16, weight: 'bold', color: cat.title,
-      maxW: Math.max(40, textW - lw - 8),
-    });
-    const desc = this._cardDesc(ch, true);
-    setFont(ctx, TYPE.body);
-    drawParagraph(ctx, wrapLines(ctx, desc, textW, 2), tx, y + S.descY, S.descLH, {
-      size: TYPE.body, color: C.paperInkSoft, maxW: textW,
-    });
-    const syn = this._synergy(ch);
-    if (syn) {
-      const py = y + S.synY;
-      inkCut(ctx, { x: tx, y: py, w: textW, h: S.synH }, 5);
-      ctx.fillStyle = syn.ready ? tokAlpha(C.brass, 0.18) : tokAlpha(C.paperHi, 0.55);
-      ctx.fill();
-      ctx.strokeStyle = syn.ready ? tokAlpha(C.brassDim, 0.9) : tokAlpha(C.paperInkSoft, 0.42);
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      fillText(ctx, this._synText(syn, ch, true), tx + textW / 2, py + S.synH / 2 + 4, {
-        size: 11, weight: syn.ready ? 'bold' : '',
-        color: syn.ready ? C.cinnabarDim : C.paperInkSoft,
-        align: 'center', maxW: textW - 8,
-      });
-    }
-    ctx.restore();
-  }
-
-  render(ctx) {
+  // 墨海遮罩独立一层：由 game.render 画在 HUD / Boss 预警之下，不遮战斗状态
+  renderBackdrop(ctx) {
     const fading = this.isFading();
     if (!this.active && !fading) return;
     const w = this.w, h = this.h;
     const t = this.time;
     const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     const closeK = fading ? Math.max(0, 1 - (now - this._closeAt) / (MOTION.fast * 1000)) : 1;
-
     ctx.save();
     ctx.globalAlpha = closeK;
-    // 墨海遮罩：实墨底 + 单主光暗角，不叠旧深绿半透明
-    ctx.fillStyle = tokAlpha(C.inkWash, 0.95);
+    // 墨海遮罩：实墨底 + 单主光暗角；顶部留出较浅的 HUD 安全带
+    const topBand = this._compact ? 58 : 68;
+    ctx.fillStyle = tokAlpha(C.inkWash, 0.90);
     ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = tokAlpha(C.inkWash, 0.55);
+    ctx.fillRect(0, 0, w, topBand);
     const vg = ctx.createRadialGradient(w / 2, h * 0.42, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.78);
     vg.addColorStop(0, tokAlpha(C.tide, 0.16));
     vg.addColorStop(1, tokAlpha(C.inkWash, 0.72));
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, w, h);
-    // 手记暗纹：两道淡浪线
-    ctx.save();
     ctx.strokeStyle = tokAlpha(C.wave, 0.10);
     ctx.lineWidth = 1;
     for (let l = 0; l < 2; l++) {
@@ -884,24 +842,37 @@ export class LevelUp {
       ctx.stroke();
     }
     ctx.restore();
+  }
+
+  render(ctx, opts = {}) {
+    const fading = this.isFading();
+    if (!this.active && !fading) return;
+    if (opts.backdrop !== false) this.renderBackdrop(ctx);
+    const w = this.w, h = this.h;
+    const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const closeK = fading ? Math.max(0, 1 - (now - this._closeAt) / (MOTION.fast * 1000)) : 1;
+
+    ctx.save();
+    ctx.globalAlpha = closeK;
 
     const hd = this._header;
-    const titleBase = hd.y + (this._compact ? 32 : 40);
-    const subBase = titleBase + (this._compact ? 18 : 20);
-    const chipY = subBase + (this._compact ? 10 : 14);
+    const compact = this._compact;
+    const titleBase = hd.y + (compact ? 31 : 37);
+    const rowY = hd.y + (compact ? 48 : 56);
+    const rowH = 20;
 
-    fillText(ctx, this.eyebrow || 'T I D E   G A T E', w / 2, hd.y + (this._compact ? 9 : 10), {
-      size: TYPE.tiny, weight: 'bold', color: tokAlpha(C.brass, 0.9), align: 'center',
+    // 页眉第 1 行：小眉 + 标题（提示只做一行小眉，不铺大段说明）
+    fillText(ctx, this.hint || this.eyebrow || 'T I D E   G A T E', w / 2, hd.y + (compact ? 8 : 10), {
+      size: TYPE.tiny, weight: 'bold', color: this.hint ? C.brassHi : tokAlpha(C.brass, 0.9), align: 'center',
     });
     const titleText = this.title || (this.playerId === null ? '潮 流 闸 口' : `P${this.playerId + 1} · 潮 流 闸 口`);
     fillText(ctx, titleText, w / 2, titleBase, {
       size: TYPE.title, weight: 'bold', color: C.bone, align: 'center',
     });
-    // 朱砂小印：贴在标题右侧（空间不够则不画，不压标题）
     setFont(ctx, TYPE.title, 'bold');
     const titleW = ctx.measureText(titleText).width;
     const sealX = w / 2 + titleW / 2 + 22;
-    if (sealX + 14 < w - 8) inkSeal(ctx, sealX, titleBase - 10, 28, '择', { alpha: 0.9 });
+    if (sealX + 14 < w - 8) inkSeal(ctx, sealX, titleBase - 10, 26, '择', { alpha: 0.9 });
 
     const BF = CONFIG.buildFocus || {};
     const passiveSet = new Set(BF.passives || []);
@@ -917,88 +888,99 @@ export class LevelUp {
     const wShown = Math.min(activeN, SL.weapons), pShown = Math.min(passiveN, SL.passives);
     const pickN = this.pickedSet ? this.pickedSet.size : 0;
     const pickTag = this.picksRequired > 1 ? `双选 ${pickN}/${this.picksRequired}` : '单选';
-    const slotHint = wFull && pFull
-      ? `${pickTag} · 槽位已满 ${wShown}/${SL.weapons} · ${pShown}/${SL.passives}，只出升级与补给`
-      : wFull
-        ? `${pickTag} · 武器槽 ${wShown}/${SL.weapons} 已满，只出升级与被动`
-        : pFull
-          ? `${pickTag} · 被动槽 ${pShown}/${SL.passives} 已满，只出升级与武器`
-          : `${pickTag} · 武器 ${wShown}/${SL.weapons} · 被动 ${pShown}/${SL.passives}`;
-    const subText = this.hint ? `${this.hint} · ${pickTag}` : slotHint;
-    fillText(ctx, subText, w / 2, subBase, {
-      size: TYPE.body, color: this.hint ? C.brassHi : ((wFull || pFull) ? C.waveHi : C.boneDim),
-      align: 'center', maxW: w - SPACE.xxl * 2,
+
+    // 页眉第 2 行（唯一一行）：双选进度 + 当前构筑 + 槽位，全部短标签，不换行长词
+    const rowX0 = hd.x;
+    const rowX1 = hd.x + hd.w;
+    const rowMid = rowY + rowH / 2;
+    // 左：双选进度墨牌
+    setFont(ctx, TYPE.small, 'bold');
+    const pickW = Math.ceil(ctx.measureText(pickTag).width) + 16;
+    inkCut(ctx, { x: rowX0, y: rowY, w: pickW, h: rowH }, 4);
+    ctx.fillStyle = C.ink2;
+    ctx.fill();
+    ctx.strokeStyle = tokAlpha(C.brass, 0.72);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    fillText(ctx, pickTag, rowX0 + pickW / 2, rowMid + 4, {
+      size: TYPE.small, weight: 'bold', color: C.brassHi, align: 'center', tabular: true,
     });
 
-    // 当前构筑摘要：墨底黄铜刻度小牌
-    if (this.weapons) {
+    // 右：武器/被动槽位
+    const slotText = `武 ${wShown}/${SL.weapons} · 被 ${pShown}/${SL.passives}`;
+    setFont(ctx, TYPE.caption);
+    const slotW = Math.ceil(ctx.measureText(slotText).width);
+    fillText(ctx, slotText, rowX1, rowMid + 4, {
+      size: TYPE.caption, weight: (wFull || pFull) ? 'bold' : '', align: 'right',
+      color: (wFull || pFull) ? C.brassHi : C.boneDim,
+    });
+
+    // 中：当前构筑（紧凑小方章）；空间不足时只保留能放下的数量 +N
+    const gapRow = SPACE.xs;
+    const midX0 = rowX0 + pickW + gapRow;
+    const midX1 = rowX1 - slotW - gapRow;
+    const midW = Math.max(0, midX1 - midX0);
+    this.headerLayout = {
+      row: { x: rowX0, y: rowY, w: rowX1 - rowX0, h: rowH },
+      progress: { x: rowX0, y: rowY, w: pickW, h: rowH },
+      slots: { x: rowX1 - slotW, y: rowY, w: slotW, h: rowH },
+      build: { x: midX0, y: rowY, w: midW, h: rowH },
+    };
+    if (this.weapons && midW >= 44) {
       const owned = BUILD_GLYPH.filter(([id]) => (this.weapons[id] | 0) > 0);
+      const label = '构筑';
+      setFont(ctx, TYPE.caption);
+      const lw = Math.ceil(ctx.measureText(label).width);
       if (owned.length) {
-        const by = chipY;
-        const gapChip = SPACE.xxs;
-        const chipW = 30;
-        const chipH = 18;
-        const label = '当前构筑';
-        const maxChips = Math.max(1, Math.min(10, Math.floor((w * 0.62 - 64) / (chipW + gapChip))));
-        const shown = owned.slice(0, maxChips);
-        const more = owned.length > shown.length;
-        setFont(ctx, TYPE.caption);
-        const lw = ctx.measureText(label).width;
-        const totalW = lw + SPACE.xs + shown.length * chipW + Math.max(0, shown.length - 1) * gapChip + (more ? 16 : 0);
-        let bx = snap((w - totalW) / 2);
-        fillText(ctx, label, bx, by + 13, { size: TYPE.caption, color: C.boneFaint });
-        bx = snap(bx + lw + SPACE.xs);
-        for (const [id, glyph] of shown) {
-          const lv = this.weapons[id] | 0;
-          inkCut(ctx, { x: bx, y: by, w: chipW, h: chipH }, 3);
-          ctx.fillStyle = C.ink2;
-          ctx.fill();
-          ctx.strokeStyle = lv >= 5 ? tokAlpha(C.brassHi, 0.85) : tokAlpha(C.brass, 0.45);
-          ctx.lineWidth = 1;
-          ctx.stroke();
-          fillText(ctx, `${glyph}${lv}`, bx + chipW / 2, by + 13, {
-            size: TYPE.tiny, weight: 'bold', align: 'center', tabular: true, maxW: chipW - 4,
-            color: lv >= 5 ? C.brassHi : C.bone,
-          });
-          bx += chipW + gapChip;
+        const chipW = 26, chipH = 18, gapChip = 4;
+        const remain = midW - lw - gapRow;
+        const maxChips = Math.max(0, Math.floor((remain + gapChip) / (chipW + gapChip)));
+        if (maxChips > 0) {
+          const shown = owned.slice(0, maxChips);
+          const more = owned.length - shown.length;
+          let bx = midX0;
+          fillText(ctx, label, bx, rowMid + 4, { size: TYPE.caption, color: C.boneFaint });
+          bx += lw + gapRow;
+          for (const [id, glyph] of shown) {
+            const lv = this.weapons[id] | 0;
+            inkCut(ctx, { x: bx, y: rowY + 1, w: chipW, h: chipH }, 3);
+            ctx.fillStyle = C.ink2;
+            ctx.fill();
+            ctx.strokeStyle = lv >= 5 ? tokAlpha(C.brassHi, 0.85) : tokAlpha(C.brass, 0.45);
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            fillText(ctx, `${glyph}${lv}`, bx + chipW / 2, rowMid + 2, {
+              size: TYPE.caption, weight: 'bold', align: 'center', tabular: true,
+              color: lv >= 5 ? C.brassHi : C.bone,
+            });
+            bx += chipW + gapChip;
+          }
+          if (more > 0) {
+            fillText(ctx, `+${more}`, bx + 2, rowMid + 4, { size: TYPE.tiny, color: C.boneFaint });
+          }
+        } else {
+          fillText(ctx, `构筑 ${owned.length} 件`, midX0, rowMid + 4, { size: TYPE.caption, color: C.boneFaint });
         }
-        if (more) {
-          fillText(ctx, `+${owned.length - shown.length}`, bx, by + 13, { size: TYPE.caption, color: C.boneFaint });
-        }
+      } else {
+        fillText(ctx, '构筑 · 空', midX0, rowMid + 4, { size: TYPE.caption, color: C.boneFaint });
       }
     }
 
+    // 三张卡：无遮挡；卡面规范实测
+    this.cardSpec = { checked: 0, violations: [] };
+    this.lastCardLayouts = [];
     for (let i = 0; i < this.cards.length; i++) {
       const ch = this.choices[i];
       if (!ch) continue;
       const appear = this._appear(i);
-      this._drawCard(ctx, this.cards[i], ch, appear, i, t, closeK);
-      if (this.pickedSet.has(i)) {
-        const c = this.cards[i];
-        const oy = (1 - appear) * 18;
-        ctx.save();
-        ctx.globalAlpha = closeK * 0.62;
-        inkCut(ctx, { x: c.x, y: c.y + oy, w: c.w, h: c.h }, 10);
-        ctx.fillStyle = C.ink;
-        ctx.fill();
-        ctx.globalAlpha = closeK;
-        ctx.strokeStyle = C.cinnabar;
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-        inkSeal(ctx, c.x + c.w / 2, c.y + oy + c.h / 2, 46, '已选', { alpha: 0.96, rotate: -0.05 });
-        ctx.restore();
-      }
+      this._drawCard(ctx, this.cards[i], ch, appear, i, this.time, closeK);
       if (this._closing > 0 && this._picked === i) {
         const c = this.cards[i];
-        const oy = (1 - appear) * 18;
         ctx.save();
         ctx.globalAlpha = closeK * 0.9;
-        inkCut(ctx, { x: c.x, y: c.y + oy, w: c.w, h: c.h }, 10);
-        ctx.fillStyle = tokAlpha(C.cinnabar, 0.10);
-        ctx.fill();
-        ctx.globalAlpha = closeK;
         ctx.strokeStyle = C.cinnabar;
         ctx.lineWidth = 2.4;
+        inkCut(ctx, { x: c.x, y: c.y, w: c.w, h: c.h }, 10);
         ctx.stroke();
         ctx.restore();
       }
@@ -1026,6 +1008,11 @@ export class LevelUp {
       });
     }
     ctx.restore();
+  }
+
+  // 供探针/自检读取：图标位接入状态（P20-06 未到先用 P20-01 六图标）
+  iconAsset() {
+    return iconSlotInfo();
   }
 
   // 进化承接徽标：主图标右上侧挂原武器小方章（木刻线描，不用圆团）

@@ -1378,6 +1378,7 @@ export class Game {
     this._dailyNoted = false;   // 本局是否已计入每日目标（复活不重复计）
     this.director = new Director();
     this.levelup = new LevelUp(this.viewW, this.viewH, this.images);
+    this.levelup.sound = this.sound;
     this.slowmo = 0;
     this.hitstop = 0;          // 命中顿帧剩余时间（只给中/重档，避免小伤害抖屏）
     this._hitstopLock = 0;
@@ -2769,6 +2770,7 @@ export class Game {
     if (!this._choiceCueAt || nowMs - this._choiceCueAt > 80) {
       this._choiceCueAt = nowMs;
       this.sound.play('levelup');
+      this.sound.play('cardFlip');
       if (ritual.oneAway || ritual.hasEvolve || ritual.hasNewWeapon) this.sound.play('item');
     }
     if (ritual.hasEvolve) {
@@ -2811,6 +2813,8 @@ export class Game {
       if (lv.isPicked(idx)) {
         lv.notice = '这张已选过 · 换个方向';
         lv.noticeT = 1.6;
+        lv._deny = { idx, t: 0.18 };
+        this.sound.play('cardDeny');
       }
       return false;
     }
@@ -2914,6 +2918,8 @@ export class Game {
       }
     }
     lv.markPicked(idx);
+    // 盖章短音效（选中反馈）；进化卡仍有专属 evolve 演出音
+    this.sound.play('cardStamp');
     // 选卡确认：进化卡由 evolve 事件统一发声，普通卡给一声轻确认
     if (!ch.evolve) this.sound.play('item');
     const pickedSource = this._choiceSource;
@@ -7981,6 +7987,20 @@ export class Game {
     if (this.spectacle && !this.online && this.scene !== 'result') {
       this.spectacle.renderScreen(ctx, this.viewW, this.viewH, this.sea.time);
     }
+    // P20-04 升级三选图层级：遮罩先于 HUD / Boss 预警绘制，
+    // 保证模态打开时战斗状态与 Boss 前摇预警仍然亮着可读，不被全屏遮罩吞掉。
+    const lvLayer = !!(this.levelup && (this.levelup.active || this.levelup.isFading()));
+    if (lvLayer) {
+      if (this.settings) this.levelup.colorblind = !!this.settings.colorblind;
+      this.levelup.renderBackdrop(ctx);
+      if (this.boss && this.boss.active) {
+        const bz = (cam.zoom || 1) * (1 + (cam.punchK || 0));
+        ctx.save();
+        if (bz !== 1) ctx.scale(bz, bz);
+        this.boss.renderOver(ctx, cam);
+        ctx.restore();
+      }
+    }
     // ⑥ 屏幕UI → 道具槽 → 摇杆（结算面板下隐藏，避免 HUD 与结算文案打架）
     if (this.scene !== 'result') {
       // 安全区适配：HUD/道具槽在扣除刘海/圆角后的矩形内排版；摇杆仍用整屏坐标
@@ -7992,25 +8012,45 @@ export class Game {
       const ow = this.viewW, oh = this.viewH;
       this.viewW = sw;
       this.viewH = sh;
-      // 升级面板打开时压掉地图横幅：否则横幅文字会和「潮流闸口」标题叠在一起
-      if (this.hud) this.hud.hideBanner = !!(this.levelup && this.levelup.active);
-      this.mode.renderUI(this);
-      this._drawItems(ctx, sw);
-      // 操作轴按钮：画在安全区内、道具槽之后，压不到 HUD 血条；热区用同一份几何
-      if (this.players) {
-        for (const p of this.players) {
-          if (p.actions) p.actions.renderUI(ctx, sw, sh, p, this.players.length);
-        }
+      // 升级/契约模态：压掉普通地图横幅与次要 HUD（道具槽/摇杆/小地图），只保留紧凑战斗状态条
+      const modalActive = lvLayer || !!(this.contracts && this.contracts.activeOffer);
+      if (this.hud) {
+        this.hud.hideBanner = lvLayer;
+        this.hud.modalCompact = modalActive;
       }
-      this._renderPickupFly(ctx, sw, sa);
+      this.mode.renderUI(this);
+      if (!modalActive) {
+        this._drawItems(ctx, sw);
+        // 操作轴按钮：画在安全区内、道具槽之后，压不到 HUD 血条；热区用同一份几何
+        if (this.players) {
+          for (const p of this.players) {
+            if (p.actions) p.actions.renderUI(ctx, sw, sh, p, this.players.length);
+          }
+        }
+        this._renderPickupFly(ctx, sw, sa);
+      }
       this.viewW = ow;
       this.viewH = oh;
       ctx.restore();
-      this.input.render(ctx);
+      if (!modalActive) this.input.render(ctx);
+    }
+    if (!(lvLayer || !!(this.contracts && this.contracts.activeOffer))) {
+      // 非模态帧显式复位，避免下一帧模态关闭后 HUD 仍停在紧凑态
+      if (this.hud && this.hud.modalCompact) this.hud.modalCompact = false;
     }
 
-    // 升级三选一（覆盖在最上层）
-    if (this.levelup && (this.levelup.active || this.levelup.isFading())) this.levelup.render(ctx);
+    // 升级三选一：只画卡面内容（遮罩已在 HUD 之前）；Boss 预警前摇再压一层，绝不被卡片遮住
+    if (lvLayer) {
+      this.levelup.render(ctx, { backdrop: false });
+      if (this.boss && this.boss.active
+        && (this.boss.state === 'telegraph' || this.boss.state === 'rise' || this.boss.moveLabelT > 0)) {
+        const bz = (cam.zoom || 1) * (1 + (cam.punchK || 0));
+        ctx.save();
+        if (bz !== 1) ctx.scale(bz, bz);
+        this.boss.renderOver(ctx, cam);
+        ctx.restore();
+      }
+    }
 
     // 撤离结算（成功/沉船共用同一面板）
     if (this.scene === 'result' && this.result.active) this.result.render(ctx);
