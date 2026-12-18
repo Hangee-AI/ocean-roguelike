@@ -14,6 +14,7 @@
 - **制作方式**：100% 自绘矢量（Python 几何 SVG path → 无头 Chromium 栅格化 → PNG/WebP）；**0 AI 位图、0 外部素材、0 字体嵌入**。
 - **自检**：`python3 assets/p20/tools/verify_assets.py` → **checks=1703 / errors=0**。
 - **视觉约束**：仅 6 令牌色、统一线宽（128 viewBox: 5.5/2.6/2.4）、唯一左上 45° 光、无 emoji / 浅色圆团 / 混合笔触；旧 `assets/icons/*` Meowa 位图未改动、未混入本包。
+- **远端推送**：`BLOCKED_AUTH`（提供的 PAT 经 GitHub API 为 **401 Bad credentials**），按约定立即停手改走 **bundle 交付**，未推 main、未 force、未伪造 push 证明（见 §8）。
 
 ---
 
@@ -195,6 +196,28 @@ checks=1703 errors=0
 
 ## 8. git ls-remote 证明
 
-（推送后补录于本文件末尾；操作全程仅用临时 `GIT_ASKPASS`，PAT 未写入仓库或日志。）
+- **远端推送：BLOCKED_AUTH / 未交付到远端。**
+  - `git push -u origin deliver/P20-06` 返回：`remote: Invalid username or token. Password authentication is not supported for Git operations.`（退出码 128）。
+  - 同一凭据请求 `GET https://api.github.com/user` → **HTTP 401**，响应 `{"message": "Bad credentials", ...}`（凭据无效/已失效）。
+  - 按任务约定「403 立刻停手走 bundle，不报假 push」立即停手；未推 `main`、未 `push -f`、未改远端 URL；token 未写入任何仓库文件、报告或 git 提交（仅临时 `/tmp/askpass.sh`）。
+- **`git ls-remote` 实际输出（匿名可读，证明远端无本分支）：**
 
-<!-- LSREMOTE_PROOF -->
+```text
+$ git ls-remote https://github.com/Hangee-AI/ocean-roguelike.git refs/heads/deliver/P20-06
+(无输出；远端不存在 deliver/P20-06)
+
+$ git ls-remote --heads https://github.com/Hangee-AI/ocean-roguelike.git | wc -l
+72
+
+$ git ls-remote --tags https://github.com/Hangee-AI/ocean-roguelike.git p19-rc1
+0942d678ff04946731818a468ff6f3898d7c7d56	refs/tags/p19-rc1
+```
+
+- **实际交付（bundle，替代推送）：**
+  - 本地分支：`deliver/P20-06`（基线 `p19-rc1` = `09c3b8a`）；交付 HEAD 以 `git log -1 --oneline deliver/P20-06` 为准（本报告随最终提交入库）。
+  - 共享盘 bundle：`/trae/shared/agv2_61d84177bf03fe6348c895adf254f045a8a97687/P20-06/P20-06.bundle`
+  - 工作区副本：`/workspace/P20-06.bundle`（便于直接取用）
+  - 范围：`deliver/P20-06 ^p19-rc1`（仅含本任务 2 个提交；前置 `p19-rc1` tag → `09c3b8a`，远端 tag 可匿名读取，接收方先 `git fetch origin tag p19-rc1` 即可；不重复携带 P19 历史大包）。
+  - 校验：同目录 `P20-06.bundle.sha256`（`sha256sum P20-06.bundle`）；共享盘另附本报告副本 `REPORT_P20-06.md`。
+  - 应用方式：`git fetch <bundle> deliver/P20-06:deliver/P20-06` 或 `git bundle unbundle <bundle>`；随后 `git checkout deliver/P20-06` 即可看到 `assets/p20/` 与三份文档。
+- **补推方式（凭据恢复后）**：在仓库根执行 `git push -u origin deliver/P20-06`（非 force）；无需重做资产。
