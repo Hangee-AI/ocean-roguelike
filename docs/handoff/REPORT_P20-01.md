@@ -102,7 +102,12 @@
 
 ## 6. 分支与远端证明
 
-__LS_REMOTE__
+- 本地分支：`deliver/P20-01`，HEAD = `7b06707`（代码 `117f1f0` + 文档/媒体 `7b06707`）
+- **推送阻塞（按 403 同类处理停手走 bundle）**：`git push -u origin deliver/P20-01` 经临时 `GIT_ASKPASS`（Python `memfd_create`，未落盘）返回 `RC 128 / remote: Invalid username or token`；GitHub API `GET /user` 同样 `401 Unauthorized`。未出现 403 权限拒绝，而是所给 PAT 本身鉴权失败（401），按任务书“403 立即停手走 bundle”的同级阻断处理：停止远端写入，不 force、不改 main。
+- 远端只读复核（`git ls-remote https://github.com/Hangee-AI/ocean-roguelike.git refs/heads/deliver/P20-01`，未认证公开读取）：输出为空（分支尚未推上远端），见 `evidence/ls-remote.txt`。
+- 交付 bundle：`/trae/shared/agv2_f56419f4d5e04fe9a8bf23326d491ae3ca6fc92b/P20-01/p20-01-deliver.bundle`（含 `p19-rc1..deliver/P20-01` 全量提交：代码 `117f1f0` + 报告/截图/视频/证据 `7b06707` 及本行所在 docs 提交）
+- 应用方式（有权限者）：`git fetch <bundle> deliver/P20-01:deliver/P20-01 && git push origin deliver/P20-01`
+- 换用有效 PAT 后由本分支直接推送即可；无需改代码。
 
 ## 7. 已知限制 / 未做
 
