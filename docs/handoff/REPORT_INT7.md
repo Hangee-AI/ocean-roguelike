@@ -124,6 +124,16 @@ fd3e59035c7288cfa99068a35cd77d57b8ecb78d	refs/tags/p20-rc1^{}
 - `git cat-file -t p20-rc2` → `tag`；`git rev-parse p20-rc2^{commit}` → `57476088a9e6a3a97fd50ac9813ec3e106ff8cab`。
 - `p20-rc1` 未移动：tag 对象仍为 `c08de15401f68a635a0eb3cc52a07cc26b5ee103` → commit `fd3e59035c7288cfa99068a35cd77d57b8ecb78d`。
 - `main` 未推：`git ls-remote origin refs/heads/main` 仍为 `28244a074c7b9d66eeaa8784973392cf43709bac`。
+- 报告与证据提交：`5747608..eb02091  p20/integration -> p20/integration`（非 force）。推送后 `git ls-remote` 实测（`evidence/ls-remote-final.txt`）：
+
+```text
+eb0209166b5f3f2e0a38117a5585641879f8b2f7	refs/heads/p20/integration
+c08de15401f68a635a0eb3cc52a07cc26b5ee103	refs/tags/p20-rc1
+fd3e59035c7288cfa99068a35cd77d57b8ecb78d	refs/tags/p20-rc1^{}
+47c4d8caf6a80a12762a90f5cbcd4e4c7785c0e4	refs/tags/p20-rc2
+57476088a9e6a3a97fd50ac9813ec3e106ff8cab	refs/tags/p20-rc2^{}
+```
+
 - 本报告与证据作为 `5747608` 之后的 docs-only 提交推送，不改 `js/**` 与最终代码提交；tag `p20-rc2` 保持指向 `5747608`。
 
 ## 7. 说明与残留
