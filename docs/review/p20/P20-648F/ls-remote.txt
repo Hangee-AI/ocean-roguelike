@@ -1,0 +1,10 @@
+$ GIT_ASKPASS=<temp> GIT_TERMINAL_PROMPT=0 git -c credential.helper= ls-remote origin refs/heads/deliver/P20-648F refs/heads/main refs/tags/p20-rc2 refs/tags/p20-rc2^{} refs/tags/p20-rc1 refs/tags/p19-rc1
+286c39f673066a156b823b6877beb63dc50788e7	refs/heads/deliver/P20-648F
+28244a074c7b9d66eeaa8784973392cf43709bac	refs/heads/main
+0942d678ff04946731818a468ff6f3898d7c7d56	refs/tags/p19-rc1
+09c3b8a064b4f3e204c671486f20b73e405184aa	refs/tags/p19-rc1^{}
+c08de15401f68a635a0eb3cc52a07cc26b5ee103	refs/tags/p20-rc1
+fd3e59035c7288cfa99068a35cd77d57b8ecb78d	refs/tags/p20-rc1^{}
+47c4d8caf6a80a12762a90f5cbcd4e4c7785c0e4	refs/tags/p20-rc2
+57476088a9e6a3a97fd50ac9813ec3e106ff8cab	refs/tags/p20-rc2^{}
+EXIT=0
