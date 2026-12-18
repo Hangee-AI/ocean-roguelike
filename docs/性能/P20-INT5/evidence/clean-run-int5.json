@@ -1,0 +1,298 @@
+{
+  "html": "/tmp/int5-play/ocean-playable-p20i/ocean-roguelike.html",
+  "url": "file:///tmp/int5-play/ocean-playable-p20i/ocean-roguelike.html?seed=p19firstrun5&tlm=off",
+  "startedAt": "2026-12-18 13:31:40",
+  "worldReadySec": 1.45,
+  "menu": {
+    "scene": "menu",
+    "modes": [
+      "单人清图",
+      "同屏双人",
+      "海王试炼",
+      "每日潮汐",
+      "无尽航行",
+      "断粮航线",
+      "残躯试航"
+    ],
+    "ships": [
+      "帆船",
+      "撞角船",
+      "灯船",
+      "破冰号",
+      "渔火号"
+    ],
+    "startBtn": true,
+    "visibleModes": [
+      "同屏双人",
+      "海王试炼",
+      "每日潮汐",
+      "无尽航行",
+      "断粮航线",
+      "残躯试航"
+    ]
+  },
+  "afterClick": {
+    "scene": "game",
+    "players": 1,
+    "novice": false
+  },
+  "runSec": 1.54,
+  "result": {
+    "ok": true,
+    "scene": "result",
+    "result": true,
+    "win": true,
+    "time": 180,
+    "score": 11200,
+    "level": 9,
+    "kills": 736,
+    "evoNames": [
+      "连环炮阵",
+      "深渊拖网"
+    ],
+    "contracts": [
+      {
+        "t": 35,
+        "id": "sacrifice",
+        "decision": "reject"
+      },
+      {
+        "t": 55,
+        "id": "heavyTide",
+        "decision": "reject"
+      },
+      {
+        "t": 70,
+        "id": "calmSea",
+        "decision": "reject"
+      }
+    ],
+    "boss": {
+      "t": 140,
+      "type": "reef"
+    },
+    "firstUpgrade": 6,
+    "firstEvo": {
+      "t": 62.1,
+      "name": "深渊拖网"
+    },
+    "resultView": {
+      "win": true,
+      "canShare": true,
+      "canRecord": true,
+      "online": false,
+      "pvp": null,
+      "seed": "p19firstrun5",
+      "cause": "被风暴吞没",
+      "causeKey": "storm",
+      "tip": "",
+      "nearMiss": null,
+      "nextTip": "",
+      "narrative": {
+        "map": "珊瑚礁湖",
+        "text": "礁湖的缺口重新合拢，你带着一株活珊瑚驶出了环礁。"
+      },
+      "kills": 736,
+      "time": 180.02499999999242,
+      "level": 9,
+      "comboBest": 698,
+      "comboRuns": 0,
+      "dpsCurve": [
+        184,
+        217,
+        316,
+        515,
+        887,
+        834,
+        780,
+        1236,
+        1112,
+        1063,
+        1855,
+        1639,
+        825,
+        1670,
+        1468,
+        1365,
+        1881,
+        1531,
+        0
+      ],
+      "dpsPeak": 188,
+      "luck": {
+        "rareCards": 3,
+        "epicChest": 0,
+        "legendary": 2
+      },
+      "weapons": {
+        "broadside": 5,
+        "sail": 1,
+        "lightning": 0,
+        "lantern": 0,
+        "dolphin": 0,
+        "whirlpool": 0,
+        "charge": 0,
+        "frost": 0,
+        "tentacle": 0,
+        "mine": 0,
+        "beacon": 0,
+        "ballista": 0,
+        "whalesong": 0,
+        "trawl": 2,
+        "depthcharge": 3,
+        "whaleoil": 1,
+        "compass": 1,
+        "ram": 0,
+        "net": 0,
+        "school": 0,
+        "tide": 1,
+        "keel": 0,
+        "loader": 0,
+        "ember": 0,
+        "undertow": 0,
+        "barnacle": 0
+      },
+      "evolved": true,
+      "evoNames": [
+        "连环炮阵",
+        "深渊拖网"
+      ],
+      "players": null,
+      "score": 11200,
+      "relics": 766,
+      "bossRelics": 0,
+      "bossKilled": false,
+      "bossId": "reef",
+      "doubled": false,
+      "totalRelics": 766,
+      "canRevive": false,
+      "canRematch": false,
+      "adAvailable": false,
+      "adConfigured": false,
+      "daily": {
+        "day": "20261218",
+        "done": 2,
+        "total": 3,
+        "claimable": true,
+        "claimableCount": 2,
+        "reward": 40,
+        "items": [
+          {
+            "id": "runs",
+            "label": "今日完成 3 局",
+            "cur": 1,
+            "target": 3,
+            "done": false,
+            "claimed": false,
+            "reward": 15
+          },
+          {
+            "id": "kills",
+            "label": "今日击杀 60 条",
+            "cur": 736,
+            "target": 60,
+            "done": true,
+            "claimed": false,
+            "reward": 20
+          },
+          {
+            "id": "evolve",
+            "label": "单局进化 1 次",
+            "cur": 2,
+            "target": 1,
+            "done": true,
+            "claimed": false,
+            "reward": 20
+          }
+        ]
+      },
+      "lb": {
+        "rank": 1,
+        "best": {
+          "score": 11200
+        }
+      },
+      "endgame": {
+        "layer": 1,
+        "key": "tidefloor",
+        "name": "潮底",
+        "full": "第一层 · 潮底",
+        "clear": true,
+        "resultTitle": null,
+        "subtitle": "第一层 潮底 · 代价3:00 · 回报遗物与记录",
+        "preserved": "",
+        "loot": "",
+        "costText": "3:00航程 · 船沉即止",
+        "rewardText": "标准遗物 · 生涯/图鉴/成就",
+        "priorRuns": 0,
+        "best": {
+          "bestScore": 0,
+          "bestKills": 0,
+          "bestTime": 0,
+          "bestCombo": 0,
+          "bestDps": 0
+        },
+        "next": {
+          "layer": 2,
+          "key": "abyss",
+          "name": "深渊续行",
+          "full": "第二层 · 深渊续行",
+          "cost": "上限船体-25% · 本层遗物-25% · 再战90秒",
+          "reward": "遗物×2 · 稀有补给×2 · 开启第三层",
+          "brief": "深渊续行：船体-25% 遗物-25% 90s → 遗物×2 稀补×2 开海眼",
+          "btnLabel": "深渊续行"
+        }
+      },
+      "contract": {
+        "win": true,
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮/静海 · 遗物与船体原样",
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "heavyTide",
+          "calmSea"
+        ],
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "reason": "auto"
+          },
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "reason": "auto"
+          },
+          {
+            "id": "calmSea",
+            "accept": false,
+            "reason": "auto"
+          }
+        ],
+        "bonus": {
+          "calmTicks": 18,
+          "calmBonus": 0,
+          "heavyRelicMul": 1,
+          "relicsBefore": 766,
+          "relicsAfter": 766
+        },
+        "sacrifice": null
+      },
+      "nextStep": {
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮/静海 · 遗物与船体原样",
+        "lines": [
+          "拒绝 献祭/重潮/静海 · 遗物与船体原样"
+        ]
+      }
+    }
+  },
+  "errs": [],
+  "requests": [
+    "file:///tmp/int5-play/ocean-playable-p20i/ocean-roguelike.html?seed=p19firstrun5&tlm=off"
+  ],
+  "externalRequests": [],
+  "ok": true,
+  "finishedAt": "2026-12-18 13:31:45"
+}

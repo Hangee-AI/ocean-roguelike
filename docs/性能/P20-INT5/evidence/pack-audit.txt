@@ -1,0 +1,7 @@
+wrote /workspace/ocean-roguelike/docs/性能/P20-INT5/evidence/pack-audit.json
+主包：248 文件 · 3.888 MB（上限 4.00 MB，占比 97.19%，余量 0.112 MB，gzip 估算 1.842 MB）
+体积构成：.js 2.953MB/120  .png 0.47MB/116  .woff2 0.278MB/2  .jpg 0.159MB/3  .json 0.022MB/4  .txt 0.004MB/2  (none) 0.001MB/1
+Top 文件：js/game.js 426KB  js/menu.js 254.6KB  assets/fonts/nuchao-sans-body.woff2 229.7KB  js/hud.js 172.3KB  js/fish.js 121.5KB  js/weapons.js 119.9KB  assets/keyart.jpg 85.8KB  js/ship.js 79.9KB
+未用素材混入主包：0；已排除敏感/开发文件：OK
+分包候选（assets/art/）：主包 → 3.888 MB，分包 0.233 MB，全部懒加载=true，≤3.2MB=false
+PACK AUDIT: PASS

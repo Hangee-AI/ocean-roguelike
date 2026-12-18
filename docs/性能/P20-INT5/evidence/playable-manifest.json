@@ -1,0 +1,25 @@
+{
+  "version": "1587583",
+  "packageVersion": "P20-INT5",
+  "builtFrom": "p20/integration",
+  "htmlBytes": 4471981,
+  "htmlSha256": "6fe11710d19af296fea3f390268b4e8c2a10ad71a0c84cd74b854d58c2096256",
+  "zip": {
+    "file": "/tmp/int5-pkg-final/ocean-playable-p20i.zip",
+    "bytes": 2581432,
+    "sha256": "21ad04c2aa4d33c2b5873197d4b7d8e2dee5734d245c2731ef1b9dbd130345be"
+  },
+  "minigameZip": {
+    "file": "/tmp/int5-pkg-final/ocean-roguelike-p20-minigame.zip",
+    "bytes": 2190251,
+    "sha256": "5f92e20f0515ad80d219e75cfe2cfc89e9ab3e4aa6d810374b9e2b6c7266da22"
+  },
+  "files": [
+    "README.md",
+    "ocean-roguelike.html",
+    "start-linux.sh",
+    "start-macos.command",
+    "start-windows.bat",
+    "玩家可见更新.md"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "preload": true,
+  "frames": 38,
+  "atlases": 8,
+  "nineSlice": 7,
+  "frameOk": true,
+  "frameBad": false,
+  "nineOk": true,
+  "nineBad": false,
+  "nonEmpty": 18709,
+  "centerAlpha": 246,
+  "insets": [
+    12,
+    12,
+    12,
+    12
+  ],
+  "frameRect": {
+    "x": 2,
+    "y": 52,
+    "w": 48,
+    "h": 48
+  },
+  "ok": true
+}
+ATLAS RUNTIME: PASS

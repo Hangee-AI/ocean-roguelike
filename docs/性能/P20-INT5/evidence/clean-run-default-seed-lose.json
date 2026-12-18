@@ -1,0 +1,308 @@
+{
+  "html": "/tmp/int5-play/ocean-playable-p20i/ocean-roguelike.html",
+  "url": "file:///tmp/int5-play/ocean-playable-p20i/ocean-roguelike.html?seed=p19firstrun&tlm=off",
+  "startedAt": "2026-12-18 13:30:55",
+  "worldReadySec": 1.47,
+  "menu": {
+    "scene": "menu",
+    "modes": [
+      "单人清图",
+      "同屏双人",
+      "海王试炼",
+      "每日潮汐",
+      "无尽航行",
+      "断粮航线",
+      "残躯试航"
+    ],
+    "ships": [
+      "帆船",
+      "撞角船",
+      "灯船",
+      "破冰号",
+      "渔火号"
+    ],
+    "startBtn": true,
+    "visibleModes": [
+      "同屏双人",
+      "海王试炼",
+      "每日潮汐",
+      "无尽航行",
+      "断粮航线",
+      "残躯试航"
+    ]
+  },
+  "afterClick": {
+    "scene": "game",
+    "players": 1,
+    "novice": false
+  },
+  "runSec": 1.03,
+  "result": {
+    "ok": true,
+    "scene": "result",
+    "result": true,
+    "win": false,
+    "time": 145.1,
+    "score": 6885,
+    "level": 9,
+    "kills": 444,
+    "evoNames": [
+      "猎首重弩",
+      "深渊拖网"
+    ],
+    "contracts": [
+      {
+        "t": 35,
+        "id": "sacrifice",
+        "decision": "reject"
+      },
+      {
+        "t": 55,
+        "id": "heavyTide",
+        "decision": "reject"
+      },
+      {
+        "t": 70,
+        "id": "calmSea",
+        "decision": "reject"
+      }
+    ],
+    "boss": {
+      "t": 140,
+      "type": "trench"
+    },
+    "firstUpgrade": 6,
+    "firstEvo": {
+      "t": 60.8,
+      "name": "深渊拖网"
+    },
+    "resultView": {
+      "win": false,
+      "canShare": true,
+      "canRecord": true,
+      "online": false,
+      "pvp": null,
+      "seed": "p19firstrun",
+      "cause": "被河豚自爆炸沉",
+      "causeKey": "puffer",
+      "tip": "河豚鼓刺后会引爆：看到它停住发亮，先横向拉开再输出。",
+      "nearMiss": {
+        "hpGap": 8,
+        "evoGap": {
+          "name": "连环震爆",
+          "weapon": "深弹",
+          "passive": "龙骨",
+          "needW": 0,
+          "needP": 0,
+          "steps": 0,
+          "ready": true,
+          "seconds": 0
+        },
+        "evolved": 2,
+        "firstEvoAt": 60.77499999999911
+      },
+      "nextTip": "下局：升级先拿金色卡，连环震爆进化已就绪",
+      "narrative": {
+        "map": "深渊裂谷",
+        "text": "被河豚自爆炸沉。裂谷的吸力没有停，它只是把你收得更深。"
+      },
+      "kills": 444,
+      "time": 145.0916666666611,
+      "level": 9,
+      "comboBest": 397,
+      "comboRuns": 0,
+      "dpsCurve": [
+        164,
+        259,
+        98,
+        140,
+        1785,
+        794,
+        1005,
+        2312,
+        1333,
+        2663,
+        2538,
+        2196,
+        2599,
+        5211,
+        2441
+      ],
+      "dpsPeak": 521,
+      "luck": {
+        "rareCards": 2,
+        "epicChest": 0,
+        "legendary": 2
+      },
+      "weapons": {
+        "broadside": 2,
+        "sail": 0,
+        "lightning": 0,
+        "lantern": 0,
+        "dolphin": 0,
+        "whirlpool": 0,
+        "charge": 0,
+        "frost": 0,
+        "tentacle": 0,
+        "mine": 0,
+        "beacon": 0,
+        "ballista": 2,
+        "whalesong": 0,
+        "trawl": 5,
+        "depthcharge": 2,
+        "whaleoil": 0,
+        "compass": 0,
+        "ram": 0,
+        "net": 0,
+        "school": 0,
+        "tide": 2,
+        "keel": 1,
+        "loader": 0,
+        "ember": 0,
+        "undertow": 0,
+        "barnacle": 0
+      },
+      "evolved": true,
+      "evoNames": [
+        "猎首重弩",
+        "深渊拖网"
+      ],
+      "players": null,
+      "score": 6885,
+      "relics": 444,
+      "bossRelics": 0,
+      "bossKilled": false,
+      "bossId": "trench",
+      "doubled": false,
+      "totalRelics": 444,
+      "canRevive": true,
+      "canRematch": false,
+      "adAvailable": false,
+      "adConfigured": false,
+      "daily": {
+        "day": "20261218",
+        "done": 2,
+        "total": 3,
+        "claimable": true,
+        "claimableCount": 2,
+        "reward": 40,
+        "items": [
+          {
+            "id": "runs",
+            "label": "今日完成 3 局",
+            "cur": 1,
+            "target": 3,
+            "done": false,
+            "claimed": false,
+            "reward": 15
+          },
+          {
+            "id": "kills",
+            "label": "今日击杀 60 条",
+            "cur": 444,
+            "target": 60,
+            "done": true,
+            "claimed": false,
+            "reward": 20
+          },
+          {
+            "id": "evolve",
+            "label": "单局进化 1 次",
+            "cur": 2,
+            "target": 1,
+            "done": true,
+            "claimed": false,
+            "reward": 20
+          }
+        ]
+      },
+      "lb": {
+        "rank": 1,
+        "best": {
+          "score": 6885
+        }
+      },
+      "endgame": {
+        "layer": 1,
+        "key": "tidefloor",
+        "name": "潮底",
+        "full": "第一层 · 潮底",
+        "clear": false,
+        "resultTitle": null,
+        "subtitle": "第一层 潮底 · 代价3:00 · 回报遗物与记录",
+        "preserved": "",
+        "loot": "",
+        "costText": "3:00航程 · 船沉即止",
+        "rewardText": "标准遗物 · 生涯/图鉴/成就",
+        "priorRuns": 0,
+        "best": {
+          "bestScore": 0,
+          "bestKills": 0,
+          "bestTime": 0,
+          "bestCombo": 0,
+          "bestDps": 0
+        },
+        "next": {
+          "layer": 2,
+          "key": "abyss",
+          "name": "深渊续行",
+          "full": "第二层 · 深渊续行",
+          "cost": "上限船体-25% · 本层遗物-25% · 再战90秒",
+          "reward": "遗物×2 · 稀有补给×2 · 开启第三层",
+          "brief": "深渊续行：船体-25% 遗物-25% 90s → 遗物×2 稀补×2 开海眼",
+          "btnLabel": "深渊续行"
+        }
+      },
+      "contract": {
+        "win": false,
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮/静海 · 遗物与船体原样",
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "heavyTide",
+          "calmSea"
+        ],
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "reason": "auto"
+          },
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "reason": "auto"
+          },
+          {
+            "id": "calmSea",
+            "accept": false,
+            "reason": "auto"
+          }
+        ],
+        "bonus": {
+          "calmTicks": 14,
+          "calmBonus": 0,
+          "heavyRelicMul": 1,
+          "relicsBefore": 444,
+          "relicsAfter": 444
+        },
+        "sacrifice": null
+      },
+      "nextStep": {
+        "title": "潮汐契约 · 已拒绝（不扣东西）",
+        "short": "拒绝 献祭/重潮/静海 · 遗物与船体原样",
+        "lines": [
+          "拒绝 献祭/重潮/静海 · 遗物与船体原样"
+        ]
+      }
+    }
+  },
+  "errs": [],
+  "requests": [
+    "file:///tmp/int5-play/ocean-playable-p20i/ocean-roguelike.html?seed=p19firstrun&tlm=off"
+  ],
+  "externalRequests": [],
+  "ok": true,
+  "finishedAt": "2026-12-18 13:30:59"
+}
