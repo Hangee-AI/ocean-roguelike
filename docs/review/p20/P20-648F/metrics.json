@@ -1,0 +1,214 @@
+{
+  "rc2": {
+    "commit": "57476088a9e6a3a97fd50ac9813ec3e106ff8cab",
+    "branch": "deliver/P20-648F",
+    "dirty": false,
+    "manifestSha256": "fa16bfa923d453c262f8610a37e827504b5c5c5db52ecb5cecc29857432cf2ed",
+    "manifestFiles": 121,
+    "totalRuns": 648,
+    "errors": 0,
+    "dependencyGapPp": 27.8,
+    "uniqueCoreBuildsAll": 454,
+    "arms": {
+      "items": {
+        "n": 324,
+        "wins": 292,
+        "winRate": 90.1,
+        "byArch": {
+          "gunner": {
+            "n": 81,
+            "wins": 72,
+            "winRate": 88.9
+          },
+          "summon": {
+            "n": 81,
+            "wins": 71,
+            "winRate": 87.7
+          },
+          "control": {
+            "n": 81,
+            "wins": 75,
+            "winRate": 92.6
+          },
+          "newgear": {
+            "n": 81,
+            "wins": 74,
+            "winRate": 91.4
+          }
+        },
+        "archRangePp": 4.9,
+        "firstLevelAt": {
+          "mean": 21.18,
+          "median": 20.58,
+          "n": 324
+        },
+        "firstEvoAt": {
+          "mean": 65.19,
+          "median": 60.92,
+          "hit": 323
+        },
+        "firstPanelAt": {
+          "mean": 6.01,
+          "median": 6.01
+        },
+        "firstLevelMedian": 20.58,
+        "firstEvoMedian": 60.92,
+        "evoBefore90sCount": 301,
+        "evoBefore90sRatePct": 92.9,
+        "errors": 0,
+        "uniqueCoreBuilds": 243,
+        "deaths": {
+          "totalLosses": 32,
+          "top5": [
+            {
+              "causeKey": "fish",
+              "count": 8,
+              "shareOfLosses": 25.0
+            },
+            {
+              "causeKey": "shark",
+              "count": 8,
+              "shareOfLosses": 25.0
+            },
+            {
+              "causeKey": "puffer",
+              "count": 4,
+              "shareOfLosses": 12.5
+            },
+            {
+              "causeKey": "angler",
+              "count": 3,
+              "shareOfLosses": 9.4
+            },
+            {
+              "causeKey": "eel",
+              "count": 3,
+              "shareOfLosses": 9.4
+            }
+          ],
+          "byCause": {
+            "fish": 8,
+            "shark": 8,
+            "puffer": 4,
+            "angler": 3,
+            "eel": 3,
+            "ice": 3,
+            "rammer": 2,
+            "storm": 1
+          },
+          "before160s": 29,
+          "before160sShare": 90.6
+        }
+      },
+      "noitems": {
+        "n": 324,
+        "wins": 202,
+        "winRate": 62.3,
+        "byArch": {
+          "gunner": {
+            "n": 81,
+            "wins": 53,
+            "winRate": 65.4
+          },
+          "summon": {
+            "n": 81,
+            "wins": 53,
+            "winRate": 65.4
+          },
+          "control": {
+            "n": 81,
+            "wins": 46,
+            "winRate": 56.8
+          },
+          "newgear": {
+            "n": 81,
+            "wins": 50,
+            "winRate": 61.7
+          }
+        },
+        "archRangePp": 8.6,
+        "firstLevelAt": {
+          "mean": 23.31,
+          "median": 22.71,
+          "n": 324
+        },
+        "firstEvoAt": {
+          "mean": 66.23,
+          "median": 62.62,
+          "hit": 313
+        },
+        "firstPanelAt": {
+          "mean": 6.01,
+          "median": 6.01
+        },
+        "firstLevelMedian": 22.71,
+        "firstEvoMedian": 62.62,
+        "evoBefore90sCount": 301,
+        "evoBefore90sRatePct": 92.9,
+        "errors": 0,
+        "uniqueCoreBuilds": 257,
+        "deaths": {
+          "totalLosses": 122,
+          "top5": [
+            {
+              "causeKey": "shark",
+              "count": 49,
+              "shareOfLosses": 40.2
+            },
+            {
+              "causeKey": "fish",
+              "count": 20,
+              "shareOfLosses": 16.4
+            },
+            {
+              "causeKey": "puffer",
+              "count": 16,
+              "shareOfLosses": 13.1
+            },
+            {
+              "causeKey": "angler",
+              "count": 12,
+              "shareOfLosses": 9.8
+            },
+            {
+              "causeKey": "eel",
+              "count": 10,
+              "shareOfLosses": 8.2
+            }
+          ],
+          "byCause": {
+            "shark": 49,
+            "fish": 20,
+            "puffer": 16,
+            "angler": 12,
+            "eel": 10,
+            "boss": 4,
+            "storm": 4,
+            "elite": 2,
+            "ice": 2,
+            "rammer": 2,
+            "event": 1
+          },
+          "before160s": 104,
+          "before160sShare": 85.2
+        }
+      }
+    }
+  },
+  "windows": {
+    "itemsWinRate": [
+      89,
+      93
+    ],
+    "noitemsWinRate": [
+      59,
+      63
+    ],
+    "dependencyGapPpMax": 30,
+    "archRangePpMax": 15
+  },
+  "p19_11": {
+    "commit": "09c3b8a064b4f3e204c671486f20b73e405184aa",
+    "manifestSha256": "4bc74fa28429268a96ddf1d3cabd502ce8de6b7f72e4296fc2415c49b5be59f3"
+  }
+}

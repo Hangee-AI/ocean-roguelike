@@ -1,0 +1,69 @@
+# P20-648F · rc2 与 P19-11 玩法数值/逻辑 diff 结论
+
+- P19-11（tag `p19-rc1`）commit: `09c3b8a064b4f3e204c671486f20b73e405184aa`
+- P20-rc2（tag `p20-rc2`）commit: `57476088a9e6a3a97fd50ac9813ec3e106ff8cab`
+- 方法：`git diff` 对比两个 tag；`js/config.js` 额外做 ESM 导入后叶字段深度比较。
+
+## 1. js/config.js（唯一数值准绳）
+
+- `git rev-parse p19-rc1:js/config.js` = `c410e63271ff17b09892f29331d48fd6bc2f75a0`
+- `git rev-parse p20-rc2:js/config.js` = `c410e63271ff17b09892f29331d48fd6bc2f75a0`
+- blob 完全相同：**True**（`git diff p19-rc1 p20-rc2 -- js/config.js` 输出 0 行）
+- 叶字段深度比较（Node ESM 导入后 JSON 序列化逐项比较）：**851 / 851 字段一致，diffs = 0**
+  - 覆盖 `shark.cooldown=16`、`shark.damage=16`、`ship.regen=0.26`、`ship.lastStand`、`items.ghostInvincible=12` 等 P19-11 定稿开关；经验/进化/武器/道具/鱼/BOSS 数值全部一致。
+
+## 2. 其他玩法数据/规则模块（逐文件字节一致）
+
+以下模块 `git diff --quiet p19-rc1 p20-rc2 -- <file>` 全部为 0（内容完全一致）：
+
+- `js/config.js`：一致
+- `js/content.js`：一致
+- `js/codexdata.js`：一致
+- `js/fauna.js`：一致
+- `js/statuses.js`：一致
+- `js/statusConfig.js`：一致
+- `js/mapgen.js`：一致
+- `js/modes.js`：一致
+- `js/shipdefs.js`：一致
+- `js/shipRules.js`：一致
+- `js/rng.js`：一致
+- `js/director.js`：一致
+- `js/achievements.js`：一致
+- `js/career.js`：一致
+- `js/mastery.js`：一致
+- `js/challenges.js`：一致
+- `js/daily.js`：一致
+- `js/anomalies.js`：一致
+- `js/endgame.js`：一致
+- `js/longline.js`：一致
+- `js/spectacles.js`：一致
+- `js/tide.js`：一致
+- `js/trials.js`：一致
+- `js/shark.js`：一致
+- `js/seabed.js`：一致
+- `js/sea.js`：一致
+- `js/seagl.js`：一致
+- `js/sealife.js`：一致
+- `js/worlddata.js`：一致
+- `js/worldsave.js`：一致
+- `js/meta.js`：一致
+- `js/endless.js`：一致
+- `js/islesgold.js`：一致
+- `js/biomegold.js`：一致
+- `js/pvp/rules.js`：一致
+- `js/pvp/sim.js`：一致
+
+## 3. 其余 js 改动性质（表现/UI 层，不改玩法判定与数值）
+
+`git diff --name-only p19-rc1 p20-rc2 -- js` 共 42 个既有文件 + 10 个新增 UI/设计系统文件；逐文件 diff 复核结论：
+- 新增文件：`js/design/*`（card/components/icon-data/icons/tokens/worldkit）、`js/fonts.js`、`js/p20atlas.js`、`js/transition.js`、`js/uikit.js` —— 全部为设计系统/渲染/转场。
+- 渲染/UI/音频：`artstyle/audio/bossshows/design/*/fonts/fx/hud/images/menubg/menu/p20atlas/postfx/result/settings/theme/transition/typography/ui/uikit/vfx/worldmap` 等，只改绘制、版式、音效与文本。
+- 含表现层改动的玩法文件：`game.js`（暂停/转场/音效/卡面拒绝反馈/拾取物与 HUD 绘制）、`levelup.js`（三选卡面布局与反馈，不改发牌/双选/进化判定）、`ship.js`（五船外观分支与三阶船图，不改碰撞/数值）、`fish.js`/`weapons.js`/`cannon.js`（弹道/木刻/刻线绘制）、`boss.js`/`biomeBoss.js`/`mapbiome.js`/`mapstyle.js`（预警/肖像/标记绘制）、`actions.js`/`contracts.js`/`runEvents.js`/`input.js`（操作键/契约卡/交互标记/摇杆绘制）。
+- `CONFIG.*` 引用变更仅为颜色/显示取用（如 `C.brass`、`C.brassHi`、`CONFIG.weapons[id].name`），未改任何读取到的数值。
+- P20-14（`p20-rc1` → `p20-rc2`）只改 `js/game.js` 暂停热区 1 行 + `js/hud.js`/`js/menu.js`/`js/result.js` 热区与重叠修复 + 5 张 UI 快照，无玩法改动。
+- `tools/sim/run_sim.py`、`tools/sim/harness.html` 相对 `p19-rc1` 无 diff（`git diff --stat p19-rc1 p20-rc2 -- tools/sim` 为空）。
+
+## 4. 结论
+
+**rc2 与 P19-11 的玩法数值逐字段一致（config.js blob 相同、851 叶字段 0 差异，玩法数据模块 0 差异；其余改动为表现/UI 层）。**
+本次 648 属于「验证 P20 美术/UI 重构未影响平衡」；并且 648 原始逐局结果与 P19-11 定稿逐字段完全一致（见 `compare-p19-11.txt`，648/648 局 0 差异）。

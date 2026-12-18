@@ -1,0 +1,9 @@
+# P20-648F · 逐局对比：P20-rc2 648 vs P19-11 定稿 648
+
+- P19-11：commit `09c3b8a064b4f3e204c671486f20b73e405184aa` / tag `p19-rc1` / manifest `4bc74fa28429268a96ddf1d3cabd502ce8de6b7f72e4296fc2415c49b5be59f3`（111 文件）
+- P20-rc2：commit `57476088a9e6a3a97fd50ac9813ec3e106ff8cab` / tag `p20-rc2` / manifest `fa16bfa923d453c262f8610a37e827504b5c5c5db52ecb5cecc29857432cf2ed`（121 文件）
+- 口径：双方均为 81 种子 sim1..sim81 × 4 流派 × 2 臂 = 648 局；同一浏览器 `/opt/google/chrome/chrome`。
+- 逐局比对：648 个 `(arm,arch,seed)` 键，**差异局数 0**；字段差异统计：无
+- `arms` 汇总块深度相等：**True**；依赖差 27.8 vs 27.8；错误 0 vs 0。
+
+结论：P20 全套美术/UI 改动及 P20-14 热区修复未改变任何一局 648 的判定/数值结果（648/648 局逐字段一致）。
