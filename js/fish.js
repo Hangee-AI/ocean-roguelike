@@ -7,6 +7,7 @@ import { BIOME_FAUNA, KIND_LOOK, TIER_BUDGET, bodyRadiusOf } from './fauna.js';
 import { FISH_BEHAVIOR, FISH_AI, fishDamageMul } from './content.js';
 import { applyStatus } from './statuses.js';
 import { ART, FISH_ART, WARN, hexA as artHexA, halo as paintHalo, radialGlow, inkStroke, dangerDisc } from './artstyle.js';
+import { enemyBullet } from './design/worldkit.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -2024,51 +2025,13 @@ export class FishSchool {
       ctx.restore();
     }
 
-    // 远程投射物：水弹（拖尾水线）/ 墨汁（深色团块）
+    // 敌方远程投射物：统一为朱砂描边的锯齿墨团 / 三角尖刺（与 P19-08 危险语言接上），
+    // 低画质档同样绘制，不再用椭圆光球。
     for (const b of this.projectiles) {
       const px = b.x - cam.x, py = b.y - cam.y;
       if (px < -40 || px > cam.viewW + 40 || py < -40 || py > cam.viewH + 40) continue;
       const ang = Math.atan2(b.vy, b.vx);
-      ctx.save();
-      ctx.translate(px, py);
-      ctx.rotate(ang);
-      if (b.type === 'ink') {
-        // 敌方墨弹：粗墨核 + 危险红描边 + 柔晕（暗水里一眼可见）
-        paintHalo(ctx, 0, 0, b.r * 2.2, b.r * 1.8, WARN.danger, 0.22);
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = '#101A1C';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, b.r * 1.25, b.r * 0.9, 0, 0, TWO_PI);
-        ctx.fill();
-        ctx.strokeStyle = WARN.danger;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.fillStyle = '#415A60';
-        ctx.beginPath();
-        ctx.ellipse(-b.r * 0.4, -b.r * 0.2, b.r * 0.45, b.r * 0.32, 0, 0, TWO_PI);
-        ctx.fill();
-      } else {
-        // 敌方水弹：纸白亮核 + 墨线 + 冷光晕
-        paintHalo(ctx, 0, 0, b.r * 2.6, b.r * 2.0, '#A8D8E0', 0.26);
-        ctx.globalAlpha = 0.8;
-        ctx.strokeStyle = '#D8F2F4';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(-b.r * 3.4, 0);
-        ctx.lineTo(-b.r * 0.8, 0);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = '#E8F4F0';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, b.r, b.r * 0.72, 0, 0, TWO_PI);
-        ctx.fill();
-        inkStroke(ctx, 1.8, ART.inkBlue);
-        ctx.fillStyle = '#8FC4B0';
-        ctx.beginPath();
-        ctx.ellipse(-b.r * 0.16, b.r * 0.14, b.r * 0.52, b.r * 0.36, 0, 0, TWO_PI);
-        ctx.fill();
-      }
-      ctx.restore();
+      enemyBullet(ctx, px, py, ang, b.r, b.type, sea ? sea.time : 0);
     }
   }
 

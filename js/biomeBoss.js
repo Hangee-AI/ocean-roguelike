@@ -9,6 +9,7 @@ import { CONFIG } from './config.js';
 import { BIOME_BOSSES } from './content.js';
 import { ISLES_GOLD } from './islesgold.js';
 import { ART, WARN, hexA as bossHexA, radialGlow, halo as bossHalo, inkStroke, dangerPath, dangerDisc } from './artstyle.js';
+import { worldTag } from './design/worldkit.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -987,17 +988,12 @@ export class BiomeBoss {
     // 招式名：出招前 0.85s 贴本体上方标出，让"这一下叫什么"可直接读出
     if (this.moveLabelT > 0 && this.state === 'telegraph') {
       const meta = this._moveMeta(this.attack);
-      const a = Math.min(1, this.moveLabelT / 0.25) * 0.92;
+      const a = Math.min(1, this.moveLabelT / 0.25) * 0.94;
       const label = `${this.tide ? '狂潮 · ' : ''}${meta.name}`;
+      ctx.save();
       ctx.globalAlpha = a;
-      ctx.font = 'bold 11px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const tw = Math.ceil(ctx.measureText(label).width) + 14;
-      ctx.fillStyle = 'rgba(4,12,18,0.68)';
-      ctx.fillRect(-tw / 2, -164, tw, 18);
-      ctx.fillStyle = this.def.accent || '#ffe0a0';
-      ctx.fillText(label, 0, -155);
+      worldTag(ctx, 0, -155, label, { size: 11, accent: this.def.accent || WARN.hatch, maxW: 220 });
+      ctx.restore();
     }
     ctx.restore();
     this._drawHazards(ctx, cam, t);
@@ -1324,27 +1320,18 @@ export class BiomeBoss {
     ctx.arc(0, 0, 17, -0.9, 0.9);
     ctx.stroke();
     ctx.restore();
-    // 招式名 + 前摇倒计时条（横向压在屏幕边内，避免出屏）
+    // 招式名纸签 + 前摇倒计时条（横向压在屏幕边内，避免出屏）
     const label = `${this.def.name} · ${meta.name}`;
     ctx.save();
-    ctx.font = 'bold 11px sans-serif';
-    const tw = Math.min(vw - 24, Math.ceil(ctx.measureText(label).width) + 26);
-    const bx = clamp(ex - tw / 2, 8, vw - tw - 8);
-    const by = clamp(ey > vh / 2 ? ey - 34 : ey + 18, 8, vh - 26);
-    ctx.fillStyle = 'rgba(4,12,18,0.78)';
-    ctx.fillRect(bx, by, tw, 18);
-    ctx.fillStyle = col;
-    ctx.fillRect(bx, by, 2.5, 18);
-    ctx.globalAlpha = 0.95;
-    ctx.fillStyle = '#ffe6d4';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, bx + 9, by + 9);
-    // 前摇进度条
+    ctx.globalAlpha = 0.96;
+    const tag = worldTag(ctx, ex, clamp(ey + (ey > vh / 2 ? -42 : 26), 14, vh - 14), label, {
+      size: 11, accent: col, maxW: Math.max(120, vw - 24), viewW: vw,
+    });
+    // 前摇进度条（贴纸签下缘）
     const dur = Math.max(0.01, this.telegraphDur || this.def.telegraph);
     const k = clamp(1 - Math.max(0, this.timer) / dur, 0, 1);
-    ctx.fillStyle = hexA(col, 0.8);
-    ctx.fillRect(bx, by + 17, tw * k, 2);
+    ctx.fillStyle = hexA(col, 0.85);
+    ctx.fillRect(tag.x + 4, tag.y + tag.h, (tag.w - 8) * k, 2.4);
     ctx.restore();
   }
 
