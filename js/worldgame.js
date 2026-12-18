@@ -13,7 +13,7 @@ export class WorldGame extends LonglineGame {
   constructor(canvas, systemInfo) {
     super(canvas, systemInfo);
     this.worldSave = new WorldSave();
-    this.world = new WorldMap(this.worldSave);
+    this.world = new WorldMap(this.worldSave, this.images);
     this.world.setViewport(this.viewW, this.viewH, this.safe);
     this._syncSaveNotices();
     this._worldStyle = null;    // 本次启航强制使用的地图模板 id

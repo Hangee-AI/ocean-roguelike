@@ -21,13 +21,27 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const P20 = join(ROOT, 'assets', 'p20');
 const ATLAS_DIR = join(P20, 'atlas');
 const MANIFEST = join(P20, 'manifest.json');
+const ART_ATLAS_DIR = join(ROOT, 'assets', 'art', 'p20', 'atlas');
 // 源目录约定（运行时只带 manifest + 内容寻址图集，源目录被 packOptions.ignore 排除）：
 //   icons/illustrations/ui9 + P20-06 接入的卡框分组（按稀有度拆分，运行时按需懒加载）与 hud 延后预热图集
 const GROUPS = [
   'icons', 'illustrations', 'ui9',
   'card_common', 'card_rare', 'card_epic', 'card_legendary',
   'hud',
+  // P20-07：P20-06 全量图标与插画纳入图集，但落在分包 assets/art（主包 ≤4MiB 硬约束），按屏按需加载
+  'p20icons', 'ships', 'maps', 'anomalies', 'bosses',
 ];
+// 分包图集组：源在 assets/p20/export（不进包），产物写在 assets/art/p20/atlas（game.json 分包）
+const ART_GROUPS = new Set(['p20icons', 'ships', 'maps', 'anomalies', 'bosses']);
+const GROUP_SOURCE = {
+  p20icons: { dir: join(P20, 'export', 'icons', 'png128'), nested: true },
+  ships: { dir: join(P20, 'export', 'illustrations', 'ships'), match: /^ship_.*_128\.png$/ },
+  maps: { dir: join(P20, 'export', 'illustrations', 'maps'), match: /^map_.*_128\.png$/ },
+  anomalies: { dir: join(P20, 'export', 'illustrations', 'anomalies'), match: /^anomaly_.*_emblem_128\.png$/ },
+  bosses: { dir: join(P20, 'export', 'illustrations', 'bosses'), match: /^boss_.*_portrait_128\.png$/ },
+};
+const atlasDirOf = (group) => (ART_GROUPS.has(group) ? ART_ATLAS_DIR : ATLAS_DIR);
+const atlasRelDir = (group) => (ART_GROUPS.has(group) ? 'assets/art/p20/atlas' : 'assets/p20/atlas');
 const PAD = 2;
 const MAX_WIDTH = 1024;
 const argv = process.argv.slice(2);
@@ -173,6 +187,39 @@ function readInsets(group) {
 }
 
 function collect(group) {
+  const spec = GROUP_SOURCE[group];
+  if (spec) {
+    const items = [];
+    const pushFile = (abs, id, name, rel) => {
+      const decoded = decodePng(readFileSync(abs));
+      items.push({ group, id, name, rel, ...decoded, sourceHash: sha(decoded.data) });
+    };
+    if (!existsSync(spec.dir)) return [];
+    if (spec.nested) {
+      for (const sub of readdirSync(spec.dir).sort()) {
+        const subAbs = join(spec.dir, sub);
+        if (!statSync(subAbs).isDirectory()) continue;
+        for (const name of readdirSync(subAbs).sort()) {
+          if (!name.endsWith('.png') || name.startsWith('.')) continue;
+          const abs = join(subAbs, name);
+          if (!statSync(abs).isFile()) continue;
+          const base = name.replace(/\.png$/, '');
+          const rel = `assets/p20/export/icons/png128/${sub}/${name}`;
+          pushFile(abs, `${sub}/${base}`, `${sub}_${name}`, rel);
+        }
+      }
+      return items;
+    }
+    for (const name of readdirSync(spec.dir).sort()) {
+      if (!spec.match.test(name) || name.startsWith('.')) continue;
+      const abs = join(spec.dir, name);
+      if (!statSync(abs).isFile()) continue;
+      const id = name.replace(/_128\.png$/, '');
+      const rel = `assets/p20/export/illustrations/${group}/${name}`;
+      pushFile(abs, id, name, rel);
+    }
+    return items;
+  }
   const dir = join(P20, group);
   if (!existsSync(dir)) return [];
   const items = [];
@@ -246,6 +293,11 @@ const manifest = {
       ui9: 'assets/p20/ui9/<name>.png + assets/p20/ui9/insets.json [left,top,right,bottom]',
       cards: 'assets/p20/card_<rarity>/card_frame_<rarity>.png + insets.json（按稀有度分图集懒加载）',
       hud: 'assets/p20/hud/<name>.png（HUD 图标图集，首帧后延后预热）',
+      p20icons: 'assets/p20/export/icons/png128/<category>/<key>.png（P20-06 全量图标，分包懒加载）',
+      ships: 'assets/p20/export/illustrations/ships/ship_<kind>_s<1..3>_128.png（5 船 × 3 阶，分包懒加载）',
+      maps: 'assets/p20/export/illustrations/maps/map_<key>_badge_128.png（海图徽章，分包懒加载）',
+      anomalies: 'assets/p20/export/illustrations/anomalies/anomaly_<id>_emblem_128.png（异象徽记，分包懒加载）',
+      bosses: 'assets/p20/export/illustrations/bosses/boss_<key>_portrait_128.png（Boss 肖像，分包懒加载）',
     },
     frameId: '<group>/<name>',
     padding: PAD,
@@ -264,7 +316,7 @@ for (const group of GROUPS) {
   if (!packed) continue;
   const png = encodePng(packed);
   const hash = sha(png).slice(0, 8);
-  const file = `assets/p20/atlas/atlas_${group}.${hash}.png`;
+  const file = `${atlasRelDir(group)}/atlas_${group}.${hash}.png`;
   expectedFiles.set(file, png);
   manifest.atlases[group] = {
     file,
@@ -297,7 +349,8 @@ for (const group of GROUPS) {
     }
   }
 }
-const manifestText = JSON.stringify(manifest, null, 2) + '\n';
+// 清单是运行时索引：紧凑序列化减小主包体积（177 帧仍可读、可校验）
+const manifestText = JSON.stringify(manifest) + '\n';
 
 if (CHECK) {
   const problems = [];
@@ -306,21 +359,22 @@ if (CHECK) {
     const old = readFileSync(MANIFEST, 'utf8');
     if (old !== manifestText) problems.push('assets/p20/manifest.json 与源素材不一致（请运行 npm run assets:build）');
   }
-  const actualAtlases = existsSync(ATLAS_DIR)
-    ? readdirSync(ATLAS_DIR).filter((f) => f.endsWith('.png'))
-    : [];
-  const expectNames = [...expectedFiles.keys()].map((f) => f.split('/').pop()).sort();
-  const actualNames = actualAtlases.sort();
-  for (const name of expectNames) {
-    if (!actualNames.includes(name)) problems.push(`缺少图集文件：assets/p20/atlas/${name}`);
+  const actualRel = [];
+  for (const [dir, prefix] of [[ATLAS_DIR, 'assets/p20/atlas'], [ART_ATLAS_DIR, 'assets/art/p20/atlas']]) {
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir)) if (f.endsWith('.png')) actualRel.push(`${prefix}/${f}`);
+  }
+  const expectRel = [...expectedFiles.keys()].sort();
+  const actualSet = new Set(actualRel);
+  for (const rel of expectRel) {
+    if (!actualSet.has(rel)) problems.push(`缺少图集文件：${rel}`);
     else {
-      const abs = join(ATLAS_DIR, name);
-      const buf = readFileSync(abs);
-      if (!buf.equals(expectedFiles.get(`assets/p20/atlas/${name}`))) problems.push(`图集内容不一致：${name}`);
+      const buf = readFileSync(join(ROOT, rel));
+      if (!buf.equals(expectedFiles.get(rel))) problems.push(`图集内容不一致：${rel}`);
     }
   }
-  for (const name of actualNames) {
-    if (!expectNames.includes(name)) problems.push(`存在过期图集文件：assets/p20/atlas/${name}`);
+  for (const rel of actualRel) {
+    if (!expectRel.includes(rel)) problems.push(`存在过期图集文件：${rel}`);
   }
   const report = {
     ok: problems.length === 0,
@@ -340,10 +394,13 @@ if (CHECK) {
   if (problems.length) process.exit(1);
 } else {
   mkdirSync(ATLAS_DIR, { recursive: true });
-  // 清理同组旧哈希图集（保留其它未知文件会在 --check 失败）
-  for (const name of readdirSync(ATLAS_DIR)) {
-    const rel = `assets/p20/atlas/${name}`;
-    if (name.endsWith('.png') && !expectedFiles.has(rel)) unlinkSync(join(ATLAS_DIR, name));
+  mkdirSync(ART_ATLAS_DIR, { recursive: true });
+  // 清理两组目录里的旧哈希图集（保留其它未知文件会在 --check 失败）
+  for (const [dir, prefix] of [[ATLAS_DIR, 'assets/p20/atlas'], [ART_ATLAS_DIR, 'assets/art/p20/atlas']]) {
+    for (const name of readdirSync(dir)) {
+      const rel = `${prefix}/${name}`;
+      if (name.endsWith('.png') && !expectedFiles.has(rel)) unlinkSync(join(dir, name));
+    }
   }
   for (const [rel, buf] of expectedFiles) writeFileSync(join(ROOT, rel), buf);
   writeFileSync(MANIFEST, manifestText, 'utf8');

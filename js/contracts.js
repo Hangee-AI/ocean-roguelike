@@ -8,7 +8,7 @@ import { theme } from './theme.js';
 import { readStored } from './storage.js';
 import { mulberry32, hashSeed } from './rng.js';
 import { COLOR as C, alpha as tokAlpha, FONT, TYPE } from './design/tokens.js';
-import { PrimaryButton, SecondaryButton } from './design/components.js';
+import { PrimaryButton, SecondaryButton, PaperCard } from './design/components.js';
 import { CardFrame } from './design/card.js';
 
 const STORE_KEY = 'nuchaogufan_contracts_v1';
@@ -786,34 +786,28 @@ export class Contracts {
   drawMapStamp(ctx, wm) {
     const mr = wm && wm.mapRect;
     if (!mr || mr.w < 220) return;
-    const T = theme();
     const counts = this.store.contract || {};
     const got = CONTRACT_ORDER.filter((id) => (counts[id] && (counts[id].offered | 0) > 0)).length;
-    const x = mr.x + mr.w - 156;
-    const y = mr.y + mr.h - 54;
+    const x = mr.x + mr.w - 152;
+    const y = mr.y + mr.h - 43;
     ctx.save();
-    rrect(ctx, x, y, 144, 42, 7);
-    ctx.fillStyle = T.panel || 'rgba(8,20,18,0.97)';
-    ctx.globalAlpha = 0.88;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = T.line || 'rgba(150,180,168,0.32)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    PaperCard(ctx, { x, y, w: 140, h: 34 }, {
+      cut: 6, fill: C.paperHi, stroke: tokAlpha(C.cinnabar, 0.55), grainLines: 2, stains: 0, nails: false, shadow: false,
+    });
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = T.accent || '#6faf98';
-    ctx.font = `bold 10px ${T.font || 'sans-serif'}`;
-    ctx.fillText(`潮汐契约 · 已遇 ${got}/3`, x + 10, y + 16);
-    ctx.fillStyle = T.dim || 'rgba(160,178,170,0.88)';
-    ctx.font = `9px ${T.font || 'sans-serif'}`;
+    ctx.fillStyle = C.cinnabarDim;
+    ctx.font = `bold 10px ${FONT.display}`;
+    ctx.fillText(`潮汐契约 · 已遇 ${got}/3`, x + 10, y + 14);
+    ctx.fillStyle = C.paperInkSoft;
+    ctx.font = `9px ${FONT.body}`;
     const last = this.store.last;
     let line = '尚未遇到契约';
     if (last && Array.isArray(last.decisions) && last.decisions.length) {
       const parts = last.decisions.map((d) => `${CONTRACTS[d.id] ? CONTRACTS[d.id].short : d.id}${d.accept ? '✓' : '×'}`);
       line = `上局：${parts.join(' ')}`;
     }
-    ctx.fillText(line, x + 10, y + 31, 124);
+    ctx.fillText(line, x + 10, y + 27, 122);
     ctx.restore();
   }
 

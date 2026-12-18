@@ -253,7 +253,14 @@ export class Images {
     const groups = Array.isArray(group) ? group : [group];
     return this.ensureP20().then((atlas) => {
       if (!atlas) return null;
-      return atlas.preload(groups).then(() => atlas).catch(() => null);
+      // P20-07 分包图集（ships/maps/anomalies/bosses/p20icons）：先等 assets/art 分包就绪再拉图集；
+      // 小游戏端按需 loadSubpackage，浏览器/失败时 ensureArtPackage 直接 resolve，不阻塞页面。
+      const needArt = groups.some((g) => {
+        const a = atlas.manifest && atlas.manifest.atlases && atlas.manifest.atlases[g];
+        return !!(a && String(a.file || '').startsWith('assets/art/'));
+      });
+      const ready = needArt ? this.ensureArtPackage() : Promise.resolve(true);
+      return ready.then(() => atlas.preload(groups).then(() => atlas)).catch(() => null);
     });
   }
 
