@@ -1,0 +1,14 @@
+ATLAS CHECK: PASS（177 帧 / 13 图集 / 7 个 9-slice）
+  icons: assets/p20/atlas/atlas_icons.1eb86701.png 64x128 0.3KB / 2 帧
+  illustrations: assets/p20/atlas/atlas_illustrations.09b62e71.png 128x64 0.7KB / 1 帧
+  ui9: assets/p20/atlas/atlas_ui9.af439b0e.png 128x128 0.5KB / 3 帧
+  card_common: assets/p20/atlas/atlas_card_common.55ea14d2.png 256x256 5.8KB / 1 帧
+  card_rare: assets/p20/atlas/atlas_card_rare.9e5109be.png 256x256 5.9KB / 1 帧
+  card_epic: assets/p20/atlas/atlas_card_epic.3d125325.png 256x256 6.2KB / 1 帧
+  card_legendary: assets/p20/atlas/atlas_card_legendary.718d9f9e.png 256x256 6.8KB / 1 帧
+  hud: assets/p20/atlas/atlas_hud.1b86cec9.png 256x256 23.4KB / 28 帧
+  p20icons: assets/art/p20/atlas/atlas_p20icons.3f9770cc.png 1024x4096 569.2KB / 108 帧
+  ships: assets/art/p20/atlas/atlas_ships.28366e61.png 1024x512 184.6KB / 15 帧
+  maps: assets/art/p20/atlas/atlas_maps.ab07abaa.png 512x512 93.4KB / 5 帧
+  anomalies: assets/art/p20/atlas/atlas_anomalies.490f50a0.png 512x512 54.0KB / 6 帧
+  bosses: assets/art/p20/atlas/atlas_bosses.cf23a948.png 512x512 89.0KB / 5 帧
