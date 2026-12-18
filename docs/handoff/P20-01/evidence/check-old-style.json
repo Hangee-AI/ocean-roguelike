@@ -1,0 +1,764 @@
+{
+  "scope": "UI 三屏 + 组件库 + 交互层",
+  "uiFiles": [
+    "js/menu.js",
+    "js/levelup.js",
+    "js/hud.js",
+    "js/actions.js",
+    "js/ui.js",
+    "js/theme.js",
+    "js/typography.js",
+    "js/menubg.js",
+    "js/uikit.js",
+    "js/design/components.js",
+    "js/design/icons.js"
+  ],
+  "oldPalette": {
+    "ui": [],
+    "all": [
+      {
+        "file": "js/artstyle.js",
+        "line": 11,
+        "match": "#6FAF98",
+        "text": "verd: '#6FAF98',"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 13,
+        "match": "#D8C7A4",
+        "text": "paper: '#D8C7A4',"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 16,
+        "match": "#2A1E14",
+        "text": "woodDark: '#2A1E14',"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 19,
+        "match": "#B4655A",
+        "text": "coral: '#B4655A',"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 66,
+        "match": "#D8C7A4",
+        "text": "accent: '#D8C7A4', accentRgb: [216, 199, 164],"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 184,
+        "match": "#D8C7A4",
+        "text": "broadside: { main: '#D8C7A4', light: '#F2E6C6', glow: '#E8B36A', dark: '#3A2E1E' },"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 190,
+        "match": "#8FC4B0",
+        "text": "whirlpool: { main: '#3E7C7C', light: '#8FC4B0', glow: '#6FAF98', dark: '#0E2E2C' },"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 191,
+        "match": "#D8C7A4",
+        "text": "charge: { main: '#D8C7A4', light: '#F2E2BE', glow: '#E0A25A', dark: '#3A2A1C' },"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 193,
+        "match": "#D8C7A4",
+        "text": "seagull: { main: '#D8D2BC', light: '#F2ECD8', glow: '#D8C7A4', dark: '#2E3028' },"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 195,
+        "match": "#B4655A",
+        "text": "tentacle: { main: '#8A6A58', light: '#C9A07E', glow: '#B4655A', dark: '#2E1E18' },"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 198,
+        "match": "#D8C7A4",
+        "text": "ballista: { main: '#D8C7A4', light: '#F2E6C6', glow: '#6FAF98', dark: '#2A2A20' },"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 199,
+        "match": "#8FC4B0",
+        "text": "whalesong: { main: '#8FC4B0', light: '#D8F2E4', glow: '#8FC4B0', dark: '#153A34' },"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 200,
+        "match": "#6FAF98",
+        "text": "vortexAnchor: { main: '#4A7C88', light: '#9FD4D8', glow: '#6FAF98', dark: '#0E262C' },"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 201,
+        "match": "#B4655A",
+        "text": "shark: { main: '#3A5058', light: '#9AB8B8', glow: '#B4655A', dark: '#0C181C' },"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 230,
+        "match": "#D8C7A4",
+        "text": "paper: '#D8C7A4',"
+      },
+      {
+        "file": "js/artstyle.js",
+        "line": 232,
+        "match": "#6FAF98",
+        "text": "verd: '#6FAF98',"
+      },
+      {
+        "file": "js/content.js",
+        "line": 242,
+        "match": "#d8c7a4",
+        "text": "color: '#d8c7a4',"
+      },
+      {
+        "file": "js/content.js",
+        "line": 273,
+        "match": "#a0b2aa",
+        "text": "key: 'cutRope', label: '割绳', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 308,
+        "match": "#a0b2aa",
+        "text": "key: 'cutRope', label: '绕开冰钟', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 343,
+        "match": "#a0b2aa",
+        "text": "key: 'cutRope', label: '割断钟绳', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 379,
+        "match": "#a0b2aa",
+        "text": "key: 'cutRope', label: '松绳放钟', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 414,
+        "match": "#a0b2aa",
+        "text": "key: 'cutRope', label: '解开钟绳', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 457,
+        "match": "#a0b2aa",
+        "text": "key: 'backOff', label: '原样放回', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 490,
+        "match": "#a0b2aa",
+        "text": "key: 'backOff', label: '绕开冰包', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 523,
+        "match": "#a0b2aa",
+        "text": "key: 'backOff', label: '把断板盖回去', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 557,
+        "match": "#a0b2aa",
+        "text": "key: 'backOff', label: '松手退开', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 590,
+        "match": "#a0b2aa",
+        "text": "key: 'backOff', label: '由它埋着', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 631,
+        "match": "#a0b2aa",
+        "text": "key: 'leave', label: '不碰', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 662,
+        "match": "#a0b2aa",
+        "text": "key: 'leave', label: '不碰', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 693,
+        "match": "#a0b2aa",
+        "text": "key: 'leave', label: '不碰', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 724,
+        "match": "#a0b2aa",
+        "text": "key: 'leave', label: '不碰', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/content.js",
+        "line": 755,
+        "match": "#a0b2aa",
+        "text": "key: 'leave', label: '不碰', color: '#a0b2aa', at: [0, 1],"
+      },
+      {
+        "file": "js/contracts.js",
+        "line": 716,
+        "match": "#6faf98",
+        "text": "ctx.strokeStyle = def.color || T.accent || '#6faf98';"
+      },
+      {
+        "file": "js/contracts.js",
+        "line": 722,
+        "match": "rgba(150,180,168,0.32)",
+        "text": "ctx.strokeStyle = T.line || 'rgba(150,180,168,0.32)';"
+      },
+      {
+        "file": "js/contracts.js",
+        "line": 732,
+        "match": "#6faf98",
+        "text": "ctx.fillStyle = T.accent || '#6faf98';"
+      },
+      {
+        "file": "js/contracts.js",
+        "line": 736,
+        "match": "#d6e2dc",
+        "text": "ctx.fillStyle = T.ink || '#d6e2dc';"
+      },
+      {
+        "file": "js/contracts.js",
+        "line": 740,
+        "match": "rgba(150,180,168,0.32)",
+        "text": "ctx.strokeStyle = T.line || 'rgba(150,180,168,0.32)';"
+      },
+      {
+        "file": "js/contracts.js",
+        "line": 752,
+        "match": "#b9c9c2",
+        "text": "ctx.fillStyle = T.inkSoft || T.ink || '#b9c9c2';"
+      },
+      {
+        "file": "js/contracts.js",
+        "line": 761,
+        "match": "#d6e2dc",
+        "text": "block('规 则', def.rule, T.ink || '#d6e2dc');"
+      },
+      {
+        "file": "js/contracts.js",
+        "line": 762,
+        "match": "#b4655a",
+        "text": "block('代 价', def.cost, T.danger || '#b4655a');"
+      },
+      {
+        "file": "js/contracts.js",
+        "line": 767,
+        "match": "rgba(160,178,170,0.88)",
+        "text": "ctx.fillStyle = T.dim || 'rgba(160,178,170,0.88)';"
+      },
+      {
+        "file": "js/contracts.js",
+        "line": 776,
+        "match": "rgba(150,180,168,0.32)",
+        "text": "ctx.strokeStyle = primary ? (T.primaryLine || 'rgba(140,180,164,0.42)') : (T.line || 'rgba(150,180,168,0.32)');"
+      },
+      {
+        "file": "js/contracts.js",
+        "line": 807,
+        "match": "rgba(150,180,168,0.32)",
+        "text": "ctx.strokeStyle = T.line || 'rgba(150,180,168,0.32)';"
+      },
+      {
+        "file": "js/contracts.js",
+        "line": 812,
+        "match": "#6faf98",
+        "text": "ctx.fillStyle = T.accent || '#6faf98';"
+      },
+      {
+        "file": "js/contracts.js",
+        "line": 815,
+        "match": "rgba(160,178,170,0.88)",
+        "text": "ctx.fillStyle = T.dim || 'rgba(160,178,170,0.88)';"
+      },
+      {
+        "file": "js/fish.js",
+        "line": 2066,
+        "match": "#8FC4B0",
+        "text": "ctx.fillStyle = '#8FC4B0';"
+      },
+      {
+        "file": "js/mapbiome.js",
+        "line": 1361,
+        "match": "rgba(111,175,152,0.5)",
+        "text": "ctx.strokeStyle = i % 3 ? 'rgba(28,82,60,0.55)' : 'rgba(111,175,152,0.5)';"
+      },
+      {
+        "file": "js/pixelfx/core/color.js",
+        "line": 68,
+        "match": "#2a1e14",
+        "text": "earth: [\"#140e0a\", \"#2a1e14\", \"#47321e\", \"#69492a\", \"#8e6638\", \"#b88a52\", \"#dcb47c\"],"
+      },
+      {
+        "file": "js/postfx.js",
+        "line": 69,
+        "match": "rgba(216,199,164,0.06)",
+        "text": "warm.addColorStop(0, 'rgba(216,199,164,0.06)');"
+      },
+      {
+        "file": "js/postfx.js",
+        "line": 70,
+        "match": "rgba(216,199,164,0)",
+        "text": "warm.addColorStop(1, 'rgba(216,199,164,0)');"
+      },
+      {
+        "file": "js/postfx.js",
+        "line": 98,
+        "match": "rgba(216,199,164,0.035)",
+        "text": "bg.addColorStop(0, warmBlot ? 'rgba(216,199,164,0.035)' : 'rgba(10,34,32,0.05)');"
+      },
+      {
+        "file": "js/runEvents.js",
+        "line": 1282,
+        "match": "#3a2a1c",
+        "text": "ctx.fillStyle = '#3a2a1c';"
+      },
+      {
+        "file": "js/runEvents.js",
+        "line": 1562,
+        "match": "#d8c7a4",
+        "text": "const col = ev.def.color || '#d8c7a4';"
+      },
+      {
+        "file": "js/runEvents.js",
+        "line": 1621,
+        "match": "#3a2a1c",
+        "text": "ctx.fillStyle = '#3a2a1c';"
+      },
+      {
+        "file": "js/runEvents.js",
+        "line": 1660,
+        "match": "rgba(216,199,164,0.22)",
+        "text": "ctx.fillStyle = 'rgba(216,199,164,0.22)';"
+      },
+      {
+        "file": "js/sealife.js",
+        "line": 302,
+        "match": "rgba(111,175,152,${(a * 0.22)",
+        "text": "g.addColorStop(0.55, `rgba(111,175,152,${(a * 0.22).toFixed(3)})`);"
+      },
+      {
+        "file": "js/ship.js",
+        "line": 841,
+        "match": "rgba(160,178,170,0.55)",
+        "text": "ctx.strokeStyle = 'rgba(160,178,170,0.55)';"
+      },
+      {
+        "file": "js/ship.js",
+        "line": 857,
+        "match": "rgba(216,199,164,0.75)",
+        "text": "ctx.strokeStyle = 'rgba(216,199,164,0.75)';"
+      },
+      {
+        "file": "js/ship.js",
+        "line": 1323,
+        "match": "#3a2a1c",
+        "text": "outline('#3a2a1c', 2.2);"
+      },
+      {
+        "file": "js/worldgame.js",
+        "line": 236,
+        "match": "#8fc4b0",
+        "text": "color: '#8fc4b0',"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 13,
+        "match": "#04100f",
+        "text": "bg0: '#04100f', bg1: '#071c1e', bg2: '#031014',"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 16,
+        "match": "#d6e2dc",
+        "text": "ink: '#d6e2dc', soft: '#b9c9c2', dim: 'rgba(160,178,170,0.82)',"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 17,
+        "match": "#6faf98",
+        "text": "faint: 'rgba(118,134,127,0.55)', accent: '#6faf98', accentHi: '#8cc9b2',"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 18,
+        "match": "#d8c7a4",
+        "text": "hi: '#d8c7a4', line: 'rgba(150,180,168,0.32)', lineHi: 'rgba(111,175,152,0.55)',"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 19,
+        "match": "#b4655a",
+        "text": "danger: '#b4655a', inkOnAccent: '#0b1a16', fog: 'rgba(2,7,8,0.9)',"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 380,
+        "match": "rgba(216,199,164,0)",
+        "text": "sg.addColorStop(0, 'rgba(216,199,164,0)');"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 381,
+        "match": "rgba(216,199,164,0.025)",
+        "text": "sg.addColorStop(0.5, 'rgba(216,199,164,0.025)');"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 382,
+        "match": "rgba(216,199,164,0)",
+        "text": "sg.addColorStop(1, 'rgba(216,199,164,0)');"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 418,
+        "match": "rgba(111,175,152,${s.a})",
+        "text": "rg.addColorStop(0, `rgba(111,175,152,${s.a})`);"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 419,
+        "match": "rgba(216,199,164,${s.a * 0.55})",
+        "text": "rg.addColorStop(0.6, `rgba(216,199,164,${s.a * 0.55})`);"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 436,
+        "match": "rgba(216,199,164,${s.a})",
+        "text": "ctx.fillStyle = `rgba(216,199,164,${s.a})`;"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 448,
+        "match": "rgba(216,199,164,0.045)",
+        "text": "vg.addColorStop(0.52, 'rgba(216,199,164,0.045)');"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 455,
+        "match": "rgba(216,199,164,0.035)",
+        "text": "hg.addColorStop(0.55, 'rgba(216,199,164,0.035)');"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 470,
+        "match": "rgba(150,180,168,0.26)",
+        "text": "ctx.strokeStyle = 'rgba(150,180,168,0.26)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 474,
+        "match": "rgba(111,175,152,0.14)",
+        "text": "ctx.strokeStyle = 'rgba(111,175,152,0.14)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 479,
+        "match": "rgba(216,199,164,0.30)",
+        "text": "ctx.strokeStyle = 'rgba(216,199,164,0.30)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 512,
+        "match": "rgba(111,175,152,0.10)",
+        "text": "ctx.strokeStyle = known ? 'rgba(111,175,152,0.10)' : 'rgba(150,180,168,0.05)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 517,
+        "match": "rgba(111,175,152,0.55)",
+        "text": "lg.addColorStop(0, known ? 'rgba(111,175,152,0.55)' : 'rgba(150,180,168,0.16)');"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 518,
+        "match": "rgba(111,175,152,0.32)",
+        "text": "lg.addColorStop(1, known ? 'rgba(111,175,152,0.32)' : 'rgba(150,180,168,0.02)');"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 531,
+        "match": "rgba(111,175,152,0.42)",
+        "text": "ctx.strokeStyle = known ? 'rgba(111,175,152,0.42)' : 'rgba(150,180,168,0.14)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 566,
+        "match": "rgba(111,175,152,${0.018 + noise * 0.035})",
+        "text": "ctx.fillStyle = `rgba(111,175,152,${0.018 + noise * 0.035})`;"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 575,
+        "match": "rgba(150,180,168,${0.03 + noise * 0.05})",
+        "text": "ctx.fillStyle = `rgba(150,180,168,${0.03 + noise * 0.05})`;"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 593,
+        "match": "rgba(111,175,152,${0.028 + noise * 0.045})",
+        "text": "ctx.strokeStyle = `rgba(111,175,152,${0.028 + noise * 0.045})`;"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 612,
+        "match": "rgba(111,175,152,${0.20 - pass * 0.05})",
+        "text": "ctx.strokeStyle = `rgba(111,175,152,${0.20 - pass * 0.05})`;"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 623,
+        "match": "rgba(216,199,164,0.46)",
+        "text": "ctx.strokeStyle = 'rgba(216,199,164,0.46)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 635,
+        "match": "rgba(216,199,164,0.7)",
+        "text": "ctx.strokeStyle = 'rgba(216,199,164,0.7)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 656,
+        "match": "rgba(111,175,152,0.22)",
+        "text": "ctx.strokeStyle = 'rgba(111,175,152,0.22)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 661,
+        "match": "rgba(216,199,164,0.52)",
+        "text": "ctx.strokeStyle = 'rgba(216,199,164,0.52)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 679,
+        "match": "rgba(216,199,164,${0.20 - k * 0.04})",
+        "text": "ctx.fillStyle = `rgba(216,199,164,${0.20 - k * 0.04})`;"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 685,
+        "match": "rgba(111,175,152,${0.18 + pulse * 0.25})",
+        "text": "ctx.strokeStyle = `rgba(111,175,152,${0.18 + pulse * 0.25})`;"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 708,
+        "match": "rgba(4,16,15,0.88)",
+        "text": "ctx.fillStyle = 'rgba(4,16,15,0.88)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 819,
+        "match": "rgba(111,175,152,${0.05 - i * 0.012})",
+        "text": "ctx.strokeStyle = `rgba(111,175,152,${0.05 - i * 0.012})`;"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 852,
+        "match": "rgba(150,180,168,0.22)",
+        "text": "ctx.strokeStyle = 'rgba(150,180,168,0.22)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 856,
+        "match": "rgba(180,101,90,0.30)",
+        "text": "ctx.fillStyle = 'rgba(180,101,90,0.30)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 861,
+        "match": "rgba(111,175,152,0.55)",
+        "text": "ctx.strokeStyle = 'rgba(111,175,152,0.55)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 867,
+        "match": "rgba(111,175,152,0.70)",
+        "text": "ctx.strokeStyle = 'rgba(111,175,152,0.70)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 911,
+        "match": "#6faf98",
+        "text": "lg.addColorStop(0, '#6faf98'); lg.addColorStop(1, '#4f8a76');"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 931,
+        "match": "rgba(111,175,152,0.94)",
+        "text": "ctx.fillStyle = 'rgba(111,175,152,0.94)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 969,
+        "match": "rgba(111,175,152,0.16)",
+        "text": "ctx.fillStyle = active ? 'rgba(111,175,152,0.16)' : 'rgba(6,16,14,0.7)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1019,
+        "match": "rgba(111,175,152,0.07)",
+        "text": "ctx.strokeStyle = 'rgba(111,175,152,0.07)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1046,
+        "match": "rgba(111,175,152,${0.18 + k * 0.22})",
+        "text": "ctx.strokeStyle = `rgba(111,175,152,${0.18 + k * 0.22})`;"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1083,
+        "match": "rgba(111,175,152,0.55)",
+        "text": "ctx.strokeStyle = 'rgba(111,175,152,0.55)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1110,
+        "match": "rgba(216,199,164,0.55)",
+        "text": "ctx.strokeStyle = 'rgba(216,199,164,0.55)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1119,
+        "match": "rgba(111,175,152,0.22)",
+        "text": "ctx.fillStyle = surveyed ? 'rgba(111,175,152,0.22)' : 'rgba(8,20,18,0.95)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1154,
+        "match": "rgba(216,199,164,0.72)",
+        "text": "ctx.fillStyle = 'rgba(216,199,164,0.72)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1170,
+        "match": "rgba(111,175,152,${0.16 + k * 0.2})",
+        "text": "ctx.strokeStyle = `rgba(111,175,152,${0.16 + k * 0.2})`;"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1175,
+        "match": "rgba(216,199,164,0.5)",
+        "text": "ctx.strokeStyle = 'rgba(216,199,164,0.5)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1192,
+        "match": "rgba(111,175,152,${0.2 + k * 0.18})",
+        "text": "ctx.strokeStyle = `rgba(111,175,152,${0.2 + k * 0.18})`;"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1201,
+        "match": "rgba(216,199,164,0.14)",
+        "text": "ctx.fillStyle = 'rgba(216,199,164,0.14)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1242,
+        "match": "rgba(111,175,152,0.30)",
+        "text": "ctx.strokeStyle = 'rgba(111,175,152,0.30)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1303,
+        "match": "rgba(111,175,152,0.12)",
+        "text": "ctx.fillStyle = 'rgba(111,175,152,0.12)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1379,
+        "match": "rgba(150,180,168,0.16)",
+        "text": "ctx.fillStyle = 'rgba(150,180,168,0.16)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1481,
+        "match": "rgba(180,101,90,0.22)",
+        "text": "ctx.fillStyle = on ? (tier === 2 ? 'rgba(180,101,90,0.22)' : 'rgba(111,175,152,0.20)') : C.row;"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1497,
+        "match": "#6faf98",
+        "text": "lg.addColorStop(0, '#6faf98'); lg.addColorStop(1, '#4f8a76');"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1535,
+        "match": "rgba(180,101,90,0.28)",
+        "text": "ctx.fillStyle = 'rgba(180,101,90,0.28)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1541,
+        "match": "rgba(216,199,164,0.16)",
+        "text": "ctx.fillStyle = 'rgba(216,199,164,0.16)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1543,
+        "match": "rgba(216,199,164,0.22)",
+        "text": "ctx.strokeStyle = 'rgba(216,199,164,0.22)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1570,
+        "match": "rgba(111,175,152,0.10)",
+        "text": "ctx.fillStyle = 'rgba(111,175,152,0.10)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1572,
+        "match": "rgba(111,175,152,0.55)",
+        "text": "ctx.strokeStyle = 'rgba(111,175,152,0.55)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1602,
+        "match": "rgba(150,180,168,0.22)",
+        "text": "ctx.strokeStyle = 'rgba(150,180,168,0.22)';"
+      },
+      {
+        "file": "js/worldmap.js",
+        "line": 1624,
+        "match": "rgba(216,199,164,0.55)",
+        "text": "ctx.strokeStyle = 'rgba(216,199,164,0.55)';"
+      }
+    ]
+  },
+  "oldFont": [],
+  "roundIcon": [],
+  "devText": [],
+  "emoji": [],
+  "softColor": {
+    "js/menu.js": 0,
+    "js/levelup.js": 0,
+    "js/hud.js": 0,
+    "js/actions.js": 0,
+    "js/ui.js": 0,
+    "js/theme.js": 0,
+    "js/typography.js": 0,
+    "js/menubg.js": 0,
+    "js/uikit.js": 0,
+    "js/design/components.js": 0,
+    "js/design/icons.js": 0
+  }
+}
