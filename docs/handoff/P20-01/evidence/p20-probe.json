@@ -1,0 +1,216 @@
+{
+  "views": [
+    {
+      "view": "1280x720",
+      "checks": [
+        {
+          "name": "5 页签可渲染",
+          "pass": true,
+          "detail": "{'tabs': [12, 6, 12, 11, 8], 'active': True, 'w': 1280, 'h': 720}"
+        },
+        {
+          "name": "触控：PrimaryButton 点按生效",
+          "pass": true,
+          "detail": "0->1"
+        },
+        {
+          "name": "键盘：Tab 移动焦点",
+          "pass": true,
+          "detail": "0->1"
+        },
+        {
+          "name": "键盘：Enter 启用主按钮",
+          "pass": true,
+          "detail": "{'c': 2, 'last': 1}"
+        },
+        {
+          "name": "按钮/图标组件示例齐全",
+          "pass": true,
+          "detail": "{'hasPrimary': True, 'hasSecondary': True, 'hasIcon': True}"
+        },
+        {
+          "name": "图标页 6 个 SVG 图标",
+          "pass": true,
+          "detail": "['broadside', 'compass', 'evo_broadside', 'evo_lightning', 'lightning', 'sail']"
+        },
+        {
+          "name": "触控：打开 Modal",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "键盘：Esc 关闭 Modal",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Toast 状态",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "主菜单一屏唯一主按钮",
+          "pass": true,
+          "detail": "{'primaries': 1, 'startH': 60, 'minBtnH': 26, 'buttons': 9}"
+        },
+        {
+          "name": "主菜单主按钮触控 ≥44",
+          "pass": true,
+          "detail": "{'primaries': 1, 'startH': 60, 'minBtnH': 26, 'buttons': 9}"
+        },
+        {
+          "name": "低画质+色弱档 HUD 可分辨预警/拾取",
+          "pass": true,
+          "detail": "{'colorblind': True, 'danger': '#E26A56', 'safe': '#6FBDB1', 'tier': 'low', 'scene': 'game', 'running': False}"
+        },
+        {
+          "name": "无 console/page 错误",
+          "pass": true,
+          "detail": "[]"
+        }
+      ]
+    },
+    {
+      "view": "960x540",
+      "checks": [
+        {
+          "name": "5 页签可渲染",
+          "pass": true,
+          "detail": "{'tabs': [12, 6, 12, 11, 8], 'active': True, 'w': 960, 'h': 540}"
+        },
+        {
+          "name": "触控：PrimaryButton 点按生效",
+          "pass": true,
+          "detail": "0->1"
+        },
+        {
+          "name": "键盘：Tab 移动焦点",
+          "pass": true,
+          "detail": "0->1"
+        },
+        {
+          "name": "键盘：Enter 启用主按钮",
+          "pass": true,
+          "detail": "{'c': 2, 'last': 1}"
+        },
+        {
+          "name": "按钮/图标组件示例齐全",
+          "pass": true,
+          "detail": "{'hasPrimary': True, 'hasSecondary': True, 'hasIcon': True}"
+        },
+        {
+          "name": "图标页 6 个 SVG 图标",
+          "pass": true,
+          "detail": "['broadside', 'compass', 'evo_broadside', 'evo_lightning', 'lightning', 'sail']"
+        },
+        {
+          "name": "触控：打开 Modal",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "键盘：Esc 关闭 Modal",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Toast 状态",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "主菜单一屏唯一主按钮",
+          "pass": true,
+          "detail": "{'primaries': 1, 'startH': 52, 'minBtnH': 24, 'buttons': 9}"
+        },
+        {
+          "name": "主菜单主按钮触控 ≥44",
+          "pass": true,
+          "detail": "{'primaries': 1, 'startH': 52, 'minBtnH': 24, 'buttons': 9}"
+        },
+        {
+          "name": "低画质+色弱档 HUD 可分辨预警/拾取",
+          "pass": true,
+          "detail": "{'colorblind': True, 'danger': '#E26A56', 'safe': '#6FBDB1', 'tier': 'low', 'scene': 'game', 'running': False}"
+        },
+        {
+          "name": "无 console/page 错误",
+          "pass": true,
+          "detail": "[]"
+        }
+      ]
+    },
+    {
+      "view": "390x844",
+      "checks": [
+        {
+          "name": "5 页签可渲染",
+          "pass": true,
+          "detail": "{'tabs': [12, 6, 12, 11, 8], 'active': True, 'w': 390, 'h': 844}"
+        },
+        {
+          "name": "触控：PrimaryButton 点按生效",
+          "pass": true,
+          "detail": "0->1"
+        },
+        {
+          "name": "键盘：Tab 移动焦点",
+          "pass": true,
+          "detail": "0->1"
+        },
+        {
+          "name": "键盘：Enter 启用主按钮",
+          "pass": true,
+          "detail": "{'c': 2, 'last': 1}"
+        },
+        {
+          "name": "按钮/图标组件示例齐全",
+          "pass": true,
+          "detail": "{'hasPrimary': True, 'hasSecondary': True, 'hasIcon': True}"
+        },
+        {
+          "name": "图标页 6 个 SVG 图标",
+          "pass": true,
+          "detail": "['broadside', 'compass', 'evo_broadside', 'evo_lightning', 'lightning', 'sail']"
+        },
+        {
+          "name": "触控：打开 Modal",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "键盘：Esc 关闭 Modal",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Toast 状态",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "主菜单一屏唯一主按钮",
+          "pass": true,
+          "detail": "{'primaries': 1, 'startH': 72, 'minBtnH': 38, 'buttons': 9}"
+        },
+        {
+          "name": "主菜单主按钮触控 ≥44",
+          "pass": true,
+          "detail": "{'primaries': 1, 'startH': 72, 'minBtnH': 38, 'buttons': 9}"
+        },
+        {
+          "name": "低画质+色弱档 HUD 可分辨预警/拾取",
+          "pass": true,
+          "detail": "{'colorblind': True, 'danger': '#E26A56', 'safe': '#6FBDB1', 'tier': 'low', 'scene': 'game', 'running': False}"
+        },
+        {
+          "name": "无 console/page 错误",
+          "pass": true,
+          "detail": "[]"
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "ok": true
+}

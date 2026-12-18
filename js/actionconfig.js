@@ -1,6 +1,7 @@
 // 操作轴专用数值（冲刺 / 蓄力炮）
 // 约定：js/config.js 的平衡数值不动；这里只放本轮新增操作需要的参数，
 // 后续要调只改这一份，避免影响已验证的 B 区间。
+import { COLOR as C } from './design/tokens.js';
 export const ACTION = {
   dash: {
     // 极速下调 27.5% 后的"冲刺补偿"：单次位移略增，保证 3 分钟内仍能跨图到位
@@ -37,8 +38,8 @@ export const ACTION = {
     autoFullTime: 2.2,     // B 方案自动充能到满所需秒数（满格沿船头自动发射；转向即瞄准）
   },
   ui: {
-    dashColor: '#8fc4b0',
-    chargeColor: '#d8c7a4',
-    fullColor: '#d8c7a4',
+    dashColor: C.brassHi,
+    chargeColor: C.bone,
+    fullColor: C.brassHi,
   },
 };

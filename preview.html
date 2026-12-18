@@ -5,13 +5,12 @@
 <link rel="icon" href="data:," />
 <title>怒潮孤帆 · 本地预览</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #04101a; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #06161B; }
   canvas { display: block; }
-  #hud { position: fixed; left: 10px; bottom: 6px; font: 11px monospace; color: rgba(200,230,235,.28); pointer-events: none; }
+  #hud { display: none; }
 </style>
 </head>
 <body>
-<div id="hud">preview · 拖动=摇杆</div>
 <script>
 // 把运行时错误直接画到页面上，方便无头截图排查
 function __showErr(msg) {
@@ -1396,10 +1395,10 @@ window.addEventListener('unhandledrejection', (e) => __showErr('[promise] ' + (e
             c.textAlign = 'center';
             for (let i = 0; i < 3; i++) {
               const sx = (xs[i] - cam.x) * z, sy = (cy - cam.y) * z;
-              c.font = 'bold 17px "Microsoft YaHei",sans-serif';
+              c.font = 'bold 17px "Noto Serif CJK SC",serif';
               c.fillStyle = '#ffd88a';
               c.fillText(names[i], sx, sy - 84);
-              c.font = '13px "Microsoft YaHei",sans-serif';
+              c.font = '13px "Noto Serif CJK SC",serif';
               c.fillStyle = useArt ? '#9fe8ff' : '#c8d8d8';
               c.fillText(useArt ? '成品序列帧（VFX Workshop）' : '旧版粒子拼装', sx, sy - 64);
             }
@@ -1409,7 +1408,7 @@ window.addEventListener('unhandledrejection', (e) => __showErr('[promise] ' + (e
             c.strokeRect(24.5, 18.5, 620, 40);
             c.textAlign = 'left';
             c.fillStyle = '#9fe8d8';
-            c.font = 'bold 18px "Microsoft YaHei",sans-serif';
+            c.font = 'bold 18px "Noto Serif CJK SC",serif';
             c.fillText(useArt ? '命中特效 · 新成品序列帧（轻/中/重）' : '命中特效 · 旧版粒子拼装（基线）', 42, 44);
             c.restore();
           };
@@ -1451,7 +1450,7 @@ window.addEventListener('unhandledrejection', (e) => __showErr('[promise] ' + (e
           c.strokeStyle = '#2a6a6a'; c.lineWidth = 1;
           c.strokeRect(24.5, 18.5, 560, 46);
           c.fillStyle = '#9fe8d8';
-          c.font = 'bold 19px "Microsoft YaHei",sans-serif';
+          c.font = 'bold 19px "Noto Serif CJK SC",serif';
           c.fillText('敌鱼识别图鉴 · 同屏 9 种 · 近实机尺寸 1.2×（正式镜头 1.75×）', 42, 30);
           for (const L of window.__bestiary) {
             const sx = (L.x - g.camera.x) * z, sy = (L.y - g.camera.y) * z;
@@ -1459,18 +1458,18 @@ window.addEventListener('unhandledrejection', (e) => __showErr('[promise] ' + (e
             c.strokeStyle = L.color; c.globalAlpha = 0.55; c.lineWidth = 1.2;
             c.beginPath(); c.moveTo(sx, sy + L.r * 2.1 * z); c.lineTo(sx, ty - 4); c.stroke();
             c.globalAlpha = 1;
-            c.font = 'bold 15px "Microsoft YaHei",sans-serif';
+            c.font = 'bold 15px "Noto Serif CJK SC",serif';
             const nameW = c.measureText(L.name).width;
-            c.font = '12px "Microsoft YaHei",sans-serif';
+            c.font = '12px "Noto Serif CJK SC",serif';
             const featW = c.measureText(L.feat).width;
             const w = Math.max(nameW, featW) + 22;
             c.fillStyle = 'rgba(4,12,14,0.82)';
             c.fillRect(sx - w / 2, ty, w, 40);
             c.strokeStyle = L.color; c.strokeRect(sx - w / 2 + 0.5, ty + 0.5, w - 1, 39);
-            c.font = 'bold 15px "Microsoft YaHei",sans-serif';
+            c.font = 'bold 15px "Noto Serif CJK SC",serif';
             c.fillStyle = L.color;
             c.fillText(L.name, sx - nameW / 2, ty + 4);
-            c.font = '12px "Microsoft YaHei",sans-serif';
+            c.font = '12px "Noto Serif CJK SC",serif';
             c.fillStyle = '#d6eef0';
             c.fillText(L.feat, sx - featW / 2, ty + 22);
           }

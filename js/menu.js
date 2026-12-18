@@ -9,6 +9,13 @@ import { MenuBackdrop } from './menubg.js';
 import { readStored, getSaveNotices, parseSaveRaw } from './storage.js';
 import { theme, themeRadius, cycleTheme, THEMES, getThemeId } from './theme.js';
 import { E1, drawPanel, drawCard, drawButton, drawTag, drawBar, drawDivider, hitBox } from './ui.js';
+import { COLOR as C, alpha as tokAlpha, SPACE as GSPACE, TYPE as GTYPE, STROKE as GSTROKE } from './design/tokens.js';
+import {
+  PaperCard, InkCard, PrimaryButton, SecondaryButton, IconBadge, Toast as InkToast,
+  seal as inkSeal, rope as inkRope, brassNail as inkNail, glyph as inkGlyph, cutPath as inkCut,
+  paperGrain as inkPaperGrain, hit as inkHit,
+} from './design/components.js';
+import { drawIcon as drawSvgIcon } from './design/icons.js';
 import { LEGAL_DOCS, LEGAL_VERSION } from './legal.js';
 import { Archive } from './archive.js';
 import { WorldSave } from './worldsave.js';
@@ -60,9 +67,9 @@ function _thumbSize(max, src) {
 const LIGHT = { x: -0.74, y: -0.67 };
 // 去掉纯白与金黄色：青白降饱和成灰绿，层级只靠明度，不靠字号（美术宪法 §1）
 const INK = {
-  hero: '#e2ece7', title: '#c9d8d1', body: E1.inkSoft,
-  soft: '#a0b2aa', dim: '#73857e', faint: '#5c6d66',
-  brass: '#b9a37c', brassDim: '#7a6a4e',
+  hero: C.bone, title: C.bone, body: E1.inkSoft,
+  soft: C.boneFaint, dim: C.boneFaint, faint: C.boneFaint,
+  brass: C.brass, brassDim: C.brassDim,
 };
 // 图标单色材质：所有彩色小画统一浸成这一档灰绿（§5）
 const ICON_INK = E1.inkSoft;
@@ -1007,40 +1014,22 @@ export class Menu {
     if (this.showModes) this._renderModes(ctx);
     ctx.restore();
 
-    // 解锁/升级转场：底部浮入横幅（标题 + 下一级给什么），0.2s ease-out 进场、尾段淡出
+    // 解锁/升级转场：纸签轻提示，0.2s ease-out 进场、尾段淡出
     const ut = this._unlockToast;
     if (ut) {
       const ein = MOTION.easeOut(Math.min(1, ut.age / MOTION.panel));
       const out = Math.min(1, ut.t / 0.35);
       const al = Math.min(1, ein * out);
-      const hasSub = !!ut.sub;
       ctx.save();
-      ctx.font = `bold 13px ${T.font}`;
-      const twTitle = ctx.measureText(ut.text).width + 70;
-      ctx.font = `10px ${T.font}`;
-      const twSub = hasSub ? ctx.measureText(ut.sub).width + 56 : 0;
-      const tw = Math.min(vw - 48, Math.max(200, twTitle, twSub));
-      const th = hasSub ? 48 : 32;
-      const bx = Math.round((vw - tw) / 2);
-      const by = Math.round(vh - 22 - th + (1 - ein) * 12);
       ctx.globalAlpha = al;
-      ctx.fillStyle = 'rgba(5,14,13,0.92)';
-      this._rrect(ctx, bx, by, tw, th, 10);
-      ctx.fill();
-      ctx.strokeStyle = T.accentA(0.65);
-      ctx.lineWidth = 1.2;
-      this._rrect(ctx, bx + 0.5, by + 0.5, tw - 1, th - 1, 10);
-      ctx.stroke();
-      ctx.fillStyle = T.accent;
-      ctx.fillRect(bx + 12, by + (hasSub ? 17 : 15), 3, 2);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = `bold 13px ${T.font}`;
-      _snapText(ctx, ut.text, bx + tw / 2, by + (hasSub ? 16 : 17), tw - 32);
-      if (hasSub) {
-        ctx.fillStyle = T.inkSoft;
+      const by = Math.round(vh - 36 - (ut.sub ? 54 : 36) + (1 - ein) * 12);
+      InkToast(ctx, vw, vh, ut.text, { bottom: 36 + (1 - ein) * 12, h: ut.sub ? 48 : 36, seal: '记', alpha: 1 });
+      if (ut.sub) {
+        ctx.fillStyle = C.paperInkSoft;
         ctx.font = `10px ${T.font}`;
-        _snapText(ctx, this._fitText(ctx, ut.sub, tw - 32), bx + tw / 2, by + 34, tw - 32);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        _snapText(ctx, this._fitText(ctx, ut.sub, vw - 88), vw / 2 + 8, by + 35, vw - 88);
       }
       ctx.restore();
     }
@@ -1754,13 +1743,11 @@ export class Menu {
     return lines;
   }
 
-  // E1 面板：统一扁平材质（实底 + 1px 暗边 + 偏移 3px 暗底），不再使用舷窗/渐变贴图
+  // 墨海手记面板（弹层）：深墨底 + 黄铜细边 + 角钉
   _panel(ctx, x, y, w, h, r = 18) {
-    const T = theme();
-    drawPanel(ctx, x, y, w, h, {
-      r: 3,
-      fill: T.panel,
-      stroke: T.line,
+    InkCard(ctx, { x, y, w, h }, {
+      cut: 12, nails: true, innerLine: true,
+      fill: C.ink2, stroke: tokAlpha(C.brass, 0.58),
     });
   }
 
@@ -1950,58 +1937,17 @@ export class Menu {
     ctx.restore();
   }
 
-  // 主行动：深木压舱板 + 铜绿描边（E1：唯一高亮只做描边与左侧竖条）
+  // 主行动：黄铜底墨字（一屏唯一主按钮），带黄铜扣与切角
   _primaryPlate(ctx, b) {
-    const T = theme();
-    const x = b.x, y = b.y, w = b.w, h = b.h;
     const press = this.pressed && this.pressed.id === b.id;
-    const rr = 2;
-    const labelSize = Math.max(15, Math.min(24, h * 0.26));
-    ctx.save();
-    if (press) ctx.translate(0, 1);
-    if (!press) {
-      this._rrect(ctx, x, y + 3, w, h, rr);
-      ctx.fillStyle = 'rgba(0,0,0,0.48)';
-      ctx.fill();
-    }
-    ctx.fillStyle = press ? E1.bg2 : E1.panelHi;
-    this._rrect(ctx, x, y, w, h, rr);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(143,196,176,0.20)';
-    ctx.fillRect(x + 2, y + 0.5, w - 4, 1);
-    ctx.fillStyle = 'rgba(0,0,0,0.42)';
-    ctx.fillRect(x + 2, y + h - 1, w - 4, 1);
-    ctx.strokeStyle = E1.accentA(0.72);
-    ctx.lineWidth = 1;
-    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, rr);
-    ctx.stroke();
-    // 左侧铜绿竖条：唯一高亮，一眼认出主行动
-    ctx.fillStyle = E1.accent;
-    ctx.fillRect(x + 1.5, y + Math.min(10, h * 0.18), 2, h - Math.min(20, h * 0.36));
-
-    const iconX = x + Math.min(38, h * 0.42);
-    const iconY = y + h / 2;
-    this._glyph(ctx, 'start', iconX, iconY, Math.min(22, h * 0.36), E1.accentHi, 1.4);
-
-    const tx = x + Math.min(66, h * 0.76);
-    const avail = x + w - tx - Math.min(34, h * 0.38);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.font = `bold ${labelSize}px ${T.font}`;
-    ctx.fillStyle = E1.bright;
-    _snapText(ctx, b.label, tx, iconY - (h >= 60 ? 7 : 1), avail);
-    if (h >= 58) {
-      ctx.font = `10px ${T.font}`;
-      ctx.fillStyle = E1.note;
-      this._tracked(ctx, b.sub || '', tx + 1, iconY + labelSize * 0.78, 1.8);
-    }
-    const ax = x + w - Math.min(28, h * 0.34), ay = iconY;
-    ctx.strokeStyle = E1.accentA(0.85);
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(ax - 4, ay - 5); ctx.lineTo(ax + 2, ay); ctx.lineTo(ax - 4, ay + 5);
-    ctx.stroke();
-    ctx.restore();
+    PrimaryButton(ctx, b, {
+      label: b.label,
+      sub: b.sub,
+      icon: 'anchor',
+      state: press ? 'pressed' : 'default',
+      labelSize: Math.max(17, Math.min(23, b.h * 0.34)),
+      arrow: false,
+    });
   }
 
   _actionBtn(ctx, b, label, style = 'ghost', size = 12) {
@@ -2023,36 +1969,41 @@ export class Menu {
     ctx.save();
     if (dim) ctx.globalAlpha = 0.55;
     if (press) {
-      this._rrect(ctx, x - 6, y + 1, w + 12, h - 2, 2);
-      ctx.fillStyle = E1.panelHi;
+      inkCut(ctx, { x: x - 6, y: y + 1, w: w + 12, h: h - 2 }, 6);
+      ctx.fillStyle = tokAlpha(C.paperHi, 0.55);
       ctx.fill();
-      ctx.fillStyle = E1.accent;
-      ctx.fillRect(x - 6, y + 6, 2, h - 12);
+      ctx.fillStyle = C.cinnabar;
+      ctx.fillRect(x - 6, y + 6, 2.5, h - 12);
     }
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillStyle = press ? E1.accent : E1.dim;
-    ctx.font = `10px ${T.font}`;
+    ctx.fillStyle = press ? C.cinnabar : C.paperInkSoft;
+    ctx.font = `bold 10px ${T.font}`;
     _snapText(ctx, b.index === 0 ? '—' : String(b.index).padStart(2, '0'), x, y + h / 2 + 1);
-    ctx.fillStyle = dim ? E1.dim : E1.ink;
-    ctx.font = `bold ${h >= 44 ? 15 : 13}px ${T.font}`;
+    ctx.fillStyle = dim ? tokAlpha(C.paperInkSoft, 0.55) : C.paperInk;
+    ctx.font = `bold ${h >= 44 ? 16 : 13}px ${T.font}`;
     const noteW = b.note ? Math.min(w * 0.45, Math.max(64, h >= 44 ? 120 : 90)) : 0;
     _snapText(ctx, b.label, x + 28, y + h / 2 + 1, w - 28 - noteW - 16);
     if (b.note) {
       ctx.textAlign = 'right';
-      ctx.fillStyle = E1.note;
+      ctx.fillStyle = C.paperInkSoft;
       ctx.font = `${h >= 44 ? 11 : 10}px ${T.font}`;
       _snapText(ctx, b.note, x + w - (dim ? 4 : 20), y + h / 2 + 1, noteW);
     }
     if (!dim) {
       const ax = x + w - 8, ay = y + h / 2;
-      ctx.strokeStyle = E1.accentA(0.6);
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = tokAlpha(C.paperInk, 0.78);
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
       ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
       ctx.stroke();
     }
-    drawDivider(ctx, x + 28, y + h - 1, w - 28, press ? 0.02 : 0.18);
+    ctx.strokeStyle = tokAlpha(C.paperShadow, press ? 0.1 : 0.65);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + 28, Math.round(y + h - 1) + 0.5);
+    ctx.lineTo(x + w, Math.round(y + h - 1) + 0.5);
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -2063,12 +2014,16 @@ export class Menu {
     const fs = narrow ? 11 : 12;
     const tx = b.x + (narrow ? 20 : 22);
     const cy = b.y + b.h / 2;
+    // 竖屏在纸面甲板内→墨字；横屏在墨海背景上→骨白字
+    const onPaper = !!this._portrait;
+    const ink = onPaper ? C.paperInk : C.bone;
+    const dim = onPaper ? C.paperInkSoft : C.boneDim;
     ctx.save();
     if (press) ctx.globalAlpha = 0.72;
-    this._glyph(ctx, b.id, b.x + 8, cy, 12, press ? E1.accent : E1.note, 1.1);
+    inkGlyph(ctx, b.id, b.x + 8, cy, 13, press ? C.cinnabar : (onPaper ? C.paperInk : C.brass), 1.2);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = press ? E1.bright : E1.note;
+    ctx.fillStyle = press ? C.cinnabar : dim;
     let label = b.label;
     let claimable = false;
     if (b.id === 'daily' && this.daily) {
@@ -2081,7 +2036,7 @@ export class Menu {
     ctx.font = `${fs}px ${T.font}`;
     _snapText(ctx, label, tx, cy + 1, b.x + b.w - tx - 4);
     if (claimable) {
-      ctx.fillStyle = E1.paper;
+      ctx.fillStyle = onPaper ? C.cinnabar : C.brassHi;
       ctx.beginPath();
       ctx.arc(b.x + b.w - 6, cy, 2.6, 0, Math.PI * 2);
       ctx.fill();
@@ -2144,7 +2099,7 @@ export class Menu {
     ctx.restore();
   }
 
-  // E1 选择牌：扁平行 + 单色剪影图标 + 当前值；不再使用木纹/封面渐变
+  // 手记选择牌：纸面上的一行墨字 + 木刻图标 + 黄铜扣；不叠第三层阴影
   _chip(ctx, c) {
     const T = theme();
     const isMode = c.id === 'mode';
@@ -2152,35 +2107,30 @@ export class Menu {
     const press = this.pressed && this.pressed.id === c.id;
     const x = c.x, y = c.y + (press ? 1 : 0), w = c.w, h = c.h;
     ctx.save();
-    if (!press) {
-      this._rrect(ctx, x, y + 2, w, h, 2);
-      ctx.fillStyle = 'rgba(0,0,0,0.42)';
-      ctx.fill();
-    }
-    this._rrect(ctx, x, y, w, h, 2);
-    ctx.fillStyle = press ? T.panelHi : 'rgba(8,26,24,0.88)';
+    inkCut(ctx, { x, y, w, h }, 6);
+    ctx.fillStyle = press ? C.paperHi : tokAlpha(C.paperHi, 0.42);
     ctx.fill();
-    ctx.fillStyle = 'rgba(143,196,176,0.18)';
-    ctx.fillRect(x + 2, y + 0.5, w - 4, 1);
-    ctx.fillStyle = E1.accent;
-    ctx.fillRect(x + 1, y + Math.min(8, h * 0.2), 2, h - Math.min(16, h * 0.4));
-    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 2);
-    ctx.strokeStyle = press ? E1.accentA(0.62) : E1.line;
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = press ? C.cinnabar : tokAlpha(C.paperInkSoft, 0.62);
+    ctx.lineWidth = press ? 1.6 : 1;
     ctx.stroke();
-    let tx = x + 12;
+    if (press) {
+      ctx.fillStyle = C.cinnabar;
+      ctx.fillRect(x + 1.5, y + 8, 2.5, h - 16);
+    }
+    inkNail(ctx, x + 10, y + 10, 1.9);
+    let tx = x + 20;
     if (isMode) {
-      const sz = Math.min(20, h - 16);
-      this._modeIcon(ctx, item.id, tx + sz / 2, y + h / 2, sz, press ? E1.accentHi : ICON_INK);
+      const sz = Math.min(22, h - 16);
+      this._modeIcon(ctx, item.id, tx + sz / 2, y + h / 2, sz, press ? C.cinnabar : C.paperInk);
       tx += sz + 8;
     } else {
       const img = item.art && this.images && this.images.get(item.art);
       if (img) {
         const sz = Math.min(22, h - 14);
-        const sprite = this._iconSprite(img, sz, sz, ICON_INK);
+        const sprite = this._iconSprite(img, sz, sz, C.paperInk);
         if (sprite) {
           ctx.save();
-          ctx.globalAlpha = 0.85;
+          ctx.globalAlpha = 0.78;
           ctx.drawImage(sprite, tx, y + (h - sz) / 2, sz, sz);
           ctx.restore();
           tx += sz + 8;
@@ -2189,7 +2139,7 @@ export class Menu {
     }
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = E1.note;
+    ctx.fillStyle = C.paperInkSoft;
     ctx.font = `10px ${T.font}`;
     let kick = isMode ? '模式' : '船型';
     if (isMode && item && item.id === 'daily_tide') {
@@ -2199,41 +2149,51 @@ export class Menu {
       kick = '试炼 · 五王连战';
     }
     if (isMode && item && p18BadgeActive() && P18_NEW.modes.includes(item.id)) kick = `新 · ${kick}`;
-    _snapText(ctx, kick, tx, y + h * 0.32, w - (tx - x) - 20);
-    ctx.fillStyle = E1.bright;
-    ctx.font = `bold ${h >= 42 ? 14 : 13}px ${T.font}`;
-    _snapText(ctx, item.name, tx, y + h * 0.69, w - (tx - x) - 22);
+    _snapText(ctx, kick, tx, y + h * 0.30, w - (tx - x) - 20);
+    ctx.fillStyle = C.paperInk;
+    ctx.font = `bold ${h >= 42 ? 15 : 13}px ${T.font}`;
+    _snapText(ctx, item.name, tx, y + h * 0.68, w - (tx - x) - 22);
     const ax = x + w - 14, ay = y + h / 2;
-    ctx.strokeStyle = E1.accentA(0.7);
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = tokAlpha(C.paperInk, 0.78);
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
     ctx.stroke();
     ctx.restore();
   }
 
-  // 控制台底板：横屏是左下角浮动条，竖屏是底部甲板（E1 扁平材质）
+  // 墨海手记 · 航行手记纸页（局外：纸/墨/朱砂印/黄铜扣/绳索）
   _renderDeck(ctx) {
     const d = this._deck;
     if (!d) return;
     if (d.float) { this._floatingDeck(ctx, d); return; }
     const T = theme();
-    drawPanel(ctx, d.x, d.y, d.w, d.h, { r: 3, fill: T.panel, stroke: T.line });
+    PaperCard(ctx, d, { cut: 12, nails: true, innerLine: true, fill: C.paper });
+    // 顶部绳索穿扣 + 朱砂小印
+    inkRope(ctx, d.x + 28, d.y, d.x + Math.min(120, d.w * 0.42), d.y, { width: 3, alpha: 0.85 });
+    inkSeal(ctx, d.x + d.w - d.pad - 10, d.y + d.pad + 10, 26, '记', { alpha: 0.9, rotate: 0.04 });
     ctx.save();
     ctx.textBaseline = 'alphabetic';
-    this._kicker(ctx, '航 行 控 制', d.x + d.pad, d.y + (d.compact ? 19 : 24), E1.accentA(0.82));
-    ctx.textAlign = 'right';
-    ctx.fillStyle = E1.dim;
+    ctx.fillStyle = C.paperInkSoft;
+    ctx.font = `bold 10px ${T.font}`;
+    this._tracked(ctx, '航 海 手 记', d.x + d.pad, d.y + d.pad + 12, 2.4);
+    ctx.fillStyle = C.paperInkSoft;
     ctx.font = `10px ${T.font}`;
-    _snapText(ctx, 'N O . 0 1', d.x + d.w - d.pad, d.y + (d.compact ? 19 : 24));
+    ctx.textAlign = 'right';
+    ctx.strokeStyle = tokAlpha(C.paperShadow, 0.72);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(d.x + d.pad, d.y + d.pad + 20.5);
+    ctx.lineTo(d.x + d.w - d.pad - 34, d.y + d.pad + 20.5);
+    ctx.stroke();
     ctx.restore();
   }
 
   _floatingDeck(ctx, d) {
     const T = theme();
-    drawPanel(ctx, d.x, d.y, d.w, d.h, { r: 3, fill: 'rgba(11,32,28,0.88)', stroke: T.line, offset: true });
-    ctx.fillStyle = E1.accent;
-    ctx.fillRect(d.x + 1, d.y + 12, 2, 22);
+    PaperCard(ctx, d, { cut: 12, nails: true, innerLine: true, fill: C.paper });
+    inkRope(ctx, d.x + 26, d.y, d.x + Math.min(104, d.w * 0.38), d.y, { width: 3, alpha: 0.85 });
+    inkSeal(ctx, d.x + d.w - 24, d.y + 24, 24, '记', { alpha: 0.9 });
   }
 
   _renderTitle(ctx) {
@@ -2241,22 +2201,42 @@ export class Menu {
     const tp = this._titlePos;
     if (!tp) return;
     const { x, y, size, compact } = tp;
+    // 标题写在旧纸签上：纸/墨/朱砂印/黄铜扣
+    const padX = compact ? 14 : 20;
+    const cardX = Math.max(8, x - padX);
+    const cardW = Math.min(this.w - cardX - 8, Math.max(compact ? 250 : 360, Math.min(this.w * 0.82, size * 7.2)));
+    const cardH = size + (compact ? 68 : 86);
+    const cardY = Math.max(8, y - size - (compact ? 28 : 36));
+    PaperCard(ctx, { x: cardX, y: cardY, w: cardW, h: cardH }, {
+      cut: 10, nails: false, innerLine: true, fill: C.paper, grainLines: 10,
+    });
+    inkNail(ctx, cardX + 12, cardY + 12, 2.2);
+    inkNail(ctx, cardX + cardW - 12, cardY + 12, 2.2);
+    inkSeal(ctx, cardX + cardW - (compact ? 22 : 32), cardY + (compact ? 24 : 30), compact ? 30 : 38, '怒潮', { alpha: 0.94 });
     ctx.save();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    this._kicker(ctx, 'DEEP SEA ROGUELIKE  ·  第 二 章', x, y - size - (compact ? 12 : 18), E1.accentA(0.8));
-    ctx.fillStyle = E1.accent;
-    ctx.fillRect(x - 18, y - size * 0.92, 2, size * 1.02);
+    const tx = cardX + padX;
+    ctx.font = `bold 10px ${T.font}`;
+    ctx.fillStyle = C.paperInkSoft;
+    this._tracked(ctx, 'DEEP SEA ROGUELIKE · 第二章', tx, cardY + (compact ? 22 : 26), 1.8);
     ctx.font = `bold ${size}px ${T.font}`;
-    ctx.fillStyle = 'rgba(1,7,10,0.62)';
-    _snapText(ctx, '怒潮孤帆', x + 1.4, y + 1.8);
-    ctx.fillStyle = E1.bright;
-    _snapText(ctx, '怒潮孤帆', x, y);
-    ctx.fillStyle = E1.inkSoft;
-    ctx.font = `${compact ? 12 : 15}px ${T.font}`;
-    _snapText(ctx, '三分钟一潮 · 活着回港，才算赢', x, y + (compact ? 22 : 30));
-    ctx.fillStyle = E1.accentA(0.55);
-    ctx.fillRect(x, y + (compact ? 34 : 44), Math.min(size * 2.6, this.w - x * 2), 1);
+    ctx.fillStyle = tokAlpha(C.paperShadow, 0.9);
+    _snapText(ctx, '怒潮孤帆', tx + 1.5, y + 1.8);
+    ctx.fillStyle = C.paperInk;
+    _snapText(ctx, '怒潮孤帆', tx, y);
+    ctx.fillStyle = C.paperInkSoft;
+    ctx.font = `${compact ? 12 : 14}px ${T.font}`;
+    _snapText(ctx, '三分钟一潮 · 活着回港，才算赢', tx, y + (compact ? 20 : 27));
+    // 墨线 + 黄铜刻度
+    ctx.strokeStyle = tokAlpha(C.paperShadow, 0.8);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(tx, y + (compact ? 30 : 40) + 0.5);
+    ctx.lineTo(tx + Math.min(cardW - padX * 2 - (compact ? 36 : 54), size * 3.4), y + (compact ? 30 : 40) + 0.5);
+    ctx.stroke();
+    ctx.fillStyle = C.cinnabar;
+    ctx.fillRect(tx, y + (compact ? 28 : 38), 3, 3);
     ctx.restore();
   }
 
@@ -2345,32 +2325,27 @@ export class Menu {
     const T = theme();
     const info = this._nextUnlockInfo();
     const h = r.h;
-    this._rrect(ctx, r.x, r.y, r.w, h, 2);
-    ctx.fillStyle = 'rgba(8,26,24,0.82)';
-    ctx.fill();
-    ctx.strokeStyle = T.accentA(0.38);
-    ctx.lineWidth = 1;
-    this._rrect(ctx, r.x + 0.5, r.y + 0.5, r.w - 1, h - 1, 2);
-    ctx.stroke();
-    ctx.fillStyle = T.accent;
-    ctx.beginPath();
-    ctx.arc(r.x + 11, r.y + h / 2, 2.6, 0, Math.PI * 2);
-    ctx.fill();
+    // 手记边签：旧纸条 + 墨字 + 黄铜扣
+    PaperCard(ctx, { x: r.x, y: r.y, w: r.w, h }, {
+      cut: 6, shadow: true, grainLines: 4, stains: 0, nails: false,
+      fill: tokAlpha(C.paper, 0.94), stroke: tokAlpha(C.paperShadow, 0.95),
+    });
+    inkNail(ctx, r.x + 9, r.y + h / 2, 1.8);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = T.accentA(0.92);
+    ctx.fillStyle = C.cinnabar;
     ctx.font = `bold ${h >= 28 ? 10 : 9}px ${T.font}`;
-    _snapText(ctx, '下一步', r.x + 19, r.y + h / 2 + 1);
+    _snapText(ctx, '下一步', r.x + 18, r.y + h / 2 + 1);
     const labelW = 36;
-    ctx.fillStyle = T.inkSoft;
+    ctx.fillStyle = C.paperInk;
     ctx.font = `${h >= 28 ? 10 : 9}px ${T.font}`;
-    const maxW = r.w - 19 - labelW - 8;
+    const maxW = r.w - 18 - labelW - 8;
     let txt = info.text;
     if (ctx.measureText(txt).width > maxW) {
       while (txt.length > 2 && ctx.measureText(`${txt}…`).width > maxW) txt = txt.slice(0, -1);
       txt = `${txt}…`;
     }
-    _snapText(ctx, txt, r.x + 19 + labelW, r.y + h / 2 + 1);
+    _snapText(ctx, txt, r.x + 18 + labelW, r.y + h / 2 + 1);
   }
 
   _renderButtons(ctx) {
@@ -2382,21 +2357,18 @@ export class Menu {
     }
   }
 
-  // 一行小字入口：只留文字 + 分隔点，按下时提亮，不做按钮底
+  // 一行小字入口：纸面上的一行墨字 + 分隔点
   _linkRow(ctx, b) {
     const T = theme();
-    const dark = T.dark;
     const press = this.pressed && this.pressed.id === b.id;
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = dark
-      ? (press ? 'rgba(226,238,232,0.98)' : 'rgba(160,178,170,0.88)')
-      : (press ? T.ink : T.dim);
-    ctx.font = `${b.h >= 30 ? 12 : 11}px ${T.font}`;
+    ctx.fillStyle = press ? C.cinnabar : C.paperInkSoft;
+    ctx.font = `${b.h >= 30 ? 13 : 12}px ${T.font}`;
     _snapText(ctx, b.label, b.x + b.w / 2, b.y + b.h / 2 + 1);
     if (b.sep) {
-      ctx.fillStyle = dark ? 'rgba(160,178,170,0.30)' : T.lineA(0.28);
+      ctx.fillStyle = tokAlpha(C.paperInkSoft, 0.35);
       ctx.beginPath();
       ctx.arc(b.x + b.w - 1, b.y + b.h / 2, 1.3, 0, Math.PI * 2);
       ctx.fill();
@@ -2407,14 +2379,10 @@ export class Menu {
   _renderFooter(ctx, seed) {
     const T = theme();
     ctx.save();
-    ctx.textAlign = 'right';
-    ctx.fillStyle = T.dark ? 'rgba(115,133,126,0.62)' : T.faint;
-    ctx.font = `11px ${T.font}`;
-    _snapText(ctx, `怒潮孤帆 v${CONFIG.telemetry.version} · 种子 ${seed}`, this.w - 14, this.h - 10);
-    // 存档异常提示：只在降级/损坏兜底时出现，复用底部小字样式，不新起面板。
+    // 旧版把版本号与种子常驻首页：属于开发用文字，已移除；只保留异常存档提示。
     if (this.saveNoticeText) {
       ctx.textAlign = 'left';
-      ctx.fillStyle = T.dangerA(0.92);
+      ctx.fillStyle = C.cinnabar;
       ctx.font = `10px ${T.font}`;
       _snapText(ctx, this.saveNoticeText, 14, this.h - 10, Math.max(120, this.w - 190));
     }
@@ -2586,7 +2554,7 @@ export class Menu {
           const sw = Math.round(sh * (shipArt.width / shipArt.height));
           const sx = p.x + rail - pad - sw - 6, sy = p.y + 462;
           // 船坞立绘也收成单色剪影：只读轮廓与结构，不抢铜绿（美术宪法 §5）
-          const hull = this._iconSprite(shipArt, sw, sh, '#8fa79e');
+          const hull = this._iconSprite(shipArt, sw, sh, C.waveHi);
           ctx.save();
           ctx.globalAlpha = 0.34;
           if (hull) ctx.drawImage(hull, sx, sy, sw, sh);
@@ -2656,7 +2624,7 @@ export class Menu {
       const iconS = tight ? 22 : compact ? 24 : 30;
       const ix = r.x + 14;
       const iy = r.y + (r.h - iconS) / 2;
-      ctx.fillStyle = T.dark ? 'rgba(111,175,152,0.10)' : 'rgba(20,110,130,0.06)';
+      ctx.fillStyle = T.dark ? tokAlpha(C.brass, 0.10) : tokAlpha(C.waveDim, 0.06);
       this._rrect(ctx, ix, iy, iconS, iconS, 7); ctx.fill();
       this._glyph(ctx, 'relic', ix + iconS / 2, iy + iconS / 2, iconS * 0.52, afford ? T.accent : T.dim, 1.2);
 
@@ -3082,7 +3050,7 @@ export class Menu {
         desc: def.desc || s.desc || '',
         kit, kitNames, perk: null,
         owned, selectable: owned,
-        tint: '#b9c9c2',
+        tint: C.boneDim,
         feature: def.feature || s.feature || def.desc || s.desc || '',
         unlock,
         blueprint: bpId,
@@ -3449,7 +3417,7 @@ export class Menu {
     const tw = box.w - pad * 2 - 8;
     const fsm = narrow ? 10 : portrait ? 10 : 11;
     if (nh > 18) {
-    ctx.fillStyle = T.dark ? 'rgba(214,226,220,0.04)' : 'rgba(0,0,0,0.04)';
+    ctx.fillStyle = T.dark ? tokAlpha(C.bone, 0.04) : tokAlpha(C.inkWash, 0.04);
     this._rrect(ctx, box.x + pad - 4, ny, box.w - pad * 2 + 8, nh, 2);
     ctx.fill();
     ctx.textAlign = 'left';
@@ -3513,7 +3481,7 @@ export class Menu {
       const pad = 8;
       const ix = x + pad, iw = w - pad * 2;
       ctx.save();
-      ctx.fillStyle = T.dark ? 'rgba(214,226,220,0.05)' : 'rgba(0,0,0,0.05)';
+      ctx.fillStyle = T.dark ? tokAlpha(C.bone, 0.05) : tokAlpha(C.inkWash, 0.05);
       this._rrect(ctx, x, y, w, h, 8);
       ctx.fill();
       ctx.strokeStyle = T.accentA(0.22);
@@ -3627,7 +3595,7 @@ export class Menu {
     if (!box) return null;
     const locked = !!opts.locked;
     const alpha = opts.alpha === undefined ? 1 : opts.alpha;
-    const color = opts.color || ship.tint || '#a9bdb4';
+    const color = opts.color || ship.tint || C.boneDim;
     const img = this.images && this.images.get(ship.art);
     let r;
     ctx.save();
@@ -3636,13 +3604,13 @@ export class Menu {
       const k = Math.min(box.w / img.width, box.h / img.height);
       const w = Math.max(1, img.width * k), h = Math.max(1, img.height * k);
       r = { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
-      const sprite = this._iconSprite(img, Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), locked ? '#4c5b56' : color);
+      const sprite = this._iconSprite(img, Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), locked ? C.waveDim : color);
       if (sprite) ctx.drawImage(sprite, r.x, r.y, r.w, r.h);
-      else this._shipHullFallback(ctx, r, locked ? '#4c5b56' : color);
+      else this._shipHullFallback(ctx, r, locked ? C.waveDim : color);
     } else {
       const w = Math.min(box.w, box.h * 0.44), h = box.h;
       r = { x: box.x + (box.w - w) / 2, y: box.y, w, h };
-      this._shipHullFallback(ctx, r, locked ? '#4c5b56' : color);
+      this._shipHullFallback(ctx, r, locked ? C.waveDim : color);
     }
     // 剪影也保留构件轮廓：只靠外层 alpha 压暗，玩家仍能看出进阶差异
     this._drawShipParts(ctx, r, stage);
@@ -3664,7 +3632,7 @@ export class Menu {
     ctx.lineJoin = 'round';
     if (id === 'ram') {
       // 两舷铁甲条
-      ctx.fillStyle = 'rgba(44,60,66,0.88)';
+      ctx.fillStyle = tokAlpha(C.tide, 0.88);
       for (const side of [-1, 1]) {
         for (let i = 0; i < 3; i++) {
           const yy = y + h * (0.36 + i * 0.14);
@@ -3685,16 +3653,16 @@ export class Menu {
       ctx.lineTo(cx, y + h * 0.16);
       ctx.lineTo(cx - w * 0.10, y + h * 0.10);
       ctx.closePath();
-      ctx.fillStyle = '#33454c';
+      ctx.fillStyle = C.tide;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(214,236,240,0.55)';
+      ctx.strokeStyle = tokAlpha(C.paperHi, 0.55);
       ctx.lineWidth = 0.9;
       ctx.beginPath();
       ctx.moveTo(cx, y - len + 1);
       ctx.lineTo(cx, y + h * 0.14);
       ctx.stroke();
       if (st >= 2) {
-        ctx.fillStyle = '#2b3a40';
+        ctx.fillStyle = C.tide;
         for (const side of [-1, 1]) {
           ctx.beginPath();
           ctx.moveTo(cx + side * w * 0.08, y + h * 0.10);
@@ -3706,8 +3674,8 @@ export class Menu {
       }
     } else if (id === 'ship_icebreaker') {
       // 破冰号：双叉冰首 + 两舷霜甲（与船体贴图同一剪影语言）
-      ctx.fillStyle = 'rgba(159,200,216,0.92)';
-      ctx.strokeStyle = 'rgba(7,20,17,0.85)';
+      ctx.fillStyle = tokAlpha(C.waveHi, 0.92);
+      ctx.strokeStyle = tokAlpha(C.inkWash, 0.85);
       ctx.lineWidth = 1;
       for (const side of [-1, 1]) {
         ctx.beginPath();
@@ -3719,7 +3687,7 @@ export class Menu {
         ctx.fill();
         ctx.stroke();
       }
-      ctx.fillStyle = 'rgba(214,238,245,0.9)';
+      ctx.fillStyle = tokAlpha(C.paperHi, 0.9);
       for (const side of [-1, 1]) {
         ctx.beginPath();
         ctx.moveTo(cx + side * w * 0.26, y + h * 0.42);
@@ -3730,7 +3698,7 @@ export class Menu {
         ctx.fill();
         ctx.stroke();
       }
-      ctx.strokeStyle = 'rgba(214,238,245,0.55)';
+      ctx.strokeStyle = tokAlpha(C.paperHi, 0.55);
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(cx, y + h * 0.24);
@@ -3738,7 +3706,7 @@ export class Menu {
       ctx.stroke();
     } else if (id === 'ship_fisher') {
       // 渔火号：两舷浮筒 + 艉部双灯
-      ctx.strokeStyle = 'rgba(216,199,164,0.62)';
+      ctx.strokeStyle = tokAlpha(C.bone, 0.62);
       ctx.lineWidth = 1.2;
       for (const side of [-1, 1]) {
         ctx.beginPath();
@@ -3749,11 +3717,11 @@ export class Menu {
         ctx.stroke();
       }
       const lamp = (lx, ly, k) => {
-        ctx.fillStyle = `rgba(242,194,114,${(0.28 * k).toFixed(3)})`;
+        ctx.fillStyle = tokAlpha(C.brassHi, (0.28 * k).toFixed(3));
         ctx.beginPath();
         ctx.arc(lx, ly, w * 0.16 * k, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#F2C272';
+        ctx.fillStyle = C.brassHi;
         ctx.beginPath();
         ctx.arc(lx, ly, w * 0.055 * k, 0, Math.PI * 2);
         ctx.fill();
@@ -3762,15 +3730,15 @@ export class Menu {
       lamp(cx + w * 0.17, y + h * 0.88, 1);
     } else if (id === 'lantern') {
       const lamp = (lx, ly, k) => {
-        ctx.fillStyle = `rgba(255,201,120,${(0.26 * k).toFixed(3)})`;
+        ctx.fillStyle = tokAlpha(C.brassHi, (0.26 * k).toFixed(3));
         ctx.beginPath();
         ctx.arc(lx, ly, w * 0.20 * k, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = `rgba(255,222,164,${(0.5 * k).toFixed(3)})`;
+        ctx.fillStyle = tokAlpha(C.paper, (0.5 * k).toFixed(3));
         ctx.beginPath();
         ctx.arc(lx, ly, w * 0.09 * k, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#ffeec2';
+        ctx.fillStyle = C.bone;
         ctx.beginPath();
         ctx.arc(lx, ly, w * 0.04 * k, 0, Math.PI * 2);
         ctx.fill();
@@ -3778,7 +3746,7 @@ export class Menu {
       lamp(cx + w * 0.28, y + h * 0.62, 1);
       if (st >= 2) lamp(cx - w * 0.26, y + h * 0.30, 0.72);
       if (st >= 3) {
-        ctx.strokeStyle = 'rgba(178,200,186,0.36)';
+        ctx.strokeStyle = tokAlpha(C.boneDim, 0.36);
         ctx.lineWidth = 0.7;
         for (const side of [-1, 1]) {
           for (let i = 0; i < 3; i++) {
@@ -3798,13 +3766,13 @@ export class Menu {
         ctx.quadraticCurveTo(cx, sy + sl * 0.32, cx + sw / 2, sy);
         ctx.quadraticCurveTo(cx, sy + sl * 0.9, cx - sw / 2, sy);
         ctx.closePath();
-        ctx.fillStyle = `rgba(214,206,186,${alpha})`;
+        ctx.fillStyle = tokAlpha(C.paperDim, alpha);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(70,58,36,0.35)';
+        ctx.strokeStyle = tokAlpha(C.tide, 0.35);
         ctx.lineWidth = 0.7;
         ctx.stroke();
       };
-      ctx.strokeStyle = 'rgba(40,28,14,0.55)';
+      ctx.strokeStyle = tokAlpha(C.ink, 0.55);
       ctx.lineWidth = 0.9;
       ctx.beginPath();
       ctx.moveTo(cx, y + h * 0.16);
@@ -3820,12 +3788,12 @@ export class Menu {
         ctx.quadraticCurveTo(cx + w * 0.26, y + h * 0.42, cx, y + h * 0.64);
         ctx.quadraticCurveTo(cx + w * 0.3, y + h * 0.44, cx, y + h * 0.2);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(228,220,200,0.95)';
+        ctx.fillStyle = tokAlpha(C.paper, 0.95);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(60,46,24,0.6)';
+        ctx.strokeStyle = tokAlpha(C.ink3, 0.6);
         ctx.lineWidth = 0.8;
         ctx.stroke();
-        ctx.fillStyle = 'rgba(198,86,58,0.9)';
+        ctx.fillStyle = tokAlpha(C.cinnabar, 0.9);
         ctx.beginPath();
         ctx.moveTo(cx, y + h * 0.17);
         ctx.lineTo(cx + w * 0.12, y + h * 0.19);
@@ -3838,7 +3806,7 @@ export class Menu {
         ctx.moveTo(cx - w * 0.05, y + h * 0.06);
         ctx.quadraticCurveTo(cx + w * 0.22, y + h * 0.20, cx - w * 0.05, y + h * 0.34);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(206,198,178,0.82)';
+        ctx.fillStyle = tokAlpha(C.paperDim, 0.82);
         ctx.fill();
       }
     }
@@ -3859,9 +3827,9 @@ export class Menu {
       ctx.lineTo(cx - w * 0.11, y + h * 0.15);
       ctx.lineTo(cx + w * 0.11, y + h * 0.15);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(160,178,170,0.9)';
+      ctx.fillStyle = tokAlpha(C.boneFaint, 0.9);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(8,14,12,0.9)';
+      ctx.strokeStyle = tokAlpha(C.inkWash, 0.9);
       ctx.lineWidth = 1;
       ctx.stroke();
     }
@@ -3869,15 +3837,15 @@ export class Menu {
       for (const yy of [0.40, 0.52, 0.64]) {
         for (const side of [-1, 1]) {
           const px = cx + side * w * 0.36;
-          ctx.fillStyle = 'rgba(8,14,12,0.85)';
+          ctx.fillStyle = tokAlpha(C.inkWash, 0.85);
           ctx.fillRect(px - 2.2, y + h * yy - 1.6, 4.4, 3.2);
-          ctx.fillStyle = 'rgba(216,199,164,0.85)';
+          ctx.fillStyle = tokAlpha(C.bone, 0.85);
           ctx.fillRect(side > 0 ? px + 1.4 : px - 2.8, y + h * yy - 0.9, 1.5, 1.8);
         }
       }
     }
     if (parts.includes('帆索')) {
-      ctx.strokeStyle = 'rgba(160,178,170,0.55)';
+      ctx.strokeStyle = tokAlpha(C.boneFaint, 0.55);
       ctx.lineWidth = 0.8;
       const top = { x: cx, y: y + h * 0.17 };
       for (const p of [
@@ -3894,7 +3862,7 @@ export class Menu {
     }
     if (parts.includes('舵轮')) {
       const wx = cx, wy = y + h * 0.80, wr = Math.max(3, w * 0.09);
-      ctx.strokeStyle = 'rgba(216,199,164,0.72)';
+      ctx.strokeStyle = tokAlpha(C.bone, 0.72);
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(wx, wy, wr, 0, Math.PI * 2);
@@ -3909,11 +3877,11 @@ export class Menu {
     }
     if (parts.includes('甲板灯')) {
       const lx = cx + w * 0.18, ly = y + h * 0.66;
-      ctx.fillStyle = 'rgba(216,199,164,0.92)';
+      ctx.fillStyle = tokAlpha(C.bone, 0.92);
       ctx.beginPath();
       ctx.arc(lx, ly, 2.2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(216,199,164,0.28)';
+      ctx.strokeStyle = tokAlpha(C.bone, 0.28);
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(lx, ly, 5, 0, Math.PI * 2);
@@ -4062,72 +4030,55 @@ export class Menu {
     const press = this.pressed && this.pressed.id === `entry_${c.id}`;
     const x = c.x, y = c.y + (press ? 1 : 0), w = c.w, h = c.h;
     const tight = h < 70 || w < 168;
-    const accent = st.unlocked ? E1.accentHi : E1.danger;
-    ctx.save();
-    this._rrect(ctx, x, y + 2, w, h, 3);
-    ctx.fillStyle = 'rgba(0,0,0,0.42)';
-    ctx.fill();
-    this._rrect(ctx, x, y, w, h, 3);
-    ctx.fillStyle = press ? E1.panelHi : 'rgba(8,26,24,0.90)';
-    ctx.fill();
-    ctx.fillStyle = 'rgba(143,196,176,0.16)';
-    ctx.fillRect(x + 2, y + 0.5, w - 4, 1);
-    ctx.fillStyle = accent;
-    ctx.fillRect(x + 1, y + 8, 2, h - 16);
-    this._rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 3);
-    ctx.strokeStyle = press ? E1.accentA(0.7) : (st.unlocked ? E1.line : E1.dangerA(0.5));
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    PaperCard(ctx, { x, y, w, h }, {
+      cut: 8, pressed: press, active: press, fill: st.unlocked ? C.paper : C.paperDim,
+      stroke: st.unlocked ? tokAlpha(C.paperShadow, 0.95) : tokAlpha(C.cinnabar, 0.72),
+      grainLines: tight ? 4 : 8, stains: 1, nails: false,
+    });
+    if (st.isNew) inkSeal(ctx, x + w - (tight ? 14 : 18), y + (tight ? 15 : 17), tight ? 18 : 22, '新', { alpha: 0.92 });
 
-    const pad = tight ? 7 : 10;
-    const btnW = tight ? 30 : 58;
+    const pad = tight ? 7 : 11;
+    const btnW = tight ? 32 : 58;
     const btnH = tight ? h - 14 : 24;
-    const btn = { x: x + w - pad - btnW, y: y + (tight ? 7 : h - 8 - btnH), w: btnW, h: btnH };
+    const btn = { x: x + w - pad - btnW, y: y + (tight ? 7 : h - 9 - btnH), w: btnW, h: btnH };
     const textW = w - pad * 2 - (tight ? btnW + 4 : 0);
     const iconS = tight ? 12 : 18;
     const ix = x + pad + iconS / 2;
-    const iy = tight ? y + 13 : y + 19;
-    this._modeIcon(ctx, c.id, ix, iy, iconS, st.unlocked ? E1.note : E1.danger);
+    const iy = tight ? y + 13 : y + 20;
+    this._modeIcon(ctx, c.id, ix, iy, iconS, st.unlocked ? C.paperInk : C.cinnabar);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = st.unlocked ? E1.bright : E1.inkSoft;
+    ctx.fillStyle = st.unlocked ? C.paperInk : tokAlpha(C.cinnabarDim, 0.95);
     ctx.font = `bold ${tight ? 11 : 15}px ${T.font}`;
-    _snapText(ctx, st.name, ix + iconS / 2 + 4, y + (tight ? 17 : 23), Math.max(30, textW - iconS));
+    _snapText(ctx, st.name, ix + iconS / 2 + 4, y + (tight ? 17 : 24), Math.max(30, textW - iconS));
 
     if (tight) {
-      ctx.fillStyle = E1.note;
-      ctx.font = `8px ${T.font}`;
+      ctx.fillStyle = C.paperInkSoft;
+      ctx.font = `9px ${T.font}`;
       _snapText(ctx, st.rule, x + pad, y + 30, textW);
-      ctx.fillStyle = st.unlocked ? E1.accentHi : E1.paper;
-      ctx.font = `8px ${T.font}`;
+      ctx.fillStyle = st.unlocked ? C.paperInk : C.cinnabarDim;
+      ctx.font = `9px ${T.font}`;
       const status = st.unlocked ? st.status.replace('已解锁 · ', '') : `未解锁·${st.condition.replace('通关任意海图 1 次', '通关任意海图')} ${st.progress}`;
       _snapText(ctx, status, x + pad, y + 42, textW);
     } else {
-      ctx.fillStyle = E1.note;
+      ctx.fillStyle = C.paperInkSoft;
       ctx.font = `10px ${T.font}`;
-      _snapText(ctx, st.rule, x + pad, y + 39, w - pad * 2);
-      ctx.fillStyle = st.unlocked ? E1.accentHi : E1.paper;
+      _snapText(ctx, st.rule, x + pad, y + 41, w - pad * 2);
+      ctx.fillStyle = st.unlocked ? C.paperInk : C.cinnabarDim;
       ctx.font = `9px ${T.font}`;
-      _snapText(ctx, st.unlocked ? st.status : `未解锁 · ${st.condition} (${st.progress})`, x + pad, y + 55, w - pad * 2 - btnW - 4);
+      _snapText(ctx, st.unlocked ? st.status : `未解锁 · ${st.condition} (${st.progress})`, x + pad, y + 58, w - pad * 2 - btnW - 4);
     }
-    if (st.isNew) {
-      const bx = tight ? x + pad + textW - 2 : x + w - pad;
-      drawTag(ctx, '新', bx, y + (tight ? 4 : 6), { size: 8, tone: 'paper', padX: 3, h: 12, align: 'right' });
-    }
-    // 进入按钮：未解锁也保留点击回执（卡面+toast 都写明条件与进度）
-    this._rrect(ctx, btn.x, btn.y + 1, btn.w, btn.h, 2);
-    ctx.fillStyle = 'rgba(0,0,0,0.36)';
+    // 次级入口按钮：细墨线框，不用黄铜实底（一屏只有一个主按钮）
+    ctx.save();
+    inkCut(ctx, btn, 4);
+    ctx.fillStyle = st.unlocked ? tokAlpha(C.paperHi, 0.5) : tokAlpha(C.paperShadow, 0.35);
     ctx.fill();
-    this._rrect(ctx, btn.x, btn.y, btn.w, btn.h, 2);
-    ctx.fillStyle = st.unlocked ? E1.accent : E1.bg2;
-    ctx.fill();
-    ctx.strokeStyle = st.unlocked ? E1.accentHiA(0.8) : E1.dangerA(0.55);
-    ctx.lineWidth = 1;
-    this._rrect(ctx, btn.x + 0.5, btn.y + 0.5, btn.w - 1, btn.h - 1, 2);
+    ctx.strokeStyle = st.unlocked ? tokAlpha(C.paperInk, 0.7) : tokAlpha(C.cinnabar, 0.7);
+    ctx.lineWidth = 1.1;
     ctx.stroke();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = st.unlocked ? E1.bg : E1.paper;
+    ctx.fillStyle = st.unlocked ? C.paperInk : C.cinnabarDim;
     ctx.font = `bold ${tight ? 9 : 11}px ${T.font}`;
     _snapText(ctx, st.unlocked ? (tight ? '进入' : '进入 ›') : '条件', btn.x + btn.w / 2, btn.y + btn.h / 2 + 1);
     ctx.restore();
@@ -4499,8 +4450,8 @@ export class Menu {
     if (!connected) this._actionBtn(ctx, r.retry, '重连', 'ghost', 10);
 
     const drawToggle = (b, label, active, color, disabled) => {
-      ctx.fillStyle = disabled ? 'rgba(214,226,220,0.02)'
-        : (active ? T.accentA(0.16) : (T.dark ? 'rgba(214,226,220,0.04)' : 'rgba(214,226,220,0.6)'));
+      ctx.fillStyle = disabled ? tokAlpha(C.bone, 0.02)
+        : (active ? T.accentA(0.16) : (T.dark ? tokAlpha(C.bone, 0.04) : tokAlpha(C.bone, 0.6)));
       this._rrect(ctx, b.x, b.y, b.w, b.h, 2); ctx.fill();
       ctx.strokeStyle = disabled ? T.lineA(0.14) : (active ? color : T.lineA(0.24));
       ctx.lineWidth = active ? 1.2 : 1;
@@ -4605,7 +4556,7 @@ export class Menu {
       const active = k.id === 'kjoin' && usable;
       ctx.save();
       if (!usable) ctx.globalAlpha = 0.5;
-      ctx.fillStyle = active ? T.accentA(0.85) : (T.dark ? 'rgba(214,226,220,0.045)' : 'rgba(214,226,220,0.66)');
+      ctx.fillStyle = active ? T.accentA(0.85) : (T.dark ? tokAlpha(C.bone, 0.045) : tokAlpha(C.bone, 0.66));
       this._rrect(ctx, k.x, k.y, k.w, k.h, 2); ctx.fill();
       ctx.strokeStyle = active ? E1.accentA(0.6) : T.lineA(0.20);
       ctx.lineWidth = 1;
@@ -4944,7 +4895,7 @@ export class Menu {
         ctx.fillStyle = T.dim;
         ctx.font = `11px ${T.font}`;
         _snapText(ctx, `/ ${totalAll}`, p.x + pad + 34, sy + 32);
-        ctx.fillStyle = T.dark ? 'rgba(214,226,220,0.07)' : 'rgba(20,90,104,0.08)';
+        ctx.fillStyle = T.dark ? tokAlpha(C.bone, 0.07) : tokAlpha(C.waveDim, 0.08);
         this._rrect(ctx, p.x + pad, sy + 46, rail - pad * 2, 3, 2); ctx.fill();
         ctx.fillStyle = T.accentA(0.85);
         this._rrect(ctx, p.x + pad, sy + 46, (rail - pad * 2) * ck, 3, 2); ctx.fill();
@@ -5048,7 +4999,7 @@ export class Menu {
       steps.forEach(([n, title, desc], i) => {
         const cy = top + stepH * (i + 0.5);
         const rr = tiny ? 11 : (portrait ? 15 : 17);
-        ctx.fillStyle = T.dark ? 'rgba(7,20,27,0.96)' : 'rgba(214,226,220,0.96)';
+        ctx.fillStyle = T.dark ? tokAlpha(C.ink, 0.96) : tokAlpha(C.bone, 0.96);
         ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = T.accentA(0.55);
         ctx.lineWidth = 1;
@@ -5090,7 +5041,7 @@ export class Menu {
             desc: (STATUS_SYNERGY[id] ? `[${STATUS_SYNERGY[id]}] ` : '')
               + (narrow && WEAPON_LORE_SHORT[id] ? WEAPON_LORE_SHORT[id] : WEAPON_LORE[id]),
             tag: isNew ? '新' : '',
-            tagColor: isNew ? 'rgba(216,199,164,0.92)' : undefined,
+            tagColor: isNew ? tokAlpha(C.bone, 0.92) : undefined,
           };
         });
         // P19-11：旧档里确实解锁过的退役武器，放进「旧船坞」并加可见「已退役」徽标；
@@ -5129,7 +5080,7 @@ export class Menu {
             name: ITEM_NAMES[id] || id,
             desc: ITEM_RULE[id],
             tag: isNew ? '新' : (ITEM_CAT[id] || ['道具'])[0],
-            tagColor: isNew ? 'rgba(216,199,164,0.92)' : (ITEM_CAT[id] || [])[1],
+            tagColor: isNew ? tokAlpha(C.bone, 0.92) : (ITEM_CAT[id] || [])[1],
           };
         });
         const itemSeen = arcData.items || {};
@@ -5157,7 +5108,7 @@ export class Menu {
             desc: `${EVO_SYNERGY[name] ? `[${EVO_SYNERGY[name]}] ` : ''}`
               + (narrow ? `${wName}+${pName}` : `${wName} Lv${needW} + ${pName} Lv${needP}`),
             tag: isNew ? '新' : '进化',
-            tagColor: isNew ? 'rgba(216,199,164,0.92)' : undefined,
+            tagColor: isNew ? tokAlpha(C.bone, 0.92) : undefined,
           };
         });
         for (const old of RETIRED_EVOLUTIONS) {
@@ -5259,7 +5210,7 @@ export class Menu {
           } else {
             ctx.textAlign = 'right';
             const hi = it.tag === '进化';
-            ctx.fillStyle = it.tagColor || (hi ? T.accentA(0.9) : 'rgba(150,168,160,0.78)');
+            ctx.fillStyle = it.tagColor || (hi ? T.accentA(0.9) : tokAlpha(C.boneFaint, 0.78));
             ctx.font = `10px ${T.font}`;
             _snapText(ctx, it.tag, x + colW - 7, y + (tiny ? rowH * 0.58 : 13));
           }
@@ -5367,7 +5318,7 @@ export class Menu {
           drawTag(ctx, '新', x + colW - 7, y + 3, { size: 8, tone: 'paper', padX: 3, h: 12, align: 'right' });
         } else {
           ctx.textAlign = 'right';
-          ctx.fillStyle = it.tagColor || (locked ? T.dim : 'rgba(150,168,160,0.78)');
+          ctx.fillStyle = it.tagColor || (locked ? T.dim : tokAlpha(C.boneFaint, 0.78));
           ctx.font = `10px ${T.font}`;
           _snapText(ctx, it.tag, x + colW - 7, y + (tiny ? 11 : 12));
         }
@@ -5413,7 +5364,7 @@ export class Menu {
         name: v.name, img: v.art || v.sprite, locked: v.locked,
         stats: v.stats, lore: v.lore, hint: v.hint,
         tag: v.locked ? '未收录' : (isNew ? '新' : v.cat),
-        tagColor: isNew && !v.locked ? 'rgba(216,199,164,0.92)' : (v.locked ? null : 'rgba(111,175,152,0.75)'),
+        tagColor: isNew && !v.locked ? tokAlpha(C.bone, 0.92) : (v.locked ? null : tokAlpha(C.brass, 0.75)),
       });
     }
     for (const id of BOSS_ORDER) {
@@ -5422,7 +5373,7 @@ export class Menu {
       rows.push({
         name: v.name, img: v.sprite, locked: v.locked,
         stats: v.stats, lore: v.lore, hint: v.hint,
-        tag: v.placeholder ? '' : 'BOSS', tagColor: v.placeholder ? null : 'rgba(180,101,90,0.85)',
+        tag: v.placeholder ? '' : 'BOSS', tagColor: v.placeholder ? null : tokAlpha(C.cinnabar, 0.85),
       });
     }
     const prog = progressOf(data);
@@ -5445,7 +5396,7 @@ export class Menu {
           stats: `${cat.role} · ${cat.rule} · ${String(cat.time).split('（')[0]}`,
           lore: `进度：${this._p18ContractProgressText(id)} · ${String(cat.time).split('（')[0]} 出现，接受/拒绝均算已遇`,
           hint: '', tag: p18BadgeActive() ? '新' : '契约',
-          tagColor: p18BadgeActive() ? 'rgba(216,199,164,0.92)' : 'rgba(150,168,160,0.70)',
+          tagColor: p18BadgeActive() ? tokAlpha(C.bone, 0.92) : tokAlpha(C.boneFaint, 0.70),
         };
       }
       const v = entryView('maps', id, data);
@@ -5453,7 +5404,7 @@ export class Menu {
       return {
         name: v.name, img: v.sprite, locked: v.locked,
         stats: v.stats, lore: v.lore, hint: v.hint,
-        tag: v.locked ? '未到访' : v.cat, tagColor: v.locked ? null : 'rgba(150,168,160,0.70)',
+        tag: v.locked ? '未到访' : v.cat, tagColor: v.locked ? null : tokAlpha(C.boneFaint, 0.70),
       };
     }).filter(Boolean);
     const prog = progressOf(data);
@@ -5589,7 +5540,7 @@ export class Menu {
         lore: rec || (done ? '已达成' : '未达成 · 完成后自动记录'),
         hint: a.hint,
         tag: done ? '已达成' : '未达成',
-        tagColor: done ? 'rgba(111,175,152,0.85)' : 'rgba(150,168,160,0.48)',
+        tagColor: done ? tokAlpha(C.brass, 0.85) : tokAlpha(C.boneFaint, 0.48),
       };
     });
     const doneN = ACHIEVEMENTS.filter((a) => got[a.id]).length;
@@ -5622,9 +5573,9 @@ export class Menu {
     this._achNavRects = { prev, next, page, pages };
     const drawNav = (r, label, enabled) => {
       this._rrect(ctx, r.x, r.y, r.w, r.h, 4);
-      ctx.fillStyle = enabled ? 'rgba(111,175,152,0.16)' : 'rgba(150,180,168,0.05)';
+      ctx.fillStyle = enabled ? tokAlpha(C.brass, 0.16) : tokAlpha(C.brass, 0.05);
       ctx.fill();
-      ctx.strokeStyle = enabled ? 'rgba(111,175,152,0.5)' : 'rgba(150,180,168,0.18)';
+      ctx.strokeStyle = enabled ? tokAlpha(C.brass, 0.5) : tokAlpha(C.brass, 0.18);
       ctx.lineWidth = 1;
       this._rrect(ctx, r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 4);
       ctx.stroke();
@@ -5901,7 +5852,7 @@ export class Menu {
       arr.forEach((r, i) => { if (i === 0) ctx.moveTo(pxs(i), pys(r)); else ctx.lineTo(pxs(i), pys(r)); });
       ctx.stroke();
       arr.forEach((r, i) => {
-        ctx.fillStyle = r.w ? 'rgba(127,179,158,0.95)' : T.dangerA(0.9);
+        ctx.fillStyle = r.w ? tokAlpha(C.waveHi, 0.95) : T.dangerA(0.9);
         ctx.beginPath();
         ctx.arc(pxs(i), pys(r), i === arr.length - 1 ? 2.6 : 1.8, 0, Math.PI * 2);
         ctx.fill();

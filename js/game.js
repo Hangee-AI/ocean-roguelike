@@ -20,6 +20,7 @@ import { Hud, ULTIMATE } from './hud.js';
 import { createOnlineSession } from './pvp/session.js';
 import { attachPvpToGame } from './pvp/pvp-mode.js';
 import { Menu } from './menu.js';
+import { UiKit } from './uikit.js';
 import { Director } from './director.js';
 import { LevelUp } from './levelup.js';
 import { Meta } from './meta.js';
@@ -52,6 +53,9 @@ import { getSaveNotices, flushSaveNoticeToast } from './storage.js';
 import { initShipRule, updateShipRules, renderShipRules } from './shipRules.js';
 import { applyShipMastery } from './mastery.js';
 import { setUiScale, patchContext, E1, tintImage } from './ui.js';
+import { COLOR as C, FONT, alpha as tokAlpha } from './design/tokens.js';
+import { cutPath as inkCut, brassNail, brassTicks, Bar as GaugeBar } from './design/components.js';
+import { drawIcon as drawSvgIcon, hasSvgIcon } from './design/icons.js';
 import { theme } from './theme.js';
 import { hitProfile, feedbackSpec, WEAPON_SRC, FEEDBACK_TIERS } from './feedback.js';
 import { ART, biomeArt, hexA as artHexA, radialGlow, halo as paintHalo, inkStroke } from './artstyle.js';
@@ -66,7 +70,7 @@ const ITEM_NAME = {
 };
 const ITEM_COLOR = {
   repair: '#7fe0b0', sail: '#8ec8ff', powder: '#ffb56a',
-  ghost: '#cfe0ff', vortex: '#7fd0c8', horn: '#d09a6a',
+  ghost: C.bone, vortex: '#7fd0c8', horn: '#d09a6a',
   recon: '#ffe08a', light: '#ffe9b0', cloak: '#8fd8a8',
   raft: '#a8e8c8', stasis: '#c8b8ff',
   tar: '#b89a6a', bell: '#d8e8a8', grapple: '#ffcf8e', moor: '#9fd8e8',
@@ -248,6 +252,10 @@ export class Game {
     // 返回 true = 点击被 UI 消费（不再成为摇杆原点）
     this.input.onTap = (x, y, primary = true) => {
       this.sound.unlock();   // 首次触摸恢复音频上下文
+      if (this.uikit && this.uikit.active) {
+        if (primary) this.uikit.onTap(x, y);
+        return true;
+      }
       if (this.scene === 'menu') {
         // 多指同帧按下：只让主触点操作菜单，其他触点吞掉，避免一次按下触发两个面板动作
         if (!primary) return true;
@@ -407,7 +415,31 @@ export class Game {
       on: false, acc: null, samples: [], max: 600,
       tUpdate: 0, tRender: 0, tFrame: 0, _last: 0, _frameStart: 0, _t0: 0,
     };
+    // P20-02 组件示例页：真实构建内可由 ?uikit=1 或 设置→组件样张 打开
+    this.uikit = new UiKit(this.viewW, this.viewH, { safe: this.safe });
+    this.uikit.resize(this.viewW, this.viewH);
+    this.menu.onUiKit = () => this.openUiKit();
+    this._uikitLaunch = false;
+    try {
+      let q = null;
+      if (typeof tt !== 'undefined' && typeof tt.getLaunchOptionsSync === 'function') {
+        const opt = tt.getLaunchOptionsSync();
+        q = opt && opt.query;
+      }
+      if (!q && globalThis.location && globalThis.location.search) q = Object.fromEntries(new URLSearchParams(globalThis.location.search));
+      const v = q && (q.uikit != null ? q.uikit : q.kit);
+      this._uikitLaunch = v === '1' || v === 1 || v === true || v === '';
+    } catch (e) { /* 平台无启动参数 */ }
+    if (this._uikitLaunch) this.openUiKit();
     this._syncSaveNotices();
+  }
+
+  openUiKit() {
+    if (!this.uikit) this.uikit = new UiKit(this.viewW, this.viewH, { safe: this.safe });
+    this.uikit.resize(this.viewW, this.viewH);
+    this.uikit.setSafe(this.safe);
+    if (this.menu) { this.menu.showSettings = false; this.menu.showFeedback = false; }
+    this.uikit.open();
   }
 
   // 存档异常提示：升级/损坏/降级都汇总成一条可查文案（菜单提示 + 平台 toast），
@@ -537,6 +569,7 @@ export class Game {
     this.safe = this.platform ? this.platform.refreshSafeArea() : this.safe;
     this._clampSafe();
     if (this.menu) this.menu.setSafeArea(this.safe, w, h);
+    if (this.uikit) { this.uikit.resize(w, h); this.uikit.setSafe(this.safe); }
     if (this.result) {
       this.result.w = w;
       this.result.h = h;
@@ -1030,28 +1063,43 @@ export class Game {
     if (started && performance.now() - started < 250) return;
     const w = this.viewW, h = this.viewH;
     const p = this._bakeProgress();
-    const bw = Math.floor(Math.min(280, Math.max(160, w * 0.42))), bh = 5;
+    const bw = Math.floor(Math.min(280, Math.max(160, w * 0.42))), bh = 6;
     const bx = Math.floor((w - bw) / 2), by = Math.round(h - Math.max(54, h * 0.1));
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(4,12,18,0.72)';
-    const pw = bw + 32, ph = 52, px = Math.floor((w - pw) / 2), py = Math.round(by - 25);
-    if (ctx.roundRect) {
-      ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill();
+    const pw = bw + 40, ph = 60, px = Math.floor((w - pw) / 2), py = Math.round(by - 30);
+    // 回归/探针会用只实现基础方法的 mock ctx；完整路径只在真 Canvas 上画
+    const rich = typeof ctx.moveTo === 'function' && typeof ctx.fill === 'function';
+    if (rich) {
+      inkCut(ctx, { x: px, y: py, w: pw, h: ph }, 8);
+      ctx.fillStyle = tokAlpha(C.ink2, 0.94);
+      ctx.fill();
+      ctx.strokeStyle = tokAlpha(C.brass, 0.72);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      brassNail(ctx, px + 12, py + 12, 2);
+      brassNail(ctx, px + pw - 12, py + ph - 12, 2);
     } else {
+      ctx.fillStyle = tokAlpha(C.ink2, 0.94);
       ctx.fillRect(px, py, pw, ph);
     }
-    ctx.fillStyle = '#f4e3bd';
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText('正在生成海域…', Math.round(w / 2), Math.round(by - 10));
-    ctx.fillStyle = 'rgba(255,255,255,0.16)';
-    ctx.fillRect(bx, Math.round(by + 8), bw, bh);
-    ctx.fillStyle = '#e8c37a';
-    ctx.fillRect(bx, Math.round(by + 8), Math.round(bw * p), bh);
-    ctx.fillStyle = 'rgba(220,235,240,0.72)';
-    ctx.font = '11px sans-serif';
-    ctx.fillText(`${Math.round(p * 100)}%`, Math.round(w / 2), Math.round(by + 25));
+    ctx.fillStyle = C.bone;
+    ctx.font = `bold 14px ${FONT.display}`;
+    ctx.fillText('正在生成海域…', Math.round(w / 2), Math.round(by - 12));
+    if (rich) {
+      GaugeBar(ctx, { x: bx, y: Math.round(by + 8), w: bw, h: bh }, {
+        value: p, fill: C.brass, ticks: 8, frame: true, frameAlpha: 0.8, frameWidth: 1, hi: C.brassHi,
+      });
+    } else {
+      ctx.fillStyle = tokAlpha(C.bone, 0.16);
+      ctx.fillRect(bx, Math.round(by + 8), bw, bh);
+      ctx.fillStyle = C.brass;
+      ctx.fillRect(bx, Math.round(by + 8), Math.round(bw * p), bh);
+    }
+    ctx.fillStyle = C.boneDim;
+    ctx.font = `11px ${FONT.display}`;
+    ctx.fillText(`${Math.round(p * 100)}%`, Math.round(w / 2), Math.round(by + 30));
     ctx.restore();
   }
 
@@ -1166,14 +1214,14 @@ export class Game {
         this.hud.onEvent({
           type: 'banner',
           text: `今日目标 ${d.done}/${d.total}${d.claimable ? ' · 局后可领取' : ''}`,
-          color: '#ffd98e',
+          color: C.brassHi,
         });
       }
     }
     // 无 WebGL 降级路径开局提示一次（不影响正常路径）
     if (this._seaFallback && !this._fallbackNoted) {
       this._fallbackNoted = true;
-      if (this.hud) this.hud.onEvent({ type: 'banner', text: '当前设备不支持 WebGL · 已切换 2D 海面', color: '#ffd98e', long: true });
+      if (this.hud) this.hud.onEvent({ type: 'banner', text: '当前设备不支持 WebGL · 已切换 2D 海面', color: C.brassHi, long: true });
     }
   }
 
@@ -1697,7 +1745,7 @@ export class Game {
         : (ph.name === '加压' ? '海况 · 加压｜成队鱼群与精英混入' : `海况 · ${ph.name}`);
       this.hud.onEvent({
         type: 'banner', text, long: true,
-        color: ph.name === '加压' ? '#ffd98e' : '#9fe8d8',
+        color: ph.name === '加压' ? C.brassHi : '#9fe8d8',
       });
     }
     if (!this.tideFired && t >= R.tideAt) this._fireTide();
@@ -1908,7 +1956,7 @@ export class Game {
       type: 'squadSpawn', name: sq.name, x: cx, y: cy, kinds,
       count: n + (sq.escort ? sq.escort.count : 0), tip: sq.tip,
     });
-    this.hud.onEvent({ type: 'banner', text: `威胁 · ${sq.name}｜${sq.tip}`, long: true, color: sq.color || '#ffd98e' });
+    this.hud.onEvent({ type: 'banner', text: `威胁 · ${sq.name}｜${sq.tip}`, long: true, color: sq.color || C.brassHi });
   }
 
   _fireTide() {
@@ -3441,7 +3489,7 @@ export class Game {
     p._comboHinted.add(kind);
     const names = partners.map((x) => ITEM_NAME[x] || x).join('/');
     this.hud.onEvent({
-      type: 'banner', long: true, color: '#ffd98e',
+      type: 'banner', long: true, color: C.brassHi,
       text: `组合提示 · ${ITEM_NAME[kind] || kind} 可搭配 ${names}`,
     });
   }
@@ -3509,7 +3557,7 @@ export class Game {
     if (this.hud && this.hud.intro) return;
     b.done = true;
     if (this.hud && this.hud.onEvent) {
-      this.hud.onEvent({ type: 'banner', text: `船型规则 · ${b.text}`, color: '#8fc4b0', long: true });
+      this.hud.onEvent({ type: 'banner', text: `船型规则 · ${b.text}`, color: C.brassHi, long: true });
     }
   }
 
@@ -3692,7 +3740,7 @@ export class Game {
   _dropEliteLoot(x, y) {
     const kind = ITEM_POOL[Math.floor(lrand() * ITEM_POOL.length)];
     this.itemNodes.push({ x, y, kind, taken: false });
-    this.hud.onEvent({ type: 'banner', text: `精英鱼掉落 · ${ITEM_NAME[kind] || '补给'}`, color: '#ffd98e' });
+    this.hud.onEvent({ type: 'banner', text: `精英鱼掉落 · ${ITEM_NAME[kind] || '补给'}`, color: C.brassHi });
   }
 
   // ── 精英入场 / 击杀演出（纯表现层：不改伤害、掉落概率与命中判定） ──
@@ -3711,7 +3759,7 @@ export class Game {
       if (tip && info) {
         this._affixHinted.add(affix);
         this.hud.onEvent({
-          type: 'banner', long: true, color: info.ring || '#ffd98e',
+          type: 'banner', long: true, color: info.ring || C.brassHi,
           text: `${info.name}精英 · ${tip}`,
         });
       }
@@ -4028,7 +4076,7 @@ export class Game {
     const rarity = roll < 0.60 ? 'common' : roll < 0.90 ? 'rare' : 'epic';
     this._chest.rarity = rarity;
     const info = rarity === 'epic'
-      ? { name: '史诗宝箱', color: '#ffd98e', sound: 'levelup', shake: 7 }
+      ? { name: '史诗宝箱', color: C.brassHi, sound: 'levelup', shake: 7 }
       : rarity === 'rare'
         ? { name: '稀有宝箱', color: '#8ee8e0', sound: 'item', shake: 5 }
         : { name: '宝箱', color: 'rgba(200,230,235,0.9)', sound: 'xp', shake: 4 };
@@ -4380,7 +4428,7 @@ export class Game {
       p.ship.poison = 0;
       p.ship.shock = 0;
       this.camera.addShake(3);
-      this.hud.onEvent({ type: 'banner', text: '幽灵帆 · 虚影脱离', color: '#cfe0ff' });
+      this.hud.onEvent({ type: 'banner', text: '幽灵帆 · 虚影脱离', color: C.bone });
     }
   }
 
@@ -4881,7 +4929,7 @@ export class Game {
       if (x < -r || x > this.viewW + r || y < -r || y > this.viewH + r) continue;
       const fire = v.combo === 'fire', ice = v.combo === 'ice';
       const wind = v.combo === 'wind', tide = v.combo === 'tide';
-      const colA = fire ? '#ffb56a' : ice ? '#8fd8ff' : wind ? '#8fe8c8' : tide ? '#ffd98e' : '#7fd0c8';
+      const colA = fire ? '#ffb56a' : ice ? '#8fd8ff' : wind ? '#8fe8c8' : tide ? C.brassHi : '#7fd0c8';
       const colB = fire ? '#c86a3a' : ice ? '#5aa8d4' : wind ? '#4fb8a0' : tide ? '#c8964a' : '#5aa8a4';
       const q = this._fxTier === undefined ? 2 : this._fxTier;
       ctx.save();
@@ -4891,7 +4939,7 @@ export class Game {
       const dark = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.02);
       dark.addColorStop(0, fire ? 'rgba(42,18,8,0.55)' : ice ? 'rgba(6,26,42,0.55)' : wind ? 'rgba(6,42,34,0.52)' : tide ? 'rgba(42,30,8,0.5)' : 'rgba(4,22,26,0.52)');
       dark.addColorStop(0.62, fire ? 'rgba(42,18,8,0.30)' : ice ? 'rgba(6,26,42,0.3)' : wind ? 'rgba(6,42,34,0.28)' : 'rgba(4,22,26,0.28)');
-      dark.addColorStop(1, 'rgba(4,12,16,0)');
+      dark.addColorStop(1, tokAlpha(C.inkWash, 0));
       ctx.fillStyle = dark;
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
@@ -5243,42 +5291,117 @@ export class Game {
     }
   }
 
+  // 局内道具槽：甲板黄铜仪表（墨底 + 铜边 + 刻度 + 木刻线描图标），不用旧深绿框与位图圆团
+  _hudItemIcon(ctx, kind, cx, cy, s, color) {
+    const h = s / 2;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = Math.max(1.2, s * 0.09);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (kind === 'repair') {
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.7, cy); ctx.lineTo(cx + h * 0.7, cy);
+      ctx.moveTo(cx, cy - h * 0.7); ctx.lineTo(cx, cy + h * 0.7); ctx.stroke();
+    } else if (kind === 'sail') {
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.4, cy + h * 0.75); ctx.lineTo(cx - h * 0.4, cy - h * 0.75); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.35, cy - h * 0.7); ctx.lineTo(cx + h * 0.7, cy - h * 0.1); ctx.lineTo(cx - h * 0.35, cy + h * 0.2); ctx.stroke();
+    } else if (kind === 'powder') {
+      ctx.beginPath(); ctx.rect(cx - h * 0.55, cy - h * 0.45, s * 0.55, s * 0.45); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.35, cy - h * 0.45); ctx.lineTo(cx, cy - h * 0.8); ctx.lineTo(cx + h * 0.35, cy - h * 0.45); ctx.stroke();
+    } else if (kind === 'ghost') {
+      ctx.beginPath(); ctx.arc(cx, cy - h * 0.2, h * 0.55, Math.PI, 0); ctx.lineTo(cx + h * 0.55, cy + h * 0.7);
+      ctx.lineTo(cx + h * 0.2, cy + h * 0.45); ctx.lineTo(cx - h * 0.2, cy + h * 0.7); ctx.lineTo(cx - h * 0.55, cy + h * 0.45); ctx.closePath(); ctx.stroke();
+    } else if (kind === 'vortex') {
+      for (let i = 0; i < 3; i++) {
+        const a = i * 2.09;
+        ctx.beginPath(); ctx.arc(cx, cy, h * 0.25 + i * h * 0.16, a, a + 1.6); ctx.stroke();
+      }
+    } else if (kind === 'horn') {
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.7, cy + h * 0.4); ctx.quadraticCurveTo(cx - h * 0.1, cy + h * 0.4, cx + h * 0.7, cy - h * 0.45);
+      ctx.lineTo(cx + h * 0.45, cy + h * 0.2); ctx.quadraticCurveTo(cx, cy + h * 0.7, cx - h * 0.7, cy + h * 0.4); ctx.stroke();
+    } else if (kind === 'recon') {
+      ctx.beginPath(); ctx.moveTo(cx, cy + h * 0.25); ctx.quadraticCurveTo(cx - h * 0.5, cy - h * 0.5, cx - h * 0.85, cy - h * 0.05);
+      ctx.quadraticCurveTo(cx - h * 0.4, cy + h * 0.1, cx, cy + h * 0.25);
+      ctx.quadraticCurveTo(cx + h * 0.5, cy - h * 0.5, cx + h * 0.85, cy - h * 0.05);
+      ctx.quadraticCurveTo(cx + h * 0.4, cy + h * 0.1, cx, cy + h * 0.25); ctx.stroke();
+    } else if (kind === 'light') {
+      ctx.beginPath(); ctx.rect(cx - h * 0.4, cy - h * 0.45, s * 0.4, s * 0.55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.5, cy - h * 0.45); ctx.lineTo(cx, cy - h * 0.8); ctx.lineTo(cx + h * 0.5, cy - h * 0.45); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy + h * 0.1); ctx.lineTo(cx, cy + h * 0.55); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy - h * 0.1, h * 0.18, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'cloak') {
+      ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.75); ctx.quadraticCurveTo(cx + h * 0.7, cy - h * 0.2, cx + h * 0.55, cy + h * 0.65);
+      ctx.lineTo(cx - h * 0.55, cy + h * 0.65); ctx.quadraticCurveTo(cx - h * 0.7, cy - h * 0.2, cx, cy - h * 0.75); ctx.stroke();
+    } else if (kind === 'raft') {
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.75, cy - h * 0.25); ctx.lineTo(cx + h * 0.75, cy - h * 0.25);
+      ctx.moveTo(cx - h * 0.75, cy + h * 0.25); ctx.lineTo(cx + h * 0.75, cy + h * 0.25);
+      ctx.moveTo(cx - h * 0.35, cy - h * 0.55); ctx.lineTo(cx - h * 0.35, cy + h * 0.55);
+      ctx.moveTo(cx + h * 0.35, cy - h * 0.55); ctx.lineTo(cx + h * 0.35, cy + h * 0.55); ctx.stroke();
+    } else if (kind === 'stasis') {
+      ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.75); ctx.lineTo(cx, cy + h * 0.75);
+      ctx.moveTo(cx - h * 0.65, cy - h * 0.38); ctx.lineTo(cx + h * 0.65, cy + h * 0.38);
+      ctx.moveTo(cx + h * 0.65, cy - h * 0.38); ctx.lineTo(cx - h * 0.65, cy + h * 0.38); ctx.stroke();
+    } else if (kind === 'tar') {
+      ctx.beginPath(); ctx.rect(cx - h * 0.5, cy - h * 0.25, s * 0.5, s * 0.55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.35, cy - h * 0.25); ctx.lineTo(cx, cy - h * 0.75); ctx.lineTo(cx + h * 0.35, cy - h * 0.25); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy + h * 0.15, h * 0.14, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'bell') {
+      ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.75); ctx.quadraticCurveTo(cx + h * 0.7, cy - h * 0.35, cx + h * 0.55, cy + h * 0.4);
+      ctx.lineTo(cx - h * 0.55, cy + h * 0.4); ctx.quadraticCurveTo(cx - h * 0.7, cy - h * 0.35, cx, cy - h * 0.75); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy + h * 0.62, h * 0.16, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'grapple') {
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.55, cy - h * 0.7); ctx.lineTo(cx + h * 0.45, cy + h * 0.55); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + h * 0.45, cy + h * 0.55, h * 0.35, Math.PI * 0.9, Math.PI * 2.1); ctx.stroke();
+    } else if (kind === 'moor') {
+      ctx.beginPath(); ctx.arc(cx, cy - h * 0.62, h * 0.16, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.45); ctx.lineTo(cx, cy + h * 0.65); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.35, cy - h * 0.15); ctx.lineTo(cx + h * 0.35, cy - h * 0.15); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.6, cy + h * 0.2); ctx.quadraticCurveTo(cx - h * 0.5, cy + h * 0.68, cx, cy + h * 0.68);
+      ctx.quadraticCurveTo(cx + h * 0.5, cy + h * 0.68, cx + h * 0.6, cy + h * 0.2); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(cx, cy, h * 0.62, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.5); ctx.lineTo(cx, cy + h * 0.5); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   _drawItems(ctx, w) {
     const ic = CONFIG.items;
     for (const s of this.itemSlots(w)) {
       const p = this.players[s.playerId];
-      // 空道具栏没有可点的东西：不画空底盘，避免和构筑徽章混成一块“残留板”。
       if (!p || !p.items.length) continue;
       ctx.save();
       const portrait = w < 520;
       const titleSize = 10;
       const iconR = portrait ? 9.5 : 8.5;
-      // 道具槽标题：和上方构筑徽章分开，避免看成同一行
-      ctx.fillStyle = E1.note;
+      // 道具槽标题：黄铜小标，和构筑徽章分开
+      ctx.fillStyle = C.brass;
       ctx.font = `bold ${titleSize}px ${theme().font}`;
       ctx.textAlign = 'left';
-      ctx.fillText('道具', s.x, s.y - 3);
-      ctx.fillStyle = E1.panel;
-      ctx.fillRect(s.x, s.y, s.w, s.h);
-      ctx.strokeStyle = E1.line;
+      ctx.fillText('道具', s.x + 2, s.y - 3);
+      // 墨底铜牌 + 黄铜边 + 刻度
+      inkCut(ctx, { x: s.x, y: s.y, w: s.w, h: s.h }, 5);
+      ctx.fillStyle = tokAlpha(C.ink2, 0.94);
+      ctx.fill();
+      ctx.strokeStyle = tokAlpha(C.brass, 0.68);
       ctx.lineWidth = 1;
-      ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
-      // 沉船后道具槽不可用：压暗并标「沉船」，避免仍像可点
+      ctx.stroke();
+      brassTicks(ctx, s.x + 8, s.y + s.h - 1, s.w - 16, 8, { dir: 'up', len: 3, alpha: 0.38 });
       if (p.wreck) {
         ctx.globalAlpha = 0.6;
-        ctx.fillStyle = '#04101a';
+        ctx.fillStyle = C.inkWash;
         ctx.fillRect(s.x, s.y, s.w, s.h);
         ctx.globalAlpha = 1;
-        ctx.fillStyle = E1.danger;
+        ctx.fillStyle = C.cinnabar;
         ctx.font = `bold ${titleSize}px ${theme().font}`;
         ctx.textAlign = 'center';
         ctx.fillText('沉 船', s.x + s.w / 2, s.y + 15);
         ctx.restore();
         continue;
       }
-      // 竖屏两格之间加分隔线，两个槽不再糊成一整块。
       if (s.detail) {
-        ctx.strokeStyle = E1.line;
+        ctx.strokeStyle = tokAlpha(C.brass, 0.45);
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(s.x + s.w / 2 + 0.5, s.y + 3);
@@ -5290,13 +5413,13 @@ export class Game {
         const cx = s.x + 18 + i * 36;
         const cy = s.y + 12;
         if (!kind) {
-          ctx.globalAlpha = 0.42;
-          ctx.strokeStyle = E1.lineStrong;
-          ctx.beginPath();
-          ctx.arc(cx, cy, iconR, 0, Math.PI * 2);
+          ctx.globalAlpha = 0.45;
+          ctx.strokeStyle = tokAlpha(C.brass, 0.6);
+          ctx.lineWidth = 1;
+          inkCut(ctx, { x: cx - iconR, y: cy - iconR, w: iconR * 2, h: iconR * 2 }, 3);
           ctx.stroke();
           ctx.globalAlpha = 0.65;
-          ctx.fillStyle = E1.note;
+          ctx.fillStyle = C.boneFaint;
           ctx.font = `10px ${theme().font}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
@@ -5305,58 +5428,41 @@ export class Game {
           ctx.globalAlpha = 1;
           continue;
         }
-        const spriteKey = kind === 'light' ? 'lantern' : kind;
-        const img = this.images.get(spriteKey);
+        // 木刻线描图标（不再贴旧位图圆团）
         const ir = iconR;
-        if (img) {
-          const sp = tintImage(img, ir * 2, ir * 2, E1.paper);
-          if (sp) ctx.drawImage(sp, cx - ir, cy - ir, ir * 2, ir * 2);
-          else ctx.drawImage(img, cx - ir, cy - ir, ir * 2, ir * 2);
-        } else {
-          ctx.fillStyle = E1.paper;
-          ctx.beginPath();
-          ctx.arc(cx, cy, ir - 3.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        // 有道具：铜绿细环，和空槽区分开
-        ctx.strokeStyle = E1.accentA(0.55);
+        ctx.save();
+        inkCut(ctx, { x: cx - ir - 1, y: cy - ir - 1, w: ir * 2 + 2, h: ir * 2 + 2 }, 3);
+        ctx.fillStyle = tokAlpha(C.ink, 0.75);
+        ctx.fill();
+        ctx.strokeStyle = tokAlpha(C.brass, 0.78);
         ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(cx, cy, ir + 0.5, 0, Math.PI * 2);
         ctx.stroke();
-        // 竖屏把道具名写进槽内：只画图标时两个小圆点分不清是什么。
+        ctx.restore();
+        this._hudItemIcon(ctx, kind, cx, cy, ir * 1.9, C.bone);
         if (s.detail) {
-          ctx.fillStyle = E1.ink;
+          ctx.fillStyle = C.bone;
           ctx.font = `10px ${theme().font}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(ITEM_NAME[kind] || kind, cx, s.y + 30);
           ctx.textAlign = 'left';
         }
-        // 落位闪光：图标飞入后点亮对应槽位
         const fl = this._slotFlash;
         if (fl && fl.playerId === s.playerId && fl.idx === i) {
           const a = Math.max(0, fl.t / fl.max);
           ctx.globalAlpha = a * 0.5;
-          ctx.fillStyle = E1.paperA(0.35);
-          ctx.beginPath();
-          ctx.arc(cx, s.y + 12, 11.5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = tokAlpha(C.brassHi, 0.35);
+          ctx.beginPath(); ctx.arc(cx, s.y + 12, 11.5, 0, Math.PI * 2); ctx.fill();
           ctx.globalAlpha = a;
-          ctx.strokeStyle = E1.paper;
+          ctx.strokeStyle = C.brassHi;
           ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(cx, s.y + 12, 12 + (1 - a) * 7, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, s.y + 12, 12 + (1 - a) * 7, 0, Math.PI * 2); ctx.stroke();
           ctx.globalAlpha = 1;
         }
       }
-      // 道具效果说明：槽里只有图标时玩家没法判断该先用哪件，这里给出名称 + 一句话效果，
-      // 满包时也直接回答"该用哪件腾位置"。数值与 config.items 对齐。
       const held = p.items.slice(0, ic.maxCarry);
       if (held.length && !s.detail) {
         const lines = held.map((k) => `${ITEM_NAME[k] || k} · ${itemTip(k)}`.trim());
-        // 两件道具恰好是一对组合时，直接写出组合名与顺序要点（回答"该先放哪件"）
         const comboKey = held.length === 2 ? [...held].sort().join('+') : '';
         const comboName = (CONFIG.items.comboHint || {})[comboKey];
         if (comboName) lines.push(`可组合 → ${comboName}${comboKey === 'raft+repair' ? '（先救生筏）' : ''}`);
@@ -5367,103 +5473,85 @@ export class Game {
         for (const ln of lines) tw = Math.max(tw, ctx.measureText(ln).width);
         const bw = Math.min(196, Math.ceil(tw) + 12);
         const bh = 6 + lines.length * 10;
-        // 双人 P2 的槽位贴右边缘：放右边会出屏，改放左侧
         let bx = s.x + s.w + 8;
         if (bx + bw > (w || this.viewW) - 4) bx = s.x - bw - 8;
         const by = s.y - 1;
-        ctx.fillStyle = 'rgba(6,16,22,0.72)';
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeStyle = 'rgba(200,180,120,0.28)';
+        inkCut(ctx, { x: bx, y: by, w: bw, h: bh }, 4);
+        ctx.fillStyle = tokAlpha(C.ink2, 0.92);
+        ctx.fill();
+        ctx.strokeStyle = tokAlpha(C.brass, 0.4);
         ctx.lineWidth = 1;
-        ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+        ctx.stroke();
         for (let i = 0; i < lines.length; i++) {
-          ctx.fillStyle = comboName && i === lines.length - 1 ? '#ffd98e' : 'rgba(206,226,230,0.9)';
+          ctx.fillStyle = comboName && i === lines.length - 1 ? C.brassHi : C.boneDim;
           ctx.fillText(lines[i], bx + 6, by + 8 + i * 10);
         }
       }
-      // 幽灵帆：被动保命标记（不占槽位）
       if (p.ghost) {
-        ctx.fillStyle = '#cfe0ff';
-        ctx.beginPath();
-        ctx.arc(s.x + s.w - 10, s.y + 8, 3.4, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = C.bone;
+        ctx.beginPath(); ctx.arc(s.x + s.w - 10, s.y + 8, 3.4, 0, Math.PI * 2); ctx.fill();
         ctx.globalAlpha = 0.4;
-        ctx.strokeStyle = '#cfe0ff';
+        ctx.strokeStyle = C.bone;
         ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(s.x + s.w - 10, s.y + 8, 6.5, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(s.x + s.w - 10, s.y + 8, 6.5, 0, Math.PI * 2); ctx.stroke();
         ctx.globalAlpha = 1;
       }
-      // 道具栏已满：右上方「满」+ 暖红边框；靠近补给拾取不了时再叠一层脉动，
-      // 让"拾取没反应"变成可解释的状态，而不是以为出了 bug。
       if (p.items.length >= ic.maxCarry) {
         const bp = this._bagFullPulse;
         const pulse = bp && bp.playerId === s.playerId ? Math.max(0, bp.t / bp.max) : 0;
-        ctx.strokeStyle = `rgba(255,138,106,${0.42 + pulse * 0.5})`;
-        ctx.lineWidth = 1.5 + pulse * 1.5;
-        ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
-        ctx.fillStyle = `rgba(255,166,132,${0.7 + pulse * 0.3})`;
-        ctx.font = 'bold 9px sans-serif';
+        ctx.strokeStyle = tokAlpha(C.cinnabar, 0.62 + pulse * 0.3);
+        ctx.lineWidth = 1.5 + pulse * 1.2;
+        inkCut(ctx, { x: s.x + 0.5, y: s.y + 0.5, w: s.w - 1, h: s.h - 1 }, 5);
+        ctx.stroke();
+        ctx.fillStyle = C.cinnabarHi;
+        ctx.font = `bold 9px ${theme().font}`;
         ctx.textAlign = 'right';
         ctx.fillText('满', s.x + s.w - 3, s.y - 3);
         ctx.textAlign = 'left';
       }
-      // 组合窗口：刚用过一件道具后 4s 内可接第二件。用过的道具图标已经消失，
-      // 这里用琥珀进度条 + 「连携」标题把"窗口还开着"显性化，避免玩家根本不知道能连。
       const combo = p._lastItem;
       if (combo && combo.t > 0) {
         const ck = Math.max(0, Math.min(1, combo.t / ic.comboWindow));
         const breathe = 0.55 + 0.25 * Math.sin(this.sea.time * 5);
-        ctx.strokeStyle = `rgba(255,214,140,${(0.35 + breathe * 0.4).toFixed(3)})`;
+        ctx.strokeStyle = tokAlpha(C.brassHi, 0.35 + breathe * 0.4);
         ctx.lineWidth = 1.2;
-        ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
-        ctx.fillStyle = 'rgba(255,190,110,0.8)';
+        inkCut(ctx, { x: s.x + 0.5, y: s.y + 0.5, w: s.w - 1, h: s.h - 1 }, 5);
+        ctx.stroke();
+        ctx.fillStyle = C.brass;
         ctx.fillRect(s.x, s.y + s.h + 1, s.w * ck, 2);
-        ctx.fillStyle = 'rgba(255,214,140,0.95)';
-        ctx.font = 'bold 9px sans-serif';
+        ctx.fillStyle = C.brassHi;
+        ctx.font = `bold 9px ${theme().font}`;
         ctx.textAlign = 'left';
         ctx.fillText('连携', s.x + 24, s.y - 3);
       }
-      // 使用冷却（0.4s）：点击被忽略时给出明确原因，而不是像输入丢了
       if (p.itemCd > 0) {
         const cdk = Math.max(0, Math.min(1, p.itemCd / 0.4));
         ctx.globalAlpha = 0.4;
-        ctx.fillStyle = '#04101a';
+        ctx.fillStyle = C.inkWash;
         ctx.fillRect(s.x, s.y, s.w, s.h);
         ctx.globalAlpha = 1;
-        ctx.fillStyle = 'rgba(190,220,225,0.7)';
+        ctx.fillStyle = tokAlpha(C.brass, 0.7);
         ctx.fillRect(s.x, s.y + s.h - 2, s.w * (1 - cdk), 2);
       }
-      // 冷却中点按：红边闪一下（0.25s），把"这次点击被判定为不可用"讲明白
       if (p._itemDeny > 0) {
         const dk = Math.max(0, Math.min(1, p._itemDeny / 0.25));
         ctx.globalAlpha = 0.5 + dk * 0.45;
-        ctx.strokeStyle = '#ff9a82';
+        ctx.strokeStyle = C.cinnabarHi;
         ctx.lineWidth = 2;
         ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
         ctx.globalAlpha = 1;
       }
-      // 增益剩余时间：细条压在道具槽底部
-      if (p.buffs.sail > 0) {
-        ctx.fillStyle = '#8ec8ff';
-        ctx.fillRect(s.x, s.y + s.h - 2, s.w * (p.buffs.sail / ic.sailTime), 2);
-      }
-      if (p.buffs.powder > 0) {
-        ctx.fillStyle = '#ffb56a';
-        ctx.fillRect(s.x, s.y + s.h - 2, s.w * (p.buffs.powder / ic.powderTime), 2);
-      }
-      if (p.buffs.recon > 0) {
-        ctx.fillStyle = '#ffe08a';
-        ctx.fillRect(s.x, s.y + s.h - 4, s.w * (p.buffs.recon / ic.reconTime), 2);
-      }
-      if (p.buffs.light > 0) {
-        ctx.fillStyle = '#ffe9b0';
-        ctx.fillRect(s.x, s.y + s.h - 6, s.w * (p.buffs.light / ic.lightTime), 2);
-      }
-      if (p.buffs.cloak > 0) {
-        ctx.fillStyle = '#8fd8a8';
-        ctx.fillRect(s.x, s.y + s.h - 8, s.w * (p.buffs.cloak / ic.cloakTime), 2);
+      // 增益剩余时间：黄铜/潮纹细条压在槽底
+      const buffRows = [
+        ['sail', ic.sailTime, C.brassHi, 2], ['powder', ic.powderTime, C.brass, 2],
+        ['recon', ic.reconTime, C.brassHi, 4], ['light', ic.lightTime, C.bone, 6],
+        ['cloak', ic.cloakTime, C.wave, 8],
+      ];
+      for (const [id, max, col, off] of buffRows) {
+        if ((p.buffs[id] || 0) > 0) {
+          ctx.fillStyle = col;
+          ctx.fillRect(s.x, s.y + s.h - off, s.w * Math.min(1, p.buffs[id] / max), 2);
+        }
       }
       ctx.restore();
     }
@@ -5865,6 +5953,12 @@ export class Game {
   }
 
   update(dt) {
+    // 组件样张页：独立交互层，只推进自身动画与焦点
+    if (this.uikit && this.uikit.active) {
+      this.uikit.update(dt);
+      if (this.menu) this.menu.time += dt;
+      return;
+    }
     // 世界层还没烘焙完：只更新菜单，避免访问 this.sea/this.camera
     if (!this._worldReady) { if (this.menu) this.menu.update(dt); return; }
     const rawDt = dt; // 慢动作会缩小 dt；演出计时/HUD 需要真实时间
@@ -7250,13 +7344,13 @@ export class Game {
     // 暗底 + 亮琥珀柔填：灰度下整体亮度高于敌方深红底
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(4,16,15,0.22)';
+    ctx.fillStyle = tokAlpha(C.inkWash, 0.22);
     ctx.fill();
     ctx.fillStyle = `rgba(246,215,156,${(0.075 + 0.035 * pulse).toFixed(3)})`;
     ctx.fill();
     // 实线双环（墨底 + 亮琥珀）：与敌方「移动虚线」形成线型差异
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = 'rgba(4,16,15,0.86)';
+    ctx.strokeStyle = tokAlpha(C.inkWash, 0.86);
     ctx.lineWidth = 4.6;
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = bright;
@@ -7277,7 +7371,7 @@ export class Game {
     for (let i = 0; i < 8; i++) {
       const a = rot + i * Math.PI / 4;
       const r0 = r * 0.88, r1 = r * 1.02;
-      ctx.strokeStyle = 'rgba(4,16,15,0.78)';
+      ctx.strokeStyle = tokAlpha(C.inkWash, 0.78);
       ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0);
@@ -7293,7 +7387,7 @@ export class Game {
     // 中心菱形（友方归属标记）
     if (opts.center !== false) {
       const s = Math.max(3, Math.min(7, r * 0.06));
-      ctx.strokeStyle = 'rgba(4,16,15,0.8)';
+      ctx.strokeStyle = tokAlpha(C.inkWash, 0.8);
       ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath();
@@ -7443,6 +7537,10 @@ export class Game {
     const ui = this.ctx;
     setUiScale(this.settings ? this.settings.textScale : 1);
     patchContext(ui);
+    if (this.uikit && this.uikit.active) {
+      this.uikit.render(ui, this.viewW, this.viewH);
+      return;
+    }
     const lowRes = this.renderScale < 1 && !!this.worldCtx;
     let ctx = lowRes ? this.worldCtx : this.ctx;
     const cam = this.camera;
@@ -7701,18 +7799,18 @@ export class Game {
       const t = this.sea.time;
       const back = (p.ship.angle || 0) + Math.PI;
       ctx.save();
-      ctx.strokeStyle = 'rgba(4,16,15,0.85)';
+      ctx.strokeStyle = tokAlpha(C.inkWash, 0.85);
       ctx.lineWidth = 4.2;
       ctx.beginPath();
       ctx.arc(sx, sy, 29, 0.35, Math.PI * 2 - 0.35);
       ctx.stroke();
-      ctx.strokeStyle = '#d8c7a4';
+      ctx.strokeStyle = C.bone;
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.arc(sx, sy, 29, 0.35, Math.PI * 2 - 0.35);
       ctx.stroke();
       // 船尾两枚向后的实线箭头（速度下降的方向线索）
-      ctx.strokeStyle = '#e2ece7';
+      ctx.strokeStyle = C.bone;
       ctx.lineWidth = 2;
       for (let i = 0; i < 2; i++) {
         const d = 34 + i * 8 + Math.sin(t * 5 + i) * 2;
@@ -7741,7 +7839,7 @@ export class Game {
       for (let i = 0; i < 3; i++) {
         const a0 = i * (Math.PI * 2 / 3) + 0.16;
         const a1 = a0 + Math.PI * 2 / 3 - 0.32;
-        ctx.strokeStyle = 'rgba(4,16,15,0.82)';
+        ctx.strokeStyle = tokAlpha(C.inkWash, 0.82);
         ctx.lineWidth = 4.6;
         ctx.beginPath(); ctx.arc(0, 0, 36, a0, a1); ctx.stroke();
         ctx.strokeStyle = '#e8d8b4';
@@ -7805,7 +7903,7 @@ export class Game {
       const rr = 34 + Math.sin(t * 5) * 3;
       ctx.save();
       ctx.globalAlpha = 0.5 + Math.sin(t * 8) * 0.1;
-      ctx.strokeStyle = '#cfe0ff';
+      ctx.strokeStyle = C.bone;
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(sx, sy, rr, 0, Math.PI * 2); ctx.stroke();
       ctx.globalAlpha = 0.34;
