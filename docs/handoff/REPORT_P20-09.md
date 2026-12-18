@@ -154,4 +154,9 @@
 
 ## 9. 分支与交付
 
-PENDING
+- 本地分支：`deliver/P20-09`（基于 `p20/integration @ 99870a3`，非 force）。
+- 代码/证据提交：`009395b0a2682304dc72042d91a8bc944a9252e5`（`feat(P20-09): 结算/新手引导/设置/暂停/转场/UI 音效统一为墨海手记纸面与纸签`；本报告为后续 docs 提交）。
+- 推送：已推送 `deliver/P20-09` 到 origin（RC 0，`* [new branch] deliver/P20-09 -> deliver/P20-09`）；未推 main、未改其他分支。
+- 推送后 `git ls-remote origin refs/heads/deliver/P20-09`：`009395b0a2682304dc72042d91a8bc944a9252e5	refs/heads/deliver/P20-09`。
+- PAT 仅通过临时 `GIT_ASKPASS`（Username→`x-access-token`，Password→token）注入，未写入 remote URL / `.git/config` / commit / 报告；推送前确认本地无残留 `credential.helper`。
+- 交付物：`deliver/P20-09` 分支、`docs/handoff/REPORT_P20-09.md`、`docs/handoff/P20-09/{evidence,screenshots,tools}`、`tools/ui_snapshots/baseline/` 重定的 HUD/结算 6 张基线。
