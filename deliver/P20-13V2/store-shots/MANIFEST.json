@@ -1,0 +1,84 @@
+{
+  "version": "p20-rc2 @ 57476088a9e6a3a97fd50ac9813ec3e106ff8cab",
+  "size": "1080x1920",
+  "capture": "Chromium headless + 单文件离线 rc2 包；state-injection / scripted-framing / auto-run，非真机/非真人连续试玩",
+  "items": [
+    {
+      "file": "01-menu_1080x1920.png",
+      "bytes": 428880,
+      "sha256": "d742bcd9fe4e8fb3f2c7445f7c31b82cd33ac59d91f5aa0331c6c9dccde9bc8d",
+      "method": "state-injection",
+      "source": "docs/review/p20/P20-13V2/store/p20-rc2-1080x1920/menu_1080x1920.png"
+    },
+    {
+      "file": "02-coral-spectacle_1080x1920.png",
+      "bytes": 2105184,
+      "sha256": "593f2b22541a94e369d2547b3cad7532e75df6ade8d35e4a0d65ea556c7d11b5",
+      "method": "scripted-framing",
+      "source": "/tmp/p20-13v2/frames_v30/coral/f0040.jpg"
+    },
+    {
+      "file": "03-anomaly-thunder_1080x1920.png",
+      "bytes": 1535855,
+      "sha256": "d62736a9c35935c6c6a819da20b316e68317b08d85d765d5706462a1cd4c92f7",
+      "method": "scripted-framing",
+      "source": "/tmp/p20-13v2/frames_v30/thunder/f0015.jpg"
+    },
+    {
+      "file": "04-levelup_1080x1920.png",
+      "bytes": 747657,
+      "sha256": "b8733016e50812f9c3a04498d05f4abb93534987611d75bbe404e0078cd7de0e",
+      "method": "scripted-framing",
+      "source": "/tmp/p20-13v2/frames_v30/levelup/f0030.jpg"
+    },
+    {
+      "file": "05-boss-telegraph_1080x1920.png",
+      "bytes": 2232545,
+      "sha256": "e853e68be0bc8cd43cd3fb729f22ba044e35779f0c795afee2f7efc124abd5c4",
+      "method": "scripted-framing",
+      "source": "/tmp/p20-13v2/frames_v30/bossTele/f0015.jpg"
+    },
+    {
+      "file": "06-boss-kill_1080x1920.png",
+      "bytes": 1890855,
+      "sha256": "09e54bfd8c0c3b8f124b96c1eac38c853e5bef00e7b852f09a047a7d16ceae10",
+      "method": "scripted-framing",
+      "source": "/tmp/p20-13v2/frames_v30/bossKill/f0012.jpg"
+    },
+    {
+      "file": "07-result-180s_1080x1920.png",
+      "bytes": 566554,
+      "sha256": "db26b2462f7cbe572d88e55192f7c259f8ca6c708c21176156eb463e44a3ba2d",
+      "method": "auto-run",
+      "source": "/tmp/p20-13v2/frames_v30/result/f0035.jpg"
+    },
+    {
+      "file": "08-codex-new_1080x1920.png",
+      "bytes": 452104,
+      "sha256": "a43172eb70458247212e14d182ba2a456be338bf87d38b2bd5359a915d62ce27",
+      "method": "state-injection",
+      "source": "docs/review/p20/P20-13V2/store/p20-rc2-1080x1920/codex_new_1080x1920.png"
+    },
+    {
+      "file": "09-codex-ach_1080x1920.png",
+      "bytes": 448346,
+      "sha256": "44bc6eaf7739418df97afb9a5685775c1eacbf0ee1bdeb2feb2d1e5abee81a00",
+      "method": "state-injection",
+      "source": "docs/review/p20/P20-13V2/store/p20-rc2-1080x1920/codex_ach_1080x1920.png"
+    },
+    {
+      "file": "10-shipyard_1080x1920.png",
+      "bytes": 334705,
+      "sha256": "bd7435340403438abbe3b6a415b24cde424e85134f6dd9ae3fcbf1b6f524a153",
+      "method": "state-injection",
+      "source": "docs/review/p20/P20-13V2/store/p20-rc2-1080x1920/shipyard_1080x1920.png"
+    },
+    {
+      "file": "11-settings-colorblind_1080x1920.png",
+      "bytes": 158248,
+      "sha256": "a48c8466ff93b83d995721023c06c380f37c1a7604b7931933e036ec15b4b85f",
+      "method": "state-injection",
+      "source": "docs/review/p20/P20-13V2/store/p20-rc2-1080x1920/settings_cb_1080x1920.png"
+    }
+  ]
+}

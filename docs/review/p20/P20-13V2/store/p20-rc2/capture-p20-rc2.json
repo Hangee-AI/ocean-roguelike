@@ -1,0 +1,939 @@
+{
+  "tag": "p20-rc2",
+  "html": "/workspace/ocean-roguelike/deliver/P20-13V2/ocean-roguelike-p20-rc2.html",
+  "sha256": "d2d201dd7dfea3f87a203b31445353bff7036e7a78af7d5e80fd934fb492d162",
+  "views": {
+    "1280x720": {
+      "result": {
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "visual": {
+              "x": 510,
+              "y": 564,
+              "w": 260,
+              "h": 30
+            },
+            "eff": {
+              "x": 510,
+              "y": 557,
+              "w": 260,
+              "h": 44
+            },
+            "hitSource": "explicit"
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "visual": {
+              "x": 464,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            },
+            "eff": {
+              "x": 464,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            },
+            "hitSource": "explicit"
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "visual": {
+              "x": 646,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            },
+            "eff": {
+              "x": 646,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            },
+            "hitSource": "explicit"
+          },
+          {
+            "id": "share",
+            "label": "留下航记",
+            "visual": {
+              "x": 536,
+              "y": 521,
+              "w": 92,
+              "h": 26
+            },
+            "eff": {
+              "x": 536,
+              "y": 512,
+              "w": 92,
+              "h": 44
+            },
+            "hitSource": "explicit"
+          },
+          {
+            "id": "record",
+            "label": "录下这一潮",
+            "visual": {
+              "x": 652,
+              "y": 521,
+              "w": 92,
+              "h": 26
+            },
+            "eff": {
+              "x": 652,
+              "y": 512,
+              "w": 92,
+              "h": 44
+            },
+            "hitSource": "explicit"
+          }
+        ],
+        "overlaps": [],
+        "overlapCount": 0,
+        "allEffMin44": true,
+        "share": {
+          "id": "share",
+          "label": "留下航记",
+          "visual": {
+            "x": 536,
+            "y": 521,
+            "w": 92,
+            "h": 26
+          },
+          "eff": {
+            "x": 536,
+            "y": 512,
+            "w": 92,
+            "h": 44
+          },
+          "hitSource": "explicit"
+        },
+        "record": {
+          "id": "record",
+          "label": "录下这一潮",
+          "visual": {
+            "x": 652,
+            "y": 521,
+            "w": 92,
+            "h": 26
+          },
+          "eff": {
+            "x": 652,
+            "y": 512,
+            "w": 92,
+            "h": 44
+          },
+          "hitSource": "explicit"
+        },
+        "endgame": {
+          "id": "endgame",
+          "label": "深渊续行",
+          "visual": {
+            "x": 510,
+            "y": 564,
+            "w": 260,
+            "h": 30
+          },
+          "eff": {
+            "x": 510,
+            "y": 557,
+            "w": 260,
+            "h": 44
+          },
+          "hitSource": "explicit"
+        }
+      },
+      "codex_tab8": {
+        "tab": 8,
+        "rows": 23,
+        "pages": 5,
+        "prev": {
+          "w": 56,
+          "h": 44
+        },
+        "next": {
+          "w": 56,
+          "h": 44
+        }
+      },
+      "codex_tab9": {
+        "tab": 9,
+        "rows": 23
+      },
+      "yard": {
+        "panel": {
+          "x": 140,
+          "y": 50,
+          "w": 1000,
+          "h": 620
+        },
+        "rows": [
+          {
+            "id": "hull",
+            "visual": {
+              "x": 470,
+              "y": 158,
+              "w": 314,
+              "h": 65
+            }
+          },
+          {
+            "id": "sail",
+            "visual": {
+              "x": 796,
+              "y": 158,
+              "w": 314,
+              "h": 65
+            }
+          },
+          {
+            "id": "lookout",
+            "visual": {
+              "x": 470,
+              "y": 235,
+              "w": 314,
+              "h": 65
+            }
+          },
+          {
+            "id": "powder",
+            "visual": {
+              "x": 796,
+              "y": 235,
+              "w": 314,
+              "h": 65
+            }
+          },
+          {
+            "id": "ballistaUnlock",
+            "visual": {
+              "x": 470,
+              "y": 312,
+              "w": 314,
+              "h": 65
+            }
+          },
+          {
+            "id": "lightningUnlock",
+            "visual": {
+              "x": 796,
+              "y": 312,
+              "w": 314,
+              "h": 65
+            }
+          },
+          {
+            "id": "dolphinUnlock",
+            "visual": {
+              "x": 470,
+              "y": 389,
+              "w": 314,
+              "h": 65
+            }
+          },
+          {
+            "id": "tentacleUnlock",
+            "visual": {
+              "x": 796,
+              "y": 389,
+              "w": 314,
+              "h": 65
+            }
+          },
+          {
+            "id": "frostUnlock",
+            "visual": {
+              "x": 470,
+              "y": 466,
+              "w": 314,
+              "h": 65
+            }
+          },
+          {
+            "id": "whirlpoolUnlock",
+            "visual": {
+              "x": 796,
+              "y": 466,
+              "w": 314,
+              "h": 65
+            }
+          },
+          {
+            "id": "paint",
+            "visual": {
+              "x": 470,
+              "y": 543,
+              "w": 314,
+              "h": 65
+            }
+          }
+        ],
+        "rowH": 65,
+        "rowGap": 77,
+        "cols": 2
+      },
+      "pauseDash": {
+        "rect": {
+          "x": 614,
+          "y": 54,
+          "w": 52,
+          "h": 24
+        },
+        "eff": {
+          "x": 614,
+          "y": 44,
+          "w": 52,
+          "h": 44
+        },
+        "dash": {
+          "kind": "dash",
+          "x": 1154,
+          "y": 670,
+          "r": 24,
+          "hitR": 30
+        },
+        "overlap": false,
+        "pausedAfterTap": false
+      },
+      "errors": []
+    },
+    "960x540": {
+      "result": {
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "visual": {
+              "x": 350,
+              "y": 422,
+              "w": 260,
+              "h": 30
+            },
+            "eff": {
+              "x": 350,
+              "y": 415,
+              "w": 260,
+              "h": 44
+            },
+            "hitSource": "explicit"
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "visual": {
+              "x": 304,
+              "y": 460,
+              "w": 170,
+              "h": 46
+            },
+            "eff": {
+              "x": 304,
+              "y": 460,
+              "w": 170,
+              "h": 46
+            },
+            "hitSource": "explicit"
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "visual": {
+              "x": 486,
+              "y": 460,
+              "w": 170,
+              "h": 46
+            },
+            "eff": {
+              "x": 486,
+              "y": 460,
+              "w": 170,
+              "h": 46
+            },
+            "hitSource": "explicit"
+          },
+          {
+            "id": "share",
+            "label": "留下航记",
+            "visual": {
+              "x": 376,
+              "y": 379,
+              "w": 92,
+              "h": 26
+            },
+            "eff": {
+              "x": 376,
+              "y": 370,
+              "w": 92,
+              "h": 44
+            },
+            "hitSource": "explicit"
+          },
+          {
+            "id": "record",
+            "label": "录下这一潮",
+            "visual": {
+              "x": 492,
+              "y": 379,
+              "w": 92,
+              "h": 26
+            },
+            "eff": {
+              "x": 492,
+              "y": 370,
+              "w": 92,
+              "h": 44
+            },
+            "hitSource": "explicit"
+          }
+        ],
+        "overlaps": [],
+        "overlapCount": 0,
+        "allEffMin44": true,
+        "share": {
+          "id": "share",
+          "label": "留下航记",
+          "visual": {
+            "x": 376,
+            "y": 379,
+            "w": 92,
+            "h": 26
+          },
+          "eff": {
+            "x": 376,
+            "y": 370,
+            "w": 92,
+            "h": 44
+          },
+          "hitSource": "explicit"
+        },
+        "record": {
+          "id": "record",
+          "label": "录下这一潮",
+          "visual": {
+            "x": 492,
+            "y": 379,
+            "w": 92,
+            "h": 26
+          },
+          "eff": {
+            "x": 492,
+            "y": 370,
+            "w": 92,
+            "h": 44
+          },
+          "hitSource": "explicit"
+        },
+        "endgame": {
+          "id": "endgame",
+          "label": "深渊续行",
+          "visual": {
+            "x": 350,
+            "y": 422,
+            "w": 260,
+            "h": 30
+          },
+          "eff": {
+            "x": 350,
+            "y": 415,
+            "w": 260,
+            "h": 44
+          },
+          "hitSource": "explicit"
+        }
+      },
+      "codex_tab8": {
+        "tab": 8,
+        "rows": 23,
+        "pages": 5,
+        "prev": {
+          "w": 56,
+          "h": 44
+        },
+        "next": {
+          "w": 56,
+          "h": 44
+        }
+      },
+      "codex_tab9": {
+        "tab": 9,
+        "rows": 23
+      },
+      "yard": {
+        "panel": {
+          "x": 100,
+          "y": 50,
+          "w": 760,
+          "h": 440
+        },
+        "rows": [
+          {
+            "id": "hull",
+            "visual": {
+              "x": 332,
+              "y": 126,
+              "w": 249,
+              "h": 48
+            }
+          },
+          {
+            "id": "sail",
+            "visual": {
+              "x": 593,
+              "y": 126,
+              "w": 249,
+              "h": 48
+            }
+          },
+          {
+            "id": "lookout",
+            "visual": {
+              "x": 332,
+              "y": 182,
+              "w": 249,
+              "h": 48
+            }
+          },
+          {
+            "id": "powder",
+            "visual": {
+              "x": 593,
+              "y": 182,
+              "w": 249,
+              "h": 48
+            }
+          },
+          {
+            "id": "ballistaUnlock",
+            "visual": {
+              "x": 332,
+              "y": 238,
+              "w": 249,
+              "h": 48
+            }
+          },
+          {
+            "id": "lightningUnlock",
+            "visual": {
+              "x": 593,
+              "y": 238,
+              "w": 249,
+              "h": 48
+            }
+          },
+          {
+            "id": "dolphinUnlock",
+            "visual": {
+              "x": 332,
+              "y": 294,
+              "w": 249,
+              "h": 48
+            }
+          },
+          {
+            "id": "tentacleUnlock",
+            "visual": {
+              "x": 593,
+              "y": 294,
+              "w": 249,
+              "h": 48
+            }
+          },
+          {
+            "id": "frostUnlock",
+            "visual": {
+              "x": 332,
+              "y": 350,
+              "w": 249,
+              "h": 48
+            }
+          },
+          {
+            "id": "whirlpoolUnlock",
+            "visual": {
+              "x": 593,
+              "y": 350,
+              "w": 249,
+              "h": 48
+            }
+          },
+          {
+            "id": "paint",
+            "visual": {
+              "x": 332,
+              "y": 406,
+              "w": 249,
+              "h": 48
+            }
+          }
+        ],
+        "rowH": 48,
+        "rowGap": 56,
+        "cols": 2
+      },
+      "pauseDash": {
+        "rect": {
+          "x": 454,
+          "y": 54,
+          "w": 52,
+          "h": 24
+        },
+        "eff": {
+          "x": 454,
+          "y": 44,
+          "w": 52,
+          "h": 44
+        },
+        "dash": {
+          "kind": "dash",
+          "x": 834,
+          "y": 490,
+          "r": 24,
+          "hitR": 30
+        },
+        "overlap": false,
+        "pausedAfterTap": false
+      },
+      "overlap": {
+        "viewport": {
+          "w": 960,
+          "h": 540
+        },
+        "elements": {
+          "damage_numbers": 5,
+          "health_bar": 1,
+          "boss_warning": 2,
+          "evac_countdown": 1,
+          "joystick": 2,
+          "boss_zone": 5
+        },
+        "damageNumbersDrawn": 5,
+        "damageNumbersActive": 13,
+        "overlapCount": 0,
+        "byPair": {},
+        "overlaps": []
+      },
+      "errors": []
+    },
+    "390x844": {
+      "result": {
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "visual": {
+              "x": 55,
+              "y": 732,
+              "w": 280,
+              "h": 30
+            },
+            "eff": {
+              "x": 55,
+              "y": 725,
+              "w": 280,
+              "h": 44
+            },
+            "hitSource": "explicit"
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "visual": {
+              "x": 39,
+              "y": 770,
+              "w": 150,
+              "h": 48
+            },
+            "eff": {
+              "x": 39,
+              "y": 770,
+              "w": 150,
+              "h": 48
+            },
+            "hitSource": "explicit"
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "visual": {
+              "x": 201,
+              "y": 770,
+              "w": 150,
+              "h": 48
+            },
+            "eff": {
+              "x": 201,
+              "y": 770,
+              "w": 150,
+              "h": 48
+            },
+            "hitSource": "explicit"
+          },
+          {
+            "id": "share",
+            "label": "留下航记",
+            "visual": {
+              "x": 91,
+              "y": 689,
+              "w": 92,
+              "h": 26
+            },
+            "eff": {
+              "x": 91,
+              "y": 680,
+              "w": 92,
+              "h": 44
+            },
+            "hitSource": "explicit"
+          },
+          {
+            "id": "record",
+            "label": "录下这一潮",
+            "visual": {
+              "x": 207,
+              "y": 689,
+              "w": 92,
+              "h": 26
+            },
+            "eff": {
+              "x": 207,
+              "y": 680,
+              "w": 92,
+              "h": 44
+            },
+            "hitSource": "explicit"
+          }
+        ],
+        "overlaps": [],
+        "overlapCount": 0,
+        "allEffMin44": true,
+        "share": {
+          "id": "share",
+          "label": "留下航记",
+          "visual": {
+            "x": 91,
+            "y": 689,
+            "w": 92,
+            "h": 26
+          },
+          "eff": {
+            "x": 91,
+            "y": 680,
+            "w": 92,
+            "h": 44
+          },
+          "hitSource": "explicit"
+        },
+        "record": {
+          "id": "record",
+          "label": "录下这一潮",
+          "visual": {
+            "x": 207,
+            "y": 689,
+            "w": 92,
+            "h": 26
+          },
+          "eff": {
+            "x": 207,
+            "y": 680,
+            "w": 92,
+            "h": 44
+          },
+          "hitSource": "explicit"
+        },
+        "endgame": {
+          "id": "endgame",
+          "label": "深渊续行",
+          "visual": {
+            "x": 55,
+            "y": 732,
+            "w": 280,
+            "h": 30
+          },
+          "eff": {
+            "x": 55,
+            "y": 725,
+            "w": 280,
+            "h": 44
+          },
+          "hitSource": "explicit"
+        }
+      },
+      "codex_tab8": {
+        "tab": 8,
+        "rows": 23,
+        "pages": 5,
+        "prev": {
+          "w": 56,
+          "h": 44
+        },
+        "next": {
+          "w": 56,
+          "h": 44
+        }
+      },
+      "codex_tab9": {
+        "tab": 9,
+        "rows": 23
+      },
+      "yard": {
+        "panel": {
+          "x": 12,
+          "y": 12,
+          "w": 366,
+          "h": 820
+        },
+        "rows": [
+          {
+            "id": "hull",
+            "visual": {
+              "x": 32,
+              "y": 292,
+              "w": 326,
+              "h": 44
+            }
+          },
+          {
+            "id": "sail",
+            "visual": {
+              "x": 32,
+              "y": 338,
+              "w": 326,
+              "h": 44
+            }
+          },
+          {
+            "id": "lookout",
+            "visual": {
+              "x": 32,
+              "y": 384,
+              "w": 326,
+              "h": 44
+            }
+          },
+          {
+            "id": "powder",
+            "visual": {
+              "x": 32,
+              "y": 430,
+              "w": 326,
+              "h": 44
+            }
+          },
+          {
+            "id": "ballistaUnlock",
+            "visual": {
+              "x": 32,
+              "y": 476,
+              "w": 326,
+              "h": 44
+            }
+          },
+          {
+            "id": "lightningUnlock",
+            "visual": {
+              "x": 32,
+              "y": 522,
+              "w": 326,
+              "h": 44
+            }
+          },
+          {
+            "id": "dolphinUnlock",
+            "visual": {
+              "x": 32,
+              "y": 568,
+              "w": 326,
+              "h": 44
+            }
+          },
+          {
+            "id": "tentacleUnlock",
+            "visual": {
+              "x": 32,
+              "y": 614,
+              "w": 326,
+              "h": 44
+            }
+          },
+          {
+            "id": "frostUnlock",
+            "visual": {
+              "x": 32,
+              "y": 660,
+              "w": 326,
+              "h": 44
+            }
+          },
+          {
+            "id": "whirlpoolUnlock",
+            "visual": {
+              "x": 32,
+              "y": 706,
+              "w": 326,
+              "h": 44
+            }
+          },
+          {
+            "id": "paint",
+            "visual": {
+              "x": 32,
+              "y": 752,
+              "w": 326,
+              "h": 44
+            }
+          }
+        ],
+        "rowH": 44,
+        "rowGap": 92,
+        "cols": 1
+      },
+      "pauseDash": {
+        "rect": {
+          "x": 155,
+          "y": 782,
+          "w": 52,
+          "h": 24
+        },
+        "eff": {
+          "x": 155,
+          "y": 772,
+          "w": 52,
+          "h": 44
+        },
+        "dash": {
+          "kind": "dash",
+          "x": 238,
+          "y": 792,
+          "r": 24,
+          "hitR": 30
+        },
+        "overlap": false,
+        "pausedAfterTap": false
+      },
+      "overlap": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "elements": {
+          "damage_numbers": 5,
+          "health_bar": 1,
+          "boss_warning": 2,
+          "evac_countdown": 1,
+          "joystick": 2,
+          "boss_zone": 5
+        },
+        "damageNumbersDrawn": 5,
+        "damageNumbersActive": 13,
+        "overlapCount": 0,
+        "byPair": {},
+        "overlaps": []
+      },
+      "errors": []
+    }
+  }
+}

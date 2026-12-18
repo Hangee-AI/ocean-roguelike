@@ -1,0 +1,25 @@
+{
+  "version": "57476088a9e6a3a97fd50ac9813ec3e106ff8cab",
+  "packageVersion": "P20-13V2 rc2",
+  "builtFrom": "p20-rc2",
+  "htmlBytes": 6476495,
+  "htmlSha256": "41d92d28d0e788b1ea1785c57a112f2778892c1c985ca7af42beea7d5313adee",
+  "zip": {
+    "file": "/tmp/p20-13v2-build/ocean-playable-p20-13v2.zip",
+    "bytes": 3964259,
+    "sha256": "388d47a8c30a42cd16e7b574b7a9c94c5d170925ed5553b647213399198696e9"
+  },
+  "minigameZip": {
+    "file": "/tmp/p20-13v2-build/ocean-roguelike-p20-13v2-minigame.zip",
+    "bytes": 3303751,
+    "sha256": "8fbb2e3b4ea753af0df6d881e0e818021913c329a02dd09226a8947671b16621"
+  },
+  "files": [
+    "README.md",
+    "ocean-roguelike.html",
+    "start-linux.sh",
+    "start-macos.command",
+    "start-windows.bat",
+    "玩家可见更新.md"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "file": "deliver/P20-13V2/ocean-roguelike-p20-rc2.html",
+  "bytes": 6476502,
+  "sha256": "d2d201dd7dfea3f87a203b31445353bff7036e7a78af7d5e80fd934fb492d162",
+  "title": "怒潮孤帆 · P20-rc2 可玩 Demo",
+  "builtFrom": "p20-rc2",
+  "version": "57476088a9e6a3a97fd50ac9813ec3e106ff8cab",
+  "buildTool": "docs/handoff/P19-01/tools/build-playable.mjs",
+  "postProcess": "仅替换 <title> 为「怒潮孤帆 · P20-rc2 可玩 Demo」；预览页原无 #hud 调试 div；未改 js/**、assets/**",
+  "sourceHtmlBytesBeforeTitle": 6476495,
+  "sourceHtmlSha256BeforeTitle": "41d92d28d0e788b1ea1785c57a112f2778892c1c985ca7af42beea7d5313adee"
+}

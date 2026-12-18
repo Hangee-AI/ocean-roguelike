@@ -75,6 +75,10 @@
       },
       {
         "type": "folder",
+        "value": "deliver"
+      },
+      {
+        "type": "folder",
         "value": "_sim"
       },
       {

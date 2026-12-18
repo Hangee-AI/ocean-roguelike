@@ -1,0 +1,283 @@
+{
+  "html": "/workspace/ocean-roguelike/deliver/P20-13V2/ocean-roguelike-p20-rc2.html",
+  "htmlBytes": 6476502,
+  "runs": [
+    {
+      "run": 1,
+      "wallMenuMs": 1546.4,
+      "perfMenuMs": 1558.8,
+      "clickToPlayableMs": 327.1,
+      "menu": {
+        "scene": "menu",
+        "title": "怒潮孤帆 · P20-rc2 可玩 Demo",
+        "buttons": [
+          "start",
+          "world",
+          "lobby",
+          "codex",
+          "shipyard",
+          "daily",
+          "today",
+          "help",
+          "settings"
+        ],
+        "startBtn": {
+          "x": 216,
+          "y": 432.81600000000003,
+          "w": 364.48,
+          "h": 72
+        },
+        "canvas": [
+          1080,
+          1920
+        ],
+        "nonEmpty": true
+      },
+      "game": {
+        "scene": "game",
+        "running": true,
+        "t": 0.38,
+        "ship": {
+          "x": 2446.4,
+          "y": 892.8,
+          "hp": 116,
+          "maxHp": 116
+        },
+        "level": 1
+      },
+      "timeAdvance": 0.2,
+      "requests": [
+        "file:///workspace/ocean-roguelike/deliver/P20-13V2/ocean-roguelike-p20-rc2.html"
+      ],
+      "offlineNoNetwork": true,
+      "errors": []
+    },
+    {
+      "run": 2,
+      "wallMenuMs": 1419.3,
+      "perfMenuMs": 1455.5,
+      "clickToPlayableMs": 331.7,
+      "menu": {
+        "scene": "menu",
+        "title": "怒潮孤帆 · P20-rc2 可玩 Demo",
+        "buttons": [
+          "start",
+          "world",
+          "lobby",
+          "codex",
+          "shipyard",
+          "daily",
+          "today",
+          "help",
+          "settings"
+        ],
+        "startBtn": {
+          "x": 216,
+          "y": 432.81600000000003,
+          "w": 364.48,
+          "h": 72
+        },
+        "canvas": [
+          1080,
+          1920
+        ],
+        "nonEmpty": true
+      },
+      "game": {
+        "scene": "game",
+        "running": true,
+        "t": 0.38,
+        "ship": {
+          "x": 2446.4,
+          "y": 892.8,
+          "hp": 116,
+          "maxHp": 116
+        },
+        "level": 1
+      },
+      "timeAdvance": 0.2,
+      "requests": [
+        "file:///workspace/ocean-roguelike/deliver/P20-13V2/ocean-roguelike-p20-rc2.html"
+      ],
+      "offlineNoNetwork": true,
+      "errors": []
+    },
+    {
+      "run": 3,
+      "wallMenuMs": 1338.5,
+      "perfMenuMs": 1375.1,
+      "clickToPlayableMs": 326.7,
+      "menu": {
+        "scene": "menu",
+        "title": "怒潮孤帆 · P20-rc2 可玩 Demo",
+        "buttons": [
+          "start",
+          "world",
+          "lobby",
+          "codex",
+          "shipyard",
+          "daily",
+          "today",
+          "help",
+          "settings"
+        ],
+        "startBtn": {
+          "x": 216,
+          "y": 432.81600000000003,
+          "w": 364.48,
+          "h": 72
+        },
+        "canvas": [
+          1080,
+          1920
+        ],
+        "nonEmpty": true
+      },
+      "game": {
+        "scene": "game",
+        "running": true,
+        "t": 0.38,
+        "ship": {
+          "x": 2446.4,
+          "y": 892.8,
+          "hp": 116,
+          "maxHp": 116
+        },
+        "level": 1
+      },
+      "timeAdvance": 0.2,
+      "requests": [
+        "file:///workspace/ocean-roguelike/deliver/P20-13V2/ocean-roguelike-p20-rc2.html"
+      ],
+      "offlineNoNetwork": true,
+      "errors": []
+    },
+    {
+      "run": 4,
+      "wallMenuMs": 1346.9,
+      "perfMenuMs": 1382.4,
+      "clickToPlayableMs": 334.3,
+      "menu": {
+        "scene": "menu",
+        "title": "怒潮孤帆 · P20-rc2 可玩 Demo",
+        "buttons": [
+          "start",
+          "world",
+          "lobby",
+          "codex",
+          "shipyard",
+          "daily",
+          "today",
+          "help",
+          "settings"
+        ],
+        "startBtn": {
+          "x": 216,
+          "y": 432.81600000000003,
+          "w": 364.48,
+          "h": 72
+        },
+        "canvas": [
+          1080,
+          1920
+        ],
+        "nonEmpty": true
+      },
+      "game": {
+        "scene": "game",
+        "running": true,
+        "t": 0.4,
+        "ship": {
+          "x": 2446.5,
+          "y": 892.8,
+          "hp": 116,
+          "maxHp": 116
+        },
+        "level": 1
+      },
+      "timeAdvance": 0.2,
+      "requests": [
+        "file:///workspace/ocean-roguelike/deliver/P20-13V2/ocean-roguelike-p20-rc2.html"
+      ],
+      "offlineNoNetwork": true,
+      "errors": []
+    },
+    {
+      "run": 5,
+      "wallMenuMs": 1415.4,
+      "perfMenuMs": 1455.2,
+      "clickToPlayableMs": 334.6,
+      "menu": {
+        "scene": "menu",
+        "title": "怒潮孤帆 · P20-rc2 可玩 Demo",
+        "buttons": [
+          "start",
+          "world",
+          "lobby",
+          "codex",
+          "shipyard",
+          "daily",
+          "today",
+          "help",
+          "settings"
+        ],
+        "startBtn": {
+          "x": 216,
+          "y": 432.81600000000003,
+          "w": 364.48,
+          "h": 72
+        },
+        "canvas": [
+          1080,
+          1920
+        ],
+        "nonEmpty": true
+      },
+      "game": {
+        "scene": "game",
+        "running": true,
+        "t": 0.4,
+        "ship": {
+          "x": 2446.5,
+          "y": 892.8,
+          "hp": 116,
+          "maxHp": 116
+        },
+        "level": 1
+      },
+      "timeAdvance": 0.2,
+      "requests": [
+        "file:///workspace/ocean-roguelike/deliver/P20-13V2/ocean-roguelike-p20-rc2.html"
+      ],
+      "offlineNoNetwork": true,
+      "errors": []
+    }
+  ],
+  "summary": {
+    "menuWallMsMedian": 1415.4,
+    "menuWallMsMin": 1338.5,
+    "menuWallMsMax": 1546.4,
+    "menuPerfMsMedian": 1455.2,
+    "clickToPlayableMsMedian": 331.7,
+    "clickToPlayableMsMin": 326.7,
+    "clickToPlayableMsMax": 334.6,
+    "offlineOkAll": true,
+    "errorsAll": [],
+    "menuTitle": "怒潮孤帆 · P20-rc2 可玩 Demo",
+    "menuButtons": [
+      "start",
+      "world",
+      "lobby",
+      "codex",
+      "shipyard",
+      "daily",
+      "today",
+      "help",
+      "settings"
+    ],
+    "canvas": [
+      1080,
+      1920
+    ]
+  }
+}
