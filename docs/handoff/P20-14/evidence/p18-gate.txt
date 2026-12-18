@@ -1,0 +1,43 @@
+P18 门禁 · 服务 http://127.0.0.1:32939
+
+[1] 升级：单次升级单面板 / 两次选择 / 旧 bug 回归
+  PASS    升级.单次升级单面板 + 两次选择  panels=1 picks=2 choices=[3]
+  PASS    回归.面板中结束本局不叠面板  正常路径通过
+  PASS    回归.旧 bug 变异可被用例捕获  变异（levelup.close 置空）后断言结果=FAIL，证明重新引入旧 bug 测试会失败
+
+[2] 武器 / 进化矩阵 / 分支进化 / 船型
+  PASS    内容.武器/进化矩阵  13/13 当前武器均可生成进化卡并生效（15 武器 / 13 进化）
+  PASS    内容.15 武器 / 18 进化  15 武器 / 22 进化去向（在用 13 + 退役档案 9）
+  PASS    内容.分支进化  检测到 1 把武器分支定义且通过结构校验
+  PASS    内容.船型开局套件  5 艘船均可开局且套件生效: ['sail', 'ram', 'lantern', 'ship_icebreaker', 'ship_fisher']
+  PASS    内容.5 船  5 艘
+
+[3] 蓝图船效果 / 终局（五海域 BOSS + 大世界收束）/ 契约
+  PASS    世界.蓝图船/武器/遗物效果  6/6 项通过（含破冰号/渔火号船型效果）
+  PASS    终局.大世界结局收束  ending=True unlocked=ship_fisher step=下一步 · 航线收束，自由探索
+  PASS    终局.五海域专属 BOSS 上涌  五图 BOSS 类型/上涌/数值均正常
+  PASS    内容.契约入口探测  已发现契约实现: {'found': ['/js/contracts.js'], 'hasConfig': False, 'hasGame': True, 'contractMode': [], 'modes': ['solo', 'coop', 'boss_rush', 'daily_tide', 'endless', 'challenge:no_supply', 'challenge:bare_hull']}
+
+[4] 新模式 / 同屏双人关键流程
+  PASS    模式.无尽/断粮/残躯入口与规则  modes=['solo', 'coop', 'boss_rush', 'daily_tide', 'endless', 'challenge:no_supply', 'challenge:bare_hull']
+  PASS    双人.同屏双人关键流程  双生/缆绳/沉船救援/双沉结算均通过
+
+[5] 存档迁移
+  PASS    存档.旧 ocean_* 键迁移  relics=42 runs=6
+  PASS    存档.archive/career 合并迁移且重载不重复  merged=True reload=True
+  PASS    存档.世界档 v1→v2 迁移  isles=unknown blueprints=['weapon_reefspike']
+  PASS    存档.损坏/未来版本回落默认  {'runs': 0, 'metaRelics': 0, 'worldV': 2, 'worldIsles': 'unknown'}
+
+[6] 无 WebGL 降级
+  PASS    环境.无 WebGL 可完成一局  players=1 scene=game
+
+[7] 648 驱动可复跑 / 包体隔离
+  PASS    仿真.648 驱动可运行且同种子可复现  version=p18-d2-sim-1 win=True same=True missing=[]
+  PASS    包体.测试/仿真逻辑不进入游戏包  打包文件 310 个，测试泄漏 0；package-check: 发布包：218 文件 · 3.90 MB（主包，上限 4.00 MB）
+
+[8] B4 新内容：3 被动 / 4 道具 / 3 类新敌人
+  PASS    B4.新内容数据/机制/入口  被动 11 / 道具 15 / 敌人 12; 问题=[]
+
+========================================================================
+P18 门禁汇总：PASS 22 / FAIL 0 / BLOCKED 0
+========================================================================

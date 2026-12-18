@@ -175,8 +175,20 @@ export class Result {
     const rowW = btnW * 2 + gap;
     const bx0 = w / 2 - rowW / 2;
     this.buttons = [];
-    // 辅助行（终局下潜 / 广告 / 分享录屏）都排在主按钮之上，不与主/次按钮抢层级
-    let auxY = btnY - 8;
+    // 辅助行（终局下潜 / 广告 / 分享录屏）都排在主按钮之上，不与主/次按钮抢层级。
+    // 每行按 ≥44px 的有效热区独立占位（行间留 1px 分界），避免视觉矮按钮扩热区后互相抢点击。
+    const mainPad = Math.max(0, (44 - btnH) / 2);
+    let auxCursor = btnY - mainPad - 1;
+    let auxVisualTop = null;
+    const placeAuxRow = (h) => {
+      const hitH = Math.max(44, h);
+      const hitTop = auxCursor - hitH;
+      const vy = hitTop + (hitH - h) / 2;
+      auxCursor = hitTop - 1;
+      if (auxVisualTop == null || vy < auxVisualTop) auxVisualTop = vy;
+      return { hitTop, hitH, vy };
+    };
+    const auxHit = (x, w, row) => ({ x, y: row.hitTop, w, h: row.hitH });
     const online = !!(this.stats && this.stats.online);
     const canRematch = online && !!(this.stats && this.stats.canRematch);
     const egNext = !!(this.stats && this.stats.endgame && this.stats.endgame.next);
@@ -184,12 +196,12 @@ export class Result {
       const nl = this.stats.endgame.next;
       const ew = Math.min(portrait ? sw - pad * 2 : 260, 280);
       const eh = compact ? 26 : 30;
-      auxY -= eh;
+      const row = placeAuxRow(eh);
+      const ex = w / 2 - ew / 2;
       this.buttons.push({
         id: 'endgame', label: nl.btnLabel || '继续下潜',
-        x: w / 2 - ew / 2, y: auxY, w: ew, h: eh, aux: true,
+        x: ex, y: row.vy, w: ew, h: eh, aux: true, hit: auxHit(ex, ew, row),
       });
-      auxY -= 6;
     }
     const adsOk = !!(this.stats && this.stats.adAvailable);
     const doubled = !!(this.stats && this.stats.doubled);
@@ -199,15 +211,14 @@ export class Result {
     const adGap = 10;
     if (adsVisible) {
       const canRevive = !!(this.stats && this.stats.canRevive);
-      auxY -= adH;
+      const row = placeAuxRow(adH);
       if (canRevive) {
         const rx = w / 2 - adW - adGap / 2;
-        this.buttons.push({ id: 'revive', label: '借风复活', x: rx, y: auxY, w: adW, h: adH, ad: true, aux: true });
-        this.buttons.push({ id: 'double', label: '遗物翻倍', x: rx + adW + adGap, y: auxY, w: adW, h: adH, ad: true, aux: true });
+        this.buttons.push({ id: 'revive', label: '借风复活', x: rx, y: row.vy, w: adW, h: adH, ad: true, aux: true, hit: auxHit(rx, adW, row) });
+        this.buttons.push({ id: 'double', label: '遗物翻倍', x: rx + adW + adGap, y: row.vy, w: adW, h: adH, ad: true, aux: true, hit: auxHit(rx + adW + adGap, adW, row) });
       } else {
-        this.buttons.push({ id: 'double', label: '借风 · 遗物翻倍', x: w / 2 - 110, y: auxY, w: 220, h: adH, ad: true, aux: true });
+        this.buttons.push({ id: 'double', label: '借风 · 遗物翻倍', x: w / 2 - 110, y: row.vy, w: 220, h: adH, ad: true, aux: true, hit: auxHit(w / 2 - 110, 220, row) });
       }
-      auxY -= 6;
     }
     const shareable = !online && !(this.stats && this.stats.players);
     if (shareable) {
@@ -217,23 +228,31 @@ export class Result {
       if (extras.length) {
         const ew = compact ? 84 : 92, eg = compact ? 18 : 24, eh = compact ? 22 : 26;
         const total = extras.length * ew + Math.max(0, extras.length - 1) * eg;
-        auxY -= eh;
+        const row = placeAuxRow(eh);
         const ex = (w - total) / 2;
-        extras.forEach((b, i) => this.buttons.push({
-          id: b.id, label: b.label, x: ex + i * (ew + eg), y: auxY, w: ew, h: eh, mini: true, text: true, aux: true,
-        }));
+        extras.forEach((b, i) => {
+          const bx = ex + i * (ew + eg);
+          this.buttons.push({
+            id: b.id, label: b.label, x: bx, y: row.vy, w: ew, h: eh, mini: true, text: true, aux: true,
+            hit: auxHit(bx, ew, row),
+          });
+        });
       }
     }
-    this._auxTop = auxY;
+    this._auxTop = auxVisualTop != null ? auxVisualTop : (btnY - 8);
     // 唯一主/次按钮：再来一局（主）+ 回船坞（次）
+    const mainHitH = Math.max(44, btnH);
+    const mainHitY = btnY - (mainHitH - btnH) / 2;
     this.buttons.push({
       id: 'again',
       label: online ? (canRematch ? '同房重开' : '等待房主重开') : '再来一局',
       x: bx0, y: btnY, w: btnW, h: btnH,
       primary: true, disabled: online && !canRematch,
+      hit: { x: bx0, y: mainHitY, w: btnW, h: mainHitH },
     });
     this.buttons.push({
       id: 'menu', label: '回船坞', x: bx0 + btnW + gap, y: btnY, w: btnW, h: btnH, secondary: true,
+      hit: { x: bx0 + btnW + gap, y: mainHitY, w: btnW, h: mainHitH },
     });
     // 与基线按钮枚举顺序保持一致（广告→终局→再来→回船坞→分享/录屏），减少回归 Monkey 目标索引漂移
     const order = { revive: 0, double: 0, endgame: 1, again: 2, menu: 3, share: 4, record: 4 };
@@ -411,16 +430,8 @@ export class Result {
     const dh = this._dailyHit;
     if (dh && x >= dh.x && x <= dh.x + dh.w && y >= dh.y && y <= dh.y + dh.h) return 'daily-claim';
     for (const b of this.buttons) {
-      // 手机热区补足到 44：广告行向上扩、分享行向下扩、主按钮上下各补 2px，
-      // 三排之间仍保留 2~6px 间隔，不会互相抢点击。
-      let t = b.y, bb = b.y + b.h;
-      if (b.ad) t -= Math.max(0, (44 - b.h) / 2);
-      else if (b.mini) bb += Math.max(0, (44 - b.h) / 2);
-      else {
-        const p = Math.max(0, (44 - b.h) / 2);
-        t -= p; bb += p;
-      }
-      if (x >= b.x && x <= b.x + b.w && y >= t && y <= bb) {
+      const h = b.hit || { x: b.x, y: b.y, w: b.w, h: b.h };
+      if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) {
         // 禁用按钮也要给出可区分的返回值：交给 game 提示原因，避免“点了没反应”
         if (b.disabled) {
           if (b.ad) return 'disabled-ad';

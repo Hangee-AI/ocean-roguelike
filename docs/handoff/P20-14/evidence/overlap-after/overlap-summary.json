@@ -1,0 +1,71 @@
+{
+  "script": "tools/p19_08_overlap.py",
+  "time": "2026-12-18 16:53:35",
+  "target_overlap": 0,
+  "viewports": {
+    "390x844": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "elements": {
+        "damage_numbers": 5,
+        "health_bar": 1,
+        "boss_warning": 2,
+        "evac_countdown": 1,
+        "joystick": 2,
+        "boss_zone": 5
+      },
+      "damageNumbersDrawn": 5,
+      "damageNumbersActive": 13,
+      "overlapCount": 0,
+      "byPair": {},
+      "overlaps": [],
+      "errors": [],
+      "pass": true
+    },
+    "960x540": {
+      "viewport": {
+        "w": 960,
+        "h": 540
+      },
+      "elements": {
+        "damage_numbers": 5,
+        "health_bar": 1,
+        "boss_warning": 2,
+        "evac_countdown": 1,
+        "joystick": 2,
+        "boss_zone": 5
+      },
+      "damageNumbersDrawn": 5,
+      "damageNumbersActive": 13,
+      "overlapCount": 0,
+      "byPair": {},
+      "overlaps": [],
+      "errors": [],
+      "pass": true
+    },
+    "1280x720": {
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "elements": {
+        "damage_numbers": 9,
+        "health_bar": 1,
+        "boss_warning": 2,
+        "evac_countdown": 1,
+        "joystick": 2,
+        "boss_zone": 5
+      },
+      "damageNumbersDrawn": 9,
+      "damageNumbersActive": 13,
+      "overlapCount": 0,
+      "byPair": {},
+      "overlaps": [],
+      "errors": [],
+      "pass": true
+    }
+  },
+  "pass": true
+}

@@ -533,7 +533,7 @@ export class Menu {
     this._yardCols = 2;
     const compact = h < 560;
     const pw = Math.min(compact ? 760 : 1000, w - 64);
-    const phh = Math.min(compact ? 330 : 620, h - 56);
+    const phh = Math.min(compact ? 440 : 620, h - 56);
     const p = { x: (w - pw) / 2, y: (h - phh) / 2, w: pw, h: phh };
     const rail = compact ? 214 : 300;
     const pad = compact ? 18 : 30;
@@ -5050,8 +5050,7 @@ export class Menu {
       this._markTutorialSeen();
       return null;
     }
-    if (hit(r.action)) {
-      if (this.codexTab >= 6) return null;
+    if (this.codexTab < 6 && hit(r.action)) {
       const firstVoyage = this.codexTab === 4 && !this.tutorialSeen;
       this.showCodex = false;
       this._markTutorialSeen();
@@ -5070,8 +5069,8 @@ export class Menu {
     }
     if (this.codexTab === 8 && this._achNavRects) {
       const n = this._achNavRects;
-      if (hitBox(n.prev, x, y, 4, 36) && n.page > 0) { this._achPage = n.page - 1; return null; }
-      if (hitBox(n.next, x, y, 4, 36) && n.page < n.pages - 1) { this._achPage = n.page + 1; return null; }
+      if (hitBox(n.prev, x, y, 0, 44) && n.page > 0) { this._achPage = n.page - 1; return null; }
+      if (hitBox(n.next, x, y, 0, 44) && n.page < n.pages - 1) { this._achPage = n.page + 1; return null; }
     }
     return null;
   }
@@ -5966,7 +5965,7 @@ export class Menu {
     const cols = 2;
     const colGap = 10, rowGap = 6;
     const headerH = 18;
-    const footerH = 24;
+    const footerH = 48;
     const bodyH = content.h - headerH - footerH;
     const rowCap = content.h >= 430 ? 62 : 44;
     const rowH = Math.max(34, Math.min(rowCap,
@@ -5984,10 +5983,11 @@ export class Menu {
       forceFull: true,
       imgCap: rowH >= 54 ? 46 : 36,
     });
-    // 翻页条
-    const navY = content.y + content.h - 18;
-    const prev = { x: content.x, y: navY - 8, w: 56, h: 20 };
-    const next = { x: content.x + content.w - 56, y: navY - 8, w: 56, h: 20 };
+    // 翻页条（P20-14：按钮视觉/命中高度 ≥44，且与内容区留出间距）
+    const navH = 44;
+    const navY = content.y + content.h - navH;
+    const prev = { x: content.x, y: navY, w: 56, h: navH };
+    const next = { x: content.x + content.w - 56, y: navY, w: 56, h: navH };
     this._achNavRects = { prev, next, page, pages };
     const drawNav = (r, label, enabled) => {
       this._rrect(ctx, r.x, r.y, r.w, r.h, 4);
@@ -6009,7 +6009,7 @@ export class Menu {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = T.dim;
     ctx.font = `10px ${T.font}`;
-    _snapText(ctx, `第 ${page + 1}/${pages} 页 · 共 ${rows.length} 条`, content.x + content.w / 2, navY + 2);
+    _snapText(ctx, `第 ${page + 1}/${pages} 页 · 共 ${rows.length} 条`, content.x + content.w / 2, navY + navH / 2 + 1);
   }
 
   _renderAchievementsCompact(ctx, content, rows, header) {

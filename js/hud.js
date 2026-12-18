@@ -681,14 +681,20 @@ export class Hud {
   // 把顶部留给海图警告/索敌/事件横幅，避免 Boss 条遮住 Boss 预警或 P19 演出。
   _bossBarRect(w, h) {
     const portrait = w < 520;
-    if (portrait) return { x: 12, y: Math.max(120, h - 162), w: Math.max(160, w - 24), h: 46, portrait: true };
+    // 竖屏底栏左侧是激活摇杆（典型原点 h-158、半径 68），Boss 条上移到摇杆包络之上；
+    // 底部键位区仍由右侧动作键/暂停纸签占用，互不相交。
+    if (portrait) return { x: 12, y: Math.max(340, h - 286), w: Math.max(160, w - 24), h: 46, portrait: true };
     const bw = Math.max(180, Math.min(300, w - 470));
     return { x: (w - bw) / 2, y: h - 72, w: bw, h: 48, portrait: false };
   }
 
-  // 顶部事件横幅安全位：横屏贴顶，竖屏让到左侧构筑/道具之下（Boss 条在底部，不抢顶部）。
-  _topBannerY(w) {
-    if (w < 520) return 282;
+  // 顶部事件横幅安全位：横屏贴顶，竖屏默认在左侧构筑/道具之下；
+  // 撤离倒计时出现时再让到倒计时牌下方，避免横幅压住主数值。
+  _topBannerY(w, L = null) {
+    if (w < 520) {
+      if (L && L.evacuating) return L.evacEy + 60;
+      return 282;
+    }
     return 12;
   }
 
@@ -849,7 +855,7 @@ export class Hud {
       const lines = Math.max(1, Math.min(maxLines, Math.ceil(tw / maxTextW)));
       const bw = Math.min(w - 32, Math.min(tw, maxTextW) + 32);
       const bh = lines * (bfs + 4) + 8;
-      const by = this._topBannerY(w);
+      const by = this._topBannerY(w, L);
       obs.push({ type: 'rect', x: w / 2 - bw / 2, y: by, w: bw, h: bh, tag: bossRelated ? 'boss_warning' : 'other' });
       if (this.bossIntro) {
         // 登场演出只占中心标题区，不把整屏算成 HUD 障碍
@@ -3020,16 +3026,16 @@ export class Hud {
     let maxTextW = Math.max(120, w - 32);
     let maxBoxW = w - 32;
     let cx = w / 2;
-    let by = this.modalCompact ? (w < 520 ? 58 : 40) : this._topBannerY(w);
+    const L = this._lastLayout && this._lastLayout.L;
+    let by = this.modalCompact ? (w < 520 ? 58 : 40) : this._topBannerY(w, L);
     // P20-09 新手引导纸签：竖屏放到左侧构筑/道具之下；横屏只占左右 HUD 之间的中缝，不遮血条/摇杆/动作键。
     if (isTip && !this.modalCompact) {
-      const L = this._lastLayout && this._lastLayout.L;
       maxLines = 2;
       if (portrait) {
         maxBoxW = Math.max(160, w - 32);
         maxTextW = Math.max(120, maxBoxW - 32);
         cx = w / 2;
-        by = Math.max(this._topBannerY(w), (L ? L.leftBottom + 12 : 0));
+        by = Math.max(this._topBannerY(w, L), (L ? L.leftBottom + 12 : 0));
       } else {
         const leftEdge = L ? L.bx + L.leftW + 10 : 16;
         const rightEdge = L ? L.rc.panelX - 10 : w - 16;

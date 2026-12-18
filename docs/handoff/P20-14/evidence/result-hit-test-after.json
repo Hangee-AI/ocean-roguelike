@@ -1,0 +1,365 @@
+{
+  "1280x720": {
+    "buttons": [
+      {
+        "id": "endgame",
+        "label": "深渊续行",
+        "visual": {
+          "x": 510,
+          "y": 564,
+          "w": 260,
+          "h": 30
+        },
+        "eff": {
+          "x": 510,
+          "y": 557,
+          "w": 260,
+          "h": 44
+        },
+        "hitSource": "explicit"
+      },
+      {
+        "id": "again",
+        "label": "再来一局",
+        "visual": {
+          "x": 464,
+          "y": 602,
+          "w": 170,
+          "h": 46
+        },
+        "eff": {
+          "x": 464,
+          "y": 602,
+          "w": 170,
+          "h": 46
+        },
+        "hitSource": "explicit"
+      },
+      {
+        "id": "menu",
+        "label": "回船坞",
+        "visual": {
+          "x": 646,
+          "y": 602,
+          "w": 170,
+          "h": 46
+        },
+        "eff": {
+          "x": 646,
+          "y": 602,
+          "w": 170,
+          "h": 46
+        },
+        "hitSource": "explicit"
+      },
+      {
+        "id": "share",
+        "label": "留下航记",
+        "visual": {
+          "x": 536,
+          "y": 521,
+          "w": 92,
+          "h": 26
+        },
+        "eff": {
+          "x": 536,
+          "y": 512,
+          "w": 92,
+          "h": 44
+        },
+        "hitSource": "explicit"
+      },
+      {
+        "id": "record",
+        "label": "录下这一潮",
+        "visual": {
+          "x": 652,
+          "y": 521,
+          "w": 92,
+          "h": 26
+        },
+        "eff": {
+          "x": 652,
+          "y": 512,
+          "w": 92,
+          "h": 44
+        },
+        "hitSource": "explicit"
+      }
+    ],
+    "overlaps": [],
+    "taps": {
+      "endgameCenter": "endgame",
+      "endgameTopMinus2": "endgame",
+      "endgameBottomMinus2": "endgame",
+      "endgameBottomPlus5": "endgame",
+      "endgameBottomPlus8": null,
+      "againCenter": "again",
+      "againTopMinus2": "endgame",
+      "againBottomMinus2": "again",
+      "againBottomPlus5": null,
+      "againBottomPlus8": null,
+      "menuCenter": "menu",
+      "menuTopMinus2": "endgame",
+      "menuBottomMinus2": "menu",
+      "menuBottomPlus5": null,
+      "menuBottomPlus8": null,
+      "shareCenter": "share",
+      "shareTopMinus2": "share",
+      "shareBottomMinus2": "share",
+      "shareBottomPlus5": "share",
+      "shareBottomPlus8": "share",
+      "recordCenter": "record",
+      "recordTopMinus2": "record",
+      "recordBottomMinus2": "record",
+      "recordBottomPlus5": "record",
+      "recordBottomPlus8": "record"
+    },
+    "shareBottomPlus5": "share",
+    "recordBottomPlus5": "record",
+    "allEffMin44": true,
+    "overlapCount": 0
+  },
+  "960x540": {
+    "buttons": [
+      {
+        "id": "endgame",
+        "label": "深渊续行",
+        "visual": {
+          "x": 350,
+          "y": 422,
+          "w": 260,
+          "h": 30
+        },
+        "eff": {
+          "x": 350,
+          "y": 415,
+          "w": 260,
+          "h": 44
+        },
+        "hitSource": "explicit"
+      },
+      {
+        "id": "again",
+        "label": "再来一局",
+        "visual": {
+          "x": 304,
+          "y": 460,
+          "w": 170,
+          "h": 46
+        },
+        "eff": {
+          "x": 304,
+          "y": 460,
+          "w": 170,
+          "h": 46
+        },
+        "hitSource": "explicit"
+      },
+      {
+        "id": "menu",
+        "label": "回船坞",
+        "visual": {
+          "x": 486,
+          "y": 460,
+          "w": 170,
+          "h": 46
+        },
+        "eff": {
+          "x": 486,
+          "y": 460,
+          "w": 170,
+          "h": 46
+        },
+        "hitSource": "explicit"
+      },
+      {
+        "id": "share",
+        "label": "留下航记",
+        "visual": {
+          "x": 376,
+          "y": 379,
+          "w": 92,
+          "h": 26
+        },
+        "eff": {
+          "x": 376,
+          "y": 370,
+          "w": 92,
+          "h": 44
+        },
+        "hitSource": "explicit"
+      },
+      {
+        "id": "record",
+        "label": "录下这一潮",
+        "visual": {
+          "x": 492,
+          "y": 379,
+          "w": 92,
+          "h": 26
+        },
+        "eff": {
+          "x": 492,
+          "y": 370,
+          "w": 92,
+          "h": 44
+        },
+        "hitSource": "explicit"
+      }
+    ],
+    "overlaps": [],
+    "taps": {
+      "endgameCenter": "endgame",
+      "endgameTopMinus2": "endgame",
+      "endgameBottomMinus2": "endgame",
+      "endgameBottomPlus5": "endgame",
+      "endgameBottomPlus8": null,
+      "againCenter": "again",
+      "againTopMinus2": "endgame",
+      "againBottomMinus2": "again",
+      "againBottomPlus5": null,
+      "againBottomPlus8": null,
+      "menuCenter": "menu",
+      "menuTopMinus2": "endgame",
+      "menuBottomMinus2": "menu",
+      "menuBottomPlus5": null,
+      "menuBottomPlus8": null,
+      "shareCenter": "share",
+      "shareTopMinus2": "share",
+      "shareBottomMinus2": "share",
+      "shareBottomPlus5": "share",
+      "shareBottomPlus8": "share",
+      "recordCenter": "record",
+      "recordTopMinus2": "record",
+      "recordBottomMinus2": "record",
+      "recordBottomPlus5": "record",
+      "recordBottomPlus8": "record"
+    },
+    "shareBottomPlus5": "share",
+    "recordBottomPlus5": "record",
+    "allEffMin44": true,
+    "overlapCount": 0
+  },
+  "390x844": {
+    "buttons": [
+      {
+        "id": "endgame",
+        "label": "深渊续行",
+        "visual": {
+          "x": 55,
+          "y": 732,
+          "w": 280,
+          "h": 30
+        },
+        "eff": {
+          "x": 55,
+          "y": 725,
+          "w": 280,
+          "h": 44
+        },
+        "hitSource": "explicit"
+      },
+      {
+        "id": "again",
+        "label": "再来一局",
+        "visual": {
+          "x": 39,
+          "y": 770,
+          "w": 150,
+          "h": 48
+        },
+        "eff": {
+          "x": 39,
+          "y": 770,
+          "w": 150,
+          "h": 48
+        },
+        "hitSource": "explicit"
+      },
+      {
+        "id": "menu",
+        "label": "回船坞",
+        "visual": {
+          "x": 201,
+          "y": 770,
+          "w": 150,
+          "h": 48
+        },
+        "eff": {
+          "x": 201,
+          "y": 770,
+          "w": 150,
+          "h": 48
+        },
+        "hitSource": "explicit"
+      },
+      {
+        "id": "share",
+        "label": "留下航记",
+        "visual": {
+          "x": 91,
+          "y": 689,
+          "w": 92,
+          "h": 26
+        },
+        "eff": {
+          "x": 91,
+          "y": 680,
+          "w": 92,
+          "h": 44
+        },
+        "hitSource": "explicit"
+      },
+      {
+        "id": "record",
+        "label": "录下这一潮",
+        "visual": {
+          "x": 207,
+          "y": 689,
+          "w": 92,
+          "h": 26
+        },
+        "eff": {
+          "x": 207,
+          "y": 680,
+          "w": 92,
+          "h": 44
+        },
+        "hitSource": "explicit"
+      }
+    ],
+    "overlaps": [],
+    "taps": {
+      "endgameCenter": "endgame",
+      "endgameTopMinus2": "endgame",
+      "endgameBottomMinus2": "endgame",
+      "endgameBottomPlus5": "endgame",
+      "endgameBottomPlus8": null,
+      "againCenter": "again",
+      "againTopMinus2": "endgame",
+      "againBottomMinus2": "again",
+      "againBottomPlus5": null,
+      "againBottomPlus8": null,
+      "menuCenter": "menu",
+      "menuTopMinus2": "endgame",
+      "menuBottomMinus2": "menu",
+      "menuBottomPlus5": null,
+      "menuBottomPlus8": null,
+      "shareCenter": "share",
+      "shareTopMinus2": "share",
+      "shareBottomMinus2": "share",
+      "shareBottomPlus5": "share",
+      "shareBottomPlus8": "share",
+      "recordCenter": "record",
+      "recordTopMinus2": "record",
+      "recordBottomMinus2": "record",
+      "recordBottomPlus5": "record",
+      "recordBottomPlus8": "record"
+    },
+    "shareBottomPlus5": "share",
+    "recordBottomPlus5": "record",
+    "allEffMin44": true,
+    "overlapCount": 0
+  }
+}
