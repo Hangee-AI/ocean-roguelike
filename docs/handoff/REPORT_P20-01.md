@@ -4,6 +4,7 @@
 - 基线：tag `p19-rc1`（`09c3b8a`）
 - 分支：`deliver/P20-01`（P20-01 + P20-02 同分支）
 - 代码提交：`117f1f09be1f1a7a8e865662c43d5c8633497456`（本报告与证据/截图/视频为后续 docs 提交；`screenshots/SHA.txt` 记录代码 SHA）
+- 推送状态：已推送 `deliver/P20-01` 到 origin（非 force，远端 SHA 见 §6）
 - PAT 仅通过临时 `GIT_ASKPASS` 注入，未落盘、未进 remote URL、未写入日志/报告
 - 证据目录：`docs/handoff/P20-01/evidence/`
 - 截图：`docs/handoff/P20-01/screenshots/new/`（三视口：1280×720 / 960×540 / 390×844；旧版对照在 `screenshots/old/`）
@@ -102,12 +103,19 @@
 
 ## 6. 分支与远端证明
 
-- 本地分支：`deliver/P20-01`，HEAD = `7b06707`（代码 `117f1f0` + 文档/媒体 `7b06707`）
-- **推送阻塞（按 403 同类处理停手走 bundle）**：`git push -u origin deliver/P20-01` 经临时 `GIT_ASKPASS`（Python `memfd_create`，未落盘）返回 `RC 128 / remote: Invalid username or token`；GitHub API `GET /user` 同样 `401 Unauthorized`。未出现 403 权限拒绝，而是所给 PAT 本身鉴权失败（401），按任务书“403 立即停手走 bundle”的同级阻断处理：停止远端写入，不 force、不改 main。
-- 远端只读复核（`git ls-remote https://github.com/Hangee-AI/ocean-roguelike.git refs/heads/deliver/P20-01`，未认证公开读取）：输出为空（分支尚未推上远端），见 `evidence/ls-remote.txt`。
-- 交付 bundle：`/trae/shared/agv2_f56419f4d5e04fe9a8bf23326d491ae3ca6fc92b/P20-01/p20-01-deliver.bundle`（含 `p19-rc1..deliver/P20-01` 全量提交：代码 `117f1f0` + 报告/截图/视频/证据 `7b06707` 及本行所在 docs 提交）
-- 应用方式（有权限者）：`git fetch <bundle> deliver/P20-01:deliver/P20-01 && git push origin deliver/P20-01`
-- 换用有效 PAT 后由本分支直接推送即可；无需改代码。
+- 本地分支：`deliver/P20-01`，HEAD = `43de775`（代码 `117f1f0` + 报告/截图/视频/证据 `7b06707` + 推送阻塞记录 `43de775`；其后另有 docs-only 远端证明提交）
+- 首次推送 401 根因（已排查并修复）：本地 `.git/config` 残留了克隆时写入的 `credential.helper`（`!f() { echo username=x-access-token; echo "password=$GHTOKEN"; }; f`），优先级高于 `GIT_ASKPASS` 且当时环境无 `GHTOKEN`，导致向 Git 返回空密码；PAT 本身有效（`curl -H "Authorization: Bearer $TOKEN" https://api.github.com/user` 返回 `200`，token 长度 93）。
+- 处理：仅移除本地 `.git/config` 的残留 `credential.helper`（不改代码、不重建分支、不改 remote URL）；按提示分别返回 `Username → x-access-token`、`Password → $GH_TOKEN` 的临时 `GIT_ASKPASS`（Python `memfd_create`，不落盘）配合 `GIT_TERMINAL_PROMPT=0` 非 force 推送成功。
+- 推送输出：`* [new branch] deliver/P20-01 -> deliver/P20-01`（RC 0）。
+- 推送后 `git ls-remote origin refs/heads/deliver/P20-01` 原始输出（见 `evidence/ls-remote.txt`）：
+
+```
+43de775a55a36d9f5109ce9e6debc5f3c40f1526	refs/heads/deliver/P20-01
+```
+
+- 本地 `git rev-parse HEAD`：`43de775a55a36d9f5109ce9e6debc5f3c40f1526`
+- `git remote -v`：`origin https://github.com/Hangee-AI/ocean-roguelike.git`（fetch/push 均不含 token）
+- 交付 bundle（保留备用）：`/trae/shared/agv2_f56419f4d5e04fe9a8bf23326d491ae3ca6fc92b/P20-01/p20-01-deliver.bundle`
 
 ## 7. 已知限制 / 未做
 
