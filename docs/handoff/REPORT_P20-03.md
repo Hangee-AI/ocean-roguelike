@@ -8,7 +8,7 @@
 - 标注稿：`docs/art/P20-03/mockups/`
 - 证据目录：`docs/handoff/P20-03/evidence/`
 - 复现工具：`docs/handoff/P20-03/tools/`
-- 推送状态：见 §8（PAT 仅通过临时 `GIT_ASKPASS` 注入，未落盘、未写入 remote URL、未写入日志/报告）
+- 推送状态：**未推送（401，已按规则停手交 bundle）**，见 §8（PAT 仅通过临时 `GIT_ASKPASS` 注入，未落盘、未写入 remote URL、未写入日志/报告）
 
 ## 0. 一句话结论
 
@@ -141,18 +141,28 @@
 | 打包裁剪 | `node server/package-check.mjs` | **PASS**（282 文件 / 3.92 MB ≤4.00 MB；.svg 0.06MB/8） | `evidence/pack-check.txt` |
 | 资产校验 | Python（PIL/re） | **PASS**（SVG viewBox；PNG 尺寸/四角 alpha=0；标注稿尺寸；触控热区 min side=48 ≥44；8px 栅格） | `evidence/asset-check.txt` |
 | 旧样式/文案门禁 | 未改 `js/**`，不适用 | 未重跑（无 js 变更） | — |
-| 远端证明 | `git ls-remote origin refs/heads/deliver/P20-03` | 见 §8 / `evidence/ls-remote.txt` | `evidence/ls-remote.txt` |
+| 推送结果 | `git push -u origin deliver/P20-03` | **失败（401）**：`Invalid username or token`；已停手交 bundle，未报假 push | `evidence/push-result.txt` |
+| 远端证明 | `git ls-remote origin refs/heads/deliver/P20-03` | 远端无此分支（输出为空）；基线 `deliver/P20-01` 仍在 `372a0e9` | `evidence/ls-remote.txt` |
 
 说明：`assets/ui/logo/` 仅增 2 个 SVG（29.3 + 27.1 KB），发布包从 3.86 MB 变为 3.92 MB，仍 PASS；高分辨率 PNG/标注稿/工具都在 `docs/`（打包已忽略）。
 
 ## 8. 分支与远端证明
 
 - 本地分支：`deliver/P20-03`（基线 `deliver/P20-01` @ `372a0e9`）
+- 本地提交：`47ad79cd84cbbf47e66db9fc5f07983ba7734ff6`（资产/规格/标注稿/报告）；本报告与 `evidence/` 的补录为后续 docs-only 提交
 - 远端 URL：`https://github.com/Hangee-AI/ocean-roguelike.git`（fetch/push 均不含 token）
 - `.git/config` 检查：无残留 `credential.helper`（`git config --local --list` 仅 core/remote/branch）
-- 推送方式：PAT 仅通过临时 `GIT_ASKPASS` 注入（Username → `x-access-token`，Password → token），`GIT_TERMINAL_PROMPT=0`，非 force；未落盘、未写入 remote URL、未写入日志/报告
-- 推送状态 / `git ls-remote` 原始输出：见 `docs/handoff/P20-03/evidence/ls-remote.txt`（推送成功后补录；若 401/403 会停手交 bundle，不报假 push）
-- 交付提交：`docs(P20-03): 标题 Logo 资产、主菜单版式规格、三视口标注稿与交付报告`（提交 SHA 与远端 SHA 见 `evidence/ls-remote.txt`）
+- 推送方式：PAT 仅通过临时 `GIT_ASKPASS`（Python `memfd_create`，Username → `x-access-token`，Password → token）注入，`GIT_TERMINAL_PROMPT=0`，非 force；未落盘、未写入 remote URL、未写入日志/报告
+- **推送结果（如实记录）**：
+  - `git push -u origin deliver/P20-03` 返回 `RC 128`：`remote: Invalid username or token. Password authentication is not supported for Git operations.`
+  - 用同一 PAT 调 `GET https://api.github.com/user` 返回 **HTTP 401 `Bad credentials`**，确认是 token 本身无效（非本地配置问题）。
+  - 按 P20-03 规则「401/403 立刻停手交 bundle，不报假 push」：已停止推送，未重试、未 force、未改写历史。
+  - `git ls-remote origin refs/heads/deliver/P20-03` 输出为空（远端无此分支）；`deliver/P20-01` 仍为 `372a0e95f17037bd2fb277ceecfb4155e84cb8ec`。原始输出见 `evidence/ls-remote.txt`；推送失败证据见 `evidence/push-result.txt`。
+- **交付 bundle（备用，已校验）**：
+  - 路径：`/trae/shared/agv2_61d84177bf03fe6348c895adf254f045a8a97687/P20-03/p20-03-deliver.bundle`
+  - 大小：7.7 MB（相对基线 `372a0e9` 的增量 bundle，含 `refs/heads/deliver/P20-03`）
+  - `git bundle verify`：可；需要基线 `372a0e95f17037bd2fb277ceecfb4155e84cb8ec`（`deliver/P20-01`）
+  - 应用方式：在基线 `deliver/P20-01` 仓库执行 `git fetch /path/to/p20-03-deliver.bundle deliver/P20-03:deliver/P20-03` 后 checkout 即可
 
 ## 9. 已知限制 / 未做
 
