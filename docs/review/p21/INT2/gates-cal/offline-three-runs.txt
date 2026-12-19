@@ -1,0 +1,107 @@
+[
+  {
+    "run": 1,
+    "seed": "scan0",
+    "viewport": "1280x720",
+    "menu": {
+      "scene": "menu",
+      "btns": [
+        "start",
+        "world",
+        "shipyard",
+        "more"
+      ]
+    },
+    "prep": {
+      "scene": "menu",
+      "showPrep": true,
+      "ships": 5
+    },
+    "selectedShip": "sail",
+    "game": {
+      "scene": "game",
+      "ship": "sail",
+      "t": 0.2
+    },
+    "paused": {
+      "paused": true,
+      "overlay": true
+    },
+    "result": {
+      "scene": "result",
+      "active": true
+    },
+    "errors": [],
+    "externalRequests": []
+  },
+  {
+    "run": 2,
+    "seed": "cal1",
+    "viewport": "1280x720",
+    "menu": {
+      "scene": "menu",
+      "btns": [
+        "start",
+        "world",
+        "shipyard",
+        "more"
+      ]
+    },
+    "prep": {
+      "scene": "menu",
+      "showPrep": true,
+      "ships": 5
+    },
+    "selectedShip": "ram",
+    "game": {
+      "scene": "game",
+      "ship": "ram",
+      "t": 0.2
+    },
+    "paused": {
+      "paused": true,
+      "overlay": true
+    },
+    "result": {
+      "scene": "result",
+      "active": true
+    },
+    "errors": [],
+    "externalRequests": []
+  },
+  {
+    "run": 3,
+    "seed": "cal2",
+    "viewport": "390x844",
+    "menu": {
+      "scene": "menu",
+      "btns": [
+        "start",
+        "world",
+        "shipyard",
+        "more"
+      ]
+    },
+    "prep": {
+      "scene": "menu",
+      "showPrep": true,
+      "ships": 5
+    },
+    "selectedShip": "sail",
+    "game": {
+      "scene": "game",
+      "ship": "sail",
+      "t": 0.4
+    },
+    "paused": {
+      "paused": true,
+      "overlay": true
+    },
+    "result": {
+      "scene": "result",
+      "active": true
+    },
+    "errors": [],
+    "externalRequests": []
+  }
+]

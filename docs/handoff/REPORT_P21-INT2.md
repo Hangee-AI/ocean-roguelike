@@ -1,4 +1,4 @@
-结论：部分 PASS（合并、门禁、可玩包、3 局日志与海王试炼 PASS；648 复跑后首进化中位 80.02s 超出 ≤80s、依赖差 33.9pp 超 30pp、items/noitems 低于旧 B 区间，按“不改平衡数值”要求如实上报，需 lead 决定）
+结论：PASS（CAL 合入后最终树 648 五项达标：items 90.1% / noitems 63.0% / 依赖差 27.1pp / 流派极差 3.7–8.6pp / 首进化中位 65.02s；门禁全 PASS，最终可玩包已重出并离线三局验证）
 
 # P21-INT2 第二轮集成报告（完整版 P21-playtest v0）
 
@@ -199,3 +199,55 @@ SNAPSHOT REGRESSION: PASS（18 张，6 屏 × 3 视口）
 18e60419d5fd2376e642ae8be492ae32bde9933f	refs/heads/p20/integration
 ```
 - 未推 `main`、未推 `p20/integration`，未 force push；token 未落盘/未进 remote URL/commit message/报告/日志；临时 `GIT_ASKPASS` 已删除。
+
+
+## 8. CAL 合入（最终）
+
+### 8.1 合并信息
+- 合入分支：`origin/deliver/P21-CAL`，tip `fcc1a60fd634942c915dd908da704f8031d9ef35`（核心修复 `ff94589` 平衡重校准；后续为文档/证据提交）
+- 基于：`deliver/P21-INT1` `82557501b7626919b95d425216a04ce4220a9f64`
+- 合并方式：`git merge --no-ff`，merge commit **`7f0a5f1e243261fa9da2f95ce11bbb8a333e5d22`**
+- **冲突：0**（CAL 的 base 即 INT1 HEAD，`js/config.js`/`js/game.js`/`js/levelup.js`/`js/codexdata.js` 均自动合入；未改动 CAL 的任何平衡数值，未放宽阈值）
+- 合并 JS 变动：`config.js` 74 行（保底 1:05、潮涌/道具/武器曲线）、`game.js` 14 行、`levelup.js` 6 行、`codexdata.js` 8 行（道具波次 0:13），合计 51+/51-。
+
+### 8.2 最终树门禁（日志 `docs/review/p21/INT2/gates-cal/`）
+```text
+build-gate --skip-sim : PASS（语法 127 文件；模块图 127/359 缺失 0；--skip-sim 重编译 SKIPPED）
+check:text            : PASS（33 项 / 失败 0）
+check:pack            : PASS（224 文件 / 3.73 MB，上限 4.00 MB；忽略规则回归 24/24）
+p18_gate              : PASS 22 / FAIL 0 / BLOCKED 0
+test:regress（完整）  : PASS（通过 737 项，失败 0 项，EXIT=0）
+ui_snapshots          : PASS（18 张，6 屏 × 3 视口）
+```
+- `ui_snapshots` 说明：合并后首次对比 `hud_*` 3 张 FAIL（5.5%–8.7%）。逐图核对：仅 CAL 曲线改变同种子局内动态实体状态（如击杀 11→12、鱼群位置），HUD 框架/文案/暗色样式未变；重定 `hud_*` 3 张基线后 18/18 PASS，未改像素阈值。
+
+### 8.3 最终树 648 复跑（不是只在 CAL 分支达标）
+- 文件：`docs/review/p21/INT2/summary-cal648.json`、`docs/review/p21/INT2/648_cal_report.md`、原始 `results-cal648.json`
+- 口径：81 种子 × 4 流派 × 2 臂 = 648 局，4 workers，耗时 300.0s，**errors=0**；指纹 `cca59520e600ca7860ab4fff46805c6bfe7d5e3db41389cb7c78bbeab27c9a7b`（127 文件）；运行时 git **`7f0a5f1e243261fa9da2f95ce11bbb8a333e5d22`**（合并树）。
+- 验收五窗对照：
+
+| 指标 | 最终树实测 | 要求 | 结果 |
+|---|---:|---|---|
+| items 胜率 | **90.1%**（292/324） | ≥89% | PASS |
+| noitems 胜率 | **63.0%** | ≥59% | PASS |
+| 依赖差 | **27.1pp** | ≤30pp | PASS |
+| 流派极差 | **3.7pp**（items）/ **8.6pp**（noitems） | ≤10pp | PASS |
+| 首进化中位 | **65.02s**（items/noitems 均 65.02s；均值 65.12/65.03s） | ≤80s | PASS |
+
+- 补充：items 流派胜率 gunner 91.4% / summon 91.4% / control 87.7% / newgear 90.1%；面板/选择均值 items 9.31 / noitems 8.87，picks===panels；全局去重核心构筑 100。§6 中 1、2 两项由 CAL 解决。
+
+### 8.4 最终可玩包（覆盖同名文件）
+| 产物 | 路径 | 字节数 | 文件数 | sha256 |
+|---|---|---:|---:|---|
+| 最终桌面可玩包 | `/workspace/ocean-playtest-p21-v0.zip` | **4,014,414** | **7**（另含根目录条目） | **`fcff46b9a4cffda9cf09fe84cfb3574d6324d030d118ac617b9b3e1df56f991b`** |
+| 包内单文件 HTML | `ocean-playtest-p21-v0/ocean-roguelike.html` | 6,657,240 | — | `972d92429c64ba20fcc6ca155e2c9d1c8f2d64ffe58b8d6aa04ed260d7280539` |
+| 小游戏导入包（附） | `/workspace/pkg-build-cal/ocean-roguelike-p21-int2-cal-minigame.zip` | 3,094,620 | — | `146837015a1e564a468e4602b0c28f2b88c9f2e1839068a80bdb5e603751f951` |
+
+- 包内容：`启动说明.txt`（已写入 CAL 最终 648 结果）、`README.md`、`ocean-roguelike.html`、`start-windows.bat`、`start-macos.command`、`start-linux.sh`、`玩家可见更新.md`。
+- 打包版本：`P21-INT2+CAL playtest v0 完整版`，version `ddb7d87`；清单 `docs/review/p21/INT2/playable-manifest-cal.json`。
+- `unzip -t ocean-playtest-p21-v0.zip`：**No errors detected**。
+- 离线三局实跑（解压后 `file://`，日志 `gates-cal/offline-three-runs.txt`）：
+  - 局1 `scan0` 1280×720 选帆船：菜单→`出发`→备战 `showPrep=true`→`game`→Esc 暂停 `paused=true/overlay=true`→`result active=true`，errors=[]、externalRequests=[]；
+  - 局2 `cal1` 1280×720 选撞角船：同上全流程 PASS，errors=[]、externalRequests=[]；
+  - 局3 `cal2` 390×844 选帆船（竖屏）：同上全流程 PASS，errors=[]、externalRequests=[]。
+
