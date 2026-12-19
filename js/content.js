@@ -3,6 +3,7 @@
 // 这里只放"新内容需要、config 里没有"的字段，方便后续单独调这一批内容。
 // B3 的 LEGACY_BOSS 兜底引用 CONFIG（D4 曾清理未使用的导入，合流后恢复）
 import { CONFIG } from './config.js';
+import { newEliteDamageMul } from './enemyRoles.js';
 
 // ── 敌人行为差异（只改行为节奏与读法，不替换 config.fish.kinds 的身板数据）──
 export const FISH_BEHAVIOR = {
@@ -167,6 +168,13 @@ export function fishDamageMul(f) {
   if (f.kind === 'armored' && f.brace > 0) return FISH_BEHAVIOR.armored.braceMul;
   if (f.kind === 'elite' && f.affix === 'shell' && f.brace > 0) return FISH_BEHAVIOR.elite.shellBraceMul;
   if (f.kind === 'rammer' && (f.stunT || 0) > 0) return FISH_AI.rammer.stunDmgMul;
+  if (f.kind === 'elite') {
+    const mul = newEliteDamageMul(f);
+    if (mul !== 1) {
+      if ((f.barnacleT || 0) > 0) return mul * (1 + (f.barnacleAmp || 0));
+      return mul;
+    }
+  }
   if ((f.barnacleT || 0) > 0) return 1 + (f.barnacleAmp || 0);
   return 1;
 }
