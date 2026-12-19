@@ -9,7 +9,17 @@
 - 推送：已推送 `deliver/P21-13`（非 force）；`git ls-remote` 见 `docs/review/p21/13/ls-remote.txt`；PAT 仅经临时 `GIT_ASKPASS`，未写 remote/commit/报告/日志。
 - 证据：`docs/review/p21/13/`（`screens/` 44 张实跑截图、`compare/` 新旧对比、`icon-atlas.png/json` 图标资产表、`ui-audit.md` 逐屏审查、`gates/` 门禁输出）
 
-## 1. 交付逐条对照
+## v1.1 口径变更（用户实机反馈：暗黑系 / 复用旧背景与旧船模型 / 统一黑金墨海）
+
+- 追加提交：合并 `deliver/P21-11` v1.1（`4c0d131`/`b2fba47`，含 P19 暗黑英雄船主菜单、黑金令牌、完整旧船体模型复活）+ `6842b192c90a8f7947b02378db3a647c2ed8e8eb`（`feat(P21-13 v1.1): 黑金墨海统一、旧完整船体帆装与暗色组件回归`），已推送 `deliver/P21-13`（非 force）。
+- 视觉系统统一：`js/design/tokens.js` 的 `paper/paperHi/paperDim/paperShadow/paperInk/paperInkSoft` 语义整体从米白纸面改为**深墨面板 + 黄铜描边 + 骨白字**；`PaperCard/ListRow/Panel/Menu/Tab/Bar/Toast` 全站自动落在黑金/墨海/灯火色系，与 P19 暗黑电影感不再两套体系；`theme.js` 中 `E1.paper/title0` 映射到骨白，避免强调色变暗。
+- 所有玩家可见屏同步暗色并逐屏重审：主菜单（英雄船 keyart + 墨色渐变标题）、手记抽屉（深墨行卡）、海图、船坞、船型/选船、模式选择、图鉴、设置、须知、今日目标、最佳记录、战斗 HUD/暂停、升级三选一、结算、契约卡——截图见 `docs/review/p21/13/screens/`（v1.1 重新实跑）；`compare/ui_before_after_*.png` 为 P20 浅纸卡 → v1.1 黑金暗色对照。
+- 旧完整船体模型：`_drawShipStage` 改为原色绘制 `assets/sprites/ship_*_hull.png`（5 船）+ 矢量帆/索具/阶位构件 + 新增 `_drawShipSailOverlay` 桅/方帆/三角帆/朱砂旗；船坞（预览放大 144px）、选船（大图 + 三阶卡）、主菜单控制台小像均不再是单色剪影或火柴盒。
+- 字体/图标/描边：中文衬线标题 + 无衬线正文层级保持；图标沿用 `design/icons.js` 单色线稿（按面板自动取 brass/bone 色），`icon-atlas.png/json` 资产表与使用说明沿用；描边统一黄铜/墨线/朱砂。
+- 门禁（v1.1 合并后重跑）：`build-gate` PASS；`check:text` 33/0 PASS；`check:pack` PASS（主包 3.91MB/218 文件，≤4MB）；`check_ui_clean` PASS（120 JS 英文/开发痕迹 0 + 11 类组件 + 7 关键界面接入）；`ui_snapshots` 18/18 PASS；字体 FPASS。
+- 未做/边界：不改玩法数值、不新增按钮；真人盲测不造数据；联机大厅/Boss Rush 局内未重做独立视觉，沿用暗色组件体系。
+
+## 1. 交付逐条对照（v1.0 记录，v1.1 见上）
 
 | 任务要求 | 交付 | 证据 | 判定 |
 |---|---|---|---|
