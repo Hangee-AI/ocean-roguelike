@@ -125,5 +125,11 @@
 ## 7. 推送
 
 - 分支：`deliver/P21-16-pack`；非 force；未推 `main` / `p20/integration`。
-- 推送证明：见后续 docs-only 提交 `docs/review/p21/16pack/push.txt` / `ls-remote.txt`。
-- PAT 仅通过进程环境变量 + 临时 `GIT_ASKPASS` 使用；未落盘、未写入 commit message / remote URL / 报告 / 日志；用后已删除临时脚本。
+- 主交付提交：`67c7774217533958f445a3e2d565ab7e0f4b0f2b`（`docs(P21-16): 盲测材料包与 P21 前后对比册`）。
+- 推送：首次成功、0 次重试、无 403（`docs/review/p21/16pack/push.txt`）：
+  `* [new branch] HEAD -> deliver/P21-16-pack`。
+- `git ls-remote`（`docs/review/p21/16pack/ls-remote.txt`）：
+  `67c7774217533958f445a3e2d565ab7e0f4b0f2b refs/heads/deliver/P21-16-pack`；
+  `main` 仍为 `28244a0…`，`p20/integration` 仍为 `18e6041…`。
+- `git remote -v` 不含 token；`credential.helper` 已 unset；临时 `GIT_ASKPASS` 脚本已删除。
+- PAT 仅通过进程环境变量 + 临时 `GIT_ASKPASS` 使用；未落盘、未写入 commit message / remote URL / 报告 / 日志。
