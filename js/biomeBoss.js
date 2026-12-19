@@ -7,6 +7,7 @@
 // 数值全部在 js/content.js（本轮新开），不动 config.js 的定稿平衡。
 import { CONFIG } from './config.js';
 import { BIOME_BOSSES } from './content.js';
+import { bossPhase2For } from './bossPhase2.js';
 import { ISLES_GOLD } from './islesgold.js';
 import { ART, WARN, hexA as bossHexA, inkStroke, dangerPath, dangerDisc } from './artstyle.js';
 import { worldTag } from './design/worldkit.js';
@@ -23,6 +24,8 @@ export class BiomeBoss {
     this.type = BIOME_BOSSES[biome] ? biome : 'reef';
     this.archetype = ARCHETYPE[this.type] || 'reef';
     this.def = BIOME_BOSSES[this.type];
+    // P21-07：50–60% 二阶段配置（所有模式共用；Boss Rush 也走同一 _enrage）
+    this.p2 = bossPhase2For(this.type);
     // 试炼/高难度（挑战关 / 无尽）：首轮循环后必进狂潮相位；普通单人局保持 42% 血量触发
     this.trial = !!opts.trial;
     this.active = false;
@@ -202,9 +205,18 @@ export class BiomeBoss {
   // ── 招式选择 ──
   _selectAttack() {
     const d = this.def;
-    if (this.tide && !this._tideOpened && d.tideMove) {
-      this._tideOpened = true;
-      return d.tideMove;
+    if (this.tide) {
+      if (!this._tideOpened && d.tideMove) {
+        this._tideOpened = true;
+        return d.tideMove;
+      }
+      // P21-07：二阶段使用独立招式序列（含新招轮转），不是原招式加速
+      const p2seq = this.p2 && this.p2.moveSeq && this.p2.moveSeq.length ? this.p2.moveSeq : null;
+      if (p2seq) {
+        const atk = p2seq[this.patternIdx % p2seq.length];
+        this.patternIdx++;
+        return atk;
+      }
     }
     const seq = d.patternSeq && d.patternSeq.length ? d.patternSeq : ['sector'];
     const atk = seq[this.patternIdx % seq.length];
@@ -271,9 +283,9 @@ export class BiomeBoss {
         }
       }
       if (this.hp <= 0) return this._die(events);
-      if (!this.tide && this.hp <= this.maxHp * d.enrageAt) this._enrage(events, alive);
-      // 试炼/高难度：首轮循环结束即进入狂潮相位（必现，且保留力竭输出窗口）
-      if (this.trial && !this.tide && this.cycleIdx >= 1) this._enrage(events, alive, 'trial');
+      const p2thr = (this.p2 && this.p2.threshold) || d.enrageAt;
+      // P21-07：全部模式统一在 50–60% 血量进入二阶段（Boss Rush / 试炼复用同一触发与 _enrage）
+      if (!this.tide && this.hp <= this.maxHp * p2thr) this._enrage(events, alive);
     }
 
     this.timer -= dt;
@@ -348,9 +360,12 @@ export class BiomeBoss {
       case 'iceFalls':
         this._spawnTargetedFalls(d.iceFalls, tx, ty, 'ice', 'iceFalls');
         break;
-      case 'anchor':
-        this._spawnTargetedFalls(d.anchorFalls, tx, ty, 'anchor', 'anchor');
+      case 'anchor': {
+        const extra = this.tide && this.p2 && this.p2.extraAnchor ? this.p2.extraAnchor : 0;
+        const cfg = extra ? { ...d.anchorFalls, n: (d.anchorFalls.n || 3) + extra } : d.anchorFalls;
+        this._spawnTargetedFalls(cfg, tx, ty, 'anchor', 'anchor');
         break;
+      }
       case 'voidFalls':
         this._spawnTargetedFalls(d.falls, tx, ty, 'rock', 'voidFalls');
         break;
@@ -427,7 +442,10 @@ export class BiomeBoss {
 
     if (atk === 'sector' || atk === 'cross' || atk === 'triple') {
       this._sectorStrike(atk, events, alive);
-      if (this.type === 'reef') this._spawnPillars(d.pillars.perCycle, alive);
+      if (this.type === 'reef') {
+        const extra = this.tide && this.p2 && this.p2.extraPillars ? this.p2.extraPillars : 0;
+        this._spawnPillars(d.pillars.perCycle + extra, alive);
+      }
     } else if (atk === 'charge') {
       this._startCharge();
     } else if (atk === 'glacierSurge') {
@@ -459,6 +477,8 @@ export class BiomeBoss {
       for (const off of offs) {
         if (Math.abs(angDiff(a, this.aim + off)) <= cfg.arc) { hit = true; break; }
       }
+      // P21-07 珊瑚柱挡礁刺：玩家可主动绕柱/贴柱借掩体（只挡礁刺，不挡船体移动）
+      if (hit && this._coralBlocked(this.x, this.y, s.x, s.y)) hit = false;
       if (hit) this._hit(s, d.damage, events, 'boss', atk);
     }
   }
@@ -514,7 +534,7 @@ export class BiomeBoss {
     this.cycleIdx++;
     this.walls.length = 0;
     let recover = d.recover;
-    if (wasTideMove) recover += 0.25; // 狂潮招式后给更清楚的力竭窗口
+    if (wasTideMove) recover += (this.p2 && this.p2.recoverBonus) || 0.25; // 二阶段新招后给更清楚的力竭窗口
     if (this.archetype === 'glacier' && this.charge && this.charge.hitFloe) recover += d.charge.stunRecover;
     this.state = 'recover';
     this.timer = recover;
@@ -715,14 +735,18 @@ export class BiomeBoss {
     this._tideOpened = false;
     this.rageFxT = 0.9;
     this.cyclesLeft += d.enrageCycles;
-    if (this.type === 'reef') this._spawnPillars(1, alive);
-    else if (this.type === 'ice') this._addFloe(this.rocksAdded.length, 4);
-    else if (this.type === 'village') this._igniteHutsNear(ISLES_GOLD.boss.enrageIgniteHuts);
-    else if (this.type === 'graveyard') this._shiftWrecks();
+    const p2 = this.p2 || {};
+    if (this.type === 'reef') this._spawnPillars(1 + (p2.extraPillars || 0), alive);
+    else if (this.type === 'ice') {
+      const n = Math.max(1, p2.extraFloes || 1);
+      for (let i = 0; i < n; i++) this._addFloe(this.rocksAdded.length, 4);
+    } else if (this.type === 'village') {
+      this._igniteHutsNear(ISLES_GOLD.boss.enrageIgniteHuts + (p2.extraIgniteHuts || 0));
+    } else if (this.type === 'graveyard') this._shiftWrecks();
     else if (this.type === 'trench') this._collapseRim(alive || []);
     this.pendingShake = d.shake;
-    const phaseName = (d.tide && d.tide.name) || '狂潮相位';
-    const line = (d.tide && d.tide.line) || d.enrageLine || `${d.name} · 狂潮相位`;
+    const phaseName = p2.phaseName || (d.tide && d.tide.name) || '狂潮相位';
+    const line = p2.line || (d.tide && d.tide.line) || d.enrageLine || `${d.name} · 狂潮相位`;
     // P19-07 规则层信号：明确告知"招式池切换"与解锁的新招，不只是换色/加血
     const newMove = d.tideMove || '';
     const newMeta = (d.moves && d.moves[newMove]) || {};
@@ -743,6 +767,10 @@ export class BiomeBoss {
       type: 'bossRage', x: this.x, y: this.y, name: d.name, bossType: this.type,
       tide: true, trial: reason === 'trial', phase: 2, phaseName, cue: line,
       ruleSignal, newMove, newMoveName: newMeta.name || '', stageText: d.enrageLine || '',
+      phase2: {
+        threshold: p2.threshold || d.enrageAt, changes: (p2.changes || []).slice(),
+        weakpoint: p2.weakpoint || '', playerMechanic: p2.playerMechanic || '',
+      },
     });
     eventsPush(this, { type: 'banner', text: line, color: '#ff7a5c', long: true });
   }
@@ -885,6 +913,20 @@ export class BiomeBoss {
     return false;
   }
 
+  // P21-07 珊瑚礁母二阶段：珊瑚柱可挡礁刺（玩家可主动借柱当掩体）
+  _coralBlocked(ax, ay, bx, by) {
+    if (this.type !== 'reef') return false;
+    for (const rock of this.map.rocks || []) {
+      if (rock.sunk || !rock.coral) continue;
+      const r = (rock.r || 30) * 0.9;
+      if (pointSegDist(rock.x, rock.y, ax, ay, bx, by) < r) {
+        const t = segT(rock.x, rock.y, ax, ay, bx, by);
+        if (t > 0.04 && t < 0.94) return true;
+      }
+    }
+    return false;
+  }
+
   // ─────────────── 渲染 ───────────────
   renderUnder(ctx, cam, sea, images = null) {
     if (!this.active) return;
@@ -950,17 +992,33 @@ export class BiomeBoss {
     }
     if (this.state === 'strike' && (this.attack === 'volley' || this.attack === 'broadside')) this._drawVolley(ctx);
     if (this.state === 'recover') {
-      // 力竭提示：核心亮圈 + 冒泡
+      // 力竭提示：核心亮圈 + 冒泡；二阶段用各图专属色并加核心弱点刻线
       const R = this.def.exhaustedRadius;
+      const coreCol = (this.tide && this.p2 && this.p2.coreColor) || '#ffe0a0';
       ctx.globalAlpha = 0.22 + 0.1 * Math.sin(t * 4);
-      ctx.strokeStyle = '#ffe0a0';
+      ctx.strokeStyle = coreCol;
       ctx.lineWidth = 2;
       ctx.setLineDash([10, 8]);
       ctx.beginPath();
       ctx.arc(0, 0, R, 0, TWO_PI);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#ffe0a0';
+      if (this.tide) {
+        // 二阶段弱点核心：12 向短刻线 + 呼吸内环，读成"这里能打"
+        ctx.globalAlpha = 0.42 + 0.18 * Math.sin(t * 5);
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * TWO_PI + t * 0.25;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 62, Math.sin(a) * 42);
+          ctx.lineTo(Math.cos(a) * 82, Math.sin(a) * 56);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, 48 + 4 * Math.sin(t * 5), 0, TWO_PI);
+        ctx.stroke();
+      }
+      ctx.fillStyle = coreCol;
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * TWO_PI + t * 0.8;
         ctx.globalAlpha = 0.3;
@@ -982,7 +1040,7 @@ export class BiomeBoss {
     if (this.moveLabelT > 0 && this.state === 'telegraph') {
       const meta = this._moveMeta(this.attack);
       const a = Math.min(1, this.moveLabelT / 0.25) * 0.94;
-      const label = `${this.tide ? '狂潮 · ' : ''}${meta.name}`;
+      const label = `${this.tide ? '二阶段 · ' : ''}${meta.name}`;
       ctx.save();
       ctx.globalAlpha = a;
       worldTag(ctx, 0, -155, label, { size: 11, accent: this.def.accent || WARN.hatch, maxW: 220 });

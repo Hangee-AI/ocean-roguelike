@@ -980,7 +980,7 @@ export const BIOME_BOSSES = {
     enrageLine: '珊瑚柱一根根立起 · 它要把退路全封死',
     killLine: '礁母碎成珊瑚沙 · 环礁重新让开了路',
     leaveLine: '珊瑚重新合拢 · 它把缺口留给下一艘船',
-    enrageAt: 0.42, score: 800, relics: 40, shake: 16,
+    enrageAt: 0.56, score: 800, relics: 40, shake: 16,
   },
   ice: {
     name: '冰海巨鲸',
@@ -1009,7 +1009,7 @@ export const BIOME_BOSSES = {
     enrageLine: '海峡又冻上一层 · 它把最后一块厚冰也撞开了',
     killLine: '它沉回冰下 · 这条海峡终于肯放船过去',
     leaveLine: '冰面重新合拢 · 它还在下面等下一支船队',
-    enrageAt: 0.42, score: 800, relics: 40, shake: 16,
+    enrageAt: 0.54, score: 800, relics: 40, shake: 16,
   },
   village: {
     name: '焚村海妖',
@@ -1038,7 +1038,7 @@ export const BIOME_BOSSES = {
     enrageLine: '渔村第二次烧起来 · 她在火里催得更急',
     killLine: '她沉回灰里 · 渔村这一夜的火烧到头了',
     leaveLine: '她沉回火里 · 渔村这一夜还没熬完',
-    enrageAt: 0.42, score: 800, relics: 40, shake: 16,
+    enrageAt: 0.57, score: 800, relics: 40, shake: 16,
   },
   graveyard: {
     name: '沉船缝合怪',
@@ -1068,7 +1068,7 @@ export const BIOME_BOSSES = {
     enrageLine: '铁链绞紧 · 残骸被拖离原位，炮线换了方向',
     killLine: '缝合散开 · 墓场这一回真的沉了底',
     leaveLine: '它拖着残骸退回浑水 · 墓场还留着位置',
-    enrageAt: 0.42, score: 800, relics: 40, shake: 16,
+    enrageAt: 0.53, score: 800, relics: 40, shake: 16,
   },
   trench: {
     name: '裂谷之喉',
@@ -1099,12 +1099,13 @@ export const BIOME_BOSSES = {
     enrageLine: '吸力陡然加重 · 沟底开始吐石',
     killLine: '咽喉合上 · 你从裂谷的呼吸里挣了出来',
     leaveLine: '它把吸力收了回去 · 沟底还在等你',
-    enrageAt: 0.42, score: 800, relics: 40, shake: 16,
+    enrageAt: 0.52, score: 800, relics: 40, shake: 16,
   },
 };
 
-// 狂潮相位的触发口径：挑战关（困难/极难）与无尽航行都算试炼/高难度，
-// 这些模式里首轮循环后必定进入狂潮相位；普通单人局仍按 42% 血量触发。
+// 二阶段触发口径（P21-07）：五海域 BOSS 全部在 50–60% 血量进入二阶段；
+// 挑战/无尽/Boss Rush 复用同一阈值与 _enrage 逻辑（见 js/bossPhase2.js）。
+// 旧字段 enrageAt 保留为各图阈值（56/54/57/53/52%），供图鉴/回归读取。
 export function isTrialMode(modeId) {
   const id = String(modeId || '');
   // B1：海王试炼/每日潮汐同样走试炼口径（首轮循环后进狂潮相位）

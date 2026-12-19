@@ -3062,10 +3062,213 @@ def test_levelup(browser, base, checker):
     ctx.close()
 
 
+def test_p21_07(browser, base, checker):
+    print("\n[P21-07] 五个 Boss 二阶段与拆招 2.0")
+    ctx, page, errs = open_page(browser, base, seed="scan0")
+    data = page.evaluate(r"""async () => {
+      const { BiomeBoss } = await import('./js/biomeBoss.js');
+      const { BIOME_BOSSES } = await import('./js/content.js');
+      const { BOSS_PHASE2 } = await import('./js/bossPhase2.js');
+      const types = ['reef', 'ice', 'village', 'graveyard', 'trench'];
+      const mkRand = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
+      const makeMap = () => {
+        const cx = 700, cy = 550;
+        return {
+          width: 1400, height: 1100, center: { x: cx, y: cy }, rocks: [],
+          fx: {
+            floes: [],
+            huts: [{ x: cx + 260, y: cy + 120, scale: 1, burning: 0, burnt: false },
+                   { x: cx - 240, y: cy + 140, scale: 1, burning: 0, burnt: false },
+                   { x: cx + 120, y: cy - 260, scale: 1, burning: 0, burnt: false }],
+            wrecks: [{ x: cx + 230, y: cy + 60, r: 58, salvaged: false },
+                     { x: cx - 230, y: cy - 80, r: 58, salvaged: false }],
+            trench: { x: cx, y: cy, r1: 320 },
+          },
+          trench: { x: cx, y: cy, r1: 320 },
+        };
+      };
+      const runSim = (type, mode, opts = {}) => {
+        const m = makeMap();
+        const initWrecks = m.fx.wrecks.map((w) => ({ x: w.x, y: w.y }));
+        const boss = new BiomeBoss(m, mkRand(opts.seed || 7), type, { trial: !!opts.trial });
+        boss.spawn({ x: 700, y: 550 });
+        if (opts.preHp) boss.hp = boss.maxHp * opts.preHp;
+        const ship = { x: 850, y: 550, hp: opts.shipHp || 116, maxHp: 116, radius: 20,
+                       vx: 0, vy: 0, playerId: 0, invincible: 0, wreck: false };
+        const events = [];
+        const seen = { moves1: [], moves2: [], rageHp: null, rageEvent: null, telegraphs: 0,
+                       sweeps: 0, kills: 0, hits: 0, recovers: 0, maxRecover: 0, killLine: '' };
+        let lastState = '', t = 0, phaseTriggered = false;
+        const dt = 1 / 30;
+        const safeSpot = () => {
+          const a = (boss.aim || 0) + Math.PI * 0.5;
+          return { x: boss.x + Math.cos(a) * 410, y: boss.y + Math.sin(a) * 410 };
+        };
+        const near = (off) => ({ x: boss.x + off, y: boss.y });
+        for (let step = 0; step < 150 * 30; step++) {
+          if (boss.killed || boss.done || ship.hp <= 0) break;
+          const st = boss.state;
+          if (mode === 'wipe') {
+            // 站桩团灭：力竭期退到 exhausted 半径外（不打 BOSS），出招期留在攻击范围内吃招
+            if (st === 'recover' && boss.tide) {
+              const dx = ship.x - boss.x, dy = ship.y - boss.y, dd = Math.hypot(dx, dy) || 1;
+              ship.x = boss.x + (dx / dd) * 300; ship.y = boss.y + (dy / dd) * 300;
+            } else if (st === 'telegraph') {
+              const tracking = boss._tracksAim && boss._tracksAim() && boss.archetype !== 'glacier';
+              if (tracking) {
+                const total = Math.max(0.01, boss.telegraphDur || 1);
+                if (boss.timer <= total * 0.42) {
+                  const dx = ship.x - boss.x, dy = ship.y - boss.y, dd = Math.hypot(dx, dy) || 1;
+                  ship.x = boss.x + (dx / dd) * 150; ship.y = boss.y + (dy / dd) * 150;
+                }
+              }
+            }
+          } else if (st === 'recover') {
+            const close = (mode === 'heavy' ? boss.timer <= 0.95 : true) || opts.trial;
+            const p = close ? near(35) : safeSpot();
+            ship.x = p.x; ship.y = p.y;
+          } else if (st === 'strike' && mode !== 'light') {
+            // 重型/团灭样本：出招瞬间不跟着 BOSS 平移
+          } else {
+            const dodge = mode === 'light' || opts.trial || (mode === 'heavy' && ship.hp <= ship.maxHp * 0.32);
+            if (dodge) {
+              let locked = true;
+              if (boss._tracksAim && boss._tracksAim() && boss.archetype !== 'glacier') {
+                const total = Math.max(0.01, boss.telegraphDur || 1);
+                locked = st === 'strike' || boss.timer <= total * 0.42;
+              }
+              if (locked) { const sp = safeSpot(); ship.x = sp.x; ship.y = sp.y; }
+              else { const p = near(150); ship.x = p.x; ship.y = p.y; }
+            } else { const p = near(150); ship.x = p.x; ship.y = p.y; }
+          }
+          ship.vx = 0; ship.vy = 0;
+          events.length = 0;
+          boss.update(dt, [ship], events, 0, { x: 700, y: 550 });
+          t += dt;
+          for (const e of events) {
+            if (e.type === 'bossTelegraph') {
+              seen.telegraphs++;
+              const arr = boss.tide ? seen.moves2 : seen.moves1;
+              if (!arr.includes(e.move)) arr.push(e.move);
+            }
+            if (e.type === 'bossSweep') seen.sweeps++;
+            if (e.type === 'bossRage' && !phaseTriggered) {
+              phaseTriggered = true;
+              seen.rageHp = +(boss.hp / boss.maxHp).toFixed(3);
+              seen.rageEvent = { phase: e.phase, phaseName: e.phaseName, tide: e.tide,
+                moves: e.ruleSignal && e.ruleSignal.added, phase2: e.phase2 || null };
+            }
+            if (e.type === 'shipHit') seen.hits++;
+            if (e.type === 'bossKill') { seen.kills++; seen.killLine = e.killLine || ''; }
+          }
+          if (boss.state === 'recover' && lastState !== 'recover') {
+            seen.recovers++;
+            seen.maxRecover = Math.max(seen.maxRecover, +(boss.timer).toFixed(2));
+          }
+          lastState = boss.state;
+        }
+        const wreckMoved = m.fx.wrecks.some((w, i) => initWrecks[i] && (Math.abs(w.x - initWrecks[i].x) > 2 || Math.abs(w.y - initWrecks[i].y) > 2));
+        return {
+          type, mode, trial: !!opts.trial, killed: boss.killed, done: boss.done,
+          duration: +t.toFixed(2), shipHp: +ship.hp.toFixed(1), startHp: opts.shipHp || 116,
+          phase: boss.tide ? 2 : 1, seen,
+          remnants: {
+            rocks: m.rocks.length, floes: m.fx.floes.length,
+            hutsBurning: m.fx.huts.filter((h) => h.burning > 0).length,
+            hutsBurnt: m.fx.huts.filter((h) => h.burnt).length, wreckMoved,
+          },
+        };
+      };
+      const meta = {};
+      for (const ty of types) {
+        const p2 = BOSS_PHASE2[ty], d = BIOME_BOSSES[ty];
+        meta[ty] = {
+          threshold: p2.threshold, enrageAt: d.enrageAt, tideMove: d.tideMove,
+          moveSeq: p2.moveSeq, baseSeq: d.patternSeq,
+          changes: p2.changes, weakpoint: p2.weakpoint, playerMechanic: p2.playerMechanic,
+          name: p2.phaseName,
+        };
+      }
+      const sims = {};
+      for (const ty of types) {
+        sims[ty] = {
+          light: runSim(ty, 'light', { seed: 11 }),
+          heavy: runSim(ty, 'heavy', { seed: 12, shipHp: 55 }),
+          wipe: runSim(ty, 'wipe', { seed: 13, shipHp: 10, preHp: BOSS_PHASE2[ty].threshold + 0.015 }),
+          rush: runSim(ty, 'light', { seed: 14, trial: true }),
+        };
+      }
+      // 珊瑚柱挡礁刺：同一发扇形礁刺，有柱 vs 无柱
+      const m = makeMap();
+      const rb = new BiomeBoss(m, mkRand(3), 'reef', { trial: false });
+      rb.spawn({ x: 700, y: 550 });
+      rb.x = 700; rb.y = 550; rb.aim = 0; rb.attack = 'sector'; rb.tide = false;
+      const sh = { x: 850, y: 550, hp: 100, maxHp: 100, radius: 20, vx: 0, vy: 0, playerId: 0, invincible: 0, wreck: false };
+      const ev1 = []; rb._events = ev1;
+      rb._sectorStrike('sector', ev1, [sh]);
+      const hpNo = sh.hp;
+      sh.hp = 100;
+      m.rocks.push({ x: 780, y: 550, r: 30, kind: 'reef', coral: true, bossTemp: true, sunk: false });
+      const ev2 = []; rb._events = ev2;
+      rb._sectorStrike('sector', ev2, [sh]);
+      const hpPillar = sh.hp;
+      return { meta, sims, pillar: { hpNo, hpPillar } };
+    }""")
+    meta = data["meta"]
+    checker.eq("P21-07 五 Boss: 覆盖五图", sorted(meta.keys()), sorted(["graveyard", "ice", "reef", "trench", "village"]))
+    checker.ok("P21-07 阈值: 全部在 50–60%", all(0.50 <= v["threshold"] <= 0.60 for v in meta.values()),
+               str({k: v["threshold"] for k, v in meta.items()}))
+    checker.ok("P21-07 阈值: content 与阶段配置一致", all(abs(v["threshold"] - v["enrageAt"]) < 1e-9 for v in meta.values()), str(meta))
+    checker.ok("P21-07 二阶段: 五套招式序列互不雷同", len(set(json.dumps(v["moveSeq"]) for v in meta.values())) == 5,
+               str({k: v["moveSeq"] for k, v in meta.items()}))
+    checker.ok("P21-07 二阶段: 每图含新招且非原序照搬",
+               all(v["tideMove"] in v["moveSeq"] and v["moveSeq"] != v["baseSeq"] and len(set(v["moveSeq"])) >= 2 for v in meta.values()),
+               str(meta))
+    checker.ok("P21-07 二阶段: 每图有机制变化/弱点/玩家可用机制",
+               all(len(v["changes"]) >= 3 and v["weakpoint"] and v["playerMechanic"] for v in meta.values()), str(meta))
+    checker.ok("P21-07 珊瑚柱: 可挡礁刺（无柱掉血/有柱免伤）",
+               data["pillar"]["hpNo"] < 100 and data["pillar"]["hpPillar"] == 100, str(data["pillar"]))
+
+    sims = data["sims"]
+    for ty in ["reef", "ice", "village", "graveyard", "trench"]:
+        s = sims[ty]
+        light, heavy, wipe, rush = s["light"], s["heavy"], s["wipe"], s["rush"]
+        checker.ok(f"P21-07 {ty}: 轻伤通关（无伤躲招+二阶段）",
+                   light["killed"] and light["phase"] == 2 and light["seen"]["hits"] == 0
+                   and light["seen"]["rageHp"] is not None and 0.50 <= light["seen"]["rageHp"] <= 0.60,
+                   str(light["seen"]) + f" killed={light['killed']} shipHp={light['shipHp']}")
+        checker.ok(f"P21-07 {ty}: 重伤通关样本存在（吃招且存活）",
+                   heavy["killed"] and heavy["phase"] == 2 and heavy["seen"]["hits"] > 0
+                   and 0 < heavy["shipHp"] < heavy["startHp"],
+                   str({k: heavy[k] for k in ("killed", "shipHp", "startHp")}) + str(heavy["seen"]))
+        checker.ok(f"P21-07 {ty}: 团灭样本存在（站桩被击杀）",
+                   (not wipe["killed"]) and wipe["shipHp"] <= 0 and wipe["phase"] == 2,
+                   str({k: wipe[k] for k in ("killed", "shipHp", "phase", "duration")}))
+        checker.ok(f"P21-07 {ty}: Boss Rush/trial 复用同一二阶段阈值",
+                   rush["killed"] and rush["phase"] == 2 and rush["seen"]["rageHp"] is not None
+                   and abs(rush["seen"]["rageHp"] - light["seen"]["rageHp"]) < 0.02,
+                   str(rush["seen"]))
+        checker.ok(f"P21-07 {ty}: 二阶段改变场地/弱点/弹幕（实测痕迹）",
+                   any([
+                       ty == "reef" and light["remnants"]["rocks"] > 0,
+                       ty == "ice" and light["remnants"]["floes"] > 0,
+                       ty == "village" and (light["remnants"]["hutsBurning"] > 0 or light["remnants"]["hutsBurnt"] > 0),
+                       ty == "graveyard" and light["remnants"]["wreckMoved"],
+                       ty == "trench" and light["remnants"]["rocks"] > 0,
+                   ]),
+                   str(light["remnants"]))
+        checker.ok(f"P21-07 {ty}: 力竭窗口存在且击杀事件明确",
+                   light["seen"]["recovers"] > 0 and light["seen"]["maxRecover"] >= 1.5
+                   and light["seen"]["kills"] == 1 and bool(light["seen"]["killLine"]),
+                   str(light["seen"]))
+    page_clean(checker, "P21-07 Boss 二阶段实跑", page, errs)
+    ctx.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,p21_07,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -3105,6 +3308,8 @@ def main():
                     test_p18_c4(browser, base, checker)
                 if do_all or "b5" in only:
                     test_b5_longline(browser, base, checker)
+                if do_all or "p21_07" in only:
+                    test_p21_07(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:
