@@ -1,24 +1,24 @@
 {
-  "label": "p20rc2-3",
+  "label": "p20rc2-final",
   "root": "/tmp/p20rc2",
   "seed": "scan11",
   "configs": {
     "960x540-high": {
       "map": "vortex",
       "tier": "high",
-      "wallMs": 25973.1,
-      "avgFrameMs": 432.88,
-      "p95FrameMs": 462.5,
-      "fps": 2.31,
+      "wallMs": 25662.5,
+      "avgFrameMs": 427.7,
+      "p95FrameMs": 445.6,
+      "fps": 2.34,
       "prof": {
-        "avgFrameMs": 432.88,
-        "p95FrameMs": 462.5,
-        "renderAvgMs": 432.88
+        "avgFrameMs": 427.7,
+        "p95FrameMs": 445.6,
+        "renderAvgMs": 427.7
       },
       "mem": {
         "heapUsedMB": 12.5,
-        "textureMB": 17.02,
-        "textureCount": 49,
+        "textureMB": 17.6,
+        "textureCount": 64,
         "pool": {
           "fish": 41,
           "fishFree": 7,
@@ -48,14 +48,14 @@
     "960x540-low": {
       "map": "vortex",
       "tier": "low",
-      "wallMs": 10955.1,
-      "avgFrameMs": 182.58,
-      "p95FrameMs": 188.1,
-      "fps": 5.48,
+      "wallMs": 10981.3,
+      "avgFrameMs": 183.01,
+      "p95FrameMs": 187.4,
+      "fps": 5.46,
       "prof": {
-        "avgFrameMs": 182.58,
-        "p95FrameMs": 188.1,
-        "renderAvgMs": 182.58
+        "avgFrameMs": 183.01,
+        "p95FrameMs": 187.4,
+        "renderAvgMs": 183.01
       },
       "mem": {
         "heapUsedMB": 11.6,
