@@ -187,5 +187,15 @@ SNAPSHOT REGRESSION: PASS（18 张，6 屏 × 3 视口）
 4. **UI 快照基线**：已按合并树的预期暗色卡面/潮涌 HUD/14 项船坞（P21-01/05）重定 `levelup`/`hud`/`shipyard` 共 9 张；若要求这些改版保留原基线，需要另定取舍。
 5. **P21-03 “每局 8–10 次单张选择”**：3 局完整日志均 10/10 单选；648 全样本（含死亡局）面板均值 8.82（items）/8.04（noitems），picks===panels。若口径只算通关局，需基于原始 results 再拆分统计（本轮输出被 runner 覆盖为 summary，仅有汇总）。
 
-## 7. 推送
-- 分支 `deliver/P21-INT1` 快进推送（无 force push）；推送日志与 `git ls-remote` 证据在补录提交。
+## 7. 推送与仓库证据
+- 分支 `deliver/P21-INT1` 快进推送成功，**首次成功，0 次重试，无 403**（`docs/review/p21/INT2/gates/push.txt`）：
+```text
+   ddb5fb9..226017e  HEAD -> deliver/P21-INT1
+```
+- `git ls-remote`（`docs/review/p21/INT2/gates/ls-remote.txt`）：
+```text
+226017e59ca04fa2fd1d3c1b8d5a56eaa46e72d1	refs/heads/deliver/P21-INT1
+28244a074c7b9d66eeaa8784973392cf43709bac	refs/heads/main
+18e60419d5fd2376e642ae8be492ae32bde9933f	refs/heads/p20/integration
+```
+- 未推 `main`、未推 `p20/integration`，未 force push；token 未落盘/未进 remote URL/commit message/报告/日志；临时 `GIT_ASKPASS` 已删除。
