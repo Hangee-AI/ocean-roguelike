@@ -192,7 +192,7 @@ export class Actions {
     if (game) {
       if (game.vfx) {
         game.vfx.splash(s.x, s.y, 0.75, a);
-        game.vfx.shock(s.x, s.y, 46, C.paperHi, 0.36);
+        game.vfx.shock(s.x, s.y, 46, C.bone, 0.36);
       }
       if (game.camera) game.camera.punch(0.012);
       // 冲刺用短促破水声（jump 的扫频噪声），与 UI 点击音分开，避免保命动作被读成按钮反馈
@@ -254,7 +254,7 @@ export class Actions {
     if (game) {
       if (game.vfx) {
         game.vfx.fire(s.x, s.y, a, { evo: k >= 0.995 });
-        game.vfx.shock(bx, by, 30 + 26 * k, C.paper, 0.32);
+        game.vfx.shock(bx, by, 30 + 26 * k, C.bone, 0.32);
       }
       if (game.camera) {
         game.camera.addShake(k >= 0.995 ? 3.2 : 1.8);
@@ -445,7 +445,7 @@ export class Actions {
       const len = 220 + 280 * k;
       ctx.save();
       ctx.globalAlpha = 0.18 + 0.5 * k;
-      ctx.strokeStyle = k >= 0.995 ? ACTION.ui.fullColor : tokAlpha(C.paperHi, 0.9);
+      ctx.strokeStyle = k >= 0.995 ? ACTION.ui.fullColor : tokAlpha(C.bone, 0.9);
       ctx.lineWidth = 1.2 + 2.2 * k;
       ctx.setLineDash([9, 8]);
       ctx.lineDashOffset = -time * 70;
@@ -455,7 +455,7 @@ export class Actions {
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.globalAlpha = 0.10 + 0.10 * k;
-      ctx.fillStyle = k >= 0.995 ? ACTION.ui.fullColor : C.paperHi;
+      ctx.fillStyle = k >= 0.995 ? ACTION.ui.fullColor : C.bone;
       ctx.beginPath();
       ctx.arc(sx, sy, 18 + 10 * k, 0, TWO_PI);
       ctx.fill();
@@ -493,7 +493,7 @@ export class Actions {
       const a = s.dashAngle;
       ctx.save();
       ctx.globalAlpha = 0.28;
-      ctx.strokeStyle = C.paperHi;
+      ctx.strokeStyle = C.bone;
       ctx.lineWidth = 2;
       for (let i = -1; i <= 1; i += 2) {
         ctx.beginPath();
@@ -530,7 +530,7 @@ export class Actions {
       ctx.closePath();
       ctx.fill();
       ctx.globalAlpha = 0.85;
-      ctx.strokeStyle = k >= 0.99 ? ACTION.ui.fullColor : C.paperHi;
+      ctx.strokeStyle = k >= 0.99 ? ACTION.ui.fullColor : C.bone;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(18, 0);

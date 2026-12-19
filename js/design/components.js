@@ -407,7 +407,7 @@ export function PaperCard(ctx, r, opts = {}) {
   ctx.save();
   cutPath(ctx, { x, y, w, h }, cut, opts.cutOpts || {});
   ctx.clip();
-  ctx.fillStyle = alpha(C.paperHi, 0.75);
+  ctx.fillStyle = alpha(C.bone, 0.10);
   ctx.fillRect(x, y, w, 1.5);
   ctx.fillStyle = alpha(C.paperShadow, 0.34);
   ctx.fillRect(x, y + h - 1.5, w, 1.5);
