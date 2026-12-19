@@ -213,6 +213,12 @@ export class Menu {
     this.dailyMsg = '';
     // 模式选择层：把“剧情/双人/无尽/挑战”一次摊开，避免藏在轮播里没人发现
     this.showModes = false;
+    // P21-11：主菜单只留唯一首要按钮「出发」+ 两个次要入口（海图/船坞），
+    // 其余入口收进「手记」抽屉，保持一屏清爽而不隐藏功能。
+    this.showMore = false;
+    this._morePanel = null;
+    this._moreRows = [];
+    this._moreClose = null;
     this._modePanel = null;
     this._modeRows = [];
     this._modeItems = [];
@@ -282,7 +288,7 @@ export class Menu {
   // P19-10：同屏只保留一个模态层——任何顶层面板打开前先关掉其它面板
   _closeModals(keep = null) {
     for (const k of ['showSettings', 'showFeedback', 'showShipyard', 'showShipViewer',
-      'showBoard', 'showDaily', 'showModes', 'showLobby', 'showCodex', 'showHelp']) {
+      'showBoard', 'showDaily', 'showModes', 'showLobby', 'showCodex', 'showHelp', 'showMore']) {
       if (k !== keep) this[k] = false;
     }
     if (keep !== 'showLegal') this.showLegal = null;
@@ -330,6 +336,9 @@ export class Menu {
     const w = this.w, h = this.h;
     this.buttons = [];
     this._portrait = w < h * 1.05;
+    this._chips = [];
+    this._entryCards = [];
+    this._nextRect = null;
 
     if (this._portrait) this._layoutPortrait(w, h);
     else this._layoutLandscape(w, h);
@@ -338,155 +347,127 @@ export class Menu {
     this._layoutModes();
     this._layoutDaily();
     this._layoutShipViewer();
-    // P18-B5：主菜单「下一步解锁」提示条（横屏右上 / 竖屏模式牌下方）
-    if (this._portrait && this._chips && this._chips[0]) {
-      const c = this._chips[0];
-      this._nextRect = { x: c.x, y: c.y + c.h + 8, w: this.w - c.x * 2, h: 30 };
-    } else {
-      const m = Math.max(24, Math.min(64, this.w * 0.05));
-      const w = Math.min(380, Math.max(240, this.w * 0.42));
-      this._nextRect = { x: this.w - m - w, y: this.h < 560 ? 42 : 50, w, h: this.h < 560 ? 24 : 26 };
-    }
-    this._layoutEntryCards();
+    this._layoutMore();
   }
 
-  // P19-02：主菜单一级区域的两张模式入口卡（海王试炼 / 每日潮汐）。
-  // 竖屏放在标题/模式牌与底部控制台之间；横屏放在右上「下一步」条下方，避开左下控制条。
+  // P21-11：主菜单唯一首要按钮「出发」+ 两个次要入口（海图 / 船坞），其余收进「手记」。
+  // 旧模式入口卡与「下一步」提示条不再常驻首屏，但功能仍可在「手记」抽屉内进入。
   _layoutEntryCards() {
-    const w = this.w, h = this.h;
-    if (this._portrait) {
-      const compact = h < 700;
-      const m = Math.max(16, Math.min(28, w * 0.055));
-      const side = Math.max(12, m - 6);
-      const gap = 8;
-      const cw = (w - side * 2 - gap) / 2;
-      const ch = compact ? 46 : 78;
-      const chip = this._chips && this._chips[0];
-      let y = chip ? chip.y + chip.h + (compact ? 6 : 14) : (compact ? 166 : 270);
-      const deckY = this._deck ? this._deck.y : h - 40;
-      // 竖屏「下一步」条挪到入口卡下方，避免与入口卡重叠
-      const nextH = compact ? 19 : 30;
-      const need = ch + 3 + nextH;
-      if (y + need > deckY - 2) y = Math.max(0, deckY - 2 - need);
-      this._entryCards = [
-        { id: 'boss_rush', x: side, y, w: cw, h: ch },
-        { id: 'daily_tide', x: side + cw + gap, y, w: cw, h: ch },
-      ];
-      this._nextRect = { x: side, y: y + ch + 3, w: w - side * 2, h: nextH };
-      return;
-    }
-    const compact = h < 560;
-    const m = Math.max(24, Math.min(64, w * 0.05));
-    const cw = Math.min(compact ? 200 : 220, Math.max(compact ? 150 : 180, (w - m * 2) * 0.21));
-    const ch = compact ? 92 : 112;
-    const gap = 10;
-    const x0 = w - m - (cw * 2 + gap);
-    let y = compact ? 76 : 104;
-    if (this._nextRect) y = Math.max(y, this._nextRect.y + this._nextRect.h + 10);
-    this._entryCards = [
-      { id: 'boss_rush', x: x0, y, w: cw, h: ch },
-      { id: 'daily_tide', x: x0 + cw + gap, y, w: cw, h: ch },
-    ];
+    this._entryCards = [];
+  }
+
+  _menuDeck(w, h, side, opts = {}) {
+    const compact = !!opts.compact;
+    const pad = opts.pad;
+    const primaryH = opts.primaryH;
+    const rowH = opts.rowH;
+    const linkH = opts.linkH;
+    const capH = opts.capH;
+    const gapA = opts.gapA;
+    const gapB = opts.gapB;
+    const pw = w - side * 2;
+    const ph = pad * 2 + capH + primaryH + gapA + rowH + gapB + linkH;
+    const py = h - opts.bottom - ph;
+    this._deck = { x: side, y: py, w: pw, h: ph, pad, compact, float: !!opts.float, caption: opts.caption };
+    const ix = side + pad, iw = pw - pad * 2;
+    let y = py + pad;
+    const capY = y;
+    y += capH;
+    this.buttons.push({ id: 'start', kind: 'primary', label: '出发', sub: '三分钟一潮 · 活着回港', x: ix, y, w: iw, h: primaryH, primary: true, enabled: true });
+    y += primaryH + gapA;
+    const sw = (iw - 8) / 2;
+    this.buttons.push({ id: 'world', kind: 'secondary', label: '海图', icon: 'compass', x: ix, y, w: sw, h: rowH, enabled: true });
+    this.buttons.push({ id: 'shipyard', kind: 'secondary', label: '船坞', icon: 'anchor', x: ix + sw + 8, y, w: sw, h: rowH, enabled: true });
+    y += rowH + gapB;
+    this.buttons.push({ id: 'more', kind: 'link', label: '手记 · 图鉴 / 联机 / 设置', x: ix, y, w: iw, h: linkH, enabled: true });
+    return { ix, iw, capY, capH };
   }
 
   _layoutPortrait(w, h) {
     const compact = h < 700;
     const m = Math.max(16, Math.min(28, w * 0.055));
-    const titleSize = compact ? Math.max(30, Math.min(42, w * 0.115)) : Math.max(36, Math.min(46, w * 0.12));
-    const titleY = compact ? Math.max(52, Math.min(84, h * 0.125)) : Math.max(96, Math.min(158, h * 0.17));
+    const titleSize = compact ? Math.max(28, Math.min(40, w * 0.11)) : Math.max(36, Math.min(46, w * 0.12));
+    const titleY = compact ? Math.max(76, h * 0.145) : Math.max(110, Math.min(158, h * 0.16));
     this._titlePos = { x: m, y: titleY, size: titleSize, compact };
 
-    // 底部控制台：先按内容算出高度，再贴底；重要操作行统一 ≥44px
-    const side = Math.max(12, m - 6);
-    const pw = w - side * 2;
-    const pad = compact ? 10 : 16;
-    const top = compact ? 20 : 36;
-    const primaryH = compact ? 56 : 72;
-    const rowH = compact ? 44 : 46;
-    const utilH = compact ? 36 : 38;
-    const gapA = compact ? 4 : 10;
-    const gapB = compact ? 6 : 10;
-    const gapC = compact ? 6 : 12;
-    const ph = Math.min(h - 40, top + primaryH + gapA + rowH + gapB + rowH * 3 + gapC + utilH + pad);
-    const py = h - Math.max(compact ? 18 : 22, h * (compact ? 0.032 : 0.038)) - ph;
-    this._deck = { x: side, y: py, w: pw, h: ph, pad, compact };
-    const ix = side + pad, iw = pw - pad * 2;
-    let y = py + top;
-    this.buttons.push({ id: 'start', kind: 'primary', label: '起锚出海', sub: 'ENTER THE SEA', x: ix, y, w: iw, h: primaryH, primary: true, enabled: true });
-    y += primaryH + gapA;
-    this.buttons.push({ id: 'world', kind: 'entry', label: '海图 · 大世界', note: '迷雾 / 线索 / 区域', x: ix, y, w: iw, h: rowH, enabled: true, index: 0 });
-    y += rowH + gapB;
-    [
-      ['lobby', '联机大厅', '呼号 / 同屏'],
-      ['codex', '航海图鉴', '火力 · 进化 · 旧航记'],
-      ['shipyard', '船坞', '龙骨与压舱'],
-    ].forEach((s, i) => {
-      this.buttons.push({ id: s[0], kind: 'entry', label: s[1], note: s[2], x: ix, y, w: iw, h: rowH, enabled: true, index: i + 1 });
-      y += rowH;
+    const side = Math.max(12, m - 4);
+    const capH = compact ? 14 : 18;
+    this._menuDeck(w, h, side, {
+      compact, pad: compact ? 12 : 16,
+      primaryH: compact ? 54 : 64, rowH: 44, linkH: compact ? 24 : 28,
+      capH, gapA: compact ? 6 : 10, gapB: compact ? 5 : 8,
+      bottom: Math.max(compact ? 14 : 20, h * (compact ? 0.025 : 0.032)),
+      caption: '单人清图 · 帆船 · 三分钟一潮',
     });
-    const utilY = py + ph - pad - utilH;
-    const uw = iw / 4;
-    [['daily', '今日'], ['today', '最佳'], ['help', '须知'], ['settings', '设置']].forEach((u, i) => {
-      this.buttons.push({ id: u[0], kind: 'util', label: u[1], x: ix + i * uw, y: utilY, w: uw, h: utilH, enabled: true });
-    });
-
-    const chipY = titleY + (compact ? 46 : 70);
-    const chipH = 44;
-    const cw = (w - m * 2 - 10) / 2;
-    // 模式轮播只保留不依赖海图的模式；单人剧情走下方「海图 · 大世界」。
-    this._chips = [
-      { id: 'mode', x: m, y: chipY, w: cw, h: chipH },
-      { id: 'ship', x: m + cw + 10, y: chipY, w: cw, h: chipH },
-    ];
   }
 
   _layoutLandscape(w, h) {
     const compact = h < 560;
     const m = Math.max(24, Math.min(64, w * 0.05));
-    const titleSize = compact ? Math.max(26, Math.min(40, h * 0.10)) : Math.max(40, Math.min(64, h * 0.078));
-    const titleY = compact ? Math.max(58, h * 0.26) : Math.max(140, Math.min(h * 0.32, 260));
+    const titleSize = compact ? Math.max(28, Math.min(46, h * 0.105)) : Math.max(42, Math.min(64, h * 0.095));
+    const titleY = compact ? Math.max(84, h * 0.20) : Math.max(140, Math.min(h * 0.23, 190));
     this._titlePos = { x: m, y: titleY, size: titleSize, compact };
 
-    // 左下角浮动控制条（第 5 版）：只留「起锚出海」大按钮 + 模式/船型 + 一行小字入口，
-    // 低频入口（今日/最佳/须知/设置）缩到右上角一行注释，中间的海面全部留白给背景船。
-    const barW = Math.min(Math.max(compact ? 330 : 356, w * 0.32), 430);
+    // 右下纸面控制台：船/海/灯塔在左侧与中景留出完整主视觉，不被按钮遮住。
+    const barW = Math.min(Math.max(compact ? 300 : 340, w * 0.28), 380);
     const pad = compact ? 12 : 16;
-    const chipH = 44;
-    const primaryH = compact ? 52 : 60;
+    const capH = compact ? 14 : 18;
+    const primaryH = compact ? 54 : 62;
+    const rowH = compact ? 40 : 44;
     const linkH = compact ? 24 : 28;
-    const gap1 = compact ? 7 : 10;
-    const gap2 = compact ? 6 : 8;
-    const barH = pad * 2 + chipH + gap1 + primaryH + gap2 + linkH;
-    const bx = m;
-    const by = h - Math.max(14, h * 0.04) - barH;
-    this._deck = { x: bx, y: by, w: barW, h: barH, pad, compact, float: true };
+    const gapA = compact ? 6 : 9;
+    const gapB = compact ? 5 : 8;
+    const barH = pad * 2 + capH + primaryH + gapA + rowH + gapB + linkH;
+    const by = h - Math.max(16, h * 0.045) - barH;
+    const deck = this._menuDeck(w, h, 0, {
+      compact, pad, primaryH, rowH, linkH, capH, gapA, gapB,
+      bottom: Math.max(16, h * 0.045), float: true,
+      caption: '单人清图 · 帆船 · 三分钟一潮',
+    });
+    // _menuDeck 以 side=0 计算；横屏整体右移贴右下
+    const bx = w - m - barW;
+    this._deck.x = bx;
+    this._deck.w = barW;
+    const dx = bx;
+    for (const b of this.buttons) {
+      if (b.id === 'start' || b.id === 'more') { b.x = bx + pad; b.w = barW - pad * 2; }
+      else if (b.id === 'world') { b.x = bx + pad; b.w = (barW - pad * 2 - 8) / 2; }
+      else if (b.id === 'shipyard') { b.x = bx + pad + (barW - pad * 2 - 8) / 2 + 8; b.w = (barW - pad * 2 - 8) / 2; }
+    }
+    void deck; void dx;
+  }
 
-    const innerW = barW - pad * 2;
-    const chipW = (innerW - 10) / 2;
-    this._chips = [
-      { id: 'mode', x: bx + pad, y: by + pad, w: chipW, h: chipH, inBar: true },
-      { id: 'ship', x: bx + pad + chipW + 10, y: by + pad, w: chipW, h: chipH, inBar: true },
+  // 「手记」抽屉：把图鉴/联机/模式/试炼/每日/今日/最佳/须知/设置/选船统一收纳。
+  _layoutMore() {
+    const w = this.w, h = this.h;
+    const portrait = this._portrait;
+    const pw = Math.min(portrait ? w - 24 : 640, w - 24);
+    const ph = Math.min(h - 28, portrait ? 520 : 420);
+    const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
+    this._morePanel = p;
+    this._moreClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
+    const items = [
+      ['codex', '航海图鉴'], ['lobby', '联机大厅'],
+      ['boss_rush', '海王试炼'], ['daily_tide', '每日潮汐'],
+      ['ship', '船型与船阶'], ['mode', '模式选择'],
+      ['daily', '今日目标'], ['today', '最佳记录'],
+      ['help', '航海须知'], ['settings', '设置'],
     ];
-
-    const primaryY = by + pad + chipH + gap1;
-    this.buttons.push({ id: 'start', kind: 'primary', label: '起锚出海', sub: 'ENTER THE SEA', x: bx + pad, y: primaryY, w: innerW, h: primaryH, primary: true, enabled: true });
-
-    // 二级入口收成一行小字，不再各占一行
-    const linkY = primaryY + primaryH + gap2;
-    [['world', '海图'], ['codex', '图鉴'], ['shipyard', '船坞'], ['lobby', '联机']].forEach((s, i) => {
-      this.buttons.push({ id: s[0], kind: 'link', label: s[1], x: bx + pad + i * (innerW / 4), y: linkY, w: innerW / 4, h: linkH, sep: i < 3, enabled: true });
-    });
-
-    // 低频入口：右上角一行，按屏幕宽度右对齐
-    const utilW = compact ? 60 : 72;
-    const utilGap = 4;
-    const utilH = compact ? 24 : 26;
-    const utilY = compact ? 10 : 14;
-    const utilWAll = utilW * 4 + utilGap * 3;
-    const ux = w - m - utilWAll;
-    [['daily', '今日'], ['today', '最佳'], ['help', '须知'], ['settings', '设置']].forEach((u, i) => {
-      this.buttons.push({ id: u[0], kind: 'util', label: u[1], x: ux + i * (utilW + utilGap), y: utilY, w: utilW, h: utilH, enabled: true });
-    });
+    const pad = portrait ? 18 : 24;
+    const headH = portrait ? 74 : 86;
+    const cols = 2;
+    const gapX = 10, gapY = 8;
+    const rows = Math.ceil(items.length / cols);
+    const top = p.y + headH;
+    const bottom = p.y + p.h - pad;
+    const rowH = Math.max(44, Math.min(58, Math.floor((bottom - top - gapY * (rows - 1)) / rows)));
+    const cw = (p.w - pad * 2 - gapX) / cols;
+    this._moreRows = items.map(([id, label], i) => ({
+      id, label,
+      x: p.x + pad + (i % cols) * (cw + gapX),
+      y: top + Math.floor(i / cols) * (rowH + gapY),
+      w: cw, h: rowH,
+    }));
   }
 
   // 船坞（永久改造）：横屏左栏说明 + 右侧两列改造卡；竖屏单列
@@ -882,6 +863,7 @@ export class Menu {
     y = sy;
     this._lastSfx = 'ui_btn';
     if (this.showLegal) return this._legalTap(x, y);
+    if (this.showMore) return this._moreTap(x, y);
     if (this.showShipViewer) return this._shipViewerTap(x, y);
     if (this.showModes) return this._modeTap(x, y);
     if (this.showSettings) return this._settingsTap(x, y);
@@ -1000,6 +982,7 @@ export class Menu {
         }
         if (b.id === 'daily') { this._closeModals('showDaily'); this.showDaily = true; this.dailyMsg = ''; this._layoutDaily(); return null; }
         if (b.id === 'today') { this._closeModals('showBoard'); this.showBoard = true; return null; }
+        if (b.id === 'more') { this._closeModals('showMore'); this.showMore = true; this._layoutMore(); return null; }
         return null; // 其余不可用
       }
     }
@@ -1041,6 +1024,7 @@ export class Menu {
     this._renderFooter(ctx, seed);
     this._renderNextUnlock(ctx);
 
+    if (this.showMore) this._renderMore(ctx);
     if (this.showHelp) this._renderHelp(ctx);
     if (this.showShipyard) this._renderShipyard(ctx);
     if (this.showBoard) this._renderBoard(ctx, seed);
@@ -2310,20 +2294,18 @@ export class Menu {
     PaperCard(ctx, d, { cut: 12, nails: true, innerLine: true, fill: C.paper });
     // 顶部绳索穿扣 + 朱砂小印
     inkRope(ctx, d.x + 28, d.y, d.x + Math.min(120, d.w * 0.42), d.y, { width: 3, alpha: 0.85 });
-    inkSeal(ctx, d.x + d.w - d.pad - 10, d.y + d.pad + 10, 26, '记', { alpha: 0.9, rotate: 0.04 });
+    inkSeal(ctx, d.x + d.w - d.pad - 8, d.y + d.pad + 12, d.compact ? 20 : 24, '记', { alpha: 0.9, rotate: 0.04 });
     ctx.save();
-    ctx.textBaseline = 'alphabetic';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
     ctx.fillStyle = C.paperInkSoft;
-    ctx.font = `bold 10px ${T.font}`;
-    this._tracked(ctx, '航 海 手 记', d.x + d.pad, d.y + d.pad + 12, 2.4);
-    ctx.fillStyle = C.paperInkSoft;
-    ctx.font = `10px ${T.font}`;
-    ctx.textAlign = 'right';
+    ctx.font = `bold ${d.compact ? 10 : 11}px ${T.font}`;
+    _snapText(ctx, d.caption || '航海手记', d.x + d.pad, d.y + d.pad + (d.caption ? 6 : 9), d.w - d.pad * 2 - 32);
     ctx.strokeStyle = tokAlpha(C.paperShadow, 0.72);
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(d.x + d.pad, d.y + d.pad + 20.5);
-    ctx.lineTo(d.x + d.w - d.pad - 34, d.y + d.pad + 20.5);
+    ctx.moveTo(d.x + d.pad, Math.round(d.y + d.pad + 16) + 0.5);
+    ctx.lineTo(d.x + d.w - d.pad - 30, Math.round(d.y + d.pad + 16) + 0.5);
     ctx.stroke();
     ctx.restore();
   }
@@ -2332,7 +2314,20 @@ export class Menu {
     const T = theme();
     PaperCard(ctx, d, { cut: 12, nails: true, innerLine: true, fill: C.paper });
     inkRope(ctx, d.x + 26, d.y, d.x + Math.min(104, d.w * 0.38), d.y, { width: 3, alpha: 0.85 });
-    inkSeal(ctx, d.x + d.w - 24, d.y + 24, 24, '记', { alpha: 0.9 });
+    inkSeal(ctx, d.x + d.w - d.pad - 8, d.y + d.pad + 12, d.compact ? 20 : 24, '记', { alpha: 0.9 });
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = C.paperInkSoft;
+    ctx.font = `bold ${d.compact ? 10 : 11}px ${T.font}`;
+    _snapText(ctx, d.caption || '航海手记', d.x + d.pad, d.y + d.pad + (d.caption ? 6 : 9), d.w - d.pad * 2 - 32);
+    ctx.strokeStyle = tokAlpha(C.paperShadow, 0.72);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(d.x + d.pad, Math.round(d.y + d.pad + 16) + 0.5);
+    ctx.lineTo(d.x + d.w - d.pad - 30, Math.round(d.y + d.pad + 16) + 0.5);
+    ctx.stroke();
+    ctx.restore();
   }
 
   _renderTitle(ctx) {
@@ -2343,7 +2338,7 @@ export class Menu {
     // 标题写在旧纸签上：纸/墨/朱砂印/黄铜扣
     const padX = compact ? 14 : 20;
     const cardX = Math.max(8, x - padX);
-    const cardW = Math.min(this.w - cardX - 8, Math.max(compact ? 250 : 360, Math.min(this.w * 0.82, size * 7.2)));
+    const cardW = Math.min(this.w - cardX - 8, Math.max(compact ? 220 : 280, Math.min(this.w * 0.78, size * 5.8)));
     const cardH = size + (compact ? 68 : 86);
     const cardY = Math.max(8, y - size - (compact ? 28 : 36));
     PaperCard(ctx, { x: cardX, y: cardY, w: cardW, h: cardH }, {
@@ -2358,7 +2353,7 @@ export class Menu {
     const tx = cardX + padX;
     ctx.font = `bold 10px ${T.font}`;
     ctx.fillStyle = C.paperInkSoft;
-    this._tracked(ctx, 'DEEP SEA ROGUELIKE · 第二章', tx, cardY + (compact ? 22 : 26), 1.8);
+    this._tracked(ctx, '墨 海 手 记 · 第 二 章', tx, cardY + (compact ? 22 : 26), 1.8);
     ctx.font = `bold ${size}px ${T.font}`;
     ctx.fillStyle = tokAlpha(C.paperShadow, 0.9);
     _snapText(ctx, '怒潮孤帆', tx + 1.5, y + 1.8);
@@ -2490,10 +2485,21 @@ export class Menu {
   _renderButtons(ctx) {
     for (const b of this.buttons) {
       if (b.kind === 'primary') this._primaryPlate(ctx, b);
+      else if (b.kind === 'secondary') this._secondaryPlate(ctx, b);
       else if (b.kind === 'util') this._utilRow(ctx, b);
       else if (b.kind === 'link') this._linkRow(ctx, b);
       else this._entryRow(ctx, b);
     }
+  }
+
+  // P21-11 次要入口：纸面描边按钮（与纸面控制台同材质，绝不抢主按钮黄铜实底）
+  _secondaryPlate(ctx, b) {
+    const press = this.pressed && this.pressed.id === b.id;
+    SecondaryButton(ctx, b, {
+      label: b.label, icon: b.icon, tone: 'paper', arrow: true,
+      state: press ? 'pressed' : 'default',
+      size: b.h >= 44 ? 14 : 13, iconSize: 18, cut: 6,
+    });
   }
 
   // 一行小字入口：纸面上的一行墨字 + 分隔点
@@ -4277,6 +4283,98 @@ export class Menu {
       this.selectedMode = mi;
       this._normalizeMode();
       return 'start';
+    }
+    return null;
+  }
+
+  // P21-11「手记」抽屉：一屏收纳其余入口，纸卡列表；主菜单因此保持单一首要按钮。
+  _renderMore(ctx) {
+    const T = theme();
+    const p = this._morePanel;
+    if (!p) return;
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, this.w, this.h);
+    this._paperSheet(ctx, p, this.w, this.h);
+    const pad = this._portrait ? 18 : 24;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = tokAlpha(C.cinnabarDim, 0.92);
+    ctx.font = `bold 10px ${T.font}`;
+    this._tracked(ctx, '航 海 手 记', p.x + pad, p.y + (this._portrait ? 26 : 30), 2.2);
+    ctx.fillStyle = C.paperInk;
+    ctx.font = `bold ${this._portrait ? 24 : 28}px ${T.font}`;
+    _snapText(ctx, '船长手记', p.x + pad, p.y + (this._portrait ? 54 : 60));
+    ctx.fillStyle = C.paperInkSoft;
+    ctx.font = `11px ${T.font}`;
+    _snapText(ctx, `当前 · 单人清图 / ${(this.ships[this.selectedShip] || {}).name || '帆船'} · 其余航务都在这里`, p.x + pad, p.y + (this._portrait ? 72 : 80), p.w - pad * 2 - 48);
+    this._paperCloseX(ctx, this._moreClose);
+    for (const r of this._moreRows) {
+      const press = this.pressed && this.pressed.id === `more_${r.id}`;
+      PaperCard(ctx, { x: r.x, y: r.y + (press ? 1 : 0), w: r.w, h: r.h }, {
+        cut: 6, pressed: press, active: press,
+        fill: press ? C.paperDim : C.paperHi, stroke: tokAlpha(C.paperShadow, 0.9),
+        grainLines: 3, stains: 0, nails: false, shadow: !press,
+      });
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = C.paperInk;
+      ctx.font = `bold ${r.h >= 50 ? 15 : 14}px ${T.font}`;
+      _snapText(ctx, r.label, r.x + 14, r.y + r.h / 2 + 1, r.w - 34);
+      const ax = r.x + r.w - 14, ay = r.y + r.h / 2;
+      ctx.strokeStyle = tokAlpha(C.paperInk, 0.72);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  _moreTap(x, y) {
+    const p = this._morePanel;
+    const inClose = hitBox(this._moreClose, x, y, 0, 44);
+    const inPanel = p && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
+    if (inClose || !inPanel) { this.showMore = false; return null; }
+    for (const r of this._moreRows) {
+      if (!hitBox(r, x, y, 0, 44)) continue;
+      this._tapFeedback(`more_${r.id}`);
+      if (r.id === 'codex') {
+        this._closeModals('showCodex');
+        this.showCodex = true;
+        try { this.career = Career.load(); } catch (e) { /* 存档异常也先打开图鉴 */ }
+        try { this.archive.reload(); } catch (e) { /* 长线档案异常不影响图鉴 */ }
+        this.codexTab = 0; this._achPage = 0;
+        return null;
+      }
+      if (r.id === 'lobby') { this._openLobby(); return null; }
+      if (r.id === 'boss_rush' || r.id === 'daily_tide') {
+        const st = this._modeEntryState(r.id);
+        if (!st.mode) { this._unlockToast = { text: `模式未载入 · ${st.name}`, t: 2.4, age: 0 }; return null; }
+        if (!st.unlocked) {
+          this._unlockToast = { text: `未解锁 · ${st.name} · 条件：${st.condition} · 进度 ${st.progress}`, t: 2.8, age: 0 };
+          return null;
+        }
+        const mi = this.modes.findIndex((m) => m && m.id === r.id);
+        if (mi < 0) return null;
+        this.selectedMode = mi;
+        this._normalizeMode();
+        this.showMore = false;
+        this._lastSfx = 'ui_confirm';
+        return 'start';
+      }
+      if (r.id === 'ship') { this._openShipViewer(); return null; }
+      if (r.id === 'mode') {
+        this._closeModals('showModes');
+        this.showModes = true;
+        this._layoutModes();
+        return null;
+      }
+      if (r.id === 'daily') { this._closeModals('showDaily'); this.showDaily = true; this.dailyMsg = ''; this._layoutDaily(); return null; }
+      if (r.id === 'today') { this._closeModals('showBoard'); this.showBoard = true; return null; }
+      if (r.id === 'help') { this._closeModals('showHelp'); this.showHelp = true; return null; }
+      if (r.id === 'settings') { this._closeModals('showSettings'); this.showSettings = true; this.showFeedback = false; return null; }
+      return null;
     }
     return null;
   }

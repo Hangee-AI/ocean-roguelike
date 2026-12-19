@@ -499,6 +499,49 @@ export class Hud {
     ctx.restore();
   }
 
+  // P21-11：开局 0.35s 淡入、5.4s 淡出的单行操作纸签；不遮船体/敌人/危险区
+  _renderOpeningCue(ctx, w, h, extra) {
+    if (!extra || extra.runT == null || extra.wreck || extra.finished) return;
+    const t = extra.runT;
+    if (t > 5.4) return;
+    const a = Math.min(1, t / 0.35) * Math.min(1, Math.max(0, (5.4 - t) / 0.9));
+    if (a <= 0.01) return;
+    const portrait = w < 520;
+    const items = ['拖动转向', '自动开炮', '冲撞 / 技能'];
+    const fs = portrait ? 11 : 12;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = `bold ${fs}px ${theme().font}`;
+    const gap = portrait ? 6 : 10;
+    const ws = items.map((s) => Math.ceil(ctx.measureText(s).width) + 14);
+    const total = ws.reduce((x, y) => x + y, 0) + gap * (items.length - 1);
+    const bw = Math.min(w - 24, total + 18);
+    const bh = portrait ? 32 : 28;
+    const bx = Math.round((w - bw) / 2);
+    const by = Math.round(portrait ? h - 124 : h - 42);
+    this._paperTag(ctx, bx, by, bw, bh, {
+      fill: C.paperHi, stroke: tokAlpha(C.paperShadow, 0.95), accent: C.brass,
+    });
+    const k = Math.min(1, (bw - 18) / total);
+    let x = bx + 9 + (bw - 18 - total * k) / 2;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < items.length; i++) {
+      const w0 = ws[i] * k;
+      if (i > 0) {
+        ctx.fillStyle = tokAlpha(C.paperInkSoft, 0.5);
+        ctx.beginPath();
+        ctx.arc(x - (gap * k) / 2, by + bh / 2, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = i === 2 ? C.cinnabarDim : C.paperInk;
+      ctx.font = `bold ${fs}px ${theme().font}`;
+      _snapText(ctx, items[i], x + w0 / 2, by + bh / 2 + 1, w0 - 6);
+      x += w0 + gap * k;
+    }
+    ctx.restore();
+  }
+
   // 左上船徽：黄铜切角牌 + 帆船剪影 + 阶数铜点（低血外圈朱砂呼吸）
   _renderShipBadge(ctx, cx, cy, rad, ship, extra, hpK) {
     const s = rad * 1.72;
@@ -4085,6 +4128,8 @@ export class Hud {
     this._renderAnomalyBadge(ctx, w, h, false);
     // 全屏演出叠层
     this._renderOverlay(ctx, w, h, extra);
+    // P21-11 首屏 3 秒操作提示：拖动转向 / 自动开炮 / 冲撞与技能（不阻断输入）
+    this._renderOpeningCue(ctx, w, h, extra);
 
     // 调试行（仅 CONFIG.debug.showStats 打开时显示：FPS / 种子 / 重摇次数 / 校验 / 船位·速度）
     if (!CONFIG.debug || !CONFIG.debug.showStats) return;
