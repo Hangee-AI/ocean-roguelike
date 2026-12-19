@@ -1,0 +1,1 @@
+{"prep": {"showPrep": true, "scene": "menu"}, "scene": {"scene": "game", "ship": "sail"}, "paused": true, "result": {"scene": "result", "result": true}, "errs": [], "externalRequests": []}

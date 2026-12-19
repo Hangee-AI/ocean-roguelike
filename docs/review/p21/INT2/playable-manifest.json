@@ -1,0 +1,28 @@
+{
+  "version": "42e3095",
+  "packageVersion": "P21-INT2 playtest v0 完整版",
+  "builtFrom": "deliver/P21-INT1",
+  "htmlBytes": 6657235,
+  "htmlSha256": "a37371b615f06e816d2c474233d1fc1899049507a691c7242a8de8a3c11b6da4",
+  "zip": {
+    "file": "/workspace/ocean-playtest-p21-v0.zip",
+    "bytes": 4014545,
+    "sha256": "a948ebb8b94fc2b7756e57b9b6b82e3b5634df8071d3cf070836040b735a1dc8"
+  },
+  "minigameZip": {
+    "file": "/workspace/pkg-build-int2/ocean-roguelike-p21-int2-minigame.zip",
+    "bytes": 3094623,
+    "sha256": "1119867452c5325ac8dd9e74c17a1e942746045bf8fd8fcfb238e8c4a6e9f781"
+  },
+  "files": [
+    "README.md",
+    "ocean-roguelike.html",
+    "start-linux.sh",
+    "start-macos.command",
+    "start-windows.bat",
+    "启动说明.txt",
+    "玩家可见更新.md"
+  ],
+  "fileCount": 7,
+  "launchGuide": "ocean-playtest-p21-v0/启动说明.txt"
+}
