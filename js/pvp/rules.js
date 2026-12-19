@@ -1,14 +1,14 @@
-// PvP 规则（§9.3 建设-决战）：数值全部从 js/config.js 读取，与单人模式共用同一张表。
-// 单独建这个文件，是为了让服务端模拟器、开发页、主线模式插件共用同一套规则。
+
+
 import { CONFIG } from '../config.js';
 import { TICK_RATE, SNAPSHOT_RATE } from '../net/protocol.js';
 
-// 合作局团队胜利的 winner 取值（-1 仍表示平局/失败）
+
 export const WINNER_TEAM = -2;
 
 export const PVP_RULES = Object.freeze({
-  duration: 240,                                     // 4:00（建设 2:30 + 决战 1:30）
-  buildEnd: 150,                                     // 2:30 建设期结束
+  duration: 240,                                     
+  buildEnd: 150,                                     
   tickRate: TICK_RATE,
   snapshotRate: SNAPSHOT_RATE,
   arena: {
@@ -30,19 +30,19 @@ export const PVP_RULES = Object.freeze({
   },
   storm: {
     from: CONFIG.race.stormFrom,
-    to: 300,                                         // 决赛圈约 300px
-    time: 90,                                        // 决战期 1:30 内收完
+    to: 300,                                         
+    time: 90,                                        
     offset: CONFIG.race.stormOffset,
     dps: CONFIG.race.stormDps,
-    pull: 26,                                        // 决战期向心浪推（逼贴身）
+    pull: 26,                                        
   },
-  // 竞技场 2.0：经验/等级
+  
   xp: {
     first: 6,
     step: 7,
     maxLevel: 12,
   },
-  // 竞技场 2.0：复活点
+  
   revive: {
     pickupR: 45,
     maxCharges: 1,
@@ -52,7 +52,7 @@ export const PVP_RULES = Object.freeze({
     spawnAt: [25, 70, 115, 160, 205],
     cap: 1,
   },
-  // 竞技场 2.0：BOSS（阶段 5 启用）
+  
   boss: {
     at: 150,
     hp: 900,
@@ -65,7 +65,7 @@ export const PVP_RULES = Object.freeze({
     hp: CONFIG.fish.hp,
     radius: CONFIG.fish.radius,
     speed: 78,
-    chase: 190,                                       // 追击半径
+    chase: 190,                                       
     contactDamage: CONFIG.fish.touchDamage,
     contactCooldown: CONFIG.fish.touchCooldown,
     respawn: 1.4,
@@ -84,7 +84,7 @@ export const PVP_RULES = Object.freeze({
     fish: 1,
     playerSink: 10,
   },
-  // §9.3 决战期双方 30% 翻盘率来自走位：撞船伤害 + 弹道被船体阻挡后靠机动
+  
   collideDamage: 6,
 });
 
@@ -106,14 +106,14 @@ export function easeOutCubic(t) {
   return 1 - (1 - k) ** 3;
 }
 
-// 风暴缩圈：建设期为“预告圈”（active=false），决战期从 from 收到 to
+
 export function stormAt(time, rules = PVP_RULES, center = null) {
   const c = center || { x: rules.arena.width / 2, y: rules.arena.height / 2 };
   if (time < rules.buildEnd) {
     return { x: c.x, y: c.y, r: rules.storm.from, active: false };
   }
   const k = Math.min(1, (time - rules.buildEnd) / rules.storm.time);
-  // 前段留大图、最后 30 秒快速收拢：smoothstep 而不是 easeOut
+  
   const smooth = k * k * (3 - 2 * k);
   const r = rules.storm.from + (rules.storm.to - rules.storm.from) * smooth;
   return { x: c.x, y: c.y, r, active: true };
@@ -122,7 +122,7 @@ export function stormAt(time, rules = PVP_RULES, center = null) {
 export function resolveWinner(ships, time, rules = PVP_RULES, mode = 'pvp') {
   const alive = ships.map((s) => s.alive && s.hp > 0);
   if (mode === 'coop') {
-    // 合作局：只要还有人活着撑到终局即团队胜利；全员沉没则失败
+    
     if (!alive.some(Boolean)) return -1;
     if (time < rules.duration) return -1;
     return WINNER_TEAM;

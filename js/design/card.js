@@ -1,8 +1,8 @@
-// 「墨海手记」统一卡框系统（P20-04）
-// 一个卡框覆盖武器 / 被动 / 召唤 / 补给（道具）/ 进化 / 契约：
-//   纸面打底（PaperCard）+ 稀有度边饰（形状 + 文字双线索）+ 图标主视觉位（P20-06 标准）
-//   + 名称（≤6 字，固定 20px）+ 一句规则（≤2 行，固定 12px）+ 进化提示（1 行，固定 11px）+ 页脚。
-// 约束落在代码里：超出规范只记违规、不缩字号；内容必须改写。
+
+
+
+
+
 import { COLOR as C, FONT, RADIUS, alpha } from './tokens.js';
 import { PaperCard, InkCard, cutPath, brassNail, seal } from './components.js';
 import { drawCardIcon } from './icons.js';
@@ -20,7 +20,7 @@ export const CARD_SPEC = Object.freeze({
   ruleLineH: 17,
   rowRuleLineH: 15,
   hierarchy: Object.freeze(['icon', 'name', 'rule', 'evo', 'footer']),
-  // 规则里不允许出现无法折行的长串（ASCII 连续词 > 12）
+  
   longToken: 12,
 });
 
@@ -56,7 +56,7 @@ function text(ctx, str, x, y, size, weight, color, align = 'left', family = FONT
   ctx.fillText(String(str == null ? '' : str), Math.round(x), Math.round(y));
 }
 
-// 纯中文/混排按字折行；返回 { lines, overflow }，不依赖 Canvas 压缩字号
+
 export function wrapCardLines(ctx, str, maxW, maxLines, size = CARD_SPEC.ruleSize, weight = '') {
   setText(ctx, size, weight);
   const chars = Array.from(String(str || ''));
@@ -81,7 +81,7 @@ export function normalizeCardName(raw) {
   return s;
 }
 
-// 静态 + 实测规范检查（名称 ≤6 字 / 规则 ≤2 行 / 进化提示 1 行 / 无超长不换行词）
+
 export function checkCardSpec(ctx, view, opts = {}) {
   const violations = [];
   const name = String(view.name || '');
@@ -127,7 +127,7 @@ export function drawRarityEdge(ctx, b, key, toneOverride = null) {
   const tone = toneOverride || rr.edge;
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   ctx.save();
-  // 外框：稀有度由线宽/内线/角饰形状区分，颜色只是辅助（色弱可辨）
+  
   const baseCut = Math.max(0, RADIUS.cut - 1);
   cutPath(ctx, { x: b.x + 1.5, y: b.y + 1.5, w: b.w - 3, h: b.h - 3 }, baseCut);
   ctx.strokeStyle = alpha(tone, key === 'common' ? 0.55 : 0.92);
@@ -160,7 +160,7 @@ export function drawRarityEdge(ctx, b, key, toneOverride = null) {
     }
   }
   if (key === 'legendary') {
-    // 传说：上下中央菱形刻记（非颜色线索）
+    
     for (const [px, py] of [[cx, b.y + 1], [cx, b.y + b.h - 1]]) {
       ctx.fillStyle = C.cinnabar;
       ctx.beginPath();
@@ -170,7 +170,7 @@ export function drawRarityEdge(ctx, b, key, toneOverride = null) {
     }
   }
   if (key === 'epic') {
-    // 史诗：左右两侧双刻度（非颜色线索）
+    
     ctx.strokeStyle = alpha(tone, 0.8);
     ctx.lineWidth = 1.4;
     for (const px of [b.x + 2, b.x + b.w - 2]) {
@@ -205,7 +205,7 @@ function backFace(ctx, b, opts = {}) {
   seal(ctx, cx, cy, Math.min(40, Math.max(24, Math.min(b.w, b.h) * 0.24)), '择', { alpha: 0.82, rotate: -0.04 });
 }
 
-// 统一卡框：返回 layout（供命中/探针/规范检查读取）
+
 export function CardFrame(ctx, r, view, opts = {}) {
   const b = { x: r.x, y: r.y, w: r.w, h: r.h };
   const row = opts.layout === 'row';
@@ -217,7 +217,7 @@ export function CardFrame(ctx, r, view, opts = {}) {
   const rr = CARD_RARITY[rarityKey];
   const kindKey = CARD_KIND[view.kind] ? view.kind : 'weapon';
   const kk = CARD_KIND[kindKey];
-  // P21-01 v1.1 视觉回暗黑电影感：升级/奇遇面板用深墨卡面，不再用米白纸卡
+  
   const dark = !!opts.dark;
   const darkEdge = { common: C.brassDim, rare: C.brass, epic: C.brassHi, legendary: C.cinnabarHi }[rarityKey] || C.brass;
   const rarTone = dark ? (rarityKey === 'legendary' ? C.cinnabarHi : rarityKey === 'common' ? C.boneDim : C.brassHi) : rr.tone;
@@ -253,7 +253,7 @@ export function CardFrame(ctx, r, view, opts = {}) {
     return { rect: b, face: 'back', state, stateKey: state, kind: kindKey, rarity: rarityKey, layout: row ? 'row' : 'column' };
   }
 
-  // 卡面打底：P21 v1.1 升级面板用深墨 InkCard（暗黑电影感）；其余仍用 paper 手记
+  
   if (dark) {
     InkCard(ctx, b, {
       cut: 10,
@@ -272,10 +272,10 @@ export function CardFrame(ctx, r, view, opts = {}) {
       lineWidth: rarityKey === 'legendary' ? 1.6 : 1.1,
     });
   }
-  // P20-06 卡框接入 P20-10 图集：按稀有度懒加载（首次遇到该稀有度才拉对应图集）；
-  // 图集未就绪/加载失败时保留原有矢量边饰兜底，保证首帧与离线都不空白。
+  
+  
   let atlasFrameDrawn = false;
-  // 暗黑电影感卡面不走 P20 米白纸卡图集框（其粗金底条/角饰会盖掉深墨卡面），改用矢量黄铜细边
+  
   if (!dark && opts.atlas && typeof opts.atlas.draw9Slice === 'function') {
     const frameId = `card_${rarityKey}/card_frame_${rarityKey}`;
     atlasFrameDrawn = opts.atlas.draw9Slice(ctx, frameId, b.x, b.y, b.w, b.h, {
@@ -284,7 +284,7 @@ export function CardFrame(ctx, r, view, opts = {}) {
   }
   if (!atlasFrameDrawn) drawRarityEdge(ctx, b, rarityKey, dark ? darkEdge : null);
 
-  // 顶带：卡种 + 稀有度（文字 + 点数），色弱不靠色
+  
   ctx.save();
   cutPath(ctx, b, 10);
   ctx.clip();
@@ -296,7 +296,7 @@ export function CardFrame(ctx, r, view, opts = {}) {
 
   const bandBase = b.y + bandH / 2 + 3.5;
   text(ctx, kk.label, b.x + padX, bandBase, CARD_SPEC.kindSize, 'bold', dark ? alpha(C.brassHi, 0.92) : kk.tone);
-  // 稀有度：pips + 文案（从右往左排，避免压到标题）
+  
   setText(ctx, CARD_SPEC.raritySize, 'bold');
   const rarW = ctx.measureText(rr.label).width;
   const pipW = rr.pips * 5;
@@ -323,7 +323,7 @@ export function CardFrame(ctx, r, view, opts = {}) {
     ctx.restore();
   }
 
-  // ── 布局槽（列 / 行共用同一层级顺序：图标→名称→规则→进化→页脚）──
+  
   let iconSize, iconCX, iconCY, nameX, nameY, ruleX, ruleY, ruleW, evoX, evoY, evoW, evoH, footerY;
   const reserved = opts.bottomReserve || 0;
   const footerDividerY = b.y + b.h - footerH - reserved;
@@ -366,7 +366,7 @@ export function CardFrame(ctx, r, view, opts = {}) {
     footerY = footerDividerY + 19;
   }
 
-  // 图标主视觉位：方形版位 + 四角定位线（不是圆团/光圈）；P20-06/P20-01/线描兜底
+  
   const iconColor = dark
     ? (view.kind === 'evolve' || view.kind === 'encounter' ? C.cinnabarHi : C.bone)
     : (selected ? C.paperInkSoft : (view.kind === 'evolve' ? C.cinnabarDim : C.paperInk));
@@ -389,7 +389,7 @@ export function CardFrame(ctx, r, view, opts = {}) {
     monogram: opts.monogram || view.monogram || Array.from(String(view.name || '?'))[0],
   });
   if (view.kind === 'evolve' && view.baseId) {
-    // 进化承接：原武器小方章（木刻线描，方章非圆团）
+    
     const br = Math.max(9, iconSize * 0.17);
     const bx = iconCX + iconSize * 0.46, by = iconCY - iconSize * 0.34;
     ctx.save();
@@ -409,19 +409,19 @@ export function CardFrame(ctx, r, view, opts = {}) {
     });
   }
 
-  // 名称：固定 20px 粗体，不缩字号；超 6 字已被规范层拦截并截断显示
+  
   const nameShown = Array.from(String(view.name || '')).slice(0, CARD_SPEC.nameMax).join('');
   const nameAlign = row ? 'left' : 'center';
   text(ctx, nameShown, nameX, nameY, nameSize, 'bold', fg, nameAlign);
 
-  // 规则：固定 12px，最多 2 行；超行只记违规，不缩字号
+  
   const wrapped = wrapCardLines(ctx, view.rule, ruleW, CARD_SPEC.ruleMaxLines, ruleSize);
   const ruleColor = dark ? C.boneDim : fgSoft;
   for (let i = 0; i < wrapped.lines.length; i++) {
     text(ctx, wrapped.lines[i], ruleX, ruleY + i * ruleLH, ruleSize, '', ruleColor, 'left');
   }
 
-  // 进化提示：1 行墨线签（固定 11px，不缩字号、不换行）
+  
   const evoTone = dark
     ? (view.evoTone === 'ready' ? C.cinnabarHi
       : view.evoTone === 'oneAway' ? C.brassHi
@@ -449,7 +449,7 @@ export function CardFrame(ctx, r, view, opts = {}) {
         : alpha(C.paperInkSoft, 0.34));
   ctx.lineWidth = view.evoTone === 'ready' ? 1.2 : 1;
   ctx.stroke();
-  // 左端箭头刻记（形状线索）
+  
   ctx.fillStyle = evoTone;
   ctx.beginPath();
   const ax = evoX + 8, ay = evoY + evoH / 2;
@@ -463,7 +463,7 @@ export function CardFrame(ctx, r, view, opts = {}) {
   text(ctx, evoText, evoTextX, evoY + evoH / 2 + 4, evoSize,
     view.evoTone === 'ready' || view.evoTone === 'oneAway' ? 'bold' : '', evoTone, evoAlign);
 
-  // 页脚：等级 / 代价收益
+  
   ctx.fillStyle = dark ? alpha(C.brass, 0.32) : alpha(C.paperShadow, 0.78);
   ctx.fillRect(b.x + padX, footerDividerY, b.w - padX * 2, 1);
   const footText = String(view.footer || opts.footer || '');
@@ -478,7 +478,7 @@ export function CardFrame(ctx, r, view, opts = {}) {
     text(ctx, view.levelText, b.x + b.w - padX, nameY, 11, 'bold', dark ? C.boneDim : C.paperInkSoft, 'right', FONT.data);
   }
 
-  // 选中态：墨色压暗 + 朱砂双框 + 「已选」盖章（盖章动效由 stamp 进度驱动）
+  
   if (selected) {
     ctx.save();
     cutPath(ctx, b, 10);
@@ -492,7 +492,7 @@ export function CardFrame(ctx, r, view, opts = {}) {
     const k = opts.stamp == null ? 1 : clamp(opts.stamp, 0, 1);
     const ease = 1 - (1 - k) * (1 - k);
     const ss = (row ? 34 : 42) * (1 + (1 - ease) * 0.85);
-    // 印章盖在图标位右上（不压名称/规则）；行式盖在左侧图标上
+    
     const scx = row ? iconCX : b.x + b.w - 54;
     const scy = row ? iconCY : b.y + bandH + iconSize / 2 + 4;
     if (k < 1) {
@@ -528,7 +528,7 @@ export function CardFrame(ctx, r, view, opts = {}) {
     ctx.restore();
   }
 
-  // 角钉点缀（纸面手记）
+  
   if (opts.nails) {
     brassNail(ctx, b.x + 10, b.y + b.h - 10, 2, { alpha: 0.8 });
     brassNail(ctx, b.x + b.w - 10, b.y + b.h - 10, 2, { alpha: 0.8 });

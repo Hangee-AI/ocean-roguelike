@@ -1,5 +1,5 @@
-// P20「墨海手记」视觉规范：令牌唯一来源 js/design/tokens.js。
-// 这里保留旧 E1 字段名做兼容映射，所有值都从令牌派生，不再出现旧深绿/铜绿散值。
+
+
 import { COLOR as C, alpha } from './design/tokens.js';
 import { InkCard, PaperCard, PrimaryButton, SecondaryButton, cutPath, seal as drawSeal } from './design/components.js';
 
@@ -50,7 +50,7 @@ export const MOTION = {
   },
 };
 
-// 兼容旧导入（其他模块仍读 UI 常量）
+
 export const UI = {
   radius: { panel: 3, card: 2, pill: 2 },
   line: { panel: 1, card: 1 },
@@ -60,8 +60,8 @@ export const UI = {
   overlay: alpha(C.inkWash, 0.92),
 };
 
-// ── 全局文字缩放（设置：标准 / 大 / 特大）──
-// 通过包装 Canvas 2D 上下文的 font setter 实现，所有直接写 ctx.font 的旧代码也一起缩放。
+
+
 let uiScale = 1;
 export function setUiScale(v) {
   const n = Number(v);
@@ -90,11 +90,11 @@ export function patchContext(ctx) {
           const scaled = s === 1 ? raw : raw.replace(/(\d+(?:\.\d+)?)px/g,
             (m, n) => `${Math.round(parseFloat(n) * s * 10) / 10}px`);
           desc.set.call(ctx, scaled);
-        } catch (e) { /* 非标准上下文退回原样 */ }
+        } catch (e) {  }
       },
     });
     ctx.__e1FontPatched = true;
-  } catch (e) { /* 迷你游戏上下文不支持属性覆盖时忽略，文字缩放退化为 HUD 局部 */ }
+  } catch (e) {  }
 }
 
 export function roundRect(ctx, x, y, w, h, r) {
@@ -108,7 +108,7 @@ export function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// 墨海面板：统一走组件库 InkCard（深墨 + 黄铜细边），不再画旧深绿半透明框。
+
 export function drawPanel(ctx, x, y, w, h, opts = {}) {
   if (opts.tone === 'paper') {
     PaperCard(ctx, { x, y, w, h }, {
@@ -124,7 +124,7 @@ export function drawPanel(ctx, x, y, w, h, opts = {}) {
   });
 }
 
-// 兼容旧调用
+
 export function panel(ctx, x, y, w, h, opts = {}) {
   drawPanel(ctx, x, y, w, h, opts);
 }
@@ -150,7 +150,7 @@ export function drawDivider(ctx, x, y, w, a = 0.28) {
   ctx.restore();
 }
 
-// 统一按钮：主按钮 brass / 次级纸墨描边；旧调用仍可用
+
 export function drawButton(ctx, b, label, opts = {}) {
   const style = opts.style || 'ghost';
   const disabled = !!opts.disabled || style === 'disabled';
@@ -165,7 +165,7 @@ export function drawButton(ctx, b, label, opts = {}) {
   }
 }
 
-// 标签：纸签/朱砂印风格（返回绘制宽度）
+
 export function drawTag(ctx, text, x, y, opts = {}) {
   const size = opts.size || 10;
   const tone = opts.tone || 'accent';
@@ -209,7 +209,7 @@ export function drawBar(ctx, x, y, w, h, ratio, opts = {}) {
   ctx.restore();
 }
 
-// 命中区：默认四周扩 4px 触摸容差；重要操作保证 ≥44px
+
 export function hitBox(b, x, y, pad = 0, min = 0) {
   if (!b) return false;
   let left = b.x - pad, right = b.x + b.w + pad;
@@ -219,11 +219,11 @@ export function hitBox(b, x, y, pad = 0, min = 0) {
   return x >= left && x <= right && y >= top && y <= bottom;
 }
 
-// 单色图标缓存：用于 HUD / 物品槽 / 模式图等，保证全界面图标只有单色材质（美术宪法 §5）
+
 const _tintCache = new WeakMap();
 function _mkCanvas(w, h) {
   let c = null;
-  try { if (globalThis.tt && tt.createCanvas) c = tt.createCanvas(); } catch (e) { /* ignore */ }
+  try { if (globalThis.tt && tt.createCanvas) c = tt.createCanvas(); } catch (e) {  }
   if (!c && typeof document !== 'undefined') c = document.createElement('canvas');
   if (!c) return null;
   c.width = Math.max(1, Math.floor(w));

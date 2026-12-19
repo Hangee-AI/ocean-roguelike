@@ -1,5 +1,5 @@
-// P19-06 潮汐异象：每局随机 1 种规则层（与契约/难度/模式共存）
-// 六种都改决策：逆潮/雷暴/血月/鱼汛/沉雾/金潮。只新增本文件 + runEvents/hud 的异象接线。
+
+
 import { CONFIG } from './config.js';
 import { MAPS, MAP_ORDER } from './codexdata.js';
 import { Menu } from './menu.js';
@@ -9,7 +9,7 @@ const TWO_PI = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const ITEM_KINDS = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'stasis', 'tar', 'bell', 'grapple', 'moor'];
 
-// 六种异象数据：文案/规则/图鉴同源；键位与 runEvents / hud 完全一致
+
 export const ANOMALY_ORDER = ['reverseTide', 'thunderstorm', 'bloodMoon', 'fishRun', 'driftFog', 'goldTide'];
 
 export const ANOMALIES = {
@@ -87,8 +87,8 @@ export const ANOMALIES = {
   },
 };
 
-// 异象图鉴挂进现有 08 海图页（与契约同一做法），但只在渲染时临时进入 MAP_ORDER，
-// 不污染成就里的海图口径/存档白名单。
+
+
 export function anomalyCodexKey(id) {
   return `anomaly_${id}`;
 }
@@ -110,7 +110,7 @@ for (const id of ANOMALY_ORDER) {
   }
 }
 
-// 新手第一局只从无致命惩罚池抽（逆潮/鱼汛/沉雾/金潮），之后六种全开
+
 export function anomalyPool(noviceFirst = false) {
   if (!noviceFirst) return ANOMALY_ORDER.slice();
   return ANOMALY_ORDER.filter((id) => ANOMALIES[id].safe);
@@ -174,9 +174,9 @@ function boltPath(ctx, x1, y1, x2, y2, seed) {
   ctx.stroke();
 }
 
-// 图鉴：渲染海图页时临时把 6 条异象挂进 MAP_ORDER（同步 push/pop），
-// 不污染成就/存档/潮汐口径；异象条目始终可读（不要求先收录）。
-// 在 Menu 原型上包一层：主菜单尚未开局时也能在图鉴里查到六种异象。
+
+
+
 function patchCodexRender(proto) {
   if (!proto || proto.__anomalyCodexPatched || typeof proto._renderVoyage !== 'function') return;
   proto.__anomalyCodexPatched = true;
@@ -267,7 +267,7 @@ export class AnomalyRuntime {
         highlights: [],
       };
     }
-    // 本局遇到即在本会话图鉴可见（不写入白名单，不污染成就口径）
+    
     try {
       const key = anomalyCodexKey(this.id);
       for (const arc of [game.archive, game.menu && game.menu.archive]) {
@@ -275,14 +275,14 @@ export class AnomalyRuntime {
         arc.data.maps = arc.data.maps || {};
         if (!((arc.data.maps[key] | 0) > 0)) arc.data.maps[key] = 1;
       }
-    } catch (e) { /* 图鉴显示兜底由 menu 渲染包装处理 */ }
+    } catch (e) {  }
     this._installCommon(game);
     this._init(game);
   }
 
   _installCommon(game) {
     installGameWrappers(game);
-    // 暂停（升级面板）可查：在面板之上补一条异象卡
+    
     if (game.levelup && typeof game.levelup.render === 'function' && !game.levelup.__anomalyWrapped) {
       game.levelup.__anomalyWrapped = true;
       const orig = game.levelup.render.bind(game.levelup);
@@ -384,7 +384,7 @@ export class AnomalyRuntime {
     else if (this.id === 'goldTide') this._updateGoldTide(dt, game);
   }
 
-  // ── 逆潮：单向水流推船与鱼 ─────────────────────────────────────────
+  
   _updateReverseTide(dt, game) {
     const m = this.map;
     const dx = this.dir.cx * this.curSpeed * dt;
@@ -405,7 +405,7 @@ export class AnomalyRuntime {
     }
   }
 
-  // ── 雷暴：周期落雷区，引鱼入圈 / 自己别站圈内 ─────────────────────
+  
   _updateThunderstorm(dt, game) {
     this.nextAt -= dt;
     if (this.nextAt <= 0 && this.zones.length < 3) {
@@ -484,7 +484,7 @@ export class AnomalyRuntime {
     }
   }
 
-  // ── 血月：治疗削弱，精英必掉补给并多给荧光 ─────────────────────────
+  
   _updateBloodMoon(dt, game) {
     const events = game.events;
     if (!events || !events.length) return;
@@ -502,7 +502,7 @@ export class AnomalyRuntime {
     }
   }
 
-  // ── 鱼汛：成片鲱鱼潮压来，抢清场或绕开 ──────────────────────────────
+  
   _updateFishRun(dt, game) {
     const fs = game.fishSchool;
     if (!fs || !Array.isArray(fs.fishes)) return;
@@ -539,7 +539,7 @@ export class AnomalyRuntime {
         this.nextAt = 4;
       }
     }
-    // 鱼潮中心（用于水面涟漪标记）
+    
     let cx = 0, cy = 0, n = 0;
     for (const f of this.shoal) {
       if (!f || f.dead) continue;
@@ -548,7 +548,7 @@ export class AnomalyRuntime {
     this.centroid = n ? { x: cx / n, y: cy / n, n } : null;
   }
 
-  // ── 沉雾：能见度降低，但灯塔/宝箱/危险区高亮 ────────────────────────
+  
   _updateDriftFog(dt, game) {
     const cam = game.camera;
     if (!cam) return;
@@ -598,7 +598,7 @@ export class AnomalyRuntime {
     if (hv) hv.highlights = hs;
   }
 
-  // ── 金潮：宝藏鱼/金箱现身，追宝与保命冲突 ─────────────────────────
+  
   _updateGoldTide(dt, game) {
     const fs = game.fishSchool;
     if (!fs || !Array.isArray(fs.fishes)) return;
@@ -625,7 +625,7 @@ export class AnomalyRuntime {
       }
       g.x = g.f.x;
       g.y = g.f.y;
-      // 靠近船时略向外逃，追宝要追一段
+      
       const p = nearestAlive(game, g.f.x, g.f.y);
       if (p) {
         const dx = g.f.x - p.ship.x;
@@ -739,7 +739,7 @@ export class AnomalyRuntime {
     this.bursts.push({ x: c.x, y: c.y, t: 0.7, max: 0.7, color: '#ffd86a' });
   }
 
-  // ── 世界层渲染（runEvents.render 调用，压在地貌/实体之下）────────────
+  
   render(ctx, cam, time, layer = 'under') {
     if (!cam || !ctx) return;
     if (layer === 'under') {
@@ -853,7 +853,7 @@ export class AnomalyRuntime {
         ctx.beginPath();
         ctx.arc(x, y, z.r - 4, -Math.PI / 2, -Math.PI / 2 + TWO_PI * k);
         ctx.stroke();
-        // 圈心落雷标记
+        
         ctx.globalAlpha = 0.9;
         ctx.strokeStyle = '#fff3b0';
         ctx.lineWidth = 2.4;
@@ -987,7 +987,7 @@ export class AnomalyRuntime {
   _renderGoldEntities(ctx, cam, time) {
     const { vw, vh } = this._view(cam);
     const low = this._low();
-    // 金箱：金色光柱 + 箱体 + 水圈
+    
     for (const c of this.goldChests) {
       if (c.opened) continue;
       const x = c.x - cam.x;
@@ -1022,7 +1022,7 @@ export class AnomalyRuntime {
       ctx.fillRect(x - 3, y + 4, 6, 9);
       ctx.restore();
     }
-    // 宝藏鱼：金环 + 闪光
+    
     for (const g of this.goldFish) {
       if (!g.f || g.f.dead) continue;
       const x = g.f.x - cam.x;
@@ -1053,7 +1053,7 @@ export class AnomalyRuntime {
       }
       ctx.restore();
     }
-    // 开启/击杀金屑
+    
     for (const b of this.bursts) {
       const x = b.x - cam.x, y = b.y - cam.y;
       const k = 1 - b.t / b.max;
@@ -1069,11 +1069,11 @@ export class AnomalyRuntime {
   }
 }
 
-// ── 血月对治疗来源的统一削弱（只包实例，不改 game.js/config.js）────────
+
 function installGameWrappers(game) {
   if (!game || game.__anomalyWrapped) return;
   game.__anomalyWrapped = true;
-  // 每局重开先清掉上一局异象引用（BossRush 等跳过 runEvents.update 的模式不残留旧异象）
+  
   const origReset = game._resetRun;
   if (typeof origReset === 'function' && !game.__anomalyResetWrapped) {
     game.__anomalyResetWrapped = true;

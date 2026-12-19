@@ -1,4 +1,4 @@
-// 竞技场 2.0 卡池：只使用 PvP 安全武器 + 可落地被动，主机权威生成/校验。
+
 import { CONFIG } from '../config.js';
 
 export const WEAPON_IDS = ['broadside', 'lightning', 'frost', 'ballista', 'mine', 'beacon', 'whalesong'];

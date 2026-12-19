@@ -1,4 +1,4 @@
-// 竞技场 2.0：非模态三选一。只读 view.self.choice，动作交给 session 校验。
+
 const GOLD = '#d8b978';
 const INK = '#d6f2f4';
 const DIM = 'rgba(214,242,244,0.62)';
@@ -50,7 +50,7 @@ export class PvpChoiceUI {
     const cardH = h < 600 ? 62 : h < 800 ? 72 : 84;
     const ph = 66 + 3 * cardH + 2 * 8 + 12;
     const px = w - pw - 8;
-    // 压在顶部血条/比分区之下，避免挡住敌方血条
+    
     const py = Math.max(8, Math.min(h - ph - 8, h < 800 ? 84 : 92));
     this._panel = { x: px, y: py, w: pw, h: ph };
     this._close = { x: px + pw - 36, y: py + 10, w: 26, h: 26 };
@@ -180,7 +180,7 @@ export class PvpChoiceUI {
     ctx.restore();
   }
 
-  // 返回 true = 点击被 UI 消费（不再成为摇杆原点）
+  
   onTap(x, y, view, w, h) {
     const self = view && view.self;
     const pending = self ? (self.pending || 0) : 0;

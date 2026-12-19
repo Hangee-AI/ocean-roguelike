@@ -1,15 +1,15 @@
-// 生涯战绩（发售路线图 §3：局外补「图鉴/战绩」页）
-// 事实源：js/archive.js。runs/wins/bestKills/bestScore/bestTime/bossKills 六项累计
-// 只以 archive 为准；本档降级为派生视图，仅保留 archive 未覆盖的展示字段
-// （死因 / 最近 5 局 / 连胜 / 连击 / 峰值 DPS / 图鉴解锁态）。
-// 存档版本号保持 5：字段结构未变，旧包回滚时仍能读取扩展字段。
+
+
+
+
+
 import {
   readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
 } from './storage.js';
 import { loadArchiveData, isArchiveFuture } from './archive.js';
 
 const KEY = 'nuchaogufan_career_v1';
-const LEGACY_KEY = 'ocean_career_v1'; // 改名前的旧键：只读迁移，保留一个版本
+const LEGACY_KEY = 'ocean_career_v1'; 
 const SAVE_VERSION = 5;
 const RECENT_MAX = 5;
 const FUTURE_TEXT = '生涯存档来自更高版本，已只读保护，不会覆盖原档';
@@ -27,12 +27,12 @@ function blank() {
     bestDps: 0,
     deathsByCause: {},
     bossKills: 0,
-    streak: 0,     // 当前连续成功撤离次数
-    bestStreak: 0, // 历史最长连胜
-    recent: [],    // 最近 5 局速览：{ w, k, s, t, c }
-    seenW: [],     // 图鉴已见过的武器/被动 id（路线图 §3 图鉴解锁态）
-    seenE: [],     // 已见过的进化形态名
-    seenAll: false, // v3 旧档迁移：有航次但无追踪数据时视为全解锁，避免老玩家被清零
+    streak: 0,     
+    bestStreak: 0, 
+    recent: [],    
+    seenW: [],     
+    seenE: [],     
+    seenAll: false, 
     updatedAt: 0,
   };
 }
@@ -42,7 +42,7 @@ function clampCount(v) {
   return Math.max(0, Math.min(999999, n));
 }
 
-// 本地只读扩展字段；六项累计稍后由 applyArchive 覆盖成事实源的值。
+
 function readLocal() {
   try {
     const raw = readStored(KEY, LEGACY_KEY);
@@ -76,7 +76,7 @@ function readLocal() {
       t: Math.max(0, Math.round((Number(r && r.t) || 0) * 10) / 10),
       c: String((r && r.c) || 'unknown').slice(0, 16),
     })) : [];
-    // 图鉴解锁态（v4）：旧档有航次但没追踪过，视为全解锁，避免老玩家进度被清零
+    
     c.seenAll = !!d.seenAll || (((d.v | 0) < 4) && c.runs > 0);
     c.seenW = Array.isArray(d.seenW)
       ? d.seenW.filter((s) => typeof s === 'string').map((s) => s.slice(0, 24)).slice(0, 64) : [];
@@ -90,13 +90,13 @@ function readLocal() {
     }
     return c;
   } catch (e) {
-    // 无存档/损坏：按空档处理，不影响本局
+    
     return blank();
   }
 }
 
 function write(c) {
-  // 更高版本的生涯档只读保护：回滚包不覆盖新版本写入的扩展字段。
+  
   if (isFutureSave(KEY, SAVE_VERSION)) {
     reportSaveNotice(KEY, 'future', FUTURE_TEXT);
     return false;
@@ -104,7 +104,7 @@ function write(c) {
   try { tt.setStorageSync(KEY, JSON.stringify({ ...c, v: SAVE_VERSION })); return true; } catch (e) { return false; }
 }
 
-// 把事实源（archive）的六项累计覆盖到派生视图上。
+
 function applyArchive(c, arc) {
   const runs = Math.max(0, arc.runs | 0);
   c.runs = runs;
@@ -127,7 +127,7 @@ function expected(arc) {
   };
 }
 
-// 两处应有的值是否一致；不一致时返回可读差异清单。
+
 function counterDiffs(c, arc) {
   const want = expected(arc);
   const out = [];
@@ -141,7 +141,7 @@ function counterDiffs(c, arc) {
 }
 
 export class Career {
-  // 派生视图：六项来自 archive，扩展字段来自本档。
+  
   static load() {
     return Career.derive(null);
   }
@@ -152,15 +152,15 @@ export class Career {
     return c;
   }
 
-  // run: { win, kills, score, time, causeKey, bossKills, comboBest, dpsPeak }
-  // 六项累计以 archive 当前值为基线 + 本局，保证与 archive.record 写出的结果一致。
+  
+  
   static record(run = {}) {
     const future = isArchiveFuture();
     const arc = loadArchiveData();
     const c = readLocal();
     const win = !!run.win;
     const t = Math.round((Number(run.time) || 0) * 10) / 10;
-    // 未来版本档案不可读时只记扩展字段，不用空档覆盖六项累计。
+    
     if (!future) {
       const runs = Math.max(0, arc.runs | 0) + 1;
       c.runs = runs;
@@ -195,12 +195,12 @@ export class Career {
     return c;
   }
 
-  // 图鉴解锁（路线图 §3 / §6 P3）：结算时把本局持有过的武器/被动与进化形态记入，
-  // 返回本次新增条数；只写存档，不改结算/遗物落库时机。
+  
+  
   static markSeen(weapons = {}, evoNames = [], out = null) {
     const c = readLocal();
     if (!isArchiveFuture()) applyArchive(c, loadArchiveData());
-    // v3 旧档迁移为全解锁：不再补录、不返回“新解锁”，避免老玩家结算被误报 +N
+    
     if (c.seenAll) {
       if (out) { out.weapons = []; out.evolutions = []; }
       return 0;
@@ -225,10 +225,10 @@ export class Career {
     return added;
   }
 
-  // 运行期断言：结算落库后两处应有的值必须一致；不一致只打日志，交给下次启动自愈。
+  
   static assertConsistent(tag = '结算后') {
     try {
-      if (isArchiveFuture()) return true; // 未来档不可读：不误报，也不降级
+      if (isArchiveFuture()) return true; 
       const diffs = counterDiffs(readLocal(), loadArchiveData());
       if (diffs.length) {
         console.warn(`[career] ${tag}与事实源 archive 不一致（下次启动按 archive 自愈）：${diffs.join('；')}`);
@@ -240,10 +240,10 @@ export class Career {
     }
   }
 
-  // 启动自愈：以 archive 为准重算 career 六项累计，扩展字段原样保留。
+  
   static reconcile() {
     try {
-      if (isArchiveFuture()) return false; // 未来档不可读：保留 career 原值，等新版本处理
+      if (isArchiveFuture()) return false; 
       const arc = loadArchiveData();
       const c = readLocal();
       const diffs = counterDiffs(c, arc);

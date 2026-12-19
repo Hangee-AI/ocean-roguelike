@@ -1,20 +1,20 @@
-// Shared by the water effects: the water ramp, droplets that fly over a water surface seen at a low angle and
-// land with rings, ripple trains, lacy foam, foam billows, wet stone. Files starting with _ are helpers.
-// The droplet sprites (a pixel, a shaded 2x2, a round bead with a highlight, each trailing a tail along its
-// motion) are adapted from Sprite Fusion's open-source blood (https://www.spritefusion.com/pixel-art-vfx/blood),
-// MIT License, Copyright (c) 2026 Hugo Duprez.
+
+
+
+
+
 
 import { noise, noise2, TAU, WHITE, hex } from "../../core/index.js";
 
-/** Water, deep to white: deep color only in shadow, tinted middles, white crests. */
+
 export const WATER = ["#0a1630", "#123063", "#1b5596", "#2a7fc4", "#45a9e3", "#86d3f5", "#cdf1ff", "#ffffff"];
-/** Wet stone for props (lips, basins, vents), outline to highlight. */
+
 export const ROCK = ["#141219", "#221f2b", "#34303f", "#4a4558", "#655f74", "#8a8498"];
 
-/**
- * A droplet at (x, y) moving at (vx, vy) px/s: s 1 is a pixel, 2 a shaded 2x2, 3 a round bead with a
- * highlight; a tail trails back along its motion, longer the faster it goes. C: an 8-step water ramp.
- */
+
+
+
+
 export function bead(p, x, y, vx, vy, s, C, a = 1) {
   const sp = Math.hypot(vx, vy) || 1, ux = vx / sp, uy = vy / sp, tail = Math.min(5, sp * 0.011);
   if (tail >= 1) p.line(x - ux * (tail + 1), y - uy * (tail + 1), x - ux * 1.2, y - uy * 1.2, (u) => (u < 0.45 ? C[3] : s > 1 ? C[5] : C[4]), a);
@@ -31,11 +31,11 @@ export function bead(p, x, y, vx, vy, s, C, a = 1) {
   } else p.dot(x, y, sp > 160 ? C[6] : C[5], a);
 }
 
-/**
- * Droplets in flight over a flat surface seen at a low angle: x across, z into the screen (negative is far),
- * h height above the surface; on screen they sit at (x, z * sy - h). Gravity pulls h down; when a drop
- * reaches the surface it calls onLand(drop) and is gone. add({ x, z, h, vx, vz, vh, s (1..3), life, delay }).
- */
+
+
+
+
+
 export class Drops {
   constructor({ sy = 0.22, g = 820, drag = 0.35, onLand = null } = {}) {
     this.sy = sy;
@@ -77,7 +77,7 @@ export class Drops {
       }
     }
   }
-  /** Draw the drops behind z = 0 ("back"), in front of it ("front"), or all. */
+  
   draw(p, C, layer) {
     for (const d of this.list) {
       if (d.delay > 0 || (layer === "back" && d.z >= 0) || (layer === "front" && d.z < 0)) continue;
@@ -88,13 +88,13 @@ export class Drops {
   }
 }
 
-/**
- * A ripple on a surface seen at a low angle: a train of n crests gap px apart around (cx, cy), squashed by sy,
- * the outer crest brightest. k 0..1+ strength: a crisp 1 px crest that steps down the ramp as k falls and
- * only breaks into dashes at the very end. half: 0 the whole ring, -1 the far half (draw it behind things),
- * 1 the near half. hot: a white crest. glint: a white catch-light on the near side. wob: px the crest wanders
- * in and out round the ring, so it isn't a perfect ellipse.
- */
+
+
+
+
+
+
+
 export function ring(p, cx, cy, r, sy, k, C, { n = 2, gap = 3, half = 0, hot = false, glint = 0, seed = 0, wob = 0 } = {}) {
   if (k <= 0.02 || r < 0.5) return;
   for (let j = 0; j < n; j++) {
@@ -104,9 +104,9 @@ export function ring(p, cx, cy, r, sy, k, C, { n = 2, gap = 3, half = 0, hot = f
     for (let i = 0; i < m; i++) {
       const a = (i / m) * TAU, s = Math.sin(a), near = s > 0;
       if ((half > 0 && !near) || (half < 0 && near)) continue;
-      // as it weakens the crest breaks into glinting dashes (whole pixels, no dither), fixed to the ring
+      
       if (noise(a * 4.7 + seed * 13.1 + j * 5.3, seed) * 0.65 + noise(a * 11.3 + seed * 7.7, seed + 3) * 0.35 < need) continue;
-      // the near side and the side toward the light (upper left) read brighter
+      
       const lit = kj * (near ? 1 : 0.7) * (0.88 - 0.12 * Math.cos(a));
       const c = hot && near && j === 0 ? WHITE : C[lit > 0.7 ? 6 : lit > 0.38 ? 5 : 4], ra = wob ? rr + wob * noise(a * 2.6 + seed * 1.9 + j, seed + 11) : rr;
       const x = cx + Math.cos(a) * ra, y = cy + s * ra * sy;
@@ -121,10 +121,10 @@ export function ring(p, cx, cy, r, sy, k, C, { n = 2, gap = 3, half = 0, hot = f
   }
 }
 
-/**
- * Ripples that spread and fade: add(x, z, r0, r1, life, { n, gap, k, hot (seconds of white crest), glint, delay }).
- * update(dt); draw(p, C, half) with half as in ring().
- */
+
+
+
+
 export class Ripples {
   constructor({ sy = 0.22 } = {}) {
     this.sy = sy;
@@ -148,10 +148,10 @@ export class Ripples {
   }
 }
 
-/**
- * Lacy foam floating on the surface around (cx, cy), over an rx x ry patch: the crests of a noise field make
- * a white net with holes, thinning out as k falls (1 thick, 0 gone). t drifts it; seed picks the pattern.
- */
+
+
+
+
 export function lace(p, cx, cy, rx, ry, k, C, t, seed = 0) {
   if (k <= 0.01 || rx < 1) return;
   const sy = ry / rx;
@@ -166,10 +166,10 @@ export function lace(p, cx, cy, rx, ry, k, C, t, seed = 0) {
   });
 }
 
-/**
- * Mist: soft puffs with no hard edge (alpha falls off to the rim), lit on top, that swell, drift on a slowing
- * push and thin away. add(x, y, vx, vy, r0, r1, life, color, a, delay); update(dt); draw(p, haze).
- */
+
+
+
+
 export class Mist {
   constructor() {
     this.list = [];
@@ -210,7 +210,7 @@ export class Mist {
   }
 }
 
-/** A billow of churning foam: a shadowed underside, a white body, a lit cap. a < 1 dithers it away. */
+
 export function billow(p, x, y, r, C, a = 1) {
   if (r < 0.9) return p.dot(x, y, C[6], a);
   p.circle(x + r * 0.12, y + r * 0.2, r, C[4], a);
@@ -218,7 +218,7 @@ export function billow(p, x, y, r, C, a = 1) {
   if (r > 1.6) p.circle(x - r * 0.3, y - r * 0.32, r * 0.46, WHITE, a);
 }
 
-/** A pebble or rock: lit upper left, shaded lower right, a dark rim. ST: a 6-step stone ramp (ROCK). */
+
 export function pebble(p, x, y, r, ST) {
   p.shade(x - r - 1, y - r - 1, x + r + 1, y + r + 1, (px, py, o) => {
     const dx = px - x, dy = py - y, d = Math.hypot(dx * 1.1, dy);

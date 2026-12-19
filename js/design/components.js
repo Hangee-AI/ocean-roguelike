@@ -1,5 +1,5 @@
-// 「墨海手记」组件库（Canvas 2D）
-// 所有组件只读 tokens.js；支持默认/按下/禁用/聚焦四态，命中区与绘制同源，触控 ≥44px。
+
+
 import { COLOR, FONT, TYPE, SPACE, RADIUS, STROKE, SHADOW, TEXTURE, MOTION, TOUCH, alpha } from './tokens.js';
 
 const C = COLOR;
@@ -55,7 +55,7 @@ function hash(n) {
   return x - Math.floor(x);
 }
 
-// 旧纸纤维纹理：确定性、低对比，只画在裁切后的纸面内
+
 export function paperGrain(ctx, r, opts = {}) {
   const b = rectOf(r);
   const clip = opts.clip !== false;
@@ -73,7 +73,7 @@ export function paperGrain(ctx, r, opts = {}) {
     ctx.lineTo(Math.round(fx + len), Math.round(fy) + 0.5);
     ctx.stroke();
   }
-  // 两三处墨渍/水痕：手记纸的呼吸感，不抢正文
+  
   const stains = opts.stains == null ? 2 : opts.stains;
   for (let i = 0; i < stains; i++) {
     const sx = b.x + hash(i * 11.3 + b.w * 0.023) * b.w;
@@ -90,7 +90,7 @@ export function paperGrain(ctx, r, opts = {}) {
   ctx.restore();
 }
 
-// 黄铜扣/铆钉：左上受光的一颗小铜钉
+
 export function brassNail(ctx, x, y, r = TEXTURE.nailRadius, opts = {}) {
   ctx.save();
   ctx.globalAlpha *= opts.alpha == null ? 1 : opts.alpha;
@@ -119,7 +119,7 @@ export function brassNail(ctx, x, y, r = TEXTURE.nailRadius, opts = {}) {
   ctx.restore();
 }
 
-// 细黄铜刻度线（甲板仪表）：从 x0..x1 均分，长短交替
+
 export function brassTicks(ctx, x, y, w, count, opts = {}) {
   const n = Math.max(2, count | 0);
   const len = opts.len || 4;
@@ -138,7 +138,7 @@ export function brassTicks(ctx, x, y, w, count, opts = {}) {
   ctx.restore();
 }
 
-// 绳索：两股绞线的简化横绳
+
 export function rope(ctx, x1, y1, x2, y2, opts = {}) {
   const w = opts.width || TEXTURE.ropeWidth;
   const a = opts.alpha == null ? 0.9 : opts.alpha;
@@ -169,7 +169,7 @@ export function rope(ctx, x1, y1, x2, y2, opts = {}) {
   ctx.restore();
 }
 
-// 朱砂印章：方印 + 手刻缺口 + 白文/朱文两种
+
 export function seal(ctx, cx, cy, size, text, opts = {}) {
   const s = Math.max(16, size || 32);
   const tone = opts.tone === 'outline' ? C.cinnabar : (opts.color || C.cinnabar);
@@ -188,7 +188,7 @@ export function seal(ctx, cx, cy, size, text, opts = {}) {
   } else {
     ctx.fillStyle = tone;
     ctx.fill();
-    // 印泥斑驳：低对比缺色
+    
     ctx.fillStyle = alpha(C.paper, 0.18);
     for (let i = 0; i < 4; i++) {
       const px = -s * 0.42 + hash(i * 3.17 + s) * s * 0.84;
@@ -204,7 +204,7 @@ export function seal(ctx, cx, cy, size, text, opts = {}) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (chars.length <= 2) {
-    // 竖排：上字下字（印章更像样）
+    
     chars.forEach((ch, i) => {
       const yy = chars.length === 1 ? 1 : (i === 0 ? -fsize * 0.52 : fsize * 0.52);
       ctx.fillText(ch, 0, yy + 1);
@@ -215,7 +215,7 @@ export function seal(ctx, cx, cy, size, text, opts = {}) {
   ctx.restore();
 }
 
-// 手绘箭头图标（菜单/组件通用）：统一线宽、圆角端点、木刻感
+
 export function glyph(ctx, name, cx, cy, size, color = C.bone, lw = STROKE.line) {
   const h = size / 2;
   ctx.save();
@@ -325,7 +325,7 @@ export function glyph(ctx, name, cx, cy, size, color = C.bone, lw = STROKE.line)
   ctx.restore();
 }
 
-// 墨海卡（局内/弹层）：深墨底 + 黄铜细边 + 角钉，不用深绿半透明
+
 export function InkCard(ctx, r, opts = {}) {
   const b = rectOf(r);
   const oy = opts.pressed ? 1 : 0;
@@ -343,7 +343,7 @@ export function InkCard(ctx, r, opts = {}) {
   cutPath(ctx, { x, y, w, h }, cut, opts.cutOpts || {});
   ctx.fillStyle = fill;
   ctx.fill();
-  // 左上受光 / 右下压暗：单主光
+  
   ctx.save();
   cutPath(ctx, { x, y, w, h }, cut, opts.cutOpts || {});
   ctx.clip();
@@ -351,7 +351,7 @@ export function InkCard(ctx, r, opts = {}) {
   ctx.fillRect(x, y, w, 1.5);
   ctx.fillStyle = alpha(C.shadow, 0.34);
   ctx.fillRect(x, y + h - 1.5, w, 1.5);
-  // 甲板木纹/刻度感：极淡横向纹
+  
   if (opts.grain !== false) {
     for (let i = 0; i < 4; i++) {
       const gy = y + hash(x * 0.021 + i * 4.7 + h * 0.013) * h;
@@ -364,7 +364,7 @@ export function InkCard(ctx, r, opts = {}) {
   ctx.strokeStyle = line;
   ctx.lineWidth = opts.lineWidth || STROKE.line;
   ctx.stroke();
-  // 内描线：只做一层，避免层级超过两级
+  
   if (opts.innerLine) {
     cutPath(ctx, { x: x + 4, y: y + 4, w: w - 8, h: h - 8 }, Math.max(0, cut - 3), opts.cutOpts || {});
     ctx.strokeStyle = alpha(C.brass, 0.20);
@@ -385,7 +385,7 @@ export function InkCard(ctx, r, opts = {}) {
   ctx.restore();
 }
 
-// 旧纸卡（局外/三选）：骨白纸面 + 墨字 + 黄铜扣 + 朱砂印
+
 export function PaperCard(ctx, r, opts = {}) {
   const b = rectOf(r);
   const oy = opts.pressed ? 1 : 0;
@@ -403,7 +403,7 @@ export function PaperCard(ctx, r, opts = {}) {
   cutPath(ctx, { x, y, w, h }, cut, opts.cutOpts || {});
   ctx.fillStyle = fill;
   ctx.fill();
-  // 纸张受光：上缘亮、下缘暗
+  
   ctx.save();
   cutPath(ctx, { x, y, w, h }, cut, opts.cutOpts || {});
   ctx.clip();
@@ -448,7 +448,7 @@ const btnBase = (opts) => {
   return state;
 };
 
-// 主按钮：黄铜底 + 墨字 + 切角；一屏只出现一个
+
 export function PrimaryButton(ctx, r, opts = {}) {
   const b = rectOf(r);
   const state = btnBase(opts);
@@ -478,12 +478,12 @@ export function PrimaryButton(ctx, r, opts = {}) {
   ctx.save();
   cutPath(ctx, { x, y, w, h }, cut);
   ctx.clip();
-  // 顶部受光 + 底部压暗
+  
   ctx.fillStyle = disabled ? alpha(C.bone, 0.06) : alpha(C.brassHi, pressed ? 0.35 : 0.72);
   ctx.fillRect(x, y, w, Math.max(2, h * 0.34));
   ctx.fillStyle = alpha(C.brassDeep, pressed ? 0.26 : 0.16);
   ctx.fillRect(x, y + h * 0.62, w, h * 0.38);
-  // 刻线：黄铜牌边
+  
   ctx.strokeStyle = alpha(C.brassDeep, 0.45);
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -533,7 +533,7 @@ export function PrimaryButton(ctx, r, opts = {}) {
   return { state, rect: { x: b.x, y: b.y, w, h } };
 }
 
-// 次级按钮：纸面/深墨两种语境，描边为主、绝不与主按钮抢黄铜实底
+
 export function SecondaryButton(ctx, r, opts = {}) {
   const b = rectOf(r);
   const state = btnBase(opts);
@@ -608,7 +608,7 @@ export function SecondaryButton(ctx, r, opts = {}) {
   return { state, rect: { x: b.x, y: b.y, w, h } };
 }
 
-// 图标按钮：触控区 ≥44（调用方给 44×44），黄铜圈 + 木刻/线描图标
+
 export function IconButton(ctx, r, opts = {}) {
   const b = rectOf(r);
   const state = btnBase(opts);
@@ -651,7 +651,7 @@ export function IconButton(ctx, r, opts = {}) {
   return { state, rect: { x: b.x, y: b.y, w: b.w, h: b.h } };
 }
 
-// 页签：纸面/墨面通用，选中态黄铜下划线 + 朱砂点
+
 export function Tabs(ctx, r, items = [], active = 0, opts = {}) {
   const b = rectOf(r);
   const dark = opts.tone !== 'paper';
@@ -681,7 +681,7 @@ export function Tabs(ctx, r, items = [], active = 0, opts = {}) {
   ctx.restore();
 }
 
-// 进度/血量条：黄铜刻度尺。HUD 与纸面通用；无需再套黑框
+
 export function Bar(ctx, r, opts = {}) {
   const b = rectOf(r);
   const k = clamp(Number(opts.value) || 0, 0, 1);
@@ -704,7 +704,7 @@ export function Bar(ctx, r, opts = {}) {
   if (k > 0) {
     ctx.fillStyle = fill;
     ctx.fillRect(b.x + 1, b.y + 1, Math.max(0, (b.w - 2) * k), Math.max(0, h - 2));
-    // 顶部细高光
+    
     ctx.fillStyle = alpha(opts.hi || C.bone, 0.24);
     ctx.fillRect(b.x + 1, b.y + 1, Math.max(0, (b.w - 2) * k), Math.max(1, (h - 2) * 0.34));
   }
@@ -741,7 +741,7 @@ export function Bar(ctx, r, opts = {}) {
   ctx.restore();
 }
 
-// 提示气泡：纸签 + 墨字；自动翻转避免出屏
+
 export function Tooltip(ctx, anchor, text, opts = {}) {
   const a = rectOf(anchor);
   const dark = opts.tone === 'dark';
@@ -776,13 +776,13 @@ export function Tooltip(ctx, anchor, text, opts = {}) {
   return r;
 }
 
-// 模态层：全屏墨色遮罩 + 纸/墨主面板；单模态原则由调用方保证
+
 export function Modal(ctx, w, h, opts = {}) {
   const scrim = opts.scrim == null ? 0.93 : opts.scrim;
   ctx.save();
   ctx.fillStyle = alpha(C.inkWash, scrim);
   ctx.fillRect(0, 0, w, h);
-  // 暗角与纸纹：不叠第二块面板
+  
   const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75);
   g.addColorStop(0, alpha(C.ink, 0));
   g.addColorStop(1, alpha(C.inkWash, 0.72));
@@ -814,7 +814,7 @@ export function Modal(ctx, w, h, opts = {}) {
   return p;
 }
 
-// 轻提示：顶部/底部纸签，不打断操作
+
 export function Toast(ctx, w, h, text, opts = {}) {
   const size = opts.size || TYPE.small;
   ctx.save();
@@ -835,7 +835,7 @@ export function Toast(ctx, w, h, text, opts = {}) {
   return { x, y, w: bw, h: bh };
 }
 
-// 图标徽章：木刻/铜版画线描图标 + 可选等级；直接接入 SVG 图标表
+
 export function IconBadge(ctx, r, opts = {}) {
   const b = rectOf(r);
   const tone = opts.tone || 'ink';
@@ -875,9 +875,9 @@ export function IconBadge(ctx, r, opts = {}) {
   ctx.restore();
 }
 
-// 安全区：返回扣除刘海/圆角后的可用矩形；绘制与点击共用
-// P21-13 列表行（统一组件）：纸面/深墨两种语境，支持默认/按下/不可用/锁定四态；
-// 命中区与绘制同源（hit）≥44px。用于手记抽屉、模式列表等纵向入口。
+
+
+
 export function ListRow(ctx, r, opts = {}) {
   const b = rectOf(r);
   const state = opts.disabled ? 'disabled' : (opts.locked ? 'locked' : (opts.pressed ? 'pressed' : 'default'));

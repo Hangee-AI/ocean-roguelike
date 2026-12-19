@@ -1,5 +1,5 @@
-// 舷侧火炮（§5.2 一句话规则：自动向两侧齐射）
-// 原型B：等级成长 → 满级 + 风帆满级 → 进化「连环炮阵」：每舷扇形 7 连发 + 命中点燃烧海面
+
+
 import { CONFIG } from './config.js';
 import { fishDamageMul } from './content.js';
 import { applyStatus, statusSystem } from './statuses.js';
@@ -15,19 +15,19 @@ export class Cannon {
   reset() {
     this.level = 1;
     this.evolved = false;
-    this.variant = 'base';  // P21-02 branch: 裂浪重炮（只朝鱼多的一舷、贯穿震湿）
+    this.variant = 'base';  
     this._pairSide = 1;
-    this.intervalMul = 1;   // 装填被动
-    this.loaderRefill = 0;  // 舷炮装填（重做）：每次击沉回填的冷却秒数
+    this.intervalMul = 1;   
+    this.loaderRefill = 0;  
     this._killFeed = 0;
     this.timer = 0;
-    this.followT = 0;       // 帆船·顺浪追射的延时（0 = 无待发追射）
-    this.followLeft = 0;    // 熟练度「双联舵」：顺浪追射剩余轮数
+    this.followT = 0;       
+    this.followLeft = 0;    
     this.bullets = [];
     this.flashes = [];
     this.burning = [];
     this.blasts = [];
-    // 对象池：舷炮齐射每 0.4~1s 一批，回收复用避免持续分配
+    
     this._bulletPool = [];
     this._flashPool = [];
     this._blastPool = [];
@@ -52,7 +52,7 @@ export class Cannon {
     const branch = this.evolved && this.variant === 'branch';
     const base = w.interval[this.level - 1];
     const tuned = base * (this.intervalMul || 1) * (this.ship.cdMul || 1);
-    // P21-02 分支射速与 P21-08 潮涌射速叠加（潮涌结束即恢复）
+    
     const surgeK = (this.ship.surgeT || 0) > 0
       ? Math.max(0.5, (CONFIG.surge && CONFIG.surge.fireRateMul) || 0.72) : 1;
     if (!this.evolved) return tuned * surgeK;
@@ -67,12 +67,12 @@ export class Cannon {
     return base * (1 + (this.damageBuff || 0)) * (branch ? (CONFIG.evolution.evoBroadsideBranchDmg || 2.35) : 1);
   }
 
-  // 冲阵炮闸等改造触发的一轮额外齐射（走当前舷炮形态，不改装填计时）
+  
   extraVolley(events) {
     this._fire(events, false, null);
   }
 
-  // targets：PvP 决战期的可命中敌船（player 对象）；传 null 表示只打鱼
+  
   update(dt, fishes, events, targets = null) {
     const c = CONFIG.cannon;
     this._killFeed = 0;
@@ -81,7 +81,7 @@ export class Cannon {
     if (this.timer <= 0) {
       this.timer = this.interval;
       this._fire(events, false, fishes);
-      // 帆船·顺浪连射：顺浪滑行时在主齐射后补一轮追射，逆风/停船只有单轮。
+      
       if (sailRide) {
         const rc = this.ship.ruleCfg || {};
         this.followLeft = Math.max(1, Math.min(3, rc.followCount || 1));
@@ -105,7 +105,7 @@ export class Cannon {
       }
     }
 
-    // 子弹推进与命中
+    
     for (let i = this.bullets.length - 1; i >= 0; i--) {
       const b = this.bullets[i];
       b.x += b.vx * dt;
@@ -140,7 +140,7 @@ export class Cannon {
               if (!b.hitSet) b.hitSet = new Set();
               b.hitSet.add(f);
               this._heavyHit(b, f, events, fishes);
-              // P21-08 潮涌穿透同样作用于分支重弹：剩余穿透次数 > 0 时继续飞
+              
               if ((b.pierceLeft || 0) > 0) {
                 b.pierceLeft -= 1;
                 this._explode(b.x, b.y, b.damage, fishes, events, !!b.follow);
@@ -151,7 +151,7 @@ export class Cannon {
               break;
             }
             b.lastHit = f;
-            // P21-08 潮涌穿透：剩余穿透次数 > 0 时炮弹穿身继续飞，不原地消失
+            
             if ((b.pierceLeft || 0) > 0) {
               b.pierceLeft -= 1;
               this._explode(b.x, b.y, b.damage, fishes, events, !!b.follow);
@@ -169,12 +169,12 @@ export class Cannon {
       }
     }
 
-    // 舷炮装填：本帧击沉的鱼推进下一轮装填（上限 0.24s，怪海清屏才会滚雪球）
+    
     if (this.loaderRefill > 0 && this._killFeed > 0) {
       this.timer = Math.max(0, this.timer - Math.min(0.24, this._killFeed * this.loaderRefill));
     }
 
-    // 燃烧海面：持续伤害
+    
     const evo = CONFIG.evolution;
     for (let i = this.burning.length - 1; i >= 0; i--) {
       const p = this.burning[i];
@@ -192,7 +192,7 @@ export class Cannon {
           const dx = p.x - f.x, dy = p.y - f.y;
           const rr = evo.burnRadius + f.radius;
           if (dx * dx + dy * dy < rr * rr) {
-            // 进化：燃烧海面把"燃烧"挂到鱼身上；有油污则继续放大
+            
             applyStatus(f, 'burn', {
               events, playerId: this.ship.playerId, evolved: true,
               mods: this.ship.statusMods, x: f.x, y: f.y,
@@ -222,7 +222,7 @@ export class Cannon {
     }
   }
 
-  // 裂浪重炮：重炮弹贯穿命中即震退并打湿，落点掀起一圈小范围震爆（不引燃火墙）
+  
   _heavyHit(b, f, events, fishes = null) {
     const c = CONFIG.cannon;
     const evo = CONFIG.evolution || {};
@@ -240,7 +240,7 @@ export class Cannon {
       f.x += Math.cos(ang) * (evo.evoBroadsideBranchKnock || 34) * ks;
       f.y += Math.sin(ang) * (evo.evoBroadsideBranchKnock || 34) * ks;
     }
-    // 落点震爆：重炮在鱼群里掀开一片，避免单侧窄线在无道具局清不动群
+    
     const spR = evo.evoBroadsideBranchSplashR || 60;
     const spK = evo.evoBroadsideBranchSplash || 0.35;
     if (fishes && spK > 0) {
@@ -281,7 +281,7 @@ export class Cannon {
     }
   }
 
-  // 炮弹落点溅射：命中点周围一圈鱼一起吃伤害（成环鱼群才会"炸开"）
+  
   _explode(x, y, damage, fishes, events, follow = false) {
     const c = CONFIG.cannon;
     const bl = this._blastPool.pop() || {};
@@ -296,14 +296,14 @@ export class Cannon {
       const rr = c.splashRadius + f.radius;
       if (dx * dx + dy * dy < rr * rr) {
         hitAny = true;
-        // 进化炮阵：炮弹命中点引燃鱼身
+        
         if (this.evolved) {
           applyStatus(f, 'burn', {
             events, playerId: this.ship.playerId, evolved: true,
             mods: this.ship.statusMods, x: f.x, y: f.y,
           });
         }
-        // 帆船熟练度 4/5 级：追射落点附带冻缓/击退（只作用于顺浪追射）
+        
         if (follow && mf.slow) {
           applyStatus(f, 'chill', {
             events, playerId: this.ship.playerId, slowT: rcfg.followSlow || 0.8,
@@ -328,16 +328,16 @@ export class Cannon {
       }
     }
     if (!hitAny) events.push({ type: 'hit', x, y, damage, miss: true, src: 'cannon' });
-    // 进化：命中点灼烧海面
+    
     if (this.evolved) {
-      // 燃烧海面同屏上限 128 片（常态到不了）；对象池复用避免每发炮弹新建
+      
       while (this.burning.length >= 128) {
         this._recycle(this._burnPool, this.burning.shift(), 128);
       }
       const bp = this._burnPool.pop() || {};
       bp.x = x; bp.y = y; bp.t = CONFIG.evolution.burnTime; bp.tick = 0; bp.seed = Math.random() * 6.28;
       this.burning.push(bp);
-      // 火落进油污区 → 整个油区爆燃
+      
       statusSystem.igniteAt(x, y, c.splashRadius + 40, {
         events, fishes, playerId: this.ship.playerId,
       });
@@ -358,7 +358,7 @@ export class Cannon {
       shots = evo.evoBroadsideBranchShots || 1;
       spread = evo.evoBroadsideBranchSpread || 0;
       speed = c.bulletSpeed * (evo.evoBroadsideBranchSpeedMul || 1.3);
-      // 裂浪重炮：只看鱼多的那一舷；两舷一样多时左右轮换
+      
       let left = 0, right = 0;
       const range = 320;
       if (fishes) {
@@ -407,7 +407,7 @@ export class Cannon {
       mf.heavy = branch;
       this.flashes.push(mf);
     }
-    // 一次齐射只报一声（音效层再限频），不按炮弹数量叠音；带 playerId 用于开火镜头反馈
+    
     events.push({ type: 'cannon', x: s.x, y: s.y, playerId: s.playerId, branch });
   }
 
@@ -415,7 +415,7 @@ export class Cannon {
     const c = CONFIG.cannon;
     const evo = CONFIG.evolution;
 
-    // 燃烧海面（进化后）：焦黑油膜 + 几簇摇曳火舌，不再用亮核/光斑
+    
     for (const p of this.burning) {
       const px = p.x - cam.x, py = p.y - cam.y;
       const k = Math.min(1, p.t / evo.burnTime);
@@ -426,7 +426,7 @@ export class Cannon {
       ctx.beginPath();
       ctx.ellipse(px, py, evo.burnRadius * 1.05, evo.burnRadius * 0.55, 0, 0, Math.PI * 2);
       ctx.fill();
-      // 火舌：不对称的三角/弧线，向上偏，像贴着水面烧
+      
       ctx.globalAlpha = 0.30 * k * flick;
       ctx.fillStyle = '#b84614';
       for (let i = 0; i < 4; i++) {
@@ -459,7 +459,7 @@ export class Cannon {
       ctx.restore();
     }
 
-    // 命中溅射：纸白泡沫环 + 墨线，高对比但不刺眼
+    
     for (const bl of this.blasts) {
       const px = bl.x - cam.x, py = bl.y - cam.y;
       const k = bl.t / c.blastTime;
@@ -476,7 +476,7 @@ export class Cannon {
       ctx.restore();
     }
 
-    // 装填末段：两舷炮口微亮蓄势（高频连射只用余烬级亮度，不抢视野）
+    
     if (this.level > 0 && this.timer > 0 && this.timer < 0.15) {
       const k = 1 - this.timer / 0.15;
       const s = this.ship;
@@ -503,7 +503,7 @@ export class Cannon {
       }
     }
 
-    // 玩家子弹：黄铜/骨白尖梭弹（P20-05 统一弹道编码，替代圆形光球）
+    
     for (const b of this.bullets) {
       const px = b.x - cam.x, py = b.y - cam.y;
       const a = Math.atan2(b.vy, b.vx);
@@ -515,7 +515,7 @@ export class Cannon {
       ctx.restore();
     }
 
-    // 炮口：一团缓慢外散的灰白硝烟，没有焰锥和火星
+    
     for (const f of this.flashes) {
       const px = f.x - cam.x, py = f.y - cam.y;
       const k = f.t / c.muzzleFlashTime;
@@ -540,7 +540,7 @@ export class Cannon {
         ctx.arc(ox - 2, oy - 1.5, rr * 0.62, 0, Math.PI * 2);
         ctx.fill();
       }
-      // 潮涌炮口：贴浪的两道短水线（非圆形光环），读得出"这一轮炮更快更穿"
+      
       if (f.surge) {
         ctx.globalAlpha = k * 0.62;
         ctx.strokeStyle = ART.verdigLight;

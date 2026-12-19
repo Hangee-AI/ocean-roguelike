@@ -1,5 +1,5 @@
-// 调度层（§4）：压力曲线 + 经验等级
-// 肉鸽的心脏在这里：改表=改节奏，逻辑里不出现具体数字
+
+
 import { CONFIG } from './config.js';
 import { FEEL } from './content.js';
 
@@ -25,8 +25,8 @@ export class Director {
     this.totalKills = 0;
   }
 
-  // 前期升级更快：Lv1~Lv6 用 FEEL 表（1→2 只需 15 经验），Lv7 起回到原增长曲线。
-  // 4→6 级略抬后 6→7 回落，整体经验量与原来接近，首次进化仍卡在 ~1:30。
+  
+  
   xpFor(level) {
     const g = CONFIG.progression;
     const t = FEEL.growth.xpTable;
@@ -42,7 +42,7 @@ export class Director {
     return phaseAt(this.time);
   }
 
-  // 返回本次连升的级数
+  
   addXp(n) {
     const g = CONFIG.progression;
     this.xp += n;

@@ -1,56 +1,56 @@
-// 逐图水体结构层 + 独有机制
-// 与 seagl（通用水面着色）/ config（数值平衡）分开：这里只处理"这张图长什么样"
-// 与"这张图怎么玩"，常量全部就近定义，避免动数值线。
-//
-// 渲染：renderBiomeWater 在 GL 水面合成之后、实体之前调用，画水面结构
-// （环礁浅水带 / 冰板与冰裂 / 渔村暖浅水 / 墓场浑水 / 裂谷吸力纹）。
-// 更新：updateBiome 在船与炮弹更新之后调用，跑逐图机制
-// （冰漂移+撞碎 / 渔屋点燃+补给 / 残骸挡弹+打捞 / 裂谷吸力+落石）。
+
+
+
+
+
+
+
+
 import { ISLES_GOLD } from './islesgold.js';
 import { STRAIT_GOLD, GRAVEYARD_GOLD, TRENCH_GOLD, REEF_GOLD } from './biomegold.js';
 import { ART, WARN, hexA as artHexA, dangerDisc } from './artstyle.js';
 
-// 逐图机制常量：刻意不放进 config.js，避免与数值平衡线互相覆盖
+
 const MAP_FX = {
   trench: {
-    pull: 360,          // 向心吸力（px/s² 量级，按距离平方衰减）
-    fallEvery: 4.6,     // 沟缘落石基础间隔（秒）；越靠中心越短
-    fallDamage: 0.06,   // 单次落石伤害（最大船体的比例）
+    pull: 360,          
+    fallEvery: 4.6,     
+    fallDamage: 0.06,   
   },
 };
 
 const TWO_PI = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-// ── 状态 ──────────────────────────────────────────────────────────────
+
 export function createBiomeState(map, tier) {
   const fx = map.fx || {};
   return {
     style: fx.style || map.styleId || 'lagoon',
     tier: tier || 'high',
     t: 0,
-    cracks: [],     // 撞冰/破冰裂纹特效
-    falls: [],      // 裂谷落石（预警 → 命中）
+    cracks: [],     
+    falls: [],      
     fallT: 3.2,
-    burnFx: [],     // 渔屋起火余烬
+    burnFx: [],     
     supplyT: 0,
     hitCd: 0,
-    hutHurtT: 0,    // 火舌舔船的飘字间隔
+    hutHurtT: 0,    
     spreadSaid: false,
-    villageObj: null, // 开局渔船目标（仅渔村浅滩）
-    // 其余四图的 30 秒小目标 + 地形反馈
+    villageObj: null, 
+    
     iceObj: null,
     graveObj: null,
     trenchObj: null,
     reefObj: null,
-    bursts: [],     // 碎冰爆裂
-    spores: [],     // 珊瑚孢子云
-    debris: [],     // 裂谷落石堆（有寿命的临时掩体）
+    bursts: [],     
+    spores: [],     
+    debris: [],     
     banner: {},
   };
 }
 
-// ── 机制更新 ──────────────────────────────────────────────────────────
+
 export function updateBiome(game, dt) {
   const map = game && game.mapGen && game.mapGen.map;
   if (!map || !map.fx) return;
@@ -65,7 +65,7 @@ export function updateBiome(game, dt) {
   else if (style === 'vortex') updateTrench(game, map, st, dt);
   else updateLagoon(game, map, st, dt);
 
-  // 特效寿命
+  
   for (let i = st.cracks.length - 1; i >= 0; i--) {
     st.cracks[i].t -= dt;
     if (st.cracks[i].t <= 0) st.cracks.splice(i, 1);
@@ -96,7 +96,7 @@ export function updateBiome(game, dt) {
     spores[i].t -= dt;
     if (spores[i].t <= 0) spores.splice(i, 1);
   }
-  // 落石堆：有寿命的临时掩体，到期从地图礁石里移除
+  
   const rocks = (map && map.rocks) || [];
   const debris = st.debris || (st.debris = []);
   for (let i = debris.length - 1; i >= 0; i--) {
@@ -118,9 +118,9 @@ function aliveShips(game) {
   return out;
 }
 
-// 礁湖：环礁唯一缺口处有单向洋流（洋流本身由 map.currents + Sea.currentAt 生效），
-// 这里额外把"通过缺口的船"向外圈推一把，让唯一入口在操作上也能感知。
-// 珊瑚不是装饰：挡炮弹/水弹，给鱼群改道；打碎它则喷出孢子，船和鱼一起遭殃。
+
+
+
 function updateLagoon(game, map, st, dt) {
   const gap = map.gapAngle;
   if (gap !== undefined) {
@@ -141,7 +141,7 @@ function updateLagoon(game, map, st, dt) {
   for (const L of corals) if (L.sporeCd > 0) L.sporeCd -= dt;
   updateReefObjective(game, map, st, dt);
   if (corals.length) {
-    // 炮弹打中珊瑚：弹被吃掉，珊瑚喷孢子（反噬：自己也会被孢子压住）
+    
     for (const p of game.players || []) {
       const bullets = p && p.cannon && p.cannon.bullets;
       if (!bullets || !bullets.length) continue;
@@ -157,7 +157,7 @@ function updateLagoon(game, map, st, dt) {
         }
       }
     }
-    // 鱼的水弹/墨汁被珊瑚吃掉（掩体）
+    
     const proj = game.fishSchool && game.fishSchool.projectiles;
     if (proj && proj.length) {
       for (let i = proj.length - 1; i >= 0; i--) {
@@ -165,7 +165,7 @@ function updateLagoon(game, map, st, dt) {
         if (coralAt(corals, b.x, b.y, C)) proj.splice(i, 1);
       }
     }
-    // 鱼群绕开珊瑚：近战鱼要绕路，珊瑚因此成为真正的掩体
+    
     const fishes = game.fishSchool && game.fishSchool.fishes;
     if (fishes) {
       for (const f of fishes) {
@@ -183,7 +183,7 @@ function updateLagoon(game, map, st, dt) {
       }
     }
   }
-  // 孢子云：鱼被持续灼伤并减速，船被压速；贴在里面会一起掉血
+  
   if (st.spores.length) {
     st.coralHurtT = (st.coralHurtT || 0) - dt;
     const fishes = game.fishSchool && game.fishSchool.fishes;
@@ -233,7 +233,7 @@ function coralAt(corals, x, y, C) {
   return null;
 }
 
-// 前 30 秒：在珊瑚花园里采一株活珊瑚，换一份补给
+
 function updateReefObjective(game, map, st, dt) {
   const O = REEF_GOLD.objective;
   if (st.reefObj === undefined) st.reefObj = null;
@@ -309,8 +309,8 @@ function updateReefObjective(game, map, st, dt) {
   }
 }
 
-// 冰裂海峡：浮冰漂移 + 撞冰减速 + 撞碎开新通道
-// 碎裂不是纯特效：冰棱会割伤贴得太近的船，也会冻慢并打死周围的鱼。
+
+
 function updateIce(game, map, st, dt) {
   const fx = map.fx;
   for (const rock of fx.floes || []) {
@@ -320,7 +320,7 @@ function updateIce(game, map, st, dt) {
     rock.y = D.by + Math.cos(st.t * D.spd * 0.83 + D.ph) * D.ampY;
   }
   updateIceObjective(game, map, st, dt);
-  // 炮弹也能敲碎薄冰：站远了打是开道，站近了打是自找冰棱
+  
   for (const p of game.players || []) {
     const bullets = p && p.cannon && p.cannon.bullets;
     if (!bullets || !bullets.length) continue;
@@ -339,7 +339,7 @@ function updateIce(game, map, st, dt) {
       const dd = Math.hypot(s.x - rock.x, s.y - rock.y);
       if (dd < rock.r + 96) nearIce = true;
       if (dd > rock.r + (s.radius || 20) + 8) continue;
-      // 贴冰：累计撞击（0.55s 内只记一次），薄冰撞够次数后碎裂成可通行碎冰区
+      
       if (st.hitCd > 0) continue;
       st.hitCd = 0.55;
       strikeIce(game, map, st, rock, 'ram');
@@ -360,7 +360,7 @@ function fragileIceAt(map, x, y, pad = 0) {
   return null;
 }
 
-// 记一次撞击；够次数就碎裂
+
 function strikeIce(game, map, st, rock, cause) {
   rock.hits = (rock.hits || 0) + 1;
   const need = rock.gate ? 3 : 2;
@@ -372,7 +372,7 @@ function strikeIce(game, map, st, rock, cause) {
   shatterIce(game, map, st, rock, cause);
 }
 
-// 冰盖碎裂：开通道（救命） / 冰棱割船（害人） / 冻慢并打死周围的鱼
+
 function shatterIce(game, map, st, rock, cause) {
   if (rock.sunk) return;
   const B = STRAIT_GOLD.shatter;
@@ -380,7 +380,7 @@ function shatterIce(game, map, st, rock, cause) {
   st.cracks.push({ x: rock.x, y: rock.y, r: rock.r * B.crackRadius, t: 1.5, max: 1.5 });
   st.bursts.push({ x: rock.x, y: rock.y, r: B.radius, t: B.burstTime, max: B.burstTime });
   game.camera && game.camera.addShake(5);
-  // 圈内的鱼被冰棱打中并冻慢
+  
   const fishes = game.fishSchool && game.fishSchool.fishes;
   if (fishes) {
     for (const f of fishes) {
@@ -392,7 +392,7 @@ function shatterIce(game, map, st, rock, cause) {
       f.slowT = Math.max(f.slowT || 0, B.fishSlow);
     }
   }
-  // 船：近处被冰棱割伤，圈内被浪推开
+  
   for (const s of aliveShips(game)) {
     const dx = s.x - rock.x, dy = s.y - rock.y;
     const d = Math.hypot(dx, dy) || 1;
@@ -419,7 +419,7 @@ function shatterIce(game, map, st, rock, cause) {
   }
 }
 
-// 前 30 秒：撞开离出生点最近的封口冰盖，换一条新水道与一箱补给
+
 function updateIceObjective(game, map, st, dt) {
   if (st.iceObj === undefined) st.iceObj = null;
   if (st.iceObj && (st.iceObj.done || st.iceObj.skipped)) return;
@@ -487,11 +487,11 @@ function completeIceObjective(game, st, o) {
   }
 }
 
-// 渔村浅滩：浅水拖慢 + 开局救渔船 + 火势蔓延/烧鱼/烧船 + 村口补给
+
 function updateVillage(game, map, st, dt) {
   const fx = map.fx;
   const F = ISLES_GOLD.fire;
-  // 浅滩减速（沙洲 r 内）
+  
   for (const s of aliveShips(game)) {
     for (const sh of fx.shoals || []) {
       if (Math.hypot(s.x - sh.x, s.y - sh.y) > (sh.r || 70)) continue;
@@ -500,9 +500,9 @@ function updateVillage(game, map, st, dt) {
       s.vy *= k;
     }
   }
-  // 开局目标：先把湾口那条渔船拖回湾里（救人也是救己）
+  
   updateVillageObjective(game, map, st, dt);
-  // 炮弹点燃渔屋
+  
   for (const p of game.players || []) {
     const bullets = p && p.cannon && p.cannon.bullets;
     if (!bullets || !bullets.length) continue;
@@ -518,14 +518,14 @@ function updateVillage(game, map, st, dt) {
       igniteHut(game, st, hit, 'bullet');
     }
   }
-  // 燃烧结算：烧完掉补给；烧到一半引燃邻屋；火舌同时烧鱼、烧船
+  
   const burning = [];
   for (const L of fx.huts || []) {
     if (!(L.burning > 0)) continue;
     L.burning -= dt;
     L.burnAge = (L.burnAge || 0) + dt;
     burning.push(L);
-    // 火借风势：烧到一半，点着最近的一间还没烧的屋子
+    
     if (!L.spreadDone && L.burnAge >= F.spreadDelay) {
       L.spreadDone = true;
       let next = null, nd = Infinity;
@@ -547,7 +547,7 @@ function updateVillage(game, map, st, dt) {
       }
     }
   }
-  // 火光：把怕火的鱼群引成一圈，圈内的鱼被烤死
+  
   const fishes = game.fishSchool && game.fishSchool.fishes;
   if (fishes && burning.length) {
     for (const f of fishes) {
@@ -561,7 +561,7 @@ function updateVillage(game, map, st, dt) {
       const dx = f.x - near.x, dy = f.y - near.y;
       const d = nd || 1;
       if (nd < F.fearRadius) {
-        // 怕火：往火圈外躲，却又被火光牵着，最后挤在火边
+        
         f.x += (dx / d) * F.fearSpeed * dt;
         f.y += (dy / d) * F.fearSpeed * dt;
       } else {
@@ -575,7 +575,7 @@ function updateVillage(game, map, st, dt) {
       }
     }
   }
-  // 火舌舔船：贴着烧着的渔屋会被迫挪开（也给出可读的受击回执）
+  
   if (burning.length) {
     st.hutHurtT = (st.hutHurtT || 0) - dt;
     for (const s of aliveShips(game)) {
@@ -604,7 +604,7 @@ function updateVillage(game, map, st, dt) {
     st.burnFx[i].t -= dt;
     if (st.burnFx[i].t <= 0) st.burnFx.splice(i, 1);
   }
-  // 村口补给：村中心附近没有补给节点时，每 22s 补一个修理包（持续供给点）
+  
   const v = fx.village;
   if (!v) return;
   st.supplyT -= dt;
@@ -618,7 +618,7 @@ function updateVillage(game, map, st, dt) {
   }
 }
 
-// 点着一间渔屋：炮弹、蔓延、BOSS 暴怒都走这里，保证燃烧表现一致
+
 function igniteHut(game, st, L, cause) {
   if (!L || L.burnt || L.burning > 0) return;
   L.burning = 4.2;
@@ -634,8 +634,8 @@ function igniteHut(game, st, L, cause) {
   }
 }
 
-// 开局小目标：把离出生点最近的那条渔船拖回湾里。
-// 完成给分、给两件补给、补一点船体；水面用一圈呼吸的金线标出来。
+
+
 function updateVillageObjective(game, map, st, dt) {
   const O = ISLES_GOLD.objective;
   if (st.villageObj === undefined) st.villageObj = null;
@@ -690,7 +690,7 @@ function updateVillageObjective(game, map, st, dt) {
   }
   obj.hold += dt;
   if (obj.hold < O.hold) return;
-  // 完成：渔船归湾，烧剩的补给归你
+  
   obj.done = true;
   obj.boat.rescued = true;
   if (game.hud) game.hud.score += O.score;
@@ -720,7 +720,7 @@ function updateVillageObjective(game, map, st, dt) {
   }
 }
 
-// 渔船目标的水面标记：一圈呼吸的金线 + 拖拽进度弧，不占 HUD
+
 function drawVillageObjectiveMark(ctx, cam, st, t) {
   const o = st && st.villageObj;
   if (!o || o.done || o.skipped || !o.boat) return;
@@ -729,7 +729,7 @@ function drawVillageObjectiveMark(ctx, cam, st, t) {
   if (!inView(cam, x, y, 180)) return;
   const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
   ctx.save();
-  // P20-08：目标点走「灯金实线双环 + 4 向菱形刻线」，不用移动虚线（让位给敌方危险区编码）
+  
   ctx.globalAlpha = 0.72 + 0.18 * pulse;
   ctx.strokeStyle = ART.ink;
   ctx.lineWidth = 4.0;
@@ -746,7 +746,7 @@ function drawVillageObjectiveMark(ctx, cam, st, t) {
     const dx = x + Math.cos(a) * (O.markerR + 6), dy = y + Math.sin(a) * (O.markerR + 6);
     ctx.beginPath(); ctx.moveTo(dx, dy - 4); ctx.lineTo(dx + 4, dy); ctx.lineTo(dx, dy + 4); ctx.lineTo(dx - 4, dy); ctx.closePath(); ctx.fill();
   }
-  // 已经贴住时，画一段进度弧（拖船读条）
+  
   if (o.hold > 0) {
     ctx.globalAlpha = 0.95;
     ctx.strokeStyle = ART.bone ? ART.bone : ART.paperLight;
@@ -758,13 +758,13 @@ function drawVillageObjectiveMark(ctx, cam, st, t) {
   ctx.restore();
 }
 
-// 通用目标圈：一圈呼吸虚线 + 可选的读条弧（hold/holdNeed）
+
 function drawObjectiveRing(ctx, cam, x, y, markerR, color, t, hold, holdNeed) {
   const sx = x - cam.x, sy = y - cam.y;
   if (!inView(cam, sx, sy, 200)) return;
   const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
   ctx.save();
-  // 目标圈统一灯金实线双环 + 菱形刻线（与敌方红虚线+斜纹彻底分区）
+  
   ctx.globalAlpha = 0.70 + 0.20 * pulse;
   ctx.strokeStyle = ART.ink;
   ctx.lineWidth = 4.0;
@@ -811,7 +811,7 @@ function drawTrenchObjectiveMark(ctx, cam, st, t) {
   if (!o || o.done || o.skipped) return;
   const O = TRENCH_GOLD.objective;
   drawObjectiveRing(ctx, cam, o.x, o.y, O.markerR, ART.amber, t, o.hold, O.hold);
-  // 晶石本体：一枚缓慢旋转的冷光菱形
+  
   const x = o.x - cam.x, y = o.y - cam.y;
   if (!inView(cam, x, y, 120)) return;
   ctx.save();
@@ -839,7 +839,7 @@ function drawReefObjectiveMark(ctx, cam, st, t) {
   drawObjectiveRing(ctx, cam, o.garden.x, o.garden.y, O.markerR, ART.amber, t, o.hold, O.hold);
 }
 
-// 碎冰爆裂：一圈向外炸开的白裂
+
 function drawIceBursts(ctx, cam, st) {
   for (const b of st.bursts || []) {
     const x = b.x - cam.x, y = b.y - cam.y;
@@ -865,7 +865,7 @@ function drawIceBursts(ctx, cam, st) {
   }
 }
 
-// 珊瑚孢子：低透明度的粉白雾团，边界清楚，读得出"这里不能久留"
+
 function drawSpores(ctx, cam, st, t) {
   for (const sp of st.spores || []) {
     const x = sp.x - cam.x, y = sp.y - cam.y;
@@ -893,7 +893,7 @@ function drawSpores(ctx, cam, st, t) {
   }
 }
 
-// 落石堆：碎石轮廓 + 剩余寿命的余震光，读成"临时掩体，会消失"
+
 function drawDebris(ctx, cam, st, t) {
   for (const d of st.debris || []) {
     const r = d.rock;
@@ -919,11 +919,11 @@ function drawDebris(ctx, cam, st, t) {
   }
 }
 
-// 沉船墓场：残骸挡炮弹 + 鱼群绕行 + 贴船打捞得道具
+
 function updateGraveyard(game, map, st, dt) {
   const fx = map.fx;
   const wrecks = fx.wrecks || [];
-  // 残骸挡弹：炮弹进入残骸范围即被吞掉（海战掩体）
+  
   for (const p of game.players || []) {
     const bullets = p && p.cannon && p.cannon.bullets;
     if (!bullets || !bullets.length) continue;
@@ -937,7 +937,7 @@ function updateGraveyard(game, map, st, dt) {
       if (blocked) bullets.splice(i, 1);
     }
   }
-  // 鱼群绕行残骸
+  
   const fishes = game.fishSchool && game.fishSchool.fishes;
   if (fishes) {
     for (const f of fishes) {
@@ -954,7 +954,7 @@ function updateGraveyard(game, map, st, dt) {
       }
     }
   }
-  // 打捞：贴着残骸低速停留；收益是道具，风险是停船时鱼群会被残骸里的动静引来
+  
   const G = GRAVEYARD_GOLD.salvage;
   const GOOD = ['powder', 'ghost', 'vortex', 'horn', 'cloak', 'repair'];
   updateGraveObjective(game, map, st, dt);
@@ -971,7 +971,7 @@ function updateGraveyard(game, map, st, dt) {
       if (d > (L.r || 58) + 46) { L.salvageT = 0; continue; }
       if (spd > 65) { L.salvageT = 0; continue; }
       L.salvageT = (L.salvageT || 0) + dt;
-      // 打捞时残骸里的动静把附近的鱼往这边引（停船越久，围过来的越多）
+      
       if (L.salvageT > 0.25 && fishes) {
         for (const f of fishes) {
           if (!f || f.dead || f.scared > 0) continue;
@@ -992,7 +992,7 @@ function updateGraveyard(game, map, st, dt) {
         x: L.x + Math.cos(st.t) * 20, y: L.y + Math.sin(st.t) * 16,
         kind, taken: false, salvage: true,
       });
-      // 同一残骸第二次起：翻得更深，也多拿一件，但会吃一口"怨气"
+      
       if (deep) {
         const kind2 = GOOD[Math.floor((game.eventRand ? game.eventRand() : Math.random()) * GOOD.length)];
         for (let i = 0; i < G.extraItems; i++) {
@@ -1023,7 +1023,7 @@ function updateGraveyard(game, map, st, dt) {
   }
 }
 
-// 前 30 秒：打捞起离出生点最近的那艘残骸，第一网额外给一份补给
+
 function updateGraveObjective(game, map, st, dt) {
   if (st.graveObj === undefined) st.graveObj = null;
   if (st.graveObj && (st.graveObj.done || st.graveObj.skipped)) return;
@@ -1089,7 +1089,7 @@ function completeGraveObjective(game, st, L, owner) {
   }
 }
 
-// 深渊裂谷：持续吸力（越靠中心越强）+ 沟缘落石 + 中心更好掉落
+
 function updateTrench(game, map, st, dt) {
   const T = map.fx.trench;
   if (!T) return;
@@ -1102,7 +1102,7 @@ function updateTrench(game, map, st, dt) {
     s.vy += (dy / d) * k;
   }
   updateTrenchObjective(game, map, st, dt);
-  // 碎石堆挡鱼的水弹/墨汁：落石砸出的掩体不只是好看
+  
   const proj = game.fishSchool && game.fishSchool.projectiles;
   if (proj && proj.length && st.debris.length) {
     for (let i = proj.length - 1; i >= 0; i--) {
@@ -1115,14 +1115,14 @@ function updateTrench(game, map, st, dt) {
       }
     }
   }
-  // 落石：越靠中心间隔越短；以最近玩家为锚在沟缘附近落
+  
   st.fallT -= dt;
   if (st.fallT <= 0) {
     const s = nearestShip(game, T.x, T.y);
     let focus = 0;
     if (s) focus = clamp(1 - Math.hypot(s.x - T.x, s.y - T.y) / T.r1, 0, 1);
     st.fallT = MAP_FX.trench.fallEvery * (1 - 0.45 * focus);
-    // 落石走局内种子随机流：Math.random() 会让同种子/同操作跨批漂移（非视觉逻辑）
+    
     const rnd = game.eventRand || Math.random;
     const a = s ? Math.atan2(s.y - T.y, s.x - T.x) + (rnd() - 0.5) * 0.7 : rnd() * TWO_PI;
     const rr = T.r1 * (0.82 + rnd() * 0.2);
@@ -1134,7 +1134,7 @@ function updateTrench(game, map, st, dt) {
   }
 }
 
-// 前 30 秒：在沟缘采一块裂谷晶；吸力与落石会把这段路变成一次真正的走位
+
 function updateTrenchObjective(game, map, st, dt) {
   const O = TRENCH_GOLD.objective;
   if (st.trenchObj === undefined) st.trenchObj = null;
@@ -1191,7 +1191,7 @@ function updateTrenchObjective(game, map, st, dt) {
   if (game.hud) game.hud.score += O.score;
   game.eventScore = (game.eventScore || 0) + O.score;
   s.hp = Math.min(s.maxHp, s.hp + s.maxHp * O.heal);
-  // 晶石的浮力把船往沟外弹一把：这是"完成小目标"最直接的回报
+  
   const T = map.fx.trench;
   if (T) {
     const dx = o.x - T.x, dy = o.y - T.y;
@@ -1239,7 +1239,7 @@ function nearestPlayerShip(game, x, y) {
 
 function strikeFall(game, st, f) {
   const F = TRENCH_GOLD.fall;
-  // 冲击波先把船往外推，再判定落点伤害：落石因此改变走位，而不只是扣血
+  
   for (const s of aliveShips(game)) {
     const dx = s.x - f.x, dy = s.y - f.y;
     const d = Math.hypot(dx, dy) || 1;
@@ -1256,7 +1256,7 @@ function strikeFall(game, st, f) {
     game.events && game.events.push({ type: 'hit', x: s.x, y: s.y, dmg: 1, playerId: 0 });
     banner(game, undefined, 'rockfall', '沟缘落石 · 越靠中心越密', '#ff9a7a');
   }
-  // 砸出一块有寿命的碎石堆：暂时挡船、挡水弹，给沟缘多一个可用的凹位
+  
   if (st && st.debris.length < 6) {
     const rock = {
       x: clamp(f.x, 80, (game.mapGen ? game.mapGen.map.width : 2400) - 80),
@@ -1280,8 +1280,8 @@ function banner(game, st, key, text, color) {
   game.hud.onEvent({ type: 'banner', text, color });
 }
 
-// ── 水面结构绘制 ──────────────────────────────────────────────────────
-// 在 GL 水面之后、实体之前调用；camera 缩放在外部已处理，这里用屏幕坐标。
+
+
 export function renderBiomeWater(ctx, cam, map, st, t, tier) {
   const fx = map && map.fx;
   if (!fx) return;
@@ -1314,18 +1314,18 @@ function inView(cam, x, y, pad) {
   return x > -pad && x < cam.viewW + pad && y > -pad && y < cam.viewH + pad;
 }
 
-// 恒定哈希：同一张图的光斑/藻带位置稳定，不逐帧跳
+
 function h1(i, k) {
   const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
   return v - Math.floor(v);
 }
 
-// 礁湖：环礁青绿浅水带 + 透底沙斑 + 海草 + 水面光斑
+
 function drawLagoonWater(ctx, cam, map, fx, t, low) {
   const cx = map.center.x - cam.x, cy = map.center.y - cam.y;
-  // 环带浅水：一圈明显更亮更青的通透水
+  
   const g = ctx.createRadialGradient(cx, cy, map.innerR * 0.86, cx, cy, map.midR * 1.5);
-  // 只留两道很窄的环带：避免整屏出现一块"无层次的大渐变"（塑料感主因）
+  
   g.addColorStop(0, 'rgba(30,94,86,0)');
   g.addColorStop(0.44, 'rgba(42,104,96,0.012)');
   g.addColorStop(0.50, 'rgba(74,158,147,0.070)');
@@ -1336,7 +1336,7 @@ function drawLagoonWater(ctx, cam, map, fx, t, low) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, cam.viewW, cam.viewH);
 
-  // 透底沙斑：花园位置先铺一层暖沙，让"能看见底"成立
+  
   for (const s of fx.shallows || []) {
     const x = s.x - cam.x, y = s.y - cam.y;
     if (!inView(cam, x, y, s.rx)) continue;
@@ -1348,7 +1348,7 @@ function drawLagoonWater(ctx, cam, map, fx, t, low) {
     ctx.beginPath();
     ctx.ellipse(x, y, s.rx, s.ry, s.a || 0, 0, TWO_PI);
     ctx.fill();
-    // 绘本墨线：浅滩外缘一圈暗墨 + 左上纸色受光弧，把"透底沙洲"从水面里勾出来
+    
     ctx.strokeStyle = artHexA(ART.ink, 0.34);
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -1359,7 +1359,7 @@ function drawLagoonWater(ctx, cam, map, fx, t, low) {
     ctx.beginPath();
     ctx.ellipse(x, y, s.rx * 0.90, s.ry * 0.86, s.a || 0, Math.PI * 1.02, Math.PI * 1.86);
     ctx.stroke();
-    // 沙纹：两道弧线，读成"水下的沙坡"
+    
     ctx.strokeStyle = 'rgba(226,212,166,0.22)';
     ctx.lineWidth = 1.4;
     for (let i = 0; i < 2; i++) {
@@ -1367,7 +1367,7 @@ function drawLagoonWater(ctx, cam, map, fx, t, low) {
       ctx.ellipse(x, y, s.rx * (0.42 + i * 0.22), s.ry * (0.4 + i * 0.2), s.a || 0, 0.4, 2.4);
       ctx.stroke();
     }
-    // 海草：成片的短竖笔触（比 seabed 的细线更粗，正常视距可辨）
+    
     const bladeN = low ? 16 : 30;
     for (let i = 0; i < bladeN; i++) {
       const a = h1(i, s.x) * TWO_PI;
@@ -1384,7 +1384,7 @@ function drawLagoonWater(ctx, cam, map, fx, t, low) {
       ctx.stroke();
     }
   }
-  // 水面光斑（焦散）：成组的小亮斑缓慢漂移，读成"清澈见底"
+  
   const n = low ? 12 : 22;
   for (let i = 0; i < n; i++) {
     const bx = h1(i, 7) * cam.viewW + Math.sin(t * 0.22 + i) * 18;
@@ -1400,9 +1400,9 @@ function drawLagoonWater(ctx, cam, map, fx, t, low) {
   ctx.globalAlpha = 1;
 }
 
-// 冰海：冷白冰板 + 深色水裂 + 浮冰投影 + 霜光反射
+
 function drawIceWater(ctx, cam, map, fx, st, t, low) {
-  // 水下暗部：整体压冷，冰板之外是深水
+  
   const vg = ctx.createLinearGradient(0, 0, 0, cam.viewH);
   vg.addColorStop(0, 'rgba(3,20,32,0.20)');
   vg.addColorStop(0.55, 'rgba(4,24,38,0.10)');
@@ -1410,7 +1410,7 @@ function drawIceWater(ctx, cam, map, fx, st, t, low) {
   ctx.fillStyle = vg;
   ctx.fillRect(0, 0, cam.viewW, cam.viewH);
 
-  // 浮冰落水投影（画在冰体之前，给厚度）
+  
   for (const rock of map.rocks) {
     if (rock.kind !== 'ice') continue;
     const x = rock.x - cam.x + rock.r * 0.18;
@@ -1422,12 +1422,12 @@ function drawIceWater(ctx, cam, map, fx, st, t, low) {
     ctx.fill();
   }
 
-  // 大冰板：冻住的海面，裂开的地方露出深水
+  
   for (const s of fx.sheets || []) {
     const x = s.x - cam.x, y = s.y - cam.y;
     if (!inView(cam, x, y, Math.max(s.rx, s.ry) * 1.4)) continue;
     jaggedPath(ctx, x, y, s.rx, s.ry, s.a || 0, s.jag || 0.18, s.phase || 0);
-    // 平涂冰板：两档冰蓝 + 粗墨线（与浮冰/船/鱼同一套轮廓语言）
+    
     ctx.fillStyle = '#3A6572';
     ctx.fill();
     ctx.strokeStyle = ART.ink;
@@ -1443,7 +1443,7 @@ function drawIceWater(ctx, cam, map, fx, st, t, low) {
     ctx.ellipse(x - s.rx * 0.16, y - s.ry * 0.18, s.rx * 0.72, s.ry * 0.62,
       (s.a || 0) - 0.18, 0, TWO_PI);
     ctx.fill();
-    // 板内冰裂：墨蓝折线 + 纸白折光
+    
     for (let i = 0; i < 3; i++) {
       const px = x + (h1(i, s.x) - 0.5) * s.rx;
       const py = y + (h1(i + 4, s.y) - 0.5) * s.ry;
@@ -1455,7 +1455,7 @@ function drawIceWater(ctx, cam, map, fx, st, t, low) {
       ctx.stroke();
     }
     ctx.restore();
-    // 霜光斜带（受光上缘）
+    
     ctx.globalAlpha = 0.16 + 0.05 * Math.sin(t * 0.7 + (s.phase || 0));
     ctx.strokeStyle = ART.paperLight;
     ctx.lineWidth = 4;
@@ -1466,7 +1466,7 @@ function drawIceWater(ctx, cam, map, fx, st, t, low) {
     ctx.globalAlpha = 1;
   }
 
-  // 破冰裂纹：撞碎瞬间的放射状白裂
+  
   for (const c of st.cracks || []) {
     const x = c.x - cam.x, y = c.y - cam.y;
     if (!inView(cam, x, y, c.r * 2)) continue;
@@ -1485,7 +1485,7 @@ function drawIceWater(ctx, cam, map, fx, st, t, low) {
   }
 }
 
-// 渔村：暖浅水 + 倒影 + 浅滩波纹
+
 function drawVillageWater(ctx, cam, map, fx, t, low) {
   const v = fx.village;
   if (!v) return;
@@ -1499,7 +1499,7 @@ function drawVillageWater(ctx, cam, map, fx, t, low) {
     ctx.beginPath();
     ctx.ellipse(x, y, v.r * 2.1, v.r * 1.5, 0, 0, TWO_PI);
     ctx.fill();
-    // 浅滩墨线：暖沙外沿一圈暗墨 + 纸色受光弧
+    
     ctx.strokeStyle = artHexA(ART.ink, 0.28);
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -1510,7 +1510,7 @@ function drawVillageWater(ctx, cam, map, fx, t, low) {
     ctx.beginPath();
     ctx.ellipse(x, y, v.r * 1.72, v.r * 1.2, 0, Math.PI * 1.02, Math.PI * 1.84);
     ctx.stroke();
-    // 渔屋/渔船倒影：竖直拉长的暖色暗影
+    
     for (const L of fx.huts || []) {
       if (!inView(cam, L.x - cam.x, L.y - cam.y, 220)) continue;
       const hx = L.x - cam.x, hy = L.y - cam.y;
@@ -1523,7 +1523,7 @@ function drawVillageWater(ctx, cam, map, fx, t, low) {
     }
     ctx.globalAlpha = 1;
   }
-  // 浅滩波纹：只画沙洲边缘的两道亮线，强调"这里能搁浅"
+  
   for (const sh of fx.shoals || []) {
     const sx = sh.x - cam.x, sy = sh.y - cam.y;
     const r = sh.r || 70;
@@ -1539,12 +1539,12 @@ function drawVillageWater(ctx, cam, map, fx, t, low) {
   }
 }
 
-// 墓场：浑绿低能见度 + 油污 + 漂浮碎屑
+
 function drawGraveyardWater(ctx, cam, map, fx, t, low) {
-  // 整体薄雾：压低能见度（保留水面纹理）
+  
   ctx.fillStyle = 'rgba(18,44,36,0.15)';
   ctx.fillRect(0, 0, cam.viewW, cam.viewH);
-  // 漂移的浑水团：边界清晰一点，避免又变成整片换色
+  
   const n = low ? 4 : 7;
   for (let i = 0; i < n; i++) {
     const px = (h1(i, 21) * 1.3 - 0.15) * cam.viewW + Math.sin(t * 0.06 + i) * 90;
@@ -1559,7 +1559,7 @@ function drawGraveyardWater(ctx, cam, map, fx, t, low) {
     ctx.ellipse(px, py, rr, rr * 0.66, i * 0.6, 0, TWO_PI);
     ctx.fill();
   }
-  // 残骸油污：每艘大残骸一圈虹彩暗斑，读成"这里沉过船"
+  
   for (const L of fx.wrecks || []) {
     const x = L.x - cam.x, y = L.y - cam.y;
     if (!inView(cam, x, y, 260)) continue;
@@ -1578,7 +1578,7 @@ function drawGraveyardWater(ctx, cam, map, fx, t, low) {
     ctx.ellipse(x, y, rr * 0.7, rr * 0.42, (L.a || 0) + 0.3, 0.3, 2.7);
     ctx.stroke();
   }
-  // 漂浮碎屑：短木条/破布，顺浑水缓慢漂
+  
   const m = low ? 6 : 12;
   for (let i = 0; i < m; i++) {
     const px = (h1(i, 41) * cam.viewW + t * (8 + i % 3 * 4)) % (cam.viewW + 80) - 40;
@@ -1594,12 +1594,12 @@ function drawGraveyardWater(ctx, cam, map, fx, t, low) {
   ctx.globalAlpha = 1;
 }
 
-// 裂谷：中心吸力纹 + 沟缘冷光 + 落石预警/冲击
+
 function drawTrenchWater(ctx, cam, map, fx, st, t, low) {
   const T = fx.trench;
   if (!T) return;
   const x = T.x - cam.x, y = T.y - cam.y;
-  // 向心吸力纹：沿沟缘旋转的弧线，方向指向中心
+  
   const r0 = T.r0 * 0.8, r1 = T.r1;
   for (let i = 0; i < (low ? 6 : 10); i++) {
     const a0 = t * 0.16 + i * 0.62;
@@ -1611,7 +1611,7 @@ function drawTrenchWater(ctx, cam, map, fx, st, t, low) {
     ctx.arc(x, y, rr, a0, a0 + 0.9);
     ctx.stroke();
   }
-  // 沟缘冷光点：呼吸式明灭，给"沟里在动"的证据
+  
   for (const p of fx.rim || []) {
     const px = p.x - cam.x, py = p.y - cam.y;
     if (!inView(cam, px, py, 40)) continue;
@@ -1622,18 +1622,18 @@ function drawTrenchWater(ctx, cam, map, fx, st, t, low) {
     ctx.arc(px, py, 2.2 + k * 1.6, 0, TWO_PI);
     ctx.fill();
   }
-  // 落石：预警圈 → 砸落冲击
+  
   for (const f of st.falls || []) {
     const px = f.x - cam.x, py = f.y - cam.y;
     if (!inView(cam, px, py, 160)) continue;
     if (!f.done) {
       const k = 1 - f.t / f.max;
-      // 落石预警：敌方危险圈（红虚线 + 斜纹 + 呼吸），和玩家暖色技能区彻底分开
+      
       const rr = 82 * (1.1 - k * 0.3);
       dangerDisc(ctx, px, py, rr, rr, {
         t: 10 - f.t, phase: (f.x * 0.013 + f.y * 0.007), lw: 2.4, hatchGap: 10, alpha: 0.68 + 0.32 * k,
       });
-      // 下坠的阴影
+      
       ctx.save();
       ctx.globalAlpha = 0.42;
       ctx.fillStyle = '#02060c';

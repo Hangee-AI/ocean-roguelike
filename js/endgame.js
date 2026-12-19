@@ -1,17 +1,17 @@
-// 三层终局（P18-A7）：潮底 → 深渊续行 → 海眼。
-// 设计约束：
-//   · 终局是玩家在结算页主动选的加码，不改普通一局的难度曲线（B6）与预警（B3）；
-//   · 不新增货币，回报只用既有遗物 / 既有稀有道具 / 图鉴成就 / 独立记录；
-//   · 卡池抽卡规则（A1）不参与，只在层间保留现有构筑；
-//   · 数值只在本文件与层间结算，普通局 648 仍走原路径。
+
+
+
+
+
+
 import { CONFIG } from './config.js';
 
 const pct = (v) => Math.round((Number(v) || 0) * 100);
 
 export const ENDGAME = {
-  // 第二层/第三层清层后给的稀有补给（沿用既有道具池，不新增道具/货币）
+  
   rarePool: ['ghost', 'raft', 'stasis'],
-  rareOverflowRelics: 35, // 道具栏已满时每件折算的遗物
+  rareOverflowRelics: 35, 
   layers: {
     1: {
       layer: 1,
@@ -33,10 +33,10 @@ export const ENDGAME = {
       phase: '深渊续行',
       btnLabel: '深渊续行',
       duration: 90,
-      hpCost: 0.25,        // 上限船体 -25%
-      relicCost: 0.25,     // 当前层遗物 -25%（下潜时先结算当前层）
-      reviveHp: 0.60,      // 返场至少 60% 新上限（沉船/撤离都保底）
-      spawn: [1.22, 0.30], // 终局压力 + 层内爬升（相对普通局末段）
+      hpCost: 0.25,        
+      relicCost: 0.25,     
+      reviveHp: 0.60,      
+      spawn: [1.22, 0.30], 
       cap: [1.08, 0.08],
       maxCap: 62,
       speed: [1.04, 0.10],
@@ -44,7 +44,7 @@ export const ENDGAME = {
       rewardRelicMul: 2,
       rareItems: 2,
       bonusRelics: 0,
-      supply: 1,           // 入场补一波既有道具波
+      supply: 1,           
       boss: false,
     },
     3: {
@@ -68,7 +68,7 @@ export const ENDGAME = {
       rareItems: 2,
       bonusRelics: 120,
       supply: 1,
-      boss: true,          // 海域 BOSS 在中心再度上涌
+      boss: true,          
       bossHpMul: 2.0,
     },
   },
@@ -98,7 +98,7 @@ export function endgameRewardText(layer) {
   return bits.join(' · ');
 }
 
-// 窄屏结算页的一行摘要（代价与回报都保留，避免被截断后只看到代价）
+
 export function endgameBriefText(layer) {
   const c = endgameLayer(layer);
   if (layer <= 1) return '';
@@ -108,7 +108,7 @@ export function endgameBriefText(layer) {
   return `海眼：船体-${pct(c.hpCost)}% 遗物-${pct(c.relicCost)}% ${c.duration}s → 遗物×2 稀补×${c.rareItems} 秘宝+${c.bonusRelics}`;
 }
 
-// 清层收益：分数/遗物只按本层增量算，避免把低层成绩重复滚进高层。
+
 export function segmentReward(seg, layer) {
   const cfg = endgameLayer(layer);
   const sc = CONFIG.meta.score;
@@ -139,7 +139,7 @@ export function segmentReward(seg, layer) {
   return { score, relics };
 }
 
-// 与 SoloMode 组合：只在本层内按进度抬高压力；不改普通局 phase 表。
+
 export class EndgameMode {
   constructor(base, cfg, layer) {
     this.base = base;
@@ -182,7 +182,7 @@ export class EndgameMode {
   renderUI(game) { this.base.renderUI(game); }
 }
 
-// 记录摘要（成就页/报告共用）
+
 export function endgameRecordSummary(layer, data) {
   const eg = (data && data.endgame) || {};
   const rec = layer === 3 ? (eg.eye || {}) : layer === 2 ? (eg.abyss || {}) : null;

@@ -1,23 +1,23 @@
-// 模式层（§4）：规则插件，不复制玩法层
-// 单人与双人共用船、武器、鱼群、调度和表现；这里只定义出生、压力倍率、相机、胜负与合作规则
+
+
 import { CONFIG } from './config.js';
 import { applyStatus } from './statuses.js';
 
-// 同屏双人 2.0「双帆合流 · 潮汐弦」：只在双人局成立、不新增按键的站位+时机协作机制
-// 条件：两船都在场且未沉、距离 ≤ range（站位），且两人在 syncWindow 内各自触发过一次冲刺（时机）；
-// 效果：两船之间拉起 3 秒潮汐弦，鱼穿过被惊散/减速/打湿（不造成伤害）、敌方水弹/墨汁被弦截断，
-// 成弦瞬间双船获得短暂护免。参数只属于新机制，不改武器/难度/船型既有数值。
+
+
+
+
 const CHORD = {
-  range: 180,        // 站位：两船中心距（< 缆绳上限 280）
-  syncWindow: 0.55,  // 时机：两次冲刺的游戏时间差上限（秒）
-  duration: 3.0,     // 潮汐弦持续（秒）
-  cooldown: 12.0,    // 团队冷却（秒）
-  radius: 26,        // 弦的拦截/控场半径（px）
-  knock: 22,         // 鱼被弹离弦线的位移（不造成伤害）
-  guard: 0.45,       // 成弦瞬间双船无敌时长（秒）
-  slow: 1.0,         // 鱼减速时长，沿用 fish.slowT 字段
-  scared: 1.4,       // 鱼惊散时长
-  burst: 92,         // 成弦冲击波（纯表现）
+  range: 180,        
+  syncWindow: 0.55,  
+  duration: 3.0,     
+  cooldown: 12.0,    
+  radius: 26,        
+  knock: 22,         
+  guard: 0.45,       
+  slow: 1.0,         
+  scared: 1.4,       
+  burst: 92,         
 };
 export const COOP_CHORD = CHORD;
 
@@ -71,16 +71,16 @@ class CoopMode {
     this.id = 'coop';
     this.name = '同屏双人';
     this.ropeDistance = 0;
-    // 双帆合流 · 潮汐弦状态（新机制只挂本局 mode：不写存档、不改玩家/武器数值）
+    
     this.chord = {
       active: false, t: 0, max: CHORD.duration, cd: 0, id: 0,
       ax: 0, ay: 0, bx: 0, by: 0, hits: 0, blocks: 0, lastDist: 0, lastGap: 0,
     };
-    this.chords = 0;          // 本局成弦次数
-    this.chordHistory = [];   // 每次成弦摘要（供证据/回归读取，最多留 24 条）
+    this.chords = 0;          
+    this.chordHistory = [];   
     this._chordRec = null;
     this._chordUsedDash = [null, null];
-    this._chordReadyAt = -1; // 本轮冷却归零时的操作轴时刻：归零前按下的冲刺不算下一次同步
+    this._chordReadyAt = -1; 
     this._chordHinted = false;
   }
 
@@ -94,7 +94,7 @@ class CoopMode {
   }
 
   tunePhase(phase) {
-    // §9.2：共享压力曲线，怪量 1.6 倍而非 2 倍
+    
     const m = CONFIG.coop.monsterMul;
     return { spawnRate: phase.spawnRate * m, cap: Math.round(phase.cap * m), speedMul: phase.speed, dmgMul: phase.dmg };
   }
@@ -116,7 +116,7 @@ class CoopMode {
     const d = Math.hypot(dx, dy) || 1;
     this.ropeDistance = d;
 
-    // 缆绳超距：两船都被减速并互相轻拉，仍可靠借浪与配合脱困
+    
     if (!a.wreck && !b.wreck && d > c.ropeLength) {
       const nx = dx / d, ny = dy / d;
       const pull = Math.min(c.ropePull, (d - c.ropeLength) * 3.2) * dt;
@@ -128,7 +128,7 @@ class CoopMode {
       b.ship.vy -= ny * pull;
     }
 
-    // 沉船者成为无碰撞残骸；队友在范围内按住自己的救援键 3 秒
+    
     for (const target of players) {
       const rescuer = players[1 - target.id];
       if (!target.wreck) continue;
@@ -156,12 +156,12 @@ class CoopMode {
     this._updateChord(dt, game);
   }
 
-  // 双帆合流：站位（两船靠近）+ 时机（同步冲刺）同时满足才成弦，两人缺一不可
+  
   _updateChord(dt, game) {
     const ch = this.chord;
     const players = game.players || [];
     const a = players[0], b = players[1];
-    // 单人/队友不存在时永不触发（单人模式走 SoloMode，这里再兜一层）
+    
     if (!a || !b) {
       ch.active = false;
       ch.t = 0;
@@ -180,7 +180,7 @@ class CoopMode {
     const dx = b.ship.x - a.ship.x, dy = b.ship.y - a.ship.y;
     const dist = Math.hypot(dx, dy);
 
-    // 已展开：任一船沉没或超时立即收弦（两个人都得在弦上）
+    
     if (ch.active) {
       if (!bothAlive) {
         ch.active = false;
@@ -206,7 +206,7 @@ class CoopMode {
       this._startChord(game, a, b, dist, Math.abs(ta - tb));
       return;
     }
-    // 发现性提示（每局一次）：靠近队友但只冲了一下时，用既有横幅提示同步冲刺，不加 UI
+    
     if (!this._chordHinted && bothAlive && ch.cd <= 0 && dist <= CHORD.range
       && (freshA !== freshB) && (freshA || freshB)) {
       this._chordHinted = true;
@@ -233,7 +233,7 @@ class CoopMode {
     ch.lastDist = Math.round(dist * 10) / 10;
     ch.lastGap = Math.round(gap * 1000) / 1000;
     this._chordUsedDash = [a.actions ? a.actions.dashAt : -1, b.actions ? b.actions.dashAt : -1];
-    this._chordReadyAt = -1; // 新冷却周期：等 cd 归零后再记下一轮 readyAt
+    this._chordReadyAt = -1; 
     this.chords++;
     this._chordHinted = true;
     const rec = {
@@ -249,7 +249,7 @@ class CoopMode {
     if (this.chordHistory.length > 24) this.chordHistory.shift();
     this._chordRec = rec;
 
-    // 成弦瞬间：只给双方短暂护免（不给伤害加成、不回血）
+    
     for (const p of [a, b]) {
       p.ship.invincible = Math.max(p.ship.invincible || 0, CHORD.guard);
     }
@@ -262,7 +262,7 @@ class CoopMode {
     }
   }
 
-  // 弦展开期间：鱼被惊散/减速/打湿并弹离弦线（不改血量）；水弹/墨汁被截断
+  
   _applyChord(game, a, b) {
     const ch = this.chord;
     const rec = this._chordRec;
@@ -310,7 +310,7 @@ class CoopMode {
   }
 
   syncWrecks(game) {
-    // 伤害发生在 beforeUpdate 之后，当帧同步沉船外观与停火状态
+    
     for (const p of game.players) {
       if (p.ship.hp <= 0 && !p.wreck) {
         p.wreck = true;
@@ -344,7 +344,7 @@ class CoopMode {
     const d = Math.hypot(b.ship.x - a.ship.x, b.ship.y - a.ship.y);
     const tension = d > CONFIG.coop.ropeLength;
 
-    // 两船之间的缆绳：正常为浅色虚线，超距变金红并绷紧
+    
     ctx.save();
     ctx.strokeStyle = tension ? 'rgba(255,150,100,0.88)' : 'rgba(190,214,210,0.42)';
     ctx.lineWidth = tension ? 2.4 : 1.5;
@@ -357,7 +357,7 @@ class CoopMode {
     ctx.setLineDash([]);
     ctx.restore();
 
-    // 双帆合流 · 潮汐弦：沿两船连线叠加摆动的水弦与合流环（世界空间表现，不改 HUD 布局）
+    
     if (this.chord && this.chord.active) {
       const t = game.sea ? game.sea.time : 0;
       const k = Math.max(0, Math.min(1, this.chord.t / Math.max(0.01, this.chord.max)));
@@ -469,7 +469,7 @@ class CoopMode {
   }
 }
 
-// §9.3 PvP 需要联机对战，同屏互射不成立；模式入口保持锁定，等联机能力就绪后接入
+
 
 export function createMode(id) {
   return id === 'coop' ? new CoopMode() : new SoloMode();

@@ -1,10 +1,10 @@
-// 玩家设置：震动 / 色盲友好配色 / 文字大小 / 画面质量 / 降低震动 / 降低特效 / 战斗反馈调节
-// 存储不可用时使用默认值；设置对象由 Game 持有，HUD 直接读取，改完立即生效。
+
+
 import { readStored } from './storage.js';
 import { CONFIG } from './config.js';
 import { COLOR as C, alpha } from './design/tokens.js';
 const SKEY = 'nuchaogufan_settings_v1';
-const LEGACY_SKEY = 'ocean_settings_v1'; // 改名前的旧键：只读迁移，保留一个版本
+const LEGACY_SKEY = 'ocean_settings_v1'; 
 
 export const TEXT_SIZES = [
   { v: 1, label: '标准' },
@@ -12,7 +12,7 @@ export const TEXT_SIZES = [
   { v: 1.3, label: '特大' },
 ];
 
-// P20-09 音量档：音乐/音效各自四档（静音/低/中/高）；UI 五类短音效跟随音效音量档
+
 export const VOLUMES = [
   { v: 0, label: '静音', gain: 0 },
   { v: 1, label: '低', gain: 0.35 },
@@ -25,14 +25,14 @@ function volumeOf(level) {
   return v || list[list.length - 1];
 }
 
-// 画面质量档：auto 跟随入口设备分级；其余三档显式覆盖（特效/粒子/震动/分辨率一并生效）。
+
 export const QUALITIES = [
   { v: 'auto', label: '自动' },
   { v: 'high', label: '高' },
   { v: 'mid', label: '中' },
   { v: 'low', label: '低' },
 ];
-// P18-C1 战斗反馈选项：每项都有标准/降低/关闭（伤害数字为 标准/精简/关闭）
+
 export const FEEDBACK_OPTIONS = {
   shake: [{ v: 'std', label: '标准' }, { v: 'low', label: '减弱' }, { v: 'off', label: '关闭' }],
   hitstop: [{ v: 'std', label: '标准' }, { v: 'low', label: '减弱' }, { v: 'off', label: '关闭' }],
@@ -50,13 +50,13 @@ function reducedScale(key, fallback) {
   return Number.isFinite(v) ? v : fallback;
 }
 
-// 色盲友好：避开红/绿对立，改用蓝/橙/黄；普通模式保留原暖色
-// 墨海手记：伤害/击杀/危险/安全全部走令牌，不再使用旧铜绿/散色
+
+
 const PALETTE_NORMAL = {
   hit0: alpha(C.brass, 0.9), hit1: C.brassHi, hit2: C.bone,
   kill: C.bone, elite: C.brass, danger: C.cinnabar, safe: C.brassHi,
 };
-// 色弱友好：避开红/绿对立，改用骨白/黄铜/朱砂高亮三档 + 形状冗余
+
 const PALETTE_CB = {
   hit0: C.bone, hit1: C.brassHi, hit2: C.bone,
   kill: C.bone, elite: C.brassHi, danger: C.cinnabarHi, safe: C.waveHi,
@@ -77,14 +77,14 @@ export class Settings {
       if (obj && typeof obj === 'object') {
         const hasMV = obj.musicVol != null, hasSV = obj.sfxVol != null;
         Object.assign(this.data, obj);
-        // 旧档只有 music/sfx 布尔：迁移为音量档（true→高，false→静音）
+        
         if (!hasMV) this.data.musicVol = obj.music === false ? 0 : 3;
         if (!hasSV) this.data.sfxVol = obj.sfx === false ? 0 : 3;
       }
-    } catch (e) { /* 存储不可用则用默认值 */ }
+    } catch (e) {  }
     if (!TEXT_SIZES.some((t) => t.v === this.data.textScale)) this.data.textScale = 1;
     if (!QUALITIES.some((q) => q.v === this.data.quality)) this.data.quality = 'auto';
-    // 旧档只有 music/sfx 布尔：迁移为音量档（true→高，false→静音）
+    
     if (!VOLUMES.some((v) => v.v === this.data.musicVol)) {
       this.data.musicVol = this.data.music === false ? 0 : 3;
     }
@@ -98,20 +98,20 @@ export class Settings {
     if (this.data.controlScheme !== 'legacy' && this.data.controlScheme !== 'streamlined') {
       this.data.controlScheme = 'streamlined';
     }
-    // 旧档缺新字段 / 非法值：回落到默认
+    
     for (const k of FB_KEYS) {
       const list = FEEDBACK_OPTIONS[k];
       if (!list.some((o) => o.v === this.data[k])) this.data[k] = FB_DEFAULT[k];
     }
-    // 预览/验收 A/B 对照：?controls=legacy 强制旧操作（A），?controls=streamlined 强制新操作（B）。
-    // 仅本次会话生效，不写回存档，避免验收脚本污染玩家设置。
+    
+    
     try {
       if (typeof location !== 'undefined' && location.search) {
         const q = new URLSearchParams(location.search).get('controls');
         if (q === 'legacy' || q === 'a' || q === 'A') this.data.controlScheme = 'legacy';
         else if (q === 'streamlined' || q === 'new' || q === 'b' || q === 'B') this.data.controlScheme = 'streamlined';
       }
-    } catch (e) { /* 无 location 环境：沿用默认 */ }
+    } catch (e) {  }
   }
 
   get vibrate() { return !!this.data.vibrate; }
@@ -136,12 +136,12 @@ export class Settings {
   get quality() { return this.data.quality || 'auto'; }
   get reduceShake() { return !!this.data.reduceShake; }
   get reduceFx() { return !!this.data.reduceFx; }
-  // P19-04：「减少动效」沿用视觉显示里的「降低特效」（也兼容显式 reduceMotion 字段）
+  
   get reduceMotion() { return !!(this.data.reduceFx || this.data.reduceMotion || this.data.reduceShake); }
   get controlScheme() { return this.data.controlScheme === 'legacy' ? 'legacy' : 'streamlined'; }
   get legacyControls() { return this.controlScheme === 'legacy'; }
 
-  // 战斗反馈档位（读写都走这几个入口，避免散落魔法值）
+  
   get shakeMode() { return this._fb('shake'); }
   get hitstopMode() { return this._fb('hitstop'); }
   get flashMode() { return this._fb('flash'); }
@@ -186,7 +186,7 @@ export class Settings {
     return '自定义';
   }
 
-  // 设置变更订阅：Game 用来即时应用音乐/音效/反馈开关
+  
   subscribe(fn) {
     if (typeof fn === 'function') this._subs.push(fn);
     return () => {
@@ -246,9 +246,9 @@ export class Settings {
   }
 
   save() {
-    try { tt.setStorageSync(SKEY, JSON.stringify(this.data)); } catch (e) { /* ignore */ }
+    try { tt.setStorageSync(SKEY, JSON.stringify(this.data)); } catch (e) {  }
     for (const fn of this._subs) {
-      try { fn(this); } catch (e) { /* 单个订阅异常不影响其他 */ }
+      try { fn(this); } catch (e) {  }
     }
   }
 }

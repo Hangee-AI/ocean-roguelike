@@ -1,4 +1,4 @@
-// 竞技场 2.0 BOSS：2:30 在风暴中心上浮，双方都能打；死亡掉复活点。
+
 const TAU = Math.PI * 2;
 const r1 = (v) => Math.round(v * 10) / 10;
 

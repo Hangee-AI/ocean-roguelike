@@ -1,8 +1,8 @@
-// 桌面键盘 / 手柄适配（P18-E4）：只映射现有动作，不新增控制键。
-//   移动：WASD / 方向键；手柄左摇杆（标准 mapping）
-//   冲刺：Space / J；手柄 A(0) / RT(7)
-//   风暴之眼：K / L / E；手柄 B(1) / X(2)
-// 小游戏真机无 window/navigator 时自动跳过；输入状态在暂停/切后台/reset 时清空，避免残留按键。
+
+
+
+
+
 const KEY_MOVE = {
   KeyW: [0, -1], ArrowUp: [0, -1],
   KeyS: [0, 1], ArrowDown: [0, 1],
@@ -27,8 +27,8 @@ export class AltInput {
     this.enabled = false;
     this.mode = 'solo';
     this.keys = new Set();
-    this.onDash = null;   // (playerId, source)
-    this.onSkill = null;  // (playerId, source)
+    this.onDash = null;   
+    this.onSkill = null;  
     this._dashHeld = false;
     this._skillHeld = false;
     this._channels = [mkChannel(0), mkChannel(1)];
@@ -46,7 +46,7 @@ export class AltInput {
         window.addEventListener('keyup', this._onKeyUp);
         window.addEventListener('blur', this._onBlur);
       }
-    } catch (e) { /* 无浏览器事件环境：静默降级 */ }
+    } catch (e) {  }
   }
 
   setMode(mode) {
@@ -85,7 +85,7 @@ export class AltInput {
     const isDash = DASH_KEYS.has(code);
     const isSkill = SKILL_KEYS.has(code);
     if ((isMove || isDash || isSkill) && e && e.preventDefault) {
-      try { e.preventDefault(); } catch (err) { /* ignore */ }
+      try { e.preventDefault(); } catch (err) {  }
     }
     if (!this.enabled) {
       if (!down) this.keys.delete(code);
@@ -155,7 +155,7 @@ export class AltInput {
     }
   }
 
-  // 每帧由 Game.update 在局内调用：读手柄并做按下沿触发
+  
   poll() {
     if (!this.enabled) return;
     let pads = [];
@@ -166,7 +166,7 @@ export class AltInput {
     } catch (e) { pads = []; }
     this.padConnected = pads.length;
     for (let id = 0; id < 2; id++) {
-      // 单人只认第一支手柄；双人 P1=手柄0、P2=手柄1
+      
       const pad = this.mode === 'coop' ? pads[id] : (id === 0 ? pads[0] : null);
       if (!pad) {
         this._padVec[id].dx = 0; this._padVec[id].dy = 0; this._padVec[id].mag = 0;
@@ -180,7 +180,7 @@ export class AltInput {
         const b = buttons[i];
         return !!(b && (b.pressed === true || (Number(b.value) || 0) > 0.5));
       };
-      // 十字键兜底
+      
       if (pressed(14)) ay -= 1;
       if (pressed(15)) ay += 1;
       if (pressed(12)) ax -= 1;
@@ -217,7 +217,7 @@ export class AltInput {
   }
 }
 
-// 供测试/探针读取：当前键盘/手柄是否在推摇杆
+
 export function altInputSnapshot(alt) {
   return {
     enabled: alt.enabled,

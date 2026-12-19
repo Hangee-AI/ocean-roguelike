@@ -1,9 +1,9 @@
-// 船型熟练度（P18-B5）：5 船 × 5 级，只靠驾驶本船累积。
-// 每一级给的是「涂装 / 构件 / 规则小改」，不做纯 +2% 数值。
-// 默认 1 级 = 现有船型规则原样，老档（无熟练度字段）读到 0 经验即 1 级，不影响既有平衡。
+
+
+
 export const MASTERY_MAX = 5;
 
-// 经验门槛：累计经验达到 xp 即该级
+
 const XP_LEVELS = [0, 100, 280, 520, 820];
 
 export const SHIP_MASTERY = {
@@ -72,7 +72,7 @@ export function masteryLevelForXp(shipId, xp) {
   return Math.max(1, Math.min(MASTERY_MAX, lv));
 }
 
-// 单船熟练度状态：等级 / 当前经验 / 下一级门槛与差多少 / 进度 / 升级给什么
+
 export function masteryState(shipId, xp) {
   const def = shipMasteryDef(shipId);
   const curXp = Math.max(0, Math.floor(Number(xp) || 0));
@@ -94,7 +94,7 @@ export function masteryState(shipId, xp) {
   };
 }
 
-// 一局结束按「驾驶这艘船的成果」结算熟练度经验；不区分输赢都能涨，撤离/击杀/BOSS 额外多。
+
 export function runMasteryXp(run = {}) {
   const t = Math.max(0, Math.min(180, Number(run.time) || 0));
   const kills = Math.max(0, run.kills | 0);
@@ -107,7 +107,7 @@ export function runMasteryXp(run = {}) {
   return Math.max(1, Math.round(raw * mul));
 }
 
-// 把当前等级的外观/规则写进局内船对象；level<=1 保持原样（零回退）。
+
 export function applyShipMastery(player, shipId, level) {
   if (!player || !player.ship) return;
   const s = player.ship;
@@ -119,7 +119,7 @@ export function applyShipMastery(player, shipId, level) {
   s.masteryPaint = null;
   s.masteryPart = '';
   s.masteryTitle = '';
-  // 累积整条线已解锁的涂装/构件/称号（当前等级之前全部生效）
+  
   let paint = null;
   let part = '';
   let title = '';

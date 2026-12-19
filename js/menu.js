@@ -1,5 +1,5 @@
-// 主菜单（首页 UI 交互层）：模式 / 船种 / 开始游戏 / 说明
-// 后续「新模式、新地图、新船型」都挂在这一页，所以按"选择器 + 主行动按钮"的结构搭
+
+
 import { NetClient } from './net/client.js';
 import { ROOM_MODE } from './net/protocol.js';
 import { resolveNetEndpoint } from './net/endpoint.js';
@@ -36,16 +36,16 @@ import { ACHIEVEMENTS } from './achievements.js';
 import { endgameRecordSummary } from './endgame.js';
 import { MOTION } from './ui.js';
 
-// 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
+
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
 
-// 新手引导标记：改名后新键优先，旧键只读迁移
+
 const TUTORIAL_KEY = 'nuchaogufan_tutorial_v1';
 const LEGACY_TUTORIAL_KEY = 'ocean_tutorial_v1';
-const SHIP_KEY = 'nuchaogufan_ship_v1'; // 在用船型持久化：重启后仍保持玩家在船型页的设置
+const SHIP_KEY = 'nuchaogufan_ship_v1'; 
 
-// 小号 UI 文字吸附整像素：坐标带 .5/.56 小数时，12px 级非加粗文字会被抗锯齿
-// 拆成两层错位边缘（实机看像重影）。这里统一在绘制时取整，不改布局与字号。
+
+
 function _snapText(ctx, text, x, y, maxW) {
   const sx = Math.round(x);
   const sy = Math.round(y);
@@ -53,8 +53,8 @@ function _snapText(ctx, text, x, y, maxW) {
   else ctx.fillText(text, sx, sy, maxW);
 }
 
-// 缩略图按源图整数倍率取绘制尺寸（96/128/176/72 各自有整除数），
-// 避免 96px 图标被画成 23/27px 这类半像素比例导致发虚。
+
+
 function _thumbSize(max, src) {
   const steps = src >= 160 ? [88, 44, 22]
     : src >= 120 ? [64, 32, 16]
@@ -65,21 +65,21 @@ function _thumbSize(max, src) {
   return Math.min(max, steps[steps.length - 1]);
 }
 
-// ── 菜单材质语言（仅深色 A 主题）──
-// 全页一个主光源：与 keyart 天光/月光同向（左上），所有受光面/背光面都按这个方向走。
+
+
 const LIGHT = { x: -0.74, y: -0.67 };
-// 去掉纯白与金黄色：青白降饱和成灰绿，层级只靠明度，不靠字号（美术宪法 §1）
+
 const INK = {
   hero: C.bone, title: C.bone, body: E1.inkSoft,
   soft: C.boneFaint, dim: C.boneFaint, faint: C.boneFaint,
   brass: C.brass, brassDim: C.brassDim,
 };
-// 图标单色材质：所有彩色小画统一浸成这一档灰绿（§5）
+
 const ICON_INK = E1.inkSoft;
 
-// 船型查看层：1→3 阶与局内船体成长共用 config.ship.growth（名称/构件单一来源）
+
 const SHIP_GROWTH = CONFIG.ship.growth;
-// P20-06 15 张船阶外观（5 船 × 3 阶）在 P20-10 分包图集 ships 中的键位
+
 const SHIP_KIND = { sail: 'sail', ram: 'ram', lantern: 'lantern', ship_icebreaker: 'icebreaker', ship_fisher: 'fisher' };
 const SHIP_STAGE_NAMES = {};
 const SHIP_STAGE_PARTS = {};
@@ -88,10 +88,10 @@ SHIP_GROWTH.stages.forEach((s, i) => {
   SHIP_STAGE_PARTS[i + 1] = s.parts;
 });
 
-// 离屏画布：小游戏走 tt.createCanvas，浏览器预览走 document
+
 function _mkCanvas(w, h) {
   let c = null;
-  try { if (globalThis.tt && tt.createCanvas) c = tt.createCanvas(); } catch (e) { /* ignore */ }
+  try { if (globalThis.tt && tt.createCanvas) c = tt.createCanvas(); } catch (e) {  }
   if (!c && typeof document !== 'undefined') c = document.createElement('canvas');
   if (!c) return null;
   c.width = Math.max(1, Math.floor(w));
@@ -100,14 +100,14 @@ function _mkCanvas(w, h) {
 }
 
 
-// 图鉴文案统一从 codexdata 单一来源读取（P19-10）：武器=WEAPON_LORE、被动=PASSIVE_RULE、
-// 道具=ITEM_RULE/ITEM_NAMES/ITEM_CAT；菜单不再保留第二份手写表。
-// 战绩页死因显示名（与 result.js 的死因分类一致）
+
+
+
 const CAUSE_LABEL = {
   puffer: '河豚自爆', angler: '灯鮟鱇拖拽', summon: '母巢围杀', fish: '鱼群撞沉',
   shark: '鲨鱼撕咬', cannon: '炮火击沉', storm: '风暴吞没', boss: '巨兽横扫', unknown: '未知',
 };
-// 状态协同：图鉴里每条武器/被动/进化后面跟一句"它怎么参与状态链"
+
 const STATUS_SYNERGY = {
   sail: '无状态·直接数值',
   broadside: '火→油爆', lightning: '湿→连锁',
@@ -122,10 +122,10 @@ const PASSIVE_SYNERGY = {
   school: '召唤物命中打湿', tide: '湿身/冻结更稳', keel: '碎冰更狠', loader: '击沉回填舷炮',
   ember: '燃烧传火', undertow: '冲刺落点聚鱼', barnacle: '撞船者拖慢易伤',
 };
-// P21-02：进化共鸣文案与列表都直接由 codexdata.EVOLUTIONS 派生（不再手写第二张表）
+
 const EVO_SYNERGY = Object.fromEntries(EVOLUTIONS.map((e) => [e.name, e.synergy || '']));
 const CODEX_EVOLVE = EVOLUTIONS.map((e) => [e.weapon, e.passive, e.name, e]);
-// P20-07 图鉴：旧册 10 类 + 新玩法 6 类（页签共 16；旧册顺序不变，P19-11 退役徽标行为保留）
+
 const CODEX_TABS = [
   '武器', '被动', '道具', '进化', '新手', '战绩', '生态', '海图', '成就', '新潮',
   '契约', '异象', '奇观', '终局', '模式', '船型',
@@ -137,7 +137,7 @@ const CODEX_TAB_DESCS = [
   '潮汐契约 · 代价换收益', '六种潮汐异象 · 每局一种', '五海必见奇观 · 每局一次',
   '潮底 → 深渊续行 → 海眼', '航程模式 · 最佳记录与解锁条件', '五船 × 三阶永久外观',
 ];
-// 异象展示表（与 anomalies.js ANOMALY_ORDER 同名同序；仅图鉴展示，不参与随机/判定）
+
 const CODEX_ANOMALIES = [
   { id: 'reverseTide', name: '逆潮', rule: '单向水流推船，顺流快逆流慢', bio: '海面只往一个方向淌，顺流省力，逆流被拖住。' },
   { id: 'thunderstorm', name: '雷暴', rule: '雷区可引鱼入圈，站圈内挨劈', bio: '雷云压着海面走，落点先亮圈再落柱。' },
@@ -168,26 +168,26 @@ export class Menu {
   constructor(w, h, meta, images, lb = null, settings = null, opts = {}) {
     this.w = w;
     this.h = h;
-    // 安全区：vw/vh 是整屏，w/h 是扣掉刘海/圆角后的可用矩形；绘制与点击共用
+    
     this.vw = w;
     this.vh = h;
     this.safe = { top: 0, right: 0, bottom: 0, left: 0 };
-    this.meta = meta;          // 局外成长（船坞改造）
-    this.images = images;      // 生成素材（主视觉背景等）
-    // 动态壁纸：keyart 主视觉 + 分层轻动效；档次跟随入口性能分级
+    this.meta = meta;          
+    this.images = images;      
+    
     this.bg = new MenuBackdrop(images, null, { tier: opts.tier });
-    this.lb = lb;              // 每日种子排行榜（本地）
-    this.settings = settings;  // 玩家设置（震动/配色/字号）
-    this.sound = opts.sound || null; // 船坞升级/解锁回执音效（由 Game 注入）
-    this.daily = opts.daily || null; // 每日目标（与局内共用同一实例）
-    this.trials = opts.trials || null; // B1：海王试炼/每日潮汐入口信息（LonglineGame 注入）
+    this.lb = lb;              
+    this.settings = settings;  
+    this.sound = opts.sound || null; 
+    this.daily = opts.daily || null; 
+    this.trials = opts.trials || null; 
     this.showSettings = false;
-    this.showFeedback = false;  // 设置 → 战斗反馈二级面板（P18-C1）
-    this._lastSfx = null;       // P20-09：本次点击对应的 UI 音效类别（由 Game 统一播放）
+    this.showFeedback = false;  
+    this._lastSfx = null;       
     this._settingsRows = [];
     this._feedbackRows = [];
-    // 隐私政策 / 用户协议：文本内置在 js/legal.js，设置页进入（.md 不进发布包）
-    this.showLegal = null;      // null | 'index' | 'privacy' | 'terms'
+    
+    this.showLegal = null;      
     this.legalPage = 0;
     this._legalLines = [];
     this._legalKey = '';
@@ -197,13 +197,13 @@ export class Menu {
     this.pressed = null;
     this.showHelp = false;
     this.showShipyard = false;
-    // P21-18 战前备战 2.0：起锚/模式/入口卡统一先进备战（模式/船/初始武器），确认后才进局
+    
     this.showPrep = false;
     this._prepFrom = 'menu';
     this._prepMsg = '';
     this._prepFocus = 0;
     this._modesFromPrep = false;
-    // 船型查看层：不直接切船，先看船体与 1→3 阶构件，再决定设为在用
+    
     this.showShipViewer = false;
     this.shipFocus = 0;
     this.shipStageView = 1;
@@ -212,10 +212,10 @@ export class Menu {
     this.showBoard = false;
     this.showDaily = false;
     this.dailyMsg = '';
-    // 模式选择层：把“剧情/双人/无尽/挑战”一次摊开，避免藏在轮播里没人发现
+    
     this.showModes = false;
-    // P21-11：主菜单只留唯一首要按钮「出发」+ 两个次要入口（海图/船坞），
-    // 其余入口收进「手记」抽屉，保持一屏清爽而不隐藏功能。
+    
+    
     this.showMore = false;
     this._morePanel = null;
     this._moreRows = [];
@@ -226,15 +226,15 @@ export class Menu {
     this._modeClose = null;
     this.showLobby = false;
     this.showCodex = false;
-    this.codexTab = 0;       // 0 武器 1 被动 2 道具 3 进化 4 新手 5 战绩 6 生态 7 海图 8 成就
-    this._achPage = 0;       // 成就页分页（30+ 条成就）
+    this.codexTab = 0;       
+    this._achPage = 0;       
     this._achNavRects = null;
-    this._nextRect = null;   // 主菜单「下一步解锁」提示条命中区
-    this._entryCards = [];   // P19-02：主菜单一级「海王试炼 / 每日潮汐」入口卡
-    this.career = Career.load(); // 生涯战绩（路线图 §3：图鉴/战绩页）
-    this.archive = new Archive(); // 长线档案：鱼/BOSS/海图/成就（只读渲染，局内由 LonglineGame 落库）
+    this._nextRect = null;   
+    this._entryCards = [];   
+    this.career = Career.load(); 
+    this.archive = new Archive(); 
     this.tutorialSeen = true;
-    // 联机大厅（《发售路线图》§5）：NetClient 懒创建；连不上时整页灰显，本地试玩不受影响
+    
     this.net = null;
     this.netState = 'idle';
     this.netError = '';
@@ -245,32 +245,32 @@ export class Menu {
     this.code = '';
     this._lobbyT = 0;
     this._reconnectAt = 0;
-    this.rematchPending = false; // 结算「同房重开」：等待 room-rematched
+    this.rematchPending = false; 
     this.notice = null;
-    this._unlockToast = null; // 船坞解锁/升级完成后的短促横幅（纯表现）
-    // 存档降级/损坏提示（仅在异常读档时非空；正常路径保持空串，不占位不改变布局）
+    this._unlockToast = null; 
+    
     this.saveNoticeText = getSaveNotices().map((n) => n.text).join('；');
-    this.selectedMode = -1;   // -1 = 剧情入口（海图选区域），也是主按钮默认落点
+    this.selectedMode = -1;   
     this.selectedShip = 0;
-    // 单人剧情统一从大世界海图启航；主菜单轮播只保留不依赖海图的模式（同屏双人/无尽/挑战）。
-    // solo 仍留在表里供海图启航/回归脚本直接选模式，但不进轮播。
+    
+    
     this.modes = [
       { id: 'solo', name: '单人清图', desc: '活过 3 分钟，带回构筑', locked: false, mapEntry: true },
       { id: 'coop', name: '同屏双人', desc: '两船一屏，缆绳相牵', locked: false, difficulty: '合作', cover: 'coverCoop' },
     ];
-    // 船型单一来源：CONFIG.ships（3 基础船 + 2 蓝图船）；解锁状态在船型查看层按世界档实时判定。
+    
     this.ships = CONFIG.ships.map((s) => ({
       id: s.id, name: s.name, desc: s.desc, feature: s.feature || s.desc,
       locked: false, art: s.art || 'shipMainHull', mark: s.mark || s.id,
       blueprint: s.blueprint || null,
     }));
-    // P21-18/P21-10：恢复在用船型（meta.ship 为主，SHIP_KEY 兼容旧记录；蓝图船做持有校验）
+    
     let savedShipId = '';
     try {
       savedShipId = this.meta && this.meta.shipId ? this.meta.shipId() : 'sail';
       const si = this.ships.findIndex((s) => s.id === savedShipId);
       if (si >= 0) this.selectedShip = si;
-    } catch (e) { /* 旧档/坏档回落帆船 */ }
+    } catch (e) {  }
     try {
       const saved = parseSaveRaw(readStored(SHIP_KEY, '')).data;
       const id = saved && saved.id;
@@ -280,31 +280,31 @@ export class Menu {
         this.selectedShip = idx;
         if (this.meta && this.meta.setShip && this.meta.shipId() !== id) this.meta.setShip(id);
       }
-    } catch (e) { /* 无记录/坏记录保持默认帆船 */ }
+    } catch (e) {  }
     this._normalizeShip();
     this.buttons = [];
-    // 材质离屏缓存：舷窗玻璃面板按尺寸预烘焙，逐帧只 drawImage；最多留 4 张
+    
     this._matCache = new Map();
     this._matDpr = 0;
     this._warmP20('p20icons');
     this._layout();
-    // 新手内容不再首屏强弹：先让玩家看到海与「启航」，6s/18s 局内提示负责教学；
-    // 图鉴「新手」页仍保留，玩家主动打开时按 tutorialSeen 展示首次出航清单。
+    
+    
     try {
       this.tutorialSeen = !!readStored(TUTORIAL_KEY, LEGACY_TUTORIAL_KEY);
-    } catch (e) { /* 存储不可用则不强制引导 */ }
+    } catch (e) {  }
   }
 
   _markTutorialSeen() {
     this.tutorialSeen = true;
-    try { tt.setStorageSync(TUTORIAL_KEY, 1); } catch (e) { /* ignore */ }
+    try { tt.setStorageSync(TUTORIAL_KEY, 1); } catch (e) {  }
   }
 
   setSaveNotice(text) {
     this.saveNoticeText = text || '';
   }
 
-  // P19-10：同屏只保留一个模态层——任何顶层面板打开前先关掉其它面板
+  
   _closeModals(keep = null) {
     for (const k of ['showSettings', 'showFeedback', 'showShipyard', 'showShipViewer',
       'showBoard', 'showDaily', 'showModes', 'showLobby', 'showCodex', 'showHelp', 'showPrep', 'showMore']) {
@@ -314,14 +314,14 @@ export class Menu {
     if (keep !== 'showLegal') this.showLegal = null;
   }
 
-  // 模式轮播只展示不依赖海图的模式；solo 由海图启航，不在这里循环。
+  
   _visibleModes() {
     return this.modes
       .map((m, i) => ({ m, i }))
       .filter(({ m }) => m && !m.locked && !m.mapEntry);
   }
 
-  // 轮播在「剧情 · 海图」与独立模式之间循环；未选独立模式时主按钮回海图。
+  
   _storyModeItem() {
     return { id: 'solo', name: '单人清图', desc: '3 分钟一潮 · 一键起锚', difficulty: '标准', cover: 'coverStory' };
   }
@@ -336,7 +336,7 @@ export class Menu {
     if (this.selectedMode < 0 || !m || m.locked || m.mapEntry) this.selectedMode = -1;
   }
 
-  // 安全区统一入口：背景仍铺满整屏，UI/按钮内收到安全矩形
+  
   setSafeArea(safe, vw = this.vw, vh = this.vh) {
     const s = safe || {};
     this.vw = vw;
@@ -372,8 +372,8 @@ export class Menu {
     this._layoutEntryCards();
   }
 
-  // P21-11：主菜单唯一首要按钮「出发」+ 两个次要入口（海图 / 船坞），其余收进「手记」。
-  // 旧模式入口卡与「下一步」提示条不再常驻首屏，但功能仍可在「手记」抽屉内进入。
+  
+  
   _layoutEntryCards() {
     this._entryCards = [];
   }
@@ -430,7 +430,7 @@ export class Menu {
     const titleY = compact ? Math.max(84, h * 0.20) : Math.max(140, Math.min(h * 0.23, 190));
     this._titlePos = { x: m, y: titleY, size: titleSize, compact };
 
-    // 右下纸面控制台：船/海/灯塔在左侧与中景留出完整主视觉，不被按钮遮住。
+    
     const barW = Math.min(Math.max(compact ? 300 : 340, w * 0.28), 380);
     const pad = compact ? 12 : 16;
     const capH = compact ? 40 : 44;
@@ -446,7 +446,7 @@ export class Menu {
       bottom: Math.max(16, h * 0.045), float: true,
       caption: '单人清图 · 帆船 · 三分钟一潮',
     });
-    // _menuDeck 以 side=0 计算；横屏整体右移贴右下
+    
     const bx = w - m - barW;
     this._deck.x = bx;
     this._deck.w = barW;
@@ -459,7 +459,7 @@ export class Menu {
     void deck; void dx;
   }
 
-  // 「手记」抽屉：把图鉴/联机/模式/试炼/每日/今日/最佳/须知/设置/选船统一收纳。
+  
   _layoutMore() {
     const w = this.w, h = this.h;
     const portrait = this._portrait;
@@ -492,8 +492,8 @@ export class Menu {
     }));
   }
 
-  // 船坞（永久改造）：横屏左栏说明 + 右侧两列改造卡；竖屏单列
-  // P19-09：左栏/顶部新增「5 船×5 级熟练度矩阵」与「船型/武器/图鉴解锁进度」两块
+  
+  
   _layoutYard() {
     const w = this.w, h = this.h;
     const ids = Object.keys(this.meta.table);
@@ -505,8 +505,8 @@ export class Menu {
       this._yardRail = 0;
       this._yardClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
       if (short) {
-        // 320×568：顶部熟练度矩阵 + 解锁进度；改造卡改 2 列，保证行高 ≥44（可点）且不裁掉末尾
-        // P21-05：改造项增至 14 条时收紧两块信息盒并为末行留足点击高度
+        
+        
         const crowded = ids.length > 12;
         const mH = crowded ? 88 : 112;
         const uH = crowded ? 48 : 54;
@@ -573,7 +573,7 @@ export class Menu {
     this._boardClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
   }
 
-  // 今日目标：与榜单同尺寸的轻面板；底部一枚领取按钮，外部点击关闭
+  
   _layoutDaily() {
     const w = this.w, h = this.h;
     const pw = Math.min(this._portrait ? w - 24 : 700, w - 24);
@@ -596,7 +596,7 @@ export class Menu {
       this.pressed.t -= dt;
       if (this.pressed.t <= 0) this.pressed = null;
     }
-    // 大厅轮询：2.5s 一次，入房或关闭后停止（联机大厅接入说明 §4-2）
+    
     if (this.showLobby && this.net && !this.onlineRoom) {
       this._lobbyT += dt;
       if (this._lobbyT >= 2.5) {
@@ -613,14 +613,14 @@ export class Menu {
       this._unlockToast.t -= dt;
       if (this._unlockToast.t <= 0) this._unlockToast = null;
     }
-    // 同房重开完全走 room/rematch 专用协议；收到 room-rematched 后由 match 事件自动进局
+    
     if (this.rematchPending && this.onlineRoom && this.onlineRoom.status === 'playing') {
       this.rematchPending = false;
     }
   }
 
-  // 结算页「同房重开」：仅房主调用专用 rematch，保持房号/座位、局号递增；
-  // 客机只跟随 match 事件自动进下一局（见联机大厅接入说明 §2.1）
+  
+  
   requestRematch() {
     this.rematchPending = true;
     this.notice = { text: '正在请求同房重开…', t: 5 };
@@ -629,19 +629,19 @@ export class Menu {
     try {
       const mid = net.matchId || (this.onlineRoom && this.onlineRoom.matchId) || 0;
       if (typeof net.rematch === 'function') net.rematch(mid);
-    } catch (e) { /* 错误码由 net error 事件统一提示 */ }
+    } catch (e) {  }
   }
 
   _tapFeedback(id) {
     this.pressed = { id, t: 0.14 };
   }
 
-  // 局外回执音效：不依赖 Game 内部状态；未注入 sound 时静默
+  
   _playSfx(name) {
-    try { if (this.sound && typeof this.sound.play === 'function') this.sound.play(name); } catch (e) { /* ignore */ }
+    try { if (this.sound && typeof this.sound.play === 'function') this.sound.play(name); } catch (e) {  }
   }
 
-  // ── 联机大厅（《发售路线图》§5；接线清单见 js/net/联机大厅接入说明.md §4） ──
+  
   _openLobby() {
     this._closeModals('showLobby');
     this.showLobby = true;
@@ -656,13 +656,13 @@ export class Menu {
     if (this.net && this.net.room) this.net.leaveRoom();
   }
 
-  // 地址解析见 js/net/endpoint.js：构建期注入 __NET_URL（生产 wss）→ 开发默认本地服。
-  // 生产环境未注入时返回空串，_ensureNet 会把联机入口标为不可用，绝不回退到 127.0.0.1。
+  
+  
   _netUrl() {
     const res = resolveNetEndpoint({
       search: (globalThis.location && globalThis.location.search) || '',
     });
-    // 开发默认 8787：若页面只是挂在其它端口的静态预览/离线包，不去连一个不存在的本地服（避免无谓连接报错）
+    
     if (res.source === 'default-dev' && typeof globalThis.location !== 'undefined') {
       const loc = globalThis.location;
       const port = String(loc.port || '');
@@ -700,10 +700,10 @@ export class Menu {
     this.net.on('roomstate', (room) => {
       const was = this.onlineRoom && this.onlineRoom.status;
       this.onlineRoom = room;
-      // 等待 → 对局中：直接进局，少点一次「进入对局」，转场更连贯
+      
       if (room && room.status === 'playing' && was !== 'playing') this.pendingOnlineStart = true;
     });
-    // 重开成功（room-rematched）：局号递增，双方都自动进新局
+    
     this.net.on('match', (info) => {
       if (!info || !info.rematch) return;
       if (this.onlineRoom) this.onlineRoom.matchId = info.matchId;
@@ -734,8 +734,8 @@ export class Menu {
     this.net.connect();
   }
 
-  // 大厅面板的按钮命中区（绘制与点击共用一套坐标）
-  // 大厅三栏：左「模式与动作」/ 中「房间声呐列表」/ 右「房号键盘」；竖屏折成纵向
+  
+  
   _lobbyRects() {
     const w = this.w, h = this.h;
     const portrait = this._portrait;
@@ -762,7 +762,7 @@ export class Menu {
       const listLabel = smallY + (compact ? 32 : 36) + 18;
       const rowH = compact ? 32 : 40;
       const step = compact ? 38 : 46;
-      // 320×568 上键盘与 5 行房号列表放不下，短屏只保留 3 行可见房号
+      
       const rowN = compact && h < 600 ? 3 : 5;
       for (let i = 0; i < rowN; i++) rows.push(btn(`row${i}`, ix, listLabel + 10 + i * step, iw, rowH));
       const joinLabel = listLabel + 10 + rowN * step + 8;
@@ -814,7 +814,7 @@ export class Menu {
       keys.push({ id: 'k0', label: '0', x: joinX + kw + kg, y: ly, w: kw, h: kh });
       keys.push({ id: 'kjoin', label: '加入', x: joinX + 2 * (kw + kg), y: ly, w: kw, h: kh, primary: true });
     }
-    // 竖屏把「开始」上移，避开下方的「离开房间」，否则两块命中区重叠
+    
     roomStart = btn('roomStart', p.x + p.w / 2 - 120, p.y + p.h - (portrait ? 140 : 86), 240, 46);
     roomLeave = btn('roomLeave', p.x + (portrait ? 20 : 26), p.y + p.h - 70, 110, 34);
     return {
@@ -827,7 +827,7 @@ export class Menu {
     const hit = (b) => hitBox(b, x, y, 0, 44);
     if (hit(r.close)) { this._closeLobby(); return null; }
     const net = this.net;
-    // 房间页：开始 / 进入对局 / 离开（先于模式切换，避免点到房间页上看不见的开关）
+    
     if (this.onlineRoom) {
       if (hit(r.roomStart)) {
         if (this.onlineRoom.status === 'playing') return 'online';
@@ -837,22 +837,22 @@ export class Menu {
       if (hit(r.roomLeave)) { net.leaveRoom(); this.onlineRoom = null; this.myRole = null; return null; }
       return null;
     }
-    // M6 决策门：联机链路未就绪时不交付 PvP 半成品，入口灰显并说明（先于“未配置”统一提示）
+    
     if (hit(r.modePvp)) {
       if (!WORLD.pvpEnabled) { this.netError = '竞技场 · 暂未开放'; return null; }
       this.lobbyMode = ROOM_MODE.PVP;
       return null;
     }
     if (!net) {
-      // 生产包未注入 wss 地址：所有在线动作给同一句可解释提示，不静默吞点击
+      
       this.netError = this.netError || '联机未配置：构建时注入 wss 地址后再开放';
       return null;
     }
     if (hit(r.retry)) { this.netError = ''; this.netState = 'connecting'; net.retry(); return null; }
-    // 模式切换是本地偏好，离线/重连中也应可用（否则按钮看着可点但无反应）
+    
     if (hit(r.modeCoop)) { this.lobbyMode = ROOM_MODE.COOP; return null; }
     if (!net.connected) {
-      // 断网时点动作按钮/键盘给出可见提示，避免“点亮着但没反应”
+      
       if (hit(r.quick) || hit(r.create) || hit(r.refresh) || r.rows.some(hit) || r.keys.some(hit)) {
         this.netError = '联机服未连接，先点「重连」';
       }
@@ -880,9 +880,9 @@ export class Menu {
     return null;
   }
 
-  // 返回 'start' 表示要进入游戏
+  
   onTap(x, y) {
-    // 与绘制共用同一套安全区偏移：先把屏幕坐标换到 UI 局部坐标
+    
     const sa = this.safe || { top: 0, left: 0 };
     const sx = x - sa.left, sy = y - sa.top;
     x = sx;
@@ -918,7 +918,7 @@ export class Menu {
     if (this.showShipyard) {
       for (const r of this._yardRows) {
         if (hitBox(r, x, y, 0, 44)) {
-          // 武器解锁节点满级后，点击改为"出海携带/卸下"，不再提示"已满级"
+          
           if (this.meta.isMax(r.id) && r.id.endsWith('Unlock')) {
             const wid = r.id.replace('Unlock', '');
             const st = this.meta.toggleEquip(wid);
@@ -969,7 +969,7 @@ export class Menu {
       if (info.action === 'ship') { this._openShipViewer(); return null; }
       this._closeModals('showCodex');
       this.showCodex = true;
-      try { if (this.archive) this.archive.reload(); } catch (e) { /* ignore */ }
+      try { if (this.archive) this.archive.reload(); } catch (e) {  }
       this.codexTab = info.action === 'ach' ? 8 : 0;
       this._achPage = 0;
       return null;
@@ -981,19 +981,19 @@ export class Menu {
     const entryAct = this._entryCardTap(x, y);
     if (entryAct) return entryAct;
     for (const b of this.buttons) {
-      // 触摸端容差：备注行/圆角边缘常被误点，向四周放宽 5px；重要按钮命中区 ≥44
+      
       if (hitBox(b, x, y, 5, 44)) {
         this._tapFeedback(b.id);
         if (b.id === 'help') { this._closeModals('showHelp'); this.showHelp = true; return null; }
-        // 起锚先进入战前备战（模式 / 船 / 初始武器），确认后才出航
+        
         if (b.id === 'start') { this._normalizeMode(); this._lastSfx = 'ui_confirm'; this.openPrep({ from: 'menu' }); return null; }
         if (b.id === 'world') { this._lastSfx = 'ui_confirm'; return 'world'; }
         if (b.id === 'lobby') { this._openLobby(); return null; }
         if (b.id === 'codex') {
           this._closeModals('showCodex');
           this.showCodex = true;
-          try { this.career = Career.load(); } catch (e) { /* 存档异常也先打开图鉴 */ }
-          try { this.archive.reload(); } catch (e) { /* 长线档案异常不影响原有图鉴 */ }
+          try { this.career = Career.load(); } catch (e) {  }
+          try { this.archive.reload(); } catch (e) {  }
           return null;
         }
         if (b.id === 'settings') { this._closeModals('showSettings'); this.showSettings = true; this.showFeedback = false; return null; }
@@ -1002,24 +1002,24 @@ export class Menu {
           this.showShipyard = true;
           this._yardMsg = '';
           this._warmP20('ships');
-          try { this.career = Career.load(); } catch (e) { /* ignore */ }
-          try { if (this.archive) this.archive.reload(); } catch (e) { /* ignore */ }
-          try { if (!this._worldSave) this._worldSave = new WorldSave(); this._worldSave.reload(); } catch (e) { /* ignore */ }
+          try { this.career = Career.load(); } catch (e) {  }
+          try { if (this.archive) this.archive.reload(); } catch (e) {  }
+          try { if (!this._worldSave) this._worldSave = new WorldSave(); this._worldSave.reload(); } catch (e) {  }
           return null;
         }
         if (b.id === 'daily') { this._closeModals('showDaily'); this.showDaily = true; this.dailyMsg = ''; this._layoutDaily(); return null; }
         if (b.id === 'today') { this._closeModals('showBoard'); this.showBoard = true; return null; }
         if (b.id === 'more') { this._closeModals('showMore'); this.showMore = true; this._layoutMore(); return null; }
-        return null; // 其余不可用
+        return null; 
       }
     }
-    // 点击左侧 chips：切换模式 / 打开船型查看层
+    
     for (const c of this._chips) {
       if (hitBox(c, x, y, 2, 44)) {
         this._tapFeedback(c.id);
         if (c.id === 'mode') {
           this._normalizeMode();
-          // 点模式牌不再暗中轮播：直接摊开全部模式，让无尽/挑战可见
+          
           this._closeModals('showModes');
           this.showModes = true;
           this._layoutModes();
@@ -1035,12 +1035,12 @@ export class Menu {
     const vw = this.vw || this.w, vh = this.vh || this.h, t = this.time;
     const sa = this.safe || { top: 0, left: 0, right: 0, bottom: 0 };
 
-    // ── 动态壁纸：分层视差（远景光/云 → 海面波线 → 近景剪影），含压暗与暗角
+    
     this.bg.draw(ctx, vw, vh, t);
-    // 画面分级压在背景之上、UI 之下：文字始终清晰，背景有统一色调
+    
     if (this.postfx) this.postfx.render(ctx, vw, vh, { menu: true });
 
-    // UI 与点击共用同一套安全区偏移：先平移再按内收后的 this.w/h 排版
+    
     ctx.save();
     ctx.translate(sa.left, sa.top);
     this._renderTitle(ctx);
@@ -1065,7 +1065,7 @@ export class Menu {
     if (this.showModes) this._renderModes(ctx);
     ctx.restore();
 
-    // 解锁/升级转场：纸签轻提示，0.2s ease-out 进场、尾段淡出
+    
     const ut = this._unlockToast;
     if (ut) {
       const ein = MOTION.easeOut(Math.min(1, ut.age / MOTION.panel));
@@ -1086,7 +1086,7 @@ export class Menu {
     }
   }
 
-  // ── 设置面板：震动 / 色盲友好配色 / 文字大小 / 战斗反馈（点行循环，点外部关闭） ──
+  
   _settingsLayout() {
     const w = this.w, h = this.h;
     const groups = [
@@ -1094,7 +1094,7 @@ export class Menu {
       { label: '视觉显示', keys: ['quality', 'reduceShake', 'reduceFx', 'colorblind', 'text'] },
       { label: '关于', keys: ['legal', 'guide'] },
     ];
-    // 行数按实际分组动态计算：后续再加设置行也不会挤出面板/压住「完成」
+    
     const totalRows = groups.reduce((n, g) => n + g.keys.length, 0);
     const portrait = this._portrait;
     const rows = [], labels = [];
@@ -1103,7 +1103,7 @@ export class Menu {
     if (portrait) {
       const p = { x: 12, y: 12, w: w - 24, h: h - 24 };
       const pad = 22;
-      // 短屏收紧页眉/行距，保证 10 行设置与「关于」组不被完成按钮压住
+      
       const short = h < 700;
       const headH = short ? 104 : 150;
       const doneH = short ? 44 : 48;
@@ -1163,7 +1163,7 @@ export class Menu {
     this._settingsGroups = labels;
   }
 
-  // ── 战斗反馈二级面板：震动/顿帧/闪白/伤害数字/击退/特效档（点行循环，返回设置） ──
+  
   _feedbackLayout() {
     this._settingsLayout();
     const w = this.w, h = this.h, p = this._settingsPanel;
@@ -1225,7 +1225,7 @@ export class Menu {
     this._feedbackGroups = labels;
   }
 
-  // 纸面面板公用底：墨海遮罩 + 旧纸卡 + 黄铜刻度（P20-09 设置/反馈统一纸面）
+  
   _paperSheet(ctx, p, w, h) {
     ctx.save();
     ctx.fillStyle = tokAlpha(C.inkWash, 0.94);
@@ -1363,7 +1363,7 @@ export class Menu {
     return null;
   }
 
-  // ── 设置面板：纸面手记（P20-09）；描述留左栏，选项按语义分组 ──
+  
   _renderSettings(ctx) {
     if (this.showFeedback) { this._renderFeedback(ctx); return; }
     const T = theme();
@@ -1404,7 +1404,7 @@ export class Menu {
       const rx = p.x + this._settingsRail;
       ctx.fillStyle = tokAlpha(C.paperShadow, 0.55);
       ctx.fillRect(rx, p.y + 34, 1, p.h - 68);
-      // 左栏底部：纸面深度刻度（黄铜细线 + 朱砂刻点）
+      
       if (h >= 560) {
         const gx = head.x + 2;
         const gy0 = head.y + 164;
@@ -1427,7 +1427,7 @@ export class Menu {
       }
     }
 
-    // 分组标题 + 选项行
+    
     const values = {
       vibrate: s && s.vibrate ? '开' : '关',
       feedback: s && s.feedbackSummary ? s.feedbackSummary() : '标准',
@@ -1484,7 +1484,7 @@ export class Menu {
         _snapText(ctx, values[r.key], right - pillW - 8, r.y + r.h / 2 + 1);
       } else {
         if (volumeRow[r.key]) {
-          // 音量档：四格黄铜刻度（静音=0 格）
+          
           const lv = s ? (s.data[r.key + 'Vol'] | 0) : 3;
           const tx = right - 56, ty = r.y + r.h / 2 + 6;
           for (let i = 0; i < 4; i++) {
@@ -1527,7 +1527,7 @@ export class Menu {
       for (const r of this._settingsRows) {
         if (hit(r)) {
           if (r.key === 'legal') { this._closeModals('showLegal'); this.showLegal = 'index'; this._lastSfx = 'ui_btn'; return null; }
-          // 重看新手引导：直接打开图鉴「新手」页；不重置已看状态，避免局内提示再次打扰
+          
           if (r.key === 'guide') { this._closeModals('showCodex'); this.showCodex = true; this.codexTab = 4; this._lastSfx = 'ui_btn'; return null; }
           if (r.key === 'feedback') { this.showFeedback = true; this._lastSfx = 'ui_btn'; return null; }
           if (r.key === 'text') s.cycleText();
@@ -1580,7 +1580,7 @@ export class Menu {
         return null;
       }
     }
-    // 正文区域点左侧上一页、点右侧下一页，长文阅读不必频繁找按钮
+    
     const c = this._legalContent;
     if (c && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
       const maxPage = Math.max(0, (this._legalPageCount || 1) - 1);
@@ -1591,7 +1591,7 @@ export class Menu {
     return null;
   }
 
-  // 按字符宽度折行；标题行加粗。只在面板宽度/主题变化时重建。
+  
   _legalWrap(ctx, text, maxW, font, boldFont) {
     const isHead = (s) => /^(特别提示|附录|《[^》]+》|[一二三四五六七八九十]+、|\d+\.\d+\s)/.test(s);
     const out = [];
@@ -1779,7 +1779,7 @@ export class Menu {
     ctx.restore();
   }
 
-  // ── 视觉基础件：深海玻璃 / 微光边缘 / 排版刻度 ──
+  
   _clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   _rrect(ctx, x, y, w, h, r) {
@@ -1793,7 +1793,7 @@ export class Menu {
     ctx.closePath();
   }
 
-  // 字距：中文标题/英文标签都靠字距拉开气质
+  
   _tracked(ctx, text, x, y, track) {
     let cx = x;
     for (const ch of Array.from(String(text))) {
@@ -1842,7 +1842,7 @@ export class Menu {
     return lines;
   }
 
-  // 墨海手记面板（弹层）：深墨底 + 黄铜细边 + 角钉
+  
   _panel(ctx, x, y, w, h, r = 18) {
     InkCard(ctx, { x, y, w, h }, {
       cut: 12, nails: true, innerLine: true,
@@ -1853,14 +1853,14 @@ export class Menu {
   _dpr() {
     if (this._matDpr) return this._matDpr;
     let d = 1;
-    try { const s = tt.getSystemInfoSync(); if (s && s.pixelRatio) d = s.pixelRatio; } catch (e) { /* ignore */ }
-    if (d === 1) { try { if (typeof devicePixelRatio !== 'undefined') d = devicePixelRatio || 1; } catch (e) { /* ignore */ } }
+    try { const s = tt.getSystemInfoSync(); if (s && s.pixelRatio) d = s.pixelRatio; } catch (e) {  }
+    if (d === 1) { try { if (typeof devicePixelRatio !== 'undefined') d = devicePixelRatio || 1; } catch (e) {  } }
     this._matDpr = Math.max(1, Math.min(2, d));
     return this._matDpr;
   }
 
-  // 图标单色材质：彩色素材统一浸成灰绿，保留明暗不保留色相（美术宪法 §5）
-  // 按「图源 + 尺寸 + 颜色」缓存离屏结果，避免逐帧重绘。
+  
+  
   _iconSprite(img, w, h, color) {
     if (!img) return null;
     const cw = Math.max(1, Math.round(w)), ch = Math.max(1, Math.round(h));
@@ -1887,10 +1887,10 @@ export class Menu {
     return c;
   }
 
-  // P20-07：分包图集按需加载 + 取帧（失败返回 false，由调用方保留矢量/文字回退）
+  
   _warmP20(groups) {
     if (!this.images || !this.images.ensureP20Group) return;
-    try { this.images.ensureP20Group(groups); } catch (e) { /* 图集失败不影响页面 */ }
+    try { this.images.ensureP20Group(groups); } catch (e) {  }
   }
 
   _atlasDraw(ctx, id, x, y, w, h, opts = {}) {
@@ -1903,7 +1903,7 @@ export class Menu {
     return this._atlasDraw(ctx, `p20icons/${category}/${key}`, x, y, w, h, opts);
   }
 
-  // P20-04 卡框同源稀有度边饰 + 点数/文字（色弱可辨）
+  
   _codexCard(ctx, r, opts = {}) {
     const rarity = CARD_RARITY[opts.rarity] ? opts.rarity : 'common';
     const rr = CARD_RARITY[rarity];
@@ -1941,7 +1941,7 @@ export class Menu {
     drawCard(ctx, x, y, w, h, opts);
   }
 
-  // 兼容旧调用：内嵌小卡同样使用扁平 E1 材质
+  
   _glassTile(ctx, x, y, w, h, opts = {}) {
     drawCard(ctx, x, y, w, h, opts);
   }
@@ -1997,7 +1997,7 @@ export class Menu {
         ctx.stroke();
       }
     } else if (id === 'daily') {
-      // 小小清单：外圈 + 对勾，和「今日榜」的太阳区分开
+      
       ctx.beginPath(); ctx.arc(cx, cy, h * 0.66, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(cx - h * 0.30, cy + h * 0.02);
@@ -2033,7 +2033,7 @@ export class Menu {
     ctx.restore();
   }
 
-  // 图鉴未收录占位：只画类型轮廓（武器/被动/进化），不暴露具体条目
+  
   _typeGlyph(ctx, kind, cx, cy, s, color, lw = 1.1) {
     const h = s / 2;
     ctx.save();
@@ -2043,7 +2043,7 @@ export class Menu {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     if (kind === 'weapon') {
-      // 斜置炮身 + 三角炮口 + 尾部横档
+      
       ctx.beginPath();
       ctx.moveTo(cx - h * 0.58, cy + h * 0.38);
       ctx.lineTo(cx + h * 0.42, cy - h * 0.38);
@@ -2058,7 +2058,7 @@ export class Menu {
       ctx.lineTo(cx - h * 0.16, cy + h * 0.50);
       ctx.stroke();
     } else if (kind === 'passive') {
-      // 盾形：被动 / 防御
+      
       ctx.beginPath();
       ctx.moveTo(cx, cy - h * 0.62);
       ctx.lineTo(cx + h * 0.50, cy - h * 0.34);
@@ -2071,7 +2071,7 @@ export class Menu {
       ctx.moveTo(cx, cy - h * 0.32); ctx.lineTo(cx, cy + h * 0.28);
       ctx.stroke();
     } else {
-      // 进化：四角星
+      
       ctx.beginPath();
       ctx.moveTo(cx, cy - h * 0.68);
       ctx.lineTo(cx + h * 0.22, cy - h * 0.22);
@@ -2086,7 +2086,7 @@ export class Menu {
     ctx.restore();
   }
 
-  // 主行动：黄铜底墨字（一屏唯一主按钮），带黄铜扣与切角
+  
   _primaryPlate(ctx, b) {
     const press = this.pressed && this.pressed.id === b.id;
     PrimaryButton(ctx, b, {
@@ -2163,7 +2163,7 @@ export class Menu {
     const fs = narrow ? 11 : 12;
     const tx = b.x + (narrow ? 20 : 22);
     const cy = b.y + b.h / 2;
-    // 竖屏在纸面甲板内→墨字；横屏在墨海背景上→骨白字
+    
     const onPaper = !!this._portrait;
     const ink = onPaper ? C.paperInk : C.bone;
     const dim = onPaper ? C.paperInkSoft : C.boneDim;
@@ -2180,7 +2180,7 @@ export class Menu {
         const s = this.daily.summary();
         label = `今日 ${s.done}/${s.total}`;
         claimable = !!s.claimable;
-      } catch (e) { /* 存档异常保持默认文案 */ }
+      } catch (e) {  }
     }
     ctx.font = `${fs}px ${T.font}`;
     _snapText(ctx, label, tx, cy + 1, b.x + b.w - tx - 4);
@@ -2193,7 +2193,7 @@ export class Menu {
     ctx.restore();
   }
 
-  // 模式单色矢量图标：替代彩色封面缩略图（美术宪法 §5）
+  
   _modeIcon(ctx, id, cx, cy, s, color = ICON_INK) {
     const key = String(id || '').indexOf('challenge:') === 0 ? String(id).slice(10) : (id === 'solo' ? 'story' : id);
     if (this._p20Icon(ctx, 'modes', key, cx - s / 2, cy - s / 2, s, s)) return;
@@ -2215,7 +2215,7 @@ export class Menu {
       ctx.quadraticCurveTo(cx + h * 0.35, cy + h * 0.7, cx + h * 0.7, cy);
       ctx.stroke();
     } else if (id === 'boss_rush') {
-      // 王冠：五王连战
+      
       ctx.beginPath();
       ctx.moveTo(cx - h * 0.62, cy + h * 0.42);
       ctx.lineTo(cx - h * 0.72, cy - h * 0.34);
@@ -2229,7 +2229,7 @@ export class Menu {
       ctx.beginPath();
       ctx.moveTo(cx - h * 0.56, cy + h * 0.62); ctx.lineTo(cx + h * 0.56, cy + h * 0.62); ctx.stroke();
     } else if (id === 'daily_tide') {
-      // 日历潮汐：圆日 + 一道浪
+      
       ctx.beginPath(); ctx.arc(cx, cy - h * 0.18, h * 0.34, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(cx - h * 0.72, cy + h * 0.48);
@@ -2240,7 +2240,7 @@ export class Menu {
       ctx.beginPath(); ctx.moveTo(cx - h * 0.45, cy + h * 0.6); ctx.lineTo(cx - h * 0.45, cy - h * 0.6); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx - h * 0.45, cy - h * 0.55); ctx.lineTo(cx + h * 0.55, cy - h * 0.28); ctx.lineTo(cx - h * 0.45, cy); ctx.closePath(); ctx.fill();
     } else {
-      // 单人清图 / 默认：罗盘
+      
       ctx.beginPath(); ctx.arc(cx, cy, h * 0.68, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(cx, cy - h * 0.46); ctx.lineTo(cx + h * 0.22, cy + h * 0.26);
@@ -2250,7 +2250,7 @@ export class Menu {
     ctx.restore();
   }
 
-  // 手记选择牌：纸面上的一行墨字 + 木刻图标 + 黄铜扣；不叠第三层阴影
+  
   _chip(ctx, c) {
     const T = theme();
     const isMode = c.id === 'mode';
@@ -2313,7 +2313,7 @@ export class Menu {
     ctx.restore();
   }
 
-  // 墨海黑金控制台：深墨面板 + 黄铜线 + 上一版完整船体模型小像（v1.1）
+  
   _renderDeckHead(ctx, d) {
     const T = theme();
     const shipInfo = this.ships && this.ships[this.selectedShip];
@@ -2323,7 +2323,7 @@ export class Menu {
       try {
         this._drawShipStage(ctx, shipInfo, this._shipStage ? this._shipStage() : 1,
           { x: sx, y: sy, w: box, h: box }, { alpha: 0.98 });
-      } catch (e) { /* 船体小像缺失不影响主菜单 */ }
+      } catch (e) {  }
     }
     const tx = d.x + d.pad + box + 8;
     ctx.save();
@@ -2362,7 +2362,7 @@ export class Menu {
     const tp = this._titlePos;
     if (!tp) return;
     const { x, y, size, compact } = tp;
-    // v1.1：标题直接压在暗黑英雄船主视觉上（左侧墨色渐变托字），不再用浅色纸卡
+    
     const tx = Math.max(12, x);
     const topY = Math.max(0, y - size - (compact ? 46 : 60));
     const scrimW = Math.min(this.w, Math.max(compact ? 240 : 360, size * 6.4));
@@ -2403,15 +2403,15 @@ export class Menu {
     for (const c of this._chips) this._chip(ctx, c);
   }
 
-  // P18-B5：熟练度读取（archive 缺字段/旧档 = 0 经验 → 1 级）
+  
   _masteryOf(shipId) {
     let xp = 0;
     try { if (this.archive && this.archive.masteryXp) xp = this.archive.masteryXp(shipId); } catch (e) { xp = 0; }
     return masteryState(shipId, xp);
   }
 
-  // 主菜单「下一步该解锁什么」：当前船熟练度 → 其他船 → 海图下一区 → 下一条成就
-  // 按「当前船 + 档案更新时间」短缓存，避免菜单每帧重读世界档。
+  
+  
   _nextUnlockInfo() {
     const key = `${this.selectedShip}|${(this.archive && this.archive.data && this.archive.data.updatedAt) || 0}`;
     if (this._nextCache && this._nextCache.key === key && Date.now() - this._nextCache.at < 900) {
@@ -2456,11 +2456,11 @@ export class Menu {
             };
           }
         }
-      } catch (e) { /* 世界档不可用则继续找成就 */ }
+      } catch (e) {  }
       const got = (this.archive && this.archive.data && this.archive.data.ach) || {};
       const nextA = ACHIEVEMENTS.find((a) => !got[a.id]);
       if (nextA) return { text: `成就「${nextA.name}」· ${nextA.hint}`, action: 'ach' };
-      // 满级且成就全达成：给收集度/怒潮作为长期目标，不留空
+      
       try {
         const arcData = (this.archive && this.archive.data) || {};
         const mergedW = { ...(arcData.weapons || {}) };
@@ -2472,9 +2472,9 @@ export class Menu {
         if (prog && prog.total && prog.total.got < prog.total.total) {
           return { text: `图鉴收录 ${prog.total.got}/${prog.total.total} · 还差 ${prog.total.total - prog.total.got} 项`, action: 'codex' };
         }
-      } catch (e2) { /* 进度计算失败走兜底 */ }
+      } catch (e2) {  }
       return { text: '满级船长 · 继续挑战五海怒潮与深海契约', action: 'world' };
-    } catch (e) { /* 任何读档异常都不阻断首页 */ }
+    } catch (e) {  }
     return { text: '航海图鉴 · 收集鱼群与图纸', action: 'codex' };
   }
 
@@ -2484,7 +2484,7 @@ export class Menu {
     const T = theme();
     const info = this._nextUnlockInfo();
     const h = r.h;
-    // 手记边签：旧纸条 + 墨字 + 黄铜扣
+    
     PaperCard(ctx, { x: r.x, y: r.y, w: r.w, h }, {
       cut: 6, shadow: true, grainLines: 4, stains: 0, nails: false,
       fill: tokAlpha(C.paper, 0.94), stroke: tokAlpha(C.paperShadow, 0.95),
@@ -2517,7 +2517,7 @@ export class Menu {
     }
   }
 
-  // P21-11 次要入口：纸面描边按钮（与纸面控制台同材质，绝不抢主按钮黄铜实底）
+  
   _secondaryPlate(ctx, b) {
     const press = this.pressed && this.pressed.id === b.id;
     SecondaryButton(ctx, b, {
@@ -2527,7 +2527,7 @@ export class Menu {
     });
   }
 
-  // 一行小字入口：纸面上的一行墨字 + 分隔点
+  
   _linkRow(ctx, b) {
     const T = theme();
     const press = this.pressed && this.pressed.id === b.id;
@@ -2549,7 +2549,7 @@ export class Menu {
   _renderFooter(ctx, seed) {
     const T = theme();
     ctx.save();
-    // 旧版把版本号与种子常驻首页：属于开发用文字，已移除；只保留异常存档提示。
+    
     if (this.saveNoticeText) {
       ctx.textAlign = 'left';
       ctx.fillStyle = C.cinnabar;
@@ -2655,7 +2655,7 @@ export class Menu {
     ctx.restore();
   }
 
-  // 船坞：遗物 → 永久改造（§3 局外成长）
+  
   _renderShipyard(ctx) {
     const T = theme();
     const w = this.w, h = this.h;
@@ -2680,7 +2680,7 @@ export class Menu {
         ctx.font = `11px ${T.font}`;
         _snapText(ctx, '从海底捞上来的，钉进龙骨里', p.x + pad, p.y + 84);
       }
-      // 遗物计数：E1 扁平资源牌
+      
       const cw = 116, ch = 40;
       const cx = p.x + p.w - pad - cw - 42, cy = p.y + (ys ? 10 : 24);
       const headShip = this.ships[this.selectedShip];
@@ -2734,7 +2734,7 @@ export class Menu {
         ctx.fillStyle = T.faint;
         ctx.font = `10px ${T.font}`;
         _snapText(ctx, '钉进龙骨，长久受用', p.x + pad, p.y + p.h - 24);
-        // 当前船型外观：P20-06 五船 × 三阶（分包图集 ships），显示当前阶与解锁进度
+        
         const shipInfo = this.ships[this.selectedShip];
         if (shipInfo) {
           const stage = this._shipStage();
@@ -2763,7 +2763,7 @@ export class Menu {
           _snapText(ctx, `第${stage}阶`, sx + boxS / 2, sy + boxS + 11, boxS + 8);
         }
       }
-      // 右栏标题
+      
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = T.accentA(0.62);
@@ -2832,10 +2832,10 @@ export class Menu {
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = maxed ? T.faint : T.inkSoft;
       ctx.font = `bold ${compact ? 12 : 14}px ${T.font}`;
-      // 紧凑卡也显示等级（如 瞭望台 2/3），否则小屏看不出成长进度
+      
       const nameTxt = u.max > 1 ? `${u.name} ${lv}/${u.max}` : u.name;
       _snapText(ctx, nameTxt, tx, r.y + (tight ? 15 : compact ? 22 : 27));
-      // 等级点
+      
       const pipY = r.y + (compact ? 34 : 44);
       if (!compact) {
         for (let i = 0; i < u.max; i++) {
@@ -2859,7 +2859,7 @@ export class Menu {
         _snapText(ctx, isUnlock ? (equipped ? '出海携带' : '点击装上') : (u.max === 1 ? '已解锁' : '已满级'),
           r.x + r.w - 14, r.y + r.h / 2 + 3);
         if (isUnlock) {
-          // 已装上：右上角一枚实心小点，扫一眼就知道这次带哪两件
+          
           ctx.fillStyle = equipped ? T.accent : T.lineA(0.35);
           ctx.beginPath();
           ctx.arc(r.x + r.w - 14, r.y + (compact ? 12 : 15), 3.2, 0, Math.PI * 2);
@@ -2891,7 +2891,7 @@ export class Menu {
     ctx.restore();
   }
 
-  // P19-09：图鉴收录进度（与图鉴页同口径：档案 + 旧生涯档并集）
+  
   _codexProgress() {
     const cr = this.career || Career.load();
     const arcData = (this.archive && this.archive.data) || {};
@@ -2909,7 +2909,7 @@ export class Menu {
     });
   }
 
-  // P19-09：船坞解锁进度数据（船型图纸 / 武器解锁节点 / 图鉴收录）——只读展示，不改数值
+  
   _yardUnlockData() {
     let ws = this._worldSave;
     if (!ws) {
@@ -2960,7 +2960,7 @@ export class Menu {
     };
   }
 
-  // P19-09：船坞熟练度矩阵——5 船 × 5 级一眼可读 + 当前船下一级给什么
+  
   _renderYardMastery(ctx, T, box, compact) {
     if (!box) return;
     try {
@@ -2972,7 +2972,7 @@ export class Menu {
       const fs = compact ? 10 : 11;
       const rowH = compact ? 12 : (h >= 150 ? 20 : h >= 125 ? 16 : 15);
       ctx.save();
-      // 标题
+      
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = T.accentA(0.9);
@@ -3010,7 +3010,7 @@ export class Menu {
         _snapText(ctx, info, x + w, cy + 0.5, w - nameW - 5 * pipGap - 4);
         ry += rowH;
       }
-      // 当前船下一级：说清还差多少、升级给什么
+      
       const detailY = ry + 2;
       const lh = compact ? 9 : 10;
       const maxLines = Math.max(0, Math.floor((y + h - detailY) / lh));
@@ -3033,16 +3033,16 @@ export class Menu {
         }
       }
       ctx.restore();
-    } catch (e) { /* 熟练度展示失败不影响船坞 */ }
+    } catch (e) {  }
   }
 
-  // P19-09：船坞解锁进度——船型图纸 / 武器解锁 / 图鉴收录，写清「差什么、还差多少」
+  
   _renderYardUnlockProgress(ctx, T, box, compact) {
     if (!box) return;
     try {
       const { x, y, w, h } = box;
       const data = this._yardUnlockData();
-      // P21-13：固定三行（船 / 武 / 图鉴）单行吸附，字号 ≥10；超宽用省略号，不再换行挤出卡片。
+      
       const fs = compact ? 10 : 11;
       const lh = compact ? 11 : Math.max(13, Math.floor((h - 18) / 3));
       const headBase = y + (compact ? 11 : 13);
@@ -3086,11 +3086,11 @@ export class Menu {
         cy += lh;
       }
       ctx.restore();
-    } catch (e) { /* 解锁进度展示失败不影响船坞 */ }
+    } catch (e) {  }
   }
 
-  // ── P21-18 战前备战（模式 / 船坞选船 / 初始武器）────────────────────
-  // 所有出航入口先落到这一层；确认后才进局，避免「点了起锚直接跳过备战」。
+  
+  
   openPrep(opts = {}) {
     this._closeModals('showPrep');
     this.showPrep = true;
@@ -3101,7 +3101,7 @@ export class Menu {
     try {
       if (!this._worldSave) this._worldSave = new WorldSave();
       this._worldSave.reload();
-    } catch (e) { /* 世界档不可用：蓝图船按未解锁展示 */ }
+    } catch (e) {  }
     this._normalizeShip();
     this._shipRosterCache = this._buildShipRoster();
     this._prepFocus = Math.max(0, Math.min(this.ships.length - 1, this.selectedShip));
@@ -3120,7 +3120,7 @@ export class Menu {
     return [];
   }
 
-  // 本局携带预览：与 game.js _makePlayer 完全同口径（舷炮基础 + 船型起步套件 + meta.loadout）
+  
   _prepCarried() {
     const shipDef = CONFIG.ships.find((s) => s.id === this.currentShipId()) || CONFIG.ships[0] || {};
     const out = [];
@@ -3248,7 +3248,7 @@ export class Menu {
     this._normalizeShip();
     const ship = this.ships[this.selectedShip];
     if (ship && this.meta && this.meta.setShip && this.meta.shipId() !== ship.id) this.meta.setShip(ship.id);
-    if (ship) { try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) { /* ignore */ } }
+    if (ship) { try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) {  } }
     this.closePrep();
     this._lastSfx = 'ui_confirm';
     return 'start';
@@ -3277,7 +3277,7 @@ export class Menu {
       if (idx >= 0) {
         this.selectedShip = idx;
         if (this.meta && this.meta.setShip) this.meta.setShip(ship.id);
-        try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) { /* ignore */ }
+        try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) {  }
         this._prepMsg = `已设为在用 · ${ship.name}`;
         this._lastSfx = 'ui_toggle';
       }
@@ -3329,7 +3329,7 @@ export class Menu {
     ctx.fillStyle = T.scrim;
     ctx.fillRect(0, 0, this.w, this.h);
     this._panel(ctx, p.x, p.y, p.w, p.h, 20);
-    // 页眉
+    
     this._kicker(ctx, 'D R Y  D O C K  ·  P R E P A R E', p.x + pad, p.y + (portrait ? (compact ? 20 : 26) : (compact ? 22 : 28)), T.accentA(0.64));
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -3343,7 +3343,7 @@ export class Menu {
     }
     this._drawCloseX(ctx, this._prepClose, T);
 
-    // 航程（模式）行：复用主菜单模式面板，选完回到备战
+    
     const mr = this._prepModeRow;
     this._card(ctx, mr.x, mr.y, mr.w, mr.h, { r: 8 });
     const msz = Math.min(22, mr.h - 14);
@@ -3377,7 +3377,7 @@ export class Menu {
       }
     };
 
-    // 船坞：5 艘船完整模型（不用剪影）+ 未解锁态 + 焦点详情
+    
     const shipLabelY = (this._prepShipRects[0] || { y: p.y }).y - 6;
     const shipRightX = portrait ? null : (this._prepShipRects[4] ? this._prepShipRects[4].x + this._prepShipRects[4].w : null);
     sectionLabel('船坞 · 选择船型', shipLabelY, `${roster.length} 艘 · 点选设为在用`, null, shipRightX);
@@ -3392,7 +3392,7 @@ export class Menu {
       const topPad = 3;
       const nameH = 14;
       const box = { x: r.x + 3, y: r.y + topPad, w: r.w - 6, h: Math.max(16, r.h - nameH - topPad - 2) };
-      // 完整模型：锁定态只压暗不改成剪影
+      
       this._drawShipStage(ctx, sh, curStage, box, {
         locked: false, alpha: sh.owned ? 0.98 : 0.42, color: sh.tint,
       });
@@ -3409,7 +3409,7 @@ export class Menu {
       _snapText(ctx, sh.name, r.x + r.w / 2, r.y + r.h - 6, r.w - 4);
     }
 
-    // 焦点船详情：特性 / 数值 / 开局套件 / 未解锁条件
+    
     const d = this._prepShipDetail;
     this._card(ctx, d.x, d.y, d.w, d.h, { r: 8 });
     const dInUse = this._shipInUse(ship);
@@ -3467,7 +3467,7 @@ export class Menu {
       }
     }
 
-    // 初始武器：6 个船坞解锁位；已解锁可点选 1–2 把，未解锁明确标出
+    
     const wLabelY = (this._prepWeaponRects[0] || { y: p.y }).y - 6;
     const wLeftX = portrait ? null : (this._prepWeaponRects[0] ? this._prepWeaponRects[0].x : null);
     sectionLabel(`初始武器 · 选 1–${maxN} 把`, wLabelY, `已选 ${equippedN}/${maxN}`, wLeftX, null);
@@ -3496,7 +3496,7 @@ export class Menu {
       }
     }
 
-    // 本局携带预览：与局内开局 HUD/配置同口径
+    
     const pr = this._prepPreview;
     this._card(ctx, pr.x, pr.y, pr.w, pr.h, { r: 8 });
     const carried = this._prepCarried();
@@ -3525,13 +3525,13 @@ export class Menu {
     ctx.font = `10px ${T.font}`;
     _snapText(ctx, this._fitText(ctx, msgs || '确认后按此配置开局 · 局内首帧武器与此一致', pr.w - 20), pr.x + 10, py + 12, pr.w - 20);
 
-    // 底部：返回 / 确认出航（仅两个操作按钮，X 为通用关闭）
+    
     this._actionBtn(ctx, this._prepBack, '返回', 'ghost', portrait ? 13 : 14);
     this._actionBtn(ctx, this._prepGo, '确认出航', 'primary', portrait ? 14 : 15);
     ctx.restore();
   }
 
-  // ── 船型查看层：船体实体/剪影、1→3 阶构件、当前数值与下一阶材料 ──
+  
   _layoutShipViewer() {
     const w = this.w, h = this.h;
     const portrait = this._portrait;
@@ -3540,8 +3540,8 @@ export class Menu {
     const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
     this._shipPanel = p;
     this._shipPad = portrait ? 16 : 28;
-    // 矮横屏（约 360 高）：省掉左边大图，用"三阶缩略图 + 右侧数值"直接铺，
-    // 否则主区只剩几十像素，三阶卡会叠在立绘与数值上
+    
+    
     const short = !portrait && ph < 520;
     this._shipShort = short;
     const pad = this._shipPad;
@@ -3560,7 +3560,7 @@ export class Menu {
       const footerY = p.y + p.h - pad - footerH;
       this._shipCompactPortrait = p.h < 640;
       if (this._shipCompactPortrait) {
-        // 320×568：立绘与数值并排，三阶卡横排在下方，避免三块区域重叠
+        
         const stageH = 92;
         const stageY = footerY - 10 - stageH;
         const mainY = rosterBottom + 10;
@@ -3586,7 +3586,7 @@ export class Menu {
       this._shipPrev = { x: p.x + pad, y: footerY, w: 44, h: footerH };
       this._shipNext = { x: p.x + p.w - pad - 44, y: footerY, w: 44, h: footerH };
     } else if (short) {
-      // 矮横屏：标题压到 54px、船型名单一行 52px、三阶卡横排在左、数值在右、按钮贴底
+      
       const gap = 8, ch = 52;
       const cw = (p.w - pad * 2 - gap * 4) / 5;
       this._shipRosterRects = [];
@@ -3606,7 +3606,7 @@ export class Menu {
       this._shipPrev = { x: p.x + pad, y: footerY, w: 44, h: footerH };
       this._shipNext = { x: p.x + pad + 50, y: footerY, w: 44, h: footerH };
     } else {
-      // 宽横屏（≥720 高）：名单 5 列，给船型卡留 56px 高与 10px 列距
+      
       const gap = 10, ch = 56;
       const cw = (p.w - pad * 2 - gap * 4) / 5;
       this._shipRosterRects = [];
@@ -3634,11 +3634,11 @@ export class Menu {
     this._closeModals('showShipViewer');
     this.showShipViewer = true;
     this._warmP20('ships');
-    try { if (this.archive) this.archive.reload(); } catch (e) { /* 熟练度读档失败按旧值 */ }
+    try { if (this.archive) this.archive.reload(); } catch (e) {  }
     try {
       if (!this._worldSave) this._worldSave = new WorldSave();
       this._worldSave.reload();
-    } catch (e) { /* 世界存档不可用：蓝图船按未解锁展示 */ }
+    } catch (e) {  }
     this._normalizeShip();
     this._shipRosterCache = this._buildShipRoster();
     this.shipFocus = Math.max(0, Math.min(this._shipRosterCache.length - 1, this.selectedShip));
@@ -3652,7 +3652,7 @@ export class Menu {
       try {
         if (!this._worldSave) this._worldSave = new WorldSave();
         this._worldSave.reload();
-      } catch (e) { /* ignore */ }
+      } catch (e) {  }
       this._shipRosterCache = this._buildShipRoster();
     }
     return this._shipRosterCache;
@@ -3697,7 +3697,7 @@ export class Menu {
     } catch (e) { return false; }
   }
 
-  // P19-09：蓝图船未解锁时写清「差什么、还差多少」（线索 / 首通 / 测绘进度）
+  
   _shipUnlockText(ship) {
     const bpId = ship && (ship.blueprint || (CONFIG.ships.find((x) => x.id === ship.id) || {}).blueprint);
     if (!bpId) return (ship && ship.unlock) || '';
@@ -3714,7 +3714,7 @@ export class Menu {
     return `差首通奖励${region.name}`;
   }
 
-  // P20-07：船型解锁进度（条件 + 进度数字 + 比例）——船坞/船型页共用只读展示
+  
   _shipUnlockInfo(ship) {
     const bpId = ship && (ship.blueprint || (CONFIG.ships.find((x) => x.id === ship.id) || {}).blueprint);
     if (!bpId) return { condition: '默认开放', progress: '已解锁', ratio: 1, unlocked: true };
@@ -3757,7 +3757,7 @@ export class Menu {
     };
   }
 
-  // 当前在用船型：蓝图船未解锁/旧档缺失时回落到基础船，避免"看得到选不了/选了不生效"。
+  
   _normalizeShip() {
     const s = this.ships[this.selectedShip];
     if (!s || !this._shipDefOwned(s)) {
@@ -3777,8 +3777,8 @@ export class Menu {
     return !!(ship && ship.selectable && cur && cur.id === ship.id);
   }
 
-  // 起点阶数由船坞「加固船肋 / 改良风帆」推导：1 + min(船肋, 风帆)，最高第 2 阶。
-  // 第 3 阶必须在局内靠等级/破浪龙骨长出来，船坞满级也不会一进局就"成型"。
+  
+  
   _shipStage() {
     const h = this.meta.level('hull'), s = this.meta.level('sail');
     return Math.max(1, Math.min(SHIP_GROWTH.startCap, 1 + Math.min(h, s)));
@@ -3788,7 +3788,7 @@ export class Menu {
     const cur = this._shipStage();
     const h = this.meta.level('hull'), s = this.meta.level('sail');
     if (cur >= SHIP_GROWTH.maxStage) return { cur, next: 0, nextLevels: null, relics: 0, items: [] };
-    // 第 3 阶只看局内成长，不再要求船坞材料
+    
     if (cur + 1 >= SHIP_GROWTH.maxStage) {
       return { cur, next: cur + 1, inRun: true, nextLevels: null, relics: 0, items: [] };
     }
@@ -3834,7 +3834,7 @@ export class Menu {
       this.selectedShip = idx;
       if (this.meta && this.meta.setShip) this.meta.setShip(ship.id);
       this._shipMsg = '已设为在用';
-      try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) { /* 存储失败不阻断本次切换 */ }
+      try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) {  }
     }
   }
 
@@ -3891,7 +3891,7 @@ export class Menu {
     const coopNote = (this._modeItem() || {}).id === 'coop';
     const shipSub = coopNote ? '同屏双人 · 两船同型' : '逐阶看构件；蓝图船解锁后可设为在用';
     if (this._shipShort) {
-      // 矮横屏：说明文字挪到标题右侧，不占纵向空间
+      
       _snapText(ctx, shipSub, p.x + pad + 96, p.y + 52, p.w - pad * 2 - 140);
     } else {
       _snapText(ctx, shipSub, p.x + pad, p.y + (portrait ? 80 : 94), p.w - pad * 2 - 50);
@@ -4085,7 +4085,7 @@ export class Menu {
     const masteryH = this._shipShort ? 54 : narrow ? 58 : 66;
     const masteryBox = { x: box.x + pad - 2, y: box.y + box.h - masteryH - 6, w: box.w - pad * 2 + 4, h: masteryH };
     if (this._shipShort) {
-      // 矮横屏：数值 + 特性之后直接给熟练度（当前级/下一级门槛/升级给什么）
+      
       this._renderShipMasteryView(ctx, ship, masteryBox.x, masteryBox.y, masteryBox.w, masteryBox.h, true, T);
       return;
     }
@@ -4139,7 +4139,7 @@ export class Menu {
         _snapText(ctx, this._fitText(ctx, sp.text, tw), tx, ny + 39);
       }
     }
-    // 横屏空间足够时补一张 1→3 阶构件清单，避免右侧留白
+    
     if (nh > 100 && !locked) {
       const ly = ny + 72;
       ctx.fillStyle = T.faint;
@@ -4155,11 +4155,11 @@ export class Menu {
       }
     }
     }
-    // P18-B5：熟练度区块（固定在数值卡底部，不挤压阶段材料）
+    
     this._renderShipMasteryView(ctx, ship, masteryBox.x, masteryBox.y, masteryBox.w, masteryBox.h, false, T);
   }
 
-  // 船型查看层的熟练度卡：当前几级 / 下一级要多少 / 升级给什么
+  
   _renderShipMasteryView(ctx, ship, x, y, w, h, compact, T) {
     try {
       const ms = this._masteryOf(ship.id);
@@ -4183,7 +4183,7 @@ export class Menu {
       ctx.fillStyle = T.dim;
       ctx.font = `${compact ? 9 : 10}px ${T.font}`;
       _snapText(ctx, ms.maxed ? `${ms.xp} 满级` : `${ms.xp}/${ms.nextXp}`, x + w - pad, y + 13);
-      // 进度条
+      
       const by = y + 18;
       ctx.fillStyle = T.lineA(0.22);
       this._rrect(ctx, ix, by, iw, 4, 2); ctx.fill();
@@ -4207,7 +4207,7 @@ export class Menu {
         lines.forEach((ln, i) => _snapText(ctx, ln, ix, y + 46 + i * 11, iw));
       }
       ctx.restore();
-    } catch (e) { /* 熟练度卡失败不影响数值展示 */ }
+    } catch (e) {  }
   }
 
   _renderShipUseButton(ctx, ship, T) {
@@ -4275,14 +4275,14 @@ export class Menu {
     ctx.restore();
   }
 
-  // 同一船体逐级加构件：只画表现，不参与任何数值
+  
   _drawShipStage(ctx, ship, stage, box, opts = {}) {
     if (!box) return null;
     const locked = !!opts.locked;
     const alpha = opts.alpha === undefined ? 1 : opts.alpha;
     const color = opts.color || ship.tint || C.boneDim;
-    // v1.1：优先使用上一版完整船体模型（ship_*_hull 成品贴图 + 矢量帆/索具/构件），
-    // P20 的 128px 扁平阶位图仅作兜底，避免选船/船坞看成火柴盒或剪影。
+    
+    
     const img = this.images && this.images.get(ship.art);
     let r;
     ctx.save();
@@ -4291,7 +4291,7 @@ export class Menu {
       const k = Math.min(box.w / img.width, box.h / img.height);
       const w = Math.max(1, img.width * k), h = Math.max(1, img.height * k);
       r = { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
-      // v1.1：完整船体模型原色绘制（不做单色剪影/火柴盒）；锁定态只压暗透明度
+      
       ctx.save();
       if (locked) ctx.globalAlpha = alpha * 0.42;
       ctx.drawImage(img, r.x, r.y, r.w, r.h);
@@ -4312,7 +4312,7 @@ export class Menu {
       r = { x: box.x + (box.w - w) / 2, y: box.y, w, h };
       this._shipHullFallback(ctx, r, locked ? C.waveDim : color);
     }
-    // 剪影也保留构件轮廓：只靠外层 alpha 压暗，玩家仍能看出进阶差异
+    
     this._drawShipParts(ctx, r, stage);
     this._drawShipSailOverlay(ctx, r, ship, stage);
     this._drawShipTypeMark(ctx, r, ship, stage);
@@ -4320,11 +4320,11 @@ export class Menu {
     return r;
   }
 
-  // v1.1：选船/船坞的完整帆装（与局内船体同一套旧模型语汇：旧船壳贴图 + 桅/帆/旗）
+  
   _drawShipSailOverlay(ctx, r, ship, stage) {
     if (!r) return;
     const { x, y, w, h } = r;
-    if (Math.min(w, h) < 40) return; // 主菜单小像只显示完整船壳，避免糊成一团
+    if (Math.min(w, h) < 40) return; 
     const id = (ship && (ship.mark || ship.id)) || 'sail';
     if (id === 'ram') return;
     const cx = x + w / 2;
@@ -4381,8 +4381,8 @@ export class Menu {
     ctx.restore();
   }
 
-  // 船型标记：三张船体贴图本身几乎一样，靠这层矢量标记把"帆船 / 撞角船 / 灯船"分开，
-  // 同时把逐阶变化画进查看层（第 2/3 阶的构件不再只是几根细线）
+  
+  
   _drawShipTypeMark(ctx, r, ship, stage) {
     if (!r) return;
     const { x, y, w, h } = r;
@@ -4393,7 +4393,7 @@ export class Menu {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     if (id === 'ram') {
-      // 两舷铁甲条
+      
       ctx.fillStyle = tokAlpha(C.tide, 0.88);
       for (const side of [-1, 1]) {
         for (let i = 0; i < 3; i++) {
@@ -4407,7 +4407,7 @@ export class Menu {
           ctx.fill();
         }
       }
-      // 船首铁角：第 2 阶起更长、加倒刺
+      
       const len = st >= 2 ? h * 0.12 : h * 0.07;
       ctx.beginPath();
       ctx.moveTo(cx, y - len);
@@ -4435,7 +4435,7 @@ export class Menu {
         }
       }
     } else if (id === 'ship_icebreaker') {
-      // 破冰号：双叉冰首 + 两舷霜甲（与船体贴图同一剪影语言）
+      
       ctx.fillStyle = tokAlpha(C.waveHi, 0.92);
       ctx.strokeStyle = tokAlpha(C.inkWash, 0.85);
       ctx.lineWidth = 1;
@@ -4467,7 +4467,7 @@ export class Menu {
       ctx.lineTo(cx, y + h * 0.78);
       ctx.stroke();
     } else if (id === 'ship_fisher') {
-      // 渔火号：两舷浮筒 + 艉部双灯
+      
       ctx.strokeStyle = tokAlpha(C.bone, 0.62);
       ctx.lineWidth = 1.2;
       for (const side of [-1, 1]) {
@@ -4521,7 +4521,7 @@ export class Menu {
         }
       }
     } else {
-      // 帆船：第 1 阶一面小三角帆（与局内一致）→ 第 2 阶加方帆 → 第 3 阶加船头三角帆
+      
       const sail = (sy, sw, sl, alpha) => {
         ctx.beginPath();
         ctx.moveTo(cx - sw / 2, sy);
@@ -4544,7 +4544,7 @@ export class Menu {
         sail(y + h * 0.22, w * 0.62, h * 0.16, 0.92);
         sail(y + h * 0.44, w * 0.50, h * 0.13, 0.86);
       } else {
-        // 小三角帆：桅在左、帆面斜向右下，最小尺寸也是"帆船"剪影
+        
         ctx.beginPath();
         ctx.moveTo(cx, y + h * 0.2);
         ctx.quadraticCurveTo(cx + w * 0.26, y + h * 0.42, cx, y + h * 0.64);
@@ -4652,8 +4652,8 @@ export class Menu {
     ctx.restore();
   }
 
-  // 模式选择层：把剧情/双人/海王试炼/每日潮汐/无尽/挑战一次摊开，避免“做了但没人发现”
-  // 7 行以内：按屏高动态收行高（保留点击 ≥44），底部留一行“规则/状态”说明，不把界面撑爆
+  
+  
   _layoutModes() {
     const w = this.w, h = this.h;
     const portrait = this._portrait;
@@ -4720,7 +4720,7 @@ export class Menu {
     return '活过 3 分钟，带回构筑 · 2:50 撤离';
   }
 
-  // ── P19-02：主菜单一级模式入口卡（海王试炼 / 每日潮汐） ──────────────
+  
   _modeEntryDef(id) {
     if (id === 'boss_rush') return { name: '海王试炼', rule: '五王连战 · 斩后回血并三选一强化 · 本地评级', shortCond: '默认开放' };
     return { name: '每日潮汐', rule: '今日固定种子 · 同潮竞速', shortCond: '每日 0 点刷新' };
@@ -4837,7 +4837,7 @@ export class Menu {
     return null;
   }
 
-  // P21-11「手记」抽屉：一屏收纳其余入口，纸卡列表；主菜单因此保持单一首要按钮。
+  
   _renderMore(ctx) {
     const T = theme();
     const p = this._morePanel;
@@ -4886,8 +4886,8 @@ export class Menu {
       if (r.id === 'codex') {
         this._closeModals('showCodex');
         this.showCodex = true;
-        try { this.career = Career.load(); } catch (e) { /* 存档异常也先打开图鉴 */ }
-        try { this.archive.reload(); } catch (e) { /* 长线档案异常不影响图鉴 */ }
+        try { this.career = Career.load(); } catch (e) {  }
+        try { this.archive.reload(); } catch (e) {  }
         this.codexTab = 0; this._achPage = 0;
         return null;
       }
@@ -4981,7 +4981,7 @@ export class Menu {
       ctx.font = `9px ${FONT.body}`;
       _snapText(ctx, st.condText || (st.unlocked ? '已解锁' : `未解锁 · ${st.condition}`), x + pad, y + top + gap * 3, w - pad * 2 - (st.isNew ? 16 : 0));
     }
-    // 次级入口按钮：细墨线框，不用黄铜实底（一屏只有一个主按钮）
+    
     ctx.save();
     inkCut(ctx, btn, 4);
     ctx.fillStyle = st.unlocked ? tokAlpha(C.paperHi, 0.5) : tokAlpha(C.paperShadow, 0.35);
@@ -5015,19 +5015,19 @@ export class Menu {
       this._normalizeMode();
       this.showModes = false;
       if (this._modesFromPrep) { this._modesFromPrep = false; return null; }
-      // 选完航程先进战前备战确认船与初始武器，不再一键跳过备战
+      
       this.openPrep({ from: 'mode' });
       return null;
     }
     return null;
   }
 
-  // 难度标签配色：标准/合作/进阶/困难/极难
+  
   _diffTone(d) {
     return d === '极难' || d === '困难' ? E1.danger : d === '进阶' ? E1.paper : E1.accent;
   }
 
-  // 模式缩略图：挑战用封面铺满，其余用图标/船图居中；无图时留深底
+  
   _modeThumb(ctx, x, y, s, m) {
     this._rrect(ctx, x, y, s, s, 2);
     ctx.fillStyle = E1.bg2;
@@ -5139,7 +5139,7 @@ export class Menu {
     ctx.restore();
   }
 
-  // 今日榜（§7.1 每日种子排行榜）：本地 top5，纯展示
+  
   _renderBoard(ctx, seed) {
     const T = theme();
     const w = this.w, h = this.h;
@@ -5256,7 +5256,7 @@ export class Menu {
     ctx.restore();
   }
 
-  // 领取今日目标：与局内/结算共用同一个 Daily 实例，领取后入口 x/3 立刻更新
+  
   _claimDaily() {
     if (!this.daily) { this.dailyMsg = '每日目标暂不可用'; return; }
     const got = this.daily.claimAll();
@@ -5265,7 +5265,7 @@ export class Menu {
     this.dailyMsg = `已领取 +${got.relics} 遗物`;
   }
 
-  // 今日目标面板：三条进度 + 领取；沿用榜单/船坞同一套深海玻璃面板与关闭方式
+  
   _renderDaily(ctx) {
     const T = theme();
     const w = this.w, h = this.h;
@@ -5273,7 +5273,7 @@ export class Menu {
     if (!p) return;
     const portrait = this._portrait;
     const pad = portrait ? 20 : 30;
-    // 横屏短面板要压缩头部，否则三条目标的进度条会挤在一起
+    
     const compact = portrait ? p.h < 430 : p.h < 330;
     ctx.save();
     ctx.fillStyle = T.scrim;
@@ -5324,7 +5324,7 @@ export class Menu {
       ctx.font = `bold ${compact ? 11 : (portrait ? 13 : 12)}px ${T.font}`;
       const tag = it.claimed ? '已领取' : (it.done ? '可领取' : `${it.cur}/${it.target}`);
       _snapText(ctx, tag, p.x + p.w - pad, y + rowH * 0.30);
-      // 进度条
+      
       const by = y + rowH * 0.56;
       const bw = p.w - pad * 2;
       const bh = 5;
@@ -5337,7 +5337,7 @@ export class Menu {
       }
     });
 
-    // 领取按钮：可领取时高亮；不可领取时灰显并给出下一步
+    
     const ready = s.claimable;
     ctx.save();
     const btnText = ready ? `领取 +${s.reward} 遗物` : (s.done >= s.total ? '今日目标已全部领取' : '继续航行推进目标');
@@ -5354,13 +5354,13 @@ export class Menu {
     ctx.restore();
   }
 
-  // 联机大厅面板：连接状态 / 模式 / 快速匹配 / 房间列表 / 6 位房号键盘 / 房间页
-  // 联机大厅面板：连接状态 / 模式 / 快速匹配 / 房间列表 / 6 位房号键盘 / 房间页
+  
+  
   _renderLobby(ctx) {
     const T = theme();
     const w = this.w, h = this.h;
     const r = this._lobbyRects();
-    // 建房/加入后切到房间页：房号、座位、开始/离开
+    
     if (this.onlineRoom) { this._renderLobbyRoom(ctx, r); return; }
     const p = r.p;
     const pad = r.portrait ? (r.compact ? 16 : 20) : (r.compact ? 18 : 26);
@@ -5377,7 +5377,7 @@ export class Menu {
     const connected = !!(this.net && this.net.connected);
     const compact = r.compact;
 
-    // 标题 / 状态灯
+    
     this._kicker(ctx, '航 路  ·  联 机', p.x + pad, p.y + (compact ? 24 : (r.portrait ? 22 : 34)), T.accentA(0.62));
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -5416,7 +5416,7 @@ export class Menu {
     this._actionBtn(ctx, r.create, this.lobbyMode === 'coop' ? '创建合作房' : '创建房间', 'ghost', 11);
     this._actionBtn(ctx, r.refresh, '刷新列表', 'ghost', 11);
 
-    // 房间声呐列表
+    
     const listTop = r.rows[0].y;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -5429,7 +5429,7 @@ export class Menu {
       const last = r.rows[r.rows.length - 1];
       const eh = last.y + last.h - row.y;
       this._card(ctx, row.x, row.y, row.w, eh, { r: 10 });
-      // 声呐空态：几圈微弱波纹，避免整块死白
+      
       const cx = row.x + row.w / 2, cy = row.y + eh / 2;
       for (let i = 1; i <= 3; i++) {
         ctx.strokeStyle = T.accentA(0.10 / i + 0.03);
@@ -5472,7 +5472,7 @@ export class Menu {
       }
     }
 
-    // 房号加入
+    
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = T.accentA(0.58);
@@ -5558,7 +5558,7 @@ export class Menu {
     ctx.font = `10px ${T.font}`;
     _snapText(ctx, `你是${this.myRole === 'host' ? '房主' : '客机'} · 把房号发给${coop ? '队友' : '对手'}`, p.x + p.w / 2, p.y + (portrait ? 140 : (compact ? 112 : 160)));
 
-    // 两个座位
+    
     const players = room.players || [];
     const seatW = portrait ? (p.w - pad * 2 - 14) / 2 : 200;
     const seatH = portrait ? 82 : 86;
@@ -5611,7 +5611,7 @@ export class Menu {
     this._renderReconnect(ctx);
   }
 
-  // 断线遮罩：保留 30 秒倒计时（《发售路线图》§5）
+  
   _renderReconnect(ctx) {
     const T = theme();
     if (this.netState !== 'reconnecting' || !this._reconnectAt) return;
@@ -5637,8 +5637,8 @@ export class Menu {
     ctx.restore();
   }
 
-  // 航海图鉴 / 新手引导（发售路线图 §0 图鉴与引导行）：纯 Canvas，不额外占包
-  // 航海图鉴 / 新手引导（发售路线图 §0 图鉴与引导行）：左栏目录 + 右侧内容
+  
+  
   _codexRects() {
     const w = this.w, h = this.h;
     const portrait = this._portrait;
@@ -5709,7 +5709,7 @@ export class Menu {
       if (i === 5) this.career = Career.load();
       if (i === 8) this._achPage = 0;
       if (i >= 10) {
-        try { if (this.archive && this.archive.reload) this.archive.reload(); } catch (e) { /* ignore */ }
+        try { if (this.archive && this.archive.reload) this.archive.reload(); } catch (e) {  }
       }
       return null;
     }
@@ -5747,8 +5747,8 @@ export class Menu {
     return 'common';
   }
 
-  // 清档后的第一屏：先讲“去哪儿、为什么”，再让底部按钮把人送上海图。
-  // 不再是直接甩一张海图或一排操作说明；右上角 × 随时可跳过。
+  
+  
   _renderFirstVoyage(ctx, c, T) {
     const portrait = this._portrait;
     const x = c.x + (portrait ? 18 : 22);
@@ -5870,7 +5870,7 @@ export class Menu {
       Bar(ctx, { x: barX, y: p.y + 72, w: barW, h: 8 }, { value: ck, ticks: 5, frameWidth: 1.1 });
     }
 
-    // 16 个页签（4×4 竖屏 / 8×2 横屏）：页签高 44px，P20 纸墨选中态
+    
     for (let i = 0; i < r.tabs.length; i++) {
       const b = r.tabs[i];
       const active = this.codexTab === i;
@@ -5899,7 +5899,7 @@ export class Menu {
       }
     }
 
-    // 内容页眉（当前类别 + 一句话说明）
+    
     const content = r.content;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -5910,7 +5910,7 @@ export class Menu {
     ctx.font = `10px ${FONT.body}`;
     _snapText(ctx, CODEX_TAB_DESCS[this.codexTab] || '', content.x + 64, content.y - 4, content.w - 64);
 
-    // 内容
+    
     const compact = content.h < 430;
     if (this.codexTab === 5) {
       this._renderCareer(ctx, content);
@@ -5970,9 +5970,9 @@ export class Menu {
     } else {
       let rows;
       const retiredRows = [];
-      // 窄屏（竖屏）卡片放不下一句完整长文：退回短句，避免 fillText 横向压缩成重影。
+      
       const narrow = portrait || content.w < 600;
-      // 武器/被动页不再逐行重复 Lv5（§4 做减法）；未收录改为空白占位，不再逐条写“未收录”
+      
       if (this.codexTab === 0) {
         rows = WEAPON_ORDER.map((id) => {
           const isNew = p18BadgeActive() && isP18NewWeapon(id);
@@ -5985,8 +5985,8 @@ export class Menu {
             tagColor: isNew ? tokAlpha(C.bone, 0.92) : undefined,
           };
         });
-        // P19-11：旧档里确实解锁过的退役武器，放进「旧船坞」并加可见「已退役」徽标；
-        // 新档不展示永远找不到的卡。
+        
+        
         for (const id of RETIRED_WEAPON_ORDER) {
           if ((mergedWeapons[id] | 0) <= 0) continue;
           const old = RETIRED_WEAPONS[id] || {};
@@ -6070,9 +6070,9 @@ export class Menu {
         ? [{ rows }, { title: '档案 · 旧船坞（历史内容）', rows: retiredRows }]
         : [{ rows }];
       const headerH = retiredRows.length ? (tiny ? 15 : 20) : 0;
-      // 分组后主列表与旧船坞各自换行，实际行数按分组分别向上取整，避免最后一行被底部截掉。
+      
       const rowsN = sections.reduce((n, sec) => n + Math.ceil(sec.rows.length / cols), 0);
-      // 窄屏旧档带旧船坞时行数变多：优先收紧行距保住 28px 行高，避免退役徽标被底部截掉。
+      
       const capH = portrait ? 60 : (tiny ? 32 : 46);
       let fitH = Math.floor((content.h - headerH - rowsN * rowGap) / rowsN);
       if (fitH < 28) { rowGap = 2; fitH = Math.floor((content.h - headerH - rowsN * rowGap) / rowsN); }
@@ -6106,8 +6106,8 @@ export class Menu {
         ctx.save();
         this._codexCard(ctx, { x, y, w: colW, h: rowH - 4 }, { rarity, showRarity: !it.tag && rowH >= 38 && colW >= 110 });
         if (locked) {
-          // 未收录：保留卡片轮廓、类型图标与序号，用统一低对比剪影占位；
-          // 不写名字、不写说明、不写“未收录”。
+          
+          
           const ix = x + 7, iy = y + (rowH - 4 - ih) / 2;
           const type = this.codexTab === 0 ? 'weapon' : this.codexTab === 1 ? 'passive' : 'evolve';
           ctx.fillStyle = tokAlpha(C.paperInk, 0.04);
@@ -6181,7 +6181,7 @@ export class Menu {
       }
     }
 
-    // 底部行动：新增的生态/海图/成就页是纯阅读页，不压住卡片网格
+    
     const a = r.action;
     if (this.codexTab < 6) {
       const firstVoyage = this.codexTab === 4 && !this.tutorialSeen;
@@ -6190,7 +6190,7 @@ export class Menu {
     this._drawCloseX(ctx, r.close, T);
     ctx.restore();
   }
-  // 生态 / 海图 / 成就：统一卡片列表。未解锁只画低透明度剪影 + 获取线索，解锁后给数值和小传。
+  
   _renderCodexCards(ctx, content, rows, opts = {}) {
     const T = theme();
     const tiny = opts.forceFull ? false : content.h < 260;
@@ -6347,7 +6347,7 @@ export class Menu {
   _renderVoyage(ctx, content) {
     const data = (this.archive && this.archive.data) || {};
     const rows = MAP_ORDER.map((id) => {
-      // P19-02：契约条目（P18 新内容）未遇也直接显示名称/规则/条件/进度，不再藏成占位块
+      
       if (P18_NEW.contracts.includes(id)) {
         const cat = P18_CATALOG.find((x) => x.group === 'contracts' && x.id === id);
         const v = entryView('maps', id, data);
@@ -6397,11 +6397,11 @@ export class Menu {
     });
   }
 
-  // P19-02 图鉴新增页签「新潮」：P18 全部新内容（武器/进化/道具/敌人/契约/模式 + 终局）
-  // 名称、定位、一句规则全部直接可见；未解锁也照常预览，契约/终局显示条件与进度。
+  
+  
   _renderNewWave(ctx, content) {
     const T = theme();
-    // 终局条件/进度放在页脚，避免小屏 23 项压成看不清的细行
+    
     const rows = this._p18NewRows().filter((it) => it.group !== 'endgame');
     const cols = content.w >= 420 ? 3 : 2;
     const gapX = 5;
@@ -6484,7 +6484,7 @@ export class Menu {
     ctx.restore();
   }
 
-  // P20-07 图鉴新增 6 类新玩法：契约 / 异象 / 奇观 / 终局 / 模式 / 船型
+  
   _renderNewGameplay(ctx, content, tab) {
     const arc = (this.archive && this.archive.data) || {};
     let rows = [];
@@ -6594,10 +6594,10 @@ export class Menu {
     const T = theme();
     const data = (this.archive && this.archive.data) || {};
     const got = (this.archive && this.archive.data && this.archive.data.ach) || {};
-    // 未解锁不再只给灰块：名字与「条件：…」直接写在卡面上，达成后换成结果描述
+    
     const rows = ACHIEVEMENTS.map((a) => {
       const done = !!got[a.id];
-      // 三层终局：成就页直接带出各层独立记录（已渡/总局数/最高分）
+      
       const egLayer = a.id === 'endgame_tidefloor' ? 1 : a.id === 'endgame_abyss' ? 2 : a.id === 'endgame_eye' ? 3 : 0;
       const rec = egLayer ? endgameRecordSummary(egLayer, data) : '';
       return {
@@ -6611,7 +6611,7 @@ export class Menu {
       };
     });
     const doneN = ACHIEVEMENTS.filter((a) => got[a.id]).length;
-    // P18-B5：30+ 条成就分页展示（几何与 _renderCodexCards 完全一致，避免溢出）
+    
     const cols = 2;
     const colGap = 10, rowGap = 6;
     const headerH = 18;
@@ -6633,7 +6633,7 @@ export class Menu {
       forceFull: true,
       imgCap: rowH >= 54 ? 46 : 36,
     });
-    // 翻页条（P20-14：按钮视觉/命中高度 ≥44，且与内容区留出间距）
+    
     const navH = 44;
     const navY = content.y + content.h - navH;
     const prev = { x: content.x, y: navY, w: 56, h: navH };
@@ -6703,7 +6703,7 @@ export class Menu {
     }
   }
 
-  // 战绩页（发售路线图 §3）：六项累计从事实源 archive 派生，Career 只补死因/最近局等展示字段
+  
   _renderCareerTiny(ctx, p) {
     const T = theme();
     const c = Career.derive(this.archive && this.archive.data);
@@ -6722,7 +6722,7 @@ export class Menu {
         const sprite = this._iconSprite(icon, 18, 18, ICON_INK);
         ctx.save();
         ctx.globalAlpha = 0.8;
-        // 72px 战绩图标统一按 18px 绘制（1/4 整数倍）
+        
         if (sprite) ctx.drawImage(sprite, x + tw - 24, y + th / 2 - 9, 18, 18);
         ctx.restore();
       }
@@ -6823,7 +6823,7 @@ export class Menu {
     const rightX = narrow ? p.x : p.x + leftW + 20;
     const rightW = narrow ? p.w : p.w - leftW - 20;
 
-    // 死因分布
+    
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = T.dim;
@@ -6862,7 +6862,7 @@ export class Menu {
       }
     }
 
-    // 最近 5 局
+    
     const recentY = narrow ? dy + (compact ? 14 : 20) + 5 * rowStep + 28 : dy;
     ctx.textAlign = 'left';
     ctx.fillStyle = T.dim;
@@ -6889,7 +6889,7 @@ export class Menu {
       });
     }
 
-    // 分数走势：最近 5 局从旧到新连线
+    
     const chartTop = recentY + (compact ? 104 : 118);
     const chartH = compact ? 18 : 24;
     const chartW = rightW - 4;

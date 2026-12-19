@@ -1,6 +1,6 @@
-// 长线内容接入层：用 Game 子类挂载图鉴/成就/挑战/无尽，不直接改 game.js 与界面文件。
-// 说明：menu.js / hud.js / result.js 正由另一条线修改，这里只调用它们已有的公开方法
-// （hud.onEvent / result.flashNotice / menu.modes 数据），不覆盖它们的渲染与布局。
+
+
+
 import { Game } from './game.js';
 import { CONFIG } from './config.js';
 import { Archive } from './archive.js';
@@ -23,8 +23,8 @@ import {
   ENDGAME, endgameLayer, endgameCostText, endgameRewardText, endgameBriefText, segmentReward, EndgameMode,
 } from './endgame.js';
 
-// 结算页待落库快照：App 在结算页被系统杀掉时，下次启动补记，避免成绩丢失。
-// 落库前先删 key（至多一次），保证不会重复结算。
+
+
 const PENDING_KEY = 'nuchaogufan_pending_v1';
 const PENDING_CLAIM_KEY = 'nuchaogufan_pending_claim_v1';
 const PENDING_VERSION = 1;
@@ -39,7 +39,7 @@ function parseStored(raw) {
 }
 
 function savePending(data) {
-  try { tt.setStorageSync(PENDING_KEY, JSON.stringify(data)); } catch (e) { /* 存储失败不阻断结算 */ }
+  try { tt.setStorageSync(PENDING_KEY, JSON.stringify(data)); } catch (e) {  }
 }
 
 function takePending() {
@@ -51,13 +51,13 @@ function takePending() {
 }
 
 function clearPending() {
-  try { tt.removeStorageSync(PENDING_KEY); } catch (e) { /* 忽略 */ }
+  try { tt.removeStorageSync(PENDING_KEY); } catch (e) {  }
 }
 
-// 认领标记：防止“结算页被另一个实例补结算”后，原实例再次落库导致重复结算
+
 function markClaim(id) {
   if (!id) return;
-  try { tt.setStorageSync(PENDING_CLAIM_KEY, JSON.stringify({ id, at: Date.now() })); } catch (e) { /* 忽略 */ }
+  try { tt.setStorageSync(PENDING_CLAIM_KEY, JSON.stringify({ id, at: Date.now() })); } catch (e) {  }
 }
 
 function readClaim() {
@@ -71,7 +71,7 @@ export class LonglineGame extends Game {
   constructor(canvas, systemInfo) {
     super(canvas, systemInfo);
     this.archive = new Archive();
-    // 供界面线读取的只读入口：图鉴/成就/进度都从这里取，避免再开一份存档
+    
     this.longline = { archive: this.archive, version: 1 };
     this._llRun = null;
     this._llPending = null;
@@ -80,20 +80,20 @@ export class LonglineGame extends Game {
     this._llChallenge = null;
     this._llEndless = { limit: ENDLESS.baseDuration, stage: 0 };
     this._b1 = null;
-    // 三层终局：当前所在层（每局从第一层潮底开始；层间由结算页主动下潜）
+    
     this._eg = null;
     this._installModes();
     this._recoverPending();
-    // 启动自愈：career 只是 archive 的派生视图，若上次结算有过写失败/漂移，这里以 archive 重算。
-    try { Career.reconcile(); } catch (e) { /* 自愈失败不阻断启动 */ }
+    
+    try { Career.reconcile(); } catch (e) {  }
     this._syncSaveNotices();
   }
 
-  // 启动补结算：上一次在结算页退出/被杀时留下的快照，按至多一次补记
+  
   _recoverPending() {
     const d = takePending();
     if (!d || d.v !== PENDING_VERSION || !d.pending) return;
-    // 先认领：若原实例还活着并尝试结算，会看到该标记而跳过，避免同一局记两次
+    
     markClaim(typeof d.id === 'string' ? d.id : '');
     const p = d.pending;
     try {
@@ -102,7 +102,7 @@ export class LonglineGame extends Game {
       const relics = Math.max(0, Math.min(999999, p.relics | 0));
       if (relics) this.meta.addRelics(relics);
       if (egLayer >= 2) {
-        // 终局高层被系统杀掉后的补记：只补独立记录与遗物，不重复写普通局生涯
+        
         let achIds = run && Array.isArray(run.achIds) ? run.achIds.slice() : [];
         if (!achIds.length) {
           try {
@@ -114,7 +114,7 @@ export class LonglineGame extends Game {
               endgameLayer: egLayer,
             }, this.archive);
             for (const id of ev) if (!achIds.includes(id)) achIds.push(id);
-          } catch (e) { /* 成就判定失败不阻断补记 */ }
+          } catch (e) {  }
         }
         this.archive.recordEndgame(egLayer, {
           win: !!(run ? run.win : p.win),
@@ -125,7 +125,7 @@ export class LonglineGame extends Game {
           achIds,
         });
         if (this.menu) {
-          try { this.menu.archive.reload(); } catch (e) { /* 忽略 */ }
+          try { this.menu.archive.reload(); } catch (e) {  }
         }
         return;
       }
@@ -153,10 +153,10 @@ export class LonglineGame extends Game {
           contractsDone: run.contractsDone | 0,
           masteryXp: run.masteryXp | 0,
         });
-        // 结算页通常负责解锁武器/进化图鉴；补结算路径也要补上
+        
         Career.markSeen(run.weapons || {}, Array.isArray(run.evoNames) ? run.evoNames : []);
       } else {
-        // 双人/联机快照没有长线 run：只补 archive 的生涯摘要，保持与 career 同源
+        
         this.archive.record({
           win: !!p.win, kills: p.kills | 0, score: p.score | 0,
           time: Number(p.time) || 0, bossKills: p.bossKills | 0,
@@ -169,20 +169,20 @@ export class LonglineGame extends Game {
         });
       }
       if (run && run.b1 === 'daily_tide' && run.tide) {
-        try { recordTideResult(run.tide); } catch (e) { /* 补记失败不影响启动 */ }
+        try { recordTideResult(run.tide); } catch (e) {  }
       }
       if (run && run.b1 === 'boss_rush' && run.bossRush) {
-        try { recordBossRushResult(run.bossRush); } catch (e) { /* 补记失败不影响启动 */ }
+        try { recordBossRushResult(run.bossRush); } catch (e) {  }
       }
-      // 菜单在 super() 里已加载过旧档，补结算后同步刷新首页生涯/图鉴数据
+      
       if (this.menu) {
-        try { this.menu.career = Career.load(); } catch (e) { /* 忽略 */ }
-        try { if (this.menu.archive) this.menu.archive.reload(); } catch (e) { /* 忽略 */ }
+        try { this.menu.career = Career.load(); } catch (e) {  }
+        try { if (this.menu.archive) this.menu.archive.reload(); } catch (e) {  }
       }
-    } catch (e) { /* 补结算失败不阻断启动 */ }
+    } catch (e) {  }
   }
 
-  // 模式选择器直接读 menu.modes：追加即可被现有 chip 循环选中，无需改界面布局。
+  
   _installModes() {
     const modes = this.menu && this.menu.modes;
     if (!Array.isArray(modes)) return;
@@ -209,7 +209,7 @@ export class LonglineGame extends Game {
     }
   }
 
-  // 每日潮汐：开跑前强制用当日种子重烘（通常首启种子就是当天，不会触发重烘）
+  
   startRun() {
     const id = this._modeId();
     if (id === DAILY_TIDE.id) {
@@ -237,7 +237,7 @@ export class LonglineGame extends Game {
     this.hud.onEvent({ type: 'banner', text, color, long });
   }
 
-  // 每局新建 HUD：挂一个只读事件观察器，把击杀种类/BOSS 记进本局摘要。
+  
   _hookHud() {
     if (!this.hud || this.hud._llHook) return;
     const orig = this.hud.onEvent.bind(this.hud);
@@ -249,18 +249,18 @@ export class LonglineGame extends Game {
           if (e.type === 'kill' && e.kind) run.fishKinds.add(e.kind);
           if (e.type === 'bossKill') run.bossType = (this.boss && this.boss.type) || 'beast';
         }
-      } catch (err) { /* 观察失败不影响 HUD */ }
+      } catch (err) {  }
       return orig(e);
     };
   }
 
-  // P18-B5：本船熟练度等级（读 archive；老档无字段时恒 1 级，规则零回退）
+  
   _shipMasteryLevel(shipId) {
     try { return this.archive && this.archive.masteryLevel ? this.archive.masteryLevel(shipId) : 1; }
     catch (e) { return 1; }
   }
 
-  // P18-B5：当前海图/潮位的难度配置；非世界启航（菜单直开模式）返回 null 保持原样
+  
   _getTideMods() {
     if (!this._worldRegion) return null;
     const style = (this.mapGen && this.mapGen.map && this.mapGen.map.styleId) || this._worldStyle || 'lagoon';
@@ -277,7 +277,7 @@ export class LonglineGame extends Game {
   _resetRun() {
     const id = this._modeId();
     super._resetRun();
-    const base = this.mode; // createMode 对未知 id 返回 SoloMode，正好作为组合底座
+    const base = this.mode; 
     this._llRun = {
       itemsUsed: 0,
       itemKinds: new Set(),
@@ -314,7 +314,7 @@ export class LonglineGame extends Game {
       this._llNoItems = true;
       if (Array.isArray(this.itemNodes)) this.itemNodes.length = 0;
       if (this.mapGen && this.mapGen.map) this.mapGen.map.itemNodes = this.itemNodes;
-      // 独立规则：轻量伴随鱼群（武器有目标/击杀给经验）＋不刷道具波/地图事件/鲨鱼/腐蚀/风暴缩圈/3:00 撤离
+      
       if (this.fishSchool) {
         if (Array.isArray(this.fishSchool.fishes) && this.fishSchool.fishes.length > 8) {
           this.fishSchool.fishes.length = 8;
@@ -322,9 +322,9 @@ export class LonglineGame extends Game {
       }
       this._openingCard = true;
       this._bossWarned = true;
-      // 预置第一王骨架（不激活），等开场整备后开场即战
+      
       this._prepareRushBoss(0);
-      // 试炼独立规则：跳过海图引入/新手护航
+      
       this._cine = null;
       this.onboarding.active = false;
       this.onboarding.novice = false;
@@ -398,7 +398,7 @@ export class LonglineGame extends Game {
     return r;
   }
 
-  // 断粮航线：不刷新道具波、宝箱只给经验、精英不掉补给
+  
   _spawnItemWave() {
     if (this._llNoItems) return;
     return super._spawnItemWave();
@@ -408,7 +408,7 @@ export class LonglineGame extends Game {
     if (!this._llNoItems) return super._chestLoot(chest);
     const n = this.itemNodes.length;
     super._chestLoot(chest);
-    this.itemNodes.length = n; // 只保留经验球，不掉道具
+    this.itemNodes.length = n; 
   }
 
   _dropEliteLoot(x, y) {
@@ -419,7 +419,7 @@ export class LonglineGame extends Game {
   hudExtra(player) {
     const ex = super.hudExtra(player);
     if (this.mode && this.mode.id === ENDLESS.id) {
-      // 无尽模式没有"撤离倒计时"：HUD 改为显示距离下一段的剩余时间
+      
       ex.evacuating = false;
       ex.remain = Math.max(0, this._llEndless.limit - this.director.time);
       ex.endless = this._llEndless.stage > 0;
@@ -453,7 +453,7 @@ export class LonglineGame extends Game {
     if (this._tideMods && this._worldRegion && this._tideMods.tier > 0) {
       ex.phase = `${ex.phase} · ${this._tideMods.name}`;
     }
-    // 终局第 2/3 层：复用撤离倒计时位显示本层剩余时间与层名
+    
     if (this._eg && this._eg.layer >= 2) {
       const cfg = endgameLayer(this._eg.layer);
       ex.evacuating = true;
@@ -465,7 +465,7 @@ export class LonglineGame extends Game {
     return ex;
   }
 
-  // ── P18-B1 / P21-09：海王试炼 / 每日潮汐 运行时 ──
+  
   _prepareRushBoss(round) {
     const order = (this._b1 && this._b1.order) || BOSS_RUSH.order;
     const type = order[Math.min(order.length - 1, Math.max(0, round))];
@@ -513,7 +513,7 @@ export class LonglineGame extends Game {
     return cur;
   }
 
-  // 只读 Boss 阶段状态（P21-07 接口）：不修改 Boss 文件；事件与逐帧状态双通道
+  
   _brSyncBossPhase(e = null) {
     const b = this._b1;
     if (!b || b.id !== 'boss_rush' || !b.current) return;
@@ -665,7 +665,7 @@ export class LonglineGame extends Game {
     } else if (b.phase === 'node') {
       if (this.levelup && this.levelup.active) return;
       if (this.boss && this.boss.active) {
-        // 缩短死亡演出，重开/进下一王更快
+        
         if (this.boss.timer > 0.35) this.boss.timer = 0.35;
       }
       if (!this.boss || !this.boss.active) {
@@ -714,7 +714,7 @@ export class LonglineGame extends Game {
       evolutions: this._llRun ? this._llRun.evolutions : 0,
       endless: !!(this.mode && this.mode.id === ENDLESS.id),
       challengeId: this._llChallenge ? this._llChallenge.id : null,
-      // P18-B5：本船 / 潮汐难度 / 契约（存档向后兼容：缺字段即默认）
+      
       shipId: (p.ship && p.ship.shipId) || '',
       tideTier: this._worldRegion ? (this._worldTide | 0) : 0,
       contractsDone: this._llRun ? (this._llRun.contracts | 0) : 0,
@@ -724,22 +724,22 @@ export class LonglineGame extends Game {
 
   _finishRun(win) {
     if (this.finished) return;
-    // 三层终局：第 2/3 层的"超时"在层内倒计时到期前忽略（由层截止时间触发清层）
+    
     if (win && this._eg && this._eg.layer >= 2 && this._eg.deadline != null
       && this.director.time < this._eg.deadline - 0.001) {
       return;
     }
-    // 无尽：3:00 的"超时胜利"改为延长一段，而不是结算
+    
     if (win && this.mode && this.mode.id === ENDLESS.id) {
       const t = this.director.time;
-      if (t < this._llEndless.limit - 0.001) return; // 已经延长过，忽略每帧重复的 timeout 调用
+      if (t < this._llEndless.limit - 0.001) return; 
       this._llEndless.stage += 1;
       this._llEndless.limit += ENDLESS.segment;
       this._banner(`无尽 ${this._llEndless.stage} 段 · 海况恶化，继续航行`, '#ffb08a', true);
       if (this.vfx && this.vfx.shock) this.vfx.shock(this.ship.x, this.ship.y, 220, null, 0.6);
       return;
     }
-    // 联机/双人不在本长线内容范围：保持原结算，不做图鉴/成就落库
+    
     if (this.online || this.players.length > 1) {
       super._finishRun(win);
       this._savePendingRun();
@@ -747,11 +747,11 @@ export class LonglineGame extends Game {
     }
     const layer = this._eg ? this._eg.layer : 1;
     if (layer >= 2) {
-      // 高层：_onPendingReady 已把 pending 改成本层增量并生成 this._llPending
+      
       super._finishRun(win);
       const run = this._llPending;
       let achIds = [];
-      try { this.archive.reload(); } catch (e) { /* 读档失败按内存档判定 */ }
+      try { this.archive.reload(); } catch (e) {  }
       if (run) {
         try { achIds = evaluate(run, this.archive); } catch (e) { achIds = []; }
         run.achIds = achIds;
@@ -761,7 +761,7 @@ export class LonglineGame extends Game {
         const text = `成就达成 · ${names.slice(0, 2).join(' / ')}${names.length > 2 ? ` 等 ${names.length} 项` : ''}`;
         if (this.result && this.result.flashNotice) this.result.flashNotice(text, 2.6);
       } else if (this.result && this.result.flashNotice && run && run.lootText) {
-        try { this.result.flashNotice(run.lootText, 3.2, true); } catch (e) { /* 提示失败不影响结算 */ }
+        try { this.result.flashNotice(run.lootText, 3.2, true); } catch (e) {  }
       }
       this._savePendingRun();
       return;
@@ -793,9 +793,9 @@ export class LonglineGame extends Game {
       run.tideDay = this._b1.day;
     }
     run.endgameLayer = this._playersCfgSolo() ? 1 : 0;
-    // 多开：成就判定前先合并磁盘档案，避免用旧快照漏判
-    try { this.archive.reload(); } catch (e) { /* 读档失败按内存档判定 */ }
-    // 熟练度经验先按「这艘船 + 潮位倍率」算好，供成就判定看升级后等级
+    
+    try { this.archive.reload(); } catch (e) {  }
+    
     run.masteryXp = runMasteryXp(run);
     if (run.shipId) {
       const beforeXp = this.archive.masteryXp ? this.archive.masteryXp(run.shipId) : 0;
@@ -830,7 +830,7 @@ export class LonglineGame extends Game {
       p.bossKills = cleared;
       p.bossRelics = cleared * BOSS_RUSH.perBossRelics;
       p.canRevive = false;
-      // 评级 / 复盘 / 本地记录依据（P21-09）
+      
       const player = this.players[0] || {};
       const evoN = this._evolvedCount ? this._evolvedCount(player) : evolved;
       const maxHp = player.ship ? player.ship.maxHp : 1;
@@ -915,7 +915,7 @@ export class LonglineGame extends Game {
         phase2ByBoss, bossTimes,
       };
       if (this.result && this.result.active) {
-        try { this.result.refresh(this._resultStats()); } catch (e) { /* 展示失败不影响结算 */ }
+        try { this.result.refresh(this._resultStats()); } catch (e) {  }
       }
     } else if (this._pending && b1 && b1.id === 'daily_tide' && b1.plan) {
       const p = this._pending;
@@ -930,22 +930,22 @@ export class LonglineGame extends Game {
         relics: p.relics | 0, bossKills: p.bossKills | 0,
       };
       if (this.result && this.result.active) {
-        try { this.result.refresh(this._resultStats()); } catch (e) { /* ignore */ }
+        try { this.result.refresh(this._resultStats()); } catch (e) {  }
         if (!first && this.result.flashNotice) {
-          try { this.result.flashNotice('今日首次结果已记录 · 重玩练习不计遗物奖励', 4, true); } catch (e) { /* ignore */ }
+          try { this.result.flashNotice('今日首次结果已记录 · 重玩练习不计遗物奖励', 4, true); } catch (e) {  }
         }
       }
     }
-    // 高难潮位回报：结算遗物/分数按档位放大（平潮 ×1 = 基线不变）
+    
     const tm = this._tideMods;
     if (this._pending && tm && tm.tier > 0) {
       this._pending.relics = Math.max(0, Math.round((this._pending.relics | 0) * tm.relicMul));
       this._pending.score = Math.max(0, Math.round((this._pending.score | 0) * tm.scoreMul));
       if (this.result && this.result.active && this.result.refresh) {
-        try { this.result.refresh(this._resultStats()); } catch (e) { /* 展示失败不影响落库 */ }
+        try { this.result.refresh(this._resultStats()); } catch (e) {  }
       }
       if (this.result && this.result.flashNotice) {
-        try { this.result.flashNotice(`${tm.name}回报 · ${tideRewardText(tm.tier)}`, 5, true); } catch (e) { /* ignore */ }
+        try { this.result.flashNotice(`${tm.name}回报 · ${tideRewardText(tm.tier)}`, 5, true); } catch (e) {  }
       }
     }
     if (this._pending) {
@@ -960,7 +960,7 @@ export class LonglineGame extends Game {
         const text = `成就达成 · ${names.slice(0, 2).join(' / ')}${names.length > 2 ? ` 等 ${names.length} 项` : ''}`;
         this.result.flashNotice(text, 2.6);
       }
-      // 熟练度升级回执：告诉玩家升到几级、拿到什么、下一级给什么
+      
       if (run.shipId && run.masteryLevelAfter > run.masteryLevelBefore) {
         const afterXp = (this.archive.masteryXp ? this.archive.masteryXp(run.shipId) : 0) + run.masteryXp;
         const st = masteryState(run.shipId, afterXp);
@@ -969,19 +969,19 @@ export class LonglineGame extends Game {
         const nextTxt = st.maxed ? '已满级' : `下一级 Lv${st.nextLevel}「${st.nextName}」给：${st.nextRewardText}`;
         const txt = `熟练度提升 · ${def.name} Lv${st.level}「${st.curName}」· 得${got} · ${nextTxt}`;
         this.result.flashNotice(txt, 4.2);
-        if (this.sound) { try { this.sound.play('levelup'); } catch (e) { /* 音效失败不影响结算 */ } }
+        if (this.sound) { try { this.sound.play('levelup'); } catch (e) {  } }
       }
     }
     this._savePendingRun();
   }
 
-  // 基础结算生成 _pending 后、打开结算页前调用：为终局层打标签 / 把第 2/3 层改成本层增量。
+  
   _onPendingReady() {
     const p = this._pending;
     if (!p || !this._eg) return;
     const layer = this._eg.layer || 1;
     if (layer <= 1) {
-      // 只有标准单人局（含世界航次）才进入三层终局；双人/联机/无尽/挑战保留原结算样式
+      
       if (this._playersCfgSolo()) p.endgame = { layer: 1 };
       return;
     }
@@ -999,7 +999,7 @@ export class LonglineGame extends Game {
       kills: dKills, time: dTime, levels: dLevels, evos: dEvo,
       bossKills: dBoss, eventScore: dEventScore, win: !!p.win,
     }, layer);
-    // 清层奖励：稀有补给（既有道具池；放不下折算遗物，不新增货币）
+    
     let rare = { kinds: [], overflow: 0, overflowRelics: 0 };
     if (p.win && cfg.rareItems) rare = this._applyRareReward(player, cfg.rareItems);
     const relics = Math.max(0, seg.relics + (rare.overflowRelics || 0));
@@ -1008,7 +1008,7 @@ export class LonglineGame extends Game {
     if (rare.overflow) lootBits.push(`补给已满 · 折算 +${rare.overflowRelics} 遗物`);
     const lootText = lootBits.join(' · ');
 
-    // 本层独立摘要（结算页只显示本层增量）
+    
     p.kills = dKills;
     p.time = dTime;
     p.score = seg.score;
@@ -1052,7 +1052,7 @@ export class LonglineGame extends Game {
     };
   }
 
-  // 稀有补给：优先幽灵帆（一次性虚影）+ 既有稀有道具；槽位满则折算遗物
+  
   _applyRareReward(player, n) {
     const names = { ghost: '幽灵帆', raft: '救生筏', stasis: '静滞网' };
     const maxCarry = (CONFIG.items && CONFIG.items.maxCarry) || 2;
@@ -1092,7 +1092,7 @@ export class LonglineGame extends Game {
     return false;
   }
 
-  // 结算页的三层终局视图（入口条件 / 代价回报 / 独立记录 / 低层保留提示）
+  
   _buildEndgameView() {
     const p = this._pending;
     if (!p || !p.endgame) return null;
@@ -1114,7 +1114,7 @@ export class LonglineGame extends Game {
       preserved = '第 1 层 潮底 已计入';
       subtitle = win ? '第二层 深渊续行 · 已渡 · 第1层已计入' : '第二层 深渊续行 · 止步 · 第1层已计入';
     } else {
-      // 第三层：独立结算/独立记录，同时明确前两层成绩保留
+      
       resultTitle = win ? '海 眼 已 平' : '海 眼 吞 没';
       preserved = '第 1–2 层已保留';
       subtitle = win ? '第三层 海眼 · 已平 · 独立记录' : '第三层 海眼 · 止步 · 独立记录';
@@ -1153,7 +1153,7 @@ export class LonglineGame extends Game {
     };
   }
 
-  // 结算页点「深渊续行 / 海眼挑战」：先按代价结算当前层（低层记录即刻落库），再进下一层
+  
   _enterEndgameNext() {
     const p = this._pending;
     if (!this.result || !this.result.active || !p || !this._eg) return false;
@@ -1164,8 +1164,8 @@ export class LonglineGame extends Game {
     if (cfg.relicCost) {
       p.relics = Math.max(0, Math.round((p.relics | 0) * (1 - cfg.relicCost)));
     }
-    // 低层先落库：高层失败不会回滚本层成绩
-    try { this._settleRun(); } catch (e) { /* 落库失败不阻断进入下一层 */ }
+    
+    try { this._settleRun(); } catch (e) {  }
     this._beginEndgameLayer(target);
     return true;
   }
@@ -1201,7 +1201,7 @@ export class LonglineGame extends Game {
     return { x: center.x, y: center.y };
   }
 
-  // 进入终局下一层：沿用当前构筑/武器/进化/道具，只付明码代价并重置层内状态
+  
   _beginEndgameLayer(target) {
     const cfg = endgameLayer(target);
     const player = this.players && this.players[0];
@@ -1262,12 +1262,12 @@ export class LonglineGame extends Game {
       baseMode,
     };
 
-    // 清掉上一层的表现/事件，再触发海眼 BOSS 上涌（上涌事件不能在这里被清掉）
+    
     if (this.vfx) this.vfx.clear();
     if (this.fx) this.fx.clear();
     if (this.events) this.events.length = 0;
 
-    // 海眼：海域 BOSS 在中心再度上涌（沿用既有招式与预警，不改时长）
+    
     if (cfg.boss && this.boss) {
       try {
         this.boss._events = this.events;
@@ -1281,7 +1281,7 @@ export class LonglineGame extends Game {
           this.boss.maxHp = Math.round(this.boss.maxHp * mul);
           this.boss.hp = this.boss.maxHp;
         }
-      } catch (e) { /* BOSS 重上涌失败不阻断海眼 */ }
+      } catch (e) {  }
     }
 
     this._pending = null;
@@ -1305,9 +1305,9 @@ export class LonglineGame extends Game {
       if (this.camera.addShake) this.camera.addShake(4);
     }
 
-    // 入场补给：沿用既有道具波 + 起点旁一件修理包，避免续行开场无资源
+    
     if (cfg.supply && typeof this._spawnItemWave === 'function') {
-      try { this._spawnItemWave(); } catch (e) { /* 道具波失败不阻断 */ }
+      try { this._spawnItemWave(); } catch (e) {  }
     }
     if (!this._llNoItems && Array.isArray(this.itemNodes)) {
       this.itemNodes.push({ x: ship.x + 46, y: ship.y + 22, kind: 'repair', taken: false });
@@ -1323,10 +1323,10 @@ export class LonglineGame extends Game {
         layer: target, hp: Math.round(ship.hp), maxHp: ship.maxHp,
         kills: this.director.totalKills, time: +this.director.time.toFixed(1),
       });
-    } catch (e) { /* 埋点失败不影响 */ }
+    } catch (e) {  }
   }
 
-  // 把结算页待落库数据写盘：App 若在结算页被杀，下次启动补记（至多一次）
+  
   _savePendingRun() {
     const p = this._pending;
     if (!p) return;
@@ -1375,14 +1375,14 @@ export class LonglineGame extends Game {
     savePending(data);
   }
 
-  // 翻倍等结算数据变化时，同步更新待落库快照
+  
   _onPendingChanged() {
     this._savePendingRun();
   }
 
   _revive() {
     const r = super._revive();
-    this._llPending = null; // 复活后本局继续，不把半局写进档案
+    this._llPending = null; 
     clearPending();
     return r;
   }
@@ -1454,29 +1454,29 @@ export class LonglineGame extends Game {
   }
 
   _settleRun() {
-    // 已被其他实例补结算：只清掉本实例的待结算态，不再重复落库
+    
     const claimed = !!this._pendingId && readClaim() === this._pendingId;
     if (claimed) {
       clearPending();
       this._pending = null;
       this._llPending = null;
       this._pendingId = null;
-      // 另一个实例已落库：把本实例的内存态同步到磁盘，避免菜单继续显示旧数值
-      try { this.meta._load(); } catch (e) { /* 忽略 */ }
-      try { this.archive.reload(); } catch (e) { /* 忽略 */ }
-      try { this.lb._load(); } catch (e) { /* 忽略 */ }
+      
+      try { this.meta._load(); } catch (e) {  }
+      try { this.archive.reload(); } catch (e) {  }
+      try { this.lb._load(); } catch (e) {  }
       if (this.menu) {
-        try { this.menu.career = Career.load(); } catch (e) { /* 忽略 */ }
-        try { if (this.menu.archive) this.menu.archive.reload(); } catch (e) { /* 忽略 */ }
+        try { this.menu.career = Career.load(); } catch (e) {  }
+        try { if (this.menu.archive) this.menu.archive.reload(); } catch (e) {  }
       }
       return null;
     }
-    // 先删快照再落库：中途被杀最多丢这一次补偿，不会在下次启动重复结算
+    
     clearPending();
     const pending = this._pending;
     const eg = pending && pending.endgame;
     if (eg && (eg.layer | 0) >= 2) {
-      // 终局第 2/3 层：独立结算/独立记录，不写普通局生涯/榜/图鉴总场次，低层已在进入前落库
+      
       const run = this._llPending;
       this._pending = null;
       this._llPending = null;
@@ -1492,10 +1492,10 @@ export class LonglineGame extends Game {
           bossKills: pending.bossKills | 0,
           achIds: run && Array.isArray(run.achIds) ? run.achIds : [],
         });
-      } catch (e) { /* 存档失败不影响结算 */ }
+      } catch (e) {  }
       if (this.menu) {
-        try { this.menu.career = Career.load(); } catch (e) { /* 忽略 */ }
-        try { if (this.menu.archive) this.menu.archive.reload(); } catch (e) { /* 忽略 */ }
+        try { this.menu.career = Career.load(); } catch (e) {  }
+        try { if (this.menu.archive) this.menu.archive.reload(); } catch (e) {  }
       }
       return null;
     }
@@ -1506,7 +1506,7 @@ export class LonglineGame extends Game {
     this._llPending = null;
     this._pendingId = null;
     if (b1 && b1.id === 'boss_rush' && run && run.bossRush) {
-      try { recordBossRushResult(run.bossRush); } catch (e) { /* 本地记录失败不影响结算 */ }
+      try { recordBossRushResult(run.bossRush); } catch (e) {  }
     }
     if (b1 && b1.id === 'daily_tide' && pending) {
       try {
@@ -1515,24 +1515,24 @@ export class LonglineGame extends Game {
           time: Number(pending.time) || 0, relics: pending.relics | 0,
           bossKills: pending.bossKills | 0,
         });
-      } catch (e) { /* 记录失败不影响结算 */ }
+      } catch (e) {  }
     }
     if (run) {
-      try { this.archive.record(run); } catch (e) { /* 存档失败不影响结算 */ }
+      try { this.archive.record(run); } catch (e) {  }
     } else if (pending) {
-      // 联机/双人：不进图鉴落库，但生涯摘要仍以 archive 为事实源，避免只有 career 有数
+      
       try {
         this.archive.record({
           win: !!pending.win, kills: pending.kills | 0, score: pending.score | 0,
           time: Number(pending.time) || 0, bossKills: pending.bossKills | 0,
         });
-      } catch (e) { /* 存档失败不影响结算 */ }
+      } catch (e) {  }
     }
-    // 运行期断言：两处六项累计必须一致；不一致只告警，下次启动由 Career.reconcile 自愈。
-    try { Career.assertConsistent('结算后'); } catch (e) { /* 断言失败不影响结算 */ }
-    // 菜单上的熟练度/下一步解锁读取最新落库结果
+    
+    try { Career.assertConsistent('结算后'); } catch (e) {  }
+    
     if (this.menu) {
-      try { if (this.menu.archive) this.menu.archive.reload(); } catch (e) { /* 忽略 */ }
+      try { if (this.menu.archive) this.menu.archive.reload(); } catch (e) {  }
     }
     return rank;
   }

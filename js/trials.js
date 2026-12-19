@@ -1,5 +1,5 @@
-// P18-B1：海王试炼（Boss Rush）＋ 每日潮汐（Daily Tide）规则与状态
-// 约束：不新增货币；奖励只用既有遗物/图鉴；不改全局难度曲线（只在模式内叠加倍率）。
+
+
 import { CONFIG } from './config.js';
 
 const KEY = 'nuchaogufan_tide_v1';
@@ -13,13 +13,13 @@ export const BOSS_RUSH = {
   difficulty: '试炼',
   order: ['reef', 'ice', 'village', 'graveyard', 'trench'],
   orderNames: ['珊瑚礁母', '冰海巨鲸', '焚村海妖', '沉船缝合怪', '裂谷之喉'],
-  heal: 0.30,          // 每斩一王回复 30% 最大船体
-  openPicks: 1,        // 开战整备：P21-01 v1.1 起与主线一致，三选一只拿 1 张
-  nodePicks: 1,        // 斩王节点：三选一强化（选 1 张卡，P21-01 单选口径）
-  perBossRelics: 20,   // 每斩一王：20 遗物
-  winRelics: 40,       // 五王全斩：额外 40 遗物
-  perBossScore: 800,   // 每斩一王：800 分
-  winScore: 1000,      // 五王全斩：1000 分
+  heal: 0.30,          
+  openPicks: 1,        
+  nodePicks: 1,        
+  perBossRelics: 20,   
+  winRelics: 40,       
+  perBossScore: 800,   
+  winScore: 1000,      
   rules: [
     '五王按序连战：珊瑚礁母 → 冰海巨鲸 → 焚村海妖 → 沉船缝合怪 → 裂谷之喉',
     '每斩一王：回复 30% 船体并在三选一强化/改造中选 1 项',
@@ -36,7 +36,7 @@ export const DAILY_TIDE = {
   difficulty: '每日',
 };
 
-// 每日契约池：同一天所有玩家抽到同一套（由日期哈希决定，不读存档/不读网络）
+
 const CONTRACT_POOL = [
   { id: 'surge', name: '怒潮', desc: '敌群刷新 +12%', spawnMul: 1.12 },
   { id: 'swift', name: '疾流', desc: '敌群移速 +6%', speedMul: 1.06 },
@@ -48,12 +48,12 @@ const CONTRACT_POOL = [
 
 function pad2(n) { return String(n).padStart(2, '0'); }
 
-// 测试/复现用的日期覆盖：globalThis.__TIDE_DAY = 'YYYYMMDD'（不进启动参数，避免线上被改）
+
 export function tideDayKey(date = new Date()) {
   try {
     const forced = globalThis && globalThis.__TIDE_DAY;
     if (typeof forced === 'string' && /^\d{8}$/.test(forced)) return forced;
-  } catch (e) { /* ignore */ }
+  } catch (e) {  }
   return `${date.getFullYear()}${pad2(date.getMonth() + 1)}${pad2(date.getDate())}`;
 }
 
@@ -71,7 +71,7 @@ function dayHash(day) {
   return h >>> 0;
 }
 
-// 当日固定计划：种子 + 2 条契约 + 1 个精英词缀（全部由日期确定）
+
 export function dailyTidePlan(day = tideDayKey()) {
   const d = /^\d{8}$/.test(String(day)) ? String(day) : tideDayKey();
   const h = dayHash(d);
@@ -103,7 +103,7 @@ export function dailyTidePlan(day = tideDayKey()) {
   };
 }
 
-// ── 每日潮汐记录：每个日期只记当日首次完整结果，重玩不计奖励（防改时间刷奖励） ──
+
 function parseStored(raw) {
   let v = raw;
   for (let i = 0; i < 2 && typeof v === 'string'; i++) {
@@ -155,7 +155,7 @@ function loadState() {
 
 function saveState(st) {
   try {
-    // 只保留最近 KEEP_DAYS 天，避免存档无限增长
+    
     const keys = Object.keys(st.days).sort();
     while (keys.length > KEEP_DAYS) {
       const k = keys.shift();
@@ -163,7 +163,7 @@ function saveState(st) {
     }
     st.updatedAt = Date.now();
     tt.setStorageSync(KEY, JSON.stringify(st));
-  } catch (e) { /* 存储失败不影响本局 */ }
+  } catch (e) {  }
 }
 
 export function tideHasDay(day = tideDayKey()) {
@@ -172,7 +172,7 @@ export function tideHasDay(day = tideDayKey()) {
   return !!(r && r.first);
 }
 
-// 今日入口展示：种子、已挑战状态、今日首次结果、最佳
+
 export function tideTodaySummary(day = tideDayKey()) {
   const plan = dailyTidePlan(day);
   const st = loadState();
@@ -188,7 +188,7 @@ export function tideTodaySummary(day = tideDayKey()) {
   };
 }
 
-// 记录一次完整结果：同一天只写第一次结果，后续只累计次数/刷新最佳（不改首次结果）
+
 export function recordTideResult(res) {
   const day = String(res && res.day || tideDayKey());
   if (!/^\d{8}$/.test(day)) return null;
@@ -215,8 +215,8 @@ export function recordTideResult(res) {
   return { first, rec };
 }
 
-// ── P21-09：海王试炼本地成绩 / 评级 / Boss 阶段读取 ─────────────────
-// 本地存储（不依赖服务器、不加货币）：记录最佳分数/评级/击破数与每王二阶段经历。
+
+
 const BR_KEY = 'nuchaogufan_bossrush_v1';
 const BR_VERSION = 1;
 const GRADE_RANK = { S: 4, A: 3, B: 2, C: 1 };
@@ -262,14 +262,14 @@ function brSave(st) {
   try {
     st.updatedAt = Date.now();
     tt.setStorageSync(BR_KEY, JSON.stringify(st));
-  } catch (e) { /* 存储失败不影响本局 */ }
+  } catch (e) {  }
 }
 
 export function bossRushSummary() {
   return brLoad();
 }
 
-// 评级：S/A/B/C（通关与未通关都可评；失败最高 C；S 需通关且快/稳/有构筑）
+
 export function bossRushGrade(res = {}) {
   const total = Math.max(1, res.total | 0 || BOSS_RUSH.order.length);
   const cleared = Math.max(0, Math.min(total, res.cleared | 0));
@@ -340,8 +340,8 @@ export function recordBossRushResult(res = {}) {
   return st;
 }
 
-// P21-07 接口：只读 Boss 的阶段状态，不修改 Boss 文件。
-// 兼容约定：boss.phase / boss.phaseIndex / boss.stage（数值）；退化读 enraged / tide（二阶段标记）。
+
+
 export function readBossPhase(boss) {
   if (!boss) return { phase: 1, phaseName: '', enraged: false, tide: false, state: 'idle', move: null, cycle: 0, tideReason: '' };
   let phase = 1;
@@ -363,7 +363,7 @@ export function readBossPhase(boss) {
   };
 }
 
-// ── 模式插件：只改本模式内节奏，不碰全局配置 ──
+
 export class BossRushMode {
   constructor(base) {
     this.base = base;
@@ -380,7 +380,7 @@ export class BossRushMode {
   }
 
   spawns(map) { return this.base.spawns(map); }
-  // 试炼场只保留少量伴随鱼群：武器/构筑有目标、击杀给经验，但压力远低于普通局
+  
   tunePhase(phase) {
     const b = this.base.tunePhase(phase);
     return {

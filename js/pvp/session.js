@@ -1,7 +1,7 @@
-// PvP 会话层：把 NetClient 的字节流组织成可渲染的对局
-//  - 房主：本地跑权威模拟，30Hz 本地输入、20Hz 快照下发、接收客机输入
-//  - 客机：30Hz 输入上报、快照插值渲染、自身船预测 + 平滑纠偏
-//  - 本地：同一套模拟 + 训练木偶，用于开发页一键试玩
+
+
+
+
 import { INPUT_RATE, RECONNECT_GRACE_MS } from '../net/protocol.js';
 import { SnapshotBuffer, nowMs, angleDelta } from '../net/snapshot.js';
 import { PVP_RULES, WINNER_TEAM, phaseAt } from './rules.js';
@@ -74,7 +74,7 @@ export class PvpSession {
     if (local) this._startLocalMatch();
   }
 
-  // ── 事件 ────────────────────────────────────────────────────
+  
   on(event, fn) {
     if (!this._listeners.has(event)) this._listeners.set(event, new Set());
     this._listeners.get(event).add(fn);
@@ -110,7 +110,7 @@ export class PvpSession {
     };
   }
 
-  // ── 客户端接入 ──────────────────────────────────────────────
+  
   _bindClient() {
     const c = this.client;
     const bind = (event, fn) => this._unsubs.push(c.on(event, fn));
@@ -139,14 +139,14 @@ export class PvpSession {
       if (typeof msg.seq === 'number' && msg.seq <= this.remoteSeq) return;
       this.remoteSeq = typeof msg.seq === 'number' ? msg.seq : this.remoteSeq;
       this.remoteInput = { x: Number(msg.dir && msg.dir.x) || 0, y: Number(msg.dir && msg.dir.y) || 0 };
-      // 竞技场 2.0：客机动作只传卡序号/刷新位，主机权威应用
+      
       if (Array.isArray(msg.acts) && this.sim) {
         for (const act of msg.acts.slice(0, 2)) this.sim.applyAction(1, act);
       }
     });
     bind('snapshot', (msg) => {
       if (this.role !== 'guest') return;
-      // 重开一局后旧局快照（含重连补发）不能污染当前渲染
+      
       if (typeof msg.matchId === 'number' && this.matchId && msg.matchId !== this.matchId) return;
       this._lastSnapRecv = nowMs();
       this.stale = false;
@@ -165,7 +165,7 @@ export class PvpSession {
     const wasPlaying = this.status === 'playing';
     const matchChanged = (room.matchId || 0) !== this.matchId;
     this.matchId = room.matchId || 0;
-    // 队友加入后房间才有完整名单：开局前用真实昵称替换建造会话时的占位名
+    
     if (Array.isArray(room.players) && room.players.length >= 2) {
       this.names = room.players
         .slice()
@@ -173,7 +173,7 @@ export class PvpSession {
         .map((p) => p.name);
     }
     if (matchChanged) {
-      // 新一局：清掉上一局的预测/插值/模拟，避免客机把旧快照当新局
+      
       this.status = 'waiting';
       this._endedEmitted = false;
       this.snapshotBuffer = new SnapshotBuffer();
@@ -221,9 +221,9 @@ export class PvpSession {
       const graceMs = Number.isFinite(msg.graceMs) ? msg.graceMs : RECONNECT_GRACE_MS;
       this.peerOffline = { id: msg.playerId, name: msg.name, until: nowMs() + graceMs };
       this.partnerGraceLeft = graceMs;
-      // 对局中任一方掉线都暂停本局，等待重连：客机尤其不能在没有房主快照时继续跑
+      
       if (this.status === 'playing') this.paused = true;
-      // 房主：队友输入立即归零，避免客机船带着最后一次方向持续漂移
+      
       if (this.role === 'host') this.remoteInput = { x: 0, y: 0 };
     } else if (msg.event === 'reconnect') {
       this.paused = false;
@@ -266,7 +266,7 @@ export class PvpSession {
     this._emit('status', this.statusOf());
   }
 
-  // ── 对外动作 ────────────────────────────────────────────────
+  
   start() {
     if (this.local) {
       if (!this.sim) this._startLocalMatch();
@@ -293,10 +293,10 @@ export class PvpSession {
     this.localInput = d > 1 ? { x: x / d, y: y / d } : { x, y };
   }
 
-  // 竞技场 2.0：build 由 sim 的卡牌决定，不再用本机单机 build 覆盖
+  
   setBuild() {}
 
-  // 三选一动作：host 直接应用；guest 排队随下一次输入上报
+  
   submitAction(act) {
     if (!act) return false;
     if (this.role === 'host') return this.sim ? this.sim.applyAction(this.selfId, act) : false;
@@ -323,7 +323,7 @@ export class PvpSession {
     if (this.peerOffline) {
       this.partnerGraceLeft = Math.max(0, this.peerOffline.until - now);
       if (this.partnerGraceLeft <= 0) {
-        // 服务端会随后下发 roomclosed / 状态变更；这里先解除暂停避免卡死
+        
         this.paused = false;
         this.peerOffline = null;
       }
@@ -377,7 +377,7 @@ export class PvpSession {
       }
       this.view = this._hostView(dt);
     } else {
-      // 客机：输入上报 + 预测 + 插值；自身重连或房主掉线期间冻结，等待快照恢复
+      
       const netOk = this.connection === 'playing';
       if (this.client && this.status === 'playing' && netOk && !this.paused
         && now - this._lastInputAt >= 1000 / INPUT_RATE) {
@@ -404,7 +404,7 @@ export class PvpSession {
     }
   }
 
-  // ── 快照发送 ────────────────────────────────────────────────
+  
   _sendSnapshotNow() {
     if (!this.client || !this.sim) return;
     const events = this._pendingSnapEvents.splice(0);
@@ -477,7 +477,7 @@ export class PvpSession {
     this._corr.y *= decay;
   }
 
-  // ── 视图 ────────────────────────────────────────────────────
+  
   _hostView(dt) {
     const sim = this.sim;
     if (!sim) return this._emptyView(this.status);
@@ -616,7 +616,7 @@ export class PvpSession {
 
   dispose() {
     for (const unsub of this._unsubs) {
-      try { unsub(); } catch { /* ignore */ }
+      try { unsub(); } catch {  }
     }
     this._unsubs = [];
     this._listeners.clear();

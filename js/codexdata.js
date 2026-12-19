@@ -1,6 +1,6 @@
-// 长线图鉴数据层：鱼 / BOSS / 武器 / 被动 / 进化 / 道具 / 海图。
-// 只放"收录什么、怎么解锁、解锁后显示什么"，不碰 config.js 的平衡数值；
-// 数值一律从 CONFIG 现算，另一条线调平衡时图鉴不会漂移。
+
+
+
 import { CONFIG } from './config.js';
 import { BIOME_BOSSES } from './content.js';
 
@@ -12,8 +12,8 @@ const firstLast = (arr, unit = '', d = 2) => {
   return a === b ? `${num(a, d)}${unit}` : `${num(a, d)}→${num(b, d)}${unit}`;
 };
 
-// ── 鱼群：9 种常规敌人 ───────────────────────────────────────────────
-// hint 是未解锁时的"获取线索"，解锁后展示 stats + bio（小传）。
+
+
 export const FISH_ORDER = ['common', 'swift', 'armored', 'poison', 'puffer', 'eel', 'angler', 'herring', 'elite', 'rammer', 'siphon', 'herald'];
 
 export const FISH = {
@@ -67,7 +67,7 @@ export const FISH = {
   },
 };
 
-// ── BOSS：五海域终局，每张海图一只 ───────────────────────────────────
+
 export const BOSS_ORDER = ['reef', 'ice', 'village', 'graveyard', 'trench'];
 export const BOSS = {
   reef: {
@@ -97,7 +97,7 @@ export const BOSS = {
   },
 };
 
-// ── 五张海图 ────────────────────────────────────────────────────────
+
 export const MAP_ORDER = ['lagoon', 'strait', 'isles', 'abyss', 'vortex'];
 export const MAPS = {
   lagoon: {
@@ -147,7 +147,7 @@ export const MAPS = {
   },
 };
 
-// ── 主动武器（12）─────────────────────────────────────────────────
+
 export const WEAPON_ORDER = [
   'broadside', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge',
   'frost', 'mine', 'beacon', 'ballista', 'whalesong', 'tentacle',
@@ -155,7 +155,7 @@ export const WEAPON_ORDER = [
   'cleaver', 'tether', 'ricochet',
 ];
 
-// 武器文案：一句航海语汇的描述 + 一句真实机制代价，不写数值。
+
 export const WEAPON_DESC = {
   broadside: '两舷炮口贴着浪线张开，鱼群从哪边过，哪边就犁出一道白浪。',
   lightning: '桅顶先亮一下，雷再落下来；被点名的鱼，连旁边的水一起导电。',
@@ -198,14 +198,14 @@ export const WEAPON_COST = {
   ricochet: '刃只认最近的鱼，弹射之间要等它回手；没有鱼给它弹，它就白飞一趟。',
 };
 
-// 图鉴长文：描述 + 代价；风帆是历史原因混在武器页的被动，单独保留。
+
 export const WEAPON_LORE = {
   ...Object.fromEntries(WEAPON_ORDER.map((id) => [id, `${WEAPON_DESC[id]} ${WEAPON_COST[id]}`])),
   sail: '帆吃满风，船就轻；轻到能从鱼群的缝里滑过去。',
 };
 
-// 三选一窄卡用的短句版：只保留"这件武器做什么"，一行能放完。
-// 宽卡与图鉴仍用上面的长句；渲染层按卡片宽度取用，避免长句被切成碎句。
+
+
 export const WEAPON_LORE_SHORT = {
   broadside: '两舷齐射',
   sail: '顺风提速',
@@ -228,7 +228,7 @@ export const WEAPON_LORE_SHORT = {
   ricochet: '潮印连锁',
 };
 
-// ── 已退役（不占主收录，只给旧档一个不报错、不空格的去处）──────────
+
 export const RETIRED_WEAPON_ORDER = ['anchor', 'harpoon', 'thunderhead', 'seagull', 'vortexAnchor'];
 export const RETIRED_WEAPONS = {
   anchor: { name: '回旋锚', lore: '锚链甩出去还会回来，回来的路上顺手绞碎一圈鱼。', from: '近防 · 已并入章鱼幼体' },
@@ -243,15 +243,15 @@ export const RETIRED_EVOLUTIONS = [
   { name: '风暴鸥群', from: '海鸥群', lore: '鸥群铺开时，远处的鱼还没靠近就先少了一半。' },
   { name: '天怒雷暴', from: '雷暴云', lore: '雷暴云压低到桅杆高度，落雷密得像雨。' },
   { name: '深渊锚链', from: '漩涡锚', lore: '前后双锚同时落水，整条航道都在往中间塌。' },
-  // P19-10 卡池清理：648 选取率长期低于 5% 且与本体/分支职责重复的进化退役
-  // P21-02：破城冲角（突进冲角原进化）与鲸群（海豚伙伴原进化）作为四条核心武器的原进化恢复可用
+  
+  
   { name: '深渊诱灯', from: '照明灯笼 · P19-10 退役', lore: '灯域变成一口井，鱼被吸进来，再被烧成荧光。已并入照明灯笼本体的诱鱼+灼烧。' },
   { name: '鲸骨巨弩', from: '船首弩 · P19-10 退役', lore: '三连重弩成扇面展开，硬壳也只是一层纸。由分支「猎首重弩」的单点钉杀替代。' },
   { name: '深渊鲸歌', from: '鲸歌 · P19-10 退役', lore: '双声波叠在一起，鱼群被推成两半。与分支「引潮鲸歌」的向心聚怪职责冲突，保留分支。' },
 ];
 export const RETIRED_EVOLUTION_NAMES = RETIRED_EVOLUTIONS.map((e) => e.name);
 
-// ── 被动（11）───────────────────────────────────────────────────────
+
 export const PASSIVE_ORDER = ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle'];
 export const RETIRED_PASSIVE_ORDER = ['draught'];
 export const RETIRED_PASSIVES = {
@@ -271,7 +271,7 @@ export const PASSIVE_LORE = {
   barnacle: '撞上来的东西，先替船背上一层甩不掉的壳。',
 };
 
-// 三选一窄卡用的短句版（与武器同理）：不写画面，只写这一级拿到什么。
+
 export const PASSIVE_LORE_SHORT = {
   sail: '航速提升',
   compass: '感电连锁',
@@ -286,7 +286,7 @@ export const PASSIVE_LORE_SHORT = {
   barnacle: '撞船者拖慢易伤',
 };
 
-// 被动规则唯一来源：局内卡面 / 图鉴 / 单一数据源检查都读这里（数值仍只在 config.js）
+
 export const PASSIVE_RULE = Object.fromEntries(
   [...PASSIVE_ORDER, ...RETIRED_PASSIVE_ORDER].map((id) => [
     id,
@@ -294,8 +294,8 @@ export const PASSIVE_RULE = Object.fromEntries(
   ]),
 );
 
-// ── 进化（19 条可用；P21-02 唯一数据源：武器/被动/门槛/卡号/反馈/演出全由这里派生）──
-// 同一武器可有多条（base + branch），门槛相同、同组互斥；分支必须换机制，不只加数值。
+
+
 export const EVOLUTIONS = [
   { name: '连环炮阵', weapon: 'broadside', passive: 'sail', cardId: 'evolveBroadside', icon: 'evo_broadside',
     desc: '每舷扇形 5 连发；炮弹引燃，油污遇火爆燃',
@@ -373,7 +373,7 @@ export const EVOLUTIONS = [
     desc: '喷得更远更宽；一次铺开两滩油池',
     lore: '鲸油泼得更远，海面浮起两片黑亮的油膜，只等一点火星。',
     synergy: '双油池引燃', morph: '双罐双管 · 双扇燃海', color: '#ffd98e' },
-  // P21-05 三把新武器进化（P21-02 单源字段齐全）
+  
   { name: '回澜斩', weapon: 'cleaver', passive: 'ram', cardId: 'evolveCleaver', icon: 'evo_cleaver',
     desc: '满势重斩变 360° 环斩并放出前方回澜波；冲刺/撞角追加回斩',
     lore: '斧势蓄满时，整条船被一圈回澜扫开；冲出去的浪头把前方鱼群犁成两半。',
@@ -388,7 +388,7 @@ export const EVOLUTIONS = [
     synergy: '双刃潮爆点燃油污', morph: '双刃回旋 · 潮印连爆', color: '#e8ddd0' },
 ];
 
-// 单源派生：卡号、分支组、HUD/反馈/升级面板都只读这里，禁止再手写第二张关系表。
+
 export const EVO_BY_CARD = Object.fromEntries(EVOLUTIONS.map((e) => [e.cardId, e]));
 export const EVO_BY_WEAPON = EVOLUTIONS.reduce((m, e) => {
   (m[e.weapon] || (m[e.weapon] = [])).push(e);
@@ -408,7 +408,7 @@ export const EVO_CHAINS = Object.fromEntries(Object.entries(EVO_BY_WEAPON).map((
   }];
 }));
 
-// ── P21-03 船体改造（8 件唯一数据源：名字/一句说明/槽位/图标都在这里）──
+
 export const HULL_MOD_ORDER = ['ramBow', 'winchHook', 'launchDeck', 'squallSail', 'counterPlating', 'ramBroadside', 'wakeRudder', 'anchorPulse'];
 export const HULL_MODS = {
   ramBow: {
@@ -453,8 +453,8 @@ export const HULL_MODS = {
   },
 };
 
-// ── 道具（15）───────────────────────────────────────────────────────
-// P19-10：声呐浮标（怪/威胁透视）并入海鸟侦察（资源 + 威胁高亮），不再单列卡池/图鉴
+
+
 export const ITEM_ORDER = ['repair', 'raft', 'ghost', 'sail', 'powder', 'vortex', 'horn', 'stasis', 'recon', 'light', 'cloak', 'tar', 'bell', 'grapple', 'moor'];
 export const RETIRED_ITEM_ORDER = ['sonar'];
 export const RETIRED_ITEMS = {
@@ -488,7 +488,7 @@ export const ITEM_LORE = {
   grapple: '把够得着的鱼拽到船头来——前提是你正好面向它。',
   moor: '把锚砸进浪里：船停两秒，海替你收网。',
 };
-// 道具规则唯一来源（编号/时长/数值全部来自 config.js；单源检查与 check:text 都读这里）
+
 export const ITEM_RULE = {
   repair: `立刻回复 ${Math.round(CONFIG.items.repair * 100)}% 船体 · 解毒/解电`,
   sail: '12 秒顺风加速 · 极速 +24%',
@@ -507,7 +507,7 @@ export const ITEM_RULE = {
   moor: `定海锚：定船 ${CONFIG.items.moor.time} 秒 · 半径 ${CONFIG.items.moor.radius} 聚鱼减速 · 结束震开打湿`,
 };
 
-// ── 解锁线索 / 数值 ─────────────────────────────────────────────────
+
 function phaseHint(kindId) {
   const w = ((CONFIG.fish.kinds || {})[kindId] || {}).w;
   if (!Array.isArray(w)) return '在鱼群中遭遇一次';
@@ -586,8 +586,8 @@ export function evolutionStats(evo) {
   return `${wn} Lv${needW} + ${pn} Lv${needP}${evo.branch ? ' · 分支二选一' : ''}`;
 }
 
-// 图鉴条目视图：已收录给名称/数值/小传；未收录返回空白占位块，
-// 不再逐条重复"未收录"或线索文案（收藏级展示）。
+
+
 export function entryView(group, id, data = {}) {
   const countOf = (g, key) => {
     const bucket = data[g] || {};
@@ -646,15 +646,15 @@ export function entryView(group, id, data = {}) {
   const bucket = group === 'boss' ? 'bosses' : (group === 'weapons' || group === 'passives') ? 'weapons' : group;
   const count = countOf(bucket, id);
   const locked = count <= 0;
-  // 未收录：只留一个空槽。locked 固定为 false，避免显示层再画“未收录”标签；
-  // 用 placeholder 标记它仍是未收录状态，保留给后续收藏册/进度页判断。
+  
+  
   if (locked) {
     return {
       group, id, locked: false, placeholder: true, count: 0,
       name: '', cat: '', stats: '', lore: '', sprite: null, art: null, hint: '',
     };
   }
-  // 鱼的线索按出现阶段推导；其余条目用固定线索
+  
   const hint = group === 'fish' ? phaseHint(id)
     : group === 'boss' ? BOSS[id].hint
       : group === 'maps' ? MAPS[id].hint
@@ -687,8 +687,8 @@ export function progressOf(data = {}) {
   return out;
 }
 
-// ── P19-02：P18 新内容清单 / 「新」标记 / 首次可体验路径 ─────────────
-// 只在本版本（telemetry.version）打「新」标记；版本号一升自动收起，避免旧内容长期挂新。
+
+
 export const P18_NEW_TAG_VERSION = '0.5.0';
 export const P18_NEW = {
   weapons: ['cleaver', 'tether', 'ricochet', 'trawl', 'depthcharge', 'whaleoil'],
@@ -725,8 +725,8 @@ export function p18CardIsNew(ch) {
   return P18_NEW.weapons.includes(ch.kind || ch.id);
 }
 
-// 首次可体验路径表：每条新内容的正常游玩首次入口/时间（代码里的图鉴页与交付报告共用一份）。
-// group: weapons/evolutions/items/enemies/contracts/modes/endgame
+
+
 export const P18_CATALOG = [
   { group: 'weapons', id: 'trawl', name: '拖网', role: '武器', rule: '沿航迹拖网兜鱼', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
   { group: 'weapons', id: 'depthcharge', name: '深水炸弹', role: '武器', rule: '船头远投定点爆', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },

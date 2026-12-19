@@ -1,37 +1,37 @@
-// 大世界静态表：五区、三类线索、图纸与剧情节点。
-// 只放数据与文案，不读写存档、不碰局内玩法；改这里的一个常量即可切换策略。
-// 方案：docs/大世界探索与三模式方案.md §2 / §3 / §8.2
-//
-// 剧情链（2026-12 五区收束）：
-//   珊瑚礁湖 → 冰裂海峡 → 沉船墓场 → 深渊裂谷 → 渔村浅滩
-// 前四区首通各留下一条指向下一区的线索；渔村浅滩首通即是结局。
 
-// ── 四个待拍板项的保守默认值（后续改这里即可） ──
+
+
+
+
+
+
+
+
 export const WORLD = {
   version: 2,
   key: 'nuchaogufan_world_v1',
-  // 1) 剧情模式只高亮推荐顺序，不强制锁定；改为 true 即开启顺序锁
+  
   storyForceOrder: false,
   storyHighlight: true,
-  // 2) 快速模式跳过地图、不给图纸，只按比例给遗物
+  
   quickRelicRate: 0.6,
-  // 3) 首发含联机：PvP 入口开放；服务地址由构建期 __NET_URL 注入，未注入时大厅给出“联机未配置”
+  
   pvpEnabled: true,
-  // 4) 材料不进钱包，结算折算成区域测绘度 0~3
+  
   materialToSurvey: true,
   surveyMax: 3,
-  // 线索保底：首通一次补齐线索；若旧档/异常仍缺，连续 2 次返航没推进则第 3 次直接补齐。
+  
   cluePity: 2,
-  // 防刷经济（§3.4）：首通 100%；重复按 clears 递减；每区每天前 3 局按比例，之后固定 30%
+  
   repeatRelicRates: [1, 0.6, 0.3],
   dailySoftCap: 3,
   dailyCapRate: 0.3,
   failRelicRate: 0.5,
 };
 
-// 单局遗物结算倍率（纯函数，便于取证）：
-// clears = 本局结算前的通关次数；dailyRuns = 本局结算前该区域今天的局数。
-// 首通始终 100%（不因当天失败次数被软上限惩罚）；重复通关取“递减倍率”和“每日上限”的较小值。
+
+
+
 export function worldRelicRate({ win, clears = 0, dailyRuns = 0 } = {}) {
   if (!win) return WORLD.failRelicRate;
   const n = Math.max(0, clears | 0);
@@ -41,10 +41,10 @@ export function worldRelicRate({ win, clears = 0, dailyRuns = 0 } = {}) {
   return capped;
 }
 
-// 剧情链顺序，也是海图上的航线顺序。渔村浅滩是终点，不是出生港。
+
 export const REGION_ORDER = ['lagoon', 'strait', 'abyss', 'vortex', 'isles'];
 
-// 世界逻辑尺寸 4096 × 2560；x/y 为区域锚点（相对位置沿用可点原型的构图）
+
 export const WORLD_SIZE = { w: 4096, h: 2560 };
 
 export const REGIONS = {
@@ -152,7 +152,7 @@ export const REGIONS = {
     relics: [20, 28], bossRelics: 26,
     blueprint: {
       id: 'ship_fisher', kind: 'ship', name: '船型「渔火号」',
-      // 船型规则只跟随"设为在用"的船，不做解锁即全局生效。
+      
       shipId: 'ship_fisher',
       effect: '行驶时船尾留下渔火，追兵穿过会被点燃：解锁后在船型页设为在用才生效',
       short: '船尾渔火点燃追兵',
@@ -163,9 +163,9 @@ export const REGIONS = {
   },
 };
 
-// 三类线索：只指向区域，不直接给奖励；坐标是区域锚点附近的「大概位置」。
-// 五区各对应一条线索：礁湖（初始残图）、海峡（传闻）、墓场（碎片）、
-// 裂谷（灯塔）、渔村（归途灯塔）。
+
+
+
 export const CLUES = {
   frag_lagoon: {
     id: 'frag_lagoon', type: 'fragment', typeName: '藏宝图碎片',
@@ -213,8 +213,8 @@ export const CLUE_ORDER = [
   'frag_lagoon', 'rumor_strait', 'frag_abyss', 'light_vortex', 'light_isles',
 ];
 
-// 剧情节点：世界层只负责「读没读过」，具体在哪触发由 worldgame 决定。
-// 五区各一张引子 + 一张收束；渔村浅滩的收束同时是结局节点。
+
+
 export const STORY = {
   lagoon_intro: {
     id: 'lagoon_intro', region: 'lagoon', kind: 'intro',
@@ -321,7 +321,7 @@ export const STORY_ORDER = [
   'isles_intro', 'isles_clear',
 ];
 
-// 区域状态文案（地图节点只留「状态词」，其余进右侧详情）
+
 export const STATE_TEXT = {
   unknown: { name: '未定位', short: '迷雾' },
   located: { name: '已定位', short: '可启航' },

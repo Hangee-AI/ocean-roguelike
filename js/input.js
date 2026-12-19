@@ -1,15 +1,15 @@
-// 多指输入（§9.2）：单人全屏一套摇杆；双人左右半屏各一套，cancel 只释放自己的手指
+
 import { CONFIG } from './config.js';
 import { ACTION } from './actionconfig.js';
 import { AltInput } from './input_alt.js';
 import { COLOR as C, FONT, alpha } from './design/tokens.js';
 
-// 模拟器会把一次点击派发两次。只合并仍未结束的同一次触摸；
-// 不同触点共用位置窗口兜底，触点结束后的新点击不再受 90ms 限制（吸收 B1-3 点击可靠性）。
+
+
 const DUP_TAP_MS = 90;
 
-// 三段摇杆曲线：在 [输入比例, 输出推力] 控制点之间做 smoothstep 插值。
-// 比单一指数曲线更容易读出"轻推到底推了几成"，微调段也不会一跳就快。
+
+
 function segCurve(n, pts) {
   for (let i = 1; i < pts.length; i++) {
     const [x0, y0] = pts[i - 1];
@@ -45,20 +45,20 @@ export class Input {
     this.actionHeld = [false, false];
     this.actionButtons = [null, null];
     this._actionTouch = [null, null];
-    // 操作轴按钮热区（冲刺/蓄力）：由 game 按安全区下发，命中后不再生成摇杆，
-    // 避免"按按钮的同时船被拖动"。长按/拖动/松手都走回调。
+    
+    
     this.zones = [];
     this.onZoneDown = null;
     this.onZoneMove = null;
     this.onZoneUp = null;
-    this.onDoubleTap = null; // 仅旧操作（A）挂载；新操作（B）不使用双击
+    this.onDoubleTap = null; 
     this._zoneTouch = new Map();
     this._tapTrack = new Map();
     this._activeStarts = new Map();
     this._lastTapAt = 0;
     this._lastTapX = 0;
     this._lastTapY = 0;
-    // 键盘/手柄适配：只映射移动/冲刺/风暴之眼；回调由 Game 绑定
+    
     this.alt = new AltInput();
     this.alt.onDash = (id, src) => { this.lastAltSource = src; if (this.onAltDash) this.onAltDash(id, src); };
     this.alt.onSkill = (id, src) => { this.lastAltSource = src; if (this.onAltSkill) this.onAltSkill(id, src); };
@@ -72,7 +72,7 @@ export class Input {
     tt.onTouchCancel((e) => this._onEnd(e));
   }
 
-  // 保留单人通道的旧读取方式，避免外部表现层跟随重构
+  
   get active() { return this.channels[0].active; }
   get dx() { return this.channels[0].dx; }
   get dy() { return this.channels[0].dy; }
@@ -88,7 +88,7 @@ export class Input {
     return touch;
   }
 
-  // 每帧由 Game 在局内调用；active=false 时清空键盘/手柄状态（暂停/升级/切后台不残留）
+  
   pollAlt(active = true) {
     if (!this.alt) return;
     if (!this.enabled || !active) { this.alt.setEnabled(false); return; }
@@ -103,7 +103,7 @@ export class Input {
     if (mode === 'coop') {
       const y = this.screenH - 66;
       const cx = this.screenW / 2;
-      // 窄屏把救援键略向中心收，给各自半屏外侧的冲刺/技能键留出非重叠区
+      
       const off = Math.min(62, Math.max(44, cx - 116));
       this.actionButtons = [0, 1].map((id) => ({
         x: cx + (id === 0 ? -off : off), y,
@@ -124,7 +124,7 @@ export class Input {
     if (!b.enabled && this._actionTouch[id] === null) this.actionHeld[id] = false;
   }
 
-  // 操作轴热区：坐标为屏幕坐标（已含安全区偏移），r 为命中半径
+  
   setZones(zones) {
     this.zones = Array.isArray(zones) ? zones : [];
   }
@@ -166,25 +166,25 @@ export class Input {
     const now = Date.now();
     const id0 = t0.identifier == null ? 0 : t0.identifier;
     const sig0 = `${Math.round(t0.clientX)},${Math.round(t0.clientY)}`;
-    // 只合并“上一次按下尚未结束”的重复 start；end/cancel 会删除记录，
-    // 因此玩家快速抬起再点同一按钮，不会在 90ms 窗口内被误吞（B1-3）。
+    
+    
     for (const active of this._activeStarts.values()) {
       if (active.sig === sig0 && now - active.at < DUP_TAP_MS) return;
     }
     this._activeStarts.set(id0, { sig: sig0, at: now });
-    // 菜单/升级/结算等非局内态：只有第一根手指参与 UI 判定，
-    // 双指同帧按下时不会把一次点击派发成两个面板动作。
+    
+    
     if (!this.enabled) {
       if (this.onTap) this.onTap(t0.clientX, t0.clientY, true);
       return;
     }
 
-    // 多指同帧按下：逐个触点先问 UI。之前只用第一根手指问 UI，
-    // 摇杆 + 技能/道具一起按下时第二根会被当成摇杆（或整个事件直接 return），输入丢失。
+    
+    
     for (const t of e.changedTouches) {
       const primary = t.identifier === t0.identifier;
       if (this.onTap && this.onTap(t.clientX, t.clientY, primary) === true) continue;
-      // 操作轴按钮优先于摇杆：按在冲刺/蓄力键上不产生摇杆原点
+      
       const zone = this._zoneAt(t.clientX, t.clientY);
       if (zone && !this._zoneTouch.has(t.identifier)) {
         this._zoneTouch.set(t.identifier, zone);
@@ -210,7 +210,7 @@ export class Input {
       ch.knobX = t.clientX; ch.knobY = t.clientY;
       ch.active = true;
       ch.mag = 0;
-      // 双击冲刺只统计"没拖动"的短点：拖动走位时不会误触
+      
       this._tapTrack.set(t.identifier, {
         x: t.clientX, y: t.clientY, at: now, moved: false,
       });
@@ -223,9 +223,9 @@ export class Input {
     const span = Math.max(1, c.radius - dead);
     const curve = c.curve || 1;
     for (const t of e.changedTouches) {
-      // 操作轴按钮：长按拖动用于蓄力瞄准，不进入摇杆
+      
       let zone = this._zoneTouch.get(t.identifier);
-      // 浏览器预览的 pointermove 会把 identifier 重置成 1；单触点时按当前唯一热区兜底
+      
       if (!zone && !this._zoneTouch.has(t.identifier) && this._zoneTouch.size === 1) {
         zone = this._zoneTouch.values().next().value;
       }
@@ -247,16 +247,16 @@ export class Input {
       const dy = t.clientY - ch.originY;
       const d = Math.sqrt(dx * dx + dy * dy);
       if (d <= dead) {
-        // 径向死区：不推船，摇杆视觉也回到中心，避免"人没动船在漂"
+        
         ch.dx = 0; ch.dy = 0; ch.mag = 0;
         ch.knobX = ch.originX; ch.knobY = ch.originY;
       } else {
         const cl = Math.min(d, c.radius);
-        // 死区外重新映射 0..1，再套三段曲线：轻推微调、中段巡航、重推全速
+        
         const norm = Math.min(1, (cl - dead) / span);
         ch.dx = dx / d; ch.dy = dy / d;
         ch.mag = c.curveSeg ? segCurve(norm, c.curveSeg) : Math.pow(norm, curve);
-        // 杆头按原始位移跟手（不套曲线），玩家推多少看到多少
+        
         ch.knobX = ch.originX + ch.dx * cl;
         ch.knobY = ch.originY + ch.dy * cl;
       }
@@ -266,8 +266,8 @@ export class Input {
   _onEnd(e) {
     for (const t of e.changedTouches) {
       if (t.identifier == null) {
-        // 浏览器预览的 pointerup 不带 identifier：按“结束当前触点”收尾（真机事件恒带 identifier）。
-        // 依次释放热区/动作键/摇杆，并让双击判定仍可读到唯一的短点记录。
+        
+        
         if (this.onZoneUp) {
           for (const [id, zone] of this._zoneTouch) this.onZoneUp(zone, t.clientX, t.clientY, id);
         }
@@ -287,8 +287,8 @@ export class Input {
       }
       const touchId = t.identifier;
       this._activeStarts.delete(touchId);
-      // 模拟器重复 start 可能复用同一位置却给不同 identifier：按落点清理，
-      // 避免已结束触摸的短窗兜底误拦之后的新点击。
+      
+      
       const sig = `${Math.round(t.clientX)},${Math.round(t.clientY)}`;
       for (const [id, active] of this._activeStarts) {
         if (active.sig === sig) this._activeStarts.delete(id);
@@ -318,7 +318,7 @@ export class Input {
     }
   }
 
-  // 双击冲刺：两次"短点且没拖动"的落点足够近才触发，避免连点 UI 误触
+  
   _tapEnd(x, y) {
     const now = Date.now();
     if (this._lastTapAt > 0 && now - this._lastTapAt <= ACTION.dash.doubleTapMs) {
@@ -340,7 +340,7 @@ export class Input {
       if (!ch.active) continue;
       const accent = ch.id === 0 ? C.brass : C.waveHi;
       ctx.save();
-      // 墨盘 + 黄铜外圈 + 12 枚刻度：与右下动作键同一套甲板仪表语言
+      
       ctx.globalAlpha = 0.42;
       ctx.fillStyle = alpha(C.ink2, 0.72);
       ctx.beginPath(); ctx.arc(ch.originX, ch.originY, c.radius, 0, Math.PI * 2); ctx.fill();
@@ -358,7 +358,7 @@ export class Input {
         ctx.lineTo(ch.originX + Math.cos(a) * r1, ch.originY + Math.sin(a) * r1);
         ctx.stroke();
       }
-      // 死区提示：内圈细线，中心抖动不会推船
+      
       if (c.deadZone > 0) {
         ctx.globalAlpha = 0.26;
         ctx.lineWidth = 1;
@@ -366,7 +366,7 @@ export class Input {
         ctx.arc(ch.originX, ch.originY, c.deadZone, 0, Math.PI * 2);
         ctx.stroke();
       }
-      // 杆头：黄铜扣 + 墨边 + 十字刻线
+      
       ctx.globalAlpha = 0.86;
       ctx.fillStyle = alpha(C.ink, 0.78);
       ctx.beginPath(); ctx.arc(ch.knobX, ch.knobY, c.knobRadius + 2, 0, Math.PI * 2); ctx.fill();
@@ -386,7 +386,7 @@ export class Input {
       ctx.restore();
     }
 
-    // 合作动作键：平时淡显，进入救援范围后亮起；进度由 CoopMode 写入
+    
     if (this.mode === 'coop') {
       for (let i = 0; i < 2; i++) {
         const b = this.actionButtons[i];

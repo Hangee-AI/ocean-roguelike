@@ -1,6 +1,6 @@
-// The particle recipe (fire puffs that cool into smoke, sparks, embers, burning brands, grit, rocks, scorch) is
-// adapted from Sprite Fusion's open-source explosion (https://www.spritefusion.com/pixel-art-vfx/explosion),
-// MIT License, Copyright (c) 2026 Hugo Duprez.
+
+
+
 import { Particles, Bits, Lights, Blazes, P, PF, B, Rng, fit, band, clamp, smooth, ease, rand, TAU, WHITE, hex, mix, scale, rgb } from "../../core/index.js";
 
 export const meta = {
@@ -23,7 +23,7 @@ function stone(c) {
   return { light: mix(scale(c, 1.35), WHITE, 0.08), body: c, shade: scale(c, 0.64), dust: mix(scale(c, 1.2), rgb(150, 140, 150), 0.3) };
 }
 
-// the floor under the blast: white-hot, cooling through the fire ramp to soot
+
 function scorch(p, F, t, rx0, cool, fade) {
   if (fade <= 0) return;
   const rx = rx0 * Math.min(1, t / 0.08), ry = 4, heat = [...F].reverse();
@@ -40,7 +40,7 @@ function scorch(p, F, t, rx0, cool, fade) {
     }
 }
 
-// a rock: a lit side, a shaded side, an outline, spinning
+
 function rock(p, b, st) {
   const r = 0.6 + b.s * 0.75, fade = Math.min(1, b.life / 0.5), lx = Math.cos(b.a) * r * 0.4, ly = Math.sin(b.a) * r * 0.4;
   p.shade(b.x - r - 1, b.y - r - 1, b.x + r + 1, b.y + r + 1, (x, y, out) => {
@@ -62,7 +62,7 @@ export function create(o) {
   const Y = -RAD * 0.3;
   let t = 0;
 
-  // the fireball
+  
   flashes.push({ r: RAD * 1.05, life: 0.06, max: 0.06 });
   rings.push({ r0: RAD * 0.45, r1: RAD * 2.7, life: 0.34, max: 0.34, thick: 3, c: F[5] }, { r0: RAD * 0.3, r1: RAD * 1.6, life: 0.22, max: 0.22, thick: 1.8, c: F[3] });
   lights.add(0, Y, RAD * 3.4, WARM, 0.6 * POWER, 0.7);
@@ -93,7 +93,7 @@ export function create(o) {
     const a = -Math.PI / 2 + R.range(-1.35, 1.35), sp = R.range(170, 330);
     ps.spawn(P.BRAND, 0, Y, Math.cos(a) * sp, Math.sin(a) * sp, R.range(0.7, 1.3));
   }
-  // the ground's part: dust rolling out along the floor, rocks and grit thrown up, a dust column
+  
   for (let i = 0; i < Math.round(RAD * 0.5); i++) {
     const s = R.sign();
     ps.spawn(P.SMOKE, s * R.range(0, RAD * 0.6), -R.range(1, 5 + RAD * 0.04), s * R.range(3, 9.5) * RAD, -R.range(2, 15), R.range(1.1, 2.0), st.dust, R.range(4, 7) + RAD / 6, R.range(0, 0.06), PF.BIG);
@@ -112,7 +112,7 @@ export function create(o) {
       t += dt;
       for (const a of [flashes, rings]) for (let i = a.length - 1; i >= 0; i--) if ((a[i].life -= dt) <= 0) a.splice(i, 1);
       rocks.update(dt);
-      // rocks that hit hard kick up dust
+      
       for (const b of rocks.list)
         if (b.rest && !b.dusted) {
           b.dusted = true;
@@ -126,7 +126,7 @@ export function create(o) {
       scorch(p, F, t, 22 * S, 1.2 + RAD / 14, 1 - smooth(meta.duration - 1.2, meta.duration - 0.2, t));
       ps.draw(p, "back");
       blazes.drawBack(p);
-      // 本项目保留「重形体」方向：不画地面冲击环，只留火团、烟、碎屑与烧痕
+      
     },
     draw(p) {
       for (const b of rocks.list) rock(p, b, st);
@@ -137,7 +137,7 @@ export function create(o) {
         p.circle(0, Y, r, k2 > 0.45 ? F[6] : F[5]);
         p.circle(0, Y, r * 0.6, k2 > 0.45 ? WHITE : F[6]);
       }
-      // 冲击环同样去掉；水面回执交给 vfx 的泡沫环与 ripples
+      
       lights.draw(p);
     },
   };

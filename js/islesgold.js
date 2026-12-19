@@ -1,41 +1,41 @@
-// 渔村浅滩 · 金标准样板关（后面四张海图按这一关的密度对齐）
-//
-// 只放这一关新增、config.js 里没有的数值；config 的定稿平衡一律不动。
-// 口径：
-//   · 前 30 秒给一个能救的渔船目标，回报是看得见的补给与船体；
-//   · 火不是特效：会蔓延、烧鱼、烧船，也会把怕火的鱼群引成一圈；
-//   · BOSS 的火阶段直接借村里的渔屋，暴怒时再点一次火。
-// 文案里的数字只写进图鉴小字，局内只说人话。
+
+
+
+
+
+
+
+
 export const ISLES_GOLD = {
-  // 开局小目标：把湾口那条渔船拖回来
+  
   objective: {
-    radius: 96,          // 船靠到多近算钩住
-    hold: 1.6,           // 贴着停多久算拖回湾里
-    holdDecay: 1.6,      // 松开后读条回落速度（倍率，比读条快）
-    markerR: 42,         // 水面目标圈的基准半径（会呼吸）
-    nudgeAt: 20,         // 20 秒还没救，再提醒一次
-    score: 120,          // 计入局内分与结算
+    radius: 96,          
+    hold: 1.6,           
+    holdDecay: 1.6,      
+    markerR: 42,         
+    nudgeAt: 20,         
+    score: 120,          
     items: ['repair', 'powder'],
-    heal: 0.08,          // 获救的人顺手帮你钉住一处破口
+    heal: 0.08,          
   },
-  // 燃烧渔屋：火势的全部手感都在这
+  
   fire: {
-    hutHurtRadius: 96,   // 船贴到这么近，火舌会舔上甲板
-    hutHurtDps: 0.018,   // 每秒损失最大船体的比例
-    hurtTick: 0.7,       // 灼烧飘字/震动的最短间隔
-    fishBurnRadius: 150, // 火能烧到鱼的距离
-    fishDps: 14,         // 火烧鱼的每秒伤害
-    fishBurnRefresh: 1.3, // 鱼离开火后还会烧多久的刷新时长
-    fearRadius: 120,     // 鱼被烫得往外躲的最后一道圈
-    lureRadius: 240,     // 火光把鱼群引来的距离
-    lureSpeed: 26,       // 被火光吸过来的速度（像素/秒）
-    fearSpeed: 64,       // 怕火外推的速度（像素/秒）
-    spreadRadius: 165,   // 火借风势：能烧到的下一间屋
-    spreadDelay: 1.25,   // 一间屋烧了多久后开始引燃邻屋
+    hutHurtRadius: 96,   
+    hutHurtDps: 0.018,   
+    hurtTick: 0.7,       
+    fishBurnRadius: 150, 
+    fishDps: 14,         
+    fishBurnRefresh: 1.3, 
+    fearRadius: 120,     
+    lureRadius: 240,     
+    lureSpeed: 26,       
+    fearSpeed: 64,       
+    spreadRadius: 165,   
+    spreadDelay: 1.25,   
   },
-  // 焚村海妖的暴怒阶段：再点一次火
+  
   boss: {
-    enrageExtraCircles: 1, // 暴怒时火圈多丢一圈
-    enrageIgniteHuts: 2,   // 暴怒时顺手点亮附近两间渔屋
+    enrageExtraCircles: 1, 
+    enrageIgniteHuts: 2,   
   },
 };

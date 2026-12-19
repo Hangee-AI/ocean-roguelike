@@ -1,10 +1,10 @@
-// 水面渲染：按 three.js 海洋参考实现（shaders.ts / foam.ts）做俯视移植
-//   参考要点：三档法线叠加、Beer-Lambert 吸收、菲涅尔 + 天光反射、GGX 太阳高光、
-//            浪峰背光透光、岸线泡沫 + 浪峰泡沫 + 船尾 V 形尾流、距离雾
-// 工程约束（本环境实测）：
-//   1) 每个 draw 只用一个纹理单元（多单元在模拟器上会串采样）
-//   2) 任何 putImageData / texImage2D / 2D canvas→canvas drawImage 每帧调用 → 帧率崩到 1-3fps
-//   3) 因此拆成两个 pass，每个 pass 一张纹理；吸收用 GL alpha 混合实现，不用 canvas alpha
+
+
+
+
+
+
+
 import { CONFIG } from './config.js';
 import { biomeArt, hexA } from './artstyle.js';
 
@@ -336,15 +336,15 @@ void main() {
 
 export class SeaGL {
   constructor(canvas) {
-    // 无 WebGL 设备不抛异常：返回 ok=false 的空壳，由 game 走 2D 海面兜底。
-    // 同时保留 E2 的 2D 纸本海面兜底，供无 WebGL 场景直接渲染。
+    
+    
     this.ok = false;
     this.gl = null;
     this.canvas = canvas;
     let gl = null;
     try {
       gl = canvas && canvas.getContext ? canvas.getContext('webgl', {
-        alpha: false,              // 最终 alpha 恒为 1（blendFuncSeparate 强制），不依赖 canvas alpha
+        alpha: false,              
         premultipliedAlpha: false,
         antialias: false,
         depth: false,
@@ -353,7 +353,7 @@ export class SeaGL {
       }) : null;
     } catch (e) { gl = null; }
     if (!gl) {
-      // 无 WebGL 降级：改走 2D 纸本海面（同一群系色板 + 海床 + 水纹线）
+      
       this.gl = null;
       this._2d = canvas && canvas.getContext ? canvas.getContext('2d') : null;
       this._fx = 2;
@@ -382,8 +382,8 @@ export class SeaGL {
       this._prog = null;
       return;
     }
-    this._fx = 2;      // 画质档位：2 高 / 1 中 / 0 低
-    this._style = 0;   // 0 礁湖 1 冰海 2 渔村 3 墓场 4 裂谷
+    this._fx = 2;      
+    this._style = 0;   
 
     this._tex = gl.createTexture();
     this._texReady = false;
@@ -422,16 +422,16 @@ export class SeaGL {
     this._texReady = false;
     this._map = seabed.mapGen.map;
     const biomes = (CONFIG.ocean && CONFIG.ocean.biomes) || {};
-    // 地图模板自带的群系水色优先：五套图各自有独立色相，不依赖 config 里的旧群系名
+    
     const pal = this._map.palette && this._map.palette.water;
     this._biome = pal || biomes[this._map.biome] || biomes.reef || { tint: { r: 30, g: 96, b: 110 }, k: 0.35 };
-    // 地图自带的水体风格编号：shader 用它切换五套"水体结构"而不是只换色
+    
     this._style = (pal && pal.style) || 0;
     this._art = biomeArt(this._map.biome || this._map.styleId);
     if (!this._art) this._art = biomeArt(['reef', 'ice', 'village', 'graveyard', 'trench'][this._style] || 'reef');
   }
 
-  // 画质档位（low/mid/high）：决定碎金/气泡等增量细节
+  
   setTier(tier) {
     this._fx = tier === 'low' ? 0 : tier === 'mid' ? 1 : 2;
     this._low = tier === 'low';
@@ -442,7 +442,7 @@ export class SeaGL {
     this._waterReady = false;
   }
 
-  // 低端机降级：少采一层法线纹理（路线图 §4）；调用方按帧耗时自动开启
+  
   setLowQuality(on) {
     this._low = !!on;
   }
@@ -560,7 +560,7 @@ export class SeaGL {
     }
   }
 
-  // 无 WebGL 降级海面：海床原图 + 群系墨色罩 + 纸本水纹线 + 光斑，低配仍与五海域同一套配色
+  
   _render2D(cam, sea, ship) {
     const c = this._2d;
     if (!c) return;
@@ -589,11 +589,11 @@ export class SeaGL {
           c.drawImage(sc, px, py, pw, ph, 0, 0, cw, ch);
           c.globalAlpha = 1;
         }
-      } catch (e) { /* 海床未就绪时退回纯色水 */ }
+      } catch (e) {  }
     }
     c.fillStyle = hexA(art.water, 0.60);
     c.fillRect(0, 0, cw, ch);
-    // 纸本水纹：长弧线随波缓移，替代 GL 法线高光
+    
     c.lineCap = 'round';
     for (let i = 0; i < 9; i++) {
       const yy = (((i * 0.13 + t * 0.004) % 1.12) - 0.06) * ch;
@@ -608,7 +608,7 @@ export class SeaGL {
       }
       c.stroke();
     }
-    // 浅水光斑
+    
     for (let i = 0; i < 7; i++) {
       const px = ((i * 0.19 + 0.07 + Math.sin(t * 0.12 + i) * 0.03) % 1) * cw;
       const py = ((i * 0.31 + 0.13 + Math.cos(t * 0.09 + i * 1.7) * 0.03) % 1) * ch;
@@ -630,7 +630,7 @@ export class SeaGL {
         c.stroke();
       }
     }
-    // 纸页边缘压暗：中心亮、四角沉
+    
     const grd = c.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.25,
       cw / 2, ch / 2, Math.max(cw, ch) * 0.72);
     grd.addColorStop(0, 'rgba(0,0,0,0)');
@@ -640,16 +640,16 @@ export class SeaGL {
     c.restore();
   }
 
-  // 两趟：海底 → 水面（吸收用 GL alpha 混合，alpha 恒为 1）
+  
   render(cam, sea, ship) {
     if (!this.gl) { this._render2D(cam, sea, ship); return; }
     const gl = this.gl;
     if (!this.ok || !gl || !this._prog) return;
-    // 画布会在 resize/旋转时重建后备缓冲，视口必须每帧跟回整窗，否则右侧/下侧留黑带
+    
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     this._uploadOnce();
 
-    // ① 海底
+    
     this._setup(cam, sea, 0, ship);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this._tex);
@@ -657,7 +657,7 @@ export class SeaGL {
     gl.disable(gl.BLEND);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-    // ② 水面（source-over 颜色混合；alpha 通道强制写 1，保证最终不透明）
+    
     this._setup(cam, sea, 1, ship);
     gl.bindTexture(gl.TEXTURE_2D, this._waterTex);
     gl.uniform1i(this._u.u_water, 0);

@@ -1,6 +1,6 @@
-// P21-01 v1.1「奇遇」：每局 1–2 次，替换当次升级三选一。
-// 每次给 2–3 个后果不同的选择（风险 / 代价 / 未知 / 资源），不是再发两张卡，也不是纯数值。
-// 效果由 game._applyEncounter 结算；本文件只放文案与选项标签（单一数据源）。
+
+
+
 export const ENCOUNTERS = Object.freeze([
   Object.freeze({
     id: 'wreckCache', name: '沉船暗格', tagline: '礁缝里卡着一只没锁死的铜箱，潮水在退',
@@ -64,7 +64,7 @@ export const ENCOUNTERS = Object.freeze([
   }),
 ]);
 
-// 把奇遇选项转成 levelup 面板可复用的卡面对象（kind='encounter'，独立深色「奇遇」卡）
+
 export function buildEncounterChoices(enc) {
   if (!enc || !Array.isArray(enc.options)) return [];
   return enc.options.map((o) => ({

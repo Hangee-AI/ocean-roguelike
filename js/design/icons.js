@@ -1,4 +1,4 @@
-// 木刻/铜版画线描图标运行时：解析 SVG path（含弧线）到 Canvas 2D，无位图。
+
 import { ICON_DATA, ICON_NAMES } from './icon-data.js';
 import { ICON } from './tokens.js';
 
@@ -15,9 +15,9 @@ export const ICON_LABELS = Object.freeze({
 
 export const ICON_SIX = Object.freeze(ICON_NAMES);
 
-// P20-06 资产标准（图标位接入规范）：32×32 viewBox / 1.6 描边 / 圆角端点 / SVG path 矢量重绘；
-// 禁止位图、浅色圆团、emoji。P20-06 未回来前默认接 P20-01 的 6 个图标，留好替换位：
-//   后续由 P20-06 产物调用 installIconPack({ version:'P20-06', viewBox:32, stroke:1.6, icons:{ id:[[kind,d],...] } })
+
+
+
 export const ICON_ASSET_STANDARD = Object.freeze({
   id: 'P20-06',
   version: 1,
@@ -200,7 +200,7 @@ function buildPath(ctx, d, ox, oy, scale) {
       x = nx; y = ny;
       lastCx = lastCy = lastQx = lastQy = null;
     } else {
-      // 不支持的指令：跳过，避免死循环
+      
       i++;
     }
   }
@@ -214,7 +214,7 @@ function getCommands(name) {
   return cache.get(name);
 }
 
-// 在 (cx, cy) 居中绘制 size px 图标；统一以 32 视框缩放到 1.6 描边
+
 export function drawIcon(ctx, name, cx, cy, size, color, opts = {}) {
   let key = name;
   if (!hasSvgIcon(key) && String(key).indexOf('evo_') === 0) key = String(key).slice(4);
@@ -242,7 +242,7 @@ export function drawIcon(ctx, name, cx, cy, size, color, opts = {}) {
   return true;
 }
 
-// 卡框图标槽统一入口：P20-06 替换包 → P20-01 6 图标 → 调用方线描兜底 → 单字方章（绝不圆团/emoji）
+
 export function drawCardIcon(ctx, kind, cx, cy, size, color, opts = {}) {
   if (hasSvgIcon(kind) && drawIcon(ctx, kind, cx, cy, size, color, opts)) {
     const ext = externalPack && externalPack.icons && externalPack.icons[kind];

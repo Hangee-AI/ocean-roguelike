@@ -1,12 +1,12 @@
-// PvP 模式插件：把联机会话接进主线游戏（modes.js 的插件接口）
-// 只新增文件，不改 game.js。接线步骤见工程根目录「联机接入说明.md」。
+
+
 import { PVP_RULES, phaseLabel } from './rules.js';
 import { CONFIG } from '../config.js';
 import { createChoiceUI } from './choice-ui.js';
 import { drawWorld as drawPvpWorld } from './render-lite.js';
 
 const PASSIVE_SET = new Set((CONFIG.buildFocus && CONFIG.buildFocus.passives) || []);
-// 玩法组件 → 武器 id（仅用于构筑遥测，不影响战斗）
+
 const EVO_COMPS = {
   cannon: 'broadside', lightning: 'lightning',
   lantern: 'lantern', dolphin: 'dolphin', whirlpool: 'whirlpool', charge: 'charge',
@@ -32,7 +32,7 @@ export class PvpMode {
     this.coop = !!(session && session.mode === 'coop');
     this.name = this.coop ? '联机合作' : '联机 PvP';
     this.session = session;
-    this.driveShip = driveShip; // true：本机船位姿由权威会话驱动，本地只做表现
+    this.driveShip = driveShip; 
     this.ghost = null;
     this.choiceUI = createChoiceUI();
     this.choiceUI.setActionHandler((act) => {
@@ -40,12 +40,12 @@ export class PvpMode {
     });
   }
 
-  // §9.3 双方对向出生；与 PVP_RULES 保持一致，保证两张“同一张图”
+  
   spawns() {
     return PVP_RULES.spawns.map((s) => ({ ...s }));
   }
 
-  // 联机局不跑本机怪潮/BOSS；怪只存在于权威模拟里（快照同步）
+  
   tunePhase(phase) {
     return { spawnRate: 0, cap: 0, speedMul: phase.speed, dmgMul: phase.dmg };
   }
@@ -62,7 +62,7 @@ export class PvpMode {
     game.pvpEnemy = this.ghost;
   }
 
-  // 把本局真实武器/等级/被动/进化整理成快照遥测；不参与 PvP 判定
+  
   _buildOf(p) {
     const weapons = {};
     const passives = {};
@@ -79,7 +79,7 @@ export class PvpMode {
     return { level: Math.max(1, Math.round(Number(p.level) || 1)), weapons, passives, evolved };
   }
 
-  // 本机船的位姿/hp 由权威会话驱动；game.update 末尾再同步一次，避免本地物理把船推离权威位置
+  
   _applySelf(game, view) {
     if (!this.driveShip || !view || !view.self) return;
     if (!game.players || !game.players[0] || !game.players[0].ship) return;
@@ -113,13 +113,13 @@ export class PvpMode {
     return view.winner !== (this.session ? this.session.selfId : 0);
   }
 
-  // 世界层：对手幽灵船 + 风暴圈
+  
   renderWorld(ctx, game) {
     const view = this.session ? this.session.getView() : null;
     if (!view) return;
     const cam = game.camera;
 
-    // 鱼群/真武器子弹/BOSS/复活点先画，风暴与对手幽灵船压在上层
+    
     drawPvpWorld(ctx, game, view);
 
     const storm = view.storm;
@@ -172,7 +172,7 @@ export class PvpMode {
     }
   }
 
-  // 屏幕层：阶段/倒计时/双方血量/连接状态
+  
   renderUI(game) {
     const view = this.session ? this.session.getView() : null;
     if (!view) return;
@@ -182,7 +182,7 @@ export class PvpMode {
     const enemy = view.enemy;
     const isBattle = view.phase === 'battle';
     const coop = view.mode === 'coop';
-    // 窄屏：比分板占中间，血条下移并缩短，避免 320/390 互相叠住
+    
     const narrow = w < 520;
     const labelY = narrow ? 72 : 26;
     const barY = narrow ? 76 : 32;
@@ -221,7 +221,7 @@ export class PvpMode {
     bar(ctx, w - 14 - bw, barY, bw, 9, enemy ? (enemy.hp || 0) / (enemy.maxHp || 100) : 0, coop ? '#8fd8b0' : '#e06a5a');
     ctx.restore();
 
-    // 等级/经验/复活充能
+    
     if (self) {
       ctx.save();
       ctx.textAlign = 'left';
@@ -244,7 +244,7 @@ export class PvpMode {
       ctx.restore();
     }
 
-    // BOSS 血条：压在比分板下方
+    
     const boss = view.boss;
     if (boss && !boss.dead) {
       const bw = Math.min(300, w - 40);
@@ -272,11 +272,11 @@ export class PvpMode {
       ctx.restore();
     }
 
-    // 非模态三选一：侧边按钮/抽屉，不暂停世界
+    
     this.choiceUI.render(ctx, game.viewW, game.viewH, view);
   }
 
-  // 局内点击优先给 PvP 选卡 UI；未命中返回 false，摇杆/道具照常
+  
   onTap(x, y, w, h, primary = true) {
     if (!primary) return false;
     const view = this.session ? this.session.getView() : null;
@@ -288,14 +288,14 @@ export function createPvpMode(session, opts = {}) {
   return new PvpMode(session, opts);
 }
 
-// 运行期接线助手（不改文件）：在 game.startRun() 之后调用即可把当前局切到 PvP
-// 注意：主线仍需在菜单里提供“联机房间”入口并创建 session。
+
+
 export function attachPvpToGame(game, session, opts = {}) {
   const mode = new PvpMode(session, opts);
   game.pvpSession = session;
   game.mode = mode;
   game.pvpEnemy = null;
-  // 联机局由主机快照提供怪群，本地不保留单人怪潮与 BOSS
+  
   if (game.fishSchool && Array.isArray(game.fishSchool.fishes)) game.fishSchool.fishes.length = 0;
   if (game.shark) game.shark.pendingShake = 0;
   if (game.boss) game.boss.active = false;

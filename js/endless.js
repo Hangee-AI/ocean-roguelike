@@ -1,24 +1,24 @@
-// 无尽模式数值（单独成文件，不写进 config.js 的平衡表）。
-// 规则：前 3 分钟与单人局完全一致；3:00 后每 60 秒为一段，敌人更密、更凶、更快。
+
+
 export const ENDLESS = {
   id: 'endless',
   name: '无尽航行',
   desc: '3:00 后继续 · 每段更凶',
-  segment: 60,            // 每段延长秒数
-  baseDuration: 180,      // 与现有三分钟局对齐
-  maxCap: 64,             // 同屏上限（性能预算内）
-  spawnPerSegment: 0.22,  // 每段刷新率增幅
-  capPerSegment: 0.12,    // 每段同屏上限增幅
-  speedPerSegment: 0.035, // 每段速度增幅
-  dmgPerSegment: 0.07,    // 每段伤害增幅
+  segment: 60,            
+  baseDuration: 180,      
+  maxCap: 64,             
+  spawnPerSegment: 0.22,  
+  capPerSegment: 0.12,    
+  speedPerSegment: 0.035, 
+  dmgPerSegment: 0.07,    
 };
 
-// 提供给人看的段落名：1 段 = 3:00~4:00
+
 export function endlessStageName(stage) {
   return stage <= 0 ? '三分钟' : `第 ${stage} 段`;
 }
 
-// 与 SoloMode 组合，而不是复制玩法层：模式只在 tunePhase 上做超越 3 分钟的递增。
+
 export class EndlessMode {
   constructor(base) {
     this.base = base;

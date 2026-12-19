@@ -1,6 +1,6 @@
-// 潮汐契约：局内一次「要不要接」的赌注，不是数值 buff 换皮。
-// 只新增本文件 + root game.js 一处入口接线；不改 js/game.js 战斗逻辑、不动 levelup.js、不改 UI 布局。
-// 三契约：重潮（敌强换遗物/卡质）、静海（封炮换静默结算）、献祭（船体/补给换不可逆进化）。
+
+
+
 import { WorldGame } from './worldgame.js';
 import { CONFIG } from './config.js';
 import { WEAPON_DESC, WEAPON_COST, MAP_ORDER, MAPS } from './codexdata.js';
@@ -13,15 +13,15 @@ import { CardFrame } from './design/card.js';
 
 const STORE_KEY = 'nuchaogufan_contracts_v1';
 const STORE_VERSION = 1;
-const DECISION_TIME = 5;      // 卡面停留/犹豫时间；超时视为拒绝，不扣任何东西
-const CALM_INTERVAL = 10;     // 静海结算：每存活 10 秒
-const CALM_RELIC_STEP = 4;    // 每 10 秒 +4 遗物
-const CALM_WIN_MUL = 1.5;     // 撤离成功再 ×1.5
-const HEAVY_RELIC_MUL = 1.35; // 重潮：遗物结算 +35%
-const SAC_HULL_CUT = 0.25;    // 献祭：最大船体 -25%
-const SAC_NO_ITEM_CUT = 0.10; // 无补给可献时再扣 10% 最大船体
+const DECISION_TIME = 5;      
+const CALM_INTERVAL = 10;     
+const CALM_RELIC_STEP = 4;    
+const CALM_WIN_MUL = 1.5;     
+const HEAVY_RELIC_MUL = 1.35; 
+const SAC_HULL_CUT = 0.25;    
+const SAC_NO_ITEM_CUT = 0.10; 
 
-// 契约定义：卡面文案 = 一句话规则 + 代价 + 收益；出现时机与概率都在数据里，文案/报告/校验同源。
+
 export const CONTRACT_ORDER = ['heavyTide', 'calmSea', 'sacrifice'];
 export const CONTRACTS = {
   heavyTide: {
@@ -83,7 +83,7 @@ export const CONTRACTS = {
   },
 };
 
-// 出现时机与概率统一挂到 trigger，报告/校验/卡面都读同一份数据。
+
 for (const id of CONTRACT_ORDER) {
   const d = CONTRACTS[id];
   d.trigger = {
@@ -94,8 +94,8 @@ for (const id of CONTRACT_ORDER) {
   };
 }
 
-// 图鉴对得上：把三张契约挂进 08 海图页（复用现有海图卡片，不新增页签/不改布局）。
-// codexdata/archive 的 MAP_ORDER 是同一引用，Archive 白名单同步认这三个键。
+
+
 function installCodex() {
   for (const id of CONTRACT_ORDER) {
     const def = CONTRACTS[id];
@@ -168,7 +168,7 @@ function readStore() {
 }
 
 function writeStore(data) {
-  try { tt.setStorageSync(STORE_KEY, JSON.stringify(data)); } catch (e) { /* 存储失败不影响本局 */ }
+  try { tt.setStorageSync(STORE_KEY, JSON.stringify(data)); } catch (e) {  }
 }
 
 function rrect(ctx, x, y, w, h, r) {
@@ -259,7 +259,7 @@ export class Contracts {
   eligible(id) {
     const g = this.game;
     if (!g || g.online || !g.players || g.players.length !== 1) return false;
-    // P18-INT2 接线：B1 海王试炼/每日潮汐是独立规则（每日自带契约池），不叠 A6 潮汐契约卡
+    
     if (g._b1) return false;
     if (this.accepted.has(id) || this.offers[id]) return false;
     if (id === 'sacrifice') {
@@ -269,7 +269,7 @@ export class Contracts {
     return true;
   }
 
-  // 武器实例包一层射速倍率：静海契约（rate=0）时武器停火，不碰 weapons.js 数值。
+  
   _wrapWeapons() {
     const g = this.game;
     const keys = ['cannon', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge', 'frost', 'tentacle', 'mine', 'beacon', 'ballista', 'whalesong'];
@@ -289,7 +289,7 @@ export class Contracts {
     }
   }
 
-  // 模式压力倍率包一层：重潮/静海不改 config，只在 tunePhase 出口乘契约倍率。
+  
   _wrapMode() {
     const g = this.game;
     const mode = g.mode;
@@ -352,10 +352,10 @@ export class Contracts {
     }
   }
 
-  // 每帧在 super.update 之后调用：用导演时钟推进契约计时（升级/顿帧暂停时不计）。
-  // 与 B2R runEvents 同帧到点：super.update 先落事件，再由这里开契约卡；契约卡绘制在
-  // 世界/事件圈之上，且下一帧 ContractGame.update 因 isBlocking() 直接返回（事件计时冻结），
-  // 因此同一帧出现时**契约先弹**，契约解决后事件圈原样继续。
+  
+  
+  
+  
   afterUpdate() {
     const g = this.game;
     if (!g || g.scene !== 'game' || g.finished || g.online || g.players.length !== 1) return;
@@ -384,7 +384,7 @@ export class Contracts {
     this.store.contract[id].offered = clampCount((this.store.contract[id].offered | 0) + 1);
     writeStore(this.store);
     if (this.game.sound && this.game.sound.play) {
-      try { this.game.sound.play('ui'); } catch (e) { /* 忽略音效失败 */ }
+      try { this.game.sound.play('ui'); } catch (e) {  }
     }
     return true;
   }
@@ -400,7 +400,7 @@ export class Contracts {
     } else if (l && l.reject && x >= l.reject.x && x <= l.reject.x + l.reject.w && y >= l.reject.y && y <= l.reject.y + l.reject.h) {
       this.resolve(o.id, false, 'tap');
     }
-    return true; // 契约面板是模态：吞掉其他点击，避免误触局内操作
+    return true; 
   }
 
   resolve(id, accept, reason = 'tap') {
@@ -427,7 +427,7 @@ export class Contracts {
           this.offers[id] = 'accepted';
         }
       }
-      if (!detail) return false; // 不满足条件就不成交、也不扣东西
+      if (!detail) return false; 
       this.store.contract[id].accepted = clampCount((this.store.contract[id].accepted | 0) + 1);
     } else {
       this.offers[id] = 'rejected';
@@ -445,7 +445,7 @@ export class Contracts {
       true
     );
     if (g.sound && g.sound.play) {
-      try { g.sound.play(accept ? 'item' : 'ui'); } catch (e) { /* 忽略 */ }
+      try { g.sound.play(accept ? 'item' : 'ui'); } catch (e) {  }
     }
     return true;
   }
@@ -489,9 +489,9 @@ export class Contracts {
       if (!arc.data.maps || typeof arc.data.maps !== 'object') arc.data.maps = {};
       if (!((arc.data.maps[id] | 0) > 0)) this.newCodex.add(id);
       arc.data.maps[id] = Math.max(1, (arc.data.maps[id] | 0) + 1);
-      try { if (arc.save) arc.save(); } catch (e) { /* 落库失败不影响本局 */ }
+      try { if (arc.save) arc.save(); } catch (e) {  }
       if (g.menu && g.menu.archive && g.menu.archive !== arc) {
-        try { g.menu.archive.reload(); } catch (e) { /* ignore */ }
+        try { g.menu.archive.reload(); } catch (e) {  }
       }
     }
   }
@@ -499,11 +499,11 @@ export class Contracts {
   _banner(text, color, long = true) {
     const g = this.game;
     if (g && g.hud && g.hud.onEvent) {
-      try { g.hud.onEvent({ type: 'banner', text, color, long }); } catch (e) { /* ignore */ }
+      try { g.hud.onEvent({ type: 'banner', text, color, long }); } catch (e) {  }
     }
   }
 
-  // 重潮契约的卡质提升：升级三选一若全是普通卡，补一张可实战的新武器/高质卡。
+  
   afterChoices(p) {
     if (!this.accepted.has('heavyTide')) return;
     const g = this.game;
@@ -517,7 +517,7 @@ export class Contracts {
     let idx = choices.findIndex((c) => c && c.id === 'repair');
     if (idx < 0) idx = choices.length - 1;
     choices[idx] = card;
-    try { g._markChoices(p, choices); } catch (e) { /* 标记失败沿用原卡 */ }
+    try { g._markChoices(p, choices); } catch (e) {  }
     this.cardBoosts += 1;
   }
 
@@ -540,7 +540,7 @@ export class Contracts {
         return { kind: id, id, title: `获得 ${name}`, desc, level: '新武器 · 契约保底' };
       }
     }
-    // 武器槽满：补一张未满级的被动/已有武器升级，仍高于普通修理卡
+    
     for (const id of Object.keys(W)) {
       if (taken.has(id)) continue;
       if ((w[id] | 0) >= (W[id].maxLevel || 0)) continue;
@@ -556,7 +556,7 @@ export class Contracts {
     return null;
   }
 
-  // 结算：把契约收益写回待结算数据；拒绝/未遇不产生任何扣项。
+  
   onFinishRun(win) {
     const g = this.game;
     const p = g._pending;
@@ -578,19 +578,19 @@ export class Contracts {
     p.score = Math.max(0, score);
     p.contract = this.summary(win, { before, calmTicks, calmBonus });
     p.contractLog = this.decisions.map((d) => ({ id: d.id, accept: d.accept, reason: d.reason }));
-    // 结算页图鉴解锁数：把本局首次收录的契约算进去
+    
     if (g.result && this.newCodex.size) {
       const names = [...this.newCodex].map((id) => CONTRACTS[id] ? CONTRACTS[id].name : id);
       g.result.codexNew = (g.result.codexNew || 0) + names.length;
       if (Array.isArray(g.result._codexNames)) g.result._codexNames = [...names, ...g.result._codexNames];
     }
-    // 落库/待结算快照同步
+    
     if (typeof g._onPendingChanged === 'function') {
-      try { g._onPendingChanged(); } catch (e) { /* ignore */ }
+      try { g._onPendingChanged(); } catch (e) {  }
     }
     this._recordStoreFinish(win);
     if (g.result && g.result.active) {
-      try { g.result.refresh(g._resultStats()); } catch (e) { /* ignore */ }
+      try { g.result.refresh(g._resultStats()); } catch (e) {  }
     }
   }
 
@@ -663,7 +663,7 @@ export class Contracts {
     return { title: s.title, short: s.short, lines: [s.short] };
   }
 
-  // 供结算覆盖/校验读取的当前局摘要（字段与图鉴/结算同源）。
+  
   snapshot() {
     return {
       t: Number(this.t.toFixed(2)),
@@ -680,7 +680,7 @@ export class Contracts {
     };
   }
 
-  // ── 绘制：契约卡复用 P20-04 统一卡框（纸面 + 稀有度边饰 + 图标/名称/规则/进化提示/页脚）──
+  
   _layoutCard() {
     const g = this.game;
     const w = g.viewW || 960;
@@ -739,7 +739,7 @@ export class Contracts {
     const w = g.viewW || 960, h = g.viewH || 540;
     const secLeft = Math.max(0, Math.ceil(DECISION_TIME - o.t));
     ctx.save();
-    // 模态遮罩：顶部完整让出紧凑战斗状态条（HUD / Boss 横幅保持可读），其下压暗聚焦契约卡
+    
     const topClear = w < 520 ? 94 : 62;
     const sg = ctx.createLinearGradient(0, 0, 0, h);
     const k1 = Math.min(0.98, topClear / Math.max(1, h));
@@ -772,7 +772,7 @@ export class Contracts {
       atlas: gImages && gImages.p20,
     });
     this.lastCardSpec = { view, violations: cardLayout.violations || [], layout: cardLayout };
-    // 按钮：拒绝（纸面次按钮） / 接受（黄铜主按钮，一屏唯一）
+    
     SecondaryButton(ctx, l.reject, {
       label: '拒绝 · 不扣东西', tone: 'paper', size: 13, arrow: false,
     });
@@ -782,7 +782,7 @@ export class Contracts {
     ctx.restore();
   }
 
-  // 世界海图上的契约印章：与结算/图鉴同名同源
+  
   drawMapStamp(ctx, wm) {
     const mr = wm && wm.mapRect;
     if (!mr || mr.w < 220) return;
@@ -817,12 +817,12 @@ export class Contracts {
   }
 }
 
-// 入口接线：只替换 root game.js 的 WorldGame 导入一行；其余逻辑全在本文件。
+
 export class ContractGame extends WorldGame {
   constructor(canvas, systemInfo) {
     super(canvas, systemInfo);
     this.contracts = new Contracts(this);
-    // 输入只多一层：契约卡打开时只处理接受/拒绝；其余场景原样回落到世界层/Game。
+    
     const baseTap = this.input.onTap;
     this.input.onTap = (x, y, primary = true) => {
       if (this.contracts && this.contracts.activeOffer) {
@@ -830,12 +830,12 @@ export class ContractGame extends WorldGame {
       }
       return baseTap(x, y, primary);
     };
-    // 海图上的契约印章：包一层 world.render，不动 worldmap.js 布局。
+    
     if (this.world && typeof this.world.render === 'function') {
       const orig = this.world.render.bind(this.world);
       this.world.render = (ctx) => {
         orig(ctx);
-        try { this.contracts.drawMapStamp(ctx, this.world); } catch (e) { /* ignore */ }
+        try { this.contracts.drawMapStamp(ctx, this.world); } catch (e) {  }
       };
     }
   }
@@ -896,8 +896,8 @@ export class ContractGame extends WorldGame {
 
 export default ContractGame;
 
-// 深海契约（P18-B5）：可选的风险/回报事件，出现率由海图潮汐档位决定（平潮 25% / 涨潮 55% / 怒潮 85%）。
-// 契约不是强制规则：不签就完全没有负担；签约付一点船体，换分数与补给（断粮航线只换分数）。
+
+
 
 export const CONTRACT_DEF = {
   id: 'contract',
@@ -1030,7 +1030,7 @@ export class ContractBoard {
         dropped++;
       }
     } else {
-      // 断粮航线：不给补给，改为折算分数，签约不亏
+      
       game.hud.score += score;
       game.eventScore = (game.eventScore || 0) + score;
     }
@@ -1058,14 +1058,14 @@ export class ContractBoard {
     ctx.save();
     ctx.globalAlpha = ev.used ? Math.max(0, 1 - ev.age / 1.4) : 1;
     ctx.translate(x, y);
-    // 契约圈
+    
     ctx.globalAlpha *= 0.30 + 0.10 * pulse;
     ctx.strokeStyle = d.color;
     ctx.lineWidth = 2.5;
     ctx.setLineDash([9, 8]);
     ctx.beginPath(); ctx.arc(0, 0, d.radius, 0, TWO_PI); ctx.stroke();
     ctx.setLineDash([]);
-    // 契印：菱形石板 + 中央金线
+    
     ctx.globalAlpha = ev.used ? 0.35 : 0.95;
     ctx.rotate(time * 0.12 + ev.phase * 0.05);
     ctx.fillStyle = 'rgba(18,26,22,0.88)';
@@ -1081,7 +1081,7 @@ export class ContractBoard {
     ctx.moveTo(0, -13); ctx.lineTo(0, 13);
     ctx.moveTo(-9, 0); ctx.lineTo(9, 0);
     ctx.stroke();
-    // 读条环
+    
     if (!ev.used && ev.hold > 0.02) {
       const k = Math.min(1, ev.hold / d.hold);
       ctx.strokeStyle = '#ffe6a8';
@@ -1090,7 +1090,7 @@ export class ContractBoard {
       ctx.arc(0, 0, d.radius + 12, -Math.PI / 2, -Math.PI / 2 + TWO_PI * k);
       ctx.stroke();
     }
-    // 名称
+    
     if (!ev.used) {
       ctx.rotate(-0);
       ctx.font = 'bold 12px "Microsoft YaHei",sans-serif';

@@ -1,5 +1,5 @@
-// Two pixel fonts: "mini" (3x5) for small numbers and tags, "big" (5x7) for words like LEVEL UP.
-// Glyphs are trimmed to their inked columns, so text sets proportionally (an I is narrower than an M).
+
+
 
 const MINI = {
   A: ".#.|#.#|###|#.#|#.#", B: "##.|#.#|##.|#.#|##.", C: ".##|#..|#..|#..|.##", D: "##.|#.#|#.#|#.#|##.",
@@ -61,7 +61,7 @@ export const FONTS = {
   big: { h: 7, space: 3, gap: 1, glyphs: build(BIG, 7) },
 };
 
-/** Width in font pixels of a string (before scaling). */
+
 export function textWidth(str, font = "mini") {
   const F = FONTS[font];
   let w = 0;
@@ -72,7 +72,7 @@ export function textWidth(str, font = "mini") {
   return Math.max(0, w - F.gap);
 }
 
-/** Calls plot(x, y) for every inked font pixel of str, with the top-left of the text at (0, 0). */
+
 export function rasterText(str, font, plot) {
   const F = FONTS[font];
   let x = 0;

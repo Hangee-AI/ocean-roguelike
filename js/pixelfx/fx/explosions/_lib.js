@@ -1,27 +1,27 @@
-// Shared by the explosions. Not an effect (the leading _ keeps the tools away).
-// The fire balls, rocks and scorch are adapted from Sprite Fusion's open-source explosion
-// (https://www.spritefusion.com/pixel-art-vfx/explosion), MIT License, Copyright (c) 2026 Hugo Duprez.
+
+
+
 
 import { P, PF, clamp, smooth, rand, TAU, WHITE, hex, mix, scale, rgb } from "../../core/index.js";
 
 export const OUTLINE = hex("#1a1422"), SOOT = hex("#0d0a12"), SOOT2 = hex("#17121d");
 
-/** Stone colors from one body color: a lit face, the body, a shaded face, and the dust it makes. */
+
 export function stone(c) {
   c = hex(c);
   return { light: mix(scale(c, 1.35), WHITE, 0.08), body: c, shade: scale(c, 0.64), dust: mix(scale(c, 1.2), rgb(150, 140, 150), 0.3) };
 }
 
-/** A 9-step fire ramp, white-hot down to smouldering (the shape of FIRE_RAMP), from an 8-step palette (dark to bright). */
+
 export const fireRamp = (F) => [F[7], F[6], F[5], F[4], F[3], F[2], F[1], mix(F[1], F[0], 0.5), F[0]];
 
-/** One FIRE particle drawn in the fire ramp FR: a darker rim, a lit core, a tongue on top, a hot heart. */
+
 export function fireBall(p, q, FR) {
   const k = q.life / q.max, age = 1 - k, n = FR.length, x = q.x, y = q.y;
   const heat = Math.min(0.999, Math.pow(age, 0.62) + (q.seed % 1) * 0.1), idx = Math.min(n - 2, Math.floor(heat * (n - 1)));
   const r = q.size * (0.55 + 0.45 * Math.min(1, age * 7)) * (1 - age * 0.55), c = FR[idx];
   if (idx >= n - 2) return p.disc(x, y, r, c, Math.min(1, k * 3) * 0.85);
-  // the hottest puffs get a rim a step darker still, so a mass of them reads as separate balls
+  
   p.circle(x, y, r, FR[Math.min(n - 1, idx + (idx <= 2 ? 3 : 2))]);
   p.circle(x - r * 0.16, y - r * 0.22, r * 0.78, c);
   if (r > 1.6) p.circle(x, y - r * 0.9, r * 0.42, c);
@@ -29,7 +29,7 @@ export function fireBall(p, q, FR) {
   if (idx < 6) p.glow(x, y, r * 2.4 + 2, c, 0.18 * k);
 }
 
-/** A particle system's layer ("back" or "front") with its FIRE puffs in the fire ramp FR, so a palette recolors them. */
+
 export function drawPs(p, ps, layer, FR) {
   const all = ps.list, fires = [], rest = [];
   for (const q of all) (q.k === P.FIRE ? fires : rest).push(q);
@@ -42,11 +42,11 @@ export function drawPs(p, ps, layer, FR) {
 }
 
 const LIFTS = new Set([P.SMOKE, P.DUST, P.FIRE, P.EMBER, P.VAPOUR]);
-/**
- * An updraft column at x: smoke, dust, fire and embers below `top` and within w of the axis are carried up
- * (up px/s²) and squeezed toward it; near the floor (within `low` px) they're drawn in from as far as `reach`:
- * the afterwinds that feed a blast's column. k scales it all.
- */
+
+
+
+
+
 export function draft(ps, dt, { x = 0, top = -Infinity, w = 12, up = 150, squeeze = 4, pull = 0, low = 10, reach = 100, k = 1 }) {
   if (k <= 0) return;
   for (const q of ps.list) {
@@ -61,7 +61,7 @@ export function draft(ps, dt, { x = 0, top = -Infinity, w = 12, up = 150, squeez
   }
 }
 
-/** Drop particles that leave the box (local px), so nothing is drawn past the canvas. */
+
 export function cull(ps, x0, y0, x1, y1) {
   const L = ps.list;
   for (let i = L.length - 1; i >= 0; i--) {
@@ -71,10 +71,10 @@ export function cull(ps, x0, y0, x1, y1) {
 }
 
 const SOFT = new Set([P.SMOKE, P.DUST, P.VAPOUR]);
-/**
- * Soft particles (smoke, dust, vapour) fade out over w px as they near the sides x0, x1 and go before they reach
- * them; y1, a bottom edge, gets a thin w of 6 (keep things off it by design).
- */
+
+
+
+
 export function fadeEdges(ps, x0, x1, w = 30, y1 = Infinity) {
   const L = ps.list;
   for (let i = L.length - 1; i >= 0; i--) {
@@ -86,7 +86,7 @@ export function fadeEdges(ps, x0, x1, w = 30, y1 = Infinity) {
   }
 }
 
-/** A soft pool of light, an ellipse rx by ry at (x, y): light falling on the floor (keep ry small, it's perspective). */
+
 export function pool(p, x, y, rx, ry, c, k) {
   if (k <= 0.004 || rx < 1 || ry < 0.5) return;
   p.shade(x - rx, y - ry, x + rx, y + ry, (px, py, out) => {
@@ -98,7 +98,7 @@ export function pool(p, x, y, rx, ry, c, k) {
   });
 }
 
-/** A translucent ellipse (blended, never dithered): c and a may be functions of d (0 centre .. 1 rim). */
+
 export function haze(p, x, y, rx, ry, c, a) {
   if (rx < 0.5 || ry < 0.5) return;
   const fc = typeof c === "function", fa = typeof a === "function";
@@ -110,13 +110,13 @@ export function haze(p, x, y, rx, ry, c, a) {
   });
 }
 
-/** Heat for a scorch, from a fire ramp (bright to dark) down to cinders. */
+
 export const heatRamp = (FR) => [...FR.slice(0, 8), mix(FR[8], SOOT, 0.3), mix(FR[8], SOOT, 0.65)];
 
-/**
- * The floor under a blast: a burn that spreads out in a blink, glows white-hot and cools through the heat ramp
- * HR to soot over `cool` seconds; a few cracks hold their glow twice as long. rows deep, fade 0..1.
- */
+
+
+
+
 export function scorch(p, HR, t, rx0, cool, fade, rows = 3) {
   if (fade <= 0) return;
   const rx = rx0 * Math.min(1, t / 0.08), ry = rows + 1.5, n = HR.length;
@@ -134,10 +134,10 @@ export function scorch(p, HR, t, rx0, cool, fade, rows = 3) {
     }
 }
 
-/**
- * A rock (a Bits CHUNK): a lit side, a shaded side and an outline, turning as it spins. b.heat (0..1) makes
- * it molten: its heart and shaded side glow through the fire ramp FR and it gives off light, cooling to stone.
- */
+
+
+
+
 export function rock(p, b, st, FR) {
   const r = 0.6 + b.s * 0.75, fade = Math.min(1, b.life / 0.5), lx = Math.cos(b.a) * r * 0.4, ly = Math.sin(b.a) * r * 0.4, heat = b.heat ?? 0;
   p.shade(b.x - r - 1, b.y - r - 1, b.x + r + 1, b.y + r + 1, (x, y, out) => {
@@ -156,10 +156,10 @@ export function rock(p, b, st, FR) {
   if (heat > 0.05) p.glow(b.x, b.y, r * 2 + 3, FR[3], 0.32 * heat * fade);
 }
 
-/**
- * Light hugging the upper half of a circle of radius R at (x, y) (a dome's shock), falling off over width w.
- * box [x0, y0, x1, y1] (local) keeps it inside a canvas.
- */
+
+
+
+
 export function glowDome(p, x, y, R, w, c, k, box = [-Infinity, -Infinity, Infinity, Infinity]) {
   if (k <= 0.004 || w < 1) return;
   p.shade(Math.max(box[0], x - R - w), Math.max(box[1], y - R - w), Math.min(box[2], x + R + w), Math.min(box[3], y + 0.5), (px, py, out) => {
@@ -170,10 +170,10 @@ export function glowDome(p, x, y, R, w, c, k, box = [-Infinity, -Infinity, Infin
   });
 }
 
-/**
- * A burning thing's trail: pts [{ x, y, t }] (oldest first) at time t, drawn as a ribbon that is fire near the
- * head (fire ramp FR) and swells into thin smoke behind (smoke ramp SM, light to dark) over life seconds.
- */
+
+
+
+
 export function trail(p, pts, t, FR, SM, life = 0.5, w = 1, heat = 1) {
   let lx = NaN, ly = NaN;
   for (let i = pts.length - 1; i >= 0; i--) {
@@ -188,10 +188,10 @@ export function trail(p, pts, t, FR, SM, life = 0.5, w = 1, heat = 1) {
   }
 }
 
-/**
- * Draw a particle system's GRIT as dirt in flight: fast bits stretch into short streaks (a darker tail, the bit at
- * the head), slow ones are the usual 1 or 2 px chips. The rest of the system draws as usual. layer as in draw.
- */
+
+
+
+
 export function drawDirt(p, ps, layer) {
   const all = ps.list, grit = [], rest = [];
   for (const q of all) (q.k === P.GRIT ? grit : rest).push(q);
@@ -213,11 +213,11 @@ export function drawDirt(p, ps, layer) {
   }
 }
 
-/**
- * A crater in the floor at x: a dark pit (an ellipse in perspective) with its far wall lit, dirt heaped in a lip on
- * either side, and loose earth scattered round it. E: an earth ramp (dark to bright, 5+ steps); r: half-width;
- * k: 0..1 how far it has opened; a: alpha (fade it out).
- */
+
+
+
+
+
 export function crater(p, E, x, r, k, a = 1) {
   if (k <= 0 || a <= 0) return;
   const n = E.length, rx = r * k, ry = Math.max(1.5, r * 0.17 * k);
@@ -225,11 +225,11 @@ export function crater(p, E, x, r, k, a = 1) {
     for (let px = Math.floor(-rx - 1); px <= Math.ceil(rx + 1); px++) {
       const dx = (px + 0.5) / rx, dy = (py + 0.5 - ry * 0.35) / ry, d = Math.sqrt(dx * dx + dy * dy);
       if (d > 1.08) continue;
-      // the pit: darkest at its far side under the lit rim, the near wall a step lighter
+      
       const c = d > 0.92 ? (dy < 0 ? E[n - 2] : E[2]) : dy < -0.2 ? E[0] : dy < 0.35 ? E[1] : E[2];
       p.dot(x + px, py, c, a);
     }
-  // the lip: dirt heaped up either side, lit on top, and a scatter of loose earth
+  
   for (const s of [-1, 1])
     for (let i = 0; i < 9; i++) {
       const u = i / 8, h = Math.round(Math.sin(Math.PI * u) * 2.2 * k + (rand(i, s > 0 ? 3 : 4) < 0.4 ? 1 : 0) * k);
@@ -242,7 +242,7 @@ export function crater(p, E, x, r, k, a = 1) {
   }
 }
 
-/** A hemisphere of white-hot air on the floor at x, radius r: an orange rim, a hot body, a white core; k 1 → 0 as it dies. */
+
 export function dome(p, F, x, r, k) {
   const e = 1.4 / r;
   p.shade(x - r - 1.5, -r - 1.5, x + r + 1.5, 0.5, (px, py) => {
@@ -252,18 +252,18 @@ export function dome(p, F, x, r, k) {
   });
 }
 
-/**
- * A lobe of a billowing cloud, shaded like a ball. The sky lights it from the top left through the smoke ramp SM
- * (light to dark); fire (0..1) burns in its heart in the fire ramp FR (bright to dark), shrinking toward the
- * middle as it cools, with a darker band and a dark orange-red seam at its edge so a mass of burning lobes reads
- * apart; glow (0..1) lights its underside from below in fire colors. a: opacity (smoke edges stay soft); z: -1 far
- * .. 1 near (the far side sits a step darker); dark shifts the smoke down the ramp. style 1 cel-shades the smoke:
- * a lit crescent on top, a mid tone, a dark underside the fire tints while it's hot.
- */
+
+
+
+
+
+
+
+
 export function lobe(p, x, y, r, FR, SM, fire, glow, a, z = 0, dark = 0, style = 0) {
   if (r < 0.7 || a <= 0.01) return;
   const n = FR.length, m = SM.length, back = z < -0.35 ? 1 : 0, rim = 1 - Math.min(0.35, 1.6 / r), seam = 1 - Math.min(0.3, 1.3 / r);
-  // the soft edge: a step more see-through than the body, less of a step as the whole lobe thins (no bubble rims)
+  
   const D = (i) => SM[Math.min(m - 1, i + back + dark)], soft = 0.55 + 0.4 * (1 - Math.min(1, a));
   const px = (lx, ly, sx, sy) => {
     const dx = (lx - x) / r, dy = (ly - y) / r, d2 = dx * dx + dy * dy;
@@ -304,30 +304,30 @@ export function lobe(p, x, y, r, FR, SM, fire, glow, a, z = 0, dark = 0, style =
     if (k > 0) p.add(sx, sy, c, k);
   };
   if (p.sn !== 0 || p.cs !== 1) return p.each(x - r, y - r, x + r, y + r, px);
-  // unrotated (the usual case): walk the screen pixels directly
+  
   const ax = p.tx + (x - r) * p.fx, bx = p.tx + (x + r) * p.fx;
   const sx0 = Math.max(p.ox, Math.floor(Math.min(ax, bx))), sx1 = Math.min(p.ox + p.w - 1, Math.ceil(Math.max(ax, bx)));
   const sy0 = Math.max(p.oy, Math.floor(p.ty + y - r)), sy1 = Math.min(p.oy + p.h - 1, Math.ceil(p.ty + y + r));
   for (let sy = sy0; sy <= sy1; sy++) {
     const ly = sy + 0.5 - p.ty, q = (ly - y) / r;
     if (q * q >= 1) continue;
-    // only the span of this row inside the circle
+    
     const hw = r * Math.sqrt(1 - q * q), cx = p.tx + x * p.fx;
     for (let sx = Math.max(sx0, Math.floor(cx - hw - 0.5)), e = Math.min(sx1, Math.ceil(cx + hw)); sx <= e; sx++) px((sx + 0.5 - p.tx) * p.fx, ly, sx, sy);
   }
 }
 
-/**
- * A rolling fireball. n lobes ride a vortex ring that climbs (rise px, slowing with time constant tau, then
- * drifting up at drift px/s), swells (tube and ring radii grow with time constant grow) and rolls (up through
- * the middle, out over the top, down the outside, back in underneath), while it cools from white-hot fire
- * into smoke that glows from inside, then thins away. Seen from a little below: the near side sits lower.
- * update(dt); draw(p, FR (fire ramp, bright to dark), SM (smoke ramp, light to dark), { mid }) (mid() is drawn
- * between the far and near lobes: a stem going up into it); shape() its centre and radii; hot() how hot its heart
- * still is; ember() how strongly its inside still glows. Options for a nuclear cap: style 1 (cel-shaded lobes),
- * inner (a glow that lingers inside and draws back to the middle as it cools), hollow (the underside sits a step
- * darker), fray [t0, rate, t1] with onFray(x, y, r, ux, uy) (the rim sheds small puffs late on).
- */
+
+
+
+
+
+
+
+
+
+
+
 export class Plume {
   constructor(R, o = {}) {
     this.o = o = {
@@ -339,7 +339,7 @@ export class Plume {
     this.t = 0;
     this.roll = 0;
     this.onFray = null;
-    // spread over the ring evenly: the roll angle on a golden-ratio walk, the turn round the axis in order
+    
     this.lobes = Array.from({ length: o.n }, (_, i) => ({
       th: TAU * ((i * 0.618034 + R.range(-0.08, 0.08)) % 1), ph: (TAU * (i + R.range(-0.35, 0.35))) / o.n,
       j: R.range(-0.55, 0.12), s: R.range(o.size[0], o.size[1]), h: R.range(-0.22, 0.08), dx: R.range(-1, 1), dy: R.range(-1, 0.4),
@@ -353,11 +353,11 @@ export class Plume {
   hot(t = this.t) {
     return clamp(this.o.heat - this.o.cool * t + 0.3);
   }
-  /** How strongly the inside still glows (0..1), lingering well after the fire has gone. */
+  
   ember(t = this.t) {
     return clamp((this.o.heat - this.o.cool * t + 1) / 1.1);
   }
-  // where every lobe is at time t
+  
   lobesAt(t) {
     const o = this.o, S = this.shape(t), base = o.heat - o.cool * t, span = S.ring + S.tube || 1, list = [];
     for (const q of this.lobes) {
@@ -365,7 +365,7 @@ export class Plume {
       if (fade <= 0) continue;
       const th = q.th - this.roll, rt = S.tube * (1 + q.j), rho = S.ring + rt * Math.cos(th), up = Math.sin(th);
       const X = rho * Math.cos(q.ph), Z = rho * Math.sin(q.ph);
-      // the outside cools first; the underside keeps its heat, fed from below
+      
       const heat = base + q.h - 0.18 * Math.max(0, Math.cos(th)) * clamp(t * 2) + o.under * Math.max(0, -up) * clamp(base + 0.6);
       const r = q.s * (0.5 + 0.5 * S.g) * (1 + o.swell * clamp(1 - heat)) * (1 + 0.35 * (1 - fade));
       list.push({ x: S.x + X + q.dx * loose, y: S.y - rt * up * o.squash + Z * o.tilt + q.dy * loose, z: Z / span, up, out: Math.cos(th), heat, q, fade, r, d: Math.hypot(X, Z) / span, c: 1 - Math.min(1, Math.abs(X) / span) });
@@ -376,7 +376,7 @@ export class Plume {
     const o = this.o;
     this.t += dt;
     this.roll += o.spin * (0.12 + 0.88 * Math.exp(-this.t / o.spinTau)) * dt;
-    // late on, the rim frays: lobes on the outside shed small puffs that drift off and thin
+    
     if (o.fray && this.onFray && this.t > o.fray[0] && this.t < (o.fray[2] ?? Infinity)) {
       const S = this.shape(), k = o.fray[1] * dt * smooth(o.fray[0], o.fray[0] + 1, this.t);
       for (const e of this.lobesAt(this.t)) {
@@ -395,8 +395,8 @@ export class Plume {
     for (const e of list) {
       if (!drawn && e.z >= 0 && mid) (drawn = true), mid();
       const h = e.heat, fade = e.fade, fire = clamp((h - 0.2) / 0.75);
-      // the glow from inside: strongest under the middle, uneven from lobe to lobe; with inner, it draws back to the
-      // middle as the cap cools
+      
+      
       const glow = o.inner
         ? E * clamp((reach - e.d) / 0.45) * (0.45 + 0.55 * Math.max(0, -e.up)) * e.q.gv * o.glow
         : clamp((base + 0.45) / 0.85) * o.glow * (0.4 + 0.35 * Math.max(0, -e.up) + 0.4 * e.c) * e.q.gv;
@@ -410,12 +410,12 @@ export class Plume {
   }
 }
 
-/**
- * A rising column: lobes boil up a stem from the floor into whatever sits on top, wide at the foot, swaying,
- * cooling from fire to smoke and dust. update(dt, top, feed): top is the y the stem rises to, feed 0..1 how
- * strongly it's still being fed (new lobes stop when it's 0, and the stem breaks up from the bottom).
- * draw(p, FR, SM, fire (0..1 heat at the foot), glow (0..1 under-light)).
- */
+
+
+
+
+
+
 export class Column {
   constructor(R, o = {}) {
     this.R = R;
@@ -441,7 +441,7 @@ export class Column {
   }
   draw(p, top, FR, SM, fire, glow) {
     const o = this.o, L = Math.max(10, -top);
-    // draw from the top down so the foot sits in front
+    
     const list = [...this.lobes].sort((a, b) => a.y - b.y);
     for (const b of list) {
       const u = clamp(-b.y / L), foot = Math.pow(1 - u, 4), w = o.w + o.foot * foot;

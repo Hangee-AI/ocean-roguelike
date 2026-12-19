@@ -1,10 +1,10 @@
-// 全局排版规范（Canvas）：所有页面共用这一套刻度，避免各屏各自算位置
-// 规则：
-//   1) 间距只用 4px 刻度（SPACE）
-//   2) 字号只用固定阶梯（TYPE），行高用 LINE
-//   3) 文字统一 alphabetic 基线，坐标吸附整像素
-//   4) 段落左对齐 + 悬挂缩进：续行对齐到同一文本左缘，不能因居中而缩进
-//   5) 数字用等宽推进（tabular figures）：Lv1 / 3/5 / 01:20 跨卡对齐
+
+
+
+
+
+
+
 import { themeFont } from './theme.js';
 export const GRID = 4;
 export const SPACE = { xxs: 4, xs: 8, sm: 12, md: 16, lg: 24, xl: 32, xxl: 48 };
@@ -17,8 +17,8 @@ export const LINE = {
 };
 export const FONT = "'Noto Serif CJK SC', 'Songti SC', 'STSong', Georgia, serif";
 
-// 字体族跟随界面主题：A 衬线 / B 手写体 / C 无衬线。
-// 需要固定字体（如房号等宽）时显式传 family。
+
+
 function familyOf(family) {
   return family || themeFont();
 }
@@ -31,7 +31,7 @@ export function setFont(ctx, size, weight = '', family = null) {
   ctx.font = `${weight ? `${weight} ` : ''}${size}px ${familyOf(family)}`;
 }
 
-// 统一入口：字号/字重/颜色/对齐 + 整像素吸附；maxW 用于裁字（不换行）
+
 export function fillText(ctx, text, x, y, opts = {}) {
   const { size = TYPE.body, weight = '', color = null, align = 'left', maxW = null, tabular = false, family = null } = opts;
   setFont(ctx, size, weight, family);
@@ -44,8 +44,8 @@ export function fillText(ctx, text, x, y, opts = {}) {
   }
   const sx = snap(x);
   const sy = snap(y);
-  // maxW 触发时 Canvas 会把字压到 maxW 宽；对齐要用压缩后的宽度算起点，
-  // 否则居中的长文本会整体向左溢出（窄屏协同条尤其明显）
+  
+  
   const nw = ctx.measureText(text).width;
   const dw = maxW && nw > maxW ? maxW : nw;
   let tx = sx;
@@ -55,7 +55,7 @@ export function fillText(ctx, text, x, y, opts = {}) {
   else ctx.fillText(text, tx, sy);
 }
 
-// 数字等宽：数字位按「0」的宽度推进，其余字符按自然宽度
+
 function fillTabular(ctx, text, x, y, align = 'left', maxW = null) {
   const chars = Array.from(String(text));
   const dw = ctx.measureText('0').width;
@@ -72,7 +72,7 @@ function fillTabular(ctx, text, x, y, align = 'left', maxW = null) {
   }
 }
 
-// 中文按字符折行；返回行数组（不做绘制）
+
 export function wrapLines(ctx, text, maxW, maxLines = 2) {
   const chars = Array.from(text || '');
   const lines = [];
@@ -90,7 +90,7 @@ export function wrapLines(ctx, text, maxW, maxLines = 2) {
   return lines;
 }
 
-// 段落：左对齐 + 悬挂缩进；第 1 行从 x 起，续行从 x + indent 起（indent=0 即全左对齐）
+
 export function drawParagraph(ctx, lines, x, y, lineH, opts = {}) {
   const { indent = 0, align = 'left', size = TYPE.body, weight = '', color = null, maxW = null, family = null } = opts;
   setFont(ctx, size, weight, family);
@@ -108,7 +108,7 @@ export function drawParagraph(ctx, lines, x, y, lineH, opts = {}) {
   }
 }
 
-// 页面左右安全边：内容区 x 与宽度，所有页面统一取 24px 外边距
+
 export function safeBox(w, safe = { left: 0, right: 0 }) {
   const left = snap((safe.left || 0) + SPACE.lg);
   const right = snap(w - (safe.right || 0) - SPACE.lg);

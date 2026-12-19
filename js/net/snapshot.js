@@ -1,5 +1,5 @@
-// 快照缓冲与插值：客机按 100ms 延迟回放主机快照，抖动不直接体现在画面上。
-// 数据形状由 js/pvp/sim.js 的 snapshot() 定义。
+
+
 import { INTERP_DELAY_MS } from './protocol.js';
 
 const TAU = Math.PI * 2;
@@ -61,7 +61,7 @@ export class SnapshotBuffer {
 
   push(data, recvAt = nowMs()) {
     if (!data) return false;
-    // 弱网/重连补发可能带来重复或旧 tick：只保留严格更新的帧，避免时间倒退
+    
     const last = this.samples.length ? this.samples[this.samples.length - 1].data : null;
     if (last && typeof data.tick === 'number' && typeof last.tick === 'number' && data.tick <= last.tick) {
       return false;
@@ -82,7 +82,7 @@ export class SnapshotBuffer {
     return this.lastPushAt;
   }
 
-  // 返回渲染时刻的插值帧（结构同快照数据）
+  
   sample(now = nowMs()) {
     const n = this.samples.length;
     if (n === 0) return null;
@@ -123,7 +123,7 @@ export class SnapshotBuffer {
       velocityFields: ['vx', 'vy'],
       extrapolate,
     });
-    // 离散字段不插值：否则 pending 1→2 会变成 1.4，选卡 UI 会闪
+    
     const nextShips = new Map((next.ships || []).map((s) => [s.id, s]));
     for (const s of ships) {
       const n = nextShips.get(s.id);

@@ -1,19 +1,19 @@
-// P19-05 五海必见奇观：每张海图每局固定触发 1 次，确定性出现、可视化 + 音效 + 规则触碰。
-// 与 P19-06 潮汐异象并行：本模块只读写 game.spectacle / 自己的 stats、计时与拾取物，
-// 不碰 RunEvents.anomaly / hud.anomaly / __anomalyRuntime，也不消耗 eventRand 随机流。
+
+
+
 import { CONFIG } from './config.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-// 固定触发时刻（局内秒）：早于 1:00 潮汐与 2:50 BOSS，每局必见。
+
 export const SPECTACLE_AT = 40;
 const WARN_DUR = 2.4;
 const FADE_DUR = 1.2;
 
 export const SPECTACLE_ORDER = ['reef', 'ice', 'graveyard', 'trench', 'village'];
 
-// 五个海域各一套：名字/一句话/颜色/规则同源；键位与 map.biome 完全一致。
+
 export const SPECTACLES = {
   reef: {
     id: 'coralBloom',
@@ -148,7 +148,7 @@ export class SpectacleRuntime {
     this.biome = (map && map.biome) || 'reef';
     this.def = SPECTACLES[this.biome] || SPECTACLES.reef;
     this.t = 0;
-    this.state = 'idle';        // idle → warn → active → fade → done
+    this.state = 'idle';        
     this.stateT = 0;
     this.anchor = { x: map.center.x, y: map.center.y };
     this.radius = 220;
@@ -238,7 +238,7 @@ export class SpectacleRuntime {
     const dmg = ship.maxHp * frac;
     ship.hp = Math.max(0, ship.hp - dmg);
     ship.hurt = 1;
-    // 直接位移改道（不受受击击退上限压制，且不会穿过礁石）
+    
     if (pushX || pushY) this._shoveShip(ship, pushX, pushY);
     if (ship.hp <= 0 && p) { p.lastCause = source; p.lastKind = kind || source; }
     if (game.events) {
@@ -325,7 +325,7 @@ export class SpectacleRuntime {
       }
       return { x: c.x, y: c.y };
     }
-    // village
+    
     const v = fx.village;
     if (v) {
       this.radius = 230;
@@ -358,7 +358,7 @@ export class SpectacleRuntime {
     const m = this.map;
     if (this.biome === 'trench') {
       const T = (m.fx && m.fx.trench) || { x: this.anchor.x, y: this.anchor.y, r0: 120, r1: 320 };
-      // 热泉沿沟心内环齐喷：始终在玩家/镜头可读范围内，不靠随机点
+      
       const ring = Math.max(150, (T.r0 || 160) * 1.15);
       const pts = [];
       for (let i = 0; i < 4; i++) {
@@ -374,7 +374,7 @@ export class SpectacleRuntime {
         warn: 1.05 + i * 0.38, t: 0, erupted: false, flash: 0, phase: p.phase || i * 1.1,
       }));
     } else if (this.biome === 'village') {
-      // 沿渔村朝海心的方向铺一条灯潮弧线；不依赖随机数
+      
       const toC = unit(this.anchor.x, this.anchor.y, m.center.x, m.center.y);
       const dx = toC.d > 40 ? toC.x : 1;
       const dy = toC.d > 40 ? toC.y : 0;
@@ -450,7 +450,7 @@ export class SpectacleRuntime {
       r: 58, warn: 1.45 + (i % 2) * 0.28, t: 0, struck: false, flash: 0,
       seed: i * 1.9 + 0.4,
     }));
-    // 保证落点在陆上时也覆盖不到玩家出生点：若离任意船太近仍保留，作为可躲预警
+    
     if (game.camera) game.camera.addShake(8);
     if (game.vfx && typeof game.vfx.splash === 'function') game.vfx.splash(this.anchor.x, this.anchor.y, 1.2);
   }
@@ -459,7 +459,7 @@ export class SpectacleRuntime {
     const toC = unit(this.anchor.x, this.anchor.y, this.map.center.x, this.map.center.y);
     const fx = toC.d > 20 ? toC.x : 1;
     const fy = toC.d > 20 ? toC.y : 0;
-    const sx = -fy, sy = fx; // 横向齐射
+    const sx = -fy, sy = fx; 
     const len = 270;
     this.lanes = [1, -1].map((side, i) => {
       const ox = this.anchor.x + fx * side * 92;
@@ -612,13 +612,13 @@ export class SpectacleRuntime {
           this._cue(game, 'hit');
         }
       }
-      // 炮弹惊散鱼群（给玩家一点清场窗口）
+      
       for (const f of (game.fishSchool ? game.fishSchool.fishes : [])) {
         if (!f || f.dead) continue;
         if (segDist(f.x, f.y, lane.ax, lane.ay, lane.bx, lane.by) > lane.w / 2 + (f.radius || 8)) continue;
         f.slowT = Math.max(f.slowT || 0, 1.2);
       }
-      // 齐射后漂出打捞箱：一个修补包 + 一份分
+      
       const midX = (lane.ax + lane.bx) / 2;
       const midY = (lane.ay + lane.by) / 2;
       if (!this._salvageSpawned) {
@@ -645,7 +645,7 @@ export class SpectacleRuntime {
         const s = p.ship;
         const dd = Math.hypot(s.x - g.x, s.y - g.y);
         if (dd > g.r + (s.radius || 16) * 0.35) continue;
-        // 从沟心向外推：被喷到会吃伤害并被改道
+        
         const ux = dir.d > 1 ? dir.x : (dd > 1 ? (s.x - g.x) / dd : 1);
         const uy = dir.d > 1 ? dir.y : (dd > 1 ? (s.y - g.y) / dd : 0);
         if (this._hurtShip(game, s, p, 0.065, 'surge', 'surge', ux * 72, uy * 72)) {
@@ -668,7 +668,7 @@ export class SpectacleRuntime {
         const s = p.ship;
         const d = Math.hypot(s.x - r.x, s.y - r.y);
         if (d > 78) continue;
-        // 暖流：贴着灯船会被顺着航道推一把（改道/省路）
+        
         s.vx = (s.vx || 0) + pt.tx * 190 * dt;
         s.vy = (s.vy || 0) + pt.ty * 190 * dt;
         if (!r.given) {
@@ -683,7 +683,7 @@ export class SpectacleRuntime {
     }
   }
 
-  // ── 绘制：世界层（under 在实体之下，over 在鱼群之上/船与 BOSS 预警之下）──
+  
   render(ctx, cam, time = 0, layer = 'under') {
     if (this.state === 'idle' || this.state === 'done') return;
     const low = this._low(this.game);
@@ -717,7 +717,7 @@ export class SpectacleRuntime {
       ctx.beginPath();
       ctx.ellipse(px, py, R, R * 0.82, 0, 0, TWO_PI);
       ctx.fill();
-      // 向外扩散的花潮环
+      
       const rings = low ? 2 : 3;
       for (let i = 0; i < rings; i++) {
         const k = this.state === 'active'
@@ -741,7 +741,7 @@ export class SpectacleRuntime {
       ctx.beginPath();
       ctx.ellipse(px, py, R, R * 0.8, 0, 0, TWO_PI);
       ctx.fill();
-      // 冰面放射裂纹
+      
       const rays = low ? 6 : 10;
       ctx.strokeStyle = 'rgba(223,246,255,0.78)';
       ctx.lineWidth = 1.8;
@@ -768,7 +768,7 @@ export class SpectacleRuntime {
       ctx.beginPath();
       ctx.ellipse(px, py, R, R * 0.78, 0, 0, TWO_PI);
       ctx.fill();
-      // 墓场潮纹
+      
       ctx.strokeStyle = 'rgba(216,192,138,0.38)';
       ctx.lineWidth = 1.6;
       for (let i = 0; i < (low ? 2 : 4); i++) {
@@ -787,7 +787,7 @@ export class SpectacleRuntime {
       ctx.beginPath();
       ctx.arc(px, py, R, 0, TWO_PI);
       ctx.fill();
-      // 压力同心环
+      
       for (let i = 0; i < (low ? 2 : 3); i++) {
         const k = ((t * 0.35 + i / 3) % 1);
         ctx.globalAlpha *= (1 - k) * 0.5;
@@ -799,7 +799,7 @@ export class SpectacleRuntime {
         ctx.globalAlpha /= (1 - k) * 0.5;
       }
     } else {
-      // village：暖光水路
+      
       const R = this.radius * 1.1;
       const g = ctx.createRadialGradient(px, py, 20, px, py, R);
       g.addColorStop(0, `rgba(255,207,138,${0.18 * act})`);
@@ -875,7 +875,7 @@ export class SpectacleRuntime {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // 花脉
+      
       ctx.strokeStyle = 'rgba(255,240,224,0.42)';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -884,7 +884,7 @@ export class SpectacleRuntime {
       ctx.stroke();
       ctx.restore();
     }
-    // 花心
+    
     const core = ctx.createRadialGradient(0, 0, 2, 0, 0, 42 + pulse * 8);
     core.addColorStop(0, 'rgba(255,244,214,0.95)');
     core.addColorStop(0.45, 'rgba(255,196,150,0.55)');
@@ -893,7 +893,7 @@ export class SpectacleRuntime {
     ctx.beginPath();
     ctx.arc(0, 0, 44 + pulse * 8, 0, TWO_PI);
     ctx.fill();
-    // 上浮光孢
+    
     const n = low ? 5 : 12;
     for (let i = 0; i < n; i++) {
       const k = ((t * 0.32 + i / n) % 1);
@@ -910,7 +910,7 @@ export class SpectacleRuntime {
   }
 
   _drawIce(ctx, cam, px, py, t, low, pulse, act) {
-    // 悬在冰崖上的巨大冰棱（预警时出现，崩落后消失）
+    
     const crack = this.state === 'warn' ? (1 - act) : 0;
     if (crack > 0.02) {
       ctx.save();
@@ -927,7 +927,7 @@ export class SpectacleRuntime {
       }
       ctx.restore();
     }
-    // 落冰预警圈与落柱
+    
     for (const z of this.iceZones) {
       const zx = z.x - cam.x, zy = z.y - cam.y;
       if (!z.struck) {
@@ -951,7 +951,7 @@ export class SpectacleRuntime {
         ctx.beginPath();
         ctx.arc(zx, zy, z.r, -Math.PI / 2, -Math.PI / 2 + TWO_PI * k);
         ctx.stroke();
-        // 头顶冰锥指示
+        
         ctx.fillStyle = '#dff6ff';
         ctx.beginPath();
         ctx.moveTo(zx, zy - z.r - 26 - Math.sin(t * 6 + z.seed) * 5);
@@ -981,7 +981,7 @@ export class SpectacleRuntime {
         ctx.beginPath();
         ctx.arc(zx, zy, z.r * (1.1 - k * 0.3), 0, TWO_PI);
         ctx.stroke();
-        // 碎冰
+        
         const ch = low ? 6 : 12;
         ctx.fillStyle = '#dff6ff';
         for (let i = 0; i < ch; i++) {
@@ -995,7 +995,7 @@ export class SpectacleRuntime {
         ctx.restore();
       }
     }
-    // 被崩开的缺口：亮一下
+    
     if (this._targetRock && this.state === 'active' && this.stateT < 2.2) {
       const rx = this._targetRock.x - cam.x, ry = this._targetRock.y - cam.y;
       const a = Math.max(0, 1 - this.stateT / 2.2);
@@ -1011,12 +1011,12 @@ export class SpectacleRuntime {
   }
 
   _drawGraveyard(ctx, cam, px, py, t, low, pulse, act) {
-    // 升起的鬼舰剪影
+    
     const rise = this.state === 'warn' ? act : 1;
     ctx.save();
     ctx.translate(px, py - 10 - rise * 12);
     ctx.globalAlpha *= 0.86;
-    // 船体
+    
     ctx.fillStyle = 'rgba(12,28,28,0.86)';
     ctx.strokeStyle = '#9fe0c0';
     ctx.lineWidth = 2.2;
@@ -1029,7 +1029,7 @@ export class SpectacleRuntime {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // 肋骨
+    
     ctx.strokeStyle = 'rgba(216,192,138,0.55)';
     ctx.lineWidth = 1.6;
     for (let i = 0; i < (low ? 4 : 7); i++) {
@@ -1039,7 +1039,7 @@ export class SpectacleRuntime {
       ctx.quadraticCurveTo(rx + 8, 16, rx + 2, 42);
       ctx.stroke();
     }
-    // 断桅与破帆
+    
     ctx.strokeStyle = '#d8c08a';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -1056,7 +1056,7 @@ export class SpectacleRuntime {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // 鬼火灯
+    
     const lights = low ? 2 : 4;
     for (let i = 0; i < lights; i++) {
       const lx = -68 + i * 42;
@@ -1071,7 +1071,7 @@ export class SpectacleRuntime {
       ctx.fill();
     }
     ctx.restore();
-    // 齐射预警与炮火
+    
     for (const lane of this.lanes) {
       const ax = lane.ax - cam.x, ay = lane.ay - cam.y;
       const bx = lane.bx - cam.x, by = lane.by - cam.y;
@@ -1132,7 +1132,7 @@ export class SpectacleRuntime {
   }
 
   _drawTrench(ctx, cam, px, py, t, low, pulse, act) {
-    // 沟心余烬亮起
+    
     const g = ctx.createRadialGradient(px, py, 8, px, py, this.radius * (0.25 + 0.2 * act));
     g.addColorStop(0, `rgba(255,196,140,${0.30 + 0.12 * pulse})`);
     g.addColorStop(0.5, 'rgba(255,154,92,0.16)');
@@ -1161,7 +1161,7 @@ export class SpectacleRuntime {
         ctx.beginPath();
         ctx.arc(zx, zy, z.r, -Math.PI / 2, -Math.PI / 2 + TWO_PI * k);
         ctx.stroke();
-        // 水汽预兆
+        
         ctx.globalAlpha = 0.25 + 0.2 * pulse;
         ctx.fillStyle = '#bfeaff';
         for (let i = 0; i < (low ? 3 : 5); i++) {
@@ -1190,13 +1190,13 @@ export class SpectacleRuntime {
         ctx.quadraticCurveTo(zx + 30 + lean, zy - 66, zx + 30, zy + 12);
         ctx.closePath();
         ctx.fill();
-        // 喷口环
+        
         ctx.strokeStyle = '#ffd9a0';
         ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.arc(zx, zy, z.r * (1.15 - k * 0.35), 0, TWO_PI);
         ctx.stroke();
-        // 余烬
+        
         const n = low ? 5 : 10;
         for (let i = 0; i < n; i++) {
           const age = ((1 - k) + i / n) % 1;
@@ -1212,7 +1212,7 @@ export class SpectacleRuntime {
   }
 
   _drawVillage(ctx, cam, px, py, t, low, pulse, act) {
-    // 灯船与一路漂灯
+    
     const path = this.path || [];
     const lightN = low ? 6 : 14;
     for (let i = 0; i < lightN; i++) {
@@ -1229,7 +1229,7 @@ export class SpectacleRuntime {
       ctx.arc(lx, ly, r * 3.2, 0, TWO_PI);
       ctx.fill();
     }
-    // 灯船
+    
     for (const r of this.rafts) {
       if (r.x == null) {
         const pt = pathAt(path, r.s);
@@ -1239,7 +1239,7 @@ export class SpectacleRuntime {
       ctx.save();
       ctx.translate(lx, ly);
       ctx.rotate(Math.atan2(r.ty || 0, r.tx || 1));
-      // 船身
+      
       ctx.fillStyle = 'rgba(44,32,20,0.88)';
       ctx.strokeStyle = '#ffcf8a';
       ctx.lineWidth = 1.8;
@@ -1252,7 +1252,7 @@ export class SpectacleRuntime {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // 桅杆与灯笼
+      
       ctx.strokeStyle = '#d8c08a';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1275,7 +1275,7 @@ export class SpectacleRuntime {
       ctx.fill();
       ctx.stroke();
       ctx.restore();
-      // 暖流指向
+      
       ctx.save();
       ctx.globalAlpha = 0.5 + 0.25 * pulse;
       ctx.strokeStyle = '#ffd9a0';
@@ -1315,14 +1315,14 @@ export class SpectacleRuntime {
       ctx.strokeStyle = 'rgba(20,32,32,0.75)';
       ctx.lineWidth = 1.4;
       if (isItem) {
-        // 小箱
+        
         ctx.fillRect(-9, -7, 18, 14);
         ctx.strokeRect(-9, -7, 18, 14);
         ctx.beginPath();
         ctx.moveTo(-9, -1); ctx.lineTo(9, -1);
         ctx.stroke();
       } else {
-        // 四瓣光籽
+        
         for (let i = 0; i < 4; i++) {
           const a = i * Math.PI / 2 + t * 0.7;
           ctx.beginPath();
@@ -1354,7 +1354,7 @@ export class SpectacleRuntime {
     ctx.strokeRect(px - w / 2 + 0.5, y - 11.5, w - 1, 23);
     ctx.fillStyle = d.color;
     ctx.fillText(text, px, y + 1);
-    // 小三角指向
+    
     ctx.beginPath();
     ctx.moveTo(px, y + 14);
     ctx.lineTo(px - 6, y + 23);
@@ -1364,7 +1364,7 @@ export class SpectacleRuntime {
     ctx.restore();
   }
 
-  // 屏幕空间：奇观在屏外时给边缘指向（画在 HUD 之下、操作摇杆之下，不挡 BOSS 预警）
+  
   renderScreen(ctx, w, h, time = 0) {
     if (this.state === 'idle' || this.state === 'done') return;
     const cam = this.game && this.game.camera;

@@ -1,6 +1,6 @@
-// 长线档案存档：图鉴解锁计数 + 成就 + 挑战记录。
-// v2 起同时作为「生涯战绩」的唯一事实源：runs/wins/bestKills/bestScore/bestTime/bossKills
-// 六个累计字段只以本档为准；career.js 降级为派生视图（另存死因/最近局等展示字段）。
+
+
+
 import {
   readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
 } from './storage.js';
@@ -14,11 +14,11 @@ import { SHIP_MASTERY, runMasteryXp, masteryLevelForXp } from './mastery.js';
 const KEY = 'nuchaogufan_archive_v1';
 const CAREER_KEY = 'nuchaogufan_career_v1';
 const CAREER_LEGACY_KEY = 'ocean_career_v1';
-const CAREER_MAX_VERSION = 5; // 与 career.js 的 SAVE_VERSION 对齐；更高版本视为未来档，不迁
-const SAVE_VERSION = 2;       // v2: 合并生涯六项累计，archive 为事实源
+const CAREER_MAX_VERSION = 5; 
+const SAVE_VERSION = 2;       
 const EVO_NAMES = EVOLUTIONS.map((e) => e.name);
-// 退役武器/进化的记录仍允许留在档里：主收录按 WEAPON_ORDER / EVOLUTIONS 计，
-// 退役条目只在图鉴「旧船坞 / 已退役」里展示，不参与总进度。
+
+
 const ALLOWED = {
   fish: FISH_ORDER,
   bosses: BOSS_ORDER,
@@ -28,7 +28,7 @@ const ALLOWED = {
   maps: MAP_ORDER,
 };
 
-// 三层终局的独立记录（只加字段，不动旧字段；旧档读入时自动补零）
+
 function blankEndgame() {
   return {
     abyss: { runs: 0, clears: 0, bestScore: 0, bestTime: 0, bestKills: 0 },
@@ -71,10 +71,10 @@ function blank() {
     maps: {},
     ach: {},
     challenge: {},
-    // P18-B5：向后兼容的加字段（老档缺省即空，不改变 v2 结构）
-    mastery: {},       // shipId -> 累计熟练经验
-    tide: {},          // mapStyle -> [平潮通关, 涨潮通关, 怒潮通关]
-    contracts: 0,      // 累计完成深海契约次数
+    
+    mastery: {},       
+    tide: {},          
+    contracts: 0,      
     endgame: blankEndgame(),
     updatedAt: 0,
   };
@@ -90,7 +90,7 @@ function clampCount(v) {
 const FUTURE_TEXT = '长线存档来自更高版本，已只读保护，不会覆盖原档';
 const CORRUPT_TEXT = '长线存档损坏，原档已备份，进度按可读部分恢复';
 
-// 读取旧 career 档（含改名前的 ocean_* 键），只用于一次性迁移。
+
 function readCareerForMigration() {
   try {
     const raw = readStored(CAREER_KEY, CAREER_LEGACY_KEY);
@@ -103,8 +103,8 @@ function readCareerForMigration() {
   }
 }
 
-// 旧档迁移：两套都有值时取并集、按更大值优先，绝不把更高的旧记录冲掉。
-// 只合并六项累计；死因/最近局等 career 独有字段仍留在 career 档，不迁不删。
+
+
 function mergeCareerCounters(c) {
   const d = readCareerForMigration();
   if (!d) return;
@@ -180,18 +180,18 @@ function read() {
     const raw = readStored(KEY, '');
     const p = parseSaveRaw(raw);
     if (p.bad) {
-      // 损坏档：先把原始值备份，再做迁移修复；原档不受损，损坏后可追溯。
+      
       backupCorruptSave(KEY, raw);
       reportSaveNotice(KEY, 'corrupt', CORRUPT_TEXT);
     }
     const d = p.data;
-    // 未来版本（降级/回滚）：按空档运行，但只读锁定，绝不覆盖磁盘上的新版本档案。
+    
     if (d && (d.v | 0) > SAVE_VERSION) {
       reportSaveNotice(KEY, 'future', FUTURE_TEXT);
       return blank();
     }
     const c = normalize(d);
-    // 旧档/首次启动：把 career 的六项累计并进 archive，并写 v2 标记，之后不再重复迁移。
+    
     if (!d || (d.v | 0) < SAVE_VERSION) {
       mergeCareerCounters(c);
       c.v = SAVE_VERSION;
@@ -203,18 +203,18 @@ function read() {
   }
 }
 
-// 供 career.js 等只读派生使用：读取时顺带完成一次性迁移。
+
 export function loadArchiveData() {
   return read();
 }
 
-// 未来版本档案（用户从新版本回滚）不可读，也不能拿空档去覆盖 career。
+
 export function isArchiveFuture() {
   return isFutureSave(KEY, SAVE_VERSION);
 }
 
 function write(c) {
-  // 写前再查磁盘版本：即使本实例启动时读到旧档，也不能在另一个实例写入新版本后把它覆盖掉。
+  
   if (isFutureSave(KEY, SAVE_VERSION)) {
     reportSaveNotice(KEY, 'future', FUTURE_TEXT);
     return false;
@@ -231,7 +231,7 @@ function seenSet(bucket) {
   return out;
 }
 
-// 只接受白名单 key，防止坏档/旧档把随机字符串写进来
+
 function bump(bucket, key, allow) {
   if (!key || !allow || !allow.has(key)) return;
   bucket[key] = (bucket[key] | 0) + 1;
@@ -249,20 +249,20 @@ export class Archive {
   challenge(id) { return this.data.challenge[id] || null; }
   progress() { return progressOf(this.data); }
 
-  // 本局是否已经记录了某个图鉴条目（供未解锁渲染/提示用）
+  
   unlocked(bucket, id) { return ((this.data[bucket] || {})[id] | 0) > 0; }
 
-  // 结算时统一落库：图鉴、成就、挑战、生涯摘要。
-  // run = { win, kills, score, time, bossKills, bossType, mapStyle,
-  //         fishKinds:Set, weapons:Object, evoNames:[], itemKinds:Set, achIds:[],
-  //         challengeId, endlessStage }
+  
+  
+  
+  
   record(run = {}) {
-    // 未来版本档案只读保护：整笔落库跳过，绝不用空档覆盖新版本数据。
+    
     if (isArchiveFuture()) {
       reportSaveNotice(KEY, 'future', FUTURE_TEXT);
       return {};
     }
-    // 多开/连续结算：先合并磁盘上的最新档案，避免 B 实例用旧快照覆盖 A 已写入的进度
+    
     this.data = read();
     if (isArchiveFuture()) return {};
     const d = this.data;
@@ -310,7 +310,7 @@ export class Archive {
       d.challenge[run.challengeId] = c;
     }
 
-    // P18-B5：本船熟练度经验（只认合法船型；累计经验决定等级）
+    
     let masteryGain = null;
     if (typeof run.shipId === 'string' && SHIP_IDS.includes(run.shipId)) {
       const before = d.mastery[run.shipId] | 0;
@@ -323,7 +323,7 @@ export class Archive {
         levelAfter: masteryLevelForXp(run.shipId, after),
       };
     }
-    // 潮汐难度通关计数（每图 3 档；只在胜利撤离时记）与契约累计
+    
     if (run.win && typeof run.mapStyle === 'string' && MAP_ORDER.includes(run.mapStyle)) {
       const tier = Math.max(0, Math.min(2, run.tideTier | 0));
       const arr = Array.isArray(d.tide[run.mapStyle]) ? d.tide[run.mapStyle] : [0, 0, 0];
@@ -345,7 +345,7 @@ export class Archive {
     return gained;
   }
 
-  // 只读查询：某船熟练经验 / 状态
+  
   masteryXp(shipId) { return this.data.mastery[shipId] | 0; }
   masteryLevel(shipId) { return masteryLevelForXp(shipId, this.masteryXp(shipId)); }
   tideClears(mapStyle, tier) {
@@ -354,8 +354,8 @@ export class Archive {
     return a[Math.max(0, Math.min(2, tier | 0))] | 0;
   }
 
-  // 终局第二/三层独立落库：不碰普通局的 runs/wins/生涯最高，只写 endgame 档案与成就。
-  // run = { win, kills, score, time, bossKills, achIds }
+  
+  
   recordEndgame(layer = 2, run = {}) {
     if (isArchiveFuture()) {
       reportSaveNotice(KEY, 'future', FUTURE_TEXT);
@@ -378,7 +378,7 @@ export class Archive {
     d.endgame[key] = rec;
     if (key === 'abyss' && run.win) d.endgame.eyeUnlocked = true;
 
-    // 成就与其它档案一样由结算统一落库，避免重复解锁
+    
     for (const id of run.achIds || []) {
       if (typeof id !== 'string' || !id) continue;
       if (!d.ach[id]) d.ach[id] = { at: Date.now(), run: d.runs | 0 };

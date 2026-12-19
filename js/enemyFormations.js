@@ -1,6 +1,6 @@
-// P21-06 编队 2.0：4 种可读编队 + 五张地图各自的敌人配比/招牌组合。
-// 新精英 token 直接写进编队列表（warden / bulwark / reaver），生成时映射到 kind='elite' + 对应 affix。
-// 编队只在 24/62/98/126s 各尝试一次，受同屏上限约束：不靠堆数量，不打断 3 分钟节奏。
+
+
+
 export const FORMATION_TYPES = ['encircle', 'alternating', 'escort', 'charge_ranged'];
 
 export const FORMATION_TIMES = [24, 62, 98, 126];
@@ -24,9 +24,9 @@ export const FORMATION_DEFS = {
   },
 };
 
-// kindBoost 只乘在原有 config.fish.kinds[*].w 与 BIOME_FAUNA.mult 之上；
-// 原权重为 0 的鱼种仍保持 0（不破坏阶段解锁）。
-// signatures 为每图招牌组合；formations 顺序决定 4 个时间点的编队类型。
+
+
+
 export const BIOME_COMPOSITIONS = {
   reef: {
     label: '珊瑚礁湖', signature: '鲱鱼环合围',

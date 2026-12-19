@@ -1,6 +1,6 @@
-// The droplet recipe (shaded beads with tails that fly, land and throw up a little crown of their own) is
-// adapted from Sprite Fusion's open-source blood (https://www.spritefusion.com/pixel-art-vfx/blood),
-// MIT License, Copyright (c) 2026 Hugo Duprez.
+
+
+
 import { Particles, Lights, P, Rng, fit, sparkle, clamp, smooth, ease, rand, noise, TAU, WHITE } from "../../core/index.js";
 import { WATER, Drops, Ripples, Mist, bead, lace, pebble, rock } from "./_lib.js";
 
@@ -19,11 +19,11 @@ export const meta = {
 
 const SY = 0.22, HIT = 0.16, G = 820, FINGERS = 12, JET = 0.3, TEAR = 0.11;
 
-// the crown over time u after the hit: it leaps up in a few frames, flares out, then falls back
+
 const height = (u) => 19 * ease.outCubic(clamp(u / 0.09)) * (1 - ease.inQuad(clamp((u - 0.12) / 0.3)));
 const foot = (u) => 3 + 7.5 * ease.outCubic(clamp(u / 0.45));
 const lip = (u) => foot(u) + height(u) * 0.42 + 3 * ease.outCubic(clamp(u / 0.25));
-// the jet that bounces back up the middle once the crown has fallen
+
 const jetH = (u) => 26 * (ease.outCubic(clamp(u / 0.12)) - ease.inQuad(clamp((u - 0.15) / 0.28)));
 
 export function create(o) {
@@ -34,7 +34,7 @@ export function create(o) {
     sy: SY,
     g: G,
     onLand: (d) => {
-      // every drop that comes down plinks: a white fleck, a ring, and the bigger ones throw up a tiny crown
+      
       rings.add(d.x, d.z, 0.6, 2 + d.s * 1.8, 0.34 + d.s * 0.1, { n: 1, k: 0.95, hot: 0.06 });
       plinks.push({ x: d.x, y: d.z * SY, s: d.s, age: 0 });
       if (d.s > 1 && !d.small)
@@ -46,11 +46,11 @@ export function create(o) {
   });
   let t = 0;
   const done = new Set(), once = (key, at) => !done.has(key) && t >= at && done.add(key);
-  // the lip isn't level: it rises and dips round the crown
+  
   const scallop = (a, h) => h * (0.86 + 0.14 * noise(Math.cos(a) * 2.2 + Math.sin(a) * 1.3 + phi * 3, o.seed));
 
-  // the crown: a thin sheet from its foot to a rolled lip. The far wall's shadowed inside shows over the near
-  // lip; the near wall is see-through between bright streaks, white down its lit edge; fingers rise off the lip
+  
+  
   function crown(p, back) {
     const u = t - HIT, h = height(u);
     if (u < 0 || h < 0.7) return;
@@ -65,7 +65,7 @@ export function create(o) {
       const a = (i / n) * TAU, s = Math.sin(a), c = Math.cos(a);
       if (s < 0 !== back) continue;
       const lane = Math.floor(((a + phi) * rt) / 2.2), streak = rand(lane, 31) < 0.3, H = scallop(a, h);
-      // as it falls, each lane of the sheet gives way from the top at its own moment
+      
       const keep = 1 - clamp((u - 0.13 - 0.14 * rand(lane, 7)) / 0.1), steps = Math.ceil(H * 1.4) + 2;
       for (let k = 0; k <= steps * keep; k++) {
         const v = k / steps, r = r0 + (rt - r0) * Math.pow(v, 2.2), x = c * r, y = s * r * SY - H * v;
@@ -76,7 +76,7 @@ export function create(o) {
         else if (streak) put(x, y, c < -0.2 ? C[6] : C[5], 1, 1);
         else put(x, y, c < 0 ? C[5] : C[4], 0.22, 0);
       }
-      // the rolled lip: a hard white line on the near side, softer on the far, gone where the lane broke
+      
       if (!white && keep >= 1) {
         const x = c * rt, y = s * rt * SY - H;
         put(x, y, back ? C[5] : c < 0.45 ? WHITE : C[6], 1, 3);
@@ -87,7 +87,7 @@ export function create(o) {
       if (q.r === 0) p.blend(q.x, q.y, q.c, q.a);
       else p.px(q.x, q.y, q.c);
     }
-    // fingers: spikes running on up and out from the lip, a bead on each until it tears off
+    
     const reach = 1 - smooth(TEAR, TEAR + 0.1, u);
     for (const f of spikes) {
       if (Math.sin(f.a) < 0 !== back || reach <= 0) continue;
@@ -102,7 +102,7 @@ export function create(o) {
     const u = t - HIT - JET, h = jetH(u);
     if (u < 0 || h < 0.8) return;
     const top = -h;
-    // a mound of water heaves up under it
+    
     p.ellipse(0, 0, 5, 2.4, (d, a) => (Math.sin(a) > 0 ? null : d < 0.5 ? WHITE : Math.cos(a) < 0 ? C[6] : C[5]));
     p.shade(-3, top - 2, 3, 0, (x, y, out) => {
       const v = clamp((y - top) / h), w = 1.15 + 1.5 * v * v * v, q = x / w;
@@ -110,7 +110,7 @@ export function create(o) {
       out.c = q < -0.5 ? C[6] : q < 0.3 ? WHITE : q < 0.72 ? C[5] : C[4];
     });
     if (u < 0.12) {
-      // the bulb at its tip, about to pinch off
+      
       p.circle(0, top - 1, 1.7, C[5]);
       p.circle(-0.3, top - 1.3, 1.1, C[6]);
       p.px(-1, top - 2, WHITE);
@@ -126,12 +126,12 @@ export function create(o) {
         lights.add(0, -4, 16, WHITE, 0.5, 0.08);
         rings.add(0, 0, 8, 56, 2.0, { n: 2, gap: 3.4, k: 1.35, hot: 0.16, glint: 1 });
         rings.add(0, 0, 5, 38, 1.7, { n: 1, k: 0.9, delay: 0.14 });
-        // the first sheet of spray, thrown up fast and fine
+        
         for (let i = 0; i < 20; i++) {
           const a = R.range(0, TAU), v = R.range(50, 125);
           drops.add({ x: Math.cos(a) * 3, z: Math.sin(a) * 3, h: R.range(1, 6), vx: Math.cos(a) * v, vz: Math.sin(a) * v, vh: R.range(160, 270), s: R.chance(0.25) ? 2 : 1, delay: R.range(0, 0.04) });
         }
-        // mist rolls out low along the water
+        
         for (let i = 0; i < 9; i++) {
           const s = i % 2 ? 1 : -1, x = s * R.range(4, 12);
           mist.add(x, -R.range(1, 7), s * R.range(25, 70), -R.range(4, 16), R.range(2.5, 4), R.range(7, 11), R.range(0.9, 1.5), R.chance(0.5) ? C[6] : C[5], R.range(0.3, 0.42), R.range(0, 0.1));
@@ -145,28 +145,28 @@ export function create(o) {
         for (let i = 0; i < 5; i++) ps.spawn(P.STAR, R.range(-13, 13), -R.range(6, 20), 0, -4, R.range(0.25, 0.55), C[6], R.range(1, 2.4), R.range(0, 0.15));
       }
       if (once("tear", HIT + TEAR)) {
-        // the beads on the finger tips tear off and arc away
+        
         const h = height(TEAR), rt = lip(TEAR);
         for (const f of spikes) {
           const a = f.a + R.range(-0.08, 0.08), v = R.range(32, 88), L = h * f.L;
           drops.add({ x: Math.cos(f.a) * (rt + L * 0.45), z: Math.sin(f.a) * rt, h: h + L + 1, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vh: R.range(90, 190), s: R.chance(0.3) ? 3 : 2 });
         }
       }
-      // as the crown gives way its lip comes apart into drops
+      
       const u = t - HIT;
       if (u > 0.13 && u < 0.3 && R.chance(0.3)) {
         const a = R.range(0, TAU), rt = lip(u), v = R.range(15, 45);
         drops.add({ x: Math.cos(a) * rt, z: Math.sin(a) * rt, h: scallop(a, height(u)) * R.range(0.6, 1), vx: Math.cos(a) * v, vz: Math.sin(a) * v, vh: R.range(-10, 45), s: R.chance(0.3) ? 2 : 1 });
       }
       if (once("fall", HIT + 0.3)) {
-        // the crown falls back, shedding a few heavy drops close in
+        
         for (let i = 0; i < 8; i++) {
           const a = R.range(0, TAU), r = lip(0.3), v = R.range(15, 40);
           drops.add({ x: Math.cos(a) * r, z: Math.sin(a) * r, h: R.range(3, 7), vx: Math.cos(a) * v, vz: Math.sin(a) * v, vh: R.range(30, 80), s: R.chance(0.4) ? 2 : 1 });
         }
       }
       if (once("bead", HIT + JET + 0.12)) {
-        // the jet's tip pinches off into a bead that hangs, then drops back
+        
         drops.add({ x: 0, z: 0.2, h: jetH(0.12) + 1, vx: R.range(-6, 6), vz: 0, vh: 55, s: 3 });
         for (let i = 0; i < 3; i++) mist.add(R.range(-3, 3), -jetH(0.12) + R.range(2, 8), R.range(-14, 14), -R.range(4, 12), 2, R.range(4, 6), R.range(0.6, 1), C[6], 0.3);
       }
@@ -174,7 +174,7 @@ export function create(o) {
         rings.add(0, 0, 3, 30, 1.5, { n: 2, gap: 2.6, k: 0.9 });
         for (let i = 0; i < 4; i++) mist.add(R.range(-6, 6), -R.range(1, 4), R.range(-30, 30), -R.range(3, 10), 2.5, R.range(6, 9), R.range(0.8, 1.2), C[5], 0.28);
       }
-      // the stone sinks and lets go of its air: a few bubbles come up and pop
+      
       for (const [i, at] of [[0, 0.95], [1, 1.2], [2, 1.5]])
         if (once("glug" + i, HIT + at)) bubbles.push({ x: R.range(-5, 5), z: R.range(-6, 6), t0: t, r: R.range(1.3, 2.3), popped: false });
       for (const b of bubbles)
@@ -193,7 +193,7 @@ export function create(o) {
     },
     drawBack(p) {
       const u = t - HIT;
-      // the cavity the stone punches, dark inside the foot of the crown
+      
       if (u > 0 && u < 0.26) {
         const r = foot(u) * 0.85 * (1 - smooth(0.12, 0.26, u));
         p.ellipse(0, 0, r, r * SY + 0.6, (d, a) => (Math.sin(a) < 0 ? C[1] : C[2]));
@@ -226,12 +226,12 @@ export function create(o) {
         p.glow(q.x, q.y, 4, C[5], 0.3 * (1 - k));
       }
       drops.draw(p, C, "front");
-      // the hit: a flat white flash on the surface for two frames
+      
       if (u >= 0 && u < 0.07) {
         p.ellipse(0, 0, 10, 2.4, (d) => (d < 0.6 ? WHITE : C[6]));
         sparkle(p, 0, -3, 5 * (1 - u / 0.07), C[6], C[5], 0.5);
       }
-      // the stone, falling fast with a streak of air off it
+      
       if (o.stone && t < HIT) {
         const v = t / HIT, y = -70 + 70 * (0.4 * v + 0.6 * v * v);
         p.line(0, y - 12, 0, y - 3, ST[4], (w) => w * 0.8);
@@ -240,7 +240,7 @@ export function create(o) {
       mist.draw(p, C[5]);
       ps.draw(p);
       lights.draw(p);
-      // the disturbed water keeps a cool light on it while it settles
+      
       if (u > 0) {
         p.glow(0, -2, 34, C[4], 0.2 * (1 - smooth(0, 1.6, u)));
         p.glow(0, 2, 64, C[3], 0.16 * (1 - smooth(0.1, 2.1, u)));

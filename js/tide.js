@@ -1,36 +1,36 @@
-// 海图潮汐难度（P18-B5）：5 图 × 3 档。
-// 档位只改玩法结构（敌人构成 / 事件密度 / 契约出现率）与结算回报，不做纯加血。
-// 默认 0 档 = 平潮 = 既有玩法基线；高难回报按档位乘到遗物/分数/熟练度。
+
+
+
 export const TIDE_TIERS = [
   { id: 0, name: '平潮', tag: '标准', tone: 'accent' },
   { id: 1, name: '涨潮', tag: '进阶', tone: 'paper' },
   { id: 2, name: '怒潮', tag: '高难', tone: 'danger' },
 ];
 
-// 每档的刷怪构成倍率：0 档保持原样（null = 不改权重），高难把重心从杂鱼推向重鱼/精英。
+
 const FAUNA_MULT = [
   null,
   { common: 0.86, herring: 0.92, swift: 0.95, armored: 1.18, poison: 1.22, puffer: 1.22, eel: 1.20, angler: 1.16, elite: 1.35 },
   { common: 0.70, herring: 0.80, swift: 0.85, armored: 1.38, poison: 1.45, puffer: 1.45, eel: 1.45, angler: 1.38, elite: 1.75 },
 ];
 
-// 事件密度：平潮 3 个（与原版一致），涨潮 4 个，怒潮 5 个。
+
 const EVENT_COUNT = [3, 4, 5];
 const EVENT_TIMES = [
   [34, 62, 106],
   [30, 56, 86, 122],
   [26, 50, 74, 100, 128],
 ];
-// 契约出现率：越高的潮位越容易在海面遇到可选的「深海契约」。
+
 const CONTRACT_CHANCE = [0.25, 0.55, 0.85];
-// 高难回报：结算时乘到遗物 / 得分 / 本船熟练度经验。
+
 const REWARD = [
   { relicMul: 1.00, scoreMul: 1.00, masteryMul: 1.00, contractScore: 120, contractItems: 1, contractHeal: 0.08, contractCost: 0.08 },
   { relicMul: 1.20, scoreMul: 1.15, masteryMul: 1.25, contractScore: 180, contractItems: 1, contractHeal: 0.10, contractCost: 0.08 },
   { relicMul: 1.45, scoreMul: 1.30, masteryMul: 1.50, contractScore: 260, contractItems: 2, contractHeal: 0.12, contractCost: 0.08 },
 ];
 
-// 每张海图每档的敌人构成侧重/事件描述（给玩家选档时直接看差异）
+
 export const TIDE_DIFF = {
   lagoon: {
     0: '杂鱼为主 · 事件3 · 契约25% · 遗物×1.0',

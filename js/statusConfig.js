@@ -1,67 +1,67 @@
-// 状态协同新数值（专门文件）
-// 约束：不改 js/config.js 已有平衡字段；这里只放"状态效果"新增数值。
-// 口径：状态本身不独立刷伤害，主要靠组合放大：
-//   油污 + 火 → 点燃/爆燃；湿身 + 电 → 连锁；湿身 + 冰 → 冻结；冻结 + 重击 → 碎裂。
+
+
+
+
 export const STATUS = {
-  // 燃烧：持续伤害；有油污时伤害放大，并把油污烧掉
+  
   burn: {
-    time: 2.4,          // 燃烧持续（秒）
-    dps: 1.8,           // 基础每秒伤害（低，靠组合放大）
-    tick: 0.4,          // 跳伤间隔
-    oilMul: 2.0,        // 油污存在时的燃烧倍率
-    evoMul: 1.35,       // 进化武器的引燃倍率
-    oilBurnMul: 1.8,    // 燃烧时油污消耗速度倍率
+    time: 2.4,          
+    dps: 1.8,           
+    tick: 0.4,          
+    oilMul: 2.0,        
+    evoMul: 1.35,       
+    oilBurnMul: 1.8,    
     maxStacks: 1,
   },
-  // 湿身：本身无伤害，是电/冰的"导体"
+  
   wet: {
-    time: 5.0,          // 湿身持续（秒）
-    maxStacks: 3,       // 叠层上限（鱼叉/水武器叠加）
-    stackTime: 1.2,     // 每层额外延长时间
-    evoExtra: 1,        // 进化鱼叉额外叠层
+    time: 5.0,          
+    maxStacks: 3,       
+    stackTime: 1.2,     
+    evoExtra: 1,        
   },
-  // 感电：标记；对湿身目标触发连锁
+  
   shock: {
-    time: 2.0,          // 感电持续（秒）
-    chainRadius: 132,   // 连锁搜索半径
-    chainMax: 3,        // 最多连锁目标数
-    chainMul: 0.62,     // 每次连锁伤害 = 触发伤害 × 此值
-    chainFalloff: 0.78, // 每跳衰减
-    wetDmgMul: 1.25,    // 对湿身本体的感电伤害倍率
-    evoChain: 1,        // 进化后额外连锁目标
-    evoRadius: 1.2,     // 进化后连锁半径倍率
+    time: 2.0,          
+    chainRadius: 132,   
+    chainMax: 3,        
+    chainMul: 0.62,     
+    chainFalloff: 0.78, 
+    wetDmgMul: 1.25,    
+    evoChain: 1,        
+    evoRadius: 1.2,     
   },
-  // 冰霜：减速；湿身目标累积冻结，冻结后重击碎裂
+  
   chill: {
-    time: 1.2,          // 寒意刷新时长
-    slow: 0.45,         // 减速幅度（slowT 是一个标记，实际速度乘数在 fish.js）
-    freezeRate: 0.55,   // 湿身时每秒冻结进度
-    wetStackRate: 0.18, // 每层湿身额外冻结进度
-    freezeTime: 1.15,   // 冻结时长
-    evoRate: 1.5,       // 进化寒潮冻结速度倍率
-    decay: 0.5,         // 离开寒潮后冻结进度衰减
+    time: 1.2,          
+    slow: 0.45,         
+    freezeRate: 0.55,   
+    wetStackRate: 0.18, 
+    freezeTime: 1.15,   
+    evoRate: 1.5,       
+    decay: 0.5,         
   },
-  // 油污：减速、可点燃
+  
   oil: {
-    time: 5.5,          // 鱼身上的油污持续
-    slowT: 0.3,         // 减速标记刷新时长
-    igniteRadius: 118,  // 点燃时的爆炸半径
-    igniteDmg: 28,      // 点燃爆炸伤害
-    igniteBurn: 2.2,    // 点燃后附加燃烧时长
-    evoPoolR: 96,       // 进化水雷留下的油污区半径
-    evoPoolTime: 4.0,   // 油污区持续
-    poolTick: 0.55,     // 油污区刷新油污的间隔
-    poolSlow: 0.55,     // 油污区减速乘数（与 fish.js 的 slowT 口径一致）
-    poolIgniteR: 108,   // 油污区被火触碰时的引爆半径
+    time: 5.5,          
+    slowT: 0.3,         
+    igniteRadius: 118,  
+    igniteDmg: 28,      
+    igniteBurn: 2.2,    
+    evoPoolR: 96,       
+    evoPoolTime: 4.0,   
+    poolTick: 0.55,     
+    poolSlow: 0.55,     
+    poolIgniteR: 108,   
   },
-  // 碎裂：冻结目标吃到重击
+  
   shatter: {
-    threshold: 14,      // 单次伤害达到此值才触发
-    dmgMul: 1.3,        // 本次重击额外倍率
-    aoe: 58,            // 碎冰波及半径
-    aoeDmg: 16,         // 碎冰范围伤害
-    evoMul: 1.2,        // 进化武器的碎冰倍率
+    threshold: 14,      
+    dmgMul: 1.3,        
+    aoe: 58,            
+    aoeDmg: 16,         
+    evoMul: 1.2,        
   },
-  // 漂浮文字：同类组合提示的最小间隔（秒）
+  
   text: { cd: 0.9, life: 0.8 },
 };

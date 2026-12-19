@@ -1,15 +1,15 @@
-// 「墨海手记」设计令牌（P20-01/02 唯一来源）
-// 风暴墨海 + 船长航海手记：局外=纸/墨/朱砂印章/黄铜扣/绳索；局内 HUD=钉在甲板上的黄铜刻度。
-// 业务页面只引用这里的 token 与 components，不再手写散色。
+
+
+
 export const COLOR = Object.freeze({
-  // 核心六色（任务书指定，同色相内微调）
+  
   ink: '#06161B',
   tide: '#123B3B',
   wave: '#4A9E93',
   brass: '#D9A441',
   bone: '#F0E6D2',
   cinnabar: '#C94B3A',
-  // 墨海层次
+  
   ink2: '#0A1F25',
   ink3: '#0E2A2F',
   inkLine: '#1B3A3F',
@@ -18,11 +18,11 @@ export const COLOR = Object.freeze({
   tideDim: '#0D2B2C',
   waveHi: '#6FBDB1',
   waveDim: '#2F6F69',
-  // 黄铜
+  
   brassHi: '#F0C36A',
   brassDim: '#8C6A2E',
   brassDeep: '#5E4620',
-  // 骨白 / 黑金墨面板（P21 v1.1：'paper' 语义保留为深墨面板，不再用浅色纸卡）
+  
   bone: '#F0E6D2',
   boneDim: '#C9BEA6',
   boneFaint: '#9A8F7B',
@@ -32,7 +32,7 @@ export const COLOR = Object.freeze({
   paperShadow: '#8C6A2E',
   paperInk: '#F0E6D2',
   paperInkSoft: '#A9B7AF',
-  // 朱砂 / 绳索 / 阴影
+  
   cinnabarHi: '#E26A56',
   cinnabarDim: '#8E2F25',
   rope: '#A8895E',
@@ -41,7 +41,7 @@ export const COLOR = Object.freeze({
   white: '#FFF6E4',
 });
 
-// 透明色统一从令牌派生，禁止页面再写 rgba 散值
+
 export function alpha(hex, a) {
   const h = String(hex || '').replace('#', '');
   const n = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
@@ -52,7 +52,7 @@ export function alpha(hex, a) {
 }
 
 export const FONT = Object.freeze({
-  // 手记标题：P20-10 双字体子集优先（NuChao Serif / NuChao Sans），离线回退系统宋体/等宽
+  
   display: "'NuChao Serif', 'NuChao Sans', 'Noto Serif CJK SC', 'Songti SC', 'STSong', Georgia, serif",
   body: "'NuChao Sans', 'Noto Serif CJK SC', 'Songti SC', 'STSong', Georgia, serif",
   data: "'NuChao Sans', 'Noto Sans Mono CJK SC', 'DejaVu Sans Mono', 'Courier New', monospace",

@@ -1,10 +1,10 @@
-// 每日种子排行榜（§7.1 / §11 第六步）：同一天所有人同一张图，比分数
-// 纯本地存储（tt storage），按种子各存 top5；只做"晒分数"的低成本运营玩法
+
+
 import {
   readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
 } from './storage.js';
 const KEY = 'nuchaogufan_lb_v1';
-const LEGACY_KEY = 'ocean_lb_v1'; // 改名前的旧键：只读迁移，保留一个版本
+const LEGACY_KEY = 'ocean_lb_v1'; 
 const SAVE_VERSION = 1;
 const TOP_N = 5;
 const FUTURE_TEXT = '排行榜存档来自更高版本，已只读保护';
@@ -36,7 +36,7 @@ export class Leaderboard {
       }
       if (d.scores && typeof d.scores === 'object' && !Array.isArray(d.scores)) this.data = d.scores;
     } catch (e) {
-      // 无存档/损坏：按空榜处理
+      
     }
   }
 
@@ -49,7 +49,7 @@ export class Leaderboard {
       tt.setStorageSync(KEY, JSON.stringify({ v: SAVE_VERSION, scores: this.data }));
       return true;
     } catch (e) {
-      // 存储失败不影响本局
+      
       return false;
     }
   }
@@ -68,7 +68,7 @@ export class Leaderboard {
     return arr.length ? arr[0] : null;
   }
 
-  // 只看名次不落库：用于结算面板即时展示（复活/放弃结算都还没定）
+  
   previewRank(seed, score) {
     const arr = this._list(seed);
     let rank = 1;
@@ -78,9 +78,9 @@ export class Leaderboard {
     return { rank: rank <= TOP_N ? rank : null, best };
   }
 
-  // 落库：返回 {rank, best}；名次超出 top5 返回 rank=null
+  
   submit(seed, entry) {
-    this._load(); // 多开：先合并其他实例刚写入的榜单，避免旧快照覆盖
+    this._load(); 
     const arr = this._list(seed);
     const rec = {
       score: Math.max(0, Math.round(entry.score || 0)),

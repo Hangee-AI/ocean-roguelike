@@ -1,5 +1,5 @@
-// P21-06 敌人角色化 2.0：4 类角色口径 + 3 个新精英变体（行为/读招/奖励）。
-// 只追加敌人定义与伤害窗口判定，不改 config.js 的定稿数值，也不改卡池/抽卡/进化/契约。
+
+
 export const ENEMY_ROLES = {
   chase: {
     id: 'chase', name: '追击', color: '#ffb27a',
@@ -29,7 +29,7 @@ export const ROLE_BY_KIND = {
   siphon: 'ranged', herald: 'support',
 };
 
-// 新精英仍挂在 kind='elite' 上，沿用现有精英掉落/图鉴/击杀反馈路径；差异来自 affix 行为与专属形体。
+
 export const NEW_ELITE_AFFIX_IDS = ['warden', 'bulwark', 'reaver'];
 export const NEW_ELITE_AFFIXES = {
   warden: {
@@ -87,8 +87,8 @@ export function roleDefOfKind(kind, affix) {
   return ENEMY_ROLES[roleOfKind(kind, affix)] || ENEMY_ROLES.chase;
 }
 
-// 新精英的“读招/弱点”伤害倍率：由 content.js 的 fishDamageMul 统一调用，
-// 和现有顶盾/僵直走同一条伤害入口，不改武器结算代码。
+
+
 export function newEliteDamageMul(f) {
   if (!f || f.kind !== 'elite' || !f.affix) return 1;
   if (f.affix === 'bulwark') {

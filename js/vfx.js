@@ -1,26 +1,26 @@
-// 战斗特效层（表现层，不参与任何伤害/命中结算）
-// 设计原则：只用形体与物理——水、泡沫、木屑、鳞片、血雾、烟、气泡、油污、船体碎片。
-// 不使用发光粒子、光点、光晕、光圈、bloom、全屏闪白或色脉冲；同屏全部 source-over 绘制。
-// 性能：所有对象固定容量环形覆写；按 low/mid/high 降级粒子数量与上限。
+
+
+
+
 import { hitProfile, evolveProfile } from './feedback.js';
 import { ART, P20_COLOR, hexA } from './artstyle.js';
 
-const K_DROP = 0;   // 水珠：带一条弯水线，靠重力画出弧线
-const K_FOAM = 1;   // 泡沫碎屑：贴水面的白色不规则小块
-const K_WOOD = 2;   // 木板：长条、翻滚、有木纹
-const K_SCALE = 3;  // 鱼鳞：弯月薄片，受击时翻飞
-const K_MIST = 4;   // 血雾：暗红雾团，短促弥漫
-const K_SMOKE = 5;  // 烟团：炮口/残骸的黑灰烟，缓慢散开
-const K_BUBBLE = 6; // 气泡：上浮的环形泡
-const K_OIL = 7;    // 油污：深色漂在水面的油膜
-const K_HULL = 8;   // 船体碎片：整块深色船壳，下沉侧翻
-const K_CHUNK = 9;  // 碎屑：小多边形木/壳碎块
+const K_DROP = 0;   
+const K_FOAM = 1;   
+const K_WOOD = 2;   
+const K_SCALE = 3;  
+const K_MIST = 4;   
+const K_SMOKE = 5;  
+const K_BUBBLE = 6; 
+const K_OIL = 7;    
+const K_HULL = 8;   
+const K_CHUNK = 9;  
 
-const R_FOAM = 0;   // 泡沫环：贴水面扩散，虚线状
-const R_WAVE = 1;   // 水面位移环：暗色凹陷 + 白色浪冠
-const R_WALL = 2;   // 泡沫墙：大招/冲击波推起的厚泡沫带
+const R_FOAM = 0;   
+const R_WAVE = 1;   
+const R_WALL = 2;   
 
-// 武器家族只保留"碎屑材质/水色"，不再用颜色爆点区分
+
 const FAM = {
   default: { water: ART.paper, foam: '#DCD8C4', wood: ART.wood, scale: ART.verdigLight },
   cannon: { water: ART.paper, foam: '#DCD8C4', wood: ART.woodLight, scale: ART.verdigLight },
@@ -56,7 +56,7 @@ function nowMs() {
 
 export class Vfx {
   constructor() {
-    // 粒子固定容量：环形覆写，溢出覆盖最旧的，绝不扩容
+    
     this.parts = new Array(720);
     for (let i = 0; i < this.parts.length; i++) {
       this.parts[i] = {
@@ -66,7 +66,7 @@ export class Vfx {
       };
     }
     this.pi = 0;
-    // 水面环：泡沫 / 位移 / 泡沫墙
+    
     this.rings = new Array(72);
     for (let i = 0; i < this.rings.length; i++) {
       this.rings[i] = { t: 0, x: 0, y: 0, max: 1, r0: 0, r1: 0, w: 2, a: 0.5, kind: R_FOAM, seed: 0, yk: 0.46 };
@@ -75,8 +75,8 @@ export class Vfx {
     this.lastRenderMs = 0;
     this.active = 0;
     this._ringLive = 0;
-    // 帧预算降级
-    this.quality = 2;      // 0 低 / 1 中 / 2 高
+    
+    this.quality = 2;      
     this.qMul = 1;
     this.cap = 720;
     this.autoQuality = true;
@@ -85,9 +85,9 @@ export class Vfx {
     this._lastTick = 0;
     this._slowMs = 0;
     this._fastMs = 0;
-    this._frameKills = 0;   // 当前帧已播完整击杀演出的数量（怪海清屏时只给前几只完整演出）
+    this._frameKills = 0;   
     this.adapt = { downgrades: 0, upgrades: 0 };
-    // 像素特效层（pixelfx）。由 game.js 注入；未注入时全部静默跳过
+    
     this.fx = null;
   }
 
@@ -96,7 +96,7 @@ export class Vfx {
     if (this.fx && this.fx.setQuality) this.fx.setQuality(this.quality);
   }
 
-  // 像素特效只在需要"形体回执"的时刻出现；播放数量由 FxLayer 按档位与间隔限流
+  
   _pfx(id, x, y, o) {
     if (this.fx) this.fx.spawn(id, x, y, o);
   }
@@ -142,7 +142,7 @@ export class Vfx {
     return r;
   }
 
-  // ── 基础粒子 ────────────────────────────────────────────────────────────
+  
   _drop(x, y, a, speed, life, size, col, grav = 200, arc = 0) {
     const p = this._part();
     if (!p) return null;
@@ -274,20 +274,20 @@ export class Vfx {
     return p;
   }
 
-  // ── 水面环 ──────────────────────────────────────────────────────────────
+  
   splash(x, y, scale = 1, angle = null) {
     const sc = Math.max(0.3, scale);
     const base = angle == null ? -Math.PI / 2 : angle;
     this._ring(x, y, 3 * sc, 30 * sc, 0.4, R_FOAM, 1.9 * sc, 0.62, Math.random() * 9);
     this._ring(x, y, 7 * sc, 52 * sc, 0.58, R_WAVE, 1.4 * sc, 0.36, Math.random() * 9);
-    // 像素泡沫环：只在真正的落水/重击出现，轻击留给矢量泡沫，避免刷屏
+    
     if (sc >= 0.8) {
       this._pfx('ripples', x, y, {
         world: 0.85 + Math.min(1.1, sc * 0.55),
         life: 1.0 + Math.min(0.5, sc * 0.25),
       });
     }
-    // 像素水花：重落水才挂整张浪冠/水柱，普通命中仍以矢量水线为主
+    
     if (sc >= 1.1) {
       this._pfx('splash', x, y, {
         world: Math.min(1.9, 0.8 + sc * 0.35),
@@ -296,7 +296,7 @@ export class Vfx {
     }
     const n = this.quality === 0 ? 4 : this._n(9 + Math.round(5 * sc));
     for (let i = 0; i < n; i++) {
-      // 更宽的随机扇形 + 出生点散开，形成一点随机扩散，而不是整齐的伞骨
+      
       const a = base + (Math.random() - 0.5) * 3.0;
       const sp = (110 + Math.random() * 240) * sc * (0.65 + Math.random() * 0.7);
       const ja = Math.random() * Math.PI * 2;
@@ -359,7 +359,7 @@ export class Vfx {
     }
   }
 
-  // 船体被击中：水花 + 木屑 + 泡沫，方向由攻击方向给出
+  
   shipImpact(x, y, angle, scale = 1) {
     const a0 = angle == null ? -Math.PI / 2 : angle;
     this.splash(x, y, scale * 0.95, a0);
@@ -373,16 +373,16 @@ export class Vfx {
     }
   }
 
-  // 沉船：船体解体成可见碎片、气泡串上浮、油污与木板漂浮
+  
   sink(x, y, angle = 0, scale = 1) {
     const sc = Math.max(0.6, scale);
     this.splash(x, y, 1.8 * sc, angle);
-    // 沉船：大的泡沫环外再补一层像素涟漪与残骸烟，读成"整艘船沉下去"
+    
     this._pfx('ripples', x, y, { world: 1.5 * Math.min(1.6, sc), life: 1.7 });
     this._pfx('smoke', x, y - 10, { world: 1.0 * Math.min(1.4, sc), life: 2.2 });
     this._ring(x, y, 10 * sc, 92 * sc, 0.95, R_WAVE, 2.2, 0.32, Math.random() * 9);
     this._ring(x, y, 16 * sc, 118 * sc, 1.15, R_FOAM, 1.8, 0.26, Math.random() * 9);
-    // 船壳断片：三块不同角度、不同大小，缓慢下沉侧翻
+    
     for (let i = 0; i < 3; i++) {
       const a = angle + (i - 1) * 0.7 + (Math.random() - 0.5) * 0.4;
       const d = (10 + Math.random() * 22) * sc;
@@ -391,7 +391,7 @@ export class Vfx {
         i === 1 ? '#1e130c' : '#2a1a10');
     }
     this.wood(x, y, angle + Math.PI, 1.35 * sc);
-    // 油污：几片深色油膜从船心向外漂，带一点哑光油膜反光
+    
     const on = this.quality === 0 ? 3 : this._n(5 + Math.round(2 * sc));
     for (let i = 0; i < on; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -399,7 +399,7 @@ export class Vfx {
       this._oil(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7,
         (11 + Math.random() * 18) * sc, 1.8 + Math.random() * 1.2);
     }
-    // 气泡串：从船心持续上浮
+    
     const bn = this.quality === 0 ? 7 : this._n(16 + Math.round(8 * sc));
     for (let i = 0; i < bn; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -407,7 +407,7 @@ export class Vfx {
       this._bubble(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7,
         1.4 + Math.random() * 4 * sc, 0.8 + Math.random() * 1.0);
     }
-    // 少量漂浮碎屑
+    
     const cn = this.quality === 0 ? 2 : this._n(5 + Math.round(3 * sc));
     for (let i = 0; i < cn; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -417,7 +417,7 @@ export class Vfx {
     }
   }
 
-  // 大招：水面被压下去，泡沫墙向外推开，水柱成弧线飞出
+  
   ultBurst(x, y, radius = 220) {
     const R = Math.max(120, radius || 220);
     this.splash(x, y, 1.5);
@@ -446,7 +446,7 @@ export class Vfx {
     }
   }
 
-  // 进化：水面顶起一圈浪，水柱从船周喷起，没有光环
+  
   evolveBurst(x, y, color = ART.paper) {
     this.splash(x, y, 1.7);
     this._ring(x, y, 12, 190, 0.62, R_WAVE, 2.6, 0.4, Math.random() * 9);
@@ -461,9 +461,9 @@ export class Vfx {
     }
   }
 
-  // ── 对外事件 ────────────────────────────────────────────────────────────
-  // 命中/击杀：按武器档案（js/feedback.js）走各自的命中形体，不再是一套通用水花。
-  // 方向跟随攻击方向；同帧死亡超过 4 只时后续走轻量版，避免粒子池被清屏打满。
+  
+  
+  
   hit(e, tier, angle, prof = null) {
     const p = prof || hitProfile(e.src);
     const fam = FAM[p.fam] || FAM[e.src] || FAM.default;
@@ -480,7 +480,7 @@ export class Vfx {
 
     this._hitStyle(p.style || 'cannon', x, y, a0, tiV, kindSc, burstSc, kill, full, heavy, fam, p);
 
-    // 像素命中/击杀爆点：精英/BOSS、中/重击、以及每次完整击杀都给一记短促白芯爆点
+    
     if (full && (heavy || kill || ti >= 1)) {
       this._pfx('hitSpark', x, y, {
         angle: a0,
@@ -489,7 +489,7 @@ export class Vfx {
     }
     if (kill && !full) return;
 
-    // 击杀收尾：大环留给精英/BOSS；普通鱼只补少量碎屑（颜色按武器材质）
+    
     if (kill) {
       if (heavy) this._ring(x, y, 8 * kindSc, (52 + 10 * ti) * kindSc, 0.5, R_WAVE, 1.6, 0.3, Math.random() * 9);
       const cn = this.quality === 0 ? 1 : this._n(heavy ? 3 + ti : 1);
@@ -502,7 +502,7 @@ export class Vfx {
     }
   }
 
-  // 逐武器命中形体（15 把武器 + 撞击 共用；形状/材质/方向/数量均可区分）
+  
   _hitStyle(style, x, y, a0, ti, kindSc, burstSc, kill, full, heavy, fam, p) {
     const sc = kindSc * burstSc;
     const q = this.quality;
@@ -537,7 +537,7 @@ export class Vfx {
 
     switch (style) {
       case 'lightning': {
-        // 引雷桅杆：冷白电弧碎屑 + 少量水珠 + 细泡沫环，无血雾/木屑
+        
         ringFoam(22 + 8 * ti, 0.24, 1.6, 0.56);
         drops(5, Math.random() * 6.28, 6.28, 180, 320, ART.paperLight, 60, 0.12, 0.24, 1.0, 2.0);
         drops(3, a0, 2.2, 130, 220, '#bfe8ff', 120, 0.16, 0.28, 1.0, 1.8);
@@ -545,7 +545,7 @@ export class Vfx {
         break;
       }
       case 'fire': {
-        // 照明灯笼：橙红火星 + 焦黑烟团 + 小泡沫环，读成"灯油在烧"
+        
         ringFoam(16 + 6 * ti, 0.26, 1.4, 0.46);
         const m = n(6 + ti);
         for (let i = 0; i < m; i++) {
@@ -562,7 +562,7 @@ export class Vfx {
         break;
       }
       case 'dolphin': {
-        // 海豚伙伴：小水花 + 蓝白水珠 + 鳞片，轻快不拖泥
+        
         this.splash(x, y, (0.45 + ti * 0.22) * sc, a0);
         ringFoam(15 + 7 * ti, 0.26, 1.3, 0.48);
         drops(4, a0, 2.4, 90, 190, '#d8f4fa', 170);
@@ -570,7 +570,7 @@ export class Vfx {
         break;
       }
       case 'vortex': {
-        // 唤潮螺：切向水线 + 双细泡沫环，读成"被拧进去"
+        
         this._ring(x, y, 4 * sc, (22 + 8 * ti) * sc, 0.3, R_FOAM, 1.5, 0.5, Math.random() * 9);
         this._ring(x, y, 2 * sc, (13 + 6 * ti) * sc, 0.42, R_WAVE, 1.4, 0.26, Math.random() * 9);
         const m = n(5);
@@ -583,7 +583,7 @@ export class Vfx {
         break;
       }
       case 'charge': {
-        // 突进冲角：重浪 + 木屑 + 碎块，前向冲击最强
+        
         this.splash(x, y, (0.95 + ti * 0.32) * sc, a0);
         ringFoam(20 + 10 * ti, 0.32, 1.8, 0.56);
         ringWave(26 + 8 * ti, 0.42, 1.6, 0.3);
@@ -594,7 +594,7 @@ export class Vfx {
         break;
       }
       case 'frost': {
-        // 寒潮领域：冰晶薄片 + 冷白霜环，不溅水花
+        
         ringFoam(18 + 8 * ti, 0.28, 1.6, 0.52);
         const m = n(6 + ti);
         for (let i = 0; i < m; i++) {
@@ -607,7 +607,7 @@ export class Vfx {
         break;
       }
       case 'mine': {
-        // 水雷：中等爆点（水花+气泡+烟+铁木碎屑）
+        
         this.splash(x, y, (0.85 + ti * 0.3) * sc, a0);
         ringFoam(24 + 10 * ti, 0.34, 2.0, 0.56);
         ringWave(30 + 10 * ti, 0.46, 1.6, 0.28);
@@ -625,7 +625,7 @@ export class Vfx {
         break;
       }
       case 'beacon': {
-        // 灯塔光束：沿束方向的灼热火星 + 焦烟，读成"被光柱扫焦"
+        
         ringFoam(15 + 6 * ti, 0.24, 1.3, 0.46);
         const m = n(5);
         for (let i = 0; i < m; i++) {
@@ -641,7 +641,7 @@ export class Vfx {
         break;
       }
       case 'harpoon': {
-        // 船首弩：穿甲木屑/硬壳碎片 + 尖锐前向水线，无血雾
+        
         this.splash(x, y, 0.42 * sc, a0);
         ringFoam(14 + 6 * ti, 0.22, 1.3, 0.44);
         drops(3, a0, 0.6, 160, 280, '#f0e8d0', 140, 0.16, 0.28, 1.0, 1.8);
@@ -651,7 +651,7 @@ export class Vfx {
         break;
       }
       case 'sonic': {
-        // 鲸歌：同心声波环 + 径向推开的水珠，无鳞片/血雾
+        
         this._ring(x, y, 4 * sc, (22 + 10 * ti) * sc, 0.34, R_FOAM, 1.8, 0.52, Math.random() * 9);
         this._ring(x, y, 2 * sc, (14 + 7 * ti) * sc, 0.46, R_WAVE, 1.5, 0.3, Math.random() * 9);
         const m = n(6);
@@ -664,7 +664,7 @@ export class Vfx {
         break;
       }
       case 'tentacle': {
-        // 章鱼幼体：墨雾 + 湿鞭水珠 + 小环
+        
         ringFoam(16 + 6 * ti, 0.26, 1.4, 0.46);
         for (let i = 0; i < n(1); i++) {
           this._mist(x, y, a0, 18 + Math.random() * 20, 0.34 + Math.random() * 0.2, 4.4 + Math.random() * 3,
@@ -675,7 +675,7 @@ export class Vfx {
         break;
       }
       case 'trawl': {
-        // 拖网：湿绳水珠 + 小泡沫 + 鳞片，无血雾
+        
         ringFoam(14 + 6 * ti, 0.24, 1.3, 0.44);
         drops(3, Math.random() * 6.28, 6.28, 60, 130, '#d8eee8', 190, 0.24, 0.4, 1.0, 1.8);
         for (let i = 0; i < n(2); i++) {
@@ -687,7 +687,7 @@ export class Vfx {
         break;
       }
       case 'depth': {
-        // 深水炸弹：向上抽起的水柱 + 气泡 + 双环（比水雷高、更重）
+        
         ringFoam(24 + 12 * ti, 0.36, 2.0, 0.58);
         ringWave(32 + 12 * ti, 0.5, 1.8, 0.3);
         drops(7, -Math.PI / 2, 0.9, 150, 280, '#dff2f4', 260, 0.32, 0.55, 1.3, 2.4);
@@ -699,7 +699,7 @@ export class Vfx {
         break;
       }
       case 'oilspray': {
-        // 鲸油喷筒：深琥珀油滴 + 油膜斑 + 少量水珠，无血雾
+        
         ringFoam(13 + 5 * ti, 0.26, 1.3, 0.4);
         if (q > 0) this._oil(x + (Math.random() - 0.5) * 8, y + (Math.random() - 0.5) * 6, 4 + Math.random() * 4, 0.4 + Math.random() * 0.3);
         drops(5, a0, 2.2, 50, 120, '#c89a52', 150, 0.2, 0.38, 1.2, 2.1);
@@ -710,7 +710,7 @@ export class Vfx {
         break;
       }
       case 'cleaver': {
-        // 斩浪斧：扇形重浪 + 木屑 + 白刃水线
+        
         this.splash(x, y, (0.72 + ti * 0.28) * sc, a0);
         ringFoam(20 + 9 * ti, 0.3, 1.7, 0.52);
         ringWave(26 + 8 * ti, 0.4, 1.5, 0.26);
@@ -720,7 +720,7 @@ export class Vfx {
         break;
       }
       case 'tether': {
-        // 缚潮索：绷紧水线 + 绞缠水珠 + 拖撞泡沫
+        
         ringFoam(15 + 6 * ti, 0.26, 1.3, 0.42);
         this._ring(x, y, 3 * sc, (18 + 8 * ti) * sc, 0.34, R_WAVE, 1.5, 0.32, Math.random() * 9);
         drops(4, a0, 2.8, 70, 150, '#d8ece4', 170, 0.2, 0.38, 1.0, 1.8);
@@ -733,7 +733,7 @@ export class Vfx {
         break;
       }
       case 'ricochet': {
-        // 回潮刃：弧形刃风 + 潮纹水珠（无血雾）
+        
         this._ring(x, y, 4 * sc, (20 + 8 * ti) * sc, 0.32, R_FOAM, 1.6, 0.46, Math.random() * 9);
         this._ring(x, y, 2 * sc, (12 + 6 * ti) * sc, 0.42, R_WAVE, 1.3, 0.28, Math.random() * 9);
         const m = n(5);
@@ -746,7 +746,7 @@ export class Vfx {
         break;
       }
       case 'ram': {
-        // 船体撞击：冷白撞击水花 + 泡沫环
+        
         this.splash(x, y, (0.6 + ti * 0.25) * sc, a0);
         ringFoam(18 + 8 * ti, 0.3, 1.7, 0.56);
         drops(3, a0, 2.2, 80, 170, '#e8f6f4', 180);
@@ -755,7 +755,7 @@ export class Vfx {
       }
       case 'cannon':
       default: {
-        // 舷侧火炮：白水花弧 + 泡沫环 + 鱼鳞 + 低血雾 +（重击）木屑 + 硝烟
+        
         this.splash(x, y, (0.6 + ti * 0.3) * sc, a0);
         ringFoam(18 + 10 * ti, 0.3 + 0.05 * ti, 1.7, 0.56);
         scales(3 + ti);
@@ -772,7 +772,7 @@ export class Vfx {
     }
   }
 
-  // 进化/变强演出：按武器档走各自的形体爆发（一眼可见的质变，不是一行字）
+  
   evolveSignature(kind, x, y, variant = 'base') {
     const p = evolveProfile(kind, variant);
     const fam = FAM[p.fam] || FAM.default;
@@ -784,7 +784,7 @@ export class Vfx {
     const svx = x + 34, svy = y;
     this._hitStyle(p.style || 'cannon', svx, svy, -0.4, 2, 2.1, 1, false, true, false, fam, p);
     this._hitStyle(p.style || 'cannon', x - 30, y + 10, Math.PI * 0.7, 2, 1.8, 1, false, true, false, fam, p);
-    // 进化主色水柱：从船周升起一圈（形体，不发光）
+    
     const n = this.quality === 0 ? 8 : this._n(branch ? 22 : 18);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
@@ -792,7 +792,7 @@ export class Vfx {
         0.38 + Math.random() * 0.32, 1.4 + Math.random() * 1.6, i % 4 === 0 ? ART.paperLight : (branch && i % 3 === 0 ? col : fam.water), 190, 1);
     }
     if (branch) {
-      // 分支进化专属：一圈更锐利的识别色形体（重炮/回旋/锁潮/箭豚各自 profile 色），与主形态一眼区分
+      
       this._ring(x, y, 30, 300, 0.7, R_FOAM, 1.8, 0.28, Math.random() * 9);
       const m = this.quality === 0 ? 4 : this._n(8);
       for (let i = 0; i < m; i++) {
@@ -803,7 +803,7 @@ export class Vfx {
     }
   }
 
-  // 武器升级（选卡变强）：船周一圈武器材质色环 + 少量同系碎屑，立刻看见"这把变强了"
+  
   levelUp(x, y, kind = null, color = ART.verdigLight) {
     const p = kind ? evolveProfile(kind) : null;
     const fam = (p && FAM[p.fam]) || FAM.default;
@@ -818,13 +818,13 @@ export class Vfx {
         0.28 + Math.random() * 0.26, 1.3 + Math.random() * 1.6, i % 3 === 0 ? '#e8f6f4' : col, 150, 1);
     }
     if (p) {
-      // 同系特征小件：让"哪把升级了"能读出来（火/冰/雷/油等）
+      
       const svx = x + 18, svy = y;
       this._hitStyle(p.style || 'cannon', svx, svy, -Math.PI / 2, 1, 0.8, 1, false, true, false, fam, p);
     }
   }
 
-  // 炮口：硝烟团缓慢散开 + 船侧水面涟漪 + 少量被炮风带起的水珠
+  
   fire(x, y, angle, opts = {}) {
     const evo = !!opts.evo;
     const surge = !!opts.surge;
@@ -833,7 +833,7 @@ export class Vfx {
       const a = angle + side * Math.PI / 2;
       const mx = x + Math.cos(a) * 34;
       const my = y + Math.sin(a) * 34;
-      // 炮口硝烟：慢速外散，越飘越大（灰白团，不发光）
+      
       const n = this.quality === 0 ? 2 : this._n(evo ? 5 : 4);
       for (let i = 0; i < n; i++) {
         this._smoke(mx + Math.cos(a) * (2 + i * 3), my + Math.sin(a) * (2 + i * 3),
@@ -841,17 +841,17 @@ export class Vfx {
           0.8 + Math.random() * 0.6, (5.0 + Math.random() * 4.5) * (evo ? 1.2 : 1) * (surge ? 1.15 : 1),
           i % 2 ? '#b8b2a4' : '#d0cab8');
       }
-      // 舷侧水面涟漪：从炮口下的水面推开（潮涌：一圈更宽泡沫 + 贴浪水线）
+      
       this._ring(mx, my, 6, (evo ? 52 : 40) * (surge ? 1.25 : 1), 0.55, R_FOAM, surge ? 2.0 : 1.5, surge ? 0.55 : 0.4, seed + side);
       if (surge) this._ring(mx, my, 8, 28, 0.34, R_WAVE, 1.8, 0.32, seed + side + 3);
-      // 炮风带起的水珠
+      
       const dn = this.quality === 0 ? 1 : this._n(surge ? 4 : 3);
       for (let i = 0; i < dn; i++) {
         this._drop(mx, my, a + (Math.random() - 0.5) * 1.5, 50 + Math.random() * 70,
           0.28 + Math.random() * 0.18, 1.0 + Math.random() * 0.9, surge ? ART.verdigLight : '#d8eeec');
       }
     }
-    // 船体两侧被后坐推开的水面：低频位移环 + 船尾被推开的泡沫
+    
     this._ring(x, y, 12, 58, 0.62, R_WAVE, 1.5, 0.26, seed);
     const back = angle + Math.PI;
     this._ring(x + Math.cos(back) * 26, y + Math.sin(back) * 26, 8, 48, 0.55, R_FOAM, 1.8, 0.42, seed);
@@ -867,14 +867,14 @@ export class Vfx {
     this.splash(x, y, 0.5, -Math.PI / 2);
   }
 
-  // 爆炸（水雷/河豚/BOSS）：气泡、泡沫、碎屑、黑烟，没有亮核
+  
   boom(x, y, scale = 1, src = 'mine') {
     const fam = FAM[src] || FAM.mine;
     const sc = Math.max(0.4, scale);
     this.splash(x, y, 1.25 * sc, null);
     this._ring(x, y, 6 * sc, 56 * sc, 0.5, R_FOAM, 1.8 * sc, 0.44, Math.random() * 9);
     this._ring(x, y, 12 * sc, 78 * sc, 0.7, R_WAVE, 1.5 * sc, 0.28, Math.random() * 9);
-    // 像素爆炸：水面/船壳被炸开的实体团；毒爆不挂火团，只留毒烟
+    
     const eWorld = 0.65 + Math.min(0.55, 0.22 * sc);
     if (src !== 'poison') this._pfx('explosion', x, y, { world: eWorld });
     if (src === 'boss' || sc >= 1.2) {
@@ -906,7 +906,7 @@ export class Vfx {
     }
   }
 
-  // 电击：不再画电弧，改成水面被电得炸起细碎水花与鳞片
+  
   zap(x, y, src = 'electric') {
     const fam = FAM[src] || FAM.electric;
     this.splash(x, y, 0.8, null);
@@ -924,7 +924,7 @@ export class Vfx {
     }
   }
 
-  // 穿甲：木屑/硬壳碎块被打穿，配小水花
+  
   pierce(x, y) {
     this.splash(x, y, 0.6, null);
     this.wood(x, y, Math.random() * Math.PI * 2, 0.5);
@@ -936,7 +936,7 @@ export class Vfx {
     }
   }
 
-  // 突进：船尾拖出浪花与泡沫，不再用残影
+  
   dash(x, y, angle) {
     for (let i = 0; i < (this.quality === 0 ? 2 : this._n(5)); i++) {
       const d = 10 + i * 12;
@@ -952,7 +952,7 @@ export class Vfx {
     }
   }
 
-  // 拖网兜到鱼：湿网抖动水珠 + 小泡沫环（没有亮核）
+  
   netSnag(x, y, evolved = false, count = 1) {
     const sc = 0.55 + Math.min(0.5, count * 0.07);
     this.splash(x, y, sc, null);
@@ -971,7 +971,7 @@ export class Vfx {
     }
   }
 
-  // 深水炸弹落海：高水柱 + 大双环 + 气泡/碎屑（体量明显大于水雷）
+  
   depthBoom(x, y, radius = 120, evolved = false) {
     const sc = Math.max(0.85, Math.min(1.6, radius / 130));
     this.splash(x, y, 1.8 * sc, null);
@@ -999,7 +999,7 @@ export class Vfx {
     }
   }
 
-  // 鲸油喷筒：前锥油雾 + 深琥珀油珠（低饱和，不发光）
+  
   oilSpray(x, y, angle = 0, range = 200, half = 0.6, evolved = false) {
     const seed = Math.random() * 9;
     const n = this.quality === 0 ? 4 : this._n(10);
@@ -1019,7 +1019,7 @@ export class Vfx {
     this._ring(mx, my, 5, 28, 0.32, R_FOAM, 1.2, 0.32, seed);
   }
 
-  // ── P21-05 三把新武器的战斗回执 ─────────────────────────────────────
+  
   cleaverSlash(x, y, angle = 0, range = 120, arc = 0.95, heavy = false, evolved = false, dash = false) {
     const col = evolved ? '#ffe2a8' : (heavy ? '#ffd98e' : '#e8f4ee');
     const n = this.quality === 0 ? 3 : this._n(heavy ? 10 : 5);
@@ -1105,8 +1105,8 @@ export class Vfx {
     }
   }
 
-  // 通用冲击：泡沫墙 / 水面位移，用于进化、BOSS 暴怒等
-  // P21-08 潮涌触发：船周一圈贴水浪冠 + 泡沫（不是全屏圆环；低端只留一道）
+  
+  
   surgeStart(x, y, radius = 150) {
     const R = Math.max(60, radius || 150);
     const q = this.quality;
@@ -1132,7 +1132,7 @@ export class Vfx {
     });
   }
 
-  // 兼容旧调用：不再有屏幕闪白/色脉冲
+  
   flash() {}
 
   update(dt) {
@@ -1210,7 +1210,7 @@ export class Vfx {
     ctx.lineJoin = 'round';
     ctx.globalCompositeOperation = 'source-over';
 
-    // ① 底层：油污、血雾、烟
+    
     for (const p of this.parts) {
       if (p.t <= 0) continue;
       const x = p.x - cx, y = p.y - cy;
@@ -1254,7 +1254,7 @@ export class Vfx {
       }
     }
 
-    // ② 水面环：泡沫/位移/泡沫墙，全部 source-over
+    
     for (const r of this.rings) {
       if (r.t <= 0) continue;
       const x = r.x - cx, y = r.y - cy;
@@ -1266,7 +1266,7 @@ export class Vfx {
       const yk = r.yk;
       const fade = r.a * (1 - k);
       if (r.kind === R_WAVE) {
-        // 水面被压下去的暗色凹陷 + 浪冠白线
+        
         ctx.globalAlpha = fade * 0.55;
         ctx.strokeStyle = 'rgba(6,24,28,1)';
         ctx.lineWidth = Math.max(2.0, 2.4 * (0.6 + 0.4 * (1 - k)));
@@ -1280,7 +1280,7 @@ export class Vfx {
         ctx.ellipse(x, y, rad, rad * yk, 0, 0, Math.PI * 2);
         ctx.stroke();
       } else if (r.kind === R_WALL) {
-        // 泡沫墙：暗色水槽 → 厚泡沫带 → 锯齿状浪冠 → 沿圈翻起的泡沫块
+        
         ctx.globalAlpha = fade * 0.5;
         ctx.strokeStyle = 'rgba(4,18,22,1)';
         ctx.lineWidth = Math.max(3.2, 3.2 * (0.5 + 0.5 * (1 - k)));
@@ -1302,7 +1302,7 @@ export class Vfx {
         ctx.ellipse(x, y, rad, rad * yk, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
-        // 浪冠上的白色泡沫尖：向外翻，读成"被推起来的墙"
+        
         const bn = this.quality === 0 ? 8 : 20;
         for (let i = 0; i < bn; i++) {
           const a = (i / bn) * Math.PI * 2 + r.seed * 0.4;
@@ -1325,7 +1325,7 @@ export class Vfx {
           }
         }
       } else {
-        // 泡沫环：贴水面的虚线泡沫，内侧再补一圈细泡沫
+        
         ctx.globalAlpha = fade * 0.68;
         ctx.strokeStyle = ART.paper;
         ctx.setLineDash([rad * 0.28, rad * 0.18]);
@@ -1343,7 +1343,7 @@ export class Vfx {
       }
     }
 
-    // ③ 实体粒子：木、鳞、壳、水、泡
+    
     for (const p of this.parts) {
       if (p.t <= 0) continue;
       const x = p.x - cx, y = p.y - cy;
@@ -1351,7 +1351,7 @@ export class Vfx {
       const k = p.t / p.max;
       if (p.kind === K_SMOKE || p.kind === K_MIST || p.kind === K_OIL) continue;
       if (p.kind === K_DROP) {
-        // 水珠统一画成小圆点：更小、半透明，扩散靠出生时的随机速度
+        
         const rr = Math.min(2.0, p.size * 0.45 + 0.25);
         ctx.globalAlpha = Math.min(1, k * 2.1) * 0.38;
         ctx.fillStyle = p.col;
@@ -1457,6 +1457,6 @@ export class Vfx {
     this.lastRenderMs = nowMs() - t0;
   }
 
-  // 兼容旧调用：屏幕层不再叠加闪光/色偏
+  
   renderScreen() {}
 }

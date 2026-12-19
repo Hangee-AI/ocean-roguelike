@@ -1,5 +1,5 @@
-// 界面主题：P20「墨海手记」唯一色板（风暴墨海 + 船长航海手记）。
-// 全局令牌集中在 js/design/tokens.js；这里只把旧语义字段映射到新令牌，保证所有旧页面收敛。
+
+
 import { readStored } from './storage.js';
 import { COLOR as C, alpha } from './design/tokens.js';
 import { fontStack, ensureFonts } from './fonts.js';
@@ -18,7 +18,7 @@ const INK_BASE = {
   radius: 4,
   dark: true,
   shadow: false,
-  // 遮罩与面板均为实墨色，不用旧深绿半透明
+  
   scrim: alpha(C.inkWash, 0.94),
   scrimSoft: alpha(C.inkWash, 0.80),
   panel: C.ink2,
@@ -55,7 +55,7 @@ const INK_BASE = {
   hudDim: C.boneDim,
   hudAccent: C.brass,
   hudAccentRgb: BRASS_RGB,
-  // 新令牌直出（业务页只读这些）
+  
   brass: C.brass,
   brassHi: C.brassHi,
   wave: C.wave,
@@ -89,17 +89,17 @@ const DEFAULT_THEME = 'A';
 
 let current = null;
 
-// URL ?theme= 优先（截图/验收直接指定），其次本地存档，最后默认 A
+
 export function resolveThemeId() {
   try {
     const qs = new URLSearchParams((globalThis.location && location.search) || '');
     const q = (qs.get('theme') || qs.get('menuTheme') || '').toUpperCase();
     if (THEMES[q]) return q;
-  } catch (e) { /* ignore */ }
+  } catch (e) {  }
   try {
     const v = String(readStored(SKEY, '') || '').toUpperCase();
     if (THEMES[v]) return v;
-  } catch (e) { /* ignore */ }
+  } catch (e) {  }
   return DEFAULT_THEME;
 }
 
@@ -125,7 +125,7 @@ export function setTheme(id) {
   const v = String(id || '').toUpperCase();
   if (!THEMES[v]) return getThemeId();
   current = v;
-  try { tt.setStorageSync(SKEY, v); } catch (e) { /* ignore */ }
+  try { tt.setStorageSync(SKEY, v); } catch (e) {  }
   return v;
 }
 

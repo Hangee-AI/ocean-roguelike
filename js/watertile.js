@@ -1,9 +1,9 @@
-// 水面法线/泡沫贴图（参考 three.js 海洋实现的 uNormal0/1/2 + uFoam 三档采样）
-// 一次性烘焙 256×256 可平铺贴图：
-//   R,G = 坡度 slope.xz（编码 -1..1 → 0..1）
-//   B   = 泡沫丝状结构（filaments）
-//   A   = breaking（浪峰破碎遮罩）
-// 单张纹理承载全部信息，shader 每次 draw 只用一个纹理单元
+
+
+
+
+
+
 export function createWaterTileJob(size = 256) {
   const cv = tt.createCanvas();
   cv.width = size; cv.height = size;
@@ -11,7 +11,7 @@ export function createWaterTileJob(size = 256) {
   const img = ctx.createImageData(size, size);
   const data = img.data;
 
-  // 可平铺峰谱：整数波矢保证 256 周期无缝
+  
   const comps = [
     { fx: 1, fy: 2, a: 1.00, p: 0.0 },
     { fx: -2, fy: 1, a: 0.72, p: 1.7 },
@@ -22,7 +22,7 @@ export function createWaterTileJob(size = 256) {
     { fx: -5, fy: 2, a: 0.20, p: 0.9 },
     { fx: 5, fy: 5, a: 0.15, p: 3.7 },
   ];
-  // 细碎丝状（高频，模拟泡沫气泡壁）
+  
   const fine = [
     { fx: 7, fy: 5, a: 1.0, p: 2.3 },
     { fx: -9, fy: 6, a: 0.8, p: 4.9 },
@@ -43,7 +43,7 @@ export function createWaterTileJob(size = 256) {
     if (done) return;
     const end = Math.min(size, py + Math.max(1, rows | 0));
     if (pass === 1) {
-      // 第一遍：求坡度并统计 RMS，用于归一化
+      
       for (let y = py; y < end; y++) {
         const v = y / size;
         for (let px = 0; px < size; px++) {
@@ -64,7 +64,7 @@ export function createWaterTileJob(size = 256) {
       py = end;
       if (py >= size) {
         const rms = Math.sqrt(sum2 / (size * size * 2)) || 1;
-        k = 0.55 / rms; // 目标坡度 RMS ≈ 0.55（接近真实水面斜率）
+        k = 0.55 / rms; 
         pass = 2;
         py = 0;
       }
@@ -78,7 +78,7 @@ export function createWaterTileJob(size = 256) {
         const sx = slopes[si] * k;
         const sy = slopes[si + 1] * k;
 
-        // 高度场（用于浪峰破碎遮罩）
+        
         let h = 0, hf = 0;
         for (const c of comps) {
           h += c.a * Math.sin(TAU * (c.fx * u + c.fy * v) + c.p);
@@ -86,14 +86,14 @@ export function createWaterTileJob(size = 256) {
         for (const c of fine) {
           hf += c.a * Math.sin(TAU * (c.fx * u + c.fy * v) + c.p);
         }
-        const hN = h / 3.6;              // 归一化到约 -1..1
+        const hN = h / 3.6;              
         const hfN = hf / 2.85;
 
-        // 泡沫：两个独立场相乘 → 成"团块"；单场阈值只会得到连成线的等高线
+        
         const core = Math.max(0, Math.min(1, (hN - 0.42) / 0.34));
         const holes = Math.max(0, Math.min(1, (hfN - 0.08) / 0.42));
         const fil = core * holes;
-        // breaking：粗浪峰
+        
         const brk = Math.max(0, Math.min(1, (hN - 0.34) / 0.45));
 
         const i = (y * size + px) * 4;

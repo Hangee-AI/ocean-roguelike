@@ -1,6 +1,6 @@
-// 局内随机事件：漂流宝箱 / 沉没祭坛 / 商船补给 / 风暴眼 / 遇难船员 / 潮钟 / 沉船暗格 / 雾中浮灯
-// 原则：不暂停、不弹窗、不打断操作。事件先在海面出现可读标记，玩家用"靠近/停留"做取舍。
-// 所有数值在 js/content.js（本轮新开），不碰 config.js 的定稿平衡。
+
+
+
 import { RUN_EVENTS, BIOME_EVENTS, runEventVariant } from './content.js';
 import { AnomalyRuntime } from './anomalies.js';
 import { COLOR as C, FONT } from './design/tokens.js';
@@ -9,7 +9,7 @@ import { interactRing, worldTag } from './design/worldkit.js';
 const TWO_PI = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const ITEM_KINDS = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'stasis', 'tar', 'bell', 'grapple', 'moor'];
-// 事件场景物件成品图：最长边=交互圈直径，视觉范围与可交互范围一致，远看也有存在感
+
 const EVENT_ART = {
   driftChest: { id: 'eventChest', size: 124 },
   altar: { id: 'eventAltar', size: 184 },
@@ -24,23 +24,23 @@ export class RunEvents {
     this.rand = rand;
     this.tier = tier;
     this.images = images;
-    // P18-B5：潮汐档位可加密事件（opts.eventCount / eventTimes）；缺省 = 原版 3 个
+    
     this.opts = opts || null;
     this.list = [];
-    // 事件回响：选择后 18~26 秒在原处发生的"第二拍"，只做轻量结果（补一件/几分/修一点/推鱼）
+    
     this._echoes = [];
     this.t = 0;
     this._spawned = 0;
-    // 本图专属事件：只在生成这张图的海域出现，一局最多一次
+    
     this.biome = map.biome || 'reef';
     this.bio = BIOME_EVENTS[this.biome] || null;
     this._plan = this._makePlan();
-    // P19-06 潮汐异象：每局随机 1 种，和事件/契约/难度/模式并行
+    
     this.anomaly = null;
   }
 
-  // 每局 3 个事件：本图专属 1 条 + 通用事件抽 2 条，顺序/落点都吃种子。
-  // 专属事件固定插在中段（70s），先让玩家熟悉本图机制，再遇到它。
+  
+  
   _makePlan() {
     const kinds = RUN_EVENTS.kinds.slice();
     for (let i = kinds.length - 1; i > 0; i--) {
@@ -74,12 +74,12 @@ export class RunEvents {
     return plans;
   }
 
-  // 专属事件贴着本图地貌出现：珊瑚花园 / 厚冰 / 残骸 / 沟缘 / 渔屋
+  
   _bioSpot(bio) {
     const m = this.map, fx = m.fx || {};
     let p = null;
     if (bio.kind === 'reefBloom') {
-      // 避开开局目标常用的第一片花园，让专属事件出现在环礁另一侧
+      
       const gs = fx.gardens || [];
       const g = gs[gs.length - 1];
       if (g) p = { x: g.x, y: g.y };
@@ -148,7 +148,7 @@ export class RunEvents {
       lure: null,
     };
     if (plan.kind === 'survivor') {
-      // 救援浮标：离事件 700~1000px 的另一处海面，逼玩家选路线
+      
       let bx = 0, by = 0;
       for (let i = 0; i < 12; i++) {
         const a = this.rand() * TWO_PI;
@@ -160,13 +160,13 @@ export class RunEvents {
       ev.target = { x: bx, y: by };
     }
     if (bio) {
-      // 渔村事件先把这间屋点着；其余事件就地貌摆放，交互圈浮在旁边
+      
       if (bio.kind === 'villageBlaze') this._igniteEventHut(ev, game);
     }
     this.list.push(ev);
     this._cue(game, 'ui');
     if (game && game.hud) {
-      // 第一个事件：把“停进光圈看收益”的教学并进同一条横幅，不额外叠第二条
+      
       const guide = this._spawned === 0 && game._guideText ? game._guideText('event') : '';
       const text = def.appear
         ? `${def.appear}｜${def.hint}`
@@ -182,18 +182,18 @@ export class RunEvents {
 
   update(dt, game) {
     this.t += dt;
-    // 异象先跑：它改的是全图规则层，不依赖本图事件是否已生成
-    // 联机 PvP 由主机权威同步，本地不叠加异象规则，避免双方世界状态不一致
+    
+    
     if (!this.anomaly && game && !game.online && game.players && game.mapGen) {
       this.anomaly = new AnomalyRuntime(this.map, game);
     }
     if (this.anomaly && !(game && game.online)) this.anomaly.update(dt, game);
-    // 到点浮出：每局 3 个，不重叠在开局
+    
     while (this._spawned < this._plan.length && this.t >= this._plan[this._spawned].time) {
       this._spawn(this._plan[this._spawned], game);
       this._spawned++;
     }
-    // 回响独立于事件存活：事件淡出后仍按原定秒数触发
+    
     for (let i = this._echoes.length - 1; i >= 0; i--) {
       const e = this._echoes[i];
       e.t -= dt;
@@ -245,7 +245,7 @@ export class RunEvents {
     this.list = this.list.filter((e) => !e.dead);
   }
 
-  // ── 通用：找最近的可交互船 ──
+  
   _near(game, ev, radius) {
     let best = null, bd = Infinity;
     for (const p of game.players || []) {
@@ -269,7 +269,7 @@ export class RunEvents {
     if (game.hud) game.hud.onEvent({ type: 'item', x, y, text, color: color || '#ffe0a0' });
   }
 
-  // 事件音：只走已知音源，限频由 Sound 内部负责；事件层用 UI/环境档，避免盖住战斗命中
+  
   _cue(game, name, opts) {
     if (game && game.sound) game.sound.play(name, opts);
   }
@@ -281,7 +281,7 @@ export class RunEvents {
   }
 
   _dropItems(game, ev, n) {
-    // 断粮航线：事件奖励也只给经验/分数，不刷任何补给
+    
     if (game._llNoItems) return;
     for (let i = 0; i < n; i++) {
       const a = this.rand() * TWO_PI;
@@ -316,7 +316,7 @@ export class RunEvents {
     this._cue(game, 'bossSummon');
   }
 
-  // ── 五海域专属事件：贴着地貌的"两个小圈"取舍 ──────────────────────
+  
   _banner(game, text, color, long = true) {
     if (game.hud) game.hud.onEvent({ type: 'banner', text, color, long });
   }
@@ -345,8 +345,8 @@ export class RunEvents {
     game.camera && game.camera.addShake(4);
   }
 
-  // 选项圈：横屏在左右，竖屏自动收窄仍放左右；裂谷沿"沟心—沟外"方向排。
-  // 新增通用事件用 at（单位向量）排三个选项圈：左右 + 正下方。
+  
+  
   _optionPositions(ev, cam) {
     const d = ev.bio;
     const opts = d ? d.options : ev.choice;
@@ -379,8 +379,8 @@ export class RunEvents {
       for (const p of game.players || []) {
         if (!p || p.wreck || !p.ship || p.ship.hp <= 0) continue;
         const dd = Math.hypot(p.ship.x - o.x, p.ship.y - o.y);
-        // 圈外 34px 也算"停进来了"：手机摇杆很难精确停在 46px 的圈里；
-        // 读条仍要 1.15s，路过不会误触。
+        
+        
         if (dd <= o.ring + 34 && dd < bd) { bd = dd; best = { p, s: p.ship, opt: o.opt, x: o.x, y: o.y }; }
       }
     }
@@ -390,7 +390,7 @@ export class RunEvents {
   _updateBiome(ev, dt, game) {
     if (ev.used) return;
     const d = ev.bio;
-    // 裂谷：事件存续期间，靠近的船会被越来越紧的吸力往沟心拽
+    
     if (d.pull) {
       const T = this.map.fx && this.map.fx.trench;
       if (T) {
@@ -410,7 +410,7 @@ export class RunEvents {
     const hit = this._biomeNear(game, ev);
     if (!hit) {
       ev.nearKey = '';
-      // 离圈只掉一半速度：被鱼群挤出去一下不至于把读条全丢
+      
       ev.hold = Math.max(0, ev.hold - dt * 1.2);
       ev.previewKey = '';
       return;
@@ -505,11 +505,11 @@ export class RunEvents {
     }
   }
 
-  // ── 新增 3 类通用事件：选项圈（tideBell / wreckCache / fogLamp）──
-  // 与海域专属事件共用"停进圈里读条"的交互，但结算全由 options 里的 gain/cost/effect 驱动。
+  
+  
   _updateChoice(ev, dt, game) {
     if (ev.used) {
-      // 浮灯点亮后：灯还留在海面上，把附近的鱼往灯下引；灯灭交给延迟追兵结算
+      
       if (ev.persist && ev.mode === 'lamp' && ev.lure) {
         const fishes = game.fishSchool && game.fishSchool.fishes;
         if (fishes) {
@@ -611,7 +611,7 @@ export class RunEvents {
     }
   }
 
-  // 第二拍：只做轻量结果，不新增常驻对象（不画新标记，不走交互读条）
+  
   _echo(e, game) {
     if (e.item) this._dropKind(game, { x: e.x, y: e.y, kind: 'echo' }, e.item);
     if (e.score) this._addScore(game, e.score, e.x, e.y);
@@ -780,7 +780,7 @@ export class RunEvents {
     best.burning = Math.max(best.burning || 0, ev.bio.igniteTime);
     best.burnMax = ev.bio.igniteTime;
     best.burnAge = 0;
-    best.spreadDone = true;   // 事件期间先不自动蔓延，把选择权留给玩家
+    best.spreadDone = true;   
     const st = game && game._biome;
     if (st && st.burnFx) {
       st.burnFx.push({ x: best.x, y: best.y, t: ev.bio.igniteTime, max: ev.bio.igniteTime, phase: this.rand() * TWO_PI });
@@ -799,7 +799,7 @@ export class RunEvents {
       }
     } else {
       L.burning = Math.min(L.burning || 0, ev.bio.finishBurn);
-      L.burnt = true;        // 事件已结算，不再额外掉一份屋里的补给
+      L.burnt = true;        
     }
   }
 
@@ -823,7 +823,7 @@ export class RunEvents {
     }
   }
 
-  // ── 漂流宝箱：开箱拿分，但立刻招来一窝伏击 ──
+  
   _updateChest(ev, dt, game) {
     if (ev.used) return;
     ev.x += Math.cos(ev.driftA) * ev.def.drift * dt;
@@ -832,7 +832,7 @@ export class RunEvents {
     if (ev.y < 120 || ev.y > this.map.height - 120) ev.driftA = -ev.driftA;
     const near = this._near(game, ev, ev.def.radius + 42);
     if (!near) { ev.hold = Math.max(0, ev.hold - dt * 2); return; }
-    // 不需要长时间读条：碰一下就开，伏击是代价
+    
     if (near.d < ev.def.radius) {
       ev.used = true;
       ev.fade = 0;
@@ -845,7 +845,7 @@ export class RunEvents {
     }
   }
 
-  // ── 沉没祭坛：停留献祭 25% 最大船体，换永久强化（船体不够会被拒绝） ──
+  
   _updateAltar(ev, dt, game) {
     if (ev.used) return;
     const near = this._near(game, ev, ev.def.radius);
@@ -891,7 +891,7 @@ export class RunEvents {
     game.events && game.events.push({ type: 'pufferBoom', x: ev.x, y: ev.y, radius: 90 });
   }
 
-  // ── 商船补给：免费拿两件，但 8 秒后有追兵（取舍是"现在拿还是先清场"） ──
+  
   _updateMerchant(ev, dt, game) {
     if (ev.used) {
       if (ev.ambushT > 0) {
@@ -915,7 +915,7 @@ export class RunEvents {
     if (game.hud) game.hud.onEvent({ type: 'banner', text: '商船补给到手 · 8 秒后有追兵', color: '#8fe0c0', long: true });
   }
 
-  // ── 风暴眼：进去持续抢分，但船体一直在掉（高风险高回报，不用弹窗） ──
+  
   _updateStormEye(ev, dt, game) {
     ev.x += Math.cos(ev.driftA) * ev.def.drift * dt;
     ev.y += Math.sin(ev.driftA) * ev.def.drift * dt;
@@ -948,7 +948,7 @@ export class RunEvents {
     }
   }
 
-  // ── 遇难船员：挂钩后护送到救援浮标；绕路/时间压力是取舍 ──
+  
   _updateSurvivor(ev, dt, game) {
     if (ev.used) return;
     if (ev.owner < 0) {
@@ -964,7 +964,7 @@ export class RunEvents {
     }
     const p = (game.players || []).find((q) => q.id === ev.owner && !q.wreck && q.ship && q.ship.hp > 0);
     if (!p) { ev.dead = true; return; }
-    // 拖在船尾：位置平滑跟随，别瞬移
+    
     const bx = p.ship.x - Math.cos(p.ship.angle) * ev.def.follow;
     const by = p.ship.y - Math.sin(p.ship.angle) * ev.def.follow;
     ev.x += (bx - ev.x) * Math.min(1, dt * 3.2);
@@ -986,7 +986,7 @@ export class RunEvents {
     }
   }
 
-  // ── 绘制（世界坐标；game.render 已应用相机缩放）──
+  
   render(ctx, cam, time = 0) {
     if (this.anomaly) this.anomaly.render(ctx, cam, time, 'under');
     for (const ev of this.list) {
@@ -1011,15 +1011,15 @@ export class RunEvents {
       else if (ev.kind === 'tideBell') this._drawTideBell(ctx, px, py, time, ev);
       else if (ev.kind === 'wreckCache') this._drawWreckCache(ctx, px, py, time, ev);
       else if (ev.kind === 'fogLamp') this._drawFogLamp(ctx, px, py, time, ev);
-      // 专属事件/选项圈事件的名称压在地貌之上，统一放到 renderOver 里画
+      
       if (!ev.bio && !ev.choice) this._label(ctx, px, py, ev, cam.viewH, spr, art ? art.size : 0);
       ctx.restore();
     }
     this._edgePointer(ctx, cam, time);
   }
 
-  // 海域事件在屏幕外时，在画面边缘给一个指向 + 距离（只在它还没被处理时出现）：
-  // 事件贴着地貌出现，玩家常常整局都没看见；这个指针只做导航，不改任何结算。
+  
+  
   _edgePointer(ctx, cam, time) {
     if (!cam || !cam.viewW || !cam.viewH) return;
     const cx = cam.viewW / 2, cy = cam.viewH / 2;
@@ -1054,7 +1054,7 @@ export class RunEvents {
     }
   }
 
-  // 地貌之后补画一层：专属事件/选项圈事件的交互圈与名称不被珊瑚/浮冰/残骸盖住
+  
   renderOver(ctx, cam, time = 0) {
     if (this.anomaly) this.anomaly.render(ctx, cam, time, 'over');
     for (const ev of this.list) {
@@ -1069,7 +1069,7 @@ export class RunEvents {
     }
   }
 
-  // 成品图：按事件类型给一点点漂/转/呼吸，避免像贴纸；缺图时回退到矢量画法
+  
   _drawEventSprite(ctx, x, y, t, ev, spr, size) {
     let bob = 0, rot = 0, scale = 1;
     if (ev.kind === 'driftChest') {
@@ -1099,12 +1099,12 @@ export class RunEvents {
   _marker(ctx, x, y, ev, t) {
     const col = ev.def.color;
     const r = ev.def.radius;
-    // 可交互区域：双线 + 四向菱形铜码（与拾取物同族，替代圆光晕）
+    
     ctx.save();
     ctx.globalAlpha *= 0.55 + 0.2 * Math.sin(t * 2.2 + ev.phase);
     interactRing(ctx, x, y, r, col, t + ev.phase, { alpha: 0.92 });
     ctx.restore();
-    // 读条环（停留交互）；专属事件/选项圈事件的读条画在选项圈上
+    
     if (ev.hold > 0.02 && !ev.used && !ev.bio && !ev.choice) {
       const p = Math.min(1, ev.hold / RUN_EVENTS.hold);
       ctx.save();
@@ -1121,7 +1121,7 @@ export class RunEvents {
   _label(ctx, x, y, ev, viewH = 0, spr = null, size = 0) {
     const label = ev.used ? '' : ev.def.name;
     if (!label) return;
-    // 标签贴着成品图外沿：下半屏的事件放到图下方，避免文字压到上方另一只事件
+    
     let halfH = ev.def.radius * 0.75;
     if (spr && size) halfH = size * (spr.height / Math.max(spr.width, spr.height)) * 0.5;
     const below = viewH > 0 && y > viewH * 0.56;
@@ -1135,7 +1135,7 @@ export class RunEvents {
     ctx.restore();
   }
 
-  // 专属事件的取舍圈：靠近时亮起并显示读条，选哪个由船停在哪一圈决定
+  
   _drawBioOptions(ctx, ev, cam, px, py, t) {
     const opts = this._optionPositions(ev, cam);
     for (const o of opts) {
@@ -1170,11 +1170,11 @@ export class RunEvents {
         ctx.beginPath();
         ctx.arc(ox, oy, rr + 6, -Math.PI / 2, -Math.PI / 2 + TWO_PI * k);
         ctx.stroke();
-        // 读条文字：让玩家确认"停住了、在涨"
+        
         ctx.globalAlpha = 0.95;
         worldTag(ctx, ox, oy, k > 0.6 ? '快好了' : '停船中', { size: 11, accent: o.opt.color });
       } else if (ev.nearKey === o.opt.key) {
-        // 已经停进容差圈但还没开始读条：直接告诉玩家"别动"
+        
         ctx.globalAlpha = 0.95;
         worldTag(ctx, ox, oy, '停住 1 秒', { size: 11, accent: C.brassHi });
       }
@@ -1186,7 +1186,7 @@ export class RunEvents {
     }
   }
 
-  // 专属事件的矢量画法：直接贴着本图地貌的特征画，不另开贴图
+  
   _drawBioArt(ctx, x, y, t, ev) {
     const d = ev.bio;
     const pulse = 0.5 + 0.5 * Math.sin(t * 1.6 + ev.phase);
@@ -1228,7 +1228,7 @@ export class RunEvents {
         ctx.stroke();
       }
       ctx.restore();
-      // 冰下敲击：自下而上扩散的环
+      
       for (let i = 0; i < 3; i++) {
         const k = (t * 0.55 + i / 3 + ev.phase * 0.1) % 1;
         ctx.globalAlpha = (1 - k) * 0.6;
@@ -1260,7 +1260,7 @@ export class RunEvents {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // 断桅 + 还在晃的缆绳
+      
       ctx.beginPath();
       ctx.moveTo(4, -8); ctx.lineTo(14, -46);
       ctx.stroke();
@@ -1270,13 +1270,13 @@ export class RunEvents {
       ctx.moveTo(14, -46);
       ctx.quadraticCurveTo(34 + Math.sin(t * 1.2 + ev.phase) * 6, -20, 46, -6);
       ctx.stroke();
-      // 舱口下的怨气眼
+      
       const eye = 0.5 + 0.5 * Math.sin(t * 3 + ev.phase);
       ctx.globalAlpha = 0.5 + eye * 0.4;
       ctx.fillStyle = '#ffcf8a';
       ctx.beginPath(); ctx.arc(-12, 2, 4 + eye * 2, 0, TWO_PI); ctx.fill();
     } else if (d.kind === 'trenchHaul') {
-      // 吸力纹：一圈圈往沟心收
+      
       for (let i = 0; i < 3; i++) {
         const k = ((t * 0.35 + i / 3) % 1);
         ctx.globalAlpha = (1 - k) * 0.45;
@@ -1286,7 +1286,7 @@ export class RunEvents {
         ctx.arc(0, 0, 30 + k * 52, 0, TWO_PI);
         ctx.stroke();
       }
-      // 吊上来的货箱
+      
       ctx.globalAlpha = 0.95;
       ctx.strokeStyle = '#e8d8a0';
       ctx.lineWidth = 2;
@@ -1302,7 +1302,7 @@ export class RunEvents {
       ctx.moveTo(-18, -4); ctx.lineTo(18, -4);
       ctx.moveTo(0, -14); ctx.lineTo(0, 14);
       ctx.stroke();
-      // 上浮气泡
+      
       ctx.globalAlpha = 0.6;
       ctx.fillStyle = '#bfeaff';
       for (let i = 0; i < 4; i++) {
@@ -1312,7 +1312,7 @@ export class RunEvents {
         ctx.fill();
       }
     } else if (d.kind === 'villageBlaze') {
-      // 门洞 + 火舌 + 烟
+      
       ctx.fillStyle = 'rgba(24,14,10,0.7)';
       ctx.fillRect(-20, -8, 40, 24);
       ctx.strokeStyle = '#c8a878';
@@ -1347,7 +1347,7 @@ export class RunEvents {
     ctx.save();
     ctx.translate(x, y + bob);
     ctx.rotate(Math.sin(t * 0.6 + ev.phase) * 0.08);
-    // 木箱
+    
     ctx.fillStyle = '#4a3220';
     ctx.strokeStyle = '#b89458';
     ctx.lineWidth = 2;
@@ -1362,7 +1362,7 @@ export class RunEvents {
     ctx.moveTo(-4, -16); ctx.lineTo(-4, 16);
     ctx.moveTo(4, -16); ctx.lineTo(4, 16);
     ctx.stroke();
-    // 缝隙金光
+    
     ctx.globalAlpha *= 0.55 + 0.35 * Math.sin(t * 4 + ev.phase);
     ctx.fillStyle = '#ffe08a';
     ctx.fillRect(-9, -2, 18, 3);
@@ -1372,7 +1372,7 @@ export class RunEvents {
   _drawAltar(ctx, x, y, t, ev) {
     ctx.save();
     ctx.translate(x, y);
-    // 沉在水下的石台
+    
     ctx.fillStyle = 'rgba(40,34,58,0.85)';
     ctx.strokeStyle = '#c8a8ff';
     ctx.lineWidth = 2;
@@ -1383,14 +1383,14 @@ export class RunEvents {
     ctx.beginPath();
     ctx.ellipse(0, 0, 28, 18, 0, 0, TWO_PI);
     ctx.stroke();
-    // 中央血槽：献祭的视觉预告
+    
     const pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + ev.phase);
     ctx.globalAlpha *= 0.4 + 0.4 * pulse;
     ctx.fillStyle = '#ff6a7a';
     ctx.beginPath();
     ctx.ellipse(0, 0, 12 + pulse * 4, 7 + pulse * 3, 0, 0, TWO_PI);
     ctx.fill();
-    // 四角符文
+    
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#c8a8ff';
     for (let i = 0; i < 4; i++) {
@@ -1406,7 +1406,7 @@ export class RunEvents {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(Math.sin(t * 0.55 + ev.phase) * 0.06);
-    // 商船：厚船身 + 一只暖灯
+    
     ctx.fillStyle = '#2a3a34';
     ctx.strokeStyle = '#8fe0c0';
     ctx.lineWidth = 2;
@@ -1429,7 +1429,7 @@ export class RunEvents {
     ctx.beginPath();
     ctx.arc(0, -20, 5 + glow * 2, 0, TWO_PI);
     ctx.fill();
-    // 货箱
+    
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#6a4a2a';
     ctx.fillRect(20, -8, 12, 12);
@@ -1440,7 +1440,7 @@ export class RunEvents {
     const R = ev.def.radius;
     ctx.save();
     ctx.translate(x, y);
-    // 旋涡眼：内外反向旋转的弧线
+    
     for (let layer = 0; layer < 2; layer++) {
       const dir = layer ? -1 : 1;
       ctx.globalAlpha = layer ? 0.4 : 0.28;
@@ -1453,7 +1453,7 @@ export class RunEvents {
         ctx.stroke();
       }
     }
-    // 眼心
+    
     ctx.globalAlpha = 0.6;
     ctx.fillStyle = '#2a1010';
     ctx.beginPath();
@@ -1467,7 +1467,7 @@ export class RunEvents {
     ctx.restore();
   }
 
-  // 挂钩后到救援浮标的虚线：成品图与矢量回退共用
+  
   _drawSurvivorGuide(ctx, x, y, t, ev) {
     if (ev.owner < 0 || !ev.target) return;
     const tx = ev.target.x - ev.x + x;
@@ -1500,7 +1500,7 @@ export class RunEvents {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(Math.sin(t * 1.3 + ev.phase) * 0.12);
-    // 木筏
+    
     ctx.fillStyle = '#5a4026';
     ctx.strokeStyle = '#c8a878';
     ctx.lineWidth = 2;
@@ -1512,7 +1512,7 @@ export class RunEvents {
     ctx.moveTo(-20, -6); ctx.lineTo(20, -6);
     ctx.moveTo(-20, 6); ctx.lineTo(20, 6);
     ctx.stroke();
-    // 挥手的人
+    
     ctx.fillStyle = '#d8c8a8';
     ctx.beginPath();
     ctx.arc(0, -2, 4, 0, TWO_PI);
@@ -1531,7 +1531,7 @@ export class RunEvents {
     const col = ev.def.color || '#d8c7a4';
     ctx.save();
     ctx.translate(x, y);
-    // 浮标木架
+    
     ctx.fillStyle = '#2a3a34';
     ctx.strokeStyle = col;
     ctx.lineWidth = 2;
@@ -1543,7 +1543,7 @@ export class RunEvents {
     ctx.moveTo(-12, 16); ctx.lineTo(-2, -22);
     ctx.moveTo(12, 16); ctx.lineTo(2, -22);
     ctx.stroke();
-    // 铜钟（随波轻摆）
+    
     const sway = Math.sin(t * 1.6 + ev.phase) * 0.14;
     ctx.save();
     ctx.translate(0, -24);
@@ -1565,7 +1565,7 @@ export class RunEvents {
     ctx.fillStyle = '#4a3220';
     ctx.beginPath(); ctx.arc(0, 25, 3.5, 0, TWO_PI); ctx.fill();
     ctx.restore();
-    // 声波：未处理时一圈圈荡开
+    
     if (!ev.used) {
       for (let i = 0; i < 2; i++) {
         const k = (t * 0.6 + i * 0.5 + ev.phase * 0.1) % 1;
@@ -1586,26 +1586,26 @@ export class RunEvents {
     ctx.save();
     ctx.translate(x, y + bob);
     ctx.rotate(-0.14 + Math.sin(t * 0.6 + ev.phase) * 0.03);
-    // 半沉的木箱
+    
     ctx.fillStyle = '#3a2a1c';
     ctx.strokeStyle = col;
     ctx.lineWidth = 2.2;
     ctx.fillRect(-30, -18, 60, 38);
     ctx.strokeRect(-30, -18, 60, 38);
-    // 箱盖 + 铁扣
+    
     ctx.beginPath();
     ctx.moveTo(-30, -18); ctx.lineTo(-24, -28); ctx.lineTo(24, -28); ctx.lineTo(30, -18);
     ctx.stroke();
     ctx.fillStyle = '#8a6a3a';
     ctx.fillRect(-6, -22, 12, 10);
     ctx.strokeRect(-6, -22, 12, 10);
-    // 翘起的撬棍
+    
     ctx.strokeStyle = '#b89458';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(20, 12); ctx.lineTo(42, -30);
     ctx.stroke();
-    // 箱缝里的暗光
+    
     ctx.globalAlpha *= 0.5 + 0.35 * Math.sin(t * 3.2 + ev.phase);
     ctx.fillStyle = '#ffd98e';
     ctx.fillRect(-20, -6, 40, 3);
@@ -1617,7 +1617,7 @@ export class RunEvents {
     const bob = Math.sin(t * 1.4 + ev.phase) * 2.6;
     ctx.save();
     ctx.translate(x, y + bob);
-    // 浮底座
+    
     ctx.fillStyle = '#2a3a34';
     ctx.strokeStyle = col;
     ctx.lineWidth = 2;
@@ -1625,7 +1625,7 @@ export class RunEvents {
     ctx.ellipse(0, 22, 28, 10, 0, 0, TWO_PI);
     ctx.fill();
     ctx.stroke();
-    // 灯罩
+    
     ctx.fillStyle = 'rgba(216,199,164,0.22)';
     ctx.strokeStyle = col;
     ctx.lineWidth = 2.2;
@@ -1637,7 +1637,7 @@ export class RunEvents {
     ctx.beginPath();
     ctx.moveTo(-12, -18); ctx.lineTo(0, -28); ctx.lineTo(12, -18);
     ctx.stroke();
-    // 灯芯与光晕
+    
     const lit = ev.used && ev.mode === 'lamp' ? 1 : 0;
     const glow = lit ? 0.5 + 0.35 * Math.sin(t * 6 + ev.phase) : 0.25 + 0.15 * Math.sin(t * 2 + ev.phase);
     ctx.globalAlpha *= glow;

@@ -1,5 +1,5 @@
-// P21-07 五 Boss 二阶段 2.0：50–60% 血量触发；各图二阶段改写玩法（场地/弱点/弹幕形状/移动/召唤），
-// 不只是加速/加血。逻辑由 BiomeBoss 统一读取，Boss Rush / 试炼复用同一套 _enrage 与阶段步骤。
+
+
 export const BOSS_PHASE2 = {
   reef: {
     threshold: 0.56,

@@ -1,11 +1,11 @@
-// 船型规则级差异（P18-A5）
-// 只挂本船的行为/判定，不改 weapons 数值表、不改全局难度。
-// 规则位置：
-//   sail_riding     → cannon.js（顺浪追射一轮）
-//   ram_bow         → fish.js（船首锥形撞角 + 侧后方受撞）
-//   lantern_ward    → fish.js（灯域内饵鱼被弹开灼烧）
-//   icebreaker_dash → 本文件（冲刺沿途撞开并冻缓）
-//   fisher_trail    → 本文件（船尾渔火尾迹）
+
+
+
+
+
+
+
+
 import { CONFIG } from './config.js';
 import { fishDamageMul } from './content.js';
 import { applyStatus } from './statuses.js';
@@ -19,7 +19,7 @@ export function initShipRule(player, shipDef) {
   s.shipId = def.id || 'sail';
   s.shipRule = def.rule || '';
   s.ruleCfg = def.ruleCfg || {};
-  // 规则触发计数（仅取证，不影响玩法）
+  
   s.ruleStats = { sailFollow: 0, ramFront: 0, ramFlank: 0, wardRepel: 0, wardDanger: 0 };
   player.shipRuleState = {
     rule: s.shipRule,
@@ -89,7 +89,7 @@ function updateIcebreaker(dt, game, p) {
         f.x += Math.cos(away) * (cfg.knock || 38);
         f.y += Math.sin(away) * (cfg.knock || 38);
       }
-      // 熟练度 2 级：冲刺撞鱼会连带撞开身旁一条鱼（只推位置，不加伤害）
+      
       if (flags.chain) {
         const cr = 96;
         for (const o of fishes) {
@@ -113,19 +113,19 @@ function updateIcebreaker(dt, game, p) {
     }
   } else if (st.dashActive) {
     st.dashActive = false;
-    // 熟练度 3 级：冲刺终点留下寒潮减速区
+    
     if (flags.patch) {
       st.patches.push({ x: s.x, y: s.y, r: cfg.patchRadius || 52, life: 1.6, max: 1.6, tick: 0 });
       if (st.patches.length > 8) st.patches.shift();
       if (game.events) game.events.push({ type: 'icePatch', x: s.x, y: s.y, r: cfg.patchRadius || 52 });
     }
-    // 熟练度 5 级：一次冲刺撞到 ≥2 条鱼返还半数冷却
+    
     if (flags.refund && st.dashHits && st.dashHits.size >= (cfg.refundHits || 2) && p.actions) {
       p.actions.dashCd = Math.max(0, (p.actions.dashCd || 0) * 0.5);
     }
     st.dashHits = null;
   }
-  // 寒潮区持续：进入的鱼被冻缓；寿命到自动散
+  
   const fishes = (game.fishSchool && game.fishSchool.fishes) || [];
   for (let i = st.patches.length - 1; i >= 0; i--) {
     const pt = st.patches[i];
@@ -158,7 +158,7 @@ function updateFisher(dt, game, p) {
   if (s.speedNorm > 0.15 && st.emberT <= 0) {
     st.emberT = cfg.dropInterval || 0.22;
     const back = s.angle + Math.PI;
-    // 熟练度 2 级：渔火左右交替偏移，覆盖更宽（只改落点，不改数值）
+    
     let ox = 0, oy = 0;
     if (flags.weave) {
       st.emberSide = -(st.emberSide || 1);
@@ -203,7 +203,7 @@ function updateFisher(dt, game, p) {
       });
       st.stats.emberHits++;
       const killed = damageFish(game, p, f, cfg.tickDmg || 6, 'fire', st, 'emberKills');
-      // 熟练度 3 级：渔火点燃身旁一条鱼
+      
       if (flags.chain && !e._chainSet.has(f)) {
         e._chainSet.add(f);
         let near = null, nd = 116;
@@ -220,7 +220,7 @@ function updateFisher(dt, game, p) {
           damageFish(game, p, near, (cfg.tickDmg || 6) * 0.6, 'fire', st, 'emberKills');
         }
       }
-      // 熟练度 5 级：渔火击杀在原地留下新火种（有上限，避免无限增殖）
+      
       if (flags.spawn && killed) {
         const cap = cfg.maxEmbers || 18;
         if (st.embers.length < cap) {
@@ -236,7 +236,7 @@ function updateFisher(dt, game, p) {
   }
 }
 
-// 每帧推进：在鱼群移动/灯笼/状态结算之后调用，保证判定对应当帧位置。
+
 export function updateShipRules(dt, game) {
   if (!game || !game.players) return;
   for (const p of game.players) {
@@ -253,13 +253,13 @@ export function updateShipRules(dt, game) {
   }
 }
 
-// 世界层绘制：渔火尾迹画在鱼群之下（水面火光），不盖船体轮廓。
+
 export function renderShipRules(ctx, cam, game) {
   if (!ctx || !cam || !game || !game.players) return;
   for (const p of game.players) {
     const st = p && p.shipRuleState;
     if (!st) continue;
-    // 破冰号熟练度寒潮区：画在渔火/鱼群之下（只读状态，不参与判定）
+    
     if (st.patches && st.patches.length) {
       for (const pt of st.patches) {
         const k = Math.max(0, Math.min(1, pt.life / pt.max));
@@ -284,7 +284,7 @@ export function renderShipRules(ctx, cam, game) {
       const k = Math.max(0, Math.min(1, e.life / e.max));
       const x = e.x - cam.x, y = e.y - cam.y;
       ctx.save();
-      // 水面暖光：随剩余寿命缩小，不加纯白高光，不抢鱼/船轮廓
+      
       ctx.globalAlpha = 0.10 + 0.20 * k;
       ctx.fillStyle = '#d07a34';
       ctx.beginPath();

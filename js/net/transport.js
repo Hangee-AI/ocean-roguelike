@@ -1,5 +1,5 @@
-// WebSocket 传输适配：同一套 NetClient 逻辑跑在浏览器（开发页）和抖音小游戏（tt.connectSocket）上。
-// 返回统一的适配器：{ send(obj), close(code, reason), state, impl }
+
+
 import { MAX_PAYLOAD_BYTES } from './protocol.js';
 
 export function hasWebSocket() {
@@ -22,7 +22,7 @@ function browserTransport(url, handlers) {
   const ws = new WebSocket(url);
   ws.onopen = () => handlers.onOpen?.();
   ws.onmessage = (ev) => {
-    if (typeof ev.data !== 'string') return; // 服务端只发文本帧
+    if (typeof ev.data !== 'string') return; 
     if (ev.data.length > MAX_PAYLOAD_BYTES) return;
     const msg = safeParse(ev.data);
     if (msg) handlers.onMessage?.(msg);
@@ -36,7 +36,7 @@ function browserTransport(url, handlers) {
       if (ws.readyState === 1) ws.send(JSON.stringify(obj));
     },
     close(code = 1000, reason = '') {
-      try { ws.close(code, reason); } catch { /* ignore */ }
+      try { ws.close(code, reason); } catch {  }
     },
   };
 }
@@ -60,15 +60,15 @@ function ttTransport(url, handlers) {
     impl: 'tt',
     get state() { return 1; },
     send(obj) {
-      try { sock.send({ data: JSON.stringify(obj) }); } catch { /* ignore */ }
+      try { sock.send({ data: JSON.stringify(obj) }); } catch {  }
     },
     close() {
-      try { sock.close(); } catch { /* ignore */ }
+      try { sock.close(); } catch {  }
     },
   };
 }
 
-// transportFactory 允许测试注入；默认按运行环境选择
+
 export function createTransport(url, handlers, transportFactory = null) {
   if (transportFactory) return transportFactory(url, handlers);
   if (hasTTSocket()) return ttTransport(url, handlers);

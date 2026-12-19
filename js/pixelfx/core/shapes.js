@@ -1,11 +1,11 @@
-// Point lists for shapes effects keep reaching for: lightning paths, stars, polygons, trails.
+
 
 import { TAU } from "./math.js";
 
-/**
- * A jagged lightning path from (x0, y0) to (x1, y1) by midpoint displacement. jag is how far a midpoint
- * may move sideways, as a share of the segment's length. Returns [[x, y], ...].
- */
+
+
+
+
 export function bolt(r, x0, y0, x1, y1, { jag = 0.22, depth = 5 } = {}) {
   let pts = [[x0, y0], [x1, y1]];
   for (let d = 0; d < depth; d++) {
@@ -20,7 +20,7 @@ export function bolt(r, x0, y0, x1, y1, { jag = 0.22, depth = 5 } = {}) {
   return pts;
 }
 
-/** Forks off a bolt path: count branches, each up to len px long. Returns a list of paths. */
+
 export function forks(r, path, { count = 3, len = 20, jag = 0.3, spread = 0.9 } = {}) {
   const out = [];
   for (let k = 0; k < count; k++) {
@@ -32,7 +32,7 @@ export function forks(r, path, { count = 3, len = 20, jag = 0.3, spread = 0.9 } 
   return out;
 }
 
-/** A star: n points between radii r1 (tips) and r0 (inner corners). */
+
 export function star(cx, cy, r0, r1, n = 5, rot = -Math.PI / 2) {
   const pts = [];
   for (let i = 0; i < n * 2; i++) {
@@ -42,12 +42,12 @@ export function star(cx, cy, r0, r1, n = 5, rot = -Math.PI / 2) {
   return pts;
 }
 
-/** A regular polygon with n sides. */
+
 export function ngon(cx, cy, r, n = 6, rot = 0) {
   return Array.from({ length: n }, (_, i) => [cx + Math.cos(rot + (i * TAU) / n) * r, cy + Math.sin(rot + (i * TAU) / n) * r]);
 }
 
-/** Positions of pos(t - i * dt) for i = 0..n-1: a moving thing's trail, newest first. */
+
 export function trail(pos, t, n, dt) {
   const out = [];
   for (let i = 0; i < n; i++) out.push(pos(Math.max(0, t - i * dt)));

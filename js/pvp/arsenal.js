@@ -1,5 +1,5 @@
-// 竞技场 2.0：把单机真实武器组件接到 PvpSim。
-// 只做“主机权威 + 快照出口”，不依赖渲染；鱼/敌船都是武器可命中的目标。
+
+
 import { Cannon } from '../cannon.js';
 import { Lightning, FrostAura, Ballista, Mine, Beacon, Whalesong } from '../weapons.js';
 import { CONFIG } from '../config.js';
@@ -9,7 +9,7 @@ const FX_CAP = 24;
 const BULLET_CAP = 80;
 const BOLT_CAP = 24;
 
-// 把 sim 船包装成武器需要的 shape；hp/dead 都回写权威船
+
 export function makeWeaponShip(sim, ship) {
   const adapter = {
     kind: 'ship',
@@ -119,7 +119,7 @@ export function createArsenal(sim, ship) {
       beacon.update(dt, targets, events);
       whalesong.update(dt, targets, events);
 
-      // 武器事件补上开火者；命中敌船时记录最后来源
+      
       for (let i = start; i < events.length; i++) {
         const e = events[i];
         if (e.by === undefined) e.by = ship.id;
@@ -160,7 +160,7 @@ export function createArsenal(sim, ship) {
         out.fx.push({ k: 'muzzle', x: r1(b.x), y: r1(b.y), a: r1(b.angle || 0), life: r1(b.t) });
       }
 
-      // 水雷/声波/灯塔光束：客机需要看到持续实体
+      
       if (!out.mines) out.mines = [];
       const mineBase = out.mines.length;
       for (const m of mine.mines) {

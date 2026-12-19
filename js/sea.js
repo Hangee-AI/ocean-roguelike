@@ -1,7 +1,7 @@
-// 海面波场（设计文档 §6.1：五层正弦波叠加）
-// 职责：玩法层波高/梯度查询（浪推船、鱼半没水、船体横摇）
-// 渲染：由 seagl.js 的 fragment shader 接管（同一套波参数，GPU 逐像素）
-// 海底/水体透明度：由 seabed.js 提供纹理，GL 采样
+
+
+
+
 import { CONFIG } from './config.js';
 
 const TWO_PI = Math.PI * 2;
@@ -12,12 +12,12 @@ export class Sea {
     this.layers = CONFIG.sea.layers;
     this.ampSum = this.layers.reduce((s, l) => s + l.amp, 0);
     this.time = 0;
-    // 浪档倍率（§6.2）：1=平静；随压力曲线升到风暴巨浪，平滑过渡
+    
     this.surge = 1;
-    this.gust = 0;          // 阵风强度 0..1（缓慢起伏，叠加在 surge 上）
+    this.gust = 0;          
     this.windAngle = CONFIG.sea.wind.baseAngle;
     this.windDir = { x: Math.cos(this.windAngle), y: Math.sin(this.windAngle) };
-    this._rot = [];         // 每帧按风向旋转后的波参数缓存
+    this._rot = [];         
     this._waves = this.layers.map((l) => {
       const k = TWO_PI / l.wavelength;
       return {
@@ -33,7 +33,7 @@ export class Sea {
     this.surge += (target - this.surge) * k;
   }
 
-  // 风场：风向缓慢偏摆 + 阵风周期
+  
   _refreshWind(t) {
     const w = CONFIG.sea.wind;
     this.windAngle = w.baseAngle + Math.sin(t * TWO_PI / w.veerPeriod) * w.veerAmp
@@ -56,7 +56,7 @@ export class Sea {
     }
   }
 
-  // 波高场：归一化 [-surge, surge]（平静时与旧版一致）
+  
   heightAt(x, y, t = this.time) {
     let h = 0;
     const surge = this.surge;
@@ -66,7 +66,7 @@ export class Sea {
     return h / this.ampSum;
   }
 
-  // 波高梯度（解析求导；浪推方向=下坡方向，§6.2）
+  
   gradientAt(x, y, t = this.time) {
     let gx = 0, gy = 0;
     const surge = this.surge;
@@ -78,7 +78,7 @@ export class Sea {
     return { gx: gx / this.ampSum, gy: gy / this.ampSum };
   }
 
-  // 洋流：沿航道线段的最短投影，返回速度向量（px/s）
+  
   currentAt(x, y) {
     const lanes = (this.mapGen && this.mapGen.map && this.mapGen.map.currents) || [];
     if (!lanes.length) return { x: 0, y: 0, k: 0 };
@@ -93,7 +93,7 @@ export class Sea {
       const d = Math.hypot(x - px, y - py);
       const w = L.width * CONFIG.sea.current.widthScale;
       if (d >= w) continue;
-      // 中心最强、边缘平滑收束；两端也有淡出，避免航道端口"撞墙"
+      
       const edge = 1 - d / w;
       const ends = Math.min(1, Math.min(t, 1 - t) * 5 + 0.25);
       const k = edge * edge * ends * (L.strength || 1);

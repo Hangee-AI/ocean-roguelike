@@ -1,33 +1,33 @@
-// Simulated particles, debris and lights, for effects that want real physics: sparks that streak and bounce
-// off the floor, shards that tumble and settle, vapour and smoke that swell and thin, lights that flare and die.
-// Adapted from Sprite Fusion's open-source pixel art VFX (https://www.spritefusion.com/pixel-art-vfx),
-// MIT License, Copyright (c) 2026 Hugo Duprez. Units here are art pixels and seconds; draw through a Painter,
-// so effects stay in local space and mirror or rotate like any other.
+
+
+
+
+
 
 import { Rng, clamp, TAU } from "./math.js";
 import { hex, scale, mix, rgb, WHITE } from "./color.js";
 
-export const GRAVITY = 950; // px/s²
+export const GRAVITY = 950; 
 const CROSS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const DIAG = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 const HOT = ["#fff3a6", "#ffe26b", "#ff8a2a", "#f2561d"].map(hex);
-/** Fire from white-hot to smouldering, and smoke from fresh to thin: the ramps FIRE puffs and SMOKE walk down. */
+
 export const FIRE_RAMP = ["#ffffff", "#fff3a6", "#ffe26b", "#ffc23d", "#ff8a2a", "#f2561d", "#c9281f", "#8a1f17", "#4a1712"].map(hex);
 export const SMOKE_RAMP = ["#7b6f72", "#5d5660", "#433d48", "#2b2630", "#1a171e"].map(hex);
 const rampAt = (r, t) => r[Math.min(r.length - 1, Math.max(0, Math.floor(t * r.length)))];
 
-/** Particle kinds. */
+
 export const P = { SPARK: 0, MOTE: 1, STREAK: 2, FLAKE: 3, VAPOUR: 4, DUST: 5, STAR: 6, EMBER: 7, SMOKE: 8, FIRE: 9, BRAND: 10, GRIT: 11 };
-/** Particle flags: SMOKES (a FIRE puff leaves smoke when it dies), BIG (bigger, slower smoke), BACK (draw behind). */
+
 export const PF = { SMOKES: 1, BIG: 2, BACK: 4 };
 const SOFT = new Set([P.VAPOUR, P.DUST, P.SMOKE]);
 
-/**
- * A particle system. opts: { seed, ground: (x) => floor y (local px; sparks bounce on it), sparks: [head..tail]
- * colors for SPARK, haze: color vapour glows with }.
- * spawn(kind, x, y, vx, vy, life, color, size); update(dt); draw(p, layer): "back" draws the soft kinds
- * (vapour, dust, smoke), "front" the rest, nothing for both.
- */
+
+
+
+
+
+
 export class Particles {
   constructor(opts = {}) {
     this.R = opts.rng ?? new Rng(opts.seed ?? 1);
@@ -36,9 +36,9 @@ export class Particles {
     this.ground = opts.ground ?? (() => Infinity);
     this.sparks = (opts.sparks ?? HOT).map(hex);
     this.haze = opts.haze === undefined ? null : hex(opts.haze);
-    this.onLand = opts.onLand ?? null; // (x, y) when a BRAND hits the floor
+    this.onLand = opts.onLand ?? null; 
   }
-  /** delay: seconds before it appears; flag: PF bits. col 0 lets FIRE and SMOKE use their own ramps. */
+  
   spawn(k, x, y, vx, vy, life, col = WHITE, size = 1, delay = 0, flag = 0) {
     this.list.push({ k, x, y, vx, vy, life, max: life, col: col ? hex(col) : 0, size, seed: this.R.next() * 100, delay, flag });
   }
@@ -82,7 +82,7 @@ export class Particles {
           continue;
         }
         case P.BRAND: {
-          // a burning chunk: arcs, trails flame, and starts a little fire where it lands
+          
           p.vy += GRAVITY * 0.8 * dt;
           p.vx -= p.vx * 0.9 * dt;
           if (R.chance(0.9 * Math.min(1, dt * 60))) this.spawn(P.FIRE, p.x, p.y, p.vx * 0.1 + R.range(-7, 7), p.vy * 0.1 - 10, R.range(0.16, 0.32), 0, R.range(0.9, 1.7) * (0.5 + (p.life / p.max) * 0.6), 0, R.chance(0.4) ? PF.SMOKES : 0);
@@ -175,7 +175,7 @@ export class Particles {
         }
         case P.DUST: p.disc(x, y, q.size * (0.6 + (1 - k) * 0.9), q.col, Math.pow(k, 1.3) * 0.7); break;
         case P.SMOKE: {
-          // three soft discs: a body, a denser core sitting low, a lit cap while it's young
+          
           const age = 1 - k, big = q.flag & PF.BIG;
           const r = q.size * (0.65 + Math.min(1, age * 2.5) * 0.45 + age * (big ? 0.5 : 0.4));
           const a = Math.min(1, age * 12) * Math.min(1, k * 2.4) * (big ? 0.7 : 0.58);
@@ -186,7 +186,7 @@ export class Particles {
           break;
         }
         case P.FIRE: {
-          // a ball of flame that cools down the ramp as it rises: a darker rim, a lit core, a tongue on top
+          
           const age = 1 - k, heat = Math.min(0.999, Math.pow(age, 0.62) + (q.seed % 1) * 0.1), F = FIRE_RAMP, n = F.length;
           const idx = Math.min(n - 2, Math.floor(heat * (n - 1)));
           const r = q.size * (0.55 + 0.45 * Math.min(1, age * 7)) * (1 - age * 0.55), c = F[idx];
@@ -221,7 +221,7 @@ export class Particles {
           break;
         }
         default: {
-          // STAR: a twinkling cross, arms set by size
+          
           const tw = 0.6 + 0.4 * Math.sin(this.t * (8 + (q.seed % 5)) + q.seed);
           if (q.size < 1) {
             if (tw * k > 0.25) p.px(x, y, tw > 0.8 ? WHITE : q.col);
@@ -235,10 +235,10 @@ export class Particles {
   }
 }
 
-/**
- * Little fires burning where something landed: add(x, y, life, power) feeds FIRE puffs (and the odd ember)
- * into a particle system, fading over its life. update(dt); drawBack(p) adds a hot pixel and a glow at its foot.
- */
+
+
+
+
 export class Blazes {
   constructor(ps) {
     this.ps = ps;
@@ -275,13 +275,13 @@ export class Blazes {
   }
 }
 
-/** Debris kinds. */
+
 export const B = { SHARD: 0, CHUNK: 1, DRIP: 2 };
 
-/**
- * Rigid debris that tumbles, bounces and settles. add({ kind, x, y, vx, vy, a, va, s (size), c (color), ramp
- * (chunk shading, dark to bright), g (gravity scale), drag, bounce, life }); update(dt); draw(p).
- */
+
+
+
+
 export class Bits {
   constructor(opts = {}) {
     this.list = [];
@@ -325,7 +325,7 @@ export class Bits {
         p.dot(b.x, b.y, hex(b.c), a);
         p.dot(b.x, b.y - 1, hex(b.c), a * 0.5);
       } else {
-        // a shaded chunk: lit top-left, dark bottom-right, a dark rim
+        
         const R = (b.ramp ?? ["#1c2030", "#3a4a66", "#6e86a8", "#a8c0dc", "#e8f2ff"]).map(hex), n = R.length;
         const x = Math.round(b.x), y = Math.round(b.y), r = Math.ceil(b.s) + 1;
         for (let py = -r; py <= r; py++)
@@ -340,7 +340,7 @@ export class Bits {
   }
 }
 
-/** Lights that flare and die: add(x, y, r, color, k, life); update(dt); draw(p). */
+
 export class Lights {
   constructor() {
     this.list = [];
@@ -359,7 +359,7 @@ export class Lights {
   }
 }
 
-/** A star glint: arms of length arm in color c with tips in tip, a white heart, light. */
+
 export function sparkle(p, x, y, arm, c, tip = c, k = 0.6) {
   const n = Math.round(arm);
   if (n < 1) return;
@@ -374,7 +374,7 @@ export function sparkle(p, x, y, arm, c, tip = c, k = 0.6) {
   p.glow(x, y, 4 + n * 2, c, k);
 }
 
-/** An 8-ray flare: long rays on the axes, shorter between, fading out along their length. ramp dark to bright. */
+
 export function flare(p, x, y, L, k, ramp) {
   if (L < 1) return;
   const R = ramp.map(hex), n = R.length;
@@ -387,11 +387,11 @@ export function flare(p, x, y, L, k, ramp) {
   }
 }
 
-/**
- * A ring on a tilted plane (sy squashes it: 0.16 lies on the floor, 1 stands up), thickness th inward, alpha k,
- * colored by depth through the band with ramp (dark to bright). keep(angle) picks which part to draw, so the
- * far half can go behind things and the near half in front: (g) => Math.sin(g) < 0 is the far half.
- */
+
+
+
+
+
 export function band(p, cx, cy, r, sy, th, k, ramp, keep = () => true, hot = false) {
   if (r <= 0 || k <= 0) return;
   const R = ramp.map(hex), n = R.length;
@@ -405,11 +405,11 @@ export function band(p, cx, cy, r, sy, th, k, ramp, keep = () => true, hot = fal
   }
 }
 
-/**
- * A faceted crystal spike standing on (x, base), height h, base width w, leaning lean px at the tip, shaded in
- * ramp (dark to bright, 6+ steps): a lit ridge, a bright left face, a darker right face, a dark rim.
- * opts: { a (alpha), white (flash it white), glint (0..1 height of a sweeping highlight, or -1) }.
- */
+
+
+
+
+
 export function crystal(p, x, base, h, w, lean, ramp, opts = {}) {
   if (h < 1.5) return;
   const R = ramp.map(hex), n = R.length, C = (i) => R[Math.max(0, n - 1 - i)];

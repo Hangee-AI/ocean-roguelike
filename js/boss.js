@@ -1,6 +1,6 @@
-// 收尾勾 BOSS（§5.3 2:50 深海巨兽上涌 / 附录待补）
-// 设计：站桩巨兽三次"破水横扫"（红色扇区预警）逼走位；扫完力竭，贴身才能输出。
-// 击杀给大额分数+遗物；没击杀也不影响正常撤离（收尾钩是机会不是门槛）。
+
+
+
 import { CONFIG } from './config.js';
 import { dangerPath, WARN } from './artstyle.js';
 
@@ -10,9 +10,9 @@ export class Boss {
   constructor(map, rand, type = 'beast') {
     this.map = map;
     this.rand = rand;
-    this.type = type;       // 'beast' 深海巨兽 / 'nest' 沉船母巢（路线图 §3 第 2 BOSS）
+    this.type = type;       
     this.active = false;
-    this.state = 'idle';    // idle → rise → telegraph → sweep → recover … → leave / dead
+    this.state = 'idle';    
     this.timer = 0;
     this.x = map.center.x;
     this.y = map.center.y;
@@ -24,14 +24,14 @@ export class Boss {
     this.pendingShake = 0;
     this.killed = false;
     this.time = 0;
-    this.spawnT = 0;        // 上涌进度 0→1（渲染用）
+    this.spawnT = 0;        
     this.alerted = false;
-    this.tentacles = [];    // 触手岩柱（临时地形）
-    this.done = false;      // 已死亡/已离场：本局不再自动上涌
-    this.enraged = false;   // 二阶段：低血暴怒
+    this.tentacles = [];    
+    this.done = false;      
+    this.enraged = false;   
     this._hintedRecover = false;
-    this.rageFxT = 0;       // 暴怒冲击波余焰（渲染用，不参与判定）
-    this.tier = 'high';     // 渲染档位由 game 注入：low 关掉附加光效，保住巨兽剪影
+    this.rageFxT = 0;       
+    this.tier = 'high';     
   }
 
   get bossName() {
@@ -42,7 +42,7 @@ export class Boss {
     return this.type === 'nest' ? CONFIG.bossNest.hp : CONFIG.boss.hp;
   }
 
-  // anchor：上涌位置（安全圈中心；没有风暴则地图中心）
+  
   spawn(anchor) {
     const b = CONFIG.boss;
     this.active = true;
@@ -76,12 +76,12 @@ export class Boss {
     });
   }
 
-  // ── 触手变地形：上涌时在巨兽四周立起触手，作为可碰撞的临时礁石 ──
+  
   _spawnTentacles(n = CONFIG.boss.tentacles) {
     const b = CONFIG.boss;
     for (let i = 0; i < n; i++) {
       let x = this.x, y = this.y, ok = false;
-      // 尽量避开已有礁石，找不到空位也照样落下（地形本来就会挤）
+      
       for (let tries = 0; tries < 10 && !ok; tries++) {
         const a = (i / n) * TWO_PI + this.rand() * 0.7;
         const d = b.tentacleRing[0] + this.rand() * (b.tentacleRing[1] - b.tentacleRing[0]);
@@ -98,7 +98,7 @@ export class Boss {
         age: 0, sway: this.rand() * TWO_PI,
         phase: 'rise', life: 0, cds: {}, rock: null,
       };
-      // 直接挂进地图礁石表：船体碰撞/弹开逻辑零改动就能生效
+      
       t.rock = { x, y, r: b.tentacleRadius, tentacle: true, sunk: false };
       this.map.rocks.push(t.rock);
       this.tentacles.push(t);
@@ -118,7 +118,7 @@ export class Boss {
       if (t.phase === 'sink') continue;
       t.phase = 'sink';
       t.life = b.tentacleSink;
-      // 立即撤掉碰撞体，避免"已经沉了还挡路"的假碰撞
+      
       this._removeRock(t);
     }
   }
@@ -160,7 +160,7 @@ export class Boss {
     }
   }
 
-  // 二阶段暴怒：补横扫、缩前摇、再立触手，把"力竭输出窗口"变成真正的风险选择
+  
   _enrage(events) {
     const b = CONFIG.boss;
     this.enraged = true;
@@ -186,7 +186,7 @@ export class Boss {
     this._events = events;
     this.time += dt;
     if (!this.active) {
-      // 一局只上涌一次：死过/离场后不再自动触发（否则 170s 后每帧都会重新召唤）
+      
       if (!this.done && time >= b.at) this.spawn(anchor);
       return;
     }
@@ -209,9 +209,9 @@ export class Boss {
       return;
     }
 
-    // 力竭窗口：贴身造成的伤害（越近越高）
+    
     if (this.state === 'recover') {
-      // 沉船母巢：力竭期间分批吐小怪（由 game 层负责真正生成，Boss 只发指令）
+      
       if (this.type === 'nest' && this._summonLeft > 0) {
         this._summonT -= dt;
         if (this._summonT <= 0) {
@@ -253,7 +253,7 @@ export class Boss {
         if (this.timer <= 0) this._beginTelegraph(target);
         break;
       case 'telegraph':
-        // 前摇期间缓慢转向目标，给玩家"往哪边扫"的可读信息
+        
         if (target) {
           const want = Math.atan2(target.y - this.y, target.x - this.x);
           const turn = b.turnSpeed * (this.enraged ? b.enrageTurnMul : 1);
@@ -268,7 +268,7 @@ export class Boss {
         }
         break;
       case 'sweep': {
-        // 命中判定：扇区内且未挨过这一扫
+        
         if (!this.sweepHit) {
           const hit = alive.find((s) => this._inSweep(s));
           if (hit) {
@@ -281,10 +281,10 @@ export class Boss {
         }
         if (this.timer <= 0) {
           this.sweepsLeft--;
-          // 横扫用完：力竭时间长一些（最后的输出窗口）
+          
           this.state = 'recover';
           this.timer = this.sweepsLeft <= 0 ? b.recover * 1.8 : b.recover;
-          // 沉船母巢：力竭窗口会吐小怪（召唤），逼玩家在"输出 Boss"和"清小怪"间取舍
+          
           if (this.type === 'nest') {
             const n = CONFIG.bossNest;
             this._summonLeft = n.summonMax;
@@ -344,7 +344,7 @@ export class Boss {
     events.push({ type: 'banner', text: `斩杀${this.bossName} · 遗物散落海面`, color: '#ffd98e' });
   }
 
-  // 水下巨影（船下方）：上涌时从深处顶起——先见水幕/气泡/涟漪，再见本体
+  
   renderUnder(ctx, cam, sea) {
     if (!this.active) return;
     const t = sea ? sea.time : this.time;
@@ -354,17 +354,17 @@ export class Boss {
     if (r < 4) return;
     ctx.save();
     ctx.translate(px, py);
-    // 体型压迫：靠更大的暗影、上涌水幕与动作给出层级，不再套呼吸光环
-    // 水体暗影：随上涌扩大加深，先把"下面有东西"立住
+    
+    
     ctx.globalAlpha = 0.42 * k;
     ctx.fillStyle = '#03101a';
     ctx.beginPath();
     ctx.ellipse(0, 0, r * 1.55, r * 1.02, Math.sin(t * 0.5) * 0.08, 0, TWO_PI);
     ctx.fill();
-    // 上涌水幕：外扩涟漪 + 翻涌水花 + 上升气泡
+    
     this._renderRiseWater(ctx, r, t, k);
     if (this.state === 'dead') {
-      // 沉没演出：墨云扩散 + 躯体下沉淡出，1.6 秒内把"巨兽死了"说清楚
+      
       const p = Math.min(1, 1 - Math.max(0, this.timer) / 1.6);
       ctx.globalAlpha = (1 - p) * 0.62;
       ctx.fillStyle = '#041018';
@@ -379,20 +379,20 @@ export class Boss {
       else this._renderBeastBody(ctx, rr, t, (1 - p) * 0.85);
       ctx.restore();
     } else {
-      // 水下半透明 → 完全出水；出水后轮廓更实
+      
       ctx.globalAlpha = 0.55 + 0.45 * k;
       if (this.type === 'nest') this._renderNestBody(ctx, r, t);
       else this._renderBeastBody(ctx, r, t);
     }
-    // 暴怒：躯体四周炸开一圈赤红冲击波（替代通用爆点，避免紫白闪光盖住造型）
+    
     if (this.rageFxT > 0) this._renderRageWave(ctx, r, t);
     ctx.restore();
     this._renderTentacles(ctx, cam, true);
   }
 
-  // 上涌水幕：水面被从下顶开的三圈涟漪、体侧白浪、翻滚气泡
+  
   _renderRiseWater(ctx, r, t, k) {
-    const surge = Math.max(0, 1 - k); // 上涌余势：越早越猛
+    const surge = Math.max(0, 1 - k); 
     if (surge <= 0.01) return;
     ctx.save();
     for (let i = 0; i < 3; i++) {
@@ -404,7 +404,7 @@ export class Boss {
       ctx.ellipse(0, 0, r * (0.5 + p * 1.2), r * (0.31 + p * 0.8), 0, 0, TWO_PI);
       ctx.stroke();
     }
-    // 翻涌水花：沿体侧向上喷的白浪
+    
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * TWO_PI + t * 0.25;
       const lift = (0.55 + 0.45 * Math.sin(i * 2.3 + t * 3.2)) * surge;
@@ -419,7 +419,7 @@ export class Boss {
       );
       ctx.fill();
     }
-    // 上升气泡：在水幕里翻滚
+    
     ctx.fillStyle = 'rgba(196,242,246,0.85)';
     for (let i = 0; i < 12; i++) {
       const seed = (i * 53 % 17) / 17;
@@ -434,13 +434,13 @@ export class Boss {
     ctx.restore();
   }
 
-  // 深海巨兽：纺锤巨躯 + 分叉尾鳍 + 背脊棘 + 冷光双眼（俯视也保留体侧剪影）
+  
   _renderBeastBody(ctx, r, t, rim = 0) {
     const baseA = ctx.globalAlpha;
     ctx.save();
     const breathe = 1 + Math.sin(t * 1.1) * 0.014;
     ctx.scale(breathe, breathe);
-    // 分叉尾鳍（左）
+    
     ctx.fillStyle = '#0a2028';
     ctx.strokeStyle = 'rgba(120,200,212,0.3)';
     ctx.lineWidth = 2;
@@ -452,7 +452,7 @@ export class Boss {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // 胸鳍（两舷后掠）
+    
     for (const s of [-1, 1]) {
       ctx.beginPath();
       ctx.moveTo(r * 0.18, s * r * 0.3);
@@ -462,7 +462,7 @@ export class Boss {
       ctx.fillStyle = '#0a2129';
       ctx.fill();
     }
-    // 主躯干：前圆后收的纺锤
+    
     const g = ctx.createLinearGradient(0, -r * 0.52, 0, r * 0.52);
     g.addColorStop(0, '#1a4c58');
     g.addColorStop(0.5, '#0e2c36');
@@ -476,15 +476,15 @@ export class Boss {
     ctx.closePath();
     ctx.fillStyle = g;
     ctx.fill();
-    // 常驻冷色描边：深色海水里先把巨兽剪影从背景拉出来（护甲/暴怒换暖色）
+    
     ctx.save();
     ctx.globalAlpha = baseA * (this.enraged ? 0.72 : 0.55);
     ctx.strokeStyle = this.enraged ? 'rgba(255,150,110,0.8)' : 'rgba(145,235,255,0.62)';
     ctx.lineWidth = 2.4;
     ctx.stroke();
     ctx.restore();
-    // 死亡时不再勾冷光边：靠体型下沉和泡沫环表达"巨物沉没"
-    // 背脊棘：沿中轴由前向后递减
+    
+    
     ctx.fillStyle = '#08202a';
     for (let i = 0; i < 8; i++) {
       const f = i / 7;
@@ -497,14 +497,14 @@ export class Boss {
       ctx.closePath();
       ctx.fill();
     }
-    // 吻端嘴缝
+    
     ctx.strokeStyle = 'rgba(140,215,225,0.55)';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(r * 0.12, r * 0.06);
     ctx.quadraticCurveTo(r * 0.55, r * 0.16, r * 0.9, r * 0.02);
     ctx.stroke();
-    // 双眼：深色眼窝 + 一点哑光高光，靠大小和位置给压力，不再发光
+    
     const eye = 0.6 + 0.25 * Math.sin(t * 3);
     for (const sx of [-0.02, 0.2]) {
       ctx.globalAlpha = baseA * (0.55 + eye * 0.25);
@@ -519,7 +519,7 @@ export class Boss {
       ctx.fill();
     }
     ctx.globalAlpha = baseA;
-    // 体侧鳞脊：用暗色凸起代替荧光斑点
+    
     ctx.fillStyle = 'rgba(6,26,32,0.85)';
     for (let i = 0; i < 5; i++) {
       const x = r * (0.2 - i * 0.22);
@@ -528,7 +528,7 @@ export class Boss {
       ctx.ellipse(x, y, 3.4, 1.8, 0.3, 0, TWO_PI);
       ctx.fill();
     }
-    // 轮廓光：出水时把剪影从黑水里拉出来
+    
     ctx.strokeStyle = 'rgba(150,235,245,0.35)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
@@ -538,11 +538,11 @@ export class Boss {
     ctx.restore();
   }
 
-  // 沉船母巢：右尖船首、左断尾的残骸 + 肋骨 + 断桅 + 中央孵化核心
+  
   _renderNestBody(ctx, r, t) {
     const baseA = ctx.globalAlpha;
     ctx.save();
-    // 断裂船体
+    
     const g = ctx.createLinearGradient(0, -r * 0.55, 0, r * 0.55);
     g.addColorStop(0, '#3a2a1a');
     g.addColorStop(0.55, '#241a12');
@@ -561,7 +561,7 @@ export class Boss {
     ctx.strokeStyle = 'rgba(200,160,116,0.42)';
     ctx.lineWidth = 2.5;
     ctx.stroke();
-    // 甲板板缝
+    
     ctx.strokeStyle = 'rgba(120,92,62,0.5)';
     ctx.lineWidth = 1.4;
     for (let i = -2; i <= 2; i++) {
@@ -570,7 +570,7 @@ export class Boss {
       ctx.quadraticCurveTo(r * 0.15, i * r * 0.17, r * 0.8, i * r * 0.06);
       ctx.stroke();
     }
-    // 船肋骨
+    
     ctx.strokeStyle = 'rgba(150,112,74,0.72)';
     ctx.lineWidth = 2.4;
     for (let i = -3; i <= 3; i++) {
@@ -582,7 +582,7 @@ export class Boss {
       ctx.quadraticCurveTo(x * 1.3, 0, x, bot);
       ctx.stroke();
     }
-    // 断桅与残帆
+    
     ctx.lineCap = 'round';
     ctx.strokeStyle = '#3a2a1a';
     ctx.lineWidth = 5;
@@ -603,7 +603,7 @@ export class Boss {
     ctx.lineTo(r * 0.52, -r * 0.12);
     ctx.closePath();
     ctx.fill();
-    // 中央孵化核心：脉动橙光（暖色与冷海对比，远远就能认出母巢）
+    
     const core = 0.55 + 0.45 * Math.sin(t * 2.4);
     ctx.globalAlpha = baseA * (0.3 + core * 0.34);
     ctx.fillStyle = '#ffb060';
@@ -615,7 +615,7 @@ export class Boss {
     ctx.beginPath();
     ctx.arc(0, 0, r * 0.1, 0, TWO_PI);
     ctx.fill();
-    // 核心裂纹射线
+    
     ctx.globalAlpha = baseA * (0.2 + core * 0.25);
     ctx.strokeStyle = '#ffca7a';
     ctx.lineWidth = 1.6;
@@ -627,7 +627,7 @@ export class Boss {
       ctx.stroke();
     }
     ctx.globalAlpha = baseA;
-    // 力竭期：核心增伤圈，明确告诉玩家"贴近这里打"
+    
     if (this.state === 'recover') {
       ctx.globalAlpha = baseA * (0.35 + 0.25 * Math.sin(t * 5));
       ctx.strokeStyle = '#ffce7a';
@@ -639,7 +639,7 @@ export class Boss {
       ctx.setLineDash([]);
       ctx.globalAlpha = baseA;
     }
-    // 漂浮碎木/铁链
+    
     ctx.globalAlpha = baseA * 0.45;
     ctx.strokeStyle = '#8a7a62';
     ctx.lineWidth = 1.2;
@@ -652,9 +652,9 @@ export class Boss {
     ctx.restore();
   }
 
-  // 暴怒冲击波：赤红外扩环 + 火星，替代通用紫白爆点
+  
   _renderRageWave(ctx, r, t) {
-    const k = this.rageFxT / 0.9; // 1 → 0
+    const k = this.rageFxT / 0.9; 
     ctx.save();
     ctx.strokeStyle = '#ff7a5c';
     ctx.lineWidth = 3 + (1 - k) * 5;
@@ -674,7 +674,7 @@ export class Boss {
     ctx.restore();
   }
 
-  // 触手：俯视看是一圈盘起的粗触手（真正挡船的礁石），上涌时从小长到满
+  
   _renderTentacles(ctx, cam, under) {
     const b = CONFIG.boss;
     const nest = this.type === 'nest';
@@ -691,7 +691,7 @@ export class Boss {
       const turns = 1.55;
       const spin = t.sway * 0.35 + t0 * 0.12;
       if (under) {
-        // 主体：螺旋逐段描边，越往外越细（不用逐帧渐变，保帧率）
+        
         ctx.lineCap = 'round';
         const steps = 26;
         for (let i = 0; i < steps; i++) {
@@ -709,7 +709,7 @@ export class Boss {
             : (f0 < 0.45 ? '#0a2028' : '#123943');
           ctx.stroke();
         }
-        // 吸盘：沿触手外侧的浅色斑点
+        
         ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t.sway * 2);
         ctx.fillStyle = nest ? '#b08a5e' : '#86bcc2';
         for (let i = 1; i <= 7; i++) {
@@ -720,14 +720,14 @@ export class Boss {
           ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, (3.0 - f * 1.6) * k, 0, TWO_PI);
           ctx.fill();
         }
-        // 出水暗影：压住底座，读得出"从水下顶上来"
+        
         ctx.globalAlpha = 0.3 * k;
         ctx.fillStyle = '#02121a';
         ctx.beginPath();
         ctx.ellipse(0, 2, R * 1.22, R * 1.04, 0, 0, TWO_PI);
         ctx.fill();
       } else {
-        // 水面层：把触手主体再画一遍（更亮），保证横扫预警扇区盖上来后仍看得见地形
+        
         ctx.lineCap = 'round';
         const steps = 26;
         for (let i = 0; i < steps; i++) {
@@ -736,7 +736,7 @@ export class Boss {
           const a1 = spin + f1 * turns * TWO_PI;
           const r0 = R * (0.16 + 0.84 * f0);
           const r1 = R * (0.16 + 0.84 * f1);
-          // 深色描边打底，浅色主体压在中间：在黑水与红色扇区上都读得出轮廓
+          
           ctx.globalAlpha = 0.55 * k;
           ctx.strokeStyle = nest ? '#140d07' : '#05141b';
           ctx.lineWidth = t.r * (1.0 - 0.62 * f0) * 2.2 * k;
@@ -754,7 +754,7 @@ export class Boss {
           ctx.lineTo(Math.cos(a1) * r1, Math.sin(a1) * r1);
           ctx.stroke();
         }
-        // 吸盘：亮斑让"触手"读出来，而不是一团漩涡
+        
         ctx.fillStyle = nest ? '#e8c8a0' : '#ccedf0';
         for (let i = 1; i <= 7; i++) {
           const f = i / 8;
@@ -765,7 +765,7 @@ export class Boss {
           ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, (3.4 - f * 1.5) * k, 0, TWO_PI);
           ctx.fill();
         }
-        // 水面泡沫环：告诉玩家"这是实体礁石"
+        
         ctx.globalAlpha = (0.32 + 0.12 * Math.sin(t.sway * 1.7)) * k;
         ctx.strokeStyle = '#d6f2f4';
         ctx.lineWidth = 2;
@@ -777,7 +777,7 @@ export class Boss {
     }
   }
 
-  // 水面层：横扫预警扇区 + 破水白沫
+  
   renderOver(ctx, cam) {
     if (!this.active) return;
     const b = CONFIG.boss;
@@ -785,7 +785,7 @@ export class Boss {
     const t = this.time;
     const k = this.spawnT;
     ctx.save();
-    // 上涌出水：水面泡沫环 + 断续浪花，明确"巨兽从水下顶出来"
+    
     if (this.state === 'rise' || k < 0.999) {
       ctx.save();
       ctx.translate(px, py);
@@ -808,11 +808,11 @@ export class Boss {
       ctx.restore();
     }
     if (this.state === 'dead') {
-      // 沉没余波：下陷涟漪 + 泡沫，明确"巨物正在沉下去"
+      
       const dp = Math.min(1, 1 - Math.max(0, this.timer) / 1.6);
       ctx.save();
       ctx.translate(px, py);
-      // 水面合拢：两圈贴体白沫，明确"巨物正在沉下去"
+      
       ctx.strokeStyle = '#cdeff4';
       for (let i = 0; i < 2; i++) {
         ctx.globalAlpha = (1 - dp) * (0.3 - i * 0.09);
@@ -830,14 +830,14 @@ export class Boss {
         ctx.ellipse(0, 0, 60 + q * 260, (60 + q * 260) * 0.68, 0, 0, TWO_PI);
         ctx.stroke();
       }
-      // 碎屑/泡沫由 vfx.sink 负责；这里只留水面合拢的泡沫环，不再撒光点/金光射线
+      
       ctx.restore();
     }
     if (this.state === 'telegraph') {
       const k = 1 - Math.max(0, this.timer) / b.telegraph;
       const R = b.sweepRadius;
       ctx.translate(px, py);
-      // 与 P19-08 统一敌方预警语言：红虚线 + 45° 斜纹 + 呼吸（低画质也不关）
+      
       const sectorPath = () => {
         ctx.beginPath();
         ctx.moveTo(0, 0);
@@ -848,7 +848,7 @@ export class Boss {
         t, phase: 0.5, lw: 2.6, hatchGap: 12, alpha: 0.78 + 0.22 * k,
         bounds: { x: -R, y: -R, w: R * 2, h: R * 2 },
       });
-      // 两条边界射线：把"巨兽从哪扫到哪"说清楚
+      
       ctx.strokeStyle = WARN.hatch;
       ctx.lineWidth = 2.5;
       ctx.globalAlpha = 0.55 + 0.35 * k;
@@ -859,7 +859,7 @@ export class Boss {
         ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
         ctx.stroke();
       }
-      // 收缩中的外弧：越贴近外圈越该跑
+      
       ctx.strokeStyle = WARN.hatch;
       ctx.lineWidth = 3;
       ctx.globalAlpha = 0.45 + 0.45 * k;
@@ -881,7 +881,7 @@ export class Boss {
       ctx.arc(0, 0, b.sweepRadius * 0.74, this.sweepAngle - b.sweepArc * 0.9, this.sweepAngle + b.sweepArc * 0.9);
       ctx.stroke();
     }
-    // 力竭：水面冒泡（提示"现在可以打"）
+    
     if (this.state === 'recover') {
       ctx.globalAlpha = 0.5;
       ctx.fillStyle = '#bfeef2';

@@ -1,5 +1,5 @@
-// 由 tools/build_icons.mjs 从 assets/icons/svg/*.svg 生成，请勿手改。
-// 统一 32×32 viewBox / 1.6 描边 / 无 AI 位图；"s"=描边路径，"f"=填色路径。
+
+
 export const ICON_DATA = Object.freeze({
   "broadside": [
     [

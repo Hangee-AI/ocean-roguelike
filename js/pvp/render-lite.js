@@ -1,5 +1,5 @@
-// 竞技场 2.0 轻量渲染：鱼/子弹/弩箭/光环/BOSS/复活点/事件图元。
-// 只读 view；不引入旧版重型渲染层（js/pvp/render.js 已于 P18-D4 清理）。
+
+
 import { CONFIG } from '../config.js';
 
 const FISH_COLORS = {

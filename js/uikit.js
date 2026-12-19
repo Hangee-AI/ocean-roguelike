@@ -1,6 +1,6 @@
-// 「墨海手记」组件示例页（P20-02）
-// 真实构建内可打开：启动参数 ?uikit=1，或主菜单 → 设置 → 组件样张。
-// 键盘：Tab/方向键切换焦点，Enter/Space 启用，Esc 关闭弹层；触控：直接点按（热区 ≥44px）。
+
+
+
 import { COLOR as C, alpha, FONT, TYPE, SPACE, MOTION, TOUCH } from './design/tokens.js';
 import {
   PrimaryButton, SecondaryButton, IconButton, Panel, PaperCard, InkCard, Tabs, Bar,
@@ -23,7 +23,7 @@ function bgInk(ctx, w, h, t) {
   glow.addColorStop(1, alpha(C.ink, 0));
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
-  // 月轮 + 浪线（低对比背景装饰，不抢组件）
+  
   const mx = w * 0.88, my = h * 0.10, mr = Math.min(w, h) * 0.05;
   ctx.fillStyle = alpha(C.brass, 0.22);
   ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
@@ -78,7 +78,7 @@ export class UiKit {
         this.onKey(k);
       }
     };
-    try { if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('keydown', this._keyHandler, true); } catch (e) { /* ignore */ }
+    try { if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('keydown', this._keyHandler, true); } catch (e) {  }
   }
 
   resize(w, h) { this.w = w; this.h = h; }
@@ -136,7 +136,7 @@ export class UiKit {
       }
       return true;
     }
-    // 顶部关闭
+    
     for (const f of this.focusables) {
       if (hit(f, x, y, 2, TOUCH.min)) {
         const idx = this.focusables.indexOf(f);
@@ -206,7 +206,7 @@ export class UiKit {
     const pad = portrait ? 12 : (compact ? 14 : 24);
     const box = safeRect(sw, sh, {}, pad);
 
-    // 头部
+    
     const headH = compact ? 46 : (portrait ? 82 : 72);
     const titleSize = compact ? 20 : (portrait ? 24 : 32);
     ctx.textAlign = 'left';
@@ -232,7 +232,7 @@ export class UiKit {
     this.focusables = [{ id: 'close', x: closeBtn.x, y: closeBtn.y - 4, w: 44, h: 44 }];
     IconButton(ctx, closeBtn, { icon: 'close', tone: 'dark', state: this._focused('close') ? 'focused' : 'default', iconSize: 18 });
 
-    // 页签
+    
     const tabsY = box.y + headH - (compact ? 6 : 4);
     const tabsH = compact ? 34 : 40;
     const tabsRect = { x: box.x, y: tabsY, w: box.w, h: tabsH };
@@ -255,19 +255,19 @@ export class UiKit {
     else if (this.tab === 3) this._renderDataTab(ctx, content, portrait, compact);
     else this._renderOverlayTab(ctx, content, portrait, compact);
 
-    // 底部键盘/触控提示
+    
     ctx.fillStyle = alpha(C.boneDim, 0.78);
     ctx.font = `${compact ? 9 : 10}px ${FONT.body}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('Tab / ←→ 切换焦点 · Enter 启用 · 触控直接点按 · Esc 返回', box.x + box.w / 2, box.y + box.h - 8, box.w);
 
-    // 轻提示
+    
     if (this.toast) {
       Toast(ctx, sw, sh, this.toast, { bottom: 34, h: 38, seal: '记', alpha: Math.min(1, this.toastT / 0.25) });
     }
 
-    // 模态弹层（单模态）
+    
     if (this.modal) this._renderModal(ctx, sw, sh, portrait);
     ctx.restore();
   }
@@ -284,7 +284,7 @@ export class UiKit {
     const gap = compact ? 10 : (portrait ? 14 : 18);
     const labelH = 18;
     let y = c.y + 4;
-    // 主按钮
+    
     this._rowLabel(ctx, 'PrimaryButton · 黄铜主按钮（一屏唯一）', c.x + 2, y + 10);
     y += labelH;
     const mainH = compact ? 46 : (portrait ? 58 : 60);
@@ -296,7 +296,7 @@ export class UiKit {
       arrow: false,
     });
     y += mainH + gap;
-    // 主按钮三态：默认/按下/禁用
+    
     const stateH = compact ? 38 : 44;
     const stateW = (c.w - 16) / 3;
     const pStates = [['默认', 'default'], ['按下', 'pressed'], ['禁用', 'disabled']];
@@ -306,7 +306,7 @@ export class UiKit {
     });
     y += stateH + gap;
 
-    // 次按钮
+    
     this._rowLabel(ctx, 'SecondaryButton · 纸墨描边次级按钮', c.x + 2, y + 10);
     y += labelH;
     const secRect = { x: c.x, y, w: c.w, h: mainH };
@@ -324,7 +324,7 @@ export class UiKit {
     });
     y += stateH + gap;
 
-    // 图标按钮
+    
     this._rowLabel(ctx, 'IconButton · 44×44 触控热区', c.x + 2, y + 10);
     y += labelH;
     const icons = [['compass', '罗盘'], ['anchor', '起锚'], ['book', '图鉴'], ['settings', '设置']];
@@ -364,7 +364,7 @@ export class UiKit {
     const portraitStack = portrait || compact;
     const halfW = portraitStack ? c.w : (c.w - gap) / 2;
     const cardH = portraitStack ? Math.min(112, (c.h - gap * 2) / 2) : Math.min(230, c.h - 4);
-    // PaperCard
+    
     const pr = { x: c.x, y: c.y, w: halfW, h: cardH };
     PaperCard(ctx, pr, { nails: true, innerLine: true });
     seal(ctx, pr.x + pr.w - 30, pr.y + 30, 34, '手记', { alpha: 0.92 });
@@ -381,7 +381,7 @@ export class UiKit {
     ctx.font = `${TYPE.caption}px ${FONT.body}`;
     ctx.fillText('局外：主菜单 / 升级三选 / 手记弹层', pr.x + 18, pr.y + pr.h - 16, pr.w - 36);
 
-    // InkCard
+    
     const ir = portraitStack
       ? { x: c.x, y: c.y + cardH + gap, w: c.w, h: cardH }
       : { x: c.x + halfW + gap, y: c.y, w: halfW, h: cardH };
@@ -460,7 +460,7 @@ export class UiKit {
       const cx = x + cellW / 2;
       const cy = y + Math.min(46, cellH * 0.34);
       drawSvgIcon(ctx, name, cx, cy, compact ? 40 : 52, sel ? C.cinnabarDim : C.paperInk);
-      // 32 / 16 小尺寸对照
+      
       const baseY = y + cellH - 26;
       drawSvgIcon(ctx, name, x + 24, baseY, 30, C.paperInk);
       drawSvgIcon(ctx, name, x + 52, baseY, 16, C.paperInkSoft);
@@ -486,7 +486,7 @@ export class UiKit {
   _renderDataTab(ctx, c, portrait, compact) {
     const gap = compact ? 8 : 12;
     let y = c.y + 2;
-    // 嵌套 Tabs 示例
+    
     this._rowLabel(ctx, 'Tabs · 页签', c.x + 2, y + 10);
     y += 16;
     const tr = { x: c.x, y, w: Math.min(c.w, 520), h: 38 };
@@ -498,7 +498,7 @@ export class UiKit {
     }
     y += tr.h + gap;
 
-    // 数值条
+    
     this._rowLabel(ctx, 'Bar · 黄铜刻度条（点按切换数值）', c.x + 2, y + 10);
     y += 32;
     const barR = { x: c.x + 4, y, w: c.w - 8, h: 12 };
@@ -509,7 +509,7 @@ export class UiKit {
     Bar(ctx, xpR, { value: 0.58, fill: C.brass, ticks: 10, label: '经验', valueText: '58%', labelSize: 9, valueSize: 9 });
     y += 36;
 
-    // Tooltip
+    
     this._rowLabel(ctx, 'Tooltip · 提示气泡（点按问号）', c.x + 2, y + 10);
     y += 18;
     const helpR = { x: c.x, y, w: TOUCH.min, h: TOUCH.min };
@@ -526,7 +526,7 @@ export class UiKit {
     }
     y += TOUCH.min + gap;
 
-    // SafeArea 示意
+    
     this._rowLabel(ctx, 'SafeArea · 安全区（扣除刘海/圆角）', c.x + 2, y + 10);
     y += 16;
     const avail = c.y + c.h - y;

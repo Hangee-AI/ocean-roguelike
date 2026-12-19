@@ -1,5 +1,5 @@
-// 平台能力封装（抖音小游戏）：震动 / 安全区 / 前后台 / 分享 / 录屏
-// 所有调用都做了存在性判断与 try/catch：没有 tt API 的环境静默降级，绝不影响游戏。
+
+
 export class Platform {
   constructor() {
     this.safe = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -13,10 +13,10 @@ export class Platform {
     try {
       this.canShare = typeof tt !== 'undefined' && typeof tt.shareAppMessage === 'function';
       this._recSupported = typeof tt !== 'undefined' && typeof tt.getGameRecorderManager === 'function';
-    } catch (e) { /* 无平台环境 */ }
+    } catch (e) {  }
   }
 
-  // 安全区：优先用调试覆盖 __SAFE_AREA，否则读系统信息；异常时保持 0 内边距
+  
   _readSafeArea() {
     const forced = globalThis.__SAFE_AREA;
     if (forced && typeof forced === 'object') {
@@ -34,7 +34,7 @@ export class Platform {
           bottom: Math.max(0, Math.round(i.screenHeight - (sa.bottom || i.screenHeight))),
         };
       }
-    } catch (e) { /* ignore */ }
+    } catch (e) {  }
   }
 
   refreshSafeArea() {
@@ -42,7 +42,7 @@ export class Platform {
     return this.safe;
   }
 
-  // 短震动：light / medium / heavy；45ms 内合并，避免密集命中疯狂震
+  
   vibrate(kind = 'light') {
     if (typeof tt === 'undefined' || typeof tt.vibrateShort !== 'function') return false;
     const t = Date.now();
@@ -55,11 +55,11 @@ export class Platform {
   }
 
   onHide(fn) {
-    try { if (typeof tt !== 'undefined' && typeof tt.onHide === 'function') tt.onHide(fn); } catch (e) { /* ignore */ }
+    try { if (typeof tt !== 'undefined' && typeof tt.onHide === 'function') tt.onHide(fn); } catch (e) {  }
   }
 
   onShow(fn) {
-    try { if (typeof tt !== 'undefined' && typeof tt.onShow === 'function') tt.onShow(fn); } catch (e) { /* ignore */ }
+    try { if (typeof tt !== 'undefined' && typeof tt.onShow === 'function') tt.onShow(fn); } catch (e) {  }
   }
 
   share(opts = {}) {
@@ -95,7 +95,7 @@ export class Platform {
   startRecording(duration = 180) {
     const r = this._recorder();
     if (!r) return false;
-    // 新一局录制开始：清掉上一局的高光路径，避免本局录制失败时误分享旧视频
+    
     this._videoPath = '';
     try {
       r.start({ duration });
@@ -115,7 +115,7 @@ export class Platform {
     } catch (e) { return false; }
   }
 
-  // 分享刚录下的高光视频（能力缺失时静默返回 false）
+  
   shareVideo(title = '我的深海高光') {
     if (!this._videoPath || !this.canShare) return false;
     return this.share({ channel: 'video', videoPath: this._videoPath, title });

@@ -1,23 +1,23 @@
-// 音效与音乐：纯程序化 WebAudio 合成，不依赖任何音频素材（无外部版权来源）
-//
-// 结构：
-//   master(限幅) ─┬─ musicGain ─┬─ 分层 BGM（menu/calm/rise/clash/boss/danger/result）
-//                 │              └─ 环境层（低频海鸣 + 风暴底噪 + 远处钟声）
-//                 └─ sfxGain ─── 一次性音效（全部带随机音高/力度/声像微差）
-//
-// BGM 不是一条循环：同一张 16 步网格上，按局势实时给各层加权。
-//   calm   建设期：慢速长音 + 稀疏五声钟声
-//   rise   压力上升：八分贝斯脉冲 + 琶音，随怪物密度加密
-//   clash  决战：太鼓底鼓、军鼓、踩镲、低音铜管与二度不和谐长音
-//   boss   BOSS 在场：心跳、金属脉冲、三全音嗡鸣；BOSS 残血心跳更快
-//   danger 低血量：更暗的二度长音与警示钟
-//   menu / result：独立的菜单与结算段落（胜利/失败两套和声）
-//
-// 移动端：声部分音乐/音效两条预算；低端机降采样底噪、减少分层与声像、收紧限频。
-// 前后台：suspend()/resume() 由 Game 的 onHide/onShow 调用，后台不排新声部也不白耗电。
-const PENTA = [0, 3, 5, 7, 10, 12, 15, 17];     // 小调五声（钟声/拾取）
 
-// P20-09 UI 五类短音效统一入口（按钮/切换/确认/取消/错误）
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const PENTA = [0, 3, 5, 7, 10, 12, 15, 17];     
+
+
 export const UI_SFX = Object.freeze({
   button: 'ui_btn',
   toggle: 'ui_toggle',
@@ -27,8 +27,8 @@ export const UI_SFX = Object.freeze({
 });
 export const UI_SFX_SPEC = Object.freeze({ wave: 'triangle', gain: 0.036 });
 
-// P18-C1：15 把武器 + 撞击的命中音色（与 js/feedback.js 的 HIT_PROFILES 一一对应；
-// 键名与 P18-C2 的 HIT_VOICES 保持一致，合入时可直接对齐）。
+
+
 const HIT_VOICES = {
   cannon: { f: 520, wave: 'triangle', dur: 0.05, noise: 2200, filter: 'highpass', q: 0.8 },
   lightning: { f: 1500, wave: 'sawtooth', dur: 0.07, noise: 3400, filter: 'highpass', q: 0.7 },
@@ -86,28 +86,28 @@ export class Sound {
     this.comp = null;
 
     this.t = 0;
-    this.storm = 0;          // 0..1.2 风暴/压迫强度（Game 每帧写入）
-    this.bellT = 3;          // 远处钟声计时（Game 重开时重置）
-    this.theme = null;       // 'menu' | 'game' | 'boss' | 'result'
+    this.storm = 0;          
+    this.bellT = 3;          
+    this.theme = null;       
     this.musicOn = true;
     this.sfxOn = true;
     this.musicVol = 1;
     this.sfxVol = 1;
-    this.sceneK = 1;         // 场景整体压低（升级暂停时用）
+    this.sceneK = 1;         
 
     this._noiseBuf = null;
     this._canPan = false;
     this._bgPaused = false;
-    this._last = {};         // 各音效限频时间戳
+    this._last = {};         
     this._xpChain = 0;
     this._xpChainT = -9;
 
-    // 声部预算：音乐与音效分开计，低端机收得很紧
+    
     this._maxMusic = this.low ? 10 : this.mid ? 16 : 26;
     this._maxSfx = this.low ? 8 : this.mid ? 14 : 22;
     this._voices = { music: [], sfx: [] };
 
-    // 动态混音状态
+    
     this._mix = { menu: 0, calm: 0, rise: 0, clash: 0, boss: 0, danger: 0, result: 0 };
     this._intensity = 0.08;
     this._density = 0;
@@ -117,7 +117,7 @@ export class Sound {
     this._win = false;
     this._sceneDuck = 1;
 
-    // 音乐调度
+    
     this.musicStep = 0;
     this._musicT = 0.05;
     this._stepDur = 0.24;
@@ -136,18 +136,18 @@ export class Sound {
     }
   }
 
-  // 抖音小游戏优先用自己的 WebAudio 上下文；浏览器/调试探针回退标准 AudioContext
+  
   _createContext() {
     try {
       if (typeof tt !== 'undefined') {
         if (typeof tt.createWebAudioContext === 'function') return tt.createWebAudioContext();
         if (typeof tt.getAudioContext === 'function') return tt.getAudioContext();
       }
-    } catch (e) { /* 继续回退 */ }
+    } catch (e) {  }
     try {
       const AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
       if (AC) return new AC();
-    } catch (e) { /* 静默 */ }
+    } catch (e) {  }
     return null;
   }
 
@@ -158,7 +158,7 @@ export class Sound {
     return g;
   }
 
-  // 总线：master → 限幅 → 输出；音乐/音效/环境各自独立，可单独静音
+  
   _buildGraph() {
     const ctx = this.ctx;
     let out = ctx.destination;
@@ -178,7 +178,7 @@ export class Sound {
     this.sfxGain = this._gain(1, this.master);
     this._canPan = !this.low && typeof ctx.createStereoPanner === 'function';
 
-    // BGM 分层总线：每层固定音色，运行时只调层增益做交叉淡化
+    
     this._layer = {};
     for (const name of ['menu', 'calm', 'rise', 'clash', 'boss', 'danger', 'result']) {
       this._layer[name] = this._gain(0, this.musicGain);
@@ -194,7 +194,7 @@ export class Sound {
     this._noiseBuf = buf;
   }
 
-  // 环境层：低频海鸣 + 一层海水底噪；风暴时底噪更响、更闷
+  
   _buildAmbient() {
     const ctx = this.ctx;
     this.ambGain = this._gain(0.026, this.musicGain);
@@ -207,8 +207,8 @@ export class Sound {
       o.connect(g);
       o.start();
     };
-    osc(55, 'sine', 0.55);                 // A1
-    if (!this.low) osc(82.4, 'triangle', 0.35); // E2，五度叠出"空"感
+    osc(55, 'sine', 0.55);                 
+    if (!this.low) osc(82.4, 'triangle', 0.35); 
 
     const src = ctx.createBufferSource();
     src.buffer = this._noiseBuf;
@@ -222,22 +222,22 @@ export class Sound {
     src.start();
   }
 
-  // 首次触摸恢复被浏览器挂起的音频（后台期间不抢回）
+  
   unlock() {
     if (!this.ok || this._bgPaused) return;
     try {
       if (this.ctx.state === 'suspended' && this.ctx.resume) this.ctx.resume();
-    } catch (e) { /* 静默 */ }
+    } catch (e) {  }
   }
 
-  // 切后台：挂起上下文，停止所有持续音与调度，回前台再恢复
+  
   suspend() {
     if (!this.ok) return;
     this._bgPaused = true;
     try {
       const st = this.ctx.state;
       if ((!st || st === 'running') && this.ctx.suspend) this.ctx.suspend();
-    } catch (e) { /* 静默 */ }
+    } catch (e) {  }
   }
 
   resume() {
@@ -245,15 +245,15 @@ export class Sound {
     this._bgPaused = false;
     try {
       if (this.ctx.state === 'suspended' && this.ctx.resume) this.ctx.resume();
-    } catch (e) { /* 静默 */ }
+    } catch (e) {  }
     this._musicT = 0.06;
     this._hbT = 0;
-    // 挂起期间 currentTime 停走，回收一次已过期的声部名额
+    
     this._pruneVoices('music');
     this._pruneVoices('sfx');
   }
 
-  // 新一局复位：上一局残血/BOSS 的强度不要带进开场静海
+  
   resetRun() {
     this.storm = 0;
     this.bellT = 1.5;
@@ -266,7 +266,7 @@ export class Sound {
     this._xpChainT = -9;
   }
 
-  // 切 BGM 主题：淡出旧序列、淡入新序列，不硬切
+  
   setTheme(name) {
     if (!this.ok || this.theme === name) return;
     if (name !== 'menu' && name !== 'game' && name !== 'boss' && name !== 'result') return;
@@ -285,7 +285,7 @@ export class Sound {
     this._ramp(this.sfxGain, on ? this.sfxVol : 0, 0.06);
   }
 
-  // P20-09 音量档：0..1，由设置页四档映射；UI 五类短音效同走 sfxGain
+  
   setMusicVolume(v) {
     const k = Math.max(0, Math.min(1, Number(v) || 0));
     this.musicVol = k;
@@ -304,11 +304,11 @@ export class Sound {
       const g = node.gain;
       if (g.setTargetAtTime) g.setTargetAtTime(target, this.ctx.currentTime, time);
       else g.value = target;
-    } catch (e) { /* 静默 */ }
+    } catch (e) {  }
   }
 
-  // ── 动态混音 + 调度 ─────────────────────────────────────────────────────
-  // state: { scene, storm, boss, density(0..1), hp(0..1), t(秒), bossHp, win }
+  
+  
   update(dt, state = {}) {
     if (!this.ok) return;
     this.t += dt;
@@ -316,18 +316,18 @@ export class Sound {
     const scene = state.scene || 'game';
     const running = !this.ctx.state || this.ctx.state === 'running';
 
-    // 场景整体压低：菜单更轻、升级暂停更闷、结算稍收
+    
     const duckTarget = scene === 'menu' ? 0.72 : scene === 'levelup' ? 0.4
       : scene === 'result' ? 0.85 : 1;
     this._sceneDuck += (duckTarget - this._sceneDuck) * Math.min(1, dt * 3.2);
 
-    // 风暴/压迫环境层
+    
     const want = Math.max(0, Math.min(1, state.storm || 0)) + (state.boss ? 0.3 : 0);
     this.storm += (Math.min(1.2, want) - this.storm) * Math.min(1, dt * 0.7);
     this.stormGain.gain.value = (0.01 + this.storm * 0.052) * this._sceneDuck;
     this.ambGain.gain.value = (0.024 + this.storm * 0.012) * (0.75 + this._sceneDuck * 0.25);
 
-    // 局势强度：剩余血量 / 怪物密度 / 局内时间 / BOSS 四条输入
+    
     if (scene === 'game') {
       const timeK = clamp((state.t || 0) / 180, 0, 1);
       const density = clamp(state.density || 0, 0, 1);
@@ -337,7 +337,7 @@ export class Sound {
       this._density += (density - this._density) * Math.min(1, dt * 2.2);
       this._bossMix += (bossOn - this._bossMix) * Math.min(1, dt * 2.4);
       this._bossHp += (bossHp - this._bossHp) * Math.min(1, dt * 1.6);
-      // 低血量：从 55% 开始缓慢加压，35% 以下明显
+      
       const dangerTarget = smooth(0.55, 0.12, hp);
       this._dangerMix += (dangerTarget - this._dangerMix) * Math.min(1, dt * 1.8);
       const target = clamp(
@@ -356,7 +356,7 @@ export class Sound {
       this._dangerMix += (0 - this._dangerMix) * Math.min(1, dt * 1.5);
     }
 
-    // 分层权重
+    
     const I = this._intensity;
     const tgt = { menu: 0, calm: 0, rise: 0, clash: 0, boss: 0, danger: 0, result: 0 };
     if (scene === 'menu') {
@@ -378,20 +378,20 @@ export class Sound {
     if (!running || this._bgPaused) return;
     if (!this.musicOn) { this._musicT = 0.12; return; }
 
-    // 钟声：平时稀疏，风暴里更密；接在环境总线上，受音乐开关控制
+    
     this.bellT -= dt;
     if (this.bellT <= 0) {
       this.bellT = 8.5 - this.storm * 4.5 + Math.random() * 4;
       this._bell();
     }
 
-    // 心跳：BOSS 层或低血量层驱动；残血越狠跳得越快
+    
     const heart = Math.max(this._mix.boss, this._mix.danger);
     if (heart > 0.12) {
       this._hbT -= dt;
       if (this._hbT <= 0) {
         this._heartbeat(clamp(heart, 0.15, 1));
-        // BOSS 残血时心跳再快一档，给"快斩掉了"的推进感
+        
         const urgency = this._bossMix * (1 - this._bossHp) * 0.28;
         this._hbT = Math.max(0.42, 1.25 - heart * 0.55 - urgency);
       }
@@ -399,7 +399,7 @@ export class Sound {
       this._hbT = 0.45;
     }
 
-    // BGM 网格：越紧张 BPM 越高；BOSS 再抬一档
+    
     let bpm = 62;
     if (this.theme === 'menu') bpm = 56;
     else if (this.theme === 'result') bpm = this._win ? 56 : 50;
@@ -422,7 +422,7 @@ export class Sound {
     else this._runStep(step, bar);
   }
 
-  // 建设期/压力/决战三层在同一网格上叠，按权重取舍
+  
   _runStep(step, bar) {
     const L = this._layer;
     const density = this._density;
@@ -477,7 +477,7 @@ export class Sound {
         this._tone(82.5, 'sawtooth', 0.34, 0.007 * clash, { bus: L.clash, track: 'music', attack: 0.03, detune: 6 });
       }
       if (step === 0 && bar % 2 === 0) {
-        // 小二度长音：只在决战层出现，制造"绷紧"的压迫
+        
         this._tone(110, 'sine', 2.4, 0.011 * clash, { bus: L.clash, track: 'music', attack: 1.1 });
         this._tone(116.5, 'sine', 2.4, 0.009 * clash, { bus: L.clash, track: 'music', attack: 1.2 });
       }
@@ -541,7 +541,7 @@ export class Sound {
   _resultStep(step, bar) {
     const L = this._layer.result;
     const win = this._win;
-    // 胜利用大三和弦（皮卡第三度收束），失败回到小调下行
+    
     const chords = win
       ? [[0, 4, 7, 12], [-3, 1, 4, 9], [-5, 0, 4, 7], [0, 4, 7, 12]]
       : [[0, 3, 7, 12], [-2, 2, 5, 10], [-4, 1, 5, 8], [-5, 0, 3, 7]];
@@ -570,7 +570,7 @@ export class Sound {
     this._tone(f * 2, 'sine', 2.2, 0.012, { bus: this.ambGain, track: 'music', delay: 0.05 });
   }
 
-  // ── 声部预算 ──────────────────────────────────────────────────────────
+  
   _pruneVoices(kind) {
     const arr = this._voices[kind];
     if (!arr) return;
@@ -602,8 +602,8 @@ export class Sound {
     return true;
   }
 
-  // ── 合成基元 ──────────────────────────────────────────────────────────
-  // o: { delay, slide, attack, hold, detune, pan, bus, track }
+  
+  
   _tone(freq, type, dur, gain, o = {}) {
     if (!this.ok) return null;
     if (o.track && !this._hasVoice(o.track)) return null;
@@ -634,7 +634,7 @@ export class Sound {
     } catch (e) { return null; }
   }
 
-  // o: { delay, sweep, q, pan, bus, track, offset }
+  
   _noise(dur, gain, freq, type = 'lowpass', o = {}) {
     if (!this.ok || !this._noiseBuf) return null;
     if (o.track && !this._hasVoice(o.track)) return null;
@@ -655,8 +655,8 @@ export class Sound {
       src.connect(f);
       f.connect(g);
       this._connect(g, o);
-      // 随机起点：同一条底噪不会每次听起来完全一样；
-      // 超过底噪长度的事件（上涌/风暴）用循环，避免尾段被硬切
+      
+      
       const bufDur = this._noiseBuf.duration;
       const looping = dur > bufDur - 0.05;
       src.loop = looping;
@@ -678,13 +678,13 @@ export class Sound {
         g.connect(p);
         p.connect(bus);
         return;
-      } catch (e) { /* 回退直连 */ }
+      } catch (e) {  }
     }
     g.connect(bus);
   }
 
-  // P19-07 五海域 BOSS 三段（入场/二阶段/击杀）专属音色：
-  // 同一套合成器，按海域换音区/材质，按段落换长度与走向；低端机自动少一层。
+  
+  
   _bossShowSound(name) {
     const m = /^boss(Rise|Phase|Kill)_(reef|ice|village|graveyard|trench)$/.exec(name);
     if (!m) return;
@@ -693,7 +693,7 @@ export class Sound {
     const type = m[2];
     const sfx = { track: 'sfx' };
     const low = this.low;
-    // 五海域音色基底：不同根音 + 波形 + 噪声频段，听得出是哪片海
+    
     const base = {
       reef: { root: 74, wave: 'triangle', hi: 392, noise: 420, ntype: 'bandpass', nsweep: 720, slide: seg === 'Rise' ? 1.18 : seg === 'Phase' ? 1.42 : 0.86 },
       ice: { root: 196, wave: 'sine', hi: 1174, noise: 3400, ntype: 'highpass', nsweep: 5200, slide: seg === 'Rise' ? 1.25 : seg === 'Phase' ? 1.55 : 0.7 },
@@ -728,12 +728,12 @@ export class Sound {
     }
   }
 
-  // P20-09 统一 UI 音色：同一波形/同一峰值增益/同一短包络
+  
   _uiTone(freq, dur, sfx) {
     this._tone(freq, UI_SFX_SPEC.wave, dur, UI_SFX_SPEC.gain, { ...sfx, attack: 0.004 });
   }
 
-  // 探针/报告读取：五类 UI 音效与当前音量档
+  
   uiSfxInfo() {
     return {
       classes: { ...UI_SFX },
@@ -744,8 +744,8 @@ export class Sound {
     };
   }
 
-  // ── 音效 ──────────────────────────────────────────────────────────────
-  // opts: { src, damage, evo } 只影响音色/力度，不改变玩法
+  
+  
   play(name, opts = {}) {
     if (!this.ok || this._bgPaused || !this.sfxOn || this.sfxVol <= 0.001) return;
     if (/^boss(Rise|Phase|Kill)_/.test(name)) { this._bossShowSound(name); return; }
@@ -771,7 +771,7 @@ export class Sound {
             { ...sfx, q: v.q || 0.8 });
           if (!this.low) this._tone(v.f * rnd(0.9, 1.1), v.wave, v.dur, 0.016, { ...sfx, slide: 0.7 });
         } else {
-          // 未知 src：确定性回退（新内容合入前也不静音）
+          
           const low = src === 'sonic' || src === 'depth' || src === 'oilspray';
           this._noise(0.05, 0.038 * rnd(0.85, 1.1), 1600 * rnd(0.85, 1.2),
             low ? 'lowpass' : 'highpass', { ...sfx, q: 0.8 });
@@ -780,21 +780,21 @@ export class Sound {
         break;
       }
       case 'net': {
-        // 拖网兜到鱼：湿绳绷紧 + 短促拍水，区别于炮火命中
+        
         if (!this._can('net', 0.14)) return;
         this._noise(0.16, 0.032, 520, 'bandpass', { ...sfx, sweep: 260, q: 1.5 });
         this._tone(148, 'triangle', 0.12, 0.02, { ...sfx, slide: 0.68 });
         break;
       }
       case 'depthDrop': {
-        // 深弹抛飞：下滑哨音 + 风声，提示落点要来了
+        
         if (!this._can('depthDrop', 0.18)) return;
         this._tone(640, 'sine', 0.42, 0.016, { ...sfx, slide: 0.32 });
         this._noise(0.32, 0.02, 720, 'bandpass', { ...sfx, sweep: 260, q: 1.2 });
         break;
       }
       case 'depthBoom': {
-        // 深弹落海：低频闷爆 + 迟半拍的水幕，和水雷小爆点完全不同的体量
+        
         if (!this._can('depthBoom', 0.22)) return;
         this._tone(46, 'sine', 0.62, 0.12, { ...sfx, slide: 0.55 });
         this._tone(72, 'triangle', 0.36, 0.06, { ...sfx, slide: 0.7 });
@@ -803,35 +803,35 @@ export class Sound {
         break;
       }
       case 'oil': {
-        // 鲸油喷出：湿润挤压声 + 下行油滴，低闷不亮
+        
         if (!this._can('oil', 0.16)) return;
         this._noise(0.22, 0.036, 420, 'bandpass', { ...sfx, sweep: 180, q: 1.4 });
         this._tone(190, 'sine', 0.14, 0.02, { ...sfx, slide: 0.6 });
         break;
       }
       case 'cleaver': {
-        // 斩浪斧：短促破浪 + 斧刃风声
+        
         if (!this._can('cleaver', 0.12)) return;
         this._noise(0.16, 0.034, 900, 'bandpass', { ...sfx, sweep: 300, q: 1.6 });
         this._tone(210, 'square', 0.1, 0.022, { ...sfx, slide: 0.62 });
         break;
       }
       case 'tether': {
-        // 缚潮索：链索甩出 + 绞盘回弹
+        
         if (!this._can('tether', 0.14)) return;
         this._tone(360, 'triangle', 0.16, 0.018, { ...sfx, slide: 1.45 });
         this._noise(0.14, 0.022, 1300, 'bandpass', { ...sfx, sweep: 220, q: 1.3 });
         break;
       }
       case 'ricochet': {
-        // 回潮刃：旋刃出鞘
+        
         if (!this._can('ricochet', 0.12)) return;
         this._tone(720, 'triangle', 0.14, 0.018, { ...sfx, slide: 1.35 });
         this._noise(0.1, 0.02, 2400, 'highpass', { ...sfx, sweep: 4200 });
         break;
       }
       case 'markBurst': {
-        // 潮爆：水爆闷响 + 短环声
+        
         if (!this._can('markBurst', 0.12)) return;
         this._tone(96, 'sine', 0.22, 0.05, { ...sfx, slide: 0.6 });
         this._noise(0.2, 0.035, 620, 'lowpass', { ...sfx, sweep: 180 });
@@ -847,7 +847,7 @@ export class Sound {
       }
       case 'xp': {
         if (!this._can('xp', 0.04)) return;
-        // 连续拾取：音高沿五声阶梯上行，最多抬 5 格，停顿后回落
+        
         if (this.t - this._xpChainT < 0.55) this._xpChain = Math.min(6, this._xpChain + 1);
         else this._xpChain = 0;
         this._xpChainT = this.t;
@@ -934,7 +934,7 @@ export class Sound {
         break;
       }
       case 'bossTell': {
-        // 高危招式前摇：上行气鸣 + 短促金属预警，和命中声（bossSweep）区分
+        
         if (!this._can('bossTell', 0.28)) return;
         this._tone(196, 'triangle', 0.55, 0.05, { ...sfx, slide: 1.9 });
         this._tone(392, 'sine', 0.42, 0.03, { ...sfx, delay: 0.05, slide: 1.5 });
@@ -980,7 +980,7 @@ export class Sound {
         break;
       }
       case 'spectacle': {
-        // P19-05 五海奇观：每种海图一条独立音色，起势/高峰/命中分层
+        
         if (!this._can('spectacle', 0.26)) return;
         const b = opts.biome || 'reef';
         const phase = opts.phase || 'start';
@@ -1033,7 +1033,7 @@ export class Sound {
             this._noise(0.55, 0.035, 220, 'lowpass', { ...sfx, sweep: 120 });
           }
         } else {
-          // village：暖灯铃声
+          
           if (phase === 'peak') {
             const notes = [0, 4, 7, 12];
             notes.forEach((semi, i) => {
@@ -1049,7 +1049,7 @@ export class Sound {
         break;
       }
       case 'surgeStart': {
-        // P21-08 潮涌触发：上行潮音 + 浪头噪声；低端只留两音，仍是可辨的状态音
+        
         if (!this._can('surgeStart', 0.12)) return;
         this._tone(196, 'triangle', 0.34, 0.062, { ...sfx, slide: 1.5 });
         this._noise(0.42, 0.05, 820, 'bandpass', { ...sfx, sweep: 2400, q: 1.1 });
@@ -1060,21 +1060,21 @@ export class Sound {
         break;
       }
       case 'surgeEnd': {
-        // 退潮：短促下行，提示强化结束（不抢击杀/进化音）
+        
         if (!this._can('surgeEnd', 0.12)) return;
         this._tone(262, 'sine', 0.26, 0.034, { ...sfx, slide: 0.62 });
         this._noise(0.22, 0.02, 1400, 'lowpass', { ...sfx, sweep: 520 });
         break;
       }
       case 'cardFlip': {
-        // 卡牌翻开：短促纸页摩擦 + 上行轻音，不抢升级主音
+        
         if (!this._can('cardFlip', 0.06)) return;
         this._noise(0.09, 0.030, 1600, 'bandpass', { ...sfx, sweep: 2800, q: 1.2 });
         this._tone(560, 'triangle', 0.07, 0.020, { ...sfx, slide: 1.35 });
         break;
       }
       case 'cardStamp': {
-        // 盖章落定：低频轻闷落 + 高频纸面回弹
+        
         if (!this._can('cardStamp', 0.05)) return;
         this._tone(126, 'sine', 0.11, 0.055, { ...sfx, slide: 0.62 });
         this._noise(0.06, 0.038, 760, 'lowpass', { ...sfx, sweep: 320 });
@@ -1082,14 +1082,14 @@ export class Sound {
         break;
       }
       case 'cardDeny': {
-        // 已选/不可用：与「错误」类 UI 音效同一音色/同一音量（P20-09）
+        
         if (!this._can('cardDeny', 0.08)) return;
         this._uiTone(240, 0.075, sfx);
         this._uiTone(190, 0.085, { ...sfx, delay: 0.06 });
         break;
       }
-      // P20-09 五类 UI 短音效：统一三角波 + 同一峰值增益（0.036），只以音高/两音走向区分；
-      // 全部走 sfxGain，跟随设置里的音效音量档；无 WebAudio 上下文时 play 入口已静默降级。
+      
+      
       case 'ui':
       case 'ui_btn': {
         if (!this._can('ui_btn', 0.03)) return;

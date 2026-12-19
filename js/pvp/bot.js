@@ -1,5 +1,5 @@
-// 训练木偶：仅用于开发页单机试玩/自动化验证，不参与线上匹配。
-// 决策频率 4Hz，输出方向由 PvpSession 写入模拟器。
+
+
 import { mulberry32, hashSeed } from '../rng.js';
 import { PVP_RULES } from './rules.js';
 
@@ -71,14 +71,14 @@ export class PvpBot {
       else { dx += (-uy / d) * this.strafe; dy += (ux / d) * this.strafe; }
     }
 
-    // 边界回避
+    
     const m = rules.arena.margin * 1.6;
     if (ship.x < m) dx += 1;
     if (ship.x > rules.arena.width - m) dx -= 1;
     if (ship.y < m) dy += 1;
     if (ship.y > rules.arena.height - m) dy -= 1;
 
-    // 轻微游走，避免贴边直线
+    
     dx += (this.rand() - 0.5) * 0.35;
     dy += (this.rand() - 0.5) * 0.35;
 

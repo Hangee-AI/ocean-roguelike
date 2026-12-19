@@ -1,6 +1,6 @@
-// 游戏内合规文本：由 docs/release/隐私政策.md、用户协议.md 的内置副本生成。
-// 原因：.md 被 project.config.json 的 packOptions.ignore 排除，运行时读不到；文本必须进包。
-// 修改 docs/release 后同步本文件；提审前务必替换文中【】占位的主体/联系方式信息。
+
+
+
 export const LEGAL_VERSION = '0.5.0';
 export const LEGAL_UPDATED = '2026-12-03';
 

@@ -1,5 +1,5 @@
-// 撤离结算（§3：结算分数/晒构筑 → 永久成长）
-// 只负责展示与命中：分数、遗物、构筑由 game 传入；落库/复活由 game 决定
+
+
 import { Career } from './career.js';
 import { CONFIG } from './config.js';
 import { RETIRED_WEAPONS } from './codexdata.js';
@@ -13,11 +13,11 @@ import {
 import { drawIcon as drawSvgIcon, hasSvgIcon } from './design/icons.js';
 import { transitionAlpha } from './transition.js';
 
-// 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
+
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
 
-// 小号 UI 文字吸附整像素：坐标带 .5/.56 小数时，12px 级非加粗文字会被抗锯齿
-// 拆成两层错位边缘（实机看像重影）。这里统一在绘制时取整，不改布局与字号。
+
+
 function _snapText(ctx, text, x, y, maxW) {
   const sx = Math.round(x);
   const sy = Math.round(y);
@@ -27,7 +27,7 @@ function _snapText(ctx, text, x, y, maxW) {
 
 function _mkCanvas(w, h) {
   let c = null;
-  try { if (globalThis.tt && tt.createCanvas) c = tt.createCanvas(); } catch (e) { /* ignore */ }
+  try { if (globalThis.tt && tt.createCanvas) c = tt.createCanvas(); } catch (e) {  }
   if (!c && typeof document !== 'undefined') c = document.createElement('canvas');
   if (!c) return null;
   c.width = Math.max(1, Math.floor(w));
@@ -35,7 +35,7 @@ function _mkCanvas(w, h) {
   return c;
 }
 
-// 图标单色材质：彩色素材浸成同一档灰绿，只留明暗（美术宪法 §5）
+
 const _ICON_CACHE = new WeakMap();
 function _tintIcon(img, w, h, color) {
   if (!img) return null;
@@ -63,7 +63,7 @@ function _tintIcon(img, w, h, color) {
 }
 
 
-// 构筑展示顺序与缩写（15 武器 + 9 被动）
+
 const BUILD_LABEL = [
   ['broadside', '炮'], ['sail', '帆'], ['lightning', '雷'],
   ['lantern', '灯'], ['dolphin', '豚'], ['whirlpool', '涡'],
@@ -76,8 +76,8 @@ const BUILD_LABEL = [
   ['loader', '填'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
 ];
 
-// 结算「最佳武器」显示名：武器优先，没有武器时回退被动。
-// 旧档遗留的退役 id 走 CONFIG.weapons 兜底，不报错、不空白。
+
+
 const WEAPON_NAME = {
   broadside: '舷炮', sail: '风帆', lightning: '引雷桅',
   lantern: '灯笼', dolphin: '海豚', whirlpool: '唤潮螺', charge: '冲角',
@@ -96,35 +96,35 @@ export class Result {
   constructor(w, h, images) {
     this.w = w;
     this.h = h;
-    this.images = images; // 生成图标（撤离灯塔）
+    this.images = images; 
     this.active = false;
     this.stats = null;
     this.time = 0;
-    this.shownScore = 0;   // 分数滚动（结算手感）
+    this.shownScore = 0;   
     this.grade = 'C';
-    this.gradeK = 0;       // 评级盖章动画
+    this.gradeK = 0;       
     this.buttons = [];
-    this.notice = '';          // 结算页临时提示（禁用按钮/分享失败的即时反馈）
+    this.notice = '';          
     this._noticeT = 0;
     this._noticeAge = 0;
-    this.newBest = false;      // 本局刷新个人最高分
+    this.newBest = false;      
     this.newBestKills = false;
     this.newBestTime = false;
-    this.codexNew = 0;         // 本局新增的图鉴解锁条数（路线图 §3 图鉴页）
-    this._delta = null;        // 与历史最佳的差值（仅单人）
-    this._mvp = -1;            // 双人击杀最高者（并列/0 杀不给）
+    this.codexNew = 0;         
+    this._delta = null;        
+    this._mvp = -1;            
     this._hasPrev = false;
-    this._dailyHit = null;     // “今日目标”领取热区（只有可领取时存在）
-    this.appearDur = 0.36;     // P20-09 统一结算转场时长（减少动效 0.12）
+    this._dailyHit = null;     
+    this.appearDur = 0.36;     
     this.colorblind = false;
     this._sheet = null;
     this._layout();
   }
 
-  // 下一评级门槛（§3 结算分数）：给玩家一个短期目标；S 级不再提示
+  
   _gradeGoal(s) {
     if (!s || s.pvp) return null;
-    if (s.b1 && s.b1.grade) return null; // 海王试炼用本地试炼评级，不再按分数提示下一档
+    if (s.b1 && s.b1.grade) return null; 
     const score = s.score || 0;
     if (score < 1800) return { grade: 'B', need: 1800 - score };
     if (score < 3200) return { grade: 'A', need: 3200 - score };
@@ -132,7 +132,7 @@ export class Result {
     return null;
   }
 
-  // 航海评级：按分数分档（文档未给评级，按 §3 结算分数与既有计分权重推定 S/A/B/C）
+  
   _gradeOf(s) {
     if (s.pvp) return s.pvp.winner === 0 ? 'S' : s.pvp.winner === 1 ? 'B' : 'C';
     if (s.b1 && s.b1.grade) return s.b1.grade;
@@ -143,7 +143,7 @@ export class Result {
     return 'C';
   }
 
-  // 底部安全区：按钮自底部锚定，避免被 iPhone 横屏 Home Indicator 压住
+  
   _safeBottom() {
     try {
       const forced = globalThis.__SAFE_AREA;
@@ -156,7 +156,7 @@ export class Result {
         const v = Math.round(info.screenHeight - sa.bottom);
         return Math.max(0, Math.min(v, Math.round(this.h * 0.18)));
       }
-    } catch (e) { /* ignore */ }
+    } catch (e) {  }
     return 0;
   }
 
@@ -179,8 +179,8 @@ export class Result {
     const rowW = btnW * 2 + gap;
     const bx0 = w / 2 - rowW / 2;
     this.buttons = [];
-    // 辅助行（终局下潜 / 广告 / 分享录屏）都排在主按钮之上，不与主/次按钮抢层级。
-    // 每行按 ≥44px 的有效热区独立占位（行间留 1px 分界），避免视觉矮按钮扩热区后互相抢点击。
+    
+    
     const mainPad = Math.max(0, (44 - btnH) / 2);
     let auxCursor = btnY - mainPad - 1;
     let auxVisualTop = null;
@@ -244,7 +244,7 @@ export class Result {
       }
     }
     this._auxTop = auxVisualTop != null ? auxVisualTop : (btnY - 8);
-    // 唯一主/次按钮：再来一局（主）+ 回船坞（次）
+    
     const mainHitH = Math.max(44, btnH);
     const mainHitY = btnY - (mainHitH - btnH) / 2;
     this.buttons.push({
@@ -258,14 +258,14 @@ export class Result {
       id: 'menu', label: '回船坞', x: bx0 + btnW + gap, y: btnY, w: btnW, h: btnH, secondary: true,
       hit: { x: bx0 + btnW + gap, y: mainHitY, w: btnW, h: mainHitH },
     });
-    // 与基线按钮枚举顺序保持一致（广告→终局→再来→回船坞→分享/录屏），减少回归 Monkey 目标索引漂移
+    
     const order = { revive: 0, double: 0, endgame: 1, again: 2, menu: 3, share: 4, record: 4 };
     this.buttons.sort((a, b) => (order[a.id] ?? 9) - (order[b.id] ?? 9));
     this._mainRow = { x: bx0, y: btnY, w: rowW, h: btnH, gap, btnW };
   }
 
   open(stats) {
-    // 空数据保护：结算数据未就绪时直接关闭，避免构造/进局阶段抛错
+    
     if (!stats) { this.close(); return; }
     this.active = true;
     this.stats = stats;
@@ -277,7 +277,7 @@ export class Result {
     this.shownScore = 0;
     this.grade = this._gradeOf(stats);
     this.gradeK = 0;
-    // 图鉴解锁：把本局持有过的武器/被动与进化形态写入生涯档（只扩展字段，不动结算落库）
+    
     const seenW = {};
     const seenE = [];
     if (stats.players) {
@@ -291,16 +291,16 @@ export class Result {
     }
     const added = {};
     this.codexNew = Career.markSeen(seenW, seenE, added);
-    // 解锁名称：只展示武器/被动全名与进化名，最多两项，超出用“等 N 项”
+    
     this._codexNames = [];
     for (const id of added.weapons || []) {
       const nm = (CONFIG.weapons[id] || {}).name;
       if (nm) this._codexNames.push(nm);
     }
     for (const n of added.evolutions || []) this._codexNames.push(n);
-    // 新纪录判定：读的是本局落库前的生涯数据（Career.record 在离开结算时才写）
+    
     const c = Career.load();
-    // 双人团队合计（§9.2）：副标题改为团队战果，避免只看到两张个人行
+    
     this._teamLine = '';
     if (stats.players) {
       const n = stats.players.length;
@@ -314,8 +314,8 @@ export class Result {
       }
       this._teamLine = `团队击杀 ${kills} · 合计 Lv ${lv} · ${alive}/${n} 幸存${tb ? ` · 最佳 ${tb.name} ${tb.lv}` : ''}`;
     }
-    // 首次撤离：旧档 0 胜时给一个里程碑文案（不影响落库）
-    // 终局第 2/3 层是独立记录：最高分/杀/时长与自身档案比，不覆盖普通局纪录
+    
+    
     const egScope = stats.endgame && stats.endgame.layer >= 2 ? stats.endgame : null;
     const prevBest = egScope ? (egScope.best || {}) : c;
     this._firstWin = !egScope && !!(stats.win && !stats.players && !stats.online && c.wins === 0);
@@ -332,7 +332,7 @@ export class Result {
       kills: (stats.kills || 0) - (prevBest.bestKills || 0),
       time: (stats.time || 0) - (prevBest.bestTime || 0),
     } : null;
-    // 双人 MVP：击杀独高者；并列或 0 杀不评（避免强行分高下，符合 §9.2 合作基调）
+    
     this._mvp = -1;
     if (stats.players && stats.players.length > 1) {
       let bi = -1, bk = -1, tie = false;
@@ -346,13 +346,13 @@ export class Result {
     this._layout();
   }
 
-  // 最高等级武器（武器优先；没有武器时回退被动），供单人高光与双人团队行复用
+  
   _bestWeapon(wv) {
     let best = null;
     for (const id of Object.keys(wv || {})) {
       const lv = wv[id] | 0;
       if (lv <= 0) continue;
-      // 被动走下面的回退循环；退役武器不在名单里时用 config 显示名兜底
+      
       if (!WEAPON_NAME[id] && PASSIVE_NAME[id]) continue;
       const name = WEAPON_NAME[id] || (CONFIG.weapons[id] || {}).name || (RETIRED_WEAPONS[id] || {}).name || id;
       if (!best || lv > best.lv) best = { name, lv };
@@ -366,7 +366,7 @@ export class Result {
     return best;
   }
 
-  // 本局高光：最佳武器 + 2 条最能代表这局的战绩（只用 stats 既有字段，不向玩法层要新数据）
+  
   _buildHighlight(s) {
     if (!s || s.players || s.pvp || s.online) return null;
     const wv = s.weapons || {};
@@ -385,7 +385,7 @@ export class Result {
     return { best, tags: tags.slice(0, 3) };
   }
 
-  // 翻倍成功后局部刷新（不重开面板，保留计时与动画）
+  
   refresh(stats) {
     this.stats = stats;
     this.grade = this._gradeOf(stats);
@@ -403,8 +403,8 @@ export class Result {
     this._dailyHit = null;
   }
 
-  // 临时提示：替代遗物行的位置显示，不新增一行挤压短屏按钮布局
-  // quiet=true 用于“首通/图纸/线索”这类长信息：只做一行细字，不抢标题焦点
+  
+  
   flashNotice(text, dur = 2.2, quiet = false) {
     this.notice = text || '';
     this._noticeT = this.notice ? dur : 0;
@@ -420,7 +420,7 @@ export class Result {
       this._noticeT = Math.max(0, this._noticeT - dt);
       if (this._noticeT === 0) this.notice = '';
     }
-    // P21-13：分数按统一时长/缓动滚到目标（MOTION.count + easeOut），不随帧率漂移
+    
     if (this.stats) {
       const target = this.stats.score || 0;
       const dur = (MOTION && MOTION.count) || 0.9;
@@ -433,13 +433,13 @@ export class Result {
 
   onTap(x, y) {
     if (!this.active) return null;
-    // 今日目标领取热区优先：它在遗物行上，不与底部按钮重叠
+    
     const dh = this._dailyHit;
     if (dh && x >= dh.x && x <= dh.x + dh.w && y >= dh.y && y <= dh.y + dh.h) return 'daily-claim';
     for (const b of this.buttons) {
       const h = b.hit || { x: b.x, y: b.y, w: b.w, h: b.h };
       if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) {
-        // 禁用按钮也要给出可区分的返回值：交给 game 提示原因，避免“点了没反应”
+        
         if (b.disabled) {
           if (b.ad) return 'disabled-ad';
           if (b.id === 'again') return 'disabled-again';
@@ -452,7 +452,7 @@ export class Result {
   }
 
 
-  // ── P20-09 结算页：墨海手记纸面版式 ──────────────────────────────────
+  
   _wrapText(ctx, text, maxW, maxLines = 2) {
     const chars = Array.from(String(text || ''));
     const lines = [];
@@ -546,7 +546,7 @@ export class Result {
     const appear = MOTION.easeOut(k);
     this._dailyHit = null;
 
-    // 背景墨海 + 暗角
+    
     ctx.save();
     ctx.fillStyle = tokAlpha(C.inkWash, 0.93);
     ctx.fillRect(0, 0, w, h);
@@ -560,13 +560,13 @@ export class Result {
     ctx.save();
     ctx.globalAlpha = appear;
 
-    // 纸面主卡
+    
     PaperCard(ctx, sheet, { cut: 12, nails: true, innerLine: true, fill: C.paper });
     brassTicks(ctx, sheet.x + 20, sheet.y + sheet.h - 10, sheet.w - 40, Math.max(8, Math.min(16, Math.floor(sheet.w / 48))), {
       dir: 'up', len: 3, alpha: 0.45,
     });
 
-    // ── 页眉：航海记题签 + 标题 + 副题 + 评级印章 ──
+    
     const b1 = s.b1 || null;
     const eg = s.endgame || null;
     const egNext = !!(eg && eg.next);
@@ -603,7 +603,7 @@ export class Result {
       ctx.fillText(ln, Math.round(innerX), Math.round(y + 10));
       y += 17;
     }
-    // 评级印章
+    
     if (this.gradeK > 0 && !s.pvp) {
       const sc = 0.72 + this.gradeK * 0.28;
       ctx.save();
@@ -618,7 +618,7 @@ export class Result {
       ctx.restore();
     }
     const hasCause = !s.win && !s.players && !!(s.tip || s.cause);
-    // 叙事句：横屏失败时让位给死因卡（避免同屏重复），竖屏/胜利保留
+    
     if (!b1 && s.narrative && s.narrative.text && (portrait || !hasCause)) {
       ctx.fillStyle = C.paperInkSoft;
       ctx.font = `11px ${FONT.body}`;
@@ -629,7 +629,7 @@ export class Result {
       }
     }
     y += 4;
-    // 模式信息（海王试炼/每日潮汐）与世界航次下一步：保留既有说明，不丢信息
+    
     const infoLines = [];
     if (b1 && (b1.short || b1.title)) infoLines.push(b1.short || b1.title);
     if (b1 && Array.isArray(b1.lines)) {
@@ -645,7 +645,7 @@ export class Result {
       y += 2;
     });
 
-    // ── 分数行 ──
+    
     const scoreText = `${Math.round(this.shownScore)}`;
     ctx.fillStyle = C.paperInk;
     ctx.font = `bold ${portrait ? 34 : 36}px ${FONT.data}`;
@@ -672,12 +672,12 @@ export class Result {
     }
     y += portrait ? 46 : (compact ? 32 : 34);
 
-    // ── 死因卡（失败保留死因 + 避免提示）──
+    
     if (hasCause) {
       y = this._renderCauseCard(ctx, s, innerX, y, innerW, { compact: compact || !portrait, portrait });
     }
 
-    // ── 四项统计（黄铜刻度）──
+    
     const statList = [
       ['击杀', `${s.kills}`],
       ['等级', `Lv ${s.level}`],
@@ -710,7 +710,7 @@ export class Result {
     ctx.restore();
     y += statH + 8;
 
-    // 失败复盘/下一局建议（保留避免提示）
+    
     if (!s.players && !s.win) {
       const bits = [];
       if (s.nearMiss) {
@@ -730,7 +730,7 @@ export class Result {
       }
     }
 
-    // 双人：保留每人一行战果（最佳武器/构筑/幸存状态）
+    
     if (s.players) {
       s.players.forEach((pl, i) => {
         const parts = BUILD_LABEL.filter(([id]) => (pl.weapons[id] || 0) > 0)
@@ -748,7 +748,7 @@ export class Result {
       y += 2;
     }
 
-    // ── 本局航迹（P20 版式：进化武器图标+名称 / Boss 击杀 / 异象名 / 奇观触发）──
+    
     const footerTop = Math.min((this._auxTop != null ? this._auxTop : (this._mainRow ? this._mainRow.y : sheet.y + sheet.h - pad - 48)) - 8, sheet.y + sheet.h - pad - 4);
     const avail = Math.max(64, footerTop - y);
     const hlH = Math.min(portrait ? 172 : 168, avail - (s.relics != null ? (portrait ? 26 : 20) : 4));
@@ -774,7 +774,7 @@ export class Result {
       hy += 15;
       const maxY = hlY + hlH - 8;
 
-      // 1) 进化武器：图标 + 名称
+      
       const evoList = Array.isArray(s.evoList) ? s.evoList : [];
       if (evoList.length || (s.evoNames && s.evoNames.length)) {
         const items = evoList.length ? evoList
@@ -813,7 +813,7 @@ export class Result {
         hy += rowH + 2;
       }
 
-      // 2) Boss 击杀 / 异象 / 奇观 触发：纸签横排
+      
       const badges = [];
       if (s.bossKilled) badges.push({ label: `斩杀巨兽 · ${s.bossName || '终局海兽'}`, accent: C.cinnabar, glyph: '兽' });
       if (s.anomaly && s.anomaly.name) badges.push({ label: `异象 · ${s.anomaly.name}`, accent: C.brassDim });
@@ -848,7 +848,7 @@ export class Result {
         hy += bh + 6;
       }
 
-      // 3) 构筑图标行（保留晒构筑；空间不足自动截断）
+      
       const wv = s.weapons || {};
       const owned = BUILD_LABEL.map(([id]) => id).filter((id) => (wv[id] || 0) > 0);
       if (owned.length && hy + 34 <= maxY) {
@@ -889,7 +889,7 @@ export class Result {
     }
     y = Math.min(footerTop, y + hlH + 8);
 
-    // ── 遗物 / 今日目标 / 图鉴 / 榜单（保留原信息）──
+    
     const bossTag = s.bossRelics > 0 ? `（含巨兽 +${s.bossRelics}）` : '';
     const lbTag = s.lb && !coop
       ? (s.lb.rank ? ` · 本机今日第${s.lb.rank}` : (s.lb.best ? ` · 本机今日最佳 ${s.lb.best.score}` : ''))
@@ -936,7 +936,7 @@ export class Result {
       }
     }
 
-    // ── 辅助行（终局下潜 / 广告 / 分享）与唯一主/次按钮 ──
+    
     for (const b of this.buttons) {
       if (b.id === 'again' || b.id === 'menu') continue;
       if (b.text) {
@@ -985,7 +985,7 @@ export class Result {
 
     ctx.restore();
 
-    // 统一结算转场：墨色遮罩按统一曲线退去
+    
     const veil = transitionAlpha(k);
     if (veil > 0.002) {
       ctx.save();
@@ -995,7 +995,7 @@ export class Result {
     }
   }
 
-  // 死因卡片：纸签 + 死因图腾 + 死因 + 避免提示（保留既有文案与图标）
+  
   _causeMeta(key) {
     switch (key) {
       case 'shark': return { glyph: '鲨', color: C.paperInkSoft, img: 'cause_shark' };

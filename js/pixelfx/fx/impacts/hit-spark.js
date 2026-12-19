@@ -1,5 +1,5 @@
-// The two-tone spark spray and the light pop are adapted from Sprite Fusion's open-source impact
-// (https://www.spritefusion.com/pixel-art-vfx/impact), MIT License, Copyright (c) 2026 Hugo Duprez.
+
+
 import { Particles, Lights, P, Rng, fit, WHITE } from "../../core/index.js";
 
 export const meta = {
@@ -15,7 +15,7 @@ export const meta = {
   options: { palette: ["#4a1712", "#c9281f", "#f2561d", "#ff8a2a", "#ffe26b", "#fff3a6", "#ffffff"], height: 20, aim: 0.1, seed: 4 },
 };
 
-// one ray of the cross: fat at the root, a hair at the tip, white cooling outward; from..to draws a stretch of it
+
 function ray(p, x, y, a, L, w, C, from = 0) {
   const c = Math.cos(a), s = Math.sin(a);
   for (let d = from * L; d <= L; d += 0.5) {
@@ -26,7 +26,7 @@ function ray(p, x, y, a, L, w, C, from = 0) {
   }
 }
 
-// the core: a crisp white diamond with a pale rim
+
 function diamond(p, x, y, r, C) {
   for (let dy = -r - 1; dy <= r + 1; dy++)
     for (let dx = -r - 1; dx <= r + 1; dx++) {
@@ -40,7 +40,7 @@ export function create(o) {
   const C = fit(o.palette, 7), R = new Rng(o.seed), X = 0, Y = -o.height, A = o.aim, floor = () => 0;
   const ps = new Particles({ rng: R, ground: floor, sparks: [C[6], C[5], C[4], C[2]] });
   const lights = new Lights();
-  // the cross: a long thin ray along the blow, a stub behind, two unequal arms across, and a glint between
+  
   const tilt = R.range(-0.08, 0.08);
   const rays = [
     { a: A + tilt, L: R.range(33, 37), w: 2.2 },
@@ -53,12 +53,12 @@ export function create(o) {
   lights.add(X, Y, 38, C[4], 0.35, 0.18);
   lights.add(X + Math.cos(A) * 10, Y + Math.sin(A) * 10, 22, C[5], 0.45, 0.1);
   lights.add(X, -2, 26, C[3], 0.22, 0.22);
-  // a cone of sparks sprayed on along the blow: they fall, bounce off the floor and die
+  
   for (let i = 0; i < 9; i++) {
     const a = A + R.range(-0.6, 0.6) - 0.15, v = R.range(170, 360);
     ps.spawn(P.SPARK, X + 1, Y, Math.cos(a) * v, Math.sin(a) * v - 40, R.range(0.25, 0.45), WHITE, 1, i > 6 ? R.range(0.01, 0.03) : 0);
   }
-  // hot pixel chips knocked off, tumbling down to tick off the floor
+  
   for (let i = 0; i < 6; i++) {
     const a = A + R.range(-1.1, 0.5) - 0.3, v = R.range(70, 170);
     ps.spawn(P.GRIT, X + 1, Y, Math.cos(a) * v, Math.sin(a) * v - R.range(30, 80), R.range(0.35, 0.45), R.pick([C[5], C[4], C[4], C[3]]), 1);
@@ -74,15 +74,15 @@ export function create(o) {
     draw(p) {
       ps.draw(p);
       if (t < 0.025) {
-        // the flash: the whole cross round the diamond
+        
         for (const r of rays) ray(p, X, Y, r.a, r.L, r.w, C);
         diamond(p, X, Y, 4, C);
       } else if (t < 0.058) {
-        // reaching further and thinning, the diamond still crisp
+        
         for (const r of rays) ray(p, X, Y, r.a, r.L * 1.2, r.w * 0.55, C, 0.12);
         diamond(p, X, Y, 3, C);
       } else if (t < 0.092) {
-        // only the long ray lingers, its root burning away
+        
         const r = rays[0];
         ray(p, X, Y, r.a, r.L * 1.3, 0.6, [C[0], C[1], C[2], C[3], C[3], C[4]], 0.4);
       }

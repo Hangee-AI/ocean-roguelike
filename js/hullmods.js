@@ -1,5 +1,5 @@
-// P21-03 船体改造运行时（8 件）：数据/卡面在 codexdata.HULL_MODS + CONFIG.hullmods。
-// 只改本船的动作/站位/风险，不做纯属性卡；每件在船上都有持久构件（ship.js _drawHullMods）。
+
+
 import { CONFIG } from './config.js';
 import { HULL_MODS, HULL_MOD_ORDER } from './codexdata.js';
 import { fishDamageMul } from './content.js';
@@ -46,7 +46,7 @@ export function applyHullMod(p, id) {
   if (!p.hullModState) initHullMods(p);
   p.hullMods[id] = 1;
   p.hullModState.pickedFx = 1;
-  // 首次拿到的改造立刻给一次可用窗口（不靠纯数值，给动作）
+  
   if (id === 'winchHook') p.hullModState.hookT = 0.4;
   if (id === 'wakeRudder') p.hullModState.wakeDrop = 0;
   if (id === 'anchorPulse') p.hullModState.anchorCd = 0;
@@ -134,7 +134,7 @@ function triggerCounter(game, p, s, m) {
   return n;
 }
 
-// 受击瞬间由 game.js 的 shipHit 事件分支调用（只在本船活着且冷却好时反震）
+
 export function onShipHit(p, game, e) {
   if (!p || p.wreck || !p.ship || p.ship.hp <= 0) return 0;
   if (!p.hullMods || !p.hullMods.counterPlating) return 0;
@@ -192,7 +192,7 @@ function updateOne(dt, game, p) {
   st.anchorPulse = Math.max(0, st.anchorPulse - dt);
   st.pickedFx = Math.max(0, st.pickedFx - dt);
 
-  // 1) 破浪撞艏：船头常驻撞击，主动用船头怼鱼
+  
   if (mods.ramBow) {
     const m = HM.ramBow || {};
     const reach = (s.radius || 19) * 1.15 + 16;
@@ -222,7 +222,7 @@ function updateOne(dt, game, p) {
     }
   }
 
-  // 2) 倒钩拖索：把最近鱼勾到船头前定身
+  
   if (mods.winchHook) {
     const m = HM.winchHook || {};
     if (st.hook) {
@@ -270,7 +270,7 @@ function updateOne(dt, game, p) {
     }
   }
 
-  // 3) 弹射甲板：冲刺/冲撞结束的瞬发弹飞（冲进鱼堆再弹射）
+  
   if (mods.launchDeck) {
     if (dashActive) st.launchPrev = true;
     else if (st.launchPrev) {
@@ -279,7 +279,7 @@ function updateOne(dt, game, p) {
     }
   }
 
-  // 4) 冲阵折帆：冲刺后借风加速，船尾拖出推开鱼群的破浪带
+  
   if (mods.squallSail) {
     const m = HM.squallSail || {};
     if (dashActive) st.squallPrev = true;
@@ -304,7 +304,7 @@ function updateOne(dt, game, p) {
     }
   }
 
-  // 7) 潮痕舵：航行时船尾留下潮痕，把追兵拖慢并轻吸向痕心（地形互动）
+  
   if (mods.wakeRudder) {
     const m = HM.wakeRudder || {};
     st.wakeDrop -= dt;
@@ -328,7 +328,7 @@ function updateOne(dt, game, p) {
     }
   }
 
-  // 水面/潮痕区结算：鱼进入被拖慢；破浪带额外外推，潮痕轻吸向痕心
+  
   for (let i = st.wakes.length - 1; i >= 0; i--) {
     const w = st.wakes[i];
     w.life -= dt;
@@ -353,7 +353,7 @@ function updateOne(dt, game, p) {
     }
   }
 
-  // 6) 冲阵炮闸：冲撞/冲刺期间遇到鱼即触发一轮额外舷炮齐射
+  
   if (mods.ramBroadside && dashActive && st.ramShotCd <= 0) {
     const m = HM.ramBroadside || {};
     let hit = false;
@@ -377,7 +377,7 @@ function updateOne(dt, game, p) {
     }
   }
 
-  // 8) 落锚定波：停船蓄势后定身震伤（站位/节奏决策）
+  
   if (mods.anchorPulse) {
     const m = HM.anchorPulse || {};
     if (!dashActive && (s.speedNorm || 0) < 0.14) st.stillT += dt;
@@ -397,7 +397,7 @@ export function updateHullMods(dt, game) {
   }
 }
 
-// 世界层地面效果：潮痕/破浪带/钩索/脉冲环（画在鱼群之下、船体之外，不遮 HUD）
+
 export function renderHullMods(ctx, cam, game) {
   if (!ctx || !cam || !game || !game.players) return;
   for (const p of game.players) {
@@ -405,7 +405,7 @@ export function renderHullMods(ctx, cam, game) {
     if (!st) continue;
     const s = p.ship;
     if (!s) continue;
-    // 地面潮痕与破浪带
+    
     for (const w of st.wakes || []) {
       const k = clamp(w.life / w.max, 0, 1);
       const x = w.x - cam.x, y = w.y - cam.y;
@@ -422,7 +422,7 @@ export function renderHullMods(ctx, cam, game) {
         ctx.beginPath();
         ctx.ellipse(x, y, w.r, w.r * 0.78, 0, 0, TWO_PI);
         ctx.stroke();
-        // 外推短刻线：读懂"这里把鱼推开"
+        
         for (let i = 0; i < 4; i++) {
           const a = w.seed + i * Math.PI / 2;
           ctx.beginPath();
@@ -447,7 +447,7 @@ export function renderHullMods(ctx, cam, game) {
       }
       ctx.restore();
     }
-    // 钩索绳与钩头
+    
     if (st.hook && st.hook.fish && !st.hook.fish.dead) {
       const sx = s.x - cam.x, sy = s.y - cam.y;
       const fx = st.hook.fish.x - cam.x, fy = st.hook.fish.y - cam.y;
@@ -473,7 +473,7 @@ export function renderHullMods(ctx, cam, game) {
       ctx.stroke();
       ctx.restore();
     }
-    // 瞬发脉冲：弹射/反震/落锚/冲阵炮闸/撞艏
+    
     const pulses = [
       ['launch', st.launchPulse, 0.42, '#ffb56a'],
       ['counter', st.counterPulse, 0.4, '#ff9f7a'],

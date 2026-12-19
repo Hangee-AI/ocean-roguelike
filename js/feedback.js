@@ -1,13 +1,13 @@
-// P18-C1 打击反馈层：15 把武器的命中/攻击反馈档案与分级上限。
-// 只影响表现（命中特效/冲击形/屏幕反馈/音色键），不改任何武器数值与结算。
-// 数据口径与《制作手册》§1.2 AC-HIT-01~06 对齐：
-//   轻击 20–30ms / 中击 50ms / 重击 75ms / 总上限 ≤110ms；轻击冷却 ≥280ms；
-//   命中白闪 ≤60ms；屏震/击退/伤害数字全部有硬上限，并受设置开关/降档控制。
+
+
+
+
+
 import { CONFIG } from './config.js';
 import { FEEL } from './content.js';
 import { EVOLUTIONS } from './codexdata.js';
 
-// 武器 id → 命中事件 src（与 audio.js / C2 的 HIT_VOICES 键保持一致）
+
 export const WEAPON_SRC = {
   broadside: 'cannon',
   lightning: 'lightning',
@@ -31,19 +31,19 @@ export const WEAPON_SRC = {
 
 export const SRC_WEAPON = Object.fromEntries(Object.entries(WEAPON_SRC).map(([w, s]) => [s, w]));
 
-// P21-02 分支进化反馈键：由 codexdata.EVOLUTIONS 单源派生（必须定义对应 HIT_PROFILES）
+
 export const BRANCH_SRC = Object.fromEntries(
   EVOLUTIONS.filter((e) => e.branch && e.feedbackSrc).map((e) => [e.weapon, e.feedbackSrc])
 );
 
-// 每个命中 src 一份反馈档案：
-//   style  → vfx.js 命中形体分支
-//   shake  → 命中屏震系数（轻/中/重基值 × 系数，再受设置与上限约束）
-//   kick   → 中/重击定向镜头后坐（像素，再受设置与上限约束）
-//   punch  → 重击镜头缩放脉冲
-//   impact → 世界层命中冲击形的颜色（HUD 绘制在鱼之上、BOSS 预警之下）
-//   glyph  → 世界层命中冲击形的形状
-//   flash  → 鱼体白闪强度系数（0~1；受设置与 60ms 上限约束）
+
+
+
+
+
+
+
+
 export const HIT_PROFILES = {
   cannon: {
     src: 'cannon', weapon: 'broadside', name: '舷侧火炮', style: 'cannon', fam: 'cannon',
@@ -105,7 +105,7 @@ export const HIT_PROFILES = {
     src: 'oilspray', weapon: 'whaleoil', name: '鲸油喷筒', style: 'oilspray', fam: 'oilspray',
     shake: 0.58, kick: 0.1, punch: 0, impact: '#d8b06a', glyph: 'splat', flash: 0.7, evolve: 'oilspray',
   },
-  // P21-05 三把新武器：斩浪斧 / 缚潮索 / 回潮刃
+  
   cleaver: {
     src: 'cleaver', weapon: 'cleaver', name: '斩浪斧', style: 'cleaver', fam: 'cleaver',
     shake: 1.0, kick: 0.55, punch: 0.001, impact: '#ffe2a8', glyph: 'chevron', flash: 1.0, evolve: 'cleaver',
@@ -185,7 +185,7 @@ export function evolveProfile(kind, variant = 'base') {
   return hitProfile(src);
 }
 
-// 反馈分级与上限：全部可由探针读出，禁止散落在各武器里各调一套
+
 export const FEEDBACK_TIERS = {
   lightMax: 29,
   midMax: 69,
@@ -233,7 +233,7 @@ export const FEEDBACK_TIERS = {
   },
 };
 
-// 给探针/报告用的完整规格快照（含当前设置的有效倍率）
+
 export function feedbackSpec(settings = null) {
   const s = settings;
   return {

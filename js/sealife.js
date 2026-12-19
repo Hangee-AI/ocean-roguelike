@@ -1,5 +1,5 @@
-// 水下生物层（画在海底合成之后、水面层之前 —— 所以会被水面泡沫/波光盖住，产生"在水下"的错觉）
-// 内容：小鱼群影、发光水母、海底气泡、深海巨影（§6.3 纯氛围不攻击）
+
+
 import { CONFIG } from './config.js';
 
 const TWO_PI = Math.PI * 2;
@@ -11,19 +11,19 @@ export class SeaLife {
     this.seabed = seabed;
     this.time = 0;
 
-    // 小鱼群：中心沿环带巡游，成员散开成团
+    
     this.schools = [];
     for (let i = 0; i < CONFIG.sealife.schools; i++) {
       this.schools.push(this._makeSchool());
     }
 
-    // 水母
+    
     this.jellies = [];
     for (let i = 0; i < CONFIG.sealife.jellyfish; i++) {
       this.jellies.push(this._makeJelly());
     }
 
-    // 海底气泡（从固定海底气孔升起）
+    
     this.vents = [];
     for (let i = 0; i < CONFIG.sealife.bubbles; i++) {
       const a = this.rand() * TWO_PI;
@@ -36,9 +36,9 @@ export class SeaLife {
       });
     }
     this.bubbles = [];
-    this._obstacles = []; // 回避体复用缓冲：每帧不再新建数组/对象
+    this._obstacles = []; 
 
-    // 深海巨影
+    
     this.giant = null;
     this.giantTimer = CONFIG.sealife.giantInterval * (0.35 + this.rand() * 0.4);
   }
@@ -87,12 +87,12 @@ export class SeaLife {
   update(dt, ship) {
     this.time += dt;
 
-    // 氛围鱼群的回避体：礁石 + 沉船（只影响观感鱼群，不参与玩法判定）
-    // 缓冲对象复用：不变每帧 new 数组/对象，避免长时间对局产生 GC 抖动
+    
+    
     const obstacles = this._obstacles || (this._obstacles = []);
     let obN = 0;
     for (const r of this.map.rocks) {
-      if (r.tentacle) continue; // Boss 临时触手会忽隐忽现，避免鱼群抖动
+      if (r.tentacle) continue; 
       let o = obstacles[obN] || (obstacles[obN] = { x: 0, y: 0, r: 0 });
       o.x = r.x; o.y = r.y; o.r = r.r + 30; obN++;
     }
@@ -103,20 +103,20 @@ export class SeaLife {
     }
     obstacles.length = obN;
 
-    // 鱼群巡游（远船时绕圈，近船时避开；遇礁石/沉船沿切线绕行）
+    
     for (const s of this.schools) {
       s.wander += (this.rand() - 0.5) * 1.6 * dt;
       const dx = s.x - ship.x, dy = s.y - ship.y;
       const d2 = dx * dx + dy * dy;
       if (d2 < 200 * 200 && d2 > 1) {
-        // 躲船
+        
         const d = Math.sqrt(d2);
         s.angle = Math.atan2(dy / d, dx / d);
       } else {
         s.angle = lerpAngle(s.angle, s.wander, Math.min(1, dt * 0.9));
       }
 
-      // 绕礁：用前探点找最近的挡路礁石，转向它的切线方向
+      
       let turnTo = null, turnW = 0;
       const look = 60 + s.speed * 0.8;
       const lx = s.x + Math.cos(s.angle) * look;
@@ -128,7 +128,7 @@ export class SeaLife {
         if (od2 > rr * rr) continue;
         const od = Math.sqrt(od2) || 0.001;
         const ux = ox / od, uy = oy / od;
-        // 速度在"背离礁石"方向的左/右侧：选近侧切线，绕过去而不是原地掉头
+        
         const cross = Math.cos(s.angle) * uy - Math.sin(s.angle) * ux;
         const side = cross >= 0 ? -1 : 1;
         const tang = Math.atan2(uy, ux) + side * Math.PI / 2;
@@ -143,7 +143,7 @@ export class SeaLife {
       s.y += Math.sin(s.angle) * s.speed * dt;
       s.spin = (s.spin || 0) + (s.spinV || 2.4) * dt;
 
-      // 硬回避：已经贴到礁石边就推出并沿切线滑走，避免鱼群穿模
+      
       for (const ob of obstacles) {
         const ox = s.x - ob.x, oy = s.y - ob.y;
         const od = Math.hypot(ox, oy);
@@ -156,13 +156,13 @@ export class SeaLife {
         s.angle = Math.atan2(uy, ux) + side * Math.PI / 2;
       }
 
-      // 边界回弹
+      
       const m = 80;
       if (s.x < m || s.x > this.map.width - m) { s.wander = Math.PI - s.wander; s.x = clamp(s.x, m, this.map.width - m); }
       if (s.y < m || s.y > this.map.height - m) { s.wander = -s.wander; s.y = clamp(s.y, m, this.map.height - m); }
     }
 
-    // 水母缓慢漂移（船靠近会受惊：加速脉动并往外漂——一眼看出是活物而不是可打的怪）
+    
     for (const j of this.jellies) {
       const sx = ship ? ship.x : -99999, sy = ship ? ship.y : -99999;
       const dx = j.x - sx, dy = j.y - sy;
@@ -182,7 +182,7 @@ export class SeaLife {
       j.y = clamp(j.y, 80, this.map.height - 80);
     }
 
-    // 气泡升起
+    
     for (const v of this.vents) {
       v.phase += dt;
       if (v.phase >= v.period) {
@@ -198,11 +198,11 @@ export class SeaLife {
       if (b.t > b.life) this.bubbles.splice(i, 1);
     }
 
-    // 深海巨影
+    
     if (!this.giant) {
       this.giantTimer -= dt;
       if (this.giantTimer <= 0) {
-        // 从深水区一侧横穿
+        
         const fromLeft = this.rand() < 0.5;
         const m = this.map;
         this.giant = {
@@ -220,7 +220,7 @@ export class SeaLife {
       g.t += dt;
       g.x += g.vx * dt;
       g.y += Math.sin(g.t * 0.8) * 16 * dt;
-      // 船贴近时潜深（轮廓变淡）：它躲你，说明它只是路过，不是来打的
+      
       const gd = Math.hypot((ship ? ship.x : -99999) - g.x, (ship ? ship.y : -99999) - g.y);
       g.shy = clamp(1 - gd / 340, 0, 1);
       if (g.t > g.life) {
@@ -230,12 +230,12 @@ export class SeaLife {
     }
   }
 
-  // depthOf(x,y) → 0 浅 1 深；水下生物在浅水更清晰，深水只剩模糊轮廓
+  
   render(ctx, cam, viewW, viewH) {
     const inView = (x, y, pad) =>
       x - cam.x > -pad && x - cam.x < viewW + pad && y - cam.y > -pad && y - cam.y < viewH + pad;
 
-    // 气泡
+    
     for (const b of this.bubbles) {
       if (!inView(b.x, b.y, 20)) continue;
       const px = b.x - cam.x, py = b.y - cam.y;
@@ -247,12 +247,12 @@ export class SeaLife {
       ctx.stroke();
     }
 
-    // 鱼群影
+    
     for (const s of this.schools) {
       if (!inView(s.x, s.y, 80)) continue;
       const depth = this.seabed.depthAt(s.x, s.y);
       const a = (0.30 * (1 - depth * 0.75) + 0.05).toFixed(3);
-      // 鱼群缓慢绕中心打旋（成员偏移随 spin 转动），整群读成活物而非静止贴片
+      
       const spin = s.spin || 0;
       const cs = Math.cos(spin), sn = Math.sin(spin);
       for (const mem of s.members) {
@@ -267,18 +267,18 @@ export class SeaLife {
         ctx.fillStyle = '#060e14';
         const sz = mem.size * (0.92 + 0.10 * Math.sin(this.time * 1.8 + mem.phase));
         const wag = Math.sin(this.time * 3.4 + mem.phase) * 0.7;
-        // 尾鳍：每条都有，群像不再是叠在一起的条纹团
+        
         ctx.beginPath();
         ctx.moveTo(-sz * 1.35, 0);
         ctx.lineTo(-sz * 2.1, -sz * 0.5 + wag * sz * 0.3);
         ctx.lineTo(-sz * 2.1, sz * 0.5 + wag * sz * 0.3);
         ctx.closePath();
         ctx.fill();
-        // 身体
+        
         ctx.beginPath();
         ctx.ellipse(0, 0, sz * 1.7, sz * 0.72, 0, 0, TWO_PI);
         ctx.fill();
-        // 背鳍：约一半个体有，群像更有层次
+        
         if (mem.phase > Math.PI) {
           ctx.beginPath();
           ctx.moveTo(-sz * 0.2, -sz * 0.62);
@@ -291,7 +291,7 @@ export class SeaLife {
       }
     }
 
-    // 水母（发光脉动，深海柔光点缀）
+    
     for (const j of this.jellies) {
       if (!inView(j.x, j.y, 60)) continue;
       const depth = this.seabed.depthAt(j.x, j.y);
@@ -303,7 +303,7 @@ export class SeaLife {
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(tilt);
-      // 伞盖辉光
+      
       const g = ctx.createRadialGradient(0, -r * 0.2, 0, 0, 0, r * 2.2);
       g.addColorStop(0, `rgba(143,224,196,${(a * 0.55).toFixed(3)})`);
       g.addColorStop(0.55, `rgba(111,175,152,${(a * 0.22).toFixed(3)})`);
@@ -313,7 +313,7 @@ export class SeaLife {
       ctx.arc(0, 0, r * 2.2, 0, TWO_PI);
       ctx.fill();
 
-      // 伞体：半圆顶 + 四段波浪伞缘（水母的软轮廓）
+      
       const bell = ctx.createLinearGradient(0, -r, 0, r * 0.3);
       bell.addColorStop(0, `rgba(214,238,226,${(a * 0.9).toFixed(3)})`);
       bell.addColorStop(0.55, `rgba(143,196,178,${(a * 0.62).toFixed(3)})`);
@@ -328,13 +328,13 @@ export class SeaLife {
       }
       ctx.closePath();
       ctx.fill();
-      // 伞缘亮线
+      
       ctx.strokeStyle = `rgba(214,238,226,${(a * 0.85).toFixed(3)})`;
       ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.ellipse(0, 0, r * 0.98, r * 0.8, 0, Math.PI, TWO_PI);
       ctx.stroke();
-      // 内腔/生殖腺：四叶，给伞体一点结构
+      
       ctx.globalAlpha = a * 0.55;
       ctx.fillStyle = 'rgba(232,179,106,0.78)';
       for (let k = 0; k < 4; k++) {
@@ -346,7 +346,7 @@ export class SeaLife {
         );
         ctx.fill();
       }
-      // 口腕：4 条半透明粗带
+      
       ctx.globalAlpha = a * 0.4;
       ctx.strokeStyle = 'rgba(169,212,193,0.8)';
       ctx.lineWidth = Math.max(1.6, r * 0.11);
@@ -361,7 +361,7 @@ export class SeaLife {
         );
         ctx.stroke();
       }
-      // 触手：细长，末端微光
+      
       ctx.lineWidth = 0.8;
       for (let k = -3; k <= 3; k++) {
         const ox = k * r * 0.24;
@@ -379,7 +379,7 @@ export class SeaLife {
         ctx.arc(ox + sway, len, 0.9, 0, TWO_PI);
         ctx.fill();
       }
-      // 伞缘发光点
+      
       ctx.globalAlpha = a * (0.4 + 0.3 * pulse);
       ctx.fillStyle = '#EAD9B8';
       for (let k = 0; k < 5; k++) {
@@ -391,7 +391,7 @@ export class SeaLife {
       ctx.restore();
     }
 
-    // 深海巨影（掠过，不攻击，纯氛围）
+    
     if (this.giant) {
       const g = this.giant;
       if (inView(g.x, g.y, g.size)) {
@@ -403,7 +403,7 @@ export class SeaLife {
         ctx.save();
         ctx.translate(px, py + Math.sin(g.t * 0.8) * 6);
         ctx.scale(dir, 1);
-        // 边缘柔光：让黑影化在水里
+        
         const soft = ctx.createRadialGradient(0, 0, 0, 0, 0, w);
         soft.addColorStop(0, `rgba(1,4,8,${(0.3 * fade).toFixed(3)})`);
         soft.addColorStop(0.62, `rgba(1,4,8,${(0.18 * fade).toFixed(3)})`);
@@ -413,7 +413,7 @@ export class SeaLife {
         ctx.ellipse(0, 0, w, h * 1.5, 0, 0, TWO_PI);
         ctx.fill();
 
-        // 躯干：长梭形，钝头细尾
+        
         ctx.fillStyle = `rgba(1,3,6,${(0.55 * fade).toFixed(3)})`;
         ctx.beginPath();
         ctx.moveTo(w * 0.62, 0);
@@ -425,20 +425,20 @@ export class SeaLife {
         ctx.closePath();
         ctx.fill();
 
-        // 尾鳍：上下两叶，缓慢摆动
+        
         const wag = Math.sin(this.time * 0.9 + g.t) * 0.16;
         ctx.save();
         ctx.translate(-w * 0.58, 0);
         ctx.rotate(wag);
         ctx.fillStyle = `rgba(1,3,6,${(0.5 * fade).toFixed(3)})`;
-        // 上叶
+        
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.quadraticCurveTo(-w * 0.2, -h * 0.42, -w * 0.48, -h * 1.05);
         ctx.quadraticCurveTo(-w * 0.36, -h * 0.24, -w * 0.14, 0);
         ctx.closePath();
         ctx.fill();
-        // 下叶：中间留出 V 形缺口，读成鱼尾而不是第二个身体
+        
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.quadraticCurveTo(-w * 0.2, h * 0.42, -w * 0.48, h * 1.05);
@@ -447,7 +447,7 @@ export class SeaLife {
         ctx.fill();
         ctx.restore();
 
-        // 胸鳍：两侧大翼，慢慢扇动
+        
         const flap = Math.sin(this.time * 0.7 + g.t) * h * 0.12;
         ctx.fillStyle = `rgba(1,3,6,${(0.46 * fade).toFixed(3)})`;
         ctx.beginPath();
@@ -463,7 +463,7 @@ export class SeaLife {
         ctx.closePath();
         ctx.fill();
 
-        // 背脊隆起
+        
         ctx.fillStyle = `rgba(1,3,6,${(0.42 * fade).toFixed(3)})`;
         ctx.beginPath();
         ctx.moveTo(w * 0.1, -h * 0.95);
@@ -471,7 +471,7 @@ export class SeaLife {
         ctx.closePath();
         ctx.fill();
 
-        // 尾部拖散的水纹
+        
         ctx.strokeStyle = `rgba(150,200,205,${(0.16 * fade).toFixed(3)})`;
         ctx.lineWidth = 1.2;
         for (let i = 0; i < 3; i++) {

@@ -1,7 +1,7 @@
-// P20 资源图集运行时（读取 assets/p20/manifest.json）
-// - 图集文件名带内容哈希：可长期缓存；manifest 里含每帧矩形、源哈希、9-slice 边距
-// - 未加载/加载失败时所有绘制接口 no-op 并返回 false，调用方保留矢量/文字回退
-// - 只读 manifest 与 <img>，不创建每帧纹理、不阻塞主循环
+
+
+
+
 
 export class P20Atlas {
   constructor(opts = {}) {
@@ -11,13 +11,13 @@ export class P20Atlas {
     this._loading = new Map();
     this._failed = new Set();
     this._createImage = opts.createImage || (() => {
-      try { if (typeof tt !== 'undefined' && tt.createImage) return tt.createImage(); } catch (e) { /* ignore */ }
+      try { if (typeof tt !== 'undefined' && tt.createImage) return tt.createImage(); } catch (e) {  }
       if (typeof Image !== 'undefined') return new Image();
       return null;
     });
   }
 
-  // 加载 manifest（可注入已解析对象，便于小游戏离线包/单测）
+  
   async load(manifest) {
     if (manifest) {
       this.manifest = manifest;
@@ -31,14 +31,14 @@ export class P20Atlas {
     return this.manifest;
   }
 
-  // 预加载指定分组图集（默认全部）；返回 Promise，单张失败不抛出
+  
   preload(groups = null) {
     if (!this.manifest) return Promise.resolve(false);
     const names = groups || Object.keys(this.manifest.atlases || {});
     return Promise.all(names.map((g) => this._loadAtlas(g))).then((r) => r.every(Boolean));
   }
 
-  // 单组懒加载（卡框按稀有度、HUD 延后预热共用入口）
+  
   ensureGroup(group) {
     if (!this.manifest) return Promise.resolve(false);
     return this._loadAtlas(group);
@@ -57,7 +57,7 @@ export class P20Atlas {
       const finish = (ok) => {
         if (done) return;
         done = true;
-        if (ok) { try { img.__ready = true; } catch (e) { /* ignore */ } this._images.set(group, img); }
+        if (ok) { try { img.__ready = true; } catch (e) {  } this._images.set(group, img); }
         else this._failed.add(group);
         resolve(ok);
       };
@@ -84,7 +84,7 @@ export class P20Atlas {
     return this._images.get(group) || null;
   }
 
-  // 画一帧：x/y/w/h 为目标矩形；opts.alpha / opts.sx/sy/sw/sh 源裁剪
+  
   drawFrame(ctx, id, x, y, w, h, opts = {}) {
     const f = this.frame(id);
     if (!f) return false;
@@ -104,7 +104,7 @@ export class P20Atlas {
     return true;
   }
 
-  // 9-slice：按 manifest/insets.json 的四边距拉伸中段与边；目标尺寸小于 min 时自动钳制
+  
   draw9Slice(ctx, id, x, y, w, h, opts = {}) {
     const ns = this.manifest && this.manifest.nineSlice && this.manifest.nineSlice[id];
     const f = this.frame(id);
@@ -123,17 +123,17 @@ export class P20Atlas {
     const cw = sw - l - r, ch = sh - t - b;
     const dw = Math.max(0, okW - dl - dr), dh = Math.max(0, okH - dt - db);
     const draws = [
-      // 四角
+      
       [sx, sy, l, t, x, y, dl, dt],
       [sx + sw - r, sy, r, t, x + okW - dr, y, dr, dt],
       [sx, sy + sh - b, l, b, x, y + okH - db, dl, db],
       [sx + sw - r, sy + sh - b, r, b, x + okW - dr, y + okH - db, dr, db],
-      // 四边
+      
       [sx + l, sy, cw, t, x + dl, y, dw, dt],
       [sx + l, sy + sh - b, cw, b, x + dl, y + okH - db, dw, db],
       [sx, sy + t, l, ch, x, y + dt, dl, dh],
       [sx + sw - r, sy + t, r, ch, x + okW - dr, y + dt, dr, dh],
-      // 中心
+      
       [sx + l, sy + t, cw, ch, x + dl, y + dt, dw, dh],
     ];
     ctx.save();
@@ -148,7 +148,7 @@ export class P20Atlas {
   }
 }
 
-// 便捷单例：启动后可 await atlas.load(); atlas.preload(); 再绘制
+
 export const p20Atlas = new P20Atlas();
 
 export async function loadP20Atlas(manifest) {

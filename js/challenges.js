@@ -1,7 +1,7 @@
-// 挑战关定义（1~2 个）+ 每日固定种子说明。
-// 约束：不改 config.js 的平衡表；挑战倍率只在本文件里。
-// 固定种子：游戏本身以当天日期 YYYYMMDD 作为种子，地图/鱼群/BOSS 当天固定，
-// 因此挑战关天然满足"每日固定种子"，无需重建已烘焙的海图。
+
+
+
+
 export const CHALLENGES = {
   no_supply: {
     id: 'challenge:no_supply',
@@ -37,7 +37,7 @@ export function dailySeed(date = new Date()) {
   return `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
 }
 
-// 与 SoloMode 组合：挑战只改压力倍率，出生/相机/胜负仍走单人规则。
+
 export class ChallengeMode {
   constructor(base, def) {
     this.base = base;

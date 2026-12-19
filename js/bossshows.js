@@ -1,10 +1,10 @@
-// P19-07 五海域 BOSS 入场 / 二阶段转场 / 击杀高潮
-// 纯表现层：镜头 + 音效 + 舞台粒子/地形回应 + HUD 信息信号；
-// 不修改任何伤害、预警时长、攻击池、位移与掉落数值。
-// 所有演出都可由设置降级：
-//   reduceShake（降低震动/镜头震动）：镜头抖动、缩放、后坐全部归零；
-//   reduceFx（降低特效/减少动效）：舞台粒子数量×0.35、覆盖层更克制，镜头×0.25；
-//   两者都保留预警扇区/规则信号/关键文案的可读性。
+
+
+
+
+
+
+
 import { ART, P20_COLOR } from './artstyle.js';
 
 export const BOSS_SHOW_SPECS = {
@@ -114,7 +114,7 @@ export function bossShowSpec(biome) {
   return BOSS_SHOW_SPECS[biome] || BOSS_SHOW_SPECS.reef;
 }
 
-// 当前设置的降级倍率（只读设置，不写回）
+
 export function showIntensity(game) {
   const s = (game && game.settings) || {};
   const reduceShake = !!s.reduceShake;
@@ -125,7 +125,7 @@ export function showIntensity(game) {
   return { reduceShake, reduceFx, camScale, fxScale, uiScale };
 }
 
-// 舞台/镜头/音效/日志统一入口；返回 { spec, deg, seg }
+
 export function applyBossShow(game, segment, e) {
   const biome = ((game && game.boss && game.boss.type) || (e && e.bossType) || 'reef');
   const key = BOSS_SHOW_SPECS[biome] ? biome : 'reef';
@@ -236,7 +236,7 @@ export function updateBossShows(game, dt) {
   }
 }
 
-// 舞台叠层：在海面/战斗特效之上、鱼群与船体之下绘制，保证预警扇区与剪影仍清楚。
+
 export function renderBossStageFx(ctx, cam, game) {
   const list = game && game._bossStageFx;
   if (!Array.isArray(list) || !list.length) return;
@@ -249,7 +249,7 @@ export function renderBossStageFx(ctx, cam, game) {
     ctx.save();
     ctx.translate(px, py);
     if (f.glyph === 'ring') {
-      // P20-08：转场环统一灯金/潮青 + 木刻断弧（4 段弧 + 刻线），不做圆形发光/满圆
+      
       const e = 1 - Math.pow(1 - k, 2);
       const inward = f.biome === 'trench' && f.segment === 'entrance';
       const rr = inward ? f.r1 - (f.r1 - f.r0) * e : f.r0 + (f.r1 - f.r0) * e;
@@ -271,7 +271,7 @@ export function renderBossStageFx(ctx, cam, game) {
         ctx.ellipse(0, 0, rr, rr * 0.66, 0, a0s, a0s + Math.PI / 2 - 0.44);
         ctx.stroke();
       }
-      // 内侧细弧 + 8 向短刻线（潮青）
+      
       ctx.globalAlpha = a0 * 0.34;
       ctx.strokeStyle = f.color || ART.verdig;
       ctx.lineWidth = 1.4;
@@ -298,7 +298,7 @@ export function renderBossStageFx(ctx, cam, game) {
       ctx.lineWidth = 2.0;
       const s = f.size || 3;
       if (f.biome === 'reef') {
-        // 珊瑚枝：三叉短枝 + 端点亮斑
+        
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.lineTo(x + Math.cos(spin) * s * 3.2, y + Math.sin(spin) * s * 2.2);
@@ -309,7 +309,7 @@ export function renderBossStageFx(ctx, cam, game) {
         ctx.arc(x + Math.cos(spin) * s * 3.2, y + Math.sin(spin) * s * 2.2, s * 0.72, 0, Math.PI * 2);
         ctx.fill();
       } else if (f.biome === 'ice') {
-        // 冰棱：细长三角 + 霜线
+        
         ctx.beginPath();
         ctx.moveTo(x, y - s * 2.2);
         ctx.lineTo(x + s * 1.15, y + s * 1.5);
@@ -321,7 +321,7 @@ export function renderBossStageFx(ctx, cam, game) {
           ctx.fill();
         }
       } else if (f.biome === 'village') {
-        // 火星/火焰舌：上冲的小弧线 + 灰烬点
+        
         ctx.globalAlpha = a0 * 0.8;
         ctx.beginPath();
         ctx.moveTo(x, y + s * 1.5);
@@ -331,7 +331,7 @@ export function renderBossStageFx(ctx, cam, game) {
         ctx.arc(x + Math.cos(spin * 1.3) * s, y - s * 0.5, s * 0.55, 0, Math.PI * 2);
         ctx.fill();
       } else if (f.biome === 'graveyard') {
-        // 铁链/木板：短划 + 链环弧
+        
         ctx.beginPath();
         ctx.moveTo(x - s * 1.4, y);
         ctx.lineTo(x + s * 1.4, y);
@@ -345,7 +345,7 @@ export function renderBossStageFx(ctx, cam, game) {
           ctx.fillRect(x - s * 1.7, y - s * 0.5, s * 3.4, s);
         }
       } else {
-        // 裂谷：内吸短线 + 落石三角
+        
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.lineTo(x * 0.72, y * 0.72);

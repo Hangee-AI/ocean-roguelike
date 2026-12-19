@@ -1,14 +1,14 @@
-// 卡池 3.0（P21-01）的唯一卡面规则层：
-//   - 每张卡有一个“动词”：三选一里至少两张动词不同，不是同一件事的数值大小；
-//   - 每张卡用一句话说清“拿了以后我要做什么”；
-//   - 3 个清晰流派空间 + 每把核心武器至少 1 张改变站位的配合牌（下表可被探针/报告引用）。
-// 数值仍以 config.js 为唯一准绳；本文件只负责动词语义与短句规则，不参与伤害计算。
+
+
+
+
+
 import { CONFIG } from './config.js';
 
 const W = () => CONFIG.weapons || {};
 const pct = (v) => `${Math.round((Number(v) || 0) * 100)}%`;
 
-// ── 3 个清晰流派空间（只做设计口径与报告核对，不自动替玩家选牌） ──────────
+
 export const PILLARS = Object.freeze({
   gunner: Object.freeze({
     id: 'gunner', name: '侧舷炮击',
@@ -27,7 +27,7 @@ export const PILLARS = Object.freeze({
   }),
 });
 
-// ── 每把核心武器至少 1 张改变站位的配合牌 ─────────────────────────────
+
 export const POSITION_PARTNERS = Object.freeze({
   broadside: Object.freeze([{ id: 'loader', move: '击沉回填下一轮 → 主动贴舷收尾' }, { id: 'sail', move: '提速绕到鱼群侧舷' }]),
   lightning: Object.freeze([{ id: 'compass', move: '往湿身/涡心靠，引雷连锁' }]),
@@ -61,8 +61,8 @@ export function cardVerb(id) {
   return VERBS[id] || '强化';
 }
 
-// 一句话规则：说话以动词开头，写清“拿了以后我要做什么”，并带 nextLv 的真实数值。
-// 长度控制在 2 行内（窄屏行式卡也成立），不写空承诺。
+
+
 export function cardRule(id, nextLv = 1, Wc = null) {
   const w = Wc || W();
   const cfg = w[id] || {};
@@ -165,7 +165,7 @@ export function cardRule(id, nextLv = 1, Wc = null) {
   }
 }
 
-// 卡面去重签名：同一局里“完全重复的牌”= 同 id + 同标题 + 同规则 + 同等级。
+
 export function card3Signature(ch) {
   return [ch.id || ch.kind || '', ch.title || '', ch.rule || ch.desc || '', ch.level || ''].join('|');
 }

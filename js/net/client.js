@@ -1,5 +1,5 @@
-// 网络客户端：连接管理、心跳、自动重连（令牌）、房间状态、输入/快照收发
-// 与具体渲染/玩法无关；js/pvp/session.js 在它之上组织对局。
+
+
 import {
   MSG, PROTOCOL_VERSION, RECONNECT_GRACE_MS, CLIENT_WATCHDOG_MS, ROOM_MODE,
   isValidRoomCode, normalizeRoomCode, normalizeRoomMode, sanitizeName, normalizePvpActions,
@@ -7,7 +7,7 @@ import {
 import { createTransport } from './transport.js';
 import { createStorage, createTokenStorage } from './storage.js';
 
-// 改名兼容：新键优先，旧键只读迁移（旧键保留一个版本）
+
 const TOKEN_KEY = 'nuchaogufan:pvp:token';
 const NAME_KEY = 'nuchaogufan:pvp:name';
 const LEGACY_TOKEN_KEY = 'ocean-roguelike:pvp:token';
@@ -16,7 +16,7 @@ const PING_INTERVAL = 4000;
 const RETRY_DELAYS = [300, 800, 1600, 2600, 4000];
 const UPGRADE_MESSAGE = '客户端版本过旧，请升级小游戏后重试';
 
-// 首次联机发放一个可读且不重名的呼号；之后沿用本地存储，改名走 setName
+
 function defaultCallsign() {
   return `船长${1000 + Math.floor(Math.random() * 9000)}`;
 }
@@ -35,7 +35,7 @@ export class NetClient {
   } = {}) {
     this.url = url;
     this.storage = storage || createStorage();
-    // 重连 token 按标签页隔离：浏览器多标签共享 localStorage 会把房主凭证带到客机
+    
     this.tokenStorage = tokenStorage || (storage ? storage : createTokenStorage());
     this.transportFactory = transportFactory;
     this.autoReconnect = autoReconnect;
@@ -53,21 +53,21 @@ export class NetClient {
       this.storage.set(NAME_KEY, this.name);
     }
     this.token = this.tokenStorage.get(TOKEN_KEY) || legacyToken || null;
-    // 迁移后立刻落到新键：旧键原样保留，回滚到旧版本仍能读到
+    
     if (!this.storage.get(NAME_KEY) && legacyName) this.storage.set(NAME_KEY, legacyName);
     if (!this.tokenStorage.get(TOKEN_KEY) && legacyToken) this.tokenStorage.set(TOKEN_KEY, legacyToken);
 
     this.transport = null;
     this._open = false;
-    this.state = 'idle';           // idle | connecting | open | lobby | waiting | playing | ended | reconnecting | offline | closed
+    this.state = 'idle';           
     this.room = null;
     this.selfId = -1;
-    this.role = null;              // host | guest
+    this.role = null;              
     this.matchId = 0;
     this.latency = 0;
     this.serverTimeOffset = 0;
     this.lastError = null;
-    this._fatalError = null;      // protocol-mismatch：不可自动重连，需升级客户端
+    this._fatalError = null;      
     this.lastSnapshotTick = -1;
     this.lastSnapshotSeq = -1;
     this.stats = { snapshots: 0, lost: 0, reconnects: 0, droppedSnapshots: 0, watchdogResets: 0 };
@@ -83,7 +83,7 @@ export class NetClient {
     this._disposed = false;
   }
 
-  // ── 事件 ────────────────────────────────────────────────────
+  
   get connected() {
     return this._open;
   }
@@ -128,7 +128,7 @@ export class NetClient {
     this.emit('status', this.status());
   }
 
-  // ── 连接 ────────────────────────────────────────────────────
+  
   connect() {
     if (this._disposed) return;
     if (this._fatalError) {
@@ -167,7 +167,7 @@ export class NetClient {
 
   _onOpen() {
     if (this._disposed) {
-      try { if (this.transport) this.transport.close(1000, 'disposed'); } catch { /* ignore */ }
+      try { if (this.transport) this.transport.close(1000, 'disposed'); } catch {  }
       return;
     }
     this._attempts = 0;
@@ -193,7 +193,7 @@ export class NetClient {
       this._setState('closed');
       return;
     }
-    // 服务端可能先发 error 再 close；若 error 帧丢失，用 close code/reason 兜底
+    
     if (!this._fatalError && info.code === 1008 && /upgrade|protocol/i.test(String(info.reason || ''))) {
       this._fatalError = {
         code: 'protocol-mismatch',
@@ -246,8 +246,8 @@ export class NetClient {
     this._pingTimer = null;
   }
 
-  // 弱网看门狗：TCP 可能长时间“假连接”，超过 12s 没有任何消息就主动断开重连。
-  // 服务端每 4s 回一次 pong，正常情况下不会触发。
+  
+  
   _startWatchdog() {
     this._stopWatchdog();
     const tick = Math.max(250, Math.min(2000, this.watchdogMs / 2));
@@ -256,7 +256,7 @@ export class NetClient {
       if (Date.now() - this._lastRecvAt <= this.watchdogMs) return;
       this.stats.watchdogResets++;
       this._stopWatchdog();
-      // 主动叫醒传输层；close 会走 _onClose，按正常重连流程处理
+      
       try {
         if (this.transport) this.transport.close(4000, 'heartbeat timeout');
       } catch {
@@ -280,7 +280,7 @@ export class NetClient {
     }
   }
 
-  // ── 协议消息 ────────────────────────────────────────────────
+  
   _onMessage(msg) {
     if (this._disposed) return;
     this._lastRecvAt = Date.now();
@@ -338,7 +338,7 @@ export class NetClient {
       }
       case MSG.ROOM_STATE: {
         if (typeof msg.room.matchId === 'number' && msg.room.matchId !== this.matchId) {
-          // 重开一局：快照序号从 0 重新计数，必须清掉上一局的去重水位
+          
           this.lastSnapshotTick = -1;
           this.lastSnapshotSeq = -1;
         }
@@ -356,7 +356,7 @@ export class NetClient {
         break;
       case MSG.ROOM_STARTED:
       case MSG.ROOM_REMATCHED: {
-        // 重开成功：服务端随后还会下发 ROOM_STATE；这里先清掉上一局的快照水位
+        
         if (typeof msg.matchId === 'number') this.matchId = msg.matchId;
         this.lastSnapshotTick = -1;
         this.lastSnapshotSeq = -1;
@@ -369,7 +369,7 @@ export class NetClient {
         break;
       }
       case MSG.SNAPSHOT: {
-        // 重连补发/重开一局时可能收到旧序号或旧局的包：只接受当前对局、严格递增的序号
+        
         if (typeof msg.matchId === 'number' && this.matchId && msg.matchId !== this.matchId) {
           this.stats.droppedSnapshots++;
           break;
@@ -401,7 +401,7 @@ export class NetClient {
         break;
       }
       case MSG.ROOM_CLOSED: {
-        // 先通知 UI 结算，再清空房间，避免客机错过最后一帧结算信息
+        
         this.emit('roomclosed', msg);
         this._clearRoom();
         this._setState('lobby');
@@ -410,7 +410,7 @@ export class NetClient {
       case MSG.ERROR: {
         this.lastError = msg;
         if (msg.code === 'protocol-mismatch') {
-          // 协议不兼容不是弱网：停止自动重连，等待用户升级小游戏
+          
           this._fatalError = msg;
           this._open = false;
           this._stopPing();
@@ -446,7 +446,7 @@ export class NetClient {
     this.emit('room', null);
   }
 
-  // ── 对外动作 ────────────────────────────────────────────────
+  
   setName(name) {
     this.name = sanitizeName(name, this.name);
     this.storage.set(NAME_KEY, this.name);
@@ -468,13 +468,13 @@ export class NetClient {
     return this._send({ t: MSG.ROOM_JOIN, code: normalized, name: this.name });
   }
 
-  // 大厅房间列表（结果通过 'rooms' 事件返回）
+  
   listRooms() {
     if (!this._open) { this._offlineError(); return false; }
     return this._send({ t: MSG.ROOM_LIST });
   }
 
-  // 快速匹配：有同模式等待房就加入，没有就建房；结果仍走 ROOM_CREATED / ROOM_JOINED
+  
   quickMatch(mode = ROOM_MODE.PVP) {
     if (!this._open) { this._offlineError(); return false; }
     return this._send({ t: MSG.ROOM_QUICK, mode: normalizeRoomMode(mode), name: this.name });
@@ -496,7 +496,7 @@ export class NetClient {
     return this._send({ t: MSG.ROOM_START });
   }
 
-  // 结算后重开：带当前 matchId，服务端用它丢弃连点/迟到请求。
+  
   rematch(matchId = this.matchId) {
     if (!this._open) { this._offlineError(); return false; }
     if (!this.room) {

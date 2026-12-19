@@ -1,5 +1,5 @@
-// 大世界海图：P20-07 航路图样式（墨海手记·旧纸航路 + 朱砂印/铜钉）+ 五图选择/详情/启航。
-// 只负责绘制与命中，不改局内玩法；启航/存档由 worldgame.js 接管。
+
+
 import {
   WORLD, REGION_ORDER, REGIONS, CLUES, CLUE_ORDER, STORY, storyForRegion, clueForRegion,
 } from './worlddata.js';
@@ -10,7 +10,7 @@ import {
 } from './design/components.js';
 import { SPECTACLES } from './spectacles.js';
 
-// 六种潮汐异象池（与 anomalies.js ANOMALY_ORDER 同一组名称；展示用，不改判定）
+
 const ANOMALY_POOL_NAMES = ['逆潮', '雷暴', '血月', '鱼汛', '沉雾', '金潮'];
 
 function snapText(ctx, text, x, y, maxW) {
@@ -82,7 +82,7 @@ export class WorldMap {
   _ensureArts() {
     if (this._p20Warm || !this.images || !this.images.ensureP20Group) return;
     this._p20Warm = true;
-    try { this.images.ensureP20Group(['maps', 'anomalies']); } catch (e) { /* 图集失败走矢量/文字回退 */ }
+    try { this.images.ensureP20Group(['maps', 'anomalies']); } catch (e) {  }
   }
 
   _atlasFrame(ctx, id, x, y, w, h, opts = {}) {
@@ -237,7 +237,7 @@ export class WorldMap {
     return { id, st, stState: st.state, quick, prog, max, unlocked, condition, progressText, bar, clue, stateWord };
   }
 
-  // ── 布局 ──
+  
   _layout() {
     const w = this.w, h = this.h;
     const portrait = w < h * 1.05;
@@ -384,7 +384,7 @@ export class WorldMap {
     this.storyBtn = { x: cx + cw - 124, y: cy + ch - 58, w: 108, h: 44 };
   }
 
-  // ── 交互 ──
+  
   onTap(x, y) {
     if (this.storyCard) {
       if (this.storyBtn && inkHit(this.storyBtn, x, y, 0, 44)) {
@@ -424,7 +424,7 @@ export class WorldMap {
       }
     }
 
-    // 五图航路卡：全部可点；未解锁/未定位也给选中反馈与条件进度，不吞点击
+    
     for (const card of this.routeCards) {
       if (!inkHit(card, x, y, 0, 44)) continue;
       this.selectRegion(card.id);
@@ -463,7 +463,7 @@ export class WorldMap {
         return { type: 'launch', regionId: this.sel.id, quick: this.mode === 'quick' };
       }
     }
-    // 点在详情面板空白：保持选中并给一句轻提示，避免"点了没反应"
+    
     if (inRect(x, y, this.panelRect)) {
       const id = this._selectedRegionId();
       if (id) {
@@ -474,12 +474,12 @@ export class WorldMap {
     return null;
   }
 
-  // ── 绘制 ──
+  
   render(ctx) {
     const w = this.w, h = this.h;
     if (!w || !h) return;
     this._ensureArts();
-    // 墨海底色
+    
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, C.ink); g.addColorStop(0.55, C.ink2); g.addColorStop(1, C.inkWash);
     ctx.save();
@@ -572,7 +572,7 @@ export class WorldMap {
       ctx.quadraticCurveTo(mx, my, bx, by);
       ctx.stroke();
       ctx.setLineDash([]);
-      // 小箭头刻记
+      
       const p = {
         x: 0.25 * ax + 0.5 * mx + 0.25 * bx,
         y: 0.25 * ay + 0.5 * my + 0.25 * by,
@@ -601,7 +601,7 @@ export class WorldMap {
     ctx.save();
     cutPath(ctx, { x: mr.x + 3, y: mr.y + 3, w: mr.w - 6, h: mr.h - 6 }, 7);
     ctx.clip();
-    // 经纬网格
+    
     ctx.strokeStyle = alpha(C.paperShadow, 0.32);
     ctx.lineWidth = 1;
     for (let x = mr.x + 22; x < mr.x + mr.w; x += 44) {
@@ -610,7 +610,7 @@ export class WorldMap {
     for (let y = mr.y + 22; y < mr.y + mr.h; y += 44) {
       ctx.beginPath(); ctx.moveTo(mr.x, y); ctx.lineTo(mr.x + mr.w, y); ctx.stroke();
     }
-    // 航线装饰：连接五张航路卡
+    
     this._drawRouteLines(ctx, this.routeCards);
 
     ctx.textAlign = 'left';
@@ -620,7 +620,7 @@ export class WorldMap {
     const cap = this.mode === 'story' ? '五片海 · 航路选择（点选查看 / 未解锁显示条件与进度）' : '快速航行 · 仅已测绘海图可直启';
     clipText(ctx, cap, mr.x + 14, mr.y + 18, mr.w - 170);
 
-    // 指南针：右下角小记号
+    
     this._drawCompass(ctx, mr);
 
     for (const card of this.routeCards) this._drawRouteCard(ctx, card);
@@ -674,7 +674,7 @@ export class WorldMap {
       lineWidth: selected ? 1.8 : 1.1,
     });
     if (selected) {
-      // 选中态：朱砂印 + 铜钉（铜钉已由 PaperCard nails 画在四角）
+      
       seal(ctx, x + w - (compact ? 14 : 16), y + (compact ? 14 : 16), compact ? 20 : 24, '启', { alpha: 0.95, rotate: -0.04 });
     }
     const pad = tiny ? 6 : 8;
@@ -734,7 +734,7 @@ export class WorldMap {
     ctx.font = `10px ${FONT.body}`;
     clipText(ctx, '★'.repeat(r.danger), tx, y + pad + 29, Math.max(20, maxW));
 
-    // 奇观名：每张图必见奇观（P19-05）
+    
     const lineY = y + pad + 44;
     if (spec && lineY < y + h - 8) {
       ctx.fillStyle = C.cinnabarDim;
@@ -842,7 +842,7 @@ export class WorldMap {
     ctx.textAlign = 'left';
     y += compact ? 17 : 20;
 
-    // 状态 + 进度条
+    
     ctx.fillStyle = st.unlocked ? C.paperInk : C.cinnabarDim;
     ctx.font = `bold 11px ${FONT.body}`;
     clipText(ctx, st.unlocked ? st.condition : `${st.stateWord} · ${st.condition}`, left, y, p.w - pad * 2);
@@ -859,7 +859,7 @@ export class WorldMap {
     ctx.textAlign = 'left';
     y += compact ? 18 : 22;
 
-    // 奇观名 + 规则
+    
     if (spec) {
       ctx.fillStyle = C.cinnabarDim;
       ctx.font = `bold 10px ${FONT.body}`;
@@ -870,7 +870,7 @@ export class WorldMap {
       clipText(ctx, spec.rule || '', left + ctx.measureText(head).width + 8, y, right - left - ctx.measureText(head).width - 8);
       y += compact ? 16 : 18;
     }
-    // 异象池
+    
     ctx.fillStyle = C.brassDeep;
     ctx.font = `bold 10px ${FONT.body}`;
     snapText(ctx, '异象池', left, y);
@@ -907,7 +907,7 @@ export class WorldMap {
         }
       }
     } else {
-      // 未解锁：条件 + 进度直接写在卡面，并给下一步线索/操作提示
+      
       ctx.fillStyle = C.cinnabarDim;
       ctx.font = `bold 11px ${FONT.body}`;
       const lines = wrapText(ctx, `解锁条件：${st.condition}（进度 ${st.progressText}）`, p.w - pad * 2, 2);
@@ -933,7 +933,7 @@ export class WorldMap {
     }
     ctx.restore();
 
-    // 潮汐三档（裁剪区外，始终可见）
+    
     if (this.tideBlock && this.tideRects.length) {
       const tb = this.tideBlock;
       const curTier = (this.save && this.save.tideTier && this.save.tideTier(id)) || 0;
@@ -973,7 +973,7 @@ export class WorldMap {
         state: this.pressed === 'launch' ? 'pressed' : 'default',
       });
     } else if (this.sel && this.sel.type === 'region' && !st.unlocked) {
-      // 未解锁也有一枚不可启航的墨线按钮位（点按给条件反馈）
+      
       const lr = { x: p.x + 12, y: p.y + p.h - 56, w: p.w - 24, h: 46 };
       SecondaryButton(ctx, lr, {
         label: `未解锁 · ${st.condition}`, tone: 'dark', size: 11, arrow: false, cut: 8,
@@ -1087,7 +1087,7 @@ export class WorldMap {
       cut: 10, fill: C.paperHi, stroke: alpha(C.paperShadow, 0.95),
       innerLine: true, grainLines: 12, stains: 2, nails: true, shadow: true,
     });
-    // 左侧装订线
+    
     ctx.fillStyle = alpha(C.cinnabar, 0.35);
     ctx.fillRect(r.x + 16, r.y + 18, 1, r.h - 36);
 

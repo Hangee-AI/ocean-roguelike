@@ -1,4 +1,4 @@
-// pixelfx core: everything an effect imports comes from here.
+
 
 export * from "./math.js";
 export * from "./color.js";

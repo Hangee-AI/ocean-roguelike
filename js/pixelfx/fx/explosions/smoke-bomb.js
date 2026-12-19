@@ -22,7 +22,7 @@ export const meta = {
 const POP = 0.95, R0 = 4, BAND = [hex("#3a1418"), hex("#7a2a24"), hex("#b84a34")];
 const GRIT = [hex("#5a4f6b"), hex("#3e3650"), hex("#776c88")];
 
-// the canister's flight: it arcs down, bounces with a clink, rolls and stops. hit(x, speed) on each bounce
+
 function step(c, dt, hit) {
   if (c.rest) return;
   c.vy += 900 * dt;
@@ -48,13 +48,13 @@ export function create(o) {
   const SM = [C[5], C[4], C[3], C[2], C[1]];
   const [W, H] = meta.size, [OX, OY] = meta.origin, X0 = -OX + 3, X1 = W - OX - 3, Y0 = -OY + 3, Y1 = H - OY - 3;
   const ps = new Particles({ rng: R, ground: floor, sparks: o.sparks }), lights = new Lights();
-  // thrown in from the left so that it comes to rest on the anchor: run its path once to see where it stops
+  
   const start = { x: -70, y: -60, vx: 125, vy: -80, va: 7, a: 0, rest: false };
   const sim = { ...start };
   for (let i = 0; i < 2400 && !sim.rest; i++) step(sim, 1 / 240);
   const can = { ...start, x: start.x - sim.x };
-  // the smoke, gushing out front-loaded: rollers that slide out low along the floor, a fat core that stays over the
-  // canister, a plume driven up, and a low trickle that keeps the base filled; they rise as they billow
+  
+  
   const N = 52, lobes = Array.from({ length: N }, (_, i) => {
     const kind = [0, 0, 1, 1, 2, 3][i % 6], side = R.sign();
     const ang = kind === 0 || kind === 3 ? (side > 0 ? -R.range(0, 0.25) : Math.PI + R.range(0, 0.25)) : -Math.PI / 2 + R.range(-0.6, 0.6);
@@ -72,18 +72,18 @@ export function create(o) {
     update(dt) {
       t += dt;
       step(can, dt, (x, sp) => {
-        // a clink: a few bright specks and a puff of dust
+        
         for (let i = 0; i < 3; i++) ps.spawn(P.SPARK, x, -1, R.range(-70, 70), -R.range(40, 110), R.range(0.06, 0.14));
         for (let i = 0; i < 3; i++) ps.spawn(P.DUST, x + R.range(-2, 2), -0.5, R.sign() * R.range(10, 40), -R.range(4, 14), R.range(0.3, 0.55), GRIT[2], R.range(1.4, 2.4));
       });
       if (t < POP) {
-        // the fuse: sparks spitting off its tip, quicker as it burns down, and a thread of smoke
+        
         const [fx, fy] = fuseTip(), hurry = smooth(POP - 0.4, POP, t);
         if (R.chance((26 + 50 * hurry) * dt)) ps.spawn(P.SPARK, fx, fy, R.range(-50, 50), -R.range(30, 100), R.range(0.08, 0.18));
         if (R.chance(8 * dt)) ps.spawn(P.VAPOUR, fx, fy - 1, R.range(-4, 4), -R.range(10, 18), R.range(0.5, 0.8), C[5], R.range(1, 1.8));
       } else if (!popped) {
         popped = true;
-        // the pop: a flash, a soft light that dies fast, sparks and grit, the canister jolted
+        
         lights.add(can.x, -9, 64, C[6], 0.75, 0.22);
         lights.add(can.x, -5, 22, WHITE, 0.7, 0.06);
         for (let i = 0; i < 30; i++) {
@@ -96,7 +96,7 @@ export function create(o) {
         }
         Object.assign(can, { vy: -95, vx: R.range(-25, 25), va: R.sign() * 9, rest: false });
       }
-      // the cloud: lobes slide out low, slow, then rise as they billow; a breeze takes them late on
+      
       const wind = 6 * smooth(1.8, 3.2, t);
       for (const b of lobes) {
         if (!b.on) {
@@ -105,19 +105,19 @@ export function create(o) {
         }
         b.age += dt;
         b.vx -= b.vx * 2.4 * dt;
-        // rollers hug the floor for a while; everything rises as it billows, gently
+        
         b.vh += [14 * smooth(0.7, 1.6, b.age), 3 + 9 * smooth(0.8, 1.8, b.age), 6 + 12 * smooth(0.3, 1.4, b.age), 10 * smooth(0.8, 1.6, b.age)][b.kind] * dt;
         b.vh -= b.vh * 1.6 * dt;
         b.x += (b.vx + wind) * dt;
         b.h = Math.max(0, b.h + b.vh * dt);
-        // thinning, it sheds wisps that drift off
+        
         const k = thin(b);
         if (k > 0.12 && k < 0.85 && R.chance(1.8 * dt)) {
           const r = radius(b), life = Math.min(R.range(1, 1.6), meta.duration - 0.15 - t);
           if (life > 0.3) ps.spawn(P.VAPOUR, b.x + R.range(-r, r) * 0.5, -(b.h + r * 1.4), wind + R.range(-6, 10), -R.range(8, 20), life, C[4], r * R.range(0.3, 0.45));
         }
       }
-      // the spent canister keeps smoking a little
+      
       if (t > POP + 0.5 && t < 4.1 && R.chance(4 * dt)) ps.spawn(P.VAPOUR, can.x, can.y - 3, R.range(-3, 3), -R.range(8, 16), R.range(0.6, 0.9), C[4], R.range(1.5, 2.5));
       ps.update(dt);
       cull(ps, X0, Y0, X1, Y1);
@@ -129,7 +129,7 @@ export function create(o) {
       clouds(p, true);
     },
     draw(p) {
-      // the canister: live with its fuse burning, then spent; it fades as the last smoke clears
+      
       const fade = 1 - smooth(4.3, 4.8, t);
       if (fade > 0) drawCanister(p, K, can, t < POP, fade);
       if (t < POP) {
@@ -139,7 +139,7 @@ export function create(o) {
       }
       clouds(p, false);
       ps.draw(p, "front");
-      // the flash of the pop
+      
       const u = t - POP;
       if (u >= 0 && u < 0.067) {
         p.circle(can.x, -5, 6.5, C[5]);
@@ -151,9 +151,9 @@ export function create(o) {
     },
   };
 
-  // far lobes behind, near ones in front; each a cel-shaded ball: a lit crescent on top, a mid tone, a dark underside.
-  // The cloud is lit from above, so lobes low in it sit in its shadow a step darker; anything nearing the top of the
-  // canvas thins out
+  
+  
+  
   function clouds(p, back) {
     const on = lobes.filter((b) => b.on);
     if (!on.length) return;
@@ -169,8 +169,8 @@ export function create(o) {
   }
 }
 
-// a round canister turned by its roll: dark metal lit from the top left, a red band, an outline, and a fuse on top
-// while it's live (spent, its cap is blown off)
+
+
 function drawCanister(p, K, c, live, a) {
   const ca = Math.cos(c.a), sa = Math.sin(c.a);
   p.shade(c.x - R0 - 2, c.y - R0 - 2, c.x + R0 + 2, c.y + R0 + 2, (px, py, out) => {

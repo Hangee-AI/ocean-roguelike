@@ -1,6 +1,6 @@
-// PvP 1v1 主机权威模拟（§9.3 建设-决战）
-// 固定 30Hz 步进；主机本地运行，客机只上报输入、接收快照。地图种子双方一致。
-// 本模拟器刻意保持无渲染依赖，服务端测试也可直接引用。
+
+
+
 import { PVP_RULES, WINNER_TEAM, phaseAt, stormAt, resolveWinner } from './rules.js';
 import { mulberry32, hashSeed } from '../rng.js';
 import { normalizeDir } from '../net/protocol.js';
@@ -15,7 +15,7 @@ const PASSIVE_SET = new Set((CONFIG.buildFocus && CONFIG.buildFocus.passives) ||
 const ARENA_WEAPONS = new Set(WEAPON_IDS);
 const ARENA_PASSIVES = new Set(PASSIVE_IDS);
 
-// 构筑遥测：只做上报/显示，不参与任何伤害、命中和胜负判定
+
 export function cloneBuild(b) {
   if (!b || typeof b !== 'object') return null;
   const weapons = {};
@@ -37,7 +37,7 @@ export function cloneBuild(b) {
   };
 }
 
-// 本地/无主构筑时的真实起步套件：沿用 config 的船型 kit，不额外编造等级
+
 export function defaultBuild(seat) {
   const ships = (CONFIG.ships && CONFIG.ships.length) ? CONFIG.ships : [{ kit: {} }];
   const ship = ships[seat % ships.length] || ships[0];
@@ -122,7 +122,7 @@ export class PvpSim {
     this.nextChoiceId = 0;
     this.arsenals = this.ships.map((s) => createArsenal(this, s));
 
-    // 同一局同一种子 → 同一个风暴中心（不偏向任何一方）
+    
     const ang = this.rand() * TAU;
     const off = this.rand() * rules.storm.offset;
     this.stormCenter = {
@@ -146,13 +146,13 @@ export class PvpSim {
     for (let i = 0; i < rules.fish.count; i++) this._spawnFish();
   }
 
-  // 输入由 session 每帧写入：{x,y} 已归一化
+  
   setInput(index, dir) {
     if (index !== 0 && index !== 1) return;
     this.inputs[index] = normalizeDir(dir);
   }
 
-  // 构筑遥测由会话侧写入：只影响快照字段，不参与伤害/命中/胜负
+  
   setBuild(index, build) {
     if (index !== 0 && index !== 1) return;
     const ship = this.ships[index];
@@ -165,7 +165,7 @@ export class PvpSim {
     const dt = 1 / rules.tickRate;
     this.tick++;
     this.time = Math.min(rules.duration, this.time + dt);
-    // 风暴圈逐帧收缩（决战期）；_applyStorm 与快照都读这一份
+    
     this.storm = stormAt(this.time, rules, this.stormCenter);
 
     this._moveShips(dt);
@@ -202,7 +202,7 @@ export class PvpSim {
       ship.vx += dir.x * s.accel * dt;
       ship.vy += dir.y * s.accel * dt;
 
-      // 决战期风暴向心浪推（§9.3 两船被浪推着急速接近）
+      
       if (this.phase === 'battle') {
         const dx = this.stormCenter.x - ship.x;
         const dy = this.stormCenter.y - ship.y;
@@ -232,7 +232,7 @@ export class PvpSim {
       if (ship.y < margin) { ship.y = margin; ship.vy = Math.abs(ship.vy) * 0.25; }
       if (ship.y > rules.arena.height - margin) { ship.y = rules.arena.height - margin; ship.vy = -Math.abs(ship.vy) * 0.25; }
 
-      // 大地图礁石：只推船，不阻挡鱼/子弹，避免视觉穿模
+      
       for (const o of this.obstacles) {
         const dx = ship.x - o.x;
         const dy = ship.y - o.y;
@@ -261,7 +261,7 @@ export class PvpSim {
     }
   }
 
-  // ── 竞技场 2.0：真武器 / 经验 / 复活 / BOSS ─────────────────
+  
   _updateBoss(dt) {
     if (!this.boss && !this.bossSpawned && this.phase === 'battle' && this.time >= this.rules.boss.at) {
       this.boss = new ArenaBoss(this);
@@ -421,7 +421,7 @@ export class PvpSim {
     this.events.push({ type: 'revive', id: ship.id, x: r1(x), y: r1(y), time: r3(this.time) });
   }
 
-  // 主机权威动作：客机只传卡序号/刷新位，不传武器 id 或数值
+  
   applyAction(index, act) {
     if (index !== 0 && index !== 1) return false;
     const ship = this.ships[index];
@@ -559,7 +559,7 @@ export class PvpSim {
       this.events.push({ type: 'reviveWait', id: ship.id, at: r3(ship.respawnAt) });
       return;
     }
-    // 合作局：队友还活着时继续清图；任一方还有待复活也不结束
+    
     if (this.coop && this.ships.some((s) => s.alive)) return;
     if (this.ships.some((s) => !s.alive && s.respawnAt > 0)) return;
     this.ended = true;
@@ -688,7 +688,7 @@ export class PvpSim {
     b.x += nx * overlap;
     b.y += ny * overlap;
     if (this.phase !== 'battle') return;
-    if (this.coop) return; // 合作局撞船只推开，不互相伤害
+    if (this.coop) return; 
     if (a.ramCd > 0 || b.ramCd > 0) return;
     const dmg = this.rules.collideDamage;
     a.ramCd = 1.2;
@@ -698,8 +698,8 @@ export class PvpSim {
     this._damageShip(b, dmg, 0);
   }
 
-  // ── 输出 ────────────────────────────────────────────────────
-  // 主机本地渲染用：不重建 ships/fish，只取武器/掉落/BOSS 的展示数据
+  
+  
   extras() {
     const bullets = [];
     const bolts = [];

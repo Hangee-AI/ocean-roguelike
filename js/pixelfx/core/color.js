@@ -1,5 +1,5 @@
-// Colors are 32-bit integers laid out like ImageData bytes (R, G, B, A in memory),
-// so a frame's color buffer can be shown with new ImageData(new Uint8ClampedArray(buf.buffer), w, h).
+
+
 
 import { clamp } from "./math.js";
 
@@ -8,7 +8,7 @@ export const red = (c) => c & 255;
 export const green = (c) => (c >>> 8) & 255;
 export const blue = (c) => (c >>> 16) & 255;
 
-/** "#rgb" or "#rrggbb" (or a color number, passed through) to a color number. */
+
 export function hex(h) {
   if (typeof h === "number") return h;
   let s = h.replace("#", "");
@@ -18,37 +18,37 @@ export function hex(h) {
 }
 export const toHex = (c) => "#" + [red(c), green(c), blue(c)].map((v) => v.toString(16).padStart(2, "0")).join("");
 
-/** Linear mix of two colors. */
+
 export function mix(a, b, t) {
   t = clamp(t);
   return rgb(red(a) + (red(b) - red(a)) * t, green(a) + (green(b) - green(a)) * t, blue(a) + (blue(b) - blue(a)) * t);
 }
-/** Multiply a color's brightness by k. */
+
 export const scale = (c, k) => rgb(Math.min(255, red(c) * k), Math.min(255, green(c) * k), Math.min(255, blue(c) * k));
-/** Perceived brightness 0..1. */
+
 export const luma = (c) => (0.299 * red(c) + 0.587 * green(c) + 0.114 * blue(c)) / 255;
 
-/** A list of hex strings (dark to bright) to color numbers. */
+
 export const ramp = (list) => list.map(hex);
-/**
- * Resample a ramp to exactly n steps, keeping its ends (the darkest and brightest stay put). Lets an effect
- * index steps by number (C[5]) whatever length of palette a caller passes.
- */
+
+
+
+
 export function fit(r, n) {
   r = r.map(hex);
   if (r.length === n) return r;
   return Array.from({ length: n }, (_, i) => r[Math.round((i * (r.length - 1)) / Math.max(1, n - 1))]);
 }
-/** The ramp step for t in 0..1, no blending: pixel art picks a color, it doesn't fade between two. */
+
 export const at = (r, t) => r[clamp(Math.floor(t * r.length), 0, r.length - 1)];
-/** Blended color along a ramp (for light, where smooth is right). */
+
 export function blend(r, t) {
   const x = clamp(t) * (r.length - 1), i = Math.min(r.length - 2, Math.floor(x));
   return mix(r[i], r[i + 1], x - i);
 }
 
-// Hue-shifted ramps, dark to bright: shadows lean cool or deep, highlights lean warm or white.
-// Effects take `palette` as an option, so any of these (or your own) can recolor them.
+
+
 export const PAL = {
   fire: ["#1f0b10", "#4a1118", "#8c1d1c", "#cc3a1a", "#f2701f", "#ffae35", "#ffe27a", "#fff8d6"],
   ember: ["#1a0a0e", "#3d1012", "#701a14", "#a8301a", "#e0561e", "#ff8a2a", "#ffc46a"],
@@ -78,7 +78,7 @@ export const PAL = {
   candy: ["#ff4a5a", "#ff9a2a", "#ffe03c", "#5ad84a", "#3cc8ff", "#7a6cff", "#f53cd1"],
   night: ["#07060d", "#0c0a18", "#131026", "#1b1734", "#241f44", "#2f2956"],
 };
-/** The same ramps as color numbers. */
+
 export const RAMP = Object.fromEntries(Object.entries(PAL).map(([k, v]) => [k, ramp(v)]));
 
 export const WHITE = hex("#ffffff");

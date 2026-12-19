@@ -1,4 +1,4 @@
-// 摄像机：平滑跟随 + 速度预瞄 + 世界边界约束
+
 import { CONFIG } from './config.js';
 
 export class Camera {
@@ -7,14 +7,14 @@ export class Camera {
     this.viewH = viewH;
     this.x = x - viewW / 2;
     this.y = y - viewH / 2;
-    this.shake = 0; // 震屏（§5.4：只给进化武器、精英死亡、鲨鱼破水）
-    this.shakeScale = 1; // P18-C1 设置：屏幕震动 标准/减弱/关闭
-    this.kickX = 0; // 定向后坐（开火/受击），与随机震屏分开，可读为"推了一下"
+    this.shake = 0; 
+    this.shakeScale = 1; 
+    this.kickX = 0; 
     this.kickY = 0;
-    this.punchK = 0; // 缩放脉冲（开火时轻微推近）
-    // 玩家设置「降低震动」：0 = 完全关闭震屏/后坐/缩放脉冲（表现层只降幅度，不改判定）
+    this.punchK = 0; 
+    
     this.shakeScale = 1;
-    this._lookX = 0; // 阻尼后的预瞄向量
+    this._lookX = 0; 
     this._lookY = 0;
     this._clamp();
   }
@@ -37,7 +37,7 @@ export class Camera {
     this.shake = Math.min(max, Math.max(this.shake, scaled));
   }
 
-  // 定向后坐：amount 为像素，方向由单位向量 (dx,dy) 给出
+  
   addKick(dx, dy, amount) {
     const k = this.shakeScale == null ? 1 : this.shakeScale;
     if (k <= 0) return;
@@ -48,7 +48,7 @@ export class Camera {
     this.kickY = Math.max(-cap, Math.min(cap, this.kickY + (dy / d) * add));
   }
 
-  // 镜头缩放脉冲：正数推近，负数拉远（开火震感 / 击杀拉远）
+  
   punch(amount) {
     const k = this.shakeScale == null ? 1 : this.shakeScale;
     if (k <= 0) return;
@@ -57,7 +57,7 @@ export class Camera {
   }
 
   update(dt) {
-    // 震屏衰减
+    
     if (this.shake > 0.1) {
       this.shake *= Math.exp(-dt * 7);
     } else {
@@ -74,7 +74,7 @@ export class Camera {
 
   follow(dt, target) {
     const c = CONFIG.camera;
-    // 预瞄先过一层阻尼：船速突变时镜头"慢半拍"，不跟着甩
+    
     const lx = clamp(target.vx * c.lookahead, -(c.lookMax || 90), c.lookMax || 90);
     const ly = clamp(target.vy * c.lookahead, -(c.lookMax || 90), c.lookMax || 90);
     const kl = 1 - Math.exp(-(c.lookDamp || 6) * dt);

@@ -1,5 +1,5 @@
-// §5.2 新增武器：引雷桅杆 / 鱼叉炮台 / 照明灯笼
-// 每件一句话规则；满级 + 指定被动 → 进化质变（如风暴之心 / 深渊潮汐；部分武器 P19-10 起无进化线）
+
+
 import { CONFIG } from './config.js';
 import { lrand } from './rng.js';
 import { fishDamageMul } from './content.js';
@@ -7,7 +7,7 @@ import { applyStatus, statusSystem } from './statuses.js';
 import { STATUS } from './statusConfig.js';
 import { ART, WEAPON_ART, hexA as wHexA, inkStroke } from './artstyle.js';
 
-// P20-08：武器灯点统一四芒刻线（去圆形光晕）
+
 function wTicks(ctx, x, y, rx, ry, color, alpha = 0.55) {
   if (!(alpha > 0)) return;
   ctx.save();
@@ -25,7 +25,7 @@ function wTicks(ctx, x, y, rx, ry, color, alpha = 0.55) {
   ctx.restore();
 }
 
-// 统一的命中结算（新武器共用）：伤害 / 受击闪 / 击杀事件
+
 function hurt(f, dmg, events, playerId, src) {
   if (f.dead) return false;
   f.hp -= dmg * fishDamageMul(f);
@@ -53,7 +53,7 @@ function nearestFish(x, y, fishes) {
   return best;
 }
 
-// 引雷桅杆：每 3 秒随机劈一个怪；进化后连锁多目标
+
 export class Lightning {
   constructor(ship) {
     this.ship = ship;
@@ -83,7 +83,7 @@ export class Lightning {
     const hits = 1 + w.extra[this.level - 1] + (this.evolved ? 2 : 0);
     const used = new Set();
     for (let k = 0; k < hits; k++) {
-      // 优先船附近，其次任意存活鱼；不重复劈同一条
+      
       let target = null, bd = Infinity;
       for (const f of fishesAll) {
         if (f.dead || used.has(f)) continue;
@@ -92,9 +92,9 @@ export class Lightning {
       }
       if (!target) break;
       used.add(target);
-      // 导电：电鳗吃额外雷伤，是"引雷桅杆"的专属反制目标
+      
       const dmg = Math.round(w.damage[this.level - 1] * (target.kind === 'eel' ? w.vsEel : 1));
-      // 感电：先挂标记；若目标湿身，按本次雷伤连锁到附近鱼
+      
       applyStatus(target, 'shock', {
         fishes: fishesAll, events, playerId: this.ship.playerId, src: 'lightning',
         damage: dmg, evolved: this.evolved, mods: this.ship.statusMods,
@@ -103,7 +103,7 @@ export class Lightning {
       target.hp -= dmg;
       target.hitFlash = 1;
       this.bolts.push({ x1: this.ship.x, y1: this.ship.y - 20, x2: target.x, y2: target.y, t: 0.22, seed: Math.random() * 9 });
-      // 同屏电弧上限：高等级一次齐射也不让白线叠成白屏（表现上限，不改伤害次数）
+      
       if (this.bolts.length > 7) this.bolts.splice(0, this.bolts.length - 7);
       if (target.hp <= 0 && !target.dead) {
         target.dead = true;
@@ -116,7 +116,7 @@ export class Lightning {
 
   render(ctx, cam) {
     const wa = WEAPON_ART.lightning;
-    // 风暴之心：进化后桅顶双叉常驻电弧（持续形态，不等开火前摇）
+    
     if (this.level > 0 && this.evolved) {
       const ex = this.ship.x - cam.x, ey = this.ship.y - 20 - cam.y;
       ctx.save();
@@ -140,9 +140,9 @@ export class Lightning {
       ctx.stroke();
       ctx.restore();
     }
-    // 开火前摇：桅顶聚电（纯表现，不改变射击间隔与落点）
+    
     if (this.level > 0 && this.timer > 0 && this.timer < 0.38) {
-      const k = 1 - this.timer / 0.38; // 0→1：越接近开火越亮、电弧越长
+      const k = 1 - this.timer / 0.38; 
       const x = this.ship.x - cam.x, y = this.ship.y - 20 - cam.y;
       ctx.save();
       ctx.globalAlpha = 0.12 + 0.22 * k;
@@ -158,7 +158,7 @@ export class Lightning {
       ctx.strokeStyle = ART.ink;
       ctx.lineWidth = 1.4;
       ctx.stroke();
-      // 聚电小电弧：三根短线绕桅顶抖，越接近开火越密
+      
       ctx.strokeStyle = wa.main;
       ctx.lineWidth = 1.2;
       for (let i = 0; i < 3; i++) {
@@ -174,10 +174,10 @@ export class Lightning {
     }
     for (const b of this.bolts) {
       const k = Math.min(1, b.t / 0.22);
-      const fade = k * k;              // 存在时间衰减：新电弧亮，旧电弧快速退掉
+      const fade = k * k;              
       const x1 = b.x1 - cam.x, y1 = b.y1 - cam.y;
       const x2 = b.x2 - cam.x, y2 = b.y2 - cam.y;
-      // 折线点：主杆抖动 + 两条分叉（雷击的"毛刺"）
+      
       const pts = [];
       const steps = 7;
       for (let i = 0; i <= steps; i++) {
@@ -188,7 +188,7 @@ export class Lightning {
           y: y1 + (y2 - y1) * t + Math.cos(b.seed + i * 1.7) * 10 * jag * (1 - t * 0.4),
         });
       }
-      // 中心抑制：船体附近的高亮收掉，避免电弧把船和敌人轮廓洗白
+      
       const sx = this.ship.x - cam.x, sy = this.ship.y - cam.y;
       let dmin = Infinity;
       for (const p of pts) dmin = Math.min(dmin, Math.hypot(p.x - sx, p.y - sy));
@@ -205,11 +205,11 @@ export class Lightning {
       ctx.save();
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
-      // 三层：外晕 → 中层 → 亮核（纸白核压过暗海，外晕保持柔和）
+      
       stroke(9, '#1E4A4E', 0.16);
       stroke(4.5, wa.glow, 0.34);
       stroke(1.6, wa.light, 0.86);
-      // 分叉
+      
       const bi = 3;
       for (const side of [-1, 1]) {
         const bp = pts[bi];
@@ -222,7 +222,7 @@ export class Lightning {
         ctx.lineTo(bp.x + side * 17, bp.y + 7);
         ctx.stroke();
       }
-      // 端点闪光：纸白芯 + 墨线
+      
       ctx.globalAlpha = 0.8 * fade * near;
       ctx.fillStyle = wa.light;
       for (const p of [pts[0], pts[pts.length - 1]]) {
@@ -237,7 +237,7 @@ export class Lightning {
       ctx.beginPath();
       ctx.arc(pts[pts.length - 1].x, pts[pts.length - 1].y, 9, 0, Math.PI * 2);
       ctx.fill();
-      // 落雷柱：目标点从天而降的竖向光柱 + 扩散冲击环
+      
       const tx = pts[pts.length - 1].x, ty = pts[pts.length - 1].y;
       ctx.globalAlpha = 0.20 * fade * near;
       ctx.strokeStyle = wa.glow;
@@ -264,7 +264,7 @@ export class Lightning {
   }
 }
 
-// 鱼叉炮台：穿透直线，钉住精英；进化后命中爆炸
+
 export class Harpoon {
   constructor(ship) {
     this.ship = ship;
@@ -305,7 +305,7 @@ export class Harpoon {
         const rr = 12 + f.radius;
         if (dx * dx + dy * dy > rr * rr) continue;
         (s._hit || (s._hit = new Set())).add(f);
-        // 鱼叉穿刺：叠加湿身，为雷电连锁 / 冰霜冻结做铺垫
+        
         applyStatus(f, 'wet', {
           events, playerId: this.ship.playerId, stacks: 1 + (this.evolved ? 1 : 0),
           evolved: this.evolved, mods: this.ship.statusMods, x: f.x, y: f.y,
@@ -332,7 +332,7 @@ export class Harpoon {
       const dx = f.x - x, dy = f.y - y;
       const rr = 58 + f.radius;
       if (dx * dx + dy * dy > rr * rr) continue;
-      // 进化鱼叉的落点爆炸也会打湿周围鱼群
+      
       applyStatus(f, 'wet', {
         events, playerId: this.ship.playerId, stacks: 1, evolved: true,
         mods: this.ship.statusMods, x: f.x, y: f.y,
@@ -354,7 +354,7 @@ export class Harpoon {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(a);
-      // 弹道拖尾：外层柔晕 + 墨线骨白，远处也能看出鱼叉从哪来
+      
       ctx.globalAlpha = 0.2;
       ctx.strokeStyle = wa.glow;
       ctx.lineWidth = 6;
@@ -386,7 +386,7 @@ export class Harpoon {
   }
 }
 
-// 照明灯笼：吸引小怪向船聚拢；进化后聚怪范围持续灼烧
+
 export class Lantern {
   constructor(ship) {
     this.ship = ship;
@@ -409,7 +409,7 @@ export class Lantern {
     const w = CONFIG.weapons.lantern;
     const r = this.radius;
     const pull = w.pull[this.level - 1];
-    // 灯诱：把鱼拉住在灯域内圈（不再直拖船体），既聚怪又不送贴脸
+    
     const hold = r * (w.hold || 0.55);
     for (const f of fishes) {
       if (f.dead) continue;
@@ -417,24 +417,24 @@ export class Lantern {
       const d = Math.hypot(dx, dy) || 1;
       if (d >= r * 3.2) continue;
       f.lanternT = Math.max(f.lanternT || 0, 0.8);
-      // 灯诱只拉"饵鱼"：河豚/电鳗/鮟鱇是危险物，不会被灯拖到船边
+      
       if (f.kind === 'puffer' || f.kind === 'eel' || f.kind === 'angler') continue;
       if (d > hold) {
         f.x += (dx / d) * pull * dt;
         f.y += (dy / d) * pull * dt;
       } else if (d < hold * 0.72) {
-        // 太近则轻微外推：避免灯船被自己吸来的怪贴脸
+        
         f.x -= (dx / d) * pull * 0.5 * dt;
         f.y -= (dy / d) * pull * 0.5 * dt;
       }
     }
-    // 灯油灼烧：所有等级都有基础伤害（灯船的清怪来源，不再只是纯辅助）
+    
     this.tick -= dt;
     if (this.tick <= 0) {
       this.tick = w.burnTick || 0.5;
       const dmg = (w.burn[this.level - 1] || 0) * (this.evolved ? 1.5 : 1);
       const burnR = r * 0.9;
-      // 灯油本身是火源：灯域覆盖到的油污区直接引爆（不需要鱼身上有火）
+      
       statusSystem.igniteAt(this.ship.x, this.ship.y, burnR, {
         events, fishes, playerId: this.ship.playerId,
       });
@@ -442,7 +442,7 @@ export class Lantern {
         if (f.dead) continue;
         const dx = f.x - this.ship.x, dy = f.y - this.ship.y;
         if (dx * dx + dy * dy > burnR * burnR) continue;
-        // 灯油：把燃烧状态挂到鱼身上；落在油污区会直接引爆
+        
         applyStatus(f, 'burn', {
           events, playerId: this.ship.playerId, evolved: this.evolved,
           mods: this.ship.statusMods, x: f.x, y: f.y,
@@ -458,7 +458,7 @@ export class Lantern {
     const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
     const r = this.radius * (0.96 + 0.04 * Math.sin(this.phase * 2.4));
     ctx.save();
-    // 灯域：中心暖光晕 + 外圈柔和墨边，读成"灯照到的一圈水"
+    
     const g = ctx.createRadialGradient(x, y, r * 0.15, x, y, r);
     g.addColorStop(0, wHexA(wa.main, this.evolved ? 0.11 : 0.08));
     g.addColorStop(0.7, wHexA(wa.glow, this.evolved ? 0.06 : 0.035));
@@ -467,7 +467,7 @@ export class Lantern {
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
-    // 缓慢旋转的两段弧（纸色灯纹，压在暗海上）
+    
     ctx.lineCap = 'round';
     for (let i = 0; i < 2; i++) {
       const a0 = this.phase * (0.6 + i * 0.25) + i * Math.PI;
@@ -484,7 +484,7 @@ export class Lantern {
       ctx.arc(x, y, r * (0.86 + i * 0.1), a0, a0 + 1.1);
       ctx.stroke();
     }
-    // 深渊诱灯：内圈灯瞳 + 六道引鱼刻度（持续形态，区别于普通照明灯笼的单薄灯域）
+    
     if (this.evolved) {
       const inner = r * 0.46;
       ctx.globalAlpha = 0.42 + 0.14 * Math.sin(this.phase * 2.2);
@@ -508,21 +508,21 @@ export class Lantern {
   }
 }
 
-// ── 附录·召唤流派：海豚伙伴 ─────────────────────────────────────────
-// 一句话规则：召唤海豚绕船巡游，自动扑咬最近的鱼；等级提升数量/伤害/索敌
+
+
 export class Dolphin {
   constructor(ship) {
     this.ship = ship;
     this.level = 0;
     this.evolved = false;
-    this.variant = 'base'; // P21-02 branch: 破浪箭豚（船头直线穿刺）
+    this.variant = 'base'; 
     this.orbitA = 0;
     this.pets = [];
   }
 
   setLevel(lv) { this.level = lv; }
 
-  // 破浪箭豚：不再绕船追咬；海豚伏在船头弩轨上，沿船头方向直线穿刺整列鱼
+  
   _updateBranch(dt, fishes, events) {
     const w = CONFIG.weapons.dolphin;
     const evo = CONFIG.evolution;
@@ -670,7 +670,7 @@ export class Dolphin {
         const rr = target.radius + 14;
         const dd = (target.x - d.x) ** 2 + (target.y - d.y) ** 2;
         if (dd < rr * rr) {
-          // 群游本能：召唤物咬中带起水花 → 湿身
+          
           if (this.wetOnHit) {
             applyStatus(target, 'wet', {
               stacks: 1, events, playerId: this.ship.playerId,
@@ -705,7 +705,7 @@ export class Dolphin {
       ctx.translate(x, y);
       ctx.rotate(d.angle || 0);
       if (out) {
-        // 出水箭豚：细长梭形 + 青色水线，读成"射出去的"
+        
         ctx.globalAlpha = 0.34 + d.flash * 0.36;
         ctx.strokeStyle = '#8fe8ff';
         ctx.lineWidth = 2.0;
@@ -736,7 +736,7 @@ export class Dolphin {
         ctx.lineWidth = 1.4;
         ctx.stroke();
       } else {
-        // 待发/回收：伏在船头弩轨上的小豚，头顶充能刻度
+        
         ctx.globalAlpha = d.state === 'return' ? 0.7 : 0.92;
         ctx.fillStyle = '#bfe8ff';
         ctx.beginPath();
@@ -772,28 +772,28 @@ export class Dolphin {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(d.angle);
-      // 鲸群进化：体型放大一档，背上加琥珀背脊（形态区分，不是换色粒子）
+      
       if (this.evolved) ctx.scale(1.16, 1.16);
-      // 水花环（咬中瞬间放大）
+      
       ctx.globalAlpha = 0.42 + d.flash * 0.35;
       ctx.strokeStyle = this.evolved ? ART.amber : wa.glow;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.arc(0, 0, 16 + d.flash * 6, 0, Math.PI * 2);
       ctx.stroke();
-      // 身体：平涂两档 + 粗墨线
+      
       ctx.globalAlpha = 1;
       ctx.fillStyle = d.flash > 0 ? wa.light : (this.evolved ? ART.verdigLight : wa.main);
       ctx.beginPath();
       ctx.ellipse(0, 0, 15, 7.5, 0, 0, Math.PI * 2);
       ctx.fill();
       inkStroke(ctx, 2.2, ART.ink);
-      // 腹部受光块
+      
       ctx.fillStyle = d.flash > 0 ? ART.paperLight : wa.light;
       ctx.beginPath();
       ctx.ellipse(2, 2.4, 9, 2.6, 0, 0, Math.PI * 2);
       ctx.fill();
-      // 背鳍：墨框平涂
+      
       ctx.fillStyle = ART.sea;
       ctx.beginPath();
       ctx.moveTo(-3, -5);
@@ -803,7 +803,7 @@ export class Dolphin {
       ctx.fill();
       inkStroke(ctx, 1.8, ART.ink);
       if (this.evolved) {
-        // 鲸群领队：琥珀背脊 + 第二道水环
+        
         ctx.fillStyle = ART.amber;
         ctx.beginPath();
         ctx.moveTo(-6, -6);
@@ -817,7 +817,7 @@ export class Dolphin {
         ctx.arc(0, 0, 22, 0, Math.PI * 2);
         inkStroke(ctx, 1.2, ART.amber);
       }
-      // 尾鳍
+      
       ctx.fillStyle = wa.main;
       ctx.beginPath();
       ctx.moveTo(-14, 0);
@@ -826,7 +826,7 @@ export class Dolphin {
       ctx.closePath();
       ctx.fill();
       inkStroke(ctx, 1.8, ART.ink);
-      // 眼睛
+      
       ctx.fillStyle = ART.ink;
       ctx.beginPath();
       ctx.arc(8, -2, 1.9, 0, Math.PI * 2);
@@ -840,21 +840,21 @@ export class Dolphin {
   }
 }
 
-// ── 附录·区域控制：潮汐发生器 ───────────────────────────────────────
-// 一句话规则：在鱼群最密处制造漩涡，持续把鱼吸进去并造成伤害
+
+
 export class Whirlpool {
   constructor(ship) {
     this.ship = ship;
     this.level = 0;
     this.timer = 1.2;
     this.pools = [];
-    this._aim = null;   // 起手锁定的落点（仅用于绘制预警，不改开火结算）
+    this._aim = null;   
   }
 
   setLevel(lv) { this.level = lv; }
 
   _densest(fishes) {
-    // 以每条鱼为圆心数邻居，取最密处；没有鱼则落在船前方
+    
     let best = null, bc = 2;
     for (const f of fishes) {
       if (f.dead) continue;
@@ -874,7 +874,7 @@ export class Whirlpool {
 
   update(dt, fishes, events) {
     const w = CONFIG.weapons.whirlpool;
-    // 旧漩涡推进/伤害/消散
+    
     for (let i = this.pools.length - 1; i >= 0; i--) {
       const p = this.pools[i];
       p.t -= dt;
@@ -891,7 +891,7 @@ export class Whirlpool {
         const pull = w.pull * (this.evolved ? CONFIG.evolution.evoWhirlPull : 1);
         f.x += (dx / d) * pull;
         f.y += (dy / d) * pull;
-        // 漩涡把鱼打湿：雷暴/寒潮在湿身目标上才会连锁/速冻
+        
         applyStatus(f, 'wet', {
           stacks: 1, events, playerId: this.ship.playerId,
           mods: this.ship.statusMods, x: f.x, y: f.y,
@@ -914,7 +914,7 @@ export class Whirlpool {
     if (this.level <= 0) return;
     this.timer -= dt;
     if (this.timer > 0) {
-      // 起手：进入最后 0.18s 锁定落点（只给绘制用，开火时仍重新取最密处）
+      
       if (this.timer < 0.18 && !this._aim) this._aim = this._densest(fishes);
       return;
     }
@@ -937,7 +937,7 @@ export class Whirlpool {
   render(ctx, cam) {
     const wa = WEAPON_ART.whirlpool;
     const accent = this.evolved ? ART.amber : wa.light;
-    // 起手预警：最后 0.18s 在落点收一圈螺线，避免漩涡凭空出现（只绘制，不改开火结算）
+    
     if (this.level > 0 && this._aim && this.timer > 0 && this.timer < 0.18) {
       const k = 1 - this.timer / 0.18;
       const w = CONFIG.weapons.whirlpool;
@@ -975,7 +975,7 @@ export class Whirlpool {
       const k = Math.max(0, Math.min(1, p.t / p.life));
       ctx.save();
       ctx.translate(x, y);
-      // 池底：墨青平涂 + 外圈墨线，读成"水面被卷出一个洞"
+      
       ctx.globalAlpha = 0.14 + 0.10 * k;
       ctx.fillStyle = wa.dark;
       ctx.beginPath();
@@ -987,7 +987,7 @@ export class Whirlpool {
       ctx.beginPath();
       ctx.arc(0, 0, p.r * (0.75 + 0.25 * k), 0, Math.PI * 2);
       ctx.stroke();
-      // 旋涡臂：外墨内亮双描边
+      
       ctx.lineCap = 'round';
       for (let pass = 0; pass < 2; pass++) {
         ctx.globalAlpha = (pass === 0 ? 0.72 : 0.62) * k;
@@ -1006,7 +1006,7 @@ export class Whirlpool {
           ctx.stroke();
         }
       }
-      // 涡心纸白点
+      
       ctx.globalAlpha = 0.88 * k;
       ctx.fillStyle = ART.paperLight;
       ctx.beginPath();
@@ -1015,7 +1015,7 @@ export class Whirlpool {
       ctx.strokeStyle = ART.ink;
       ctx.lineWidth = 1.4;
       ctx.stroke();
-      // 深渊潮汐：内圈暗涡环，和普通三臂漩涡区分
+      
       if (this.evolved) {
         ctx.globalAlpha = 0.62 * k;
         ctx.strokeStyle = ART.amber;
@@ -1029,14 +1029,14 @@ export class Whirlpool {
   }
 }
 
-// ── 冲撞主动技：突进冲角 ─────────────────────────────────────────────
-// 一句话规则：定时向船头方向猛冲，路径上的鱼被撞飞并受高额伤害
+
+
 export class Charge {
   constructor(ship) {
     this.ship = ship;
     this.level = 0;
     this.evolved = false;
-    this.variant = 'base'; // P21-02 branch: 回旋冲角（回旋双段）
+    this.variant = 'base'; 
     this.timer = 1.4;
     this.hits = new Set();
     this.flash = 0;
@@ -1056,7 +1056,7 @@ export class Charge {
     const s = this.ship;
     const branch = this.evolved && this.variant === 'branch';
 
-    // 回旋冲角：第一段冲出结束且有命中 → 立刻反向再冲一段（可把同一批鱼连撞两次）
+    
     if (branch && this.dashActive && !(s.ramming > 0)) {
       this.dashActive = false;
       if (!this.returning && this.outHits > 0) {
@@ -1085,7 +1085,7 @@ export class Charge {
           const mul = branch ? (evo.evoChargeBranchDmg || 0.85)
             : (this.evolved ? evo.evoChargeDmg : 1);
           const dmg = w.damage[this.level - 1] * mul * (this.dmgMul || 1);
-          // 重击命中冻结目标 → 碎冰；撞角被动让冲撞附带湿身
+          
           applyStatus(f, 'impact', {
             events, playerId: s.playerId, damage: dmg, evolved: this.evolved,
             mods: this.ship.statusMods, fishes, x: f.x, y: f.y,
@@ -1100,7 +1100,7 @@ export class Charge {
           f.hitFlash = 1;
           const ks = this.ship.knockScale == null ? 1 : this.ship.knockScale;
           if (branch) {
-            // 回旋冲角：把鱼往侧向拨开保持在冲撞线上，回程还能再撞一次
+            
             const side = (-rx * dy + ry * dx) >= 0 ? 1 : -1;
             f.x += -dy * side * 16 * ks;
             f.y += dx * side * 16 * ks;
@@ -1146,7 +1146,7 @@ export class Charge {
     const wa = WEAPON_ART.charge;
     const branch = this.evolved && this.variant === 'branch';
     const accent = branch ? '#8fe8ff' : (this.evolved ? ART.coralLight : wa.glow);
-    // 起手：冲刺前 0.18s 船头聚浪 + 两道内收航迹（纯表现，不改变冲刺触发时刻与判定）
+    
     if (this.level > 0 && !(this.ship.ramming > 0) && this.timer > 0 && this.timer < 0.18) {
       const k = 1 - this.timer / 0.18;
       const wx = this.ship.x - cam.x, wy = this.ship.y - cam.y;
@@ -1164,7 +1164,7 @@ export class Charge {
           ctx.stroke();
         }
       }
-      // 船头聚浪：读成"要撞出去了"
+      
       ctx.globalAlpha = 0.40 + 0.32 * k;
       ctx.fillStyle = accent;
       ctx.beginPath();
@@ -1178,7 +1178,7 @@ export class Charge {
     ctx.translate(x, y);
     ctx.rotate(this.ship.ramAngle);
     if (branch) {
-      // 回旋冲角：双月弧刃 + 去/回双向箭纹，读成"会折返的一撞"
+      
       for (let pass = 0; pass < 2; pass++) {
         ctx.globalAlpha = (pass === 0 ? 0.55 : 0.84) * Math.min(1, this.ship.ramming / 0.25);
         ctx.strokeStyle = pass === 0 ? ART.ink : accent;
@@ -1220,8 +1220,8 @@ export class Charge {
   }
 }
 
-// ── 风暴大招：雷暴云 ───────────────────────────────────────────────
-// 一句话规则：定时召来雷暴云，2 秒内持续随机劈击范围内鱼群
+
+
 export class Thunderhead {
   constructor(ship) {
     this.ship = ship;
@@ -1259,7 +1259,7 @@ export class Thunderhead {
         if (!alive.length) break;
         const target = alive[Math.floor(lrand() * alive.length)];
         const dmg = st.dmg;
-        // 雷暴落雷同样施加感电；湿身目标触发连锁
+        
         applyStatus(target, 'shock', {
           fishes, events, playerId: this.ship.playerId, src: 'lightning',
           damage: dmg, evolved: this.evolved, mods: this.ship.statusMods,
@@ -1296,7 +1296,7 @@ export class Thunderhead {
 
   render(ctx, cam) {
     const wa = WEAPON_ART.thunderhead;
-    // 开火前摇：船顶压下来一团雷云，越接近生成越沉（纯表现，不改变生成时刻）
+    
     if (this.level > 0 && this.timer > 0 && this.timer < 0.55) {
       const k = 1 - this.timer / 0.55;
       const x = this.ship.x - cam.x, y = this.ship.y - 118 - cam.y;
@@ -1345,7 +1345,7 @@ export class Thunderhead {
       ctx.strokeStyle = ART.ink;
       ctx.lineWidth = 4.4;
       ctx.stroke();
-      // 生成瞬间：雷云落地的一圈推进波
+      
       const age = CONFIG.weapons.thunderhead.duration - st.t;
       if (age < 0.5) {
         const ka = age / 0.5;
@@ -1378,7 +1378,7 @@ export class Thunderhead {
       ctx.strokeStyle = wa.light;
       ctx.lineWidth = 2.2;
       ctx.stroke();
-      // 落点小环：闪电命中处给一个短促回执
+      
       ctx.globalAlpha = 0.75 * k;
       ctx.fillStyle = wa.light;
       ctx.beginPath();
@@ -1392,8 +1392,8 @@ export class Thunderhead {
   }
 }
 
-// ── 更多召唤物：海鸥群 ─────────────────────────────────────────────
-// 一句话规则：召唤速度快、单次伤害低的海鸥群，俯冲啄食
+
+
 export class Seagull {
   constructor(ship) {
     this.ship = ship;
@@ -1510,7 +1510,7 @@ export class Seagull {
       ctx.ellipse(0, 0, 6, 3.2, 0, 0, Math.PI * 2);
       ctx.fill();
       inkStroke(ctx, 1.6, ART.ink);
-      // 珊瑚红喙点
+      
       ctx.fillStyle = ART.coral;
       ctx.beginPath();
       ctx.moveTo(6, 0); ctx.lineTo(9.6, -1); ctx.lineTo(6, 1.4);
@@ -1521,8 +1521,8 @@ export class Seagull {
   }
 }
 
-// ── 附录·风暴流：寒潮领域 ───────────────────────────────────────────
-// 一句话规则：船周持续减速，低伤压制贴身鱼群；进化后范围与伤害大增
+
+
 export class FrostAura {
   constructor(ship) {
     this.ship = ship;
@@ -1552,7 +1552,7 @@ export class FrostAura {
       if (dd > r * r) continue;
       f.slowT = Math.max(f.slowT || 0, 0.7);
       if (!strike) continue;
-      // 寒潮：给鱼挂"寒意"；湿身目标累积冻结进度
+      
       applyStatus(f, 'chill', {
         events, playerId: this.ship.playerId, evolved: this.evolved,
         mods: this.ship.statusMods, x: f.x, y: f.y,
@@ -1582,7 +1582,7 @@ export class FrostAura {
     const k = 0.5 + 0.5 * Math.sin(this.t * 2.2);
     const col = this.evolved ? ART.amber : wa.light;
     const rgb = this.evolved ? '232,179,106' : '159,200,216';
-    // 边缘冷雾：只在圈附近，避免整屏泛白
+    
     const g = ctx.createRadialGradient(0, 0, r * 0.74, 0, 0, r);
     g.addColorStop(0, `rgba(${rgb},0)`);
     g.addColorStop(0.84, `rgba(${rgb},${(0.025 + k * 0.015).toFixed(3)})`);
@@ -1592,7 +1592,7 @@ export class FrostAura {
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
-    // 断弧：墨线压底 + 冰蓝亮弧
+    
     for (let i = 0; i < 4; i++) {
       const a0 = this.t * 0.22 + i * (Math.PI / 2) + 0.2 * Math.sin(this.t * 0.7 + i);
       ctx.globalAlpha = 0.34 + k * 0.14 - i * 0.03;
@@ -1608,7 +1608,7 @@ export class FrostAura {
       ctx.arc(0, 0, r * (0.985 + i * 0.006), a0, a0 + 0.86);
       ctx.stroke();
     }
-    // 冰晶（六角短棱，缓慢公转）：纸白 + 墨线；深渊寒潮多两枚并在内圈立起霜环
+    
     const shards = this.evolved ? 8 : 6;
     for (let i = 0; i < shards; i++) {
       const a = this.t * (this.evolved ? 0.85 : 0.7) + i * (Math.PI * 2 / shards);
@@ -1632,7 +1632,7 @@ export class FrostAura {
       ctx.restore();
     }
     if (this.evolved) {
-      // 深渊寒潮：内圈霜环 + 四枚小菱形冰核（持续形态）
+      
       ctx.globalAlpha = 0.36 + 0.12 * k;
       ctx.strokeStyle = ART.iceLight;
       ctx.lineWidth = 1.6;
@@ -1650,7 +1650,7 @@ export class FrostAura {
         inkStroke(ctx, 1.2, ART.ink);
       }
     }
-    // 起手环：判定前 0.18s 从领域外缘收进来，提示"下一拍要落"
+    
     if (this.tick > 0 && this.tick < 0.18) {
       const kw = 1 - this.tick / 0.18;
       ctx.globalAlpha = 0.5 + 0.3 * kw;
@@ -1660,7 +1660,7 @@ export class FrostAura {
       ctx.arc(0, 0, r * (1.06 - 0.06 * kw), 0, Math.PI * 2);
       ctx.stroke();
     }
-    // 边缘波：判定命中后沿领域边缘向外推一圈
+    
     if (this.pulse > 0) {
       const kp = 1 - this.pulse / 0.5;
       ctx.globalAlpha = 0.7 * (1 - kp);
@@ -1674,8 +1674,8 @@ export class FrostAura {
   }
 }
 
-// ── 附录·召唤流：章鱼幼体 ───────────────────────────────────────────
-// 一句话规则：随船挥舞触手，周期性抽打最近的鱼并击退
+
+
 export class Tentacle {
   constructor(ship) {
     this.ship = ship;
@@ -1744,7 +1744,7 @@ export class Tentacle {
     const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
     ctx.save();
     ctx.translate(x, y);
-    // 起手：最后 0.18s 触手后撤蓄力 + 一圈短弧预警，下一拍再甩出去
+    
     const ready = this.timer > 0 && this.timer < 0.18;
     const rk = ready ? 1 - this.timer / 0.18 : 0;
     if (ready) {
@@ -1764,7 +1764,7 @@ export class Tentacle {
       const L = 54 - 9 * rk + (this.flash > 0 ? 12 * this.flash : 0);
       const ex = Math.cos(base + wig) * L, ey = Math.sin(base + wig) * L;
       const cx = Math.cos(base - 0.4) * L * 0.65, cy = Math.sin(base - 0.4) * L * 0.65;
-      // 触手：粗墨线压底 + 平涂主色 + 受光细线
+      
       ctx.lineCap = 'round';
       ctx.globalAlpha = 0.95;
       ctx.strokeStyle = ART.ink;
@@ -1780,7 +1780,7 @@ export class Tentacle {
       ctx.strokeStyle = wa.light;
       ctx.lineWidth = this.evolved ? 2.8 : 2.2;
       ctx.stroke();
-      // 吸盘：纸色 + 墨圈；深渊触须尖端带琥珀钩环
+      
       ctx.globalAlpha = 1;
       ctx.fillStyle = this.evolved ? wa.light : ART.paperDim;
       ctx.beginPath();
@@ -1792,7 +1792,7 @@ export class Tentacle {
         ctx.arc(ex, ey, 2.0, 0, Math.PI * 2);
         inkStroke(ctx, 1.2, ART.amber);
       }
-      // 抽打轨迹：起手式弧线（flash 越高越亮），让"这一鞭打到了"有方向
+      
       if (this.flash > 0) {
         ctx.globalAlpha = 0.55 * this.flash;
         ctx.strokeStyle = accent;
@@ -1802,7 +1802,7 @@ export class Tentacle {
         ctx.stroke();
       }
     }
-    // 范围脉冲环：抽打时把攻击半径亮一下
+    
     if (this.flash > 0) {
       ctx.globalAlpha = 0.42 * this.flash;
       ctx.strokeStyle = accent;
@@ -1815,21 +1815,21 @@ export class Tentacle {
   }
 }
 
-// ── 路线图 §3：水雷 ────────────────────────────────────────────────
-// 一句话规则：在船尾布雷，鱼群靠近引爆；进化后连环引爆并留下减速油污
+
+
 export class Mine {
   constructor(ship) {
     this.ship = ship;
     this.level = 0;
     this.evolved = false;
-    this.variant = null; // P18-A4 分支：'branch' = 迎潮猎雷（船头抛雷）
+    this.variant = null; 
     this.timer = 1.2;
     this.mines = [];
   }
 
   setLevel(lv) { this.level = lv; }
 
-  // 迎潮猎雷：只锁船头前锥内最密的一簇，把雷抛到鱼群里短引信近炸；没对准不抛
+  
   _castTarget(fishes) {
     const evo = CONFIG.evolution || {};
     const arc = evo.evoMineCastArc || 1.05;
@@ -1866,7 +1866,7 @@ export class Mine {
           const evo = CONFIG.evolution || {};
           const tgt = this._castTarget(fishes);
           if (!tgt) {
-            // 船头没对准鱼群：不空抛，稍后再看
+            
             this.timer = evo.evoMineCastRetry || 0.22;
           } else {
             this.timer = w.interval[lv] * (this.ship.cdMul || 1);
@@ -1937,13 +1937,13 @@ export class Mine {
       const d2 = dx * dx + dy * dy;
       const rr = m.r + f.radius;
       if (d2 > rr * rr) continue;
-      // 水雷爆炸是"重击"：命中冻结目标会碎冰
+      
       applyStatus(f, 'impact', {
         events, playerId: this.ship.playerId, damage: m.dmg, evolved: this.evolved,
         mods: this.ship.statusMods, fishes, x: f.x, y: f.y,
       });
       if (hunt) {
-        // 迎潮猎雷：不铺油，改为把鱼震湿（接雷/冰），击退更大
+        
         applyStatus(f, 'wet', {
           stacks: CONFIG.evolution.evoMineCastWet || 2,
           events, playerId: this.ship.playerId,
@@ -1964,12 +1964,12 @@ export class Mine {
         f.y += (dy / d) * kn;
       }
       if (this.evolved && !hunt) f.slowT = Math.max(f.slowT || 0, 1.4);
-      if (hunt) f.slowT = Math.max(f.slowT || 0, 1.0); // 迎潮猎雷：震湿后短暂拖慢，补偿失去的油污减速
+      if (hunt) f.slowT = Math.max(f.slowT || 0, 1.0); 
     }
     if (this.evolved && !hunt) {
-      // 进化水雷留下油污区：遇火（舷炮引燃/灯油/光束）会整个爆燃
+      
       statusSystem.spawnOil(m.x, m.y, STATUS.oil.evoPoolR, STATUS.oil.evoPoolTime, { playerId: this.ship.playerId });
-      // 深渊雷区：引爆相邻水雷（标记后由主循环统一结算，避免递归改数组）
+      
       for (const o of this.mines) {
         if (o !== m && (o.x - m.x) ** 2 + (o.y - m.y) ** 2 < (m.r * 1.7) ** 2) o.detonate = true;
       }
@@ -1984,7 +1984,7 @@ export class Mine {
       const pulse = 0.5 + 0.5 * Math.sin(m.age * 6 + m.seed);
       ctx.save();
       ctx.translate(x, y);
-      // 布设瞬间：外扩涟漪（读成"刚放下"）
+      
       if (m.age < 0.45) {
         const kd = m.age / 0.45;
         ctx.globalAlpha = 0.6 * (1 - kd);
@@ -1994,7 +1994,7 @@ export class Mine {
         ctx.arc(0, 0, 10 + 34 * kd, 0, Math.PI * 2);
         ctx.stroke();
       }
-      // 玩家水雷范围由 game._drawFriendlyZone 统一画（实线双环+刻线）；这里只留引信刻线，不叠虚线/光晕
+      
       if (armed) {
         ctx.globalAlpha = 0.55 + pulse * 0.25;
         ctx.strokeStyle = ART.amber;
@@ -2007,7 +2007,7 @@ export class Mine {
           ctx.stroke();
         }
       }
-      // 上膛进度弧：未警戒时绕雷体转一圈，玩家能读出"还要多久才炸"
+      
       if (!armed) {
         const ka = Math.max(0, Math.min(1, m.age / Math.max(0.01, m.arm)));
         ctx.globalAlpha = 0.82;
@@ -2020,7 +2020,7 @@ export class Mine {
         ctx.lineWidth = 2;
         ctx.stroke();
       }
-      // 雷体 + 触角：墨圈 + 平涂铁壳 + 纸色高光；深渊雷区雷体更大、八触角
+      
       ctx.globalAlpha = 1;
       const bodyR = this.evolved ? 11.2 : 9.5;
       ctx.fillStyle = wa.main;
@@ -2042,7 +2042,7 @@ export class Mine {
         ctx.lineTo(Math.cos(a) * (bodyR + (this.evolved ? 6.4 : 4.5)), Math.sin(a) * (bodyR + (this.evolved ? 6.4 : 4.5)));
         ctx.stroke();
       }
-      // 引信灯：警戒时灯金四芒刻线（玩家伤害区只用灯金/骨白，红色留给敌方危险区）
+      
       if (armed) wTicks(ctx, 0, -2, 12, 12, ART.amberLight, 0.55 + pulse * 0.3);
       ctx.fillStyle = armed ? ART.amberLight : wa.glow;
       ctx.globalAlpha = armed ? 0.95 : 0.6;
@@ -2059,7 +2059,7 @@ export class Mine {
         ctx.arc(0, 0, 16, 0, Math.PI * 2);
         ctx.stroke();
         if (hunt) {
-          // 迎潮猎雷：落点四向刻线，和船尾布雷区分
+          
           ctx.globalAlpha = 0.35;
           for (let i = 0; i < 4; i++) {
             const a = i * Math.PI / 2;
@@ -2075,14 +2075,14 @@ export class Mine {
   }
 }
 
-// ── 路线图 §3：灯塔光束 ─────────────────────────────────────────────
-// 一句话规则：绕船旋转的探照光柱，持续灼烧经过的鱼；进化后双光束
+
+
 export class Beacon {
   constructor(ship) {
     this.ship = ship;
     this.level = 0;
     this.evolved = false;
-    this.variant = 'base'; // P21-02 branch: 猎潮灯塔（单束锁定最密鱼群）
+    this.variant = 'base'; 
     this.phase = 0;
     this.tick = 0;
     this.pulse = 0;
@@ -2151,7 +2151,7 @@ export class Beacon {
         if (along < 0 || along > len) continue;
         const side = Math.abs(-dx * Math.sin(a) + dy * Math.cos(a));
         if (side > half + f.radius) continue;
-        // 灯塔灼烧：点燃鱼身，并把光束路径上的油污区引爆
+        
         applyStatus(f, 'burn', {
           events, playerId: this.ship.playerId, evolved: this.evolved,
           mods: this.ship.statusMods, x: f.x, y: f.y,
@@ -2174,7 +2174,7 @@ export class Beacon {
     const half = w.width[lv] * 0.5 * (branch ? (evo.evoBeaconBranchWidthMul || 0.72) : 1);
     const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
     const pulse = 0.7 + 0.3 * Math.sin(this.phase * 3);
-    // 渐变几何只与长度有关：缓存后靠 globalAlpha 调脉动，避免逐帧新建（路线图 §4）
+    
     if (!this._beamGrad || this._beamLen !== len || this._beamBranch !== branch) {
       const g = ctx.createLinearGradient(0, 0, len, 0);
       if (branch) {
@@ -2195,7 +2195,7 @@ export class Beacon {
     for (const a of (branch ? [this.aim] : (this.evolved ? [this.phase, this.phase + Math.PI] : [this.phase]))) {
       ctx.save();
       ctx.rotate(a);
-      // 光束边框：墨线 + 纸色亮边，避免光束被暗海底吃掉
+      
       ctx.globalAlpha = 0.18 * pulse;
       ctx.fillStyle = this._beamGrad;
       ctx.beginPath();
@@ -2214,7 +2214,7 @@ export class Beacon {
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      // 亮核
+      
       ctx.globalAlpha = 0.82 * pulse;
       ctx.strokeStyle = branch ? '#e8fbff' : wa.light;
       ctx.lineWidth = 2.8;
@@ -2227,7 +2227,7 @@ export class Beacon {
       ctx.stroke();
       ctx.restore();
     }
-    // 脉冲前导弧：光束末端亮一下，读成"这一拍扫到了"
+    
     if (this.pulse > 0) {
       const kp = 1 - this.pulse / 0.32;
       for (const a of (branch ? [this.aim] : (this.evolved ? [this.phase, this.phase + Math.PI] : [this.phase]))) {
@@ -2240,7 +2240,7 @@ export class Beacon {
       }
     }
     if (branch) {
-      // 猎潮灯塔：单束末端锁定框 + 束身刻线，读成"咬住了最密的那团"
+      
       const tx = Math.cos(this.aim) * len, ty = Math.sin(this.aim) * len;
       ctx.save();
       ctx.globalAlpha = 0.6 + 0.28 * pulse;
@@ -2257,7 +2257,7 @@ export class Beacon {
       ctx.stroke();
       ctx.restore();
     }
-    // 灯室：琥珀芯 + 墨圈 + 四芒刻线；焚天灯塔为双灯头双芯，猎潮灯塔为单眼大镜
+    
     wTicks(ctx, 0, 0, this.evolved ? 40 : 32, this.evolved ? 40 : 32, branch ? '#bfe8ff' : ART.amberLight, 0.45 + 0.25 * pulse);
     if (branch) {
       ctx.globalAlpha = 1;
@@ -2309,14 +2309,14 @@ export class Beacon {
   }
 }
 
-// ── 路线图 §3：船首弩 ──────────────────────────────────────────────
-// 一句话规则：向船头方向射重型弩矢，穿透并击退；进化后三连扇形
+
+
 export class Ballista {
   constructor(ship) {
     this.ship = ship;
     this.level = 0;
     this.evolved = false;
-    this.variant = null; // P18-A4 分支：'branch' = 猎首重弩（只锁高价值目标、单发钉住）
+    this.variant = null; 
     this.timer = 1.0;
     this.bolts = [];
     this.recoil = 0;
@@ -2326,7 +2326,7 @@ export class Ballista {
 
   setLevel(lv) { this.level = lv; }
 
-  // 猎首重弩：船头前锥内优先精英 > 硬壳/铁甲 > 河豚/电鳗/鮟鱇 > 高血量，再比距离
+  
   _pickHunt(fishes) {
     const evo = CONFIG.evolution || {};
     const arc = evo.evoBallistaHuntArc || 0.95;
@@ -2356,7 +2356,7 @@ export class Ballista {
     this.recoil = Math.max(0, this.recoil - dt);
     const w = CONFIG.weapons.ballista;
     const hunt = !!(this.evolved && this.variant === 'branch');
-    // 猎首重弩的钉身：把被钉目标拽回锚点（每帧拉回，等效定身）
+    
     for (let i = this.moors.length - 1; i >= 0; i--) {
       const m = this.moors[i];
       if (!m.f || m.f.dead) { this.moors.splice(i, 1); continue; }
@@ -2377,7 +2377,7 @@ export class Ballista {
         this.timer -= dt;
         if (this.timer <= 0) {
           if (!best) {
-            // 船头前锥内没有可猎目标：不空放，稍后再看
+            
             this.timer = 0.2;
           } else {
             this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
@@ -2394,7 +2394,7 @@ export class Ballista {
           }
         }
       } else {
-        // 船首弩瞄准辅助：前向 40° 锥内选最近鱼，减少“船头对着空海”的空放
+        
         let bestD = Infinity;
         const maxR = 520 * (this.ship.rangeMul || 1);
         for (const f of fishes) {
@@ -2441,22 +2441,22 @@ export class Ballista {
         if (dx * dx + dy * dy > rr * rr) continue;
         (b._hit || (b._hit = new Set())).add(f);
         b.hits++;
-        // 穿甲：硬壳/铁甲吃额外伤害，是对"硬壳词缀"的专属反制
+        
         let dmg = b.dmg;
         if (f.affix === 'shell') dmg *= w.vsShell;
         if (f.kind === 'armored') dmg *= w.vsArmored;
-        // 穿甲命中的表现回执（不改伤害）：让玩家看见"巨弩打硬壳/铁甲是对的"
+        
         if (f.affix === 'shell' || f.kind === 'armored') {
           events.push({ type: 'pierce', x: f.x, y: f.y });
         }
-        // 重弩命中冻结目标 → 碎冰（与寒潮/漩涡成 build）
+        
         applyStatus(f, 'impact', {
           events, playerId: this.ship.playerId, damage: dmg, evolved: this.evolved,
           mods: this.ship.statusMods, fishes, x: f.x, y: f.y,
         });
         hurt(f, Math.round(dmg), events, this.ship.playerId, 'harpoon');
         if (b.hunt) {
-          // 猎首重弩：命中即钉住（不击退，钉在原地供全船集火）；击杀也留命中回执
+          
           events.push({ type: 'ballistaRoot', x: f.x, y: f.y, kind: f.kind, killed: !!f.dead });
           if (!f.dead) {
             this.moors.push({ f, x: f.x, y: f.y, t: CONFIG.evolution.evoBallistaHuntRoot || 1.4 });
@@ -2474,7 +2474,7 @@ export class Ballista {
   }
 
   render(ctx, cam) {
-    // 猎首重弩：目标锁定框 + 钉身锚链（只画形体，颜色区别于普通弩矢）
+    
     if (this.level > 0 && this.evolved && this.variant === 'branch') {
       const hm = this.huntMark;
       if (hm && hm.f && !hm.f.dead) {
@@ -2517,14 +2517,14 @@ export class Ballista {
       }
     }
     const wa = WEAPON_ART.ballista;
-    // 起手：装填末段 0.18s 弩臂后拉 + 瞄准线（纯表现，不改变发射时刻与弹道）
+    
     if (this.level > 0 && this.timer > 0 && this.timer < 0.18) {
       const k = 1 - this.timer / 0.18;
       const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(this.aim || this.ship.angle);
-      // 弩臂向内收：越接近发射拉得越满
+      
       for (let pass = 0; pass < 2; pass++) {
         ctx.globalAlpha = pass === 0 ? 0.55 + 0.3 * k : 0.72 + 0.25 * k;
         ctx.strokeStyle = pass === 0 ? ART.ink : wa.main;
@@ -2536,7 +2536,7 @@ export class Ballista {
         ctx.lineTo(12 - 16 * k, 13);
         ctx.stroke();
       }
-      // 瞄准线：给出"下一发朝船头"的方向读法
+      
       ctx.globalAlpha = 0.18 + 0.3 * k;
       ctx.strokeStyle = wa.light;
       ctx.lineWidth = 1.4;
@@ -2549,7 +2549,7 @@ export class Ballista {
       ctx.setLineDash([]);
       ctx.restore();
     }
-    // 发射瞬间：船头方向的弩口闪光 + 后坐，明显区别于"箭已在飞"
+    
     if (this.recoil > 0) {
       const k = this.recoil / 0.18;
       const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
@@ -2583,7 +2583,7 @@ export class Ballista {
       ctx.rotate(a);
       ctx.globalAlpha = 0.95;
       if (b.hunt) {
-        // 猎首重弩：更粗更暗的重矢 + 金锚链尾
+        
         ctx.strokeStyle = 'rgba(255,208,160,0.42)';
         ctx.lineWidth = 2.6;
         ctx.beginPath();
@@ -2603,9 +2603,9 @@ export class Ballista {
         ctx.fill();
       } else {
         ctx.globalAlpha = 0.95;
-      // P20-08：弩矢去光晕，靠墨线 + 纸色亮芯读弹道
+      
       ctx.globalAlpha = 1;
-      // 粗弩矢 + 拖尾：墨线压底 + 纸色亮芯
+      
       ctx.strokeStyle = wHexA(wa.glow, 0.45);
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -2631,7 +2631,7 @@ export class Ballista {
       ctx.fill();
       inkStroke(ctx, 1.8, ART.ink);
       if (this.evolved) {
-        // 鲸骨巨弩：三重扇形弩矢带骨白尾羽，和单发普通弩矢一眼区分
+        
         ctx.strokeStyle = ART.paperLight;
         ctx.lineWidth = 1.6;
         for (const sd of [-1, 1]) {
@@ -2647,14 +2647,14 @@ export class Ballista {
   }
 }
 
-// ── 路线图 §3：鲸歌 ────────────────────────────────────────────────
-// 一句话规则：以船为中心扩散声波，命中的鱼受伤并被推开；进化后双声波
+
+
 export class Whalesong {
   constructor(ship) {
     this.ship = ship;
     this.level = 0;
     this.evolved = false;
-    this.variant = null; // P18-A4 分支：'branch' = 引潮鲸歌（内吸聚怪，不推开/不吹灭引信）
+    this.variant = null; 
     this.timer = 1.6;
     this.waves = [];
   }
@@ -2685,7 +2685,7 @@ export class Whalesong {
     }
     for (let i = this.waves.length - 1; i >= 0; i--) {
       const wv = this.waves[i];
-      // 进化瞬间在途声波也切换为当前形态行为（避免进化后旧波仍按主形态推开/吹引信）
+      
       if (wv.pull !== undefined) wv.pull = hunt;
       if (wv.delay > 0) { wv.delay -= dt; continue; }
       wv.r += wv.speed * dt;
@@ -2695,15 +2695,15 @@ export class Whalesong {
         const d = Math.hypot(dx, dy);
         if (d > wv.r) continue;
         wv.hit.add(f);
-        // 鲸歌声波打湿鱼群：为雷电/寒潮提供导体
+        
         applyStatus(f, 'wet', {
           stacks: 1, events, playerId: this.ship.playerId,
           mods: this.ship.statusMods, x: f.x, y: f.y,
         });
         hurt(f, wv.dmg, events, this.ship.playerId, 'sonic');
         if (wv.pull) {
-          // 引潮鲸歌：只把普通鱼向心收到船周内圈（保留 70px，不直接拖上船）；
-          // 河豚/电鳗/鮟鱇不吃这套（不拉近也不吹灭引信），把危险鱼留给玩家自己处理
+          
+          
           const danger = f.kind === 'puffer' || f.kind === 'eel' || f.kind === 'angler';
           if (!danger && !f.knockImmune && d > 70) {
             const dd = d || 1;
@@ -2712,16 +2712,16 @@ export class Whalesong {
             f.y = wv.y + (dy / dd) * nd;
             if (!f.dead) f.slowT = Math.max(f.slowT || 0, CONFIG.evolution.evoWhaleBranchSlow || 0.9);
           }
-          // 普通鱼被内吸声波打湿又受寒（湿+寒→冻结），危险鱼只吃伤害/湿身，不被冻住
+          
           if (!danger && !f.dead) {
             applyStatus(f, 'chill', {
               events, playerId: this.ship.playerId, evolved: true,
               mods: this.ship.statusMods, x: f.x, y: f.y,
             });
           }
-          // 危险鱼仍会被声波打湿/受伤，但不会被吸到船边，也不会被推开/吹灭引信
+          
         } else {
-          // 反制分工：硬壳免疫击退；河豚被声波推开会重置引信；鲱鱼被惊散
+          
           if (!f.knockImmune) {
             const dd = d || 1;
             const ks = this.ship.knockScale == null ? 1 : this.ship.knockScale;
@@ -2743,7 +2743,7 @@ export class Whalesong {
   render(ctx, cam) {
     const wa = WEAPON_ART.whalesong;
     const accent = this.evolved ? ART.amber : wa.light;
-    // 起手：声呐充能环从外向内收（第一道波没有 delay，靠这个读前摇）
+    
     const col = this.evolved ? (this.variant === 'branch' ? '#c8a8ff' : '#ffd98e') : '#bfeef2';
     if (this.level > 0 && this.timer > 0 && this.timer < 0.30) {
       const k = 1 - this.timer / 0.30;
@@ -2757,7 +2757,7 @@ export class Whalesong {
       ctx.stroke();
       ctx.restore();
     }
-    // 深渊鲸歌：船周常驻双声环（进化形态持续可见，不等开波）
+    
     if (this.level > 0 && this.evolved) {
       const sx = this.ship.x - cam.x, sy = this.ship.y - cam.y;
       const ph = (this.timer * 2.2) % 1;
@@ -2771,7 +2771,7 @@ export class Whalesong {
         ctx.arc(sx, sy, rr, 0, Math.PI * 2);
         ctx.stroke();
         if (this.variant === 'branch') {
-          // 引潮鲸歌：环上四枚向内箭头
+          
           ctx.globalAlpha *= 1.2;
           for (let j = 0; j < 4; j++) {
             const a = j * Math.PI / 2 + this.timer * 0.4;
@@ -2787,7 +2787,7 @@ export class Whalesong {
     for (const wv of this.waves) {
       const wcol = wv.pull ? '#c8a8ff' : col;
       if (wv.delay > 0) {
-        // 第二道波的蓄力环：从外向内收，出现时刻与"要来了"对齐
+        
         const k = 1 - Math.min(1, wv.delay / 0.38);
         const x = wv.x - cam.x, y = wv.y - cam.y;
         ctx.save();
@@ -2803,7 +2803,7 @@ export class Whalesong {
       const x = wv.x - cam.x, y = wv.y - cam.y;
       const k = Math.max(0, Math.min(1, wv.r / Math.max(1, wv.max)));
       ctx.save();
-      // 声波环：外墨环 + 铜绿/纸色亮环（高对比，暗海不丢）
+      
       ctx.globalAlpha = (1 - k) * 0.5;
       ctx.strokeStyle = ART.ink;
       ctx.lineWidth = 6;
@@ -2821,7 +2821,7 @@ export class Whalesong {
       ctx.beginPath();
       ctx.arc(x, y, wv.r * 0.94, 0, Math.PI * 2);
       ctx.stroke();
-      // 内吸波：波前画几枚向心箭头，和向外推开的鲸歌一眼区分
+      
       if (wv.pull) {
         ctx.globalAlpha = (1 - k) * 0.55;
         ctx.strokeStyle = '#e8d8ff';
@@ -2840,8 +2840,8 @@ export class Whalesong {
   }
 }
 
-// ── 路线图 §3：漩涡锚 ──────────────────────────────────────────────
-// 一句话规则：把锚抛在原地形成持续吸怪的漩涡；进化后前后双锚
+
+
 export class VortexAnchor {
   constructor(ship) {
     this.ship = ship;
@@ -2889,11 +2889,11 @@ export class VortexAnchor {
         const d2 = dx * dx + dy * dy;
         if (d2 > p.r * p.r) continue;
         const d = Math.sqrt(d2) || 1;
-        // 高机动目标拉得更狠：漩涡锚是电鳗/迅捷的专属控场
+        
         const pull = w.pull * (f.kind === 'eel' ? w.pullEel : f.kind === 'swift' ? 1.25 : 1);
         f.x += (dx / d) * pull;
         f.y += (dy / d) * pull;
-        // 漩涡锚持续打湿：与雷暴/寒潮直接联动
+        
         applyStatus(f, 'wet', {
           stacks: 1, events, playerId: this.ship.playerId,
           mods: this.ship.statusMods, x: f.x, y: f.y,
@@ -2911,7 +2911,7 @@ export class VortexAnchor {
       const k = Math.max(0, Math.min(1, p.t / Math.max(0.01, p.life)));
       ctx.save();
       ctx.translate(x, y);
-      // 落锚瞬间：外扩水环 + 三道射流，读成"锚砸下去了"
+      
       const age = p.life - p.t;
       if (age < 0.45) {
         const kd = age / 0.45;
@@ -2930,7 +2930,7 @@ export class VortexAnchor {
           ctx.stroke();
         }
       }
-      // 消失前：向内收束的收尾环，避免漩涡"突然没了"
+      
       if (p.t < 0.35) {
         const ke = p.t / 0.35;
         ctx.globalAlpha = 0.5 * ke + 0.1;
@@ -2951,7 +2951,7 @@ export class VortexAnchor {
       ctx.beginPath();
       ctx.arc(0, 0, p.r * (0.8 + 0.2 * k), 0, Math.PI * 2);
       ctx.stroke();
-      // 旋臂：墨底 + 亮色
+      
       ctx.lineCap = 'round';
       for (let pass = 0; pass < 2; pass++) {
         ctx.globalAlpha = (pass === 0 ? 0.68 : 0.62) * k;
@@ -2969,7 +2969,7 @@ export class VortexAnchor {
           ctx.stroke();
         }
       }
-      // 锚：墨线粗剪影 + 旧纸铜亮芯（读成"锚定漩涡"）
+      
       ctx.globalAlpha = 0.95 * k + 0.05;
       ctx.lineCap = 'round';
       const drawAnchor = (color, lw) => {
@@ -2991,9 +2991,9 @@ export class VortexAnchor {
   }
 }
 
-// ── P18-A3：拖网 ───────────────────────────────────────────────────
-// 一句话规则：网口拖在船尾，沿着船实际航过的路线兜鱼、打湿并减速。
-// 决策身份：必须「开着船」把网拖过鱼群；停船网会瘪，船头来的鱼网不到。
+
+
+
 export class Trawl {
   constructor(ship) {
     this.ship = ship;
@@ -3018,7 +3018,7 @@ export class Trawl {
       * (0.30 + 0.70 * speedK) * (s.rangeMul || 1);
     const half = w.width[lv] * 0.5 * (this.evolved ? evo.evoTrawlWidth : 1)
       * (0.35 + 0.65 * speedK);
-    // 网永远拖在「船实际驶过的方向」后面；停船时才退回船尾朝向
+    
     let dx = -s.vx, dy = -s.vy;
     const sp = Math.hypot(dx, dy);
     if (sp > 16) { dx /= sp; dy /= sp; }
@@ -3054,7 +3054,7 @@ export class Trawl {
       if (Math.abs(-rx * g.dy + ry * g.dx) > g.half + f.radius) continue;
       caught++;
       if (!first) first = f;
-      // 网口收拢：把鱼轻轻带回网心线，拖网才「兜得住」而不是擦一下就滑走
+      
       const tAlong = Math.max(0, Math.min(g.len, along));
       const cx = g.ox + g.dx * tAlong, cy = g.oy + g.dy * tAlong;
       const px = cx - f.x, py = cy - f.y;
@@ -3092,7 +3092,7 @@ export class Trawl {
     const col = this.evolved ? '#ffd98e' : '#b8d8d0';
     ctx.save();
     ctx.lineCap = 'round';
-    // 两条网纲（从船尾收口，向拖网末端张开）
+    
     ctx.globalAlpha = (0.22 + 0.28 * g.speedK) * (this.evolved ? 1.15 : 1);
     ctx.strokeStyle = col;
     ctx.lineWidth = 1.5;
@@ -3102,13 +3102,13 @@ export class Trawl {
       ctx.lineTo(x1 + px * half1 * s, y1 + py * half1 * s);
       ctx.stroke();
     }
-    // 网眼横绳：按航速展开疏密，停船时几乎收成一束
+    
     const steps = Math.max(3, Math.round(g.len / 18));
     ctx.lineWidth = 1;
     for (let i = 1; i <= steps; i++) {
       const k = i / steps;
       const hw = half0 + (half1 - half0) * k;
-      const sag = Math.sin(k * Math.PI) * 3.2; // 网腹被水拖出的轻微弧度
+      const sag = Math.sin(k * Math.PI) * 3.2; 
       const mx = x0 + (x1 - x0) * k + g.dx * sag;
       const my = y0 + (y1 - y0) * k + g.dy * sag;
       ctx.globalAlpha = (0.12 + 0.16 * g.speedK) * (0.6 + 0.4 * Math.sin(this.phase * 5 + i));
@@ -3118,7 +3118,7 @@ export class Trawl {
       ctx.stroke();
     }
     if (this.evolved) {
-      // 深渊拖网：双层斜网眼 + 加粗金边，和普通单层拖网区分
+      
       ctx.lineWidth = 0.9;
       for (let i = 0; i < steps; i++) {
         const k0 = i / steps, k1 = (i + 1) / steps;
@@ -3144,7 +3144,7 @@ export class Trawl {
         ctx.stroke();
       }
     }
-    // 网口浮子（两个小木浮；进化后多两枚并改金边）
+    
     ctx.globalAlpha = 0.75;
     ctx.fillStyle = this.evolved ? '#ffe2a8' : '#d8c8a0';
     const floatS = this.evolved ? [-1, -0.34, 0.34, 1] : [-1, 1];
@@ -3153,7 +3153,7 @@ export class Trawl {
       ctx.arc(x1 + px * half1 * s, y1 + py * half1 * s, this.evolved ? 2.9 : 2.6, 0, Math.PI * 2);
       ctx.fill();
     }
-    // 兜住鱼的一拍：网眼亮一下 + 落网点
+    
     if (this.snag) {
       const k = Math.max(0, Math.min(1, this.snag.t / 0.28));
       ctx.globalAlpha = 0.55 * k;
@@ -3172,9 +3172,9 @@ export class Trawl {
   }
 }
 
-// ── P18-A3：深水炸弹 ────────────────────────────────────────────────
-// 一句话规则：抛向远处最密的一团鱼，落水引信烧完才炸；近处贴脸的鱼是死角。
-// 决策身份：读远处鱼群落点/预判走位；重击碎冰，爆炸会引爆油污区。
+
+
+
 export class DepthCharge {
   constructor(ship) {
     this.ship = ship;
@@ -3200,7 +3200,7 @@ export class DepthCharge {
       const dx = f.x - this.ship.x, dy = f.y - this.ship.y;
       const d = Math.hypot(dx, dy);
       if (d < minR || d > maxR) continue;
-      // 只锁船头前方锥内：不把船头转向远处鱼群，它就不落弹（玩家主动瞄准）
+      
       let diff = Math.atan2(dy, dx) - ang;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
@@ -3231,10 +3231,10 @@ export class DepthCharge {
         out.push(hit);
         exclude = { x: hit.x, y: hit.y, r: radius };
       } else if (i === 0) {
-        // 船头前方没有合格鱼群：本拍不落弹，等船头对准且鱼群进入距离再放
+        
         return [];
       } else {
-        // 进化第二枚：没有第二簇就在前锥内侧偏移补一枚，保证「双弹齐投」形态
+        
         const prev = out[0];
         const a = this.ship.angle + (i % 2 ? 1 : -1) * 0.35;
         out.push({ x: prev.x + Math.cos(a) * radius * 0.9, y: prev.y + Math.sin(a) * radius * 0.9, found: false, count: 0 });
@@ -3260,7 +3260,7 @@ export class DepthCharge {
         const dmg = w.damage[lv] * (this.evolved ? evo.evoDepthDmg : 1) * (this.dmgMul || 1);
         const targets = this._pickTargets(fishes, n, radius);
         if (!targets.length) {
-          // 没有锁到目标：不空放，0.25s 后再看船头方向
+          
           this.timer = 0.25;
         } else {
           for (let i = 0; i < targets.length; i++) {
@@ -3305,7 +3305,7 @@ export class DepthCharge {
         mods: this.ship.statusMods, fishes, x: f.x, y: f.y,
       });
       hurt(f, Math.round(b.dmg), events, pid, 'depth');
-      // 震爆余波：被掀过的鱼短时间发懵（减速），但伤害让位给碎冰/油爆
+      
       if (!f.dead) f.slowT = Math.max(f.slowT || 0, 1.1);
       if (!f.knockImmune) {
         const d = Math.sqrt(d2) || 1;
@@ -3314,7 +3314,7 @@ export class DepthCharge {
         f.y += (dy / d) * CONFIG.weapons.depthcharge.knock * ks;
       }
     }
-    // 爆炸本身是火源：落点附近的油污区会被引爆（深弹 + 喷筒/雷区的组合）
+    
     statusSystem.igniteAt(b.tx, b.ty, b.radius * 0.9, {
       events, fishes, playerId: pid,
     });
@@ -3322,7 +3322,7 @@ export class DepthCharge {
 
   render(ctx, cam) {
     if (this.level <= 0 && !this.bombs.length && !this.blasts.length) return;
-    // 落点预警 + 弹体抛物线
+    
     for (const b of this.bombs) {
       const tx = b.tx - cam.x, ty = b.ty - cam.y;
       const total = b.delay + b.flight + b.fuse;
@@ -3330,7 +3330,7 @@ export class DepthCharge {
       const k = Math.max(0, Math.min(1, remain / Math.max(0.01, total)));
       ctx.save();
       ctx.translate(tx, ty);
-      // 落点圈：外圈固定、内圈随引信收紧
+      
       ctx.globalAlpha = 0.34 + 0.26 * (1 - k);
       ctx.strokeStyle = b.found ? (this.evolved ? '#ffe2a8' : '#ffd0a0') : '#a8b8b4';
       ctx.lineWidth = 1.6;
@@ -3341,7 +3341,7 @@ export class DepthCharge {
       ctx.beginPath();
       ctx.arc(0, 0, b.radius * (0.24 + 0.76 * k), 0, Math.PI * 2);
       ctx.stroke();
-      // 十字水深刻度：读成「深弹落点」而非普通光圈
+      
       ctx.globalAlpha = 0.5;
       for (let i = 0; i < 4; i++) {
         const a = i * (Math.PI / 2);
@@ -3351,7 +3351,7 @@ export class DepthCharge {
         ctx.stroke();
       }
       if (this.evolved) {
-        // 连环震爆：副圈 + 四角斜刻线，落点一眼区别于单发深弹
+        
         ctx.globalAlpha = 0.42 + 0.2 * (1 - k);
         ctx.strokeStyle = '#ffe2a8';
         ctx.lineWidth = 1.4;
@@ -3367,7 +3367,7 @@ export class DepthCharge {
         }
       }
       ctx.restore();
-      // 抛物线弹体（在飞行段）
+      
       const fl = b.t - b.delay;
       if (fl >= 0 && fl <= b.flight) {
         const p = fl / Math.max(0.01, b.flight);
@@ -3375,7 +3375,7 @@ export class DepthCharge {
         const ux = tx - sx, uy = ty - sy;
         const px = sx + ux * p;
         const py = sy + uy * p - Math.sin(p * Math.PI) * 34;
-        // 尾巴水珠
+        
         ctx.save();
         ctx.globalAlpha = 0.45;
         ctx.fillStyle = '#d8eef0';
@@ -3396,7 +3396,7 @@ export class DepthCharge {
         ctx.fillRect(-1.2, -5.2, 2.4, 2.2);
         ctx.restore();
       } else if (fl > b.flight) {
-        // 落水待爆：只露引信火光，读成「落海了，还在烧」
+        
         const fuseK = Math.min(1, (fl - b.flight) / Math.max(0.01, b.fuse));
         ctx.save();
         ctx.globalAlpha = 0.55 + 0.35 * Math.sin(b.t * 26 + b.seed);
@@ -3407,13 +3407,13 @@ export class DepthCharge {
         ctx.restore();
       }
     }
-    // 爆炸瞬间：水柱 + 双环（只画形体，不用色光）
+    
     for (const bl of this.blasts) {
       const x = bl.x - cam.x, y = bl.y - cam.y;
       const age = 1 - bl.t / bl.max;
       const kb = Math.max(0, bl.t / bl.max);
       ctx.save();
-      // 水柱：几股从落点向上抽起的水线
+      
       ctx.globalAlpha = 0.55 * kb;
       ctx.strokeStyle = bl.evolved ? '#fff0d0' : '#e8f6f4';
       ctx.lineWidth = 3.4;
@@ -3425,7 +3425,7 @@ export class DepthCharge {
         ctx.quadraticCurveTo(x + off * 0.8, y - h * 0.6, x + off * 1.6, y - h);
         ctx.stroke();
       }
-      // 落点双环
+      
       ctx.globalAlpha = 0.6 * kb;
       ctx.strokeStyle = '#e8f6f4';
       ctx.lineWidth = 2.4;
@@ -3442,9 +3442,9 @@ export class DepthCharge {
   }
 }
 
-// ── P18-A3：鲸油喷筒 ────────────────────────────────────────────────
-// 一句话规则：朝船头锥形喷油，把面朝的那片鱼浇上油并减速；油本身伤害很低，要火源才爆。
-// 决策身份：先面朝鱼群铺油，再让灯/光束/进化炮去点；没火源就只是在拖慢鱼。
+
+
+
 export class WhaleOil {
   constructor(ship) {
     this.ship = ship;
@@ -3501,7 +3501,7 @@ export class WhaleOil {
       f.slowT = Math.max(f.slowT || 0, 1.1);
       hurt(f, dmg, events, pid, 'oilspray');
     }
-    // 船前铺油池：给火源一个看得见的目标（会与灯/光束/进化炮/深弹连锁）
+    
     const pools = this.evolved ? evo.evoOilPools : 1;
     const r0 = w.slickR[lv] * (this.evolved ? 1.12 : 1);
     const t0 = w.slickTime[lv];
@@ -3524,7 +3524,7 @@ export class WhaleOil {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(sp.angle);
-    // 锥形油雾：深琥珀色扇面（与炮口硝烟/灯光区分开）；燃海鲸油为双喷口双扇面
+    
     const g = ctx.createRadialGradient(0, 0, 12, 0, 0, sp.range);
     g.addColorStop(0, sp.evolved ? 'rgba(255,206,120,0.34)' : 'rgba(214,176,96,0.30)');
     g.addColorStop(0.55, 'rgba(36,28,16,0.20)');
@@ -3542,7 +3542,7 @@ export class WhaleOil {
       ctx.fill();
       ctx.restore();
     }
-    // 油流股：几条从喷口甩出的粗油线（进化后七股并带亮琥珀芯）
+    
     ctx.lineCap = 'round';
     const streams = sp.evolved ? 3 : 2;
     for (let i = -streams; i <= streams; i++) {
@@ -3557,7 +3557,7 @@ export class WhaleOil {
         Math.cos(a) * len, Math.sin(a) * len);
       ctx.stroke();
     }
-    // 喷口一圈油珠
+    
     ctx.globalAlpha = 0.7 * k;
     ctx.fillStyle = '#d8b06a';
     for (let i = 0; i < 5; i++) {
@@ -3571,9 +3571,9 @@ export class WhaleOil {
   }
 }
 
-// ── P21-05：斩浪斧（近战/冲撞协同）──────────────────────────────────
-// 一句话规则：船头横斧随航速蓄势，贴脸横扫；满势重斩触发碎冰，冲刺/撞角会追加回斩。
-// 决策身份：停船蓄不起势、只护船头弧；把船开起来、贴着鱼群与冲刺节奏挥斧。
+
+
+
 export class Cleaver {
   constructor(ship) {
     this.ship = ship;
@@ -3646,13 +3646,13 @@ export class Cleaver {
         if (Math.abs(diff) > arc + (f.radius / Math.max(1, d)) * 0.6) continue;
       }
       hitCount++;
-      // 满势重斩是重击：冻住的鱼会被直接劈碎（与寒潮/静滞协同）
+      
       if (heavy) {
         applyStatus(f, 'impact', {
           events, playerId: pid, damage: dmg, evolved, mods: damp, fishes, x: f.x, y: f.y,
         });
       }
-      // 撞角改装：重斩带起的浪把鱼打湿（接雷/冰），冲撞流有额外状态接口
+      
       if (heavy && (s.ramLevel || 0) > 0) {
         applyStatus(f, 'wet', { stacks: 1, events, playerId: pid, mods: damp, x: f.x, y: f.y });
       }
@@ -3690,7 +3690,7 @@ export class Cleaver {
     this.phase += dt;
     this.dashCd = Math.max(0, this.dashCd - dt);
     this.timer -= dt;
-    // 回澜波（进化重斩）：向前推进的月牙
+    
     for (let i = this.waves.length - 1; i >= 0; i--) {
       const wv = this.waves[i];
       wv.t += dt;
@@ -3720,7 +3720,7 @@ export class Cleaver {
     this.momentum = Math.min(1, this.momentum
       + dt * (spd > 0.42 ? rate : rate * 0.25)
       + ((s.ramming > 0 || s.dashT > 0) ? dt * 0.9 : 0));
-    // 冲刺/撞角追加回斩：与突进冲角、冲刺动作、撞角船直接联动
+    
     if (this.dashCd <= 0 && (s.ramming > 0 || s.dashT > 0)) {
       const heavyAll = this.evolved;
       if (this._frontFish(fishes, this._range(), w.arc[lv], heavyAll)) {
@@ -3747,7 +3747,7 @@ export class Cleaver {
     const sx = s.x - cam.x, sy = s.y - cam.y;
     ctx.save();
     ctx.lineCap = 'round';
-    // 船头蓄势弧：满势时亮金，提示下一斩是重击
+    
     if (this.level > 0) {
       const heavy = this.momentum >= CONFIG.weapons.cleaver.heavyAt;
       const range = this._range();
@@ -3763,7 +3763,7 @@ export class Cleaver {
       ctx.stroke();
       ctx.restore();
     }
-    // 挥斩残影
+    
     for (const sl of this.slashes) {
       const k = Math.max(0, 1 - sl.t / sl.dur);
       ctx.save();
@@ -3785,7 +3785,7 @@ export class Cleaver {
       ctx.stroke();
       ctx.restore();
     }
-    // 回澜波
+    
     for (const wv of this.waves) {
       const k = Math.max(0, 1 - wv.t / wv.dur);
       const d = wv.range * (wv.t / wv.dur);
@@ -3811,9 +3811,9 @@ export class Cleaver {
   }
 }
 
-// ── P21-05：缚潮索（区域控制/拖拽）──────────────────────────────────
-// 一句话规则：甩索钩住最硬的鱼，把它拴在船侧拖着走；被拖的鱼撞上同伴会拖撞并打湿。
-// 决策身份：选择拖谁、把谁拖进鱼群/油污/水雷；冲刺能把整条拖链甩开。
+
+
+
 export class Tether {
   constructor(ship) {
     this.ship = ship;
@@ -3883,7 +3883,7 @@ export class Tether {
     }
   }
 
-  // 晚一拍执行：鱼群移动后再把被拴住的鱼拽回船侧，拖撞才真正扫得到鱼
+  
   lateUpdate(dt, fishes, events) {
     for (const f of fishes) {
       if ((f._tetherSlamT || 0) > 0) f._tetherSlamT = Math.max(0, f._tetherSlamT - dt);
@@ -3915,7 +3915,7 @@ export class Tether {
       const dist = Math.hypot(dx, dy);
       const k = Math.min(1, dt * w.dragK);
       const nx = f.x + dx * k, ny = f.y + dy * k;
-      // 拖撞：被拖的鱼扫过其他鱼时造成一次碰撞伤害并打湿
+      
       const slamDmg = Math.round(w.slam[lv] * (this.evolved ? evo.evoTetherSlam : 1)
         * (dash ? 1.25 : 1) * (this.dmgMul || 1));
       const hitR = f.radius + 18;
@@ -3944,7 +3944,7 @@ export class Tether {
       }
       f.x = nx; f.y = ny;
       f.slowT = Math.max(f.slowT || 0, 0.25);
-      // 系留压制：被索子钉住的鱼这口气喘不上来，暂时无法扑船/冲刺（拖拽控制的核心价值）
+      
       f.stunT = Math.max(f.stunT || 0, 0.25);
       L.tick -= dt;
       if (L.tick <= 0) {
@@ -3986,7 +3986,7 @@ export class Tether {
       ctx.moveTo(sx, sy);
       ctx.quadraticCurveTo(mx + (nx / len) * sag, my + (ny / len) * sag, fx, fy);
       ctx.stroke();
-      // 链环刻度 + 钩爪三齿
+      
       const segs = Math.max(3, Math.round(len / 26));
       for (let i = 1; i < segs; i++) {
         const t = i / segs;
@@ -4014,9 +4014,9 @@ export class Tether {
   }
 }
 
-// ── P21-05：回潮刃（清群/连锁）──────────────────────────────────────
-// 一句话规则：掷出回旋刃在鱼群间弹射并烙「潮印」；带印鱼死亡会潮爆并把印记传给邻近鱼。
-// 决策身份：先让刃把印记铺进鱼群，再交给舷炮/深弹/燃烧去收割引爆；聚团越密连锁越凶。
+
+
+
 export class Ricochet {
   constructor(ship) {
     this.ship = ship;
@@ -4062,7 +4062,7 @@ export class Ricochet {
     for (const o of fishes) {
       if (o === f || o.dead) continue;
       if (Math.hypot(o.x - f.x, o.y - f.y) > radius + o.radius) continue;
-      // 先传印再结算伤害：即使邻鱼被这次潮爆直接炸死，印记也已落下，下一拍继续连锁
+      
       this._mark(o, w.markTime[lv], depth);
       if (wasWet) applyStatus(o, 'wet', { stacks: 1, events, playerId: pid, mods: damp, x: o.x, y: o.y });
       if (this.evolved) {
@@ -4072,7 +4072,7 @@ export class Ricochet {
       }
       hurt(o, dmg, events, pid, 'ricochet');
     }
-    // 被烧死的带印鱼会把潮爆当火种，点燃油池（与鲸油/灯笼/火相关）
+    
     if (wasBurn || this.evolved) statusSystem.igniteAt(f.x, f.y, radius, { events, fishes, playerId: pid });
   }
 
@@ -4118,7 +4118,7 @@ export class Ricochet {
       this.bursts[i].t -= dt;
       if (this.bursts[i].t <= 0) this.bursts.splice(i, 1);
     }
-    // 先结算上一帧遗留的带印死亡（燃烧/冻结等晚一拍来源）
+    
     this._sweepDead(fishes, events);
     for (const f of fishes) {
       if (f.dead) continue;
@@ -4127,7 +4127,7 @@ export class Ricochet {
         if (f.markT <= 0) { f.markT = 0; f.markDepth = 0; }
       }
     }
-    // 弹射刃
+    
     for (let i = this.blades.length - 1; i >= 0; i--) {
       const b = this.blades[i];
       b.spin += dt * 18;
@@ -4163,7 +4163,7 @@ export class Ricochet {
       }
       b.returning = true; b.target = null; b.t = 0;
     }
-    // 本帧弹射/其他武器击杀的带印鱼也要立刻引爆（否则鱼群更新会把死鱼移出表）
+    
     this._sweepDead(fishes, events);
     if (this.level <= 0) return;
     const w = CONFIG.weapons.ricochet;
@@ -4197,7 +4197,7 @@ export class Ricochet {
     const s = this.ship;
     ctx.save();
     ctx.lineCap = 'round';
-    // 潮印：带印鱼头顶一枚小月牙刻线（读得出"这条会炸"）
+    
     const fishes = this._lastFishes || [];
     ctx.strokeStyle = this.evolved ? '#ffe2a8' : '#9fe8d8';
     ctx.lineWidth = 1.6;
@@ -4212,7 +4212,7 @@ export class Ricochet {
       ctx.moveTo(x, y - 5.5); ctx.lineTo(x, y - 8);
       ctx.stroke();
     }
-    // 回旋刃
+    
     for (const b of this.blades) {
       const bx = b.x - cam.x, by = b.y - cam.y;
       ctx.save();
@@ -4236,7 +4236,7 @@ export class Ricochet {
       ctx.stroke();
       ctx.restore();
     }
-    // 潮爆
+    
     for (const bu of this.bursts) {
       const k = Math.max(0, bu.t / bu.max);
       const age = 1 - k;
@@ -4252,7 +4252,7 @@ export class Ricochet {
       ctx.beginPath();
       ctx.arc(x, y, bu.r * (0.55 + 0.45 * age), 0, Math.PI * 2);
       ctx.stroke();
-      // 6 向潮纹
+      
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + age * 1.6;
         const r0 = bu.r * 0.42, r1 = bu.r * (0.62 + 0.28 * age);

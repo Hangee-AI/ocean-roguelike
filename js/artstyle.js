@@ -1,8 +1,8 @@
-// P18-E2 战斗美术总控：「暗潮绘本 × 船长日志」
-// 仅服务局内画面（船/敌鱼/BOSS/武器/海域）；菜单与 UI 继续遵守 docs/art-bible.md 的 E1 规范。
-// 风格规则：粗墨线（ink）+ 有限色块（每物体 2–4 档平涂）+ 柔和光晕（只给焦点/危险/弹道）。
-// P20-08 局内统一色令牌：墨海（ink/tide）+ 潮青（wave）+ 灯金（brass）
-// 与 P20-06「墨海手记」六色完全同源；危险红仍沿用 P19-08 WARN 编码，不在这里覆盖。
+
+
+
+
+
 export const P20_COLOR = Object.freeze({
   ink: '#06161B',
   tide: '#123B3B',
@@ -21,7 +21,7 @@ export const ART = Object.freeze({
   seaLight: '#2C665D',
   verd: '#4A9E93',
   verdLight: '#86C4B4',
-  // P20-08 局内脚本按令牌名引用；与 P20_COLOR 同源，补齐别名避免绘制取色落空
+  
   verdig: '#4A9E93',
   verdigLight: '#86C4B4',
   tide: '#123B3B',
@@ -45,8 +45,8 @@ export const ART = Object.freeze({
   moss: '#355442',
 });
 
-// 五海域：统一「墨海底 + 潮青水 + 灯金点亮」，底色差异压在低饱和墨青区间；
-// danger 永远走 P19-08 的 WARN.danger（红虚线+斜纹），highlight 永远是灯金 brass。
+
+
 const P20_DANGER = '#D24A3C';
 const P20_HIGHLIGHT = '#D9A441';
 const P20_SECONDARY = '#4A9E93';
@@ -120,7 +120,7 @@ export function biomeArt(key) {
   return BIOME_ART[BIOME_ALIAS[key] || key] || BIOME_ART.reef;
 }
 
-// 配色小工具（运行时与离线生成脚本共用同一组语义）
+
 export function hexA(hex, a = 1) {
   const h = String(hex || '#ffffff').replace('#', '');
   const n = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
@@ -135,7 +135,7 @@ export function rgbA(rgb, a = 1) {
   return `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 }
 
-// 只留“上左受光”的一档亮边（与 art-bible 的主光方向一致）
+
 export function inkStroke(ctx, lw = 2.2, color = ART.ink) {
   ctx.strokeStyle = color;
   ctx.lineWidth = lw;
@@ -150,7 +150,7 @@ export function flatFill(ctx, fill, opts = {}) {
   if (opts.ink !== false) inkStroke(ctx, opts.lw === undefined ? 2.2 : opts.lw, opts.inkColor || ART.ink);
 }
 
-// 柔和光晕：固定 3 层平涂椭圆，避免每个实体每帧建渐变；比单层硬圆更柔。
+
 export function halo(ctx, x, y, rx, ry, color, alpha = 0.18) {
   if (!(alpha > 0) || !(rx > 0) || !(ry > 0)) return;
   ctx.save();
@@ -165,7 +165,7 @@ export function halo(ctx, x, y, rx, ry, color, alpha = 0.18) {
   ctx.restore();
 }
 
-// 焦点光晕（BOSS / 船 / 弹道落点用，数量少，允许渐变）
+
 export function radialGlow(ctx, x, y, r, color, alpha = 0.24) {
   if (!(r > 0) || !(alpha > 0)) return;
   const g = ctx.createRadialGradient(x, y, r * 0.08, x, y, r);
@@ -180,7 +180,7 @@ export function radialGlow(ctx, x, y, r, color, alpha = 0.24) {
   ctx.restore();
 }
 
-// 墨线强调边：先描一圈深墨，再叠受光侧亮线，让暗海里的剪影立起来。
+
 export function rimLight(ctx, x, y, r, color, alpha = 0.5) {
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -193,7 +193,7 @@ export function rimLight(ctx, x, y, r, color, alpha = 0.5) {
   ctx.restore();
 }
 
-// 固定种子纸纹：给大色块加一层极轻的纤维噪点（仅用于预烘焙，不逐帧）。
+
 export function paperSpeckle(ctx, x, y, w, h, seed = 1, density = 0.0005) {
   let s = (seed * 1664525 + 1013904223) >>> 0;
   const next = () => {
@@ -210,7 +210,7 @@ export function paperSpeckle(ctx, x, y, w, h, seed = 1, density = 0.0005) {
   }
 }
 
-// 武器色：每件武器只保留主色 / 亮部 / 光晕三档；形状负责区分，不再靠彩光。
+
 export const WEAPON_ART = Object.freeze({
   broadside: { main: '#D8C7A4', light: '#F2E6C6', glow: '#E8B36A', dark: '#3A2E1E' },
   cannon: { main: '#E8D2A0', light: '#FAF0D2', glow: '#E8B36A', dark: '#3A2E1E' },
@@ -239,7 +239,7 @@ export function weaponArt(id) {
   return WEAPON_ART[id] || WEAPON_ART.broadside;
 }
 
-// 敌鱼识别色（光晕/描边/词缀）：统一降到“绘本”色域，仍保留种间差异
+
 export const FISH_ART = Object.freeze({
   common:  { accent: '#8FD8C8', rgb: [143, 216, 200] },
   swift:   { accent: '#A8D8E0', rgb: [168, 216, 224] },
@@ -252,8 +252,8 @@ export const FISH_ART = Object.freeze({
   elite:   { accent: '#F2D28A', rgb: [242, 210, 138] },
 });
 
-// 敌方危险区专用警示色：深红 + 纸色斜纹（与玩家琥珀/铜绿/纸白彻底分区）。
-// 色弱/灰度下靠「红虚线 + 内部 45° 斜纹 + 呼吸节奏」三重形状线索识别，不只靠色相。
+
+
 export const WARN = Object.freeze({
   danger: '#D24A3C',
   dangerRgb: [210, 74, 60],
@@ -267,13 +267,13 @@ export const WARN = Object.freeze({
   verdRgb: [111, 175, 152],
 });
 
-// 危险区呼吸节奏：所有敌方预警共用同一档（约 1.4s 一个呼吸），不随武器/海域漂移
+
 export function dangerBreath(t, rate = 4.4, phase = 0) {
   return 0.5 + 0.5 * Math.sin(t * rate + phase);
 }
 
-// 通用敌方危险区：半透明深红底 + 裁剪在路径内的 45° 斜纹 + 红虚线双层描边。
-// pathFn 每次调用自行 beginPath()/构建闭合路径；bounds 为裁剪区/斜纹覆盖范围（当前变换坐标）。
+
+
 export function dangerPath(ctx, pathFn, opts = {}) {
   const t = opts.t || 0;
   const phase = opts.phase || 0;
@@ -284,14 +284,14 @@ export function dangerPath(ctx, pathFn, opts = {}) {
   const borderOn = opts.border !== false;
   ctx.save();
   ctx.globalAlpha = 1;
-  // ① 深红底 + 红罩（两层都跟随呼吸）
+  
   pathFn();
   ctx.fillStyle = hexA(WARN.dangerDeep, Math.min(1, k * (0.34 + 0.12 * breath)));
   ctx.fill();
   pathFn();
   ctx.fillStyle = hexA(WARN.danger, Math.min(1, k * (0.16 + 0.09 * breath)));
   ctx.fill();
-  // ② 内填充斜纹：灰度/色弱下也能靠纹理读成"敌方危险区"
+  
   if (hatchOn) {
     ctx.save();
     pathFn();
@@ -311,7 +311,7 @@ export function dangerPath(ctx, pathFn, opts = {}) {
     ctx.stroke();
     ctx.restore();
   }
-  // ③ 红虚线描边：墨底粗线 + 危险红虚线，虚线流动方向提示"正在读条"
+  
   if (borderOn) {
     const borderFn = opts.borderFn || pathFn;
     const lw = opts.lw || 2.4;
@@ -337,7 +337,7 @@ export function dangerPath(ctx, pathFn, opts = {}) {
   return breath;
 }
 
-// 圆形/椭圆危险区便捷封装
+
 export function dangerDisc(ctx, x, y, rx, ry, opts = {}) {
   const r = Math.max(rx, ry);
   const rot = opts.rot || 0;
