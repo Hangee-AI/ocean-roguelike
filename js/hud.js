@@ -302,6 +302,7 @@ export class Hud {
     this._minimapBase = null; // 小地图静态层（圈+礁石+宝箱+道具），预渲染一次
     this._minimapCache = {};  // 潮汐前/后两版静态层（沉没礁石从地图上消失）
     this.banner = null;       // 地图事件横幅（潮汐/漩涡/风暴）
+    this._bannerQ = [];       // 被高优先级提示顶掉的横幅排队，当前横幅播完后按顺序补播
     this.intro = null;        // 开局海图引入（海域名 + 一句氛围文案，不打断操作）
     this.hideBanner = false;  // 升级三选一打开时隐藏横幅，避免与卡片标题叠字
     this.modalCompact = false; // P20-04 三选/契约模态：只保留核心战斗状态条，避免被卡片遮挡
@@ -1092,8 +1093,28 @@ export class Hud {
   // 绘制统一由 _renderBanner 做宽度折行与安全边距。
   // priority：教程提示（2）优先于普通事件横幅（0），避免被同帧海况/组合提示顶掉。
   _setBanner(text, color = C.bone, dur = 2.6, priority = 0, tip = false) {
-    if (this.banner && this.banner.t > 0 && (this.banner.priority || 0) > priority) return;
-    this.banner = { text: text || '', t: dur, dur, color, priority, tip: !!tip };
+    const item = { text: text || '', t: dur, dur, color, priority, tip: !!tip };
+    if (this.banner && this.banner.t > 0) {
+      const curP = this.banner.priority || 0;
+      if (curP > priority) {
+        if (item.text && this.banner.text !== item.text && !this._bannerQ.some((b) => b.text === item.text)) {
+          this._bannerQ.push(item);
+          if (this._bannerQ.length > 4) this._bannerQ.shift();
+        }
+        return;
+      }
+      // 高优先级（新手提示）顶掉低优先级环境横幅时，把旧横幅排到队首补播，避免首局提示被吞掉
+      if (curP < priority && this.banner.text && this.banner.text !== item.text) {
+        this._bannerQ.unshift({ ...this.banner, t: this.banner.dur });
+        if (this._bannerQ.length > 4) this._bannerQ.pop();
+      } else if (curP === priority && priority === 0 && this.banner.text && this.banner.text !== item.text
+        && this.banner.t >= this.banner.dur - 0.05) {
+        // 同帧/开场冻结期间被同优先级横幅顶掉（还没真正画出来过）：保留它，结束后补播
+        this._bannerQ.unshift({ ...this.banner, t: this.banner.dur });
+        if (this._bannerQ.length > 4) this._bannerQ.pop();
+      }
+    }
+    this.banner = item;
   }
 
   onEvent(e) {
@@ -1593,7 +1614,13 @@ export class Hud {
     // 开局引入优先占用屏幕：横幅计时先冻结，等引入结束再完整播一遍
     if (this.banner && !this.intro) {
       this.banner.t -= dt;
-      if (this.banner.t <= 0) this.banner = null;
+      if (this.banner.t <= 0) {
+        this.banner = null;
+        while (this._bannerQ && this._bannerQ.length) {
+          const next = this._bannerQ.shift();
+          if (next && next.text) { this.banner = next; break; }
+        }
+      }
     }
     if (this.evo) {
       // 进化演出计时走真实时间：不能被慢动作/顿帧拉长（P19-04：选卡→确认→演出→局内 ≤1.8s）

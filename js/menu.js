@@ -42,6 +42,7 @@ const T = new Proxy({}, { get: (_, key) => theme()[key] });
 // 新手引导标记：改名后新键优先，旧键只读迁移
 const TUTORIAL_KEY = 'nuchaogufan_tutorial_v1';
 const LEGACY_TUTORIAL_KEY = 'ocean_tutorial_v1';
+const SHIP_KEY = 'nuchaogufan_ship_v1'; // 在用船型持久化：重启后仍保持玩家在船型页的设置
 
 // 小号 UI 文字吸附整像素：坐标带 .5/.56 小数时，12px 级非加粗文字会被抗锯齿
 // 拆成两层错位边缘（实机看像重影）。这里统一在绘制时取整，不改布局与字号。
@@ -257,6 +258,13 @@ export class Menu {
       locked: false, art: s.art || 'shipMainHull', mark: s.mark || s.id,
       blueprint: s.blueprint || null,
     }));
+    // 在读档后恢复上次「设为在用」的船型；蓝图船仍由 currentShipId/_normalizeShip 做持有校验
+    try {
+      const saved = parseSaveRaw(readStored(SHIP_KEY, '')).data;
+      const id = saved && saved.id;
+      const idx = this.ships.findIndex((s) => s.id === id);
+      if (idx >= 0 && (!this.ships[idx].blueprint || this._shipDefOwned(this.ships[idx]))) this.selectedShip = idx;
+    } catch (e) { /* 无记录/坏记录保持默认帆船 */ }
     this.buttons = [];
     // 材质离屏缓存：舷窗玻璃面板按尺寸预烘焙，逐帧只 drawImage；最多留 4 张
     this._matCache = new Map();
@@ -3355,6 +3363,7 @@ export class Menu {
     if (idx >= 0) {
       this.selectedShip = idx;
       this._shipMsg = '已设为在用';
+      try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) { /* 存储失败不阻断本次切换 */ }
     }
   }
 

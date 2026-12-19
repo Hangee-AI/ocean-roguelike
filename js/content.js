@@ -1,8 +1,7 @@
 // 内容扩充专用数值（本轮新增：局内随机事件 / 五海域终局 / 敌人行为差异）
 // 约定：js/config.js 的定稿平衡数值（81 seed 的 B 区间）一律不动；
 // 这里只放"新内容需要、config 里没有"的字段，方便后续单独调这一批内容。
-// B3 的 LEGACY_BOSS 兜底引用 CONFIG（D4 曾清理未使用的导入，合流后恢复）
-import { CONFIG } from './config.js';
+// P21-10：移除不再引用的 CONFIG 导入（LEGACY_BOSS 死导出已退役）
 
 // ── 敌人行为差异（只改行为节奏与读法，不替换 config.fish.kinds 的身板数据）──
 export const FISH_BEHAVIOR = {
@@ -1116,11 +1115,6 @@ export function bossMoveMeta(type, move) {
   const m = def && def.moves && def.moves[move];
   return m || { name: move || '海兽攻击', tip: '看清预警线/圈再走位，别贪输出' };
 }
-
-// 旧 BOSS 数值兜底（保留给非五图 / 调试场景；正常对局不会用到）
-export const LEGACY_BOSS = {
-  at: CONFIG.boss.at,
-};
 
 // ── 「爽点」层：连杀 / 打击感 / 前期成长 / 稀有度 / 节奏 / 处决 ──────────
 // 只放表现与节奏参数；不改 config 的武器/敌人面板，B 区间由 81 seed 复验守住。
