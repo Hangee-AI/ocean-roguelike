@@ -1,0 +1,155 @@
+{
+  "flowDesktop": {
+    "video": "flow/flow_1280x720.mp4",
+    "states": {
+      "menu": {
+        "scene": "menu",
+        "buttons": [
+          "start",
+          "world",
+          "shipyard",
+          "more"
+        ]
+      },
+      "prep": {
+        "scene": "menu",
+        "showPrep": true
+      },
+      "prepSelected": {
+        "ship": "ram",
+        "msg": "已设为在用 · 撞角船"
+      },
+      "game": {
+        "scene": "game",
+        "paused": false,
+        "ship": "ram",
+        "t": 0.25
+      },
+      "paused": {
+        "paused": true,
+        "hasOverlay": true
+      },
+      "result": {
+        "scene": "result",
+        "result": true
+      }
+    },
+    "errs": []
+  },
+  "flowMobile": {
+    "video": "flow/flow_390x844.mp4",
+    "states": {
+      "menu": {
+        "scene": "menu",
+        "buttons": [
+          "start",
+          "world",
+          "shipyard",
+          "more"
+        ]
+      },
+      "prep": {
+        "scene": "menu",
+        "showPrep": true
+      },
+      "prepSelected": {
+        "ship": "ram",
+        "msg": "已设为在用 · 撞角船"
+      },
+      "game": {
+        "scene": "game",
+        "paused": false,
+        "ship": "ram",
+        "t": 0.5
+      },
+      "paused": {
+        "paused": true,
+        "hasOverlay": true
+      },
+      "result": {
+        "scene": "result",
+        "result": true
+      }
+    },
+    "errs": []
+  },
+  "menu": {
+    "errs": []
+  },
+  "prep": {
+    "showPrep": true,
+    "ships": 5,
+    "weapons": 6,
+    "ship": "sail",
+    "selectedShip": "ram",
+    "errs": []
+  },
+  "shipyard": {
+    "errs": []
+  },
+  "shipviewer": {
+    "errs": []
+  },
+  "battles": {
+    "lagoon": {
+      "state": {
+        "style": "lagoon",
+        "fish": 52,
+        "proj": 5,
+        "bullets": 0,
+        "time": 40
+      },
+      "errs": []
+    },
+    "strait": {
+      "state": {
+        "style": "strait",
+        "fish": 48,
+        "proj": 5,
+        "bullets": 9,
+        "time": 40
+      },
+      "errs": []
+    },
+    "isles": {
+      "state": {
+        "style": "isles",
+        "fish": 51,
+        "proj": 5,
+        "bullets": 10,
+        "time": 40
+      },
+      "errs": []
+    },
+    "abyss": {
+      "state": {
+        "style": "abyss",
+        "fish": 52,
+        "proj": 5,
+        "bullets": 0,
+        "time": 40
+      },
+      "errs": []
+    },
+    "vortex": {
+      "state": {
+        "style": "vortex",
+        "fish": 50,
+        "proj": 5,
+        "bullets": 12,
+        "time": 40
+      },
+      "errs": []
+    }
+  },
+  "bossPhase2": {
+    "active": true,
+    "tide": true,
+    "state": "telegraph",
+    "hp": 128,
+    "maxHp": 240,
+    "phaseName": "二阶段 · 珊瑚狂潮",
+    "type": "reef",
+    "errs": []
+  }
+}
