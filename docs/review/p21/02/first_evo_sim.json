@@ -1,0 +1,214 @@
+{
+  "generated_by": "tools/sim harness (preview headless, 12 seeds, 4 archetypes, items/noitems alternating)",
+  "runs": [
+    {
+      "seed": "sim1",
+      "arch": "gunner",
+      "arm": "noitems",
+      "ok": true,
+      "firstEvoAt": 47.82,
+      "firstLevelAt": 24.50833333333371,
+      "evolutions": 1,
+      "evoNames": [
+        "连环炮阵"
+      ],
+      "win": true,
+      "duration": 180.02,
+      "error": null
+    },
+    {
+      "seed": "sim2",
+      "arch": "summon",
+      "arm": "items",
+      "ok": true,
+      "firstEvoAt": 78.12,
+      "firstLevelAt": 27.57500000000053,
+      "evolutions": 2,
+      "evoNames": [
+        "连环炮阵",
+        "回旋冲角"
+      ],
+      "win": true,
+      "duration": 180.02,
+      "error": null
+    },
+    {
+      "seed": "sim3",
+      "arch": "control",
+      "arm": "noitems",
+      "ok": true,
+      "firstEvoAt": 74.36,
+      "firstLevelAt": 16.874999999999996,
+      "evolutions": 1,
+      "evoNames": [
+        "裂浪重炮"
+      ],
+      "win": false,
+      "duration": 133.37,
+      "error": null
+    },
+    {
+      "seed": "sim4",
+      "arch": "newgear",
+      "arm": "items",
+      "ok": true,
+      "firstEvoAt": 57.65,
+      "firstLevelAt": 17.57500000000003,
+      "evolutions": 2,
+      "evoNames": [
+        "连环炮阵",
+        "深渊触须"
+      ],
+      "win": true,
+      "duration": 180.02,
+      "error": null
+    },
+    {
+      "seed": "sim5",
+      "arch": "gunner",
+      "arm": "noitems",
+      "ok": true,
+      "firstEvoAt": 49.68,
+      "firstLevelAt": 22.64166666666695,
+      "evolutions": 1,
+      "evoNames": [
+        "裂浪重炮"
+      ],
+      "win": false,
+      "duration": 119.63,
+      "error": null
+    },
+    {
+      "seed": "sim6",
+      "arch": "summon",
+      "arm": "items",
+      "ok": true,
+      "firstEvoAt": 57.72,
+      "firstLevelAt": 19.37500000000012,
+      "evolutions": 3,
+      "evoNames": [
+        "连环炮阵",
+        "破浪箭豚",
+        "引潮鲸歌"
+      ],
+      "win": true,
+      "duration": 180.02,
+      "error": null
+    },
+    {
+      "seed": "sim7",
+      "arch": "control",
+      "arm": "noitems",
+      "ok": true,
+      "firstEvoAt": 58.65,
+      "firstLevelAt": 20.50833333333351,
+      "evolutions": 1,
+      "evoNames": [
+        "裂浪重炮"
+      ],
+      "win": false,
+      "duration": 114.23,
+      "error": null
+    },
+    {
+      "seed": "sim8",
+      "arch": "newgear",
+      "arm": "items",
+      "ok": true,
+      "firstEvoAt": 89.02,
+      "firstLevelAt": 25.475000000000424,
+      "evolutions": 1,
+      "evoNames": [
+        "连环炮阵"
+      ],
+      "win": false,
+      "duration": 126.47,
+      "error": null
+    },
+    {
+      "seed": "sim9",
+      "arch": "gunner",
+      "arm": "noitems",
+      "ok": true,
+      "firstEvoAt": 49.58,
+      "firstLevelAt": 26.44166666666714,
+      "evolutions": 1,
+      "evoNames": [
+        "裂浪重炮"
+      ],
+      "win": true,
+      "duration": 180.02,
+      "error": null
+    },
+    {
+      "seed": "sim10",
+      "arch": "summon",
+      "arm": "items",
+      "ok": true,
+      "firstEvoAt": 56.28,
+      "firstLevelAt": 15.84166666666662,
+      "evolutions": 1,
+      "evoNames": [
+        "裂浪重炮"
+      ],
+      "win": true,
+      "duration": 180.02,
+      "error": null
+    },
+    {
+      "seed": "sim11",
+      "arch": "control",
+      "arm": "noitems",
+      "ok": true,
+      "firstEvoAt": 65.39,
+      "firstLevelAt": 24.941666666667064,
+      "evolutions": 2,
+      "evoNames": [
+        "连环炮阵",
+        "破城冲角"
+      ],
+      "win": true,
+      "duration": 180.01,
+      "error": null
+    },
+    {
+      "seed": "sim12",
+      "arch": "newgear",
+      "arm": "items",
+      "ok": true,
+      "firstEvoAt": 49.18,
+      "firstLevelAt": 21.97500000000025,
+      "evolutions": 3,
+      "evoNames": [
+        "裂浪重炮",
+        "迎潮猎雷",
+        "深渊拖网"
+      ],
+      "win": true,
+      "duration": 180.02,
+      "error": null
+    }
+  ],
+  "firstEvoAt": {
+    "values": [
+      47.82,
+      78.12,
+      74.36,
+      57.65,
+      49.68,
+      57.72,
+      58.65,
+      89.02,
+      49.58,
+      56.28,
+      65.39,
+      49.18
+    ],
+    "median": 57.685,
+    "mean": 61.12,
+    "hits": 12,
+    "total": 12,
+    "target": "<=80s",
+    "pass": true
+  }
+}

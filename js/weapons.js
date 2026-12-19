@@ -514,13 +514,107 @@ export class Dolphin {
   constructor(ship) {
     this.ship = ship;
     this.level = 0;
+    this.evolved = false;
+    this.variant = 'base'; // P21-02 branch: 破浪箭豚（船头直线穿刺）
     this.orbitA = 0;
     this.pets = [];
   }
 
   setLevel(lv) { this.level = lv; }
 
+  // 破浪箭豚：不再绕船追咬；海豚伏在船头弩轨上，沿船头方向直线穿刺整列鱼
+  _updateBranch(dt, fishes, events) {
+    const w = CONFIG.weapons.dolphin;
+    const evo = CONFIG.evolution;
+    const s = this.ship;
+    const n = this.level > 0 ? w.count[this.level - 1] : 0;
+    while (this.pets.length < n) {
+      const i = this.pets.length;
+      this.pets.push({
+        x: s.x, y: s.y, angle: s.angle, state: 'idle', dist: 0,
+        hitSet: null, flash: 0, cd: i * (evo.evoDolphinBranchStagger || 0.28),
+      });
+    }
+    if (this.pets.length > n) this.pets.length = n;
+    if (!n) return;
+    const dmg = w.damage[this.level - 1] * (evo.evoDolphinBranchDmg || 1.15) * (this.dmgMul || 1);
+    const speed = w.speed[this.level - 1] * (evo.evoDolphinBranchSpeedMul || 1.45);
+    const maxDist = w.aggro[this.level - 1] * (evo.evoDolphinBranchRangeMul || 1.2);
+    const radius = evo.evoDolphinBranchRadius || 20;
+    for (let i = 0; i < this.pets.length; i++) {
+      const d = this.pets[i];
+      if (!d.state) d.state = 'idle';
+      d.flash = Math.max(0, d.flash - dt * 4);
+      d.cd = Math.max(0, (d.cd || 0) - dt);
+      if (d.state === 'idle') {
+        const off = (i - (n - 1) / 2) * 0.26;
+        d.x = s.x + Math.cos(s.angle + off) * 14;
+        d.y = s.y + Math.sin(s.angle + off) * 14;
+        d.angle = s.angle;
+        if (d.cd <= 0) {
+          d.angle = s.angle + (i - (n - 1) / 2) * 0.10;
+          d.state = 'out';
+          d.dist = 0;
+          d.hitSet = new Set();
+          d.flash = 1;
+          d.cd = evo.evoDolphinBranchCd || 1.15;
+          events.push({ type: 'dolphinLaunch', x: d.x, y: d.y, angle: d.angle, playerId: s.playerId });
+        }
+      } else if (d.state === 'out') {
+        const step = speed * dt;
+        d.x += Math.cos(d.angle) * step;
+        d.y += Math.sin(d.angle) * step;
+        d.dist += step;
+        for (const f of fishes) {
+          if (f.dead || d.hitSet.has(f)) continue;
+          const rr = radius + (f.radius || 0);
+          const dx = f.x - d.x, dy = f.y - d.y;
+          if (dx * dx + dy * dy > rr * rr) continue;
+          d.hitSet.add(f);
+          if (this.wetOnHit) {
+            applyStatus(f, 'wet', {
+              stacks: 1, events, playerId: s.playerId,
+              mods: s.statusMods, x: f.x, y: f.y,
+            });
+          }
+          if (!f.knockImmune) {
+            f.x += Math.cos(d.angle) * 8;
+            f.y += Math.sin(d.angle) * 8;
+          }
+          f.hp -= dmg;
+          f.hitFlash = 1;
+          events.push({ type: 'hit', x: f.x, y: f.y, damage: dmg, src: 'dolphinBranch' });
+          if (f.hp <= 0 && !f.dead) {
+            f.dead = true;
+            events.push({
+              type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score,
+              playerId: s.playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1,
+              kind: f.kind, damage: dmg, src: 'dolphinBranch',
+            });
+          }
+        }
+        if (d.dist >= maxDist) { d.state = 'return'; d.dist = 0; }
+      } else {
+        const dx = s.x - d.x, dy = s.y - d.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const step = speed * 1.5 * dt;
+        if (dist <= step + 16) {
+          d.state = 'idle';
+          d.x = s.x; d.y = s.y;
+        } else {
+          d.x += (dx / dist) * step;
+          d.y += (dy / dist) * step;
+          d.angle = Math.atan2(dy, dx);
+        }
+      }
+    }
+  }
+
   update(dt, fishes, events) {
+    if (this.evolved && this.variant === 'branch') {
+      this._updateBranch(dt, fishes, events);
+      return;
+    }
     const w = CONFIG.weapons.dolphin;
     const evo = CONFIG.evolution;
     const want = this.level > 0 ? w.count[this.level - 1] + (this.evolved ? evo.summonCount : 0) : 0;
@@ -602,7 +696,76 @@ export class Dolphin {
     }
   }
 
+  _renderBranch(ctx, cam) {
+    const wa = WEAPON_ART.dolphin;
+    for (const d of this.pets) {
+      const x = d.x - cam.x, y = d.y - cam.y;
+      const out = d.state === 'out';
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(d.angle || 0);
+      if (out) {
+        // 出水箭豚：细长梭形 + 青色水线，读成"射出去的"
+        ctx.globalAlpha = 0.34 + d.flash * 0.36;
+        ctx.strokeStyle = '#8fe8ff';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(-20, -5); ctx.lineTo(-58, -1.5);
+        ctx.moveTo(-20, 5); ctx.lineTo(-58, 1.5);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#dff6ff';
+        ctx.beginPath();
+        ctx.moveTo(18, 0);
+        ctx.quadraticCurveTo(3, -8, -15, -1.5);
+        ctx.lineTo(-24, -6); ctx.lineTo(-20, 0); ctx.lineTo(-24, 6);
+        ctx.lineTo(-15, 1.5);
+        ctx.quadraticCurveTo(3, 8, 18, 0);
+        ctx.closePath();
+        ctx.fill();
+        inkStroke(ctx, 2.0, ART.ink);
+        ctx.fillStyle = '#8fe8ff';
+        ctx.beginPath();
+        ctx.moveTo(-2, -6); ctx.lineTo(3, -14); ctx.lineTo(7, -6);
+        ctx.closePath();
+        ctx.fill();
+        inkStroke(ctx, 1.4, ART.ink);
+        ctx.beginPath();
+        ctx.arc(0, 0, 20, -0.8, 0.8);
+        ctx.strokeStyle = '#bfe8ff';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      } else {
+        // 待发/回收：伏在船头弩轨上的小豚，头顶充能刻度
+        ctx.globalAlpha = d.state === 'return' ? 0.7 : 0.92;
+        ctx.fillStyle = '#bfe8ff';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 9, 4.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        inkStroke(ctx, 1.6, ART.ink);
+        ctx.beginPath();
+        ctx.moveTo(-8, 0); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.closePath();
+        ctx.fillStyle = wa.main; ctx.fill();
+        inkStroke(ctx, 1.2, ART.ink);
+        if (d.state === 'idle') {
+          const k = d.cd > 0 ? 1 - d.cd / (CONFIG.evolution.evoDolphinBranchCd || 1.15) : 1;
+          ctx.globalAlpha = 0.5 + 0.3 * k;
+          ctx.strokeStyle = '#8fe8ff';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, k)));
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
   render(ctx, cam) {
+    if (this.evolved && this.variant === 'branch') {
+      this._renderBranch(ctx, cam);
+      return;
+    }
     const wa = WEAPON_ART.dolphin;
     for (const d of this.pets) {
       const x = d.x - cam.x, y = d.y - cam.y;
@@ -872,9 +1035,15 @@ export class Charge {
   constructor(ship) {
     this.ship = ship;
     this.level = 0;
+    this.evolved = false;
+    this.variant = 'base'; // P21-02 branch: 回旋冲角（回旋双段）
     this.timer = 1.4;
     this.hits = new Set();
     this.flash = 0;
+    this.dashActive = false;
+    this.returning = false;
+    this.startAngle = 0;
+    this.outHits = 0;
   }
 
   setLevel(lv) { this.level = lv; }
@@ -883,7 +1052,26 @@ export class Charge {
     this.flash = Math.max(0, this.flash - dt);
     if (this.level <= 0) return;
     const w = CONFIG.weapons.charge;
+    const evo = CONFIG.evolution;
     const s = this.ship;
+    const branch = this.evolved && this.variant === 'branch';
+
+    // 回旋冲角：第一段冲出结束且有命中 → 立刻反向再冲一段（可把同一批鱼连撞两次）
+    if (branch && this.dashActive && !(s.ramming > 0)) {
+      this.dashActive = false;
+      if (!this.returning && this.outHits > 0) {
+        this.returning = true;
+        s.ramming = w.dashTime * (evo.evoChargeBranchReturnTime || 0.76);
+        s.ramAngle = (this.startAngle || s.angle) + Math.PI;
+        s.invincible = Math.max(s.invincible || 0, 0.12);
+        this.hits.clear();
+        this.flash = s.ramming;
+        events.push({ type: 'charge', x: s.x, y: s.y, playerId: s.playerId, back: true });
+      } else {
+        this.returning = false;
+      }
+    }
+    if (branch && this.returning && !(s.ramming > 0)) this.returning = false;
 
     if (s.ramming > 0) {
       const dx = Math.cos(s.ramAngle), dy = Math.sin(s.ramAngle);
@@ -892,8 +1080,11 @@ export class Charge {
         const rx = f.x - s.x, ry = f.y - s.y;
         const along = rx * dx + ry * dy;
         const side = Math.abs(-rx * dy + ry * dx);
-        if (along > -14 && along < CONFIG.ship.hullLength && side < w.radius + f.radius) {
-          const dmg = w.damage[this.level - 1] * (this.evolved ? CONFIG.evolution.evoChargeDmg : 1) * (this.dmgMul || 1);
+        const backHit = branch ? CONFIG.ship.hullLength * 0.45 : 14;
+        if (along > -backHit && along < CONFIG.ship.hullLength && side < w.radius + f.radius) {
+          const mul = branch ? (evo.evoChargeBranchDmg || 0.85)
+            : (this.evolved ? evo.evoChargeDmg : 1);
+          const dmg = w.damage[this.level - 1] * mul * (this.dmgMul || 1);
           // 重击命中冻结目标 → 碎冰；撞角被动让冲撞附带湿身
           applyStatus(f, 'impact', {
             events, playerId: s.playerId, damage: dmg, evolved: this.evolved,
@@ -908,16 +1099,25 @@ export class Charge {
           f.hp -= dmg;
           f.hitFlash = 1;
           const ks = this.ship.knockScale == null ? 1 : this.ship.knockScale;
-          f.x += dx * 34 * ks;
-          f.y += dy * 34 * ks;
+          if (branch) {
+            // 回旋冲角：把鱼往侧向拨开保持在冲撞线上，回程还能再撞一次
+            const side = (-rx * dy + ry * dx) >= 0 ? 1 : -1;
+            f.x += -dy * side * 16 * ks;
+            f.y += dx * side * 16 * ks;
+          } else {
+            f.x += dx * 34 * ks;
+            f.y += dy * 34 * ks;
+          }
           this.hits.add(f);
-          events.push({ type: 'hit', x: f.x, y: f.y, damage: dmg, src: 'charge' });
+          if (branch && !this.returning) this.outHits++;
+          const src = branch ? 'chargeBranch' : 'charge';
+          events.push({ type: 'hit', x: f.x, y: f.y, damage: dmg, src });
           if (f.hp <= 0 && !f.dead) {
             f.dead = true;
             events.push({
               type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score,
               playerId: s.playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1,
-              kind: f.kind, damage: dmg, src: 'charge',
+              kind: f.kind, damage: dmg, src,
             });
           }
         }
@@ -929,17 +1129,23 @@ export class Charge {
     if (this.timer > 0) return;
     if (s.airborne > 0) return;
     this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
-    s.ramming = w.dashTime * (this.evolved ? CONFIG.evolution.evoChargeTime : 1);
+    const durMul = this.evolved ? (branch ? (evo.evoChargeBranchOutTime || 0.76) : evo.evoChargeTime) : 1;
+    s.ramming = w.dashTime * durMul;
     s.ramAngle = s.angle;
     s.invincible = Math.max(s.invincible, 0.18);
     this.hits.clear();
+    this.dashActive = true;
+    this.returning = false;
+    this.outHits = 0;
+    this.startAngle = s.angle;
     this.flash = s.ramming;
-    events.push({ type: 'charge', x: s.x, y: s.y, playerId: s.playerId });
+    events.push({ type: 'charge', x: s.x, y: s.y, playerId: s.playerId, back: false });
   }
 
   render(ctx, cam) {
     const wa = WEAPON_ART.charge;
-    const accent = this.evolved ? ART.coralLight : wa.glow;
+    const branch = this.evolved && this.variant === 'branch';
+    const accent = branch ? '#8fe8ff' : (this.evolved ? ART.coralLight : wa.glow);
     // 起手：冲刺前 0.18s 船头聚浪 + 两道内收航迹（纯表现，不改变冲刺触发时刻与判定）
     if (this.level > 0 && !(this.ship.ramming > 0) && this.timer > 0 && this.timer < 0.18) {
       const k = 1 - this.timer / 0.18;
@@ -971,17 +1177,43 @@ export class Charge {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(this.ship.ramAngle);
-    for (let pass = 0; pass < 2; pass++) {
-      ctx.globalAlpha = (pass === 0 ? 0.55 : 0.8) * Math.min(1, this.ship.ramming / 0.25);
-      ctx.strokeStyle = pass === 0 ? ART.ink : accent;
-      ctx.lineWidth = pass === 0 ? (this.evolved ? 6.4 : 5.2) : (this.evolved ? 3.4 : 2.6);
-      const lanes = this.evolved ? 4 : 3;
-      for (let i = 0; i < lanes; i++) {
-        const off = (i - (lanes - 1) / 2) * (this.evolved ? 13 : 16);
+    if (branch) {
+      // 回旋冲角：双月弧刃 + 去/回双向箭纹，读成"会折返的一撞"
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.globalAlpha = (pass === 0 ? 0.55 : 0.84) * Math.min(1, this.ship.ramming / 0.25);
+        ctx.strokeStyle = pass === 0 ? ART.ink : accent;
+        ctx.lineWidth = pass === 0 ? 6.2 : 3.2;
+        for (const sd of [-1, 1]) {
+          ctx.beginPath();
+          ctx.arc(18, 0, 34, sd * 0.72 - 0.12, sd * 0.72 + 0.12);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(58, sd * 30);
+          ctx.lineTo(78, sd * 18);
+          ctx.lineTo(60, sd * 14);
+          ctx.stroke();
+        }
         ctx.beginPath();
-        ctx.moveTo(16, off);
-        ctx.lineTo(64, off * 1.35);
+        ctx.moveTo(58, 0);
+        ctx.lineTo(78, 0);
+        ctx.moveTo(70, -7);
+        ctx.lineTo(80, 0);
+        ctx.lineTo(70, 7);
         ctx.stroke();
+      }
+    } else {
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.globalAlpha = (pass === 0 ? 0.55 : 0.8) * Math.min(1, this.ship.ramming / 0.25);
+        ctx.strokeStyle = pass === 0 ? ART.ink : accent;
+        ctx.lineWidth = pass === 0 ? (this.evolved ? 6.4 : 5.2) : (this.evolved ? 3.4 : 2.6);
+        const lanes = this.evolved ? 4 : 3;
+        for (let i = 0; i < lanes; i++) {
+          const off = (i - (lanes - 1) / 2) * (this.evolved ? 13 : 16);
+          ctx.beginPath();
+          ctx.moveTo(16, off);
+          ctx.lineTo(64, off * 1.35);
+          ctx.stroke();
+        }
       }
     }
     ctx.restore();
@@ -1850,26 +2082,67 @@ export class Beacon {
     this.ship = ship;
     this.level = 0;
     this.evolved = false;
+    this.variant = 'base'; // P21-02 branch: 猎潮灯塔（单束锁定最密鱼群）
     this.phase = 0;
     this.tick = 0;
     this.pulse = 0;
+    this.aim = 0;
+    this.hasAim = false;
   }
 
   setLevel(lv) { this.level = lv; }
+
+  _densestAngle(fishes, maxLen) {
+    const s = this.ship;
+    let best = null, bestScore = -1, bestCount = 0;
+    let sx = 0, sy = 0, n = 0;
+    for (const f of fishes) {
+      if (f.dead) continue;
+      const dx = f.x - s.x, dy = f.y - s.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 > maxLen * maxLen || d2 < 1) continue;
+      let c = 0;
+      for (const o of fishes) {
+        if (o.dead) continue;
+        const ox = o.x - f.x, oy = o.y - f.y;
+        if (ox * ox + oy * oy < 110 * 110) c++;
+      }
+      if (c > bestCount) { bestCount = c; best = f; }
+      sx += dx; sy += dy; n++;
+    }
+    if (best && bestCount >= 2) return Math.atan2(best.y - s.y, best.x - s.x);
+    if (n > 0) return Math.atan2(sy / n, sx / n);
+    return null;
+  }
 
   update(dt, fishes, events) {
     this.pulse = Math.max(0, this.pulse - dt);
     if (this.level <= 0) return;
     const w = CONFIG.weapons.beacon;
+    const evo = CONFIG.evolution;
     const lv = this.level - 1;
-    this.phase += w.speed[lv] * dt;
+    const branch = this.evolved && this.variant === 'branch';
+    const baseLen = w.length[lv] * (this.evolved ? (branch ? (evo.evoBeaconBranchLength || 1.35) : evo.evoBeaconLength) : 1) * (this.ship.rangeMul || 1);
+    if (branch) {
+      const want = this._densestAngle(fishes, baseLen);
+      const targetAim = want == null ? (this.ship.angle || 0) : want;
+      if (!this.hasAim) { this.aim = targetAim; this.hasAim = true; }
+      let da = targetAim - this.aim;
+      da = Math.atan2(Math.sin(da), Math.cos(da));
+      const k = 1 - Math.exp(-(evo.evoBeaconBranchAimSpeed || 5.2) * dt);
+      this.aim += da * k;
+      this.phase = this.aim;
+    } else {
+      this.phase += w.speed[lv] * dt;
+    }
     this.tick -= dt;
     if (this.tick > 0) return;
-    this.tick = w.tick[lv];
+    this.tick = w.tick[lv] * (branch ? (evo.evoBeaconBranchTickMul || 0.86) : 1);
     this.pulse = 0.32;
-    const len = w.length[lv] * (this.evolved ? CONFIG.evolution.evoBeaconLength : 1) * (this.ship.rangeMul || 1);
-    const half = w.width[lv] * 0.5;
-    const beams = this.evolved ? [this.phase, this.phase + Math.PI] : [this.phase];
+    const len = baseLen;
+    const half = w.width[lv] * 0.5 * (branch ? (evo.evoBeaconBranchWidthMul || 0.72) : 1);
+    const beams = branch ? [this.aim] : (this.evolved ? [this.phase, this.phase + Math.PI] : [this.phase]);
+    const dmg = w.damage[lv] * (branch ? (evo.evoBeaconBranchDmg || 1.35) : 1);
     for (const f of fishes) {
       if (f.dead) continue;
       for (const a of beams) {
@@ -1883,8 +2156,8 @@ export class Beacon {
           events, playerId: this.ship.playerId, evolved: this.evolved,
           mods: this.ship.statusMods, x: f.x, y: f.y,
         });
-        hurt(f, w.damage[lv], events, this.ship.playerId, 'beacon');
-        f.slowT = Math.max(f.slowT || 0, 0.7);
+        hurt(f, dmg, events, this.ship.playerId, branch ? 'beaconBranch' : 'beacon');
+        f.slowT = Math.max(f.slowT || 0, branch ? 0.85 : 0.7);
         break;
       }
     }
@@ -1894,23 +2167,32 @@ export class Beacon {
     if (this.level <= 0) return;
     const wa = WEAPON_ART.beacon;
     const w = CONFIG.weapons.beacon;
+    const evo = CONFIG.evolution;
     const lv = this.level - 1;
-    const len = w.length[lv] * (this.evolved ? CONFIG.evolution.evoBeaconLength : 1) * (this.ship.rangeMul || 1);
-    const half = w.width[lv] * 0.5;
+    const branch = this.evolved && this.variant === 'branch';
+    const len = w.length[lv] * (this.evolved ? (branch ? (evo.evoBeaconBranchLength || 1.35) : evo.evoBeaconLength) : 1) * (this.ship.rangeMul || 1);
+    const half = w.width[lv] * 0.5 * (branch ? (evo.evoBeaconBranchWidthMul || 0.72) : 1);
     const x = this.ship.x - cam.x, y = this.ship.y - cam.y;
     const pulse = 0.7 + 0.3 * Math.sin(this.phase * 3);
     // 渐变几何只与长度有关：缓存后靠 globalAlpha 调脉动，避免逐帧新建（路线图 §4）
-    if (!this._beamGrad || this._beamLen !== len) {
+    if (!this._beamGrad || this._beamLen !== len || this._beamBranch !== branch) {
       const g = ctx.createLinearGradient(0, 0, len, 0);
-      g.addColorStop(0, 'rgba(246,215,156,1)');
-      g.addColorStop(0.55, 'rgba(232,179,106,0.5)');
-      g.addColorStop(1, 'rgba(232,179,106,0)');
+      if (branch) {
+        g.addColorStop(0, 'rgba(214,240,255,1)');
+        g.addColorStop(0.55, 'rgba(143,232,255,0.52)');
+        g.addColorStop(1, 'rgba(143,232,255,0)');
+      } else {
+        g.addColorStop(0, 'rgba(246,215,156,1)');
+        g.addColorStop(0.55, 'rgba(232,179,106,0.5)');
+        g.addColorStop(1, 'rgba(232,179,106,0)');
+      }
       this._beamGrad = g;
       this._beamLen = len;
+      this._beamBranch = branch;
     }
     ctx.save();
     ctx.translate(x, y);
-    for (const a of (this.evolved ? [this.phase, this.phase + Math.PI] : [this.phase])) {
+    for (const a of (branch ? [this.aim] : (this.evolved ? [this.phase, this.phase + Math.PI] : [this.phase]))) {
       ctx.save();
       ctx.rotate(a);
       // 光束边框：墨线 + 纸色亮边，避免光束被暗海底吃掉
@@ -1934,7 +2216,7 @@ export class Beacon {
       ctx.globalAlpha = 1;
       // 亮核
       ctx.globalAlpha = 0.82 * pulse;
-      ctx.strokeStyle = wa.light;
+      ctx.strokeStyle = branch ? '#e8fbff' : wa.light;
       ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.moveTo(10, 0);
@@ -1948,18 +2230,52 @@ export class Beacon {
     // 脉冲前导弧：光束末端亮一下，读成"这一拍扫到了"
     if (this.pulse > 0) {
       const kp = 1 - this.pulse / 0.32;
-      for (const a of (this.evolved ? [this.phase, this.phase + Math.PI] : [this.phase])) {
+      for (const a of (branch ? [this.aim] : (this.evolved ? [this.phase, this.phase + Math.PI] : [this.phase]))) {
         ctx.globalAlpha = 0.72 * (1 - kp);
-        ctx.strokeStyle = wa.light;
+        ctx.strokeStyle = branch ? '#bfe8ff' : wa.light;
         ctx.lineWidth = 5 * (1 - kp) + 1;
         ctx.beginPath();
         ctx.arc(0, 0, len * (0.92 + 0.08 * kp), a - 0.16, a + 0.16);
         ctx.stroke();
       }
     }
-    // 灯室：琥珀芯 + 墨圈 + 四芒刻线；焚天灯塔为双灯头双芯
-    wTicks(ctx, 0, 0, this.evolved ? 40 : 32, this.evolved ? 40 : 32, ART.amberLight, 0.45 + 0.25 * pulse);
-    if (this.evolved) {
+    if (branch) {
+      // 猎潮灯塔：单束末端锁定框 + 束身刻线，读成"咬住了最密的那团"
+      const tx = Math.cos(this.aim) * len, ty = Math.sin(this.aim) * len;
+      ctx.save();
+      ctx.globalAlpha = 0.6 + 0.28 * pulse;
+      ctx.strokeStyle = '#bfe8ff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 12 + 4 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(tx - 18, ty); ctx.lineTo(tx - 8, ty);
+      ctx.moveTo(tx + 8, ty); ctx.lineTo(tx + 18, ty);
+      ctx.moveTo(tx, ty - 18); ctx.lineTo(tx, ty - 8);
+      ctx.moveTo(tx, ty + 8); ctx.lineTo(tx, ty + 18);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 灯室：琥珀芯 + 墨圈 + 四芒刻线；焚天灯塔为双灯头双芯，猎潮灯塔为单眼大镜
+    wTicks(ctx, 0, 0, this.evolved ? 40 : 32, this.evolved ? 40 : 32, branch ? '#bfe8ff' : ART.amberLight, 0.45 + 0.25 * pulse);
+    if (branch) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#dff6ff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+      inkStroke(ctx, 2, ART.ink);
+      ctx.fillStyle = '#8fe8ff';
+      ctx.beginPath();
+      ctx.arc(-1.5, -1.5, 3.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#bfe8ff';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (this.evolved) {
       ctx.globalAlpha = 0.7 + 0.2 * Math.sin(this.phase * 3);
       ctx.strokeStyle = ART.paperLight;
       ctx.lineWidth = 1.6;

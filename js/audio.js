@@ -47,6 +47,15 @@ const HIT_VOICES = {
   oilspray: { f: 190, wave: 'sine', dur: 0.10, noise: 700, filter: 'lowpass', q: 0.9 },
   storm: { f: 160, wave: 'sawtooth', dur: 0.12, noise: 1500, filter: 'bandpass', q: 1.3 },
   ram: { f: 125, wave: 'square', dur: 0.08, noise: 500, filter: 'lowpass', q: 0.6 },
+  cannonBranch: { f: 210, wave: 'triangle', dur: 0.11, noise: 1700, filter: 'bandpass', q: 1.4 },
+  chargeBranch: { f: 240, wave: 'triangle', dur: 0.10, noise: 1100, filter: 'bandpass', q: 1.0 },
+  beaconBranch: { f: 880, wave: 'triangle', dur: 0.06, noise: 2800, filter: 'bandpass', q: 1.6 },
+  dolphinBranch: { f: 1160, wave: 'sine', dur: 0.06, noise: 3100, filter: 'highpass', q: 0.8 },
+  hullRam: { f: 140, wave: 'square', dur: 0.09, noise: 620, filter: 'lowpass', q: 0.6 },
+  hullLaunch: { f: 330, wave: 'triangle', dur: 0.09, noise: 1400, filter: 'bandpass', q: 1.0 },
+  hullCounter: { f: 185, wave: 'sawtooth', dur: 0.11, noise: 760, filter: 'bandpass', q: 1.2 },
+  hullHook: { f: 420, wave: 'square', dur: 0.08, noise: 1500, filter: 'bandpass', q: 1.6 },
+  hullAnchor: { f: 96, wave: 'sine', dur: 0.14, noise: 300, filter: 'lowpass', q: 0.6 },
 };
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -844,10 +853,40 @@ export class Sound {
       }
       case 'evolve': {
         if (!this._can('evolve', 0.4)) return;
-        this._tone(110, 'sawtooth', 0.9, 0.055, { ...sfx, slide: 2.4 });
-        this._tone(220, 'triangle', 1.0, 0.045, { ...sfx, slide: 2.0, delay: 0.03 });
-        this._noise(0.9, 0.06, 700, 'bandpass', { ...sfx, sweep: 2800, q: 2 });
-        this._tone(880, 'sine', 0.8, 0.022, { ...sfx, delay: 0.2, slide: 1.5 });
+        const br = !!opts.branch;
+        this._tone(br ? 146 : 110, 'sawtooth', 0.85, 0.055, { ...sfx, slide: br ? 2.0 : 2.4 });
+        this._tone(br ? 293 : 220, 'triangle', 0.9, 0.045, { ...sfx, slide: br ? 1.8 : 2.0, delay: 0.03 });
+        this._noise(0.85, 0.06, br ? 980 : 700, 'bandpass', { ...sfx, sweep: br ? 3400 : 2800, q: 2 });
+        this._tone(br ? 1174 : 880, 'sine', 0.75, 0.022, { ...sfx, delay: 0.18, slide: 1.5 });
+        if (br) this._tone(587, 'triangle', 0.6, 0.03, { ...sfx, delay: 0.12, slide: 1.4 });
+        break;
+      }
+      case 'hullmod': {
+        if (!this._can('hullmod', 0.2)) return;
+        this._noise(0.16, 0.05, 900, 'bandpass', { ...sfx, sweep: 1600, q: 1.3 });
+        this._tone(392, 'triangle', 0.22, 0.04, { ...sfx, slide: 1.3 });
+        this._tone(587, 'sine', 0.26, 0.03, { ...sfx, delay: 0.06, slide: 1.2 });
+        break;
+      }
+      case 'hullPulse': {
+        if (!this._can('hullPulse', 0.18)) return;
+        const k = opts.kind || 'launch';
+        if (k === 'anchor') {
+          this._tone(84, 'sine', 0.26, 0.055, { ...sfx, slide: 0.7 });
+          this._noise(0.24, 0.04, 380, 'lowpass', { ...sfx, sweep: 150 });
+        } else if (k === 'counter') {
+          this._tone(210, 'sawtooth', 0.18, 0.04, { ...sfx, slide: 0.6 });
+          this._noise(0.18, 0.04, 1100, 'bandpass', { ...sfx, sweep: 420, q: 1.4 });
+        } else {
+          this._noise(0.16, 0.04, 1500, 'bandpass', { ...sfx, sweep: 700, q: 1.1 });
+          this._tone(330, 'triangle', 0.16, 0.03, { ...sfx, slide: 0.8 });
+        }
+        break;
+      }
+      case 'dolphinLaunch': {
+        if (!this._can('dolphinLaunch', 0.12)) return;
+        this._tone(760, 'sine', 0.12, 0.022, { ...sfx, slide: 1.5 });
+        this._noise(0.1, 0.025, 2400, 'highpass', { ...sfx, sweep: 1200 });
         break;
       }
       case 'jump': {

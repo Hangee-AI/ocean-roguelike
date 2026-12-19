@@ -120,16 +120,9 @@ const PASSIVE_SYNERGY = {
   school: '召唤物命中打湿', tide: '湿身/冻结更稳', keel: '碎冰更狠', loader: '击沉回填舷炮',
   ember: '燃烧传火', undertow: '冲刺落点聚鱼', barnacle: '撞船者拖慢易伤',
 };
-const EVO_SYNERGY = {
-  '连环炮阵': '引燃→油污爆燃', '风暴之心': '湿身额外传导',
-  '深渊潮汐': '持续打湿', '深渊寒潮': '湿→冻结', '深渊触须': '召唤物打湿',
-  '深渊雷区': '留油→遇火引爆', '焚天灯塔': '点燃油污',
-  '深渊拖网': '拖网打湿聚拢', '连环震爆': '击碎冻结 / 引爆油池', '燃海鲸油': '双油池引燃',
-  // P18-A4 分支进化
-  '猎首重弩': '高价值单体 → 钉身集火', '迎潮猎雷': '船头抛雷 → 震湿接雷/冰', '引潮鲸歌': '向心聚怪（不推开/不解引信）',
-};
-// 进化列表单一来源：直接由 codexdata.EVOLUTIONS 生成，不再手写第二张表（P19-10）
-const CODEX_EVOLVE = EVOLUTIONS.map((e) => [e.weapon, e.passive, e.name]);
+// P21-02：进化共鸣文案与列表都直接由 codexdata.EVOLUTIONS 派生（不再手写第二张表）
+const EVO_SYNERGY = Object.fromEntries(EVOLUTIONS.map((e) => [e.name, e.synergy || '']));
+const CODEX_EVOLVE = EVOLUTIONS.map((e) => [e.weapon, e.passive, e.name, e]);
 // P20-07 图鉴：旧册 10 类 + 新玩法 6 类（页签共 16；旧册顺序不变，P19-11 退役徽标行为保留）
 const CODEX_TABS = [
   '武器', '被动', '道具', '进化', '新手', '战绩', '生态', '海图', '成就', '新潮',
@@ -5390,14 +5383,14 @@ export class Menu {
       }
       else {
         const evo = CONFIG.evolution || {};
-        rows = CODEX_EVOLVE.map(([wId, pId, name]) => {
+        rows = CODEX_EVOLVE.map(([wId, pId, name, entry]) => {
           const needW = wId === 'broadside' ? (evo.broadsideLv || 3) : (evo.weaponLv || 2);
           const needP = wId === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
           const wName = (CONFIG.weapons[wId] || {}).name || wId;
           const pName = (CONFIG.weapons[pId] || {}).name || pId;
           const isNew = p18BadgeActive() && isP18NewEvolution(name);
           return {
-            id: `evo_${wId}`,
+            id: (entry && entry.cardId) || `evo_${wId}`,
             name,
             desc: `${EVO_SYNERGY[name] ? `[${EVO_SYNERGY[name]}] ` : ''}`
               + (narrow ? `${wName}+${pName}` : `${wName} Lv${needW} + ${pName} Lv${needP}`),

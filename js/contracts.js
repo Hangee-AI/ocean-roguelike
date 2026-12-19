@@ -510,7 +510,7 @@ export class Contracts {
     const lv = g.levelup;
     if (!lv || !lv.active || !Array.isArray(lv.choices) || !lv.choices.length) return;
     const choices = lv.choices;
-    const isHigh = (c) => !!(c && (c.evolve || c.rarity === 'newWeapon' || c.oneAway));
+    const isHigh = (c) => !!(c && (c.evolve || c.hullmod || c.rarity === 'newWeapon' || c.oneAway));
     if (choices.some(isHigh)) return;
     const card = this._pickHighCard(p, choices);
     if (!card) return;

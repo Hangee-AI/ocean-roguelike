@@ -658,6 +658,49 @@ export const CONFIG = {
     evoWhaleBranchDmg: 1.05,
     evoWhaleBranchPull: 0.52,    // 每道波把普通鱼收到当前距离的 52%（最低 70px 内圈，不直接拖上船）
     evoWhaleBranchSlow: 0.9,     // 被内吸波扫到的鱼短暂减速，聚在圈里给后续 AoE 一点窗口
+    // P21-02 四条机制分支（与主进化同门槛、同组互斥；每条换机制，不是纯数值加成）
+    // 舷炮·裂浪重炮：只朝鱼多的一舷重炮贯穿 4 条鱼，放弃扇面与火墙，装填更慢
+    evoBroadsideBranchDmg: 2.25,
+    evoBroadsideBranchShots: 5,
+    evoBroadsideBranchSpread: 0.55,
+    evoBroadsideBranchPierce: 4,
+    evoBroadsideBranchHitMul: 1.8,
+    evoBroadsideBranchIntervalMul: 1.0,
+    evoBroadsideBranchSpeedMul: 1.3,
+    evoBroadsideBranchKnock: 34,
+    evoBroadsideBranchSlow: 0.6,
+    evoBroadsideBranchSplash: 0.35,
+    evoBroadsideBranchSplashR: 60,
+    // 冲角·回旋冲角：冲出后若撞到鱼立刻回旋再撞回，两段短冲、可撞同一批鱼两次
+    evoChargeBranchDmg: 1.45,
+    evoChargeBranchOutTime: 0.95,
+    evoChargeBranchReturnTime: 0.95,
+    // 灯塔·猎潮灯塔：不再双束旋转，单束锁定最密鱼群；更远更窄更高频，背后是盲区
+    evoBeaconBranchLength: 1.4,
+    evoBeaconBranchWidthMul: 0.84,
+    evoBeaconBranchDmg: 2.0,
+    evoBeaconBranchTickMul: 0.8,
+    evoBeaconBranchAimSpeed: 5.2,
+    // 海豚·破浪箭豚：不再绕船追咬，从船头直线穿刺整列鱼；只打船头，回头要等装填
+    evoDolphinBranchDmg: 1.55,
+    evoDolphinBranchSpeedMul: 1.45,
+    evoDolphinBranchRangeMul: 1.2,
+    evoDolphinBranchCd: 1.0,
+    evoDolphinBranchRadius: 22,
+    evoDolphinBranchStagger: 0.28,
+  },
+
+  // P21-03 船体改造（8 件，第 3/7 次升级并入同一三选一；全部改变动作/站位，不做纯数值）
+  hullmods: {
+    slots: [3, 7],             // 第 3、7 次升级的选择面板各给 1 张改造牌
+    ramBow: { dmg: 14, cd: 1.0, knock: 28, bowReach: 1.15, dashMul: 2 },
+    winchHook: { interval: 4.0, range: 280, pullTo: 110, stun: 0.9, bossSlow: 1.5, dmg: 8 },
+    launchDeck: { radius: 165, knock: 80, dmg: 16, cd: 0.8 },
+    squallSail: { window: 1.2, speed: 0.24, wakeTime: 1.6, wakeR: 58, push: 32, drop: 0.14 },
+    counterPlating: { radius: 170, dmg: 18, knock: 34, cd: 2.4, heal: 0.03 },
+    ramBroadside: { cd: 1.5, reach: 96, arc: 1.15 },
+    wakeRudder: { life: 2.2, r: 64, slow: 0.65, slowT: 0.5, pull: 22, drop: 0.12, max: 18 },
+    anchorPulse: { still: 0.7, radius: 190, stun: 1.0, dmg: 16, cd: 4.0, heal: 0.035 },
   },
 
   // 鱼群（§5.1 怪海是燃料；原型A稀疏小鱼）

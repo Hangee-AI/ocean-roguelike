@@ -154,20 +154,21 @@ export function itemToken(ctx, x, y, size, opts = {}) {
 // opts: { r, follow, evolved }
 export function playerBullet(ctx, x, y, angle, opts = {}) {
   const r = opts.r || 7;
-  const len = r * 2.35;
-  const w = r * 1.05;
+  const heavy = !!opts.heavy;
+  const len = r * (heavy ? 3.4 : 2.35);
+  const w = r * (heavy ? 1.35 : 1.05);
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  // 尾焰：两道纸白短线（非圆晕）
+  // 尾焰：两道纸白短线（非圆晕）；裂浪重炮拖更长青白水线
   ctx.globalAlpha *= 0.65;
-  ctx.strokeStyle = C.paperHi;
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = heavy ? '#bfe8ff' : C.paperHi;
+  ctx.lineWidth = heavy ? 2.0 : 1.6;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(-len - r * 1.5, -w * 0.34);
+  ctx.moveTo(-len - r * (heavy ? 2.6 : 1.5), -w * 0.34);
   ctx.lineTo(-len * 0.55, -w * 0.14);
-  ctx.moveTo(-len - r * 1.1, w * 0.34);
+  ctx.moveTo(-len - r * (heavy ? 2.2 : 1.1), w * 0.34);
   ctx.lineTo(-len * 0.55, w * 0.14);
   ctx.stroke();
   // 墨边垫底
@@ -180,8 +181,8 @@ export function playerBullet(ctx, x, y, angle, opts = {}) {
   ctx.closePath();
   ctx.fillStyle = alpha(C.shadow, 0.85);
   ctx.fill();
-  // 弹体：骨白 + 黄铜芯
-  ctx.fillStyle = opts.evolved ? C.brassHi : C.bone;
+  // 弹体：骨白 + 黄铜芯（重炮改为青白弹体 + 蓝芯）
+  ctx.fillStyle = heavy ? '#dff6ff' : (opts.evolved ? C.brassHi : C.bone);
   ctx.beginPath();
   ctx.moveTo(len * 0.82, 0);
   ctx.lineTo(-len * 0.34, -w * 0.78);
@@ -194,7 +195,7 @@ export function playerBullet(ctx, x, y, angle, opts = {}) {
   ctx.lineJoin = 'round';
   ctx.stroke();
   // 黄铜实芯：小菱形
-  ctx.fillStyle = opts.follow ? C.cinnabarHi : C.brass;
+  ctx.fillStyle = heavy ? '#8fe8ff' : (opts.follow ? C.cinnabarHi : C.brass);
   diamond(ctx, len * 0.10, 0, r * 0.58, r * 0.36);
   ctx.fill();
   ctx.strokeStyle = alpha(C.ink, 0.8);

@@ -739,6 +739,7 @@ export class Ship {
     if (rig) this._drawRig(ctx, rig, L, W, time);
     // P19-04：进化后的持续形变层（15 条进化各有可辨剪影，不依赖一次性粒子）
     if (rig) this._drawEvoForms(ctx, rig, hl, hw, time);
+    if (rig) this._drawHullMods(ctx, rig, hl, hw, time);
     if (this.stageFlash > 0) this._drawStageFlash(ctx, hl, hw, time);
 
     // ── 战损：船尾拖烟 / 濒危余烬（只读本船血量，纯表现；裂纹在船帮内侧单独绘制）
@@ -1383,31 +1384,68 @@ export class Ship {
     ctx.save();
 
     // 1. 连环炮阵：两舷铜甲炮廊 + 三排双管炮口（进化前只有小炮门）
+    //    裂浪重炮：每舷一尊超长裂浪重炮 + 青色瞄准鳍，不再铺炮廊
     if (p.cannon && p.cannon.evolved) {
       const wa = WEAPON_ART.broadside;
-      for (const side of [-1, 1]) {
-        ctx.beginPath();
-        ctx.moveTo(side * hw * 1.02, -hl * 0.38);
-        ctx.lineTo(side * hw * 1.26, -hl * 0.28);
-        ctx.lineTo(side * hw * 1.26, hl * 0.30);
-        ctx.lineTo(side * hw * 1.02, hl * 0.40);
-        ctx.closePath();
-        outline('#3a2a1c', 2.2);
-        for (let i = 0; i < 3; i++) {
-          const gy = -hl * 0.22 + i * hl * 0.23;
-          for (const dy of [-2.6, 2.6]) {
-            ctx.beginPath();
-            ctx.moveTo(side * hw * 1.06, gy + dy);
-            ctx.lineTo(side * hw * 1.46, gy + dy);
-            ink(3.6);
-            ctx.beginPath();
-            ctx.moveTo(side * hw * 1.06, gy + dy);
-            ctx.lineTo(side * hw * 1.44, gy + dy);
-            ink(1.6, i === 1 ? wa.light : wa.main);
+      const cannonBranch = p.cannon.variant === 'branch';
+      if (cannonBranch) {
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(side * hw * 0.92, -hl * 0.16);
+          ctx.lineTo(side * hw * 1.20, -hl * 0.10);
+          ctx.lineTo(side * hw * 1.20, hl * 0.10);
+          ctx.lineTo(side * hw * 0.92, hl * 0.16);
+          ctx.closePath();
+          outline('#3a2a1c', 2.0);
+          // 长炮管
+          ctx.beginPath();
+          ctx.moveTo(side * hw * 1.04, 0);
+          ctx.lineTo(side * hw * 1.92, 0);
+          ink(7.2);
+          ctx.beginPath();
+          ctx.moveTo(side * hw * 1.04, 0);
+          ctx.lineTo(side * hw * 1.90, 0);
+          ink(3.4, '#bfe8ff');
+          // 炮口箍与瞄准鳍
+          ring(side * hw * 1.86, 0, 5.0, '#8fe8ff', 1.6);
+          ctx.beginPath();
+          ctx.moveTo(side * hw * 1.38, -6);
+          ctx.lineTo(side * hw * 1.62, -13);
+          ctx.lineTo(side * hw * 1.72, -3);
+          ctx.closePath();
+          outline('#8fe8ff', 1.4);
+          ctx.beginPath();
+          ctx.moveTo(side * hw * 1.38, 6);
+          ctx.lineTo(side * hw * 1.62, 13);
+          ctx.lineTo(side * hw * 1.72, 3);
+          ctx.closePath();
+          outline('#8fe8ff', 1.4);
+        }
+      } else {
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(side * hw * 1.02, -hl * 0.38);
+          ctx.lineTo(side * hw * 1.26, -hl * 0.28);
+          ctx.lineTo(side * hw * 1.26, hl * 0.30);
+          ctx.lineTo(side * hw * 1.02, hl * 0.40);
+          ctx.closePath();
+          outline('#3a2a1c', 2.2);
+          for (let i = 0; i < 3; i++) {
+            const gy = -hl * 0.22 + i * hl * 0.23;
+            for (const dy of [-2.6, 2.6]) {
+              ctx.beginPath();
+              ctx.moveTo(side * hw * 1.06, gy + dy);
+              ctx.lineTo(side * hw * 1.46, gy + dy);
+              ink(3.6);
+              ctx.beginPath();
+              ctx.moveTo(side * hw * 1.06, gy + dy);
+              ctx.lineTo(side * hw * 1.44, gy + dy);
+              ink(1.6, i === 1 ? wa.light : wa.main);
+            }
+            ring(side * hw * 1.13, gy, 3.6, wa.dark, 1.4);
+            ctx.beginPath(); ctx.arc(side * hw * 1.13, gy, 1.5, 0, Math.PI * 2);
+            ctx.fillStyle = wa.glow; ctx.fill();
           }
-          ring(side * hw * 1.13, gy, 3.6, wa.dark, 1.4);
-          ctx.beginPath(); ctx.arc(side * hw * 1.13, gy, 1.5, 0, Math.PI * 2);
-          ctx.fillStyle = wa.glow; ctx.fill();
         }
       }
     }
@@ -1473,26 +1511,60 @@ export class Ship {
     }
 
     // 4. 鲸群：船头双豚领航像 + 两道前导水弧
+    //    破浪箭豚：船头双弩轨 + 待发箭豚剪影，青色前向箭纹
     if (p.dolphin && p.dolphin.evolved) {
       const wa = WEAPON_ART.dolphin;
-      for (const sd of [-1, 1]) {
-        ctx.save();
-        ctx.translate(sd * hw * 0.80, -hl * 0.76);
-        ctx.rotate(sd * 0.52);
+      const dolphinBranch = p.dolphin.variant === 'branch';
+      if (dolphinBranch) {
+        for (const sd of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(sd * hw * 0.44, -hl * 0.62);
+          ctx.lineTo(sd * hw * 0.72, -hl * 1.18);
+          ink(4.2);
+          ctx.beginPath();
+          ctx.moveTo(sd * hw * 0.44, -hl * 0.62);
+          ctx.lineTo(sd * hw * 0.72, -hl * 1.18);
+          ink(1.8, '#8fe8ff');
+          // 弩轨上的箭豚
+          ctx.save();
+          ctx.translate(sd * hw * 0.68, -hl * 1.06);
+          ctx.rotate(-0.16 * sd);
+          ctx.beginPath();
+          ctx.moveTo(10, 0);
+          ctx.quadraticCurveTo(0, -5, -11, 0);
+          ctx.quadraticCurveTo(0, 5, 10, 0);
+          ctx.closePath(); outline('#bfe8ff', 1.4);
+          ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(1, -9); ctx.lineTo(4, -4); ctx.closePath();
+          outline('#8fe8ff', 1.0);
+          ctx.restore();
+        }
         ctx.beginPath();
-        ctx.moveTo(-11, 0);
-        ctx.quadraticCurveTo(-2, -9, 10, -2);
-        ctx.quadraticCurveTo(2, 5, -6, 2);
-        ctx.lineTo(-12, 7); ctx.lineTo(-9, 1);
-        ctx.closePath(); outline(wa.light, 1.8);
-        ctx.beginPath(); ctx.moveTo(-3, -5); ctx.lineTo(3, -11); ctx.lineTo(5, -4); ctx.closePath();
-        outline(ART.amber, 1.2);
-        ctx.beginPath(); ctx.arc(4, -1.5, 1.2, 0, Math.PI * 2);
-        ctx.fillStyle = ART.ink; ctx.fill();
-        ctx.restore();
+        ctx.moveTo(0, -hl * 1.2);
+        ctx.lineTo(0, -hl * 1.52);
+        ctx.moveTo(-6, -hl * 1.40);
+        ctx.lineTo(0, -hl * 1.54);
+        ctx.lineTo(6, -hl * 1.40);
+        ink(1.8, '#8fe8ff');
+      } else {
+        for (const sd of [-1, 1]) {
+          ctx.save();
+          ctx.translate(sd * hw * 0.80, -hl * 0.76);
+          ctx.rotate(sd * 0.52);
+          ctx.beginPath();
+          ctx.moveTo(-11, 0);
+          ctx.quadraticCurveTo(-2, -9, 10, -2);
+          ctx.quadraticCurveTo(2, 5, -6, 2);
+          ctx.lineTo(-12, 7); ctx.lineTo(-9, 1);
+          ctx.closePath(); outline(wa.light, 1.8);
+          ctx.beginPath(); ctx.moveTo(-3, -5); ctx.lineTo(3, -11); ctx.lineTo(5, -4); ctx.closePath();
+          outline(ART.amber, 1.2);
+          ctx.beginPath(); ctx.arc(4, -1.5, 1.2, 0, Math.PI * 2);
+          ctx.fillStyle = ART.ink; ctx.fill();
+          ctx.restore();
+        }
+        ctx.beginPath(); ctx.arc(0, -hl * 0.84, hw * 0.92, -Math.PI * 0.78, -Math.PI * 0.22);
+        ink(1.6, wa.glow);
       }
-      ctx.beginPath(); ctx.arc(0, -hl * 0.84, hw * 0.92, -Math.PI * 0.78, -Math.PI * 0.22);
-      ink(1.6, wa.glow);
     }
 
     // 5. 深渊潮汐：船周旋螺水环 + 船首海螺 + 两舷涡鳍
@@ -1535,27 +1607,59 @@ export class Ship {
     }
 
     // 6. 破城冲角：巨型铁甲船首 + 双倒刺 + 铆钉
+    //    回旋冲角：双月弧刃 + 船尾回旋鳍 + 青蓝折返纹
     if (p.charge && p.charge.evolved) {
-      ctx.beginPath();
-      ctx.moveTo(-hw * 0.86, -hl * 0.54);
-      ctx.lineTo(0, -hl * 1.54);
-      ctx.lineTo(hw * 0.86, -hl * 0.54);
-      ctx.quadraticCurveTo(0, -hl * 0.72, -hw * 0.86, -hl * 0.54);
-      ctx.closePath(); outline(ART.slate, 2.4);
-      for (const sd of [-1, 1]) {
+      const chargeBranch = p.charge.variant === 'branch';
+      if (chargeBranch) {
+        for (const sd of [-1, 1]) {
+          // 双月弧刃
+          ctx.beginPath();
+          ctx.arc(0, -hl * 0.32, hw * 1.04, sd * 0.86 - 0.28, sd * 0.86 + 0.28);
+          ink(7.2);
+          ctx.beginPath();
+          ctx.arc(0, -hl * 0.32, hw * 1.04, sd * 0.86 - 0.26, sd * 0.86 + 0.26);
+          ink(3.4, '#8fe8ff');
+          // 刃尖
+          const a0 = sd * 0.86 + Math.PI / 2 - Math.PI / 2;
+          const tx = Math.sin(a0) * hw * 1.04 * sd, ty = -hl * 0.32 + Math.cos(a0) * hw * 1.04;
+          ring(tx, ty, 3.0, '#dff6ff', 1.4);
+          // 船尾回旋鳍：去而复返
+          ctx.beginPath();
+          ctx.moveTo(sd * hw * 0.78, hl * 0.68);
+          ctx.quadraticCurveTo(sd * hw * 1.30, hl * 0.90, sd * hw * 1.02, hl * 1.18);
+          ink(4.4);
+          ctx.beginPath();
+          ctx.moveTo(sd * hw * 0.78, hl * 0.68);
+          ctx.quadraticCurveTo(sd * hw * 1.30, hl * 0.90, sd * hw * 1.02, hl * 1.18);
+          ink(1.8, '#8fe8ff');
+        }
         ctx.beginPath();
-        ctx.moveTo(sd * hw * 0.56, -hl * 0.82);
-        ctx.lineTo(sd * hw * 1.16, -hl * 0.50);
-        ctx.lineTo(sd * hw * 0.46, -hl * 0.50);
-        ctx.closePath(); outline(ART.slateLight, 2.0);
-        ctx.beginPath(); ctx.moveTo(sd * hw * 0.82, -hl * 0.28); ctx.lineTo(sd * hw * 0.60, hl * 0.18);
-        ink(3.0);
-        ctx.beginPath(); ctx.moveTo(sd * hw * 0.80, -hl * 0.28); ctx.lineTo(sd * hw * 0.58, hl * 0.18);
-        ink(1.4, ART.slateLight);
-      }
-      ctx.beginPath(); ctx.moveTo(0, -hl * 1.50); ctx.lineTo(0, -hl * 0.66); ink(1.6, ART.paperLight);
-      for (const [rx, ry] of [[-6, -hl * 0.55], [6, -hl * 0.55], [0, -hl * 0.90]]) {
-        ctx.beginPath(); ctx.arc(rx, ry, 1.5, 0, Math.PI * 2); ctx.fillStyle = ART.paperLight; ctx.fill();
+        ctx.moveTo(0, -hl * 1.06);
+        ctx.quadraticCurveTo(hw * 0.34, -hl * 0.72, 0, -hl * 0.42);
+        ctx.quadraticCurveTo(-hw * 0.34, -hl * 0.72, 0, -hl * 1.06);
+        ink(2.2, '#bfe8ff');
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-hw * 0.86, -hl * 0.54);
+        ctx.lineTo(0, -hl * 1.54);
+        ctx.lineTo(hw * 0.86, -hl * 0.54);
+        ctx.quadraticCurveTo(0, -hl * 0.72, -hw * 0.86, -hl * 0.54);
+        ctx.closePath(); outline(ART.slate, 2.4);
+        for (const sd of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(sd * hw * 0.56, -hl * 0.82);
+          ctx.lineTo(sd * hw * 1.16, -hl * 0.50);
+          ctx.lineTo(sd * hw * 0.46, -hl * 0.50);
+          ctx.closePath(); outline(ART.slateLight, 2.0);
+          ctx.beginPath(); ctx.moveTo(sd * hw * 0.82, -hl * 0.28); ctx.lineTo(sd * hw * 0.60, hl * 0.18);
+          ink(3.0);
+          ctx.beginPath(); ctx.moveTo(sd * hw * 0.80, -hl * 0.28); ctx.lineTo(sd * hw * 0.58, hl * 0.18);
+          ink(1.4, ART.slateLight);
+        }
+        ctx.beginPath(); ctx.moveTo(0, -hl * 1.50); ctx.lineTo(0, -hl * 0.66); ink(1.6, ART.paperLight);
+        for (const [rx, ry] of [[-6, -hl * 0.55], [6, -hl * 0.55], [0, -hl * 0.90]]) {
+          ctx.beginPath(); ctx.arc(rx, ry, 1.5, 0, Math.PI * 2); ctx.fillStyle = ART.paperLight; ctx.fill();
+        }
       }
     }
 
@@ -1647,33 +1751,63 @@ export class Ship {
     }
 
     // 10. 焚天灯塔：船首双灯头灯塔（塔身条纹 + 顶冠）
+    //     猎潮灯塔：船首独塔单眼大镜 + 追踪刻线（不再双灯头）
     if (p.beacon && p.beacon.evolved) {
       const wa = WEAPON_ART.beacon;
+      const beaconBranch = p.beacon.variant === 'branch';
       const by = -hl * 0.72;
-      ctx.beginPath();
-      ctx.moveTo(-hw * 0.34, by);
-      ctx.lineTo(-hw * 0.24, -hl * 1.26);
-      ctx.lineTo(hw * 0.24, -hl * 1.26);
-      ctx.lineTo(hw * 0.34, by);
-      ctx.closePath(); outline(ART.woodDark, 2.0);
-      for (const yy of [-hl * 0.92, -hl * 1.10]) {
+      if (beaconBranch) {
         ctx.beginPath();
-        ctx.moveTo(-hw * 0.32 + (yy + hl * 0.72) * -0.06, yy);
-        ctx.lineTo(hw * 0.32 - (yy + hl * 0.72) * -0.06, yy);
-        ink(1.4, ART.paperDim);
+        ctx.moveTo(-hw * 0.24, by);
+        ctx.lineTo(-hw * 0.16, -hl * 1.34);
+        ctx.lineTo(hw * 0.16, -hl * 1.34);
+        ctx.lineTo(hw * 0.24, by);
+        ctx.closePath(); outline(ART.woodDark, 2.0);
+        for (const yy of [-hl * 0.94, -hl * 1.15]) {
+          ctx.beginPath();
+          ctx.moveTo(-hw * 0.22, yy);
+          ctx.lineTo(hw * 0.22, yy);
+          ink(1.4, '#8fe8ff');
+        }
+        ctx.beginPath(); ctx.rect(-hw * 0.30, -hl * 1.42, hw * 0.60, 5.0);
+        outline('#bfe8ff', 1.4);
+        lampTicks(ctx, 0, -hl * 1.52, 12, '#bfe8ff', 0.68, 1.5);
+        ring(0, -hl * 1.52, 5.2, '#dff6ff', 1.7);
+        ctx.beginPath(); ctx.arc(0, -hl * 1.52, 2.0, 0, Math.PI * 2);
+        ctx.fillStyle = '#8fe8ff'; ctx.fill();
+        // 追踪刻线：三条前向短线
+        for (const sd of [-1, 0, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(sd * hw * 0.22, -hl * 1.48);
+          ctx.lineTo(sd * hw * 0.34, -hl * 1.78);
+          ink(1.4, '#8fe8ff');
+        }
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-hw * 0.34, by);
+        ctx.lineTo(-hw * 0.24, -hl * 1.26);
+        ctx.lineTo(hw * 0.24, -hl * 1.26);
+        ctx.lineTo(hw * 0.34, by);
+        ctx.closePath(); outline(ART.woodDark, 2.0);
+        for (const yy of [-hl * 0.92, -hl * 1.10]) {
+          ctx.beginPath();
+          ctx.moveTo(-hw * 0.32 + (yy + hl * 0.72) * -0.06, yy);
+          ctx.lineTo(hw * 0.32 - (yy + hl * 0.72) * -0.06, yy);
+          ink(1.4, ART.paperDim);
+        }
+        ctx.beginPath(); ctx.rect(-hw * 0.44, -hl * 1.34, hw * 0.88, 5.2);
+        outline(ART.paperDim, 1.4);
+        for (const sd of [-1, 1]) {
+          const lx = sd * hw * 0.22, ly = -hl * 1.44;
+          lampTicks(ctx, lx, ly, 9, wa.light, 0.60, 1.4);
+          ring(lx, ly, 4.0, wa.light, 1.6);
+        }
+        ctx.beginPath();
+        ctx.moveTo(0, -hl * 1.72);
+        ctx.lineTo(-hw * 0.20, -hl * 1.36);
+        ctx.lineTo(hw * 0.20, -hl * 1.36);
+        ctx.closePath(); outline(ART.slate, 1.6);
       }
-      ctx.beginPath(); ctx.rect(-hw * 0.44, -hl * 1.34, hw * 0.88, 5.2);
-      outline(ART.paperDim, 1.4);
-      for (const sd of [-1, 1]) {
-        const lx = sd * hw * 0.22, ly = -hl * 1.44;
-        lampTicks(ctx, lx, ly, 9, wa.light, 0.60, 1.4);
-        ring(lx, ly, 4.0, wa.light, 1.6);
-      }
-      ctx.beginPath();
-      ctx.moveTo(0, -hl * 1.72);
-      ctx.lineTo(-hw * 0.20, -hl * 1.36);
-      ctx.lineTo(hw * 0.20, -hl * 1.36);
-      ctx.closePath(); outline(ART.slate, 1.6);
     }
 
     // 11. 鲸骨巨弩：船首巨弩臂 + 三矢待发（分支：单发巨型猎首重矢）
@@ -2039,6 +2173,202 @@ export class Ship {
     ctx.strokeStyle = ART.ink;
     ctx.lineWidth = 1.2;
     ctx.stroke();
+  }
+
+  // P21-03 船体改造：八件改造各自在船上留下持久可见的部件/轮廓/烟/帆/炮口/光效。
+  // 只读 p.hullMods；随三阶缩放/横摇一起画，不改碰撞与数值。
+  _drawHullMods(ctx, p, hl, hw, time) {
+    const mods = p && p.hullMods;
+    if (!mods) return;
+    const t = time || 0;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3.4);
+    const ink = (lw = 1.8, col = ART.ink) => {
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+    };
+    const fill = (col, lw = 1.8) => {
+      ctx.fillStyle = col; ctx.fill(); ink(lw);
+    };
+
+    // 1) 破浪撞艏：船首犁形铁撞角 + 两枚前刺
+    if (mods.ramBow) {
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.78, -hl * 0.56);
+      ctx.lineTo(0, -hl * 1.34);
+      ctx.lineTo(hw * 0.78, -hl * 0.56);
+      ctx.quadraticCurveTo(0, -hl * 0.74, -hw * 0.78, -hl * 0.56);
+      ctx.closePath(); fill('#5a6470', 2.2);
+      ctx.beginPath();
+      ctx.moveTo(0, -hl * 1.32); ctx.lineTo(0, -hl * 0.82);
+      ink(1.8, '#ffcf8a');
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(sd * hw * 0.34, -hl * 0.92);
+        ctx.lineTo(sd * hw * 0.86, -hl * 1.06);
+        ctx.lineTo(sd * hw * 0.56, -hl * 0.78);
+        ctx.closePath(); fill('#ffcf8a', 1.4);
+      }
+    }
+
+    // 2) 倒钩拖索：船尾绞盘 + 拖向后方的铁索与倒钩
+    if (mods.winchHook) {
+      ctx.beginPath();
+      ctx.arc(0, hl * 0.62, hw * 0.26, 0, Math.PI * 2);
+      fill('#3a2a1c', 1.8);
+      ctx.beginPath();
+      ctx.arc(0, hl * 0.62, hw * 0.12, 0, Math.PI * 2);
+      fill('#c8b0e0', 1.2);
+      ctx.beginPath();
+      ctx.moveTo(0, hl * 0.76);
+      ctx.quadraticCurveTo(hw * 0.34, hl * 1.02, hw * 0.10, hl * 1.26);
+      ink(2.4);
+      ctx.beginPath();
+      ctx.moveTo(0, hl * 0.76);
+      ctx.quadraticCurveTo(hw * 0.34, hl * 1.02, hw * 0.10, hl * 1.26);
+      ink(1.0, '#c8b0e0');
+      ctx.beginPath();
+      ctx.arc(hw * 0.10, hl * 1.28, hw * 0.12, 0.2, Math.PI * 1.25);
+      ink(1.8, '#e0d0ff');
+    }
+
+    // 3) 弹射甲板：甲板横置弹射轨 + 琥珀弹簧片
+    if (mods.launchDeck) {
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.64, hl * 0.04);
+      ctx.lineTo(hw * 0.64, hl * 0.04);
+      ink(3.4);
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.64, hl * 0.04);
+      ctx.lineTo(hw * 0.64, hl * 0.04);
+      ink(1.4, '#ffb56a');
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(sd * hw * 0.64, hl * 0.04);
+        ctx.lineTo(sd * hw * 0.80, hl * (-0.04 + 0.08 * pulse));
+        ink(2.0, '#ffb56a');
+      }
+      ctx.beginPath();
+      ctx.rect(-hw * 0.30, hl * 0.11, hw * 0.60, hl * 0.12);
+      fill('#3a2a1c', 1.4);
+    }
+
+    // 4) 冲阵折帆：帆面两道青色折风带 + 桅顶双风旗
+    if (mods.squallSail) {
+      ctx.save();
+      ctx.globalAlpha = 0.78;
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(sd * hw * 0.18, -hl * 0.42);
+        ctx.quadraticCurveTo(sd * hw * 0.52, -hl * 0.14, sd * hw * 0.30, hl * 0.18);
+        ink(2.0, '#8fe8ff');
+        ctx.beginPath();
+        ctx.moveTo(sd * hw * 0.34, -hl * 0.44);
+        ctx.quadraticCurveTo(sd * hw * 0.68, -hl * 0.16, sd * hw * 0.46, hl * 0.14);
+        ink(1.2, '#dff6ff');
+      }
+      ctx.restore();
+      // 桅顶风旗（两条）
+      for (let i = 0; i < 2; i++) {
+        const yy = -hl * 0.06 + i * hl * 0.16;
+        ctx.beginPath();
+        ctx.moveTo(0, yy);
+        ctx.quadraticCurveTo(hw * 0.44, yy - 3 + Math.sin(t * 7 + i) * 1.5, hw * 0.72, yy + 2);
+        ctx.quadraticCurveTo(hw * 0.40, yy + 4, 0, yy + 2);
+        ctx.closePath(); fill(i === 0 ? '#8fe8ff' : '#dff6ff', 1.2);
+      }
+    }
+
+    // 5) 反震护舷：两舷黄铜齿板（受击反震的装置，脉冲时亮边）
+    if (mods.counterPlating) {
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(sd * hw * 1.02, -hl * 0.34);
+        ctx.lineTo(sd * hw * 1.20, -hl * 0.24);
+        ctx.lineTo(sd * hw * 1.20, hl * 0.22);
+        ctx.lineTo(sd * hw * 1.02, hl * 0.34);
+        ctx.closePath(); fill('#4a3a26', 1.8);
+        for (let i = 0; i < 3; i++) {
+          const gy = -hl * 0.18 + i * hl * 0.18;
+          ctx.beginPath();
+          ctx.moveTo(sd * hw * 1.18, gy);
+          ctx.lineTo(sd * hw * 1.42, gy + hl * 0.02);
+          ink(2.2, '#ff9f7a');
+        }
+        ctx.globalAlpha = 0.5 + 0.35 * pulse;
+        ctx.beginPath();
+        ctx.moveTo(sd * hw * 1.04, -hl * 0.30);
+        ctx.lineTo(sd * hw * 1.04, hl * 0.30);
+        ink(1.2, '#ffcf8a');
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // 6) 冲阵炮闸：两舷中段额外联动炮口 + 船头到炮闸的黄色联动索
+    if (mods.ramBroadside) {
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(sd * hw * 0.98, hl * 0.28);
+        ctx.lineTo(sd * hw * 1.36, hl * 0.28);
+        ink(4.0);
+        ctx.beginPath();
+        ctx.moveTo(sd * hw * 0.98, hl * 0.28);
+        ctx.lineTo(sd * hw * 1.34, hl * 0.28);
+        ink(1.8, '#ffd98e');
+        ctx.beginPath();
+        ctx.arc(sd * hw * 1.32, hl * 0.28, hw * 0.14, 0, Math.PI * 2);
+        fill('#3a2a1c', 1.4);
+        ctx.beginPath();
+        ctx.moveTo(sd * hw * 1.10, hl * 0.28);
+        ctx.quadraticCurveTo(sd * hw * 0.76, -hl * 0.24, sd * hw * 0.40, -hl * 0.54);
+        ink(1.2, '#ffd98e');
+      }
+    }
+
+    // 7) 潮痕舵：船尾加宽青色舵鳍 + 常驻潮纹
+    if (mods.wakeRudder) {
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.22, hl * 0.78);
+      ctx.lineTo(0, hl * 1.16);
+      ctx.lineTo(hw * 0.22, hl * 0.78);
+      ctx.quadraticCurveTo(0, hl * 0.90, -hw * 0.22, hl * 0.78);
+      ctx.closePath(); fill('#2f6f86', 1.8);
+      ctx.beginPath();
+      ctx.moveTo(0, hl * 0.84); ctx.lineTo(0, hl * 1.12);
+      ink(1.4, '#a8e8f4');
+      ctx.save();
+      ctx.globalAlpha = 0.45 + 0.25 * pulse;
+      for (let i = 0; i < 2; i++) {
+        ctx.beginPath();
+        ctx.arc(0, hl * 1.02, hw * (0.34 + i * 0.22), 0.15, Math.PI - 0.15);
+        ink(1.4, '#8fd8f0');
+      }
+      ctx.restore();
+    }
+
+    // 8) 落锚定波：船尾侧挂锚 + 垂链 + 青色定波环
+    if (mods.anchorPulse) {
+      const ax = -hw * 0.48, ay = hl * 0.44;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay - hl * 0.10);
+      ctx.lineTo(ax, ay + hl * 0.06);
+      ink(2.4);
+      ctx.beginPath();
+      ctx.moveTo(ax, ay - hl * 0.06);
+      ctx.lineTo(ax - hw * 0.16, ay + hl * 0.02);
+      ctx.moveTo(ax, ay - hl * 0.06);
+      ctx.lineTo(ax + hw * 0.16, ay + hl * 0.02);
+      ink(1.8, '#b8e8dc');
+      ctx.beginPath();
+      ctx.arc(ax, ay + hl * 0.08, hw * 0.20, 0.15, Math.PI - 0.15);
+      ink(2.2, '#b8e8dc');
+      ctx.save();
+      ctx.globalAlpha = 0.4 + 0.3 * pulse;
+      ctx.beginPath();
+      ctx.arc(0, 0, hw * 1.16, 0, Math.PI * 2);
+      ctx.strokeStyle = '#b8e8dc';
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   // 船体外观形态：涂装描边 + 桅顶旗 + 船尾灯（只做可见装饰，不参与数值）

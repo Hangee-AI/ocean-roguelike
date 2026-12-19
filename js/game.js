@@ -40,7 +40,12 @@ import { BiomeBoss } from './biomeBoss.js';
 import { BOSS_SHOW_SPECS, bossShowSpec, applyBossShow, updateBossShows, renderBossStageFx } from './bossshows.js';
 import { RunEvents } from './runEvents.js';
 import { SpectacleRuntime } from './spectacles.js';
-import { MAPS, WEAPON_DESC, WEAPON_COST, WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT } from './codexdata.js';
+import {
+  MAPS, WEAPON_DESC, WEAPON_COST, WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT,
+  EVOLUTIONS, EVO_BY_CARD, EVO_BY_WEAPON, EVO_STATES, EVO_CHAINS,
+  HULL_MODS, HULL_MOD_ORDER,
+} from './codexdata.js';
+import { initHullMods, applyHullMod, hullModSpeedBonus, onShipHit, updateHullMods, renderHullMods } from './hullmods.js';
 import { Sound } from './audio.js';
 import { Telemetry } from './telemetry.js';
 import { Career } from './career.js';
@@ -1136,8 +1141,15 @@ export class Game {
       skill: { cd: 0, maxCd: ULTIMATE.maxCd, castT: 0 },
       // 操作轴：冲刺/闪避 + 穿甲炮（状态与数值见 js/actions.js、js/actionconfig.js）
       actions: new Actions(ship, this.settings ? this.settings.controlScheme : 'streamlined'),
+      // P21-03 船体改造：本局持有的改造 + 第 3/7 次升级队列（不改武器/被动槽位）
+      hullMods: {},
+      hullModState: null,
+      _upgradeNo: 0,
+      _upgradeQueue: [],
+      _currentOfferNo: null,
     };
     initShipRule(player, shipDef);
+    initHullMods(player);
     // P18-B5：船型熟练度外观/规则（1 级保持原样；基础 Game 不读档，恒为 1）
     const masteryLv = this._shipMasteryLevel ? this._shipMasteryLevel(shipId) : 1;
     applyShipMastery(player, shipId, masteryLv);
@@ -2269,6 +2281,9 @@ export class Game {
     const w = p.weapons || {};
     const id = ch.id;
     if (ch.filler || String(id).indexOf('repair') === 0) return true;
+    if (ch.hullmod) {
+      return !!HULL_MODS[ch.modId] && !(p.hullMods && p.hullMods[ch.modId]);
+    }
     if (ch.evolve) {
       const path = this._evoPathList().find(([, wKey]) => wKey === ch.kind);
       if (!path) return false;
@@ -2300,6 +2315,47 @@ export class Game {
     return true;
   }
 
+  // P21-03：第 3/7 次升级面板固定给 1 张未持有的船体改造牌（不新增暂停/按钮）
+  _hullModCardFor(p, offerNo) {
+    const hm = CONFIG.hullmods || {};
+    const slots = Array.isArray(hm.slots) ? hm.slots : [3, 7];
+    if (!offerNo || !slots.includes(offerNo)) return null;
+    if (!p) return null;
+    const owned = p.hullMods || {};
+    const avail = HULL_MOD_ORDER.filter((id) => !owned[id] && HULL_MODS[id]);
+    if (!avail.length) return null;
+    const pick = avail[Math.floor(lrand() * avail.length) % avail.length];
+    const def = HULL_MODS[pick];
+    return {
+      kind: 'hullmod', id: `hull_${pick}`, hullmod: true, modId: pick, icon: def.icon,
+      title: def.name, desc: def.card || def.rule || '船体改造', level: `船体改造 · ${def.slot}`,
+      rarity: 'hullmod',
+    };
+  }
+
+  // P21-02：同一面板选了 A 分支后，另一张互斥分支失效时补一张可用的既有升级卡（不只补修理）
+  _usefulReplacementCard(p, existing) {
+    const W = CONFIG.weapons || {};
+    const w = (p && p.weapons) || {};
+    const taken = new Set((existing || []).map((c) => c && c.id).filter(Boolean));
+    for (const id of Object.keys(W)) {
+      if (taken.has(id)) continue;
+      const cur = w[id] | 0;
+      const max = W[id].maxLevel || 0;
+      if (cur <= 0 || cur >= max) continue;
+      const card = { kind: id, id };
+      if (!this._choiceLegal(p, card)) continue;
+      let desc = W[id].desc || '升级';
+      if (id === 'broadside') desc = `每舷 ${W.broadside.shots[cur]} 发 · 伤害 ${W.broadside.damage[cur]}`;
+      else if (id === 'sail') desc = `极速 +${Math.round(W.sail.speedBonus[cur] * 100)}%`;
+      return {
+        kind: id, id, title: W[id].name || id, desc,
+        level: `Lv${cur} → Lv${cur + 1}`,
+      };
+    }
+    return null;
+  }
+
   // 确定性补位卡：候选池合法卡不足本级选择次数（或第二张前槽位已满）时按固定顺序补入
   // 回复量与 _pickChoice 的实际结算一致：30% / 20% / 10%
   _fillerChoices() {
@@ -2322,120 +2378,29 @@ export class Game {
     ];
   }
 
-  // 当前可进入卡池的进化卡（条件满足 + 不早于 evoCardGate；仍按权重抽取，不强制置顶）
+  // 当前可进入卡池的进化卡（P21-02：全部由 codexdata.EVOLUTIONS 单源生成；
+  // 条件满足 + 不早于 evoCardGate；同门槛多分支时成对进同一面板二选一）
   _evoCardChoices(p) {
     const evo = CONFIG.evolution || {};
     const w = p.weapons || {};
-    // P19-03：首进化闸门走 config.evolution.cardGate（45s），后续进化走 cardGateAfter（100s）；
-    // 缺省回退旧 FEEL 80s。
     const gateFirst = evo.cardGate != null ? evo.cardGate : (FEEL.growth.evoCardGate || 0);
     const gateAfter = evo.cardGateAfter != null ? evo.cardGateAfter : gateFirst;
     const gate = this._evolvedCount(p) > 0 ? gateAfter : gateFirst;
     if (this.director && this.director.time < gate) return [];
     const out = [];
-    if (!p.cannon.evolved && w.broadside >= evo.broadsideLv && w.sail >= evo.sailLv) {
+    for (const e of EVOLUTIONS) {
+      const instKey = e.weapon === 'broadside' ? 'cannon' : e.weapon;
+      const inst = p[instKey];
+      if (!inst || inst.evolved) continue;
+      const needW = e.weapon === 'broadside' ? (evo.broadsideLv || 3) : (evo.weaponLv || 2);
+      const needP = e.weapon === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
+      if ((w[e.weapon] | 0) < needW || (w[e.passive] | 0) < needP) continue;
       out.push({
-        kind: 'broadside', id: 'evolve', evolve: true, icon: 'evo_broadside',
-        title: '进化 · 连环炮阵',
-        desc: `每舷扇形 ${evo.fan} 连发；炮弹引燃，油污遇火爆燃`,
-        level: '形态质变',
-      });
-    }
-    if (!p.lightning.evolved && w.lightning >= evo.weaponLv && w.compass >= evo.passiveLv) {
-      out.push({
-        kind: 'lightning', id: 'evolveLightning', evolve: true, icon: 'evo_lightning',
-        title: '进化 · 风暴之心',
-        desc: '多重连锁闪电；湿身目标额外传导',
-        level: '形态质变',
-      });
-    }
-    if (!p.whirlpool.evolved && w.whirlpool >= evo.weaponLv && w.tide >= evo.passiveLv) {
-      out.push({
-        kind: 'whirlpool', id: 'evolveWhirlpool', evolve: true, icon: 'evo_whirlpool',
-        title: '进化 · 深渊潮汐',
-        desc: '漩涡 +1；范围内持续打湿，接雷/冰',
-        level: '形态质变',
-      });
-    }
-    if (!p.frost.evolved && w.frost >= evo.weaponLv && w.tide >= evo.passiveLv) {
-      out.push({
-        kind: 'frost', id: 'evolveFrost', evolve: true, icon: 'evo_frost',
-        title: '进化 · 深渊寒潮',
-        desc: '领域扩大；湿身目标更快冻结',
-        level: '形态质变',
-      });
-    }
-    if (!p.tentacle.evolved && w.tentacle >= evo.weaponLv && w.school >= evo.passiveLv) {
-      out.push({
-        kind: 'tentacle', id: 'evolveTentacle', evolve: true, icon: 'evo_tentacle',
-        title: '进化 · 深渊触须',
-        desc: '触手 +1，抽打伤害大增',
-        level: '形态质变',
-      });
-    }
-    if (!p.mine.evolved && w.mine >= evo.weaponLv && w.tide >= evo.passiveLv) {
-      out.push({
-        kind: 'mine', id: 'evolveMine', evolve: true, icon: 'evo_mine',
-        title: '进化 · 深渊雷区',
-        desc: '爆炸扩大并留油污区；遇火引爆',
-        level: '形态质变',
-      });
-      // P18-A4 分支：与主进化同门槛互斥二选一
-      out.push({
-        kind: 'mine', id: 'evolveMineBranch', evolve: true, branch: true, evoVariant: 'branch', icon: 'evo_mine',
-        title: '分支进化 · 迎潮猎雷',
-        desc: '水雷抛向船头鱼群短引信近炸；震湿拖慢鱼群，放弃连环与油污',
-        level: '形态质变',
-      });
-    }
-    if (!p.beacon.evolved && w.beacon >= evo.weaponLv && w.compass >= evo.passiveLv) {
-      out.push({
-        kind: 'beacon', id: 'evolveBeacon', evolve: true, icon: 'evo_beacon',
-        title: '进化 · 焚天灯塔',
-        desc: '双光束反向旋转，照射更长',
-        level: '形态质变',
-      });
-    }
-    // P19-10：船首弩/鲸歌主形态退役，保留分支形态作为唯一进化去向
-    if (!p.ballista.evolved && w.ballista >= evo.weaponLv && w.keel >= evo.passiveLv) {
-      out.push({
-        kind: 'ballista', id: 'evolveBallistaBranch', evolve: true, branch: true, evoVariant: 'branch', icon: 'evo_ballista',
-        title: '分支进化 · 猎首重弩',
-        desc: '只猎船头精英/硬壳；单发重弩贯穿并钉住目标，放弃扇面清场',
-        level: '形态质变',
-      });
-    }
-    if (!p.whalesong.evolved && w.whalesong >= evo.weaponLv && w.school >= evo.passiveLv) {
-      out.push({
-        kind: 'whalesong', id: 'evolveWhalesongBranch', evolve: true, branch: true, evoVariant: 'branch', icon: 'evo_whalesong',
-        title: '分支进化 · 引潮鲸歌',
-        desc: '把普通鱼群向心收拢并冻住；危险鱼不买账，也不再被推开/吹灭引信',
-        level: '形态质变',
-      });
-    }
-    // P18-A3：三把新武器各 1 条进化（P19-10 保留，待 5 人复述与 P19-11 校准后复评）
-    if (!p.trawl.evolved && w.trawl >= evo.weaponLv && w.tide >= evo.passiveLv) {
-      out.push({
-        kind: 'trawl', id: 'evolveTrawl', evolve: true, icon: 'evo_trawl',
-        title: '进化 · 深渊拖网',
-        desc: '网口更宽更长；兜住的鱼被收向网心',
-        level: '形态质变',
-      });
-    }
-    if (!p.depthcharge.evolved && w.depthcharge >= evo.weaponLv && w.keel >= evo.passiveLv) {
-      out.push({
-        kind: 'depthcharge', id: 'evolveDepthcharge', evolve: true, icon: 'evo_depthcharge',
-        title: '进化 · 连环震爆',
-        desc: '双弹齐投；范围扩大，震爆击碎冻结目标',
-        level: '形态质变',
-      });
-    }
-    if (!p.whaleoil.evolved && w.whaleoil >= evo.weaponLv && w.net >= evo.passiveLv) {
-      out.push({
-        kind: 'whaleoil', id: 'evolveWhaleoil', evolve: true, icon: 'evo_whaleoil',
-        title: '进化 · 燃海鲸油',
-        desc: '喷得更远更宽；一次铺开两滩油池',
-        level: '形态质变',
+        kind: e.weapon, id: e.cardId, evolve: true, branch: !!e.branch,
+        evoVariant: e.branch ? 'branch' : 'base', icon: e.icon || `evo_${e.weapon}`,
+        title: `${e.branch ? '分支进化' : '进化'} · ${e.name}`,
+        desc: e.desc || e.lore || '形态质变',
+        level: '形态质变', evoName: e.name,
       });
     }
     return out;
@@ -2474,7 +2439,8 @@ export class Game {
       if (lv.isPicked(i)) continue;
       const ch = lv.choices[i];
       if (ch && this._choiceLegal(p, ch)) continue;
-      const fill = this._fillerChoices().find((f) => !used.has(f.id));
+      let fill = ch && ch.evolve ? this._usefulReplacementCard(p, lv.choices) : null;
+      if (!fill) fill = this._fillerChoices().find((f) => !used.has(f.id));
       if (fill) {
         lv.choices[i] = fill;
         used.add(fill.id);
@@ -2516,6 +2482,16 @@ export class Game {
     const firstNatural = source === 'natural' && !opts.reroll
       && this._firstNaturalLv3At != null && this._firstNaturalChoiceAt == null;
     if (firstNatural) this._firstNaturalChoiceAt = this.director ? this.director.time : 0;
+    // P21-03：每个自然升级入队一次；非重抽面板消费一个序号，第 3/7 次升级据此并入改造牌
+    if (!opts.reroll) {
+      if (source === 'opening_supply') {
+        p._currentOfferNo = null;
+      } else {
+        const q = p._upgradeQueue;
+        p._currentOfferNo = (Array.isArray(q) && q.length) ? q.shift() : null;
+      }
+    }
+    const offerNo = p._currentOfferNo;
     // 每次新升级给一次重抽机会（每局 1 次免费，之后看广告）
     if (!opts.reroll) {
       this._rerollState = { free: this._freeReroll > 0, ad: this.ads.available, used: false };
@@ -2928,6 +2904,24 @@ export class Game {
         }
       }
     }
+    // P21-03：第 3/7 次升级在同一三选一里替换一张普通卡为船体改造牌（保留二选一进化对）
+    const hullCard = this._hullModCardFor(p, offerNo);
+    if (hullCard && !choices.some((c) => c && c.hullmod)) {
+      const passiveSet = new Set((CONFIG.buildFocus && CONFIG.buildFocus.passives) || []);
+      const isEvoPart = (id) => id === 'broadside' || id === 'sail' || passiveSet.has(id);
+      let ri = -1, rw = Infinity, ri2 = -1, rw2 = Infinity;
+      for (let i = 0; i < choices.length; i++) {
+        const c = choices[i];
+        if (!c || c.evolve || c.hullmod) continue;
+        const wt = weights.get(c.id) || 1;
+        if (!isEvoPart(c.id)) {
+          if (wt < rw - 1e-9 || (Math.abs(wt - rw) < 1e-9 && i >= ri)) { rw = wt; ri = i; }
+        } else if (wt < rw2 - 1e-9 || (Math.abs(wt - rw2) < 1e-9 && i >= ri2)) { rw2 = wt; ri2 = i; }
+      }
+      if (ri < 0) ri = ri2;
+      if (ri >= 0) choices[ri] = hullCard;
+      else if (choices.length < 3) choices.push(hullCard);
+    }
     // 确定性补位：合法选项不足本级选择次数时，按固定顺序补 船体修理/应急修补/应急补给
     const used = new Set(choices.map((c) => c.id));
     if (choices.length < want) {
@@ -3045,32 +3039,11 @@ export class Game {
       return false;
     }
     const W = CONFIG.weapons;
-    if (ch.id === 'evolve') {
-      this._evolve(p, 'broadside');
-    } else if (ch.id === 'evolveLightning') {
-      this._evolve(p, 'lightning');
-    } else if (ch.id === 'evolveWhirlpool') {
-      this._evolve(p, 'whirlpool');
-    } else if (ch.id === 'evolveFrost') {
-      this._evolve(p, 'frost');
-    } else if (ch.id === 'evolveTentacle') {
-      this._evolve(p, 'tentacle');
-    } else if (ch.id === 'evolveMine') {
-      this._evolve(p, 'mine', 'base');
-    } else if (ch.id === 'evolveMineBranch') {
-      this._evolve(p, 'mine', 'branch');
-    } else if (ch.id === 'evolveBeacon') {
-      this._evolve(p, 'beacon');
-    } else if (ch.id === 'evolveBallistaBranch') {
-      this._evolve(p, 'ballista', 'branch');
-    } else if (ch.id === 'evolveWhalesongBranch') {
-      this._evolve(p, 'whalesong', 'branch');
-    } else if (ch.id === 'evolveTrawl') {
-      this._evolve(p, 'trawl');
-    } else if (ch.id === 'evolveDepthcharge') {
-      this._evolve(p, 'depthcharge');
-    } else if (ch.id === 'evolveWhaleoil') {
-      this._evolve(p, 'whaleoil');
+    const evoEntry = ch.evolve ? EVO_BY_CARD[ch.id] : null;
+    if (evoEntry) {
+      this._evolve(p, evoEntry.weapon, evoEntry.branch ? 'branch' : 'base');
+    } else if (ch.hullmod) {
+      this._applyHullMod(p, ch.modId);
     } else if (ch.id === 'broadside') {
       p.weapons.broadside++;
       p.cannon.setLevel(p.weapons.broadside);
@@ -3141,8 +3114,8 @@ export class Game {
     lv.markPicked(idx);
     // 盖章短音效（选中反馈）；进化卡仍有专属 evolve 演出音
     this.sound.play('cardStamp');
-    // 选卡确认：进化卡由 evolve 事件统一发声，普通卡给一声轻确认
-    if (!ch.evolve) this.sound.play('item');
+    // 选卡确认：进化卡由 evolve 事件统一发声，普通卡给一声轻确认，船体改造用专属机械声
+    if (!ch.evolve) this.sound.play(ch.hullmod ? 'hullmod' : 'item');
     const pickedSource = this._choiceSource;
     p.pendingLevels = Math.max(0, p.pendingLevels - 1);
     if (pickedSource === 'opening_supply') {
@@ -3167,44 +3140,37 @@ export class Game {
     return true;
   }
 
-  // 统计一名玩家已完成的进化形态数（结算与 HUD 的 ★ 用）
+  // 统计一名玩家已完成的进化形态数（结算与 HUD 的 ★ 用；P21-02 由 EVOLUTIONS 派生）
   _evolvedCount(p) {
-    return ['cannon', 'lightning', 'whirlpool', 'frost', 'tentacle',
-      'mine', 'beacon', 'ballista', 'whalesong', 'trawl', 'depthcharge', 'whaleoil']
-      .reduce((n, k) => n + (p[k] && p[k].evolved ? 1 : 0), 0);
+    return EVO_STATES.reduce((n, k) => n + (p[k] && p[k].evolved ? 1 : 0), 0);
   }
 
-  // 进化形态名称（结算页把 ★ 展开成玩家看得懂的名字）
+  // 进化形态名称（结算页把 ★ 展开成玩家看得懂的名字；分支按 variant 取单源名称）
   _evolveNames(p) {
-    const map = [
-      ['cannon', '连环炮阵'], ['lightning', '风暴之心'],
-      ['whirlpool', '深渊潮汐'], ['frost', '深渊寒潮'], ['tentacle', '深渊触须'],
-      ['mine', '深渊雷区'], ['beacon', '焚天灯塔'],
-      ['ballista', '猎首重弩'], ['whalesong', '引潮鲸歌'],
-      ['trawl', '深渊拖网'], ['depthcharge', '连环震爆'], ['whaleoil', '燃海鲸油'],
-    ];
-    const branchName = { mine: '迎潮猎雷', ballista: '猎首重弩', whalesong: '引潮鲸歌' };
-    return map.filter(([k]) => p[k] && p[k].evolved)
-      .map(([k, n]) => (p[k].variant === 'branch' && branchName[k] ? branchName[k] : n));
+    return EVO_STATES.filter((k) => p[k] && p[k].evolved).map((k) => {
+      const wKey = k === 'cannon' ? 'broadside' : k;
+      const list = EVO_BY_WEAPON[wKey] || [];
+      const wantBranch = p[k].variant === 'branch';
+      const e = list.find((x) => !!x.branch === wantBranch) || list[0];
+      return e ? e.name : k;
+    });
   }
 
-  // 进化路径表（与 _evolutionGap / 进化卡共用；P19-10 已移除 5 条退役进化）
+  // 进化路径表（与 _evolutionGap / 进化卡共用；P21-02 由 EVOLUTIONS 单源生成）
   _evoPathList() {
     const evo = CONFIG.evolution;
-    return [
-      ['cannon', 'broadside', 'sail', evo.broadsideLv, '舷炮', '风帆', '连环炮阵'],
-      ['lightning', 'lightning', 'compass', evo.weaponLv, '引雷桅', '罗盘', '风暴之心'],
-      ['whirlpool', 'whirlpool', 'tide', evo.weaponLv, '唤潮螺', '潮汐', '深渊潮汐'],
-      ['frost', 'frost', 'tide', evo.weaponLv, '寒潮', '潮汐', '深渊寒潮'],
-      ['tentacle', 'tentacle', 'school', evo.weaponLv, '触须', '群游', '深渊触须'],
-      ['mine', 'mine', 'tide', evo.weaponLv, '水雷', '潮汐', '深渊雷区'],
-      ['beacon', 'beacon', 'compass', evo.weaponLv, '灯塔', '罗盘', '焚天灯塔'],
-      ['ballista', 'ballista', 'keel', evo.weaponLv, '巨弩', '龙骨', '猎首重弩'],
-      ['whalesong', 'whalesong', 'school', evo.weaponLv, '鲸歌', '群游', '引潮鲸歌'],
-      ['trawl', 'trawl', 'tide', evo.weaponLv, '拖网', '潮汐', '深渊拖网'],
-      ['depthcharge', 'depthcharge', 'keel', evo.weaponLv, '深弹', '龙骨', '连环震爆'],
-      ['whaleoil', 'whaleoil', 'net', evo.weaponLv, '喷筒', '渔网', '燃海鲸油'],
-    ];
+    const seen = new Set();
+    const out = [];
+    for (const e of EVOLUTIONS) {
+      if (seen.has(e.weapon)) continue;
+      seen.add(e.weapon);
+      const inst = e.weapon === 'broadside' ? 'cannon' : e.weapon;
+      const wLv = e.weapon === 'broadside' ? (evo.broadsideLv || 3) : (evo.weaponLv || 2);
+      const wName = (CONFIG.weapons[e.weapon] || {}).name || e.weapon;
+      const pName = (CONFIG.weapons[e.passive] || {}).name || e.passive;
+      out.push([inst, e.weapon, e.passive, wLv, wName, pName, e.name]);
+    }
+    return out;
   }
 
   // 卡面稀有度与"进化临门"标记：只影响展示/仪式，不改概率与数值
@@ -3219,6 +3185,11 @@ export class Game {
       if (c.evolve) {
         c.rarity = 'evolve';
         hasEvolve = true;
+        continue;
+      }
+      if (c.hullmod) {
+        c.rarity = 'hullmod';
+        c.oneAway = false;
         continue;
       }
       if (c.filler || String(c.id).indexOf('repair') === 0) {
@@ -3319,20 +3290,17 @@ export class Game {
     if (inst.evolved) return;
     // 第一次进化时刻：失败结算的“差几秒进化”用它区分“还没进化过”与“已进化过”
     if (this._firstEvoAt == null) this._firstEvoAt = this.director ? this.director.time : 0;
-    const branchName = { mine: '迎潮猎雷', ballista: '猎首重弩', whalesong: '引潮鲸歌' };
-    const baseName = {
-      cannon: '连环炮阵', lightning: '风暴之心',
-      whirlpool: '深渊潮汐', frost: '深渊寒潮', tentacle: '深渊触须',
-      mine: '深渊雷区', beacon: '焚天灯塔', ballista: '猎首重弩', whalesong: '引潮鲸歌',
-      trawl: '深渊拖网', depthcharge: '连环震爆', whaleoil: '燃海鲸油',
-    };
-    const isBranch = variant === 'branch' && !!branchName[kind];
-    const evoName = isBranch ? branchName[kind] : (baseName[instKey] || '形态质变');
+    // P21-02：形态名/门槛/分支全部来自 codexdata.EVOLUTIONS 单源
+    const list = EVO_BY_WEAPON[kind] || [];
+    const wantBranch = variant === 'branch';
+    const entry = list.find((e) => !!e.branch === wantBranch) || list[0] || null;
+    const isBranch = !!(entry && entry.branch);
+    const evoName = entry ? entry.name : '形态质变';
     this.telemetry.event('run_evolve', { kind, variant: isBranch ? 'branch' : 'base', level: player.level });
     // 玩法状态立即生效（选卡后同一面板的第二张卡/后续面板要读到最新形态）
     inst.evolved = true;
     inst.variant = isBranch ? 'branch' : 'base';
-    if (kind === 'broadside' && typeof inst.evolve === 'function') inst.evolve();
+    if (typeof inst.evolve === 'function') inst.evolve(inst.variant);
     // P19-04：演出先排队，等升级面板关闭后再播，避免被面板压住或计时冻结；
     // 确认关闭面板后同一帧触发，总节奏（面板淡出 0.12s + 演出 ≤1.35s）≤1.8s。
     (this._pendingEvoFx || (this._pendingEvoFx = [])).push({
@@ -3402,6 +3370,21 @@ export class Game {
       kinds: q.map((x) => x.kind),
       dur: reduced ? (efx.durReduced || 0.42) : ((this._fxTier === 0 || (this.hud && this.hud.effectsLevel === 'low')) ? (efx.durLowFx || 1.1) : (efx.dur || 1.35)),
     };
+  }
+
+  // P21-03：选中船体改造牌 → 立即挂到玩家船上（船体构件可见 + 战斗机制生效）
+  _applyHullMod(p, modId) {
+    if (!p || !HULL_MODS[modId]) return false;
+    applyHullMod(p, modId);
+    if (p.ship) p.ship.stageFlash = Math.max(p.ship.stageFlash || 0, 0.7);
+    this.events.push({
+      type: 'hullmod', modId, x: p.ship ? p.ship.x : 0, y: p.ship ? p.ship.y : 0,
+      playerId: p.id, name: HULL_MODS[modId].name,
+    });
+    if (this.telemetry && this.telemetry.event) {
+      this.telemetry.event('run_hullmod', { id: modId, level: p.level });
+    }
+    return true;
   }
 
   // 新流派被动加成（群游/潮汐/龙骨）：升级时同步到对应武器实例
@@ -5906,6 +5889,14 @@ export class Game {
     const picks = ups * (CONFIG.progression.picksPerLevel || 1);
     player.pendingLevels += picks;
     player._naturalChoicePicks = (player._naturalChoicePicks || 0) + picks;
+    // P21-03：每次自然升级入队一个序号，第 3/7 次升级面板据此并入船体改造牌
+    if (ups > 0) {
+      if (!Array.isArray(player._upgradeQueue)) player._upgradeQueue = [];
+      for (let k = 0; k < ups; k++) {
+        player._upgradeNo = (player._upgradeNo || 0) + 1;
+        player._upgradeQueue.push(player._upgradeNo);
+      }
+    }
     // 记升级时间点：失败结算用“每级平均耗时 × 还差几级”估算差几秒进化
     if (ups > 0 && this.director) {
       (this._levelMarks || (this._levelMarks = [])).push({ t: this.director.time, lv: player.level });
@@ -6443,7 +6434,7 @@ export class Game {
       if (wasDash > 0 && p.ship.dashT <= 0) this._spawnUndertow(p, p.ship.x, p.ship.y);
       p._dashPrev = p.ship.dashT;
       const spd = p.speedMul * (p.buffs.sail > 0 ? 1 + CONFIG.items.sailSpeed : 1)
-        * (p.actions ? p.actions.speedMul() : 1);
+        * (p.actions ? p.actions.speedMul() : 1) * (1 + hullModSpeedBonus(p));
       // 定海锚：生效期间锁住输入（船只被钉住），船只仍走同一套碰撞/浪推逻辑
       const inp = p.buffs.moor > 0 ? { active: false, dx: 0, dy: 0, mag: 0 } : this.input.channel(p.id);
       p.ship.update(dt, inp, this.sea, this.mapGen.map, p.buffs.moor > 0 ? 0 : spd);
@@ -6492,6 +6483,8 @@ export class Game {
     // 状态协同结算：燃烧跳伤 / 湿身导电 / 冻结 / 油污区（在鱼群移动后，世界坐标已更新）
     statusSystem.update(dt, this.fishSchool.fishes, this.events);
     updateShipRules(dt, this);
+    // P21-03：船体改造结算（在鱼群/状态之后，对应当帧位置；联机权威局由 PvpSim 统一结算）
+    if (!this.online) updateHullMods(dt, this);
     const sharkTarget = this._sharkTarget(alive);
     if (sharkTarget && !(this.mode && this.mode.noShark)) this.shark.update(dt, sharkTarget, this.events, phaseParams.stage);
     if (this.shark.pendingShake > 0) {
@@ -6669,6 +6662,8 @@ export class Game {
           p.ship.shock = 0;
           this.hud.onEvent({ type: 'banner', text: '死里逃生 · 船体只剩一层，先拉满舵撤开', color: '#ff9f7a', long: true });
         }
+        // P21-03：反震护舷——受击反制（有冷却；只在本船还活着时反震周围鱼群）
+        if (!p.wreck && p.ship.hp > 0) onShipHit(p, this, e);
         // 真实致命伤：记下“还差多少血”（负血量绝对值），供失败结算复盘
         if (p.ship.hp <= 0 && !p.wreck) p._fatalGap = Math.max(1, Math.round(-p.ship.hp));
       } else if (e.type === 'bossKill') {
@@ -6776,6 +6771,26 @@ export class Game {
       } else if (e.type === 'oilSpray') {
         // 鲸油喷筒：前锥油雾与油珠，读成「这片被浇了油」
         this.vfx.oilSpray(e.x, e.y, e.angle, e.range, e.half, !!e.evolved);
+      } else if (e.type === 'hullmod') {
+        // P21-03：选到船体改造——船上立刻长出构件，短横幅点明改造名
+        if (p && p.ship && !p.wreck) {
+          const col = (HULL_MODS[e.modId] || {}).color || '#8fe8ff';
+          if (this.vfx && this.vfx.shock) this.vfx.shock(p.ship.x, p.ship.y, 110, null, 0.45);
+          if (this.hud) this.hud.onEvent({ type: 'banner', text: `船体改造 · ${e.name || '新部件'}`, color: col });
+        }
+      } else if (e.type === 'hullPulse') {
+        if (p && p.ship && !p.wreck) {
+          if (this.vfx && this.vfx.shock && (e.kind === 'anchor' || e.kind === 'counter' || e.kind === 'launch')) {
+            this.vfx.shock(e.x, e.y, e.r || 120, null, 0.42);
+          }
+          if (this.camera && (e.kind === 'anchor' || e.kind === 'counter' || e.kind === 'launch')) {
+            this.camera.addShake(e.kind === 'launch' ? 4 : 3);
+          }
+        }
+      } else if (e.type === 'dolphinLaunch') {
+        if (p && p.ship && !p.wreck && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 520) {
+          if (this.vfx && this.vfx.splash) this.vfx.splash(e.x, e.y, 0.35);
+        }
       }
       // 事件 → 音效（限频逻辑在 Sound 内部，怪海不会糊成噪音）
       this._soundEvent(e);
@@ -6863,8 +6878,11 @@ export class Game {
       case 'shipHit': this.sound.play('hurt', { damage: e.damage }); break;
       case 'xp': this.sound.play('xp'); break;
       case 'item': if (!e.silent) this.sound.play('item'); break;
-      case 'evolve': this.sound.play('evolve', { weapon: e.kind, kind: e.kind }); break;
-      case 'cannon': this.sound.play('cannon'); break;
+      case 'evolve': this.sound.play('evolve', { weapon: e.kind, kind: e.kind, branch: e.evoVariant === 'branch' }); break;
+      case 'hullmod': this.sound.play('hullmod'); break;
+      case 'hullPulse': if (e.kind === 'launch' || e.kind === 'anchor' || e.kind === 'counter') this.sound.play('hullPulse', { kind: e.kind }); break;
+      case 'dolphinLaunch': this.sound.play('dolphinLaunch'); break;
+      case 'cannon': this.sound.play('cannon', { branch: !!e.branch }); break;
       case 'netSnag': this.sound.play('net'); break;
       case 'depthLaunch': this.sound.play('depthDrop'); break;
       case 'depthBoom': this.sound.play('depthBoom'); break;
@@ -8040,6 +8058,7 @@ export class Game {
     // 油污区画在水面、鱼群下方；组合特效（电弧/爆燃/碎冰）压在鱼群与船体之下
     statusSystem.renderGround(ctx, cam);
     renderShipRules(ctx, cam, this);
+    renderHullMods(ctx, cam, this);
     this._renderItemFields(ctx, cam);
     this._renderEliteFx(ctx, cam, 'entry');
     // ── 高频战斗特效层（电弧/连锁/冲击/水花）统一放在实体之前：
