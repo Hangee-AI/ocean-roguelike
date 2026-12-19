@@ -1,0 +1,27 @@
+CPU profile: 5691 samples, 6172 ms total
+Top self time:
+    2850.0 ms   46.2%  drawImage  :0
+    1540.1 ms   25.0%  (program)  :0
+     654.1 ms   10.6%  (idle)  :0
+      40.8 ms    0.7%  (garbage collector)  :0
+      28.9 ms    0.5%  render  game.js:7921
+      26.8 ms    0.4%  render  vfx.js:1047
+      22.9 ms    0.4%  stroke  :0
+      21.3 ms    0.3%  renderScreen  hud.js:3780
+      20.4 ms    0.3%  glow  painter.js:256
+      19.1 ms    0.3%  ring  _lib.js:98
+      13.8 ms    0.2%  ring  _lib.js:98
+      12.7 ms    0.2%  render  cannon.js:281
+      12.7 ms    0.2%  _renderOrbs  game.js:5988
+      11.9 ms    0.2%  render  postfx.js:162
+      11.7 ms    0.2%  _chip  hud.js:1653
+      11.4 ms    0.2%  put  splash.js:59
+      10.6 ms    0.2%  set font  :0
+      10.6 ms    0.2%  _renderRocks  game.js:10233
+      10.6 ms    0.2%  fill  :0
+      10.6 ms    0.2%  add  painter.js:55
+      10.3 ms    0.2%  _overlapObb  hud.js:88
+      10.2 ms    0.2%  render  ship.js:350
+      10.1 ms    0.2%  crown  splash.js:54
+       9.5 ms    0.2%  crown  splash.js:54
+       8.5 ms    0.1%  fill  :0

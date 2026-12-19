@@ -294,6 +294,8 @@ export class Hud {
     this._floaterPool = []; // 飘字对象池（高频命中时避免每秒新建数百对象）
     this._maxFloaters = CENTER_FEEDBACK.maxFloaters; // 飘字上限：超出复用最旧一条，密集怪海也不无限增长
     this.impacts = [];  // 命中冲击火花（中/重档）
+    this._impactPool = []; // 冲击形对象池（与同屏上限配套，避免高频命中反复 new）
+    this._eliteMarkPool = []; // 精英入场标记对象池
     this.score = 0;
     this.time = 0;
     this.fps = 0;
@@ -1254,15 +1256,21 @@ export class Hud {
       for (const im of this.impacts) if (im.tier === 0) lightN++;
       if (lightN >= 3) {
         const i = this.impacts.findIndex((im) => im.tier === 0);
-        if (i >= 0) this.impacts.splice(i, 1);
+        if (i >= 0) {
+          const old = this.impacts.splice(i, 1)[0];
+          if (old && this._impactPool.length < 32) this._impactPool.push(old);
+        }
       }
     }
-    this.impacts.push({
-      x, y, t: 0.22, life: 0.22, tier, src, glyph: prof.glyph || 'burst',
-      color: prof.impact || C.paper, seed: Math.random() * 6.28,
-    });
+    const im = this._impactPool.pop() || {};
+    im.x = x; im.y = y; im.t = 0.22; im.life = 0.22; im.tier = tier; im.src = src;
+    im.glyph = prof.glyph || 'burst'; im.color = prof.impact || C.paper; im.seed = Math.random() * 6.28;
+    this.impacts.push(im);
     const lim = this._impactLimit();
-    if (this.impacts.length > lim) this.impacts.shift();
+    if (this.impacts.length > lim) {
+      const old = this.impacts.shift();
+      if (old && this._impactPool.length < 32) this._impactPool.push(old);
+    }
   }
 
   // 当前可进化（含配套被动）的 id 集合：给构筑条做持续高亮，提示"该盯哪两张"
@@ -1489,12 +1497,15 @@ export class Hud {
   _pushEliteMark(e) {
     const T = theme();
     const a = (CONFIG.fish.affixes || {})[e.affix];
-    this.eliteMarks.push({
-      x: e.x, y: e.y, t: 0, life: 1.35,
-      color: (a && a.ring) || T.hudAccent,
-      name: a ? a.name : '',
-    });
-    if (this.eliteMarks.length > 6) this.eliteMarks.shift();
+    const m = this._eliteMarkPool.pop() || {};
+    m.x = e.x; m.y = e.y; m.t = 0; m.life = 1.35;
+    m.color = (a && a.ring) || T.hudAccent;
+    m.name = a ? a.name : '';
+    this.eliteMarks.push(m);
+    if (this.eliteMarks.length > 6) {
+      const old = this.eliteMarks.shift();
+      if (old && this._eliteMarkPool.length < 16) this._eliteMarkPool.push(old);
+    }
   }
 
   // 连杀：窗口 3s；Boss 击杀一次记 3 连。10/25/50 档位只在跨档时触发一次提示，
@@ -1584,7 +1595,10 @@ export class Hud {
     for (let i = this.impacts.length - 1; i >= 0; i--) {
       const im = this.impacts[i];
       im.t -= dt;
-      if (im.t <= 0) this.impacts.splice(i, 1);
+      if (im.t <= 0) {
+        this.impacts.splice(i, 1);
+        if (this._impactPool.length < 32) this._impactPool.push(im);
+      }
     }
     if (this.intro) {
       this.intro.t += dt;
@@ -1612,8 +1626,12 @@ export class Hud {
       }
     }
     for (let i = this.eliteMarks.length - 1; i >= 0; i--) {
-      this.eliteMarks[i].t += dt;
-      if (this.eliteMarks[i].t >= this.eliteMarks[i].life) this.eliteMarks.splice(i, 1);
+      const m = this.eliteMarks[i];
+      m.t += dt;
+      if (m.t >= m.life) {
+        this.eliteMarks.splice(i, 1);
+        if (this._eliteMarkPool.length < 16) this._eliteMarkPool.push(m);
+      }
     }
     if (this.castFx > 0) this.castFx = Math.max(0, this.castFx - dt);
     if (this.hurtFx > 0) this.hurtFx = Math.max(0, this.hurtFx - dt * 5);

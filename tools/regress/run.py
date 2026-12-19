@@ -3062,10 +3062,255 @@ def test_levelup(browser, base, checker):
     ctx.close()
 
 
+def test_p21_17_perf(browser, base, checker):
+    """P21-17 操作流畅度与帧稳定：持续移动+普攻+N敌人+技能；顿帧不冻走位/不拖开火；命中击杀池化与上限。"""
+    print("\n[5.5] 操作流畅度与帧稳定（P21-17）")
+    ctx, page, errs = open_page(browser, base, seed="scan11", viewport={"width": 1280, "height": 720})
+    res = page.evaluate(r"""() => {
+      const g = __game;
+      window.__R.start('solo', 'sail', false);
+      if (g.sound) { g.sound.update = () => {}; g.sound.play = () => {}; }
+      g.running = false;
+      const p = g.players[0];
+      p.ship.invincible = 1e9;
+      if (g.levelup && g.levelup.active) g.levelup._hardClose();
+      p.pendingLevels = 0; g._pendingLevels = 0; g._openingCard = true;
+      g.director.time = 30;
+      if (g._cine) g._cine = null;
+      const W = __CONFIG.weapons;
+      const lv = {
+        broadside: 4, sail: 2, lightning: 4, lantern: 3, dolphin: 3, whirlpool: 3, charge: 3,
+        frost: 3, tentacle: 3, mine: 3, beacon: 3, ballista: 3, whalesong: 3, trawl: 3,
+        depthcharge: 3, whaleoil: 3, compass: 2, ram: 2, net: 2, school: 2, tide: 2, keel: 2,
+        loader: 2, barnacle: 1,
+      };
+      for (const id of Object.keys(lv)) {
+        if (p.weapons[id] === undefined) continue;
+        const max = W[id] && W[id].maxLevel ? W[id].maxLevel : lv[id];
+        p.weapons[id] = Math.min(max, lv[id]);
+        if (id === 'broadside' && p.cannon) p.cannon.setLevel(p.weapons[id]);
+        else if (p[id] && p[id].setLevel) p[id].setLevel(p.weapons[id]);
+      }
+      for (const k of ['cannon', 'lantern', 'dolphin', 'whirlpool', 'charge', 'tentacle', 'mine', 'beacon', 'ballista', 'whalesong', 'trawl', 'depthcharge', 'whaleoil']) {
+        if (p[k]) p[k].evolved = true;
+      }
+      if (p.cannon && p.cannon.evolve) p.cannon.evolve();
+      if (g._syncWeaponMods) g._syncWeaponMods(p);
+      // 关闭后续升级面板：本用例专注持续战斗，升级/暂停流程在末尾单独验证
+      p.level = __CONFIG.progression.maxLevel;
+      p.nextXp = 1e12; p.xp = 0;
+      p.pendingLevels = 0; g._pendingLevels = 0; g._openingCard = true;
+
+      // ── 1) 输入→移动响应：常态 1 帧；命中顿帧期间也 1 帧（不把走位冻住）
+      const c = g.mapGen.map.center;
+      p.ship.x = c.x; p.ship.y = c.y; p.ship.vx = 0; p.ship.vy = 0;
+      g.hitstop = 0; g._lightStopCd = 0; g._hitstopLock = 0; g._hitstopWin = { t: 0, used: 0 };
+      g.input.channels[0] = { active: true, dx: 1, dy: 0, mag: 1, id: 0, touchId: null };
+      const nx0 = p.ship.x;
+      g.update(1 / 60);
+      const normalDx = +(p.ship.x - nx0).toFixed(3);
+
+      p.ship.x = c.x; p.ship.y = c.y; p.ship.vx = 0; p.ship.vy = 0;
+      g.hitstop = 0.075; g._lightStopCd = 0; g._hitstopLock = 0.3; g._hitstopWin = { t: 0, used: 0 };
+      const fireFrames = [];
+      const origFire = p.cannon._fire.bind(p.cannon);
+      let frameNo = 0;
+      p.cannon._fire = function (ev, fol) { fireFrames.push(frameNo); return origFire(ev, fol); };
+      let shipUpdates = 0, cannonUpdates = 0;
+      const origShipUpd = p.ship.update.bind(p.ship);
+      p.ship.update = function (...a) { shipUpdates++; return origShipUpd(...a); };
+      const origCanUpd = p.cannon.update.bind(p.cannon);
+      p.cannon.update = function (...a) { cannonUpdates++; return origCanUpd(...a); };
+      p.cannon.timer = 0.005;
+      const firesBefore = fireFrames.length;
+      const hx0 = p.ship.x;
+      g.update(1 / 60);
+      const hitstopMoveDx = +(p.ship.x - hx0).toFixed(3);
+      const hitstopStillOn = g.hitstop > 0;
+      const firedDuringHitstop = fireFrames.length > firesBefore;
+
+      // ── 2) 持续移动 + 普攻 + 32 敌人 + 技能 + 顿帧预算 + 进化慢动作
+      const orb = __CONFIG.progression.orb;
+      const samples = [];
+      let hsFrames = 0, freezeRun = 0, maxFreezeRun = 0, slowmoFrames = 0;
+      let lvFrames = 0, totalFires = 0, bossSpawned = false, enraged = false;
+      const FRAMES = 900;
+      for (let i = 0; i < FRAMES; i++) {
+        frameNo = i;
+        const ang = i * 0.013 + Math.sin(i * 0.004) * 0.8;
+        g.input.channels[0] = { active: true, dx: Math.cos(ang), dy: Math.sin(ang), mag: 1, id: 0, touchId: null };
+        p.ship.invincible = 1e9;
+        // 维持 32 条敌鱼在船周
+        let aliveN = 0;
+        for (const f of g.fishSchool.fishes) if (!f.dead) aliveN++;
+        for (let j = aliveN; j < 32; j++) {
+          const a = j * 2.399 + i * 0.01;
+          const d = 80 + ((j * 37 + i * 13) % 160);
+          const nf = g.fishSchool._makeKind(p.ship.x + Math.cos(a) * d, p.ship.y + Math.sin(a) * d, j % 8 === 0 ? 'elite' : 'herring', 3);
+          g.fishSchool.fishes.push(nf);
+        }
+        if (i === 180 && g.boss && g.boss.spawn && !g.boss.active) {
+          g.boss.spawn({ x: c.x, y: c.y });
+          g.boss.maxHp *= 8; g.boss.hp = g.boss.maxHp;
+          bossSpawned = true;
+        }
+        if (i === 420 && g.boss && g.boss.active && !g.boss.enraged && g.boss._enrage) {
+          g.boss._enrage(g.events, [p.ship]);
+          enraged = true;
+        }
+        if (i === 300 && p.frost && !p.frost.evolved) g._evolve(p, 'frost');
+        if (i % 45 === 0 && g._tryDash) g._tryDash(p);
+        if (i % 90 === 0 && g._castSkill) g._castSkill(p);
+        const hs = g.hitstop > 0, sm = g.slowmo > 0, lu = !!(g.levelup && g.levelup.active);
+        if (hs) { hsFrames++; freezeRun++; if (freezeRun > maxFreezeRun) maxFreezeRun = freezeRun; } else freezeRun = 0;
+        if (sm) slowmoFrames++;
+        if (lu) lvFrames++;
+        if (g.levelup && g.levelup.active) {
+          for (let ci = 0; ci < g.levelup.choices.length; ci++) {
+            if (!g.levelup.isPicked(ci) && g.levelup.canSelect(ci)) { g._pickChoice(ci); break; }
+          }
+        }
+        const t0 = performance.now();
+        g.update(1 / 60);
+        samples.push(+(performance.now() - t0).toFixed(3));
+      }
+      totalFires = fireFrames.length - firesBefore;
+      samples.sort((a, b) => a - b);
+      const q = (a, k) => a[Math.min(a.length - 1, Math.floor(a.length * k))] || 0;
+      // 主炮开火间隔（帧）：排除进化慢动作窗口（dt×0.25 的演出段）
+      const fireIv = [];
+      for (let i = 1; i < fireFrames.length; i++) {
+        const d = fireFrames[i] - fireFrames[i - 1];
+        if (d > 0) fireIv.push({ d, at: fireFrames[i] });
+      }
+      // 移除进化慢动作窗口（约 frame 300 起 90 帧内）的间隔做“常规战斗间隔”统计
+      const normalIv = fireIv.filter((x) => x.at < 290 || x.at > 400).map((x) => x.d);
+      const expectedFrames = Math.round(p.cannon.interval * 60);
+      const maxNormalGap = normalIv.length ? Math.max(...normalIv) : 0;
+
+      // ── 3) 命中/击杀特效对象池与同屏上限
+      const poolInfo = {};
+      poolInfo.vfxLit = g.vfx.parts.filter((x) => x.t > 0).length;
+      for (let i = 0; i < 400; i++) {
+        g.vfx.hit({ type: i % 3 === 0 ? 'kill' : 'hit', x: p.ship.x + (i % 17) * 6 - 50, y: p.ship.y + (i % 13) * 5 - 30, damage: 40, kind: i % 9 === 0 ? 'elite' : undefined, src: 'cannon' }, i % 3, i * 0.7);
+      }
+      poolInfo.vfxLive = g.vfx.parts.filter((x) => x.t > 0).length;
+      poolInfo.vfxCap = g.vfx.cap;
+      poolInfo.vfxArray = g.vfx.parts.length;
+      poolInfo.vfxRings = g.vfx.rings.length;
+      poolInfo.vfxRingLive = g.vfx.rings.filter((x) => x.t > 0).length;
+      for (let i = 0; i < 80; i++) { g.fx._last = {}; g.fx.spawn('hitSpark', p.ship.x, p.ship.y, {}); }
+      poolInfo.fxItems = g.fx.items.length;
+      poolInfo.fxMax = g.fx.qc.max;
+      poolInfo.fxHitSpark = g.fx.items.filter((it) => it.id === 'hitSpark').length;
+      for (let i = 0; i < 120; i++) g.hud._addImpact(p.ship.x, p.ship.y, i % 3, 'cannon');
+      poolInfo.hudImpacts = g.hud.impacts.length;
+      poolInfo.hudImpactLimit = g.hud._impactLimit();
+      for (let i = 0; i < 220; i++) g.hud.onEvent({ type: 'kill', x: p.ship.x, y: p.ship.y, score: 5, xp: 1, kind: 'herring' });
+      poolInfo.hudFloaters = g.hud.floaters.length;
+      poolInfo.hudMaxFloaters = g.hud._maxFloaters;
+      // 经验球上限 + 回收池
+      g.xpOrbs.length = 0;
+      for (let i = 0; i < orb.max + 80; i++) g._dropXp({ x: p.ship.x + (i % 30), y: p.ship.y + (i % 20), xp: 1 });
+      poolInfo.xpOrbs = g.xpOrbs.length;
+      poolInfo.xpMax = orb.max;
+      for (const o of g.xpOrbs) o.t = 0;
+      g._updateOrbs(0.01);
+      poolInfo.xpPool = g._xpOrbPool.length;
+      // 进化炮燃烧海面对象池 + 上限
+      if (g._eventsCleanup) g._eventsCleanup();
+      g.events.length = 0;
+      for (let i = 0; i < 220; i++) p.cannon._explode(p.ship.x + (i % 20), p.ship.y + (i % 7), 10, [], g.events, false);
+      poolInfo.burnLive = p.cannon.burning.length;
+      g.events.length = 0;
+      p.cannon.update(3.0, [], g.events);
+      poolInfo.burnPool = p.cannon._burnPool.length;
+      poolInfo.burnAfter = p.cannon.burning.length;
+      g.events.length = 0;
+
+      // ── 4) 升级面板 / 暂停不卡死
+      if (g.levelup && g.levelup.active) g.levelup._hardClose();
+      p.pendingLevels = 0; g._pendingLevels = 0;
+      const fill = g._fillerChoices().slice(0, 2);
+      g.levelup.open(fill, null, { free: true, ad: false, used: false }, p.weapons, null, { picks: 2, evolved: {}, kind: 'level' });
+      for (let i = 0; i < 8; i++) g.update(1 / 60);
+      const lvPick1 = g._pickChoice(0);
+      for (let i = 0; i < 6; i++) g.update(1 / 60);
+      let lvIdx = -1;
+      for (let i = 0; i < g.levelup.choices.length; i++) {
+        if (!g.levelup.isPicked(i) && g.levelup.canSelect(i)) { lvIdx = i; break; }
+      }
+      const lvPick2 = lvIdx >= 0 ? g._pickChoice(lvIdx) : false;
+      const lvClosed = !g.levelup.active;
+      const tPause0 = g.director.time;
+      const pausedOpen = g.openPause();
+      for (let i = 0; i < 12; i++) g.update(1 / 60);
+      const tPause1 = g.director.time;
+      const pausedClosed = g.closePause(true);
+
+      return {
+        normalDx, hitstopMoveDx, hitstopStillOn, firedDuringHitstop,
+        frames: FRAMES,
+        update: { p50: +q(samples, 0.5).toFixed(3), p95: +q(samples, 0.95).toFixed(3), p99: +q(samples, 0.99).toFixed(3), max: +q(samples, 1).toFixed(2) },
+        hitstopFrames: hsFrames, hitstopRatio: +(hsFrames / FRAMES).toFixed(3), maxFreezeRun,
+        slowmoFrames, lvFrames,
+        shipUpdates, cannonUpdates, totalFires, expectedFrames, maxNormalGap,
+        normalIvCount: normalIv.length,
+        bossActive: !!(g.boss && g.boss.active), bossSpawned, enraged,
+        fishAlive: g.fishSchool.aliveCount,
+        skillDashCount: p.actions ? p.actions.stats.dash : 0,
+        skillChargeShots: p.actions ? p.actions.stats.chargeShots : 0,
+        pool: poolInfo,
+        lvPick1, lvPick2, lvClosed, pausedOpen, pausedClosed, pauseDelta: +(tPause1 - tPause0).toFixed(3),
+      };
+    }""")
+    upd = res["update"]
+    checker.ok("P21-17 性能: 持续移动+普攻+32敌+技能 更新耗时 p95≤4ms / p99≤8ms",
+               upd["p50"] <= 2 and upd["p95"] <= 4 and upd["p99"] <= 8, str(upd))
+    checker.ok("P21-17 输入→移动响应 ≤2 帧（常态第 1 帧位移>0）", res["normalDx"] > 0, str(res["normalDx"]))
+    checker.ok("P21-17 顿帧不冻走位：命中顿帧期间第 1 帧仍响应输入位移",
+               res["hitstopMoveDx"] > 0 and res["hitstopStillOn"], str({"d": res["hitstopMoveDx"], "hs": res["hitstopStillOn"]}))
+    checker.ok("P21-17 顿帧不拖开火：顿帧期间炮冷却推进并到点开火", res["firedDuringHitstop"], str(res["firedDuringHitstop"]))
+    checker.ok("P21-17 顿帧预算：占比 ≤ 0.16 且单次连续顿帧 ≤ 8 帧",
+               res["hitstopRatio"] <= 0.16 and res["maxFreezeRun"] <= 8,
+               str({"ratio": res["hitstopRatio"], "maxRun": res["maxFreezeRun"]}))
+    checker.ok("P21-17 玩家/武器每帧都推进（无跳帧冻结）",
+               res["shipUpdates"] >= res["frames"] and res["cannonUpdates"] >= res["frames"],
+               str({"ship": res["shipUpdates"], "cannon": res["cannonUpdates"], "frames": res["frames"]}))
+    checker.ok("P21-17 连续开火间隔稳定：常规战斗段主炮最大间隔 ≤ 期望+4 帧",
+               res["totalFires"] > 10 and res["maxNormalGap"] <= res["expectedFrames"] + 4,
+               str({"maxGap": res["maxNormalGap"], "expected": res["expectedFrames"], "fires": res["totalFires"], "iv": res["normalIvCount"]}))
+    checker.ok("P21-17 技能/冲刺在持续移动场景正常运转",
+               res["skillDashCount"] >= 1 and res["skillChargeShots"] >= 1,
+               str({"dash": res["skillDashCount"], "charge": res["skillChargeShots"]}))
+    checker.ok("P21-17 场景覆盖：Boss 上涌/转阶段与 32 敌人在线",
+               res["bossSpawned"] and res["enraged"] and res["fishAlive"] >= 16,
+               str({"boss": res["bossSpawned"], "enrage": res["enraged"], "fish": res["fishAlive"]}))
+    pl = res["pool"]
+    checker.ok("P21-17 命中/击杀粒子池：固定容量，不越界",
+               pl["vfxLive"] <= pl["vfxCap"] and pl["vfxArray"] == 720 and pl["vfxCap"] <= 720 and pl["vfxRingLive"] <= 72,
+               str({"live": pl["vfxLive"], "cap": pl["vfxCap"], "arr": pl["vfxArray"], "rings": pl["vfxRingLive"]}))
+    checker.ok("P21-17 像素命中特效：同屏上限与同 id 封顶",
+               pl["fxItems"] <= pl["fxMax"] and pl["fxHitSpark"] <= 2 and pl["fxMax"] <= 9,
+               str({"items": pl["fxItems"], "max": pl["fxMax"], "hitSpark": pl["fxHitSpark"]}))
+    checker.ok("P21-17 HUD 冲击形/飘字：同屏上限 + 对象池回收",
+               pl["hudImpacts"] <= pl["hudImpactLimit"] and pl["hudFloaters"] <= pl["hudMaxFloaters"],
+               str({"impacts": pl["hudImpacts"], "impLim": pl["hudImpactLimit"], "floaters": pl["hudFloaters"], "flLim": pl["hudMaxFloaters"]}))
+    checker.ok("P21-17 经验球上限与对象池回收",
+               pl["xpOrbs"] <= pl["xpMax"] and pl["xpPool"] > 0, str({"orbs": pl["xpOrbs"], "max": pl["xpMax"], "pool": pl["xpPool"]}))
+    checker.ok("P21-17 燃烧海面对象池 + 上限 128",
+               pl["burnLive"] <= 128 and pl["burnAfter"] == 0 and pl["burnPool"] > 0,
+               str({"live": pl["burnLive"], "after": pl["burnAfter"], "pool": pl["burnPool"]}))
+    checker.ok("P21-17 升级面板双选可完成且关闭、暂停不推进世界",
+               res["lvPick1"] and res["lvPick2"] and res["lvClosed"] and res["pausedOpen"] and res["pausedClosed"] and abs(res["pauseDelta"]) < 0.06,
+               str({"p1": res["lvPick1"], "p2": res["lvPick2"], "closed": res["lvClosed"], "pOpen": res["pausedOpen"], "pClose": res["pausedClosed"], "pDelta": res["pauseDelta"]}))
+    page_clean(checker, "P21-17 性能与流畅度", page, errs)
+    ctx.close()
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,runs,monkey,perf")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -3105,6 +3350,8 @@ def main():
                     test_p18_c4(browser, base, checker)
                 if do_all or "b5" in only:
                     test_b5_longline(browser, base, checker)
+                if do_all or "perf" in only:
+                    test_p21_17_perf(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:
