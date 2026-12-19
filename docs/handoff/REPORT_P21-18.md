@@ -101,4 +101,4 @@ python3 docs/review/p21/18/tools/capture_18.py      # 三视口/录屏/HUD 对�
 python3 docs/review/p21/18/tools/probe_extra_18.py  # 船型同步/再战/双人/锁定/关闭
 ```
 
-分支推送：见 `docs/review/p21/18/ls-remote.txt`（推送后补录）。
+- 推送：已推送 `origin/deliver/P21-18`（非 force；未推 `main` / `p20/integration`）；PAT 仅经临时 `GIT_ASKPASS` 注入，未落盘、未进 remote URL / commit message / 本报告 / 日志，脚本用后已删除。远程证明见 `docs/review/p21/18/ls-remote.txt`（记录代码+证据提交 `d6db582` 已上远端；本报告补录提交见 `git log -1`）。
