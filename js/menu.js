@@ -271,16 +271,18 @@ export class Menu {
       blueprint: s.blueprint || null,
     }));
     // P21-18/P21-10：恢复在用船型（meta.ship 为主，SHIP_KEY 兼容旧记录；蓝图船做持有校验）
+    let savedShipId = '';
     try {
-      const sid = this.meta && this.meta.shipId ? this.meta.shipId() : 'sail';
-      const si = this.ships.findIndex((s) => s.id === sid);
+      savedShipId = this.meta && this.meta.shipId ? this.meta.shipId() : 'sail';
+      const si = this.ships.findIndex((s) => s.id === savedShipId);
       if (si >= 0) this.selectedShip = si;
     } catch (e) { /* 旧档/坏档回落帆船 */ }
     try {
       const saved = parseSaveRaw(readStored(SHIP_KEY, '')).data;
       const id = saved && saved.id;
       const idx = this.ships.findIndex((s) => s.id === id);
-      if (idx >= 0 && (!this.ships[idx].blueprint || this._shipDefOwned(this.ships[idx]))) {
+      if (idx >= 0 && (!this.ships[idx].blueprint || this._shipDefOwned(this.ships[idx]))
+        && (savedShipId === 'sail' || !savedShipId)) {
         this.selectedShip = idx;
         if (this.meta && this.meta.setShip && this.meta.shipId() !== id) this.meta.setShip(id);
       }
@@ -3248,6 +3250,7 @@ export class Menu {
     this._normalizeShip();
     const ship = this.ships[this.selectedShip];
     if (ship && this.meta && this.meta.setShip && this.meta.shipId() !== ship.id) this.meta.setShip(ship.id);
+    if (ship) { try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) { /* ignore */ } }
     this.closePrep();
     this._lastSfx = 'ui_confirm';
     return 'start';
@@ -3276,6 +3279,7 @@ export class Menu {
       if (idx >= 0) {
         this.selectedShip = idx;
         if (this.meta && this.meta.setShip) this.meta.setShip(ship.id);
+        try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) { /* ignore */ }
         this._prepMsg = `已设为在用 · ${ship.name}`;
         this._lastSfx = 'ui_toggle';
       }
