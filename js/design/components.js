@@ -876,6 +876,80 @@ export function IconBadge(ctx, r, opts = {}) {
 }
 
 // 安全区：返回扣除刘海/圆角后的可用矩形；绘制与点击共用
+// P21-13 列表行（统一组件）：纸面/深墨两种语境，支持默认/按下/不可用/锁定四态；
+// 命中区与绘制同源（hit）≥44px。用于手记抽屉、模式列表等纵向入口。
+export function ListRow(ctx, r, opts = {}) {
+  const b = rectOf(r);
+  const state = opts.disabled ? 'disabled' : (opts.locked ? 'locked' : (opts.pressed ? 'pressed' : 'default'));
+  const dark = opts.tone === 'dark';
+  const paper = !dark;
+  const pressed = state === 'pressed';
+  const disabled = state === 'disabled' || state === 'locked';
+  const y = b.y + (pressed ? 1 : 0);
+  const fill = paper
+    ? (disabled ? C.paperDim : (pressed ? C.paperDim : C.paperHi))
+    : (disabled ? alpha(C.ink3, 0.55) : (pressed ? C.ink3 : alpha(C.ink2, 0.92)));
+  const ink = paper ? (disabled ? alpha(C.paperInkSoft, 0.55) : C.paperInk) : (disabled ? C.boneFaint : C.bone);
+  const sub = paper ? alpha(C.paperInkSoft, disabled ? 0.5 : 0.85) : (disabled ? C.boneFaint : C.boneDim);
+  ctx.save();
+  if (opts.alpha != null) ctx.globalAlpha *= opts.alpha;
+  if (!disabled) {
+    cutPath(ctx, { x: b.x, y: y + 2, w: b.w, h: b.h }, RADIUS.cutSm + 2);
+    ctx.fillStyle = alpha(C.shadow, paper ? 0.22 : 0.42);
+    ctx.fill();
+  }
+  cutPath(ctx, { x: b.x, y, w: b.w, h: b.h }, RADIUS.cutSm + 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (paper && !disabled) {
+    ctx.save(); cutPath(ctx, { x: b.x, y, w: b.w, h: b.h }, RADIUS.cutSm + 2); ctx.clip();
+    paperGrain(ctx, { x: b.x, y, w: b.w, h: b.h }, { clip: false, lines: 3, stains: 0 });
+    ctx.restore();
+  }
+  ctx.strokeStyle = disabled
+    ? (paper ? alpha(C.paperShadow, 0.45) : alpha(C.boneFaint, 0.24))
+    : (opts.active ? C.cinnabar : (paper ? alpha(C.paperShadow, 0.9) : alpha(C.brass, opts.borderAlpha == null ? 0.62 : opts.borderAlpha)));
+  ctx.lineWidth = opts.active ? 1.5 : STROKE.hair;
+  cutPath(ctx, { x: b.x + 0.5, y: y + 0.5, w: b.w - 1, h: b.h - 1 }, Math.max(0, RADIUS.cutSm + 1));
+  ctx.stroke();
+  let tx = b.x + (opts.pad == null ? 14 : opts.pad);
+  const cy = y + b.h / 2;
+  if (opts.icon) {
+    const is = Math.min(20, b.h * 0.46);
+    glyph(ctx, opts.icon, tx + is / 2, cy, is, disabled ? sub : (paper ? C.paperInk : C.brass), 1.4);
+    tx += is + 8;
+  }
+  const size = opts.size || Math.max(12, Math.min(15, b.h * 0.34));
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = ink;
+  ctx.font = `bold ${size}px ${FONT.display}`;
+  const arrowW = opts.arrow === false ? 0 : 22;
+  ctx.fillText(String(opts.label || ''), Math.round(tx), Math.round(cy + 1), Math.max(20, b.x + b.w - tx - arrowW - 8));
+  if (opts.note) {
+    ctx.font = `${Math.max(10, size - 3)}px ${FONT.body}`;
+    ctx.fillStyle = sub;
+    ctx.textAlign = 'right';
+    ctx.fillText(String(opts.note), Math.round(b.x + b.w - (arrowW ? 24 : 12)), Math.round(cy + 1), Math.max(20, b.w * 0.46));
+  }
+  if (arrowW) {
+    const ax = b.x + b.w - 14, ay = cy;
+    ctx.strokeStyle = disabled ? sub : (paper ? alpha(C.paperInk, 0.72) : C.brass);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
+    ctx.stroke();
+  }
+  if (state === 'locked') {
+    ctx.fillStyle = sub;
+    ctx.textAlign = 'right';
+    ctx.font = `bold 10px ${FONT.body}`;
+    ctx.fillText('未解锁', Math.round(b.x + b.w - 30), Math.round(cy + 1));
+  }
+  ctx.restore();
+  return { state, rect: { x: b.x, y: b.y, w: b.w, h: b.h } };
+}
+
 export function safeRect(w, h, safe = {}, pad = 0) {
   const l = Math.max(0, safe.left || 0) + pad;
   const t = Math.max(0, safe.top || 0) + pad;

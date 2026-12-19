@@ -3679,8 +3679,8 @@ export class Hud {
         const accent = cue ? (cue.color || C.bone) : C.bone;
         const mainRaw = cue ? (cue.line || '处 决') : '处 决';
         const subRaw = cue
-          ? `BOSS 斩杀 · ${cue.name} · 遗物散落海面`
-          : 'BOSS 斩杀 · 遗物散落海面';
+          ? `巨兽斩杀 · ${cue.name} · 遗物散落海面`
+          : '巨兽斩杀 · 遗物散落海面';
         ctx.save();
         // 上下两条横向水线先夹住画面，中间处决文案砸下；不用全屏泛白
         ctx.globalAlpha = Math.min(1, k * 2) * (lowFx ? 0.5 : 0.8);
@@ -3721,24 +3721,8 @@ export class Hud {
     }
     this._renderIntro(ctx, w, h);
     this._renderBossIntro(ctx, w, h, extra);
-    // 关键演出可跳过：底部一行轻提示，不影响战斗主区域
-    // （进化条由 Game 在世界层绘制，自带跳过提示，这里不再重复画）
-    if (this.intro || this.bossIntro) {
-      const cue = this.bossIntro && this.bossIntro.mode === 'rage' ? '' : '点 击 任 意 处 跳 过';
-      if (cue) {
-        ctx.save();
-        ctx.globalAlpha = 0.52;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = `bold 10px ${T.font}`;
-        ctx.strokeStyle = tokAlpha(C.inkWash, 0.8);
-        ctx.lineWidth = 3;
-        ctx.strokeText(cue, Math.round(w / 2), Math.round(h - 18));
-        ctx.fillStyle = tokAlpha(C.paperHi, 0.86);
-        _snapText(ctx, cue, w / 2, h - 18);
-        ctx.restore();
-      }
-    }
+    // 关键演出保留「点击任意处跳过」的输入行为（game.input.onTap），不再在底部叠一行提示字，
+    // 避免竖屏下与暂停/动作按钮热区视觉相压。
   }
 
   // P20-04 模态期紧凑战斗状态条：血量/经验/等级/阶段 + 击杀/时间 + Boss 预警仍可读，

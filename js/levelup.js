@@ -888,7 +888,7 @@ export class LevelUp {
     const rowH = 20;
 
     // 页眉第 1 行：小眉 + 标题（提示只做一行小眉，不铺大段说明）
-    fillText(ctx, this.hint || this.eyebrow || 'T I D E   G A T E', w / 2, hd.y + (compact ? 8 : 10), {
+    fillText(ctx, this.hint || this.eyebrow || '潮 流 闸 口 · 择 卡', w / 2, hd.y + (compact ? 8 : 10), {
       size: TYPE.tiny, weight: 'bold', color: this.hint ? C.brassHi : tokAlpha(C.brass, 0.9), align: 'center',
     });
     const titleText = this.title || (this.playerId === null ? '潮 流 闸 口' : `P${this.playerId + 1} · 潮 流 闸 口`);

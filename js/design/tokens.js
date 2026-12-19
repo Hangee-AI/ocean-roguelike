@@ -136,6 +136,7 @@ export const MOTION = Object.freeze({
   fast: 0.12,
   panel: 0.20,
   page: 0.36,
+  count: 0.90,
   ease: 'cubic-bezier(0.22, 1, 0.36, 1)',
   easeOut(k) {
     const x = Math.max(0, Math.min(1, k));

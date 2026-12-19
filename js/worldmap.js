@@ -830,7 +830,7 @@ export class WorldMap {
 
     ctx.fillStyle = C.brassDeep;
     ctx.font = `bold 10px ${FONT.body}`;
-    snapText(ctx, st.quick ? 'Q U I C K  S A I L' : `H A I  T U · ${String(idx).padStart(2, '0')}`, left, y);
+    snapText(ctx, st.quick ? '快 速 启 航' : `海 图 · ${String(idx).padStart(2, '0')}`, left, y);
     y += compact ? 20 : 24;
     ctx.fillStyle = C.paperInk;
     ctx.font = `bold ${compact ? 19 : 23}px ${FONT.display}`;
@@ -891,14 +891,14 @@ export class WorldMap {
       ctx.fillStyle = C.paperInkSoft;
       ctx.font = `10px ${FONT.body}`;
       if (!compact && !st.quick) {
-        clipText(ctx, `BOSS：${r.boss} · 遗物 ${r.relics[0]}–${r.relics[1]} · 修正：${r.mods.join(' / ')}`, left, y, p.w - pad * 2);
+        clipText(ctx, `巨兽：${r.boss} · 遗物 ${r.relics[0]}–${r.relics[1]} · 修正：${r.mods.join(' / ')}`, left, y, p.w - pad * 2);
         y += 15;
       }
       if (!compact) {
         ctx.fillStyle = C.paperInkSoft;
         ctx.font = `11px ${FONT.body}`;
         const descLines = wrapText(ctx, st.quick
-          ? '直接进入标准幸存者局：3 分钟、自动开火、升级双选、割草 + BOSS。'
+          ? '直接进入标准幸存者局：3 分钟、自动开火、升级双选、割草 + 巨兽。'
           : r.desc, p.w - pad * 2, 3);
         for (const ln of descLines) {
           if (y > clipBottom - 10) break;

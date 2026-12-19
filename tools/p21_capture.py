@@ -305,9 +305,9 @@ def setup_screen(page, screen: str, vp):
         elif screen == 'contract':
             page.evaluate("""() => {
               const g = window.__game;
-              if (g.contracts && g.contracts.offer) {
-                try { g.contracts.offer('heavyTide'); } catch (e) {}
-                if (g.contracts.activeOffer) g.contracts.time = 1.2;
+              if (g.contracts && g.contracts.openOffer) {
+                try { g.contracts.openOffer('heavyTide'); } catch (e) {}
+                if (g.contracts.activeOffer) g.contracts.activeOffer.t = 1.2;
               }
               g.render(); g.render();
             }""")

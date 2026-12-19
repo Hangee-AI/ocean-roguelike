@@ -415,11 +415,13 @@ export class Result {
       this._noticeT = Math.max(0, this._noticeT - dt);
       if (this._noticeT === 0) this.notice = '';
     }
-    // 分数 0.9 秒滚到目标；评级盖章在 0.45 秒后弹出
+    // P21-13：分数按统一时长/缓动滚到目标（MOTION.count + easeOut），不随帧率漂移
     if (this.stats) {
       const target = this.stats.score || 0;
-      this.shownScore += (target - this.shownScore) * Math.min(1, dt * 5.2);
-      if (Math.abs(target - this.shownScore) < 1) this.shownScore = target;
+      const dur = (MOTION && MOTION.count) || 0.9;
+      const k = Math.max(0, Math.min(1, (this.time - 0.12) / dur));
+      const shown = target * MOTION.easeOut(k);
+      this.shownScore = k >= 1 ? target : shown;
     }
     this.gradeK = Math.max(0, Math.min(1, (this.time - 0.45) / 0.28));
   }
@@ -581,7 +583,7 @@ export class Result {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = tokAlpha(C.cinnabarDim, 0.9);
     ctx.font = `bold 10px ${FONT.body}`;
-    ctx.fillText(`航 海 手 记${mapName ? ` · ${mapName}` : ''} · 种子 ${s.seed}`, Math.round(innerX), Math.round(y + 10));
+    ctx.fillText(`航 海 手 记${mapName ? ` · ${mapName}` : ''}`, Math.round(innerX), Math.round(y + 10));
     y += portrait ? 20 : 18;
     const sealSize = portrait ? 46 : 50;
     const titleMaxW = innerW - (s.pvp ? 0 : sealSize + 18);
