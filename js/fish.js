@@ -1544,22 +1544,23 @@ export class FishSchool {
         if (this._fx >= 1) {
           const pulse = 0.5 + 0.5 * Math.sin(f.wobble * 0.75);
           ctx.save();
-          ctx.globalAlpha *= 0.16 + pulse * 0.1;
+          // P21-12：压掉大面积椭圆光晕（旧版像一块重复光斑），只留一圈可读的词缀环
+          ctx.globalAlpha *= 0.06 + pulse * 0.04;
           ctx.fillStyle = ring;
           ctx.beginPath();
-          ctx.ellipse(0, 0, r * 2.25, r * 1.28, 0, 0, TWO_PI);
+          ctx.ellipse(0, 0, r * 2.05, r * 1.16, 0, 0, TWO_PI);
           ctx.fill();
           ctx.restore();
         }
         ctx.save();
         ctx.globalAlpha = clamp(submerge, 0.58, 0.96) * 0.9;
         ctx.strokeStyle = ring;
-        ctx.lineWidth = f.affix ? 2.6 : 2.2;
+        ctx.lineWidth = f.affix ? 2.2 : 1.8;
         ctx.beginPath();
-        ctx.arc(0, 0, r * 1.72, 0, TWO_PI);
+        ctx.arc(0, 0, r * 1.68, 0, TWO_PI);
         ctx.stroke();
         // 第二道断续弧：远看是光环，不是普通鱼的高光边
-        ctx.globalAlpha *= 0.62;
+        ctx.globalAlpha *= 0.5;
         const spin = f.wobble * 0.35;
         for (let i = 0; i < 3; i++) {
           const a0 = spin + i * 2.09;

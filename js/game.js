@@ -7990,6 +7990,8 @@ export class Game {
     if (this.runEvents && this.runEvents.renderOver) this.runEvents.renderOver(ctx, cam, this.sea.time);
     if (this.contractBoard && this.contractBoard.render) this.contractBoard.render(ctx, cam, this.sea.time);
     this._renderGulls(ctx, cam);
+    // P21-12：背景退后 + 逐图大气色/动态环境 + 玩家聚焦微光（只绘制，不动逻辑）
+    this._renderSceneMood(ctx, cam, this.sea.time);
 
     // ④ 尾迹与船头白沫：泡沫压成扁椭圆，船头水花带一点向上的水芒
     for (const p of this.wakeParticles) {
@@ -8284,6 +8286,27 @@ export class Game {
     // 玩家船体压在所有战斗特效之上：电弧/水花/冲击环都不得盖住船体轮廓
     for (const p of this.players) {
       if (p.wreck) continue;
+      const psx = p.ship.x - cam.x, psy = p.ship.y - cam.y;
+      const pr = p.ship.radius || 20;
+      // P21-12：船底墨影（把船从海面托起来）+ 双人模式识别弧（1P 灯金 / 2P 青碧）
+      ctx.save();
+      ctx.globalAlpha = 0.42;
+      ctx.fillStyle = '#020a0c';
+      ctx.beginPath();
+      ctx.ellipse(psx + 3, psy + 6, pr * 1.28, pr * 0.84, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      if (this.players.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = p.id === 0 ? '#f0c060' : '#7fe0e8';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = 0.82;
+        ctx.beginPath();
+        ctx.arc(psx, psy, pr * 1.78, Math.PI * 0.16, Math.PI * 0.84);
+        ctx.stroke();
+        ctx.restore();
+      }
       // 海藻斗篷：船体半透明，视觉上明确"隐身中"
       const cloaked = p.buffs.cloak > 0;
       if (cloaked) { ctx.save(); ctx.globalAlpha = 0.42; }
@@ -9210,6 +9233,147 @@ export class Game {
   // 深渊裂谷：只有漩涡图有 map.trench，其它图直接跳过
   // P18-E2：绘本浪纹——世界锚定的粗墨浪脊 + 纸色受光弧，把海面从"泥水渐变"拉回成画出来的海
   // P20-08：P20-06 海图徽章作为海床铜印（低透明度、压在实体与预警之下，只做海域身份）
+  // P21-12 画面层级：在背景/地标/海鸟之后压一层薄墨，让实体（鱼群/弹幕/船）从背景里跳出来；
+  // 再叠逐图主色与动态环境元素（确定性哈希，不消费 Math.random，不影响玩法随机流）。
+  _renderSceneMood(ctx, cam, t) {
+    const w = this.viewW, h = this.viewH;
+    if (!(w > 0 && h > 0)) return;
+    const tier = this.renderTier || 'high';
+    const map = this.mapGen && this.mapGen.map;
+    const style = (this._biome && this._biome.style) || (map && (map.styleId || (map.fx && map.fx.style))) || 'lagoon';
+    const MOOD = {
+      lagoon: [96, 208, 198, 0.065],
+      strait: [150, 214, 238, 0.075],
+      isles: [255, 194, 116, 0.060],
+      abyss: [128, 196, 150, 0.065],
+      vortex: [116, 126, 232, 0.080],
+    };
+    const M = MOOD[style] || MOOD.lagoon;
+    ctx.save();
+    // ① 背景压暗 + 顶部逐图主色：合并为一次全屏渐变填充（比两层全屏填充省一半像素带宽）
+    const veil = tier === 'low' ? 0.10 : 0.16;
+    const mix = (c, m, k) => Math.round(c * (1 - k) + m * k);
+    // 只覆盖上半屏（45%）做背景退后与逐图主色；外圈压暗交给既有 postfx 径向聚焦，省全屏填充带宽
+    const bandH = h * 0.45;
+    const tint = ctx.createLinearGradient(0, 0, 0, bandH);
+    tint.addColorStop(0, `rgba(${mix(3, M[0], 0.22)},${mix(13, M[1], 0.22)},${mix(15, M[2], 0.22)},${veil + M[3]})`);
+    tint.addColorStop(0.6, `rgba(${mix(3, M[0], 0.10)},${mix(13, M[1], 0.10)},${mix(15, M[2], 0.10)},${veil})`);
+    tint.addColorStop(1, 'rgba(3,13,15,0)');
+    ctx.fillStyle = tint;
+    ctx.fillRect(-24, -24, w + 48, bandH + 24);
+
+    const mod = (v, m) => ((v % m) + m) % m;
+    const h1 = (i, k) => {
+      const v = Math.sin(i * 127.1 + k * 311.7 + 0.37) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    // ③ 逐图动态环境元素：每图至少 1 种常驻动态（低画质只保留最轻的一层）
+    if (tier !== 'low') {
+      if (style === 'lagoon') {
+        // 环礁：暖色浅水光带 + 漂浮孢点
+        for (let i = 0; i < 3; i++) {
+          const y0 = mod(i * h * 0.27 + t * 7, h + 120) - 60;
+          ctx.globalAlpha = 0.055 + 0.02 * Math.sin(t * 0.5 + i);
+          ctx.strokeStyle = '#8fe0d2';
+          ctx.lineWidth = 14 + i * 6;
+          ctx.beginPath();
+          for (let x = -20; x <= w + 20; x += 48) {
+            const yy = y0 + Math.sin(x * 0.012 + t * 0.4 + i * 1.7) * 12;
+            if (x === -20) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+          }
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(214,238,196,0.15)';
+        for (let i = 0; i < 10; i++) {
+          const px = mod(i * 197 + Math.sin(t * 0.3 + i) * 26 - cam.x * 0.2, w + 30) - 15;
+          const py = mod(i * 113 + t * (4 + (i % 3) * 2) - cam.y * 0.15, h + 30) - 15;
+          ctx.fillRect(px, py, 1.6, 1.6);
+        }
+      } else if (style === 'strait') {
+        // 冰裂海峡：斜向吹雪 + 冷雾带
+        ctx.fillStyle = 'rgba(226,242,244,0.19)';
+        for (let i = 0; i < 26; i++) {
+          const px = mod(i * 173 + t * (26 + (i % 4) * 7) - cam.x * 0.35, w + 40) - 20;
+          const py = mod(i * 97 + t * (18 + (i % 3) * 5) - cam.y * 0.35, h + 40) - 20;
+          const sz = 1 + (i % 3) * 0.6;
+          ctx.fillRect(px, py, sz * 1.8, sz);
+        }
+        const fy = mod(t * 5, h + 160) - 80;
+        ctx.fillStyle = 'rgba(190,224,232,0.035)';
+        ctx.fillRect(0, fy - 56, w, 112);
+        ctx.fillStyle = 'rgba(190,224,232,0.04)';
+        ctx.fillRect(0, fy - 22, w, 44);
+      } else if (style === 'isles') {
+        // 渔村浅滩：上升灯烬 + 暖色水雾
+        for (let i = 0; i < 16; i++) {
+          const px = mod(i * 211 + Math.sin(t * 0.35 + i) * 18 - cam.x * 0.3, w + 30) - 15;
+          const life = mod(t * (0.12 + (i % 5) * 0.03) + h1(i, 3), 1);
+          const py = h - mod(i * 67 + life * h * 0.9, h + 20) + 10;
+          ctx.globalAlpha = Math.sin(life * Math.PI) * 0.35;
+          ctx.fillStyle = i % 3 === 0 ? '#ffe0a0' : '#f0b060';
+          ctx.beginPath();
+          ctx.arc(px, py, 1.3 + (i % 3) * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgba(240,176,84,0.028)';
+        ctx.fillRect(0, h * 0.68, w, h * 0.32);
+      } else if (style === 'abyss') {
+        // 沉船墓场：低绿雾带 + 游魂微光
+        for (let i = 0; i < 2; i++) {
+          const fy = h * (0.38 + i * 0.24) + Math.sin(t * 0.25 + i * 2) * 14;
+          ctx.fillStyle = i === 0 ? 'rgba(120,206,158,0.032)' : 'rgba(120,206,158,0.024)';
+          ctx.fillRect(0, fy - h * 0.09, w, h * 0.18);
+        }
+        const fx = mod(t * 11 - cam.x * 0.2, w + 240) - 120;
+        ctx.fillStyle = 'rgba(120,206,158,0.04)';
+        ctx.fillRect(fx - w * 0.18, h * 0.32, w * 0.36, h * 0.34);
+        ctx.fillStyle = 'rgba(176,240,196,0.20)';
+        for (let i = 0; i < 9; i++) {
+          const px = mod(i * 241 + Math.sin(t * 0.22 + i * 1.3) * 30 - cam.x * 0.28, w + 30) - 15;
+          const py = mod(i * 131 + t * (3 + (i % 3) * 2) - cam.y * 0.2, h + 30) - 15;
+          ctx.fillRect(px - 2, py, 4, 1);
+          ctx.fillRect(px, py - 2, 1, 4);
+        }
+      } else if (style === 'vortex') {
+        // 深渊裂谷：吸力暗流弧 + 深紫孢点
+        for (let i = 0; i < 2; i++) {
+          ctx.globalAlpha = 0.10 + 0.04 * Math.sin(t * 0.6 + i * 2.1);
+          ctx.strokeStyle = i === 0 ? '#7d8cf0' : '#a08cf0';
+          ctx.lineWidth = 2 + i;
+          ctx.beginPath();
+          for (let x = -30; x <= w + 30; x += 36) {
+            const yy = h * (0.34 + i * 0.26) + Math.sin(x * 0.008 - t * (0.5 + i * 0.2) + i * 2.4) * (22 + i * 8);
+            if (x === -30) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+          }
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(170,160,255,0.20)';
+        for (let i = 0; i < 10; i++) {
+          const px = mod(i * 227 + t * (8 + (i % 4) * 4) - cam.x * 0.3, w + 30) - 15;
+          const py = mod(i * 151 + t * (5 + (i % 3) * 3) - cam.y * 0.25, h + 30) - 15;
+          ctx.fillRect(px, py, 1.8, 1.8);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    // ④ 玩家聚焦微光：只提亮船周一小圈（不是环形描边），让玩家船是画面最亮处
+    const p0 = this.players && this.players[0];
+    if (p0 && p0.ship && !p0.wreck) {
+      const sx = p0.ship.x - cam.x, sy = p0.ship.y - cam.y;
+      const rr = (p0.ship.radius || 20) * 4.4;
+      const fg = ctx.createRadialGradient(sx, sy, 0, sx, sy, rr);
+      fg.addColorStop(0, 'rgba(255,224,168,0.085)');
+      fg.addColorStop(0.55, 'rgba(255,214,150,0.03)');
+      fg.addColorStop(1, 'rgba(255,214,150,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(sx, sy, rr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   _renderMapSeal(ctx, cam) {
     const m = this.mapGen && this.mapGen.map;
     if (!m) return;

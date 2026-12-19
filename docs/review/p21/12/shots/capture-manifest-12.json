@@ -1,0 +1,144 @@
+{
+  "shots": [
+    {
+      "style": "lagoon",
+      "viewport": "1280x720",
+      "file": "battle_lagoon_1280x720.png",
+      "state": {
+        "style": "lagoon",
+        "fish": 52,
+        "proj": 5,
+        "bullets": 0,
+        "time": 40
+      },
+      "errs": [],
+      "dom": ""
+    },
+    {
+      "style": "lagoon",
+      "viewport": "320x568",
+      "file": "battle_lagoon_320x568.png",
+      "state": {
+        "style": "lagoon",
+        "fish": 52,
+        "proj": 5,
+        "bullets": 0,
+        "time": 40
+      },
+      "errs": [],
+      "dom": ""
+    },
+    {
+      "style": "strait",
+      "viewport": "1280x720",
+      "file": "battle_strait_1280x720.png",
+      "state": {
+        "style": "strait",
+        "fish": 52,
+        "proj": 5,
+        "bullets": 10,
+        "time": 40
+      },
+      "errs": [],
+      "dom": ""
+    },
+    {
+      "style": "strait",
+      "viewport": "320x568",
+      "file": "battle_strait_320x568.png",
+      "state": {
+        "style": "strait",
+        "fish": 52,
+        "proj": 5,
+        "bullets": 12,
+        "time": 40
+      },
+      "errs": [],
+      "dom": ""
+    },
+    {
+      "style": "isles",
+      "viewport": "1280x720",
+      "file": "battle_isles_1280x720.png",
+      "state": {
+        "style": "isles",
+        "fish": 52,
+        "proj": 5,
+        "bullets": 12,
+        "time": 40
+      },
+      "errs": [],
+      "dom": ""
+    },
+    {
+      "style": "isles",
+      "viewport": "320x568",
+      "file": "battle_isles_320x568.png",
+      "state": {
+        "style": "isles",
+        "fish": 52,
+        "proj": 5,
+        "bullets": 12,
+        "time": 40
+      },
+      "errs": [],
+      "dom": ""
+    },
+    {
+      "style": "abyss",
+      "viewport": "1280x720",
+      "file": "battle_abyss_1280x720.png",
+      "state": {
+        "style": "abyss",
+        "fish": 52,
+        "proj": 5,
+        "bullets": 0,
+        "time": 40
+      },
+      "errs": [],
+      "dom": ""
+    },
+    {
+      "style": "abyss",
+      "viewport": "320x568",
+      "file": "battle_abyss_320x568.png",
+      "state": {
+        "style": "abyss",
+        "fish": 52,
+        "proj": 5,
+        "bullets": 0,
+        "time": 40
+      },
+      "errs": [],
+      "dom": ""
+    },
+    {
+      "style": "vortex",
+      "viewport": "1280x720",
+      "file": "battle_vortex_1280x720.png",
+      "state": {
+        "style": "vortex",
+        "fish": 49,
+        "proj": 5,
+        "bullets": 16,
+        "time": 40
+      },
+      "errs": [],
+      "dom": ""
+    },
+    {
+      "style": "vortex",
+      "viewport": "320x568",
+      "file": "battle_vortex_320x568.png",
+      "state": {
+        "style": "vortex",
+        "fish": 46,
+        "proj": 5,
+        "bullets": 15,
+        "time": 40
+      },
+      "errs": [],
+      "dom": ""
+    }
+  ]
+}

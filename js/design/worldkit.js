@@ -206,9 +206,19 @@ export function playerBullet(ctx, x, y, angle, opts = {}) {
 // 敌方弹道：与 P19-08 危险语言接上（朱砂 + 虚线/锯齿），形状完全区别于玩家尖梭。
 // type: 'water' | 'ink'
 export function enemyBullet(ctx, x, y, angle, r, type, t = 0) {
+  // P21-12：敌方弹体视觉半径放大 18%（判定半径不变），先垫一层深墨底影，
+  // 让朱砂弹在浅水/特效/鱼群上都能被一眼读出。
+  r = r * 1.18;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
+  ctx.save();
+  ctx.globalAlpha *= 0.52;
+  ctx.fillStyle = C.shadow;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.62, 0, TAU);
+  ctx.fill();
+  ctx.restore();
   if (type === 'ink') {
     // 墨弹：五角锯齿墨团 + 朱砂粗描边 + 纸白内刻线
     ctx.globalAlpha *= 0.95;
