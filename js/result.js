@@ -822,7 +822,7 @@ export class Result {
           this._paperTag(ctx, bx, hy, bw, bh, { fill: C.paperHi, stroke: tokAlpha(C.paperShadow, 0.95), accent: bd.accent });
           let tx = bx + 12;
           if (bd.glyph) {
-            inkSeal(ctx, bx + 12, hy + bh / 2, 15, bd.glyph, { color: C.cinnabar, ink: C.paper, alpha: 0.95, rotate: -0.04 });
+            inkSeal(ctx, bx + 12, hy + bh / 2, 15, bd.glyph, { color: C.cinnabar, ink: C.bone, alpha: 0.95, rotate: -0.04 });
             tx = bx + 21;
           } else if (bd.icon) {
             if (this._drawIcon(ctx, bd.icon, bx + 12, hy + bh / 2, 13, C.paperInk)) tx = bx + 20;

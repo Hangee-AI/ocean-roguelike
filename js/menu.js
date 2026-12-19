@@ -391,7 +391,7 @@ export class Menu {
     this._titlePos = { x: m, y: titleY, size: titleSize, compact };
 
     const side = Math.max(12, m - 4);
-    const capH = compact ? 14 : 18;
+    const capH = compact ? 40 : 44;
     this._menuDeck(w, h, side, {
       compact, pad: compact ? 12 : 16,
       primaryH: compact ? 54 : 64, rowH: 44, linkH: compact ? 24 : 28,
@@ -411,7 +411,7 @@ export class Menu {
     // 右下纸面控制台：船/海/灯塔在左侧与中景留出完整主视觉，不被按钮遮住。
     const barW = Math.min(Math.max(compact ? 300 : 340, w * 0.28), 380);
     const pad = compact ? 12 : 16;
-    const capH = compact ? 14 : 18;
+    const capH = compact ? 40 : 44;
     const primaryH = compact ? 54 : 62;
     const rowH = compact ? 40 : 44;
     const linkH = compact ? 24 : 28;
@@ -2285,49 +2285,48 @@ export class Menu {
     ctx.restore();
   }
 
-  // 墨海手记 · 航行手记纸页（局外：纸/墨/朱砂印/黄铜扣/绳索）
+  // 墨海黑金控制台：深墨面板 + 黄铜线 + 上一版完整船体模型小像（v1.1）
+  _renderDeckHead(ctx, d) {
+    const T = theme();
+    const shipInfo = this.ships && this.ships[this.selectedShip];
+    const box = d.compact ? 34 : 38;
+    const sx = d.x + d.pad - 2, sy = d.y + d.pad - 2;
+    if (shipInfo) {
+      try {
+        this._drawShipStage(ctx, shipInfo, this._shipStage ? this._shipStage() : 1,
+          { x: sx, y: sy, w: box, h: box }, { alpha: 0.98 });
+      } catch (e) { /* 船体小像缺失不影响主菜单 */ }
+    }
+    const tx = d.x + d.pad + box + 8;
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = C.paperInkSoft;
+    ctx.font = `bold ${d.compact ? 10 : 11}px ${T.font}`;
+    _snapText(ctx, d.caption || '航海手记', tx, d.y + d.pad + (d.caption ? 8 : 10), d.x + d.w - d.pad - 32 - tx);
+    ctx.strokeStyle = tokAlpha(C.paperShadow, 0.72);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(d.x + d.pad, Math.round(d.y + d.pad + box - 2) + 0.5);
+    ctx.lineTo(d.x + d.w - d.pad - 30, Math.round(d.y + d.pad + box - 2) + 0.5);
+    ctx.stroke();
+    ctx.restore();
+    inkSeal(ctx, d.x + d.w - d.pad - 8, d.y + d.pad + 12, d.compact ? 20 : 24, '记', { alpha: 0.9 });
+  }
+
   _renderDeck(ctx) {
     const d = this._deck;
     if (!d) return;
     if (d.float) { this._floatingDeck(ctx, d); return; }
-    const T = theme();
     PaperCard(ctx, d, { cut: 12, nails: true, innerLine: true, fill: C.paper });
-    // 顶部绳索穿扣 + 朱砂小印
     inkRope(ctx, d.x + 28, d.y, d.x + Math.min(120, d.w * 0.42), d.y, { width: 3, alpha: 0.85 });
-    inkSeal(ctx, d.x + d.w - d.pad - 8, d.y + d.pad + 12, d.compact ? 20 : 24, '记', { alpha: 0.9, rotate: 0.04 });
-    ctx.save();
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = C.paperInkSoft;
-    ctx.font = `bold ${d.compact ? 10 : 11}px ${T.font}`;
-    _snapText(ctx, d.caption || '航海手记', d.x + d.pad, d.y + d.pad + (d.caption ? 6 : 9), d.w - d.pad * 2 - 32);
-    ctx.strokeStyle = tokAlpha(C.paperShadow, 0.72);
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(d.x + d.pad, Math.round(d.y + d.pad + 16) + 0.5);
-    ctx.lineTo(d.x + d.w - d.pad - 30, Math.round(d.y + d.pad + 16) + 0.5);
-    ctx.stroke();
-    ctx.restore();
+    this._renderDeckHead(ctx, d);
   }
 
   _floatingDeck(ctx, d) {
-    const T = theme();
     PaperCard(ctx, d, { cut: 12, nails: true, innerLine: true, fill: C.paper });
     inkRope(ctx, d.x + 26, d.y, d.x + Math.min(104, d.w * 0.38), d.y, { width: 3, alpha: 0.85 });
-    inkSeal(ctx, d.x + d.w - d.pad - 8, d.y + d.pad + 12, d.compact ? 20 : 24, '记', { alpha: 0.9 });
-    ctx.save();
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = C.paperInkSoft;
-    ctx.font = `bold ${d.compact ? 10 : 11}px ${T.font}`;
-    _snapText(ctx, d.caption || '航海手记', d.x + d.pad, d.y + d.pad + (d.caption ? 6 : 9), d.w - d.pad * 2 - 32);
-    ctx.strokeStyle = tokAlpha(C.paperShadow, 0.72);
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(d.x + d.pad, Math.round(d.y + d.pad + 16) + 0.5);
-    ctx.lineTo(d.x + d.w - d.pad - 30, Math.round(d.y + d.pad + 16) + 0.5);
-    ctx.stroke();
-    ctx.restore();
+    this._renderDeckHead(ctx, d);
   }
 
   _renderTitle(ctx) {
@@ -2335,42 +2334,40 @@ export class Menu {
     const tp = this._titlePos;
     if (!tp) return;
     const { x, y, size, compact } = tp;
-    // 标题写在旧纸签上：纸/墨/朱砂印/黄铜扣
-    const padX = compact ? 14 : 20;
-    const cardX = Math.max(8, x - padX);
-    const cardW = Math.min(this.w - cardX - 8, Math.max(compact ? 220 : 280, Math.min(this.w * 0.78, size * 5.8)));
-    const cardH = size + (compact ? 68 : 86);
-    const cardY = Math.max(8, y - size - (compact ? 28 : 36));
-    PaperCard(ctx, { x: cardX, y: cardY, w: cardW, h: cardH }, {
-      cut: 10, nails: false, innerLine: true, fill: C.paper, grainLines: 10,
-    });
-    inkNail(ctx, cardX + 12, cardY + 12, 2.2);
-    inkNail(ctx, cardX + cardW - 12, cardY + 12, 2.2);
-    inkSeal(ctx, cardX + cardW - (compact ? 22 : 32), cardY + (compact ? 24 : 30), compact ? 30 : 38, '怒潮', { alpha: 0.94 });
+    // v1.1：标题直接压在暗黑英雄船主视觉上（左侧墨色渐变托字），不再用浅色纸卡
+    const tx = Math.max(12, x);
+    const topY = Math.max(0, y - size - (compact ? 46 : 60));
+    const scrimW = Math.min(this.w, Math.max(compact ? 240 : 360, size * 6.4));
+    const scrim = ctx.createLinearGradient(0, topY, scrimW, topY);
+    scrim.addColorStop(0, 'rgba(2,9,13,0.78)');
+    scrim.addColorStop(0.58, 'rgba(2,9,13,0.42)');
+    scrim.addColorStop(1, 'rgba(2,9,13,0)');
     ctx.save();
+    ctx.fillStyle = scrim;
+    ctx.fillRect(0, topY, scrimW, size + (compact ? 92 : 118));
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    const tx = cardX + padX;
     ctx.font = `bold 10px ${T.font}`;
-    ctx.fillStyle = C.paperInkSoft;
-    this._tracked(ctx, '墨 海 手 记 · 第 二 章', tx, cardY + (compact ? 22 : 26), 1.8);
+    ctx.fillStyle = tokAlpha(C.brassHi, 0.86);
+    this._tracked(ctx, '墨 海 手 记 · 第 二 章', tx, y - size - (compact ? 12 : 16), 2.0);
     ctx.font = `bold ${size}px ${T.font}`;
-    ctx.fillStyle = tokAlpha(C.paperShadow, 0.9);
-    _snapText(ctx, '怒潮孤帆', tx + 1.5, y + 1.8);
-    ctx.fillStyle = C.paperInk;
+    ctx.fillStyle = 'rgba(0,4,8,0.9)';
+    _snapText(ctx, '怒潮孤帆', tx + 2.5, y + 3.5);
+    ctx.fillStyle = C.bone;
     _snapText(ctx, '怒潮孤帆', tx, y);
-    ctx.fillStyle = C.paperInkSoft;
+    const sealS = compact ? 26 : 34;
+    inkSeal(ctx, tx + size * 4 + (compact ? 12 : 18), y - size * (compact ? 0.56 : 0.6), sealS, '怒潮', { alpha: 0.92 });
+    ctx.fillStyle = C.boneDim;
     ctx.font = `${compact ? 12 : 14}px ${T.font}`;
-    _snapText(ctx, '三分钟一潮 · 活着回港，才算赢', tx, y + (compact ? 20 : 27));
-    // 墨线 + 黄铜刻度
-    ctx.strokeStyle = tokAlpha(C.paperShadow, 0.8);
+    _snapText(ctx, '三分钟一潮 · 活着回港，才算赢', tx, y + (compact ? 22 : 29));
+    ctx.strokeStyle = tokAlpha(C.brass, 0.78);
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(tx, y + (compact ? 30 : 40) + 0.5);
-    ctx.lineTo(tx + Math.min(cardW - padX * 2 - (compact ? 36 : 54), size * 3.4), y + (compact ? 30 : 40) + 0.5);
+    ctx.moveTo(tx, y + (compact ? 32 : 42) + 0.5);
+    ctx.lineTo(tx + Math.min(size * 3.4, this.w - tx - 16), y + (compact ? 32 : 42) + 0.5);
     ctx.stroke();
     ctx.fillStyle = C.cinnabar;
-    ctx.fillRect(tx, y + (compact ? 28 : 38), 3, 3);
+    ctx.fillRect(tx, y + (compact ? 30 : 40), 3, 3);
     ctx.restore();
   }
 
@@ -2700,8 +2697,8 @@ export class Menu {
         if (shipInfo) {
           const stage = this._shipStage();
           const sp = this._shipStageProgress();
-          const boxS = 112;
-          const sx = p.x + rail - pad - boxS - 6, sy = p.y + p.h - 206;
+          const boxS = 144;
+          const sx = p.x + rail - pad - boxS - 6, sy = p.y + p.h - 240;
           this._drawShipStage(ctx, shipInfo, stage, { x: sx, y: sy, w: boxS, h: boxS }, { alpha: 0.96 });
           ctx.textAlign = 'center';
           ctx.fillStyle = T.accentA(0.8);
@@ -3807,17 +3804,8 @@ export class Menu {
     const locked = !!opts.locked;
     const alpha = opts.alpha === undefined ? 1 : opts.alpha;
     const color = opts.color || ship.tint || C.boneDim;
-    // P20-07：优先用 P20-06 五船 × 三阶永久外观（分包图集按需加载）；未就绪时回退旧船体+矢量构件
-    const kind = SHIP_KIND[ship && ship.id];
-    if (kind) {
-      const frameId = `ships/ship_${kind}_s${Math.max(1, Math.min(3, stage | 0))}`;
-      const k = Math.min(box.w / 128, box.h / 128);
-      const w = Math.max(1, 128 * k), h = Math.max(1, 128 * k);
-      const r = { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
-      if (this._atlasDraw(ctx, frameId, r.x, r.y, r.w, r.h, { alpha: alpha * (locked ? 0.38 : 1) })) {
-        return r;
-      }
-    }
+    // v1.1：优先使用上一版完整船体模型（ship_*_hull 成品贴图 + 矢量帆/索具/构件），
+    // P20 的 128px 扁平阶位图仅作兜底，避免选船/船坞看成火柴盒或剪影。
     const img = this.images && this.images.get(ship.art);
     let r;
     ctx.save();
@@ -3826,10 +3814,23 @@ export class Menu {
       const k = Math.min(box.w / img.width, box.h / img.height);
       const w = Math.max(1, img.width * k), h = Math.max(1, img.height * k);
       r = { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
-      const sprite = this._iconSprite(img, Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), locked ? C.waveDim : color);
-      if (sprite) ctx.drawImage(sprite, r.x, r.y, r.w, r.h);
-      else this._shipHullFallback(ctx, r, locked ? C.waveDim : color);
+      // v1.1：完整船体模型原色绘制（不做单色剪影/火柴盒）；锁定态只压暗透明度
+      ctx.save();
+      if (locked) ctx.globalAlpha = alpha * 0.42;
+      ctx.drawImage(img, r.x, r.y, r.w, r.h);
+      ctx.restore();
     } else {
+      const kind = SHIP_KIND[ship && ship.id];
+      if (kind) {
+        const frameId = `ships/ship_${kind}_s${Math.max(1, Math.min(3, stage | 0))}`;
+        const k = Math.min(box.w / 128, box.h / 128);
+        const w = Math.max(1, 128 * k), h = Math.max(1, 128 * k);
+        r = { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
+        if (this._atlasDraw(ctx, frameId, r.x, r.y, r.w, r.h, { alpha: alpha * (locked ? 0.38 : 1) })) {
+          ctx.restore();
+          return r;
+        }
+      }
       const w = Math.min(box.w, box.h * 0.44), h = box.h;
       r = { x: box.x + (box.w - w) / 2, y: box.y, w, h };
       this._shipHullFallback(ctx, r, locked ? C.waveDim : color);
@@ -3956,7 +3957,7 @@ export class Menu {
         ctx.beginPath();
         ctx.arc(lx, ly, w * 0.20 * k, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = tokAlpha(C.paper, (0.5 * k).toFixed(3));
+        ctx.fillStyle = tokAlpha(C.bone, (0.5 * k).toFixed(3));
         ctx.beginPath();
         ctx.arc(lx, ly, w * 0.09 * k, 0, Math.PI * 2);
         ctx.fill();
@@ -4010,7 +4011,7 @@ export class Menu {
         ctx.quadraticCurveTo(cx + w * 0.26, y + h * 0.42, cx, y + h * 0.64);
         ctx.quadraticCurveTo(cx + w * 0.3, y + h * 0.44, cx, y + h * 0.2);
         ctx.closePath();
-        ctx.fillStyle = tokAlpha(C.paper, 0.95);
+        ctx.fillStyle = tokAlpha(C.bone, 0.95);
         ctx.fill();
         ctx.strokeStyle = tokAlpha(C.ink3, 0.6);
         ctx.lineWidth = 0.8;

@@ -212,8 +212,8 @@ const EVO_INFO = {
   tentacle: { name: '深渊触须', color: C.brassHi },
   mine: { name: '深渊雷区', color: C.brassHi },
   beacon: { name: '焚天灯塔', color: C.bone },
-  ballista: { name: '猎首重弩', color: C.paper },
-  whalesong: { name: '引潮鲸歌', color: C.paper },
+  ballista: { name: '猎首重弩', color: C.bone },
+  whalesong: { name: '引潮鲸歌', color: C.bone },
   trawl: { name: '深渊拖网', color: C.brassHi },
   depthcharge: { name: '连环震爆', color: C.bone },
   whaleoil: { name: '燃海鲸油', color: C.brassHi },
@@ -1302,7 +1302,7 @@ export class Hud {
     }
     this.impacts.push({
       x, y, t: 0.22, life: 0.22, tier, src, glyph: prof.glyph || 'burst',
-      color: prof.impact || C.paper, seed: Math.random() * 6.28,
+      color: prof.impact || C.bone, seed: Math.random() * 6.28,
     });
     const lim = this._impactLimit();
     if (this.impacts.length > lim) this.impacts.shift();
@@ -1399,7 +1399,7 @@ export class Hud {
       name: info.name,
       tag: info.tag || '',
       line: info.line || '',
-      color: info.color || tokAlpha(C.paper, 0.72),
+      color: info.color || tokAlpha(C.bone, 0.72),
     };
   }
 
@@ -2213,7 +2213,7 @@ export class Hud {
       ctx.clip();
       const sg = ctx.createLinearGradient(sx - 60, 0, sx + 60, 0);
       sg.addColorStop(0, tokAlpha(C.bone, 0));
-      sg.addColorStop(0.5, tokAlpha(C.paperHi, (0.14 * alpha).toFixed(3)));
+      sg.addColorStop(0.5, tokAlpha(C.bone, (0.14 * alpha).toFixed(3)));
       sg.addColorStop(1, tokAlpha(C.bone, 0));
       ctx.fillStyle = sg;
       ctx.fillRect(sx - 60, r.y, 120, r.h);
@@ -2259,7 +2259,7 @@ export class Hud {
     ctx.strokeStyle = tokAlpha(C.inkWash, 0.8);
     ctx.lineWidth = 3;
     ctx.strokeText('点 击 任 意 处 跳 过', Math.round(r.cx), Math.round(cueY));
-    ctx.fillStyle = tokAlpha(C.paperHi, 0.86);
+    ctx.fillStyle = tokAlpha(C.bone, 0.86);
     _snapText(ctx, '点 击 任 意 处 跳 过', r.cx, cueY);
     ctx.restore();
   }
@@ -2394,7 +2394,7 @@ export class Hud {
     ctx.moveTo(cx - 118, cy + 42);
     ctx.lineTo(cx + 118, cy + 42);
     ctx.stroke();
-    ctx.fillStyle = tokAlpha(C.paperHi, 0.95);
+    ctx.fillStyle = tokAlpha(C.bone, 0.95);
     ctx.font = `bold 12px ${T.font}`;
     const sub = (isRage ? (b.cue || b.phaseName || '二阶段 · 攻势更急') : b.cue)
       || (b.bossType === 'nest' ? '残骸化作礁石 · 触手封锁海面' : '触手立起成礁 · 三次横扫后力竭');
@@ -2448,7 +2448,7 @@ export class Hud {
         _snapText(ctx, lines[i], cx, py0 + 8 + i * lineH + 6, maxW - 20);
       }
       if (b.stageText) {
-        ctx.fillStyle = tokAlpha(C.paperHi, 0.86);
+        ctx.fillStyle = tokAlpha(C.bone, 0.86);
         ctx.font = `${w < 520 ? 10 : 11}px ${T.font}`;
         _snapText(ctx, this._clip(ctx, `舞台 · ${b.stageText}`, maxW - 20), cx, py0 + 10 + lines.length * lineH + 5, maxW - 20);
       }
@@ -2460,7 +2460,7 @@ export class Hud {
       ctx.fillStyle = tokAlpha(C.inkWash, 0.78);
       const swid = Math.min(maxW, ctx.measureText(b.stageText).width + 20);
       ctx.fillRect(cx - swid / 2, cy + 76, swid, 18);
-      ctx.fillStyle = tokAlpha(C.paperHi, 0.9);
+      ctx.fillStyle = tokAlpha(C.bone, 0.9);
       _snapText(ctx, this._clip(ctx, `舞台 · ${b.stageText}`, maxW - 12), cx, cy + 85, maxW - 12);
     }
     ctx.restore();
@@ -3392,7 +3392,7 @@ export class Hud {
     ctx.rect(0, 0, w, h);
     ctx.clip();
     const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.16, w / 2, h / 2, Math.max(w, h) * 0.62);
-    vg.addColorStop(0, tokAlpha(C.paper, 0.02));
+    vg.addColorStop(0, tokAlpha(C.bone, 0.02));
     vg.addColorStop(0.52, tokAlpha(C.boneDim, 0.20));
     vg.addColorStop(1, tokAlpha(C.boneDim, 0.44));
     ctx.fillStyle = vg;
@@ -3402,7 +3402,7 @@ export class Hud {
       const seed = ((i * 61) % 17) / 17;
       const bx = ((seed * w + t * (9 + i * 3)) % (w + 240)) - 120;
       const by = ((seed * h + Math.sin(t * 0.22 + i * 1.7) * 22) % h + h) % h;
-      ctx.fillStyle = tokAlpha(C.paper, (0.05 + 0.02 * Math.sin(t * 0.6 + i)).toFixed(3));
+      ctx.fillStyle = tokAlpha(C.bone, (0.05 + 0.02 * Math.sin(t * 0.6 + i)).toFixed(3));
       ctx.beginPath();
       ctx.ellipse(bx, by, 120 + i * 24, 56 + i * 10, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -3486,7 +3486,7 @@ export class Hud {
       ctx.fillStyle = a.color || T.hudAccent;
       ctx.font = `bold 11px ${T.font}`;
       ctx.fillText(a.name || '', g.x + 8 + icon + 4, g.y + 12);
-      ctx.fillStyle = tokAlpha(C.paperHi, 0.94);
+      ctx.fillStyle = tokAlpha(C.bone, 0.94);
       ctx.font = `10px ${T.font}`;
       for (let i = 0; i < lines.length; i++) {
         ctx.fillText(lines[i], g.x + 8 + icon + 4, g.y + 25 + i * 11);
@@ -3496,7 +3496,7 @@ export class Hud {
       ctx.lineWidth = 1;
       ctx.strokeRect(g.x + 0.5, g.y + 0.5, cardW - 1, cardH - 1);
     } else {
-      ctx.fillStyle = tokAlpha(C.paperHi, 0.94);
+      ctx.fillStyle = tokAlpha(C.bone, 0.94);
       ctx.font = `bold 11px ${T.font}`;
       ctx.fillText(a.name || '', g.x + 8 + icon + 4, g.y + cardH / 2 + 1);
     }
@@ -3526,7 +3526,7 @@ export class Hud {
       ctx.fillStyle = a.color || T.hudAccent;
       ctx.font = `bold 9px ${T.font}`;
       ctx.fillText(`异象 · ${a.name}`, x + 26, y + 14);
-      ctx.fillStyle = tokAlpha(C.paperHi, 0.94);
+      ctx.fillStyle = tokAlpha(C.bone, 0.94);
       ctx.font = `9px ${T.font}`;
       for (let i = 0; i < lines.length; i++) {
         ctx.fillText(lines[i], x + 7, y + 30 + i * 10);
@@ -3544,7 +3544,7 @@ export class Hud {
       ctx.fillStyle = a.color || T.hudAccent;
       ctx.font = `bold 11px ${T.font}`;
       ctx.fillText(`本局潮汐异象 · ${a.name}`, x + 36, y + 12);
-      ctx.fillStyle = tokAlpha(C.paperHi, 0.94);
+      ctx.fillStyle = tokAlpha(C.bone, 0.94);
       ctx.font = `10px ${T.font}`;
       for (let i = 0; i < lines.length; i++) {
         ctx.fillText(lines[i], x + 36, y + 25 + i * 12);
@@ -3590,7 +3590,7 @@ export class Hud {
       ctx.save();
       // 中心可视圈：内圈透明，越靠边越白（进雾=高危高收益）
       const fg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.24, w / 2, h / 2, Math.max(w, h) * 0.72);
-      fg.addColorStop(0, tokAlpha(C.paper, 0.02));
+      fg.addColorStop(0, tokAlpha(C.bone, 0.02));
       fg.addColorStop(0.55, tokAlpha(C.boneDim, 0.10));
       fg.addColorStop(1, tokAlpha(C.boneDim, 0.30));
       ctx.fillStyle = fg;
@@ -3600,7 +3600,7 @@ export class Hud {
         const seed = (i * 61 % 17) / 17;
         const bx = ((seed * w + t * (9 + i * 3)) % (w + 240)) - 120;
         const by = ((seed * h + Math.sin(t * 0.22 + i * 1.7) * 22) % h + h) % h;
-        ctx.fillStyle = tokAlpha(C.paper, (0.05 + 0.02 * Math.sin(t * 0.6 + i)).toFixed(3));
+        ctx.fillStyle = tokAlpha(C.bone, (0.05 + 0.02 * Math.sin(t * 0.6 + i)).toFixed(3));
         ctx.beginPath();
         ctx.ellipse(bx, by, 120 + i * 24, 56 + i * 10, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -3685,7 +3685,7 @@ export class Hud {
         // 上下两条横向水线先夹住画面，中间处决文案砸下；不用全屏泛白
         ctx.globalAlpha = Math.min(1, k * 2) * (lowFx ? 0.5 : 0.8);
         const half = Math.min(w, h) * (evac ? 0.3 : 0.5);
-        ctx.fillStyle = tokAlpha(C.paperHi, 0.55);
+        ctx.fillStyle = tokAlpha(C.bone, 0.55);
         ctx.fillRect(w / 2 - half * (0.35 + e * 0.5), wy, half * (0.7 + e), 1.2);
         ctx.fillRect(w / 2 - half * (0.35 + e * 0.5), wy + (evac ? 86 : 100), half * (0.7 + e), 1.2);
         ctx.globalAlpha = Math.min(1, k * 2.4);
@@ -3734,7 +3734,7 @@ export class Hud {
         ctx.strokeStyle = tokAlpha(C.inkWash, 0.8);
         ctx.lineWidth = 3;
         ctx.strokeText(cue, Math.round(w / 2), Math.round(h - 18));
-        ctx.fillStyle = tokAlpha(C.paperHi, 0.86);
+        ctx.fillStyle = tokAlpha(C.bone, 0.86);
         _snapText(ctx, cue, w / 2, h - 18);
         ctx.restore();
       }

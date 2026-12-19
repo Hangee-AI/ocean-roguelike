@@ -27,7 +27,7 @@ const INK_BASE = {
   rowHi: C.ink3,
   ink: C.bone,
   inkSoft: C.boneDim,
-  title0: C.paperHi,
+  title0: C.bone,
   title1: C.brassHi,
   sub: alpha(C.boneDim, 0.88),
   dim: C.boneFaint,
@@ -61,9 +61,9 @@ const INK_BASE = {
   wave: C.wave,
   cinnabar: C.cinnabar,
   bone: C.bone,
-  paper: C.paper,
-  paperInk: C.paperInk,
-  paperInkSoft: C.paperInkSoft,
+  paper: C.bone,
+  paperInk: C.bone,
+  paperInkSoft: C.boneDim,
   waveRgb: WAVE_RGB,
 };
 
