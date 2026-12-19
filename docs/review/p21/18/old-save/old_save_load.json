@@ -1,0 +1,137 @@
+{
+  "injectedLegacyOceanMetaV1": {
+    "v": 1,
+    "relics": 120,
+    "upgrades": {
+      "hull": 2,
+      "sail": 1,
+      "anchorUnlock": 1,
+      "lightningUnlock": 1
+    }
+  },
+  "migratedNewMetaBeforeShipPick": {
+    "v": 1,
+    "relics": 120,
+    "upgrades": {
+      "hull": 2,
+      "sail": 1,
+      "lookout": 0,
+      "powder": 0,
+      "ballistaUnlock": 1,
+      "lightningUnlock": 1,
+      "dolphinUnlock": 0,
+      "tentacleUnlock": 0,
+      "frostUnlock": 0,
+      "whirlpoolUnlock": 0,
+      "paint": 0
+    },
+    "loadout": [
+      "ballista",
+      "lightning"
+    ],
+    "ship": "sail"
+  },
+  "prep": {
+    "ship": "sail",
+    "metaShip": "sail",
+    "relics": 120,
+    "upgrades": {
+      "hull": 2,
+      "sail": 1,
+      "lookout": 0,
+      "powder": 0,
+      "ballistaUnlock": 1,
+      "lightningUnlock": 1,
+      "dolphinUnlock": 0,
+      "tentacleUnlock": 0,
+      "frostUnlock": 0,
+      "whirlpoolUnlock": 0,
+      "paint": 0
+    },
+    "loadout": [
+      "ballista",
+      "lightning"
+    ],
+    "pool": [
+      [
+        "ballista",
+        true,
+        true
+      ],
+      [
+        "lightning",
+        true,
+        true
+      ],
+      [
+        "dolphin",
+        false,
+        false
+      ],
+      [
+        "tentacle",
+        false,
+        false
+      ],
+      [
+        "frost",
+        false,
+        false
+      ],
+      [
+        "whirlpool",
+        false,
+        false
+      ]
+    ],
+    "carried": [
+      "broadside",
+      "ballista",
+      "lightning"
+    ]
+  },
+  "metaAfterShipPickAndRun": {
+    "v": 1,
+    "relics": 120,
+    "upgrades": {
+      "hull": 2,
+      "sail": 1,
+      "lookout": 0,
+      "powder": 0,
+      "ballistaUnlock": 1,
+      "lightningUnlock": 1,
+      "dolphinUnlock": 0,
+      "tentacleUnlock": 0,
+      "frostUnlock": 0,
+      "whirlpoolUnlock": 0,
+      "paint": 0
+    },
+    "loadout": [
+      "ballista",
+      "lightning"
+    ],
+    "ship": "ram"
+  },
+  "legacyKeyStillKept": {
+    "v": 1,
+    "relics": 120,
+    "upgrades": {
+      "hull": 2,
+      "sail": 1,
+      "anchorUnlock": 1,
+      "lightningUnlock": 1
+    }
+  },
+  "inGame": {
+    "scene": "game",
+    "ship": "ram",
+    "weapons": {
+      "broadside": 1,
+      "lightning": 1,
+      "charge": 1,
+      "ballista": 1,
+      "ram": 1
+    }
+  },
+  "errs": []
+}

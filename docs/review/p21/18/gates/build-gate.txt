@@ -1,0 +1,129 @@
+# P21-18 门禁输出（deliver/P21-18，基线 p20-rc2 @ 5747608）
+
+$ node tools/build-gate.mjs --skip-sim
+[1/4] 语法解析 121 个文件 通过
+[2/4] 模块图 121 个文件 / 346 条本地 import，缺失 0
+[3/4] 重编译 SKIPPED（--skip-sim，模拟器未验证）
+[4/4] console 扫描 SKIPPED（--skip-sim）
+BUILD GATE: PASS
+
+$ node tools/check_text_values.mjs
+
+文案数值检查：33 项，失败 0 项。
+全部与 config 一致。
+
+$ node server/package-check.mjs
+忽略规则回归：24/24 通过（根点文件/依赖/开发目录排除，运行时文件保留）
+发布包：218 文件 · 3.92 MB（主包，上限 4.00 MB）
+体积构成：.js 3.02MB/121  .png 0.41MB/85  .woff2 0.28MB/2  .jpg 0.16MB/3  .json 0.05MB/4
+分包：92 文件 · 1.35 MB（assets/art，独立/按需加载）
+PACK CHECK: PASS（根点文件、docs/、.shots/、_sim/、tools/、server/、js.bak/、开发页与中间件均已排除）
+
+$ node tools/check_single_source.mjs
+[PASS] 武器列表无重复
+[PASS] 被动列表无重复
+[PASS] 道具列表无重复
+[PASS] 进化列表无重复 · 13 条
+[PASS] config.weapons 的主动武器 = WEAPON_ORDER · config 15 / codex 15
+[PASS] buildFocus.passives = PASSIVE_ORDER · 11 项
+[PASS] 退役被动 draught 不在活跃表
+[PASS] 退役道具 sonar 不在活跃表
+[PASS] 退役进化 鲸骨巨叉 不在活跃表
+[PASS] 退役进化 风暴鸥群 不在活跃表
+[PASS] 退役进化 天怒雷暴 不在活跃表
+[PASS] 退役进化 深渊锚链 不在活跃表
+[PASS] 退役进化 深渊诱灯 不在活跃表
+[PASS] 退役进化 破城冲角 不在活跃表
+[PASS] 退役进化 鲸骨巨弩 不在活跃表
+[PASS] 退役进化 鲸群 不在活跃表
+[PASS] 退役进化 深渊鲸歌 不在活跃表
+[PASS] 被动规则非空 sail
+[PASS] 被动规则非空 compass
+[PASS] 被动规则非空 ram
+[PASS] 被动规则非空 net
+[PASS] 被动规则非空 school
+[PASS] 被动规则非空 tide
+[PASS] 被动规则非空 keel
+[PASS] 被动规则非空 loader
+[PASS] 被动规则非空 ember
+[PASS] 被动规则非空 undertow
+[PASS] 被动规则非空 barnacle
+[PASS] 渔网文案不再冒充诱灯范围
+[PASS] 罗盘文案写明感电连锁
+[PASS] 潮汐文案写明湿身/寒潮
+[PASS] 龙骨文案写明碎冰
+[PASS] 群游文案写明打湿
+[PASS] 进化 连环炮阵 武器/被动有效
+[PASS] 进化 连环炮阵 图鉴非空
+[PASS] 进化 风暴之心 武器/被动有效
+[PASS] 进化 风暴之心 图鉴非空
+[PASS] 进化 深渊潮汐 武器/被动有效
+[PASS] 进化 深渊潮汐 图鉴非空
+[PASS] 进化 深渊寒潮 武器/被动有效
+[PASS] 进化 深渊寒潮 图鉴非空
+[PASS] 进化 深渊雷区 武器/被动有效
+[PASS] 进化 深渊雷区 图鉴非空
+[PASS] 进化 焚天灯塔 武器/被动有效
+[PASS] 进化 焚天灯塔 图鉴非空
+[PASS] 进化 深渊触须 武器/被动有效
+[PASS] 进化 深渊触须 图鉴非空
+[PASS] 进化 深渊拖网 武器/被动有效
+[PASS] 进化 深渊拖网 图鉴非空
+[PASS] 进化 连环震爆 武器/被动有效
+[PASS] 进化 连环震爆 图鉴非空
+[PASS] 进化 燃海鲸油 武器/被动有效
+[PASS] 进化 燃海鲸油 图鉴非空
+[PASS] 进化 猎首重弩 武器/被动有效
+[PASS] 进化 猎首重弩 图鉴非空
+[PASS] 进化 迎潮猎雷 武器/被动有效
+[PASS] 进化 迎潮猎雷 图鉴非空
+[PASS] 进化 引潮鲸歌 武器/被动有效
+[PASS] 进化 引潮鲸歌 图鉴非空
+[PASS] 道具规则/名称/小传齐全 repair
+[PASS] 道具规则/名称/小传齐全 raft
+[PASS] 道具规则/名称/小传齐全 ghost
+[PASS] 道具规则/名称/小传齐全 sail
+[PASS] 道具规则/名称/小传齐全 powder
+[PASS] 道具规则/名称/小传齐全 vortex
+[PASS] 道具规则/名称/小传齐全 horn
+[PASS] 道具规则/名称/小传齐全 stasis
+[PASS] 道具规则/名称/小传齐全 recon
+[PASS] 道具规则/名称/小传齐全 light
+[PASS] 道具规则/名称/小传齐全 cloak
+[PASS] 道具规则/名称/小传齐全 tar
+[PASS] 道具规则/名称/小传齐全 bell
+[PASS] 道具规则/名称/小传齐全 grapple
+[PASS] 道具规则/名称/小传齐全 moor
+[PASS] 菜单不再手写武器/被动/道具图鉴表
+[PASS] 菜单道具分类不再手写第二份
+[PASS] 菜单进化列表由 EVOLUTIONS 派生
+[PASS] 菜单无退役进化残留 鲸骨巨叉
+[PASS] 菜单无退役进化残留 风暴鸥群
+[PASS] 菜单无退役进化残留 天怒雷暴
+[PASS] 菜单无退役进化残留 深渊锚链
+[PASS] 菜单无退役进化残留 深渊诱灯
+[PASS] 菜单无退役进化残留 破城冲角
+[PASS] 菜单无退役进化残留 鲸骨巨弩
+[PASS] 菜单无退役进化残留 鲸群
+[PASS] 菜单无退役进化残留 深渊鲸歌
+[PASS] 菜单无退役道具声呐浮标
+[PASS] 菜单无退役被动吃水线改装
+[PASS] 局内道具池不含 sonar
+[PASS] 局内初始武器表不含 draught
+[PASS] 局内道具名表不含 sonar
+[PASS] 局内进化卡池不含退役主形态
+[PASS] 局内进化路径表由单一来源生成
+[PASS] 新手提示最多 3 条 · control/target/levelup
+[PASS] 菜单单模态层开关
+
+单一数据源检查：全部通过
+
+$ node tools/check_old_style.mjs
+范围：UI 三屏 + 组件库 + 交互层（11 个文件）
+旧色值/旧深绿面板：UI 范围 0 命中；全 js 历史 53 命中（worldmap/artstyle/postfx 等非本轮三屏遗留，见下）
+  全 js 旧色值分布： js/artstyle.js=12 js/biomeBoss.js=4 js/content.js=16 js/fx.js=1 js/mapbiome.js=1 js/pixelfx/core/color.js=1 js/postfx.js=3 js/runEvents.js=4 js/sealife.js=1 js/ship.js=3 js/vfx.js=6 js/worldgame.js=1
+旧字体：0 命中
+残留圆团图标：0 命中
+开发用文字：0 命中
+emoji：0 命中
+UI 文件手写色值：0（仅 tokens.js 定义）
