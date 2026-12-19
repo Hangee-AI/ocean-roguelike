@@ -3838,9 +3838,71 @@ export class Menu {
     }
     // 剪影也保留构件轮廓：只靠外层 alpha 压暗，玩家仍能看出进阶差异
     this._drawShipParts(ctx, r, stage);
+    this._drawShipSailOverlay(ctx, r, ship, stage);
     this._drawShipTypeMark(ctx, r, ship, stage);
     ctx.restore();
     return r;
+  }
+
+  // v1.1：选船/船坞的完整帆装（与局内船体同一套旧模型语汇：旧船壳贴图 + 桅/帆/旗）
+  _drawShipSailOverlay(ctx, r, ship, stage) {
+    if (!r) return;
+    const { x, y, w, h } = r;
+    if (Math.min(w, h) < 40) return; // 主菜单小像只显示完整船壳，避免糊成一团
+    const id = (ship && (ship.mark || ship.id)) || 'sail';
+    if (id === 'ram') return;
+    const cx = x + w / 2;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(24,16,9,0.92)';
+    ctx.lineWidth = Math.max(1.2, w * 0.022);
+    ctx.beginPath();
+    ctx.moveTo(cx, y + h * 0.055);
+    ctx.lineTo(cx, y + h * 0.86);
+    ctx.stroke();
+    const sail = (cy, sw, sh) => {
+      ctx.beginPath();
+      ctx.moveTo(cx - sw / 2, cy - sh / 2);
+      ctx.quadraticCurveTo(cx, cy - sh * 0.64, cx + sw / 2, cy - sh / 2);
+      ctx.lineTo(cx + sw * 0.43, cy + sh / 2);
+      ctx.quadraticCurveTo(cx, cy + sh * 0.64, cx - sw * 0.43, cy + sh / 2);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(214,198,164,0.94)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(4,16,21,0.92)';
+      ctx.lineWidth = Math.max(1, w * 0.016);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(70,52,32,0.34)';
+      ctx.lineWidth = 1;
+      for (let i = -2; i <= 2; i++) {
+        const lx = cx + i * sw * 0.16;
+        ctx.beginPath();
+        ctx.moveTo(lx, cy - sh * 0.38);
+        ctx.lineTo(lx, cy + sh * 0.38);
+        ctx.stroke();
+      }
+    };
+    sail(y + h * 0.37, w * 0.78, h * 0.30);
+    if (stage >= 2) sail(y + h * 0.17, w * 0.56, h * 0.20);
+    if (stage >= 3) {
+      ctx.beginPath();
+      ctx.moveTo(cx, y + h * 0.02);
+      ctx.lineTo(cx + w * 0.27, y + h * 0.16);
+      ctx.lineTo(cx, y + h * 0.24);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(190,162,112,0.92)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(4,16,21,0.9)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.fillStyle = C.cinnabar;
+    ctx.beginPath();
+    ctx.moveTo(cx, y + h * 0.035);
+    ctx.lineTo(cx + w * 0.19, y + h * 0.067);
+    ctx.lineTo(cx, y + h * 0.10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   }
 
   // 船型标记：三张船体贴图本身几乎一样，靠这层矢量标记把"帆船 / 撞角船 / 灯船"分开，
