@@ -1,0 +1,5 @@
+忽略规则回归：24/24 通过（根点文件/依赖/开发目录排除，运行时文件保留）
+发布包：218 文件 · 3.92 MB（主包，上限 4.00 MB）
+体积构成：.js 3.02MB/121  .png 0.41MB/85  .woff2 0.28MB/2  .jpg 0.16MB/3  .json 0.05MB/4
+分包：92 文件 · 1.35 MB（assets/art，独立/按需加载）
+PACK CHECK: PASS（根点文件、docs/、.shots/、_sim/、tools/、server/、js.bak/、开发页与中间件均已排除）

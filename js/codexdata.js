@@ -753,7 +753,7 @@ export const P18_CATALOG = [
   { group: 'contracts', id: 'heavyTide', name: '重潮契约', role: '契约', rule: '强敌换遗物卡质', time: '0:55 出现（单局 80% 概率，可拒绝）', condition: '单局 0:55 出现契约卡，接受或拒绝都算已遇' },
   { group: 'contracts', id: 'calmSea', name: '静海契约', role: '契约', rule: '封炮撑久换遗物', time: '1:10 出现（单局 80% 概率，可拒绝）', condition: '单局 1:10 出现契约卡，接受或拒绝都算已遇' },
   { group: 'contracts', id: 'sacrifice', name: '献祭契约', role: '契约', rule: '船体换舷炮进化', time: '0:35 出现（单局 80% 概率，可拒绝）', condition: '单局 0:35 出现契约卡（需舷炮未进化），接受或拒绝都算已遇' },
-  { group: 'modes', id: 'boss_rush', name: '海王试炼', role: '模式', rule: '五王连战回血选卡', time: '主菜单一级入口卡片 1 次点击直达', condition: '默认开放；若锁定需通关任意海图 1 次' },
+  { group: 'modes', id: 'boss_rush', name: '海王试炼', role: '模式', rule: '五王连战·斩后三选一强化·本地评级', time: '主菜单一级入口卡片 1 次点击直达', condition: '默认开放 · 失败可「再战一轮」' },
   { group: 'modes', id: 'daily_tide', name: '每日潮汐', role: '模式', rule: '每日同种子竞速', time: '主菜单一级入口卡片 1 次点击直达', condition: '默认开放；每日 0 点刷新种子' },
   { group: 'endgame', id: 'abyss', name: '深渊续行', role: '终局', rule: '结算页下潜九十秒', time: '任意局结算页点「深渊续行」进入', condition: '任意局结算页主动下潜（船体上限 -25%）' },
   { group: 'endgame', id: 'eye', name: '海眼', role: '终局', rule: '海眼再战海域头目', time: '通关深渊续行后解锁', condition: '通关深渊续行后，结算页出现「海眼挑战」' },

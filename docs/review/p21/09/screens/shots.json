@@ -1,0 +1,112 @@
+{
+ "opening_prep_960x540": {
+  "ok": true,
+  "err": null,
+  "scene": "game",
+  "shotReady": true,
+  "t": 0.3,
+  "phase": "intro",
+  "cleared": 0,
+  "levelupActive": true,
+  "win": false
+ },
+ "boss_phase2_960x540": {
+  "ok": true,
+  "err": null,
+  "scene": "game",
+  "shotReady": true,
+  "t": 5,
+  "phase": "fight",
+  "cleared": 0,
+  "levelupActive": false,
+  "win": false
+ },
+ "node_choice_960x540": {
+  "ok": true,
+  "err": null,
+  "scene": "game",
+  "shotReady": true,
+  "t": 19.4,
+  "phase": "node",
+  "cleared": 1,
+  "levelupActive": true,
+  "win": false
+ },
+ "result_win_960x540": {
+  "ok": true,
+  "err": null,
+  "scene": "result",
+  "shotReady": false,
+  "t": 68.2,
+  "phase": "win",
+  "cleared": 5,
+  "levelupActive": false,
+  "win": true
+ },
+ "result_fail_960x540": {
+  "ok": true,
+  "err": null,
+  "scene": "result",
+  "shotReady": false,
+  "t": 8.7,
+  "phase": "fight",
+  "cleared": 0,
+  "levelupActive": false,
+  "win": false
+ },
+ "result_win_390x844": {
+  "ok": true,
+  "err": null,
+  "scene": "result",
+  "shotReady": false,
+  "t": 70.9,
+  "phase": "win",
+  "cleared": 5,
+  "levelupActive": false,
+  "win": true
+ },
+ "result_fail_390x844": {
+  "ok": true,
+  "err": null,
+  "scene": "result",
+  "shotReady": false,
+  "t": 8.7,
+  "phase": "fight",
+  "cleared": 0,
+  "levelupActive": false,
+  "win": false
+ },
+ "prep_390x844": {
+  "ok": true,
+  "err": null,
+  "scene": "game",
+  "shotReady": true,
+  "t": 0.3,
+  "phase": "intro",
+  "cleared": 0,
+  "levelupActive": true,
+  "win": false
+ },
+ "result_win_320x568": {
+  "ok": true,
+  "err": null,
+  "scene": "result",
+  "shotReady": false,
+  "t": 59.6,
+  "phase": "win",
+  "cleared": 5,
+  "levelupActive": false,
+  "win": true
+ },
+ "prep_320x568": {
+  "ok": true,
+  "err": null,
+  "scene": "game",
+  "shotReady": true,
+  "t": 0.3,
+  "phase": "intro",
+  "cleared": 0,
+  "levelupActive": true,
+  "win": false
+ }
+}

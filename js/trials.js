@@ -9,16 +9,24 @@ const KEEP_DAYS = 60;
 export const BOSS_RUSH = {
   id: 'boss_rush',
   name: '海王试炼',
-  desc: '五王连战 · 斩后回血选卡',
+  desc: '五王连战 · 斩后三选一强化 · 本地评级',
   difficulty: '试炼',
   order: ['reef', 'ice', 'village', 'graveyard', 'trench'],
+  orderNames: ['珊瑚礁母', '冰海巨鲸', '焚村海妖', '沉船缝合怪', '裂谷之喉'],
   heal: 0.30,          // 每斩一王回复 30% 最大船体
   openPicks: 1,        // 开战整备：P21-01 v1.1 起与主线一致，三选一只拿 1 张
-  nodePicks: 1,        // 斩王节点：选 1 张卡
+  nodePicks: 1,        // 斩王节点：三选一强化（选 1 张卡，P21-01 单选口径）
   perBossRelics: 20,   // 每斩一王：20 遗物
   winRelics: 40,       // 五王全斩：额外 40 遗物
   perBossScore: 800,   // 每斩一王：800 分
   winScore: 1000,      // 五王全斩：1000 分
+  rules: [
+    '五王按序连战：珊瑚礁母 → 冰海巨鲸 → 焚村海妖 → 沉船缝合怪 → 裂谷之喉',
+    '每斩一王：回复 30% 船体并在三选一强化/改造中选 1 项',
+    '无道具、无撤离倒计时；船体耗尽或海王遁走即试炼中断',
+    '按击破数、用时、余血、进化评 S/A/B/C；最佳记录保存在本地',
+  ],
+  rulesShort: '五王连战 · 斩后回血并三选一强化 · 本地分数/评级',
 };
 
 export const DAILY_TIDE = {
@@ -205,6 +213,154 @@ export function recordTideResult(res) {
   st.days[day] = rec;
   saveState(st);
   return { first, rec };
+}
+
+// ── P21-09：海王试炼本地成绩 / 评级 / Boss 阶段读取 ─────────────────
+// 本地存储（不依赖服务器、不加货币）：记录最佳分数/评级/击破数与每王二阶段经历。
+const BR_KEY = 'nuchaogufan_bossrush_v1';
+const BR_VERSION = 1;
+const GRADE_RANK = { S: 4, A: 3, B: 2, C: 1 };
+
+function brBlank() {
+  return { v: BR_VERSION, runs: 0, wins: 0, bestScore: 0, bestGrade: '', bestCleared: 0, bestTime: 0, bestHpPct: 0, perBoss: {}, last: null, updatedAt: 0 };
+}
+
+function brLoad() {
+  try {
+    const d = parseStored(tt.getStorageSync(BR_KEY));
+    if (!d || typeof d !== 'object' || (d.v | 0) > BR_VERSION) return brBlank();
+    const perBoss = {};
+    if (d.perBoss && typeof d.perBoss === 'object') {
+      for (const k of BOSS_RUSH.order) {
+        const r = d.perBoss[k];
+        if (r && typeof r === 'object') {
+          perBoss[k] = {
+            clears: Math.max(0, r.clears | 0),
+            phase2: Math.max(0, r.phase2 | 0),
+            bestTime: Math.max(0, Number(r.bestTime) || 0),
+          };
+        }
+      }
+    }
+    return {
+      v: BR_VERSION,
+      runs: Math.max(0, d.runs | 0),
+      wins: Math.max(0, d.wins | 0),
+      bestScore: Math.max(0, d.bestScore | 0),
+      bestGrade: typeof d.bestGrade === 'string' ? d.bestGrade : '',
+      bestCleared: Math.max(0, d.bestCleared | 0),
+      bestTime: Math.max(0, Number(d.bestTime) || 0),
+      bestHpPct: Math.max(0, Math.min(100, Math.round(Number(d.bestHpPct) || 0))),
+      perBoss,
+      last: d.last && typeof d.last === 'object' ? d.last : null,
+      updatedAt: Math.max(0, d.updatedAt | 0),
+    };
+  } catch (e) { return brBlank(); }
+}
+
+function brSave(st) {
+  try {
+    st.updatedAt = Date.now();
+    tt.setStorageSync(BR_KEY, JSON.stringify(st));
+  } catch (e) { /* 存储失败不影响本局 */ }
+}
+
+export function bossRushSummary() {
+  return brLoad();
+}
+
+// 评级：S/A/B/C（通关与未通关都可评；失败最高 C；S 需通关且快/稳/有构筑）
+export function bossRushGrade(res = {}) {
+  const total = Math.max(1, res.total | 0 || BOSS_RUSH.order.length);
+  const cleared = Math.max(0, Math.min(total, res.cleared | 0));
+  const win = !!res.win;
+  const time = Math.max(0, Number(res.time) || 0);
+  const hpPct = Math.max(0, Math.min(1, Number(res.hpPct) || 0));
+  const evo = Math.max(0, res.evolutions | 0);
+  let pts = cleared * 0.75;
+  if (win) {
+    pts += 1.0;
+    if (time <= 75) pts += 1.5;
+    else if (time <= 100) pts += 1.0;
+    else if (time <= 130) pts += 0.5;
+    if (hpPct >= 0.7) pts += 1.0;
+    else if (hpPct >= 0.4) pts += 0.5;
+  }
+  pts += Math.min(2, evo) * 0.5;
+  let grade = 'C';
+  if (win && pts >= 7.5) grade = 'S';
+  else if (pts >= 5.5) grade = 'A';
+  else if (pts >= 4.0) grade = 'B';
+  const reasons = [];
+  if (win) {
+    reasons.push(time <= 100 ? `用时 ${time.toFixed(1)}s（≤100s）` : `用时 ${time.toFixed(1)}s`);
+    reasons.push(`余血 ${Math.round(hpPct * 100)}%`);
+    reasons.push(`进化 ${evo} 个`);
+  } else {
+    reasons.push(`击破 ${cleared}/${total} 王`);
+    reasons.push(`进化 ${evo} 个`);
+  }
+  return { grade, points: Math.round(pts * 10) / 10, reasons };
+}
+
+export function recordBossRushResult(res = {}) {
+  if (!res || !res.total) return null;
+  const st = brLoad();
+  const win = !!res.win;
+  const cleared = Math.max(0, Math.min(res.total | 0, res.cleared | 0));
+  const score = Math.max(0, Math.round(res.score || 0));
+  const grade = String(res.grade || 'C');
+  const time = Math.max(0, Number(res.time) || 0);
+  const hpPct = Math.max(0, Math.min(100, Math.round(Number(res.hpPct) || 0)));
+  st.runs += 1;
+  if (win) st.wins += 1;
+  st.bestCleared = Math.max(st.bestCleared, cleared);
+  if (win && (st.bestTime <= 0 || time < st.bestTime)) st.bestTime = Math.round(time * 10) / 10;
+  const betterGrade = (GRADE_RANK[grade] || 0) > (GRADE_RANK[st.bestGrade] || 0);
+  if (score > st.bestScore || (score === st.bestScore && betterGrade)) {
+    st.bestScore = score;
+    st.bestGrade = grade;
+    st.bestHpPct = hpPct;
+  }
+  if (!st.bestGrade || betterGrade) st.bestGrade = grade;
+  const p2 = res.phase2ByBoss && typeof res.phase2ByBoss === 'object' ? res.phase2ByBoss : {};
+  for (let i = 0; i < BOSS_RUSH.order.length; i++) {
+    const key = BOSS_RUSH.order[i];
+    if (!st.perBoss[key]) st.perBoss[key] = { clears: 0, phase2: 0, bestTime: 0 };
+    const rec = st.perBoss[key];
+    if (i < cleared) {
+      rec.clears += 1;
+      const bt = Number(res.bossTimes && res.bossTimes[key]) || 0;
+      if (bt > 0 && (rec.bestTime <= 0 || bt < rec.bestTime)) rec.bestTime = Math.round(bt * 10) / 10;
+    }
+    if (p2[key]) rec.phase2 += 1;
+  }
+  st.last = { win, cleared, score, grade, time: Math.round(time * 10) / 10, hpPct, at: Date.now() };
+  brSave(st);
+  return st;
+}
+
+// P21-07 接口：只读 Boss 的阶段状态，不修改 Boss 文件。
+// 兼容约定：boss.phase / boss.phaseIndex / boss.stage（数值）；退化读 enraged / tide（二阶段标记）。
+export function readBossPhase(boss) {
+  if (!boss) return { phase: 1, phaseName: '', enraged: false, tide: false, state: 'idle', move: null, cycle: 0, tideReason: '' };
+  let phase = 1;
+  if (typeof boss.phase === 'number' && Number.isFinite(boss.phase)) phase = boss.phase >= 2 ? 2 : 1;
+  else if (typeof boss.phaseIndex === 'number' && Number.isFinite(boss.phaseIndex)) phase = boss.phaseIndex >= 2 ? 2 : 1;
+  else if (typeof boss.stage === 'number' && Number.isFinite(boss.stage)) phase = boss.stage >= 2 ? 2 : 1;
+  else if (boss.tide || boss.enraged) phase = 2;
+  if (boss.tide || boss.enraged) phase = Math.max(phase, 2);
+  const move = boss.attack || boss.curMove || boss.move || null;
+  return {
+    phase,
+    phaseName: phase >= 2 ? ((boss.def && boss.def.tide && boss.def.tide.name) || '狂潮相位') : '第一阶段',
+    enraged: !!boss.enraged,
+    tide: !!boss.tide,
+    state: boss.state || 'idle',
+    move: move ? String(move) : null,
+    cycle: Math.max(0, boss.cycleIdx | 0),
+    tideReason: boss.tideReason || '',
+  };
 }
 
 // ── 模式插件：只改本模式内节奏，不碰全局配置 ──
