@@ -1,0 +1,425 @@
+{
+  "schema": "p20-10-ui-snapshots-v1",
+  "update": false,
+  "thresholds": {
+    "changed_ratio": 0.0015,
+    "mean_abs": 0.8
+  },
+  "results": [
+    {
+      "case": "menu_1280x720",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 921600,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "menu_960x540",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 518400,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "menu_390x844",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 329160,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "levelup_1280x720",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 921600,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0323,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "levelup_960x540",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 518400,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0236,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "levelup_390x844",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 329160,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0219,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "hud_1280x720",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 921600,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "hud_960x540",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 518400,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "hud_390x844",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 329160,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "result_1280x720",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 70,
+        "total_pixels": 921600,
+        "changed_ratio": 7.6e-05,
+        "mean_abs": 0.074,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "result",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "result_960x540",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 70,
+        "total_pixels": 518400,
+        "changed_ratio": 0.000135,
+        "mean_abs": 0.0465,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "result",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "result_390x844",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 70,
+        "total_pixels": 329160,
+        "changed_ratio": 0.000213,
+        "mean_abs": 0.0386,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "result",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "shipyard_1280x720",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 921600,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "shipyard_960x540",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 518400,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "shipyard_390x844",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 329160,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "worldmap_1280x720",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 921600,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "world",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "worldmap_960x540",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 518400,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "world",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    },
+    {
+      "case": "worldmap_390x844",
+      "ok": true,
+      "diff": {
+        "ok": true,
+        "changed_pixels": 0,
+        "total_pixels": 329160,
+        "changed_ratio": 0.0,
+        "mean_abs": 0.0,
+        "thresholds": {
+          "changed_ratio": 0.0015,
+          "mean_abs": 0.8
+        }
+      },
+      "state": {
+        "scene": "world",
+        "err": "",
+        "fonts": {
+          "serif": true,
+          "sans": true
+        }
+      }
+    }
+  ],
+  "failures": []
+}
