@@ -78,3 +78,9 @@
 3. **`regress --quick` 521/0 而非完整 650**：完整档含 20 局混合模式 + Monkey，本分支只跑 quick（含存档/旧档/切后台）；基线与完整档需主线合流后跑。
 4. **未做 5 人盲测**：本轮 P21-14 明确“P0/P1 未清不做 5 人盲测”；基线 P1 未清零，不做。
 5. **`build-gate` 为 `--skip-sim`**：本环境无 `douyinide`，重编译/console 扫描如实 SKIPPED，未伪造模拟器 PASS。
+
+## 5. 推送记录
+
+- 首推：`git push origin deliver/P21-10`（非 force；未推 main / p20/integration；临时 GIT_ASKPASS，已删除，token 未落盘/未进 remote URL/commit/报告）。
+- 首推后 `git ls-remote origin refs/heads/deliver/P21-10`：`57203d0413c3aab32e9aab6a67b016b01595759c refs/heads/deliver/P21-10`（证据 `docs/review/p21/10/ls-remote.txt`）。
+- 本条推送记录/证据补录为后续 docs-only 提交；远端最终头以 `git ls-remote origin refs/heads/deliver/P21-10` 为准。
