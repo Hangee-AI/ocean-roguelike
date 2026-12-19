@@ -28,7 +28,7 @@
 - `docs/review/p21/14/baseline/evidence/overlap/overlap-summary.json`（320×568 FAIL 3；390/1280 PASS 0）
 - `docs/review/p21/14/baseline/evidence/{build-gate,check-text,check-pack,assets-check,check-fonts,p20-guards}.txt`
 - `docs/review/p21/14/baseline/evidence/perf-baseline.json`（960×540 high 2.32 FPS / low 5.43 FPS）
-- `docs/review/p21/14/baseline/evidence/regress-quick.txt`（521/0）；`regress-full.txt`（完整档，见 REPORT_P21-14 回填）
+- `docs/review/p21/14/baseline/evidence/regress-quick.txt`（521/0）；`stability-5runs.json`（连续 5 局 5/5，0 错误）；完整 650 项未在环境时间内跑完（已中止，不冒充 PASS）
 - 截图 69 张：`docs/review/p21/14/baseline/screens/`
 
 ## 5 人盲测

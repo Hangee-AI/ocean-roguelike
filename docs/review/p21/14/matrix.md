@@ -45,7 +45,7 @@
   - high：FPS **2.32**，avg **431.58ms**，p95 457.4ms，纹理 16.95MB / JS 堆 12.5MB
   - low：FPS **5.43**，avg **184.09ms**，p95 214.1ms，纹理 13.37MB / JS 堆 11.6MB
   - 原始值：`docs/review/p21/14/baseline/evidence/perf-baseline.json`；P20-13 定稿基线（960×540 high 2.273 fps / low 5.309 fps）同量级，正式扫需同机复跑并对比保持率 ≥95%。
-- 稳定性基线（quick）：`regress --quick` **521/0**（含旧档/存档/切后台/断网入口）；完整 650 项见 §4 运行记录。
+- 稳定性基线（quick）：`regress --quick` **521/0**（含旧档/存档/切后台/断网入口）；5 局连续烟测 5/5；完整 650 项基线未跑完，见 §4。
 
 ## 3. HUD 重叠专项（`tools/p19_08_overlap.py`，基线 p20-rc2）
 
@@ -62,7 +62,8 @@
 | 项 | 命令/工具 | 基线结果 | 证据 |
 |---|---|---|---|
 | 存档/旧档迁移/损坏档/双开/结算页被杀恢复 | `regress --quick` | PASS 521/0 | `evidence/regress-quick.txt` |
-| 连续多局 + Monkey 660 点击 + 连续 10 局不重启 | `regress` 完整档 | 运行中/见 `evidence/regress-full.txt`（若环境时间不足见 REPORT 如实标注） | `evidence/regress-full.txt` |
+| 连续 5 局（每局 15s 模拟+渲染、暂停/后台回调、career 累加） | `stability_p21_14.py` | **PASS 5/5**，errors 0，career runs 1→5 | `evidence/stability-5runs.json` |
+| 连续 20 局 + Monkey 660 点击 + 连续 10 局不重启 | `regress` 完整档 | **未跑完**（环境时间内停在 `[4]` 第 2 局，已中止；不冒充 PASS，正式扫重跑） | — |
 | 切后台/回前台、运行中横竖屏、低画质长跑、断网联机入口 | `regress --quick` 环境组 | PASS（521 项内） | `evidence/regress-quick.txt` |
 | 旧存档（0.2.0/0.3.0/0.4.0） | 既有 `P20-12` 基线（`probe_oldsaves.py`）在当前 rc2 上不重造；本轮以 regress 存档用例 + 后续正式扫复跑 | PASS（P20-12 基线）；正式扫待 P21 包 | P20-12 report §1.3 |
 

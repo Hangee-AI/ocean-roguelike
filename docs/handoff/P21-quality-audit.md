@@ -145,7 +145,8 @@
 | HUD 重叠 | 320×568 FAIL 3（boss_warning×joystick）；390/1280 PASS 0 | `baseline/evidence/overlap/overlap-summary.json` |
 | 性能（同机 SwiftShader 960×540，scan11 满武器+Boss+风暴） | high FPS 2.32 / avg 431.58ms / tex 16.95MB / heap 12.5MB；low FPS 5.43 / avg 184.09ms / tex 13.37MB / heap 11.6MB；0 errors | `baseline/evidence/perf-baseline.json`（P20-13 定稿 high 2.273 FPS/low 5.309 FPS 同量级；正式扫用同机复跑比保持率 ≥95%） |
 | 稳定性 quick | regress --quick **521/0**（含旧档迁移/损坏档/切后台/断网入口） | `baseline/evidence/regress-quick.txt` |
-| 稳定性 full | 见 `baseline/evidence/regress-full.txt`（运行结果在本报告/REPORT_P21-14 中回填） | 同上 |
+| 稳定性 5 局烟测 | 连续 5 局（每局 15s、暂停/后台回调）**5/5**，career runs 1→5，errors 0 | `baseline/evidence/stability-5runs.json` |
+| 稳定性 full | **未跑完（如实）**：环境时间内停在 `[4] 20 局混合模式` 第 2 局，已中止；不冒充 650/0，正式扫重跑 | — |
 | 5人盲测 | **未做 / 不开始**：P0/P1 未清零（任务书要求 P0/P1 清零后） | 本条 |
 
 ## BLOCKED / 未测项（如实）
@@ -153,7 +154,7 @@
 1. **模拟器重编译 / console 扫描**：BLOCKED（本环境无 `douyinide`；`build-gate --skip-sim` 如实 SKIPPED）。
 2. **正式 P21 可玩包全流程/性能/包体**：BLOCKED 于 P21 可玩包（当前仅 p20-rc2 基线；等包出来后按 `matrix.md §6` 复扫并回填本文件）。
 3. **真机安全区/触控**：本轮不做 AppID/真机/商店/合规；以 3 视口浏览器 + 模拟 safe top/bottom 代替，真机待后续任务。
-4. **连续 5 局/强杀恢复**：基线 quick 已覆盖存档/切后台/恢复类；完整档见 regress-full；正式包需再复扫。
+4. **连续 5 局/强杀恢复**：连续 5 局烟测 5/5 通过（`stability-5runs.json`）；强杀恢复/旧档由 regress --quick 521/0 覆盖；完整 650 项基线未跑完（中止于 [4] 第 2 局），正式包需重跑完整档。
 
 ## 修复状态汇总
 
