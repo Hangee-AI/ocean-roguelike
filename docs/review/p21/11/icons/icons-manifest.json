@@ -1,0 +1,56 @@
+{
+  "set": "P21-11 怒潮孤帆 应用图标",
+  "source": "assets/keyart.jpg + Noto Serif CJK SC",
+  "sizes": [
+    {
+      "size": 1024,
+      "file": "icon_1024.png",
+      "bytes": 1040144
+    },
+    {
+      "size": 512,
+      "file": "icon_512.png",
+      "bytes": 372240
+    },
+    {
+      "size": 256,
+      "file": "icon_256.png",
+      "bytes": 104991
+    },
+    {
+      "size": 192,
+      "file": "icon_192.png",
+      "bytes": 62495
+    },
+    {
+      "size": 180,
+      "file": "icon_180.png",
+      "bytes": 55306
+    },
+    {
+      "size": 128,
+      "file": "icon_128.png",
+      "bytes": 30123
+    },
+    {
+      "size": 96,
+      "file": "icon_96.png",
+      "bytes": 17825
+    },
+    {
+      "size": 64,
+      "file": "icon_64.png",
+      "bytes": 8312
+    },
+    {
+      "size": 48,
+      "file": "icon_48.png",
+      "bytes": 4847
+    },
+    {
+      "size": 32,
+      "file": "icon_32.png",
+      "bytes": 2271
+    }
+  ]
+}

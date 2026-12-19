@@ -6048,6 +6048,7 @@ export class Game {
       kills: this.director.totalKills,
       evacuating: this.evacuating,
       remain: Math.max(0, CONFIG.run.duration - this.director.time),
+      runT: this.director ? this.director.time : 0,
       finished: this.finished,
       wreck: !!player.wreck,
       riding: !!player.ship.riding,

@@ -37,7 +37,7 @@ export function xpMarker(ctx, x, y, base = 5.2, opts = {}) {
   const pulse = opts.pulse == null ? 1 : opts.pulse;
   const R = base * (gold ? 1.35 : 1) * pulse;
   const col = gold ? C.brassHi : C.waveHi;
-  const core = gold ? C.paperHi : C.bone;
+  const core = C.bone;
   ctx.save();
   ctx.globalAlpha *= fade;
   // 墨边垫底：任何海色上都读得出星的轮廓
@@ -161,7 +161,7 @@ export function playerBullet(ctx, x, y, angle, opts = {}) {
   ctx.rotate(angle);
   // 尾焰：两道纸白短线（非圆晕）
   ctx.globalAlpha *= 0.65;
-  ctx.strokeStyle = C.paperHi;
+  ctx.strokeStyle = C.bone;
   ctx.lineWidth = 1.6;
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -238,7 +238,7 @@ export function enemyBullet(ctx, x, y, angle, r, type, t = 0) {
     ctx.lineWidth = 2;
     ctx.lineJoin = 'miter';
     ctx.stroke();
-    ctx.strokeStyle = alpha(C.paperHi, 0.55);
+    ctx.strokeStyle = alpha(C.bone, 0.55);
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(-r * 0.45, -r * 0.2);

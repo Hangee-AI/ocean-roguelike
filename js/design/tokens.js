@@ -22,16 +22,16 @@ export const COLOR = Object.freeze({
   brassHi: '#F0C36A',
   brassDim: '#8C6A2E',
   brassDeep: '#5E4620',
-  // 骨白 / 旧纸
+  // 骨白 / 黑金墨面板（P21 v1.1：'paper' 语义保留为深墨面板，不再用浅色纸卡）
   bone: '#F0E6D2',
   boneDim: '#C9BEA6',
   boneFaint: '#9A8F7B',
-  paper: '#E8DCC3',
-  paperHi: '#F3EAD6',
-  paperDim: '#D3C4A4',
-  paperShadow: '#B7A481',
-  paperInk: '#1B2A2B',
-  paperInkSoft: '#46524F',
+  paper: '#0B2327',
+  paperHi: '#12343A',
+  paperDim: '#07181B',
+  paperShadow: '#8C6A2E',
+  paperInk: '#F0E6D2',
+  paperInkSoft: '#A9B7AF',
   // 朱砂 / 绳索 / 阴影
   cinnabarHi: '#E26A56',
   cinnabarDim: '#8E2F25',
