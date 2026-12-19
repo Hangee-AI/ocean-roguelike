@@ -1,0 +1,68 @@
+{
+  "expectedFromPrep": {
+    "ship": "ship_icebreaker",
+    "loadout": [
+      "ballista",
+      "dolphin"
+    ],
+    "carried": [
+      "broadside",
+      "ballista",
+      "dolphin"
+    ],
+    "previewNames": [
+      "舷侧火炮",
+      "船首弩",
+      "海豚伙伴"
+    ],
+    "msg": "已携带 · 海豚伙伴"
+  },
+  "actualInGameFirstFrame": {
+    "scene": "game",
+    "ship": "ship_icebreaker",
+    "art": "shipIcebreakerHull",
+    "rule": "icebreaker_dash",
+    "weapons": {
+      "broadside": 1,
+      "dolphin": 1,
+      "ballista": 1
+    },
+    "hudStripOrder": [
+      "broadside",
+      "dolphin",
+      "ballista"
+    ],
+    "t": 0.7000000000000001
+  },
+  "persistedAfterReload": {
+    "ship": "ship_icebreaker",
+    "metaShip": "ship_icebreaker",
+    "loadout": [
+      "ballista",
+      "dolphin"
+    ]
+  },
+  "storage": {
+    "v": 1,
+    "relics": 999,
+    "upgrades": {
+      "hull": 2,
+      "sail": 2,
+      "lookout": 0,
+      "powder": 0,
+      "ballistaUnlock": 1,
+      "lightningUnlock": 1,
+      "dolphinUnlock": 1,
+      "tentacleUnlock": 1,
+      "frostUnlock": 1,
+      "whirlpoolUnlock": 1,
+      "paint": 0
+    },
+    "loadout": [
+      "ballista",
+      "dolphin"
+    ],
+    "ship": "ship_icebreaker"
+  },
+  "errs": []
+}

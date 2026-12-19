@@ -29,6 +29,8 @@ export class Meta {
     for (const id of Object.keys(CONFIG.meta.upgrades)) this.upgrades[id] = 0;
     // 出海装备：已解锁武器里挑出来的 id 列表（最多 CONFIG.buildFocus.loadoutMax 件）
     this.loadout = [];
+    // 在用船型：与船型页/战前备战「设为在用」共用；旧档无此字段时回落帆船
+    this.ship = 'sail';
     this._load();
   }
 
@@ -38,6 +40,7 @@ export class Meta {
     this.relics = 0;
     for (const id of Object.keys(this.upgrades)) this.upgrades[id] = 0;
     this.loadout = [];
+    this.ship = 'sail';
     this._locked = false;
     try {
       const raw = readStored(KEY, LEGACY_KEY);
@@ -62,6 +65,8 @@ export class Meta {
         const max = CONFIG.meta.upgrades[id].max;
         this.upgrades[id] = Math.max(0, Math.min(max, ups[id] | 0));
       }
+      // 在用船型：只接受 CONFIG.ships 里存在的 id；旧档/坏值回落帆船（蓝图持有校验在菜单层做）
+      if (typeof d.ship === 'string' && CONFIG.ships.some((s) => s.id === d.ship)) this.ship = d.ship;
       // 旧船坞解锁迁移：买过已退役武器解锁的老玩家，自动补发后继武器解锁，
       // 不退款、不报错，也不让已花掉的遗物打水漂。
       let migrated = false;
@@ -108,6 +113,7 @@ export class Meta {
         relics: this.relics,
         upgrades: this.upgrades,
         loadout: this.loadout,
+        ship: this.ship,
       }));
       return true;
     } catch (e) {
@@ -121,6 +127,27 @@ export class Meta {
     return Object.keys(UNLOCK_WEAPON).filter((u) => this.level(u) > 0).map((u) => UNLOCK_WEAPON[u]);
   }
   isEquipped(id) { return this.loadout.includes(id); }
+  shipId() { return this.ship || 'sail'; }
+  // 设在用船型：与船坞/战前备战共用同一存档字段；先重读合并其它实例已落盘进度
+  setShip(id) {
+    if (!CONFIG.ships.some((s) => s.id === id)) return false;
+    this._load();
+    this.ship = id;
+    this._save();
+    return true;
+  }
+  // 战前备战初始武器池：按船坞解锁表顺序给出全部 6 个可选位（锁定也展示，便于说明去哪解锁）
+  weaponPool() {
+    return Object.keys(UNLOCK_WEAPON).map((node) => {
+      const id = UNLOCK_WEAPON[node];
+      return {
+        id, node,
+        name: (CONFIG.weapons[id] && CONFIG.weapons[id].name) || id,
+        unlocked: this.level(node) > 0,
+        equipped: this.loadout.includes(id),
+      };
+    });
+  }
   // 出海装备切换：已解锁才能装；装不下返回 'full'；成功返回 true/false(卸下)
   toggleEquip(id) {
     const maxN = (CONFIG.buildFocus && CONFIG.buildFocus.loadoutMax) || 2;

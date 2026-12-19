@@ -1,0 +1,156 @@
+{
+  "shipSync": {
+    "setInViewer": {
+      "viewerUse": "ram",
+      "metaShip": "ram",
+      "msg": "已设为在用",
+      "store": "{\"v\":1,\"relics\":500,\"upgrades\":{\"hull\":1,\"sail\":1,\"lookout\":0,\"powder\":0,\"ballistaUnlock\":1,\"lightningUnlock\":1,\"dolphinUnlock\":1,\"tentacleUnlock\":0,\"frostUnlock\":0,\"whirlpoolUnlock\":0,\"paint\":0},\"loadout\":[\"ballista\"],\"ship\":\"ram\"}"
+    },
+    "prepAfterViewer": {
+      "prepShip": "ram",
+      "focus": 1,
+      "inUseTags": [
+        [
+          "sail",
+          false
+        ],
+        [
+          "ram",
+          true
+        ],
+        [
+          "lantern",
+          false
+        ],
+        [
+          "ship_icebreaker",
+          false
+        ],
+        [
+          "ship_fisher",
+          false
+        ]
+      ]
+    },
+    "setInPrep": {
+      "prepShip": "lantern",
+      "metaShip": "lantern"
+    },
+    "viewerAfterPrep": {
+      "viewerSelected": "lantern",
+      "focusShip": "lantern",
+      "inUse": true
+    },
+    "afterReload": {
+      "afterReload": "lantern",
+      "metaShip": "lantern"
+    },
+    "errs": []
+  },
+  "lockedAndClose": {
+    "lockedShip": {
+      "ship": "sail",
+      "focus": 4,
+      "msg": "未解锁 · 先追查线索定位「渔村浅滩」 · 0/1"
+    },
+    "lockedWeapon": {
+      "loadout": [
+        "ballista"
+      ],
+      "msg": "未解锁 · 在船坞解锁「唤潮螺号」"
+    },
+    "modeOpen": {
+      "showPrep": true,
+      "showModes": true,
+      "fromPrep": true
+    },
+    "modeClosedReturnsPrep": {
+      "showPrep": true,
+      "showModes": false
+    },
+    "closeX": {
+      "showPrep": false,
+      "scene": "menu"
+    },
+    "back": {
+      "showPrep": false,
+      "scene": "menu"
+    },
+    "errs": []
+  },
+  "again": {
+    "firstRun": {
+      "scene": "game",
+      "ship": "ram",
+      "weapons": {
+        "broadside": 1,
+        "lightning": 1,
+        "charge": 1,
+        "ballista": 1,
+        "ram": 1
+      }
+    },
+    "afterResultAgainTap": {
+      "scene": "menu",
+      "showPrep": true,
+      "ship": "ram",
+      "loadout": [
+        "ballista",
+        "lightning"
+      ],
+      "carried": [
+        "broadside",
+        "charge",
+        "ram",
+        "ballista",
+        "lightning"
+      ]
+    },
+    "afterConfirmEdited": {
+      "scene": "game",
+      "ship": "lantern",
+      "weapons": {
+        "broadside": 1,
+        "lightning": 1,
+        "lantern": 1,
+        "ballista": 1,
+        "net": 1
+      },
+      "loadout": [
+        "ballista",
+        "lightning"
+      ]
+    },
+    "errs": []
+  },
+  "coop": {
+    "afterModePick": {
+      "showPrep": true,
+      "mode": "coop"
+    },
+    "inGame": {
+      "scene": "game",
+      "mode": "coop",
+      "players": 2,
+      "ships": [
+        "ram",
+        "ram"
+      ],
+      "weapons": [
+        {
+          "broadside": 1,
+          "charge": 1,
+          "ballista": 1,
+          "ram": 1
+        },
+        {
+          "broadside": 1,
+          "charge": 1,
+          "ballista": 1,
+          "ram": 1
+        }
+      ]
+    },
+    "errs": []
+  }
+}

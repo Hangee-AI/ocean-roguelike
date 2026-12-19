@@ -1,0 +1,162 @@
+{
+  "320x568": {
+    "viewport": [
+      320,
+      568
+    ],
+    "portrait": true,
+    "panel": {
+      "x": 8,
+      "y": 8,
+      "w": 304,
+      "h": 552
+    },
+    "overlaps": [],
+    "out": [],
+    "minRectSide": 28,
+    "hitOk": true,
+    "ships": 5,
+    "weapons": 6,
+    "close": {
+      "x": 274,
+      "y": 16,
+      "w": 28,
+      "h": 28
+    },
+    "back": {
+      "x": 18,
+      "y": 502,
+      "w": 137,
+      "h": 48,
+      "id": "prepBack"
+    },
+    "go": {
+      "x": 165,
+      "y": 502,
+      "w": 137,
+      "h": 48,
+      "id": "prepGo"
+    },
+    "errs": []
+  },
+  "390x844": {
+    "viewport": [
+      390,
+      844
+    ],
+    "portrait": true,
+    "panel": {
+      "x": 12,
+      "y": 12,
+      "w": 366,
+      "h": 820
+    },
+    "overlaps": [],
+    "out": [],
+    "minRectSide": 28,
+    "hitOk": true,
+    "ships": 5,
+    "weapons": 6,
+    "close": {
+      "x": 336,
+      "y": 20,
+      "w": 28,
+      "h": 28
+    },
+    "back": {
+      "x": 26,
+      "y": 770,
+      "w": 164,
+      "h": 48,
+      "id": "prepBack"
+    },
+    "go": {
+      "x": 200,
+      "y": 770,
+      "w": 164,
+      "h": 48,
+      "id": "prepGo"
+    },
+    "errs": []
+  },
+  "1280x720": {
+    "viewport": [
+      1280,
+      720
+    ],
+    "portrait": false,
+    "panel": {
+      "x": 100,
+      "y": 50,
+      "w": 1080,
+      "h": 620
+    },
+    "overlaps": [],
+    "out": [],
+    "minRectSide": 30,
+    "hitOk": true,
+    "ships": 5,
+    "weapons": 6,
+    "close": {
+      "x": 1138,
+      "y": 62,
+      "w": 30,
+      "h": 30
+    },
+    "back": {
+      "x": 760,
+      "y": 594,
+      "w": 190,
+      "h": 48,
+      "id": "prepBack"
+    },
+    "go": {
+      "x": 962,
+      "y": 594,
+      "w": 190,
+      "h": 48,
+      "id": "prepGo"
+    },
+    "errs": []
+  },
+  "960x540": {
+    "viewport": [
+      960,
+      540
+    ],
+    "portrait": false,
+    "panel": {
+      "x": 24,
+      "y": 20,
+      "w": 912,
+      "h": 500
+    },
+    "overlaps": [],
+    "out": [],
+    "minRectSide": 30,
+    "hitOk": true,
+    "ships": 5,
+    "weapons": 6,
+    "close": {
+      "x": 894,
+      "y": 32,
+      "w": 30,
+      "h": 30
+    },
+    "back": {
+      "x": 604,
+      "y": 458,
+      "w": 150,
+      "h": 42,
+      "id": "prepBack"
+    },
+    "go": {
+      "x": 766,
+      "y": 458,
+      "w": 150,
+      "h": 42,
+      "id": "prepGo"
+    },
+    "errs": []
+  }
+}
