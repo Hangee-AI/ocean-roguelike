@@ -1,0 +1,209 @@
+{
+  "viewports": [
+    {
+      "viewport": "390x844",
+      "menu": {
+        "vw": 390,
+        "vh": 844,
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 844
+        },
+        "scroll": {
+          "sw": 390,
+          "sh": 844
+        },
+        "primaryCount": 1,
+        "primaryLabel": "start",
+        "secondaryCount": 2,
+        "secondary": [
+          "world",
+          "shipyard"
+        ],
+        "buttonsInView": true,
+        "deck": {
+          "x": 17.45,
+          "y": 612.992,
+          "w": 355.1,
+          "h": 204
+        },
+        "portrait": true,
+        "oldIds": 0
+      },
+      "opening": {
+        "scene": "game",
+        "runT": 0.9333333333333332,
+        "fish": 24,
+        "cueHook": true,
+        "hasShipVisible": true
+      },
+      "clicksToStart": 1
+    },
+    {
+      "viewport": "375x667",
+      "menu": {
+        "vw": 375,
+        "vh": 667,
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 667
+        },
+        "scroll": {
+          "sw": 375,
+          "sh": 667
+        },
+        "primaryCount": 1,
+        "primaryLabel": "start",
+        "secondaryCount": 2,
+        "secondary": [
+          "world",
+          "shipyard"
+        ],
+        "buttonsInView": true,
+        "deck": {
+          "x": 16.625,
+          "y": 479.32500000000005,
+          "w": 341.75,
+          "h": 171
+        },
+        "portrait": true,
+        "oldIds": 0
+      },
+      "opening": {
+        "scene": "game",
+        "runT": 0.9333333333333332,
+        "fish": 24,
+        "cueHook": true,
+        "hasShipVisible": true
+      },
+      "clicksToStart": 1
+    },
+    {
+      "viewport": "320x568",
+      "menu": {
+        "vw": 320,
+        "vh": 568,
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 568
+        },
+        "scroll": {
+          "sw": 320,
+          "sh": 568
+        },
+        "primaryCount": 1,
+        "primaryLabel": "start",
+        "secondaryCount": 2,
+        "secondary": [
+          "world",
+          "shipyard"
+        ],
+        "buttonsInView": true,
+        "deck": {
+          "x": 13.600000000000001,
+          "y": 382.79999999999995,
+          "w": 292.8,
+          "h": 171
+        },
+        "portrait": true,
+        "oldIds": 0
+      },
+      "opening": {
+        "scene": "game",
+        "runT": 0.9333333333333332,
+        "fish": 24,
+        "cueHook": true,
+        "hasShipVisible": true
+      },
+      "clicksToStart": 1
+    },
+    {
+      "viewport": "1280x720",
+      "menu": {
+        "vw": 1280,
+        "vh": 720,
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720
+        },
+        "scroll": {
+          "sw": 1280,
+          "sh": 720
+        },
+        "primaryCount": 1,
+        "primaryLabel": "start",
+        "secondaryCount": 2,
+        "secondary": [
+          "world",
+          "shipyard"
+        ],
+        "buttonsInView": true,
+        "deck": {
+          "x": 857.5999999999999,
+          "y": 486.6,
+          "w": 358.40000000000003,
+          "h": 201
+        },
+        "portrait": false,
+        "oldIds": 0
+      },
+      "opening": {
+        "scene": "game",
+        "runT": 0.9333333333333332,
+        "fish": 24,
+        "cueHook": true,
+        "hasShipVisible": true
+      },
+      "clicksToStart": 1
+    },
+    {
+      "viewport": "960x540",
+      "menu": {
+        "vw": 960,
+        "vh": 540,
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "w": 960,
+          "h": 540
+        },
+        "scroll": {
+          "sw": 960,
+          "sh": 540
+        },
+        "primaryCount": 1,
+        "primaryLabel": "start",
+        "secondaryCount": 2,
+        "secondary": [
+          "world",
+          "shipyard"
+        ],
+        "buttonsInView": true,
+        "deck": {
+          "x": 612,
+          "y": 348.70000000000005,
+          "w": 300,
+          "h": 167
+        },
+        "portrait": false,
+        "oldIds": 0
+      },
+      "opening": {
+        "scene": "game",
+        "runT": 0.9333333333333332,
+        "fish": 24,
+        "cueHook": true,
+        "hasShipVisible": true
+      },
+      "clicksToStart": 1
+    }
+  ]
+}
