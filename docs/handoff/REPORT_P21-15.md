@@ -4,7 +4,7 @@
 - 基线：tag `p20-rc2` @ **`57476088a9e6a3a97fd50ac9813ec3e106ff8cab`**
 - 交付分支：**`deliver/P21-15`**
 - 工具提交：**`0e5d949947a6e42b53cb8395b996b0864561cd90`**（6 个新增工具文件）
-- 报告/证据提交：随后续 docs 提交归档（推送与 `git ls-remote` 证明见文末补录）
+- 报告/证据提交：**`65f748a39f8f591f7aa85bbb22066f7f50082006`**（推送成功；文末补录为 docs-only 增补，分支头以 `git ls-remote` 为准）
 - **改动范围（未碰任何共享玩法文件）**：
   - 新增 `tools/sim/p21_harness.html`（只读仿真采集壳，完整 `ContractGame`；不写 `js/**`）
   - 新增 `tools/sim/p21_common.py`（浏览器/服务/多进程公共驱动）
@@ -210,4 +210,13 @@ python3 tools/sim/compare648.py --before docs/review/p21/15/baseline-648/summary
 
 ## 7. 推送与 `git ls-remote` 证明
 
-PENDING_PUSH_FILL
+- 推送状态：**SUCCESS**（非 force；未推 `main` / `p20/integration`）。
+- 推送命令环境：`git config --unset-all credential.helper` 已执行；临时 `GIT_ASKPASS` 脚本从环境变量读 PAT（Username→`x-access-token`，Password→PAT），用完已删除；token 未落盘、未进入 remote URL / commit message / 报告 / 日志。
+- 推送输出：`* [new branch] deliver/P21-15 -> deliver/P21-15`；`branch 'deliver/P21-15' set up to track 'origin/deliver/P21-15'`，退出码 0。
+- 推送后 `git ls-remote origin refs/heads/deliver/P21-15` 实测输出（同时存于 `docs/review/p21/15/gates/git-ls-remote.txt`）：
+
+```text
+65f748a39f8f591f7aa85bbb22066f7f50082006	refs/heads/deliver/P21-15
+```
+
+- 后续 docs-only 提交（补录本节推送证明）推送到同一 `deliver/P21-15`；最终远端头以 `git ls-remote` 为准。`git remote -v` 为无 token 的 HTTPS 地址。
