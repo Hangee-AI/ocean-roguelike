@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>P21-04 契约开局三选一 · 竖屏走查稿</title>
+<style>
+@font-face { font-family: 'NuchaoTitle'; src: url('../../../../assets/fonts/nuchao-serif-title.woff2') format('woff2'); }
+@font-face { font-family: 'NuchaoBody'; src: url('../../../../assets/fonts/nuchao-sans-body.woff2') format('woff2'); }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 390px; height: 844px; overflow: hidden; }
+body { background: radial-gradient(circle at 50% 38%, #123b3b 0%, #081c22 64%, #050f14 100%); color: #f0e6d2; font-family: 'NuchaoBody', 'Noto Sans CJK SC', sans-serif; }
+.wrap { padding: 18px 14px 12px; height: 844px; display: flex; flex-direction: column; }
+.top { border-bottom: 1px solid rgba(217,164,65,.5); padding-bottom: 8px; }
+.title { font-family: 'NuchaoTitle', serif; font-size: 22px; color: #f6e7c4; letter-spacing: 1px; }
+.sub { font-size: 11px; color: #b9cbc6; margin-top: 4px; }
+.timer { display: inline-block; margin-top: 8px; font-size: 12px; color: #ffd98e; border: 1px solid rgba(217,164,65,.65); padding: 3px 8px; background: rgba(4,14,16,.55); }
+.cards { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.card { background: linear-gradient(160deg, #f2ead8 0%, #e7dcc5 100%); color: #1c2a2b; border: 2px solid #b78c3e; border-radius: 6px; padding: 10px 12px; display: grid; grid-template-columns: 52px 1fr; column-gap: 10px; position: relative; }
+.icon { grid-row: 1 / span 5; width: 52px; height: 52px; border: 1.5px solid #6f5a36; background: #0d2729; color: #f0e6d2; display: flex; align-items: center; justify-content: center; font-family: 'NuchaoTitle', serif; font-size: 26px; }
+.name { font-family: 'NuchaoTitle', serif; font-size: 18px; font-weight: 700; }
+.tag { font-size: 10px; color: #8a3d31; letter-spacing: 2px; margin-top: 1px; }
+.rule { font-size: 12.5px; line-height: 1.4; margin-top: 4px; font-weight: 600; }
+.risk { font-size: 11px; color: #8a3d31; margin-top: 3px; }
+.hint { font-size: 10.5px; color: #5a543f; margin-top: 3px; border-top: 1px dashed rgba(90,70,40,.4); padding-top: 4px; }
+.bottom { margin-top: auto; display: flex; justify-content: space-between; align-items: center; }
+.note { font-size: 9px; color: #8ea8a2; width: 230px; line-height: 1.4; }
+.skip { font-size: 12px; color: #e9e0ca; background: rgba(239,230,210,.1); border: 1px solid rgba(239,230,210,.45); border-radius: 4px; padding: 8px 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="title">潮汐契约 · 选一张带上船</div>
+    <div class="sub">本局只签一张；不选不扣东西</div>
+    <div class="timer">剩 8 秒 · 超时本局不签</div>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="icon">潮</div><div class="name">重潮契约</div><div class="tag">险中求利</div><div class="rule">敌群更密更凶，换来遗物与卡质提升。</div><div class="risk">贪浪过头，船先被鱼群压沉。</div><div class="hint">浪更高，甲板上的货也更厚。</div></div>
+    <div class="card"><div class="icon">静</div><div class="name">静海契约</div><div class="tag">封炮换粮</div><div class="rule">主动武器停火，敌群变稀；撑久给遗物。</div><div class="risk">炮口哑了一整局，只能靠走位和船。</div><div class="hint">封上炮口，听海替你算账。</div></div>
+    <div class="card"><div class="icon">祭</div><div class="name">献祭契约</div><div class="tag">断腕换形</div><div class="rule">献出船体与补给，换一次舷炮进化。</div><div class="risk">船体短一截，补给少一件，退不回去。</div><div class="hint">先疼一下，换炮口连成墙。</div></div>
+  </div>
+  <div class="bottom">
+    <div class="note">P21-04 竖屏走查稿（待主线接线，非实机截图）</div>
+    <div class="skip">不签 · 直接出海</div>
+  </div>
+</div>
+</body>
+</html>

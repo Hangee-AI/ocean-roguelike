@@ -1,0 +1,2042 @@
+{
+  "ok": true,
+  "total": 339,
+  "passed": 339,
+  "failed": [],
+  "results": [
+    {
+      "group": "keys",
+      "name": "现有 CONTRACT_ORDER 读取",
+      "ok": true,
+      "detail": "['heavyTide', 'calmSea', 'sacrifice']"
+    },
+    {
+      "group": "keys",
+      "name": "现有键 heavyTide 在 contracts.js",
+      "ok": true,
+      "detail": "['heavyTide', 'calmSea', 'sacrifice']"
+    },
+    {
+      "group": "keys",
+      "name": "现有键 calmSea 在 contracts.js",
+      "ok": true,
+      "detail": "['heavyTide', 'calmSea', 'sacrifice']"
+    },
+    {
+      "group": "keys",
+      "name": "现有键 sacrifice 在 contracts.js",
+      "ok": true,
+      "detail": "['heavyTide', 'calmSea', 'sacrifice']"
+    },
+    {
+      "group": "contracts",
+      "name": "1.1 表 8 行",
+      "ok": true,
+      "detail": "rows=8"
+    },
+    {
+      "group": "contracts",
+      "name": "heavyTide 规则≤18",
+      "ok": true,
+      "detail": "17: 敌群更密更凶，换来遗物与卡质提升。"
+    },
+    {
+      "group": "contracts",
+      "name": "heavyTide 风险≤18",
+      "ok": true,
+      "detail": "13: 贪浪过头，船先被鱼群压沉。"
+    },
+    {
+      "group": "contracts",
+      "name": "heavyTide 提示≤14",
+      "ok": true,
+      "detail": "13: 浪更高，甲板上的货也更厚。"
+    },
+    {
+      "group": "contracts",
+      "name": "heavyTide HUD≤12",
+      "ok": true,
+      "detail": "8: 敌密 · 遗物多"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.rule 无数字",
+      "ok": true,
+      "detail": "敌群更密更凶，换来遗物与卡质提升。"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.rule 无禁用词",
+      "ok": true,
+      "detail": "敌群更密更凶，换来遗物与卡质提升。"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.rule 无半角引号",
+      "ok": true,
+      "detail": "敌群更密更凶，换来遗物与卡质提升。"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.rule 无emoji",
+      "ok": true,
+      "detail": "敌群更密更凶，换来遗物与卡质提升。"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.risk 无数字",
+      "ok": true,
+      "detail": "贪浪过头，船先被鱼群压沉。"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.risk 无禁用词",
+      "ok": true,
+      "detail": "贪浪过头，船先被鱼群压沉。"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.risk 无半角引号",
+      "ok": true,
+      "detail": "贪浪过头，船先被鱼群压沉。"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.risk 无emoji",
+      "ok": true,
+      "detail": "贪浪过头，船先被鱼群压沉。"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.hint 无数字",
+      "ok": true,
+      "detail": "浪更高，甲板上的货也更厚。"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.hint 无禁用词",
+      "ok": true,
+      "detail": "浪更高，甲板上的货也更厚。"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.hint 无半角引号",
+      "ok": true,
+      "detail": "浪更高，甲板上的货也更厚。"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.hint 无emoji",
+      "ok": true,
+      "detail": "浪更高，甲板上的货也更厚。"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.hud 无数字",
+      "ok": true,
+      "detail": "敌密 · 遗物多"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.hud 无禁用词",
+      "ok": true,
+      "detail": "敌密 · 遗物多"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.hud 无半角引号",
+      "ok": true,
+      "detail": "敌密 · 遗物多"
+    },
+    {
+      "group": "copy",
+      "name": "heavyTide.hud 无emoji",
+      "ok": true,
+      "detail": "敌密 · 遗物多"
+    },
+    {
+      "group": "contracts",
+      "name": "calmSea 规则≤18",
+      "ok": true,
+      "detail": "18: 主动武器停火，敌群变稀；撑久给遗物。"
+    },
+    {
+      "group": "contracts",
+      "name": "calmSea 风险≤18",
+      "ok": true,
+      "detail": "16: 炮口哑了一整局，只能靠走位和船。"
+    },
+    {
+      "group": "contracts",
+      "name": "calmSea 提示≤14",
+      "ok": true,
+      "detail": "12: 封上炮口，听海替你算账。"
+    },
+    {
+      "group": "contracts",
+      "name": "calmSea HUD≤12",
+      "ok": true,
+      "detail": "10: 封炮 · 撑久给遗物"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.rule 无数字",
+      "ok": true,
+      "detail": "主动武器停火，敌群变稀；撑久给遗物。"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.rule 无禁用词",
+      "ok": true,
+      "detail": "主动武器停火，敌群变稀；撑久给遗物。"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.rule 无半角引号",
+      "ok": true,
+      "detail": "主动武器停火，敌群变稀；撑久给遗物。"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.rule 无emoji",
+      "ok": true,
+      "detail": "主动武器停火，敌群变稀；撑久给遗物。"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.risk 无数字",
+      "ok": true,
+      "detail": "炮口哑了一整局，只能靠走位和船。"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.risk 无禁用词",
+      "ok": true,
+      "detail": "炮口哑了一整局，只能靠走位和船。"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.risk 无半角引号",
+      "ok": true,
+      "detail": "炮口哑了一整局，只能靠走位和船。"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.risk 无emoji",
+      "ok": true,
+      "detail": "炮口哑了一整局，只能靠走位和船。"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.hint 无数字",
+      "ok": true,
+      "detail": "封上炮口，听海替你算账。"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.hint 无禁用词",
+      "ok": true,
+      "detail": "封上炮口，听海替你算账。"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.hint 无半角引号",
+      "ok": true,
+      "detail": "封上炮口，听海替你算账。"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.hint 无emoji",
+      "ok": true,
+      "detail": "封上炮口，听海替你算账。"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.hud 无数字",
+      "ok": true,
+      "detail": "封炮 · 撑久给遗物"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.hud 无禁用词",
+      "ok": true,
+      "detail": "封炮 · 撑久给遗物"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.hud 无半角引号",
+      "ok": true,
+      "detail": "封炮 · 撑久给遗物"
+    },
+    {
+      "group": "copy",
+      "name": "calmSea.hud 无emoji",
+      "ok": true,
+      "detail": "封炮 · 撑久给遗物"
+    },
+    {
+      "group": "contracts",
+      "name": "sacrifice 规则≤18",
+      "ok": true,
+      "detail": "16: 献出船体与补给，换一次舷炮进化。"
+    },
+    {
+      "group": "contracts",
+      "name": "sacrifice 风险≤18",
+      "ok": true,
+      "detail": "17: 船体短一截，补给少一件，退不回去。"
+    },
+    {
+      "group": "contracts",
+      "name": "sacrifice 提示≤14",
+      "ok": true,
+      "detail": "12: 先疼一下，换炮口连成墙。"
+    },
+    {
+      "group": "contracts",
+      "name": "sacrifice HUD≤12",
+      "ok": true,
+      "detail": "10: 船短 · 舷炮已进化"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.rule 无数字",
+      "ok": true,
+      "detail": "献出船体与补给，换一次舷炮进化。"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.rule 无禁用词",
+      "ok": true,
+      "detail": "献出船体与补给，换一次舷炮进化。"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.rule 无半角引号",
+      "ok": true,
+      "detail": "献出船体与补给，换一次舷炮进化。"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.rule 无emoji",
+      "ok": true,
+      "detail": "献出船体与补给，换一次舷炮进化。"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.risk 无数字",
+      "ok": true,
+      "detail": "船体短一截，补给少一件，退不回去。"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.risk 无禁用词",
+      "ok": true,
+      "detail": "船体短一截，补给少一件，退不回去。"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.risk 无半角引号",
+      "ok": true,
+      "detail": "船体短一截，补给少一件，退不回去。"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.risk 无emoji",
+      "ok": true,
+      "detail": "船体短一截，补给少一件，退不回去。"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.hint 无数字",
+      "ok": true,
+      "detail": "先疼一下，换炮口连成墙。"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.hint 无禁用词",
+      "ok": true,
+      "detail": "先疼一下，换炮口连成墙。"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.hint 无半角引号",
+      "ok": true,
+      "detail": "先疼一下，换炮口连成墙。"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.hint 无emoji",
+      "ok": true,
+      "detail": "先疼一下，换炮口连成墙。"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.hud 无数字",
+      "ok": true,
+      "detail": "船短 · 舷炮已进化"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.hud 无禁用词",
+      "ok": true,
+      "detail": "船短 · 舷炮已进化"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.hud 无半角引号",
+      "ok": true,
+      "detail": "船短 · 舷炮已进化"
+    },
+    {
+      "group": "copy",
+      "name": "sacrifice.hud 无emoji",
+      "ok": true,
+      "detail": "船短 · 舷炮已进化"
+    },
+    {
+      "group": "contracts",
+      "name": "leakTide 规则≤18",
+      "ok": true,
+      "detail": "17: 船体不自修；船越残，火力航速越猛。"
+    },
+    {
+      "group": "contracts",
+      "name": "leakTide 风险≤18",
+      "ok": true,
+      "detail": "12: 没得回血，挨一下少一下。"
+    },
+    {
+      "group": "contracts",
+      "name": "leakTide 提示≤14",
+      "ok": true,
+      "detail": "14: 别修了，趁船还浮着多打几炮。"
+    },
+    {
+      "group": "contracts",
+      "name": "leakTide HUD≤12",
+      "ok": true,
+      "detail": "10: 不能修 · 残血更猛"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.rule 无数字",
+      "ok": true,
+      "detail": "船体不自修；船越残，火力航速越猛。"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.rule 无禁用词",
+      "ok": true,
+      "detail": "船体不自修；船越残，火力航速越猛。"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.rule 无半角引号",
+      "ok": true,
+      "detail": "船体不自修；船越残，火力航速越猛。"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.rule 无emoji",
+      "ok": true,
+      "detail": "船体不自修；船越残，火力航速越猛。"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.risk 无数字",
+      "ok": true,
+      "detail": "没得回血，挨一下少一下。"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.risk 无禁用词",
+      "ok": true,
+      "detail": "没得回血，挨一下少一下。"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.risk 无半角引号",
+      "ok": true,
+      "detail": "没得回血，挨一下少一下。"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.risk 无emoji",
+      "ok": true,
+      "detail": "没得回血，挨一下少一下。"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.hint 无数字",
+      "ok": true,
+      "detail": "别修了，趁船还浮着多打几炮。"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.hint 无禁用词",
+      "ok": true,
+      "detail": "别修了，趁船还浮着多打几炮。"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.hint 无半角引号",
+      "ok": true,
+      "detail": "别修了，趁船还浮着多打几炮。"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.hint 无emoji",
+      "ok": true,
+      "detail": "别修了，趁船还浮着多打几炮。"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.hud 无数字",
+      "ok": true,
+      "detail": "不能修 · 残血更猛"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.hud 无禁用词",
+      "ok": true,
+      "detail": "不能修 · 残血更猛"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.hud 无半角引号",
+      "ok": true,
+      "detail": "不能修 · 残血更猛"
+    },
+    {
+      "group": "copy",
+      "name": "leakTide.hud 无emoji",
+      "ok": true,
+      "detail": "不能修 · 残血更猛"
+    },
+    {
+      "group": "contracts",
+      "name": "bountyTide 规则≤18",
+      "ok": true,
+      "detail": "18: 精英变多，杂鱼不值钱；斩精英掉遗物。"
+    },
+    {
+      "group": "contracts",
+      "name": "bountyTide 风险≤18",
+      "ok": true,
+      "detail": "15: 清群变慢，杂鱼围上来只能硬躲。"
+    },
+    {
+      "group": "contracts",
+      "name": "bountyTide 提示≤14",
+      "ok": true,
+      "detail": "13: 别追小虾，盯住带环的大鱼。"
+    },
+    {
+      "group": "contracts",
+      "name": "bountyTide HUD≤12",
+      "ok": true,
+      "detail": "7: 只斩精英掉遗物"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.rule 无数字",
+      "ok": true,
+      "detail": "精英变多，杂鱼不值钱；斩精英掉遗物。"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.rule 无禁用词",
+      "ok": true,
+      "detail": "精英变多，杂鱼不值钱；斩精英掉遗物。"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.rule 无半角引号",
+      "ok": true,
+      "detail": "精英变多，杂鱼不值钱；斩精英掉遗物。"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.rule 无emoji",
+      "ok": true,
+      "detail": "精英变多，杂鱼不值钱；斩精英掉遗物。"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.risk 无数字",
+      "ok": true,
+      "detail": "清群变慢，杂鱼围上来只能硬躲。"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.risk 无禁用词",
+      "ok": true,
+      "detail": "清群变慢，杂鱼围上来只能硬躲。"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.risk 无半角引号",
+      "ok": true,
+      "detail": "清群变慢，杂鱼围上来只能硬躲。"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.risk 无emoji",
+      "ok": true,
+      "detail": "清群变慢，杂鱼围上来只能硬躲。"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.hint 无数字",
+      "ok": true,
+      "detail": "别追小虾，盯住带环的大鱼。"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.hint 无禁用词",
+      "ok": true,
+      "detail": "别追小虾，盯住带环的大鱼。"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.hint 无半角引号",
+      "ok": true,
+      "detail": "别追小虾，盯住带环的大鱼。"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.hint 无emoji",
+      "ok": true,
+      "detail": "别追小虾，盯住带环的大鱼。"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.hud 无数字",
+      "ok": true,
+      "detail": "只斩精英掉遗物"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.hud 无禁用词",
+      "ok": true,
+      "detail": "只斩精英掉遗物"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.hud 无半角引号",
+      "ok": true,
+      "detail": "只斩精英掉遗物"
+    },
+    {
+      "group": "copy",
+      "name": "bountyTide.hud 无emoji",
+      "ok": true,
+      "detail": "只斩精英掉遗物"
+    },
+    {
+      "group": "contracts",
+      "name": "lootTide 规则≤18",
+      "ok": true,
+      "detail": "17: 货箱更多；开箱招鱼，开得多结算多。"
+    },
+    {
+      "group": "contracts",
+      "name": "lootTide 风险≤18",
+      "ok": true,
+      "detail": "12: 贪一箱，就可能被鱼围死。"
+    },
+    {
+      "group": "contracts",
+      "name": "lootTide 提示≤14",
+      "ok": true,
+      "detail": "13: 箱子多了，伸手前先看水纹。"
+    },
+    {
+      "group": "contracts",
+      "name": "lootTide HUD≤12",
+      "ok": true,
+      "detail": "11: 开箱招鱼 · 多开多得"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.rule 无数字",
+      "ok": true,
+      "detail": "货箱更多；开箱招鱼，开得多结算多。"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.rule 无禁用词",
+      "ok": true,
+      "detail": "货箱更多；开箱招鱼，开得多结算多。"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.rule 无半角引号",
+      "ok": true,
+      "detail": "货箱更多；开箱招鱼，开得多结算多。"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.rule 无emoji",
+      "ok": true,
+      "detail": "货箱更多；开箱招鱼，开得多结算多。"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.risk 无数字",
+      "ok": true,
+      "detail": "贪一箱，就可能被鱼围死。"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.risk 无禁用词",
+      "ok": true,
+      "detail": "贪一箱，就可能被鱼围死。"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.risk 无半角引号",
+      "ok": true,
+      "detail": "贪一箱，就可能被鱼围死。"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.risk 无emoji",
+      "ok": true,
+      "detail": "贪一箱，就可能被鱼围死。"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.hint 无数字",
+      "ok": true,
+      "detail": "箱子多了，伸手前先看水纹。"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.hint 无禁用词",
+      "ok": true,
+      "detail": "箱子多了，伸手前先看水纹。"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.hint 无半角引号",
+      "ok": true,
+      "detail": "箱子多了，伸手前先看水纹。"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.hint 无emoji",
+      "ok": true,
+      "detail": "箱子多了，伸手前先看水纹。"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.hud 无数字",
+      "ok": true,
+      "detail": "开箱招鱼 · 多开多得"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.hud 无禁用词",
+      "ok": true,
+      "detail": "开箱招鱼 · 多开多得"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.hud 无半角引号",
+      "ok": true,
+      "detail": "开箱招鱼 · 多开多得"
+    },
+    {
+      "group": "copy",
+      "name": "lootTide.hud 无emoji",
+      "ok": true,
+      "detail": "开箱招鱼 · 多开多得"
+    },
+    {
+      "group": "contracts",
+      "name": "ripenTide 规则≤18",
+      "ok": true,
+      "detail": "18: 进化免配套被动；代价是少一格被动槽。"
+    },
+    {
+      "group": "contracts",
+      "name": "ripenTide 风险≤18",
+      "ok": true,
+      "detail": "15: 少一格被动，身板与续航都更薄。"
+    },
+    {
+      "group": "contracts",
+      "name": "ripenTide 提示≤14",
+      "ok": true,
+      "detail": "14: 不等配套了，先让武器熟起来。"
+    },
+    {
+      "group": "contracts",
+      "name": "ripenTide HUD≤12",
+      "ok": true,
+      "detail": "10: 进化免被动 · 少槽"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.rule 无数字",
+      "ok": true,
+      "detail": "进化免配套被动；代价是少一格被动槽。"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.rule 无禁用词",
+      "ok": true,
+      "detail": "进化免配套被动；代价是少一格被动槽。"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.rule 无半角引号",
+      "ok": true,
+      "detail": "进化免配套被动；代价是少一格被动槽。"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.rule 无emoji",
+      "ok": true,
+      "detail": "进化免配套被动；代价是少一格被动槽。"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.risk 无数字",
+      "ok": true,
+      "detail": "少一格被动，身板与续航都更薄。"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.risk 无禁用词",
+      "ok": true,
+      "detail": "少一格被动，身板与续航都更薄。"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.risk 无半角引号",
+      "ok": true,
+      "detail": "少一格被动，身板与续航都更薄。"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.risk 无emoji",
+      "ok": true,
+      "detail": "少一格被动，身板与续航都更薄。"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.hint 无数字",
+      "ok": true,
+      "detail": "不等配套了，先让武器熟起来。"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.hint 无禁用词",
+      "ok": true,
+      "detail": "不等配套了，先让武器熟起来。"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.hint 无半角引号",
+      "ok": true,
+      "detail": "不等配套了，先让武器熟起来。"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.hint 无emoji",
+      "ok": true,
+      "detail": "不等配套了，先让武器熟起来。"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.hud 无数字",
+      "ok": true,
+      "detail": "进化免被动 · 少槽"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.hud 无禁用词",
+      "ok": true,
+      "detail": "进化免被动 · 少槽"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.hud 无半角引号",
+      "ok": true,
+      "detail": "进化免被动 · 少槽"
+    },
+    {
+      "group": "copy",
+      "name": "ripenTide.hud 无emoji",
+      "ok": true,
+      "detail": "进化免被动 · 少槽"
+    },
+    {
+      "group": "contracts",
+      "name": "squallTide 规则≤18",
+      "ok": true,
+      "detail": "17: 风暴提前合拢；圈内更肥，圈外更险。"
+    },
+    {
+      "group": "contracts",
+      "name": "squallTide 风险≤18",
+      "ok": true,
+      "detail": "13: 慢一步，就被风暴关在圈外。"
+    },
+    {
+      "group": "contracts",
+      "name": "squallTide 提示≤14",
+      "ok": true,
+      "detail": "13: 浪要收口，先把船往圈心挪。"
+    },
+    {
+      "group": "contracts",
+      "name": "squallTide HUD≤12",
+      "ok": true,
+      "detail": "11: 风暴提前 · 圈内更肥"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.rule 无数字",
+      "ok": true,
+      "detail": "风暴提前合拢；圈内更肥，圈外更险。"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.rule 无禁用词",
+      "ok": true,
+      "detail": "风暴提前合拢；圈内更肥，圈外更险。"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.rule 无半角引号",
+      "ok": true,
+      "detail": "风暴提前合拢；圈内更肥，圈外更险。"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.rule 无emoji",
+      "ok": true,
+      "detail": "风暴提前合拢；圈内更肥，圈外更险。"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.risk 无数字",
+      "ok": true,
+      "detail": "慢一步，就被风暴关在圈外。"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.risk 无禁用词",
+      "ok": true,
+      "detail": "慢一步，就被风暴关在圈外。"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.risk 无半角引号",
+      "ok": true,
+      "detail": "慢一步，就被风暴关在圈外。"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.risk 无emoji",
+      "ok": true,
+      "detail": "慢一步，就被风暴关在圈外。"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.hint 无数字",
+      "ok": true,
+      "detail": "浪要收口，先把船往圈心挪。"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.hint 无禁用词",
+      "ok": true,
+      "detail": "浪要收口，先把船往圈心挪。"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.hint 无半角引号",
+      "ok": true,
+      "detail": "浪要收口，先把船往圈心挪。"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.hint 无emoji",
+      "ok": true,
+      "detail": "浪要收口，先把船往圈心挪。"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.hud 无数字",
+      "ok": true,
+      "detail": "风暴提前 · 圈内更肥"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.hud 无禁用词",
+      "ok": true,
+      "detail": "风暴提前 · 圈内更肥"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.hud 无半角引号",
+      "ok": true,
+      "detail": "风暴提前 · 圈内更肥"
+    },
+    {
+      "group": "copy",
+      "name": "squallTide.hud 无emoji",
+      "ok": true,
+      "detail": "风暴提前 · 圈内更肥"
+    },
+    {
+      "group": "contracts",
+      "name": "表键数=8 且不重复",
+      "ok": true,
+      "detail": "['heavyTide', 'calmSea', 'sacrifice', 'leakTide', 'bountyTide', 'lootTide', 'ripenTide', 'squallTide']"
+    },
+    {
+      "group": "contracts",
+      "name": "表键包含现有 3 键",
+      "ok": true,
+      "detail": "['heavyTide', 'calmSea', 'sacrifice', 'leakTide', 'bountyTide', 'lootTide', 'ripenTide', 'squallTide']"
+    },
+    {
+      "group": "keys",
+      "name": "新键 leakTide 未与现有代码重名",
+      "ok": true,
+      "detail": "leakTide"
+    },
+    {
+      "group": "keys",
+      "name": "新键 bountyTide 未与现有代码重名",
+      "ok": true,
+      "detail": "bountyTide"
+    },
+    {
+      "group": "keys",
+      "name": "新键 lootTide 未与现有代码重名",
+      "ok": true,
+      "detail": "lootTide"
+    },
+    {
+      "group": "keys",
+      "name": "新键 ripenTide 未与现有代码重名",
+      "ok": true,
+      "detail": "ripenTide"
+    },
+    {
+      "group": "keys",
+      "name": "新键 squallTide 未与现有代码重名",
+      "ok": true,
+      "detail": "squallTide"
+    },
+    {
+      "group": "decisions",
+      "name": "heavyTide ≥2 决策点",
+      "ok": true,
+      "detail": "count=2"
+    },
+    {
+      "group": "decisions",
+      "name": "calmSea ≥2 决策点",
+      "ok": true,
+      "detail": "count=2"
+    },
+    {
+      "group": "decisions",
+      "name": "sacrifice ≥2 决策点",
+      "ok": true,
+      "detail": "count=2"
+    },
+    {
+      "group": "decisions",
+      "name": "leakTide ≥2 决策点",
+      "ok": true,
+      "detail": "count=2"
+    },
+    {
+      "group": "decisions",
+      "name": "bountyTide ≥2 决策点",
+      "ok": true,
+      "detail": "count=2"
+    },
+    {
+      "group": "decisions",
+      "name": "lootTide ≥2 决策点",
+      "ok": true,
+      "detail": "count=2"
+    },
+    {
+      "group": "decisions",
+      "name": "ripenTide ≥2 决策点",
+      "ok": true,
+      "detail": "count=2"
+    },
+    {
+      "group": "decisions",
+      "name": "squallTide ≥2 决策点",
+      "ok": true,
+      "detail": "count=2"
+    },
+    {
+      "group": "p21-02",
+      "name": "4 条分支",
+      "ok": true,
+      "detail": "rows=4"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveBroadsideBranch 名称≤6",
+      "ok": true,
+      "detail": "4: 贴舷重炮"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveBroadsideBranch 名为新名（不与现有/退役进化名冲突）",
+      "ok": true,
+      "detail": "贴舷重炮 | ['声呐浮标', '声饵铃', '定海锚']..."
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveBroadsideBranch 卡面规则≤2 行/无数字",
+      "ok": true,
+      "detail": "等鱼贴近才开火，一轮更重；放远了哑火。"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveBroadsideBranch morph 两段",
+      "ok": true,
+      "detail": "舷板落地 · 贴浪重炮"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveBroadsideBranch 小传≤60",
+      "ok": true,
+      "detail": "30: 舷板往外一放，炮口等鱼贴到浪线才响；一轮更重，放远了就哑着。"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveLightningBranch 名称≤6",
+      "ok": true,
+      "detail": "4: 引雷锁链"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveLightningBranch 名为新名（不与现有/退役进化名冲突）",
+      "ok": true,
+      "detail": "引雷锁链 | ['声呐浮标', '声饵铃', '定海锚']..."
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveLightningBranch 卡面规则≤2 行/无数字",
+      "ok": true,
+      "detail": "落雷先找最湿的鱼，再沿湿身跳过去；没湿就断。"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveLightningBranch morph 两段",
+      "ok": true,
+      "detail": "双索拖电 · 湿鳞连跳"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveLightningBranch 小传≤60",
+      "ok": true,
+      "detail": "33: 雷不再只劈最近，先找最湿的那条；湿鳞连成串，电就顺着水一路跳过去。"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveBeaconBranch 名称≤6",
+      "ok": true,
+      "detail": "4: 守夜灯塔"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveBeaconBranch 名为新名（不与现有/退役进化名冲突）",
+      "ok": true,
+      "detail": "守夜灯塔 | ['声呐浮标', '声饵铃', '定海锚']..."
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveBeaconBranch 卡面规则≤2 行/无数字",
+      "ok": true,
+      "detail": "光柱不再绕圈，只钉住血最厚那条；照到哪，火跟到哪。"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveBeaconBranch morph 两段",
+      "ok": true,
+      "detail": "单塔定光 · 咬住大货"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveBeaconBranch 小传≤60",
+      "ok": true,
+      "detail": "36: 灯塔不再巡圈，只把光钉在血最厚的那条鱼身上；照住它，火就一直烧在它身上。"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveDepthchargeBranch 名称≤6",
+      "ok": true,
+      "detail": "4: 近舷深弹"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveDepthchargeBranch 名为新名（不与现有/退役进化名冲突）",
+      "ok": true,
+      "detail": "近舷深弹 | ['声呐浮标', '声饵铃', '定海锚']..."
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveDepthchargeBranch 卡面规则≤2 行/无数字",
+      "ok": true,
+      "detail": "深弹不再远投，改在船头近处连落；贴脸的鱼先挨。"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveDepthchargeBranch morph 两段",
+      "ok": true,
+      "detail": "短筒落雷 · 近舷连爆"
+    },
+    {
+      "group": "p21-02",
+      "name": "evolveDepthchargeBranch 小传≤60",
+      "ok": true,
+      "detail": "34: 深弹不往远处抛了，就在船头近处一枚接一枚落下；贴脸的鱼群先挨这一轮。"
+    },
+    {
+      "group": "p21-02",
+      "name": "4 名不重复",
+      "ok": true,
+      "detail": "['贴舷重炮', '引雷锁链', '守夜灯塔', '近舷深弹']"
+    },
+    {
+      "group": "p21-03",
+      "name": "8 件船体改造",
+      "ok": true,
+      "detail": "rows=8"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_ram 效果句无 +X%/百分比",
+      "ok": true,
+      "detail": "想撕开包围就迎着鱼群撞：撞到的鱼被甩开，撞完立刻转舵走。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_ram 效果句含动作指引",
+      "ok": true,
+      "detail": "想撕开包围就迎着鱼群撞：撞到的鱼被甩开，撞完立刻转舵走。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_ram 无半角引号",
+      "ok": true,
+      "detail": "想撕开包围就迎着鱼群撞：撞到的鱼被甩开，撞完立刻转舵走。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_ram 无半角引号",
+      "ok": true,
+      "detail": "想撕开包围就迎着鱼群撞：撞到的鱼被甩开，撞完立刻转舵走。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_sideplate 效果句无 +X%/百分比",
+      "ok": true,
+      "detail": "被围住时别急着跑，让侧面先挨撞：护板碎掉前，船体不受伤。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_sideplate 效果句含动作指引",
+      "ok": true,
+      "detail": "被围住时别急着跑，让侧面先挨撞：护板碎掉前，船体不受伤。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_sideplate 无半角引号",
+      "ok": true,
+      "detail": "被围住时别急着跑，让侧面先挨撞：护板碎掉前，船体不受伤。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_sideplate 无半角引号",
+      "ok": true,
+      "detail": "被围住时别急着跑，让侧面先挨撞：护板碎掉前，船体不受伤。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_twindder 效果句无 +X%/百分比",
+      "ok": true,
+      "detail": "急弯前先收一脚油再打舵：这一下转得更急，松晚了会甩尾。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_twindder 效果句含动作指引",
+      "ok": true,
+      "detail": "急弯前先收一脚油再打舵：这一下转得更急，松晚了会甩尾。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_twindder 无半角引号",
+      "ok": true,
+      "detail": "急弯前先收一脚油再打舵：这一下转得更急，松晚了会甩尾。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_twindder 无半角引号",
+      "ok": true,
+      "detail": "急弯前先收一脚油再打舵：这一下转得更急，松晚了会甩尾。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_ballast 效果句无 +X%/百分比",
+      "ok": true,
+      "detail": "进风暴或漩涡前先压稳船身：船会变慢，但被浪推、被吸走得更少。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_ballast 效果句含动作指引",
+      "ok": true,
+      "detail": "进风暴或漩涡前先压稳船身：船会变慢，但被浪推、被吸走得更少。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_ballast 无半角引号",
+      "ok": true,
+      "detail": "进风暴或漩涡前先压稳船身：船会变慢，但被浪推、被吸走得更少。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_ballast 无半角引号",
+      "ok": true,
+      "detail": "进风暴或漩涡前先压稳船身：船会变慢，但被浪推、被吸走得更少。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_sternramp 效果句无 +X%/百分比",
+      "ok": true,
+      "detail": "河豚亮起或追兵咬尾时从船尾放板：踩上板的先摔一跤，你趁机拉开。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_sternramp 效果句含动作指引",
+      "ok": true,
+      "detail": "河豚亮起或追兵咬尾时从船尾放板：踩上板的先摔一跤，你趁机拉开。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_sternramp 无半角引号",
+      "ok": true,
+      "detail": "河豚亮起或追兵咬尾时从船尾放板：踩上板的先摔一跤，你趁机拉开。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_sternramp 无半角引号",
+      "ok": true,
+      "detail": "河豚亮起或追兵咬尾时从船尾放板：踩上板的先摔一跤，你趁机拉开。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_lens 效果句无 +X%/百分比",
+      "ok": true,
+      "detail": "起雾先开镜照一圈：礁石、补给和鱼群亮出来，再决定往哪边挤。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_lens 效果句含动作指引",
+      "ok": true,
+      "detail": "起雾先开镜照一圈：礁石、补给和鱼群亮出来，再决定往哪边挤。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_lens 无半角引号",
+      "ok": true,
+      "detail": "起雾先开镜照一圈：礁石、补给和鱼群亮出来，再决定往哪边挤。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_lens 无半角引号",
+      "ok": true,
+      "detail": "起雾先开镜照一圈：礁石、补给和鱼群亮出来，再决定往哪边挤。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_winch 效果句无 +X%/百分比",
+      "ok": true,
+      "detail": "被追时先放索拖着走：咬住索的鱼越拖越慢，等它们挤成团再收索反击。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_winch 效果句含动作指引",
+      "ok": true,
+      "detail": "被追时先放索拖着走：咬住索的鱼越拖越慢，等它们挤成团再收索反击。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_winch 无半角引号",
+      "ok": true,
+      "detail": "被追时先放索拖着走：咬住索的鱼越拖越慢，等它们挤成团再收索反击。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_winch 无半角引号",
+      "ok": true,
+      "detail": "被追时先放索拖着走：咬住索的鱼越拖越慢，等它们挤成团再收索反击。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_patchsail 效果句无 +X%/百分比",
+      "ok": true,
+      "detail": "顺风时别直着冲：斜着吃风能贴住浪线拐弯，逆风也多撑一段。"
+    },
+    {
+      "group": "p21-03",
+      "name": "hull_patchsail 效果句含动作指引",
+      "ok": true,
+      "detail": "顺风时别直着冲：斜着吃风能贴住浪线拐弯，逆风也多撑一段。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_patchsail 无半角引号",
+      "ok": true,
+      "detail": "顺风时别直着冲：斜着吃风能贴住浪线拐弯，逆风也多撑一段。"
+    },
+    {
+      "group": "copy",
+      "name": "hull_patchsail 无半角引号",
+      "ok": true,
+      "detail": "顺风时别直着冲：斜着吃风能贴住浪线拐弯，逆风也多撑一段。"
+    },
+    {
+      "group": "p21-03",
+      "name": "8 名不重复",
+      "ok": true,
+      "detail": "['破浪撞木', '侧舷护板', '双叶舵', '压舱石', '船尾跳板', '探照铜镜', '船尾绞盘', '补丁帆']"
+    },
+    {
+      "group": "p21-05",
+      "name": "3 把新武器",
+      "ok": true,
+      "detail": "rows=3"
+    },
+    {
+      "group": "p21-05",
+      "name": "waveblade 定位无数字",
+      "ok": true,
+      "detail": "贴脸横斩一道弧，专收挤上船头的前排鱼。"
+    },
+    {
+      "group": "p21-05",
+      "name": "waveblade 小传≤60",
+      "ok": true,
+      "detail": "32"
+    },
+    {
+      "group": "p21-05",
+      "name": "waveblade 进化名不与现有冲突",
+      "ok": true,
+      "detail": "裂海双刃"
+    },
+    {
+      "group": "p21-05",
+      "name": "tetherbuoy 定位无数字",
+      "ok": true,
+      "detail": "往船后放一只带索浮标，把追兵绊成一团再收。"
+    },
+    {
+      "group": "p21-05",
+      "name": "tetherbuoy 小传≤60",
+      "ok": true,
+      "detail": "34"
+    },
+    {
+      "group": "p21-05",
+      "name": "tetherbuoy 进化名不与现有冲突",
+      "ok": true,
+      "detail": "连环绊索"
+    },
+    {
+      "group": "p21-05",
+      "name": "leechhook 定位无数字",
+      "ok": true,
+      "detail": "钩住一条大鱼边打边吸血，钩着时别把船驶远。"
+    },
+    {
+      "group": "p21-05",
+      "name": "leechhook 小传≤60",
+      "ok": true,
+      "detail": "36"
+    },
+    {
+      "group": "p21-05",
+      "name": "leechhook 进化名不与现有冲突",
+      "ok": true,
+      "detail": "潮底蛭王"
+    },
+    {
+      "group": "p21-05",
+      "name": "武器名 3 个不重复",
+      "ok": true,
+      "detail": "['断浪刃', '绊索浮标', '潮蛭钩']"
+    },
+    {
+      "group": "p21-06",
+      "name": "3 个新精英",
+      "ok": true,
+      "detail": "rows=3"
+    },
+    {
+      "group": "p21-06",
+      "name": "driftray 出场提示无数字",
+      "ok": true,
+      "detail": "水下发白，网索绷紧——拖网鳐贴上来了。"
+    },
+    {
+      "group": "p21-06",
+      "name": "driftray 应对提示无数字",
+      "ok": true,
+      "detail": "别直线跑：转舵甩网口，或先打掉浮标。"
+    },
+    {
+      "group": "p21-06",
+      "name": "driftray 出场≤20 字",
+      "ok": true,
+      "detail": "19: 水下发白，网索绷紧——拖网鳐贴上来了。"
+    },
+    {
+      "group": "p21-06",
+      "name": "driftray 应对≤20 字",
+      "ok": true,
+      "detail": "18: 别直线跑：转舵甩网口，或先打掉浮标。"
+    },
+    {
+      "group": "p21-06",
+      "name": "reefcrab 出场提示无数字",
+      "ok": true,
+      "detail": "礁缝竖起两只白螯——礁甲蟹正对着船头。"
+    },
+    {
+      "group": "p21-06",
+      "name": "reefcrab 应对提示无数字",
+      "ok": true,
+      "detail": "别对着壳打：绕到侧面，等它翻壳再集火。"
+    },
+    {
+      "group": "p21-06",
+      "name": "reefcrab 出场≤20 字",
+      "ok": true,
+      "detail": "19: 礁缝竖起两只白螯——礁甲蟹正对着船头。"
+    },
+    {
+      "group": "p21-06",
+      "name": "reefcrab 应对≤20 字",
+      "ok": true,
+      "detail": "19: 别对着壳打：绕到侧面，等它翻壳再集火。"
+    },
+    {
+      "group": "p21-06",
+      "name": "lampjelly 出场提示无数字",
+      "ok": true,
+      "detail": "海面浮起一串冷灯——提灯水母领着鱼群。"
+    },
+    {
+      "group": "p21-06",
+      "name": "lampjelly 应对提示无数字",
+      "ok": true,
+      "detail": "先打灭它头顶的灯：灯一灭，鱼群就散了。"
+    },
+    {
+      "group": "p21-06",
+      "name": "lampjelly 出场≤20 字",
+      "ok": true,
+      "detail": "19: 海面浮起一串冷灯——提灯水母领着鱼群。"
+    },
+    {
+      "group": "p21-06",
+      "name": "lampjelly 应对≤20 字",
+      "ok": true,
+      "detail": "19: 先打灭它头顶的灯：灯一灭，鱼群就散了。"
+    },
+    {
+      "group": "p21-06",
+      "name": "3 名不重复",
+      "ok": true,
+      "detail": "['拖网鳐', '礁甲蟹', '提灯水母']"
+    },
+    {
+      "group": "p21-07",
+      "name": "5 个 Boss 二阶段",
+      "ok": true,
+      "detail": "rows=5"
+    },
+    {
+      "group": "p21-07",
+      "name": "reef 名称匹配现有 Boss",
+      "ok": true,
+      "detail": "珊瑚礁母 | ['冰海巨鲸', '沉船缝合怪', '焚村海妖', '珊瑚礁母', '裂谷之喉']"
+    },
+    {
+      "group": "p21-07",
+      "name": "reef.line 无数字",
+      "ok": true,
+      "detail": "礁壳裂开一道缝，整片礁盘开始往回收紧。"
+    },
+    {
+      "group": "p21-07",
+      "name": "reef.line 无禁用词",
+      "ok": true,
+      "detail": "礁壳裂开一道缝，整片礁盘开始往回收紧。"
+    },
+    {
+      "group": "p21-07",
+      "name": "reef.tip 无数字",
+      "ok": true,
+      "detail": "二阶段：三向礁刺会连着扫，盯扇区缝或贴进内圈。"
+    },
+    {
+      "group": "p21-07",
+      "name": "reef.tip 无禁用词",
+      "ok": true,
+      "detail": "二阶段：三向礁刺会连着扫，盯扇区缝或贴进内圈。"
+    },
+    {
+      "group": "p21-07",
+      "name": "reef.weak 无数字",
+      "ok": true,
+      "detail": "弱点：力竭时核心从壳缝里露出，贴近集火。"
+    },
+    {
+      "group": "p21-07",
+      "name": "reef.weak 无禁用词",
+      "ok": true,
+      "detail": "弱点：力竭时核心从壳缝里露出，贴近集火。"
+    },
+    {
+      "group": "p21-07",
+      "name": "ice 名称匹配现有 Boss",
+      "ok": true,
+      "detail": "冰海巨鲸 | ['冰海巨鲸', '沉船缝合怪', '焚村海妖', '珊瑚礁母', '裂谷之喉']"
+    },
+    {
+      "group": "p21-07",
+      "name": "ice.line 无数字",
+      "ok": true,
+      "detail": "它最后一次下潜，整条海峡的浮冰跟着往后退。"
+    },
+    {
+      "group": "p21-07",
+      "name": "ice.line 无禁用词",
+      "ok": true,
+      "detail": "它最后一次下潜，整条海峡的浮冰跟着往后退。"
+    },
+    {
+      "group": "p21-07",
+      "name": "ice.tip 无数字",
+      "ok": true,
+      "detail": "二阶段：冲锋后会接冰棱回落，先横切再绕开落点圈。"
+    },
+    {
+      "group": "p21-07",
+      "name": "ice.tip 无禁用词",
+      "ok": true,
+      "detail": "二阶段：冲锋后会接冰棱回落，先横切再绕开落点圈。"
+    },
+    {
+      "group": "p21-07",
+      "name": "ice.weak 无数字",
+      "ok": true,
+      "detail": "弱点：撞上厚冰会僵直，引它撞冰再贴近打。"
+    },
+    {
+      "group": "p21-07",
+      "name": "ice.weak 无禁用词",
+      "ok": true,
+      "detail": "弱点：撞上厚冰会僵直，引它撞冰再贴近打。"
+    },
+    {
+      "group": "p21-07",
+      "name": "village 名称匹配现有 Boss",
+      "ok": true,
+      "detail": "焚村海妖 | ['冰海巨鲸', '沉船缝合怪', '焚村海妖', '珊瑚礁母', '裂谷之喉']"
+    },
+    {
+      "group": "p21-07",
+      "name": "village.line 无数字",
+      "ok": true,
+      "detail": "灰烬翻起来，她把最后一间屋也点着了。"
+    },
+    {
+      "group": "p21-07",
+      "name": "village.line 无禁用词",
+      "ok": true,
+      "detail": "灰烬翻起来，她把最后一间屋也点着了。"
+    },
+    {
+      "group": "p21-07",
+      "name": "village.tip 无数字",
+      "ok": true,
+      "detail": "二阶段：十字火墙会封路，退到斜角象限再回位。"
+    },
+    {
+      "group": "p21-07",
+      "name": "village.tip 无禁用词",
+      "ok": true,
+      "detail": "二阶段：十字火墙会封路，退到斜角象限再回位。"
+    },
+    {
+      "group": "p21-07",
+      "name": "village.weak 无数字",
+      "ok": true,
+      "detail": "弱点：火圈落地前先移出圈；她蓄火时绕背打。"
+    },
+    {
+      "group": "p21-07",
+      "name": "village.weak 无禁用词",
+      "ok": true,
+      "detail": "弱点：火圈落地前先移出圈；她蓄火时绕背打。"
+    },
+    {
+      "group": "p21-07",
+      "name": "graveyard 名称匹配现有 Boss",
+      "ok": true,
+      "detail": "沉船缝合怪 | ['冰海巨鲸', '沉船缝合怪', '焚村海妖', '珊瑚礁母', '裂谷之喉']"
+    },
+    {
+      "group": "p21-07",
+      "name": "graveyard.line 无数字",
+      "ok": true,
+      "detail": "铁链绷断又接上，残骸全被它拖到身前。"
+    },
+    {
+      "group": "p21-07",
+      "name": "graveyard.line 无禁用词",
+      "ok": true,
+      "detail": "铁链绷断又接上，残骸全被它拖到身前。"
+    },
+    {
+      "group": "p21-07",
+      "name": "graveyard.tip 无数字",
+      "ok": true,
+      "detail": "二阶段：五线舷炮和锚落同来，借残骸挡炮、找射缝。"
+    },
+    {
+      "group": "p21-07",
+      "name": "graveyard.tip 无禁用词",
+      "ok": true,
+      "detail": "二阶段：五线舷炮和锚落同来，借残骸挡炮、找射缝。"
+    },
+    {
+      "group": "p21-07",
+      "name": "graveyard.weak 无数字",
+      "ok": true,
+      "detail": "弱点：残骸能挡炮线；它拖走掩体后，新缺口就是射窗。"
+    },
+    {
+      "group": "p21-07",
+      "name": "graveyard.weak 无禁用词",
+      "ok": true,
+      "detail": "弱点：残骸能挡炮线；它拖走掩体后，新缺口就是射窗。"
+    },
+    {
+      "group": "p21-07",
+      "name": "trench 名称匹配现有 Boss",
+      "ok": true,
+      "detail": "裂谷之喉 | ['冰海巨鲸', '沉船缝合怪', '焚村海妖', '珊瑚礁母', '裂谷之喉']"
+    },
+    {
+      "group": "p21-07",
+      "name": "trench.line 无数字",
+      "ok": true,
+      "detail": "沟底吸了一口长气，落石和环击一起压下来。"
+    },
+    {
+      "group": "p21-07",
+      "name": "trench.line 无禁用词",
+      "ok": true,
+      "detail": "沟底吸了一口长气，落石和环击一起压下来。"
+    },
+    {
+      "group": "p21-07",
+      "name": "trench.tip 无数字",
+      "ok": true,
+      "detail": "二阶段：吸力加重，贴喉口或退到外圈之外。"
+    },
+    {
+      "group": "p21-07",
+      "name": "trench.tip 无禁用词",
+      "ok": true,
+      "detail": "二阶段：吸力加重，贴喉口或退到外圈之外。"
+    },
+    {
+      "group": "p21-07",
+      "name": "trench.weak 无数字",
+      "ok": true,
+      "detail": "弱点：喉口开合有停顿，等它吸空那口气贴上去打。"
+    },
+    {
+      "group": "p21-07",
+      "name": "trench.weak 无禁用词",
+      "ok": true,
+      "detail": "弱点：喉口开合有停顿，等它吸空那口气贴上去打。"
+    },
+    {
+      "group": "p21-07",
+      "name": "键与 BOSS_ORDER 一致",
+      "ok": true,
+      "detail": "['reef', 'ice', 'village', 'graveyard', 'trench']"
+    },
+    {
+      "group": "p21-09",
+      "name": "5 段分段名",
+      "ok": true,
+      "detail": "rows=5"
+    },
+    {
+      "group": "p21-09",
+      "name": "reef 三选一提示无数字",
+      "ok": true,
+      "detail": "下一王是冰海巨鲸，补破甲或控场。"
+    },
+    {
+      "group": "p21-09",
+      "name": "reef 分段名非空",
+      "ok": true,
+      "detail": "活礁"
+    },
+    {
+      "group": "p21-09",
+      "name": "ice 三选一提示无数字",
+      "ok": true,
+      "detail": "下一王是焚村海妖，留清群或保命。"
+    },
+    {
+      "group": "p21-09",
+      "name": "ice 分段名非空",
+      "ok": true,
+      "detail": "冻海"
+    },
+    {
+      "group": "p21-09",
+      "name": "village 三选一提示无数字",
+      "ok": true,
+      "detail": "下一王是沉船缝合怪，备挡炮和穿缝的牌。"
+    },
+    {
+      "group": "p21-09",
+      "name": "village 分段名非空",
+      "ok": true,
+      "detail": "火村"
+    },
+    {
+      "group": "p21-09",
+      "name": "graveyard 三选一提示无数字",
+      "ok": true,
+      "detail": "最后一王是裂谷之喉，补位移或贴喉口的手段。"
+    },
+    {
+      "group": "p21-09",
+      "name": "graveyard 分段名非空",
+      "ok": true,
+      "detail": "沉墓"
+    },
+    {
+      "group": "p21-09",
+      "name": "trench 三选一提示无数字",
+      "ok": true,
+      "detail": "五王已斩，收帆回港。"
+    },
+    {
+      "group": "p21-09",
+      "name": "trench 分段名非空",
+      "ok": true,
+      "detail": "深喉"
+    },
+    {
+      "group": "p21-09",
+      "name": "S/A/B/C 四档",
+      "ok": true,
+      "detail": "rows=4"
+    },
+    {
+      "group": "p21-09",
+      "name": "S 描述无数字",
+      "ok": true,
+      "detail": "五王皆斩，潮退了船还在。"
+    },
+    {
+      "group": "p21-09",
+      "name": "A 描述无数字",
+      "ok": true,
+      "detail": "四王已倒，最后一关没熬过去。"
+    },
+    {
+      "group": "p21-09",
+      "name": "B 描述无数字",
+      "ok": true,
+      "detail": "斩到中段，构筑还没收住。"
+    },
+    {
+      "group": "p21-09",
+      "name": "C 描述无数字",
+      "ok": true,
+      "detail": "还在前两关，先拿稳一套牌。"
+    },
+    {
+      "group": "p21-10",
+      "name": "3 个首局钩子",
+      "ok": true,
+      "detail": "rows=3"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.nextSea.title 无数字",
+      "ok": true,
+      "detail": "海图 · 冰裂海峡"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.nextSea.title 无禁用词",
+      "ok": true,
+      "detail": "海图 · 冰裂海峡"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.nextSea.line 无数字",
+      "ok": true,
+      "detail": "冰缝里的歌声有方向了。"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.nextSea.line 无禁用词",
+      "ok": true,
+      "detail": "冰缝里的歌声有方向了。"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.nextSea.next 无数字",
+      "ok": true,
+      "detail": "下一步：回海图，循着歌声启航。"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.nextSea.next 无禁用词",
+      "ok": true,
+      "detail": "下一步：回海图，循着歌声启航。"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.nextSea.cta 无数字",
+      "ok": true,
+      "detail": "去海图"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.nextSea.cta 无禁用词",
+      "ok": true,
+      "detail": "去海图"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.contract.title 无数字",
+      "ok": true,
+      "detail": "潮汐契约 · 开局三选一"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.contract.title 无禁用词",
+      "ok": true,
+      "detail": "潮汐契约 · 开局三选一"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.contract.line 无数字",
+      "ok": true,
+      "detail": "下局开局能选一张契约，换一种打法。"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.contract.line 无禁用词",
+      "ok": true,
+      "detail": "下局开局能选一张契约，换一种打法。"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.contract.next 无数字",
+      "ok": true,
+      "detail": "下一步：再开一局，挑一张带上船。"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.contract.next 无禁用词",
+      "ok": true,
+      "detail": "下一步：再开一局，挑一张带上船。"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.contract.cta 无数字",
+      "ok": true,
+      "detail": "再来一局"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.contract.cta 无禁用词",
+      "ok": true,
+      "detail": "再来一局"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.bossRush.title 无数字",
+      "ok": true,
+      "detail": "海王试炼"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.bossRush.title 无禁用词",
+      "ok": true,
+      "detail": "海王试炼"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.bossRush.line 无数字",
+      "ok": true,
+      "detail": "五王连战，斩一王回一次船体。"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.bossRush.line 无禁用词",
+      "ok": true,
+      "detail": "五王连战，斩一王回一次船体。"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.bossRush.next 无数字",
+      "ok": true,
+      "detail": "下一步：去主菜单点「海王试炼」。"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.bossRush.next 无禁用词",
+      "ok": true,
+      "detail": "下一步：去主菜单点「海王试炼」。"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.bossRush.cta 无数字",
+      "ok": true,
+      "detail": "回主菜单"
+    },
+    {
+      "group": "p21-10",
+      "name": "result.firstRun.hook.bossRush.cta 无禁用词",
+      "ok": true,
+      "detail": "回主菜单"
+    }
+  ]
+}
