@@ -136,4 +136,19 @@
 
 ## 10. 推送与仓库证据
 
-推送与 `ls-remote` 证据见 `docs/review/p21/cal/push.txt`、`push2.txt`、`ls-remote.txt`、`ls-remote-final.txt`（推送后补录）。
+- 分支 `deliver/P21-CAL` 首次推送成功（**0 次重试、无 403**；`docs/review/p21/cal/push.txt`）：
+
+```text
+ * [new branch]      deliver/P21-CAL -> deliver/P21-CAL
+   ff94589  fix(P21-CAL): 平衡重校准（1:05 保底/潮涌/道具与武器曲线，648 回到四窗）
+```
+
+- `git ls-remote`（`docs/review/p21/cal/ls-remote.txt`）：
+
+```text
+ff945897890d90894687fd53b95390749c6bf77c	refs/heads/deliver/P21-CAL
+28244a074c7b9d66eeaa8784973392cf43709bac	refs/heads/main
+18e60419d5fd2376e642ae8be492ae32bde9933f	refs/heads/p20/integration
+```
+
+- 报告/证据补录（docs-only）继续在同一分支 fast-forward 推送；未推 `main`、未推 `p20/integration`、未 force push、未动任何 tag/既有分支。PAT 仅经临时 `GIT_ASKPASS`（Username→`x-access-token`，Password→token）使用，未落盘、未进 remote URL / commit message / 报告 / 日志；临时脚本已删除。
