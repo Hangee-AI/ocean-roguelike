@@ -1,0 +1,884 @@
+[
+ {
+  "run": 1,
+  "seed": "sim1",
+  "arch": "gunner",
+  "encounters": [
+   {
+    "t": 47.35,
+    "kind": "encounter",
+    "title": "奇遇 · 漂来酒桶",
+    "hint": "奇遇 · 一只捆着铁箍的酒桶撞上船舷",
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "enc:driftBarrel:barrelOpen",
+      "title": "劈开酒桶",
+      "verb": "赌",
+      "rule": "一半得道具，一半船体 -15% 并引来追鱼",
+      "level": "奇遇 · 未知",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "未知",
+      "effect": "barrelUnknown"
+     },
+     {
+      "id": "enc:driftBarrel:barrelBurn",
+      "title": "点火烧桶",
+      "verb": "烧",
+      "rule": "烧清船周普通鱼，但会招来 1 只精英",
+      "level": "奇遇 · 风险",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "风险",
+      "effect": "burnRingRisk"
+     },
+     {
+      "id": "enc:driftBarrel:barrelPush",
+      "title": "推回海里",
+      "verb": "稳",
+      "rule": "不贪：回 12% 船体并护免 1.5 秒",
+      "level": "奇遇 · 资源",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "资源",
+      "effect": "healGuard"
+     }
+    ]
+   },
+   {
+    "t": 126.94,
+    "kind": "encounter",
+    "title": "奇遇 · 沉船暗格",
+    "hint": "奇遇 · 礁缝里卡着一只没锁死的铜箱，潮水在退",
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "enc:wreckCache:wreckOpen",
+      "title": "撬开暗格",
+      "verb": "赌",
+      "rule": "得 1 件道具，同时惊动 6 条鱼围上来",
+      "level": "奇遇 · 风险",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "风险",
+      "effect": "lootAmbush"
+     },
+     {
+      "id": "enc:wreckCache:wreckPlate",
+      "title": "拆铜板",
+      "verb": "修",
+      "rule": "回 25% 船体，但本局潮涌上限 -1",
+      "level": "奇遇 · 代价",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "代价",
+      "effect": "healSurgeCost"
+     },
+     {
+      "id": "enc:wreckCache:wreckMark",
+      "title": "记下位置",
+      "verb": "记",
+      "rule": "本局免费重抽 +1，并回 10% 船体",
+      "level": "奇遇 · 资源",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "资源",
+      "effect": "rerollHeal"
+     }
+    ]
+   }
+  ],
+  "encounterCount": 2,
+  "firstPanel": {
+   "kind": "opening_supply",
+   "title": "卡牌教学 · 三选一",
+   "hint": "开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张"
+  },
+  "win": true,
+  "duration": 180.02,
+  "level": 10,
+  "mapStyle": "isles",
+  "mapTemplate": "群岛散布",
+  "panels": 10,
+  "picks": 10,
+  "levelUps": 10,
+  "firstLevelAt": 23.57500000000033,
+  "firstEvoAt": 80.02,
+  "evolutions": [
+   {
+    "t": 80.02,
+    "kind": "broadside",
+    "variant": "base"
+   }
+  ],
+  "pity": [
+   {
+    "t": 80.02,
+    "evolved": 0
+   }
+  ],
+  "surge": [
+   {
+    "t": 14.34,
+    "count": 1,
+    "kills": 19,
+    "hp": 115
+   },
+   {
+    "t": 30.18,
+    "count": 2,
+    "kills": 50,
+    "hp": 116
+   },
+   {
+    "t": 50.55,
+    "count": 3,
+    "kills": 96,
+    "hp": 102
+   }
+  ],
+  "surgeCount": 3,
+  "surgeEnd": [
+   {
+    "t": 18.18,
+    "count": 1
+   },
+   {
+    "t": 34.02,
+    "count": 2
+   },
+   {
+    "t": 54.38,
+    "count": 3
+   }
+  ],
+  "dupInPanel": 0,
+  "dupIds": 0,
+  "crossPanelDup": 0,
+  "badVerbOffers": 0,
+  "onePickViolations": 0,
+  "panelKinds": [
+   "opening_supply",
+   "level",
+   "encounter",
+   "level",
+   "level",
+   "pity",
+   "level",
+   "encounter",
+   "level",
+   "level"
+  ],
+  "panelVerbs": [
+   [
+    "减速",
+    "齐射",
+    "卷场"
+   ],
+   [
+    "冲撞",
+    "扫射",
+    "齐射"
+   ],
+   [
+    "赌",
+    "烧",
+    "稳"
+   ],
+   [
+    "召唤",
+    "冲撞",
+    "齐射"
+   ],
+   [
+    "冲撞",
+    "拖网",
+    "传火"
+   ],
+   [
+    "震场",
+    "召唤",
+    "齐射"
+   ],
+   [
+    "传火",
+    "穿射",
+    "召唤"
+   ],
+   [
+    "赌",
+    "修",
+    "记"
+   ],
+   [
+    "闷烧",
+    "传火",
+    "引雷"
+   ],
+   [
+    "抢修",
+    "引雷",
+    "引雷"
+   ]
+  ],
+  "panelIds": [
+   [
+    "frost",
+    "broadside",
+    "whirlpool"
+   ],
+   [
+    "charge",
+    "beacon",
+    "broadside"
+   ],
+   [
+    "enc:driftBarrel:barrelOpen",
+    "enc:driftBarrel:barrelBurn",
+    "enc:driftBarrel:barrelPush"
+   ],
+   [
+    "dolphin",
+    "keel",
+    "broadside"
+   ],
+   [
+    "keel",
+    "trawl",
+    "ember"
+   ],
+   [
+    "whalesong",
+    "school",
+    "pityEvolve:broadside"
+   ],
+   [
+    "ember",
+    "ballista",
+    "tentacle"
+   ],
+   [
+    "enc:wreckCache:wreckOpen",
+    "enc:wreckCache:wreckPlate",
+    "enc:wreckCache:wreckMark"
+   ],
+   [
+    "net",
+    "ember",
+    "compass"
+   ],
+   [
+    "repair",
+    "compass",
+    "lightning"
+   ]
+  ],
+  "pickIds": [
+   "broadside",
+   "broadside",
+   "enc:driftBarrel:barrelOpen",
+   "keel",
+   "ember",
+   "pityEvolve:broadside",
+   "ember",
+   "enc:wreckCache:wreckOpen",
+   "compass",
+   "compass"
+  ],
+  "minChainGate": 0,
+  "allPanelsPausedNoDamage": true
+ },
+ {
+  "run": 2,
+  "seed": "sim3",
+  "arch": "gunner",
+  "encounters": [
+   {
+    "t": 51.42,
+    "kind": "encounter",
+    "title": "奇遇 · 潮钟浮标",
+    "hint": "奇遇 · 浮标里传来闷钟声，鱼群在远处打转",
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "enc:tideBell:bellRing",
+      "title": "敲钟聚鱼",
+      "verb": "引",
+      "rule": "敲响：12 条鱼绕船现身，清了就是荧光",
+      "level": "奇遇 · 未知",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "未知",
+      "effect": "bellSpawn"
+     },
+     {
+      "id": "enc:tideBell:bellTake",
+      "title": "拆钟带走",
+      "verb": "取",
+      "rule": "拆下铜钟：本局潮涌阈值 -2，更易爆发",
+      "level": "奇遇 · 资源",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "资源",
+      "effect": "bellThreshold"
+     }
+    ]
+   },
+   {
+    "t": 107.77,
+    "kind": "encounter",
+    "title": "奇遇 · 沉船暗格",
+    "hint": "奇遇 · 礁缝里卡着一只没锁死的铜箱，潮水在退",
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "enc:wreckCache:wreckOpen",
+      "title": "撬开暗格",
+      "verb": "赌",
+      "rule": "得 1 件道具，同时惊动 6 条鱼围上来",
+      "level": "奇遇 · 风险",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "风险",
+      "effect": "lootAmbush"
+     },
+     {
+      "id": "enc:wreckCache:wreckPlate",
+      "title": "拆铜板",
+      "verb": "修",
+      "rule": "回 25% 船体，但本局潮涌上限 -1",
+      "level": "奇遇 · 代价",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "代价",
+      "effect": "healSurgeCost"
+     },
+     {
+      "id": "enc:wreckCache:wreckMark",
+      "title": "记下位置",
+      "verb": "记",
+      "rule": "本局免费重抽 +1，并回 10% 船体",
+      "level": "奇遇 · 资源",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "资源",
+      "effect": "rerollHeal"
+     }
+    ]
+   }
+  ],
+  "encounterCount": 2,
+  "firstPanel": {
+   "kind": "opening_supply",
+   "title": "卡牌教学 · 三选一",
+   "hint": "开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张"
+  },
+  "win": true,
+  "duration": 180.02,
+  "level": 10,
+  "mapStyle": "abyss",
+  "mapTemplate": "开阔深渊",
+  "panels": 10,
+  "picks": 10,
+  "levelUps": 10,
+  "firstLevelAt": 26.008333333333784,
+  "firstEvoAt": 80.02,
+  "evolutions": [
+   {
+    "t": 80.02,
+    "kind": "broadside",
+    "variant": "base"
+   }
+  ],
+  "pity": [
+   {
+    "t": 80.02,
+    "evolved": 0
+   }
+  ],
+  "surge": [
+   {
+    "t": 15.51,
+    "count": 1,
+    "kills": 21,
+    "hp": 113
+   },
+   {
+    "t": 53.02,
+    "count": 2,
+    "kills": 63,
+    "hp": 91
+   },
+   {
+    "t": 82.12,
+    "count": 3,
+    "kills": 160,
+    "hp": 45
+   }
+  ],
+  "surgeCount": 3,
+  "surgeEnd": [
+   {
+    "t": 19.34,
+    "count": 1
+   },
+   {
+    "t": 56.85,
+    "count": 2
+   },
+   {
+    "t": 85.96,
+    "count": 3
+   }
+  ],
+  "dupInPanel": 0,
+  "dupIds": 0,
+  "crossPanelDup": 0,
+  "badVerbOffers": 0,
+  "onePickViolations": 0,
+  "panelKinds": [
+   "opening_supply",
+   "level",
+   "encounter",
+   "level",
+   "level",
+   "pity",
+   "level",
+   "encounter",
+   "level",
+   "level"
+  ],
+  "panelVerbs": [
+   [
+    "齐射",
+    "聚怪",
+    "冲撞"
+   ],
+   [
+    "装填",
+    "齐射",
+    "召唤"
+   ],
+   [
+    "引",
+    "取"
+   ],
+   [
+    "引雷",
+    "冲撞",
+    "装填"
+   ],
+   [
+    "引雷",
+    "拖网",
+    "远投"
+   ],
+   [
+    "提速",
+    "齐射",
+    "抢修"
+   ],
+   [
+    "引雷",
+    "布雷",
+    "召唤"
+   ],
+   [
+    "赌",
+    "修",
+    "记"
+   ],
+   [
+    "冲撞",
+    "拖拽",
+    "铺油"
+   ],
+   [
+    "引雷",
+    "冲撞",
+    "卷场"
+   ]
+  ],
+  "panelIds": [
+   [
+    "broadside",
+    "lantern",
+    "charge"
+   ],
+   [
+    "loader",
+    "broadside",
+    "dolphin"
+   ],
+   [
+    "enc:tideBell:bellRing",
+    "enc:tideBell:bellTake"
+   ],
+   [
+    "compass",
+    "keel",
+    "loader"
+   ],
+   [
+    "compass",
+    "trawl",
+    "depthcharge"
+   ],
+   [
+    "sail",
+    "pityEvolve:broadside",
+    "repair"
+   ],
+   [
+    "compass",
+    "mine",
+    "tentacle"
+   ],
+   [
+    "enc:wreckCache:wreckOpen",
+    "enc:wreckCache:wreckPlate",
+    "enc:wreckCache:wreckMark"
+   ],
+   [
+    "ram",
+    "undertow",
+    "whaleoil"
+   ],
+   [
+    "lightning",
+    "ram",
+    "whirlpool"
+   ]
+  ],
+  "pickIds": [
+   "broadside",
+   "loader",
+   "enc:tideBell:bellRing",
+   "compass",
+   "compass",
+   "pityEvolve:broadside",
+   "compass",
+   "enc:wreckCache:wreckOpen",
+   "ram",
+   "ram"
+  ],
+  "minChainGate": 0,
+  "allPanelsPausedNoDamage": true
+ },
+ {
+  "run": 3,
+  "seed": "sim2",
+  "arch": "control",
+  "encounters": [
+   {
+    "t": 42.45,
+    "kind": "encounter",
+    "title": "奇遇 · 潮钟浮标",
+    "hint": "奇遇 · 浮标里传来闷钟声，鱼群在远处打转",
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "enc:tideBell:bellRing",
+      "title": "敲钟聚鱼",
+      "verb": "引",
+      "rule": "敲响：12 条鱼绕船现身，清了就是荧光",
+      "level": "奇遇 · 未知",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "未知",
+      "effect": "bellSpawn"
+     },
+     {
+      "id": "enc:tideBell:bellTake",
+      "title": "拆钟带走",
+      "verb": "取",
+      "rule": "拆下铜钟：本局潮涌阈值 -2，更易爆发",
+      "level": "奇遇 · 资源",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "资源",
+      "effect": "bellThreshold"
+     }
+    ]
+   },
+   {
+    "t": 126.11,
+    "kind": "encounter",
+    "title": "奇遇 · 沉船暗格",
+    "hint": "奇遇 · 礁缝里卡着一只没锁死的铜箱，潮水在退",
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "enc:wreckCache:wreckOpen",
+      "title": "撬开暗格",
+      "verb": "赌",
+      "rule": "得 1 件道具，同时惊动 6 条鱼围上来",
+      "level": "奇遇 · 风险",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "风险",
+      "effect": "lootAmbush"
+     },
+     {
+      "id": "enc:wreckCache:wreckPlate",
+      "title": "拆铜板",
+      "verb": "修",
+      "rule": "回 25% 船体，但本局潮涌上限 -1",
+      "level": "奇遇 · 代价",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "代价",
+      "effect": "healSurgeCost"
+     },
+     {
+      "id": "enc:wreckCache:wreckMark",
+      "title": "记下位置",
+      "verb": "记",
+      "rule": "本局免费重抽 +1，并回 10% 船体",
+      "level": "奇遇 · 资源",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "资源",
+      "effect": "rerollHeal"
+     }
+    ]
+   }
+  ],
+  "encounterCount": 2,
+  "firstPanel": {
+   "kind": "opening_supply",
+   "title": "卡牌教学 · 三选一",
+   "hint": "开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张"
+  },
+  "win": true,
+  "duration": 180.02,
+  "level": 10,
+  "mapStyle": "lagoon",
+  "mapTemplate": "礁湖之眼",
+  "panels": 10,
+  "picks": 10,
+  "levelUps": 10,
+  "firstLevelAt": 17.741666666666706,
+  "firstEvoAt": 80.02,
+  "evolutions": [
+   {
+    "t": 80.02,
+    "kind": "broadside",
+    "variant": "base"
+   }
+  ],
+  "pity": [
+   {
+    "t": 80.02,
+    "evolved": 0
+   }
+  ],
+  "surge": [
+   {
+    "t": 15.01,
+    "count": 1,
+    "kills": 24,
+    "hp": 82
+   },
+   {
+    "t": 30.45,
+    "count": 2,
+    "kills": 59,
+    "hp": 85
+   },
+   {
+    "t": 49.35,
+    "count": 3,
+    "kills": 100,
+    "hp": 102
+   }
+  ],
+  "surgeCount": 3,
+  "surgeEnd": [
+   {
+    "t": 18.84,
+    "count": 1
+   },
+   {
+    "t": 34.28,
+    "count": 2
+   },
+   {
+    "t": 53.18,
+    "count": 3
+   }
+  ],
+  "dupInPanel": 0,
+  "dupIds": 0,
+  "crossPanelDup": 0,
+  "badVerbOffers": 0,
+  "onePickViolations": 0,
+  "panelKinds": [
+   "opening_supply",
+   "level",
+   "encounter",
+   "level",
+   "level",
+   "pity",
+   "level",
+   "encounter",
+   "level",
+   "level"
+  ],
+  "panelVerbs": [
+   [
+    "齐射",
+    "冲撞",
+    "召唤"
+   ],
+   [
+    "铺油",
+    "齐射",
+    "控场"
+   ],
+   [
+    "引",
+    "取"
+   ],
+   [
+    "布雷",
+    "远投",
+    "控场"
+   ],
+   [
+    "抢修",
+    "拖拽",
+    "冲撞"
+   ],
+   [
+    "传火",
+    "齐射",
+    "反制"
+   ],
+   [
+    "控场",
+    "引雷",
+    "卷场"
+   ],
+   [
+    "赌",
+    "修",
+    "记"
+   ],
+   [
+    "召唤",
+    "闷烧",
+    "拖拽"
+   ],
+   [
+    "扫射",
+    "穿射",
+    "拖拽"
+   ]
+  ],
+  "panelIds": [
+   [
+    "broadside",
+    "charge",
+    "school"
+   ],
+   [
+    "whaleoil",
+    "broadside",
+    "tide"
+   ],
+   [
+    "enc:tideBell:bellRing",
+    "enc:tideBell:bellTake"
+   ],
+   [
+    "mine",
+    "depthcharge",
+    "tide"
+   ],
+   [
+    "repair",
+    "undertow",
+    "ram"
+   ],
+   [
+    "ember",
+    "pityEvolve:broadside",
+    "barnacle"
+   ],
+   [
+    "tide",
+    "lightning",
+    "whirlpool"
+   ],
+   [
+    "enc:wreckCache:wreckOpen",
+    "enc:wreckCache:wreckPlate",
+    "enc:wreckCache:wreckMark"
+   ],
+   [
+    "tentacle",
+    "net",
+    "undertow"
+   ],
+   [
+    "beacon",
+    "ballista",
+    "undertow"
+   ]
+  ],
+  "pickIds": [
+   "broadside",
+   "tide",
+   "enc:tideBell:bellRing",
+   "tide",
+   "undertow",
+   "pityEvolve:broadside",
+   "tide",
+   "enc:wreckCache:wreckOpen",
+   "undertow",
+   "undertow"
+  ],
+  "minChainGate": 0,
+  "allPanelsPausedNoDamage": true
+ }
+]

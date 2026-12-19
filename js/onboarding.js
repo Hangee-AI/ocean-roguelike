@@ -5,7 +5,7 @@ import { readStored } from './storage.js';
 
 const KEY = 'nuchaogufan_run_tips_v4';
 const LEGACY_KEYS = ['nuchaogufan_run_tips_v3', 'nuchaogufan_run_tips_v2'];
-// P19-10：新手提示收敛到 3 条（操作 / 前 30 秒目标 / 首次升级双选），逐条落档不重复弹。
+// P19-10：新手提示收敛到 3 条（操作 / 前 30 秒目标 / 首次升级三选一），逐条落档不重复弹。
 const ORDER = ['control', 'target', 'levelup'];
 
 const TEXTS = {
@@ -21,7 +21,7 @@ const TEXTS = {
     color: '#ffe0a0', long: true,
   },
   levelup: {
-    text: '首次经验升级 · 同一面板连选 2 张：先定这局的构筑方向',
+    text: '首次经验升级 · 三选一单选一张：先定这局的构筑方向',
     color: '#ffd98e', long: true,
   },
 };

@@ -31,14 +31,14 @@ function statePaper(ctx, b, text, tone = 'ready') {
   ctx.fillStyle = tokAlpha(C.shadow, 0.3);
   ctx.fill();
   inkCut(ctx, { x, y, w, h }, 3);
-  ctx.fillStyle = tone === 'ready' ? C.paperHi : C.paper;
+  ctx.fillStyle = tokAlpha(C.ink2, 0.9);
   ctx.fill();
-  ctx.strokeStyle = tokAlpha(tone === 'ready' ? C.brass : C.paperShadow, 0.9);
+  ctx.strokeStyle = tokAlpha(accent, 0.72);
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.fillStyle = accent;
   ctx.fillRect(x + 1.5, y + 4, 2, h - 8);
-  ctx.fillStyle = tone === 'danger' ? C.cinnabar : C.paperInk;
+  ctx.fillStyle = tone === 'danger' ? C.cinnabarHi : (tone === 'ready' ? C.bone : C.boneDim);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   snapText(ctx, text, b.x + 3, y + h / 2 + 0.5, w - 12);

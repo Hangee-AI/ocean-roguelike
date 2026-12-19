@@ -1128,9 +1128,9 @@ export function bossMoveMeta(type, move) {
 // ── 「爽点」层：连杀 / 打击感 / 前期成长 / 稀有度 / 节奏 / 处决 ──────────
 // 只放表现与节奏参数；不改 config 的武器/敌人面板，B 区间由 81 seed 复验守住。
 export const FEEL = {
-  // 连杀：3 秒内继续击杀累加；10/25/50 三档递增提示
+  // 连杀：2.8 秒内继续击杀累加（P21-08 潮涌计量）；10/25/50 三档递增提示
   combo: {
-    window: 3.0,
+    window: 2.8,
     endMin: 5,               // 连杀结束且 ≥5 才播结算文字
     feedMax: 3,              // 击杀流最多同时 3 条（竖屏右栏减噪，避免盖住战斗）
     feedLife: 1.7,
@@ -1140,15 +1140,15 @@ export const FEEL = {
       { n: 50, label: '无双', sound: 'evolve', shake: 5.0, vibrate: 'heavy',  hitstop: 0.03 },
     ],
   },
-  // 打击感：轻 20~30ms / 中 50ms / 重 75ms；击杀与暴击再长一点，但不叠到影响走位
+  // 打击感（P21-08 v1.1）：重击约 30–60ms 停顿但总时长受控、不叠加成卡顿
   hit: {
-    lightStop: 0.022,
+    lightStop: 0.014,
     lightCd: 0.28,           // 轻击顿帧冷却，避免机关枪式连击把世界冻住/拖慢走位
-    midStop: 0.05,
-    heavyStop: 0.075,
-    killExtra: 0.015,
-    critExtra: 0.025,
-    maxStop: 0.11,
+    midStop: 0.032,
+    heavyStop: 0.045,        // 重击停顿 45ms；+击杀/暴击附加后仍 ≤60ms
+    killExtra: 0.008,
+    critExtra: 0.006,
+    maxStop: 0.06,
     lightShake: 0.7,
     midShake: 1.8,
     heavyShake: 4.6,

@@ -321,6 +321,11 @@ export class Hud {
     this.comboTierFx = 0;     // 档位提示弹跳余量
     this.comboFlash = 0;      // 跨档瞬间的大字提示余量（只闪一次，不常驻中心）
     this.comboFlashLabel = ''; // 跨档提示文字
+    // P21-08 潮涌：HUD 计量 / 状态闪 / 屏幕边缘反馈
+    this.surgeFlash = 0;
+    this.surgeEdge = 0;
+    this._surgeScreen = null;
+    this._bossLagK = 1;
     this._statusTitleAt = new Map(); // 称号类飘字去重（同名短时间内只闪一次）
     this.xpGain = 0;          // 经验拾取累计（显示在经验条旁，不占战斗中心）
     this.xpGainT = 0;
@@ -466,35 +471,35 @@ export class Hud {
     ctx.restore();
   }
 
-  // 纸签：旧纸底 + 纸墨字（标题/标签/状态读法），用于替代 HUD 上的黑底小字块。
-  // 只画底与铜钉，文字由调用方以纸墨色写入，保证亮水面上 1 眼读清。
+  // P21 v1.1 暗黑电影感标签：深墨底 + 黄铜细边 + 骨白字（不再用米白纸签）。
+  // 文字由调用方以亮色写入；accent 只做左侧细条/描边强调。
   _paperTag(ctx, x, y, w, h, opts = {}) {
     const cut = Math.min(4, Math.max(2, Math.min(w, h) * 0.26));
+    const accent = opts.accent || C.brass;
     ctx.save();
     if (opts.alpha != null) ctx.globalAlpha *= opts.alpha;
     inkCut(ctx, { x, y: y + 1.5, w, h }, cut);
-    ctx.fillStyle = tokAlpha(C.shadow, 0.30);
+    ctx.fillStyle = tokAlpha(C.shadow, 0.36);
     ctx.fill();
     inkCut(ctx, { x, y, w, h }, cut);
-    ctx.fillStyle = opts.fill || C.paper;
+    ctx.fillStyle = tokAlpha(C.ink2, 0.90);
     ctx.fill();
-    // 纸面受光：上亮下压，读成纸签不是黑框
     ctx.save();
     inkCut(ctx, { x, y, w, h }, cut);
     ctx.clip();
-    ctx.fillStyle = tokAlpha(C.paperHi, 0.72);
+    ctx.fillStyle = tokAlpha(C.bone, 0.10);
     ctx.fillRect(x, y, w, 1.2);
-    ctx.fillStyle = tokAlpha(C.paperShadow, 0.32);
-    ctx.fillRect(x, y + h - 1.2, w, 1.2);
+    ctx.fillStyle = tokAlpha(C.inkWash, 0.40);
+    ctx.fillRect(x, y + h - 1.4, w, 1.4);
     ctx.restore();
-    ctx.strokeStyle = opts.stroke || tokAlpha(C.paperShadow, 0.95);
+    ctx.strokeStyle = tokAlpha(accent, 0.72);
     ctx.lineWidth = 1;
     ctx.stroke();
     if (w >= 26 && h >= 14) {
-      brassNail(ctx, x + 5, y + h / 2, 1.25, { alpha: 0.9 });
+      brassNail(ctx, x + 5, y + h / 2, 1.25, { alpha: 0.82 });
     }
-    if (opts.accent) {
-      ctx.fillStyle = opts.accent;
+    if (opts.accent || opts.stroke) {
+      ctx.fillStyle = accent;
       ctx.fillRect(x + 1.5, y + Math.min(4, h * 0.18), 2, Math.max(2, h - Math.min(8, h * 0.36)));
     }
     ctx.restore();
@@ -881,10 +886,11 @@ export class Hud {
         tag: 'other',
       });
     }
-    // 连杀徽章
-    if (this.combo >= 3) {
+    // 连杀徽章 / P21-08 潮涌计量条（右侧边栏，避开小地图与击杀流）
+    const sg = extra && extra.surge;
+    if (this.combo >= 3 || (sg && (sg.meter > 0 || sg.active || sg.cd > 0))) {
       const cy = Math.min(h - 200, L.rc.tight ? rc.mmTop + rc.mmH + 24 : L.feedTop + 118);
-      obs.push({ type: 'rect', x: w - 126, y: cy - 14, w: 114, h: 28, tag: 'other' });
+      obs.push({ type: 'rect', x: w - 152, y: cy - 19, w: 140, h: 40, tag: 'other' });
     }
     // 顶部横幅（Boss/事件预警）；升级三选一压掉普通地图横幅，但 Boss/危险预警必须保留
     const bossBanner = !!(this.banner && /巨兽|母巢|风暴|撤离|危险|BOSS|WARNING|狂潮|沉船|海妖|巨鲸|裂谷|礁壳|渔获|威胁/.test(this.banner.text || ''));
@@ -938,12 +944,10 @@ export class Hud {
       const color = this._col(st.id === 'lowhp' ? 'danger' : st.id === 'shield' ? 'elite' : 'safe', style.color);
       const x = L.bx + it.x, y = it.y, w = it.w, h = it.h;
       // 纸签底：旧纸 + 纸墨字；线型与图标仍做形状冗余（P19-08）
-      const inkCol = st.id === 'lowhp' ? C.cinnabar : st.id === 'slow' ? C.tide
-        : st.id === 'poison' ? C.brassDeep : st.id === 'shield' ? C.brassDim : C.paperInk;
+      const inkCol = st.id === 'lowhp' ? C.cinnabarHi : st.id === 'slow' ? C.waveHi
+        : st.id === 'poison' ? C.brassHi : st.id === 'shield' ? C.brassHi : C.boneDim;
       this._paperTag(ctx, x, y, w, h, {
-        fill: st.id === 'lowhp' ? C.paperHi : C.paper,
-        stroke: tokAlpha(inkCol, 0.82),
-        accent: null,
+        accent: inkCol,
       });
       // 边框线型：灰度下也能只靠线型区分
       ctx.save();
@@ -1166,14 +1170,9 @@ export class Hud {
       this.score += e.score;
       this._bumpCombo();
       this._pushFeed(e);
-      // §5.4 清屏瞬间：0.45s 内 8 杀触发 0.2s 暗角（慢动作由玩法层负责）
-      this._burstN += 1;
-      this._burstT = 0.45;
-      if (this._burstN >= 8 && this._clearCd <= 0) {
-        this.clearFx = 1;
-        this._clearCd = 1.4;
-        this._burstN = 0;
-      }
+      // P21-08：删掉 8 杀全屏暗角/圆环噪声，击杀反馈改由潮涌计量 + 贴水爆点承担
+      this._burstN = 0;
+      this._burstT = 0;
       // §5.4 击杀数字分层：精英大字金色，小怪数字按近距离多杀聚合成累计值。
       if (e.kind === 'elite') {
         this._pushFloater(e.x, e.y - 10, `精英击杀 +${e.score}`, 1.0, f.killNumberSize * 1.6, this._col('elite', T.hudAccent));
@@ -1242,6 +1241,11 @@ export class Hud {
     } else if (e.type === 'statusText') {
       // 称号类文字：同名短窗口去重，只闪一次；随后收进右侧击杀流，不和伤害数字抢位置。
       this._pushStatusTitle(e);
+    } else if (e.type === 'surgeStart') {
+      this.surgeFlash = 1;
+      this.surgeEdge = 1;
+    } else if (e.type === 'surgeEnd') {
+      this.surgeEdge = 0;
     } else if (e.type === 'banner') {
       this._setBanner(e.text, e.color || C.bone, e.long ? 5 : 2.6, e.tip ? 2 : 0, !!e.tip);
     } else if (e.type === 'evolve') {
@@ -1610,6 +1614,8 @@ export class Hud {
     this.comboPop = Math.max(0, this.comboPop - dt * 4);
     this.comboTierFx = Math.max(0, this.comboTierFx - dt * 2.2);
     this.comboFlash = Math.max(0, this.comboFlash - dt);
+    this.surgeFlash = Math.max(0, this.surgeFlash - dt * 1.9);
+    if (this.surgeEdge > 0) this.surgeEdge = Math.max(0, this.surgeEdge - dt * 0.9);
     this.xpGainT = Math.max(0, this.xpGainT - dt);
     if (this.xpGainT <= 0) this.xpGain = 0;
     if (this.comboT > 0) {
@@ -1705,12 +1711,13 @@ export class Hud {
   _chip(ctx, x, y, w, h, gold) {
     ctx.save();
     inkCut(ctx, { x, y: y + 1.5, w, h }, 4);
-    ctx.fillStyle = tokAlpha(C.shadow, 0.3);
+    ctx.fillStyle = tokAlpha(C.shadow, 0.34);
     ctx.fill();
     inkCut(ctx, { x, y, w, h }, 4);
-    ctx.fillStyle = gold ? C.paperHi : C.paper;
+    // P21 v1.1 暗黑基调：构筑徽章改深墨底 + 黄铜/朱砂边，不再米白
+    ctx.fillStyle = gold ? C.tide : C.ink2;
     ctx.fill();
-    ctx.strokeStyle = gold ? tokAlpha(C.cinnabar, 0.88) : tokAlpha(C.brassDim, 0.88);
+    ctx.strokeStyle = gold ? tokAlpha(C.cinnabarHi, 0.9) : tokAlpha(C.brass, 0.72);
     ctx.lineWidth = gold ? 1.3 : 1;
     ctx.stroke();
     // 四角铜码
@@ -1977,7 +1984,7 @@ export class Hud {
         ctx.save();
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = C.paperInk;
+        ctx.fillStyle = C.bone;
         ctx.font = `bold 10px ${T.font}`;
         _snapText(ctx, `${short} ${Math.ceil(t)}s`, xx + 12, y + 0.5);
         ctx.restore();
@@ -1994,14 +2001,14 @@ export class Hud {
       this._paperTag(ctx, x - 6, yy - 8, 148, 17, { accent: color });
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = C.paperInk;
+      ctx.fillStyle = C.bone;
       ctx.font = `bold 10px ${T.font}`;
       _snapText(ctx, label, x + 8, yy + 0.5);
-      ctx.fillStyle = tokAlpha(C.ink2, 0.78);
+      ctx.fillStyle = tokAlpha(C.ink, 0.86);
       ctx.fillRect(x + 58, yy - 2.5, 60, 5);
       ctx.fillStyle = color;
       ctx.fillRect(x + 58, yy - 2.5, 60 * Math.min(1, t / max), 5);
-      ctx.fillStyle = C.paperInk;
+      ctx.fillStyle = C.boneDim;
       ctx.font = `10px ${T.font}`;
       _snapText(ctx, `${Math.ceil(t)}s`, x + 136, yy + 0.5);
       ctx.restore();
@@ -2155,7 +2162,7 @@ export class Hud {
     const skillName = count > 1 ? `P${playerId + 1}·${ULTIMATE.name}` : ULTIMATE.name;
     const tagW = Math.max(72, Math.min(104, Math.ceil(ctx.measureText(skillName).width) + 22));
     this._paperTag(ctx, b.x - tagW / 2, b.y + b.r + 4, tagW, 18, { accent: ready ? C.brass : C.brassDim });
-    ctx.fillStyle = C.paperInk;
+    ctx.fillStyle = ready ? C.bone : C.boneDim;
     ctx.font = `bold 10px ${T.font}`;
     _snapText(ctx, skillName, b.x + 4, b.y + b.r + 13.5, tagW - 14);
     ctx.restore();
@@ -2914,7 +2921,7 @@ export class Hud {
     });
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = rage && b.state !== 'recover' ? C.cinnabar : C.paperInk;
+    ctx.fillStyle = rage && b.state !== 'recover' ? C.cinnabarHi : C.bone;
     ctx.font = `bold 11px ${T.font}`;
     _snapText(ctx, title, contentX + 10, titleY + tagH / 2 + 0.5, tagW - 14);
     if (pctText) {
@@ -2933,17 +2940,34 @@ export class Hud {
     ctx.stroke();
     const segN = 4, segGap = 2;
     const segW = (bw - segGap * (segN - 1)) / segN;
+    // P21-08 Boss 受击条：掉血后留一截骨白拖尾（hpLag 在玩法层衰减），再被主色追上
+    const lagK = Math.max(k, Math.min(1, (b.hpLag != null ? b.hpLag : b.hp) / Math.max(1, b.maxHp)));
+    const hurtK = Math.max(0, Math.min(1, b.hurtK || 0));
     for (let i = 0; i < segN; i++) {
       const sx = bx + i * (segW + segGap);
       const fillK = Math.max(0, Math.min(1, k * segN - i));
+      const lagFillK = Math.max(0, Math.min(1, lagK * segN - i));
       ctx.fillStyle = tokAlpha(C.ink2, 0.88);
       ctx.fillRect(sx, by, segW, bh2);
+      if (lagFillK > fillK) {
+        ctx.fillStyle = tokAlpha(C.bone, 0.82);
+        ctx.fillRect(sx + segW * fillK, by, segW * (lagFillK - fillK), bh2);
+      }
       if (fillK > 0) {
         ctx.fillStyle = b.state === 'recover' ? C.brass : (rage ? C.cinnabarHi : C.cinnabar);
         ctx.fillRect(sx, by, segW * fillK, bh2);
         ctx.fillStyle = tokAlpha(C.bone, 0.22);
         ctx.fillRect(sx, by, segW * fillK, 1.2);
       }
+    }
+    if (hurtK > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = 0.35 + 0.55 * hurtK;
+      ctx.strokeStyle = C.bone;
+      ctx.lineWidth = 1.6;
+      inkCut(ctx, { x: bx - 3, y: by - 3, w: bw + 6, h: bh2 + 6 }, 4);
+      ctx.stroke();
+      ctx.restore();
     }
     // 黄铜刻度：甲板量尺读血
     brassTicks(ctx, bx + 2, by + bh2 + 2, bw - 4, 10, { dir: 'down', len: 3, alpha: 0.5 });
@@ -2958,6 +2982,133 @@ export class Hud {
       inkCut(ctx, { x: bx - 2, y: by - 2, w: bw + 4, h: bh2 + 4 }, 3);
       ctx.stroke();
       ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // P21-08 潮涌 HUD 计量：右侧边栏的 10 格刻度条（非全屏圆环/弹窗，低端也只靠刻度与文字可读）。
+  // 进度 = 2.8s 窗口内连杀数 / 10；触发后切换为剩余秒数条；冷却中显示退潮读秒。
+  _renderSurge(ctx, w, anchor, extra) {
+    const s = extra && extra.surge;
+    this._comboScreen = null;
+    this._surgeScreen = null;
+    if (!s || !anchor) return;
+    const T = theme();
+    const lowFx = this.effectsLevel === 'low';
+    const active = s.active || (s.activeT || 0) > 0;
+    const cooling = !active && (s.cd || 0) > 0;
+    const meter = Math.max(0, Math.min(1, (s.meter || 0) / Math.max(1, s.threshold || 10)));
+    const shown = active || cooling || (s.meter || 0) > 0 || this.surgeFlash > 0;
+    if (!shown) return;
+    const bw = 126, bh = 34;
+    const x = anchor.x - bw, y = anchor.y - bh / 2;
+    const T2 = theme();
+    const cfg = CONFIG.surge || {};
+    const threshold = s.threshold || cfg.threshold || 10;
+    const dur = Math.max(0.01, s.duration || cfg.duration || 3.8);
+    ctx.save();
+    ctx.globalAlpha = 0.96;
+    // 纸面墨底：与右侧小地图/击杀流同一纸签语言
+    inkCut(ctx, { x, y, w: bw, h: bh }, 5);
+    ctx.fillStyle = tokAlpha(C.ink2, 0.9);
+    ctx.fill();
+    ctx.strokeStyle = active ? C.brassHi : tokAlpha(C.brass, 0.55);
+    ctx.lineWidth = active ? 1.6 : 1;
+    ctx.stroke();
+    // 文案
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `bold 10px ${T2.font}`;
+    const label = active ? `潮涌 · ${Math.max(0, s.activeT || 0).toFixed(1)}s`
+      : cooling ? `退潮 · ${Math.max(0, s.cd || 0).toFixed(1)}s`
+        : `潮涌 ${Math.min(threshold, s.meter || 0)}/${threshold}`;
+    ctx.fillStyle = active ? C.bone : cooling ? C.boneDim : C.brassHi;
+    _snapText(ctx, label, x + 8, y + 11);
+    // 右上：本局次数 ×n/3
+    ctx.textAlign = 'right';
+    ctx.fillStyle = tokAlpha(C.bone, 0.68);
+    ctx.font = `bold 9px ${T2.font}`;
+    _snapText(ctx, `×${s.count || 0}/${s.max || 3}`, x + bw - 8, y + 11);
+    // 计时/计量条：10 格刻度（低端仍画刻度，只省渐变）
+    const gx = x + 8, gy = y + 19, gw = bw - 16, gh = 8;
+    const pips = 10;
+    const gap = 2;
+    const pw = (gw - gap * (pips - 1)) / pips;
+    const fillN = active ? (s.activeT || 0) / dur : meter;
+    for (let i = 0; i < pips; i++) {
+      const px = gx + i * (pw + gap);
+      ctx.fillStyle = tokAlpha(C.ink, 0.85);
+      ctx.fillRect(px, gy, pw, gh);
+      const segK = Math.max(0, Math.min(1, fillN * pips - i));
+      if (segK > 0) {
+        ctx.fillStyle = active ? C.brassHi : (cooling ? tokAlpha(C.boneDim, 0.35) : C.wave);
+        ctx.fillRect(px, gy, pw * segK, gh);
+      }
+    }
+    // 潮涌触发瞬间：在计量条上方弹一枚小纸签（不占屏幕中心）
+    if (this.surgeFlash > 0) {
+      const fa = Math.min(1, this.surgeFlash / 0.2) * Math.min(1, (1 - this.surgeFlash) / 0.15 + 0.25);
+      const fw = 62, fx = x + bw - fw, fy = y - 19;
+      ctx.globalAlpha = Math.max(0, fa) * 0.96;
+      inkCut(ctx, { x: fx, y: fy, w: fw, h: 17 }, 4);
+      ctx.fillStyle = tokAlpha(C.ink2, 0.94);
+      ctx.fill();
+      ctx.strokeStyle = tokAlpha(C.brassHi, 0.85);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = C.brassHi;
+      ctx.font = `bold 10px ${T2.font}`;
+      ctx.textAlign = 'center';
+      _snapText(ctx, '潮 涌 ！', fx + fw / 2, fy + 9);
+    }
+    ctx.restore();
+    this._surgeScreen = { x, y: y - (this.surgeFlash > 0 ? 19 : 0), w: bw, h: bh + (this.surgeFlash > 0 ? 19 : 0) };
+  }
+
+  // P21-08 屏幕边缘潮涌反馈：只画四边贴边水线/刻度，不做全屏圆环/闪白；低端仅保留两条平色边。
+  _renderSurgeEdge(ctx, w, h, extra) {
+    const s = extra && extra.surge;
+    const activeK = s && (s.activeT || 0) > 0 ? Math.min(1, (s.activeT || 0) / 0.35) : 0;
+    const k = Math.max(activeK, this.surgeEdge * 0.85);
+    if (k <= 0.01) return;
+    const lowFx = this.effectsLevel === 'low';
+    const t = this.time || 0;
+    const a = (0.10 + 0.07 * Math.sin(t * 5.2)) * k;
+    ctx.save();
+    if (lowFx) {
+      ctx.fillStyle = tokAlpha(C.wave, Math.min(0.20, a * 1.1));
+      ctx.fillRect(0, 0, w, 3);
+      ctx.fillRect(0, h - 3, w, 3);
+      ctx.restore();
+      return;
+    }
+    // 四边渐变带（向中心衰减到透明，不遮战斗中心）
+    const gTop = ctx.createLinearGradient(0, 0, 0, Math.min(70, h * 0.16));
+    gTop.addColorStop(0, tokAlpha(C.wave, Math.min(0.30, a * 1.35)));
+    gTop.addColorStop(1, tokAlpha(C.wave, 0));
+    ctx.fillStyle = gTop;
+    ctx.fillRect(0, 0, w, Math.min(70, h * 0.16));
+    const gBot = ctx.createLinearGradient(0, h, 0, h - Math.min(70, h * 0.16));
+    gBot.addColorStop(0, tokAlpha(C.brass, Math.min(0.24, a * 1.15)));
+    gBot.addColorStop(1, tokAlpha(C.brass, 0));
+    ctx.fillStyle = gBot;
+    ctx.fillRect(0, h - Math.min(70, h * 0.16), w, Math.min(70, h * 0.16));
+    // 左右贴边潮线（每边 3 段短弧，像浪贴着屏幕边缘）
+    ctx.strokeStyle = tokAlpha(C.brassHi, Math.min(0.42, a * 2.0));
+    ctx.lineWidth = 1.4;
+    for (let row = 0; row < 3; row++) {
+      const yBase = h * (0.26 + row * 0.24);
+      for (const side of [0, 1]) {
+        const x0 = side ? 0 : w;
+        const dir = side ? 1 : -1;
+        ctx.beginPath();
+        for (let i = 0; i <= 24; i++) {
+          const px = x0 + dir * i * 1.6;
+          const py = yBase + Math.sin(i * 0.52 + t * 4.2 + row * 1.7 + side * 1.1) * 3.2;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }
@@ -3042,7 +3193,7 @@ export class Hud {
       this._paperTag(ctx, rightX + 2 - tw - 12, y - feedSize / 2 - 1, tw + 16, feedRowH - 2, {
         accent: it.color,
       });
-      ctx.fillStyle = C.paperInk;
+      ctx.fillStyle = C.bone;
       ctx.textAlign = 'right';
       _snapText(ctx, it.text, rightX, y);
       y += feedRowH;
@@ -3070,7 +3221,7 @@ export class Hud {
     this._paperTag(ctx, w / 2 - tw / 2 - 14, h * 0.70 - 14, tw + 28, 22, {
       fill: s.boss ? C.paperHi : C.paper, accent: s.boss ? C.cinnabar : C.brassDim,
     });
-    ctx.fillStyle = C.paperInk;
+    ctx.fillStyle = C.bone;
     _snapText(ctx, txt, w / 2 + 4, h * 0.70 - 2);
     ctx.restore();
   }
@@ -3142,7 +3293,7 @@ export class Hud {
       });
     }
     this._lastBannerRect = { x: bx, y: by, w: bw, h: bh, tip: isTip, text: b.text || '' };
-    ctx.fillStyle = dangerBanner ? C.cinnabar : C.paperInk;
+    ctx.fillStyle = dangerBanner ? C.cinnabarHi : C.bone;
     for (let i = 0; i < lines.length; i++) {
       _snapText(ctx, lines[i], cx + 4, by + 4 + lh * i + lh / 2);
     }
@@ -3641,15 +3792,7 @@ export class Hud {
 
   // 全屏演出叠层：大招施放闪光 + 进化定格（在常规 HUD 之后、升级面板之前）
   _renderOverlay(ctx, w, h, extra) {
-    // 清屏暗角：中心保留亮度，四周瞬间压暗，强化“这一下全清了”的节奏对比
-    if (this.clearFx > 0) {
-      const k = this.clearFx;
-      const cg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75);
-      cg.addColorStop(0, tokAlpha(C.inkWash, 0));
-      cg.addColorStop(1, tokAlpha(C.inkWash, (0.34 * k).toFixed(3)));
-      ctx.fillStyle = cg;
-      ctx.fillRect(0, 0, w, h);
-    }
+    // P21-08：删掉多杀全屏暗角/圆环（原 clearFx），击杀高潮交给潮涌边缘与贴水爆点
     // 受击反馈：只留极淡的红色暗角，去掉描边和亮边
     if (this.hurtFx > 0) {
       const k = this.hurtFx;
@@ -3830,6 +3973,8 @@ export class Hud {
     // 风暴/迷雾环境演出（§6.3）：压在船体之上、HUD 之下，界面文字始终可读
     this._renderWeather(ctx, w, h, extra);
     this._renderAnomalyOverlay(ctx, w, h);
+    // P21-08 潮涌边缘反馈：贴边潮线 + 顶部/底部渐隐带（不做全屏圆环）
+    this._renderSurgeEdge(ctx, w, h, extra);
 
     // 左上船徽 / 血条 / 等级；右上精简计时/击杀；左侧竖列统一走 _leftLayout，
     // 与避让/重叠统计同源，安全区外框由 Game 统一 translate。
@@ -3911,7 +4056,7 @@ export class Hud {
         const gtxt = `+${Math.round(this.xpGain)} 经验`;
         const gw = Math.ceil(ctx.measureText(gtxt).width) + 18;
         this._paperTag(ctx, barX + bw - gw, xy + xh + 8, gw, 16, { fill: C.paperHi, accent: C.brass });
-        ctx.fillStyle = C.paperInk;
+        ctx.fillStyle = C.bone;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         _snapText(ctx, gtxt, barX + bw - gw + 11, xy + xh + 16.5);
@@ -3924,10 +4069,10 @@ export class Hud {
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
       ctx.font = `bold 9px ${T.font}`;
-      ctx.fillStyle = C.paperInkSoft;
+      ctx.fillStyle = C.boneDim;
       _snapText(ctx, 'Lv', barX + 11, labelY + lvTagH / 2 + 1);
       ctx.font = `bold 15px ${T.font}`;
-      ctx.fillStyle = C.paperInk;
+      ctx.fillStyle = C.bone;
       _snapText(ctx, `${extra.level}`, barX + 27, labelY + lvTagH / 2 + 1, 22);
 
       // 阶段纸签：与等级并排，标题与数值两级字号
@@ -3936,7 +4081,7 @@ export class Hud {
       const phW = Math.min(88, Math.max(40, Math.ceil(ctx.measureText(phTxt).width) + 18));
       let tagX = barX + lvTagW + 6;
       this._paperTag(ctx, tagX, labelY, phW, lvTagH, { fill: C.paper, accent: C.brassDim });
-      ctx.fillStyle = C.paperInk;
+      ctx.fillStyle = C.bone;
       ctx.font = `bold 11px ${T.font}`;
       _snapText(ctx, phTxt, tagX + 10, labelY + lvTagH / 2 + 1, phW - 14);
       tagX += phW + 6;
@@ -3961,7 +4106,7 @@ export class Hud {
             fill: extra.fog ? C.paper : C.paperHi,
             accent: extra.fog ? C.waveDim : C.brass,
           });
-          ctx.fillStyle = C.paperInk;
+          ctx.fillStyle = extra.fog ? C.waveHi : C.bone;
           _snapText(ctx, label, tagX + 10, labelY + lvTagH / 2 + 1, lw - 14);
         }
       }
@@ -3993,9 +4138,9 @@ export class Hud {
         }
         // 木刻/铜版画线描：6 个新 SVG 图标 + 其余用构筑单字（纸签上走纸墨色）
         if (hasSvgIcon(id)) {
-          drawSvgIcon(ctx, id, cx + chip / 2, cy + chip / 2, chip - 10, lv >= 5 ? C.cinnabar : C.paperInk);
+          drawSvgIcon(ctx, id, cx + chip / 2, cy + chip / 2, chip - 10, lv >= 5 ? C.cinnabarHi : C.bone);
         } else {
-          ctx.fillStyle = lv >= 5 ? C.cinnabar : C.paperInk;
+          ctx.fillStyle = lv >= 5 ? C.cinnabarHi : C.bone;
           ctx.font = `bold 13px ${T.font}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
@@ -4055,7 +4200,7 @@ export class Hud {
       ctx.font = `bold 28px ${FONT.data}`;
       _snapText(ctx, eg ? `${eg.short} ${Math.ceil(remain)}` : `撤离 ${Math.ceil(remain)}`, w / 2, ey + 20);
       this._paperTag(ctx, w / 2 - 78, ey + 34, 156, 15, { fill: C.paperHi, accent: C.cinnabar });
-      ctx.fillStyle = C.paperInk;
+      ctx.fillStyle = C.bone;
       ctx.font = `bold 10px ${T.font}`;
       _snapText(ctx, eg ? `${eg.name} · 拿回战果` : '撑住，把构筑带回家', w / 2, ey + 42, 146);
       ctx.restore();
@@ -4106,7 +4251,7 @@ export class Hud {
         const tx = rc.panelX + rc.panelW - tw;
         const ty = rc.panelY + rc.panelH + 3;
         this._paperTag(ctx, tx, ty, tw, 16, { fill: C.paperHi, accent: C.cinnabar });
-        ctx.fillStyle = C.cinnabar;
+        ctx.fillStyle = C.cinnabarHi;
         _snapText(ctx, txt, tx + tw - 8, ty + 8.5, tw - 14);
       }
     }
@@ -4120,7 +4265,11 @@ export class Hud {
       : (extra && extra.evacuating && !extra.finished ? 118 : 54);
     // 短屏右侧已经分栏：连杀数字落在地图下方，避免压住小地图/击杀流
     const comboEdgeY = Math.min(h - 200, rc.tight ? rc.mmTop + rc.mmH + 24 : L.feedTop + 118);
-    this._renderCombo(ctx, w, { x: w - 20, y: comboEdgeY, flashY: comboFlashY });
+    if (extra && extra.surge) {
+      this._renderSurge(ctx, w, { x: w - 20, y: comboEdgeY }, extra);
+    } else {
+      this._renderCombo(ctx, w, { x: w - 20, y: comboEdgeY, flashY: comboFlashY });
+    }
     this._renderKillFeed(ctx, w, L.feedTop, rc.feedRight);
     this._renderStreakEnd(ctx, w, h);
 

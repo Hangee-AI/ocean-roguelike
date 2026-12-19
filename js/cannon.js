@@ -47,7 +47,10 @@ export class Cannon {
     const w = CONFIG.weapons.broadside;
     const base = w.interval[this.level - 1];
     const tuned = base * (this.intervalMul || 1) * (this.ship.cdMul || 1);
-    return this.evolved ? tuned * 0.78 : tuned;
+    // P21-08 潮涌：装填间隔缩短（只在 surgeT 期间，结束即恢复）
+    const surgeK = (this.ship.surgeT || 0) > 0
+      ? Math.max(0.5, (CONFIG.surge && CONFIG.surge.fireRateMul) || 0.72) : 1;
+    return (this.evolved ? tuned * 0.78 : tuned) * surgeK;
   }
 
   get damage() {
@@ -114,9 +117,17 @@ export class Cannon {
       if (!dead) {
         for (const f of fishes) {
           if (f.dead) continue;
+          if (b.lastHit === f) continue;
           const dx = b.x - f.x, dy = b.y - f.y;
           const rr = c.bulletRadius + f.radius;
           if (dx * dx + dy * dy < rr * rr) {
+            b.lastHit = f;
+            // P21-08 潮涌穿透：剩余穿透次数 > 0 时炮弹穿身继续飞，不原地消失
+            if ((b.pierceLeft || 0) > 0) {
+              b.pierceLeft -= 1;
+              this._explode(b.x, b.y, b.damage, fishes, events, !!b.follow);
+              continue;
+            }
             dead = true;
             this._explode(b.x, b.y, b.damage, fishes, events, !!b.follow);
             break;
@@ -257,10 +268,13 @@ export class Cannon {
         b.life = c.bulletLife * (this.ship.rangeMul || 1);
         b.damage = this.damage;
         b.follow = isFollow;
+        b.pierceLeft = (s.surgeT || 0) > 0 ? ((CONFIG.surge && CONFIG.surge.pierceAdd) || 1) : 0;
+        b.lastHit = null;
         this.bullets.push(b);
       }
       const mf = this._flashPool.pop() || {};
       mf.x = bx; mf.y = by; mf.angle = baseA; mf.t = c.muzzleFlashTime;
+      mf.surge = (s.surgeT || 0) > 0;
       this.flashes.push(mf);
     }
     // 一次齐射只报一声（音效层再限频），不按炮弹数量叠音；带 playerId 用于开火镜头反馈
@@ -376,14 +390,15 @@ export class Cannon {
       const px = f.x - cam.x, py = f.y - cam.y;
       const k = f.t / c.muzzleFlashTime;
       const out = 1 - k;
+      const sq = f.surge ? 1.4 : 1;
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(f.angle);
       for (let i = 0; i < 3; i++) {
-        const rr = (4.6 + out * 8.5 + i * 2.2) * (0.85 + i * 0.12);
+        const rr = (4.6 + out * 8.5 + i * 2.2) * (0.85 + i * 0.12) * sq;
         const ox = 7 + out * 14 + i * 5;
         const oy = Math.sin(f.t * 17 + i * 2.3) * (1.2 + i * 0.8) * out;
-        ctx.globalAlpha = k * (0.30 - i * 0.06);
+        ctx.globalAlpha = k * (0.30 - i * 0.06) * (f.surge ? 1.35 : 1);
         ctx.fillStyle = i === 0 ? '#b8b2a4' : '#918c80';
         ctx.beginPath();
         ctx.arc(ox, oy, rr, 0, Math.PI * 2);
@@ -393,6 +408,18 @@ export class Cannon {
         ctx.beginPath();
         ctx.arc(ox - 2, oy - 1.5, rr * 0.62, 0, Math.PI * 2);
         ctx.fill();
+      }
+      // 潮涌炮口：贴浪的两道短水线（非圆形光环），读得出"这一轮炮更快更穿"
+      if (f.surge) {
+        ctx.globalAlpha = k * 0.62;
+        ctx.strokeStyle = ART.verdigLight;
+        ctx.lineWidth = 1.8;
+        for (const s of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(4, s * 4.2);
+          ctx.lineTo(17 + out * 8, s * 7.5);
+          ctx.stroke();
+        }
       }
       ctx.restore();
     }

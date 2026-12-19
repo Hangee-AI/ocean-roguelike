@@ -1,0 +1,1059 @@
+{
+ "summary": {
+  "run": 1,
+  "seed": "sim1",
+  "arch": "gunner",
+  "encounters": [
+   {
+    "t": 47.35,
+    "kind": "encounter",
+    "title": "奇遇 · 漂来酒桶",
+    "hint": "奇遇 · 一只捆着铁箍的酒桶撞上船舷",
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "enc:driftBarrel:barrelOpen",
+      "title": "劈开酒桶",
+      "verb": "赌",
+      "rule": "一半得道具，一半船体 -15% 并引来追鱼",
+      "level": "奇遇 · 未知",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "未知",
+      "effect": "barrelUnknown"
+     },
+     {
+      "id": "enc:driftBarrel:barrelBurn",
+      "title": "点火烧桶",
+      "verb": "烧",
+      "rule": "烧清船周普通鱼，但会招来 1 只精英",
+      "level": "奇遇 · 风险",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "风险",
+      "effect": "burnRingRisk"
+     },
+     {
+      "id": "enc:driftBarrel:barrelPush",
+      "title": "推回海里",
+      "verb": "稳",
+      "rule": "不贪：回 12% 船体并护免 1.5 秒",
+      "level": "奇遇 · 资源",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "资源",
+      "effect": "healGuard"
+     }
+    ]
+   },
+   {
+    "t": 126.94,
+    "kind": "encounter",
+    "title": "奇遇 · 沉船暗格",
+    "hint": "奇遇 · 礁缝里卡着一只没锁死的铜箱，潮水在退",
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "enc:wreckCache:wreckOpen",
+      "title": "撬开暗格",
+      "verb": "赌",
+      "rule": "得 1 件道具，同时惊动 6 条鱼围上来",
+      "level": "奇遇 · 风险",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "风险",
+      "effect": "lootAmbush"
+     },
+     {
+      "id": "enc:wreckCache:wreckPlate",
+      "title": "拆铜板",
+      "verb": "修",
+      "rule": "回 25% 船体，但本局潮涌上限 -1",
+      "level": "奇遇 · 代价",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "代价",
+      "effect": "healSurgeCost"
+     },
+     {
+      "id": "enc:wreckCache:wreckMark",
+      "title": "记下位置",
+      "verb": "记",
+      "rule": "本局免费重抽 +1，并回 10% 船体",
+      "level": "奇遇 · 资源",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "资源",
+      "effect": "rerollHeal"
+     }
+    ]
+   }
+  ],
+  "encounterCount": 2,
+  "firstPanel": {
+   "kind": "opening_supply",
+   "title": "卡牌教学 · 三选一",
+   "hint": "开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张"
+  },
+  "win": true,
+  "duration": 180.02,
+  "level": 10,
+  "mapStyle": "isles",
+  "mapTemplate": "群岛散布",
+  "panels": 10,
+  "picks": 10,
+  "levelUps": 10,
+  "firstLevelAt": 23.57500000000033,
+  "firstEvoAt": 80.02,
+  "evolutions": [
+   {
+    "t": 80.02,
+    "kind": "broadside",
+    "variant": "base"
+   }
+  ],
+  "pity": [
+   {
+    "t": 80.02,
+    "evolved": 0
+   }
+  ],
+  "surge": [
+   {
+    "t": 14.34,
+    "count": 1,
+    "kills": 19,
+    "hp": 115
+   },
+   {
+    "t": 30.18,
+    "count": 2,
+    "kills": 50,
+    "hp": 116
+   },
+   {
+    "t": 50.55,
+    "count": 3,
+    "kills": 96,
+    "hp": 102
+   }
+  ],
+  "surgeCount": 3,
+  "surgeEnd": [
+   {
+    "t": 18.18,
+    "count": 1
+   },
+   {
+    "t": 34.02,
+    "count": 2
+   },
+   {
+    "t": 54.38,
+    "count": 3
+   }
+  ],
+  "dupInPanel": 0,
+  "dupIds": 0,
+  "crossPanelDup": 0,
+  "badVerbOffers": 0,
+  "onePickViolations": 0,
+  "panelKinds": [
+   "opening_supply",
+   "level",
+   "encounter",
+   "level",
+   "level",
+   "pity",
+   "level",
+   "encounter",
+   "level",
+   "level"
+  ],
+  "panelVerbs": [
+   [
+    "减速",
+    "齐射",
+    "卷场"
+   ],
+   [
+    "冲撞",
+    "扫射",
+    "齐射"
+   ],
+   [
+    "赌",
+    "烧",
+    "稳"
+   ],
+   [
+    "召唤",
+    "冲撞",
+    "齐射"
+   ],
+   [
+    "冲撞",
+    "拖网",
+    "传火"
+   ],
+   [
+    "震场",
+    "召唤",
+    "齐射"
+   ],
+   [
+    "传火",
+    "穿射",
+    "召唤"
+   ],
+   [
+    "赌",
+    "修",
+    "记"
+   ],
+   [
+    "闷烧",
+    "传火",
+    "引雷"
+   ],
+   [
+    "抢修",
+    "引雷",
+    "引雷"
+   ]
+  ],
+  "panelIds": [
+   [
+    "frost",
+    "broadside",
+    "whirlpool"
+   ],
+   [
+    "charge",
+    "beacon",
+    "broadside"
+   ],
+   [
+    "enc:driftBarrel:barrelOpen",
+    "enc:driftBarrel:barrelBurn",
+    "enc:driftBarrel:barrelPush"
+   ],
+   [
+    "dolphin",
+    "keel",
+    "broadside"
+   ],
+   [
+    "keel",
+    "trawl",
+    "ember"
+   ],
+   [
+    "whalesong",
+    "school",
+    "pityEvolve:broadside"
+   ],
+   [
+    "ember",
+    "ballista",
+    "tentacle"
+   ],
+   [
+    "enc:wreckCache:wreckOpen",
+    "enc:wreckCache:wreckPlate",
+    "enc:wreckCache:wreckMark"
+   ],
+   [
+    "net",
+    "ember",
+    "compass"
+   ],
+   [
+    "repair",
+    "compass",
+    "lightning"
+   ]
+  ],
+  "pickIds": [
+   "broadside",
+   "broadside",
+   "enc:driftBarrel:barrelOpen",
+   "keel",
+   "ember",
+   "pityEvolve:broadside",
+   "ember",
+   "enc:wreckCache:wreckOpen",
+   "compass",
+   "compass"
+  ],
+  "minChainGate": 0,
+  "allPanelsPausedNoDamage": true
+ },
+ "log": {
+  "panels": [
+   {
+    "t": 6.01,
+    "kind": "opening_supply",
+    "title": "卡牌教学 · 三选一",
+    "hint": "开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张",
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "frost",
+      "title": "获得 寒潮领域",
+      "verb": "减速",
+      "rule": "开寒潮：绕鱼群外沿把追兵冻慢",
+      "level": "新武器 · 风暴",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "broadside",
+      "title": "舷侧火炮",
+      "verb": "齐射",
+      "rule": "贴舷加炮：每舷 3 发·伤害 7",
+      "level": "Lv1 → Lv2",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "whirlpool",
+      "title": "获得 唤潮螺",
+      "verb": "卷场",
+      "rule": "放涡聚怪：守在涡边收被卷的鱼",
+      "level": "新武器 · 控场",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     }
+    ]
+   },
+   {
+    "t": 23.58,
+    "kind": "level",
+    "title": "卡牌教学 · 三选一",
+    "hint": "卡牌教学 · 三张牌动词不同，只拿 1 张",
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "charge",
+      "title": "获得 突进冲角",
+      "verb": "冲撞",
+      "rule": "装冲角：冲进鱼群把正面撞开",
+      "level": "新武器 · 冲撞",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "beacon",
+      "title": "获得 灯塔光束",
+      "verb": "扫射",
+      "rule": "点灯塔：绕船光柱扫过鱼群",
+      "level": "新武器 · 光束",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "broadside",
+      "title": "舷侧火炮",
+      "verb": "齐射",
+      "rule": "贴舷加炮：每舷 3 发·伤害 8",
+      "level": "Lv2 → Lv3",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     }
+    ]
+   },
+   {
+    "t": 47.35,
+    "kind": "encounter",
+    "title": "奇遇 · 漂来酒桶",
+    "hint": "奇遇 · 一只捆着铁箍的酒桶撞上船舷",
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "enc:driftBarrel:barrelOpen",
+      "title": "劈开酒桶",
+      "verb": "赌",
+      "rule": "一半得道具，一半船体 -15% 并引来追鱼",
+      "level": "奇遇 · 未知",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "未知",
+      "effect": "barrelUnknown"
+     },
+     {
+      "id": "enc:driftBarrel:barrelBurn",
+      "title": "点火烧桶",
+      "verb": "烧",
+      "rule": "烧清船周普通鱼，但会招来 1 只精英",
+      "level": "奇遇 · 风险",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "风险",
+      "effect": "burnRingRisk"
+     },
+     {
+      "id": "enc:driftBarrel:barrelPush",
+      "title": "推回海里",
+      "verb": "稳",
+      "rule": "不贪：回 12% 船体并护免 1.5 秒",
+      "level": "奇遇 · 资源",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "资源",
+      "effect": "healGuard"
+     }
+    ]
+   },
+   {
+    "t": 61.99,
+    "kind": "level",
+    "title": null,
+    "hint": null,
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "dolphin",
+      "title": "获得 海豚伙伴",
+      "verb": "召唤",
+      "rule": "放海豚：让它自己追咬漏网鱼",
+      "level": "新武器 · 召唤",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "keel",
+      "title": "破浪龙骨",
+      "verb": "冲撞",
+      "rule": "换龙骨：冲撞更狠、碎冰更痛，贴脸冲",
+      "level": "Lv0 → Lv1",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "broadside",
+      "title": "舷侧火炮",
+      "verb": "齐射",
+      "rule": "贴舷加炮：每舷 4 发·伤害 10",
+      "level": "Lv3 → Lv4",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     }
+    ]
+   },
+   {
+    "t": 79.26,
+    "kind": "level",
+    "title": null,
+    "hint": null,
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "keel",
+      "title": "破浪龙骨",
+      "verb": "冲撞",
+      "rule": "换龙骨：冲撞更狠、碎冰更痛，贴脸冲",
+      "level": "Lv1 → Lv2",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "trawl",
+      "title": "获得 拖网",
+      "verb": "拖网",
+      "rule": "拖网：开船绕鱼群，用船尾兜一遍",
+      "level": "新武器 · 拖曳",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "ember",
+      "title": "余烬引线",
+      "verb": "传火",
+      "rule": "铺余烬：烧着的鱼点着旁边一串",
+      "level": "Lv0 → Lv1",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     }
+    ]
+   },
+   {
+    "t": 80.02,
+    "kind": "pity",
+    "title": "1:20 保底 · 自选进化",
+    "hint": "1:20 保底 · 自选一次形态质变",
+    "picks": 1,
+    "pending": 0,
+    "choices": [
+     {
+      "id": "whalesong",
+      "title": "获得 鲸歌",
+      "verb": "震场",
+      "rule": "吹鲸歌：被围时贴身震开一圈",
+      "level": "新武器 · 环击",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "school",
+      "title": "群游本能",
+      "verb": "召唤",
+      "rule": "练群游：召唤物更疼，咬到就湿身",
+      "level": "Lv0 → Lv1",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "pityEvolve:broadside",
+      "title": "进化·连环炮阵",
+      "verb": "齐射",
+      "rule": "1:20 保底：自选连环炮阵，立刻形态质变",
+      "level": "1:20 保底 · 自选一次",
+      "evolve": true,
+      "pity": true,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     }
+    ]
+   },
+   {
+    "t": 97.8,
+    "kind": "level",
+    "title": null,
+    "hint": null,
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "ember",
+      "title": "余烬引线",
+      "verb": "传火",
+      "rule": "铺余烬：烧着的鱼点着旁边一串",
+      "level": "Lv1 → Lv2",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "ballista",
+      "title": "获得 船首弩",
+      "verb": "穿射",
+      "rule": "装船弩：船头对准硬壳一箭穿多",
+      "level": "新武器 · 直射",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "tentacle",
+      "title": "获得 章鱼幼体",
+      "verb": "召唤",
+      "rule": "放触手：贴船近防，谁来抽谁",
+      "level": "新武器 · 召唤",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     }
+    ]
+   },
+   {
+    "t": 126.94,
+    "kind": "encounter",
+    "title": "奇遇 · 沉船暗格",
+    "hint": "奇遇 · 礁缝里卡着一只没锁死的铜箱，潮水在退",
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "enc:wreckCache:wreckOpen",
+      "title": "撬开暗格",
+      "verb": "赌",
+      "rule": "得 1 件道具，同时惊动 6 条鱼围上来",
+      "level": "奇遇 · 风险",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "风险",
+      "effect": "lootAmbush"
+     },
+     {
+      "id": "enc:wreckCache:wreckPlate",
+      "title": "拆铜板",
+      "verb": "修",
+      "rule": "回 25% 船体，但本局潮涌上限 -1",
+      "level": "奇遇 · 代价",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "代价",
+      "effect": "healSurgeCost"
+     },
+     {
+      "id": "enc:wreckCache:wreckMark",
+      "title": "记下位置",
+      "verb": "记",
+      "rule": "本局免费重抽 +1，并回 10% 船体",
+      "level": "奇遇 · 资源",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": true,
+      "tag": "资源",
+      "effect": "rerollHeal"
+     }
+    ]
+   },
+   {
+    "t": 155.09,
+    "kind": "level",
+    "title": null,
+    "hint": null,
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "net",
+      "title": "渔网",
+      "verb": "闷烧",
+      "rule": "补渔网闷烧：烧更久、油更稠，留鱼在火里",
+      "level": "Lv0 → Lv1",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "ember",
+      "title": "余烬引线",
+      "verb": "传火",
+      "rule": "铺余烬：烧着的鱼点着旁边一串",
+      "level": "Lv2 → Lv3",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "compass",
+      "title": "罗盘",
+      "verb": "引雷",
+      "rule": "校罗盘引雷：连锁范围 +15%，往湿鱼堆劈",
+      "level": "Lv0 → Lv1",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     }
+    ]
+   },
+   {
+    "t": 176.26,
+    "kind": "level",
+    "title": null,
+    "hint": null,
+    "picks": 1,
+    "pending": 1,
+    "choices": [
+     {
+      "id": "repair",
+      "title": "船体修理",
+      "verb": "抢修",
+      "rule": "抢修 30% 船体解毒解电 · 马上再战",
+      "level": "消耗品",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "compass",
+      "title": "罗盘",
+      "verb": "引雷",
+      "rule": "校罗盘引雷：连锁范围 +15%，往湿鱼堆劈",
+      "level": "Lv1 → Lv2",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     },
+     {
+      "id": "lightning",
+      "title": "获得 引雷桅杆",
+      "verb": "引雷",
+      "rule": "引雷点杀：把闪电劈进湿鱼堆",
+      "level": "新武器",
+      "evolve": false,
+      "pity": false,
+      "filler": false,
+      "encounter": false,
+      "tag": null,
+      "effect": null
+     }
+    ]
+   }
+  ],
+  "picks": [
+   {
+    "t": 6.01,
+    "ok": true,
+    "idx": 1,
+    "id": "broadside",
+    "title": "舷侧火炮",
+    "verb": "齐射",
+    "evolve": false,
+    "pity": false,
+    "activeAfter": false,
+    "pendingAfter": 0,
+    "gate": 0
+   },
+   {
+    "t": 23.58,
+    "ok": true,
+    "idx": 2,
+    "id": "broadside",
+    "title": "舷侧火炮",
+    "verb": "齐射",
+    "evolve": false,
+    "pity": false,
+    "activeAfter": false,
+    "pendingAfter": 0,
+    "gate": 0
+   },
+   {
+    "t": 47.35,
+    "ok": true,
+    "idx": 0,
+    "id": "enc:driftBarrel:barrelOpen",
+    "title": "劈开酒桶",
+    "verb": "赌",
+    "evolve": false,
+    "pity": false,
+    "activeAfter": false,
+    "pendingAfter": 0,
+    "gate": 0
+   },
+   {
+    "t": 61.99,
+    "ok": true,
+    "idx": 1,
+    "id": "keel",
+    "title": "破浪龙骨",
+    "verb": "冲撞",
+    "evolve": false,
+    "pity": false,
+    "activeAfter": false,
+    "pendingAfter": 0,
+    "gate": 0
+   },
+   {
+    "t": 79.26,
+    "ok": true,
+    "idx": 2,
+    "id": "ember",
+    "title": "余烬引线",
+    "verb": "传火",
+    "evolve": false,
+    "pity": false,
+    "activeAfter": false,
+    "pendingAfter": 0,
+    "gate": 0
+   },
+   {
+    "t": 80.02,
+    "ok": true,
+    "idx": 2,
+    "id": "pityEvolve:broadside",
+    "title": "进化·连环炮阵",
+    "verb": "齐射",
+    "evolve": true,
+    "pity": true,
+    "activeAfter": false,
+    "pendingAfter": 0,
+    "gate": 0
+   },
+   {
+    "t": 97.8,
+    "ok": true,
+    "idx": 0,
+    "id": "ember",
+    "title": "余烬引线",
+    "verb": "传火",
+    "evolve": false,
+    "pity": false,
+    "activeAfter": false,
+    "pendingAfter": 0,
+    "gate": 0
+   },
+   {
+    "t": 126.94,
+    "ok": true,
+    "idx": 0,
+    "id": "enc:wreckCache:wreckOpen",
+    "title": "撬开暗格",
+    "verb": "赌",
+    "evolve": false,
+    "pity": false,
+    "activeAfter": false,
+    "pendingAfter": 0,
+    "gate": 0
+   },
+   {
+    "t": 155.09,
+    "ok": true,
+    "idx": 2,
+    "id": "compass",
+    "title": "罗盘",
+    "verb": "引雷",
+    "evolve": false,
+    "pity": false,
+    "activeAfter": false,
+    "pendingAfter": 0,
+    "gate": 0
+   },
+   {
+    "t": 176.26,
+    "ok": true,
+    "idx": 1,
+    "id": "compass",
+    "title": "罗盘",
+    "verb": "引雷",
+    "evolve": false,
+    "pity": false,
+    "activeAfter": false,
+    "pendingAfter": 0,
+    "gate": 0
+   }
+  ],
+  "surge": [
+   {
+    "t": 14.34,
+    "count": 1,
+    "kills": 19,
+    "hp": 115
+   },
+   {
+    "t": 30.18,
+    "count": 2,
+    "kills": 50,
+    "hp": 116
+   },
+   {
+    "t": 50.55,
+    "count": 3,
+    "kills": 96,
+    "hp": 102
+   }
+  ],
+  "surgeEnd": [
+   {
+    "t": 18.18,
+    "count": 1
+   },
+   {
+    "t": 34.02,
+    "count": 2
+   },
+   {
+    "t": 54.38,
+    "count": 3
+   }
+  ],
+  "evolutions": [
+   {
+    "t": 80.02,
+    "kind": "broadside",
+    "variant": "base"
+   }
+  ],
+  "pity": [
+   {
+    "t": 80.02,
+    "evolved": 0
+   }
+  ]
+ },
+ "result": {
+  "ok": true,
+  "error": null,
+  "seed": "sim1",
+  "arm": "items",
+  "arch": "gunner",
+  "ship": "sail",
+  "mode": "solo",
+  "simVersion": "p18-d2-sim-1",
+  "win": true,
+  "finished": true,
+  "duration": 180.02,
+  "causeKey": "shark",
+  "cause": "被鲨鱼撕咬",
+  "kills": 783,
+  "level": 10,
+  "levelsGained": 9,
+  "firstLevelAt": 23.57500000000033,
+  "firstPanelAt": 6.01,
+  "firstEvoAt": 80.02,
+  "evolutions": 1,
+  "evoNames": [
+   "连环炮阵"
+  ],
+  "panels": 10,
+  "picks": 10,
+  "panelsPerLevel": 1.111,
+  "picksPerLevel": 1.111,
+  "panelHist": {
+   "1": 8,
+   "2": 1
+  },
+  "panelChoicesHist": {
+   "3": 10
+  },
+  "weapons": {
+   "broadside": 3
+  },
+  "passives": {
+   "compass": 2,
+   "keel": 1,
+   "ember": 2
+  },
+  "itemCombos": {
+   "火海": 1,
+   "烈焰漩涡": 1
+  },
+  "bossKilled": true,
+  "mapStyle": "isles",
+  "mapTemplate": "群岛散布",
+  "spectacle": {
+   "id": "lanternTide",
+   "biome": "village",
+   "state": "done",
+   "fired": 1,
+   "activated": 1,
+   "firedAt": 40.02,
+   "stats": {
+    "biome": "village",
+    "id": "lanternTide",
+    "fired": 1,
+    "activated": 1,
+    "firedAt": 40.02,
+    "fishPushed": 0,
+    "pickups": 0,
+    "itemPickups": 0,
+    "routeOpened": 0,
+    "iceStrikes": 0,
+    "iceHits": 0,
+    "volleys": 0,
+    "volleyHits": 0,
+    "eruptions": 0,
+    "geyserHits": 0,
+    "raftRides": 0,
+    "soundStart": 1,
+    "soundPeak": 1
+   }
+  },
+  "steps": 6407
+ }
+}

@@ -1956,12 +1956,12 @@ def test_p18_c4(browser, base, checker):
       __C4.step(g, 2);
       return { opened, pids, end, t: +g.director.time.toFixed(2) };
     }""")
-    checker.ok("C4 双人升级: 6 秒开局补给同时给两船 +2 待选，先开 P1 面板",
+    checker.ok("C4 双人升级: 6 秒开局补给同时给两船 +1 待选，先开 P1 面板",
                opening["opened"]["active"] and opening["opened"]["pid"] == 0
-               and opening["opened"]["p1"] == 2 and opening["opened"]["p2"] == 2
+               and opening["opened"]["p1"] == 1 and opening["opened"]["p2"] == 1
                and opening["opened"]["lv1"] == 2 and opening["opened"]["lv2"] == 2, str(opening["opened"]))
-    checker.ok("C4 双人升级: 开局 4 张卡串行选完（P1/P2 各 2），世界恢复推进",
-               opening["pids"] == [0, 0, 1, 1] and opening["end"]["active"] is False
+    checker.ok("C4 双人升级: 开局 2 张卡串行选完（P1/P2 各 1），世界恢复推进",
+               opening["pids"] == [0, 1] and opening["end"]["active"] is False
                and opening["end"]["p1"] == 0 and opening["end"]["p2"] == 0
                and opening["t"] > 5.94, str(opening))
 
@@ -2724,10 +2724,10 @@ def test_levelup(browser, base, checker):
         }};
       }})();""")
     p0 = page.evaluate("window.__panel0")
-    checker.ok("双选: 一次升级打开一个面板", p0["active"] and p0["opens"] == 1, str(p0)[:300])
-    checker.eq("双选: picksPerLevel 仍为 2", p0["picksCfg"], 2)
-    checker.eq("双选: 面板需选 2 张", p0["picksRequired"], 2)
-    checker.ok("双选: 初始剩余 2 次且待选 2", p0["picksLeft"] == 2 and p0["pending"] == 2, str(p0)[:200])
+    checker.ok("单选: 一次升级打开一个面板", p0["active"] and p0["opens"] == 1, str(p0)[:300])
+    checker.eq("单选: picksPerLevel 为 1（P21-01）", p0["picksCfg"], 1)
+    checker.eq("单选: 面板需选 1 张", p0["picksRequired"], 1)
+    checker.ok("单选: 初始剩余 1 次且待选 1", p0["picksLeft"] == 1 and p0["pending"] == 1, str(p0)[:200])
     checker.ok("双选: 同面板卡不重复", p0["distinct"] == len(p0["choices"]), str(p0["choices"]))
     checker.ok("卡面: 名称/规则/等级齐备", all(c["title"] and c["desc"] and c["level"] for c in p0["choices"]),
                str(p0["choices"])[:300])
@@ -2745,20 +2745,21 @@ def test_levelup(browser, base, checker):
     checker.ok("双选: 面板期间倒计时与伤害暂停",
                paused["tDelta"] == 0 and paused["dhp"] == 0 and paused["pendingEvents"] >= 1, str(paused))
     f1 = page.evaluate("window.__afterFirst")
-    checker.ok("双选: 第一张后仍在同一面板",
-               f1["ok"] and f1["active"] and f1["picksLeft"] == 1 and f1["pending"] == 1,
+    checker.ok("单选: 唯一一张选完即关闭面板且待选归零",
+               f1["ok"] and (not f1["active"]) and f1["picksLeft"] == 0 and f1["pending"] == 0,
                str(f1))
-    checker.eq("双选: 第一张后不重开面板", f1["opens"], 1)
-    checker.ok("双选: 第一张后仍暂停", f1["tDelta"] == 0.0, str(f1))
+    checker.eq("单选: 第一张后不重开面板", f1["opens"], 1)
+    checker.ok("单选: 选完未推进世界时间（面板内暂停）", f1["tDelta"] == 0.0, str(f1))
     dup = page.evaluate("window.__afterDup")
-    checker.ok("双选: 不能重复选同一张", (not dup["ok"]) and dup["picksLeft"] == 1 and dup["pending"] == 1
+    checker.ok("单选: 面板关闭后重复点击不生效",
+               (not dup["ok"]) and dup["picksLeft"] == 0 and dup["pending"] == 0
                and dup["pickedCount"] == 1, str(dup))
-    checker.eq("双选: 重复点击不重开面板", dup["opens"], 1)
+    checker.eq("单选: 重复点击不重开面板", dup["opens"], 1)
     f2 = page.evaluate("window.__afterSecond")
-    checker.ok("双选: 第二张后关闭且待选清零",
-               f2["ok"] and (not f2["active"]) and f2["picksLeft"] == 0 and f2["pending"] == 0,
+    checker.ok("单选: 重复点击后仍关闭且无待选残留",
+               (not f2["ok"]) and (not f2["active"]) and f2["picksLeft"] == 0 and f2["pending"] == 0,
                str(f2))
-    checker.eq("双选: 第二张后不重开面板", f2["opens"], 1)
+    checker.eq("单选: 重复点击后不重开面板", f2["opens"], 1)
     page.wait_for_timeout(220)
     residual = page.evaluate("""() => {
       const g = __game, lv = g.levelup;
@@ -2789,7 +2790,7 @@ def test_levelup(browser, base, checker):
       (() => {{
         const g = __game, p = g.players[0];
         window.__R.clearLevelup(); g._openingCard = true; g.director.time = 1;
-        p.pendingLevels = 2; g._pendingLevels = 2;
+        p.pendingLevels = 1; g._pendingLevels = 1;
         g.levelup.open = g.levelup.open.bind(g.levelup);
         const orig = g.levelup.open.bind(g.levelup);
         window.__mOpen = 0;
@@ -2799,21 +2800,18 @@ def test_levelup(browser, base, checker):
       }})();""")
     cards = page.evaluate("__game.levelup.cards.map((c) => ({ x: c.x + c.w / 2, y: c.y + c.h / 2 }))")
     page.mouse.click(cards[0]["x"], cards[0]["y"])
-    mid_mouse = page.evaluate("({active: __game.levelup.active, left: __game.levelup.picksLeft, picked: __game.levelup.pickedSet.size})")
-    page.mouse.click(cards[1]["x"], cards[1]["y"])
-    end_mouse = page.evaluate("({active: __game.levelup.active, left: __game.levelup.picksLeft, pending: __game.players[0].pendingLevels, opens: window.__mOpen})")
-    checker.ok("输入·鼠标: 同一面板完成两张",
-               mid_mouse["active"] and mid_mouse["left"] == 1 and mid_mouse["picked"] == 1
-               and (not end_mouse["active"]) and end_mouse["left"] == 0 and end_mouse["pending"] == 0
-               and end_mouse["opens"] == 1,
-               f"mid={mid_mouse} end={end_mouse}")
+    end_mouse = page.evaluate("({active: __game.levelup.active, left: __game.levelup.picksLeft, pending: __game.players[0].pendingLevels, opens: window.__mOpen, picked: __game.levelup.pickedSet.size})")
+    checker.ok("输入·鼠标: 单选面板一张即完成",
+               (not end_mouse["active"]) and end_mouse["left"] == 0 and end_mouse["pending"] == 0
+               and end_mouse["opens"] == 1 and end_mouse["picked"] == 1,
+               f"end={end_mouse}")
     page.evaluate("__game.levelup._hardClose()")
     # 触屏（pointerType=touch，走预览页同一 pointer→tt.onTouch 路径）
     page.evaluate(f"""{R}.start('solo'); {R}.run(1);
       (() => {{
         const g = __game, p = g.players[0];
         window.__R.clearLevelup(); g._openingCard = true; g.director.time = 1;
-        p.pendingLevels = 2; g._pendingLevels = 2;
+        p.pendingLevels = 1; g._pendingLevels = 1;
         const orig = g.levelup.open.bind(g.levelup);
         window.__tOpen = 0;
         g.levelup.open = (...a) => {{ window.__tOpen++; return orig(...a); }};
@@ -2829,14 +2827,11 @@ def test_levelup(browser, base, checker):
       }})();""")
     cards = page.evaluate("__game.levelup.cards.map((c) => ({ x: c.x + c.w / 2, y: c.y + c.h / 2 }))")
     page.evaluate("([x, y]) => window.__touchTap(x, y)", [cards[0]["x"], cards[0]["y"]])
-    mid_touch = page.evaluate("({active: __game.levelup.active, left: __game.levelup.picksLeft, picked: __game.levelup.pickedSet.size})")
-    page.evaluate("([x, y]) => window.__touchTap(x, y)", [cards[1]["x"], cards[1]["y"]])
-    end_touch = page.evaluate("({active: __game.levelup.active, left: __game.levelup.picksLeft, pending: __game.players[0].pendingLevels, opens: window.__tOpen})")
-    checker.ok("输入·触屏: 同一面板完成两张",
-               mid_touch["active"] and mid_touch["left"] == 1 and mid_touch["picked"] == 1
-               and (not end_touch["active"]) and end_touch["left"] == 0 and end_touch["pending"] == 0
-               and end_touch["opens"] == 1,
-               f"mid={mid_touch} end={end_touch}")
+    end_touch = page.evaluate("({active: __game.levelup.active, left: __game.levelup.picksLeft, pending: __game.players[0].pendingLevels, opens: window.__tOpen, picked: __game.levelup.pickedSet.size})")
+    checker.ok("输入·触屏: 单选面板一张即完成",
+               (not end_touch["active"]) and end_touch["left"] == 0 and end_touch["pending"] == 0
+               and end_touch["opens"] == 1 and end_touch["picked"] == 1,
+               f"end={end_touch}")
     page_clean(checker, "升级选择2.0-输入", page, errs)
     ctx.close()
 
@@ -2900,18 +2895,18 @@ def test_levelup(browser, base, checker):
     }""")
     checker.eq("连续升级10次: 恰好 10 个面板", run10["panels"], 10)
     checker.eq("连续升级10次: 每轮都打开并完成", run10["rounds"], 10)
-    checker.eq("连续升级10次: 每次面板两张选择", run10["dupRejected"] + run10["dupAccepted"], 10)
+    checker.eq("连续升级10次: 每次面板单选", run10["dupRejected"] + run10["dupAccepted"], 10)
     checker.eq("连续升级10次: 0 次重复选择被接受", run10["dupAccepted"], 0)
     checker.eq("连续升级10次: 0 次第一张后重开面板", run10["reopened"], 0)
-    checker.eq("连续升级10次: 20 次选择后无待选残留", run10["pendingAfter"], 0)
+    checker.eq("连续升级10次: 10 次选择后无待选残留", run10["pendingAfter"], 0)
     bad_rows = [
         r for r in run10["log"]
-        if not (r["active"] and r["req"] == 2 and r["left0"] == 2 and r["unique"] == len(r["ids"])
-                and r["legalAll"] and r["midActive"] and r["midLeft"] == 1 and r["midPending"] == 1
+        if not (r["active"] and r["req"] == 1 and r["left0"] == 1 and r["unique"] == len(r["ids"])
+                and r["legalAll"] and (not r["midActive"]) and r["midLeft"] == 0 and r["midPending"] == 0
                 and r["midOpens"] == r["openAtStart"] and r["endLeft"] == 0 and r["endPending"] == 0
                 and r["endOpens"] == r["openAtStart"] and r["openAtStart"] == r["round"])
     ]
-    checker.ok("连续升级10次: 每轮单面板/双选/不重复/卡合法", not bad_rows, str(bad_rows[:2])[:600])
+    checker.ok("连续升级10次: 每轮单面板/单选/不重复/卡合法", not bad_rows, str(bad_rows[:2])[:600])
     checker.ok("连续升级10次: 关闭后无残留",
                (not res10["active"]) and res10["choices"] == 0 and res10["picked"] == 0
                and res10["picksLeft"] == 0 and res10["playerId"] is None, str(res10))
@@ -2926,6 +2921,7 @@ def test_levelup(browser, base, checker):
       (() => {{
         const g = __game, p = g.players[0];
         window.__R.clearLevelup(); g._openingCard = true; g.director.time = 1;
+        p._growthSeq = 90; p._encounterDue = false; p._evoPityUsed = true;
         const W = __CONFIG.weapons;
         for (const id of Object.keys(W)) p.weapons[id] = W[id].maxLevel;
         for (const k of ['cannon', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge',
@@ -2944,10 +2940,11 @@ def test_levelup(browser, base, checker):
         }}
         return {{ sets }};
       }})();""")
-    checker.ok("补位: 候选不足时仍给出 ≥2 张合法且不重复的卡",
-               all(s["n"] >= 2 and s["legal"] and s["distinct"] for s in fill["sets"]),
+    checker.ok("补位: 候选不足时仍给出 3 张合法且不重复的卡",
+               all(s["n"] >= 3 and s["legal"] and s["distinct"] for s in fill["sets"]),
                str(fill["sets"])[:400])
-    checker.ok("补位: 确定性为 船体修理 + 应急修补", all(s["ids"] == ["repair", "repair2"] for s in fill["sets"]),
+    checker.ok("补位: 确定性为 船体修理 + 应急修补 + 应急补给",
+               all(s["ids"] == ["repair", "repair2", "repair3"] for s in fill["sets"]),
                str([s["ids"] for s in fill["sets"]])[:300])
 
     slot = page.evaluate(f"""{R}.start('solo'); {R}.run(1);
@@ -2956,31 +2953,37 @@ def test_levelup(browser, base, checker):
         window.__R.clearLevelup(); g._openingCard = true; g.director.time = 1;
         for (const k of Object.keys(p.weapons)) p.weapons[k] = 0;
         p.weapons.broadside = 1; p.weapons.lightning = 1; p.weapons.lantern = 1; // 3/4 主动槽
-        p.pendingLevels = 2; g._pendingLevels = 2;
-        const cA = {{ kind: 'mine', id: 'mine', title: '获得 水雷', desc: '船尾布雷', level: '新武器' }};
-        const cB = {{ kind: 'beacon', id: 'beacon', title: '获得 灯塔光束', desc: '光柱扫射', level: '新武器' }};
+        p.pendingLevels = 1; g._pendingLevels = 1;
+        const cA = {{ kind: 'mine', id: 'mine', title: '获得 水雷', rule: '布水雷', desc: '布水雷', level: '新武器' }};
+        const cB = {{ kind: 'beacon', id: 'beacon', title: '获得 灯塔光束', rule: '点灯塔', desc: '点灯塔', level: '新武器' }};
         const cR = g._fillerChoices()[0];
-        g.levelup.open([cA, cB, cR], 0, g._rerollState, p.weapons, null, {{ picks: 2, evolved: g._evolvedMap(p) }});
+        g.levelup.open([cA, cB, cR], 0, g._rerollState, p.weapons, null, {{ picks: 1, evolved: g._evolvedMap(p) }});
         g.levelup.update(0.5);
-        const ok1 = g._pickChoice(0); // 拿水雷 → 主动槽 4/4 满
+        const ok1 = g._pickChoice(0); // 拿水雷 → 主动槽 4/4 满，单选面板立即关闭
         const lv = g.levelup;
-        const afterFirstIds = (lv.choices || []).map((c) => c.id);
-        const legalLeft = (lv.choices || []).map((c, i) => (!lv.isPicked(i) && c && g._choiceLegal(p, c)) ? 1 : 0);
-        let b = -1;
-        for (let i = 0; i < (lv.choices || []).length; i++) if (lv.canSelect(i) && g._choiceLegal(p, lv.choices[i])) {{ b = i; break; }}
-        const ok2 = b >= 0 ? g._pickChoice(b) : false;
+        const activeAfterFirst = !!lv.active;
+        const leftAfter = lv.picksLeft;
+        const pendAfter = p.pendingLevels;
+        const activeCount = Object.keys(p.weapons).filter((k) => !__CONFIG.buildFocus.passives.includes(k) && p.weapons[k] > 0).length;
+        // 槽位满后重开一面板：不应再出现未持有的新主动武器
+        p.pendingLevels = 1; g._pendingLevels = 1;
+        g._openChoices(p);
+        const ids2 = (g.levelup.choices || []).map((c) => c.id);
+        const legal2 = (g.levelup.choices || []).every((c) => g._choiceLegal(p, c));
+        const distinct2 = new Set(ids2).size === ids2.length;
+        const freshWeapons = ['beacon', 'ballista', 'whalesong', 'dolphin', 'whirlpool', 'charge', 'frost', 'tentacle', 'trawl', 'depthcharge', 'whaleoil'];
+        const newWeaponLeak = ids2.some((id) => freshWeapons.includes(id));
+        g.levelup._hardClose();
         return {{
-          ok1: !!ok1, activeAfterFirst: afterFirstIds.length > 0 && !!lv.choices.length,
-          activeCount: Object.keys(p.weapons).filter((k) => !__CONFIG.buildFocus.passives.includes(k) && p.weapons[k] > 0).length,
-          afterFirstIds, legalLeft, second: b, ok2: !!ok2,
-          left: lv.picksLeft, pending: p.pendingLevels, active: !!lv.active,
+          ok1: !!ok1, activeAfterFirst, leftAfter, pendAfter, activeCount,
+          ids2, legal2, distinct2, newWeaponLeak, n2: ids2.length,
         }};
       }})();""")
-    checker.ok("补位: 第一张占满槽位后第二张不合法卡被替换",
-               slot["ok1"] and slot["afterFirstIds"][1] == "repair2"
-               and any(slot["legalLeft"]), str(slot))
-    checker.ok("补位: 第二张仍可完成且不卡死",
-               slot["ok2"] and slot["left"] == 0 and slot["pending"] == 0 and not slot["active"], str(slot))
+    checker.ok("补位: 单选面板一次拿一张，选完即关且槽位更新为 4/4",
+               slot["ok1"] and not slot["activeAfterFirst"] and slot["leftAfter"] == 0
+               and slot["pendAfter"] == 0 and slot["activeCount"] == 4, str(slot))
+    checker.ok("补位: 槽位满后不再发未持有的新主动武器，仍给合法三选",
+               slot["legal2"] and slot["distinct2"] and slot["n2"] == 3 and not slot["newWeaponLeak"], str(slot))
     page_clean(checker, "升级选择2.0-补位", page, errs)
     ctx.close()
 
@@ -2990,10 +2993,12 @@ def test_levelup(browser, base, checker):
       (() => {{
         const g = __game, p = g.players[0];
         window.__R.clearLevelup(); g._openingCard = true; g.director.time = 1;
+        p._growthSeq = 90; p._encounterDue = false; p._evoPityUsed = true;
         const W = __CONFIG.weapons;
         // 状态 A：只有舷炮，没有风帆；相关集合 = 舷炮升级 / 风帆（已锚定可达进化线缺件）
         for (const k of Object.keys(p.weapons)) p.weapons[k] = 0;
         p.weapons.broadside = 1;
+        p._growthSeq = 90; p._encounterDue = false; p._evoPityUsed = true;
         p.baseW = {{ ...p.weapons }};
         let missingRelevant = 0;
         const offerNoRelevant = [];

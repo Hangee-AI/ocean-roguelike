@@ -13,7 +13,7 @@ export const BOSS_RUSH = {
   difficulty: '试炼',
   order: ['reef', 'ice', 'village', 'graveyard', 'trench'],
   heal: 0.30,          // 每斩一王回复 30% 最大船体
-  openPicks: 2,        // 开战整备：同一面板双选 2 张
+  openPicks: 1,        // 开战整备：P21-01 v1.1 起与主线一致，三选一只拿 1 张
   nodePicks: 1,        // 斩王节点：选 1 张卡
   perBossRelics: 20,   // 每斩一王：20 遗物
   winRelics: 40,       // 五王全斩：额外 40 遗物
