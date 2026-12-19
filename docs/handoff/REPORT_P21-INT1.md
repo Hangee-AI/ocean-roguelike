@@ -201,4 +201,18 @@ check_ui_clean: PASS（123 个 JS 命中 0；7 个关键界面组件接入 11/11
 
 - 分支：`deliver/P21-INT1`（从 `p20-rc2` 拉出，不推 `main`、不推 `p20/integration`，未 force push）。
 - 推送方式：临时 `GIT_ASKPASS` 提供 `x-access-token` / PAT，推送后删除脚本；token 未落盘、未写入 remote URL/commit message/报告/日志。
-- 推送结果与 `git ls-remote` 证据见补录提交。
+- 推送结果：**首次成功，0 次重试，无 403**（日志 `docs/review/p21/INT1/gates/push.txt`）：
+
+```text
+ * [new branch]      HEAD -> deliver/P21-INT1
+```
+
+- `git ls-remote` 证据（日志 `docs/review/p21/INT1/gates/ls-remote.txt`）：
+
+```text
+371c1fed53a088981852c6a905a3cae2910b66a4	refs/heads/deliver/P21-INT1
+28244a074c7b9d66eeaa8784973392cf43709bac	refs/heads/main
+18e60419d5fd2376e642ae8be492ae32bde9933f	refs/heads/p20/integration
+```
+
+- 分支 HEAD 为报告提交 `371c1fe`（其后仅追加本次补录证据提交）；`main` 与 `p20/integration` 未被本任务修改。

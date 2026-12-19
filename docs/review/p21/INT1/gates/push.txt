@@ -1,0 +1,6 @@
+remote: 
+remote: Create a pull request for 'deliver/P21-INT1' on GitHub by visiting:        
+remote:      https://github.com/Hangee-AI/ocean-roguelike/pull/new/deliver/P21-INT1        
+remote: 
+To https://github.com/Hangee-AI/ocean-roguelike.git
+ * [new branch]      HEAD -> deliver/P21-INT1
