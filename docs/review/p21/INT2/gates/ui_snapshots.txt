@@ -1,0 +1,19 @@
+  PASS menu_1280x720: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS menu_960x540: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS menu_390x844: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS levelup_1280x720: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS levelup_960x540: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS levelup_390x844: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS hud_1280x720: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS hud_960x540: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS hud_390x844: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS result_1280x720: changed=0.0000% mean=0.139 fonts={'serif': True, 'sans': True}
+  PASS result_960x540: changed=0.0000% mean=0.062 fonts={'serif': True, 'sans': True}
+  PASS result_390x844: changed=0.0213% mean=0.052 fonts={'serif': True, 'sans': True}
+  PASS shipyard_1280x720: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS shipyard_960x540: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS shipyard_390x844: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS worldmap_1280x720: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS worldmap_960x540: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+  PASS worldmap_390x844: changed=0.0000% mean=0.000 fonts={'serif': True, 'sans': True}
+SNAPSHOT REGRESSION: PASS（18 张，6 屏 × 3 视口）

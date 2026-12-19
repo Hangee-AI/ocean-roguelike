@@ -1,0 +1,10 @@
+$ node tools/release-check.mjs --skip-sim
+[PASS] 语法门禁（模拟器跳过）
+[PASS] 文案数值门禁
+[PASS] server 测试
+[PASS] 打包裁剪门禁
+[PASS] 降级/注入断言（5 项）
+
+RELEASE CHECK: PASS（5 项）
+未验证项：模拟器重编译与 console 扫描（--skip-sim）
+EXIT=0

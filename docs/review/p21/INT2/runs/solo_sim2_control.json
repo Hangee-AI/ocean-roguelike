@@ -1,0 +1,696 @@
+{
+  "summary": {
+    "seed": "sim2",
+    "mode": "solo",
+    "arch": "control",
+    "ship": "sail",
+    "finished": true,
+    "scene": "result",
+    "duration": 171.13,
+    "steps": 6213,
+    "win": false,
+    "score": 10426,
+    "kills": 747,
+    "level": 10,
+    "evolutions": 1,
+    "evoNames": [
+      "深渊潮汐"
+    ],
+    "firstEvoAt": 80.02,
+    "panels": 10,
+    "picks": 10,
+    "picksRequiredValues": [
+      1
+    ],
+    "onePickViolations": 0,
+    "encounters": 2,
+    "hullmods": 2,
+    "surges": 3,
+    "surgeCount": 3,
+    "hullModsOwned": [
+      "winchHook",
+      "wakeRudder"
+    ],
+    "encounterLog": [
+      {
+        "t": 34.15,
+        "seq": 3,
+        "id": "tideBell",
+        "options": [
+          {
+            "id": "bellRing",
+            "tag": "未知",
+            "effect": "bellSpawn"
+          },
+          {
+            "id": "bellTake",
+            "tag": "资源",
+            "effect": "bellThreshold"
+          }
+        ]
+      },
+      {
+        "t": 104.87,
+        "seq": 7,
+        "id": "wreckCache",
+        "options": [
+          {
+            "id": "wreckOpen",
+            "tag": "风险",
+            "effect": "lootAmbush"
+          },
+          {
+            "id": "wreckPlate",
+            "tag": "代价",
+            "effect": "healSurgeCost"
+          },
+          {
+            "id": "wreckMark",
+            "tag": "资源",
+            "effect": "rerollHeal"
+          }
+        ]
+      }
+    ],
+    "bossRush": null
+  },
+  "log": {
+    "seed": "sim2",
+    "mode": "solo",
+    "arch": "control",
+    "ship": "sail",
+    "panels": [
+      {
+        "t": 6.01,
+        "seq": 1,
+        "kind": "opening_supply",
+        "title": "卡牌教学 · 三选一",
+        "hint": "开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "broadside",
+            "kind": "broadside",
+            "title": "舷侧火炮",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "whirlpool",
+            "kind": "whirlpool",
+            "title": "获得 唤潮螺",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "cleaver",
+            "kind": "cleaver",
+            "title": "获得 斩浪斧",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 16.44,
+        "seq": 2,
+        "kind": "level",
+        "title": "卡牌教学 · 三选一",
+        "hint": "卡牌教学 · 三张牌动词不同，只拿 1 张",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "loader",
+            "kind": "loader",
+            "title": "舷炮装填",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "tether",
+            "kind": "tether",
+            "title": "获得 缚潮索",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "whirlpool",
+            "kind": "whirlpool",
+            "title": "唤潮螺",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 34.15,
+        "seq": 3,
+        "kind": "encounter",
+        "title": "奇遇 · 潮钟浮标",
+        "hint": "奇遇 · 浮标里传来闷钟声，鱼群在远处打转",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "enc:tideBell:bellRing",
+            "kind": "encounter",
+            "title": "敲钟聚鱼",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": true,
+            "modId": null
+          },
+          {
+            "id": "enc:tideBell:bellTake",
+            "kind": "encounter",
+            "title": "拆钟带走",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": true,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 51.92,
+        "seq": 4,
+        "kind": "level",
+        "title": "",
+        "hint": "",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "whirlpool",
+            "kind": "whirlpool",
+            "title": "唤潮螺",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "ricochet",
+            "kind": "ricochet",
+            "title": "获得 回潮刃",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "sail",
+            "kind": "sail",
+            "title": "风帆",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 66.06,
+        "seq": 5,
+        "kind": "level",
+        "title": "",
+        "hint": "",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "trawl",
+            "kind": "trawl",
+            "title": "获得 拖网",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "whirlpool",
+            "kind": "whirlpool",
+            "title": "唤潮螺",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "hull_winchHook",
+            "kind": "hullmod",
+            "title": "倒钩拖索",
+            "evolve": false,
+            "hullmod": true,
+            "encounter": false,
+            "modId": "winchHook"
+          }
+        ]
+      },
+      {
+        "t": 80.02,
+        "seq": 5,
+        "kind": "pity",
+        "title": "1:20 保底 · 自选进化",
+        "hint": "1:20 保底 · 自选一次形态质变",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "depthcharge",
+            "kind": "depthcharge",
+            "title": "获得 深水炸弹",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "pityEvolve:whirlpool",
+            "kind": "whirlpool",
+            "title": "进化·深渊潮汐",
+            "evolve": true,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "pityEvolve:broadside",
+            "kind": "broadside",
+            "title": "进化·连环炮阵",
+            "evolve": true,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 82.22,
+        "seq": 6,
+        "kind": "level",
+        "title": "",
+        "hint": "",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "repair",
+            "kind": "repair",
+            "title": "船体修理",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "ram",
+            "kind": "ram",
+            "title": "撞角",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "whaleoil",
+            "kind": "whaleoil",
+            "title": "获得 鲸油喷筒",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 104.87,
+        "seq": 7,
+        "kind": "encounter",
+        "title": "奇遇 · 沉船暗格",
+        "hint": "奇遇 · 礁缝里卡着一只没锁死的铜箱，潮水在退",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "enc:wreckCache:wreckOpen",
+            "kind": "encounter",
+            "title": "撬开暗格",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": true,
+            "modId": null
+          },
+          {
+            "id": "enc:wreckCache:wreckPlate",
+            "kind": "encounter",
+            "title": "拆铜板",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": true,
+            "modId": null
+          },
+          {
+            "id": "enc:wreckCache:wreckMark",
+            "kind": "encounter",
+            "title": "记下位置",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": true,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 129.51,
+        "seq": 8,
+        "kind": "level",
+        "title": "",
+        "hint": "",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "net",
+            "kind": "net",
+            "title": "渔网",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "repair",
+            "kind": "repair",
+            "title": "船体修理",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "cleaver",
+            "kind": "cleaver",
+            "title": "获得 斩浪斧",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 158.56,
+        "seq": 9,
+        "kind": "level",
+        "title": "",
+        "hint": "",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "hull_wakeRudder",
+            "kind": "hullmod",
+            "title": "潮痕舵",
+            "evolve": false,
+            "hullmod": true,
+            "encounter": false,
+            "modId": "wakeRudder"
+          },
+          {
+            "id": "repair",
+            "kind": "repair",
+            "title": "船体修理",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "tether",
+            "kind": "tether",
+            "title": "获得 缚潮索",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "t": 6.01,
+        "panelIndex": 0,
+        "idx": 1,
+        "id": "whirlpool",
+        "title": "获得 唤潮螺",
+        "kind": "whirlpool",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 16.44,
+        "panelIndex": 1,
+        "idx": 2,
+        "id": "whirlpool",
+        "title": "唤潮螺",
+        "kind": "whirlpool",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 34.15,
+        "panelIndex": 2,
+        "idx": 0,
+        "id": "enc:tideBell:bellRing",
+        "title": "敲钟聚鱼",
+        "kind": "encounter",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": true,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 51.92,
+        "panelIndex": 3,
+        "idx": 0,
+        "id": "whirlpool",
+        "title": "唤潮螺",
+        "kind": "whirlpool",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 66.06,
+        "panelIndex": 4,
+        "idx": 2,
+        "id": "hull_winchHook",
+        "title": "倒钩拖索",
+        "kind": "hullmod",
+        "evolve": false,
+        "hullmod": true,
+        "modId": "winchHook",
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 80.02,
+        "panelIndex": 5,
+        "idx": 1,
+        "id": "pityEvolve:whirlpool",
+        "title": "进化·深渊潮汐",
+        "kind": "whirlpool",
+        "evolve": true,
+        "hullmod": false,
+        "modId": null,
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 82.22,
+        "panelIndex": 6,
+        "idx": 0,
+        "id": "repair",
+        "title": "船体修理",
+        "kind": "repair",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 104.87,
+        "panelIndex": 7,
+        "idx": 0,
+        "id": "enc:wreckCache:wreckOpen",
+        "title": "撬开暗格",
+        "kind": "encounter",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": true,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 129.51,
+        "panelIndex": 8,
+        "idx": 1,
+        "id": "repair",
+        "title": "船体修理",
+        "kind": "repair",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 158.56,
+        "panelIndex": 9,
+        "idx": 0,
+        "id": "hull_wakeRudder",
+        "title": "潮痕舵",
+        "kind": "hullmod",
+        "evolve": false,
+        "hullmod": true,
+        "modId": "wakeRudder",
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      }
+    ],
+    "encounters": [
+      {
+        "t": 34.15,
+        "encId": "tideBell",
+        "optId": "bellRing",
+        "title": "敲钟聚鱼",
+        "tag": "未知",
+        "effect": "bellSpawn"
+      },
+      {
+        "t": 104.87,
+        "encId": "wreckCache",
+        "optId": "wreckOpen",
+        "title": "撬开暗格",
+        "tag": "风险",
+        "effect": "lootAmbush"
+      }
+    ],
+    "hullmods": [
+      {
+        "t": 66.06,
+        "modId": "winchHook",
+        "owned": [
+          "winchHook"
+        ]
+      },
+      {
+        "t": 158.56,
+        "modId": "wakeRudder",
+        "owned": [
+          "winchHook",
+          "wakeRudder"
+        ]
+      }
+    ],
+    "evolutions": [
+      {
+        "t": 80.02,
+        "kind": "whirlpool",
+        "variant": "base",
+        "before": 0,
+        "after": 1,
+        "names": [
+          "深渊潮汐"
+        ]
+      }
+    ],
+    "surges": [
+      {
+        "t": 13.87,
+        "count": 1,
+        "total": 1
+      },
+      {
+        "t": 27.75,
+        "count": 2,
+        "total": 2
+      },
+      {
+        "t": 45.48,
+        "count": 3,
+        "total": 3
+      }
+    ],
+    "errors": []
+  },
+  "err": null,
+  "wallSeconds": 3.1,
+  "pageErrors": []
+}

@@ -1,0 +1,680 @@
+{
+  "summary": {
+    "seed": "sim1",
+    "mode": "solo",
+    "arch": "gunner",
+    "ship": "sail",
+    "finished": true,
+    "scene": "result",
+    "duration": 180.03,
+    "steps": 6775,
+    "win": true,
+    "score": 11770,
+    "kills": 777,
+    "level": 10,
+    "evolutions": 1,
+    "evoNames": [
+      "连环炮阵"
+    ],
+    "firstEvoAt": 80.02,
+    "panels": 10,
+    "picks": 10,
+    "picksRequiredValues": [
+      1
+    ],
+    "onePickViolations": 0,
+    "encounters": 1,
+    "hullmods": 2,
+    "surges": 3,
+    "surgeCount": 3,
+    "hullModsOwned": [
+      "counterPlating",
+      "anchorPulse"
+    ],
+    "encounterLog": [
+      {
+        "t": 46.18,
+        "seq": 3,
+        "id": "driftBarrel",
+        "options": [
+          {
+            "id": "barrelOpen",
+            "tag": "未知",
+            "effect": "barrelUnknown"
+          },
+          {
+            "id": "barrelBurn",
+            "tag": "风险",
+            "effect": "burnRingRisk"
+          },
+          {
+            "id": "barrelPush",
+            "tag": "资源",
+            "effect": "healGuard"
+          }
+        ]
+      }
+    ],
+    "bossRush": null
+  },
+  "log": {
+    "seed": "sim1",
+    "mode": "solo",
+    "arch": "gunner",
+    "ship": "sail",
+    "panels": [
+      {
+        "t": 6.01,
+        "seq": 1,
+        "kind": "opening_supply",
+        "title": "卡牌教学 · 三选一",
+        "hint": "开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "mine",
+            "kind": "mine",
+            "title": "获得 水雷",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "broadside",
+            "kind": "broadside",
+            "title": "舷侧火炮",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "cleaver",
+            "kind": "cleaver",
+            "title": "获得 斩浪斧",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 24.14,
+        "seq": 2,
+        "kind": "level",
+        "title": "卡牌教学 · 三选一",
+        "hint": "卡牌教学 · 三张牌动词不同，只拿 1 张",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "tether",
+            "kind": "tether",
+            "title": "获得 缚潮索",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "sail",
+            "kind": "sail",
+            "title": "风帆",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "broadside",
+            "kind": "broadside",
+            "title": "舷侧火炮",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 46.18,
+        "seq": 3,
+        "kind": "encounter",
+        "title": "奇遇 · 漂来酒桶",
+        "hint": "奇遇 · 一只捆着铁箍的酒桶撞上船舷",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "enc:driftBarrel:barrelOpen",
+            "kind": "encounter",
+            "title": "劈开酒桶",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": true,
+            "modId": null
+          },
+          {
+            "id": "enc:driftBarrel:barrelBurn",
+            "kind": "encounter",
+            "title": "点火烧桶",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": true,
+            "modId": null
+          },
+          {
+            "id": "enc:driftBarrel:barrelPush",
+            "kind": "encounter",
+            "title": "推回海里",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": true,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 59.52,
+        "seq": 4,
+        "kind": "level",
+        "title": "",
+        "hint": "",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "tide",
+            "kind": "tide",
+            "title": "潮汐共鸣",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "sail",
+            "kind": "sail",
+            "title": "风帆",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "ricochet",
+            "kind": "ricochet",
+            "title": "获得 回潮刃",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 78.02,
+        "seq": 5,
+        "kind": "level",
+        "title": "",
+        "hint": "",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "hull_counterPlating",
+            "kind": "hullmod",
+            "title": "反震护舷",
+            "evolve": false,
+            "hullmod": true,
+            "encounter": false,
+            "modId": "counterPlating"
+          },
+          {
+            "id": "sail",
+            "kind": "sail",
+            "title": "风帆",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "trawl",
+            "kind": "trawl",
+            "title": "获得 拖网",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 80.02,
+        "seq": 5,
+        "kind": "pity",
+        "title": "1:20 保底 · 自选进化",
+        "hint": "1:20 保底 · 自选一次形态质变",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "ember",
+            "kind": "ember",
+            "title": "余烬引线",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "pityEvolve:broadside",
+            "kind": "broadside",
+            "title": "进化·连环炮阵",
+            "evolve": true,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "depthcharge",
+            "kind": "depthcharge",
+            "title": "获得 深水炸弹",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 92.5,
+        "seq": 6,
+        "kind": "level",
+        "title": "",
+        "hint": "",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "dolphin",
+            "kind": "dolphin",
+            "title": "获得 海豚伙伴",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "whalesong",
+            "kind": "whalesong",
+            "title": "获得 鲸歌",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "whaleoil",
+            "kind": "whaleoil",
+            "title": "获得 鲸油喷筒",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 110.93,
+        "seq": 7,
+        "kind": "level",
+        "title": "",
+        "hint": "",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "beacon",
+            "kind": "beacon",
+            "title": "获得 灯塔光束",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "cleaver",
+            "kind": "cleaver",
+            "title": "获得 斩浪斧",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "dolphin",
+            "kind": "dolphin",
+            "title": "海豚伙伴",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 137.85,
+        "seq": 8,
+        "kind": "level",
+        "title": "",
+        "hint": "",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "hull_anchorPulse",
+            "kind": "hullmod",
+            "title": "落锚定波",
+            "evolve": false,
+            "hullmod": true,
+            "encounter": false,
+            "modId": "anchorPulse"
+          },
+          {
+            "id": "beacon",
+            "kind": "beacon",
+            "title": "灯塔光束",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "tether",
+            "kind": "tether",
+            "title": "获得 缚潮索",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      },
+      {
+        "t": 166.47,
+        "seq": 9,
+        "kind": "level",
+        "title": "",
+        "hint": "",
+        "picksRequired": 1,
+        "picksLeft": 1,
+        "choices": [
+          {
+            "id": "charge",
+            "kind": "charge",
+            "title": "获得 突进冲角",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "repair",
+            "kind": "repair",
+            "title": "船体修理",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          },
+          {
+            "id": "ricochet",
+            "kind": "ricochet",
+            "title": "获得 回潮刃",
+            "evolve": false,
+            "hullmod": false,
+            "encounter": false,
+            "modId": null
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "t": 6.01,
+        "panelIndex": 0,
+        "idx": 1,
+        "id": "broadside",
+        "title": "舷侧火炮",
+        "kind": "broadside",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 24.14,
+        "panelIndex": 1,
+        "idx": 1,
+        "id": "sail",
+        "title": "风帆",
+        "kind": "sail",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 46.18,
+        "panelIndex": 2,
+        "idx": 0,
+        "id": "enc:driftBarrel:barrelOpen",
+        "title": "劈开酒桶",
+        "kind": "encounter",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": true,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 59.52,
+        "panelIndex": 3,
+        "idx": 1,
+        "id": "sail",
+        "title": "风帆",
+        "kind": "sail",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 78.02,
+        "panelIndex": 4,
+        "idx": 0,
+        "id": "hull_counterPlating",
+        "title": "反震护舷",
+        "kind": "hullmod",
+        "evolve": false,
+        "hullmod": true,
+        "modId": "counterPlating",
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 80.02,
+        "panelIndex": 5,
+        "idx": 1,
+        "id": "pityEvolve:broadside",
+        "title": "进化·连环炮阵",
+        "kind": "broadside",
+        "evolve": true,
+        "hullmod": false,
+        "modId": null,
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 92.5,
+        "panelIndex": 6,
+        "idx": 0,
+        "id": "dolphin",
+        "title": "获得 海豚伙伴",
+        "kind": "dolphin",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 110.93,
+        "panelIndex": 7,
+        "idx": 0,
+        "id": "beacon",
+        "title": "获得 灯塔光束",
+        "kind": "beacon",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 137.85,
+        "panelIndex": 8,
+        "idx": 0,
+        "id": "hull_anchorPulse",
+        "title": "落锚定波",
+        "kind": "hullmod",
+        "evolve": false,
+        "hullmod": true,
+        "modId": "anchorPulse",
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      },
+      {
+        "t": 166.47,
+        "panelIndex": 9,
+        "idx": 1,
+        "id": "repair",
+        "title": "船体修理",
+        "kind": "repair",
+        "evolve": false,
+        "hullmod": false,
+        "modId": null,
+        "encounter": false,
+        "picksRequiredBefore": 1,
+        "picksLeftBefore": 1,
+        "ok": true,
+        "picksLeftAfter": 0,
+        "activeAfter": false
+      }
+    ],
+    "encounters": [
+      {
+        "t": 46.18,
+        "encId": "driftBarrel",
+        "optId": "barrelOpen",
+        "title": "劈开酒桶",
+        "tag": "未知",
+        "effect": "barrelUnknown"
+      }
+    ],
+    "hullmods": [
+      {
+        "t": 78.02,
+        "modId": "counterPlating",
+        "owned": [
+          "counterPlating"
+        ]
+      },
+      {
+        "t": 137.85,
+        "modId": "anchorPulse",
+        "owned": [
+          "counterPlating",
+          "anchorPulse"
+        ]
+      }
+    ],
+    "evolutions": [
+      {
+        "t": 80.02,
+        "kind": "broadside",
+        "variant": "base",
+        "before": 0,
+        "after": 1,
+        "names": [
+          "连环炮阵"
+        ]
+      }
+    ],
+    "surges": [
+      {
+        "t": 12.54,
+        "count": 1,
+        "total": 1
+      },
+      {
+        "t": 45.02,
+        "count": 2,
+        "total": 2
+      },
+      {
+        "t": 55.69,
+        "count": 3,
+        "total": 3
+      }
+    ],
+    "errors": []
+  },
+  "err": null,
+  "wallSeconds": 3.2,
+  "pageErrors": []
+}

@@ -1,0 +1,64 @@
+{
+ "checks": {
+  "cleaver_frost_shatter": {
+   "ok": true,
+   "shatterDelta": 1,
+   "fishDead": false,
+   "fishHp": 308,
+   "note": "满势重斩走 impact 重击通道，冻结目标触发碎冰"
+  },
+  "cleaver_charge_dash": {
+   "ok": true,
+   "optsSeen": [
+    {
+     "heavy": true,
+     "dash": true,
+     "mul": 1.35
+    }
+   ],
+   "note": "突进冲角触发 ship.ramming → 斩浪斧追加回斩"
+  },
+  "cleaver_ram_wet": {
+   "ok": true,
+   "wetT": 4.97,
+   "note": "撞角被动使满势重斩附带湿身"
+  },
+  "tether_drag_wet": {
+   "ok": true,
+   "events": {
+    "bind": 3,
+    "slam": 3,
+    "hit": 29
+   },
+   "wetAny": true,
+   "links": 3,
+   "note": "系留拖拽把鱼拴在船侧拖撞；每拍与拖撞均打湿（+引雷/寒潮）"
+  },
+  "tether_evo_frost_shatter": {
+   "ok": true,
+   "shatterDelta": 10,
+   "note": "绞海双索拖撞走 impact 重击通道，拖碎冻结目标（+寒潮/静滞）"
+  },
+  "ricochet_burn_oil": {
+   "ok": true,
+   "bursts": 1,
+   "igniteDelta": 1,
+   "note": "带印鱼燃烧死亡 → 潮爆当火种引爆油池（+鲸油/灯笼/水雷油区）"
+  },
+  "ricochet_chain": {
+   "ok": true,
+   "bursts": 6,
+   "killsDelta": 5,
+   "note": "带印死亡 → 潮爆伤邻鱼并传印 → 下一条死亡继续炸（链深 2）"
+  }
+ },
+ "icons": {
+  "cleaver": true,
+  "tether": true,
+  "ricochet": true,
+  "evo_cleaver": true,
+  "evo_tether": true,
+  "evo_ricochet": true
+ },
+ "pageErrs": []
+}
