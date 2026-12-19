@@ -477,8 +477,8 @@ export class Vfx {
 
     this._hitStyle(p.style || 'cannon', x, y, a0, tiV, kindSc, burstSc, kill, full, heavy, fam, p);
 
-    // 像素命中：普通鱼死亡不挂白闪爆点，只保留精英/BOSS 与中/重击命中
-    if (full && (heavy || (!kill && ti >= 1))) {
+    // 像素命中/击杀爆点：精英/BOSS、中/重击、以及每次完整击杀都给一记短促白芯爆点
+    if (full && (heavy || kill || ti >= 1)) {
       this._pfx('hitSpark', x, y, {
         angle: a0,
         world: Math.min(1.5, kindSc * (kill ? 1.1 : 1)),
@@ -776,6 +776,7 @@ export class Vfx {
   // 炮口：硝烟团缓慢散开 + 船侧水面涟漪 + 少量被炮风带起的水珠
   fire(x, y, angle, opts = {}) {
     const evo = !!opts.evo;
+    const surge = !!opts.surge;
     const seed = Math.random() * 9;
     for (const side of [-1, 1]) {
       const a = angle + side * Math.PI / 2;
@@ -786,16 +787,17 @@ export class Vfx {
       for (let i = 0; i < n; i++) {
         this._smoke(mx + Math.cos(a) * (2 + i * 3), my + Math.sin(a) * (2 + i * 3),
           a + (Math.random() - 0.5) * 0.9, 16 + Math.random() * 24,
-          0.8 + Math.random() * 0.6, (5.0 + Math.random() * 4.5) * (evo ? 1.2 : 1),
+          0.8 + Math.random() * 0.6, (5.0 + Math.random() * 4.5) * (evo ? 1.2 : 1) * (surge ? 1.15 : 1),
           i % 2 ? '#b8b2a4' : '#d0cab8');
       }
-      // 舷侧水面涟漪：从炮口下的水面推开
-      this._ring(mx, my, 6, evo ? 52 : 40, 0.55, R_FOAM, 1.5, 0.4, seed + side);
+      // 舷侧水面涟漪：从炮口下的水面推开（潮涌：一圈更宽泡沫 + 贴浪水线）
+      this._ring(mx, my, 6, (evo ? 52 : 40) * (surge ? 1.25 : 1), 0.55, R_FOAM, surge ? 2.0 : 1.5, surge ? 0.55 : 0.4, seed + side);
+      if (surge) this._ring(mx, my, 8, 28, 0.34, R_WAVE, 1.8, 0.32, seed + side + 3);
       // 炮风带起的水珠
-      const dn = this.quality === 0 ? 1 : this._n(3);
+      const dn = this.quality === 0 ? 1 : this._n(surge ? 4 : 3);
       for (let i = 0; i < dn; i++) {
         this._drop(mx, my, a + (Math.random() - 0.5) * 1.5, 50 + Math.random() * 70,
-          0.28 + Math.random() * 0.18, 1.0 + Math.random() * 0.9, '#d8eeec');
+          0.28 + Math.random() * 0.18, 1.0 + Math.random() * 0.9, surge ? ART.verdigLight : '#d8eeec');
       }
     }
     // 船体两侧被后坐推开的水面：低频位移环 + 船尾被推开的泡沫
@@ -967,6 +969,22 @@ export class Vfx {
   }
 
   // 通用冲击：泡沫墙 / 水面位移，用于进化、BOSS 暴怒等
+  // P21-08 潮涌触发：船周一圈贴水浪冠 + 泡沫（不是全屏圆环；低端只留一道）
+  surgeStart(x, y, radius = 150) {
+    const R = Math.max(60, radius || 150);
+    const q = this.quality;
+    this._ring(x, y, 16, R * 0.92, 0.55, R_WAVE, 2.8, 0.5, Math.random() * 9);
+    if (q > 0) this._ring(x, y, 26, R * 1.16, 0.72, R_FOAM, 2.0, 0.38, Math.random() * 9);
+    const n = q === 0 ? 4 : this._n(12);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.3;
+      const d = R * (0.28 + Math.random() * 0.42);
+      this._foam(x + Math.cos(a) * d, y + Math.sin(a) * d, a, 46 + Math.random() * 54,
+        0.42 + Math.random() * 0.3, 1.6 + Math.random() * 2.4, i % 2 ? ART.paper : ART.verdigLight);
+    }
+    this._pfx('ripples', x, y, { world: 1.7, life: 1.3 });
+  }
+
   shock(x, y, radius, col, life) {
     const R = Math.max(20, radius || 80);
     this._ring(x, y, R * 0.2, R, life || 0.5, R_WALL, 3.2, 0.55, Math.random() * 9);

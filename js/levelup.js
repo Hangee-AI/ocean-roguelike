@@ -9,6 +9,7 @@ import { COLOR as C, alpha as tokAlpha } from './design/tokens.js';
 import { SecondaryButton, seal as inkSeal, cutPath as inkCut } from './design/components.js';
 import { drawIcon as drawSvgIcon, hasSvgIcon, iconSlotInfo } from './design/icons.js';
 import { CardFrame, CARD_SPEC, normalizeCardName } from './design/card.js';
+import { cardRule, cardVerb } from './cards3.js';
 // 窄卡用图鉴层维护的短句版：长句在 110px 卡宽下会被切成碎行
 import {
   WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT, WEAPON_DESC, WEAPON_COST,
@@ -169,7 +170,7 @@ export class LevelUp {
     this.notice = null;   // 重抽不可用/重复点击时的回执
     this.noticeT = 0;
     this._rerollBtn = { x: 0, y: 0, w: 160, h: 34 };
-    // 单面板双选：picksRequired 为本级需选张数，picksLeft 为剩余张数。
+    // 单选面板：picksRequired=1、picksLeft 为剩余张数（P21-01 v1.1 已删除同等级选两次）。
     // 同一面板内重复点击已选卡不消耗次数；选满后才关闭面板。
     this.picksRequired = 1;
     this.picksLeft = 0;
@@ -184,6 +185,7 @@ export class LevelUp {
     this.cardSpec = { checked: 0, violations: [] };
     this.sound = null;
     this.colorblind = false;
+    this.hideReroll = false;
     this._layout();
   }
 
@@ -191,6 +193,8 @@ export class LevelUp {
   // 「构筑可推进」判定与 game.js 的可达性保底口径对齐（已有武器升级 / 已锚定进化线缺件 / 修理 / 进化），
   // 避免把既有保底卡挤掉；只保证「露出」，不自动替玩家选，也不改其他卡概率/权重。
   _p18EnsureNewWeapon(choices, weapons, evolved = null) {
+    // P21-01 v1.1：奇遇面板的 2–3 个后果选项不是卡池，不做新武器替换
+    if (Array.isArray(choices) && choices.some((c) => c && c.encounter)) return choices;
     if (!p18BadgeActive() || !p18StorageOk() || p18RunCount() >= 3) return choices;
     if (!Array.isArray(choices) || !choices.length || !weapons) return choices;
     if (choices.some((c) => c && !c.evolve && P18_NEW.weapons.includes(c.kind || c.id))) return choices;
@@ -214,12 +218,15 @@ export class LevelUp {
     const id = legal[(this._p18InjectSeq++) % legal.length];
     const W = CONFIG.weapons[id];
     const lv = weapons[id] | 0;
+    const rule = cardRule(id, Math.min(W.maxLevel || 5, lv + 1), CONFIG.weapons);
     const card = {
       kind: id, id,
       title: lv === 0 ? `获得 ${W.name}` : W.name,
-      desc: lv === 0
+      desc: rule || (lv === 0
         ? `${WEAPON_DESC[id]} ${WEAPON_COST[id]}`
-        : p18WeaponUpgradeDesc(id, lv, W),
+        : p18WeaponUpgradeDesc(id, lv, W)),
+      rule,
+      verb: cardVerb(id),
       level: lv === 0 ? `新武器 · ${P18_NEW_WEAPON_TAG[id] || '新增'}` : `Lv${lv} → Lv${lv + 1}`,
       rarity: 'newWeapon',
       p18New: true,
@@ -240,21 +247,33 @@ export class LevelUp {
       if (chain && (weapons[chain.withId] | 0) > 0 && !(evolved && evolved[wid])) return true;
       return false;
     };
-    let ri = -1;
+    const slotsOut = [];
     for (let i = choices.length - 1; i >= 0; i--) {
       const c = choices[i];
       if (!c || c.id === id) continue;
       if (isRelevant(c)) continue;
-      ri = i;
-      break;
+      slotsOut.push(i);
     }
-    if (ri < 0) return choices;
+    if (!slotsOut.length) return choices;
+    // P21-01：替换后仍须保证三选里至少两张动词不同（不因旧曝光守卫破坏卡池 3.0 约束）
+    const verbOf = (c) => (c && (c.verb || (c.evolve ? '进化' : '强化'))) || '强化';
+    let pickIdx = slotsOut[0];
+    if (choices.length >= 2) {
+      for (const i of slotsOut) {
+        const trial = choices.slice();
+        trial[i] = card;
+        const vs = new Set(trial.filter(Boolean).map(verbOf));
+        if (vs.size >= 2) { pickIdx = i; break; }
+      }
+      const trial0 = choices.slice(); trial0[pickIdx] = card;
+      if (new Set(trial0.filter(Boolean).map(verbOf)).size < 2) return choices;
+    }
     const out = choices.slice();
-    out[ri] = card;
+    out[pickIdx] = card;
     return out;
   }
 
-  // P20-04 三选布局：三张卡共用一个栅格；页眉只留标题 + 一行「双选进度 / 当前构筑 / 槽位」；
+  // 三选布局：三张卡共用一个栅格；页眉只留标题 + 一行「单选 / 当前构筑 / 槽位」；
   // 顶部保留战斗状态条（HUD / Boss 预警）不被遮；卡片、重抽钮、回执全部落在屏内且互不遮挡。
   _layout() {
     const w = this.w, h = this.h;
@@ -341,8 +360,9 @@ export class LevelUp {
   // opts.evolved：{武器 id: 是否已进化}，卡面据此显示关系
   open(choices, playerId = null, reroll = null, weapons = null, hint = null, opts = {}) {
     this.active = true;
-    // B1-2/A2：6 秒开局补给与首次自然升级区分抬头（不改变 A1 的单面板双选）
+    // B1-2/A2：6 秒开局补给与首次自然升级区分抬头（P21-01 v1.1：每次升级单选 1 张 / 奇遇独立卡面）
     this.kind = (opts && opts.kind) || 'level';
+    this.hideReroll = !!(opts && opts.hideReroll);
     this.eyebrow = (opts && opts.eyebrow) || null;
     this.title = (opts && opts.title) || null;
     this.choices = this._p18EnsureNewWeapon(Array.isArray(choices) ? choices : [], weapons, (opts && opts.evolved) || this.evolved || null);
@@ -459,6 +479,7 @@ export class LevelUp {
     this.evolved = null;
     this.hint = null;
     this.kind = 'level';
+    this.hideReroll = false;
     this.eyebrow = null;
     this.title = null;
     this.notice = null;
@@ -509,7 +530,7 @@ export class LevelUp {
     const rb = this._rerollBtn;
     // 重抽按钮视觉高 34，命中区补足到 44（上下各 5px），避免手机上点不中
     const rpad = Math.max(0, (44 - rb.h) / 2);
-    if (x >= rb.x && x <= rb.x + rb.w && y >= rb.y - rpad && y <= rb.y + rb.h + rpad) {
+    if (!this.hideReroll && x >= rb.x && x <= rb.x + rb.w && y >= rb.y - rpad && y <= rb.y + rb.h + rpad) {
       const r = this.reroll;
       if (this.picksLeft < this.picksRequired) {
         this.notice = '已选 1 张 · 本面板不能重抽';
@@ -544,6 +565,7 @@ export class LevelUp {
 
   // 统一卡种：武器 / 被动 / 召唤 / 补给（道具）/ 进化；契约由 contracts.js 复用同一 CardFrame
   _kindOf(ch) {
+    if (ch.encounter) return 'encounter';
     if (ch.evolve) return 'evolve';
     if (ch.filler || String(ch.id || '').indexOf('repair') === 0) return 'item';
     if (PASSIVE_IDS.has(ch.id) || PASSIVE_IDS.has(ch.kind)) return 'passive';
@@ -562,6 +584,9 @@ export class LevelUp {
   // 一句规则（≤2 行）：升级卡读 config 实时数值；新武器/新召唤用短规则表，避免长段图鉴文案
   _ruleFor(ch, kind) {
     const id = ch.kind || ch.id || '';
+    // P21-01 卡池 3.0：卡面优先显示“动词开头的一句话规则”（拿它以后我要做什么）
+    if (ch.pity) return String(ch.rule || '1:20 保底：自选形态质变');
+    if (ch.rule && String(ch.rule).trim()) return String(ch.rule).trim();
     if (kind === 'evolve') {
       return String(ch.desc || '').split(/[；;，,]/)[0].trim() || '形态质变';
     }
@@ -580,8 +605,10 @@ export class LevelUp {
 
   // 进化路径（1 行）：只保留结论/进度，固定 11px 不缩字号、不换行
   _evoHintFor(ch, kind) {
+    if (kind === 'encounter') return { text: '奇遇 · 后果不同 · 只拿 1 个', tone: 'oneAway' };
     if (ch.evolve) {
       const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind || '';
+      if (ch.pity) return { text: `1:20 保底·自选${base}进化`, tone: 'ready' };
       return {
         text: ch.branch ? `由${base}分支·二选一` : `由${base}进化`,
         tone: 'ready',
@@ -678,9 +705,16 @@ export class LevelUp {
   // 进化协同提示：武器卡显示「离进化还差多少 / 对应被动」，被动卡显示它能推进哪条进化线。
   // 未满足条件时只写真实进度与可达条件，绝不写"死路/锁定"。
   _synergy(ch) {
+    if (ch.encounter) return { text: `奇遇 · ${ch.tag || '后果不同'} · 只选 1 个`, ready: false, oneAway: false, noEvo: true };
     if (ch.evolve) {
       const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind;
       const need = this._need(ch.kind);
+      if (ch.pity) {
+        return {
+          text: `1:20 保底 · 自选${base}形态质变 · 条件已豁免`,
+          ready: true, oneAway: false, branch: !!ch.branch, pity: true,
+        };
+      }
       return {
         text: ch.branch
           ? `由 ${base} 分支进化 · 与主进化二选一 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`
@@ -763,6 +797,7 @@ export class LevelUp {
   // 稀有度角标（《发售路线图》§0 升级/技能：稀有度）：
   // 进化卡=传说；新武器=史诗；进化临门/配套被动=稀有；数值升级=普通。只影响标签，不改卡池概率。
   _rarity(ch) {
+    if (ch.encounter) return FEEL.rarity.newWeapon;
     if (ch.evolve) return FEEL.rarity.evolve;
     if (ch.filler || String(ch.id).indexOf('repair') === 0) return FEEL.rarity.numeric;
     const syn = this._synergy(ch);
@@ -788,6 +823,7 @@ export class LevelUp {
     }
     const layout = CardFrame(ctx, c, view, {
       layout: this._slots.row ? 'row' : 'column',
+      dark: true, // P21-01 v1.1：升级/奇遇面板回暗黑电影感，不使用米白纸卡
       state,
       appear,
       alpha: fadeMul,
@@ -867,14 +903,14 @@ export class LevelUp {
     // 暂停态纸签：选牌期间世界暂停，左上角明确标出状态
     ctx.save();
     inkCut(ctx, { x: 12, y: 12, w: 48, h: 20 }, 4);
-    ctx.fillStyle = C.paper;
+    ctx.fillStyle = tokAlpha(C.ink2, 0.92);
     ctx.fill();
-    ctx.strokeStyle = tokAlpha(C.cinnabar, 0.85);
+    ctx.strokeStyle = tokAlpha(C.brass, 0.78);
     ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.fillStyle = C.cinnabar;
+    ctx.fillStyle = C.cinnabarHi;
     ctx.fillRect(14, 16, 2, 12);
-    ctx.fillStyle = C.paperInk;
+    ctx.fillStyle = C.bone;
     ctx.font = `bold 11px ${T.font}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -913,13 +949,14 @@ export class LevelUp {
     const wFull = activeN >= SL.weapons, pFull = passiveN >= SL.passives;
     const wShown = Math.min(activeN, SL.weapons), pShown = Math.min(passiveN, SL.passives);
     const pickN = this.pickedSet ? this.pickedSet.size : 0;
-    const pickTag = this.picksRequired > 1 ? `双选 ${pickN}/${this.picksRequired}` : '单选';
+    // P21-01 v1.1：界面不再出现「双选」字样；升级/奇遇均为单选 1 张
+    const pickTag = this.kind === 'encounter' ? '奇遇 · 选 1' : '单选';
 
-    // 页眉第 2 行（唯一一行）：双选进度 + 当前构筑 + 槽位，全部短标签，不换行长词
+    // 页眉第 2 行（唯一一行）：单选/奇遇标 + 当前构筑 + 槽位，全部短标签，不换行长词
     const rowX0 = hd.x;
     const rowX1 = hd.x + hd.w;
     const rowMid = rowY + rowH / 2;
-    // 左：双选进度墨牌
+    // 左：单选/奇遇进度墨牌
     setFont(ctx, TYPE.small, 'bold');
     const pickW = Math.ceil(ctx.measureText(pickTag).width) + 16;
     inkCut(ctx, { x: rowX0, y: rowY, w: pickW, h: rowH }, 4);
@@ -1012,26 +1049,28 @@ export class LevelUp {
       }
     }
 
-    // 重抽：次级按钮（纸墨描边，不用黄铜实底）
-    const r = this.reroll;
-    const rb = this._rerollBtn;
-    const pickLocked = this.picksLeft < this.picksRequired;
-    const pickedN = this.pickedSet ? this.pickedSet.size : 0;
-    const usable = !pickLocked && !r.used && (r.free || r.ad);
-    const label = pickLocked ? `已选 ${pickedN} 张 · 不可重抽`
-      : r.used ? '本局已重抽'
-      : r.free ? '重 抽 · 免 费 1 次'
-      : r.ad ? '重 抽 · 看广告'
-      : '重抽 · 广告未配置';
-    SecondaryButton(ctx, rb, {
-      label, tone: 'dark', disabled: !usable, size: 13,
-      borderAlpha: usable ? 0.72 : 0.28,
-    });
-
-    if (this.notice) {
-      fillText(ctx, this.notice, rb.x + rb.w / 2, rb.y + rb.h + 14, {
-        size: TYPE.tiny, color: C.cinnabarHi, align: 'center',
+    // 重抽：次级按钮（纸墨描边，不用黄铜实底）；奇遇面板不提供重抽
+    if (!this.hideReroll) {
+      const r = this.reroll;
+      const rb = this._rerollBtn;
+      const pickLocked = this.picksLeft < this.picksRequired;
+      const pickedN = this.pickedSet ? this.pickedSet.size : 0;
+      const usable = !pickLocked && !r.used && (r.free || r.ad);
+      const label = pickLocked ? `已选 ${pickedN} 张 · 不可重抽`
+        : r.used ? '本局已重抽'
+        : r.free ? '重 抽 · 免 费 1 次'
+        : r.ad ? '重 抽 · 看广告'
+        : '重抽 · 广告未配置';
+      SecondaryButton(ctx, rb, {
+        label, tone: 'dark', disabled: !usable, size: 13,
+        borderAlpha: usable ? 0.72 : 0.28,
       });
+
+      if (this.notice) {
+        fillText(ctx, this.notice, rb.x + rb.w / 2, rb.y + rb.h + 14, {
+          size: TYPE.tiny, color: C.cinnabarHi, align: 'center',
+        });
+      }
     }
     ctx.restore();
   }

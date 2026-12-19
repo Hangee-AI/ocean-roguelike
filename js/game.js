@@ -61,6 +61,8 @@ import { drawIcon as drawSvgIcon, hasSvgIcon } from './design/icons.js';
 import { theme } from './theme.js';
 import { hitProfile, feedbackSpec, WEAPON_SRC, FEEDBACK_TIERS } from './feedback.js';
 import { ART, biomeArt, hexA as artHexA, inkStroke } from './artstyle.js';
+import { cardRule, cardVerb, card3Signature } from './cards3.js';
+import { ENCOUNTERS, buildEncounterChoices } from './encounters.js';
 
 // 道具名与配色（§8 四分法：生存/信息/干扰/强化；单人取生存+干扰+强化）
 const ITEM_NAME = {
@@ -1114,6 +1116,26 @@ export class Game {
       pendingLevels: 0,
       _naturalChoicePicks: 0,
       _openingSupplyPicks: 0,
+      // P21-01：卡池 3.0 的本局状态（卡面去重 / 1:20 进化保底 / 抢修上限）
+      _repairPicks: 0,
+      _seenFaces: new Set(),
+      _lastOfferFaces: new Set(),
+      _evoPityUsed: false,
+      _evoPityPending: false,
+      _evoPityLast: null,
+      // P21-01 v1.1：奇遇（每局 1–2 次替换升级三选一）；第 1 次升级固定卡牌教学
+      _growthSeq: 0,
+      _encounterDue: false,
+      _seenEncounters: new Set(),
+      _encounterLog: [],
+      _surgeThresholdDelta: 0,
+      _surgeMaxDelta: 0,
+      // P21-08：连杀潮涌（Tide Surge）状态，由击杀事件累积、计时器推进
+      surge: {
+        meter: 0, comboT: 0, activeT: 0, cd: 0,
+        count: 0, best: 0, total: 0, active: false,
+        lastAt: null, peakMeter: 0,
+      },
       kills: 0,
       lastCause: null,
       lastKind: null,
@@ -1614,6 +1636,9 @@ export class Game {
     this._attritionWarned = false;
     this._surgeWarned = false;
     this._surgeFired = false;
+    this._bossHpPrev = null;
+    this._bossHurtT = 0;
+    this._bossHpLag = null;
     this._hullPatchFired = [];
     this.fx.clear();
     // 上一局的粒子/冲击环/闪白不跨局：世界坐标不同，残留会在新局开头闪一下
@@ -1877,6 +1902,14 @@ export class Game {
     const show = applyBossShow(this, 'phase', e);
     const deg = show.deg;
     const x = e.x, y = e.y;
+    // P21-08 转阶段慢动作 + 强音（强音由 _soundEvent 的 bossPhase/bossRage 负责）：
+    // 短促 0.16s，减少动效/降低震动档压短或取消，不打断走位、不影响规则与预警时长。
+    if (deg.camScale > 0) {
+      const lowMotion = !!(deg.reduceFx || deg.reduceShake);
+      const slow = lowMotion ? 0 : 0.16;
+      if (slow > 0) this.slowmo = Math.max(this.slowmo || 0, slow);
+      this._applyHitstop(lowMotion ? 0.03 : 0.06);
+    }
     // 舞台冲击波随本图色；低特效由 vfx 档位与舞台叠层共同收敛
     this.vfx.shock(x, y, 170, show.spec.color, 0.5);
     if (type === 'graveyard') {
@@ -2244,36 +2277,21 @@ export class Game {
     return out;
   }
 
-  // P19-03：若某条已持有武器的进化只差配套被动，则该被动不受 "3 个被动槽位" 封顶过滤；
-  // 否则玩家前 3 个被动一旦不是配套，进化线会被永久锁死（首进化 ≤80s 无法达成）。
-  // 只放宽"可选"，不赠送、不自动选、不替换已选卡。
-  _isEvoMissingPassive(p, kind) {
-    const evo = CONFIG.evolution || {};
-    const w = (p && p.weapons) || {};
-    if ((w[kind] | 0) > 0) return false;
-    // 只保障首进化（45–80s）；拿到首进化后回到原有槽位规则，避免中后期强度二次膨胀。
-    if (this._evolvedCount(p) > 0) return false;
-    for (const [inst, wKey, pKey, needW] of this._evoPathList()) {
-      if (pKey !== kind) continue;
-      if (p[inst] && p[inst].evolved) continue;
-      const needP = wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
-      if ((w[wKey] | 0) >= needW && (w[pKey] | 0) < needP) return true;
-    }
-    return false;
-  }
-
-  // 单张卡在当前玩家状态下是否合法（用于单面板第二次选择前的动态校验与补位）
+  // 单张卡在当前玩家状态下是否合法（用于面板补位与清洗）
   _choiceLegal(p, ch) {
     if (!p || !ch) return false;
     const W = CONFIG.weapons || {};
     const w = p.weapons || {};
     const id = ch.id;
+    if (ch.encounter) return true;
     if (ch.filler || String(id).indexOf('repair') === 0) return true;
     if (ch.evolve) {
       const path = this._evoPathList().find(([, wKey]) => wKey === ch.kind);
       if (!path) return false;
       const [inst, wKey, pKey, needW] = path;
       if (p[inst] && p[inst].evolved) return false;
+      // 1:20 保底进化卡：不要求等级/被动，但必须已持有该武器（由玩家在面板里自选）
+      if (ch.pity) return (w[wKey] | 0) > 0;
       const evo = CONFIG.evolution || {};
       const needP = wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
       return (w[wKey] | 0) >= needW && (w[pKey] | 0) >= needP;
@@ -2290,7 +2308,7 @@ export class Game {
       if (passiveSet.has(kind)) {
         let n = 0;
         for (const k of BF.passives || []) if ((w[k] | 0) > 0) n++;
-        if (n >= SL.passives && !this._isEvoMissingPassive(p, kind)) return false;
+        if (n >= SL.passives) return false;
       } else {
         let n = 0;
         for (const k of Object.keys(W)) if (!passiveSet.has(k) && (w[k] | 0) > 0) n++;
@@ -2306,20 +2324,241 @@ export class Game {
     return [
       {
         kind: 'repair', id: 'repair', title: '船体修理',
-        desc: '立即回复 30% 船体 · 解毒/解电',
+        desc: '抢修 30% 船体解毒解电 · 马上再战',
+        rule: cardRule('repair', 1), verb: '抢修',
         level: '消耗品', filler: true,
       },
       {
         kind: 'repair2', id: 'repair2', title: '应急修补',
-        desc: '立即回复 20% 船体 · 解毒/解电',
+        desc: '应急修补 20% 船体 · 立刻再战',
+        rule: cardRule('repair2', 1), verb: '抢修',
         level: '消耗品', filler: true,
       },
       {
         kind: 'repair3', id: 'repair3', title: '应急补给',
-        desc: '立即回复 10% 船体 · 解毒/解电',
+        desc: '应急补给 10% 船体 · 立刻再战',
+        rule: cardRule('repair3', 1), verb: '抢修',
         level: '消耗品', filler: true,
       },
     ];
+  }
+
+  // ── P21-01 v1.1「奇遇」：每局 1–2 次替换升级三选一 ──────────────────────
+  // 第 1 次升级固定卡牌教学；成长第 3 次必出奇遇、第 7 次 60% 再出一次（每局 1–2 次，不每次升级都出）。
+  _pickEncounter(p) {
+    const seen = p._seenEncounters || (p._seenEncounters = new Set());
+    let pool = ENCOUNTERS.filter((e) => !seen.has(e.id));
+    if (!pool.length) pool = ENCOUNTERS.slice();
+    if (!pool.length) return null;
+    const pick = pool[Math.min(pool.length - 1, Math.floor(lrand() * pool.length))];
+    if (pick) seen.add(pick.id);
+    return pick || null;
+  }
+
+  _maybeOpenEncounter(p, seq, source) {
+    if (!p || !seq) return false;
+    let due = false;
+    if (seq === 3) due = true;
+    else if (seq === 7 && lrand() < 0.6) due = true;
+    if (p._encounterDue) due = true;
+    if (!due) return false;
+    // 1:20 保底优先；奇遇顺延到下一面板
+    if (p._evoPityPending && this._evolvedCount(p) === 0) { p._encounterDue = true; return false; }
+    p._encounterDue = false;
+    const enc = this._pickEncounter(p);
+    if (!enc) return false;
+    const choices = buildEncounterChoices(enc);
+    if (!choices.length) return false;
+    const t = +(this.director ? this.director.time : 0).toFixed(2);
+    const meta = { t, seq, id: enc.id, options: enc.options.map((o) => ({ id: o.id, tag: o.tag, effect: o.effect })) };
+    (p._encounterLog || (p._encounterLog = [])).push(meta);
+    this.telemetry.event('run_encounter', meta);
+    this._rerollState = { free: false, ad: false, used: true };
+    if (this.input) { this._cancelCharges(); this.input.reset(); }
+    this.levelup.open(
+      choices,
+      this.players.length > 1 ? p.id : null,
+      this._rerollState,
+      p.weapons,
+      `奇遇 · ${enc.tagline}`,
+      {
+        picks: 1, evolved: this._evolvedMap(p),
+        kind: 'encounter', eyebrow: 'E N C O U N T E R',
+        title: `奇遇 · ${enc.name}`, hideReroll: true,
+      }
+    );
+    if (this._chainPanelGate) this.levelup.gate = Math.max(this.levelup.gate || 0, 0.42);
+    const nowMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    if (!this._choiceCueAt || nowMs - this._choiceCueAt > 80) {
+      this._choiceCueAt = nowMs;
+      this.sound.play('levelup');
+      this.sound.play('cardFlip');
+    }
+    return true;
+  }
+
+  _spawnEncounterFish(p, kinds, n, r0, r1) {
+    if (!p || !p.ship || !this.fishSchool || !this.fishSchool._makeKind) return;
+    const map = this.mapGen && this.mapGen.map;
+    const w = map ? map.width : CONFIG.world.width;
+    const h = map ? map.height : CONFIG.world.height;
+    for (let i = 0; i < n; i++) {
+      const a = (i / Math.max(1, n)) * Math.PI * 2 + lrand() * 0.4;
+      const r = r0 + (r1 - r0) * lrand();
+      const x = Math.max(50, Math.min(w - 50, p.ship.x + Math.cos(a) * r));
+      const y = Math.max(50, Math.min(h - 50, p.ship.y + Math.sin(a) * r));
+      const kind = kinds[i % kinds.length] || 'common';
+      const f = this.fishSchool._makeKind(x, y, kind, 2);
+      if (kind === 'elite') {
+        f.elite = true;
+        f.kind = 'elite';
+        if (!f.affix) f.affix = ['swift', 'shell', 'venom', 'static', 'tidecaller'][Math.floor(lrand() * 5)];
+      }
+      f.x = x; f.y = y;
+      this.fishSchool.fishes.push(f);
+    }
+  }
+
+  _grantEncounterItem(p) {
+    const kind = ITEM_POOL[Math.floor(lrand() * ITEM_POOL.length)];
+    const cap = (CONFIG.items && CONFIG.items.maxCarry) || 2;
+    const maxHp = p.ship.maxHp || CONFIG.ship.hp;
+    if (p.items.length < cap) {
+      p.items.push(kind);
+      return `获得 ${ITEM_NAME[kind] || '补给'}`;
+    }
+    p.ship.hp = Math.min(maxHp, p.ship.hp + maxHp * 0.10);
+    return '道具已满 · 改回 10% 船体';
+  }
+
+  _applyEncounter(p, ch) {
+    if (!p || !p.ship || !ch) return;
+    const maxHp = p.ship.maxHp || CONFIG.ship.hp;
+    const sx = p.ship.x, sy = p.ship.y;
+    const t = +(this.director ? this.director.time : 0).toFixed(2);
+    let line = '';
+    switch (ch.effect) {
+      case 'lootAmbush': {
+        const got = this._grantEncounterItem(p);
+        this._spawnEncounterFish(p, ['common', 'common', 'swift', 'herring'], 6, 120, 190);
+        line = `撬开暗格：${got} · 6 条鱼被惊动`;
+        break;
+      }
+      case 'healSurgeCost': {
+        p.ship.hp = Math.min(maxHp, p.ship.hp + maxHp * 0.25);
+        p._surgeMaxDelta = (p._surgeMaxDelta || 0) - 1;
+        line = '拆铜板：船体 +25% · 本局潮涌上限 -1';
+        break;
+      }
+      case 'rerollHeal': {
+        this._freeReroll = Math.max(0, (this._freeReroll || 0) + 1);
+        p.ship.hp = Math.min(maxHp, p.ship.hp + maxHp * 0.10);
+        line = '记下位置：免费重抽 +1 · 船体 +10%';
+        break;
+      }
+      case 'bellSpawn': {
+        this._spawnEncounterFish(p, ['common', 'herring', 'swift', 'common'], 12, 150, 240);
+        line = '敲钟聚鱼：12 条鱼绕船现身';
+        break;
+      }
+      case 'bellThreshold': {
+        p._surgeThresholdDelta = (p._surgeThresholdDelta || 0) - 2;
+        line = '拆钟带走：本局潮涌阈值 -2';
+        break;
+      }
+      case 'barrelUnknown': {
+        if (lrand() < 0.5) {
+          line = `劈开酒桶：${this._grantEncounterItem(p)}`;
+        } else {
+          p.ship.hp = Math.max(1, p.ship.hp - maxHp * 0.15);
+          this._spawnEncounterFish(p, ['swift', 'common'], 3, 110, 170);
+          line = '劈开酒桶：船体 -15% · 3 条追鱼浮出';
+        }
+        break;
+      }
+      case 'burnRingRisk': {
+        const R = 140;
+        const fishes = (this.fishSchool && this.fishSchool.fishes) || [];
+        for (const f of fishes) {
+          if (f.dead) continue;
+          const dx = f.x - sx, dy = f.y - sy;
+          if (dx * dx + dy * dy > (R + (f.radius || 8)) ** 2) continue;
+          const heavy = !!(f.elite || f.kind === 'elite');
+          const d = heavy ? 18 : 40;
+          f.hp -= d; f.hitFlash = 1;
+          if (!heavy && !f.knockImmune) {
+            const dd = Math.hypot(dx, dy) || 1;
+            f.x += (dx / dd) * 20; f.y += (dy / dd) * 20;
+          }
+          if (f.hp <= 0) {
+            f.dead = true;
+            this.events.push({ type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score, playerId: p.id, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1, kind: f.kind, damage: d, src: 'fire' });
+          } else {
+            this.events.push({ type: 'hit', x: f.x, y: f.y, damage: d, src: 'fire', playerId: p.id });
+          }
+        }
+        this.events.push({ type: 'pufferBoom', x: sx, y: sy, radius: R });
+        if (this.vfx && this.vfx.fire) this.vfx.fire(sx, sy, 0, { evo: false, surge: false });
+        this._spawnEncounterFish(p, ['elite'], 1, 210, 240);
+        line = '点火烧桶：清船周普通鱼 · 招来 1 只精英';
+        break;
+      }
+      case 'healGuard': {
+        p.ship.hp = Math.min(maxHp, p.ship.hp + maxHp * 0.12);
+        p.ship.invincible = Math.max(p.ship.invincible || 0, 1.5);
+        line = '推回海里：船体 +12% · 护免 1.5 秒';
+        break;
+      }
+      case 'fogUnknown': {
+        if (lrand() < 0.5) line = `雾里有货：${this._grantEncounterItem(p)}`;
+        else {
+          p.ship.hp = Math.max(1, p.ship.hp - maxHp * 0.15);
+          line = '雾里咬人：船体 -15%';
+        }
+        break;
+      }
+      case 'guardReroll': {
+        p.ship.invincible = Math.max(p.ship.invincible || 0, 2);
+        this._freeReroll = Math.max(0, (this._freeReroll || 0) + 1);
+        line = '守灯不动：护免 2 秒 · 免费重抽 +1';
+        break;
+      }
+      default:
+        line = '奇遇已记下';
+    }
+    this.telemetry.event('run_encounter_result', { t, id: ch.encId, opt: ch.optId, tag: ch.tag, effect: ch.effect, line });
+    if (this.hud) this.hud.onEvent({ type: 'banner', text: `奇遇 · ${ch.title}：${line}`, color: C.brassHi, long: true });
+  }
+
+  // 1:20 保底进化卡（P21-01）：只为玩家已持有的武器各给一张，让玩家自己挑方向；
+  // 不按流派/构筑推断，也不自动选。三张里放满已持有武器的进化（最多 3 张），不足由普通卡补位。
+  _pityEvoChoices(p) {
+    const w = (p && p.weapons) || {};
+    const out = [];
+    const evo = CONFIG.evolution || {};
+    const evoName = {
+      broadside: '连环炮阵', lightning: '风暴之心', whirlpool: '深渊潮汐', frost: '深渊寒潮',
+      tentacle: '深渊触须', mine: '深渊雷区', beacon: '焚天灯塔', ballista: '猎首重弩',
+      whalesong: '引潮鲸歌', trawl: '深渊拖网', depthcharge: '连环震爆', whaleoil: '燃海鲸油',
+    };
+    const variant = { ballista: 'branch', whalesong: 'branch' };
+    for (const [inst, wKey] of this._evoPathList()) {
+      if ((w[wKey] | 0) <= 0) continue;
+      if (p[inst] && p[inst].evolved) continue;
+      if (out.length >= 3) break;
+      const nm = evoName[wKey] || '形态质变';
+      const v = variant[wKey] || 'base';
+      out.push({
+        kind: wKey, id: `pityEvolve:${wKey}`, evolve: true, pity: true,
+        branch: v === 'branch', evoVariant: v, icon: `evo_${wKey}`,
+        title: `进化·${nm}`,
+        rule: `1:20 保底：自选${nm}，立刻形态质变`,
+        desc: `1:20 保底：自选${nm}，立刻形态质变`,
+        level: '1:20 保底 · 自选一次',
+        verb: cardVerb(wKey),
+      });
+    }
+    return out;
   }
 
   // 当前可进入卡池的进化卡（条件满足 + 不早于 evoCardGate；仍按权重抽取，不强制置顶）
@@ -2337,7 +2576,7 @@ export class Game {
       out.push({
         kind: 'broadside', id: 'evolve', evolve: true, icon: 'evo_broadside',
         title: '进化 · 连环炮阵',
-        desc: `每舷扇形 ${evo.fan} 连发；炮弹引燃，油污遇火爆燃`,
+        desc: `贴舷齐射 ${evo.fan} 连发，炮弹引燃油污`,
         level: '形态质变',
       });
     }
@@ -2345,7 +2584,7 @@ export class Game {
       out.push({
         kind: 'lightning', id: 'evolveLightning', evolve: true, icon: 'evo_lightning',
         title: '进化 · 风暴之心',
-        desc: '多重连锁闪电；湿身目标额外传导',
+        desc: '引雷连锁，湿身目标额外传导',
         level: '形态质变',
       });
     }
@@ -2353,7 +2592,7 @@ export class Game {
       out.push({
         kind: 'whirlpool', id: 'evolveWhirlpool', evolve: true, icon: 'evo_whirlpool',
         title: '进化 · 深渊潮汐',
-        desc: '漩涡 +1；范围内持续打湿，接雷/冰',
+        desc: '再开一涡，把鱼群卷进涡心打湿',
         level: '形态质变',
       });
     }
@@ -2361,7 +2600,7 @@ export class Game {
       out.push({
         kind: 'frost', id: 'evolveFrost', evolve: true, icon: 'evo_frost',
         title: '进化 · 深渊寒潮',
-        desc: '领域扩大；湿身目标更快冻结',
+        desc: '开大寒潮，湿鱼更快冻结',
         level: '形态质变',
       });
     }
@@ -2369,7 +2608,7 @@ export class Game {
       out.push({
         kind: 'tentacle', id: 'evolveTentacle', evolve: true, icon: 'evo_tentacle',
         title: '进化 · 深渊触须',
-        desc: '触手 +1，抽打伤害大增',
+        desc: '多一条触手，贴身抽打来敌',
         level: '形态质变',
       });
     }
@@ -2377,14 +2616,14 @@ export class Game {
       out.push({
         kind: 'mine', id: 'evolveMine', evolve: true, icon: 'evo_mine',
         title: '进化 · 深渊雷区',
-        desc: '爆炸扩大并留油污区；遇火引爆',
+        desc: '布雷炸大并留油区，遇火引爆',
         level: '形态质变',
       });
       // P18-A4 分支：与主进化同门槛互斥二选一
       out.push({
         kind: 'mine', id: 'evolveMineBranch', evolve: true, branch: true, evoVariant: 'branch', icon: 'evo_mine',
         title: '分支进化 · 迎潮猎雷',
-        desc: '水雷抛向船头鱼群短引信近炸；震湿拖慢鱼群，放弃连环与油污',
+        desc: '抛雷近炸，震湿拖慢；放弃连环油污',
         level: '形态质变',
       });
     }
@@ -2392,7 +2631,7 @@ export class Game {
       out.push({
         kind: 'beacon', id: 'evolveBeacon', evolve: true, icon: 'evo_beacon',
         title: '进化 · 焚天灯塔',
-        desc: '双光束反向旋转，照射更长',
+        desc: '双光束反向扫场，照得更长',
         level: '形态质变',
       });
     }
@@ -2401,7 +2640,7 @@ export class Game {
       out.push({
         kind: 'ballista', id: 'evolveBallistaBranch', evolve: true, branch: true, evoVariant: 'branch', icon: 'evo_ballista',
         title: '分支进化 · 猎首重弩',
-        desc: '只猎船头精英/硬壳；单发重弩贯穿并钉住目标，放弃扇面清场',
+        desc: '船头重弩穿甲，只钉精英硬壳',
         level: '形态质变',
       });
     }
@@ -2409,7 +2648,7 @@ export class Game {
       out.push({
         kind: 'whalesong', id: 'evolveWhalesongBranch', evolve: true, branch: true, evoVariant: 'branch', icon: 'evo_whalesong',
         title: '分支进化 · 引潮鲸歌',
-        desc: '把普通鱼群向心收拢并冻住；危险鱼不买账，也不再被推开/吹灭引信',
+        desc: '收拢并冻住普通鱼，危险鱼不买账',
         level: '形态质变',
       });
     }
@@ -2418,7 +2657,7 @@ export class Game {
       out.push({
         kind: 'trawl', id: 'evolveTrawl', evolve: true, icon: 'evo_trawl',
         title: '进化 · 深渊拖网',
-        desc: '网口更宽更长；兜住的鱼被收向网心',
+        desc: '拖长网把鱼收向网心',
         level: '形态质变',
       });
     }
@@ -2426,7 +2665,7 @@ export class Game {
       out.push({
         kind: 'depthcharge', id: 'evolveDepthcharge', evolve: true, icon: 'evo_depthcharge',
         title: '进化 · 连环震爆',
-        desc: '双弹齐投；范围扩大，震爆击碎冻结目标',
+        desc: '双弹齐投，震爆炸碎冻结目标',
         level: '形态质变',
       });
     }
@@ -2434,7 +2673,7 @@ export class Game {
       out.push({
         kind: 'whaleoil', id: 'evolveWhaleoil', evolve: true, icon: 'evo_whaleoil',
         title: '进化 · 燃海鲸油',
-        desc: '喷得更远更宽；一次铺开两滩油池',
+        desc: '一喷铺两滩油，引火放大',
         level: '形态质变',
       });
     }
@@ -2459,6 +2698,61 @@ export class Game {
       out.push(rest[pick].card);
       rest.splice(pick, 1);
     }
+    return out;
+  }
+
+  // 三选一抽样（P21-01）：动词不同的卡优先，保证三张里至少两张不是同一件事。
+  _sampleOffer(candidates, weights, count) {
+    const rest = candidates.slice();
+    const out = [];
+    while (out.length < count && rest.length) {
+      const usedVerbs = new Set(out.map((c) => c.verb || (c.evolve ? '进化' : '强化')));
+      const localW = [];
+      let total = 0;
+      for (const c of rest) {
+        let w = Math.max(0, weights.get(c.id) || 1);
+        const v = c.verb || (c.evolve ? '进化' : '强化');
+        if (out.length > 0) {
+          if (usedVerbs.size < 2 && usedVerbs.has(v)) w *= 0.18;
+          else if (usedVerbs.size >= 2 && usedVerbs.has(v)) w *= 0.55;
+        }
+        localW.push(w);
+        total += w;
+      }
+      let pick = rest.length - 1;
+      if (total > 0) {
+        let r = lrand() * total;
+        for (let i = 0; i < rest.length; i++) {
+          r -= localW[i];
+          if (r <= 0) { pick = i; break; }
+        }
+      }
+      out.push(rest[pick]);
+      rest.splice(pick, 1);
+    }
+    return out;
+  }
+
+  // 硬兜底：若抽出的牌动词只有一种，用候选池里动词不同的卡替换权重最低的一张。
+  _ensureVerbDiversity(choices, candidates, weights, p) {
+    const verbOf = (c) => c.verb || (c.evolve ? '进化' : '强化');
+    const distinct = (arr) => new Set(arr.map(verbOf)).size;
+    if (!choices || choices.length < 2 || distinct(choices) >= 2) return choices;
+    const usedIds = new Set(choices.map((c) => c.id));
+    const alt = candidates.filter((c) => c && !usedIds.has(c.id) && this._choiceLegal(p, c) && verbOf(c) !== verbOf(choices[0]));
+    if (!alt.length) return choices;
+    // 选出权重最高的异动词卡；替换选择中权重最低的非进化/非保底卡
+    alt.sort((a, b) => (weights.get(b.id) || 1) - (weights.get(a.id) || 1));
+    let ri = -1, rw = Infinity;
+    for (let i = 0; i < choices.length; i++) {
+      const c = choices[i];
+      if (c.evolve) continue;
+      const wt = weights.get(c.id) || 1;
+      if (wt < rw - 1e-9) { rw = wt; ri = i; }
+    }
+    if (ri < 0) ri = choices.length - 1;
+    const out = choices.slice();
+    out[ri] = alt[0];
     return out;
   }
 
@@ -2505,7 +2799,7 @@ export class Game {
     this._markChoices(p, lv.choices.filter(Boolean));
   }
 
-  // 升级双选：从可用池里按权重抽最多 3 张，同一面板内选满 picksPerLevel 张
+  // 升级三选一（单选）：从可用池按权重抽 3 张，每次只拿 1 张；奇遇替换本次升级
   _openChoices(player = this.players[0], opts = {}) {
     const p = player;
     // A2/B1-2：6 秒开局补给与自然经验升级分开记账（口径：自然首升级 = Lv2→Lv3，不含开局补给）
@@ -2513,6 +2807,13 @@ export class Game {
       || (opts.reroll ? this._choiceSource
         : (((p._openingSupplyPicks || 0) > 0 && (p._naturalChoicePicks || 0) <= 0) ? 'opening_supply' : 'natural'));
     if (!opts.reroll) this._choiceSource = source;
+    // P21-01 v1.1：成长序（含 6s 开局补给）；第 1 次升级固定卡牌教学，之后按序穿插 1–2 次奇遇
+    let growthSeq = null;
+    if (!opts.reroll && (source === 'opening_supply' || source === 'natural')) {
+      p._growthSeq = (p._growthSeq || 0) + 1;
+      growthSeq = p._growthSeq;
+      if (this._maybeOpenEncounter(p, growthSeq, source)) return;
+    }
     const firstNatural = source === 'natural' && !opts.reroll
       && this._firstNaturalLv3At != null && this._firstNaturalChoiceAt == null;
     if (firstNatural) this._firstNaturalChoiceAt = this.director ? this.director.time : 0;
@@ -2739,24 +3040,75 @@ export class Game {
       pool = pool.filter((c) => c.kind === 'repair' || passiveSet.has(c.id) || w[c.id] > 0);
     }
     if (ownedPassive >= SL.passives) {
-      pool = pool.filter((c) => c.kind === 'repair' || !passiveSet.has(c.id) || w[c.id] > 0
-        || this._isEvoMissingPassive(p, c.id));
+      pool = pool.filter((c) => c.kind === 'repair' || !passiveSet.has(c.id) || w[c.id] > 0);
     }
-    // 一句话规则前置：宽卡也能一眼读出这张卡是什么（窄卡仍用短句表）
-    for (const c of pool) {
-      if (c.id === 'repair') continue;
-      const short = WEAPON_LORE_SHORT[c.kind || c.id] || PASSIVE_LORE_SHORT[c.kind || c.id];
-      if (short && c.desc && String(c.desc).indexOf(short) < 0) c.desc = `${short} · ${c.desc}`;
-    }
-    // 进化卡：条件满足才进候选池；只提高权重，不再强制置顶/挤占卡位
+    // P21-01 卡池 3.0：每张卡带“动词 + 一句拿了以后我要做什么”；纯回复卡设本局上限。
+    const repairCap = Math.max(1, (CONFIG.progression && CONFIG.progression.repairCap) || 3);
+    const repairUsed = p._repairPicks || 0;
+    const isRepairCard = (c) => !!(c && (c.filler || String(c.id || '').indexOf('repair') === 0));
+    const decorate = (c) => {
+      if (!c) return c;
+      if (c.evolve) {
+        const id = c.kind || c.id || '';
+        c.verb = c.verb || cardVerb(id);
+        if (!c.rule) c.rule = String(c.desc || '').split(/[；;，,]/)[0].trim() || '形态质变';
+        return c;
+      }
+      const id = c.kind || c.id;
+      if (isRepairCard(c)) {
+        c.verb = cardVerb(c.id);
+        c.rule = cardRule(c.id, 1, W);
+        c.desc = c.rule;
+        if (c.id === 'repair') c.desc = `立即回复 ${Math.round(CONFIG.items.repair * 100)}% 船体 · ${c.rule}`;
+        return c;
+      }
+      const cur = w[id] | 0;
+      const nextLv = Math.min((W[id] && W[id].maxLevel) || 5, cur + 1);
+      c.verb = cardVerb(id);
+      c.rule = cardRule(id, nextLv, W);
+      c.desc = c.rule;
+      return c;
+    };
+    pool = pool.filter((c) => !(String(c.id || '') === 'repair' && repairUsed >= repairCap));
+    pool.forEach(decorate);
+    // 进化卡：条件满足才进候选池；只给普通权重，不置顶/不强制配对
     const evo = CONFIG.evolution || {};
     const evoChoices = this._evoCardChoices(p);
+    evoChoices.forEach(decorate);
+    // 1:20 保底（P21-01）：仅在仍未进化时触发一次；把玩家已持有武器的进化卡摆进面板自选
+    let pityCards = [];
+    if (!opts.reroll && p._evoPityPending && this._evolvedCount(p) === 0) {
+      p._evoPityPending = false;
+      pityCards = this._pityEvoChoices(p);
+      p._evoPityLast = {
+        t: +(this.director ? this.director.time : 0).toFixed(2),
+        kinds: pityCards.map((c) => c.kind),
+      };
+      this.telemetry.event('run_evo_pity', {
+        t: +(this.director ? this.director.time : 0).toFixed(2),
+        kinds: pityCards.map((c) => c.kind),
+      });
+      if (pityCards.length) {
+        this.hud.onEvent({ type: 'banner', text: '1:20 保底 · 自选一条已持有武器的形态质变', color: '#ffd98e' });
+      }
+    }
     const poolById = new Map(pool.map((c) => [c.id, c]));
     for (const c of evoChoices) {
       if (!poolById.has(c.id)) { pool.push(c); poolById.set(c.id, c); }
     }
-    const candidates = pool;
-    // 进化路径状态（仅用于相关性权重与唯一可达性保底）
+    let candidates = pool.slice();
+    // 一局内不出现两张完全重复的牌：同面板按 id/卡面严格去重（见下方 dedup）；
+    // 跨面板对“上一面板同面卡”只做大幅降权（×0.08），不永久屏蔽，避免玩家没拿的牌再也刷不到。
+    const faceOf = (c) => card3Signature(c);
+    if (!p._seenFaces) p._seenFaces = new Set();
+    if (!p._lastOfferFaces) p._lastOfferFaces = new Set();
+    if (!opts.reroll) {
+      // 一局内不得出现两张完全重复的牌：玩家真正选过牌的面板，其另外两张也记为“已出现”，
+      // 后续面板不再重发同面卡（池子被抽空时才兜底放回，保证始终能给出三选）。
+      const fresh = candidates.filter((c) => isRepairCard(c) || !p._seenFaces.has(faceOf(c)));
+      if (fresh.length >= 4) candidates = fresh;
+    }
+    // 进化路径状态（仅用于“可推进卡”可达性保底，不推断流派/不给缺件加权）
     const paths = this._evoPathList().map(([inst, wKey, pKey, needW, wName, pName, evoName]) => {
       const evolved = !!(p[inst] && p[inst].evolved);
       const needP = wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
@@ -2768,73 +3120,26 @@ export class Game {
         steps: Math.max(0, needW - Math.min(wCur, needW)) + Math.max(0, needP - Math.min(pCur, needP)),
       };
     });
-    // 流派倾向只作为权重（不锁卡位、不自动补搭档）
-    let focusSet = null, bestScore = 0;
-    const baseW = p.baseW || {};
-    for (const ids of Object.values(BF.archetypes || {})) {
-      let score = 0;
-      for (const id of ids) {
-        const lv = w[id] || 0;
-        if (lv <= 0) continue;
-        const delta = lv - (baseW[id] || 0);
-        score += 0.15;
-        if (delta > 0) score += delta * (1 + lv * 0.15);
-      }
-      if (score > bestScore) { bestScore = score; focusSet = new Set(ids); }
-    }
-    if (bestScore < 1) focusSet = null;
-    // 已投入构筑的可达性缺件（只对已持有武器或被动锚定的进化线计）
-    const buildAdvancing = new Map();
-    let advOrder = 0;
-    for (const path of paths) {
-      if (path.evolved || path.ready) continue;
-      const anchored = path.wCur > 0 || path.pCur > 0;
-      if (!anchored) continue;
-      const wOk = path.wCur >= path.needW || poolById.has(path.wKey);
-      const pOk = path.pCur >= path.needP || poolById.has(path.pKey);
-      if (!wOk || !pOk) continue;
-      if (path.wCur < path.needW && poolById.has(path.wKey) && !buildAdvancing.has(path.wKey)) {
-        buildAdvancing.set(path.wKey, { steps: path.steps, order: advOrder++ });
-      }
-      if (path.pCur < path.needP && poolById.has(path.pKey) && !buildAdvancing.has(path.pKey)) {
-        buildAdvancing.set(path.pKey, { steps: path.steps, order: advOrder++ });
-      }
-    }
     const hpRatio = p.ship ? (p.ship.hp / Math.max(1, p.ship.maxHp)) : 1;
     const relevant = new Set();
     for (const c of candidates) {
       if (c.evolve) { relevant.add(c.id); continue; }
       const id = c.id || c.kind;
       if ((w[id] | 0) > 0) relevant.add(c.id);
-      if (buildAdvancing.has(id)) relevant.add(c.id);
       if (id === 'repair' && hpRatio < 0.45) relevant.add(c.id);
     }
-    // 权重：只影响出现概率/相关性
+    // 权重：只影响出现概率，不按流派倾向/进化缺件自动保送
     const weights = new Map();
-    const poolIndex = new Map(candidates.map((c, i) => [c.id, i]));
     for (const c of candidates) {
       let weight = 1;
       if (c.evolve) {
-        // P19-03：首进化就绪卡走 config.evolution.cardWeight（45–80s 首进化窗口）；
-        // 后续进化回到 cardWeightAfter（旧 7），避免多进化把 3 分钟强度整体抬高。
-        // 仍按权重抽样、不置顶/不强制/不自动送。
-        const evo = CONFIG.evolution || {};
-        weight = this._evolvedCount(p) > 0 ? (evo.cardWeightAfter || 7) : (evo.cardWeight || 7);
+        weight = this._evolvedCount(p) > 0 ? (evo.cardWeightAfter || 5) : (evo.cardWeight || 8);
       } else if (c.id === 'repair') {
-        weight = hpRatio < 0.5 ? 1.8 : 0.9;
+        weight = hpRatio < 0.5 ? 1.5 : 0.75;
       } else {
         const id = c.id || c.kind;
-        if ((w[id] | 0) > 0) weight *= 1.6;
-        else if (focusSet && focusSet.has(id)) weight *= 1.25;
-        // P18-A4：分支进化武器未持有时略提权重，避免被新武器池稀释到看不见
-        if ((w[id] | 0) === 0 && ['ballista', 'mine', 'whalesong'].includes(id)) weight *= 1.25;
-        if (buildAdvancing.has(id)) {
-          // P19-03：首进化前把已锚定进化线缺件权重提高到 12（只差 1 件）/ 8（差 2 件），
-          // 避免配套卡在 45–80s 窗口里刷不出来；首进化完成后回到 A2 原权重（2.3），
-          // 不额外放大 100s 后的多进化滚雪球。仍按权重抽样（不置顶/不强制）。
-          const st = buildAdvancing.get(id).steps;
-          weight *= this._evolvedCount(p) > 0 ? (2.3 + Math.max(0, 2 - st) * 0.2) : (8 + Math.max(0, 2 - st) * 4);
-        }
+        if ((w[id] | 0) > 0) weight *= 1.35;
+        if (p._lastOfferFaces.has(faceOf(c))) weight *= 0.08;
       }
       weights.set(c.id, weight);
     }
@@ -2842,120 +3147,89 @@ export class Game {
     const want = opts.reroll
       ? Math.max(1, this.levelup.picksRequired || per)
       : (p.pendingLevels > 0 ? Math.min(per, p.pendingLevels) : per);
-    const offerSize = Math.min(3, candidates.length);
-    const choices = this._weightedSample(
-      candidates.map((card) => ({ card, weight: weights.get(card.id) || 1 })),
-      offerSize
-    );
-    // P18-A4：分支武器达标时把「原进化 + 分支进化」两张卡成对摆进同一面板（二选一、不自动替选）；
-    // 多把分支武器同时达标时按上次展示轮换，避免分支被截掉。
-    const branchKinds = [...new Set(evoChoices.filter((c) => c.branch).map((c) => c.kind))];
-    if (branchKinds.length) {
-      let kind = branchKinds[0];
-      if (branchKinds.length > 1) {
-        const li = branchKinds.indexOf(p._evoPairLast);
-        kind = branchKinds[(li + 1) % branchKinds.length] || branchKinds[0];
+    const offerN = Math.min(3, Math.max(candidates.length, 1));
+    let choices = this._sampleOffer(candidates, weights, offerN);
+    // 保底面板：保底进化卡优先占位（最多 3 张；不足由普通抽样补）
+    if (pityCards.length) {
+      const pc = pityCards.slice(0, 3);
+      const merged = pc.slice();
+      for (const c of choices) {
+        if (merged.length >= 3) break;
+        if (!merged.some((x) => x.id === c.id)) merged.push(c);
       }
-      p._evoPairLast = kind;
-      const pair = evoChoices.filter((c) => c.kind === kind)
-        .sort((a, b) => (a.branch ? 1 : 0) - (b.branch ? 1 : 0));
-      for (const card of pair) {
-        if (choices.some((c) => c.id === card.id)) continue;
-        let ri = -1, rw = Infinity;
-        for (let i = 0; i < choices.length; i++) {
-          const c = choices[i];
-          if (c.evolve) continue;
-          if (pair.some((pc) => pc.id === c.id)) continue;
-          const wt = weights.get(c.id) || 1;
-          if (wt < rw - 1e-9 || (Math.abs(wt - rw) < 1e-9 && i >= ri)) { rw = wt; ri = i; }
-        }
-        if (ri >= 0) choices[ri] = card;
-        else if (choices.length < 3) choices.push(card);
-      }
+      choices = merged;
     }
-    // P18-B4：每 4 级保证一张未持有的新被动（ember/undertow/barnacle/loader）进候选，
-    // 避免被「本流派新武器」永久挤出卡池；其余等级仍保持权重抽样。
-    if (p.level % 4 === 0) {
-      const b4PassiveIds = ['ember', 'undertow', 'barnacle', 'loader'];
-      const b4New = pool.filter((c) => b4PassiveIds.includes(c.id) && !((w[c.id] | 0) > 0));
-      if (b4New.length && !choices.some((c) => b4PassiveIds.includes(c.id))) {
-        let ri = -1, rw = Infinity;
-        for (let i = 0; i < choices.length; i++) {
-          const c = choices[i];
-          if (c.evolve) continue;
-          const wt = weights.get(c.id) || 1;
-          if (wt < rw - 1e-9 || (Math.abs(wt - rw) < 1e-9 && i >= ri)) { rw = wt; ri = i; }
-        }
-        if (ri >= 0) choices[ri] = b4New[0];
-        else if (choices.length < 3) choices.push(b4New[0]);
-      }
-    }
+    // 三张牌至少两张在动词上不同：抽样时已降权同动词，这里做一次硬兜底
+    choices = this._ensureVerbDiversity(choices, candidates, weights, p);
     // 唯一一条“走不通时给可达性保底”规则：
-    // 若抽出的卡里没有任何“当前构筑可推进卡”（已有升级 / 已锚定可达进化线缺件 /
-    // 已就绪进化卡 / 低血修理），按确定性优先级（已有升级 → 最近可达缺件 →
-    // 已就绪进化卡 → 低血修理）替换权重最低的一张；若不足 3 张则直接补入。
-    if (relevant.size && !choices.some((c) => relevant.has(c.id))) {
+    // 若抽出的卡里没有任何可推进当前构筑的卡（已有升级 / 可用进化 / 低血修理），
+    // 用一张已有升级卡替换权重最低的一张；不预置“还缺哪个进化部件”。
+    if (relevant.size && !choices.some((c) => (c.evolve || relevant.has(c.id)) && this._choiceLegal(p, c))) {
       let bestCard = null;
-      const ownedCards = candidates.filter((c) => !c.evolve && c.id !== 'repair'
+      const ownedCards = candidates.filter((c) => !c.evolve && !isRepairCard(c)
         && (w[c.id] | 0) > 0 && this._choiceLegal(p, c));
       if (ownedCards.length) {
-        bestCard = ownedCards.slice().sort((a, b) => {
-          const d = (weights.get(b.id) || 1) - (weights.get(a.id) || 1);
-          return d !== 0 ? d : (poolIndex.get(a.id) - poolIndex.get(b.id));
-        })[0];
+        bestCard = ownedCards.slice().sort((a, b) => (weights.get(b.id) || 1) - (weights.get(a.id) || 1))[0];
       }
-      if (!bestCard) {
-        const adv = [...buildAdvancing.entries()]
-          .sort((a, b) => (a[1].steps - b[1].steps) || (a[1].order - b[1].order))
-          .map(([id]) => poolById.get(id))
-          .filter((c) => c && this._choiceLegal(p, c));
-        if (adv.length) bestCard = adv[0];
-      }
-      if (!bestCard) {
-        bestCard = evoChoices.find((c) => this._choiceLegal(p, c)) || null;
-      }
+      if (!bestCard) bestCard = evoChoices.find((c) => this._choiceLegal(p, c)) || null;
       if (!bestCard && hpRatio < 0.45) bestCard = poolById.get('repair') || null;
-      if (bestCard && !choices.some((c) => c.id === bestCard.id)) {
-        if (choices.length < 3) {
-          choices.push(bestCard);
-        } else {
-          let ri = 0, rw = Infinity;
-          for (let i = 0; i < choices.length; i++) {
-            const wt = weights.get(choices[i].id) || 1;
-            if (wt < rw - 1e-9 || (Math.abs(wt - rw) < 1e-9 && i >= ri)) { rw = wt; ri = i; }
-          }
-          choices[ri] = bestCard;
+      if (bestCard && !choices.some((c) => c.id === bestCard.id) && choices.length) {
+        let ri = -1, rw = Infinity;
+        for (let i = 0; i < choices.length; i++) {
+          if (choices[i].evolve) continue;
+          const wt = weights.get(choices[i].id) || 1;
+          if (wt < rw - 1e-9 || (Math.abs(wt - rw) < 1e-9 && i >= ri)) { rw = wt; ri = i; }
         }
+        if (ri >= 0) choices[ri] = bestCard;
       }
     }
-    // 确定性补位：合法选项不足本级选择次数时，按固定顺序补 船体修理/应急修补/应急补给
+    // 确定性补位：始终尽量给满 3 张三选一（补给卡也带动词）
     const used = new Set(choices.map((c) => c.id));
-    if (choices.length < want) {
-      for (const f of this._fillerChoices()) {
-        if (choices.length >= want) break;
-        if (!used.has(f.id)) { choices.push(f); used.add(f.id); }
-      }
+    const fillerPool = () => this._fillerChoices().concat([{
+      kind: 'repair4', id: 'repair4', title: '应急抢修', desc: cardRule('repair3', 1, W),
+      rule: cardRule('repair3', 1, W), verb: '抢修', level: '消耗品', filler: true,
+    }]).map(decorate);
+    let guardFill = 0;
+    while (choices.length < 3 && guardFill++ < 12) {
+      const fill = fillerPool().find((f) => !used.has(f.id));
+      if (!fill) break;
+      choices.push(fill);
+      used.add(fill.id);
     }
-    let extra = 1;
-    while (choices.length < want) {
-      const id = `repair${extra + 3}`;
-      if (!used.has(id)) {
-        choices.push({
-          kind: id, id, title: '应急补给',
-          desc: '立即回复 10% 船体 · 解毒/解电', level: '消耗品', filler: true,
-        });
-        used.add(id);
-      }
-      extra++;
-      if (extra > 8) break;
+    // 只保留当前合法卡并去重（同 id / 同面），再补齐到 3 张（防御）
+    const dedup = [];
+    const seenId = new Set();
+    const seenFace = new Set();
+    for (const c of choices) {
+      if (!c || !this._choiceLegal(p, c)) continue;
+      const f = faceOf(c);
+      if (seenId.has(c.id) || seenFace.has(f)) continue;
+      seenId.add(c.id); seenFace.add(f); dedup.push(c);
     }
-    // 只保留当前合法卡；若过滤后仍不足则再补位（防御）
-    const finalChoices = choices.filter((c) => c && this._choiceLegal(p, c));
-    if (finalChoices.length < want) {
-      for (const f of this._fillerChoices()) {
-        if (finalChoices.length >= want) break;
-        if (!finalChoices.some((c) => c.id === f.id)) finalChoices.push(f);
-      }
+    let guardFix = 0;
+    while (dedup.length < 3 && guardFix++ < 12) {
+      const fill = fillerPool().find((f) => !seenId.has(f.id) && !seenFace.has(faceOf(f)));
+      if (!fill) break;
+      seenId.add(fill.id); seenFace.add(faceOf(fill)); dedup.push(fill);
+    }
+    const finalChoices = dedup;
+    // 记录本次面板的动词/去重/保底状态，供日志与回放核对
+    p._lastOfferFaces = new Set(finalChoices.map(faceOf));
+    if (!opts.reroll) {
+      this._lastOfferMeta = {
+        verbs: finalChoices.map((c) => c.verb || (c.evolve ? '进化' : '强化')),
+        distinctVerbs: new Set(finalChoices.map((c) => c.verb || (c.evolve ? '进化' : '强化'))).size,
+        pity: pityCards.length > 0,
+        faces: finalChoices.map(faceOf),
+      };
+      const verbs = new Set(finalChoices.map((c) => c.verb || (c.evolve ? '进化' : '强化')));
+      this.telemetry.event('run_card_offer', {
+        level: p.level,
+        verbs: finalChoices.map((c) => c.verb || (c.evolve ? '进化' : '强化')),
+        distinctVerbs: verbs.size,
+        pity: pityCards.length > 0,
+        ids: finalChoices.map((c) => c.id),
+      });
     }
     // 打乱顺序（保持同一套抽样结果；不把任何卡固定置顶）
     for (let i = finalChoices.length - 1; i > 0; i--) {
@@ -2964,9 +3238,12 @@ export class Game {
     }
     const ritual = this._markChoices(p, finalChoices);
     const opening = source === 'opening_supply';
-    const levelGuide = !opts.reroll && !opening && firstNatural && this.onboarding
+    const pityPanel = !opts.reroll && !!p._evoPityLast && source === 'pity';
+    // v1.1：第 1 次升级固定卡牌教学（成长第 1/2 次面板不出奇遇，只教“三选一、看动词、只拿 1 张”）
+    const tutorialPanel = !opts.reroll && (growthSeq === 1 || growthSeq === 2);
+    const levelGuide = !opts.reroll && !opening && !pityPanel && !tutorialPanel && firstNatural && this.onboarding
       ? this.onboarding.guide('levelup') : null;
-    const hintText = opts.hint || (opening ? '开局补给不计入首次升级' : (levelGuide ? levelGuide.text : null));
+    const hintText = opts.hint || (tutorialPanel ? (opening ? '开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张' : '卡牌教学 · 三张牌动词不同，只拿 1 张') : (pityPanel ? '1:20 保底 · 自选一次形态质变' : (levelGuide ? levelGuide.text : null)));
     if (!opts.reroll) {
       // 面板即暂停：清掉按住中的摇杆/蓄力/键盘手柄状态，关闭面板后不残留移动或按键
       if (this.input) { this._cancelCharges(); this.input.reset(); }
@@ -2978,11 +3255,14 @@ export class Game {
         hintText,
         {
           picks: want, evolved: this._evolvedMap(p),
-          kind: opening ? 'opening_supply' : 'level',
-          eyebrow: opening ? 'O P E N I N G   S U P P L Y' : null,
-          title: opening ? '开局补给 · 双选两张' : null,
+          kind: pityPanel ? 'pity' : (opening ? 'opening_supply' : 'level'),
+          eyebrow: tutorialPanel ? 'C A R D   T U T O R I A L' : (opening ? 'O P E N I N G   S U P P L Y' : (pityPanel ? 'P I T Y   E V O L U T I O N' : null)),
+          title: tutorialPanel ? '卡牌教学 · 三选一' : (pityCards.length ? '1:20 保底 · 自选进化' : null),
         }
       );
+      if (this._chainPanelGate) {
+        this.levelup.gate = Math.max(this.levelup.gate || 0, 0.42);
+      }
     } else {
       this.levelup.setChoices(finalChoices);
     }
@@ -3045,7 +3325,12 @@ export class Game {
       return false;
     }
     const W = CONFIG.weapons;
-    if (ch.id === 'evolve') {
+    if (ch.encounter) {
+      this._applyEncounter(p, ch);
+    } else if (String(ch.id || '').indexOf('pityEvolve:') === 0) {
+      const wKey = String(ch.id).slice('pityEvolve:'.length);
+      this._evolve(p, wKey, ch.evoVariant || 'base');
+    } else if (ch.id === 'evolve') {
       this._evolve(p, 'broadside');
     } else if (ch.id === 'evolveLightning') {
       this._evolve(p, 'lightning');
@@ -3127,6 +3412,7 @@ export class Game {
     } else if (ch.filler || String(ch.id).indexOf('repair') === 0) {
       const k = ch.id === 'repair' ? 0.3 : ch.id === 'repair2' ? 0.2 : 0.1;
       p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * k);
+      p._repairPicks = (p._repairPicks || 0) + 1;
     }
     this._syncWeaponMods(p);
     // P18-C1：选卡变强也给一眼可见的船周形体回执（武器按本系材质，被动走通用水环）
@@ -3139,12 +3425,26 @@ export class Game {
       }
     }
     lv.markPicked(idx);
+    // P21-01：面板一旦被选择，就把本面板三张牌的面（含未选的两张）记为本局已出现，
+    // 后续不再出现完全重复的牌（补给/修理除外，池子不足时自动放回）。
+    if (p && lv.choices) {
+      if (!p._seenFaces) p._seenFaces = new Set();
+      for (const c of lv.choices) {
+        if (!c) continue;
+        if (c.filler || String(c.id || '').indexOf('repair') === 0) continue;
+        p._seenFaces.add(card3Signature(c));
+      }
+    }
     // 盖章短音效（选中反馈）；进化卡仍有专属 evolve 演出音
     this.sound.play('cardStamp');
     // 选卡确认：进化卡由 evolve 事件统一发声，普通卡给一声轻确认
     if (!ch.evolve) this.sound.play('item');
     const pickedSource = this._choiceSource;
-    p.pendingLevels = Math.max(0, p.pendingLevels - 1);
+    if (this.levelup.kind === 'pity') {
+      // 1:20 保底面板是一次额外选择，不消耗自然升级待选
+    } else {
+      p.pendingLevels = Math.max(0, p.pendingLevels - 1);
+    }
     if (pickedSource === 'opening_supply') {
       p._openingSupplyPicks = Math.max(0, (p._openingSupplyPicks || 0) - 1);
     } else {
@@ -3161,7 +3461,13 @@ export class Game {
     const next = p.pendingLevels > 0 && !p.wreck
       ? p
       : this.players.find((q) => q.pendingLevels > 0 && !q.wreck);
-    if (next) this._openChoices(next);
+    if (next) {
+      // P21-01：连升/双人连开面板时，下一面板至少停留 0.42s 才可点击，
+      // 避免“0.4 秒内闪过的双面板”（面板可见时长≥0.42s 且必须有玩家点击才收口）。
+      this._chainPanelGate = true;
+      this._openChoices(next);
+      this._chainPanelGate = false;
+    }
     // 面板已关且没有下一张面板时才播进化演出（保证演出不被面板遮挡、计时不被暂停冻结）
     if (!(this.levelup && this.levelup.active)) this._flushEvoFx();
     return true;
@@ -3383,10 +3689,8 @@ export class Game {
       for (const it of q) {
         if (!this.vfx) continue;
         const sx = it.player.ship.x, sy = it.player.ship.y;
-        if (this.vfx.shock) {
-          this.vfx.shock(sx, sy, 190, null, 0.7);
-          this.vfx.shock(sx, sy, 280, null, 0.95);
-        }
+        // P21-08 去冗余全屏圆环：进化只保留一圈贴水浪冠 + 本系形体爆发
+        if (this.vfx.shock) this.vfx.shock(sx, sy, 220, null, 0.8);
         if (this.vfx.evolveBurst) {
           this.vfx.evolveBurst(sx, sy, it.variant === 'branch' ? '#ffe0b0' : '#e8f6f4');
         }
@@ -6061,6 +6365,19 @@ export class Game {
       shark: { x: this.shark.x, y: this.shark.y },
       // 主动大招：HUD 只读冷却，施放由 game._castSkill 结算（字段与 hud.js ULTIMATE 对齐）
       skill: player.skill,
+      // P21-08：连杀潮涌计量（只读快照，HUD 负责画计量条/边缘反馈）
+      surge: player.surge ? {
+        meter: player.surge.meter || 0,
+        threshold: this._surgeThreshold(player.surge, player),
+        window: (CONFIG.surge && CONFIG.surge.window) || 2.8,
+        comboT: player.surge.comboT || 0,
+        activeT: player.surge.activeT || 0,
+        duration: (CONFIG.surge && CONFIG.surge.duration) || 3.8,
+        cd: player.surge.cd || 0,
+        count: player.surge.count || 0,
+        max: this._surgeMax(player),
+        active: (player.surge.activeT || 0) > 0,
+      } : null,
       boss: this.boss && this.boss.active
         ? (() => {
           const def = this.boss.def || null;
@@ -6073,6 +6390,8 @@ export class Game {
             move: this.boss.attack, name: this.boss.name, type: this.boss.type,
             phase: this.boss.tide ? 2 : 1, tideMove, tideMoveName,
             stage: this.boss.state === 'recover' ? 'recover' : this.boss.state,
+            hpLag: this._bossHpLag == null ? Math.round(this.boss.hp) : Math.round(this._bossHpLag),
+            hurtK: Math.max(0, Math.min(1, (this._bossHurtT || 0) / 0.3)),
           };
         })()
         : null,
@@ -6380,6 +6699,8 @@ export class Game {
     }
 
     this.director.update(dt);
+    this._updateSurge(dt);
+    this._updateEvoPity();
     this._updatePacing();
     this.telemetry.runTime = this.director.time; // 崩溃/事件自动带局内时间
     const phase = this.director.phase;
@@ -6388,6 +6709,10 @@ export class Game {
     let waveTarget = phase.wave === undefined ? 1 : phase.wave;
     if (this.stormFrontFired && !this.stormFired) {
       waveTarget = Math.max(waveTarget, CONFIG.run.stormFrontSurge);
+    }
+    // P21-08 潮涌：海面同步抬浪（可读的“海在跟你一起冲”），低端仍走同一浪档
+    if (this.players.some((p) => p && p.surge && p.surge.activeT > 0)) {
+      waveTarget = Math.max(waveTarget, 1.62);
     }
     this.sea.setSurge(waveTarget, dt);
 
@@ -6442,8 +6767,9 @@ export class Game {
       const wasDash = p._dashPrev || 0;
       if (wasDash > 0 && p.ship.dashT <= 0) this._spawnUndertow(p, p.ship.x, p.ship.y);
       p._dashPrev = p.ship.dashT;
+      const surgeSpeed = (p.surge && p.surge.activeT > 0) ? (1 + ((CONFIG.surge && CONFIG.surge.speedBonus) || 0)) : 1;
       const spd = p.speedMul * (p.buffs.sail > 0 ? 1 + CONFIG.items.sailSpeed : 1)
-        * (p.actions ? p.actions.speedMul() : 1);
+        * (p.actions ? p.actions.speedMul() : 1) * surgeSpeed;
       // 定海锚：生效期间锁住输入（船只被钉住），船只仍走同一套碰撞/浪推逻辑
       const inp = p.buffs.moor > 0 ? { active: false, dx: 0, dy: 0, mag: 0 } : this.input.channel(p.id);
       p.ship.update(dt, inp, this.sea, this.mapGen.map, p.buffs.moor > 0 ? 0 : spd);
@@ -6516,6 +6842,7 @@ export class Game {
         : { x: this.mapGen.map.center.x, y: this.mapGen.map.center.y };
       // 联机 PvP 2.0：BOSS 由主机 PvpSim 单独生成/同步，本地不再刷第二只
       if (!this.online) this.boss.update(dt, alive, this.events, this.director.time, anchor);
+      this._updateBossHurt(dt);
       if (this.boss.pendingShake > 0) {
         // 低特效/降低震动统一收敛 BOSS 事件震屏，避免绕过设置
         const s = this.settings || {};
@@ -6549,6 +6876,8 @@ export class Game {
     // 事件 → 团队击杀 / 玩家个人经验与死因
     for (const e of this.events) {
       const p = this.players[e.playerId ?? 0] || this.players[0];
+      // P21-08：击杀先累计潮涌计量（同一帧触发潮涌时清场伤害也在本循环结算）
+      if (e.type === 'kill' && p && !p.wreck) this._surgeOnKill(p, e);
       // DPS 曲线：按 10s 桶累计玩家造成的伤害（结算页画折线，不参与任何战斗结算）
       if ((e.type === 'hit' || e.type === 'kill') && e.damage > 0 && this._dpsBuckets) {
         const bi = Math.max(0, Math.min(this._dpsBuckets.length - 1, Math.floor(this.director.time / 10)));
@@ -6568,17 +6897,18 @@ export class Game {
       } else if (e.type === 'hit') {
         this._applyHitFeel(e);
       } else if (e.type === 'cannon') {
-        // 开火震感：舰炮齐射时镜头轻推一下（进化炮更明显），不遮挡视野
+        // 开火震感：舰炮齐射时镜头轻推一下（进化炮/潮涌更明显），不遮挡视野
         const cp = this.players[e.playerId ?? 0];
         if (cp && !cp.wreck) {
           const evo = !!(cp.cannon && cp.cannon.evolved);
+          const surge = !!(cp.surge && cp.surge.activeT > 0);
           const cam = CONFIG.camera;
-          this.camera.addShake(evo ? cam.fireShakeEvo : cam.fireShake);
-          this.camera.punch(evo ? cam.firePunchEvo : cam.firePunch);
+          this.camera.addShake((evo ? cam.fireShakeEvo : cam.fireShake) * (surge ? 1.35 : 1));
+          this.camera.punch((evo ? cam.firePunchEvo : cam.firePunch) * (surge ? 1.3 : 1));
           // 后坐方向：齐射向两舷，取船头朝向做一个很轻的整体回推
-          this.camera.addKick(-Math.cos(cp.ship.angle), -Math.sin(cp.ship.angle), evo ? 1.8 : 1.0);
-          // 炮口：起手收束 → 齐射爆发 + 硝烟（每舷一套）
-          this.vfx.fire(e.x, e.y, cp.ship.angle, { evo });
+          this.camera.addKick(-Math.cos(cp.ship.angle), -Math.sin(cp.ship.angle), (evo ? 1.8 : 1.0) * (surge ? 1.25 : 1));
+          // 炮口：起手收束 → 齐射爆发 + 硝烟（每舷一套；潮涌时带贴浪水线）
+          this.vfx.fire(e.x, e.y, cp.ship.angle, { evo, surge });
         }
       } else if (e.type === 'charge') {
         const cp = this.players[e.playerId ?? 0];
@@ -6810,7 +7140,7 @@ export class Game {
       }
     }
     this._updateGhostRevives();
-    // 开局补给：第 6 秒送一次升级双选，避免前三四十秒只有数值、没有"变强"瞬间
+    // 开局补给：第 6 秒送一次升级三选一（固定卡牌教学），避免前三四十秒只有数值、没有"变强"瞬间
     if (!this.online && !this._openingCard && this.director.time >= 6) {
       this._openingCard = true;
       for (const q of this.players) {
@@ -6827,7 +7157,12 @@ export class Game {
     this.director.level = Math.max(...this.players.map((p) => p.level));
     this._pendingLevels = this.players[0].pendingLevels;
     const upgradePlayer = this.players.find((p) => p.pendingLevels > 0 && !p.wreck);
-    if (!this.online && upgradePlayer && !this.levelup.active) this._openChoices(upgradePlayer);
+    if (!this.online && upgradePlayer && !this.levelup.active) {
+      this._openChoices(upgradePlayer);
+    } else if (!this.online && !upgradePlayer && !this.levelup.active) {
+      const pityP = this.players.find((p) => p._evoPityPending && !p.wreck && this._evolvedCount(p) === 0);
+      if (pityP) this._openChoices(pityP, { source: 'pity' });
+    }
     this._updateLastStand();
     for (const e of this.events) this.hud.onEvent(e);
     this.events.length = 0;
@@ -6885,6 +7220,185 @@ export class Game {
       case 'eliteTell': this.sound.play('bossSummon'); break;
       default: break;
     }
+  }
+
+  // ── P21-08 连杀潮涌（Tide Surge）：2.8s 内连杀累积，10 杀触发 3.8s 强化 ──
+  // 设计成“主动冲进鱼群”的收益：不挂机、不自动清屏、不无敌、不控 BOSS/精英；
+  // 每局最多 3 次，结束有退潮冷却，避免全程常驻或成为唯一获胜方式。
+  _updateSurge(dt) {
+    const cfg = CONFIG.surge || {};
+    for (const p of this.players) {
+      if (!p) continue;
+      if (!p.surge) {
+        p.surge = { meter: 0, comboT: 0, activeT: 0, cd: 0, count: 0, best: 0, total: 0, active: false, lastAt: null, peakMeter: 0 };
+      }
+      const s = p.surge;
+      if (s.cd > 0) s.cd = Math.max(0, s.cd - dt);
+      if (s.activeT > 0) {
+        s.activeT = Math.max(0, s.activeT - dt);
+        if (s.activeT <= 0) this._endSurge(p);
+      } else if (s.comboT > 0) {
+        s.comboT = Math.max(0, s.comboT - dt);
+        if (s.comboT <= 0) { s.meter = 0; s.peakMeter = 0; }
+      }
+      s.active = s.activeT > 0;
+      if (p.ship) {
+        p.ship.surgeT = s.activeT;
+        p.ship.surgeMax = cfg.duration || 3.8;
+      }
+    }
+  }
+
+  _surgeThreshold(s, p = null) {
+    const cfg = CONFIG.surge || {};
+    const delta = p ? (p._surgeThresholdDelta || 0) : 0;
+    return Math.max(4, (cfg.threshold || 10) + Math.max(0, (s && s.count) || 0) * (cfg.thresholdStep || 0) + delta);
+  }
+
+  _surgeMax(p = null) {
+    const cfg = CONFIG.surge || {};
+    const delta = p ? (p._surgeMaxDelta || 0) : 0;
+    return Math.max(1, (cfg.maxPerRun || 3) + delta);
+  }
+
+  _surgeOnKill(p, e) {
+    if (!p || p.wreck) return;
+    const cfg = CONFIG.surge || {};
+    const maxN = this._surgeMax(p);
+    const s = p.surge;
+    if (!s) return;
+    if (this.director && this.director.time < (cfg.minTime || 8)) return;
+    if (s.count >= maxN || s.cd > 0 || s.activeT > 0) return;
+    const th = this._surgeThreshold(s, p);
+    const gain = e && e.kind === 'elite' ? 2 : 1;
+    s.meter = Math.min(th, s.meter + gain);
+    s.comboT = cfg.window || 2.8;
+    s.peakMeter = Math.max(s.peakMeter || 0, s.meter);
+    if (s.meter >= th) this._activateSurge(p);
+  }
+
+  _activateSurge(p) {
+    const cfg = CONFIG.surge || {};
+    const s = p.surge;
+    if (!s) return;
+    s.count += 1;
+    s.total += 1;
+    s.activeT = cfg.duration || 3.8;
+    s.active = true;
+    s.meter = 0;
+    s.comboT = 0;
+    s.peakMeter = 0;
+    s.best = Math.max(s.best || 0, s.count);
+    if (p.ship) {
+      p.ship.surgeT = s.activeT;
+      p.ship.surgeMax = cfg.duration || 3.8;
+    }
+    s.lastAt = +(this.director ? this.director.time : 0).toFixed(2);
+    this.telemetry.event('run_surge', {
+      t: s.lastAt, count: s.count, level: p.level,
+      kills: this.director ? this.director.totalKills : 0,
+      hp: p.ship ? Math.round(p.ship.hp) : 0,
+    });
+    if (this.sound) this.sound.play('surgeStart');
+    if (this.camera) {
+      this.camera.addShake(cfg.shake || 4.5);
+      if (this.camera.punch) this.camera.punch(0.025);
+    }
+    if (this.settings && this.settings.vibrate) this.platform.vibrate('light');
+    this._applyHitstop(cfg.hitstop || 0.05);
+    const sx = p.ship ? p.ship.x : 0, sy = p.ship ? p.ship.y : 0;
+    if (this.vfx && this.vfx.surgeStart) this.vfx.surgeStart(sx, sy, cfg.clearRadius || 150);
+    // 触发瞬间的短促清场水波：只伤/推普通鱼，精英与 BOSS 不吃硬控也不被无限打断
+    const R = cfg.clearRadius || 150;
+    const dmg = cfg.clearDamage || 52;
+    const knock = cfg.clearKnock || 26;
+    if (this.fishSchool && this.fishSchool.fishes) {
+      for (const f of this.fishSchool.fishes) {
+        if (f.dead) continue;
+        const dx = f.x - sx, dy = f.y - sy;
+        const rr = R + (f.radius || 8);
+        if (dx * dx + dy * dy > rr * rr) continue;
+        const heavy = !!(f.elite || f.kind === 'elite');
+        const d = heavy ? dmg * 0.35 : dmg;
+        f.hp -= d;
+        f.hitFlash = 1;
+        if (!heavy && !f.knockImmune) {
+          const dd = Math.hypot(dx, dy) || 1;
+          f.x += (dx / dd) * knock;
+          f.y += (dy / dd) * knock;
+        }
+        if (f.hp <= 0) {
+          f.dead = true;
+          this.events.push({
+            type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score, playerId: p.id,
+            xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1, kind: f.kind, damage: d, src: 'surge',
+          });
+        } else {
+          this.events.push({ type: 'hit', x: f.x, y: f.y, damage: d, src: 'surge', playerId: p.id });
+        }
+      }
+    }
+    this.hud.onEvent({ type: 'surgeStart', x: sx, y: sy, playerId: p.id, count: s.count });
+  }
+
+  _endSurge(p) {
+    const cfg = CONFIG.surge || {};
+    const s = p && p.surge;
+    if (!s) return;
+    s.activeT = 0;
+    s.active = false;
+    s.cd = cfg.cooldown || 3.0;
+    s.meter = 0;
+    s.comboT = 0;
+    s.peakMeter = 0;
+    if (p.ship) p.ship.surgeT = 0;
+    if (this.sound) this.sound.play('surgeEnd');
+    if (this.hud) this.hud.onEvent({ type: 'surgeEnd', x: p.ship ? p.ship.x : 0, y: p.ship ? p.ship.y : 0, playerId: p.id });
+    this.telemetry.event('run_surge_end', {
+      t: +(this.director ? this.director.time : 0).toFixed(2), count: s.count,
+    });
+  }
+
+  // P21-01：1:20 仍未进化 → 标记一次性保底（下个面板自选已持有武器的进化，不推断构筑）
+  _updateEvoPity() {
+    const cfg = CONFIG.evolution || {};
+    const at = cfg.pityAt != null ? cfg.pityAt : 80;
+    if (!this.director || this.director.time < at) return;
+    for (const p of this.players) {
+      if (!p || p.wreck || p._evoPityUsed) continue;
+      // 真实局到 1:20 时至少已拿过几次升级（Lv4+）；测试/调试把时间直接跳到终局时不应弹保底面板
+      if ((p.level || 1) < 4) continue;
+      p._evoPityUsed = true;
+      if (this._evolvedCount(p) > 0) continue;
+      p._evoPityPending = true;
+      this.telemetry.event('run_evo_pity_due', {
+        t: +this.director.time.toFixed(2), level: p.level,
+        weapons: Object.keys(p.weapons || {}).filter((k) => (p.weapons[k] | 0) > 0),
+      });
+      this.hud.onEvent({ type: 'banner', text: '1:20 仍未进化 · 下次升级给一次自选保底', color: '#ffd98e', long: true });
+    }
+  }
+
+  // P21-08 Boss 受击条：记录掉血拖尾 + 短促白闪（只读表现，不改 Boss 数值/阶段）
+  _updateBossHurt(dt) {
+    const b = this.boss;
+    this._bossHurtT = Math.max(0, (this._bossHurtT || 0) - dt);
+    if (!b || !b.active || b.killed || b.done) {
+      this._bossHpPrev = null;
+      this._bossHpLag = null;
+      return;
+    }
+    const hp = b.hp;
+    if (this._bossHpPrev == null) {
+      this._bossHpPrev = hp;
+      this._bossHpLag = hp;
+      return;
+    }
+    if (hp < this._bossHpPrev - 0.01) this._bossHurtT = 0.3;
+    this._bossHpPrev = hp;
+    if (this._bossHpLag == null) this._bossHpLag = hp;
+    this._bossHpLag = Math.max(hp, this._bossHpLag - Math.max(1, b.maxHp) * 0.32 * dt);
+    if (this._bossHpLag < hp) this._bossHpLag = hp;
   }
 
   // 命中顿帧统一入口：设置倍率 × 硬上限（≤110ms），联机不冻结

@@ -510,7 +510,7 @@ export function entryView(group, id, data = {}) {
       : group === 'maps' ? MAPS[id].hint
         : group === 'evolutions' ? '完成一次对应进化'
           : (group === 'items' && !RETIRED_ITEMS[id]) ? '拾取并使用一次该道具'
-            : '升级双选中持有一次';
+            : '升级三选一中持有一次';
   return { group, id, locked, count, name: meta.name, cat, stats, lore, sprite, art, hint };
 }
 

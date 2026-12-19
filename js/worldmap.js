@@ -898,7 +898,7 @@ export class WorldMap {
         ctx.fillStyle = C.paperInkSoft;
         ctx.font = `11px ${FONT.body}`;
         const descLines = wrapText(ctx, st.quick
-          ? '直接进入标准幸存者局：3 分钟、自动开火、升级双选、割草 + BOSS。'
+          ? '直接进入标准幸存者局：3 分钟、自动开火、升级三选一、割草 + BOSS。'
           : r.desc, p.w - pad * 2, 3);
         for (const ln of descLines) {
           if (y > clipBottom - 10) break;

@@ -977,6 +977,24 @@ export class Sound {
         }
         break;
       }
+      case 'surgeStart': {
+        // P21-08 潮涌触发：上行潮音 + 浪头噪声；低端只留两音，仍是可辨的状态音
+        if (!this._can('surgeStart', 0.12)) return;
+        this._tone(196, 'triangle', 0.34, 0.062, { ...sfx, slide: 1.5 });
+        this._noise(0.42, 0.05, 820, 'bandpass', { ...sfx, sweep: 2400, q: 1.1 });
+        if (!this.low) {
+          this._tone(294, 'sine', 0.42, 0.04, { ...sfx, delay: 0.05, slide: 1.38 });
+          this._tone(392, 'triangle', 0.32, 0.028, { ...sfx, delay: 0.1, slide: 1.25 });
+        }
+        break;
+      }
+      case 'surgeEnd': {
+        // 退潮：短促下行，提示强化结束（不抢击杀/进化音）
+        if (!this._can('surgeEnd', 0.12)) return;
+        this._tone(262, 'sine', 0.26, 0.034, { ...sfx, slide: 0.62 });
+        this._noise(0.22, 0.02, 1400, 'lowpass', { ...sfx, sweep: 520 });
+        break;
+      }
       case 'cardFlip': {
         // 卡牌翻开：短促纸页摩擦 + 上行轻音，不抢升级主音
         if (!this._can('cardFlip', 0.06)) return;

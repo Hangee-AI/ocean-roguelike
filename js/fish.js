@@ -1708,6 +1708,23 @@ export class FishSchool {
       }
       }
 
+      // P21-08 受击闪白：所有敌鱼统一在受击帧叠一层白剪影（60ms 内衰减，低档仍保留）
+      if (this._hitOn(f)) {
+        const hk = Math.max(0, Math.min(1, f.hitFlash || 0));
+        ctx.save();
+        ctx.globalAlpha = 0.62 * hk;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 1.32, r * 0.76, 0, 0, TWO_PI);
+        ctx.fill();
+        if (f.kind === 'elite' || f.kind === 'rammer' || f.kind === 'siphon' || f.kind === 'herald') {
+          ctx.globalAlpha = 0.42 * hk;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 1.7, r * 1.1, 0, 0, TWO_PI);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
       // 电鳗的电弧 / 鮟鱇的诱灯脉冲（世界坐标，需先还原旋转）
       ctx.restore();
 
@@ -2686,9 +2703,9 @@ export class FishSchool {
     ctx.drawImage(wood, -w * 0.5, -h * 0.5, w, h);
     if (this._hitOn(f)) {
       ctx.save();
-      ctx.globalAlpha *= 0.5;
-      ctx.fillStyle = '#F2C0A6';
-      ctx.beginPath(); ctx.ellipse(0, 0, w * 0.28, h * 0.34, 0, 0, TWO_PI); ctx.fill();
+      ctx.globalAlpha *= 0.62;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.ellipse(0, 0, w * 0.34, h * 0.42, 0, 0, TWO_PI); ctx.fill();
       ctx.restore();
     }
     ctx.restore();

@@ -1,0 +1,1673 @@
+{
+ "p21_01": {
+  "checks": [
+   {
+    "name": "1280x720 三选一面板：单选且 3 张卡",
+    "pass": true,
+    "detail": "{'active': True, 'picksRequired': 1, 'picksLeft': 1, 'cardN': 3, 'choices': [{'id': 'dolphin', 'title': '获得 海豚伙伴', 'name': '海豚伙伴', 'verb': '召唤', 'rule': '放海豚：让它自己追咬漏网鱼', 'level': '新武器 · 召唤', 'evolve': False, 'pity': False, 'rarity': 'epic'}, {'id': 'trawl', 'title': '获得 拖网', 'name': '拖网', 'verb': '拖网', 'rule': '拖网：开船绕鱼群，用船尾兜一遍', 'level': '新武器 · 拖曳', 'evolve': False, 'pity': False, 'rarity': 'epic'}, {'id': 'lantern', 'title': '照明灯笼', 'name': '照明灯笼', 'verb': '聚怪', 'rule': '扩灯域：诱怪半径 140，聚更多', 'level': 'Lv1 → Lv2', 'evolve': False, 'pity': False, 'rarity': 'common'}], 'spec': {'checked': 3, 'violations': []}, 'cards': [{'x': 204, 'y': 180, 'w': 280, 'h': 390}, {'x': 500, 'y': 180, 'w': 280, 'h': 390}, {'x': 796, 'y': 180, 'w': 280, 'h': 390}], 'mode': 'columns', 'header': {'x': 204, 'y': 90, 'w': 872, 'h': 76, 'gap': 16}, 'reroll': {'x': 560, 'y': 582, 'w': 160, 'h': 34}}"
+   },
+   {
+    "name": "1280x720 卡面规范 0 违规（名称≤6/规则≤2行/进化1行）",
+    "pass": true,
+    "detail": "[{'checked': 3, 'violations': []}, {'checked': 3, 'violations': []}, {'checked': 3, 'violations': []}]"
+   },
+   {
+    "name": "1280x720 三张牌同面板无重复（id/卡面）",
+    "pass": true,
+    "detail": "[['dolphin', 'trawl', 'lantern'], ['dolphin', 'compass', 'repair'], ['net', 'tide', 'lightning']]"
+   },
+   {
+    "name": "1280x720 三张牌至少两张动词不同 + 每张有动词/一句动作规则",
+    "pass": true,
+    "detail": "[[('召唤', '放海豚：让它自己追咬漏网鱼'), ('拖网', '拖网：开船绕鱼群，用船尾兜一遍'), ('聚怪', '扩灯域：诱怪半径 140，聚更多')], [('召唤', '多放海豚：2 只绕船补刀'), ('引雷', '校罗盘引雷：连锁范围 +15%，往湿鱼堆劈'), ('抢修', '抢修 30% 船体解毒解电 · 马上再战')], [('闷烧', '补渔网闷烧：烧更久、油更稠，留鱼在火里'), ('控场', '借潮汐控场：涡更大、湿更久，守涡心打'), ('引雷', '引雷多跳：连锁 +1·伤害 13')]]"
+   },
+   {
+    "name": "1280x720 卡片几何不重叠且在屏内",
+    "pass": true,
+    "detail": "[[{'x': 204, 'y': 180, 'w': 280, 'h': 390}, {'x': 500, 'y': 180, 'w': 280, 'h': 390}, {'x': 796, 'y': 180, 'w': 280, 'h': 390}], [{'x': 204, 'y': 180, 'w': 280, 'h': 390}, {'x': 500, 'y': 180, 'w': 280, 'h': 390}, {'x': 796, 'y': 180, 'w': 280, 'h': 390}], [{'x': 204, 'y': 180, 'w': 280, 'h': 390}, {'x': 500, 'y': 180, 'w': 280, 'h': 390}, {'x': 796, 'y': 180, 'w': 280, 'h': 390}]]"
+   },
+   {
+    "name": "1280x720 界面不存在「双选」字样（画布文本实测）",
+    "pass": true,
+    "detail": "{'hasShuangxuan': False, 'hasDanxuan': True, 'len': 652}"
+   },
+   {
+    "name": "1280x720 无 console/page 错误",
+    "pass": true,
+    "detail": "[]"
+   },
+   {
+    "name": "1280x720 奇遇面板：2–3 个不同后果选项 + 卡面规范 0 违规 + 无重抽",
+    "pass": true,
+    "detail": "{'active': True, 'kind': 'encounter', 'title': '奇遇 · 海雾低语', 'hideReroll': True, 'choices': [{'id': 'enc:fogWhisper:fogFollow', 'title': '循声深入', 'rule': '雾里可能是道具，也可能是 15% 船体代价', 'tag': '未知', 'effect': 'fogUnknown'}, {'id': 'enc:fogWhisper:fogGuard', 'title': '守灯不动', 'rule': '守住灯火：护免 2 秒，免费重抽 +1', 'tag': '资源', 'effect': 'guardReroll'}], 'spec': {'checked': 2, 'violations': []}}"
+   },
+   {
+    "name": "960x540 三选一面板：单选且 3 张卡",
+    "pass": true,
+    "detail": "{'active': True, 'picksRequired': 1, 'picksLeft': 1, 'cardN': 3, 'choices': [{'id': 'dolphin', 'title': '获得 海豚伙伴', 'name': '海豚伙伴', 'verb': '召唤', 'rule': '放海豚：让它自己追咬漏网鱼', 'level': '新武器 · 召唤', 'evolve': False, 'pity': False, 'rarity': 'epic'}, {'id': 'trawl', 'title': '获得 拖网', 'name': '拖网', 'verb': '拖网', 'rule': '拖网：开船绕鱼群，用船尾兜一遍', 'level': '新武器 · 拖曳', 'evolve': False, 'pity': False, 'rarity': 'epic'}, {'id': 'lantern', 'title': '照明灯笼', 'name': '照明灯笼', 'verb': '聚怪', 'rule': '扩灯域：诱怪半径 140，聚更多', 'level': 'Lv1 → Lv2', 'evolve': False, 'pity': False, 'rarity': 'common'}], 'spec': {'checked': 3, 'violations': []}, 'cards': [{'x': 48, 'y': 140, 'w': 280, 'h': 336}, {'x': 340, 'y': 140, 'w': 280, 'h': 336}, {'x': 632, 'y': 140, 'w': 280, 'h': 336}], 'mode': 'columns', 'header': {'x': 48, 'y': 66, 'w': 864, 'h': 64, 'gap': 12}, 'reroll': {'x': 400, 'y': 484, 'w': 160, 'h': 34}}"
+   },
+   {
+    "name": "960x540 卡面规范 0 违规（名称≤6/规则≤2行/进化1行）",
+    "pass": true,
+    "detail": "[{'checked': 3, 'violations': []}, {'checked': 3, 'violations': []}, {'checked': 3, 'violations': []}]"
+   },
+   {
+    "name": "960x540 三张牌同面板无重复（id/卡面）",
+    "pass": true,
+    "detail": "[['dolphin', 'trawl', 'lantern'], ['dolphin', 'compass', 'repair'], ['net', 'tide', 'lightning']]"
+   },
+   {
+    "name": "960x540 三张牌至少两张动词不同 + 每张有动词/一句动作规则",
+    "pass": true,
+    "detail": "[[('召唤', '放海豚：让它自己追咬漏网鱼'), ('拖网', '拖网：开船绕鱼群，用船尾兜一遍'), ('聚怪', '扩灯域：诱怪半径 140，聚更多')], [('召唤', '多放海豚：2 只绕船补刀'), ('引雷', '校罗盘引雷：连锁范围 +15%，往湿鱼堆劈'), ('抢修', '抢修 30% 船体解毒解电 · 马上再战')], [('闷烧', '补渔网闷烧：烧更久、油更稠，留鱼在火里'), ('控场', '借潮汐控场：涡更大、湿更久，守涡心打'), ('引雷', '引雷多跳：连锁 +1·伤害 13')]]"
+   },
+   {
+    "name": "960x540 卡片几何不重叠且在屏内",
+    "pass": true,
+    "detail": "[[{'x': 48, 'y': 140, 'w': 280, 'h': 336}, {'x': 340, 'y': 140, 'w': 280, 'h': 336}, {'x': 632, 'y': 140, 'w': 280, 'h': 336}], [{'x': 48, 'y': 140, 'w': 280, 'h': 336}, {'x': 340, 'y': 140, 'w': 280, 'h': 336}, {'x': 632, 'y': 140, 'w': 280, 'h': 336}], [{'x': 48, 'y': 140, 'w': 280, 'h': 336}, {'x': 340, 'y': 140, 'w': 280, 'h': 336}, {'x': 632, 'y': 140, 'w': 280, 'h': 336}]]"
+   },
+   {
+    "name": "960x540 界面不存在「双选」字样（画布文本实测）",
+    "pass": true,
+    "detail": "{'hasShuangxuan': False, 'hasDanxuan': True, 'len': 652}"
+   },
+   {
+    "name": "960x540 无 console/page 错误",
+    "pass": true,
+    "detail": "[]"
+   },
+   {
+    "name": "960x540 奇遇面板：2–3 个不同后果选项 + 卡面规范 0 违规 + 无重抽",
+    "pass": true,
+    "detail": "{'active': True, 'kind': 'encounter', 'title': '奇遇 · 海雾低语', 'hideReroll': True, 'choices': [{'id': 'enc:fogWhisper:fogFollow', 'title': '循声深入', 'rule': '雾里可能是道具，也可能是 15% 船体代价', 'tag': '未知', 'effect': 'fogUnknown'}, {'id': 'enc:fogWhisper:fogGuard', 'title': '守灯不动', 'rule': '守住灯火：护免 2 秒，免费重抽 +1', 'tag': '资源', 'effect': 'guardReroll'}], 'spec': {'checked': 2, 'violations': []}}"
+   },
+   {
+    "name": "390x844 三选一面板：单选且 3 张卡",
+    "pass": true,
+    "detail": "{'active': True, 'picksRequired': 1, 'picksLeft': 1, 'cardN': 3, 'choices': [{'id': 'dolphin', 'title': '获得 海豚伙伴', 'name': '海豚伙伴', 'verb': '召唤', 'rule': '放海豚：让它自己追咬漏网鱼', 'level': '新武器 · 召唤', 'evolve': False, 'pity': False, 'rarity': 'epic'}, {'id': 'trawl', 'title': '获得 拖网', 'name': '拖网', 'verb': '拖网', 'rule': '拖网：开船绕鱼群，用船尾兜一遍', 'level': '新武器 · 拖曳', 'evolve': False, 'pity': False, 'rarity': 'epic'}, {'id': 'lantern', 'title': '照明灯笼', 'name': '照明灯笼', 'verb': '聚怪', 'rule': '扩灯域：诱怪半径 140，聚更多', 'level': 'Lv1 → Lv2', 'evolve': False, 'pity': False, 'rarity': 'common'}], 'spec': {'checked': 3, 'violations': []}, 'cards': [{'x': 8, 'y': 184, 'w': 374, 'h': 168}, {'x': 8, 'y': 360, 'w': 374, 'h': 168}, {'x': 8, 'y': 536, 'w': 374, 'h': 168}], 'mode': 'stacked', 'header': {'x': 8, 'y': 100, 'w': 374, 'h': 76, 'gap': 8}, 'reroll': {'x': 115, 'y': 712, 'w': 160, 'h': 34}}"
+   },
+   {
+    "name": "390x844 卡面规范 0 违规（名称≤6/规则≤2行/进化1行）",
+    "pass": true,
+    "detail": "[{'checked': 3, 'violations': []}, {'checked': 3, 'violations': []}, {'checked': 3, 'violations': []}]"
+   },
+   {
+    "name": "390x844 三张牌同面板无重复（id/卡面）",
+    "pass": true,
+    "detail": "[['dolphin', 'trawl', 'lantern'], ['dolphin', 'compass', 'repair'], ['net', 'tide', 'lightning']]"
+   },
+   {
+    "name": "390x844 三张牌至少两张动词不同 + 每张有动词/一句动作规则",
+    "pass": true,
+    "detail": "[[('召唤', '放海豚：让它自己追咬漏网鱼'), ('拖网', '拖网：开船绕鱼群，用船尾兜一遍'), ('聚怪', '扩灯域：诱怪半径 140，聚更多')], [('召唤', '多放海豚：2 只绕船补刀'), ('引雷', '校罗盘引雷：连锁范围 +15%，往湿鱼堆劈'), ('抢修', '抢修 30% 船体解毒解电 · 马上再战')], [('闷烧', '补渔网闷烧：烧更久、油更稠，留鱼在火里'), ('控场', '借潮汐控场：涡更大、湿更久，守涡心打'), ('引雷', '引雷多跳：连锁 +1·伤害 13')]]"
+   },
+   {
+    "name": "390x844 卡片几何不重叠且在屏内",
+    "pass": true,
+    "detail": "[[{'x': 8, 'y': 184, 'w': 374, 'h': 168}, {'x': 8, 'y': 360, 'w': 374, 'h': 168}, {'x': 8, 'y': 536, 'w': 374, 'h': 168}], [{'x': 8, 'y': 184, 'w': 374, 'h': 168}, {'x': 8, 'y': 360, 'w': 374, 'h': 168}, {'x': 8, 'y': 536, 'w': 374, 'h': 168}], [{'x': 8, 'y': 184, 'w': 374, 'h': 168}, {'x': 8, 'y': 360, 'w': 374, 'h': 168}, {'x': 8, 'y': 536, 'w': 374, 'h': 168}]]"
+   },
+   {
+    "name": "390x844 界面不存在「双选」字样（画布文本实测）",
+    "pass": true,
+    "detail": "{'hasShuangxuan': False, 'hasDanxuan': True, 'len': 652}"
+   },
+   {
+    "name": "390x844 无 console/page 错误",
+    "pass": true,
+    "detail": "[]"
+   },
+   {
+    "name": "390x844 奇遇面板：2–3 个不同后果选项 + 卡面规范 0 违规 + 无重抽",
+    "pass": true,
+    "detail": "{'active': True, 'kind': 'encounter', 'title': '奇遇 · 海雾低语', 'hideReroll': True, 'choices': [{'id': 'enc:fogWhisper:fogFollow', 'title': '循声深入', 'rule': '雾里可能是道具，也可能是 15% 船体代价', 'tag': '未知', 'effect': 'fogUnknown'}, {'id': 'enc:fogWhisper:fogGuard', 'title': '守灯不动', 'rule': '守住灯火：护免 2 秒，免费重抽 +1', 'tag': '资源', 'effect': 'guardReroll'}], 'spec': {'checked': 2, 'violations': []}}"
+   },
+   {
+    "name": "320x568 三选一面板：单选且 3 张卡",
+    "pass": true,
+    "detail": "{'active': True, 'picksRequired': 1, 'picksLeft': 1, 'cardN': 3, 'choices': [{'id': 'dolphin', 'title': '获得 海豚伙伴', 'name': '海豚伙伴', 'verb': '召唤', 'rule': '放海豚：让它自己追咬漏网鱼', 'level': '新武器 · 召唤', 'evolve': False, 'pity': False, 'rarity': 'epic'}, {'id': 'trawl', 'title': '获得 拖网', 'name': '拖网', 'verb': '拖网', 'rule': '拖网：开船绕鱼群，用船尾兜一遍', 'level': '新武器 · 拖曳', 'evolve': False, 'pity': False, 'rarity': 'epic'}, {'id': 'lantern', 'title': '照明灯笼', 'name': '照明灯笼', 'verb': '聚怪', 'rule': '扩灯域：诱怪半径 140，聚更多', 'level': 'Lv1 → Lv2', 'evolve': False, 'pity': False, 'rarity': 'common'}], 'spec': {'checked': 3, 'violations': []}, 'cards': [{'x': 8, 'y': 172, 'w': 304, 'h': 126}, {'x': 8, 'y': 306, 'w': 304, 'h': 126}, {'x': 8, 'y': 440, 'w': 304, 'h': 126}], 'mode': 'stacked', 'header': {'x': 8, 'y': 100, 'w': 304, 'h': 64, 'gap': 8}, 'reroll': {'x': 80, 'y': 574, 'w': 160, 'h': 34}}"
+   },
+   {
+    "name": "320x568 卡面规范 0 违规（名称≤6/规则≤2行/进化1行）",
+    "pass": true,
+    "detail": "[{'checked': 3, 'violations': []}, {'checked': 3, 'violations': []}, {'checked': 3, 'violations': []}]"
+   },
+   {
+    "name": "320x568 三张牌同面板无重复（id/卡面）",
+    "pass": true,
+    "detail": "[['dolphin', 'trawl', 'lantern'], ['dolphin', 'compass', 'repair'], ['net', 'tide', 'lightning']]"
+   },
+   {
+    "name": "320x568 三张牌至少两张动词不同 + 每张有动词/一句动作规则",
+    "pass": true,
+    "detail": "[[('召唤', '放海豚：让它自己追咬漏网鱼'), ('拖网', '拖网：开船绕鱼群，用船尾兜一遍'), ('聚怪', '扩灯域：诱怪半径 140，聚更多')], [('召唤', '多放海豚：2 只绕船补刀'), ('引雷', '校罗盘引雷：连锁范围 +15%，往湿鱼堆劈'), ('抢修', '抢修 30% 船体解毒解电 · 马上再战')], [('闷烧', '补渔网闷烧：烧更久、油更稠，留鱼在火里'), ('控场', '借潮汐控场：涡更大、湿更久，守涡心打'), ('引雷', '引雷多跳：连锁 +1·伤害 13')]]"
+   },
+   {
+    "name": "320x568 卡片几何不重叠且在屏内",
+    "pass": true,
+    "detail": "[[{'x': 8, 'y': 172, 'w': 304, 'h': 126}, {'x': 8, 'y': 306, 'w': 304, 'h': 126}, {'x': 8, 'y': 440, 'w': 304, 'h': 126}], [{'x': 8, 'y': 172, 'w': 304, 'h': 126}, {'x': 8, 'y': 306, 'w': 304, 'h': 126}, {'x': 8, 'y': 440, 'w': 304, 'h': 126}], [{'x': 8, 'y': 172, 'w': 304, 'h': 126}, {'x': 8, 'y': 306, 'w': 304, 'h': 126}, {'x': 8, 'y': 440, 'w': 304, 'h': 126}]]"
+   },
+   {
+    "name": "320x568 界面不存在「双选」字样（画布文本实测）",
+    "pass": true,
+    "detail": "{'hasShuangxuan': False, 'hasDanxuan': True, 'len': 642}"
+   },
+   {
+    "name": "320x568 无 console/page 错误",
+    "pass": true,
+    "detail": "[]"
+   },
+   {
+    "name": "320x568 奇遇面板：2–3 个不同后果选项 + 卡面规范 0 违规 + 无重抽",
+    "pass": true,
+    "detail": "{'active': True, 'kind': 'encounter', 'title': '奇遇 · 海雾低语', 'hideReroll': True, 'choices': [{'id': 'enc:fogWhisper:fogFollow', 'title': '循声深入', 'rule': '雾里可能是道具，也可能是 15% 船体代价', 'tag': '未知', 'effect': 'fogUnknown'}, {'id': 'enc:fogWhisper:fogGuard', 'title': '守灯不动', 'rule': '守住灯火：护免 2 秒，免费重抽 +1', 'tag': '资源', 'effect': 'guardReroll'}], 'spec': {'checked': 2, 'violations': []}}"
+   },
+   {
+    "name": "P21-01 配置 picksPerLevel=1 / pityAt=80 / repairCap=3",
+    "pass": true,
+    "detail": "{'picks': 1, 'pityAt': 80, 'repairCap': 3}"
+   },
+   {
+    "name": "单选流程：选 1 张后面板关闭、待选归零",
+    "pass": true,
+    "detail": "{'active': False, 'picksLeft': 0, 'pending': 0, 'picksRequired': 1}"
+   },
+   {
+    "name": "连开面板：下一面板 gate≥0.42s（0.4s 内无法再点，避免双面板闪过）",
+    "pass": true,
+    "detail": "{'active': True, 'gate': 0.42, 'pending': 1, 'kind': 'level'}"
+   },
+   {
+    "name": "1:20 保底：80s 仍未进化时打开一次性自选面板（3 条已持有武器进化，不自动挑）",
+    "pass": true,
+    "detail": "{'active': True, 'kind': 'pity', 'choices': [{'id': 'pityEvolve:mine', 'kind': 'mine', 'evolve': True, 'pity': True, 'verb': '布雷', 'rule': '1:20 保底：自选深渊雷区，立刻形态质变'}, {'id': 'pityEvolve:whirlpool', 'kind': 'whirlpool', 'evolve': True, 'pity': True, 'verb': '卷场', 'rule': '1:20 保底：自选深渊潮汐，立刻形态质变'}, {'id': 'pityEvolve:broadside', 'kind': 'broadside', 'evolve': True, 'pity': True, 'verb': '齐射', 'rule': '1:20 保底：自选连环炮阵，立刻形态质变'}], 'picksRequired': 1, 't': 80.03, 'pityLast': {'t': 80.03, 'kinds': ['broadside', 'whirlpool', 'mine']}}"
+   },
+   {
+    "name": "1:20 保底：玩家自选后确实进化 1 次，且不再触发第二次保底",
+    "pass": true,
+    "detail": "{'evolved': 1, 'active': False, 'pityUsed': True, 'second': {'active': False, 'kind': 'pity', 'pending': False}}"
+   },
+   {
+    "name": "已进化则 1:20 不出保底面板（不重复保送）",
+    "pass": true,
+    "detail": "{'evolved': 2, 'pityUsed': True, 'pending': False, 'active': False, 'pityLast': None}"
+   },
+   {
+    "name": "160 次抽样：三选始终 3 张、无同面板重复、≥2 个不同动词、每张有动词+一句动作规则",
+    "pass": true,
+    "detail": "{'offers': 160, 'badVerbs': 0, 'dupPanel': 0, 'noRule': 0}"
+   },
+   {
+    "name": "取消自动保送配对：只持有舷炮时风帆不被强制刷出（<40% 面板）",
+    "pass": true,
+    "detail": "{'sailRate': 0.006, 'broadSeen': 160, 'offers': 160}"
+   },
+   {
+    "name": "取消自动保送配对：分支进化不再强制成对塞进面板（<30%）且仍会自然出现",
+    "pass": true,
+    "detail": "{'pairBoth': 9, 'evoSeen': 88, 'n2': 120}"
+   },
+   {
+    "name": "v1.1 第 1 次升级固定卡牌教学（前 2 面板不出奇遇，抬头/提示含卡牌教学）",
+    "pass": true,
+    "detail": "[{'i': 1, 'kind': 'level', 'title': '卡牌教学 · 三选一', 'hint': '卡牌教学 · 三张牌动词不同，只拿 1 张', 'hideReroll': False, 'picks': 1, 'choices': [{'id': 'sail', 'title': '风帆', 'verb': '提速', 'rule': '拉满帆绕后：航速 +6%，甩开追兵', 'level': 'Lv0 → Lv1', 'enc': False, 'tag': None, 'effect': None}, {'id': 'broadside', 'title': '舷侧火炮', 'verb': '齐射', 'rule': '贴舷加炮：每舷 3 发·伤害 7', 'level': 'Lv1 → Lv2', 'enc': False, 'tag': None, 'effect': None}, {'id': 'whaleoil', 'title': '获得 鲸油喷筒', 'verb': '铺油', 'rule': '喷鲸油：朝前泼油，把鱼留在油里', 'level': '新武器 · 喷油', 'enc': False, 'tag': None, 'effect': None}]}, {'i': 2, 'kind': 'level', 'title': '卡牌教学 · 三选一', 'hint': '卡牌教学 · 三张牌动词不同，只拿 1 张', 'hideReroll': False, 'picks': 1, 'choices': [{'id': 'barnacle', 'title': '藤壶敷甲', 'verb': '反制', 'rule': '敷藤壶：撞船的鱼被拖慢并吃易伤', 'level': 'Lv0 → Lv1', 'enc': False, 'tag': None, 'effect': None}, {'id': 'trawl', 'title': '获得 拖网', 'verb': '拖网', 'rule': '拖网：开船绕鱼群，用船尾兜一"
+   },
+   {
+    "name": "奇遇每局 1–2 次且不每次升级都出（9 次成长选择中实测）",
+    "pass": true,
+    "detail": "{'encounterCount': 1, 'kinds': ['level', 'level', 'encounter', 'level', 'level', 'level', 'level', 'level', 'level']}"
+   },
+   {
+    "name": "奇遇给 2–3 个后果不同的选择（标签≥2类、效果互异、非纯数值，只拿 1 个）",
+    "pass": true,
+    "detail": "[{'title': '奇遇 · 沉船暗格', 'choices': [{'id': 'enc:wreckCache:wreckOpen', 'title': '撬开暗格', 'verb': '赌', 'rule': '得 1 件道具，同时惊动 6 条鱼围上来', 'level': '奇遇 · 风险', 'enc': True, 'tag': '风险', 'effect': 'lootAmbush'}, {'id': 'enc:wreckCache:wreckPlate', 'title': '拆铜板', 'verb': '修', 'rule': '回 25% 船体，但本局潮涌上限 -1', 'level': '奇遇 · 代价', 'enc': True, 'tag': '代价', 'effect': 'healSurgeCost'}, {'id': 'enc:wreckCache:wreckMark', 'title': '记下位置', 'verb': '记', 'rule': '本局免费重抽 +1，并回 10% 船体', 'level': '奇遇 · 资源', 'enc': True, 'tag': '资源', 'effect': 'rerollHeal'}]}]"
+   },
+   {
+    "name": "10 条奇遇后果 effect 均真实改变玩法状态（回血/道具/刷鱼/护免/重抽/潮涌阈值或上限）",
+    "pass": true,
+    "detail": "[{'ef': 'lootAmbush', 'changed': True}, {'ef': 'healSurgeCost', 'changed': True}, {'ef': 'rerollHeal', 'changed': True}, {'ef': 'bellSpawn', 'changed': True}, {'ef': 'bellThreshold', 'changed': True}, {'ef': 'barrelUnknown', 'changed': True}, {'ef': 'burnRingRisk', 'changed': True}, {'ef': 'healGuard', 'changed': True}, {'ef': 'fogUnknown', 'changed': True}, {'ef': 'guardReroll', 'changed': True}]"
+   },
+   {
+    "name": "保留 3 个清晰流派空间（侧舷炮击 / 撞角冲撞 / 区域召唤）",
+    "pass": true,
+    "detail": "[{'id': 'gunner', 'name': '侧舷炮击', 'core': 6}, {'id': 'ram', 'name': '撞角冲撞', 'core': 4}, {'id': 'control', 'name': '区域/召唤控制', 'core': 10}]"
+   },
+   {
+    "name": "每把核心武器至少 1 张改变站位的配合牌（数据与 config 对齐）",
+    "pass": true,
+    "detail": "{'pillars': [{'id': 'gunner', 'name': '侧舷炮击', 'core': 6}, {'id': 'ram', 'name': '撞角冲撞', 'core': 4}, {'id': 'control', 'name': '区域/召唤控制', 'core': 10}], 'missing': [], 'partnerWeapons': 15}"
+   }
+  ],
+  "screenshots": [
+   {
+    "view": "1280x720",
+    "shot": "docs/review/p21/01/screenshots/p21_01_upgrade_1280x720.png",
+    "cards": [
+     {
+      "id": "dolphin",
+      "title": "获得 海豚伙伴",
+      "name": "海豚伙伴",
+      "verb": "召唤",
+      "rule": "放海豚：让它自己追咬漏网鱼",
+      "level": "新武器 · 召唤",
+      "evolve": false,
+      "pity": false,
+      "rarity": "epic"
+     },
+     {
+      "id": "trawl",
+      "title": "获得 拖网",
+      "name": "拖网",
+      "verb": "拖网",
+      "rule": "拖网：开船绕鱼群，用船尾兜一遍",
+      "level": "新武器 · 拖曳",
+      "evolve": false,
+      "pity": false,
+      "rarity": "epic"
+     },
+     {
+      "id": "lantern",
+      "title": "照明灯笼",
+      "name": "照明灯笼",
+      "verb": "聚怪",
+      "rule": "扩灯域：诱怪半径 140，聚更多",
+      "level": "Lv1 → Lv2",
+      "evolve": false,
+      "pity": false,
+      "rarity": "common"
+     }
+    ]
+   },
+   {
+    "view": "1280x720",
+    "shot": "docs/review/p21/01/screenshots/p21_01_encounter_1280x720.png",
+    "encounter": {
+     "active": true,
+     "kind": "encounter",
+     "title": "奇遇 · 海雾低语",
+     "hideReroll": true,
+     "choices": [
+      {
+       "id": "enc:fogWhisper:fogFollow",
+       "title": "循声深入",
+       "rule": "雾里可能是道具，也可能是 15% 船体代价",
+       "tag": "未知",
+       "effect": "fogUnknown"
+      },
+      {
+       "id": "enc:fogWhisper:fogGuard",
+       "title": "守灯不动",
+       "rule": "守住灯火：护免 2 秒，免费重抽 +1",
+       "tag": "资源",
+       "effect": "guardReroll"
+      }
+     ],
+     "spec": {
+      "checked": 2,
+      "violations": []
+     }
+    }
+   },
+   {
+    "view": "960x540",
+    "shot": "docs/review/p21/01/screenshots/p21_01_upgrade_960x540.png",
+    "cards": [
+     {
+      "id": "dolphin",
+      "title": "获得 海豚伙伴",
+      "name": "海豚伙伴",
+      "verb": "召唤",
+      "rule": "放海豚：让它自己追咬漏网鱼",
+      "level": "新武器 · 召唤",
+      "evolve": false,
+      "pity": false,
+      "rarity": "epic"
+     },
+     {
+      "id": "trawl",
+      "title": "获得 拖网",
+      "name": "拖网",
+      "verb": "拖网",
+      "rule": "拖网：开船绕鱼群，用船尾兜一遍",
+      "level": "新武器 · 拖曳",
+      "evolve": false,
+      "pity": false,
+      "rarity": "epic"
+     },
+     {
+      "id": "lantern",
+      "title": "照明灯笼",
+      "name": "照明灯笼",
+      "verb": "聚怪",
+      "rule": "扩灯域：诱怪半径 140，聚更多",
+      "level": "Lv1 → Lv2",
+      "evolve": false,
+      "pity": false,
+      "rarity": "common"
+     }
+    ]
+   },
+   {
+    "view": "960x540",
+    "shot": "docs/review/p21/01/screenshots/p21_01_encounter_960x540.png",
+    "encounter": {
+     "active": true,
+     "kind": "encounter",
+     "title": "奇遇 · 海雾低语",
+     "hideReroll": true,
+     "choices": [
+      {
+       "id": "enc:fogWhisper:fogFollow",
+       "title": "循声深入",
+       "rule": "雾里可能是道具，也可能是 15% 船体代价",
+       "tag": "未知",
+       "effect": "fogUnknown"
+      },
+      {
+       "id": "enc:fogWhisper:fogGuard",
+       "title": "守灯不动",
+       "rule": "守住灯火：护免 2 秒，免费重抽 +1",
+       "tag": "资源",
+       "effect": "guardReroll"
+      }
+     ],
+     "spec": {
+      "checked": 2,
+      "violations": []
+     }
+    }
+   },
+   {
+    "view": "390x844",
+    "shot": "docs/review/p21/01/screenshots/p21_01_upgrade_390x844.png",
+    "cards": [
+     {
+      "id": "dolphin",
+      "title": "获得 海豚伙伴",
+      "name": "海豚伙伴",
+      "verb": "召唤",
+      "rule": "放海豚：让它自己追咬漏网鱼",
+      "level": "新武器 · 召唤",
+      "evolve": false,
+      "pity": false,
+      "rarity": "epic"
+     },
+     {
+      "id": "trawl",
+      "title": "获得 拖网",
+      "name": "拖网",
+      "verb": "拖网",
+      "rule": "拖网：开船绕鱼群，用船尾兜一遍",
+      "level": "新武器 · 拖曳",
+      "evolve": false,
+      "pity": false,
+      "rarity": "epic"
+     },
+     {
+      "id": "lantern",
+      "title": "照明灯笼",
+      "name": "照明灯笼",
+      "verb": "聚怪",
+      "rule": "扩灯域：诱怪半径 140，聚更多",
+      "level": "Lv1 → Lv2",
+      "evolve": false,
+      "pity": false,
+      "rarity": "common"
+     }
+    ]
+   },
+   {
+    "view": "390x844",
+    "shot": "docs/review/p21/01/screenshots/p21_01_encounter_390x844.png",
+    "encounter": {
+     "active": true,
+     "kind": "encounter",
+     "title": "奇遇 · 海雾低语",
+     "hideReroll": true,
+     "choices": [
+      {
+       "id": "enc:fogWhisper:fogFollow",
+       "title": "循声深入",
+       "rule": "雾里可能是道具，也可能是 15% 船体代价",
+       "tag": "未知",
+       "effect": "fogUnknown"
+      },
+      {
+       "id": "enc:fogWhisper:fogGuard",
+       "title": "守灯不动",
+       "rule": "守住灯火：护免 2 秒，免费重抽 +1",
+       "tag": "资源",
+       "effect": "guardReroll"
+      }
+     ],
+     "spec": {
+      "checked": 2,
+      "violations": []
+     }
+    }
+   },
+   {
+    "view": "320x568",
+    "shot": "docs/review/p21/01/screenshots/p21_01_upgrade_320x568.png",
+    "cards": [
+     {
+      "id": "dolphin",
+      "title": "获得 海豚伙伴",
+      "name": "海豚伙伴",
+      "verb": "召唤",
+      "rule": "放海豚：让它自己追咬漏网鱼",
+      "level": "新武器 · 召唤",
+      "evolve": false,
+      "pity": false,
+      "rarity": "epic"
+     },
+     {
+      "id": "trawl",
+      "title": "获得 拖网",
+      "name": "拖网",
+      "verb": "拖网",
+      "rule": "拖网：开船绕鱼群，用船尾兜一遍",
+      "level": "新武器 · 拖曳",
+      "evolve": false,
+      "pity": false,
+      "rarity": "epic"
+     },
+     {
+      "id": "lantern",
+      "title": "照明灯笼",
+      "name": "照明灯笼",
+      "verb": "聚怪",
+      "rule": "扩灯域：诱怪半径 140，聚更多",
+      "level": "Lv1 → Lv2",
+      "evolve": false,
+      "pity": false,
+      "rarity": "common"
+     }
+    ]
+   },
+   {
+    "view": "320x568",
+    "shot": "docs/review/p21/01/screenshots/p21_01_encounter_320x568.png",
+    "encounter": {
+     "active": true,
+     "kind": "encounter",
+     "title": "奇遇 · 海雾低语",
+     "hideReroll": true,
+     "choices": [
+      {
+       "id": "enc:fogWhisper:fogFollow",
+       "title": "循声深入",
+       "rule": "雾里可能是道具，也可能是 15% 船体代价",
+       "tag": "未知",
+       "effect": "fogUnknown"
+      },
+      {
+       "id": "enc:fogWhisper:fogGuard",
+       "title": "守灯不动",
+       "rule": "守住灯火：护免 2 秒，免费重抽 +1",
+       "tag": "资源",
+       "effect": "guardReroll"
+      }
+     ],
+     "spec": {
+      "checked": 2,
+      "violations": []
+     }
+    }
+   }
+  ]
+ },
+ "perf_micro": {
+  "update": {
+   "p50": 0,
+   "p95": 0,
+   "p99": 0.1,
+   "max": 0.9
+  },
+  "hudSurge": {
+   "p50": 0,
+   "p95": 0.1,
+   "p99": 0.2,
+   "max": 0.4
+  },
+  "hudEdge": {
+   "p50": 0,
+   "p95": 0.1,
+   "p99": 0.2,
+   "max": 1
+  },
+  "fish": 24,
+  "vfxQ": 2
+ },
+ "p21_08": {
+  "checks": [
+   {
+    "name": "潮涌触发：2.8s 窗口内 10 杀自动进入 3.8s 状态（无新按钮）",
+    "pass": true,
+    "detail": "{'count': 1, 'active': True, 'activeT': 3.8, 'meter': 0, 'shipSurgeT': 3.8, 'intervalBefore': 0.6, 'intervalDuring': 0.432, 'nearHp': 248, 'nearMoved': True, 'farHp': 300, 'eliteHp': 481.8, 'eliteMoved': False, 'bossUntouched': True, 'snd': ['surgeStart'], 'pierce': 1}"
+   },
+   {
+    "name": "潮涌增益：射速提升（interval ×0.72）、舷炮穿透 +1、船速字段生效",
+    "pass": true,
+    "detail": "{'before': 0.6, 'during': 0.432, 'pierce': 1}"
+   },
+   {
+    "name": "触发清场只伤普通鱼：范围内普通鱼掉血并被推、精英/远处不击退、Boss 不受影响",
+    "pass": true,
+    "detail": "{'count': 1, 'active': True, 'activeT': 3.8, 'meter': 0, 'shipSurgeT': 3.8, 'intervalBefore': 0.6, 'intervalDuring': 0.432, 'nearHp': 248, 'nearMoved': True, 'farHp': 300, 'eliteHp': 481.8, 'eliteMoved': False, 'bossUntouched': True, 'snd': ['surgeStart'], 'pierce': 1}"
+   },
+   {
+    "name": "状态音：触发 surgeStart / 结束 surgeEnd",
+    "pass": true,
+    "detail": "['surgeStart']"
+   },
+   {
+    "name": "退潮冷却：结束后 3s 内连杀不计；阈值递增为 22；每局上限 3 次",
+    "pass": true,
+    "detail": "{'duringCd': {'count': 1, 'meter': 0}, 'secondTh': {'count': 1, 'meter': 10, 'threshold': 22}, 'secondTrig': {'count': 2, 'active': True, 'snd': 'surgeStart'}, 'thirdTrig': {'count': 3, 'active': True}, 'cap': {'count': 3, 'active': False, 'max': 3}}"
+   },
+   {
+    "name": "窗口 2.8s 超时清零；开局 8s 前不计潮涌",
+    "pass": true,
+    "detail": "{'timeout': {'mid': 5, 'meterAfter': 0, 'comboT': 0}, 'early': {'count': 0, 'meter': 0}}"
+   },
+   {
+    "name": "手感包：重击顿帧 30–60ms 且不叠加（≤60ms）/ 进化慢动作 / Boss 转阶段慢动作",
+    "pass": true,
+    "detail": "{'heavy': {'hitstop': 0.051, 'stacked': 0.06}, 'evo': {'slowmo': 0.5, 'pendingLen': 0}, 'phase': {'slowmo': 0.16}}"
+   },
+   {
+    "name": "无 console/page 错误",
+    "pass": true,
+    "detail": "[]"
+   },
+   {
+    "name": "P21-08 v1.1 15/15 武器命中 ≥2 种反馈（闪白/火花/伤害数字/击退/短促音效）",
+    "pass": true,
+    "detail": "{'weak': [], 'summary': {'broadside': 6, 'lightning': 6, 'lantern': 6, 'dolphin': 6, 'whirlpool': 6, 'charge': 6, 'frost': 6, 'mine': 6, 'beacon': 6, 'ballista': 6, 'whalesong': 6, 'tentacle': 6, 'trawl': 6, 'depthcharge': 6, 'whaleoil': 6}}"
+   },
+   {
+    "name": "击杀有明确爆点（hitSpark）与连杀提示（HUD combo 递增）",
+    "pass": true,
+    "detail": "{'kills': 8, 'sparks': 4, 'combo': 8, 'comboFlash': 0, 'best': 8}"
+   },
+   {
+    "name": "1280x720 HUD 潮涌计量条/激活条在屏内且几何有效",
+    "pass": true,
+    "detail": "{'meter': {'x': 1134, 'y': 282, 'w': 126, 'h': 34}, 'active': {'x': 1134, 'y': 263, 'w': 126, 'h': 53}}"
+   },
+   {
+    "name": "1280x720 潮涌渲染无错误",
+    "pass": true,
+    "detail": "[]"
+   },
+   {
+    "name": "P21-08 性能增量（1280×720 新增代码）：_updateSurge p95<1ms、HUD 潮涌计量/边缘 p95<3ms（不引入逐帧卡顿）",
+    "pass": true,
+    "detail": "{'update': {'p50': 0, 'p95': 0, 'p99': 0.1, 'max': 0.9}, 'hudSurge': {'p50': 0, 'p95': 0.1, 'p99': 0.2, 'max': 0.4}, 'hudEdge': {'p50': 0, 'p95': 0.1, 'p99': 0.2, 'max': 1}, 'fish': 24, 'vfxQ': 2}"
+   },
+   {
+    "name": "960x540 HUD 潮涌计量条/激活条在屏内且几何有效",
+    "pass": true,
+    "detail": "{'meter': {'x': 814, 'y': 282, 'w': 126, 'h': 34}, 'active': {'x': 814, 'y': 263, 'w': 126, 'h': 53}}"
+   },
+   {
+    "name": "960x540 潮涌渲染无错误",
+    "pass": true,
+    "detail": "[]"
+   },
+   {
+    "name": "960x540 低端降级仍保留潮涌计量与边缘可读",
+    "pass": true,
+    "detail": "{'surgeScreen': {'x': 814, 'y': 263, 'w': 126, 'h': 53}, 'vfxQ': 0}"
+   },
+   {
+    "name": "390x844 HUD 潮涌计量条/激活条在屏内且几何有效",
+    "pass": true,
+    "detail": "{'meter': {'x': 244, 'y': 247, 'w': 126, 'h': 34}, 'active': {'x': 244, 'y': 228, 'w': 126, 'h': 53}}"
+   },
+   {
+    "name": "390x844 潮涌渲染无错误",
+    "pass": true,
+    "detail": "[]"
+   },
+   {
+    "name": "Boss 受击条：掉血后保留 hpLag 拖尾 + hurtK 白闪（不改变 Boss 数值/阶段）",
+    "pass": true,
+    "detail": "{'hp': 192, 'maxHp': 240, 'hpLag': 237, 'hurtK': 1, 'bossActive': True}"
+   }
+  ],
+  "hud": [
+   {
+    "view": "1280x720",
+    "meter": {
+     "x": 1134,
+     "y": 282,
+     "w": 126,
+     "h": 34
+    },
+    "w": 1280,
+    "h": 720,
+    "active": {
+     "x": 1134,
+     "y": 263,
+     "w": 126,
+     "h": 53
+    }
+   },
+   {
+    "view": "960x540",
+    "meter": {
+     "x": 814,
+     "y": 282,
+     "w": 126,
+     "h": 34
+    },
+    "w": 960,
+    "h": 540,
+    "active": {
+     "x": 814,
+     "y": 263,
+     "w": 126,
+     "h": 53
+    }
+   },
+   {
+    "view": "390x844",
+    "meter": {
+     "x": 244,
+     "y": 247,
+     "w": 126,
+     "h": 34
+    },
+    "w": 390,
+    "h": 844,
+    "active": {
+     "x": 244,
+     "y": 228,
+     "w": 126,
+     "h": 53
+    }
+   }
+  ],
+  "boss": {
+   "hp": 192,
+   "maxHp": 240,
+   "hpLag": 237,
+   "hurtK": 1,
+   "bossActive": true
+  }
+ },
+ "runs": {
+  "checks": [
+   {
+    "name": "3 局完整录制（180s 通关）日志已采集",
+    "pass": true,
+    "detail": "['sim1', 'sim3', 'sim2']"
+   },
+   {
+    "name": "连续 3 局至少 2 局出现奇遇（v1.1 验收）",
+    "pass": true,
+    "detail": "[2, 2, 2]"
+   },
+   {
+    "name": "第1局 8–10 次成长选择（单面板单选；奇遇替换其中 1–2 次）",
+    "pass": true,
+    "detail": "{'panels': 10, 'picks': 10, 'kinds': ['opening_supply', 'level', 'encounter', 'level', 'level', 'pity', 'level', 'encounter', 'level', 'level'], 'firstLevel': 23.57500000000033}"
+   },
+   {
+    "name": "第1局 无同面板重复牌 / 三选均 ≥2 动词 / 跨面板无完全重复",
+    "pass": true,
+    "detail": "{'dupInPanel': 0, 'dupIds': 0, 'badVerbOffers': 0, 'crossPanelDup': 0}"
+   },
+   {
+    "name": "第1局 奇遇 1–2 次（替换升级卡；首个面板固定卡牌教学）",
+    "pass": true,
+    "detail": "{'encounters': [{'t': 47.35, 'kind': 'encounter', 'title': '奇遇 · 漂来酒桶', 'hint': '奇遇 · 一只捆着铁箍的酒桶撞上船舷', 'picks': 1, 'pending': 1, 'choices': [{'id': 'enc:driftBarrel:barrelOpen', 'title': '劈开酒桶', 'verb': '赌', 'rule': '一半得道具，一半船体 -15% 并引来追鱼', 'level': '奇遇 · 未知', 'evolve': False, 'pity': False, 'filler': False, 'encounter': True, 'tag': '未知', 'effect': 'barrelUnknown'}, {'id': 'enc:driftBarrel:barrelBurn', 'title': '点火烧桶', 'verb': '烧', 'rule': '烧清船周普通鱼，但会招来 1 只精英', 'level': '奇遇 · 风险', 'evolve': False, 'pity': False, 'filler': False, 'encounter': True, 'tag': '风险', 'effect': 'burnRingRisk'}, {'id': 'enc:driftBarrel:barrelPush', 'title': '推回海里', 'verb': '稳', 'rule': '不贪：回 12% 船体并护免 1.5 秒', 'level': '奇遇 · 资源', 'evolve': False, 'pity': False, 'filler': False, 'encounter': True, 'tag': '资源', 'effect': 'healGuard'}]}, {'t': 126.94, 'kind': 'encounter', 'title': '奇遇 · 沉船暗格', 'hint': '奇遇 · 礁缝里卡着一只没锁"
+   },
+   {
+    "name": "第1局 潮涌每局 1–3 次",
+    "pass": true,
+    "detail": "{'surge': [{'t': 14.34, 'count': 1, 'kills': 19, 'hp': 115}, {'t': 30.18, 'count': 2, 'kills': 50, 'hp': 116}, {'t': 50.55, 'count': 3, 'kills': 96, 'hp': 102}], 'firstEvo': 80.02, 'evolutions': [{'t': 80.02, 'kind': 'broadside', 'variant': 'base'}], 'pity': [{'t': 80.02, 'evolved': 0}]}"
+   },
+   {
+    "name": "第1局 首进化 ≤ 80s 且 1:20 保底最多 1 次（无自动保送链）",
+    "pass": true,
+    "detail": "{'firstEvoAt': 80.02, 'pity': [{'t': 80.02, 'evolved': 0}], 'evolutions': [{'t': 80.02, 'kind': 'broadside', 'variant': 'base'}]}"
+   },
+   {
+    "name": "第2局 8–10 次成长选择（单面板单选；奇遇替换其中 1–2 次）",
+    "pass": true,
+    "detail": "{'panels': 10, 'picks': 10, 'kinds': ['opening_supply', 'level', 'encounter', 'level', 'level', 'pity', 'level', 'encounter', 'level', 'level'], 'firstLevel': 26.008333333333784}"
+   },
+   {
+    "name": "第2局 无同面板重复牌 / 三选均 ≥2 动词 / 跨面板无完全重复",
+    "pass": true,
+    "detail": "{'dupInPanel': 0, 'dupIds': 0, 'badVerbOffers': 0, 'crossPanelDup': 0}"
+   },
+   {
+    "name": "第2局 奇遇 1–2 次（替换升级卡；首个面板固定卡牌教学）",
+    "pass": true,
+    "detail": "{'encounters': [{'t': 51.42, 'kind': 'encounter', 'title': '奇遇 · 潮钟浮标', 'hint': '奇遇 · 浮标里传来闷钟声，鱼群在远处打转', 'picks': 1, 'pending': 1, 'choices': [{'id': 'enc:tideBell:bellRing', 'title': '敲钟聚鱼', 'verb': '引', 'rule': '敲响：12 条鱼绕船现身，清了就是荧光', 'level': '奇遇 · 未知', 'evolve': False, 'pity': False, 'filler': False, 'encounter': True, 'tag': '未知', 'effect': 'bellSpawn'}, {'id': 'enc:tideBell:bellTake', 'title': '拆钟带走', 'verb': '取', 'rule': '拆下铜钟：本局潮涌阈值 -2，更易爆发', 'level': '奇遇 · 资源', 'evolve': False, 'pity': False, 'filler': False, 'encounter': True, 'tag': '资源', 'effect': 'bellThreshold'}]}, {'t': 107.77, 'kind': 'encounter', 'title': '奇遇 · 沉船暗格', 'hint': '奇遇 · 礁缝里卡着一只没锁死的铜箱，潮水在退', 'picks': 1, 'pending': 1, 'choices': [{'id': 'enc:wreckCache:wreckOpen', 'title': '撬开暗格', 'verb': '赌', 'rule': '得 1 件道具，同时惊动 6 条鱼围上来', 'level': '奇遇 · 风险', 'evolve': False, 'pity': False, 'filler': False, 'encounter': True, "
+   },
+   {
+    "name": "第2局 潮涌每局 1–3 次",
+    "pass": true,
+    "detail": "{'surge': [{'t': 15.51, 'count': 1, 'kills': 21, 'hp': 113}, {'t': 53.02, 'count': 2, 'kills': 63, 'hp': 91}, {'t': 82.12, 'count': 3, 'kills': 160, 'hp': 45}], 'firstEvo': 80.02, 'evolutions': [{'t': 80.02, 'kind': 'broadside', 'variant': 'base'}], 'pity': [{'t': 80.02, 'evolved': 0}]}"
+   },
+   {
+    "name": "第2局 首进化 ≤ 80s 且 1:20 保底最多 1 次（无自动保送链）",
+    "pass": true,
+    "detail": "{'firstEvoAt': 80.02, 'pity': [{'t': 80.02, 'evolved': 0}], 'evolutions': [{'t': 80.02, 'kind': 'broadside', 'variant': 'base'}]}"
+   },
+   {
+    "name": "第3局 8–10 次成长选择（单面板单选；奇遇替换其中 1–2 次）",
+    "pass": true,
+    "detail": "{'panels': 10, 'picks': 10, 'kinds': ['opening_supply', 'level', 'encounter', 'level', 'level', 'pity', 'level', 'encounter', 'level', 'level'], 'firstLevel': 17.741666666666706}"
+   },
+   {
+    "name": "第3局 无同面板重复牌 / 三选均 ≥2 动词 / 跨面板无完全重复",
+    "pass": true,
+    "detail": "{'dupInPanel': 0, 'dupIds': 0, 'badVerbOffers': 0, 'crossPanelDup': 0}"
+   },
+   {
+    "name": "第3局 奇遇 1–2 次（替换升级卡；首个面板固定卡牌教学）",
+    "pass": true,
+    "detail": "{'encounters': [{'t': 42.45, 'kind': 'encounter', 'title': '奇遇 · 潮钟浮标', 'hint': '奇遇 · 浮标里传来闷钟声，鱼群在远处打转', 'picks': 1, 'pending': 1, 'choices': [{'id': 'enc:tideBell:bellRing', 'title': '敲钟聚鱼', 'verb': '引', 'rule': '敲响：12 条鱼绕船现身，清了就是荧光', 'level': '奇遇 · 未知', 'evolve': False, 'pity': False, 'filler': False, 'encounter': True, 'tag': '未知', 'effect': 'bellSpawn'}, {'id': 'enc:tideBell:bellTake', 'title': '拆钟带走', 'verb': '取', 'rule': '拆下铜钟：本局潮涌阈值 -2，更易爆发', 'level': '奇遇 · 资源', 'evolve': False, 'pity': False, 'filler': False, 'encounter': True, 'tag': '资源', 'effect': 'bellThreshold'}]}, {'t': 126.11, 'kind': 'encounter', 'title': '奇遇 · 沉船暗格', 'hint': '奇遇 · 礁缝里卡着一只没锁死的铜箱，潮水在退', 'picks': 1, 'pending': 1, 'choices': [{'id': 'enc:wreckCache:wreckOpen', 'title': '撬开暗格', 'verb': '赌', 'rule': '得 1 件道具，同时惊动 6 条鱼围上来', 'level': '奇遇 · 风险', 'evolve': False, 'pity': False, 'filler': False, 'encounter': True, "
+   },
+   {
+    "name": "第3局 潮涌每局 1–3 次",
+    "pass": true,
+    "detail": "{'surge': [{'t': 15.01, 'count': 1, 'kills': 24, 'hp': 82}, {'t': 30.45, 'count': 2, 'kills': 59, 'hp': 85}, {'t': 49.35, 'count': 3, 'kills': 100, 'hp': 102}], 'firstEvo': 80.02, 'evolutions': [{'t': 80.02, 'kind': 'broadside', 'variant': 'base'}], 'pity': [{'t': 80.02, 'evolved': 0}]}"
+   },
+   {
+    "name": "第3局 首进化 ≤ 80s 且 1:20 保底最多 1 次（无自动保送链）",
+    "pass": true,
+    "detail": "{'firstEvoAt': 80.02, 'pity': [{'t': 80.02, 'evolved': 0}], 'evolutions': [{'t': 80.02, 'kind': 'broadside', 'variant': 'base'}]}"
+   }
+  ],
+  "summary": [
+   {
+    "run": 1,
+    "seed": "sim1",
+    "arch": "gunner",
+    "encounters": [
+     {
+      "t": 47.35,
+      "kind": "encounter",
+      "title": "奇遇 · 漂来酒桶",
+      "hint": "奇遇 · 一只捆着铁箍的酒桶撞上船舷",
+      "picks": 1,
+      "pending": 1,
+      "choices": [
+       {
+        "id": "enc:driftBarrel:barrelOpen",
+        "title": "劈开酒桶",
+        "verb": "赌",
+        "rule": "一半得道具，一半船体 -15% 并引来追鱼",
+        "level": "奇遇 · 未知",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "未知",
+        "effect": "barrelUnknown"
+       },
+       {
+        "id": "enc:driftBarrel:barrelBurn",
+        "title": "点火烧桶",
+        "verb": "烧",
+        "rule": "烧清船周普通鱼，但会招来 1 只精英",
+        "level": "奇遇 · 风险",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "风险",
+        "effect": "burnRingRisk"
+       },
+       {
+        "id": "enc:driftBarrel:barrelPush",
+        "title": "推回海里",
+        "verb": "稳",
+        "rule": "不贪：回 12% 船体并护免 1.5 秒",
+        "level": "奇遇 · 资源",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "资源",
+        "effect": "healGuard"
+       }
+      ]
+     },
+     {
+      "t": 126.94,
+      "kind": "encounter",
+      "title": "奇遇 · 沉船暗格",
+      "hint": "奇遇 · 礁缝里卡着一只没锁死的铜箱，潮水在退",
+      "picks": 1,
+      "pending": 1,
+      "choices": [
+       {
+        "id": "enc:wreckCache:wreckOpen",
+        "title": "撬开暗格",
+        "verb": "赌",
+        "rule": "得 1 件道具，同时惊动 6 条鱼围上来",
+        "level": "奇遇 · 风险",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "风险",
+        "effect": "lootAmbush"
+       },
+       {
+        "id": "enc:wreckCache:wreckPlate",
+        "title": "拆铜板",
+        "verb": "修",
+        "rule": "回 25% 船体，但本局潮涌上限 -1",
+        "level": "奇遇 · 代价",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "代价",
+        "effect": "healSurgeCost"
+       },
+       {
+        "id": "enc:wreckCache:wreckMark",
+        "title": "记下位置",
+        "verb": "记",
+        "rule": "本局免费重抽 +1，并回 10% 船体",
+        "level": "奇遇 · 资源",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "资源",
+        "effect": "rerollHeal"
+       }
+      ]
+     }
+    ],
+    "encounterCount": 2,
+    "firstPanel": {
+     "kind": "opening_supply",
+     "title": "卡牌教学 · 三选一",
+     "hint": "开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张"
+    },
+    "win": true,
+    "duration": 180.02,
+    "level": 10,
+    "mapStyle": "isles",
+    "mapTemplate": "群岛散布",
+    "panels": 10,
+    "picks": 10,
+    "levelUps": 10,
+    "firstLevelAt": 23.57500000000033,
+    "firstEvoAt": 80.02,
+    "evolutions": [
+     {
+      "t": 80.02,
+      "kind": "broadside",
+      "variant": "base"
+     }
+    ],
+    "pity": [
+     {
+      "t": 80.02,
+      "evolved": 0
+     }
+    ],
+    "surge": [
+     {
+      "t": 14.34,
+      "count": 1,
+      "kills": 19,
+      "hp": 115
+     },
+     {
+      "t": 30.18,
+      "count": 2,
+      "kills": 50,
+      "hp": 116
+     },
+     {
+      "t": 50.55,
+      "count": 3,
+      "kills": 96,
+      "hp": 102
+     }
+    ],
+    "surgeCount": 3,
+    "surgeEnd": [
+     {
+      "t": 18.18,
+      "count": 1
+     },
+     {
+      "t": 34.02,
+      "count": 2
+     },
+     {
+      "t": 54.38,
+      "count": 3
+     }
+    ],
+    "dupInPanel": 0,
+    "dupIds": 0,
+    "crossPanelDup": 0,
+    "badVerbOffers": 0,
+    "onePickViolations": 0,
+    "panelKinds": [
+     "opening_supply",
+     "level",
+     "encounter",
+     "level",
+     "level",
+     "pity",
+     "level",
+     "encounter",
+     "level",
+     "level"
+    ],
+    "panelVerbs": [
+     [
+      "减速",
+      "齐射",
+      "卷场"
+     ],
+     [
+      "冲撞",
+      "扫射",
+      "齐射"
+     ],
+     [
+      "赌",
+      "烧",
+      "稳"
+     ],
+     [
+      "召唤",
+      "冲撞",
+      "齐射"
+     ],
+     [
+      "冲撞",
+      "拖网",
+      "传火"
+     ],
+     [
+      "震场",
+      "召唤",
+      "齐射"
+     ],
+     [
+      "传火",
+      "穿射",
+      "召唤"
+     ],
+     [
+      "赌",
+      "修",
+      "记"
+     ],
+     [
+      "闷烧",
+      "传火",
+      "引雷"
+     ],
+     [
+      "抢修",
+      "引雷",
+      "引雷"
+     ]
+    ],
+    "panelIds": [
+     [
+      "frost",
+      "broadside",
+      "whirlpool"
+     ],
+     [
+      "charge",
+      "beacon",
+      "broadside"
+     ],
+     [
+      "enc:driftBarrel:barrelOpen",
+      "enc:driftBarrel:barrelBurn",
+      "enc:driftBarrel:barrelPush"
+     ],
+     [
+      "dolphin",
+      "keel",
+      "broadside"
+     ],
+     [
+      "keel",
+      "trawl",
+      "ember"
+     ],
+     [
+      "whalesong",
+      "school",
+      "pityEvolve:broadside"
+     ],
+     [
+      "ember",
+      "ballista",
+      "tentacle"
+     ],
+     [
+      "enc:wreckCache:wreckOpen",
+      "enc:wreckCache:wreckPlate",
+      "enc:wreckCache:wreckMark"
+     ],
+     [
+      "net",
+      "ember",
+      "compass"
+     ],
+     [
+      "repair",
+      "compass",
+      "lightning"
+     ]
+    ],
+    "pickIds": [
+     "broadside",
+     "broadside",
+     "enc:driftBarrel:barrelOpen",
+     "keel",
+     "ember",
+     "pityEvolve:broadside",
+     "ember",
+     "enc:wreckCache:wreckOpen",
+     "compass",
+     "compass"
+    ],
+    "minChainGate": 0,
+    "allPanelsPausedNoDamage": true
+   },
+   {
+    "run": 2,
+    "seed": "sim3",
+    "arch": "gunner",
+    "encounters": [
+     {
+      "t": 51.42,
+      "kind": "encounter",
+      "title": "奇遇 · 潮钟浮标",
+      "hint": "奇遇 · 浮标里传来闷钟声，鱼群在远处打转",
+      "picks": 1,
+      "pending": 1,
+      "choices": [
+       {
+        "id": "enc:tideBell:bellRing",
+        "title": "敲钟聚鱼",
+        "verb": "引",
+        "rule": "敲响：12 条鱼绕船现身，清了就是荧光",
+        "level": "奇遇 · 未知",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "未知",
+        "effect": "bellSpawn"
+       },
+       {
+        "id": "enc:tideBell:bellTake",
+        "title": "拆钟带走",
+        "verb": "取",
+        "rule": "拆下铜钟：本局潮涌阈值 -2，更易爆发",
+        "level": "奇遇 · 资源",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "资源",
+        "effect": "bellThreshold"
+       }
+      ]
+     },
+     {
+      "t": 107.77,
+      "kind": "encounter",
+      "title": "奇遇 · 沉船暗格",
+      "hint": "奇遇 · 礁缝里卡着一只没锁死的铜箱，潮水在退",
+      "picks": 1,
+      "pending": 1,
+      "choices": [
+       {
+        "id": "enc:wreckCache:wreckOpen",
+        "title": "撬开暗格",
+        "verb": "赌",
+        "rule": "得 1 件道具，同时惊动 6 条鱼围上来",
+        "level": "奇遇 · 风险",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "风险",
+        "effect": "lootAmbush"
+       },
+       {
+        "id": "enc:wreckCache:wreckPlate",
+        "title": "拆铜板",
+        "verb": "修",
+        "rule": "回 25% 船体，但本局潮涌上限 -1",
+        "level": "奇遇 · 代价",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "代价",
+        "effect": "healSurgeCost"
+       },
+       {
+        "id": "enc:wreckCache:wreckMark",
+        "title": "记下位置",
+        "verb": "记",
+        "rule": "本局免费重抽 +1，并回 10% 船体",
+        "level": "奇遇 · 资源",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "资源",
+        "effect": "rerollHeal"
+       }
+      ]
+     }
+    ],
+    "encounterCount": 2,
+    "firstPanel": {
+     "kind": "opening_supply",
+     "title": "卡牌教学 · 三选一",
+     "hint": "开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张"
+    },
+    "win": true,
+    "duration": 180.02,
+    "level": 10,
+    "mapStyle": "abyss",
+    "mapTemplate": "开阔深渊",
+    "panels": 10,
+    "picks": 10,
+    "levelUps": 10,
+    "firstLevelAt": 26.008333333333784,
+    "firstEvoAt": 80.02,
+    "evolutions": [
+     {
+      "t": 80.02,
+      "kind": "broadside",
+      "variant": "base"
+     }
+    ],
+    "pity": [
+     {
+      "t": 80.02,
+      "evolved": 0
+     }
+    ],
+    "surge": [
+     {
+      "t": 15.51,
+      "count": 1,
+      "kills": 21,
+      "hp": 113
+     },
+     {
+      "t": 53.02,
+      "count": 2,
+      "kills": 63,
+      "hp": 91
+     },
+     {
+      "t": 82.12,
+      "count": 3,
+      "kills": 160,
+      "hp": 45
+     }
+    ],
+    "surgeCount": 3,
+    "surgeEnd": [
+     {
+      "t": 19.34,
+      "count": 1
+     },
+     {
+      "t": 56.85,
+      "count": 2
+     },
+     {
+      "t": 85.96,
+      "count": 3
+     }
+    ],
+    "dupInPanel": 0,
+    "dupIds": 0,
+    "crossPanelDup": 0,
+    "badVerbOffers": 0,
+    "onePickViolations": 0,
+    "panelKinds": [
+     "opening_supply",
+     "level",
+     "encounter",
+     "level",
+     "level",
+     "pity",
+     "level",
+     "encounter",
+     "level",
+     "level"
+    ],
+    "panelVerbs": [
+     [
+      "齐射",
+      "聚怪",
+      "冲撞"
+     ],
+     [
+      "装填",
+      "齐射",
+      "召唤"
+     ],
+     [
+      "引",
+      "取"
+     ],
+     [
+      "引雷",
+      "冲撞",
+      "装填"
+     ],
+     [
+      "引雷",
+      "拖网",
+      "远投"
+     ],
+     [
+      "提速",
+      "齐射",
+      "抢修"
+     ],
+     [
+      "引雷",
+      "布雷",
+      "召唤"
+     ],
+     [
+      "赌",
+      "修",
+      "记"
+     ],
+     [
+      "冲撞",
+      "拖拽",
+      "铺油"
+     ],
+     [
+      "引雷",
+      "冲撞",
+      "卷场"
+     ]
+    ],
+    "panelIds": [
+     [
+      "broadside",
+      "lantern",
+      "charge"
+     ],
+     [
+      "loader",
+      "broadside",
+      "dolphin"
+     ],
+     [
+      "enc:tideBell:bellRing",
+      "enc:tideBell:bellTake"
+     ],
+     [
+      "compass",
+      "keel",
+      "loader"
+     ],
+     [
+      "compass",
+      "trawl",
+      "depthcharge"
+     ],
+     [
+      "sail",
+      "pityEvolve:broadside",
+      "repair"
+     ],
+     [
+      "compass",
+      "mine",
+      "tentacle"
+     ],
+     [
+      "enc:wreckCache:wreckOpen",
+      "enc:wreckCache:wreckPlate",
+      "enc:wreckCache:wreckMark"
+     ],
+     [
+      "ram",
+      "undertow",
+      "whaleoil"
+     ],
+     [
+      "lightning",
+      "ram",
+      "whirlpool"
+     ]
+    ],
+    "pickIds": [
+     "broadside",
+     "loader",
+     "enc:tideBell:bellRing",
+     "compass",
+     "compass",
+     "pityEvolve:broadside",
+     "compass",
+     "enc:wreckCache:wreckOpen",
+     "ram",
+     "ram"
+    ],
+    "minChainGate": 0,
+    "allPanelsPausedNoDamage": true
+   },
+   {
+    "run": 3,
+    "seed": "sim2",
+    "arch": "control",
+    "encounters": [
+     {
+      "t": 42.45,
+      "kind": "encounter",
+      "title": "奇遇 · 潮钟浮标",
+      "hint": "奇遇 · 浮标里传来闷钟声，鱼群在远处打转",
+      "picks": 1,
+      "pending": 1,
+      "choices": [
+       {
+        "id": "enc:tideBell:bellRing",
+        "title": "敲钟聚鱼",
+        "verb": "引",
+        "rule": "敲响：12 条鱼绕船现身，清了就是荧光",
+        "level": "奇遇 · 未知",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "未知",
+        "effect": "bellSpawn"
+       },
+       {
+        "id": "enc:tideBell:bellTake",
+        "title": "拆钟带走",
+        "verb": "取",
+        "rule": "拆下铜钟：本局潮涌阈值 -2，更易爆发",
+        "level": "奇遇 · 资源",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "资源",
+        "effect": "bellThreshold"
+       }
+      ]
+     },
+     {
+      "t": 126.11,
+      "kind": "encounter",
+      "title": "奇遇 · 沉船暗格",
+      "hint": "奇遇 · 礁缝里卡着一只没锁死的铜箱，潮水在退",
+      "picks": 1,
+      "pending": 1,
+      "choices": [
+       {
+        "id": "enc:wreckCache:wreckOpen",
+        "title": "撬开暗格",
+        "verb": "赌",
+        "rule": "得 1 件道具，同时惊动 6 条鱼围上来",
+        "level": "奇遇 · 风险",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "风险",
+        "effect": "lootAmbush"
+       },
+       {
+        "id": "enc:wreckCache:wreckPlate",
+        "title": "拆铜板",
+        "verb": "修",
+        "rule": "回 25% 船体，但本局潮涌上限 -1",
+        "level": "奇遇 · 代价",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "代价",
+        "effect": "healSurgeCost"
+       },
+       {
+        "id": "enc:wreckCache:wreckMark",
+        "title": "记下位置",
+        "verb": "记",
+        "rule": "本局免费重抽 +1，并回 10% 船体",
+        "level": "奇遇 · 资源",
+        "evolve": false,
+        "pity": false,
+        "filler": false,
+        "encounter": true,
+        "tag": "资源",
+        "effect": "rerollHeal"
+       }
+      ]
+     }
+    ],
+    "encounterCount": 2,
+    "firstPanel": {
+     "kind": "opening_supply",
+     "title": "卡牌教学 · 三选一",
+     "hint": "开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张"
+    },
+    "win": true,
+    "duration": 180.02,
+    "level": 10,
+    "mapStyle": "lagoon",
+    "mapTemplate": "礁湖之眼",
+    "panels": 10,
+    "picks": 10,
+    "levelUps": 10,
+    "firstLevelAt": 17.741666666666706,
+    "firstEvoAt": 80.02,
+    "evolutions": [
+     {
+      "t": 80.02,
+      "kind": "broadside",
+      "variant": "base"
+     }
+    ],
+    "pity": [
+     {
+      "t": 80.02,
+      "evolved": 0
+     }
+    ],
+    "surge": [
+     {
+      "t": 15.01,
+      "count": 1,
+      "kills": 24,
+      "hp": 82
+     },
+     {
+      "t": 30.45,
+      "count": 2,
+      "kills": 59,
+      "hp": 85
+     },
+     {
+      "t": 49.35,
+      "count": 3,
+      "kills": 100,
+      "hp": 102
+     }
+    ],
+    "surgeCount": 3,
+    "surgeEnd": [
+     {
+      "t": 18.84,
+      "count": 1
+     },
+     {
+      "t": 34.28,
+      "count": 2
+     },
+     {
+      "t": 53.18,
+      "count": 3
+     }
+    ],
+    "dupInPanel": 0,
+    "dupIds": 0,
+    "crossPanelDup": 0,
+    "badVerbOffers": 0,
+    "onePickViolations": 0,
+    "panelKinds": [
+     "opening_supply",
+     "level",
+     "encounter",
+     "level",
+     "level",
+     "pity",
+     "level",
+     "encounter",
+     "level",
+     "level"
+    ],
+    "panelVerbs": [
+     [
+      "齐射",
+      "冲撞",
+      "召唤"
+     ],
+     [
+      "铺油",
+      "齐射",
+      "控场"
+     ],
+     [
+      "引",
+      "取"
+     ],
+     [
+      "布雷",
+      "远投",
+      "控场"
+     ],
+     [
+      "抢修",
+      "拖拽",
+      "冲撞"
+     ],
+     [
+      "传火",
+      "齐射",
+      "反制"
+     ],
+     [
+      "控场",
+      "引雷",
+      "卷场"
+     ],
+     [
+      "赌",
+      "修",
+      "记"
+     ],
+     [
+      "召唤",
+      "闷烧",
+      "拖拽"
+     ],
+     [
+      "扫射",
+      "穿射",
+      "拖拽"
+     ]
+    ],
+    "panelIds": [
+     [
+      "broadside",
+      "charge",
+      "school"
+     ],
+     [
+      "whaleoil",
+      "broadside",
+      "tide"
+     ],
+     [
+      "enc:tideBell:bellRing",
+      "enc:tideBell:bellTake"
+     ],
+     [
+      "mine",
+      "depthcharge",
+      "tide"
+     ],
+     [
+      "repair",
+      "undertow",
+      "ram"
+     ],
+     [
+      "ember",
+      "pityEvolve:broadside",
+      "barnacle"
+     ],
+     [
+      "tide",
+      "lightning",
+      "whirlpool"
+     ],
+     [
+      "enc:wreckCache:wreckOpen",
+      "enc:wreckCache:wreckPlate",
+      "enc:wreckCache:wreckMark"
+     ],
+     [
+      "tentacle",
+      "net",
+      "undertow"
+     ],
+     [
+      "beacon",
+      "ballista",
+      "undertow"
+     ]
+    ],
+    "pickIds": [
+     "broadside",
+     "tide",
+     "enc:tideBell:bellRing",
+     "tide",
+     "undertow",
+     "pityEvolve:broadside",
+     "tide",
+     "enc:wreckCache:wreckOpen",
+     "undertow",
+     "undertow"
+    ],
+    "minChainGate": 0,
+    "allPanelsPausedNoDamage": true
+   }
+  ]
+ }
+}
