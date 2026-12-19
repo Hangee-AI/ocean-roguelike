@@ -19,6 +19,9 @@ const UNLOCK_WEAPON = {
   tentacleUnlock: 'tentacle',
   frostUnlock: 'frost',
   whirlpoolUnlock: 'whirlpool',
+  cleaverUnlock: 'cleaver',
+  tetherUnlock: 'tether',
+  ricochetUnlock: 'ricochet',
 };
 
 export class Meta {
@@ -170,6 +173,9 @@ export class Meta {
       tentacleUnlock: this.level('tentacleUnlock') > 0,
       frostUnlock: this.level('frostUnlock') > 0,
       whirlpoolUnlock: this.level('whirlpoolUnlock') > 0,
+      cleaverUnlock: this.level('cleaverUnlock') > 0,
+      tetherUnlock: this.level('tetherUnlock') > 0,
+      ricochetUnlock: this.level('ricochetUnlock') > 0,
       skin: this.level('paint'),   // 0 原木 / 1 青铜 / 2 深渊 / 3 赤金
     };
   }

@@ -217,6 +217,9 @@ const EVO_INFO = {
   trawl: { name: '深渊拖网', color: C.brassHi },
   depthcharge: { name: '连环震爆', color: C.bone },
   whaleoil: { name: '燃海鲸油', color: C.brassHi },
+  cleaver: { name: '回澜斩', color: C.brassHi },
+  tether: { name: '绞海双索', color: C.brassHi },
+  ricochet: { name: '裂潮轮刃', color: C.bone },
 };
 
 // P18-A4 分支进化形态名与配色（与主进化同门槛二选一，演出/就绪横幅按所选形态显示）
@@ -239,6 +242,9 @@ const EVO_MORPH = {
   trawl: '双绞金网 · 停船不瘪',
   depthcharge: '四筒抛架 · 连环震爆',
   whaleoil: '双罐双管 · 双扇燃海',
+  cleaver: '横斧蓄势 · 环身回澜',
+  tether: '双索绕船 · 绞拽拖撞',
+  ricochet: '双刃回旋 · 潮印连爆',
 };
 const EVO_MORPH_BRANCH = {
   mine: '船头抛雷 · 青蓝猎环',
@@ -253,12 +259,14 @@ const BUILD_STRIP = [
   ['charge', '冲'], ['frost', '霜'], ['tentacle', '须'], ['mine', '炸'],
   ['beacon', '塔'], ['ballista', '弩'], ['whalesong', '歌'],
   ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
+  ['cleaver', '斧'], ['tether', '索'], ['ricochet', '刃'],
   ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
   ['loader', '填'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
 ];
 const EVO_STATES = ['cannon', 'lightning', 'whirlpool', 'frost', 'tentacle', 'mine', 'beacon',
-  'ballista', 'whalesong', 'trawl', 'depthcharge', 'whaleoil'];
+  'ballista', 'whalesong', 'trawl', 'depthcharge', 'whaleoil',
+  'cleaver', 'tether', 'ricochet'];
 
 // 进化配套被动（与 levelup.js 的 EVO_CHAIN 对齐，只取判定所需字段）：
 // 用于局内「进化就绪」提示，形态名复用 EVO_INFO。
@@ -267,6 +275,7 @@ const EVO_PARTNER = {
   frost: 'tide', tentacle: 'school', mine: 'tide',
   beacon: 'compass', ballista: 'keel', whalesong: 'school',
   trawl: 'tide', depthcharge: 'keel', whaleoil: 'net',
+  cleaver: 'ram', tether: 'tide', ricochet: 'ember',
 };
 
 // 战斗中心可读性（纯表现层，不改任何平衡数值）：

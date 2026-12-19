@@ -20,7 +20,12 @@ import { RunEvents } from './runEvents.js';
 // 本轮文件边界只允许改 levelup/menu/codexdata/hud，因此把保障挂在选卡面板入口与事件计划器外壳，
 // 不改 config/game 的数值与发牌概率：只替换一张既有非进化卡，不强制玩家选择。
 // 存档不可用（如 648 无头仿真壳）时关闭保障，保证既有平衡口径不被扰动。
-const P18_NEW_WEAPON_TAG = { trawl: '拖曳', depthcharge: '远投', whaleoil: '喷油' };
+const P18_NEW_WEAPON_TAG = {
+  trawl: '拖曳', depthcharge: '远投', whaleoil: '喷油',
+  cleaver: '蓄势', tether: '拖拽', ricochet: '连锁',
+};
+// P21-05：新档前三局优先保底露出三把 P21 新武器（在既有 P18 三把之前轮换）
+const P18_NEW_WEAPON_PRIORITY = ['cleaver', 'tether', 'ricochet'];
 const P18_NEW_EVENT_KINDS = P18_NEW.events.slice();
 const P18_RUN_EVENT_KINDS = ['driftChest', 'altar', 'merchant', 'stormEye', 'survivor', 'tideBell', 'wreckCache', 'fogLamp'];
 let _p18StorageProbe = null;
@@ -90,6 +95,9 @@ function p18WeaponUpgradeDesc(id, lv, W) {
   if (id === 'trawl') return `网长 ${W.length[lv]} · 伤害 ${W.damage[lv]}`;
   if (id === 'depthcharge') return `爆炸 ${W.damage[lv]} · 范围 ${W.radius[lv]}`;
   if (id === 'whaleoil') return `射程 ${W.range[lv]} · 油池 ${W.slickTime[lv]}s`;
+  if (id === 'cleaver') return `横扫 ${W.damage[lv]} · 射程 ${W.range[lv]}`;
+  if (id === 'tether') return `系留 ${W.hold[lv]}s · 拖撞 ${W.slam[lv]}`;
+  if (id === 'ricochet') return `弹射 ${W.bounces[lv]} · 潮爆 ${W.burstDmg[lv]}`;
   return W.desc || '升级';
 }
 
@@ -111,6 +119,9 @@ const EVO_CHAIN = {
   trawl: { name: '深渊拖网', withId: 'tide', withName: '潮汐共鸣' },
   depthcharge: { name: '连环震爆', withId: 'keel', withName: '破浪龙骨' },
   whaleoil: { name: '燃海鲸油', withId: 'net', withName: '渔网' },
+  cleaver: { name: '回澜斩', withId: 'ram', withName: '撞角' },
+  tether: { name: '绞海双索', withId: 'tide', withName: '潮汐共鸣' },
+  ricochet: { name: '裂潮轮刃', withId: 'ember', withName: '余烬引线' },
 };
 
 // 当前构筑摘要用的缩写（与 hud.js 的构筑条一致：同一件武器在两处用同一个字）
@@ -120,6 +131,7 @@ const BUILD_GLYPH = [
   ['charge', '冲'], ['frost', '霜'],
   ['tentacle', '须'], ['mine', '炸'], ['beacon', '塔'], ['ballista', '弩'],
   ['whalesong', '歌'], ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
+  ['cleaver', '斧'], ['tether', '索'], ['ricochet', '刃'],
   ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
   ['loader', '填'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
@@ -143,6 +155,9 @@ const WEAPON_CARD_RULE = {
   trawl: '船尾拖网·一路兜住身后鱼',
   depthcharge: '远投震爆·落远处最密鱼群',
   whaleoil: '喷油待燃·泼油让鱼变慢',
+  cleaver: '蓄势横扫·冲刺追加回斩',
+  tether: '甩索钩鱼·拖着鱼撞鱼',
+  ricochet: '弹射烙印·带印死亡引爆',
 };
 
 const PASSIVE_IDS = new Set(['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle']);
@@ -193,7 +208,6 @@ export class LevelUp {
   _p18EnsureNewWeapon(choices, weapons, evolved = null) {
     if (!p18BadgeActive() || !p18StorageOk() || p18RunCount() >= 3) return choices;
     if (!Array.isArray(choices) || !choices.length || !weapons) return choices;
-    if (choices.some((c) => c && !c.evolve && P18_NEW.weapons.includes(c.kind || c.id))) return choices;
     const BF = CONFIG.buildFocus || {};
     const passiveSet = new Set(BF.passives || []);
     const slots = (BF.slots && BF.slots.weapons) || 4;
@@ -202,7 +216,8 @@ export class LevelUp {
       if (!passiveSet.has(id) && (weapons[id] | 0) > 0) ownedActive++;
     }
     const taken = new Set(choices.map((c) => c && c.id).filter(Boolean));
-    const legal = P18_NEW.weapons.filter((id) => {
+    const legalPool = P18_NEW_WEAPON_PRIORITY.concat(P18_NEW.weapons.filter((id) => !P18_NEW_WEAPON_PRIORITY.includes(id)));
+    const legal = legalPool.filter((id) => {
       const W = CONFIG.weapons[id];
       if (!W) return false;
       const lv = weapons[id] | 0;
@@ -211,6 +226,11 @@ export class LevelUp {
       return lv > 0 || ownedActive < slots;
     });
     if (!legal.length) return choices;
+    const nextId = legal[this._p18InjectSeq % legal.length];
+    if (choices.some((c) => c && !c.evolve && (c.kind || c.id) === nextId)) {
+      this._p18InjectSeq++;
+      return choices;
+    }
     const id = legal[(this._p18InjectSeq++) % legal.length];
     const W = CONFIG.weapons[id];
     const lv = weapons[id] | 0;
@@ -247,6 +267,15 @@ export class LevelUp {
       if (isRelevant(c)) continue;
       ri = i;
       break;
+    }
+    // P21-05：新档前三局若三张都已能推进构筑，仍腾出一张非进化卡露出新武器，避免三把新武器在首小时看不到
+    if (ri < 0) {
+      for (let i = choices.length - 1; i >= 0; i--) {
+        const c = choices[i];
+        if (!c || c.id === id || c.evolve) continue;
+        ri = i;
+        break;
+      }
     }
     if (ri < 0) return choices;
     const out = choices.slice();

@@ -1,0 +1,197 @@
+{
+ "card_960x540": {
+  "ok": true,
+  "found": [
+   {
+    "id": "cleaver",
+    "title": "获得 斩浪斧",
+    "kind": "cleaver"
+   },
+   {
+    "id": "broadside",
+    "title": "舷侧火炮",
+    "kind": "broadside"
+   },
+   {
+    "id": "ricochet",
+    "title": "获得 回潮刃",
+    "kind": "ricochet"
+   }
+  ],
+  "cardRects": [
+   {
+    "x": 48,
+    "y": 140,
+    "w": 280,
+    "h": 336
+   },
+   {
+    "x": 340,
+    "y": 140,
+    "w": 280,
+    "h": 336
+   },
+   {
+    "x": 632,
+    "y": 140,
+    "w": 280,
+    "h": 336
+   }
+  ]
+ },
+ "combat_960x540": {
+  "ok": true,
+  "weapons": [
+   "broadside",
+   "cleaver",
+   "tether",
+   "ricochet",
+   "ram",
+   "tide",
+   "ember"
+  ],
+  "evolved": [
+   "回澜斩",
+   "绞海双索",
+   "裂潮轮刃"
+  ],
+  "links": 4,
+  "waves": 1,
+  "marks": 6
+ },
+ "card_390x844": {
+  "ok": true,
+  "found": [
+   {
+    "id": "cleaver",
+    "title": "获得 斩浪斧",
+    "kind": "cleaver"
+   },
+   {
+    "id": "broadside",
+    "title": "舷侧火炮",
+    "kind": "broadside"
+   },
+   {
+    "id": "ricochet",
+    "title": "获得 回潮刃",
+    "kind": "ricochet"
+   }
+  ],
+  "cardRects": [
+   {
+    "x": 8,
+    "y": 184,
+    "w": 374,
+    "h": 168
+   },
+   {
+    "x": 8,
+    "y": 360,
+    "w": 374,
+    "h": 168
+   },
+   {
+    "x": 8,
+    "y": 536,
+    "w": 374,
+    "h": 168
+   }
+  ]
+ },
+ "combat_390x844": {
+  "ok": true,
+  "weapons": [
+   "broadside",
+   "cleaver",
+   "tether",
+   "ricochet",
+   "ram",
+   "tide",
+   "ember"
+  ],
+  "evolved": [
+   "回澜斩",
+   "绞海双索",
+   "裂潮轮刃"
+  ],
+  "links": 4,
+  "waves": 1,
+  "marks": 6
+ },
+ "touch_390x844": {
+  "idx": 0,
+  "card": {
+   "id": "ricochet",
+   "title": "获得 回潮刃",
+   "kind": "ricochet"
+  },
+  "tap": {
+   "active": true,
+   "picked": 1,
+   "cleaver": 0,
+   "tether": 0,
+   "ricochet": 1
+  }
+ },
+ "card_320x568": {
+  "ok": true,
+  "found": [
+   {
+    "id": "cleaver",
+    "title": "获得 斩浪斧",
+    "kind": "cleaver"
+   },
+   {
+    "id": "broadside",
+    "title": "舷侧火炮",
+    "kind": "broadside"
+   },
+   {
+    "id": "ricochet",
+    "title": "获得 回潮刃",
+    "kind": "ricochet"
+   }
+  ],
+  "cardRects": [
+   {
+    "x": 8,
+    "y": 172,
+    "w": 304,
+    "h": 126
+   },
+   {
+    "x": 8,
+    "y": 306,
+    "w": 304,
+    "h": 126
+   },
+   {
+    "x": 8,
+    "y": 440,
+    "w": 304,
+    "h": 126
+   }
+  ]
+ },
+ "combat_320x568": {
+  "ok": true,
+  "weapons": [
+   "broadside",
+   "cleaver",
+   "tether",
+   "ricochet",
+   "ram",
+   "tide",
+   "ember"
+  ],
+  "evolved": [
+   "回澜斩",
+   "绞海双索",
+   "裂潮轮刃"
+  ],
+  "links": 4,
+  "waves": 1,
+  "marks": 6
+ }
+}

@@ -45,6 +45,9 @@ const HIT_VOICES = {
   trawl: { f: 290, wave: 'triangle', dur: 0.07, noise: 1400, filter: 'bandpass', q: 1.3 },
   depth: { f: 150, wave: 'sine', dur: 0.14, noise: 380, filter: 'lowpass', q: 0.6 },
   oilspray: { f: 190, wave: 'sine', dur: 0.10, noise: 700, filter: 'lowpass', q: 0.9 },
+  cleaver: { f: 240, wave: 'square', dur: 0.09, noise: 1200, filter: 'bandpass', q: 1.5 },
+  tether: { f: 330, wave: 'triangle', dur: 0.08, noise: 900, filter: 'bandpass', q: 1.3 },
+  ricochet: { f: 880, wave: 'triangle', dur: 0.06, noise: 2600, filter: 'highpass', q: 1.1 },
   storm: { f: 160, wave: 'sawtooth', dur: 0.12, noise: 1500, filter: 'bandpass', q: 1.3 },
   ram: { f: 125, wave: 'square', dur: 0.08, noise: 500, filter: 'lowpass', q: 0.6 },
 };
@@ -795,6 +798,35 @@ export class Sound {
         if (!this._can('oil', 0.16)) return;
         this._noise(0.22, 0.036, 420, 'bandpass', { ...sfx, sweep: 180, q: 1.4 });
         this._tone(190, 'sine', 0.14, 0.02, { ...sfx, slide: 0.6 });
+        break;
+      }
+      case 'cleaver': {
+        // 斩浪斧：短促破浪 + 斧刃风声
+        if (!this._can('cleaver', 0.12)) return;
+        this._noise(0.16, 0.034, 900, 'bandpass', { ...sfx, sweep: 300, q: 1.6 });
+        this._tone(210, 'square', 0.1, 0.022, { ...sfx, slide: 0.62 });
+        break;
+      }
+      case 'tether': {
+        // 缚潮索：链索甩出 + 绞盘回弹
+        if (!this._can('tether', 0.14)) return;
+        this._tone(360, 'triangle', 0.16, 0.018, { ...sfx, slide: 1.45 });
+        this._noise(0.14, 0.022, 1300, 'bandpass', { ...sfx, sweep: 220, q: 1.3 });
+        break;
+      }
+      case 'ricochet': {
+        // 回潮刃：旋刃出鞘
+        if (!this._can('ricochet', 0.12)) return;
+        this._tone(720, 'triangle', 0.14, 0.018, { ...sfx, slide: 1.35 });
+        this._noise(0.1, 0.02, 2400, 'highpass', { ...sfx, sweep: 4200 });
+        break;
+      }
+      case 'markBurst': {
+        // 潮爆：水爆闷响 + 短环声
+        if (!this._can('markBurst', 0.12)) return;
+        this._tone(96, 'sine', 0.22, 0.05, { ...sfx, slide: 0.6 });
+        this._noise(0.2, 0.035, 620, 'lowpass', { ...sfx, sweep: 180 });
+        if (!this.low) this._tone(520, 'triangle', 0.07, 0.012, { ...sfx, slide: 0.7 });
         break;
       }
       case 'kill': {

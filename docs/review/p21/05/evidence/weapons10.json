@@ -1,0 +1,398 @@
+{
+ "meta": {
+  "generatedAt": "2026-12-19 12:51:31",
+  "elapsedSeconds": 17.3,
+  "viewport": "960x540",
+  "source": "preview.html / WorldGame(Game.update 1/30)"
+ },
+ "results": [
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim1",
+   "ship": "ram",
+   "focus": "cleaver",
+   "picked": false,
+   "focusLevel": 0,
+   "evolved": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "win": true,
+   "finished": true,
+   "duration": 180,
+   "level": 10,
+   "kills": 774,
+   "hp": 65.1,
+   "maxHp": 116,
+   "weapons": {
+    "broadside": 5,
+    "sail": 3,
+    "lightning": 2,
+    "charge": 3,
+    "ricochet": 2,
+    "compass": 2,
+    "ram": 3
+   },
+   "events": {
+    "ricochetThrow": 64,
+    "ricochetHit": 75,
+    "markBurst": 95,
+    "evolve": 1
+   },
+   "steps": 7067,
+   "pageErrs": [],
+   "index": 1
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim2",
+   "ship": "sail",
+   "focus": "tether",
+   "picked": true,
+   "focusLevel": 5,
+   "evolved": true,
+   "evoNames": [
+    "连环炮阵",
+    "深渊潮汐",
+    "深渊拖网",
+    "绞海双索"
+   ],
+   "win": true,
+   "finished": true,
+   "duration": 180,
+   "level": 10,
+   "kills": 755,
+   "hp": 84.3,
+   "maxHp": 116,
+   "weapons": {
+    "broadside": 3,
+    "sail": 1,
+    "whirlpool": 2,
+    "trawl": 2,
+    "tether": 5,
+    "tide": 2
+   },
+   "events": {
+    "tetherBind": 301,
+    "tetherSlam": 21,
+    "evolve": 4,
+    "bossKill": 1
+   },
+   "steps": 6810,
+   "pageErrs": [],
+   "index": 2
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim3",
+   "ship": "lantern",
+   "focus": "ricochet",
+   "picked": true,
+   "focusLevel": 5,
+   "evolved": true,
+   "evoNames": [
+    "连环炮阵",
+    "燃海鲸油",
+    "裂潮轮刃"
+   ],
+   "win": true,
+   "finished": true,
+   "duration": 180,
+   "level": 11,
+   "kills": 787,
+   "hp": 109.8,
+   "maxHp": 116,
+   "weapons": {
+    "broadside": 4,
+    "sail": 2,
+    "lantern": 1,
+    "whaleoil": 5,
+    "ricochet": 5,
+    "net": 1,
+    "ember": 2
+   },
+   "events": {
+    "ricochetThrow": 186,
+    "ricochetHit": 176,
+    "markBurst": 277,
+    "evolve": 3,
+    "bossKill": 1
+   },
+   "steps": 6972,
+   "pageErrs": [],
+   "index": 3
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim5",
+   "ship": "ram",
+   "focus": "cleaver",
+   "picked": true,
+   "focusLevel": 4,
+   "evolved": true,
+   "evoNames": [
+    "连环炮阵",
+    "回澜斩"
+   ],
+   "win": true,
+   "finished": true,
+   "duration": 180,
+   "level": 10,
+   "kills": 737,
+   "hp": 77.7,
+   "maxHp": 116,
+   "weapons": {
+    "broadside": 5,
+    "sail": 3,
+    "dolphin": 2,
+    "charge": 1,
+    "cleaver": 4,
+    "ram": 1,
+    "tide": 1
+   },
+   "events": {
+    "cleaverSlash": 111,
+    "evolve": 2,
+    "bossKill": 1
+   },
+   "steps": 7163,
+   "pageErrs": [],
+   "index": 4
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim7",
+   "ship": "sail",
+   "focus": "tether",
+   "picked": true,
+   "focusLevel": 2,
+   "evolved": true,
+   "evoNames": [
+    "绞海双索"
+   ],
+   "win": false,
+   "finished": true,
+   "duration": 128.9,
+   "level": 8,
+   "kills": 467,
+   "hp": -5.5,
+   "maxHp": 116,
+   "weapons": {
+    "broadside": 2,
+    "sail": 1,
+    "whirlpool": 3,
+    "cleaver": 1,
+    "tether": 2,
+    "tide": 2,
+    "loader": 1
+   },
+   "events": {
+    "tetherBind": 134,
+    "tetherSlam": 12,
+    "evolve": 1,
+    "cleaverSlash": 5
+   },
+   "steps": 4822,
+   "pageErrs": [],
+   "index": 5
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim9",
+   "ship": "sail",
+   "focus": "ricochet",
+   "picked": true,
+   "focusLevel": 2,
+   "evolved": true,
+   "evoNames": [
+    "引潮鲸歌",
+    "深渊拖网",
+    "裂潮轮刃"
+   ],
+   "win": true,
+   "finished": true,
+   "duration": 180,
+   "level": 10,
+   "kills": 728,
+   "hp": 116,
+   "maxHp": 116,
+   "weapons": {
+    "broadside": 3,
+    "whalesong": 2,
+    "trawl": 3,
+    "ricochet": 2,
+    "school": 1,
+    "tide": 2,
+    "ember": 3
+   },
+   "events": {
+    "ricochetThrow": 131,
+    "ricochetHit": 125,
+    "markBurst": 187,
+    "evolve": 3
+   },
+   "steps": 6853,
+   "pageErrs": [],
+   "index": 6
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim11",
+   "ship": "ram",
+   "focus": "cleaver",
+   "picked": true,
+   "focusLevel": 2,
+   "evolved": true,
+   "evoNames": [
+    "连环炮阵",
+    "回澜斩"
+   ],
+   "win": true,
+   "finished": true,
+   "duration": 180,
+   "level": 9,
+   "kills": 734,
+   "hp": 49.2,
+   "maxHp": 116,
+   "weapons": {
+    "broadside": 5,
+    "sail": 1,
+    "charge": 2,
+    "beacon": 2,
+    "cleaver": 2,
+    "ram": 2,
+    "net": 3
+   },
+   "events": {
+    "cleaverSlash": 125,
+    "evolve": 2
+   },
+   "steps": 7114,
+   "pageErrs": [],
+   "index": 7
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim13",
+   "ship": "lantern",
+   "focus": "tether",
+   "picked": true,
+   "focusLevel": 2,
+   "evolved": true,
+   "evoNames": [
+    "连环炮阵",
+    "连环震爆"
+   ],
+   "win": true,
+   "finished": true,
+   "duration": 180,
+   "level": 9,
+   "kills": 767,
+   "hp": 99.8,
+   "maxHp": 116,
+   "weapons": {
+    "broadside": 5,
+    "sail": 2,
+    "lantern": 1,
+    "depthcharge": 2,
+    "tether": 2,
+    "net": 2,
+    "keel": 3
+   },
+   "events": {
+    "tetherBind": 121,
+    "tetherSlam": 9,
+    "evolve": 2,
+    "bossKill": 1
+   },
+   "steps": 7115,
+   "pageErrs": [],
+   "index": 8
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim15",
+   "ship": "sail",
+   "focus": "ricochet",
+   "picked": true,
+   "focusLevel": 3,
+   "evolved": true,
+   "evoNames": [
+    "连环炮阵",
+    "裂潮轮刃"
+   ],
+   "win": true,
+   "finished": true,
+   "duration": 180,
+   "level": 9,
+   "kills": 745,
+   "hp": 116,
+   "maxHp": 116,
+   "weapons": {
+    "broadside": 5,
+    "sail": 2,
+    "tentacle": 1,
+    "mine": 1,
+    "ricochet": 3,
+    "ember": 1,
+    "undertow": 2
+   },
+   "events": {
+    "ricochetThrow": 149,
+    "ricochetHit": 139,
+    "markBurst": 199,
+    "evolve": 2,
+    "bossKill": 1
+   },
+   "steps": 6920,
+   "pageErrs": [],
+   "index": 9
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim17",
+   "ship": "sail",
+   "focus": "cleaver",
+   "picked": true,
+   "focusLevel": 3,
+   "evolved": true,
+   "evoNames": [
+    "连环炮阵",
+    "回澜斩"
+   ],
+   "win": true,
+   "finished": true,
+   "duration": 180,
+   "level": 9,
+   "kills": 767,
+   "hp": 113.2,
+   "maxHp": 116,
+   "weapons": {
+    "broadside": 4,
+    "sail": 1,
+    "whirlpool": 2,
+    "mine": 1,
+    "cleaver": 3,
+    "ram": 1,
+    "tide": 2
+   },
+   "events": {
+    "cleaverSlash": 81,
+    "evolve": 2
+   },
+   "steps": 7185,
+   "pageErrs": [],
+   "index": 10
+  }
+ ]
+}
