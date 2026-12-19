@@ -1,0 +1,2500 @@
+{
+ "meta": {
+  "generatedAt": "2026-12-19 12:27:30",
+  "elapsedSeconds": 8.9,
+  "viewport": "960x540",
+  "source": "preview.html / WorldGame(Game.update 1/30)"
+ },
+ "results": [
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim1",
+   "ship": "sail",
+   "arch": "gunner",
+   "label": "selftest-1",
+   "failMode": false,
+   "tapResult": null,
+   "scene": "result",
+   "finished": true,
+   "t": 57.2,
+   "win": true,
+   "cleared": 5,
+   "phase": "win",
+   "failReason": null,
+   "b1Info": {
+    "grade": "A",
+    "headline": "试炼通过",
+    "sub": "五王皆斩 · 评级 A · 用时 57.2s · 余血 90%",
+    "title": "海王试炼 · 击破 5/5 · 评级 A",
+    "short": "海王试炼 · 评级 A · 新纪录 · 本地最佳 6636 分（A）",
+    "lines": [
+     "为什么能过：五王皆斩 · 用时 57.2s · 余血 90% · 二阶段应对 5/5 王",
+     "差在哪：零进化通关，评分没吃满；下次补 1 条进化可冲更高档",
+     "下次试什么：补 1 条进化（主武器 Lv2 + 配套被动 Lv1）即可把评级推到更高档"
+    ],
+    "review": {
+     "why": "为什么能过：五王皆斩 · 用时 57.2s · 余血 90% · 二阶段应对 5/5 王",
+     "gap": "差在哪：零进化通关，评分没吃满；下次补 1 条进化可冲更高档",
+     "next": "下次试什么：补 1 条进化（主武器 Lv2 + 配套被动 Lv1）即可把评级推到更高档"
+    }
+   },
+   "resultGrade": "A",
+   "buttons": [
+    {
+     "id": "again",
+     "label": "再战一轮",
+     "disabled": false
+    },
+    {
+     "id": "menu",
+     "label": "回船坞",
+     "disabled": false
+    },
+    {
+     "id": "share",
+     "label": "留下航记",
+     "disabled": false
+    },
+    {
+     "id": "record",
+     "label": "录下这一潮",
+     "disabled": false
+    }
+   ],
+   "afterTap": null,
+   "summaryStored": null,
+   "bosses": [
+    {
+     "type": "reef",
+     "name": "珊瑚礁母",
+     "phaseMax": 2,
+     "phase2At": 4.233333333333328,
+     "lastMove": "三向礁刺",
+     "lastTip": "三向扇区留两道缝，别贴着礁母绕圈",
+     "cleared": true,
+     "startT": 0.7,
+     "endT": 8.4,
+     "hpStart": 116,
+     "hpEnd": 110.2
+    },
+    {
+     "type": "ice",
+     "name": "冰海巨鲸",
+     "phaseMax": 2,
+     "phase2At": 13.233333333333288,
+     "lastMove": "冰棱坠落",
+     "lastTip": "冰圈先显形，离开落点圈再贴近输出",
+     "cleared": true,
+     "startT": 9.3,
+     "endT": 22.4,
+     "hpStart": 116,
+     "hpEnd": 91.2
+    },
+    {
+     "type": "village",
+     "name": "焚村海妖",
+     "phaseMax": 2,
+     "phase2At": 26.933333333333803,
+     "lastMove": "火墙推进",
+     "lastTip": "火墙是一条直线，横向走出墙宽再回位",
+     "cleared": true,
+     "startT": 23.3,
+     "endT": 35,
+     "hpStart": 116,
+     "hpEnd": 95.9
+    },
+    {
+     "type": "graveyard",
+     "name": "沉船缝合怪",
+     "phaseMax": 2,
+     "phase2At": 39.60833333333362,
+     "lastMove": "铁锚落区",
+     "lastTip": "锚影先落圈，移出圈外；残骸不挡锚",
+     "cleared": true,
+     "startT": 36,
+     "endT": 47.7,
+     "hpStart": 116,
+     "hpEnd": 99.8
+    },
+    {
+     "type": "trench",
+     "name": "裂谷之喉",
+     "phaseMax": 2,
+     "phase2At": 52.2083333333329,
+     "lastMove": "狂潮吸噬",
+     "lastTip": "吸力加重且环击+落石同来：贴喉口或退到外圈之外",
+     "cleared": true,
+     "startT": 48.6,
+     "endT": 56.6,
+     "hpStart": 116,
+     "hpEnd": 104.1
+    }
+   ],
+   "events": [
+    {
+     "t": 0.7,
+     "type": "bossRise",
+     "name": "珊瑚礁母",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 4.2,
+     "type": "bossRage",
+     "name": "珊瑚礁母",
+     "phase": 2,
+     "newMove": "triple",
+     "newMoveName": "三向礁刺"
+    },
+    {
+     "t": 8.4,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 9.4,
+     "type": "bossRise",
+     "name": "冰海巨鲸",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 13.2,
+     "type": "bossRage",
+     "name": "冰海巨鲸",
+     "phase": 2,
+     "newMove": "glacierSurge",
+     "newMoveName": "冰川奔涌"
+    },
+    {
+     "t": 22.4,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 23.3,
+     "type": "bossRise",
+     "name": "焚村海妖",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 26.9,
+     "type": "bossRage",
+     "name": "焚村海妖",
+     "phase": 2,
+     "newMove": "pyreCross",
+     "newMoveName": "十字火墙"
+    },
+    {
+     "t": 35,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 36,
+     "type": "bossRise",
+     "name": "沉船缝合怪",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 39.6,
+     "type": "bossRage",
+     "name": "沉船缝合怪",
+     "phase": 2,
+     "newMove": "broadside",
+     "newMoveName": "五线齐射"
+    },
+    {
+     "t": 47.7,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 48.6,
+     "type": "bossRise",
+     "name": "裂谷之喉",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 52.2,
+     "type": "bossRage",
+     "name": "裂谷之喉",
+     "phase": 2,
+     "newMove": "maelstrom",
+     "newMoveName": "狂潮吸噬"
+    },
+    {
+     "t": 56.6,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    }
+   ],
+   "boons": 4,
+   "damageTaken": 84.9,
+   "level": 7,
+   "kills": 79,
+   "hp": 104.2,
+   "maxHp": 116,
+   "score": 6636,
+   "weapons": {
+    "broadside": 2,
+    "sail": 1,
+    "lightning": 2,
+    "frost": 1,
+    "trawl": 1,
+    "compass": 2
+   },
+   "evoNames": [],
+   "menuEntry": {
+    "status": "已解锁 · 最佳 暂无",
+    "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+    "bestText": "最佳 暂无 · 斩王图鉴 0/5",
+    "rule": "五王连战 · 斩后三选一强化 · 本地评级",
+    "condition": "默认开放",
+    "progress": "已解锁",
+    "unlocked": true
+   },
+   "ruleFoot": "五王连战 · 斩后回血并三选一强化 · 本地分数/评级 · 失败可重来",
+   "pageErrs": []
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim3",
+   "ship": "lantern",
+   "arch": "lantern",
+   "label": "selftest-2",
+   "failMode": false,
+   "tapResult": null,
+   "scene": "result",
+   "finished": true,
+   "t": 61.6,
+   "win": true,
+   "cleared": 5,
+   "phase": "win",
+   "failReason": null,
+   "b1Info": {
+    "grade": "S",
+    "headline": "试炼通过",
+    "sub": "五王皆斩 · 评级 S · 用时 61.6s · 余血 82%",
+    "title": "海王试炼 · 击破 5/5 · 评级 S",
+    "short": "海王试炼 · 评级 S · 新纪录 · 本地最佳 7358 分（S）",
+    "lines": [
+     "为什么能过：五王皆斩 · 用时 61.6s · 余血 82% · 二阶段应对 5/5 王",
+     "差在哪：评级 S（用时 61.6s（≤100s） / 余血 82% / 进化 1 个）",
+     "下次试什么：保住余血与二阶段走位，继续压更短用时"
+    ],
+    "review": {
+     "why": "为什么能过：五王皆斩 · 用时 61.6s · 余血 82% · 二阶段应对 5/5 王",
+     "gap": "差在哪：评级 S（用时 61.6s（≤100s） / 余血 82% / 进化 1 个）",
+     "next": "下次试什么：保住余血与二阶段走位，继续压更短用时"
+    }
+   },
+   "resultGrade": "S",
+   "buttons": [
+    {
+     "id": "again",
+     "label": "再战一轮",
+     "disabled": false
+    },
+    {
+     "id": "menu",
+     "label": "回船坞",
+     "disabled": false
+    },
+    {
+     "id": "share",
+     "label": "留下航记",
+     "disabled": false
+    },
+    {
+     "id": "record",
+     "label": "录下这一潮",
+     "disabled": false
+    }
+   ],
+   "afterTap": null,
+   "summaryStored": null,
+   "bosses": [
+    {
+     "type": "reef",
+     "name": "珊瑚礁母",
+     "phaseMax": 2,
+     "phase2At": 4.233333333333328,
+     "lastMove": "三向礁刺",
+     "lastTip": "三向扇区留两道缝，别贴着礁母绕圈",
+     "cleared": true,
+     "startT": 0.7,
+     "endT": 8.5,
+     "hpStart": 116,
+     "hpEnd": 110.1
+    },
+    {
+     "type": "ice",
+     "name": "冰海巨鲸",
+     "phaseMax": 2,
+     "phase2At": 13.233333333333288,
+     "lastMove": "冰川奔涌",
+     "lastTip": "先横切冲锋线，再绕开沿路碎冰圈",
+     "cleared": true,
+     "startT": 9.3,
+     "endT": 18.2,
+     "hpStart": 116,
+     "hpEnd": 95.8
+    },
+    {
+     "type": "village",
+     "name": "焚村海妖",
+     "phaseMax": 2,
+     "phase2At": 22.76666666666693,
+     "lastMove": "火墙推进",
+     "lastTip": "火墙是一条直线，横向走出墙宽再回位",
+     "cleared": true,
+     "startT": 19.1,
+     "endT": 30.7,
+     "hpStart": 116,
+     "hpEnd": 79.8
+    },
+    {
+     "type": "graveyard",
+     "name": "沉船缝合怪",
+     "phaseMax": 2,
+     "phase2At": 35.34166666666717,
+     "lastMove": "三线舷炮",
+     "lastTip": "三条炮线有射缝，躲到残骸背后可挡弹",
+     "cleared": true,
+     "startT": 31.7,
+     "endT": 49.4,
+     "hpStart": 114.9,
+     "hpEnd": 100
+    },
+    {
+     "type": "trench",
+     "name": "裂谷之喉",
+     "phaseMax": 2,
+     "phase2At": 54.00833333333278,
+     "lastMove": "沟底吐石",
+     "lastTip": "落石圈先显形，离开圈再贴近喉口",
+     "cleared": true,
+     "startT": 50.4,
+     "endT": 61,
+     "hpStart": 114.2,
+     "hpEnd": 95.4
+    }
+   ],
+   "events": [
+    {
+     "t": 0.7,
+     "type": "bossRise",
+     "name": "珊瑚礁母",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 4.2,
+     "type": "bossRage",
+     "name": "珊瑚礁母",
+     "phase": 2,
+     "newMove": "triple",
+     "newMoveName": "三向礁刺"
+    },
+    {
+     "t": 8.5,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 9.4,
+     "type": "bossRise",
+     "name": "冰海巨鲸",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 13.2,
+     "type": "bossRage",
+     "name": "冰海巨鲸",
+     "phase": 2,
+     "newMove": "glacierSurge",
+     "newMoveName": "冰川奔涌"
+    },
+    {
+     "t": 18.2,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 19.2,
+     "type": "bossRise",
+     "name": "焚村海妖",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 22.8,
+     "type": "bossRage",
+     "name": "焚村海妖",
+     "phase": 2,
+     "newMove": "pyreCross",
+     "newMoveName": "十字火墙"
+    },
+    {
+     "t": 30.7,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 31.7,
+     "type": "bossRise",
+     "name": "沉船缝合怪",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 35.3,
+     "type": "bossRage",
+     "name": "沉船缝合怪",
+     "phase": 2,
+     "newMove": "broadside",
+     "newMoveName": "五线齐射"
+    },
+    {
+     "t": 49.4,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 50.4,
+     "type": "bossRise",
+     "name": "裂谷之喉",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 54,
+     "type": "bossRage",
+     "name": "裂谷之喉",
+     "phase": 2,
+     "newMove": "maelstrom",
+     "newMoveName": "狂潮吸噬"
+    },
+    {
+     "t": 61,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    }
+   ],
+   "boons": 4,
+   "damageTaken": 106.5,
+   "level": 7,
+   "kills": 99,
+   "hp": 95.5,
+   "maxHp": 116,
+   "score": 7358,
+   "weapons": {
+    "broadside": 5,
+    "sail": 1,
+    "lantern": 2,
+    "net": 1,
+    "undertow": 1
+   },
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "menuEntry": {
+    "status": "已解锁 · 最佳 暂无",
+    "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+    "bestText": "最佳 6636 分 · 斩王图鉴 1/5",
+    "rule": "五王连战 · 斩后三选一强化 · 本地评级",
+    "condition": "默认开放",
+    "progress": "已解锁",
+    "unlocked": true
+   },
+   "ruleFoot": "五王连战 · 斩后回血并三选一强化 · 本地分数/评级 · 失败可重来",
+   "pageErrs": []
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim5",
+   "ship": "sail",
+   "arch": "summon",
+   "label": "selftest-3",
+   "failMode": false,
+   "tapResult": null,
+   "scene": "result",
+   "finished": true,
+   "t": 54.5,
+   "win": true,
+   "cleared": 5,
+   "phase": "win",
+   "failReason": null,
+   "b1Info": {
+    "grade": "S",
+    "headline": "试炼通过",
+    "sub": "五王皆斩 · 评级 S · 用时 54.5s · 余血 87%",
+    "title": "海王试炼 · 击破 5/5 · 评级 S",
+    "short": "海王试炼 · 评级 S · 新纪录 · 本地最佳 7082 分（S）",
+    "lines": [
+     "为什么能过：五王皆斩 · 用时 54.5s · 余血 87% · 二阶段应对 5/5 王",
+     "差在哪：评级 S（用时 54.5s（≤100s） / 余血 87% / 进化 1 个）",
+     "下次试什么：保住余血与二阶段走位，继续压更短用时"
+    ],
+    "review": {
+     "why": "为什么能过：五王皆斩 · 用时 54.5s · 余血 87% · 二阶段应对 5/5 王",
+     "gap": "差在哪：评级 S（用时 54.5s（≤100s） / 余血 87% / 进化 1 个）",
+     "next": "下次试什么：保住余血与二阶段走位，继续压更短用时"
+    }
+   },
+   "resultGrade": "S",
+   "buttons": [
+    {
+     "id": "again",
+     "label": "再战一轮",
+     "disabled": false
+    },
+    {
+     "id": "menu",
+     "label": "回船坞",
+     "disabled": false
+    },
+    {
+     "id": "share",
+     "label": "留下航记",
+     "disabled": false
+    },
+    {
+     "id": "record",
+     "label": "录下这一潮",
+     "disabled": false
+    }
+   ],
+   "afterTap": null,
+   "summaryStored": null,
+   "bosses": [
+    {
+     "type": "reef",
+     "name": "珊瑚礁母",
+     "phaseMax": 2,
+     "phase2At": 4.233333333333328,
+     "lastMove": "三向礁刺",
+     "lastTip": "三向扇区留两道缝，别贴着礁母绕圈",
+     "cleared": true,
+     "startT": 0.7,
+     "endT": 8.6,
+     "hpStart": 116,
+     "hpEnd": 110.1
+    },
+    {
+     "type": "ice",
+     "name": "冰海巨鲸",
+     "phaseMax": 2,
+     "phase2At": 12.83333333333329,
+     "lastMove": "冰川奔涌",
+     "lastTip": "先横切冲锋线，再绕开沿路碎冰圈",
+     "cleared": true,
+     "startT": 9.5,
+     "endT": 19.7,
+     "hpStart": 116,
+     "hpEnd": 102.3
+    },
+    {
+     "type": "village",
+     "name": "焚村海妖",
+     "phaseMax": 2,
+     "phase2At": 24.266666666667003,
+     "lastMove": "火墙推进",
+     "lastTip": "火墙是一条直线，横向走出墙宽再回位",
+     "cleared": true,
+     "startT": 20.6,
+     "endT": 31.2,
+     "hpStart": 116,
+     "hpEnd": 86.3
+    },
+    {
+     "type": "graveyard",
+     "name": "沉船缝合怪",
+     "phaseMax": 2,
+     "phase2At": 35.84166666666715,
+     "lastMove": "铁锚落区",
+     "lastTip": "锚影先落圈，移出圈外；残骸不挡锚",
+     "cleared": true,
+     "startT": 32.2,
+     "endT": 44.1,
+     "hpStart": 116,
+     "hpEnd": 111.1
+    },
+    {
+     "type": "trench",
+     "name": "裂谷之喉",
+     "phaseMax": 2,
+     "phase2At": 48.641666666666424,
+     "lastMove": "狂潮吸噬",
+     "lastTip": "吸力加重且环击+落石同来：贴喉口或退到外圈之外",
+     "cleared": true,
+     "startT": 45,
+     "endT": 53.9,
+     "hpStart": 116,
+     "hpEnd": 100.3
+    }
+   ],
+   "events": [
+    {
+     "t": 0.7,
+     "type": "bossRise",
+     "name": "珊瑚礁母",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 4.2,
+     "type": "bossRage",
+     "name": "珊瑚礁母",
+     "phase": 2,
+     "newMove": "triple",
+     "newMoveName": "三向礁刺"
+    },
+    {
+     "t": 8.6,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 9.5,
+     "type": "bossRise",
+     "name": "冰海巨鲸",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 12.8,
+     "type": "bossRage",
+     "name": "冰海巨鲸",
+     "phase": 2,
+     "newMove": "glacierSurge",
+     "newMoveName": "冰川奔涌"
+    },
+    {
+     "t": 19.7,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 20.7,
+     "type": "bossRise",
+     "name": "焚村海妖",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 24.3,
+     "type": "bossRage",
+     "name": "焚村海妖",
+     "phase": 2,
+     "newMove": "pyreCross",
+     "newMoveName": "十字火墙"
+    },
+    {
+     "t": 31.2,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 32.2,
+     "type": "bossRise",
+     "name": "沉船缝合怪",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 35.8,
+     "type": "bossRage",
+     "name": "沉船缝合怪",
+     "phase": 2,
+     "newMove": "broadside",
+     "newMoveName": "五线齐射"
+    },
+    {
+     "t": 44.1,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 45,
+     "type": "bossRise",
+     "name": "裂谷之喉",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 48.6,
+     "type": "bossRage",
+     "name": "裂谷之喉",
+     "phase": 2,
+     "newMove": "maelstrom",
+     "newMoveName": "狂潮吸噬"
+    },
+    {
+     "t": 53.9,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    }
+   ],
+   "boons": 4,
+   "damageTaken": 73.6,
+   "level": 7,
+   "kills": 75,
+   "hp": 100.5,
+   "maxHp": 116,
+   "score": 7082,
+   "weapons": {
+    "broadside": 3,
+    "sail": 1,
+    "frost": 1,
+    "trawl": 2,
+    "tide": 1
+   },
+   "evoNames": [
+    "深渊拖网"
+   ],
+   "menuEntry": {
+    "status": "已解锁 · 最佳 暂无",
+    "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+    "bestText": "最佳 7358 分 · 斩王图鉴 1/5",
+    "rule": "五王连战 · 斩后三选一强化 · 本地评级",
+    "condition": "默认开放",
+    "progress": "已解锁",
+    "unlocked": true
+   },
+   "ruleFoot": "五王连战 · 斩后回血并三选一强化 · 本地分数/评级 · 失败可重来",
+   "pageErrs": []
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim7",
+   "ship": "sail",
+   "arch": "control",
+   "label": "selftest-4",
+   "failMode": false,
+   "tapResult": null,
+   "scene": "result",
+   "finished": true,
+   "t": 63.3,
+   "win": true,
+   "cleared": 5,
+   "phase": "win",
+   "failReason": null,
+   "b1Info": {
+    "grade": "S",
+    "headline": "试炼通过",
+    "sub": "五王皆斩 · 评级 S · 用时 63.3s · 余血 90%",
+    "title": "海王试炼 · 击破 5/5 · 评级 S",
+    "short": "海王试炼 · 评级 S · 新纪录 · 本地最佳 7316 分（S）",
+    "lines": [
+     "为什么能过：五王皆斩 · 用时 63.3s · 余血 90% · 二阶段应对 5/5 王",
+     "差在哪：评级 S（用时 63.3s（≤100s） / 余血 90% / 进化 1 个）",
+     "下次试什么：保住余血与二阶段走位，继续压更短用时"
+    ],
+    "review": {
+     "why": "为什么能过：五王皆斩 · 用时 63.3s · 余血 90% · 二阶段应对 5/5 王",
+     "gap": "差在哪：评级 S（用时 63.3s（≤100s） / 余血 90% / 进化 1 个）",
+     "next": "下次试什么：保住余血与二阶段走位，继续压更短用时"
+    }
+   },
+   "resultGrade": "S",
+   "buttons": [
+    {
+     "id": "again",
+     "label": "再战一轮",
+     "disabled": false
+    },
+    {
+     "id": "menu",
+     "label": "回船坞",
+     "disabled": false
+    },
+    {
+     "id": "share",
+     "label": "留下航记",
+     "disabled": false
+    },
+    {
+     "id": "record",
+     "label": "录下这一潮",
+     "disabled": false
+    }
+   ],
+   "afterTap": null,
+   "summaryStored": null,
+   "bosses": [
+    {
+     "type": "reef",
+     "name": "珊瑚礁母",
+     "phaseMax": 2,
+     "phase2At": 4.233333333333328,
+     "lastMove": "扇形礁刺",
+     "lastTip": "见红扇区就沿径向退出，或贴近礁母躲进内圈",
+     "cleared": true,
+     "startT": 0.7,
+     "endT": 14.6,
+     "hpStart": 116,
+     "hpEnd": 100.6
+    },
+    {
+     "type": "ice",
+     "name": "冰海巨鲸",
+     "phaseMax": 2,
+     "phase2At": 19.433333333333447,
+     "lastMove": "冰棱坠落",
+     "lastTip": "冰圈先显形，离开落点圈再贴近输出",
+     "cleared": true,
+     "startT": 15.5,
+     "endT": 30,
+     "hpStart": 116,
+     "hpEnd": 102.6
+    },
+    {
+     "type": "village",
+     "name": "焚村海妖",
+     "phaseMax": 2,
+     "phase2At": 34.57500000000057,
+     "lastMove": "火墙推进",
+     "lastTip": "火墙是一条直线，横向走出墙宽再回位",
+     "cleared": true,
+     "startT": 31,
+     "endT": 41.7,
+     "hpStart": 116,
+     "hpEnd": 96.3
+    },
+    {
+     "type": "graveyard",
+     "name": "沉船缝合怪",
+     "phaseMax": 2,
+     "phase2At": 46.30833333333324,
+     "lastMove": "铁锚落区",
+     "lastTip": "锚影先落圈，移出圈外；残骸不挡锚",
+     "cleared": true,
+     "startT": 42.7,
+     "endT": 53.9,
+     "hpStart": 116,
+     "hpEnd": 107.6
+    },
+    {
+     "type": "trench",
+     "name": "裂谷之喉",
+     "phaseMax": 2,
+     "phase2At": 58.333333333332554,
+     "lastMove": "狂潮吸噬",
+     "lastTip": "吸力加重且环击+落石同来：贴喉口或退到外圈之外",
+     "cleared": true,
+     "startT": 54.7,
+     "endT": 62.7,
+     "hpStart": 116,
+     "hpEnd": 103.8
+    }
+   ],
+   "events": [
+    {
+     "t": 0.7,
+     "type": "bossRise",
+     "name": "珊瑚礁母",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 4.2,
+     "type": "bossRage",
+     "name": "珊瑚礁母",
+     "phase": 2,
+     "newMove": "triple",
+     "newMoveName": "三向礁刺"
+    },
+    {
+     "t": 14.6,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 15.6,
+     "type": "bossRise",
+     "name": "冰海巨鲸",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 19.4,
+     "type": "bossRage",
+     "name": "冰海巨鲸",
+     "phase": 2,
+     "newMove": "glacierSurge",
+     "newMoveName": "冰川奔涌"
+    },
+    {
+     "t": 30,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 31,
+     "type": "bossRise",
+     "name": "焚村海妖",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 34.6,
+     "type": "bossRage",
+     "name": "焚村海妖",
+     "phase": 2,
+     "newMove": "pyreCross",
+     "newMoveName": "十字火墙"
+    },
+    {
+     "t": 41.7,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 42.7,
+     "type": "bossRise",
+     "name": "沉船缝合怪",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 46.3,
+     "type": "bossRage",
+     "name": "沉船缝合怪",
+     "phase": 2,
+     "newMove": "broadside",
+     "newMoveName": "五线齐射"
+    },
+    {
+     "t": 53.9,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 54.7,
+     "type": "bossRise",
+     "name": "裂谷之喉",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 58.3,
+     "type": "bossRage",
+     "name": "裂谷之喉",
+     "phase": 2,
+     "newMove": "maelstrom",
+     "newMoveName": "狂潮吸噬"
+    },
+    {
+     "t": 62.7,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    }
+   ],
+   "boons": 4,
+   "damageTaken": 75.1,
+   "level": 7,
+   "kills": 94,
+   "hp": 103.9,
+   "maxHp": 116,
+   "score": 7316,
+   "weapons": {
+    "broadside": 3,
+    "sail": 1,
+    "lantern": 1,
+    "trawl": 1,
+    "school": 1,
+    "barnacle": 1
+   },
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "menuEntry": {
+    "status": "已解锁 · 最佳 暂无",
+    "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+    "bestText": "最佳 7082 分 · 斩王图鉴 1/5",
+    "rule": "五王连战 · 斩后三选一强化 · 本地评级",
+    "condition": "默认开放",
+    "progress": "已解锁",
+    "unlocked": true
+   },
+   "ruleFoot": "五王连战 · 斩后回血并三选一强化 · 本地分数/评级 · 失败可重来",
+   "pageErrs": []
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim11",
+   "ship": "sail",
+   "arch": "gunner",
+   "label": "selftest-5",
+   "failMode": false,
+   "tapResult": "again",
+   "scene": "game",
+   "finished": false,
+   "t": 50.6,
+   "win": true,
+   "cleared": 5,
+   "phase": "win",
+   "failReason": null,
+   "b1Info": {
+    "grade": "A",
+    "headline": "试炼通过",
+    "sub": "五王皆斩 · 评级 A · 用时 50.6s · 余血 85%",
+    "title": "海王试炼 · 击破 5/5 · 评级 A",
+    "short": "海王试炼 · 评级 A · 新纪录 · 本地最佳 6393 分（A）",
+    "lines": [
+     "为什么能过：五王皆斩 · 用时 50.6s · 余血 85% · 二阶段应对 5/5 王",
+     "差在哪：零进化通关，评分没吃满；下次补 1 条进化可冲更高档",
+     "下次试什么：补 1 条进化（主武器 Lv2 + 配套被动 Lv1）即可把评级推到更高档"
+    ],
+    "review": {
+     "why": "为什么能过：五王皆斩 · 用时 50.6s · 余血 85% · 二阶段应对 5/5 王",
+     "gap": "差在哪：零进化通关，评分没吃满；下次补 1 条进化可冲更高档",
+     "next": "下次试什么：补 1 条进化（主武器 Lv2 + 配套被动 Lv1）即可把评级推到更高档"
+    }
+   },
+   "resultGrade": "A",
+   "buttons": [
+    {
+     "id": "again",
+     "label": "再战一轮",
+     "disabled": false
+    },
+    {
+     "id": "menu",
+     "label": "回船坞",
+     "disabled": false
+    },
+    {
+     "id": "share",
+     "label": "留下航记",
+     "disabled": false
+    },
+    {
+     "id": "record",
+     "label": "录下这一潮",
+     "disabled": false
+    }
+   ],
+   "afterTap": {
+    "tapped": "again",
+    "scene": "game",
+    "finished": false,
+    "b1": {
+     "phase": "intro",
+     "cleared": 0,
+     "round": 0,
+     "order": [
+      "reef",
+      "ice",
+      "village",
+      "graveyard",
+      "trench"
+     ]
+    },
+    "players": 1,
+    "levelupActive": false,
+    "summaryStored": "{\"v\":1,\"runs\":1,\"wins\":1,\"bestScore\":6393,\"bestGrade\":\"A\",\"bestCleared\":5,\"bestTime\":50.6,\"bestHpPct\":85,\"perBoss\":{\"reef\":{\"clears\":1,\"phase2\":1,\"bestTime\":7.6},\"ice\":{\"clears\":1,\"phase2\":1,\"bestTime\":6.3},\"village\":{\"clears\":1,\"phase2\":1,\"bestTime\":11.5},\"graveyard\":{\"clears\":1,\"phase2\":1,\"bestTime\":9.2},\"trench\":{\"clears\":1,\"phase2\":1,\"bestTime\":11}},\"last\":{\"win\":true,\"cleared\":5,\"score\":6393,\"grade\":\"A\",\"time\":50.6,\"hpPct\":85,\"at\":1797654446454},\"updatedAt\":1797654446454}"
+   },
+   "summaryStored": "{\"v\":1,\"runs\":1,\"wins\":1,\"bestScore\":6393,\"bestGrade\":\"A\",\"bestCleared\":5,\"bestTime\":50.6,\"bestHpPct\":85,\"perBoss\":{\"reef\":{\"clears\":1,\"phase2\":1,\"bestTime\":7.6},\"ice\":{\"clears\":1,\"phase2\":1,\"bestTime\":6.3},\"village\":{\"clears\":1,\"phase2\":1,\"bestTime\":11.5},\"graveyard\":{\"clears\":1,\"phase2\":1,\"bestTime\":9.2},\"trench\":{\"clears\":1,\"phase2\":1,\"bestTime\":11}},\"last\":{\"win\":true,\"cleared\":5,\"score\":6393,\"grade\":\"A\",\"time\":50.6,\"hpPct\":85,\"at\":1797654446454},\"updatedAt\":1797654446454}",
+   "bosses": [
+    {
+     "type": "reef",
+     "name": "珊瑚礁母",
+     "phaseMax": 2,
+     "phase2At": 4.233333333333328,
+     "lastMove": "三向礁刺",
+     "lastTip": "三向扇区留两道缝，别贴着礁母绕圈",
+     "cleared": true,
+     "startT": 0.7,
+     "endT": 8.3,
+     "hpStart": 116,
+     "hpEnd": 110
+    },
+    {
+     "type": "ice",
+     "name": "冰海巨鲸",
+     "phaseMax": 2,
+     "phase2At": 12.53333333333329,
+     "lastMove": "破冰直线冲锋",
+     "lastTip": "看到冰蓝直线立刻横切，或把巨鲸引去撞浮冰",
+     "cleared": true,
+     "startT": 9.2,
+     "endT": 15.6,
+     "hpStart": 116,
+     "hpEnd": 112.5
+    },
+    {
+     "type": "village",
+     "name": "焚村海妖",
+     "phaseMax": 2,
+     "phase2At": 20.100000000000136,
+     "lastMove": "火墙推进",
+     "lastTip": "火墙是一条直线，横向走出墙宽再回位",
+     "cleared": true,
+     "startT": 16.5,
+     "endT": 28,
+     "hpStart": 116,
+     "hpEnd": 78.7
+    },
+    {
+     "type": "graveyard",
+     "name": "沉船缝合怪",
+     "phaseMax": 2,
+     "phase2At": 32.50833333333401,
+     "lastMove": "五线齐射",
+     "lastTip": "五条炮线同显，借残骸挡弹或穿扇间射缝",
+     "cleared": true,
+     "startT": 28.9,
+     "endT": 38,
+     "hpStart": 113.8,
+     "hpEnd": 109.9
+    },
+    {
+     "type": "trench",
+     "name": "裂谷之喉",
+     "phaseMax": 2,
+     "phase2At": 42.608333333333434,
+     "lastMove": "沟底吐石",
+     "lastTip": "落石圈先显形，离开圈再贴近喉口",
+     "cleared": true,
+     "startT": 39,
+     "endT": 50,
+     "hpStart": 116,
+     "hpEnd": 98.3
+    }
+   ],
+   "events": [
+    {
+     "t": 0.7,
+     "type": "bossRise",
+     "name": "珊瑚礁母",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 4.2,
+     "type": "bossRage",
+     "name": "珊瑚礁母",
+     "phase": 2,
+     "newMove": "triple",
+     "newMoveName": "三向礁刺"
+    },
+    {
+     "t": 8.3,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 9.3,
+     "type": "bossRise",
+     "name": "冰海巨鲸",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 12.5,
+     "type": "bossRage",
+     "name": "冰海巨鲸",
+     "phase": 2,
+     "newMove": "glacierSurge",
+     "newMoveName": "冰川奔涌"
+    },
+    {
+     "t": 15.6,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 16.5,
+     "type": "bossRise",
+     "name": "焚村海妖",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 20.1,
+     "type": "bossRage",
+     "name": "焚村海妖",
+     "phase": 2,
+     "newMove": "pyreCross",
+     "newMoveName": "十字火墙"
+    },
+    {
+     "t": 28,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 28.9,
+     "type": "bossRise",
+     "name": "沉船缝合怪",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 32.5,
+     "type": "bossRage",
+     "name": "沉船缝合怪",
+     "phase": 2,
+     "newMove": "broadside",
+     "newMoveName": "五线齐射"
+    },
+    {
+     "t": 38,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 39,
+     "type": "bossRise",
+     "name": "裂谷之喉",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 42.6,
+     "type": "bossRage",
+     "name": "裂谷之喉",
+     "phase": 2,
+     "newMove": "maelstrom",
+     "newMoveName": "狂潮吸噬"
+    },
+    {
+     "t": 50,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    }
+   ],
+   "boons": 4,
+   "damageTaken": 74.2,
+   "level": 6,
+   "kills": 0,
+   "hp": 98.4,
+   "maxHp": 116,
+   "score": 6393,
+   "weapons": {
+    "broadside": 5,
+    "sail": 1,
+    "barnacle": 1
+   },
+   "evoNames": [],
+   "menuEntry": {
+    "status": "已解锁 · 最佳 暂无",
+    "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+    "bestText": "最佳 7316 分 · 斩王图鉴 1/5",
+    "rule": "五王连战 · 斩后三选一强化 · 本地评级",
+    "condition": "默认开放",
+    "progress": "已解锁",
+    "unlocked": true
+   },
+   "ruleFoot": "五王连战 · 斩后回血并三选一强化 · 本地分数/评级 · 失败可重来",
+   "pageErrs": []
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim17",
+   "ship": "sail",
+   "arch": "gunner",
+   "label": "build-gunner-1",
+   "failMode": false,
+   "tapResult": null,
+   "scene": "result",
+   "finished": true,
+   "t": 68.8,
+   "win": true,
+   "cleared": 5,
+   "phase": "win",
+   "failReason": null,
+   "b1Info": {
+    "grade": "S",
+    "headline": "试炼通过",
+    "sub": "五王皆斩 · 评级 S · 用时 68.8s · 余血 87%",
+    "title": "海王试炼 · 击破 5/5 · 评级 S",
+    "short": "海王试炼 · 评级 S · 新纪录 · 本地最佳 7534 分（S）",
+    "lines": [
+     "为什么能过：五王皆斩 · 用时 68.8s · 余血 87% · 二阶段应对 5/5 王",
+     "差在哪：评级 S（用时 68.8s（≤100s） / 余血 87% / 进化 1 个）",
+     "下次试什么：保住余血与二阶段走位，继续压更短用时"
+    ],
+    "review": {
+     "why": "为什么能过：五王皆斩 · 用时 68.8s · 余血 87% · 二阶段应对 5/5 王",
+     "gap": "差在哪：评级 S（用时 68.8s（≤100s） / 余血 87% / 进化 1 个）",
+     "next": "下次试什么：保住余血与二阶段走位，继续压更短用时"
+    }
+   },
+   "resultGrade": "S",
+   "buttons": [
+    {
+     "id": "again",
+     "label": "再战一轮",
+     "disabled": false
+    },
+    {
+     "id": "menu",
+     "label": "回船坞",
+     "disabled": false
+    },
+    {
+     "id": "share",
+     "label": "留下航记",
+     "disabled": false
+    },
+    {
+     "id": "record",
+     "label": "录下这一潮",
+     "disabled": false
+    }
+   ],
+   "afterTap": null,
+   "summaryStored": null,
+   "bosses": [
+    {
+     "type": "reef",
+     "name": "珊瑚礁母",
+     "phaseMax": 2,
+     "phase2At": 4.233333333333328,
+     "lastMove": "扇形礁刺",
+     "lastTip": "见红扇区就沿径向退出，或贴近礁母躲进内圈",
+     "cleared": true,
+     "startT": 0.7,
+     "endT": 18.1,
+     "hpStart": 116,
+     "hpEnd": 91.5
+    },
+    {
+     "type": "ice",
+     "name": "冰海巨鲸",
+     "phaseMax": 2,
+     "phase2At": 22.933333333333614,
+     "lastMove": "冰棱坠落",
+     "lastTip": "冰圈先显形，离开落点圈再贴近输出",
+     "cleared": true,
+     "startT": 19,
+     "endT": 31.6,
+     "hpStart": 116,
+     "hpEnd": 83.5
+    },
+    {
+     "type": "village",
+     "name": "焚村海妖",
+     "phaseMax": 2,
+     "phase2At": 36.20833333333381,
+     "lastMove": "火圈落点",
+     "lastTip": "火圈先落地再燃烧，移出圈外再贴近",
+     "cleared": true,
+     "startT": 32.6,
+     "endT": 46.9,
+     "hpStart": 116,
+     "hpEnd": 75.9
+    },
+    {
+     "type": "graveyard",
+     "name": "沉船缝合怪",
+     "phaseMax": 2,
+     "phase2At": 51.49999999999961,
+     "lastMove": "铁锚落区",
+     "lastTip": "锚影先落圈，移出圈外；残骸不挡锚",
+     "cleared": true,
+     "startT": 47.8,
+     "endT": 59.5,
+     "hpStart": 110.9,
+     "hpEnd": 103.9
+    },
+    {
+     "type": "trench",
+     "name": "裂谷之喉",
+     "phaseMax": 2,
+     "phase2At": 64.03333333333224,
+     "lastMove": "狂潮吸噬",
+     "lastTip": "吸力加重且环击+落石同来：贴喉口或退到外圈之外",
+     "cleared": true,
+     "startT": 60.4,
+     "endT": 68.1,
+     "hpStart": 116,
+     "hpEnd": 101.1
+    }
+   ],
+   "events": [
+    {
+     "t": 0.7,
+     "type": "bossRise",
+     "name": "珊瑚礁母",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 4.2,
+     "type": "bossRage",
+     "name": "珊瑚礁母",
+     "phase": 2,
+     "newMove": "triple",
+     "newMoveName": "三向礁刺"
+    },
+    {
+     "t": 18.1,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 19.1,
+     "type": "bossRise",
+     "name": "冰海巨鲸",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 22.9,
+     "type": "bossRage",
+     "name": "冰海巨鲸",
+     "phase": 2,
+     "newMove": "glacierSurge",
+     "newMoveName": "冰川奔涌"
+    },
+    {
+     "t": 31.6,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 32.6,
+     "type": "bossRise",
+     "name": "焚村海妖",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 36.2,
+     "type": "bossRage",
+     "name": "焚村海妖",
+     "phase": 2,
+     "newMove": "pyreCross",
+     "newMoveName": "十字火墙"
+    },
+    {
+     "t": 46.9,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 47.9,
+     "type": "bossRise",
+     "name": "沉船缝合怪",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 51.5,
+     "type": "bossRage",
+     "name": "沉船缝合怪",
+     "phase": 2,
+     "newMove": "broadside",
+     "newMoveName": "五线齐射"
+    },
+    {
+     "t": 59.5,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 60.4,
+     "type": "bossRise",
+     "name": "裂谷之喉",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 64,
+     "type": "bossRage",
+     "name": "裂谷之喉",
+     "phase": 2,
+     "newMove": "maelstrom",
+     "newMoveName": "狂潮吸噬"
+    },
+    {
+     "t": 68.1,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    }
+   ],
+   "boons": 4,
+   "damageTaken": 129.1,
+   "level": 7,
+   "kills": 113,
+   "hp": 101.3,
+   "maxHp": 116,
+   "score": 7534,
+   "weapons": {
+    "broadside": 5,
+    "sail": 1,
+    "dolphin": 1,
+    "loader": 1
+   },
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "menuEntry": {
+    "status": "已解锁 · 最佳 暂无",
+    "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+    "bestText": "最佳 6393 分 · 斩王图鉴 1/5",
+    "rule": "五王连战 · 斩后三选一强化 · 本地评级",
+    "condition": "默认开放",
+    "progress": "已解锁",
+    "unlocked": true
+   },
+   "ruleFoot": "五王连战 · 斩后回血并三选一强化 · 本地分数/评级 · 失败可重来",
+   "pageErrs": []
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim22",
+   "ship": "lantern",
+   "arch": "control",
+   "label": "build-control-1",
+   "failMode": false,
+   "tapResult": null,
+   "scene": "result",
+   "finished": true,
+   "t": 63.9,
+   "win": true,
+   "cleared": 5,
+   "phase": "win",
+   "failReason": null,
+   "b1Info": {
+    "grade": "S",
+    "headline": "试炼通过",
+    "sub": "五王皆斩 · 评级 S · 用时 63.9s · 余血 81%",
+    "title": "海王试炼 · 击破 5/5 · 评级 S",
+    "short": "海王试炼 · 评级 S · 新纪录 · 本地最佳 7369 分（S）",
+    "lines": [
+     "为什么能过：五王皆斩 · 用时 63.9s · 余血 81% · 二阶段应对 5/5 王",
+     "差在哪：评级 S（用时 63.9s（≤100s） / 余血 81% / 进化 1 个）",
+     "下次试什么：保住余血与二阶段走位，继续压更短用时"
+    ],
+    "review": {
+     "why": "为什么能过：五王皆斩 · 用时 63.9s · 余血 81% · 二阶段应对 5/5 王",
+     "gap": "差在哪：评级 S（用时 63.9s（≤100s） / 余血 81% / 进化 1 个）",
+     "next": "下次试什么：保住余血与二阶段走位，继续压更短用时"
+    }
+   },
+   "resultGrade": "S",
+   "buttons": [
+    {
+     "id": "again",
+     "label": "再战一轮",
+     "disabled": false
+    },
+    {
+     "id": "menu",
+     "label": "回船坞",
+     "disabled": false
+    },
+    {
+     "id": "share",
+     "label": "留下航记",
+     "disabled": false
+    },
+    {
+     "id": "record",
+     "label": "录下这一潮",
+     "disabled": false
+    }
+   ],
+   "afterTap": null,
+   "summaryStored": null,
+   "bosses": [
+    {
+     "type": "reef",
+     "name": "珊瑚礁母",
+     "phaseMax": 2,
+     "phase2At": 4.233333333333328,
+     "lastMove": "扇形礁刺",
+     "lastTip": "见红扇区就沿径向退出，或贴近礁母躲进内圈",
+     "cleared": true,
+     "startT": 0.7,
+     "endT": 18.2,
+     "hpStart": 116,
+     "hpEnd": 99.1
+    },
+    {
+     "type": "ice",
+     "name": "冰海巨鲸",
+     "phaseMax": 2,
+     "phase2At": 23.03333333333362,
+     "lastMove": "冰川奔涌",
+     "lastTip": "先横切冲锋线，再绕开沿路碎冰圈",
+     "cleared": true,
+     "startT": 19.1,
+     "endT": 29.5,
+     "hpStart": 116,
+     "hpEnd": 116
+    },
+    {
+     "type": "village",
+     "name": "焚村海妖",
+     "phaseMax": 2,
+     "phase2At": 33.966666666667265,
+     "lastMove": "火墙推进",
+     "lastTip": "火墙是一条直线，横向走出墙宽再回位",
+     "cleared": true,
+     "startT": 30.3,
+     "endT": 41.2,
+     "hpStart": 116,
+     "hpEnd": 93.3
+    },
+    {
+     "type": "graveyard",
+     "name": "沉船缝合怪",
+     "phaseMax": 2,
+     "phase2At": 45.80833333333326,
+     "lastMove": "铁锚落区",
+     "lastTip": "锚影先落圈，移出圈外；残骸不挡锚",
+     "cleared": true,
+     "startT": 42.2,
+     "endT": 53.8,
+     "hpStart": 116,
+     "hpEnd": 110
+    },
+    {
+     "type": "trench",
+     "name": "裂谷之喉",
+     "phaseMax": 2,
+     "phase2At": 58.299999999999216,
+     "lastMove": "狂潮吸噬",
+     "lastTip": "吸力加重且环击+落石同来：贴喉口或退到外圈之外",
+     "cleared": true,
+     "startT": 54.7,
+     "endT": 63.2,
+     "hpStart": 116,
+     "hpEnd": 94.3
+    }
+   ],
+   "events": [
+    {
+     "t": 0.7,
+     "type": "bossRise",
+     "name": "珊瑚礁母",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 4.2,
+     "type": "bossRage",
+     "name": "珊瑚礁母",
+     "phase": 2,
+     "newMove": "triple",
+     "newMoveName": "三向礁刺"
+    },
+    {
+     "t": 18.2,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 19.2,
+     "type": "bossRise",
+     "name": "冰海巨鲸",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 23,
+     "type": "bossRage",
+     "name": "冰海巨鲸",
+     "phase": 2,
+     "newMove": "glacierSurge",
+     "newMoveName": "冰川奔涌"
+    },
+    {
+     "t": 29.5,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 30.4,
+     "type": "bossRise",
+     "name": "焚村海妖",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 34,
+     "type": "bossRage",
+     "name": "焚村海妖",
+     "phase": 2,
+     "newMove": "pyreCross",
+     "newMoveName": "十字火墙"
+    },
+    {
+     "t": 41.2,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 42.2,
+     "type": "bossRise",
+     "name": "沉船缝合怪",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 45.8,
+     "type": "bossRage",
+     "name": "沉船缝合怪",
+     "phase": 2,
+     "newMove": "broadside",
+     "newMoveName": "五线齐射"
+    },
+    {
+     "t": 53.8,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 54.7,
+     "type": "bossRise",
+     "name": "裂谷之喉",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 58.3,
+     "type": "bossRage",
+     "name": "裂谷之喉",
+     "phase": 2,
+     "newMove": "maelstrom",
+     "newMoveName": "狂潮吸噬"
+    },
+    {
+     "t": 63.2,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    }
+   ],
+   "boons": 4,
+   "damageTaken": 71.1,
+   "level": 7,
+   "kills": 99,
+   "hp": 94.5,
+   "maxHp": 116,
+   "score": 7369,
+   "weapons": {
+    "broadside": 3,
+    "sail": 1,
+    "lightning": 1,
+    "lantern": 2,
+    "ballista": 1,
+    "net": 1,
+    "undertow": 1
+   },
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "menuEntry": {
+    "status": "已解锁 · 最佳 暂无",
+    "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+    "bestText": "最佳 7534 分 · 斩王图鉴 1/5",
+    "rule": "五王连战 · 斩后三选一强化 · 本地评级",
+    "condition": "默认开放",
+    "progress": "已解锁",
+    "unlocked": true
+   },
+   "ruleFoot": "五王连战 · 斩后回血并三选一强化 · 本地分数/评级 · 失败可重来",
+   "pageErrs": []
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim23",
+   "ship": "sail",
+   "arch": "summon",
+   "label": "build-summon-1",
+   "failMode": false,
+   "tapResult": null,
+   "scene": "result",
+   "finished": true,
+   "t": 61.7,
+   "win": true,
+   "cleared": 5,
+   "phase": "win",
+   "failReason": null,
+   "b1Info": {
+    "grade": "A",
+    "headline": "试炼通过",
+    "sub": "五王皆斩 · 评级 A · 用时 61.7s · 余血 85%",
+    "title": "海王试炼 · 击破 5/5 · 评级 A",
+    "short": "海王试炼 · 评级 A · 新纪录 · 本地最佳 6838 分（A）",
+    "lines": [
+     "为什么能过：五王皆斩 · 用时 61.7s · 余血 85% · 二阶段应对 5/5 王",
+     "差在哪：零进化通关，评分没吃满；下次补 1 条进化可冲更高档",
+     "下次试什么：补 1 条进化（主武器 Lv2 + 配套被动 Lv1）即可把评级推到更高档"
+    ],
+    "review": {
+     "why": "为什么能过：五王皆斩 · 用时 61.7s · 余血 85% · 二阶段应对 5/5 王",
+     "gap": "差在哪：零进化通关，评分没吃满；下次补 1 条进化可冲更高档",
+     "next": "下次试什么：补 1 条进化（主武器 Lv2 + 配套被动 Lv1）即可把评级推到更高档"
+    }
+   },
+   "resultGrade": "A",
+   "buttons": [
+    {
+     "id": "again",
+     "label": "再战一轮",
+     "disabled": false
+    },
+    {
+     "id": "menu",
+     "label": "回船坞",
+     "disabled": false
+    },
+    {
+     "id": "share",
+     "label": "留下航记",
+     "disabled": false
+    },
+    {
+     "id": "record",
+     "label": "录下这一潮",
+     "disabled": false
+    }
+   ],
+   "afterTap": null,
+   "summaryStored": null,
+   "bosses": [
+    {
+     "type": "reef",
+     "name": "珊瑚礁母",
+     "phaseMax": 2,
+     "phase2At": 4.233333333333328,
+     "lastMove": "扇形礁刺",
+     "lastTip": "见红扇区就沿径向退出，或贴近礁母躲进内圈",
+     "cleared": true,
+     "startT": 0.7,
+     "endT": 16.2,
+     "hpStart": 116,
+     "hpEnd": 101.1
+    },
+    {
+     "type": "ice",
+     "name": "冰海巨鲸",
+     "phaseMax": 2,
+     "phase2At": 20.96666666666685,
+     "lastMove": "冰棱坠落",
+     "lastTip": "冰圈先显形，离开落点圈再贴近输出",
+     "cleared": true,
+     "startT": 17.1,
+     "endT": 30.1,
+     "hpStart": 116,
+     "hpEnd": 101.8
+    },
+    {
+     "type": "village",
+     "name": "焚村海妖",
+     "phaseMax": 2,
+     "phase2At": 34.67500000000056,
+     "lastMove": "十字火墙",
+     "lastTip": "两道火墙交叉成十字，退到斜角安全象限",
+     "cleared": true,
+     "startT": 31.1,
+     "endT": 39.4,
+     "hpStart": 116,
+     "hpEnd": 104.7
+    },
+    {
+     "type": "graveyard",
+     "name": "沉船缝合怪",
+     "phaseMax": 2,
+     "phase2At": 43.97500000000003,
+     "lastMove": "五线齐射",
+     "lastTip": "五条炮线同显，借残骸挡弹或穿扇间射缝",
+     "cleared": true,
+     "startT": 40.3,
+     "endT": 48.9,
+     "hpStart": 116,
+     "hpEnd": 106.4
+    },
+    {
+     "type": "trench",
+     "name": "裂谷之喉",
+     "phaseMax": 2,
+     "phase2At": 53.40833333333283,
+     "lastMove": "沟底吐石",
+     "lastTip": "落石圈先显形，离开圈再贴近喉口",
+     "cleared": true,
+     "startT": 49.8,
+     "endT": 61,
+     "hpStart": 116,
+     "hpEnd": 98.3
+    }
+   ],
+   "events": [
+    {
+     "t": 0.7,
+     "type": "bossRise",
+     "name": "珊瑚礁母",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 4.2,
+     "type": "bossRage",
+     "name": "珊瑚礁母",
+     "phase": 2,
+     "newMove": "triple",
+     "newMoveName": "三向礁刺"
+    },
+    {
+     "t": 16.2,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 17.1,
+     "type": "bossRise",
+     "name": "冰海巨鲸",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 21,
+     "type": "bossRage",
+     "name": "冰海巨鲸",
+     "phase": 2,
+     "newMove": "glacierSurge",
+     "newMoveName": "冰川奔涌"
+    },
+    {
+     "t": 30.1,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 31.1,
+     "type": "bossRise",
+     "name": "焚村海妖",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 34.7,
+     "type": "bossRage",
+     "name": "焚村海妖",
+     "phase": 2,
+     "newMove": "pyreCross",
+     "newMoveName": "十字火墙"
+    },
+    {
+     "t": 39.4,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 40.4,
+     "type": "bossRise",
+     "name": "沉船缝合怪",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 44,
+     "type": "bossRage",
+     "name": "沉船缝合怪",
+     "phase": 2,
+     "newMove": "broadside",
+     "newMoveName": "五线齐射"
+    },
+    {
+     "t": 48.9,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 49.8,
+     "type": "bossRise",
+     "name": "裂谷之喉",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 53.4,
+     "type": "bossRage",
+     "name": "裂谷之喉",
+     "phase": 2,
+     "newMove": "maelstrom",
+     "newMoveName": "狂潮吸噬"
+    },
+    {
+     "t": 61,
+     "type": "bossKill",
+     "name": "",
+     "phase": null,
+     "newMove": null,
+     "newMoveName": null
+    }
+   ],
+   "boons": 4,
+   "damageTaken": 73.8,
+   "level": 7,
+   "kills": 97,
+   "hp": 98.5,
+   "maxHp": 116,
+   "score": 6838,
+   "weapons": {
+    "broadside": 4,
+    "sail": 1,
+    "dolphin": 1,
+    "whirlpool": 2,
+    "tide": 1
+   },
+   "evoNames": [],
+   "menuEntry": {
+    "status": "已解锁 · 最佳 暂无",
+    "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+    "bestText": "最佳 7369 分 · 斩王图鉴 1/5",
+    "rule": "五王连战 · 斩后三选一强化 · 本地评级",
+    "condition": "默认开放",
+    "progress": "已解锁",
+    "unlocked": true
+   },
+   "ruleFoot": "五王连战 · 斩后回血并三选一强化 · 本地分数/评级 · 失败可重来",
+   "pageErrs": []
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim9",
+   "ship": "sail",
+   "arch": "gunner",
+   "label": "fail-1",
+   "failMode": true,
+   "tapResult": "menu",
+   "scene": "menu",
+   "finished": false,
+   "t": 15.8,
+   "win": false,
+   "cleared": 0,
+   "phase": "fight",
+   "failReason": "船体耗尽 · 止步第 1 王「珊瑚礁母」二阶段",
+   "b1Info": {
+    "grade": "C",
+    "headline": "试炼中断",
+    "sub": "船体耗尽 · 止步第 1 王「珊瑚礁母」二阶段 · 评级 C",
+    "title": "海王试炼 · 击破 0/5 · 评级 C",
+    "short": "海王试炼 · 评级 C · 新纪录 · 本地最佳 429 分（C）",
+    "lines": [
+     "为什么死：船体耗尽 · 止步第 1 王「珊瑚礁母」二阶段【扇形礁刺】 · 用时 15.8s",
+     "差在哪：已斩 0/5 王 · 本局进化 0 个 · 见二阶段 1/5 王 · 构筑尚未进化",
+     "下次试试：见红扇区就沿径向退出，或贴近礁母躲进内圈；出征整备优先武器 Lv2 + 配套被动 Lv1，在第 2 王前完成 1 次进化"
+    ],
+    "review": {
+     "why": "为什么死：船体耗尽 · 止步第 1 王「珊瑚礁母」二阶段【扇形礁刺】 · 用时 15.8s",
+     "gap": "差在哪：已斩 0/5 王 · 本局进化 0 个 · 见二阶段 1/5 王 · 构筑尚未进化",
+     "next": "下次试试：见红扇区就沿径向退出，或贴近礁母躲进内圈；出征整备优先武器 Lv2 + 配套被动 Lv1，在第 2 王前完成 1 次进化"
+    }
+   },
+   "resultGrade": "C",
+   "buttons": [
+    {
+     "id": "again",
+     "label": "再战一轮",
+     "disabled": false
+    },
+    {
+     "id": "menu",
+     "label": "回船坞",
+     "disabled": false
+    },
+    {
+     "id": "share",
+     "label": "留下航记",
+     "disabled": false
+    },
+    {
+     "id": "record",
+     "label": "录下这一潮",
+     "disabled": false
+    }
+   ],
+   "afterTap": {
+    "tapped": "menu",
+    "scene": "menu",
+    "finished": false,
+    "b1": {
+     "phase": "fight",
+     "cleared": 0,
+     "round": 0,
+     "order": [
+      "reef",
+      "ice",
+      "village",
+      "graveyard",
+      "trench"
+     ]
+    },
+    "players": 1,
+    "levelupActive": false,
+    "summaryStored": "{\"v\":1,\"runs\":1,\"wins\":0,\"bestScore\":429,\"bestGrade\":\"C\",\"bestCleared\":0,\"bestTime\":0,\"bestHpPct\":0,\"perBoss\":{\"reef\":{\"clears\":0,\"phase2\":1,\"bestTime\":0},\"ice\":{\"clears\":0,\"phase2\":0,\"bestTime\":0},\"village\":{\"clears\":0,\"phase2\":0,\"bestTime\":0},\"graveyard\":{\"clears\":0,\"phase2\":0,\"bestTime\":0},\"trench\":{\"clears\":0,\"phase2\":0,\"bestTime\":0}},\"last\":{\"win\":false,\"cleared\":0,\"score\":429,\"grade\":\"C\",\"time\":15.8,\"hpPct\":0,\"at\":1797654449330},\"updatedAt\":1797654449330}"
+   },
+   "summaryStored": "{\"v\":1,\"runs\":1,\"wins\":0,\"bestScore\":429,\"bestGrade\":\"C\",\"bestCleared\":0,\"bestTime\":0,\"bestHpPct\":0,\"perBoss\":{\"reef\":{\"clears\":0,\"phase2\":1,\"bestTime\":0},\"ice\":{\"clears\":0,\"phase2\":0,\"bestTime\":0},\"village\":{\"clears\":0,\"phase2\":0,\"bestTime\":0},\"graveyard\":{\"clears\":0,\"phase2\":0,\"bestTime\":0},\"trench\":{\"clears\":0,\"phase2\":0,\"bestTime\":0}},\"last\":{\"win\":false,\"cleared\":0,\"score\":429,\"grade\":\"C\",\"time\":15.8,\"hpPct\":0,\"at\":1797654449330},\"updatedAt\":1797654449330}",
+   "bosses": [
+    {
+     "type": "reef",
+     "name": "珊瑚礁母",
+     "phaseMax": 2,
+     "phase2At": 4.233333333333328,
+     "lastMove": "扇形礁刺",
+     "lastTip": "见红扇区就沿径向退出，或贴近礁母躲进内圈",
+     "cleared": false,
+     "startT": 0.7,
+     "endT": null,
+     "hpStart": 116,
+     "hpEnd": -0.8
+    }
+   ],
+   "events": [
+    {
+     "t": 0.7,
+     "type": "bossRise",
+     "name": "珊瑚礁母",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 4.2,
+     "type": "bossRage",
+     "name": "珊瑚礁母",
+     "phase": 2,
+     "newMove": "triple",
+     "newMoveName": "三向礁刺"
+    }
+   ],
+   "boons": 0,
+   "damageTaken": 120.4,
+   "level": 2,
+   "kills": 19,
+   "hp": -0.8,
+   "maxHp": 116,
+   "score": 429,
+   "weapons": {
+    "broadside": 2,
+    "tentacle": 1
+   },
+   "evoNames": [],
+   "menuEntry": {
+    "status": "已解锁 · 最佳 暂无",
+    "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+    "bestText": "最佳 6838 分 · 斩王图鉴 1/5",
+    "rule": "五王连战 · 斩后三选一强化 · 本地评级",
+    "condition": "默认开放",
+    "progress": "已解锁",
+    "unlocked": true
+   },
+   "ruleFoot": "五王连战 · 斩后回血并三选一强化 · 本地分数/评级 · 失败可重来",
+   "pageErrs": []
+  },
+  {
+   "ok": true,
+   "err": null,
+   "seed": "sim10",
+   "ship": "sail",
+   "arch": "gunner",
+   "label": "fail-restart-1",
+   "failMode": true,
+   "tapResult": "again",
+   "scene": "game",
+   "finished": false,
+   "t": 7.1,
+   "win": false,
+   "cleared": 0,
+   "phase": "fight",
+   "failReason": "船体耗尽 · 止步第 1 王「珊瑚礁母」二阶段",
+   "b1Info": {
+    "grade": "C",
+    "headline": "试炼中断",
+    "sub": "船体耗尽 · 止步第 1 王「珊瑚礁母」二阶段 · 评级 C",
+    "title": "海王试炼 · 击破 0/5 · 评级 C",
+    "short": "海王试炼 · 评级 C · 新纪录 · 本地最佳 276 分（C）",
+    "lines": [
+     "为什么死：船体耗尽 · 止步第 1 王「珊瑚礁母」二阶段【三向礁刺】 · 用时 7.1s",
+     "差在哪：已斩 0/5 王 · 本局进化 0 个 · 见二阶段 1/5 王 · 构筑尚未进化",
+     "下次试试：三向扇区留两道缝，别贴着礁母绕圈；出征整备优先武器 Lv2 + 配套被动 Lv1，在第 2 王前完成 1 次进化"
+    ],
+    "review": {
+     "why": "为什么死：船体耗尽 · 止步第 1 王「珊瑚礁母」二阶段【三向礁刺】 · 用时 7.1s",
+     "gap": "差在哪：已斩 0/5 王 · 本局进化 0 个 · 见二阶段 1/5 王 · 构筑尚未进化",
+     "next": "下次试试：三向扇区留两道缝，别贴着礁母绕圈；出征整备优先武器 Lv2 + 配套被动 Lv1，在第 2 王前完成 1 次进化"
+    }
+   },
+   "resultGrade": "C",
+   "buttons": [
+    {
+     "id": "again",
+     "label": "再战一轮",
+     "disabled": false
+    },
+    {
+     "id": "menu",
+     "label": "回船坞",
+     "disabled": false
+    },
+    {
+     "id": "share",
+     "label": "留下航记",
+     "disabled": false
+    },
+    {
+     "id": "record",
+     "label": "录下这一潮",
+     "disabled": false
+    }
+   ],
+   "afterTap": {
+    "tapped": "again",
+    "scene": "game",
+    "finished": false,
+    "b1": {
+     "phase": "intro",
+     "cleared": 0,
+     "round": 0,
+     "order": [
+      "reef",
+      "ice",
+      "village",
+      "graveyard",
+      "trench"
+     ]
+    },
+    "players": 1,
+    "levelupActive": false,
+    "summaryStored": "{\"v\":1,\"runs\":1,\"wins\":0,\"bestScore\":276,\"bestGrade\":\"C\",\"bestCleared\":0,\"bestTime\":0,\"bestHpPct\":0,\"perBoss\":{\"reef\":{\"clears\":0,\"phase2\":1,\"bestTime\":0},\"ice\":{\"clears\":0,\"phase2\":0,\"bestTime\":0},\"village\":{\"clears\":0,\"phase2\":0,\"bestTime\":0},\"graveyard\":{\"clears\":0,\"phase2\":0,\"bestTime\":0},\"trench\":{\"clears\":0,\"phase2\":0,\"bestTime\":0}},\"last\":{\"win\":false,\"cleared\":0,\"score\":276,\"grade\":\"C\",\"time\":7.1,\"hpPct\":0,\"at\":1797654449915},\"updatedAt\":1797654449915}"
+   },
+   "summaryStored": "{\"v\":1,\"runs\":1,\"wins\":0,\"bestScore\":276,\"bestGrade\":\"C\",\"bestCleared\":0,\"bestTime\":0,\"bestHpPct\":0,\"perBoss\":{\"reef\":{\"clears\":0,\"phase2\":1,\"bestTime\":0},\"ice\":{\"clears\":0,\"phase2\":0,\"bestTime\":0},\"village\":{\"clears\":0,\"phase2\":0,\"bestTime\":0},\"graveyard\":{\"clears\":0,\"phase2\":0,\"bestTime\":0},\"trench\":{\"clears\":0,\"phase2\":0,\"bestTime\":0}},\"last\":{\"win\":false,\"cleared\":0,\"score\":276,\"grade\":\"C\",\"time\":7.1,\"hpPct\":0,\"at\":1797654449915},\"updatedAt\":1797654449915}",
+   "bosses": [
+    {
+     "type": "reef",
+     "name": "珊瑚礁母",
+     "phaseMax": 2,
+     "phase2At": 4.233333333333328,
+     "lastMove": "三向礁刺",
+     "lastTip": "三向扇区留两道缝，别贴着礁母绕圈",
+     "cleared": false,
+     "startT": 0.7,
+     "endT": null,
+     "hpStart": 116,
+     "hpEnd": -4
+    }
+   ],
+   "events": [
+    {
+     "t": 0.7,
+     "type": "bossRise",
+     "name": "珊瑚礁母",
+     "phase": 1,
+     "newMove": null,
+     "newMoveName": null
+    },
+    {
+     "t": 4.2,
+     "type": "bossRage",
+     "name": "珊瑚礁母",
+     "phase": 2,
+     "newMove": "triple",
+     "newMoveName": "三向礁刺"
+    }
+   ],
+   "boons": 0,
+   "damageTaken": 121.3,
+   "level": 2,
+   "kills": 0,
+   "hp": -4,
+   "maxHp": 116,
+   "score": 276,
+   "weapons": {
+    "broadside": 2,
+    "ember": 1
+   },
+   "evoNames": [],
+   "menuEntry": {
+    "status": "已解锁 · 最佳 暂无",
+    "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+    "bestText": "最佳 429 分 · 斩王图鉴 0/5",
+    "rule": "五王连战 · 斩后三选一强化 · 本地评级",
+    "condition": "默认开放",
+    "progress": "已解锁",
+    "unlocked": true
+   },
+   "ruleFoot": "五王连战 · 斩后回血并三选一强化 · 本地分数/评级 · 失败可重来",
+   "pageErrs": []
+  }
+ ]
+}

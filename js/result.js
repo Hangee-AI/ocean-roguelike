@@ -122,6 +122,7 @@ export class Result {
   // 下一评级门槛（§3 结算分数）：给玩家一个短期目标；S 级不再提示
   _gradeGoal(s) {
     if (!s || s.pvp) return null;
+    if (s.b1 && s.b1.grade) return null; // 海王试炼用本地试炼评级，不再按分数提示下一档
     const score = s.score || 0;
     if (score < 1800) return { grade: 'B', need: 1800 - score };
     if (score < 3200) return { grade: 'A', need: 3200 - score };
@@ -132,6 +133,7 @@ export class Result {
   // 航海评级：按分数分档（文档未给评级，按 §3 结算分数与既有计分权重推定 S/A/B/C）
   _gradeOf(s) {
     if (s.pvp) return s.pvp.winner === 0 ? 'S' : s.pvp.winner === 1 ? 'B' : 'C';
+    if (s.b1 && s.b1.grade) return s.b1.grade;
     const score = s.score || 0;
     if (score >= 4800) return 'S';
     if (score >= 3200) return 'A';
@@ -245,7 +247,7 @@ export class Result {
     const mainHitY = btnY - (mainHitH - btnH) / 2;
     this.buttons.push({
       id: 'again',
-      label: online ? (canRematch ? '同房重开' : '等待房主重开') : '再来一局',
+      label: online ? (canRematch ? '同房重开' : '等待房主重开') : ((this.stats && this.stats.againLabel) || '再来一局'),
       x: bx0, y: btnY, w: btnW, h: btnH,
       primary: true, disabled: online && !canRematch,
       hit: { x: bx0, y: mainHitY, w: btnW, h: mainHitH },
@@ -384,6 +386,7 @@ export class Result {
   // 翻倍成功后局部刷新（不重开面板，保留计时与动画）
   refresh(stats) {
     this.stats = stats;
+    this.grade = this._gradeOf(stats);
     this._highlight = this._buildHighlight(stats);
     this._layout();
   }
@@ -625,14 +628,18 @@ export class Result {
     // 模式信息（海王试炼/每日潮汐）与世界航次下一步：保留既有说明，不丢信息
     const infoLines = [];
     if (b1 && (b1.short || b1.title)) infoLines.push(b1.short || b1.title);
-    if (s.nextStep && (s.nextStep.title || s.nextStep.short)) infoLines.push(s.nextStep.title || s.nextStep.short);
-    for (const info of infoLines) {
-      ctx.fillStyle = C.paperInkSoft;
-      ctx.font = `bold 11px ${FONT.body}`;
-      const il = this._wrapText(ctx, info, innerW, 2);
-      for (const ln of il) { ctx.fillText(ln, Math.round(innerX), Math.round(y + 10)); y += 15; }
-      y += 2;
+    if (b1 && Array.isArray(b1.lines)) {
+      for (const ln of b1.lines) if (ln) infoLines.push(String(ln));
     }
+    if (s.nextStep && (s.nextStep.title || s.nextStep.short)) infoLines.push(s.nextStep.title || s.nextStep.short);
+    infoLines.forEach((info, idx) => {
+      const reviewLine = !!(b1 && idx >= 1 && Array.isArray(b1.lines) && idx <= b1.lines.length);
+      ctx.fillStyle = reviewLine ? C.paperInk : C.paperInkSoft;
+      ctx.font = `${reviewLine ? '' : 'bold '}${reviewLine ? 10 : 11}px ${FONT.body}`;
+      const il = this._wrapText(ctx, info, innerW, 2);
+      for (const ln of il) { ctx.fillText(ln, Math.round(innerX), Math.round(y + (reviewLine ? 9 : 10))); y += reviewLine ? 13 : 15; }
+      y += 2;
+    });
 
     // ── 分数行 ──
     const scoreText = `${Math.round(this.shownScore)}`;

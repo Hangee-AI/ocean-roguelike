@@ -14,6 +14,7 @@ import { mulberry32, hashSeed } from './rng.js';
 import {
   BOSS_RUSH, DAILY_TIDE, BossRushMode, DailyTideMode,
   dailyTidePlan, tideDayKey, tideSeed, tideTodaySummary, tideHasDay, recordTideResult,
+  bossRushSummary, recordBossRushResult, bossRushGrade, readBossPhase,
 } from './trials.js';
 import { runMasteryXp, masteryLevelForXp, masteryState, shipMasteryDef } from './mastery.js';
 import { tideMods, tideRewardText } from './tide.js';
@@ -170,6 +171,9 @@ export class LonglineGame extends Game {
       if (run && run.b1 === 'daily_tide' && run.tide) {
         try { recordTideResult(run.tide); } catch (e) { /* 补记失败不影响启动 */ }
       }
+      if (run && run.b1 === 'boss_rush' && run.bossRush) {
+        try { recordBossRushResult(run.bossRush); } catch (e) { /* 补记失败不影响启动 */ }
+      }
       // 菜单在 super() 里已加载过旧档，补结算后同步刷新首页生涯/图鉴数据
       if (this.menu) {
         try { this.menu.career = Career.load(); } catch (e) { /* 忽略 */ }
@@ -198,6 +202,7 @@ export class LonglineGame extends Game {
     if (this.menu) {
       this.menu.trials = {
         dailyTide: () => tideTodaySummary(),
+        bossRushSummary: () => bossRushSummary(),
         bossRush: BOSS_RUSH,
         dailyInfo: DAILY_TIDE,
       };
@@ -298,9 +303,13 @@ export class LonglineGame extends Game {
     if (id === BOSS_RUSH.id) {
       this.mode = new BossRushMode(base);
       this._b1 = {
-        id: 'boss_rush', order: BOSS_RUSH.order.slice(), round: 0, cleared: 0,
+        id: 'boss_rush', order: BOSS_RUSH.order.slice(),
+        names: BOSS_RUSH.orderNames.slice(), round: 0, cleared: 0,
         phase: 'intro', t: 0, spawnDelay: 0, introOpened: false,
         winT: 0, win: false, failReason: null,
+        failBoss: null, failMove: null, startedAt: 0,
+        bosses: [], current: null, boons: 0,
+        damageTaken: 0, lastHp: this.players[0] ? this.players[0].ship.hp : 0,
       };
       this._llNoItems = true;
       if (Array.isArray(this.itemNodes)) this.itemNodes.length = 0;
@@ -321,7 +330,7 @@ export class LonglineGame extends Game {
       this.onboarding.novice = false;
       this._runTips = [];
       if (this.hud) this.hud.intro = null;
-      this._banner('海王试炼 · 五王连战｜每斩一王回复 30% 船体并选 1 张卡；失败可重来', '#ffd98e', true);
+      this._banner('海王试炼 · 五王连战｜珊瑚礁母→冰海巨鲸→焚村海妖→沉船缝合怪→裂谷之喉｜每斩一王回血 30% 并三选一强化｜船沉/遁走即中断', '#ffd98e', true);
     } else if (id === DAILY_TIDE.id) {
       const plan = dailyTidePlan(tideDayKey());
       this.mode = new DailyTideMode(base, plan);
@@ -424,9 +433,15 @@ export class LonglineGame extends Game {
       ex.phase = b.phase === 'win' ? `海王试炼 ${total}/${total}` : `海王试炼 ${Math.min(total, b.cleared + 1)}/${total}`;
       const type = b.order[Math.min(total - 1, b.cleared)];
       const def = BIOME_BOSSES[type];
+      const curRec = b.current;
       ex.b1 = {
         kind: 'boss_rush',
-        hudLine: b.phase === 'win' ? '五王已斩' : `已斩 ${b.cleared}/${total} · ${def ? def.name : ''}`,
+        hudLine: b.phase === 'win'
+          ? '五王已斩 · 试炼通过'
+          : `已斩 ${b.cleared}/${total} · ${def ? def.name : ''}${curRec && curRec.phaseMax >= 2 ? ' · 二阶段' : ''}`,
+        route: b.names || [],
+        cleared: b.cleared | 0,
+        phase: curRec ? curRec.phaseMax : 1,
       };
       ex.endless = false;
     } else if (b && b.id === 'daily_tide' && b.plan) {
@@ -450,7 +465,7 @@ export class LonglineGame extends Game {
     return ex;
   }
 
-  // ── P18-B1：海王试炼 / 每日潮汐 运行时 ──
+  // ── P18-B1 / P21-09：海王试炼 / 每日潮汐 运行时 ──
   _prepareRushBoss(round) {
     const order = (this._b1 && this._b1.order) || BOSS_RUSH.order;
     const type = order[Math.min(order.length - 1, Math.max(0, round))];
@@ -465,6 +480,76 @@ export class LonglineGame extends Game {
     this.boss = boss;
     this._bossSeg = null;
     this.bossKilled = false;
+  }
+
+  _brBossMeta(type, moveKey) {
+    const def = BIOME_BOSSES[type] || {};
+    const mv = moveKey && def.moves ? def.moves[moveKey] : null;
+    return {
+      name: def.name || type,
+      moveName: mv ? mv.name : (moveKey || ''),
+      moveTip: mv ? mv.tip : '',
+    };
+  }
+
+  _brStartBossRecord(round) {
+    const b = this._b1;
+    if (!b) return;
+    const type = b.order[Math.min(b.order.length - 1, Math.max(0, round))];
+    const def = BIOME_BOSSES[type] || {};
+    const p = this.players[0];
+    const cur = {
+      index: round, type, name: def.name || type,
+      startT: this.director ? this.director.time : 0,
+      hpStart: p && p.ship ? p.ship.hp : 0,
+      hpEnd: p && p.ship ? p.ship.hp : 0,
+      phaseMax: 1, phase2At: null, phase2Name: '', phase2Move: '',
+      lastMove: null, lastMoveName: '', lastTip: '', lastState: 'rise',
+      cleared: false, endT: null,
+    };
+    b.bosses[round] = cur;
+    b.current = cur;
+    b.lastHp = p && p.ship ? p.ship.hp : 0;
+    return cur;
+  }
+
+  // 只读 Boss 阶段状态（P21-07 接口）：不修改 Boss 文件；事件与逐帧状态双通道
+  _brSyncBossPhase(e = null) {
+    const b = this._b1;
+    if (!b || b.id !== 'boss_rush' || !b.current) return;
+    const cur = b.current;
+    const p = this.players[0];
+    if (p && p.ship) {
+      if (b.lastHp > p.ship.hp) b.damageTaken = (b.damageTaken || 0) + (b.lastHp - p.ship.hp);
+      b.lastHp = p.ship.hp;
+      cur.hpEnd = p.ship.hp;
+    }
+    if (e && e.type === 'bossRage') {
+      cur.phaseMax = 2;
+      if (cur.phase2At == null) cur.phase2At = this.director ? this.director.time : 0;
+      cur.phase2Name = e.phaseName || '狂潮相位';
+      const meta = this._brBossMeta(cur.type, e.newMove || null);
+      cur.phase2Move = meta.moveName || e.newMoveName || '';
+      if (meta.moveTip) cur.lastTip = meta.moveTip;
+      return;
+    }
+    if (e && e.type === 'bossRise') {
+      if (e.phase != null) cur.phaseMax = Math.max(cur.phaseMax, Math.min(2, e.phase | 0));
+      return;
+    }
+    const st = readBossPhase(this.boss);
+    if (st.phase >= 2 && cur.phaseMax < 2) {
+      cur.phaseMax = 2;
+      if (cur.phase2At == null) cur.phase2At = this.director ? this.director.time : 0;
+      cur.phase2Name = st.phaseName || '狂潮相位';
+    }
+    if (st.state) cur.lastState = st.state;
+    if (st.move) {
+      const meta = this._brBossMeta(cur.type, st.move);
+      cur.lastMove = st.move;
+      cur.lastMoveName = meta.moveName || st.move;
+      if (meta.moveTip) cur.lastTip = meta.moveTip;
+    }
   }
 
   _spawnRushBossNow() {
@@ -485,12 +570,23 @@ export class LonglineGame extends Game {
     this._bossSeg = null;
     this._bossWarned = true;
     b.phase = 'fight';
+    if (b.startedAt <= 0) b.startedAt = this.director ? this.director.time : 0;
+    this._brStartBossRecord(b.round);
+    this._brSyncBossPhase();
   }
 
   _b1OnEvent(e) {
     const b = this._b1;
-    if (!b || b.id !== 'boss_rush') return;
-    if (!e || e.type !== 'bossKill' || b.phase !== 'fight') return;
+    if (!b || b.id !== 'boss_rush' || !e) return;
+    if (e.type === 'bossRage' || e.type === 'bossRise') { this._brSyncBossPhase(e); return; }
+    if (e.type !== 'bossKill' || b.phase !== 'fight') return;
+    const cur = b.current;
+    if (cur) {
+      cur.cleared = true;
+      cur.endT = this.director ? this.director.time : 0;
+      cur.hpEnd = this.players[0] && this.players[0].ship ? this.players[0].ship.hp : cur.hpEnd;
+      this._brSyncBossPhase();
+    }
     b.cleared = Math.min(b.order.length, b.cleared + 1);
     if (b.cleared >= b.order.length) {
       b.phase = 'win';
@@ -509,9 +605,13 @@ export class LonglineGame extends Game {
       p.pendingLevels += BOSS_RUSH.nodePicks;
     }
     b.phase = 'node';
-    this._banner(`第 ${b.cleared} 王已斩 · 潮汐补给：船体 +${Math.round(BOSS_RUSH.heal * 100)}% · 选 1 张卡`, '#9fe8cf', true);
+    b.boons = Math.min(b.order.length - 1, (b.boons || 0) + 1);
+    const nextDef = BIOME_BOSSES[b.order[b.round + 1]] || {};
+    const nodeText = `第 ${b.cleared} 王已斩 · 回血 ${Math.round(BOSS_RUSH.heal * 100)}% · 三选一强化（选 1 项）`
+      + (nextDef.name ? `｜下一王：${nextDef.name}` : '');
+    this._banner(nodeText, '#9fe8cf', true);
     if (p && p.pendingLevels > 0 && this.levelup && !this.levelup.active) {
-      this._openChoices(p, { hint: '海王试炼 · 潮汐补给' });
+      this._openChoices(p, { hint: `海王试炼 · 第 ${b.cleared} 王补给 · 三选一强化` });
     }
   }
 
@@ -519,15 +619,23 @@ export class LonglineGame extends Game {
     const b = this._b1;
     if (!b || this.scene !== 'game' || this.finished) return;
     if (b.id !== 'boss_rush') return;
+    const p = this.players[0];
+    if (p && p.ship && b.lastHp != null) {
+      if (b.lastHp > p.ship.hp) b.damageTaken = (b.damageTaken || 0) + (b.lastHp - p.ship.hp);
+      b.lastHp = p.ship.hp;
+    }
     if (b.phase === 'intro') {
       b.t += dt;
       if (!b.introOpened && b.t >= 0.35) {
-        const p = this.players[0];
         if (p && !p.wreck) {
           p.level += 1;
           p.nextXp = this._xpForLevel(p.level);
           p.pendingLevels += BOSS_RUSH.openPicks;
-          if (this.levelup && !this.levelup.active) this._openChoices(p, { hint: '海王试炼 · 出征整备' });
+          if (this.levelup && !this.levelup.active) {
+            this._openChoices(p, {
+              hint: '海王试炼 · 出征整备（选 2 张）',
+            });
+          }
         }
         b.introOpened = true;
       }
@@ -540,8 +648,18 @@ export class LonglineGame extends Game {
       b.spawnDelay -= dt;
       if (b.spawnDelay <= 0) this._spawnRushBossNow();
     } else if (b.phase === 'fight') {
+      this._brSyncBossPhase();
       if (this.boss && this.boss.done && !this.boss.killed && this.boss.state !== 'dead') {
+        const cur = b.current;
+        b.failBoss = cur ? { index: cur.index, type: cur.type, name: cur.name, phaseMax: cur.phaseMax, moveName: cur.lastMoveName } : null;
+        b.failMove = cur && cur.lastMoveName ? cur.lastMoveName : '';
         b.failReason = `海王「${this.boss.bossName}」遁走 · 试炼中断`;
+        this._finishRun(false);
+      } else if (p && p.ship && p.ship.hp <= 0) {
+        const cur = b.current;
+        b.failBoss = cur ? { index: cur.index, type: cur.type, name: cur.name, phaseMax: cur.phaseMax, moveName: cur.lastMoveName } : null;
+        b.failMove = cur && cur.lastMoveName ? cur.lastMoveName : '';
+        b.failReason = `船体耗尽 · 止步第 ${(cur ? cur.index + 1 : b.cleared + 1)} 王「${cur ? cur.name : ''}」${cur && cur.phaseMax >= 2 ? '二阶段' : '一阶段'}`;
         this._finishRun(false);
       }
     } else if (b.phase === 'node') {
@@ -648,6 +766,23 @@ export class LonglineGame extends Game {
       this._savePendingRun();
       return;
     }
+    if (this._b1 && this._b1.id === 'boss_rush') {
+      if (win) this._b1.win = true;
+      if (!win && !this._b1.failBoss) {
+        const cur = this._b1.current;
+        const p0 = this.players[0];
+        if (cur) {
+          cur.hpEnd = p0 && p0.ship ? p0.ship.hp : cur.hpEnd;
+          this._brSyncBossPhase();
+        }
+        this._b1.failBoss = cur ? {
+          index: cur.index, type: cur.type, name: cur.name,
+          phaseMax: cur.phaseMax, moveName: cur.lastMoveName,
+        } : null;
+        this._b1.failMove = cur && cur.lastMoveName ? cur.lastMoveName : '';
+        this._b1.failReason = this._b1.failReason || `船体耗尽 · 止步第 ${cur ? cur.index + 1 : this._b1.cleared + 1} 王「${cur ? cur.name : ''}」${cur && cur.phaseMax >= 2 ? '二阶段' : '一阶段'}`;
+      }
+    }
     const run = this._captureRun();
     run.win = !!win;
     if (this._b1 && this._b1.id === 'boss_rush') {
@@ -678,10 +813,12 @@ export class LonglineGame extends Game {
       const totalLevels = this.players.reduce((sum, q) => sum + q.level, 0);
       const evolved = this.players.reduce((sum, q) => sum + this._evolvedCount(q), 0);
       const cleared = Math.min(b1.order.length, b1.cleared | 0);
+      const total = b1.order.length;
+      const time = this.director ? this.director.time : 0;
       const score = Math.round(
         (this.director.totalKills || 0) * sc.kill +
         totalLevels * sc.level +
-        this.director.time * sc.second +
+        time * sc.second +
         evolved * sc.evolve +
         cleared * BOSS_RUSH.perBossScore +
         (win ? BOSS_RUSH.winScore : 0) +
@@ -693,14 +830,90 @@ export class LonglineGame extends Game {
       p.bossKills = cleared;
       p.bossRelics = cleared * BOSS_RUSH.perBossRelics;
       p.canRevive = false;
-      if (b1.failReason) {
-        p.cause = b1.failReason;
-        p.causeKey = 'boss';
-        p.tip = '海王遁走也会中断试炼：盯住力竭窗口贴近输出，别让一轮空转。';
+      // 评级 / 复盘 / 本地记录依据（P21-09）
+      const player = this.players[0] || {};
+      const evoN = this._evolvedCount ? this._evolvedCount(player) : evolved;
+      const maxHp = player.ship ? player.ship.maxHp : 1;
+      const hpPct = win && player.ship ? Math.max(0, Math.min(1, player.ship.hp / Math.max(1, maxHp))) : 0;
+      const gradeInfo = bossRushGrade({ win, cleared, total, time, hpPct, evolutions: evoN });
+      const phase2ByBoss = {};
+      const bossTimes = {};
+      let phase2Cleared = 0;
+      for (const rec of b1.bosses || []) {
+        if (!rec) continue;
+        if (rec.phaseMax >= 2) phase2ByBoss[rec.type] = true;
+        if (rec.cleared && rec.endT != null) {
+          bossTimes[rec.type] = Math.max(0, +(rec.endT - rec.startT).toFixed(1));
+          if (rec.phaseMax >= 2) phase2Cleared++;
+        }
       }
+      const failIdx = b1.failBoss && b1.failBoss.index != null
+        ? b1.failBoss.index : Math.min(total - 1, Math.max(0, cleared));
+      const failRec = (b1.bosses || [])[failIdx] || b1.current || null;
+      const failDef = BIOME_BOSSES[b1.order[Math.min(total - 1, Math.max(0, failIdx))]] || {};
+      const failName = (b1.failBoss && b1.failBoss.name) || (failRec && failRec.name) || failDef.name || '海王';
+      const failPhase = (failRec && failRec.phaseMax) || (b1.failBoss && b1.failBoss.phaseMax) || 1;
+      const moveName = (failRec && failRec.lastMoveName) || (b1.failBoss && b1.failBoss.moveName) || '';
+      const moveTip = (failRec && failRec.lastTip) || '';
+      const fled = /遁走/.test(b1.failReason || '');
+      let why, gapTxt, nextTxt;
+      if (win) {
+        why = `为什么能过：五王皆斩 · 用时 ${time.toFixed(1)}s · 余血 ${Math.round(hpPct * 100)}% · 二阶段应对 ${phase2Cleared}/${total} 王`;
+        gapTxt = evoN <= 0
+          ? '差在哪：零进化通关，评分没吃满；下次补 1 条进化可冲更高档'
+          : `差在哪：评级 ${gradeInfo.grade}（${gradeInfo.reasons.join(' / ')}）`;
+        if (gradeInfo.grade === 'S') {
+          nextTxt = '下次试什么：保住余血与二阶段走位，继续压更短用时';
+        } else if (evoN <= 0) {
+          nextTxt = '下次试什么：补 1 条进化（主武器 Lv2 + 配套被动 Lv1）即可把评级推到更高档';
+        } else if (time > 100) {
+          nextTxt = '下次试什么：把用时压到 100s 内即可升一档评级';
+        } else if (hpPct < 0.7) {
+          nextTxt = '下次试什么：把余血稳在 70% 以上即可升一档评级';
+        } else {
+          nextTxt = '下次试什么：补进化或压更短用时，继续冲 S 级';
+        }
+      } else {
+        why = `为什么死：${fled ? '海王遁走' : '船体耗尽'} · 止步第 ${failIdx + 1} 王「${failName}」${failPhase >= 2 ? '二阶段' : '一阶段'}${moveName ? `【${moveName}】` : ''} · 用时 ${time.toFixed(1)}s`;
+        const gapBits = [`已斩 ${cleared}/${total} 王`, `本局进化 ${evoN} 个`, `见二阶段 ${Object.keys(phase2ByBoss).length}/${total} 王`];
+        if (evoN <= 0) gapBits.push('构筑尚未进化');
+        else if (failPhase < 2) gapBits.push('倒在一阶段：输出/走位窗口没抓住');
+        else gapBits.push('倒在二阶段：承伤过高');
+        gapTxt = `差在哪：${gapBits.join(' · ')}`;
+        const nextBits = [];
+        if (moveTip) nextBits.push(moveTip);
+        else if (fled) nextBits.push('盯住力竭窗口贴近输出，别让一轮空转');
+        else nextBits.push('预警圈/线亮起先横切，留无敌或冲刺顶二阶段首招');
+        if (evoN <= 0) nextBits.push('出征整备优先武器 Lv2 + 配套被动 Lv1，在第 2 王前完成 1 次进化');
+        else nextBits.push('王与王之间三选一优先补主武器配套被动/升级，别贪新卡');
+        if (!fled && cleared >= 2) nextBits.push('已斩王数接近通关，下局沿用这套构筑再打一次');
+        nextTxt = `下次试试：${nextBits.join('；')}`;
+      }
+      const review = { why, gap: gapTxt, next: nextTxt };
+      const summary = bossRushSummary();
+      p.cause = win ? undefined : why.replace(/^为什么死：/, '');
+      p.causeKey = win ? undefined : 'boss';
+      p.tip = win ? undefined : nextTxt.replace(/^下次试试：/, '');
+      p.nextTip = win ? '' : nextTxt;
+      b1.review = review;
+      b1.grade = gradeInfo.grade;
+      b1.gradePoints = gradeInfo.points;
+      b1.gradeReasons = gradeInfo.reasons;
       b1.finalRelics = relics;
       b1.finalScore = score;
+      b1.finalTime = +time.toFixed(1);
+      b1.finalHpPct = Math.round(hpPct * 100);
+      b1.finalEvo = evoN;
+      b1.phase2ByBoss = phase2ByBoss;
+      b1.bossTimes = bossTimes;
+      b1.newBest = score > (summary.bestScore || 0);
+      b1.summaryBefore = summary;
       b1.win = !!win;
+      run.bossRush = {
+        win: !!win, cleared, total, score, grade: gradeInfo.grade,
+        time: +time.toFixed(1), hpPct: Math.round(hpPct * 100), evolutions: evoN,
+        phase2ByBoss, bossTimes,
+      };
       if (this.result && this.result.active) {
         try { this.result.refresh(this._resultStats()); } catch (e) { /* 展示失败不影响结算 */ }
       }
@@ -1147,6 +1360,7 @@ export class LonglineGame extends Game {
         challengeId: run.challengeId || null,
         b1: run.b1 || null,
         tide: run.tide || null,
+        bossRush: run.bossRush || null,
         shipId: run.shipId || '',
         tideTier: run.tideTier | 0,
         contractsDone: run.contractsDone | 0,
@@ -1180,19 +1394,35 @@ export class LonglineGame extends Game {
     if (b && b.id === 'boss_rush') {
       const total = b.order.length;
       const cleared = Math.min(total, b.cleared | 0);
+      const grade = b.grade || 'C';
+      const review = b.review || null;
+      const sum = bossRushSummary();
+      const bestScore = Math.max(sum.bestScore || 0, b.finalScore || 0);
+      const bestGrade = (b.finalScore || 0) > (sum.bestScore || 0) ? grade : (sum.bestGrade || grade);
+      const failIdx = b.failBoss && b.failBoss.index != null ? b.failBoss.index : Math.min(total - 1, cleared);
+      const failName = (b.failBoss && b.failBoss.name) || (b.names && b.names[failIdx]) || '';
       s.lb = null;
       s.canRevive = false;
       s.daily = null;
       s.againLabel = '再战一轮';
       s.b1 = {
         kind: 'boss_rush',
+        grade,
+        review,
         headline: s.win ? '试炼通过' : '试炼中断',
-        sub: s.win ? '五王皆斩 · 海王试炼完成' : `击破 ${cleared}/${total} 王${b.failReason ? ' · 海王遁走' : ' · 船体耗尽'}`,
-        title: `海王试炼 · 击破 ${cleared}/${total}`,
-        short: s.win
-          ? `五王皆斩 · 每斩回血 30% + 选卡 · 试炼奖励 +${b.finalRelics || 0} 遗物`
-          : `已斩 ${cleared}/${total} · 补给节点 ${cleared} 次 · 点「再战一轮」从第 1 王重来`,
-        lines: [`击破 ${cleared}/${total} 王`, `每斩回血 ${Math.round(BOSS_RUSH.heal * 100)}% · 选卡节点 ${Math.min(cleared, total - 1)} 次`, '狂潮相位生效 · 失败可原模式重来'],
+        sub: s.win
+          ? `五王皆斩 · 评级 ${grade} · 用时 ${b.finalTime != null ? b.finalTime : (s.time || 0)}s · 余血 ${b.finalHpPct != null ? b.finalHpPct : 0}%`
+          : ((b.failReason || '').includes('止步第')
+            ? `${b.failReason} · 评级 ${grade}`
+            : `止步第 ${failIdx + 1} 王「${failName}」· ${b.failReason || '船体耗尽'} · 评级 ${grade}`),
+        title: `海王试炼 · 击破 ${cleared}/${total} · 评级 ${grade}`,
+        short: `海王试炼 · 评级 ${grade}${b.newBest ? ' · 新纪录' : ''} · 本地最佳 ${bestScore} 分（${bestGrade}）`,
+        lines: review ? [review.why, review.gap, review.next] : [
+          `击破 ${cleared}/${total} 王 · 评级 ${grade}`,
+          `每斩回血 ${Math.round(BOSS_RUSH.heal * 100)}% · 三选一强化 ${Math.min(cleared, total - 1)} 次`,
+          '五王二阶段可读 · 失败可「再战一轮」',
+        ],
+        summary: { ...sum, bestScore, bestGrade, bestCleared: Math.max(sum.bestCleared || 0, cleared) },
       };
     } else if (b && b.id === 'daily_tide' && b.plan) {
       const plan = b.plan;
@@ -1270,10 +1500,14 @@ export class LonglineGame extends Game {
       return null;
     }
     const b1 = this._b1;
+    const pendingRun = this._llPending;
     const rank = super._settleRun();
-    const run = this._llPending;
+    const run = this._llPending || pendingRun;
     this._llPending = null;
     this._pendingId = null;
+    if (b1 && b1.id === 'boss_rush' && run && run.bossRush) {
+      try { recordBossRushResult(run.bossRush); } catch (e) { /* 本地记录失败不影响结算 */ }
+    }
     if (b1 && b1.id === 'daily_tide' && pending) {
       try {
         recordTideResult({

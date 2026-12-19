@@ -4163,7 +4163,9 @@ export class Menu {
       }
     }
     if (m.id === 'boss_rush') {
-      return '五王连战 · 每斩回血 30% 并选 1 张卡 · 失败可重来';
+      const br = this.trials && this.trials.bossRush;
+      const rules = br && br.rulesShort ? br.rulesShort : '五王连战 · 斩后回血并三选一强化 · 本地分数/评级';
+      return `${rules} · 失败可重来`;
     }
     if (m.id === 'endless') return '前 3 分钟同单人局 · 3:00 后每段更凶';
     if (m.id === 'no_supply') return m.rule || '本局不刷新任何补给 · 每日种子';
@@ -4174,7 +4176,7 @@ export class Menu {
 
   // ── P19-02：主菜单一级模式入口卡（海王试炼 / 每日潮汐） ──────────────
   _modeEntryDef(id) {
-    if (id === 'boss_rush') return { name: '海王试炼', rule: '五王连战 · 斩后回血选卡', shortCond: '通关任意海图' };
+    if (id === 'boss_rush') return { name: '海王试炼', rule: '五王连战 · 斩后回血并三选一强化 · 本地评级', shortCond: '默认开放' };
     return { name: '每日潮汐', rule: '今日固定种子 · 同潮竞速', shortCond: '每日 0 点刷新' };
   }
 
@@ -4238,20 +4240,27 @@ export class Menu {
     }
     const arc = (this.archive && this.archive.data) || {};
     const bosses = Object.keys(arc.bosses || {}).filter((k) => (arc.bosses[k] | 0) > 0).length;
-    const bestScore = arc.bestScore | 0;
-    const wins = arc.wins | 0;
-    const cleared = Math.min(1, wins);
-    const bestText = bestScore > 0
-      ? `最佳 ${bestScore} 分 · 斩王图鉴 ${Math.min(5, bosses)}/5`
-      : `最佳 暂无 · 斩王图鉴 ${Math.min(5, bosses)}/5`;
-    const condText = `解锁条件：通关任意海图 1 次（${cleared}/1）`;
+    let brSum = null;
+    try {
+      if (this.trials && typeof this.trials.bossRushSummary === 'function') brSum = this.trials.bossRushSummary();
+    } catch (e) { brSum = null; }
+    const brScore = Math.max(brSum && brSum.bestScore | 0 || 0, 0);
+    const brGrade = brSum && brSum.bestGrade ? brSum.bestGrade : '';
+    const brCleared = Math.max(0, brSum && brSum.bestCleared | 0 || 0);
+    const bestScore = brScore || (arc.bestScore | 0);
+    const bestText = brScore > 0
+      ? `最佳 ${brScore} 分${brGrade ? ` · 评级 ${brGrade}` : ''} · 击破 ${brCleared}/5`
+      : (bestScore > 0
+        ? `最佳 ${bestScore} 分 · 斩王图鉴 ${Math.min(5, bosses)}/5`
+        : `最佳 暂无 · 斩王图鉴 ${Math.min(5, bosses)}/5`);
+    const condText = '默认开放 · 五王连战（船沉/遁走可重来）';
     const status = unlocked
-      ? `已解锁 · 最佳 ${bestScore > 0 ? `${bestScore} 分` : '暂无'}`
-      : `未解锁 · ${def.shortCond} (${cleared}/1)`;
+      ? `已解锁 · 最佳 ${brScore > 0 ? `${brScore} 分${brGrade ? `（${brGrade}）` : ''}` : '暂无'}`
+      : `未解锁 · ${def.shortCond}`;
     return {
       id, name: (m && m.name) || def.name, rule: (m && m.desc) || def.rule,
       unlocked, status, bestText, condText, rec: bestText,
-      condition: '通关任意海图 1 次', progress: `${cleared}/1`,
+      condition: '默认开放', progress: '已解锁',
       isNew: p18BadgeActive(), mode: m,
     };
   }
