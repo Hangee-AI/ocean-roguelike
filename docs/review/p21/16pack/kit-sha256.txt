@@ -1,0 +1,8 @@
+471c4cfb182560e8b263ce51103e46f21d54d4cb34e5564a3f6029b20e93d91b  P21-playtest-kit/01-招募话术-135字.txt
+75144448719c34c3bc7a7c64d63466e88ddb050cda38022c002a26561e59a22a  P21-playtest-kit/02-玩家须知-一页.md
+98843807d7df65cc5e68d345f2bce53e64e4ea3c9850fa0baffb7e0312d32c16  P21-playtest-kit/03-第一眼问卷-5项.md
+c70d1d85ba4a3cc8eb46cde925257b4721bd0b831ea0467ebda99fea8c967142  P21-playtest-kit/04-两局体验问卷.md
+a7fdb6e2a64d63f6c5be0fe3eff104aec57b56659f96c1d5e40cabe318628cb6  P21-playtest-kit/05-主持人单页流程-30分钟.md
+bafe28d58c3193176a764f16b450ada030a1be73f3582630201154474a9c5650  P21-playtest-kit/06-记录表.csv
+3ca61625cd0e6ea9ac6f145fdcf54bdd52b0e072438768f869273b26f7a20b06  P21-playtest-kit/README.md
+1c23233dec33f4ff1395a656cb6d2bd9f57fc4ccfaac0b2a699031b381d193a3  P21-playtest-kit/ocean-playtest-p21-v0.zip

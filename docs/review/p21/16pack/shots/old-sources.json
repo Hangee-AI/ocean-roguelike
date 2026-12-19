@@ -1,0 +1,33 @@
+{
+  "note": "legacy images copied from repository history; not redrawn",
+  "shots": {
+    "menu": {
+      "source": "docs/handoff/P20-01/screenshots/old/old_menu_1280x720.png",
+      "era": "P19-rc1 old menu"
+    },
+    "prep": {
+      "source": "docs/handoff/P20-07/screenshots/after/shipviewer_1280x720.png",
+      "era": "P20 ship viewer (no prep screen)"
+    },
+    "levelup": {
+      "source": "docs/handoff/P20-01/screenshots/old/old_levelup_1280x720.png",
+      "era": "P19-rc1 old levelup"
+    },
+    "hullmod": {
+      "source": "docs/handoff/P20-04/screenshots/new_levelup_1280x720.png",
+      "era": "P20 paper levelup (no hullmod card)"
+    },
+    "surge": {
+      "source": "docs/handoff/P20-01/screenshots/old/old_hud_1280x720.png",
+      "era": "P19-rc1 old HUD (no surge)"
+    },
+    "boss_phase2": {
+      "source": "docs/handoff/P19-01/screenshots/P19-01_ac07c7d_boss_1280x720.png",
+      "era": "P19 boss encounter (single-phase)"
+    },
+    "trials": {
+      "source": "docs/性能/P19-INT2/evidence/shots/bossrush_open_1280x720.png",
+      "era": "P19 Boss Rush opening"
+    }
+  }
+}

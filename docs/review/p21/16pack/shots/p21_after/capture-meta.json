@@ -1,0 +1,80 @@
+{
+  "variant": "after",
+  "root": "/workspace/repo",
+  "viewport": "1280x720",
+  "shots": {
+    "menu": {
+      "file": "menu.png",
+      "errs": []
+    },
+    "prep": {
+      "file": "prep.png",
+      "showPrep": true,
+      "ships": 5,
+      "weapons": 6,
+      "ship": "sail",
+      "errs": []
+    },
+    "levelup": {
+      "file": "levelup.png",
+      "active": true,
+      "title": "",
+      "choices": [
+        "突进冲角",
+        "撞角",
+        "船体修理"
+      ],
+      "errs": []
+    },
+    "hullmod": {
+      "file": "hullmod.png",
+      "active": true,
+      "choices": [
+        {
+          "title": "获得 斩浪斧",
+          "hullmod": false,
+          "level": "新武器 · 蓄势"
+        },
+        {
+          "title": "舷侧火炮",
+          "hullmod": false,
+          "level": "Lv1 → Lv2"
+        },
+        {
+          "title": "弹射甲板",
+          "hullmod": true,
+          "level": "船体改造 · 甲板"
+        }
+      ],
+      "errs": []
+    },
+    "surge": {
+      "file": "surge.png",
+      "active": true,
+      "count": 1,
+      "threshold": 21,
+      "meter": 21,
+      "errs": []
+    },
+    "boss_phase2": {
+      "file": "boss_phase2.png",
+      "active": true,
+      "enraged": true,
+      "tide": true,
+      "state": "telegraph",
+      "phaseName": "二阶段 · 珊瑚狂潮",
+      "threshold": 0.56,
+      "errs": []
+    },
+    "trials": {
+      "file": "trials.png",
+      "scene": "game",
+      "mode": "boss_rush",
+      "b1": "boss_rush",
+      "phase": "intro",
+      "banner": "今日目标 0/3",
+      "phaseText": "海王试炼 1/5",
+      "errs": []
+    }
+  }
+}

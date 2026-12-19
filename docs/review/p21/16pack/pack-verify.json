@@ -1,0 +1,94 @@
+{
+  "inner": {
+    "path": "P21-playtest-kit/ocean-playtest-p21-v0.zip",
+    "bytes": 4014615,
+    "sha256": "1c23233dec33f4ff1395a656cb6d2bd9f57fc4ccfaac0b2a699031b381d193a3",
+    "badzip": null,
+    "entries": 8,
+    "files": [
+      "ocean-playtest-p21-v0/README.md",
+      "ocean-playtest-p21-v0/ocean-roguelike.html",
+      "ocean-playtest-p21-v0/start-linux.sh",
+      "ocean-playtest-p21-v0/start-macos.command",
+      "ocean-playtest-p21-v0/start-windows.bat",
+      "ocean-playtest-p21-v0/启动说明.txt",
+      "ocean-playtest-p21-v0/玩家可见更新.md"
+    ],
+    "fileCount": 7,
+    "htmlBytes": 6657240,
+    "htmlSha256": "972d92429c64ba20fcc6ca155e2c9d1c8f2d64ffe58b8d6aa04ed260d7280539",
+    "htmlShaMatchesBaseline": true,
+    "hasLaunchGuide": true,
+    "has7Files": true
+  },
+  "outer": {
+    "path": "P21-playtest-kit.zip",
+    "bytes": 4022540,
+    "sha256": "7e9840272d7fba57604cc0ccea60076cb50691496ecefc82b9d3b237359e6736",
+    "badzip": null,
+    "entries": 9
+  },
+  "kitFiles": [
+    {
+      "path": "P21-playtest-kit/01-招募话术-135字.txt",
+      "bytes": 388,
+      "sha256": "471c4cfb182560e8b263ce51103e46f21d54d4cb34e5564a3f6029b20e93d91b"
+    },
+    {
+      "path": "P21-playtest-kit/02-玩家须知-一页.md",
+      "bytes": 1582,
+      "sha256": "75144448719c34c3bc7a7c64d63466e88ddb050cda38022c002a26561e59a22a"
+    },
+    {
+      "path": "P21-playtest-kit/03-第一眼问卷-5项.md",
+      "bytes": 1777,
+      "sha256": "98843807d7df65cc5e68d345f2bce53e64e4ea3c9850fa0baffb7e0312d32c16"
+    },
+    {
+      "path": "P21-playtest-kit/04-两局体验问卷.md",
+      "bytes": 2202,
+      "sha256": "c70d1d85ba4a3cc8eb46cde925257b4721bd0b831ea0467ebda99fea8c967142"
+    },
+    {
+      "path": "P21-playtest-kit/05-主持人单页流程-30分钟.md",
+      "bytes": 3306,
+      "sha256": "a7fdb6e2a64d63f6c5be0fe3eff104aec57b56659f96c1d5e40cabe318628cb6"
+    },
+    {
+      "path": "P21-playtest-kit/06-记录表.csv",
+      "bytes": 367,
+      "sha256": "bafe28d58c3193176a764f16b450ada030a1be73f3582630201154474a9c5650"
+    },
+    {
+      "path": "P21-playtest-kit/README.md",
+      "bytes": 1924,
+      "sha256": "3ca61625cd0e6ea9ac6f145fdcf54bdd52b0e072438768f869273b26f7a20b06"
+    },
+    {
+      "path": "P21-playtest-kit/ocean-playtest-p21-v0.zip",
+      "bytes": 4014615,
+      "sha256": "1c23233dec33f4ff1395a656cb6d2bd9f57fc4ccfaac0b2a699031b381d193a3"
+    }
+  ],
+  "offline": {
+    "path": "/tmp/p21-pack-verify-tl8mm_1z/ocean-playtest-p21-v0/ocean-roguelike.html",
+    "exists": true,
+    "scene": {
+      "scene": "menu",
+      "buttons": [
+        "start",
+        "world",
+        "shipyard",
+        "more"
+      ]
+    },
+    "prep": {
+      "showPrep": true,
+      "ships": 5
+    },
+    "errors": [],
+    "externalRequests": [],
+    "pass": true
+  },
+  "pass": true
+}

@@ -1,0 +1,52 @@
+{
+  "variant": "before",
+  "root": "/tmp/pre21",
+  "viewport": "1280x720",
+  "shots": {
+    "menu": {
+      "file": "menu.png",
+      "errs": []
+    },
+    "prep": {
+      "file": "prep.png",
+      "scene": "shipviewer",
+      "note": "p20-rc2 无 prep，取船型查看",
+      "errs": []
+    },
+    "levelup": {
+      "file": "levelup.png",
+      "active": true,
+      "title": "",
+      "choices": [
+        "风帆",
+        "突进冲角",
+        "照明灯笼"
+      ],
+      "errs": []
+    },
+    "hullmod": {
+      "file": "hullmod.png",
+      "note": "p20-rc2 无船体改造，取普通升级三选一",
+      "active": true,
+      "errs": []
+    },
+    "surge": {
+      "file": "surge.png",
+      "note": "p20-rc2 无潮涌，取同场景战斗 HUD",
+      "errs": []
+    },
+    "boss_phase2": {
+      "file": "boss_phase2.png",
+      "active": true,
+      "enraged": true,
+      "tide": true,
+      "state": "telegraph",
+      "errs": []
+    },
+    "trials": {
+      "file": "trials.png",
+      "note": "p20-rc2 海王试炼：模式入口",
+      "errs": []
+    }
+  }
+}

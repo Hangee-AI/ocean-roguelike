@@ -1,0 +1,21 @@
+{
+  "html": {
+    "path": "docs/review/p21/compare/index.html",
+    "bytes": 1348704,
+    "sha256": "568b3b32efadc1012890e099d908bc1536aef14db742745e2d77d2bf7725daa0"
+  },
+  "png": {
+    "path": "docs/review/p21/compare/P21-compare.png",
+    "bytes": 2685943,
+    "size": [
+      1720,
+      4579
+    ],
+    "sha256": "ba4cd3a163dd3bd6caf0dc17aa7699ddab05491c60f55741d79db25a67e7e2be"
+  },
+  "groups": 7,
+  "imgs": 21,
+  "imgDataUri": 21,
+  "externalImgRefs": 0,
+  "offlineViewable": true
+}
