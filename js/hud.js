@@ -9,7 +9,7 @@ import { COLOR as C, FONT, alpha as tokAlpha } from './design/tokens.js';
 import { Bar as GaugeBar, InkCard, cutPath as inkCut, brassNail, brassTicks } from './design/components.js';
 import { drawIcon as drawSvgIcon, hasSvgIcon } from './design/icons.js';
 import { hitProfile } from './feedback.js';
-import { p18BadgeActive, isP18NewEvolution } from './codexdata.js';
+import { p18BadgeActive, isP18NewEvolution, EVOLUTIONS, EVO_STATES as EVO_INST_STATES, EVO_PARTNER } from './codexdata.js';
 
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
@@ -203,48 +203,23 @@ export const ULTIMATE = {
   shake: 12,
 };
 
-// 进化形态名与配色（与 game.js 的 evolve 事件 kind 对齐；P19-10 已移除 5 条退役进化）
-const EVO_INFO = {
-  broadside: { name: '连环炮阵', color: C.bone },
-  lightning: { name: '风暴之心', color: C.brassHi },
-  whirlpool: { name: '深渊潮汐', color: C.brassHi },
-  frost: { name: '深渊寒潮', color: C.brassHi },
-  tentacle: { name: '深渊触须', color: C.brassHi },
-  mine: { name: '深渊雷区', color: C.brassHi },
-  beacon: { name: '焚天灯塔', color: C.bone },
-  ballista: { name: '猎首重弩', color: C.bone },
-  whalesong: { name: '引潮鲸歌', color: C.bone },
-  trawl: { name: '深渊拖网', color: C.brassHi },
-  depthcharge: { name: '连环震爆', color: C.bone },
-  whaleoil: { name: '燃海鲸油', color: C.brassHi },
-};
-
-// P18-A4 分支进化形态名与配色（与主进化同门槛二选一，演出/就绪横幅按所选形态显示）
-const EVO_BRANCH_INFO = {
-  mine: { name: '迎潮猎雷', color: C.waveHi },
-};
-
-// P19-04 进化演出副标题：一句话点明这次「看见自己变了」的形变，而不是冷冰冰的换数值
-// P19-10：移除 5 条退役进化（深渊诱灯/鲸群/破城冲角/鲸骨巨弩/深渊鲸歌）后，只保留在用形态
-const EVO_MORPH = {
-  broadside: '舷炮展开 · 铜甲炮廊',
-  lightning: '桅顶双叉 · 常驻电弧',
-  whirlpool: '旋螺绕船 · 四臂深涡',
-  frost: '霜甲覆舷 · 八棱寒潮',
-  tentacle: '两舷盘触 · 深渊眼纹',
-  mine: '双联链雷 · 八刺雷体',
-  beacon: '船首双塔 · 双灯同照',
-  ballista: '独矢重弩 · 猎首钉身',
-  whalesong: '双角聚潮 · 内吸声环',
-  trawl: '双绞金网 · 停船不瘪',
-  depthcharge: '四筒抛架 · 连环震爆',
-  whaleoil: '双罐双管 · 双扇燃海',
-};
-const EVO_MORPH_BRANCH = {
-  mine: '船头抛雷 · 青蓝猎环',
-  ballista: '独矢重弩 · 猎首钉身',
-  whalesong: '双角聚潮 · 内吸声环',
-};
+// P21-02：形态名/配色/演出副标题/配套被动全部由 codexdata.EVOLUTIONS 单源派生
+const EVO_INFO = {};
+const EVO_BRANCH_INFO = {};
+const EVO_MORPH = {};
+const EVO_MORPH_BRANCH = {};
+for (const e of EVOLUTIONS) {
+  const info = { name: e.name, color: e.color || C.brassHi };
+  const morph = e.morph || `${e.name} · 形态质变`;
+  if (e.branch) {
+    EVO_BRANCH_INFO[e.weapon] = info;
+    EVO_MORPH_BRANCH[e.weapon] = morph;
+    if (!EVO_INFO[e.weapon]) { EVO_INFO[e.weapon] = info; EVO_MORPH[e.weapon] = morph; }
+  } else {
+    EVO_INFO[e.weapon] = info;
+    EVO_MORPH[e.weapon] = morph;
+  }
+}
 
 // 构筑条顺序与缩写（与 config.weapons / levelup 的 15 武器 + 11 被动一致）
 const BUILD_STRIP = [
@@ -257,17 +232,7 @@ const BUILD_STRIP = [
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
   ['loader', '填'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
 ];
-const EVO_STATES = ['cannon', 'lightning', 'whirlpool', 'frost', 'tentacle', 'mine', 'beacon',
-  'ballista', 'whalesong', 'trawl', 'depthcharge', 'whaleoil'];
-
-// 进化配套被动（与 levelup.js 的 EVO_CHAIN 对齐，只取判定所需字段）：
-// 用于局内「进化就绪」提示，形态名复用 EVO_INFO。
-const EVO_PARTNER = {
-  broadside: 'sail', lightning: 'compass', whirlpool: 'tide',
-  frost: 'tide', tentacle: 'school', mine: 'tide',
-  beacon: 'compass', ballista: 'keel', whalesong: 'school',
-  trawl: 'tide', depthcharge: 'keel', whaleoil: 'net',
-};
+const EVO_STATES = EVO_INST_STATES;
 
 // 战斗中心可读性（纯表现层，不改任何平衡数值）：
 // 高密度命中时，同类飘字在短窗口内合并成一个累计数字；称号类文字只闪一次并收进击杀流。
@@ -1366,7 +1331,7 @@ export class Hud {
       if (!info) continue;
       const key = `${playerId}:${info.name}`;
       const br = EVO_BRANCH_INFO[id];
-      const label = br ? `${info.name} / ${br.name}` : info.name;
+      const label = br && br.name !== info.name ? `${info.name} / ${br.name}` : info.name;
       if (!this._evoHinted.has(key)) fresh.push({ key, name: label });
     }
     if (!fresh.length) return;

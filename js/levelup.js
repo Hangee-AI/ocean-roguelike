@@ -13,7 +13,7 @@ import { cardRule, cardVerb } from './cards3.js';
 // 窄卡用图鉴层维护的短句版：长句在 110px 卡宽下会被切成碎行
 import {
   WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT, WEAPON_DESC, WEAPON_COST,
-  P18_NEW, p18BadgeActive, p18CardIsNew,
+  P18_NEW, p18BadgeActive, p18CardIsNew, EVO_CHAINS,
 } from './codexdata.js';
 import { RunEvents } from './runEvents.js';
 
@@ -97,22 +97,8 @@ function p18WeaponUpgradeDesc(id, lv, W) {
 // 主题色：按当前主题实时解析（设置里切主题后无需重建页面）
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
 
-// 进化协同表：武器 → 需要的被动与形态名（与 设计文档 §5.2 / config.evolution 对齐）。
-// 卡片上把「进化线」讲清楚，解决玩家不知道该先点哪张的决策成本（发售路线图 §0 协同提示）。
-const EVO_CHAIN = {
-  broadside: { name: '连环炮阵', withId: 'sail', withName: '风帆' },
-  lightning: { name: '风暴之心', withId: 'compass', withName: '罗盘' },
-  whirlpool: { name: '深渊潮汐', withId: 'tide', withName: '潮汐共鸣' },
-  frost: { name: '深渊寒潮', withId: 'tide', withName: '潮汐共鸣' },
-  tentacle: { name: '深渊触须', withId: 'school', withName: '群游本能' },
-  mine: { name: '深渊雷区', branchName: '迎潮猎雷', withId: 'tide', withName: '潮汐共鸣' },
-  beacon: { name: '焚天灯塔', withId: 'compass', withName: '罗盘' },
-  ballista: { name: '猎首重弩', withId: 'keel', withName: '破浪龙骨' },
-  whalesong: { name: '引潮鲸歌', withId: 'school', withName: '群游本能' },
-  trawl: { name: '深渊拖网', withId: 'tide', withName: '潮汐共鸣' },
-  depthcharge: { name: '连环震爆', withId: 'keel', withName: '破浪龙骨' },
-  whaleoil: { name: '燃海鲸油', withId: 'net', withName: '渔网' },
-};
+// 进化协同表：由 codexdata.EVOLUTIONS 单源派生（P21-02：禁止再手写第二张关系表）。
+const EVO_CHAIN = EVO_CHAINS;
 
 // 当前构筑摘要用的缩写（与 hud.js 的构筑条一致：同一件武器在两处用同一个字）
 const BUILD_GLYPH = [
@@ -234,6 +220,7 @@ export class LevelUp {
     const isRelevant = (c) => {
       if (!c) return true;
       if (c.evolve) return true;
+      if (c.hullmod) return true;
       if (c.filler || String(c.id).indexOf('repair') === 0) return true;
       const wid = c.kind || c.id;
       if ((weapons[wid] | 0) > 0) return true; // 已持有升级卡
@@ -567,6 +554,7 @@ export class LevelUp {
   _kindOf(ch) {
     if (ch.encounter) return 'encounter';
     if (ch.evolve) return 'evolve';
+    if (ch.hullmod) return 'hullmod';
     if (ch.filler || String(ch.id || '').indexOf('repair') === 0) return 'item';
     if (PASSIVE_IDS.has(ch.id) || PASSIVE_IDS.has(ch.kind)) return 'passive';
     if (SUMMON_IDS.has(ch.id) || SUMMON_IDS.has(ch.kind)) return 'summon';
@@ -590,6 +578,9 @@ export class LevelUp {
     if (kind === 'evolve') {
       return String(ch.desc || '').split(/[；;，,]/)[0].trim() || '形态质变';
     }
+    if (kind === 'hullmod') {
+      return String(ch.desc || '船体改造').trim();
+    }
     if (kind === 'item') {
       return String(ch.desc || '').split(/[；;，,]/)[0].trim() || '恢复船体';
     }
@@ -609,11 +600,13 @@ export class LevelUp {
     if (ch.evolve) {
       const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind || '';
       if (ch.pity) return { text: `1:20 保底·自选${base}进化`, tone: 'ready' };
+      const pair = EVO_CHAIN[ch.kind] && EVO_CHAIN[ch.kind].branchName;
       return {
-        text: ch.branch ? `由${base}分支·二选一` : `由${base}进化`,
+        text: ch.branch ? `由${base}分支·二选一` : (pair ? `由${base}·二选一` : `由${base}进化`),
         tone: 'ready',
       };
     }
+    if (kind === 'hullmod') return { text: '船体改造 · 常驻', tone: 'ready' };
     if (kind === 'item') return { text: '补给·不进进化', tone: '' };
     const id = ch.kind || ch.id;
     const w = this.weapons;
@@ -715,14 +708,20 @@ export class LevelUp {
           ready: true, oneAway: false, branch: !!ch.branch, pity: true,
         };
       }
+      const pair = EVO_CHAIN[ch.kind] && EVO_CHAIN[ch.kind].branchName;
       return {
         text: ch.branch
           ? `由 ${base} 分支进化 · 与主进化二选一 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`
-          : `由 ${base} 进化 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`,
+          : (pair
+            ? `由 ${base} 进化 · 与分支二选一 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`
+            : `由 ${base} 进化 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`),
         ready: true,
         oneAway: false,
         branch: !!ch.branch,
       };
+    }
+    if (ch.hullmod) {
+      return { text: '船体改造 · 常驻生效 · 不进进化', ready: false, oneAway: false, noEvo: true };
     }
     const w = this.weapons;
     if (!w) return null;
@@ -799,6 +798,7 @@ export class LevelUp {
   _rarity(ch) {
     if (ch.encounter) return FEEL.rarity.newWeapon;
     if (ch.evolve) return FEEL.rarity.evolve;
+    if (ch.hullmod) return FEEL.rarity.hullmod || FEEL.rarity.newWeapon;
     if (ch.filler || String(ch.id).indexOf('repair') === 0) return FEEL.rarity.numeric;
     const syn = this._synergy(ch);
     if (syn && syn.oneAway) return FEEL.rarity.synergy;
@@ -1106,6 +1106,21 @@ export class LevelUp {
 
   _icon(ctx, kind, x, y, size = 42, color = E1.inkSoft) {
     const s = size;
+    // P21-02：分支进化图标 = 原武器图标 + 右上分叉刻记（与主进化卡面区分）
+    if (typeof kind === 'string' && kind.endsWith('_branch')) {
+      this._icon(ctx, kind.slice(0, -7), x, y, s * 0.88, color);
+      const bx = x + s * 0.34, by = y - s * 0.34, k = s * 0.13;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(1.4, s * 0.065);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bx - k, by + k); ctx.lineTo(bx, by); ctx.lineTo(bx - k, by - k);
+      ctx.moveTo(bx, by); ctx.lineTo(bx + k, by);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
     // P20：6 个木刻/铜版画 SVG 图标（2 武器 + 2 被动 + 2 进化）优先于旧位图
     if (hasSvgIcon(kind) && drawSvgIcon(ctx, kind, x, y, s, color, { strokeWidth: 1.6 })) return;
     if (kind.indexOf('evo_') === 0 && hasSvgIcon(kind.slice(4)) && drawSvgIcon(ctx, kind.slice(4), x, y, s, color, { strokeWidth: 1.6 })) return;
@@ -1120,7 +1135,53 @@ export class LevelUp {
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.lineWidth = 2.2;
-    if (kind === 'broadside') {
+    if (kind === 'hull_ram') {
+      // 破浪撞艏：船首犁形撞角
+      ctx.beginPath();
+      ctx.moveTo(-11, 8); ctx.lineTo(0, -14); ctx.lineTo(11, 8);
+      ctx.quadraticCurveTo(0, 2, -11, 8); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(0, 4); ctx.stroke();
+    } else if (kind === 'hull_hook') {
+      // 倒钩拖索：绞盘 + 倒钩
+      ctx.beginPath(); ctx.arc(-7, -7, 5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-3, -3); ctx.quadraticCurveTo(6, 2, 5, 11); ctx.stroke();
+      ctx.beginPath(); ctx.arc(5, 10, 5, -0.3, Math.PI * 0.9); ctx.stroke();
+    } else if (kind === 'hull_launch') {
+      // 弹射甲板：跳板 + 弹起箭头
+      ctx.beginPath(); ctx.moveTo(-12, 9); ctx.lineTo(9, 3); ctx.lineTo(12, 9); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(2, 1); ctx.lineTo(9, -11); ctx.lineTo(14, -3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(9, -11); ctx.lineTo(15, -10); ctx.stroke();
+    } else if (kind === 'hull_sail') {
+      // 冲阵折帆：折帆 + 两道风线
+      ctx.beginPath(); ctx.moveTo(-2, -12); ctx.lineTo(9, 4); ctx.lineTo(-4, 4); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-12, -4); ctx.lineTo(-4, -4); ctx.moveTo(-13, 3); ctx.lineTo(-5, 3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, 12); ctx.stroke();
+    } else if (kind === 'hull_counter') {
+      // 反震护舷：齿板 + 外震弧
+      ctx.beginPath(); ctx.moveTo(-6, -12); ctx.lineTo(-6, 12); ctx.lineTo(-1, 12); ctx.lineTo(-1, -12); ctx.closePath(); ctx.stroke();
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath(); ctx.moveTo(-6, i * 7); ctx.lineTo(-13, i * 7 - 2); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(0, 0, 12, -0.6, 0.6); ctx.stroke();
+    } else if (kind === 'hull_gate') {
+      // 冲阵炮闸：炮门 + 联动链
+      ctx.beginPath(); ctx.rect(-11, -4, 11, 8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(13, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(12, 0, 3.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-11, 5); ctx.lineTo(-3, 11); ctx.stroke();
+    } else if (kind === 'hull_wake') {
+      // 潮痕舵：舵叶 + 尾后潮纹
+      ctx.beginPath(); ctx.moveTo(-4, -12); ctx.lineTo(4, -6); ctx.lineTo(4, 4); ctx.lineTo(-4, 10); ctx.closePath(); ctx.stroke();
+      for (let i = 0; i < 2; i++) {
+        ctx.beginPath(); ctx.arc(3, -1, 7 + i * 4, -0.9, 0.9); ctx.stroke();
+      }
+    } else if (kind === 'hull_anchor') {
+      // 落锚定波：锚 + 定波环
+      ctx.beginPath(); ctx.arc(0, -10, 3, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(0, 10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-7, -3); ctx.lineTo(7, -3); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 5, 9, 0.25, Math.PI - 0.25); ctx.stroke();
+    } else if (kind === 'broadside') {
       for (let i = -1; i <= 1; i++) {
         ctx.beginPath();
         ctx.moveTo(i * 7, 8);

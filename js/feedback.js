@@ -5,6 +5,7 @@
 //   命中白闪 ≤60ms；屏震/击退/伤害数字全部有硬上限，并受设置开关/降档控制。
 import { CONFIG } from './config.js';
 import { FEEL } from './content.js';
+import { EVOLUTIONS } from './codexdata.js';
 
 // 武器 id → 命中事件 src（与 audio.js / C2 的 HIT_VOICES 键保持一致）
 export const WEAPON_SRC = {
@@ -27,12 +28,10 @@ export const WEAPON_SRC = {
 
 export const SRC_WEAPON = Object.fromEntries(Object.entries(WEAPON_SRC).map(([w, s]) => [s, w]));
 
-// P18-A4 分支进化 → 独立反馈键（与主进化共用同一套分级/上限，只换命中形体与识别色）
-export const BRANCH_SRC = {
-  mine: 'mineBranch',
-  ballista: 'harpoonBranch',
-  whalesong: 'sonicBranch',
-};
+// P21-02 分支进化反馈键：由 codexdata.EVOLUTIONS 单源派生（必须定义对应 HIT_PROFILES）
+export const BRANCH_SRC = Object.fromEntries(
+  EVOLUTIONS.filter((e) => e.branch && e.feedbackSrc).map((e) => [e.weapon, e.feedbackSrc])
+);
 
 // 每个命中 src 一份反馈档案：
 //   style  → vfx.js 命中形体分支
@@ -114,6 +113,42 @@ export const HIT_PROFILES = {
   sonicBranch: {
     src: 'sonicBranch', weapon: 'whalesong', name: '引潮鲸歌', style: 'sonic', fam: 'sonic', branch: true,
     shake: 0.85, kick: 0.3, punch: 0, impact: '#c8a8ff', glyph: 'spiral', flash: 0.85, evolve: 'sonicBranch',
+  },
+  cannonBranch: {
+    src: 'cannonBranch', weapon: 'broadside', name: '裂浪重炮', style: 'cannon', fam: 'cannon', branch: true,
+    shake: 1.15, kick: 0.7, punch: 0.002, impact: '#bfe8ff', glyph: 'spike', flash: 1.0, evolve: 'cannonBranch',
+  },
+  chargeBranch: {
+    src: 'chargeBranch', weapon: 'charge', name: '回旋冲角', style: 'charge', fam: 'charge', branch: true,
+    shake: 0.95, kick: 0.6, punch: 0.001, impact: '#8fe8ff', glyph: 'chevron', flash: 1.0, evolve: 'chargeBranch',
+  },
+  beaconBranch: {
+    src: 'beaconBranch', weapon: 'beacon', name: '猎潮灯塔', style: 'beacon', fam: 'beacon', branch: true,
+    shake: 0.62, kick: 0.15, punch: 0, impact: '#bfe8ff', glyph: 'beam', flash: 0.85, evolve: 'beaconBranch',
+  },
+  dolphinBranch: {
+    src: 'dolphinBranch', weapon: 'dolphin', name: '破浪箭豚', style: 'dolphin', fam: 'dolphin', branch: true,
+    shake: 0.72, kick: 0.25, punch: 0, impact: '#8fe8ff', glyph: 'arc', flash: 0.9, evolve: 'dolphinBranch',
+  },
+  hullRam: {
+    src: 'hullRam', weapon: null, name: '破浪撞艏', style: 'ram', fam: 'default',
+    shake: 0.85, kick: 0.4, punch: 0, impact: '#ffcf8a', glyph: 'burst', flash: 0.9, evolve: 'ram',
+  },
+  hullLaunch: {
+    src: 'hullLaunch', weapon: null, name: '弹射甲板', style: 'ram', fam: 'default',
+    shake: 0.95, kick: 0.45, punch: 0.001, impact: '#ffb56a', glyph: 'burst', flash: 0.95, evolve: 'ram',
+  },
+  hullCounter: {
+    src: 'hullCounter', weapon: null, name: '反震护舷', style: 'ram', fam: 'default',
+    shake: 1.0, kick: 0.5, punch: 0, impact: '#ff9f7a', glyph: 'ring', flash: 1.0, evolve: 'ram',
+  },
+  hullHook: {
+    src: 'hullHook', weapon: null, name: '倒钩拖索', style: 'harpoon', fam: 'harpoon',
+    shake: 0.6, kick: 0.2, punch: 0, impact: '#c8b0e0', glyph: 'spike', flash: 0.8, evolve: 'harpoon',
+  },
+  hullAnchor: {
+    src: 'hullAnchor', weapon: null, name: '落锚定波', style: 'sonic', fam: 'sonic',
+    shake: 0.9, kick: 0.3, punch: 0, impact: '#b8e8dc', glyph: 'ring', flash: 0.9, evolve: 'sonic',
   },
   ram: {
     src: 'ram', weapon: null, name: '撞击', style: 'ram', fam: 'default',

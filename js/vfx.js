@@ -737,18 +737,30 @@ export class Vfx {
   evolveSignature(kind, x, y, variant = 'base') {
     const p = evolveProfile(kind, variant);
     const fam = FAM[p.fam] || FAM.default;
-    this.splash(x, y, 1.5);
-    this._ring(x, y, 10, 176, 0.62, R_WAVE, 2.6, 0.38, Math.random() * 9);
-    this._ring(x, y, 22, 224, 0.86, R_FOAM, 2.0, 0.3, Math.random() * 9);
+    const branch = variant === 'branch';
+    const col = (p && p.impact) || fam.water;
+    this.splash(x, y, branch ? 1.8 : 1.5);
+    this._ring(x, y, 10, branch ? 196 : 176, 0.62, R_WAVE, 2.6, 0.38, Math.random() * 9);
+    this._ring(x, y, 22, branch ? 250 : 224, 0.86, R_FOAM, 2.0, 0.3, Math.random() * 9);
     const svx = x + 34, svy = y;
     this._hitStyle(p.style || 'cannon', svx, svy, -0.4, 2, 2.1, 1, false, true, false, fam, p);
     this._hitStyle(p.style || 'cannon', x - 30, y + 10, Math.PI * 0.7, 2, 1.8, 1, false, true, false, fam, p);
     // 进化主色水柱：从船周升起一圈（形体，不发光）
-    const n = this.quality === 0 ? 8 : this._n(18);
+    const n = this.quality === 0 ? 8 : this._n(branch ? 22 : 18);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
       this._drop(x + Math.cos(a) * 24, y + Math.sin(a) * 16, a, 140 + Math.random() * 150,
-        0.38 + Math.random() * 0.32, 1.4 + Math.random() * 1.6, i % 4 === 0 ? ART.paperLight : fam.water, 190, 1);
+        0.38 + Math.random() * 0.32, 1.4 + Math.random() * 1.6, i % 4 === 0 ? ART.paperLight : (branch && i % 3 === 0 ? col : fam.water), 190, 1);
+    }
+    if (branch) {
+      // 分支进化专属：一圈更锐利的识别色形体（重炮/回旋/锁潮/箭豚各自 profile 色），与主形态一眼区分
+      this._ring(x, y, 30, 300, 0.7, R_FOAM, 1.8, 0.28, Math.random() * 9);
+      const m = this.quality === 0 ? 4 : this._n(8);
+      for (let i = 0; i < m; i++) {
+        const a = (i / m) * Math.PI * 2 + 0.35;
+        this._drop(x + Math.cos(a) * 30, y + Math.sin(a) * 20, a, 180 + Math.random() * 120,
+          0.34 + Math.random() * 0.26, 1.2 + Math.random() * 1.2, col, 200, 1);
+      }
     }
   }
 

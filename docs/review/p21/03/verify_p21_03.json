@@ -1,0 +1,742 @@
+{
+  "p21_03": {
+    "offerFlow": {
+      "qLenAfterGain": 7,
+      "log": [
+        {
+          "round": 1,
+          "offerNo": 1,
+          "pendingBefore": 14,
+          "hasHull": false,
+          "modId": null,
+          "cardTitle": null,
+          "cardDesc": null,
+          "cardIcon": null,
+          "cardLevel": null,
+          "panelActive": true,
+          "picksRequired": 2,
+          "choices": 3
+        },
+        {
+          "round": 2,
+          "offerNo": 2,
+          "pendingBefore": 0,
+          "hasHull": false,
+          "modId": null,
+          "cardTitle": null,
+          "cardDesc": null,
+          "cardIcon": null,
+          "cardLevel": null,
+          "panelActive": true,
+          "picksRequired": 2,
+          "choices": 3
+        },
+        {
+          "round": 3,
+          "offerNo": 3,
+          "pendingBefore": 0,
+          "hasHull": true,
+          "modId": "anchorPulse",
+          "cardTitle": "落锚定波",
+          "cardDesc": "停船落锚定身震伤并修补船体",
+          "cardIcon": "hull_anchor",
+          "cardLevel": "船体改造 · 船尾",
+          "panelActive": true,
+          "picksRequired": 2,
+          "choices": 3
+        },
+        {
+          "round": 4,
+          "offerNo": 4,
+          "pendingBefore": 0,
+          "hasHull": false,
+          "modId": null,
+          "cardTitle": null,
+          "cardDesc": null,
+          "cardIcon": null,
+          "cardLevel": null,
+          "panelActive": true,
+          "picksRequired": 2,
+          "choices": 3
+        },
+        {
+          "round": 5,
+          "offerNo": 5,
+          "pendingBefore": 0,
+          "hasHull": false,
+          "modId": null,
+          "cardTitle": null,
+          "cardDesc": null,
+          "cardIcon": null,
+          "cardLevel": null,
+          "panelActive": true,
+          "picksRequired": 2,
+          "choices": 3
+        },
+        {
+          "round": 6,
+          "offerNo": 6,
+          "pendingBefore": 0,
+          "hasHull": false,
+          "modId": null,
+          "cardTitle": null,
+          "cardDesc": null,
+          "cardIcon": null,
+          "cardLevel": null,
+          "panelActive": true,
+          "picksRequired": 2,
+          "choices": 3
+        },
+        {
+          "round": 7,
+          "offerNo": 7,
+          "pendingBefore": 0,
+          "hasHull": true,
+          "modId": "squallSail",
+          "cardTitle": "冲阵折帆",
+          "cardDesc": "冲刺后借风加速并留破浪带",
+          "cardIcon": "hull_sail",
+          "cardLevel": "船体改造 · 帆",
+          "panelActive": true,
+          "picksRequired": 2,
+          "choices": 3
+        }
+      ],
+      "owned": [
+        "anchorPulse",
+        "squallSail"
+      ],
+      "pendingAfter": 0,
+      "queueAfter": 0
+    },
+    "mods": {
+      "ramBow": {
+        "card": {
+          "title": "破浪撞艏",
+          "desc": "船头撞鱼震退打湿；冲撞翻倍",
+          "level": "船体改造 · 船首",
+          "icon": "hull_ram",
+          "modId": "ramBow"
+        },
+        "picked": true,
+        "owned": true,
+        "flowClean": true,
+        "effect": {
+          "normal": {
+            "hp": 186,
+            "dx": 32.3,
+            "wet": true
+          },
+          "dash": {
+            "hp": 172,
+            "dx": 21.8
+          },
+          "dashStronger": true
+        },
+        "pass": true
+      },
+      "winchHook": {
+        "card": {
+          "title": "倒钩拖索",
+          "desc": "拖最近鱼到船头并定身",
+          "level": "船体改造 · 舵",
+          "icon": "hull_hook",
+          "modId": "winchHook"
+        },
+        "picked": true,
+        "owned": true,
+        "flowClean": true,
+        "effect": {
+          "startDist": 174.6,
+          "distToFront": 4,
+          "stun": 0.9,
+          "hp": 192,
+          "hookActive": false
+        },
+        "pass": true
+      },
+      "launchDeck": {
+        "card": {
+          "title": "弹射甲板",
+          "desc": "冲刺结束弹飞周围鱼并震伤",
+          "level": "船体改造 · 甲板",
+          "icon": "hull_launch",
+          "modId": "launchDeck"
+        },
+        "picked": true,
+        "owned": true,
+        "flowClean": true,
+        "effect": {
+          "moved": 87,
+          "hp": 184,
+          "pulse": 0.29
+        },
+        "pass": true
+      },
+      "squallSail": {
+        "card": {
+          "title": "冲阵折帆",
+          "desc": "冲刺后借风加速并留破浪带",
+          "level": "船体改造 · 帆",
+          "icon": "hull_sail",
+          "modId": "squallSail"
+        },
+        "picked": true,
+        "owned": true,
+        "flowClean": true,
+        "effect": {
+          "squallT": 0.97,
+          "wakes": 1,
+          "bonusWindow": true,
+          "pushed": 18.45,
+          "fishSlow": 0.35
+        },
+        "pass": true
+      },
+      "counterPlating": {
+        "card": {
+          "title": "反震护舷",
+          "desc": "受击反震周围鱼并修补船体",
+          "level": "船体改造 · 护舷",
+          "icon": "hull_counter",
+          "modId": "counterPlating"
+        },
+        "picked": true,
+        "owned": true,
+        "flowClean": true,
+        "effect": {
+          "first": {
+            "hp": 182,
+            "cd": 2.4,
+            "pulse": true
+          },
+          "second": {
+            "hp": 182,
+            "cd": 2.4
+          },
+          "blockedByCd": true
+        },
+        "pass": true
+      },
+      "ramBroadside": {
+        "card": {
+          "title": "冲阵炮闸",
+          "desc": "冲撞撞鱼触发额外齐射",
+          "level": "船体改造 · 炮门",
+          "icon": "hull_gate",
+          "modId": "ramBroadside"
+        },
+        "picked": true,
+        "owned": true,
+        "flowClean": true,
+        "effect": {
+          "fired": true,
+          "bullets": 4,
+          "cd": 1.5
+        },
+        "pass": true
+      },
+      "wakeRudder": {
+        "card": {
+          "title": "潮痕舵",
+          "desc": "船尾潮痕拖慢并吸住追兵",
+          "level": "船体改造 · 舵",
+          "icon": "hull_wake",
+          "modId": "wakeRudder"
+        },
+        "picked": true,
+        "owned": true,
+        "flowClean": true,
+        "effect": {
+          "wakes": 6,
+          "slow": 0.5,
+          "pulledTowardCenter": 5.87,
+          "movedShip": 83.8
+        },
+        "pass": true
+      },
+      "anchorPulse": {
+        "card": {
+          "title": "落锚定波",
+          "desc": "停船落锚定身震伤并修补船体",
+          "level": "船体改造 · 船尾",
+          "icon": "hull_anchor",
+          "modId": "anchorPulse"
+        },
+        "picked": true,
+        "owned": true,
+        "flowClean": true,
+        "effect": {
+          "stun": 0.87,
+          "hp": 184,
+          "cd": 3.87,
+          "pulse": 0.42
+        },
+        "pass": true
+      }
+    },
+    "cardSpec": {
+      "ramBow": {
+        "found": true,
+        "violations": [],
+        "checked": 3,
+        "cardRect": {
+          "x": 340,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "choices": [
+          {
+            "id": "school",
+            "title": "群游本能",
+            "desc": "召唤增伤打湿 · 召唤物伤害 +26%/级 · 命中附带湿身",
+            "level": "Lv0 → Lv1",
+            "icon": null,
+            "hullmod": false
+          },
+          {
+            "id": "hull_ramBow",
+            "title": "破浪撞艏",
+            "desc": "船头撞鱼震退打湿；冲撞翻倍",
+            "level": "船体改造 · 船首",
+            "icon": "hull_ram",
+            "hullmod": true
+          },
+          {
+            "id": "keel",
+            "title": "破浪龙骨",
+            "desc": "冲撞与碎冰 · 冲撞伤害与碎冰 +20%/级",
+            "level": "Lv0 → Lv1",
+            "icon": null,
+            "hullmod": false
+          }
+        ]
+      },
+      "winchHook": {
+        "found": true,
+        "violations": [],
+        "checked": 3,
+        "cardRect": {
+          "x": 340,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "choices": [
+          {
+            "id": "whalesong",
+            "title": "获得 鲸歌",
+            "desc": "推场解引信 · 一声鲸歌从船底推出去，鱼群像被一只大手抹开；河豚的引信，也在声浪里灭了。 它把鱼推开，也把你的炮线推开；伤害不重，救的是命，不是账。",
+            "level": "新武器 · 环击",
+            "icon": null,
+            "hullmod": false
+          },
+          {
+            "id": "hull_winchHook",
+            "title": "倒钩拖索",
+            "desc": "拖最近鱼到船头并定身",
+            "level": "船体改造 · 舵",
+            "icon": "hull_hook",
+            "hullmod": true
+          },
+          {
+            "id": "tide",
+            "title": "潮汐共鸣",
+            "desc": "水冰控场更久 · 漩涡范围、寒潮伤害与湿身时长 +17%/级",
+            "level": "Lv0 → Lv1",
+            "icon": null,
+            "hullmod": false
+          }
+        ]
+      },
+      "launchDeck": {
+        "found": true,
+        "violations": [],
+        "checked": 3,
+        "cardRect": {
+          "x": 340,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "choices": [
+          {
+            "id": "whalesong",
+            "title": "获得 鲸歌",
+            "desc": "推场解引信 · 一声鲸歌从船底推出去，鱼群像被一只大手抹开；河豚的引信，也在声浪里灭了。 它把鱼推开，也把你的炮线推开；伤害不重，救的是命，不是账。",
+            "level": "新武器 · 环击",
+            "icon": null,
+            "hullmod": false
+          },
+          {
+            "id": "hull_launchDeck",
+            "title": "弹射甲板",
+            "desc": "冲刺结束弹飞周围鱼并震伤",
+            "level": "船体改造 · 甲板",
+            "icon": "hull_launch",
+            "hullmod": true
+          },
+          {
+            "id": "compass",
+            "title": "罗盘",
+            "desc": "感电连锁 · 雷击连锁范围 +15%/级 · Lv3 额外连锁 +1",
+            "level": "Lv0 → Lv1",
+            "icon": null,
+            "hullmod": false
+          }
+        ]
+      },
+      "squallSail": {
+        "found": true,
+        "violations": [],
+        "checked": 3,
+        "cardRect": {
+          "x": 340,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "choices": [
+          {
+            "id": "beacon",
+            "title": "灯塔光束",
+            "desc": "光柱扫射 · 伤害 20 · 长度 340",
+            "level": "Lv1 → Lv2",
+            "icon": null,
+            "hullmod": false
+          },
+          {
+            "id": "hull_squallSail",
+            "title": "冲阵折帆",
+            "desc": "冲刺后借风加速并留破浪带",
+            "level": "船体改造 · 帆",
+            "icon": "hull_sail",
+            "hullmod": true
+          },
+          {
+            "id": "compass",
+            "title": "罗盘",
+            "desc": "感电连锁 · 雷击连锁范围 +15%/级 · Lv3 额外连锁 +1",
+            "level": "Lv0 → Lv1",
+            "icon": null,
+            "hullmod": false
+          }
+        ]
+      },
+      "counterPlating": {
+        "found": true,
+        "violations": [],
+        "checked": 3,
+        "cardRect": {
+          "x": 48,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "choices": [
+          {
+            "id": "hull_counterPlating",
+            "title": "反震护舷",
+            "desc": "受击反震周围鱼并修补船体",
+            "level": "船体改造 · 护舷",
+            "icon": "hull_counter",
+            "hullmod": true
+          },
+          {
+            "id": "keel",
+            "title": "破浪龙骨",
+            "desc": "冲撞与碎冰 · 冲撞伤害与碎冰 +20%/级",
+            "level": "Lv0 → Lv1",
+            "icon": null,
+            "hullmod": false
+          },
+          {
+            "id": "school",
+            "title": "群游本能",
+            "desc": "召唤增伤打湿 · 召唤物伤害 +26%/级 · 命中附带湿身",
+            "level": "Lv0 → Lv1",
+            "icon": null,
+            "hullmod": false
+          }
+        ]
+      },
+      "ramBroadside": {
+        "found": true,
+        "violations": [],
+        "checked": 3,
+        "cardRect": {
+          "x": 632,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "choices": [
+          {
+            "id": "broadside",
+            "title": "舷侧火炮",
+            "desc": "两舷齐射 · 每舷 2 发 · 伤害 6",
+            "level": "Lv0 → Lv1",
+            "icon": null,
+            "hullmod": false
+          },
+          {
+            "id": "ram",
+            "title": "撞角",
+            "desc": "撞角与湿身 · 撞角附加撞击伤害与击退 · 冲撞附带湿身",
+            "level": "Lv0 → Lv1",
+            "icon": null,
+            "hullmod": false
+          },
+          {
+            "id": "hull_ramBroadside",
+            "title": "冲阵炮闸",
+            "desc": "冲撞撞鱼触发额外齐射",
+            "level": "船体改造 · 炮门",
+            "icon": "hull_gate",
+            "hullmod": true
+          }
+        ]
+      },
+      "wakeRudder": {
+        "found": true,
+        "violations": [],
+        "checked": 3,
+        "cardRect": {
+          "x": 340,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "choices": [
+          {
+            "id": "whirlpool",
+            "title": "唤潮螺",
+            "desc": "最密处聚怪 · 漩涡 2 个 · 伤害 8",
+            "level": "Lv1 → Lv2",
+            "icon": null,
+            "hullmod": false
+          },
+          {
+            "id": "hull_wakeRudder",
+            "title": "潮痕舵",
+            "desc": "船尾潮痕拖慢并吸住追兵",
+            "level": "船体改造 · 舵",
+            "icon": "hull_wake",
+            "hullmod": true
+          },
+          {
+            "id": "whalesong",
+            "title": "获得 鲸歌",
+            "desc": "推场解引信 · 一声鲸歌从船底推出去，鱼群像被一只大手抹开；河豚的引信，也在声浪里灭了。 它把鱼推开，也把你的炮线推开；伤害不重，救的是命，不是账。",
+            "level": "新武器 · 环击",
+            "icon": null,
+            "hullmod": false
+          }
+        ]
+      },
+      "anchorPulse": {
+        "found": true,
+        "violations": [],
+        "checked": 3,
+        "cardRect": {
+          "x": 340,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "choices": [
+          {
+            "id": "beacon",
+            "title": "获得 灯塔光束",
+            "desc": "光柱扫射 · 灯室一转，光柱贴着海面扫过去；照到的鱼先焦，再慢下来。 它只扫一条线，转得慢；光柱背后，是它照不到的盲区。",
+            "level": "新武器 · 光束",
+            "icon": null,
+            "hullmod": false
+          },
+          {
+            "id": "hull_anchorPulse",
+            "title": "落锚定波",
+            "desc": "停船落锚定身震伤并修补船体",
+            "level": "船体改造 · 船尾",
+            "icon": "hull_anchor",
+            "hullmod": true
+          },
+          {
+            "id": "trawl",
+            "title": "获得 拖网",
+            "desc": "船尾拖着一张张开的大网，船开到哪里，网就把身后的鱼一路兜住，湿透的鳞片挂在网眼上。 停船网就瘪下去；它只兜船尾拖过的那条路，船头来的鱼它管不着。",
+            "level": "新武器 · 拖曳",
+            "icon": null,
+            "hullmod": false
+          }
+        ]
+      }
+    },
+    "shipsFlows": {
+      "ships": {
+        "sail": {
+          "shipId": "sail",
+          "modCount": 8,
+          "ramHit": true,
+          "stepOk": true
+        },
+        "ram": {
+          "shipId": "ram",
+          "modCount": 8,
+          "ramHit": true,
+          "stepOk": true
+        },
+        "lantern": {
+          "shipId": "lantern",
+          "modCount": 8,
+          "ramHit": true,
+          "stepOk": true
+        }
+      },
+      "coop": {
+        "players": 2,
+        "ok": true,
+        "mods": [
+          3,
+          3
+        ]
+      },
+      "bossRush": {
+        "found": true,
+        "ok": true
+      }
+    },
+    "offerShots": {
+      "3": {
+        "round": 3,
+        "offerNo": 3,
+        "modId": "ramBroadside",
+        "choices": [
+          "broadside",
+          "hull_ramBroadside",
+          "ballista"
+        ]
+      },
+      "7": {
+        "round": 7,
+        "offerNo": 7,
+        "modId": "anchorPulse",
+        "choices": [
+          "hull_anchorPulse",
+          "tentacle",
+          "ember"
+        ]
+      }
+    },
+    "cards": {
+      "ramBow": {
+        "cardRect": {
+          "x": 340,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "violations": []
+      },
+      "winchHook": {
+        "cardRect": {
+          "x": 48,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "violations": []
+      },
+      "launchDeck": {
+        "cardRect": {
+          "x": 632,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "violations": []
+      },
+      "squallSail": {
+        "cardRect": {
+          "x": 48,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "violations": []
+      },
+      "counterPlating": {
+        "cardRect": {
+          "x": 340,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "violations": []
+      },
+      "ramBroadside": {
+        "cardRect": {
+          "x": 340,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "violations": []
+      },
+      "wakeRudder": {
+        "cardRect": {
+          "x": 340,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "violations": []
+      },
+      "anchorPulse": {
+        "cardRect": {
+          "x": 632,
+          "y": 140,
+          "w": 280,
+          "h": 336
+        },
+        "violations": []
+      }
+    }
+  },
+  "screenshots": [
+    "docs/review/p21/03/offer_3th.png",
+    "docs/review/p21/03/offer_7th.png",
+    "docs/review/p21/03/card_ramBow.png",
+    "docs/review/p21/03/hullmod_ramBow.png",
+    "docs/review/p21/03/ship_ramBow.png",
+    "docs/review/p21/03/card_winchHook.png",
+    "docs/review/p21/03/hullmod_winchHook.png",
+    "docs/review/p21/03/ship_winchHook.png",
+    "docs/review/p21/03/card_launchDeck.png",
+    "docs/review/p21/03/hullmod_launchDeck.png",
+    "docs/review/p21/03/ship_launchDeck.png",
+    "docs/review/p21/03/card_squallSail.png",
+    "docs/review/p21/03/hullmod_squallSail.png",
+    "docs/review/p21/03/ship_squallSail.png",
+    "docs/review/p21/03/card_counterPlating.png",
+    "docs/review/p21/03/hullmod_counterPlating.png",
+    "docs/review/p21/03/ship_counterPlating.png",
+    "docs/review/p21/03/card_ramBroadside.png",
+    "docs/review/p21/03/hullmod_ramBroadside.png",
+    "docs/review/p21/03/ship_ramBroadside.png",
+    "docs/review/p21/03/card_wakeRudder.png",
+    "docs/review/p21/03/hullmod_wakeRudder.png",
+    "docs/review/p21/03/ship_wakeRudder.png",
+    "docs/review/p21/03/card_anchorPulse.png",
+    "docs/review/p21/03/hullmod_anchorPulse.png",
+    "docs/review/p21/03/ship_anchorPulse.png",
+    "docs/review/p21/03/cards_sheet.png",
+    "docs/review/p21/03/ship_closeups_sheet.png",
+    "docs/review/p21/03/stage_1.png",
+    "docs/review/p21/03/stage_2.png",
+    "docs/review/p21/03/stage_3.png",
+    "docs/review/p21/03/stages_sheet.png"
+  ],
+  "errors": []
+}

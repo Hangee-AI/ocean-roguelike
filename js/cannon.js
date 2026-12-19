@@ -15,6 +15,8 @@ export class Cannon {
   reset() {
     this.level = 1;
     this.evolved = false;
+    this.variant = 'base';  // P21-02 branch: 裂浪重炮（只朝鱼多的一舷、贯穿震湿）
+    this._pairSide = 1;
     this.intervalMul = 1;   // 装填被动
     this.loaderRefill = 0;  // 舷炮装填（重做）：每次击沉回填的冷却秒数
     this._killFeed = 0;
@@ -39,23 +41,34 @@ export class Cannon {
     this.level = Math.max(1, Math.min(CONFIG.weapons.broadside.maxLevel, lv));
   }
 
-  evolve() {
+  evolve(variant = 'base') {
     this.evolved = true;
+    this.variant = variant === 'branch' ? 'branch' : 'base';
   }
 
   get interval() {
     const w = CONFIG.weapons.broadside;
+    const branch = this.evolved && this.variant === 'branch';
     const base = w.interval[this.level - 1];
     const tuned = base * (this.intervalMul || 1) * (this.ship.cdMul || 1);
-    // P21-08 潮涌：装填间隔缩短（只在 surgeT 期间，结束即恢复）
+    // P21-02 分支射速与 P21-08 潮涌射速叠加（潮涌结束即恢复）
     const surgeK = (this.ship.surgeT || 0) > 0
       ? Math.max(0.5, (CONFIG.surge && CONFIG.surge.fireRateMul) || 0.72) : 1;
-    return (this.evolved ? tuned * 0.78 : tuned) * surgeK;
+    if (!this.evolved) return tuned * surgeK;
+    const evoInterval = branch ? tuned * (CONFIG.evolution.evoBroadsideBranchIntervalMul || 1.25) : tuned * 0.78;
+    return evoInterval * surgeK;
   }
 
   get damage() {
-    const base = CONFIG.weapons.broadside.damage[this.level - 1] + (this.damageAdd || 0);
-    return base * (1 + (this.damageBuff || 0));
+    const w = CONFIG.weapons.broadside;
+    const branch = this.evolved && this.variant === 'branch';
+    const base = w.damage[this.level - 1] + (this.damageAdd || 0);
+    return base * (1 + (this.damageBuff || 0)) * (branch ? (CONFIG.evolution.evoBroadsideBranchDmg || 2.35) : 1);
+  }
+
+  // 冲阵炮闸等改造触发的一轮额外齐射（走当前舷炮形态，不改装填计时）
+  extraVolley(events) {
+    this._fire(events, false, null);
   }
 
   // targets：PvP 决战期的可命中敌船（player 对象）；传 null 表示只打鱼
@@ -66,7 +79,7 @@ export class Cannon {
     const sailRide = this.ship.shipRule === 'sail_riding' && this.ship.riding;
     if (this.timer <= 0) {
       this.timer = this.interval;
-      this._fire(events);
+      this._fire(events, false, fishes);
       // 帆船·顺浪连射：顺浪滑行时在主齐射后补一轮追射，逆风/停船只有单轮。
       if (sailRide) {
         const rc = this.ship.ruleCfg || {};
@@ -82,7 +95,7 @@ export class Cannon {
         const hold = !!(this.ship.masteryFlags && this.ship.masteryFlags.hold);
         if (this.ship.shipRule === 'sail_riding' && (this.ship.riding || hold)) {
           if (this.ship.ruleStats) this.ship.ruleStats.sailFollow++;
-          this._fire(events, true);
+          this._fire(events, true, fishes);
           this.followLeft -= 1;
           if (this.followLeft > 0) this.followT = rc.followDelay || 0.14;
         } else {
@@ -119,8 +132,23 @@ export class Cannon {
           if (f.dead) continue;
           if (b.lastHit === f) continue;
           const dx = b.x - f.x, dy = b.y - f.y;
-          const rr = c.bulletRadius + f.radius;
+          const rr = c.bulletRadius * (b.heavy ? (CONFIG.evolution.evoBroadsideBranchHitMul || 1.7) : 1) + f.radius;
           if (dx * dx + dy * dy < rr * rr) {
+            if (b.heavy) {
+              if (b.hitSet && b.hitSet.has(f)) continue;
+              if (!b.hitSet) b.hitSet = new Set();
+              b.hitSet.add(f);
+              this._heavyHit(b, f, events, fishes);
+              // P21-08 潮涌穿透同样作用于分支重弹：剩余穿透次数 > 0 时继续飞
+              if ((b.pierceLeft || 0) > 0) {
+                b.pierceLeft -= 1;
+                this._explode(b.x, b.y, b.damage, fishes, events, !!b.follow);
+                continue;
+              }
+              b.pierce = (b.pierce || 0) - 1;
+              if (b.pierce < 0) dead = true;
+              break;
+            }
             b.lastHit = f;
             // P21-08 潮涌穿透：剩余穿透次数 > 0 时炮弹穿身继续飞，不原地消失
             if ((b.pierceLeft || 0) > 0) {
@@ -189,6 +217,65 @@ export class Cannon {
     }
   }
 
+  // 裂浪重炮：重炮弹贯穿命中即震退并打湿，落点掀起一圈小范围震爆（不引燃火墙）
+  _heavyHit(b, f, events, fishes = null) {
+    const c = CONFIG.cannon;
+    const evo = CONFIG.evolution || {};
+    const dmg = b.damage;
+    applyStatus(f, 'wet', {
+      stacks: 1, events, playerId: this.ship.playerId,
+      mods: this.ship.statusMods, x: f.x, y: f.y,
+    });
+    f.hp -= dmg * fishDamageMul(f);
+    f.hitFlash = 1;
+    f.slowT = Math.max(f.slowT || 0, evo.evoBroadsideBranchSlow || 0.6);
+    const ang = Math.atan2(b.vy, b.vx);
+    const ks = this.ship.knockScale == null ? 1 : this.ship.knockScale;
+    if (!f.knockImmune) {
+      f.x += Math.cos(ang) * (evo.evoBroadsideBranchKnock || 34) * ks;
+      f.y += Math.sin(ang) * (evo.evoBroadsideBranchKnock || 34) * ks;
+    }
+    // 落点震爆：重炮在鱼群里掀开一片，避免单侧窄线在无道具局清不动群
+    const spR = evo.evoBroadsideBranchSplashR || 60;
+    const spK = evo.evoBroadsideBranchSplash || 0.35;
+    if (fishes && spK > 0) {
+      for (const o of fishes) {
+        if (!o || o === f || o.dead) continue;
+        const ox = o.x - f.x, oy = o.y - f.y;
+        const rr = spR + (o.radius || 0);
+        if (ox * ox + oy * oy > rr * rr) continue;
+        applyStatus(o, 'wet', {
+          stacks: 1, events, playerId: this.ship.playerId,
+          mods: this.ship.statusMods, x: o.x, y: o.y,
+        });
+        const sd = dmg * spK;
+        o.hp -= sd * fishDamageMul(o);
+        o.hitFlash = 1;
+        o.slowT = Math.max(o.slowT || 0, 0.4);
+        if (!o.knockImmune) {
+          const d = Math.hypot(ox, oy) || 1;
+          o.x += (ox / d) * 12 * ks;
+          o.y += (oy / d) * 12 * ks;
+        }
+        if (o.hp <= 0) {
+          o.dead = true;
+          events.push({ type: 'kill', x: o.x, y: o.y, score: CONFIG.fish.score, playerId: this.ship.playerId, xp: (CONFIG.fish.kinds[o.kind] || {}).xp || 1, kind: o.kind, damage: sd, src: 'cannonBranch' });
+        } else {
+          events.push({ type: 'hit', x: o.x, y: o.y, damage: sd, src: 'cannonBranch' });
+        }
+      }
+    }
+    const bl = this._blastPool.pop() || {};
+    bl.x = b.x; bl.y = b.y; bl.t = c.blastTime; bl.r = spR;
+    this.blasts.push(bl);
+    if (f.hp <= 0 && !f.dead) {
+      f.dead = true;
+      events.push({ type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score, playerId: this.ship.playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1, kind: f.kind, damage: dmg, src: 'cannonBranch' });
+    } else {
+      events.push({ type: 'hit', x: f.x, y: f.y, damage: dmg, src: 'cannonBranch' });
+    }
+  }
+
   // 炮弹落点溅射：命中点周围一圈鱼一起吃伤害（成环鱼群才会"炸开"）
   _explode(x, y, damage, fishes, events, follow = false) {
     const c = CONFIG.cannon;
@@ -246,15 +333,43 @@ export class Cannon {
     }
   }
 
-  _fire(events, isFollow = false) {
+  _fire(events, isFollow = false, fishes = null) {
     const c = CONFIG.cannon;
     const w = CONFIG.weapons.broadside;
     const evo = CONFIG.evolution;
     const s = this.ship;
-    const shots = this.evolved ? evo.fan : w.shots[this.level - 1];
-    const spread = this.evolved ? evo.fanSpread : w.spread;
+    const branch = this.evolved && this.variant === 'branch';
+    let sides = [-1, 1];
+    let shots = this.evolved ? evo.fan : w.shots[this.level - 1];
+    let spread = this.evolved ? evo.fanSpread : w.spread;
+    let speed = c.bulletSpeed;
+    if (branch) {
+      shots = evo.evoBroadsideBranchShots || 1;
+      spread = evo.evoBroadsideBranchSpread || 0;
+      speed = c.bulletSpeed * (evo.evoBroadsideBranchSpeedMul || 1.3);
+      // 裂浪重炮：只看鱼多的那一舷；两舷一样多时左右轮换
+      let left = 0, right = 0;
+      const range = 320;
+      if (fishes) {
+        const nx = -Math.sin(s.angle), ny = Math.cos(s.angle);
+        for (const f of fishes) {
+          if (f.dead) continue;
+          const dx = f.x - s.x, dy = f.y - s.y;
+          if (dx * dx + dy * dy > range * range) continue;
+          if (dx * nx + dy * ny < 0) left++; else right++;
+        }
+      }
+      if (left || right) {
+        if (left > right) sides = [-1];
+        else if (right > left) sides = [1];
+        else {
+          this._pairSide = -(this._pairSide || 1);
+          sides = [this._pairSide];
+        }
+      }
+    }
 
-    for (const side of [-1, 1]) {
+    for (const side of sides) {
       const baseA = s.angle + side * Math.PI / 2;
       const bx = s.x + Math.cos(baseA) * s.radius * 1.1;
       const by = s.y + Math.sin(baseA) * s.radius * 1.1;
@@ -263,11 +378,14 @@ export class Cannon {
         const a = baseA + off;
         const b = this._bulletPool.pop() || {};
         b.x = bx; b.y = by;
-        b.vx = Math.cos(a) * c.bulletSpeed;
-        b.vy = Math.sin(a) * c.bulletSpeed;
+        b.vx = Math.cos(a) * speed;
+        b.vy = Math.sin(a) * speed;
         b.life = c.bulletLife * (this.ship.rangeMul || 1);
         b.damage = this.damage;
         b.follow = isFollow;
+        b.heavy = branch;
+        b.pierce = branch ? (evo.evoBroadsideBranchPierce || 4) : 0;
+        b.hitSet = branch ? new Set() : null;
         b.pierceLeft = (s.surgeT || 0) > 0 ? ((CONFIG.surge && CONFIG.surge.pierceAdd) || 1) : 0;
         b.lastHit = null;
         this.bullets.push(b);
@@ -275,10 +393,11 @@ export class Cannon {
       const mf = this._flashPool.pop() || {};
       mf.x = bx; mf.y = by; mf.angle = baseA; mf.t = c.muzzleFlashTime;
       mf.surge = (s.surgeT || 0) > 0;
+      mf.heavy = branch;
       this.flashes.push(mf);
     }
     // 一次齐射只报一声（音效层再限频），不按炮弹数量叠音；带 playerId 用于开火镜头反馈
-    events.push({ type: 'cannon', x: s.x, y: s.y, playerId: s.playerId });
+    events.push({ type: 'cannon', x: s.x, y: s.y, playerId: s.playerId, branch });
   }
 
   render(ctx, cam) {
@@ -380,7 +499,7 @@ export class Cannon {
       ctx.save();
       ctx.globalAlpha = 1;
       playerBullet(ctx, px, py, a, {
-        r: c.bulletRadius, follow: !!b.follow, evolved: !!this.evolved,
+        r: c.bulletRadius, follow: !!b.follow, evolved: !!this.evolved, heavy: !!b.heavy,
       });
       ctx.restore();
     }
@@ -394,17 +513,18 @@ export class Cannon {
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(f.angle);
-      for (let i = 0; i < 3; i++) {
-        const rr = (4.6 + out * 8.5 + i * 2.2) * (0.85 + i * 0.12) * sq;
-        const ox = 7 + out * 14 + i * 5;
+      const hvy = !!f.heavy;
+      for (let i = 0; i < (hvy ? 4 : 3); i++) {
+        const rr = ((hvy ? 5.6 : 4.6) + out * (hvy ? 12 : 8.5) + i * 2.2) * (0.85 + i * 0.12) * sq;
+        const ox = 7 + out * (hvy ? 19 : 14) + i * 5;
         const oy = Math.sin(f.t * 17 + i * 2.3) * (1.2 + i * 0.8) * out;
-        ctx.globalAlpha = k * (0.30 - i * 0.06) * (f.surge ? 1.35 : 1);
-        ctx.fillStyle = i === 0 ? '#b8b2a4' : '#918c80';
+        ctx.globalAlpha = k * (0.30 - i * (hvy ? 0.05 : 0.06)) * (f.surge ? 1.35 : 1);
+        ctx.fillStyle = hvy ? (i === 0 ? '#dff6ff' : '#8fb8c8') : (i === 0 ? '#b8b2a4' : '#918c80');
         ctx.beginPath();
         ctx.arc(ox, oy, rr, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = k * (0.15 - i * 0.03);
-        ctx.fillStyle = '#d8d2c4';
+        ctx.fillStyle = hvy ? '#f0fcff' : '#d8d2c4';
         ctx.beginPath();
         ctx.arc(ox - 2, oy - 1.5, rr * 0.62, 0, Math.PI * 2);
         ctx.fill();

@@ -38,6 +38,7 @@ export const CARD_KIND = Object.freeze({
   item: Object.freeze({ key: 'item', label: '补 给', tone: C.waveDim }),
   evolve: Object.freeze({ key: 'evolve', label: '进 化', tone: C.cinnabarDim }),
   encounter: Object.freeze({ key: 'encounter', label: '奇 遇', tone: C.cinnabarDim }),
+  hullmod: Object.freeze({ key: 'hullmod', label: '改 造', tone: C.waveDim }),
   contract: Object.freeze({ key: 'contract', label: '契 约', tone: C.cinnabarDim }),
 });
 
@@ -75,7 +76,7 @@ export function wrapCardLines(ctx, str, maxW, maxLines, size = CARD_SPEC.ruleSiz
 export function normalizeCardName(raw) {
   let s = String(raw == null ? '' : raw).trim();
   s = s.replace(/^获得\s*/, '');
-  s = s.replace(/^进化\s*[·:：]\s*/, '');
+  s = s.replace(/^(?:分支)?进化\s*[·:：]\s*/, '');
   s = s.replace(/\s*·\s*/g, '·');
   return s;
 }

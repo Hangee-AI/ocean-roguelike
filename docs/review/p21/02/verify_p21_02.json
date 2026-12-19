@@ -1,0 +1,559 @@
+{
+  "p21_02": {
+    "mechanics": {
+      "cards": {
+        "broadside": {
+          "data": [
+            {
+              "id": "evolveBroadside",
+              "title": "进化 · 连环炮阵",
+              "branch": false,
+              "desc": "每舷扇形 5 连发；炮弹引燃，油污遇火爆燃",
+              "icon": "evo_broadside"
+            },
+            {
+              "id": "evolveBroadsideBranch",
+              "title": "分支进化 · 裂浪重炮",
+              "branch": true,
+              "desc": "只朝鱼多的一舷 5 发重炮贯穿震湿拖慢；放弃扇面与火墙",
+              "icon": "evo_broadside_branch"
+            }
+          ],
+          "pairInSamePanel": [
+            {
+              "id": "evolveBroadside",
+              "title": "进化 · 连环炮阵",
+              "branch": false,
+              "desc": "每舷扇形 5 连发；炮弹引燃，油污遇火爆燃",
+              "icon": "evo_broadside"
+            },
+            {
+              "id": "evolveBroadsideBranch",
+              "title": "分支进化 · 裂浪重炮",
+              "branch": true,
+              "desc": "只朝鱼多的一舷 5 发重炮贯穿震湿拖慢；放弃扇面与火墙",
+              "icon": "evo_broadside_branch"
+            }
+          ],
+          "baseName": "连环炮阵",
+          "branchName": "裂浪重炮"
+        },
+        "charge": {
+          "data": [
+            {
+              "id": "evolveCharge",
+              "title": "进化 · 破城冲角",
+              "branch": false,
+              "desc": "冲刺更长更重；一路撞开并碾碎冻结目标",
+              "icon": "evo_charge"
+            },
+            {
+              "id": "evolveChargeBranch",
+              "title": "分支进化 · 回旋冲角",
+              "branch": true,
+              "desc": "冲出撞到鱼就回旋再撞回，可连撞两次；只冲一截，落回原地",
+              "icon": "evo_charge_branch"
+            }
+          ],
+          "pairInSamePanel": [
+            {
+              "id": "evolveCharge",
+              "title": "进化 · 破城冲角",
+              "branch": false,
+              "desc": "冲刺更长更重；一路撞开并碾碎冻结目标",
+              "icon": "evo_charge"
+            },
+            {
+              "id": "evolveChargeBranch",
+              "title": "分支进化 · 回旋冲角",
+              "branch": true,
+              "desc": "冲出撞到鱼就回旋再撞回，可连撞两次；只冲一截，落回原地",
+              "icon": "evo_charge_branch"
+            }
+          ],
+          "baseName": "破城冲角",
+          "branchName": "回旋冲角"
+        },
+        "beacon": {
+          "data": [
+            {
+              "id": "evolveBeacon",
+              "title": "进化 · 焚天灯塔",
+              "branch": false,
+              "desc": "双光束反向旋转，照射更长",
+              "icon": "evo_beacon"
+            },
+            {
+              "id": "evolveBeaconBranch",
+              "title": "分支进化 · 猎潮灯塔",
+              "branch": true,
+              "desc": "单束锁定最密鱼群，更远更窄；放弃双束旋转，背后是盲区",
+              "icon": "evo_beacon_branch"
+            }
+          ],
+          "pairInSamePanel": [
+            {
+              "id": "evolveBeacon",
+              "title": "进化 · 焚天灯塔",
+              "branch": false,
+              "desc": "双光束反向旋转，照射更长",
+              "icon": "evo_beacon"
+            },
+            {
+              "id": "evolveBeaconBranch",
+              "title": "分支进化 · 猎潮灯塔",
+              "branch": true,
+              "desc": "单束锁定最密鱼群，更远更窄；放弃双束旋转，背后是盲区",
+              "icon": "evo_beacon_branch"
+            }
+          ],
+          "baseName": "焚天灯塔",
+          "branchName": "猎潮灯塔"
+        },
+        "dolphin": {
+          "data": [
+            {
+              "id": "evolveDolphin",
+              "title": "进化 · 鲸群",
+              "branch": false,
+              "desc": "海豚 +1 且更壮；仍自动追咬最近的鱼",
+              "icon": "evo_dolphin"
+            },
+            {
+              "id": "evolveDolphinBranch",
+              "title": "分支进化 · 破浪箭豚",
+              "branch": true,
+              "desc": "海豚改从船头直线穿刺鱼列；只打船头方向，回头要等装填",
+              "icon": "evo_dolphin_branch"
+            }
+          ],
+          "pairInSamePanel": [
+            {
+              "id": "evolveDolphin",
+              "title": "进化 · 鲸群",
+              "branch": false,
+              "desc": "海豚 +1 且更壮；仍自动追咬最近的鱼",
+              "icon": "evo_dolphin"
+            },
+            {
+              "id": "evolveDolphinBranch",
+              "title": "分支进化 · 破浪箭豚",
+              "branch": true,
+              "desc": "海豚改从船头直线穿刺鱼列；只打船头方向，回头要等装填",
+              "icon": "evo_dolphin_branch"
+            }
+          ],
+          "baseName": "鲸群",
+          "branchName": "破浪箭豚"
+        }
+      },
+      "branch": {
+        "broadside": {
+          "variant": "branch",
+          "evolved": true,
+          "shots": 5,
+          "firedRightOnly": true,
+          "heavy": true,
+          "pierce": 4,
+          "dmg": 18,
+          "interval": 0.45,
+          "rightHit": 3,
+          "leftHit": false,
+          "rightWet": 3,
+          "rightKnocked": 3,
+          "noBurnPools": true
+        },
+        "charge": {
+          "variant": "branch",
+          "evolved": true,
+          "sawReturn": true,
+          "returnFinished": true,
+          "returningIdle": false,
+          "hitsOnSameFish": 2,
+          "fishHp": 433.3,
+          "maxForward": 76.6,
+          "endX": 444.5,
+          "backBelowStart": true
+        },
+        "beacon": {
+          "variant": "branch",
+          "evolved": true,
+          "aimDeg": 9.5,
+          "targetDeg": 9.5,
+          "aimErrorDeg": 0,
+          "denseHit": 3,
+          "denseBurned": 3,
+          "behindHit": false,
+          "hits": 15
+        },
+        "dolphin": {
+          "variant": "branch",
+          "evolved": true,
+          "sawOut": true,
+          "sawReturn": true,
+          "lineHit": 3,
+          "behindHit": false,
+          "lineWet": 3,
+          "hits": 15,
+          "pets": 2
+        }
+      },
+      "base": {
+        "broadside": {
+          "evolved": true,
+          "variant": "base",
+          "bullets": 10
+        },
+        "charge": {
+          "evolved": true,
+          "variant": "base"
+        },
+        "beacon": {
+          "evolved": true,
+          "variant": "base"
+        },
+        "dolphin": {
+          "evolved": true,
+          "variant": "base",
+          "pets": 3
+        }
+      },
+      "oldBranch": {
+        "mine": [
+          {
+            "id": "evolveMine",
+            "title": "进化 · 深渊雷区",
+            "branch": false
+          },
+          {
+            "id": "evolveMineBranch",
+            "title": "分支进化 · 迎潮猎雷",
+            "branch": true
+          }
+        ],
+        "ballista": [
+          {
+            "id": "evolveBallistaBranch",
+            "title": "分支进化 · 猎首重弩",
+            "branch": true
+          }
+        ],
+        "whalesong": [
+          {
+            "id": "evolveWhalesongBranch",
+            "title": "分支进化 · 引潮鲸歌",
+            "branch": true
+          }
+        ]
+      },
+      "coexist": {}
+    },
+    "selectionCoverage": {
+      "counts": {
+        "broadside:base": 2,
+        "broadside:branch": 2,
+        "charge:base": 2,
+        "charge:branch": 2,
+        "beacon:base": 2,
+        "beacon:branch": 2,
+        "dolphin:base": 2,
+        "dolphin:branch": 2
+      },
+      "picks": [
+        {
+          "key": "broadside:base",
+          "rep": 1,
+          "ok": true,
+          "variant": "base",
+          "names": [
+            "连环炮阵"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "broadside:base",
+          "rep": 2,
+          "ok": true,
+          "variant": "base",
+          "names": [
+            "连环炮阵"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "broadside:branch",
+          "rep": 1,
+          "ok": true,
+          "variant": "branch",
+          "names": [
+            "裂浪重炮"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "broadside:branch",
+          "rep": 2,
+          "ok": true,
+          "variant": "branch",
+          "names": [
+            "裂浪重炮"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "charge:base",
+          "rep": 1,
+          "ok": true,
+          "variant": "base",
+          "names": [
+            "破城冲角"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "charge:base",
+          "rep": 2,
+          "ok": true,
+          "variant": "base",
+          "names": [
+            "破城冲角"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "charge:branch",
+          "rep": 1,
+          "ok": true,
+          "variant": "branch",
+          "names": [
+            "回旋冲角"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "charge:branch",
+          "rep": 2,
+          "ok": true,
+          "variant": "branch",
+          "names": [
+            "回旋冲角"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "beacon:base",
+          "rep": 1,
+          "ok": true,
+          "variant": "base",
+          "names": [
+            "焚天灯塔"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "beacon:base",
+          "rep": 2,
+          "ok": true,
+          "variant": "base",
+          "names": [
+            "焚天灯塔"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "beacon:branch",
+          "rep": 1,
+          "ok": true,
+          "variant": "branch",
+          "names": [
+            "猎潮灯塔"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "beacon:branch",
+          "rep": 2,
+          "ok": true,
+          "variant": "branch",
+          "names": [
+            "猎潮灯塔"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "dolphin:base",
+          "rep": 1,
+          "ok": true,
+          "variant": "base",
+          "names": [
+            "鲸群"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "dolphin:base",
+          "rep": 2,
+          "ok": true,
+          "variant": "base",
+          "names": [
+            "鲸群"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "dolphin:branch",
+          "rep": 1,
+          "ok": true,
+          "variant": "branch",
+          "names": [
+            "破浪箭豚"
+          ],
+          "evoAt": 100
+        },
+        {
+          "key": "dolphin:branch",
+          "rep": 2,
+          "ok": true,
+          "variant": "branch",
+          "names": [
+            "破浪箭豚"
+          ],
+          "evoAt": 100
+        }
+      ],
+      "combatAfterAllBranches": {
+        "evolved": 4,
+        "names": [
+          "裂浪重炮",
+          "猎潮灯塔",
+          "回旋冲角",
+          "破浪箭豚"
+        ],
+        "kills": 10
+      }
+    },
+    "coexist": {
+      "coopPlayers": 2,
+      "coopEvolved": [
+        {
+          "v": "branch",
+          "n": [
+            "破浪箭豚"
+          ]
+        },
+        {
+          "v": "branch",
+          "n": [
+            "破浪箭豚"
+          ]
+        }
+      ],
+      "coopOk": true,
+      "bossRushModeFound": true,
+      "bossRushOk": true
+    },
+    "choicePanels": {
+      "broadside": {
+        "found": [
+          {
+            "id": "evolveBroadside",
+            "title": "进化 · 连环炮阵"
+          },
+          {
+            "id": "evolveBroadsideBranch",
+            "title": "分支进化 · 裂浪重炮"
+          }
+        ],
+        "violations": []
+      },
+      "charge": {
+        "found": [
+          {
+            "id": "evolveCharge",
+            "title": "进化 · 破城冲角"
+          },
+          {
+            "id": "evolveChargeBranch",
+            "title": "分支进化 · 回旋冲角"
+          }
+        ],
+        "violations": []
+      },
+      "beacon": {
+        "found": [
+          {
+            "id": "evolveBeacon",
+            "title": "进化 · 焚天灯塔"
+          },
+          {
+            "id": "evolveBeaconBranch",
+            "title": "分支进化 · 猎潮灯塔"
+          }
+        ],
+        "violations": []
+      },
+      "dolphin": {
+        "found": [
+          {
+            "id": "evolveDolphin",
+            "title": "进化 · 鲸群"
+          },
+          {
+            "id": "evolveDolphinBranch",
+            "title": "分支进化 · 破浪箭豚"
+          }
+        ],
+        "violations": []
+      }
+    },
+    "evolveFx": {
+      "broadside": {
+        "hudEvo": true,
+        "name": "裂浪重炮",
+        "variant": "branch",
+        "dur": 1.35,
+        "morph": "单侧重炮 · 裂浪贯穿"
+      },
+      "charge": {
+        "hudEvo": true,
+        "name": "回旋冲角",
+        "variant": "branch",
+        "dur": 1.35,
+        "morph": "双月回旋刃 · 去而复返"
+      },
+      "beacon": {
+        "hudEvo": true,
+        "name": "猎潮灯塔",
+        "variant": "branch",
+        "dur": 1.35,
+        "morph": "独塔锁潮 · 追踪长束"
+      },
+      "dolphin": {
+        "hudEvo": true,
+        "name": "破浪箭豚",
+        "variant": "branch",
+        "dur": 1.35,
+        "morph": "船头弩轨 · 箭豚贯列"
+      }
+    }
+  },
+  "screenshots": [
+    "docs/review/p21/02/broadside_base.png",
+    "docs/review/p21/02/broadside_branch.png",
+    "docs/review/p21/02/broadside_choice.png",
+    "docs/review/p21/02/broadside_branch_fx.png",
+    "docs/review/p21/02/charge_base.png",
+    "docs/review/p21/02/charge_branch.png",
+    "docs/review/p21/02/charge_choice.png",
+    "docs/review/p21/02/charge_branch_fx.png",
+    "docs/review/p21/02/beacon_base.png",
+    "docs/review/p21/02/beacon_branch.png",
+    "docs/review/p21/02/beacon_choice.png",
+    "docs/review/p21/02/beacon_branch_fx.png",
+    "docs/review/p21/02/dolphin_base.png",
+    "docs/review/p21/02/dolphin_branch.png",
+    "docs/review/p21/02/dolphin_choice.png",
+    "docs/review/p21/02/dolphin_branch_fx.png"
+  ],
+  "errors": []
+}

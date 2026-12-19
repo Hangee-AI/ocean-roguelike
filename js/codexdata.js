@@ -233,11 +233,10 @@ export const RETIRED_EVOLUTIONS = [
   { name: '风暴鸥群', from: '海鸥群', lore: '鸥群铺开时，远处的鱼还没靠近就先少了一半。' },
   { name: '天怒雷暴', from: '雷暴云', lore: '雷暴云压低到桅杆高度，落雷密得像雨。' },
   { name: '深渊锚链', from: '漩涡锚', lore: '前后双锚同时落水，整条航道都在往中间塌。' },
-  // P19-10 卡池清理：648 选取率长期低于 5% 且与本体/分支职责重复的 5 条进化退役
+  // P19-10 卡池清理：648 选取率长期低于 5% 且与本体/分支职责重复的进化退役
+  // P21-02：破城冲角（突进冲角原进化）与鲸群（海豚伙伴原进化）作为四条核心武器的原进化恢复可用
   { name: '深渊诱灯', from: '照明灯笼 · P19-10 退役', lore: '灯域变成一口井，鱼被吸进来，再被烧成荧光。已并入照明灯笼本体的诱鱼+灼烧。' },
-  { name: '破城冲角', from: '突进冲角 · P19-10 退役', lore: '冲角把船变成一枚会回头的炮弹。纯延长冲刺/增伤，与突进冲角本体重复。' },
   { name: '鲸骨巨弩', from: '船首弩 · P19-10 退役', lore: '三连重弩成扇面展开，硬壳也只是一层纸。由分支「猎首重弩」的单点钉杀替代。' },
-  { name: '鲸群', from: '海豚伙伴 · P19-10 退役', lore: '一头海豚变成一群，整片海面都在替你冲锋。纯数量/伤害，不产生新决策。' },
   { name: '深渊鲸歌', from: '鲸歌 · P19-10 退役', lore: '双声波叠在一起，鱼群被推成两半。与分支「引潮鲸歌」的向心聚怪职责冲突，保留分支。' },
 ];
 export const RETIRED_EVOLUTION_NAMES = RETIRED_EVOLUTIONS.map((e) => e.name);
@@ -285,23 +284,151 @@ export const PASSIVE_RULE = Object.fromEntries(
   ]),
 );
 
-// ── 进化（13 条可用；5 条低选取/职责重复的已于 P19-10 退役见 RETIRED_EVOLUTIONS）──
+// ── 进化（19 条可用；P21-02 唯一数据源：武器/被动/门槛/卡号/反馈/演出全由这里派生）──
+// 同一武器可有多条（base + branch），门槛相同、同组互斥；分支必须换机制，不只加数值。
 export const EVOLUTIONS = [
-  { name: '连环炮阵', weapon: 'broadside', passive: 'sail', lore: '两舷炮口连成一片，齐射变成持续的火墙。' },
-  { name: '风暴之心', weapon: 'lightning', passive: 'compass', lore: '落雷开始自己找目标，电鳗的每一次突进都像在献祭。' },
-  { name: '深渊潮汐', weapon: 'whirlpool', passive: 'tide', lore: '漩涡不再消失，它只是换一个更深的中心。' },
-  { name: '深渊寒潮', weapon: 'frost', passive: 'tide', lore: '寒潮冻住的不只是鱼，还有它们扑上来的那口气。' },
-  { name: '深渊雷区', weapon: 'mine', passive: 'tide', lore: '水雷开始连环引爆，船尾拖出一条会炸的路。' },
-  { name: '焚天灯塔', weapon: 'beacon', passive: 'compass', lore: '双光束交叉扫过海面，照到的地方只剩焦痕。' },
-  { name: '深渊触须', weapon: 'tentacle', passive: 'school', lore: '幼体长成，触手开始主动把鱼拖向船底。' },
-  { name: '深渊拖网', weapon: 'trawl', passive: 'tide', lore: '网口张开到船身两侧，兜住的鱼被一路拖回网心。' },
-  { name: '连环震爆', weapon: 'depthcharge', passive: 'keel', lore: '两枚深弹一前一后砸进海里，整片海面都被从底下掀起来。' },
-  { name: '燃海鲸油', weapon: 'whaleoil', passive: 'net', lore: '鲸油泼得更远，海面浮起两片黑亮的油膜，只等一点火星。' },
-  // P18-A4 分支进化（与主进化同门槛二选一；key 留到 D1 单源接管时统一）
-  { name: '猎首重弩', weapon: 'ballista', passive: 'keel', branch: true, lore: '不再铺扇面，只把一发重弩留给船头最有价值的那条命；弩矢可贯穿两个目标，钉住它，让整个鱼群看着它被拆。' },
-  { name: '迎潮猎雷', weapon: 'mine', passive: 'tide', branch: true, lore: '水雷不再只等追兵：把它抛到船头最密的鱼群里，短引信近炸，把鱼震湿、拖慢、震开，再交给电与冰；不再连环，也不留油。' },
-  { name: '引潮鲸歌', weapon: 'whalesong', passive: 'school', branch: true, lore: '声波不再把人推开，而是把普通鱼群往船周里收，湿寒交加把它们冻在船边；河豚、电鳗与鮟鱇不吃这套，引信也不再被吹灭，换来的是把整团饵鱼押到炮口前。' },
+  { name: '连环炮阵', weapon: 'broadside', passive: 'sail', cardId: 'evolveBroadside', icon: 'evo_broadside',
+    desc: '每舷扇形 5 连发；炮弹引燃，油污遇火爆燃',
+    lore: '两舷炮口连成一片，齐射变成持续的火墙。',
+    synergy: '引燃→油污爆燃', morph: '舷炮展开 · 铜甲炮廊', color: '#e8ddd0' },
+  { name: '裂浪重炮', weapon: 'broadside', passive: 'sail', branch: true, cardId: 'evolveBroadsideBranch', icon: 'evo_broadside_branch',
+    desc: '只朝鱼多的一舷 5 发重炮贯穿震湿拖慢；放弃扇面与火墙',
+    lore: '把整条舷炮压成一座裂浪重炮：鱼从哪边多，就只朝哪边轰出一条湿透的直线，落点再掀开一圈水墙。',
+    synergy: '单侧重炮 → 贯穿震湿', morph: '单侧重炮 · 裂浪贯穿', color: '#8fe8ff', feedbackSrc: 'cannonBranch' },
+  { name: '风暴之心', weapon: 'lightning', passive: 'compass', cardId: 'evolveLightning', icon: 'evo_lightning',
+    desc: '多重连锁闪电；湿身目标额外传导',
+    lore: '落雷开始自己找目标，电鳗的每一次突进都像在献祭。',
+    synergy: '湿身额外传导', morph: '桅顶双叉 · 常驻电弧', color: '#ffd98e' },
+  { name: '深渊潮汐', weapon: 'whirlpool', passive: 'tide', cardId: 'evolveWhirlpool', icon: 'evo_whirlpool',
+    desc: '漩涡 +1 并扩大；范围内持续打湿，接雷/冰',
+    lore: '漩涡不再消失，它只是换一个更深的中心。',
+    synergy: '持续打湿', morph: '旋螺绕船 · 四臂深涡', color: '#ffd98e' },
+  { name: '深渊寒潮', weapon: 'frost', passive: 'tide', cardId: 'evolveFrost', icon: 'evo_frost',
+    desc: '领域扩大；湿身目标更快冻结',
+    lore: '寒潮冻住的不只是鱼，还有它们扑上来的那口气。',
+    synergy: '湿→冻结', morph: '霜甲覆舷 · 八棱寒潮', color: '#ffd98e' },
+  { name: '深渊触须', weapon: 'tentacle', passive: 'school', cardId: 'evolveTentacle', icon: 'evo_tentacle',
+    desc: '触手 +1，抽打伤害大增',
+    lore: '幼体长成，触手开始主动把鱼拖向船底。',
+    synergy: '召唤物打湿', morph: '两舷盘触 · 深渊眼纹', color: '#ffd98e' },
+  { name: '深渊雷区', weapon: 'mine', passive: 'tide', cardId: 'evolveMine', icon: 'evo_mine',
+    desc: '爆炸扩大并留油污区；遇火引爆',
+    lore: '水雷开始连环引爆，船尾拖出一条会炸的路。',
+    synergy: '留油→遇火引爆', morph: '双联链雷 · 八刺雷体', color: '#ffd98e' },
+  { name: '迎潮猎雷', weapon: 'mine', passive: 'tide', branch: true, cardId: 'evolveMineBranch', icon: 'evo_mine_branch',
+    desc: '水雷抛向船头鱼群短引信近炸；震湿拖慢，放弃连环与油污',
+    lore: '水雷不再只等追兵：把它抛到船头最密的鱼群里，短引信近炸，把鱼震湿、拖慢、震开，再交给电与冰；不再连环，也不留油。',
+    synergy: '船头抛雷 → 震湿接雷/冰', morph: '船头抛雷 · 青蓝猎环', color: '#8fe8ff', feedbackSrc: 'mineBranch' },
+  { name: '焚天灯塔', weapon: 'beacon', passive: 'compass', cardId: 'evolveBeacon', icon: 'evo_beacon',
+    desc: '双光束反向旋转，照射更长',
+    lore: '双光束交叉扫过海面，照到的地方只剩焦痕。',
+    synergy: '点燃油污', morph: '船首双塔 · 双灯同照', color: '#e8ddd0' },
+  { name: '猎潮灯塔', weapon: 'beacon', passive: 'compass', branch: true, cardId: 'evolveBeaconBranch', icon: 'evo_beacon_branch',
+    desc: '单束锁定最密鱼群，更远更窄；放弃双束旋转，背后是盲区',
+    lore: '把旋转的双灯收成一座独塔：光不再扫圈，只咬住最密的那团鱼，照得更远、烧得更狠，代价是背后的海面重新黑下去。',
+    synergy: '单束锁群 → 点燃油污', morph: '独塔锁潮 · 追踪长束', color: '#bfe8ff', feedbackSrc: 'beaconBranch' },
+  { name: '破城冲角', weapon: 'charge', passive: 'ram', cardId: 'evolveCharge', icon: 'evo_charge',
+    desc: '冲刺更长更重；一路撞开并碾碎冻结目标',
+    lore: '冲角把船变成一枚会回头的炮弹；撞上去，整条船都替你用力。',
+    synergy: '重击→碎冰', morph: '巨型铁甲船首 · 双倒刺', color: '#f0c88a' },
+  { name: '回旋冲角', weapon: 'charge', passive: 'ram', branch: true, cardId: 'evolveChargeBranch', icon: 'evo_charge_branch',
+    desc: '冲出撞到鱼就回旋再撞回，可连撞两次；只冲一截，落回原地',
+    lore: '不再一头扎到底：撞到鱼便借浪回旋，沿着来路再犁一遍，把整团鱼夹在两道弧刃之间。',
+    synergy: '往返双撞 → 挂湿', morph: '双月回旋刃 · 去而复返', color: '#8fe8ff', feedbackSrc: 'chargeBranch' },
+  { name: '鲸群', weapon: 'dolphin', passive: 'school', cardId: 'evolveDolphin', icon: 'evo_dolphin',
+    desc: '海豚 +1 且更壮；仍自动追咬最近的鱼',
+    lore: '一头海豚变成一群，整片海面都在替你冲锋。',
+    synergy: '召唤物打湿', morph: '船头双豚 · 前导水弧', color: '#ffd98e' },
+  { name: '破浪箭豚', weapon: 'dolphin', passive: 'school', branch: true, cardId: 'evolveDolphinBranch', icon: 'evo_dolphin_branch',
+    desc: '海豚改从船头直线穿刺鱼列；只打船头方向，回头要等装填',
+    lore: '海豚不再绕船追着咬：它们伏在船头弩轨上，等船头对准鱼列，便一支支射出去，把整列鱼穿成湿透的一串。',
+    synergy: '直线穿刺 → 群游打湿', morph: '船头弩轨 · 箭豚贯列', color: '#8fe8ff', feedbackSrc: 'dolphinBranch' },
+  { name: '猎首重弩', weapon: 'ballista', passive: 'keel', branch: true, cardId: 'evolveBallistaBranch', icon: 'evo_ballista_branch',
+    desc: '只猎船头精英/硬壳；单发重弩贯穿并钉住目标，放弃扇面清场',
+    lore: '不再铺扇面，只把一发重弩留给船头最有价值的那条命；弩矢可贯穿两个目标，钉住它，让整个鱼群看着它被拆。',
+    synergy: '高价值单体 → 钉身集火', morph: '独矢重弩 · 猎首钉身', color: '#f6ead0', feedbackSrc: 'harpoonBranch' },
+  { name: '引潮鲸歌', weapon: 'whalesong', passive: 'school', branch: true, cardId: 'evolveWhalesongBranch', icon: 'evo_whalesong_branch',
+    desc: '把普通鱼群向心收拢并冻住；危险鱼不买账，也不再被推开/吹灭引信',
+    lore: '声波不再把人推开，而是把普通鱼群往船周里收，湿寒交加把它们冻在船边；河豚、电鳗与鮟鱇不吃这套，引信也不再被吹灭，换来的是把整团饵鱼押到炮口前。',
+    synergy: '向心聚怪（不推开/不解引信）', morph: '双角聚潮 · 内吸声环', color: '#c8a8ff', feedbackSrc: 'sonicBranch' },
+  { name: '深渊拖网', weapon: 'trawl', passive: 'tide', cardId: 'evolveTrawl', icon: 'evo_trawl',
+    desc: '网口更宽更长；兜住的鱼被收向网心',
+    lore: '网口张开到船身两侧，兜住的鱼被一路拖回网心。',
+    synergy: '拖网打湿聚拢', morph: '双绞金网 · 停船不瘪', color: '#ffd98e' },
+  { name: '连环震爆', weapon: 'depthcharge', passive: 'keel', cardId: 'evolveDepthcharge', icon: 'evo_depthcharge',
+    desc: '双弹齐投；范围扩大，震爆击碎冻结目标',
+    lore: '两枚深弹一前一后砸进海里，整片海面都被从底下掀起来。',
+    synergy: '击碎冻结 / 引爆油池', morph: '四筒抛架 · 连环震爆', color: '#e8ddd0' },
+  { name: '燃海鲸油', weapon: 'whaleoil', passive: 'net', cardId: 'evolveWhaleoil', icon: 'evo_whaleoil',
+    desc: '喷得更远更宽；一次铺开两滩油池',
+    lore: '鲸油泼得更远，海面浮起两片黑亮的油膜，只等一点火星。',
+    synergy: '双油池引燃', morph: '双罐双管 · 双扇燃海', color: '#ffd98e' },
 ];
+
+// 单源派生：卡号、分支组、HUD/反馈/升级面板都只读这里，禁止再手写第二张关系表。
+export const EVO_BY_CARD = Object.fromEntries(EVOLUTIONS.map((e) => [e.cardId, e]));
+export const EVO_BY_WEAPON = EVOLUTIONS.reduce((m, e) => {
+  (m[e.weapon] || (m[e.weapon] = [])).push(e);
+  return m;
+}, {});
+export const EVO_STATES = [...new Set(EVOLUTIONS.map((e) => (e.weapon === 'broadside' ? 'cannon' : e.weapon)))];
+export const EVO_PARTNER = Object.fromEntries(Object.entries(EVO_BY_WEAPON).map(([w, list]) => [w, list[0].passive]));
+export const EVO_CHAINS = Object.fromEntries(Object.entries(EVO_BY_WEAPON).map(([w, list]) => {
+  const base = list.find((e) => !e.branch) || list[0];
+  const branch = list.find((e) => e.branch && e !== base) || null;
+  const passive = base.passive;
+  return [w, {
+    name: base.name,
+    branchName: branch ? branch.name : null,
+    withId: passive,
+    withName: ((CONFIG.weapons || {})[passive] || {}).name || passive,
+  }];
+}));
+
+// ── P21-03 船体改造（8 件唯一数据源：名字/一句说明/槽位/图标都在这里）──
+export const HULL_MOD_ORDER = ['ramBow', 'winchHook', 'launchDeck', 'squallSail', 'counterPlating', 'ramBroadside', 'wakeRudder', 'anchorPulse'];
+export const HULL_MODS = {
+  ramBow: {
+    name: '破浪撞艏', slot: '船首', icon: 'hull_ram', color: '#ffcf8a',
+    card: '船头撞鱼震退打湿；冲撞翻倍',
+    rule: '主动用船头撞鱼；冲撞/冲刺时更重',
+  },
+  winchHook: {
+    name: '倒钩拖索', slot: '舵', icon: 'hull_hook', color: '#c8b0e0',
+    card: '拖最近鱼到船头并定身',
+    rule: '把鱼拖到船头集中火力',
+  },
+  launchDeck: {
+    name: '弹射甲板', slot: '甲板', icon: 'hull_launch', color: '#ffb56a',
+    card: '冲刺结束弹飞周围鱼并震伤',
+    rule: '冲进鱼堆再弹射清场',
+  },
+  squallSail: {
+    name: '冲阵折帆', slot: '帆', icon: 'hull_sail', color: '#8fe8ff',
+    card: '冲刺后借风加速并留破浪带',
+    rule: '冲阵穿出，借风脱身',
+  },
+  counterPlating: {
+    name: '反震护舷', slot: '护舷', icon: 'hull_counter', color: '#ff9f7a',
+    card: '受击反震周围鱼并修补船体',
+    rule: '受击反制，被围时故意触发',
+  },
+  ramBroadside: {
+    name: '冲阵炮闸', slot: '炮门', icon: 'hull_gate', color: '#ffd98e',
+    card: '冲撞撞鱼触发额外齐射',
+    rule: '用冲撞触发额外交叉齐射',
+  },
+  wakeRudder: {
+    name: '潮痕舵', slot: '舵', icon: 'hull_wake', color: '#8fd8f0',
+    card: '船尾潮痕拖慢并吸住追兵',
+    rule: '把追兵引进船尾潮痕',
+  },
+  anchorPulse: {
+    name: '落锚定波', slot: '船尾', icon: 'hull_anchor', color: '#b8e8dc',
+    card: '停船落锚定身震伤并修补船体',
+    rule: '停船稳住，以静制动',
+  },
+};
 
 // ── 道具（15）───────────────────────────────────────────────────────
 // P19-10：声呐浮标（怪/威胁透视）并入海鸟侦察（资源 + 威胁高亮），不再单列卡池/图鉴

@@ -1178,6 +1178,7 @@ export const FEEL = {
     evolve: { label: '传说', color: '#ffd98e' },
     newWeapon: { label: '史诗', color: '#c8a8ff' },
     synergy: { label: '稀有', color: '#8ee8e0' },
+    hullmod: { label: '稀有', color: '#8ee8e0' },
     numeric: { label: '普通', color: 'rgba(160,195,200,0.62)' },
   },
   // 节奏：每 30~40 秒一次强度抬升；错开已有的 34/60/70/84/106/126/148 事件
