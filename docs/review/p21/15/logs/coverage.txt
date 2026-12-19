@@ -1,0 +1,6 @@
+[p21] worker 1/4 完成 20 局 / 33.18s
+[p21] worker 2/4 完成 20 局 / 29.99s
+[p21] worker 3/4 完成 20 局 / 29.25s
+[p21] worker 4/4 完成 20 局 / 32.36s
+[coverage] 写入 /tmp/p21-final/coverage/coverage.json / /tmp/p21-final/coverage/coverage.md
+{"runs": 80, "errors": 0, "neverPickedCards": [], "alwaysPickedCards": ["evo:连环炮阵", "evo:深渊潮汐", "evo:连环震爆", "evo:猎首重弩"], "contracts": {"heavyTide": {"offered": 67, "accepted": 33, "rejected": 34}, "calmSea": {"offered": 59, "accepted": 13, "rejected": 46}, "sacrifice": {"offered": 65, "accepted": 34, "rejected": 31}}, "eliteCoverage": 100.0}

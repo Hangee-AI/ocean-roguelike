@@ -1,0 +1,71 @@
+{
+  "newSummary": "docs/review/p21/15/baseline-648/summary-p21-baseline-648.json",
+  "oldSummary": "docs/性能/P20-13/summary-p20-13-648.json",
+  "checks": {
+    "items_arm_equal": true,
+    "noitems_arm_equal": true,
+    "dependencyGapPp_equal": true,
+    "uniqueCoreBuildsAll_equal": true,
+    "errors_equal": true
+  },
+  "values": {
+    "itemsWinRate": [
+      90.1,
+      90.1
+    ],
+    "noitemsWinRate": [
+      62.3,
+      62.3
+    ],
+    "dependencyGapPp": [
+      27.8,
+      27.8
+    ],
+    "archRangePp": [
+      4.9,
+      4.9,
+      8.6,
+      8.6
+    ],
+    "firstLevelAtMean": [
+      21.18,
+      21.18,
+      23.31,
+      23.31
+    ],
+    "firstLevelAtMedian": [
+      20.58,
+      20.58,
+      22.71,
+      22.71
+    ],
+    "firstEvoAtMean": [
+      65.19,
+      65.19,
+      66.23,
+      66.23
+    ],
+    "firstEvoAtMedian": [
+      60.92,
+      60.92,
+      62.62,
+      62.62
+    ],
+    "firstPanelAt": [
+      6.01,
+      6.01,
+      6.01,
+      6.01
+    ]
+  },
+  "newMeta": {
+    "git": {
+      "head": "57476088a9e6a3a97fd50ac9813ec3e106ff8cab",
+      "branch": "HEAD",
+      "dirty": false
+    },
+    "manifestSha256": "fa16bfa923d453c262f8610a37e827504b5c5c5db52ecb5cecc29857432cf2ed",
+    "manifestFiles": 121,
+    "elapsedSeconds": 265.9
+  }
+}

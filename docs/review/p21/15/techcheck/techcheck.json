@@ -1,0 +1,596 @@
+{
+  "schema": "p21-14-techcheck-v1",
+  "startedAt": "2026-12-19 11:18:42",
+  "finishedAt": "2026-12-19 11:19:54",
+  "elapsedSeconds": 72.1,
+  "git": {
+    "head": "0e5d949947a6e42b53cb8395b996b0864561cd90",
+    "branch": "deliver/P21-15",
+    "dirty": false
+  },
+  "staticAssets": {
+    "checked": 180,
+    "missing": [],
+    "empty": [],
+    "pass": true
+  },
+  "viewports": [
+    {
+      "viewport": "320x568",
+      "menu": {
+        "scene": "menu",
+        "viewW": 320,
+        "viewH": 568,
+        "dpr": 1,
+        "canvas": [
+          320,
+          568
+        ],
+        "startButton": {
+          "x": 22,
+          "y": 255.82399999999996,
+          "w": 276,
+          "h": 56,
+          "cx": 160,
+          "cy": 283.82399999999996
+        },
+        "pixels": {
+          "samples": 2840,
+          "nonDarkPct": 100,
+          "mean": 162.1,
+          "std": 72.2
+        },
+        "fonts": "loaded"
+      },
+      "game": {
+        "scene": "game",
+        "map": "lagoon",
+        "viewW": 320,
+        "viewH": 568,
+        "dpr": 1,
+        "canvas": [
+          320,
+          568
+        ],
+        "pixels": {
+          "samples": 2840,
+          "nonDarkPct": 100,
+          "mean": 78.1,
+          "std": 39.4
+        },
+        "zones": [
+          {
+            "kind": "dash",
+            "x": 168,
+            "y": 516,
+            "r": 24,
+            "diameter": 48
+          },
+          {
+            "kind": "skill",
+            "x": 256,
+            "y": 498,
+            "r": 28,
+            "diameter": 56
+          }
+        ]
+      },
+      "startTapOk": true,
+      "started": {
+        "scene": "game",
+        "worldReady": true,
+        "players": 1,
+        "pendingStart": false,
+        "fade": 1
+      },
+      "joystick": {
+        "active": true,
+        "mag": 0.16,
+        "dx": 1,
+        "dy": 0,
+        "zones": [
+          {
+            "kind": "dash",
+            "r": 24,
+            "diameter": 48
+          },
+          {
+            "kind": "skill",
+            "r": 28,
+            "diameter": 56
+          }
+        ]
+      },
+      "dash": {
+        "zone": {
+          "x": 168,
+          "y": 516,
+          "r": 24,
+          "diameter": 48
+        },
+        "zones": [
+          {
+            "kind": "dash",
+            "r": 24,
+            "diameter": 48
+          },
+          {
+            "kind": "skill",
+            "r": 28,
+            "diameter": 56
+          }
+        ],
+        "dashCd": 0,
+        "hp": 116,
+        "after": {
+          "dashCd": 0,
+          "dashT": 0,
+          "actionHeld": false
+        },
+        "tapOk": false
+      },
+      "images": {
+        "registry": 151,
+        "ready": 151,
+        "broken": [],
+        "pending": [],
+        "atlasFailed": [],
+        "atlasLoaded": 2,
+        "atlasManifest": true
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true
+      },
+      "errors": [],
+      "errorCount": 0,
+      "fatalOverlay": "",
+      "screenshots": {
+        "menu": "menu_320x568.png",
+        "game": "game_320x568.png"
+      },
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "menu": {
+        "scene": "menu",
+        "viewW": 390,
+        "viewH": 844,
+        "dpr": 1,
+        "canvas": [
+          390,
+          844
+        ],
+        "startButton": {
+          "x": 31.45,
+          "y": 469.928,
+          "w": 327.1,
+          "h": 72,
+          "cx": 195,
+          "cy": 505.928
+        },
+        "pixels": {
+          "samples": 5194,
+          "nonDarkPct": 100,
+          "mean": 141.4,
+          "std": 84.3
+        },
+        "fonts": "loaded"
+      },
+      "game": {
+        "scene": "game",
+        "map": "lagoon",
+        "viewW": 390,
+        "viewH": 844,
+        "dpr": 1,
+        "canvas": [
+          390,
+          844
+        ],
+        "pixels": {
+          "samples": 5194,
+          "nonDarkPct": 100,
+          "mean": 70.3,
+          "std": 31.9
+        },
+        "zones": [
+          {
+            "kind": "dash",
+            "x": 238,
+            "y": 792,
+            "r": 24,
+            "diameter": 48
+          },
+          {
+            "kind": "skill",
+            "x": 326,
+            "y": 774,
+            "r": 28,
+            "diameter": 56
+          }
+        ]
+      },
+      "startTapOk": true,
+      "started": {
+        "scene": "game",
+        "worldReady": true,
+        "players": 1,
+        "pendingStart": false,
+        "fade": 1
+      },
+      "joystick": {
+        "active": true,
+        "mag": 0.27,
+        "dx": 1,
+        "dy": 0,
+        "zones": [
+          {
+            "kind": "dash",
+            "r": 24,
+            "diameter": 48
+          },
+          {
+            "kind": "skill",
+            "r": 28,
+            "diameter": 56
+          }
+        ]
+      },
+      "dash": {
+        "zone": {
+          "x": 238,
+          "y": 792,
+          "r": 24,
+          "diameter": 48
+        },
+        "zones": [
+          {
+            "kind": "dash",
+            "r": 24,
+            "diameter": 48
+          },
+          {
+            "kind": "skill",
+            "r": 28,
+            "diameter": 56
+          }
+        ],
+        "dashCd": 0,
+        "hp": 116,
+        "after": {
+          "dashCd": 3.2,
+          "dashT": 0.24,
+          "actionHeld": false
+        },
+        "tapOk": true
+      },
+      "images": {
+        "registry": 151,
+        "ready": 151,
+        "broken": [],
+        "pending": [],
+        "atlasFailed": [],
+        "atlasLoaded": 2,
+        "atlasManifest": true
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true
+      },
+      "errors": [],
+      "errorCount": 0,
+      "fatalOverlay": "",
+      "screenshots": {
+        "menu": "menu_390x844.png",
+        "game": "game_390x844.png"
+      },
+      "pass": true
+    },
+    {
+      "viewport": "1280x720",
+      "menu": {
+        "scene": "menu",
+        "viewW": 1280,
+        "viewH": 720,
+        "dpr": 1,
+        "canvas": [
+          1280,
+          720
+        ],
+        "startButton": {
+          "x": 80,
+          "y": 579.2,
+          "w": 377.6,
+          "h": 60,
+          "cx": 268.8,
+          "cy": 609.2
+        },
+        "pixels": {
+          "samples": 4128,
+          "nonDarkPct": 100,
+          "mean": 59.2,
+          "std": 70.4
+        },
+        "fonts": "loaded"
+      },
+      "game": {
+        "scene": "game",
+        "map": "lagoon",
+        "viewW": 1280,
+        "viewH": 720,
+        "dpr": 1,
+        "canvas": [
+          1280,
+          720
+        ],
+        "pixels": {
+          "samples": 4128,
+          "nonDarkPct": 100,
+          "mean": 66.3,
+          "std": 26.2
+        },
+        "zones": [
+          {
+            "kind": "dash",
+            "x": 1154,
+            "y": 670,
+            "r": 24,
+            "diameter": 48
+          },
+          {
+            "kind": "skill",
+            "x": 1228,
+            "y": 668,
+            "r": 28,
+            "diameter": 56
+          }
+        ]
+      },
+      "startTapOk": true,
+      "started": {
+        "scene": "game",
+        "worldReady": true,
+        "players": 1,
+        "pendingStart": false,
+        "fade": 1
+      },
+      "joystick": {
+        "active": true,
+        "mag": 1,
+        "dx": 1,
+        "dy": 0,
+        "zones": [
+          {
+            "kind": "dash",
+            "r": 24,
+            "diameter": 48
+          },
+          {
+            "kind": "skill",
+            "r": 28,
+            "diameter": 56
+          }
+        ]
+      },
+      "dash": {
+        "zone": {
+          "x": 1154,
+          "y": 670,
+          "r": 24,
+          "diameter": 48
+        },
+        "zones": [
+          {
+            "kind": "dash",
+            "r": 24,
+            "diameter": 48
+          },
+          {
+            "kind": "skill",
+            "r": 28,
+            "diameter": 56
+          }
+        ],
+        "dashCd": 0,
+        "hp": 116,
+        "after": {
+          "dashCd": 3.2,
+          "dashT": 0.24,
+          "actionHeld": false
+        },
+        "tapOk": true
+      },
+      "images": {
+        "registry": 151,
+        "ready": 151,
+        "broken": [],
+        "pending": [],
+        "atlasFailed": [],
+        "atlasLoaded": 2,
+        "atlasManifest": true
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true
+      },
+      "errors": [],
+      "errorCount": 0,
+      "fatalOverlay": "",
+      "screenshots": {
+        "menu": "menu_1280x720.png",
+        "game": "game_1280x720.png"
+      },
+      "pass": true
+    }
+  ],
+  "perf": [
+    {
+      "map": "vortex",
+      "tier": "high",
+      "warmup": 10,
+      "frames": 16,
+      "wallMs": 7052.3,
+      "avgFrameMs": 440.75,
+      "p95FrameMs": 480.8,
+      "fps": 2.269,
+      "mem": {
+        "heapUsedMB": 12,
+        "textureMB": 16.67,
+        "textureCount": 39,
+        "totalMB": 28.67
+      },
+      "canvas": {
+        "dpr": 1,
+        "renderTier": "high",
+        "renderScale": 1,
+        "mainW": 960,
+        "mainH": 540
+      },
+      "err": "",
+      "errors": [],
+      "errorCount": 0,
+      "viewport": "960x540"
+    },
+    {
+      "map": "vortex",
+      "tier": "low",
+      "warmup": 10,
+      "frames": 16,
+      "wallMs": 2944.9,
+      "avgFrameMs": 184.04,
+      "p95FrameMs": 226.9,
+      "fps": 5.433,
+      "mem": {
+        "heapUsedMB": 11.1,
+        "textureMB": 13.37,
+        "textureCount": 39,
+        "totalMB": 24.47
+      },
+      "canvas": {
+        "dpr": 1,
+        "renderTier": "low",
+        "renderScale": 0.62,
+        "mainW": 960,
+        "mainH": 540
+      },
+      "err": "",
+      "errors": [],
+      "errorCount": 0,
+      "viewport": "960x540"
+    },
+    {
+      "map": "vortex",
+      "tier": "high",
+      "warmup": 10,
+      "frames": 16,
+      "wallMs": 12946.9,
+      "avgFrameMs": 809.17,
+      "p95FrameMs": 865.3,
+      "fps": 1.236,
+      "mem": {
+        "heapUsedMB": 12,
+        "textureMB": 19.75,
+        "textureCount": 39,
+        "totalMB": 31.75
+      },
+      "canvas": {
+        "dpr": 1,
+        "renderTier": "high",
+        "renderScale": 1,
+        "mainW": 1280,
+        "mainH": 720
+      },
+      "err": "",
+      "errors": [],
+      "errorCount": 0,
+      "viewport": "1280x720"
+    },
+    {
+      "map": "vortex",
+      "tier": "high",
+      "warmup": 10,
+      "frames": 16,
+      "wallMs": 4458.1,
+      "avgFrameMs": 278.63,
+      "p95FrameMs": 305.8,
+      "fps": 3.589,
+      "mem": {
+        "heapUsedMB": 11.9,
+        "textureMB": 15.23,
+        "textureCount": 39,
+        "totalMB": 27.130000000000003
+      },
+      "canvas": {
+        "dpr": 1,
+        "renderTier": "high",
+        "renderScale": 1,
+        "mainW": 390,
+        "mainH": 844
+      },
+      "err": "",
+      "errors": [],
+      "errorCount": 0,
+      "viewport": "390x844"
+    },
+    {
+      "map": "vortex",
+      "tier": "high",
+      "warmup": 10,
+      "frames": 16,
+      "wallMs": 2520.2,
+      "avgFrameMs": 157.51,
+      "p95FrameMs": 169.6,
+      "fps": 6.349,
+      "mem": {
+        "heapUsedMB": 11.9,
+        "textureMB": 14.1,
+        "textureCount": 39,
+        "totalMB": 26
+      },
+      "canvas": {
+        "dpr": 1,
+        "renderTier": "high",
+        "renderScale": 1,
+        "mainW": 320,
+        "mainH": 568
+      },
+      "err": "",
+      "errors": [],
+      "errorCount": 0,
+      "viewport": "320x568"
+    }
+  ],
+  "p20Baseline": {
+    "960x540-high": {
+      "fps": 2.273,
+      "avgFrameMs": 439.94,
+      "p95FrameMs": 471.5,
+      "textureMB": 16.67,
+      "heapUsedMB": 12.5,
+      "totalMB": 29.17,
+      "errors": 0
+    },
+    "960x540-low": {
+      "fps": 5.309,
+      "avgFrameMs": 188.36,
+      "p95FrameMs": 207.5,
+      "textureMB": 13.37,
+      "heapUsedMB": 11.6,
+      "totalMB": 24.97,
+      "errors": 0
+    }
+  },
+  "package": {
+    "pass": true,
+    "mainFiles": 218,
+    "mainMB": 3.9,
+    "subFiles": 92,
+    "subMB": 1.35,
+    "text": "忽略规则回归：24/24 通过（根点文件/依赖/开发目录排除，运行时文件保留）\n发布包：218 文件 · 3.90 MB（主包，上限 4.00 MB）\n体积构成：.js 3.00MB/121  .png 0.41MB/85  .woff2 0.28MB/2  .jpg 0.16MB/3  .json 0.05MB/4\n分包：92 文件 · 1.35 MB（assets/art，独立/按需加载）\nPACK CHECK: PASS（根点文件、docs/、.shots/、_sim/、tools/、server/、js.bak/、开发页与中间件均已排除）"
+  },
+  "pass": true
+}

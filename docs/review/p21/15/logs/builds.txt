@@ -1,0 +1,6 @@
+[p21] worker 1/4 完成 2 局 / 9.28s
+[p21] worker 2/4 完成 2 局 / 8.3s
+[p21] worker 3/4 完成 2 局 / 9.28s
+[p21] worker 4/4 完成 2 局 / 9.17s
+[builds] 写入 /tmp/p21-final/builds/builds.json / /tmp/p21-final/builds/builds.md
+{"pass": true, "eachArchetypeGe2Records": true, "eachArchetypeHasWin": true, "eachRecordValid": true, "noArchetypeAllSamples": true, "distinctCoreCardsUsed": 12, "distinctCoreCardsGe3": true, "noErrors": true}

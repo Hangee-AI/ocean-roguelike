@@ -1,0 +1,7000 @@
+{
+  "schema": "p21-builds-v1",
+  "meta": {
+    "manifestSha256": "b231f793bdbb77bc171f4ed42484e3d41ab800a76cc6252a13c5d18c6947dc06",
+    "manifestFiles": 125,
+    "git": {
+      "head": "0e5d949947a6e42b53cb8395b996b0864561cd90",
+      "branch": "deliver/P21-15",
+      "dirty": false
+    },
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "browsers": [
+      "/opt/google/chrome/chrome"
+    ],
+    "startedAt": "2026-12-19 11:17:49",
+    "finishedAt": "2026-12-19 11:18:01",
+    "elapsedSeconds": 12.1,
+    "command": "p21_builds.py --out /tmp/p21-final/builds/builds.json --report /tmp/p21-final/builds/builds.md --workers 4",
+    "harnessInfo": {
+      "version": "p21-sim-1",
+      "weapons": [
+        "broadside",
+        "lightning",
+        "lantern",
+        "dolphin",
+        "whirlpool",
+        "charge",
+        "frost",
+        "mine",
+        "beacon",
+        "ballista",
+        "whalesong",
+        "tentacle",
+        "trawl",
+        "depthcharge",
+        "whaleoil"
+      ],
+      "evolutions": [
+        "broadside->sail:连环炮阵",
+        "lightning->compass:风暴之心",
+        "whirlpool->tide:深渊潮汐",
+        "frost->tide:深渊寒潮",
+        "mine->tide:深渊雷区",
+        "beacon->compass:焚天灯塔",
+        "tentacle->school:深渊触须",
+        "trawl->tide:深渊拖网",
+        "depthcharge->keel:连环震爆",
+        "whaleoil->net:燃海鲸油",
+        "ballista->keel:猎首重弩:branch",
+        "mine->tide:迎潮猎雷:branch",
+        "whalesong->school:引潮鲸歌:branch"
+      ],
+      "items": [
+        "repair",
+        "raft",
+        "ghost",
+        "sail",
+        "powder",
+        "vortex",
+        "horn",
+        "stasis",
+        "recon",
+        "light",
+        "cloak",
+        "tar",
+        "bell",
+        "grapple",
+        "moor"
+      ],
+      "p18": {
+        "weapons": [
+          "trawl",
+          "depthcharge",
+          "whaleoil"
+        ],
+        "evolutions": [
+          "深渊拖网",
+          "连环震爆",
+          "燃海鲸油",
+          "猎首重弩",
+          "迎潮猎雷",
+          "引潮鲸歌"
+        ],
+        "items": [
+          "tar",
+          "bell",
+          "grapple",
+          "moor"
+        ],
+        "enemies": [
+          "rammer",
+          "siphon",
+          "herald"
+        ],
+        "contracts": [
+          "heavyTide",
+          "calmSea",
+          "sacrifice"
+        ],
+        "modes": [
+          "boss_rush",
+          "daily_tide"
+        ],
+        "events": [
+          "tideBell",
+          "wreckCache",
+          "fogLamp"
+        ]
+      },
+      "contracts": [
+        "heavyTide",
+        "calmSea",
+        "sacrifice"
+      ],
+      "ships": [
+        {
+          "id": "sail",
+          "name": "帆船"
+        },
+        {
+          "id": "ram",
+          "name": "撞角船"
+        },
+        {
+          "id": "lantern",
+          "name": "灯船"
+        },
+        {
+          "id": "ship_icebreaker",
+          "name": "破冰号"
+        },
+        {
+          "id": "ship_fisher",
+          "name": "渔火号"
+        }
+      ],
+      "upgrades": [
+        "hull",
+        "sail",
+        "lookout",
+        "powder",
+        "ballistaUnlock",
+        "lightningUnlock",
+        "dolphinUnlock",
+        "tentacleUnlock",
+        "frostUnlock",
+        "whirlpoolUnlock",
+        "paint"
+      ],
+      "passives": [
+        "sail",
+        "compass",
+        "ram",
+        "net",
+        "school",
+        "tide",
+        "keel",
+        "loader",
+        "ember",
+        "undertow",
+        "barnacle"
+      ],
+      "affixes": [
+        "swift",
+        "shell",
+        "splitter",
+        "venom",
+        "static",
+        "tidecaller"
+      ],
+      "growthStages": [
+        "胚船",
+        "加固",
+        "成型"
+      ]
+    }
+  },
+  "checks": {
+    "archetypes": {
+      "侧舷炮击": {
+        "records": 2,
+        "validEffective": 2,
+        "wins": 2,
+        "winRate": 100.0,
+        "subs": [
+          "炮击"
+        ],
+        "coreCardsHit": [
+          "broadside",
+          "loader",
+          "sail"
+        ]
+      },
+      "撞角冲撞": {
+        "records": 2,
+        "validEffective": 2,
+        "wins": 2,
+        "winRate": 100.0,
+        "subs": [
+          "冲撞"
+        ],
+        "coreCardsHit": [
+          "charge",
+          "keel",
+          "ram"
+        ]
+      },
+      "区域/召唤": {
+        "records": 4,
+        "validEffective": 4,
+        "wins": 4,
+        "winRate": 100.0,
+        "subs": [
+          "区域",
+          "召唤"
+        ],
+        "coreCardsHit": [
+          "frost",
+          "school",
+          "tentacle",
+          "tide",
+          "whalesong",
+          "whirlpool"
+        ]
+      }
+    },
+    "eachArchetypeGe2Records": true,
+    "eachArchetypeHasWin": true,
+    "eachRecordValid": true,
+    "noArchetypeAllSamples": true,
+    "distinctCoreCardsUsed": 12,
+    "distinctCoreCardsGe3": true,
+    "distinctNonStarterCoreCards": [
+      "charge",
+      "frost",
+      "keel",
+      "loader",
+      "ram",
+      "sail",
+      "school",
+      "tentacle",
+      "tide",
+      "whalesong",
+      "whirlpool"
+    ],
+    "noErrors": true,
+    "pass": true
+  },
+  "builds": [
+    {
+      "id": "broadside",
+      "archetype": "侧舷炮击",
+      "sub": "炮击",
+      "coreCards": [
+        "broadside",
+        "sail",
+        "loader"
+      ],
+      "targetEvo": [
+        "连环炮阵"
+      ],
+      "refit": "帆船（顺浪追射）+ 风帆/装填/罗盘被动改造；局内成长：胚船→加固→成型",
+      "playstyle": "中距绕行，保持两舷对鱼群；优先叠舷炮与风帆开「连环炮阵」，装填续火，残血才拿修理",
+      "runs": [
+        {
+          "seed": "scan0",
+          "ship": "sail"
+        },
+        {
+          "seed": "scan29",
+          "ship": "sail"
+        }
+      ]
+    },
+    {
+      "id": "ram",
+      "archetype": "撞角冲撞",
+      "sub": "冲撞",
+      "coreCards": [
+        "charge",
+        "ram",
+        "keel"
+      ],
+      "targetEvo": [],
+      "note": "破城冲角于 P19-10 退役，撞角流当前无专属可用进化；副武器若成型仍如实记录",
+      "refit": "撞角船开局套件（舷炮/突进冲角/撞角）+ 撞角/龙骨/藤壶被动改造；局内成长：加固→成型",
+      "playstyle": "贴脸压迫：靠撞角船船首 +60° 增伤与突进冲角反复切入鱼群，破浪龙骨加冲撞/碎冰，冲刺躲招",
+      "runs": [
+        {
+          "seed": "scan0",
+          "ship": "ram"
+        },
+        {
+          "seed": "scan29",
+          "ship": "ram"
+        }
+      ]
+    },
+    {
+      "id": "area",
+      "archetype": "区域/召唤",
+      "sub": "区域",
+      "coreCards": [
+        "whirlpool",
+        "frost",
+        "tide"
+      ],
+      "targetEvo": [
+        "深渊潮汐",
+        "深渊寒潮"
+      ],
+      "refit": "灯船（灯域庇护）+ 潮汐/罗盘/风帆被动改造；局内成长：加固→成型",
+      "playstyle": "船周控场：寒潮/唤潮螺聚怪减速打湿，拖网与舷炮收割；保持中距不被贴身",
+      "runs": [
+        {
+          "seed": "scan11",
+          "ship": "lantern"
+        },
+        {
+          "seed": "sim1",
+          "ship": "lantern"
+        }
+      ]
+    },
+    {
+      "id": "summon",
+      "archetype": "区域/召唤",
+      "sub": "召唤",
+      "coreCards": [
+        "dolphin",
+        "tentacle",
+        "whalesong",
+        "school"
+      ],
+      "targetEvo": [
+        "深渊触须",
+        "引潮鲸歌"
+      ],
+      "refit": "帆船 + 群游/潮汐/风帆被动改造；局内成长：加固→成型",
+      "playstyle": "召唤物自动接敌：海豚补刀、触手近防、鲸歌聚怪控场，群游本能打湿叠加；本体绕行保命",
+      "runs": [
+        {
+          "seed": "sim15",
+          "ship": "sail"
+        },
+        {
+          "seed": "sim22",
+          "ship": "sail"
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "label": "broadside:sail:scan0",
+      "seed": "scan0",
+      "ship": "sail",
+      "shipActual": "sail",
+      "mode": "solo",
+      "arch": "侧舷炮击",
+      "sub": "炮击",
+      "build": "broadside",
+      "coreCardsPlanned": [
+        "broadside",
+        "sail",
+        "loader"
+      ],
+      "coreCardsHit": [
+        "broadside",
+        "sail",
+        "loader"
+      ],
+      "coreWeapons": {
+        "broadside": 5,
+        "lantern": 2,
+        "ballista": 3,
+        "depthcharge": 1
+      },
+      "passives": {
+        "sail": 3,
+        "loader": 1,
+        "undertow": 1
+      },
+      "evoNames": [
+        "连环炮阵"
+      ],
+      "targetEvo": [
+        "连环炮阵"
+      ],
+      "refit": {
+        "planned": "帆船（顺浪追射）+ 风帆/装填/罗盘被动改造；局内成长：胚船→加固→成型",
+        "growth": {
+          "stage": 3,
+          "name": "成型",
+          "stageLog": [
+            {
+              "at": 0,
+              "stage": 1
+            },
+            {
+              "at": 47,
+              "stage": 2
+            },
+            {
+              "at": 157.7,
+              "stage": 3
+            }
+          ],
+          "skin": 0
+        },
+        "metaUpgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "metaLoadout": []
+      },
+      "playstyle": "中距绕行，保持两舷对鱼群；优先叠舷炮与风帆开「连环炮阵」，装填续火，残血才拿修理",
+      "mapStyle": "lagoon",
+      "mapTemplate": "礁湖之眼",
+      "bossType": "reef",
+      "bossKilled": true,
+      "win": true,
+      "finished": true,
+      "ok": true,
+      "duration": 180.02,
+      "level": 9,
+      "kills": 757,
+      "causeKey": "coral",
+      "firstEvoAt": 61.79,
+      "errs": [],
+      "hash": "0a05a2944bc5"
+    },
+    {
+      "label": "broadside:sail:scan29",
+      "seed": "scan29",
+      "ship": "sail",
+      "shipActual": "sail",
+      "mode": "solo",
+      "arch": "侧舷炮击",
+      "sub": "炮击",
+      "build": "broadside",
+      "coreCardsPlanned": [
+        "broadside",
+        "sail",
+        "loader"
+      ],
+      "coreCardsHit": [
+        "broadside",
+        "sail"
+      ],
+      "coreWeapons": {
+        "broadside": 5,
+        "lightning": 2,
+        "lantern": 2,
+        "trawl": 1
+      },
+      "passives": {
+        "sail": 3,
+        "ram": 1,
+        "barnacle": 3
+      },
+      "evoNames": [
+        "连环炮阵"
+      ],
+      "targetEvo": [
+        "连环炮阵"
+      ],
+      "refit": {
+        "planned": "帆船（顺浪追射）+ 风帆/装填/罗盘被动改造；局内成长：胚船→加固→成型",
+        "growth": {
+          "stage": 3,
+          "name": "成型",
+          "stageLog": [
+            {
+              "at": 0,
+              "stage": 1
+            },
+            {
+              "at": 42,
+              "stage": 2
+            },
+            {
+              "at": 140.4,
+              "stage": 3
+            }
+          ],
+          "skin": 0
+        },
+        "metaUpgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "metaLoadout": []
+      },
+      "playstyle": "中距绕行，保持两舷对鱼群；优先叠舷炮与风帆开「连环炮阵」，装填续火，残血才拿修理",
+      "mapStyle": "strait",
+      "mapTemplate": "双海峡",
+      "bossType": "ice",
+      "bossKilled": true,
+      "win": true,
+      "finished": true,
+      "ok": true,
+      "duration": 180.02,
+      "level": 10,
+      "kills": 754,
+      "causeKey": "ice",
+      "firstEvoAt": 66.86,
+      "errs": [],
+      "hash": "c40c73a7f4b5"
+    },
+    {
+      "label": "ram:ram:scan0",
+      "seed": "scan0",
+      "ship": "ram",
+      "shipActual": "ram",
+      "mode": "solo",
+      "arch": "撞角冲撞",
+      "sub": "冲撞",
+      "build": "ram",
+      "coreCardsPlanned": [
+        "charge",
+        "ram",
+        "keel"
+      ],
+      "coreCardsHit": [
+        "charge",
+        "ram",
+        "keel"
+      ],
+      "coreWeapons": {
+        "broadside": 3,
+        "dolphin": 1,
+        "charge": 3,
+        "depthcharge": 2
+      },
+      "passives": {
+        "sail": 1,
+        "ram": 3,
+        "school": 1,
+        "keel": 3
+      },
+      "evoNames": [
+        "连环炮阵",
+        "连环震爆"
+      ],
+      "targetEvo": [],
+      "refit": {
+        "planned": "撞角船开局套件（舷炮/突进冲角/撞角）+ 撞角/龙骨/藤壶被动改造；局内成长：加固→成型",
+        "growth": {
+          "stage": 3,
+          "name": "成型",
+          "stageLog": [
+            {
+              "at": 0,
+              "stage": 1
+            },
+            {
+              "at": 38.9,
+              "stage": 2
+            },
+            {
+              "at": 82.7,
+              "stage": 3
+            }
+          ],
+          "skin": 0
+        },
+        "metaUpgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "metaLoadout": []
+      },
+      "playstyle": "贴脸压迫：靠撞角船船首 +60° 增伤与突进冲角反复切入鱼群，破浪龙骨加冲撞/碎冰，冲刺躲招",
+      "mapStyle": "lagoon",
+      "mapTemplate": "礁湖之眼",
+      "bossType": "reef",
+      "bossKilled": true,
+      "win": true,
+      "finished": true,
+      "ok": true,
+      "duration": 180.02,
+      "level": 9,
+      "kills": 748,
+      "causeKey": "coral",
+      "firstEvoAt": 68.22,
+      "errs": [],
+      "hash": "09be8eadfc4b"
+    },
+    {
+      "label": "ram:ram:scan29",
+      "seed": "scan29",
+      "ship": "ram",
+      "shipActual": "ram",
+      "mode": "solo",
+      "arch": "撞角冲撞",
+      "sub": "冲撞",
+      "build": "ram",
+      "coreCardsPlanned": [
+        "charge",
+        "ram",
+        "keel"
+      ],
+      "coreCardsHit": [
+        "charge",
+        "ram"
+      ],
+      "coreWeapons": {
+        "broadside": 4,
+        "charge": 2,
+        "beacon": 1,
+        "trawl": 4
+      },
+      "passives": {
+        "sail": 2,
+        "ram": 3,
+        "tide": 1,
+        "loader": 2
+      },
+      "evoNames": [
+        "深渊拖网",
+        "连环炮阵"
+      ],
+      "targetEvo": [],
+      "refit": {
+        "planned": "撞角船开局套件（舷炮/突进冲角/撞角）+ 撞角/龙骨/藤壶被动改造；局内成长：加固→成型",
+        "growth": {
+          "stage": 3,
+          "name": "成型",
+          "stageLog": [
+            {
+              "at": 0,
+              "stage": 1
+            },
+            {
+              "at": 43.4,
+              "stage": 2
+            },
+            {
+              "at": 146,
+              "stage": 3
+            }
+          ],
+          "skin": 0
+        },
+        "metaUpgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "metaLoadout": []
+      },
+      "playstyle": "贴脸压迫：靠撞角船船首 +60° 增伤与突进冲角反复切入鱼群，破浪龙骨加冲撞/碎冰，冲刺躲招",
+      "mapStyle": "strait",
+      "mapTemplate": "双海峡",
+      "bossType": "ice",
+      "bossKilled": true,
+      "win": true,
+      "finished": true,
+      "ok": true,
+      "duration": 180.02,
+      "level": 10,
+      "kills": 734,
+      "causeKey": "storm",
+      "firstEvoAt": 89.26,
+      "errs": [],
+      "hash": "59fe1f48a30f"
+    },
+    {
+      "label": "area:lantern:scan11",
+      "seed": "scan11",
+      "ship": "lantern",
+      "shipActual": "lantern",
+      "mode": "solo",
+      "arch": "区域/召唤",
+      "sub": "区域",
+      "build": "area",
+      "coreCardsPlanned": [
+        "whirlpool",
+        "frost",
+        "tide"
+      ],
+      "coreCardsHit": [
+        "frost",
+        "tide"
+      ],
+      "coreWeapons": {
+        "broadside": 4,
+        "lantern": 1,
+        "frost": 3,
+        "trawl": 4
+      },
+      "passives": {
+        "sail": 3,
+        "net": 2,
+        "tide": 3
+      },
+      "evoNames": [
+        "深渊寒潮",
+        "深渊拖网",
+        "连环炮阵"
+      ],
+      "targetEvo": [
+        "深渊潮汐",
+        "深渊寒潮"
+      ],
+      "refit": {
+        "planned": "灯船（灯域庇护）+ 潮汐/罗盘/风帆被动改造；局内成长：加固→成型",
+        "growth": {
+          "stage": 3,
+          "name": "成型",
+          "stageLog": [
+            {
+              "at": 0,
+              "stage": 1
+            },
+            {
+              "at": 31.6,
+              "stage": 2
+            },
+            {
+              "at": 125.5,
+              "stage": 3
+            }
+          ],
+          "skin": 0
+        },
+        "metaUpgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "metaLoadout": []
+      },
+      "playstyle": "船周控场：寒潮/唤潮螺聚怪减速打湿，拖网与舷炮收割；保持中距不被贴身",
+      "mapStyle": "vortex",
+      "mapTemplate": "漩涡之心",
+      "bossType": "trench",
+      "bossKilled": true,
+      "win": true,
+      "finished": true,
+      "ok": true,
+      "duration": 180.02,
+      "level": 11,
+      "kills": 708,
+      "causeKey": "eel",
+      "firstEvoAt": 52.78,
+      "errs": [],
+      "hash": "35288d387822"
+    },
+    {
+      "label": "area:lantern:sim1",
+      "seed": "sim1",
+      "ship": "lantern",
+      "shipActual": "lantern",
+      "mode": "solo",
+      "arch": "区域/召唤",
+      "sub": "区域",
+      "build": "area",
+      "coreCardsPlanned": [
+        "whirlpool",
+        "frost",
+        "tide"
+      ],
+      "coreCardsHit": [
+        "whirlpool",
+        "tide"
+      ],
+      "coreWeapons": {
+        "broadside": 3,
+        "lantern": 1,
+        "whirlpool": 4,
+        "trawl": 4
+      },
+      "passives": {
+        "sail": 1,
+        "net": 2,
+        "tide": 1,
+        "ember": 2
+      },
+      "evoNames": [
+        "深渊拖网",
+        "深渊潮汐",
+        "连环炮阵"
+      ],
+      "targetEvo": [
+        "深渊潮汐",
+        "深渊寒潮"
+      ],
+      "refit": {
+        "planned": "灯船（灯域庇护）+ 潮汐/罗盘/风帆被动改造；局内成长：加固→成型",
+        "growth": {
+          "stage": 3,
+          "name": "成型",
+          "stageLog": [
+            {
+              "at": 0,
+              "stage": 1
+            },
+            {
+              "at": 42,
+              "stage": 2
+            },
+            {
+              "at": 152.5,
+              "stage": 3
+            }
+          ],
+          "skin": 0
+        },
+        "metaUpgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "metaLoadout": []
+      },
+      "playstyle": "船周控场：寒潮/唤潮螺聚怪减速打湿，拖网与舷炮收割；保持中距不被贴身",
+      "mapStyle": "isles",
+      "mapTemplate": "群岛散布",
+      "bossType": "village",
+      "bossKilled": true,
+      "win": true,
+      "finished": true,
+      "ok": true,
+      "duration": 180.02,
+      "level": 10,
+      "kills": 797,
+      "causeKey": "angler",
+      "firstEvoAt": 76.09,
+      "errs": [],
+      "hash": "a6c75021e1be"
+    },
+    {
+      "label": "summon:sail:sim15",
+      "seed": "sim15",
+      "ship": "sail",
+      "shipActual": "sail",
+      "mode": "solo",
+      "arch": "区域/召唤",
+      "sub": "召唤",
+      "build": "summon",
+      "coreCardsPlanned": [
+        "dolphin",
+        "tentacle",
+        "whalesong",
+        "school"
+      ],
+      "coreCardsHit": [
+        "tentacle",
+        "whalesong",
+        "school"
+      ],
+      "coreWeapons": {
+        "broadside": 2,
+        "whalesong": 3,
+        "tentacle": 3,
+        "depthcharge": 3
+      },
+      "passives": {
+        "sail": 2,
+        "school": 2,
+        "keel": 1
+      },
+      "evoNames": [
+        "引潮鲸歌",
+        "深渊触须",
+        "连环震爆"
+      ],
+      "targetEvo": [
+        "深渊触须",
+        "引潮鲸歌"
+      ],
+      "refit": {
+        "planned": "帆船 + 群游/潮汐/风帆被动改造；局内成长：加固→成型",
+        "growth": {
+          "stage": 3,
+          "name": "成型",
+          "stageLog": [
+            {
+              "at": 0,
+              "stage": 1
+            },
+            {
+              "at": 19.3,
+              "stage": 2
+            },
+            {
+              "at": 145,
+              "stage": 3
+            }
+          ],
+          "skin": 0
+        },
+        "metaUpgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "metaLoadout": []
+      },
+      "playstyle": "召唤物自动接敌：海豚补刀、触手近防、鲸歌聚怪控场，群游本能打湿叠加；本体绕行保命",
+      "mapStyle": "lagoon",
+      "mapTemplate": "礁湖之眼",
+      "bossType": "reef",
+      "bossKilled": true,
+      "win": true,
+      "finished": true,
+      "ok": true,
+      "duration": 180.02,
+      "level": 10,
+      "kills": 701,
+      "causeKey": "coral",
+      "firstEvoAt": 82.92,
+      "errs": [],
+      "hash": "1e7baa4f62f8"
+    },
+    {
+      "label": "summon:sail:sim22",
+      "seed": "sim22",
+      "ship": "sail",
+      "shipActual": "sail",
+      "mode": "solo",
+      "arch": "区域/召唤",
+      "sub": "召唤",
+      "build": "summon",
+      "coreCardsPlanned": [
+        "dolphin",
+        "tentacle",
+        "whalesong",
+        "school"
+      ],
+      "coreCardsHit": [
+        "tentacle",
+        "whalesong",
+        "school"
+      ],
+      "coreWeapons": {
+        "broadside": 3,
+        "ballista": 2,
+        "whalesong": 3,
+        "tentacle": 3
+      },
+      "passives": {
+        "sail": 2,
+        "school": 1,
+        "keel": 1
+      },
+      "evoNames": [
+        "引潮鲸歌",
+        "深渊触须",
+        "猎首重弩",
+        "连环炮阵"
+      ],
+      "targetEvo": [
+        "深渊触须",
+        "引潮鲸歌"
+      ],
+      "refit": {
+        "planned": "帆船 + 群游/潮汐/风帆被动改造；局内成长：加固→成型",
+        "growth": {
+          "stage": 3,
+          "name": "成型",
+          "stageLog": [
+            {
+              "at": 0,
+              "stage": 1
+            },
+            {
+              "at": 41.1,
+              "stage": 2
+            },
+            {
+              "at": 141.9,
+              "stage": 3
+            }
+          ],
+          "skin": 0
+        },
+        "metaUpgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "metaLoadout": []
+      },
+      "playstyle": "召唤物自动接敌：海豚补刀、触手近防、鲸歌聚怪控场，群游本能打湿叠加；本体绕行保命",
+      "mapStyle": "lagoon",
+      "mapTemplate": "礁湖之眼",
+      "bossType": "reef",
+      "bossKilled": true,
+      "win": true,
+      "finished": true,
+      "ok": true,
+      "duration": 180.02,
+      "level": 10,
+      "kills": 732,
+      "causeKey": "fish",
+      "firstEvoAt": 71.49,
+      "errs": [],
+      "hash": "446961652e5f"
+    }
+  ],
+  "raw": [
+    {
+      "ok": true,
+      "error": null,
+      "seed": "scan0",
+      "arm": "items",
+      "arch": "侧舷炮击",
+      "ship": "sail",
+      "mode": "solo",
+      "orchestration": "broadside:sail:scan0",
+      "simVersion": "p21-sim-1",
+      "win": true,
+      "finished": true,
+      "duration": 180.02,
+      "causeKey": "coral",
+      "cause": "被珊瑚孢子灼沉",
+      "kills": 757,
+      "level": 9,
+      "hpEnd": 115.9,
+      "maxHpEnd": 116,
+      "weapons": {
+        "broadside": 5,
+        "lantern": 2,
+        "ballista": 3,
+        "depthcharge": 1
+      },
+      "coreWeapons": {
+        "broadside": 5,
+        "lantern": 2,
+        "ballista": 3,
+        "depthcharge": 1
+      },
+      "passives": {
+        "sail": 3,
+        "loader": 1,
+        "undertow": 1
+      },
+      "evoNames": [
+        "连环炮阵"
+      ],
+      "evolutions": 1,
+      "firstLevelAt": 22.675000000000285,
+      "firstEvoAt": 61.79,
+      "items": [],
+      "itemCombos": {},
+      "llItems": {
+        "itemKinds": [
+          "repair",
+          "bell",
+          "raft",
+          "ghost",
+          "recon",
+          "tar",
+          "moor",
+          "grapple",
+          "horn"
+        ],
+        "itemUsedKinds": [
+          "repair",
+          "bell",
+          "raft",
+          "recon",
+          "tar",
+          "moor",
+          "grapple",
+          "horn"
+        ],
+        "itemsUsed": 14,
+        "evolutions": 1,
+        "fishKinds": [
+          "common",
+          "swift",
+          "herring",
+          "puffer",
+          "poison",
+          "siphon",
+          "herald",
+          "armored",
+          "angler",
+          "eel",
+          "rammer",
+          "elite"
+        ]
+      },
+      "mapStyle": "lagoon",
+      "mapTemplate": "礁湖之眼",
+      "biome": "reef",
+      "bossType": "reef",
+      "bossKilled": true,
+      "contracts": {
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "at": 35.02,
+            "hpAfter": 108.4,
+            "maxHpAfter": 116
+          },
+          {
+            "id": "calmSea",
+            "accept": false,
+            "at": 70.02,
+            "hpAfter": 109.6,
+            "maxHpAfter": 116
+          }
+        ],
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "calmSea"
+        ],
+        "offers": [
+          {
+            "id": "sacrifice",
+            "at": 35.02
+          },
+          {
+            "id": "calmSea",
+            "at": 70.02
+          }
+        ]
+      },
+      "growth": {
+        "stage": 3,
+        "name": "成型",
+        "stageLog": [
+          {
+            "at": 0,
+            "stage": 1
+          },
+          {
+            "at": 47,
+            "stage": 2
+          },
+          {
+            "at": 157.7,
+            "stage": 3
+          }
+        ],
+        "skin": 0
+      },
+      "meta": {
+        "relics": 0,
+        "upgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "loadout": []
+      },
+      "offers": {
+        "undertow": 1,
+        "broadside": 4,
+        "trawl": 3,
+        "repair": 2,
+        "depthcharge": 3,
+        "sail": 3,
+        "loader": 2,
+        "evo:进化 · 连环炮阵": 1,
+        "ballista": 3,
+        "lantern": 2
+      },
+      "offeredMeta": {
+        "undertow": {
+          "id": "undertow",
+          "kind": "undertow",
+          "evolve": false,
+          "title": "暗流锚",
+          "branch": false
+        },
+        "broadside": {
+          "id": "broadside",
+          "kind": "broadside",
+          "evolve": false,
+          "title": "舷侧火炮",
+          "branch": false
+        },
+        "trawl": {
+          "id": "trawl",
+          "kind": "trawl",
+          "evolve": false,
+          "title": "获得 拖网",
+          "branch": false
+        },
+        "repair": {
+          "id": "repair",
+          "kind": "repair",
+          "evolve": false,
+          "title": "船体修理",
+          "branch": false
+        },
+        "depthcharge": {
+          "id": "depthcharge",
+          "kind": "depthcharge",
+          "evolve": false,
+          "title": "深水炸弹",
+          "branch": false
+        },
+        "sail": {
+          "id": "sail",
+          "kind": "sail",
+          "evolve": false,
+          "title": "风帆",
+          "branch": false
+        },
+        "loader": {
+          "id": "loader",
+          "kind": "loader",
+          "evolve": false,
+          "title": "舷炮装填",
+          "branch": false
+        },
+        "evo:进化 · 连环炮阵": {
+          "id": "evolve",
+          "kind": "broadside",
+          "evolve": true,
+          "title": "进化 · 连环炮阵",
+          "branch": false
+        },
+        "ballista": {
+          "id": "ballista",
+          "kind": "ballista",
+          "evolve": false,
+          "title": "船首弩",
+          "branch": false
+        },
+        "lantern": {
+          "id": "lantern",
+          "kind": "lantern",
+          "evolve": false,
+          "title": "照明灯笼",
+          "branch": false
+        }
+      },
+      "picks": {
+        "broadside": 4,
+        "undertow": 1,
+        "depthcharge": 1,
+        "sail": 3,
+        "loader": 1,
+        "evo:进化 · 连环炮阵": 1,
+        "ballista": 3,
+        "lantern": 2
+      },
+      "pickSeq": [
+        {
+          "at": 6.01,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 6.01,
+          "key": "undertow",
+          "title": "暗流锚"
+        },
+        {
+          "at": 22.68,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 22.68,
+          "key": "depthcharge",
+          "title": "获得 深水炸弹"
+        },
+        {
+          "at": 46.98,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 46.98,
+          "key": "loader",
+          "title": "舷炮装填"
+        },
+        {
+          "at": 61.79,
+          "key": "evo:进化 · 连环炮阵",
+          "title": "进化 · 连环炮阵"
+        },
+        {
+          "at": 61.79,
+          "key": "ballista",
+          "title": "获得 船首弩"
+        },
+        {
+          "at": 69.26,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 69.26,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 88.72,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 88.72,
+          "key": "ballista",
+          "title": "船首弩"
+        },
+        {
+          "at": 126.7,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 126.7,
+          "key": "lantern",
+          "title": "获得 照明灯笼"
+        },
+        {
+          "at": 157.74,
+          "key": "ballista",
+          "title": "船首弩"
+        },
+        {
+          "at": 157.74,
+          "key": "lantern",
+          "title": "照明灯笼"
+        }
+      ],
+      "panels": [
+        {
+          "at": 6.01,
+          "source": "opening_supply",
+          "choices": [
+            {
+              "id": "undertow",
+              "kind": "undertow",
+              "evolve": false,
+              "title": "暗流锚",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "获得 拖网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 22.68,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "repair",
+              "kind": "repair",
+              "evolve": false,
+              "title": "船体修理",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "depthcharge",
+              "kind": "depthcharge",
+              "evolve": false,
+              "title": "获得 深水炸弹",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 46.98,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            },
+            {
+              "id": "depthcharge",
+              "kind": "depthcharge",
+              "evolve": false,
+              "title": "深水炸弹",
+              "branch": false
+            },
+            {
+              "id": "loader",
+              "kind": "loader",
+              "evolve": false,
+              "title": "舷炮装填",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 61.79,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "evolve",
+              "kind": "broadside",
+              "evolve": true,
+              "title": "进化 · 连环炮阵",
+              "branch": false
+            },
+            {
+              "id": "ballista",
+              "kind": "ballista",
+              "evolve": false,
+              "title": "获得 船首弩",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "获得 拖网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 69.26,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "loader",
+              "kind": "loader",
+              "evolve": false,
+              "title": "舷炮装填",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 88.72,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "ballista",
+              "kind": "ballista",
+              "evolve": false,
+              "title": "船首弩",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "获得 拖网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 126.7,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "lantern",
+              "kind": "lantern",
+              "evolve": false,
+              "title": "获得 照明灯笼",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            },
+            {
+              "id": "depthcharge",
+              "kind": "depthcharge",
+              "evolve": false,
+              "title": "深水炸弹",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 157.74,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "ballista",
+              "kind": "ballista",
+              "evolve": false,
+              "title": "船首弩",
+              "branch": false
+            },
+            {
+              "id": "repair",
+              "kind": "repair",
+              "evolve": false,
+              "title": "船体修理",
+              "branch": false
+            },
+            {
+              "id": "lantern",
+              "kind": "lantern",
+              "evolve": false,
+              "title": "照明灯笼",
+              "branch": false
+            }
+          ]
+        }
+      ],
+      "killsByKind": {
+        "common": 287,
+        "swift": 64,
+        "herring": 173,
+        "puffer": 61,
+        "poison": 60,
+        "siphon": 25,
+        "herald": 19,
+        "armored": 33,
+        "angler": 4,
+        "eel": 10,
+        "rammer": 17,
+        "elite": 4
+      },
+      "spawns": {
+        "kinds": {
+          "common": 312,
+          "swift": 70,
+          "armored": 34,
+          "poison": 62,
+          "puffer": 65,
+          "eel": 11,
+          "angler": 5,
+          "herring": 176,
+          "elite": 10,
+          "rammer": 18,
+          "siphon": 29,
+          "herald": 20
+        },
+        "affixes": {
+          "swift": 1,
+          "shell": 1,
+          "none": 3,
+          "tidecaller": 1,
+          "venom": 4
+        },
+        "total": 812
+      },
+      "eliteSpawns": [
+        {
+          "at": 97.4,
+          "affix": "shell"
+        },
+        {
+          "at": 126.7,
+          "affix": null
+        },
+        {
+          "at": 140.4,
+          "affix": "tidecaller"
+        },
+        {
+          "at": 147.4,
+          "affix": "venom"
+        },
+        {
+          "at": 174.1,
+          "affix": "venom"
+        },
+        {
+          "at": 174.9,
+          "affix": "venom"
+        },
+        {
+          "at": 178.6,
+          "affix": null
+        },
+        {
+          "at": 178.7,
+          "affix": null
+        }
+      ],
+      "bossKilledEvents": 1,
+      "errs": [],
+      "steps": 6780,
+      "comboKey": "sail|solo|lagoon|礁湖之眼|reef|reef||ballista:3,broadside:5,depthcharge:1,lantern:2|连环炮阵|成型",
+      "comboHash": "7d5c2a73",
+      "worker_browser": "/opt/google/chrome/chrome",
+      "__task": {
+        "label": "broadside:sail:scan0",
+        "seed": "scan0",
+        "ship": "sail",
+        "mode": "solo",
+        "arch": "侧舷炮击",
+        "build": "broadside",
+        "profile": {
+          "fixed": true,
+          "pref": [
+            "broadside",
+            "sail",
+            "loader",
+            "compass",
+            "lightning",
+            "keel",
+            "ram",
+            "ballista",
+            "ember",
+            "barnacle"
+          ]
+        },
+        "contractPolicy": "reject_all"
+      }
+    },
+    {
+      "ok": true,
+      "error": null,
+      "seed": "scan29",
+      "arm": "items",
+      "arch": "侧舷炮击",
+      "ship": "sail",
+      "mode": "solo",
+      "orchestration": "broadside:sail:scan29",
+      "simVersion": "p21-sim-1",
+      "win": true,
+      "finished": true,
+      "duration": 180.02,
+      "causeKey": "ice",
+      "cause": "被碎冰割沉",
+      "kills": 754,
+      "level": 10,
+      "hpEnd": 69,
+      "maxHpEnd": 116,
+      "weapons": {
+        "broadside": 5,
+        "lightning": 2,
+        "lantern": 2,
+        "trawl": 1
+      },
+      "coreWeapons": {
+        "broadside": 5,
+        "lightning": 2,
+        "lantern": 2,
+        "trawl": 1
+      },
+      "passives": {
+        "sail": 3,
+        "ram": 1,
+        "barnacle": 3
+      },
+      "evoNames": [
+        "连环炮阵"
+      ],
+      "evolutions": 1,
+      "firstLevelAt": 17.90833333333338,
+      "firstEvoAt": 66.86,
+      "items": [],
+      "itemCombos": {
+        "疾风漩涡": 1
+      },
+      "llItems": {
+        "itemKinds": [
+          "repair",
+          "grapple",
+          "ghost",
+          "horn",
+          "powder",
+          "stasis",
+          "light",
+          "vortex",
+          "sail",
+          "moor",
+          "recon",
+          "raft",
+          "bell",
+          "cloak"
+        ],
+        "itemUsedKinds": [
+          "repair",
+          "grapple",
+          "horn",
+          "powder",
+          "stasis",
+          "light",
+          "vortex",
+          "sail",
+          "moor",
+          "recon",
+          "raft",
+          "bell",
+          "cloak"
+        ],
+        "itemsUsed": 23,
+        "evolutions": 1,
+        "fishKinds": [
+          "common",
+          "swift",
+          "herring",
+          "poison",
+          "armored",
+          "puffer",
+          "eel",
+          "siphon",
+          "angler",
+          "herald",
+          "rammer",
+          "elite"
+        ]
+      },
+      "mapStyle": "strait",
+      "mapTemplate": "双海峡",
+      "biome": "ice",
+      "bossType": "ice",
+      "bossKilled": true,
+      "contracts": {
+        "decisions": [
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "at": 55.02,
+            "hpAfter": 113.8,
+            "maxHpAfter": 116
+          },
+          {
+            "id": "calmSea",
+            "accept": false,
+            "at": 70.02,
+            "hpAfter": 108.3,
+            "maxHpAfter": 116
+          }
+        ],
+        "accepted": [],
+        "rejected": [
+          "heavyTide",
+          "calmSea"
+        ],
+        "offers": [
+          {
+            "id": "heavyTide",
+            "at": 55.02
+          },
+          {
+            "id": "calmSea",
+            "at": 70.02
+          }
+        ]
+      },
+      "growth": {
+        "stage": 3,
+        "name": "成型",
+        "stageLog": [
+          {
+            "at": 0,
+            "stage": 1
+          },
+          {
+            "at": 42,
+            "stage": 2
+          },
+          {
+            "at": 140.4,
+            "stage": 3
+          }
+        ],
+        "skin": 0
+      },
+      "meta": {
+        "relics": 0,
+        "upgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "loadout": []
+      },
+      "offers": {
+        "lantern": 2,
+        "trawl": 5,
+        "sail": 3,
+        "barnacle": 4,
+        "broadside": 4,
+        "depthcharge": 1,
+        "ram": 1,
+        "whaleoil": 2,
+        "lightning": 2,
+        "evo:进化 · 连环炮阵": 1,
+        "repair": 2
+      },
+      "offeredMeta": {
+        "lantern": {
+          "id": "lantern",
+          "kind": "lantern",
+          "evolve": false,
+          "title": "照明灯笼",
+          "branch": false
+        },
+        "trawl": {
+          "id": "trawl",
+          "kind": "trawl",
+          "evolve": false,
+          "title": "拖网",
+          "branch": false
+        },
+        "sail": {
+          "id": "sail",
+          "kind": "sail",
+          "evolve": false,
+          "title": "风帆",
+          "branch": false
+        },
+        "barnacle": {
+          "id": "barnacle",
+          "kind": "barnacle",
+          "evolve": false,
+          "title": "藤壶敷甲",
+          "branch": false
+        },
+        "broadside": {
+          "id": "broadside",
+          "kind": "broadside",
+          "evolve": false,
+          "title": "舷侧火炮",
+          "branch": false
+        },
+        "depthcharge": {
+          "id": "depthcharge",
+          "kind": "depthcharge",
+          "evolve": false,
+          "title": "获得 深水炸弹",
+          "branch": false
+        },
+        "ram": {
+          "id": "ram",
+          "kind": "ram",
+          "evolve": false,
+          "title": "撞角",
+          "branch": false
+        },
+        "whaleoil": {
+          "id": "whaleoil",
+          "kind": "whaleoil",
+          "evolve": false,
+          "title": "获得 鲸油喷筒",
+          "branch": false
+        },
+        "lightning": {
+          "id": "lightning",
+          "kind": "lightning",
+          "evolve": false,
+          "title": "引雷桅杆",
+          "branch": false
+        },
+        "evo:进化 · 连环炮阵": {
+          "id": "evolve",
+          "kind": "broadside",
+          "evolve": true,
+          "title": "进化 · 连环炮阵",
+          "branch": false
+        },
+        "repair": {
+          "id": "repair",
+          "kind": "repair",
+          "evolve": false,
+          "title": "船体修理",
+          "branch": false
+        }
+      },
+      "picks": {
+        "sail": 3,
+        "lantern": 2,
+        "broadside": 4,
+        "barnacle": 3,
+        "ram": 1,
+        "lightning": 2,
+        "evo:进化 · 连环炮阵": 1,
+        "trawl": 1,
+        "repair": 1
+      },
+      "pickSeq": [
+        {
+          "at": 6.01,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 6.01,
+          "key": "lantern",
+          "title": "获得 照明灯笼"
+        },
+        {
+          "at": 17.91,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 17.91,
+          "key": "barnacle",
+          "title": "藤壶敷甲"
+        },
+        {
+          "at": 41.95,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 41.95,
+          "key": "ram",
+          "title": "撞角"
+        },
+        {
+          "at": 53.92,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 53.92,
+          "key": "lightning",
+          "title": "获得 引雷桅杆"
+        },
+        {
+          "at": 66.86,
+          "key": "evo:进化 · 连环炮阵",
+          "title": "进化 · 连环炮阵"
+        },
+        {
+          "at": 66.86,
+          "key": "trawl",
+          "title": "获得 拖网"
+        },
+        {
+          "at": 90.02,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 90.02,
+          "key": "barnacle",
+          "title": "藤壶敷甲"
+        },
+        {
+          "at": 117.13,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 117.13,
+          "key": "lightning",
+          "title": "引雷桅杆"
+        },
+        {
+          "at": 140.4,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 140.4,
+          "key": "barnacle",
+          "title": "藤壶敷甲"
+        },
+        {
+          "at": 171.45,
+          "key": "repair",
+          "title": "船体修理"
+        },
+        {
+          "at": 171.45,
+          "key": "lantern",
+          "title": "照明灯笼"
+        }
+      ],
+      "panels": [
+        {
+          "at": 6.01,
+          "source": "opening_supply",
+          "choices": [
+            {
+              "id": "lantern",
+              "kind": "lantern",
+              "evolve": false,
+              "title": "获得 照明灯笼",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "获得 拖网",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 17.91,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "barnacle",
+              "kind": "barnacle",
+              "evolve": false,
+              "title": "藤壶敷甲",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "depthcharge",
+              "kind": "depthcharge",
+              "evolve": false,
+              "title": "获得 深水炸弹",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 41.95,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "ram",
+              "kind": "ram",
+              "evolve": false,
+              "title": "撞角",
+              "branch": false
+            },
+            {
+              "id": "whaleoil",
+              "kind": "whaleoil",
+              "evolve": false,
+              "title": "获得 鲸油喷筒",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 53.92,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "whaleoil",
+              "kind": "whaleoil",
+              "evolve": false,
+              "title": "获得 鲸油喷筒",
+              "branch": false
+            },
+            {
+              "id": "lightning",
+              "kind": "lightning",
+              "evolve": false,
+              "title": "获得 引雷桅杆",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 66.86,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "evolve",
+              "kind": "broadside",
+              "evolve": true,
+              "title": "进化 · 连环炮阵",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "获得 拖网",
+              "branch": false
+            },
+            {
+              "id": "repair",
+              "kind": "repair",
+              "evolve": false,
+              "title": "船体修理",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 90.02,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "拖网",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            },
+            {
+              "id": "barnacle",
+              "kind": "barnacle",
+              "evolve": false,
+              "title": "藤壶敷甲",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 117.13,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "lightning",
+              "kind": "lightning",
+              "evolve": false,
+              "title": "引雷桅杆",
+              "branch": false
+            },
+            {
+              "id": "barnacle",
+              "kind": "barnacle",
+              "evolve": false,
+              "title": "藤壶敷甲",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 140.4,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "barnacle",
+              "kind": "barnacle",
+              "evolve": false,
+              "title": "藤壶敷甲",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "拖网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 171.45,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "lantern",
+              "kind": "lantern",
+              "evolve": false,
+              "title": "照明灯笼",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "拖网",
+              "branch": false
+            },
+            {
+              "id": "repair",
+              "kind": "repair",
+              "evolve": false,
+              "title": "船体修理",
+              "branch": false
+            }
+          ]
+        }
+      ],
+      "killsByKind": {
+        "common": 216,
+        "swift": 179,
+        "herring": 84,
+        "poison": 15,
+        "armored": 90,
+        "puffer": 21,
+        "eel": 40,
+        "siphon": 19,
+        "angler": 16,
+        "herald": 15,
+        "rammer": 46,
+        "elite": 13
+      },
+      "spawns": {
+        "kinds": {
+          "common": 238,
+          "swift": 195,
+          "armored": 95,
+          "poison": 18,
+          "puffer": 24,
+          "eel": 42,
+          "angler": 18,
+          "herring": 85,
+          "elite": 18,
+          "rammer": 49,
+          "siphon": 24,
+          "herald": 16
+        },
+        "affixes": {
+          "shell": 7,
+          "swift": 7,
+          "static": 4
+        },
+        "total": 822
+      },
+      "eliteSpawns": [
+        {
+          "at": 113,
+          "affix": "shell"
+        },
+        {
+          "at": 113.2,
+          "affix": "shell"
+        },
+        {
+          "at": 113.6,
+          "affix": "swift"
+        },
+        {
+          "at": 121.7,
+          "affix": "swift"
+        },
+        {
+          "at": 139.9,
+          "affix": "swift"
+        },
+        {
+          "at": 143.1,
+          "affix": "shell"
+        },
+        {
+          "at": 150.6,
+          "affix": "shell"
+        },
+        {
+          "at": 151.3,
+          "affix": "static"
+        },
+        {
+          "at": 152,
+          "affix": "shell"
+        },
+        {
+          "at": 162.2,
+          "affix": "static"
+        },
+        {
+          "at": 167.9,
+          "affix": "swift"
+        },
+        {
+          "at": 173.6,
+          "affix": "static"
+        },
+        {
+          "at": 176.5,
+          "affix": "swift"
+        },
+        {
+          "at": 177.8,
+          "affix": "swift"
+        },
+        {
+          "at": 177.9,
+          "affix": "shell"
+        },
+        {
+          "at": 179.4,
+          "affix": "swift"
+        }
+      ],
+      "bossKilledEvents": 1,
+      "errs": [],
+      "steps": 6701,
+      "comboKey": "sail|solo|strait|双海峡|ice|ice||broadside:5,lantern:2,lightning:2,trawl:1|连环炮阵|成型",
+      "comboHash": "31d44ee6",
+      "worker_browser": "/opt/google/chrome/chrome",
+      "__task": {
+        "label": "broadside:sail:scan29",
+        "seed": "scan29",
+        "ship": "sail",
+        "mode": "solo",
+        "arch": "侧舷炮击",
+        "build": "broadside",
+        "profile": {
+          "fixed": true,
+          "pref": [
+            "broadside",
+            "sail",
+            "loader",
+            "compass",
+            "lightning",
+            "keel",
+            "ram",
+            "ballista",
+            "ember",
+            "barnacle"
+          ]
+        },
+        "contractPolicy": "reject_all"
+      }
+    },
+    {
+      "ok": true,
+      "error": null,
+      "seed": "scan0",
+      "arm": "items",
+      "arch": "撞角冲撞",
+      "ship": "ram",
+      "mode": "solo",
+      "orchestration": "ram:ram:scan0",
+      "simVersion": "p21-sim-1",
+      "win": true,
+      "finished": true,
+      "duration": 180.02,
+      "causeKey": "coral",
+      "cause": "被珊瑚孢子灼沉",
+      "kills": 748,
+      "level": 9,
+      "hpEnd": 112.4,
+      "maxHpEnd": 116,
+      "weapons": {
+        "broadside": 3,
+        "dolphin": 1,
+        "charge": 3,
+        "depthcharge": 2
+      },
+      "coreWeapons": {
+        "broadside": 3,
+        "dolphin": 1,
+        "charge": 3,
+        "depthcharge": 2
+      },
+      "passives": {
+        "sail": 1,
+        "ram": 3,
+        "school": 1,
+        "keel": 3
+      },
+      "evoNames": [
+        "连环炮阵",
+        "连环震爆"
+      ],
+      "evolutions": 2,
+      "firstLevelAt": 18.008333333333386,
+      "firstEvoAt": 68.22,
+      "items": [],
+      "itemCombos": {},
+      "llItems": {
+        "itemKinds": [
+          "repair",
+          "stasis",
+          "vortex",
+          "cloak",
+          "ghost",
+          "raft",
+          "tar",
+          "recon",
+          "powder",
+          "moor",
+          "grapple"
+        ],
+        "itemUsedKinds": [
+          "repair",
+          "stasis",
+          "vortex",
+          "cloak",
+          "raft",
+          "tar",
+          "recon",
+          "powder",
+          "moor",
+          "grapple"
+        ],
+        "itemsUsed": 12,
+        "evolutions": 2,
+        "fishKinds": [
+          "common",
+          "swift",
+          "herring",
+          "poison",
+          "angler",
+          "puffer",
+          "armored",
+          "eel",
+          "herald",
+          "siphon",
+          "rammer",
+          "elite"
+        ]
+      },
+      "mapStyle": "lagoon",
+      "mapTemplate": "礁湖之眼",
+      "biome": "reef",
+      "bossType": "reef",
+      "bossKilled": true,
+      "contracts": {
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "at": 35.02,
+            "hpAfter": 96.2,
+            "maxHpAfter": 116
+          },
+          {
+            "id": "calmSea",
+            "accept": false,
+            "at": 70.02,
+            "hpAfter": 102.2,
+            "maxHpAfter": 116
+          }
+        ],
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "calmSea"
+        ],
+        "offers": [
+          {
+            "id": "sacrifice",
+            "at": 35.02
+          },
+          {
+            "id": "calmSea",
+            "at": 70.02
+          }
+        ]
+      },
+      "growth": {
+        "stage": 3,
+        "name": "成型",
+        "stageLog": [
+          {
+            "at": 0,
+            "stage": 1
+          },
+          {
+            "at": 38.9,
+            "stage": 2
+          },
+          {
+            "at": 82.7,
+            "stage": 3
+          }
+        ],
+        "skin": 0
+      },
+      "meta": {
+        "relics": 0,
+        "upgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "loadout": []
+      },
+      "offers": {
+        "dolphin": 3,
+        "broadside": 3,
+        "trawl": 1,
+        "school": 2,
+        "depthcharge": 3,
+        "loader": 1,
+        "sail": 1,
+        "repair": 2,
+        "keel": 3,
+        "evo:进化 · 连环炮阵": 1,
+        "evo:进化 · 连环震爆": 1,
+        "charge": 2,
+        "ram": 2
+      },
+      "offeredMeta": {
+        "dolphin": {
+          "id": "dolphin",
+          "kind": "dolphin",
+          "evolve": false,
+          "title": "海豚伙伴",
+          "branch": false
+        },
+        "broadside": {
+          "id": "broadside",
+          "kind": "broadside",
+          "evolve": false,
+          "title": "舷侧火炮",
+          "branch": false
+        },
+        "trawl": {
+          "id": "trawl",
+          "kind": "trawl",
+          "evolve": false,
+          "title": "获得 拖网",
+          "branch": false
+        },
+        "school": {
+          "id": "school",
+          "kind": "school",
+          "evolve": false,
+          "title": "群游本能",
+          "branch": false
+        },
+        "depthcharge": {
+          "id": "depthcharge",
+          "kind": "depthcharge",
+          "evolve": false,
+          "title": "深水炸弹",
+          "branch": false
+        },
+        "loader": {
+          "id": "loader",
+          "kind": "loader",
+          "evolve": false,
+          "title": "舷炮装填",
+          "branch": false
+        },
+        "sail": {
+          "id": "sail",
+          "kind": "sail",
+          "evolve": false,
+          "title": "风帆",
+          "branch": false
+        },
+        "repair": {
+          "id": "repair",
+          "kind": "repair",
+          "evolve": false,
+          "title": "船体修理",
+          "branch": false
+        },
+        "keel": {
+          "id": "keel",
+          "kind": "keel",
+          "evolve": false,
+          "title": "破浪龙骨",
+          "branch": false
+        },
+        "evo:进化 · 连环炮阵": {
+          "id": "evolve",
+          "kind": "broadside",
+          "evolve": true,
+          "title": "进化 · 连环炮阵",
+          "branch": false
+        },
+        "evo:进化 · 连环震爆": {
+          "id": "evolveDepthcharge",
+          "kind": "depthcharge",
+          "evolve": true,
+          "title": "进化 · 连环震爆",
+          "branch": false
+        },
+        "charge": {
+          "id": "charge",
+          "kind": "charge",
+          "evolve": false,
+          "title": "突进冲角",
+          "branch": false
+        },
+        "ram": {
+          "id": "ram",
+          "kind": "ram",
+          "evolve": false,
+          "title": "撞角",
+          "branch": false
+        }
+      },
+      "picks": {
+        "broadside": 2,
+        "dolphin": 1,
+        "school": 1,
+        "depthcharge": 2,
+        "sail": 1,
+        "keel": 3,
+        "evo:进化 · 连环炮阵": 1,
+        "evo:进化 · 连环震爆": 1,
+        "charge": 2,
+        "ram": 2
+      },
+      "pickSeq": [
+        {
+          "at": 6.01,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 6.01,
+          "key": "dolphin",
+          "title": "获得 海豚伙伴"
+        },
+        {
+          "at": 18.01,
+          "key": "school",
+          "title": "群游本能"
+        },
+        {
+          "at": 18.01,
+          "key": "depthcharge",
+          "title": "获得 深水炸弹"
+        },
+        {
+          "at": 38.85,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 38.85,
+          "key": "depthcharge",
+          "title": "深水炸弹"
+        },
+        {
+          "at": 54.45,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 54.45,
+          "key": "keel",
+          "title": "破浪龙骨"
+        },
+        {
+          "at": 68.22,
+          "key": "evo:进化 · 连环炮阵",
+          "title": "进化 · 连环炮阵"
+        },
+        {
+          "at": 68.22,
+          "key": "evo:进化 · 连环震爆",
+          "title": "进化 · 连环震爆"
+        },
+        {
+          "at": 82.62,
+          "key": "keel",
+          "title": "破浪龙骨"
+        },
+        {
+          "at": 82.62,
+          "key": "charge",
+          "title": "突进冲角"
+        },
+        {
+          "at": 112.27,
+          "key": "ram",
+          "title": "撞角"
+        },
+        {
+          "at": 112.27,
+          "key": "charge",
+          "title": "突进冲角"
+        },
+        {
+          "at": 150.53,
+          "key": "ram",
+          "title": "撞角"
+        },
+        {
+          "at": 150.53,
+          "key": "keel",
+          "title": "破浪龙骨"
+        }
+      ],
+      "panels": [
+        {
+          "at": 6.01,
+          "source": "opening_supply",
+          "choices": [
+            {
+              "id": "dolphin",
+              "kind": "dolphin",
+              "evolve": false,
+              "title": "获得 海豚伙伴",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "获得 拖网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 18.01,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "school",
+              "kind": "school",
+              "evolve": false,
+              "title": "群游本能",
+              "branch": false
+            },
+            {
+              "id": "depthcharge",
+              "kind": "depthcharge",
+              "evolve": false,
+              "title": "获得 深水炸弹",
+              "branch": false
+            },
+            {
+              "id": "dolphin",
+              "kind": "dolphin",
+              "evolve": false,
+              "title": "海豚伙伴",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 38.85,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "depthcharge",
+              "kind": "depthcharge",
+              "evolve": false,
+              "title": "深水炸弹",
+              "branch": false
+            },
+            {
+              "id": "loader",
+              "kind": "loader",
+              "evolve": false,
+              "title": "舷炮装填",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 54.45,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "depthcharge",
+              "kind": "depthcharge",
+              "evolve": false,
+              "title": "深水炸弹",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "keel",
+              "kind": "keel",
+              "evolve": false,
+              "title": "破浪龙骨",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 68.22,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "evolve",
+              "kind": "broadside",
+              "evolve": true,
+              "title": "进化 · 连环炮阵",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "evolveDepthcharge",
+              "kind": "depthcharge",
+              "evolve": true,
+              "title": "进化 · 连环震爆",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 82.62,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "charge",
+              "kind": "charge",
+              "evolve": false,
+              "title": "突进冲角",
+              "branch": false
+            },
+            {
+              "id": "keel",
+              "kind": "keel",
+              "evolve": false,
+              "title": "破浪龙骨",
+              "branch": false
+            },
+            {
+              "id": "dolphin",
+              "kind": "dolphin",
+              "evolve": false,
+              "title": "海豚伙伴",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 112.27,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "ram",
+              "kind": "ram",
+              "evolve": false,
+              "title": "撞角",
+              "branch": false
+            },
+            {
+              "id": "repair",
+              "kind": "repair",
+              "evolve": false,
+              "title": "船体修理",
+              "branch": false
+            },
+            {
+              "id": "charge",
+              "kind": "charge",
+              "evolve": false,
+              "title": "突进冲角",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 150.53,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "keel",
+              "kind": "keel",
+              "evolve": false,
+              "title": "破浪龙骨",
+              "branch": false
+            },
+            {
+              "id": "school",
+              "kind": "school",
+              "evolve": false,
+              "title": "群游本能",
+              "branch": false
+            },
+            {
+              "id": "ram",
+              "kind": "ram",
+              "evolve": false,
+              "title": "撞角",
+              "branch": false
+            }
+          ]
+        }
+      ],
+      "killsByKind": {
+        "common": 266,
+        "swift": 63,
+        "herring": 182,
+        "poison": 66,
+        "angler": 4,
+        "puffer": 48,
+        "armored": 29,
+        "eel": 12,
+        "herald": 18,
+        "siphon": 30,
+        "rammer": 18,
+        "elite": 12
+      },
+      "spawns": {
+        "kinds": {
+          "common": 296,
+          "swift": 70,
+          "armored": 35,
+          "poison": 72,
+          "puffer": 54,
+          "eel": 13,
+          "angler": 7,
+          "herring": 189,
+          "elite": 14,
+          "rammer": 21,
+          "siphon": 39,
+          "herald": 21
+        },
+        "affixes": {
+          "swift": 5,
+          "none": 3,
+          "venom": 2,
+          "tidecaller": 3,
+          "shell": 1
+        },
+        "total": 831
+      },
+      "eliteSpawns": [
+        {
+          "at": 104.4,
+          "affix": "swift"
+        },
+        {
+          "at": 114.2,
+          "affix": null
+        },
+        {
+          "at": 133.3,
+          "affix": "venom"
+        },
+        {
+          "at": 136.3,
+          "affix": "tidecaller"
+        },
+        {
+          "at": 140.8,
+          "affix": "tidecaller"
+        },
+        {
+          "at": 145.2,
+          "affix": null
+        },
+        {
+          "at": 146.7,
+          "affix": "swift"
+        },
+        {
+          "at": 151.5,
+          "affix": "venom"
+        },
+        {
+          "at": 153.1,
+          "affix": null
+        },
+        {
+          "at": 161.3,
+          "affix": "swift"
+        },
+        {
+          "at": 173.1,
+          "affix": "shell"
+        },
+        {
+          "at": 179.4,
+          "affix": "swift"
+        }
+      ],
+      "bossKilledEvents": 1,
+      "errs": [],
+      "steps": 6601,
+      "comboKey": "ram|solo|lagoon|礁湖之眼|reef|reef||broadside:3,charge:3,depthcharge:2,dolphin:1|连环炮阵+连环震爆|成型",
+      "comboHash": "9b915c59",
+      "worker_browser": "/opt/google/chrome/chrome",
+      "__task": {
+        "label": "ram:ram:scan0",
+        "seed": "scan0",
+        "ship": "ram",
+        "mode": "solo",
+        "arch": "撞角冲撞",
+        "build": "ram",
+        "profile": {
+          "fixed": true,
+          "pref": [
+            "charge",
+            "ram",
+            "keel",
+            "barnacle",
+            "broadside",
+            "sail",
+            "loader",
+            "ember",
+            "compass"
+          ]
+        },
+        "contractPolicy": "reject_all"
+      }
+    },
+    {
+      "ok": true,
+      "error": null,
+      "seed": "scan29",
+      "arm": "items",
+      "arch": "撞角冲撞",
+      "ship": "ram",
+      "mode": "solo",
+      "orchestration": "ram:ram:scan29",
+      "simVersion": "p21-sim-1",
+      "win": true,
+      "finished": true,
+      "duration": 180.02,
+      "causeKey": "storm",
+      "cause": "被风暴吞没",
+      "kills": 734,
+      "level": 10,
+      "hpEnd": 93.5,
+      "maxHpEnd": 116,
+      "weapons": {
+        "broadside": 4,
+        "charge": 2,
+        "beacon": 1,
+        "trawl": 4
+      },
+      "coreWeapons": {
+        "broadside": 4,
+        "charge": 2,
+        "beacon": 1,
+        "trawl": 4
+      },
+      "passives": {
+        "sail": 2,
+        "ram": 3,
+        "tide": 1,
+        "loader": 2
+      },
+      "evoNames": [
+        "连环炮阵",
+        "深渊拖网"
+      ],
+      "evolutions": 2,
+      "firstLevelAt": 22.741666666666955,
+      "firstEvoAt": 89.26,
+      "items": [],
+      "itemCombos": {
+        "烈焰漩涡": 1
+      },
+      "llItems": {
+        "itemKinds": [
+          "repair",
+          "grapple",
+          "ghost",
+          "light",
+          "cloak",
+          "recon",
+          "raft",
+          "vortex",
+          "moor",
+          "powder",
+          "tar",
+          "horn"
+        ],
+        "itemUsedKinds": [
+          "repair",
+          "grapple",
+          "light",
+          "cloak",
+          "recon",
+          "raft",
+          "vortex",
+          "moor",
+          "powder",
+          "tar",
+          "horn"
+        ],
+        "itemsUsed": 19,
+        "evolutions": 2,
+        "fishKinds": [
+          "common",
+          "swift",
+          "herring",
+          "eel",
+          "puffer",
+          "armored",
+          "angler",
+          "siphon",
+          "poison",
+          "herald",
+          "rammer",
+          "elite"
+        ]
+      },
+      "mapStyle": "strait",
+      "mapTemplate": "双海峡",
+      "biome": "ice",
+      "bossType": "ice",
+      "bossKilled": true,
+      "contracts": {
+        "decisions": [
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "at": 55.02,
+            "hpAfter": 100.8,
+            "maxHpAfter": 116
+          },
+          {
+            "id": "calmSea",
+            "accept": false,
+            "at": 70.02,
+            "hpAfter": 90.6,
+            "maxHpAfter": 116
+          }
+        ],
+        "accepted": [],
+        "rejected": [
+          "heavyTide",
+          "calmSea"
+        ],
+        "offers": [
+          {
+            "id": "heavyTide",
+            "at": 55.02
+          },
+          {
+            "id": "calmSea",
+            "at": 70.02
+          }
+        ]
+      },
+      "growth": {
+        "stage": 3,
+        "name": "成型",
+        "stageLog": [
+          {
+            "at": 0,
+            "stage": 1
+          },
+          {
+            "at": 43.4,
+            "stage": 2
+          },
+          {
+            "at": 146,
+            "stage": 3
+          }
+        ],
+        "skin": 0
+      },
+      "meta": {
+        "relics": 0,
+        "upgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "loadout": []
+      },
+      "offers": {
+        "broadside": 3,
+        "repair": 2,
+        "trawl": 4,
+        "loader": 2,
+        "frost": 2,
+        "whaleoil": 2,
+        "charge": 1,
+        "sail": 2,
+        "depthcharge": 1,
+        "tide": 2,
+        "whirlpool": 1,
+        "evo:进化 · 深渊拖网": 1,
+        "evo:进化 · 连环炮阵": 1,
+        "beacon": 1,
+        "ram": 2
+      },
+      "offeredMeta": {
+        "broadside": {
+          "id": "broadside",
+          "kind": "broadside",
+          "evolve": false,
+          "title": "舷侧火炮",
+          "branch": false
+        },
+        "repair": {
+          "id": "repair",
+          "kind": "repair",
+          "evolve": false,
+          "title": "船体修理",
+          "branch": false
+        },
+        "trawl": {
+          "id": "trawl",
+          "kind": "trawl",
+          "evolve": false,
+          "title": "拖网",
+          "branch": false
+        },
+        "loader": {
+          "id": "loader",
+          "kind": "loader",
+          "evolve": false,
+          "title": "舷炮装填",
+          "branch": false
+        },
+        "frost": {
+          "id": "frost",
+          "kind": "frost",
+          "evolve": false,
+          "title": "获得 寒潮领域",
+          "branch": false
+        },
+        "whaleoil": {
+          "id": "whaleoil",
+          "kind": "whaleoil",
+          "evolve": false,
+          "title": "获得 鲸油喷筒",
+          "branch": false
+        },
+        "charge": {
+          "id": "charge",
+          "kind": "charge",
+          "evolve": false,
+          "title": "突进冲角",
+          "branch": false
+        },
+        "sail": {
+          "id": "sail",
+          "kind": "sail",
+          "evolve": false,
+          "title": "风帆",
+          "branch": false
+        },
+        "depthcharge": {
+          "id": "depthcharge",
+          "kind": "depthcharge",
+          "evolve": false,
+          "title": "获得 深水炸弹",
+          "branch": false
+        },
+        "tide": {
+          "id": "tide",
+          "kind": "tide",
+          "evolve": false,
+          "title": "潮汐共鸣",
+          "branch": false
+        },
+        "whirlpool": {
+          "id": "whirlpool",
+          "kind": "whirlpool",
+          "evolve": false,
+          "title": "获得 唤潮螺",
+          "branch": false
+        },
+        "evo:进化 · 深渊拖网": {
+          "id": "evolveTrawl",
+          "kind": "trawl",
+          "evolve": true,
+          "title": "进化 · 深渊拖网",
+          "branch": false
+        },
+        "evo:进化 · 连环炮阵": {
+          "id": "evolve",
+          "kind": "broadside",
+          "evolve": true,
+          "title": "进化 · 连环炮阵",
+          "branch": false
+        },
+        "beacon": {
+          "id": "beacon",
+          "kind": "beacon",
+          "evolve": false,
+          "title": "获得 灯塔光束",
+          "branch": false
+        },
+        "ram": {
+          "id": "ram",
+          "kind": "ram",
+          "evolve": false,
+          "title": "撞角",
+          "branch": false
+        }
+      },
+      "picks": {
+        "broadside": 3,
+        "trawl": 4,
+        "loader": 2,
+        "charge": 1,
+        "sail": 2,
+        "tide": 1,
+        "evo:进化 · 深渊拖网": 1,
+        "evo:进化 · 连环炮阵": 1,
+        "beacon": 1,
+        "ram": 2
+      },
+      "pickSeq": [
+        {
+          "at": 6.01,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 6.01,
+          "key": "trawl",
+          "title": "获得 拖网"
+        },
+        {
+          "at": 22.74,
+          "key": "loader",
+          "title": "舷炮装填"
+        },
+        {
+          "at": 22.74,
+          "key": "trawl",
+          "title": "拖网"
+        },
+        {
+          "at": 43.38,
+          "key": "charge",
+          "title": "突进冲角"
+        },
+        {
+          "at": 43.38,
+          "key": "loader",
+          "title": "舷炮装填"
+        },
+        {
+          "at": 55.95,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 55.95,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 69.36,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 69.36,
+          "key": "tide",
+          "title": "潮汐共鸣"
+        },
+        {
+          "at": 89.26,
+          "key": "evo:进化 · 深渊拖网",
+          "title": "进化 · 深渊拖网"
+        },
+        {
+          "at": 89.26,
+          "key": "evo:进化 · 连环炮阵",
+          "title": "进化 · 连环炮阵"
+        },
+        {
+          "at": 111.87,
+          "key": "trawl",
+          "title": "拖网"
+        },
+        {
+          "at": 111.87,
+          "key": "beacon",
+          "title": "获得 灯塔光束"
+        },
+        {
+          "at": 145.97,
+          "key": "ram",
+          "title": "撞角"
+        },
+        {
+          "at": 145.97,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 174.48,
+          "key": "ram",
+          "title": "撞角"
+        },
+        {
+          "at": 174.48,
+          "key": "trawl",
+          "title": "拖网"
+        }
+      ],
+      "panels": [
+        {
+          "at": 6.01,
+          "source": "opening_supply",
+          "choices": [
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "repair",
+              "kind": "repair",
+              "evolve": false,
+              "title": "船体修理",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "获得 拖网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 22.74,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "loader",
+              "kind": "loader",
+              "evolve": false,
+              "title": "舷炮装填",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "拖网",
+              "branch": false
+            },
+            {
+              "id": "frost",
+              "kind": "frost",
+              "evolve": false,
+              "title": "获得 寒潮领域",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 43.38,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "whaleoil",
+              "kind": "whaleoil",
+              "evolve": false,
+              "title": "获得 鲸油喷筒",
+              "branch": false
+            },
+            {
+              "id": "loader",
+              "kind": "loader",
+              "evolve": false,
+              "title": "舷炮装填",
+              "branch": false
+            },
+            {
+              "id": "charge",
+              "kind": "charge",
+              "evolve": false,
+              "title": "突进冲角",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 55.95,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "depthcharge",
+              "kind": "depthcharge",
+              "evolve": false,
+              "title": "获得 深水炸弹",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 69.36,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "tide",
+              "kind": "tide",
+              "evolve": false,
+              "title": "潮汐共鸣",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "whaleoil",
+              "kind": "whaleoil",
+              "evolve": false,
+              "title": "获得 鲸油喷筒",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 89.26,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "whirlpool",
+              "kind": "whirlpool",
+              "evolve": false,
+              "title": "获得 唤潮螺",
+              "branch": false
+            },
+            {
+              "id": "evolveTrawl",
+              "kind": "trawl",
+              "evolve": true,
+              "title": "进化 · 深渊拖网",
+              "branch": false
+            },
+            {
+              "id": "evolve",
+              "kind": "broadside",
+              "evolve": true,
+              "title": "进化 · 连环炮阵",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 111.87,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "拖网",
+              "branch": false
+            },
+            {
+              "id": "beacon",
+              "kind": "beacon",
+              "evolve": false,
+              "title": "获得 灯塔光束",
+              "branch": false
+            },
+            {
+              "id": "frost",
+              "kind": "frost",
+              "evolve": false,
+              "title": "获得 寒潮领域",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 145.97,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "repair",
+              "kind": "repair",
+              "evolve": false,
+              "title": "船体修理",
+              "branch": false
+            },
+            {
+              "id": "ram",
+              "kind": "ram",
+              "evolve": false,
+              "title": "撞角",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 174.48,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "ram",
+              "kind": "ram",
+              "evolve": false,
+              "title": "撞角",
+              "branch": false
+            },
+            {
+              "id": "tide",
+              "kind": "tide",
+              "evolve": false,
+              "title": "潮汐共鸣",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "拖网",
+              "branch": false
+            }
+          ]
+        }
+      ],
+      "killsByKind": {
+        "common": 233,
+        "swift": 153,
+        "herring": 92,
+        "eel": 35,
+        "puffer": 18,
+        "armored": 88,
+        "angler": 18,
+        "siphon": 22,
+        "poison": 18,
+        "herald": 14,
+        "rammer": 33,
+        "elite": 10
+      },
+      "spawns": {
+        "kinds": {
+          "common": 250,
+          "swift": 168,
+          "armored": 98,
+          "poison": 19,
+          "puffer": 20,
+          "eel": 37,
+          "angler": 19,
+          "herring": 93,
+          "elite": 16,
+          "rammer": 40,
+          "siphon": 23,
+          "herald": 18
+        },
+        "affixes": {
+          "shell": 5,
+          "swift": 6,
+          "static": 4,
+          "none": 1
+        },
+        "total": 801
+      },
+      "eliteSpawns": [
+        {
+          "at": 106.7,
+          "affix": "swift"
+        },
+        {
+          "at": 118.9,
+          "affix": "shell"
+        },
+        {
+          "at": 124.2,
+          "affix": "swift"
+        },
+        {
+          "at": 147.3,
+          "affix": "swift"
+        },
+        {
+          "at": 150.9,
+          "affix": "shell"
+        },
+        {
+          "at": 171.3,
+          "affix": "swift"
+        },
+        {
+          "at": 172.1,
+          "affix": "swift"
+        },
+        {
+          "at": 174.7,
+          "affix": null
+        },
+        {
+          "at": 175.5,
+          "affix": "shell"
+        },
+        {
+          "at": 175.8,
+          "affix": "static"
+        },
+        {
+          "at": 176.6,
+          "affix": "static"
+        },
+        {
+          "at": 176.8,
+          "affix": "swift"
+        },
+        {
+          "at": 179,
+          "affix": "static"
+        },
+        {
+          "at": 179.5,
+          "affix": "shell"
+        }
+      ],
+      "bossKilledEvents": 1,
+      "errs": [],
+      "steps": 6648,
+      "comboKey": "ram|solo|strait|双海峡|ice|ice||beacon:1,broadside:4,charge:2,trawl:4|深渊拖网+连环炮阵|成型",
+      "comboHash": "d361362f",
+      "worker_browser": "/opt/google/chrome/chrome",
+      "__task": {
+        "label": "ram:ram:scan29",
+        "seed": "scan29",
+        "ship": "ram",
+        "mode": "solo",
+        "arch": "撞角冲撞",
+        "build": "ram",
+        "profile": {
+          "fixed": true,
+          "pref": [
+            "charge",
+            "ram",
+            "keel",
+            "barnacle",
+            "broadside",
+            "sail",
+            "loader",
+            "ember",
+            "compass"
+          ]
+        },
+        "contractPolicy": "reject_all"
+      }
+    },
+    {
+      "ok": true,
+      "error": null,
+      "seed": "scan11",
+      "arm": "items",
+      "arch": "区域/召唤",
+      "ship": "lantern",
+      "mode": "solo",
+      "orchestration": "area:lantern:scan11",
+      "simVersion": "p21-sim-1",
+      "win": true,
+      "finished": true,
+      "duration": 180.02,
+      "causeKey": "eel",
+      "cause": "被电鳗电麻击沉",
+      "kills": 708,
+      "level": 11,
+      "hpEnd": 57.2,
+      "maxHpEnd": 116,
+      "weapons": {
+        "broadside": 4,
+        "lantern": 1,
+        "frost": 3,
+        "trawl": 4
+      },
+      "coreWeapons": {
+        "broadside": 4,
+        "lantern": 1,
+        "frost": 3,
+        "trawl": 4
+      },
+      "passives": {
+        "sail": 3,
+        "net": 2,
+        "tide": 3
+      },
+      "evoNames": [
+        "连环炮阵",
+        "深渊寒潮",
+        "深渊拖网"
+      ],
+      "evolutions": 3,
+      "firstLevelAt": 14.141666666666627,
+      "firstEvoAt": 52.78,
+      "items": [],
+      "itemCombos": {
+        "冰封漩涡": 1,
+        "惊涛漩涡": 2
+      },
+      "llItems": {
+        "itemKinds": [
+          "repair",
+          "ghost",
+          "vortex",
+          "stasis",
+          "cloak",
+          "horn",
+          "recon",
+          "tar",
+          "light",
+          "sail",
+          "grapple",
+          "moor",
+          "powder"
+        ],
+        "itemUsedKinds": [
+          "repair",
+          "vortex",
+          "stasis",
+          "cloak",
+          "horn",
+          "recon",
+          "tar",
+          "light",
+          "sail",
+          "grapple",
+          "moor",
+          "powder"
+        ],
+        "itemsUsed": 22,
+        "evolutions": 3,
+        "fishKinds": [
+          "common",
+          "swift",
+          "herring",
+          "armored",
+          "poison",
+          "puffer",
+          "eel",
+          "siphon",
+          "herald",
+          "angler",
+          "rammer",
+          "elite"
+        ]
+      },
+      "mapStyle": "vortex",
+      "mapTemplate": "漩涡之心",
+      "biome": "trench",
+      "bossType": "trench",
+      "bossKilled": true,
+      "contracts": {
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "at": 35.02,
+            "hpAfter": 116,
+            "maxHpAfter": 116
+          },
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "at": 55.02,
+            "hpAfter": 116,
+            "maxHpAfter": 116
+          },
+          {
+            "id": "calmSea",
+            "accept": false,
+            "at": 70.02,
+            "hpAfter": 106.8,
+            "maxHpAfter": 116
+          }
+        ],
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "heavyTide",
+          "calmSea"
+        ],
+        "offers": [
+          {
+            "id": "sacrifice",
+            "at": 35.02
+          },
+          {
+            "id": "heavyTide",
+            "at": 55.02
+          },
+          {
+            "id": "calmSea",
+            "at": 70.02
+          }
+        ]
+      },
+      "growth": {
+        "stage": 3,
+        "name": "成型",
+        "stageLog": [
+          {
+            "at": 0,
+            "stage": 1
+          },
+          {
+            "at": 31.6,
+            "stage": 2
+          },
+          {
+            "at": 125.5,
+            "stage": 3
+          }
+        ],
+        "skin": 0
+      },
+      "meta": {
+        "relics": 0,
+        "upgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "loadout": []
+      },
+      "offers": {
+        "trawl": 5,
+        "broadside": 5,
+        "sail": 4,
+        "tide": 3,
+        "net": 4,
+        "frost": 3,
+        "mine": 1,
+        "repair": 2,
+        "evo:进化 · 深渊拖网": 1,
+        "evo:进化 · 深渊寒潮": 1,
+        "lantern": 1,
+        "evo:进化 · 连环炮阵": 1
+      },
+      "offeredMeta": {
+        "trawl": {
+          "id": "trawl",
+          "kind": "trawl",
+          "evolve": false,
+          "title": "拖网",
+          "branch": false
+        },
+        "broadside": {
+          "id": "broadside",
+          "kind": "broadside",
+          "evolve": false,
+          "title": "舷侧火炮",
+          "branch": false
+        },
+        "sail": {
+          "id": "sail",
+          "kind": "sail",
+          "evolve": false,
+          "title": "风帆",
+          "branch": false
+        },
+        "tide": {
+          "id": "tide",
+          "kind": "tide",
+          "evolve": false,
+          "title": "潮汐共鸣",
+          "branch": false
+        },
+        "net": {
+          "id": "net",
+          "kind": "net",
+          "evolve": false,
+          "title": "渔网",
+          "branch": false
+        },
+        "frost": {
+          "id": "frost",
+          "kind": "frost",
+          "evolve": false,
+          "title": "寒潮领域",
+          "branch": false
+        },
+        "mine": {
+          "id": "mine",
+          "kind": "mine",
+          "evolve": false,
+          "title": "获得 水雷",
+          "branch": false
+        },
+        "repair": {
+          "id": "repair",
+          "kind": "repair",
+          "evolve": false,
+          "title": "船体修理",
+          "branch": false
+        },
+        "evo:进化 · 深渊拖网": {
+          "id": "evolveTrawl",
+          "kind": "trawl",
+          "evolve": true,
+          "title": "进化 · 深渊拖网",
+          "branch": false
+        },
+        "evo:进化 · 深渊寒潮": {
+          "id": "evolveFrost",
+          "kind": "frost",
+          "evolve": true,
+          "title": "进化 · 深渊寒潮",
+          "branch": false
+        },
+        "lantern": {
+          "id": "lantern",
+          "kind": "lantern",
+          "evolve": false,
+          "title": "照明灯笼",
+          "branch": false
+        },
+        "evo:进化 · 连环炮阵": {
+          "id": "evolve",
+          "kind": "broadside",
+          "evolve": true,
+          "title": "进化 · 连环炮阵",
+          "branch": false
+        }
+      },
+      "picks": {
+        "sail": 3,
+        "trawl": 4,
+        "tide": 3,
+        "frost": 3,
+        "evo:进化 · 深渊拖网": 1,
+        "broadside": 3,
+        "evo:进化 · 深渊寒潮": 1,
+        "net": 1,
+        "evo:进化 · 连环炮阵": 1
+      },
+      "pickSeq": [
+        {
+          "at": 6.01,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 6.01,
+          "key": "trawl",
+          "title": "获得 拖网"
+        },
+        {
+          "at": 14.14,
+          "key": "tide",
+          "title": "潮汐共鸣"
+        },
+        {
+          "at": 14.14,
+          "key": "trawl",
+          "title": "拖网"
+        },
+        {
+          "at": 31.55,
+          "key": "frost",
+          "title": "获得 寒潮领域"
+        },
+        {
+          "at": 31.55,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 52.78,
+          "key": "evo:进化 · 深渊拖网",
+          "title": "进化 · 深渊拖网"
+        },
+        {
+          "at": 52.78,
+          "key": "frost",
+          "title": "寒潮领域"
+        },
+        {
+          "at": 72.16,
+          "key": "trawl",
+          "title": "拖网"
+        },
+        {
+          "at": 72.16,
+          "key": "tide",
+          "title": "潮汐共鸣"
+        },
+        {
+          "at": 84.12,
+          "key": "tide",
+          "title": "潮汐共鸣"
+        },
+        {
+          "at": 84.12,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 103.57,
+          "key": "evo:进化 · 深渊寒潮",
+          "title": "进化 · 深渊寒潮"
+        },
+        {
+          "at": 103.57,
+          "key": "frost",
+          "title": "寒潮领域"
+        },
+        {
+          "at": 125.53,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 125.53,
+          "key": "net",
+          "title": "渔网"
+        },
+        {
+          "at": 150.87,
+          "key": "evo:进化 · 连环炮阵",
+          "title": "进化 · 连环炮阵"
+        },
+        {
+          "at": 150.87,
+          "key": "trawl",
+          "title": "拖网"
+        },
+        {
+          "at": 179.75,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 179.75,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        }
+      ],
+      "panels": [
+        {
+          "at": 6.01,
+          "source": "opening_supply",
+          "choices": [
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "获得 拖网",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 14.14,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "拖网",
+              "branch": false
+            },
+            {
+              "id": "tide",
+              "kind": "tide",
+              "evolve": false,
+              "title": "潮汐共鸣",
+              "branch": false
+            },
+            {
+              "id": "net",
+              "kind": "net",
+              "evolve": false,
+              "title": "渔网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 31.55,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "frost",
+              "kind": "frost",
+              "evolve": false,
+              "title": "获得 寒潮领域",
+              "branch": false
+            },
+            {
+              "id": "mine",
+              "kind": "mine",
+              "evolve": false,
+              "title": "获得 水雷",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 52.78,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "frost",
+              "kind": "frost",
+              "evolve": false,
+              "title": "寒潮领域",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            },
+            {
+              "id": "evolveTrawl",
+              "kind": "trawl",
+              "evolve": true,
+              "title": "进化 · 深渊拖网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 72.16,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "拖网",
+              "branch": false
+            },
+            {
+              "id": "tide",
+              "kind": "tide",
+              "evolve": false,
+              "title": "潮汐共鸣",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 84.12,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "net",
+              "kind": "net",
+              "evolve": false,
+              "title": "渔网",
+              "branch": false
+            },
+            {
+              "id": "tide",
+              "kind": "tide",
+              "evolve": false,
+              "title": "潮汐共鸣",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 103.57,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "拖网",
+              "branch": false
+            },
+            {
+              "id": "evolveFrost",
+              "kind": "frost",
+              "evolve": true,
+              "title": "进化 · 深渊寒潮",
+              "branch": false
+            },
+            {
+              "id": "frost",
+              "kind": "frost",
+              "evolve": false,
+              "title": "寒潮领域",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 125.53,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "lantern",
+              "kind": "lantern",
+              "evolve": false,
+              "title": "照明灯笼",
+              "branch": false
+            },
+            {
+              "id": "net",
+              "kind": "net",
+              "evolve": false,
+              "title": "渔网",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 150.87,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "evolve",
+              "kind": "broadside",
+              "evolve": true,
+              "title": "进化 · 连环炮阵",
+              "branch": false
+            },
+            {
+              "id": "net",
+              "kind": "net",
+              "evolve": false,
+              "title": "渔网",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "拖网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 179.75,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "repair",
+              "kind": "repair",
+              "evolve": false,
+              "title": "船体修理",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            }
+          ]
+        }
+      ],
+      "killsByKind": {
+        "common": 270,
+        "swift": 88,
+        "herring": 66,
+        "armored": 68,
+        "poison": 38,
+        "puffer": 39,
+        "eel": 31,
+        "siphon": 27,
+        "herald": 15,
+        "angler": 22,
+        "rammer": 31,
+        "elite": 13
+      },
+      "spawns": {
+        "kinds": {
+          "common": 291,
+          "swift": 99,
+          "armored": 77,
+          "poison": 42,
+          "puffer": 41,
+          "eel": 34,
+          "angler": 27,
+          "herring": 68,
+          "elite": 17,
+          "rammer": 36,
+          "siphon": 35,
+          "herald": 16
+        },
+        "affixes": {
+          "splitter": 9,
+          "tidecaller": 3,
+          "static": 4,
+          "none": 1
+        },
+        "total": 783
+      },
+      "eliteSpawns": [
+        {
+          "at": 125.1,
+          "affix": "splitter"
+        },
+        {
+          "at": 130.1,
+          "affix": "splitter"
+        },
+        {
+          "at": 139.5,
+          "affix": "tidecaller"
+        },
+        {
+          "at": 143.4,
+          "affix": "tidecaller"
+        },
+        {
+          "at": 144.7,
+          "affix": "splitter"
+        },
+        {
+          "at": 147.6,
+          "affix": "splitter"
+        },
+        {
+          "at": 151.1,
+          "affix": "splitter"
+        },
+        {
+          "at": 151.9,
+          "affix": "splitter"
+        },
+        {
+          "at": 154.7,
+          "affix": "static"
+        },
+        {
+          "at": 168.5,
+          "affix": "static"
+        },
+        {
+          "at": 169.1,
+          "affix": null
+        },
+        {
+          "at": 171.7,
+          "affix": "static"
+        },
+        {
+          "at": 176.1,
+          "affix": "static"
+        },
+        {
+          "at": 176.6,
+          "affix": "tidecaller"
+        },
+        {
+          "at": 178.3,
+          "affix": "splitter"
+        }
+      ],
+      "bossKilledEvents": 1,
+      "errs": [],
+      "steps": 6416,
+      "comboKey": "lantern|solo|vortex|漩涡之心|trench|trench||broadside:4,frost:3,lantern:1,trawl:4|深渊寒潮+深渊拖网+连环炮阵|成型",
+      "comboHash": "010dae99",
+      "worker_browser": "/opt/google/chrome/chrome",
+      "__task": {
+        "label": "area:lantern:scan11",
+        "seed": "scan11",
+        "ship": "lantern",
+        "mode": "solo",
+        "arch": "区域/召唤",
+        "build": "area",
+        "profile": {
+          "fixed": true,
+          "pref": [
+            "whirlpool",
+            "frost",
+            "tide",
+            "compass",
+            "trawl",
+            "sail",
+            "keel",
+            "loader",
+            "ember"
+          ]
+        },
+        "contractPolicy": "reject_all"
+      }
+    },
+    {
+      "ok": true,
+      "error": null,
+      "seed": "sim1",
+      "arm": "items",
+      "arch": "区域/召唤",
+      "ship": "lantern",
+      "mode": "solo",
+      "orchestration": "area:lantern:sim1",
+      "simVersion": "p21-sim-1",
+      "win": true,
+      "finished": true,
+      "duration": 180.02,
+      "causeKey": "angler",
+      "cause": "被灯鮟鱇拖进鱼群",
+      "kills": 797,
+      "level": 10,
+      "hpEnd": 116,
+      "maxHpEnd": 116,
+      "weapons": {
+        "broadside": 3,
+        "lantern": 1,
+        "whirlpool": 4,
+        "trawl": 4
+      },
+      "coreWeapons": {
+        "broadside": 3,
+        "lantern": 1,
+        "whirlpool": 4,
+        "trawl": 4
+      },
+      "passives": {
+        "sail": 1,
+        "net": 2,
+        "tide": 1,
+        "ember": 2
+      },
+      "evoNames": [
+        "连环炮阵",
+        "深渊潮汐",
+        "深渊拖网"
+      ],
+      "evolutions": 3,
+      "firstLevelAt": 18.608333333333416,
+      "firstEvoAt": 76.09,
+      "items": [],
+      "itemCombos": {
+        "惊涛漩涡": 1
+      },
+      "llItems": {
+        "itemKinds": [
+          "recon",
+          "repair",
+          "tar",
+          "light",
+          "horn",
+          "bell",
+          "ghost",
+          "moor",
+          "vortex",
+          "cloak",
+          "stasis",
+          "grapple",
+          "raft"
+        ],
+        "itemUsedKinds": [
+          "recon",
+          "repair",
+          "tar",
+          "light",
+          "horn",
+          "bell",
+          "moor",
+          "vortex",
+          "cloak",
+          "stasis",
+          "grapple",
+          "raft"
+        ],
+        "itemsUsed": 18,
+        "evolutions": 3,
+        "fishKinds": [
+          "common",
+          "swift",
+          "herring",
+          "poison",
+          "armored",
+          "puffer",
+          "eel",
+          "herald",
+          "angler",
+          "siphon",
+          "rammer",
+          "elite"
+        ]
+      },
+      "mapStyle": "isles",
+      "mapTemplate": "群岛散布",
+      "biome": "village",
+      "bossType": "village",
+      "bossKilled": true,
+      "contracts": {
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "at": 35.02,
+            "hpAfter": 116,
+            "maxHpAfter": 116
+          },
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "at": 55.02,
+            "hpAfter": 116,
+            "maxHpAfter": 116
+          }
+        ],
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "heavyTide"
+        ],
+        "offers": [
+          {
+            "id": "sacrifice",
+            "at": 35.02
+          },
+          {
+            "id": "heavyTide",
+            "at": 55.02
+          }
+        ]
+      },
+      "growth": {
+        "stage": 3,
+        "name": "成型",
+        "stageLog": [
+          {
+            "at": 0,
+            "stage": 1
+          },
+          {
+            "at": 42,
+            "stage": 2
+          },
+          {
+            "at": 152.5,
+            "stage": 3
+          }
+        ],
+        "skin": 0
+      },
+      "meta": {
+        "relics": 0,
+        "upgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "loadout": []
+      },
+      "offers": {
+        "whaleoil": 1,
+        "whirlpool": 4,
+        "sail": 1,
+        "broadside": 6,
+        "trawl": 4,
+        "ember": 2,
+        "tide": 1,
+        "evo:进化 · 深渊潮汐": 1,
+        "net": 3,
+        "evo:进化 · 深渊拖网": 1,
+        "lantern": 2,
+        "evo:进化 · 连环炮阵": 1
+      },
+      "offeredMeta": {
+        "whaleoil": {
+          "id": "whaleoil",
+          "kind": "whaleoil",
+          "evolve": false,
+          "title": "获得 鲸油喷筒",
+          "branch": false
+        },
+        "whirlpool": {
+          "id": "whirlpool",
+          "kind": "whirlpool",
+          "evolve": false,
+          "title": "唤潮螺",
+          "branch": false
+        },
+        "sail": {
+          "id": "sail",
+          "kind": "sail",
+          "evolve": false,
+          "title": "风帆",
+          "branch": false
+        },
+        "broadside": {
+          "id": "broadside",
+          "kind": "broadside",
+          "evolve": false,
+          "title": "舷侧火炮",
+          "branch": false
+        },
+        "trawl": {
+          "id": "trawl",
+          "kind": "trawl",
+          "evolve": false,
+          "title": "拖网",
+          "branch": false
+        },
+        "ember": {
+          "id": "ember",
+          "kind": "ember",
+          "evolve": false,
+          "title": "余烬引线",
+          "branch": false
+        },
+        "tide": {
+          "id": "tide",
+          "kind": "tide",
+          "evolve": false,
+          "title": "潮汐共鸣",
+          "branch": false
+        },
+        "evo:进化 · 深渊潮汐": {
+          "id": "evolveWhirlpool",
+          "kind": "whirlpool",
+          "evolve": true,
+          "title": "进化 · 深渊潮汐",
+          "branch": false
+        },
+        "net": {
+          "id": "net",
+          "kind": "net",
+          "evolve": false,
+          "title": "渔网",
+          "branch": false
+        },
+        "evo:进化 · 深渊拖网": {
+          "id": "evolveTrawl",
+          "kind": "trawl",
+          "evolve": true,
+          "title": "进化 · 深渊拖网",
+          "branch": false
+        },
+        "lantern": {
+          "id": "lantern",
+          "kind": "lantern",
+          "evolve": false,
+          "title": "照明灯笼",
+          "branch": false
+        },
+        "evo:进化 · 连环炮阵": {
+          "id": "evolve",
+          "kind": "broadside",
+          "evolve": true,
+          "title": "进化 · 连环炮阵",
+          "branch": false
+        }
+      },
+      "picks": {
+        "whirlpool": 4,
+        "sail": 1,
+        "trawl": 4,
+        "ember": 2,
+        "tide": 1,
+        "evo:进化 · 深渊潮汐": 1,
+        "evo:进化 · 深渊拖网": 1,
+        "broadside": 2,
+        "net": 1,
+        "evo:进化 · 连环炮阵": 1
+      },
+      "pickSeq": [
+        {
+          "at": 6.01,
+          "key": "whirlpool",
+          "title": "获得 唤潮螺"
+        },
+        {
+          "at": 6.01,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 18.61,
+          "key": "whirlpool",
+          "title": "唤潮螺"
+        },
+        {
+          "at": 18.61,
+          "key": "trawl",
+          "title": "获得 拖网"
+        },
+        {
+          "at": 41.95,
+          "key": "ember",
+          "title": "余烬引线"
+        },
+        {
+          "at": 41.95,
+          "key": "trawl",
+          "title": "拖网"
+        },
+        {
+          "at": 59.15,
+          "key": "tide",
+          "title": "潮汐共鸣"
+        },
+        {
+          "at": 59.15,
+          "key": "whirlpool",
+          "title": "唤潮螺"
+        },
+        {
+          "at": 76.09,
+          "key": "evo:进化 · 深渊潮汐",
+          "title": "进化 · 深渊潮汐"
+        },
+        {
+          "at": 76.09,
+          "key": "evo:进化 · 深渊拖网",
+          "title": "进化 · 深渊拖网"
+        },
+        {
+          "at": 91.89,
+          "key": "trawl",
+          "title": "拖网"
+        },
+        {
+          "at": 91.89,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 120.97,
+          "key": "ember",
+          "title": "余烬引线"
+        },
+        {
+          "at": 120.97,
+          "key": "net",
+          "title": "渔网"
+        },
+        {
+          "at": 152.51,
+          "key": "trawl",
+          "title": "拖网"
+        },
+        {
+          "at": 152.51,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 173.98,
+          "key": "evo:进化 · 连环炮阵",
+          "title": "进化 · 连环炮阵"
+        },
+        {
+          "at": 173.98,
+          "key": "whirlpool",
+          "title": "唤潮螺"
+        }
+      ],
+      "panels": [
+        {
+          "at": 6.01,
+          "source": "opening_supply",
+          "choices": [
+            {
+              "id": "whaleoil",
+              "kind": "whaleoil",
+              "evolve": false,
+              "title": "获得 鲸油喷筒",
+              "branch": false
+            },
+            {
+              "id": "whirlpool",
+              "kind": "whirlpool",
+              "evolve": false,
+              "title": "获得 唤潮螺",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 18.61,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "whirlpool",
+              "kind": "whirlpool",
+              "evolve": false,
+              "title": "唤潮螺",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "获得 拖网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 41.95,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "ember",
+              "kind": "ember",
+              "evolve": false,
+              "title": "余烬引线",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "拖网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 59.15,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "whirlpool",
+              "kind": "whirlpool",
+              "evolve": false,
+              "title": "唤潮螺",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "tide",
+              "kind": "tide",
+              "evolve": false,
+              "title": "潮汐共鸣",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 76.09,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "evolveWhirlpool",
+              "kind": "whirlpool",
+              "evolve": true,
+              "title": "进化 · 深渊潮汐",
+              "branch": false
+            },
+            {
+              "id": "net",
+              "kind": "net",
+              "evolve": false,
+              "title": "渔网",
+              "branch": false
+            },
+            {
+              "id": "evolveTrawl",
+              "kind": "trawl",
+              "evolve": true,
+              "title": "进化 · 深渊拖网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 91.89,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "net",
+              "kind": "net",
+              "evolve": false,
+              "title": "渔网",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "拖网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 120.97,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "ember",
+              "kind": "ember",
+              "evolve": false,
+              "title": "余烬引线",
+              "branch": false
+            },
+            {
+              "id": "lantern",
+              "kind": "lantern",
+              "evolve": false,
+              "title": "照明灯笼",
+              "branch": false
+            },
+            {
+              "id": "net",
+              "kind": "net",
+              "evolve": false,
+              "title": "渔网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 152.51,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "拖网",
+              "branch": false
+            },
+            {
+              "id": "lantern",
+              "kind": "lantern",
+              "evolve": false,
+              "title": "照明灯笼",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 173.98,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "evolve",
+              "kind": "broadside",
+              "evolve": true,
+              "title": "进化 · 连环炮阵",
+              "branch": false
+            },
+            {
+              "id": "whirlpool",
+              "kind": "whirlpool",
+              "evolve": false,
+              "title": "唤潮螺",
+              "branch": false
+            }
+          ]
+        }
+      ],
+      "killsByKind": {
+        "common": 257,
+        "swift": 99,
+        "herring": 161,
+        "poison": 63,
+        "armored": 58,
+        "puffer": 35,
+        "eel": 27,
+        "herald": 20,
+        "angler": 13,
+        "siphon": 30,
+        "rammer": 25,
+        "elite": 9
+      },
+      "spawns": {
+        "kinds": {
+          "common": 282,
+          "swift": 107,
+          "armored": 65,
+          "poison": 65,
+          "puffer": 39,
+          "eel": 28,
+          "angler": 16,
+          "herring": 164,
+          "elite": 11,
+          "rammer": 28,
+          "siphon": 34,
+          "herald": 22
+        },
+        "affixes": {
+          "splitter": 4,
+          "tidecaller": 2,
+          "none": 3,
+          "venom": 1,
+          "swift": 1
+        },
+        "total": 861
+      },
+      "eliteSpawns": [
+        {
+          "at": 121,
+          "affix": "tidecaller"
+        },
+        {
+          "at": 132.8,
+          "affix": "splitter"
+        },
+        {
+          "at": 133.8,
+          "affix": null
+        },
+        {
+          "at": 138.1,
+          "affix": "venom"
+        },
+        {
+          "at": 148.8,
+          "affix": null
+        },
+        {
+          "at": 151.2,
+          "affix": null
+        },
+        {
+          "at": 169.3,
+          "affix": "splitter"
+        },
+        {
+          "at": 170.8,
+          "affix": "swift"
+        },
+        {
+          "at": 173.1,
+          "affix": "tidecaller"
+        }
+      ],
+      "bossKilledEvents": 1,
+      "errs": [],
+      "steps": 6504,
+      "comboKey": "lantern|solo|isles|群岛散布|village|village||broadside:3,lantern:1,trawl:4,whirlpool:4|深渊拖网+深渊潮汐+连环炮阵|成型",
+      "comboHash": "9101f52c",
+      "worker_browser": "/opt/google/chrome/chrome",
+      "__task": {
+        "label": "area:lantern:sim1",
+        "seed": "sim1",
+        "ship": "lantern",
+        "mode": "solo",
+        "arch": "区域/召唤",
+        "build": "area",
+        "profile": {
+          "fixed": true,
+          "pref": [
+            "whirlpool",
+            "frost",
+            "tide",
+            "compass",
+            "trawl",
+            "sail",
+            "keel",
+            "loader",
+            "ember"
+          ]
+        },
+        "contractPolicy": "reject_all"
+      }
+    },
+    {
+      "ok": true,
+      "error": null,
+      "seed": "sim15",
+      "arm": "items",
+      "arch": "区域/召唤",
+      "ship": "sail",
+      "mode": "solo",
+      "orchestration": "summon:sail:sim15",
+      "simVersion": "p21-sim-1",
+      "win": true,
+      "finished": true,
+      "duration": 180.02,
+      "causeKey": "coral",
+      "cause": "被珊瑚孢子灼沉",
+      "kills": 701,
+      "level": 10,
+      "hpEnd": 14.5,
+      "maxHpEnd": 116,
+      "weapons": {
+        "broadside": 2,
+        "whalesong": 3,
+        "tentacle": 3,
+        "depthcharge": 3
+      },
+      "coreWeapons": {
+        "broadside": 2,
+        "whalesong": 3,
+        "tentacle": 3,
+        "depthcharge": 3
+      },
+      "passives": {
+        "sail": 2,
+        "school": 2,
+        "keel": 1
+      },
+      "evoNames": [
+        "深渊触须",
+        "引潮鲸歌",
+        "连环震爆"
+      ],
+      "evolutions": 3,
+      "firstLevelAt": 19.275000000000116,
+      "firstEvoAt": 82.92,
+      "items": [],
+      "itemCombos": {
+        "火海": 1,
+        "烈焰漩涡": 1
+      },
+      "llItems": {
+        "itemKinds": [
+          "repair",
+          "sail",
+          "light",
+          "tar",
+          "bell",
+          "vortex",
+          "cloak",
+          "recon",
+          "ghost",
+          "powder",
+          "horn",
+          "stasis"
+        ],
+        "itemUsedKinds": [
+          "repair",
+          "sail",
+          "light",
+          "tar",
+          "bell",
+          "vortex",
+          "cloak",
+          "recon",
+          "powder",
+          "horn",
+          "stasis"
+        ],
+        "itemsUsed": 16,
+        "evolutions": 3,
+        "fishKinds": [
+          "common",
+          "swift",
+          "herring",
+          "siphon",
+          "poison",
+          "puffer",
+          "armored",
+          "eel",
+          "herald",
+          "rammer",
+          "angler",
+          "elite"
+        ]
+      },
+      "mapStyle": "lagoon",
+      "mapTemplate": "礁湖之眼",
+      "biome": "reef",
+      "bossType": "reef",
+      "bossKilled": true,
+      "contracts": {
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "at": 35.02,
+            "hpAfter": 113.6,
+            "maxHpAfter": 116
+          },
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "at": 55.02,
+            "hpAfter": 114.2,
+            "maxHpAfter": 116
+          },
+          {
+            "id": "calmSea",
+            "accept": false,
+            "at": 70.02,
+            "hpAfter": 100.8,
+            "maxHpAfter": 116
+          }
+        ],
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "heavyTide",
+          "calmSea"
+        ],
+        "offers": [
+          {
+            "id": "sacrifice",
+            "at": 35.02
+          },
+          {
+            "id": "heavyTide",
+            "at": 55.02
+          },
+          {
+            "id": "calmSea",
+            "at": 70.02
+          }
+        ]
+      },
+      "growth": {
+        "stage": 3,
+        "name": "成型",
+        "stageLog": [
+          {
+            "at": 0,
+            "stage": 1
+          },
+          {
+            "at": 19.3,
+            "stage": 2
+          },
+          {
+            "at": 145,
+            "stage": 3
+          }
+        ],
+        "skin": 0
+      },
+      "meta": {
+        "relics": 0,
+        "upgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "loadout": []
+      },
+      "offers": {
+        "depthcharge": 3,
+        "whalesong": 3,
+        "broadside": 6,
+        "trawl": 1,
+        "school": 3,
+        "keel": 2,
+        "tentacle": 3,
+        "evo:分支进化 · 引潮鲸歌": 1,
+        "sail": 2,
+        "repair": 1,
+        "evo:进化 · 深渊触须": 1,
+        "evo:进化 · 连环震爆": 1
+      },
+      "offeredMeta": {
+        "depthcharge": {
+          "id": "depthcharge",
+          "kind": "depthcharge",
+          "evolve": false,
+          "title": "深水炸弹",
+          "branch": false
+        },
+        "whalesong": {
+          "id": "whalesong",
+          "kind": "whalesong",
+          "evolve": false,
+          "title": "鲸歌",
+          "branch": false
+        },
+        "broadside": {
+          "id": "broadside",
+          "kind": "broadside",
+          "evolve": false,
+          "title": "舷侧火炮",
+          "branch": false
+        },
+        "trawl": {
+          "id": "trawl",
+          "kind": "trawl",
+          "evolve": false,
+          "title": "获得 拖网",
+          "branch": false
+        },
+        "school": {
+          "id": "school",
+          "kind": "school",
+          "evolve": false,
+          "title": "群游本能",
+          "branch": false
+        },
+        "keel": {
+          "id": "keel",
+          "kind": "keel",
+          "evolve": false,
+          "title": "破浪龙骨",
+          "branch": false
+        },
+        "tentacle": {
+          "id": "tentacle",
+          "kind": "tentacle",
+          "evolve": false,
+          "title": "章鱼幼体",
+          "branch": false
+        },
+        "evo:分支进化 · 引潮鲸歌": {
+          "id": "evolveWhalesongBranch",
+          "kind": "whalesong",
+          "evolve": true,
+          "title": "分支进化 · 引潮鲸歌",
+          "branch": true
+        },
+        "sail": {
+          "id": "sail",
+          "kind": "sail",
+          "evolve": false,
+          "title": "风帆",
+          "branch": false
+        },
+        "repair": {
+          "id": "repair",
+          "kind": "repair",
+          "evolve": false,
+          "title": "船体修理",
+          "branch": false
+        },
+        "evo:进化 · 深渊触须": {
+          "id": "evolveTentacle",
+          "kind": "tentacle",
+          "evolve": true,
+          "title": "进化 · 深渊触须",
+          "branch": false
+        },
+        "evo:进化 · 连环震爆": {
+          "id": "evolveDepthcharge",
+          "kind": "depthcharge",
+          "evolve": true,
+          "title": "进化 · 连环震爆",
+          "branch": false
+        }
+      },
+      "picks": {
+        "whalesong": 3,
+        "depthcharge": 3,
+        "school": 2,
+        "keel": 1,
+        "tentacle": 3,
+        "evo:分支进化 · 引潮鲸歌": 1,
+        "sail": 2,
+        "evo:进化 · 深渊触须": 1,
+        "broadside": 1,
+        "evo:进化 · 连环震爆": 1
+      },
+      "pickSeq": [
+        {
+          "at": 6.01,
+          "key": "whalesong",
+          "title": "获得 鲸歌"
+        },
+        {
+          "at": 6.01,
+          "key": "depthcharge",
+          "title": "获得 深水炸弹"
+        },
+        {
+          "at": 19.28,
+          "key": "school",
+          "title": "群游本能"
+        },
+        {
+          "at": 19.28,
+          "key": "keel",
+          "title": "破浪龙骨"
+        },
+        {
+          "at": 43.72,
+          "key": "tentacle",
+          "title": "获得 章鱼幼体"
+        },
+        {
+          "at": 43.72,
+          "key": "depthcharge",
+          "title": "深水炸弹"
+        },
+        {
+          "at": 64.59,
+          "key": "tentacle",
+          "title": "章鱼幼体"
+        },
+        {
+          "at": 64.59,
+          "key": "whalesong",
+          "title": "鲸歌"
+        },
+        {
+          "at": 82.92,
+          "key": "evo:分支进化 · 引潮鲸歌",
+          "title": "分支进化 · 引潮鲸歌"
+        },
+        {
+          "at": 82.92,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 103.13,
+          "key": "evo:进化 · 深渊触须",
+          "title": "进化 · 深渊触须"
+        },
+        {
+          "at": 103.13,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 119.43,
+          "key": "evo:进化 · 连环震爆",
+          "title": "进化 · 连环震爆"
+        },
+        {
+          "at": 119.43,
+          "key": "whalesong",
+          "title": "鲸歌"
+        },
+        {
+          "at": 145,
+          "key": "school",
+          "title": "群游本能"
+        },
+        {
+          "at": 145,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 175.82,
+          "key": "tentacle",
+          "title": "章鱼幼体"
+        },
+        {
+          "at": 175.82,
+          "key": "depthcharge",
+          "title": "深水炸弹"
+        }
+      ],
+      "panels": [
+        {
+          "at": 6.01,
+          "source": "opening_supply",
+          "choices": [
+            {
+              "id": "depthcharge",
+              "kind": "depthcharge",
+              "evolve": false,
+              "title": "获得 深水炸弹",
+              "branch": false
+            },
+            {
+              "id": "whalesong",
+              "kind": "whalesong",
+              "evolve": false,
+              "title": "获得 鲸歌",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 19.28,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "获得 拖网",
+              "branch": false
+            },
+            {
+              "id": "school",
+              "kind": "school",
+              "evolve": false,
+              "title": "群游本能",
+              "branch": false
+            },
+            {
+              "id": "keel",
+              "kind": "keel",
+              "evolve": false,
+              "title": "破浪龙骨",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 43.72,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "tentacle",
+              "kind": "tentacle",
+              "evolve": false,
+              "title": "获得 章鱼幼体",
+              "branch": false
+            },
+            {
+              "id": "depthcharge",
+              "kind": "depthcharge",
+              "evolve": false,
+              "title": "深水炸弹",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 64.59,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "tentacle",
+              "kind": "tentacle",
+              "evolve": false,
+              "title": "章鱼幼体",
+              "branch": false
+            },
+            {
+              "id": "whalesong",
+              "kind": "whalesong",
+              "evolve": false,
+              "title": "鲸歌",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 82.92,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "evolveWhalesongBranch",
+              "kind": "whalesong",
+              "evolve": true,
+              "title": "分支进化 · 引潮鲸歌",
+              "branch": true
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 103.13,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "repair",
+              "kind": "repair",
+              "evolve": false,
+              "title": "船体修理",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "evolveTentacle",
+              "kind": "tentacle",
+              "evolve": true,
+              "title": "进化 · 深渊触须",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 119.43,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "evolveDepthcharge",
+              "kind": "depthcharge",
+              "evolve": true,
+              "title": "进化 · 连环震爆",
+              "branch": false
+            },
+            {
+              "id": "school",
+              "kind": "school",
+              "evolve": false,
+              "title": "群游本能",
+              "branch": false
+            },
+            {
+              "id": "whalesong",
+              "kind": "whalesong",
+              "evolve": false,
+              "title": "鲸歌",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 145,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "school",
+              "kind": "school",
+              "evolve": false,
+              "title": "群游本能",
+              "branch": false
+            },
+            {
+              "id": "keel",
+              "kind": "keel",
+              "evolve": false,
+              "title": "破浪龙骨",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 175.82,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "tentacle",
+              "kind": "tentacle",
+              "evolve": false,
+              "title": "章鱼幼体",
+              "branch": false
+            },
+            {
+              "id": "depthcharge",
+              "kind": "depthcharge",
+              "evolve": false,
+              "title": "深水炸弹",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            }
+          ]
+        }
+      ],
+      "killsByKind": {
+        "common": 248,
+        "swift": 69,
+        "herring": 168,
+        "siphon": 28,
+        "poison": 52,
+        "puffer": 50,
+        "armored": 28,
+        "eel": 15,
+        "herald": 17,
+        "rammer": 15,
+        "angler": 1,
+        "elite": 10
+      },
+      "spawns": {
+        "kinds": {
+          "common": 274,
+          "swift": 80,
+          "armored": 35,
+          "poison": 56,
+          "puffer": 61,
+          "eel": 16,
+          "angler": 2,
+          "herring": 175,
+          "elite": 14,
+          "rammer": 19,
+          "siphon": 35,
+          "herald": 20
+        },
+        "affixes": {
+          "venom": 5,
+          "shell": 3,
+          "none": 3,
+          "swift": 2,
+          "tidecaller": 1
+        },
+        "total": 787
+      },
+      "eliteSpawns": [
+        {
+          "at": 113.2,
+          "affix": "shell"
+        },
+        {
+          "at": 133.3,
+          "affix": "shell"
+        },
+        {
+          "at": 135.1,
+          "affix": "venom"
+        },
+        {
+          "at": 137.4,
+          "affix": null
+        },
+        {
+          "at": 140.6,
+          "affix": "venom"
+        },
+        {
+          "at": 140.8,
+          "affix": "swift"
+        },
+        {
+          "at": 144.4,
+          "affix": "venom"
+        },
+        {
+          "at": 169.1,
+          "affix": null
+        },
+        {
+          "at": 169.8,
+          "affix": null
+        },
+        {
+          "at": 171,
+          "affix": "tidecaller"
+        },
+        {
+          "at": 178.4,
+          "affix": "venom"
+        },
+        {
+          "at": 178.7,
+          "affix": "swift"
+        }
+      ],
+      "bossKilledEvents": 1,
+      "errs": [],
+      "steps": 6406,
+      "comboKey": "sail|solo|lagoon|礁湖之眼|reef|reef||broadside:2,depthcharge:3,tentacle:3,whalesong:3|引潮鲸歌+深渊触须+连环震爆|成型",
+      "comboHash": "7e3a0c92",
+      "worker_browser": "/opt/google/chrome/chrome",
+      "__task": {
+        "label": "summon:sail:sim15",
+        "seed": "sim15",
+        "ship": "sail",
+        "mode": "solo",
+        "arch": "区域/召唤",
+        "build": "summon",
+        "profile": {
+          "fixed": true,
+          "pref": [
+            "dolphin",
+            "tentacle",
+            "whalesong",
+            "school",
+            "tide",
+            "sail",
+            "ember",
+            "barnacle",
+            "whirlpool"
+          ]
+        },
+        "contractPolicy": "reject_all"
+      }
+    },
+    {
+      "ok": true,
+      "error": null,
+      "seed": "sim22",
+      "arm": "items",
+      "arch": "区域/召唤",
+      "ship": "sail",
+      "mode": "solo",
+      "orchestration": "summon:sail:sim22",
+      "simVersion": "p21-sim-1",
+      "win": true,
+      "finished": true,
+      "duration": 180.02,
+      "causeKey": "fish",
+      "cause": "被鱼群撞沉",
+      "kills": 732,
+      "level": 10,
+      "hpEnd": 111.9,
+      "maxHpEnd": 116,
+      "weapons": {
+        "broadside": 3,
+        "ballista": 2,
+        "whalesong": 3,
+        "tentacle": 3
+      },
+      "coreWeapons": {
+        "broadside": 3,
+        "ballista": 2,
+        "whalesong": 3,
+        "tentacle": 3
+      },
+      "passives": {
+        "sail": 2,
+        "school": 1,
+        "keel": 1
+      },
+      "evoNames": [
+        "连环炮阵",
+        "深渊触须",
+        "猎首重弩",
+        "引潮鲸歌"
+      ],
+      "evolutions": 4,
+      "firstLevelAt": 20.37500000000017,
+      "firstEvoAt": 71.49,
+      "items": [],
+      "itemCombos": {
+        "火海": 1
+      },
+      "llItems": {
+        "itemKinds": [
+          "repair",
+          "grapple",
+          "raft",
+          "vortex",
+          "recon",
+          "bell",
+          "moor",
+          "tar",
+          "stasis",
+          "horn",
+          "sail",
+          "ghost",
+          "cloak",
+          "powder"
+        ],
+        "itemUsedKinds": [
+          "repair",
+          "grapple",
+          "raft",
+          "vortex",
+          "recon",
+          "bell",
+          "moor",
+          "tar",
+          "stasis",
+          "horn",
+          "sail",
+          "cloak",
+          "powder"
+        ],
+        "itemsUsed": 26,
+        "evolutions": 4,
+        "fishKinds": [
+          "common",
+          "swift",
+          "herring",
+          "poison",
+          "armored",
+          "siphon",
+          "puffer",
+          "herald",
+          "eel",
+          "rammer",
+          "angler",
+          "elite"
+        ]
+      },
+      "mapStyle": "lagoon",
+      "mapTemplate": "礁湖之眼",
+      "biome": "reef",
+      "bossType": "reef",
+      "bossKilled": true,
+      "contracts": {
+        "decisions": [
+          {
+            "id": "sacrifice",
+            "accept": false,
+            "at": 35.02,
+            "hpAfter": 116,
+            "maxHpAfter": 116
+          },
+          {
+            "id": "heavyTide",
+            "accept": false,
+            "at": 55.02,
+            "hpAfter": 101.6,
+            "maxHpAfter": 116
+          },
+          {
+            "id": "calmSea",
+            "accept": false,
+            "at": 70.02,
+            "hpAfter": 111.2,
+            "maxHpAfter": 116
+          }
+        ],
+        "accepted": [],
+        "rejected": [
+          "sacrifice",
+          "heavyTide",
+          "calmSea"
+        ],
+        "offers": [
+          {
+            "id": "sacrifice",
+            "at": 35.02
+          },
+          {
+            "id": "heavyTide",
+            "at": 55.02
+          },
+          {
+            "id": "calmSea",
+            "at": 70.02
+          }
+        ]
+      },
+      "growth": {
+        "stage": 3,
+        "name": "成型",
+        "stageLog": [
+          {
+            "at": 0,
+            "stage": 1
+          },
+          {
+            "at": 41.1,
+            "stage": 2
+          },
+          {
+            "at": 141.9,
+            "stage": 3
+          }
+        ],
+        "skin": 0
+      },
+      "meta": {
+        "relics": 0,
+        "upgrades": {
+          "hull": 0,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "paint": 0
+        },
+        "loadout": []
+      },
+      "offers": {
+        "tentacle": 3,
+        "broadside": 2,
+        "trawl": 1,
+        "ballista": 4,
+        "depthcharge": 1,
+        "school": 1,
+        "whaleoil": 1,
+        "whalesong": 3,
+        "repair": 3,
+        "ember": 1,
+        "sail": 2,
+        "evo:进化 · 深渊触须": 1,
+        "keel": 2,
+        "evo:分支进化 · 猎首重弩": 1,
+        "evo:分支进化 · 引潮鲸歌": 1,
+        "evo:进化 · 连环炮阵": 1
+      },
+      "offeredMeta": {
+        "tentacle": {
+          "id": "tentacle",
+          "kind": "tentacle",
+          "evolve": false,
+          "title": "章鱼幼体",
+          "branch": false
+        },
+        "broadside": {
+          "id": "broadside",
+          "kind": "broadside",
+          "evolve": false,
+          "title": "舷侧火炮",
+          "branch": false
+        },
+        "trawl": {
+          "id": "trawl",
+          "kind": "trawl",
+          "evolve": false,
+          "title": "获得 拖网",
+          "branch": false
+        },
+        "ballista": {
+          "id": "ballista",
+          "kind": "ballista",
+          "evolve": false,
+          "title": "船首弩",
+          "branch": false
+        },
+        "depthcharge": {
+          "id": "depthcharge",
+          "kind": "depthcharge",
+          "evolve": false,
+          "title": "获得 深水炸弹",
+          "branch": false
+        },
+        "school": {
+          "id": "school",
+          "kind": "school",
+          "evolve": false,
+          "title": "群游本能",
+          "branch": false
+        },
+        "whaleoil": {
+          "id": "whaleoil",
+          "kind": "whaleoil",
+          "evolve": false,
+          "title": "获得 鲸油喷筒",
+          "branch": false
+        },
+        "whalesong": {
+          "id": "whalesong",
+          "kind": "whalesong",
+          "evolve": false,
+          "title": "鲸歌",
+          "branch": false
+        },
+        "repair": {
+          "id": "repair",
+          "kind": "repair",
+          "evolve": false,
+          "title": "船体修理",
+          "branch": false
+        },
+        "ember": {
+          "id": "ember",
+          "kind": "ember",
+          "evolve": false,
+          "title": "余烬引线",
+          "branch": false
+        },
+        "sail": {
+          "id": "sail",
+          "kind": "sail",
+          "evolve": false,
+          "title": "风帆",
+          "branch": false
+        },
+        "evo:进化 · 深渊触须": {
+          "id": "evolveTentacle",
+          "kind": "tentacle",
+          "evolve": true,
+          "title": "进化 · 深渊触须",
+          "branch": false
+        },
+        "keel": {
+          "id": "keel",
+          "kind": "keel",
+          "evolve": false,
+          "title": "破浪龙骨",
+          "branch": false
+        },
+        "evo:分支进化 · 猎首重弩": {
+          "id": "evolveBallistaBranch",
+          "kind": "ballista",
+          "evolve": true,
+          "title": "分支进化 · 猎首重弩",
+          "branch": true
+        },
+        "evo:分支进化 · 引潮鲸歌": {
+          "id": "evolveWhalesongBranch",
+          "kind": "whalesong",
+          "evolve": true,
+          "title": "分支进化 · 引潮鲸歌",
+          "branch": true
+        },
+        "evo:进化 · 连环炮阵": {
+          "id": "evolve",
+          "kind": "broadside",
+          "evolve": true,
+          "title": "进化 · 连环炮阵",
+          "branch": false
+        }
+      },
+      "picks": {
+        "tentacle": 3,
+        "broadside": 2,
+        "school": 1,
+        "ballista": 2,
+        "whalesong": 3,
+        "sail": 2,
+        "evo:进化 · 深渊触须": 1,
+        "keel": 1,
+        "evo:分支进化 · 猎首重弩": 1,
+        "evo:分支进化 · 引潮鲸歌": 1,
+        "evo:进化 · 连环炮阵": 1
+      },
+      "pickSeq": [
+        {
+          "at": 6.01,
+          "key": "tentacle",
+          "title": "获得 章鱼幼体"
+        },
+        {
+          "at": 6.01,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 20.38,
+          "key": "school",
+          "title": "群游本能"
+        },
+        {
+          "at": 20.38,
+          "key": "ballista",
+          "title": "获得 船首弩"
+        },
+        {
+          "at": 41.08,
+          "key": "whalesong",
+          "title": "获得 鲸歌"
+        },
+        {
+          "at": 41.08,
+          "key": "ballista",
+          "title": "船首弩"
+        },
+        {
+          "at": 59.12,
+          "key": "tentacle",
+          "title": "章鱼幼体"
+        },
+        {
+          "at": 59.12,
+          "key": "sail",
+          "title": "风帆"
+        },
+        {
+          "at": 71.49,
+          "key": "evo:进化 · 深渊触须",
+          "title": "进化 · 深渊触须"
+        },
+        {
+          "at": 71.49,
+          "key": "keel",
+          "title": "破浪龙骨"
+        },
+        {
+          "at": 91.56,
+          "key": "whalesong",
+          "title": "鲸歌"
+        },
+        {
+          "at": 91.56,
+          "key": "broadside",
+          "title": "舷侧火炮"
+        },
+        {
+          "at": 115.57,
+          "key": "evo:分支进化 · 猎首重弩",
+          "title": "分支进化 · 猎首重弩"
+        },
+        {
+          "at": 115.57,
+          "key": "whalesong",
+          "title": "鲸歌"
+        },
+        {
+          "at": 141.9,
+          "key": "evo:分支进化 · 引潮鲸歌",
+          "title": "分支进化 · 引潮鲸歌"
+        },
+        {
+          "at": 141.9,
+          "key": "evo:进化 · 连环炮阵",
+          "title": "进化 · 连环炮阵"
+        },
+        {
+          "at": 165.58,
+          "key": "tentacle",
+          "title": "章鱼幼体"
+        },
+        {
+          "at": 165.58,
+          "key": "sail",
+          "title": "风帆"
+        }
+      ],
+      "panels": [
+        {
+          "at": 6.01,
+          "source": "opening_supply",
+          "choices": [
+            {
+              "id": "tentacle",
+              "kind": "tentacle",
+              "evolve": false,
+              "title": "获得 章鱼幼体",
+              "branch": false
+            },
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "trawl",
+              "kind": "trawl",
+              "evolve": false,
+              "title": "获得 拖网",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 20.38,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "ballista",
+              "kind": "ballista",
+              "evolve": false,
+              "title": "获得 船首弩",
+              "branch": false
+            },
+            {
+              "id": "depthcharge",
+              "kind": "depthcharge",
+              "evolve": false,
+              "title": "获得 深水炸弹",
+              "branch": false
+            },
+            {
+              "id": "school",
+              "kind": "school",
+              "evolve": false,
+              "title": "群游本能",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 41.08,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "ballista",
+              "kind": "ballista",
+              "evolve": false,
+              "title": "船首弩",
+              "branch": false
+            },
+            {
+              "id": "whaleoil",
+              "kind": "whaleoil",
+              "evolve": false,
+              "title": "获得 鲸油喷筒",
+              "branch": false
+            },
+            {
+              "id": "whalesong",
+              "kind": "whalesong",
+              "evolve": false,
+              "title": "获得 鲸歌",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 59.12,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "ember",
+              "kind": "ember",
+              "evolve": false,
+              "title": "余烬引线",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            },
+            {
+              "id": "tentacle",
+              "kind": "tentacle",
+              "evolve": false,
+              "title": "章鱼幼体",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 71.49,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "evolveTentacle",
+              "kind": "tentacle",
+              "evolve": true,
+              "title": "进化 · 深渊触须",
+              "branch": false
+            },
+            {
+              "id": "keel",
+              "kind": "keel",
+              "evolve": false,
+              "title": "破浪龙骨",
+              "branch": false
+            },
+            {
+              "id": "repair",
+              "kind": "repair",
+              "evolve": false,
+              "title": "船体修理",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 91.56,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "broadside",
+              "kind": "broadside",
+              "evolve": false,
+              "title": "舷侧火炮",
+              "branch": false
+            },
+            {
+              "id": "ballista",
+              "kind": "ballista",
+              "evolve": false,
+              "title": "船首弩",
+              "branch": false
+            },
+            {
+              "id": "whalesong",
+              "kind": "whalesong",
+              "evolve": false,
+              "title": "鲸歌",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 115.57,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "evolveBallistaBranch",
+              "kind": "ballista",
+              "evolve": true,
+              "title": "分支进化 · 猎首重弩",
+              "branch": true
+            },
+            {
+              "id": "repair",
+              "kind": "repair",
+              "evolve": false,
+              "title": "船体修理",
+              "branch": false
+            },
+            {
+              "id": "whalesong",
+              "kind": "whalesong",
+              "evolve": false,
+              "title": "鲸歌",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 141.9,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "keel",
+              "kind": "keel",
+              "evolve": false,
+              "title": "破浪龙骨",
+              "branch": false
+            },
+            {
+              "id": "evolveWhalesongBranch",
+              "kind": "whalesong",
+              "evolve": true,
+              "title": "分支进化 · 引潮鲸歌",
+              "branch": true
+            },
+            {
+              "id": "evolve",
+              "kind": "broadside",
+              "evolve": true,
+              "title": "进化 · 连环炮阵",
+              "branch": false
+            }
+          ]
+        },
+        {
+          "at": 165.58,
+          "source": "natural",
+          "choices": [
+            {
+              "id": "tentacle",
+              "kind": "tentacle",
+              "evolve": false,
+              "title": "章鱼幼体",
+              "branch": false
+            },
+            {
+              "id": "sail",
+              "kind": "sail",
+              "evolve": false,
+              "title": "风帆",
+              "branch": false
+            },
+            {
+              "id": "ballista",
+              "kind": "ballista",
+              "evolve": false,
+              "title": "船首弩",
+              "branch": false
+            }
+          ]
+        }
+      ],
+      "killsByKind": {
+        "common": 255,
+        "swift": 65,
+        "herring": 175,
+        "poison": 55,
+        "armored": 22,
+        "siphon": 27,
+        "puffer": 58,
+        "herald": 22,
+        "eel": 13,
+        "rammer": 24,
+        "angler": 4,
+        "elite": 12
+      },
+      "spawns": {
+        "kinds": {
+          "common": 288,
+          "swift": 70,
+          "armored": 25,
+          "poison": 59,
+          "puffer": 62,
+          "eel": 14,
+          "angler": 7,
+          "herring": 184,
+          "elite": 17,
+          "rammer": 28,
+          "siphon": 32,
+          "herald": 25
+        },
+        "affixes": {
+          "swift": 3,
+          "tidecaller": 5,
+          "shell": 4,
+          "none": 4,
+          "venom": 1
+        },
+        "total": 811
+      },
+      "eliteSpawns": [
+        {
+          "at": 133.1,
+          "affix": "tidecaller"
+        },
+        {
+          "at": 139.4,
+          "affix": "tidecaller"
+        },
+        {
+          "at": 140.6,
+          "affix": "shell"
+        },
+        {
+          "at": 152.6,
+          "affix": "venom"
+        },
+        {
+          "at": 155.6,
+          "affix": "tidecaller"
+        },
+        {
+          "at": 160.6,
+          "affix": null
+        },
+        {
+          "at": 160.8,
+          "affix": "shell"
+        },
+        {
+          "at": 161.7,
+          "affix": "tidecaller"
+        },
+        {
+          "at": 166,
+          "affix": "swift"
+        },
+        {
+          "at": 171.4,
+          "affix": "swift"
+        },
+        {
+          "at": 171.7,
+          "affix": "tidecaller"
+        },
+        {
+          "at": 173.1,
+          "affix": null
+        },
+        {
+          "at": 173.6,
+          "affix": "shell"
+        },
+        {
+          "at": 175.4,
+          "affix": "shell"
+        },
+        {
+          "at": 178.9,
+          "affix": null
+        }
+      ],
+      "bossKilledEvents": 1,
+      "errs": [],
+      "steps": 6607,
+      "comboKey": "sail|solo|lagoon|礁湖之眼|reef|reef||ballista:2,broadside:3,tentacle:3,whalesong:3|引潮鲸歌+深渊触须+猎首重弩+连环炮阵|成型",
+      "comboHash": "8610bff0",
+      "worker_browser": "/opt/google/chrome/chrome",
+      "__task": {
+        "label": "summon:sail:sim22",
+        "seed": "sim22",
+        "ship": "sail",
+        "mode": "solo",
+        "arch": "区域/召唤",
+        "build": "summon",
+        "profile": {
+          "fixed": true,
+          "pref": [
+            "dolphin",
+            "tentacle",
+            "whalesong",
+            "school",
+            "tide",
+            "sail",
+            "ember",
+            "barnacle",
+            "whirlpool"
+          ]
+        },
+        "contractPolicy": "reject_all"
+      }
+    }
+  ]
+}
