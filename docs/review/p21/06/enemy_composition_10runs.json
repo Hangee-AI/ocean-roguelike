@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19 12:08:11",
+  "generated_at": "2026-12-19 12:14:29",
   "note": "全部为浏览器无头模拟（真实 js 代码，非真机）；每局使用 solo/gunner/sail，无道具",
   "runs": [
     {
@@ -15,7 +15,7 @@
       "win": true,
       "duration": 180.01,
       "kills": 752,
-      "elapsed_s": 1.58,
+      "elapsed_s": 1.65,
       "kinds": {
         "common": 240,
         "swift": 48,
@@ -184,7 +184,7 @@
       "win": true,
       "duration": 180.01,
       "kills": 740,
-      "elapsed_s": 1.15,
+      "elapsed_s": 1.22,
       "kinds": {
         "common": 251,
         "swift": 47,
@@ -353,7 +353,7 @@
       "win": true,
       "duration": 180.02,
       "kills": 774,
-      "elapsed_s": 1.15,
+      "elapsed_s": 1.16,
       "kinds": {
         "common": 189,
         "swift": 208,
@@ -695,7 +695,7 @@
       "win": true,
       "duration": 180.03,
       "kills": 784,
-      "elapsed_s": 0.74,
+      "elapsed_s": 0.79,
       "kinds": {
         "swift": 62,
         "common": 251,
@@ -862,7 +862,7 @@
       "win": true,
       "duration": 180.01,
       "kills": 774,
-      "elapsed_s": 0.72,
+      "elapsed_s": 0.77,
       "kinds": {
         "common": 230,
         "swift": 90,
@@ -1029,7 +1029,7 @@
       "win": true,
       "duration": 180.02,
       "kills": 786,
-      "elapsed_s": 0.98,
+      "elapsed_s": 1.01,
       "kinds": {
         "swift": 85,
         "common": 270,
@@ -1377,7 +1377,7 @@
       "win": false,
       "duration": 129.17,
       "kills": 443,
-      "elapsed_s": 0.68,
+      "elapsed_s": 0.7,
       "kinds": {
         "common": 175,
         "swift": 74,
@@ -1547,7 +1547,7 @@
       "win": true,
       "duration": 180.03,
       "kills": 764,
-      "elapsed_s": 0.72,
+      "elapsed_s": 0.8,
       "kinds": {
         "common": 242,
         "swift": 66,
@@ -1725,24 +1725,28 @@
       }
     ],
     "seen": {
-      "wardenCharge": 68,
+      "wardenCharge": 65,
       "wardenLinks": 5,
-      "bulwarkCharge": 66,
-      "bulwarkExpose": 138,
-      "reaverCharge": 60,
-      "reaverDash": 33,
-      "reaverExpose": 110
+      "bulwarkCharge": 62,
+      "bulwarkExpose": 137,
+      "reaverCharge": 58,
+      "reaverDash": 32,
+      "reaverExpose": 117
     },
     "reward": {
       "hp0": 50,
-      "hp1": 50,
-      "score0": 6,
-      "score1": 6,
-      "banner": "令旗官立旗 · 5 条鱼回防加速（先斩旗）"
+      "hp1": 61.60866666666667,
+      "score0": 0,
+      "score1": 25,
+      "banner": "令旗官倒下 · 旗阵溃散，船体回复 10%",
+      "finished": false,
+      "scene": "game",
+      "wreck": false
     },
     "banners": [
       "宝箱 · 锁扣弹开，遗物浮出水面",
       "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+      "令旗官倒下 · 旗阵溃散，船体回复 10%",
       "断潮猎手：外圈换位后锁直线突刺，前摇 0.9s 画车道；横切躲开，突刺后 1.8s 易伤",
       "礁甲卫：扎根占位，正面扇形潮刺有 1s 预警；蓄力核心外露、出招后 2s 易伤，绕背打",
       "令旗官：外圈立旗，旗下鱼群加速回防；先斩旗，旗倒阵散并回血",

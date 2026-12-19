@@ -132,6 +132,19 @@ def main():
               const orig = g.hud.onEvent.bind(g.hud);
               g.hud.onEvent = (e) => { if (e && e.type === 'banner') banners.push(e.text); return orig(e); };
               for (const f of g.fishSchool.fishes) if (f && f.newElite) banners.push('seen:' + f.affix);
+              // 击杀奖励样本（先采，保证不受后续长循环状态影响）
+              fs.fishes.length = 0; g.director.time = 0;
+              s.hp = Math.min(50, s.maxHp - 20); s.invincible = 0;
+              const hp0 = s.hp, score0 = g.hud.score;
+              const victim = fs._makeKind(s.x + 80, s.y, 'elite', 4, 1, 'warden');
+              victim.dead = true; victim.hp = 0; fs.fishes.push(victim);
+              g.events.length = 0;
+              g.update(1 / 30);
+              const reward = { hp0, hp1: s.hp, score0, score1: g.hud.score,
+                               banner: (g.hud.banner && g.hud.banner.text) || '',
+                               finished: !!g.finished, scene: g.scene, wreck: !!p.wreck };
+              fs.fishes.length = 0; g.director.time = 0;
+              s.x = sx; s.y = sy; s.hp = s.maxHp; s.invincible = 999;
               const make = (affix, dx, dy) => {
                 const f = fs._makeKind(sx + dx, sy + dy, 'elite', 4, 1, affix);
                 f.hp = f.maxHp = 99999; fs.fishes.push(f); return f;
@@ -158,16 +171,6 @@ def main():
                 if (re.reaverDash > 0) seen.reaverDash++;
                 if (re.reaverExpose > 0) seen.reaverExpose++;
               }
-              // 击杀奖励样本
-              fs.fishes.length = 0; g.director.time = 0;
-              s.x = g.mapGen.map.center.x; s.y = g.mapGen.map.center.y;
-              s.hp = Math.min(50, s.maxHp - 20); s.invincible = 0;
-              const hp0 = s.hp, score0 = g.hud.score;
-              const victim = fs._makeKind(s.x + 80, s.y, 'elite', 4, 1, 'warden');
-              victim.dead = true; victim.hp = 0; fs.fishes.push(victim);
-              g.update(1 / 30);
-              const reward = { hp0, hp1: s.hp, score0, score1: g.hud.score,
-                               banner: (g.hud.banner && g.hud.banner.text) || '' };
               return {
                 newEliteDefs: R.NEW_ELITE_AFFIX_IDS.map((id) => ({
                   id, name: R.NEW_ELITE_AFFIXES[id].name, ring: R.NEW_ELITE_AFFIXES[id].ring,

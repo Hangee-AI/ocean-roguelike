@@ -24,19 +24,20 @@
 ## 新精英行为采样（真实 game.update 驱动 300 帧）
 
 ```json
-{"wardenCharge": 68, "wardenLinks": 5, "bulwarkCharge": 66, "bulwarkExpose": 138, "reaverCharge": 60, "reaverDash": 33, "reaverExpose": 110}
+{"wardenCharge": 65, "wardenLinks": 5, "bulwarkCharge": 62, "bulwarkExpose": 137, "reaverCharge": 58, "reaverDash": 32, "reaverExpose": 117}
 ```
 
 奖励样本：
 
 ```json
-{"hp0": 50, "hp1": 50, "score0": 6, "score1": 6, "banner": "令旗官立旗 · 5 条鱼回防加速（先斩旗）"}
+{"hp0": 50, "hp1": 61.60866666666667, "score0": 0, "score1": 25, "banner": "令旗官倒下 · 旗阵溃散，船体回复 10%", "finished": false, "scene": "game", "wreck": false}
 ```
 
 提示横幅（去重前 20 条）：
 
 - 宝箱 · 锁扣弹开，遗物浮出水面
 - 先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它
+- 令旗官倒下 · 旗阵溃散，船体回复 10%
 - 断潮猎手：外圈换位后锁直线突刺，前摇 0.9s 画车道；横切躲开，突刺后 1.8s 易伤
 - 礁甲卫：扎根占位，正面扇形潮刺有 1s 预警；蓄力核心外露、出招后 2s 易伤，绕背打
 - 令旗官：外圈立旗，旗下鱼群加速回防；先斩旗，旗倒阵散并回血
