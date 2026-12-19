@@ -74,7 +74,7 @@ export class MenuBackdrop {
     const t0 = now();
     // P20「墨海手记」：主菜单背景统一为风暴墨海手绘海面（不再按旧主题切三套）
     if (w !== this.w || h !== this.h) this.resize(w, h);
-    this._drawInkSea(ctx, w, h, t || 0);
+    this._drawA(ctx, w, h, t || 0);
     const ms = now() - t0;
     const s = this.stats;
     s.n++;
@@ -354,7 +354,7 @@ export class MenuBackdrop {
       }
     }
     // 鱼群剪影：贴近水面的慢速游群，首屏 3 秒内可见
-    if (q > 0) this._school(ctx, ((t * 14) % (w + 320)) - 160, h * 0.70, 11, 1.4, t, tokAlpha(C.paper, 0.11));
+    if (q > 0) this._school(ctx, ((t * 14) % (w + 320)) - 160, h * 0.70, 11, 1.4, t, tokAlpha(C.bone, 0.11));
     // 斜雨丝：少量，不抢 UI
     if (q > 0) {
       ctx.strokeStyle = tokAlpha(C.boneDim, 0.12);
@@ -423,11 +423,11 @@ export class MenuBackdrop {
     for (let i = 0; i < 3; i++) {
       const y = h * (0.74 + i * 0.075);
       this._wave(ctx, w, y, 3 + i * 1.5, 90 + i * 30, i * 1.9, 0.35 + i * 0.08, t,
-        tokAlpha(C.paper, 0.1 - i * 0.02), 1);
+        tokAlpha(C.bone, 0.1 - i * 0.02), 1);
     }
 
     // 远景鱼群剪影：最慢层
-    this._school(ctx, ((t * 8) % (w + 260)) - 130, h * 0.30, 9, 1.5, t, tokAlpha(C.paper, 0.10));
+    this._school(ctx, ((t * 8) % (w + 260)) - 130, h * 0.30, 9, 1.5, t, tokAlpha(C.bone, 0.10));
 
     // 压暗 + 暗角（沿用原菜单参数）
     const k = art ? 0.66 : 1;
@@ -489,6 +489,23 @@ export class MenuBackdrop {
 
     // 近景浪花点：只在高端档保留
     if (q === 2) this._foam(ctx, w, h * 0.92, 20, t, tokAlpha(C.bone, 0.22));
+    // P21-11 动态层：鱼群剪影 + 斜雨丝（P19 暗黑电影感主视觉上的低频动效）
+    if (q > 0) {
+      this._school(ctx, ((t * 12) % (w + 300)) - 150, h * 0.70, 10, 1.4, t, tokAlpha(C.bone, 0.10));
+      ctx.save();
+      ctx.strokeStyle = tokAlpha(C.bone, 0.11);
+      ctx.lineWidth = 1;
+      const rn = q === 1 ? 6 : 12;
+      for (let i = 0; i < rn; i++) {
+        const rx = ((i * 163 + t * (34 + (i % 3) * 8)) % (w + 80)) - 40;
+        const ry = ((i * 91 + t * (66 + (i % 4) * 11)) % (h * 0.86)) - 20;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 11, ry + 30);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // 压暗 + 暗角：预烘焙，逐帧一次 drawImage（含海平线雾带）
     if (!this.scrim) this.scrim = this._buildScrim(w, h);
@@ -600,7 +617,7 @@ export class MenuBackdrop {
     if (!c) return null;
     const g = c.getContext('2d');
     const rg = g.createRadialGradient(size / 2, size / 2, 1, size / 2, size / 2, size / 2);
-    rg.addColorStop(0, tokAlpha(C.paperHi, 0.85));
+    rg.addColorStop(0, tokAlpha(C.bone, 0.85));
     rg.addColorStop(0.35, tokAlpha(C.waveHi, 0.32));
     rg.addColorStop(1, tokAlpha(C.waveHi, 0));
     g.fillStyle = rg;
@@ -682,8 +699,8 @@ export class MenuBackdrop {
     const sunX = w * 0.22, sunY = h * 0.30, R = Math.min(w, h) * 0.13;
     const sg = ctx.createRadialGradient(sunX, sunY, R * 0.2, sunX, sunY, R * 2.1);
     sg.addColorStop(0, tokAlpha(C.bone, 0.95));
-    sg.addColorStop(0.35, tokAlpha(C.paper, 0.45));
-    sg.addColorStop(1, tokAlpha(C.paper, 0));
+    sg.addColorStop(0.35, tokAlpha(C.bone, 0.45));
+    sg.addColorStop(1, tokAlpha(C.bone, 0));
     ctx.fillStyle = sg;
     ctx.fillRect(0, 0, w, h * 0.62);
 
@@ -711,12 +728,12 @@ export class MenuBackdrop {
     }
 
     // 极简鱼群
-    this._school(ctx, ((t * 12) % (w + 220)) - 110, h * 0.52, 7, 1.2, t, tokAlpha(C.paperHi, 0.55));
+    this._school(ctx, ((t * 12) % (w + 220)) - 110, h * 0.52, 7, 1.2, t, tokAlpha(C.bone, 0.55));
 
     // 波浪白线
     for (let i = 0; i < 2; i++) {
       this._wave(ctx, w, h * (0.70 + i * 0.13), 2 + i, 80, i * 3, 0.22 + i * 0.05, t,
-        tokAlpha(C.paperHi, 0.35), 1.4);
+        tokAlpha(C.bone, 0.35), 1.4);
     }
   }
 

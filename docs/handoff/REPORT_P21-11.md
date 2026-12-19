@@ -9,7 +9,17 @@
 - 推送：已推送 `deliver/P21-11`（非 force；未推 `main`/`p20/integration`）；`git ls-remote` 见 `docs/review/p21/11/ls-remote.txt`；PAT 仅经临时 `GIT_ASKPASS` 使用，未落 remote URL / commit / 报告 / 日志。
 - 证据：`docs/review/p21/11/`（`screens/` 三视口+两桌面、`compare/` 新旧对比、`icons/` 图标集、`verify_11.json` 自证、`gates/` 门禁输出、`tools/` 复跑脚本）
 
-## 0. 一句话结论
+## v1.1 口径变更（用户实机反馈：画风要暗黑系 / 背景要之前那个 / 旧船模型没用上）
+
+- 追加代码提交 SHA：`4c0d131c275826ab5b91beb7a6df9a6582c786ca`（`feat(P21-11 v1.1): 视觉回归P19暗黑电影感主视觉/黑金墨面板/复用旧完整船体模型`），已推送 `deliver/P21-11`。
+- 视觉回归：主菜单壁纸改回 **P19 暗黑电影感** 的 `assets/keyart.jpg` 全屏英雄船主视觉（`menubg._drawA/_keyart/_buildScrim`：焦点裁切 + 体积光 + 水面光斑 + 浪线 + 鱼群/斜雨），保留低频镜头漂移，不做提亮；不使用任何浅色纸卡当主视觉。
+- 主菜单 UI 改黑金/墨海：标题直接压在左侧墨色渐变上（骨白衬线 + 朱砂印 + 黄铜刻度），控制台为深墨面板 + 黄铜描边（`design/tokens.js` 的 `paper*` 语义整体映射到深墨/黄铜/骨白，不再输出米白纸面）；「手记」抽屉同步暗色。
+- 旧资产复用：`assets/keyart.jpg` / `keyart_1024.jpg` 均保留未覆盖；主菜单英雄船使用旧 keyart 完整船体；`_drawShipStage` 改为**优先绘制上一版完整船体模型** `assets/sprites/ship_{main,ram,lantern,icebreaker,fisher}_hull.png`（原色完整模型 + 矢量帆/索具/阶位构件），P20 128px 扁平阶位图降为兜底；主菜单控制台、船坞、选船均出现上一版完整船体模型（船坞预览放大到 144px；不再用单色剪影 `_iconSprite`）。
+- 证据更新：`docs/review/p21/11/screens/` 全部由 v1.1 重新实跑采集；新增 `compare/v11_menu_vs_p19_1280x720.png`（对比 P19 暗黑基线）与更新后的 `compare/menu_before_after_*.png`；`verify_11.json` 复核 5 视口：主按钮 1、次入口 2、按钮在屏内、1 次点击进局。
+- 门禁：build-gate PASS、check:text 33/0 PASS、check:pack PASS（主包 3.91MB/218 文件 ≤4MB）、ui_snapshots 18/18 PASS（按 v1.1 暗色重定基线）。
+- 未做/边界：不伪造盲测；应用图标沿用 dark keyart 船体（`docs/review/p21/11/icons/`）；主菜单不含未实装玩法。
+
+## 0. 一句话结论（v1.0 记录，v1.1 见上）
 
 主菜单换为 keyart 主视觉（船/风暴/海面/灯塔）+ 动态海面/灯火/扫光/鱼群/雨丝/镜头漂移；唯一首要按钮「出发」+ 2 个次要入口（海图/船坞），其余收进「手记」抽屉；首屏 1 秒内可见船、鱼群与「拖动转向 · 自动开炮 · 冲撞/技能」纸签；应用图标 10 尺寸成套交付；门禁全 PASS，18/18 UI 快照通过。
 
