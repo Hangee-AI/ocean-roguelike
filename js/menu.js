@@ -202,6 +202,12 @@ export class Menu {
     this.pressed = null;
     this.showHelp = false;
     this.showShipyard = false;
+    // P21-18 战前备战 2.0：起锚/模式/入口卡统一先进备战（模式/船/初始武器），确认后才进局
+    this.showPrep = false;
+    this._prepFrom = 'menu';
+    this._prepMsg = '';
+    this._prepFocus = 0;
+    this._modesFromPrep = false;
     // 船型查看层：不直接切船，先看船体与 1→3 阶构件，再决定设为在用
     this.showShipViewer = false;
     this.shipFocus = 0;
@@ -257,6 +263,12 @@ export class Menu {
       locked: false, art: s.art || 'shipMainHull', mark: s.mark || s.id,
       blueprint: s.blueprint || null,
     }));
+    try {
+      const sid = this.meta && this.meta.shipId ? this.meta.shipId() : 'sail';
+      const si = this.ships.findIndex((s) => s.id === sid);
+      if (si >= 0) this.selectedShip = si;
+    } catch (e) { /* 旧档/坏档回落帆船 */ }
+    this._normalizeShip();
     this.buttons = [];
     // 材质离屏缓存：舷窗玻璃面板按尺寸预烘焙，逐帧只 drawImage；最多留 4 张
     this._matCache = new Map();
@@ -282,9 +294,10 @@ export class Menu {
   // P19-10：同屏只保留一个模态层——任何顶层面板打开前先关掉其它面板
   _closeModals(keep = null) {
     for (const k of ['showSettings', 'showFeedback', 'showShipyard', 'showShipViewer',
-      'showBoard', 'showDaily', 'showModes', 'showLobby', 'showCodex', 'showHelp']) {
+      'showBoard', 'showDaily', 'showModes', 'showLobby', 'showCodex', 'showHelp', 'showPrep']) {
       if (k !== keep) this[k] = false;
     }
+    if (keep !== 'showModes') this._modesFromPrep = false;
     if (keep !== 'showLegal') this.showLegal = null;
   }
 
@@ -338,6 +351,7 @@ export class Menu {
     this._layoutModes();
     this._layoutDaily();
     this._layoutShipViewer();
+    this._layoutPrep();
     // P18-B5：主菜单「下一步解锁」提示条（横屏右上 / 竖屏模式牌下方）
     if (this._portrait && this._chips && this._chips[0]) {
       const c = this._chips[0];
@@ -884,6 +898,7 @@ export class Menu {
     if (this.showLegal) return this._legalTap(x, y);
     if (this.showShipViewer) return this._shipViewerTap(x, y);
     if (this.showModes) return this._modeTap(x, y);
+    if (this.showPrep) return this._prepTap(x, y);
     if (this.showSettings) return this._settingsTap(x, y);
     if (this.showCodex) return this._codexTap(x, y);
     if (this.showLobby) return this._lobbyTap(x, y);
@@ -976,8 +991,8 @@ export class Menu {
       if (hitBox(b, x, y, 5, 44)) {
         this._tapFeedback(b.id);
         if (b.id === 'help') { this._closeModals('showHelp'); this.showHelp = true; return null; }
-        // 未选独立模式时，主行动指向唯一剧情入口（海图 · 大世界）。
-        if (b.id === 'start') { this._normalizeMode(); this._lastSfx = 'ui_confirm'; return 'start'; }
+        // 起锚先进入战前备战（模式 / 船 / 初始武器），确认后才出航
+        if (b.id === 'start') { this._normalizeMode(); this._lastSfx = 'ui_confirm'; this.openPrep({ from: 'menu' }); return null; }
         if (b.id === 'world') { this._lastSfx = 'ui_confirm'; return 'world'; }
         if (b.id === 'lobby') { this._openLobby(); return null; }
         if (b.id === 'codex') {
@@ -1050,6 +1065,7 @@ export class Menu {
     if (this.showCodex) this._renderCodex(ctx);
     if (this.showLegal) this._renderLegal(ctx);
     if (this.showShipViewer) this._renderShipViewer(ctx);
+    if (this.showPrep) this._renderPrep(ctx);
     if (this.showModes) this._renderModes(ctx);
     ctx.restore();
 
@@ -3057,6 +3073,446 @@ export class Menu {
     } catch (e) { /* 解锁进度展示失败不影响船坞 */ }
   }
 
+  // ── P21-18 战前备战（模式 / 船坞选船 / 初始武器）────────────────────
+  // 所有出航入口先落到这一层；确认后才进局，避免「点了起锚直接跳过备战」。
+  openPrep(opts = {}) {
+    this._closeModals('showPrep');
+    this.showPrep = true;
+    this._prepFrom = opts.from || 'menu';
+    this._prepMsg = '';
+    this._modesFromPrep = false;
+    this._warmP20('ships');
+    try {
+      if (!this._worldSave) this._worldSave = new WorldSave();
+      this._worldSave.reload();
+    } catch (e) { /* 世界档不可用：蓝图船按未解锁展示 */ }
+    this._normalizeShip();
+    this._shipRosterCache = this._buildShipRoster();
+    this._prepFocus = Math.max(0, Math.min(this.ships.length - 1, this.selectedShip));
+    this._layoutPrep();
+    return null;
+  }
+
+  closePrep() {
+    this.showPrep = false;
+    this._prepMsg = '';
+    this._modesFromPrep = false;
+  }
+
+  _prepPool() {
+    if (this.meta && typeof this.meta.weaponPool === 'function') return this.meta.weaponPool();
+    return [];
+  }
+
+  // 本局携带预览：与 game.js _makePlayer 完全同口径（舷炮基础 + 船型起步套件 + meta.loadout）
+  _prepCarried() {
+    const shipDef = CONFIG.ships.find((s) => s.id === this.currentShipId()) || CONFIG.ships[0] || {};
+    const out = [];
+    const add = (id, lv) => {
+      if (!id || !CONFIG.weapons[id] || out.some((x) => x.id === id)) return;
+      out.push({ id, name: CONFIG.weapons[id].name || id, lv: lv || 1 });
+    };
+    add('broadside', 1);
+    for (const k of Object.keys(shipDef.kit || {})) add(k, shipDef.kit[k]);
+    for (const id of (this.meta && this.meta.loadout) || []) add(id, 1);
+    return out;
+  }
+
+  _layoutPrep() {
+    const w = this.w, h = this.h;
+    const portrait = !!this._portrait;
+    if (portrait) {
+      const side = w < 360 ? 8 : 12;
+      const p = { x: side, y: side, w: w - side * 2, h: h - side * 2 };
+      const pad = w < 360 ? 10 : 14;
+      const compact = h < 700;
+      const innerW = p.w - pad * 2;
+      this._prepPanel = p;
+      this._prepPad = pad;
+      this._prepCompact = compact;
+      this._prepClose = { x: p.x + p.w - pad - 28, y: p.y + 8, w: 28, h: 28 };
+      let y = p.y + (compact ? 12 : 18) + (compact ? 52 : 68);
+      const modeH = 44;
+      this._prepModeRow = { x: p.x + pad, y, w: innerW, h: modeH };
+      y += modeH + (compact ? 8 : 12);
+      const labelH = 16;
+      const cardsY = y + labelH;
+      const gap = w < 360 ? 5 : 7;
+      const sw = (innerW - gap * 4) / 5;
+      const shipH = compact ? 64 : 88;
+      this._prepShipRects = [];
+      for (let i = 0; i < 5; i++) {
+        this._prepShipRects.push({ x: p.x + pad + i * (sw + gap), y: cardsY, w: sw, h: shipH });
+      }
+      y = cardsY + shipH + (compact ? 6 : 10);
+      const detailH = compact ? 38 : 56;
+      this._prepShipDetail = { x: p.x + pad, y, w: innerW, h: detailH };
+      y += detailH + (compact ? 10 : 16);
+      const wy = y + labelH;
+      const wgap = w < 360 ? 5 : 7;
+      const ww = (innerW - wgap * 2) / 3;
+      const wh = compact ? 46 : 60;
+      this._prepWeaponRects = [];
+      for (let i = 0; i < 6; i++) {
+        this._prepWeaponRects.push({
+          x: p.x + pad + (i % 3) * (ww + wgap),
+          y: wy + Math.floor(i / 3) * (wh + wgap),
+          w: ww, h: wh,
+        });
+      }
+      y = wy + wh * 2 + wgap + (compact ? 10 : 14);
+      const footH = 48;
+      const footY = p.y + p.h - pad - footH;
+      const gapF = compact ? 8 : 12;
+      const previewH = Math.max(44, Math.min(compact ? 108 : 260, footY - gapF - y));
+      this._prepPreview = { x: p.x + pad, y, w: innerW, h: previewH };
+      const bw = (innerW - 10) / 2;
+      this._prepBack = { x: p.x + pad, y: footY, w: bw, h: footH, id: 'prepBack' };
+      this._prepGo = { x: p.x + pad + bw + 10, y: footY, w: bw, h: footH, id: 'prepGo' };
+      return;
+    }
+    const compact = h < 560;
+    const pad = compact ? 20 : 28;
+    const pw = Math.min(w - (compact ? 48 : 64), 1080);
+    const ph = Math.min(h - (compact ? 32 : 56), compact ? 500 : 620);
+    const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
+    const headH = compact ? 60 : 84;
+    const footH = compact ? 42 : 48;
+    const contentY = p.y + headH;
+    const footY = p.y + p.h - pad - footH;
+    const colGap = compact ? 18 : 28;
+    const leftW = Math.floor((pw - pad * 2 - colGap) * 0.48);
+    const rightX = p.x + pad + leftW + colGap;
+    const rightW = pw - pad * 2 - leftW - colGap;
+    this._prepPanel = p;
+    this._prepPad = pad;
+    this._prepCompact = compact;
+    this._prepClose = { x: p.x + p.w - 42, y: p.y + 12, w: 30, h: 30 };
+    this._prepModeRow = { x: rightX, y: contentY, w: rightW, h: compact ? 40 : 46 };
+    const cardsY = contentY + (compact ? 22 : 28);
+    const sgap = 6;
+    const sw = (leftW - sgap * 4) / 5;
+    const sh = compact ? 64 : 104;
+    this._prepShipRects = [];
+    for (let i = 0; i < 5; i++) {
+      this._prepShipRects.push({ x: p.x + pad + i * (sw + sgap), y: cardsY, w: sw, h: sh });
+    }
+    const dy = cardsY + sh + (compact ? 10 : 14);
+    this._prepShipDetail = { x: p.x + pad, y: dy, w: leftW, h: Math.max(80, footY - (compact ? 10 : 14) - dy) };
+    let ry = contentY + this._prepModeRow.h + (compact ? 8 : 12);
+    const wy = ry + 16;
+    const wgap = 8;
+    const ww = (rightW - wgap * 2) / 3;
+    const wh = compact ? 58 : 82;
+    this._prepWeaponRects = [];
+    for (let i = 0; i < 6; i++) {
+      this._prepWeaponRects.push({
+        x: rightX + (i % 3) * (ww + wgap),
+        y: wy + Math.floor(i / 3) * (wh + wgap),
+        w: ww, h: wh,
+      });
+    }
+    const py = wy + wh * 2 + wgap + (compact ? 10 : 14);
+    this._prepPreview = { x: rightX, y: py, w: rightW, h: Math.max(44, footY - 22 - py) };
+    const bw = compact ? 150 : 190;
+    this._prepBack = { x: p.x + p.w - pad - bw * 2 - 12, y: footY, w: bw, h: footH, id: 'prepBack' };
+    this._prepGo = { x: p.x + p.w - pad - bw, y: footY, w: bw, h: footH, id: 'prepGo' };
+  }
+
+  _openModesFromPrep() {
+    this._closeModals('showModes');
+    this.showPrep = true;
+    this._modesFromPrep = true;
+    this.showModes = true;
+    this._layoutModes();
+    this._lastSfx = 'ui_btn';
+  }
+
+  _prepConfirm() {
+    this._normalizeShip();
+    const ship = this.ships[this.selectedShip];
+    if (ship && this.meta && this.meta.setShip && this.meta.shipId() !== ship.id) this.meta.setShip(ship.id);
+    this.closePrep();
+    this._lastSfx = 'ui_confirm';
+    return 'start';
+  }
+
+  _prepTap(x, y) {
+    const hit = (r) => hitBox(r, x, y, 0, 44);
+    const p = this._prepPanel;
+    if (hit(this._prepClose) || hit(this._prepBack)) { this.closePrep(); this._lastSfx = 'ui_cancel'; return null; }
+    if (hit(this._prepGo)) return this._prepConfirm();
+    if (hit(this._prepModeRow)) { this._openModesFromPrep(); return null; }
+    const roster = this._shipRoster();
+    for (let i = 0; i < (this._prepShipRects || []).length; i++) {
+      if (!hit(this._prepShipRects[i])) continue;
+      const ship = roster[i];
+      if (!ship) return null;
+      this._tapFeedback(`prepShip${i}`);
+      this._prepFocus = i;
+      if (!ship.owned || !ship.selectable) {
+        const ul = this._shipUnlockInfo(ship);
+        this._prepMsg = `未解锁 · ${ul.condition} · ${ul.progress}`;
+        this._lastSfx = 'ui_error';
+        return null;
+      }
+      const idx = this.ships.findIndex((s) => s.id === ship.id);
+      if (idx >= 0) {
+        this.selectedShip = idx;
+        if (this.meta && this.meta.setShip) this.meta.setShip(ship.id);
+        this._prepMsg = `已设为在用 · ${ship.name}`;
+        this._lastSfx = 'ui_toggle';
+      }
+      return null;
+    }
+    const pool = this._prepPool();
+    for (let i = 0; i < (this._prepWeaponRects || []).length; i++) {
+      if (!hit(this._prepWeaponRects[i])) continue;
+      const it = pool[i];
+      if (!it) return null;
+      this._tapFeedback(`prepWpn${i}`);
+      if (!it.unlocked) {
+        const node = CONFIG.meta.upgrades[it.node] || {};
+        this._prepMsg = `未解锁 · 在船坞解锁「${node.name || it.name}」`;
+        this._lastSfx = 'ui_error';
+        return null;
+      }
+      const maxN = (CONFIG.buildFocus && CONFIG.buildFocus.loadoutMax) || 2;
+      const st = this.meta.toggleEquip(it.id);
+      if (st === 'full') { this._prepMsg = `本局最多携带 ${maxN} 把初始武器 · 先卸下一把`; this._lastSfx = 'ui_error'; }
+      else if (st === true) { this._prepMsg = `已携带 · ${it.name}`; this._lastSfx = 'ui_toggle'; }
+      else if (st === false) { this._prepMsg = `已卸下 · ${it.name}`; this._lastSfx = 'ui_toggle'; }
+      return null;
+    }
+    if (!p || x < p.x || x > p.x + p.w || y < p.y || y > p.y + p.h) { this.closePrep(); this._lastSfx = 'ui_cancel'; }
+    return null;
+  }
+
+  _renderPrep(ctx) {
+    const T = theme();
+    const p = this._prepPanel;
+    if (!p) return;
+    const portrait = !!this._portrait;
+    const compact = !!this._prepCompact;
+    const pad = this._prepPad;
+    const roster = this._shipRoster();
+    if (!roster.length) return;
+    const selIdx = Math.max(0, Math.min(this.ships.length - 1, this.selectedShip));
+    const selShip = this.ships[selIdx] || this.ships[0] || {};
+    const curStage = this._shipStage();
+    const focusIdx = Math.max(0, Math.min(roster.length - 1, this._prepFocus));
+    const ship = roster[focusIdx] || roster[0];
+    const modeItem = this._modeItem() || {};
+    const maxN = (CONFIG.buildFocus && CONFIG.buildFocus.loadoutMax) || 2;
+    const pool = this._prepPool();
+    const equippedN = pool.filter((it) => it.equipped).length;
+    const msgs = this._prepMsg;
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, this.w, this.h);
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+    // 页眉
+    this._kicker(ctx, 'D R Y  D O C K  ·  P R E P A R E', p.x + pad, p.y + (portrait ? (compact ? 20 : 26) : (compact ? 22 : 28)), T.accentA(0.64));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${portrait ? (compact ? 24 : 30) : (compact ? 24 : 32)}px ${T.font}`;
+    _snapText(ctx, '战前备战', p.x + pad, p.y + (portrait ? (compact ? 46 : 60) : (compact ? 48 : 64)));
+    if (!portrait) {
+      ctx.fillStyle = T.dim;
+      ctx.font = `12px ${T.font}`;
+      _snapText(ctx, '选船 · 初始武器 · 确认后出航', p.x + pad + 150, p.y + (compact ? 46 : 58), p.w - pad * 2 - 210);
+    }
+    this._drawCloseX(ctx, this._prepClose, T);
+
+    // 航程（模式）行：复用主菜单模式面板，选完回到备战
+    const mr = this._prepModeRow;
+    this._card(ctx, mr.x, mr.y, mr.w, mr.h, { r: 8 });
+    const msz = Math.min(22, mr.h - 14);
+    this._modeIcon(ctx, modeItem.id || 'solo', mr.x + 10 + msz / 2, mr.y + mr.h / 2, msz, T.ink);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = T.dim;
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, '模式', mr.x + 12 + msz + 8, mr.y + mr.h / 2 + 1);
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${mr.h >= 44 ? 14 : 12}px ${T.font}`;
+    _snapText(ctx, modeItem.name || '单人清图', mr.x + 48 + msz, mr.y + mr.h / 2 + 1, mr.w - 100);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = T.accentA(0.9);
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, '切换 ›', mr.x + mr.w - 10, mr.y + mr.h / 2 + 1, 48);
+
+    const sectionLabel = (text, y, right, xLeft, xRight) => {
+      const lx = xLeft != null ? xLeft : p.x + pad;
+      const rx = xRight != null ? xRight : p.x + p.w - pad;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.accentA(0.82);
+      ctx.font = `bold 10px ${T.font}`;
+      _snapText(ctx, text, lx, y, Math.max(40, rx - lx - 90));
+      if (right) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.dim;
+        ctx.font = `10px ${T.font}`;
+        _snapText(ctx, right, rx, y, Math.max(40, rx - lx - 60));
+      }
+    };
+
+    // 船坞：5 艘船完整模型（不用剪影）+ 未解锁态 + 焦点详情
+    const shipLabelY = (this._prepShipRects[0] || { y: p.y }).y - 6;
+    const shipRightX = portrait ? null : (this._prepShipRects[4] ? this._prepShipRects[4].x + this._prepShipRects[4].w : null);
+    sectionLabel('船坞 · 选择船型', shipLabelY, `${roster.length} 艘 · 点选设为在用`, null, shipRightX);
+    for (let i = 0; i < (this._prepShipRects || []).length; i++) {
+      const r = this._prepShipRects[i];
+      const sh = roster[i];
+      if (!sh) continue;
+      const inUse = this._shipInUse(sh);
+      const focused = i === focusIdx;
+      const press = this.pressed && this.pressed.id === `prepShip${i}`;
+      this._card(ctx, r.x, r.y + (press ? 1 : 0), r.w, r.h, { active: focused, r: 8 });
+      const topPad = 3;
+      const nameH = 14;
+      const box = { x: r.x + 3, y: r.y + topPad, w: r.w - 6, h: Math.max(16, r.h - nameH - topPad - 2) };
+      // 完整模型：锁定态只压暗不改成剪影
+      this._drawShipStage(ctx, sh, curStage, box, {
+        locked: false, alpha: sh.owned ? 0.98 : 0.42, color: sh.tint,
+      });
+      if (!sh.owned) {
+        drawTag(ctx, '未解锁', r.x + 3, r.y + 3, { size: 8, tone: 'danger', padX: 2, h: 12 });
+        this._shipLock(ctx, r.x + r.w - 10, r.y + 10, 10, T.faint);
+      } else if (inUse) {
+        drawTag(ctx, '在用', r.x + 3, r.y + 3, { size: 8, tone: 'accent', padX: 2, h: 12 });
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = inUse ? T.accent : sh.owned ? T.ink : T.faint;
+      ctx.font = `bold ${r.w < 62 ? 9 : 10}px ${T.font}`;
+      _snapText(ctx, sh.name, r.x + r.w / 2, r.y + r.h - 6, r.w - 4);
+    }
+
+    // 焦点船详情：特性 / 数值 / 开局套件 / 未解锁条件
+    const d = this._prepShipDetail;
+    this._card(ctx, d.x, d.y, d.w, d.h, { r: 8 });
+    const dInUse = this._shipInUse(ship);
+    const dInfo = this._shipUnlockInfo(ship);
+    const dtx = d.x + 10, dtw = d.w - 20;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    if (d.h < 70) {
+      const st = !ship.owned ? '未解锁' : dInUse ? '在用' : '可选用';
+      ctx.fillStyle = ship.owned ? T.ink : T.faint;
+      ctx.font = `bold 11px ${T.font}`;
+      _snapText(ctx, `${ship.name} · ${st}`, dtx, d.y + 15, dtw);
+      ctx.fillStyle = ship.owned ? T.dim : E1.note;
+      ctx.font = `10px ${T.font}`;
+      const l2 = ship.owned ? `特性：${ship.feature || ship.desc || ''}` : `解锁：${dInfo.condition} · ${dInfo.progress}`;
+      _snapText(ctx, this._fitText(ctx, l2, dtw), dtx, d.y + 31, dtw);
+    } else {
+      const lh = d.h > 150 ? 17 : 15;
+      let yy = d.y + 18;
+      const st = !ship.owned ? '未解锁' : dInUse ? '在用' : '可选用';
+      ctx.fillStyle = ship.owned ? T.ink : T.faint;
+      ctx.font = `bold ${portrait ? 14 : 15}px ${T.font}`;
+      _snapText(ctx, `${ship.name} · ${st}`, dtx, yy, dtw);
+      yy += lh + 4;
+      ctx.font = `11px ${T.font}`;
+      if (!ship.owned) {
+        ctx.fillStyle = E1.note;
+        const lines = this._wrap(ctx, `解锁：${dInfo.condition} · ${dInfo.progress}`, dtw, 2);
+        lines.forEach((ln, i) => _snapText(ctx, ln, dtx, yy + i * lh, dtw));
+      } else {
+        ctx.fillStyle = T.dim;
+        const feat = this._wrap(ctx, `特性：${ship.feature || ship.desc || ''}`, dtw, 2);
+        feat.forEach((ln, i) => _snapText(ctx, ln, dtx, yy + i * lh, dtw));
+        yy += feat.length * lh + 2;
+        if (yy < d.y + d.h - 30) {
+          ctx.fillStyle = T.dim;
+          const kitTxt = ship.kitNames && ship.kitNames.length ? `开局套件：${ship.kitNames.join(' / ')}` : '开局套件：无';
+          _snapText(ctx, this._fitText(ctx, kitTxt, dtw), dtx, yy, dtw);
+          yy += lh;
+        }
+        if (yy < d.y + d.h - 28) {
+          const s2 = this._shipStats(ship, this.meta.level('hull'), this.meta.level('sail'));
+          ctx.fillStyle = T.faint;
+          ctx.font = `10px ${T.font}`;
+          _snapText(ctx, `航速 ${s2.speed} · 转向 ${s2.turn.toFixed(1)} · 船体 ${s2.hp}`, dtx, yy, dtw);
+        }
+      }
+      if (d.h > 84) {
+        ctx.fillStyle = T.accentA(0.86);
+        ctx.font = `10px ${T.font}`;
+        const tip = ship.owned
+          ? (dInUse ? '当前在用：开局即按此船规则生效' : '点击「设为在用」后开局生效')
+          : '图纸船：首通对应海域后解锁，可设为在用';
+        _snapText(ctx, this._fitText(ctx, tip, dtw), dtx, d.y + d.h - 12, dtw);
+      }
+    }
+
+    // 初始武器：6 个船坞解锁位；已解锁可点选 1–2 把，未解锁明确标出
+    const wLabelY = (this._prepWeaponRects[0] || { y: p.y }).y - 6;
+    const wLeftX = portrait ? null : (this._prepWeaponRects[0] ? this._prepWeaponRects[0].x : null);
+    sectionLabel(`初始武器 · 选 1–${maxN} 把`, wLabelY, `已选 ${equippedN}/${maxN}`, wLeftX, null);
+    for (let i = 0; i < (this._prepWeaponRects || []).length; i++) {
+      const r = this._prepWeaponRects[i];
+      const it = pool[i];
+      if (!it) continue;
+      const press = this.pressed && this.pressed.id === `prepWpn${i}`;
+      this._card(ctx, r.x, r.y + (press ? 1 : 0), r.w, r.h, { active: it.equipped, r: 8, alpha: it.unlocked ? 1 : 0.62 });
+      const tx = r.x + 8, tw = r.w - 16;
+      const tall = r.h >= 70;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = !it.unlocked ? T.faint : T.ink;
+      ctx.font = `bold ${tall ? 13 : 10}px ${T.font}`;
+      _snapText(ctx, it.name, tx, r.y + (tall ? 30 : 18), tw);
+      ctx.fillStyle = !it.unlocked ? T.faint : (it.equipped ? T.accent : T.dim);
+      ctx.font = `${tall ? 10 : 9}px ${T.font}`;
+      const status = !it.unlocked ? '未解锁 · 船坞' : it.equipped ? '已携带' : '点击携带';
+      _snapText(ctx, this._fitText(ctx, status, tw), tx, r.y + (tall ? 54 : 35), tw);
+      if (it.equipped) {
+        ctx.fillStyle = T.accent;
+        ctx.beginPath();
+        ctx.arc(r.x + r.w - 10, r.y + 10, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 本局携带预览：与局内开局 HUD/配置同口径
+    const pr = this._prepPreview;
+    this._card(ctx, pr.x, pr.y, pr.w, pr.h, { r: 8 });
+    const carried = this._prepCarried();
+    const names = carried.map((x) => `${x.name}${x.lv > 1 ? `×${x.lv}` : ''}`).join(' · ') || '舷侧火炮';
+    ctx.font = `bold ${pr.h >= 90 ? 12 : 11}px ${T.font}`;
+    const lines = this._wrap(ctx, names, pr.w - 20, pr.h > 70 ? 3 : 2);
+    const lh = pr.h >= 90 ? 16 : 14;
+    const totalH = 16 + 6 + lines.length * lh + 6 + 13;
+    let py = pr.y + Math.max(10, (pr.h - totalH) / 2);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.accentA(0.9);
+    ctx.font = `bold 10px ${T.font}`;
+    _snapText(ctx, '本 局 携 带', pr.x + 10, py + 10, pr.w * 0.45);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = T.dim;
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, `${modeItem.name || '单人清图'} · ${selShip.name || '帆船'}`, pr.x + pr.w - 10, py + 10, pr.w * 0.5);
+    py += 16 + 6 + 4;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${pr.h >= 90 ? 12 : 11}px ${T.font}`;
+    lines.forEach((ln, i) => _snapText(ctx, ln, pr.x + 10, py + i * lh, pr.w - 20));
+    py += lines.length * lh + 2;
+    ctx.fillStyle = msgs ? T.accent : T.dim;
+    ctx.font = `10px ${T.font}`;
+    _snapText(ctx, this._fitText(ctx, msgs || '确认后按此配置开局 · 局内首帧武器与此一致', pr.w - 20), pr.x + 10, py + 12, pr.w - 20);
+
+    // 底部：返回 / 确认出航（仅两个操作按钮，X 为通用关闭）
+    this._actionBtn(ctx, this._prepBack, '返回', 'ghost', portrait ? 13 : 14);
+    this._actionBtn(ctx, this._prepGo, '确认出航', 'primary', portrait ? 14 : 15);
+    ctx.restore();
+  }
+
   // ── 船型查看层：船体实体/剪影、1→3 阶构件、当前数值与下一阶材料 ──
   _layoutShipViewer() {
     const w = this.w, h = this.h;
@@ -3286,7 +3742,11 @@ export class Menu {
   // 当前在用船型：蓝图船未解锁/旧档缺失时回落到基础船，避免"看得到选不了/选了不生效"。
   _normalizeShip() {
     const s = this.ships[this.selectedShip];
-    if (!s || !this._shipDefOwned(s)) this.selectedShip = 0;
+    if (!s || !this._shipDefOwned(s)) {
+      this.selectedShip = 0;
+      const fallback = (this.ships[0] || {}).id || 'sail';
+      if (this.meta && this.meta.shipId && this.meta.shipId() !== fallback && this.meta.setShip) this.meta.setShip(fallback);
+    }
   }
 
   currentShipId() {
@@ -3354,6 +3814,7 @@ export class Menu {
     const idx = this.ships.findIndex((s) => s.id === ship.id);
     if (idx >= 0) {
       this.selectedShip = idx;
+      if (this.meta && this.meta.setShip) this.meta.setShip(ship.id);
       this._shipMsg = '已设为在用';
     }
   }
@@ -4276,7 +4737,8 @@ export class Menu {
       }
       this.selectedMode = mi;
       this._normalizeMode();
-      return 'start';
+      this.openPrep({ from: 'entry' });
+      return null;
     }
     return null;
   }
@@ -4357,7 +4819,7 @@ export class Menu {
     const p = this._modePanel;
     const inClose = hitBox(this._modeClose, x, y, 0, 44);
     const inPanel = p && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
-    if (inClose || !inPanel) { this.showModes = false; return null; }
+    if (inClose || !inPanel) { this.showModes = false; this._modesFromPrep = false; return null; }
     for (let i = 0; i < this._modeRows.length; i++) {
       const r = this._modeRows[i];
       if (!hitBox(r, x, y, 0, 44)) continue;
@@ -4370,8 +4832,10 @@ export class Menu {
       this.selectedMode = it ? it.i : -1;
       this._normalizeMode();
       this.showModes = false;
-      // ≤2 次点击进场：主菜单点模式牌（1）→ 点航程行（2）直接启航
-      return 'start';
+      if (this._modesFromPrep) { this._modesFromPrep = false; return null; }
+      // 选完航程先进战前备战确认船与初始武器，不再一键跳过备战
+      this.openPrep({ from: 'mode' });
+      return null;
     }
     return null;
   }

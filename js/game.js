@@ -299,9 +299,9 @@ export class Game {
             this.menu.showLobby = true;
             this.menu.requestRematch();
           } else {
+            // P21-18：再战复用上次模式/船/初始武器，但仍先回战前备战确认/可改
             this._settleRun();
-            this._noviceArmed = true;
-            this.startRun();
+            this._prepareAgain();
           }
         }
         else if (act === 'menu') { this._settleRun(); this._toMenu(); }
@@ -988,7 +988,14 @@ export class Game {
       this.menu.showLobby = false;
       this.menu.showShipyard = false;
       this.menu.showBoard = false;
+      this.menu.showPrep = false;
     }
+  }
+
+  // P21-18 再战：回主菜单并打开战前备战（沿用上次配置，确认/可改后才出航）
+  _prepareAgain() {
+    this._toMenu();
+    if (this.menu && typeof this.menu.openPrep === 'function') this.menu.openPrep({ from: 'again' });
   }
 
   // 开局阶数：船坞「加固船肋 / 改良风帆」共同决定，1 + min(船肋, 风帆)，最高第 2 阶。

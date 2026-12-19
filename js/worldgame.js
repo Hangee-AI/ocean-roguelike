@@ -164,8 +164,21 @@ export class WorldGame extends LonglineGame {
     super.startRun();
   }
 
+  // P21-18 再战：保留本次海域上下文，但先回战前备战确认/修改配置再出航
+  _prepareAgain() {
+    this._keepWorldForPrep = true;
+    this._toMenu();
+    this._keepWorldForPrep = false;
+    if (this.menu && typeof this.menu.openPrep === 'function') this.menu.openPrep({ from: 'again' });
+  }
+
   // 结算后回港：剧情航次直接回到海图，让玩家看到「下一步」而不是先回主菜单。
   _toMenu() {
+    if (this._keepWorldForPrep) {
+      super._toMenu();
+      try { if (this.worldSave) { this.worldSave.reload(); this.world.sync(this.worldSave); } } catch (e) { /* ignore */ }
+      return;
+    }
     const fromWorld = !!this._worldRegion && !this._worldQuick;
     this._worldRegion = null;
     this._worldQuick = false;
