@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<title>怒潮孤帆 · P21 仿真采集壳（完整 ContractGame，无渲染）</title>
+<base href="/" />
+<style>html,body{margin:0;padding:0;background:#0a0f12;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<script>
+  // 完整入口（ContractGame）的最小 tt 垫片：无渲染、无 DOM 交互，只让真实游戏逻辑跑起来。
+  window.__errs = [];
+  window.addEventListener('error', (e) => window.__errs.push(String(e.message || e)));
+  window.addEventListener('unhandledrejection', (e) => window.__errs.push(String(e.reason || e)));
+  const W = 960, H = 540;
+  const touchHandlers = { start: [], move: [], end: [], cancel: [] };
+  const canvasList = [];
+  window.__makeCanvas = () => {
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    canvasList.push(c);
+    return c;
+  };
+  const canvas = window.__makeCanvas();
+  document.body.appendChild(canvas);
+  window.__canvas = canvas;
+  window.tt = {
+    createCanvas() { return window.__makeCanvas(); },
+    createImage() { return new Image(); },
+    getSystemInfoSync() {
+      return { windowWidth: W, windowHeight: H, screenWidth: W, screenHeight: H, pixelRatio: 1,
+        platform: 'devtools', model: 'sim', system: 'sim', benchmarkLevel: 60, memorySize: 8192 };
+    },
+    getLaunchOptionsSync() { return { query: {} }; },
+    getStorageSync(k) {
+      try { const s = localStorage.getItem(k); if (!s) return ''; try { return JSON.parse(s); } catch (e) { return s; } }
+      catch (e) { return ''; }
+    },
+    setStorageSync(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    removeStorageSync(k) { try { localStorage.removeItem(k); } catch (e) {} },
+    onTouchStart(fn) { touchHandlers.start.push(fn); },
+    onTouchMove(fn) { touchHandlers.move.push(fn); },
+    onTouchEnd(fn) { touchHandlers.end.push(fn); },
+    onTouchCancel(fn) { touchHandlers.cancel.push(fn); },
+    onError(fn) {}, onShow(fn) {}, onHide(fn) {},
+    vibrateShort() {}, shareAppMessage() {},
+    getGameRecorderManager() { return null; },
+    createRewardedVideoAd: null,
+    createWebAudioContext: () => null,
+    getAudioContext: () => null,
+  };
+</script>
+<script type="module">
+import { ContractGame } from '/js/contracts.js';
+import { CONFIG } from '/js/config.js';
+import { WEAPON_ORDER, EVOLUTIONS, ITEM_ORDER, P18_NEW } from '/js/codexdata.js';
+import { CONTRACT_ORDER as C_ORDER } from '/js/contracts.js';
+import { FishSchool } from '/js/fish.js';
+
+const SIM_VERSION = 'p21-sim-1';
+const PASSIVES = new Set(['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle']);
+const EVO_PAIRS = {};
+for (const e of EVOLUTIONS || []) EVO_PAIRS[e.weapon] = e.passive;
+
+// 只读观测：记录真实刷鱼（含精英词缀 / 三类新敌人），不改任何生成或数值。
+window.__p21Spawn = { kinds: {}, affixes: {}, total: 0 };
+const _origMakeKind = FishSchool.prototype._makeKind;
+FishSchool.prototype._makeKind = function p21MakeKind(x, y, forceKind, stage, hpMul) {
+  const f = _origMakeKind.call(this, x, y, forceKind, stage, hpMul);
+  if (f) {
+    const st = window.__p21Spawn;
+    st.total++;
+    st.kinds[f.kind] = (st.kinds[f.kind] || 0) + 1;
+    if (f.kind === 'elite') {
+      const a = f.affix || 'none';
+      st.affixes[a] = (st.affixes[a] || 0) + 1;
+    }
+  }
+  return f;
+};
+
+let game = null;
+let activeLog = null;
+
+function hashString(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+function pickChoice(g, profile) {
+  const chs = g.levelup.choices;
+  if (!chs || !chs.length) return false;
+  const pref = profile.pref || [];
+  const p = g.players[0];
+  if (!p) return false;
+  const P = p.weapons || {};
+  const W = CONFIG.weapons || {};
+  const EVO = CONFIG.evolution || { weaponLv: 2, passiveLv: 1 };
+  const bot = g.__bot || (g.__bot = { lastId: null, streak: 0, rerollLv: -1 });
+  const lvNow = (g.director && g.director.level) || p.level || 0;
+  const repairAt = CONFIG.items.maxCarry > 0 ? (profile.repairAt ?? 0.32) : (profile.repairAtNoItems ?? 0.55);
+  const lowHp = !p.wreck && p.ship.hp < p.ship.maxHp * repairAt;
+  const maxOf = (id) => (W[id] && W[id].maxLevel) || 3;
+  const branchPref = profile.branchPref || [];
+  const fixed = !!profile.fixed;
+  const scoreOf = (c) => {
+    if (c.evolve) {
+      const title = String(c.title || '');
+      if (branchPref.length && branchPref.some((s) => title.includes(s))) return 1.2e6;
+      return 1e6;
+    }
+    const id = c.kind || c.id;
+    if (id === 'repair') return lowHp ? 2e5 : 20;
+    const cur = P[id] || 0;
+    if (cur >= maxOf(id)) return -1e6;
+    let s = fixed ? 30 : 60;
+    const k = pref.indexOf(id);
+    if (k >= 0) s = 1000 - k * 10;
+    if (PASSIVES.has(id)) {
+      let need = false;
+      for (const [wep, pas] of Object.entries(EVO_PAIRS)) {
+        if (pas === id && (P[wep] || 0) >= (EVO.weaponLv || 2) && cur < (EVO.passiveLv || 1)) need = true;
+      }
+      s += need ? (fixed ? 300 : 900) : 40;
+    } else if (EVO_PAIRS[id]) {
+      const pc = P[EVO_PAIRS[id]] || 0;
+      if (pc >= (EVO.passiveLv || 1) && cur === (EVO.weaponLv || 2) - 1) s += 700;
+      else if (pc >= (EVO.passiveLv || 1) && cur >= (EVO.weaponLv || 2)) s += 500;
+      if (pc < (EVO.passiveLv || 1) && cur >= (EVO.weaponLv || 2)) s -= 150;
+    }
+    if (id === bot.lastId && bot.streak >= 2) s -= 500;
+    if (profile.focusId && id === profile.focusId) s += 5000;
+    return s;
+  };
+  const scores = chs.map((c, i) => {
+    if (!c || c.picked || (g.levelup.pickedSet && g.levelup.pickedSet.has(i))) return -1e7;
+    if (g._choiceLegal && !g._choiceLegal(p, c)) return -1e7;
+    return scoreOf(c);
+  });
+  const unpicked = scores.map((s, i) => (s > -1e6 ? i : -1)).filter((i) => i >= 0);
+  if (!unpicked.length) { g.levelup._hardClose(); return true; }
+  const allDead = scores.every((s) => s <= -1e5);
+  const canReroll = g._freeReroll > 0 && g._rerollState && !g._rerollState.used
+    && bot.rerollLv !== lvNow
+    && (!g.levelup.picksRequired || g.levelup.picksLeft >= g.levelup.picksRequired);
+  if (allDead && canReroll) { bot.rerollLv = lvNow; g._rerollChoices(); return true; }
+  let best = unpicked[0], bestScore = -Infinity;
+  for (const i of unpicked) if (scores[i] > bestScore) { bestScore = scores[i]; best = i; }
+  const picked = chs[best];
+  const pid = picked.kind || picked.id;
+  if (pid === bot.lastId) bot.streak += 1; else { bot.lastId = pid; bot.streak = 1; }
+  g._pickChoice(best);
+  return true;
+}
+
+function steer(g, p, profile) {
+  const s = p.ship;
+  const lastDx = p.__ldx || 0, lastDy = p.__ldy === undefined ? 1 : p.__ldy;
+  const engage = +(profile.engage ?? g.__engage ?? 2);
+  const bossNow = g.boss && g.boss.active ? g.boss : null;
+  const recoverNow = !!bossNow && bossNow.state === 'recover';
+  const fishes = g.fishSchool ? g.fishSchool.fishes : [];
+  const threats = [];
+  for (const f of fishes) {
+    if (f.dead) continue;
+    const dx = f.x - s.x, dy = f.y - s.y;
+    const d = Math.hypot(dx, dy);
+    const r = f.kind === 'puffer' || f.kind === 'angler' ? 270 : 135;
+    if (d < r) threats.push({ dx, dy, d, r, kind: f.kind });
+  }
+  for (const r of (g.mapGen && g.mapGen.map && g.mapGen.map.rocks) || []) {
+    if (!r.tentacle) continue;
+    if (engage >= 1 && recoverNow) continue;
+    const dx = r.x - s.x, dy = r.y - s.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 170) threats.push({ dx, dy, d, r: 170, kind: 'tentacle' });
+  }
+  let orb = null, od = 1e18;
+  for (const o of g.xpOrbs) {
+    const dx = o.x - s.x, dy = o.y - s.y, d2 = dx * dx + dy * dy;
+    if (d2 < od) { od = d2; orb = o; }
+  }
+  let item = null, idist = 1e18;
+  if (CONFIG.items.maxCarry > 0 && p.items.length < CONFIG.items.maxCarry) {
+    for (const n of g.itemNodes || []) {
+      if (n.taken) continue;
+      const dx = n.x - s.x, dy = n.y - s.y, d2 = dx * dx + dy * dy;
+      if (d2 < idist) { idist = d2; item = n; }
+    }
+  }
+  const boss = g.boss && g.boss.active ? g.boss : null;
+  const storm = g.storm || null;
+  const sr = storm ? g.stormRadius() : 0;
+  const m = 260;
+  let bestAng = 0, bestScore = -1e18;
+  const N = 20;
+  for (let k = 0; k < N; k++) {
+    const a = (k / N) * Math.PI * 2;
+    const cx = Math.cos(a), cy = Math.sin(a);
+    let sc = 0;
+    for (const t of threats) {
+      const ux = t.dx / (t.d || 1), uy = t.dy / (t.d || 1);
+      const toward = cx * ux + cy * uy;
+      let w = t.d < 80 ? 4.2 : t.kind === 'puffer' ? 3.2 : t.kind === 'angler' ? 3.0 : t.kind === 'tentacle' ? 3.0 : 2.0;
+      if (engage >= 1 && recoverNow) w *= 0.12;
+      sc -= toward * w * (1 - t.d / (t.r || 240));
+    }
+    if (orb) {
+      const dx = orb.x - s.x, dy = orb.y - s.y, d = Math.hypot(dx, dy) || 1;
+      sc += (cx * dx / d + cy * dy / d) * 1.9;
+    }
+    if (item) {
+      const dx = item.x - s.x, dy = item.y - s.y, d = Math.hypot(dx, dy) || 1;
+      sc += (cx * dx / d + cy * dy / d) * 0.85;
+    }
+    if (storm) {
+      const dx = storm.cx - s.x, dy = storm.cy - s.y, d = Math.hypot(dx, dy) || 1;
+      const w = d > sr * 0.72 ? 2.6 : 0.15;
+      sc += (cx * dx / d + cy * dy / d) * w;
+    }
+    if (boss) {
+      const dx = boss.x - s.x, dy = boss.y - s.y, d = Math.hypot(dx, dy) || 1;
+      const ux = dx / d, uy = dy / d;
+      const towardBoss = cx * ux + cy * uy;
+      if (boss.state === 'recover') {
+        const w = engage >= 1 ? 4.0 : 1.5;
+        const near = engage >= 1 ? 60 : 150;
+        if (d > near) sc += towardBoss * w;
+      } else if (engage >= 2 && (boss.state === 'telegraph' || boss.state === 'sweep' || boss.state === 'rise')) {
+        const ring = 350;
+        if (d > ring + 40) sc += towardBoss * 3.2;
+        else if (d < ring - 40) sc -= towardBoss * 3.2;
+      } else if (d < 480) {
+        sc -= towardBoss * (boss.state === 'sweep' || boss.state === 'telegraph' ? 4.0 : 2.8);
+      }
+    }
+    if (s.x < m) sc += cx * 1.5;
+    if (s.x > CONFIG.world.width - m) sc -= cx * 1.5;
+    if (s.y < m) sc += cy * 1.5;
+    if (s.y > CONFIG.world.height - m) sc -= cy * 1.5;
+    sc += 0.28 * (cx * lastDx + cy * lastDy);
+    if (sc > bestScore) { bestScore = sc; bestAng = a; }
+  }
+  p.__ldx = Math.cos(bestAng);
+  p.__ldy = Math.sin(bestAng);
+  g.input.channels[p.id] = { active: true, dx: p.__ldx, dy: p.__ldy, mag: 1 };
+
+  // 动作轴：按冲刺键的玩家（与既有 648 bot 一致）
+  if (profile.useDash !== false && p.actions && p.actions.dashCd <= 0 && s.hp > 0) {
+    const tNow = g.director ? g.director.time : 0;
+    const nearDash = threats.some((t) => t.d < 150);
+    if (nearDash || (tNow - (p.__dashAt || -9)) > 4.2) {
+      p.__dashAt = tNow;
+      g._tryDash(p);
+    }
+  }
+  if (p.skill && p.skill.cd <= 0) {
+    let near = 0;
+    for (const t of threats) if (t.d < 140) near++;
+    const bossClose = boss && boss.state === 'recover' && Math.hypot(boss.x - s.x, boss.y - s.y) < 280;
+    if (near >= 2 || bossClose || s.hp < s.maxHp * 0.6) g._castSkill(p);
+  }
+  if (p.items.length && p.itemCd <= 0) {
+    const hurt = s.hp < s.maxHp * 0.82;
+    const bossWindow = boss && boss.state === 'recover';
+    const close = threats.some((t) => t.d < 180);
+    const surgeSoon = g.director.time >= 118 && g.director.time <= 128;
+    if (bossWindow && p.items.includes('powder')) {
+      g._useItem(p, p.items.indexOf('powder'));
+    } else if (hurt || (surgeSoon && s.hp < s.maxHp * 0.92)) {
+      const hi = p.items.findIndex((k) => k === 'repair' || k === 'raft' || k === 'ghost');
+      g._useItem(p, hi >= 0 ? hi : 0);
+    } else if (bossWindow || close) {
+      g._useItem(p, 0);
+    }
+  }
+}
+
+function installRunHooks(g, log, opts) {
+  // 契约：观测真实 openOffer / resolve（不改变判定）
+  if (g.contracts) {
+    const c = g.contracts;
+    if (!c.__p21OrigOpen) c.__p21OrigOpen = c.openOffer.bind(c);
+    if (!c.__p21OrigResolve) c.__p21OrigResolve = c.resolve.bind(c);
+    c.openOffer = (id) => {
+      const ok = c.__p21OrigOpen(id);
+      if (ok && activeLog) activeLog.contractOffers.push({ id, at: +(c.t || 0).toFixed(2) });
+      return ok;
+    };
+    c.resolve = (id, accept, reason = 'bot') => {
+      const ok = c.__p21OrigResolve(id, accept, reason);
+      if (ok && activeLog) activeLog.contractDecisions.push({
+        id, accept: !!accept, at: +(c.t || 0).toFixed(2),
+        hpAfter: g.players[0] ? +g.players[0].ship.hp.toFixed(1) : null,
+        maxHpAfter: g.players[0] ? g.players[0].ship.maxHp : null,
+      });
+      return ok;
+    };
+  }
+  // 升级面板：记录每次候选与被选（真实数据，不改行为）
+  const keyOfChoice = (c) => {
+    if (!c) return null;
+    if (c.evolve) return `evo:${c.title || ''}`;
+    return c.kind || c.id || null;
+  };
+  const metaOfChoice = (c) => ({
+    id: c.id || c.kind || '', kind: c.kind || c.id || '', evolve: !!c.evolve,
+    title: c.title || '', branch: !!c.branch,
+  });
+  const logOffered = (c) => {
+    const key = keyOfChoice(c);
+    if (!key) return;
+    log.offered[key] = (log.offered[key] || 0) + 1;
+    log.offeredMeta[key] = metaOfChoice(c);
+  };
+  const origOpen = g.levelup.open.bind(g.levelup);
+  g.levelup.open = (choices, ...rest) => {
+    const res = origOpen(choices, ...rest);
+    // open 内部可能执行新档新武器保底替换，这里记录最终真正展示给玩家的候选
+    const actual = (g.levelup && g.levelup.choices) || choices || [];
+    const ids = actual.filter(Boolean).map(metaOfChoice);
+    log.panels.push({ at: +(g.director ? g.director.time : 0).toFixed(2), source: g._choiceSource || null, choices: ids });
+    for (const c of actual) if (c) logOffered(c);
+    return res;
+  };
+  if (typeof g.levelup.setChoices === 'function') {
+    const origSet = g.levelup.setChoices.bind(g.levelup);
+    g.levelup.setChoices = (choices, ...rest) => {
+      const res = origSet(choices, ...rest);
+      const actual = (g.levelup && g.levelup.choices) || choices || [];
+      for (const c of actual) if (c) logOffered(c);
+      return res;
+    };
+  }
+  if (typeof g._legalizePanel === 'function') {
+    if (!g.__p21OrigLegalize) g.__p21OrigLegalize = g._legalizePanel.bind(g);
+    const origLegal = g.__p21OrigLegalize;
+    g._legalizePanel = (p) => {
+      const before = new Set(((g.levelup && g.levelup.choices) || []).filter(Boolean).map(keyOfChoice));
+      const ok = origLegal(p);
+      for (const c of ((g.levelup && g.levelup.choices) || [])) {
+        if (!c) continue;
+        const k = keyOfChoice(c);
+        if (k && !before.has(k)) logOffered(c);
+      }
+      return ok;
+    };
+  }
+  if (!g.__p21OrigPick) g.__p21OrigPick = g._pickChoice.bind(g);
+  const origPick = g.__p21OrigPick;
+  g._pickChoice = (idx) => {
+    const ch = g.levelup && g.levelup.choices ? g.levelup.choices[idx] : null;
+    const ok = origPick(idx);
+    if (ok && ch) {
+      const key = ch.evolve ? `evo:${ch.title}` : (ch.kind || ch.id);
+      log.picked[key] = (log.picked[key] || 0) + 1;
+      log.pickSeq.push({ at: +(g.director ? g.director.time : 0).toFixed(2), key, title: ch.title || '' });
+    }
+    return ok;
+  };
+  // 事件：击杀/精英/Boss/道具组合等（保留原链）
+  const origOnEvent = g.hud.onEvent.bind(g.hud);
+  g.hud.onEvent = (e) => {
+    if (e) {
+      if (e.type === 'kill' && e.kind) log.killsByKind[e.kind] = (log.killsByKind[e.kind] || 0) + 1;
+      if (e.type === 'eliteSpawn') {
+        log.eliteSpawns.push({ at: +(g.director ? g.director.time : 0).toFixed(1), affix: e.affix || null });
+      }
+      if (e.type === 'bossKill') log.bossKilledEvents++;
+      if (e.type === 'item' && /组合/.test(e.text || '')) {
+        const k = (e.text.match(/组合 · ([^ ·]+)/) || [])[1] || 'combo';
+        log.itemCombos[k] = (log.itemCombos[k] || 0) + 1;
+      }
+    }
+    try { origOnEvent(e); } catch (err) { /* 表现层不影响仿真 */ }
+  };
+}
+
+window.__p21 = {
+  version: SIM_VERSION,
+  boot() {
+    try {
+      try { localStorage.clear(); } catch (e) {}
+      game = new ContractGame(canvas, tt.getSystemInfoSync());
+      window.__game = game;
+      return { ok: true, version: SIM_VERSION, scene: game.scene };
+    } catch (e) {
+      return { ok: false, msg: String((e && e.stack) || e), errs: window.__errs };
+    }
+  },
+  run(opts = {}) {
+    const arch = opts.arch || 'gunner';
+    const seed = String(opts.seed || 'sim1');
+    const noItems = !!opts.noItems;
+    const ship = opts.ship || 'sail';
+    const mode = opts.mode || 'solo';
+    const profile = opts.profile || {};
+    profile.pref = profile.pref || (CONFIG.buildFocus && CONFIG.buildFocus.archetypes && CONFIG.buildFocus.archetypes[arch]) || ['broadside', 'sail'];
+    const errStart = window.__errs.length;
+    if (!game) return { ok: false, error: 'not booted' };
+    CONFIG.items.maxCarry = noItems ? 0 : 2;
+    const log = {
+      contractOffers: [], contractDecisions: [], panels: [], offered: {}, offeredMeta: {},
+      picked: {}, pickSeq: [], killsByKind: {}, eliteSpawns: [], bossKilledEvents: 0,
+      itemCombos: {}, stageLog: [],
+    };
+    activeLog = log;
+    window.__p21Spawn = { kinds: {}, affixes: {}, total: 0 };
+    let error = null;
+    let steps = 0;
+    try {
+      game.seed = seed;
+      game.__engage = 2;
+      game.restart();
+      game._worldReady = true;
+      game._bake = null;
+      const si = game.menu.ships.findIndex((s) => s.id === ship);
+      game.menu.selectedShip = si >= 0 ? si : 0;
+      const mi = (game.menu.modes || []).findIndex((m) => m.id === mode);
+      game.menu.selectedMode = mi >= 0 ? mi : 0;
+      game.menu.showCodex = false;
+      // 世界启航区域重置：菜单直开模式不叠世界档图纸
+      game._worldRegion = null;
+      game.startRun();
+      if (game._pendingStart) {
+        for (let i = 0; i < 800 && !game._worldReady; i++) game._pumpBake(50);
+        game._pendingStart = false;
+        game._startRunNow();
+      }
+      game.__bot = { lastId: null, streak: 0, rerollLv: -1 };
+      installRunHooks(game, log, opts);
+      const p = game.players[0];
+      game.sound.update = () => {}; game.sound.play = () => {}; game.sound.setTheme = () => {};
+      game.hud.update = () => {}; game.fx.update = () => {}; game.seaLife.update = () => {};
+      game._updateWakes = () => {}; game._updateUltRings = () => {};
+      if (game.telemetry) { game.telemetry.event = () => {}; game.telemetry.flush = () => {}; }
+
+      const DT = 1 / 30;
+      const MAX = 420 * 30;
+      let lastStage = p.ship.stage;
+      log.stageLog.push({ at: 0, stage: lastStage });
+      const acceptMap = opts.contractAccept || {};
+      const contractPolicy = opts.contractPolicy || 'map';
+      const chooseContract = (id, t) => {
+        if (contractPolicy === 'accept_all') return true;
+        if (contractPolicy === 'reject_all') return false;
+        if (contractPolicy === 'alternate') return (steps + (id.length * 7)) % 2 === 0;
+        return !!acceptMap[id];
+      };
+      game._pending = null;
+      for (; steps < MAX; steps++) {
+        if (game.finished) break;
+        if (game.contracts && game.contracts.activeOffer) {
+          const o = game.contracts.activeOffer;
+          const acc = chooseContract(o.id, game.director.time);
+          game.contracts.resolve(o.id, acc, 'bot');
+          continue;
+        }
+        if (game.levelup && game.levelup.active) {
+          if (!pickChoice(game, profile)) break;
+          continue;
+        }
+        for (const q of game.players) if (!q.wreck && q.ship.hp > 0) steer(game, q, { ...profile, engage: 2 });
+        game.update(DT);
+        if (p.ship && p.ship.stage !== lastStage) {
+          lastStage = p.ship.stage;
+          log.stageLog.push({ at: +(game.director.time || 0).toFixed(1), stage: lastStage });
+        }
+      }
+    } catch (e) {
+      error = String((e && e.stack) || e);
+    }
+    const p = game.players && game.players[0];
+    const pend = game._pending || {};
+    const evoNames = (game._evolveNames && p) ? game._evolveNames(p) : [];
+    const weapons = {};
+    for (const id of WEAPON_ORDER) if (p && p.weapons && p.weapons[id] > 0) weapons[id] = p.weapons[id];
+    const passives = {};
+    for (const id of PASSIVES) if (p && p.weapons && p.weapons[id] > 0) passives[id] = p.weapons[id];
+    const coreWeapons = {};
+    for (const id of WEAPON_ORDER) {
+      if (PASSIVES.has(id)) continue;
+      if (p && p.weapons && p.weapons[id] > 0) coreWeapons[id] = p.weapons[id];
+    }
+    const meta = game.meta ? {
+      relics: game.meta.relics | 0,
+      upgrades: { ...(game.meta.upgrades || {}) },
+      loadout: (game.meta.loadout || []).slice(),
+    } : null;
+    const map = game.mapGen && game.mapGen.map ? game.mapGen.map : null;
+    const contracts = game.contracts ? {
+      decisions: log.contractDecisions,
+      accepted: [...(game.contracts.accepted || [])],
+      rejected: [...(game.contracts.rejected || [])],
+      offers: log.contractOffers,
+    } : null;
+    const growth = p && p.ship ? {
+      stage: p.ship.stage,
+      name: (CONFIG.ship.growth.stages[p.ship.stage - 1] || {}).name || String(p.ship.stage),
+      stageLog: log.stageLog.slice(),
+      skin: game.meta ? game.meta.level('paint') : 0,
+    } : null;
+    const llItems = game._llRun ? {
+      itemKinds: [...(game._llRun.itemKinds || [])],
+      itemUsedKinds: [...(game._llRun.itemUsedKinds || [])],
+      itemsUsed: game._llRun.itemsUsed | 0,
+      evolutions: game._llRun.evolutions | 0,
+      fishKinds: [...(game._llRun.fishKinds || [])],
+    } : null;
+    const result = {
+      ok: !error, error,
+      seed, arm: noItems ? 'noitems' : 'items', arch, ship, mode,
+      orchestration: opts.label || opts.build || arch,
+      simVersion: SIM_VERSION,
+      win: !!pend.win,
+      finished: !!game.finished,
+      duration: +(game.director ? game.director.time : 0).toFixed(2),
+      causeKey: pend.causeKey || null,
+      cause: pend.cause || null,
+      kills: game.director ? game.director.totalKills : 0,
+      level: p ? p.level : null,
+      hpEnd: p ? +p.ship.hp.toFixed(1) : null,
+      maxHpEnd: p ? p.ship.maxHp : null,
+      weapons, coreWeapons, passives, evoNames,
+      evolutions: game._evolvedCount ? game._evolvedCount(p) : evoNames.length,
+      firstLevelAt: (game._levelMarks && game._levelMarks.length) ? game._levelMarks[0].t : null,
+      firstEvoAt: game._firstEvoAt == null ? null : +game._firstEvoAt.toFixed(2),
+      items: p ? p.items.slice() : [],
+      itemCombos: log.itemCombos,
+      llItems,
+      mapStyle: map ? map.styleId : null,
+      mapTemplate: map ? map.template : null,
+      biome: map ? map.biome : null,
+      bossType: game.boss ? game.boss.type : null,
+      bossKilled: !!game.bossKilled,
+      contracts,
+      growth,
+      meta,
+      offers: log.offered,
+      offeredMeta: log.offeredMeta,
+      picks: log.picked,
+      pickSeq: log.pickSeq,
+      panels: log.panels,
+      killsByKind: log.killsByKind,
+      spawns: window.__p21Spawn,
+      eliteSpawns: log.eliteSpawns,
+      bossKilledEvents: log.bossKilledEvents,
+      errs: window.__errs.slice(errStart),
+      steps,
+    };
+    result.comboKey = [result.ship, result.mode, result.mapStyle, result.mapTemplate, result.biome,
+      result.bossType, (contracts ? contracts.accepted.slice().sort().join('+') : ''),
+      Object.keys(coreWeapons).sort().map((k) => `${k}:${coreWeapons[k]}`).join(','),
+      evoNames.slice().sort().join('+'), growth ? growth.name : ''].join('|');
+    result.comboHash = hashString(result.comboKey);
+    return result;
+  },
+  info() {
+    return {
+      version: SIM_VERSION,
+      weapons: (WEAPON_ORDER || []).slice(),
+      evolutions: (EVOLUTIONS || []).map((e) => `${e.weapon}->${e.passive}:${e.name}${e.branch ? ':branch' : ''}`),
+      items: (ITEM_ORDER || []).slice(),
+      p18: P18_NEW,
+      contracts: C_ORDER,
+      ships: (CONFIG.ships || []).map((s) => ({ id: s.id, name: s.name })),
+      upgrades: Object.keys(CONFIG.meta.upgrades || {}),
+      passives: [...PASSIVES],
+      affixes: Object.keys((CONFIG.fish && CONFIG.fish.affixes) || {}),
+      growthStages: (CONFIG.ship.growth.stages || []).map((s) => s.name),
+    };
+  },
+};
+window.__boot = () => window.__p21.boot();
+window.__runSim = (o) => window.__p21.run(o);
+</script>
+</body>
+</html>
