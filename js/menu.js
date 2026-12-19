@@ -42,6 +42,7 @@ const T = new Proxy({}, { get: (_, key) => theme()[key] });
 // 新手引导标记：改名后新键优先，旧键只读迁移
 const TUTORIAL_KEY = 'nuchaogufan_tutorial_v1';
 const LEGACY_TUTORIAL_KEY = 'ocean_tutorial_v1';
+const SHIP_KEY = 'nuchaogufan_ship_v1'; // 在用船型持久化：重启后仍保持玩家在船型页的设置
 
 // 小号 UI 文字吸附整像素：坐标带 .5/.56 小数时，12px 级非加粗文字会被抗锯齿
 // 拆成两层错位边缘（实机看像重影）。这里统一在绘制时取整，不改布局与字号。
@@ -269,11 +270,21 @@ export class Menu {
       locked: false, art: s.art || 'shipMainHull', mark: s.mark || s.id,
       blueprint: s.blueprint || null,
     }));
+    // P21-18/P21-10：恢复在用船型（meta.ship 为主，SHIP_KEY 兼容旧记录；蓝图船做持有校验）
     try {
       const sid = this.meta && this.meta.shipId ? this.meta.shipId() : 'sail';
       const si = this.ships.findIndex((s) => s.id === sid);
       if (si >= 0) this.selectedShip = si;
     } catch (e) { /* 旧档/坏档回落帆船 */ }
+    try {
+      const saved = parseSaveRaw(readStored(SHIP_KEY, '')).data;
+      const id = saved && saved.id;
+      const idx = this.ships.findIndex((s) => s.id === id);
+      if (idx >= 0 && (!this.ships[idx].blueprint || this._shipDefOwned(this.ships[idx]))) {
+        this.selectedShip = idx;
+        if (this.meta && this.meta.setShip && this.meta.shipId() !== id) this.meta.setShip(id);
+      }
+    } catch (e) { /* 无记录/坏记录保持默认帆船 */ }
     this._normalizeShip();
     this.buttons = [];
     // 材质离屏缓存：舷窗玻璃面板按尺寸预烘焙，逐帧只 drawImage；最多留 4 张
@@ -3821,6 +3832,7 @@ export class Menu {
       this.selectedShip = idx;
       if (this.meta && this.meta.setShip) this.meta.setShip(ship.id);
       this._shipMsg = '已设为在用';
+      try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) { /* 存储失败不阻断本次切换 */ }
     }
   }
 

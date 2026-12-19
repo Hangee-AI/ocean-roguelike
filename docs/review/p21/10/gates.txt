@@ -1,0 +1,35 @@
+# P21-10 门禁输出（deliver/P21-10，基线 p20-rc2 @ 5747608）
+
+$ node tools/build-gate.mjs --skip-sim
+[1/4] 语法解析 121 个文件 通过
+[2/4] 模块图 121 个文件 / 345 条本地 import，缺失 0
+[3/4] 重编译 SKIPPED（--skip-sim，模拟器未验证）
+[4/4] console 扫描 SKIPPED（--skip-sim）
+BUILD GATE: PASS
+
+$ node tools/check_text_values.mjs
+文案数值检查：33 项，失败 0 项。
+全部与 config 一致。
+
+$ node tools/dead_audit.mjs
+DEAD AUDIT: PASS（基线 p20-rc2 为 FAIL 2 项：js/content.js LEGACY_BOSS 死导出）
+
+$ node tools/check_single_source.mjs
+单一数据源检查：全部通过
+
+$ node tools/checks/p20_10_guards.mjs
+P20 GUARDS: PASS
+
+$ node server/package-check.mjs
+发布包：218 文件 · 3.90 MB（主包，上限 4.00 MB）
+分包：92 文件 · 1.35 MB（assets/art，独立/按需加载）
+PACK CHECK: PASS
+
+$ python3 tools/regress/run.py --quick
+通过 521 项，失败 0 项
+
+$ python3 tools/ui_snapshots/run.py
+SNAPSHOT REGRESSION: PASS（18 张，6 屏 × 3 视口）
+
+$ python3 docs/review/p21/10/tools/probe_p21_10.py --root . --out docs/review/p21/10/probe-after.json
+（见 probe-after.json：shipAfterReload.current=ram；queue 保留船型规则/珊瑚目标；syntax 无 console/page 错误）
