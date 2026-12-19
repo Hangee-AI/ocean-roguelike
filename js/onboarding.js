@@ -11,7 +11,7 @@ const ORDER = ['control', 'target', 'levelup'];
 const TEXTS = {
   control: {
     at: 3,
-    text: '拖动屏幕移动 · 侧舷自动开炮；右下冲刺 0.28 秒免伤，大招 1.2 秒无敌',
+    text: '拖动转向 · 侧舷自动开炮；右下冲撞 0.28 秒免伤 · 大招 1.2 秒无敌',
     color: '#9fe8d8', long: true,
   },
   target: {

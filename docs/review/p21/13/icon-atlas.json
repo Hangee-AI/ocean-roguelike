@@ -1,0 +1,226 @@
+{
+  "set": "P21-13 图标资产表",
+  "source": "assets/p20/export/icons/png128 + assets/art/p20/runtime/ships + assets/p20/ui9",
+  "categories": [
+    {
+      "key": "weapons",
+      "label": "武器 weapons",
+      "count": 15,
+      "source": "assets/p20/export/icons/png128/weapons",
+      "icons": [
+        "ballista",
+        "beacon",
+        "broadside",
+        "charge",
+        "depthcharge",
+        "dolphin",
+        "frost",
+        "lantern",
+        "lightning",
+        "mine",
+        "tentacle",
+        "trawl",
+        "whaleoil",
+        "whalesong",
+        "whirlpool"
+      ]
+    },
+    {
+      "key": "passives",
+      "label": "被动 passives",
+      "count": 11,
+      "source": "assets/p20/export/icons/png128/passives",
+      "icons": [
+        "barnacle",
+        "compass",
+        "ember",
+        "keel",
+        "loader",
+        "net",
+        "ram",
+        "sail",
+        "school",
+        "tide",
+        "undertow"
+      ]
+    },
+    {
+      "key": "evolutions",
+      "label": "进化 evolutions",
+      "count": 12,
+      "source": "assets/p20/export/icons/png128/evolutions",
+      "icons": [
+        "evo_ballista",
+        "evo_beacon",
+        "evo_broadside",
+        "evo_depthcharge",
+        "evo_frost",
+        "evo_lightning",
+        "evo_mine",
+        "evo_tentacle",
+        "evo_trawl",
+        "evo_whaleoil",
+        "evo_whalesong",
+        "evo_whirlpool"
+      ]
+    },
+    {
+      "key": "items",
+      "label": "道具 items",
+      "count": 15,
+      "source": "assets/p20/export/icons/png128/items",
+      "icons": [
+        "bell",
+        "cloak",
+        "ghost",
+        "grapple",
+        "horn",
+        "light",
+        "moor",
+        "powder",
+        "raft",
+        "recon",
+        "repair",
+        "sail",
+        "stasis",
+        "tar",
+        "vortex"
+      ]
+    },
+    {
+      "key": "contracts",
+      "label": "契约 contracts",
+      "count": 3,
+      "source": "assets/p20/export/icons/png128/contracts",
+      "icons": [
+        "calmSea",
+        "heavyTide",
+        "sacrifice"
+      ]
+    },
+    {
+      "key": "anomalies",
+      "label": "异象 anomalies",
+      "count": 6,
+      "source": "assets/p20/export/icons/png128/anomalies",
+      "icons": [
+        "bloodMoon",
+        "driftFog",
+        "fishRun",
+        "goldTide",
+        "reverseTide",
+        "thunderstorm"
+      ]
+    },
+    {
+      "key": "maps",
+      "label": "海图 maps",
+      "count": 5,
+      "source": "assets/p20/export/icons/png128/maps",
+      "icons": [
+        "abyss",
+        "isles",
+        "lagoon",
+        "strait",
+        "vortex"
+      ]
+    },
+    {
+      "key": "modes",
+      "label": "模式 modes",
+      "count": 8,
+      "source": "assets/p20/export/icons/png128/modes",
+      "icons": [
+        "bare_hull",
+        "boss_rush",
+        "coop",
+        "daily_tide",
+        "endless",
+        "no_supply",
+        "pvp",
+        "story"
+      ]
+    },
+    {
+      "key": "nav",
+      "label": "导航/UI 图标 nav",
+      "count": 12,
+      "source": "assets/p20/export/icons/png128/nav",
+      "icons": [
+        "back",
+        "close",
+        "codex",
+        "dock",
+        "home",
+        "map",
+        "pause",
+        "retry",
+        "settings",
+        "share",
+        "sound",
+        "start"
+      ]
+    },
+    {
+      "key": "status",
+      "label": "状态 status",
+      "count": 16,
+      "source": "assets/p20/export/icons/png128/status",
+      "icons": [
+        "boss",
+        "burn",
+        "chill",
+        "combo",
+        "freeze",
+        "guard",
+        "hull",
+        "oil",
+        "poison",
+        "score",
+        "shatter",
+        "shock",
+        "speed",
+        "timer",
+        "ultimate",
+        "wet"
+      ]
+    },
+    {
+      "key": "endgames",
+      "label": "终局 endgames",
+      "count": 5,
+      "source": "assets/p20/export/icons/png128/endgames",
+      "icons": [
+        "graveyard",
+        "ice",
+        "reef",
+        "trench",
+        "village"
+      ]
+    },
+    {
+      "key": "ships",
+      "label": "船型 ships(1阶)",
+      "count": 5,
+      "source": "assets/art/p20/runtime/ships",
+      "icons": [
+        "ship_fisher_s1",
+        "ship_icebreaker_s1",
+        "ship_lantern_s1",
+        "ship_ram_s1",
+        "ship_sail_s1"
+      ]
+    },
+    {
+      "key": "ui9",
+      "label": "UI 9-slice",
+      "count": 3,
+      "source": "assets/p20/ui9",
+      "icons": [
+        "button_brass",
+        "panel_ink",
+        "panel_paper"
+      ]
+    }
+  ]
+}

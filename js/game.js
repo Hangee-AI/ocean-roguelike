@@ -2986,7 +2986,7 @@ export class Game {
         {
           picks: want, evolved: this._evolvedMap(p),
           kind: opening ? 'opening_supply' : 'level',
-          eyebrow: opening ? 'O P E N I N G   S U P P L Y' : null,
+          eyebrow: opening ? '开 局 补 给' : null,
           title: opening ? '开局补给 · 双选两张' : null,
         }
       );

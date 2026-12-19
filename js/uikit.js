@@ -291,7 +291,7 @@ export class UiKit {
     const mainRect = { x: c.x, y, w: c.w, h: mainH };
     this.focusables.push({ id: 'primary', x: mainRect.x, y: mainRect.y, w: mainRect.w, h: mainRect.h });
     PrimaryButton(ctx, mainRect, {
-      label: '起锚出海', sub: 'ENTER THE SEA', icon: 'anchor',
+      label: '起锚出海', sub: '三分钟一潮 · 活着回港', icon: 'anchor',
       state: this._isPressed('primary') ? 'pressed' : (this._focused('primary') ? 'focused' : 'default'),
       arrow: false,
     });
@@ -388,7 +388,7 @@ export class UiKit {
     InkCard(ctx, ir, { nails: true, innerLine: true, ticks: 8 });
     ctx.fillStyle = C.brass;
     ctx.font = `bold ${TYPE.caption}px ${FONT.body}`;
-    ctx.fillText('INK CARD', ir.x + 18, ir.y + 26);
+    ctx.fillText('墨 海 卡 片', ir.x + 18, ir.y + 26);
     ctx.fillStyle = C.bone;
     ctx.font = `bold ${compact ? 17 : 20}px ${FONT.display}`;
     ctx.fillText('InkCard · 墨海仪表', ir.x + 18, ir.y + (compact ? 50 : 58), ir.w - 36);
@@ -586,7 +586,7 @@ export class UiKit {
       ctx.font = `bold ${TYPE.caption}px ${FONT.body}`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText('COMPONENT REGISTRY', info.x + 18, info.y + 24);
+      ctx.fillText('组 件 清 单', info.x + 18, info.y + 24);
       ctx.fillStyle = C.boneDim;
       ctx.font = `${TYPE.small}px ${FONT.body}`;
       const lines = [
