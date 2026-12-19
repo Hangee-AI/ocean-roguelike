@@ -3507,6 +3507,8 @@ export class Game {
       if (!p._seenFaces) p._seenFaces = new Set();
       for (const c of lv.choices) {
         if (!c) continue;
+        // P21-01/P21-02 集成：进化卡/分支二选一不写入已见面，未选中的分支保留后续再出现机会
+        if (c.evolve) continue;
         if (c.filler || String(c.id || '').indexOf('repair') === 0) continue;
         p._seenFaces.add(card3Signature(c));
       }
@@ -6715,7 +6717,14 @@ export class Game {
     // 只冻结世界模拟，玩家输入→移动、操作轴、武器开火节拍与命中反馈都按真实时间继续走。
     // 联机不冻结，避免本地时钟与权威快照错位。
     const hitstopping = this.scene === 'game' && this.hitstop > 0 && !this.online;
-    if (hitstopping) this.hitstop = Math.max(0, this.hitstop - dt);
+    if (hitstopping) {
+      this.hitstop = Math.max(0, this.hitstop - dt);
+      // P21-17 集成：连续顿帧最多 6 帧（≤100ms），避免跨预算窗口连成“一卡一卡”
+      this._hitstopRun = (this._hitstopRun || 0) + 1;
+      if (this._hitstopRun >= 6) this.hitstop = 0;
+    } else {
+      this._hitstopRun = 0;
+    }
     this._lightStopCd = Math.max(0, (this._lightStopCd || 0) - dt);
     if (!hitstopping) this.sea.update(dt);
     if (this.postfx) this.postfx.update(dt);
@@ -7578,8 +7587,11 @@ export class Game {
     if (this.hitstop > 0) return 0;
     const w = this._hitstopWin || (this._hitstopWin = { t: 0, used: 0 });
     if (w.t >= 1) { w.t -= 1; w.used = 0; }
-    if (w.used + v > HITSTOP_BUDGET_PER_SEC) return 0;
-    w.used += v;
+    // 集成口径：即便请求很短，也会冻结至少 1 帧；预算按帧粒度计入，避免短顿帧绕过每秒 0.12s 上限
+    const cost = Math.max(v, 1 / 60);
+    if (w.used + cost > HITSTOP_BUDGET_PER_SEC) return 0;
+    if ((this._hitstopRun || 0) >= 6) return 0;
+    w.used += cost;
     this.hitstop = Math.min(cap, Math.max(this.hitstop || 0, v));
     return v;
   }

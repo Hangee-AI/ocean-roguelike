@@ -3205,6 +3205,9 @@ def test_p21_06(browser, base, checker):
       fs.spawnStats.formations.length = 0;
       g.director.time = 0;
       s.x = g.mapGen.map.center.x; s.y = g.mapGen.map.center.y; s.hp = s.maxHp; s.invincible = 999;
+      // 编队落位用例隔离玩家火力：P21-17 顿帧期间武器仍开火，避免测试鱼在 40 帧内被击杀影响编队计数
+      if (p.cannon) { p.cannon.timer = 1e6; if (p.cannon.bullets) p.cannon.bullets.length = 0; }
+      g.events.length = 0;
       const ships = g.players.map((q) => q.ship);
       const types = ['encircle', 'alternating', 'escort', 'charge_ranged'];
       for (const ty of types) fs.spawnFormation(ty, ships, g.events, { stage: 2, room: 6 });

@@ -258,30 +258,39 @@ export class LevelUp {
       if (isRelevant(c)) continue;
       slotsOut.push(i);
     }
-    if (!slotsOut.length) return choices;
     // P21-01：替换后仍须保证三选里至少两张动词不同（不因旧曝光守卫破坏卡池 3.0 约束）
     const verbOf = (c) => (c && (c.verb || (c.evolve ? '进化' : '强化'))) || '强化';
-    let pickIdx = slotsOut[0];
-    if (choices.length >= 2) {
-      for (const i of slotsOut) {
-        const trial = choices.slice();
-        trial[i] = card;
-        const vs = new Set(trial.filter(Boolean).map(verbOf));
-        if (vs.size >= 2) { pickIdx = i; break; }
+    let pickIdx = -1;
+    if (slotsOut.length) {
+      pickIdx = slotsOut[0];
+      if (choices.length >= 2) {
+        for (const i of slotsOut) {
+          const trial = choices.slice();
+          trial[i] = card;
+          const vs = new Set(trial.filter(Boolean).map(verbOf));
+          if (vs.size >= 2) { pickIdx = i; break; }
+        }
+        const trial0 = choices.slice(); trial0[pickIdx] = card;
+        if (new Set(trial0.filter(Boolean).map(verbOf)).size < 2) return choices;
       }
-      const trial0 = choices.slice(); trial0[pickIdx] = card;
-      if (new Set(trial0.filter(Boolean).map(verbOf)).size < 2) return choices;
     }
     // P21-05：新档前三局若三张都已能推进构筑，仍腾出一张非进化卡露出新武器，避免三把新武器在首小时看不到
-    if (ri < 0) {
+    if (pickIdx < 0) {
       for (let i = choices.length - 1; i >= 0; i--) {
         const c = choices[i];
-        if (!c || c.id === id || c.evolve) continue;
-        ri = i;
-        break;
+        if (!c || c.id === id || c.evolve || c.hullmod) continue;
+        const trial = choices.slice(); trial[i] = card;
+        if (choices.length < 2 || new Set(trial.filter(Boolean).map(verbOf)).size >= 2) { pickIdx = i; break; }
+      }
+      if (pickIdx < 0) {
+        for (let i = choices.length - 1; i >= 0; i--) {
+          const c = choices[i];
+          if (!c || c.id === id || c.evolve || c.hullmod) continue;
+          pickIdx = i; break;
+        }
       }
     }
-    if (ri < 0) return choices;
+    if (pickIdx < 0) return choices;
     const out = choices.slice();
     out[pickIdx] = card;
     return out;
