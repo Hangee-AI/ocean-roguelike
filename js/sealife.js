@@ -36,6 +36,7 @@ export class SeaLife {
       });
     }
     this.bubbles = [];
+    this._obstacles = []; // 回避体复用缓冲：每帧不再新建数组/对象
 
     // 深海巨影
     this.giant = null;
@@ -87,14 +88,20 @@ export class SeaLife {
     this.time += dt;
 
     // 氛围鱼群的回避体：礁石 + 沉船（只影响观感鱼群，不参与玩法判定）
-    const obstacles = [];
+    // 缓冲对象复用：不变每帧 new 数组/对象，避免长时间对局产生 GC 抖动
+    const obstacles = this._obstacles || (this._obstacles = []);
+    let obN = 0;
     for (const r of this.map.rocks) {
       if (r.tentacle) continue; // Boss 临时触手会忽隐忽现，避免鱼群抖动
-      obstacles.push({ x: r.x, y: r.y, r: r.r + 30 });
+      let o = obstacles[obN] || (obstacles[obN] = { x: 0, y: 0, r: 0 });
+      o.x = r.x; o.y = r.y; o.r = r.r + 30; obN++;
     }
     for (const L of this.map.landmarks || []) {
-      if (L.type === 'wreck') obstacles.push({ x: L.x, y: L.y, r: 56 * (L.scale || 1) });
+      if (L.type !== 'wreck') continue;
+      let o = obstacles[obN] || (obstacles[obN] = { x: 0, y: 0, r: 0 });
+      o.x = L.x; o.y = L.y; o.r = 56 * (L.scale || 1); obN++;
     }
+    obstacles.length = obN;
 
     // 鱼群巡游（远船时绕圈，近船时避开；遇礁石/沉船沿切线绕行）
     for (const s of this.schools) {

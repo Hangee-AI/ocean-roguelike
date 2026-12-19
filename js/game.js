@@ -69,6 +69,10 @@ import { ART, biomeArt, hexA as artHexA, inkStroke } from './artstyle.js';
 import { cardRule, cardVerb, card3Signature } from './cards3.js';
 import { ENCOUNTERS, buildEncounterChoices } from './encounters.js';
 
+// P21-17 帧稳定：顿帧每秒累计预算（秒）。单次顿帧时长/触发分级仍由 FEEL/CONFIG 决定，
+// 这里只限制连续重击时世界被反复冻结的总占比，避免高攻速/怪海把演出切成“一卡一卡”。
+const HITSTOP_BUDGET_PER_SEC = 0.12;
+
 // 道具名与配色（§8 四分法：生存/信息/干扰/强化；单人取生存+干扰+强化）
 const ITEM_NAME = {
   repair: '修理包', sail: '顺风旗', powder: '超载火药',
@@ -447,6 +451,8 @@ export class Game {
     this.running = false;
     this.hitstop = 0;            // 命中顿帧（中/重档才触发）
     this._hitstopLock = 0;       // 顿帧最小间隔：连续命中不叠成"世界冻住"
+    this._hitstopWin = { t: 0, used: 0 }; // 顿帧预算窗口（t=窗口内已过秒数，used=已用顿帧秒数）
+    this._xpOrbPool = [];       // 经验荧光对象池（掉落/拾取不再逐颗 new）
     this.events = [];
     this.wakeParticles = [];
     this._wakePool = [];      // 尾迹/白沫对象池
@@ -984,6 +990,7 @@ export class Game {
     this.fade = 0;
     this.hitstop = 0;
     this._hitstopLock = 0;
+    this._hitstopWin = { t: 0, used: 0 };
     this.slowmo = 0;
     if (this.levelup) this.levelup.close();
     // 回到菜单首页：关掉上次可能停留的二级面板（编队/设置/图鉴/大厅等）
@@ -1664,6 +1671,8 @@ export class Game {
     this.slowmo = 0;
     this.hitstop = 0;          // 命中顿帧剩余时间（只给中/重档，避免小伤害抖屏）
     this._hitstopLock = 0;
+    this._hitstopWin = { t: 0, used: 0 };
+    this._xpOrbPool = [];
     this._applyFeedbackSettings();
     this.evacuating = false;   // 2:50 起撤离倒计时
     this.finished = false;     // 已结算（防止重复结算）
@@ -6315,13 +6324,14 @@ export class Game {
       if (near) near.value = Math.min(c.capMerge, near.value + value);
       return;
     }
-    this.xpOrbs.push({
-      x: e.x + (lrand() - 0.5) * 14,
-      y: e.y + (lrand() - 0.5) * 14,
-      value,
-      t: c.life,
-      phase: lrand() * 6.28,
-    });
+    const pool = this._xpOrbPool || (this._xpOrbPool = []);
+    const o = pool.pop() || {};
+    o.x = e.x + (lrand() - 0.5) * 14;
+    o.y = e.y + (lrand() - 0.5) * 14;
+    o.value = value;
+    o.t = c.life;
+    o.phase = lrand() * 6.28;
+    this.xpOrbs.push(o);
   }
 
   _updateOrbs(dt) {
@@ -6332,7 +6342,7 @@ export class Game {
       const o = this.xpOrbs[i];
       o.t -= dt;
       o.phase += dt * 4;
-      if (o.t <= 0) { this.xpOrbs.splice(i, 1); continue; }
+      if (o.t <= 0) { this.xpOrbs.splice(i, 1); if (this._xpOrbPool.length < 128) this._xpOrbPool.push(o); continue; }
       // 截图调试：冻结吸附（只影响预览，不影响正常对局）
       if (this._orbFreeze) continue;
 
@@ -6358,6 +6368,7 @@ export class Game {
         this._gainXp(best, o.value);
         this.events.push({ type: 'xp', x: o.x, y: o.y, value: o.value, playerId: best.id });
         this.xpOrbs.splice(i, 1);
+        if (this._xpOrbPool.length < 128) this._xpOrbPool.push(o);
       }
     }
   }
@@ -6694,20 +6705,19 @@ export class Game {
       && !(this.levelup && this.levelup.active)) {
       this._flushEvoFx();
     }
-    // 命中顿帧：中/重档命中后冻结世界一瞬。联机不冻结，避免本地时钟与权威快照错位。
-    if (this.scene === 'game' && this.hitstop > 0 && !this.online) {
-      this.hitstop = Math.max(0, this.hitstop - dt);
-      this._lightStopCd = Math.max(0, (this._lightStopCd || 0) - dt);
-      // 顿帧只冻结世界：特效、伤害数字、镜头余震继续走，命中音在事件帧已经排进 WebAudio
-      if (this.vfx) this.vfx.update(dt);
-      if (this.fx) this.fx.update(dt);
-      if (this.postfx) this.postfx.update(dt);
-      if (this.hud) this.hud.update(dt * 0.6);
-      if (this.camera) this.camera.update(dt * 0.35);
-      return;
+    // 顿帧预算窗口按真实帧时间推进（含顿帧帧本身），满 1 秒清零
+    {
+      const hw = this._hitstopWin || (this._hitstopWin = { t: 0, used: 0 });
+      hw.t += dt;
+      if (hw.t >= 1) { hw.t -= Math.floor(hw.t); hw.used = 0; }
     }
+    // 命中顿帧（P21-17 / 手册 AC-HIT-02「不把走位冻住」）：
+    // 只冻结世界模拟，玩家输入→移动、操作轴、武器开火节拍与命中反馈都按真实时间继续走。
+    // 联机不冻结，避免本地时钟与权威快照错位。
+    const hitstopping = this.scene === 'game' && this.hitstop > 0 && !this.online;
+    if (hitstopping) this.hitstop = Math.max(0, this.hitstop - dt);
     this._lightStopCd = Math.max(0, (this._lightStopCd || 0) - dt);
-    this.sea.update(dt);
+    if (!hitstopping) this.sea.update(dt);
     if (this.postfx) this.postfx.update(dt);
     this._profMark('sea');
     // 性能分级（路线图 §4）：连续 2 秒平均低于 ~45fps 时自动降一档海面细节
@@ -6772,77 +6782,82 @@ export class Game {
       return;
     }
 
-    // P20-09 进局转场：统一 0.36s（减少动效 0.12s），按 _fadeDur 递减
-    if (this.fade > 0) this.fade = Math.max(0, this.fade - dt / Math.max(0.001, this._fadeDur));
+    // 世界时间（顿帧期间冻结）：转场/慢动作/导演/环境音/道具/经验球只在非顿帧推进
+    let phase = null;
+    if (!hitstopping) {
+      // P20-09 进局转场：统一 0.36s（减少动效 0.12s），按 _fadeDur 递减
+      if (this.fade > 0) this.fade = Math.max(0, this.fade - dt / Math.max(0.001, this._fadeDur));
 
-    // 升阶横幅在三选一关闭后才播（避免被面板遮住、计时耗光）
-    this._flushStageBanners();
+      // 升阶横幅在三选一关闭后才播（避免被面板遮住、计时耗光）
+      this._flushStageBanners();
 
-    // 进化慢动作（§5.4 清屏/进化瞬间，时长见 config.evolution.slowmo）
-    if (this.slowmo > 0) {
-      this.slowmo = Math.max(0, this.slowmo - dt);
-      dt *= 0.25;
+      // 进化慢动作（§5.4 清屏/进化瞬间，时长见 config.evolution.slowmo）
+      if (this.slowmo > 0) {
+        this.slowmo = Math.max(0, this.slowmo - dt);
+        dt *= 0.25;
+      }
+
+      this.director.update(dt);
+      this._updateSurge(dt);
+      this._updateEvoPity();
+      this._updatePacing();
+      this.telemetry.runTime = this.director.time; // 崩溃/事件自动带局内时间
+      phase = this.director.phase;
+      // §6.2 浪三档绑节奏曲线：平静→起伏→风暴巨浪，浪推/横摇/泡沫跟着压力走
+      // 风暴前锋期给浪档兜底：2:10 起海面明显变险，2:40 缩圈时再升到 2.1
+      let waveTarget = phase.wave === undefined ? 1 : phase.wave;
+      if (this.stormFrontFired && !this.stormFired) {
+        waveTarget = Math.max(waveTarget, CONFIG.run.stormFrontSurge);
+      }
+      // P21-08 潮涌：海面同步抬浪（可读的“海在跟你一起冲”），低端仍走同一浪档
+      if (this.players.some((p) => p && p.surge && p.surge.activeT > 0)) {
+        waveTarget = Math.max(waveTarget, 1.62);
+      }
+      this.sea.setSurge(waveTarget, dt);
+
+      // 2:50 进入撤离倒计时（§5.3 收尾钩）
+      if (!this.finished && !(this.mode && this.mode.noEvac) && this.director.time >= CONFIG.run.evacuateAt) {
+        this.evacuating = true;
+      }
+      this._updateEvacAudio();
+      if (!this.online && !(this.mode && this.mode.noMapEvents)) this._updateMapEvents(dt);
+      this._updateRunTips();
+      this._updateShipRuleBanner();
+
+      // 环境音：风暴圈出现后逐步压暗，BOSS 上场再叠一层低频压迫
+      const stormK = this.storm
+        ? 0.55 + Math.min(1, this.storm.t / 12) * 0.45
+        : Math.min(0.5, this.director.time / 150);
+      // 动态混音四输入：怪物密度、剩余船体、BOSS 在场/残血、局内时间
+      const bossOn = !!(this.boss && this.boss.active);
+      const aliveFish = this.fishSchool ? this.fishSchool.aliveCount : 0;
+      // 用整局最大预算归一化，而不是当前阶段上限：否则开局 12/12 会被读成"满压力"
+      const maxCap = (CONFIG.pressure[CONFIG.pressure.length - 1] || {}).cap || 40;
+      const density = Math.min(1, aliveFish / Math.max(1, maxCap));
+      let hpRatio = 1;
+      for (const p of this.players) {
+        if (p.wreck || p.ship.hp <= 0) continue;
+        hpRatio = Math.min(hpRatio, p.ship.hp / Math.max(1, p.ship.maxHp));
+      }
+      this.sound.setTheme(bossOn ? 'boss' : 'game');
+      this.sound.update(dt, {
+        storm: stormK, scene: 'game', t: this.director.time,
+        density, hp: hpRatio, boss: bossOn,
+        bossHp: this.boss && this.boss.maxHp ? this.boss.hp / this.boss.maxHp : 1,
+      });
+
+      this.mode.beforeUpdate(dt, this);
+      this._updateItems(dt);
+      this._updateOrbs(dt);
     }
 
-    this.director.update(dt);
-    this._updateSurge(dt);
-    this._updateEvoPity();
-    this._updatePacing();
-    this.telemetry.runTime = this.director.time; // 崩溃/事件自动带局内时间
-    const phase = this.director.phase;
-    // §6.2 浪三档绑节奏曲线：平静→起伏→风暴巨浪，浪推/横摇/泡沫跟着压力走
-    // 风暴前锋期给浪档兜底：2:10 起海面明显变险，2:40 缩圈时再升到 2.1
-    let waveTarget = phase.wave === undefined ? 1 : phase.wave;
-    if (this.stormFrontFired && !this.stormFired) {
-      waveTarget = Math.max(waveTarget, CONFIG.run.stormFrontSurge);
-    }
-    // P21-08 潮涌：海面同步抬浪（可读的“海在跟你一起冲”），低端仍走同一浪档
-    if (this.players.some((p) => p && p.surge && p.surge.activeT > 0)) {
-      waveTarget = Math.max(waveTarget, 1.62);
-    }
-    this.sea.setSurge(waveTarget, dt);
-
-    // 2:50 进入撤离倒计时（§5.3 收尾钩）
-    if (!this.finished && !(this.mode && this.mode.noEvac) && this.director.time >= CONFIG.run.evacuateAt) {
-      this.evacuating = true;
-    }
-    this._updateEvacAudio();
-    if (!this.online && !(this.mode && this.mode.noMapEvents)) this._updateMapEvents(dt);
-    this._updateRunTips();
-    this._updateShipRuleBanner();
-
-    // 主动大招冷却（发售路线图 §0）：暂停/升级期间不扣，避免读条与暂停画面打架
+    // 主动大招冷却（发售路线图 §0）：暂停/升级期间不扣；顿帧期间按真实时间继续走，
+    // 避免连续命中把技能读条/可用节奏拖慢（P21-17 连续技能节拍稳定）。
     for (const p of this.players) {
       if (!p.skill) continue;
       p.skill.cd = Math.max(0, p.skill.cd - dt);
       p.skill.castT = Math.max(0, p.skill.castT - dt);
     }
-
-    // 环境音：风暴圈出现后逐步压暗，BOSS 上场再叠一层低频压迫
-    const stormK = this.storm
-      ? 0.55 + Math.min(1, this.storm.t / 12) * 0.45
-      : Math.min(0.5, this.director.time / 150);
-    // 动态混音四输入：怪物密度、剩余船体、BOSS 在场/残血、局内时间
-    const bossOn = !!(this.boss && this.boss.active);
-    const aliveFish = this.fishSchool ? this.fishSchool.aliveCount : 0;
-    // 用整局最大预算归一化，而不是当前阶段上限：否则开局 12/12 会被读成"满压力"
-    const maxCap = (CONFIG.pressure[CONFIG.pressure.length - 1] || {}).cap || 40;
-    const density = Math.min(1, aliveFish / Math.max(1, maxCap));
-    let hpRatio = 1;
-    for (const p of this.players) {
-      if (p.wreck || p.ship.hp <= 0) continue;
-      hpRatio = Math.min(hpRatio, p.ship.hp / Math.max(1, p.ship.maxHp));
-    }
-    this.sound.setTheme(bossOn ? 'boss' : 'game');
-    this.sound.update(dt, {
-      storm: stormK, scene: 'game', t: this.director.time,
-      density, hp: hpRatio, boss: bossOn,
-      bossHp: this.boss && this.boss.maxHp ? this.boss.hp / this.boss.maxHp : 1,
-    });
-
-    this.mode.beforeUpdate(dt, this);
-    this._updateItems(dt);
-    this._updateOrbs(dt);
     for (const p of this.players) {
       if (p.wreck || p.ship.hp <= 0) continue;
       // 操作轴：冲刺位移写进 Ship，蓄力期间降低航速（风险）；不蓄力时倍率为 1，不影响既有平衡
@@ -6886,87 +6901,93 @@ export class Game {
     this.fx.update(dt);
     this.vfx.update(dt);
 
+    // 世界模拟（顿帧期间冻结）：鱼群/状态/BOSS/地形/事件/镜头跟随/尾迹
+    if (!hitstopping) {
     // 跳浪落地：范围伤害 + 震飞鱼群（§6.2 落怪堆高光）
-    this._updateJumpLandings(dt);
-    this._profMark('entity');
+      this._updateJumpLandings(dt);
+      this._profMark('entity');
 
-    const alive = this.players.filter((p) => !p.wreck && p.ship.hp > 0).map((p) => p.ship);
-    for (const p of this.players) {
-      p.ship.ramLevel = p.weapons.ram || 0;
-      p.ship.barnacleLevel = p.weapons.barnacle || 0;
-    }
-    const phaseParams = this.mode.tunePhase(phase);
-    phaseParams.stage = Math.max(0, CONFIG.pressure.indexOf(phase));
-    // 声饵铃：范围内鱼群本帧改扑声饵（由 fish.js 读取）
-    phaseParams.decoy = this.activeDecoy;
-    this.fishSchool.update(dt, alive, this.camera, this.camera.viewW, this.camera.viewH, this.events, phaseParams);
-    // 灯笼在鱼群移动后拉拽，聚怪才读得出来
-    for (const p of this.players) {
-      if (!p.wreck && p.ship.hp > 0) p.lantern.update(dt, this.fishSchool.fishes, this.events);
-    }
-    // 缚潮索也在鱼群移动后执行：把被系留的鱼真正拖回船侧并扫出拖撞
-    for (const p of this.players) {
-      if (!p.wreck && p.ship.hp > 0) p.tether.lateUpdate(dt, this.fishSchool.fishes, this.events);
-    }
-    // 状态协同结算：燃烧跳伤 / 湿身导电 / 冻结 / 油污区（在鱼群移动后，世界坐标已更新）
-    statusSystem.update(dt, this.fishSchool.fishes, this.events);
-    updateShipRules(dt, this);
-    // P21-03：船体改造结算（在鱼群/状态之后，对应当帧位置；联机权威局由 PvpSim 统一结算）
-    if (!this.online) updateHullMods(dt, this);
-    const sharkTarget = this._sharkTarget(alive);
-    if (sharkTarget && !(this.mode && this.mode.noShark)) this.shark.update(dt, sharkTarget, this.events, phaseParams.stage);
-    if (this.shark.pendingShake > 0) {
-      this.camera.addShake(this.shark.pendingShake);
-      this.shark.pendingShake = 0;
-    }
-
-    // 第六步收尾勾：2:50 深海巨兽在安全圈中心上涌
-    if (this.boss && !this._bossWarned && !(this.mode && this.mode.noTimeout) && this.director.time >= CONFIG.boss.at - 8) {
-      this._bossWarned = true;
-      // 登场前 8 秒的"水下闷响"：给一记低频预告，让玩家有时间收拢；正式登场仍由 bossRise 发声
-      if (this.sound) this.sound.play('bossSummon');
-      // 触觉预警：与闷响同一帧给一次中等短震（设置可关，无 tt 环境自动跳过）
-      if (this.settings.vibrate) this.platform.vibrate('medium');
-      // 新手局额外给出“可以不打”的退路：撤离只看撑到 3:00，不要求击杀 BOSS
-      const runAway = this.onboarding && this.onboarding.novice ? ' · 打不过就绕圈跑，撑到 3:00 撤离' : '';
-      this.hud.onEvent({ type: 'banner', text: `水下传来闷响 · ${this.boss.bossName}正在上涌${runAway}`, color: '#ffb48a', long: true });
-    }
-    if (this.boss) {
-      const anchor = this.storm
-        ? { x: this.storm.cx, y: this.storm.cy }
-        : { x: this.mapGen.map.center.x, y: this.mapGen.map.center.y };
-      // 联机 PvP 2.0：BOSS 由主机 PvpSim 单独生成/同步，本地不再刷第二只
-      if (!this.online) this.boss.update(dt, alive, this.events, this.director.time, anchor);
-      this._updateBossHurt(dt);
-      if (this.boss.pendingShake > 0) {
-        // 低特效/降低震动统一收敛 BOSS 事件震屏，避免绕过设置
-        const s = this.settings || {};
-        const psc = s.reduceShake ? 0 : (s.reduceFx ? 0.35 : 1);
-        if (psc > 0) this.camera.addShake(this.boss.pendingShake * psc);
-        this.boss.pendingShake = 0;
+      const alive = this.players.filter((p) => !p.wreck && p.ship.hp > 0).map((p) => p.ship);
+      for (const p of this.players) {
+        p.ship.ramLevel = p.weapons.ram || 0;
+        p.ship.barnacleLevel = p.weapons.barnacle || 0;
       }
-      this._updateBossBarAudio();
+      const phaseParams = this.mode.tunePhase(phase);
+      phaseParams.stage = Math.max(0, CONFIG.pressure.indexOf(phase));
+      // 声饵铃：范围内鱼群本帧改扑声饵（由 fish.js 读取）
+      phaseParams.decoy = this.activeDecoy;
+      this.fishSchool.update(dt, alive, this.camera, this.camera.viewW, this.camera.viewH, this.events, phaseParams);
+      // 灯笼在鱼群移动后拉拽，聚怪才读得出来
+      for (const p of this.players) {
+        if (!p.wreck && p.ship.hp > 0) p.lantern.update(dt, this.fishSchool.fishes, this.events);
+      }
+      // 缚潮索也在鱼群移动后执行：把被系留的鱼真正拖回船侧并扫出拖撞
+      for (const p of this.players) {
+        if (!p.wreck && p.ship.hp > 0) p.tether.lateUpdate(dt, this.fishSchool.fishes, this.events);
+      }
+      // 状态协同结算：燃烧跳伤 / 湿身导电 / 冻结 / 油污区（在鱼群移动后，世界坐标已更新）
+      statusSystem.update(dt, this.fishSchool.fishes, this.events);
+      updateShipRules(dt, this);
+      // P21-03：船体改造结算（在鱼群/状态之后，对应当帧位置；联机权威局由 PvpSim 统一结算）
+      if (!this.online) updateHullMods(dt, this);
+      const sharkTarget = this._sharkTarget(alive);
+      if (sharkTarget && !(this.mode && this.mode.noShark)) this.shark.update(dt, sharkTarget, this.events, phaseParams.stage);
+      if (this.shark.pendingShake > 0) {
+        this.camera.addShake(this.shark.pendingShake);
+        this.shark.pendingShake = 0;
+      }
+
+      // 第六步收尾勾：2:50 深海巨兽在安全圈中心上涌
+      if (this.boss && !this._bossWarned && !(this.mode && this.mode.noTimeout) && this.director.time >= CONFIG.boss.at - 8) {
+        this._bossWarned = true;
+        // 登场前 8 秒的"水下闷响"：给一记低频预告，让玩家有时间收拢；正式登场仍由 bossRise 发声
+        if (this.sound) this.sound.play('bossSummon');
+        // 触觉预警：与闷响同一帧给一次中等短震（设置可关，无 tt 环境自动跳过）
+        if (this.settings.vibrate) this.platform.vibrate('medium');
+        // 新手局额外给出“可以不打”的退路：撤离只看撑到 3:00，不要求击杀 BOSS
+        const runAway = this.onboarding && this.onboarding.novice ? ' · 打不过就绕圈跑，撑到 3:00 撤离' : '';
+        this.hud.onEvent({ type: 'banner', text: `水下传来闷响 · ${this.boss.bossName}正在上涌${runAway}`, color: '#ffb48a', long: true });
+      }
+      if (this.boss) {
+        const anchor = this.storm
+          ? { x: this.storm.cx, y: this.storm.cy }
+          : { x: this.mapGen.map.center.x, y: this.mapGen.map.center.y };
+        // 联机 PvP 2.0：BOSS 由主机 PvpSim 单独生成/同步，本地不再刷第二只
+        if (!this.online) this.boss.update(dt, alive, this.events, this.director.time, anchor);
+        this._updateBossHurt(dt);
+        if (this.boss.pendingShake > 0) {
+          // 低特效/降低震动统一收敛 BOSS 事件震屏，避免绕过设置
+          const s = this.settings || {};
+          const psc = s.reduceShake ? 0 : (s.reduceFx ? 0.35 : 1);
+          if (psc > 0) this.camera.addShake(this.boss.pendingShake * psc);
+          this.boss.pendingShake = 0;
+        }
+        this._updateBossBarAudio();
+      }
+
+      const cameraTarget = this.mode.cameraTarget(this);
+      this.seaLife.update(dt, cameraTarget);
+      // 逐图机制：冰漂移/碎冰、渔屋燃烧、残骸挡弹与打捞、裂谷吸力与落石
+      // 放在鱼群/炮弹更新之后，机制对当帧位置生效；事件随后统一结算
+      if (!(this.mode && this.mode.noBiome)) updateBiome(this, dt);
+      // 局内随机事件：到点浮出、停留交互、风暴眼持续结算（不暂停、不弹窗）
+      if (this.runEvents && !(this.mode && this.mode.noRunEvents)) this.runEvents.update(dt, this);
+      // P19-05 五海必见奇观：与异象同局并行；联机 PvP / BossRush(noRunEvents) 不叠加
+      if (this.spectacle && !this.online && !(this.mode && this.mode.noRunEvents)) this.spectacle.update(dt, this);
+      if (this.contractBoard && this.contractBoard.update) this.contractBoard.update(dt, this);
+      this._updateGulls(dt);
+      this.camera.update(dt);
+      this.camera.follow(dt, cameraTarget);
+      this._updateCine(dt);
+      updateBossShows(this, dt);
+
+      // 船尾迹与船头白沫（两艘船共用同一粒子系统）
+      this._updateWakes(dt);
+      this._profMark('ai');
+    } else if (this.camera) {
+      // 顿帧只保留镜头余震/后坐衰减（原行为），不做跟随
+      this.camera.update(dt * 0.35);
     }
-
-    const cameraTarget = this.mode.cameraTarget(this);
-    this.seaLife.update(dt, cameraTarget);
-    // 逐图机制：冰漂移/碎冰、渔屋燃烧、残骸挡弹与打捞、裂谷吸力与落石
-    // 放在鱼群/炮弹更新之后，机制对当帧位置生效；事件随后统一结算
-    if (!(this.mode && this.mode.noBiome)) updateBiome(this, dt);
-    // 局内随机事件：到点浮出、停留交互、风暴眼持续结算（不暂停、不弹窗）
-    if (this.runEvents && !(this.mode && this.mode.noRunEvents)) this.runEvents.update(dt, this);
-    // P19-05 五海必见奇观：与异象同局并行；联机 PvP / BossRush(noRunEvents) 不叠加
-    if (this.spectacle && !this.online && !(this.mode && this.mode.noRunEvents)) this.spectacle.update(dt, this);
-    if (this.contractBoard && this.contractBoard.update) this.contractBoard.update(dt, this);
-    this._updateGulls(dt);
-    this.camera.update(dt);
-    this.camera.follow(dt, cameraTarget);
-    this._updateCine(dt);
-    updateBossShows(this, dt);
-
-    // 船尾迹与船头白沫（两艘船共用同一粒子系统）
-    this._updateWakes(dt);
-    this._profMark('ai');
 
     // 事件 → 团队击杀 / 玩家个人经验与死因
     for (const e of this.events) {
@@ -7250,7 +7271,7 @@ export class Game {
     // 深海腐蚀：55s 起持续掉血并逐秒衰减；反制：2:00 船体自修/补给抬血线，无敌帧可暂停结算；
     // 腐蚀同样不会直接击沉（最低留 1 点船体），避免无可躲避的全局伤害成为死因。
     const at = CONFIG.ship.attrition;
-    if (at && !(this.mode && this.mode.noAttrition) && this.director.time >= at.from) {
+    if (!hitstopping && at && !(this.mode && this.mode.noAttrition) && this.director.time >= at.from) {
       if (!this._attritionWarned) {
         this._attritionWarned = true;
         this.hud.onEvent({ type: 'banner', text: '深海腐蚀 · 船体持续受损，2:00 自修与补给要留到中段（不会直接击沉）', color: '#ff9a8a' });
@@ -7302,7 +7323,7 @@ export class Game {
     this._updateLastStand();
     for (const e of this.events) this.hud.onEvent(e);
     this.events.length = 0;
-    this.hud.update(dt, rawDt);
+    this.hud.update(hitstopping ? dt * 0.6 : dt, rawDt);
     this._profMark('hud');
 
     // 联机局：权威会话一结束就进结算，不等本地 3 分钟计时
@@ -7545,13 +7566,21 @@ export class Game {
   }
 
   // 命中顿帧统一入口：设置倍率 × 硬上限（≤110ms），联机不冻结
+  // P21-17：不叠加/不延长进行中的顿帧；每秒累计顿帧受 HITSTOP_BUDGET_PER_SEC 约束。
   _applyHitstop(sec) {
     if (this.online || !(sec > 0)) return 0;
     const caps = CONFIG.feedback.caps || {};
     const cap = caps.hitstop || 0.11;
     const scale = this.settings ? this.settings.hitstopScale : 1;
     const v = Math.min(cap, sec * scale);
-    if (v > 0) this.hitstop = Math.min(cap, Math.max(this.hitstop || 0, v));
+    if (!(v > 0)) return 0;
+    // 已有顿帧进行中：忽略新触发（不延长、不重入），保证单次顿帧长度=规格值
+    if (this.hitstop > 0) return 0;
+    const w = this._hitstopWin || (this._hitstopWin = { t: 0, used: 0 });
+    if (w.t >= 1) { w.t -= 1; w.used = 0; }
+    if (w.used + v > HITSTOP_BUDGET_PER_SEC) return 0;
+    w.used += v;
+    this.hitstop = Math.min(cap, Math.max(this.hitstop || 0, v));
     return v;
   }
 
@@ -8183,6 +8212,7 @@ export class Game {
     this.lastEliteAffix = null;
     this.finished = false;
     this.hitstop = 0;
+    this._hitstopWin = { t: 0, used: 0 };
     this.evacuating = this.director.time >= CONFIG.run.evacuateAt;
     this.scene = 'game';
     this.input.enabled = true;

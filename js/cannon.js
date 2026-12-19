@@ -31,6 +31,7 @@ export class Cannon {
     this._bulletPool = [];
     this._flashPool = [];
     this._blastPool = [];
+    this._burnPool = [];
   }
 
   _recycle(pool, obj, cap) {
@@ -179,7 +180,11 @@ export class Cannon {
       const p = this.burning[i];
       p.t -= dt;
       p.tick -= dt;
-      if (p.t <= 0) { this.burning.splice(i, 1); continue; }
+      if (p.t <= 0) {
+        this.burning.splice(i, 1);
+        this._recycle(this._burnPool, p, 128);
+        continue;
+      }
       if (p.tick <= 0) {
         p.tick = 0.4;
         for (const f of fishes) {
@@ -325,7 +330,13 @@ export class Cannon {
     if (!hitAny) events.push({ type: 'hit', x, y, damage, miss: true, src: 'cannon' });
     // 进化：命中点灼烧海面
     if (this.evolved) {
-      this.burning.push({ x, y, t: CONFIG.evolution.burnTime, tick: 0, seed: Math.random() * 6.28 });
+      // 燃烧海面同屏上限 128 片（常态到不了）；对象池复用避免每发炮弹新建
+      while (this.burning.length >= 128) {
+        this._recycle(this._burnPool, this.burning.shift(), 128);
+      }
+      const bp = this._burnPool.pop() || {};
+      bp.x = x; bp.y = y; bp.t = CONFIG.evolution.burnTime; bp.tick = 0; bp.seed = Math.random() * 6.28;
+      this.burning.push(bp);
       // 火落进油污区 → 整个油区爆燃
       statusSystem.igniteAt(x, y, c.splashRadius + 40, {
         events, fishes, playerId: this.ship.playerId,
