@@ -1,0 +1,1786 @@
+{
+  "generated_at": "2026-12-19 12:14:29",
+  "note": "全部为浏览器无头模拟（真实 js 代码，非真机）；每局使用 solo/gunner/sail，无道具",
+  "runs": [
+    {
+      "index": 1,
+      "seed": "scan0",
+      "planned_biome": "reef",
+      "biome": "reef",
+      "map_style": "lagoon",
+      "label": "珊瑚礁湖",
+      "signature": "鲱鱼环合围",
+      "ok": true,
+      "error": null,
+      "win": true,
+      "duration": 180.01,
+      "kills": 752,
+      "elapsed_s": 1.65,
+      "kinds": {
+        "common": 240,
+        "swift": 48,
+        "herring": 231,
+        "poison": 91,
+        "armored": 34,
+        "siphon": 28,
+        "puffer": 48,
+        "herald": 15,
+        "eel": 13,
+        "rammer": 25,
+        "angler": 8,
+        "elite": 11
+      },
+      "roles": {
+        "chase": 562,
+        "charger": 109,
+        "ranged": 97,
+        "support": 24
+      },
+      "elites": {
+        "warden": 2,
+        "swift": 1,
+        "reaver": 2,
+        "venom": 3,
+        "tidecaller": 1
+      },
+      "formations": [
+        {
+          "t": 25.24,
+          "type": "encircle",
+          "name": "合围编队",
+          "biome": "reef",
+          "label": "珊瑚礁湖",
+          "signature": "鲱鱼环合围",
+          "count": 3,
+          "kinds": [
+            "herring",
+            "common",
+            "poison"
+          ],
+          "roles": [
+            "chase",
+            "chase",
+            "chase"
+          ]
+        },
+        {
+          "t": 62.02,
+          "type": "alternating",
+          "name": "交替编队",
+          "biome": "reef",
+          "label": "珊瑚礁湖",
+          "signature": "鲱鱼环合围",
+          "count": 6,
+          "kinds": [
+            "herring",
+            "poison",
+            "common",
+            "herring",
+            "swift",
+            "poison"
+          ],
+          "roles": [
+            "chase",
+            "chase",
+            "chase",
+            "chase",
+            "charger",
+            "chase"
+          ]
+        },
+        {
+          "t": 98.02,
+          "type": "escort",
+          "name": "护航编队",
+          "biome": "reef",
+          "label": "珊瑚礁湖",
+          "signature": "鲱鱼环合围",
+          "count": 6,
+          "kinds": [
+            "warden",
+            "herring",
+            "poison",
+            "common",
+            "herring",
+            "common"
+          ],
+          "roles": [
+            "support",
+            "chase",
+            "chase",
+            "chase",
+            "chase",
+            "chase"
+          ]
+        },
+        {
+          "t": 126.02,
+          "type": "charge_ranged",
+          "name": "冲锋+远程编队",
+          "biome": "reef",
+          "label": "珊瑚礁湖",
+          "signature": "鲱鱼环合围",
+          "count": 6,
+          "kinds": [
+            "swift",
+            "eel",
+            "rammer",
+            "poison",
+            "common",
+            "herring"
+          ],
+          "roles": [
+            "charger",
+            "ranged",
+            "charger",
+            "chase",
+            "chase",
+            "chase"
+          ]
+        }
+      ],
+      "top_kinds": [
+        {
+          "kind": "common",
+          "n": 240,
+          "pct": 30.3
+        },
+        {
+          "kind": "herring",
+          "n": 231,
+          "pct": 29.2
+        },
+        {
+          "kind": "poison",
+          "n": 91,
+          "pct": 11.5
+        },
+        {
+          "kind": "swift",
+          "n": 48,
+          "pct": 6.1
+        },
+        {
+          "kind": "puffer",
+          "n": 48,
+          "pct": 6.1
+        }
+      ],
+      "new_elites_seen": [
+        "warden",
+        "reaver"
+      ]
+    },
+    {
+      "index": 2,
+      "seed": "scan3",
+      "planned_biome": "reef",
+      "biome": "reef",
+      "map_style": "lagoon",
+      "label": "珊瑚礁湖",
+      "signature": "鲱鱼环合围",
+      "ok": true,
+      "error": null,
+      "win": true,
+      "duration": 180.01,
+      "kills": 740,
+      "elapsed_s": 1.22,
+      "kinds": {
+        "common": 251,
+        "swift": 47,
+        "herring": 219,
+        "poison": 87,
+        "angler": 8,
+        "puffer": 54,
+        "armored": 31,
+        "siphon": 30,
+        "eel": 17,
+        "elite": 10,
+        "rammer": 8,
+        "herald": 9
+      },
+      "roles": {
+        "chase": 557,
+        "charger": 87,
+        "ranged": 109,
+        "support": 18
+      },
+      "elites": {
+        "venom": 2,
+        "warden": 2,
+        "reaver": 1,
+        "swift": 1,
+        "shell": 2
+      },
+      "formations": [
+        {
+          "t": 24.01,
+          "type": "encircle",
+          "name": "合围编队",
+          "biome": "reef",
+          "label": "珊瑚礁湖",
+          "signature": "鲱鱼环合围",
+          "count": 3,
+          "kinds": [
+            "herring",
+            "common",
+            "poison"
+          ],
+          "roles": [
+            "chase",
+            "chase",
+            "chase"
+          ]
+        },
+        {
+          "t": 62.02,
+          "type": "alternating",
+          "name": "交替编队",
+          "biome": "reef",
+          "label": "珊瑚礁湖",
+          "signature": "鲱鱼环合围",
+          "count": 6,
+          "kinds": [
+            "herring",
+            "poison",
+            "common",
+            "herring",
+            "swift",
+            "poison"
+          ],
+          "roles": [
+            "chase",
+            "chase",
+            "chase",
+            "chase",
+            "charger",
+            "chase"
+          ]
+        },
+        {
+          "t": 98.02,
+          "type": "escort",
+          "name": "护航编队",
+          "biome": "reef",
+          "label": "珊瑚礁湖",
+          "signature": "鲱鱼环合围",
+          "count": 6,
+          "kinds": [
+            "warden",
+            "herring",
+            "poison",
+            "common",
+            "herring",
+            "common"
+          ],
+          "roles": [
+            "support",
+            "chase",
+            "chase",
+            "chase",
+            "chase",
+            "chase"
+          ]
+        },
+        {
+          "t": 126.03,
+          "type": "charge_ranged",
+          "name": "冲锋+远程编队",
+          "biome": "reef",
+          "label": "珊瑚礁湖",
+          "signature": "鲱鱼环合围",
+          "count": 6,
+          "kinds": [
+            "swift",
+            "eel",
+            "rammer",
+            "poison",
+            "common",
+            "herring"
+          ],
+          "roles": [
+            "charger",
+            "ranged",
+            "charger",
+            "chase",
+            "chase",
+            "chase"
+          ]
+        }
+      ],
+      "top_kinds": [
+        {
+          "kind": "common",
+          "n": 251,
+          "pct": 32.6
+        },
+        {
+          "kind": "herring",
+          "n": 219,
+          "pct": 28.4
+        },
+        {
+          "kind": "poison",
+          "n": 87,
+          "pct": 11.3
+        },
+        {
+          "kind": "puffer",
+          "n": 54,
+          "pct": 7.0
+        },
+        {
+          "kind": "swift",
+          "n": 47,
+          "pct": 6.1
+        }
+      ],
+      "new_elites_seen": [
+        "warden",
+        "reaver"
+      ]
+    },
+    {
+      "index": 3,
+      "seed": "scan29",
+      "planned_biome": "ice",
+      "biome": "ice",
+      "map_style": "strait",
+      "label": "冰裂海峡",
+      "signature": "梭鱼破冰冲锋",
+      "ok": true,
+      "error": null,
+      "win": true,
+      "duration": 180.02,
+      "kills": 774,
+      "elapsed_s": 1.16,
+      "kinds": {
+        "common": 189,
+        "swift": 208,
+        "armored": 114,
+        "herring": 67,
+        "eel": 35,
+        "herald": 17,
+        "puffer": 25,
+        "siphon": 19,
+        "poison": 13,
+        "angler": 15,
+        "rammer": 68,
+        "elite": 18
+      },
+      "roles": {
+        "chase": 269,
+        "charger": 395,
+        "ranged": 94,
+        "support": 30
+      },
+      "elites": {
+        "reaver": 2,
+        "shell": 3,
+        "static": 5,
+        "bulwark": 3,
+        "swift": 4
+      },
+      "formations": [
+        {
+          "t": 25.31,
+          "type": "alternating",
+          "name": "交替编队",
+          "biome": "ice",
+          "label": "冰裂海峡",
+          "signature": "梭鱼破冰冲锋",
+          "count": 3,
+          "kinds": [
+            "swift",
+            "swift",
+            "armored"
+          ],
+          "roles": [
+            "charger",
+            "charger",
+            "charger"
+          ]
+        },
+        {
+          "t": 62.02,
+          "type": "encircle",
+          "name": "合围编队",
+          "biome": "ice",
+          "label": "冰裂海峡",
+          "signature": "梭鱼破冰冲锋",
+          "count": 6,
+          "kinds": [
+            "swift",
+            "common",
+            "rammer",
+            "armored",
+            "herring",
+            "siphon"
+          ],
+          "roles": [
+            "charger",
+            "chase",
+            "charger",
+            "charger",
+            "chase",
+            "ranged"
+          ]
+        },
+        {
+          "t": 98.03,
+          "type": "charge_ranged",
+          "name": "冲锋+远程编队",
+          "biome": "ice",
+          "label": "冰裂海峡",
+          "signature": "梭鱼破冰冲锋",
+          "count": 6,
+          "kinds": [
+            "reaver",
+            "rammer",
+            "swift",
+            "eel",
+            "siphon",
+            "rammer"
+          ],
+          "roles": [
+            "charger",
+            "charger",
+            "charger",
+            "ranged",
+            "ranged",
+            "charger"
+          ]
+        },
+        {
+          "t": 126.03,
+          "type": "escort",
+          "name": "护航编队",
+          "biome": "ice",
+          "label": "冰裂海峡",
+          "signature": "梭鱼破冰冲锋",
+          "count": 6,
+          "kinds": [
+            "bulwark",
+            "swift",
+            "armored",
+            "swift",
+            "rammer",
+            "eel"
+          ],
+          "roles": [
+            "charger",
+            "charger",
+            "charger",
+            "charger",
+            "charger",
+            "ranged"
+          ]
+        }
+      ],
+      "top_kinds": [
+        {
+          "kind": "swift",
+          "n": 208,
+          "pct": 26.4
+        },
+        {
+          "kind": "common",
+          "n": 189,
+          "pct": 24.0
+        },
+        {
+          "kind": "armored",
+          "n": 114,
+          "pct": 14.5
+        },
+        {
+          "kind": "rammer",
+          "n": 68,
+          "pct": 8.6
+        },
+        {
+          "kind": "herring",
+          "n": 67,
+          "pct": 8.5
+        }
+      ],
+      "new_elites_seen": [
+        "bulwark",
+        "reaver"
+      ]
+    },
+    {
+      "index": 4,
+      "seed": "scan77",
+      "planned_biome": "ice",
+      "biome": "ice",
+      "map_style": "strait",
+      "label": "冰裂海峡",
+      "signature": "梭鱼破冰冲锋",
+      "ok": true,
+      "error": null,
+      "win": true,
+      "duration": 180.01,
+      "kills": 801,
+      "elapsed_s": 0.93,
+      "kinds": {
+        "common": 189,
+        "swift": 231,
+        "armored": 122,
+        "rammer": 60,
+        "eel": 46,
+        "herring": 70,
+        "puffer": 21,
+        "siphon": 15,
+        "poison": 15,
+        "angler": 15,
+        "herald": 16,
+        "elite": 10
+      },
+      "roles": {
+        "chase": 274,
+        "charger": 420,
+        "ranged": 97,
+        "support": 19
+      },
+      "elites": {
+        "reaver": 5,
+        "bulwark": 2,
+        "static": 2
+      },
+      "formations": [
+        {
+          "t": 24.01,
+          "type": "alternating",
+          "name": "交替编队",
+          "biome": "ice",
+          "label": "冰裂海峡",
+          "signature": "梭鱼破冰冲锋",
+          "count": 6,
+          "kinds": [
+            "swift",
+            "swift",
+            "armored",
+            "rammer",
+            "eel",
+            "swift"
+          ],
+          "roles": [
+            "charger",
+            "charger",
+            "charger",
+            "charger",
+            "ranged",
+            "charger"
+          ]
+        },
+        {
+          "t": 62.02,
+          "type": "encircle",
+          "name": "合围编队",
+          "biome": "ice",
+          "label": "冰裂海峡",
+          "signature": "梭鱼破冰冲锋",
+          "count": 6,
+          "kinds": [
+            "swift",
+            "common",
+            "rammer",
+            "armored",
+            "herring",
+            "siphon"
+          ],
+          "roles": [
+            "charger",
+            "chase",
+            "charger",
+            "charger",
+            "chase",
+            "ranged"
+          ]
+        },
+        {
+          "t": 98.02,
+          "type": "charge_ranged",
+          "name": "冲锋+远程编队",
+          "biome": "ice",
+          "label": "冰裂海峡",
+          "signature": "梭鱼破冰冲锋",
+          "count": 6,
+          "kinds": [
+            "reaver",
+            "rammer",
+            "swift",
+            "eel",
+            "siphon",
+            "rammer"
+          ],
+          "roles": [
+            "charger",
+            "charger",
+            "charger",
+            "ranged",
+            "ranged",
+            "charger"
+          ]
+        },
+        {
+          "t": 126.03,
+          "type": "escort",
+          "name": "护航编队",
+          "biome": "ice",
+          "label": "冰裂海峡",
+          "signature": "梭鱼破冰冲锋",
+          "count": 6,
+          "kinds": [
+            "bulwark",
+            "swift",
+            "armored",
+            "swift",
+            "rammer",
+            "eel"
+          ],
+          "roles": [
+            "charger",
+            "charger",
+            "charger",
+            "charger",
+            "charger",
+            "ranged"
+          ]
+        }
+      ],
+      "top_kinds": [
+        {
+          "kind": "swift",
+          "n": 231,
+          "pct": 28.5
+        },
+        {
+          "kind": "common",
+          "n": 189,
+          "pct": 23.3
+        },
+        {
+          "kind": "armored",
+          "n": 122,
+          "pct": 15.1
+        },
+        {
+          "kind": "herring",
+          "n": 70,
+          "pct": 8.6
+        },
+        {
+          "kind": "rammer",
+          "n": 60,
+          "pct": 7.4
+        }
+      ],
+      "new_elites_seen": [
+        "bulwark",
+        "reaver"
+      ]
+    },
+    {
+      "index": 5,
+      "seed": "scan2",
+      "planned_biome": "village",
+      "biome": "village",
+      "map_style": "isles",
+      "label": "渔村浅滩",
+      "signature": "河豚电鳗交替",
+      "ok": true,
+      "error": null,
+      "win": true,
+      "duration": 180.03,
+      "kills": 784,
+      "elapsed_s": 0.79,
+      "kinds": {
+        "swift": 62,
+        "common": 251,
+        "herring": 141,
+        "puffer": 98,
+        "poison": 72,
+        "siphon": 36,
+        "armored": 55,
+        "angler": 11,
+        "herald": 19,
+        "eel": 32,
+        "rammer": 15,
+        "elite": 9
+      },
+      "roles": {
+        "charger": 132,
+        "chase": 464,
+        "ranged": 177,
+        "support": 28
+      },
+      "elites": {
+        "warden": 1,
+        "venom": 4,
+        "tidecaller": 1,
+        "swift": 1
+      },
+      "formations": [
+        {
+          "t": 24.01,
+          "type": "encircle",
+          "name": "合围编队",
+          "biome": "village",
+          "label": "渔村浅滩",
+          "signature": "河豚电鳗交替",
+          "count": 6,
+          "kinds": [
+            "herring",
+            "common",
+            "puffer",
+            "poison",
+            "herring",
+            "siphon"
+          ],
+          "roles": [
+            "chase",
+            "chase",
+            "ranged",
+            "chase",
+            "chase",
+            "ranged"
+          ]
+        },
+        {
+          "t": 62.18,
+          "type": "alternating",
+          "name": "交替编队",
+          "biome": "village",
+          "label": "渔村浅滩",
+          "signature": "河豚电鳗交替",
+          "count": 3,
+          "kinds": [
+            "puffer",
+            "eel",
+            "puffer"
+          ],
+          "roles": [
+            "ranged",
+            "ranged",
+            "ranged"
+          ]
+        },
+        {
+          "t": 98.03,
+          "type": "escort",
+          "name": "护航编队",
+          "biome": "village",
+          "label": "渔村浅滩",
+          "signature": "河豚电鳗交替",
+          "count": 6,
+          "kinds": [
+            "warden",
+            "puffer",
+            "eel",
+            "herring",
+            "common",
+            "poison"
+          ],
+          "roles": [
+            "support",
+            "ranged",
+            "ranged",
+            "chase",
+            "chase",
+            "chase"
+          ]
+        },
+        {
+          "t": 126.03,
+          "type": "charge_ranged",
+          "name": "冲锋+远程编队",
+          "biome": "village",
+          "label": "渔村浅滩",
+          "signature": "河豚电鳗交替",
+          "count": 6,
+          "kinds": [
+            "rammer",
+            "eel",
+            "puffer",
+            "swift",
+            "eel",
+            "herring"
+          ],
+          "roles": [
+            "charger",
+            "ranged",
+            "ranged",
+            "charger",
+            "ranged",
+            "chase"
+          ]
+        }
+      ],
+      "top_kinds": [
+        {
+          "kind": "common",
+          "n": 251,
+          "pct": 31.3
+        },
+        {
+          "kind": "herring",
+          "n": 141,
+          "pct": 17.6
+        },
+        {
+          "kind": "puffer",
+          "n": 98,
+          "pct": 12.2
+        },
+        {
+          "kind": "poison",
+          "n": 72,
+          "pct": 9.0
+        },
+        {
+          "kind": "swift",
+          "n": 62,
+          "pct": 7.7
+        }
+      ],
+      "new_elites_seen": [
+        "warden"
+      ]
+    },
+    {
+      "index": 6,
+      "seed": "scan7",
+      "planned_biome": "village",
+      "biome": "village",
+      "map_style": "isles",
+      "label": "渔村浅滩",
+      "signature": "河豚电鳗交替",
+      "ok": true,
+      "error": null,
+      "win": true,
+      "duration": 180.01,
+      "kills": 774,
+      "elapsed_s": 0.77,
+      "kinds": {
+        "common": 230,
+        "swift": 90,
+        "herring": 170,
+        "puffer": 66,
+        "poison": 57,
+        "siphon": 33,
+        "armored": 56,
+        "eel": 26,
+        "angler": 10,
+        "elite": 13,
+        "rammer": 30,
+        "herald": 13
+      },
+      "roles": {
+        "chase": 457,
+        "charger": 176,
+        "ranged": 135,
+        "support": 26
+      },
+      "elites": {
+        "swift": 2,
+        "warden": 3,
+        "splitter": 3,
+        "tidecaller": 1
+      },
+      "formations": [
+        {
+          "t": 27.34,
+          "type": "encircle",
+          "name": "合围编队",
+          "biome": "village",
+          "label": "渔村浅滩",
+          "signature": "河豚电鳗交替",
+          "count": 3,
+          "kinds": [
+            "herring",
+            "common",
+            "puffer"
+          ],
+          "roles": [
+            "chase",
+            "chase",
+            "ranged"
+          ]
+        },
+        {
+          "t": 62.02,
+          "type": "alternating",
+          "name": "交替编队",
+          "biome": "village",
+          "label": "渔村浅滩",
+          "signature": "河豚电鳗交替",
+          "count": 6,
+          "kinds": [
+            "puffer",
+            "eel",
+            "puffer",
+            "eel",
+            "poison",
+            "herring"
+          ],
+          "roles": [
+            "ranged",
+            "ranged",
+            "ranged",
+            "ranged",
+            "chase",
+            "chase"
+          ]
+        },
+        {
+          "t": 98.03,
+          "type": "escort",
+          "name": "护航编队",
+          "biome": "village",
+          "label": "渔村浅滩",
+          "signature": "河豚电鳗交替",
+          "count": 6,
+          "kinds": [
+            "warden",
+            "puffer",
+            "eel",
+            "herring",
+            "common",
+            "poison"
+          ],
+          "roles": [
+            "support",
+            "ranged",
+            "ranged",
+            "chase",
+            "chase",
+            "chase"
+          ]
+        },
+        {
+          "t": 126.03,
+          "type": "charge_ranged",
+          "name": "冲锋+远程编队",
+          "biome": "village",
+          "label": "渔村浅滩",
+          "signature": "河豚电鳗交替",
+          "count": 6,
+          "kinds": [
+            "rammer",
+            "eel",
+            "puffer",
+            "swift",
+            "eel",
+            "herring"
+          ],
+          "roles": [
+            "charger",
+            "ranged",
+            "ranged",
+            "charger",
+            "ranged",
+            "chase"
+          ]
+        }
+      ],
+      "top_kinds": [
+        {
+          "kind": "common",
+          "n": 230,
+          "pct": 29.0
+        },
+        {
+          "kind": "herring",
+          "n": 170,
+          "pct": 21.4
+        },
+        {
+          "kind": "swift",
+          "n": 90,
+          "pct": 11.3
+        },
+        {
+          "kind": "puffer",
+          "n": 66,
+          "pct": 8.3
+        },
+        {
+          "kind": "poison",
+          "n": 57,
+          "pct": 7.2
+        }
+      ],
+      "new_elites_seen": [
+        "warden"
+      ]
+    },
+    {
+      "index": 7,
+      "seed": "scan1",
+      "planned_biome": "graveyard",
+      "biome": "graveyard",
+      "map_style": "abyss",
+      "label": "沉船墓场",
+      "signature": "铁甲护航鮟鱇",
+      "ok": true,
+      "error": null,
+      "win": true,
+      "duration": 180.02,
+      "kills": 786,
+      "elapsed_s": 1.01,
+      "kinds": {
+        "swift": 85,
+        "common": 270,
+        "herring": 78,
+        "armored": 94,
+        "angler": 42,
+        "siphon": 34,
+        "eel": 51,
+        "puffer": 38,
+        "poison": 36,
+        "rammer": 41,
+        "herald": 29,
+        "elite": 20
+      },
+      "roles": {
+        "charger": 222,
+        "chase": 384,
+        "ranged": 165,
+        "support": 47
+      },
+      "elites": {
+        "bulwark": 2,
+        "venom": 3,
+        "shell": 7,
+        "splitter": 2,
+        "warden": 3
+      },
+      "formations": [
+        {
+          "t": 24.01,
+          "type": "alternating",
+          "name": "交替编队",
+          "biome": "graveyard",
+          "label": "沉船墓场",
+          "signature": "铁甲护航鮟鱇",
+          "count": 5,
+          "kinds": [
+            "armored",
+            "angler",
+            "siphon",
+            "armored",
+            "eel"
+          ],
+          "roles": [
+            "charger",
+            "ranged",
+            "ranged",
+            "charger",
+            "ranged"
+          ]
+        },
+        {
+          "t": 62.02,
+          "type": "charge_ranged",
+          "name": "冲锋+远程编队",
+          "biome": "graveyard",
+          "label": "沉船墓场",
+          "signature": "铁甲护航鮟鱇",
+          "count": 6,
+          "kinds": [
+            "rammer",
+            "angler",
+            "armored",
+            "eel",
+            "siphon",
+            "rammer"
+          ],
+          "roles": [
+            "charger",
+            "ranged",
+            "charger",
+            "ranged",
+            "ranged",
+            "charger"
+          ]
+        },
+        {
+          "t": 98.03,
+          "type": "escort",
+          "name": "护航编队",
+          "biome": "graveyard",
+          "label": "沉船墓场",
+          "signature": "铁甲护航鮟鱇",
+          "count": 6,
+          "kinds": [
+            "bulwark",
+            "armored",
+            "angler",
+            "siphon",
+            "eel",
+            "angler"
+          ],
+          "roles": [
+            "charger",
+            "charger",
+            "ranged",
+            "ranged",
+            "ranged",
+            "ranged"
+          ]
+        },
+        {
+          "t": 126.03,
+          "type": "encircle",
+          "name": "合围编队",
+          "biome": "graveyard",
+          "label": "沉船墓场",
+          "signature": "铁甲护航鮟鱇",
+          "count": 6,
+          "kinds": [
+            "armored",
+            "angler",
+            "eel",
+            "siphon",
+            "common",
+            "herald"
+          ],
+          "roles": [
+            "charger",
+            "ranged",
+            "ranged",
+            "ranged",
+            "chase",
+            "support"
+          ]
+        }
+      ],
+      "top_kinds": [
+        {
+          "kind": "common",
+          "n": 270,
+          "pct": 33.0
+        },
+        {
+          "kind": "armored",
+          "n": 94,
+          "pct": 11.5
+        },
+        {
+          "kind": "swift",
+          "n": 85,
+          "pct": 10.4
+        },
+        {
+          "kind": "herring",
+          "n": 78,
+          "pct": 9.5
+        },
+        {
+          "kind": "eel",
+          "n": 51,
+          "pct": 6.2
+        }
+      ],
+      "new_elites_seen": [
+        "warden",
+        "bulwark"
+      ]
+    },
+    {
+      "index": 8,
+      "seed": "scan5",
+      "planned_biome": "graveyard",
+      "biome": "graveyard",
+      "map_style": "abyss",
+      "label": "沉船墓场",
+      "signature": "铁甲护航鮟鱇",
+      "ok": true,
+      "error": null,
+      "win": true,
+      "duration": 180.03,
+      "kills": 870,
+      "elapsed_s": 0.92,
+      "kinds": {
+        "common": 263,
+        "swift": 102,
+        "herring": 127,
+        "armored": 113,
+        "angler": 60,
+        "siphon": 33,
+        "eel": 51,
+        "poison": 33,
+        "puffer": 39,
+        "rammer": 37,
+        "herald": 17,
+        "elite": 24
+      },
+      "roles": {
+        "chase": 423,
+        "charger": 257,
+        "ranged": 183,
+        "support": 36
+      },
+      "elites": {
+        "splitter": 5,
+        "bulwark": 5,
+        "venom": 1,
+        "warden": 4,
+        "shell": 3
+      },
+      "formations": [
+        {
+          "t": 24.01,
+          "type": "alternating",
+          "name": "交替编队",
+          "biome": "graveyard",
+          "label": "沉船墓场",
+          "signature": "铁甲护航鮟鱇",
+          "count": 6,
+          "kinds": [
+            "armored",
+            "angler",
+            "siphon",
+            "armored",
+            "eel",
+            "angler"
+          ],
+          "roles": [
+            "charger",
+            "ranged",
+            "ranged",
+            "charger",
+            "ranged",
+            "ranged"
+          ]
+        },
+        {
+          "t": 62.02,
+          "type": "charge_ranged",
+          "name": "冲锋+远程编队",
+          "biome": "graveyard",
+          "label": "沉船墓场",
+          "signature": "铁甲护航鮟鱇",
+          "count": 6,
+          "kinds": [
+            "rammer",
+            "angler",
+            "armored",
+            "eel",
+            "siphon",
+            "rammer"
+          ],
+          "roles": [
+            "charger",
+            "ranged",
+            "charger",
+            "ranged",
+            "ranged",
+            "charger"
+          ]
+        },
+        {
+          "t": 98.02,
+          "type": "escort",
+          "name": "护航编队",
+          "biome": "graveyard",
+          "label": "沉船墓场",
+          "signature": "铁甲护航鮟鱇",
+          "count": 6,
+          "kinds": [
+            "bulwark",
+            "armored",
+            "angler",
+            "siphon",
+            "eel",
+            "angler"
+          ],
+          "roles": [
+            "charger",
+            "charger",
+            "ranged",
+            "ranged",
+            "ranged",
+            "ranged"
+          ]
+        },
+        {
+          "t": 126.02,
+          "type": "encircle",
+          "name": "合围编队",
+          "biome": "graveyard",
+          "label": "沉船墓场",
+          "signature": "铁甲护航鮟鱇",
+          "count": 6,
+          "kinds": [
+            "armored",
+            "angler",
+            "eel",
+            "siphon",
+            "common",
+            "herald"
+          ],
+          "roles": [
+            "charger",
+            "ranged",
+            "ranged",
+            "ranged",
+            "chase",
+            "support"
+          ]
+        }
+      ],
+      "top_kinds": [
+        {
+          "kind": "common",
+          "n": 263,
+          "pct": 29.3
+        },
+        {
+          "kind": "herring",
+          "n": 127,
+          "pct": 14.1
+        },
+        {
+          "kind": "armored",
+          "n": 113,
+          "pct": 12.6
+        },
+        {
+          "kind": "swift",
+          "n": 102,
+          "pct": 11.3
+        },
+        {
+          "kind": "angler",
+          "n": 60,
+          "pct": 6.7
+        }
+      ],
+      "new_elites_seen": [
+        "warden",
+        "bulwark"
+      ]
+    },
+    {
+      "index": 9,
+      "seed": "scan11",
+      "planned_biome": "trench",
+      "biome": "trench",
+      "map_style": "vortex",
+      "label": "深渊裂谷",
+      "signature": "裂谷重压合围",
+      "ok": true,
+      "error": null,
+      "win": false,
+      "duration": 129.17,
+      "kills": 443,
+      "elapsed_s": 0.7,
+      "kinds": {
+        "common": 175,
+        "swift": 74,
+        "puffer": 36,
+        "eel": 33,
+        "rammer": 22,
+        "herring": 29,
+        "armored": 41,
+        "poison": 20,
+        "angler": 20,
+        "siphon": 12,
+        "herald": 5,
+        "elite": 8
+      },
+      "roles": {
+        "chase": 224,
+        "charger": 140,
+        "ranged": 101,
+        "support": 10
+      },
+      "elites": {
+        "reaver": 2,
+        "bulwark": 1,
+        "tidecaller": 1,
+        "static": 1,
+        "warden": 1
+      },
+      "formations": [
+        {
+          "t": 24.11,
+          "type": "encircle",
+          "name": "合围编队",
+          "biome": "trench",
+          "label": "深渊裂谷",
+          "signature": "裂谷重压合围",
+          "count": 3,
+          "kinds": [
+            "puffer",
+            "eel",
+            "rammer"
+          ],
+          "roles": [
+            "ranged",
+            "ranged",
+            "charger"
+          ]
+        },
+        {
+          "t": 62.02,
+          "type": "alternating",
+          "name": "交替编队",
+          "biome": "trench",
+          "label": "深渊裂谷",
+          "signature": "裂谷重压合围",
+          "count": 6,
+          "kinds": [
+            "eel",
+            "puffer",
+            "rammer",
+            "angler",
+            "eel",
+            "siphon"
+          ],
+          "roles": [
+            "ranged",
+            "ranged",
+            "charger",
+            "ranged",
+            "ranged",
+            "ranged"
+          ]
+        },
+        {
+          "t": 98.03,
+          "type": "charge_ranged",
+          "name": "冲锋+远程编队",
+          "biome": "trench",
+          "label": "深渊裂谷",
+          "signature": "裂谷重压合围",
+          "count": 6,
+          "kinds": [
+            "reaver",
+            "rammer",
+            "eel",
+            "puffer",
+            "rammer",
+            "eel"
+          ],
+          "roles": [
+            "charger",
+            "charger",
+            "ranged",
+            "ranged",
+            "charger",
+            "ranged"
+          ]
+        },
+        {
+          "t": 126.01,
+          "type": "escort",
+          "name": "护航编队",
+          "biome": "trench",
+          "label": "深渊裂谷",
+          "signature": "裂谷重压合围",
+          "count": 6,
+          "kinds": [
+            "warden",
+            "armored",
+            "puffer",
+            "eel",
+            "rammer",
+            "angler"
+          ],
+          "roles": [
+            "support",
+            "charger",
+            "ranged",
+            "ranged",
+            "charger",
+            "ranged"
+          ]
+        }
+      ],
+      "top_kinds": [
+        {
+          "kind": "common",
+          "n": 175,
+          "pct": 36.8
+        },
+        {
+          "kind": "swift",
+          "n": 74,
+          "pct": 15.6
+        },
+        {
+          "kind": "armored",
+          "n": 41,
+          "pct": 8.6
+        },
+        {
+          "kind": "puffer",
+          "n": 36,
+          "pct": 7.6
+        },
+        {
+          "kind": "eel",
+          "n": 33,
+          "pct": 6.9
+        }
+      ],
+      "new_elites_seen": [
+        "warden",
+        "bulwark",
+        "reaver"
+      ]
+    },
+    {
+      "index": 10,
+      "seed": "scan17",
+      "planned_biome": "trench",
+      "biome": "trench",
+      "map_style": "vortex",
+      "label": "深渊裂谷",
+      "signature": "裂谷重压合围",
+      "ok": true,
+      "error": null,
+      "win": true,
+      "duration": 180.03,
+      "kills": 764,
+      "elapsed_s": 0.8,
+      "kinds": {
+        "common": 242,
+        "swift": 66,
+        "puffer": 90,
+        "eel": 48,
+        "rammer": 51,
+        "herring": 58,
+        "angler": 24,
+        "armored": 97,
+        "poison": 30,
+        "siphon": 45,
+        "herald": 19,
+        "elite": 18
+      },
+      "roles": {
+        "chase": 330,
+        "charger": 221,
+        "ranged": 207,
+        "support": 30
+      },
+      "elites": {
+        "static": 3,
+        "reaver": 3,
+        "bulwark": 4,
+        "warden": 1,
+        "splitter": 1,
+        "tidecaller": 3
+      },
+      "formations": [
+        {
+          "t": 24.31,
+          "type": "encircle",
+          "name": "合围编队",
+          "biome": "trench",
+          "label": "深渊裂谷",
+          "signature": "裂谷重压合围",
+          "count": 3,
+          "kinds": [
+            "puffer",
+            "eel",
+            "rammer"
+          ],
+          "roles": [
+            "ranged",
+            "ranged",
+            "charger"
+          ]
+        },
+        {
+          "t": 62.45,
+          "type": "alternating",
+          "name": "交替编队",
+          "biome": "trench",
+          "label": "深渊裂谷",
+          "signature": "裂谷重压合围",
+          "count": 3,
+          "kinds": [
+            "eel",
+            "puffer",
+            "rammer"
+          ],
+          "roles": [
+            "ranged",
+            "ranged",
+            "charger"
+          ]
+        },
+        {
+          "t": 98.02,
+          "type": "charge_ranged",
+          "name": "冲锋+远程编队",
+          "biome": "trench",
+          "label": "深渊裂谷",
+          "signature": "裂谷重压合围",
+          "count": 6,
+          "kinds": [
+            "reaver",
+            "rammer",
+            "eel",
+            "puffer",
+            "rammer",
+            "eel"
+          ],
+          "roles": [
+            "charger",
+            "charger",
+            "ranged",
+            "ranged",
+            "charger",
+            "ranged"
+          ]
+        },
+        {
+          "t": 126.02,
+          "type": "escort",
+          "name": "护航编队",
+          "biome": "trench",
+          "label": "深渊裂谷",
+          "signature": "裂谷重压合围",
+          "count": 6,
+          "kinds": [
+            "warden",
+            "armored",
+            "puffer",
+            "eel",
+            "rammer",
+            "angler"
+          ],
+          "roles": [
+            "support",
+            "charger",
+            "ranged",
+            "ranged",
+            "charger",
+            "ranged"
+          ]
+        }
+      ],
+      "top_kinds": [
+        {
+          "kind": "common",
+          "n": 242,
+          "pct": 30.7
+        },
+        {
+          "kind": "armored",
+          "n": 97,
+          "pct": 12.3
+        },
+        {
+          "kind": "puffer",
+          "n": 90,
+          "pct": 11.4
+        },
+        {
+          "kind": "swift",
+          "n": 66,
+          "pct": 8.4
+        },
+        {
+          "kind": "herring",
+          "n": 58,
+          "pct": 7.4
+        }
+      ],
+      "new_elites_seen": [
+        "warden",
+        "bulwark",
+        "reaver"
+      ]
+    }
+  ],
+  "behavior": {
+    "newEliteDefs": [
+      {
+        "id": "warden",
+        "name": "令旗官",
+        "ring": "#ffe08a",
+        "tip": "令旗官：外圈立旗，旗下鱼群加速回防；先斩旗，旗倒阵散并回血",
+        "reward": "斩旗：船体回复 10% · 旗下鱼群失速 1.5s · 战利品 25 分 / 5 经验"
+      },
+      {
+        "id": "bulwark",
+        "name": "礁甲卫",
+        "ring": "#9ad8ff",
+        "tip": "礁甲卫：扎根占位，正面扇形潮刺有 1s 预警；蓄力核心外露、出招后 2s 易伤，绕背打",
+        "reward": "碎甲：震慢周围鱼群 1.2s · 船体回复 6% · 战利品 30 分 / 4 经验"
+      },
+      {
+        "id": "reaver",
+        "name": "断潮猎手",
+        "ring": "#ff9a8a",
+        "tip": "断潮猎手：外圈换位后锁直线突刺，前摇 0.9s 画车道；横切躲开，突刺后 1.8s 易伤",
+        "reward": "伏诛：战利品 20 分 / 6 经验，突刺后暴露窗口可集火"
+      }
+    ],
+    "seen": {
+      "wardenCharge": 65,
+      "wardenLinks": 5,
+      "bulwarkCharge": 62,
+      "bulwarkExpose": 137,
+      "reaverCharge": 58,
+      "reaverDash": 32,
+      "reaverExpose": 117
+    },
+    "reward": {
+      "hp0": 50,
+      "hp1": 61.60866666666667,
+      "score0": 0,
+      "score1": 25,
+      "banner": "令旗官倒下 · 旗阵溃散，船体回复 10%",
+      "finished": false,
+      "scene": "game",
+      "wreck": false
+    },
+    "banners": [
+      "宝箱 · 锁扣弹开，遗物浮出水面",
+      "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+      "令旗官倒下 · 旗阵溃散，船体回复 10%",
+      "断潮猎手：外圈换位后锁直线突刺，前摇 0.9s 画车道；横切躲开，突刺后 1.8s 易伤",
+      "礁甲卫：扎根占位，正面扇形潮刺有 1s 预警；蓄力核心外露、出招后 2s 易伤，绕背打",
+      "令旗官：外圈立旗，旗下鱼群加速回防；先斩旗，旗倒阵散并回血",
+      "令旗官立旗 · 4 条鱼回防加速（先斩旗）",
+      "令旗官立旗 · 5 条鱼回防加速（先斩旗）"
+    ]
+  },
+  "checks": {
+    "maps_seen": [
+      "graveyard",
+      "ice",
+      "reef",
+      "trench",
+      "village"
+    ],
+    "signatures_seen": [
+      "梭鱼破冰冲锋",
+      "河豚电鳗交替",
+      "裂谷重压合围",
+      "铁甲护航鮟鱇",
+      "鲱鱼环合围"
+    ],
+    "new_elites_seen": [
+      "bulwark",
+      "reaver",
+      "warden"
+    ],
+    "formation_types_seen": [
+      "alternating",
+      "charge_ranged",
+      "encircle",
+      "escort"
+    ],
+    "all_ok": true,
+    "compositions_distinct": true
+  }
+}

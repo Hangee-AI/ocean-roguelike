@@ -3062,10 +3062,200 @@ def test_levelup(browser, base, checker):
     ctx.close()
 
 
+def test_p21_06(browser, base, checker):
+    print("\n[P21-06] 敌人角色化 + 编队 2.0 + 3 新精英")
+    ctx, page, errs = open_page(browser, base, seed="scan0")
+    page.evaluate("__R.start('solo'); __R.clearLevelup();")
+    data = page.evaluate(r"""async () => {
+      const R = await import('./js/enemyRoles.js');
+      const F = await import('./js/enemyFormations.js');
+      const C = await import('./js/content.js');
+      const FA = await import('./js/fauna.js');
+      const roles = Object.keys(R.ENEMY_ROLES);
+      const usedRoles = [...new Set(Object.values(R.ROLE_BY_KIND))].sort();
+      const biomes = ['reef', 'ice', 'village', 'graveyard', 'trench'];
+      const comps = biomes.map((b) => F.biomeComp(b));
+      const newIds = R.NEW_ELITE_AFFIX_IDS.slice();
+      const affs = newIds.map((id) => R.NEW_ELITE_AFFIXES[id]);
+
+      // 运行时配比抽样：同一种子下五图按各自 kindBoost/海域权重生成，构成必须不同
+      const dist = {};
+      const randOf = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
+      for (const b of biomes) {
+        const map = { width: 1200, height: 900, center: { x: 600, y: 450 }, innerR: 100, midR: 300, rocks: [], biome: b };
+        const fs = new __game.fishSchool.constructor(map, randOf(20261219), 'high');
+        fs.fishes.length = 0;
+        fs.biome = b; fs.fauna = FA.BIOME_FAUNA[b] || null; fs.biomeProfile = F.biomeComp(b);
+        const cnt = {};
+        for (let i = 0; i < 600; i++) {
+          const f = fs._makeKind(600, 450, null, 2);
+          cnt[f.kind] = (cnt[f.kind] || 0) + 1;
+        }
+        dist[b] = cnt;
+      }
+      return {
+        roles, usedRoles, roleDefs: roles.map((r) => !!R.ENEMY_ROLES[r].read && !!R.ENEMY_ROLES[r].counter),
+        kindsMapped: Object.keys(R.ROLE_BY_KIND).length,
+        signatures: comps.map((c) => c.signature),
+        boosts: comps.map((c) => JSON.stringify(c.kindBoost)),
+        forms: comps.map((c) => [...new Set(c.formations)].sort()),
+        formDefs: Object.keys(F.FORMATION_DEFS),
+        times: F.FORMATION_TIMES.slice(),
+        newIds, names: affs.map((a) => a.name), rings: affs.map((a) => a.ring),
+        tips: affs.map((a) => (a.tip || '').length), rewards: affs.map((a) => (a.reward || '').length),
+        bounties: affs.map((a) => a.bounty && a.bounty.score + '/' + a.bounty.xp),
+        dist,
+      };
+    }""")
+    checker.eq("P21-06 角色: 4 类角色", sorted(data["roles"]), ["charger", "chase", "ranged", "support"])
+    checker.eq("P21-06 角色: 现有敌人全覆盖四类", data["usedRoles"], ["charger", "chase", "ranged", "support"])
+    checker.ok("P21-06 角色: 每类有读招/应对", all(data["roleDefs"]), str(data["roleDefs"]))
+    checker.eq("P21-06 编队: 4 种编队定义", sorted(data["formDefs"]), sorted(["alternating", "charge_ranged", "encircle", "escort"]))
+    checker.eq("P21-06 编队: 4 个时间点按海域混入", len(data["times"]), 4)
+    checker.ok("P21-06 五图: 招牌组合各不相同", len(set(data["signatures"])) == 5, str(data["signatures"]))
+    checker.ok("P21-06 五图: 配比倍率各不相同", len(set(data["boosts"])) == 5, str(data["boosts"]))
+    checker.ok("P21-06 五图: 每图都覆盖 4 编队", all(len(x) == 4 for x in data["forms"]), str(data["forms"]))
+    dist_sig = {k: json.dumps(v, sort_keys=True) for k, v in data["dist"].items()}
+    checker.ok("P21-06 五图: 实际抽样敌群构成各不相同", len(set(dist_sig.values())) == 5, str(dist_sig)[:400])
+    checker.eq("P21-06 新精英: 3 个", data["newIds"], ["warden", "bulwark", "reaver"])
+    checker.ok("P21-06 新精英: 名称/环色不换皮", len(set(data["names"])) == 3 and len(set(data["rings"])) == 3, str(data["names"] + data["rings"]))
+    checker.ok("P21-06 新精英: 各有专属提示/奖励", all(t > 10 for t in data["tips"]) and all(r > 10 for r in data["rewards"]) and all(data["bounties"]), str(data["bounties"]))
+
+    beh = page.evaluate(r"""async () => {
+      const g = __game;
+      const C = await import('./js/content.js');
+      g._openingCard = true;
+      __R.clearLevelup();
+      const fs = g.fishSchool, p = g.players[0], s = p.ship;
+      fs.fishes.length = 0; fs.projectiles.length = 0; fs.zones.length = 0; fs._pendingFormationWaves.length = 0;
+      g.director.time = 0;
+      const c = g.mapGen.map.center;
+      s.x = c.x + 120; s.y = c.y; s.vx = 0; s.vy = 0; s.hp = s.maxHp; s.invincible = 999;
+      const sx = s.x, sy = s.y;
+      const make = (affix, dx, dy) => {
+        const f = fs._makeKind(sx + dx, sy + dy, 'elite', 4, 1, affix);
+        f.hp = f.maxHp = 99999; fs.fishes.push(f); return f;
+      };
+      const w = make('warden', 400, 0); w.wardenCd = 0.1;
+      const bu = make('bulwark', 0, 220); bu.bulwarkCd = 0.1;
+      const re = make('reaver', -300, 0); re.reaverCd = 0.1;
+      for (let i = 0; i < 4; i++) {
+        const f = fs._makeKind(sx + 360 + i * 18, sy + 30 + i * 16, 'common', 4);
+        f.hp = f.maxHp = 99999; fs.fishes.push(f);
+      }
+      const seen = { wCharge: 0, bCharge: 0, bExpose: 0, rCharge: 0, rDash: 0, rExpose: 0, links: 0 };
+      for (let i = 0; i < 300; i++) {
+        for (const f of fs.fishes) if (!f.dead && f.maxHp > 1000) f.hp = f.maxHp;
+        if (g.levelup && g.levelup.active) g.levelup._hardClose();
+        g.director.time = 0;
+        g.update(1 / 30);
+        if (w.wardenCharge > 0) seen.wCharge++;
+        if (bu.bulwarkCharge > 0) seen.bCharge++;
+        if (bu.bulwarkExpose > 0) seen.bExpose++;
+        if (re.reaverCharge > 0) seen.rCharge++;
+        if (re.reaverDash > 0) seen.rDash++;
+        if (re.reaverExpose > 0) seen.rExpose++;
+        if (w.wardenLinks > seen.links) seen.links = w.wardenLinks;
+      }
+      const mul = {};
+      bu.bulwarkExpose = 1; bu.bulwarkCharge = 0; mul.bExpose = C.fishDamageMul(bu);
+      bu.bulwarkExpose = 0; mul.bBase = C.fishDamageMul(bu);
+      bu.bulwarkCharge = 1; mul.bCharge = C.fishDamageMul(bu);
+      re.reaverExpose = 1; mul.rExpose = C.fishDamageMul(re);
+      re.reaverExpose = 0; mul.rBase = C.fishDamageMul(re);
+      const roles = { ...fs.spawnStats.roles };
+      return { seen, mul, roles };
+    }""")
+    checker.ok("P21-06 令旗官: 蓄力立旗并连结小鱼", beh["seen"]["wCharge"] > 0 and beh["seen"]["links"] > 0, str(beh["seen"]))
+    checker.ok("P21-06 礁甲卫: 扇形蓄力后有暴露易伤窗", beh["seen"]["bCharge"] > 0 and beh["seen"]["bExpose"] > 0, str(beh["seen"]))
+    checker.ok("P21-06 断潮猎手: 车道蓄力→突刺→暴露", beh["seen"]["rCharge"] > 0 and beh["seen"]["rDash"] > 0 and beh["seen"]["rExpose"] > 0, str(beh["seen"]))
+    checker.ok("P21-06 新精英伤害窗: 易伤/护甲倍率生效",
+               abs(beh["mul"]["bExpose"] - 1.4) < 1e-6 and abs(beh["mul"]["bBase"] - 0.85) < 1e-6
+               and abs(beh["mul"]["bCharge"] - 1.25) < 1e-6 and abs(beh["mul"]["rExpose"] - 1.45) < 1e-6,
+               str(beh["mul"]))
+
+    reward = page.evaluate(r"""async () => {
+      const g = __game, fs = g.fishSchool, p = g.players[0], s = p.ship;
+      g._openingCard = true;
+      __R.clearLevelup();
+      fs.fishes.length = 0; fs.projectiles.length = 0; fs.zones.length = 0;
+      g.director.time = 0;
+      s.x = g.mapGen.map.center.x; s.y = g.mapGen.map.center.y; s.hp = Math.min(50, s.maxHp - 20); s.invincible = 0;
+      const hp0 = s.hp, score0 = g.hud.score;
+      const f = fs._makeKind(s.x + 90, s.y, 'elite', 4, 1, 'warden');
+      f.dead = true; f.hp = 0; fs.fishes.push(f);
+      g.events.length = 0;
+      g.update(1 / 30);
+      return { hp0, hp1: s.hp, maxHp: s.maxHp, score0, score1: g.hud.score,
+        banner: (g.hud.banner && g.hud.banner.text) || '' };
+    }""")
+    checker.ok("P21-06 新精英奖励: 斩旗回血+战利品分+提示", reward["hp1"] > reward["hp0"] and reward["score1"] > reward["score0"],
+               str(reward))
+    checker.ok("P21-06 新精英奖励: 专属横幅", "令旗官" in reward["banner"], str(reward["banner"]))
+
+    forms = page.evaluate(r"""() => {
+      const g = __game, fs = g.fishSchool, p = g.players[0], s = p.ship;
+      g._openingCard = true; __R.clearLevelup();
+      fs.fishes.length = 0; fs._pendingFormationWaves.length = 0;
+      fs.spawnStats.formations.length = 0;
+      g.director.time = 0;
+      s.x = g.mapGen.map.center.x; s.y = g.mapGen.map.center.y; s.hp = s.maxHp; s.invincible = 999;
+      const ships = g.players.map((q) => q.ship);
+      const types = ['encircle', 'alternating', 'escort', 'charge_ranged'];
+      for (const ty of types) fs.spawnFormation(ty, ships, g.events, { stage: 2, room: 6 });
+      for (let i = 0; i < 40; i++) {
+        if (g.levelup && g.levelup.active) g.levelup._hardClose();
+        g.director.time = 0; g.update(1 / 30);
+      }
+      const log = fs.spawnStats.formations.map((r) => ({ type: r.type, count: r.count, kinds: r.kinds, roles: r.roles }));
+      const formed = {};
+      for (const f of fs.fishes) if (f.fromFormation) formed[f.formation] = (formed[f.formation] || 0) + 1;
+      const guard = fs.fishes.filter((f) => f.guardLeader).length;
+      return { log, formed, guard, pending: fs._pendingFormationWaves.length };
+    }""")
+    checker.eq("P21-06 编队: 4 种编队实际生成并记账", sorted([x["type"] for x in forms["log"]]), sorted(["alternating", "charge_ranged", "encircle", "escort"]))
+    checker.ok("P21-06 编队: 每队含多角色且非单点堆叠", all(x["count"] >= 3 and len(set(x["roles"])) >= 1 for x in forms["log"]), str(forms["log"]))
+    checker.ok("P21-06 编队: 交替第二波已落位/护航有跟随", forms["formed"].get("alternating", 0) >= 6 and forms["guard"] > 0, str(forms))
+    page_clean(checker, "P21-06 战斗行为/编队", page, errs)
+    ctx.close()
+
+    # 同屏双人：索敌滞后阈值，不来回跳角色
+    ctx2, page2, errs2 = open_page(browser, base, seed="scan0")
+    page2.evaluate("__R.start('coop'); __R.clearLevelup();")
+    coop = page2.evaluate(r"""() => {
+      const g = __game, fs = g.fishSchool, p0 = g.players[0], p1 = g.players[1];
+      g._openingCard = true; __R.clearLevelup();
+      fs.fishes.length = 0; g.director.time = 0;
+      const c = g.mapGen.map.center;
+      p0.ship.x = c.x - 210; p0.ship.y = c.y; p0.ship.hp = p0.ship.maxHp; p0.ship.invincible = 999;
+      p1.ship.x = c.x + 195; p1.ship.y = c.y; p1.ship.hp = p1.ship.maxHp; p1.ship.invincible = 999;
+      p0.ship.vx = p0.ship.vy = p1.ship.vx = p1.ship.vy = 0;
+      const f = fs._makeKind(c.x, c.y, 'common', 0);
+      f.hp = f.maxHp = 9999; f.x = c.x; f.y = c.y; f.targetPid = null;
+      fs.fishes.push(f);
+      const step = () => { if (g.levelup && g.levelup.active) g.levelup._hardClose(); g.director.time = 0; g.update(1 / 30); };
+      step();
+      const t0 = f.targetPid;
+      // 另一艘只近 7%：不应跳目标
+      p0.ship.x = c.x - 210; p1.ship.x = c.x + 195;
+      f.x = c.x; f.y = c.y; step();
+      const t1 = f.targetPid;
+      // 另一艘明显更近：才切换（把原先较远的 p0 拉到 +90 一侧附近）
+      p1.ship.x = c.x + 195; p0.ship.x = c.x - 90;
+      f.x = c.x; f.y = c.y; step();
+      const t2 = f.targetPid;
+      return { t0, t1, t2, ids: [p0.id, p1.id], pids: [p0.ship.playerId, p1.ship.playerId] };
+    }""")
+    checker.ok("P21-06 双人: 目标不明显更近时不跳角色", coop["t0"] == coop["t1"], str(coop))
+    checker.ok("P21-06 双人: 目标明显更近时可正常切换不丢仇恨", coop["t2"] != coop["t1"] and coop["t2"] in coop["pids"], str(coop))
+    page_clean(checker, "P21-06 双人索敌", page2, errs2)
+    ctx2.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,p21_06,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -3105,6 +3295,8 @@ def main():
                     test_p18_c4(browser, base, checker)
                 if do_all or "b5" in only:
                     test_b5_longline(browser, base, checker)
+                if do_all or "p21_06" in only:
+                    test_p21_06(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:

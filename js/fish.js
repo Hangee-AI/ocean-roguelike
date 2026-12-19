@@ -8,6 +8,17 @@ import { FISH_BEHAVIOR, FISH_AI, fishDamageMul } from './content.js';
 import { applyStatus } from './statuses.js';
 import { ART, FISH_ART, WARN, hexA as artHexA, inkStroke, dangerDisc } from './artstyle.js';
 import { enemyBullet } from './design/worldkit.js';
+import {
+  ENEMY_ROLES, NEW_ELITE_AFFIX_IDS, NEW_ELITE_AFFIXES, NEW_ELITE_AI,
+  roleOfKind, roleDefOfKind,
+} from './enemyRoles.js';
+import {
+  FORMATION_DEFS, FORMATION_TIMES, biomeComp, formationAt,
+} from './enemyFormations.js';
+
+// 新精英词缀并入运行时配置（不改 config.js 文件；game/hud 读取同一 CONFIG 对象，
+// 因此既有精英提示/图鉴/击杀反馈自动识别新词缀）。
+Object.assign(CONFIG.fish.affixes, NEW_ELITE_AFFIXES);
 
 const TWO_PI = Math.PI * 2;
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -19,7 +30,7 @@ const DASH_WINDUP = (FISH_AI.common && FISH_AI.common.dashWindup) || CONFIG.fish
 // 只缓存一次，之后每帧一次 drawImage，怪海下也不额外分配。
 const _FISH_SIL = new WeakMap();
 function _fishSilhouette(img, color = 'rgba(6,22,27,0.92)') {
-  if (!img) return null;
+  if (!img || (typeof img !== 'object' && typeof img !== 'function')) return null;
   let byColor = _FISH_SIL.get(img);
   if (!byColor) { byColor = new Map(); _FISH_SIL.set(img, byColor); }
   if (byColor.has(color)) return byColor.get(color);
@@ -46,7 +57,7 @@ const _P20_PAL = {
   brass: [217, 164, 65], bone: [240, 230, 210], cinnabar: [201, 75, 58],
 };
 function _woodcutFish(img) {
-  if (!img) return null;
+  if (!img || (typeof img !== 'object' && typeof img !== 'function')) return null;
   if (_FISH_WOOD.has(img)) return _FISH_WOOD.get(img);
   let out = img;
   try {
@@ -125,8 +136,16 @@ export class FishSchool {
     // 海域怪群倾向：同一套鱼种，按地图 biome 调整刷新权重（不改单条鱼数值）
     this.biome = map && map.biome;
     this.fauna = BIOME_FAUNA[this.biome] || null;
+    this.biomeProfile = biomeComp(this.biome);
     // P18-B5 潮汐档位：只在原权重上再乘一层构成倍率（不改单鱼数值/阶段解锁）
     this.tideMult = tideMult || null;
+    // P21-06 编队 2.0：按海域/时间混入 4 种编队；记录本局实际构成，供回归与验收实录读取
+    this._formT = 0;
+    this._formIdx = 0;
+    this._pendingFormationWaves = [];
+    this.spawnStats = { kinds: {}, roles: {}, elites: {}, formations: [] };
+    this.formationLog = this.spawnStats.formations;
+    this.roleDefs = ENEMY_ROLES;
     // 手机性能档：控制同屏上限与光效层数；默认 high，由 game 按 renderTier 注入
     this.setTier(tier);
     for (let i = 0; i < CONFIG.fish.count; i++) {
@@ -195,7 +214,7 @@ export class FishSchool {
     return this._makeKind(x, y, null, stage);
   }
 
-  _makeKind(x, y, forceKind, stage, hpMul = 1) {
+  _makeKind(x, y, forceKind, stage, hpMul = 1, forceAffix = null) {
     const c = CONFIG.fish;
     const kinds = c.kinds || { common: { w: [1], radius: 1, hp: 1, speed: 1, dmg: 1 } };
     const ids = Object.keys(kinds);
@@ -203,11 +222,13 @@ export class FishSchool {
     if (!kind || !kinds[kind]) {
       let total = 0;
       const mult = this.fauna && this.fauna.mult;
+      const boost = this.biomeProfile && this.biomeProfile.kindBoost;
       const ws = ids.map((id) => {
-        // 先取阶段权重，再乘海域倾向与潮汐构成；原权重为 0 的鱼种保持为 0（不破坏压力曲线解锁）
+        // 先取阶段权重，再乘海域倾向、五图招牌配比与潮汐构成；原权重为 0 的鱼种保持为 0
         const base = kinds[id].w[Math.min(stage, kinds[id].w.length - 1)] || 0;
         const tideK = this.tideMult && this.tideMult[id] != null ? this.tideMult[id] : 1;
-        const w = base * (mult && mult[id] != null ? mult[id] : 1) * tideK;
+        const boostK = boost && boost[id] != null ? boost[id] : 1;
+        const w = base * (mult && mult[id] != null ? mult[id] : 1) * boostK * tideK;
         total += w;
         return w;
       });
@@ -224,15 +245,21 @@ export class FishSchool {
     // 精英词缀：只挂在精英身上，按海域过滤（五图各至少 3 种），肉眼可辨（环色 + 行为）
     let affix = null;
     if (k.elite) {
-      if (this.rand() < c.eliteAffixChance) {
+      const forced = forceAffix && c.affixes[forceAffix]
+        ? forceAffix
+        : (this.affixOverride && c.affixes[this.affixOverride] ? this.affixOverride : null);
+      if (forced) {
+        affix = forced;
+      } else if (this.rand() < c.eliteAffixChance) {
         const all = Object.keys(c.affixes);
         const list = all.filter((id) => {
           const A = c.affixes[id];
           return !A.biomes || !this.biome || A.biomes.includes(this.biome);
         });
         const pool = list.length ? list : all;
-        const forced = this.affixOverride && c.affixes[this.affixOverride] ? this.affixOverride : null;
-        affix = forced || pool[Math.floor(this.rand() * pool.length)];
+        affix = pool[Math.floor(this.rand() * pool.length)];
+      }
+      if (affix) {
         const A = c.affixes[affix];
         if (A.hp) hp *= A.hp;
         if (A.speed) speedK *= A.speed;
@@ -255,6 +282,8 @@ export class FishSchool {
     f.dmgK = k.dmg;
     f.elite = !!k.elite;
     f.affix = affix;
+    f.roleClass = roleOfKind(kind, affix);
+    f.newElite = !!(k.elite && NEW_ELITE_AFFIXES[affix]);
     f.dead = false;
     f.hitFlash = 0;
     f.touchCd = 0;
@@ -297,7 +326,7 @@ export class FishSchool {
     f.zapTy = 0;
     f.dashAng = 0;
     f.midSplit = false;
-    f.knockImmune = affix === 'shell' || kind === 'armored';
+    f.knockImmune = affix === 'shell' || affix === 'bulwark' || kind === 'armored';
     f.zapFlash = 0;
     f.zapX = x;
     f.zapY = y;
@@ -325,6 +354,28 @@ export class FishSchool {
     f.empowerCharge = 0; f.empowerCd = 2.4 + this.rand() * 3.4; f.empowerT = 0; f.empowerPulse = 0;
     f.stunT = 0; f.barnacleT = 0; f.barnacleCd = 0; f.barnacleAmp = 0;
     f.tel = 0;              // 形体预警强度 0..1（由行为状态驱动，供渲染使用）
+    // P21-06：新精英状态 / 编队站位 / 双人索敌记忆；全部逐项清空，避免对象池复用串状态
+    f.targetPid = null;
+    f.deathRewarded = false;
+    f._hint = false;
+    f.spawnTell = 0;
+    f.formation = null;
+    f.fromFormation = false;
+    f.isFormationCore = false;
+    f.guardLeader = null; f.guardAngle = 0; f.guardT = 0;
+    f.tetherWarden = null;
+    f.wardenLinks = 0;
+    f.wardenCd = affix === 'warden' ? 1.0 + this.rand() * 1.4 : 0;
+    f.wardenCharge = 0; f.wardenFlash = 0;
+    f.bulwarkCd = affix === 'bulwark' ? 0.8 + this.rand() * 1.2 : 0;
+    f.bulwarkCharge = 0; f.bulwarkExpose = 0; f.bulwarkAim = 0;
+    f.reaverCd = affix === 'reaver' ? 1.0 + this.rand() * 1.3 : 0;
+    f.reaverCharge = 0; f.reaverDash = 0; f.reaverExpose = 0; f.reaverAim = 0; f.reaverDashHit = false;
+    // 本局敌群构成记录（验收/回归只读快照）
+    if (!this.spawnStats) this.spawnStats = { kinds: {}, roles: {}, elites: {}, formations: [] };
+    this.spawnStats.kinds[kind] = (this.spawnStats.kinds[kind] || 0) + 1;
+    this.spawnStats.roles[f.roleClass] = (this.spawnStats.roles[f.roleClass] || 0) + 1;
+    if (f.elite && affix) this.spawnStats.elites[affix] = (this.spawnStats.elites[affix] || 0) + 1;
     return f;
   }
 
@@ -358,7 +409,8 @@ export class FishSchool {
       if (f.dead) continue;
       if (f.mode === 'windup' || f.mode === 'dash' || f.zapCharge > 0
         || f.inkCharge > 0 || f.summonCharge > 0 || f.press > 0
-        || f.rushWindup > 0 || f.rushT > 0 || f.siphonCharge > 0 || f.empowerCharge > 0) busy++;
+        || f.rushWindup > 0 || f.rushT > 0 || f.siphonCharge > 0 || f.empowerCharge > 0
+        || f.wardenCharge > 0 || f.bulwarkCharge > 0 || f.reaverCharge > 0 || f.reaverDash > 0) busy++;
     }
     const budget = Math.min(BUD.max, Math.round(BUD.base + stage * BUD.perStage));
     this._atkBudget = Math.max(0, budget - busy);
@@ -374,6 +426,9 @@ export class FishSchool {
       this._burstT = CONFIG.fish.burst.every[Math.min(stage, 4)] || 24;
       if (stage >= 1 && alive < cap) this._spawnBurst(cam, viewW, viewH, stage);
     }
+
+    // P21-06 编队 2.0：按海域/时间混入合围/交替/护航/冲锋+远程；受同屏上限约束
+    this._updateFormations(dt, ships, events, stage, cap);
 
     for (let i = this.fishes.length - 1; i >= 0; i--) {
       const f = this.fishes[i];
@@ -391,6 +446,10 @@ export class FishSchool {
               CONFIG.fish.affixes.splitter.childHp
             ));
           }
+        }
+        if (f.newElite && !f.deathRewarded) {
+          f.deathRewarded = true;
+          this._onNewEliteDeath(f, ships, events);
         }
         this.fishes.splice(i, 1);
         if (this._free.length < 2048) this._free.push(f);
@@ -426,6 +485,12 @@ export class FishSchool {
       f.roleT = (f.roleT || 0) - dt;
       f.tel = Math.max(0, (f.tel || 0) - dt * 2.2);
       f.affixFlash = Math.max(0, (f.affixFlash || 0) - dt * 3);
+      f.spawnTell = Math.max(0, (f.spawnTell || 0) - dt);
+      f.guardT = Math.max(0, (f.guardT || 0) - dt);
+      f.wardenCd = Math.max(0, (f.wardenCd || 0) - dt);
+      f.wardenFlash = Math.max(0, (f.wardenFlash || 0) - dt * 3);
+      f.bulwarkCd = Math.max(0, (f.bulwarkCd || 0) - dt);
+      f.reaverCd = Math.max(0, (f.reaverCd || 0) - dt);
       // 静滞网（道具）：冻结期间完全停住，但照常吃伤害
       f.frozenT = Math.max(0, (f.frozenT || 0) - dt);
       if (f.frozenT > 0) {
@@ -441,13 +506,24 @@ export class FishSchool {
       }
 
       // 每条鱼追击最近的存活船；海藻斗篷期间隐身船不在索敌列表（§8.1 反制信息）
+      // 同屏双人：保留上一帧目标，除非另一艘明显更近（>25%），避免等距来回跳角色/丢仇恨。
       let ship = null, bestD2 = Infinity;
       for (const s of ships) {
-        if (s.wreck || s.cloaked) continue;
+        if (!s || s.wreck || s.cloaked) continue;
         const tx = s.x - f.x, ty = s.y - f.y;
         const td2 = tx * tx + ty * ty;
         if (td2 < bestD2) { bestD2 = td2; ship = s; }
       }
+      if (f.targetPid != null && ship && ship.playerId !== f.targetPid) {
+        for (const s of ships) {
+          if (!s || s.playerId !== f.targetPid || s.wreck || s.cloaked) continue;
+          const px = s.x - f.x, py = s.y - f.y;
+          const pd2 = px * px + py * py;
+          if (pd2 <= bestD2 * 1.25) { ship = s; bestD2 = pd2; }
+          break;
+        }
+      }
+      f.targetPid = ship ? ship.playerId : null;
 
       if (!ship) {
         this._wander(f, dt, p, c);
@@ -796,6 +872,142 @@ export class FishSchool {
         }
       }
 
+      // ── P21-06 三个新精英变体：读招/弱点/站位都来自行为，不做数值换皮 ──
+      if (f.newElite) {
+        if (f.affix === 'warden') {
+          const AI = NEW_ELITE_AI.warden;
+          if (f.wardenCharge > 0) {
+            f.wardenCharge -= dt;
+            f.tel = Math.max(f.tel, 0.35 + 0.65 * (1 - f.wardenCharge / AI.pulseCharge));
+            if (f.wardenCharge <= 0) {
+              f.wardenCharge = 0;
+              f.wardenFlash = 1;
+              f.wardenCd = AI.pulseCd;
+              let n = 0;
+              for (const o of this.fishes) {
+                if (o === f || o.dead || o.kind === 'elite') continue;
+                const rr = AI.pulseRadius + (o.radius || 0);
+                if ((o.x - f.x) ** 2 + (o.y - f.y) ** 2 > rr * rr) continue;
+                o.tetherWarden = f;
+                o.guardLeader = f;
+                o.guardAngle = Math.atan2(o.y - f.y, o.x - f.x);
+                o.guardT = AI.guardTime;
+                o.empowerT = Math.max(o.empowerT || 0, AI.guardTime);
+                n++;
+                if (n >= AI.maxLinks) break;
+              }
+              f.wardenLinks = n;
+              events.push({ type: 'eliteSplit', x: f.x, y: f.y, affix: 'warden', radius: AI.pulseRadius, color: '#ffe08a' });
+              events.push({ type: 'banner', text: `令旗官立旗 · ${n} 条鱼回防加速（先斩旗）`, color: '#ffe08a' });
+            }
+          } else if (aggro && f.wardenCd <= 0) {
+            f.wardenCharge = AI.pulseCharge;
+            f.wardenCd = AI.pulseCd + AI.pulseCharge;
+            events.push({
+              type: 'eliteTell', x: f.x, y: f.y, radius: AI.pulseRadius,
+              color: '#ffe08a', move: 'warden', charge: AI.pulseCharge,
+            });
+            if (!f._hint) {
+              f._hint = true;
+              events.push({ type: 'banner', text: NEW_ELITE_AFFIXES.warden.tip, color: '#ffe08a', long: true });
+            }
+          }
+        } else if (f.affix === 'bulwark') {
+          const AI = NEW_ELITE_AI.bulwark;
+          if (f.bulwarkExpose > 0) f.bulwarkExpose = Math.max(0, f.bulwarkExpose - dt);
+          if (f.bulwarkCharge > 0) {
+            f.bulwarkCharge -= dt;
+            f.tel = Math.max(f.tel, 0.35 + 0.65 * (1 - f.bulwarkCharge / AI.charge));
+            if (f.bulwarkCharge <= 0) {
+              f.bulwarkCharge = 0;
+              f.bulwarkExpose = AI.exposeTime;
+              f.bulwarkCd = AI.cd;
+              const ang = Math.atan2(ship.y - f.y, ship.x - f.x);
+              const dist = Math.hypot(ship.x - f.x, ship.y - f.y);
+              events.push({
+                type: 'pufferBoom', x: f.x + Math.cos(f.bulwarkAim) * AI.coneRange * 0.55,
+                y: f.y + Math.sin(f.bulwarkAim) * AI.coneRange * 0.55, radius: AI.coneRange * 0.62,
+              });
+              if (dist < AI.coneRange + ship.radius
+                && Math.abs(angDiff(ang, f.bulwarkAim)) <= AI.coneHalf
+                && !(ship.invincible > 0)) {
+                const dmg = AI.damage * (p.dmgMul || 1);
+                ship.hp -= dmg * CONFIG.ship.dmgTaken;
+                ship.vx += Math.cos(f.bulwarkAim) * AI.knock;
+                ship.vy += Math.sin(f.bulwarkAim) * AI.knock;
+                events.push({
+                  type: 'shipHit', x: ship.x, y: ship.y, sx: f.x, sy: f.y,
+                  damage: Math.round(dmg), source: 'elite', kind: 'elite', eliteAffix: 'bulwark',
+                  playerId: ship.playerId,
+                });
+              }
+            }
+          } else if (aggro && f.bulwarkCd <= 0 && d < AI.range && d > AI.minRange) {
+            f.bulwarkCharge = AI.charge;
+            f.bulwarkAim = Math.atan2(dy, dx);
+            f.bulwarkCd = AI.cd + AI.charge;
+            events.push({
+              type: 'eliteTell', x: f.x, y: f.y, radius: AI.coneRange,
+              color: '#9ad8ff', move: 'bulwark', charge: AI.charge,
+            });
+            if (!f._hint) {
+              f._hint = true;
+              events.push({ type: 'banner', text: NEW_ELITE_AFFIXES.bulwark.tip, color: '#9ad8ff', long: true });
+            }
+          }
+        } else if (f.affix === 'reaver') {
+          const AI = NEW_ELITE_AI.reaver;
+          if (f.reaverExpose > 0) f.reaverExpose = Math.max(0, f.reaverExpose - dt);
+          if (f.reaverCharge > 0) {
+            f.reaverCharge -= dt;
+            f.tel = Math.max(f.tel, 0.35 + 0.65 * (1 - f.reaverCharge / AI.charge));
+            if (f.reaverCharge <= 0) {
+              f.reaverCharge = 0;
+              f.reaverDash = AI.dashTime;
+              f.reaverDashHit = false;
+              events.push({
+                type: 'eliteTell', x: f.x, y: f.y, radius: AI.dashLen,
+                color: '#ff9a8a', move: 'reaver', release: true,
+              });
+            }
+          } else if (f.reaverDash > 0) {
+            f.reaverDash -= dt;
+            f.tel = Math.max(f.tel, 0.5);
+            if (!f.reaverDashHit && d < 56 + ship.radius) {
+              f.reaverDashHit = true;
+              if (!(ship.invincible > 0)) {
+                const dmg = AI.damage * AI.hitMul * (p.dmgMul || 1);
+                ship.hp -= dmg * CONFIG.ship.dmgTaken;
+                ship.vx += Math.cos(f.reaverAim) * 110;
+                ship.vy += Math.sin(f.reaverAim) * 110;
+                events.push({
+                  type: 'shipHit', x: ship.x, y: ship.y, sx: f.x, sy: f.y,
+                  damage: Math.round(dmg), source: 'elite', kind: 'elite', eliteAffix: 'reaver',
+                  playerId: ship.playerId,
+                });
+              }
+            }
+            if (f.reaverDash <= 0) {
+              f.reaverDash = 0;
+              f.reaverExpose = AI.exposeTime;
+              f.reaverCd = AI.cd;
+            }
+          } else if (aggro && f.reaverCd <= 0 && d < AI.dashLen && d > 150) {
+            f.reaverCharge = AI.charge;
+            f.reaverAim = Math.atan2(ship.y + (ship.vy || 0) * 0.22 - f.y, ship.x + (ship.vx || 0) * 0.22 - f.x);
+            f.reaverCd = AI.cd + AI.charge + AI.dashTime;
+            events.push({
+              type: 'eliteTell', x: f.x, y: f.y, radius: AI.dashLen,
+              color: '#ff9a8a', move: 'reaver', charge: AI.charge,
+            });
+            if (!f._hint) {
+              f._hint = true;
+              events.push({ type: 'banner', text: NEW_ELITE_AFFIXES.reaver.tip, color: '#ff9a8a', long: true });
+            }
+          }
+        }
+      }
+
       if (f.scared > 0) {
         // 海怪号角：受惊逃散，不再贴船冲撞
         const fleeA = Math.atan2(-dy, -dx);
@@ -811,7 +1023,7 @@ export class FishSchool {
         // 通用冲刺前摇统一走 content.js（手册 §1.5：0.35–1.0s），config 的定稿值只作兜底
         const GW = DASH_WINDUP;
         let aimX = ship.x, aimY = ship.y;
-        const customAI = f.kind === 'rammer' || f.kind === 'siphon' || f.kind === 'herald';
+        const customAI = f.kind === 'rammer' || f.kind === 'siphon' || f.kind === 'herald' || f.newElite;
         // 主动性角色：每隔约 1 秒换一次（拦位 / 包抄 / 直追），鱼群不会排成一条线
         if (!customAI) {
         if (f.kind === 'common' || f.kind === 'poison') {
@@ -884,6 +1096,16 @@ export class FishSchool {
         }
         }
 
+        // 护航/令旗回防：旗下鱼群先回到核心周围站位，贴近船（d<=150）才恢复扑击
+        const guardL = f.guardLeader && f.guardLeader !== f && !f.guardLeader.dead && f.guardT > 0
+          ? f.guardLeader : null;
+        if (guardL && !f.newElite && d > 150) {
+          const gr = NEW_ELITE_AI.warden.guardRadius;
+          const gx = guardL.x + Math.cos(f.guardAngle || 0) * gr;
+          const gy = guardL.y + Math.sin(f.guardAngle || 0) * gr;
+          if (Math.hypot(gx - f.x, gy - f.y) > 24) { aimX = gx; aimY = gy; }
+        }
+
         const toShip = Math.atan2(aimY - f.y, aimX - f.x);
         const sk = f.speedK || 1;
         let targetA, sp;
@@ -923,6 +1145,45 @@ export class FishSchool {
           } else {
             targetA = toShip + f.orbitDir * 1.35;
             sp = c.orbitSpeed * 0.85 * p.speedMul * sk * sl;
+          }
+        } else if (f.newElite && f.affix === 'warden') {
+          const AI = NEW_ELITE_AI.warden;
+          if (f.wardenCharge > 0) {
+            targetA = toShip; sp = 0;
+          } else if (d < AI.keepMin) {
+            targetA = Math.atan2(-dy, -dx) + f.orbitDir * 0.35;
+            sp = c.chaseSpeed * 1.05 * p.speedMul * sk * sl;
+          } else if (d > AI.keepMax) {
+            targetA = toShip;
+            sp = c.chaseSpeed * 0.9 * p.speedMul * sk * sl;
+          } else {
+            targetA = toShip + f.orbitDir * 1.35;
+            sp = c.orbitSpeed * 0.9 * p.speedMul * sk * sl;
+          }
+        } else if (f.newElite && f.affix === 'bulwark') {
+          const AI = NEW_ELITE_AI.bulwark;
+          if (f.bulwarkCharge > 0) {
+            targetA = f.bulwarkAim; sp = 0;
+          } else if (d > AI.range) {
+            targetA = toShip;
+            sp = c.chaseSpeed * 0.72 * p.speedMul * sk * sl;
+          } else {
+            targetA = toShip;
+            sp = c.orbitSpeed * 0.18 * p.speedMul * sk * sl;
+          }
+        } else if (f.newElite && f.affix === 'reaver') {
+          const AI = NEW_ELITE_AI.reaver;
+          if (f.reaverCharge > 0) {
+            targetA = f.reaverAim; sp = 0;
+          } else if (f.reaverDash > 0) {
+            targetA = f.reaverAim;
+            sp = c.chaseSpeed * AI.dashSpeed * p.speedMul * sk;
+          } else if (d < AI.flankRadius * 0.8) {
+            targetA = toShip + Math.PI + f.orbitDir * 0.5;
+            sp = c.chaseSpeed * 0.9 * p.speedMul * sk * sl;
+          } else {
+            targetA = toShip + f.orbitDir * 1.5;
+            sp = c.orbitSpeed * 1.15 * p.speedMul * sk * sl;
           }
         } else if (f.kind === 'rammer') {
           if (d > 300) {
@@ -1176,6 +1437,245 @@ export class FishSchool {
     // 敌鱼软体积碰撞：等所有鱼本帧位移完成后再统一分离，避免先后顺序造成偏向。
     // 只推鱼、不推船；对冻结/死亡鱼只作为静态体积，不移动它们。
     this._separateFishes();
+  }
+
+  // ── P21-06 编队 2.0 ────────────────────────────────────────────────
+  _updateFormations(dt, ships, events, stage, cap) {
+    this._formT = (this._formT || 0) + dt;
+    // 交替编队第二波：延迟 0.85s 从另一翼压上
+    for (let i = this._pendingFormationWaves.length - 1; i >= 0; i--) {
+      const w = this._pendingFormationWaves[i];
+      w.t -= dt;
+      if (w.t <= 0) {
+        this._spawnFormationGroup(w.specs, w.cx, w.cy, w.angle, w.formation, w.stage, w.events);
+        this._pendingFormationWaves.splice(i, 1);
+      }
+    }
+    if (!ships || !ships.length) return;
+    const idx = this._formIdx || 0;
+    if (idx >= FORMATION_TIMES.length) return;
+    if (this._formT < FORMATION_TIMES[idx]) return;
+    const slot = formationAt(this.biome, idx);
+    const alive = this.aliveCount;
+    const room = cap + 2 - alive;
+    if (room < Math.min(3, slot.kinds.length)) return; // 等有空间再刷，不挤爆同屏
+    this._spawnFormation(slot, ships, events, stage, room);
+    this._formIdx = idx + 1;
+  }
+
+  // 测试/证据脚本可直接调用的入口：按当前海域强制刷一队指定编队
+  spawnFormation(type, ships, events, opts = {}) {
+    const comp = biomeComp(this.biome);
+    const kinds = (comp.kindsByFormation[type] || comp.kindsByFormation[comp.formations[0]] || []).slice();
+    const slot = {
+      type, def: FORMATION_DEFS[type] || FORMATION_DEFS.encircle,
+      kinds, signature: comp.signature, biome: this.biome,
+    };
+    this._spawnFormation(slot, ships, events, opts.stage != null ? opts.stage : 2, opts.room || kinds.length);
+    return slot;
+  }
+
+  // 交替编队第二波：沿指定翼向排成一线压上（第一波已播过编队横幅，这里只补单位）
+  _spawnFormationGroup(specs, cx, cy, angle, type, stage, events) {
+    if (!specs || !specs.length) return;
+    const m = this.map;
+    const dirx = Math.cos(angle), diry = Math.sin(angle);
+    const px = -diry, py = dirx;
+    for (let i = 0; i < specs.length; i++) {
+      const spec = specs[i];
+      const isNew = !!NEW_ELITE_AFFIXES[spec];
+      const kind = isNew ? 'elite' : spec;
+      const affix = isNew ? spec : null;
+      const off = (i - (specs.length - 1) / 2) * 64;
+      const f = this._makeKind(
+        clamp(cx + dirx * 340 + px * off, 50, m.width - 50),
+        clamp(cy + diry * 340 + py * off, 50, m.height - 50),
+        kind, stage, 1, affix
+      );
+      f.fromFormation = true;
+      f.formation = type;
+      f.spawnTell = 1.1;
+      f.mode = 'approach';
+      f.modeT = 0.4;
+      if (kind === 'elite' && events) {
+        events.push({ type: 'eliteSpawn', x: f.x, y: f.y, affix: f.affix || null, kind: 'elite' });
+      }
+      this.fishes.push(f);
+    }
+  }
+
+  _formationCenter(ships) {
+    let cx = 0, cy = 0, n = 0;
+    for (const s of ships || []) {
+      if (!s || s.wreck || (s.hp != null && s.hp <= 0)) continue;
+      cx += s.x; cy += s.y; n++;
+    }
+    if (!n) return { cx: this.map.center.x, cy: this.map.center.y, n: 0 };
+    return { cx: cx / n, cy: cy / n, n };
+  }
+
+  _spawnFormation(slot, ships, events, stage, room) {
+    const ctr = this._formationCenter(ships);
+    if (!ctr.n) return;
+    const comp = biomeComp(this.biome);
+    const def = slot.def || FORMATION_DEFS.encircle;
+    const full = (slot.kinds || []).slice();
+    const specs = full.slice(0, Math.max(1, Math.min(full.length, room || full.length)));
+    if (!specs.length) return;
+    const cx = clamp(ctr.cx, 120, this.map.width - 120);
+    const cy = clamp(ctr.cy, 120, this.map.height - 120);
+    const m = this.map;
+    const place = (spec, x, y, extra = {}) => {
+      const isNew = !!NEW_ELITE_AFFIXES[spec];
+      const kind = isNew ? 'elite' : spec;
+      const affix = isNew ? spec : null;
+      const f = this._makeKind(clamp(x, 50, m.width - 50), clamp(y, 50, m.height - 50), kind, stage, 1, affix);
+      f.fromFormation = true;
+      f.formation = slot.type;
+      f.spawnTell = 1.1;
+      f.mode = 'approach';
+      f.modeT = 0.4;
+      if (extra.guardLeader) {
+        f.guardLeader = extra.guardLeader;
+        f.guardAngle = extra.guardAngle || 0;
+        f.guardT = extra.guardT || 8;
+      }
+      if (extra.isFormationCore) f.isFormationCore = true;
+      if (kind === 'elite') {
+        events.push({ type: 'eliteSpawn', x: f.x, y: f.y, affix: f.affix || null, kind: 'elite' });
+      }
+      this.fishes.push(f);
+      return f;
+    };
+    if (slot.type === 'encircle') {
+      const baseA = this.rand() * TWO_PI;
+      const rr = 300 + this.rand() * 46;
+      for (let i = 0; i < specs.length; i++) {
+        const a = baseA + (i / specs.length) * TWO_PI;
+        place(specs[i], cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+      }
+    } else if (slot.type === 'alternating') {
+      const side = this.rand() * TWO_PI;
+      const half = Math.ceil(specs.length / 2);
+      const wave1 = specs.slice(0, half), wave2 = specs.slice(half);
+      const group = (list, ang) => {
+        const dirx = Math.cos(ang), diry = Math.sin(ang);
+        const px = -diry, py = dirx;
+        for (let i = 0; i < list.length; i++) {
+          const off = (i - (list.length - 1) / 2) * 64;
+          place(list[i], cx + dirx * 340 + px * off, cy + diry * 340 + py * off);
+        }
+      };
+      group(wave1, side);
+      if (wave2.length) {
+        this._pendingFormationWaves.push({
+          t: 0.85, specs: wave2, cx, cy, angle: side + Math.PI,
+          formation: slot.type, stage, events,
+        });
+      }
+    } else if (slot.type === 'escort') {
+      const a = this.rand() * TWO_PI;
+      const core = place(specs[0], cx + Math.cos(a) * 340, cy + Math.sin(a) * 340, { isFormationCore: true });
+      const guards = specs.slice(1);
+      for (let i = 0; i < guards.length; i++) {
+        const ga = a + (i / Math.max(1, guards.length)) * TWO_PI;
+        const gx = core.x + Math.cos(ga) * NEW_ELITE_AI.warden.guardRadius;
+        const gy = core.y + Math.sin(ga) * NEW_ELITE_AI.warden.guardRadius;
+        place(guards[i], gx, gy, { guardLeader: core, guardAngle: ga, guardT: 8 });
+      }
+    } else { // charge_ranged
+      const side = this.rand() * TWO_PI;
+      const dirx = Math.cos(side), diry = Math.sin(side);
+      const px = -diry, py = dirx;
+      const chargers = [], ranged = [];
+      for (const spec of specs) {
+        const isNew = !!NEW_ELITE_AFFIXES[spec];
+        const role = roleOfKind(isNew ? 'elite' : spec, isNew ? spec : null);
+        if (role === 'charger') chargers.push(spec); else ranged.push(spec);
+      }
+      for (let i = 0; i < chargers.length; i++) {
+        const off = (i - (chargers.length - 1) / 2) * 54;
+        const f = place(chargers[i], cx + dirx * 420 + px * off, cy + diry * 420 + py * off);
+        if (f.kind === 'rammer') f.rushCd = 0.7;
+        if (f.kind === 'elite' && f.affix === 'reaver') f.reaverCd = 0.8;
+      }
+      for (let i = 0; i < ranged.length; i++) {
+        const off = (i - (ranged.length - 1) / 2) * 110;
+        const f = place(ranged[i], cx + dirx * 310 + px * (off + 230), cy + diry * 310 + py * (off + 230));
+        if (f.kind === 'eel') f.zapCd = 0.6;
+        if (f.kind === 'siphon') f.siphonCd = 0.7;
+        if (f.kind === 'angler') f.inkCd = 0.8;
+      }
+    }
+    const roles = specs.map((s) => roleOfKind(NEW_ELITE_AFFIXES[s] ? 'elite' : s, NEW_ELITE_AFFIXES[s] ? s : null));
+    const rec = {
+      t: +(this._formT || 0).toFixed(2), type: slot.type, name: def.name,
+      biome: this.biome, label: comp.label, signature: slot.signature,
+      count: specs.length, kinds: specs.slice(), roles,
+    };
+    this.spawnStats.formations.push(rec);
+    if (this.formationLog !== this.spawnStats.formations) this.formationLog.push(rec);
+    events.push({
+      type: 'banner',
+      text: `编队 · ${def.name}（${comp.label}）｜${def.tip}`,
+      color: def.color || '#ffd98e', long: true,
+    });
+  }
+
+  _onNewEliteDeath(f, ships, events) {
+    const info = NEW_ELITE_AFFIXES[f.affix];
+    if (!info) return;
+    const alive = (ships || []).filter((s) => s && !s.wreck && s.hp > 0);
+    let ship = null, bd = Infinity;
+    for (const s of alive) {
+      const dd = (s.x - f.x) ** 2 + (s.y - f.y) ** 2;
+      if (dd < bd) { bd = dd; ship = s; }
+    }
+    const pid = ship ? ship.playerId : 0;
+    // 所有新精英倒下都会放走被它统领/护航的鱼
+    const freed = new Set();
+    for (const o of this.fishes) {
+      if (o === f || o.dead) continue;
+      if (o.guardLeader === f || o.tetherWarden === f) {
+        freed.add(o);
+        o.guardLeader = null; o.tetherWarden = null; o.guardT = 0;
+      }
+    }
+    if (f.affix === 'warden') {
+      for (const o of freed) {
+        o.empowerT = 0;
+        o.slowT = Math.max(o.slowT || 0, NEW_ELITE_AI.warden.slowOnDeath);
+      }
+      if (ship) {
+        const heal = ship.maxHp * info.bounty.heal;
+        ship.hp = Math.min(ship.maxHp, ship.hp + heal);
+        events.push({ type: 'banner', text: `令旗官倒下 · 旗阵溃散，船体回复 ${Math.round(info.bounty.heal * 100)}%`, color: '#ffe08a', long: true });
+      }
+    } else if (f.affix === 'bulwark') {
+      for (const o of this.fishes) {
+        if (o === f || o.dead) continue;
+        if (Math.hypot(o.x - f.x, o.y - f.y) <= NEW_ELITE_AI.bulwark.shatterRadius + (o.radius || 0)) {
+          o.slowT = Math.max(o.slowT || 0, NEW_ELITE_AI.bulwark.slowOnDeath);
+        }
+      }
+      if (ship) {
+        const heal = ship.maxHp * info.bounty.heal;
+        ship.hp = Math.min(ship.maxHp, ship.hp + heal);
+        events.push({ type: 'banner', text: `礁甲卫崩解 · 碎甲震慢周围鱼群，船体回复 ${Math.round(info.bounty.heal * 100)}%`, color: '#9ad8ff', long: true });
+      }
+    } else if (f.affix === 'reaver') {
+      for (const o of this.fishes) {
+        if (o === f || o.dead) continue;
+        if (Math.hypot(o.x - f.x, o.y - f.y) <= 180 + (o.radius || 0)) o.scared = Math.max(o.scared || 0, 1.0);
+      }
+      events.push({ type: 'banner', text: '断潮猎手伏诛 · 猎潮散去', color: '#ff9a8a', long: true });
+    }
+    events.push({ type: 'eliteSplit', x: f.x, y: f.y, affix: f.affix, radius: 120, color: info.ring });
+    // 专属战利品：额外分数 + 经验球（走现有 kill 事件通道，不改主循环）
+    events.push({
+      type: 'kill', x: f.x, y: f.y, score: info.bounty.score, xp: info.bounty.xp,
+      kind: 'eliteBounty', playerId: pid, damage: 0, src: 'eliteBounty',
+    });
   }
 
   // 水弹 / 墨汁：鱼群自己维护的远程投射物（不吃武器层，便于按鱼种单独调）
@@ -1477,6 +1977,8 @@ export class FishSchool {
     const kinds = ['common', 'swift', 'armored', 'poison', 'puffer', 'eel', 'angler', 'herring', 'elite',
       'rammer', 'siphon', 'herald'];
     const keep = this.fishes;
+    const keepStats = this.spawnStats;
+    this.spawnStats = { kinds: {}, roles: {}, elites: {}, formations: [] };
     ctx.save();
     ctx.translate(-10000, -10000);
     for (const kind of kinds) {
@@ -1493,7 +1995,20 @@ export class FishSchool {
       f.hitFlash = 1;
       this.render(ctx, cam, sea, images);
     }
+    // 新精英形体与预警：各预热一遍，避免首次出场 JIT 尖峰
+    for (const affix of NEW_ELITE_AFFIX_IDS) {
+      const f = this._makeKind(cx, cy, 'elite', 4, 1, affix);
+      f.angle = 0; f.wobble = 0.7; f.scale = 1;
+      if (affix === 'warden') f.wardenCharge = 0.5;
+      if (affix === 'bulwark') { f.bulwarkCharge = 0.5; f.bulwarkAim = 0; }
+      if (affix === 'reaver') { f.reaverCharge = 0.5; f.reaverAim = 0; }
+      this.fishes = [f];
+      this.render(ctx, cam, sea, images);
+      f.hitFlash = 1;
+      this.render(ctx, cam, sea, images);
+    }
     this.fishes = keep;
+    this.spawnStats = keepStats;
     ctx.restore();
   }
 
@@ -1504,6 +2019,35 @@ export class FishSchool {
       // 鱼半没入水中：波谷时更隐（浪掩体氛围的前置观感）
       const h = sea.heightAt(f.x, f.y);
       const submerge = 0.55 + h * 0.35;
+
+      // 编队入场提前量：贴水面扩散的圈，先看见再应对
+      if (f.spawnTell > 0) {
+        const k = clamp01(1 - f.spawnTell / 1.1);
+        ctx.save();
+        ctx.globalAlpha = (1 - k) * 0.55;
+        ctx.strokeStyle = f.elite ? '#ffe08a' : (f.formation === 'charge_ranged' ? '#ff9a8a' : '#cfe8e8');
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(px, py, 16 + k * 36, (16 + k * 36) * 0.5, 0, 0, TWO_PI);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // 护航 / 令旗回防连线：读得出“它在跟哪条核心鱼”
+      const linkL = (f.tetherWarden && !f.tetherWarden.dead && f.guardT > 0)
+        ? f.tetherWarden
+        : (f.guardLeader && f.guardLeader !== f && !f.guardLeader.dead && f.guardT > 0 ? f.guardLeader : null);
+      if (linkL) {
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.strokeStyle = f.tetherWarden ? '#ffe08a' : '#bfe8e8';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(linkL.x - cam.x, linkL.y - cam.y);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       ctx.save();
       ctx.translate(px, py);
@@ -1590,8 +2134,10 @@ export class FishSchool {
       }
 
       // 九种敌鱼全部使用各自的 Meowa 成品剪影；找不到贴图时退回下面的矢量画法
-      const art = this.artFish !== false && look && look.art && images && images.get(look.art);
-      if (art) {
+      // P21-06 新精英使用独立形体绘制，不借用旧精英贴图（不换皮）
+      const art = this.artFish !== false && look && look.art && images && images.get(look.art)
+        && !(f.kind === 'elite' && NEW_ELITE_AFFIXES[f.affix]);
+      if (art && typeof art === 'object') {
         this._drawFishArt(ctx, f, r, art, look);
       } else {
 
@@ -1670,6 +2216,8 @@ export class FishSchool {
         ctx.moveTo(r * 1.6, 0);
         ctx.lineTo(r * 0.95, r * 0.5);
         ctx.stroke();
+      } else if (f.kind === 'elite' && NEW_ELITE_AFFIXES[f.affix]) {
+        this._drawNewElite(ctx, f, r);
       } else if (f.kind === 'elite') {
         this._drawElite(ctx, f, r);
       } else {
@@ -2529,13 +3077,245 @@ export class FishSchool {
         ctx.lineTo(Math.cos(a) * (r + 15), Math.sin(a) * (r + 15));
         ctx.stroke();
       }
+    } else if (f.affix === 'warden') {
+      const AI = NEW_ELITE_AI.warden;
+      ctx.globalAlpha = 0.22 + 0.12 * Math.sin(t * 1.8);
+      ctx.strokeStyle = '#ffe08a';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, (f.radius || 20) * 2.4, 0, TWO_PI);
+      ctx.stroke();
+      if (f.wardenCharge > 0) {
+        const k = clamp01(1 - f.wardenCharge / AI.pulseCharge);
+        ctx.globalAlpha = 0.14 + 0.2 * k;
+        ctx.fillStyle = '#ffe08a';
+        ctx.beginPath();
+        ctx.arc(0, 0, AI.pulseRadius, 0, TWO_PI);
+        ctx.fill();
+        ctx.globalAlpha = 0.55 + 0.3 * k;
+        ctx.strokeStyle = '#ffe08a';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([9, 7]);
+        ctx.lineDashOffset = -t * 10;
+        ctx.beginPath();
+        ctx.arc(0, 0, AI.pulseRadius, 0, TWO_PI);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(8, AI.pulseRadius * (1 - k)), 0, TWO_PI);
+        ctx.stroke();
+      }
+    } else if (f.affix === 'bulwark') {
+      const AI = NEW_ELITE_AI.bulwark;
+      if (f.bulwarkCharge > 0) {
+        const k = clamp01(1 - f.bulwarkCharge / AI.charge);
+        const a0 = f.bulwarkAim - AI.coneHalf, a1 = f.bulwarkAim + AI.coneHalf;
+        ctx.globalAlpha = 0.10 + 0.20 * k;
+        ctx.fillStyle = '#9ad8ff';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, AI.coneRange, a0, a1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 0.55 + 0.3 * k;
+        ctx.strokeStyle = '#bfeaff';
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, AI.coneRange * (0.35 + 0.65 * k), a0, a1);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (f.bulwarkExpose > 0) {
+        const k = clamp01(f.bulwarkExpose / AI.exposeTime);
+        ctx.globalAlpha = 0.35 + 0.35 * k;
+        ctx.strokeStyle = '#ffd98e';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, (f.radius || 20) * 1.9 + 6 * (1 - k), 0, TWO_PI);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    } else if (f.affix === 'reaver') {
+      const AI = NEW_ELITE_AI.reaver;
+      if (f.reaverCharge > 0) {
+        const k = clamp01(1 - f.reaverCharge / AI.charge);
+        ctx.save();
+        ctx.rotate(f.reaverAim || 0);
+        ctx.globalAlpha = 0.12 + 0.18 * k;
+        ctx.fillStyle = '#ff9a8a';
+        ctx.fillRect(0, -AI.laneWidth * 0.5, AI.dashLen, AI.laneWidth);
+        ctx.globalAlpha = 0.55 + 0.3 * k;
+        ctx.strokeStyle = '#ffb8a8';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([10, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, -AI.laneWidth * 0.5);
+        ctx.lineTo(AI.dashLen, -AI.laneWidth * 0.5);
+        ctx.moveTo(0, AI.laneWidth * 0.5);
+        ctx.lineTo(AI.dashLen, AI.laneWidth * 0.5);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 0.35 + 0.35 * k;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(AI.dashLen * (0.35 + 0.65 * k), 0);
+        ctx.stroke();
+        ctx.restore();
+      } else if (f.reaverDash > 0) {
+        ctx.save();
+        ctx.rotate(f.reaverAim || 0);
+        ctx.globalAlpha = 0.4;
+        ctx.strokeStyle = '#ff9a8a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-(f.radius || 20) * 4, 0);
+        ctx.lineTo(-(f.radius || 20) * 0.5, 0);
+        ctx.stroke();
+        ctx.restore();
+      } else if (f.reaverExpose > 0) {
+        const k = clamp01(f.reaverExpose / AI.exposeTime);
+        ctx.globalAlpha = 0.35 + 0.3 * k;
+        ctx.strokeStyle = '#ffd98e';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, (f.radius || 20) * 1.85, 0, TWO_PI);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
     }
     ctx.restore();
+  }
+
+  // P21-06 新精英专属形体：三个变体各有独立轮廓，不借用旧精英贴图
+  _drawNewElite(ctx, f, r) {
+    const hit = this._hitOn(f);
+    const wag = Math.sin(f.wobble * 1.2) * 0.5;
+    if (f.affix === 'warden') {
+      // 令旗官：高背旗杆 + 三角令旗 + 金环躯干
+      ctx.beginPath();
+      ctx.moveTo(-r * 1.1, 0);
+      ctx.lineTo(-r * 2.0, -r * 0.45 + wag * r * 0.25);
+      ctx.lineTo(-r * 1.7, 0);
+      ctx.lineTo(-r * 2.0, r * 0.45 + wag * r * 0.25);
+      ctx.closePath();
+      ctx.fillStyle = hit ? '#8a3a3a' : '#173b44';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 1.18, r * 0.62, 0, 0, TWO_PI);
+      ctx.fillStyle = hit ? '#9a4a4a' : '#1d4b52';
+      ctx.fill();
+      ctx.strokeStyle = hit ? '#ffd0d0' : '#e8c27a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // 旗杆 + 令旗（外圈识别锚点）
+      ctx.strokeStyle = hit ? '#ffd0d0' : '#f0e0b0';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.1, -r * 0.35);
+      ctx.lineTo(-r * 0.1, -r * 1.65);
+      ctx.stroke();
+      const flap = Math.sin(f.wobble * 1.6) * r * 0.12;
+      ctx.fillStyle = hit ? '#c06a6a' : '#ffd98e';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.05, -r * 1.6);
+      ctx.lineTo(r * 0.95 + flap, -r * 1.35);
+      ctx.lineTo(-r * 0.05, -r * 1.05);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffe0a0';
+      ctx.beginPath();
+      ctx.arc(r * 0.58, -r * 0.16, r * 0.11, 0, TWO_PI);
+      ctx.fill();
+    } else if (f.affix === 'bulwark') {
+      // 礁甲卫：宽六边礁壳 + 正面甲板 + 外露核心裂缝
+      const expose = f.bulwarkExpose > 0;
+      ctx.beginPath();
+      ctx.moveTo(r * 1.15, 0);
+      ctx.lineTo(r * 0.55, -r * 0.86);
+      ctx.lineTo(-r * 0.7, -r * 0.94);
+      ctx.lineTo(-r * 1.35, -r * 0.42);
+      ctx.lineTo(-r * 1.35, r * 0.42);
+      ctx.lineTo(-r * 0.7, r * 0.94);
+      ctx.lineTo(r * 0.55, r * 0.86);
+      ctx.closePath();
+      ctx.fillStyle = hit ? '#8a4a4a' : '#243c46';
+      ctx.fill();
+      ctx.strokeStyle = hit ? '#ffd0d0' : (expose ? '#ffd98e' : '#9ad8ff');
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      // 正面甲板
+      ctx.fillStyle = hit ? '#a05a5a' : '#31545c';
+      ctx.beginPath();
+      ctx.moveTo(r * 1.08, 0);
+      ctx.lineTo(r * 0.42, -r * 0.58);
+      ctx.lineTo(r * 0.42, r * 0.58);
+      ctx.closePath();
+      ctx.fill();
+      // 甲片缝
+      ctx.strokeStyle = 'rgba(180,220,225,0.4)';
+      ctx.lineWidth = 1.1;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.55 + i * r * 0.36, -r * 0.7);
+        ctx.lineTo(-r * 0.55 + i * r * 0.36, r * 0.7);
+        ctx.stroke();
+      }
+      // 外露核心裂缝
+      ctx.strokeStyle = expose ? '#ffe08a' : 'rgba(255,224,138,0.45)';
+      ctx.lineWidth = expose ? 2.4 : 1.4;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.2, -r * 0.36);
+      ctx.lineTo(r * 0.45, -r * 0.1);
+      ctx.lineTo(r * 0.28, r * 0.08);
+      ctx.lineTo(r * 0.5, r * 0.36);
+      ctx.stroke();
+    } else {
+      // 断潮猎手：细长朱砂梭体 + 双叉尾 + 锯齿背鳍
+      ctx.beginPath();
+      ctx.moveTo(-r * 1.1, 0);
+      ctx.lineTo(-r * 2.35, -r * 0.6 + wag * r * 0.35);
+      ctx.lineTo(-r * 1.8, 0);
+      ctx.lineTo(-r * 2.35, r * 0.6 + wag * r * 0.35);
+      ctx.closePath();
+      ctx.fillStyle = hit ? '#a04040' : '#5a2228';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(r * 1.85, 0);
+      ctx.quadraticCurveTo(r * 0.7, -r * 0.58, -r * 0.4, -r * 0.34);
+      ctx.lineTo(-r * 1.35, 0);
+      ctx.lineTo(-r * 0.4, r * 0.34);
+      ctx.quadraticCurveTo(r * 0.7, r * 0.58, r * 1.85, 0);
+      ctx.closePath();
+      ctx.fillStyle = hit ? '#b05050' : '#7a2c34';
+      ctx.fill();
+      ctx.strokeStyle = hit ? '#ffd0d0' : (f.reaverExpose > 0 ? '#ffd98e' : '#ff9a8a');
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      // 锯齿背鳍
+      ctx.fillStyle = hit ? '#d07070' : '#c05555';
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const bx = -r * 0.2 + i * r * 0.42;
+        ctx.moveTo(bx, -r * 0.34);
+        ctx.lineTo(bx + r * 0.18, -r * 0.72);
+        ctx.lineTo(bx + r * 0.36, -r * 0.32);
+      }
+      ctx.fill();
+      ctx.fillStyle = '#ffe0a0';
+      ctx.beginPath();
+      ctx.arc(r * 1.1, -r * 0.12, r * 0.12, 0, TWO_PI);
+      ctx.fill();
+    }
   }
 
   // 成品精灵绘制：统一朝向 +x（素材面朝右）
   // 各鱼种用 span（相对碰撞半径的宽度）+ pose（游动姿态）建立“不看血条也能认”的差异。
   _drawFishArt(ctx, f, r, img, look) {
+    if (!img || (typeof img !== 'object' && typeof img !== 'function')) return;
     const L = look || KIND_LOOK[f.kind] || { span: 4.6, accent: '#E8B36A', pose: 'flex' };
     const ar = (img.naturalWidth || img.width) / (img.naturalHeight || img.height) || 1;
     let w = r * L.span;
