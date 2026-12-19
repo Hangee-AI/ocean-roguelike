@@ -229,6 +229,9 @@ export const WEAPON_ART = Object.freeze({
   ballista: { main: '#D8C7A4', light: '#F2E6C6', glow: '#6FAF98', dark: '#2A2A20' },
   whalesong: { main: '#8FC4B0', light: '#D8F2E4', glow: '#8FC4B0', dark: '#153A34' },
   vortexAnchor: { main: '#4A7C88', light: '#9FD4D8', glow: '#6FAF98', dark: '#0E262C' },
+  cleaver: { main: '#D8C7A4', light: '#F6E7C2', glow: '#E8B36A', dark: '#2A2418' },
+  tether: { main: '#C8B890', light: '#F0E4C0', glow: '#D9A441', dark: '#2A2418' },
+  ricochet: { main: '#8FC4B0', light: '#E4F4EC', glow: '#D9A441', dark: '#153A34' },
   shark: { main: '#3A5058', light: '#9AB8B8', glow: '#B4655A', dark: '#0C181C' },
 });
 

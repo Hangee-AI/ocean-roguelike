@@ -353,6 +353,8 @@ export class FishSchool {
     f.siphonCharge = 0; f.siphonCd = 2.0 + this.rand() * 3.0; f.siphonTx = x; f.siphonTy = y;
     f.empowerCharge = 0; f.empowerCd = 2.4 + this.rand() * 3.4; f.empowerT = 0; f.empowerPulse = 0;
     f.stunT = 0; f.barnacleT = 0; f.barnacleCd = 0; f.barnacleAmp = 0;
+    // P21-05 新武器状态：潮印（回潮刃）与拖撞冷却（缚潮索），必须随对象池复用清空
+    f.markT = 0; f.markDepth = 0; f._markBurst = false; f._markPid = null; f._tetherSlamT = 0;
     f.tel = 0;              // 形体预警强度 0..1（由行为状态驱动，供渲染使用）
     // P21-06：新精英状态 / 编队站位 / 双人索敌记忆；全部逐项清空，避免对象池复用串状态
     f.targetPid = null;

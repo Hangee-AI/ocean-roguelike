@@ -29,7 +29,7 @@ import { FxLayer } from './fx.js';
 import { Vfx } from './vfx.js';
 import { PostFX } from './postfx.js';
 import { Images } from './images.js';
-import { Lightning, Lantern, Dolphin, Whirlpool, Charge, FrostAura, Tentacle, Mine, Beacon, Ballista, Whalesong, Trawl, DepthCharge, WhaleOil } from './weapons.js';
+import { Lightning, Lantern, Dolphin, Whirlpool, Charge, FrostAura, Tentacle, Mine, Beacon, Ballista, Whalesong, Trawl, DepthCharge, WhaleOil, Cleaver, Tether, Ricochet } from './weapons.js';
 import { statusSystem } from './statuses.js';
 import { createMode } from './modes.js';
 import { mulberry32, hashSeed, setLogicRand, lrand } from './rng.js';
@@ -1042,6 +1042,9 @@ export class Game {
     const trawl = new Trawl(ship);
     const depthcharge = new DepthCharge(ship);
     const whaleoil = new WhaleOil(ship);
+    const cleaver = new Cleaver(ship);
+    const tether = new Tether(ship);
+    const ricochet = new Ricochet(ship);
     const weapons = {
       broadside: 1, sail: 0,
       lightning: 0, lantern: 0,
@@ -1049,6 +1052,7 @@ export class Game {
       frost: 0, tentacle: 0,
       mine: 0, beacon: 0, ballista: 0, whalesong: 0,
       trawl: 0, depthcharge: 0, whaleoil: 0,
+      cleaver: 0, tether: 0, ricochet: 0,
       compass: 0, ram: 0, net: 0, school: 0, tide: 0, keel: 0,
       loader: 0, ember: 0, undertow: 0, barnacle: 0,
     };
@@ -1080,6 +1084,18 @@ export class Game {
         weapons.whirlpool = 1;
         whirlpool.setLevel(1);
       }
+      if (lset.has('cleaver')) {
+        weapons.cleaver = 1;
+        cleaver.setLevel(1);
+      }
+      if (lset.has('tether')) {
+        weapons.tether = 1;
+        tether.setLevel(1);
+      }
+      if (lset.has('ricochet')) {
+        weapons.ricochet = 1;
+        ricochet.setLevel(1);
+      }
     }
     // 船型起步套件：在默认武器之上补齐，不覆盖船坞解锁的更高等级
     const shipDef = CONFIG.ships.find((s) => s.id === shipId) || CONFIG.ships[0];
@@ -1094,6 +1110,7 @@ export class Game {
     const comps = {
       lightning, lantern, dolphin, whirlpool, charge, frost, tentacle,
       mine, beacon, ballista, whalesong, trawl, depthcharge, whaleoil,
+      cleaver, tether, ricochet,
     };
     for (const k of Object.keys(shipDef.kit || {})) {
       const lv = Math.max(weapons[k] || 0, shipDef.kit[k]);
@@ -1120,6 +1137,9 @@ export class Game {
       trawl,
       depthcharge,
       whaleoil,
+      cleaver,
+      tether,
+      ricochet,
       weapons,
       baseW,
       xp: 0,
@@ -2598,25 +2618,20 @@ export class Game {
   _pityEvoChoices(p) {
     const w = (p && p.weapons) || {};
     const out = [];
-    const evo = CONFIG.evolution || {};
-    const evoName = {
-      broadside: '连环炮阵', lightning: '风暴之心', whirlpool: '深渊潮汐', frost: '深渊寒潮',
-      tentacle: '深渊触须', mine: '深渊雷区', beacon: '焚天灯塔', ballista: '猎首重弩',
-      whalesong: '引潮鲸歌', trawl: '深渊拖网', depthcharge: '连环震爆', whaleoil: '燃海鲸油',
-    };
-    const variant = { ballista: 'branch', whalesong: 'branch' };
     for (const [inst, wKey] of this._evoPathList()) {
       if ((w[wKey] | 0) <= 0) continue;
       if (p[inst] && p[inst].evolved) continue;
       if (out.length >= 3) break;
-      const nm = evoName[wKey] || '形态质变';
-      const v = variant[wKey] || 'base';
+      const list = EVO_BY_WEAPON[wKey] || [];
+      const e = list.find((x) => !x.branch) || list[0];
+      if (!e) continue;
       out.push({
         kind: wKey, id: `pityEvolve:${wKey}`, evolve: true, pity: true,
-        branch: v === 'branch', evoVariant: v, icon: `evo_${wKey}`,
-        title: `进化·${nm}`,
-        rule: `1:20 保底：自选${nm}，立刻形态质变`,
-        desc: `1:20 保底：自选${nm}，立刻形态质变`,
+        branch: !!e.branch, evoVariant: e.branch ? 'branch' : 'base',
+        icon: e.icon || `evo_${wKey}`,
+        title: `进化·${e.name}`,
+        rule: `1:20 保底：自选${e.name}，立刻形态质变`,
+        desc: `1:20 保底：自选${e.name}，立刻形态质变`,
         level: '1:20 保底 · 自选一次',
         verb: cardVerb(wKey),
       });
@@ -2647,6 +2662,31 @@ export class Game {
         title: `${e.branch ? '分支进化' : '进化'} · ${e.name}`,
         desc: e.desc || e.lore || '形态质变',
         level: '形态质变', evoName: e.name,
+      });
+    }
+    // P21-05：三把新武器各 1 条进化
+    if (!p.cleaver.evolved && w.cleaver >= evo.weaponLv && w.ram >= evo.passiveLv) {
+      out.push({
+        kind: 'cleaver', id: 'evolveCleaver', evolve: true, icon: 'evo_cleaver',
+        title: '进化 · 回澜斩',
+        desc: '满势重斩化作环身回澜波；冲刺回斩一并触发，蓄势更稳',
+        level: '形态质变',
+      });
+    }
+    if (!p.tether.evolved && w.tether >= evo.weaponLv && w.tide >= evo.passiveLv) {
+      out.push({
+        kind: 'tether', id: 'evolveTether', evolve: true, icon: 'evo_tether',
+        title: '进化 · 绞海双索',
+        desc: '双索绕船绞拽；拖撞更重，并把拖到的冻鱼直接撞碎',
+        level: '形态质变',
+      });
+    }
+    if (!p.ricochet.evolved && w.ricochet >= evo.weaponLv && w.ember >= evo.passiveLv) {
+      out.push({
+        kind: 'ricochet', id: 'evolveRicochet', evolve: true, icon: 'evo_ricochet',
+        title: '进化 · 裂潮轮刃',
+        desc: '双刃回旋齐发；潮爆点燃邻近油污并给周围鱼挂燃烧',
+        level: '形态质变',
       });
     }
     return out;
@@ -2869,6 +2909,40 @@ export class Game {
           ? `${WEAPON_DESC.whaleoil} ${WEAPON_COST.whaleoil}`
           : `射程 ${W.whaleoil.range[lv]} · 油池 ${W.whaleoil.slickTime[lv]}s`,
         level: w.whaleoil === 0 ? '新武器 · 喷油' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    // P21-05：三把新武器卡（近战蓄势 / 拖拽系留 / 潮印连锁）
+    if (w.cleaver < W.cleaver.maxLevel) {
+      const lv = w.cleaver;
+      pool.push({
+        kind: 'cleaver', id: 'cleaver',
+        title: w.cleaver === 0 ? '获得 斩浪斧' : '斩浪斧',
+        desc: w.cleaver === 0
+          ? `${WEAPON_DESC.cleaver} ${WEAPON_COST.cleaver}`
+          : `横扫 ${W.cleaver.damage[lv]} · 射程 ${W.cleaver.range[lv]}`,
+        level: w.cleaver === 0 ? '新武器 · 近战蓄势' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.tether < W.tether.maxLevel) {
+      const lv = w.tether;
+      pool.push({
+        kind: 'tether', id: 'tether',
+        title: w.tether === 0 ? '获得 缚潮索' : '缚潮索',
+        desc: w.tether === 0
+          ? `${WEAPON_DESC.tether} ${WEAPON_COST.tether}`
+          : `系留 ${W.tether.hold[lv]}s · 拖撞 ${W.tether.slam[lv]}`,
+        level: w.tether === 0 ? '新武器 · 拖拽控制' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.ricochet < W.ricochet.maxLevel) {
+      const lv = w.ricochet;
+      pool.push({
+        kind: 'ricochet', id: 'ricochet',
+        title: w.ricochet === 0 ? '获得 回潮刃' : '回潮刃',
+        desc: w.ricochet === 0
+          ? `${WEAPON_DESC.ricochet} ${WEAPON_COST.ricochet}`
+          : `弹射 ${W.ricochet.bounces[lv]} · 潮爆 ${W.ricochet.burstDmg[lv]}`,
+        level: w.ricochet === 0 ? '新武器 · 潮印连锁' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     // §5.2 武器池扩展：引雷桅杆 / 照明灯笼
@@ -3123,6 +3197,10 @@ export class Game {
         const id = c.id || c.kind;
         if ((w[id] | 0) > 0) weight *= 1.35;
         if (p._lastOfferFaces.has(faceOf(c))) weight *= 0.08;
+        // P21-05：新武器进池但降低基础露出，避免把既有构筑的卡位/选卡挤坏
+        if ((w[id] | 0) === 0 && Array.isArray(BF.newWeapons) && BF.newWeapons.includes(id)) {
+          weight *= (BF.newWeaponWeight != null ? BF.newWeaponWeight : 0.45);
+        }
       }
       weights.set(c.id, weight);
     }
@@ -3381,6 +3459,15 @@ export class Game {
     } else if (ch.id === 'whaleoil') {
       p.weapons.whaleoil++;
       p.whaleoil.setLevel(p.weapons.whaleoil);
+    } else if (ch.id === 'cleaver') {
+      p.weapons.cleaver++;
+      p.cleaver.setLevel(p.weapons.cleaver);
+    } else if (ch.id === 'tether') {
+      p.weapons.tether++;
+      p.tether.setLevel(p.weapons.tether);
+    } else if (ch.id === 'ricochet') {
+      p.weapons.ricochet++;
+      p.ricochet.setLevel(p.weapons.ricochet);
     } else if (ch.id === 'sail') {
       p.weapons.sail++;
       p.ship.sailBonus = W.sail.speedBonus[p.weapons.sail - 1];
@@ -6789,6 +6876,9 @@ export class Game {
         p.trawl.update(dt, this.fishSchool.fishes, this.events);
         p.depthcharge.update(dt, this.fishSchool.fishes, this.events);
         p.whaleoil.update(dt, this.fishSchool.fishes, this.events);
+        p.cleaver.update(dt, this.fishSchool.fishes, this.events);
+        p.tether.update(dt, this.fishSchool.fishes, this.events);
+        p.ricochet.update(dt, this.fishSchool.fishes, this.events);
       }
       // 局内成长：等级/破浪龙骨到线 → 升阶（外观 + 碰撞半径 + 横幅反馈）
       this._updateShipStage(p);
@@ -6813,6 +6903,10 @@ export class Game {
     // 灯笼在鱼群移动后拉拽，聚怪才读得出来
     for (const p of this.players) {
       if (!p.wreck && p.ship.hp > 0) p.lantern.update(dt, this.fishSchool.fishes, this.events);
+    }
+    // 缚潮索也在鱼群移动后执行：把被系留的鱼真正拖回船侧并扫出拖撞
+    for (const p of this.players) {
+      if (!p.wreck && p.ship.hp > 0) p.tether.lateUpdate(dt, this.fishSchool.fishes, this.events);
     }
     // 状态协同结算：燃烧跳伤 / 湿身导电 / 冻结 / 油污区（在鱼群移动后，世界坐标已更新）
     statusSystem.update(dt, this.fishSchool.fishes, this.events);
@@ -7129,6 +7223,25 @@ export class Game {
         if (p && p.ship && !p.wreck && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 520) {
           if (this.vfx && this.vfx.splash) this.vfx.splash(e.x, e.y, 0.35);
         }
+      } else if (e.type === 'cleaverSlash') {
+        // 斩浪斧：前弧/环斩残影 + 重斩震屏
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) {
+          if (e.heavy) this.camera.addShake(3.2);
+          this.vfx.cleaverSlash(e.x, e.y, e.angle, e.range, e.arc, !!e.heavy, !!e.evolved, !!e.dash);
+        }
+      } else if (e.type === 'tetherBind') {
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) this.vfx.tetherBind(e.sx, e.sy, e.x, e.y, !!e.evolved);
+      } else if (e.type === 'tetherSlam') {
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) this.vfx.tetherSlam(e.x, e.y, !!e.evolved, !!e.dash);
+      } else if (e.type === 'ricochetThrow') {
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) this.vfx.ricochetThrow(e.x, e.y, e.tx, e.ty, !!e.evolved);
+      } else if (e.type === 'ricochetHit') {
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) this.vfx.ricochetHit(e.x, e.y, !!e.evolved, e.bounce || 0);
+      } else if (e.type === 'markBurst') {
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) {
+          if ((e.depth || 1) >= 2) this.camera.addShake(2.4);
+          this.vfx.markBurst(e.x, e.y, e.radius || 80, !!e.evolved);
+        }
       }
       // 事件 → 音效（限频逻辑在 Sound 内部，怪海不会糊成噪音）
       this._soundEvent(e);
@@ -7230,6 +7343,10 @@ export class Game {
       case 'depthLaunch': this.sound.play('depthDrop'); break;
       case 'depthBoom': this.sound.play('depthBoom'); break;
       case 'oilSpray': this.sound.play('oil'); break;
+      case 'cleaverSlash': this.sound.play('cleaver'); break;
+      case 'tetherBind': this.sound.play('tether'); break;
+      case 'ricochetThrow': this.sound.play('ricochet'); break;
+      case 'markBurst': this.sound.play('markBurst'); break;
       case 'jumpSlam': this.sound.play('jump'); break;
       case 'bossKill':
         this.sound.play(BOSS_SHOW_SPECS[e.bossType] ? `bossKill_${e.bossType}` : 'bossDead');
@@ -8604,6 +8721,9 @@ export class Game {
         p.trawl.render(ctx, cam);
         p.depthcharge.render(ctx, cam);
         p.whaleoil.render(ctx, cam);
+        p.cleaver.render(ctx, cam);
+        p.tether.render(ctx, cam);
+        p.ricochet.render(ctx, cam);
       }
     }
     this.fx.render(ctx, cam);

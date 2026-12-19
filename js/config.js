@@ -302,6 +302,8 @@ export const CONFIG = {
     // 出海装备：船坞解锁的武器不再开局全塞，改为出海前从已解锁里挑，最多带这么多件。
     loadoutMax: 2,
     focusChoices: 2,      // 每次升级至少 2 张卡来自当前流派（进化卡额外优先）
+    // P21-05：三把新武器进池但不挤掉既有构筑；新卡基础权重降低（满槽后不再发新武器）
+    newWeaponWeight: 0.25, newWeapons: ['cleaver', 'tether', 'ricochet'],
     // P19-10：删除未接 UI、零收益的基础属性点死系统；只保留真实可选的 11 张被动
     passives: ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle'],
     // 舷炮是全员开局基础，不参与流派计分（否则所有人会被锁进炮击流）
@@ -462,6 +464,50 @@ export const CONFIG = {
       slickR: [58, 66, 74, 82, 92],              // 船前油池半径
       slickTime: [2.6, 2.9, 3.2, 3.5, 3.8],
     },
+    // ── P21-05 三把新武器：现有卡池没有的三个动词 ──────────────────
+    // 斩浪斧（近战/冲撞协同）：船头横斧随航速蓄势；满势重斩像鱼叉重击，冲刺/撞角会立刻追加一记回斩。
+    cleaver: {
+      name: '斩浪斧', maxLevel: 5,
+      interval: [1.18, 1.06, 0.96, 0.87, 0.78],
+      damage: [25, 33, 42, 53, 65],
+      range: [122, 134, 147, 160, 175],       // 船头弧形半径
+      arc: [0.92, 0.98, 1.04, 1.10, 1.16],    // 弧半角（rad）
+      chargeRate: [0.58, 0.65, 0.72, 0.79, 0.86], // 航速蓄势速度
+      heavyAt: 0.76,                         // 满势阈值
+      heavyMul: 2.15,                        // 满势重斩倍率
+      dashCd: 0.42,                          // 冲刺回斩冷却
+      dashMul: 1.35,                         // 冲刺回斩倍率
+      knock: 18,
+    },
+    // 缚潮索（区域控制/拖拽）：钩住最硬的鱼，把它拴在船侧拖着走；被拖的鱼撞上同伴会拖撞。
+    tether: {
+      name: '缚潮索', maxLevel: 5,
+      interval: [2.5, 2.2, 1.95, 1.75, 1.55],
+      range: [310, 340, 370, 400, 435],
+      damage: [15, 21, 28, 36, 46],          // 每拍绞伤
+      tick: 0.32,
+      hold: [3.1, 3.4, 3.7, 4.0, 4.3],       // 系留时长
+      maxTargets: [2, 2, 3, 3, 4],
+      anchorR: [104, 110, 116, 122, 130],    // 船侧系留点半径
+      dragK: 7.0,                            // 拖拽跟随强度
+      slam: [18, 24, 31, 40, 51],            // 拖撞伤害
+      slamCd: 0.40,
+      knock: 10,
+    },
+    // 回潮刃（清群/连锁）：回旋刃在鱼群间弹射并烙「潮印」；带印的鱼死亡会炸开并把印记传给邻近鱼。
+    ricochet: {
+      name: '回潮刃', maxLevel: 5,
+      interval: [2.0, 1.8, 1.62, 1.46, 1.32],
+      damage: [17, 23, 31, 40, 50],
+      bounces: [4, 5, 6, 7, 8],
+      range: [340, 370, 400, 430, 465],
+      speed: [560, 590, 620, 650, 680],
+      bounceRange: [128, 138, 148, 158, 172],
+      markTime: [4.2, 4.6, 5.0, 5.4, 5.8],
+      burstDmg: [16, 22, 29, 37, 46],
+      burstRadius: [88, 97, 106, 116, 128],
+      chainDepth: 2,
+    },
     sail: {
       name: '风帆', maxLevel: 3, desc: '航速 +6%/级；与舷炮组成进化线',
       speedBonus: [0.06, 0.12, 0.18],
@@ -574,6 +620,9 @@ export const CONFIG = {
       tentacleUnlock: { name: '幼体卵', desc: '解锁 章鱼幼体 · 出海可选', max: 1, cost: [340] },
       frostUnlock: { name: '寒潮核心', desc: '解锁 寒潮领域 · 出海可选', max: 1, cost: [360] },
       whirlpoolUnlock: { name: '唤潮螺号', desc: '解锁 唤潮螺 · 出海可选', max: 1, cost: [420] },
+      cleaverUnlock: { name: '斩浪斧架', desc: '解锁 斩浪斧 · 出海可选', max: 1, cost: [300] },
+      tetherUnlock: { name: '缚潮绞盘', desc: '解锁 缚潮索 · 出海可选', max: 1, cost: [340] },
+      ricochetUnlock: { name: '回潮刃匣', desc: '解锁 回潮刃 · 出海可选', max: 1, cost: [380] },
       // 船体外观形态改造：解锁可见涂装（青铜 → 深渊 → 赤金）
       paint: { name: '船体涂装', desc: '解锁船体外观', max: 3, cost: [160, 280, 440] },
     },
@@ -641,6 +690,18 @@ export const CONFIG = {
     evoOilArc: 1.18,         // 喷得更宽
     evoOilDmg: 1.25,         // 喷伤
     evoOilPools: 2,          // 一次铺开两滩油池
+    // P21-05 三把新武器的进化（每把 1 条）
+    evoCleaverDmg: 1.25,     // 回澜斩：重斩伤害
+    evoCleaverRange: 1.12,   // 回澜斩：横扫半径
+    evoCleaverWave: 0.85,    // 回澜斩：前方回澜波伤害比
+    evoCleaverWaveRange: 190,// 回澜斩：回澜波射程
+    evoTetherTargets: 1,     // 绞海双索：额外一条索
+    evoTetherSlam: 1.55,     // 绞海双索：拖撞倍率
+    evoTetherOrbit: 1.1,     // 绞海双索：绕船半径
+    evoRicochetCount: 2,     // 裂潮轮刃：双刃齐发
+    evoRicochetBounce: 2,    // 裂潮轮刃：额外弹射
+    evoRicochetBurst: 1.35,  // 裂潮轮刃：潮爆倍率
+    evoRicochetRadius: 1.22, // 裂潮轮刃：潮爆范围
     // P18-A4 三条分支进化（与主进化同门槛、同组互斥，玩家二选一）
     // 船首弩·猎首重弩：只锁船头前锥内最有价值目标（精英/硬壳/高血），单发重弩命中后钉住
     evoBallistaHuntDmg: 2.2,     // 单发伤害倍率（放弃扇面齐射，换单点爆发）

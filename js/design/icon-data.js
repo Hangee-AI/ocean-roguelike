@@ -39,6 +39,28 @@ export const ICON_DATA = Object.freeze({
       "M9 17.5 H23 M9 18.6 H23"
     ]
   ],
+  "cleaver": [
+    [
+      "s",
+      "M8 27 L22 10"
+    ],
+    [
+      "s",
+      "M16 12 C21 8.5 26.5 9.5 29 12.5 C25.5 13 22.5 14.6 20.5 17 Z"
+    ],
+    [
+      "s",
+      "M6 24.5 L11.5 27"
+    ],
+    [
+      "s",
+      "M14 17 C17 18 19 20.5 20 23.5"
+    ],
+    [
+      "s",
+      "M10.5 13.5 L13 12"
+    ]
+  ],
   "compass": [
     [
       "s",
@@ -107,6 +129,28 @@ export const ICON_DATA = Object.freeze({
       "M16 13.2 L17.2 14.6 L16 14.1 L14.8 14.6 Z"
     ]
   ],
+  "evo_cleaver": [
+    [
+      "s",
+      "M16 3 A13 13 0 1 0 16 29 A13 13 0 1 0 16 3"
+    ],
+    [
+      "s",
+      "M16 8 C21 6 26 8 28 12 C24 11.5 20 13 18 16"
+    ],
+    [
+      "s",
+      "M16 24 C11 26 6 24 4 20 C8 20.5 12 19 14 16"
+    ],
+    [
+      "s",
+      "M8 16 L16 26 L24 16"
+    ],
+    [
+      "s",
+      "M12 12.5 L16 8 L20 12.5"
+    ]
+  ],
   "evo_lightning": [
     [
       "s",
@@ -131,6 +175,50 @@ export const ICON_DATA = Object.freeze({
     [
       "f",
       "M15.2 11.8 L13.4 14.6 H15.2 L14.6 16.4 L16.8 13.4 H15.1 Z"
+    ]
+  ],
+  "evo_ricochet": [
+    [
+      "s",
+      "M5 12 C9 5 18 5 23 11 C17 9 11 12 9 19 C7 21 5 17 5 12 Z"
+    ],
+    [
+      "s",
+      "M27 20 C23 27 14 27 9 21 C15 23 21 20 23 13 C25 11 27 15 27 20 Z"
+    ],
+    [
+      "s",
+      "M16 2 V5 M16 27 V30 M2 16 H5 M27 16 H30"
+    ],
+    [
+      "s",
+      "M16 13 L19 16 L16 19 L13 16 Z"
+    ]
+  ],
+  "evo_tether": [
+    [
+      "s",
+      "M4 16 A12 7 0 1 0 28 16 A12 7 0 1 0 4 16"
+    ],
+    [
+      "s",
+      "M10 8 V16 C10 21 12.5 24 16 24 C19.5 24 22 21 22 16 V8"
+    ],
+    [
+      "s",
+      "M16 16 V21"
+    ],
+    [
+      "s",
+      "M22 10 C23 6 25.5 5 28 6"
+    ],
+    [
+      "s",
+      "M10 10 C9 6 6.5 5 4 6"
+    ],
+    [
+      "s",
+      "M13 12 C14 13.5 18 13.5 19 12"
     ]
   ],
   "lightning": [
@@ -167,6 +255,24 @@ export const ICON_DATA = Object.freeze({
       "M20 26 H27"
     ]
   ],
+  "ricochet": [
+    [
+      "s",
+      "M5 19 C9 8 21 5 27 9 C21 8.5 14 12.5 12 21 C11 24.5 7 24 5 19 Z"
+    ],
+    [
+      "s",
+      "M4 11 C7 8 10 7 14 7"
+    ],
+    [
+      "s",
+      "M18 25 C22 24 25 22 27 19"
+    ],
+    [
+      "s",
+      "M16 16 L18.5 19 L16 22 L13.5 19 Z"
+    ]
+  ],
   "sail": [
     [
       "s",
@@ -196,7 +302,33 @@ export const ICON_DATA = Object.freeze({
       "s",
       "M4 28 Q7 26 10 28 M22 28 Q25 26 28 28"
     ]
+  ],
+  "tether": [
+    [
+      "s",
+      "M16 4 V12"
+    ],
+    [
+      "s",
+      "M7 12 H25"
+    ],
+    [
+      "s",
+      "M10 12 C10 20 12.5 26 16 26 C19.5 26 22 21 22 15"
+    ],
+    [
+      "s",
+      "M16 12 V18"
+    ],
+    [
+      "s",
+      "M9 20 L6 22 M23 11 L26 9"
+    ],
+    [
+      "s",
+      "M13 21 C14 23 18 23 19 21"
+    ]
   ]
 });
 
-export const ICON_NAMES = Object.freeze(["broadside","compass","evo_broadside","evo_lightning","lightning","sail"]);
+export const ICON_NAMES = Object.freeze(["broadside","cleaver","compass","evo_broadside","evo_cleaver","evo_lightning","evo_ricochet","evo_tether","lightning","ricochet","sail","tether"]);

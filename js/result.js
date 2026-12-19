@@ -70,6 +70,7 @@ const BUILD_LABEL = [
   ['charge', '冲'], ['frost', '霜'],
   ['tentacle', '须'], ['mine', '炸'], ['beacon', '塔'], ['ballista', '弩'],
   ['whalesong', '歌'], ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
+  ['cleaver', '斧'], ['tether', '索'], ['ricochet', '刃'],
   ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
   ['loader', '填'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
@@ -83,6 +84,7 @@ const WEAPON_NAME = {
   frost: '寒潮', tentacle: '触须', mine: '水雷', beacon: '灯塔',
   ballista: '巨弩', whalesong: '鲸歌',
   trawl: '拖网', depthcharge: '深弹', whaleoil: '喷筒',
+  cleaver: '斩浪斧', tether: '缚潮索', ricochet: '回潮刃',
 };
 const PASSIVE_NAME = {
   compass: '罗盘', ram: '撞角强化', net: '渔网', school: '群游', tide: '潮汐',

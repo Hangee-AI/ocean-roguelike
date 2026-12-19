@@ -152,6 +152,7 @@ export const WEAPON_ORDER = [
   'broadside', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge',
   'frost', 'mine', 'beacon', 'ballista', 'whalesong', 'tentacle',
   'trawl', 'depthcharge', 'whaleoil',
+  'cleaver', 'tether', 'ricochet',
 ];
 
 // 武器文案：一句航海语汇的描述 + 一句真实机制代价，不写数值。
@@ -171,6 +172,9 @@ export const WEAPON_DESC = {
   trawl: '船尾拖着一张张开的大网，船开到哪里，网就把身后的鱼一路兜住，湿透的鳞片挂在网眼上。',
   depthcharge: '深水炸弹从船头抛出去，越过船边的鱼群，落到远处最密的那一团才沉下去炸开。',
   whaleoil: '鲸油顺着船头喷筒泼出去，把面朝的那片鱼浇得又黏又滑，海面也浮起一层油。',
+  cleaver: '船头绑着一柄随浪起伏的横斧：船开得越急，斧刃蓄得越沉；贴脸的鱼被一斧扫开，冲刺撞出去的那一下，斧刃还会自己再补一记回斩。',
+  tether: '绞盘一响，带钩的索子钉进最硬的鱼身，把它拴在船侧拖着走；被拖的鱼撞上同伴，连它一起打湿震退。',
+  ricochet: '月牙回旋刃掷进鱼群，在鱼身之间一弹再弹，烙下潮印才飞回船边；带印的鱼一死，印记会炸开传给邻近。',
 };
 
 export const WEAPON_COST = {
@@ -189,6 +193,9 @@ export const WEAPON_COST = {
   trawl: '停船网就瘪下去；它只兜船尾拖过的那条路，船头来的鱼它管不着。',
   depthcharge: '近处和船侧都是它的死角；船头没对准远处鱼群，它就不落弹；引信还要等一息，鱼散了就只炸起一柱水。',
   whaleoil: '油本身烧不死鱼；没有火源，它只是让鱼游得慢一点。',
+  cleaver: '停船就蓄不起势，斧刃只够得着船头前的弧面；鱼绕到船尾，它只能空挥。',
+  tether: '同一时间只拴得住几条；索拉得太远会崩断，被拖的鱼也只是被你拽着，不会替你挨咬。',
+  ricochet: '刃只认最近的鱼，弹射之间要等它回手；没有鱼给它弹，它就白飞一趟。',
 };
 
 // 图鉴长文：描述 + 代价；风帆是历史原因混在武器页的被动，单独保留。
@@ -216,6 +223,9 @@ export const WEAPON_LORE_SHORT = {
   trawl: '船尾拖网',
   depthcharge: '远投震爆',
   whaleoil: '喷油待燃',
+  cleaver: '蓄势横扫',
+  tether: '系留拖拽',
+  ricochet: '潮印连锁',
 };
 
 // ── 已退役（不占主收录，只给旧档一个不报错、不空格的去处）──────────
@@ -363,6 +373,19 @@ export const EVOLUTIONS = [
     desc: '喷得更远更宽；一次铺开两滩油池',
     lore: '鲸油泼得更远，海面浮起两片黑亮的油膜，只等一点火星。',
     synergy: '双油池引燃', morph: '双罐双管 · 双扇燃海', color: '#ffd98e' },
+  // P21-05 三把新武器进化（P21-02 单源字段齐全）
+  { name: '回澜斩', weapon: 'cleaver', passive: 'ram', cardId: 'evolveCleaver', icon: 'evo_cleaver',
+    desc: '满势重斩变 360° 环斩并放出前方回澜波；冲刺/撞角追加回斩',
+    lore: '斧势蓄满时，整条船被一圈回澜扫开；冲出去的浪头把前方鱼群犁成两半。',
+    synergy: '环身回澜 + 冲刺回斩', morph: '横斧蓄势 · 环身回澜', color: '#e8ddd0' },
+  { name: '绞海双索', weapon: 'tether', passive: 'tide', cardId: 'evolveTether', icon: 'evo_tether',
+    desc: '额外一条索，双索绕船绞拽；拖撞倍率提高并带重击',
+    lore: '两条钩索一左一右绕船绞紧，被拖的鱼群撞成一团，冻住的直接撞碎。',
+    synergy: '双索绕船拖撞碎冰', morph: '双索绕船 · 绞拽拖撞', color: '#ffd98e' },
+  { name: '裂潮轮刃', weapon: 'ricochet', passive: 'ember', cardId: 'evolveRicochet', icon: 'evo_ricochet',
+    desc: '双刃齐发、弹射 +2；潮爆倍率/范围提高并点燃油污',
+    lore: '双刃交替回旋，潮印连成一片；被点燃的带印鱼炸开时，油污也跟着烧起来。',
+    synergy: '双刃潮爆点燃油污', morph: '双刃回旋 · 潮印连爆', color: '#e8ddd0' },
 ];
 
 // 单源派生：卡号、分支组、HUD/反馈/升级面板都只读这里，禁止再手写第二张关系表。
@@ -668,8 +691,8 @@ export function progressOf(data = {}) {
 // 只在本版本（telemetry.version）打「新」标记；版本号一升自动收起，避免旧内容长期挂新。
 export const P18_NEW_TAG_VERSION = '0.5.0';
 export const P18_NEW = {
-  weapons: ['trawl', 'depthcharge', 'whaleoil'],
-  evolutions: ['深渊拖网', '连环震爆', '燃海鲸油', '猎首重弩', '迎潮猎雷', '引潮鲸歌'],
+  weapons: ['cleaver', 'tether', 'ricochet', 'trawl', 'depthcharge', 'whaleoil'],
+  evolutions: ['深渊拖网', '连环震爆', '燃海鲸油', '猎首重弩', '迎潮猎雷', '引潮鲸歌', '回澜斩', '绞海双索', '裂潮轮刃'],
   items: ['tar', 'bell', 'grapple', 'moor'],
   enemies: ['rammer', 'siphon', 'herald'],
   contracts: ['heavyTide', 'calmSea', 'sacrifice'],
@@ -708,12 +731,18 @@ export const P18_CATALOG = [
   { group: 'weapons', id: 'trawl', name: '拖网', role: '武器', rule: '沿航迹拖网兜鱼', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
   { group: 'weapons', id: 'depthcharge', name: '深水炸弹', role: '武器', rule: '船头远投定点爆', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
   { group: 'weapons', id: 'whaleoil', name: '鲸油喷筒', role: '武器', rule: '喷油减速待火点燃', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
+  { group: 'weapons', id: 'cleaver', name: '斩浪斧', role: '武器', rule: '蓄势横扫，冲刺追加回斩', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
+  { group: 'weapons', id: 'tether', name: '缚潮索', role: '武器', rule: '系留拖拽，拖鱼撞群', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
+  { group: 'weapons', id: 'ricochet', name: '回潮刃', role: '武器', rule: '弹射烙印，死亡连锁', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
   { group: 'evolutions', id: '深渊拖网', name: '深渊拖网', role: '进化', rule: '网更宽兜鱼收心', time: '约 0:45–1:30（拖网 Lv2 + 潮汐共鸣 Lv1）' },
   { group: 'evolutions', id: '连环震爆', name: '连环震爆', role: '进化', rule: '双弹齐投范围更大', time: '约 0:45–1:30（深水炸弹 Lv2 + 破浪龙骨 Lv1）' },
   { group: 'evolutions', id: '燃海鲸油', name: '燃海鲸油', role: '进化', rule: '喷更远一次两滩', time: '约 0:45–1:30（鲸油喷筒 Lv2 + 渔网 Lv1）' },
   { group: 'evolutions', id: '猎首重弩', name: '猎首重弩', role: '分支进化', rule: '单发重弩锁头钉住', time: '约 1:00–1:40（船首弩 Lv2 + 破浪龙骨 Lv1 二选一）' },
   { group: 'evolutions', id: '迎潮猎雷', name: '迎潮猎雷', role: '分支进化', rule: '抛雷近炸湿身拖慢', time: '约 1:00–1:40（水雷 Lv2 + 潮汐共鸣 Lv1 二选一）' },
   { group: 'evolutions', id: '引潮鲸歌', name: '引潮鲸歌', role: '分支进化', rule: '内吸聚鱼不推不灭', time: '约 1:00–1:40（鲸歌 Lv2 + 群游本能 Lv1 二选一）' },
+  { group: 'evolutions', id: '回澜斩', name: '回澜斩', role: '进化', rule: '满势环斩，回澜成波', time: '约 0:45–1:30（斩浪斧 Lv2 + 撞角 Lv1）' },
+  { group: 'evolutions', id: '绞海双索', name: '绞海双索', role: '进化', rule: '双索绕船绞拽撞碎', time: '约 0:45–1:30（缚潮索 Lv2 + 潮汐共鸣 Lv1）' },
+  { group: 'evolutions', id: '裂潮轮刃', name: '裂潮轮刃', role: '进化', rule: '双刃回旋，潮爆燃油', time: '约 0:45–1:30（回潮刃 Lv2 + 余烬引线 Lv1）' },
   { group: 'items', id: 'tar', name: '焦油罐', role: '道具', rule: '铺焦油遇火成海', time: '0:16 起道具波（每 16 秒一波，首次 30 分钟内可遇）' },
   { group: 'items', id: 'bell', name: '声饵铃', role: '道具', rule: '抛饵聚鱼结束震湿', time: '0:16 起道具波（每 16 秒一波，首次 30 分钟内可遇）' },
   { group: 'items', id: 'grapple', name: '拖钩索', role: '道具', rule: '钩船头前方鱼定身', time: '0:16 起道具波（每 16 秒一波，首次 30 分钟内可遇）' },

@@ -228,6 +228,7 @@ const BUILD_STRIP = [
   ['charge', '冲'], ['frost', '霜'], ['tentacle', '须'], ['mine', '炸'],
   ['beacon', '塔'], ['ballista', '弩'], ['whalesong', '歌'],
   ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
+  ['cleaver', '斧'], ['tether', '索'], ['ricochet', '刃'],
   ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
   ['loader', '填'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],

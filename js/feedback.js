@@ -24,6 +24,9 @@ export const WEAPON_SRC = {
   trawl: 'trawl',
   depthcharge: 'depth',
   whaleoil: 'oilspray',
+  cleaver: 'cleaver',
+  tether: 'tether',
+  ricochet: 'ricochet',
 };
 
 export const SRC_WEAPON = Object.fromEntries(Object.entries(WEAPON_SRC).map(([w, s]) => [s, w]));
@@ -101,6 +104,19 @@ export const HIT_PROFILES = {
   oilspray: {
     src: 'oilspray', weapon: 'whaleoil', name: '鲸油喷筒', style: 'oilspray', fam: 'oilspray',
     shake: 0.58, kick: 0.1, punch: 0, impact: '#d8b06a', glyph: 'splat', flash: 0.7, evolve: 'oilspray',
+  },
+  // P21-05 三把新武器：斩浪斧 / 缚潮索 / 回潮刃
+  cleaver: {
+    src: 'cleaver', weapon: 'cleaver', name: '斩浪斧', style: 'cleaver', fam: 'cleaver',
+    shake: 1.0, kick: 0.55, punch: 0.001, impact: '#ffe2a8', glyph: 'chevron', flash: 1.0, evolve: 'cleaver',
+  },
+  tether: {
+    src: 'tether', weapon: 'tether', name: '缚潮索', style: 'tether', fam: 'tether',
+    shake: 0.72, kick: 0.2, punch: 0, impact: '#cfe4d8', glyph: 'ring', flash: 0.8, evolve: 'tether',
+  },
+  ricochet: {
+    src: 'ricochet', weapon: 'ricochet', name: '回潮刃', style: 'ricochet', fam: 'ricochet',
+    shake: 0.78, kick: 0.3, punch: 0, impact: '#9fe8d8', glyph: 'spiral', flash: 0.85, evolve: 'ricochet',
   },
   mineBranch: {
     src: 'mineBranch', weapon: 'mine', name: '迎潮猎雷', style: 'mine', fam: 'mine', branch: true,

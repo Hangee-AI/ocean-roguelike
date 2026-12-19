@@ -15,7 +15,7 @@ import {
   seal as inkSeal, rope as inkRope, brassNail as inkNail, glyph as inkGlyph, cutPath as inkCut,
   brassTicks, paperGrain as inkPaperGrain, hit as inkHit,
 } from './design/components.js';
-import { drawIcon as drawSvgIcon } from './design/icons.js';
+import { drawIcon as drawSvgIcon, hasSvgIcon } from './design/icons.js';
 import { drawRarityEdge, CARD_RARITY } from './design/card.js';
 import { SPECTACLES } from './spectacles.js';
 import { LEGAL_DOCS, LEGAL_VERSION } from './legal.js';
@@ -115,6 +115,7 @@ const STATUS_SYNERGY = {
   tentacle: '群游打湿', frost: '湿→冻结→碎冰',
   mine: '油污+火→爆燃', beacon: '火→油爆', ballista: '重击→碎冰', whalesong: '打湿→雷/冰',
   trawl: '拖网打湿→雷/冰', depthcharge: '重击→碎冰 / 引爆油池', whaleoil: '油污+火→爆燃',
+  cleaver: '满势重斩→碎冰 / 撞角打湿', tether: '拖鱼撞群 / 打湿→雷/冰 / 拖碎冻鱼', ricochet: '潮印死亡连锁 / 燃烧引爆油污',
 };
 const PASSIVE_SYNERGY = {
   sail: '无状态·直接数值', compass: '感电连锁更远', ram: '冲撞附带湿身', net: '燃烧/油污更久',
@@ -504,11 +505,15 @@ export class Menu {
       this._yardRail = 0;
       this._yardClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
       if (short) {
-        // 320×568：顶部熟练度矩阵 + 解锁进度；11 条改造改 2 列，保证行高 ≥44（可点）且不裁掉末尾
-        this._yardMasteryBox = { x: p.x + pad, y: p.y + 66, w: p.w - pad * 2, h: 112 };
-        this._yardUnlockBox = { x: p.x + pad, y: p.y + 182, w: p.w - pad * 2, h: 54 };
-        const top = p.y + 240, bottom = p.y + p.h - 12;
-        const cols = 2, gapX = 8, gapY = 4;
+        // 320×568：顶部熟练度矩阵 + 解锁进度；改造卡改 2 列，保证行高 ≥44（可点）且不裁掉末尾
+        // P21-05：改造项增至 14 条时收紧两块信息盒并为末行留足点击高度
+        const crowded = ids.length > 12;
+        const mH = crowded ? 88 : 112;
+        const uH = crowded ? 48 : 54;
+        this._yardMasteryBox = { x: p.x + pad, y: p.y + (crowded ? 60 : 66), w: p.w - pad * 2, h: mH };
+        this._yardUnlockBox = { x: p.x + pad, y: p.y + (crowded ? 152 : 182), w: p.w - pad * 2, h: uH };
+        const top = p.y + (crowded ? 206 : 240), bottom = p.y + p.h - 10;
+        const cols = 2, gapX = 8, gapY = crowded ? 3 : 4;
         const rows = Math.ceil(ids.length / cols);
         const cw = (p.w - pad * 2 - gapX) / cols;
         const rowH = Math.max(44, Math.min(76, Math.floor((bottom - top - gapY * (rows - 1)) / rows)));
@@ -5713,7 +5718,8 @@ export class Menu {
     const id = String(it.id || '');
     if (tab === 3) return 'legendary';
     if (tab === 0) {
-      if (it.tag === '新' || id === 'trawl' || id === 'depthcharge' || id === 'whaleoil') return 'epic';
+      if (it.tag === '新' || id === 'trawl' || id === 'depthcharge' || id === 'whaleoil'
+        || id === 'cleaver' || id === 'tether' || id === 'ricochet') return 'epic';
       if (id === 'broadside' || id === 'lightning') return 'common';
       return 'rare';
     }
@@ -6098,7 +6104,11 @@ export class Menu {
           ctx.fillStyle = tokAlpha(C.paperInk, 0.04);
           this._rrect(ctx, ix, iy, ih, ih, 5); ctx.fill();
           if (!(iconPair && this._p20Icon(ctx, iconPair[0], iconPair[1], ix, iy, ih, ih, { alpha: 0.22 }))) {
-            this._typeGlyph(ctx, type, ix + ih / 2, iy + ih / 2, ih * 0.52, tokAlpha(C.paperInk, 0.22), 1.1);
+            if (it.id && hasSvgIcon(it.id)) {
+              drawSvgIcon(ctx, it.id, ix + ih / 2, iy + ih / 2, ih * 0.74, tokAlpha(C.paperInk, 0.24), { strokeWidth: 1.6 });
+            } else {
+              this._typeGlyph(ctx, type, ix + ih / 2, iy + ih / 2, ih * 0.52, tokAlpha(C.paperInk, 0.22), 1.1);
+            }
           }
           const tx = ix + ih + (tiny ? 7 : 10);
           ctx.textAlign = 'left';
@@ -6122,6 +6132,8 @@ export class Menu {
               ctx.globalAlpha = 0.86;
               if (sprite) ctx.drawImage(sprite, ix, iy, ih, ih);
               ctx.restore();
+            } else if (it.id && hasSvgIcon(it.id)) {
+              drawSvgIcon(ctx, it.id, ix + ih / 2, iy + ih / 2, ih * 0.74, ICON_INK, { strokeWidth: 1.6 });
             } else {
               this._glyph(ctx, 'relic', ix + ih / 2, iy + ih / 2, ih * 0.5, tokAlpha(C.paperInk, 0.62), 1.1);
             }

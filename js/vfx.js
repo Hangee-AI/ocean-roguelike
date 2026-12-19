@@ -43,6 +43,9 @@ const FAM = {
   trawl: { water: '#E4ECE2', foam: '#D4D8C8', wood: '#4A4030', scale: ART.verdigLight },
   depth: { water: ART.paper, foam: '#D8E0D4', wood: '#3A2A1C', scale: ART.verdigLight },
   oilspray: { water: ART.paper, foam: '#E4D8C0', wood: '#3A2A1C', scale: '#D8C4A4' },
+  cleaver: { water: ART.paper, foam: '#E8E0CC', wood: '#4A3420', scale: '#F0D8A8' },
+  tether: { water: ART.paper, foam: '#D8E4D8', wood: '#3A3024', scale: ART.verdigLight },
+  ricochet: { water: '#E4ECE2', foam: '#D4E4DC', wood: '#3A3024', scale: '#B8E4DC' },
   boss: { water: ART.paper, foam: '#DCD8C4', wood: '#3A2A1C', scale: ART.verdigLight },
 };
 const WOOD_SRC = { cannon: 1, harpoon: 1, ballista: 1, ram: 1, anchor: 1, mine: 1, boss: 1 };
@@ -706,6 +709,42 @@ export class Vfx {
         scales(1, '#d8c8b8');
         break;
       }
+      case 'cleaver': {
+        // 斩浪斧：扇形重浪 + 木屑 + 白刃水线
+        this.splash(x, y, (0.72 + ti * 0.28) * sc, a0);
+        ringFoam(20 + 9 * ti, 0.3, 1.7, 0.52);
+        ringWave(26 + 8 * ti, 0.4, 1.5, 0.26);
+        drops(4, a0, 2.0, 120, 240, '#f2ead4', 150, 0.18, 0.34, 1.1, 2.0);
+        woodBits(2 + (heavy ? 2 : 0), a0, 2.0);
+        scales(2);
+        break;
+      }
+      case 'tether': {
+        // 缚潮索：绷紧水线 + 绞缠水珠 + 拖撞泡沫
+        ringFoam(15 + 6 * ti, 0.26, 1.3, 0.42);
+        this._ring(x, y, 3 * sc, (18 + 8 * ti) * sc, 0.34, R_WAVE, 1.5, 0.32, Math.random() * 9);
+        drops(4, a0, 2.8, 70, 150, '#d8ece4', 170, 0.2, 0.38, 1.0, 1.8);
+        for (let i = 0; i < n(2); i++) {
+          const a = Math.random() * Math.PI * 2;
+          this._foam(x + Math.cos(a) * 6 * sc, y + Math.sin(a) * 4 * sc, a, 22 + Math.random() * 20,
+            0.3 + Math.random() * 0.16, 1.2 + Math.random() * 1.2, '#dcece4');
+        }
+        scales(1, '#c8dcd8');
+        break;
+      }
+      case 'ricochet': {
+        // 回潮刃：弧形刃风 + 潮纹水珠（无血雾）
+        this._ring(x, y, 4 * sc, (20 + 8 * ti) * sc, 0.32, R_FOAM, 1.6, 0.46, Math.random() * 9);
+        this._ring(x, y, 2 * sc, (12 + 6 * ti) * sc, 0.42, R_WAVE, 1.3, 0.28, Math.random() * 9);
+        const m = n(5);
+        for (let i = 0; i < m; i++) {
+          const a = a0 + Math.PI * 0.5 + (Math.random() - 0.5) * 1.8;
+          this._drop(x, y, a, 80 + Math.random() * 110, 0.24 + Math.random() * 0.18,
+            1.1 + Math.random() * 1.3, i % 2 ? '#d8f4ec' : ART.verdigLight, 60, 0);
+        }
+        scales(2, '#c0e0dc');
+        break;
+      }
       case 'ram': {
         // 船体撞击：冷白撞击水花 + 泡沫环
         this.splash(x, y, (0.6 + ti * 0.25) * sc, a0);
@@ -978,6 +1017,92 @@ export class Vfx {
     }
     const mx = x + Math.cos(angle) * 24, my = y + Math.sin(angle) * 24;
     this._ring(mx, my, 5, 28, 0.32, R_FOAM, 1.2, 0.32, seed);
+  }
+
+  // ── P21-05 三把新武器的战斗回执 ─────────────────────────────────────
+  cleaverSlash(x, y, angle = 0, range = 120, arc = 0.95, heavy = false, evolved = false, dash = false) {
+    const col = evolved ? '#ffe2a8' : (heavy ? '#ffd98e' : '#e8f4ee');
+    const n = this.quality === 0 ? 3 : this._n(heavy ? 10 : 5);
+    for (let i = 0; i < n; i++) {
+      const a = angle + (Math.random() * 2 - 1) * arc * 0.9;
+      const d = 22 + Math.random() * range * 0.72;
+      const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
+      this._drop(px, py, a, 70 + Math.random() * 120, 0.22 + Math.random() * 0.2,
+        1.2 + Math.random() * 1.3, col, 140, 1);
+      if (heavy && i < 4) this._foam(px, py, a, 26 + Math.random() * 24, 0.3 + Math.random() * 0.18,
+        1.4 + Math.random() * 1.2, '#e8f0e4');
+    }
+    if (heavy) {
+      this.splash(x + Math.cos(angle) * 18, y + Math.sin(angle) * 18, evolved ? 1.15 : 0.85, angle);
+      this._ring(x, y, 6, range * (evolved ? 0.95 : 0.7), 0.38, R_WAVE, 2.0, 0.32, Math.random() * 9);
+      this._pfx('hitSpark', x + Math.cos(angle) * 24, y + Math.sin(angle) * 24, { angle, world: evolved ? 1.4 : 1.0 });
+    }
+    if (dash) {
+      this._ring(x, y, 4, range * 0.62, 0.28, R_FOAM, 1.4, 0.34, Math.random() * 9);
+    }
+  }
+
+  tetherBind(x1, y1, x2, y2, evolved = false) {
+    const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1;
+    const n = this.quality === 0 ? 2 : this._n(5);
+    for (let i = 0; i < n; i++) {
+      const t = 0.2 + 0.6 * (i / Math.max(1, n));
+      const px = x1 + dx * t + (Math.random() - 0.5) * 12;
+      const py = y1 + dy * t + (Math.random() - 0.5) * 12;
+      this._drop(px, py, Math.atan2(dy, dx), 60 + Math.random() * 70, 0.2 + Math.random() * 0.18,
+        1.1 + Math.random() * 1.2, evolved ? '#ffe2a8' : '#d8ece4', 140, 1);
+    }
+    this._ring(x2, y2, 3, 26, 0.28, R_FOAM, 1.4, 0.42, Math.random() * 9);
+    this._pfx('hitSpark', x2, y2, { angle: Math.atan2(dy, dx), world: 0.7 });
+  }
+
+  tetherSlam(x, y, evolved = false, dash = false) {
+    this.splash(x, y, dash ? 0.9 : 0.6, null);
+    this._ring(x, y, 4, evolved ? 40 : 30, 0.3, R_FOAM, 1.5, 0.44, Math.random() * 9);
+    const n = this.quality === 0 ? 2 : this._n(4);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      this._foam(x + Math.cos(a) * 8, y + Math.sin(a) * 6, a, 26 + Math.random() * 24,
+        0.28 + Math.random() * 0.16, 1.3 + Math.random() * 1.4, evolved ? '#ffe6b0' : '#dceee8');
+    }
+    this._pfx('hitSpark', x, y, { angle: Math.random() * 6.28, world: dash ? 1.0 : 0.7 });
+  }
+
+  ricochetThrow(x, y, tx, ty, evolved = false) {
+    const a = Math.atan2(ty - y, tx - x);
+    this._ring(x, y, 3, 20, 0.24, R_FOAM, 1.2, 0.34, Math.random() * 9);
+    for (let i = 0; i < (this.quality === 0 ? 2 : this._n(4)); i++) {
+      this._drop(x + Math.cos(a) * (8 + i * 7), y + Math.sin(a) * (8 + i * 7), a,
+        90 + Math.random() * 90, 0.2 + Math.random() * 0.16, 1.1 + Math.random() * 1.1,
+        evolved ? '#ffe2a8' : '#c8ece4', 30, 0);
+    }
+  }
+
+  ricochetHit(x, y, evolved = false, bounce = 0) {
+    this._ring(x, y, 2, 16 + bounce * 3, 0.24, R_FOAM, 1.3, 0.46, Math.random() * 9);
+    const n = this.quality === 0 ? 2 : this._n(4);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      this._drop(x, y, a, 70 + Math.random() * 90, 0.22 + Math.random() * 0.16, 1.1 + Math.random() * 1.2,
+        i % 2 ? '#d8f4ec' : ART.verdigLight, 50, 0);
+    }
+    this._pfx('hitSpark', x, y, { angle: Math.random() * 6.28, world: 0.55 });
+  }
+
+  markBurst(x, y, radius = 80, evolved = false) {
+    const sc = Math.max(0.6, Math.min(1.6, radius / 84));
+    this.splash(x, y, 0.9 * sc, null);
+    this._ring(x, y, 6, radius, 0.42, R_FOAM, 2.0, 0.46, Math.random() * 9);
+    this._ring(x, y, 10, radius * 1.15, 0.55, R_WAVE, 1.8, 0.28, Math.random() * 9);
+    this._pfx('hitSpark', x, y, { angle: Math.random() * 6.28, world: 0.9 * sc });
+    const n = this.quality === 0 ? 3 : this._n(7);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
+      this._drop(x + Math.cos(a) * 8, y + Math.sin(a) * 6, a, 110 + Math.random() * 130,
+        0.28 + Math.random() * 0.22, 1.2 + Math.random() * 1.4, evolved ? '#ffe2a8' : '#d8f4ec', 120, 0);
+      this._foam(x + Math.cos(a) * radius * 0.35, y + Math.sin(a) * radius * 0.28, a,
+        26 + Math.random() * 22, 0.32 + Math.random() * 0.18, 1.3 + Math.random() * 1.3, '#dcece4');
+    }
   }
 
   // 通用冲击：泡沫墙 / 水面位移，用于进化、BOSS 暴怒等

@@ -1336,6 +1336,78 @@ export class Ship {
       ctx.arc(0, -hl * 0.86, 2.6, 0, Math.PI * 2);
       ctx.fill();
     }
+    // P21-05 三把新武器的船体构件
+    if (w.cleaver > 0) {
+      // 船首横斧：短柄 + 弧刃
+      const wa = WEAPON_ART.cleaver;
+      const evo = p.cleaver && p.cleaver.evolved;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(0, -hl * 0.80);
+      ctx.lineTo(0, -hl * 1.02);
+      ctx.stroke();
+      ctx.strokeStyle = evo ? wa.light : wa.main;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, -hl * 0.90, 6.4, -Math.PI * 0.86, -Math.PI * 0.14);
+      ctx.stroke();
+      if (evo) {
+        ctx.strokeStyle = wa.glow;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, -hl * 0.90, 8.4, -Math.PI * 0.80, -Math.PI * 0.20);
+        ctx.stroke();
+      }
+    }
+    if (w.tether > 0) {
+      // 船尾绞盘 + 钩索盘
+      const wa = WEAPON_ART.tether;
+      const evo = p.tether && p.tether.evolved;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, hl * 0.62, 4.2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = evo ? wa.light : wa.main;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, hl * 0.62, 2.6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, hl * 0.62);
+      ctx.lineTo(0, hl * 0.86);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, hl * 0.88, 2.2, Math.PI * 0.1, Math.PI * 0.9);
+      ctx.stroke();
+      if (evo) {
+        ctx.strokeStyle = wa.glow;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, hl * 0.62, 5.8, Math.PI * 0.2, Math.PI * 1.8);
+        ctx.stroke();
+      }
+    }
+    if (w.ricochet > 0) {
+      // 船尾回旋刃架
+      const wa = WEAPON_ART.ricochet;
+      const evo = p.ricochet && p.ricochet.evolved;
+      ctx.strokeStyle = ART.ink;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(0, hl * 0.56, 5.2, -0.75, 1.45);
+      ctx.stroke();
+      ctx.strokeStyle = evo ? wa.light : wa.main;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(0, hl * 0.56, 5.2, -0.75, 1.45);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, hl * 0.56);
+      ctx.lineTo(0, hl * 0.72);
+      ctx.stroke();
+    }
     // 照明灯笼：船尾挂灯 + 暖光（P19-10 起无进化形态，保留 evolved 渲染兜底）
     if (w.lantern > 0) {
       const evo = p.lantern && p.lantern.evolved;
@@ -1938,6 +2010,59 @@ export class Ship {
       ctx.moveTo(-hw * 0.62, -hl * 0.60);
       ctx.quadraticCurveTo(0, -hl * 0.50, hw * 0.62, -hl * 0.60);
       ink(1.4);
+    }
+
+    // P21-05 三把新武器进化：16. 回澜斩：船首双弧重斧 + 回澜纹；17. 绞海双索：两舷双绞盘；18. 裂潮轮刃：两舷双月牙
+    if (p.cleaver && p.cleaver.evolved) {
+      const col = '#ffe2a8';
+      for (const sd of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(0, -hl * 0.82);
+        ctx.lineTo(sd * hw * 0.72, -hl * 1.02);
+        ink(3.8);
+        ctx.beginPath();
+        ctx.moveTo(0, -hl * 0.82);
+        ctx.lineTo(sd * hw * 0.72, -hl * 1.02);
+        ink(1.8, col);
+        ctx.beginPath();
+        ctx.arc(sd * hw * 0.36, -hl * 0.94, 9.0, sd > 0 ? -Math.PI * 0.86 : Math.PI * 0.14, sd > 0 ? -Math.PI * 0.14 : Math.PI * 0.86);
+        ink(5.2);
+        ctx.beginPath();
+        ctx.arc(sd * hw * 0.36, -hl * 0.94, 9.0, sd > 0 ? -Math.PI * 0.86 : Math.PI * 0.14, sd > 0 ? -Math.PI * 0.14 : Math.PI * 0.86);
+        ink(2.4, col);
+      }
+      ctx.save();
+      ctx.globalAlpha = 0.34 + 0.16 * pulse;
+      ctx.beginPath();
+      ctx.arc(0, 0, hl * 1.06, -Math.PI * 0.72, -Math.PI * 0.28);
+      ink(1.6, col);
+      ctx.restore();
+    }
+    if (p.tether && p.tether.evolved) {
+      const col = '#ffe2a8';
+      for (const sd of [-1, 1]) {
+        const wx = sd * hw * 0.74, wy = hl * 0.34;
+        ring(wx, wy, 5.0, ART.woodDark, 1.8);
+        ring(wx, wy, 2.5, col, 1.2);
+        ctx.beginPath();
+        ctx.arc(0, 0, hl * 0.92, sd > 0 ? -0.5 : Math.PI - 0.5, sd > 0 ? 0.5 : Math.PI + 0.5);
+        ink(1.6, col);
+      }
+    }
+    if (p.ricochet && p.ricochet.evolved) {
+      const col = '#ffe2a8';
+      for (const sd of [-1, 1]) {
+        const bx = sd * hw * 0.70, by = hl * 0.42;
+        ctx.beginPath();
+        ctx.arc(bx, by, 6.8, sd > 0 ? -0.9 : Math.PI - 1.1, sd > 0 ? 1.3 : Math.PI + 1.1);
+        ink(4.8);
+        ctx.beginPath();
+        ctx.arc(bx, by, 6.8, sd > 0 ? -0.9 : Math.PI - 1.1, sd > 0 ? 1.3 : Math.PI + 1.1);
+        ink(2.2, col);
+        ctx.beginPath();
+        ctx.arc(bx, by, 10.4, sd > 0 ? -0.5 : Math.PI - 0.7, sd > 0 ? 0.9 : Math.PI + 0.7);
+        ink(1.2, col);
+      }
     }
 
     // 15. 燃海鲸油：两舷铜箍油罐 + 双管喷口
