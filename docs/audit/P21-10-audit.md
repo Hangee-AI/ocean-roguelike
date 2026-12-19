@@ -104,6 +104,130 @@ D+1 清单给出 **13 项低价值内容/入口/系统** 的“必删 / 合并 /
 | 7 | **连环震爆** | 选取 **1.5% / 1.5%**（items/noitems 各 5 局，最低）；胜率 100%/60% | 深弹 Lv2+龙骨 Lv1 的进化，实际只“双弹+范围”，没人见；深弹本体 11.7%/9.9% 但进化几乎零曝光 | **合并**：删除进化卡；把“双弹一前一后”并入深弹 Lv4（或 Lv5），保留“击碎冻结”联动；`EVOLUTIONS/EVO_CHAIN/EVO_PARTNER/_evoPathList/P18_CATALOG` 同步；龙骨被动仍保留给船首弩 | `js/config.js:440-452, 632-634`；`js/codexdata.js:298, 585`；`js/game.js:2425-2431, 3205`；`js/levelup.js:112` | 待主线接线 |
 | 8 | **水雷双进化关系重复**：深渊雷区 / 迎潮猎雷 | 深渊雷区 4.9% / 4.3%；迎潮猎雷 5.9% / 4.3% | 两条不同进化共用同一组门槛 `mine Lv2 + tide Lv1`，满足时两张同时进池并占掉三选一的两个卡位（`game.js:2852-2874` 强制成对），玩家实际只能在“同门两形态”里二选一，浪费一个不相关的第三卡位 | **重做**：拆开门槛——主「深渊雷区」保留 `mine Lv2 + tide Lv1`；分支「迎潮猎雷」改 `mine Lv2 + keel Lv1`（抛雷震爆/击退语义，与合流后的龙骨一致）；同步 `EVO_CHAIN.mine.withId`、`EVO_PARTNER`/`_evoPathList`、`EVOLUTIONS[迎潮猎雷].passive`、`codexdata` 与 `P18_CATALOG`；或者合并为单卡二选一子选项（需改升级流程，成本高不推荐） | `js/config.js:605-655`；`js/game.js:2376-2390, 2852-2874, 3200`；`js/codexdata.js:294, 302, 588`；`js/hud.js:265-270` | 待主线接线 |
 
+#### P1-5.b 建议 diff（文件 + 函数/行段，待主线接线；行号以本分支 `deliver/P21-10` 为准）
+
+```diff
+# 1) 风帆 sail 合并：删卡 + 舷炮自进化（不删炮击流/5 图）
+--- a/js/config.js
++++ b/js/config.js
+@@ -584,8 +584,7 @@
+   evolution: {
+     broadsideLv: 3,
+-    sailLv: 1,                 // 删除风帆门票；舷炮 Lv3 直接进化
+     weaponLv: 2,
+@@ -304 +303,0 @@
+-    passives: ['sail','compass','ram','net','school','tide','keel','loader','ember','undertow','barnacle'],
++    passives: ['compass','school','tide','keel','loader','ember','undertow','barnacle'],
+--- a/js/game.js
++++ b/js/game.js
+@@ -2336 +2336 @@ _evoCardChoices()
+-    if (!p.cannon.evolved && w.broadside >= evo.broadsideLv && w.sail >= evo.sailLv) {
++    if (!p.cannon.evolved && w.broadside >= evo.broadsideLv) {
+@@ -3195 +3195 @@ _evoPathList()
+-      ['cannon', 'broadside', 'sail', evo.broadsideLv, '舷炮', '风帆', '连环炮阵'],
++      ['cannon', 'broadside', 'broadside', evo.broadsideLv, '舷炮', '舷炮', '连环炮阵'], // 或扩展 _evoPathList 支持仅武器
+--- a/js/levelup.js  EVO_CHAIN / WEAPON_LORE_SHORT 同步去掉 sail 作为 passive（sail 可仅留图鉴旧记录）
+--- a/js/hud.js     EVO_PARTNER / EVO_INFO 同步去掉 sail 判定（参考 _evoPathList 的 pKey 支持同键）
+--- a/js/codexdata.js EVOLUTIONS[连环炮阵].passive / PASSIVE_ORDER / PASSIVE_LORE / P18_CATALOG 同步
+```
+
+```diff
+# 2) 渔网 net + 燃海鲸油合并
+--- a/js/config.js
++++ b/js/config.js
+@@ -493,1 +493,0 @@
+-    net: { name: '渔网', maxLevel: 3, desc: '燃烧伤害与油污时长 +12%/级' },
+@@ -304,1 +304,1 @@
+-    passives: ['sail','compass','ram','net','school','tide','keel','loader','ember','undertow','barnacle'],
++    passives: ['sail','compass','ram','school','tide','keel','loader','ember','undertow','barnacle'],
+--- a/js/game.js
++++ b/js/game.js
+@@ -2433 +2433 @@ _evoCardChoices()
+-    if (!p.whaleoil.evolved && w.whaleoil >= evo.weaponLv && w.net >= evo.passiveLv) {
++    if (!p.whaleoil.evolved && w.whaleoil >= evo.weaponLv) { // 自进化，油时长/双滩并入燃海鲸油
+--- a/js/game.js _evoPathList / levelup.js EVO_CHAIN / hud.js EVO_PARTNER / codexdata.js EVOLUTIONS[燃海鲸油] 同步去掉 net
+# 注：油时长 +12%/级 的数值并入 whaleoil 等级或 evoOil* 参数；需 648 复核 whaleoil/新武器流派胜率
+```
+
+```diff
+# 3) 罗盘 compass 重做（规则卡）
+--- a/js/config.js
++++ b/js/config.js
+@@ -487 +487 @@
+-    compass: { name: '罗盘', maxLevel: 3, desc: '雷击连锁范围 +15%/级 · Lv3 额外连锁 +1' },
++    compass: { name: '罗盘', maxLevel: 3, desc: 'Lv1 雷击命中湿身目标额外弹射 1 次 · Lv2 传导不衰减 · Lv3 连锁 +1' },
+# js/weapons.js Lightning 结算：读 player.weapons.compass 的 Lv 给额外弹射/衰减规则；js/codexdata.js PASSIVE_RULE/PASSIVE_LORE 同步
+```
+
+```diff
+# 4) 潮汐共鸣 tide 重做（湿身/冻结规则卡；4 条进化门槛不变）
+--- a/js/config.js
++++ b/js/config.js
+@@ -496 +496 @@
+-    tide: { name: '潮汐共鸣', maxLevel: 3, desc: '漩涡范围、寒潮伤害与湿身时长 +17%/级', per: 0.17 },
++    tide: { name: '潮汐共鸣', maxLevel: 3, desc: '湿身/冻结更久；Lv2 冻结目标受击碎裂 · Lv3 水/冰命中叠潮湿', per: 0.17 },
+# js/statuses.js / js/weapons.js：范围/伤害回归各自武器等级；tide 只保留湿身/冻结规则与时长；同步图鉴 PASSIVE_RULE
+```
+
+```diff
+# 5) 撞角 ram + 破浪龙骨 keel 合并（删 ram，保冲撞/重击流派）
+--- a/js/config.js
++++ b/js/config.js
+@@ -488-492,1 +488,1 @@
+-    ram: { name: '撞角', maxLevel: 3, desc: '撞角附加撞击伤害与击退 · 冲撞附带湿身', hit: [0,6,11,18], knock: 24 },
+-    keel: { name: '破浪龙骨', maxLevel: 3, desc: '冲撞伤害与碎冰 +20%/级', per: 0.20 },
++    keel: { name: '破浪龙骨', maxLevel: 3, desc: '船体撞击/冲撞附带湿身与击退；碎冰更狠', per: 0.20, hit: [0,6,11,18], knock: 24 },
+--- a/js/config.js buildFocus.passives 去掉 ram；js/codexdata.js PASSIVE_ORDER/RULE/LORE 去掉 ram；js/game.js 冲撞结算同时读 keel.hit/knock 与 wet
+```
+
+```diff
+# 6) 深渊拖网合并进拖网等级（删进化卡，保拖网武器/新武器流派）
+--- a/js/game.js
++++ b/js/game.js
+@@ -2417,7 +2417,0 @@ _evoCardChoices()
+-    if (!p.trawl.evolved && w.trawl >= evo.weaponLv && w.tide >= evo.passiveLv) { ... }
+--- a/js/config.js
++++ b/js/config.js
+@@ -431,2 +431,4 @@
+       name: '拖网', maxLevel: 5,
++      // Lv4/Lv5 并入原深渊拖网：网更长更宽 + 收心（evoTrawlLength/Width/Dmg/Pull）
+--- a/js/codexdata.js EVOLUTIONS / P18_CATALOG 移除深渊拖网或标注“已并入拖网 Lv4”；js/levelup.js EVO_CHAIN / js/hud.js EVO_PARTNER / js/game.js _evoPathList 同步
+```
+
+```diff
+# 7) 连环震爆合并进深弹等级（删进化卡，保深水炸弹/龙骨）
+--- a/js/game.js
++++ b/js/game.js
+@@ -2425,7 +2425,0 @@ _evoCardChoices()
+-    if (!p.depthcharge.evolved && w.depthcharge >= evo.weaponLv && w.keel >= evo.passiveLv) { ... }
+--- a/js/config.js
++++ b/js/config.js
+@@ -440,2 +440,4 @@
+       name: '深水炸弹', maxLevel: 5,
++      // Lv4/Lv5 并入原连环震爆：双弹齐投 + 震爆击碎冻结目标
+--- a/js/codexdata.js EVOLUTIONS / P18_CATALOG 同步；js/levelup.js EVO_CHAIN / js/hud.js EVO_PARTNER / js/game.js _evoPathList 同步
+```
+
+```diff
+# 8) 水雷双进化拆门：迎潮猎雷改 keel 门槛（不再与深渊雷区同组进池）
+--- a/js/game.js _evoCardChoices()
++++ b/js/game.js _evoCardChoices()
+@@ -2383,7 +2383,7 @@
+-      // P18-A4 分支：与主进化同门槛互斥二选一
+-      out.push({ kind:'mine', id:'evolveMineBranch', branch:true, ... });
++      if (w.keel >= evo.passiveLv) out.push({ kind:'mine', id:'evolveMineBranch', branch:true, ... });
+--- a/js/config.js buildFocus.archetypes / js/levelup.js EVO_CHAIN.mine.withId='keel' / EVO_PARTNER.mine / _evoPathList mine 行 / codexdata.js EVOLUTIONS[迎潮猎雷].passive='keel' / P18_CATALOG 同步
+```
+
+```diff
+# 9) 第一小时钩子读取契约：contracts.js 导出 readStore（或复用 storage.readStored + parseSaveRaw 读 nuchaogufan_contracts_v1）
+--- a/js/contracts.js
++++ b/js/contracts.js
+@@ -125 +125 @@
+-function readStore() {
++export function readStore() {
+```
+
 ### P1-6（P21-14 基线交叉项，不重复计入 P21-10）：320×568 升级三选重抽按钮出屏 + 暂停/冲刺热区重叠
 
 - 见 `docs/review/p21/14/baseline/evidence/probe-baseline.json` 与 `docs/handoff/P21-quality-audit.md` 的 P21-14-01/02；修在主线前端，不在本清单重复计件。
