@@ -143,4 +143,11 @@ contracts: {
 
 ## 9. 推送记录
 
-见文末补录（提交后回填分支/提交 SHA、`ls-remote` 与凭据清理证明）。
+- 本地提交：`65bc67dc59abf4136ba1149af8807f24a313d911`（`feat(P21-04-CODE): 潮汐契约 8 张接入与开局三选一`）。
+- 推送：`deliver/P21-04-CODE` 首次推送成功（`PUSH_EXIT=0`，无 403、未 force）：
+  - `git push -u origin deliver/P21-04-CODE` → `* [new branch] deliver/P21-04-CODE -> deliver/P21-04-CODE`。
+- `git ls-remote`（`docs/review/p21/04code/ls-remote.txt`）：
+  - `65bc67dc59abf4136ba1149af8807f24a313d911 refs/heads/deliver/P21-04-CODE`
+  - `28244a074c7b9d66eeaa8784973392cf43709bac refs/heads/main`（未动）
+  - `18e60419d5fd2376e642ae8be492ae32bde9933f refs/heads/p20/integration`（未动）
+- 凭据：仅用进程环境变量 `GH_TOKEN` + 临时 `/tmp/gitcred/askpass.sh`（Username→`x-access-token`，Password→token），推送前 `git config --unset-all credential.helper`；remote URL 未写入 token；脚本与 `/tmp/gitcred` 已删除。本报告补录提交为同一分支 fast-forward docs-only 提交。
