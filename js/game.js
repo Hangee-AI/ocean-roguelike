@@ -2639,9 +2639,9 @@ export class Game {
         branch: !!e.branch, evoVariant: e.branch ? 'branch' : 'base',
         icon: e.icon || `evo_${wKey}`,
         title: `进化·${e.name}`,
-        rule: `1:20 保底：自选${e.name}，立刻形态质变`,
-        desc: `1:20 保底：自选${e.name}，立刻形态质变`,
-        level: '1:20 保底 · 自选一次',
+        rule: `1:05 保底：自选${e.name}，立刻形态质变`,
+        desc: `1:05 保底：自选${e.name}，立刻形态质变`,
+        level: '1:05 保底 · 自选一次',
         verb: cardVerb(wKey),
       });
     }
@@ -3155,7 +3155,7 @@ export class Game {
         kinds: pityCards.map((c) => c.kind),
       });
       if (pityCards.length) {
-        this.hud.onEvent({ type: 'banner', text: '1:20 保底 · 自选一条已持有武器的形态质变', color: '#ffd98e' });
+        this.hud.onEvent({ type: 'banner', text: '1:05 保底 · 自选一条已持有武器的形态质变', color: '#ffd98e' });
       }
     }
     const poolById = new Map(pool.map((c) => [c.id, c]));
@@ -3331,7 +3331,7 @@ export class Game {
     const tutorialPanel = !opts.reroll && (growthSeq === 1 || growthSeq === 2);
     const levelGuide = !opts.reroll && !opening && !pityPanel && !tutorialPanel && firstNatural && this.onboarding
       ? this.onboarding.guide('levelup') : null;
-    const hintText = opts.hint || (tutorialPanel ? (opening ? '开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张' : '卡牌教学 · 三张牌动词不同，只拿 1 张') : (pityPanel ? '1:20 保底 · 自选一次形态质变' : (levelGuide ? levelGuide.text : null)));
+    const hintText = opts.hint || (tutorialPanel ? (opening ? '开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张' : '卡牌教学 · 三张牌动词不同，只拿 1 张') : (pityPanel ? '1:05 保底 · 自选一次形态质变' : (levelGuide ? levelGuide.text : null)));
     if (!opts.reroll) {
       
       if (this.input) { this._cancelCharges(); this.input.reset(); }
@@ -3345,7 +3345,7 @@ export class Game {
           picks: want, evolved: this._evolvedMap(p),
           kind: pityPanel ? 'pity' : (opening ? 'opening_supply' : 'level'),
           eyebrow: tutorialPanel ? 'C A R D   T U T O R I A L' : (opening ? '开 局 补 给' : (pityPanel ? 'P I T Y   E V O L U T I O N' : null)),
-          title: tutorialPanel ? '卡牌教学 · 三选一' : (pityCards.length ? '1:20 保底 · 自选进化' : null),
+          title: tutorialPanel ? '卡牌教学 · 三选一' : (pityCards.length ? '1:05 保底 · 自选进化' : null),
         }
       );
       if (this._chainPanelGate) {
@@ -7548,7 +7548,7 @@ export class Game {
         t: +this.director.time.toFixed(2), level: p.level,
         weapons: Object.keys(p.weapons || {}).filter((k) => (p.weapons[k] | 0) > 0),
       });
-      this.hud.onEvent({ type: 'banner', text: '1:20 仍未进化 · 下次升级给一次自选保底', color: '#ffd98e', long: true });
+      this.hud.onEvent({ type: 'banner', text: '1:05 仍未进化 · 下次升级给一次自选保底', color: '#ffd98e', long: true });
     }
   }
 
