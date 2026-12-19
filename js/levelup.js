@@ -609,7 +609,7 @@ export class LevelUp {
   _ruleFor(ch, kind) {
     const id = ch.kind || ch.id || '';
     
-    if (ch.pity) return String(ch.rule || '1:20 保底：自选形态质变');
+    if (ch.pity) return String(ch.rule || '1:05 保底：自选形态质变');
     if (ch.rule && String(ch.rule).trim()) return String(ch.rule).trim();
     if (kind === 'evolve') {
       return String(ch.desc || '').split(/[；;，,]/)[0].trim() || '形态质变';
@@ -635,7 +635,7 @@ export class LevelUp {
     if (kind === 'encounter') return { text: '奇遇 · 后果不同 · 只拿 1 个', tone: 'oneAway' };
     if (ch.evolve) {
       const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind || '';
-      if (ch.pity) return { text: `1:20 保底·自选${base}进化`, tone: 'ready' };
+      if (ch.pity) return { text: `1:05 保底·自选${base}进化`, tone: 'ready' };
       const pair = EVO_CHAIN[ch.kind] && EVO_CHAIN[ch.kind].branchName;
       return {
         text: ch.branch ? `由${base}分支·二选一` : (pair ? `由${base}·二选一` : `由${base}进化`),
@@ -740,7 +740,7 @@ export class LevelUp {
       const need = this._need(ch.kind);
       if (ch.pity) {
         return {
-          text: `1:20 保底 · 自选${base}形态质变 · 条件已豁免`,
+          text: `1:05 保底 · 自选${base}形态质变 · 条件已豁免`,
           ready: true, oneAway: false, branch: !!ch.branch, pity: true,
         };
       }

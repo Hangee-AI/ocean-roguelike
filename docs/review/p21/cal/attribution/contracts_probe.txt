@@ -1,0 +1,14 @@
+boot {'ok': True, 'version': 'p18-d2-sim-1', 'scene': 'menu'}
+{
+ "runOk": true,
+ "win": true,
+ "duration": 180.03,
+ "scene": "result",
+ "mode": "solo",
+ "hasContractsField": false,
+ "contractsType": "undefined",
+ "hasContractBoardField": true,
+ "contractBoard": null,
+ "makeContracts": "undefined",
+ "runClass": "Game"
+}

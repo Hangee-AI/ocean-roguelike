@@ -1,0 +1,2 @@
+items runs 20 with hullmod 1 counts Counter({0: 19, 1: 1}) win with 100.0 win without 94.7
+noitems runs 20 with hullmod 0 counts Counter({0: 20}) win with 0.0 win without 70.0

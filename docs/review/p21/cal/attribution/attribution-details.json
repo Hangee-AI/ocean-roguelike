@@ -1,0 +1,3233 @@
+{
+ "base": {
+  "errors": 0,
+  "arms": {
+   "items": {
+    "n": 324,
+    "wins": 259,
+    "winRate": 79.9,
+    "byArch": {
+     "gunner": 81.5,
+     "summon": 82.7,
+     "control": 75.3,
+     "newgear": 80.2
+    },
+    "archRangePp": 7.4,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.8,
+     "hit": 304,
+     "before80": 9,
+     "before78": 7,
+     "before60": 0
+    },
+    "meanLevel": 8.91,
+    "meanDuration": 165.19,
+    "meanPanels": 8.82,
+    "meanPicks": 8.81,
+    "meanEvolutions": 0.98,
+    "runsWith2Evo": 13,
+    "itemComboRuns": 170,
+    "deaths": {
+     "fish": 22,
+     "shark": 12,
+     "angler": 7,
+     "eel": 7,
+     "elite": 4,
+     "puffer": 4,
+     "rammer": 4,
+     "poison": 2,
+     "boss": 1,
+     "event": 1,
+     "storm": 1
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 79.9
+     },
+     "lightning": {
+      "n": 19,
+      "winRate": 94.7
+     },
+     "lantern": {
+      "n": 1,
+      "winRate": 0.0
+     },
+     "dolphin": {
+      "n": 37,
+      "winRate": 78.4
+     },
+     "whirlpool": {
+      "n": 37,
+      "winRate": 70.3
+     },
+     "charge": {
+      "n": 5,
+      "winRate": 100.0
+     },
+     "frost": {
+      "n": 26,
+      "winRate": 88.5
+     },
+     "mine": {
+      "n": 34,
+      "winRate": 85.3
+     },
+     "beacon": {
+      "n": 21,
+      "winRate": 81.0
+     },
+     "ballista": {
+      "n": 23,
+      "winRate": 87.0
+     },
+     "whalesong": {
+      "n": 29,
+      "winRate": 93.1
+     },
+     "tentacle": {
+      "n": 34,
+      "winRate": 79.4
+     },
+     "trawl": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "depthcharge": {
+      "n": 4,
+      "winRate": 75.0
+     },
+     "whaleoil": {
+      "n": 2,
+      "winRate": 100.0
+     },
+     "cleaver": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "tether": {
+      "n": 0,
+      "winRate": null
+     },
+     "ricochet": {
+      "n": 0,
+      "winRate": null
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 242,
+     "深渊潮汐": 12,
+     "深渊触须": 11,
+     "鲸群": 10,
+     "引潮鲸歌": 9,
+     "焚天灯塔": 8,
+     "深渊寒潮": 7,
+     "猎首重弩": 5,
+     "裂浪重炮": 4,
+     "深渊雷区": 4,
+     "风暴之心": 2,
+     "迎潮猎雷": 2,
+     "破浪箭豚": 1
+    }
+   },
+   "noitems": {
+    "n": 324,
+    "wins": 149,
+    "winRate": 46.0,
+    "byArch": {
+     "gunner": 42.0,
+     "summon": 51.9,
+     "control": 49.4,
+     "newgear": 40.7
+    },
+    "archRangePp": 11.2,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.77,
+     "hit": 280,
+     "before80": 6,
+     "before78": 6,
+     "before60": 0
+    },
+    "meanLevel": 8.19,
+    "meanDuration": 142.43,
+    "meanPanels": 8.04,
+    "meanPicks": 8.03,
+    "meanEvolutions": 0.88,
+    "runsWith2Evo": 6,
+    "itemComboRuns": 0,
+    "deaths": {
+     "fish": 58,
+     "shark": 42,
+     "puffer": 20,
+     "angler": 18,
+     "eel": 14,
+     "rammer": 12,
+     "elite": 8,
+     "poison": 2,
+     "storm": 1
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 46.0
+     },
+     "lightning": {
+      "n": 13,
+      "winRate": 61.5
+     },
+     "lantern": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "dolphin": {
+      "n": 25,
+      "winRate": 44.0
+     },
+     "whirlpool": {
+      "n": 22,
+      "winRate": 50.0
+     },
+     "charge": {
+      "n": 0,
+      "winRate": null
+     },
+     "frost": {
+      "n": 18,
+      "winRate": 83.3
+     },
+     "mine": {
+      "n": 27,
+      "winRate": 33.3
+     },
+     "beacon": {
+      "n": 31,
+      "winRate": 48.4
+     },
+     "ballista": {
+      "n": 20,
+      "winRate": 50.0
+     },
+     "whalesong": {
+      "n": 36,
+      "winRate": 61.1
+     },
+     "tentacle": {
+      "n": 19,
+      "winRate": 57.9
+     },
+     "trawl": {
+      "n": 0,
+      "winRate": null
+     },
+     "depthcharge": {
+      "n": 0,
+      "winRate": null
+     },
+     "whaleoil": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "cleaver": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "tether": {
+      "n": 0,
+      "winRate": null
+     },
+     "ricochet": {
+      "n": 0,
+      "winRate": null
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 202,
+     "焚天灯塔": 13,
+     "引潮鲸歌": 12,
+     "深渊潮汐": 12,
+     "深渊雷区": 12,
+     "猎首重弩": 9,
+     "鲸群": 7,
+     "深渊寒潮": 6,
+     "风暴之心": 5,
+     "深渊触须": 5,
+     "破浪箭豚": 1,
+     "裂浪重炮": 1,
+     "迎潮猎雷": 1
+    }
+   }
+  },
+  "gap": 33.9,
+  "meta": {
+   "tag": "cal_base",
+   "simVersion": "p18-d2-sim-1",
+   "manifestSha256": "0c850de53d5015665c04e12b68880d84842829931332a43ded8305defea65051",
+   "manifestFiles": 127,
+   "git": {
+    "head": "82557501b7626919b95d425216a04ce4220a9f64",
+    "branch": "deliver/P21-CAL",
+    "dirty": true
+   },
+   "startedAt": "2026-12-19 14:11:55",
+   "finishedAt": "2026-12-19 14:16:50",
+   "elapsedSeconds": 294.7,
+   "python": "3.13.5",
+   "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+   "browsers": [
+    "/opt/google/chrome/chrome"
+   ],
+   "command": "/workspace/cal/run_cal.py --tag cal_base --flags {} --workers 5 --out /workspace/cal/attribution/base.json",
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim7",
+    "sim8",
+    "sim9",
+    "sim10",
+    "sim11",
+    "sim12",
+    "sim13",
+    "sim14",
+    "sim15",
+    "sim16",
+    "sim17",
+    "sim18",
+    "sim19",
+    "sim20",
+    "sim21",
+    "sim22",
+    "sim23",
+    "sim24",
+    "sim25",
+    "sim26",
+    "sim27",
+    "sim28",
+    "sim29",
+    "sim30",
+    "sim31",
+    "sim32",
+    "sim33",
+    "sim34",
+    "sim35",
+    "sim36",
+    "sim37",
+    "sim38",
+    "sim39",
+    "sim40",
+    "sim41",
+    "sim42",
+    "sim43",
+    "sim44",
+    "sim45",
+    "sim46",
+    "sim47",
+    "sim48",
+    "sim49",
+    "sim50",
+    "sim51",
+    "sim52",
+    "sim53",
+    "sim54",
+    "sim55",
+    "sim56",
+    "sim57",
+    "sim58",
+    "sim59",
+    "sim60",
+    "sim61",
+    "sim62",
+    "sim63",
+    "sim64",
+    "sim65",
+    "sim66",
+    "sim67",
+    "sim68",
+    "sim69",
+    "sim70",
+    "sim71",
+    "sim72",
+    "sim73",
+    "sim74",
+    "sim75",
+    "sim76",
+    "sim77",
+    "sim78",
+    "sim79",
+    "sim80",
+    "sim81"
+   ],
+   "archs": [
+    "gunner",
+    "summon",
+    "control",
+    "newgear"
+   ],
+   "arms": [
+    "items",
+    "noitems"
+   ],
+   "requestedRuns": 648,
+   "harnessInfo": {
+    "version": "p18-d2-sim-1",
+    "weapons": [
+     "broadside",
+     "lightning",
+     "lantern",
+     "dolphin",
+     "whirlpool",
+     "charge",
+     "frost",
+     "mine",
+     "beacon",
+     "ballista",
+     "whalesong",
+     "tentacle",
+     "trawl",
+     "depthcharge",
+     "whaleoil",
+     "cleaver",
+     "tether",
+     "ricochet"
+    ],
+    "evolutions": [
+     "broadside->sail:连环炮阵",
+     "broadside->sail:裂浪重炮",
+     "lightning->compass:风暴之心",
+     "whirlpool->tide:深渊潮汐",
+     "frost->tide:深渊寒潮",
+     "tentacle->school:深渊触须",
+     "mine->tide:深渊雷区",
+     "mine->tide:迎潮猎雷",
+     "beacon->compass:焚天灯塔",
+     "beacon->compass:猎潮灯塔",
+     "charge->ram:破城冲角",
+     "charge->ram:回旋冲角",
+     "dolphin->school:鲸群",
+     "dolphin->school:破浪箭豚",
+     "ballista->keel:猎首重弩",
+     "whalesong->school:引潮鲸歌",
+     "trawl->tide:深渊拖网",
+     "depthcharge->keel:连环震爆",
+     "whaleoil->net:燃海鲸油",
+     "cleaver->ram:回澜斩",
+     "tether->tide:绞海双索",
+     "ricochet->ember:裂潮轮刃"
+    ],
+    "ships": [
+     "sail",
+     "ram",
+     "lantern",
+     "ship_icebreaker",
+     "ship_fisher"
+    ],
+    "picksPerLevelConfig": 1,
+    "goals": {
+     "xpBase": 50,
+     "xpGrowth": 1.14,
+     "maxLevel": 18,
+     "picksPerLevel": 1,
+     "repairCap": 3,
+     "killXp": 1,
+     "levelXpMul": [
+      0.72,
+      0.52,
+      0.68,
+      0.65,
+      0.69,
+      0.73,
+      1.11,
+      1.44,
+      1.54,
+      3
+     ],
+     "orb": {
+      "magnetRadius": 130,
+      "earlyMagnetUntil": 40,
+      "earlyMagnetBonus": 40,
+      "magnetSpeed": 330,
+      "pickupRadius": 20,
+      "life": 26,
+      "max": 140,
+      "capMerge": 999
+     },
+     "levelPause": true
+    }
+   }
+  }
+ },
+ "noBossPhase2": {
+  "errors": 0,
+  "arms": {
+   "items": {
+    "n": 324,
+    "wins": 259,
+    "winRate": 79.9,
+    "byArch": {
+     "gunner": 81.5,
+     "summon": 82.7,
+     "control": 76.5,
+     "newgear": 79.0
+    },
+    "archRangePp": 6.2,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.8,
+     "hit": 304,
+     "before80": 9,
+     "before78": 7,
+     "before60": 0
+    },
+    "meanLevel": 8.9,
+    "meanDuration": 165.16,
+    "meanPanels": 8.81,
+    "meanPicks": 8.81,
+    "meanEvolutions": 0.98,
+    "runsWith2Evo": 12,
+    "itemComboRuns": 169,
+    "deaths": {
+     "fish": 23,
+     "shark": 12,
+     "eel": 8,
+     "angler": 7,
+     "rammer": 5,
+     "puffer": 4,
+     "poison": 2,
+     "boss": 1,
+     "elite": 1,
+     "event": 1,
+     "storm": 1
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 79.9
+     },
+     "lightning": {
+      "n": 19,
+      "winRate": 94.7
+     },
+     "lantern": {
+      "n": 1,
+      "winRate": 0.0
+     },
+     "dolphin": {
+      "n": 38,
+      "winRate": 78.9
+     },
+     "whirlpool": {
+      "n": 34,
+      "winRate": 67.6
+     },
+     "charge": {
+      "n": 4,
+      "winRate": 100.0
+     },
+     "frost": {
+      "n": 25,
+      "winRate": 88.0
+     },
+     "mine": {
+      "n": 34,
+      "winRate": 85.3
+     },
+     "beacon": {
+      "n": 25,
+      "winRate": 84.0
+     },
+     "ballista": {
+      "n": 24,
+      "winRate": 87.5
+     },
+     "whalesong": {
+      "n": 27,
+      "winRate": 92.6
+     },
+     "tentacle": {
+      "n": 32,
+      "winRate": 78.1
+     },
+     "trawl": {
+      "n": 2,
+      "winRate": 100.0
+     },
+     "depthcharge": {
+      "n": 2,
+      "winRate": 50.0
+     },
+     "whaleoil": {
+      "n": 2,
+      "winRate": 100.0
+     },
+     "cleaver": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "tether": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "ricochet": {
+      "n": 0,
+      "winRate": null
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 242,
+     "深渊触须": 12,
+     "深渊潮汐": 12,
+     "鲸群": 10,
+     "引潮鲸歌": 9,
+     "焚天灯塔": 7,
+     "深渊雷区": 6,
+     "深渊寒潮": 5,
+     "猎首重弩": 5,
+     "裂浪重炮": 4,
+     "风暴之心": 2,
+     "猎潮灯塔": 1,
+     "破浪箭豚": 1
+    }
+   },
+   "noitems": {
+    "n": 324,
+    "wins": 153,
+    "winRate": 47.2,
+    "byArch": {
+     "gunner": 42.0,
+     "summon": 55.6,
+     "control": 50.6,
+     "newgear": 40.7
+    },
+    "archRangePp": 14.9,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.77,
+     "hit": 280,
+     "before80": 6,
+     "before78": 6,
+     "before60": 0
+    },
+    "meanLevel": 8.21,
+    "meanDuration": 142.55,
+    "meanPanels": 8.06,
+    "meanPicks": 8.05,
+    "meanEvolutions": 0.88,
+    "runsWith2Evo": 6,
+    "itemComboRuns": 0,
+    "deaths": {
+     "fish": 58,
+     "shark": 42,
+     "puffer": 17,
+     "angler": 16,
+     "eel": 13,
+     "rammer": 12,
+     "elite": 10,
+     "poison": 2,
+     "storm": 1
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 47.2
+     },
+     "lightning": {
+      "n": 13,
+      "winRate": 61.5
+     },
+     "lantern": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "dolphin": {
+      "n": 27,
+      "winRate": 55.6
+     },
+     "whirlpool": {
+      "n": 22,
+      "winRate": 45.5
+     },
+     "charge": {
+      "n": 0,
+      "winRate": null
+     },
+     "frost": {
+      "n": 19,
+      "winRate": 84.2
+     },
+     "mine": {
+      "n": 28,
+      "winRate": 32.1
+     },
+     "beacon": {
+      "n": 31,
+      "winRate": 54.8
+     },
+     "ballista": {
+      "n": 19,
+      "winRate": 42.1
+     },
+     "whalesong": {
+      "n": 35,
+      "winRate": 57.1
+     },
+     "tentacle": {
+      "n": 19,
+      "winRate": 68.4
+     },
+     "trawl": {
+      "n": 0,
+      "winRate": null
+     },
+     "depthcharge": {
+      "n": 0,
+      "winRate": null
+     },
+     "whaleoil": {
+      "n": 2,
+      "winRate": 100.0
+     },
+     "cleaver": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "tether": {
+      "n": 0,
+      "winRate": null
+     },
+     "ricochet": {
+      "n": 0,
+      "winRate": null
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 202,
+     "焚天灯塔": 13,
+     "引潮鲸歌": 12,
+     "深渊潮汐": 12,
+     "深渊雷区": 12,
+     "猎首重弩": 9,
+     "鲸群": 7,
+     "深渊寒潮": 6,
+     "风暴之心": 5,
+     "深渊触须": 5,
+     "破浪箭豚": 1,
+     "裂浪重炮": 1,
+     "迎潮猎雷": 1
+    }
+   }
+  },
+  "gap": 32.7,
+  "meta": {
+   "tag": "cal_noBossPhase2",
+   "simVersion": "p18-d2-sim-1",
+   "manifestSha256": "0c850de53d5015665c04e12b68880d84842829931332a43ded8305defea65051",
+   "manifestFiles": 127,
+   "git": {
+    "head": "82557501b7626919b95d425216a04ce4220a9f64",
+    "branch": "deliver/P21-CAL",
+    "dirty": true
+   },
+   "startedAt": "2026-12-19 14:40:27",
+   "finishedAt": "2026-12-19 14:45:21",
+   "elapsedSeconds": 293.4,
+   "python": "3.13.5",
+   "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+   "browsers": [
+    "/opt/google/chrome/chrome"
+   ],
+   "command": "/workspace/cal/run_cal.py --tag cal_noBossPhase2 --flags {\"bossPhase2\":false} --workers 5 --out /workspace/cal/attribution/noBossPhase2.json",
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim7",
+    "sim8",
+    "sim9",
+    "sim10",
+    "sim11",
+    "sim12",
+    "sim13",
+    "sim14",
+    "sim15",
+    "sim16",
+    "sim17",
+    "sim18",
+    "sim19",
+    "sim20",
+    "sim21",
+    "sim22",
+    "sim23",
+    "sim24",
+    "sim25",
+    "sim26",
+    "sim27",
+    "sim28",
+    "sim29",
+    "sim30",
+    "sim31",
+    "sim32",
+    "sim33",
+    "sim34",
+    "sim35",
+    "sim36",
+    "sim37",
+    "sim38",
+    "sim39",
+    "sim40",
+    "sim41",
+    "sim42",
+    "sim43",
+    "sim44",
+    "sim45",
+    "sim46",
+    "sim47",
+    "sim48",
+    "sim49",
+    "sim50",
+    "sim51",
+    "sim52",
+    "sim53",
+    "sim54",
+    "sim55",
+    "sim56",
+    "sim57",
+    "sim58",
+    "sim59",
+    "sim60",
+    "sim61",
+    "sim62",
+    "sim63",
+    "sim64",
+    "sim65",
+    "sim66",
+    "sim67",
+    "sim68",
+    "sim69",
+    "sim70",
+    "sim71",
+    "sim72",
+    "sim73",
+    "sim74",
+    "sim75",
+    "sim76",
+    "sim77",
+    "sim78",
+    "sim79",
+    "sim80",
+    "sim81"
+   ],
+   "archs": [
+    "gunner",
+    "summon",
+    "control",
+    "newgear"
+   ],
+   "arms": [
+    "items",
+    "noitems"
+   ],
+   "requestedRuns": 648,
+   "harnessInfo": {
+    "version": "p18-d2-sim-1",
+    "weapons": [
+     "broadside",
+     "lightning",
+     "lantern",
+     "dolphin",
+     "whirlpool",
+     "charge",
+     "frost",
+     "mine",
+     "beacon",
+     "ballista",
+     "whalesong",
+     "tentacle",
+     "trawl",
+     "depthcharge",
+     "whaleoil",
+     "cleaver",
+     "tether",
+     "ricochet"
+    ],
+    "evolutions": [
+     "broadside->sail:连环炮阵",
+     "broadside->sail:裂浪重炮",
+     "lightning->compass:风暴之心",
+     "whirlpool->tide:深渊潮汐",
+     "frost->tide:深渊寒潮",
+     "tentacle->school:深渊触须",
+     "mine->tide:深渊雷区",
+     "mine->tide:迎潮猎雷",
+     "beacon->compass:焚天灯塔",
+     "beacon->compass:猎潮灯塔",
+     "charge->ram:破城冲角",
+     "charge->ram:回旋冲角",
+     "dolphin->school:鲸群",
+     "dolphin->school:破浪箭豚",
+     "ballista->keel:猎首重弩",
+     "whalesong->school:引潮鲸歌",
+     "trawl->tide:深渊拖网",
+     "depthcharge->keel:连环震爆",
+     "whaleoil->net:燃海鲸油",
+     "cleaver->ram:回澜斩",
+     "tether->tide:绞海双索",
+     "ricochet->ember:裂潮轮刃"
+    ],
+    "ships": [
+     "sail",
+     "ram",
+     "lantern",
+     "ship_icebreaker",
+     "ship_fisher"
+    ],
+    "picksPerLevelConfig": 1,
+    "goals": {
+     "xpBase": 50,
+     "xpGrowth": 1.14,
+     "maxLevel": 18,
+     "picksPerLevel": 1,
+     "repairCap": 3,
+     "killXp": 1,
+     "levelXpMul": [
+      0.72,
+      0.52,
+      0.68,
+      0.65,
+      0.69,
+      0.73,
+      1.11,
+      1.44,
+      1.54,
+      3
+     ],
+     "orb": {
+      "magnetRadius": 130,
+      "earlyMagnetUntil": 40,
+      "earlyMagnetBonus": 40,
+      "magnetSpeed": 330,
+      "pickupRadius": 20,
+      "life": 26,
+      "max": 140,
+      "capMerge": 999
+     },
+     "levelPause": true
+    }
+   }
+  }
+ },
+ "noFormations": {
+  "errors": 0,
+  "arms": {
+   "items": {
+    "n": 324,
+    "wins": 267,
+    "winRate": 82.4,
+    "byArch": {
+     "gunner": 84.0,
+     "summon": 82.7,
+     "control": 82.7,
+     "newgear": 80.2
+    },
+    "archRangePp": 3.8,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.94,
+     "hit": 320,
+     "before80": 4,
+     "before78": 4,
+     "before60": 0
+    },
+    "meanLevel": 9.13,
+    "meanDuration": 169.54,
+    "meanPanels": 9.1,
+    "meanPicks": 9.1,
+    "meanEvolutions": 1.04,
+    "runsWith2Evo": 18,
+    "itemComboRuns": 169,
+    "deaths": {
+     "fish": 16,
+     "shark": 12,
+     "puffer": 7,
+     "eel": 6,
+     "angler": 5,
+     "rammer": 4,
+     "poison": 3,
+     "boss": 2,
+     "elite": 2
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 82.4
+     },
+     "lightning": {
+      "n": 25,
+      "winRate": 76.0
+     },
+     "lantern": {
+      "n": 0,
+      "winRate": null
+     },
+     "dolphin": {
+      "n": 34,
+      "winRate": 85.3
+     },
+     "whirlpool": {
+      "n": 34,
+      "winRate": 82.4
+     },
+     "charge": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "frost": {
+      "n": 26,
+      "winRate": 96.2
+     },
+     "mine": {
+      "n": 29,
+      "winRate": 79.3
+     },
+     "beacon": {
+      "n": 43,
+      "winRate": 95.3
+     },
+     "ballista": {
+      "n": 36,
+      "winRate": 88.9
+     },
+     "whalesong": {
+      "n": 36,
+      "winRate": 77.8
+     },
+     "tentacle": {
+      "n": 29,
+      "winRate": 82.8
+     },
+     "trawl": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "depthcharge": {
+      "n": 4,
+      "winRate": 100.0
+     },
+     "whaleoil": {
+      "n": 4,
+      "winRate": 100.0
+     },
+     "cleaver": {
+      "n": 0,
+      "winRate": null
+     },
+     "tether": {
+      "n": 0,
+      "winRate": null
+     },
+     "ricochet": {
+      "n": 3,
+      "winRate": 100.0
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 255,
+     "深渊雷区": 12,
+     "引潮鲸歌": 11,
+     "深渊潮汐": 10,
+     "深渊寒潮": 9,
+     "深渊触须": 8,
+     "风暴之心": 7,
+     "鲸群": 7,
+     "焚天灯塔": 7,
+     "裂浪重炮": 5,
+     "猎首重弩": 5,
+     "破浪箭豚": 1,
+     "猎潮灯塔": 1
+    }
+   },
+   "noitems": {
+    "n": 324,
+    "wins": 103,
+    "winRate": 31.8,
+    "byArch": {
+     "gunner": 35.8,
+     "summon": 27.2,
+     "control": 35.8,
+     "newgear": 28.4
+    },
+    "archRangePp": 8.6,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.92,
+     "hit": 278,
+     "before80": 4,
+     "before78": 4,
+     "before60": 0
+    },
+    "meanLevel": 7.85,
+    "meanDuration": 133.96,
+    "meanPanels": 7.7,
+    "meanPicks": 7.7,
+    "meanEvolutions": 0.89,
+    "runsWith2Evo": 9,
+    "itemComboRuns": 0,
+    "deaths": {
+     "fish": 87,
+     "shark": 49,
+     "puffer": 26,
+     "angler": 19,
+     "eel": 16,
+     "rammer": 7,
+     "boss": 5,
+     "poison": 5,
+     "storm": 3,
+     "elite": 2,
+     "ice": 1,
+     "siphon": 1
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 31.8
+     },
+     "lightning": {
+      "n": 16,
+      "winRate": 25.0
+     },
+     "lantern": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "dolphin": {
+      "n": 24,
+      "winRate": 25.0
+     },
+     "whirlpool": {
+      "n": 23,
+      "winRate": 30.4
+     },
+     "charge": {
+      "n": 0,
+      "winRate": null
+     },
+     "frost": {
+      "n": 16,
+      "winRate": 68.8
+     },
+     "mine": {
+      "n": 19,
+      "winRate": 31.6
+     },
+     "beacon": {
+      "n": 29,
+      "winRate": 20.7
+     },
+     "ballista": {
+      "n": 19,
+      "winRate": 15.8
+     },
+     "whalesong": {
+      "n": 30,
+      "winRate": 40.0
+     },
+     "tentacle": {
+      "n": 19,
+      "winRate": 15.8
+     },
+     "trawl": {
+      "n": 0,
+      "winRate": null
+     },
+     "depthcharge": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "whaleoil": {
+      "n": 0,
+      "winRate": null
+     },
+     "cleaver": {
+      "n": 0,
+      "winRate": null
+     },
+     "tether": {
+      "n": 0,
+      "winRate": null
+     },
+     "ricochet": {
+      "n": 0,
+      "winRate": null
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 214,
+     "鲸群": 12,
+     "焚天灯塔": 11,
+     "风暴之心": 8,
+     "猎首重弩": 7,
+     "深渊潮汐": 7,
+     "引潮鲸歌": 6,
+     "深渊雷区": 6,
+     "深渊触须": 5,
+     "深渊寒潮": 5,
+     "猎潮灯塔": 3,
+     "迎潮猎雷": 3
+    }
+   }
+  },
+  "gap": 50.6,
+  "meta": {
+   "tag": "cal_noFormations",
+   "simVersion": "p18-d2-sim-1",
+   "manifestSha256": "0c850de53d5015665c04e12b68880d84842829931332a43ded8305defea65051",
+   "manifestFiles": 127,
+   "git": {
+    "head": "82557501b7626919b95d425216a04ce4220a9f64",
+    "branch": "deliver/P21-CAL",
+    "dirty": true
+   },
+   "startedAt": "2026-12-19 14:36:03",
+   "finishedAt": "2026-12-19 14:40:27",
+   "elapsedSeconds": 263.7,
+   "python": "3.13.5",
+   "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+   "browsers": [
+    "/opt/google/chrome/chrome"
+   ],
+   "command": "/workspace/cal/run_cal.py --tag cal_noFormations --flags {\"enemyFormations\":false} --workers 5 --out /workspace/cal/attribution/noFormations.json",
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim7",
+    "sim8",
+    "sim9",
+    "sim10",
+    "sim11",
+    "sim12",
+    "sim13",
+    "sim14",
+    "sim15",
+    "sim16",
+    "sim17",
+    "sim18",
+    "sim19",
+    "sim20",
+    "sim21",
+    "sim22",
+    "sim23",
+    "sim24",
+    "sim25",
+    "sim26",
+    "sim27",
+    "sim28",
+    "sim29",
+    "sim30",
+    "sim31",
+    "sim32",
+    "sim33",
+    "sim34",
+    "sim35",
+    "sim36",
+    "sim37",
+    "sim38",
+    "sim39",
+    "sim40",
+    "sim41",
+    "sim42",
+    "sim43",
+    "sim44",
+    "sim45",
+    "sim46",
+    "sim47",
+    "sim48",
+    "sim49",
+    "sim50",
+    "sim51",
+    "sim52",
+    "sim53",
+    "sim54",
+    "sim55",
+    "sim56",
+    "sim57",
+    "sim58",
+    "sim59",
+    "sim60",
+    "sim61",
+    "sim62",
+    "sim63",
+    "sim64",
+    "sim65",
+    "sim66",
+    "sim67",
+    "sim68",
+    "sim69",
+    "sim70",
+    "sim71",
+    "sim72",
+    "sim73",
+    "sim74",
+    "sim75",
+    "sim76",
+    "sim77",
+    "sim78",
+    "sim79",
+    "sim80",
+    "sim81"
+   ],
+   "archs": [
+    "gunner",
+    "summon",
+    "control",
+    "newgear"
+   ],
+   "arms": [
+    "items",
+    "noitems"
+   ],
+   "requestedRuns": 648,
+   "harnessInfo": {
+    "version": "p18-d2-sim-1",
+    "weapons": [
+     "broadside",
+     "lightning",
+     "lantern",
+     "dolphin",
+     "whirlpool",
+     "charge",
+     "frost",
+     "mine",
+     "beacon",
+     "ballista",
+     "whalesong",
+     "tentacle",
+     "trawl",
+     "depthcharge",
+     "whaleoil",
+     "cleaver",
+     "tether",
+     "ricochet"
+    ],
+    "evolutions": [
+     "broadside->sail:连环炮阵",
+     "broadside->sail:裂浪重炮",
+     "lightning->compass:风暴之心",
+     "whirlpool->tide:深渊潮汐",
+     "frost->tide:深渊寒潮",
+     "tentacle->school:深渊触须",
+     "mine->tide:深渊雷区",
+     "mine->tide:迎潮猎雷",
+     "beacon->compass:焚天灯塔",
+     "beacon->compass:猎潮灯塔",
+     "charge->ram:破城冲角",
+     "charge->ram:回旋冲角",
+     "dolphin->school:鲸群",
+     "dolphin->school:破浪箭豚",
+     "ballista->keel:猎首重弩",
+     "whalesong->school:引潮鲸歌",
+     "trawl->tide:深渊拖网",
+     "depthcharge->keel:连环震爆",
+     "whaleoil->net:燃海鲸油",
+     "cleaver->ram:回澜斩",
+     "tether->tide:绞海双索",
+     "ricochet->ember:裂潮轮刃"
+    ],
+    "ships": [
+     "sail",
+     "ram",
+     "lantern",
+     "ship_icebreaker",
+     "ship_fisher"
+    ],
+    "picksPerLevelConfig": 1,
+    "goals": {
+     "xpBase": 50,
+     "xpGrowth": 1.14,
+     "maxLevel": 18,
+     "picksPerLevel": 1,
+     "repairCap": 3,
+     "killXp": 1,
+     "levelXpMul": [
+      0.72,
+      0.52,
+      0.68,
+      0.65,
+      0.69,
+      0.73,
+      1.11,
+      1.44,
+      1.54,
+      3
+     ],
+     "orb": {
+      "magnetRadius": 130,
+      "earlyMagnetUntil": 40,
+      "earlyMagnetBonus": 40,
+      "magnetSpeed": 330,
+      "pickupRadius": 20,
+      "life": 26,
+      "max": 140,
+      "capMerge": 999
+     },
+     "levelPause": true
+    }
+   }
+  }
+ },
+ "noHullmods": {
+  "errors": 0,
+  "arms": {
+   "items": {
+    "n": 324,
+    "wins": 263,
+    "winRate": 81.2,
+    "byArch": {
+     "gunner": 77.8,
+     "summon": 80.2,
+     "control": 80.2,
+     "newgear": 86.4
+    },
+    "archRangePp": 8.6,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.8,
+     "hit": 303,
+     "before80": 9,
+     "before78": 7,
+     "before60": 0
+    },
+    "meanLevel": 8.95,
+    "meanDuration": 165.66,
+    "meanPanels": 8.85,
+    "meanPicks": 8.85,
+    "meanEvolutions": 1.0,
+    "runsWith2Evo": 20,
+    "itemComboRuns": 153,
+    "deaths": {
+     "fish": 24,
+     "shark": 17,
+     "puffer": 10,
+     "angler": 5,
+     "boss": 1,
+     "eel": 1,
+     "elite": 1,
+     "poison": 1,
+     "rammer": 1
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 81.2
+     },
+     "lightning": {
+      "n": 22,
+      "winRate": 100.0
+     },
+     "lantern": {
+      "n": 4,
+      "winRate": 75.0
+     },
+     "dolphin": {
+      "n": 36,
+      "winRate": 75.0
+     },
+     "whirlpool": {
+      "n": 33,
+      "winRate": 75.8
+     },
+     "charge": {
+      "n": 4,
+      "winRate": 100.0
+     },
+     "frost": {
+      "n": 27,
+      "winRate": 96.3
+     },
+     "mine": {
+      "n": 35,
+      "winRate": 85.7
+     },
+     "beacon": {
+      "n": 33,
+      "winRate": 90.9
+     },
+     "ballista": {
+      "n": 36,
+      "winRate": 91.7
+     },
+     "whalesong": {
+      "n": 31,
+      "winRate": 83.9
+     },
+     "tentacle": {
+      "n": 28,
+      "winRate": 82.1
+     },
+     "trawl": {
+      "n": 5,
+      "winRate": 80.0
+     },
+     "depthcharge": {
+      "n": 2,
+      "winRate": 100.0
+     },
+     "whaleoil": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "cleaver": {
+      "n": 0,
+      "winRate": null
+     },
+     "tether": {
+      "n": 0,
+      "winRate": null
+     },
+     "ricochet": {
+      "n": 0,
+      "winRate": null
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 229,
+     "深渊潮汐": 16,
+     "焚天灯塔": 14,
+     "鲸群": 10,
+     "引潮鲸歌": 8,
+     "深渊寒潮": 8,
+     "猎首重弩": 7,
+     "深渊触须": 7,
+     "裂浪重炮": 7,
+     "风暴之心": 6,
+     "深渊雷区": 6,
+     "深渊拖网": 2,
+     "破浪箭豚": 2,
+     "迎潮猎雷": 1
+    }
+   },
+   "noitems": {
+    "n": 324,
+    "wins": 170,
+    "winRate": 52.5,
+    "byArch": {
+     "gunner": 46.9,
+     "summon": 55.6,
+     "control": 60.5,
+     "newgear": 46.9
+    },
+    "archRangePp": 13.6,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.78,
+     "hit": 281,
+     "before80": 7,
+     "before78": 6,
+     "before60": 0
+    },
+    "meanLevel": 8.3,
+    "meanDuration": 144.68,
+    "meanPanels": 8.14,
+    "meanPicks": 8.14,
+    "meanEvolutions": 0.88,
+    "runsWith2Evo": 5,
+    "itemComboRuns": 0,
+    "deaths": {
+     "fish": 58,
+     "shark": 40,
+     "puffer": 16,
+     "eel": 13,
+     "angler": 9,
+     "rammer": 7,
+     "elite": 4,
+     "poison": 2,
+     "boss": 1,
+     "coral": 1,
+     "ice": 1,
+     "siphon": 1,
+     "storm": 1
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 52.5
+     },
+     "lightning": {
+      "n": 13,
+      "winRate": 46.2
+     },
+     "lantern": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "dolphin": {
+      "n": 32,
+      "winRate": 59.4
+     },
+     "whirlpool": {
+      "n": 25,
+      "winRate": 56.0
+     },
+     "charge": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "frost": {
+      "n": 19,
+      "winRate": 78.9
+     },
+     "mine": {
+      "n": 32,
+      "winRate": 37.5
+     },
+     "beacon": {
+      "n": 29,
+      "winRate": 62.1
+     },
+     "ballista": {
+      "n": 25,
+      "winRate": 68.0
+     },
+     "whalesong": {
+      "n": 37,
+      "winRate": 56.8
+     },
+     "tentacle": {
+      "n": 20,
+      "winRate": 50.0
+     },
+     "trawl": {
+      "n": 0,
+      "winRate": null
+     },
+     "depthcharge": {
+      "n": 4,
+      "winRate": 100.0
+     },
+     "whaleoil": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "cleaver": {
+      "n": 0,
+      "winRate": null
+     },
+     "tether": {
+      "n": 0,
+      "winRate": null
+     },
+     "ricochet": {
+      "n": 0,
+      "winRate": null
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 211,
+     "引潮鲸歌": 14,
+     "焚天灯塔": 13,
+     "鲸群": 8,
+     "深渊雷区": 8,
+     "深渊潮汐": 7,
+     "猎首重弩": 6,
+     "深渊触须": 6,
+     "风暴之心": 4,
+     "深渊寒潮": 4,
+     "破浪箭豚": 2,
+     "裂浪重炮": 1,
+     "迎潮猎雷": 1,
+     "猎潮灯塔": 1
+    }
+   }
+  },
+  "gap": 28.7,
+  "meta": {
+   "tag": "cal_noHullmods",
+   "simVersion": "p18-d2-sim-1",
+   "manifestSha256": "0c850de53d5015665c04e12b68880d84842829931332a43ded8305defea65051",
+   "manifestFiles": 127,
+   "git": {
+    "head": "82557501b7626919b95d425216a04ce4220a9f64",
+    "branch": "deliver/P21-CAL",
+    "dirty": true
+   },
+   "startedAt": "2026-12-19 14:26:33",
+   "finishedAt": "2026-12-19 14:31:25",
+   "elapsedSeconds": 291.9,
+   "python": "3.13.5",
+   "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+   "browsers": [
+    "/opt/google/chrome/chrome"
+   ],
+   "command": "/workspace/cal/run_cal.py --tag cal_noHullmods --flags {\"hullmods\":false} --workers 5 --out /workspace/cal/attribution/noHullmods.json",
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim7",
+    "sim8",
+    "sim9",
+    "sim10",
+    "sim11",
+    "sim12",
+    "sim13",
+    "sim14",
+    "sim15",
+    "sim16",
+    "sim17",
+    "sim18",
+    "sim19",
+    "sim20",
+    "sim21",
+    "sim22",
+    "sim23",
+    "sim24",
+    "sim25",
+    "sim26",
+    "sim27",
+    "sim28",
+    "sim29",
+    "sim30",
+    "sim31",
+    "sim32",
+    "sim33",
+    "sim34",
+    "sim35",
+    "sim36",
+    "sim37",
+    "sim38",
+    "sim39",
+    "sim40",
+    "sim41",
+    "sim42",
+    "sim43",
+    "sim44",
+    "sim45",
+    "sim46",
+    "sim47",
+    "sim48",
+    "sim49",
+    "sim50",
+    "sim51",
+    "sim52",
+    "sim53",
+    "sim54",
+    "sim55",
+    "sim56",
+    "sim57",
+    "sim58",
+    "sim59",
+    "sim60",
+    "sim61",
+    "sim62",
+    "sim63",
+    "sim64",
+    "sim65",
+    "sim66",
+    "sim67",
+    "sim68",
+    "sim69",
+    "sim70",
+    "sim71",
+    "sim72",
+    "sim73",
+    "sim74",
+    "sim75",
+    "sim76",
+    "sim77",
+    "sim78",
+    "sim79",
+    "sim80",
+    "sim81"
+   ],
+   "archs": [
+    "gunner",
+    "summon",
+    "control",
+    "newgear"
+   ],
+   "arms": [
+    "items",
+    "noitems"
+   ],
+   "requestedRuns": 648,
+   "harnessInfo": {
+    "version": "p18-d2-sim-1",
+    "weapons": [
+     "broadside",
+     "lightning",
+     "lantern",
+     "dolphin",
+     "whirlpool",
+     "charge",
+     "frost",
+     "mine",
+     "beacon",
+     "ballista",
+     "whalesong",
+     "tentacle",
+     "trawl",
+     "depthcharge",
+     "whaleoil",
+     "cleaver",
+     "tether",
+     "ricochet"
+    ],
+    "evolutions": [
+     "broadside->sail:连环炮阵",
+     "broadside->sail:裂浪重炮",
+     "lightning->compass:风暴之心",
+     "whirlpool->tide:深渊潮汐",
+     "frost->tide:深渊寒潮",
+     "tentacle->school:深渊触须",
+     "mine->tide:深渊雷区",
+     "mine->tide:迎潮猎雷",
+     "beacon->compass:焚天灯塔",
+     "beacon->compass:猎潮灯塔",
+     "charge->ram:破城冲角",
+     "charge->ram:回旋冲角",
+     "dolphin->school:鲸群",
+     "dolphin->school:破浪箭豚",
+     "ballista->keel:猎首重弩",
+     "whalesong->school:引潮鲸歌",
+     "trawl->tide:深渊拖网",
+     "depthcharge->keel:连环震爆",
+     "whaleoil->net:燃海鲸油",
+     "cleaver->ram:回澜斩",
+     "tether->tide:绞海双索",
+     "ricochet->ember:裂潮轮刃"
+    ],
+    "ships": [
+     "sail",
+     "ram",
+     "lantern",
+     "ship_icebreaker",
+     "ship_fisher"
+    ],
+    "picksPerLevelConfig": 1,
+    "goals": {
+     "xpBase": 50,
+     "xpGrowth": 1.14,
+     "maxLevel": 18,
+     "picksPerLevel": 1,
+     "repairCap": 3,
+     "killXp": 1,
+     "levelXpMul": [
+      0.72,
+      0.52,
+      0.68,
+      0.65,
+      0.69,
+      0.73,
+      1.11,
+      1.44,
+      1.54,
+      3
+     ],
+     "orb": {
+      "magnetRadius": 130,
+      "earlyMagnetUntil": 40,
+      "earlyMagnetBonus": 40,
+      "magnetSpeed": 330,
+      "pickupRadius": 20,
+      "life": 26,
+      "max": 140,
+      "capMerge": 999
+     },
+     "levelPause": true
+    }
+   }
+  }
+ },
+ "noNewEvolutions": {
+  "errors": 0,
+  "arms": {
+   "items": {
+    "n": 324,
+    "wins": 261,
+    "winRate": 80.6,
+    "byArch": {
+     "gunner": 81.5,
+     "summon": 85.2,
+     "control": 75.3,
+     "newgear": 80.2
+    },
+    "archRangePp": 9.9,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.85,
+     "hit": 304,
+     "before80": 8,
+     "before78": 6,
+     "before60": 0
+    },
+    "meanLevel": 8.92,
+    "meanDuration": 165.67,
+    "meanPanels": 8.83,
+    "meanPicks": 8.83,
+    "meanEvolutions": 0.97,
+    "runsWith2Evo": 10,
+    "itemComboRuns": 176,
+    "deaths": {
+     "fish": 22,
+     "shark": 11,
+     "eel": 7,
+     "angler": 5,
+     "rammer": 5,
+     "elite": 4,
+     "puffer": 4,
+     "poison": 2,
+     "boss": 1,
+     "event": 1,
+     "storm": 1
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 80.6
+     },
+     "lightning": {
+      "n": 19,
+      "winRate": 94.7
+     },
+     "lantern": {
+      "n": 1,
+      "winRate": 0.0
+     },
+     "dolphin": {
+      "n": 37,
+      "winRate": 83.8
+     },
+     "whirlpool": {
+      "n": 36,
+      "winRate": 69.4
+     },
+     "charge": {
+      "n": 5,
+      "winRate": 100.0
+     },
+     "frost": {
+      "n": 26,
+      "winRate": 88.5
+     },
+     "mine": {
+      "n": 34,
+      "winRate": 85.3
+     },
+     "beacon": {
+      "n": 21,
+      "winRate": 81.0
+     },
+     "ballista": {
+      "n": 23,
+      "winRate": 87.0
+     },
+     "whalesong": {
+      "n": 30,
+      "winRate": 96.7
+     },
+     "tentacle": {
+      "n": 35,
+      "winRate": 77.1
+     },
+     "trawl": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "depthcharge": {
+      "n": 4,
+      "winRate": 75.0
+     },
+     "whaleoil": {
+      "n": 2,
+      "winRate": 100.0
+     },
+     "cleaver": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "tether": {
+      "n": 0,
+      "winRate": null
+     },
+     "ricochet": {
+      "n": 0,
+      "winRate": null
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 252,
+     "深渊触须": 13,
+     "深渊潮汐": 12,
+     "引潮鲸歌": 9,
+     "焚天灯塔": 8,
+     "深渊寒潮": 7,
+     "猎首重弩": 5,
+     "深渊雷区": 4,
+     "风暴之心": 2,
+     "迎潮猎雷": 2
+    }
+   },
+   "noitems": {
+    "n": 324,
+    "wins": 158,
+    "winRate": 48.8,
+    "byArch": {
+     "gunner": 43.2,
+     "summon": 59.3,
+     "control": 50.6,
+     "newgear": 42.0
+    },
+    "archRangePp": 17.3,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.87,
+     "hit": 280,
+     "before80": 4,
+     "before78": 4,
+     "before60": 0
+    },
+    "meanLevel": 8.23,
+    "meanDuration": 143.8,
+    "meanPanels": 8.08,
+    "meanPicks": 8.07,
+    "meanEvolutions": 0.88,
+    "runsWith2Evo": 6,
+    "itemComboRuns": 0,
+    "deaths": {
+     "fish": 57,
+     "shark": 41,
+     "angler": 19,
+     "puffer": 16,
+     "eel": 13,
+     "rammer": 11,
+     "elite": 6,
+     "poison": 2,
+     "storm": 1
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 48.8
+     },
+     "lightning": {
+      "n": 14,
+      "winRate": 57.1
+     },
+     "lantern": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "dolphin": {
+      "n": 25,
+      "winRate": 64.0
+     },
+     "whirlpool": {
+      "n": 22,
+      "winRate": 50.0
+     },
+     "charge": {
+      "n": 0,
+      "winRate": null
+     },
+     "frost": {
+      "n": 18,
+      "winRate": 83.3
+     },
+     "mine": {
+      "n": 27,
+      "winRate": 33.3
+     },
+     "beacon": {
+      "n": 30,
+      "winRate": 50.0
+     },
+     "ballista": {
+      "n": 20,
+      "winRate": 50.0
+     },
+     "whalesong": {
+      "n": 35,
+      "winRate": 62.9
+     },
+     "tentacle": {
+      "n": 18,
+      "winRate": 66.7
+     },
+     "trawl": {
+      "n": 0,
+      "winRate": null
+     },
+     "depthcharge": {
+      "n": 0,
+      "winRate": null
+     },
+     "whaleoil": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "cleaver": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "tether": {
+      "n": 0,
+      "winRate": null
+     },
+     "ricochet": {
+      "n": 0,
+      "winRate": null
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 209,
+     "引潮鲸歌": 13,
+     "焚天灯塔": 13,
+     "深渊潮汐": 12,
+     "深渊雷区": 12,
+     "猎首重弩": 9,
+     "深渊触须": 6,
+     "深渊寒潮": 6,
+     "风暴之心": 5,
+     "迎潮猎雷": 1
+    }
+   }
+  },
+  "gap": 31.8,
+  "meta": {
+   "tag": "cal_noNewEvolutions",
+   "simVersion": "p18-d2-sim-1",
+   "manifestSha256": "0c850de53d5015665c04e12b68880d84842829931332a43ded8305defea65051",
+   "manifestFiles": 127,
+   "git": {
+    "head": "82557501b7626919b95d425216a04ce4220a9f64",
+    "branch": "deliver/P21-CAL",
+    "dirty": true
+   },
+   "startedAt": "2026-12-19 14:21:38",
+   "finishedAt": "2026-12-19 14:26:33",
+   "elapsedSeconds": 294.2,
+   "python": "3.13.5",
+   "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+   "browsers": [
+    "/opt/google/chrome/chrome"
+   ],
+   "command": "/workspace/cal/run_cal.py --tag cal_noNewEvolutions --flags {\"newEvolutions\":false} --workers 5 --out /workspace/cal/attribution/noNewEvolutions.json",
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim7",
+    "sim8",
+    "sim9",
+    "sim10",
+    "sim11",
+    "sim12",
+    "sim13",
+    "sim14",
+    "sim15",
+    "sim16",
+    "sim17",
+    "sim18",
+    "sim19",
+    "sim20",
+    "sim21",
+    "sim22",
+    "sim23",
+    "sim24",
+    "sim25",
+    "sim26",
+    "sim27",
+    "sim28",
+    "sim29",
+    "sim30",
+    "sim31",
+    "sim32",
+    "sim33",
+    "sim34",
+    "sim35",
+    "sim36",
+    "sim37",
+    "sim38",
+    "sim39",
+    "sim40",
+    "sim41",
+    "sim42",
+    "sim43",
+    "sim44",
+    "sim45",
+    "sim46",
+    "sim47",
+    "sim48",
+    "sim49",
+    "sim50",
+    "sim51",
+    "sim52",
+    "sim53",
+    "sim54",
+    "sim55",
+    "sim56",
+    "sim57",
+    "sim58",
+    "sim59",
+    "sim60",
+    "sim61",
+    "sim62",
+    "sim63",
+    "sim64",
+    "sim65",
+    "sim66",
+    "sim67",
+    "sim68",
+    "sim69",
+    "sim70",
+    "sim71",
+    "sim72",
+    "sim73",
+    "sim74",
+    "sim75",
+    "sim76",
+    "sim77",
+    "sim78",
+    "sim79",
+    "sim80",
+    "sim81"
+   ],
+   "archs": [
+    "gunner",
+    "summon",
+    "control",
+    "newgear"
+   ],
+   "arms": [
+    "items",
+    "noitems"
+   ],
+   "requestedRuns": 648,
+   "harnessInfo": {
+    "version": "p18-d2-sim-1",
+    "weapons": [
+     "broadside",
+     "lightning",
+     "lantern",
+     "dolphin",
+     "whirlpool",
+     "charge",
+     "frost",
+     "mine",
+     "beacon",
+     "ballista",
+     "whalesong",
+     "tentacle",
+     "trawl",
+     "depthcharge",
+     "whaleoil",
+     "cleaver",
+     "tether",
+     "ricochet"
+    ],
+    "evolutions": [
+     "broadside->sail:连环炮阵",
+     "broadside->sail:裂浪重炮",
+     "lightning->compass:风暴之心",
+     "whirlpool->tide:深渊潮汐",
+     "frost->tide:深渊寒潮",
+     "tentacle->school:深渊触须",
+     "mine->tide:深渊雷区",
+     "mine->tide:迎潮猎雷",
+     "beacon->compass:焚天灯塔",
+     "beacon->compass:猎潮灯塔",
+     "charge->ram:破城冲角",
+     "charge->ram:回旋冲角",
+     "dolphin->school:鲸群",
+     "dolphin->school:破浪箭豚",
+     "ballista->keel:猎首重弩",
+     "whalesong->school:引潮鲸歌",
+     "trawl->tide:深渊拖网",
+     "depthcharge->keel:连环震爆",
+     "whaleoil->net:燃海鲸油",
+     "cleaver->ram:回澜斩",
+     "tether->tide:绞海双索",
+     "ricochet->ember:裂潮轮刃"
+    ],
+    "ships": [
+     "sail",
+     "ram",
+     "lantern",
+     "ship_icebreaker",
+     "ship_fisher"
+    ],
+    "picksPerLevelConfig": 1,
+    "goals": {
+     "xpBase": 50,
+     "xpGrowth": 1.14,
+     "maxLevel": 18,
+     "picksPerLevel": 1,
+     "repairCap": 3,
+     "killXp": 1,
+     "levelXpMul": [
+      0.72,
+      0.52,
+      0.68,
+      0.65,
+      0.69,
+      0.73,
+      1.11,
+      1.44,
+      1.54,
+      3
+     ],
+     "orb": {
+      "magnetRadius": 130,
+      "earlyMagnetUntil": 40,
+      "earlyMagnetBonus": 40,
+      "magnetSpeed": 330,
+      "pickupRadius": 20,
+      "life": 26,
+      "max": 140,
+      "capMerge": 999
+     },
+     "levelPause": true
+    }
+   }
+  }
+ },
+ "noNewWeapons": {
+  "errors": 0,
+  "arms": {
+   "items": {
+    "n": 324,
+    "wins": 263,
+    "winRate": 81.2,
+    "byArch": {
+     "gunner": 79.0,
+     "summon": 80.2,
+     "control": 81.5,
+     "newgear": 84.0
+    },
+    "archRangePp": 5.0,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.74,
+     "hit": 302,
+     "before80": 11,
+     "before78": 9,
+     "before60": 0
+    },
+    "meanLevel": 8.95,
+    "meanDuration": 165.64,
+    "meanPanels": 8.85,
+    "meanPicks": 8.85,
+    "meanEvolutions": 0.96,
+    "runsWith2Evo": 10,
+    "itemComboRuns": 161,
+    "deaths": {
+     "fish": 29,
+     "shark": 11,
+     "puffer": 6,
+     "rammer": 6,
+     "angler": 2,
+     "elite": 2,
+     "poison": 2,
+     "eel": 1,
+     "event": 1,
+     "storm": 1
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 81.2
+     },
+     "lightning": {
+      "n": 14,
+      "winRate": 85.7
+     },
+     "lantern": {
+      "n": 5,
+      "winRate": 100.0
+     },
+     "dolphin": {
+      "n": 32,
+      "winRate": 81.2
+     },
+     "whirlpool": {
+      "n": 30,
+      "winRate": 86.7
+     },
+     "charge": {
+      "n": 6,
+      "winRate": 100.0
+     },
+     "frost": {
+      "n": 26,
+      "winRate": 88.5
+     },
+     "mine": {
+      "n": 30,
+      "winRate": 90.0
+     },
+     "beacon": {
+      "n": 34,
+      "winRate": 88.2
+     },
+     "ballista": {
+      "n": 28,
+      "winRate": 96.4
+     },
+     "whalesong": {
+      "n": 35,
+      "winRate": 88.6
+     },
+     "tentacle": {
+      "n": 31,
+      "winRate": 74.2
+     },
+     "trawl": {
+      "n": 2,
+      "winRate": 100.0
+     },
+     "depthcharge": {
+      "n": 4,
+      "winRate": 75.0
+     },
+     "whaleoil": {
+      "n": 4,
+      "winRate": 100.0
+     },
+     "cleaver": {
+      "n": 0,
+      "winRate": null
+     },
+     "tether": {
+      "n": 0,
+      "winRate": null
+     },
+     "ricochet": {
+      "n": 0,
+      "winRate": null
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 247,
+     "焚天灯塔": 12,
+     "深渊触须": 11,
+     "引潮鲸歌": 8,
+     "深渊寒潮": 8,
+     "深渊潮汐": 7,
+     "鲸群": 6,
+     "风暴之心": 4,
+     "猎首重弩": 3,
+     "深渊雷区": 2,
+     "猎潮灯塔": 2,
+     "破浪箭豚": 1,
+     "裂浪重炮": 1
+    }
+   },
+   "noitems": {
+    "n": 324,
+    "wins": 146,
+    "winRate": 45.1,
+    "byArch": {
+     "gunner": 34.6,
+     "summon": 50.6,
+     "control": 55.6,
+     "newgear": 39.5
+    },
+    "archRangePp": 21.0,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.81,
+     "hit": 275,
+     "before80": 6,
+     "before78": 5,
+     "before60": 0
+    },
+    "meanLevel": 8.1,
+    "meanDuration": 140.74,
+    "meanPanels": 7.93,
+    "meanPicks": 7.93,
+    "meanEvolutions": 0.86,
+    "runsWith2Evo": 4,
+    "itemComboRuns": 0,
+    "deaths": {
+     "fish": 53,
+     "shark": 47,
+     "puffer": 19,
+     "eel": 16,
+     "angler": 15,
+     "rammer": 12,
+     "elite": 7,
+     "poison": 3,
+     "boss": 2,
+     "storm": 2,
+     "coral": 1,
+     "ice": 1
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 45.1
+     },
+     "lightning": {
+      "n": 13,
+      "winRate": 15.4
+     },
+     "lantern": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "dolphin": {
+      "n": 26,
+      "winRate": 38.5
+     },
+     "whirlpool": {
+      "n": 24,
+      "winRate": 58.3
+     },
+     "charge": {
+      "n": 2,
+      "winRate": 100.0
+     },
+     "frost": {
+      "n": 18,
+      "winRate": 83.3
+     },
+     "mine": {
+      "n": 28,
+      "winRate": 42.9
+     },
+     "beacon": {
+      "n": 36,
+      "winRate": 63.9
+     },
+     "ballista": {
+      "n": 17,
+      "winRate": 47.1
+     },
+     "whalesong": {
+      "n": 34,
+      "winRate": 52.9
+     },
+     "tentacle": {
+      "n": 22,
+      "winRate": 40.9
+     },
+     "trawl": {
+      "n": 0,
+      "winRate": null
+     },
+     "depthcharge": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "whaleoil": {
+      "n": 1,
+      "winRate": 0.0
+     },
+     "cleaver": {
+      "n": 0,
+      "winRate": null
+     },
+     "tether": {
+      "n": 0,
+      "winRate": null
+     },
+     "ricochet": {
+      "n": 0,
+      "winRate": null
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 204,
+     "引潮鲸歌": 13,
+     "深渊雷区": 11,
+     "鲸群": 10,
+     "焚天灯塔": 9,
+     "深渊触须": 8,
+     "深渊潮汐": 8,
+     "猎首重弩": 6,
+     "裂浪重炮": 3,
+     "深渊寒潮": 3,
+     "风暴之心": 2,
+     "迎潮猎雷": 1,
+     "猎潮灯塔": 1
+    }
+   }
+  },
+  "gap": 36.1,
+  "meta": {
+   "tag": "cal_noNewWeapons",
+   "simVersion": "p18-d2-sim-1",
+   "manifestSha256": "0c850de53d5015665c04e12b68880d84842829931332a43ded8305defea65051",
+   "manifestFiles": 127,
+   "git": {
+    "head": "82557501b7626919b95d425216a04ce4220a9f64",
+    "branch": "deliver/P21-CAL",
+    "dirty": true
+   },
+   "startedAt": "2026-12-19 14:16:50",
+   "finishedAt": "2026-12-19 14:21:38",
+   "elapsedSeconds": 287.5,
+   "python": "3.13.5",
+   "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+   "browsers": [
+    "/opt/google/chrome/chrome"
+   ],
+   "command": "/workspace/cal/run_cal.py --tag cal_noNewWeapons --flags {\"newWeapons\":false} --workers 5 --out /workspace/cal/attribution/noNewWeapons.json",
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim7",
+    "sim8",
+    "sim9",
+    "sim10",
+    "sim11",
+    "sim12",
+    "sim13",
+    "sim14",
+    "sim15",
+    "sim16",
+    "sim17",
+    "sim18",
+    "sim19",
+    "sim20",
+    "sim21",
+    "sim22",
+    "sim23",
+    "sim24",
+    "sim25",
+    "sim26",
+    "sim27",
+    "sim28",
+    "sim29",
+    "sim30",
+    "sim31",
+    "sim32",
+    "sim33",
+    "sim34",
+    "sim35",
+    "sim36",
+    "sim37",
+    "sim38",
+    "sim39",
+    "sim40",
+    "sim41",
+    "sim42",
+    "sim43",
+    "sim44",
+    "sim45",
+    "sim46",
+    "sim47",
+    "sim48",
+    "sim49",
+    "sim50",
+    "sim51",
+    "sim52",
+    "sim53",
+    "sim54",
+    "sim55",
+    "sim56",
+    "sim57",
+    "sim58",
+    "sim59",
+    "sim60",
+    "sim61",
+    "sim62",
+    "sim63",
+    "sim64",
+    "sim65",
+    "sim66",
+    "sim67",
+    "sim68",
+    "sim69",
+    "sim70",
+    "sim71",
+    "sim72",
+    "sim73",
+    "sim74",
+    "sim75",
+    "sim76",
+    "sim77",
+    "sim78",
+    "sim79",
+    "sim80",
+    "sim81"
+   ],
+   "archs": [
+    "gunner",
+    "summon",
+    "control",
+    "newgear"
+   ],
+   "arms": [
+    "items",
+    "noitems"
+   ],
+   "requestedRuns": 648,
+   "harnessInfo": {
+    "version": "p18-d2-sim-1",
+    "weapons": [
+     "broadside",
+     "lightning",
+     "lantern",
+     "dolphin",
+     "whirlpool",
+     "charge",
+     "frost",
+     "mine",
+     "beacon",
+     "ballista",
+     "whalesong",
+     "tentacle",
+     "trawl",
+     "depthcharge",
+     "whaleoil",
+     "cleaver",
+     "tether",
+     "ricochet"
+    ],
+    "evolutions": [
+     "broadside->sail:连环炮阵",
+     "broadside->sail:裂浪重炮",
+     "lightning->compass:风暴之心",
+     "whirlpool->tide:深渊潮汐",
+     "frost->tide:深渊寒潮",
+     "tentacle->school:深渊触须",
+     "mine->tide:深渊雷区",
+     "mine->tide:迎潮猎雷",
+     "beacon->compass:焚天灯塔",
+     "beacon->compass:猎潮灯塔",
+     "charge->ram:破城冲角",
+     "charge->ram:回旋冲角",
+     "dolphin->school:鲸群",
+     "dolphin->school:破浪箭豚",
+     "ballista->keel:猎首重弩",
+     "whalesong->school:引潮鲸歌",
+     "trawl->tide:深渊拖网",
+     "depthcharge->keel:连环震爆",
+     "whaleoil->net:燃海鲸油",
+     "cleaver->ram:回澜斩",
+     "tether->tide:绞海双索",
+     "ricochet->ember:裂潮轮刃"
+    ],
+    "ships": [
+     "sail",
+     "ram",
+     "lantern",
+     "ship_icebreaker",
+     "ship_fisher"
+    ],
+    "picksPerLevelConfig": 1,
+    "goals": {
+     "xpBase": 50,
+     "xpGrowth": 1.14,
+     "maxLevel": 18,
+     "picksPerLevel": 1,
+     "repairCap": 3,
+     "killXp": 1,
+     "levelXpMul": [
+      0.72,
+      0.52,
+      0.68,
+      0.65,
+      0.69,
+      0.73,
+      1.11,
+      1.44,
+      1.54,
+      3
+     ],
+     "orb": {
+      "magnetRadius": 130,
+      "earlyMagnetUntil": 40,
+      "earlyMagnetBonus": 40,
+      "magnetSpeed": 330,
+      "pickupRadius": 20,
+      "life": 26,
+      "max": 140,
+      "capMerge": 999
+     },
+     "levelPause": true
+    }
+   }
+  }
+ },
+ "noSurge": {
+  "errors": 0,
+  "arms": {
+   "items": {
+    "n": 324,
+    "wins": 260,
+    "winRate": 80.2,
+    "byArch": {
+     "gunner": 77.8,
+     "summon": 79.0,
+     "control": 82.7,
+     "newgear": 81.5
+    },
+    "archRangePp": 4.9,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.61,
+     "hit": 296,
+     "before80": 12,
+     "before78": 12,
+     "before60": 0
+    },
+    "meanLevel": 8.74,
+    "meanDuration": 161.93,
+    "meanPanels": 8.61,
+    "meanPicks": 8.61,
+    "meanEvolutions": 0.94,
+    "runsWith2Evo": 9,
+    "itemComboRuns": 162,
+    "deaths": {
+     "fish": 27,
+     "shark": 11,
+     "puffer": 8,
+     "eel": 6,
+     "angler": 5,
+     "rammer": 4,
+     "poison": 3
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 80.2
+     },
+     "lightning": {
+      "n": 19,
+      "winRate": 89.5
+     },
+     "lantern": {
+      "n": 2,
+      "winRate": 100.0
+     },
+     "dolphin": {
+      "n": 40,
+      "winRate": 82.5
+     },
+     "whirlpool": {
+      "n": 27,
+      "winRate": 88.9
+     },
+     "charge": {
+      "n": 0,
+      "winRate": null
+     },
+     "frost": {
+      "n": 18,
+      "winRate": 94.4
+     },
+     "mine": {
+      "n": 23,
+      "winRate": 87.0
+     },
+     "beacon": {
+      "n": 32,
+      "winRate": 90.6
+     },
+     "ballista": {
+      "n": 29,
+      "winRate": 86.2
+     },
+     "whalesong": {
+      "n": 40,
+      "winRate": 95.0
+     },
+     "tentacle": {
+      "n": 34,
+      "winRate": 85.3
+     },
+     "trawl": {
+      "n": 4,
+      "winRate": 100.0
+     },
+     "depthcharge": {
+      "n": 2,
+      "winRate": 100.0
+     },
+     "whaleoil": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "cleaver": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "tether": {
+      "n": 0,
+      "winRate": null
+     },
+     "ricochet": {
+      "n": 0,
+      "winRate": null
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 226,
+     "深渊触须": 12,
+     "鲸群": 11,
+     "裂浪重炮": 10,
+     "引潮鲸歌": 8,
+     "焚天灯塔": 8,
+     "深渊雷区": 8,
+     "猎首重弩": 7,
+     "深渊潮汐": 7,
+     "风暴之心": 5,
+     "破浪箭豚": 2,
+     "深渊寒潮": 1
+    }
+   },
+   "noitems": {
+    "n": 324,
+    "wins": 128,
+    "winRate": 39.5,
+    "byArch": {
+     "gunner": 42.0,
+     "summon": 40.7,
+     "control": 37.0,
+     "newgear": 38.3
+    },
+    "archRangePp": 5.0,
+    "firstEvoAt": {
+     "median": 80.02,
+     "mean": 79.95,
+     "hit": 262,
+     "before80": 5,
+     "before78": 3,
+     "before60": 0
+    },
+    "meanLevel": 7.77,
+    "meanDuration": 133.21,
+    "meanPanels": 7.56,
+    "meanPicks": 7.56,
+    "meanEvolutions": 0.82,
+    "runsWith2Evo": 4,
+    "itemComboRuns": 0,
+    "deaths": {
+     "fish": 81,
+     "shark": 45,
+     "puffer": 23,
+     "angler": 18,
+     "eel": 16,
+     "rammer": 7,
+     "boss": 2,
+     "elite": 1,
+     "ice": 1,
+     "poison": 1,
+     "storm": 1
+    },
+    "weapons": {
+     "broadside": {
+      "n": 324,
+      "winRate": 39.5
+     },
+     "lightning": {
+      "n": 10,
+      "winRate": 20.0
+     },
+     "lantern": {
+      "n": 2,
+      "winRate": 0.0
+     },
+     "dolphin": {
+      "n": 17,
+      "winRate": 41.2
+     },
+     "whirlpool": {
+      "n": 21,
+      "winRate": 47.6
+     },
+     "charge": {
+      "n": 1,
+      "winRate": 100.0
+     },
+     "frost": {
+      "n": 15,
+      "winRate": 66.7
+     },
+     "mine": {
+      "n": 23,
+      "winRate": 47.8
+     },
+     "beacon": {
+      "n": 36,
+      "winRate": 33.3
+     },
+     "ballista": {
+      "n": 25,
+      "winRate": 48.0
+     },
+     "whalesong": {
+      "n": 23,
+      "winRate": 47.8
+     },
+     "tentacle": {
+      "n": 22,
+      "winRate": 31.8
+     },
+     "trawl": {
+      "n": 3,
+      "winRate": 100.0
+     },
+     "depthcharge": {
+      "n": 0,
+      "winRate": null
+     },
+     "whaleoil": {
+      "n": 0,
+      "winRate": null
+     },
+     "cleaver": {
+      "n": 1,
+      "winRate": 0.0
+     },
+     "tether": {
+      "n": 0,
+      "winRate": null
+     },
+     "ricochet": {
+      "n": 1,
+      "winRate": 100.0
+     }
+    },
+    "evoNames": {
+     "连环炮阵": 204,
+     "猎首重弩": 12,
+     "深渊触须": 10,
+     "焚天灯塔": 9,
+     "深渊潮汐": 8,
+     "引潮鲸歌": 5,
+     "鲸群": 4,
+     "深渊雷区": 4,
+     "风暴之心": 3,
+     "深渊寒潮": 3,
+     "裂浪重炮": 2,
+     "破浪箭豚": 1,
+     "迎潮猎雷": 1
+    }
+   }
+  },
+  "gap": 40.7,
+  "meta": {
+   "tag": "cal_noSurge",
+   "simVersion": "p18-d2-sim-1",
+   "manifestSha256": "0c850de53d5015665c04e12b68880d84842829931332a43ded8305defea65051",
+   "manifestFiles": 127,
+   "git": {
+    "head": "82557501b7626919b95d425216a04ce4220a9f64",
+    "branch": "deliver/P21-CAL",
+    "dirty": true
+   },
+   "startedAt": "2026-12-19 14:31:25",
+   "finishedAt": "2026-12-19 14:36:03",
+   "elapsedSeconds": 276.8,
+   "python": "3.13.5",
+   "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+   "browsers": [
+    "/opt/google/chrome/chrome"
+   ],
+   "command": "/workspace/cal/run_cal.py --tag cal_noSurge --flags {\"surge\":false} --workers 5 --out /workspace/cal/attribution/noSurge.json",
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim7",
+    "sim8",
+    "sim9",
+    "sim10",
+    "sim11",
+    "sim12",
+    "sim13",
+    "sim14",
+    "sim15",
+    "sim16",
+    "sim17",
+    "sim18",
+    "sim19",
+    "sim20",
+    "sim21",
+    "sim22",
+    "sim23",
+    "sim24",
+    "sim25",
+    "sim26",
+    "sim27",
+    "sim28",
+    "sim29",
+    "sim30",
+    "sim31",
+    "sim32",
+    "sim33",
+    "sim34",
+    "sim35",
+    "sim36",
+    "sim37",
+    "sim38",
+    "sim39",
+    "sim40",
+    "sim41",
+    "sim42",
+    "sim43",
+    "sim44",
+    "sim45",
+    "sim46",
+    "sim47",
+    "sim48",
+    "sim49",
+    "sim50",
+    "sim51",
+    "sim52",
+    "sim53",
+    "sim54",
+    "sim55",
+    "sim56",
+    "sim57",
+    "sim58",
+    "sim59",
+    "sim60",
+    "sim61",
+    "sim62",
+    "sim63",
+    "sim64",
+    "sim65",
+    "sim66",
+    "sim67",
+    "sim68",
+    "sim69",
+    "sim70",
+    "sim71",
+    "sim72",
+    "sim73",
+    "sim74",
+    "sim75",
+    "sim76",
+    "sim77",
+    "sim78",
+    "sim79",
+    "sim80",
+    "sim81"
+   ],
+   "archs": [
+    "gunner",
+    "summon",
+    "control",
+    "newgear"
+   ],
+   "arms": [
+    "items",
+    "noitems"
+   ],
+   "requestedRuns": 648,
+   "harnessInfo": {
+    "version": "p18-d2-sim-1",
+    "weapons": [
+     "broadside",
+     "lightning",
+     "lantern",
+     "dolphin",
+     "whirlpool",
+     "charge",
+     "frost",
+     "mine",
+     "beacon",
+     "ballista",
+     "whalesong",
+     "tentacle",
+     "trawl",
+     "depthcharge",
+     "whaleoil",
+     "cleaver",
+     "tether",
+     "ricochet"
+    ],
+    "evolutions": [
+     "broadside->sail:连环炮阵",
+     "broadside->sail:裂浪重炮",
+     "lightning->compass:风暴之心",
+     "whirlpool->tide:深渊潮汐",
+     "frost->tide:深渊寒潮",
+     "tentacle->school:深渊触须",
+     "mine->tide:深渊雷区",
+     "mine->tide:迎潮猎雷",
+     "beacon->compass:焚天灯塔",
+     "beacon->compass:猎潮灯塔",
+     "charge->ram:破城冲角",
+     "charge->ram:回旋冲角",
+     "dolphin->school:鲸群",
+     "dolphin->school:破浪箭豚",
+     "ballista->keel:猎首重弩",
+     "whalesong->school:引潮鲸歌",
+     "trawl->tide:深渊拖网",
+     "depthcharge->keel:连环震爆",
+     "whaleoil->net:燃海鲸油",
+     "cleaver->ram:回澜斩",
+     "tether->tide:绞海双索",
+     "ricochet->ember:裂潮轮刃"
+    ],
+    "ships": [
+     "sail",
+     "ram",
+     "lantern",
+     "ship_icebreaker",
+     "ship_fisher"
+    ],
+    "picksPerLevelConfig": 1,
+    "goals": {
+     "xpBase": 50,
+     "xpGrowth": 1.14,
+     "maxLevel": 18,
+     "picksPerLevel": 1,
+     "repairCap": 3,
+     "killXp": 1,
+     "levelXpMul": [
+      0.72,
+      0.52,
+      0.68,
+      0.65,
+      0.69,
+      0.73,
+      1.11,
+      1.44,
+      1.54,
+      3
+     ],
+     "orb": {
+      "magnetRadius": 130,
+      "earlyMagnetUntil": 40,
+      "earlyMagnetBonus": 40,
+      "magnetSpeed": 330,
+      "pickupRadius": 20,
+      "life": 26,
+      "max": 140,
+      "capMerge": 999
+     },
+     "levelPause": true
+    }
+   }
+  }
+ }
+}

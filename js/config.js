@@ -387,30 +387,30 @@ export const CONFIG = {
     
     mine: {
       name: '水雷', maxLevel: 5,
-      interval: [2.1, 1.85, 1.65, 1.45, 1.25],
+      interval: [1.15, 1.05, 0.95, 0.85, 0.75],
       
-      damage: [44, 56, 69, 85, 104],
-      radius: [96, 105, 114, 124, 140],
-      arm: [0.28, 0.25, 0.22, 0.19, 0.16],
+      damage: [72, 88, 104, 122, 146],
+      radius: [118, 128, 138, 148, 162],
+      arm: [0.16, 0.15, 0.14, 0.13, 0.11],
       life: [7, 7.5, 8, 8.5, 9],
-      maxMines: [3, 4, 5, 7, 8],
+      maxMines: [5, 6, 7, 8, 10],
       knock: 30,
     },
     
     beacon: {
       name: '灯塔光束', maxLevel: 5,
-      damage: [15, 20, 25, 32, 40],
-      length: [300, 340, 380, 420, 460],
+      damage: [19, 25, 32, 40, 50],
+      length: [320, 365, 410, 455, 500],
       width: [28, 32, 36, 40, 44],
       speed: [0.9, 1.0, 1.1, 1.2, 1.3],
-      tick: [0.30, 0.28, 0.26, 0.24, 0.22],
-      slow: 0.50,
+      tick: [0.27, 0.25, 0.23, 0.21, 0.19],
+      slow: 0.45,
     },
     
     ballista: {
       name: '船首弩', maxLevel: 5,
-      interval: [1.75, 1.55, 1.38, 1.22, 1.05],
-      damage: [67, 90, 116, 144, 176],
+      interval: [1.35, 1.22, 1.10, 0.98, 0.86],
+      damage: [92, 118, 146, 176, 212],
       speed: [780, 820, 860, 900, 940],
       pierce: [2, 2, 3, 3, 5],
       hitRadius: 24,   
@@ -422,9 +422,9 @@ export const CONFIG = {
     
     whalesong: {
       name: '鲸歌', maxLevel: 5,
-      interval: [3.8, 3.4, 3.0, 2.7, 2.4],
+      interval: [2.8, 2.5, 2.25, 2.0, 1.8],
       
-      damage: [22, 31, 40, 51, 64],
+      damage: [36, 50, 64, 80, 100],
       radius: [200, 235, 270, 305, 340],
       speed: [260, 300, 340, 380, 420],
       fuseLock: 1.8,   
@@ -517,9 +517,9 @@ export const CONFIG = {
       name: '引雷桅杆', maxLevel: 5,
       
       
-      interval: [2.45, 2.1, 1.8, 1.55, 1.3],
-      damage: [10, 13, 17, 21, 27],
-      radius: 34,
+      interval: [2.0, 1.75, 1.55, 1.35, 1.15],
+      damage: [13, 17, 22, 27, 34],
+      radius: 38,
       extra: [0, 1, 1, 2, 2],   
       vsEel: 1.6,               
     },
@@ -648,7 +648,7 @@ export const CONFIG = {
     cardWeight: 8,
     cardGateAfter: 100,
     cardWeightAfter: 5,
-    pityAt: 80,
+    pityAt: 65,
     fan: 5,             
     fanSpread: 0.62,
     burnDps: 6,
@@ -910,47 +910,47 @@ export const CONFIG = {
     powderDamage: 0.42,   
     ghostInvincible: 12.0, 
     ghostThreshold: 0.28, 
-    vortexRadius: 190,    
+    vortexRadius: 260,    
     vortexTime: 6.0,      
-    vortexPull: 250,      
-    hornRadius: 400,      
+    vortexPull: 300,      
+    hornRadius: 520,      
     hornScare: 3.2,       
     
     
-    raft: { heal: 1.0, time: 4.5 },        
+    raft: { heal: 1.0, time: 3.6 },        
     sonar: { time: 10 },                  
-    stasis: { radius: 300, time: 1.8, slow: 3.4 }, 
+    stasis: { radius: 300, time: 1.8, slow: 5.0 }, 
     reconTime: 6,
     lightTime: 3,
-    lightRadius: 330,
+    lightRadius: 400,
     cloakTime: 6,
     
     
-    tar: { throwDist: 90, radius: 140, time: 6.0, slow: 0.45, burnTime: 3.0, burnDps: 5.5, burnTick: 0.5 },
+    tar: { throwDist: 90, radius: 140, time: 6.0, slow: 0.45, burnTime: 3.5, burnDps: 9.0, burnTick: 0.5 },
     
-    bell: { throwDist: 180, radius: 460, time: 4.0, pulseRadius: 210, scare: 1.1, wet: 4.0 },
+    bell: { throwDist: 180, radius: 460, time: 4.0, pulseRadius: 280, scare: 1.1, wet: 4.0 },
     
     
     
-    grapple: { range: 360, halfAngle: 0.75, max: 3, stun: 1.2, wet: 4.0, landDist: 58, spread: 26 },
+    grapple: { range: 360, halfAngle: 0.75, max: 5, stun: 1.8, wet: 4.0, landDist: 58, spread: 26 },
     
-    moor: { time: 2.2, radius: 210, pull: 150, slow: 0.5, repel: 120, wet: 3.0 },
-    waveEvery: 16,        
+    moor: { time: 2.6, radius: 210, pull: 230, slow: 0.5, repel: 120, wet: 3.0 },
+    waveEvery: 13,        
     waveCount: 3,         
-    maxWaves: 6,          
+    maxWaves: 8,          
     
     comboWindow: 7,       
     combo: {
       
-      fireVortex: { dps: 6, tick: 0.4 },
+      fireVortex: { dps: 11, tick: 0.35 },
       
-      iceVortex: { slow: 0.6, freeze: 0.35, tick: 0.5 },
+      iceVortex: { slow: 0.8, freeze: 0.58, tick: 0.5 },
       
-      windVortex: { pull: 1.5, radius: 1.12 },
+      windVortex: { pull: 2.4, radius: 1.28 },
       
-      tideVortex: { push: 210, scare: 1.2, radius: 1.1 },
+      tideVortex: { push: 320, scare: 1.8, radius: 1.22 },
       
-      firstAid: { minRaft: 0.15 }, 
+      firstAid: { minRaft: 0.30 }, 
     },
     
     comboHint: {
@@ -1005,9 +1005,9 @@ export const CONFIG = {
   
   surge: {
     window: 2.8,          
-    threshold: 10,        
+    threshold: 9,        
     thresholdStep: 12,    
-    duration: 3.8,        
+    duration: 4.0,        
     cooldown: 3.0,        
     minTime: 8,           
     maxPerRun: 3,         
@@ -1015,7 +1015,7 @@ export const CONFIG = {
     pierceAdd: 1,         
     speedBonus: 0.12,     
     clearRadius: 150,     
-    clearDamage: 52,      
+    clearDamage: 60,      
     clearKnock: 26,       
     hitstop: 0.05,        
     shake: 4.5,
