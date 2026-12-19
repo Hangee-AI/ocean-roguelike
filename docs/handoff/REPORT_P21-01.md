@@ -25,7 +25,7 @@
 | Boss 有受击条 | `_updateBossHurt` 记录 `hpLag`（0.32s 衰减）与 `hurtK`（0.3s）；Boss 分段血条先画骨白拖尾再被主色追上 + 受击白框 | `p21_probe`「Boss 受击条」；`p21_08_boss_hurt_960x540.png` / `rec_p21_08_boss_hurt.png` |
 | 重击约 30–60ms 停顿，总时长受控、不叠加成卡顿 | `FEEL.hit`：mid 32ms、heavy 45ms、killExtra 8ms、critExtra 6ms、`maxStop=0.06`、`caps.hitstop=0.06`；`_applyHitstop` 用 `max` 不累加，保留轻击冷却 280ms；实测重击 59ms、连续两次 0.06s 调用仍为 60ms（不叠加） | `p21_probe`「重击顿帧 30–60ms 且不叠加」 |
 | 进化/转阶段有慢动作与强音 | 进化沿用 `slowmo 0.26/0.5` + 强音；Boss `_bossPhase` 加 0.16s 慢动作 + 0.06s 顿帧（减动效档取消）；强音沿用 `bossPhase_*` / `bossRage` | `p21_probe`「进化慢动作 / Boss 转阶段慢动作」 |
-| 性能以 P21-17 门槛为准（1280×720 p95 ≤20ms、p99 ≤33ms），不能把卡顿加回来 | 新增逐帧代码全部轻量：`_updateSurge` 240 次 p95=0ms/p99=0.1ms；HUD 潮涌计量 120 次 p95=0.1ms/p99=0.2ms；边缘反馈 p95=0.1ms/p99=0.1ms（1280×720）；无新增全屏层/逐帧粒子；潮涌浪冠 ≤2 圆环+12 泡沫（低端 1 环+4 泡沫），击杀爆点走既有粒子池与同帧 >4 杀轻量 | `p21_probe.json > perf_micro`。P21-17 是最终真机门槛 owner；本环境为 headless SwiftShader（P20-10 同口径 1280×720 p95≈859ms），无法直接代表真机 20/33ms，本单以此为增量回归依据 |
+| 性能以 P21-17 门槛为准（1280×720 p95 ≤20ms、p99 ≤33ms），不能把卡顿加回来 | 新增逐帧代码全部轻量：`_updateSurge` 240 次 p95=0ms/p99=0.1ms；HUD 潮涌计量 120 次 p95=0.1ms/p99=0.2ms；边缘反馈 p95=0.1ms/p99=0.2ms（1280×720）；无新增全屏层/逐帧粒子；潮涌浪冠 ≤2 圆环+12 泡沫（低端 1 环+4 泡沫），击杀爆点走既有粒子池与同帧 >4 杀轻量 | `p21_probe.json > perf_micro`。P21-17 是最终真机门槛 owner；本环境为 headless SwiftShader（P20-10 同口径 1280×720 p95≈859ms），无法直接代表真机 20/33ms，本单以此为增量回归依据 |
 | 整体视觉回 P18/P19 暗黑电影感，HUD 与潮涌反馈配色跟暗黑基调，不要米白纸卡 | `CardFrame` 新增 `dark` 模式：升级/奇遇卡改深墨 InkCard（墨青底+黄铜/朱砂细边+骨白字），不再米白纸卡；HUD 标签 `_paperTag` 全部改深墨底+黄铜边+骨白字（状态徽章/增益条/大招标签/Boss 条/击杀流/横幅/等级/构筑徽章/撤离提示）；`actions.js` 操作键状态签改深墨；潮涌计量与「潮涌！」小签改深墨；构筑徽章 `_chip` 改深墨底；等级 `暂停` 签改深墨 | 4 视口截图：`p21_01_upgrade_*.png`、`p21_01_encounter_*.png`、`p21_08_surge_*.png`、`rec_p21_08_surge_after.png`；录屏 `p21_01_upgrade_flow.webm`、`p21_08_surge_feel.webm` |
 
 ---
@@ -131,7 +131,7 @@
 
 ### 4.3 性能与低端
 
-- 新增逐帧代码增量（1280×720，headless 实测 120–240 次）：`_updateSurge` p95 0ms / p99 0.1ms；HUD 潮涌计量 p95 0.1ms / p99 0.2ms；边缘反馈 p95 0.1ms / p99 0.1ms（`evidence/p21_probe.json > perf_micro`）。无新增逐帧分配/全屏叠层；粒子受既有池与同帧上限控制。
+- 新增逐帧代码增量（1280×720，headless 实测 120–240 次）：`_updateSurge` p95 0ms / p99 0.1ms；HUD 潮涌计量 p95 0.1ms / p99 0.2ms；边缘反馈 p95 0.1ms / p99 0.2ms（`evidence/p21_probe.json > perf_micro`）。无新增逐帧分配/全屏叠层；粒子受既有池与同帧上限控制。
 - P21-17 的 1280×720 p95 ≤20ms / p99 ≤33ms 为最终真机门槛（本沙箱 headless SwiftShader 同口径 P20-10 基线 p95≈859ms，不能代表真机；需 P21-17 硬件口径验收）。
 
 ---
