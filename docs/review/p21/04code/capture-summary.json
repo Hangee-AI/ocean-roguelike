@@ -1,0 +1,316 @@
+{
+  "panels": [
+    {
+      "file": "shots/panel-01-heavyTide-calmSea-leakTide.png",
+      "offered": [
+        "heavyTide",
+        "calmSea",
+        "leakTide"
+      ],
+      "new": [
+        "heavyTide",
+        "calmSea",
+        "leakTide"
+      ],
+      "violations": []
+    },
+    {
+      "file": "shots/panel-02-calmSea-sacrifice-bountyTide.png",
+      "offered": [
+        "calmSea",
+        "sacrifice",
+        "bountyTide"
+      ],
+      "new": [
+        "sacrifice",
+        "bountyTide"
+      ],
+      "violations": []
+    },
+    {
+      "file": "shots/panel-03-heavyTide-sacrifice-squallTide.png",
+      "offered": [
+        "heavyTide",
+        "sacrifice",
+        "squallTide"
+      ],
+      "new": [
+        "squallTide"
+      ],
+      "violations": []
+    },
+    {
+      "file": "shots/panel-04-calmSea-leakTide-ripenTide.png",
+      "offered": [
+        "calmSea",
+        "leakTide",
+        "ripenTide"
+      ],
+      "new": [
+        "ripenTide"
+      ],
+      "violations": []
+    },
+    {
+      "file": "shots/panel-05-calmSea-sacrifice-lootTide.png",
+      "offered": [
+        "calmSea",
+        "sacrifice",
+        "lootTide"
+      ],
+      "new": [
+        "lootTide"
+      ],
+      "violations": []
+    }
+  ],
+  "hud": [
+    {
+      "id": "heavyTide",
+      "file": "shots/hud-heavyTide.png",
+      "ok": true,
+      "badge": {
+        "id": "heavyTide",
+        "short": "重潮",
+        "hudShort": "敌密 · 遗物多",
+        "color": "#d8a36a",
+        "name": "重潮契约"
+      },
+      "hudShort": "敌密 · 遗物多"
+    },
+    {
+      "id": "calmSea",
+      "file": "shots/hud-calmSea.png",
+      "ok": true,
+      "badge": {
+        "id": "calmSea",
+        "short": "静海",
+        "hudShort": "封炮 · 撑久给遗物",
+        "color": "#7fb8c8",
+        "name": "静海契约"
+      },
+      "hudShort": "封炮 · 撑久给遗物"
+    },
+    {
+      "id": "sacrifice",
+      "file": "shots/hud-sacrifice.png",
+      "ok": true,
+      "badge": {
+        "id": "sacrifice",
+        "short": "献祭",
+        "hudShort": "船短 · 舷炮已进化",
+        "color": "#c07a86",
+        "name": "献祭契约"
+      },
+      "hudShort": "船短 · 舷炮已进化"
+    },
+    {
+      "id": "leakTide",
+      "file": "shots/hud-leakTide.png",
+      "ok": true,
+      "badge": {
+        "id": "leakTide",
+        "short": "残船",
+        "hudShort": "不能修 · 残血更猛",
+        "color": "#b87a6a",
+        "name": "残船契约"
+      },
+      "hudShort": "不能修 · 残血更猛"
+    },
+    {
+      "id": "bountyTide",
+      "file": "shots/hud-bountyTide.png",
+      "ok": true,
+      "badge": {
+        "id": "bountyTide",
+        "short": "悬赏",
+        "hudShort": "只斩精英掉遗物",
+        "color": "#c9a86a",
+        "name": "悬赏契约"
+      },
+      "hudShort": "只斩精英掉遗物"
+    },
+    {
+      "id": "lootTide",
+      "file": "shots/hud-lootTide.png",
+      "ok": true,
+      "badge": {
+        "id": "lootTide",
+        "short": "贪潮",
+        "hudShort": "开箱招鱼 · 多开多得",
+        "color": "#cfa25e",
+        "name": "贪潮契约"
+      },
+      "hudShort": "开箱招鱼 · 多开多得"
+    },
+    {
+      "id": "ripenTide",
+      "file": "shots/hud-ripenTide.png",
+      "ok": true,
+      "badge": {
+        "id": "ripenTide",
+        "short": "速成",
+        "hudShort": "进化免被动 · 少槽",
+        "color": "#9fb8a8",
+        "name": "速成契约"
+      },
+      "hudShort": "进化免被动 · 少槽"
+    },
+    {
+      "id": "squallTide",
+      "file": "shots/hud-squallTide.png",
+      "ok": true,
+      "badge": {
+        "id": "squallTide",
+        "short": "赶潮",
+        "hudShort": "风暴提前 · 圈内更肥",
+        "color": "#8fa8c8",
+        "name": "赶潮契约"
+      },
+      "hudShort": "风暴提前 · 圈内更肥"
+    }
+  ],
+  "results": [
+    {
+      "id": "sacrifice",
+      "file": "shots/result-sacrifice.png",
+      "recall": "献祭：船体 116→87，舷炮已进化。",
+      "title": "潮汐契约 · 献祭",
+      "relics": 48,
+      "score": 2060
+    },
+    {
+      "id": "lootTide",
+      "file": "shots/result-lootTide.png",
+      "recall": "贪潮：开了 1 只箱，招来的鱼也记在账上。",
+      "title": "潮汐契约 · 贪潮",
+      "relics": 50,
+      "score": 1560
+    }
+  ],
+  "compat": {
+    "coop": {
+      "players": 2,
+      "draft": null,
+      "active": false,
+      "badge": null
+    },
+    "bossRush": {
+      "b1": true,
+      "draft": null,
+      "active": false,
+      "badge": null
+    }
+  },
+  "viewports": {
+    "390x844": {
+      "file": "shots/panel-390x844.png",
+      "offered": [
+        "leakTide",
+        "bountyTide",
+        "lootTide"
+      ],
+      "violations": [],
+      "errors": []
+    },
+    "1280x800": {
+      "file": "shots/panel-1280x800.png",
+      "offered": [
+        "leakTide",
+        "bountyTide",
+        "lootTide"
+      ],
+      "violations": [],
+      "errors": []
+    },
+    "320x568": {
+      "file": "shots/panel-320x568.png",
+      "offered": [
+        "leakTide",
+        "bountyTide",
+        "lootTide"
+      ],
+      "violations": [],
+      "errors": []
+    }
+  },
+  "tenRuns": {
+    "picked": [
+      "heavyTide",
+      "calmSea",
+      "sacrifice",
+      "leakTide",
+      "ripenTide",
+      "lootTide",
+      "heavyTide",
+      "squallTide",
+      "squallTide",
+      "sacrifice"
+    ],
+    "distinct": [
+      "heavyTide",
+      "calmSea",
+      "sacrifice",
+      "leakTide",
+      "ripenTide",
+      "lootTide",
+      "squallTide"
+    ],
+    "offers": [
+      [
+        "heavyTide",
+        "calmSea",
+        "sacrifice"
+      ],
+      [
+        "calmSea",
+        "sacrifice",
+        "leakTide"
+      ],
+      [
+        "heavyTide",
+        "sacrifice",
+        "leakTide"
+      ],
+      [
+        "heavyTide",
+        "leakTide",
+        "lootTide"
+      ],
+      [
+        "calmSea",
+        "leakTide",
+        "ripenTide"
+      ],
+      [
+        "sacrifice",
+        "lootTide",
+        "ripenTide"
+      ],
+      [
+        "heavyTide",
+        "sacrifice",
+        "lootTide"
+      ],
+      [
+        "calmSea",
+        "sacrifice",
+        "squallTide"
+      ],
+      [
+        "heavyTide",
+        "ripenTide",
+        "squallTide"
+      ],
+      [
+        "sacrifice",
+        "leakTide",
+        "lootTide"
+      ]
+    ],
+    "storeRuns": 10,
+    "drafts": 10,
+    "errors": []
+  },
+  "errors": []
+}

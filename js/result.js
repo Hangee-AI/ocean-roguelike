@@ -635,6 +635,7 @@ export class Result {
     if (b1 && Array.isArray(b1.lines)) {
       for (const ln of b1.lines) if (ln) infoLines.push(String(ln));
     }
+    if (s.contract && s.contract.recall) infoLines.push(s.contract.recall);
     if (s.nextStep && (s.nextStep.title || s.nextStep.short)) infoLines.push(s.nextStep.title || s.nextStep.short);
     infoLines.forEach((info, idx) => {
       const reviewLine = !!(b1 && idx >= 1 && Array.isArray(b1.lines) && idx <= b1.lines.length);

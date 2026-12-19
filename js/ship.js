@@ -158,7 +158,7 @@ export class Ship {
       if (this.hp <= 0) this._killedByPoison = true;
     }
     
-    if (this.hp > 0) this.hp = Math.min(this.maxHp, this.hp + c.regen * dt);
+    if (this.hp > 0) this.hp = Math.min(this.maxHp, this.hp + (this.noHeal ? 0 : c.regen) * dt);
     if (this.shock > 0) this.shock = Math.max(0, this.shock - dt);
     
     if (this.airborne > 0) {

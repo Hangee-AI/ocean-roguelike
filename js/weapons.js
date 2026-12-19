@@ -26,19 +26,20 @@ function wTicks(ctx, x, y, rx, ry, color, alpha = 0.55) {
 }
 
 
-function hurt(f, dmg, events, playerId, src) {
+function hurt(f, dmg, events, playerId, src, mul = 1) {
   if (f.dead) return false;
-  f.hp -= dmg * fishDamageMul(f);
+  const real = dmg * mul;
+  f.hp -= real * fishDamageMul(f);
   f.hitFlash = 1;
   if (f.hp <= 0) {
     f.dead = true;
     events.push({
       type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score,
       playerId, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1,
-      kind: f.kind, damage: dmg, src,
+      kind: f.kind, damage: real, src,
     });
   } else {
-    events.push({ type: 'hit', x: f.x, y: f.y, damage: dmg, src });
+    events.push({ type: 'hit', x: f.x, y: f.y, damage: real, src });
   }
   return true;
 }
@@ -93,7 +94,7 @@ export class Lightning {
       if (!target) break;
       used.add(target);
       
-      const dmg = Math.round(w.damage[this.level - 1] * (target.kind === 'eel' ? w.vsEel : 1));
+      const dmg = Math.round(w.damage[this.level - 1] * (target.kind === 'eel' ? w.vsEel : 1) * ((this.ship && this.ship.contractDmgMul) || 1));
       
       applyStatus(target, 'shock', {
         fishes: fishesAll, events, playerId: this.ship.playerId, src: 'lightning',
@@ -289,7 +290,7 @@ export class Harpoon {
             x: this.ship.x, y: this.ship.y,
             vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
             life: 0.8 * (this.ship.rangeMul || 1), hits: 0, max: w.pierce[this.level - 1],
-            dmg: w.damage[this.level - 1],
+            dmg: w.damage[this.level - 1] * ((this.ship && this.ship.contractDmgMul) || 1),
           });
         }
       }
@@ -447,7 +448,7 @@ export class Lantern {
           events, playerId: this.ship.playerId, evolved: this.evolved,
           mods: this.ship.statusMods, x: f.x, y: f.y,
         });
-        hurt(f, dmg, events, this.ship.playerId, 'fire');
+        hurt(f, dmg, events, this.ship.playerId, 'fire', (this.ship && this.ship.contractDmgMul) || 1);
       }
     }
   }
@@ -537,7 +538,7 @@ export class Dolphin {
     }
     if (this.pets.length > n) this.pets.length = n;
     if (!n) return;
-    const dmg = w.damage[this.level - 1] * (evo.evoDolphinBranchDmg || 1.15) * (this.dmgMul || 1);
+    const dmg = w.damage[this.level - 1] * (evo.evoDolphinBranchDmg || 1.15) * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1);
     const speed = w.speed[this.level - 1] * (evo.evoDolphinBranchSpeedMul || 1.45);
     const maxDist = w.aggro[this.level - 1] * (evo.evoDolphinBranchRangeMul || 1.2);
     const radius = evo.evoDolphinBranchRadius || 20;
@@ -632,7 +633,7 @@ export class Dolphin {
     this.orbitA += dt * 1.35;
     const speed = w.speed[this.level - 1];
     const aggro2 = w.aggro[this.level - 1] ** 2;
-    const dmg = w.damage[this.level - 1] * (this.evolved ? CONFIG.evolution.summonDmg : 1) * (this.dmgMul || 1);
+    const dmg = w.damage[this.level - 1] * (this.evolved ? CONFIG.evolution.summonDmg : 1) * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1);
     for (let i = 0; i < this.pets.length; i++) {
       const d = this.pets[i];
       d.cd = Math.max(0, d.cd - dt);
@@ -926,7 +927,7 @@ export class Whirlpool {
     this.pools.push({
       x: at.x, y: at.y,
       r: w.radius[this.level - 1] * (this.evolved ? CONFIG.evolution.evoWhirlRadius : 1) * (this.radiusMul || 1) * (this.ship.rangeMul || 1),
-      dmg: w.damage[this.level - 1],
+      dmg: w.damage[this.level - 1] * ((this.ship && this.ship.contractDmgMul) || 1),
       t: w.life[this.level - 1],
       life: w.life[this.level - 1],
       tick: 0,
@@ -1084,7 +1085,7 @@ export class Charge {
         if (along > -backHit && along < CONFIG.ship.hullLength && side < w.radius + f.radius) {
           const mul = branch ? (evo.evoChargeBranchDmg || 0.85)
             : (this.evolved ? evo.evoChargeDmg : 1);
-          const dmg = w.damage[this.level - 1] * mul * (this.dmgMul || 1);
+          const dmg = w.damage[this.level - 1] * mul * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1);
           
           applyStatus(f, 'impact', {
             events, playerId: s.playerId, damage: dmg, evolved: this.evolved,
@@ -1289,7 +1290,7 @@ export class Thunderhead {
     this.storms.push({
       x: this.ship.x, y: this.ship.y,
       r: w.radius[this.level - 1] * (this.evolved ? CONFIG.evolution.evoStormRadius : 1) * (this.radiusMul || 1) * (this.ship.rangeMul || 1),
-      dmg: w.damage[this.level - 1],
+      dmg: w.damage[this.level - 1] * ((this.ship && this.ship.contractDmgMul) || 1),
       t: w.duration, tick: 0,
     });
   }
@@ -1422,7 +1423,7 @@ export class Seagull {
     this.orbitA += dt * 1.7;
     const speed = w.speed[this.level - 1];
     const aggro2 = w.aggro[this.level - 1] ** 2;
-    const dmg = w.damage[this.level - 1] * (this.evolved ? CONFIG.evolution.summonDmg : 1) * (this.dmgMul || 1);
+    const dmg = w.damage[this.level - 1] * (this.evolved ? CONFIG.evolution.summonDmg : 1) * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1);
     for (let i = 0; i < this.pets.length; i++) {
       const d = this.pets[i];
       d.cd = Math.max(0, d.cd - dt);
@@ -1542,7 +1543,7 @@ export class FrostAura {
     const w = CONFIG.weapons.frost;
     const evo = CONFIG.evolution;
     const r = w.radius[this.level - 1] * (this.evolved ? evo.evoFrostRadius : 1) * (this.ship.rangeMul || 1);
-    const dmg = w.damage[this.level - 1] * (this.evolved ? evo.evoFrostDmg : 1) * (this.dmgMul || 1);
+    const dmg = w.damage[this.level - 1] * (this.evolved ? evo.evoFrostDmg : 1) * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1);
     this.tick -= dt;
     const strike = this.tick <= 0;
     if (strike) { this.tick = w.tick; this.pulse = 0.5; }
@@ -1698,7 +1699,7 @@ export class Tentacle {
     if (this.timer > 0) return;
     const arms = w.count[this.level - 1] + (this.evolved ? evo.evoTentacleCount : 0);
     const r = w.radius[this.level - 1] * (this.ship.rangeMul || 1);
-    const dmg = w.damage[this.level - 1] * (this.evolved ? evo.evoTentacleDmg : 1) * (this.dmgMul || 1);
+    const dmg = w.damage[this.level - 1] * (this.evolved ? evo.evoTentacleDmg : 1) * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1);
     const near = fishes
       .filter((f) => !f.dead && (f.x - this.ship.x) ** 2 + (f.y - this.ship.y) ** 2 <= r * r)
       .sort((a, b) => ((a.x - this.ship.x) ** 2 + (a.y - this.ship.y) ** 2)
@@ -1955,7 +1956,7 @@ export class Mine {
           mods: this.ship.statusMods, x: f.x, y: f.y,
         });
       }
-      hurt(f, m.dmg, events, this.ship.playerId, 'mine');
+      hurt(f, m.dmg, events, this.ship.playerId, 'mine', (this.ship && this.ship.contractDmgMul) || 1);
       if (!f.knockImmune) {
         const d = Math.sqrt(d2) || 1;
         const ks = this.ship.knockScale == null ? 1 : this.ship.knockScale;
@@ -2156,7 +2157,7 @@ export class Beacon {
           events, playerId: this.ship.playerId, evolved: this.evolved,
           mods: this.ship.statusMods, x: f.x, y: f.y,
         });
-        hurt(f, dmg, events, this.ship.playerId, branch ? 'beaconBranch' : 'beacon');
+        hurt(f, dmg, events, this.ship.playerId, branch ? 'beaconBranch' : 'beacon', (this.ship && this.ship.contractDmgMul) || 1);
         f.slowT = Math.max(f.slowT || 0, branch ? 0.85 : 0.7);
         break;
       }
@@ -2388,7 +2389,7 @@ export class Ballista {
               x: this.ship.x, y: this.ship.y,
               vx: Math.cos(aim) * w.speed[lv], vy: Math.sin(aim) * w.speed[lv],
               life: 0.9 * (this.ship.rangeMul || 1) * 1.15, hits: 0,
-              dmg: w.damage[lv] * (evo.evoBallistaHuntDmg || 2.2), hunt: true,
+              dmg: w.damage[lv] * (evo.evoBallistaHuntDmg || 2.2) * ((this.ship && this.ship.contractDmgMul) || 1), hunt: true,
               max: evo.evoBallistaHuntPierce || 2,
             });
           }
@@ -2422,7 +2423,7 @@ export class Ballista {
             this.bolts.push({
               x: this.ship.x, y: this.ship.y,
               vx: Math.cos(a) * w.speed[lv], vy: Math.sin(a) * w.speed[lv],
-              life: 0.9 * (this.ship.rangeMul || 1), hits: 0, max: w.pierce[lv], dmg: w.damage[lv],
+              life: 0.9 * (this.ship.rangeMul || 1), hits: 0, max: w.pierce[lv], dmg: w.damage[lv] * ((this.ship && this.ship.contractDmgMul) || 1),
             });
           }
         }
@@ -2672,7 +2673,7 @@ export class Whalesong {
         const lv = this.level - 1;
         const rMul = this.evolved ? (hunt ? (evo.evoWhaleBranchRadius || 1.16) : (evo.evoWhaleRadius || 1.2)) : 1;
         const r = w.radius[lv] * rMul * (this.ship.rangeMul || 1);
-        const dmgMul = hunt ? (evo.evoWhaleBranchDmg || 1.05) : 1;
+        const dmgMul = (hunt ? (evo.evoWhaleBranchDmg || 1.05) : 1) * ((this.ship && this.ship.contractDmgMul) || 1);
         const n = this.evolved ? 2 : 1;
         for (let i = 0; i < n; i++) {
           this.waves.push({
@@ -2868,7 +2869,7 @@ export class VortexAnchor {
             x: this.ship.x + Math.cos(a) * 40,
             y: this.ship.y + Math.sin(a) * 40,
             r: w.radius[lv] * (this.evolved ? CONFIG.evolution.evoVortexRadius : 1) * (this.ship.rangeMul || 1),
-            dmg: w.damage[lv],
+            dmg: w.damage[lv] * ((this.ship && this.ship.contractDmgMul) || 1),
             t: w.life[lv], life: w.life[lv], tick: 0,
             seed: Math.random() * 6.28,
           });
@@ -3042,7 +3043,7 @@ export class Trawl {
     const lv = this.level - 1;
     const evo = CONFIG.evolution;
     this.tick = w.tick * (this.evolved ? 0.88 : 1);
-    const dmg = Math.round(w.damage[lv] * (this.evolved ? evo.evoTrawlDmg : 1) * (this.dmgMul || 1));
+    const dmg = Math.round(w.damage[lv] * (this.evolved ? evo.evoTrawlDmg : 1) * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1));
     const pull = this.evolved ? evo.evoTrawlPull : w.snagPull;
     let caught = 0;
     let first = null;
@@ -3257,7 +3258,7 @@ export class DepthCharge {
         const evo = CONFIG.evolution;
         const n = this.evolved ? evo.evoDepthCount : 1;
         const radius = w.radius[lv] * (this.evolved ? evo.evoDepthRadius : 1);
-        const dmg = w.damage[lv] * (this.evolved ? evo.evoDepthDmg : 1) * (this.dmgMul || 1);
+        const dmg = w.damage[lv] * (this.evolved ? evo.evoDepthDmg : 1) * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1);
         const targets = this._pickTargets(fishes, n, radius);
         if (!targets.length) {
           
@@ -3477,7 +3478,7 @@ export class WhaleOil {
     const ang = s.angle;
     const range = w.range[lv] * (this.evolved ? evo.evoOilRange : 1) * (s.rangeMul || 1);
     const half = w.halfAngle[lv] * (this.evolved ? evo.evoOilArc : 1);
-    const dmg = Math.round(w.damage[lv] * (this.evolved ? evo.evoOilDmg : 1) * (this.dmgMul || 1));
+    const dmg = Math.round(w.damage[lv] * (this.evolved ? evo.evoOilDmg : 1) * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1));
     const pid = s.playerId;
     events.push({
       type: 'oilSpray', x: s.x, y: s.y, angle: ang, range, half,
@@ -3629,7 +3630,7 @@ export class Cleaver {
     const allAround = evolved && heavy;
     const range = this._range();
     const arc = allAround ? Math.PI : w.arc[lv];
-    const base = w.damage[lv] * (evolved ? evo.evoCleaverDmg : 1) * (this.dmgMul || 1);
+    const base = w.damage[lv] * (evolved ? evo.evoCleaverDmg : 1) * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1);
     const dmg = Math.round(base * (heavy ? w.heavyMul : 1) * (opts.mul || 1));
     const pid = s.playerId;
     const damp = s.statusMods || {};
@@ -3917,7 +3918,7 @@ export class Tether {
       const nx = f.x + dx * k, ny = f.y + dy * k;
       
       const slamDmg = Math.round(w.slam[lv] * (this.evolved ? evo.evoTetherSlam : 1)
-        * (dash ? 1.25 : 1) * (this.dmgMul || 1));
+        * (dash ? 1.25 : 1) * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1));
       const hitR = f.radius + 18;
       let slammed = 0;
       for (const o of fishes) {
@@ -3949,7 +3950,7 @@ export class Tether {
       L.tick -= dt;
       if (L.tick <= 0) {
         L.tick = w.tick;
-        const dmg = Math.round(w.damage[lv] * (this.dmgMul || 1));
+        const dmg = Math.round(w.damage[lv] * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1));
         applyStatus(f, 'wet', { stacks: 1, events, playerId: pid, mods: damp, x: f.x, y: f.y });
         hurt(f, dmg, events, pid, 'tether');
       }
@@ -4055,7 +4056,7 @@ export class Ricochet {
     const wasWet = (f.wetT || 0) > 0;
     const wasBurn = (f.burnT || 0) > 0;
     const radius = w.burstRadius[lv] * (this.evolved ? evo.evoRicochetRadius : 1);
-    const dmg = Math.round(w.burstDmg[lv] * (this.evolved ? evo.evoRicochetBurst : 1) * (this.dmgMul || 1));
+    const dmg = Math.round(w.burstDmg[lv] * (this.evolved ? evo.evoRicochetBurst : 1) * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1));
     events.push({ type: 'markBurst', x: f.x, y: f.y, radius, evolved: this.evolved, depth });
     this.bursts.push({ x: f.x, y: f.y, r: radius, t: 0.34, max: 0.34, evolved: this.evolved });
     if (this.bursts.length > 8) this.bursts.splice(0, this.bursts.length - 8);
@@ -4184,7 +4185,7 @@ export class Ricochet {
       this.blades.push({
         x: s.x, y: s.y, target: tgt, hit: new Set(), left: bounces, maxBounces: bounces,
         t: 0, spin: k * 1.7, speed: w.speed[lv], range, bounceRange: w.bounceRange[lv],
-        dmg: Math.round(w.damage[lv] * (this.dmgMul || 1)), markTime: w.markTime[lv],
+        dmg: Math.round(w.damage[lv] * (this.dmgMul || 1) * ((this.ship && this.ship.contractDmgMul) || 1)), markTime: w.markTime[lv],
         pid: s.playerId, returning: false,
       });
       events.push({ type: 'ricochetThrow', x: s.x, y: s.y, tx: tgt.x, ty: tgt.y, evolved: this.evolved });

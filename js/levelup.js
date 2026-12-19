@@ -184,6 +184,8 @@ export class LevelUp {
     this.sound = null;
     this.colorblind = false;
     this.hideReroll = false;
+    this.passiveSlots = null;
+    this.noPassiveNeed = false;
     this._layout();
   }
 
@@ -388,6 +390,8 @@ export class LevelUp {
     this.hideReroll = !!(opts && opts.hideReroll);
     this.eyebrow = (opts && opts.eyebrow) || null;
     this.title = (opts && opts.title) || null;
+    this.passiveSlots = opts && opts.passiveSlots != null ? opts.passiveSlots : null;
+    this.noPassiveNeed = !!(opts && opts.noPassiveNeed);
     this.choices = this._p18EnsureNewWeapon(Array.isArray(choices) ? choices : [], weapons, (opts && opts.evolved) || this.evolved || null);
     this.playerId = playerId;
     this.weapons = weapons;
@@ -662,7 +666,9 @@ export class LevelUp {
       if (cur >= need.w && partner >= need.p) return { text: `可进化→${target}`, tone: 'ready' };
       if (next >= need.w && partner >= need.p) return { text: `差1张→${target}`, tone: 'oneAway' };
       return {
-        text: `→${target} ${Math.min(next, need.w)}/${need.w}·${Math.min(partner, need.p)}/${need.p}`,
+        text: need.p > 0
+          ? `→${target} ${Math.min(next, need.w)}/${need.w}·${Math.min(partner, need.p)}/${need.p}`
+          : `→${target} ${Math.min(next, need.w)}/${need.w}·免配套被动`,
         tone: '',
       };
     }
@@ -727,8 +733,11 @@ export class LevelUp {
   
   _need(id) {
     const evo = CONFIG.evolution || {};
-    if (id === 'broadside') return { w: evo.broadsideLv || 3, p: evo.sailLv || 1 };
-    return { w: evo.weaponLv || 2, p: evo.passiveLv || 1 };
+    const need = id === 'broadside'
+      ? { w: evo.broadsideLv || 3, p: evo.sailLv || 1 }
+      : { w: evo.weaponLv || 2, p: evo.passiveLv || 1 };
+    if (this.noPassiveNeed) need.p = 0;
+    return need;
   }
 
   
@@ -745,12 +754,13 @@ export class LevelUp {
         };
       }
       const pair = EVO_CHAIN[ch.kind] && EVO_CHAIN[ch.kind].branchName;
+      const cond = need.p > 0 ? `需 武器Lv${need.w}+被动Lv${need.p}` : `需 武器Lv${need.w}（免配套被动）`;
       return {
         text: ch.branch
-          ? `由 ${base} 分支进化 · 与主进化二选一 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`
+          ? `由 ${base} 分支进化 · 与主进化二选一 · ${cond} · 条件已满足`
           : (pair
-            ? `由 ${base} 进化 · 与分支二选一 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`
-            : `由 ${base} 进化 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`),
+            ? `由 ${base} 进化 · 与分支二选一 · ${cond} · 条件已满足`
+            : `由 ${base} 进化 · ${cond} · 条件已满足`),
         ready: true,
         oneAway: false,
         branch: !!ch.branch,
@@ -789,7 +799,9 @@ export class LevelUp {
       }
       
       return {
-        text: `进化 → ${target} · 武器 ${Math.min(next, need.w)}/${need.w} · ${chain.withName} ${Math.min(partner, need.p)}/${need.p}`,
+        text: need.p > 0
+          ? `进化 → ${target} · 武器 ${Math.min(next, need.w)}/${need.w} · ${chain.withName} ${Math.min(partner, need.p)}/${need.p}`
+          : `进化 → ${target} · 武器 ${Math.min(next, need.w)}/${need.w} · 免配套被动`,
         ready: false,
         oneAway: false,
       };
@@ -975,6 +987,7 @@ export class LevelUp {
     const BF = CONFIG.buildFocus || {};
     const passiveSet = new Set(BF.passives || []);
     const SL = BF.slots || { weapons: 4, passives: 3 };
+    const passiveCap = this.passiveSlots != null ? this.passiveSlots : SL.passives;
     let activeN = 0, passiveN = 0;
     if (this.weapons) {
       for (const k of Object.keys(this.weapons)) {
@@ -982,8 +995,8 @@ export class LevelUp {
         if (passiveSet.has(k)) passiveN++; else activeN++;
       }
     }
-    const wFull = activeN >= SL.weapons, pFull = passiveN >= SL.passives;
-    const wShown = Math.min(activeN, SL.weapons), pShown = Math.min(passiveN, SL.passives);
+    const wFull = activeN >= SL.weapons, pFull = passiveN >= passiveCap;
+    const wShown = Math.min(activeN, SL.weapons), pShown = Math.min(passiveN, passiveCap);
     const pickN = this.pickedSet ? this.pickedSet.size : 0;
     
     const pickTag = this.kind === 'encounter' ? '奇遇 · 选 1' : '单选';
@@ -1006,7 +1019,7 @@ export class LevelUp {
     });
 
     
-    const slotText = `武 ${wShown}/${SL.weapons} · 被 ${pShown}/${SL.passives}`;
+    const slotText = `武 ${wShown}/${SL.weapons} · 被 ${pShown}/${passiveCap}`;
     setFont(ctx, TYPE.caption);
     const slotW = Math.ceil(ctx.measureText(slotText).width);
     fillText(ctx, slotText, rowX1, rowMid + 4, {

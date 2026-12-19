@@ -64,7 +64,8 @@ export class Cannon {
     const w = CONFIG.weapons.broadside;
     const branch = this.evolved && this.variant === 'branch';
     const base = w.damage[this.level - 1] + (this.damageAdd || 0);
-    return base * (1 + (this.damageBuff || 0)) * (branch ? (CONFIG.evolution.evoBroadsideBranchDmg || 2.35) : 1);
+    return base * (1 + (this.damageBuff || 0)) * (branch ? (CONFIG.evolution.evoBroadsideBranchDmg || 2.35) : 1)
+      * ((this.ship && this.ship.contractDmgMul) || 1);
   }
 
   
@@ -197,7 +198,7 @@ export class Cannon {
               events, playerId: this.ship.playerId, evolved: true,
               mods: this.ship.statusMods, x: f.x, y: f.y,
             });
-            f.hp -= evo.burnDps * 0.4;
+            f.hp -= evo.burnDps * 0.4 * ((this.ship && this.ship.contractDmgMul) || 1);
             f.hitFlash = 1;
             if (f.hp <= 0 && !f.dead) {
               f.dead = true;

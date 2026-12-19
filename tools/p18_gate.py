@@ -59,6 +59,7 @@ window.__P = (() => {
       g._pendingStart = false;
       g._startRunNow();
     }
+    if (g.contracts && g.contracts.activeDraft) { g.contracts.activeDraft = false; g.contracts.draft = null; }
     g._openingCard = true; // 测试里不依赖 6s 开局卡计时
     if (g.players && g.players[0] && g.players[0].pendingLevels) {
       g.players[0].pendingLevels = 0;
@@ -575,6 +576,7 @@ def test_blueprint_and_ending(browser, base, gate):
               g.menu.selectedMode = (g.menu.modes.findIndex((m) => m.id === 'solo'));
               g._worldRegion = null; g._worldStyle = null; g._worldQuick = false;
               g.seed = seed; g.restart(); g._worldReady = true; g._bake = null; g.startRun();
+              if (g.contracts && g.contracts.activeDraft) { g.contracts.activeDraft = false; g.contracts.draft = null; }
               g._openingCard = true;
               if (g.levelup && g.levelup.active) g.levelup.close();
               const p = g.players[0];
@@ -857,6 +859,7 @@ def test_no_webgl(browser, base, gate):
             g.menu.selectedMode = 0;
             g.startRun();
             if (g._pendingStart) { g._pendingStart = false; g._startRunNow(); }
+            if (g.contracts && g.contracts.activeDraft) { g.contracts.activeDraft = false; g.contracts.draft = null; }
             out.started = !!(g.players && g.players.length);
             for (let i = 0; i < 30; i++) g.update(1 / 30);
             g.render();

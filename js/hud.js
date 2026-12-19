@@ -1308,7 +1308,7 @@ export class Hud {
   }
 
   
-  _evoReadyIds(wv, playerId = 0) {
+  _evoReadyIds(wv, playerId = 0, noPassive = false) {
     const out = new Set();
     if (!wv) return out;
     const evo = CONFIG.evolution || {};
@@ -1316,7 +1316,7 @@ export class Hud {
       const info = EVO_INFO[id];
       if (!info || this._evoDone.has(`${playerId}:${info.name}`)) continue;
       const needW = id === 'broadside' ? (evo.broadsideLv || 3) : (evo.weaponLv || 2);
-      const needP = id === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
+      const needP = noPassive ? 0 : (id === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1));
       if ((wv[id] | 0) >= needW && (wv[EVO_PARTNER[id]] | 0) >= needP) {
         out.add(id);
         out.add(EVO_PARTNER[id]);
@@ -1327,14 +1327,14 @@ export class Hud {
 
   
   
-  _checkEvoReady(wv, playerId = 0) {
+  _checkEvoReady(wv, playerId = 0, noPassive = false) {
     const T = theme();
     if (!wv || this.hideBanner || this.evo || this.bossIntro) return;
     const evo = CONFIG.evolution || {};
     const fresh = [];
     for (const id of Object.keys(EVO_PARTNER)) {
       const needW = id === 'broadside' ? (evo.broadsideLv || 3) : (evo.weaponLv || 2);
-      const needP = id === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
+      const needP = noPassive ? 0 : (id === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1));
       if ((wv[id] | 0) < needW || (wv[EVO_PARTNER[id]] | 0) < needP) continue;
       const info = EVO_INFO[id];
       if (!info) continue;
@@ -3666,6 +3666,26 @@ export class Hud {
   }
 
   
+  _renderContractBadge(ctx, w, h, extra) {
+    const c = extra && extra.contract;
+    if (!c || !c.id) return;
+    const T = theme();
+    const g = this._anomalyGeometry(w, h, false);
+    const y = g.y + (this.anomaly ? 35 : 0);
+    const text = `契约 · ${c.short}｜${c.hudShort}`;
+    ctx.save();
+    ctx.font = `bold 10px ${T.font}`;
+    const tw = Math.ceil(ctx.measureText(text).width);
+    const maxW = Math.max(120, Math.min(g.maxW, w - g.x - 10));
+    const bw = Math.min(maxW, tw + 24);
+    this._paperTag(ctx, g.x, y, bw, 20, { fill: C.paperHi, accent: c.color || C.brassHi });
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = C.bone;
+    ctx.fillText(text, g.x + 12, y + 10.5, bw - 18);
+    ctx.restore();
+  }
+
   renderAnomalyPause(ctx, w, h) {
     const a = this.anomaly;
     if (!a) return;
@@ -3944,7 +3964,8 @@ export class Hud {
     if (this.modalCompact) { this._renderModalHud(ctx, w, h, ship, extra); return; }
     const T = theme();
     const f = CONFIG.feedback;
-    this._checkEvoReady(extra && extra.weapons, 0);
+    const noPassiveNeed = !!(extra && extra.contract && extra.contract.id === 'ripenTide');
+    this._checkEvoReady(extra && extra.weapons, 0, noPassiveNeed);
 
     
     const va = extra && extra.light ? f.vignetteAlpha * 0.42 : f.vignetteAlpha;
@@ -4098,7 +4119,7 @@ export class Hud {
       const wv = extra.weapons;
       
       const owned = BUILD_STRIP.filter(([id]) => (wv[id] || 0) > 0);
-      const evoHot = this._evoReadyIds(wv, 0);
+      const evoHot = this._evoReadyIds(wv, 0, noPassiveNeed);
       const maxW = L.maxW;
       const chip = L.chip;
       const perRow = L.perRow;
@@ -4217,7 +4238,7 @@ export class Hud {
     
     if (extra && !extra.finished && !extra.evacuating) {
       const front = CONFIG.run.stormFrontAt || 130;
-      const storm = CONFIG.run.stormAt || 160;
+      const storm = (extra && extra.stormAt) || CONFIG.run.stormAt || 160;
       const evac = CONFIG.run.evacuateAt || 170;
       const el = this.time;
       let txt = '';
@@ -4270,6 +4291,7 @@ export class Hud {
     
     if (!(extra && extra.wreck)) this._renderBuffBars(ctx, bx, buffY, extra && extra.buffs, buffCompact);
     this._renderAnomalyBadge(ctx, w, h, false);
+    this._renderContractBadge(ctx, w, h, extra);
     
     this._renderOverlay(ctx, w, h, extra);
     

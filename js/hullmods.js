@@ -127,7 +127,7 @@ function triggerCounter(game, p, s, m) {
   }
   st.counterCd = m.cd || 2.4;
   st.counterPulse = 0.4;
-  if (m.heal > 0 && p.ship && p.ship.hp > 0) {
+  if (m.heal > 0 && p.ship && p.ship.hp > 0 && !p._noHeal) {
     p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * m.heal);
   }
   game.events.push({ type: 'hullPulse', kind: 'counter', x: s.x, y: s.y, r: R, n, playerId: p.id });
@@ -163,7 +163,7 @@ function triggerAnchor(game, p, s, m) {
   st.anchorCd = m.cd || 4.0;
   st.anchorPulse = 0.55;
   st.stillT = 0;
-  if (m.heal > 0 && s.hp > 0) {
+  if (m.heal > 0 && s.hp > 0 && !p._noHeal) {
     s.hp = Math.min(s.maxHp, s.hp + s.maxHp * m.heal);
   }
   game.events.push({ type: 'hullPulse', kind: 'anchor', x: s.x, y: s.y, r: R, n, playerId: p.id });

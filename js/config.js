@@ -605,6 +605,27 @@ export const CONFIG = {
     vortexPull: 30,      
   },
 
+  contracts: {
+    draftSeconds: 8,
+    heavyTide: { spawn: 1.28, cap: 1.15, speed: 1.10, dmg: 1.12, relicMul: 1.35 },
+    calmSea: { spawn: 0.65, cap: 0.75, speed: 0.85, dmg: 0.85, weaponRate: 0, interval: 12, relicStep: 4, winMul: 1.50 },
+    sacrifice: { hullCut: 0.25, noItemCut: 0.10, evolve: 'broadside', supplyDebt: 1 },
+    leakTide: {
+      regen: 0, hullPatchHeal: 0, repairHeal: 0, raftHeal: 0,
+      dmgPer10: 0.018, dmgMax: 0.18, speedPer10: 0.008, speedMax: 0.08,
+      itemSwap: { repair: 'powder', raft: 'sail' },
+      itemSwapPool: ['powder', 'sail', 'tar', 'ghost'],
+    },
+    bountyTide: {
+      eliteWeight: 2.6, normalWeight: 0.70,
+      normalXpMul: 0.65, eliteXpMul: 1.75,
+      eliteRelic: 3, eliteDropChance: 0.65,
+    },
+    lootTide: { extraChests: 3, warnTime: 1.6, guardMin: 2, guardMax: 4, relicPerChest: 2, maxCounted: 6 },
+    ripenTide: { passiveSlotDelta: -1, minPassives: 1, passiveNeed: 0 },
+    squallTide: { stormAt: 135, stormRadius: 350, stormOffset: 220, stormDps: 8, insideKillScore: 2, insideRelicMul: 1.20 },
+  },
+
   
   meta: {
     upgrades: {

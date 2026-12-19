@@ -228,7 +228,8 @@ export class FishSchool {
         const base = kinds[id].w[Math.min(stage, kinds[id].w.length - 1)] || 0;
         const tideK = this.tideMult && this.tideMult[id] != null ? this.tideMult[id] : 1;
         const boostK = boost && boost[id] != null ? boost[id] : 1;
-        const w = base * (mult && mult[id] != null ? mult[id] : 1) * boostK * tideK;
+        let w = base * (mult && mult[id] != null ? mult[id] : 1) * boostK * tideK;
+        if (this.contractWeights) w *= kinds[id].elite ? (this.contractWeights.elite || 1) : (this.contractWeights.normal || 1);
         total += w;
         return w;
       });
@@ -1263,7 +1264,7 @@ export class FishSchool {
           }
           if (ramLv > 0 && f.ramCd <= 0 && (!bowRule || frontal)) {
             if (bowRule && ship.ruleStats) ship.ruleStats.ramFront++;
-            const ramDmg = ram.hit[ramLv] * (bowRule ? (bowCfg.ramMul || 1.5) : 1);
+            const ramDmg = ram.hit[ramLv] * (bowRule ? (bowCfg.ramMul || 1.5) : 1) * ((ship && ship.contractDmgMul) || 1);
             const ramKnock = ram.knock * (bowRule ? (bowCfg.knockMul || 1.35) : 1);
             f.hp -= ramDmg;
             f.hitFlash = 1;

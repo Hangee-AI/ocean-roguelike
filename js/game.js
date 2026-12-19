@@ -1765,6 +1765,7 @@ export class Game {
     this.eventRand = mulberry32(hashSeed(this.seed + '::events'));
     
     this._squadPlan = (CONFIG.fish.squads || []).slice();
+    this.lootChests = [];
     this.sea.surge = 1; 
     
     this._chest = { fired: false, t: 0, looted: false };
@@ -2060,9 +2061,10 @@ export class Game {
         this._hullPatchFired[i] = true;
         for (const p of this.players) {
           if (p.wreck || p.ship.hp <= 0) continue;
+          if (p._noHeal) continue;
           p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * (R.hullPatchHeal || 0));
         }
-        this.hud.onEvent({ type: 'banner', text: '船体自修 · 水手抢修完成', color: '#9fe8d8' });
+        this.hud.onEvent({ type: 'banner', text: this.players.some((p) => p._noHeal) ? '残船契约 · 船体无法自修' : '船体自修 · 水手抢修完成', color: '#9fe8d8' });
       }
     }
     
@@ -2091,7 +2093,8 @@ export class Game {
       }
     }
     if (!this.stormFrontFired && t >= R.stormFrontAt) this._fireStormFront();
-    if (!this.stormFired && t >= R.stormAt) this._fireStorm();
+    const stormAt = this.contracts ? this.contracts.runParam('stormAt', R.stormAt) : R.stormAt;
+    if (!this.stormFired && t >= stormAt) this._fireStorm();
     if (this._squadFired) this._updateThreatSquads();
 
     
@@ -2127,14 +2130,15 @@ export class Game {
           continue;
         }
         
-        p.ship.hp -= R.stormDps * dt * CONFIG.ship.dmgTaken;
+        const stormDps = this.contracts ? this.contracts.runParam('stormDps', R.stormDps) : R.stormDps;
+        p.ship.hp -= stormDps * dt * CONFIG.ship.dmgTaken;
         if (p.ship.hp <= 0) { p.lastCause = 'storm'; p.lastKind = 'storm'; }
         p.stormTick = (p.stormTick || 0) + dt;
         if (p.stormTick >= 0.6) {
           p.stormTick = 0;
           this.events.push({
             type: 'shipHit', x: p.ship.x, y: p.ship.y,
-            damage: Math.round(R.stormDps * 0.6), source: 'storm', playerId: p.id,
+            damage: Math.round(stormDps * 0.6), source: 'storm', playerId: p.id,
           });
         }
       }
@@ -2299,7 +2303,7 @@ export class Game {
     const m = this.mapGen.map;
     const rnd = this.eventRand;
     const a = rnd() * Math.PI * 2;
-    const off = CONFIG.run.stormOffset;
+    const off = this.contracts ? this.contracts.runParam('stormOffset', CONFIG.run.stormOffset) : CONFIG.run.stormOffset;
     this.storm = {
       cx: Math.max(480, Math.min(m.width - 480, m.center.x + Math.cos(a) * off)),
       cy: Math.max(400, Math.min(m.height - 400, m.center.y + Math.sin(a) * off)),
@@ -2312,10 +2316,12 @@ export class Game {
   stormRadius() {
     if (this._stormForceR) return this._stormForceR; 
     if (!this.storm) return Infinity;
-    const dur = Math.max(1, CONFIG.run.duration - CONFIG.run.stormAt);
+    const stormAt = this.contracts ? this.contracts.runParam('stormAt', CONFIG.run.stormAt) : CONFIG.run.stormAt;
+    const baseR = this.contracts ? this.contracts.runParam('stormRadius', CONFIG.run.stormRadius) : CONFIG.run.stormRadius;
+    const dur = Math.max(1, CONFIG.run.duration - stormAt);
     const k = Math.max(0, Math.min(1, this.storm.t / dur));
     const roomy = 2400;
-    return CONFIG.run.stormRadius + (roomy - CONFIG.run.stormRadius) * (1 - k) * (1 - k);
+    return baseR + (roomy - baseR) * (1 - k) * (1 - k);
   }
 
   
@@ -2326,6 +2332,14 @@ export class Game {
   }
 
   
+  _contractPassiveSlots(base) {
+    return this.contracts ? this.contracts.passiveSlots(base) : base;
+  }
+
+  _contractEvoNeedP(wKey, base) {
+    return this.contracts ? this.contracts.evoPassiveNeed(base) : base;
+  }
+
   _choiceLegal(p, ch) {
     if (!p || !ch) return false;
     const W = CONFIG.weapons || {};
@@ -2344,7 +2358,7 @@ export class Game {
       
       if (ch.pity) return (w[wKey] | 0) > 0;
       const evo = CONFIG.evolution || {};
-      const needP = wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
+      const needP = this._contractEvoNeedP(wKey, wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1));
       return (w[wKey] | 0) >= needW && (w[pKey] | 0) >= needP;
     }
     const kind = ch.kind || ch.id;
@@ -2359,7 +2373,7 @@ export class Game {
       if (passiveSet.has(kind)) {
         let n = 0;
         for (const k of BF.passives || []) if ((w[k] | 0) > 0) n++;
-        if (n >= SL.passives) return false;
+        if (n >= this._contractPassiveSlots(SL.passives)) return false;
       } else {
         let n = 0;
         for (const k of Object.keys(W)) if (!passiveSet.has(k) && (w[k] | 0) > 0) n++;
@@ -2663,7 +2677,7 @@ export class Game {
       const inst = p[instKey];
       if (!inst || inst.evolved) continue;
       const needW = e.weapon === 'broadside' ? (evo.broadsideLv || 3) : (evo.weaponLv || 2);
-      const needP = e.weapon === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
+      const needP = this._contractEvoNeedP(e.weapon, e.weapon === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1));
       if ((w[e.weapon] | 0) < needW || (w[e.passive] | 0) < needP) continue;
       out.push({
         kind: e.weapon, id: e.cardId, evolve: true, branch: !!e.branch,
@@ -2674,7 +2688,8 @@ export class Game {
       });
     }
     
-    if (!p.cleaver.evolved && w.cleaver >= evo.weaponLv && w.ram >= evo.passiveLv) {
+    const evoP = this._contractEvoNeedP('cleaver', evo.passiveLv || 1);
+    if (!p.cleaver.evolved && w.cleaver >= (evo.weaponLv || 2) && w.ram >= evoP) {
       out.push({
         kind: 'cleaver', id: 'evolveCleaver', evolve: true, icon: 'evo_cleaver',
         title: '进化 · 回澜斩',
@@ -2682,7 +2697,7 @@ export class Game {
         level: '形态质变',
       });
     }
-    if (!p.tether.evolved && w.tether >= evo.weaponLv && w.tide >= evo.passiveLv) {
+    if (!p.tether.evolved && w.tether >= (evo.weaponLv || 2) && w.tide >= evoP) {
       out.push({
         kind: 'tether', id: 'evolveTether', evolve: true, icon: 'evo_tether',
         title: '进化 · 绞海双索',
@@ -2690,7 +2705,7 @@ export class Game {
         level: '形态质变',
       });
     }
-    if (!p.ricochet.evolved && w.ricochet >= evo.weaponLv && w.ember >= evo.passiveLv) {
+    if (!p.ricochet.evolved && w.ricochet >= (evo.weaponLv || 2) && w.ember >= evoP) {
       out.push({
         kind: 'ricochet', id: 'evolveRicochet', evolve: true, icon: 'evo_ricochet',
         title: '进化 · 裂潮轮刃',
@@ -3105,7 +3120,8 @@ export class Game {
     if (ownedActive >= SL.weapons) {
       pool = pool.filter((c) => c.kind === 'repair' || passiveSet.has(c.id) || w[c.id] > 0);
     }
-    if (ownedPassive >= SL.passives) {
+    const passiveCap = this._contractPassiveSlots(SL.passives);
+    if (ownedPassive >= passiveCap) {
       pool = pool.filter((c) => c.kind === 'repair' || !passiveSet.has(c.id) || w[c.id] > 0);
     }
     
@@ -3177,7 +3193,7 @@ export class Game {
     
     const paths = this._evoPathList().map(([inst, wKey, pKey, needW, wName, pName, evoName]) => {
       const evolved = !!(p[inst] && p[inst].evolved);
-      const needP = wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
+      const needP = this._contractEvoNeedP(wKey, wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1));
       const wCur = w[wKey] | 0;
       const pCur = w[pKey] | 0;
       return {
@@ -3195,6 +3211,7 @@ export class Game {
       if (id === 'repair' && hpRatio < 0.45) relevant.add(c.id);
     }
     
+    const calmSea = !!(this.contracts && this.contracts.accepted.has('calmSea'));
     const weights = new Map();
     for (const c of candidates) {
       let weight = 1;
@@ -3206,7 +3223,7 @@ export class Game {
         const id = c.id || c.kind;
         if ((w[id] | 0) > 0) weight *= 1.35;
         if (p._lastOfferFaces.has(faceOf(c))) weight *= 0.08;
-        
+        if (calmSea && !isRepairCard(c) && !passiveSet.has(id)) weight *= 0.15;
         if ((w[id] | 0) === 0 && Array.isArray(BF.newWeapons) && BF.newWeapons.includes(id)) {
           weight *= (BF.newWeaponWeight != null ? BF.newWeaponWeight : 0.45);
         }
@@ -3346,6 +3363,8 @@ export class Game {
           kind: pityPanel ? 'pity' : (opening ? 'opening_supply' : 'level'),
           eyebrow: tutorialPanel ? 'C A R D   T U T O R I A L' : (opening ? '开 局 补 给' : (pityPanel ? 'P I T Y   E V O L U T I O N' : null)),
           title: tutorialPanel ? '卡牌教学 · 三选一' : (pityCards.length ? '1:05 保底 · 自选进化' : null),
+          passiveSlots: passiveCap,
+          noPassiveNeed: !!(this.contracts && this.contracts.accepted.has('ripenTide')),
         }
       );
       if (this._chainPanelGate) {
@@ -3615,7 +3634,7 @@ export class Game {
       
       for (const [inst, wKey, pKey, wLv] of paths) {
         if (p[inst] && p[inst].evolved) continue;
-        const needP = wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
+        const needP = this._contractEvoNeedP(wKey, wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1));
         const wNow = w[wKey] | 0, pNow = w[pKey] | 0;
         if (c.id === wKey && wNow === wLv - 1 && pNow >= needP) { c.oneAway = true; oneAway = true; }
         if (c.id === pKey && pNow === needP - 1 && wNow >= wLv) { c.oneAway = true; oneAway = true; }
@@ -3635,7 +3654,7 @@ export class Game {
     for (const [inst, wKey, pKey, wLv, wName, pName, evoName] of paths) {
       if (p[inst] && p[inst].evolved) continue;
       const needW = Math.max(0, wLv - (wv[wKey] | 0));
-      const needP = Math.max(0, evo.passiveLv - (wv[pKey] | 0));
+      const needP = Math.max(0, this._contractEvoNeedP(wKey, evo.passiveLv) - (wv[pKey] | 0));
       const steps = needW + needP;
       if (!best || steps < best.steps) {
         best = { name: evoName, weapon: wName, passive: pName, needW, needP, steps, ready: steps === 0 };
@@ -3820,6 +3839,7 @@ export class Game {
         oilMul: 1 + 0.12 * (w.net || 0),         
         shatterMul: 1 + 0.20 * (w.keel || 0),    
         ramWet: (w.ram || 0) > 0,                
+        contractDmgMul: p._contractDmgMul || 1,
       };
     }
     
@@ -3872,19 +3892,17 @@ export class Game {
     p._lastItem = { kind, t: ic.comboWindow };
     const comboWith = last && last.t > 0 ? last.kind : null;
     if (kind === 'repair') {
-      
-      const raftK = p.buffs.raft > 0 ? Math.min(1, p.buffs.raft / ic.raft.time) : 0;
-      const firstAid = raftK >= ic.combo.firstAid.minRaft;
-      const healK = ic.repair + (firstAid ? ic.raft.heal * raftK : 0);
-      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * healK);
+      let raftK = p.buffs.raft > 0 ? Math.min(1, p.buffs.raft / ic.raft.time) : 0;
+      let firstAid = !p._noHeal && raftK >= ic.combo.firstAid.minRaft;
+      let healK = p._noHeal ? 0 : ic.repair + (firstAid ? ic.raft.heal * raftK : 0);
+      if (healK > 0) p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * healK);
       if (firstAid) p.buffs.raft = 0;
-      
       p.ship.poison = 0;
       p.ship.poisonDps = 0;
       p.ship.shock = 0;
       this.events.push({
         type: 'item', x: p.ship.x, y: p.ship.y,
-        text: firstAid ? `组合 · 急救 ${Math.round(healK * 100)}%` : `修理 +${Math.round(ic.repair * 100)}% · 解毒/解电`,
+        text: p._noHeal ? '残船 · 只清毒/解电' : (firstAid ? `组合 · 急救 ${Math.round(healK * 100)}%` : `修理 +${Math.round(ic.repair * 100)}% · 解毒/解电`),
         playerId: p.id,
       });
     } else if (kind === 'sail') {
@@ -3968,9 +3986,12 @@ export class Game {
       p.ship.cloaked = true;
       this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '海藻斗篷 · 隐身', playerId: p.id });
     } else if (kind === 'raft') {
-      
-      p.buffs.raft = ic.raft.time;
-      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '救生筏 · 持续回复', playerId: p.id });
+      if (p._noHeal) {
+        this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '残船 · 救生筏失效', playerId: p.id });
+      } else {
+        p.buffs.raft = ic.raft.time;
+        this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '救生筏 · 持续回复', playerId: p.id });
+      }
     } else if (kind === 'stasis') {
       
       const R = ic.stasis.radius;
@@ -4561,7 +4582,7 @@ export class Game {
         }
       }
       
-      if (p.buffs.raft > 0 && !p.wreck) {
+      if (p.buffs.raft > 0 && !p.wreck && !p._noHeal) {
         p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * ic.raft.heal * dt / ic.raft.time);
       }
       
@@ -4588,25 +4609,31 @@ export class Game {
           continue;
         }
         n.taken = true;
-        if (n.kind === 'ghost') p.ghost = true;
-        else p.items.push(n.kind);
-        if (n.kind !== 'ghost') this._hintCombo(p, n.kind);
-        if (this._pickupFx.length < 14) {
-          this._pickupFx.push({ x: n.x, y: n.y, kind: n.kind, t: 0.55, max: 0.55 });
+        const kind = this.contracts ? this.contracts.mapItemKind(n.kind) : n.kind;
+        if ((p._supplyDebt || 0) > 0 && kind !== 'ghost') {
+          p._supplyDebt -= 1;
+          this.events.push({ type: 'item', x: n.x, y: n.y, text: '献祭契约 · 补给折损 -1', playerId: p.id });
+          continue;
         }
-        if (n.kind !== 'ghost' && this._pickupFly.length < 6) {
+        if (kind === 'ghost') p.ghost = true;
+        else p.items.push(kind);
+        if (kind !== 'ghost') this._hintCombo(p, kind);
+        if (this._pickupFx.length < 14) {
+          this._pickupFx.push({ x: n.x, y: n.y, kind, t: 0.55, max: 0.55 });
+        }
+        if (kind !== 'ghost' && this._pickupFly.length < 6) {
           const cam = this.camera || { x: 0, y: 0, zoom: 1 };
           this._pickupFly.push({
             sx: (n.x - cam.x) * (cam.zoom || 1),
             sy: (n.y - cam.y) * (cam.zoom || 1),
             t: 0,
             dur: 0.55,
-            kind: n.kind,
+            kind,
             playerId: p.id,
             slot: p.items.length - 1,
           });
         }
-        this.events.push({ type: 'item', x: n.x, y: n.y, text: `拾取 ${ITEM_NAME[n.kind] || '补给'}`, playerId: p.id });
+        this.events.push({ type: 'item', x: n.x, y: n.y, text: `拾取 ${ITEM_NAME[kind] || '补给'}`, playerId: p.id });
       }
     }
   }
@@ -4937,6 +4964,7 @@ export class Game {
         const GOOD = ['powder', 'ghost', 'vortex', 'horn', 'cloak'];
         finalKind = GOOD[Math.floor(this.itemRand() * GOOD.length)];
       }
+      if (this.contracts) finalKind = this.contracts.mapItemKind(finalKind);
       this.itemNodes.push({ x, y, kind: finalKind, taken: false });
     }
     this.hud.onEvent({ type: 'banner', text: '物资刷新 · 海面浮起新的补给', color: '#e8d8a0' });
@@ -6315,7 +6343,8 @@ export class Game {
   
   _dropXp(e) {
     const c = CONFIG.progression.orb;
-    const value = Math.max(1, e.xp || CONFIG.progression.killXp);
+    const rawXp = e && e.xp != null ? Number(e.xp) : CONFIG.progression.killXp;
+    const value = Math.max(0.1, Number.isFinite(rawXp) ? rawXp : CONFIG.progression.killXp);
     if (this.xpOrbs.length >= c.max) {
       
       let near = null, bd = Infinity;
@@ -6438,6 +6467,8 @@ export class Game {
       nextXp: player.nextXp,
       phase: this.director.phase.name,
       storm: !!this.storm,
+      stormAt: this.contracts ? this.contracts.runParam('stormAt', CONFIG.run.stormAt || 160) : (CONFIG.run.stormAt || 160),
+      contract: this.contracts ? this.contracts.hudBadge() : null,
       weapons: player.weapons,
       evolved: this._evolvedCount(player) > 0,
       kills: this.director.totalKills,
@@ -6879,7 +6910,8 @@ export class Game {
       p._dashPrev = p.ship.dashT;
       const surgeSpeed = (p.surge && p.surge.activeT > 0) ? (1 + ((CONFIG.surge && CONFIG.surge.speedBonus) || 0)) : 1;
       const spd = p.speedMul * (p.buffs.sail > 0 ? 1 + CONFIG.items.sailSpeed : 1)
-        * (p.actions ? p.actions.speedMul() : 1) * surgeSpeed * (1 + hullModSpeedBonus(p));
+        * (p.actions ? p.actions.speedMul() : 1) * surgeSpeed * (1 + hullModSpeedBonus(p))
+        * (p.contractSpeedMul || 1);
       
       const inp = p.buffs.moor > 0 ? { active: false, dx: 0, dy: 0, mag: 0 } : this.input.channel(p.id);
       p.ship.update(dt, inp, this.sea, this.mapGen.map, p.buffs.moor > 0 ? 0 : spd);
@@ -7011,12 +7043,13 @@ export class Game {
       if (e.type === 'kill') {
         this.director.totalKills++;
         p.kills++;
-        
+        if (this.contracts) this.contracts.onKillEvent(e, this);
         this._dropXp(e);
-        
         if (e.kind === 'elite') {
           this._eliteKill(e);
-          if (lrand() < 0.3) this._dropEliteLoot(e.x, e.y);
+          if (this.contracts) this.contracts.onEliteKill(e);
+          const dropChance = this.contracts ? this.contracts.eliteDropChance(0.3) : 0.3;
+          if (lrand() < dropChance) this._dropEliteLoot(e.x, e.y);
         }
         this._applyHitFeel(e);
       } else if (e.type === 'hit') {
@@ -8781,6 +8814,7 @@ export class Game {
     
     if (this.spectacle && !this.online) this.spectacle.render(ctx, cam, this.sea.time, 'over');
     this._renderEliteFx(ctx, cam, 'kill');
+    if (this.contracts && this.contracts.renderWorld) this.contracts.renderWorld(ctx, cam, this);
     
     if (this.players.some((p) => p.buffs.sonar > 0)) this._renderSonar(ctx, cam);
     
@@ -9088,7 +9122,7 @@ export class Game {
       this.viewW = sw;
       this.viewH = sh;
       
-      const modalActive = lvLayer || !!(this.contracts && this.contracts.activeOffer);
+      const modalActive = lvLayer || !!(this.contracts && (this.contracts.activeOffer || this.contracts.activeDraft));
       if (this.hud) {
         this.hud.hideBanner = lvLayer;
         this.hud.modalCompact = modalActive;
@@ -9109,7 +9143,7 @@ export class Game {
       ctx.restore();
       if (!modalActive) this.input.render(ctx);
     }
-    if (!(lvLayer || !!(this.contracts && this.contracts.activeOffer))) {
+    if (!(lvLayer || !!(this.contracts && (this.contracts.activeOffer || this.contracts.activeDraft)))) {
       
       if (this.hud && this.hud.modalCompact) this.hud.modalCompact = false;
     }

@@ -74,7 +74,15 @@ window.__R = (() => {
       claim: read('nuchaogufan_pending_claim_v1'),
     };
   }
-  function start(mode = 'solo', ship = 'sail', fast = true) {
+  function clearDraft() {
+    const g = G();
+    if (g.contracts && g.contracts.activeDraft) {
+      g.contracts.activeDraft = false;
+      g.contracts.draft = null;
+    }
+    return true;
+  }
+  function start(mode = 'solo', ship = 'sail', fast = true, keepDraft = false) {
     const g = G();
     if (g.scene === 'result' && g._pending) g._settleRun();
     if (g.scene !== 'menu') g._toMenu();
@@ -89,6 +97,7 @@ window.__R = (() => {
       g._pendingStart = false;
       g._startRunNow();
     }
+    if (!keepDraft) clearDraft();
     if (fast) {
       g.sound.update = () => {};
       g.sound.play = () => {};
@@ -217,7 +226,7 @@ window.__R = (() => {
       errs: (window.__errs || []).slice(0, 10),
     };
   }
-  return { start, step, run, pick, steer, clearLevelup, forceEnd, settle, snap, store };
+  return { start, step, run, pick, steer, clearLevelup, clearDraft, forceEnd, settle, snap, store };
 })();
 """
 
@@ -2537,6 +2546,7 @@ def test_b5_longline(browser, base, checker):
       g._pendingStart = false;
       g.startRun();
       if (g._pendingStart) { for (let i = 0; i < 600 && !g._worldReady; i++) g._pumpBake(50); g._pendingStart = false; g._startRunNow(); }
+      window.__R.clearDraft();
       const out = {
         tier: g._tideMods && g._tideMods.tier,
         chance: g._tideMods && g._tideMods.contractChance,
@@ -2596,6 +2606,7 @@ def test_b5_longline(browser, base, checker):
       g._pendingStart = false;
       g.startRun();
       if (g._pendingStart) { for (let i = 0; i < 600 && !g._worldReady; i++) g._pumpBake(50); g._pendingStart = false; g._startRunNow(); }
+      window.__R.clearDraft();
       const out = { tier: g._tideMods && g._tideMods.tier, chance: g._tideMods && g._tideMods.contractChance,
                     fishMult: g.fishSchool.tideMult, planLen: g.runEvents._plan.length };
       g.players[0].level = 1;
@@ -3703,10 +3714,341 @@ def test_p21_17_perf(browser, base, checker):
     page_clean(checker, "P21-17 性能与流畅度", page, errs)
     ctx.close()
 
+
+def test_p21_04_contracts(browser, base, checker):
+    print("\n[P21-04] 潮汐契约 8 张 / 开局三选一 / 兼容")
+    R = "window.__R"
+    ctx, page, errs = open_page(browser, base)
+    try:
+        page.evaluate("async () => { window.__C = await import('/js/contracts.js'); }")
+        defs = page.evaluate("""() => {
+          const { CONTRACTS, CONTRACT_ORDER } = window.__C;
+          const rows = CONTRACT_ORDER.map((id) => {
+            const d = CONTRACTS[id] || {};
+            return {
+              id, name: d.name || '', rule: d.ruleShort || '', risk: d.risk || '',
+              hint: d.openHint || '', hud: d.hudShort || '', recall: d.recall || '',
+              rarity: d.rarity || '', starter: !!d.starter, unlock: d.unlockAtRuns | 0,
+              icon: d.icon || '', effect: !!d.effect,
+            };
+          });
+          return { n: CONTRACT_ORDER.length, rows };
+        }""")
+        checker.eq("P21-04 契约: 共 8 张", defs["n"], 8)
+        rows = defs["rows"]
+        checker.ok("P21-04 契约: 8/8 字段齐全且字数达标",
+                   all(r["name"] and r["rule"] and r["risk"] and r["hint"] and r["hud"] and r["recall"]
+                       and r["rarity"] and r["icon"] and r["effect"]
+                       and len(r["rule"]) <= 18 and len(r["risk"]) <= 18 and len(r["hint"]) <= 14 and len(r["hud"]) <= 12
+                       for r in rows),
+                   str([(r["id"], len(r["rule"]), len(r["risk"]), len(r["hint"]), len(r["hud"])) for r in rows]))
+        starters = [r["id"] for r in rows if r["starter"]]
+        unlocks = [(r["id"], r["unlock"]) for r in rows]
+        checker.ok("P21-04 契约: 首局 3 张入门 + 其余 1-5 局解锁",
+                   starters == ["heavyTide", "calmSea", "sacrifice"]
+                   and [u for _, u in unlocks] == [0, 0, 0, 1, 2, 3, 4, 5], str(unlocks))
+
+        first = page.evaluate(f"""() => {{
+          const g = __game, C = g.contracts;
+          {R}.start('solo', 'sail', true, true);
+          const d0 = C.snapshot().draft;
+          g.render();
+          const viol = (C.lastDraftSpec && C.lastDraftSpec.violations) || [];
+          g.input.onTap(4, 4, true);
+          const outsideKeeps = !!C.activeDraft;
+          C.updateDraft(8.05);
+          const out = {{
+            d0, viol, outsideKeeps, active: C.activeDraft, skipped: C.draft.skipped,
+            reason: C.draft.reason, acc: [...C.accepted], badge: C.hudBadge(),
+            hp: g.players[0].ship.hp, max: g.players[0].ship.maxHp, items: g.players[0].items.length,
+            plans: C.plans.length, offers: Object.keys(C.offers).length,
+          }};
+          C.activeDraft = false; C.draft = null;
+          return out;
+        }}""")
+        checker.ok("P21-04 三选一: 首局只出 3 张入门契约",
+                   first["d0"] and first["d0"]["offered"] == ["heavyTide", "calmSea", "sacrifice"]
+                   and first["d0"]["unlockedAtStart"] == 0 and first["d0"]["picked"] is None, str(first["d0"]))
+        checker.ok("P21-04 三选一: 960x540 卡面 0 违规 / 卡外点击不穿透",
+                   len(first["viol"]) == 0 and first["outsideKeeps"] is True, str(first["viol"]))
+        checker.ok("P21-04 三选一: 倒计时超时不签且不扣任何东西",
+                   first["active"] is False and first["skipped"] is True and first["reason"] == "timeout"
+                   and first["acc"] == [] and first["badge"] is None
+                   and first["hp"] == first["max"] and first["items"] == 0, str(first)[:300])
+        checker.ok("P21-04 三选一: 取消 35/55/70 秒定时弹卡", first["plans"] == 0, str(first["plans"]))
+
+        tap_pick = page.evaluate(f"""() => {{
+          const g = __game, C = g.contracts;
+          {R}.start('solo', 'sail', true, true);
+          g.render();
+          const l = C.lastDraftLayouts, c = l.cards[0];
+          g.input.onTap(c.x + c.w / 2, c.y + c.h / 2, true);
+          return {{
+            active: C.activeDraft, picked: C.draft.picked, opened: l.cards.map((x) => x.id),
+            acc: [...C.accepted], badge: C.hudBadge(), secs: C.draft.seconds,
+          }};
+        }}""")
+        checker.ok("P21-04 三选一: 点卡即签 1 张且 HUD 标识可读",
+                   tap_pick["active"] is False and tap_pick["picked"] == tap_pick["opened"][0]
+                   and tap_pick["acc"] == [tap_pick["picked"]] and tap_pick["badge"]
+                   and tap_pick["badge"].get("hudShort") and tap_pick["secs"] is not None, str(tap_pick)[:240])
+
+        unlock = page.evaluate(f"""() => {{
+          const g = __game, C = g.contracts;
+          const saved = C.store.runs;
+          const out = {{}};
+          {R}.start('solo', 'sail', true, true);
+          for (let n = 0; n <= 5; n++) {{
+            C.store.runs = n;
+            C._openDraft();
+            out[n] = C.draft.offered.slice();
+          }}
+          C.store.runs = saved;
+          C.activeDraft = false; C.draft = null;
+          return out;
+        }}""")
+        ok_unlock = True
+        order = ["heavyTide", "calmSea", "sacrifice", "leakTide", "bountyTide", "lootTide", "ripenTide", "squallTide"]
+        unlocks_map = {"heavyTide": 0, "calmSea": 0, "sacrifice": 0, "leakTide": 1, "bountyTide": 2, "lootTide": 3, "ripenTide": 4, "squallTide": 5}
+        for n in range(6):
+            off = unlock.get(n) or unlock.get(str(n)) or []
+            unlocked = [i for i in order if unlocks_map[i] <= n]
+            if n == 0:
+                ok_unlock = ok_unlock and off == ["heavyTide", "calmSea", "sacrifice"]
+            else:
+                ok_unlock = ok_unlock and len(off) == 3 and all(x in unlocked for x in off) and len(set(off)) == 3
+        checker.ok("P21-04 解锁: 按完成局数 1-5 逐步扩充候选池", ok_unlock, str(unlock))
+
+        eff = page.evaluate(f"""() => {{
+          const g = __game, C = g.contracts;
+          const savedStore = JSON.parse(JSON.stringify(C.store));
+          const out = {{}};
+          const pick = (id) => {{
+            {R}.start('solo', 'sail', true, true);
+            C.draft.offered = [id]; C.activeDraft = true;
+            const ok = C.pickDraft(id);
+            return {{ ok, p: g.players[0], badge: C.hudBadge() }};
+          }};
+          {{
+            const {{ ok, badge }} = pick('heavyTide');
+            const t = C.tunePhase({{ spawnRate: 2, cap: 20, speedMul: 1, dmgMul: 1 }});
+            out.heavyTide = {{ ok, badge: !!badge, spawn: +t.spawnRate.toFixed(3), cap: t.cap, speed: +t.speedMul.toFixed(2), dmg: +t.dmgMul.toFixed(2) }};
+          }}
+          {{
+            const {{ ok, badge }} = pick('calmSea');
+            const t = C.tunePhase({{ spawnRate: 2, cap: 20, speedMul: 1, dmgMul: 1 }});
+            out.calmSea = {{ ok, badge: !!badge, rate: C.weaponRate(), spawn: +t.spawnRate.toFixed(3), cap: t.cap }};
+          }}
+          {{
+            const {{ ok, p, badge }} = pick('sacrifice');
+            const max0 = 116;
+            const debt0 = p._supplyDebt || 0;
+            p.ship.hp = p.ship.maxHp; p.items = [];
+            g.itemNodes = [{{ x: p.ship.x, y: p.ship.y, kind: 'repair', taken: false }}];
+            g._updateItems(1 / 30);
+            const after1 = p.items.length, debt1 = p._supplyDebt || 0;
+            g.itemNodes = [{{ x: p.ship.x, y: p.ship.y, kind: 'sail', taken: false }}];
+            g._updateItems(1 / 30);
+            const after2 = p.items.length;
+            out.sacrifice = {{ ok, badge: !!badge, max: p.ship.maxHp, evo: !!p.cannon.evolved, debt0, after1, debt1, after2 }};
+          }}
+          {{
+            const {{ ok, p, badge }} = pick('leakTide');
+            p.items = ['repair']; p.ship.hp = Math.round(p.ship.maxHp * 0.4); p.ship.poison = 2;
+            const before = p.ship.hp;
+            g._useItem(p, 0);
+            const afterHeal = p.ship.hp, poison = p.ship.poison;
+            p.ship.hp = Math.round(p.ship.maxHp * 0.4);
+            const b2 = p.ship.hp;
+            p.ship.update(1 / 30, {{ active: false, dx: 0, dy: 0, mag: 0 }}, g.sea, g.mapGen.map, 1);
+            const afterRegen = p.ship.hp;
+            C._updateLeakTide(p);
+            const dmgMul = p._contractDmgMul || 1, spdMul = p.contractSpeedMul || 1;
+            out.leakTide = {{ ok, badge: !!badge, noHeal: !!p._noHeal && !!p.ship.noHeal, swap: C.mapItemKind('repair'), healDelta: +(afterHeal - before).toFixed(2), poison, regenDelta: +(afterRegen - b2).toFixed(2), dmgMul: +dmgMul.toFixed(3), spdMul: +spdMul.toFixed(3) }};
+          }}
+          {{
+            const {{ ok, p, badge }} = pick('bountyTide');
+            const e1 = {{ kind: 'common', xp: 4 }}, e2 = {{ kind: 'elite', xp: 9 }};
+            C.onKillEvent(e1, g); C.onKillEvent(e2, g);
+            C.onEliteKill(); C.onEliteKill();
+            g.director.totalKills = 10;
+            g._pending = {{ relics: 50, score: 100, time: 60 }};
+            C.onFinishRun(true);
+            const relicAfter = g._pending.relics;
+            g._pending = null;
+            out.bountyTide = {{ ok, badge: !!badge, w: g.fishSchool.contractWeights, xpNorm: +e1.xp.toFixed(3), xpElite: +e2.xp.toFixed(3), kills: C.bountyKills, relicAfter }};
+          }}
+          {{
+            const {{ ok, p, badge }} = pick('lootTide');
+            const n0 = (g.lootChests || []).length;
+            const c = (g.lootChests || [])[0];
+            const items0 = g.itemNodes.length;
+            const fish0 = g.fishSchool.fishes.length;
+            if (c) {{ p.ship.x = c.x; p.ship.y = c.y; C._updateLoot(0.01); }}
+            C._updateLoot(2.0);
+            const fish1 = g.fishSchool.fishes.length;
+            g.director.totalKills = 10;
+            g._pending = {{ relics: 50, score: 100, time: 60 }};
+            C.onFinishRun(true);
+            const relicAfter = g._pending.relics;
+            g._pending = null;
+            out.lootTide = {{ ok, badge: !!badge, chests: n0, opened: C.lootOpened, itemsAdded: g.itemNodes.length - items0, fishAdded: fish1 - fish0, relicAfter }};
+          }}
+          {{
+            const {{ ok, p, badge }} = pick('ripenTide');
+            p.weapons.broadside = 3; p.weapons.sail = 0;
+            g.director.time = 50;
+            const evo = g._evoCardChoices(p).map((c) => c.id);
+            p.weapons.compass = 1; p.weapons.school = 1;
+            const legalThird = g._choiceLegal(p, {{ kind: 'tide', id: 'tide' }});
+            out.ripenTide = {{ ok, badge: !!badge, slots: C.passiveSlots(3), needP: C.evoPassiveNeed(1), evo, legalThird }};
+          }}
+          {{
+            const {{ ok, p, badge }} = pick('squallTide');
+            const at = C.runParam('stormAt', 160), rad = C.runParam('stormRadius', 430), dps = C.runParam('stormDps', 7);
+            g.storm = {{ cx: 1000, cy: 1000, t: 999 }};
+            const sr = g.stormRadius();
+            C.onKillEvent({{ x: 1050, y: 1000, kind: 'common', xp: 1 }}, g);
+            C.onKillEvent({{ x: 2200, y: 1000, kind: 'common', xp: 1 }}, g);
+            const kills = C.squallKills;
+            g._pending = {{ relics: 50, score: 100, time: 60 }};
+            C.onFinishRun(true);
+            const scoreAfter = g._pending.score, relicAfter = g._pending.relics, recall = g._pending.contract && g._pending.contract.recall;
+            g._pending = null;
+            out.squallTide = {{ ok, badge: !!badge, at, rad, dps, stormR: Math.round(sr), kills, scoreAfter, relicAfter, recall }};
+          }}
+          C.store = savedStore;
+          return out;
+        }}""")
+        ht = eff["heavyTide"]
+        checker.ok("P21-04 重潮: 敌群乘区 + 遗物/卡质体系保留",
+                   ht["ok"] and ht["spawn"] > 2.5 and ht["cap"] == 23 and ht["speed"] == 1.1 and ht["dmg"] == 1.12, str(ht))
+        cs = eff["calmSea"]
+        checker.ok("P21-04 静海: 武器停火 + 敌群变稀", cs["ok"] and cs["rate"] == 0 and abs(cs["spawn"] - 1.3) < 0.01 and cs["cap"] == 15, str(cs))
+        sc = eff["sacrifice"]
+        checker.ok("P21-04 献祭: 船体 -25% + 舷炮进化 + 开局无补给转补给折损",
+                   sc["ok"] and sc["max"] == 87 and sc["evo"] is True and sc["debt0"] == 1
+                   and sc["after1"] == 0 and sc["debt1"] == 0 and sc["after2"] == 1, str(sc))
+        lk = eff["leakTide"]
+        checker.ok("P21-04 残船: 禁回血/道具替换/残血增伤增速",
+                   lk["ok"] and lk["noHeal"] and lk["swap"] == "powder" and abs(lk["healDelta"]) < 0.01
+                   and lk["poison"] == 0 and abs(lk["regenDelta"]) < 0.01 and lk["dmgMul"] > 1.05 and lk["spdMul"] > 1.02, str(lk))
+        bt = eff["bountyTide"]
+        checker.ok("P21-04 悬赏: 精英权重/经验分层/精英掉落结算",
+                   bt["ok"] and bt["w"] and abs(bt["w"]["elite"] - 2.6) < 0.01 and abs(bt["w"]["normal"] - 0.7) < 0.01
+                   and abs(bt["xpNorm"] - 2.6) < 0.01 and abs(bt["xpElite"] - 15.75) < 0.01
+                   and bt["kills"] == 2 and bt["relicAfter"] == 46, str(bt))
+        lt = eff["lootTide"]
+        checker.ok("P21-04 贪潮: 3 箱 / 开箱给补给并延迟召伏兵 / 结算遗物",
+                   lt["ok"] and lt["chests"] == 3 and lt["opened"] == 1 and lt["itemsAdded"] >= 1
+                   and lt["fishAdded"] >= 2 and lt["relicAfter"] == 52, str(lt))
+        rp = eff["ripenTide"]
+        checker.ok("P21-04 速成: 被动槽 3→2 / 进化免配套被动",
+                   rp["ok"] and rp["slots"] == 2 and rp["needP"] == 0
+                   and any("broadside" in str(x).lower() for x in rp["evo"]) and rp["legalThird"] is False, str(rp))
+        sq = eff["squallTide"]
+        checker.ok("P21-04 赶潮: 风暴提前缩小 / 圈内击杀与结算更肥",
+                   sq["ok"] and sq["at"] == 135 and sq["rad"] == 350 and sq["dps"] == 8
+                   and sq["stormR"] == 350 and sq["kills"] == 1 and sq["scoreAfter"] == 102
+                   and sq["relicAfter"] == 60 and "赶潮" in (sq["recall"] or ""), str(sq))
+
+        ten = page.evaluate(f"""() => {{
+          const g = __game, C = g.contracts;
+          C.store.runs = 0; C.store.drafts = [];
+          const picked = [], offers = [];
+          let recall = '', draftCount = 0;
+          for (let i = 0; i < 10; i++) {{
+            {R}.start('solo', 'sail', true, true);
+            const offered = C.draft.offered.slice();
+            offers.push(offered);
+            const cand = offered.find((id) => !picked.includes(id)) || offered[i % offered.length];
+            C.pickDraft(cand);
+            picked.push(cand);
+            for (const p of g.players) {{ p.ship.hp = p.ship.maxHp; p.ship.invincible = 999; }}
+            g.director.totalKills = 20; g.director.time = 60;
+            {R}.clearLevelup();
+            {R}.forceEnd(true);
+            if (i === 0) {{
+              const s = g._resultStats ? g._resultStats(true) : null;
+              recall = (s && s.contract && s.contract.recall) || '';
+            }}
+            {R}.settle('menu', 1);
+          }}
+          draftCount = (C.store.drafts || []).length;
+          const distinct = [...new Set(picked)];
+          return {{ picked, distinct, offers, runs: C.store.runs, draftCount, recall, drafts: C.store.drafts.slice(-2) }};
+        }}""")
+        checker.ok("P21-04 验收: 10 局至少 4 张不同契约被实际选中",
+                   len(ten["distinct"]) >= 4 and ten["draftCount"] == 10, str(ten)[:320])
+        checker.ok("P21-04 验收: 标准单人完成局计数与存档 drafts 落库",
+                   ten["runs"] == 10 and ten["draftCount"] == 10
+                   and all(d.get("win") for d in ten["drafts"] if d), str(ten["drafts"])[:240])
+        checker.ok("P21-04 验收: 结算回述可读（本局特殊在哪）",
+                   bool(ten["recall"]) and "：" in ten["recall"], str(ten["recall"]))
+
+        comp = page.evaluate(f"""() => {{
+          const g = __game, C = g.contracts;
+          const saved = JSON.parse(JSON.stringify(C.store));
+          const ships = g.menu.ships.map((s) => s.id);
+          const rows = [];
+          for (const sid of ships) {{
+            {R}.start('solo', sid, true, true);
+            const offered = C.draft.offered.slice();
+            C.draft.offered = ['sacrifice']; C.activeDraft = true;
+            const ok = C.pickDraft('sacrifice');
+            rows.push({{ sid, ok, offered, max: g.players[0].ship.maxHp, evo: !!g.players[0].cannon.evolved }});
+          }}
+          {R}.start('coop', 'sail', true, true);
+          const coop = {{ players: g.players.length, draft: C.draft, active: C.activeDraft, badge: C.hudBadge() }};
+          g.menu.showCodex = false;
+          g.menu.selectedMode = g.menu.modes.findIndex((m) => m.id === 'boss_rush');
+          g.menu.selectedShip = g.menu.ships.findIndex((s) => s.id === 'sail');
+          g.startRun();
+          if (g._pendingStart) {{ g._pendingStart = false; g._startRunNow(); }}
+          const boss = {{ b1: !!g._b1, draft: C.draft, active: C.activeDraft, badge: C.hudBadge() }};
+          C.store = saved;
+          return {{ ships, rows, coop, boss }};
+        }}""")
+        checker.ok("P21-04 兼容: 5 船开局三选一与献祭均可生效",
+                   comp["rows"] and all(r["ok"] and len(r["offered"]) == 3 and r["evo"] and r["max"] < 116 for r in comp["rows"]), str(comp["rows"]))
+        checker.ok("P21-04 兼容: 同屏双人/海王试炼不弹三选一不写契约标识",
+                   comp["coop"]["players"] == 2 and comp["coop"]["draft"] is None and not comp["coop"]["active"] and comp["coop"]["badge"] is None
+                   and comp["boss"]["b1"] and comp["boss"]["draft"] is None and not comp["boss"]["active"] and comp["boss"]["badge"] is None, str(comp)[:260])
+        page_clean(checker, "P21-04 契约主流程", page, errs)
+    finally:
+        ctx.close()
+
+    old = {"nuchaogufan_contracts_v1": json.dumps({"v": 1, "contract": {"heavyTide": {"offered": 2, "accepted": 1, "rejected": 0}}, "runs": 1})}
+    ctx, page, errs = open_page(browser, base, init=old)
+    try:
+        res = page.evaluate(f"""() => {{
+          const g = __game, C = g.contracts;
+          const st = C.snapshot().store;
+          {R}.start('solo', 'sail', true, true);
+          return {{
+            keys: Object.keys(st.contract || {{}}).length,
+            heavy: st.contract && st.contract.heavyTide,
+            leakPicked: st.contract && st.contract.leakTide && st.contract.leakTide.picked,
+            drafts: Array.isArray(st.drafts),
+            runs: st.runs,
+            offered: C.draft && C.draft.offered,
+          }};
+        }}""")
+        checker.ok("P21-04 存档: 旧 v1 缺字段兜底且保留原计数",
+                   res["keys"] == 8 and res["heavy"] and res["heavy"]["accepted"] == 1 and res["heavy"]["picked"] == 0
+                   and res["leakPicked"] == 0 and res["drafts"] is True and res["runs"] == 1, str(res))
+        checker.ok("P21-04 存档: 完成 1 局后候选池解锁残船契约",
+                   res["offered"] and len(res["offered"]) == 3
+                   and all(x in ["heavyTide", "calmSea", "sacrifice", "leakTide"] for x in res["offered"]), str(res["offered"]))
+        page_clean(checker, "P21-04 旧存档", page, errs)
+    finally:
+        ctx.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,p21_06,p21_07,perf,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,p21_06,p21_07,p21_04,perf,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -3750,6 +4092,8 @@ def main():
                     test_p21_06(browser, base, checker)
                 if do_all or "p21_07" in only:
                     test_p21_07(browser, base, checker)
+                if do_all or "p21_04" in only:
+                    test_p21_04_contracts(browser, base, checker)
                 if do_all or "perf" in only:
                     test_p21_17_perf(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:

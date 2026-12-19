@@ -287,7 +287,8 @@ class StatusSystem {
   
   _hitFish(f, dmg, ctx, src, fromStatus) {
     if (!f || f.dead) return false;
-    const real = Math.max(1, Math.round(dmg * fishDamageMul(f)));
+    const mul = (ctx && ctx.mods && ctx.mods.contractDmgMul) || 1;
+    const real = Math.max(1, Math.round(dmg * mul * fishDamageMul(f)));
     f.hp -= real;
     f.hitFlash = 1;
     if (f._statusPid == null && ctx && ctx.playerId != null) f._statusPid = ctx.playerId;
