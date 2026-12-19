@@ -112,7 +112,11 @@
 - 本地分支：`deliver/P21-04`，基于 `p20-rc2` @ `5747608`，未推 `main` / 未推 `p20/integration` / 未 force push。
 - 内容提交：`ad9feaa913c467918b42fe18978727ac00f58164`；本报告随后 docs 提交。
 - 推送凭证：PAT 只经临时 `GIT_ASKPASS` 注入（Username → `x-access-token`，Password → token），不落盘、不进 remote URL/commit message/报告/日志；推送前 `git config --unset-all credential.helper` 并删除脚本。
-- 推送结果：**见下方补录**（若 403/认证失败则按约定停手最多重试一次、bundle/format-patch + `git ls-remote` 留证并在此写“未推送”）。
+- 推送结果：**已推送成功**（非 force）。
+  - `git push -u origin deliver/P21-04` → `* [new branch] deliver/P21-04 -> deliver/P21-04`（`PUSH_EXIT=0`）；
+  - `git ls-remote origin refs/heads/deliver/P21-04` → `52e0fc50d83cf4dfb54a4eface23c046f2b00853 refs/heads/deliver/P21-04`（与本报告提交一致）；
+  - 临时 `GIT_ASKPASS` 脚本已删除，`credential.helper` 已 unset，remote URL 不含 token。
+  - 本报告推送补录提交（仅改 §6）随后追加，分支 HEAD 以 `git ls-remote` 为准；内容提交仍为 `ad9feaa913c467918b42fe18978727ac00f58164`。
 
 ---
 
