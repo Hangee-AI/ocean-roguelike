@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>P21-04 契约开局三选一 · 文案走查稿</title>
+<style>
+@font-face { font-family: 'NuchaoTitle'; src: url('../../../../assets/fonts/nuchao-serif-title.woff2') format('woff2'); }
+@font-face { font-family: 'NuchaoBody'; src: url('../../../../assets/fonts/nuchao-sans-body.woff2') format('woff2'); }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 960px; height: 540px; overflow: hidden; }
+body { background: radial-gradient(circle at 50% 45%, #123b3b 0%, #081c22 62%, #050f14 100%); color: #f0e6d2; font-family: 'NuchaoBody', 'Noto Sans CJK SC', sans-serif; }
+.wrap { position: relative; width: 960px; height: 540px; padding: 18px 24px 14px; }
+.top { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid rgba(217,164,65,.5); padding-bottom: 8px; }
+.title { font-family: 'NuchaoTitle', 'Noto Serif CJK SC', serif; font-size: 26px; letter-spacing: 1px; color: #f6e7c4; }
+.sub { font-size: 12px; color: #b9cbc6; margin-top: 4px; }
+.timer { font-size: 13px; color: #ffd98e; border: 1px solid rgba(217,164,65,.65); padding: 4px 10px; background: rgba(4,14,16,.55); }
+.cards { display: flex; gap: 16px; margin-top: 14px; }
+.card { flex: 1; min-width: 0; height: 374px; background: linear-gradient(160deg, #f2ead8 0%, #e7dcc5 100%); color: #1c2a2b; border: 2px solid #b78c3e; border-radius: 6px; padding: 12px 14px; position: relative; box-shadow: 0 10px 26px rgba(0,0,0,.42); display: flex; flex-direction: column; }
+.card::before { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(90,70,40,.35); border-radius: 4px; pointer-events: none; }
+.kind { font-size: 10px; letter-spacing: 2px; color: #8a3d31; font-weight: 700; }
+.rarity { float: right; font-size: 9px; color: #6e5a3a; border: 1px solid #b78c3e; padding: 1px 5px; margin-top: -1px; }
+.icon { width: 64px; height: 64px; margin: 12px auto 6px; border: 1.5px solid #6f5a36; background: #0d2729; color: #f0e6d2; display: flex; align-items: center; justify-content: center; font-family: 'NuchaoTitle', serif; font-size: 30px; position: relative; }
+.icon::after { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(217,164,65,.45); }
+.name { font-family: 'NuchaoTitle', 'Noto Serif CJK SC', serif; font-size: 22px; font-weight: 700; text-align: center; margin-top: 2px; letter-spacing: 1px; }
+.tag { text-align: center; font-size: 11px; color: #8a3d31; margin-top: 4px; letter-spacing: 2px; }
+.rule { font-size: 14px; line-height: 1.5; margin-top: 12px; min-height: 42px; font-weight: 600; }
+.risk { font-size: 12px; line-height: 1.45; color: #8a3d31; margin-top: 8px; min-height: 36px; }
+.hint { margin-top: auto; font-size: 11px; color: #5a543f; border-top: 1px dashed rgba(90,70,40,.45); padding-top: 8px; min-height: 34px; }
+.foot { font-size: 11px; color: #6e5a3a; text-align: center; margin-top: 6px; letter-spacing: 1px; }
+.bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.note { font-size: 10px; color: #8ea8a2; }
+.skip { font-size: 13px; color: #e9e0ca; background: rgba(239,230,210,.1); border: 1px solid rgba(239,230,210,.45); border-radius: 4px; padding: 8px 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="title">潮汐契约 · 选一张带上船</div>
+      <div class="sub">本局只签一张；不选不扣东西</div>
+    </div>
+    <div class="timer">剩 8 秒 · 超时本局不签</div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="kind">契 约 <span class="rarity">史诗</span></div>
+      <div class="icon">潮</div>
+      <div class="name">重潮契约</div>
+      <div class="tag">险中求利</div>
+      <div class="rule">敌群更密更凶，换来遗物与卡质提升。</div>
+      <div class="risk">贪浪过头，船先被鱼群压沉。</div>
+      <div class="hint">开局提示 · 浪更高，甲板上的货也更厚。</div>
+      <div class="foot">签下 · 本局生效</div>
+    </div>
+    <div class="card">
+      <div class="kind">契 约 <span class="rarity">稀有</span></div>
+      <div class="icon">静</div>
+      <div class="name">静海契约</div>
+      <div class="tag">封炮换粮</div>
+      <div class="rule">主动武器停火，敌群变稀；撑久给遗物。</div>
+      <div class="risk">炮口哑了一整局，只能靠走位和船。</div>
+      <div class="hint">开局提示 · 封上炮口，听海替你算账。</div>
+      <div class="foot">签下 · 本局生效</div>
+    </div>
+    <div class="card">
+      <div class="kind">契 约 <span class="rarity">传说</span></div>
+      <div class="icon">祭</div>
+      <div class="name">献祭契约</div>
+      <div class="tag">断腕换形</div>
+      <div class="rule">献出船体与补给，换一次舷炮进化。</div>
+      <div class="risk">船体短一截，补给少一件，退不回去。</div>
+      <div class="hint">开局提示 · 先疼一下，换炮口连成墙。</div>
+      <div class="foot">签下 · 本局生效</div>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="note">P21-04 契约开局三选一 · 排版/文案走查稿（待主线接线，非实机截图）</div>
+    <div class="skip">不签 · 直接出海</div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>P21-04 八契约总表 · 文案走查稿</title>
+<style>
+@font-face { font-family: 'NuchaoTitle'; src: url('../../../../assets/fonts/nuchao-serif-title.woff2') format('woff2'); }
+@font-face { font-family: 'NuchaoBody'; src: url('../../../../assets/fonts/nuchao-sans-body.woff2') format('woff2'); }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+body { background: radial-gradient(circle at 50% 40%, #123b3b 0%, #081c22 64%, #050f14 100%); color: #f0e6d2; font-family: 'NuchaoBody', 'Noto Sans CJK SC', sans-serif; }
+.wrap { padding: 16px 22px; }
+.h1 { font-family: 'NuchaoTitle', serif; font-size: 24px; color: #f6e7c4; letter-spacing: 1px; }
+.sub { font-size: 11px; color: #9fb6b1; margin-top: 3px; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+.card { background: linear-gradient(160deg, #f2ead8 0%, #e7dcc5 100%); color: #1c2a2b; border: 2px solid #b78c3e; border-radius: 6px; padding: 10px 12px; position: relative; height: 332px; display: flex; flex-direction: column; box-shadow: 0 8px 18px rgba(0,0,0,.35); }
+.card::before { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(90,70,40,.3); border-radius: 4px; pointer-events: none; }
+.head { display: flex; justify-content: space-between; align-items: center; font-size: 9px; letter-spacing: 1px; color: #8a3d31; font-weight: 700; }
+.rarity { color: #6e5a3a; border: 1px solid #b78c3e; padding: 0 4px; font-weight: 400; }
+.name { font-family: 'NuchaoTitle', serif; font-size: 20px; font-weight: 700; margin-top: 8px; letter-spacing: 1px; }
+.tag { font-size: 10px; color: #8a3d31; margin-top: 2px; letter-spacing: 2px; }
+.rule { font-size: 12.5px; line-height: 1.45; margin-top: 8px; font-weight: 600; min-height: 36px; }
+.risk { font-size: 11px; line-height: 1.4; color: #8a3d31; margin-top: 6px; min-height: 30px; }
+.hint { font-size: 10.5px; line-height: 1.4; color: #4f4a38; margin-top: 6px; border-top: 1px dashed rgba(90,70,40,.4); padding-top: 5px; }
+.foot { margin-top: auto; font-size: 10px; color: #5c5138; }
+.hud { margin-top: 4px; font-size: 9.5px; color: #0c2a2c; background: rgba(74,158,147,.18); border: 1px solid rgba(18,59,59,.28); padding: 2px 4px; }
+.recall { margin-top: 4px; font-size: 9.5px; color: #6b5c41; }
+.bottom { margin-top: 8px; font-size: 10px; color: #8ea8a2; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="h1">潮汐契约 · 八张总表（文案走查稿）</div>
+  <div class="sub">首局 3 张入门（重潮 / 静海 / 献祭），其余 5 张按完成局数逐张解锁；每张规则与风险 ≤18 字，开局提示 ≤14 字。</div>
+  <div class="grid">
+    <div class="card"><div class="head"><span>契 约 · 入门</span><span class="rarity">史诗</span></div><div class="name">重潮契约</div><div class="tag">险中求利</div><div class="rule">敌群更密更凶，换来遗物与卡质提升。</div><div class="risk">贪浪过头，船先被鱼群压沉。</div><div class="hint">浪更高，甲板上的货也更厚。</div><div class="foot">签下 · 本局生效</div><div class="hud">HUD · 契约 · 重潮｜敌密 · 遗物多</div><div class="recall">回述 · 重潮：整局浪更急，遗物多收三成半。</div></div>
+    <div class="card"><div class="head"><span>契 约 · 入门</span><span class="rarity">稀有</span></div><div class="name">静海契约</div><div class="tag">封炮换粮</div><div class="rule">主动武器停火，敌群变稀；撑久给遗物。</div><div class="risk">炮口哑了一整局，只能靠走位和船。</div><div class="hint">封上炮口，听海替你算账。</div><div class="foot">签下 · 本局生效</div><div class="hud">HUD · 契约 · 静海｜封炮 · 撑久给遗物</div><div class="recall">回述 · 静海：炮口封了一局，撑到撤离多领一份。</div></div>
+    <div class="card"><div class="head"><span>契 约 · 入门</span><span class="rarity">传说</span></div><div class="name">献祭契约</div><div class="tag">断腕换形</div><div class="rule">献出船体与补给，换一次舷炮进化。</div><div class="risk">船体短一截，补给少一件，退不回去。</div><div class="hint">先疼一下，换炮口连成墙。</div><div class="foot">签下 · 本局生效</div><div class="hud">HUD · 契约 · 献祭｜船短 · 舷炮已进化</div><div class="recall">回述 · 献祭：船体砍了一截，舷炮已进化。</div></div>
+    <div class="card"><div class="head"><span>契 约 · 1 局后</span><span class="rarity">史诗</span></div><div class="name">残船契约</div><div class="tag">破釜沉舟</div><div class="rule">船体不自修；船越残，火力航速越猛。</div><div class="risk">没得回血，挨一下少一下。</div><div class="hint">别修了，趁船还浮着多打几炮。</div><div class="foot">签下 · 本局生效</div><div class="hud">HUD · 契约 · 残船｜不能修 · 残血更猛</div><div class="recall">回述 · 残船：船一直漏，血越薄，炮越响。</div></div>
+    <div class="card"><div class="head"><span>契 约 · 2 局后</span><span class="rarity">史诗</span></div><div class="name">悬赏契约</div><div class="tag">只打大货</div><div class="rule">精英变多，杂鱼不值钱；斩精英掉遗物。</div><div class="risk">清群变慢，杂鱼围上来只能硬躲。</div><div class="hint">别追小虾，盯住带环的大鱼。</div><div class="foot">签下 · 本局生效</div><div class="hud">HUD · 契约 · 悬赏｜只斩精英掉遗物</div><div class="recall">回述 · 悬赏：只认大货，斩精英才记账。</div></div>
+    <div class="card"><div class="head"><span>契 约 · 3 局后</span><span class="rarity">稀有</span></div><div class="name">贪潮契约</div><div class="tag">开箱招鱼</div><div class="rule">货箱更多；开箱招鱼，开得多结算多。</div><div class="risk">贪一箱，就可能被鱼围死。</div><div class="hint">箱子多了，伸手前先看水纹。</div><div class="foot">签下 · 本局生效</div><div class="hud">HUD · 契约 · 贪潮｜开箱招鱼 · 多开多得</div><div class="recall">回述 · 贪潮：开了几只箱，招来的鱼也记在账上。</div></div>
+    <div class="card"><div class="head"><span>契 约 · 4 局后</span><span class="rarity">稀有</span></div><div class="name">速成契约</div><div class="tag">少槽快进</div><div class="rule">进化免配套被动；代价是少一格被动槽。</div><div class="risk">少一格被动，身板与续航都更薄。</div><div class="hint">不等配套了，先让武器熟起来。</div><div class="foot">签下 · 本局生效</div><div class="hud">HUD · 契约 · 速成｜进化免被动 · 少槽</div><div class="recall">回述 · 速成：进化没等配套被动，代价是少一格被动。</div></div>
+    <div class="card"><div class="head"><span>契 约 · 5 局后</span><span class="rarity">史诗</span></div><div class="name">赶潮契约</div><div class="tag">提前收网</div><div class="rule">风暴提前合拢；圈内更肥，圈外更险。</div><div class="risk">慢一步，就被风暴关在圈外。</div><div class="hint">浪要收口，先把船往圈心挪。</div><div class="foot">签下 · 本局生效</div><div class="hud">HUD · 契约 · 赶潮｜风暴提前 · 圈内更肥</div><div class="recall">回述 · 赶潮：风暴早收口，圈里的分更肥。</div></div>
+  </div>
+  <div class="bottom"><span>P21-04 八契约文案走查稿（待主线接线，非实机截图）</span><span>docs/review/p21/04/contract-all-1280x800.png</span></div>
+</div>
+</body>
+</html>
