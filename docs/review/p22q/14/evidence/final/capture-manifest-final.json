@@ -1,0 +1,485 @@
+{
+  "tag": "final",
+  "root": "/workspace/repo",
+  "shots": [
+    {
+      "screen": "menu",
+      "name": "menu",
+      "viewport": "1280x720",
+      "file": "menu_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipyard",
+      "name": "shipyard",
+      "viewport": "1280x720",
+      "file": "shipyard_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "shipviewer",
+      "viewport": "1280x720",
+      "file": "shipviewer_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "modes",
+      "name": "modes",
+      "viewport": "1280x720",
+      "file": "modes_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "worldmap",
+      "name": "worldmap",
+      "viewport": "1280x720",
+      "file": "worldmap_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "world",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "codex",
+      "name": "codex",
+      "viewport": "1280x720",
+      "file": "codex_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "settings",
+      "name": "settings",
+      "viewport": "1280x720",
+      "file": "settings_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "help",
+      "name": "help",
+      "viewport": "1280x720",
+      "file": "help_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "daily",
+      "name": "daily",
+      "viewport": "1280x720",
+      "file": "daily_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "board",
+      "name": "board",
+      "viewport": "1280x720",
+      "file": "board_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "battle",
+      "name": "battle",
+      "viewport": "1280x720",
+      "file": "battle_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "levelup",
+      "name": "levelup",
+      "viewport": "1280x720",
+      "file": "levelup_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "result",
+      "name": "result",
+      "viewport": "1280x720",
+      "file": "result_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "result",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "pause",
+      "name": "pause",
+      "viewport": "1280x720",
+      "file": "pause_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "contract",
+      "name": "contract",
+      "viewport": "1280x720",
+      "file": "contract_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "event",
+      "name": "event",
+      "viewport": "1280x720",
+      "file": "event_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_sail_s1",
+      "viewport": "1280x720",
+      "file": "ship_sail_s1_1280x720.png",
+      "opts": {
+        "ship": "sail",
+        "stage": 1
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_sail_s2",
+      "viewport": "1280x720",
+      "file": "ship_sail_s2_1280x720.png",
+      "opts": {
+        "ship": "sail",
+        "stage": 2
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_sail_s3",
+      "viewport": "1280x720",
+      "file": "ship_sail_s3_1280x720.png",
+      "opts": {
+        "ship": "sail",
+        "stage": 3
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_ram_s1",
+      "viewport": "1280x720",
+      "file": "ship_ram_s1_1280x720.png",
+      "opts": {
+        "ship": "ram",
+        "stage": 1
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_ram_s2",
+      "viewport": "1280x720",
+      "file": "ship_ram_s2_1280x720.png",
+      "opts": {
+        "ship": "ram",
+        "stage": 2
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_ram_s3",
+      "viewport": "1280x720",
+      "file": "ship_ram_s3_1280x720.png",
+      "opts": {
+        "ship": "ram",
+        "stage": 3
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_lantern_s1",
+      "viewport": "1280x720",
+      "file": "ship_lantern_s1_1280x720.png",
+      "opts": {
+        "ship": "lantern",
+        "stage": 1
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_lantern_s2",
+      "viewport": "1280x720",
+      "file": "ship_lantern_s2_1280x720.png",
+      "opts": {
+        "ship": "lantern",
+        "stage": 2
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_lantern_s3",
+      "viewport": "1280x720",
+      "file": "ship_lantern_s3_1280x720.png",
+      "opts": {
+        "ship": "lantern",
+        "stage": 3
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_ship_icebreaker_s1",
+      "viewport": "1280x720",
+      "file": "ship_ship_icebreaker_s1_1280x720.png",
+      "opts": {
+        "ship": "ship_icebreaker",
+        "stage": 1
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_ship_icebreaker_s2",
+      "viewport": "1280x720",
+      "file": "ship_ship_icebreaker_s2_1280x720.png",
+      "opts": {
+        "ship": "ship_icebreaker",
+        "stage": 2
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_ship_icebreaker_s3",
+      "viewport": "1280x720",
+      "file": "ship_ship_icebreaker_s3_1280x720.png",
+      "opts": {
+        "ship": "ship_icebreaker",
+        "stage": 3
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_ship_fisher_s1",
+      "viewport": "1280x720",
+      "file": "ship_ship_fisher_s1_1280x720.png",
+      "opts": {
+        "ship": "ship_fisher",
+        "stage": 1
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_ship_fisher_s2",
+      "viewport": "1280x720",
+      "file": "ship_ship_fisher_s2_1280x720.png",
+      "opts": {
+        "ship": "ship_fisher",
+        "stage": 2
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "ship_ship_fisher_s3",
+      "viewport": "1280x720",
+      "file": "ship_ship_fisher_s3_1280x720.png",
+      "opts": {
+        "ship": "ship_fisher",
+        "stage": 3
+      },
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+[PASS] 模块可达性：128 个 js 模块全部从 game.js 可达
+[PASS] 已删除旧文件：20 项均不存在
+[PASS] 运行时代码/打包配置不再引用已清理的旧模块、旧资源、旧配置
+[PASS] 死配置/死导出已移除：12 项
+[PASS] packOptions.ignore file 条目均指向存在文件（13 条）
+[INFO] 有意保留的兼容项：ocean_* 旧存储键只读迁移、退役武器/进化图鉴记录、preview.html 的 fx 序列帧对照资源（仅开发预览，不进包）
+DEAD AUDIT: PASS

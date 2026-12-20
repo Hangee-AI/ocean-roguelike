@@ -1,0 +1,160 @@
+{
+  "tag": "current",
+  "root": "/workspace/repo",
+  "shots": [
+    {
+      "screen": "menu",
+      "name": "menu",
+      "viewport": "844x390",
+      "file": "menu_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "shipyard",
+      "name": "shipyard",
+      "viewport": "844x390",
+      "file": "shipyard_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "name": "shipviewer",
+      "viewport": "844x390",
+      "file": "shipviewer_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "modes",
+      "name": "modes",
+      "viewport": "844x390",
+      "file": "modes_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "worldmap",
+      "name": "worldmap",
+      "viewport": "844x390",
+      "file": "worldmap_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "world",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "codex",
+      "name": "codex",
+      "viewport": "844x390",
+      "file": "codex_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "settings",
+      "name": "settings",
+      "viewport": "844x390",
+      "file": "settings_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "battle",
+      "name": "battle",
+      "viewport": "844x390",
+      "file": "battle_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "levelup",
+      "name": "levelup",
+      "viewport": "844x390",
+      "file": "levelup_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "result",
+      "name": "result",
+      "viewport": "844x390",
+      "file": "result_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "result",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "contract",
+      "name": "contract",
+      "viewport": "844x390",
+      "file": "contract_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    }
+  ]
+}

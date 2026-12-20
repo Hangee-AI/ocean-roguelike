@@ -1,0 +1,589 @@
+{
+  "root": "/workspace/repo",
+  "result": {
+    "modes": [
+      {
+        "id": "solo",
+        "name": "单人清图",
+        "desc": "活过 3 分钟，带回构筑"
+      },
+      {
+        "id": "coop",
+        "name": "同屏双人",
+        "desc": "两船一屏，缆绳相牵"
+      },
+      {
+        "id": "boss_rush",
+        "name": "海王试炼",
+        "desc": "五王连战 · 斩后三选一强化 · 本地评级"
+      },
+      {
+        "id": "daily_tide",
+        "name": "每日潮汐",
+        "desc": "今日固定种子 · 同潮竞速"
+      },
+      {
+        "id": "endless",
+        "name": "无尽航行",
+        "desc": "3:00 后继续 · 每段换海况，不是只堆怪"
+      },
+      {
+        "id": "challenge:no_supply",
+        "name": "断粮航线",
+        "desc": "无补给 · 每日种子"
+      },
+      {
+        "id": "challenge:bare_hull",
+        "name": "残躯试航",
+        "desc": "六成船体 · 每日种子"
+      }
+    ],
+    "records": {
+      "solo": {
+        "snap": {
+          "mode": "solo",
+          "scene": "game",
+          "t": 1.43,
+          "players": 1,
+          "level": 1,
+          "hp": 112,
+          "bossActive": false
+        },
+        "rec": {
+          "scene": "result",
+          "win": false,
+          "time": 1.4,
+          "nextStep": "下一局试什么 · 换一艘船或一条流派再开一局；船坞「加固船肋」还差 30 遗物",
+          "b1": null,
+          "daily": {
+            "day": "20261220",
+            "done": 0,
+            "total": 3,
+            "claimable": false,
+            "claimableCount": 0,
+            "reward": 0,
+            "items": [
+              {
+                "id": "runs",
+                "label": "今日完成 3 局",
+                "cur": 1,
+                "target": 3,
+                "done": false,
+                "claimed": false,
+                "reward": 15
+              },
+              {
+                "id": "kills",
+                "label": "今日击杀 60 条",
+                "cur": 0,
+                "target": 60,
+                "done": false,
+                "claimed": false,
+                "reward": 20
+              },
+              {
+                "id": "evolve",
+                "label": "单局进化 1 次",
+                "cur": 0,
+                "target": 1,
+                "done": false,
+                "claimed": false,
+                "reward": 20
+              }
+            ]
+          },
+          "score": 87
+        }
+      },
+      "coop": {
+        "snap": {
+          "mode": "coop",
+          "scene": "game",
+          "t": 1.9,
+          "players": 2,
+          "level": 1,
+          "hp": 112,
+          "bossActive": false
+        },
+        "rec": {
+          "scene": "result",
+          "win": false,
+          "time": 1.9,
+          "nextStep": "下一局试什么 · 两船贴近同时冲刺展开潮汐弦，或分头清两侧鱼群",
+          "b1": null,
+          "daily": {
+            "day": "20261220",
+            "done": 0,
+            "total": 3,
+            "claimable": false,
+            "claimableCount": 0,
+            "reward": 0,
+            "items": [
+              {
+                "id": "runs",
+                "label": "今日完成 3 局",
+                "cur": 2,
+                "target": 3,
+                "done": false,
+                "claimed": false,
+                "reward": 15
+              },
+              {
+                "id": "kills",
+                "label": "今日击杀 60 条",
+                "cur": 1,
+                "target": 60,
+                "done": false,
+                "claimed": false,
+                "reward": 20
+              },
+              {
+                "id": "evolve",
+                "label": "单局进化 1 次",
+                "cur": 0,
+                "target": 1,
+                "done": false,
+                "claimed": false,
+                "reward": 20
+              }
+            ]
+          },
+          "score": 180
+        }
+      },
+      "boss_rush": {
+        "snap": {
+          "mode": "boss_rush",
+          "scene": "game",
+          "t": 1.26,
+          "players": 1,
+          "level": 1,
+          "hp": 112,
+          "bossActive": true
+        },
+        "rec": {
+          "scene": "result",
+          "win": false,
+          "time": 1.3,
+          "nextStep": "",
+          "b1": {
+            "kind": "boss_rush",
+            "short": "海王试炼 · 评级 C · 新纪录 · 本地最佳 86 分（C）",
+            "lines": [
+              "为什么死：船体耗尽 · 止步第 1 王「珊瑚礁母」一阶段 · 用时 1.3s",
+              "差在哪：已斩 0/5 王 · 本局进化 0 个 · 见二阶段 0/5 王 · 构筑尚未进化",
+              "下次试试：预警圈/线亮起先横切，留无敌或冲刺顶二阶段首招；出征整备优先武器 Lv2 + 配套被动 Lv1，在第 2 王前完成 1 次进化"
+            ]
+          },
+          "daily": null,
+          "score": 86
+        }
+      },
+      "daily_tide": {
+        "snap": {
+          "mode": "daily_tide",
+          "scene": "game",
+          "t": 1.4,
+          "players": 1,
+          "level": 1,
+          "hp": 116,
+          "bossActive": false
+        },
+        "rec": {
+          "scene": "result",
+          "win": false,
+          "time": 1.4,
+          "nextStep": "下一局试什么 · 今日同种子再战：怒潮（敌群刷新 +12%） · 密雾（同屏上限 +12% · 移速 +4%）｜词缀「迅捷」",
+          "b1": {
+            "kind": "daily_tide",
+            "short": "首次结果已记录 · 契约 怒潮/密雾 · 今日重玩不计奖励",
+            "lines": [
+              "种子 20261220 · 词缀「迅捷（高速追击：用寒潮/灯塔减速后集火）」",
+              "契约 怒潮（敌群刷新 +12%） · 密雾（同屏上限 +12% · 移速 +4%）",
+              "今日首次结算遗物 ×1 · 重玩不计遗物、只记最佳分",
+              "今日首次结果已记录（重玩不计奖励）"
+            ]
+          },
+          "daily": {
+            "day": "20261220",
+            "done": 1,
+            "total": 3,
+            "claimable": true,
+            "claimableCount": 1,
+            "reward": 15,
+            "items": [
+              {
+                "id": "runs",
+                "label": "今日完成 3 局",
+                "cur": 4,
+                "target": 3,
+                "done": true,
+                "claimed": false,
+                "reward": 15
+              },
+              {
+                "id": "kills",
+                "label": "今日击杀 60 条",
+                "cur": 5,
+                "target": 60,
+                "done": false,
+                "claimed": false,
+                "reward": 20
+              },
+              {
+                "id": "evolve",
+                "label": "单局进化 1 次",
+                "cur": 0,
+                "target": 1,
+                "done": false,
+                "claimed": false,
+                "reward": 20
+              }
+            ]
+          },
+          "score": 127
+        }
+      },
+      "endless": {
+        "snap": {
+          "mode": "endless",
+          "scene": "game",
+          "t": 1.43,
+          "players": 1,
+          "level": 1,
+          "hp": 116,
+          "bossActive": false
+        },
+        "rec": {
+          "scene": "result",
+          "win": false,
+          "time": 1.4,
+          "nextStep": "下一局试什么 · 无尽第 1 段「鱼汛」：鱼群更密但更脆：抢清场，别被数量吓退（海兽 珊瑚礁母）",
+          "b1": null,
+          "daily": {
+            "day": "20261220",
+            "done": 1,
+            "total": 3,
+            "claimable": true,
+            "claimableCount": 1,
+            "reward": 15,
+            "items": [
+              {
+                "id": "runs",
+                "label": "今日完成 3 局",
+                "cur": 5,
+                "target": 3,
+                "done": true,
+                "claimed": false,
+                "reward": 15
+              },
+              {
+                "id": "kills",
+                "label": "今日击杀 60 条",
+                "cur": 5,
+                "target": 60,
+                "done": false,
+                "claimed": false,
+                "reward": 20
+              },
+              {
+                "id": "evolve",
+                "label": "单局进化 1 次",
+                "cur": 0,
+                "target": 1,
+                "done": false,
+                "claimed": false,
+                "reward": 20
+              }
+            ]
+          },
+          "score": 87
+        }
+      },
+      "challenge:no_supply": {
+        "snap": {
+          "mode": "challenge:no_supply",
+          "scene": "game",
+          "t": 1.43,
+          "players": 1,
+          "level": 1,
+          "hp": 116,
+          "bossActive": false
+        },
+        "rec": {
+          "scene": "result",
+          "win": false,
+          "time": 1.4,
+          "nextStep": "下一局试什么 · 断粮航线没有补给：优先舷炮装填/撞角/寒潮，少拿依赖道具的组合",
+          "b1": null,
+          "daily": {
+            "day": "20261220",
+            "done": 1,
+            "total": 3,
+            "claimable": true,
+            "claimableCount": 1,
+            "reward": 15,
+            "items": [
+              {
+                "id": "runs",
+                "label": "今日完成 3 局",
+                "cur": 6,
+                "target": 3,
+                "done": true,
+                "claimed": false,
+                "reward": 15
+              },
+              {
+                "id": "kills",
+                "label": "今日击杀 60 条",
+                "cur": 5,
+                "target": 60,
+                "done": false,
+                "claimed": false,
+                "reward": 20
+              },
+              {
+                "id": "evolve",
+                "label": "单局进化 1 次",
+                "cur": 0,
+                "target": 1,
+                "done": false,
+                "claimed": false,
+                "reward": 20
+              }
+            ]
+          },
+          "score": 87
+        }
+      },
+      "challenge:bare_hull": {
+        "snap": {
+          "mode": "challenge:bare_hull",
+          "scene": "game",
+          "t": 1.43,
+          "players": 1,
+          "level": 1,
+          "hp": 70,
+          "bossActive": false
+        },
+        "rec": {
+          "scene": "result",
+          "win": false,
+          "time": 1.4,
+          "nextStep": "下一局试什么 · 残躯试航先保船体：寒潮/修理包/救生筏，再谈输出",
+          "b1": null,
+          "daily": {
+            "day": "20261220",
+            "done": 1,
+            "total": 3,
+            "claimable": true,
+            "claimableCount": 1,
+            "reward": 15,
+            "items": [
+              {
+                "id": "runs",
+                "label": "今日完成 3 局",
+                "cur": 7,
+                "target": 3,
+                "done": true,
+                "claimed": false,
+                "reward": 15
+              },
+              {
+                "id": "kills",
+                "label": "今日击杀 60 条",
+                "cur": 5,
+                "target": 60,
+                "done": false,
+                "claimed": false,
+                "reward": 20
+              },
+              {
+                "id": "evolve",
+                "label": "单局进化 1 次",
+                "cur": 0,
+                "target": 1,
+                "done": false,
+                "claimed": false,
+                "reward": 20
+              }
+            ]
+          },
+          "score": 87
+        }
+      }
+    },
+    "endless": {
+      "stageAfter180": 1,
+      "modAtStage1": "鱼汛",
+      "mods7": [
+        "鱼汛",
+        "重浪",
+        "疾流",
+        "精英潮",
+        "静潮",
+        "鱼汛",
+        "重浪"
+      ],
+      "spawnStage1": 8.06,
+      "spawnStage3": 5.95,
+      "capStage1": 58,
+      "capStage3": 49,
+      "rotatedBoss": "ice",
+      "wantBoss": "ice",
+      "hudPhase": "无尽 3 · 疾流",
+      "hudMod": {
+        "name": "疾流",
+        "rule": "敌群更快但更脆：先减速再清场"
+      },
+      "nextStep": "下一局试什么 · 无尽第 4 段「精英潮」：精英词缀轮换：用克制词缀的武器应对（海兽 冰海巨鲸）"
+    },
+    "daily": {
+      "deterministic": true,
+      "differsByDay": true,
+      "seedNow": "20261220",
+      "planSeed": "20261220",
+      "contractText": "怒潮（敌群刷新 +12%） · 密雾（同屏上限 +12% · 移速 +4%）",
+      "affixText": "迅捷（高速追击：用寒潮/灯塔减速后集火）",
+      "rewardText": "今日首次结算遗物 ×1 · 重玩不计遗物、只记最佳分",
+      "summary": {
+        "challenged": true,
+        "attempts": 2,
+        "best": {
+          "score": 127,
+          "time": 1.400000000000001
+        },
+        "first": {
+          "score": 127,
+          "time": 1.400000000000001
+        }
+      }
+    },
+    "bossrush": {
+      "order": [
+        "reef",
+        "ice",
+        "village",
+        "graveyard",
+        "trench"
+      ],
+      "orderNames": [
+        "珊瑚礁母",
+        "冰海巨鲸",
+        "焚村海妖",
+        "沉船缝合怪",
+        "裂谷之喉"
+      ],
+      "openPicks": 1,
+      "nodePicks": 1,
+      "heal": 0.3,
+      "perBossRelics": 20,
+      "winRelics": 40,
+      "noItems": true,
+      "phase": "fight",
+      "cleared": 0,
+      "grade": {
+        "grade": "C",
+        "points": 2,
+        "reasons": [
+          "击破 2/5 王",
+          "进化 1 个"
+        ]
+      },
+      "reviewNext": "为什么死：船体耗尽 · 止步第 1 王「珊瑚礁母」一阶段 · 用时 0.2s | 差在哪：已斩 0/5 王 · 本局进化 0 个 · 见二阶段 0/5 王 · 构筑尚未进化 | 下次试试：预警圈/线亮起先横切，留无敌或冲刺顶二阶段首招；出征整备优先武器 Lv2 + 配套被动 Lv1，在第 2 王前完成 1 次进化",
+      "nextStep": ""
+    },
+    "coop": [
+      {
+        "run": 1,
+        "mid": {
+          "scene": "game",
+          "players": 2,
+          "active": true,
+          "t": 2.5
+        },
+        "wrecked": true,
+        "revived": true,
+        "nextStep": "下一局试什么 · 两船贴近同时冲刺展开潮汐弦，或分头清两侧鱼群",
+        "sceneEnd": "result"
+      },
+      {
+        "run": 2,
+        "mid": {
+          "scene": "game",
+          "players": 2,
+          "active": true,
+          "t": 2.5
+        },
+        "wrecked": true,
+        "revived": true,
+        "nextStep": "下一局试什么 · 两船贴近同时冲刺展开潮汐弦，或分头清两侧鱼群",
+        "sceneEnd": "result"
+      },
+      {
+        "run": 3,
+        "mid": {
+          "scene": "game",
+          "players": 2,
+          "active": true,
+          "t": 2.5
+        },
+        "wrecked": true,
+        "revived": true,
+        "nextStep": "下一局试什么 · 两船贴近同时冲刺展开潮汐弦，或分头清两侧鱼群",
+        "sceneEnd": "result"
+      }
+    ],
+    "nextSteps": {
+      "solo": "下一局试什么 · 换一艘船或一条流派再开一局；船坞「加固船肋」还差 30 遗物",
+      "coop": "下一局试什么 · 两船贴近同时冲刺展开潮汐弦，或分头清两侧鱼群",
+      "boss_rush": "为什么死：船体耗尽 · 止步第 1 王「珊瑚礁母」一阶段 · 用时 1.3s | 差在哪：已斩 0/5 王 · 本局进化 0 个 · 见二阶段 0/5 王 · 构筑尚未进化 | 下次试试：预警圈/线亮起先横切，留无敌或冲刺顶二阶段首招；出征整备优先武器 Lv2 + 配套被动 Lv1，在第 2 王前完成 1 次进化",
+      "daily_tide": "下一局试什么 · 今日同种子再战：怒潮（敌群刷新 +12%） · 密雾（同屏上限 +12% · 移速 +4%）｜词缀「迅捷」",
+      "endless": "下一局试什么 · 无尽第 1 段「鱼汛」：鱼群更密但更脆：抢清场，别被数量吓退（海兽 珊瑚礁母）",
+      "challenge:no_supply": "下一局试什么 · 断粮航线没有补给：优先舷炮装填/撞角/寒潮，少拿依赖道具的组合",
+      "challenge:bare_hull": "下一局试什么 · 残躯试航先保船体：寒潮/修理包/救生筏，再谈输出"
+    },
+    "issues": [],
+    "challenges": [
+      {
+        "id": "challenge:no_supply",
+        "name": "断粮航线",
+        "rule": "本局不刷新任何补给：没有修理包、没有道具波，只能靠走位和构筑撑到撤离。"
+      },
+      {
+        "id": "challenge:bare_hull",
+        "name": "残躯试航",
+        "rule": "开局船体只有 60%，敌人更凶：每一次贴脸都要用命换。"
+      }
+    ],
+    "endlessMods": [
+      {
+        "id": "fishRun",
+        "name": "鱼汛",
+        "rule": "鱼群更密但更脆：抢清场，别被数量吓退"
+      },
+      {
+        "id": "heavyWave",
+        "name": "重浪",
+        "rule": "敌群更慢更凶：绕开重甲，别被围住"
+      },
+      {
+        "id": "swiftTide",
+        "name": "疾流",
+        "rule": "敌群更快但更脆：先减速再清场"
+      },
+      {
+        "id": "eliteTide",
+        "name": "精英潮",
+        "rule": "精英词缀轮换：用克制词缀的武器应对"
+      },
+      {
+        "id": "calmTide",
+        "name": "静潮",
+        "rule": "海面变稀但更硬：留好冲刺与大招"
+      }
+    ],
+    "errs": []
+  },
+  "pageErrs": []
+}

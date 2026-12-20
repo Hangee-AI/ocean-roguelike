@@ -1,0 +1,97 @@
+{
+  "reef": {
+    "prep": {
+      "type": "reef",
+      "state": "telegraph",
+      "attack": "sector",
+      "telegraph": 1.1,
+      "timer": 0.77
+    },
+    "phase": {
+      "ok": true,
+      "mode": "rage",
+      "introT": 0.13,
+      "cineZoom": 0.07,
+      "cineTint": "#ff9a9a",
+      "cinePause": 0,
+      "slowmo": 0.16
+    },
+    "errors": []
+  },
+  "ice": {
+    "prep": {
+      "type": "ice",
+      "state": "telegraph",
+      "attack": "charge",
+      "telegraph": 1.05,
+      "timer": 0.72
+    },
+    "phase": {
+      "ok": true,
+      "mode": "rage",
+      "introT": 0.13,
+      "cineZoom": 0.07,
+      "cineTint": "#b8ecff",
+      "cinePause": 0,
+      "slowmo": 0.16
+    },
+    "errors": []
+  },
+  "village": {
+    "prep": {
+      "type": "village",
+      "state": "telegraph",
+      "attack": "fire",
+      "telegraph": 1.1,
+      "timer": 0.77
+    },
+    "phase": {
+      "ok": true,
+      "mode": "rage",
+      "introT": 0.13,
+      "cineZoom": 0.07,
+      "cineTint": "#ff9a5c",
+      "cinePause": 0,
+      "slowmo": 0.16
+    },
+    "errors": []
+  },
+  "graveyard": {
+    "prep": {
+      "type": "graveyard",
+      "state": "telegraph",
+      "attack": "volley",
+      "telegraph": 1.1,
+      "timer": 0.77
+    },
+    "phase": {
+      "ok": true,
+      "mode": "rage",
+      "introT": 0.13,
+      "cineZoom": 0.07,
+      "cineTint": "#c8b090",
+      "cinePause": 0,
+      "slowmo": 0.16
+    },
+    "errors": []
+  },
+  "trench": {
+    "prep": {
+      "type": "trench",
+      "state": "telegraph",
+      "attack": "ring",
+      "telegraph": 1.1,
+      "timer": 0.77
+    },
+    "phase": {
+      "ok": true,
+      "mode": "rage",
+      "introT": 0.13,
+      "cineZoom": 0.07,
+      "cineTint": "#8fb8ff",
+      "cinePause": 0,
+      "slowmo": 0.16
+    },
+    "errors": []
+  }
+}

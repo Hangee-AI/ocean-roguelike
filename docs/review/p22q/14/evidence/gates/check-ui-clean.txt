@@ -1,0 +1,3 @@
+玩家可见英文/开发痕迹扫描：128 个 JS，命中 0
+组件库接入：7 个关键界面全部接入 tokens + components；组件 11/11（PrimaryButton / SecondaryButton / IconButton / PaperCard / InkCard / Tabs / Bar / Modal / Toast / ListRow / IconBadge）
+UI CLEAN CHECK: PASS
