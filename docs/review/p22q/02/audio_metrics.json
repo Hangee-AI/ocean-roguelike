@@ -1,0 +1,132 @@
+{
+  "source": "js/audio.js#FAMILY_VOICES",
+  "voices": {
+    "broadside": {
+      "f": 520.0,
+      "wave": "triangle",
+      "dur": 0.07,
+      "noise": 1900.0,
+      "filter": "lowpass",
+      "q": 0.8,
+      "gain": 1.0
+    },
+    "ram": {
+      "f": 128.0,
+      "wave": "square",
+      "dur": 0.12,
+      "noise": 520.0,
+      "filter": "lowpass",
+      "q": 0.65,
+      "gain": 1.15
+    },
+    "area": {
+      "f": 780.0,
+      "wave": "sine",
+      "dur": 0.08,
+      "noise": 2400.0,
+      "filter": "bandpass",
+      "q": 1.5,
+      "gain": 0.85
+    },
+    "control": {
+      "f": 340.0,
+      "wave": "triangle",
+      "dur": 0.1,
+      "noise": 980.0,
+      "filter": "bandpass",
+      "q": 1.8,
+      "gain": 0.9
+    },
+    "chain": {
+      "f": 1480.0,
+      "wave": "sawtooth",
+      "dur": 0.075,
+      "noise": 3600.0,
+      "filter": "highpass",
+      "q": 0.7,
+      "gain": 0.95
+    }
+  },
+  "tracks": {
+    "broadside": {
+      "dominant_hz": 520.0,
+      "spectral_centroid_hz": 1290.8,
+      "zero_cross_rate": 0.0254,
+      "rms": 0.1232,
+      "crest": 6.9,
+      "voice": {
+        "f": 520.0,
+        "wave": "triangle",
+        "dur": 0.07,
+        "noise": 1900.0,
+        "filter": "lowpass",
+        "q": 0.8,
+        "gain": 1.0
+      }
+    },
+    "ram": {
+      "dominant_hz": 128.0,
+      "spectral_centroid_hz": 4275.8,
+      "zero_cross_rate": 0.0059,
+      "rms": 0.2247,
+      "crest": 3.78,
+      "voice": {
+        "f": 128.0,
+        "wave": "square",
+        "dur": 0.12,
+        "noise": 520.0,
+        "filter": "lowpass",
+        "q": 0.65,
+        "gain": 1.15
+      }
+    },
+    "area": {
+      "dominant_hz": 780.0,
+      "spectral_centroid_hz": 2308.7,
+      "zero_cross_rate": 0.0381,
+      "rms": 0.1614,
+      "crest": 5.27,
+      "voice": {
+        "f": 780.0,
+        "wave": "sine",
+        "dur": 0.08,
+        "noise": 2400.0,
+        "filter": "bandpass",
+        "q": 1.5,
+        "gain": 0.85
+      }
+    },
+    "control": {
+      "dominant_hz": 340.0,
+      "spectral_centroid_hz": 976.5,
+      "zero_cross_rate": 0.0187,
+      "rms": 0.1602,
+      "crest": 5.31,
+      "voice": {
+        "f": 340.0,
+        "wave": "triangle",
+        "dur": 0.1,
+        "noise": 980.0,
+        "filter": "bandpass",
+        "q": 1.8,
+        "gain": 0.9
+      }
+    },
+    "chain": {
+      "dominant_hz": 1480.0,
+      "spectral_centroid_hz": 11479.3,
+      "zero_cross_rate": 0.1409,
+      "rms": 0.1283,
+      "crest": 6.62,
+      "voice": {
+        "f": 1480.0,
+        "wave": "sawtooth",
+        "dur": 0.075,
+        "noise": 3600.0,
+        "filter": "highpass",
+        "q": 0.7,
+        "gain": 0.95
+      }
+    }
+  }
+}

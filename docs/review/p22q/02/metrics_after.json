@@ -1,0 +1,159 @@
+{
+  "families": [
+    "broadside",
+    "ram",
+    "area",
+    "control",
+    "chain"
+  ],
+  "familyCount": 5,
+  "weaponFamilyMap": {
+    "broadside": "broadside",
+    "lightning": "chain",
+    "lantern": "area",
+    "dolphin": "area",
+    "whirlpool": "control",
+    "charge": "ram",
+    "frost": "area",
+    "mine": "area",
+    "beacon": "area",
+    "ballista": "broadside",
+    "whalesong": "control",
+    "tentacle": "area",
+    "trawl": "control",
+    "depthcharge": "area",
+    "whaleoil": "area",
+    "cleaver": "ram",
+    "tether": "control",
+    "ricochet": "chain"
+  },
+  "familiesTable": [
+    {
+      "key": "broadside",
+      "name": "侧舷",
+      "color": "#ffe1a0",
+      "glyph": "burst",
+      "muzzle": "双舷扇形火光",
+      "recoil": 0.9,
+      "trail": "炮弹双尾线",
+      "hit": "环形火花 + 木屑",
+      "tone": "低沉炮响",
+      "hitstop": "中",
+      "layer": "heavy",
+      "shake": 0.9
+    },
+    {
+      "key": "ram",
+      "name": "撞角",
+      "color": "#ffcf8a",
+      "glyph": "chevron",
+      "muzzle": "船首冲击环 + 水花",
+      "recoil": 1.25,
+      "trail": "冲刺残影",
+      "hit": "水花 + 木屑 + 击退",
+      "tone": "低频闷撞",
+      "hitstop": "重",
+      "layer": "heavy",
+      "shake": 1
+    },
+    {
+      "key": "area",
+      "name": "区域/召唤",
+      "color": "#9fe8ff",
+      "glyph": "spiral",
+      "muzzle": "领域展开/召唤脉冲",
+      "recoil": 0.15,
+      "trail": "区域涟漪/召唤轨迹",
+      "hit": "属性粒子",
+      "tone": "轻快元素音",
+      "hitstop": "轻",
+      "layer": "light",
+      "shake": 0.55
+    },
+    {
+      "key": "control",
+      "name": "控制/拖拽",
+      "color": "#cfe4d8",
+      "glyph": "ring",
+      "muzzle": "索扣/吸附环",
+      "recoil": 0.2,
+      "trail": "牵引索线",
+      "hit": "张紧环 + 碎屑",
+      "tone": "张力拉弦音",
+      "hitstop": "轻",
+      "layer": "light",
+      "shake": 0.5
+    },
+    {
+      "key": "chain",
+      "name": "连锁/清群",
+      "color": "#bfe8ff",
+      "glyph": "fork",
+      "muzzle": "电弧起手",
+      "recoil": 0.3,
+      "trail": "折线连锁弧",
+      "hit": "分叉火花",
+      "tone": "高频电弧音",
+      "hitstop": "中",
+      "layer": "mid",
+      "shake": 0.75
+    }
+  ],
+  "flashDecay": 31.25,
+  "flashFrames60": 2,
+  "lightHit": {
+    "shake": 0,
+    "hitstop": 0,
+    "knock": 0
+  },
+  "heavyHit": {
+    "shake": 1.89,
+    "hitstop": 0.0378,
+    "knock": 16,
+    "kick": 0.84
+  },
+  "shakeCap": 16,
+  "settingsModes": {
+    "shake": "std",
+    "hitstop": "std",
+    "flash": "std",
+    "dmgNum": "full",
+    "knock": "std"
+  },
+  "shakeOff": 0,
+  "hitSoundCalls": [
+    {
+      "name": "hit",
+      "src": "fire",
+      "family": "area",
+      "target": null,
+      "crit": false
+    },
+    {
+      "name": "hit",
+      "src": "charge",
+      "family": "ram",
+      "target": null,
+      "crit": false
+    },
+    {
+      "name": "hit",
+      "src": "cannon",
+      "family": "broadside",
+      "target": "elite",
+      "crit": false
+    }
+  ],
+  "multiKill": {
+    "kills": 6,
+    "hitSparks": 1,
+    "frameKills": 6
+  },
+  "lightHitFloaters": 0,
+  "afterCritHeavyFloaters": 1,
+  "heavyFloaterTexts": [
+    "暴击 80×4"
+  ],
+  "dashGhosts": 3,
+  "errors": []
+}

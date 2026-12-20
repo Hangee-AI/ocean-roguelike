@@ -1,0 +1,365 @@
+{
+  "duration_target": 180,
+  "samples": [
+    {
+      "t": 0.5,
+      "scene": "game",
+      "finished": false,
+      "score": 0,
+      "kills": 0,
+      "lv": 1,
+      "evo": 0,
+      "hp": 116,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 0
+    },
+    {
+      "t": 10.2,
+      "scene": "game",
+      "finished": false,
+      "score": 5,
+      "kills": 5,
+      "lv": 2,
+      "evo": 0,
+      "hp": 106.6,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 10
+    },
+    {
+      "t": 19.6,
+      "scene": "game",
+      "finished": false,
+      "score": 20,
+      "kills": 20,
+      "lv": 3,
+      "evo": 0,
+      "hp": 94.3,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 20
+    },
+    {
+      "t": 28.6,
+      "scene": "game",
+      "finished": false,
+      "score": 43,
+      "kills": 43,
+      "lv": 3,
+      "evo": 0,
+      "hp": 90.5,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 30
+    },
+    {
+      "t": 35,
+      "scene": "game",
+      "finished": false,
+      "score": 56,
+      "kills": 56,
+      "lv": 3,
+      "evo": 0,
+      "hp": 91.9,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 40
+    },
+    {
+      "t": 42.5,
+      "scene": "game",
+      "finished": false,
+      "score": 167,
+      "kills": 67,
+      "lv": 4,
+      "evo": 0,
+      "hp": 86.6,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 50
+    },
+    {
+      "t": 51.7,
+      "scene": "game",
+      "finished": false,
+      "score": 192,
+      "kills": 92,
+      "lv": 4,
+      "evo": 0,
+      "hp": 81.8,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 60
+    },
+    {
+      "t": 60.6,
+      "scene": "game",
+      "finished": false,
+      "score": 225,
+      "kills": 125,
+      "lv": 5,
+      "evo": 0,
+      "hp": 76.8,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 70
+    },
+    {
+      "t": 68.4,
+      "scene": "game",
+      "finished": false,
+      "score": 272,
+      "kills": 172,
+      "lv": 5,
+      "evo": 1,
+      "hp": 52.5,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 80
+    },
+    {
+      "t": 72.9,
+      "scene": "game",
+      "finished": false,
+      "score": 286,
+      "kills": 186,
+      "lv": 5,
+      "evo": 1,
+      "hp": 38.2,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 90
+    },
+    {
+      "t": 81.7,
+      "scene": "game",
+      "finished": false,
+      "score": 319,
+      "kills": 219,
+      "lv": 6,
+      "evo": 1,
+      "hp": 32.8,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 100
+    },
+    {
+      "t": 90.4,
+      "scene": "game",
+      "finished": false,
+      "score": 356,
+      "kills": 256,
+      "lv": 6,
+      "evo": 1,
+      "hp": 31.7,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 110
+    },
+    {
+      "t": 99,
+      "scene": "game",
+      "finished": false,
+      "score": 393,
+      "kills": 293,
+      "lv": 7,
+      "evo": 1,
+      "hp": 60.1,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 120
+    },
+    {
+      "t": 107.4,
+      "scene": "game",
+      "finished": false,
+      "score": 470,
+      "kills": 346,
+      "lv": 7,
+      "evo": 1,
+      "hp": 56.7,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 130
+    },
+    {
+      "t": 115.9,
+      "scene": "game",
+      "finished": false,
+      "score": 516,
+      "kills": 392,
+      "lv": 8,
+      "evo": 1,
+      "hp": 64.2,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 140
+    },
+    {
+      "t": 124.3,
+      "scene": "game",
+      "finished": false,
+      "score": 564,
+      "kills": 440,
+      "lv": 8,
+      "evo": 1,
+      "hp": 68.8,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 150
+    },
+    {
+      "t": 132.9,
+      "scene": "game",
+      "finished": false,
+      "score": 609,
+      "kills": 485,
+      "lv": 8,
+      "evo": 1,
+      "hp": 47,
+      "boss": false,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 160
+    },
+    {
+      "t": 141.1,
+      "scene": "game",
+      "finished": false,
+      "score": 657,
+      "kills": 533,
+      "lv": 8,
+      "evo": 1,
+      "hp": 43.9,
+      "boss": true,
+      "bossHp": 1,
+      "bossKilled": false,
+      "evacuating": false,
+      "wall": 170
+    }
+  ],
+  "errors": [],
+  "setup": {
+    "scene": "game",
+    "running": false,
+    "biome": "reef"
+  },
+  "render_note": "headless SwiftShader: use built-in 2D sea fallback + quality=mid (960x540) so driven 30Hz keeps real time",
+  "wall_seconds": 180.09,
+  "final": {
+    "t": 149.4,
+    "scene": "game",
+    "finished": false,
+    "score": 708,
+    "kills": 584,
+    "lv": 9,
+    "evo": 1,
+    "hp": 77.6,
+    "boss": true,
+    "bossHp": 1,
+    "bossKilled": false,
+    "evacuating": false
+  },
+  "game_log": {
+    "upgrades": [
+      {
+        "t": 6,
+        "id": "broadside"
+      },
+      {
+        "t": 16.1,
+        "id": "broadside"
+      },
+      {
+        "t": 39.6,
+        "id": "enc:tideBell:bellRing"
+      },
+      {
+        "t": 58.6,
+        "id": "broadside"
+      },
+      {
+        "t": 65,
+        "id": "pityEvolve:broadside"
+      },
+      {
+        "t": 75.2,
+        "id": "broadside"
+      },
+      {
+        "t": 94.6,
+        "id": "repair"
+      },
+      {
+        "t": 115.4,
+        "id": "enc:wreckCache:wreckOpen"
+      },
+      {
+        "t": 143.1,
+        "id": "repair"
+      }
+    ],
+    "evolves": [
+      {
+        "t": 65,
+        "kind": "broadside",
+        "variant": "base"
+      }
+    ],
+    "bosses": [],
+    "finished": null,
+    "damageToPlayer": 0
+  },
+  "frame_ms": {
+    "frames": 5471,
+    "p50": 19.6,
+    "p95": 24.5,
+    "p99": 27.8,
+    "max": 74.3,
+    "over16_7": 4947,
+    "over33": 10
+  },
+  "drive_errors": null,
+  "shots": [
+    "rec_3min_006s.png",
+    "rec_3min_060s.png",
+    "rec_3min_120s.png",
+    "rec_3min_172s.png"
+  ],
+  "video_webm_bytes": 22331024,
+  "video_mp4_bytes": 15008425
+}

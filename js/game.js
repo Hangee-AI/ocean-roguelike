@@ -64,7 +64,7 @@ import { transitionDuration, transitionSpec, drawTransitionOverlay, TRANSITION_I
 import { xpMarker, itemToken, worldTag } from './design/worldkit.js';
 import { drawIcon as drawSvgIcon, hasSvgIcon } from './design/icons.js';
 import { theme } from './theme.js';
-import { hitProfile, feedbackSpec, WEAPON_SRC, FEEDBACK_TIERS } from './feedback.js';
+import { hitProfile, feedbackSpec, WEAPON_SRC, FEEDBACK_TIERS, WEAPON_FAMILIES } from './feedback.js';
 import { ART, biomeArt, hexA as artHexA, inkStroke } from './artstyle.js';
 import { cardRule, cardVerb, card3Signature } from './cards3.js';
 import { ENCOUNTERS, buildEncounterChoices } from './encounters.js';
@@ -452,6 +452,7 @@ export class Game {
     this.hitstop = 0;            
     this._hitstopLock = 0;       
     this._hitstopWin = { t: 0, used: 0 }; 
+    this._cinePause = 0;         
     this._xpOrbPool = [];       
     this.events = [];
     this.wakeParticles = [];
@@ -764,7 +765,7 @@ export class Game {
     if (this.fishSchool) {
       const fl = s.flashScale;
       this.fishSchool.hitFlashOn = fl > 0;
-      this.fishSchool.hitFlashDecay = fl >= 0.9 ? 1 / 0.06 : fl > 0 ? 1 / 0.035 : 0;
+      this.fishSchool.hitFlashDecay = fl >= 0.9 ? 1 / 0.032 : fl > 0 ? 1 / 0.035 : 0;
     }
     if (this.players) {
       for (const p of this.players) {
@@ -991,6 +992,7 @@ export class Game {
     this.hitstop = 0;
     this._hitstopLock = 0;
     this._hitstopWin = { t: 0, used: 0 };
+    this._cinePause = 0;
     this.slowmo = 0;
     if (this.levelup) this.levelup.close();
     
@@ -1421,6 +1423,7 @@ export class Game {
     const spawn = this.mapGen.map.spawns[0];
     this._bindPlayers([this._makePlayer(0, spawn, false)]);
     this.fishSchool = new FishSchool(this.mapGen.map, mulberry32(hashSeed(this.seed + '::fish')), this.renderTier);
+    this.fishSchool.hitFlashDecay = 1 / 0.032;
     this.shark = new Shark(this.mapGen.map, mulberry32(hashSeed(this.seed + '::shark')));
     if (!this.input) this.input = new Input(this.canvas, this.viewW, this.viewH);
     this.camera = this._makeCamera(spawn);
@@ -1627,6 +1630,7 @@ export class Game {
     }
     this.fishSchool = new FishSchool(this.mapGen.map, mulberry32(hashSeed(this.seed + '::fish')), this.renderTier,
       this._tideMods ? this._tideMods.fauna : null);
+    this.fishSchool.hitFlashDecay = 1 / 0.032;
     this.shark = new Shark(this.mapGen.map, mulberry32(hashSeed(this.seed + '::shark')));
     this.seaLife = new SeaLife(this.mapGen.map, mulberry32(hashSeed(this.seed + '::sealife')), this.seabed);
     
@@ -1672,6 +1676,7 @@ export class Game {
     this.hitstop = 0;          
     this._hitstopLock = 0;
     this._hitstopWin = { t: 0, used: 0 };
+    this._cinePause = 0;
     this._xpOrbPool = [];
     this._applyFeedbackSettings();
     this.evacuating = false;   
@@ -1952,11 +1957,14 @@ export class Game {
     const x = e.x, y = e.y;
     
     
+    const lowMotion = !!(deg.reduceFx || deg.reduceShake);
     if (deg.camScale > 0) {
-      const lowMotion = !!(deg.reduceFx || deg.reduceShake);
       const slow = lowMotion ? 0 : 0.16;
       if (slow > 0) this.slowmo = Math.max(this.slowmo || 0, slow);
       this._applyHitstop(lowMotion ? 0.03 : 0.06);
+      this._cinePause = Math.max(this._cinePause || 0, lowMotion ? 0.1 : 0.14);
+      const tintCol = (this.boss && this.boss.def && this.boss.def.color) || show.spec.color || '#ff9a82';
+      this._cine = { t: 0, dur: 0.9, punch: 0.05, zoom: lowMotion ? 0.02 : 0.07, tint: tintCol };
     }
     
     this.vfx.shock(x, y, 170, show.spec.color, 0.5);
@@ -3747,6 +3755,9 @@ export class Game {
         kind: it.kind, evoVariant: it.variant, evoName: it.evoName,
       });
     }
+    this._cinePause = Math.max(this._cinePause || 0, reduced ? 0.1 : 0.14);
+    const evoColor = (EVOLUTIONS.find((x) => x.name === primary.evoName) || {}).color || '#e8f6f4';
+    this._cine = { t: 0, dur: Math.min(0.95, Math.max(0.55, efx.dur || 0.9)), punch: efx.punch || 0.05, zoom: reduced ? 0.02 : 0.08, tint: evoColor };
     if (reduced) {
       
       this.slowmo = 0;
@@ -6716,8 +6727,10 @@ export class Game {
     
     
     
-    const hitstopping = this.scene === 'game' && this.hitstop > 0 && !this.online;
-    if (hitstopping) {
+    const cineFreeze = this.scene === 'game' && !this.online && (this._cinePause || 0) > 0;
+    if (cineFreeze) this._cinePause = Math.max(0, (this._cinePause || 0) - dt);
+    const hitstopping = this.scene === 'game' && !this.online && (this.hitstop > 0 || cineFreeze);
+    if (this.hitstop > 0) {
       this.hitstop = Math.max(0, this.hitstop - dt);
       
       this._hitstopRun = (this._hitstopRun || 0) + 1;
@@ -6883,6 +6896,17 @@ export class Game {
       
       const inp = p.buffs.moor > 0 ? { active: false, dx: 0, dy: 0, mag: 0 } : this.input.channel(p.id);
       p.ship.update(dt, inp, this.sea, this.mapGen.map, p.buffs.moor > 0 ? 0 : spd);
+      if (p.ship.dashT > 0) {
+        p._dashGhostAcc = (p._dashGhostAcc || 0) + rawDt;
+        if (p._dashGhostAcc >= 0.032) {
+          p._dashGhostAcc = 0;
+          if (this.vfx && this.vfx.afterimage) {
+            this.vfx.afterimage(p.ship.x, p.ship.y, p.ship.dashAngle || p.ship.angle || 0, '#bfe8ff', 1.25, 0.26, 0);
+          }
+        }
+      } else {
+        p._dashGhostAcc = 0;
+      }
       if (p.ship.hp <= 0 && p.ship._killedByPoison) { p.lastCause = 'poison'; p.lastKind = 'poison'; }
       
       if (!this.online) {
@@ -7037,7 +7061,13 @@ export class Game {
         }
       } else if (e.type === 'charge') {
         const cp = this.players[e.playerId ?? 0];
-        if (cp && !cp.wreck) this.vfx.dash(e.x, e.y, cp.ship.angle);
+        if (cp && !cp.wreck) {
+          this.vfx.dash(e.x, e.y, cp.ship.angle);
+          if (!e.back) {
+            this.vfx.familyMuzzle('ram', e.x, e.y, cp.ship.angle, { evo: !!(cp.charge && cp.charge.evolved) });
+            this.camera.addKick(-Math.cos(cp.ship.angle), -Math.sin(cp.ship.angle), 1.6);
+          }
+        }
       } else if (e.type === 'causeTag' && e.source) {
         
         p.lastCause = e.source;
@@ -7189,6 +7219,7 @@ export class Game {
         
         if (p && Math.hypot(e.tx - p.ship.x, e.ty - p.ship.y) < 620) {
           this.vfx.shock(e.tx, e.ty, 34, null, 0.32);
+          this.vfx.familyMuzzle('area', e.x, e.y, Math.atan2(e.ty - e.y, e.tx - e.x), { color: '#ffc07a' });
         }
       } else if (e.type === 'ballistaRoot') {
         
@@ -7227,12 +7258,15 @@ export class Game {
           this._applyHitstop(0.035);
         }
         this.vfx.depthBoom(e.x, e.y, e.radius || 120, !!e.evolved);
+        this.vfx.familyMuzzle('area', e.x, e.y, 0, { evo: !!e.evolved, color: '#dff2f4' });
       } else if (e.type === 'netSnag') {
         
         this.vfx.netSnag(e.x, e.y, !!e.evolved, e.count || 1);
+        this.vfx.familyMuzzle('control', e.x, e.y, Math.random() * 6.28);
       } else if (e.type === 'oilSpray') {
         
         this.vfx.oilSpray(e.x, e.y, e.angle, e.range, e.half, !!e.evolved);
+        this.vfx.familyMuzzle('area', e.x, e.y, e.angle, { evo: !!e.evolved, color: '#d8b06a' });
       } else if (e.type === 'hullmod') {
         
         if (p && p.ship && !p.wreck) {
@@ -7252,25 +7286,40 @@ export class Game {
       } else if (e.type === 'dolphinLaunch') {
         if (p && p.ship && !p.wreck && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 520) {
           if (this.vfx && this.vfx.splash) this.vfx.splash(e.x, e.y, 0.35);
+          this.vfx.familyMuzzle('area', e.x, e.y, e.angle || 0, { color: '#9fe8ff' });
         }
       } else if (e.type === 'cleaverSlash') {
         
         if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) {
           if (e.heavy) this.camera.addShake(3.2);
           this.vfx.cleaverSlash(e.x, e.y, e.angle, e.range, e.arc, !!e.heavy, !!e.evolved, !!e.dash);
+          this.vfx.familyMuzzle('ram', e.x, e.y, e.angle || 0, { evo: !!e.evolved });
         }
       } else if (e.type === 'tetherBind') {
-        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) this.vfx.tetherBind(e.sx, e.sy, e.x, e.y, !!e.evolved);
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) {
+          this.vfx.tetherBind(e.sx, e.sy, e.x, e.y, !!e.evolved);
+          this.vfx.familyMuzzle('control', e.x, e.y, Math.atan2(e.y - e.sy, e.x - e.sx));
+        }
       } else if (e.type === 'tetherSlam') {
-        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) this.vfx.tetherSlam(e.x, e.y, !!e.evolved, !!e.dash);
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) {
+          this.vfx.tetherSlam(e.x, e.y, !!e.evolved, !!e.dash);
+          this.vfx.familyMuzzle('control', e.x, e.y, 0);
+        }
       } else if (e.type === 'ricochetThrow') {
-        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) this.vfx.ricochetThrow(e.x, e.y, e.tx, e.ty, !!e.evolved);
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) {
+          this.vfx.ricochetThrow(e.x, e.y, e.tx, e.ty, !!e.evolved);
+          this.vfx.familyMuzzle('chain', e.x, e.y, Math.atan2(e.ty - e.y, e.tx - e.x));
+        }
       } else if (e.type === 'ricochetHit') {
-        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) this.vfx.ricochetHit(e.x, e.y, !!e.evolved, e.bounce || 0);
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) {
+          this.vfx.ricochetHit(e.x, e.y, !!e.evolved, e.bounce || 0);
+          this.vfx.familyMuzzle('chain', e.x, e.y, Math.random() * 6.28);
+        }
       } else if (e.type === 'markBurst') {
         if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 640) {
           if ((e.depth || 1) >= 2) this.camera.addShake(2.4);
           this.vfx.markBurst(e.x, e.y, e.radius || 80, !!e.evolved);
+          this.vfx.familyMuzzle('chain', e.x, e.y, 0);
         }
       }
       
@@ -7357,10 +7406,11 @@ export class Game {
     switch (e.type) {
       case 'kill': this.sound.play('kill'); break;
       case 'hit':
-        this.sound.play('hit', { src: e.src });
+        this.sound.play('hit', { src: e.src, family: e.family, target: e.hitKind, crit: e.crit });
         
-        if (e.crit) this.sound.play('kill');
+        if (e.crit && e.hitKind !== 'elite' && e.hitKind !== 'boss') this.sound.play('kill');
         break;
+      case 'charge': this.sound.play('charge', { back: !!e.back }); break;
       case 'shipHit': this.sound.play('hurt', { damage: e.damage }); break;
       case 'xp': this.sound.play('xp'); break;
       case 'item': if (!e.silent) this.sound.play('item'); break;
@@ -7609,12 +7659,37 @@ export class Game {
     }
   }
 
+  _hitTargetKind(e) {
+    if (e.hitKind) return e.hitKind;
+    if (e.type === 'kill') return e.kind === 'elite' || e.kind === 'boss' || e.kind === 'eliteBounty' ? (e.kind === 'eliteBounty' ? 'elite' : e.kind) : '';
+    if (e.boss) return 'boss';
+    if (e.kind === 'boss') return 'boss';
+    if (e.kind === 'elite') return 'elite';
+    const b = this.boss;
+    if (b && b.active && !b.killed) {
+      const r = (b.radius || 64) + 42;
+      if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 <= r * r) return 'boss';
+    }
+    const fs = this.fishSchool && this.fishSchool.fishes;
+    if (fs) {
+      for (let i = 0; i < fs.length; i++) {
+        const f = fs[i];
+        if (!f || f.dead || f.kind !== 'elite') continue;
+        const r = (f.radius || 28) + 26;
+        if ((e.x - f.x) ** 2 + (e.y - f.y) ** 2 <= r * r) return 'elite';
+      }
+    }
+    return '';
+  }
+
   _applyHitFeel(e) {
     const hf = FEEL.hit;
     const caps = CONFIG.feedback.caps || {};
     const dmg = e.damage || 0;
     let tier = dmg >= 70 ? 2 : dmg >= 30 ? 1 : 0;
-    if (e.type === 'kill' && e.kind === 'elite') tier = Math.max(tier, 2);
+    const targetKind = this._hitTargetKind(e);
+    if (targetKind) e.hitKind = targetKind;
+    const heavyTarget = targetKind === 'elite' || targetKind === 'boss';
     
     if (e.type === 'hit' && e.miss) {
       this.vfx.miss(e.x, e.y);
@@ -7623,6 +7698,9 @@ export class Game {
     
     if (!e.src) e.src = 'ram';
     const prof = hitProfile(e.src);
+    const fam = WEAPON_FAMILIES[prof.family] || WEAPON_FAMILIES.area;
+    e.family = prof.family;
+    e.fxKind = targetKind || e.kind;
     const angle = this._vfxAngle(e);
     
     e.crit = !!(e.crit || (tier === 2 && e.src !== 'ram') || (e.type === 'kill' && e.kind === 'elite'));
@@ -7630,9 +7708,13 @@ export class Game {
     
     
     {
+      const heavyLayer = prof.layer === 'heavy' || heavyTarget;
       let stop = tier === 2 ? hf.heavyStop : tier === 1 ? hf.midStop : hf.lightStop;
       let lock = 0;
-      if (tier === 0) {
+      if (prof.layer === 'light' && tier === 0 && e.type !== 'kill' && !e.crit) stop = 0;
+      if (prof.family === 'ram' && stop > 0) stop *= 1.18;
+      if (heavyTarget && stop > 0) stop *= 1.15;
+      if (tier === 0 && stop > 0) {
         if (this._lightStopCd > 0) stop = 0;
         else this._lightStopCd = hf.lightCd;
       }
@@ -7644,24 +7726,32 @@ export class Game {
         if (applied > 0) {
           
           lock = tier === 2 ? FEEDBACK_TIERS.stop.heavyLock : tier === 1 ? FEEDBACK_TIERS.stop.midLock : 0;
-          if (lock > 0) this._hitstopLock = lock;
+          if (lock > 0 && heavyLayer) this._hitstopLock = lock;
         }
       }
     }
     
     
-    const shakeBase = tier === 2 ? hf.heavyShake : tier === 1 ? hf.midShake : hf.lightShake;
-    const shake = Math.min(caps.hitShake || 6.5, shakeBase * (prof.shake == null ? 1 : prof.shake));
+    const shakeBase = tier === 2 ? hf.heavyShake : tier === 1 ? hf.midShake : 0;
+    let shake = 0;
+    if (shakeBase > 0) shake = shakeBase * (prof.shake == null ? 1 : prof.shake) * (fam.shake || 1);
+    if (prof.layer === 'light' && tier < 2 && !e.crit && e.type !== 'kill' && !heavyTarget) shake = 0;
+    if (heavyTarget && tier < 1) shake = Math.max(shake, 0.9);
+    if (targetKind === 'boss') shake *= 1.3;
+    else if (targetKind === 'elite') shake *= 1.18;
+    shake = Math.min(caps.hitShake || 6.5, shake);
     if (this.camera) {
-      this.camera.addShake(shake);
+      if (shake > 0) this.camera.addShake(shake);
       if (tier >= 1 && angle != null) {
-        const kick = (prof.kick || 0) * (tier === 2 ? 1.25 : 0.7);
+        const kick = (prof.kick || 0) * (tier === 2 ? 1.25 : 0.7) * (prof.family === 'ram' ? 1.5 : 1);
         if (kick > 0) this.camera.addKick(Math.cos(angle), Math.sin(angle), kick);
-        if (tier === 2 && prof.punch) this.camera.punch(prof.punch);
+        if ((tier === 2 || targetKind === 'boss') && prof.punch) this.camera.punch(prof.punch);
       }
     }
     
-    if (this.settings.vibrate && tier >= 1) this.platform.vibrate(tier >= 2 ? 'medium' : 'light');
+    if (this.settings.vibrate && (tier >= 1 || heavyTarget)) {
+      this.platform.vibrate(targetKind === 'boss' || tier >= 2 ? 'medium' : 'light');
+    }
     
     if (e.type !== 'kill') this._knockFish(e, tier, hf, prof);
   }
@@ -7710,10 +7800,21 @@ export class Game {
     const d = Math.hypot(ax, ay) || 1;
     const kBase = tier === 2 ? hf.heavyKnock : tier === 1 ? hf.midKnock : hf.lightKnock;
     const kProf = prof && prof.knock != null ? prof.knock : 1;
-    const k = Math.min(caps.genericKnock || 14, kBase * kProf) * knockScale;
+    const famKey = prof && prof.family;
+    const famK = famKey === 'ram' ? 2.0 : famKey === 'broadside' ? 1.25 : famKey === 'chain' ? 0.85 : 1;
+    const heavyK = tier === 2 || e.crit ? 1.35 : 1;
+    const k = Math.min(caps.knock || 42, kBase * kProf * famK * heavyK) * knockScale;
     best.x += (ax / d) * k;
     best.y += (ay / d) * k;
     best.scared = Math.max(best.scared || 0, CONFIG.feedback.hitScare[tier] || 0);
+    if (k >= 8) {
+      const kx = best.x - (ax / d) * k * 0.5, ky = best.y - (ay / d) * k * 0.5;
+      this.vfx._ring(kx, ky, 3, 16 + k * 0.6, 0.22, 0, 1.4, 0.34, Math.random() * 9);
+      if (this.vfx.quality > 0) {
+        this.vfx._foam(kx, ky, Math.atan2(ay, ax) + (Math.random() - 0.5) * 1.2,
+          28 + k, 0.24 + Math.random() * 0.14, 1.4 + Math.random() * 1.4, '#dcefec');
+      }
+    }
     
     const map = this.mapGen && this.mapGen.map;
     if (!map) return;
@@ -8639,7 +8740,10 @@ export class Game {
     this._renderGodRays(ctx);
     const _t1 = Date.now();
     
-    const zoom = (cam.zoom || 1) * (1 + (cam.punchK || 0));
+    const cineZoom = this._cine && this._cine.zoom
+      ? Math.sin(Math.min(1, this._cine.t / Math.max(0.01, this._cine.dur)) * Math.PI) * this._cine.zoom
+      : 0;
+    const zoom = (cam.zoom || 1) * (1 + (cam.punchK || 0)) * (1 + cineZoom);
     ctx.save();
     if (zoom !== 1) ctx.scale(zoom, zoom);
     
@@ -8961,15 +9065,27 @@ export class Game {
       const sx = p.ship.x - cam.x, sy = p.ship.y - cam.y;
       const t = this.sea.time;
       const rr = 34 + Math.sin(t * 5) * 3;
+      const blink = 0.55 + 0.45 * (Math.sin(t * 22) > 0 ? 1 : 0.25);
       ctx.save();
-      ctx.globalAlpha = 0.5 + Math.sin(t * 8) * 0.1;
+      
+      ctx.globalAlpha = blink * 0.85;
       ctx.strokeStyle = C.bone;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.arc(sx, sy, rr, 0, Math.PI * 2); ctx.stroke();
-      ctx.globalAlpha = 0.34;
-      ctx.lineWidth = 1.1;
+      ctx.globalAlpha = blink * 0.5;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([8, 6]);
+      ctx.lineDashOffset = -t * 26;
       ctx.beginPath(); ctx.arc(sx, sy, rr - 5, 0, Math.PI * 2); ctx.stroke();
-      ctx.globalAlpha = 0.75;
+      ctx.setLineDash([]);
+      
+      ctx.globalAlpha = blink * 0.92;
+      ctx.strokeStyle = '#dff2ff';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        const a0 = t * 1.6 + i * Math.PI / 2;
+        ctx.beginPath(); ctx.arc(sx, sy, rr + 4, a0, a0 + 0.7); ctx.stroke();
+      }
       ctx.fillStyle = '#e8f0ff';
       for (let i = 0; i < 4; i++) {
         const a = t * 1.6 + i * Math.PI / 2;
@@ -9056,6 +9172,22 @@ export class Game {
         };
       }
       this.postfx.render(ui, this.viewW, this.viewH, focus ? { focus } : undefined);
+    }
+    if (this._cine && this._cine.tint) {
+      const c = this._cine;
+      const k = Math.min(1, c.t / Math.max(0.01, c.dur));
+      const a = Math.sin(Math.min(1, k * 1.4) * Math.PI * 0.5) * (1 - k) * 0.16;
+      if (a > 0.004) {
+        ui.save();
+        const g = ui.createRadialGradient(this.viewW / 2, this.viewH / 2, Math.min(this.viewW, this.viewH) * 0.24,
+          this.viewW / 2, this.viewH / 2, Math.max(this.viewW, this.viewH) * 0.72);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(0.72, tokAlpha(c.tint, a * 0.6));
+        g.addColorStop(1, tokAlpha(c.tint, a));
+        ui.fillStyle = g;
+        ui.fillRect(0, 0, this.viewW, this.viewH);
+        ui.restore();
+      }
     }
 
     

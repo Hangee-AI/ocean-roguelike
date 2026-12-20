@@ -1,0 +1,74 @@
+{
+  "broadside": {
+    "at": 0.14,
+    "state": {
+      "t": 0.08000000000000002,
+      "bolts": 0,
+      "links": 0,
+      "bullets": 3,
+      "ramming": 0,
+      "parts": 18
+    },
+    "errors": []
+  },
+  "ram": {
+    "at": 0.13,
+    "state": {
+      "t": 0.08,
+      "bolts": 0,
+      "links": 0,
+      "bullets": 4,
+      "ramming": 0.37,
+      "parts": 26
+    },
+    "errors": []
+  },
+  "area": {
+    "at": 0.34,
+    "state": {
+      "t": 0.12000000000000002,
+      "bolts": 0,
+      "links": 0,
+      "bullets": 4,
+      "ramming": 0,
+      "parts": 108
+    },
+    "errors": []
+  },
+  "control": {
+    "at": 0.12,
+    "state": {
+      "t": 0.06,
+      "bolts": 0,
+      "links": 3,
+      "bullets": 4,
+      "ramming": 0,
+      "parts": 80
+    },
+    "errors": []
+  },
+  "chain": {
+    "at": 0.08,
+    "state": {
+      "t": 0.04,
+      "bolts": 2,
+      "links": 0,
+      "bullets": 4,
+      "ramming": 0,
+      "parts": 36
+    },
+    "errors": []
+  },
+  "_pairwise_mean_abs_diff": {
+    "broadside_vs_ram": 6.804,
+    "broadside_vs_area": 7.426,
+    "broadside_vs_control": 7.637,
+    "broadside_vs_chain": 6.457,
+    "ram_vs_area": 8.401,
+    "ram_vs_control": 9.181,
+    "ram_vs_chain": 8.349,
+    "area_vs_control": 10.49,
+    "area_vs_chain": 9.225,
+    "control_vs_chain": 7.066
+  }
+}

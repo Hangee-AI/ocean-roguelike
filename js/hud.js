@@ -1146,7 +1146,11 @@ export class Hud {
         this._pushFloater(e.x, e.y - 10, `精英击杀 +${e.score}`, 1.0, f.killNumberSize * 1.6, this._col('elite', T.hudAccent));
         this._addImpact(e.x, e.y, 2, e.src);
       } else {
-        const fl = this._findMerge('score', e.x, e.y, CENTER_FEEDBACK.scoreMergeDist, CENTER_FEEDBACK.scoreMergeWindow);
+        let fl = null;
+        for (let i = this.floaters.length - 1; i >= 0; i--) {
+          const q = this.floaters[i];
+          if (q.kind === 'score' && this.time - (q.bornAt || 0) <= 1.05) { fl = q; break; }
+        }
         if (fl) {
           if (fl.aggBase !== e.score) fl.aggSame = false;
           fl.aggSum += e.score;
@@ -1156,8 +1160,8 @@ export class Hud {
           fl.t = Math.max(fl.t, f.killNumberLife * 0.8);
           fl.pop = Math.max(fl.pop || 0, 0.15);
         } else {
-          this._pushFloater(e.x, e.y - 12, `+${e.score}`, f.killNumberLife, f.killNumberSize,
-            this._col('kill', C.bone), { kind: 'score', aggSum: e.score, aggBase: e.score });
+          this._pushFloater(e.x, e.y - 12, `+${e.score}`, f.killNumberLife * 0.8, f.killNumberSize * 0.9,
+            this._col('kill', C.bone), { kind: 'score', aggSum: e.score, aggBase: e.score, bornAt: this.time });
         }
       }
     } else if (e.type === 'hit') {
@@ -1238,30 +1242,34 @@ export class Hud {
     const f = CONFIG.feedback;
     const dmg = e.damage || 0;
     const tier = dmg >= 70 ? 2 : dmg >= 30 ? 1 : 0;
-    
-    const crit = !!(e.crit || (tier === 2 && e.src) || (e.type === 'kill' && e.kind === 'elite'));
-    
+    const hitKind = e.hitKind || (e.type === 'kill' ? e.kind : '') || '';
+    const targetKey = hitKind === 'elite' || hitKind === 'boss' || hitKind === 'eliteBounty';
+    const crit = !!(e.crit || (tier === 2 && e.src && e.src !== 'ram') || targetKey || (e.type === 'kill' && e.kind === 'elite'));
+    const keyHit = crit || tier >= 1 || targetKey || e.src === 'ram';
+    const src = e.src || 'ram';
     if (mode === 'off') { this._addImpact(e.x, e.y, tier, e.src); return; }
     const base = f.killNumberSize * 0.8;
-    const size = base * (crit ? 1.18 : tier === 2 ? 1.28 : tier === 1 ? 1.18 : 1);
-    const life = f.killNumberLife * (crit ? 0.82 : tier === 2 ? 0.78 : tier === 1 ? 0.7 : 0.55);
+    const size = base * (crit ? 1.18 : tier === 2 ? 1.28 : tier === 1 ? 1.18 : 0.94);
+    const life = f.killNumberLife * (crit ? 0.82 : tier === 2 ? 0.78 : tier === 1 ? 0.7 : 0.5);
     const color = crit ? C.bone
       : tier === 2 ? this._col('hit2', T.hudAccent)
         : tier === 1 ? this._col('hit1', C.bone)
-          : this._col('hit0', tokAlpha(C.brassHi, 0.9));
-    const src = e.src || 'ram';
+          : this._col('hit0', tokAlpha(C.brassHi, 0.78));
     const merged = this._findMerge('hit', e.x, e.y, CENTER_FEEDBACK.hitMergeDist, CENTER_FEEDBACK.hitMergeWindow,
-      (fl) => !!fl.crit === crit && fl.tier === tier && fl.src === src);
+      (fl) => !!fl.crit === crit && fl.src === src && (keyHit ? fl.tier === tier : fl.tier === 0));
     if (merged) {
       if (merged.aggBase !== dmg) merged.aggSame = false;
       merged.aggSum += dmg;
       merged.aggCount += 1;
       merged.x = e.x; merged.y = e.y;
       const body = merged.aggSame && merged.aggCount > 1 ? `${merged.aggBase}×${merged.aggCount}` : `${merged.aggSum}`;
-      merged.text = crit ? `暴击 ${body}` : body;
+      merged.text = crit ? `暴击 ${body}` : (tier >= 1 ? body : `×${merged.aggCount}`);
       merged.t = Math.max(merged.t, life * 0.55);
       merged.pop = Math.max(merged.pop || 0, crit ? 0.55 : 0.12);
-    } else if (mode === 'lite' && tier === 0 && !crit) {
+    } else if (!keyHit) {
+      
+      
+    } else if (mode === 'lite' && tier === 0 && !crit && !targetKey) {
       
     } else {
       this._pushFloater(e.x, e.y, crit ? `暴击 ${dmg}` : `${dmg}`, life, size, color, {
@@ -2188,6 +2196,14 @@ export class Hud {
 
     ctx.save();
     
+    ctx.globalAlpha = alpha * 0.16;
+    const wash = ctx.createRadialGradient(r.cx, r.cy, Math.min(w, h) * 0.12, r.cx, r.cy, Math.max(w, h) * 0.78);
+    wash.addColorStop(0, e.color || T.hudAccent);
+    wash.addColorStop(1, tokAlpha(C.inkWash, 0));
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalAlpha = 1;
+    
     const band = ctx.createLinearGradient(0, r.y - 14, 0, r.y + r.h + 14);
     band.addColorStop(0, tokAlpha(C.inkWash, 0));
     band.addColorStop(0.35, tokAlpha(C.inkWash, (0.30 * alpha).toFixed(3)));
@@ -2283,14 +2299,55 @@ export class Hud {
   }
 
   
+  _renderBossRageStrip(ctx, w, h, b, extra) {
+    const T = theme();
+    const t = b.t;
+    const dur = Math.max(0.01, b.dur);
+    const a = Math.min(1, t / 0.1) * Math.min(1, Math.max(0, (dur - t) / 0.16));
+    if (a <= 0.01) return;
+    const compact = w < 700;
+    const bw = Math.min(w - 24, compact ? 330 : 560);
+    const bh = compact ? 52 : 58;
+    const x = (w - bw) / 2;
+    const y = compact ? 56 : 104;
+    ctx.save();
+    ctx.globalAlpha = a * 0.94;
+    inkCut(ctx, { x, y, w: bw, h: bh }, 7);
+    ctx.fillStyle = tokAlpha(C.inkWash, 0.88);
+    ctx.fill();
+    ctx.strokeStyle = tokAlpha(b.color || C.cinnabarHi, 0.9);
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = tokAlpha(C.cinnabar, 0.9);
+    ctx.fillRect(x + 4, y + 6, 3, bh - 12);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `bold ${compact ? 9 : 10}px ${T.font}`;
+    ctx.fillStyle = b.color || C.brassHi;
+    _snapText(ctx, `W A R N I N G · ${b.phaseName || '二 阶 段'}`, x + 16, y + 16);
+    ctx.font = `bold ${compact ? 15 : 19}px ${T.font}`;
+    ctx.fillStyle = C.bone;
+    _snapText(ctx, b.name || '巨兽转阶段', x + 16, y + 34, bw - 28);
+    if (!compact && b.ruleText) {
+      ctx.font = `10px ${T.font}`;
+      ctx.fillStyle = tokAlpha(C.bone, 0.88);
+      _snapText(ctx, this._clip(ctx, b.ruleText, bw - 200), x + 190, y + 34, bw - 206);
+    }
+    ctx.restore();
+  }
+
   _renderBossIntro(ctx, w, h, extra) {
     const T = theme();
     const b = this.bossIntro;
     if (!b) return;
     
     if (b.mode === 'rage' && extra && extra.evacuating && !extra.finished) return;
-    
-    if (extra && extra.boss && extra.boss.state === 'telegraph') return;
+    const telegraphing = !!(extra && extra.boss && extra.boss.state === 'telegraph');
+    if (telegraphing) {
+      if (b.mode !== 'rage') return;
+      this._renderBossRageStrip(ctx, w, h, b, extra);
+      return;
+    }
     const lowFx = !!(this.settings && this.settings.reduceFx);
     const t = b.t;
     const short = b.dur < 1.0; 
@@ -3781,11 +3838,15 @@ export class Hud {
     if (this.hurtFx > 0) {
       const k = this.hurtFx;
       ctx.save();
-      const hg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.40, w / 2, h / 2, Math.max(w, h) * 0.72);
+      
+      const hg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.5, w / 2, h / 2, Math.max(w, h) * 0.75);
       hg.addColorStop(0, tokAlpha(C.cinnabar, 0));
-      hg.addColorStop(1, tokAlpha(C.cinnabar, (0.09 * k).toFixed(3)));
+      hg.addColorStop(1, tokAlpha(C.cinnabar, (0.16 * k).toFixed(3)));
       ctx.fillStyle = hg;
       ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = tokAlpha(C.cinnabarHi, (0.35 * k).toFixed(3));
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
       ctx.restore();
     }
     if (this.castFx > 0) {
@@ -4011,11 +4072,17 @@ export class Hud {
       const pulse = 0.5 + 0.5 * Math.sin(this.time * 7);
       const k = 1 - hpK / 0.3;
       ctx.save();
-      const lv = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.7);
+      
+      const lv = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.52, w / 2, h / 2, Math.max(w, h) * 0.76);
       lv.addColorStop(0, tokAlpha(C.cinnabar, 0));
-      lv.addColorStop(1, tokAlpha(C.cinnabar, (0.10 + 0.12 * pulse) * (0.45 + 0.55 * k)));
+      lv.addColorStop(1, tokAlpha(C.cinnabar, (0.06 + 0.07 * pulse) * (0.45 + 0.55 * k)));
       ctx.fillStyle = lv;
       ctx.fillRect(0, 0, w, h);
+      
+      ctx.globalAlpha = 0.35 + 0.25 * pulse;
+      ctx.strokeStyle = tokAlpha(C.cinnabarHi, 0.72);
+      ctx.lineWidth = 3;
+      ctx.strokeRect(3, 3, w - 6, h - 6);
       ctx.restore();
     }
 
