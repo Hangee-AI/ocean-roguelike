@@ -194,6 +194,7 @@ export class Result {
     };
     const auxHit = (x, w, row) => ({ x, y: row.hitTop, w, h: row.hitH });
     const online = !!(this.stats && this.stats.online);
+    const simpleSolo = !!(this.stats && !this.stats.players && !this.stats.pvp && !online && !this.stats.b1);
     const canRematch = online && !!(this.stats && this.stats.canRematch);
     const egNext = !!(this.stats && this.stats.endgame && this.stats.endgame.next);
     if (egNext) {
@@ -209,7 +210,7 @@ export class Result {
     }
     const adsOk = !!(this.stats && this.stats.adAvailable);
     const doubled = !!(this.stats && this.stats.doubled);
-    const adsVisible = adsOk && !doubled;
+    const adsVisible = adsOk && !doubled && !simpleSolo;
     const adH = compact ? 26 : 32;
     const adW = compact ? 150 : 176;
     const adGap = 10;
@@ -224,7 +225,7 @@ export class Result {
         this.buttons.push({ id: 'double', label: '借风 · 遗物翻倍', x: w / 2 - 110, y: row.vy, w: 220, h: adH, ad: true, aux: true, hit: auxHit(w / 2 - 110, 220, row) });
       }
     }
-    const shareable = !online && !(this.stats && this.stats.players);
+    const shareable = !online && !(this.stats && this.stats.players) && !simpleSolo;
     if (shareable) {
       const extras = [];
       if (this.stats && this.stats.canShare) extras.push({ id: 'share', label: '留下航记' });
@@ -386,6 +387,52 @@ export class Result {
   }
 
   
+  _simpleSummary(s) {
+    if (!s) return { cause: '', highlight: '', next: '' };
+    const evo = (s.evoNames || []).filter(Boolean);
+    const bits = [];
+    const h = this._highlight;
+    if (h && h.best) bits.push(`最佳 ${h.best.name} Lv${h.best.lv}`);
+    if ((s.comboBest || 0) >= 5) bits.push(`连杀 ×${s.comboBest}`);
+    if (evo.length) bits.push(`进化 ${evo[0]}`);
+    if (s.kills != null) bits.push(`击杀 ${s.kills}`);
+    if (s.bossKilled) bits.push('斩杀巨兽');
+    const highlight = bits.slice(0, 3).join(' · ') || '把构筑稳住带回港口';
+    const cause = s.win
+      ? (s.bossKilled ? '撤离成功 · 斩杀巨兽' : '撤离成功 · 撑到撤离')
+      : (s.cause || '船体耗尽');
+    const next = String(s.nextTip || '').replace(/^下局：/, '')
+      || (s.win ? '换个流派或换艘船，再冲更高分' : '先保船体，再围绕主武器凑进化');
+    return { cause, highlight, next };
+  }
+
+  _renderSimpleSummary(ctx, s, x, y, w, opts = {}) {
+    const sum = this._simpleSummary(s);
+    const rows = [
+      [s.win ? '战果' : '死因', sum.cause],
+      ['亮点', sum.highlight],
+      ['下局', sum.next],
+    ];
+    const fs = opts.portrait ? 13 : 14;
+    const rowH = opts.compact ? 30 : 36;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    for (let i = 0; i < rows.length; i++) {
+      const ry = y + i * rowH;
+      if (i > 0) {
+        ctx.fillStyle = tokAlpha(C.paperShadow, 0.42);
+        ctx.fillRect(Math.round(x), Math.round(ry - 7), Math.round(w), 1);
+      }
+      ctx.fillStyle = i === 0 && !s.win ? C.cinnabar : C.cinnabarDim;
+      ctx.font = `bold 11px ${FONT.body}`;
+      ctx.fillText(rows[i][0], Math.round(x), Math.round(ry + 15));
+      ctx.fillStyle = C.paperInk;
+      ctx.font = `bold ${fs}px ${FONT.body}`;
+      ctx.fillText(this._clipText(ctx, rows[i][1], Math.max(80, w - 40)), Math.round(x + 38), Math.round(ry + 15));
+    }
+    return y + rows.length * rowH + 4;
+  }
+
   refresh(stats) {
     this.stats = stats;
     this.grade = this._gradeOf(stats);
@@ -617,9 +664,13 @@ export class Result {
       });
       ctx.restore();
     }
-    const hasCause = !s.win && !s.players && !!(s.tip || s.cause);
+    const simpleSolo = !s.players && !s.pvp && !s.online && !s.b1;
+    if (simpleSolo) {
+      y = this._renderSimpleSummary(ctx, s, innerX, y, innerW, { compact, portrait });
+    }
+    const hasCause = !simpleSolo && !s.win && !s.players && !!(s.tip || s.cause);
     
-    if (!b1 && s.narrative && s.narrative.text && (portrait || !hasCause)) {
+    if (!simpleSolo && !b1 && s.narrative && s.narrative.text && (portrait || !hasCause)) {
       ctx.fillStyle = C.paperInkSoft;
       ctx.font = `11px ${FONT.body}`;
       const nl = this._wrapText(ctx, s.narrative.text, innerW, 2);
@@ -678,6 +729,7 @@ export class Result {
     }
 
     
+    if (!simpleSolo) {
     const statList = [
       ['击杀', `${s.kills}`],
       ['等级', `Lv ${s.level}`],
@@ -709,9 +761,10 @@ export class Result {
     });
     ctx.restore();
     y += statH + 8;
+    }
 
     
-    if (!s.players && !s.win) {
+    if (!simpleSolo && !s.players && !s.win) {
       const bits = [];
       if (s.nearMiss) {
         if (s.nearMiss.hpGap != null) bits.push(`差 ${s.nearMiss.hpGap} 血`);
@@ -752,7 +805,7 @@ export class Result {
     const footerTop = Math.min((this._auxTop != null ? this._auxTop : (this._mainRow ? this._mainRow.y : sheet.y + sheet.h - pad - 48)) - 8, sheet.y + sheet.h - pad - 4);
     const avail = Math.max(64, footerTop - y);
     const hlH = Math.min(portrait ? 172 : 168, avail - (s.relics != null ? (portrait ? 26 : 20) : 4));
-    if (hlH > 56) {
+    if (!simpleSolo && hlH > 56) {
       const hlY = y;
       inkCut(ctx, { x: innerX, y: hlY, w: innerW, h: hlH }, 6);
       ctx.fillStyle = tokAlpha(C.paperHi, 0.72);
@@ -887,7 +940,7 @@ export class Result {
         hy += 32;
       }
     }
-    y = Math.min(footerTop, y + hlH + 8);
+    y = simpleSolo ? y : Math.min(footerTop, y + hlH + 8);
 
     
     const bossTag = s.bossRelics > 0 ? `（含巨兽 +${s.bossRelics}）` : '';

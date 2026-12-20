@@ -210,6 +210,29 @@ def capture_root(browser, base, out_dir: pathlib.Path, prefix: str):
     info["shots"]["tip_18s"] = shot(page, out_dir / f"{prefix}_tip_18s_960x540.png")
     info["flow"]["banners"] = page.evaluate("() => window.__banners")
     info["flow"]["help_overlay"] = page.evaluate("() => !!(window.__game.menu && window.__game.menu.showHelp)")
+    # second run: settle first run -> career.runs=1 -> restart -> no tutorial tips
+    second = page.evaluate("""() => {
+      const g = window.__game, p = g.players[0];
+      if (g.levelup && g.levelup.active) g.levelup.close();
+      if (!g.finished) g._finishRun(true);
+      if (g._pending) g._settleRun(); else { try { const c = window.__game.career; } catch(e){} }
+      g._toMenu(); g.menu._closeModals && g.menu._closeModals();
+      g._noviceArmed = true;
+      const si = g.menu.ships.findIndex((s) => s.id === 'sail');
+      g.menu.selectedShip = si >= 0 ? si : 0;
+      g.startRun();
+      if (g._pendingStart) { for (let i = 0; i < 600 && !g._worldReady; i++) g._pumpBake(50); g._pendingStart = false; g._startRunNow(); }
+      window.__banners2 = [];
+      const orig = g.hud.onEvent.bind(g.hud);
+      g.hud.onEvent = (e) => { if (e && e.type === 'banner') window.__banners2.push({ t: +(g.director.time||0).toFixed(2), text: e.text, tipKey: e.tipKey || null }); return orig(e); };
+      for (let i = 0; i < 600 && g.director.time < 19; i++) {
+        if (g.levelup && g.levelup.active) { g.levelup._hardClose(); const q=g.players[0]; q.pendingLevels=0; g._pendingLevels=0; }
+        g.update(1 / 30);
+      }
+      return { active: !!(g.onboarding && g.onboarding.active), firstRun: !!(g.onboarding && g.onboarding.firstRun),
+        tips: (g.onboarding && g.onboarding.tips) || [], banners: window.__banners2 };
+    }""")
+    info["flow"]["second_run"] = second
 
     # result screen
     page.evaluate("""() => {
