@@ -175,9 +175,9 @@ export class Menu {
     this.meta = meta;          
     this.images = images;      
     
-    this.bg = new MenuBackdrop(images, null, { tier: opts.tier });
-    this.lb = lb;              
-    this.settings = settings;  
+    this.settings = settings;
+    this.bg = new MenuBackdrop(images, null, { tier: opts.tier, settings });
+    this.lb = lb;
     this.sound = opts.sound || null; 
     this.daily = opts.daily || null; 
     this.trials = opts.trials || null; 
