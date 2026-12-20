@@ -132,6 +132,7 @@ export class FishSchool {
     this.projectiles = [];
     this.zones = [];
     this._atkBudget = 3;
+    this._holdNewAttacks = false;
     this._burstT = 14;
     
     this.biome = map && map.biome;
@@ -415,7 +416,7 @@ export class FishSchool {
         || f.wardenCharge > 0 || f.bulwarkCharge > 0 || f.reaverCharge > 0 || f.reaverDash > 0) busy++;
     }
     const budget = Math.min(BUD.max, Math.round(BUD.base + stage * BUD.perStage));
-    this._atkBudget = Math.max(0, budget - busy);
+    this._atkBudget = this._holdNewAttacks ? 0 : Math.max(0, budget - busy);
     
     this._crowded = busy >= budget;
 

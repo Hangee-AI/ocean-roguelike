@@ -828,61 +828,47 @@ export class Hud {
 
   
   hudObstacles(w, h, extra = null, opts = {}) {
-    const L = this._leftLayout(w, h, extra, opts.ship || null, opts.player || null);
-    const rc = L.rc;
     const obs = [];
-    
+    const portrait = w < 520;
+    const tight = h < 470;
+    const bx = portrait ? 10 : 16;
+    const by = portrait ? 6 : 10;
+    const badge = portrait ? 34 : 38;
+    const bw = portrait ? Math.max(100, Math.min(170, w - bx - badge - 20)) : Math.min(210, Math.max(150, w * 0.22));
+    const statuses = opts.ship ? this._statusList(opts.ship, extra, opts.player || null) : [];
+    const sl = this._statusLayout(statuses, Math.max(120, bw + badge), by + badge + 34);
+    const leftBottom = by + badge + 34 + (sl.height || 0) + 8;
     obs.push({
-      type: 'rect', x: L.bx - 6, y: L.by - 6, w: L.leftW + 6, h: L.leftBottom - L.by + 12,
+      type: 'rect', x: bx - 6, y: by - 6, w: Math.max(bw + badge + 10, 150) + 10, h: leftBottom - by + 10,
       tag: 'health_bar',
     });
     
-    obs.push({
-      type: 'rect', x: rc.panelX - 4, y: rc.panelY - 4, w: rc.panelW + 8, h: rc.panelH + 8,
-      tag: 'other',
-    });
-    obs.push({
-      type: 'rect', x: w - 14 - rc.mmW - 4, y: rc.mmTop - 4, w: rc.mmW + 8, h: rc.mmH + 8,
-      tag: 'other',
-    });
-    
-    const feedRows = (this._bossOn || this.evo || this.bossIntro) ? 0 : Math.min(this.feed.length, FEEL.combo.feedMax);
-    if (feedRows > 0) {
-      const rowH = L.portrait ? 23 : 20;
-      obs.push({
-        type: 'rect', x: w - 214, y: L.feedTop - 10, w: 204, h: feedRows * rowH + 8,
-        tag: 'other',
-      });
-    }
-    
-    const sg = extra && extra.surge;
-    if (this.combo >= 3 || (sg && (sg.meter > 0 || sg.active || sg.cd > 0))) {
-      const cy = Math.min(h - 200, L.rc.tight ? rc.mmTop + rc.mmH + 24 : L.feedTop + 118);
-      obs.push({ type: 'rect', x: w - 152, y: cy - 19, w: 140, h: 40, tag: 'other' });
-    }
+    obs.push({ type: 'rect', x: w - 160, y: 14, w: 150, h: tight ? 58 : 64, tag: 'other' });
     
     const bossBanner = !!(this.banner && /巨兽|母巢|风暴|撤离|危险|BOSS|WARNING|狂潮|沉船|海妖|巨鲸|裂谷|礁壳|渔获|威胁/.test(this.banner.text || ''));
     const hasTopBanner = !!(this.banner && (!this.hideBanner || bossBanner) && !this.evo && !this.bossIntro && !this.intro);
     const bossRelated = extra && extra.boss ? true : bossBanner;
     if (hasTopBanner || this.bossIntro) {
-      const bfs = L.portrait ? 10 : 12;
-      const maxTextW = Math.max(120, w - 32);
+      const bfs = portrait ? 10 : 12;
+      const maxTextW = Math.max(120, Math.min(w - 32, tight ? 360 : 520));
       const text = this.banner ? (this.banner.text || '') : '';
       const tw = _statusTextW(text, bfs);
-      const maxLines = L.portrait ? 2 : 1;
+      const maxLines = portrait ? 2 : 1;
       const lines = Math.max(1, Math.min(maxLines, Math.ceil(tw / maxTextW)));
-      const bw = Math.min(w - 32, Math.min(tw, maxTextW) + 32);
+      const bbw = Math.min(w - 32, Math.min(tw, maxTextW) + 32);
       const bh = lines * (bfs + 4) + 8;
-      const by = this._topBannerY(w, L);
-      obs.push({ type: 'rect', x: w / 2 - bw / 2, y: by, w: bw, h: bh, tag: bossRelated ? 'boss_warning' : 'other' });
+      const bby = portrait ? 12 : 12;
+      obs.push({ type: 'rect', x: w / 2 - bbw / 2, y: bby, w: bbw, h: bh, tag: bossRelated ? 'boss_warning' : 'other' });
       if (this.bossIntro) {
         
         obs.push({ type: 'rect', x: w / 2 - 150, y: h * 0.4 - 80, w: 300, h: 190, tag: bossRelated ? 'boss_warning' : 'other' });
       }
     }
     
-    if (L.evacuating) {
-      obs.push({ type: 'rect', x: w / 2 - 96, y: L.evacEy - 4, w: 192, h: 58, tag: 'evac_countdown' });
+    const evac = !!(extra && extra.evacuating && !extra.finished);
+    if (evac) {
+      const ew = portrait ? 168 : 184, eh = tight ? 38 : 42, ey = tight ? 84 : 86;
+      obs.push({ type: 'rect', x: w / 2 - ew / 2, y: ey - 2, w: ew, h: eh + 4, tag: 'evac_countdown' });
     }
     
     if (extra && extra.boss) {
@@ -3226,30 +3212,29 @@ export class Hud {
     ctx.textBaseline = 'middle';
     
     const portrait = w < 520;
+    const tight = h < 470;
     const isTip = !!b.tip;
     let maxLines = portrait ? 2 : 1;
-    let maxTextW = Math.max(120, w - 32);
-    let maxBoxW = w - 32;
+    let maxTextW = Math.max(120, Math.min(w - 32, tight ? 360 : 520));
+    let maxBoxW = Math.max(160, Math.min(w - 32, tight ? 360 : 520));
     let cx = w / 2;
     const L = this._lastLayout && this._lastLayout.L;
-    let by = this.modalCompact ? (w < 520 ? 58 : 40) : this._topBannerY(w, L);
+    let by = this.modalCompact ? (w < 520 ? 58 : 40) : 12;
     
-    if (isTip && !this.modalCompact) {
+    if (!portrait && !this.modalCompact) {
+      const leftEdge = L ? L.bx + Math.max(L.bw + L.badge + 8, L.leftW || 220) + 12 : 16;
+      const rightEdge = w - 164;
+      const gapW = Math.max(200, rightEdge - leftEdge);
+      maxBoxW = Math.min(gapW, isTip ? gapW : 620);
+      maxTextW = Math.max(120, maxBoxW - (isTip ? 28 : 32));
+      cx = (leftEdge + rightEdge) / 2;
+      if (isTip) maxLines = 2;
+    } else if (isTip && !this.modalCompact && portrait) {
       maxLines = 2;
-      if (portrait) {
-        maxBoxW = Math.max(160, w - 32);
-        maxTextW = Math.max(120, maxBoxW - 32);
-        cx = w / 2;
-        by = Math.max(this._topBannerY(w, L), (L ? L.leftBottom + 12 : 0));
-      } else {
-        const leftEdge = L ? L.bx + L.leftW + 10 : 16;
-        const rightEdge = L ? L.rc.panelX - 10 : w - 16;
-        const gapW = Math.max(180, rightEdge - leftEdge);
-        maxBoxW = gapW;
-        maxTextW = Math.max(120, gapW - 28);
-        cx = (leftEdge + rightEdge) / 2;
-        by = 12;
-      }
+      maxBoxW = Math.max(160, w - 32);
+      maxTextW = Math.max(120, maxBoxW - 32);
+      cx = w / 2;
+      by = Math.max(12, (L && L.leftBottom ? L.leftBottom + 12 : 12));
     }
     
     let bfs = Math.max(10, Math.round((portrait ? 10 : 12) * this._scale()));
@@ -3376,34 +3361,19 @@ export class Hud {
       }
     }
 
-    
-    const teamY = narrowCoop ? 86 : 28;
-    ctx.textAlign = 'center';
-    ctx.font = `bold 16px ${T.font}`;
-    this._readable(ctx, `击杀 ${extra.kills}`, w / 2, teamY, HUD_BRIGHT.ink);
-    const mm = Math.floor(extra.time / 60), ss = Math.floor(extra.time % 60);
-    ctx.font = `12px ${T.font}`;
-    this._readable(ctx, `${mm}:${ss.toString().padStart(2, '0')} · ${extra.phase}`, w / 2, teamY + (narrowCoop ? 18 : 19), HUD_BRIGHT.inkSoft);
-
     if (extra.evacuating && !extra.finished) {
+      ctx.textAlign = 'center';
       ctx.font = `bold 27px ${T.font}`;
-      this._readable(ctx, `撤离 ${Math.ceil(extra.remain)}`, w / 2, teamY + (narrowCoop ? 50 : 52), HUD_BRIGHT.accent);
+      this._readable(ctx, `撤离 ${Math.ceil(extra.remain)}`, w / 2, narrowCoop ? 92 : 42, HUD_BRIGHT.accent);
     }
 
     this._renderBossBar(ctx, w, h, extra);
     this._renderBanner(ctx, w, h);
-    this._renderCombo(ctx, w, { x: w - 20, y: 104, flashY: 104 });
-    this._renderKillFeed(ctx, w, 128 + Math.round(148 * CONFIG.world.height / CONFIG.world.width) + 12);
+    this._renderCombo(ctx, w, { x: w - 18, y: 38, flashY: 38 });
     this._renderStreakEnd(ctx, w, h);
     this._renderActionLabelBacking(ctx, w, h, players.length);
     for (const p of players) this._renderSkill(ctx, w, h, p.id, p.skill, players.length, p.wreck);
-    if (players[0] && !players[0].wreck) this._renderBuffBars(ctx, 20, 122, players[0].buffs);
-    
-    
-    if (players[1] && !players[1].wreck) this._renderBuffBars(ctx, w - 286, 122, players[1].buffs);
     this._renderCoopStatus(ctx, w, h, players, extra);
-
-    this._renderMinimap(ctx, w, players[0].ship, mapGen, players.map((p) => p.ship), 128, extra, players.map((p) => !!p.wreck));
 
     if (extra.race) {
       const left = extra.race.buildEnd - extra.time;
@@ -3781,11 +3751,14 @@ export class Hud {
     if (this.hurtFx > 0) {
       const k = this.hurtFx;
       ctx.save();
-      const hg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.40, w / 2, h / 2, Math.max(w, h) * 0.72);
+      const hg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.54, w / 2, h / 2, Math.max(w, h) * 0.78);
       hg.addColorStop(0, tokAlpha(C.cinnabar, 0));
-      hg.addColorStop(1, tokAlpha(C.cinnabar, (0.09 * k).toFixed(3)));
+      hg.addColorStop(1, tokAlpha(C.cinnabar, (0.14 * k).toFixed(3)));
       ctx.fillStyle = hg;
       ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = tokAlpha(C.cinnabarHi, (0.32 * k).toFixed(3));
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
       ctx.restore();
     }
     if (this.castFx > 0) {
@@ -3904,44 +3877,165 @@ export class Hud {
       ctx.font = `bold 12px ${T.font}`;
       ctx.fillStyle = C.bone;
       _snapText(ctx, `Lv ${extra.level || 1}`, bx, by + bh + xh + 21);
-      ctx.font = `bold 11px ${T.font}`;
-      ctx.fillStyle = C.brassHi;
-      _snapText(ctx, String(extra.phase || ''), bx + 44, by + bh + xh + 21);
       ctx.restore();
     }
-    
-    const pw = portrait ? 128 : 164;
-    const ph = portrait ? 40 : 42;
-    const px = w - (portrait ? 10 : 16) - pw;
-    const py = by;
-    this._plate(ctx, px, py, pw, ph, 0.9, 8);
-    const mm2 = Math.floor((this.time || 0) / 60), ss2 = Math.floor((this.time || 0) % 60);
-    const timeStr = `${String(mm2).padStart(2, '0')}:${String(ss2).padStart(2, '0')}`;
-    ctx.save();
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = C.brass;
-    ctx.font = `bold 9px ${T.font}`;
-    _snapText(ctx, '击杀', px + 14, py + 14);
-    ctx.fillStyle = C.bone;
-    ctx.font = `bold 14px ${T.font}`;
-    _snapText(ctx, String(this.score || 0), px + 14, py + 29);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = C.brassHi;
-    ctx.font = `bold 13px ${T.font}`;
-    _snapText(ctx, timeStr, px + pw - 14, py + 14);
-    const remain = Math.max(0, CONFIG.run.duration - (this.time || 0));
-    ctx.fillStyle = C.boneDim;
-    ctx.font = `bold 9px ${T.font}`;
-    _snapText(ctx, `距风暴 ${Math.ceil(remain)}s`, px + pw - 14, py + 29);
-    ctx.restore();
-    
     this._renderBanner(ctx, w, h);
   }
 
   
+  _renderMinimalCombatHud(ctx, w, h, ship, mapGen, extra) {
+    const T = theme();
+    const f = CONFIG.feedback;
+    this._checkEvoReady(extra && extra.weapons, 0);
+    
+    const va = (extra && extra.light ? f.vignetteAlpha * 0.42 : f.vignetteAlpha) * 0.72;
+    const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.40, w / 2, h / 2, Math.max(w, h) * 0.74);
+    vg.addColorStop(0, tokAlpha(C.inkWash, 0));
+    vg.addColorStop(1, tokAlpha(C.inkWash, va));
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, w, h);
+    this._renderWeather(ctx, w, h, extra);
+    this._renderAnomalyOverlay(ctx, w, h);
+    this._renderSurgeEdge(ctx, w, h, extra);
+
+    const portrait = w < 520;
+    const tight = h < 470;
+    const bx = portrait ? 12 : 16;
+    const by = portrait ? 8 : 12;
+    const badge = portrait ? 34 : 38;
+    const barX = bx + badge + 8;
+    const bw = portrait ? Math.max(100, Math.min(170, w - barX - 14)) : Math.min(210, Math.max(150, w * 0.22));
+    const bh = 12, xh = 5;
+    const hpK = Math.max(0, ship.hp / (ship.maxHp || CONFIG.ship.hp));
+
+    this._renderShipBadge(ctx, bx + badge / 2, by + badge / 2, badge / 2, ship, extra, hpK);
+    GaugeBar(ctx, { x: barX - 2, y: by - 2, w: bw + 4, h: bh + 4 }, {
+      value: hpK, fill: hpK > 0.35 ? C.wave : C.cinnabar, danger: hpK <= 0.35,
+      ticks: 10, frame: true, frameAlpha: 0.92, frameWidth: 1.3, hi: C.bone,
+    });
+    
+    if (hpK <= 0.3 && !ship.wreck) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(barX - 2, by - 2, bw + 4, bh + 4);
+      ctx.clip();
+      ctx.strokeStyle = tokAlpha(C.inkWash, 0.62);
+      ctx.lineWidth = 1.4;
+      for (let d = -bh; d < bw + bh; d += 6) {
+        ctx.beginPath();
+        ctx.moveTo(barX + d, by + bh + 2);
+        ctx.lineTo(barX + d + bh + 4, by - 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    
+    ctx.save();
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.font = `bold 10px ${T.font}`;
+    ctx.fillStyle = tokAlpha(C.inkWash, 0.75);
+    _snapText(ctx, `${Math.round(hpK * 100)}%`, barX + bw - 4, by + bh / 2 + 1.5);
+    ctx.fillStyle = C.bone;
+    _snapText(ctx, `${Math.round(hpK * 100)}%`, barX + bw - 4, by + bh / 2 + 0.5);
+    ctx.restore();
+
+    
+    if (hpK <= 0.3 && !ship.wreck) {
+      const pulse = 0.5 + 0.5 * Math.sin(this.time * 7);
+      const k = 1 - hpK / 0.3;
+      ctx.save();
+      const lv = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.54, w / 2, h / 2, Math.max(w, h) * 0.78);
+      lv.addColorStop(0, tokAlpha(C.cinnabar, 0));
+      lv.addColorStop(1, tokAlpha(C.cinnabar, (0.06 + 0.07 * pulse) * (0.45 + 0.55 * k)));
+      ctx.fillStyle = lv;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalAlpha = 0.32 + 0.24 * pulse;
+      ctx.strokeStyle = tokAlpha(C.cinnabarHi, 0.7);
+      ctx.lineWidth = 3;
+      ctx.strokeRect(3, 3, w - 6, h - 6);
+      ctx.restore();
+    }
+
+    const labelY = by + badge + 6;
+    const xy = by + 20;
+    if (extra) {
+      const xk = Math.max(0, Math.min(1, extra.xp / Math.max(1, extra.nextXp)));
+      GaugeBar(ctx, { x: barX - 2, y: xy - 2, w: bw + 4, h: xh + 4 }, {
+        value: xk, fill: C.brass, ticks: 10, frame: true, frameAlpha: 0.86, frameWidth: 1.1, hi: C.brassHi,
+      });
+      const lvTagW = 52, lvTagH = 22;
+      this._paperTag(ctx, barX, labelY, lvTagW, lvTagH, { fill: C.paperHi, accent: C.brass });
+      ctx.save();
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.font = `bold 9px ${T.font}`;
+      ctx.fillStyle = C.boneDim;
+      _snapText(ctx, 'Lv', barX + 11, labelY + lvTagH / 2 + 1);
+      ctx.font = `bold 15px ${T.font}`;
+      ctx.fillStyle = C.bone;
+      _snapText(ctx, `${extra.level}`, barX + 27, labelY + lvTagH / 2 + 1, 22);
+      ctx.restore();
+    }
+    const statusY = labelY + 28;
+    const statuses = this._statusList(ship, extra, null);
+    const sl = this._statusLayout(statuses, Math.max(120, bw + badge), statusY);
+    const L = {
+      bx, by, badge, barX, bw, bh, xh, xy, labelY,
+      statuses, statusY, statusH: sl.height, sl,
+      leftBottom: statusY + sl.height + 6,
+    };
+    this._lastLayout = { portrait, L, rc: { portrait, tight } };
+    this._renderStatusBadges(ctx, L, T, extra && extra.images && extra.images.p20);
+
+    const comboY = tight ? 30 : 38;
+    if (extra && extra.surge) {
+      this._renderSurge(ctx, w, { x: w - 18, y: comboY + 16 }, extra);
+      if (this.combo >= 3) this._renderCombo(ctx, w, { x: w - 18, y: comboY + 54, flashY: comboY + 54 });
+    } else {
+      this._renderCombo(ctx, w, { x: w - 18, y: comboY, flashY: comboY });
+    }
+    this._renderBossBar(ctx, w, h, extra);
+
+    if (extra && extra.evacuating && !extra.finished) {
+      const remain = Math.max(0, extra.remain);
+      const eg = extra.endgame || null;
+      const ey = tight ? 84 : 86;
+      const ew = tight ? 168 : 184, eh = tight ? 38 : 42;
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      this._plate(ctx, w / 2 - ew / 2, ey, ew, eh, 0.88, 8);
+      ctx.fillStyle = C.brassHi;
+      ctx.font = `bold ${tight ? 20 : 22}px ${FONT.data}`;
+      _snapText(ctx, eg ? `${eg.short} ${Math.ceil(remain)}` : `撤离 ${Math.ceil(remain)}`, w / 2, ey + eh / 2 - 3);
+      ctx.fillStyle = C.boneDim;
+      ctx.font = `bold 9px ${T.font}`;
+      _snapText(ctx, eg ? `${eg.name} · 拿回战果` : '撑住，把构筑带回家', w / 2, ey + eh - 9, ew - 12);
+      ctx.restore();
+    }
+
+    this._renderBanner(ctx, w, h);
+    this._renderStreakEnd(ctx, w, h);
+    this._renderSkill(ctx, w, h, 0, extra && extra.skill, 1, extra && extra.wreck);
+    this._renderOverlay(ctx, w, h, extra);
+    this._renderOpeningCue(ctx, w, h, extra);
+
+    if (!CONFIG.debug || !CONFIG.debug.showStats) return;
+    ctx.textAlign = 'left';
+    ctx.font = '12px monospace';
+    ctx.fillStyle = tokAlpha(C.waveHi, 0.55);
+    const v = mapGen.validationReport;
+    const spd = Math.round(Math.sqrt(ship.vx * ship.vx + ship.vy * ship.vy));
+    _snapText(ctx, `fps=${this.fps} tpl=${mapGen.map.template} seed=${mapGen.map.seed} reroll=${mapGen.rerolls}`,
+      20, h - 16);
+    _snapText(ctx, `ship=(${Math.round(ship.x)},${Math.round(ship.y)}) spd=${spd} wave=(${Math.round(ship.wavePush.x)},${Math.round(ship.wavePush.y)})`,
+      20, h - 32);
+  }
+
   renderScreen(ctx, w, h, ship, mapGen, shark, extra) {
     if (this.modalCompact) { this._renderModalHud(ctx, w, h, ship, extra); return; }
+    if (this._minimalCombat !== false) { this._renderMinimalCombatHud(ctx, w, h, ship, mapGen, extra); return; }
     const T = theme();
     const f = CONFIG.feedback;
     this._checkEvoReady(extra && extra.weapons, 0);

@@ -6,6 +6,7 @@
 
 import { COLOR as C, alpha, FONT } from './tokens.js';
 import { cutPath } from './components.js';
+import { SEMANTICS } from '../readability.js';
 
 const TAU = Math.PI * 2;
 
@@ -157,13 +158,14 @@ export function playerBullet(ctx, x, y, angle, opts = {}) {
   const heavy = !!opts.heavy;
   const len = r * (heavy ? 3.4 : 2.35);
   const w = r * (heavy ? 1.35 : 1.05);
+  const sem = SEMANTICS.friendly;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   
-  ctx.globalAlpha *= 0.65;
-  ctx.strokeStyle = heavy ? '#bfe8ff' : C.bone;
-  ctx.lineWidth = heavy ? 2.0 : 1.6;
+  ctx.globalAlpha *= 0.72;
+  ctx.strokeStyle = heavy ? '#BFE8FF' : sem.accent;
+  ctx.lineWidth = heavy ? 2.2 : 1.8;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(-len - r * (heavy ? 2.6 : 1.5), -w * 0.34);
@@ -172,34 +174,42 @@ export function playerBullet(ctx, x, y, angle, opts = {}) {
   ctx.lineTo(-len * 0.55, w * 0.14);
   ctx.stroke();
   
-  ctx.globalAlpha = 0.95;
+  ctx.globalAlpha = 1;
   ctx.beginPath();
-  ctx.moveTo(len * 0.92, 0);
-  ctx.lineTo(-len * 0.38, -w);
-  ctx.lineTo(-len * 0.62, 0);
-  ctx.lineTo(-len * 0.38, w);
+  ctx.moveTo(len * 0.96, 0);
+  ctx.lineTo(-len * 0.38, -w * 1.06);
+  ctx.lineTo(-len * 0.64, 0);
+  ctx.lineTo(-len * 0.38, w * 1.06);
   ctx.closePath();
-  ctx.fillStyle = alpha(C.shadow, 0.85);
+  ctx.fillStyle = alpha(C.shadow, 0.9);
   ctx.fill();
   
-  ctx.fillStyle = heavy ? '#dff6ff' : (opts.evolved ? C.brassHi : C.bone);
+  ctx.fillStyle = heavy ? '#EAFBFF' : (opts.evolved ? sem.accent : sem.color);
   ctx.beginPath();
-  ctx.moveTo(len * 0.82, 0);
-  ctx.lineTo(-len * 0.34, -w * 0.78);
-  ctx.lineTo(-len * 0.52, 0);
-  ctx.lineTo(-len * 0.34, w * 0.78);
+  ctx.moveTo(len * 0.86, 0);
+  ctx.lineTo(-len * 0.34, -w * 0.8);
+  ctx.lineTo(-len * 0.54, 0);
+  ctx.lineTo(-len * 0.34, w * 0.8);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = C.ink;
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = sem.outline.split(' ')[0] || C.ink;
+  ctx.lineWidth = 1.9;
   ctx.lineJoin = 'round';
   ctx.stroke();
   
-  ctx.fillStyle = heavy ? '#8fe8ff' : (opts.follow ? C.cinnabarHi : C.brass);
+  ctx.fillStyle = heavy ? '#8FE8FF' : (opts.follow ? C.cinnabarHi : C.brass);
   diamond(ctx, len * 0.10, 0, r * 0.58, r * 0.36);
   ctx.fill();
-  ctx.strokeStyle = alpha(C.ink, 0.8);
-  ctx.lineWidth = 0.9;
+  ctx.strokeStyle = alpha(C.ink, 0.88);
+  ctx.lineWidth = 1.0;
+  ctx.stroke();
+  
+  ctx.globalAlpha *= 0.9;
+  ctx.strokeStyle = sem.color;
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(len * 0.55, 0);
+  ctx.lineTo(len * 0.1, 0);
   ctx.stroke();
   ctx.restore();
 }
@@ -207,25 +217,23 @@ export function playerBullet(ctx, x, y, angle, opts = {}) {
 
 
 export function enemyBullet(ctx, x, y, angle, r, type, t = 0) {
-  
-  
+  const sem = SEMANTICS.enemy;
   r = r * 1.18;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.save();
-  ctx.globalAlpha *= 0.52;
+  ctx.globalAlpha *= 0.58;
   ctx.fillStyle = C.shadow;
   ctx.beginPath();
-  ctx.arc(0, 0, r * 1.62, 0, TAU);
+  ctx.arc(0, 0, r * 1.72, 0, TAU);
   ctx.fill();
   ctx.restore();
   if (type === 'ink') {
     
-    ctx.globalAlpha *= 0.95;
-    
-    ctx.strokeStyle = alpha(C.cinnabar, 0.5);
-    ctx.lineWidth = 1.4;
+    ctx.globalAlpha *= 0.96;
+    ctx.strokeStyle = alpha(sem.color, 0.55);
+    ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
     ctx.moveTo(-r * 0.9, 0);
@@ -237,7 +245,7 @@ export function enemyBullet(ctx, x, y, angle, r, type, t = 0) {
     const spikes = 7;
     for (let i = 0; i < spikes * 2; i++) {
       const a = (i / (spikes * 2)) * TAU + t * 0.7;
-      const rr = i % 2 === 0 ? r * 1.32 : r * 0.82;
+      const rr = i % 2 === 0 ? r * 1.36 : r * 0.84;
       pts.push([Math.cos(a) * rr * 1.08, Math.sin(a) * rr * 0.92]);
     }
     ctx.beginPath();
@@ -245,12 +253,12 @@ export function enemyBullet(ctx, x, y, angle, r, type, t = 0) {
     ctx.closePath();
     ctx.fillStyle = C.ink2;
     ctx.fill();
-    ctx.strokeStyle = C.cinnabarHi;
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = sem.color;
+    ctx.lineWidth = 2.2;
     ctx.lineJoin = 'miter';
     ctx.stroke();
-    ctx.strokeStyle = alpha(C.bone, 0.55);
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = alpha(sem.color, 0.85);
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(-r * 0.45, -r * 0.2);
     ctx.lineTo(r * 0.35, 0);
@@ -258,39 +266,58 @@ export function enemyBullet(ctx, x, y, angle, r, type, t = 0) {
     ctx.stroke();
   } else {
     
-    ctx.globalAlpha *= 0.95;
-    ctx.strokeStyle = alpha(C.bone, 0.62);
-    ctx.lineWidth = 1.4;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 16.3 + x * 0.05);
+    
+    ctx.globalAlpha *= 0.9;
+    ctx.strokeStyle = alpha(sem.accent, 0.72);
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.moveTo(-r * 1.1, -r * 0.34);
-    ctx.lineTo(-r * 3.3, -r * 0.34);
-    ctx.moveTo(-r * 1.1, r * 0.34);
-    ctx.lineTo(-r * 3.3, r * 0.34);
+    ctx.arc(0, 0, r * (1.55 + 0.16 * pulse), 0, TAU);
     ctx.stroke();
     
+    ctx.fillStyle = alpha(sem.color, 0.85);
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + 0.78;
+      ctx.save();
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.moveTo(r * 0.88, 0);
+      ctx.lineTo(r * 1.42, -r * 0.2);
+      ctx.lineTo(r * 1.25, 0);
+      ctx.lineTo(r * 1.42, r * 0.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    
     ctx.beginPath();
-    ctx.moveTo(r * 1.65, 0);
-    ctx.lineTo(-r * 0.95, -r * 1.02);
-    ctx.lineTo(-r * 0.35, 0);
-    ctx.lineTo(-r * 0.95, r * 1.02);
-    ctx.closePath();
-    ctx.fillStyle = alpha(C.ink, 0.86);
+    ctx.arc(0, 0, r * 1.05, 0, TAU);
+    ctx.fillStyle = C.ink2;
     ctx.fill();
-    ctx.fillStyle = C.bone;
+    ctx.strokeStyle = sem.color;
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+    ctx.strokeStyle = alpha(C.inkWash, 0.9);
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(r * 1.28, 0);
-    ctx.lineTo(-r * 0.62, -r * 0.68);
-    ctx.lineTo(-r * 0.18, 0);
-    ctx.lineTo(-r * 0.62, r * 0.68);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = C.cinnabarHi;
-    ctx.lineWidth = 1.6;
-    ctx.lineJoin = 'miter';
+    ctx.arc(0, 0, r * 1.28, 0, TAU);
     ctx.stroke();
     
-    ctx.fillStyle = C.cinnabar;
-    diamond(ctx, r * 0.28, 0, r * 0.3, r * 0.3);
+    ctx.fillStyle = alpha(sem.accent, 0.92);
+    ctx.beginPath();
+    ctx.moveTo(r * 0.62, 0);
+    ctx.lineTo(-r * 0.34, -r * 0.42);
+    ctx.lineTo(-r * 0.12, 0);
+    ctx.lineTo(-r * 0.34, r * 0.42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = alpha(C.inkWash, 0.85);
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+    
+    ctx.fillStyle = sem.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.34 + 0.8 * pulse, 0, TAU);
     ctx.fill();
   }
   ctx.restore();

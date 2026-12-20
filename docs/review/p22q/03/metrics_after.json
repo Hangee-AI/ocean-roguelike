@@ -1,0 +1,663 @@
+{
+  "viewports": {
+    "1280x720": {
+      "layout": {
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        },
+        "safe": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "layout": {
+          "dash": {
+            "x": 1154,
+            "y": 670,
+            "r": 24
+          },
+          "charge": null,
+          "skill": {
+            "x": 1228,
+            "y": 668,
+            "r": 28
+          }
+        },
+        "pause": {
+          "x": 614,
+          "y": 54,
+          "w": 52,
+          "h": 24
+        },
+        "boss": {
+          "x": 490,
+          "y": 648,
+          "w": 300,
+          "h": 48,
+          "portrait": false
+        },
+        "hud_obstacles": 4,
+        "inBounds": [
+          {
+            "name": "pause",
+            "ok": true,
+            "r": {
+              "name": "pause",
+              "x": 614,
+              "y": 54,
+              "w": 52,
+              "h": 24
+            }
+          },
+          {
+            "name": "boss",
+            "ok": true,
+            "r": {
+              "name": "boss",
+              "x": 490,
+              "y": 648,
+              "w": 300,
+              "h": 48
+            }
+          },
+          {
+            "name": "right_hud",
+            "ok": true,
+            "r": {
+              "name": "right_hud",
+              "x": 1120,
+              "y": 14,
+              "w": 150,
+              "h": 64
+            }
+          },
+          {
+            "name": "dash",
+            "ok": true,
+            "r": {
+              "name": "dash",
+              "x": 1154,
+              "y": 670,
+              "r": 24
+            }
+          },
+          {
+            "name": "skill",
+            "ok": true,
+            "r": {
+              "name": "skill",
+              "x": 1228,
+              "y": 668,
+              "r": 28
+            }
+          }
+        ],
+        "overlaps": [],
+        "minimal": true
+      },
+      "errors": []
+    },
+    "960x540": {
+      "layout": {
+        "viewport": {
+          "w": 960,
+          "h": 540
+        },
+        "safe": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "layout": {
+          "dash": {
+            "x": 834,
+            "y": 490,
+            "r": 24
+          },
+          "charge": null,
+          "skill": {
+            "x": 908,
+            "y": 488,
+            "r": 28
+          }
+        },
+        "pause": {
+          "x": 454,
+          "y": 54,
+          "w": 52,
+          "h": 24
+        },
+        "boss": {
+          "x": 330,
+          "y": 468,
+          "w": 300,
+          "h": 48,
+          "portrait": false
+        },
+        "hud_obstacles": 4,
+        "inBounds": [
+          {
+            "name": "pause",
+            "ok": true,
+            "r": {
+              "name": "pause",
+              "x": 454,
+              "y": 54,
+              "w": 52,
+              "h": 24
+            }
+          },
+          {
+            "name": "boss",
+            "ok": true,
+            "r": {
+              "name": "boss",
+              "x": 330,
+              "y": 468,
+              "w": 300,
+              "h": 48
+            }
+          },
+          {
+            "name": "right_hud",
+            "ok": true,
+            "r": {
+              "name": "right_hud",
+              "x": 800,
+              "y": 14,
+              "w": 150,
+              "h": 64
+            }
+          },
+          {
+            "name": "dash",
+            "ok": true,
+            "r": {
+              "name": "dash",
+              "x": 834,
+              "y": 490,
+              "r": 24
+            }
+          },
+          {
+            "name": "skill",
+            "ok": true,
+            "r": {
+              "name": "skill",
+              "x": 908,
+              "y": 488,
+              "r": 28
+            }
+          }
+        ],
+        "overlaps": [],
+        "minimal": true
+      },
+      "errors": []
+    },
+    "844x390": {
+      "layout": {
+        "viewport": {
+          "w": 844,
+          "h": 390
+        },
+        "safe": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "layout": {
+          "dash": {
+            "x": 718,
+            "y": 340,
+            "r": 24
+          },
+          "charge": null,
+          "skill": {
+            "x": 792,
+            "y": 338,
+            "r": 28
+          }
+        },
+        "pause": {
+          "x": 396,
+          "y": 54,
+          "w": 52,
+          "h": 24
+        },
+        "boss": {
+          "x": 272,
+          "y": 318,
+          "w": 300,
+          "h": 48,
+          "portrait": false
+        },
+        "hud_obstacles": 4,
+        "inBounds": [
+          {
+            "name": "pause",
+            "ok": true,
+            "r": {
+              "name": "pause",
+              "x": 396,
+              "y": 54,
+              "w": 52,
+              "h": 24
+            }
+          },
+          {
+            "name": "boss",
+            "ok": true,
+            "r": {
+              "name": "boss",
+              "x": 272,
+              "y": 318,
+              "w": 300,
+              "h": 48
+            }
+          },
+          {
+            "name": "right_hud",
+            "ok": true,
+            "r": {
+              "name": "right_hud",
+              "x": 684,
+              "y": 14,
+              "w": 150,
+              "h": 58
+            }
+          },
+          {
+            "name": "dash",
+            "ok": true,
+            "r": {
+              "name": "dash",
+              "x": 718,
+              "y": 340,
+              "r": 24
+            }
+          },
+          {
+            "name": "skill",
+            "ok": true,
+            "r": {
+              "name": "skill",
+              "x": 792,
+              "y": 338,
+              "r": 28
+            }
+          }
+        ],
+        "overlaps": [],
+        "minimal": true
+      },
+      "errors": []
+    }
+  },
+  "bosses": {
+    "reef@1280x720": {
+      "prep": {
+        "type": "reef",
+        "name": "珊瑚礁母",
+        "state": "telegraph",
+        "attack": "sector",
+        "telegraph": 1.1,
+        "timer": 0.77
+      },
+      "errors": [],
+      "phase": {
+        "enraged": true,
+        "tide": true,
+        "phase": 2,
+        "state": "telegraph"
+      }
+    },
+    "reef@960x540": {
+      "prep": {
+        "type": "reef",
+        "name": "珊瑚礁母",
+        "state": "telegraph",
+        "attack": "sector",
+        "telegraph": 1.1,
+        "timer": 0.77
+      },
+      "errors": []
+    },
+    "reef@844x390": {
+      "prep": {
+        "type": "reef",
+        "name": "珊瑚礁母",
+        "state": "telegraph",
+        "attack": "sector",
+        "telegraph": 1.1,
+        "timer": 0.77
+      },
+      "errors": []
+    },
+    "ice@1280x720": {
+      "prep": {
+        "type": "ice",
+        "name": "冰海巨鲸",
+        "state": "telegraph",
+        "attack": "charge",
+        "telegraph": 1.05,
+        "timer": 0.72
+      },
+      "errors": [],
+      "phase": {
+        "enraged": true,
+        "tide": true,
+        "phase": 2,
+        "state": "telegraph"
+      }
+    },
+    "ice@960x540": {
+      "prep": {
+        "type": "ice",
+        "name": "冰海巨鲸",
+        "state": "telegraph",
+        "attack": "charge",
+        "telegraph": 1.05,
+        "timer": 0.72
+      },
+      "errors": []
+    },
+    "ice@844x390": {
+      "prep": {
+        "type": "ice",
+        "name": "冰海巨鲸",
+        "state": "telegraph",
+        "attack": "charge",
+        "telegraph": 1.05,
+        "timer": 0.72
+      },
+      "errors": []
+    },
+    "village@1280x720": {
+      "prep": {
+        "type": "village",
+        "name": "焚村海妖",
+        "state": "telegraph",
+        "attack": "fire",
+        "telegraph": 1.1,
+        "timer": 0.77
+      },
+      "errors": [],
+      "phase": {
+        "enraged": true,
+        "tide": true,
+        "phase": 2,
+        "state": "telegraph"
+      }
+    },
+    "village@960x540": {
+      "prep": {
+        "type": "village",
+        "name": "焚村海妖",
+        "state": "telegraph",
+        "attack": "fire",
+        "telegraph": 1.1,
+        "timer": 0.77
+      },
+      "errors": []
+    },
+    "village@844x390": {
+      "prep": {
+        "type": "village",
+        "name": "焚村海妖",
+        "state": "telegraph",
+        "attack": "fire",
+        "telegraph": 1.1,
+        "timer": 0.77
+      },
+      "errors": []
+    },
+    "graveyard@1280x720": {
+      "prep": {
+        "type": "graveyard",
+        "name": "沉船缝合怪",
+        "state": "telegraph",
+        "attack": "volley",
+        "telegraph": 1.1,
+        "timer": 0.77
+      },
+      "errors": [],
+      "phase": {
+        "enraged": true,
+        "tide": true,
+        "phase": 2,
+        "state": "telegraph"
+      }
+    },
+    "graveyard@960x540": {
+      "prep": {
+        "type": "graveyard",
+        "name": "沉船缝合怪",
+        "state": "telegraph",
+        "attack": "volley",
+        "telegraph": 1.1,
+        "timer": 0.77
+      },
+      "errors": []
+    },
+    "graveyard@844x390": {
+      "prep": {
+        "type": "graveyard",
+        "name": "沉船缝合怪",
+        "state": "telegraph",
+        "attack": "volley",
+        "telegraph": 1.1,
+        "timer": 0.77
+      },
+      "errors": []
+    },
+    "trench@1280x720": {
+      "prep": {
+        "type": "trench",
+        "name": "裂谷之喉",
+        "state": "telegraph",
+        "attack": "ring",
+        "telegraph": 1.1,
+        "timer": 0.77
+      },
+      "errors": [],
+      "phase": {
+        "enraged": true,
+        "tide": true,
+        "phase": 2,
+        "state": "telegraph"
+      }
+    },
+    "trench@960x540": {
+      "prep": {
+        "type": "trench",
+        "name": "裂谷之喉",
+        "state": "telegraph",
+        "attack": "ring",
+        "telegraph": 1.1,
+        "timer": 0.77
+      },
+      "errors": []
+    },
+    "trench@844x390": {
+      "prep": {
+        "type": "trench",
+        "name": "裂谷之喉",
+        "state": "telegraph",
+        "attack": "ring",
+        "telegraph": 1.1,
+        "timer": 0.77
+      },
+      "errors": []
+    }
+  },
+  "special": {
+    "telegraph": {
+      "threatCount": 5,
+      "labels": [
+        "电鳗蓄电",
+        "河豚引爆",
+        "裂礁冲刺",
+        "精英·雷躯",
+        "精英·唤潮"
+      ]
+    },
+    "edge": {
+      "threatCount": 3,
+      "labels": [
+        "裂礁冲刺",
+        "精英·断潮猎手",
+        "电鳗蓄电"
+      ]
+    },
+    "errors": []
+  },
+  "telegraphs": {
+    "min": {
+      "name": "游鱼冲刺 dashWindup",
+      "sec": 0.36
+    },
+    "under03": [],
+    "all": [
+      {
+        "name": "游鱼冲刺 dashWindup",
+        "sec": 0.36
+      },
+      {
+        "name": "铁甲鱼压击 armored pressTime",
+        "sec": 0.42
+      },
+      {
+        "name": "梭鱼突刺 swift chargeWindup",
+        "sec": 0.46
+      },
+      {
+        "name": "旧巨兽 enrageTelegraph",
+        "sec": 0.6
+      },
+      {
+        "name": "灯鮟鱇墨袭 ink charge",
+        "sec": 0.68
+      },
+      {
+        "name": "灯鮟鱇诱灯 lure charge",
+        "sec": 0.7
+      },
+      {
+        "name": "电鳗蓄电 eel charge",
+        "sec": 0.72
+      },
+      {
+        "name": "灯鮟鱇召唤 summon charge",
+        "sec": 0.8
+      },
+      {
+        "name": "潮喷贝 siphon charge",
+        "sec": 0.9
+      },
+      {
+        "name": "断潮猎手 reaver charge",
+        "sec": 0.9
+      },
+      {
+        "name": "旧巨兽 telegraph",
+        "sec": 0.9
+      },
+      {
+        "name": "精英唤潮 tideSummonCharge",
+        "sec": 0.95
+      },
+      {
+        "name": "裂礁鱼冲撞 rammer windup",
+        "sec": 0.95
+      },
+      {
+        "name": "鸣潮鱼 herald charge",
+        "sec": 1
+      },
+      {
+        "name": "令旗官 warden pulseCharge",
+        "sec": 1
+      },
+      {
+        "name": "礁甲卫 bulwark charge",
+        "sec": 1
+      },
+      {
+        "name": "Boss reef enrageTelegraph",
+        "sec": 1
+      },
+      {
+        "name": "Boss ice enrageTelegraph",
+        "sec": 1
+      },
+      {
+        "name": "Boss village enrageTelegraph",
+        "sec": 1
+      },
+      {
+        "name": "Boss graveyard enrageTelegraph",
+        "sec": 1
+      },
+      {
+        "name": "Boss trench enrageTelegraph",
+        "sec": 1
+      },
+      {
+        "name": "精英雷躯 staticCharge",
+        "sec": 1.05
+      },
+      {
+        "name": "Boss ice telegraph",
+        "sec": 1.05
+      },
+      {
+        "name": "Boss ice iceFalls warning",
+        "sec": 1.05
+      },
+      {
+        "name": "Boss reef telegraph",
+        "sec": 1.1
+      },
+      {
+        "name": "Boss village telegraph",
+        "sec": 1.1
+      },
+      {
+        "name": "Boss graveyard telegraph",
+        "sec": 1.1
+      },
+      {
+        "name": "Boss trench telegraph",
+        "sec": 1.1
+      },
+      {
+        "name": "Boss trench falls warning",
+        "sec": 1.1
+      },
+      {
+        "name": "精英毒棘 venomCd? (接触光环)",
+        "sec": 1.8
+      },
+      {
+        "name": "河豚引爆 fuse",
+        "sec": 2.2
+      }
+    ],
+    "bossGuard": {
+      "hold": true,
+      "budget": 0,
+      "bossState": "telegraph"
+    },
+    "errors": []
+  },
+  "simulations": {
+    "gray": "dense_1280x720_gray.jpg",
+    "deuteranopia": "dense_1280x720_deuteranopia.jpg",
+    "protanopia": "dense_1280x720_protanopia.jpg"
+  }
+}
