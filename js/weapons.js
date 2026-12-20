@@ -3002,6 +3002,8 @@ export class Trawl {
     this.tick = 0;
     this.phase = 0;
     this.snag = null;
+    this.sweepT = 0;
+    this.sweepFx = null;
     this._geom = null;
   }
 
@@ -3029,6 +3031,7 @@ export class Trawl {
 
   update(dt, fishes, events) {
     this.phase += dt;
+    this.sweepT = Math.max(0, this.sweepT - dt);
     if (this.snag) {
       this.snag.t -= dt;
       if (this.snag.t <= 0) this.snag = null;
@@ -3046,6 +3049,7 @@ export class Trawl {
     const pull = this.evolved ? evo.evoTrawlPull : w.snagPull;
     let caught = 0;
     let first = null;
+    const caughtList = [];
     for (const f of fishes) {
       if (f.dead) continue;
       const rx = f.x - g.ox, ry = f.y - g.oy;
@@ -3053,6 +3057,7 @@ export class Trawl {
       if (along < -6 || along > g.len) continue;
       if (Math.abs(-rx * g.dy + ry * g.dx) > g.half + f.radius) continue;
       caught++;
+      caughtList.push(f);
       if (!first) first = f;
       
       const tAlong = Math.max(0, Math.min(g.len, along));
@@ -3077,6 +3082,32 @@ export class Trawl {
         type: 'netSnag', x: first.x, y: first.y, count: caught,
         evolved: this.evolved,
       });
+    }
+    const sweepMin = w.sweepMin || 3;
+    if (this.level >= (w.sweepLevel || 2) && caught >= sweepMin) {
+      let cx = 0, cy = 0, n = 0;
+      for (const f of caughtList) { if (!f.dead) { cx += f.x; cy += f.y; n++; } }
+      if (n > 0) {
+        cx /= n; cy /= n;
+        const sweepR = (w.sweepRadius[lv] || 80) * (this.evolved ? 1.15 : 1) * (this.ship.rangeMul || 1);
+        const sweepDmg = Math.round((w.sweepDmg[lv] || 10) * (this.evolved ? 1.25 : 1) * (this.dmgMul || 1));
+        for (const f of fishes) {
+          if (f.dead) continue;
+          const dx = f.x - cx, dy = f.y - cy;
+          const dd = Math.hypot(dx, dy);
+          if (dd > sweepR + f.radius) continue;
+          if (!caughtList.includes(f)) continue;
+          hurt(f, sweepDmg, events, this.ship.playerId, 'trawlSweep');
+          if (!f.dead && !f.knockImmune && dd > 1) {
+            const k = Math.min(1, 34 / dd);
+            f.x += dx * k; f.y += dy * k;
+          }
+          f.slowT = Math.max(f.slowT || 0, w.slow);
+        }
+        this.sweepT = 0.28;
+        this.sweepFx = { x: cx, y: cy, r: sweepR };
+        events.push({ type: 'netSweep', x: cx, y: cy, r: sweepR, count: n, evolved: this.evolved });
+      }
     }
   }
 
@@ -3167,6 +3198,21 @@ export class Trawl {
         ctx.lineTo(lx + Math.cos(a) * 11 * (1 - k * 0.4), ly + Math.sin(a) * 11 * (1 - k * 0.4));
         ctx.stroke();
       }
+    }
+    if (this.sweepT > 0 && this.sweepFx) {
+      const k = Math.max(0, Math.min(1, this.sweepT / 0.28));
+      const sx = this.sweepFx.x - cam.x, sy = this.sweepFx.y - cam.y;
+      ctx.globalAlpha = 0.7 * k;
+      ctx.strokeStyle = this.evolved ? '#ffe2a8' : '#d8f6ec';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(sx, sy, this.sweepFx.r * (0.45 + 0.55 * (1 - k)), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 0.4 * k;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(sx, sy, this.sweepFx.r * (0.7 + 0.3 * (1 - k)), 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -3454,6 +3500,7 @@ export class WhaleOil {
     this.sprayT = 0;
     this.spray = null;
     this.phase = 0;
+    this.shotCount = 0;
   }
 
   setLevel(lv) {
@@ -3485,6 +3532,7 @@ export class WhaleOil {
     });
     this.spray = { angle: ang, range, half, evolved: this.evolved };
     this.sprayT = 0.34;
+    const coneFish = [];
     for (const f of fishes) {
       if (f.dead) continue;
       const dx = f.x - s.x, dy = f.y - s.y;
@@ -3494,6 +3542,7 @@ export class WhaleOil {
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       if (Math.abs(diff) > half + (f.radius / Math.max(1, d)) * 0.6) continue;
+      coneFish.push(f);
       applyStatus(f, 'oil', {
         events, playerId: pid, evolved: this.evolved,
         mods: s.statusMods, x: f.x, y: f.y,
@@ -3505,14 +3554,34 @@ export class WhaleOil {
     const pools = this.evolved ? evo.evoOilPools : 1;
     const r0 = w.slickR[lv] * (this.evolved ? 1.12 : 1);
     const t0 = w.slickTime[lv];
+    const poolPts = [];
     for (let i = 0; i < pools; i++) {
       const dist = range * (i === 0 ? 0.54 : 0.84);
       const off = i === 0 ? 0 : (i % 2 ? 1 : -1) * half * 0.32;
       const px = s.x + Math.cos(ang + off) * dist;
       const py = s.y + Math.sin(ang + off) * dist;
+      poolPts.push({ x: px, y: py });
       statusSystem.spawnOil(px, py, r0 * (i === 0 ? 1 : 0.78), t0 * (i === 0 ? 1 : 0.8), {
         playerId: pid,
       });
+    }
+    
+    this.shotCount += 1;
+    const igniteEvery = Math.max(1, w.igniteEvery || 2);
+    const igniteOn = this.evolved
+      || (this.level >= (w.igniteLevel || 2) && this.shotCount % igniteEvery === 0);
+    if (igniteOn) {
+      for (const f of coneFish) {
+        if (f.dead) continue;
+        applyStatus(f, 'burn', {
+          events, playerId: pid, evolved: this.evolved,
+          mods: s.statusMods, fishes, x: f.x, y: f.y,
+        });
+      }
+      for (const pt of poolPts) {
+        statusSystem.igniteAt(pt.x, pt.y, r0 * 1.1, { events, fishes, playerId: pid });
+      }
+      events.push({ type: 'oilIgnite', x: s.x, y: s.y, angle: ang, range, half, evolved: this.evolved });
     }
   }
 
@@ -3887,6 +3956,7 @@ export class Tether {
   lateUpdate(dt, fishes, events) {
     for (const f of fishes) {
       if ((f._tetherSlamT || 0) > 0) f._tetherSlamT = Math.max(0, f._tetherSlamT - dt);
+      if ((f.tetherT || 0) > 0) f.tetherT = Math.max(0, f.tetherT - dt);
     }
     if (!this.links.length) return;
     const w = CONFIG.weapons.tether;
@@ -3906,9 +3976,11 @@ export class Tether {
         L.ang += dt * 1.7 * (i % 2 ? 1 : -1);
         ang = L.ang;
       } else {
-        ang = (s.angle || 0) + (i - (n - 1) / 2) * 0.72;
+        ang = (s.angle || 0) + (i - (n - 1) / 2) * (w.bowSpread || 0.34);
       }
       const rr = w.anchorR[lv] * (this.evolved ? evo.evoTetherOrbit : 1) + i * 14;
+      f.tetherT = Math.max(f.tetherT || 0, w.exposeTime || 0.45);
+      f.tetherAmp = Math.max(f.tetherAmp || 0, w.exposeAmp || 0.18);
       const ax = s.x + Math.cos(ang) * rr;
       const ay = s.y + Math.sin(ang) * rr;
       const dx = ax - f.x, dy = ay - f.y;

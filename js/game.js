@@ -66,7 +66,7 @@ import { drawIcon as drawSvgIcon, hasSvgIcon } from './design/icons.js';
 import { theme } from './theme.js';
 import { hitProfile, feedbackSpec, WEAPON_SRC, FEEDBACK_TIERS, WEAPON_FAMILIES } from './feedback.js';
 import { ART, biomeArt, hexA as artHexA, inkStroke } from './artstyle.js';
-import { cardRule, cardVerb, card3Signature } from './cards3.js';
+import { cardRule, cardVerb, card3Signature, CARD_HEAL } from './cards3.js';
 import { ENCOUNTERS, buildEncounterChoices } from './encounters.js';
 
 
@@ -2418,9 +2418,7 @@ export class Game {
       if (cur <= 0 || cur >= max) continue;
       const card = { kind: id, id };
       if (!this._choiceLegal(p, card)) continue;
-      let desc = W[id].desc || '升级';
-      if (id === 'broadside') desc = `每舷 ${W.broadside.shots[cur]} 发 · 伤害 ${W.broadside.damage[cur]}`;
-      else if (id === 'sail') desc = `极速 +${Math.round(W.sail.speedBonus[cur] * 100)}%`;
+      const desc = cardRule(id, cur + 1, W) || W[id].desc || '升级';
       return {
         kind: id, id, title: W[id].name || id, desc,
         level: `Lv${cur} → Lv${cur + 1}`,
@@ -2435,20 +2433,17 @@ export class Game {
     return [
       {
         kind: 'repair', id: 'repair', title: '船体修理',
-        desc: '抢修 30% 船体解毒解电 · 马上再战',
-        rule: cardRule('repair', 1), verb: '抢修',
+        desc: cardRule('repair', 1), rule: cardRule('repair', 1), verb: '抢修',
         level: '消耗品', filler: true,
       },
       {
         kind: 'repair2', id: 'repair2', title: '应急修补',
-        desc: '应急修补 20% 船体 · 立刻再战',
-        rule: cardRule('repair2', 1), verb: '抢修',
+        desc: cardRule('repair2', 1), rule: cardRule('repair2', 1), verb: '抢修',
         level: '消耗品', filler: true,
       },
       {
         kind: 'repair3', id: 'repair3', title: '应急补给',
-        desc: '应急补给 10% 船体 · 立刻再战',
-        rule: cardRule('repair3', 1), verb: '抢修',
+        desc: cardRule('repair3', 1), rule: cardRule('repair3', 1), verb: '抢修',
         level: '消耗品', filler: true,
       },
     ];
@@ -2690,31 +2685,6 @@ export class Game {
         title: `${e.branch ? '分支进化' : '进化'} · ${e.name}`,
         desc: e.desc || e.lore || '形态质变',
         level: '形态质变', evoName: e.name,
-      });
-    }
-    
-    if (!p.cleaver.evolved && w.cleaver >= evo.weaponLv && w.ram >= evo.passiveLv) {
-      out.push({
-        kind: 'cleaver', id: 'evolveCleaver', evolve: true, icon: 'evo_cleaver',
-        title: '进化 · 回澜斩',
-        desc: '满势重斩化作环身回澜波；冲刺回斩一并触发，蓄势更稳',
-        level: '形态质变',
-      });
-    }
-    if (!p.tether.evolved && w.tether >= evo.weaponLv && w.tide >= evo.passiveLv) {
-      out.push({
-        kind: 'tether', id: 'evolveTether', evolve: true, icon: 'evo_tether',
-        title: '进化 · 绞海双索',
-        desc: '双索绕船绞拽；拖撞更重，并把拖到的冻鱼直接撞碎',
-        level: '形态质变',
-      });
-    }
-    if (!p.ricochet.evolved && w.ricochet >= evo.weaponLv && w.ember >= evo.passiveLv) {
-      out.push({
-        kind: 'ricochet', id: 'evolveRicochet', evolve: true, icon: 'evo_ricochet',
-        title: '进化 · 裂潮轮刃',
-        desc: '双刃回旋齐发；潮爆点燃邻近油污并给周围鱼挂燃烧',
-        level: '形态质变',
       });
     }
     return out;
@@ -3111,7 +3081,7 @@ export class Game {
     pool.push({
       kind: 'repair', id: 'repair',
       title: '船体修理',
-      desc: `立即回复 ${Math.round(CONFIG.items.repair * 100)}% 船体 · 解毒/解电`,
+      desc: cardRule('repair', 1, W),
       level: '消耗品',
     });
     const BF = CONFIG.buildFocus || {};
@@ -3144,7 +3114,6 @@ export class Game {
         c.verb = cardVerb(c.id);
         c.rule = cardRule(c.id, 1, W);
         c.desc = c.rule;
-        if (c.id === 'repair') c.desc = `立即回复 ${Math.round(CONFIG.items.repair * 100)}% 船体 · ${c.rule}`;
         return c;
       }
       const cur = w[id] | 0;
@@ -3507,7 +3476,7 @@ export class Game {
       p.weapons[ch.id]++;
       this._syncWeaponMods(p);
     } else if (ch.filler || String(ch.id).indexOf('repair') === 0) {
-      const k = ch.id === 'repair' ? 0.3 : ch.id === 'repair2' ? 0.2 : 0.1;
+      const k = CARD_HEAL[ch.id] || 0.1;
       p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * k);
       p._repairPicks = (p._repairPicks || 0) + 1;
     }

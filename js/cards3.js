@@ -62,6 +62,12 @@ export function cardVerb(id) {
 }
 
 
+export const CARD_HEAL = Object.freeze({ repair: 0.30, repair2: 0.20, repair3: 0.10 });
+export function cardHealPct(id) {
+  return Math.round((CARD_HEAL[id] || 0) * 100);
+}
+
+
 
 export function cardRule(id, nextLv = 1, Wc = null) {
   const w = Wc || W();
@@ -120,7 +126,10 @@ export function cardRule(id, nextLv = 1, Wc = null) {
     }
     case 'trawl': {
       const len = (cfg.length || [0])[i] || 0;
-      return nextLv <= 1 ? '拖网：开船绕鱼群，用船尾兜一遍' : `网更长：${len}，绕大圈兜鱼`;
+      const sweepLv = cfg.sweepLevel || 2;
+      if (nextLv <= 1) return '拖网：开船绕鱼群，用船尾兜一遍';
+      if (nextLv < sweepLv) return `网更长：${len}，绕大圈兜鱼`;
+      return `拖网收束：网长 ${len}，兜住 ${cfg.sweepMin || 3} 条即收网爆一圈`;
     }
     case 'depthcharge': {
       const dm = (cfg.damage || [0])[i] || 0;
@@ -128,38 +137,56 @@ export function cardRule(id, nextLv = 1, Wc = null) {
     }
     case 'whaleoil': {
       const rg = (cfg.range || [0])[i] || 0;
-      return nextLv <= 1 ? '喷鲸油：朝前泼油，把鱼留在油里' : `油更远：射程 ${rg}，先泼油再引火`;
+      const igniteLv = cfg.igniteLevel || 2;
+      if (nextLv <= 1) return '喷鲸油：朝前泼油减速，把鱼留在油里';
+      if (nextLv < igniteLv) return `油更远：射程 ${rg}，先泼油等回火`;
+      return `喷油回火：射程 ${rg}，每 ${cfg.igniteEvery || 2} 喷点燃油膜`;
+    }
+    case 'cleaver': {
+      const dm = (cfg.damage || [0])[i] || 0;
+      const rg = (cfg.range || [0])[i] || 0;
+      return nextLv <= 1 ? '斩浪斧：船速蓄势，贴脸横斩；冲刺追加回斩' : `蓄势更沉：横扫 ${dm}·射程 ${rg}，冲刺回斩`;
+    }
+    case 'tether': {
+      const hold = (cfg.hold || [0])[i] || 0;
+      const slam = (cfg.slam || [0])[i] || 0;
+      return nextLv <= 1 ? '缚潮索：钉住最硬的鱼拖到船头，钉身易伤' : `拖得更久：钉身 ${hold}s·拖撞 ${slam}`;
+    }
+    case 'ricochet': {
+      const bn = (cfg.bounces || [0])[i] || 0;
+      const bd = (cfg.burstDmg || [0])[i] || 0;
+      return nextLv <= 1 ? '回潮刃：弹射烙印，带印鱼死时潮爆' : `多弹一次：弹射 ${bn}·潮爆 ${bd}`;
     }
     case 'sail': {
       const b = (cfg.speedBonus || [0.06])[i] || 0.06;
       return `拉满帆绕后：航速 +${pct(b)}，甩开追兵`;
     }
     case 'compass':
-      return '校罗盘引雷：连锁范围 +15%，往湿鱼堆劈';
+      return `校罗盘引雷：${cfg.desc || '雷击连锁更远'}`;
     case 'ram':
-      return '包撞角：贴船就撞，把追兵顶开';
+      return `包撞角：${cfg.desc || '贴船就撞，把追兵顶开'}`;
     case 'net':
-      return '补渔网闷烧：烧更久、油更稠，留鱼在火里';
+      return `补渔网：${cfg.desc || '燃烧与油污更久'}`;
     case 'school':
-      return '练群游：召唤物更疼，咬到就湿身';
+      return `练群游：${cfg.desc || '召唤物更疼，咬到就湿身'}`;
     case 'tide':
-      return '借潮汐控场：涡更大、湿更久，守涡心打';
+      return `借潮汐控场：${cfg.desc || '湿身/冻结更稳'}`;
     case 'keel':
-      return '换龙骨：冲撞更狠、碎冰更痛，贴脸冲';
+      return `换龙骨：${cfg.desc || '冲撞更狠、碎冰更痛'}`;
     case 'loader':
-      return '练装填：击沉就回填，贴舷连续开火';
+      return `练装填：${cfg.desc || '击沉就回填，贴舷连续开火'}`;
     case 'ember':
-      return '铺余烬：烧着的鱼点着旁边一串';
+      return `铺余烬：${cfg.desc || '烧着的鱼点着旁边一串'}`;
     case 'undertow':
-      return '放暗流：冲刺落点把鱼群往回拖';
+      return `放暗流：${cfg.desc || '冲刺落点把鱼群往回拖'}`;
     case 'barnacle':
-      return '敷藤壶：撞船的鱼被拖慢并吃易伤';
+      return `敷藤壶：${cfg.desc || '撞船的鱼被拖慢并吃易伤'}`;
     case 'repair':
-      return '抢修 30% 船体解毒解电 · 马上再战';
+      return `抢修 ${cardHealPct('repair')}% 船体解毒解电 · 马上再战`;
     case 'repair2':
-      return '应急修补 20% 船体 · 立刻再战';
+      return `应急修补 ${cardHealPct('repair2')}% 船体 · 立刻再战`;
     case 'repair3':
-      return '应急补给 10% 船体 · 立刻再战';
+      return `应急补给 ${cardHealPct('repair3')}% 船体 · 立刻再战`;
     default:
       return String(cfg.desc || '拿取后立刻生效');
   }

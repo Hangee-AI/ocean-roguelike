@@ -1,0 +1,26 @@
+{
+  "root": "/tmp/ocean-base",
+  "result": {
+    "whaleoil": {
+      "burnAfterFirst": false,
+      "burnAfterSecond": false,
+      "burnLv1": false,
+      "burnEvolvedFirst": false,
+      "igniteEvents": 0
+    },
+    "tether": {
+      "linked": true,
+      "angleDiff": 0,
+      "tetherT": 0,
+      "tetherAmp": 0
+    },
+    "trawl": {
+      "sweepEvents": 0,
+      "damage": 150,
+      "sweepT": 0,
+      "hasSweepFx": false
+    },
+    "errs": []
+  },
+  "pageErrs": []
+}

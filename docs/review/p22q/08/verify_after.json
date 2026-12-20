@@ -1,0 +1,26 @@
+{
+  "root": "/workspace/ocean-roguelike",
+  "result": {
+    "whaleoil": {
+      "burnAfterFirst": false,
+      "burnAfterSecond": true,
+      "burnLv1": false,
+      "burnEvolvedFirst": true,
+      "igniteEvents": 1
+    },
+    "tether": {
+      "linked": true,
+      "angleDiff": 0,
+      "tetherT": 0.45,
+      "tetherAmp": 0.18
+    },
+    "trawl": {
+      "sweepEvents": 3,
+      "damage": 280,
+      "sweepT": 0.28,
+      "hasSweepFx": true
+    },
+    "errs": []
+  },
+  "pageErrs": []
+}

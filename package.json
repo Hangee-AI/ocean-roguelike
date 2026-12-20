@@ -5,7 +5,7 @@
   "type": "module",
   "description": "怒潮孤帆 · 抖音小游戏工程（无运行时 npm 依赖）",
   "scripts": {
-    "check:text": "node tools/check_text_values.mjs",
+    "check:text": "node tools/check_text_values.mjs && node tools/check_content_single_source.mjs",
     "check:pack": "node server/package-check.mjs",
     "pack:check": "node server/package-check.mjs",
     "test:server": "node --test server/test/*.test.mjs",

@@ -164,18 +164,18 @@ export const FISH_AI = {
 
 export function fishDamageMul(f) {
   if (!f) return 1;
-  if (f.kind === 'armored' && f.brace > 0) return FISH_BEHAVIOR.armored.braceMul;
-  if (f.kind === 'elite' && f.affix === 'shell' && f.brace > 0) return FISH_BEHAVIOR.elite.shellBraceMul;
-  if (f.kind === 'rammer' && (f.stunT || 0) > 0) return FISH_AI.rammer.stunDmgMul;
-  if (f.kind === 'elite') {
-    const mul = newEliteDamageMul(f);
-    if (mul !== 1) {
-      if ((f.barnacleT || 0) > 0) return mul * (1 + (f.barnacleAmp || 0));
-      return mul;
-    }
+  let mul = 1;
+  let early = false;
+  if (f.kind === 'armored' && f.brace > 0) { mul = FISH_BEHAVIOR.armored.braceMul; early = true; }
+  else if (f.kind === 'elite' && f.affix === 'shell' && f.brace > 0) { mul = FISH_BEHAVIOR.elite.shellBraceMul; early = true; }
+  else if (f.kind === 'rammer' && (f.stunT || 0) > 0) { mul = FISH_AI.rammer.stunDmgMul; early = true; }
+  else if (f.kind === 'elite') {
+    const m = newEliteDamageMul(f);
+    if (m !== 1) mul = m;
   }
-  if ((f.barnacleT || 0) > 0) return 1 + (f.barnacleAmp || 0);
-  return 1;
+  if (!early && (f.barnacleT || 0) > 0) mul *= 1 + (f.barnacleAmp || 0);
+  if ((f.tetherT || 0) > 0) mul *= 1 + (f.tetherAmp || 0);
+  return mul;
 }
 
 
