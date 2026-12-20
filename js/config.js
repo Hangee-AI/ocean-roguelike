@@ -588,7 +588,7 @@ export const CONFIG = {
       firstEvolution: [65, 80],
       eliteOrEncounter: [90, 110],
       bossEnter: [135, 150],
-      evacAt: 165,
+      evacAt: 170,
       settleAt: 180,
       openingHintFadeBy: 20,       
       openingTipLead: 0,        
@@ -597,7 +597,7 @@ export const CONFIG = {
       minEliteOrEventBefore90: 1, 
       minEvolveRateBefore90: 0.70,
     },
-    evacuateAt: 165,     
+    evacuateAt: 170,     
     tideAt: 60,          
     vortexAt: 120,       
     

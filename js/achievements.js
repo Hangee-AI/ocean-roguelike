@@ -24,11 +24,11 @@ const MAP_ACH = [
 
 export const ACHIEVEMENTS = [
   
-  { id: 'first_win', name: '首次归航', desc: '第一次成功撤离', hint: '撑到 3:00 并成功撤离', img: 'ach_first_win' },
+  { id: 'first_win', name: '首次归航', desc: '第一次成功撤离', hint: '撑到 2:50 撤离并成功归航', img: 'ach_first_win' },
   { id: 'no_item_win', name: '赤手归航', desc: '一局不消耗任何道具并撤离', hint: '不点任何道具，撑到撤离', img: 'ach_no_item_win' },
   { id: 'triple_evo', name: '三度蜕变', desc: '单局完成 3 次进化', hint: '同一局里凑齐 3 条进化线', img: 'ach_triple_evo' },
   { id: 'ice_survive', name: '冰海余生', desc: '在冰裂海峡成功撤离', hint: '抵达冰裂海峡并撑到撤离', img: 'ach_ice_survive' },
-  { id: 'boss_slayer', name: '猎兽人', desc: '斩杀一次深海巨兽或沉船母巢', hint: '2:45 后在安全圈中心击杀 BOSS', img: 'ach_boss_slayer' },
+  { id: 'boss_slayer', name: '猎兽人', desc: '斩杀一次深海巨兽或沉船母巢', hint: '2:20 后巨兽上涌，在安全圈中心斩杀 BOSS', img: 'ach_boss_slayer' },
   { id: 'kill_300', name: '血染航路', desc: '单局击杀 300 条鱼', hint: '把怪海清到 300 杀', img: 'ach_kill_300' },
   { id: 'endless_5min', name: '不肯靠岸', desc: '无尽模式坚持到 5:00', hint: '在无尽航行中活过 5 分钟', img: 'ach_endless_5min' },
   { id: 'all_fish', name: '博物志', desc: '图鉴收录全部 9 种鱼', hint: '在不同阶段把 9 种鱼都击杀一次', img: 'ach_all_fish' },
@@ -73,7 +73,7 @@ export const ACHIEVEMENTS = [
   { id: 'world_first_light', name: '第一道航迹', desc: '在海图上定位第一片海域', hint: '进入海图，点亮珊瑚礁湖', img: 'compass' },
   { id: 'world_two_seas', name: '雾里两盏灯', desc: '定位 2 片海域', hint: '追查线索，点亮第二片海', img: 'recon' },
   { id: 'world_five_seas', name: '五海通图', desc: '定位全部 5 片海域', hint: '把五片海的迷雾全部推开', img: 'evolve' },
-  { id: 'world_first_clear', name: '首航归港', desc: '首次测绘通关任意海域', hint: '撑到 2:45 并成功撤离', img: 'anchor' },
+  { id: 'world_first_clear', name: '首航归港', desc: '首次测绘通关任意海域', hint: '撑到 2:50 撤离并成功测绘', img: 'anchor' },
   { id: 'world_ending', name: '航线收束', desc: '走完五区主线，看到结局', hint: '通关渔村浅滩的终局航次', img: 'evacuate' },
   
   { id: 'world_all_blueprints', name: '图纸齐全', desc: '集齐五张海域图纸', hint: '首通五片海，带回全部图纸', img: 'relic' },

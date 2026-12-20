@@ -387,8 +387,31 @@ export class Result {
   }
 
   
+  _buildLine(s) {
+    const wv = (s && s.weapons) || {};
+    const parts = [];
+    const seen = new Set();
+    for (const [id, label] of BUILD_LABEL) {
+      const lv = wv[id] | 0;
+      if (lv <= 0) continue;
+      seen.add(id);
+      parts.push(`${label}${lv >= 5 ? '★' : ''}${lv}`);
+    }
+    for (const id of Object.keys(wv)) {
+      const lv = wv[id] | 0;
+      if (lv <= 0 || seen.has(id)) continue;
+      const nm = WEAPON_NAME[id] || PASSIVE_NAME[id] || (CONFIG.weapons[id] && CONFIG.weapons[id].name) || id;
+      parts.push(`${nm}${lv >= 5 ? '★' : ''}${lv}`);
+    }
+    const evo = (s && s.evoList && s.evoList.length)
+      ? s.evoList.map((e) => e && e.name).filter(Boolean)
+      : ((s && s.evoNames) || []).filter(Boolean);
+    if (evo.length) parts.push(`进化 ${evo.join('/')}`);
+    return parts.join(' · ');
+  }
+
   _simpleSummary(s) {
-    if (!s) return { cause: '', highlight: '', next: '' };
+    if (!s) return { cause: '', highlight: '', build: '', next: '' };
     const evo = (s.evoNames || []).filter(Boolean);
     const bits = [];
     const h = this._highlight;
@@ -403,7 +426,8 @@ export class Result {
       : (s.cause || '船体耗尽');
     const next = String(s.nextTip || '').replace(/^下局：/, '')
       || (s.win ? '换个流派或换艘船，再冲更高分' : '先保船体，再围绕主武器凑进化');
-    return { cause, highlight, next };
+    const build = this._buildLine(s) || '开场舷炮';
+    return { cause, highlight, build, next };
   }
 
   _renderSimpleSummary(ctx, s, x, y, w, opts = {}) {
@@ -411,17 +435,18 @@ export class Result {
     const rows = [
       [s.win ? '战果' : '死因', sum.cause],
       ['亮点', sum.highlight],
+      ['构筑', sum.build],
       ['下局', sum.next],
     ];
     const fs = opts.portrait ? 13 : 14;
-    const rowH = opts.compact ? 30 : 36;
+    const rowH = opts.compact ? 28 : 34;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     for (let i = 0; i < rows.length; i++) {
       const ry = y + i * rowH;
       if (i > 0) {
         ctx.fillStyle = tokAlpha(C.paperShadow, 0.42);
-        ctx.fillRect(Math.round(x), Math.round(ry - 7), Math.round(w), 1);
+        ctx.fillRect(Math.round(x), Math.round(ry - 6), Math.round(w), 1);
       }
       ctx.fillStyle = i === 0 && !s.win ? C.cinnabar : C.cinnabarDim;
       ctx.font = `bold 11px ${FONT.body}`;

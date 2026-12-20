@@ -17,7 +17,7 @@ const TEXTS = {
   target: {
     
     at: 18,
-    text: '前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:45 撤离',
+    text: '前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:50 撤离',
     color: '#ffe0a0', long: true,
   },
 };
@@ -71,7 +71,7 @@ export class Onboarding {
     this.novice = !!novice && careerRuns < NOVICE_RUNS;
     // P22-Q04：教学只在首局出现；第二局起自动跳过（不依赖玩家是否看完/是否坏档）
     this.firstRun = this.novice && careerRuns < 1;
-    this.goal = goal || '活到 2:45 撤离，把这一潮带回来的东西带回港';
+    this.goal = goal || '活到 2:50 撤离，把这一潮带回来的东西带回港';
     this._seen = readSeen();
     this._lastAt = -99;
     this._closeCallDone = false;
@@ -84,7 +84,7 @@ export class Onboarding {
     if (this.active && !this._seen.target) {
       const t = TEXTS.target;
       
-      const text = this.goal ? `${this.goal} · 撑到 2:45 撤离` : t.text;
+      const text = this.goal ? `${this.goal} · 撑到 2:50 撤离` : t.text;
       this.tips.push({ key: 'target', at: t.at, text, color: t.color, long: !!t.long });
     }
   }

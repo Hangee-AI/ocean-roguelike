@@ -975,7 +975,8 @@ export class BiomeBoss {
       ? Math.max(0, this.timer / 1.6) * 0.85
       : 0.6 + 0.4 * k;
     
-    const portraitImg = images && images.get ? images.get(`p20Boss_${this.type}`) : null;
+    // P24 视觉线「珊瑚礁母」接入点（待接）：p24Boss_* ready 后优先于 p20 立绘
+    const portraitImg = images && images.get ? (images.get(`p24Boss_${this.type}`) || images.get(`p20Boss_${this.type}`)) : null;
     if (!portraitImg) this._drawBody(ctx, t);
     this._drawPortrait(ctx, t, images);
     ctx.restore();
@@ -1427,7 +1428,7 @@ export class BiomeBoss {
   _drawPortrait(ctx, t, images) {
     const imgs = images || this._images;
     if (!imgs || !imgs.get) return;
-    const img = imgs.get(`p20Boss_${this.type}`);
+    const img = imgs.get(`p24Boss_${this.type}`) || imgs.get(`p20Boss_${this.type}`);
     if (!img) return;
     const baseA = ctx.globalAlpha;
     const deadK = this.state === 'dead' ? Math.max(0, this.timer / 1.6) : 1;

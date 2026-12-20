@@ -2239,10 +2239,13 @@ export class FishSchool {
 
       
       
-      const art = this.artFish !== false && look && look.art && images && images.get(look.art)
+      // P24 视觉线「敌人」接入点（待接）：p24Enemy_<kind> ready 后优先于旧贴图/程序绘制
+      const p24Enemy = this.artFish !== false && images && images.get(`p24Enemy_${f.kind}`)
         && !(f.kind === 'elite' && NEW_ELITE_AFFIXES[f.affix]);
+      const art = p24Enemy || (this.artFish !== false && look && look.art && images && images.get(look.art)
+        && !(f.kind === 'elite' && NEW_ELITE_AFFIXES[f.affix]));
       if (art && typeof art === 'object') {
-        this._drawFishArt(ctx, f, r, art, look);
+        this._drawFishArt(ctx, f, r, art, look || KIND_LOOK.common);
       } else {
 
       if (f.kind === 'swift') {

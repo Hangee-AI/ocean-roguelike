@@ -3815,8 +3815,10 @@ export class Game {
   
   _winNextTip() {
     const p = this.players && this.players[0];
-    const hasEvo = p && this._evolvedCount && this._evolvedCount(p) > 0;
-    if (!hasEvo) return '下局：围绕一件主武器升满并凑齐被动，1:20 前完成进化';
+    const evoN = p && this._evolvedCount ? this._evolvedCount(p) : 0;
+    if (!evoN) return '下局：围绕一件主武器升满并凑齐被动，1:20 前完成进化';
+    if (!this.bossKilled) return '下局：2:20 巨兽上涌后绕到力竭窗口再集火，斩杀可多带遗物';
+    if (evoN < 2) return '下局：给主武器再留一张配套被动，第二进化能把火力抬一档';
     return '下局：换个流派或换艘船，再冲更高分';
   }
 
@@ -7338,7 +7340,7 @@ export class Game {
         
         if (this.settings.vibrate) this.platform.vibrate('medium');
         
-        const runAway = this.onboarding && this.onboarding.novice ? ' · 打不过就绕圈跑，撑到 3:00 撤离' : '';
+        const runAway = this.onboarding && this.onboarding.novice ? ' · 打不过就绕圈跑，撑到 2:50 撤离' : '';
         this.hud.onEvent({ type: 'banner', text: `水下传来闷响 · ${this.boss.bossName}正在上涌${runAway}`, color: '#ffb48a', long: true });
       }
       if (this.boss) {
@@ -8473,10 +8475,23 @@ export class Game {
     const evoListFor = (q) => {
       if (!q) return [];
       try {
-        return this._evoPathList().filter(([inst]) => q[inst] && q[inst].evolved)
-          .map(([inst, wKey, pKey, needW, wName, pName, evoName]) => ({
-            id: `evo_${wKey}`, weapon: wKey, name: evoName, base: wName, passive: pName,
-          }));
+        const out = [];
+        for (const k of EVO_STATES) {
+          if (!q[k] || !q[k].evolved) continue;
+          const wKey = k === 'cannon' ? 'broadside' : k;
+          const list = EVO_BY_WEAPON[wKey] || [];
+          const wantBranch = q[k].variant === 'branch';
+          const evo = list.find((x) => !!x.branch === wantBranch) || list[0];
+          if (!evo) continue;
+          out.push({
+            id: evo.icon || `evo_${wKey}${wantBranch ? '_branch' : ''}`,
+            weapon: wKey,
+            name: evo.name,
+            base: (CONFIG.weapons[wKey] || {}).name || wKey,
+            passive: (CONFIG.weapons[evo.passive] || {}).name || evo.passive,
+          });
+        }
+        return out;
       } catch (e) { return []; }
     };
     const anomalyInfo = (() => {
