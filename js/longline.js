@@ -7,7 +7,7 @@ import { Archive } from './archive.js';
 import { Career } from './career.js';
 import { evaluate, namesOf } from './achievements.js';
 import { CHALLENGES, CHALLENGE_ORDER, challengeOfMode, ChallengeMode } from './challenges.js';
-import { ENDLESS, EndlessMode } from './endless.js';
+import { ENDLESS, EndlessMode, ENDLESS_MODS, endlessModAt, endlessBossAt } from './endless.js';
 import { BiomeBoss } from './biomeBoss.js';
 import { BIOME_BOSSES } from './content.js';
 import { mulberry32, hashSeed } from './rng.js';
@@ -345,11 +345,11 @@ export class LonglineGame extends Game {
       this.onboarding.novice = false;
       this._runTips = [];
       if (this.hud) this.hud.intro = null;
-      this._banner(`每日潮汐 · 今日种子 ${plan.seed}｜词缀「${plan.affixName}」｜契约 ${plan.contractText}`, '#8fd6e8', true);
+      this._banner(`每日潮汐 · 今日种子 ${plan.seed}｜词缀「${plan.affixText || plan.affixName}」｜契约 ${plan.contractText}｜${plan.rewardText || '今日首次计遗物'}`, '#8fd6e8', true);
     } else if (id === ENDLESS.id) {
       this.mode = new EndlessMode(base);
       this._llEndless = { limit: ENDLESS.baseDuration, stage: 0 };
-      this._banner('无尽航行 · 3:00 后继续，海况逐段恶化', '#ffb08a', true);
+      this._banner('无尽航行 · 3:00 后继续，每段轮换海况（鱼汛/重浪/疾流/精英潮/静潮）', '#ffb08a', true);
     } else if (ch) {
       this.mode = new ChallengeMode(base, ch);
       this._llChallenge = ch;
@@ -424,7 +424,11 @@ export class LonglineGame extends Game {
       ex.remain = Math.max(0, this._llEndless.limit - this.director.time);
       ex.endless = this._llEndless.stage > 0;
       ex.endlessNext = ex.remain;
-      ex.phase = this._llEndless.stage > 0 ? `无尽 ${this._llEndless.stage}` : ex.phase;
+      const mod = endlessModAt(this._llEndless.stage);
+      ex.endlessMod = mod ? { name: mod.name, rule: mod.rule } : null;
+      ex.phase = this._llEndless.stage > 0
+        ? `无尽 ${this._llEndless.stage}${mod ? ` · ${mod.name}` : ''}`
+        : ex.phase;
     }
     const b = this._b1;
     if (b && b.id === 'boss_rush') {
@@ -633,7 +637,7 @@ export class LonglineGame extends Game {
           p.pendingLevels += BOSS_RUSH.openPicks;
           if (this.levelup && !this.levelup.active) {
             this._openChoices(p, {
-              hint: '海王试炼 · 出征整备（选 2 张）',
+              hint: '海王试炼 · 出征整备（选 1 项）',
             });
           }
         }
@@ -735,7 +739,13 @@ export class LonglineGame extends Game {
       if (t < this._llEndless.limit - 0.001) return; 
       this._llEndless.stage += 1;
       this._llEndless.limit += ENDLESS.segment;
-      this._banner(`无尽 ${this._llEndless.stage} 段 · 海况恶化，继续航行`, '#ffb08a', true);
+      const mod = endlessModAt(this._llEndless.stage);
+      const nextBoss = endlessBossAt(this._llEndless.stage);
+      const bossName = (BIOME_BOSSES[nextBoss] || {}).name || nextBoss;
+      this._banner(
+        `无尽 ${this._llEndless.stage} 段 · ${mod ? `${mod.name}｜${mod.rule}` : '海况轮换'} · 海兽轮换：${bossName}`,
+        '#ffb08a', true
+      );
       if (this.vfx && this.vfx.shock) this.vfx.shock(this.ship.x, this.ship.y, 220, null, 0.6);
       return;
     }
@@ -1387,6 +1397,73 @@ export class LonglineGame extends Game {
     return r;
   }
 
+  _nextUnlockHint() {
+    const ups = (CONFIG.meta && CONFIG.meta.upgrades) || {};
+    const meta = this.meta;
+    if (!meta || typeof meta.level !== 'function') return '';
+    const rows = Object.keys(ups).map((id) => ({ id, ...ups[id], lv: meta.level(id) }));
+    const locked = rows.filter((r) => r.lv < r.max && (String(r.id).endsWith('Unlock') || r.id === 'hull' || r.id === 'sail'));
+    if (!locked.length) return '';
+    const costOf = (r) => (Array.isArray(r.cost) ? (r.cost[r.lv] || 0) : 0);
+    const afford = locked.filter((r) => (meta.relics || 0) >= costOf(r));
+    const pick = afford[0] || locked.slice().sort((a, b) => costOf(a) - costOf(b))[0];
+    const need = Math.max(0, costOf(pick) - (meta.relics || 0));
+    return need > 0 ? `船坞「${pick.name}」还差 ${need} 遗物` : `船坞已可解锁「${pick.name}」`;
+  }
+
+  _modeNextStep() {
+    const modeId = (this.mode && this.mode.id) || 'solo';
+    if (modeId === ENDLESS.id) {
+      const st = (this._llEndless && this._llEndless.stage) || 0;
+      const nextMod = endlessModAt(st + 1);
+      const nextBoss = endlessBossAt(st + 1);
+      const bossName = (BIOME_BOSSES[nextBoss] || {}).name || nextBoss;
+      return { title: `下一局试什么 · 无尽第 ${st + 1} 段「${nextMod ? nextMod.name : '轮换'}」：${nextMod ? nextMod.rule : '换海况'}（海兽 ${bossName}）` };
+    }
+    if (modeId === DAILY_TIDE.id && this._b1 && this._b1.plan) {
+      const plan = this._b1.plan;
+      const sum = tideTodaySummary(this._b1.day);
+      return { title: `下一局试什么 · 今日同种子再战：${plan.contractText}｜词缀「${plan.affixName}」${sum.best ? `（今日最佳 ${sum.best.score}）` : ''}` };
+    }
+    if (this._llChallenge) {
+      const ch = this._llChallenge;
+      return { title: ch.key === 'no_supply'
+        ? '下一局试什么 · 断粮航线没有补给：优先舷炮装填/撞角/寒潮，少拿依赖道具的组合'
+        : '下一局试什么 · 残躯试航先保船体：寒潮/修理包/救生筏，再谈输出' };
+    }
+    if (modeId === 'coop') {
+      return { title: '下一局试什么 · 两船贴近同时冲刺展开潮汐弦，或分头清两侧鱼群' };
+    }
+    if (modeId === 'solo') {
+      const hint = this._nextUnlockHint();
+      return { title: `下一局试什么 · 换一艘船或一条流派再开一局${hint ? `；${hint}` : ''}` };
+    }
+    return null;
+  }
+
+  _pauseTap(x, y) {
+    const b = this._pauseBtns;
+    if (b) {
+      const hit = (r) => {
+        if (!r) return false;
+        const hw = Math.max(r.w, 44), hh = Math.max(r.h, 44);
+        const hx = r.x - (hw - r.w) / 2, hy = r.y - (hh - r.h) / 2;
+        return x >= hx && x <= hx + hw && y >= hy && y <= hy + hh;
+      };
+      if (hit(b.menu) && this.scene === 'game' && !this.finished) {
+        const keep = this.mode && this.mode.id === ENDLESS.id;
+        const b1 = this._b1 && (this._b1.id === DAILY_TIDE.id || this._b1.id === BOSS_RUSH.id);
+        if (keep || b1) {
+          try {
+            this._finishRun(false);
+            this._settleRun();
+          } catch (e) {  }
+        }
+      }
+    }
+    return super._pauseTap(x, y);
+  }
+
   _resultStats(opts = {}) {
     const s = super._resultStats(opts);
     if (!s) return s;
@@ -1434,14 +1511,15 @@ export class LonglineGame extends Game {
       s.b1 = {
         kind: 'daily_tide',
         headline: s.win ? '潮汐完成' : '潮汐中断',
-        sub: `今日种子 ${plan.seed} · 词缀「${plan.affixName}」`,
+        sub: `今日种子 ${plan.seed} · 词缀「${plan.affixText || plan.affixName}」`,
         title: `每日潮汐 · 今日种子 ${plan.seed}`,
         short: first
           ? `首次结果已记录 · 契约 ${plan.contractNames.join('/')} · 今日重玩不计奖励`
           : `今日已挑战 · 本次为练习不计奖励 · 今日最佳 ${sum.best ? sum.best.score : 0}`,
         lines: [
-          `种子 ${plan.seed} · 词缀「${plan.affixName}」`,
+          `种子 ${plan.seed} · 词缀「${plan.affixText || plan.affixName}」`,
           `契约 ${plan.contractText}`,
+          plan.rewardText || '今日首次结果已记录（重玩不计奖励）',
           first ? '今日首次结果已记录（重玩不计奖励）' : `今日已挑战 · 最佳 ${sum.best ? sum.best.score : 0}`,
         ],
       };
@@ -1449,6 +1527,10 @@ export class LonglineGame extends Game {
     if (s && this._pending && this._pending.endgame) {
       const eg = this._buildEndgameView();
       if (eg) s.endgame = eg;
+    }
+    if (s && !(b && b.id === 'boss_rush')) {
+      const ns = this._modeNextStep();
+      if (ns) s.nextStep = ns;
     }
     return s;
   }

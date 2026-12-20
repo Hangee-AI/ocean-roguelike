@@ -34,6 +34,13 @@ export const DAILY_TIDE = {
   name: '每日潮汐',
   desc: '今日固定种子 · 同潮竞速',
   difficulty: '每日',
+  rules: [
+    '每日 0 点固定一个种子与词缀，所有玩家同图同条件',
+    '每日随机 2 条契约（怒潮/疾流/重浪/丰潮/静潮/密雾）叠加到整局',
+    '今日首次结算按丰潮倍率结算遗物；重玩只记最佳分，不计遗物奖励',
+    '本地保留 60 天每日记录：首次结果、尝试次数、最佳分与用时',
+  ],
+  rulesShort: '每日固定种子 + 2 契约 + 固定词缀 · 首次计遗物，重玩记最佳分',
 };
 
 
@@ -99,7 +106,9 @@ export function dailyTidePlan(day = tideDayKey()) {
     contractText: contracts.map((c) => `${c.name}（${c.desc}）`).join(' · '),
     affix,
     affixName: affixMeta ? affixMeta.name : '无',
+    affixText: affixMeta ? `${affixMeta.name}（${affixMeta.tip || ''}）` : '无',
     spawnMul, capMul, speedMul, dmgMul, relicMul, bonusPicks,
+    rewardText: `今日首次结算遗物 ×${Number(relicMul.toFixed(2))}${bonusPicks ? ` · 开局多选 ${bonusPicks} 张` : ''} · 重玩不计遗物、只记最佳分`,
   };
 }
 
