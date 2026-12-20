@@ -1,0 +1,487 @@
+{
+  "version": "P24-BG-v1",
+  "generated_by": "docs/P24/tools/build_bg_layers.py",
+  "baseline": "deliver/P24-integration @ ad412e2",
+  "branch": "deliver/P24-visual",
+  "date": "2026-12-20",
+  "sizes": [
+    "1280x720",
+    "844x390"
+  ],
+  "layers": [
+    "far",
+    "mid",
+    "near",
+    "light",
+    "composite"
+  ],
+  "naming": "docs/P24/bg/<scene-id>/<layer>-<size>.webp",
+  "layer_roles": {
+    "far": "远：天空/远山/巨构/星（不透明铺底；灯窟场景两侧透明给前景）",
+    "mid": "中：海面/船/礁（RGBA，海平线以上透明）",
+    "near": "近：前景浪/雨丝/雾片（RGBA）",
+    "light": "光：灯火/灯塔光/水面光斑（RGBA，screen 或 lighter 叠加）",
+    "composite": "合成预览（RGB，不含 UI）"
+  },
+  "compositing": {
+    "background_fill": "#06161B",
+    "order": [
+      {
+        "layer": "far",
+        "blend": "source-over"
+      },
+      {
+        "layer": "mid",
+        "blend": "source-over"
+      },
+      {
+        "layer": "near",
+        "blend": "source-over"
+      },
+      {
+        "layer": "light",
+        "blend": "screen"
+      }
+    ],
+    "overscan_scale": 1.06,
+    "note": "先铺 #06161B，再按序叠加；各层按 cover 绘制并统一放大 1.06 倍，给视差留边。"
+  },
+  "rotation": {
+    "order": [
+      "ink-tide-home",
+      "leviathan-night",
+      "reef-ring-moon",
+      "lantern-cove"
+    ],
+    "start_scene": "ink-tide-home",
+    "interval_s": 10,
+    "interval_range_s": [
+      8,
+      12
+    ],
+    "crossfade_s": 1.8,
+    "easing": "ease-in-out",
+    "loop": true,
+    "note": "每 10 秒交叉淡入下一场景；淡入期间旧场景继续视差，淡出结束后释放旧场景贴图。"
+  },
+  "lantern": {
+    "breath_period_s": 3.8,
+    "opacity_range": [
+      0.82,
+      1.0
+    ],
+    "second_harmonic_period_s": 6.1,
+    "second_harmonic_weight": 0.3,
+    "min_opacity": 0.82
+  },
+  "degradation": {
+    "reduce_motion": {
+      "rotation": "停止自动轮换，固定 start_scene（或用户手选场景）",
+      "parallax": "全部位移 0，静态合成图",
+      "fog": "雾不流动",
+      "rain": "雨丝不运动",
+      "lantern": "灯火固定 opacity 0.90，不呼吸",
+      "crossfade": "禁用交叉淡入，仅手动切换时瞬时换图"
+    },
+    "low_tier": {
+      "assets": "844x390 档（等比放大）",
+      "layers": "只画 far+mid 两层或单张 composite；不做 4 层视差",
+      "fps": 30,
+      "rotation_interval_s": 10,
+      "crossfade_s": 0.8,
+      "fog": "静态（烘焙在贴图里）",
+      "rain": "关闭独立雨粒子",
+      "lantern": "固定 opacity 0.90，不呼吸",
+      "parallax": "仅整体 ±4px / 24s 缓慢呼吸，或关闭"
+    }
+  },
+  "scenes": [
+    {
+      "id": "ink-tide-home",
+      "name_zh": "墨潮归航",
+      "order": 1,
+      "atmosphere": "残月压在墨青海面上，老船提着一盏暖灯往灯塔方向回港。",
+      "sources": [
+        "assets/keyart.jpg",
+        "docs/P24/assets/backgrounds/bg_menu.png（暗黑色板参照）"
+      ],
+      "palette_stats_1280x720": {
+        "mean_rgb": [
+          22.3,
+          35.0,
+          34.5
+        ],
+        "mean_lum": 0.127,
+        "dark_lt_015_pct": 69.5,
+        "bright_gt_060_pct": 0.9,
+        "p90_lum": 0.25
+      },
+      "files": {
+        "far": {
+          "1280x720": "ink-tide-home/far-1280x720.webp",
+          "844x390": "ink-tide-home/far-844x390.webp"
+        },
+        "mid": {
+          "1280x720": "ink-tide-home/mid-1280x720.webp",
+          "844x390": "ink-tide-home/mid-844x390.webp"
+        },
+        "near": {
+          "1280x720": "ink-tide-home/near-1280x720.webp",
+          "844x390": "ink-tide-home/near-844x390.webp"
+        },
+        "light": {
+          "1280x720": "ink-tide-home/light-1280x720.webp",
+          "844x390": "ink-tide-home/light-844x390.webp"
+        },
+        "composite": {
+          "1280x720": "ink-tide-home/composite-1280x720.webp",
+          "844x390": "ink-tide-home/composite-844x390.webp"
+        }
+      },
+      "motion": {
+        "far": {
+          "x_px_1280": 6,
+          "y_px_1280": 3,
+          "x_ratio_1280": 0.0047,
+          "y_ratio_1280": 0.0042,
+          "period_x_s": 26,
+          "period_y_s": 31,
+          "phase_rad": 0.0,
+          "speed_note": "最慢，远山/巨构/星只做轻微漂移"
+        },
+        "mid": {
+          "x_px_1280": 14,
+          "y_px_1280": 5,
+          "x_ratio_1280": 0.0109,
+          "y_ratio_1280": 0.0069,
+          "period_x_s": 19,
+          "period_y_s": 23,
+          "phase_rad": 0.8,
+          "speed_note": "海面/船/礁跟随，幅度约为 far 的 2.3 倍"
+        },
+        "near": {
+          "x_px_1280": 26,
+          "y_px_1280": 9,
+          "x_ratio_1280": 0.0203,
+          "y_ratio_1280": 0.0125,
+          "period_x_s": 13,
+          "period_y_s": 17,
+          "phase_rad": 1.7,
+          "fog_flow_px_s_1280": 14,
+          "fog_flow_ratio_w_per_s": 0.0109,
+          "fog_direction": "right_to_left",
+          "fog_band_y": [
+            0.5,
+            0.78
+          ],
+          "speed_note": "前景浪/雨/雾片最快；雾带另做 14px/s 横向流动"
+        },
+        "light": {
+          "x_px_1280": 3,
+          "y_px_1280": 2,
+          "period_x_s": 7.6,
+          "period_y_s": 9.2,
+          "phase_rad": 0.0,
+          "breath_period_s": 3.8,
+          "breath_opacity": [
+            0.82,
+            1.0
+          ],
+          "blend": "screen/lighter",
+          "speed_note": "灯火呼吸 3.8s，透明度 0.82–1.0，不闪烁、不熄灭"
+        }
+      }
+    },
+    {
+      "id": "leviathan-night",
+      "name_zh": "沉渊巨影",
+      "order": 2,
+      "atmosphere": "巨兽化作远海的黑色轮廓，只剩船尾一点暖灯在雾里走。",
+      "sources": [
+        "docs/P24/assets/backgrounds/bg_menu.png",
+        "docs/P24/src/raw_bg_menu.jpg",
+        "docs/P24/benchmarks/01-main-menu-1280x720.png"
+      ],
+      "palette_stats_1280x720": {
+        "mean_rgb": [
+          25.0,
+          41.3,
+          40.9
+        ],
+        "mean_lum": 0.148,
+        "dark_lt_015_pct": 62.5,
+        "bright_gt_060_pct": 0.28,
+        "p90_lum": 0.259
+      },
+      "files": {
+        "far": {
+          "1280x720": "leviathan-night/far-1280x720.webp",
+          "844x390": "leviathan-night/far-844x390.webp"
+        },
+        "mid": {
+          "1280x720": "leviathan-night/mid-1280x720.webp",
+          "844x390": "leviathan-night/mid-844x390.webp"
+        },
+        "near": {
+          "1280x720": "leviathan-night/near-1280x720.webp",
+          "844x390": "leviathan-night/near-844x390.webp"
+        },
+        "light": {
+          "1280x720": "leviathan-night/light-1280x720.webp",
+          "844x390": "leviathan-night/light-844x390.webp"
+        },
+        "composite": {
+          "1280x720": "leviathan-night/composite-1280x720.webp",
+          "844x390": "leviathan-night/composite-844x390.webp"
+        }
+      },
+      "motion": {
+        "far": {
+          "x_px_1280": 6,
+          "y_px_1280": 3,
+          "x_ratio_1280": 0.0047,
+          "y_ratio_1280": 0.0042,
+          "period_x_s": 26,
+          "period_y_s": 31,
+          "phase_rad": 0.0,
+          "speed_note": "最慢，远山/巨构/星只做轻微漂移"
+        },
+        "mid": {
+          "x_px_1280": 14,
+          "y_px_1280": 5,
+          "x_ratio_1280": 0.0109,
+          "y_ratio_1280": 0.0069,
+          "period_x_s": 19,
+          "period_y_s": 23,
+          "phase_rad": 0.8,
+          "speed_note": "海面/船/礁跟随，幅度约为 far 的 2.3 倍"
+        },
+        "near": {
+          "x_px_1280": 26,
+          "y_px_1280": 9,
+          "x_ratio_1280": 0.0203,
+          "y_ratio_1280": 0.0125,
+          "period_x_s": 13,
+          "period_y_s": 17,
+          "phase_rad": 1.7,
+          "fog_flow_px_s_1280": 14,
+          "fog_flow_ratio_w_per_s": 0.0109,
+          "fog_direction": "right_to_left",
+          "fog_band_y": [
+            0.58,
+            0.84
+          ],
+          "speed_note": "前景浪/雨/雾片最快；雾带另做 14px/s 横向流动"
+        },
+        "light": {
+          "x_px_1280": 3,
+          "y_px_1280": 2,
+          "period_x_s": 7.6,
+          "period_y_s": 9.2,
+          "phase_rad": 1.3,
+          "breath_period_s": 3.8,
+          "breath_opacity": [
+            0.82,
+            1.0
+          ],
+          "blend": "screen/lighter",
+          "speed_note": "灯火呼吸 3.8s，透明度 0.82–1.0，不闪烁、不熄灭"
+        }
+      }
+    },
+    {
+      "id": "reef-ring-moon",
+      "name_zh": "礁环残月",
+      "order": 3,
+      "atmosphere": "环礁像一圈旧骨沉在雾里，月色冷，船灯暖。",
+      "sources": [
+        "docs/P24/assets/backgrounds/bg_lagoon.png",
+        "docs/P24/src/raw_bg_lagoon.jpg",
+        "docs/P24/scenes/lagoon-scene-1280x720.png"
+      ],
+      "palette_stats_1280x720": {
+        "mean_rgb": [
+          17.5,
+          36.7,
+          40.7
+        ],
+        "mean_lum": 0.129,
+        "dark_lt_015_pct": 71.1,
+        "bright_gt_060_pct": 0.58,
+        "p90_lum": 0.231
+      },
+      "files": {
+        "far": {
+          "1280x720": "reef-ring-moon/far-1280x720.webp",
+          "844x390": "reef-ring-moon/far-844x390.webp"
+        },
+        "mid": {
+          "1280x720": "reef-ring-moon/mid-1280x720.webp",
+          "844x390": "reef-ring-moon/mid-844x390.webp"
+        },
+        "near": {
+          "1280x720": "reef-ring-moon/near-1280x720.webp",
+          "844x390": "reef-ring-moon/near-844x390.webp"
+        },
+        "light": {
+          "1280x720": "reef-ring-moon/light-1280x720.webp",
+          "844x390": "reef-ring-moon/light-844x390.webp"
+        },
+        "composite": {
+          "1280x720": "reef-ring-moon/composite-1280x720.webp",
+          "844x390": "reef-ring-moon/composite-844x390.webp"
+        }
+      },
+      "motion": {
+        "far": {
+          "x_px_1280": 6,
+          "y_px_1280": 3,
+          "x_ratio_1280": 0.0047,
+          "y_ratio_1280": 0.0042,
+          "period_x_s": 26,
+          "period_y_s": 31,
+          "phase_rad": 0.0,
+          "speed_note": "最慢，远山/巨构/星只做轻微漂移"
+        },
+        "mid": {
+          "x_px_1280": 14,
+          "y_px_1280": 5,
+          "x_ratio_1280": 0.0109,
+          "y_ratio_1280": 0.0069,
+          "period_x_s": 19,
+          "period_y_s": 23,
+          "phase_rad": 0.8,
+          "speed_note": "海面/船/礁跟随，幅度约为 far 的 2.3 倍"
+        },
+        "near": {
+          "x_px_1280": 26,
+          "y_px_1280": 9,
+          "x_ratio_1280": 0.0203,
+          "y_ratio_1280": 0.0125,
+          "period_x_s": 13,
+          "period_y_s": 17,
+          "phase_rad": 1.7,
+          "fog_flow_px_s_1280": 14,
+          "fog_flow_ratio_w_per_s": 0.0109,
+          "fog_direction": "right_to_left",
+          "fog_band_y": [
+            0.38,
+            0.72
+          ],
+          "speed_note": "前景浪/雨/雾片最快；雾带另做 14px/s 横向流动"
+        },
+        "light": {
+          "x_px_1280": 3,
+          "y_px_1280": 2,
+          "period_x_s": 7.6,
+          "period_y_s": 9.2,
+          "phase_rad": 2.4,
+          "breath_period_s": 3.8,
+          "breath_opacity": [
+            0.82,
+            1.0
+          ],
+          "blend": "screen/lighter",
+          "speed_note": "灯火呼吸 3.8s，透明度 0.82–1.0，不闪烁、不熄灭"
+        }
+      }
+    },
+    {
+      "id": "lantern-cove",
+      "name_zh": "灯窟雾港",
+      "order": 4,
+      "atmosphere": "洞窟深处垂着几盏旧灯，雾里只看得见船的剪影。",
+      "sources": [
+        "docs/P24/assets/backgrounds/bg_upgrade.png",
+        "docs/P24/src/raw_bg_upgrade.jpg",
+        "docs/P24/assets/ships/ship_sail_tier1.png"
+      ],
+      "palette_stats_1280x720": {
+        "mean_rgb": [
+          23.7,
+          37.1,
+          35.8
+        ],
+        "mean_lum": 0.134,
+        "dark_lt_015_pct": 70.0,
+        "bright_gt_060_pct": 1.86,
+        "p90_lum": 0.263
+      },
+      "files": {
+        "far": {
+          "1280x720": "lantern-cove/far-1280x720.webp",
+          "844x390": "lantern-cove/far-844x390.webp"
+        },
+        "mid": {
+          "1280x720": "lantern-cove/mid-1280x720.webp",
+          "844x390": "lantern-cove/mid-844x390.webp"
+        },
+        "near": {
+          "1280x720": "lantern-cove/near-1280x720.webp",
+          "844x390": "lantern-cove/near-844x390.webp"
+        },
+        "light": {
+          "1280x720": "lantern-cove/light-1280x720.webp",
+          "844x390": "lantern-cove/light-844x390.webp"
+        },
+        "composite": {
+          "1280x720": "lantern-cove/composite-1280x720.webp",
+          "844x390": "lantern-cove/composite-844x390.webp"
+        }
+      },
+      "motion": {
+        "far": {
+          "x_px_1280": 6,
+          "y_px_1280": 3,
+          "x_ratio_1280": 0.0047,
+          "y_ratio_1280": 0.0042,
+          "period_x_s": 26,
+          "period_y_s": 31,
+          "phase_rad": 0.0,
+          "speed_note": "最慢，远山/巨构/星只做轻微漂移"
+        },
+        "mid": {
+          "x_px_1280": 14,
+          "y_px_1280": 5,
+          "x_ratio_1280": 0.0109,
+          "y_ratio_1280": 0.0069,
+          "period_x_s": 19,
+          "period_y_s": 23,
+          "phase_rad": 0.8,
+          "speed_note": "海面/船/礁跟随，幅度约为 far 的 2.3 倍"
+        },
+        "near": {
+          "x_px_1280": 26,
+          "y_px_1280": 9,
+          "x_ratio_1280": 0.0203,
+          "y_ratio_1280": 0.0125,
+          "period_x_s": 13,
+          "period_y_s": 17,
+          "phase_rad": 1.7,
+          "fog_flow_px_s_1280": 14,
+          "fog_flow_ratio_w_per_s": 0.0109,
+          "fog_direction": "right_to_left",
+          "fog_band_y": [
+            0.68,
+            0.9
+          ],
+          "speed_note": "前景浪/雨/雾片最快；雾带另做 14px/s 横向流动"
+        },
+        "light": {
+          "x_px_1280": 3,
+          "y_px_1280": 2,
+          "period_x_s": 7.6,
+          "period_y_s": 9.2,
+          "phase_rad": 3.1,
+          "breath_period_s": 3.8,
+          "breath_opacity": [
+            0.82,
+            1.0
+          ],
+          "blend": "screen/lighter",
+          "speed_note": "灯火呼吸 3.8s，透明度 0.82–1.0，不闪烁、不熄灭"
+        }
+      }
+    }
+  ]
+}
