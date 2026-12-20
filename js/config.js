@@ -439,6 +439,10 @@ export const CONFIG = {
       tick: 0.34,
       slow: 0.8,                           
       snagPull: 6,                         
+      sweepLevel: 2,
+      sweepMin: 3,
+      sweepDmg: [0, 10, 14, 18, 24],
+      sweepRadius: [70, 82, 94, 108, 124],
     },
     
     depthcharge: {
@@ -463,6 +467,8 @@ export const CONFIG = {
       halfAngle: [0.55, 0.60, 0.66, 0.72, 0.80], 
       slickR: [58, 66, 74, 82, 92],              
       slickTime: [2.6, 2.9, 3.2, 3.5, 3.8],
+      igniteLevel: 2,
+      igniteEvery: 2,
     },
     
     
@@ -493,6 +499,9 @@ export const CONFIG = {
       slam: [18, 24, 31, 40, 51],            
       slamCd: 0.40,
       knock: 10,
+      exposeAmp: 0.18,
+      exposeTime: 0.45,
+      bowSpread: 0.34,
     },
     
     ricochet: {

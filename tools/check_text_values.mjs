@@ -94,7 +94,7 @@ add('menu', '撤离时刻', /(\d+):(\d+) 撤离倒计时/, null, { expectedText:
 add('game', '船首弩新武器描述', /WEAPON_DESC\.ballista.*WEAPON_COST\.ballista/, null, { present: true });
 add('game', '引雷新武器描述', /WEAPON_DESC\.lightning.*WEAPON_COST\.lightning/, null, { present: true });
 add('game', '道具说明改为读 config', /function itemTip\(kind\)[\s\S]*?CONFIG\.items/, null, { present: true });
-add('game', '修理包升级卡改为读 config', /立即回复 \$\{Math\.round\(CONFIG\.items\.repair \* 100\)\}%/, null, { present: true });
+add('game', '修理包升级卡改读 cardRule/CARD_HEAL（道具回血仍读 config）', /desc: cardRule\('repair', 1, W\)|CARD_HEAL\[ch\.id\]/, null, { present: true });
 
 // ── 执行比对 ────────────────────────────────────────────────────────
 let failed = 0;
