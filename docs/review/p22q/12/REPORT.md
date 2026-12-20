@@ -107,6 +107,6 @@
 ## 7. 提交与推送
 
 - 分支：`deliver/P22Q-12`（基于 `0a5ed24`）。
-- 代码/证据提交：见分支 HEAD 前一条（`feat(P22Q-12)`）。
-- 本报告提交：`docs(P22Q-12)`。
+- 代码/证据提交：`2eead2a`（`feat(P22Q-12): 现有内容音频映射、分层音乐与混音深修`）。
+- 本报告提交：`docs(P22Q-12)`（分支 HEAD）。
 - 推送：不 force、不推 `main` / `p20/integration`；token 仅通过进程环境变量 + 临时 `GIT_ASKPASS` 使用，推送后删除，未落盘/未写入 remote/commit/报告/日志。
