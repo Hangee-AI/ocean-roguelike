@@ -1,0 +1,1170 @@
+{
+  "layered": {
+    "seconds": 60.09,
+    "frames": 2970,
+    "fps_avg": 49.4,
+    "frame_ms": {
+      "avg": 20.23,
+      "max": 92.4,
+      "over33": 245,
+      "over50": 5
+    },
+    "render_work_ms": {
+      "avg": 3.12,
+      "p50": 0.4,
+      "p95": 30.1,
+      "p99": 34.6,
+      "max": 88.8
+    },
+    "resident_images_max": 8,
+    "resident_scenes_max": 2,
+    "decoded_mb_max": 28.13,
+    "scenes_seen": [
+      "ink-tide-home",
+      "leviathan-night",
+      "reef-ring-moon",
+      "lantern-cove"
+    ],
+    "heap": [
+      {
+        "real": 0,
+        "used": 14674322,
+        "total": 20862298,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 1.01,
+        "used": 10485494,
+        "total": 15480438,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 2.03,
+        "used": 9493790,
+        "total": 15480438,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 3.04,
+        "used": 10222598,
+        "total": 15480438,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 4.05,
+        "used": 10144792,
+        "total": 15742536,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 5.06,
+        "used": 10880608,
+        "total": 15742536,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 6.08,
+        "used": 9576100,
+        "total": 15742536,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 7.09,
+        "used": 10299208,
+        "total": 15742536,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 8.1,
+        "used": 10652999,
+        "total": 15480599,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 0
+      },
+      {
+        "real": 9.12,
+        "used": 11562027,
+        "total": 15480599,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 0
+      },
+      {
+        "real": 10.12,
+        "used": 10099947,
+        "total": 15480599,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 1
+      },
+      {
+        "real": 11.12,
+        "used": 11630035,
+        "total": 15480599,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 1
+      },
+      {
+        "real": 12.12,
+        "used": 9928056,
+        "total": 15742852,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 1
+      },
+      {
+        "real": 13.13,
+        "used": 10358760,
+        "total": 15742852,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 1
+      },
+      {
+        "real": 14.13,
+        "used": 10823316,
+        "total": 15742852,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 1
+      },
+      {
+        "real": 15.13,
+        "used": 11291408,
+        "total": 15742852,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 1
+      },
+      {
+        "real": 16.13,
+        "used": 10384639,
+        "total": 15480599,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 1
+      },
+      {
+        "real": 17.14,
+        "used": 10897035,
+        "total": 15480599,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 1
+      },
+      {
+        "real": 18.15,
+        "used": 11420670,
+        "total": 15480802,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 1
+      },
+      {
+        "real": 19.16,
+        "used": 9905718,
+        "total": 15480802,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 1
+      },
+      {
+        "real": 20.18,
+        "used": 11138410,
+        "total": 15742946,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 2
+      },
+      {
+        "real": 21.19,
+        "used": 10569558,
+        "total": 15742946,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 2
+      },
+      {
+        "real": 22.2,
+        "used": 10423746,
+        "total": 15742946,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 2
+      },
+      {
+        "real": 23.21,
+        "used": 10828906,
+        "total": 15742946,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 2
+      },
+      {
+        "real": 24.22,
+        "used": 9981850,
+        "total": 15480802,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 2
+      },
+      {
+        "real": 25.24,
+        "used": 10391454,
+        "total": 15480802,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 2
+      },
+      {
+        "real": 26.24,
+        "used": 10777602,
+        "total": 15480802,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 2
+      },
+      {
+        "real": 27.24,
+        "used": 11354438,
+        "total": 15480802,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 2
+      },
+      {
+        "real": 28.26,
+        "used": 10261841,
+        "total": 15743141,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 2
+      },
+      {
+        "real": 29.27,
+        "used": 10703013,
+        "total": 15743141,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 2
+      },
+      {
+        "real": 30.28,
+        "used": 10788689,
+        "total": 15743141,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 3
+      },
+      {
+        "real": 31.31,
+        "used": 10237769,
+        "total": 15743141,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 3
+      },
+      {
+        "real": 32.32,
+        "used": 10165685,
+        "total": 15743141,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 3
+      },
+      {
+        "real": 33.33,
+        "used": 9964537,
+        "total": 15480997,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 3
+      },
+      {
+        "real": 34.34,
+        "used": 10416765,
+        "total": 15480997,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 3
+      },
+      {
+        "real": 35.35,
+        "used": 10913645,
+        "total": 15480997,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 3
+      },
+      {
+        "real": 36.36,
+        "used": 10102520,
+        "total": 15743224,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 3
+      },
+      {
+        "real": 37.36,
+        "used": 10514520,
+        "total": 15743224,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 3
+      },
+      {
+        "real": 38.37,
+        "used": 10963400,
+        "total": 15743224,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 3
+      },
+      {
+        "real": 39.37,
+        "used": 9863408,
+        "total": 15743224,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 3
+      },
+      {
+        "real": 40.39,
+        "used": 10676333,
+        "total": 15480997,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 0
+      },
+      {
+        "real": 41.4,
+        "used": 12144053,
+        "total": 16005285,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 0
+      },
+      {
+        "real": 42.41,
+        "used": 10491025,
+        "total": 17316005,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 43.41,
+        "used": 12920589,
+        "total": 18577573,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 44.42,
+        "used": 11209057,
+        "total": 19413157,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 45.44,
+        "used": 10545989,
+        "total": 19675301,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 46.46,
+        "used": 12975981,
+        "total": 19675301,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 47.46,
+        "used": 11198301,
+        "total": 19675301,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 0
+      },
+      {
+        "real": 48.48,
+        "used": 13518117,
+        "total": 19675301,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 0
+      },
+      {
+        "real": 49.5,
+        "used": 11770221,
+        "total": 19658917,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 0
+      },
+      {
+        "real": 50.52,
+        "used": 13646369,
+        "total": 19658917,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 1
+      },
+      {
+        "real": 51.52,
+        "used": 10886309,
+        "total": 19658917,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 1
+      },
+      {
+        "real": 52.52,
+        "used": 12888265,
+        "total": 19658917,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 1
+      },
+      {
+        "real": 53.54,
+        "used": 10625994,
+        "total": 19675410,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 1
+      },
+      {
+        "real": 54.55,
+        "used": 13037622,
+        "total": 19675410,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 1
+      },
+      {
+        "real": 55.56,
+        "used": 11334570,
+        "total": 19675410,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 1
+      },
+      {
+        "real": 56.56,
+        "used": 13707234,
+        "total": 19675410,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 1
+      },
+      {
+        "real": 57.56,
+        "used": 11963614,
+        "total": 19675410,
+        "images": 4,
+        "scenes": 1,
+        "decodedMB": 14.06,
+        "scene": 1
+      },
+      {
+        "real": 58.57,
+        "used": 11372889,
+        "total": 19937445,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 1
+      },
+      {
+        "real": 59.57,
+        "used": 13835297,
+        "total": 19937445,
+        "images": 8,
+        "scenes": 2,
+        "decodedMB": 28.13,
+        "scene": 1
+      }
+    ],
+    "heap_summary": {
+      "start_bytes": 14674322,
+      "end_bytes": 13835297,
+      "delta_bytes": -839025,
+      "peak_bytes": 14674322,
+      "precision_mem_supported": true
+    },
+    "note": "无 GPU headless Chrome；主菜单全屏背景遮挡海面，仅跑真实 Game.render→menu.render 路径；内存为 performance.memory usedJSHeapSize，decoded_mb_max 按图片宽高×4 估算。"
+  },
+  "flat": {
+    "seconds": 60.06,
+    "frames": 3603,
+    "fps_avg": 60,
+    "frame_ms": {
+      "avg": 16.67,
+      "max": 29.1,
+      "over33": 0,
+      "over50": 0
+    },
+    "render_work_ms": {
+      "avg": 0.48,
+      "p50": 0.5,
+      "p95": 0.6,
+      "p99": 0.9,
+      "max": 3.2
+    },
+    "resident_images_max": 2,
+    "resident_scenes_max": 2,
+    "decoded_mb_max": 7.03,
+    "scenes_seen": [
+      "menu",
+      "lagoon",
+      "combat",
+      "result"
+    ],
+    "heap": [
+      {
+        "real": 0,
+        "used": 15426025,
+        "total": 21649657,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 1.01,
+        "used": 10341259,
+        "total": 14956523,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 2.02,
+        "used": 10304819,
+        "total": 15742955,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 3.04,
+        "used": 9912817,
+        "total": 14431957,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 4.06,
+        "used": 9663669,
+        "total": 14431957,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 5.06,
+        "used": 9802737,
+        "total": 14431957,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 6.07,
+        "used": 9566801,
+        "total": 14431957,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 7.07,
+        "used": 10894489,
+        "total": 14431957,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 8.09,
+        "used": 10827341,
+        "total": 14431989,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 0
+      },
+      {
+        "real": 9.09,
+        "used": 10453969,
+        "total": 14431989,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 0
+      },
+      {
+        "real": 10.09,
+        "used": 9961373,
+        "total": 14431989,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 1
+      },
+      {
+        "real": 11.11,
+        "used": 10741313,
+        "total": 14431989,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 1
+      },
+      {
+        "real": 12.11,
+        "used": 10261581,
+        "total": 14431989,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 1
+      },
+      {
+        "real": 13.12,
+        "used": 9688981,
+        "total": 14431989,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 1
+      },
+      {
+        "real": 14.14,
+        "used": 10747961,
+        "total": 14431989,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 1
+      },
+      {
+        "real": 15.14,
+        "used": 9607593,
+        "total": 14431989,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 1
+      },
+      {
+        "real": 16.16,
+        "used": 10613741,
+        "total": 14431989,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 1
+      },
+      {
+        "real": 17.17,
+        "used": 10022489,
+        "total": 14431989,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 1
+      },
+      {
+        "real": 18.19,
+        "used": 10518873,
+        "total": 14432021,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 1
+      },
+      {
+        "real": 19.19,
+        "used": 9934129,
+        "total": 14432021,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 1
+      },
+      {
+        "real": 20.21,
+        "used": 11021409,
+        "total": 14432021,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 2
+      },
+      {
+        "real": 21.22,
+        "used": 10363721,
+        "total": 14432021,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 2
+      },
+      {
+        "real": 22.22,
+        "used": 9818201,
+        "total": 14432021,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 2
+      },
+      {
+        "real": 23.24,
+        "used": 10923369,
+        "total": 14432021,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 2
+      },
+      {
+        "real": 24.24,
+        "used": 10223201,
+        "total": 14432021,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 2
+      },
+      {
+        "real": 25.24,
+        "used": 11188233,
+        "total": 14432021,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 2
+      },
+      {
+        "real": 26.25,
+        "used": 10004125,
+        "total": 14432021,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 2
+      },
+      {
+        "real": 27.27,
+        "used": 10966909,
+        "total": 14432021,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 2
+      },
+      {
+        "real": 28.27,
+        "used": 10292585,
+        "total": 14432053,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 2
+      },
+      {
+        "real": 29.29,
+        "used": 11317657,
+        "total": 14432053,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 2
+      },
+      {
+        "real": 30.29,
+        "used": 10680721,
+        "total": 14432053,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 3
+      },
+      {
+        "real": 31.3,
+        "used": 9729133,
+        "total": 14694197,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 3
+      },
+      {
+        "real": 32.3,
+        "used": 10764417,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 3
+      },
+      {
+        "real": 33.32,
+        "used": 10439713,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 3
+      },
+      {
+        "real": 34.32,
+        "used": 11327289,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 3
+      },
+      {
+        "real": 35.34,
+        "used": 10591469,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 3
+      },
+      {
+        "real": 36.35,
+        "used": 11364185,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 3
+      },
+      {
+        "real": 37.35,
+        "used": 10558397,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 3
+      },
+      {
+        "real": 38.35,
+        "used": 9803557,
+        "total": 14694197,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 3
+      },
+      {
+        "real": 39.37,
+        "used": 10754721,
+        "total": 14694197,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 3
+      },
+      {
+        "real": 40.37,
+        "used": 10011857,
+        "total": 14694197,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 0
+      },
+      {
+        "real": 41.39,
+        "used": 11069225,
+        "total": 14694197,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 0
+      },
+      {
+        "real": 42.4,
+        "used": 10401661,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 43.42,
+        "used": 10022785,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 44.42,
+        "used": 10879013,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 45.42,
+        "used": 10099593,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 46.44,
+        "used": 10896461,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 47.45,
+        "used": 9986093,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 0
+      },
+      {
+        "real": 48.45,
+        "used": 10854557,
+        "total": 14694197,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 0
+      },
+      {
+        "real": 49.45,
+        "used": 10497341,
+        "total": 14694197,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 0
+      },
+      {
+        "real": 50.47,
+        "used": 9844609,
+        "total": 14694197,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 1
+      },
+      {
+        "real": 51.47,
+        "used": 10697765,
+        "total": 14694197,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 1
+      },
+      {
+        "real": 52.47,
+        "used": 9882297,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 1
+      },
+      {
+        "real": 53.47,
+        "used": 10684553,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 1
+      },
+      {
+        "real": 54.49,
+        "used": 10352449,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 1
+      },
+      {
+        "real": 55.5,
+        "used": 11167421,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 1
+      },
+      {
+        "real": 56.52,
+        "used": 10275049,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 1
+      },
+      {
+        "real": 57.52,
+        "used": 11038217,
+        "total": 14694197,
+        "images": 1,
+        "scenes": 1,
+        "decodedMB": 3.52,
+        "scene": 1
+      },
+      {
+        "real": 58.52,
+        "used": 10224725,
+        "total": 14694197,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 1
+      },
+      {
+        "real": 59.54,
+        "used": 11256509,
+        "total": 14694197,
+        "images": 2,
+        "scenes": 2,
+        "decodedMB": 7.03,
+        "scene": 1
+      }
+    ],
+    "heap_summary": {
+      "start_bytes": 15426025,
+      "end_bytes": 11256509,
+      "delta_bytes": -4169516,
+      "peak_bytes": 15426025,
+      "precision_mem_supported": true
+    },
+    "note": "无 GPU headless Chrome；主菜单全屏背景遮挡海面，仅跑真实 Game.render→menu.render 路径；内存为 performance.memory usedJSHeapSize，decoded_mb_max 按图片宽高×4 估算。"
+  },
+  "delta": {
+    "render_work_ms_avg": 2.64,
+    "render_work_ms_p95": 29.5,
+    "decoded_mb_max": 21.1,
+    "decoded_mb_ratio": 4.0,
+    "resident_images_max": 6,
+    "heap_end_delta_bytes": 3330491
+  },
+  "assets": {
+    "flat_bytes": 663206,
+    "flat_files": 8,
+    "layered_bytes": 2473318,
+    "layered_files": 40
+  }
+}
