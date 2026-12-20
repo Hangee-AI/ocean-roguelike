@@ -1,0 +1,268 @@
+{
+  "viewports": {
+    "1280x720": {
+      "layout": {
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        },
+        "safe": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "layout": {
+          "dash": {
+            "x": 1154,
+            "y": 670,
+            "r": 24
+          },
+          "charge": null,
+          "skill": {
+            "x": 1228,
+            "y": 668,
+            "r": 28
+          }
+        },
+        "pause": {
+          "x": 614,
+          "y": 54,
+          "w": 52,
+          "h": 24
+        },
+        "boss": {
+          "x": 490,
+          "y": 648,
+          "w": 300,
+          "h": 48,
+          "portrait": false
+        },
+        "hud_obstacles": 6,
+        "inBounds": [
+          {
+            "name": "pause",
+            "ok": true,
+            "r": {
+              "name": "pause",
+              "x": 614,
+              "y": 54,
+              "w": 52,
+              "h": 24
+            }
+          },
+          {
+            "name": "boss",
+            "ok": true,
+            "r": {
+              "name": "boss",
+              "x": 490,
+              "y": 648,
+              "w": 300,
+              "h": 48
+            }
+          },
+          {
+            "name": "dash",
+            "ok": true,
+            "r": {
+              "name": "dash",
+              "x": 1154,
+              "y": 670,
+              "r": 24
+            }
+          },
+          {
+            "name": "skill",
+            "ok": true,
+            "r": {
+              "name": "skill",
+              "x": 1228,
+              "y": 668,
+              "r": 28
+            }
+          }
+        ],
+        "overlaps": [],
+        "minimal": false
+      },
+      "errors": []
+    },
+    "960x540": {
+      "layout": {
+        "viewport": {
+          "w": 960,
+          "h": 540
+        },
+        "safe": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "layout": {
+          "dash": {
+            "x": 834,
+            "y": 490,
+            "r": 24
+          },
+          "charge": null,
+          "skill": {
+            "x": 908,
+            "y": 488,
+            "r": 28
+          }
+        },
+        "pause": {
+          "x": 454,
+          "y": 54,
+          "w": 52,
+          "h": 24
+        },
+        "boss": {
+          "x": 330,
+          "y": 468,
+          "w": 300,
+          "h": 48,
+          "portrait": false
+        },
+        "hud_obstacles": 6,
+        "inBounds": [
+          {
+            "name": "pause",
+            "ok": true,
+            "r": {
+              "name": "pause",
+              "x": 454,
+              "y": 54,
+              "w": 52,
+              "h": 24
+            }
+          },
+          {
+            "name": "boss",
+            "ok": true,
+            "r": {
+              "name": "boss",
+              "x": 330,
+              "y": 468,
+              "w": 300,
+              "h": 48
+            }
+          },
+          {
+            "name": "dash",
+            "ok": true,
+            "r": {
+              "name": "dash",
+              "x": 834,
+              "y": 490,
+              "r": 24
+            }
+          },
+          {
+            "name": "skill",
+            "ok": true,
+            "r": {
+              "name": "skill",
+              "x": 908,
+              "y": 488,
+              "r": 28
+            }
+          }
+        ],
+        "overlaps": [],
+        "minimal": false
+      },
+      "errors": []
+    },
+    "844x390": {
+      "layout": {
+        "viewport": {
+          "w": 844,
+          "h": 390
+        },
+        "safe": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "layout": {
+          "dash": {
+            "x": 718,
+            "y": 340,
+            "r": 24
+          },
+          "charge": null,
+          "skill": {
+            "x": 792,
+            "y": 338,
+            "r": 28
+          }
+        },
+        "pause": {
+          "x": 396,
+          "y": 54,
+          "w": 52,
+          "h": 24
+        },
+        "boss": {
+          "x": 272,
+          "y": 318,
+          "w": 300,
+          "h": 48,
+          "portrait": false
+        },
+        "hud_obstacles": 6,
+        "inBounds": [
+          {
+            "name": "pause",
+            "ok": true,
+            "r": {
+              "name": "pause",
+              "x": 396,
+              "y": 54,
+              "w": 52,
+              "h": 24
+            }
+          },
+          {
+            "name": "boss",
+            "ok": true,
+            "r": {
+              "name": "boss",
+              "x": 272,
+              "y": 318,
+              "w": 300,
+              "h": 48
+            }
+          },
+          {
+            "name": "dash",
+            "ok": true,
+            "r": {
+              "name": "dash",
+              "x": 718,
+              "y": 340,
+              "r": 24
+            }
+          },
+          {
+            "name": "skill",
+            "ok": true,
+            "r": {
+              "name": "skill",
+              "x": 792,
+              "y": 338,
+              "r": 28
+            }
+          }
+        ],
+        "overlaps": [],
+        "minimal": false
+      },
+      "errors": []
+    }
+  }
+}

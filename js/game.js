@@ -59,6 +59,7 @@ import { initShipRule, updateShipRules, renderShipRules } from './shipRules.js';
 import { applyShipMastery } from './mastery.js';
 import { setUiScale, patchContext, E1, tintImage } from './ui.js';
 import { COLOR as C, FONT, alpha as tokAlpha } from './design/tokens.js';
+import { SEMANTICS, drawPickupRing, drawShieldRing, drawHealPlus, drawThreatWarning, drawOffscreenCue } from './readability.js';
 import { cutPath as inkCut, brassNail, brassTicks, Bar as GaugeBar, PaperCard, PrimaryButton, SecondaryButton, seal as inkSeal } from './design/components.js';
 import { transitionDuration, transitionSpec, drawTransitionOverlay, TRANSITION_INPUT_LOCK } from './transition.js';
 import { xpMarker, itemToken, worldTag } from './design/worldkit.js';
@@ -954,6 +955,46 @@ export class Game {
     ctx.fillStyle = C.paperInkSoft;
     ctx.font = `12px ${FONT.body}`;
     ctx.fillText('航程已暂停 · 世界静止', Math.round(p.x + pw / 2), Math.round(p.y + 102));
+
+    {
+      const pl = this.players && this.players[0];
+      const T = this.director ? this.director.time : 0;
+      const mm = Math.floor(T / 60), ss = Math.floor(T % 60);
+      const WNAME = {
+        broadside: '舷炮', lightning: '引雷', lantern: '灯笼', dolphin: '海豚', whirlpool: '唤潮',
+        charge: '撞角', frost: '寒潮', mine: '水雷', beacon: '灯塔', ballista: '船首弩',
+        whalesong: '鲸歌', tentacle: '触手', trawl: '拖网', depthcharge: '深弹', whaleoil: '鲸油',
+        cleaver: '斩浪斧', tether: '缚潮索', ricochet: '回潮刃',
+      };
+      const parts = [];
+      if (pl && pl.weapons) {
+        for (const k of Object.keys(WNAME)) {
+          if ((pl.weapons[k] | 0) > 0) parts.push(`${WNAME[k]}${pl.weapons[k]}`);
+        }
+      }
+      const items = pl && pl.items && pl.items.length
+        ? pl.items.map((k) => ITEM_NAME[k] || k).join(' / ') : '无';
+      const evolved = pl && this._evolvedCount ? this._evolvedCount(pl) : 0;
+      const phase = this.director && this.director.phase ? this.director.phase.name : '';
+      const score = this.hud ? this.hud.score : 0;
+      const kills = this.director ? this.director.totalKills : 0;
+      const lines = [
+        `击杀 ${score} · 鱼获 ${kills} · 计时 ${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')} · ${phase}`,
+        `等级 Lv${pl ? pl.level : 1} · 进化 ${evolved} · 连杀 ${this.hud ? this.hud.combo : 0} · 道具：${items}`,
+        `构筑：${parts.length ? parts.slice(0, 8).join(' · ') : '无'}`,
+        this.evacuating ? `撤离倒计时 ${Math.ceil(Math.max(0, CONFIG.run.duration - T))}s` : '继续航行可返回战斗；结算页查看完整战报',
+      ];
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `bold ${portrait ? 10 : 11}px ${FONT.body}`;
+      for (let i = 0; i < lines.length; i++) {
+        ctx.fillStyle = i === 0 ? C.paperInk : C.paperInkSoft;
+        ctx.fillText(this._clip ? this._clip(ctx, lines[i], pw - 44) : lines[i],
+          Math.round(p.x + pw / 2), Math.round(p.y + 126 + i * 16), pw - 44);
+      }
+      ctx.restore();
+    }
 
     const gap = 12;
     const bh = 48;
@@ -6410,13 +6451,18 @@ export class Game {
       }
       
       const r = 6.4 * spr * big;
+      ctx.save();
+      ctx.globalAlpha = fade;
+      drawPickupRing(ctx, x, y, r * 1.55 + 4, (this.sea ? this.sea.time : 0) + (o.phase || 0),
+        gold ? SEMANTICS.pickup.accent : SEMANTICS.pickup.color);
+      ctx.restore();
       ctx.globalAlpha = 0.95 * fade;
       ctx.beginPath();
       ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.82, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.82, y);
       ctx.closePath();
-      ctx.fillStyle = gold ? ART.amber : ART.verdigLight;
+      ctx.fillStyle = gold ? SEMANTICS.pickup.accent : SEMANTICS.pickup.color;
       ctx.fill();
-      ctx.strokeStyle = ART.ink;
+      ctx.strokeStyle = SEMANTICS.pickup.outline.split(' ')[0] || ART.ink;
       ctx.lineWidth = 1.8;
       ctx.stroke();
       
@@ -6977,6 +7023,7 @@ export class Game {
       phaseParams.stage = Math.max(0, CONFIG.pressure.indexOf(phase));
       
       phaseParams.decoy = this.activeDecoy;
+      this.fishSchool._holdNewAttacks = !!(this.boss && this.boss.active && (this.boss.state === 'telegraph' || this.boss.state === 'strike'));
       this.fishSchool.update(dt, alive, this.camera, this.camera.viewW, this.camera.viewH, this.events, phaseParams);
       
       for (const p of this.players) {
@@ -8828,6 +8875,126 @@ export class Game {
     }
   }
 
+  _readabilityThreats(cam) {
+    const list = [];
+    const fs = this.fishSchool;
+    if (fs && fs.fishes) {
+      for (const f of fs.fishes) {
+        if (!f || f.dead) continue;
+        const charging = (f.tel || 0) > 0.08 || f.mode === 'windup' || (f.rushWindup || 0) > 0
+          || (f.zapCharge || 0) > 0 || (f.lureCharge || 0) > 0 || (f.inkCharge || 0) > 0
+          || (f.summonCharge || 0) > 0 || (f.siphonCharge || 0) > 0 || (f.empowerCharge || 0) > 0
+          || (f.affixCharge || 0) > 0 || (f.wardenCharge || 0) > 0 || (f.bulwarkCharge || 0) > 0
+          || (f.reaverCharge || 0) > 0;
+        if (charging) {
+          let label = '来袭';
+          if (f.kind === 'elite' && f.affix) {
+            const a = (CONFIG.fish.affixes || {})[f.affix];
+            label = `精英·${a ? a.name : '鲈'}`;
+          } else if (f.kind === 'eel') label = '电鳗蓄电';
+          else if (f.kind === 'puffer') label = '河豚引爆';
+          else if (f.kind === 'rammer') label = '裂礁冲刺';
+          else if (f.kind === 'angler') label = '诱灯/墨袭';
+          else if (f.kind === 'swift') label = '梭鱼突刺';
+          else if (f.kind === 'siphon') label = '潮喷蓄力';
+          else if (f.kind === 'herald') label = '鸣潮强化';
+          let r = (f.radius || 14) * 2.3;
+          if (f.kind === 'puffer' && CONFIG.fish.kinds.puffer && CONFIG.fish.kinds.puffer.puff) {
+            r = Math.max(r, CONFIG.fish.kinds.puffer.puff.radius * 0.82);
+          } else if (f.kind === 'elite') r = Math.max(r, 56);
+          list.push({
+            kind: 'fish', x: f.x, y: f.y, r, label, tel: Math.min(1, f.tel || 0.4),
+            color: f.kind === 'elite' ? '#FFE08A' : SEMANTICS.danger.color, elite: f.kind === 'elite',
+          });
+        }
+        if ((f.spawnTell || 0) > 0 && f.spawnTell <= 1.1) {
+          list.push({
+            kind: 'spawn', x: f.x, y: f.y, r: 26, label: f.elite ? '精英来袭' : '来袭',
+            tel: 1 - f.spawnTell / 1.1, color: '#FFE08A', edgeOnly: true,
+          });
+        }
+      }
+    }
+    const b = this.boss;
+    if (b && b.active && !b.killed && b.state !== 'dead' && b.state !== 'leave' && b.state === 'telegraph') {
+      const meta = (b.def && b.def.moves && b.def.moves[b.attack]) || {};
+      list.push({
+        kind: 'boss', x: b.x, y: b.y, r: 120,
+        label: `${b.name || '巨兽'}·${meta.name || b.attack || '攻击'}`,
+        tel: Math.min(1, 1 - (b.timer || 0) / Math.max(0.01, b.telegraphDur || 1)),
+        color: (b.def && b.def.color) || SEMANTICS.bossWarn.color, boss: true,
+      });
+    }
+    return list;
+  }
+
+  _renderThreatMarkers(ctx, cam) {
+    const list = this._readabilityThreats(cam);
+    if (!list.length) return;
+    const t = this.sea ? this.sea.time : 0;
+    const vw = cam.viewW || this.viewW, vh = cam.viewH || this.viewH;
+    let drawn = 0;
+    for (const th of list) {
+      if (th.kind !== 'fish') continue;
+      const x = th.x - cam.x, y = th.y - cam.y;
+      if (x < -80 || x > vw + 80 || y < -80 || y > vh + 80) continue;
+      if (drawn >= 12) break;
+      drawn++;
+      drawThreatWarning(ctx, x, y, th.r, t, {
+        color: th.elite ? '#FFE08A' : SEMANTICS.danger.color,
+        alpha: th.elite ? 0.9 : 0.72,
+      });
+    }
+  }
+
+  _renderEdgeCues(ctx, cam, w, h) {
+    const list = this._readabilityThreats(cam);
+    if (!list.length) return;
+    const zoom = (cam.zoom || 1);
+    const margin = 24;
+    const buckets = new Map();
+    for (const th of list) {
+      if (th.boss) continue;
+      if (th.kind === 'fish' && !th.elite && th.tel < 0.2) continue;
+      const sx = (th.x - cam.x) * zoom;
+      const sy = (th.y - cam.y) * zoom;
+      if (sx > margin && sx < w - margin && sy > margin && sy < h - margin) continue;
+      const ang = Math.atan2(sy - h / 2, sx - w / 2);
+      const key = Math.round(ang * 3);
+      const prev = buckets.get(key);
+      if (!prev || th.elite) buckets.set(key, { ...th, ang });
+    }
+    let n = 0;
+    for (const th of buckets.values()) {
+      if (n >= 6) break;
+      n++;
+      const cx = w / 2, cy = h / 2;
+      const ax = Math.abs(Math.cos(th.ang)), ay = Math.abs(Math.sin(th.ang));
+      const tx = ax > 1e-4 ? ((w / 2 - margin) / ax) : 1e9;
+      const ty = ay > 1e-4 ? ((h / 2 - margin) / ay) : 1e9;
+      const dist = Math.min(tx, ty);
+      const ex = Math.max(margin, Math.min(w - margin, cx + Math.cos(th.ang) * dist));
+      const ey = Math.max(margin, Math.min(h - margin, cy + Math.sin(th.ang) * dist));
+      drawOffscreenCue(ctx, ex, ey, th.ang, { color: th.color, t: this.sea ? this.sea.time : 0 });
+      ctx.save();
+      ctx.font = `bold ${w < 560 ? 9 : 10}px ${theme().font}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const tw = Math.min(w * 0.42, ctx.measureText(th.label).width + 16);
+      const lx = Math.max(margin + tw / 2, Math.min(w - margin - tw / 2, ex - Math.cos(th.ang) * 28));
+      const ly = Math.max(margin + 10, Math.min(h - margin - 10, ey - Math.sin(th.ang) * 28));
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = tokAlpha(C.inkWash, 0.82);
+      ctx.fillRect(lx - tw / 2, ly - 8, tw, 16);
+      ctx.strokeStyle = th.color;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(lx - tw / 2 + 0.5, ly - 7.5, tw - 1, 15);
+      ctx.fillStyle = C.bone;
+      ctx.fillText(th.label, lx, ly + 1, tw - 8);
+      ctx.restore();
+    }
+  }
+
   render() {
     const ui = this.ctx;
     setUiScale(this.settings ? this.settings.textScale : 1);
@@ -9038,6 +9205,7 @@ export class Game {
     
     this.fishSchool.render(ctx, cam, this.sea, this.images);
     
+    this._renderThreatMarkers(ctx, cam);
     this._renderFishStatus(ctx, cam);
     
     if (this.spectacle && !this.online) this.spectacle.render(ctx, cam, this.sea.time, 'over');
@@ -9155,18 +9323,7 @@ export class Game {
       const sx = p.ship.x - cam.x, sy = p.ship.y - cam.y;
       const t = this.sea.time;
       ctx.save();
-      ctx.translate(sx, sy);
-      ctx.rotate(t * 0.5);
-      for (let i = 0; i < 3; i++) {
-        const a0 = i * (Math.PI * 2 / 3) + 0.16;
-        const a1 = a0 + Math.PI * 2 / 3 - 0.32;
-        ctx.strokeStyle = tokAlpha(C.inkWash, 0.82);
-        ctx.lineWidth = 4.6;
-        ctx.beginPath(); ctx.arc(0, 0, 36, a0, a1); ctx.stroke();
-        ctx.strokeStyle = '#e8d8b4';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(0, 0, 36, a0, a1); ctx.stroke();
-      }
+      drawShieldRing(ctx, sx, sy, 37, t * 0.5, { alpha: 0.72, color: SEMANTICS.shield.color });
       ctx.restore();
     }
     
@@ -9176,19 +9333,12 @@ export class Game {
       const t = this.sea.time;
       const k = Math.min(1, p.buffs.raft / CONFIG.items.raft.time);
       ctx.save();
-      ctx.strokeStyle = '#b8f4d8';
-      ctx.lineWidth = 2;
       for (let i = 0; i < 3; i++) {
         const ph = (t * 0.7 + i / 3) % 1;
         const xx = sx + Math.sin(t * 2 + i * 2.1) * 21;
         const yy = sy + 22 - ph * 52;
-        ctx.globalAlpha = (1 - ph) * 0.75 * (0.45 + k * 0.55);
-        ctx.beginPath();
-        ctx.moveTo(xx - 4.2, yy);
-        ctx.lineTo(xx + 4.2, yy);
-        ctx.moveTo(xx, yy - 4.2);
-        ctx.lineTo(xx, yy + 4.2);
-        ctx.stroke();
+        ctx.globalAlpha = (1 - ph) * 0.85 * (0.45 + k * 0.55);
+        drawHealPlus(ctx, xx, yy, t + i, 0.85, SEMANTICS.heal.color);
       }
       ctx.restore();
     }
@@ -9244,6 +9394,9 @@ export class Game {
         ctx.beginPath(); ctx.arc(sx, sy, rr + 4, a0, a0 + 0.7); ctx.stroke();
       }
       ctx.fillStyle = '#e8f0ff';
+      drawShieldRing(ctx, sx, sy, rr, t, { alpha: 0.88, color: SEMANTICS.shield.color });
+      ctx.globalAlpha = 0.75;
+      ctx.fillStyle = SEMANTICS.shield.accent;
       for (let i = 0; i < 4; i++) {
         const a = t * 1.6 + i * Math.PI / 2;
         const mx = sx + Math.cos(a) * rr;
@@ -9347,6 +9500,9 @@ export class Game {
         ui.fillRect(0, 0, this.viewW, this.viewH);
         ui.restore();
       }
+    }
+    if (this.scene !== 'result') {
+      this._renderEdgeCues(ui, { x: baseX, y: baseY, zoom: cam.zoom, viewW: this.viewW, viewH: this.viewH }, this.viewW, this.viewH);
     }
 
     
