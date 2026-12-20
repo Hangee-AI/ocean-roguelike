@@ -43,9 +43,9 @@
 - `node tools/build-gate.mjs --skip-sim`：PASS（127 文件语法 / 359 import / 缺失 0）
 - `npm run check:text`：PASS（原 33 项 + 新增武器/进化单源一致性全过）
 - `npm run check:pack`：PASS（发布包 224 文件 3.74MB / 上限 4MB）
-- `python3 tools/p18_gate.py`：见 `gates/p18_gate.txt`
-- `python3 tools/regress/run.py`：见 `gates/regress-full.txt`
-- 648：items 90.1% / noitems 63.0% / 依赖差 27.1pp / 0 错误
+- `python3 tools/p18_gate.py`：PASS 22 / FAIL 0 / BLOCKED 0（`gates/p18_gate.txt`）
+- `python3 tools/regress/run.py`：全量 736 通过 / 1 失败（`gates/regress-full.txt`）；唯一失败项为 `P21-17 性能 p95≤4ms`，发生在与 648 仿真/其它回归并发运行时（p95 21.2ms，p50 0.6ms）；随后无并发单独重跑 `--only perf` 为 18 通过 / 0 失败（`gates/regress-perf-rerun.txt`，p50/p95 恢复阈值内）。本轮未改渲染/性能路径。
+- 648：items 90.1% / noitems 63.0% / 依赖差 27.1pp / 0 错误（`results-p22q08-648.json` / `summary-p22q08-648.json`）
 
 ## 未解决 / 下一轮观察
 
