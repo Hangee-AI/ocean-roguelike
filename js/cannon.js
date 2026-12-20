@@ -234,6 +234,12 @@ export class Cannon {
     f.hp -= dmg * fishDamageMul(f);
     f.hitFlash = 1;
     f.slowT = Math.max(f.slowT || 0, evo.evoBroadsideBranchSlow || 0.6);
+    if (this.evolved) {
+      applyStatus(f, 'burn', {
+        events, playerId: this.ship.playerId, evolved: true,
+        mods: this.ship.statusMods, fishes, x: f.x, y: f.y,
+      });
+    }
     const ang = Math.atan2(b.vy, b.vx);
     const ks = this.ship.knockScale == null ? 1 : this.ship.knockScale;
     if (!f.knockImmune) {
@@ -359,25 +365,8 @@ export class Cannon {
       spread = evo.evoBroadsideBranchSpread || 0;
       speed = c.bulletSpeed * (evo.evoBroadsideBranchSpeedMul || 1.3);
       
-      let left = 0, right = 0;
-      const range = 320;
-      if (fishes) {
-        const nx = -Math.sin(s.angle), ny = Math.cos(s.angle);
-        for (const f of fishes) {
-          if (f.dead) continue;
-          const dx = f.x - s.x, dy = f.y - s.y;
-          if (dx * dx + dy * dy > range * range) continue;
-          if (dx * nx + dy * ny < 0) left++; else right++;
-        }
-      }
-      if (left || right) {
-        if (left > right) sides = [-1];
-        else if (right > left) sides = [1];
-        else {
-          this._pairSide = -(this._pairSide || 1);
-          sides = [this._pairSide];
-        }
-      }
+      // P22Q-INT：裂浪重炮改为双舷重炮（重弹贯穿 + 震湿拖慢），避免单舷漏侧导致无道具生存崩坏。
+      sides = [-1, 1];
     }
 
     for (const side of sides) {

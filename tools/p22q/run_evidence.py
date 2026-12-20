@@ -84,6 +84,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--root", default=str(ROOT))
     ap.add_argument("--pity-at", type=float, default=None)
+    ap.add_argument("--focus", default="", help="window.__focusId：定向 10 局样本强制偏好某张卡/某条进化")
     args = ap.parse_args()
     if args.pity_at is not None:
         for t in tasks if False else []:
@@ -113,6 +114,8 @@ def main():
         boot = page.evaluate("window.__sim.boot()")
         if not boot.get("ok"):
             raise RuntimeError(f"boot 失败: {boot}")
+        if args.focus:
+            page.evaluate("(f) => { window.__focusId = f; }", args.focus)
         for task in tasks:
             t1 = time.time()
             try:

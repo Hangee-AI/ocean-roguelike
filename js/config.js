@@ -333,7 +333,7 @@ export const CONFIG = {
       name: '海豚伙伴', maxLevel: 5,
       count: [2, 2, 3, 4, 5],
       
-      damage: [16, 23, 31, 41, 53],
+      damage: [19, 28, 37, 49, 64],
       speed: [360, 390, 420, 450, 480],
       aggro: [420, 460, 500, 540, 580],
       orbit: 84,          
@@ -366,7 +366,7 @@ export const CONFIG = {
       name: '章鱼幼体', maxLevel: 5,
       count: [1, 2, 3, 4, 5],
       
-      damage: [11, 17, 24, 31, 40],
+      damage: [13, 20, 29, 37, 48],
       radius: [130, 150, 170, 190, 210],
       tick: 1.25,
       knock: 26,
@@ -547,15 +547,19 @@ export const CONFIG = {
       hit: [0, 6, 11, 18],   
       knock: 24,            
     },
-    net: { name: '渔网', maxLevel: 3, desc: '燃烧伤害与油污时长 +12%/级' },
+    net: {
+      name: '渔网', maxLevel: 3,
+      desc: '油网缠鱼：油污/燃烧中的鱼减速 · 燃烧与爆燃 +12%/级',
+      per: 0.12, slowT: [0.6, 0.9, 1.2],
+    },
     
-    school: { name: '群游本能', maxLevel: 3, desc: '召唤物伤害 +26%/级 · 命中附带湿身', per: 0.26 },  
+    school: { name: '群游本能', maxLevel: 3, desc: '召唤物伤害 +40%/级 · 命中附带湿身', per: 0.40 },  
     tide: { name: '潮汐共鸣', maxLevel: 3, desc: '漩涡范围、寒潮伤害与湿身时长 +17%/级', per: 0.17 },
     keel: { name: '破浪龙骨', maxLevel: 3, desc: '冲撞伤害与碎冰 +20%/级', per: 0.20 },
     
     
     
-    loader: { name: '舷炮装填', maxLevel: 3, desc: '舷炮击沉鱼会回填下一轮装填', refill: [0.035, 0.055, 0.08] },
+    loader: { name: '舷炮装填', maxLevel: 3, desc: '舷炮击沉鱼会回填下一轮装填', refill: [0.030, 0.045, 0.065] },
     
     
     ember: { name: '余烬引线', maxLevel: 3, desc: '燃烧的鱼会引燃附近的鱼', radius: [120, 160, 205], cd: 2.4 },
@@ -736,17 +740,17 @@ export const CONFIG = {
     evoWhaleBranchSlow: 0.9,     
     
     
-    evoBroadsideBranchDmg: 2.25,
+    evoBroadsideBranchDmg: 1.15,
     evoBroadsideBranchShots: 5,
     evoBroadsideBranchSpread: 0.55,
     evoBroadsideBranchPierce: 4,
     evoBroadsideBranchHitMul: 1.8,
-    evoBroadsideBranchIntervalMul: 1.0,
+    evoBroadsideBranchIntervalMul: 1.22,
     evoBroadsideBranchSpeedMul: 1.3,
-    evoBroadsideBranchKnock: 34,
-    evoBroadsideBranchSlow: 0.6,
-    evoBroadsideBranchSplash: 0.35,
-    evoBroadsideBranchSplashR: 60,
+    evoBroadsideBranchKnock: 44,
+    evoBroadsideBranchSlow: 0.62,
+    evoBroadsideBranchSplash: 0.32,
+    evoBroadsideBranchSplashR: 70,
     
     evoChargeBranchDmg: 1.45,
     evoChargeBranchOutTime: 0.95,

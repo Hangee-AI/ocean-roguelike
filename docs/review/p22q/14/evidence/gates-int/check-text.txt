@@ -1,0 +1,166 @@
+
+> ocean-roguelike@0.5.0 check:text
+> node tools/check_text_values.mjs && node tools/check_content_single_source.mjs
+
+
+文案数值检查：34 项，失败 0 项。
+全部与 config 一致。
+[PASS] 武器配置存在 broadside
+[PASS] 武器描述非空 broadside
+[PASS] 武器规则非空 broadside
+[PASS] 武器配置存在 lightning
+[PASS] 武器描述非空 lightning
+[PASS] 武器规则非空 lightning
+[PASS] 武器配置存在 lantern
+[PASS] 武器描述非空 lantern
+[PASS] 武器规则非空 lantern
+[PASS] 武器配置存在 dolphin
+[PASS] 武器描述非空 dolphin
+[PASS] 武器规则非空 dolphin
+[PASS] 武器配置存在 whirlpool
+[PASS] 武器描述非空 whirlpool
+[PASS] 武器规则非空 whirlpool
+[PASS] 武器配置存在 charge
+[PASS] 武器描述非空 charge
+[PASS] 武器规则非空 charge
+[PASS] 武器配置存在 frost
+[PASS] 武器描述非空 frost
+[PASS] 武器规则非空 frost
+[PASS] 武器配置存在 mine
+[PASS] 武器描述非空 mine
+[PASS] 武器规则非空 mine
+[PASS] 武器配置存在 beacon
+[PASS] 武器描述非空 beacon
+[PASS] 武器规则非空 beacon
+[PASS] 武器配置存在 ballista
+[PASS] 武器描述非空 ballista
+[PASS] 武器规则非空 ballista
+[PASS] 武器配置存在 whalesong
+[PASS] 武器描述非空 whalesong
+[PASS] 武器规则非空 whalesong
+[PASS] 武器配置存在 tentacle
+[PASS] 武器描述非空 tentacle
+[PASS] 武器规则非空 tentacle
+[PASS] 武器配置存在 trawl
+[PASS] 武器描述非空 trawl
+[PASS] 武器规则非空 trawl
+[PASS] 武器配置存在 depthcharge
+[PASS] 武器描述非空 depthcharge
+[PASS] 武器规则非空 depthcharge
+[PASS] 武器配置存在 whaleoil
+[PASS] 武器描述非空 whaleoil
+[PASS] 武器规则非空 whaleoil
+[PASS] 武器配置存在 cleaver
+[PASS] 武器描述非空 cleaver
+[PASS] 武器规则非空 cleaver
+[PASS] 武器配置存在 tether
+[PASS] 武器描述非空 tether
+[PASS] 武器规则非空 tether
+[PASS] 武器配置存在 ricochet
+[PASS] 武器描述非空 ricochet
+[PASS] 武器规则非空 ricochet
+[PASS] 进化单源字段齐全 连环炮阵
+[PASS] 进化武器/被动有效 连环炮阵
+[PASS] 进化单源字段齐全 裂浪重炮
+[PASS] 进化武器/被动有效 裂浪重炮
+[PASS] 进化单源字段齐全 风暴之心
+[PASS] 进化武器/被动有效 风暴之心
+[PASS] 进化单源字段齐全 深渊潮汐
+[PASS] 进化武器/被动有效 深渊潮汐
+[PASS] 进化单源字段齐全 深渊寒潮
+[PASS] 进化武器/被动有效 深渊寒潮
+[PASS] 进化单源字段齐全 深渊触须
+[PASS] 进化武器/被动有效 深渊触须
+[PASS] 进化单源字段齐全 深渊雷区
+[PASS] 进化武器/被动有效 深渊雷区
+[PASS] 进化单源字段齐全 迎潮猎雷
+[PASS] 进化武器/被动有效 迎潮猎雷
+[PASS] 进化单源字段齐全 焚天灯塔
+[PASS] 进化武器/被动有效 焚天灯塔
+[PASS] 进化单源字段齐全 猎潮灯塔
+[PASS] 进化武器/被动有效 猎潮灯塔
+[PASS] 进化单源字段齐全 破城冲角
+[PASS] 进化武器/被动有效 破城冲角
+[PASS] 进化单源字段齐全 回旋冲角
+[PASS] 进化武器/被动有效 回旋冲角
+[PASS] 进化单源字段齐全 鲸群
+[PASS] 进化武器/被动有效 鲸群
+[PASS] 进化单源字段齐全 破浪箭豚
+[PASS] 进化武器/被动有效 破浪箭豚
+[PASS] 进化单源字段齐全 猎首重弩
+[PASS] 进化武器/被动有效 猎首重弩
+[PASS] 进化单源字段齐全 引潮鲸歌
+[PASS] 进化武器/被动有效 引潮鲸歌
+[PASS] 进化单源字段齐全 深渊拖网
+[PASS] 进化武器/被动有效 深渊拖网
+[PASS] 进化单源字段齐全 连环震爆
+[PASS] 进化武器/被动有效 连环震爆
+[PASS] 进化单源字段齐全 燃海鲸油
+[PASS] 进化武器/被动有效 燃海鲸油
+[PASS] 进化单源字段齐全 回澜斩
+[PASS] 进化武器/被动有效 回澜斩
+[PASS] 进化单源字段齐全 绞海双索
+[PASS] 进化武器/被动有效 绞海双索
+[PASS] 进化单源字段齐全 裂潮轮刃
+[PASS] 进化武器/被动有效 裂潮轮刃
+[PASS] 卡面数字同源 broadside Lv2 · 「贴舷齐射：每舷 3 发 · 伤害 7」应含「每舷 3 发 · 伤害 7」
+[PASS] 卡面数字同源 lightning Lv2 · 「引雷点杀：伤害 17 · 连锁 +1」应含「伤害 17 · 连锁 +1」
+[PASS] 卡面数字同源 lantern Lv2 · 「点灯聚怪：诱怪半径 140 · 灼烧 5/跳」应含「诱怪半径 140」
+[PASS] 卡面数字同源 dolphin Lv2 · 「海豚补刀：2 只 · 伤害 28」应含「2 只」
+[PASS] 卡面数字同源 whirlpool Lv2 · 「放涡聚怪：2 涡 · 伤害 8 · 半径 105」应含「2 涡」
+[PASS] 卡面数字同源 charge Lv2 · 「突进撞开：伤害 23 · 冷却 2.9s」应含「伤害 23」
+[PASS] 卡面数字同源 frost Lv2 · 「寒潮领域：半径 188 · 伤害 9/跳」应含「半径 188」
+[PASS] 卡面数字同源 tentacle Lv2 · 「触手近防：2 条 · 伤害 20」应含「2 条」
+[PASS] 卡面数字同源 mine Lv2 · 「船尾布雷：伤害 88 · 半径 128」应含「伤害 88」
+[PASS] 卡面数字同源 beacon Lv2 · 「光柱扫射：伤害 25 · 长度 365」应含「长度 365」
+[PASS] 卡面数字同源 ballista Lv2 · 「船首重弩：伤害 118 · 穿透 2」应含「穿透 2」
+[PASS] 卡面数字同源 whalesong Lv2 · 「鲸歌震场：伤害 50 · 半径 235」应含「半径 235」
+[PASS] 卡面数字同源 trawl Lv3 · 「船尾拖网：网长 208 · 伤害 13/跳」应含「网长 208」
+[PASS] 卡面数字同源 depthcharge Lv2 · 「船头远投：伤害 53 · 爆半径 116 · 碎冰引油」应含「伤害 53」
+[PASS] 卡面数字同源 whaleoil Lv3 · 「喷油待燃：射程 215 · 油池 3.2s」应含「射程 215」
+[PASS] 卡面数字同源 cleaver Lv2 · 「蓄势横扫：伤害 33 · 射程 134」应含「伤害 33」
+[PASS] 卡面数字同源 tether Lv2 · 「甩索钩鱼：拖撞 24 · 系留 3.4s」应含「拖撞 24 · 系留 3.4s」
+[PASS] 卡面数字同源 ricochet Lv2 · 「弹射潮印：弹射 5 · 潮爆 22」应含「弹射 5 · 潮爆 22」
+[PASS] 回血卡数字同源 repair · 「船体修理：回复 40% 船体 · 清除毒/电」应为 40%
+[PASS] 回血卡数字同源 repair2 · 「应急修补：回复 15% 船体 · 无敌 1.5 秒」应为 15%
+[PASS] 回血卡数字同源 repair3 · 「应急补给：回复 8% 船体 · 清空冲刺冷却」应为 8%
+[PASS] 回血卡表与配置不混用（升级回血 ≠ 道具修理包 100%）
+[PASS] game.js 回血结算读 CARD_HEAL
+[PASS] game.js 升级卡修理描述不再写死道具 90%
+[PASS] game.js 不再手写三条新进化卡
+[PASS] game.js 进化卡池由 EVOLUTIONS 循环生成
+[PASS] 被动卡面读 config sail · 「顺风提速：航速 +12% · 冲刺冷却 -0.12s」应含「12%」
+[PASS] 被动卡面读 config compass · 「引雷罗盘：连锁范围 +30% · Lv3 额外连锁 +1」应含「30%」
+[PASS] 被动卡面读 config ram · 「包撞角：船头撞击伤害 11 · 冲撞附带湿身」应含「船头撞击伤害 11」
+[PASS] 被动卡面读 config net · 「油网缠鱼：油污/燃中的鱼减速 0.9s · 燃烧/爆燃 +24%」应含「24%」
+[PASS] 被动卡面读 config school · 「群游本能：召唤伤害 +80% · 命中附带湿身」应含「80%」
+[PASS] 被动卡面读 config tide · 「潮汐共鸣：涡域/寒潮/湿身 +34%」应含「34%」
+[PASS] 被动卡面读 config keel · 「破浪龙骨：冲撞伤害 +40% · 碎冰 +40%」应含「40%」
+[PASS] 被动卡面读 config loader · 「舷炮装填：每次击沉回填 0.045s 装填」应含「0.045」
+[PASS] 被动卡面读 config ember · 「余烬引线：每 2.4s 引燃 160 内 1 条」应含「2.4」
+[PASS] 被动卡面读 config undertow · 「暗流锚：落点半径 185 · 持续 2.2s · 拉力 150」应含「185」
+[PASS] 被动卡面读 config barnacle · 「藤壶敷甲：撞船者减速 3s · 易伤 +18%」应含「18%」
+[PASS] 进化文案与配置一致 连环炮阵 · 「每舷扇形 5 连发；炮弹引燃，油污遇火爆燃」应含「5 连发」
+[PASS] 进化文案与配置一致 深渊潮汐 · 「漩涡 +1 · 半径 ×1.18 · 拉力 ×1.35；持续打湿接雷/冰」应含「+1」
+[PASS] 进化文案与配置一致 深渊触须 · 「触手 +1 条 · 抽打伤害 ×1.5」应含「+1」
+[PASS] 进化文案与配置一致 连环震爆 · 「双弹齐投 · 伤害 ×1.22 · 范围 ×1.15；击碎冻结目标」应含「双弹」
+[PASS] 进化文案与配置一致 燃海鲸油 · 「射程 ×1.15 · 扇角 ×1.18 · 伤害 ×1.25 · 两滩油池；每喷回火点燃」应含「两滩油池」
+[PASS] 进化文案与配置一致 燃海鲸油 · 「射程 ×1.15 · 扇角 ×1.18 · 伤害 ×1.25 · 两滩油池；每喷回火点燃」应含「回火」
+[PASS] 进化文案与配置一致 裂浪重炮 · 「双舷重炮 5 发 · 伤害 ×1.15 · 穿透 4；重弹震湿点燃，射速较慢」应含「5 发」
+[PASS] 进化文案与配置一致 鲸群 · 「海豚 +1 只 · 伤害 ×1.28；仍自动追咬最近的鱼」应含「+1」
+[PASS] 进化文案与配置一致 深渊拖网 · 「网长 ×1.18 · 网宽 ×1.25 · 伤害 ×1.3 · 收心 18；收网爆发，停船不瘪」应含「收网」
+[PASS] 进化文案与配置一致 绞海双索 · 「双索 +1 目标 · 拖撞 ×1.55 · 绳距 ×1.1；钉身易伤仍在，撞碎冻结鱼」应含「钉身易伤」
+[PASS] 拖网收束字段
+[PASS] 鲸油回火字段
+[PASS] 缚潮钉身字段
+[PASS] 重做文案与机制一致
+[PASS] 拖网收束已实现
+[PASS] 鲸油回火已实现
+[PASS] 缚潮钉身已实现
+[PASS] 钉身易伤接入统一伤害结算
+[PASS] 菜单武器表由 codexdata 派生
+[PASS] HUD 进化表由 codexdata 派生
+[PASS] 升级卡优先读 cardRule/ch.rule
+[PASS] 模拟器使用真实 game/config/codexdata
+
+武器/进化单源一致性检查：全部通过

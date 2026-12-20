@@ -46,11 +46,23 @@ const SIM_VERSION = 'p22q-evidence-1';
 
 // 流派偏好（沿用制作手册 §5.2 的 4 流派口径 + P22-Q 撞角流派；只用于无头 bot 选卡）
 const PREF = {
-  gunner: ['broadside', 'lightning', 'compass', 'loader', 'ballista', 'ram', 'keel', 'sail', 'barnacle', 'ember'],
-  summon: ['dolphin', 'tentacle', 'school', 'whalesong', 'sail', 'barnacle', 'broadside'],
-  control: ['whirlpool', 'frost', 'tide', 'tentacle', 'school', 'dolphin', 'beacon', 'mine', 'whalesong', 'trawl', 'whaleoil', 'lantern', 'depthcharge', 'undertow', 'barnacle'],
-  newgear: ['mine', 'ballista', 'beacon', 'whalesong', 'tide', 'compass', 'broadside', 'sail', 'ember', 'undertow'],
-  ram: ['charge', 'cleaver', 'ram', 'keel', 'broadside', 'sail', 'barnacle', 'tether', 'undertow'],
+  gunner: ['broadside', 'lightning', 'compass', 'loader', 'ram', 'keel', 'sail', 'ballista', 'barnacle', 'ember', 'depthcharge', 'tether', 'cleaver'],
+  summon: ['dolphin', 'tentacle', 'school', 'whalesong', 'broadside', 'sail', 'barnacle', 'whaleoil', 'trawl'],
+  control: ['whirlpool', 'frost', 'tide', 'beacon', 'broadside', 'sail', 'undertow', 'barnacle', 'mine', 'trawl', 'whaleoil', 'lantern', 'depthcharge', 'tether', 'ricochet'],
+  newgear: ['mine', 'ballista', 'beacon', 'whalesong', 'tide', 'compass', 'broadside', 'sail', 'ember', 'undertow', 'depthcharge', 'trawl', 'whaleoil', 'lantern', 'tether', 'ricochet', 'cleaver', 'charge', 'net'],
+  ram: ['charge', 'cleaver', 'ram', 'keel', 'broadside', 'sail', 'barnacle', 'tether', 'ricochet', 'ember', 'undertow'],
+};
+// P22Q-INT：定向 10 局样本——focus 进化时同时偏好其武器/被动门票；fork 时精确命中目标卡。
+const FOCUS_BUILD = {
+  evolveMineBranch: ['mine', 'tide'], evolveMine: ['mine', 'tide'],
+  evolveDepthcharge: ['depthcharge', 'keel'],
+  evolveCleaver: ['cleaver', 'ram'],
+  evolveRicochet: ['ricochet', 'ember'],
+  evolveBroadside: ['broadside', 'sail'], evolveBroadsideBranch: ['broadside', 'sail'],
+  evolveLightning: ['lightning', 'compass'],
+  evolveBeacon: ['beacon', 'compass'], evolveBeaconBranch: ['beacon', 'compass'],
+  evolveCharge: ['charge', 'ram'], evolveChargeBranch: ['charge', 'ram'],
+  evolveDolphin: ['dolphin', 'school'], evolveDolphinBranch: ['dolphin', 'school'],
 };
 const PASSIVES = new Set(['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle']);
 // P18-B4 新被动：只用于仿真 bot 的「愿意试新卡」偏好，避免新机制被已持有升级卡淹没（不改游戏卡池概率）
@@ -73,7 +85,20 @@ function pickChoice(g, arch) {
   const pairs = {};
   for (const evo of EVOLUTIONS || []) pairs[evo.weapon] = evo.passive;
   const scoreOf = (c) => {
-    if (c.evolve) return 1e6;
+    const fid = window.__focusId || '';
+    if (c.evolve) {
+      if (fid) {
+        if (c.id === fid || c.evoName === fid) return 3e6;
+        const fb = FOCUS_BUILD[fid] || [];
+        if (c.kind && fb.includes(c.kind)) {
+          const wantBranch = /Branch$/.test(fid);
+          if ((wantBranch && c.evoVariant === 'branch') || (!wantBranch && c.evoVariant === 'base')) return 2.5e6;
+          return 2e6;
+        }
+        if (/^evolve/.test(fid)) return -1e5;
+      }
+      return 1e6;
+    }
     const id = c.kind || c.id;
     if (id === 'repair') return lowHp ? 2e5 : 20;
     const cur = P[id] || 0;
@@ -96,7 +121,15 @@ function pickChoice(g, arch) {
     }
     if (id === bot.lastId && bot.streak >= 2) s -= 500;
     // 验证脚本专用：window.__focusId 指定一张新卡做 10 局定向实录；正常 648 不设置，零影响
-    if (window.__focusId && id === window.__focusId) s += 5000;
+    if (fid) {
+      const isEvoFocus = /^evolve/.test(fid);
+      const fb = FOCUS_BUILD[fid] || [fid];
+      const fids = isEvoFocus ? fb : [fid];
+      if (fids.includes(id)) {
+        const need = isEvoFocus ? (WEAPON_ORDER.includes(id) ? 2 : 1) : 1;
+        if (cur < need) s += 5000;
+      }
+    }
     return s;
   };
   // P18-A1 单面板双选：跳过已选/不合法卡，第二张必须选另一张（同 _sim_harness.html 口径）
@@ -269,6 +302,16 @@ window.__sim = {
     if (!game) return { ok: false, error: 'not booted' };
     CONFIG.items.maxCarry = noItems ? 0 : 2;
     if (opts.pityAt != null) CONFIG.evolution.pityAt = Number(opts.pityAt);
+    // 定向样本专用：focus 时临时提高目标武器/被动的出牌权重（仅证据 harness；正常 648 不设置）
+    const fidNow = window.__focusId || '';
+    const bfCfg = CONFIG.buildFocus || {};
+    const bfOrigNW = bfCfg.newWeapons;
+    const bfOrigNWW = bfCfg.newWeaponWeight;
+    if (fidNow) {
+      const fset = FOCUS_BUILD[fidNow] || [fidNow];
+      bfCfg.newWeapons = Array.from(new Set([...(bfOrigNW || []), ...fset]));
+      bfCfg.newWeaponWeight = 8;
+    }
     try {
       game.seed = seed;
       game.__attrAlloc = false;
@@ -483,6 +526,7 @@ window.__sim = {
       maxGap: +maxGap.toFixed(2), maxGapAt, rerolls, kills10,
       panelsWithPicksNot1: panelLog.filter((p) => p.picksRequired !== 1).length,
       picksNot1: pickLog.length, totalPanels: panelLog.length };
+    if (fidNow) { bfCfg.newWeapons = bfOrigNW; bfCfg.newWeaponWeight = bfOrigNWW; }
     const pend = game._pending || {};
     const evoNames = (game._evolveNames ? game._evolveNames(p) : []);
     const weapons = {};

@@ -71,7 +71,7 @@ add('codexdata', '图鉴·静滞时长', /stasis: '静滞网：冻结 (\d+(?:\.\
 
 // ── 图鉴 · 被动（config.weapons[*].desc 为唯一来源，P19-10 规则对齐）──
 add('config', '图鉴·撞角无数字承诺', /desc: '撞角附加撞击伤害[^']*'/, null, { present: true });
-add('config', '图鉴·渔网真实效果', /desc: '燃烧伤害与油污时长 \+(\d+)%\/级'/, numIn(W.net && W.net.desc, /\+(\d+)%/));
+add('config', '图鉴·渔网真实效果', /desc: '油网缠鱼[^']*\+(\d+)%\/级'/, numIn(W.net && W.net.desc, /\+(\d+)%/));
 add('codexdata', '图鉴·吃水线改装已退役', /RETIRED_PASSIVE_ORDER = \['draught'\]/, null, { present: true });
 add('config', '图鉴·罗盘雷击范围', /desc: '雷击连锁范围 \+(\d+)%\/级/, numIn(W.compass && W.compass.desc, /\+(\d+)%/));
 add('config', '图鉴·风帆每级航速', /desc: '航速 \+(\d+)%\/级/, pct(W.sail.speedBonus[0]));

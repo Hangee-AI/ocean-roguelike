@@ -87,6 +87,7 @@ ok('风帆卡面含航速与冲刺冷却', has(sail1, Math.round(W.sail.speedBon
 ok('罗盘卡面含连锁与 Lv3 额外连锁', has(C3.cardRule('compass', 3, W), 45) && has(C3.cardRule('compass', 3, W), '额外连锁 +1'));
 for (const lv of [1, 2, 3]) {
   ok(`渔网卡面含燃烧与爆燃 ${lv}`, has(C3.cardRule('net', lv, W), Math.round(0.12 * lv * 100)));
+  ok(`渔网卡面含油网缠鱼减速 ${lv}`, /油网缠鱼/.test(C3.cardRule('net', lv, W)) && has(C3.cardRule('net', lv, W), at(W.net.slowT, lv - 1, 0)));
   ok(`潮汐卡面含三角联动 ${lv}`, has(C3.cardRule('tide', lv, W), Math.round((W.tide.per || 0.17) * lv * 100)));
   ok(`龙骨卡面含冲撞与碎冰 ${lv}`, has(C3.cardRule('keel', lv, W), Math.round((W.keel.per || 0.20) * lv * 100)));
   ok(`群游卡面含召唤与湿身 ${lv}`, has(C3.cardRule('school', lv, W), Math.round((W.school.per || 0.26) * lv * 100)) && /湿身/.test(C3.cardRule('school', lv, W)));
@@ -109,6 +110,8 @@ const statuses = read('js/statuses.js');
 ok('实现·罗盘连锁 0.15/级', /0\.15 \* \(w\.compass \|\| 0\)/.test(game));
 ok('实现·潮汐湿身 0.17/级', /0\.17 \* \(w\.tide \|\| 0\)/.test(game));
 ok('实现·渔网燃烧/油污 0.12/级', /0\.12 \* \(w\.net \|\| 0\)/.test(game) && /oilK = \(ctx\.mods && ctx\.mods\.oilMul\)/.test(statuses));
+ok('实现·渔网油网缠鱼减速接入状态', /netSlowT:/.test(game) && /mods\.netSlowT/.test(statuses) && /f\.netSlow/.test(statuses));
+ok('深水炸弹卡面含身份与联动（碎冰/引油）', /碎冰/.test(C3.cardRule('depthcharge', 1, W)) && /引油/.test(C3.cardRule('depthcharge', 1, W)));
 ok('实现·龙骨碎冰 0.20/级', /0\.20 \* \(w\.keel \|\| 0\)/.test(game));
 ok('实现·风帆冲刺冷却读 SAIL_DASH_CD', /SAIL_DASH_CD \* sailLv/.test(game) && /sailLv = \(p\.weapons && p\.weapons\.sail\) \| 0/.test(game));
 ok('实现·补给回血读 CARD_HEAL', /CARD_HEAL\.repair/.test(game) && !/CONFIG\.items\.repair \* 100\}% 船体/.test(game));

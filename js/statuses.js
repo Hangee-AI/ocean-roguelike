@@ -41,6 +41,10 @@ class StatusSystem {
       f.burnDps = Math.max(f.burnDps || 0, dps);
       if (f.burnTick == null) f.burnTick = 0;
       if (hadOil) this._text(ctx, '油助燃', 'burn-oil', '#ffb06a');
+      if ((mods.netSlowT || 0) > 0) {
+        f.netSlow = Math.max(f.netSlow || 0, mods.netSlowT);
+        f.slowT = Math.max(f.slowT || 0, mods.netSlowT);
+      }
       
       this.igniteAt(f.x, f.y, 24, ctx);
       return;
@@ -60,6 +64,10 @@ class StatusSystem {
     if (type === 'oil') {
       f.oilT = Math.max(f.oilT || 0, STATUS.oil.time * (mods.oilMul || 1));
       f.slowT = Math.max(f.slowT || 0, STATUS.oil.slowT);
+      if ((mods.netSlowT || 0) > 0) {
+        f.netSlow = Math.max(f.netSlow || 0, mods.netSlowT);
+        f.slowT = Math.max(f.slowT || 0, mods.netSlowT);
+      }
       if ((f.burnT || 0) > 0) {
         f.burnDps = Math.max(f.burnDps || 0, STATUS.burn.dps * STATUS.burn.oilMul * (mods.burnMul || 1));
         this._text(ctx, '油助燃', 'oil-burn', '#ffb06a');
@@ -240,6 +248,9 @@ class StatusSystem {
         f.slowT = Math.max(f.slowT || 0, cOil.slowT);
         if ((f.burnT || 0) > 0) this.igniteAt(f.x, f.y, 24, { events, fishes, playerId: f._statusPid });
         if (f.oilT <= 0) f.oilT = 0;
+      }
+      if ((f.netSlow || 0) > 0 && ((f.burnT || 0) > 0 || (f.oilT || 0) > 0)) {
+        f.slowT = Math.max(f.slowT || 0, f.netSlow);
       }
       
       if ((f.shockT || 0) > 0) f.shockT = Math.max(0, f.shockT - dt);

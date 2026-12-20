@@ -107,7 +107,7 @@ export function cardRule(id, nextLv = 1, Wc = null) {
     case 'trawl':
       return `船尾拖网：网长 ${at(cfg.length, i, 160)} · 伤害 ${at(cfg.damage, i, 7)}/跳`;
     case 'depthcharge':
-      return `远投震爆：伤害 ${at(cfg.damage, i, 40)} · 爆半径 ${at(cfg.radius, i, 102)}`;
+      return `船头远投：伤害 ${at(cfg.damage, i, 40)} · 爆半径 ${at(cfg.radius, i, 102)} · 碎冰引油`;
     case 'whaleoil':
       return `喷油待燃：射程 ${at(cfg.range, i, 175)} · 油池 ${at(cfg.slickTime, i, 2.6)}s`;
     case 'cleaver':
@@ -125,7 +125,7 @@ export function cardRule(id, nextLv = 1, Wc = null) {
     case 'ram':
       return `包撞角：船头撞击伤害 ${at(cfg.hit, nextLv | 0, at(cfg.hit, 1, 6))} · 冲撞附带湿身`;
     case 'net':
-      return `火油续燃：燃烧 +${Math.round(0.12 * (nextLv | 0) * 100)}% · 油污时长/爆燃范围 +${Math.round(0.12 * (nextLv | 0) * 100)}%`;
+      return `油网缠鱼：油污/燃中的鱼减速 ${at(cfg.slowT, i, 0.6)}s · 燃烧/爆燃 +${Math.round(at(cfg.per, i, 0.12) * (nextLv | 0) * 100)}%`;
     case 'school':
       return `群游本能：召唤伤害 +${Math.round((cfg.per || 0.26) * (nextLv | 0) * 100)}% · 命中附带湿身`;
     case 'tide':

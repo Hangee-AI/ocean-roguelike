@@ -2687,7 +2687,11 @@ export class Game {
   
   _pityEvoChoices(p) {
     const w = (p && p.weapons) || {};
-    const out = [];
+    const evo = CONFIG.evolution || {};
+    const E = (() => {
+      try { return (typeof EVOLUTIONS !== 'undefined') ? EVOLUTIONS : []; } catch (e) { return []; }
+    })();
+    const paths = [];
     for (const [inst, wKey] of this._evoPathList()) {
       if ((w[wKey] | 0) <= 0) continue;
       if (p[inst] && p[inst].evolved) continue;
@@ -2696,25 +2700,41 @@ export class Game {
       const base = list.find((x) => !x.branch) || list[0];
       const branch = list.find((x) => x.branch && x !== base) || null;
       const fork = [base, branch].filter(Boolean);
-      for (const e of fork) {
-        if (out.length >= 3) break;
-        const isBranch = !!e.branch;
-        out.push({
-          kind: wKey, id: `pityEvolve:${wKey}${isBranch ? ':branch' : ''}`, evolve: true, pity: true,
-          branch: isBranch, evoVariant: isBranch ? 'branch' : 'base',
-          icon: e.icon || `evo_${wKey}`,
-          title: `保底进化 · ${e.name}`,
-          rule: e.desc || e.lore || '形态质变',
-          desc: e.desc || e.lore || '形态质变',
-          level: branch ? '1:20 保底 · 分叉二选一' : '1:20 保底 · 自选一次',
-          verb: cardVerb(wKey),
-          evoPair: branch ? [base.name, branch.name] : null,
-          evoName: e.name,
-        });
-      }
-      if (out.length >= 3) break;
+      const needW = wKey === 'broadside' ? (evo.broadsideLv || 3) : (evo.weaponLv || 2);
+      const needP = wKey === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
+      const ready = (w[wKey] | 0) >= needW && (w[base.passive] | 0) >= needP;
+      paths.push({ wKey, base, branch, fork, ready, wCur: w[wKey] | 0, pCur: w[base.passive] | 0 });
     }
-    return out;
+    // P22Q-INT：保底优先展示已满足配套的进化线，并优先保留完整分叉组，避免前面的分叉把后面的分支挤出 3 格。
+    paths.sort((a, b) => (b.ready ? 1 : 0) - (a.ready ? 1 : 0) || b.wCur - a.wCur || b.pCur - a.pCur);
+    const out = [];
+    const mk = (wKey, base, branch, e) => {
+      const isBranch = !!e.branch;
+      return {
+        kind: wKey, id: `pityEvolve:${wKey}${isBranch ? ':branch' : ''}`, evolve: true, pity: true,
+        branch: isBranch, evoVariant: isBranch ? 'branch' : 'base',
+        icon: e.icon || `evo_${wKey}`,
+        title: `保底进化 · ${e.name}`,
+        rule: e.desc || e.lore || '形态质变',
+        desc: e.desc || e.lore || '形态质变',
+        level: branch ? '1:20 保底 · 分叉二选一' : '1:20 保底 · 自选一次',
+        verb: cardVerb(wKey),
+        evoPair: branch ? [base.name, branch.name] : null,
+        evoName: e.name,
+      };
+    };
+    for (const path of paths) {
+      if (out.length + path.fork.length > 3) continue;
+      for (const e of path.fork) out.push(mk(path.wKey, path.base, path.branch, e));
+    }
+    for (const path of paths) {
+      for (const e of path.fork) {
+        if (out.length >= 3) return out;
+        const id = `pityEvolve:${path.wKey}${e.branch ? ':branch' : ''}`;
+        if (!out.some((x) => x.id === id)) out.push(mk(path.wKey, path.base, path.branch, e));
+      }
+    }
+    return out.slice(0, 3);
   }
 
   
@@ -3969,6 +3989,7 @@ export class Game {
         wetMul: 1 + 0.17 * (w.tide || 0),        
         burnMul: 1 + 0.12 * (w.net || 0),        
         oilMul: 1 + 0.12 * (w.net || 0),         
+        netSlowT: (w.net || 0) > 0 ? (W.net.slowT[Math.min(W.net.slowT.length - 1, (w.net | 0) - 1)] || 0) : 0,
         shatterMul: 1 + 0.20 * (w.keel || 0),    
         ramWet: (w.ram || 0) > 0,                
       };

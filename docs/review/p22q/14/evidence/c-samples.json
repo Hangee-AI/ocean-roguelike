@@ -1,0 +1,5347 @@
+{
+ "generatedAt": "2026-12-20 17:37:06",
+ "elapsedSeconds": 113.6,
+ "harness": "/tools/p22q/evidence_harness.html",
+ "seeds": [
+  "sim1",
+  "sim2",
+  "sim3",
+  "sim4",
+  "sim5",
+  "sim6",
+  "sim7",
+  "sim8",
+  "sim9",
+  "sim10"
+ ],
+ "summary": {
+  "net": {
+   "arch": "control",
+   "n": 10,
+   "ok": 10,
+   "picked": 9,
+   "pickedRate": 90.0,
+   "wins": 9,
+   "sampleDuration": 171.0,
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim7",
+    "sim8",
+    "sim9",
+    "sim10"
+   ]
+  },
+  "depthcharge": {
+   "arch": "gunner",
+   "n": 10,
+   "ok": 10,
+   "picked": 10,
+   "pickedRate": 100.0,
+   "wins": 8,
+   "sampleDuration": 164.1,
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim7",
+    "sim8",
+    "sim9",
+    "sim10"
+   ]
+  },
+  "whaleoil": {
+   "arch": "control",
+   "n": 10,
+   "ok": 10,
+   "picked": 10,
+   "pickedRate": 100.0,
+   "wins": 8,
+   "sampleDuration": 160.9,
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim7",
+    "sim8",
+    "sim9",
+    "sim10"
+   ]
+  },
+  "tether": {
+   "arch": "control",
+   "n": 10,
+   "ok": 10,
+   "picked": 10,
+   "pickedRate": 100.0,
+   "wins": 8,
+   "sampleDuration": 165.3,
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim7",
+    "sim8",
+    "sim9",
+    "sim10"
+   ]
+  },
+  "trawl": {
+   "arch": "control",
+   "n": 10,
+   "ok": 10,
+   "picked": 10,
+   "pickedRate": 100.0,
+   "wins": 8,
+   "sampleDuration": 162.9,
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim7",
+    "sim8",
+    "sim9",
+    "sim10"
+   ]
+  },
+  "evolveMineBranch": {
+   "arch": "control",
+   "n": 10,
+   "ok": 10,
+   "picked": 8,
+   "pickedRate": 80.0,
+   "wins": 9,
+   "sampleDuration": 174.6,
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim7",
+    "sim8"
+   ]
+  },
+  "evolveDepthcharge": {
+   "arch": "gunner",
+   "n": 10,
+   "ok": 10,
+   "picked": 3,
+   "pickedRate": 30.0,
+   "wins": 7,
+   "sampleDuration": 169.9,
+   "seeds": [
+    "sim5",
+    "sim7",
+    "sim9"
+   ]
+  },
+  "evolveBroadsideBranch": {
+   "arch": "newgear",
+   "n": 10,
+   "ok": 10,
+   "picked": 6,
+   "pickedRate": 60.0,
+   "wins": 9,
+   "sampleDuration": 169.8,
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim4",
+    "sim6",
+    "sim7",
+    "sim10"
+   ]
+  },
+  "evolveLightning": {
+   "arch": "gunner",
+   "n": 10,
+   "ok": 10,
+   "picked": 3,
+   "pickedRate": 30.0,
+   "wins": 6,
+   "sampleDuration": 151.0,
+   "seeds": [
+    "sim5",
+    "sim6",
+    "sim7"
+   ]
+  },
+  "evolveBeaconBranch": {
+   "arch": "control",
+   "n": 10,
+   "ok": 10,
+   "picked": 5,
+   "pickedRate": 50.0,
+   "wins": 8,
+   "sampleDuration": 167.3,
+   "seeds": [
+    "sim1",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim10"
+   ]
+  },
+  "evolveCharge": {
+   "arch": "ram",
+   "n": 10,
+   "ok": 10,
+   "picked": 7,
+   "pickedRate": 70.0,
+   "wins": 7,
+   "sampleDuration": 159.7,
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim8"
+   ]
+  },
+  "evolveChargeBranch": {
+   "arch": "ram",
+   "n": 10,
+   "ok": 10,
+   "picked": 6,
+   "pickedRate": 60.0,
+   "wins": 8,
+   "sampleDuration": 169.0,
+   "seeds": [
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim5",
+    "sim6",
+    "sim8"
+   ]
+  },
+  "evolveDolphinBranch": {
+   "arch": "summon",
+   "n": 10,
+   "ok": 10,
+   "picked": 7,
+   "pickedRate": 70.0,
+   "wins": 7,
+   "sampleDuration": 158.2,
+   "seeds": [
+    "sim2",
+    "sim3",
+    "sim4",
+    "sim6",
+    "sim8",
+    "sim9",
+    "sim10"
+   ]
+  },
+  "evolveCleaver": {
+   "arch": "ram",
+   "n": 10,
+   "ok": 10,
+   "picked": 5,
+   "pickedRate": 50.0,
+   "wins": 10,
+   "sampleDuration": 180.0,
+   "seeds": [
+    "sim1",
+    "sim4",
+    "sim5",
+    "sim8",
+    "sim9"
+   ]
+  },
+  "evolveRicochet": {
+   "arch": "control",
+   "n": 10,
+   "ok": 10,
+   "picked": 6,
+   "pickedRate": 60.0,
+   "wins": 8,
+   "sampleDuration": 163.3,
+   "seeds": [
+    "sim1",
+    "sim2",
+    "sim3",
+    "sim5",
+    "sim7",
+    "sim8"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "focus": "net",
+   "seed": "sim1",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "whaleoil": 2,
+    "ricochet": 2
+   },
+   "passives": {
+    "net": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "net",
+    "broadside",
+    "ricochet",
+    "ricochet",
+    "enc:wreckCache:wreckOpen",
+    "pityEvolve:broadside",
+    "broadside",
+    "broadside",
+    "whaleoil",
+    "whaleoil"
+   ]
+  },
+  {
+   "focus": "net",
+   "seed": "sim2",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵",
+    "绞海双索"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "tether": 2
+   },
+   "passives": {
+    "net": 1,
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "net",
+    "tide",
+    "enc:wreckCache:wreckOpen",
+    "pityEvolve:broadside",
+    "tether",
+    "enc:fogWhisper:fogFollow",
+    "evolveTether",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "net",
+   "seed": "sim3",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [
+    "裂浪重炮",
+    "深渊寒潮"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "frost": 2,
+    "tether": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "broadside",
+    "tether",
+    "frost",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:broadside:branch",
+    "frost",
+    "tide",
+    "evolveFrost",
+    "tether"
+   ]
+  },
+  {
+   "focus": "net",
+   "seed": "sim4",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 89.63,
+   "level": 6,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "tether": 1
+   },
+   "passives": {
+    "net": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "net",
+    "broadside",
+    "tether",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:broadside:branch"
+   ]
+  },
+  {
+   "focus": "net",
+   "seed": "sim5",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "frost": 2,
+    "ricochet": 2
+   },
+   "passives": {
+    "net": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "net",
+    "frost",
+    "broadside",
+    "frost",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:broadside",
+    "ricochet",
+    "enc:driftBarrel:barrelOpen",
+    "ricochet"
+   ]
+  },
+  {
+   "focus": "net",
+   "seed": "sim6",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "trawl": 1
+   },
+   "passives": {
+    "net": 1,
+    "undertow": 2,
+    "barnacle": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "net",
+    "broadside",
+    "broadside",
+    "barnacle",
+    "enc:driftBarrel:barrelOpen",
+    "undertow",
+    "pityEvolve:broadside",
+    "enc:fogWhisper:fogFollow",
+    "trawl",
+    "undertow"
+   ]
+  },
+  {
+   "focus": "net",
+   "seed": "sim7",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.01,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "whirlpool": 2,
+    "ricochet": 2
+   },
+   "passives": {
+    "net": 1,
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "tide",
+    "net",
+    "ricochet",
+    "pityEvolve:broadside",
+    "enc:driftBarrel:barrelOpen",
+    "ricochet",
+    "whirlpool",
+    "whirlpool"
+   ]
+  },
+  {
+   "focus": "net",
+   "seed": "sim8",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "beacon": 2,
+    "ricochet": 2
+   },
+   "passives": {
+    "net": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "net",
+    "broadside",
+    "ricochet",
+    "ricochet",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:broadside:branch",
+    "beacon",
+    "broadside",
+    "beacon"
+   ]
+  },
+  {
+   "focus": "net",
+   "seed": "sim9",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 5,
+    "tether": 2
+   },
+   "passives": {
+    "net": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "tether",
+    "net",
+    "enc:tideBell:bellRing",
+    "pityEvolve:broadside",
+    "broadside",
+    "enc:fogWhisper:fogFollow",
+    "broadside",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "net",
+   "seed": "sim10",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 5,
+    "whirlpool": 1
+   },
+   "passives": {
+    "net": 1,
+    "ember": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "net",
+    "broadside",
+    "broadside",
+    "broadside",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:broadside:branch",
+    "broadside",
+    "enc:driftBarrel:barrelOpen",
+    "ember",
+    "whirlpool"
+   ]
+  },
+  {
+   "focus": "depthcharge",
+   "seed": "sim1",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "depthcharge": 2,
+    "tether": 2
+   },
+   "passives": {
+    "ram": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "depthcharge",
+    "depthcharge",
+    "tether",
+    "enc:fogWhisper:fogFollow",
+    "repair",
+    "pityEvolve:broadside",
+    "tether",
+    "broadside",
+    "ram"
+   ]
+  },
+  {
+   "focus": "depthcharge",
+   "seed": "sim2",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "depthcharge": 3,
+    "cleaver": 2
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "depthcharge",
+    "depthcharge",
+    "cleaver",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:broadside:branch",
+    "cleaver",
+    "broadside",
+    "depthcharge"
+   ]
+  },
+  {
+   "focus": "depthcharge",
+   "seed": "sim3",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "ballista": 2,
+    "depthcharge": 2,
+    "cleaver": 2
+   },
+   "passives": {
+    "barnacle": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "ballista",
+    "ballista",
+    "cleaver",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:broadside",
+    "depthcharge",
+    "depthcharge",
+    "cleaver",
+    "barnacle"
+   ]
+  },
+  {
+   "focus": "depthcharge",
+   "seed": "sim4",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 122.24,
+   "level": 8,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环震爆"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "depthcharge": 2,
+    "cleaver": 1
+   },
+   "passives": {
+    "keel": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "depthcharge",
+    "depthcharge",
+    "keel",
+    "pityEvolve:depthcharge",
+    "enc:driftBarrel:barrelOpen",
+    "cleaver",
+    "enc:wreckCache:wreckOpen"
+   ]
+  },
+  {
+   "focus": "depthcharge",
+   "seed": "sim5",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵",
+    "回澜斩"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "depthcharge": 2,
+    "cleaver": 2
+   },
+   "passives": {
+    "ram": 1,
+    "barnacle": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "depthcharge",
+    "depthcharge",
+    "cleaver",
+    "enc:wreckCache:wreckOpen",
+    "pityEvolve:broadside",
+    "ram",
+    "cleaver",
+    "evolveCleaver",
+    "barnacle"
+   ]
+  },
+  {
+   "focus": "depthcharge",
+   "seed": "sim6",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "depthcharge": 2,
+    "cleaver": 2,
+    "tether": 2
+   },
+   "passives": {
+    "barnacle": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "depthcharge",
+    "depthcharge",
+    "cleaver",
+    "enc:driftBarrel:barrelOpen",
+    "tether",
+    "pityEvolve:broadside:branch",
+    "tether",
+    "cleaver",
+    "barnacle"
+   ]
+  },
+  {
+   "focus": "depthcharge",
+   "seed": "sim7",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "depthcharge": 2
+   },
+   "passives": {
+    "loader": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "broadside",
+    "depthcharge",
+    "depthcharge",
+    "pityEvolve:broadside",
+    "enc:fogWhisper:fogFollow",
+    "loader",
+    "repair",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "depthcharge",
+   "seed": "sim8",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 78.86,
+   "level": 6,
+   "focusedPicked": true,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "depthcharge": 2
+   },
+   "passives": {
+    "sail": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "depthcharge",
+    "depthcharge",
+    "sail",
+    "enc:driftBarrel:barrelOpen"
+   ]
+  },
+  {
+   "focus": "depthcharge",
+   "seed": "sim9",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "ballista": 1,
+    "depthcharge": 2,
+    "cleaver": 1
+   },
+   "passives": {
+    "compass": 1,
+    "ram": 1,
+    "ember": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "depthcharge",
+    "depthcharge",
+    "compass",
+    "enc:tideBell:bellRing",
+    "pityEvolve:broadside",
+    "ram",
+    "ember",
+    "cleaver",
+    "ballista"
+   ]
+  },
+  {
+   "focus": "depthcharge",
+   "seed": "sim10",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 11,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "depthcharge": 2,
+    "tether": 2
+   },
+   "passives": {
+    "barnacle": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "broadside",
+    "tether",
+    "depthcharge",
+    "enc:wreckCache:wreckOpen",
+    "depthcharge",
+    "pityEvolve:broadside:branch",
+    "enc:fogWhisper:fogFollow",
+    "broadside",
+    "tether",
+    "barnacle"
+   ]
+  },
+  {
+   "focus": "whaleoil",
+   "seed": "sim1",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵",
+    "燃海鲸油"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "beacon": 2,
+    "whaleoil": 2
+   },
+   "passives": {
+    "net": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "whaleoil",
+    "whaleoil",
+    "net",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:broadside",
+    "beacon",
+    "enc:fogWhisper:fogFollow",
+    "evolveWhaleoil",
+    "beacon"
+   ]
+  },
+  {
+   "focus": "whaleoil",
+   "seed": "sim2",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "beacon": 2,
+    "whaleoil": 2,
+    "ricochet": 2
+   },
+   "passives": {
+    "barnacle": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "whaleoil",
+    "whaleoil",
+    "ricochet",
+    "enc:wreckCache:wreckOpen",
+    "pityEvolve:broadside:branch",
+    "ricochet",
+    "barnacle",
+    "beacon",
+    "beacon"
+   ]
+  },
+  {
+   "focus": "whaleoil",
+   "seed": "sim3",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "whaleoil": 4
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "whaleoil",
+    "whaleoil",
+    "pityEvolve:broadside",
+    "whaleoil",
+    "enc:fogWhisper:fogFollow",
+    "whaleoil",
+    "enc:wreckCache:wreckOpen",
+    "broadside",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "whaleoil",
+   "seed": "sim4",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 93.77,
+   "level": 7,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "whaleoil": 2
+   },
+   "passives": {
+    "barnacle": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "whaleoil",
+    "broadside",
+    "barnacle",
+    "whaleoil",
+    "pityEvolve:broadside",
+    "enc:driftBarrel:barrelOpen",
+    "barnacle"
+   ]
+  },
+  {
+   "focus": "whaleoil",
+   "seed": "sim5",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "whaleoil": 2,
+    "tether": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "whaleoil",
+    "whaleoil",
+    "tether",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:broadside",
+    "tide",
+    "enc:fogWhisper:fogFollow",
+    "tether"
+   ]
+  },
+  {
+   "focus": "whaleoil",
+   "seed": "sim6",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "whaleoil": 2,
+    "tether": 2
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "whaleoil",
+    "whaleoil",
+    "tether",
+    "enc:wreckCache:wreckOpen",
+    "pityEvolve:broadside:branch",
+    "repair",
+    "tether",
+    "broadside",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "whaleoil",
+   "seed": "sim7",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "whirlpool": 2,
+    "whaleoil": 2,
+    "ricochet": 1
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "whaleoil",
+    "broadside",
+    "whaleoil",
+    "ricochet",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:broadside:branch",
+    "whirlpool",
+    "enc:tideBell:bellRing",
+    "whirlpool"
+   ]
+  },
+  {
+   "focus": "whaleoil",
+   "seed": "sim8",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "whaleoil": 3
+   },
+   "passives": {
+    "tide": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "whaleoil",
+    "whaleoil",
+    "tide",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:broadside:branch",
+    "tide",
+    "enc:driftBarrel:barrelOpen",
+    "whaleoil"
+   ]
+  },
+  {
+   "focus": "whaleoil",
+   "seed": "sim9",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "whaleoil": 3
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "whaleoil",
+    "whaleoil",
+    "broadside",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:broadside",
+    "whaleoil",
+    "enc:tideBell:bellRing",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "whaleoil",
+   "seed": "sim10",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 75.06,
+   "level": 6,
+   "focusedPicked": true,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "whaleoil": 2
+   },
+   "passives": {
+    "net": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "whaleoil",
+    "whaleoil",
+    "net",
+    "enc:driftBarrel:barrelOpen"
+   ]
+  },
+  {
+   "focus": "tether",
+   "seed": "sim1",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 134.37,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "绞海双索"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "tether": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 77.29,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "tide",
+    "tether",
+    "enc:driftBarrel:barrelOpen",
+    "evolveTether",
+    "enc:wreckCache:wreckOpen",
+    "repair"
+   ]
+  },
+  {
+   "focus": "tether",
+   "seed": "sim2",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵",
+    "绞海双索"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "tether": 3
+   },
+   "passives": {
+    "tide": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "tether",
+    "broadside",
+    "tide",
+    "tether",
+    "enc:tideBell:bellRing",
+    "pityEvolve:broadside",
+    "tide",
+    "enc:fogWhisper:fogFollow",
+    "evolveTether",
+    "tether"
+   ]
+  },
+  {
+   "focus": "tether",
+   "seed": "sim3",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "whaleoil": 3,
+    "tether": 2
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "tether",
+    "broadside",
+    "whaleoil",
+    "whaleoil",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:broadside:branch",
+    "tether",
+    "broadside",
+    "broadside",
+    "whaleoil"
+   ]
+  },
+  {
+   "focus": "tether",
+   "seed": "sim4",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 78.42,
+   "level": 5,
+   "focusedPicked": true,
+   "evoNames": [
+    "绞海双索"
+   ],
+   "weapons": {
+    "broadside": 1,
+    "tether": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 63.92,
+   "pickIds": [
+    "tether",
+    "tether",
+    "tide",
+    "evolveTether"
+   ]
+  },
+  {
+   "focus": "tether",
+   "seed": "sim5",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵",
+    "绞海双索"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "tether": 5
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "tether",
+    "tide",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:broadside",
+    "tether",
+    "evolveTether",
+    "tether",
+    "tether"
+   ]
+  },
+  {
+   "focus": "tether",
+   "seed": "sim6",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "tether": 3,
+    "ricochet": 2
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "broadside",
+    "ricochet",
+    "tether",
+    "enc:tideBell:bellRing",
+    "tether",
+    "pityEvolve:broadside:branch",
+    "enc:fogWhisper:fogFollow",
+    "ricochet",
+    "tether"
+   ]
+  },
+  {
+   "focus": "tether",
+   "seed": "sim7",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "frost": 2,
+    "tether": 2
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "tether",
+    "broadside",
+    "tether",
+    "frost",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:broadside",
+    "broadside",
+    "enc:fogWhisper:fogFollow",
+    "frost",
+    "repair"
+   ]
+  },
+  {
+   "focus": "tether",
+   "seed": "sim8",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "深渊寒潮"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "frost": 2,
+    "tether": 2
+   },
+   "passives": {
+    "tide": 1,
+    "barnacle": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "frost",
+    "tether",
+    "broadside",
+    "tide",
+    "enc:tideBell:bellRing",
+    "frost",
+    "pityEvolve:frost",
+    "enc:driftBarrel:barrelOpen",
+    "barnacle",
+    "tether"
+   ]
+  },
+  {
+   "focus": "tether",
+   "seed": "sim9",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵",
+    "绞海双索"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "tether": 3
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "tide",
+    "tether",
+    "enc:tideBell:bellRing",
+    "pityEvolve:broadside",
+    "tether",
+    "enc:fogWhisper:fogFollow",
+    "evolveTether",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "tether",
+   "seed": "sim10",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "frost": 2,
+    "tether": 2
+   },
+   "passives": {
+    "barnacle": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "frost",
+    "broadside",
+    "broadside",
+    "frost",
+    "enc:wreckCache:wreckOpen",
+    "pityEvolve:broadside",
+    "tether",
+    "barnacle",
+    "tether",
+    "barnacle"
+   ]
+  },
+  {
+   "focus": "trawl",
+   "seed": "sim1",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 5,
+    "trawl": 1
+   },
+   "passives": {
+    "sail": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "sail",
+    "sail",
+    "trawl",
+    "enc:wreckCache:wreckOpen",
+    "pityEvolve:broadside",
+    "broadside",
+    "enc:fogWhisper:fogFollow",
+    "broadside",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "trawl",
+   "seed": "sim2",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "trawl": 2,
+    "ricochet": 1
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "trawl",
+    "trawl",
+    "broadside",
+    "enc:wreckCache:wreckOpen",
+    "pityEvolve:broadside:branch",
+    "broadside",
+    "enc:tideBell:bellRing",
+    "ricochet"
+   ]
+  },
+  {
+   "focus": "trawl",
+   "seed": "sim3",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.01,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵",
+    "深渊拖网"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "whirlpool": 1,
+    "trawl": 2,
+    "tether": 1
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "trawl",
+    "whirlpool",
+    "broadside",
+    "tide",
+    "pityEvolve:broadside",
+    "enc:driftBarrel:barrelOpen",
+    "tether",
+    "enc:fogWhisper:fogFollow",
+    "trawl",
+    "evolveTrawl"
+   ]
+  },
+  {
+   "focus": "trawl",
+   "seed": "sim4",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 108.03,
+   "level": 7,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "whirlpool": 1,
+    "trawl": 2
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "trawl",
+    "broadside",
+    "trawl",
+    "broadside",
+    "enc:wreckCache:wreckOpen",
+    "pityEvolve:broadside:branch",
+    "whirlpool"
+   ]
+  },
+  {
+   "focus": "trawl",
+   "seed": "sim5",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "trawl": 2,
+    "tether": 2
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "trawl",
+    "trawl",
+    "tether",
+    "enc:wreckCache:wreckOpen",
+    "pityEvolve:broadside",
+    "tether",
+    "enc:driftBarrel:barrelOpen",
+    "broadside",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "trawl",
+   "seed": "sim6",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮",
+    "深渊拖网"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "trawl": 2,
+    "tether": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "trawl",
+    "trawl",
+    "tether",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:broadside:branch",
+    "tide",
+    "enc:tideBell:bellRing",
+    "evolveTrawl",
+    "tether"
+   ]
+  },
+  {
+   "focus": "trawl",
+   "seed": "sim7",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 80.42,
+   "level": 6,
+   "focusedPicked": true,
+   "evoNames": [
+    "深渊拖网"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "trawl": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "trawl",
+    "trawl",
+    "broadside",
+    "tide",
+    "enc:wreckCache:wreckOpen",
+    "pityEvolve:trawl"
+   ]
+  },
+  {
+   "focus": "trawl",
+   "seed": "sim8",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "深渊拖网"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "trawl": 2
+   },
+   "passives": {
+    "tide": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "trawl",
+    "trawl",
+    "tide",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:trawl",
+    "tide",
+    "enc:tideBell:bellRing",
+    "broadside",
+    "repair"
+   ]
+  },
+  {
+   "focus": "trawl",
+   "seed": "sim9",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环炮阵",
+    "深渊寒潮",
+    "深渊拖网"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "frost": 2,
+    "trawl": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "trawl",
+    "trawl",
+    "tide",
+    "enc:tideBell:bellRing",
+    "pityEvolve:broadside",
+    "frost",
+    "evolveTrawl",
+    "frost",
+    "evolveFrost"
+   ]
+  },
+  {
+   "focus": "trawl",
+   "seed": "sim10",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 11,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "frost": 1,
+    "trawl": 2,
+    "tether": 2
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "tether",
+    "trawl",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:broadside:branch",
+    "repair",
+    "enc:fogWhisper:fogFollow",
+    "broadside",
+    "trawl",
+    "frost"
+   ]
+  },
+  {
+   "focus": "evolveMineBranch",
+   "seed": "sim1",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 126.04,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "迎潮猎雷"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "mine": 2,
+    "beacon": 1,
+    "tether": 1
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "mine",
+    "tide",
+    "broadside",
+    "mine",
+    "enc:wreckCache:wreckOpen",
+    "pityEvolve:mine:branch",
+    "beacon",
+    "enc:fogWhisper:fogFollow",
+    "tether"
+   ]
+  },
+  {
+   "focus": "evolveMineBranch",
+   "seed": "sim2",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "迎潮猎雷"
+   ],
+   "weapons": {
+    "broadside": 5,
+    "mine": 2
+   },
+   "passives": {
+    "tide": 2
+   },
+   "firstEvoAt": 90.43,
+   "pickIds": [
+    "broadside",
+    "broadside",
+    "tide",
+    "mine",
+    "enc:fogWhisper:fogFollow",
+    "mine",
+    "evolveMineBranch",
+    "broadside",
+    "broadside",
+    "tide"
+   ]
+  },
+  {
+   "focus": "evolveMineBranch",
+   "seed": "sim3",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "迎潮猎雷"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "mine": 2,
+    "depthcharge": 2,
+    "ricochet": 1
+   },
+   "passives": {
+    "tide": 1,
+    "barnacle": 1
+   },
+   "firstEvoAt": 140.97,
+   "pickIds": [
+    "broadside",
+    "tide",
+    "barnacle",
+    "depthcharge",
+    "mine",
+    "enc:tideBell:bellRing",
+    "depthcharge",
+    "mine",
+    "evolveMineBranch",
+    "ricochet"
+   ]
+  },
+  {
+   "focus": "evolveMineBranch",
+   "seed": "sim4",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "迎潮猎雷"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "lantern": 2,
+    "mine": 3
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "mine",
+    "broadside",
+    "mine",
+    "mine",
+    "enc:tideBell:bellRing",
+    "pityEvolve:mine:branch",
+    "lantern",
+    "enc:driftBarrel:barrelOpen",
+    "broadside",
+    "lantern"
+   ]
+  },
+  {
+   "focus": "evolveMineBranch",
+   "seed": "sim5",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "迎潮猎雷"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "mine": 4
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "tide",
+    "mine",
+    "broadside",
+    "mine",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:mine:branch",
+    "mine",
+    "enc:tideBell:bellRing",
+    "broadside",
+    "mine"
+   ]
+  },
+  {
+   "focus": "evolveMineBranch",
+   "seed": "sim6",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 11,
+   "focusedPicked": true,
+   "evoNames": [
+    "迎潮猎雷"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "mine": 3,
+    "whaleoil": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 78.89,
+   "pickIds": [
+    "tide",
+    "broadside",
+    "mine",
+    "mine",
+    "enc:wreckCache:wreckOpen",
+    "evolveMineBranch",
+    "whaleoil",
+    "whaleoil",
+    "mine",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "evolveMineBranch",
+   "seed": "sim7",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "迎潮猎雷"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "mine": 2
+   },
+   "passives": {
+    "tide": 2,
+    "undertow": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "tide",
+    "mine",
+    "mine",
+    "enc:tideBell:bellRing",
+    "pityEvolve:mine:branch",
+    "undertow",
+    "enc:driftBarrel:barrelOpen",
+    "undertow",
+    "tide"
+   ]
+  },
+  {
+   "focus": "evolveMineBranch",
+   "seed": "sim8",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "迎潮猎雷"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "mine": 3
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "mine",
+    "tide",
+    "broadside",
+    "mine",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:mine:branch",
+    "mine",
+    "enc:tideBell:bellRing",
+    "broadside",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "evolveMineBranch",
+   "seed": "sim9",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "mine": 1,
+    "tether": 2,
+    "ricochet": 2
+   },
+   "passives": {
+    "tide": 1,
+    "barnacle": 2
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "tide",
+    "broadside",
+    "ricochet",
+    "barnacle",
+    "enc:wreckCache:wreckOpen",
+    "barnacle",
+    "tether",
+    "tether",
+    "mine",
+    "ricochet"
+   ]
+  },
+  {
+   "focus": "evolveMineBranch",
+   "seed": "sim10",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 11,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "mine": 2,
+    "depthcharge": 2,
+    "tether": 2
+   },
+   "passives": {},
+   "firstEvoAt": null,
+   "pickIds": [
+    "mine",
+    "mine",
+    "broadside",
+    "broadside",
+    "enc:wreckCache:wreckOpen",
+    "tether",
+    "depthcharge",
+    "enc:driftBarrel:barrelOpen",
+    "tether",
+    "depthcharge",
+    "repair"
+   ]
+  },
+  {
+   "focus": "evolveDepthcharge",
+   "seed": "sim1",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 156.02,
+   "level": 9,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "trawl": 2,
+    "depthcharge": 1
+   },
+   "passives": {
+    "sail": 1,
+    "keel": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "sail",
+    "keel",
+    "depthcharge",
+    "enc:tideBell:bellRing",
+    "trawl",
+    "trawl",
+    "enc:driftBarrel:barrelOpen",
+    "hull_ramBroadside"
+   ]
+  },
+  {
+   "focus": "evolveDepthcharge",
+   "seed": "sim2",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "trawl": 1,
+    "depthcharge": 2,
+    "cleaver": 2
+   },
+   "passives": {
+    "ram": 2
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "depthcharge",
+    "depthcharge",
+    "cleaver",
+    "enc:fogWhisper:fogFollow",
+    "trawl",
+    "ram",
+    "enc:wreckCache:wreckOpen",
+    "ram",
+    "cleaver"
+   ]
+  },
+  {
+   "focus": "evolveDepthcharge",
+   "seed": "sim3",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "depthcharge": 1
+   },
+   "passives": {
+    "keel": 1,
+    "loader": 2,
+    "barnacle": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "keel",
+    "broadside",
+    "broadside",
+    "repair",
+    "depthcharge",
+    "enc:tideBell:bellRing",
+    "loader",
+    "enc:wreckCache:wreckOpen",
+    "loader",
+    "barnacle"
+   ]
+  },
+  {
+   "focus": "evolveDepthcharge",
+   "seed": "sim4",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "charge": 1,
+    "depthcharge": 2,
+    "tether": 2
+   },
+   "passives": {
+    "compass": 2,
+    "loader": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "depthcharge",
+    "depthcharge",
+    "tether",
+    "enc:tideBell:bellRing",
+    "charge",
+    "compass",
+    "tether",
+    "loader",
+    "compass"
+   ]
+  },
+  {
+   "focus": "evolveDepthcharge",
+   "seed": "sim5",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 127.44,
+   "level": 8,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环震爆"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "depthcharge": 2
+   },
+   "passives": {
+    "keel": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "keel",
+    "depthcharge",
+    "depthcharge",
+    "pityEvolve:depthcharge",
+    "enc:fogWhisper:fogFollow",
+    "repair",
+    "enc:tideBell:bellRing"
+   ]
+  },
+  {
+   "focus": "evolveDepthcharge",
+   "seed": "sim6",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "trawl": 1,
+    "depthcharge": 1
+   },
+   "passives": {
+    "ram": 2,
+    "keel": 2
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "keel",
+    "broadside",
+    "keel",
+    "depthcharge",
+    "enc:driftBarrel:barrelOpen",
+    "repair",
+    "trawl",
+    "enc:wreckCache:wreckOpen",
+    "ram",
+    "ram"
+   ]
+  },
+  {
+   "focus": "evolveDepthcharge",
+   "seed": "sim7",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环震爆"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "depthcharge": 2,
+    "cleaver": 2
+   },
+   "passives": {
+    "ram": 1,
+    "keel": 1
+   },
+   "firstEvoAt": 148.51,
+   "pickIds": [
+    "broadside",
+    "keel",
+    "cleaver",
+    "ram",
+    "enc:fogWhisper:fogFollow",
+    "repair",
+    "depthcharge",
+    "depthcharge",
+    "evolveDepthcharge",
+    "cleaver"
+   ]
+  },
+  {
+   "focus": "evolveDepthcharge",
+   "seed": "sim8",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 155.08,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "depthcharge": 2,
+    "cleaver": 1,
+    "tether": 2
+   },
+   "passives": {
+    "tide": 1,
+    "keel": 2
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "keel",
+    "broadside",
+    "tether",
+    "tether",
+    "enc:driftBarrel:barrelOpen",
+    "tide",
+    "depthcharge",
+    "keel",
+    "cleaver",
+    "depthcharge"
+   ]
+  },
+  {
+   "focus": "evolveDepthcharge",
+   "seed": "sim9",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "连环震爆"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "depthcharge": 2
+   },
+   "passives": {
+    "keel": 2
+   },
+   "firstEvoAt": 160.42,
+   "pickIds": [
+    "keel",
+    "keel",
+    "depthcharge",
+    "broadside",
+    "enc:driftBarrel:barrelOpen",
+    "repair",
+    "depthcharge",
+    "enc:fogWhisper:fogFollow",
+    "evolveDepthcharge"
+   ]
+  },
+  {
+   "focus": "evolveDepthcharge",
+   "seed": "sim10",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 11,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "depthcharge": 4,
+    "tether": 2
+   },
+   "passives": {
+    "ram": 1,
+    "tide": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "depthcharge",
+    "depthcharge",
+    "enc:fogWhisper:fogFollow",
+    "tether",
+    "repair",
+    "depthcharge",
+    "tide",
+    "depthcharge",
+    "ram"
+   ]
+  },
+  {
+   "focus": "evolveBroadsideBranch",
+   "seed": "sim1",
+   "arch": "newgear",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 5
+   },
+   "passives": {
+    "sail": 1,
+    "ember": 1
+   },
+   "firstEvoAt": 61.19,
+   "pickIds": [
+    "broadside",
+    "sail",
+    "broadside",
+    "evolveBroadsideBranch",
+    "enc:driftBarrel:barrelOpen",
+    "broadside",
+    "enc:tideBell:bellRing",
+    "ember",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "evolveBroadsideBranch",
+   "seed": "sim2",
+   "arch": "newgear",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "mine": 2,
+    "trawl": 3
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "trawl",
+    "trawl",
+    "mine",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:broadside:branch",
+    "mine",
+    "broadside",
+    "broadside",
+    "trawl"
+   ]
+  },
+  {
+   "focus": "evolveBroadsideBranch",
+   "seed": "sim3",
+   "arch": "newgear",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.01,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "mine": 1,
+    "ballista": 1,
+    "tether": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "tether",
+    "tide",
+    "pityEvolve:broadside",
+    "enc:wreckCache:wreckOpen",
+    "mine",
+    "broadside",
+    "broadside",
+    "ballista"
+   ]
+  },
+  {
+   "focus": "evolveBroadsideBranch",
+   "seed": "sim4",
+   "arch": "newgear",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "trawl": 2,
+    "ricochet": 2
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "trawl",
+    "trawl",
+    "ricochet",
+    "pityEvolve:broadside:branch",
+    "enc:fogWhisper:fogFollow",
+    "ricochet",
+    "broadside",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "evolveBroadsideBranch",
+   "seed": "sim5",
+   "arch": "newgear",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "charge": 1,
+    "tether": 3
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "tether",
+    "tide",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:broadside",
+    "tether",
+    "broadside",
+    "broadside",
+    "charge"
+   ]
+  },
+  {
+   "focus": "evolveBroadsideBranch",
+   "seed": "sim6",
+   "arch": "newgear",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 5
+   },
+   "passives": {
+    "sail": 2
+   },
+   "firstEvoAt": 77.49,
+   "pickIds": [
+    "broadside",
+    "sail",
+    "broadside",
+    "broadside",
+    "enc:driftBarrel:barrelOpen",
+    "evolveBroadsideBranch",
+    "enc:fogWhisper:fogFollow",
+    "broadside",
+    "sail"
+   ]
+  },
+  {
+   "focus": "evolveBroadsideBranch",
+   "seed": "sim7",
+   "arch": "newgear",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "cleaver": 2,
+    "ricochet": 2
+   },
+   "passives": {
+    "ember": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "cleaver",
+    "cleaver",
+    "ricochet",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:broadside:branch",
+    "ember",
+    "ember",
+    "ricochet"
+   ]
+  },
+  {
+   "focus": "evolveBroadsideBranch",
+   "seed": "sim8",
+   "arch": "newgear",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 77.62,
+   "level": 7,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "tether": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "tide",
+    "tether",
+    "enc:fogWhisper:fogFollow",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "evolveBroadsideBranch",
+   "seed": "sim9",
+   "arch": "newgear",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [
+    "连环炮阵"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "whalesong": 2,
+    "tether": 2
+   },
+   "passives": {
+    "school": 1,
+    "tide": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "tide",
+    "tether",
+    "enc:tideBell:bellRing",
+    "pityEvolve:broadside",
+    "whalesong",
+    "school",
+    "whalesong",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "evolveBroadsideBranch",
+   "seed": "sim10",
+   "arch": "newgear",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂浪重炮"
+   ],
+   "weapons": {
+    "broadside": 5,
+    "lantern": 2,
+    "cleaver": 2
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "cleaver",
+    "cleaver",
+    "lantern",
+    "enc:tideBell:bellRing",
+    "pityEvolve:broadside:branch",
+    "lantern",
+    "enc:fogWhisper:fogFollow",
+    "broadside",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "evolveLightning",
+   "seed": "sim1",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 81.86,
+   "level": 7,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "tether": 3
+   },
+   "passives": {
+    "compass": 1,
+    "school": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "compass",
+    "broadside",
+    "tether",
+    "school",
+    "enc:driftBarrel:barrelOpen",
+    "tether",
+    "tether"
+   ]
+  },
+  {
+   "focus": "evolveLightning",
+   "seed": "sim2",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 9,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "trawl": 1,
+    "cleaver": 2
+   },
+   "passives": {
+    "ram": 2,
+    "school": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "cleaver",
+    "ram",
+    "cleaver",
+    "enc:tideBell:bellRing",
+    "trawl",
+    "school",
+    "enc:driftBarrel:barrelOpen",
+    "ram"
+   ]
+  },
+  {
+   "focus": "evolveLightning",
+   "seed": "sim3",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 152.96,
+   "level": 9,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 4,
+    "lightning": 1,
+    "charge": 1
+   },
+   "passives": {
+    "compass": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "compass",
+    "broadside",
+    "broadside",
+    "charge",
+    "enc:fogWhisper:fogFollow",
+    "lightning",
+    "enc:driftBarrel:barrelOpen",
+    "repair"
+   ]
+  },
+  {
+   "focus": "evolveLightning",
+   "seed": "sim4",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 92.9,
+   "level": 6,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "trawl": 2
+   },
+   "passives": {
+    "sail": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "sail",
+    "broadside",
+    "trawl",
+    "enc:driftBarrel:barrelOpen",
+    "trawl"
+   ]
+  },
+  {
+   "focus": "evolveLightning",
+   "seed": "sim5",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "风暴之心"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "lightning": 2,
+    "whaleoil": 1,
+    "cleaver": 2
+   },
+   "passives": {
+    "compass": 2
+   },
+   "firstEvoAt": 110.5,
+   "pickIds": [
+    "lightning",
+    "compass",
+    "broadside",
+    "cleaver",
+    "enc:driftBarrel:barrelOpen",
+    "whaleoil",
+    "lightning",
+    "evolveLightning",
+    "compass",
+    "cleaver"
+   ]
+  },
+  {
+   "focus": "evolveLightning",
+   "seed": "sim6",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "风暴之心"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "lightning": 2,
+    "charge": 1
+   },
+   "passives": {
+    "compass": 1
+   },
+   "firstEvoAt": 143.81,
+   "pickIds": [
+    "compass",
+    "broadside",
+    "broadside",
+    "lightning",
+    "enc:fogWhisper:fogFollow",
+    "repair",
+    "charge",
+    "enc:driftBarrel:barrelOpen",
+    "lightning",
+    "evolveLightning"
+   ]
+  },
+  {
+   "focus": "evolveLightning",
+   "seed": "sim7",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "风暴之心"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "lightning": 2,
+    "dolphin": 1,
+    "cleaver": 2
+   },
+   "passives": {
+    "compass": 1
+   },
+   "firstEvoAt": 126.84,
+   "pickIds": [
+    "broadside",
+    "cleaver",
+    "compass",
+    "lightning",
+    "enc:fogWhisper:fogFollow",
+    "dolphin",
+    "lightning",
+    "enc:wreckCache:wreckOpen",
+    "evolveLightning",
+    "cleaver"
+   ]
+  },
+  {
+   "focus": "evolveLightning",
+   "seed": "sim8",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 102.47,
+   "level": 8,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "lightning": 2,
+    "tether": 3
+   },
+   "passives": {
+    "compass": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "tether",
+    "compass",
+    "enc:tideBell:bellRing",
+    "lightning",
+    "tether",
+    "lightning"
+   ]
+  },
+  {
+   "focus": "evolveLightning",
+   "seed": "sim9",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "lightning": 3,
+    "trawl": 1,
+    "cleaver": 1
+   },
+   "passives": {
+    "ram": 3
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "lightning",
+    "lightning",
+    "cleaver",
+    "enc:fogWhisper:fogFollow",
+    "trawl",
+    "ram",
+    "ram",
+    "lightning",
+    "ram"
+   ]
+  },
+  {
+   "focus": "evolveLightning",
+   "seed": "sim10",
+   "arch": "gunner",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "lightning": 2,
+    "tether": 2
+   },
+   "passives": {
+    "compass": 1,
+    "tide": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "compass",
+    "tether",
+    "tether",
+    "enc:fogWhisper:fogFollow",
+    "broadside",
+    "tide",
+    "enc:wreckCache:wreckOpen",
+    "lightning",
+    "lightning"
+   ]
+  },
+  {
+   "focus": "evolveBeaconBranch",
+   "seed": "sim1",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "猎潮灯塔"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "beacon": 3,
+    "ricochet": 1
+   },
+   "passives": {
+    "compass": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "beacon",
+    "compass",
+    "broadside",
+    "beacon",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:beacon:branch",
+    "repair",
+    "enc:fogWhisper:fogFollow",
+    "ricochet",
+    "beacon"
+   ]
+  },
+  {
+   "focus": "evolveBeaconBranch",
+   "seed": "sim2",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 9,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 4,
+    "trawl": 2
+   },
+   "passives": {
+    "compass": 1,
+    "tide": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "broadside",
+    "broadside",
+    "compass",
+    "enc:wreckCache:wreckOpen",
+    "trawl",
+    "trawl",
+    "enc:fogWhisper:fogFollow",
+    "tide"
+   ]
+  },
+  {
+   "focus": "evolveBeaconBranch",
+   "seed": "sim3",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 102.6,
+   "level": 7,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "beacon": 2,
+    "tether": 2
+   },
+   "passives": {
+    "undertow": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "beacon",
+    "beacon",
+    "tether",
+    "tether",
+    "enc:fogWhisper:fogFollow",
+    "undertow"
+   ]
+  },
+  {
+   "focus": "evolveBeaconBranch",
+   "seed": "sim4",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 130.44,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "猎潮灯塔"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "dolphin": 1,
+    "beacon": 2,
+    "ricochet": 1
+   },
+   "passives": {
+    "compass": 1
+   },
+   "firstEvoAt": 128.51,
+   "pickIds": [
+    "broadside",
+    "broadside",
+    "ricochet",
+    "compass",
+    "enc:driftBarrel:barrelOpen",
+    "dolphin",
+    "beacon",
+    "beacon",
+    "evolveBeaconBranch"
+   ]
+  },
+  {
+   "focus": "evolveBeaconBranch",
+   "seed": "sim5",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "猎潮灯塔"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "beacon": 2,
+    "trawl": 1
+   },
+   "passives": {
+    "compass": 1
+   },
+   "firstEvoAt": 70.76,
+   "pickIds": [
+    "compass",
+    "beacon",
+    "beacon",
+    "evolveBeaconBranch",
+    "enc:fogWhisper:fogFollow",
+    "broadside",
+    "enc:wreckCache:wreckOpen",
+    "trawl"
+   ]
+  },
+  {
+   "focus": "evolveBeaconBranch",
+   "seed": "sim6",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "猎潮灯塔"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "beacon": 3,
+    "trawl": 2
+   },
+   "passives": {
+    "compass": 1
+   },
+   "firstEvoAt": 112.2,
+   "pickIds": [
+    "broadside",
+    "compass",
+    "broadside",
+    "trawl",
+    "enc:fogWhisper:fogFollow",
+    "beacon",
+    "trawl",
+    "beacon",
+    "evolveBeaconBranch",
+    "beacon"
+   ]
+  },
+  {
+   "focus": "evolveBeaconBranch",
+   "seed": "sim7",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "dolphin": 1,
+    "beacon": 2,
+    "ricochet": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "beacon",
+    "beacon",
+    "ricochet",
+    "enc:driftBarrel:barrelOpen",
+    "dolphin",
+    "ricochet",
+    "enc:wreckCache:wreckOpen",
+    "broadside",
+    "tide"
+   ]
+  },
+  {
+   "focus": "evolveBeaconBranch",
+   "seed": "sim8",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "frost": 2,
+    "beacon": 2,
+    "tether": 1
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "beacon",
+    "broadside",
+    "beacon",
+    "frost",
+    "enc:tideBell:bellRing",
+    "frost",
+    "tide",
+    "enc:fogWhisper:fogFollow",
+    "broadside",
+    "tether"
+   ]
+  },
+  {
+   "focus": "evolveBeaconBranch",
+   "seed": "sim9",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "beacon": 2,
+    "tether": 2
+   },
+   "passives": {
+    "compass": 1,
+    "tide": 1,
+    "keel": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "tide",
+    "beacon",
+    "enc:driftBarrel:barrelOpen",
+    "tether",
+    "compass",
+    "enc:wreckCache:wreckOpen",
+    "keel",
+    "beacon"
+   ]
+  },
+  {
+   "focus": "evolveBeaconBranch",
+   "seed": "sim10",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "猎潮灯塔"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "frost": 1,
+    "beacon": 2,
+    "whaleoil": 1
+   },
+   "passives": {
+    "compass": 1,
+    "tide": 1
+   },
+   "firstEvoAt": 61.09,
+   "pickIds": [
+    "beacon",
+    "compass",
+    "beacon",
+    "evolveBeaconBranch",
+    "enc:wreckCache:wreckOpen",
+    "broadside",
+    "frost",
+    "tide",
+    "whaleoil"
+   ]
+  },
+  {
+   "focus": "evolveCharge",
+   "seed": "sim1",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "破城冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 2,
+    "cleaver": 2
+   },
+   "passives": {
+    "ram": 1,
+    "keel": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "ram",
+    "cleaver",
+    "cleaver",
+    "charge",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:charge",
+    "broadside",
+    "enc:wreckCache:wreckOpen",
+    "charge",
+    "keel"
+   ]
+  },
+  {
+   "focus": "evolveCharge",
+   "seed": "sim2",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "破城冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 3
+   },
+   "passives": {
+    "ram": 2,
+    "keel": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "charge",
+    "ram",
+    "charge",
+    "pityEvolve:charge",
+    "enc:fogWhisper:fogFollow",
+    "ram",
+    "keel",
+    "charge",
+    "keel"
+   ]
+  },
+  {
+   "focus": "evolveCharge",
+   "seed": "sim3",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "破城冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 2,
+    "trawl": 1,
+    "cleaver": 2
+   },
+   "passives": {
+    "ram": 1
+   },
+   "firstEvoAt": 143.7,
+   "pickIds": [
+    "ram",
+    "cleaver",
+    "broadside",
+    "charge",
+    "trawl",
+    "enc:wreckCache:wreckOpen",
+    "charge",
+    "enc:driftBarrel:barrelOpen",
+    "evolveCharge",
+    "cleaver"
+   ]
+  },
+  {
+   "focus": "evolveCharge",
+   "seed": "sim4",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 90.03,
+   "level": 6,
+   "focusedPicked": true,
+   "evoNames": [
+    "破城冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 2
+   },
+   "passives": {
+    "ram": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "charge",
+    "ram",
+    "broadside",
+    "charge",
+    "enc:tideBell:bellRing",
+    "pityEvolve:charge"
+   ]
+  },
+  {
+   "focus": "evolveCharge",
+   "seed": "sim5",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "破城冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 4
+   },
+   "passives": {
+    "ram": 3
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "ram",
+    "broadside",
+    "charge",
+    "charge",
+    "enc:tideBell:bellRing",
+    "pityEvolve:charge",
+    "charge",
+    "ram",
+    "ram",
+    "charge"
+   ]
+  },
+  {
+   "focus": "evolveCharge",
+   "seed": "sim6",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "破城冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 3,
+    "trawl": 1,
+    "cleaver": 2
+   },
+   "passives": {
+    "ram": 1
+   },
+   "firstEvoAt": 100.2,
+   "pickIds": [
+    "ram",
+    "cleaver",
+    "broadside",
+    "charge",
+    "enc:fogWhisper:fogFollow",
+    "trawl",
+    "charge",
+    "evolveCharge",
+    "cleaver",
+    "charge"
+   ]
+  },
+  {
+   "focus": "evolveCharge",
+   "seed": "sim7",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 9,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "charge": 3,
+    "trawl": 1,
+    "cleaver": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "charge",
+    "charge",
+    "cleaver",
+    "enc:wreckCache:wreckOpen",
+    "trawl",
+    "cleaver",
+    "tide",
+    "charge"
+   ]
+  },
+  {
+   "focus": "evolveCharge",
+   "seed": "sim8",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 165.88,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "破城冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 2,
+    "tether": 2
+   },
+   "passives": {
+    "ram": 1,
+    "tide": 1
+   },
+   "firstEvoAt": 139.15,
+   "pickIds": [
+    "charge",
+    "ram",
+    "broadside",
+    "tether",
+    "enc:driftBarrel:barrelOpen",
+    "tether",
+    "repair",
+    "tide",
+    "charge",
+    "evolveCharge"
+   ]
+  },
+  {
+   "focus": "evolveCharge",
+   "seed": "sim9",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "charge": 2,
+    "trawl": 1,
+    "cleaver": 2
+   },
+   "passives": {
+    "loader": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "charge",
+    "charge",
+    "cleaver",
+    "enc:fogWhisper:fogFollow",
+    "trawl",
+    "cleaver",
+    "enc:wreckCache:wreckOpen",
+    "broadside",
+    "loader"
+   ]
+  },
+  {
+   "focus": "evolveCharge",
+   "seed": "sim10",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 81.12,
+   "level": 6,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "charge": 2
+   },
+   "passives": {
+    "ram": 2
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "ram",
+    "ram",
+    "charge",
+    "enc:tideBell:bellRing",
+    "charge"
+   ]
+  },
+  {
+   "focus": "evolveChargeBranch",
+   "seed": "sim1",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [
+    "破城冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 2,
+    "cleaver": 2
+   },
+   "passives": {
+    "ram": 1,
+    "keel": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "ram",
+    "cleaver",
+    "cleaver",
+    "charge",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:charge",
+    "broadside",
+    "enc:wreckCache:wreckOpen",
+    "charge",
+    "keel"
+   ]
+  },
+  {
+   "focus": "evolveChargeBranch",
+   "seed": "sim2",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "回旋冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 4
+   },
+   "passives": {
+    "ram": 2,
+    "ember": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "charge",
+    "ram",
+    "charge",
+    "pityEvolve:charge:branch",
+    "enc:wreckCache:wreckOpen",
+    "ram",
+    "charge",
+    "ember",
+    "charge"
+   ]
+  },
+  {
+   "focus": "evolveChargeBranch",
+   "seed": "sim3",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "回旋冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "lantern": 1,
+    "charge": 2,
+    "cleaver": 2
+   },
+   "passives": {
+    "ram": 1
+   },
+   "firstEvoAt": 119.67,
+   "pickIds": [
+    "cleaver",
+    "ram",
+    "broadside",
+    "charge",
+    "enc:wreckCache:wreckOpen",
+    "lantern",
+    "charge",
+    "enc:fogWhisper:fogFollow",
+    "evolveChargeBranch",
+    "cleaver"
+   ]
+  },
+  {
+   "focus": "evolveChargeBranch",
+   "seed": "sim4",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 91,
+   "level": 6,
+   "focusedPicked": true,
+   "evoNames": [
+    "回旋冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 2
+   },
+   "passives": {
+    "ram": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "charge",
+    "ram",
+    "broadside",
+    "charge",
+    "enc:tideBell:bellRing",
+    "pityEvolve:charge:branch"
+   ]
+  },
+  {
+   "focus": "evolveChargeBranch",
+   "seed": "sim5",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "回旋冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 5
+   },
+   "passives": {
+    "ram": 1,
+    "keel": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "ram",
+    "broadside",
+    "charge",
+    "charge",
+    "enc:tideBell:bellRing",
+    "pityEvolve:charge:branch",
+    "charge",
+    "charge",
+    "keel",
+    "charge"
+   ]
+  },
+  {
+   "focus": "evolveChargeBranch",
+   "seed": "sim6",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "回旋冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 3,
+    "trawl": 1,
+    "cleaver": 2
+   },
+   "passives": {
+    "ram": 1
+   },
+   "firstEvoAt": 100.2,
+   "pickIds": [
+    "ram",
+    "cleaver",
+    "broadside",
+    "charge",
+    "enc:fogWhisper:fogFollow",
+    "trawl",
+    "charge",
+    "evolveChargeBranch",
+    "cleaver",
+    "charge"
+   ]
+  },
+  {
+   "focus": "evolveChargeBranch",
+   "seed": "sim7",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 9,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "charge": 3,
+    "trawl": 1,
+    "cleaver": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "charge",
+    "charge",
+    "cleaver",
+    "enc:wreckCache:wreckOpen",
+    "trawl",
+    "cleaver",
+    "tide",
+    "charge"
+   ]
+  },
+  {
+   "focus": "evolveChargeBranch",
+   "seed": "sim8",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 158.84,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "回旋冲角"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 2,
+    "tether": 2
+   },
+   "passives": {
+    "ram": 1,
+    "tide": 1
+   },
+   "firstEvoAt": 139.15,
+   "pickIds": [
+    "charge",
+    "ram",
+    "broadside",
+    "tether",
+    "enc:driftBarrel:barrelOpen",
+    "tether",
+    "repair",
+    "tide",
+    "charge",
+    "evolveChargeBranch"
+   ]
+  },
+  {
+   "focus": "evolveChargeBranch",
+   "seed": "sim9",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "charge": 2,
+    "trawl": 1,
+    "cleaver": 2
+   },
+   "passives": {
+    "loader": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "charge",
+    "charge",
+    "cleaver",
+    "enc:fogWhisper:fogFollow",
+    "trawl",
+    "cleaver",
+    "enc:wreckCache:wreckOpen",
+    "broadside",
+    "loader"
+   ]
+  },
+  {
+   "focus": "evolveChargeBranch",
+   "seed": "sim10",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "charge": 4,
+    "trawl": 1,
+    "cleaver": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "charge",
+    "broadside",
+    "charge",
+    "cleaver",
+    "enc:tideBell:bellRing",
+    "trawl",
+    "cleaver",
+    "tide",
+    "charge",
+    "charge"
+   ]
+  },
+  {
+   "focus": "evolveDolphinBranch",
+   "seed": "sim1",
+   "arch": "summon",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 80.52,
+   "level": 6,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "dolphin": 2
+   },
+   "passives": {
+    "school": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "school",
+    "broadside",
+    "broadside",
+    "dolphin",
+    "enc:tideBell:bellRing",
+    "dolphin"
+   ]
+  },
+  {
+   "focus": "evolveDolphinBranch",
+   "seed": "sim2",
+   "arch": "summon",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 9,
+   "focusedPicked": true,
+   "evoNames": [
+    "破浪箭豚"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "dolphin": 3
+   },
+   "passives": {
+    "school": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "dolphin",
+    "school",
+    "dolphin",
+    "enc:tideBell:bellRing",
+    "pityEvolve:dolphin:branch",
+    "broadside",
+    "enc:driftBarrel:barrelOpen",
+    "dolphin"
+   ]
+  },
+  {
+   "focus": "evolveDolphinBranch",
+   "seed": "sim3",
+   "arch": "summon",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "破浪箭豚"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "dolphin": 4
+   },
+   "passives": {
+    "school": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "school",
+    "dolphin",
+    "broadside",
+    "dolphin",
+    "pityEvolve:dolphin:branch",
+    "enc:wreckCache:wreckOpen",
+    "school",
+    "enc:tideBell:bellRing",
+    "dolphin",
+    "dolphin"
+   ]
+  },
+  {
+   "focus": "evolveDolphinBranch",
+   "seed": "sim4",
+   "arch": "summon",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "破浪箭豚"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "dolphin": 3
+   },
+   "passives": {
+    "barnacle": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "dolphin",
+    "broadside",
+    "dolphin",
+    "dolphin",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:dolphin:branch",
+    "barnacle",
+    "enc:tideBell:bellRing",
+    "broadside",
+    "barnacle"
+   ]
+  },
+  {
+   "focus": "evolveDolphinBranch",
+   "seed": "sim5",
+   "arch": "summon",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "dolphin": 2,
+    "trawl": 2
+   },
+   "passives": {
+    "tide": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "dolphin",
+    "dolphin",
+    "broadside",
+    "trawl",
+    "enc:driftBarrel:barrelOpen",
+    "trawl",
+    "tide",
+    "enc:tideBell:bellRing",
+    "broadside",
+    "repair"
+   ]
+  },
+  {
+   "focus": "evolveDolphinBranch",
+   "seed": "sim6",
+   "arch": "summon",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 156.56,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "破浪箭豚"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "dolphin": 4
+   },
+   "passives": {
+    "school": 1
+   },
+   "firstEvoAt": 74.79,
+   "pickIds": [
+    "school",
+    "broadside",
+    "dolphin",
+    "dolphin",
+    "enc:wreckCache:wreckOpen",
+    "evolveDolphinBranch",
+    "enc:fogWhisper:fogFollow",
+    "dolphin",
+    "dolphin"
+   ]
+  },
+  {
+   "focus": "evolveDolphinBranch",
+   "seed": "sim7",
+   "arch": "summon",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "dolphin": 3,
+    "tentacle": 1,
+    "whaleoil": 2
+   },
+   "passives": {},
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "dolphin",
+    "dolphin",
+    "whaleoil",
+    "enc:fogWhisper:fogFollow",
+    "whaleoil",
+    "dolphin",
+    "enc:wreckCache:wreckOpen",
+    "broadside",
+    "tentacle"
+   ]
+  },
+  {
+   "focus": "evolveDolphinBranch",
+   "seed": "sim8",
+   "arch": "summon",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 84.36,
+   "level": 7,
+   "focusedPicked": true,
+   "evoNames": [
+    "破浪箭豚"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "dolphin": 4
+   },
+   "passives": {},
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "dolphin",
+    "dolphin",
+    "dolphin",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:dolphin:branch",
+    "dolphin"
+   ]
+  },
+  {
+   "focus": "evolveDolphinBranch",
+   "seed": "sim9",
+   "arch": "summon",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "破浪箭豚"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "dolphin": 2,
+    "whalesong": 2
+   },
+   "passives": {
+    "school": 1
+   },
+   "firstEvoAt": 61.59,
+   "pickIds": [
+    "school",
+    "dolphin",
+    "dolphin",
+    "evolveDolphinBranch",
+    "enc:wreckCache:wreckOpen",
+    "whalesong",
+    "enc:driftBarrel:barrelOpen",
+    "whalesong",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "evolveDolphinBranch",
+   "seed": "sim10",
+   "arch": "summon",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "破浪箭豚"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "dolphin": 4
+   },
+   "passives": {
+    "school": 1
+   },
+   "firstEvoAt": 61.72,
+   "pickIds": [
+    "dolphin",
+    "school",
+    "dolphin",
+    "evolveDolphinBranch",
+    "enc:fogWhisper:fogFollow",
+    "broadside",
+    "enc:tideBell:bellRing",
+    "dolphin",
+    "dolphin"
+   ]
+  },
+  {
+   "focus": "evolveCleaver",
+   "seed": "sim1",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "回澜斩"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 1,
+    "cleaver": 3
+   },
+   "passives": {
+    "ram": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "ram",
+    "broadside",
+    "cleaver",
+    "cleaver",
+    "enc:tideBell:bellRing",
+    "pityEvolve:cleaver",
+    "cleaver",
+    "enc:fogWhisper:fogFollow",
+    "ram",
+    "charge"
+   ]
+  },
+  {
+   "focus": "evolveCleaver",
+   "seed": "sim2",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "whaleoil": 2
+   },
+   "passives": {
+    "sail": 2,
+    "ram": 1,
+    "net": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "sail",
+    "sail",
+    "ram",
+    "enc:wreckCache:wreckOpen",
+    "whaleoil",
+    "whaleoil",
+    "enc:fogWhisper:fogFollow",
+    "hull_anchorPulse",
+    "net"
+   ]
+  },
+  {
+   "focus": "evolveCleaver",
+   "seed": "sim3",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.01,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 4,
+    "charge": 3,
+    "cleaver": 2
+   },
+   "passives": {},
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "cleaver",
+    "cleaver",
+    "broadside",
+    "charge",
+    "enc:fogWhisper:fogFollow",
+    "broadside",
+    "enc:driftBarrel:barrelOpen",
+    "charge",
+    "charge"
+   ]
+  },
+  {
+   "focus": "evolveCleaver",
+   "seed": "sim4",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "回澜斩"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "cleaver": 4
+   },
+   "passives": {
+    "ram": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "ram",
+    "cleaver",
+    "broadside",
+    "cleaver",
+    "enc:tideBell:bellRing",
+    "pityEvolve:cleaver",
+    "cleaver",
+    "ram",
+    "cleaver",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "evolveCleaver",
+   "seed": "sim5",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "回澜斩"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "whaleoil": 1,
+    "cleaver": 2,
+    "ricochet": 2
+   },
+   "passives": {
+    "ram": 1,
+    "barnacle": 1
+   },
+   "firstEvoAt": 157.99,
+   "pickIds": [
+    "ram",
+    "broadside",
+    "ricochet",
+    "cleaver",
+    "enc:driftBarrel:barrelOpen",
+    "whaleoil",
+    "ricochet",
+    "barnacle",
+    "cleaver",
+    "evolveCleaver"
+   ]
+  },
+  {
+   "focus": "evolveCleaver",
+   "seed": "sim6",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 11,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 4,
+    "whaleoil": 1,
+    "cleaver": 1
+   },
+   "passives": {
+    "ram": 3
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "ram",
+    "broadside",
+    "broadside",
+    "cleaver",
+    "enc:driftBarrel:barrelOpen",
+    "ram",
+    "whaleoil",
+    "enc:tideBell:bellRing",
+    "broadside",
+    "ram",
+    "repair"
+   ]
+  },
+  {
+   "focus": "evolveCleaver",
+   "seed": "sim7",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "charge": 3,
+    "cleaver": 2,
+    "ricochet": 2
+   },
+   "passives": {},
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "cleaver",
+    "cleaver",
+    "ricochet",
+    "enc:fogWhisper:fogFollow",
+    "charge",
+    "charge",
+    "ricochet",
+    "charge",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "evolveCleaver",
+   "seed": "sim8",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "回澜斩"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "charge": 1,
+    "trawl": 1,
+    "cleaver": 2
+   },
+   "passives": {
+    "ram": 3
+   },
+   "firstEvoAt": 108.17,
+   "pickIds": [
+    "ram",
+    "broadside",
+    "ram",
+    "cleaver",
+    "enc:driftBarrel:barrelOpen",
+    "trawl",
+    "cleaver",
+    "evolveCleaver",
+    "ram",
+    "charge"
+   ]
+  },
+  {
+   "focus": "evolveCleaver",
+   "seed": "sim9",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "回澜斩"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "cleaver": 3,
+    "tether": 2
+   },
+   "passives": {
+    "ram": 2
+   },
+   "firstEvoAt": 104.73,
+   "pickIds": [
+    "broadside",
+    "tether",
+    "ram",
+    "cleaver",
+    "enc:tideBell:bellRing",
+    "ram",
+    "cleaver",
+    "evolveCleaver",
+    "tether",
+    "cleaver"
+   ]
+  },
+  {
+   "focus": "evolveCleaver",
+   "seed": "sim10",
+   "arch": "ram",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 9,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2,
+    "trawl": 2
+   },
+   "passives": {
+    "sail": 3,
+    "ram": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "ram",
+    "broadside",
+    "sail",
+    "trawl",
+    "trawl",
+    "enc:driftBarrel:barrelOpen",
+    "sail",
+    "enc:wreckCache:wreckOpen",
+    "sail"
+   ]
+  },
+  {
+   "focus": "evolveRicochet",
+   "seed": "sim1",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 99.27,
+   "level": 7,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂潮轮刃"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "ricochet": 2
+   },
+   "passives": {
+    "ember": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "ember",
+    "broadside",
+    "ricochet",
+    "ricochet",
+    "enc:fogWhisper:fogFollow",
+    "pityEvolve:ricochet",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "evolveRicochet",
+   "seed": "sim2",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂潮轮刃"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "lantern": 3,
+    "ricochet": 2
+   },
+   "passives": {
+    "ember": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "ricochet",
+    "ember",
+    "broadside",
+    "ricochet",
+    "enc:wreckCache:wreckOpen",
+    "pityEvolve:ricochet",
+    "lantern",
+    "broadside",
+    "lantern",
+    "lantern"
+   ]
+  },
+  {
+   "focus": "evolveRicochet",
+   "seed": "sim3",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂潮轮刃"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "dolphin": 1,
+    "ricochet": 2
+   },
+   "passives": {
+    "ember": 1,
+    "undertow": 1,
+    "barnacle": 1
+   },
+   "firstEvoAt": 167.66,
+   "pickIds": [
+    "ember",
+    "broadside",
+    "undertow",
+    "dolphin",
+    "barnacle",
+    "enc:fogWhisper:fogFollow",
+    "ricochet",
+    "enc:tideBell:bellRing",
+    "ricochet",
+    "evolveRicochet"
+   ]
+  },
+  {
+   "focus": "evolveRicochet",
+   "seed": "sim4",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": false,
+   "duration": 93.77,
+   "level": 6,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 2
+   },
+   "passives": {
+    "sail": 2,
+    "ember": 2
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "sail",
+    "sail",
+    "ember",
+    "ember",
+    "enc:driftBarrel:barrelOpen"
+   ]
+  },
+  {
+   "focus": "evolveRicochet",
+   "seed": "sim5",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂潮轮刃"
+   ],
+   "weapons": {
+    "broadside": 2,
+    "frost": 3,
+    "ricochet": 2
+   },
+   "passives": {
+    "ember": 1
+   },
+   "firstEvoAt": 160.38,
+   "pickIds": [
+    "ember",
+    "frost",
+    "broadside",
+    "frost",
+    "enc:fogWhisper:fogFollow",
+    "frost",
+    "ricochet",
+    "enc:wreckCache:wreckOpen",
+    "ricochet",
+    "evolveRicochet"
+   ]
+  },
+  {
+   "focus": "evolveRicochet",
+   "seed": "sim6",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 4,
+    "ricochet": 1
+   },
+   "passives": {
+    "ember": 1,
+    "undertow": 1,
+    "barnacle": 3
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "ember",
+    "broadside",
+    "broadside",
+    "barnacle",
+    "enc:driftBarrel:barrelOpen",
+    "undertow",
+    "barnacle",
+    "barnacle",
+    "ricochet",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "evolveRicochet",
+   "seed": "sim7",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂潮轮刃"
+   ],
+   "weapons": {
+    "broadside": 4,
+    "ricochet": 2
+   },
+   "passives": {
+    "ember": 2
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "broadside",
+    "ember",
+    "ricochet",
+    "ricochet",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:ricochet",
+    "ember",
+    "broadside",
+    "broadside",
+    "repair"
+   ]
+  },
+  {
+   "focus": "evolveRicochet",
+   "seed": "sim8",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.02,
+   "level": 10,
+   "focusedPicked": true,
+   "evoNames": [
+    "裂潮轮刃"
+   ],
+   "weapons": {
+    "broadside": 3,
+    "frost": 2,
+    "ricochet": 2
+   },
+   "passives": {
+    "tide": 1,
+    "ember": 1
+   },
+   "firstEvoAt": 79.96,
+   "pickIds": [
+    "ember",
+    "broadside",
+    "ricochet",
+    "ricochet",
+    "enc:driftBarrel:barrelOpen",
+    "pityEvolve:ricochet",
+    "frost",
+    "tide",
+    "frost",
+    "broadside"
+   ]
+  },
+  {
+   "focus": "evolveRicochet",
+   "seed": "sim9",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 4,
+    "tether": 2
+   },
+   "passives": {
+    "tide": 1,
+    "ember": 1,
+    "barnacle": 1
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "ember",
+    "broadside",
+    "tether",
+    "tether",
+    "enc:fogWhisper:fogFollow",
+    "tide",
+    "repair",
+    "broadside",
+    "broadside",
+    "barnacle"
+   ]
+  },
+  {
+   "focus": "evolveRicochet",
+   "seed": "sim10",
+   "arch": "control",
+   "arm": "items",
+   "ok": true,
+   "win": true,
+   "duration": 180.03,
+   "level": 10,
+   "focusedPicked": false,
+   "evoNames": [],
+   "weapons": {
+    "broadside": 3,
+    "beacon": 2
+   },
+   "passives": {
+    "ember": 2,
+    "barnacle": 2
+   },
+   "firstEvoAt": null,
+   "pickIds": [
+    "broadside",
+    "broadside",
+    "ember",
+    "repair",
+    "enc:driftBarrel:barrelOpen",
+    "ember",
+    "barnacle",
+    "beacon",
+    "barnacle",
+    "beacon"
+   ]
+  }
+ ]
+}

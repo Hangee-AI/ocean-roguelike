@@ -1,5 +1,7 @@
 # P21-04 潮汐契约 8 张开局三选一 + P21 全轮文案包 · 交付报告
 
+> **历史记录（P22-Q INT 更新）**：本报告的 5 张新契约与“8 张开局三选一”未接入游戏，已在 P22-Q INT 删除；实装口径为 3 张，见 `docs/叙事/P21-04-潮汐契约.md`。
+
 - 仓库：`https://github.com/Hangee-AI/ocean-roguelike.git`
 - 分支：`deliver/P21-04`（基于 tag `p20-rc2` / `p20/integration` @ `5747608`）
 - 内容/文案提交 SHA：**`ad9feaa913c467918b42fe18978727ac00f58164`**（`docs(P21-04)`；本报告为后续 docs-only 提交）
