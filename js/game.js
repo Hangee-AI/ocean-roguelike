@@ -341,6 +341,7 @@ export class Game {
         if (!primary) return true;
         const idx = this.levelup.onTap(x, y);
         if (idx === 'reroll') this._rerollChoices();
+        else if (idx === 'skip') this._skipChoice();
         else if (idx >= 0) this._pickChoice(idx);
         return true;
       }
@@ -423,6 +424,18 @@ export class Game {
       this.perfSampleMark('skill', { alt: true });
       const p = this.players[pid] || this.players[0];
       if (p) this._castSkill(p);
+    };
+    // P24-CARDUI：升级面板的滑动（844 单列 scroll-snap）与悬停
+    this.input.onRawStart = (x, y, id) => {
+      if (this.levelup && this.levelup.active) this.levelup.onRawStart(x, y, id);
+    };
+    this.input.onRawMove = (x, y, id) => {
+      if (this.levelup && this.levelup.active) this.levelup.onRawMove(x, y, id);
+    };
+    this.input.onRawEnd = (x, y, id) => {
+      if (!this.levelup) return;
+      const idx = this.levelup.onRawEnd(x, y, id);
+      if (idx >= 0) this._pickChoice(idx);
     };
     
     try {
@@ -2542,6 +2555,7 @@ export class Game {
         picks: 1, evolved: this._evolvedMap(p),
         kind: 'encounter', eyebrow: 'E N C O U N T E R',
         title: `奇遇 · ${enc.name}`, hideReroll: true,
+        meta: this._levelupMeta(p),
       }
     );
     if (this._chainPanelGate) this.levelup.gate = Math.max(this.levelup.gate || 0, 0.42);
@@ -3501,6 +3515,7 @@ export class Game {
           kind: pityPanel ? 'pity' : (opening ? 'opening_supply' : 'level'),
           eyebrow: tutorialPanel ? 'C A R D   T U T O R I A L' : (opening ? '开 局 补 给' : (pityPanel ? 'P I T Y   E V O L U T I O N' : null)),
           title: tutorialPanel ? '卡牌教学 · 三选一' : (pityCards.length ? '1:20 保底 · 自选进化' : null),
+          meta: this._levelupMeta(p, pityCards.length),
         }
       );
       if (this._chainPanelGate) {
@@ -3525,6 +3540,54 @@ export class Game {
   }
 
   
+  _levelupMeta(p, pityCardsN = 0) {
+    const shipDef = CONFIG.ships && p && p.ship
+      ? CONFIG.ships.find((s) => s.id === p.ship.shipId) : null;
+    const t = this.director ? this.director.time : 0;
+    const pityAt = CONFIG.evolution && CONFIG.evolution.pityAt;
+    return {
+      level: p ? p.level : null,
+      time: t,
+      totalTime: CONFIG.run && CONFIG.run.duration,
+      shipName: shipDef ? shipDef.name : '',
+      pity: (pityCardsN > 0 || (pityAt != null && t >= pityAt)) ? 1 : 0,
+    };
+  }
+
+  // P24-CARDUI：页脚「跳过」——放弃本次选牌，消耗 1 次待选并回到战斗/下一面
+  _skipChoice() {
+    const lv = this.levelup;
+    if (!lv || !lv.active) return false;
+    if (lv.kind === 'encounter' || lv.kind === 'pity') return false;
+    if (lv.picksLeft < lv.picksRequired) return false;
+    const p = this.players[lv.playerId ?? 0] || this.players[0];
+    if (p && lv.kind !== 'pity') p.pendingLevels = Math.max(0, p.pendingLevels - 1);
+    if (p) {
+      const pickedSource = this._choiceSource;
+      if (pickedSource === 'opening_supply') {
+        p._openingSupplyPicks = Math.max(0, (p._openingSupplyPicks || 0) - 1);
+      } else {
+        p._naturalChoicePicks = Math.max(0, (p._naturalChoicePicks || 0) - 1);
+      }
+    }
+    if (this.players && this.players[0]) this._pendingLevels = this.players[0].pendingLevels;
+    this.telemetry.event('run_levelup_skip', {
+      t: +(this.director ? this.director.time : 0).toFixed(2),
+      player: lv.playerId, kind: lv.kind || 'level',
+    });
+    lv._hardClose();
+    const next = p && p.pendingLevels > 0 && !p.wreck
+      ? p
+      : (this.players || []).find((q) => q && q.pendingLevels > 0 && !q.wreck);
+    if (next) {
+      this._chainPanelGate = true;
+      this._openChoices(next);
+      this._chainPanelGate = false;
+    }
+    if (!(this.levelup && this.levelup.active)) this._flushEvoFx();
+    return true;
+  }
+
   _rerollChoices() {
     const st = this._rerollState;
     if (!st || st.used) return;
@@ -9839,7 +9902,11 @@ export class Game {
     
     const lvLayer = !!(this.levelup && (this.levelup.active || this.levelup.isFading()));
     if (lvLayer) {
-      if (this.settings) this.levelup.colorblind = !!this.settings.colorblind;
+      if (this.settings) {
+        this.levelup.colorblind = !!this.settings.colorblind;
+        this.levelup.reduceMotion = !!this.settings.reduceMotion;
+      }
+      this.levelup.dpr = this.dpr || 1;
       this.levelup.renderBackdrop(ctx);
       if (this.boss && this.boss.active) {
         const bz = (cam.zoom || 1) * (1 + (cam.punchK || 0));
@@ -9866,7 +9933,7 @@ export class Game {
         this.hud.hideBanner = lvLayer;
         this.hud.modalCompact = modalActive;
       }
-      this.mode.renderUI(this);
+      if (!lvLayer) this.mode.renderUI(this);
       if (!modalActive) {
         this._drawItems(ctx, sw);
         

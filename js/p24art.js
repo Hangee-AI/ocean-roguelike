@@ -41,6 +41,19 @@ export const P24_ART_SLOTS = {
   })),
 };
 
+// P24-CARDUI：升级选卡 v2 的插画图标与升级页背景（均位于 assets/art 分包，不占主包体积）
+// 裂浪重炮暂无独立图标，暂用同家族 icon_broadside 占槽，缺口清单见 docs/handoff/REPORT_P24-CARDUI-INT.md
+export const P24_CARDUI_SPRITES = {
+  p24Card_icon_ballista: 'assets/art/p24/cardui/icons/icon_ballista.png',
+  p24Card_icon_broadside: 'assets/art/p24/cardui/icons/icon_broadside.png',
+  p24Card_icon_whirlpool: 'assets/art/p24/cardui/icons/icon_whirlpool.png',
+  p24Card_icon_evo_chain_battery: 'assets/art/p24/cardui/icons/icon_evo_chain_battery.png',
+  p24Card_icon_evo_abyss_tide: 'assets/art/p24/cardui/icons/icon_evo_abyss_tide.png',
+  p24Card_icon_evo_headhunter_ballista: 'assets/art/p24/cardui/icons/icon_evo_headhunter_ballista.png',
+  p24LevelupBg: 'assets/art/p24/bg/ink-tide-home/composite-1280x720.webp',
+  p24LevelupBgShort: 'assets/art/p24/bg/ink-tide-home/composite-844x390.webp',
+};
+
 // 当前可加载的 P24 贴图（视觉线未交付 = 空表）
 export const P24_RUNTIME_SPRITES = Object.fromEntries(
   Object.values(P24_ART_SLOTS).flatMap((group) => Object.values(group))
