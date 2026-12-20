@@ -66,8 +66,8 @@ for (const id of ['repair', 'repair2', 'repair3']) {
   const pct = C3.cardHealPct(id);
   ok(`回血卡数字同源 ${id}`, rule.includes(`${pct}%`), `「${rule}」应为 ${pct}%`);
 }
-ok('回血卡表与配置不混用（升级回血 ≠ 道具修理包 90%）',
-  C3.CARD_HEAL.repair === 0.30 && CONFIG.items.repair === 0.9);
+ok('回血卡表与配置不混用（升级回血 ≠ 道具修理包 100%）',
+  C3.CARD_HEAL.repair === 0.30 && CONFIG.items.repair === 1.0);
 const gameSrc = read('js/game.js');
 ok('game.js 回血结算读 CARD_HEAL', /CARD_HEAL\[ch\.id\]/.test(gameSrc) && !/ch\.id === 'repair' \? 0\.3/.test(gameSrc));
 ok('game.js 升级卡修理描述不再写死道具 90%', !/c\.id === 'repair'\) c\.desc = `立即回复 \$\{Math\.round\(CONFIG\.items\.repair/.test(gameSrc));
