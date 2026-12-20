@@ -37,8 +37,8 @@
 - `node tools/build-gate.mjs --skip-sim`：PASS
 - `npm run check:text`：PASS
 - `npm run check:pack`：PASS
-- `python3 tools/p18_gate.py`：见 `gates/p18_gate.txt`
-- `python3 tools/regress/run.py`：见 `gates/regress-full.txt`
+- `python3 tools/p18_gate.py`：PASS 22 / FAIL 0 / BLOCKED 0（`gates/p18_gate.txt`）
+- `python3 tools/regress/run.py`：通过 737 项 / 失败 0 项（`gates/regress-full.txt`）
 
 ## 未解决 / 下一轮观察
 
