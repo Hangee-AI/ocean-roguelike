@@ -73,7 +73,7 @@ export const ACHIEVEMENTS = [
   { id: 'world_first_light', name: '第一道航迹', desc: '在海图上定位第一片海域', hint: '进入海图，点亮珊瑚礁湖', img: 'compass' },
   { id: 'world_two_seas', name: '雾里两盏灯', desc: '定位 2 片海域', hint: '追查线索，点亮第二片海', img: 'recon' },
   { id: 'world_five_seas', name: '五海通图', desc: '定位全部 5 片海域', hint: '把五片海的迷雾全部推开', img: 'evolve' },
-  { id: 'world_first_clear', name: '首航归港', desc: '首次测绘通关任意海域', hint: '撑到 2:50 并成功撤离', img: 'anchor' },
+  { id: 'world_first_clear', name: '首航归港', desc: '首次测绘通关任意海域', hint: '撑到 2:45 并成功撤离', img: 'anchor' },
   { id: 'world_ending', name: '航线收束', desc: '走完五区主线，看到结局', hint: '通关渔村浅滩的终局航次', img: 'evacuate' },
   
   { id: 'world_all_blueprints', name: '图纸齐全', desc: '集齐五张海域图纸', hint: '首通五片海，带回全部图纸', img: 'relic' },

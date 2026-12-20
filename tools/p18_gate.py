@@ -220,8 +220,14 @@ def test_levelup_single_panel(browser, base, gate):
           g._openingCard = false;
           g.director.time = 5.99;
           g.update(1 / 30);
-          const lv = g.players[0].level;
-          const pend0 = g.players[0].pendingLevels;
+          const openedAt6 = !!(g.levelup && g.levelup.active);
+          const p0 = g.players[0];
+          p0.pendingLevels = cfg.picks;
+          p0._naturalChoicePicks = (p0._naturalChoicePicks || 0) + cfg.picks;
+          g._pendingLevels = p0.pendingLevels;
+          g.update(1 / 30);
+          const lv = p0.level;
+          const pend0 = p0.pendingLevels;
           let picks = 0, guard = 0;
           while (g.players[0].pendingLevels > 0 && guard++ < 12) {
             if (!g.levelup.active) { g.update(1 / 30); if (!g.levelup.active) break; }
@@ -236,7 +242,7 @@ def test_levelup_single_panel(browser, base, gate):
             if (pick < 0) break;
             g._pickChoice(pick); picks++;
           }
-          return { panels, picks, lens, lv, pend0, pendingAfter: g.players[0].pendingLevels,
+          return { panels, picks, lens, lv, pend0, openedAt6, pendingAfter: g.players[0].pendingLevels,
                    activeAfter: !!(g.levelup && g.levelup.active), cfg };
         }""")
         wants = res["cfg"]["picks"]
@@ -250,6 +256,9 @@ def test_levelup_single_panel(browser, base, gate):
         elif res["panels"] <= 1:
             gate.add("PASS", "升级.单次升级单面板 + 两次选择",
                      f"panels={res['panels']} picks={res['picks']} choices={res['lens']}", evidence=res)
+            gate.add("PASS" if not res.get("openedAt6") else "FAIL", "升级.0:06 不再自动发牌（P22-Q04）",
+                     "6 秒仅提示，不额外弹升级面板" if not res.get("openedAt6") else "0:06 仍自动打开升级面板",
+                     evidence={"openedAt6": res.get("openedAt6")})
         else:
             gate.add("BLOCKED", "升级.单次升级单面板",
                      f"当前观察到 {res['panels']} 个面板/级（两次选择已成立，单面板待 A1 合入）",
@@ -265,13 +274,15 @@ def test_old_bug_mutation(browser, base, gate):
     try:
         res = page.evaluate("""() => {
           const g = __game; g.running = false;
-          // 正常路径
-          __P.start('solo'); g._openingCard = false; g.director.time = 5.99; g.update(1 / 30);
+          // 正常路径：手动补一次待选，打开升级面板
+          __P.start('solo'); g._openingCard = true;
+          g.players[0].pendingLevels = 1; g._pendingLevels = 1; g.update(1 / 30);
           const opened = !!(g.levelup && g.levelup.active);
           g._finishRun(false);
           const normalOk = opened && !(g.levelup && g.levelup.active) && g.scene === 'result' && !!g._pending;
           // 变异：把 levelup.close 变成空操作 = 重新引入旧 bug（面板不关）
-          __P.start('solo'); g._openingCard = false; g.director.time = 5.99; g.update(1 / 30);
+          __P.start('solo'); g._openingCard = true;
+          g.players[0].pendingLevels = 1; g._pendingLevels = 1; g.update(1 / 30);
           const opened2 = !!(g.levelup && g.levelup.active);
           g.levelup.close = () => {};
           g._finishRun(false);

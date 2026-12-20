@@ -1935,13 +1935,16 @@ def test_p18_c4(browser, base, checker):
                and pause["resumed"]["p1"] == 0 and pause["resumed"]["p2"] == 0
                and pause["resumed"]["dt"] > pause["snap1"]["dt"], str(pause["shown"]) + str(pause["resumed"]))
 
-    # 开局 6 秒双人补给卡：双方都 +2 待选，串行 4 次选完后世界恢复
+    # P22-Q04/Q05：0:06 不再自动发牌；双方待选串行打开 P1 → P2，选完世界恢复
     opening = page.evaluate(r"""() => {
       const { g } = __C4.prep('sail');
       const P1 = g.players[0], P2 = g.players[1];
       g._openingCard = false;
       g.director.time = 5.94;
       for (let i = 0; i < 6 && !g.levelup.active; i++) g.update(1 / 30);
+      const at6 = { active: !!g.levelup.active, p1: P1.pendingLevels, p2: P2.pendingLevels, lv1: P1.level, lv2: P2.level };
+      P1.pendingLevels = 1; P2.pendingLevels = 1;
+      g.update(1 / 30);
       const opened = { active: !!g.levelup.active, pid: g.levelup && g.levelup.playerId,
         p1: P1.pendingLevels, p2: P2.pendingLevels, lv1: P1.level, lv2: P2.level };
       const pids = [];
@@ -1954,13 +1957,15 @@ def test_p18_c4(browser, base, checker):
       }
       const end = { active: !!g.levelup.active, p1: P1.pendingLevels, p2: P2.pendingLevels, guard };
       __C4.step(g, 2);
-      return { opened, pids, end, t: +g.director.time.toFixed(2) };
+      return { at6, opened, pids, end, t: +g.director.time.toFixed(2) };
     }""")
-    checker.ok("C4 双人升级: 6 秒开局补给同时给两船 +1 待选，先开 P1 面板",
+    checker.ok("C4 双人升级: 0:06 不再自动发牌（无“开局补给”面板）",
+               opening["at6"]["active"] is False and opening["at6"]["p1"] == 0 and opening["at6"]["p2"] == 0
+               and opening["at6"]["lv1"] == 1 and opening["at6"]["lv2"] == 1, str(opening["at6"]))
+    checker.ok("C4 双人升级: 双方待选串行先开 P1 面板（P1/P2 各 1 张）",
                opening["opened"]["active"] and opening["opened"]["pid"] == 0
-               and opening["opened"]["p1"] == 1 and opening["opened"]["p2"] == 1
-               and opening["opened"]["lv1"] == 2 and opening["opened"]["lv2"] == 2, str(opening["opened"]))
-    checker.ok("C4 双人升级: 开局 2 张卡串行选完（P1/P2 各 1），世界恢复推进",
+               and opening["opened"]["p1"] == 1 and opening["opened"]["p2"] == 1, str(opening["opened"]))
+    checker.ok("C4 双人升级: 2 张卡串行选完（P1/P2 各 1），世界恢复推进",
                opening["pids"] == [0, 1] and opening["end"]["active"] is False
                and opening["end"]["p1"] == 0 and opening["end"]["p2"] == 0
                and opening["t"] > 5.94, str(opening))

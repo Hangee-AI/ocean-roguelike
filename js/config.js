@@ -270,14 +270,14 @@ export const CONFIG = {
     xpGrowth: 1.14,   
     maxLevel: 18,
     picksPerLevel: 1, 
-    repairCap: 3,     
+    repairCap: 1,     
     killXp: 1,        
     
     
     
     
     
-    levelXpMul: [0.72, 0.52, 0.68, 0.65, 0.69, 0.73, 1.11, 1.44, 1.54, 3.0],
+    levelXpMul: [0.55, 0.46, 0.58, 0.55, 0.58, 0.62, 0.95, 1.25, 1.4, 3.0],
     
     orb: {
       magnetRadius: 130,   
@@ -303,7 +303,7 @@ export const CONFIG = {
     loadoutMax: 2,
     focusChoices: 2,      
     
-    newWeaponWeight: 0.25, newWeapons: ['cleaver', 'tether', 'ricochet'],
+    newWeaponWeight: 1.8, newWeapons: ['cleaver', 'tether', 'ricochet'],
     
     passives: ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle'],
     
@@ -568,27 +568,28 @@ export const CONFIG = {
     
     
     rhythm: {
-      openingCombat: [0, 5],
-      firstUpgrade: [5, 25],
-      firstEliteOrEvent: [25, 45],
-      firstEvolution: [45, 80],
-      secondDecisionOrClimax: [80, 110],
+      openingCombat: [0, 3],
+      continuousKill: [3, 20],
+      firstUpgrade: [20, 25],
+      firstHullmodOrSecondCard: [35, 50],
+      firstEvolution: [65, 80],
+      eliteOrEncounter: [90, 110],
       bossEnter: [135, 150],
-      evacAt: 170,
+      evacAt: 165,
       settleAt: 180,
-      openingHintFadeBy: 8,       
-      openingTipLead: 2.6,        
-      maxTargetGap: 4,            
+      openingHintFadeBy: 20,       
+      openingTipLead: 0,        
+      maxTargetGap: 10,            
       minPanelsBefore90: 2,       
       minEliteOrEventBefore90: 1, 
       minEvolveRateBefore90: 0.70,
     },
-    evacuateAt: 170,     
+    evacuateAt: 165,     
     tideAt: 60,          
     vortexAt: 120,       
     
     hullPatchAt: [60, 120],
-    hullPatchHeal: 0.105,
+    hullPatchHeal: 0.135,
     
     surgeAt: 126,
     surgeWarnAt: 124,
@@ -633,7 +634,7 @@ export const CONFIG = {
 
   
   evolution: {
-    broadsideLv: 3,
+    broadsideLv: 2,
     sailLv: 1,
     weaponLv: 2,        
     passiveLv: 1,       
@@ -642,13 +643,13 @@ export const CONFIG = {
     
     
     
-    cardGate: 45,
+    cardGate: 60,
     
     
-    cardWeight: 8,
+    cardWeight: 12,
     cardGateAfter: 100,
-    cardWeightAfter: 5,
-    pityAt: 65,
+    cardWeightAfter: 8,
+    pityAt: 80,
     fan: 5,             
     fanSpread: 0.62,
     burnDps: 6,
