@@ -3703,10 +3703,363 @@ def test_p21_17_perf(browser, base, checker):
     page_clean(checker, "P21-17 性能与流畅度", page, errs)
     ctx.close()
 
+def test_p22q_01(browser, base, checker):
+    print("\n[P22Q-01] 操作、输入与帧稳定")
+    ctx, page, errs = open_page(browser, base)
+    # ── 音频上下文回退 + 节点/声音上限（在 start 关闭 sound 前测）──
+    audio = page.evaluate("""() => {
+      const s = __game.sound;
+      const before = { ok: s.ok, ctx: !!s.ctx };
+      let err = null, plays = 0;
+      try {
+        for (let i = 0; i < 30; i++) { s._last = {}; s.play('hit', { src: 'cannon' }); plays++; }
+        for (let i = 0; i < 30; i++) { s._musicT = 0; s.update(0.016, { scene: 'game', t: 60, density: 0.8, hp: 0.5, boss: true, bossHp: 0.5, storm: 0.5 }); }
+      } catch (e) { err = String(e); }
+      return { before, ok: s.ok, err, plays, sfxVoices: s._voices ? s._voices.sfx.length : 0,
+        maxSfx: s._maxSfx, musicVoices: s._voices ? s._voices.music.length : 0, maxMusic: s._maxMusic };
+    }""")
+    checker.ok("P22Q-01 音频: tt 返回空上下文时回退 window.AudioContext，不再整局静音",
+               audio["before"]["ok"] is True and audio["ok"] is True and audio["err"] is None, str(audio))
+    checker.ok("P22Q-01 音频: 连续播放/音乐推进不抛错，语音数受上限约束",
+               audio["err"] is None and audio["sfxVoices"] <= audio["maxSfx"] and audio["musicVoices"] <= audio["maxMusic"], str(audio))
+
+    # ── 固定摇杆死区 / 对角线归一 / 双指不抢指针 / 移出按钮松手 ──
+    joy = page.evaluate(r"""() => {
+      const R = window.__R;
+      R.start('solo', 'sail', true);
+      const g = __game, p = g.players[0];
+      if (g.levelup && g.levelup.active) g.levelup._hardClose();
+      p.pendingLevels = 0; g._pendingLevels = 0; g._openingCard = true;
+      if (g._cine) g._cine = null;
+      if (g.hud) { g.hud.intro = null; g.hud.banner = null; }
+      g.fade = 0; g.director.time = 20; p.nextXp = 1e9; p.ship.invincible = 1e9;
+      const fire = (type, id, x, y) => {
+        const t = { identifier: id, clientX: x, clientY: y };
+        const ev = { changedTouches: [t], touches: type === 'end' ? [] : [t] };
+        if (type === 'start') g.input._onStart(ev);
+        else if (type === 'move') g.input._onMove(ev);
+        else g.input._onEnd(ev);
+      };
+      const out = { deadZone: __CONFIG.joystick.deadZone };
+      g.input.reset();
+      const cx = 360, cy = 470;
+      fire('start', 701, cx, cy);
+      fire('move', 701, cx + 10, cy);
+      out.inDead = { mag: g.input.channels[0].mag, dx: g.input.channels[0].dx };
+      fire('move', 701, cx + 14, cy);
+      out.atDead = { mag: g.input.channels[0].mag };
+      fire('move', 701, cx + 48, cy + 48);
+      out.diag = { dx: g.input.channels[0].dx, dy: g.input.channels[0].dy,
+        unit: Math.hypot(g.input.channels[0].dx, g.input.channels[0].dy), mag: g.input.channels[0].mag };
+      fire('start', 702, 640, 300);
+      fire('move', 702, 700, 300);
+      out.second = { ch0Dx: g.input.channels[0].dx, ch0Touch: g.input.channels[0].touchId,
+        ch0Active: g.input.channels[0].active, ch1Active: g.input.channels[1].active };
+      const z = (g.input.zones || []).find((q) => q.kind === 'dash');
+      p.actions.dashCd = 0; p.actions._dashBuf = null; p.actions.stats.dash = 0; p.ship.dashT = 0;
+      fire('start', 703, z.x, z.y);
+      fire('move', 703, 500, 300);
+      out.third = { dash: p.actions.stats.dash, ch0Touch: g.input.channels[0].touchId,
+        ch0Active: g.input.channels[0].active, ch0Dx: g.input.channels[0].dx };
+      fire('end', 702, 700, 300); fire('end', 703, 500, 300); fire('end', 701, cx + 48, cy + 48);
+      // 手指移出救援按钮：actionHeld 必须释放
+      g.input.reset();
+      const keepBtns = g.input.actionButtons;
+      g.input.actionButtons = [
+        { x: 260, y: 240, r: 30, enabled: true, label: '救援', progress: 0 },
+        { x: 380, y: 240, r: 30, enabled: true, label: '救援', progress: 0 },
+      ];
+      fire('start', 801, 260, 240);
+      out.btnPressed = g.input.actionHeld[0];
+      fire('move', 801, 260, 315);
+      out.btnReleased = !g.input.actionHeld[0] && g.input._actionTouch[0] === null;
+      fire('end', 801, 260, 315);
+      g.input.reset();
+      g.input.actionButtons = keepBtns;
+      // 蓄力键按住后移出再松手：不粘滞
+      try { g.settings.data.controlScheme = 'legacy'; } catch (e) {}
+      p.actions.scheme = 'legacy'; p.actions.legacy = true;
+      g._updateActionZones();
+      const cz = (g.input.zones || []).find((q) => q.kind === 'charge');
+      out.hasChargeZone = !!cz;
+      if (cz) {
+        p.actions.cancelCharge(); p.actions.chargeCd = 0; p.actions._chargeBuf = null;
+        fire('start', 802, cz.x, cz.y);
+        out.charging0 = p.actions.charging;
+        fire('move', 802, cz.x - 90, cz.y - 50);
+        out.chargingOut = p.actions.charging;
+        fire('end', 802, cz.x - 90, cz.y - 50);
+        out.chargingEnd = p.actions.charging;
+      }
+      return out;
+    }""")
+    checker.ok("P22Q-01 摇杆: 死区固定 14px（死区内 mag=0，不随视口/帧变化）",
+               joy["deadZone"] == 14 and joy["inDead"]["mag"] == 0 and joy["atDead"]["mag"] == 0, str(joy.get("inDead")))
+    checker.ok("P22Q-01 摇杆: 对角线归一（单位向量 + 满幅 mag≈1）",
+               abs(joy["diag"]["unit"] - 1) < 1e-4 and joy["diag"]["mag"] > 0.99, str(joy.get("diag")))
+    checker.ok("P22Q-01 指针捕获: 第二指在空白区移动不抢第一指摇杆（不产生第二通道）",
+               joy["second"]["ch0Touch"] == 701 and abs(joy["second"]["ch0Dx"] - joy["diag"]["dx"]) < 1e-4
+               and joy["second"]["ch1Active"] is False, str(joy.get("second")))
+    checker.ok("P22Q-01 指针捕获: 第二指按冲刺键并移动仍触发冲刺，第一指摇杆保持",
+               joy["third"]["dash"] > 0 and joy["third"]["ch0Touch"] == 701 and joy["third"]["ch0Active"]
+               and abs(joy["third"]["ch0Dx"] - joy["diag"]["dx"]) < 1e-4, str(joy.get("third")))
+    checker.ok("P22Q-01 手指移出按钮正确松手（救援键按住→滑出释放）",
+               joy["btnPressed"] is True and joy["btnReleased"] is True, str(joy.get("btnPressed")))
+    checker.ok("P22Q-01 手指移出蓄力键后松手不粘滞（拖拽瞄准保留，抬指释放）",
+               joy["hasChargeZone"] and joy["charging0"] and joy["chargingOut"] and joy["chargingEnd"] is False,
+               str({k: joy.get(k) for k in ("hasChargeZone", "charging0", "chargingOut", "chargingEnd")}))
+
+    # ── 输入缓冲 80–120ms / 冲刺不被顿帧受击吞掉 ──
+    buf = page.evaluate(r"""() => {
+      const g = __game, p = g.players[0], DT = 1 / 60;
+      const reset = () => {
+        try { g.settings.data.controlScheme = 'streamlined'; } catch (e) {}
+        p.actions.scheme = 'streamlined'; p.actions.legacy = false;
+        g._updateActionZones();
+        if (g.levelup && g.levelup.active) g.levelup._hardClose();
+        p.pendingLevels = 0; g._pendingLevels = 0; p.nextXp = 1e9; p.skill.cd = 0;
+        g.hitstop = 0; g._hitstopLock = 0; g._hitstopWin = { t: 0, used: 0 };
+      };
+      const fire = (type, id, x, y) => {
+        const t = { identifier: id, clientX: x, clientY: y };
+        const ev = { changedTouches: [t], touches: type === 'end' ? [] : [t] };
+        if (type === 'start') g.input._onStart(ev);
+        else if (type === 'move') g.input._onMove(ev);
+        else g.input._onEnd(ev);
+      };
+      const out = { windowMs: __CONFIG ? null : null };
+      try { out.windowMs = (window.__ACTION_BUFFER != null) ? window.__ACTION_BUFFER : null; } catch (e) {}
+      reset();
+      const zs = () => (g.input.zones || []);
+      const zd = zs().find((q) => q.kind === 'dash');
+      const zk = zs().find((q) => q.kind === 'skill');
+      // dash buffer
+      const a = p.actions;
+      a.dashCd = 0.08; a._dashBuf = null; a.stats.dash = 0; a.stats.dashBuffered = 0; p.ship.dashT = 0;
+      fire('start', 901, zd.x, zd.y);
+      let dashHit = -1;
+      for (let f = 1; f <= 10; f++) { g.update(DT); if (a.stats.dash > 0) { dashHit = f; break; } }
+      fire('end', 901, zd.x, zd.y);
+      out.dashBuf = { hit: dashHit, buffered: a.stats.dashBuffered };
+      // dash expired (0.22s 超出 100ms 缓冲窗)
+      a.dashCd = 0.22; a._dashBuf = null; a.stats.dash = 0; a.stats.dashBuffered = 0;
+      fire('start', 902, zd.x, zd.y);
+      for (let f = 1; f <= 18; f++) g.update(DT);
+      fire('end', 902, zd.x, zd.y);
+      out.dashExpired = { fired: a.stats.dash > 0, buffered: a.stats.dashBuffered };
+      // skill buffer
+      p.skill.cd = 0.08; p.skill.castT = 0; p._skillBufUntil = 0; p._skillBuffered = 0; g._skillCasts = 0;
+      fire('start', 903, zk.x, zk.y);
+      let skillHit = -1;
+      for (let f = 1; f <= 10; f++) { g.update(DT); if (p.skill.cd > 0.5) { skillHit = f; break; } }
+      fire('end', 903, zk.x, zk.y);
+      out.skillBuf = { hit: skillHit, buffered: (p._skillBuffered || 0) + (g._skillCasts || 0) };
+      p.skill.cd = 0.22; p.skill.castT = 0; p._skillBufUntil = 0; p._skillBuffered = 0; g._skillCasts = 0;
+      fire('start', 904, zk.x, zk.y);
+      for (let f = 1; f <= 18; f++) g.update(DT);
+      fire('end', 904, zk.x, zk.y);
+      out.skillExpired = { fired: p.skill.cd > 0.5, cd: p.skill.cd, buffered: p._skillBuffered || 0 };
+      // charge buffer (legacy)
+      try { g.settings.data.controlScheme = 'legacy'; } catch (e) {}
+      p.actions.scheme = 'legacy'; p.actions.legacy = true;
+      g._updateActionZones();
+      const zc = zs().find((q) => q.kind === 'charge');
+      if (zc) {
+        a.cancelCharge(); a.chargeCd = 0.08; a._chargeBuf = null; a.stats.chargeBuffered = 0; a.stats.chargeShots = 0;
+        fire('start', 905, zc.x, zc.y);
+        let chargeHit = -1;
+        for (let f = 1; f <= 10; f++) { g.update(DT); if (a.charging) { chargeHit = f; break; } }
+        for (let f = 0; f < 24; f++) g.update(DT);
+        fire('end', 905, zc.x, zc.y);
+        for (let f = 0; f < 3; f++) g.update(DT);
+        out.chargeBuf = { start: chargeHit, buffered: a.stats.chargeBuffered, fired: a.stats.chargeShots > 0 };
+      }
+      // 冲刺不被受击/后摇/顿帧吞掉
+      reset();
+      const zd2 = zs().find((q) => q.kind === 'dash');
+      a.dashCd = 0; a._dashBuf = null; a.stats.dash = 0; p.ship.dashT = 0; a.cancelCharge(); p.buffs.moor = 0;
+      p.ship.hurt = 1; p.ship.recoil = 1; p.ship.hitShake = 1;
+      g.hitstop = 0.08; g._hitstopLock = 0; g._hitstopWin = { t: 0, used: 0 }; g._lightStopCd = 0;
+      p.ship.vx = 0; p.ship.vy = 0;
+      const x0 = p.ship.x, y0 = p.ship.y;
+      fire('start', 906, zd2.x, zd2.y);
+      g.update(DT);
+      const dashOn = p.ship.dashT > 0;
+      for (let f = 0; f < 3; f++) g.update(DT);
+      fire('end', 906, zd2.x, zd2.y);
+      out.dashNotSwallowed = { dashOn, moved: Math.hypot(p.ship.x - x0, p.ship.y - y0), hitstop: g.hitstop };
+      g.hitstop = 0; p.ship.hurt = 0; p.ship.recoil = 0; p.ship.hitShake = 0;
+      return out;
+    }""")
+    checker.ok("P22Q-01 输入缓冲: 冲刺冷却尾部 80ms 内按下登记并兑现（≤8 帧）",
+               buf["dashBuf"]["hit"] > 0 and buf["dashBuf"]["hit"] <= 8 and buf["dashBuf"]["buffered"] > 0, str(buf["dashBuf"]))
+    checker.ok("P22Q-01 输入缓冲: 超出 100ms 窗口不延迟兑现（不吞成伪缓冲）",
+               buf["dashExpired"]["fired"] is False, str(buf["dashExpired"]))
+    checker.ok("P22Q-01 输入缓冲: 技能冷却尾部 80ms 内按下登记并兑现",
+               buf["skillBuf"]["hit"] > 0 and buf["skillBuf"]["hit"] <= 8 and buf["skillBuf"]["buffered"] > 0, str(buf["skillBuf"]))
+    checker.ok("P22Q-01 输入缓冲: 技能超出窗口不兑现",
+               buf["skillExpired"]["fired"] is False, str(buf["skillExpired"]))
+    checker.ok("P22Q-01 输入缓冲: 蓄力键冷却尾部 80ms 内按下仍开始蓄力并成功放出",
+               buf.get("chargeBuf", {}).get("start", -1) > 0 and buf["chargeBuf"]["start"] <= 8
+               and buf["chargeBuf"]["buffered"] > 0 and buf["chargeBuf"]["fired"] is True, str(buf.get("chargeBuf")))
+    checker.ok("P22Q-01 冲刺不被受击/后摇/顿帧吞掉（顿帧+受击+后摇下仍第 1 帧触发并位移）",
+               buf["dashNotSwallowed"]["dashOn"] is True and buf["dashNotSwallowed"]["moved"] > 2, str(buf["dashNotSwallowed"]))
+
+    # ── 船型惯性分别设定 + 镜头平滑跟随 ──
+    feel = page.evaluate(r"""() => {
+      const g = __game, p = g.players[0];
+      const c = g.mapGen.map.center;
+      p.ship.x = c.x; p.ship.y = c.y; p.ship.vx = 0; p.ship.vy = 0;
+      if (g.camera) { g.camera.x = c.x - g.camera.viewW / 2; g.camera.y = c.y - g.camera.viewH / 2; g.camera._clamp(); }
+      g.input.reset();
+      if (g.levelup && g.levelup.active) g.levelup._hardClose();
+      p.pendingLevels = 0; g._pendingLevels = 0; p.nextXp = 1e9;
+      g.fishSchool.fishes.length = 0; g.fishSchool.projectiles.length = 0;
+      p.cannon.timer = 999;
+      for (const k of ['lightning','lantern','dolphin','whirlpool','charge','frost','tentacle','mine','beacon','ballista','whalesong','trawl','depthcharge','whaleoil','cleaver','tether','ricochet']) {
+        if (p[k] && p[k].update) p[k].update = () => {};
+      }
+      g.camera.shake = 0; g.camera.kickX = 0; g.camera.kickY = 0; g.camera.punchK = 0;
+      const steps = [], looks = [];
+      for (let f = 0; f < 180; f++) {
+        const a = f * 0.05;
+        g.input.channels[0] = { active: true, dx: Math.cos(a), dy: Math.sin(a), mag: 1, id: 0, touchId: null };
+        const cx0 = g.camera.x, cy0 = g.camera.y;
+        g.update(1 / 60);
+        if (f > 30) {
+          steps.push(Math.hypot(g.camera.x - cx0, g.camera.y - cy0));
+          looks.push(Math.hypot(g.camera._lookX || 0, g.camera._lookY || 0));
+        }
+      }
+      g.input.channels[0] = { active: false, dx: 0, dy: 0, mag: 0, id: 0, touchId: null };
+      const mean = steps.reduce((a, b) => a + b, 0) / Math.max(1, steps.length);
+      const jumps = steps.filter((v, i, arr) => i > 0 && Math.abs(v - arr[i - 1]) > mean * 1.2 + 0.6).length;
+      return { shake: g.camera.shake, maxStep: Math.max(...steps), meanStep: mean, maxLook: Math.max(...looks),
+        jumps, finite: steps.every(Number.isFinite), lookMaxCfg: __CONFIG.camera.lookMax };
+    }""")
+    checker.ok("P22Q-01 镜头: 纯转向 180 帧无镜头抖动/无 NaN，前视有界且平滑",
+               feel["finite"] and feel["shake"] == 0 and feel["jumps"] <= 2 and feel["maxLook"] <= feel["lookMaxCfg"] + 0.5,
+               str(feel))
+    ships = page.evaluate(r"""() => {
+      const g = __game, p = g.players[0];
+      const c = g.mapGen.map.center;
+      p.ship.x = c.x; p.ship.y = c.y; p.ship.vx = 0; p.ship.vy = 0;
+      g.input.reset();
+      if (g.levelup && g.levelup.active) g.levelup._hardClose();
+      p.pendingLevels = 0; g._pendingLevels = 0; p.nextXp = 1e9;
+      const out = {};
+      // 用现有 Ship 类按不同 shipId 建隔离物理样本（不改本局玩家状态）
+      const run = (shipId) => {
+        const q = g.players[0];
+        const s = q.ship;
+        s.shipId = shipId;
+        s._feelId = null;
+        s.vx = 0; s.vy = 0; s.dashT = 0; s.ramming = 0; s.airborne = 0; s.shock = 0; s.burning = 0;
+        s.x = c.x; s.y = c.y;
+        const inp = { active: true, dx: 1, dy: 0, mag: 1 };
+        for (let i = 0; i < 30; i++) s.update(1 / 60, inp, g.sea, g.mapGen.map, 1);
+        const v30 = s.vx;
+        const coast = { active: false, dx: 0, dy: 0, mag: 0 };
+        let stopFrames = 0;
+        while (s.vx > 12 && stopFrames < 300) { s.update(1 / 60, coast, g.sea, g.mapGen.map, 1); stopFrames++; }
+        // 反向回正
+        s.x = c.x; s.y = c.y; s.vx = 0; s.vy = 0;
+        for (let i = 0; i < 120; i++) s.update(1 / 60, inp, g.sea, g.mapGen.map, 1);
+        const rev = { active: true, dx: -1, dy: 0, mag: 1 };
+        let revFrames = 0;
+        while (s.vx > 0 && revFrames < 300) { s.update(1 / 60, rev, g.sea, g.mapGen.map, 1); revFrames++; }
+        return { v30: +v30.toFixed(1), stopFrames, revFrames, feel: s._feel ? s._feel.id : null };
+      };
+      for (const def of __CONFIG.ships) out[def.id] = run(def.id);
+      return out;
+    }""")
+    vals = [v for k, v in ships.items() if isinstance(v, dict) and "v30" in v]
+    sigs = {f'{v["v30"]}|{v["stopFrames"]}|{v["revFrames"]}' for v in vals}
+    checker.ok("P22Q-01 船型惯性: 5 艘船起停加速度/滑行摩擦/反向回正参数分别设定且结果可区分",
+               len(vals) >= 5 and len(sigs) >= 4 and all(v["v30"] > 30 and v["stopFrames"] > 0 and v["revFrames"] > 0 for v in vals),
+               str(ships))
+
+    # ── 升级面板离屏世界缓存（避免全量重建）+ 本地性能采样开关 ──
+    snap = page.evaluate(r"""() => {
+      const g = __game, p = g.players[0];
+      if (g.levelup && g.levelup.active) g.levelup._hardClose();
+      p.pendingLevels = 1; g._pendingLevels = 1; p.nextXp = 1e9;
+      for (let i = 0; i < 4 && !g.levelup.active; i++) g.update(1 / 60);
+      if (!g.levelup.active) return { opened: false };
+      let seaCalls = 0;
+      const origFog = g._renderFog.bind(g);
+      g._renderFog = function (...a) { seaCalls++; return origFog(...a); };
+      g._lvSnapState = 'idle';
+      g.levelup.update(1 / 60); g.render();
+      const first = { state: g._lvSnapState, seaCalls, snap: !!g._lvSnap };
+      g.levelup.update(1 / 60); g.render();
+      const second = { state: g._lvSnapState, seaCalls };
+      g.levelup._hardClose();
+      p.pendingLevels = 0; g._pendingLevels = 0;
+      g.update(1 / 60); g.render();
+      const after = { state: g._lvSnapState, seaCalls };
+      g._renderFog = origFog;
+      // 本地性能采样默认关闭；显式开启后产出 rAF/update/render/输入响应
+      const offByDefault = !g._p22q;
+      g.perfSampleStart({ expectedMs: 16.67 });
+      g.input.channels[0] = { active: true, dx: 1, dy: 0, mag: 1, id: 0, touchId: null };
+      g.perfSampleMark('move');
+      for (let i = 0; i < 5; i++) { g.update(1 / 60); g.render(); g._perfResolveMarks(performance.now()); }
+      const rep = g.perfSampleStop();
+      g.input.channels[0] = { active: false, dx: 0, dy: 0, mag: 0, id: 0, touchId: null };
+      return { opened: true, first, second, after, offByDefault,
+        rep: { frames: rep.frames, rAF: !!rep.rAF, update: !!rep.updateMs, render: !!rep.renderMs, marks: rep.marks.length } };
+    }""")
+    checker.ok("P22Q-01 升级面板: 世界帧只渲染一次并缓存，后续面板帧跳过全量世界重建",
+               snap.get("opened") and snap["first"]["snap"] and snap["first"]["seaCalls"] == 1
+               and snap["second"]["state"] == "active" and snap["second"]["seaCalls"] == 1
+               and snap["after"]["seaCalls"] == 2, str(snap))
+    checker.ok("P22Q-01 性能采样: 默认关闭、显式开启后记录 rAF/update/render 与输入标记",
+               snap.get("offByDefault") and snap.get("rep", {}).get("frames", 0) >= 5
+               and snap["rep"]["rAF"] and snap["rep"]["update"] and snap["rep"]["render"]
+               and snap["rep"]["marks"] >= 1, str(snap.get("rep")))
+
+    page_clean(checker, "P22Q-01 输入与帧稳定", page, errs)
+    ctx.close()
+
+    # ── 低端自适应：实时主循环下连续慢帧自动降分辨率（仅 running 真实循环生效）──
+    ctx = browser.new_context(viewport=VIEW)
+    page = ctx.new_page()
+    page.set_default_timeout(180_000)
+    errs = []
+    page.on("console", lambda m: errs.append(("console", m.type, m.text)) if m.type == "error" else None)
+    page.on("pageerror", lambda e: errs.append(("pageerror", str(e))))
+    page.goto(f"{base}?seed=scan0&tier=high&tlm=off", wait_until="load")
+    page.wait_for_function("window.__game && window.__game._worldReady", timeout=90_000)
+    page.evaluate("window.__game.running = false")
+    install_helpers(page)
+    adapt = page.evaluate(r"""() => {
+      window.__R.start('solo', 'sail', true);
+      const g = __game, p = g.players[0];
+      if (g.levelup && g.levelup.active) g.levelup._hardClose();
+      p.pendingLevels = 0; g._pendingLevels = 0; g._openingCard = true; g.director.time = 30;
+      p.nextXp = 1e9; p.ship.invincible = 1e9;
+      const before = { scale: g.renderScale, tier: g.renderTier, low: !!g._lowQuality };
+      g.running = true;
+      g.director.time = 30; g._perfT = 2; g._perfN = 40;
+      g.update(1 / 60);
+      const live = { scale: g.renderScale, low: !!g._lowQuality, canvas: [g.canvas.width, g.canvas.height], view: [g.viewW, g.viewH], tier: g.renderTier };
+      g.running = false;
+      return { before, live };
+    }""")
+    checker.ok("P22Q-01 低端自适应: 慢帧触发自动降级时同步降低世界渲染分辨率（0.78x），UI 视口保持 1280x720",
+               adapt["before"]["scale"] == 1 and adapt["live"]["low"] is True and adapt["live"]["scale"] < 1
+               and abs(adapt["live"]["scale"] - 0.78) < 1e-6
+               and adapt["live"]["view"] == [VIEW["width"], VIEW["height"]]
+               and adapt["live"]["canvas"] == [VIEW["width"] * 1, VIEW["height"] * 1], str(adapt))
+    page_clean(checker, "P22Q-01 低端自适应", page, errs)
+    ctx.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,p21_06,p21_07,perf,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,p21_06,p21_07,perf,p22q,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -3752,6 +4105,8 @@ def main():
                     test_p21_07(browser, base, checker)
                 if do_all or "perf" in only:
                     test_p21_17_perf(browser, base, checker)
+                if do_all or "p22q" in only:
+                    test_p22q_01(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:

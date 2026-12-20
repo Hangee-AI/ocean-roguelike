@@ -53,6 +53,7 @@ export class Input {
     this.onZoneUp = null;
     this.onDoubleTap = null; 
     this._zoneTouch = new Map();
+    this._captures = new Map();
     this._tapTrack = new Map();
     this._activeStarts = new Map();
     this._lastTapAt = 0;
@@ -145,6 +146,7 @@ export class Input {
     this._zoneTouch.clear();
     this._tapTrack.clear();
     this._activeStarts.clear();
+    if (this._captures) this._captures.clear();
     if (this.alt) { this.alt.clear(); this.alt.setEnabled(this.enabled); }
     this._lastTapAt = 0;
   }
@@ -168,10 +170,16 @@ export class Input {
     const sig0 = `${Math.round(t0.clientX)},${Math.round(t0.clientY)}`;
     
     
-    for (const active of this._activeStarts.values()) {
-      if (active.sig === sig0 && now - active.at < DUP_TAP_MS) return;
+    const dup0 = this._activeStarts.get(id0);
+    if (dup0 && dup0.sig === sig0 && now - dup0.at < DUP_TAP_MS) return;
+    const skipIds = new Set();
+    for (const t of touches) {
+      const tid = t.identifier == null ? 0 : t.identifier;
+      const sig = `${Math.round(t.clientX)},${Math.round(t.clientY)}`;
+      const prev = this._activeStarts.get(tid);
+      if (prev && prev.sig === sig && now - prev.at < DUP_TAP_MS) { skipIds.add(tid); continue; }
+      this._activeStarts.set(tid, { sig, at: now });
     }
-    this._activeStarts.set(id0, { sig: sig0, at: now });
     
     
     if (!this.enabled) {
@@ -183,12 +191,16 @@ export class Input {
     
     for (const t of e.changedTouches) {
       const primary = t.identifier === t0.identifier;
+      const tid = t.identifier == null ? 0 : t.identifier;
+      if (skipIds.has(tid)) continue;
       if (this.onTap && this.onTap(t.clientX, t.clientY, primary) === true) continue;
       
       const zone = this._zoneAt(t.clientX, t.clientY);
-      if (zone && !this._zoneTouch.has(t.identifier)) {
-        this._zoneTouch.set(t.identifier, zone);
-        if (this.onZoneDown) this.onZoneDown(zone, t.clientX, t.clientY, t.identifier);
+      if (zone && !this._zoneTouch.has(tid) && !this._zoneOwnedBy(tid)) {
+
+        this._zoneTouch.set(tid, zone);
+        this._capture(tid, 'zone', zone.playerId ?? 0);
+        if (this.onZoneDown) this.onZoneDown(zone, t.clientX, t.clientY, tid);
         continue;
       }
       const split = this.mode === 'coop' || this.mode === 'race';
@@ -197,7 +209,8 @@ export class Input {
       if (action && action.enabled) {
         const dx = t.clientX - action.x, dy = t.clientY - action.y;
         if (dx * dx + dy * dy <= action.r * action.r && this._actionTouch[id] === null) {
-          this._actionTouch[id] = t.identifier;
+          this._actionTouch[id] = tid;
+          this._capture(tid, 'action', id);
           this.actionHeld[id] = true;
           continue;
         }
@@ -205,16 +218,43 @@ export class Input {
 
       const ch = this.channels[id];
       if (ch.touchId !== null) continue;
-      ch.touchId = t.identifier;
+      if (this._zoneOwnedBy(tid) || this._actionOwnedBy(tid)) continue;
+      ch.touchId = tid;
       ch.originX = t.clientX; ch.originY = t.clientY;
       ch.knobX = t.clientX; ch.knobY = t.clientY;
       ch.active = true;
       ch.mag = 0;
+      this._capture(tid, 'channel', id);
+      if (this.onChannelStart) this.onChannelStart(id);
       
-      this._tapTrack.set(t.identifier, {
+      this._tapTrack.set(tid, {
         x: t.clientX, y: t.clientY, at: now, moved: false,
       });
     }
+  }
+
+
+  _capture(tid, kind, ownerId = 0) {
+    if (!this._captures) this._captures = new Map();
+    this._captures.set(tid, { kind, ownerId });
+  }
+
+  _uncapture(tid) {
+    if (this._captures) this._captures.delete(tid);
+  }
+
+  _captureOf(tid) {
+    return this._captures ? this._captures.get(tid) : null;
+  }
+
+  _zoneOwnedBy(tid) {
+    const c = this._captureOf(tid);
+    return !!(c && c.kind === 'zone');
+  }
+
+  _actionOwnedBy(tid) {
+    const c = this._captureOf(tid);
+    return !!(c && c.kind === 'action');
   }
 
   _onMove(e) {
@@ -223,25 +263,38 @@ export class Input {
     const span = Math.max(1, c.radius - dead);
     const curve = c.curve || 1;
     for (const t of e.changedTouches) {
+      const tid = t.identifier == null ? 0 : t.identifier;
       
-      let zone = this._zoneTouch.get(t.identifier);
       
-      if (!zone && !this._zoneTouch.has(t.identifier) && this._zoneTouch.size === 1) {
-        zone = this._zoneTouch.values().next().value;
-      }
+      const zone = this._zoneTouch.get(tid);
       if (zone) {
-        if (this.onZoneMove) this.onZoneMove(zone, t.clientX, t.clientY, t.identifier);
+        if (this.onZoneMove) this.onZoneMove(zone, t.clientX, t.clientY, tid);
         continue;
       }
-      const tr = this._tapTrack.get(t.identifier);
+
+      let actionReleased = false;
+      for (let i = 0; i < 2; i++) {
+        if (this._actionTouch[i] !== tid) continue;
+        const b = this.actionButtons[i];
+        if (!b) { this._actionTouch[i] = null; this.actionHeld[i] = false; actionReleased = true; break; }
+        const dx = t.clientX - b.x, dy = t.clientY - b.y;
+        const rr = b.r + 8;
+        if (dx * dx + dy * dy > rr * rr) {
+          this._actionTouch[i] = null;
+          this.actionHeld[i] = false;
+          this._uncapture(tid);
+          actionReleased = true;
+        }
+        break;
+      }
+      if (actionReleased) continue;
+
+      const tr = this._tapTrack.get(tid);
       if (tr && Math.hypot(t.clientX - tr.x, t.clientY - tr.y) > ACTION.dash.tapMaxMove) {
         tr.moved = true;
       }
-      let ch = this.channels.find((q) => q.touchId === t.identifier);
-      if (!ch) {
-        const act = this.channels.filter((q) => q.active);
-        if (act.length === 1) ch = act[0];
-      }
+
+      const ch = this.channels.find((q) => q.touchId === tid);
       if (!ch) continue;
       const dx = t.clientX - ch.originX;
       const dy = t.clientY - ch.originY;
@@ -272,6 +325,7 @@ export class Input {
           for (const [id, zone] of this._zoneTouch) this.onZoneUp(zone, t.clientX, t.clientY, id);
         }
         this._zoneTouch.clear();
+        if (this._captures) this._captures.clear();
         for (const tr of this._tapTrack.values()) {
           const dur = Date.now() - tr.at;
           if (this.onDoubleTap && !tr.moved && dur <= ACTION.dash.tapMaxMs) this._tapEnd(t.clientX, t.clientY);
@@ -315,6 +369,7 @@ export class Input {
           this.actionHeld[i] = false;
         }
       }
+      this._uncapture(t.identifier);
     }
   }
 

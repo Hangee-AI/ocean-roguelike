@@ -1,0 +1,433 @@
+{
+ "label": "logic",
+ "root": "/workspace/ocean-baseline",
+ "viewport": {
+  "width": 1280,
+  "height": 720
+ },
+ "mode": "logic fixed-step 1/60 (update+render JS, low + 2D fallback)",
+ "scenes": {
+  "empty": {
+   "scene": "empty",
+   "frames": 360,
+   "build": false,
+   "update": {
+    "n": 360,
+    "avg": 0.209,
+    "p50": 0.2,
+    "p95": 0.4,
+    "p99": 0.9,
+    "max": 12.8,
+    "over16": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "render": {
+    "n": 360,
+    "avg": 17.935,
+    "p50": 12,
+    "p95": 17.6,
+    "p99": 148.3,
+    "max": 152.4,
+    "over16": 22,
+    "over33": 16,
+    "over50": 15
+   },
+   "frame": {
+    "n": 360,
+    "avg": 18.144,
+    "p50": 12.2,
+    "p95": 17.9,
+    "p99": 148.5,
+    "max": 152.8,
+    "over16": 22,
+    "over33": 16,
+    "over50": 16
+   },
+   "firstFrames": [
+    {
+     "frame": 0,
+     "update": 12.8,
+     "render": 37.9
+    },
+    {
+     "frame": 1,
+     "update": 2.1,
+     "render": 13.6
+    },
+    {
+     "frame": 2,
+     "update": 0.4,
+     "render": 13.3
+    }
+   ],
+   "objects": {
+    "fish": 0,
+    "projectiles": 0,
+    "particles": 10,
+    "rings": 1,
+    "fx": 1,
+    "levelupActive": false,
+    "bossActive": false
+   },
+   "viewport": [
+    1280,
+    720
+   ],
+   "tier": "low",
+   "renderScale": 0.62
+  },
+  "dense": {
+   "scene": "dense",
+   "frames": 360,
+   "build": true,
+   "update": {
+    "n": 360,
+    "avg": 0.687,
+    "p50": 0.6,
+    "p95": 1.4,
+    "p99": 2.4,
+    "max": 9.2,
+    "over16": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "render": {
+    "n": 360,
+    "avg": 40.509,
+    "p50": 35.7,
+    "p95": 47.5,
+    "p99": 185.5,
+    "max": 187.8,
+    "over16": 360,
+    "over33": 282,
+    "over50": 15
+   },
+   "frame": {
+    "n": 360,
+    "avg": 41.196,
+    "p50": 36.4,
+    "p95": 48.4,
+    "p99": 186.1,
+    "max": 188.7,
+    "over16": 360,
+    "over33": 285,
+    "over50": 15
+   },
+   "firstFrames": [
+    {
+     "frame": 0,
+     "update": 9.2,
+     "render": 29.6
+    },
+    {
+     "frame": 1,
+     "update": 0.8,
+     "render": 25.3
+    },
+    {
+     "frame": 2,
+     "update": 2.7,
+     "render": 22.5
+    }
+   ],
+   "objects": {
+    "fish": 35,
+    "projectiles": 0,
+    "particles": 260,
+    "rings": 72,
+    "fx": 3,
+    "levelupActive": false,
+    "bossActive": false
+   },
+   "viewport": [
+    1280,
+    720
+   ],
+   "tier": "low",
+   "renderScale": 0.62
+  },
+  "bullets": {
+   "scene": "bullets",
+   "frames": 360,
+   "build": true,
+   "update": {
+    "n": 360,
+    "avg": 0.454,
+    "p50": 0.4,
+    "p95": 0.8,
+    "p99": 1.2,
+    "max": 1.7,
+    "over16": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "render": {
+    "n": 360,
+    "avg": 34.264,
+    "p50": 28.2,
+    "p95": 39.3,
+    "p99": 180.1,
+    "max": 244.1,
+    "over16": 360,
+    "over33": 25,
+    "over50": 15
+   },
+   "frame": {
+    "n": 360,
+    "avg": 34.718,
+    "p50": 28.6,
+    "p95": 39.9,
+    "p99": 180.5,
+    "max": 244.5,
+    "over16": 360,
+    "over33": 27,
+    "over50": 15
+   },
+   "firstFrames": [
+    {
+     "frame": 0,
+     "update": 1.7,
+     "render": 19.7
+    },
+    {
+     "frame": 1,
+     "update": 0.3,
+     "render": 20.4
+    },
+    {
+     "frame": 2,
+     "update": 0.6,
+     "render": 19.5
+    }
+   ],
+   "objects": {
+    "fish": 30,
+    "projectiles": 140,
+    "particles": 251,
+    "rings": 72,
+    "fx": 3,
+    "levelupActive": false,
+    "bossActive": false
+   },
+   "viewport": [
+    1280,
+    720
+   ],
+   "tier": "low",
+   "renderScale": 0.62
+  },
+  "boss": {
+   "scene": "boss",
+   "frames": 360,
+   "build": true,
+   "update": {
+    "n": 360,
+    "avg": 0.401,
+    "p50": 0.4,
+    "p95": 0.7,
+    "p99": 2,
+    "max": 3.9,
+    "over16": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "render": {
+    "n": 360,
+    "avg": 30.942,
+    "p50": 24,
+    "p95": 38.6,
+    "p99": 193.5,
+    "max": 277.6,
+    "over16": 352,
+    "over33": 18,
+    "over50": 15
+   },
+   "frame": {
+    "n": 360,
+    "avg": 31.343,
+    "p50": 24.4,
+    "p95": 38.9,
+    "p99": 193.8,
+    "max": 278.2,
+    "over16": 354,
+    "over33": 18,
+    "over50": 15
+   },
+   "firstFrames": [
+    {
+     "frame": 0,
+     "update": 1.4,
+     "render": 16.3
+    },
+    {
+     "frame": 1,
+     "update": 0.1,
+     "render": 15.9
+    },
+    {
+     "frame": 2,
+     "update": 0.4,
+     "render": 15.5
+    }
+   ],
+   "objects": {
+    "fish": 16,
+    "projectiles": 0,
+    "particles": 191,
+    "rings": 64,
+    "fx": 3,
+    "levelupActive": false,
+    "bossActive": true
+   },
+   "viewport": [
+    1280,
+    720
+   ],
+   "tier": "low",
+   "renderScale": 0.62
+  },
+  "levelup": {
+   "scene": "levelup",
+   "frames": 360,
+   "build": true,
+   "update": {
+    "n": 360,
+    "avg": 0.051,
+    "p50": 0,
+    "p95": 0.1,
+    "p99": 1.4,
+    "max": 5.5,
+    "over16": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "render": {
+    "n": 360,
+    "avg": 24.663,
+    "p50": 16,
+    "p95": 23.5,
+    "p99": 219.9,
+    "max": 237.1,
+    "over16": 158,
+    "over33": 15,
+    "over50": 15
+   },
+   "frame": {
+    "n": 360,
+    "avg": 24.714,
+    "p50": 16,
+    "p95": 27.5,
+    "p99": 219.9,
+    "max": 237.1,
+    "over16": 172,
+    "over33": 15,
+    "over50": 15
+   },
+   "firstFrames": [
+    {
+     "frame": 0,
+     "update": 5.5,
+     "render": 23.1
+    },
+    {
+     "frame": 1,
+     "update": 0.1,
+     "render": 20
+    },
+    {
+     "frame": 2,
+     "update": 0,
+     "render": 15.5
+    }
+   ],
+   "objects": {
+    "fish": 24,
+    "projectiles": 0,
+    "particles": 136,
+    "rings": 38,
+    "fx": 1,
+    "levelupActive": true,
+    "bossActive": false
+   },
+   "viewport": [
+    1280,
+    720
+   ],
+   "tier": "low",
+   "renderScale": 0.62
+  },
+  "evolve": {
+   "scene": "evolve",
+   "frames": 360,
+   "build": true,
+   "update": {
+    "n": 360,
+    "avg": 0.376,
+    "p50": 0.3,
+    "p95": 0.7,
+    "p99": 1.5,
+    "max": 4.3,
+    "over16": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "render": {
+    "n": 360,
+    "avg": 31.432,
+    "p50": 24.7,
+    "p95": 34.8,
+    "p99": 176.2,
+    "max": 204.5,
+    "over16": 360,
+    "over33": 26,
+    "over50": 15
+   },
+   "frame": {
+    "n": 360,
+    "avg": 31.808,
+    "p50": 25.1,
+    "p95": 35,
+    "p99": 176.5,
+    "max": 204.9,
+    "over16": 360,
+    "over33": 31,
+    "over50": 15
+   },
+   "firstFrames": [
+    {
+     "frame": 0,
+     "update": 1.5,
+     "render": 17.4
+    },
+    {
+     "frame": 1,
+     "update": 0.2,
+     "render": 16.3
+    },
+    {
+     "frame": 2,
+     "update": 0.6,
+     "render": 16.1
+    }
+   ],
+   "objects": {
+    "fish": 24,
+    "projectiles": 0,
+    "particles": 259,
+    "rings": 72,
+    "fx": 3,
+    "levelupActive": false,
+    "bossActive": false
+   },
+   "viewport": [
+    1280,
+    720
+   ],
+   "tier": "low",
+   "renderScale": 0.62
+  }
+ },
+ "errors": [],
+ "note": "同机同视口 1280x720；本机无 GPU（ANGLE SwiftShader），渲染为 2D 海面兜底 low 档；不代表真机 GPU 绝对帧率。"
+}

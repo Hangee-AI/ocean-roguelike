@@ -11,6 +11,8 @@ import { theme } from './theme.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const BUFFER_MS = (ACTION.inputBuffer && ACTION.inputBuffer.ms) || 100;
+const nowMs = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
 
 
 function snapText(ctx, text, x, y, maxW) {
@@ -152,11 +154,20 @@ export class Actions {
     this.touchId = null;
     this.shots = [];
     this.time = 0;
-    this.stats = { dash: 0, chargeShots: 0, chargeHits: 0, chargeKills: 0 };
+    this.stats = { dash: 0, chargeShots: 0, chargeHits: 0, chargeKills: 0, dashBuffered: 0, chargeBuffered: 0 };
     
     
     this.dashAt = -1;
     this.dashCount = 0;
+    this._dashBuf = null;
+    this._chargeBuf = null;
+  }
+
+  _consumeBuffer(tag) {
+    const b = tag === 'dash' ? this._dashBuf : this._chargeBuf;
+    if (!b) return false;
+    if (tag === 'dash') this._dashBuf = null; else this._chargeBuf = null;
+    return true;
   }
 
   
@@ -172,10 +183,19 @@ export class Actions {
   tryDash(game, player, angle) {
     if (!this.alive(player)) return false;
     if (this.dashCd > 0) {
+      if (this.dashCd <= BUFFER_MS / 1000) {
+        this._dashBuf = { angle: Number.isFinite(angle) ? angle : null, until: nowMs() + BUFFER_MS };
+        this.stats.dashBuffered++;
+      }
       this.dashDeny = 0.22;
       return false;
     }
-    
+    return this._executeDash(game, player, angle);
+  }
+
+  _executeDash(game, player, angle) {
+    if (!this.alive(player)) return false;
+    this._consumeBuffer('dash');
     if (this.charging) this.cancelCharge();
     const s = this.ship;
     const a = Number.isFinite(angle) ? angle : s.angle;
@@ -205,9 +225,20 @@ export class Actions {
     if (!this.alive(player)) return false;
     if (this.charging) return false;
     if (this.chargeCd > 0) {
+      if (this.chargeCd <= BUFFER_MS / 1000) {
+        this._chargeBuf = { touchX, touchY, touchId, until: nowMs() + BUFFER_MS };
+        this.stats.chargeBuffered++;
+      }
       this.chargeDeny = 0.22;
       return false;
     }
+    return this._beginCharge(player, touchX, touchY, touchId);
+  }
+
+  _beginCharge(player, touchX = 0, touchY = 0, touchId = null) {
+    if (!this.alive(player)) return false;
+    if (this.charging) return false;
+    this._consumeBuffer('charge');
     this.charging = true;
     this.chargeT = 0;
     this.fullNoted = false;
@@ -217,6 +248,7 @@ export class Actions {
     this.originY = touchY;
     this.touchId = touchId;
     this.chargeDeny = 0;
+    this.stats.chargeStarted = (this.stats.chargeStarted || 0) + 1;
     return true;
   }
 
@@ -288,6 +320,7 @@ export class Actions {
     this.chargeT = 0;
     this.touchId = null;
     this.fullNoted = false;
+    this._chargeBuf = null;
   }
 
   
@@ -300,6 +333,8 @@ export class Actions {
     this.chargeCd = 0;
     this.chargeDeny = 0;
     this.dashAt = -1;
+    this._dashBuf = null;
+    this._chargeBuf = null;
     this.shots.length = 0;
   }
 
@@ -316,6 +351,24 @@ export class Actions {
     }
 
     
+    if (this._dashBuf) {
+      const now = nowMs();
+      if (now > this._dashBuf.until) this._dashBuf = null;
+      else if (this.dashCd <= 0) {
+        const angle = this._dashBuf.angle;
+        this._executeDash(game, player, angle);
+      }
+    }
+    if (this._chargeBuf) {
+      const now = nowMs();
+      if (now > this._chargeBuf.until) this._chargeBuf = null;
+      else if (this.chargeCd <= 0 && !this.charging) {
+        const b = this._chargeBuf;
+        this._beginCharge(player, b.touchX, b.touchY, b.touchId);
+      }
+    }
+
+
     if (!this.legacy) {
       if (this.autoCd > 0) {
         this.autoCd = Math.max(0, this.autoCd - dt);

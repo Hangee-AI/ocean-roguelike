@@ -72,6 +72,9 @@ import { ENCOUNTERS, buildEncounterChoices } from './encounters.js';
 
 
 const HITSTOP_BUDGET_PER_SEC = 0.12;
+const INPUT_BUFFER_MS = 100;
+const _nowMs = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+const ZERO_INPUT = Object.freeze({ active: false, dx: 0, dy: 0, mag: 0 });
 
 
 const ITEM_NAME = {
@@ -205,6 +208,7 @@ export class Game {
       }
       const s = q && q.seed != null ? String(q.seed).trim() : '';
       if (/^[0-9A-Za-z_-]{4,32}$/.test(s)) this.seed = s;
+      if (q && (String(q.perf) === '1' || globalThis.__P22Q_PERF)) this._perfAutoStart = true;
     } catch (e) {  }
 
     
@@ -373,6 +377,7 @@ export class Game {
       if (this.scene !== 'game' || !this.players || (this.levelup && this.levelup.active)) return;
       const p = this.players[zone.playerId];
       if (!p || !p.actions || p.wreck || p.ship.hp <= 0) return;
+      this.perfSampleMark(zone.kind === 'skill' ? 'skill' : (zone.kind === 'charge' ? 'charge' : 'dash'));
       if (zone.kind === 'dash') this._tryDash(p);
       else if (zone.kind === 'skill') {
         this._castSkill(p);
@@ -382,6 +387,7 @@ export class Game {
         this._noteGuide('dash');
       }
     };
+    this.input.onChannelStart = (id) => { this.perfSampleMark('move', { channel: id }); };
     this.input.onZoneMove = (zone, x, y, touchId) => {
       if (zone.kind !== 'charge' || !this.players) return;
       const p = this.players[zone.playerId];
@@ -405,12 +411,14 @@ export class Game {
     this.input.onAltDash = (pid) => {
       this.sound.unlock();
       if (this.scene !== 'game' || !this.players || (this.levelup && this.levelup.active)) return;
+      this.perfSampleMark('dash', { alt: true });
       const p = this.players[pid] || this.players[0];
       if (p && p.actions && !p.wreck && p.ship.hp > 0) this._tryDash(p);
     };
     this.input.onAltSkill = (pid) => {
       this.sound.unlock();
       if (this.scene !== 'game' || !this.players || (this.levelup && this.levelup.active)) return;
+      this.perfSampleMark('skill', { alt: true });
       const p = this.players[pid] || this.players[0];
       if (p) this._castSkill(p);
     };
@@ -715,7 +723,10 @@ export class Game {
       || ((pref === 'low' || pref === 'mid' || pref === 'high') ? pref : this._deviceTier)
       || this.renderTier;
     this.renderTier = nextTier;
-    const nextScale = this._scaleForTier(nextTier);
+    // 分辨率自适应只在真实主循环运行中生效，避免离线步进/截图脚本误降世界分辨率
+    const autoScaleLow = !!this._lowQuality && !!this.running;
+    let nextScale = this._scaleForTier(nextTier);
+    if (autoScaleLow) nextScale = Math.min(nextScale, nextTier === 'low' ? 0.5 : nextTier === 'mid' ? 0.68 : 0.78);
     this._appliedScale = this._appliedScale ?? this.renderScale;
     if (nextScale !== this._appliedScale) this._setRenderScale(nextScale);
     const cap = this._dprCapForTier(nextTier);
@@ -3335,6 +3346,8 @@ export class Game {
     if (!opts.reroll) {
       
       if (this.input) { this._cancelCharges(); this.input.reset(); }
+      for (const q of this.players || []) if (q) q._skillBufUntil = 0;
+      this._lvSnapState = 'idle';
       this.levelup.open(
         finalChoices,
         this.players.length > 1 ? p.id : null,
@@ -4247,9 +4260,22 @@ export class Game {
     if (this.levelup.active) return false;
     if (p.skill.cd > 0) {
       
+      if (p.skill.cd <= INPUT_BUFFER_MS / 1000) {
+        p._skillBufUntil = _nowMs() + INPUT_BUFFER_MS;
+        p._skillBuffered = (p._skillBuffered || 0) + 1;
+      }
       if (this.hud) this.hud.denySkill(p.id);
       return false;
     }
+    return this._castSkillNow(p);
+  }
+
+  _castSkillNow(p) {
+    if (!p || !p.skill) return false;
+    if (p.wreck || p.ship.hp <= 0) return false;
+    if (p.skill.cd > 0) return false;
+    p._skillBufUntil = 0;
+    this._skillCasts = (this._skillCasts || 0) + 1;
     const u = ULTIMATE;
     p.skill.cd = p.skill.maxCd;
     p.skill.castT = 0.55;
@@ -6577,6 +6603,20 @@ export class Game {
       }
       const dt = this.lastTs ? Math.min((ts - this.lastTs) / 1000, 0.05) : 0.016;
       this.lastTs = ts;
+      const __ps = this._p22q;
+      if (__ps && __ps.on) {
+        if (__ps.lastTs) {
+          const iv = ts - __ps.lastTs;
+          if (iv > 0) {
+            __ps.intervals.push(+iv.toFixed(2));
+            if (iv > 33) __ps.long33++;
+            if (iv > 50) __ps.long50++;
+            if (iv > __ps.expectedMs * 1.5) __ps.dropped++;
+            if (iv > 33 && __ps.spikes.length < 32) __ps.spikes.push({ frame: __ps.frames, ms: +iv.toFixed(1) });
+          }
+        }
+        __ps.lastTs = ts;
+      }
       
       this._vpT = (this._vpT || 0) + dt;
       if (this._vpT >= 1) {
@@ -6593,12 +6633,20 @@ export class Game {
           prof._last = now;
           prof.acc = {};
         }
+        const __u0 = (__ps && __ps.on) ? performance.now() : 0;
         this.update(dt);
         if (prof.on) {
           prof.tUpdate = performance.now() - prof._frameStart;
           prof._last = performance.now();
         }
+        if (__ps && __ps.on) __ps.updateMs.push(+(performance.now() - __u0).toFixed(2));
+        const __r0 = (__ps && __ps.on) ? performance.now() : 0;
         this.render();
+        if (__ps && __ps.on) {
+          const __now = performance.now();
+          __ps.renderMs.push(+(__now - __r0).toFixed(2));
+          this._perfResolveMarks(__now);
+        }
         if (prof.on) {
           
           prof.tFrame = performance.now() - prof._frameStart;
@@ -6627,6 +6675,7 @@ export class Game {
       }
       requestAnimationFrame(loop);
     };
+    if (this._perfAutoStart) this.perfSampleStart();
     requestAnimationFrame(loop);
     
     requestAnimationFrame(() => setTimeout(() => this._ensureWorld(), 0));
@@ -6652,6 +6701,7 @@ export class Game {
   }
 
   update(dt) {
+    if (this._p22q && this._p22q.on) this._p22q.frames++;
     
     if (this.uikit && this.uikit.active) {
       this.uikit.update(dt);
@@ -6738,7 +6788,7 @@ export class Game {
       if (this.scene === 'game' && !this._lowQuality && avg > 0.022 && this.director.time > 5) {
         this._lowQuality = true;
         this._applyPresentationSettings();
-        this.hud.onEvent({ type: 'banner', text: '性能自动降级 · 海面细节降低', color: '#9fe8ff' });
+        this.hud.onEvent({ type: 'banner', text: '性能自动降级 · 分辨率与海面细节降低', color: '#9fe8ff' });
       }
       this._perfT = 0;
       this._perfN = 0;
@@ -6868,6 +6918,13 @@ export class Game {
       p.skill.castT = Math.max(0, p.skill.castT - dt);
     }
     for (const p of this.players) {
+      if (!p._skillBufUntil || !p.skill) continue;
+      if (_nowMs() > p._skillBufUntil) { p._skillBufUntil = 0; continue; }
+      if (p.skill.cd > 0 || p.wreck || p.ship.hp <= 0) continue;
+      p._skillBufUntil = 0;
+      this._castSkillNow(p);
+    }
+    for (const p of this.players) {
       if (p.wreck || p.ship.hp <= 0) continue;
       
       
@@ -6881,7 +6938,7 @@ export class Game {
       const spd = p.speedMul * (p.buffs.sail > 0 ? 1 + CONFIG.items.sailSpeed : 1)
         * (p.actions ? p.actions.speedMul() : 1) * surgeSpeed * (1 + hullModSpeedBonus(p));
       
-      const inp = p.buffs.moor > 0 ? { active: false, dx: 0, dy: 0, mag: 0 } : this.input.channel(p.id);
+      const inp = p.buffs.moor > 0 ? ZERO_INPUT : this.input.channel(p.id);
       p.ship.update(dt, inp, this.sea, this.mapGen.map, p.buffs.moor > 0 ? 0 : spd);
       if (p.ship.hp <= 0 && p.ship._killedByPoison) { p.lastCause = 'poison'; p.lastKind = 'poison'; }
       
@@ -6916,7 +6973,9 @@ export class Game {
       this._updateJumpLandings(dt);
       this._profMark('entity');
 
-      const alive = this.players.filter((p) => !p.wreck && p.ship.hp > 0).map((p) => p.ship);
+      const alive = this._aliveShips || (this._aliveShips = []);
+      alive.length = 0;
+      for (const p of this.players) { if (!p.wreck && p.ship.hp > 0) alive.push(p.ship); }
       for (const p of this.players) {
         p.ship.ramLevel = p.weapons.ram || 0;
         p.ship.barnacleLevel = p.weapons.barnacle || 0;
@@ -7320,7 +7379,9 @@ export class Game {
       
       
     }
-    this.director.level = Math.max(...this.players.map((p) => p.level));
+    let __maxLv = 0;
+    for (const p of this.players) if (p.level > __maxLv) __maxLv = p.level;
+    this.director.level = __maxLv;
     this._pendingLevels = this.players[0].pendingLevels;
     const upgradePlayer = this.players.find((p) => p.pendingLevels > 0 && !p.wreck);
     if (!this.online && upgradePlayer && !this.levelup.active) {
@@ -8237,6 +8298,91 @@ export class Game {
 
   
   
+  // ── P22-Q01 本地验收性能采样（默认关闭；?perf=1 或显式 perfSampleStart 才开启）──
+  perfSampleStart(opts = {}) {
+    this._p22q = {
+      on: true, t0: _nowMs(), lastTs: 0, frames: 0,
+      expectedMs: Number(opts.expectedMs) || 16.67,
+      intervals: [], updateMs: [], renderMs: [],
+      long33: 0, long50: 0, dropped: 0, marks: [], pending: [], spikes: [],
+    };
+    return true;
+  }
+
+  perfSampleStop() {
+    const p = this._p22q;
+    if (!p) return null;
+    p.on = false;
+    const q = (arr, k) => {
+      if (!arr.length) return 0;
+      const a = arr.slice().sort((x, y) => x - y);
+      return +a[Math.min(a.length - 1, Math.floor(a.length * k))].toFixed(2);
+    };
+    const stats = (arr) => ({
+      p50: q(arr, 0.5), p95: q(arr, 0.95), p99: q(arr, 0.99), max: q(arr, 1),
+      over33: arr.filter((v) => v > 33).length,
+    });
+    return {
+      frames: p.frames,
+      durationMs: +(_nowMs() - p.t0).toFixed(0),
+      rAF: {
+        expectedMs: p.expectedMs,
+        p50: q(p.intervals, 0.5), p95: q(p.intervals, 0.95), p99: q(p.intervals, 0.99), max: q(p.intervals, 1),
+        over33: p.long33, over50: p.long50, dropped: p.dropped,
+      },
+      updateMs: stats(p.updateMs),
+      renderMs: stats(p.renderMs),
+      marks: p.marks.slice(),
+      pending: p.pending.length,
+      spikes: p.spikes.slice(),
+    };
+  }
+
+  perfSampleMark(kind, extra = null) {
+    const p = this._p22q;
+    if (!p || !p.on) return;
+    const pl = this.players && this.players[0];
+    p.pending.push({
+      kind, t: _nowMs(), frame: p.frames, extra,
+      dash: pl && pl.actions ? pl.actions.stats.dash : 0,
+      charge: pl && pl.actions ? pl.actions.stats.chargeShots : 0,
+      chargeStarted: pl && pl.actions ? (pl.actions.stats.chargeStarted || 0) : 0,
+      charging: !!(pl && pl.actions && pl.actions.charging),
+      casts: this._skillCasts || 0,
+      x: pl && pl.ship ? pl.ship.x : 0, y: pl && pl.ship ? pl.ship.y : 0,
+    });
+    if (p.pending.length > 64) p.pending.shift();
+  }
+
+  _perfResolveMarks(now) {
+    const p = this._p22q;
+    if (!p || !p.on || !p.pending.length) return;
+    const pl = this.players && this.players[0];
+    for (let i = p.pending.length - 1; i >= 0; i--) {
+      const m = p.pending[i];
+      let ok = false;
+      if (m.kind === 'dash') ok = !!(pl && pl.actions && pl.actions.stats.dash > m.dash);
+      else if (m.kind === 'skill') ok = (this._skillCasts || 0) > m.casts;
+      else if (m.kind === 'charge') {
+        ok = !!(pl && pl.actions && (pl.actions.stats.chargeShots > m.charge
+          || (!m.charging && pl.actions.charging)
+          || (pl.actions.stats.chargeStarted || 0) > (m.chargeStarted || 0)));
+      } else if (m.kind === 'move') {
+        ok = !!(pl && pl.ship && Math.hypot(pl.ship.x - m.x, pl.ship.y - m.y) > 0.15);
+      }
+      const age = now - m.t;
+      if (ok) {
+        p.marks.push({
+          kind: m.kind, frames: p.frames - m.frame, ms: +age.toFixed(2), extra: m.extra,
+        });
+        p.pending.splice(i, 1);
+      } else if (p.frames - m.frame > 90 || age > 2000) {
+        p.marks.push({ kind: m.kind, frames: -1, ms: +age.toFixed(2), timeout: true, extra: m.extra });
+        p.pending.splice(i, 1);
+      }
+    }
+  }
+
   _profMark(key) {
     const p = this._prof;
     if (!p.on) return;
@@ -8585,6 +8731,33 @@ export class Game {
     return avoid;
   }
 
+  _captureLvSnap(ui, key) {
+    try {
+      const lowRes = this.renderScale < 1 && !!this.worldCtx;
+      const src = lowRes && this.worldCanvas ? this.worldCanvas : this.canvas;
+      const w = Math.max(1, src.width || Math.floor(this.viewW * this.dpr));
+      const h = Math.max(1, src.height || Math.floor(this.viewH * this.dpr));
+      let cv = this._lvSnap;
+      if (!cv) {
+        if (typeof tt !== 'undefined' && tt.createCanvas) cv = tt.createCanvas();
+        else if (typeof document !== 'undefined') cv = document.createElement('canvas');
+        if (!cv) return;
+        this._lvSnap = cv;
+      }
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const g = cv.getContext('2d');
+      if (!g) return;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, w, h);
+      g.drawImage(src, 0, 0, w, h);
+      this._lvSnapKey = key;
+      this._lvSnapState = 'active';
+    } catch (e) {
+      this._lvSnapState = 'idle';
+      this._lvSnapErr = String(e && e.message || e);
+    }
+  }
+
   render() {
     const ui = this.ctx;
     setUiScale(this.settings ? this.settings.textScale : 1);
@@ -8624,8 +8797,23 @@ export class Game {
     }
 
     let _t0 = Date.now();
+    let _t1 = _t0;
+    let _t2 = _t0;
+    const lvActiveNow = !!(this.scene === 'game' && this.levelup && this.levelup.active);
+    const lvSnapKey = `${this.viewW}x${this.viewH}x${this.dpr}x${this.renderScale}`;
+    if (!lvActiveNow) this._lvSnapState = 'idle';
+    const lvReusing = lvActiveNow && this._lvSnapState === 'active' && this._lvSnap && this._lvSnapKey === lvSnapKey;
+    const lvCapturing = lvActiveNow && !lvReusing;
 
-    
+
+    worldLayer: {
+    if (lvReusing) {
+      ui.save();
+      ui.drawImage(this._lvSnap, 0, 0, this.viewW, this.viewH);
+      ui.restore();
+      ctx = ui;
+      break worldLayer;
+    }
     if (this._seaFallback) {
       this._renderSea2D(ctx, cam, this.sea);
     } else {
@@ -8637,7 +8825,7 @@ export class Game {
     
     this._renderWaterDapple(ctx);
     this._renderGodRays(ctx);
-    const _t1 = Date.now();
+    _t1 = Date.now();
     
     const zoom = (cam.zoom || 1) * (1 + (cam.punchK || 0));
     ctx.save();
@@ -8668,7 +8856,7 @@ export class Game {
     
     this.shark.renderOver(ctx, cam);
     this._profMark('sea');
-    const _t2 = Date.now();
+    _t2 = Date.now();
 
     
     this._renderChest(ctx, cam);
@@ -9042,6 +9230,8 @@ export class Game {
       ui.drawImage(this.worldCanvas, 0, 0, this.viewW, this.viewH);
       ctx = ui;
     }
+    } // end worldLayer
+    if (lvCapturing) this._captureLvSnap(ui, lvSnapKey);
 
     
     if (this.postfx) {

@@ -1,0 +1,58 @@
+{
+ "label": "long",
+ "root": "/workspace/ocean-baseline",
+ "viewport": [
+  1280,
+  720
+ ],
+ "scene": "long",
+ "seconds": 180,
+ "frames": 10800,
+ "update": {
+  "n": 10800,
+  "avg": 0.202,
+  "p50": 0.2,
+  "p95": 0.5,
+  "p99": 0.8,
+  "max": 22.5,
+  "over16": 1,
+  "over33": 0,
+  "over50": 0
+ },
+ "renderSampled": {
+  "n": 540,
+  "avg": 46.094,
+  "p50": 40.6,
+  "p95": 60.3,
+  "p99": 205.5,
+  "max": 232.8,
+  "over16": 540,
+  "over33": 427,
+  "over50": 48
+ },
+ "frameSampled": {
+  "n": 540,
+  "avg": 46.36,
+  "p50": 40.8,
+  "p95": 61.5,
+  "p99": 205.6,
+  "max": 232.9,
+  "over16": 540,
+  "over33": 428,
+  "over50": 51
+ },
+ "renderEvery": 20,
+ "lvOpens": 18,
+ "lvFrames": 162,
+ "evoN": 15,
+ "bossFrames": 5940,
+ "objects": {
+  "fish": 16,
+  "projectiles": 0,
+  "particles": 156,
+  "rings": 50
+ },
+ "tier": "low",
+ "renderScale": 0.62,
+ "errors": []
+}

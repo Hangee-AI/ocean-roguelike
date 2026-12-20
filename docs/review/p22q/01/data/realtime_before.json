@@ -1,0 +1,301 @@
+{
+ "label": "realtime",
+ "root": "/workspace/ocean-baseline",
+ "viewport": {
+  "width": 1280,
+  "height": 720
+ },
+ "mode": "realtime rAF (low + 2D fallback, headless SwiftShader)",
+ "seconds": 10.0,
+ "scenes": {
+  "empty": {
+   "scene": "empty",
+   "seconds": 10,
+   "frames": 556,
+   "fps": 55.5,
+   "rAF": {
+    "p50": 16.7,
+    "p95": 33.3,
+    "p99": 33.4,
+    "max": 33.4,
+    "over33": 45,
+    "over50": 0,
+    "over100": 0,
+    "dropped": 45
+   },
+   "updateMs": {
+    "n": 556,
+    "avg": 0.198,
+    "p50": 0.2,
+    "p95": 0.4,
+    "p99": 0.7,
+    "max": 2.9,
+    "over16": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "renderMs": {
+    "n": 556,
+    "avg": 11.516,
+    "p50": 11.2,
+    "p95": 13.6,
+    "p99": 15.6,
+    "max": 22,
+    "over16": 2,
+    "over33": 0,
+    "over50": 0
+   },
+   "gameTime": 30,
+   "sampler": null,
+   "ctrlErr": null,
+   "viewport": [
+    1280,
+    720
+   ],
+   "tier": "low",
+   "renderScale": 0.62,
+   "mode": "low-tier + 2D sea fallback (headless SwiftShader; NOT real-device GPU)"
+  },
+  "dense": {
+   "scene": "dense",
+   "seconds": 10,
+   "frames": 254,
+   "fps": 25.3,
+   "rAF": {
+    "p50": 33.4,
+    "p95": 50.1,
+    "p99": 50.1,
+    "max": 66.7,
+    "over33": 246,
+    "over50": 20,
+    "over100": 0,
+    "dropped": 246
+   },
+   "updateMs": {
+    "n": 254,
+    "avg": 0.85,
+    "p50": 0.7,
+    "p95": 1.7,
+    "p99": 4.1,
+    "max": 5.6,
+    "over16": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "renderMs": {
+    "n": 254,
+    "avg": 31.589,
+    "p50": 32.4,
+    "p95": 38.4,
+    "p99": 42.8,
+    "max": 45.9,
+    "over16": 249,
+    "over33": 110,
+    "over50": 0
+   },
+   "gameTime": 28.2,
+   "sampler": null,
+   "ctrlErr": null,
+   "viewport": [
+    1280,
+    720
+   ],
+   "tier": "low",
+   "renderScale": 0.62,
+   "mode": "low-tier + 2D sea fallback (headless SwiftShader; NOT real-device GPU)"
+  },
+  "bullets": {
+   "scene": "bullets",
+   "seconds": 10,
+   "frames": 301,
+   "fps": 30,
+   "rAF": {
+    "p50": 33.3,
+    "p95": 50,
+    "p99": 50.1,
+    "max": 66.7,
+    "over33": 268,
+    "over50": 9,
+    "over100": 0,
+    "dropped": 268
+   },
+   "updateMs": {
+    "n": 301,
+    "avg": 0.567,
+    "p50": 0.5,
+    "p95": 1,
+    "p99": 1.6,
+    "max": 4.1,
+    "over16": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "renderMs": {
+    "n": 301,
+    "avg": 25.788,
+    "p50": 25.7,
+    "p95": 32.1,
+    "p99": 41.3,
+    "max": 42.6,
+    "over16": 298,
+    "over33": 14,
+    "over50": 0
+   },
+   "gameTime": 28.2,
+   "sampler": null,
+   "ctrlErr": null,
+   "viewport": [
+    1280,
+    720
+   ],
+   "tier": "low",
+   "renderScale": 0.62,
+   "mode": "low-tier + 2D sea fallback (headless SwiftShader; NOT real-device GPU)"
+  },
+  "boss": {
+   "scene": "boss",
+   "seconds": 10,
+   "frames": 361,
+   "fps": 36,
+   "rAF": {
+    "p50": 33.3,
+    "p95": 33.4,
+    "p99": 33.4,
+    "max": 33.4,
+    "over33": 239,
+    "over50": 0,
+    "over100": 0,
+    "dropped": 239
+   },
+   "updateMs": {
+    "n": 361,
+    "avg": 0.408,
+    "p50": 0.4,
+    "p95": 0.7,
+    "p99": 1.1,
+    "max": 4.3,
+    "over16": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "renderMs": {
+    "n": 361,
+    "avg": 19.201,
+    "p50": 19.1,
+    "p95": 23.8,
+    "p99": 26.6,
+    "max": 28.6,
+    "over16": 299,
+    "over33": 0,
+    "over50": 0
+   },
+   "gameTime": 28,
+   "sampler": null,
+   "ctrlErr": null,
+   "viewport": [
+    1280,
+    720
+   ],
+   "tier": "low",
+   "renderScale": 0.62,
+   "mode": "low-tier + 2D sea fallback (headless SwiftShader; NOT real-device GPU)"
+  },
+  "levelup": {
+   "scene": "levelup",
+   "seconds": 10,
+   "frames": 416,
+   "fps": 41.6,
+   "rAF": {
+    "p50": 16.7,
+    "p95": 33.4,
+    "p99": 33.4,
+    "max": 50,
+    "over33": 183,
+    "over50": 0,
+    "over100": 0,
+    "dropped": 183
+   },
+   "updateMs": {
+    "n": 416,
+    "avg": 0.05,
+    "p50": 0,
+    "p95": 0.1,
+    "p99": 0.2,
+    "max": 5.6,
+    "over16": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "renderMs": {
+    "n": 416,
+    "avg": 15.027,
+    "p50": 14.6,
+    "p95": 17.7,
+    "p99": 21.2,
+    "max": 25.2,
+    "over16": 31,
+    "over33": 0,
+    "over50": 0
+   },
+   "gameTime": 20.1,
+   "sampler": null,
+   "ctrlErr": null,
+   "viewport": [
+    1280,
+    720
+   ],
+   "tier": "low",
+   "renderScale": 0.62,
+   "mode": "low-tier + 2D sea fallback (headless SwiftShader; NOT real-device GPU)"
+  },
+  "evolve": {
+   "scene": "evolve",
+   "seconds": 10,
+   "frames": 359,
+   "fps": 35.8,
+   "rAF": {
+    "p50": 33.3,
+    "p95": 33.4,
+    "p99": 33.4,
+    "max": 66.6,
+    "over33": 239,
+    "over50": 1,
+    "over100": 0,
+    "dropped": 239
+   },
+   "updateMs": {
+    "n": 359,
+    "avg": 0.433,
+    "p50": 0.4,
+    "p95": 0.8,
+    "p99": 1.9,
+    "max": 6.8,
+    "over16": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "renderMs": {
+    "n": 359,
+    "avg": 20.756,
+    "p50": 20.7,
+    "p95": 24.6,
+    "p99": 26.5,
+    "max": 47.7,
+    "over16": 345,
+    "over33": 1,
+    "over50": 0
+   },
+   "gameTime": 27.6,
+   "sampler": null,
+   "ctrlErr": null,
+   "viewport": [
+    1280,
+    720
+   ],
+   "tier": "low",
+   "renderScale": 0.62,
+   "mode": "low-tier + 2D sea fallback (headless SwiftShader; NOT real-device GPU)"
+  }
+ },
+ "errors": []
+}
