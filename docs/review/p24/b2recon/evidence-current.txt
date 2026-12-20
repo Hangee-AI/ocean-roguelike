@@ -1,0 +1,55 @@
+# P24-B2recon 当前基线只读复核（2026-12-20）
+
+基线提交：93987f2acd80e11b9e83fb6747cca7e528530c55
+仓库：Hangee-AI/ocean-roguelike（本地分支 deliver/P24-B2-recon，由 origin/deliver/P22Q-INT 建立）
+远端 deliver/P24-B2-recon：不存在（git ls-remote 无此 ref；本地按任务基线创建）
+
+## 1. 门禁复核（只读命令）
+
+$ node tools/build-gate.mjs --skip-sim
+[1/4] 语法解析 129 个文件 通过
+[2/4] 模块图 129 个文件 / 370 条本地 import，缺失 0
+[3/4] 重编译 SKIPPED（--skip-sim，模拟器未验证）
+[4/4] console 扫描 SKIPPED（--skip-sim）
+BUILD GATE: PASS
+EXIT=0
+
+$ npm run check:text
+> ocean-roguelike@0.5.0 check:text
+> node tools/check_text_values.mjs && node tools/check_content_single_source.mjs
+文案数值检查：34 项，失败 0 项。
+全部与 config 一致。
+[PASS] ...（武器/进化单源逐项检查，全部通过）
+武器/进化单源一致性检查：全部通过
+EXIT=0
+
+$ node server/package-check.mjs
+忽略规则回归：24/24 通过（根点文件/依赖/开发目录排除，运行时文件保留）
+发布包：226 文件 · 3.89 MB（主包，上限 4.00 MB）
+体积构成：.js 2.99MB/129  .png 0.41MB/85  .woff2 0.28MB/2  .jpg 0.16MB/3  .json 0.05MB/4
+分包：92 文件 · 1.35 MB（assets/art，独立/按需加载）
+PACK CHECK: PASS（根点文件、docs/、.shots/、_sim/、tools/、server/、js.bak/、开发页与中间件均已排除）
+EXIT=0
+
+## 2. 当前内容规模（node 直接读 js/config.js + js/codexdata.js）
+
+codex：weapons=18, passives=11, evolutions=22, items=15, maps=5
+CONFIG.progression.picksPerLevel=1
+CONFIG.weapons.dolphin.name=海豚伙伴
+CONFIG.weapons.school.name=群游本能
+
+## 3. B2 已知分支与提交（git ls-remote / 本地 fetch 后核对）
+
+deliver/B2-01 = 688a8ba5a33cc74beb512d3c4b89fff97a1c7ca6 (2026-12-16) docs(B2-01): 汇总 B1 待验收交付索引与验收对应表，并复跑四条门禁
+deliver/B2-03 = 46edbcfd3232ba25482642132f4fb0eddb338a62 (2026-12-16) docs(B2-03): 建立 B2 验收入口、交付包模板、验收环境与敏感信息自检
+deliver/B2-15 = d38391cc7591f0434a94140a97962a7e9df1fdda (2026-12-16) fix(B2-15): 海豚伙伴的复盘短名误用进化名「鲸群」
+deliver/B2-16 = ccbd753cf583ba7c798eda0943b1c8acb2952097 (2026-12-16) B2-16 12/12 武器与进化验收矩阵（只报不改）
+deliver/B2-20 = 4cc1c9d6d94584716169d36fd208e31af0ec684e (2026-12-16) docs(B2-20): 入口卡补充推送 BLOCKED_AUTH 与 bundle 交付方式
+deliver/B2-22 = 3d5657e0c42ac0ac086fa543d8b0b6343833fa43 (2026-12-16) docs(B2-22): 干净 clone 复跑证据（HEAD=c5286db）+ MANIFEST 刷新
+
+## 4. 原文可得性核对（只读）
+
+- /workspace/.attachments/：不存在
+- 全盘检索文件名含「第二批任务书_B2」/「怒潮孤帆_P24_全方面升级任务书」：无命中
+- 当前基线 93987f2 的 docs/handoff/B1、docs/handoff/B2：不存在
+- 远端 119 个 heads + 全部本地对象路径检索：无 B2 任务书 / P24 任务书文件；deliver/B2-03 的 docs/handoff/B2/README.md 为验收入口，不含 27 项任务书正文
