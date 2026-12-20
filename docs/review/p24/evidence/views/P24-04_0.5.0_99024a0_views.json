@@ -1,0 +1,563 @@
+{
+  "views": {
+    "1280x720": {
+      "menu": "/workspace/repo/docs/review/p24/evidence/views/P24-04_0.5.0_99024a0_menu_1280x720.png",
+      "combat": "/workspace/repo/docs/review/p24/evidence/views/P24-04_0.5.0_99024a0_combat_1280x720.png",
+      "levelup": {
+        "active": true,
+        "picksRequired": 1,
+        "ids": [
+          "cleaver",
+          "sail",
+          "broadside"
+        ]
+      },
+      "boss": "/workspace/repo/docs/review/p24/evidence/views/P24-04_0.5.0_99024a0_boss_1280x720.png",
+      "result": {
+        "scene": "result",
+        "summary": {
+          "cause": "撤离成功 · 撑到撤离",
+          "highlight": "最佳 舷炮 Lv4 · 连杀 ×201 · 进化 连环炮阵",
+          "build": "炮4 · 帆1 · 罗1 · 角2 · 进化 连环炮阵",
+          "next": "2:20 巨兽上涌后绕到力竭窗口再集火，斩杀可多带遗物"
+        },
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "x": 510,
+            "y": 564,
+            "w": 260,
+            "h": 30
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "x": 464,
+            "y": 602,
+            "w": 170,
+            "h": 46
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "x": 646,
+            "y": 602,
+            "w": 170,
+            "h": 46
+          }
+        ]
+      },
+      "result_fail": "/workspace/repo/docs/review/p24/evidence/views/P24-04_0.5.0_99024a0_result_fail_1280x720.png",
+      "layout_menu": {
+        "vw": 1280,
+        "vh": 720,
+        "btns": [
+          {
+            "id": "start",
+            "x": 874,
+            "y": 471,
+            "w": 326,
+            "h": 62
+          },
+          {
+            "id": "world",
+            "x": 874,
+            "y": 542,
+            "w": 159,
+            "h": 44
+          },
+          {
+            "id": "shipyard",
+            "x": 1041,
+            "y": 542,
+            "w": 159,
+            "h": 44
+          },
+          {
+            "id": "codex",
+            "x": 874,
+            "y": 593,
+            "w": 159,
+            "h": 44
+          },
+          {
+            "id": "lobby",
+            "x": 1041,
+            "y": 593,
+            "w": 159,
+            "h": 44
+          },
+          {
+            "id": "daily",
+            "x": 874,
+            "y": 644,
+            "w": 77,
+            "h": 28
+          },
+          {
+            "id": "today",
+            "x": 957,
+            "y": 644,
+            "w": 77,
+            "h": 28
+          },
+          {
+            "id": "more",
+            "x": 1040,
+            "y": 644,
+            "w": 77,
+            "h": 28
+          },
+          {
+            "id": "settings",
+            "x": 1123,
+            "y": 644,
+            "w": 77,
+            "h": 28
+          }
+        ],
+        "showPrep": false
+      },
+      "start": {
+        "style": "lagoon",
+        "template": "礁湖之眼",
+        "seed": "scan0",
+        "scene": "game"
+      },
+      "adv": {
+        "t": 8.033333333333315,
+        "scene": "game",
+        "lv": 1,
+        "kills": 5,
+        "evo": 0,
+        "boss": false,
+        "bossHp": 240,
+        "enraged": false,
+        "hp": 116,
+        "style": "lagoon"
+      },
+      "adv2": {
+        "t": 142.02499999999586,
+        "scene": "game",
+        "lv": 7,
+        "kills": 206,
+        "evo": 0,
+        "boss": true,
+        "bossHp": 240,
+        "enraged": false,
+        "hp": 115.48704166666728,
+        "style": "lagoon"
+      },
+      "result_fail_info": {
+        "scene": "result",
+        "summary": {
+          "cause": "船体耗尽",
+          "highlight": "最佳 舷炮 Lv4 · 进化 裂浪重炮 · 击杀 218",
+          "build": "炮4 · 帆1 · 罗1 · 角2 · 进化 裂浪重炮",
+          "next": "引雷桅杆升 2 级，就能进化风暴之心"
+        },
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "x": 510,
+            "y": 564,
+            "w": 260,
+            "h": 30
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "x": 464,
+            "y": 602,
+            "w": 170,
+            "h": 46
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "x": 646,
+            "y": 602,
+            "w": 170,
+            "h": 46
+          }
+        ]
+      },
+      "errors": []
+    },
+    "960x540": {
+      "menu": "/workspace/repo/docs/review/p24/evidence/views/P24-04_0.5.0_99024a0_menu_960x540.png",
+      "combat": "/workspace/repo/docs/review/p24/evidence/views/P24-04_0.5.0_99024a0_combat_960x540.png",
+      "levelup": {
+        "active": true,
+        "picksRequired": 1,
+        "ids": [
+          "cleaver",
+          "sail",
+          "broadside"
+        ]
+      },
+      "boss": "/workspace/repo/docs/review/p24/evidence/views/P24-04_0.5.0_99024a0_boss_960x540.png",
+      "result": {
+        "scene": "result",
+        "summary": {
+          "cause": "撤离成功 · 撑到撤离",
+          "highlight": "最佳 舷炮 Lv4 · 连杀 ×197 · 进化 连环炮阵",
+          "build": "炮4 · 帆1 · 罗1 · 角2 · 进化 连环炮阵",
+          "next": "2:20 巨兽上涌后绕到力竭窗口再集火，斩杀可多带遗物"
+        },
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "x": 350,
+            "y": 422,
+            "w": 260,
+            "h": 30
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "x": 304,
+            "y": 460,
+            "w": 170,
+            "h": 46
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "x": 486,
+            "y": 460,
+            "w": 170,
+            "h": 46
+          }
+        ]
+      },
+      "result_fail": "/workspace/repo/docs/review/p24/evidence/views/P24-04_0.5.0_99024a0_result_fail_960x540.png",
+      "layout_menu": {
+        "vw": 960,
+        "vh": 540,
+        "btns": [
+          {
+            "id": "start",
+            "x": 624,
+            "y": 332,
+            "w": 276,
+            "h": 54
+          },
+          {
+            "id": "world",
+            "x": 624,
+            "y": 392,
+            "w": 134,
+            "h": 40
+          },
+          {
+            "id": "shipyard",
+            "x": 766,
+            "y": 392,
+            "w": 134,
+            "h": 40
+          },
+          {
+            "id": "codex",
+            "x": 624,
+            "y": 436,
+            "w": 134,
+            "h": 40
+          },
+          {
+            "id": "lobby",
+            "x": 766,
+            "y": 436,
+            "w": 134,
+            "h": 40
+          },
+          {
+            "id": "daily",
+            "x": 624,
+            "y": 480,
+            "w": 66,
+            "h": 24
+          },
+          {
+            "id": "today",
+            "x": 694,
+            "y": 480,
+            "w": 66,
+            "h": 24
+          },
+          {
+            "id": "more",
+            "x": 764,
+            "y": 480,
+            "w": 66,
+            "h": 24
+          },
+          {
+            "id": "settings",
+            "x": 834,
+            "y": 480,
+            "w": 66,
+            "h": 24
+          }
+        ],
+        "showPrep": false
+      },
+      "start": {
+        "style": "lagoon",
+        "template": "礁湖之眼",
+        "seed": "scan0",
+        "scene": "game"
+      },
+      "adv": {
+        "t": 8.033333333333315,
+        "scene": "game",
+        "lv": 1,
+        "kills": 5,
+        "evo": 0,
+        "boss": false,
+        "bossHp": 240,
+        "enraged": false,
+        "hp": 116,
+        "style": "lagoon"
+      },
+      "adv2": {
+        "t": 142.02499999999586,
+        "scene": "game",
+        "lv": 7,
+        "kills": 252,
+        "evo": 0,
+        "boss": true,
+        "bossHp": 240,
+        "enraged": false,
+        "hp": 115.69450000000052,
+        "style": "lagoon"
+      },
+      "result_fail_info": {
+        "scene": "result",
+        "summary": {
+          "cause": "船体耗尽",
+          "highlight": "最佳 舷炮 Lv4 · 进化 裂浪重炮 · 击杀 218",
+          "build": "炮4 · 帆1 · 罗1 · 角2 · 进化 裂浪重炮",
+          "next": "引雷桅杆升 2 级，就能进化风暴之心"
+        },
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "x": 350,
+            "y": 422,
+            "w": 260,
+            "h": 30
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "x": 304,
+            "y": 460,
+            "w": 170,
+            "h": 46
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "x": 486,
+            "y": 460,
+            "w": 170,
+            "h": 46
+          }
+        ]
+      },
+      "errors": []
+    },
+    "844x390": {
+      "menu": "/workspace/repo/docs/review/p24/evidence/views/P24-04_0.5.0_99024a0_menu_844x390.png",
+      "combat": "/workspace/repo/docs/review/p24/evidence/views/P24-04_0.5.0_99024a0_combat_844x390.png",
+      "levelup": {
+        "active": true,
+        "picksRequired": 1,
+        "ids": [
+          "cleaver",
+          "sail",
+          "broadside"
+        ]
+      },
+      "boss": "/workspace/repo/docs/review/p24/evidence/views/P24-04_0.5.0_99024a0_boss_844x390.png",
+      "result": {
+        "scene": "result",
+        "summary": {
+          "cause": "撤离成功 · 撑到撤离",
+          "highlight": "最佳 舷炮 Lv4 · 连杀 ×220 · 进化 连环炮阵",
+          "build": "炮4 · 帆1 · 罗1 · 角2 · 进化 连环炮阵",
+          "next": "2:20 巨兽上涌后绕到力竭窗口再集火，斩杀可多带遗物"
+        },
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "x": 292,
+            "y": 288,
+            "w": 260,
+            "h": 26
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "x": 284,
+            "y": 328,
+            "w": 132,
+            "h": 36
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "x": 428,
+            "y": 328,
+            "w": 132,
+            "h": 36
+          }
+        ]
+      },
+      "result_fail": "/workspace/repo/docs/review/p24/evidence/views/P24-04_0.5.0_99024a0_result_fail_844x390.png",
+      "layout_menu": {
+        "vw": 844,
+        "vh": 390,
+        "btns": [
+          {
+            "id": "start",
+            "x": 514,
+            "y": 188,
+            "w": 276,
+            "h": 54
+          },
+          {
+            "id": "world",
+            "x": 514,
+            "y": 248,
+            "w": 134,
+            "h": 40
+          },
+          {
+            "id": "shipyard",
+            "x": 656,
+            "y": 248,
+            "w": 134,
+            "h": 40
+          },
+          {
+            "id": "codex",
+            "x": 514,
+            "y": 292,
+            "w": 134,
+            "h": 40
+          },
+          {
+            "id": "lobby",
+            "x": 656,
+            "y": 292,
+            "w": 134,
+            "h": 40
+          },
+          {
+            "id": "daily",
+            "x": 514,
+            "y": 336,
+            "w": 66,
+            "h": 24
+          },
+          {
+            "id": "today",
+            "x": 584,
+            "y": 336,
+            "w": 66,
+            "h": 24
+          },
+          {
+            "id": "more",
+            "x": 654,
+            "y": 336,
+            "w": 66,
+            "h": 24
+          },
+          {
+            "id": "settings",
+            "x": 724,
+            "y": 336,
+            "w": 66,
+            "h": 24
+          }
+        ],
+        "showPrep": false
+      },
+      "start": {
+        "style": "lagoon",
+        "template": "礁湖之眼",
+        "seed": "scan0",
+        "scene": "game"
+      },
+      "adv": {
+        "t": 8.033333333333315,
+        "scene": "game",
+        "lv": 1,
+        "kills": 5,
+        "evo": 0,
+        "boss": false,
+        "bossHp": 240,
+        "enraged": false,
+        "hp": 116,
+        "style": "lagoon"
+      },
+      "adv2": {
+        "t": 142.02499999999586,
+        "scene": "game",
+        "lv": 7,
+        "kills": 221,
+        "evo": 0,
+        "boss": true,
+        "bossHp": 240,
+        "enraged": false,
+        "hp": 114.83054166666791,
+        "style": "lagoon"
+      },
+      "result_fail_info": {
+        "scene": "result",
+        "summary": {
+          "cause": "船体耗尽",
+          "highlight": "最佳 舷炮 Lv4 · 进化 裂浪重炮 · 击杀 218",
+          "build": "炮4 · 帆1 · 罗1 · 角2 · 进化 裂浪重炮",
+          "next": "引雷桅杆升 2 级，就能进化风暴之心"
+        },
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "x": 292,
+            "y": 288,
+            "w": 260,
+            "h": 26
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "x": 284,
+            "y": 328,
+            "w": 132,
+            "h": 36
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "x": 428,
+            "y": 328,
+            "w": 132,
+            "h": 36
+          }
+        ]
+      },
+      "errors": []
+    }
+  },
+  "errors": []
+}

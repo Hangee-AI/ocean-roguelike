@@ -76,7 +76,7 @@ async () => {
   try { g.images.ensureExtra && g.images.ensureExtra(); } catch (e) {}
   try { if (g.images.ensureP20) { const atlas = await g.images.ensureP20(); if (atlas) await atlas.preload(); } } catch (e) {}
   const t0 = performance.now();
-  while (performance.now() - t0 < 500) {
+  while (performance.now() - t0 < 350) {
     const imgs = g.images && g.images._imgs ? Object.values(g.images._imgs) : [];
     if (!imgs.some((im) => im && !im.__ready)) break;
     await new Promise((r) => setTimeout(r, 40));
@@ -221,10 +221,10 @@ DRIVER = r"""
     try {
       if (g.finished || g.scene === 'result') {
         if (!st.resultAt) { st.resultAt = now; setBeat('result'); }
-        // 结算页保持原速动画，让分数/印章/构筑读出来
-        g.update(1 / 30);
+        // 结算页按真实时间播放分数/印章动画，至少停留 2.6s 让画面读得清
+        g.update(Math.min(0.1, dtReal));
         g.render();
-        if (now - st.startedAt < 24500) requestAnimationFrame(loop);
+        if (now - st.resultAt < 2600) requestAnimationFrame(loop);
         else { st.phase = 'done'; }
         return;
       }
@@ -269,7 +269,7 @@ DRIVER = r"""
       } else if (now < st.combatHoldUntil) {
         speed = 1;
       } else {
-        const remainWall = Math.max(0.25, (19000 - (now - st.startedAt)) / 1000);
+        const remainWall = Math.max(0.25, (15000 - (now - st.startedAt)) / 1000);
         const remainGame = Math.max(0, 180 - g.director.time);
         speed = Math.max(3, Math.min(120, remainGame / remainWall));
       }
@@ -385,7 +385,7 @@ def main():
         page.evaluate(PREP)
         page.evaluate("() => { const g=window.__game; g._fallbackNoted=true; }")
         # 菜单停留 + 截图
-        page.wait_for_timeout(1100)
+        page.wait_for_timeout(800)
         page.evaluate("() => { const g=window.__game; g.menu.time=4; g.render(); g.render(); }")
         menu_shot = out_dir / f"P24-05_{args.version}_{args.head}_01_menu_1280x720.png"
         page.screenshot(path=str(menu_shot))
@@ -396,7 +396,7 @@ def main():
             raise RuntimeError("找不到起锚按钮")
         page.mouse.click(b["x"], b["y"])
         page.wait_for_function("window.__game.menu.showPrep === true", timeout=5000)
-        page.wait_for_timeout(600)
+        page.wait_for_timeout(400)
         page.evaluate("() => { const g=window.__game; g.menu.time=3; g.render(); g.render(); }")
         prep_shot = out_dir / f"P24-05_{args.version}_{args.head}_00_prep_1280x720.png"
         page.screenshot(path=str(prep_shot))
@@ -422,7 +422,7 @@ def main():
             "result": f"P24-05_{args.version}_{args.head}_05_result_1280x720.png",
         }
         captured = set()
-        while time.time() - t_start < 27.0:
+        while time.time() - t_start < 32.0:
             st = page.evaluate("() => { const s=window.__p24; return s ? { beat:s.beat, beats:s.beats, phase:s.phase, done:s.phase==='done', errors:s.errors, lv: window.__game.players[0].level, t: window.__game.director ? window.__game.director.time : 0, scene: window.__game.scene } : null; }")
             if not st:
                 break
