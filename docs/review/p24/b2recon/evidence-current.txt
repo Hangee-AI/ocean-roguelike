@@ -2,7 +2,7 @@
 
 基线提交：93987f2acd80e11b9e83fb6747cca7e528530c55
 仓库：Hangee-AI/ocean-roguelike（本地分支 deliver/P24-B2-recon，由 origin/deliver/P22Q-INT 建立）
-远端 deliver/P24-B2-recon：不存在（git ls-remote 无此 ref；本地按任务基线创建）
+远端 deliver/P24-B2-recon：本批从基线 93987f2 建立并推送（首轮已建；本轮为更新提交）
 
 ## 1. 门禁复核（只读命令）
 
@@ -47,9 +47,23 @@ deliver/B2-16 = ccbd753cf583ba7c798eda0943b1c8acb2952097 (2026-12-16) B2-16 12/1
 deliver/B2-20 = 4cc1c9d6d94584716169d36fd208e31af0ec684e (2026-12-16) docs(B2-20): 入口卡补充推送 BLOCKED_AUTH 与 bundle 交付方式
 deliver/B2-22 = 3d5657e0c42ac0ac086fa543d8b0b6343833fa43 (2026-12-16) docs(B2-22): 干净 clone 复跑证据（HEAD=c5286db）+ MANIFEST 刷新
 
-## 4. 原文可得性核对（只读）
+## 4. 原文与编号核对（只读）
 
-- /workspace/.attachments/：不存在
-- 全盘检索文件名含「第二批任务书_B2」/「怒潮孤帆_P24_全方面升级任务书」：无命中
-- 当前基线 93987f2 的 docs/handoff/B1、docs/handoff/B2：不存在
-- 远端 119 个 heads + 全部本地对象路径检索：无 B2 任务书 / P24 任务书文件；deliver/B2-03 的 docs/handoff/B2/README.md 为验收入口，不含 27 项任务书正文
+- 用户补传原文：`/workspace/.attachments/file_i7-x_cb66bglq4-e72e58b2/file_i7-x_cb66bglq4_怒潮孤帆_第二批任务书_B2.md`（587 行，27 项 / 4 波）
+- 用户补传原文：`/workspace/.attachments/file_lunecq8wsd0n5m-53711e67/file_lunecq8wsd0n5m_怒潮孤帆_P24_全方面升级任务书.md`（599 行，32 卡）
+- 当前基线 93987f2 的 docs/handoff/B1、docs/handoff/B2：不存在（B2-01/B2-03 交付只在对应分支）
+- **编号错位**：`deliver/B2-20 @ 4cc1c9d` 的 `docs/handoff/B2/W3-B2-20/README.md` 是“键盘+手柄+触控三套输入”原型，不是任务书 B2-20“连续 10 局变化度审计”；不得作为 B2-20 证据。
+
+## 5. 关键事实/文件引用（本轮对账）
+
+- 当前内容规模：weapons=18 / passives=11 / evolutions=22 / items=15 / maps=5（`js/codexdata.js`）
+- 单源与检查：`js/codexdata.js:299` EVOLUTIONS；`package.json:8` check:text 内跑 `tools/check_content_single_source.mjs`
+- 升级：`js/config.js:272` picksPerLevel=1；`js/levelup.js:173` picksRequired=1
+- 契约：`js/contracts.js:25` CONTRACT_ORDER=['heavyTide','calmSea','sacrifice']；offerAt 35/55/70s（`:37,56,75`）
+- 终局：`js/endgame.js:10-79` 三层 tidefloor/abyss/eye
+- 船：`js/config.js:224-250` 五船 rule；`js/meta.js:19-31,153-159` 蓝图船真锁
+- 遥测：`js/telemetry.js` 本地队列；`js/config.js:1149-1157` endpoint=''；事件在 `js/game.js:1561,2958,2965,3262,3463,3878,8367,8372`、`js/longline.js:1332`
+- 存档：`docs/review/p22q/13/REPORT.md` + `js/storage.js`（`__prev`/回读校验/版本戳）
+- 基准报告：`docs/handoff/REPORT_P22Q-INT.md`（648 89.8/61.7/28.1pp；三契约触发）；`docs/review/p22q/14/matrix.md`（18/22 与 C 级清单）；`docs/review/p22q/14/c-list.md`（C-01..05 文档契约）
+- 阈值/节奏：`docs/review/p22q/14/evidence/summary-p22q-int.json` 首升级 20.98/23.64s、首进化 78.04/71.06s；`docs/handoff/REPORT_P22Q-04.md` 5 局时间轴（首升级 23.41s、首进化 79.96s、最大空转 5.24s）
+- 包体余量：226 文件 / 3.89MB（上限 4.00MB，余 0.11MB）
