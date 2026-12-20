@@ -43,11 +43,15 @@ export const GRAVEYARD_GOLD = {
   salvage: {
     hold: 1.8,          
     cd: 24,             
+    moveMax: 132,       
     lureRadius: 230,    
     lureSpeed: 24,      
     deepAt: 2,          
+    deepWarn: 1.2,      
     deepDamage: 0.05,   
     extraItems: 1,      
+    driftEvery: 16,     
+    driftMax: 3,        
   },
 };
 
@@ -67,6 +71,7 @@ export const TRENCH_GOLD = {
   },
   
   fall: {
+    radius: 96,         
     shockRadius: 160,   
     push: 210,          
     debrisR: 30,        
@@ -92,10 +97,21 @@ export const REEF_GOLD = {
     blockMul: 0.9,      
     sporeRadius: 116,
     sporeTime: 2.6,
-    sporeDps: 0.004,    
-    sporeFishDps: 16,   
+    sporeDps: 0.0024,   
+    sporeFishDps: 5,   
     sporeSlow: 0.3,     
-    sporeCd: 2.4,       
-    fishAvoid: 0.95,    
+    sporeCd: 3.8,       
+    triggerRadius: 28,  
+    fishAvoid: 0.8,    
+  },
+  shallow: {
+    shipSlow: 0.78,     
+    fishSlow: 0.76,     
+  },
+  gap: {
+    basePush: 26,       
+    boostedPush: 54,    
+    baseArc: 0.5,       
+    boostedArc: 0.72,   
   },
 };

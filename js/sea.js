@@ -108,6 +108,8 @@ export class Sea {
       vy += dy * inv * k;
       kk = Math.max(kk, k);
     }
+    const boost = (this.mapGen && this.mapGen.map && this.mapGen.map._currentBoost) || 1;
+    vx *= boost; vy *= boost; kk = Math.min(1, kk * boost);
     const max = 150 * scale;
     const m = Math.hypot(vx, vy);
     if (m > max && m > 0) { vx = vx / m * max; vy = vy / m * max; }

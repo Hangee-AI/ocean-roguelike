@@ -8,6 +8,7 @@
 
 import { ISLES_GOLD } from './islesgold.js';
 import { STRAIT_GOLD, GRAVEYARD_GOLD, TRENCH_GOLD, REEF_GOLD } from './biomegold.js';
+import { momentOf } from './biomemoments.js';
 import { ART, WARN, hexA as artHexA, dangerDisc } from './artstyle.js';
 
 
@@ -47,6 +48,23 @@ export function createBiomeState(map, tier) {
     spores: [],     
     debris: [],     
     banner: {},
+    
+    moment: null,
+    momentDone: false,
+    momentT: 0,
+    momentName: '',
+    reefHarvested: false,
+    reefMomentT: 0,
+    reefShallowT: 0,
+    iceMomentT: 0,
+    villageMomentT: 0,
+    graveMomentT: 0,
+    graveDriftT: 0,
+    graveDrift: [],
+    graveMoves: [],
+    trenchMomentT: 0,
+    trenchCalmT: 0,
+    trenchCalmDone: false,
   };
 }
 
@@ -64,6 +82,7 @@ export function updateBiome(game, dt) {
   else if (style === 'abyss') updateGraveyard(game, map, st, dt);
   else if (style === 'vortex') updateTrench(game, map, st, dt);
   else updateLagoon(game, map, st, dt);
+  updateMoment(game, map, st, dt, style);
 
   
   for (let i = st.cracks.length - 1; i >= 0; i--) {
@@ -122,41 +141,45 @@ function aliveShips(game) {
 
 
 function updateLagoon(game, map, st, dt) {
+  const R = REEF_GOLD;
   const gap = map.gapAngle;
+  const boosted = st.reefHarvested || st.reefMomentT > 0;
   if (gap !== undefined) {
+    const push = boosted ? R.gap.boostedPush : R.gap.basePush;
+    const arc = boosted ? R.gap.boostedArc : R.gap.baseArc;
     for (const s of aliveShips(game)) {
       const dx = s.x - map.center.x, dy = s.y - map.center.y;
       const d = Math.hypot(dx, dy);
-      if (d < map.midR * 0.9 || d > map.midR * 1.35) continue;
+      if (d < map.midR * 0.86 || d > map.midR * 1.42) continue;
       let da = Math.atan2(dy, dx) - gap;
       da = Math.atan2(Math.sin(da), Math.cos(da));
-      if (Math.abs(da) > 0.5) continue;
-      const k = (1 - Math.abs(da) / 0.5) * 26 * dt;
+      if (Math.abs(da) > arc) continue;
+      const k = (1 - Math.abs(da) / arc) * push * dt;
       s.vx += (dx / (d || 1)) * k;
       s.vy += (dy / (d || 1)) * k;
     }
   }
-  const C = REEF_GOLD.coral;
+  
+  const shallows = (map.fx && map.fx.shallows) || [];
+  if (shallows.length && !(st.reefShallowT > 0)) {
+    const sl = Math.exp(-(1 - R.shallow.shipSlow) * 2.4 * dt);
+    for (const s of aliveShips(game)) {
+      for (const sh of shallows) {
+        const ca = Math.cos(-(sh.a || 0)), sa = Math.sin(-(sh.a || 0));
+        const rx = (s.x - sh.x) * ca - (s.y - sh.y) * sa;
+        const ry = (s.x - sh.x) * sa + (s.y - sh.y) * ca;
+        if ((rx * rx) / (sh.rx * sh.rx) + (ry * ry) / (sh.ry * sh.ry) <= 1) {
+          s.vx *= sl; s.vy *= sl;
+          break;
+        }
+      }
+    }
+  }
+  const C = R.coral;
   const corals = st.corals || (st.corals = (map.landmarks || []).filter((L) => L && L.type === 'coral'));
   for (const L of corals) if (L.sporeCd > 0) L.sporeCd -= dt;
   updateReefObjective(game, map, st, dt);
   if (corals.length) {
-    
-    for (const p of game.players || []) {
-      const bullets = p && p.cannon && p.cannon.bullets;
-      if (!bullets || !bullets.length) continue;
-      for (let i = bullets.length - 1; i >= 0; i--) {
-        const b = bullets[i];
-        const L = coralAt(corals, b.x, b.y, C);
-        if (!L) continue;
-        bullets.splice(i, 1);
-        if (!(L.sporeCd > 0)) {
-          L.sporeCd = C.sporeCd;
-          st.spores.push({ x: L.x, y: L.y, r: C.sporeRadius, t: C.sporeTime, max: C.sporeTime });
-          game.camera && game.camera.addShake(2);
-        }
-      }
-    }
     
     const proj = game.fishSchool && game.fishSchool.projectiles;
     if (proj && proj.length) {
@@ -178,6 +201,11 @@ function updateLagoon(game, map, st, dt) {
             const d = Math.sqrt(d2);
             f.x = L.x + (dx / d) * r;
             f.y = L.y + (dy / d) * r;
+            if (!(L.sporeCd > 0) && d < C.triggerRadius * (L.scale || 1) + (f.radius || 10)) {
+              L.sporeCd = C.sporeCd;
+              st.spores.push({ x: L.x, y: L.y, r: C.sporeRadius, t: C.sporeTime, max: C.sporeTime });
+              game.camera && game.camera.addShake(2);
+            }
           }
         }
       }
@@ -256,7 +284,7 @@ function updateReefObjective(game, map, st, dt) {
     if (game.hud) {
       game.hud.onEvent({
         type: 'banner',
-        text: '先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它',
+        text: '先去珊瑚花园采一株活珊瑚｜停住采下换补给，采完缺口洋流会认你',
         color: '#ffc0b0', long: true,
       });
     }
@@ -285,6 +313,7 @@ function updateReefObjective(game, map, st, dt) {
   o.hold += dt;
   if (o.hold < O.hold) return;
   o.done = true;
+  st.reefHarvested = true;
   const s = rescuer.ship;
   if (game.hud) game.hud.score += O.score;
   game.eventScore = (game.eventScore || 0) + O.score;
@@ -303,7 +332,7 @@ function updateReefObjective(game, map, st, dt) {
   if (game.hud) {
     game.hud.onEvent({
       type: 'banner',
-      text: '活珊瑚采到手｜礁盘里翻出一份补给，缺口洋流也认得了你',
+      text: '活珊瑚采到手｜礁盘里翻出一份补给，缺口洋流认得你了（出流更快）',
       color: '#ffc0b0', long: true,
     });
   }
@@ -493,6 +522,7 @@ function updateVillage(game, map, st, dt) {
   const F = ISLES_GOLD.fire;
   
   for (const s of aliveShips(game)) {
+    if (st.villageMomentT > 0) break;
     for (const sh of fx.shoals || []) {
       if (Math.hypot(s.x - sh.x, s.y - sh.y) > (sh.r || 70)) continue;
       const k = Math.exp(-1.7 * dt);
@@ -663,7 +693,7 @@ function updateVillageObjective(game, map, st, dt) {
     if (game.hud) {
       game.hud.onEvent({
         type: 'banner',
-        text: '先救下湾口那条渔船｜靠过去，把它拖回湾里',
+        text: '先救下湾口那条渔船｜靠过去停住拖回湾里；浅滩会拖慢船，1:30 退潮更好走',
         color: '#ffd98e', long: true,
       });
     }
@@ -673,7 +703,7 @@ function updateVillageObjective(game, map, st, dt) {
     if (game.hud) {
       game.hud.onEvent({
         type: 'banner',
-        text: '湾口的渔船还在漂｜再不去，火就烧到它了',
+        text: '湾口的渔船还在漂｜再不去，火就烧到它了（浅滩退潮时再靠）',
         color: '#ffb08a', long: true,
       });
     }
@@ -924,6 +954,18 @@ function updateGraveyard(game, map, st, dt) {
   const fx = map.fx;
   const wrecks = fx.wrecks || [];
   
+  if (st.graveMoves.length) {
+    for (let i = st.graveMoves.length - 1; i >= 0; i--) {
+      const m = st.graveMoves[i];
+      m.t += dt;
+      const k = Math.min(1, m.t / m.dur);
+      const e = 1 - (1 - k) * (1 - k);
+      m.L.x = m.x0 + (m.tx - m.x0) * e;
+      m.L.y = m.y0 + (m.ty - m.y0) * e;
+      if (k >= 1) st.graveMoves.splice(i, 1);
+    }
+  }
+  
   for (const p of game.players || []) {
     const bullets = p && p.cannon && p.cannon.bullets;
     if (!bullets || !bullets.length) continue;
@@ -966,11 +1008,15 @@ function updateGraveyard(game, map, st, dt) {
     const s = p.ship;
     const spd = Math.hypot(s.vx, s.vy);
     for (const L of wrecks) {
-      if (L.salvageCd > 0) continue;
+      if (L.salvageCd > 0) { L.salvageT = 0; continue; }
       const d = Math.hypot(s.x - L.x, s.y - L.y);
       if (d > (L.r || 58) + 46) { L.salvageT = 0; continue; }
-      if (spd > 65) { L.salvageT = 0; continue; }
+      if (spd > G.moveMax) { L.salvageT = 0; continue; }
       L.salvageT = (L.salvageT || 0) + dt;
+      if (L.salvaged >= G.deepAt - 1 && L.salvageT > 0.2 && !L.deepWarned) {
+        L.deepWarned = true;
+        banner(game, st, 'salvageDeepWarn', '残骸在抖 · 再捞一网会惊动怨气（会咬船）', '#e8b08a');
+      }
       
       if (L.salvageT > 0.25 && fishes) {
         for (const f of fishes) {
@@ -984,8 +1030,10 @@ function updateGraveyard(game, map, st, dt) {
       if (L.salvageT < G.hold) continue;
       L.salvageT = 0;
       L.salvageCd = G.cd;
+      L.deepWarned = false;
       L.salvaged = (L.salvaged || 0) + 1;
       const deep = L.salvaged >= G.deepAt;
+      const moment = st.graveMomentT > 0;
       const rnd = game.eventRand ? game.eventRand() : Math.random();
       const kind = GOOD[Math.floor(rnd * GOOD.length)];
       game.itemNodes.push({
@@ -1001,17 +1049,25 @@ function updateGraveyard(game, map, st, dt) {
             kind: kind2, taken: false, salvage: true,
           });
         }
-        if (!(s.invincible > 0)) {
-          s.hp -= s.maxHp * G.deepDamage;
-          s.hurt = 1;
-          if (s.hp <= 0) { p.lastCause = 'salvage'; p.lastKind = 'salvage'; }
-          game.events && game.events.push({
-            type: 'shipHit', x: s.x, y: s.y,
-            damage: Math.max(1, Math.round(s.maxHp * G.deepDamage)),
-            source: 'salvage', kind: 'salvage', playerId: s.playerId,
-          });
+        if (!moment) {
+          if (!(s.invincible > 0)) {
+            s.hp -= s.maxHp * G.deepDamage;
+            s.hurt = 1;
+            if (s.hp <= 0) { p.lastCause = 'salvage'; p.lastKind = 'salvage'; }
+            game.events && game.events.push({
+              type: 'shipHit', x: s.x, y: s.y,
+              damage: Math.max(1, Math.round(s.maxHp * G.deepDamage)),
+              source: 'salvage', kind: 'salvage', playerId: s.playerId,
+            });
+          }
+          banner(game, st, 'salvageDeep', '捞得太深 · 残骸里的东西咬了你一口', '#d8b08a');
+        } else {
+          banner(game, st, 'salvageMoment', '沉船翻身 · 打捞双份，怨气没惊醒', '#e8d8a0');
         }
-        banner(game, st, 'salvageDeep', '捞得太深 · 残骸里的东西咬了你一口', '#d8b08a');
+      } else if (moment) {
+        const kind2 = GOOD[Math.floor((game.eventRand ? game.eventRand() : Math.random()) * GOOD.length)];
+        game.itemNodes.push({ x: L.x + 26, y: L.y - 20, kind: kind2, taken: false, salvage: true });
+        banner(game, st, 'salvageMoment', '沉船翻身 · 打捞双份', '#e8d8a0');
       } else {
         banner(game, st, 'salvage', '打捞成功 · 残骸里翻出补给', '#e8d8a0');
       }
@@ -1020,6 +1076,40 @@ function updateGraveyard(game, map, st, dt) {
         game._pickupFx.push({ x: L.x, y: L.y, kind, t: 0.55, max: 0.55 });
       }
     }
+  }
+  
+  // 洋流带浮货：顺流慢漂可捡，逆流会错过
+  st.graveDriftT -= dt;
+  const lanes = map.currents || [];
+  const drift = st.graveDrift || (st.graveDrift = []);
+  for (let i = drift.length - 1; i >= 0; i--) {
+    const d = drift[i];
+    if (d.node.taken) { drift.splice(i, 1); continue; }
+    d.t += dt / d.dur;
+    if (d.t >= 1) {
+      const j = (game.itemNodes || []).indexOf(d.node);
+      if (j >= 0) game.itemNodes.splice(j, 1);
+      drift.splice(i, 1);
+      continue;
+    }
+    const x = d.ax + (d.bx - d.ax) * d.t + d.px * Math.sin(d.t * 5 + d.ph);
+    const y = d.ay + (d.by - d.ay) * d.t + d.py * Math.sin(d.t * 5 + d.ph);
+    d.node.x = x; d.node.y = y;
+  }
+  if (st.graveDriftT <= 0 && lanes.length && drift.length < G.driftMax && !game._llNoItems) {
+    st.graveDriftT = G.driftEvery;
+    const L = lanes[Math.floor((game.eventRand ? game.eventRand() : Math.random()) * lanes.length)];
+    const dx = L.bx - L.ax, dy = L.by - L.ay;
+    const len = Math.hypot(dx, dy) || 1;
+    const px = -dy / len, py = dx / len;
+    const off = ((game.eventRand ? game.eventRand() : Math.random()) - 0.5) * L.width * 0.7;
+    const kind = GOOD[Math.floor((game.eventRand ? game.eventRand() : Math.random()) * GOOD.length)];
+    const node = {
+      x: L.ax + px * off, y: L.ay + py * off, kind, taken: false, salvage: true, drift: true,
+    };
+    game.itemNodes.push(node);
+    drift.push({ node, ax: L.ax + px * off, ay: L.ay + py * off, bx: L.bx + px * off, by: L.by + py * off, t: 0, dur: Math.max(4, len / 95), px: px * 8, py: py * 8, ph: Math.random() * 6 });
+    banner(game, st, 'graveDrift', '洋流卷来浮货 · 顺流靠过去捡', '#d8c08a');
   }
 }
 
@@ -1045,7 +1135,7 @@ function updateGraveObjective(game, map, st, dt) {
     if (game.hud) {
       game.hud.onEvent({
         type: 'banner',
-        text: '先打捞离你最近的那艘残骸｜贴住它，停船别动',
+        text: '先打捞离你最近的那艘残骸｜贴住它慢速拖网（别全速冲过）',
         color: '#e8d8a0', long: true,
       });
     }
@@ -1055,7 +1145,7 @@ function updateGraveObjective(game, map, st, dt) {
     if (game.hud) {
       game.hud.onEvent({
         type: 'banner',
-        text: '残骸还在浑水里｜停船打捞，第一网有额外的东西',
+        text: '残骸还在浑水里｜贴住减速拖网，第一网有额外的东西',
         color: '#d8c08a', long: true,
       });
     }
@@ -1093,11 +1183,12 @@ function completeGraveObjective(game, st, L, owner) {
 function updateTrench(game, map, st, dt) {
   const T = map.fx.trench;
   if (!T) return;
+  const reversed = st.trenchMomentT > 0;
   for (const s of aliveShips(game)) {
     const dx = T.x - s.x, dy = T.y - s.y;
     const d = Math.hypot(dx, dy);
     if (d > T.r1 || d < 1) continue;
-    const k = Math.pow(1 - d / T.r1, 1.4) * MAP_FX.trench.pull * dt;
+    const k = Math.pow(1 - d / T.r1, 1.4) * MAP_FX.trench.pull * (reversed ? -1.35 : 1) * dt;
     s.vx += (dx / d) * k;
     s.vy += (dy / d) * k;
   }
@@ -1118,19 +1209,23 @@ function updateTrench(game, map, st, dt) {
   
   st.fallT -= dt;
   if (st.fallT <= 0) {
-    const s = nearestShip(game, T.x, T.y);
-    let focus = 0;
-    if (s) focus = clamp(1 - Math.hypot(s.x - T.x, s.y - T.y) / T.r1, 0, 1);
-    st.fallT = MAP_FX.trench.fallEvery * (1 - 0.45 * focus);
-    
-    const rnd = game.eventRand || Math.random;
-    const a = s ? Math.atan2(s.y - T.y, s.x - T.x) + (rnd() - 0.5) * 0.7 : rnd() * TWO_PI;
-    const rr = T.r1 * (0.82 + rnd() * 0.2);
-    st.falls.push({
-      x: T.x + Math.cos(a) * rr,
-      y: T.y + Math.sin(a) * rr * 0.92,
-      t: 1.25, max: 1.25, done: false, hit: false,
-    });
+    if (st.trenchCalmT > 0) {
+      st.fallT = 0.8;
+    } else {
+      const s = nearestShip(game, T.x, T.y);
+      let focus = 0;
+      if (s) focus = clamp(1 - Math.hypot(s.x - T.x, s.y - T.y) / T.r1, 0, 1);
+      st.fallT = MAP_FX.trench.fallEvery * (1 - 0.45 * focus);
+      
+      const rnd = game.eventRand || Math.random;
+      const a = s ? Math.atan2(s.y - T.y, s.x - T.x) + (rnd() - 0.5) * 0.7 : rnd() * TWO_PI;
+      const rr = T.r1 * (0.82 + rnd() * 0.2);
+      st.falls.push({
+        x: T.x + Math.cos(a) * rr,
+        y: T.y + Math.sin(a) * rr * 0.92,
+        t: 1.25, max: 1.25, done: false, hit: false,
+      });
+    }
   }
 }
 
@@ -1160,7 +1255,7 @@ function updateTrenchObjective(game, map, st, dt) {
     if (game.hud) {
       game.hud.onEvent({
         type: 'banner',
-        text: '去沟缘采一块裂谷晶｜停住别被吸进去，采到能借它上浮',
+        text: '去沟缘采一块裂谷晶｜停住别被吸进去；1:30 换气时吸力倒转更好采',
         color: '#9fd8ea', long: true,
       });
     }
@@ -1170,7 +1265,7 @@ function updateTrenchObjective(game, map, st, dt) {
     if (game.hud) {
       game.hud.onEvent({
         type: 'banner',
-        text: '裂谷晶还在沟缘｜吸力会把你往中心拖，算好航线',
+        text: '裂谷晶还在沟缘｜吸力会把你往中心拖，等换气或贴沟缘采',
         color: '#8fcbe0', long: true,
       });
     }
@@ -1247,14 +1342,14 @@ function strikeFall(game, st, f) {
       s.vx += (dx / d) * F.push * (1 - d / F.shockRadius);
       s.vy += (dy / d) * F.push * (1 - d / F.shockRadius);
     }
-    if (d > 96) continue;
+    if (d > F.radius) continue;
     if (s.invincible > 0) continue;
     s.hp -= s.maxHp * MAP_FX.trench.fallDamage;
     s.hurt = 1;
     if (s.hp < 1) s.hp = 1;
     game.camera && game.camera.addShake(7);
-    game.events && game.events.push({ type: 'hit', x: s.x, y: s.y, dmg: 1, playerId: 0 });
-    banner(game, undefined, 'rockfall', '沟缘落石 · 越靠中心越密', '#ff9a7a');
+    game.events && game.events.push({ type: 'shipHit', x: s.x, y: s.y, damage: Math.max(1, Math.round(s.maxHp * MAP_FX.trench.fallDamage)), source: 'rockfall', kind: 'rockfall', playerId: s.playerId });
+    banner(game, undefined, 'rockfall', '沟缘落石 · 越靠中心越密（红圈先显形）', '#ff9a7a');
   }
   
   if (st && st.debris.length < 6) {
@@ -1270,6 +1365,97 @@ function strikeFall(game, st, f) {
       st.debris.push({ rock, t: F.debrisLife });
     }
   }
+}
+
+function updateMoment(game, map, st, dt, style) {
+  const m = momentOf(map.biome || style);
+  if (st.reefMomentT > 0) st.reefMomentT = Math.max(0, st.reefMomentT - dt);
+  if (st.reefShallowT > 0) st.reefShallowT = Math.max(0, st.reefShallowT - dt);
+  if (st.iceMomentT > 0) st.iceMomentT = Math.max(0, st.iceMomentT - dt);
+  if (st.villageMomentT > 0) st.villageMomentT = Math.max(0, st.villageMomentT - dt);
+  if (st.graveMomentT > 0) st.graveMomentT = Math.max(0, st.graveMomentT - dt);
+  if (st.trenchMomentT > 0) st.trenchMomentT = Math.max(0, st.trenchMomentT - dt);
+  if (st.trenchCalmT > 0) st.trenchCalmT = Math.max(0, st.trenchCalmT - dt);
+  const boost = st.iceMomentT > 0 || st.villageMomentT > 0 || st.reefMomentT > 0;
+  map._currentBoost = boost ? 1.25 : 1;
+  if (st.momentDone || st.t < m.at) return;
+  st.momentDone = true;
+  st.moment = m;
+  st.momentName = m.name;
+  st.momentFiredAt = +st.t.toFixed(2);
+  const rnd = game.eventRand || Math.random;
+  const ships = aliveShips(game);
+  const sp = ships[0] || { x: map.center.x, y: map.center.y };
+
+  if (style === 'lagoon') {
+    st.reefMomentT = m.duration;
+    st.reefShallowT = m.duration;
+    const gardens = (map.fx.gardens || []).filter((g) => g);
+    let near = gardens[0] || map.center;
+    let bd = Infinity;
+    for (const g of gardens) {
+      const d = Math.hypot(g.x - sp.x, g.y - sp.y);
+      if (d < bd) { bd = d; near = g; }
+    }
+    if (!game._llNoItems) {
+      game.itemNodes.push({ x: near.x + 28, y: near.y + 14, kind: 'repair', taken: false, fromMoment: true });
+      game.itemNodes.push({ x: near.x - 28, y: near.y - 12, kind: 'sail', taken: false, fromMoment: true });
+    }
+    game.camera && game.camera.addShake(6);
+  } else if (style === 'strait') {
+    st.iceMomentT = m.duration;
+    const gates = (map.fx.gates || []).filter((g) => g && !g.sunk);
+    for (const g of gates) {
+      g.hits = Math.max(g.hits || 0, 2);
+      st.cracks.push({ x: g.x, y: g.y, r: g.r * 1.3, t: 1.2, max: 1.2 });
+      st.bursts.push({ x: g.x, y: g.y, r: 120, t: 0.6, max: 0.6 });
+    }
+    const g0 = gates[0];
+    if (g0 && !game._llNoItems) game.itemNodes.push({ x: g0.x + 34, y: g0.y, kind: 'repair', taken: false, fromMoment: true });
+    game.camera && game.camera.addShake(6);
+  } else if (style === 'isles') {
+    st.villageMomentT = Math.min(8, m.duration);
+    const v = map.fx.village || map.center;
+    if (!game._llNoItems) {
+      game.itemNodes.push({ x: v.x + 30, y: v.y + 16, kind: 'repair', taken: false, fromMoment: true });
+      game.itemNodes.push({ x: v.x - 30, y: v.y - 14, kind: 'powder', taken: false, fromMoment: true });
+    }
+    game.camera && game.camera.addShake(5);
+  } else if (style === 'abyss') {
+    st.graveMomentT = Math.min(8, m.duration);
+    const wrecks = (map.fx.wrecks || []).filter((L) => L);
+    wrecks.sort((a, b) => Math.hypot(a.x - sp.x, a.y - sp.y) - Math.hypot(b.x - sp.x, b.y - sp.y));
+    const pick = wrecks.slice(0, 2);
+    for (let i = 0; i < pick.length; i++) {
+      const L = pick[i];
+      const dx = L.x - map.center.x, dy = L.y - map.center.y;
+      const rr = Math.hypot(dx, dy) || 1;
+      const a = Math.atan2(dy, dx) + (i % 2 ? -1 : 1) * 0.62;
+      const nr = clamp(rr, map.innerR * 1.1, map.midR * 0.95);
+      const tx = clamp(map.center.x + Math.cos(a) * nr, 140, map.width - 140);
+      const ty = clamp(map.center.y + Math.sin(a) * nr * 0.9, 140, map.height - 140);
+      st.graveMoves.push({ L, x0: L.x, y0: L.y, tx, ty, t: 0, dur: 1.1 });
+      if (!game._llNoItems) game.itemNodes.push({ x: tx + 20, y: ty, kind: 'repair', taken: false, fromMoment: true });
+    }
+    if (!pick.length && !game._llNoItems) game.itemNodes.push({ x: map.center.x, y: map.center.y, kind: 'repair', taken: false, fromMoment: true });
+    game.camera && game.camera.addShake(6);
+  } else if (style === 'vortex') {
+    st.trenchMomentT = Math.min(5, m.duration);
+    st.trenchCalmT = Math.min(1.5, m.duration);
+    const rim = map.fx.rim || [];
+    let best = rim[0] || map.center;
+    let bd = Infinity;
+    for (const p of rim) {
+      const d = Math.hypot(p.x - sp.x, p.y - sp.y);
+      if (d < bd) { bd = d; best = p; }
+    }
+    if (!game._llNoItems) game.itemNodes.push({ x: best.x, y: best.y, kind: 'repair', taken: false, fromMoment: true });
+    game.camera && game.camera.addShake(6);
+  }
+  if (game.events) {
+    game.events.push({ type: 'mapMoment', style, biome: map.biome, id: m.id, name: m.name, rule: m.rule, at: st.momentFiredAt });
+  }
+  banner(game, st, 'moment_' + style, `${m.name} · ${m.rule}`, m.color);
 }
 
 function banner(game, st, key, text, color) {
@@ -1288,7 +1474,7 @@ export function renderBiomeWater(ctx, cam, map, st, t, tier) {
   const low = tier === 'low';
   ctx.save();
   if (fx.style === 'lagoon') {
-    drawLagoonWater(ctx, cam, map, fx, t, low);
+    drawLagoonWater(ctx, cam, map, fx, st, t, low);
     drawReefObjectiveMark(ctx, cam, st, t);
     drawSpores(ctx, cam, st, t);
   } else if (fx.style === 'strait') {
@@ -1296,10 +1482,10 @@ export function renderBiomeWater(ctx, cam, map, st, t, tier) {
     drawIceObjectiveMark(ctx, cam, st, t);
     drawIceBursts(ctx, cam, st);
   } else if (fx.style === 'isles') {
-    drawVillageWater(ctx, cam, map, fx, t, low);
+    drawVillageWater(ctx, cam, map, fx, st, t, low);
     drawVillageObjectiveMark(ctx, cam, st, t);
   } else if (fx.style === 'abyss') {
-    drawGraveyardWater(ctx, cam, map, fx, t, low);
+    drawGraveyardWater(ctx, cam, map, fx, st, t, low);
     drawGraveObjectiveMark(ctx, cam, st, t);
   } else if (fx.style === 'vortex') {
     drawTrenchWater(ctx, cam, map, fx, st, t, low);
@@ -1321,8 +1507,9 @@ function h1(i, k) {
 }
 
 
-function drawLagoonWater(ctx, cam, map, fx, t, low) {
+function drawLagoonWater(ctx, cam, map, fx, st, t, low) {
   const cx = map.center.x - cam.x, cy = map.center.y - cam.y;
+  const receded = st && st.reefShallowT > 0;
   
   const g = ctx.createRadialGradient(cx, cy, map.innerR * 0.86, cx, cy, map.midR * 1.5);
   
@@ -1341,15 +1528,15 @@ function drawLagoonWater(ctx, cam, map, fx, t, low) {
     const x = s.x - cam.x, y = s.y - cam.y;
     if (!inView(cam, x, y, s.rx)) continue;
     const sg = ctx.createRadialGradient(x, y, 4, x, y, Math.max(s.rx, s.ry));
-    sg.addColorStop(0, 'rgba(176,152,100,0.20)');
-    sg.addColorStop(0.6, 'rgba(136,124,84,0.10)');
+    sg.addColorStop(0, receded ? 'rgba(176,152,100,0.07)' : 'rgba(176,152,100,0.20)');
+    sg.addColorStop(0.6, receded ? 'rgba(136,124,84,0.03)' : 'rgba(136,124,84,0.10)');
     sg.addColorStop(1, 'rgba(110,104,72,0)');
     ctx.fillStyle = sg;
     ctx.beginPath();
     ctx.ellipse(x, y, s.rx, s.ry, s.a || 0, 0, TWO_PI);
     ctx.fill();
     
-    ctx.strokeStyle = artHexA(ART.ink, 0.34);
+    ctx.strokeStyle = receded ? 'rgba(255,214,150,0.62)' : artHexA(ART.ink, 0.34);
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.ellipse(x, y, s.rx * 0.96, s.ry * 0.92, s.a || 0, 0, TWO_PI);
@@ -1398,6 +1585,48 @@ function drawLagoonWater(ctx, cam, map, fx, t, low) {
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
+  
+  if (map.gapAngle !== undefined) {
+    const boosted = st && (st.reefHarvested || st.reefMomentT > 0);
+    const a = map.gapAngle;
+    const r0 = map.midR * 0.82, r1 = map.midR * 1.42;
+    const x0 = cx + Math.cos(a) * r0, y0 = cy + Math.sin(a) * r0;
+    const x1 = cx + Math.cos(a) * r1, y1 = cy + Math.sin(a) * r1;
+    ctx.save();
+    ctx.globalAlpha = boosted ? 0.55 : 0.28;
+    ctx.strokeStyle = boosted ? '#ffe0a0' : '#bfeef2';
+    ctx.lineWidth = boosted ? 3.2 : 2.0;
+    ctx.setLineDash(boosted ? [14, 10] : [8, 14]);
+    ctx.lineDashOffset = -t * (boosted ? 70 : 30);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.setLineDash([]);
+    const dx = Math.cos(a), dy = Math.sin(a);
+    for (let i = 0; i < 3; i++) {
+      const f = ((t * (boosted ? 0.32 : 0.18) + i / 3) % 1);
+      const px = x0 + (x1 - x0) * f, py = y0 + (y1 - y0) * f;
+      const s = boosted ? 14 : 10;
+      ctx.globalAlpha = boosted ? 0.75 : 0.4;
+      ctx.beginPath();
+      ctx.moveTo(px - dx * s - dy * s * 0.55, py - dy * s + dx * s * 0.55);
+      ctx.lineTo(px, py);
+      ctx.lineTo(px - dx * s + dy * s * 0.55, py - dy * s - dx * s * 0.55);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if (st && st.reefMomentT > 0) {
+    for (const g of fx.gardens || []) {
+      const x = g.x - cam.x, y = g.y - cam.y;
+      if (!inView(cam, x, y, 260)) continue;
+      const k = 1 - (st.reefMomentT / 9);
+      ctx.save();
+      ctx.globalAlpha = 0.55 * (1 - k * 0.5);
+      ctx.strokeStyle = '#ffd0b0';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(x, y, g.r * (0.7 + k * 0.8), 0, TWO_PI); ctx.stroke();
+      ctx.restore();
+    }
+  }
 }
 
 
@@ -1486,7 +1715,7 @@ function drawIceWater(ctx, cam, map, fx, st, t, low) {
 }
 
 
-function drawVillageWater(ctx, cam, map, fx, t, low) {
+function drawVillageWater(ctx, cam, map, fx, st, t, low) {
   const v = fx.village;
   if (!v) return;
   const x = v.x - cam.x, y = v.y - cam.y;
@@ -1524,23 +1753,46 @@ function drawVillageWater(ctx, cam, map, fx, t, low) {
     ctx.globalAlpha = 1;
   }
   
+  const receded = st && st.villageMomentT > 0;
   for (const sh of fx.shoals || []) {
     const sx = sh.x - cam.x, sy = sh.y - cam.y;
     const r = sh.r || 70;
     if (!inView(cam, sx, sy, r * 1.4)) continue;
-    ctx.strokeStyle = 'rgba(217,164,65,0.20)';
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = receded ? 'rgba(255,214,150,0.55)' : 'rgba(217,164,65,0.20)';
+    ctx.lineWidth = receded ? 2 : 1.3;
+    if (receded) ctx.setLineDash([7, 7]);
     for (let i = 0; i < 2; i++) {
       const k = (t * 0.14 + i * 0.5 + (sh.phase || 0) * 0.1) % 1;
       ctx.beginPath();
       ctx.ellipse(sx, sy, r * (0.35 + k * 0.55), r * (0.24 + k * 0.4), 0, 0, TWO_PI);
       ctx.stroke();
     }
+    if (receded) ctx.setLineDash([]);
+  }
+  
+  for (const L of fx.huts || []) {
+    if (!(L.burning > 0)) continue;
+    const hx = L.x - cam.x, hy = L.y - cam.y;
+    if (!inView(cam, hx, hy, 180)) continue;
+    const R = ISLES_GOLD.fire.hutHurtRadius;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 7 + (L.x || 0) * 0.01);
+    ctx.save();
+    ctx.globalAlpha = 0.14 + 0.08 * pulse;
+    ctx.fillStyle = WARN.danger;
+    ctx.beginPath(); ctx.arc(hx, hy, R, 0, TWO_PI); ctx.fill();
+    ctx.globalAlpha = 0.62 + 0.25 * pulse;
+    ctx.strokeStyle = WARN.danger;
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([9, 7]);
+    ctx.lineDashOffset = -t * 26;
+    ctx.beginPath(); ctx.arc(hx, hy, R, 0, TWO_PI); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
   }
 }
 
 
-function drawGraveyardWater(ctx, cam, map, fx, t, low) {
+function drawGraveyardWater(ctx, cam, map, fx, st, t, low) {
   
   ctx.fillStyle = 'rgba(18,44,36,0.15)';
   ctx.fillRect(0, 0, cam.viewW, cam.viewH);
@@ -1577,6 +1829,36 @@ function drawGraveyardWater(ctx, cam, map, fx, t, low) {
     ctx.beginPath();
     ctx.ellipse(x, y, rr * 0.7, rr * 0.42, (L.a || 0) + 0.3, 0.3, 2.7);
     ctx.stroke();
+    if ((L.salvageT || 0) > 0) {
+      const G = GRAVEYARD_GOLD.salvage;
+      const p = Math.min(1, (L.salvageT || 0) / G.hold);
+      const deepNext = (L.salvaged || 0) >= G.deepAt - 1;
+      ctx.save();
+      ctx.strokeStyle = deepNext ? WARN.danger : '#ffe0a0';
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath();
+      ctx.arc(x, y, (L.r || 58) + 16, -Math.PI / 2, -Math.PI / 2 + TWO_PI * p);
+      ctx.stroke();
+      if (deepNext) {
+        ctx.globalAlpha = 0.45 + 0.25 * Math.sin(t * 8);
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.arc(x, y, (L.r || 58) + 28, 0, TWO_PI); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+  }
+  for (const d of (st && st.graveDrift) || []) {
+    if (!d.node || d.node.taken) continue;
+    const x = d.node.x - cam.x, y = d.node.y - cam.y;
+    if (!inView(cam, x, y, 60)) continue;
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = '#e8d8a0';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(x, y, 16 + 3 * Math.sin(t * 4 + (d.ph || 0)), 0, TWO_PI); ctx.stroke();
+    ctx.restore();
   }
   
   const m = low ? 6 : 12;
@@ -1599,18 +1881,45 @@ function drawTrenchWater(ctx, cam, map, fx, st, t, low) {
   const T = fx.trench;
   if (!T) return;
   const x = T.x - cam.x, y = T.y - cam.y;
+  const reversed = st && st.trenchMomentT > 0;
   
   const r0 = T.r0 * 0.8, r1 = T.r1;
   for (let i = 0; i < (low ? 6 : 10); i++) {
-    const a0 = t * 0.16 + i * 0.62;
+    const a0 = (reversed ? -t * 0.16 : t * 0.16) + i * 0.62;
     const rr = r0 + (r1 - r0) * ((i % 5) / 5);
     ctx.globalAlpha = 0.10 + 0.03 * Math.sin(t + i);
-    ctx.strokeStyle = i % 3 === 0 ? ART.amber : '#3E7C78';
+    ctx.strokeStyle = reversed ? '#ffd08a' : (i % 3 === 0 ? ART.amber : '#3E7C78');
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.arc(x, y, rr, a0, a0 + 0.9);
     ctx.stroke();
   }
+  
+  ctx.save();
+  ctx.globalAlpha = reversed ? 0.55 : 0.34;
+  ctx.strokeStyle = reversed ? '#ffd08a' : '#8fd0d8';
+  ctx.lineWidth = 2.2;
+  ctx.setLineDash([12, 9]);
+  ctx.lineDashOffset = (reversed ? 1 : -1) * t * 28;
+  ctx.beginPath(); ctx.arc(x, y, r1, 0, TWO_PI); ctx.stroke();
+  ctx.setLineDash([]);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TWO_PI + t * (reversed ? -0.2 : 0.2);
+    const ri = reversed ? r1 * 0.72 : r1 * 0.94;
+    const ro = reversed ? r1 * 0.96 : r1 * 0.7;
+    const ax = x + Math.cos(a) * ri, ay = y + Math.sin(a) * ri;
+    const bx = x + Math.cos(a) * ro, by = y + Math.sin(a) * ro;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    const dx = bx - ax, dy = by - ay, dl = Math.hypot(dx, dy) || 1;
+    const ux = dx / dl, uy = dy / dl;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx - ux * 10 - uy * 5, by - uy * 10 + ux * 5);
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx - ux * 10 + uy * 5, by - uy * 10 - ux * 5);
+    ctx.stroke();
+  }
+  ctx.restore();
   
   for (const p of fx.rim || []) {
     const px = p.x - cam.x, py = p.y - cam.y;
@@ -1629,7 +1938,7 @@ function drawTrenchWater(ctx, cam, map, fx, st, t, low) {
     if (!f.done) {
       const k = 1 - f.t / f.max;
       
-      const rr = 82 * (1.1 - k * 0.3);
+      const rr = TRENCH_GOLD.fall.radius;
       dangerDisc(ctx, px, py, rr, rr, {
         t: 10 - f.t, phase: (f.x * 0.013 + f.y * 0.007), lw: 2.4, hatchGap: 10, alpha: 0.68 + 0.32 * k,
       });

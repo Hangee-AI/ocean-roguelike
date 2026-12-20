@@ -1,0 +1,5 @@
+[1/4] 语法解析 128 个文件 通过
+[2/4] 模块图 128 个文件 / 360 条本地 import，缺失 0
+[3/4] 重编译 SKIPPED（--skip-sim，模拟器未验证）
+[4/4] console 扫描 SKIPPED（--skip-sim）
+BUILD GATE: PASS

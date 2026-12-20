@@ -1,0 +1,10 @@
+[sim] version=p18-d2-sim-1 tasks=648 seeds=81 archs=4 arms=['items', 'noitems'] workers=4
+[sim] base=http://127.0.0.1:43349
+[sim] worker 1/4 完成 162 局 / 297.03s / /opt/google/chrome/chrome
+[sim] worker 2/4 完成 162 局 / 297.98s / /opt/google/chrome/chrome
+[sim] worker 3/4 完成 162 局 / 297.62s / /opt/google/chrome/chrome
+[sim] worker 4/4 完成 162 局 / 291.3s / /opt/google/chrome/chrome
+[sim] 写入 docs/review/p22q/06/results_648.json / docs/review/p22q/06/results_648.json · 301.5s
+{"totalRuns": 648, "errors": 0, "dependencyGapPp": 29.0, "uniqueCoreBuildsAll": 101}
+[sim] items: n=324 win=92.0% archRange=3.7pp firstLv=21.12s firstEvo=65.02s panels/lv=1.12 picks/lv=1.12 builds=76
+[sim] noitems: n=324 win=63.0% archRange=11.1pp firstLv=22.37s firstEvo=65.02s panels/lv=1.13 picks/lv=1.12 builds=62
