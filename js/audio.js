@@ -140,8 +140,14 @@ export class Sound {
   _createContext() {
     try {
       if (typeof tt !== 'undefined') {
-        if (typeof tt.createWebAudioContext === 'function') return tt.createWebAudioContext();
-        if (typeof tt.getAudioContext === 'function') return tt.getAudioContext();
+        if (typeof tt.createWebAudioContext === 'function') {
+          const c = tt.createWebAudioContext();
+          if (c) return c;
+        }
+        if (typeof tt.getAudioContext === 'function') {
+          const c = tt.getAudioContext();
+          if (c) return c;
+        }
       }
     } catch (e) {  }
     try {

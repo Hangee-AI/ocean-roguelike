@@ -21,6 +21,7 @@ import {
 Object.assign(CONFIG.fish.affixes, NEW_ELITE_AFFIXES);
 
 const TWO_PI = Math.PI * 2;
+const SEP_DIRS = [[0, 0], [1, -1], [1, 0], [1, 1], [0, 1]];
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 
@@ -1859,14 +1860,16 @@ export class FishSchool {
     const keyOf = (f) => ((f.x * invCell) | 0) * 4096 + ((f.y * invCell) | 0);
 
     let grid = this._sepGrid;
-    if (!grid) grid = this._sepGrid = new Map();
+    if (!grid) { grid = this._sepGrid = new Map(); this._sepBucketPool = []; }
+    const pool = this._sepBucketPool || (this._sepBucketPool = []);
+    for (const b of grid.values()) { b.length = 0; if (pool.length < 256) pool.push(b); }
     grid.clear();
     for (let i = 0; i < n; i++) {
       const f = fishes[i];
       if (f.dead) continue;
       const k = keyOf(f);
       let bucket = grid.get(k);
-      if (!bucket) { bucket = []; grid.set(k, bucket); }
+      if (!bucket) { bucket = pool.pop() || []; grid.set(k, bucket); }
       bucket.push(f);
       f._sepX = 0;
       f._sepY = 0;
@@ -1878,7 +1881,7 @@ export class FishSchool {
     const MAX_STEP = 6;    
 
     
-    const dirs = [[0, 0], [1, -1], [1, 0], [1, 1], [0, 1]];
+    const dirs = SEP_DIRS;
     for (const [key, bucket] of grid) {
       const cx = (key / 4096) | 0;
       const cy = key - cx * 4096;

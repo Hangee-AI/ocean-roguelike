@@ -397,7 +397,8 @@ export class Images {
       img.onload = () => {
         img.__ready = true;
         
-        if (this._warming) this._warm(img);
+        // 加载完成即预热（含大图/懒加载 Boss 立绘），把首帧同步解码移出战斗帧
+        this._warm(img);
         if (typeof img.decode === 'function') {
           try { img.decode().catch(() => {}); } catch (e) {  }
         }

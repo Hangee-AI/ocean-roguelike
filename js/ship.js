@@ -5,6 +5,16 @@ import { ART, WEAPON_ART, hexA as shipHexA, inkStroke } from './artstyle.js';
 
 
 const _SIL_CACHE = new WeakMap();
+
+// 船型惯性/起停手感表：只调响应曲线（加速度/摩擦/回正/转向惯性），不改极速与玩法数值。
+const SHIP_FEEL = {
+  sail:            { id: 'sail',            accel: 1.00, stop: 1.00, reverse: 1.00, turn: 1.00, reverseTurn: 1.00 },
+  ram:             { id: 'ram',             accel: 0.92, stop: 0.86, reverse: 0.90, turn: 0.90, reverseTurn: 1.00 },
+  lantern:         { id: 'lantern',         accel: 1.00, stop: 1.06, reverse: 1.04, turn: 1.00, reverseTurn: 1.05 },
+  ship_icebreaker: { id: 'ship_icebreaker', accel: 1.04, stop: 0.82, reverse: 0.88, turn: 0.86, reverseTurn: 1.08 },
+  ship_fisher:     { id: 'ship_fisher',     accel: 1.12, stop: 1.24, reverse: 1.18, turn: 1.16, reverseTurn: 1.18 },
+};
+export const SHIP_FEEL_TABLE = SHIP_FEEL;
 function _silCanvas(img, color) {
   if (!img) return null;
   let byColor = _SIL_CACHE.get(img);
@@ -111,6 +121,20 @@ export class Ship {
     this.hitShake = 0;
     this.hitDir = 0;
     this._lastHp = this.hp;
+    this._feelId = null;
+    this._feel = SHIP_FEEL.sail;
+    this._grad = { gx: 0, gy: 0 };
+    this._cur = { x: 0, y: 0, k: 0 };
+  }
+
+  _shipFeel() {
+    const id = this.shipId || this.shipType || 'sail';
+    if (this._feelId !== id) {
+      this._feelId = id;
+      this._feel = SHIP_FEEL[id] || SHIP_FEEL[this.shipType] || SHIP_FEEL.sail;
+      this.feelId = this._feel.id;
+    }
+    return this._feel;
   }
 
   
@@ -183,13 +207,19 @@ export class Ship {
       this.vy += Math.sin(this.ramAngle) * ch.accel * dt;
     }
 
-    if (input.active && input.mag > 0) {
-      this.vx += input.dx * input.mag * c.accel * speedMul * airK * dt;
-      this.vy += input.dy * input.mag * c.accel * speedMul * airK * dt;
+    const feel = this._shipFeel();
+    const inputActive = !!(input.active && input.mag > 0);
+    let reversing = false;
+    if (inputActive) {
+      const dotV = this.vx * input.dx + this.vy * input.dy;
+      reversing = dotV < -6;
+      const accelMul = feel.accel * (reversing ? 1 + (feel.reverse - 1) * 0.5 : 1);
+      this.vx += input.dx * input.mag * c.accel * accelMul * speedMul * airK * dt;
+      this.vy += input.dy * input.mag * c.accel * accelMul * speedMul * airK * dt;
     }
 
     
-    const grad = sea.gradientAt(this.x, this.y);
+    const grad = sea.gradientAt(this.x, this.y, undefined, this._grad);
     const push = CONFIG.sea.pushForce;
     this.vx += -grad.gx * push * dt;
     this.vy += -grad.gy * push * dt;
@@ -197,7 +227,7 @@ export class Ship {
     this.wavePush.y = -grad.gy * push;
 
     
-    const cur = sea.currentAt ? sea.currentAt(this.x, this.y) : null;
+    const cur = sea.currentAt ? sea.currentAt(this.x, this.y, this._cur) : null;
     if (cur) {
       this.vx += cur.x * dt;
       this.vy += cur.y * dt;
@@ -205,7 +235,8 @@ export class Ship {
     }
 
     
-    for (const v of [map.vortex, map.liveVortex]) {
+    for (let vi = 0; vi < 2; vi++) {
+      const v = vi === 0 ? map.vortex : map.liveVortex;
       if (!v) continue;
       const vx = v.x - this.x, vy = v.y - this.y;
       const vd = Math.sqrt(vx * vx + vy * vy);
@@ -217,10 +248,19 @@ export class Ship {
       }
     }
 
-    const dragK = Math.exp(-c.drag * dt);
+    const dragMul = inputActive ? (reversing ? feel.reverse : 1) : feel.stop;
+    const dragK = Math.exp(-c.drag * dragMul * dt);
     this.vx *= dragK;
     this.vy *= dragK;
     
+    if (reversing && inputActive && feel.reverse > 1) {
+      const along = this.vx * input.dx + this.vy * input.dy;
+      const px = this.vx - input.dx * along, py = this.vy - input.dy * along;
+      const latK = Math.exp(-(feel.reverse - 1) * c.drag * 1.6 * dt);
+      this.vx = input.dx * along + px * latK;
+      this.vy = input.dy * along + py * latK;
+    }
+
     if (this.dashT > 0) {
       this.vx = Math.cos(this.dashAngle) * this.dashSpeed;
       this.vy = Math.sin(this.dashAngle) * this.dashSpeed;
@@ -318,7 +358,8 @@ export class Ship {
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
       const turnMax = (c.turnMax || 18) * (1 + (this.attrTurn || 0));
       const desired = clamp(diff * (c.turnGain || 30), -turnMax, turnMax);
-      const k = 1 - Math.exp(-(c.turnInertia || 30) * (this.shock > 0 ? 0.7 : 1) * dt);
+      const turnK = feel.turn * (reversing ? feel.reverseTurn : 1);
+      const k = 1 - Math.exp(-(c.turnInertia || 30) * turnK * (this.shock > 0 ? 0.7 : 1) * dt);
       this.turnVel += (desired - this.turnVel) * k;
       this.angle += this.turnVel * dt;
       

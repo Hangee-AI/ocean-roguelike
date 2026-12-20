@@ -1,0 +1,58 @@
+{
+ "label": "long",
+ "root": "/workspace/repo",
+ "viewport": [
+  1280,
+  720
+ ],
+ "scene": "long",
+ "seconds": 180,
+ "frames": 10800,
+ "update": {
+  "n": 10800,
+  "avg": 0.209,
+  "p50": 0.2,
+  "p95": 0.5,
+  "p99": 0.9,
+  "max": 31.2,
+  "over16": 2,
+  "over33": 0,
+  "over50": 0
+ },
+ "renderSampled": {
+  "n": 540,
+  "avg": 46.295,
+  "p50": 40.9,
+  "p95": 57.9,
+  "p99": 206.5,
+  "max": 233.9,
+  "over16": 540,
+  "over33": 436,
+  "over50": 51
+ },
+ "frameSampled": {
+  "n": 540,
+  "avg": 46.591,
+  "p50": 41.2,
+  "p95": 59.7,
+  "p99": 206.7,
+  "max": 234.1,
+  "over16": 540,
+  "over33": 442,
+  "over50": 55
+ },
+ "renderEvery": 20,
+ "lvOpens": 18,
+ "lvFrames": 162,
+ "evoN": 15,
+ "bossFrames": 5940,
+ "objects": {
+  "fish": 16,
+  "projectiles": 0,
+  "particles": 145,
+  "rings": 50
+ },
+ "tier": "low",
+ "renderScale": 0.62,
+ "errors": []
+}

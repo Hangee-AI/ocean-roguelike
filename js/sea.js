@@ -18,6 +18,8 @@ export class Sea {
     this.windAngle = CONFIG.sea.wind.baseAngle;
     this.windDir = { x: Math.cos(this.windAngle), y: Math.sin(this.windAngle) };
     this._rot = [];         
+    this._gradOut = { gx: 0, gy: 0 };
+    this._curOut = { x: 0, y: 0, k: 0 };
     this._waves = this.layers.map((l) => {
       const k = TWO_PI / l.wavelength;
       return {
@@ -47,12 +49,12 @@ export class Sea {
     const amp = 1 + this.gust * w.gustAmp;
     for (let i = 0; i < this._waves.length; i++) {
       const W = this._waves[i];
-      this._rot[i] = {
-        amp: W.amp * amp,
-        kx: W.kx0 * c - W.ky0 * s,
-        ky: W.kx0 * s + W.ky0 * c,
-        tw: W.tw,
-      };
+      let r = this._rot[i];
+      if (!r) { r = this._rot[i] = { amp: 0, kx: 0, ky: 0, tw: 0 }; }
+      r.amp = W.amp * amp;
+      r.kx = W.kx0 * c - W.ky0 * s;
+      r.ky = W.kx0 * s + W.ky0 * c;
+      r.tw = W.tw;
     }
   }
 
@@ -67,7 +69,7 @@ export class Sea {
   }
 
   
-  gradientAt(x, y, t = this.time) {
+  gradientAt(x, y, t = this.time, out = null) {
     let gx = 0, gy = 0;
     const surge = this.surge;
     for (const w of this._rot) {
@@ -75,13 +77,17 @@ export class Sea {
       gx += c * w.kx;
       gy += c * w.ky;
     }
-    return { gx: gx / this.ampSum, gy: gy / this.ampSum };
+    const o = out || this._gradOut;
+    o.gx = gx / this.ampSum;
+    o.gy = gy / this.ampSum;
+    return o;
   }
 
   
-  currentAt(x, y) {
+  currentAt(x, y, out = null) {
+    const o = out || this._curOut;
     const lanes = (this.mapGen && this.mapGen.map && this.mapGen.map.currents) || [];
-    if (!lanes.length) return { x: 0, y: 0, k: 0 };
+    if (!lanes.length) { o.x = 0; o.y = 0; o.k = 0; return o; }
     const scale = CONFIG.sea.current.pushScale;
     let vx = 0, vy = 0, kk = 0;
     for (const L of lanes) {
@@ -105,7 +111,8 @@ export class Sea {
     const max = 150 * scale;
     const m = Math.hypot(vx, vy);
     if (m > max && m > 0) { vx = vx / m * max; vy = vy / m * max; }
-    return { x: vx, y: vy, k: kk };
+    o.x = vx; o.y = vy; o.k = kk;
+    return o;
   }
 
   update(dt) {

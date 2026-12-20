@@ -21,6 +21,10 @@ export const ACTION = {
   scheme: {
     default: 'streamlined',
   },
+  inputBuffer: {
+    ms: 100,
+    note: '冲刺/技能/蓄力冷却尾部 80–120ms 内按下仍登记，冷却结束立即兑现',
+  },
   charge: {
     holdFull: 1.15,         
     minHold: 0.30,          
