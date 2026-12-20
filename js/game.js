@@ -44,6 +44,7 @@ import {
   MAPS, WEAPON_DESC, WEAPON_COST, WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT,
   EVOLUTIONS, EVO_BY_CARD, EVO_BY_WEAPON, EVO_STATES, EVO_CHAINS,
   HULL_MODS, HULL_MOD_ORDER,
+  cardDirectionOf, cardTagOf,
 } from './codexdata.js';
 import { initHullMods, applyHullMod, hullModSpeedBonus, onShipHit, updateHullMods, renderHullMods } from './hullmods.js';
 import { Sound } from './audio.js';
@@ -67,7 +68,7 @@ import { drawIcon as drawSvgIcon, hasSvgIcon } from './design/icons.js';
 import { theme } from './theme.js';
 import { hitProfile, feedbackSpec, WEAPON_SRC, FEEDBACK_TIERS, WEAPON_FAMILIES } from './feedback.js';
 import { ART, biomeArt, hexA as artHexA, inkStroke } from './artstyle.js';
-import { cardRule, cardVerb, card3Signature, CARD_HEAL } from './cards3.js';
+import { cardRule, cardVerb, card3Signature, CARD_HEAL, SAIL_DASH_CD } from './cards3.js';
 import { ENCOUNTERS, buildEncounterChoices } from './encounters.js';
 
 
@@ -2483,22 +2484,14 @@ export class Game {
   
   
   _fillerChoices() {
+    const mk = (id, title, dir) => {
+      const rule = cardRule(id, 1);
+      return { kind: id, id, title, desc: rule, rule, verb: cardVerb(id), level: '消耗品', filler: true, dir };
+    };
     return [
-      {
-        kind: 'repair', id: 'repair', title: '船体修理',
-        desc: cardRule('repair', 1), rule: cardRule('repair', 1), verb: '抢修',
-        level: '消耗品', filler: true,
-      },
-      {
-        kind: 'repair2', id: 'repair2', title: '应急修补',
-        desc: cardRule('repair2', 1), rule: cardRule('repair2', 1), verb: '抢修',
-        level: '消耗品', filler: true,
-      },
-      {
-        kind: 'repair3', id: 'repair3', title: '应急补给',
-        desc: cardRule('repair3', 1), rule: cardRule('repair3', 1), verb: '抢修',
-        level: '消耗品', filler: true,
-      },
+      mk('repair', '船体修理', '生存'),
+      mk('repair2', '应急修补', '生存'),
+      mk('repair3', '应急补给', '机动'),
     ];
   }
 
@@ -2517,7 +2510,8 @@ export class Game {
   _maybeOpenEncounter(p, seq, source) {
     if (!p || !seq) return false;
     let due = false;
-    if (seq === 3) due = true;
+    // P22-Q04：首次奇遇面板移到第 5 次成长（约 1:30 前后），0:35–0:50 留给次牌/船改
+    if (seq === 5) due = true;
     else if (seq === 7 && lrand() < 0.6) due = true;
     if (p._encounterDue) due = true;
     if (!due) return false;
@@ -2697,20 +2691,28 @@ export class Game {
     for (const [inst, wKey] of this._evoPathList()) {
       if ((w[wKey] | 0) <= 0) continue;
       if (p[inst] && p[inst].evolved) continue;
-      if (out.length >= 3) break;
       const list = EVO_BY_WEAPON[wKey] || [];
-      const e = list.find((x) => !x.branch) || list[0];
-      if (!e) continue;
-      out.push({
-        kind: wKey, id: `pityEvolve:${wKey}`, evolve: true, pity: true,
-        branch: !!e.branch, evoVariant: e.branch ? 'branch' : 'base',
-        icon: e.icon || `evo_${wKey}`,
-        title: `进化·${e.name}`,
-        rule: `1:05 保底：自选${e.name}，立刻形态质变`,
-        desc: `1:05 保底：自选${e.name}，立刻形态质变`,
-        level: '1:05 保底 · 自选一次',
-        verb: cardVerb(wKey),
-      });
+      if (!list.length) continue;
+      const base = list.find((x) => !x.branch) || list[0];
+      const branch = list.find((x) => x.branch && x !== base) || null;
+      const fork = [base, branch].filter(Boolean);
+      for (const e of fork) {
+        if (out.length >= 3) break;
+        const isBranch = !!e.branch;
+        out.push({
+          kind: wKey, id: `pityEvolve:${wKey}${isBranch ? ':branch' : ''}`, evolve: true, pity: true,
+          branch: isBranch, evoVariant: isBranch ? 'branch' : 'base',
+          icon: e.icon || `evo_${wKey}`,
+          title: `保底进化 · ${e.name}`,
+          rule: e.desc || e.lore || '形态质变',
+          desc: e.desc || e.lore || '形态质变',
+          level: branch ? '1:20 保底 · 分叉二选一' : '1:20 保底 · 自选一次',
+          verb: cardVerb(wKey),
+          evoPair: branch ? [base.name, branch.name] : null,
+          evoName: e.name,
+        });
+      }
+      if (out.length >= 3) break;
     }
     return out;
   }
@@ -2732,12 +2734,18 @@ export class Game {
       const needW = e.weapon === 'broadside' ? (evo.broadsideLv || 3) : (evo.weaponLv || 2);
       const needP = e.weapon === 'broadside' ? (evo.sailLv || 1) : (evo.passiveLv || 1);
       if ((w[e.weapon] | 0) < needW || (w[e.passive] | 0) < needP) continue;
+      const list = EVO_BY_WEAPON[e.weapon] || [];
+      const base = list.find((x) => !x.branch) || list[0];
+      const br = list.find((x) => x.branch && x !== base) || null;
       out.push({
         kind: e.weapon, id: e.cardId, evolve: true, branch: !!e.branch,
         evoVariant: e.branch ? 'branch' : 'base', icon: e.icon || `evo_${e.weapon}`,
         title: `${e.branch ? '分支进化' : '进化'} · ${e.name}`,
+        rule: e.desc || e.lore || '形态质变',
         desc: e.desc || e.lore || '形态质变',
         level: '形态质变', evoName: e.name,
+        evoPair: br ? [base.name, br.name] : null,
+        synergy: e.synergy || '',
       });
     }
     return out;
@@ -2819,8 +2827,41 @@ export class Game {
     return out;
   }
 
-  
-  
+  // P22-Q05：三张候选至少两张给不同决策方向（攻/守/控/机动/功能/构筑），避免三张同一类加伤。
+  _ensureDirectionDiversity(choices, candidates, weights, p) {
+    if (!choices || choices.length < 2) return choices;
+    const dirOf = (c) => c.dir || cardDirectionOf(c);
+    const distinct = (arr) => new Set(arr.map(dirOf)).size;
+    const wantDistinct = Math.min(choices.length, 3);
+    if (distinct(choices) >= wantDistinct) return choices;
+    const usedIds = new Set(choices.map((c) => c.id));
+    const out = choices.slice();
+    let guard = 0;
+    while (distinct(out) < wantDistinct && guard++ < 6) {
+      const have = new Set(out.map(dirOf));
+      const alt = candidates
+        .filter((c) => c && !usedIds.has(c.id) && this._choiceLegal(p, c) && !have.has(dirOf(c)))
+        .sort((a, b) => (weights.get(b.id) || 1) - (weights.get(a.id) || 1));
+      if (!alt.length) break;
+      let ri = -1, rw = Infinity, riNew = -1, rwNew = Infinity;
+      for (let i = 0; i < out.length; i++) {
+        const c = out[i];
+        if (!c || c.evolve || c.pity) continue;
+        const wt = weights.get(c.id) || 1;
+        if (c.isNewWeapon) {
+          if (wt < rwNew - 1e-9) { rwNew = wt; riNew = i; }
+          continue;
+        }
+        if (wt < rw - 1e-9) { rw = wt; ri = i; }
+      }
+      if (ri < 0) ri = riNew >= 0 ? riNew : out.length - 1;
+      usedIds.delete(out[ri].id);
+      out[ri] = alt[0];
+      usedIds.add(alt[0].id);
+    }
+    return out;
+  }
+
   _legalizePanel(p) {
     const lv = this.levelup;
     if (!p || !lv || !lv.active || lv.picksLeft <= 0) return;
@@ -3135,6 +3176,7 @@ export class Game {
       kind: 'repair', id: 'repair',
       title: '船体修理',
       desc: cardRule('repair', 1, W),
+      rule: cardRule('repair', 1, W),
       level: '消耗品',
     });
     const BF = CONFIG.buildFocus || {};
@@ -3160,9 +3202,13 @@ export class Game {
         const id = c.kind || c.id || '';
         c.verb = c.verb || cardVerb(id);
         if (!c.rule) c.rule = String(c.desc || '').split(/[；;，,]/)[0].trim() || '形态质变';
+        c.tag = cardTagOf(c);
+        c.dir = c.dir || cardDirectionOf(c);
         return c;
       }
       const id = c.kind || c.id;
+      c.tag = cardTagOf(c);
+      c.dir = c.dir || cardDirectionOf(c);
       if (isRepairCard(c)) {
         c.verb = cardVerb(c.id);
         c.rule = cardRule(c.id, 1, W);
@@ -3174,6 +3220,7 @@ export class Game {
       c.verb = cardVerb(id);
       c.rule = cardRule(id, nextLv, W);
       c.desc = c.rule;
+      c.isNewWeapon = !!(Array.isArray(BF.newWeapons) && BF.newWeapons.includes(id) && cur === 0);
       return c;
     };
     pool = pool.filter((c) => !(String(c.id || '') === 'repair' && repairUsed >= repairCap));
@@ -3190,14 +3237,18 @@ export class Game {
       p._evoPityLast = {
         t: +(this.director ? this.director.time : 0).toFixed(2),
         kinds: pityCards.map((c) => c.kind),
+        ids: pityCards.map((c) => c.id),
       };
       this.telemetry.event('run_evo_pity', {
         t: +(this.director ? this.director.time : 0).toFixed(2),
         kinds: pityCards.map((c) => c.kind),
       });
       if (pityCards.length) {
-        this.hud.onEvent({ type: 'banner', text: '1:05 保底 · 自选一条已持有武器的形态质变', color: '#ffd98e' });
+        this.hud.onEvent({ type: 'banner', text: '1:20 保底 · 自选一条已持有武器的形态质变', color: '#ffd98e' });
       }
+    } else if (opts.reroll && source === 'pity' && p._evoPityLast && this._evolvedCount(p) === 0) {
+      // P22-Q05：重抽不重置 1:20 保底 —— 重抽仍保留本次保底进化卡
+      pityCards = this._pityEvoChoices(p);
     }
     const poolById = new Map(pool.map((c) => [c.id, c]));
     for (const c of evoChoices) {
@@ -3210,9 +3261,9 @@ export class Game {
     if (!p._seenFaces) p._seenFaces = new Set();
     if (!p._lastOfferFaces) p._lastOfferFaces = new Set();
     if (!opts.reroll) {
-      
-      
-      const fresh = candidates.filter((c) => isRepairCard(c) || !p._seenFaces.has(faceOf(c)));
+      // 已持有的构筑升级不受“见一次就冷落”影响，保证玩家能主动把武器/被动升进进化线
+      const ownedProgress = (c) => !c.evolve && !isRepairCard(c) && ((w[c.id || c.kind] | 0) > 0);
+      const fresh = candidates.filter((c) => isRepairCard(c) || ownedProgress(c) || !p._seenFaces.has(faceOf(c)));
       if (fresh.length >= 4) candidates = fresh;
     }
     
@@ -3236,20 +3287,42 @@ export class Game {
       if (id === 'repair' && hpRatio < 0.45) relevant.add(c.id);
     }
     
+    // 记录“差一步就能进化”的部件（只提高出现机会，不替玩家选）；见 P22-Q05 三流派可主动成型。
+    const pathBoost = new Map();
+    for (const path of paths) {
+      if (path.evolved) continue;
+      if (path.wCur <= 0) continue;
+      if (path.wCur < path.needW) {
+        pathBoost.set(path.wKey, Math.max(pathBoost.get(path.wKey) || 1, path.wCur === path.needW - 1 ? 5 : 3.2));
+      }
+      if (path.pCur < path.needP) {
+        pathBoost.set(path.pKey, Math.max(pathBoost.get(path.pKey) || 1, 5));
+      }
+    }
     const weights = new Map();
+    const pInst = (wKey) => p[wKey === 'broadside' ? 'cannon' : wKey];
     for (const c of candidates) {
       let weight = 1;
       if (c.evolve) {
-        weight = this._evolvedCount(p) > 0 ? (evo.cardWeightAfter || 5) : (evo.cardWeight || 8);
+        weight = this._evolvedCount(p) > 0 ? (evo.cardWeightAfter || 8) : (evo.cardWeight || 12);
       } else if (c.id === 'repair') {
         weight = hpRatio < 0.5 ? 1.5 : 0.75;
       } else {
         const id = c.id || c.kind;
-        if ((w[id] | 0) > 0) weight *= 1.35;
-        if (p._lastOfferFaces.has(faceOf(c))) weight *= 0.08;
-        
-        if ((w[id] | 0) === 0 && Array.isArray(BF.newWeapons) && BF.newWeapons.includes(id)) {
-          weight *= (BF.newWeaponWeight != null ? BF.newWeaponWeight : 0.45);
+        const owned = (w[id] | 0) > 0;
+        if (owned) weight *= (passiveSet.has(id) ? 1.8 : 2.2);
+        if (passiveSet.has(id)) {
+          let partnerOwned = false;
+          for (const [k, chain] of Object.entries(EVO_CHAINS)) {
+            if (chain.withId !== id) continue;
+            if ((w[k] | 0) > 0 && !(pInst(k) && pInst(k).evolved)) { partnerOwned = true; break; }
+          }
+          if (partnerOwned && !owned) weight *= 2.0;
+        }
+        if (pathBoost.has(id)) weight *= pathBoost.get(id);
+        if (p._lastOfferFaces.has(faceOf(c)) && !owned) weight *= 0.08;
+        if (!owned && Array.isArray(BF.newWeapons) && BF.newWeapons.includes(id)) {
+          weight *= (BF.newWeaponWeight != null ? BF.newWeaponWeight : 1.8);
         }
       }
       weights.set(c.id, weight);
@@ -3271,8 +3344,26 @@ export class Game {
       choices = merged;
     }
     
+    // 进化条件满足时，把该武器的进化卡（双分支则两张一起）摆上候选台：出牌前就看得到分叉。
+    const legalEvos = evoChoices.filter((c) => this._choiceLegal(p, c));
+    if (legalEvos.length) {
+      const firstKind = legalEvos[0].kind;
+      const evoGroup = legalEvos.filter((c) => c.kind === firstKind).slice(0, 2);
+      for (const evoCard of evoGroup) {
+        if (choices.some((c) => c.id === evoCard.id)) continue;
+        let ri = -1, rw = Infinity;
+        for (let i = 0; i < choices.length; i++) {
+          const c = choices[i];
+          if (!c || c.evolve || c.pity || c.hullmod) continue;
+          const wt = weights.get(c.id) || 1;
+          if (wt < rw - 1e-9) { rw = wt; ri = i; }
+        }
+        if (ri >= 0) choices[ri] = evoCard;
+        else if (choices.length < 3) choices.push(evoCard);
+      }
+    }
     choices = this._ensureVerbDiversity(choices, candidates, weights, p);
-    
+    choices = this._ensureDirectionDiversity(choices, candidates, weights, p);
     
     
     if (relevant.size && !choices.some((c) => (c.evolve || relevant.has(c.id)) && this._choiceLegal(p, c))) {
@@ -3314,10 +3405,7 @@ export class Game {
     }
     
     const used = new Set(choices.map((c) => c.id));
-    const fillerPool = () => this._fillerChoices().concat([{
-      kind: 'repair4', id: 'repair4', title: '应急抢修', desc: cardRule('repair3', 1, W),
-      rule: cardRule('repair3', 1, W), verb: '抢修', level: '消耗品', filler: true,
-    }]).map(decorate);
+    const fillerPool = () => this._fillerChoices().map(decorate);
     let guardFill = 0;
     while (choices.length < 3 && guardFill++ < 12) {
       const fill = fillerPool().find((f) => !used.has(f.id));
@@ -3372,7 +3460,7 @@ export class Game {
     const tutorialPanel = !opts.reroll && (growthSeq === 1 || growthSeq === 2);
     const levelGuide = !opts.reroll && !opening && !pityPanel && !tutorialPanel && firstNatural && this.onboarding
       ? this.onboarding.guide('levelup') : null;
-    const hintText = opts.hint || (tutorialPanel ? (opening ? '开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张' : '卡牌教学 · 三张牌动词不同，只拿 1 张') : (pityPanel ? '1:05 保底 · 自选一次形态质变' : (levelGuide ? levelGuide.text : null)));
+    const hintText = opts.hint || (tutorialPanel ? (opening ? '开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张' : '卡牌教学 · 三张牌方向不同，只拿 1 张') : (pityPanel ? '1:20 保底 · 自选一次形态质变' : (levelGuide ? levelGuide.text : null)));
     if (!opts.reroll) {
       
       if (this.input) { this._cancelCharges(); this.input.reset(); }
@@ -3388,7 +3476,7 @@ export class Game {
           picks: want, evolved: this._evolvedMap(p),
           kind: pityPanel ? 'pity' : (opening ? 'opening_supply' : 'level'),
           eyebrow: tutorialPanel ? 'C A R D   T U T O R I A L' : (opening ? '开 局 补 给' : (pityPanel ? 'P I T Y   E V O L U T I O N' : null)),
-          title: tutorialPanel ? '卡牌教学 · 三选一' : (pityCards.length ? '1:05 保底 · 自选进化' : null),
+          title: tutorialPanel ? '卡牌教学 · 三选一' : (pityCards.length ? '1:20 保底 · 自选进化' : null),
         }
       );
       if (this._chainPanelGate) {
@@ -3459,8 +3547,10 @@ export class Game {
     if (ch.encounter) {
       this._applyEncounter(p, ch);
     } else if (String(ch.id || '').indexOf('pityEvolve:') === 0) {
-      const wKey = String(ch.id).slice('pityEvolve:'.length);
-      this._evolve(p, wKey, ch.evoVariant || 'base');
+      const parts = String(ch.id).slice('pityEvolve:'.length).split(':');
+      const wKey = parts[0];
+      const variant = parts[1] === 'branch' || ch.evoVariant === 'branch' ? 'branch' : 'base';
+      this._evolve(p, wKey, variant);
     } else if (ch.evolve) {
       const evoEntry = EVO_BY_CARD[ch.id];
       if (evoEntry) this._evolve(p, evoEntry.weapon, evoEntry.branch ? 'branch' : 'base');
@@ -3529,8 +3619,16 @@ export class Game {
       p.weapons[ch.id]++;
       this._syncWeaponMods(p);
     } else if (ch.filler || String(ch.id).indexOf('repair') === 0) {
-      const k = CARD_HEAL[ch.id] || 0.1;
+      const k = CARD_HEAL[ch.id] || CARD_HEAL.repair;
       p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * k);
+      if (ch.id === 'repair') {
+        p.ship.poison = 0; p.ship.poisonDps = 0; p.ship.shock = 0;
+      } else if (ch.id === 'repair2') {
+        p.ship.invincible = Math.max(p.ship.invincible || 0, 1.5);
+      } else if (ch.id === 'repair3' && p.actions) {
+        p.actions.dashCd = 0;
+        if (p.actions.chargeCd != null) p.actions.chargeCd = 0;
+      }
       p._repairPicks = (p._repairPicks || 0) + 1;
     }
     this._syncWeaponMods(p);
@@ -4280,7 +4378,14 @@ export class Game {
     const ch = this.input ? this.input.channel(p.id) : null;
     const a = ch && ch.active && ch.mag > 0.08 ? Math.atan2(ch.dy, ch.dx) : p.ship.angle;
     const ok = p.actions.tryDash(this, p, a);
-    if (ok) this._noteGuide('dash');
+    if (ok) {
+      // P22-Q05 风帆重做：航速之外再减冲刺冷却（与 cardRule 的 -0.06s/级一致）
+      const sailLv = (p.weapons && p.weapons.sail) | 0;
+      if (sailLv > 0 && p.actions.dashCd > 0) {
+        p.actions.dashCd = Math.max(0.5, p.actions.dashCd - SAIL_DASH_CD * sailLv);
+      }
+      this._noteGuide('dash');
+    }
     return ok;
   }
 
@@ -7584,17 +7689,9 @@ export class Game {
     this._updateGhostRevives();
     
     if (!this.online && !this._openingCard && this.director.time >= 6) {
+      // P22-Q04/Q05：0:06 不再额外交付一张“开局补给”牌；首个三选一由自然升级在 0:20–0:25 打开，
+      // 0:06 只保留第一局的 1 条操作提示（由 Onboarding 播报）。
       this._openingCard = true;
-      for (const q of this.players) {
-        if (q.wreck) continue;
-        q.level++;
-        q.nextXp = this._xpForLevel(q.level);
-        const supplyPicks = (CONFIG.progression.picksPerLevel || 1);
-        q.pendingLevels += supplyPicks;
-        q._openingSupplyPicks = (q._openingSupplyPicks || 0) + supplyPicks;
-      }
-      
-      
     }
     let __maxLv = 0;
     for (const p of this.players) if (p.level > __maxLv) __maxLv = p.level;
@@ -7845,11 +7942,10 @@ export class Game {
   
   _updateEvoPity() {
     const cfg = CONFIG.evolution || {};
-    const at = cfg.pityAt != null ? cfg.pityAt : 80;
+    const at = (cfg.pityAt != null ? cfg.pityAt : 80) - 0.05; // 留一帧容差，保证 1:20 前给到保底
     if (!this.director || this.director.time < at) return;
     for (const p of this.players) {
       if (!p || p.wreck || p._evoPityUsed) continue;
-      
       if ((p.level || 1) < 4) continue;
       p._evoPityUsed = true;
       if (this._evolvedCount(p) > 0) continue;
@@ -7858,7 +7954,7 @@ export class Game {
         t: +this.director.time.toFixed(2), level: p.level,
         weapons: Object.keys(p.weapons || {}).filter((k) => (p.weapons[k] | 0) > 0),
       });
-      this.hud.onEvent({ type: 'banner', text: '1:05 仍未进化 · 下次升级给一次自选保底', color: '#ffd98e', long: true });
+      this.hud.onEvent({ type: 'banner', text: '1:20 仍未进化 · 下一次升级给一次自选保底', color: '#ffd98e', long: true });
     }
   }
 

@@ -13,7 +13,7 @@ import { cardRule, cardVerb } from './cards3.js';
 
 import {
   WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT, WEAPON_DESC, WEAPON_COST,
-  P18_NEW, p18BadgeActive, p18CardIsNew, EVO_CHAINS,
+  P18_NEW, p18BadgeActive, p18CardIsNew, EVO_CHAINS, cardDirectionOf,
 } from './codexdata.js';
 import { RunEvents } from './runEvents.js';
 
@@ -293,6 +293,10 @@ export class LevelUp {
     if (pickIdx < 0) return choices;
     const out = choices.slice();
     out[pickIdx] = card;
+    // P22-Q05：新档新武器优先不得破坏“至少两张不同方向决策”，也不覆盖进化分叉面板
+    if (out.some((c) => c && c.evolve)) return choices;
+    const dirs = new Set(out.filter(Boolean).map((c) => cardDirectionOf(c)));
+    if (dirs.size < 2) return choices;
     return out;
   }
 
@@ -613,7 +617,7 @@ export class LevelUp {
   _ruleFor(ch, kind) {
     const id = ch.kind || ch.id || '';
     
-    if (ch.pity) return String(ch.rule || '1:05 保底：自选形态质变');
+    if (ch.pity) return String(ch.rule || ch.desc || '1:20 保底 · 形态质变');
     if (ch.rule && String(ch.rule).trim()) return String(ch.rule).trim();
     if (kind === 'evolve') {
       return String(ch.desc || '').split(/[；;，,]/)[0].trim() || '形态质变';
@@ -634,16 +638,24 @@ export class LevelUp {
     return d || WEAPON_CARD_RULE[id] || short || '效果见规则';
   }
 
+  _forkText(id) {
+    const chain = EVO_CHAIN[id];
+    if (!chain) return '';
+    return chain.branchName ? `${chain.name}/${chain.branchName}` : chain.name;
+  }
+
   
   _evoHintFor(ch, kind) {
     if (kind === 'encounter') return { text: '奇遇 · 后果不同 · 只拿 1 个', tone: 'oneAway' };
     if (ch.evolve) {
-      const base = (CONFIG.weapons[ch.kind] || {}).name || '';
-      if (ch.pity) return { text: base ? `1:05 保底·自选${base}进化` : '1:05 保底·自选进化', tone: 'ready' };
-      if (!base) return { text: '形态质变 · 二选一分支', tone: 'ready' };
-      const pair = EVO_CHAIN[ch.kind] && EVO_CHAIN[ch.kind].branchName;
+      const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind || '';
+      if (ch.pity) {
+        const fork = this._forkText(ch.kind);
+        return { text: `1:20 保底·${fork ? `分叉 ${fork}` : `${base}进化`}`, tone: 'ready' };
+      }
+      const fork = this._forkText(ch.kind);
       return {
-        text: ch.branch ? `由${base}分支·二选一` : (pair ? `由${base}·二选一` : `由${base}进化`),
+        text: fork ? `分叉：${fork}` : `由${base}进化`,
         tone: 'ready',
       };
     }
@@ -657,15 +669,15 @@ export class LevelUp {
     }
     const chain = EVO_CHAIN[id];
     if (chain) {
-      const target = chain.branchName || chain.name;
+      const target = this._forkText(id);
       if (!w) return { text: `→${target}`, tone: '' };
       const need = this._need(id);
       const max = (CONFIG.weapons[id] || {}).maxLevel || 5;
       const cur = w[id] || 0;
       const next = Math.min(max, cur + 1);
       const partner = w[chain.withId] || 0;
-      if (cur >= need.w && partner >= need.p) return { text: `可进化→${target}`, tone: 'ready' };
-      if (next >= need.w && partner >= need.p) return { text: `差1张→${target}`, tone: 'oneAway' };
+      if (cur >= need.w && partner >= need.p) return { text: chain.branchName ? `可进化·分叉 ${target}` : `可进化→${target}`, tone: 'ready' };
+      if (next >= need.w && partner >= need.p) return { text: chain.branchName ? `差1张·分叉 ${target}` : `差1张→${target}`, tone: 'oneAway' };
       return {
         text: `→${target} ${Math.min(next, need.w)}/${need.w}·${Math.min(partner, need.p)}/${need.p}`,
         tone: '',
@@ -686,7 +698,7 @@ export class LevelUp {
       }).sort((a, b) => (b.owned - a.owned) || (b.ready - a.ready));
       const top = ranked[0];
       const c0 = EVO_CHAIN[top.k];
-      const nm = c0.branchName || c0.name;
+      const nm = c0.branchName ? `${c0.name}/${c0.branchName}` : c0.name;
       const more = ranked.length > 1 ? ` +${ranked.length - 1}` : '';
       return {
         text: `${top.ready ? '就绪' : '推进'}→${nm}${more}`,
@@ -743,19 +755,17 @@ export class LevelUp {
     if (ch.evolve) {
       const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind;
       const need = this._need(ch.kind);
+      const fork = this._forkText(ch.kind);
       if (ch.pity) {
         return {
-          text: `1:05 保底 · 自选${base}形态质变 · 条件已豁免`,
+          text: `1:20 保底 · 自选${fork || base}形态质变 · 条件已豁免`,
           ready: true, oneAway: false, branch: !!ch.branch, pity: true,
         };
       }
-      const pair = EVO_CHAIN[ch.kind] && EVO_CHAIN[ch.kind].branchName;
       return {
-        text: ch.branch
-          ? `由 ${base} 分支进化 · 与主进化二选一 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`
-          : (pair
-            ? `由 ${base} 进化 · 与分支二选一 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`
-            : `由 ${base} 进化 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`),
+        text: fork
+          ? `分叉：${fork}（二选一） · 由 ${base} 进化 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`
+          : `由 ${base} 进化 · 需 武器Lv${need.w}+被动Lv${need.p} · 条件已满足`,
         ready: true,
         oneAway: false,
         branch: !!ch.branch,

@@ -302,92 +302,167 @@ export const EVOLUTIONS = [
     lore: '两舷炮口连成一片，齐射变成持续的火墙。',
     synergy: '引燃→油污爆燃', morph: '舷炮展开 · 铜甲炮廊', color: '#e8ddd0' },
   { name: '裂浪重炮', weapon: 'broadside', passive: 'sail', branch: true, cardId: 'evolveBroadsideBranch', icon: 'evo_broadside_branch',
-    desc: '只朝鱼多的一舷 5 发重炮贯穿震湿拖慢；放弃扇面与火墙',
+    desc: '单舷 5 发重炮 · 伤害 ×2.25 · 穿透 4；震湿拖慢，放弃扇面',
     lore: '把整条舷炮压成一座裂浪重炮：鱼从哪边多，就只朝哪边轰出一条湿透的直线，落点再掀开一圈水墙。',
     synergy: '单侧重炮 → 贯穿震湿', morph: '单侧重炮 · 裂浪贯穿', color: '#8fe8ff', feedbackSrc: 'cannonBranch' },
   { name: '风暴之心', weapon: 'lightning', passive: 'compass', cardId: 'evolveLightning', icon: 'evo_lightning',
-    desc: '多重连锁闪电；湿身目标额外传导',
+    desc: '落雷 +2 目标 · 间隔 -25%；湿身目标额外传导',
     lore: '落雷开始自己找目标，电鳗的每一次突进都像在献祭。',
     synergy: '湿身额外传导', morph: '桅顶双叉 · 常驻电弧', color: '#ffd98e' },
   { name: '深渊潮汐', weapon: 'whirlpool', passive: 'tide', cardId: 'evolveWhirlpool', icon: 'evo_whirlpool',
-    desc: '漩涡 +1 并扩大；范围内持续打湿，接雷/冰',
+    desc: '漩涡 +1 · 半径 ×1.18 · 拉力 ×1.35；持续打湿接雷/冰',
     lore: '漩涡不再消失，它只是换一个更深的中心。',
     synergy: '持续打湿', morph: '旋螺绕船 · 四臂深涡', color: '#ffd98e' },
   { name: '深渊寒潮', weapon: 'frost', passive: 'tide', cardId: 'evolveFrost', icon: 'evo_frost',
-    desc: '领域扩大；湿身目标更快冻结',
+    desc: '领域半径 ×1.18 · 伤害 ×1.28；湿身更快冻结',
     lore: '寒潮冻住的不只是鱼，还有它们扑上来的那口气。',
     synergy: '湿→冻结', morph: '霜甲覆舷 · 八棱寒潮', color: '#ffd98e' },
   { name: '深渊触须', weapon: 'tentacle', passive: 'school', cardId: 'evolveTentacle', icon: 'evo_tentacle',
-    desc: '触手 +1，抽打伤害大增',
+    desc: '触手 +1 条 · 抽打伤害 ×1.5',
     lore: '幼体长成，触手开始主动把鱼拖向船底。',
     synergy: '召唤物打湿', morph: '两舷盘触 · 深渊眼纹', color: '#ffd98e' },
   { name: '深渊雷区', weapon: 'mine', passive: 'tide', cardId: 'evolveMine', icon: 'evo_mine',
-    desc: '爆炸扩大并留油污区；遇火引爆',
+    desc: '爆炸范围 ×1.15 · 连环 +1；留油遇火引爆',
     lore: '水雷开始连环引爆，船尾拖出一条会炸的路。',
     synergy: '留油→遇火引爆', morph: '双联链雷 · 八刺雷体', color: '#ffd98e' },
   { name: '迎潮猎雷', weapon: 'mine', passive: 'tide', branch: true, cardId: 'evolveMineBranch', icon: 'evo_mine_branch',
-    desc: '水雷抛向船头鱼群短引信近炸；震湿拖慢，放弃连环与油污',
+    desc: '船头抛雷 90–310 · 伤害 ×1.35 · 范围 ×1.2；震湿拖慢，放弃连环',
     lore: '水雷不再只等追兵：把它抛到船头最密的鱼群里，短引信近炸，把鱼震湿、拖慢、震开，再交给电与冰；不再连环，也不留油。',
     synergy: '船头抛雷 → 震湿接雷/冰', morph: '船头抛雷 · 青蓝猎环', color: '#8fe8ff', feedbackSrc: 'mineBranch' },
   { name: '焚天灯塔', weapon: 'beacon', passive: 'compass', cardId: 'evolveBeacon', icon: 'evo_beacon',
-    desc: '双光束反向旋转，照射更长',
+    desc: '双光束反向旋转 · 长度 ×1.18',
     lore: '双光束交叉扫过海面，照到的地方只剩焦痕。',
     synergy: '点燃油污', morph: '船首双塔 · 双灯同照', color: '#e8ddd0' },
   { name: '猎潮灯塔', weapon: 'beacon', passive: 'compass', branch: true, cardId: 'evolveBeaconBranch', icon: 'evo_beacon_branch',
-    desc: '单束锁定最密鱼群，更远更窄；放弃双束旋转，背后是盲区',
+    desc: '单束锁群 · 长度 ×1.4 · 伤害 ×2.0；放弃双束，背后盲区',
     lore: '把旋转的双灯收成一座独塔：光不再扫圈，只咬住最密的那团鱼，照得更远、烧得更狠，代价是背后的海面重新黑下去。',
     synergy: '单束锁群 → 点燃油污', morph: '独塔锁潮 · 追踪长束', color: '#bfe8ff', feedbackSrc: 'beaconBranch' },
   { name: '破城冲角', weapon: 'charge', passive: 'ram', cardId: 'evolveCharge', icon: 'evo_charge',
-    desc: '冲刺更长更重；一路撞开并碾碎冻结目标',
+    desc: '冲刺更长 · 伤害 ×1.5 · 时长 ×1.2；碾碎冻结目标',
     lore: '冲角把船变成一枚会回头的炮弹；撞上去，整条船都替你用力。',
     synergy: '重击→碎冰', morph: '巨型铁甲船首 · 双倒刺', color: '#f0c88a' },
   { name: '回旋冲角', weapon: 'charge', passive: 'ram', branch: true, cardId: 'evolveChargeBranch', icon: 'evo_charge_branch',
-    desc: '冲出撞到鱼就回旋再撞回，可连撞两次；只冲一截，落回原地',
+    desc: '去 0.95s 回 0.95s · 伤害 ×1.45；去而复返连撞两次',
     lore: '不再一头扎到底：撞到鱼便借浪回旋，沿着来路再犁一遍，把整团鱼夹在两道弧刃之间。',
     synergy: '往返双撞 → 挂湿', morph: '双月回旋刃 · 去而复返', color: '#8fe8ff', feedbackSrc: 'chargeBranch' },
   { name: '鲸群', weapon: 'dolphin', passive: 'school', cardId: 'evolveDolphin', icon: 'evo_dolphin',
-    desc: '海豚 +1 且更壮；仍自动追咬最近的鱼',
+    desc: '海豚 +1 只 · 伤害 ×1.28；仍自动追咬最近的鱼',
     lore: '一头海豚变成一群，整片海面都在替你冲锋。',
     synergy: '召唤物打湿', morph: '船头双豚 · 前导水弧', color: '#ffd98e' },
   { name: '破浪箭豚', weapon: 'dolphin', passive: 'school', branch: true, cardId: 'evolveDolphinBranch', icon: 'evo_dolphin_branch',
-    desc: '海豚改从船头直线穿刺鱼列；只打船头方向，回头要等装填',
+    desc: '船头直线穿刺 · 伤害 ×1.55 · 速度 ×1.45 · 射程 ×1.2；只打船头',
     lore: '海豚不再绕船追着咬：它们伏在船头弩轨上，等船头对准鱼列，便一支支射出去，把整列鱼穿成湿透的一串。',
     synergy: '直线穿刺 → 群游打湿', morph: '船头弩轨 · 箭豚贯列', color: '#8fe8ff', feedbackSrc: 'dolphinBranch' },
   { name: '猎首重弩', weapon: 'ballista', passive: 'keel', branch: true, cardId: 'evolveBallistaBranch', icon: 'evo_ballista_branch',
-    desc: '只猎船头精英/硬壳；单发重弩贯穿并钉住目标，放弃扇面清场',
+    desc: '只猎船头精英/硬壳 · 伤害 ×2.2 · 穿透 2 · 定身 1.4s',
     lore: '不再铺扇面，只把一发重弩留给船头最有价值的那条命；弩矢可贯穿两个目标，钉住它，让整个鱼群看着它被拆。',
     synergy: '高价值单体 → 钉身集火', morph: '独矢重弩 · 猎首钉身', color: '#f6ead0', feedbackSrc: 'harpoonBranch' },
   { name: '引潮鲸歌', weapon: 'whalesong', passive: 'school', branch: true, cardId: 'evolveWhalesongBranch', icon: 'evo_whalesong_branch',
-    desc: '把普通鱼群向心收拢并冻住；危险鱼不买账，也不再被推开/吹灭引信',
+    desc: '向心收拢普通鱼 · 半径 ×1.16 · 拉速 52% · 冻慢 0.9s',
     lore: '声波不再把人推开，而是把普通鱼群往船周里收，湿寒交加把它们冻在船边；河豚、电鳗与鮟鱇不吃这套，引信也不再被吹灭，换来的是把整团饵鱼押到炮口前。',
     synergy: '向心聚怪（不推开/不解引信）', morph: '双角聚潮 · 内吸声环', color: '#c8a8ff', feedbackSrc: 'sonicBranch' },
   { name: '深渊拖网', weapon: 'trawl', passive: 'tide', cardId: 'evolveTrawl', icon: 'evo_trawl',
-    desc: '网口更宽更长；兜住的鱼被收向网心，收网范围与伤害更大',
+    desc: '网长 ×1.18 · 网宽 ×1.25 · 伤害 ×1.3 · 收心 18；收网爆发，停船不瘪',
     lore: '网口张开到船身两侧，兜住的鱼被一路拖回网心。',
     synergy: '拖网打湿聚拢', morph: '双绞金网 · 停船不瘪', color: '#ffd98e' },
   { name: '连环震爆', weapon: 'depthcharge', passive: 'keel', cardId: 'evolveDepthcharge', icon: 'evo_depthcharge',
-    desc: '双弹齐投；范围扩大，震爆击碎冻结目标',
+    desc: '双弹齐投 · 伤害 ×1.22 · 范围 ×1.15；击碎冻结目标',
     lore: '两枚深弹一前一后砸进海里，整片海面都被从底下掀起来。',
     synergy: '击碎冻结 / 引爆油池', morph: '四筒抛架 · 连环震爆', color: '#e8ddd0' },
   { name: '燃海鲸油', weapon: 'whaleoil', passive: 'net', cardId: 'evolveWhaleoil', icon: 'evo_whaleoil',
-    desc: '喷得更远更宽；一次铺开两滩油池，每喷都回火点燃',
-    lore: '鲸油泼得更远，海面浮起两片黑亮的油膜，每一喷都带着回火。',
-    synergy: '双油池自燃', morph: '双罐双管 · 双扇燃海', color: '#ffd98e' },
+    desc: '射程 ×1.15 · 扇角 ×1.18 · 伤害 ×1.25 · 两滩油池；每喷回火点燃',
+    lore: '鲸油泼得更远，海面浮起两片黑亮的油膜，只等一点火星。',
+    synergy: '双油池引燃', morph: '双罐双管 · 双扇燃海', color: '#ffd98e' },
   
   { name: '回澜斩', weapon: 'cleaver', passive: 'ram', cardId: 'evolveCleaver', icon: 'evo_cleaver',
-    desc: '满势重斩变 360° 环斩并放出前方回澜波；冲刺/撞角追加回斩',
+    desc: '满势 360° 环斩 · 伤害 ×1.25 · 射程 ×1.12 · 回澜波 85%',
     lore: '斧势蓄满时，整条船被一圈回澜扫开；冲出去的浪头把前方鱼群犁成两半。',
     synergy: '环身回澜 + 冲刺回斩', morph: '横斧蓄势 · 环身回澜', color: '#e8ddd0' },
   { name: '绞海双索', weapon: 'tether', passive: 'tide', cardId: 'evolveTether', icon: 'evo_tether',
-    desc: '额外一条索，双索绕船绞拽；拖撞倍率提高并带重击，钉身易伤仍在',
+    desc: '双索 +1 目标 · 拖撞 ×1.55 · 绳距 ×1.1；钉身易伤仍在，撞碎冻结鱼',
     lore: '两条钩索一左一右绕船绞紧，被拖的鱼群撞成一团，冻住的直接撞碎。',
     synergy: '双索绕船拖撞碎冰', morph: '双索绕船 · 绞拽拖撞', color: '#ffd98e' },
   { name: '裂潮轮刃', weapon: 'ricochet', passive: 'ember', cardId: 'evolveRicochet', icon: 'evo_ricochet',
-    desc: '双刃齐发、弹射 +2；潮爆倍率/范围提高并点燃油污',
+    desc: '双刃齐发 · 弹射 +2 · 潮爆 ×1.35 · 范围 ×1.22；点燃油污',
     lore: '双刃交替回旋，潮印连成一片；被点燃的带印鱼炸开时，油污也跟着烧起来。',
     synergy: '双刃潮爆点燃油污', morph: '双刃回旋 · 潮印连爆', color: '#e8ddd0' },
 ];
 
+
+// P22-Q05 卡池标签：每张牌必须有 分类（武器/进化/船改/生存/功能/数值）+ 决策方向。
+// direction 用于「三张候选至少两张给不同方向」的校验与 UI 数据。
+export const CARD_TAG_LABELS = Object.freeze({
+  weapon: '武器', evolve: '进化', hullmod: '船改', survival: '生存', utility: '功能', numeric: '数值', encounter: '奇遇',
+});
+
+export const CARD_DIRECTION = Object.freeze({
+  broadside: '输出', lightning: '输出', beacon: '输出', ballista: '输出', depthcharge: '输出',
+  cleaver: '输出', ricochet: '输出', compass: '输出', loader: '输出',
+  lantern: '控场', whirlpool: '控场', frost: '控场', mine: '控场', whalesong: '控场',
+  trawl: '控场', whaleoil: '控场', tether: '控场', net: '控场', tide: '控场', ember: '控场', undertow: '控场',
+  dolphin: '召唤', tentacle: '召唤', school: '召唤',
+  charge: '机动', sail: '机动', ram: '机动', keel: '机动',
+  barnacle: '生存', repair: '生存', repair2: '生存', repair3: '机动',
+  hull_ramBow: '机动', hull_winchHook: '控场', hull_launchDeck: '机动', hull_squallSail: '机动',
+  hull_counterPlating: '生存', hull_ramBroadside: '输出', hull_wakeRudder: '控场', hull_anchorPulse: '控场',
+});
+
+export function cardDirectionOf(ch) {
+  if (!ch) return '功能';
+  if (ch.encounter) return '奇遇';
+  if (ch.hullmod) return CARD_DIRECTION[ch.id] || CARD_DIRECTION['hull_' + (ch.modId || '')] || '功能';
+  if (ch.evolve) return CARD_DIRECTION[ch.kind] || '输出';
+  const id = ch.kind || ch.id || '';
+  if (id === 'evolve') return '输出';
+  if (String(ch.id || '').startsWith('repair4')) return '机动';
+  return CARD_DIRECTION[id] || CARD_DIRECTION[ch.id] || '功能';
+}
+
+export function cardTagOf(ch) {
+  if (!ch) return '功能';
+  if (ch.encounter) return '奇遇';
+  if (ch.evolve) return '进化';
+  if (ch.hullmod) return '船改';
+  const id = ch.kind || ch.id || '';
+  if (ch.filler || String(ch.id || '').indexOf('repair') === 0) return '生存';
+  if (PASSIVE_ORDER.includes(id)) return '功能';
+  return '武器';
+}
+
+// 逐张审计结果（P22-Q05）：keep=保留 / rework=重做 / delete=删除；未标注默认保留。
+export const CARD_AUDIT = Object.freeze({
+  repair2: { action: 'rework', reason: '原为纯回复且被 repair 完全支配 → 改为 15% 回复 + 1.5 秒无敌，给防守时机决策' },
+  repair3: { action: 'rework', reason: '原为 10% 纯回复 → 改为 8% 回复 + 立刻清空冲刺冷却，给机动脱身决策' },
+  repair4: { action: 'delete', reason: '与 repair3 同文案同效果的重复补位卡，删除' },
+  evolveCleaver: { action: 'delete', reason: '_evoCardChoices 手写重复项（EVOLUTIONS 已有单源），删除并统一单源' },
+  evolveTether: { action: 'delete', reason: '_evoCardChoices 手写重复项（EVOLUTIONS 已有单源），删除并统一单源' },
+  evolveRicochet: { action: 'delete', reason: '_evoCardChoices 手写重复项（EVOLUTIONS 已有单源），删除并统一单源' },
+  opening_supply: { action: 'delete', reason: '0:06 额外发牌打乱首升级节奏（P22-Q04）与 8–10 次选择，改为 6 秒操作提示' },
+  pityEvolve: { action: 'rework', reason: '原 1:05 保送自选进化 → 1:20 保底、展示主/分支分叉、重抽不重置保底' },
+  sail: { action: 'rework', reason: '原纯航速 +6%/级 → 航速 +6%/级 + 冲刺冷却 -0.06s/级' },
+  net: { action: 'rework', reason: '原纯 +12% 燃烧/油污 → 燃烧 +12%/级、油污时长与爆燃范围 +12%/级' },
+  compass: { action: 'rework', reason: '原卡面漏写 Lv3 额外连锁；卡面统一为一句话规则+关键数值（范围/额外连锁）' },
+  school: { action: 'rework', reason: '原卡面漏写 +26%/级；卡面统一为规则+数值（召唤增伤/湿身）' },
+  tide: { action: 'rework', reason: '原卡面漏写 +17%/级；卡面统一为规则+数值（涡域/寒潮/湿身三角联动）' },
+  keel: { action: 'rework', reason: '原卡面漏写 +20%/级；卡面统一为规则+数值（冲撞/碎冰）' },
+  loader: { action: 'rework', reason: '原卡面缺回填数值；卡面统一为规则+数值（击沉回填%）' },
+  ember: { action: 'rework', reason: '原卡面缺半径/冷却；卡面统一为规则+数值（半径/间隔）' },
+  undertow: { action: 'rework', reason: '原卡面缺半径/拉力；卡面统一为规则+数值（半径/时长/拉力）' },
+  barnacle: { action: 'rework', reason: '原卡面缺时长/易伤；卡面统一为规则+数值（时长/易伤%）' },
+  cleaver: { action: 'rework', reason: '新武器权重 0.25 导致 24 局 1 次候选 0 次选取 → 恢复可发现性并显示进化解锁' },
+  tether: { action: 'rework', reason: '新武器权重 0.25 导致 24 局 1 次候选 0 次选取 → 恢复可发现性并显示进化解锁' },
+  ricochet: { action: 'rework', reason: '新武器权重 0.25 导致 24 局 1 次候选 0 次选取 → 恢复可发现性并显示进化解锁' },
+  whaleoil: { action: 'rework', reason: '24 局 12 次候选 0 选取 → 纳入控场方向候选并统一卡面规则+数值' },
+  lantern: { action: 'rework', reason: '24 局 12 次候选 0 选取 → 纳入控场方向候选并统一卡面规则+数值' },
+  depthcharge: { action: 'rework', reason: '24 局 12 次候选 0 选取 → 纳入输出/控场方向候选并统一卡面规则+数值' },
+});
+
+export function cardAuditOf(id) {
+  const key = String(id || '');
+  if (key.startsWith('pityEvolve:')) return CARD_AUDIT.pityEvolve;
+  if (key.startsWith('hull_')) return null;
+  return CARD_AUDIT[key] || null;
+}
 
 export const EVO_BY_CARD = Object.fromEntries(EVOLUTIONS.map((e) => [e.cardId, e]));
 export const EVO_BY_WEAPON = EVOLUTIONS.reduce((m, e) => {
@@ -728,21 +803,21 @@ export function p18CardIsNew(ch) {
 
 
 export const P18_CATALOG = [
-  { group: 'weapons', id: 'trawl', name: '拖网', role: '武器', rule: '沿航迹拖网兜鱼', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
-  { group: 'weapons', id: 'depthcharge', name: '深水炸弹', role: '武器', rule: '船头远投定点爆', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
-  { group: 'weapons', id: 'whaleoil', name: '鲸油喷筒', role: '武器', rule: '喷油减速待火点燃', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
-  { group: 'weapons', id: 'cleaver', name: '斩浪斧', role: '武器', rule: '蓄势横扫，冲刺追加回斩', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
-  { group: 'weapons', id: 'tether', name: '缚潮索', role: '武器', rule: '系留拖拽，拖鱼撞群', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
-  { group: 'weapons', id: 'ricochet', name: '回潮刃', role: '武器', rule: '弹射烙印，死亡连锁', time: '0:06 首个升级面板必出（新档前三局每次三选保底）' },
-  { group: 'evolutions', id: '深渊拖网', name: '深渊拖网', role: '进化', rule: '网更宽兜鱼收心', time: '约 0:45–1:30（拖网 Lv2 + 潮汐共鸣 Lv1）' },
-  { group: 'evolutions', id: '连环震爆', name: '连环震爆', role: '进化', rule: '双弹齐投范围更大', time: '约 0:45–1:30（深水炸弹 Lv2 + 破浪龙骨 Lv1）' },
-  { group: 'evolutions', id: '燃海鲸油', name: '燃海鲸油', role: '进化', rule: '喷更远一次两滩', time: '约 0:45–1:30（鲸油喷筒 Lv2 + 渔网 Lv1）' },
+  { group: 'weapons', id: 'trawl', name: '拖网', role: '武器', rule: '沿航迹拖网兜鱼', time: '首个升级面板起可出（新档前三局优先出现）' },
+  { group: 'weapons', id: 'depthcharge', name: '深水炸弹', role: '武器', rule: '船头远投定点爆', time: '首个升级面板起可出（新档前三局优先出现）' },
+  { group: 'weapons', id: 'whaleoil', name: '鲸油喷筒', role: '武器', rule: '喷油减速待火点燃', time: '首个升级面板起可出（新档前三局优先出现）' },
+  { group: 'weapons', id: 'cleaver', name: '斩浪斧', role: '武器', rule: '蓄势横扫，冲刺追加回斩', time: '首个升级面板起可出（新档前三局优先出现）' },
+  { group: 'weapons', id: 'tether', name: '缚潮索', role: '武器', rule: '系留拖拽，拖鱼撞群', time: '首个升级面板起可出（新档前三局优先出现）' },
+  { group: 'weapons', id: 'ricochet', name: '回潮刃', role: '武器', rule: '弹射烙印，死亡连锁', time: '首个升级面板起可出（新档前三局优先出现）' },
+  { group: 'evolutions', id: '深渊拖网', name: '深渊拖网', role: '进化', rule: '网更宽兜鱼收心', time: '约 1:00–1:30（拖网 Lv2 + 潮汐共鸣 Lv1）' },
+  { group: 'evolutions', id: '连环震爆', name: '连环震爆', role: '进化', rule: '双弹齐投范围更大', time: '约 1:00–1:30（深水炸弹 Lv2 + 破浪龙骨 Lv1）' },
+  { group: 'evolutions', id: '燃海鲸油', name: '燃海鲸油', role: '进化', rule: '喷更远一次两滩', time: '约 1:00–1:30（鲸油喷筒 Lv2 + 渔网 Lv1）' },
   { group: 'evolutions', id: '猎首重弩', name: '猎首重弩', role: '分支进化', rule: '单发重弩锁头钉住', time: '约 1:00–1:40（船首弩 Lv2 + 破浪龙骨 Lv1 二选一）' },
   { group: 'evolutions', id: '迎潮猎雷', name: '迎潮猎雷', role: '分支进化', rule: '抛雷近炸湿身拖慢', time: '约 1:00–1:40（水雷 Lv2 + 潮汐共鸣 Lv1 二选一）' },
   { group: 'evolutions', id: '引潮鲸歌', name: '引潮鲸歌', role: '分支进化', rule: '内吸聚鱼不推不灭', time: '约 1:00–1:40（鲸歌 Lv2 + 群游本能 Lv1 二选一）' },
-  { group: 'evolutions', id: '回澜斩', name: '回澜斩', role: '进化', rule: '满势环斩，回澜成波', time: '约 0:45–1:30（斩浪斧 Lv2 + 撞角 Lv1）' },
-  { group: 'evolutions', id: '绞海双索', name: '绞海双索', role: '进化', rule: '双索绕船绞拽撞碎', time: '约 0:45–1:30（缚潮索 Lv2 + 潮汐共鸣 Lv1）' },
-  { group: 'evolutions', id: '裂潮轮刃', name: '裂潮轮刃', role: '进化', rule: '双刃回旋，潮爆燃油', time: '约 0:45–1:30（回潮刃 Lv2 + 余烬引线 Lv1）' },
+  { group: 'evolutions', id: '回澜斩', name: '回澜斩', role: '进化', rule: '满势环斩，回澜成波', time: '约 1:00–1:30（斩浪斧 Lv2 + 撞角 Lv1）' },
+  { group: 'evolutions', id: '绞海双索', name: '绞海双索', role: '进化', rule: '双索绕船绞拽撞碎', time: '约 1:00–1:30（缚潮索 Lv2 + 潮汐共鸣 Lv1）' },
+  { group: 'evolutions', id: '裂潮轮刃', name: '裂潮轮刃', role: '进化', rule: '双刃回旋，潮爆燃油', time: '约 1:00–1:30（回潮刃 Lv2 + 余烬引线 Lv1）' },
   { group: 'items', id: 'tar', name: '焦油罐', role: '道具', rule: '铺焦油遇火成海', time: '0:13 起道具波（每 13 秒一波，首次 30 分钟内可遇）' },
   { group: 'items', id: 'bell', name: '声饵铃', role: '道具', rule: '抛饵聚鱼结束震湿', time: '0:13 起道具波（每 13 秒一波，首次 30 分钟内可遇）' },
   { group: 'items', id: 'grapple', name: '拖钩索', role: '道具', rule: '钩船头前方鱼定身', time: '0:13 起道具波（每 13 秒一波，首次 30 分钟内可遇）' },

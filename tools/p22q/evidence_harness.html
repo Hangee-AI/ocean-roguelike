@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<title>怒潮孤帆 · 648 仿真驱动（P18-D2）</title>
+<base href="/" />
+<style>html,body{margin:0;padding:0;background:#0a0f12;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<script>
+  // 无头仿真运行壳：只提供游戏最小 tt 垫片，不渲染、不写存档。
+  window.__errs = [];
+  window.addEventListener('error', (e) => window.__errs.push(String(e.message || e)));
+  window.addEventListener('unhandledrejection', (e) => window.__errs.push(String(e.reason || e)));
+  const W = 960, H = 540;
+  window.__makeCanvas = () => {
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    return c;
+  };
+  const canvas = window.__makeCanvas();
+  document.body.appendChild(canvas);
+  window.__canvas = canvas;
+  window.tt = {
+    createCanvas() { return window.__makeCanvas(); },
+    createImage() { return new Image(); },
+    getSystemInfoSync() {
+      return { windowWidth: W, windowHeight: H, pixelRatio: 1, platform: 'devtools', model: 'sim', system: 'sim', benchmarkLevel: 60, memorySize: 8192 };
+    },
+    getLaunchOptionsSync() { return { query: {} }; },
+    getStorageSync() { return ''; },
+    setStorageSync() {},
+    removeStorageSync() {},
+    onTouchStart() {}, onTouchMove() {}, onTouchEnd() {}, onTouchCancel() {},
+    vibrate() {},
+    onShow() {}, onHide() {},
+  };
+</script>
+<script type="module">
+import { Game } from '/js/game.js';
+import { CONFIG } from '/js/config.js';
+import { WEAPON_ORDER, EVOLUTIONS } from '/js/codexdata.js';
+
+const SIM_VERSION = 'p22q-evidence-1';
+
+// 流派偏好（沿用制作手册 §5.2 的 4 流派口径 + P22-Q 撞角流派；只用于无头 bot 选卡）
+const PREF = {
+  gunner: ['broadside', 'lightning', 'compass', 'loader', 'ballista', 'ram', 'keel', 'sail', 'barnacle', 'ember'],
+  summon: ['dolphin', 'tentacle', 'school', 'whalesong', 'sail', 'barnacle', 'broadside'],
+  control: ['whirlpool', 'frost', 'tide', 'tentacle', 'school', 'dolphin', 'beacon', 'mine', 'whalesong', 'trawl', 'whaleoil', 'lantern', 'depthcharge', 'undertow', 'barnacle'],
+  newgear: ['mine', 'ballista', 'beacon', 'whalesong', 'tide', 'compass', 'broadside', 'sail', 'ember', 'undertow'],
+  ram: ['charge', 'cleaver', 'ram', 'keel', 'broadside', 'sail', 'barnacle', 'tether', 'undertow'],
+};
+const PASSIVES = new Set(['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle']);
+// P18-B4 新被动：只用于仿真 bot 的「愿意试新卡」偏好，避免新机制被已持有升级卡淹没（不改游戏卡池概率）
+const B4_NEW = new Set(['ember', 'undertow', 'barnacle']);
+
+function pickChoice(g, arch) {
+  const chs = g.levelup.choices;
+  if (!chs || !chs.length) return false;
+  const pref = PREF[arch] || PREF.gunner;
+  const p = g.players[0];
+  if (!p) return false;
+  const P = p.weapons || {};
+  const W = CONFIG.weapons || {};
+  const EVO = CONFIG.evolution || { weaponLv: 2, passiveLv: 1 };
+  const bot = g.__bot || (g.__bot = { lastId: null, streak: 0, rerollLv: -1 });
+  const lvNow = (g.director && g.director.level) || p.level || 0;
+  const repairAt = CONFIG.items.maxCarry > 0 ? 0.32 : 0.55;
+  const lowHp = !p.wreck && p.ship.hp < p.ship.maxHp * repairAt;
+  const maxOf = (id) => (W[id] && W[id].maxLevel) || 3;
+  const pairs = {};
+  for (const evo of EVOLUTIONS || []) pairs[evo.weapon] = evo.passive;
+  const scoreOf = (c) => {
+    if (c.evolve) return 1e6;
+    const id = c.kind || c.id;
+    if (id === 'repair') return lowHp ? 2e5 : 20;
+    const cur = P[id] || 0;
+    if (cur >= maxOf(id)) return -1e6;
+    let s = 60;
+    const k = pref.indexOf(id);
+    if (k >= 0) s = 1000 - k * 10 + (PASSIVES.has(id) ? 0 : 120);
+    if (PASSIVES.has(id)) {
+      let need = false;
+      for (const [wep, pas] of Object.entries(pairs)) {
+        if (pas === id && (P[wep] || 0) >= (EVO.weaponLv || 2) && cur < (EVO.passiveLv || 1)) need = true;
+      }
+      s += need ? 900 : 40;
+      if (cur === 0 && B4_NEW.has(id)) s += 60;
+    } else if (pairs[id]) {
+      const pc = P[pairs[id]] || 0;
+      if (pc >= (EVO.passiveLv || 1) && cur === (EVO.weaponLv || 2) - 1) s += 700;
+      else if (pc >= (EVO.passiveLv || 1) && cur >= (EVO.weaponLv || 2)) s += 500;
+      if (pc < (EVO.passiveLv || 1) && cur >= (EVO.weaponLv || 2)) s -= 150;
+    }
+    if (id === bot.lastId && bot.streak >= 2) s -= 500;
+    // 验证脚本专用：window.__focusId 指定一张新卡做 10 局定向实录；正常 648 不设置，零影响
+    if (window.__focusId && id === window.__focusId) s += 5000;
+    return s;
+  };
+  // P18-A1 单面板双选：跳过已选/不合法卡，第二张必须选另一张（同 _sim_harness.html 口径）
+  const scores = chs.map((c, i) => {
+    if (!c || c.picked || (g.levelup.pickedSet && g.levelup.pickedSet.has(i))) return -1e7;
+    if (g._choiceLegal && !g._choiceLegal(p, c)) return -1e7;
+    return scoreOf(c);
+  });
+  const unpicked = scores.map((s, i) => (s > -1e6 ? i : -1)).filter((i) => i >= 0);
+  if (!unpicked.length) { g.levelup._hardClose(); return true; }
+  const allDead = scores.every((s) => s <= -1e5);
+  const canReroll = g._freeReroll > 0 && g._rerollState && !g._rerollState.used
+    && bot.rerollLv !== lvNow
+    && (!g.levelup.picksRequired || g.levelup.picksLeft >= g.levelup.picksRequired);
+  if (allDead && canReroll) { bot.rerollLv = lvNow; g._rerollChoices(); return true; }
+  let best = unpicked[0], bestScore = -Infinity;
+  for (const i of unpicked) if (scores[i] > bestScore) { bestScore = scores[i]; best = i; }
+  const picked = chs[best];
+  const pid = picked.kind || picked.id;
+  if (pid === bot.lastId) bot.streak += 1; else { bot.lastId = pid; bot.streak = 1; }
+  g._pickChoice(best);
+  return true;
+}
+
+function steer(g, p) {
+  const s = p.ship;
+  const lastDx = p.__ldx || 0, lastDy = p.__ldy === undefined ? 1 : p.__ldy;
+  const engage = +(g.__engage || 0);
+  const bossNow = g.boss && g.boss.active ? g.boss : null;
+  const recoverNow = !!bossNow && bossNow.state === 'recover';
+  const fishes = g.fishSchool ? g.fishSchool.fishes : [];
+  const threats = [];
+  for (const f of fishes) {
+    if (f.dead) continue;
+    const dx = f.x - s.x, dy = f.y - s.y;
+    const d = Math.hypot(dx, dy);
+    const r = f.kind === 'puffer' || f.kind === 'angler' ? 270 : 135;
+    if (d < r) threats.push({ dx, dy, d, r, kind: f.kind });
+  }
+  for (const r of (g.mapGen && g.mapGen.map && g.mapGen.map.rocks) || []) {
+    if (!r.tentacle) continue;
+    if (engage >= 1 && recoverNow) continue;
+    const dx = r.x - s.x, dy = r.y - s.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 170) threats.push({ dx, dy, d, r: 170, kind: 'tentacle' });
+  }
+  let orb = null, od = 1e18;
+  for (const o of g.xpOrbs) {
+    const dx = o.x - s.x, dy = o.y - s.y, d2 = dx * dx + dy * dy;
+    if (d2 < od) { od = d2; orb = o; }
+  }
+  let item = null, idist = 1e18;
+  if (CONFIG.items.maxCarry > 0 && p.items.length < CONFIG.items.maxCarry) {
+    for (const n of g.itemNodes || []) {
+      if (n.taken) continue;
+      const dx = n.x - s.x, dy = n.y - s.y, d2 = dx * dx + dy * dy;
+      if (d2 < idist) { idist = d2; item = n; }
+    }
+  }
+  const boss = g.boss && g.boss.active ? g.boss : null;
+  const storm = g.storm || null;
+  const sr = storm ? g.stormRadius() : 0;
+  const m = 260;
+  let bestAng = 0, bestScore = -1e18;
+  const N = 20;
+  for (let k = 0; k < N; k++) {
+    const a = (k / N) * Math.PI * 2;
+    const cx = Math.cos(a), cy = Math.sin(a);
+    let sc = 0;
+    for (const t of threats) {
+      const ux = t.dx / (t.d || 1), uy = t.dy / (t.d || 1);
+      const toward = cx * ux + cy * uy;
+      let w = t.d < 80 ? 4.2 : t.kind === 'puffer' ? 3.2 : t.kind === 'angler' ? 3.0 : t.kind === 'tentacle' ? 3.0 : 2.0;
+      if (engage >= 1 && recoverNow) w *= 0.12;
+      sc -= toward * w * (1 - t.d / (t.r || 240));
+    }
+    if (orb) {
+      const dx = orb.x - s.x, dy = orb.y - s.y, d = Math.hypot(dx, dy) || 1;
+      sc += (cx * dx / d + cy * dy / d) * 1.9;
+    }
+    if (item) {
+      const dx = item.x - s.x, dy = item.y - s.y, d = Math.hypot(dx, dy) || 1;
+      sc += (cx * dx / d + cy * dy / d) * 0.85;
+    }
+    if (storm) {
+      const dx = storm.cx - s.x, dy = storm.cy - s.y, d = Math.hypot(dx, dy) || 1;
+      const w = d > sr * 0.72 ? 2.6 : 0.15;
+      sc += (cx * dx / d + cy * dy / d) * w;
+    }
+    if (boss) {
+      const dx = boss.x - s.x, dy = boss.y - s.y, d = Math.hypot(dx, dy) || 1;
+      const ux = dx / d, uy = dy / d;
+      const towardBoss = cx * ux + cy * uy;
+      if (boss.state === 'recover') {
+        const w = engage >= 1 ? 4.0 : 1.5;
+        const near = engage >= 1 ? 60 : 150;
+        if (d > near) sc += towardBoss * w;
+      } else if (engage >= 2 && (boss.state === 'telegraph' || boss.state === 'sweep' || boss.state === 'rise')) {
+        const ring = 350;
+        if (d > ring + 40) sc += towardBoss * 3.2;
+        else if (d < ring - 40) sc -= towardBoss * 3.2;
+      } else if (d < 480) {
+        sc -= towardBoss * (boss.state === 'sweep' || boss.state === 'telegraph' ? 4.0 : 2.8);
+      }
+    }
+    if (s.x < m) sc += cx * 1.5;
+    if (s.x > CONFIG.world.width - m) sc -= cx * 1.5;
+    if (s.y < m) sc += cy * 1.5;
+    if (s.y > CONFIG.world.height - m) sc -= cy * 1.5;
+    sc += 0.28 * (cx * lastDx + cy * lastDy);
+    if (sc > bestScore) { bestScore = sc; bestAng = a; }
+  }
+  p.__ldx = Math.cos(bestAng);
+  p.__ldy = Math.sin(bestAng);
+  g.input.channels[p.id] = { active: true, dx: p.__ldx, dy: p.__ldy, mag: 1 };
+
+  // 验证脚本专用：模拟会按冲刺键的玩家（用于暗流锚等冲刺联动 10 局实录）；正常 648 不开启
+  if (window.__verifyDash && p.actions && p.actions.dashCd <= 0 && s.hp > 0) {
+    const tNow = g.director ? g.director.time : 0;
+    const nearDash = threats.some((t) => t.d < 150);
+    if (nearDash || (tNow - (p.__dashAt || -9)) > 4.2) {
+      p.__dashAt = tNow;
+      g._tryDash(p);
+    }
+  }
+
+  if (p.skill && p.skill.cd <= 0) {
+    let near = 0;
+    for (const t of threats) if (t.d < 140) near++;
+    const bossClose = boss && boss.state === 'recover' && Math.hypot(boss.x - s.x, boss.y - s.y) < 280;
+    if (near >= 2 || bossClose || s.hp < s.maxHp * 0.6) g._castSkill(p);
+  }
+  if (p.items.length && p.itemCd <= 0) {
+    const hurt = s.hp < s.maxHp * 0.82;
+    const bossWindow = boss && boss.state === 'recover';
+    const close = threats.some((t) => t.d < 180);
+    const surgeSoon = g.director.time >= 118 && g.director.time <= 128;
+    if (bossWindow && p.items.includes('powder')) {
+      g._useItem(p, p.items.indexOf('powder'));
+    } else if (hurt || (surgeSoon && s.hp < s.maxHp * 0.92)) {
+      const hi = p.items.findIndex((k) => k === 'repair' || k === 'raft' || k === 'ghost');
+      g._useItem(p, hi >= 0 ? hi : 0);
+    } else if (bossWindow || close) {
+      g._useItem(p, 0);
+    }
+  }
+}
+
+let game = null;
+let LAST_LOG = null;
+window.__sim = {
+  version: SIM_VERSION,
+  boot() {
+    try {
+      try { localStorage.clear(); } catch (e) {}
+      game = new Game(canvas, tt.getSystemInfoSync());
+      window.__game = game;
+      return { ok: true, version: SIM_VERSION, scene: game.scene };
+    } catch (e) {
+      return { ok: false, msg: String((e && e.stack) || e), errs: window.__errs };
+    }
+  },
+  run(opts = {}) {
+    const arch = opts.arch || 'gunner';
+    const seed = String(opts.seed || 'sim1');
+    const noItems = !!opts.noItems;
+    const ship = opts.ship || 'sail';
+    const mode = opts.mode || 'solo';
+    const errStart = window.__errs.length;
+    if (!game) return { ok: false, error: 'not booted' };
+    CONFIG.items.maxCarry = noItems ? 0 : 2;
+    if (opts.pityAt != null) CONFIG.evolution.pityAt = Number(opts.pityAt);
+    try {
+      game.seed = seed;
+      game.__attrAlloc = false;
+      game.__engage = 2;
+      game.restart();
+      game._worldReady = true;
+      game._bake = null;
+      const si = game.menu.ships.findIndex((s) => s.id === ship);
+      game.menu.selectedShip = si >= 0 ? si : 0;
+      const mi = (game.menu.modes || []).findIndex((m) => m.id === mode);
+      if (mi >= 0) game.menu.selectedMode = mi;
+      game.startRun();
+      game.__bot = { lastId: null, streak: 0, rerollLv: -1 };
+    } catch (e) {
+      return { ok: false, error: String((e && e.stack) || e), errs: window.__errs.slice(errStart) };
+    }
+    const p = game.players[0];
+    // 关掉纯表现子系统（方式与历史口径一致，不改玩法结算）
+    game.sound.update = () => {};
+    game.sound.play = () => {};
+    game.sound.setTheme = () => {};
+    game.hud.update = () => {};
+    game.fx.update = () => {};
+    game.seaLife.update = () => {};
+    game._updateWakes = () => {};
+    game._updateUltRings = () => {};
+    if (game.telemetry) { game.telemetry.event = () => {}; game.telemetry.flush = () => {}; }
+    // 事件记录：保留原 onEvent（不渲染），另记道具组合
+    const itemCombos = {};
+    const banners = [];
+    const panelLog = [];
+    const pickLog = [];
+    const rerollLog = [];
+    const evolveLog = [];
+    const hullmodLog = [];
+    const encounterLog = [];
+    const bossLog = [];
+    const milestones = {};
+    const activityT = [];
+    const noteAct = () => { activityT.push(+(game.director ? game.director.time : 0).toFixed(2)); };
+    const origOnEvent = game.hud.onEvent.bind(game.hud);
+    game.hud.onEvent = (e) => {
+      if (e && e.type === 'banner') {
+        const item = { t: +(game.director.time || 0).toFixed(1), text: e.text, tipKey: e.tipKey || null };
+        banners.push(item);
+        if (e.tipKey) milestones['tip_' + e.tipKey] = item.t;
+        noteAct();
+      }
+      if (e && e.type === 'item' && /组合/.test(e.text || '')) {
+        const k = (e.text.match(/组合 · ([^ ·]+)/) || [])[1] || 'combo';
+        itemCombos[k] = (itemCombos[k] || 0) + 1;
+      }
+      try { origOnEvent(e); } catch (err) { /* 仿真不因表现层报错中断 */ }
+    };
+    // 遥测：面板数 / 选择数 / 单级面板分布 / 首次升级
+    let panels = 0, picks = 0, firstPanelT = null, rerolls = 0;
+    const panelsByLevel = {};
+    const panelChoicesHist = {};
+    const levelAtOpen = {};
+    const origOpen = game.levelup.open.bind(game.levelup);
+    game.levelup.open = (choices, ...rest) => {
+      panels++;
+      const n = Array.isArray(choices) ? choices.length : 0;
+      panelChoicesHist[n] = (panelChoicesHist[n] || 0) + 1;
+      const lv = game.players[0] ? game.players[0].level : 0;
+      panelsByLevel[lv] = (panelsByLevel[lv] || 0) + 1;
+      levelAtOpen[lv] = true;
+      const t = +(game.director.time || 0).toFixed(2);
+      if (firstPanelT == null) firstPanelT = t;
+      const opts = rest[4] || {};
+      const hint = rest[3] || '';
+      const chs = (Array.isArray(choices) ? choices : []).map((c) => c ? ({
+        id: c.id, kind: c.kind, title: c.title, rule: c.rule || c.desc || '',
+        level: c.level || '', verb: c.verb || '', evolve: !!c.evolve, branch: !!c.branch,
+        pity: !!c.pity, hullmod: !!c.hullmod, encounter: !!c.encounter, icon: c.icon || '',
+      }) : null);
+      panelLog.push({ n: panels, t, lv, source: opts.kind || 'level', hint, picksRequired: 1, choices: chs });
+      if (opts.kind === 'pity' && milestones.firstPityPanel == null) milestones.firstPityPanel = t;
+      if (milestones.firstUpgradePanel == null) milestones.firstUpgradePanel = t;
+      noteAct();
+      const r = origOpen(choices, ...rest);
+      return r;
+    };
+    const origPick = game._pickChoice.bind(game);
+    game._pickChoice = (idx) => {
+      const lv = game.levelup;
+      const ch = lv && lv.choices ? lv.choices[idx] : null;
+      const p0 = game.players[0];
+      const t = +(game.director.time || 0).toFixed(2);
+      const before = { id: ch && ch.id, title: ch && ch.title, rule: ch && (ch.rule || ch.desc), kind: ch && (ch.kind || ch.id),
+        evolve: !!(ch && ch.evolve), branch: !!(ch && ch.branch), pity: !!(ch && ch.pity), hullmod: !!(ch && ch.hullmod) };
+      const ok = origPick(idx);
+      if (ok) {
+        picks++;
+        pickLog.push({ t, panel: panels, ...before, source: lv ? lv.kind : null, lv: p0 ? p0.level : null });
+        noteAct();
+        if (before.kind && milestones['pick_' + before.kind] == null) milestones['pick_' + before.kind] = t;
+        if (before.evolve && milestones.firstEvoPick == null) milestones.firstEvoPick = t;
+        if (before.hullmod && milestones.firstHullmodPick == null) milestones.firstHullmodPick = t;
+      }
+      return ok;
+    };
+    const origReroll = game._rerollChoices.bind(game);
+    game._rerollChoices = () => {
+      const st = game._rerollState;
+      const before = { t: +(game.director.time || 0).toFixed(2), panel: panels, free: !!(st && st.free), usedBefore: !!(st && st.used) };
+      const r = origReroll();
+      if (!before.usedBefore) { rerolls++; rerollLog.push(before); noteAct(); }
+      return r;
+    };
+    const origEvolve = game._evolve.bind(game);
+    game._evolve = (player, kind, variant) => {
+      const t = +(game.director.time || 0).toFixed(2);
+      const ret = origEvolve(player, kind, variant);
+      evolveLog.push({ t, kind, variant: variant || 'base' });
+      if (milestones.firstEvolve == null) milestones.firstEvolve = t;
+      noteAct();
+      return ret;
+    };
+    const origHull = game._applyHullMod.bind(game);
+    game._applyHullMod = (player, modId) => {
+      const ret = origHull(player, modId);
+      if (ret) {
+        const t = +(game.director.time || 0).toFixed(2);
+        hullmodLog.push({ t, modId, name: (game.__hullNames && game.__hullNames[modId]) || modId });
+        if (milestones.firstHullmod == null) milestones.firstHullmod = t;
+        noteAct();
+      }
+      return ret;
+    };
+    const origEnc = game._applyEncounter.bind(game);
+    game._applyEncounter = (player, ch) => {
+      const t = +(game.director.time || 0).toFixed(2);
+      encounterLog.push({ t, title: ch && ch.title, id: ch && ch.id });
+      if (milestones.firstEncounter == null) milestones.firstEncounter = t;
+      noteAct();
+      return origEnc(player, ch);
+    };
+
+    const DT = 1 / 30;
+    const MAX = 420 * 30; // 慢动作/顿帧会吞掉部分模拟步，留足到 3:00 真实结算
+    let steps = 0;
+    const kills10 = [];
+    let lastKillsMark = 0, nextMarkT = 10;
+    let error = null, lastKills = 0, evacAt = null, bossSeenAt = null, bossKilledAt = null;
+    const secLog = [];
+    let lastSec = -1;
+    game._pending = null;
+    try {
+      for (; steps < MAX; steps++) {
+        if (game.finished) break;
+        if (game.levelup && game.levelup.active) {
+          if (!pickChoice(game, arch)) break;
+          continue;
+        }
+        for (const q of game.players) if (!q.wreck && q.ship.hp > 0) steer(game, q);
+        game.update(DT);
+        const tNow = game.director.time;
+        if (game.director.totalKills > lastKills) {
+          noteAct();
+          lastKills = game.director.totalKills;
+        }
+        if (game.boss && game.boss.active) {
+          if (bossSeenAt == null) { bossSeenAt = +tNow.toFixed(2); bossLog.push({ t: bossSeenAt, ev: 'active' }); noteAct(); }
+          if (game.boss.killed && bossKilledAt == null) { bossKilledAt = +tNow.toFixed(2); bossLog.push({ t: bossKilledAt, ev: 'killed' }); noteAct(); }
+        }
+        if (game.evacuating && evacAt == null) { evacAt = +tNow.toFixed(2); noteAct(); }
+        const sec = Math.floor(tNow);
+        if (sec !== lastSec) {
+          lastSec = sec;
+          secLog.push({ t: sec, kills: game.director.totalKills, fish: game.fishSchool ? game.fishSchool.aliveCount : 0,
+            hp: Math.round(p.ship.hp), lv: p.level, evo: game._evolvedCount ? game._evolvedCount(p) : 0,
+            boss: !!(game.boss && game.boss.active) ? 1 : 0 });
+        }
+        while (nextMarkT <= tNow + 1e-6) {
+          kills10.push(game.director.totalKills - lastKillsMark);
+          lastKillsMark = game.director.totalKills;
+          nextMarkT += 10;
+        }
+      }
+    } catch (e) {
+      error = String((e && e.stack) || e);
+    }
+    const dur = +(game.director ? game.director.time : 0).toFixed(2);
+    activityT.sort((a, b) => a - b);
+    let maxGap = 0, maxGapAt = null, prevT = 0;
+    for (const at of activityT) {
+      if (at < prevT) continue;
+      if (at - prevT > maxGap) { maxGap = at - prevT; maxGapAt = [+prevT.toFixed(2), +at.toFixed(2)]; }
+      prevT = at;
+    }
+    if (dur - prevT > maxGap) { maxGap = dur - prevT; maxGapAt = [+prevT.toFixed(2), dur]; }
+    milestones.firstUpgradePanel = milestones.firstUpgradePanel != null ? milestones.firstUpgradePanel : null;
+    milestones.firstCardPick = pickLog.length ? pickLog[0].t : null;
+    milestones.secondCardPick = pickLog.length > 1 ? pickLog[1].t : null;
+    milestones.firstHullmod = milestones.firstHullmod != null ? milestones.firstHullmod : (hullmodLog.length ? hullmodLog[0].t : null);
+    milestones.firstEncounter = milestones.firstEncounter != null ? milestones.firstEncounter : (encounterLog.length ? encounterLog[0].t : null);
+    milestones.bossActive = bossSeenAt;
+    milestones.bossKilled = bossKilledAt;
+    milestones.evacAt = evacAt;
+    milestones.settledAt = game.finished ? dur : null;
+    milestones.firstEvolve = milestones.firstEvolve != null ? milestones.firstEvolve : evolveLog[0] ? evolveLog[0].t : null;
+    LAST_LOG = { panelLog, pickLog, rerollLog, evolveLog, hullmodLog, encounterLog, bossLog, banners, secLog, milestones,
+      maxGap: +maxGap.toFixed(2), maxGapAt, rerolls, kills10,
+      panelsWithPicksNot1: panelLog.filter((p) => p.picksRequired !== 1).length,
+      picksNot1: pickLog.length, totalPanels: panelLog.length };
+    const pend = game._pending || {};
+    const evoNames = (game._evolveNames ? game._evolveNames(p) : []);
+    const weapons = {};
+    for (const id of WEAPON_ORDER) if (p.weapons && p.weapons[id] > 0) weapons[id] = p.weapons[id];
+    const passives = {};
+    for (const id of PASSIVES) if (p.weapons && p.weapons[id] > 0) passives[id] = p.weapons[id];
+    const levelsGained = Math.max(0, (p.level || 1) - 1);
+    const panelHist = {};
+    for (const lv of Object.keys(panelsByLevel)) {
+      const n = panelsByLevel[lv];
+      panelHist[n] = (panelHist[n] || 0) + 1;
+    }
+    const marks = (game._levelMarks || []).slice();
+    const firstNaturalLevelT = marks.length ? marks[0].t : null;
+    return {
+      ok: !error,
+      error,
+      seed, arm: noItems ? 'noitems' : 'items', arch, ship, mode,
+      simVersion: SIM_VERSION,
+      win: !!pend.win,
+      finished: !!game.finished,
+      duration: +(game.director ? game.director.time : 0).toFixed(2),
+      causeKey: pend.causeKey || null,
+      cause: pend.cause || null,
+      kills: game.director ? game.director.totalKills : 0,
+      level: p.level,
+      levelsGained,
+      firstLevelAt: firstNaturalLevelT,
+      firstPanelAt: firstPanelT,
+      firstEvoAt: game._firstEvoAt == null ? null : +game._firstEvoAt.toFixed(2),
+      evolutions: game._evolvedCount ? game._evolvedCount(p) : evoNames.length,
+      evoNames,
+      panels,
+      picks,
+      panelsPerLevel: levelsGained > 0 ? +(panels / levelsGained).toFixed(3) : null,
+      picksPerLevel: levelsGained > 0 ? +(picks / levelsGained).toFixed(3) : null,
+      panelHist,
+      panelChoicesHist,
+      weapons,
+      passives,
+      itemCombos,
+      bossKilled: !!game.bossKilled,
+      mapStyle: game.mapGen && game.mapGen.map ? game.mapGen.map.styleId : null,
+      mapTemplate: game.mapGen && game.mapGen.map ? game.mapGen.map.template : null,
+      spectacle: game.spectacle ? {
+        id: game.spectacle.def && game.spectacle.def.id,
+        biome: game.spectacle.biome,
+        state: game.spectacle.state,
+        fired: game.spectacle.stats.fired,
+        activated: game.spectacle.stats.activated,
+        firedAt: game.spectacle.stats.firedAt,
+        stats: game.spectacle.stats,
+      } : null,
+      errs: window.__errs.slice(errStart),
+      steps,
+      milestones,
+      panelLog,
+      pickLog,
+      rerollLog,
+      evolveLog,
+      hullmodLog,
+      encounterLog,
+      bossLog,
+      banners,
+      secLog,
+      kills10,
+      maxGap: LAST_LOG ? LAST_LOG.maxGap : null,
+      maxGapAt: LAST_LOG ? LAST_LOG.maxGapAt : null,
+      rerolls,
+      panelsWithPicksNot1: LAST_LOG ? LAST_LOG.panelsWithPicksNot1 : null,
+    };
+  },
+  info() {
+    return {
+      version: SIM_VERSION,
+      weapons: (WEAPON_ORDER || []).slice(),
+      evolutions: (EVOLUTIONS || []).map((e) => `${e.weapon}->${e.passive}:${e.name}`),
+      ships: (CONFIG.ships || []).map((s) => s.id),
+      picksPerLevelConfig: CONFIG.progression.picksPerLevel,
+      goals: CONFIG.progression,
+    };
+  },
+};
+window.__boot = () => window.__sim.boot();
+window.__runSim = (o) => window.__sim.run(o);
+</script>
+</body>
+</html>

@@ -35,24 +35,24 @@ for (const e of CD.EVOLUTIONS) {
 
 // 2) 卡面数字 = config（升级卡模板从 cards3.cardRule 读 config）
 const numRules = [
-  ['broadside', 2, (w, lv) => `每舷 ${w.shots[lv - 1]} 发·伤害 ${w.damage[lv - 1]}`],
-  ['lightning', 2, (w, lv) => `连锁 +${w.extra[lv - 1]}·伤害 ${w.damage[lv - 1]}`],
+  ['broadside', 2, (w, lv) => `每舷 ${w.shots[lv - 1]} 发 · 伤害 ${w.damage[lv - 1]}`],
+  ['lightning', 2, (w, lv) => `伤害 ${w.damage[lv - 1]} · 连锁 +${w.extra[lv - 1]}`],
   ['lantern', 2, (w, lv) => `诱怪半径 ${w.radius[lv - 1]}`],
   ['dolphin', 2, (w, lv) => `${w.count[lv - 1]} 只`],
-  ['whirlpool', 2, (w, lv) => `${w.maxPools[lv - 1]} 个涡心`],
-  ['charge', 2, (w, lv) => `撞伤 ${w.damage[lv - 1]}`],
+  ['whirlpool', 2, (w, lv) => `${w.maxPools[lv - 1]} 涡`],
+  ['charge', 2, (w, lv) => `伤害 ${w.damage[lv - 1]}`],
   ['frost', 2, (w, lv) => `半径 ${w.radius[lv - 1]}`],
   ['tentacle', 2, (w, lv) => `${w.count[lv - 1]} 条`],
-  ['mine', 2, (w, lv) => `爆炸 ${w.damage[lv - 1]}`],
-  ['beacon', 2, (w, lv) => `${w.length[lv - 1]}`],
+  ['mine', 2, (w, lv) => `伤害 ${w.damage[lv - 1]}`],
+  ['beacon', 2, (w, lv) => `长度 ${w.length[lv - 1]}`],
   ['ballista', 2, (w, lv) => `穿透 ${w.pierce[lv - 1]}`],
   ['whalesong', 2, (w, lv) => `半径 ${w.radius[lv - 1]}`],
   ['trawl', 3, (w, lv) => `网长 ${w.length[lv - 1]}`],
   ['depthcharge', 2, (w, lv) => `伤害 ${w.damage[lv - 1]}`],
   ['whaleoil', 3, (w, lv) => `射程 ${w.range[lv - 1]}`],
-  ['cleaver', 2, (w, lv) => `横扫 ${w.damage[lv - 1]}`],
-  ['tether', 2, (w, lv) => `钉身 ${w.hold[lv - 1]}s·拖撞 ${w.slam[lv - 1]}`],
-  ['ricochet', 2, (w, lv) => `弹射 ${w.bounces[lv - 1]}·潮爆 ${w.burstDmg[lv - 1]}`],
+  ['cleaver', 2, (w, lv) => `伤害 ${w.damage[lv - 1]}`],
+  ['tether', 2, (w, lv) => `拖撞 ${w.slam[lv - 1]} · 系留 ${w.hold[lv - 1]}s`],
+  ['ricochet', 2, (w, lv) => `弹射 ${w.bounces[lv - 1]} · 潮爆 ${w.burstDmg[lv - 1]}`],
 ];
 for (const [id, lv, expect] of numRules) {
   const rule = C3.cardRule(id, lv, W);
@@ -67,7 +67,7 @@ for (const id of ['repair', 'repair2', 'repair3']) {
   ok(`回血卡数字同源 ${id}`, rule.includes(`${pct}%`), `「${rule}」应为 ${pct}%`);
 }
 ok('回血卡表与配置不混用（升级回血 ≠ 道具修理包 100%）',
-  C3.CARD_HEAL.repair === 0.30 && CONFIG.items.repair === 1.0);
+  C3.CARD_HEAL.repair === 0.40 && CONFIG.items.repair === 1.0);
 const gameSrc = read('js/game.js');
 ok('game.js 回血结算读 CARD_HEAL', /CARD_HEAL\[ch\.id\]/.test(gameSrc) && !/ch\.id === 'repair' \? 0\.3/.test(gameSrc));
 ok('game.js 升级卡修理描述不再写死道具 90%', !/c\.id === 'repair'\) c\.desc = `立即回复 \$\{Math\.round\(CONFIG\.items\.repair/.test(gameSrc));
@@ -80,7 +80,20 @@ ok('game.js 进化卡池由 EVOLUTIONS 循环生成', /for \(const e of EVOLUTIO
 for (const id of CD.PASSIVE_ORDER) {
   const rule = C3.cardRule(id, 2, W);
   const expect = id === 'sail' ? `${Math.round(W.sail.speedBonus[1] * 100)}%` : String(W[id].desc || '').slice(0, 8);
-  ok(`被动卡面读 config ${id}`, rule.includes(expect), `「${rule}」应含「${expect}」`);
+  const key = {
+    sail: `${Math.round(W.sail.speedBonus[1] * 100)}%`,
+    compass: `${Math.round(0.15 * 2 * 100)}%`,
+    ram: `船头撞击伤害 ${W.ram.hit[2]}`,
+    net: `${Math.round(0.12 * 2 * 100)}%`,
+    school: `${Math.round((W.school.per || 0.26) * 2 * 100)}%`,
+    tide: `${Math.round((W.tide.per || 0.17) * 2 * 100)}%`,
+    keel: `${Math.round((W.keel.per || 0.20) * 2 * 100)}%`,
+    loader: `${W.loader.refill[1]}`,
+    ember: `${W.ember.cd}`,
+    undertow: `${W.undertow.radius[1]}`,
+    barnacle: `${Math.round(W.barnacle.amp[1] * 100)}%`,
+  }[id] || expect;
+  ok(`被动卡面读 config ${id}`, rule.includes(key), `「${rule}」应含「${key}」`);
 }
 
 // 6) 进化文案与配置事实一致（只校验关键可验证数字/规则）

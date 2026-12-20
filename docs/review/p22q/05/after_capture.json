@@ -1,0 +1,200 @@
+{
+  "shots": {
+    "menu": "/workspace/repo/docs/review/p22q/05/after_menu_960x540.png",
+    "prep": "/workspace/repo/docs/review/p22q/05/after_prep_960x540.png",
+    "run_3s": "/workspace/repo/docs/review/p22q/05/after_run_3s_960x540.png",
+    "tip_6s": "/workspace/repo/docs/review/p22q/05/after_tip_6s_960x540.png",
+    "tip_18s": "/workspace/repo/docs/review/p22q/05/after_tip_18s_960x540.png",
+    "result": "/workspace/repo/docs/review/p22q/05/after_result_960x540.png"
+  },
+  "flow": {
+    "clicks_to_control": 2,
+    "prep_ms": 8.8,
+    "sail_ms": 14.8,
+    "total_ms": 698.8,
+    "tutorial_active": true,
+    "banners": [
+      {
+        "t": 0.03,
+        "text": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+        "tipKey": null
+      },
+      {
+        "t": 2.77,
+        "text": "船型规则 · 帆船 · 顺浪时舷炮每轮追射一轮",
+        "tipKey": null
+      },
+      {
+        "t": 3.03,
+        "text": "拖动转向 · 侧舷自动开炮；右下冲撞 0.28 秒免伤 · 大招 1.2 秒无敌",
+        "tipKey": "control"
+      },
+      {
+        "t": 5.67,
+        "text": "性能自动降级 · 海面细节降低",
+        "tipKey": null
+      },
+      {
+        "t": 8.03,
+        "text": "活到 2:45 撤离，把这一潮带回来的东西带回港 · 撑到 2:45 撤离",
+        "tipKey": "target"
+      },
+      {
+        "t": 13.03,
+        "text": "物资刷新 · 海面浮起新的补给",
+        "tipKey": null
+      }
+    ],
+    "help_overlay": false
+  },
+  "levelup": {
+    "std": {
+      "choices": [
+        {
+          "id": "broadside",
+          "title": "舷侧火炮",
+          "rule": "贴舷齐射：每舷 3 发 · 伤害 7",
+          "desc": "贴舷齐射：每舷 3 发 · 伤害 7",
+          "level": "Lv1 → Lv2",
+          "evolve": false,
+          "branch": false
+        },
+        {
+          "id": "cleaver",
+          "title": "获得 斩浪斧",
+          "rule": "蓄势横扫：伤害 25 · 射程 122",
+          "desc": "蓄势横扫：伤害 25 · 射程 122",
+          "level": "新武器 · 蓄势",
+          "evolve": false,
+          "branch": false
+        },
+        {
+          "id": "sail",
+          "title": "风帆",
+          "rule": "顺风提速：航速 +6% · 冲刺冷却 -0.06s",
+          "desc": "顺风提速：航速 +6% · 冲刺冷却 -0.06s",
+          "level": "Lv0 → Lv1",
+          "evolve": false,
+          "branch": false
+        }
+      ],
+      "violations": []
+    },
+    "fork_1280x720": {
+      "choices": [
+        {
+          "id": "evolveBroadsideBranch",
+          "title": "分支进化 · 裂浪重炮",
+          "rule": "单舷 5 发重炮 · 伤害 ×2.25 · 穿透 4；震湿拖慢，放弃扇面",
+          "desc": "单舷 5 发重炮 · 伤害 ×2.25 · 穿透 4；震湿拖慢，放弃扇面",
+          "level": "形态质变",
+          "evolve": true,
+          "branch": true
+        },
+        {
+          "id": "evolveBroadside",
+          "title": "进化 · 连环炮阵",
+          "rule": "每舷扇形 5 连发；炮弹引燃，油污遇火爆燃",
+          "desc": "每舷扇形 5 连发；炮弹引燃，油污遇火爆燃",
+          "level": "形态质变",
+          "evolve": true,
+          "branch": false
+        },
+        {
+          "id": "tether",
+          "title": "获得 缚潮索",
+          "rule": "甩索钩鱼：拖撞 18 · 系留 3.1s",
+          "desc": "甩索钩鱼：拖撞 18 · 系留 3.1s",
+          "level": "新武器 · 拖拽控制",
+          "evolve": false,
+          "branch": false
+        }
+      ],
+      "violations": []
+    },
+    "fork_390x844": {
+      "choices": [
+        {
+          "id": "evolveBroadsideBranch",
+          "title": "分支进化 · 裂浪重炮",
+          "rule": "单舷 5 发重炮 · 伤害 ×2.25 · 穿透 4；震湿拖慢，放弃扇面",
+          "desc": "单舷 5 发重炮 · 伤害 ×2.25 · 穿透 4；震湿拖慢，放弃扇面",
+          "level": "形态质变",
+          "evolve": true,
+          "branch": true
+        },
+        {
+          "id": "evolveBroadside",
+          "title": "进化 · 连环炮阵",
+          "rule": "每舷扇形 5 连发；炮弹引燃，油污遇火爆燃",
+          "desc": "每舷扇形 5 连发；炮弹引燃，油污遇火爆燃",
+          "level": "形态质变",
+          "evolve": true,
+          "branch": false
+        },
+        {
+          "id": "tether",
+          "title": "获得 缚潮索",
+          "rule": "甩索钩鱼：拖撞 18 · 系留 3.1s",
+          "desc": "甩索钩鱼：拖撞 18 · 系留 3.1s",
+          "level": "新武器 · 拖拽控制",
+          "evolve": false,
+          "branch": false
+        }
+      ],
+      "violations": []
+    },
+    "fork_960x540": {
+      "choices": [
+        {
+          "id": "evolveBroadsideBranch",
+          "title": "分支进化 · 裂浪重炮",
+          "rule": "单舷 5 发重炮 · 伤害 ×2.25 · 穿透 4；震湿拖慢，放弃扇面",
+          "desc": "单舷 5 发重炮 · 伤害 ×2.25 · 穿透 4；震湿拖慢，放弃扇面",
+          "level": "形态质变",
+          "evolve": true,
+          "branch": true
+        },
+        {
+          "id": "evolveBroadside",
+          "title": "进化 · 连环炮阵",
+          "rule": "每舷扇形 5 连发；炮弹引燃，油污遇火爆燃",
+          "desc": "每舷扇形 5 连发；炮弹引燃，油污遇火爆燃",
+          "level": "形态质变",
+          "evolve": true,
+          "branch": false
+        },
+        {
+          "id": "tether",
+          "title": "获得 缚潮索",
+          "rule": "甩索钩鱼：拖撞 18 · 系留 3.1s",
+          "desc": "甩索钩鱼：拖撞 18 · 系留 3.1s",
+          "level": "新武器 · 拖拽控制",
+          "evolve": false,
+          "branch": false
+        }
+      ],
+      "violations": []
+    },
+    "reroll_pity": {
+      "pendingAfterPity": true,
+      "first": [
+        "sail",
+        "pityEvolve:broadside",
+        "pityEvolve:broadside:branch"
+      ],
+      "after": [
+        "pityEvolve:broadside",
+        "pityEvolve:broadside:branch",
+        "sail"
+      ],
+      "beforeFree": 1,
+      "freeAfter": 0,
+      "pityUsedLater": true,
+      "stillHasPity": true,
+      "kind": "pity",
+      "used": true
+    }
+  },
+  "flow_video": "/workspace/repo/docs/review/p22q/05/after_first_run_flow.mp4"
+}

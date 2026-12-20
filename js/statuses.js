@@ -168,9 +168,11 @@ class StatusSystem {
     const events = ctx.events || [];
     const pid = p.playerId != null ? p.playerId : (ctx.playerId != null ? ctx.playerId : 0);
     const ictx = { ...ctx, playerId: pid, fishes, events, x: p.x, y: p.y };
+    const oilK = (ctx.mods && ctx.mods.oilMul) || 1;
+    const igniteR = STATUS.oil.igniteRadius * oilK;
     for (const f of fishes) {
       if (f.dead) continue;
-      const rr = STATUS.oil.igniteRadius + (f.radius || 0);
+      const rr = igniteR + (f.radius || 0);
       if ((f.x - p.x) ** 2 + (f.y - p.y) ** 2 > rr * rr) continue;
       this._hitFish(f, STATUS.oil.igniteDmg, ictx, KILL_SRC.ignite, true);
       if (!f.dead) {
@@ -180,7 +182,7 @@ class StatusSystem {
       }
     }
     this._text(ictx, '油污爆燃', 'oilfire', '#ffb06a');
-    this._fx({ kind: 'oilfire', x: p.x, y: p.y, r: STATUS.oil.igniteRadius, life: 0.55, seed: Math.random() * 9 });
+    this._fx({ kind: 'oilfire', x: p.x, y: p.y, r: igniteR, life: 0.55, seed: Math.random() * 9 });
   }
 
   
