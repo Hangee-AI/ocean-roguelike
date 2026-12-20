@@ -3,7 +3,96 @@
 
 import { getThemeId } from './theme.js';
 import { COLOR as C, alpha as tokAlpha } from './design/tokens.js';
+import { MENU_BG_MANIFEST } from './menubgmanifest.js';
 const DPR_MAX = 2;
+
+// P24 主菜单轮换背景：美术线 docs/P24/bg/manifest.json 全分支未找到，
+// 先用视觉线已生成的 4 张 1280×720 暗黑海面运行时图；每张另备 960×540 低档图。
+// 后续交付可注入 globalThis.__P24_MENU_BG_MANIFEST__ 或调用 setManifest()（hi/lo/layers 均兼容）。
+const MENU_BG_HOLD = 10;
+const MENU_BG_FADE = 1.8;
+const MENU_BG_DEFAULT = MENU_BG_MANIFEST;
+
+function clampNum(v, min, max) {
+  return v < min ? min : v > max ? max : v;
+}
+
+function smooth01(v) {
+  const k = clampNum(v, 0, 1);
+  return k * k * (3 - 2 * k);
+}
+
+function pickSrc(entry, low) {
+  if (!entry) return null;
+  if (typeof entry === 'string') return entry;
+  const keys = low
+    ? ['lo', 'low', 'sd', 'small', '960', '844', '1280']
+    : ['hi', 'high', 'hd', 'large', '1920', '1080', '1280'];
+  for (const k of keys) {
+    if (typeof entry[k] === 'string' && entry[k]) return entry[k];
+  }
+  const res = entry.resolutions || entry.res;
+  if (res && typeof res === 'object') {
+    for (const k of keys) {
+      if (typeof res[k] === 'string' && res[k]) return res[k];
+    }
+    const vals = Object.keys(res).sort((a, b) => Number(a) - Number(b))
+      .map((k) => res[k]).filter((v) => typeof v === 'string' && v);
+    if (vals.length) return low ? vals[0] : vals[vals.length - 1];
+  }
+  for (const k of ['src', 'file', 'path', 'image']) {
+    if (typeof entry[k] === 'string' && entry[k]) return entry[k];
+  }
+  return null;
+}
+
+function normalizeScene(sc, idx) {
+  if (!sc) return null;
+  if (typeof sc === 'string') {
+    return {
+      id: `scene${idx}`, label: `scene${idx}`, entry: sc, layers: null,
+      focus: { x: 0.5, y: 0.5 }, lamp: null, lamps: null, beam: null, fog: true, near: true,
+    };
+  }
+  if (typeof sc !== 'object') return null;
+  const id = String(sc.id || sc.scene || sc.sceneId || `scene${idx}`);
+  const rawLayers = Array.isArray(sc.layers) ? sc.layers : null;
+  const layers = rawLayers && rawLayers.length ? rawLayers.map((l, li) => {
+    const name = String(l.id || l.name || l.role || `layer${li}`);
+    return {
+      id: name,
+      depth: Number.isFinite(+l.depth) ? +l.depth : (li === 0 ? 0.3 : li === 1 ? 0.62 : 0.95),
+      parallax: l.parallax !== false,
+      fog: l.fog === true || /fog|mist|cloud/i.test(name),
+      light: l.light === true || /lamp|light|glow/i.test(name),
+      entry: l,
+    };
+  }) : null;
+  return {
+    id,
+    label: sc.label || sc.title || id,
+    entry: sc,
+    layers,
+    focus: sc.focus && Number.isFinite(+sc.focus.x) ? { x: +sc.focus.x, y: +sc.focus.y } : { x: 0.5, y: 0.5 },
+    lamp: sc.lamp || null,
+    lamps: Array.isArray(sc.lamps) ? sc.lamps : null,
+    beam: sc.beam || null,
+    fog: sc.fog !== false,
+    near: sc.near !== false,
+  };
+}
+
+function normalizeManifest(m) {
+  if (!m) return null;
+  const raw = Array.isArray(m) ? m : (m.scenes || m.items || m.backgrounds || []);
+  if (!Array.isArray(raw)) return null;
+  const scenes = raw.map(normalizeScene).filter(Boolean);
+  if (!scenes.length) return null;
+  const rot = (!Array.isArray(m) && m.rotation) || {};
+  const hold = clampNum(Number.isFinite(+rot.hold) ? +rot.hold : MENU_BG_HOLD, 8, 12);
+  const fade = clampNum(Number.isFinite(+rot.fade) ? +rot.fade : MENU_BG_FADE, 0.6, 4);
+  return { version: m.version || 'custom', hold, fade, scenes };
+}
 
 function makeCanvas(w, h) {
   let c = null;
@@ -27,6 +116,7 @@ export class MenuBackdrop {
   constructor(images, theme, opts = {}) {
     this.images = images || null;
     this.theme = theme || getThemeId();
+    this.settings = opts.settings || null;
     
     const t = opts.tier || (images && images.low ? 'low' : 'high');
     this.tier = t === 'low' || t === 'mid' ? t : 'high';
@@ -39,7 +129,42 @@ export class MenuBackdrop {
     this.glow = null;    
     this.beam = null;    
     this._artAt = -1;    
+    this._clock = 0;
+    this._lastT = null;
+    this.paused = false;
+    this._fogStrips = null;
+    this._cache = new Map();
+    this._lastSceneIndex = 0;
+    this._frameLayers = { far: { dx: 0, dy: 0, zoom: 1 }, mid: { dx: 0, travel: 0, speed: 0 }, near: { dx: 0, travel: 0, speed: 0 }, light: { breath: 0, lamps: 0 } };
+    const extManifest = opts.manifest || (typeof globalThis !== 'undefined' && globalThis.__P24_MENU_BG_MANIFEST__) || null;
+    const man = normalizeManifest(extManifest || MENU_BG_DEFAULT);
+    this._scenes = man ? man.scenes : null;
+    this._rotation = { hold: man ? man.hold : MENU_BG_HOLD, fade: man ? man.fade : MENU_BG_FADE };
+    this._artPkgReady = !(this.images && typeof this.images.ensureArtPackage === 'function');
+    this.debugState = {
+      version: man ? man.version : MENU_BG_DEFAULT.version,
+      tier: this.tier, quality: this.quality, paused: false, reducedMotion: false, parallax: true,
+      rotation: { hold: this._rotation.hold, fade: this._rotation.fade, cycle: this._rotation.hold * (this._scenes ? this._scenes.length : 0), sceneCount: this._scenes ? this._scenes.length : 0 },
+      scene: { from: 0, to: 0, index: 0, id: this._scenes && this._scenes[0] ? this._scenes[0].id : 'keyart', rem: 0, fadeProgress: 0, transitioning: false, fadeAlpha: 1 },
+      layers: this._frameLayers,
+      memory: { residentScenes: 0, residentImages: 0, cache: [] },
+      artReady: this._artPkgReady,
+    };
     this.stats = { n: 0, total: 0, max: 0, samples: [] };
+    if (this._scenes && this._scenes.length) {
+      if (this.images && typeof this.images.ensureArtPackage === 'function') {
+        this.images.ensureArtPackage().then((ok) => {
+          this._artPkgReady = !!ok;
+          this._resetSceneCache();
+          this._prefetch(0);
+        }).catch(() => {
+          this._artPkgReady = true;
+          this._prefetch(0);
+        });
+      } else {
+        this._prefetch(0);
+      }
+    }
   }
 
   resize(w, h) {
@@ -49,6 +174,7 @@ export class MenuBackdrop {
     this.cloud = null;
     this.scrim = null;
     this._inkSea = null;
+    this._fogStrips = null;
     if (this.theme === 'B') this.static = this._buildPaper();
     if (this.theme === 'A') this.cloud = this._buildCloud();
   }
@@ -64,17 +190,238 @@ export class MenuBackdrop {
     this.scrim = null;
     this.glow = null;
     this.beam = null;
+    this._fogStrips = null;
+    this._resetSceneCache();
+    if (this._artPkgReady && this._scenes && this._scenes.length) this._prefetch(this._lastSceneIndex);
+  }
+
+  setPaused(paused) {
+    const p = !!paused;
+    if (p === this.paused) return;
+    this.paused = p;
+    if (!p) this._lastT = null;
+  }
+
+  setManifest(manifest) {
+    const man = normalizeManifest(manifest);
+    if (!man) return false;
+    this._rotation = { hold: man.hold, fade: man.fade };
+    this._scenes = man.scenes;
+    this._resetSceneCache();
+    if (this._artPkgReady) this._prefetch(0);
+    return true;
   }
 
   resetStats() {
     this.stats = { n: 0, total: 0, max: 0, samples: [] };
   }
 
+  _tickClock(rawT) {
+    if (this.paused) return this._clock;
+    if (this._lastT == null) {
+      this._clock = rawT;
+      this._lastT = rawT;
+      return this._clock;
+    }
+    const dt = rawT - this._lastT;
+    if (dt < -0.5 || dt > 0.5) this._clock = rawT;
+    else if (dt > 0) this._clock += dt;
+    this._lastT = rawT;
+    return this._clock;
+  }
+
+  _reducedMotion() {
+    try {
+      if (typeof matchMedia === 'function') {
+        if (!this._motionQuery) this._motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+        if (this._motionQuery && this._motionQuery.matches) return true;
+      }
+    } catch (e) {  }
+    const s = this.settings;
+    return !!(s && (s.reduceMotion || (s.reduceFx && s.reduceShake)));
+  }
+
+  _sceneSrc(rec) {
+    const low = this.quality === 0 || !!(this.images && this.images.low);
+    return pickSrc(rec.scene.entry, low);
+  }
+
+  _loadImg(src, ok, fail) {
+    let img = null;
+    try {
+      if (typeof tt !== 'undefined' && tt.createImage) img = tt.createImage();
+      else if (typeof Image !== 'undefined') img = new Image();
+    } catch (e) { img = null; }
+    if (!img) { if (fail) fail(); return null; }
+    let done = false;
+    img.onload = () => {
+      if (done) return;
+      done = true;
+      try { img.__ready = true; } catch (e) {  }
+      if (ok) ok(img);
+    };
+    img.onerror = () => {
+      if (done) return;
+      done = true;
+      if (fail) fail();
+    };
+    try { img.src = src; } catch (e) { done = true; if (fail) fail(); }
+    return img;
+  }
+
+  _startLoad(rec) {
+    rec.started = true;
+    if (rec.scene.layers && rec.scene.layers.length) {
+      const layers = rec.scene.layers.map((layer, li) => ({
+        layer, src: pickSrc(layer.entry, this.quality === 0 || !!(this.images && this.images.low)),
+        img: null, ready: false, failed: false, idx: li,
+      }));
+      rec.layers = layers;
+      let need = 0, done = 0;
+      const check = () => {
+        if (done >= need) rec.ready = layers.some((lr) => lr.ready);
+      };
+      for (const lr of layers) {
+        if (!lr.src) { lr.failed = true; continue; }
+        need++;
+        lr.img = this._loadImg(lr.src, (img) => {
+          lr.img = img; lr.ready = true; done++; check();
+        }, () => {
+          lr.failed = true; done++; check();
+        });
+      }
+      if (!need) rec.failed = true;
+      return;
+    }
+    if (!rec.src) { rec.failed = true; return; }
+    rec.img = this._loadImg(rec.src, (img) => {
+      rec.img = img; rec.ready = true;
+    }, () => {
+      rec.failed = true;
+    });
+  }
+
+  _ensureScene(idx) {
+    if (!this._scenes || !this._scenes.length) return null;
+    const n = this._scenes.length;
+    const i = ((idx % n) + n) % n;
+    const scene = this._scenes[i];
+    let rec = this._cache.get(i);
+    if (rec) {
+      const want = pickSrc(scene.entry, this.quality === 0 || !!(this.images && this.images.low));
+      if (!rec.failed && (!want || rec.src === want)) return rec;
+      this._disposeRec(rec);
+      this._cache.delete(i);
+    }
+    rec = { index: i, scene, src: pickSrc(scene.entry, this.quality === 0 || !!(this.images && this.images.low)), img: null, layers: null, ready: false, failed: false, started: false };
+    this._cache.set(i, rec);
+    if (this._artPkgReady) this._startLoad(rec);
+    return rec;
+  }
+
+  _prefetch(idx) {
+    if (!this._artPkgReady || !this._scenes || !this._scenes.length) return;
+    this._ensureScene(idx);
+  }
+
+  _disposeImg(img) {
+    if (!img) return;
+    try { img.onload = null; img.onerror = null; } catch (e) {  }
+    try { if ('src' in img) img.src = ''; } catch (e) {  }
+  }
+
+  _disposeRec(rec) {
+    if (!rec) return;
+    if (rec.img) this._disposeImg(rec.img);
+    if (rec.layers) for (const lr of rec.layers) this._disposeImg(lr.img);
+    rec.img = null; rec.layers = null; rec.ready = false; rec.started = false;
+  }
+
+  _resetSceneCache() {
+    for (const rec of this._cache.values()) this._disposeRec(rec);
+    this._cache.clear();
+  }
+
+  _trimCache(keep) {
+    for (const [k, rec] of [...this._cache.entries()]) {
+      if (keep.has(k)) continue;
+      this._disposeRec(rec);
+      this._cache.delete(k);
+    }
+  }
+
+  _residentScenes() {
+    let n = 0;
+    for (const rec of this._cache.values()) if (rec.ready) n++;
+    return n;
+  }
+
+  _residentImages() {
+    let n = 0;
+    for (const rec of this._cache.values()) {
+      if (rec.img && rec.ready) n++;
+      if (rec.layers) for (const lr of rec.layers) if (lr.ready) n++;
+    }
+    return n;
+  }
+
+  _scenePlan(ct) {
+    const n = this._scenes ? this._scenes.length : 0;
+    if (!n) return { from: 0, to: 0, idx: 0, rem: 0, fadeProgress: 0, alpha: 1, transitioning: false };
+    const hold = this._rotation.hold;
+    const fade = Math.min(this._rotation.fade, hold * 0.8);
+    const total = n * hold;
+    let x = ct % total;
+    if (x < 0) x += total;
+    const idx = Math.floor(x / hold) % n;
+    const rem = x - Math.floor(x / hold) * hold;
+    if (ct > 0 && rem < fade) {
+      const from = (idx - 1 + n) % n;
+      const k = clampNum(rem / fade, 0, 1);
+      return { from, to: idx, idx, rem, fadeProgress: k, alpha: smooth01(k), transitioning: true };
+    }
+    return { from: idx, to: idx, idx, rem, fadeProgress: 0, alpha: 1, transitioning: false };
+  }
+
+  _updateDebug(plan, rawT, ct, parallax, reduced) {
+    const fl = this._frameLayers;
+    const sc = this._scenes || [];
+    this.debugState = {
+      version: this._rotation ? MENU_BG_DEFAULT.version : MENU_BG_DEFAULT.version,
+      ts: +rawT.toFixed(3), clock: +ct.toFixed(3), tier: this.tier, quality: this.quality,
+      paused: this.paused, reducedMotion: reduced, parallax: !!parallax,
+      rotation: {
+        hold: this._rotation.hold, fade: this._rotation.fade,
+        cycle: this._rotation.hold * sc.length, sceneCount: sc.length,
+      },
+      scene: {
+        from: plan.from, to: plan.to, index: plan.to,
+        id: sc[plan.to] ? sc[plan.to].id : 'keyart',
+        rem: +plan.rem.toFixed(3), fadeProgress: +plan.fadeProgress.toFixed(3),
+        transitioning: !!plan.transitioning, fadeAlpha: +plan.alpha.toFixed(3),
+      },
+      layers: {
+        far: { dx: +fl.far.dx.toFixed(2), dy: +fl.far.dy.toFixed(2), zoom: +fl.far.zoom.toFixed(4) },
+        mid: { dx: +(fl.mid.dx || 0).toFixed(2), travel: +(fl.mid.travel || 0).toFixed(2), speed: +(fl.mid.speed || 0).toFixed(2) },
+        near: { dx: +(fl.near.dx || 0).toFixed(2), travel: +(fl.near.travel || 0).toFixed(2), speed: +(fl.near.speed || 0).toFixed(2) },
+        light: { breath: +fl.light.breath.toFixed(3), lamps: fl.light.lamps | 0 },
+      },
+      memory: { residentScenes: this._residentScenes(), residentImages: this._residentImages(), cache: [...this._cache.keys()] },
+      artReady: this._artPkgReady,
+    };
+  }
+
+  getDebugState() {
+    return this.debugState;
+  }
+
   draw(ctx, w, h, t) {
     const t0 = now();
     
     if (w !== this.w || h !== this.h) this.resize(w, h);
-    this._drawA(ctx, w, h, t || 0);
+    const rawT = t || 0;
+    const ct = this._tickClock(rawT);
+    this._drawA(ctx, w, h, ct, rawT);
     const ms = now() - t0;
     const s = this.stats;
     s.n++;
@@ -441,17 +788,347 @@ export class MenuBackdrop {
   }
 
   
-  _drawA(ctx, w, h, t) {
+  _drawA(ctx, w, h, t, rawT) {
+    if (this._scenes && this._scenes.length) {
+      this._drawRotating(ctx, w, h, t, rawT == null ? t : rawT);
+      return;
+    }
+    this._drawKeyartA(ctx, w, h, t, rawT == null ? t : rawT);
+  }
+
+  _drawRotating(ctx, w, h, ct, rawT) {
+    if (this._artAt < 0) this._artAt = rawT;
+    const reduced = this._reducedMotion();
+    const parallax = !reduced && this.quality > 0;
+    const n = this._scenes.length;
+    const base = this.quality === 0 || !!(this.images && this.images.low);
+    this._frameLayers = { far: { dx: 0, dy: 0, zoom: 1 }, mid: { dx: 0, travel: 0, speed: 0 }, near: { dx: 0, travel: 0, speed: 0 }, light: { breath: 0, lamps: 0 }, layers: null };
+
+    const plan = reduced
+      ? { from: 0, to: 0, idx: 0, rem: 0, fadeProgress: 0, alpha: 1, transitioning: false }
+      : this._scenePlan(ct);
+    this._lastSceneIndex = plan.to;
+    const recFrom = this._ensureScene(plan.from);
+    const recTo = plan.transitioning ? this._ensureScene(plan.to) : recFrom;
+    let pre = -1;
+    if (!reduced && !plan.transitioning && plan.rem >= this._rotation.hold - 2.0) {
+      pre = (plan.to + 1) % n;
+      this._ensureScene(pre);
+    }
+    const keep = new Set([plan.from, plan.to]);
+    if (reduced) keep.add(0);
+    if (pre >= 0) keep.add(pre);
+    this._trimCache(keep);
+
+    const fromReady = !!(recFrom && recFrom.ready);
+    const toReady = !!(recTo && recTo.ready);
+    const fromRec = reduced ? this._ensureScene(0) : recFrom;
+    const fadeIn = reduced ? 1 : (rawT > 1.5 ? 1 : Math.min(1, Math.max(0, (rawT - (this._artAt < 0 ? rawT : this._artAt)) / 0.6)));
+
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, C.inkWash);
+    bg.addColorStop(0.5, C.ink);
+    bg.addColorStop(1, C.inkWash);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    let fallback = false;
+    if (reduced) {
+      const rec0 = fromRec;
+      if (rec0 && rec0.ready) {
+        ctx.save();
+        ctx.globalAlpha = 1;
+        this._drawSceneContent(ctx, rec0, w, h, 0, false, 0);
+        ctx.restore();
+      } else {
+        fallback = true;
+      }
+    } else if (fromReady) {
+      ctx.save();
+      ctx.globalAlpha = fadeIn;
+      this._drawSceneContent(ctx, recFrom, w, h, ct, parallax, plan.from);
+      ctx.restore();
+      if (plan.transitioning && toReady && plan.alpha > 0) {
+        ctx.save();
+        ctx.globalAlpha = fadeIn * plan.alpha;
+        this._drawSceneContent(ctx, recTo, w, h, ct, parallax, plan.to);
+        ctx.restore();
+      }
+    } else if (toReady) {
+      ctx.save();
+      ctx.globalAlpha = fadeIn;
+      this._drawSceneContent(ctx, recTo, w, h, ct, parallax, plan.to);
+      ctx.restore();
+    } else {
+      fallback = true;
+    }
+
+    if (fallback) {
+      this._drawKeyartA(ctx, w, h, ct, rawT);
+    } else {
+      if (!this.scrim) this.scrim = this._buildScrim(w, h);
+      if (this.scrim) {
+        ctx.drawImage(this.scrim, 0, 0, w, h);
+      } else {
+        const g2 = ctx.createLinearGradient(0, 0, w * 0.75, 0);
+        g2.addColorStop(0, tokAlpha(C.inkWash, 0.56));
+        g2.addColorStop(0.55, tokAlpha(C.inkWash, 0.34));
+        g2.addColorStop(1, tokAlpha(C.inkWash, 0.10));
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, w, h);
+        this._vignette(ctx, w, h, tokAlpha(C.inkWash, 0.62));
+      }
+    }
+    this._updateDebug(plan, rawT, ct, parallax, reduced);
+  }
+
+  _drawSceneContent(ctx, rec, w, h, t, parallax, idx) {
+    if (!rec) return false;
+    const sc = rec.scene;
+    let drew = false;
+    if (rec.layers && rec.layers.length) {
+      drew = this._drawLayeredScene(ctx, rec, w, h, t, parallax, idx);
+    } else if (rec.img && rec.ready) {
+      this._drawFlatSceneImage(ctx, rec.img, sc, w, h, t, parallax, idx);
+      drew = true;
+    }
+    if (!drew) return false;
+    const hasFogLayer = !!(rec.layers && rec.layers.some((lr) => lr.ready && lr.layer.fog));
+    const hasLightLayer = !!(rec.layers && rec.layers.some((lr) => lr.ready && lr.layer.light));
+    if (parallax && sc.fog !== false && !hasFogLayer) this._drawFog(ctx, w, h, t, idx);
+    if (parallax && !sc.layers && sc.near !== false) this._drawNear(ctx, w, h, t, idx);
+    if (!hasLightLayer) this._drawLamps(ctx, sc, w, h, t, parallax, idx);
+    return true;
+  }
+
+  _drawFlatSceneImage(ctx, img, sc, w, h, t, parallax, idx) {
+    const iw = img.width || img.naturalWidth || 1280;
+    const ih = img.height || img.naturalHeight || 720;
+    const phase = idx * 1.73 + 0.35;
+    const ampX = w * 0.0135, ampY = h * 0.0095;
+    let dx = 0, dy = 0, zoom = 1.045;
+    if (parallax) {
+      dx = Math.sin(t * 0.16 + phase) * ampX;
+      dy = Math.cos(t * 0.12 + phase * 1.31) * ampY;
+      zoom = 1.065 + 0.015 * Math.sin(t * 0.05 + phase);
+    }
+    const s = Math.max(w / iw, h / ih) * zoom;
+    const dw = iw * s, dh = ih * s;
+    const fx = sc.focus ? clampNum(+sc.focus.x || 0.5, 0, 1) : 0.5;
+    const fy = sc.focus ? clampNum(+sc.focus.y || 0.5, 0, 1) : 0.5;
+    let x = (w - dw) / 2 - (fx - 0.5) * (dw - w) + dx;
+    let y = (h - dh) / 2 - (fy - 0.5) * (dh - h) + dy;
+    x = Math.min(0, Math.max(w - dw, x));
+    y = Math.min(0, Math.max(h - dh, y));
+    ctx.drawImage(img, x, y, dw, dh);
+    this._frameLayers.far = { dx, dy, zoom };
+  }
+
+  _drawLayeredScene(ctx, rec, w, h, t, parallax, idx) {
+    let drew = false;
+    const metrics = [];
+    const basePhase = idx * 1.37;
+    for (const lr of rec.layers) {
+      if (!lr.ready || !lr.img) continue;
+      const layer = lr.layer;
+      const iw = lr.img.width || lr.img.naturalWidth || 1280;
+      const ih = lr.img.height || lr.img.naturalHeight || 720;
+      const depth = clampNum(Number.isFinite(layer.depth) ? layer.depth : 0.5, 0, 2);
+      let dx = 0, dy = 0, zoom = 1.04;
+      if (parallax && layer.parallax !== false) {
+        const phase = basePhase + lr.idx * 0.91;
+        dx = Math.sin(t * 0.16 + phase) * w * 0.0135 * depth;
+        dy = Math.cos(t * 0.12 + phase * 1.3) * h * 0.0095 * depth;
+        if (layer.fog) dx += ((t * 14 * (h / 720) * Math.max(0.6, depth)) % (w + 240));
+        zoom = 1.05 + 0.012 * Math.sin(t * 0.05 + phase);
+      }
+      const e = layer.entry || {};
+      const hasRect = Number.isFinite(+e.w) && Number.isFinite(+e.h);
+      if (hasRect) {
+        const rx = (+(e.x != null ? e.x : 0)) * w + dx;
+        const ry = (+(e.y != null ? e.y : 0)) * h + dy;
+        ctx.drawImage(lr.img, rx, ry, (+e.w) * w, (+e.h) * h);
+      } else {
+        const s = Math.max(w / iw, h / ih) * zoom;
+        const dw = iw * s, dh = ih * s;
+        ctx.drawImage(lr.img, (w - dw) / 2 + dx, (h - dh) / 2 + dy, dw, dh);
+      }
+      metrics.push({ id: layer.id, depth, dx: +dx.toFixed(2), dy: +dy.toFixed(2) });
+      if (!drew) this._frameLayers.far = { dx, dy, zoom };
+      drew = true;
+    }
+    this._frameLayers.layers = metrics;
+    return drew;
+  }
+
+  _buildFogStrip(seed, alphaScale) {
+    const cw = 512, ch = 160;
+    const c = makeCanvas(cw, ch);
+    if (!c) return null;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    let s = seed >>> 0;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    for (let i = 0; i < 11; i++) {
+      const x = rnd() * cw;
+      const y = (0.24 + rnd() * 0.52) * ch;
+      const r = (0.14 + rnd() * 0.16) * cw;
+      const a0 = (0.12 + rnd() * 0.08) * alphaScale;
+      const a1 = (0.04 + rnd() * 0.03) * alphaScale;
+      const col = i % 3 === 0 ? C.waveHi : C.wave;
+      for (const ox of [-cw, 0, cw]) {
+        const xx = x + ox;
+        const gg = g.createRadialGradient(xx, y, 0, xx, y, r);
+        gg.addColorStop(0, tokAlpha(col, a0));
+        gg.addColorStop(0.55, tokAlpha(col, a1));
+        gg.addColorStop(1, tokAlpha(col, 0));
+        g.fillStyle = gg;
+        g.fillRect(xx - r, y - r, r * 2, r * 2);
+      }
+    }
+    return c;
+  }
+
+  _buildFogStrips() {
+    return {
+      a: this._buildFogStrip(11, 0.95),
+      b: this._buildFogStrip(29, 0.72),
+    };
+  }
+
+  _tileFog(ctx, tile, w, h, y, bandH, off) {
+    if (!tile) return;
+    const aspect = tile.height / Math.max(1, tile.width);
+    const drawH = Math.max(80, bandH);
+    const drawW = Math.max(360, drawH / aspect);
+    const ox = ((off % drawW) + drawW) % drawW;
+    const yy = y - drawH * 0.5;
+    for (let x = -ox; x < w; x += drawW) ctx.drawImage(tile, x, yy, drawW, drawH);
+  }
+
+  _drawFog(ctx, w, h, t, idx) {
+    if (!this._fogStrips) this._fogStrips = this._buildFogStrips();
+    if (!this._fogStrips) return;
+    const scale = h / 720;
+    const speed = 14 * scale;
+    const travel = t * speed;
+    const off1 = travel + idx * 143;
+    const off2 = travel * 1.55 + idx * 211;
+    ctx.save();
+    ctx.globalAlpha = this.quality === 1 ? 0.42 : 0.54;
+    this._tileFog(ctx, this._fogStrips.a, w, h, h * 0.31, h * 0.34, off1);
+    this._tileFog(ctx, this._fogStrips.b, w, h, h * 0.51, h * 0.28, off2);
+    ctx.restore();
+    this._frameLayers.mid = {
+      dx: +(((off1 % Math.max(1, w)) + Math.max(1, w)) % Math.max(1, w)).toFixed(2),
+      travel: +travel.toFixed(2),
+      speed: +speed.toFixed(2),
+      speed2: +(speed * 1.55).toFixed(2),
+    };
+  }
+
+  _drawNear(ctx, w, h, t, idx) {
+    if (this.quality <= 0) return;
+    const scale = h / 720;
+    const speed = 34 * scale;
+    const travel = t * speed;
+    const step = this.quality === 1 ? 14 : 8;
+    const waves = this.quality === 1 ? 2 : 3;
+    for (let i = 0; i < waves; i++) {
+      const y = h * (0.745 + i * 0.07);
+      this._wave(ctx, w, y, 3 + i * 1.5, 92 + i * 26, i * 1.7 + idx * 0.8, 0.34 + i * 0.08, t,
+        tokAlpha(C.waveHi, 0.16 - i * 0.035), i === 0 ? 1.35 : 1.05, step);
+    }
+    const n = this.quality === 1 ? 10 : 20;
+    ctx.save();
+    ctx.fillStyle = tokAlpha(C.bone, 0.16);
+    for (let i = 0; i < n; i++) {
+      const sp = 0.72 + (i % 3) * 0.18;
+      const x = ((i * 151 + travel * sp) % (w + 40)) - 20;
+      const y = h * (0.90 + ((i * 13) % 7) * 0.008) + Math.sin(i * 1.7 + t * 0.9) * 3;
+      ctx.fillRect(Math.round(x), Math.round(y), 2, 1.5);
+    }
+    ctx.restore();
+    if (this.quality >= 1) this._school(ctx, ((t * 16) % (w + 320)) - 160, h * 0.78, 8, 1.1, t, tokAlpha(C.bone, 0.07));
+    this._frameLayers.near = {
+      dx: +((travel % Math.max(1, w))).toFixed(2),
+      travel: +travel.toFixed(2),
+      speed: +speed.toFixed(2),
+    };
+  }
+
+  _drawLamps(ctx, sc, w, h, t, parallax, idx) {
+    const lamps = sc.lamps ? sc.lamps : (sc.lamp ? [sc.lamp] : []);
+    if (!lamps.length) {
+      this._frameLayers.light = { breath: 0, lamps: 0 };
+      return;
+    }
+    let lastBreath = 0;
+    for (const l of lamps) {
+      if (!l) continue;
+      const x = (+l.x || 0) * w, y = (+l.y || 0) * h;
+      if (x < -w * 0.12 || x > w * 1.12 || y < -h * 0.12 || y > h * 1.12) continue;
+      const baseR = (+l.r || 0.085) * Math.min(w, h);
+      const phase = (+l.x || 0) * 5 + (+l.y || 0) * 3;
+      const breath = parallax ? (0.74 + 0.26 * Math.sin(t * 1.45 + phase)) : 0.72;
+      const pulse = parallax ? (1 + 0.08 * Math.sin(t * 1.45 + phase + 0.55)) : 1;
+      const r = baseR * 2.75 * pulse;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, tokAlpha(C.brassHi, 0.34 * breath));
+      g.addColorStop(0.26, tokAlpha(C.brass, 0.17 * breath));
+      g.addColorStop(0.6, tokAlpha(C.brassDim, 0.065 * breath));
+      g.addColorStop(1, tokAlpha(C.brass, 0));
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      const cr = baseR * (0.34 + (parallax ? 0.05 * Math.sin(t * 2.1 + phase) : 0));
+      const cg = ctx.createRadialGradient(x, y, 0, x, y, cr);
+      cg.addColorStop(0, tokAlpha(C.white, 0.26 * breath));
+      cg.addColorStop(1, tokAlpha(C.brassHi, 0));
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(x, y, cr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      lastBreath = breath;
+    }
+    if (sc.beam && parallax && this.quality > 0) {
+      const b = sc.beam;
+      const bx = (+b.x || 0.85) * w, by = (+b.y || 0.35) * h;
+      const ang = (+b.ang || Math.PI * 0.86) + Math.sin(t * 0.22 + idx) * 0.10;
+      const len = (+b.len || 0.7) * Math.max(w, h);
+      const fl = 0.75 + 0.25 * Math.sin(t * 1.9 + idx);
+      const bg = ctx.createLinearGradient(bx, by, bx + Math.cos(ang) * len, by + Math.sin(ang) * len);
+      bg.addColorStop(0, tokAlpha(C.brassHi, 0.10 * fl));
+      bg.addColorStop(0.4, tokAlpha(C.brass, 0.035 * fl));
+      bg.addColorStop(1, tokAlpha(C.brass, 0));
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = bg;
+      const spread = 0.055;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(ang - spread) * len, by + Math.sin(ang - spread) * len);
+      ctx.lineTo(bx + Math.cos(ang + spread) * len, by + Math.sin(ang + spread) * len);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    this._frameLayers.light = { breath: +lastBreath.toFixed(3), lamps: lamps.length };
+  }
+
+  _drawKeyartA(ctx, w, h, t, rawT) {
     const q = this.quality;
     const art = this.images && this.images.get('keyart');
 
     if (art) {
-      
-      if (this._artAt < 0) this._artAt = t;
-      const fade = Math.min(1, Math.max(0, (t - this._artAt) / 0.7));
+      if (this._artAt < 0) this._artAt = rawT;
+      const fade = Math.min(1, Math.max(0, (rawT - this._artAt) / 0.7));
       this._keyart(ctx, art, w, h, t, fade);
     } else {
-      
       const g = ctx.createLinearGradient(0, 0, 0, h);
       g.addColorStop(0, C.inkWash);
       g.addColorStop(0.45, C.ink3);
@@ -470,15 +1147,12 @@ export class MenuBackdrop {
       }
     }
 
-    
     const beams = q === 0 ? 0 : q === 1 ? 1 : 2;
     if (beams > 0) this._beams(ctx, w, h, t, beams);
 
-    
     const glints = q === 0 ? 0 : q === 1 ? 1 : 3;
     if (glints > 0) this._glints(ctx, w, h, t, glints);
 
-    
     const waves = q === 0 ? 2 : q === 1 ? 3 : 4;
     const step = q === 0 ? 14 : 8;
     for (let i = 0; i < waves; i++) {
@@ -487,9 +1161,7 @@ export class MenuBackdrop {
         tokAlpha(C.waveHi, 0.15 - i * 0.025), q === 0 ? 1.4 : 1.2, step);
     }
 
-    
     if (q === 2) this._foam(ctx, w, h * 0.92, 20, t, tokAlpha(C.bone, 0.22));
-    
     if (q > 0) {
       this._school(ctx, ((t * 12) % (w + 300)) - 150, h * 0.70, 10, 1.4, t, tokAlpha(C.bone, 0.10));
       ctx.save();
@@ -507,7 +1179,6 @@ export class MenuBackdrop {
       ctx.restore();
     }
 
-    
     if (!this.scrim) this.scrim = this._buildScrim(w, h);
     if (this.scrim) {
       ctx.drawImage(this.scrim, 0, 0, w, h);
@@ -580,32 +1251,40 @@ export class MenuBackdrop {
     const c = makeCanvas(w, h);
     if (!c) return null;
     const g = c.getContext('2d');
-    const lg = g.createLinearGradient(0, 0, w * 0.75, 0);
-    lg.addColorStop(0, tokAlpha(C.inkWash, 0.52));
-    lg.addColorStop(0.55, tokAlpha(C.inkWash, 0.31));
-    lg.addColorStop(1, tokAlpha(C.inkWash, 0.084));
+    // 保持暗黑基调：整体压一层墨青，再叠加左侧/顶部暗角给骨白标题让位
+    g.fillStyle = tokAlpha(C.inkWash, 0.18);
+    g.fillRect(0, 0, w, h);
+
+    const tg = g.createLinearGradient(0, 0, 0, h * 0.42);
+    tg.addColorStop(0, tokAlpha(C.inkWash, 0.34));
+    tg.addColorStop(1, tokAlpha(C.inkWash, 0));
+    g.fillStyle = tg;
+    g.fillRect(0, 0, w, h * 0.42);
+
+    const lg = g.createLinearGradient(0, 0, w * 0.78, 0);
+    lg.addColorStop(0, tokAlpha(C.inkWash, 0.62));
+    lg.addColorStop(0.55, tokAlpha(C.inkWash, 0.37));
+    lg.addColorStop(1, tokAlpha(C.inkWash, 0.12));
     g.fillStyle = lg;
     g.fillRect(0, 0, w, h);
 
-    
     const hz = h * 0.56;
     const hg = g.createLinearGradient(0, hz - 16, 0, hz + 16);
     hg.addColorStop(0, tokAlpha(C.waveHi, 0));
-    hg.addColorStop(0.5, tokAlpha(C.waveHi, 0.10));
+    hg.addColorStop(0.5, tokAlpha(C.waveHi, 0.09));
     hg.addColorStop(1, tokAlpha(C.waveHi, 0));
     g.fillStyle = hg;
     g.fillRect(0, hz - 16, w, 32);
 
-    
-    const bg = g.createLinearGradient(0, h * 0.82, 0, h);
+    const bg = g.createLinearGradient(0, h * 0.80, 0, h);
     bg.addColorStop(0, tokAlpha(C.inkWash, 0));
-    bg.addColorStop(1, tokAlpha(C.inkWash, 0.30));
+    bg.addColorStop(1, tokAlpha(C.inkWash, 0.34));
     g.fillStyle = bg;
-    g.fillRect(0, h * 0.82, w, h * 0.18);
+    g.fillRect(0, h * 0.80, w, h * 0.20);
 
     const vg = g.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
     vg.addColorStop(0, tokAlpha(C.inkWash, 0));
-    vg.addColorStop(1, tokAlpha(C.inkWash, 0.58));
+    vg.addColorStop(1, tokAlpha(C.inkWash, 0.60));
     g.fillStyle = vg;
     g.fillRect(0, 0, w, h);
     return c;

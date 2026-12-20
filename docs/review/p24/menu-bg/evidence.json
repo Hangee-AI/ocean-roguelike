@@ -1,0 +1,3716 @@
+{
+  "version": "p24-menu-bg",
+  "env": "Linux / Chrome headless / 无 GPU",
+  "errors": [],
+  "viewport_state": {
+    "1920x1080": {
+      "vw": 1920,
+      "vh": 1080,
+      "portrait": false,
+      "tier": "high",
+      "scene": {
+        "from": 0,
+        "to": 0,
+        "index": 0,
+        "id": "menu",
+        "rem": 4,
+        "fadeProgress": 0,
+        "transitioning": false,
+        "fadeAlpha": 1
+      },
+      "layers": {
+        "far": {
+          "dx": 21.67,
+          "dy": 6.06,
+          "zoom": 1.0728
+        },
+        "mid": {
+          "dx": 84,
+          "travel": 84,
+          "speed": 21
+        },
+        "near": {
+          "dx": 204,
+          "travel": 204,
+          "speed": 51
+        },
+        "light": {
+          "breath": 0.859,
+          "lamps": 1
+        }
+      },
+      "mem": {
+        "residentScenes": 1,
+        "residentImages": 1,
+        "cache": [
+          0
+        ]
+      }
+    },
+    "1280x720": {
+      "vw": 1280,
+      "vh": 720,
+      "portrait": false,
+      "tier": "high",
+      "scene": {
+        "from": 0,
+        "to": 0,
+        "index": 0,
+        "id": "menu",
+        "rem": 4,
+        "fadeProgress": 0,
+        "transitioning": false,
+        "fadeAlpha": 1
+      },
+      "layers": {
+        "far": {
+          "dx": 14.45,
+          "dy": 4.04,
+          "zoom": 1.0728
+        },
+        "mid": {
+          "dx": 56,
+          "travel": 56,
+          "speed": 14
+        },
+        "near": {
+          "dx": 136,
+          "travel": 136,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.859,
+          "lamps": 1
+        }
+      },
+      "mem": {
+        "residentScenes": 1,
+        "residentImages": 1,
+        "cache": [
+          0
+        ]
+      }
+    },
+    "844x390": {
+      "vw": 844,
+      "vh": 390,
+      "portrait": false,
+      "tier": "high",
+      "scene": {
+        "from": 0,
+        "to": 0,
+        "index": 0,
+        "id": "menu",
+        "rem": 4,
+        "fadeProgress": 0,
+        "transitioning": false,
+        "fadeAlpha": 1
+      },
+      "layers": {
+        "far": {
+          "dx": 9.53,
+          "dy": 2.19,
+          "zoom": 1.0728
+        },
+        "mid": {
+          "dx": 30.33,
+          "travel": 30.33,
+          "speed": 7.58
+        },
+        "near": {
+          "dx": 73.67,
+          "travel": 73.67,
+          "speed": 18.42
+        },
+        "light": {
+          "breath": 0.859,
+          "lamps": 1
+        }
+      },
+      "mem": {
+        "residentScenes": 1,
+        "residentImages": 1,
+        "cache": [
+          0
+        ]
+      }
+    }
+  },
+  "screenshots": {
+    "1920x1080": "/workspace/ocean-roguelike/docs/review/p24/menu-bg/menu_1920x1080.png",
+    "1280x720": "/workspace/ocean-roguelike/docs/review/p24/menu-bg/menu_1280x720.png",
+    "844x390": "/workspace/ocean-roguelike/docs/review/p24/menu-bg/menu_844x390.png"
+  },
+  "modes": {
+    "low": {
+      "4": {
+        "tier": "low",
+        "quality": 0,
+        "parallax": false,
+        "scene": {
+          "from": 0,
+          "to": 0,
+          "index": 0,
+          "id": "menu",
+          "rem": 4,
+          "fadeProgress": 0,
+          "transitioning": false,
+          "fadeAlpha": 1
+        },
+        "far": {
+          "dx": 0,
+          "dy": 0,
+          "zoom": 1.045
+        },
+        "mid": {
+          "dx": 0,
+          "travel": 0,
+          "speed": 0
+        },
+        "near": {
+          "dx": 0,
+          "travel": 0,
+          "speed": 0
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "img": {
+          "w": 960,
+          "h": 540,
+          "src": "http://127.0.0.1:50429/assets/art/p24/bg/bg_menu_960.webp"
+        }
+      },
+      "11": {
+        "tier": "low",
+        "quality": 0,
+        "parallax": false,
+        "scene": {
+          "from": 0,
+          "to": 1,
+          "index": 1,
+          "id": "lagoon",
+          "rem": 1,
+          "fadeProgress": 0.556,
+          "transitioning": true,
+          "fadeAlpha": 0.583
+        },
+        "far": {
+          "dx": 0,
+          "dy": 0,
+          "zoom": 1.045
+        },
+        "mid": {
+          "dx": 0,
+          "travel": 0,
+          "speed": 0
+        },
+        "near": {
+          "dx": 0,
+          "travel": 0,
+          "speed": 0
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0,
+            1
+          ]
+        }
+      },
+      "13": {
+        "tier": "low",
+        "quality": 0,
+        "parallax": false,
+        "scene": {
+          "from": 1,
+          "to": 1,
+          "index": 1,
+          "id": "lagoon",
+          "rem": 3,
+          "fadeProgress": 0,
+          "transitioning": false,
+          "fadeAlpha": 1
+        },
+        "far": {
+          "dx": 0,
+          "dy": 0,
+          "zoom": 1
+        },
+        "mid": {
+          "dx": 0,
+          "travel": 0,
+          "speed": 0
+        },
+        "near": {
+          "dx": 0,
+          "travel": 0,
+          "speed": 0
+        },
+        "mem": {
+          "residentScenes": 0,
+          "residentImages": 0,
+          "cache": [
+            1
+          ]
+        }
+      }
+    },
+    "reduced_motion": {
+      "4": {
+        "reduced": true,
+        "parallax": false,
+        "scene": {
+          "from": 0,
+          "to": 0,
+          "index": 0,
+          "id": "menu",
+          "rem": 0,
+          "fadeProgress": 0,
+          "transitioning": false,
+          "fadeAlpha": 1
+        },
+        "far": {
+          "dx": 0,
+          "dy": 0,
+          "zoom": 1.045
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        }
+      },
+      "11": {
+        "reduced": true,
+        "parallax": false,
+        "scene": {
+          "from": 0,
+          "to": 0,
+          "index": 0,
+          "id": "menu",
+          "rem": 0,
+          "fadeProgress": 0,
+          "transitioning": false,
+          "fadeAlpha": 1
+        },
+        "far": {
+          "dx": 0,
+          "dy": 0,
+          "zoom": 1.045
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        }
+      },
+      "22": {
+        "reduced": true,
+        "parallax": false,
+        "scene": {
+          "from": 0,
+          "to": 0,
+          "index": 0,
+          "id": "menu",
+          "rem": 0,
+          "fadeProgress": 0,
+          "transitioning": false,
+          "fadeAlpha": 1
+        },
+        "far": {
+          "dx": 0,
+          "dy": 0,
+          "zoom": 1.045
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        }
+      }
+    },
+    "pause": {
+      "before": {
+        "clock": 4,
+        "paused": false,
+        "hidden": false
+      },
+      "hidden_after_raw_t_9": {
+        "clock": 4,
+        "paused": true,
+        "hidden": true
+      },
+      "resumed": {
+        "clock": 9.1,
+        "paused": false,
+        "hidden": false
+      }
+    }
+  },
+  "video": {
+    "info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "30/1",
+          "nb_frames": "923"
+        }
+      ],
+      "format": {
+        "duration": "30.766667",
+        "size": "3356246"
+      },
+      "mp4": "/workspace/ocean-roguelike/docs/review/p24/menu-bg/menu_bg_30s_1280x720.mp4",
+      "bytes": 3356246
+    },
+    "frames_checks": {
+      "boot_sec_used": 8.37,
+      "same_scene_t2_vs_t8": {
+        "mean_abs": 4.42,
+        "bbox": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "cross_scene_t8_vs_t12": {
+        "mean_abs": 14.592,
+        "bbox": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "cross_scene_t16_vs_t20": {
+        "mean_abs": 4.798,
+        "bbox": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "same_scene_t12_vs_t16": {
+        "mean_abs": 3.395,
+        "bbox": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      }
+    },
+    "rec": {
+      "frames": 1279,
+      "maxDt": 28.3,
+      "long33": 0,
+      "long50": 0,
+      "samples_count": 85,
+      "boot_sec": 8.37,
+      "loop_seconds": 21.5
+    },
+    "rotation_transitions": [
+      {
+        "real": 0,
+        "t": 0,
+        "index": 0,
+        "id": "menu"
+      },
+      {
+        "real": 10.21,
+        "t": 10.21,
+        "index": 1,
+        "id": "lagoon"
+      },
+      {
+        "real": 20.01,
+        "t": 20.01,
+        "index": 2,
+        "id": "combat"
+      }
+    ],
+    "layer_displacement": {
+      "0": {
+        "id": "menu",
+        "from_t": 2.05,
+        "to_t": 9.96,
+        "dt": 7.91,
+        "far_start": {
+          "dx": 10.83,
+          "dy": 5.21,
+          "zoom": 1.0716
+        },
+        "far_end": {
+          "dx": 16.09,
+          "dy": -0.57,
+          "zoom": 1.0763
+        },
+        "far_dx_delta": 5.26,
+        "far_dy_delta": -5.78,
+        "mid_travel_delta": 110.83,
+        "mid_speed_px_s": 14,
+        "near_travel_delta": 269.15,
+        "near_speed_px_s": 34,
+        "light_breath_start": 0.697,
+        "light_breath_end": 0.493,
+        "resident_images_max": 2
+      },
+      "1": {
+        "id": "lagoon",
+        "from_t": 12.05,
+        "to_t": 19.75,
+        "dt": 7.7,
+        "far_start": {
+          "dx": -13.16,
+          "dy": -3.53,
+          "zoom": 1.0717
+        },
+        "far_end": {
+          "dx": -14.94,
+          "dy": 2.55,
+          "zoom": 1.0661
+        },
+        "far_dx_delta": -1.78,
+        "far_dy_delta": 6.08,
+        "mid_travel_delta": 107.8,
+        "mid_speed_px_s": 14,
+        "near_travel_delta": 261.81,
+        "near_speed_px_s": 34,
+        "light_breath_start": 0.988,
+        "light_breath_end": 0.859,
+        "resident_images_max": 2
+      }
+    },
+    "samples": [
+      {
+        "real": 0,
+        "t": 0,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": true,
+        "fadeAlpha": 0,
+        "rem": 0,
+        "clock": 0,
+        "far": {
+          "dx": 5.93,
+          "dy": 6.13,
+          "zoom": 1.0701
+        },
+        "mid": {
+          "dx": 0,
+          "travel": 0,
+          "speed": 14
+        },
+        "near": {
+          "dx": 0.01,
+          "travel": 0.01,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.738,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            3
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 0.26,
+        "t": 0.26,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": true,
+        "fadeAlpha": 0.058,
+        "rem": 0.263,
+        "clock": 0.263,
+        "far": {
+          "dx": 6.6,
+          "dy": 6.04,
+          "zoom": 1.0703
+        },
+        "mid": {
+          "dx": 3.68,
+          "travel": 3.68,
+          "speed": 14
+        },
+        "near": {
+          "dx": 8.94,
+          "travel": 8.94,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.641,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            3
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 0.52,
+        "t": 0.52,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": true,
+        "fadeAlpha": 0.203,
+        "rem": 0.522,
+        "clock": 0.522,
+        "far": {
+          "dx": 7.26,
+          "dy": 5.93,
+          "zoom": 1.0705
+        },
+        "mid": {
+          "dx": 7.31,
+          "travel": 7.31,
+          "speed": 14
+        },
+        "near": {
+          "dx": 17.74,
+          "travel": 17.74,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.56,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            3
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 0.77,
+        "t": 0.77,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": true,
+        "fadeAlpha": 0.396,
+        "rem": 0.774,
+        "clock": 0.774,
+        "far": {
+          "dx": 7.88,
+          "dy": 5.83,
+          "zoom": 1.0707
+        },
+        "mid": {
+          "dx": 10.84,
+          "travel": 10.84,
+          "speed": 14
+        },
+        "near": {
+          "dx": 26.32,
+          "travel": 26.32,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.505,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            3
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 1.03,
+        "t": 1.03,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": true,
+        "fadeAlpha": 0.609,
+        "rem": 1.032,
+        "clock": 1.032,
+        "far": {
+          "dx": 8.51,
+          "dy": 5.71,
+          "zoom": 1.0709
+        },
+        "mid": {
+          "dx": 14.45,
+          "travel": 14.45,
+          "speed": 14
+        },
+        "near": {
+          "dx": 35.1,
+          "travel": 35.1,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.481,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            3
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 1.29,
+        "t": 1.29,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": true,
+        "fadeAlpha": 0.806,
+        "rem": 1.292,
+        "clock": 1.292,
+        "far": {
+          "dx": 9.13,
+          "dy": 5.59,
+          "zoom": 1.071
+        },
+        "mid": {
+          "dx": 18.08,
+          "travel": 18.08,
+          "speed": 14
+        },
+        "near": {
+          "dx": 43.91,
+          "travel": 43.91,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.492,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            3
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 1.54,
+        "t": 1.54,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": true,
+        "fadeAlpha": 0.944,
+        "rem": 1.542,
+        "clock": 1.542,
+        "far": {
+          "dx": 9.71,
+          "dy": 5.47,
+          "zoom": 1.0712
+        },
+        "mid": {
+          "dx": 21.59,
+          "travel": 21.59,
+          "speed": 14
+        },
+        "near": {
+          "dx": 52.43,
+          "travel": 52.43,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.537,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            3
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 1.8,
+        "t": 1.8,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": true,
+        "fadeAlpha": 1,
+        "rem": 1.795,
+        "clock": 1.795,
+        "far": {
+          "dx": 10.28,
+          "dy": 5.34,
+          "zoom": 1.0714
+        },
+        "mid": {
+          "dx": 25.14,
+          "travel": 25.14,
+          "speed": 14
+        },
+        "near": {
+          "dx": 61.04,
+          "travel": 61.04,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.609,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            3
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 2.05,
+        "t": 2.05,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 2.046,
+        "clock": 2.046,
+        "far": {
+          "dx": 10.83,
+          "dy": 5.21,
+          "zoom": 1.0716
+        },
+        "mid": {
+          "dx": 28.64,
+          "travel": 28.64,
+          "speed": 14
+        },
+        "near": {
+          "dx": 69.55,
+          "travel": 69.55,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.697,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 2.3,
+        "t": 2.3,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 2.296,
+        "clock": 2.296,
+        "far": {
+          "dx": 11.36,
+          "dy": 5.08,
+          "zoom": 1.0717
+        },
+        "mid": {
+          "dx": 32.14,
+          "travel": 32.14,
+          "speed": 14
+        },
+        "near": {
+          "dx": 78.05,
+          "travel": 78.05,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.79,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 2.55,
+        "t": 2.55,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 2.546,
+        "clock": 2.546,
+        "far": {
+          "dx": 11.87,
+          "dy": 4.94,
+          "zoom": 1.0719
+        },
+        "mid": {
+          "dx": 35.64,
+          "travel": 35.64,
+          "speed": 14
+        },
+        "near": {
+          "dx": 86.55,
+          "travel": 86.55,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.878,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 2.81,
+        "t": 2.81,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 2.812,
+        "clock": 2.812,
+        "far": {
+          "dx": 12.4,
+          "dy": 4.79,
+          "zoom": 1.0721
+        },
+        "mid": {
+          "dx": 39.37,
+          "travel": 39.37,
+          "speed": 14
+        },
+        "near": {
+          "dx": 95.61,
+          "travel": 95.61,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.951,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 3.06,
+        "t": 3.06,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 3.062,
+        "clock": 3.062,
+        "far": {
+          "dx": 12.87,
+          "dy": 4.64,
+          "zoom": 1.0722
+        },
+        "mid": {
+          "dx": 42.87,
+          "travel": 42.87,
+          "speed": 14
+        },
+        "near": {
+          "dx": 104.11,
+          "travel": 104.11,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.991,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 3.31,
+        "t": 3.31,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 3.312,
+        "clock": 3.312,
+        "far": {
+          "dx": 13.32,
+          "dy": 4.48,
+          "zoom": 1.0724
+        },
+        "mid": {
+          "dx": 46.37,
+          "travel": 46.37,
+          "speed": 14
+        },
+        "near": {
+          "dx": 112.61,
+          "travel": 112.61,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.999,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 3.58,
+        "t": 3.58,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 3.579,
+        "clock": 3.579,
+        "far": {
+          "dx": 13.78,
+          "dy": 4.32,
+          "zoom": 1.0726
+        },
+        "mid": {
+          "dx": 50.1,
+          "travel": 50.1,
+          "speed": 14
+        },
+        "near": {
+          "dx": 121.68,
+          "travel": 121.68,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.97,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 3.83,
+        "t": 3.83,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 3.829,
+        "clock": 3.829,
+        "far": {
+          "dx": 14.18,
+          "dy": 4.15,
+          "zoom": 1.0727
+        },
+        "mid": {
+          "dx": 53.6,
+          "travel": 53.6,
+          "speed": 14
+        },
+        "near": {
+          "dx": 130.18,
+          "travel": 130.18,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.912,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 4.08,
+        "t": 4.08,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 4.079,
+        "clock": 4.079,
+        "far": {
+          "dx": 14.56,
+          "dy": 3.99,
+          "zoom": 1.0729
+        },
+        "mid": {
+          "dx": 57.1,
+          "travel": 57.1,
+          "speed": 14
+        },
+        "near": {
+          "dx": 138.68,
+          "travel": 138.68,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.832,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 4.33,
+        "t": 4.33,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 4.329,
+        "clock": 4.329,
+        "far": {
+          "dx": 14.92,
+          "dy": 3.82,
+          "zoom": 1.073
+        },
+        "mid": {
+          "dx": 60.6,
+          "travel": 60.6,
+          "speed": 14
+        },
+        "near": {
+          "dx": 147.18,
+          "travel": 147.18,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.74,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 4.58,
+        "t": 4.58,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 4.579,
+        "clock": 4.579,
+        "far": {
+          "dx": 15.26,
+          "dy": 3.65,
+          "zoom": 1.0732
+        },
+        "mid": {
+          "dx": 64.1,
+          "travel": 64.1,
+          "speed": 14
+        },
+        "near": {
+          "dx": 155.68,
+          "travel": 155.68,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.647,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 4.83,
+        "t": 4.83,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 4.829,
+        "clock": 4.829,
+        "far": {
+          "dx": 15.57,
+          "dy": 3.47,
+          "zoom": 1.0734
+        },
+        "mid": {
+          "dx": 67.6,
+          "travel": 67.6,
+          "speed": 14
+        },
+        "near": {
+          "dx": 164.18,
+          "travel": 164.18,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.567,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 5.08,
+        "t": 5.08,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 5.079,
+        "clock": 5.079,
+        "far": {
+          "dx": 15.86,
+          "dy": 3.3,
+          "zoom": 1.0735
+        },
+        "mid": {
+          "dx": 71.1,
+          "travel": 71.1,
+          "speed": 14
+        },
+        "near": {
+          "dx": 172.68,
+          "travel": 172.68,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.51,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 5.33,
+        "t": 5.33,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 5.329,
+        "clock": 5.329,
+        "far": {
+          "dx": 16.12,
+          "dy": 3.12,
+          "zoom": 1.0737
+        },
+        "mid": {
+          "dx": 74.6,
+          "travel": 74.6,
+          "speed": 14
+        },
+        "near": {
+          "dx": 181.18,
+          "travel": 181.18,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.482,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 5.6,
+        "t": 5.6,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 5.596,
+        "clock": 5.596,
+        "far": {
+          "dx": 16.37,
+          "dy": 2.92,
+          "zoom": 1.0738
+        },
+        "mid": {
+          "dx": 78.34,
+          "travel": 78.34,
+          "speed": 14
+        },
+        "near": {
+          "dx": 190.26,
+          "travel": 190.26,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.489,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 5.86,
+        "t": 5.86,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 5.862,
+        "clock": 5.862,
+        "far": {
+          "dx": 16.59,
+          "dy": 2.72,
+          "zoom": 1.074
+        },
+        "mid": {
+          "dx": 82.07,
+          "travel": 82.07,
+          "speed": 14
+        },
+        "near": {
+          "dx": 199.3,
+          "travel": 199.3,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.534,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 6.11,
+        "t": 6.11,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 6.112,
+        "clock": 6.112,
+        "far": {
+          "dx": 16.77,
+          "dy": 2.53,
+          "zoom": 1.0741
+        },
+        "mid": {
+          "dx": 85.57,
+          "travel": 85.57,
+          "speed": 14
+        },
+        "near": {
+          "dx": 207.81,
+          "travel": 207.81,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.603,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 6.36,
+        "t": 6.36,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 6.362,
+        "clock": 6.362,
+        "far": {
+          "dx": 16.93,
+          "dy": 2.34,
+          "zoom": 1.0743
+        },
+        "mid": {
+          "dx": 89.07,
+          "travel": 89.07,
+          "speed": 14
+        },
+        "near": {
+          "dx": 216.31,
+          "travel": 216.31,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.691,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 6.61,
+        "t": 6.61,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 6.612,
+        "clock": 6.612,
+        "far": {
+          "dx": 17.05,
+          "dy": 2.14,
+          "zoom": 1.0744
+        },
+        "mid": {
+          "dx": 92.57,
+          "travel": 92.57,
+          "speed": 14
+        },
+        "near": {
+          "dx": 224.81,
+          "travel": 224.81,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.784,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 6.88,
+        "t": 6.88,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 6.879,
+        "clock": 6.879,
+        "far": {
+          "dx": 17.16,
+          "dy": 1.94,
+          "zoom": 1.0746
+        },
+        "mid": {
+          "dx": 96.3,
+          "travel": 96.3,
+          "speed": 14
+        },
+        "near": {
+          "dx": 233.87,
+          "travel": 233.87,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.878,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 7.13,
+        "t": 7.13,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 7.13,
+        "clock": 7.13,
+        "far": {
+          "dx": 17.22,
+          "dy": 1.74,
+          "zoom": 1.0747
+        },
+        "mid": {
+          "dx": 99.82,
+          "travel": 99.82,
+          "speed": 14
+        },
+        "near": {
+          "dx": 242.42,
+          "travel": 242.42,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.947,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 7.4,
+        "t": 7.4,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 7.395,
+        "clock": 7.395,
+        "far": {
+          "dx": 17.27,
+          "dy": 1.53,
+          "zoom": 1.0749
+        },
+        "mid": {
+          "dx": 103.53,
+          "travel": 103.53,
+          "speed": 14
+        },
+        "near": {
+          "dx": 251.44,
+          "travel": 251.44,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.991,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 7.65,
+        "t": 7.65,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 7.645,
+        "clock": 7.645,
+        "far": {
+          "dx": 17.28,
+          "dy": 1.32,
+          "zoom": 1.075
+        },
+        "mid": {
+          "dx": 107.03,
+          "travel": 107.03,
+          "speed": 14
+        },
+        "near": {
+          "dx": 259.94,
+          "travel": 259.94,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.999,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 7.91,
+        "t": 7.91,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 7.912,
+        "clock": 7.912,
+        "far": {
+          "dx": 17.26,
+          "dy": 1.11,
+          "zoom": 1.0752
+        },
+        "mid": {
+          "dx": 110.77,
+          "travel": 110.77,
+          "speed": 14
+        },
+        "near": {
+          "dx": 269,
+          "travel": 269,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.97,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            0
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 8.16,
+        "t": 8.16,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 8.162,
+        "clock": 8.162,
+        "far": {
+          "dx": 17.22,
+          "dy": 0.91,
+          "zoom": 1.0753
+        },
+        "mid": {
+          "dx": 114.27,
+          "travel": 114.27,
+          "speed": 14
+        },
+        "near": {
+          "dx": 277.5,
+          "travel": 277.5,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.912,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 8.41,
+        "t": 8.41,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 8.414,
+        "clock": 8.414,
+        "far": {
+          "dx": 17.14,
+          "dy": 0.7,
+          "zoom": 1.0754
+        },
+        "mid": {
+          "dx": 117.79,
+          "travel": 117.79,
+          "speed": 14
+        },
+        "near": {
+          "dx": 286.06,
+          "travel": 286.06,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.831,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 8.68,
+        "t": 8.68,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 8.679,
+        "clock": 8.679,
+        "far": {
+          "dx": 17.04,
+          "dy": 0.48,
+          "zoom": 1.0756
+        },
+        "mid": {
+          "dx": 121.5,
+          "travel": 121.5,
+          "speed": 14
+        },
+        "near": {
+          "dx": 295.07,
+          "travel": 295.07,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.733,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 8.93,
+        "t": 8.93,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 8.929,
+        "clock": 8.929,
+        "far": {
+          "dx": 16.91,
+          "dy": 0.28,
+          "zoom": 1.0757
+        },
+        "mid": {
+          "dx": 125,
+          "travel": 125,
+          "speed": 14
+        },
+        "near": {
+          "dx": 303.57,
+          "travel": 303.57,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.642,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 9.2,
+        "t": 9.2,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 9.195,
+        "clock": 9.195,
+        "far": {
+          "dx": 16.74,
+          "dy": 0.06,
+          "zoom": 1.0759
+        },
+        "mid": {
+          "dx": 128.73,
+          "travel": 128.73,
+          "speed": 14
+        },
+        "near": {
+          "dx": 312.64,
+          "travel": 312.64,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.558,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 9.45,
+        "t": 9.45,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 9.445,
+        "clock": 9.445,
+        "far": {
+          "dx": 16.56,
+          "dy": -0.14,
+          "zoom": 1.076
+        },
+        "mid": {
+          "dx": 132.23,
+          "travel": 132.23,
+          "speed": 14
+        },
+        "near": {
+          "dx": 321.14,
+          "travel": 321.14,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.504,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 9.7,
+        "t": 9.7,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 9.695,
+        "clock": 9.695,
+        "far": {
+          "dx": 16.35,
+          "dy": -0.35,
+          "zoom": 1.0761
+        },
+        "mid": {
+          "dx": 135.73,
+          "travel": 135.73,
+          "speed": 14
+        },
+        "near": {
+          "dx": 329.64,
+          "travel": 329.64,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.481,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 9.96,
+        "t": 9.96,
+        "sceneIndex": 0,
+        "sceneId": "menu",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 9.962,
+        "clock": 9.962,
+        "far": {
+          "dx": 16.09,
+          "dy": -0.57,
+          "zoom": 1.0763
+        },
+        "mid": {
+          "dx": 139.47,
+          "travel": 139.47,
+          "speed": 14
+        },
+        "near": {
+          "dx": 338.7,
+          "travel": 338.7,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.493,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 10.21,
+        "t": 10.21,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": true,
+        "fadeAlpha": 0.039,
+        "rem": 0.214,
+        "clock": 10.214,
+        "far": {
+          "dx": -9.36,
+          "dy": -4.72,
+          "zoom": 1.0729
+        },
+        "mid": {
+          "dx": 286,
+          "travel": 143,
+          "speed": 14
+        },
+        "near": {
+          "dx": 347.28,
+          "travel": 347.28,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.557,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 10.47,
+        "t": 10.47,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": true,
+        "fadeAlpha": 0.17,
+        "rem": 0.472,
+        "clock": 10.472,
+        "far": {
+          "dx": -9.95,
+          "dy": -4.57,
+          "zoom": 1.0727
+        },
+        "mid": {
+          "dx": 289.61,
+          "travel": 146.61,
+          "speed": 14
+        },
+        "near": {
+          "dx": 356.04,
+          "travel": 356.04,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.637,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 10.73,
+        "t": 10.73,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": true,
+        "fadeAlpha": 0.361,
+        "rem": 0.731,
+        "clock": 10.731,
+        "far": {
+          "dx": -10.53,
+          "dy": -4.41,
+          "zoom": 1.0725
+        },
+        "mid": {
+          "dx": 293.23,
+          "travel": 150.23,
+          "speed": 14
+        },
+        "near": {
+          "dx": 364.85,
+          "travel": 364.85,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.732,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 11,
+        "t": 11,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": true,
+        "fadeAlpha": 0.581,
+        "rem": 0.997,
+        "clock": 10.997,
+        "far": {
+          "dx": -11.11,
+          "dy": -4.24,
+          "zoom": 1.0723
+        },
+        "mid": {
+          "dx": 296.96,
+          "travel": 153.96,
+          "speed": 14
+        },
+        "near": {
+          "dx": 373.9,
+          "travel": 373.9,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.831,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 11.26,
+        "t": 11.26,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": true,
+        "fadeAlpha": 0.782,
+        "rem": 1.257,
+        "clock": 11.257,
+        "far": {
+          "dx": -11.65,
+          "dy": -4.07,
+          "zoom": 1.0722
+        },
+        "mid": {
+          "dx": 300.6,
+          "travel": 157.6,
+          "speed": 14
+        },
+        "near": {
+          "dx": 382.75,
+          "travel": 382.75,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.914,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 11.52,
+        "t": 11.52,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": true,
+        "fadeAlpha": 0.936,
+        "rem": 1.522,
+        "clock": 11.522,
+        "far": {
+          "dx": -12.18,
+          "dy": -3.89,
+          "zoom": 1.072
+        },
+        "mid": {
+          "dx": 304.31,
+          "travel": 161.31,
+          "speed": 14
+        },
+        "near": {
+          "dx": 391.76,
+          "travel": 391.76,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.974,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 11.78,
+        "t": 11.78,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": true,
+        "fadeAlpha": 1,
+        "rem": 1.779,
+        "clock": 11.779,
+        "far": {
+          "dx": -12.67,
+          "dy": -3.71,
+          "zoom": 1.0718
+        },
+        "mid": {
+          "dx": 307.9,
+          "travel": 164.9,
+          "speed": 14
+        },
+        "near": {
+          "dx": 400.47,
+          "travel": 400.47,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.999,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            0,
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 12.05,
+        "t": 12.05,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 2.045,
+        "clock": 12.045,
+        "far": {
+          "dx": -13.16,
+          "dy": -3.53,
+          "zoom": 1.0717
+        },
+        "mid": {
+          "dx": 311.63,
+          "travel": 168.63,
+          "speed": 14
+        },
+        "near": {
+          "dx": 409.53,
+          "travel": 409.53,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.988,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 12.3,
+        "t": 12.3,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 2.295,
+        "clock": 12.295,
+        "far": {
+          "dx": -13.6,
+          "dy": -3.35,
+          "zoom": 1.0715
+        },
+        "mid": {
+          "dx": 315.13,
+          "travel": 172.13,
+          "speed": 14
+        },
+        "near": {
+          "dx": 418.03,
+          "travel": 418.03,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.944,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 12.55,
+        "t": 12.55,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 2.545,
+        "clock": 12.545,
+        "far": {
+          "dx": -14.01,
+          "dy": -3.17,
+          "zoom": 1.0713
+        },
+        "mid": {
+          "dx": 318.63,
+          "travel": 175.63,
+          "speed": 14
+        },
+        "near": {
+          "dx": 426.53,
+          "travel": 426.53,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.874,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 12.81,
+        "t": 12.81,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 2.812,
+        "clock": 12.812,
+        "far": {
+          "dx": -14.43,
+          "dy": -2.98,
+          "zoom": 1.0711
+        },
+        "mid": {
+          "dx": 322.36,
+          "travel": 179.36,
+          "speed": 14
+        },
+        "near": {
+          "dx": 435.6,
+          "travel": 435.6,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.78,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 13.06,
+        "t": 13.06,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 3.062,
+        "clock": 13.062,
+        "far": {
+          "dx": -14.8,
+          "dy": -2.79,
+          "zoom": 1.071
+        },
+        "mid": {
+          "dx": 325.86,
+          "travel": 182.86,
+          "speed": 14
+        },
+        "near": {
+          "dx": 444.1,
+          "travel": 444.1,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.686,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 13.31,
+        "t": 13.31,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 3.312,
+        "clock": 13.312,
+        "far": {
+          "dx": -15.14,
+          "dy": -2.6,
+          "zoom": 1.0708
+        },
+        "mid": {
+          "dx": 329.37,
+          "travel": 186.37,
+          "speed": 14
+        },
+        "near": {
+          "dx": 452.6,
+          "travel": 452.6,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.599,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 13.58,
+        "t": 13.58,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 3.578,
+        "clock": 13.578,
+        "far": {
+          "dx": -15.48,
+          "dy": -2.4,
+          "zoom": 1.0706
+        },
+        "mid": {
+          "dx": 333.1,
+          "travel": 190.1,
+          "speed": 14
+        },
+        "near": {
+          "dx": 461.67,
+          "travel": 461.67,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.527,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 13.83,
+        "t": 13.83,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 3.829,
+        "clock": 13.829,
+        "far": {
+          "dx": -15.78,
+          "dy": -2.2,
+          "zoom": 1.0704
+        },
+        "mid": {
+          "dx": 336.61,
+          "travel": 193.61,
+          "speed": 14
+        },
+        "near": {
+          "dx": 470.2,
+          "travel": 470.2,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.488,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 14.1,
+        "t": 14.1,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 4.095,
+        "clock": 14.095,
+        "far": {
+          "dx": -16.07,
+          "dy": -2,
+          "zoom": 1.0702
+        },
+        "mid": {
+          "dx": 340.33,
+          "travel": 197.33,
+          "speed": 14
+        },
+        "near": {
+          "dx": 479.23,
+          "travel": 479.23,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.482,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 14.35,
+        "t": 14.35,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 4.346,
+        "clock": 14.346,
+        "far": {
+          "dx": -16.31,
+          "dy": -1.8,
+          "zoom": 1.0701
+        },
+        "mid": {
+          "dx": 343.85,
+          "travel": 200.85,
+          "speed": 14
+        },
+        "near": {
+          "dx": 487.77,
+          "travel": 487.77,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.512,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 14.61,
+        "t": 14.61,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 4.612,
+        "clock": 14.612,
+        "far": {
+          "dx": -16.54,
+          "dy": -1.59,
+          "zoom": 1.0699
+        },
+        "mid": {
+          "dx": 347.56,
+          "travel": 204.56,
+          "speed": 14
+        },
+        "near": {
+          "dx": 496.8,
+          "travel": 496.8,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.575,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 14.86,
+        "t": 14.86,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 4.862,
+        "clock": 14.862,
+        "far": {
+          "dx": -16.72,
+          "dy": -1.39,
+          "zoom": 1.0697
+        },
+        "mid": {
+          "dx": 351.06,
+          "travel": 208.06,
+          "speed": 14
+        },
+        "near": {
+          "dx": 505.3,
+          "travel": 505.3,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.657,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 15.11,
+        "t": 15.11,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 5.112,
+        "clock": 15.112,
+        "far": {
+          "dx": -16.88,
+          "dy": -1.19,
+          "zoom": 1.0695
+        },
+        "mid": {
+          "dx": 354.57,
+          "travel": 211.57,
+          "speed": 14
+        },
+        "near": {
+          "dx": 513.8,
+          "travel": 513.8,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.75,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 15.38,
+        "t": 15.38,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 5.378,
+        "clock": 15.378,
+        "far": {
+          "dx": -17.03,
+          "dy": -0.97,
+          "zoom": 1.0693
+        },
+        "mid": {
+          "dx": 358.3,
+          "travel": 215.3,
+          "speed": 14
+        },
+        "near": {
+          "dx": 522.86,
+          "travel": 522.86,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.847,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 15.63,
+        "t": 15.63,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 5.628,
+        "clock": 15.628,
+        "far": {
+          "dx": -17.13,
+          "dy": -0.77,
+          "zoom": 1.0691
+        },
+        "mid": {
+          "dx": 361.8,
+          "travel": 218.8,
+          "speed": 14
+        },
+        "near": {
+          "dx": 531.36,
+          "travel": 531.36,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.924,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 15.89,
+        "t": 15.89,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 5.895,
+        "clock": 15.895,
+        "far": {
+          "dx": -17.21,
+          "dy": -0.55,
+          "zoom": 1.069
+        },
+        "mid": {
+          "dx": 365.53,
+          "travel": 222.53,
+          "speed": 14
+        },
+        "near": {
+          "dx": 540.43,
+          "travel": 540.43,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.98,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 16.14,
+        "t": 16.14,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 6.145,
+        "clock": 16.145,
+        "far": {
+          "dx": -17.26,
+          "dy": -0.34,
+          "zoom": 1.0688
+        },
+        "mid": {
+          "dx": 369.03,
+          "travel": 226.03,
+          "speed": 14
+        },
+        "near": {
+          "dx": 548.93,
+          "travel": 548.93,
+          "speed": 34
+        },
+        "light": {
+          "breath": 1,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 16.41,
+        "t": 16.41,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 6.412,
+        "clock": 16.412,
+        "far": {
+          "dx": -17.28,
+          "dy": -0.12,
+          "zoom": 1.0686
+        },
+        "mid": {
+          "dx": 372.76,
+          "travel": 229.76,
+          "speed": 14
+        },
+        "near": {
+          "dx": 557.99,
+          "travel": 557.99,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.984,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 16.66,
+        "t": 16.66,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 6.662,
+        "clock": 16.662,
+        "far": {
+          "dx": -17.27,
+          "dy": 0.08,
+          "zoom": 1.0684
+        },
+        "mid": {
+          "dx": 376.26,
+          "travel": 233.26,
+          "speed": 14
+        },
+        "near": {
+          "dx": 566.49,
+          "travel": 566.49,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.936,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 16.91,
+        "t": 16.91,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 6.912,
+        "clock": 16.912,
+        "far": {
+          "dx": -17.23,
+          "dy": 0.29,
+          "zoom": 1.0682
+        },
+        "mid": {
+          "dx": 379.76,
+          "travel": 236.76,
+          "speed": 14
+        },
+        "near": {
+          "dx": 574.99,
+          "travel": 574.99,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.863,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 17.16,
+        "t": 17.16,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 7.162,
+        "clock": 17.162,
+        "far": {
+          "dx": -17.17,
+          "dy": 0.49,
+          "zoom": 1.068
+        },
+        "mid": {
+          "dx": 383.26,
+          "travel": 240.26,
+          "speed": 14
+        },
+        "near": {
+          "dx": 583.49,
+          "travel": 583.49,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.774,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 17.41,
+        "t": 17.41,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 7.412,
+        "clock": 17.412,
+        "far": {
+          "dx": -17.08,
+          "dy": 0.7,
+          "zoom": 1.0678
+        },
+        "mid": {
+          "dx": 386.76,
+          "travel": 243.76,
+          "speed": 14
+        },
+        "near": {
+          "dx": 591.99,
+          "travel": 591.99,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.68,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 17.68,
+        "t": 17.68,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 7.678,
+        "clock": 17.678,
+        "far": {
+          "dx": -16.95,
+          "dy": 0.91,
+          "zoom": 1.0677
+        },
+        "mid": {
+          "dx": 390.49,
+          "travel": 247.49,
+          "speed": 14
+        },
+        "near": {
+          "dx": 601.06,
+          "travel": 601.06,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.589,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 17.94,
+        "t": 17.94,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 7.945,
+        "clock": 17.945,
+        "far": {
+          "dx": -16.79,
+          "dy": 1.13,
+          "zoom": 1.0675
+        },
+        "mid": {
+          "dx": 394.23,
+          "travel": 251.23,
+          "speed": 14
+        },
+        "near": {
+          "dx": 610.13,
+          "travel": 610.13,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.52,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 1,
+          "residentImages": 1,
+          "cache": [
+            1
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 18.19,
+        "t": 18.19,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 8.195,
+        "clock": 18.195,
+        "far": {
+          "dx": -16.61,
+          "dy": 1.33,
+          "zoom": 1.0673
+        },
+        "mid": {
+          "dx": 397.73,
+          "travel": 254.73,
+          "speed": 14
+        },
+        "near": {
+          "dx": 618.63,
+          "travel": 618.63,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.485,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 18.46,
+        "t": 18.46,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 8.462,
+        "clock": 18.462,
+        "far": {
+          "dx": -16.39,
+          "dy": 1.54,
+          "zoom": 1.0671
+        },
+        "mid": {
+          "dx": 401.46,
+          "travel": 258.46,
+          "speed": 14
+        },
+        "near": {
+          "dx": 627.69,
+          "travel": 627.69,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.484,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 18.71,
+        "t": 18.71,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 8.712,
+        "clock": 18.712,
+        "far": {
+          "dx": -16.16,
+          "dy": 1.74,
+          "zoom": 1.0669
+        },
+        "mid": {
+          "dx": 404.96,
+          "travel": 261.96,
+          "speed": 14
+        },
+        "near": {
+          "dx": 636.19,
+          "travel": 636.19,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.518,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 18.98,
+        "t": 18.98,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 8.978,
+        "clock": 18.978,
+        "far": {
+          "dx": -15.89,
+          "dy": 1.95,
+          "zoom": 1.0667
+        },
+        "mid": {
+          "dx": 408.69,
+          "travel": 265.69,
+          "speed": 14
+        },
+        "near": {
+          "dx": 645.26,
+          "travel": 645.26,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.585,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 19.23,
+        "t": 19.23,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 9.228,
+        "clock": 19.228,
+        "far": {
+          "dx": -15.6,
+          "dy": 2.15,
+          "zoom": 1.0665
+        },
+        "mid": {
+          "dx": 412.19,
+          "travel": 269.19,
+          "speed": 14
+        },
+        "near": {
+          "dx": 653.76,
+          "travel": 653.76,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.669,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 19.48,
+        "t": 19.48,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 9.479,
+        "clock": 19.479,
+        "far": {
+          "dx": -15.29,
+          "dy": 2.35,
+          "zoom": 1.0663
+        },
+        "mid": {
+          "dx": 415.71,
+          "travel": 272.71,
+          "speed": 14
+        },
+        "near": {
+          "dx": 662.3,
+          "travel": 662.3,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.763,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 19.75,
+        "t": 19.75,
+        "sceneIndex": 1,
+        "sceneId": "lagoon",
+        "transitioning": false,
+        "fadeAlpha": 1,
+        "rem": 9.745,
+        "clock": 19.745,
+        "far": {
+          "dx": -14.94,
+          "dy": 2.55,
+          "zoom": 1.0661
+        },
+        "mid": {
+          "dx": 419.43,
+          "travel": 276.43,
+          "speed": 14
+        },
+        "near": {
+          "dx": 671.34,
+          "travel": 671.34,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.859,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 20.01,
+        "t": 20.01,
+        "sceneIndex": 2,
+        "sceneId": "combat",
+        "transitioning": true,
+        "fadeAlpha": 0,
+        "rem": 0.011,
+        "clock": 20.011,
+        "far": {
+          "dx": 11.51,
+          "dy": 3.05,
+          "zoom": 1.0501
+        },
+        "mid": {
+          "dx": 566.16,
+          "travel": 280.16,
+          "speed": 14
+        },
+        "near": {
+          "dx": 680.39,
+          "travel": 680.39,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.991,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 20.27,
+        "t": 20.27,
+        "sceneIndex": 2,
+        "sceneId": "combat",
+        "transitioning": true,
+        "fadeAlpha": 0.063,
+        "rem": 0.274,
+        "clock": 20.274,
+        "far": {
+          "dx": 12.04,
+          "dy": 2.85,
+          "zoom": 1.0501
+        },
+        "mid": {
+          "dx": 569.84,
+          "travel": 283.84,
+          "speed": 14
+        },
+        "near": {
+          "dx": 689.32,
+          "travel": 689.32,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.947,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 20.53,
+        "t": 20.53,
+        "sceneIndex": 2,
+        "sceneId": "combat",
+        "transitioning": true,
+        "fadeAlpha": 0.208,
+        "rem": 0.529,
+        "clock": 20.529,
+        "far": {
+          "dx": 12.53,
+          "dy": 2.66,
+          "zoom": 1.0501
+        },
+        "mid": {
+          "dx": 573.41,
+          "travel": 287.41,
+          "speed": 14
+        },
+        "near": {
+          "dx": 697.99,
+          "travel": 697.99,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.876,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 20.78,
+        "t": 20.78,
+        "sceneIndex": 2,
+        "sceneId": "combat",
+        "transitioning": true,
+        "fadeAlpha": 0.402,
+        "rem": 0.782,
+        "clock": 20.782,
+        "far": {
+          "dx": 13,
+          "dy": 2.47,
+          "zoom": 1.0501
+        },
+        "mid": {
+          "dx": 576.95,
+          "travel": 290.95,
+          "speed": 14
+        },
+        "near": {
+          "dx": 706.59,
+          "travel": 706.59,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.787,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 21.04,
+        "t": 21.04,
+        "sceneIndex": 2,
+        "sceneId": "combat",
+        "transitioning": true,
+        "fadeAlpha": 0.613,
+        "rem": 1.036,
+        "clock": 21.036,
+        "far": {
+          "dx": 13.46,
+          "dy": 2.27,
+          "zoom": 1.0502
+        },
+        "mid": {
+          "dx": 580.51,
+          "travel": 294.51,
+          "speed": 14
+        },
+        "near": {
+          "dx": 715.23,
+          "travel": 715.23,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.692,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 21.29,
+        "t": 21.29,
+        "sceneIndex": 2,
+        "sceneId": "combat",
+        "transitioning": true,
+        "fadeAlpha": 0.806,
+        "rem": 1.293,
+        "clock": 21.293,
+        "far": {
+          "dx": 13.89,
+          "dy": 2.07,
+          "zoom": 1.0502
+        },
+        "mid": {
+          "dx": 584.1,
+          "travel": 298.1,
+          "speed": 14
+        },
+        "near": {
+          "dx": 723.95,
+          "travel": 723.95,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.603,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      },
+      {
+        "real": 21.55,
+        "t": 21.55,
+        "sceneIndex": 2,
+        "sceneId": "combat",
+        "transitioning": true,
+        "fadeAlpha": 0.948,
+        "rem": 1.552,
+        "clock": 21.552,
+        "far": {
+          "dx": 14.3,
+          "dy": 1.87,
+          "zoom": 1.0502
+        },
+        "mid": {
+          "dx": 587.73,
+          "travel": 301.73,
+          "speed": 14
+        },
+        "near": {
+          "dx": 732.78,
+          "travel": 732.78,
+          "speed": 34
+        },
+        "light": {
+          "breath": 0.531,
+          "lamps": 1
+        },
+        "mem": {
+          "residentScenes": 2,
+          "residentImages": 2,
+          "cache": [
+            1,
+            2
+          ]
+        },
+        "paused": false
+      }
+    ]
+  },
+  "soak": {
+    "seconds": 60.06,
+    "frames": 3589,
+    "fps_avg": 59.8,
+    "frame_ms": {
+      "avg": 16.73,
+      "p50": 16.7,
+      "p95": 17.1,
+      "p99": 20.6,
+      "max": 30.1,
+      "over33": 0,
+      "over50": 0
+    },
+    "resident_images_max": 2,
+    "resident_scenes_max": 2,
+    "scenes_seen": [
+      "menu",
+      "lagoon",
+      "combat",
+      "result"
+    ],
+    "heap_summary": {
+      "start_bytes": 14623553,
+      "end_bytes": 9641591,
+      "delta_bytes": -4981962,
+      "peak_bytes": 14623553,
+      "precision_mem_supported": true
+    },
+    "note": "无 GPU headless Chrome；主菜单全屏背景遮挡海面，仅跑真实 Game.render→menu.render 路径；内存为 performance.memory usedJSHeapSize。"
+  }
+}

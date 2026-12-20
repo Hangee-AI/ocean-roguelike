@@ -445,6 +445,7 @@ export class Game {
       if (this.input) this.input.reset();
       this._cancelCharges();
       if (this.sound) this.sound.suspend();   
+      if (this.menu && this.menu.bg && this.menu.bg.setPaused) this.menu.bg.setPaused(true);
     });
     this.platform.onShow(() => {
       this._hidden = false;
@@ -452,6 +453,7 @@ export class Game {
       // P22-Q07：回到前台给 0.6s 恢复缓冲，暂停/切后台恢复不偷袭
       if (this.scene === 'game') this._resumeGrace = 0.6;
       if (this.sound) this.sound.resume();
+      if (this.menu && this.menu.bg && this.menu.bg.setPaused) this.menu.bg.setPaused(false);
       
       this._resizeViewport();
     });
@@ -540,8 +542,10 @@ export class Game {
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) {
             if (this.sound) this.sound.suspend();
+            if (this.menu && this.menu.bg && this.menu.bg.setPaused) this.menu.bg.setPaused(true);
           } else {
             if (this.sound) this.sound.resume();
+            if (this.menu && this.menu.bg && this.menu.bg.setPaused) this.menu.bg.setPaused(false);
             onResize();
           }
         });
