@@ -44,6 +44,47 @@ export const BRANCH_SRC = Object.fromEntries(
 
 
 
+export const WEAPON_FAMILIES = {
+  broadside: {
+    key: 'broadside', name: '侧舷', color: '#ffe1a0', glyph: 'burst',
+    muzzle: '双舷扇形火光', recoil: 0.9, trail: '炮弹双尾线', hit: '环形火花 + 木屑',
+    tone: '低沉炮响', hitstop: '中', layer: 'heavy', shake: 0.9,
+  },
+  ram: {
+    key: 'ram', name: '撞角', color: '#ffcf8a', glyph: 'chevron',
+    muzzle: '船首冲击环 + 水花', recoil: 1.25, trail: '冲刺残影', hit: '水花 + 木屑 + 击退',
+    tone: '低频闷撞', hitstop: '重', layer: 'heavy', shake: 1.0,
+  },
+  area: {
+    key: 'area', name: '区域/召唤', color: '#9fe8ff', glyph: 'spiral',
+    muzzle: '领域展开/召唤脉冲', recoil: 0.15, trail: '区域涟漪/召唤轨迹', hit: '属性粒子',
+    tone: '轻快元素音', hitstop: '轻', layer: 'light', shake: 0.55,
+  },
+  control: {
+    key: 'control', name: '控制/拖拽', color: '#cfe4d8', glyph: 'ring',
+    muzzle: '索扣/吸附环', recoil: 0.2, trail: '牵引索线', hit: '张紧环 + 碎屑',
+    tone: '张力拉弦音', hitstop: '轻', layer: 'light', shake: 0.5,
+  },
+  chain: {
+    key: 'chain', name: '连锁/清群', color: '#bfe8ff', glyph: 'fork',
+    muzzle: '电弧起手', recoil: 0.3, trail: '折线连锁弧', hit: '分叉火花',
+    tone: '高频电弧音', hitstop: '中', layer: 'mid', shake: 0.75,
+  },
+};
+
+const FAMILY_OF_SRC = {
+  cannon: 'broadside', cannonBranch: 'broadside', harpoon: 'broadside', harpoonBranch: 'broadside',
+  charge: 'ram', chargeBranch: 'ram', cleaver: 'ram', ram: 'ram',
+  hullRam: 'ram', hullLaunch: 'ram', hullCounter: 'ram',
+  tether: 'control', trawl: 'control', vortex: 'control', sonic: 'control', sonicBranch: 'control',
+  hullHook: 'control', hullAnchor: 'control',
+  lightning: 'chain', ricochet: 'chain',
+};
+
+export function familyOf(src) {
+  return FAMILY_OF_SRC[src] || 'area';
+}
+
 export const HIT_PROFILES = {
   cannon: {
     src: 'cannon', weapon: 'broadside', name: '舷侧火炮', style: 'cannon', fam: 'cannon',
@@ -172,6 +213,14 @@ export const HIT_PROFILES = {
   },
 };
 
+for (const [src, p] of Object.entries(HIT_PROFILES)) {
+  const famKey = familyOf(src);
+  const fam = WEAPON_FAMILIES[famKey] || WEAPON_FAMILIES.area;
+  p.family = famKey;
+  p.familyName = fam.name;
+  p.layer = fam.layer;
+}
+
 export const DEFAULT_PROFILE = HIT_PROFILES.ram;
 
 export function hitProfile(src) {
@@ -256,12 +305,29 @@ export function feedbackSpec(settings = null) {
     }),
     weapons: Object.values(WEAPON_SRC).map((src) => {
       const p = hitProfile(src);
+      const fam = WEAPON_FAMILIES[p.family] || WEAPON_FAMILIES.area;
       return {
         weapon: p.weapon, src, name: p.name, style: p.style,
+        family: p.family, familyName: fam.name, layer: p.layer,
         shake: p.shake, kick: p.kick, punch: p.punch,
         impact: p.impact, glyph: p.glyph, flash: p.flash,
         evolve: p.evolve,
       };
     }),
+    families: Object.values(WEAPON_FAMILIES).map((f) => ({ ...f })),
   };
+}
+
+export function feedbackTable() {
+  const rows = [];
+  for (const [famKey, fam] of Object.entries(WEAPON_FAMILIES)) {
+    const members = Object.keys(HIT_PROFILES).filter((src) => HIT_PROFILES[src].family === famKey);
+    rows.push({
+      family: famKey, name: fam.name, layer: fam.layer,
+      muzzle: fam.muzzle, recoil: fam.recoil, trail: fam.trail,
+      hit: fam.hit, tone: fam.tone, hitstop: fam.hitstop,
+      shake: fam.shake, glyph: fam.glyph, color: fam.color, members,
+    });
+  }
+  return rows;
 }

@@ -1,0 +1,20 @@
+{
+  "dash": {
+    "ghosts": 0,
+    "dashT": 0.107,
+    "inv": 0
+  },
+  "charge": {
+    "autoCharge": 0.72
+  },
+  "invincible": {
+    "invincible": 2
+  },
+  "hurt": {
+    "hurtFx": 1
+  },
+  "lowhp": {
+    "hpK": 0.12
+  },
+  "errors": []
+}

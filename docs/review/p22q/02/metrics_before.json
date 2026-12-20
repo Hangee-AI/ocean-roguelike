@@ -1,0 +1,74 @@
+{
+  "families": [],
+  "familyCount": 0,
+  "weaponFamilyMap": {
+    "broadside": null,
+    "lightning": null,
+    "lantern": null,
+    "dolphin": null,
+    "whirlpool": null,
+    "charge": null,
+    "frost": null,
+    "mine": null,
+    "beacon": null,
+    "ballista": null,
+    "whalesong": null,
+    "tentacle": null,
+    "trawl": null,
+    "depthcharge": null,
+    "whaleoil": null,
+    "cleaver": null,
+    "tether": null,
+    "ricochet": null
+  },
+  "familiesTable": [],
+  "flashDecay": 16.666666666666668,
+  "flashFrames60": 4,
+  "lightHit": {
+    "shake": 0.406,
+    "hitstop": 0.014,
+    "knock": 0
+  },
+  "heavyHit": {
+    "shake": 1.89,
+    "hitstop": 0.032,
+    "knock": 8,
+    "kick": 0.56
+  },
+  "shakeCap": 16,
+  "settingsModes": {
+    "shake": "std",
+    "hitstop": "std",
+    "flash": "std",
+    "dmgNum": "full",
+    "knock": "std"
+  },
+  "shakeOff": 0,
+  "hitSoundCalls": [
+    {
+      "name": "hit",
+      "src": "fire"
+    },
+    {
+      "name": "hit",
+      "src": "charge"
+    },
+    {
+      "name": "hit",
+      "src": "cannon"
+    }
+  ],
+  "multiKill": {
+    "kills": 6,
+    "hitSparks": 4,
+    "frameKills": 6
+  },
+  "lightHitFloaters": 1,
+  "afterCritHeavyFloaters": 2,
+  "heavyFloaterTexts": [
+    "8×30",
+    "暴击 80×4"
+  ],
+  "dashGhosts": 0,
+  "errors": []
+}

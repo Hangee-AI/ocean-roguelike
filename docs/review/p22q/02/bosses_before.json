@@ -1,0 +1,97 @@
+{
+  "reef": {
+    "prep": {
+      "type": "reef",
+      "state": "telegraph",
+      "attack": "sector",
+      "telegraph": 1.1,
+      "timer": 0.77
+    },
+    "phase": {
+      "ok": true,
+      "mode": "rage",
+      "introT": 0.14,
+      "cineZoom": 0,
+      "cineTint": null,
+      "cinePause": 0,
+      "slowmo": 0
+    },
+    "errors": []
+  },
+  "ice": {
+    "prep": {
+      "type": "ice",
+      "state": "telegraph",
+      "attack": "charge",
+      "telegraph": 1.05,
+      "timer": 0.72
+    },
+    "phase": {
+      "ok": true,
+      "mode": "rage",
+      "introT": 0.14,
+      "cineZoom": 0,
+      "cineTint": null,
+      "cinePause": 0,
+      "slowmo": 0
+    },
+    "errors": []
+  },
+  "village": {
+    "prep": {
+      "type": "village",
+      "state": "telegraph",
+      "attack": "fire",
+      "telegraph": 1.1,
+      "timer": 0.77
+    },
+    "phase": {
+      "ok": true,
+      "mode": "rage",
+      "introT": 0.15,
+      "cineZoom": 0,
+      "cineTint": null,
+      "cinePause": 0,
+      "slowmo": 0
+    },
+    "errors": []
+  },
+  "graveyard": {
+    "prep": {
+      "type": "graveyard",
+      "state": "telegraph",
+      "attack": "volley",
+      "telegraph": 1.1,
+      "timer": 0.77
+    },
+    "phase": {
+      "ok": true,
+      "mode": "rage",
+      "introT": 0.15,
+      "cineZoom": 0,
+      "cineTint": null,
+      "cinePause": 0,
+      "slowmo": 0
+    },
+    "errors": []
+  },
+  "trench": {
+    "prep": {
+      "type": "trench",
+      "state": "telegraph",
+      "attack": "ring",
+      "telegraph": 1.1,
+      "timer": 0.77
+    },
+    "phase": {
+      "ok": true,
+      "mode": "rage",
+      "introT": 0.14,
+      "cineZoom": 0,
+      "cineTint": null,
+      "cinePause": 0,
+      "slowmo": 0
+    },
+    "errors": []
+  }
+}

@@ -76,6 +76,13 @@ export class Vfx {
     this.active = 0;
     this._ringLive = 0;
     
+    this.ghosts = new Array(40);
+    for (let i = 0; i < this.ghosts.length; i++) {
+      this.ghosts[i] = { t: 0, max: 1, x: 0, y: 0, angle: 0, color: '#fff', scale: 1, kind: 0 };
+    }
+    this.gi = 0;
+    this._ghostLive = 0;
+    
     this.quality = 2;      
     this.qMul = 1;
     this.cap = 720;
@@ -118,9 +125,11 @@ export class Vfx {
   clear() {
     for (const p of this.parts) p.t = 0;
     for (const r of this.rings) r.t = 0;
+    for (const g of this.ghosts) g.t = 0;
     this.active = 0;
     this._live = 0;
     this._ringLive = 0;
+    this._ghostLive = 0;
   }
 
   _part() {
@@ -257,6 +266,67 @@ export class Vfx {
     p.rot = Math.random() * Math.PI * 2; p.rotv = (Math.random() - 0.5) * 0.3;
     p.seed = Math.random() * 9;
     return p;
+  }
+
+  
+  afterimage(x, y, angle = 0, color = '#dff6ff', scale = 1, life = 0.28, kind = 0) {
+    const g = this.ghosts[this.gi];
+    this.gi = (this.gi + 1) % this.ghosts.length;
+    g.t = life; g.max = life; g.x = x; g.y = y; g.angle = angle;
+    g.color = color; g.scale = scale; g.kind = kind;
+    return g;
+  }
+
+  
+  familyMuzzle(family, x, y, angle = 0, opts = {}) {
+    const evo = !!opts.evo;
+    const surge = !!opts.surge;
+    const sc = (evo ? 1.25 : 1) * (surge ? 1.2 : 1);
+    if (family === 'broadside') {
+      this._ring(x, y, 6, 34 * sc, 0.28, R_FOAM, 1.8, 0.5, Math.random() * 9);
+      for (let i = 0; i < this._n(3); i++) {
+        const a = angle + (Math.random() - 0.5) * 0.7;
+        this._drop(x, y, a, 120 + Math.random() * 110, 0.18 + Math.random() * 0.16,
+          1.2 + Math.random() * 1.0, i % 2 ? '#ffe1a0' : '#d8d2c4', 120, 1);
+      }
+      this._smoke(x + Math.cos(angle) * 8, y + Math.sin(angle) * 8, angle + (Math.random() - 0.5) * 0.8,
+        20 + Math.random() * 18, 0.42 + Math.random() * 0.25, 4.2 + Math.random() * 2.4, '#b8b2a4');
+      return;
+    }
+    if (family === 'ram') {
+      this.splash(x, y, 0.8 * sc, angle);
+      this._ring(x, y, 8 * sc, 62 * sc, 0.42, R_WALL, 2.4, 0.46, Math.random() * 9);
+      this._pfx('hitSpark', x, y, { angle, world: 1.1 * sc });
+      return;
+    }
+    if (family === 'area') {
+      this._ring(x, y, 5, 36 * sc, 0.38, R_FOAM, 1.5, 0.42, Math.random() * 9);
+      this._ring(x, y, 9, 48 * sc, 0.52, R_WAVE, 1.2, 0.28, Math.random() * 9);
+      for (let i = 0; i < this._n(3); i++) {
+        const a = (i / 3) * Math.PI * 2 + Math.random() * 0.4;
+        this._drop(x, y, a, 40 + Math.random() * 50, 0.24 + Math.random() * 0.18,
+          1.0 + Math.random() * 1.2, opts.color || '#9fe8ff', 40, 0);
+      }
+      return;
+    }
+    if (family === 'control') {
+      this._ring(x, y, 4, 26 * sc, 0.32, R_FOAM, 1.5, 0.46, Math.random() * 9);
+      this._ring(x, y, 10, 16, 0.38, R_WAVE, 1.4, 0.3, Math.random() * 9);
+      for (let i = 0; i < this._n(2); i++) {
+        const a = angle + (Math.random() - 0.5) * 1.2;
+        this._foam(x, y, a, 30 + Math.random() * 30, 0.28 + Math.random() * 0.16,
+          1.4 + Math.random() * 1.4, '#d8ece4');
+      }
+      return;
+    }
+    
+    this._ring(x, y, 4, 24 * sc, 0.26, R_FOAM, 1.4, 0.44, Math.random() * 9);
+    this._pfx('hitSpark', x, y, { angle: angle + Math.random() * 0.8, world: 0.75 * sc });
+    for (let i = 0; i < this._n(3); i++) {
+      const a = Math.random() * Math.PI * 2;
+      this._drop(x, y, a, 110 + Math.random() * 120, 0.16 + Math.random() * 0.12,
+        1.0 + Math.random() * 0.9, '#bfe8ff', 60, 0);
+    }
   }
 
   _hull(x, y, ang, life, len, wid, col) {
@@ -468,10 +538,11 @@ export class Vfx {
     const p = prof || hitProfile(e.src);
     const fam = FAM[p.fam] || FAM[e.src] || FAM.default;
     const kill = e.type === 'kill';
-    const heavy = e.kind === 'elite' || e.kind === 'boss';
-    const kindSc = heavy ? (e.kind === 'boss' ? 2.0 : 1.35) : (kill ? 0.5 : 1);
+    const heavyKind = e.fxKind || e.kind;
+    const heavy = heavyKind === 'elite' || heavyKind === 'boss';
+    const kindSc = heavy ? (heavyKind === 'boss' ? 2.0 : 1.35) : (kill ? 0.5 : 1);
     let full = true;
-    if (kill) { this._frameKills++; full = this._frameKills <= 4 || heavy; }
+    if (kill) { this._frameKills++; full = this._frameKills <= 1; }
     const ti = Math.max(tier | 0, kill ? 1 : 0);
     const tiV = kill && !heavy ? Math.min(ti, 1) : ti;
     const x = e.x, y = e.y;
@@ -492,6 +563,8 @@ export class Vfx {
     
     if (kill) {
       if (heavy) this._ring(x, y, 8 * kindSc, (52 + 10 * ti) * kindSc, 0.5, R_WAVE, 1.6, 0.3, Math.random() * 9);
+      this.afterimage(x, y, a0, p.impact || fam.scale, 1.0 + 0.35 * kindSc, heavy ? 0.42 : 0.3, 1);
+      if (full || heavy) this.splash(x, y, (heavy ? 1.25 : 0.62) * (1 + 0.18 * ti), a0);
       const cn = this.quality === 0 ? 1 : this._n(heavy ? 3 + ti : 1);
       const chunkCol = p.style === 'frost' ? ART.iceLight : (heavy ? fam.wood : fam.scale);
       for (let i = 0; i < cn; i++) {
@@ -1162,9 +1235,17 @@ export class Vfx {
       if (r.t < 0) r.t = 0;
       else ringLive++;
     }
+    let ghostLive = 0;
+    for (const g of this.ghosts) {
+      if (g.t <= 0) continue;
+      g.t -= dt;
+      if (g.t <= 0) { g.t = 0; continue; }
+      ghostLive++;
+    }
     this.active = active;
     this._live = active;
     this._ringLive = ringLive;
+    this._ghostLive = ghostLive;
     this._adaptBudget(active);
   }
 
@@ -1200,7 +1281,7 @@ export class Vfx {
   }
 
   render(ctx, cam) {
-    if (this.active === 0 && this._ringLive === 0) return;
+    if (this.active === 0 && this._ringLive === 0 && this._ghostLive === 0) return;
     const t0 = nowMs();
     const cx = cam.x, cy = cam.y;
     const vw = (cam.viewW || 1280) + 160;
@@ -1209,6 +1290,45 @@ export class Vfx {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.globalCompositeOperation = 'source-over';
+
+    
+    for (const g of this.ghosts) {
+      if (g.t <= 0) continue;
+      const x = g.x - cx, y = g.y - cy;
+      if (x < -90 || y < -90 || x > vw || y > vh) continue;
+      const k = g.t / g.max;
+      const sc = (g.scale || 1) * (1 + (1 - k) * 0.22);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(g.angle || 0);
+      ctx.globalAlpha = k * (g.kind === 1 ? 0.34 : 0.5);
+      ctx.strokeStyle = g.color;
+      ctx.fillStyle = g.color;
+      ctx.lineWidth = 1.6;
+      if (g.kind === 1) {
+        
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 16 * sc, 8 * sc, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = k * 0.3;
+        ctx.beginPath();
+        ctx.moveTo(-12 * sc, 0); ctx.lineTo(12 * sc, 0);
+        ctx.moveTo(0, -7 * sc); ctx.lineTo(0, 7 * sc);
+        ctx.stroke();
+      } else {
+        
+        ctx.beginPath();
+        ctx.moveTo(20 * sc, 0);
+        ctx.lineTo(-14 * sc, -9 * sc);
+        ctx.lineTo(-6 * sc, 0);
+        ctx.lineTo(-14 * sc, 9 * sc);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.globalAlpha = k * 0.18;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
 
     
     for (const p of this.parts) {

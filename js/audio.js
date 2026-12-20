@@ -61,6 +61,14 @@ const HIT_VOICES = {
   hullAnchor: { f: 96, wave: 'sine', dur: 0.14, noise: 300, filter: 'lowpass', q: 0.6 },
 };
 
+const FAMILY_VOICES = {
+  broadside: { f: 520, wave: 'triangle', dur: 0.07, noise: 1900, filter: 'lowpass', q: 0.8, gain: 1.0 },
+  ram: { f: 128, wave: 'square', dur: 0.12, noise: 520, filter: 'lowpass', q: 0.65, gain: 1.15 },
+  area: { f: 780, wave: 'sine', dur: 0.08, noise: 2400, filter: 'bandpass', q: 1.5, gain: 0.85 },
+  control: { f: 340, wave: 'triangle', dur: 0.1, noise: 980, filter: 'bandpass', q: 1.8, gain: 0.9 },
+  chain: { f: 1480, wave: 'sawtooth', dur: 0.075, noise: 3600, filter: 'highpass', q: 0.7, gain: 0.95 },
+};
+
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smooth = (a, b, x) => {
   const t = clamp((x - a) / (b - a || 1), 0, 1);
@@ -771,17 +779,46 @@ export class Sound {
       case 'hit': {
         if (!this._can('hit', 0.045)) return;
         const src = opts.src || 'cannon';
-        const v = HIT_VOICES[src];
+        const target = opts.target || '';
+        if (target === 'boss') {
+          
+          this._tone(74, 'sawtooth', 0.18, 0.085, { ...sfx, slide: 0.55 });
+          this._noise(0.16, 0.07, 420, 'lowpass', { ...sfx, q: 0.7 });
+          if (!this.low) this._tone(148, 'triangle', 0.12, 0.032, { ...sfx, slide: 0.7 });
+          break;
+        }
+        if (target === 'elite') {
+          
+          this._noise(0.11, 0.062, 1500, 'bandpass', { ...sfx, q: 1.7, sweep: 900 });
+          this._tone(620, 'square', 0.09, 0.03, { ...sfx, slide: 0.62 });
+          if (!this.low) this._tone(930, 'triangle', 0.08, 0.02, { ...sfx, delay: 0.015, slide: 0.8 });
+          break;
+        }
+        const fam = FAMILY_VOICES[opts.family];
+        const v = fam || HIT_VOICES[src];
         if (v) {
-          this._noise(v.dur, 0.038 * rnd(0.85, 1.1), v.noise * rnd(0.85, 1.2), v.filter,
+          const g = v.gain || 1;
+          this._noise(v.dur, 0.038 * g * rnd(0.85, 1.1), v.noise * rnd(0.85, 1.2), v.filter,
             { ...sfx, q: v.q || 0.8 });
-          if (!this.low) this._tone(v.f * rnd(0.9, 1.1), v.wave, v.dur, 0.016, { ...sfx, slide: 0.7 });
+          if (!this.low) this._tone(v.f * rnd(0.9, 1.1), v.wave, v.dur, 0.016 * g, { ...sfx, slide: 0.7 });
         } else {
           
           const low = src === 'sonic' || src === 'depth' || src === 'oilspray';
           this._noise(0.05, 0.038 * rnd(0.85, 1.1), 1600 * rnd(0.85, 1.2),
             low ? 'lowpass' : 'highpass', { ...sfx, q: 0.8 });
           if (!this.low) this._tone(rnd(480, 920), 'triangle', 0.05, 0.016, { ...sfx, slide: 0.7 });
+        }
+        break;
+      }
+      case 'charge': {
+        if (!this._can('charge', 0.12)) return;
+        if (opts.back) {
+          this._noise(0.2, 0.035, 520, 'bandpass', { ...sfx, sweep: 240, q: 1.2 });
+          this._tone(110, 'triangle', 0.18, 0.03, { ...sfx, slide: 0.7 });
+        } else {
+          this._tone(160, 'sawtooth', 0.22, 0.055, { ...sfx, slide: 1.8 });
+          this._noise(0.22, 0.06, 760, 'bandpass', { ...sfx, sweep: 2100, q: 1.3 });
+          if (!this.low) this._tone(320, 'square', 0.16, 0.026, { ...sfx, delay: 0.02, slide: 1.6 });
         }
         break;
       }

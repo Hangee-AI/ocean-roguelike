@@ -1,0 +1,22 @@
+{
+  "before": {
+    "hp": 116,
+    "evo": 0
+  },
+  "cinePause": 0,
+  "cineZoom": 0,
+  "cineTint": null,
+  "slowmo": 0.5,
+  "hudEvoImmediate": false,
+  "hudEvo": {
+    "name": "连环炮阵",
+    "t": 0.3,
+    "dur": 1.35,
+    "variant": "base"
+  },
+  "cineAfter": null,
+  "cinePauseAfter": 0,
+  "cannonEvolved": true,
+  "pendingFx": 0,
+  "errors": []
+}
