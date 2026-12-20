@@ -3,306 +3,162 @@
     "file": "benchmarks/01-main-menu-1280x720.png",
     "w": 1280,
     "h": 720,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -256,
-        "top": -144,
-        "right": 1536,
-        "bottom": 864,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "benchmarks/02-lagoon-combat-1280x720.png",
     "w": 1280,
     "h": 720,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -256,
-        "top": -144,
-        "right": 1536,
-        "bottom": 864,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "benchmarks/03-upgrade-result-combo-1280x720.png",
     "w": 1280,
     "h": 720,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -256,
-        "top": -144,
-        "right": 1536,
-        "bottom": 864,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/main-menu-1280x720.png",
     "w": 1280,
     "h": 720,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -256,
-        "top": -144,
-        "right": 1536,
-        "bottom": 864,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/upgrade-1280x720.png",
     "w": 1280,
     "h": 720,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -256,
-        "top": -144,
-        "right": 1536,
-        "bottom": 864,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/result-1280x720.png",
     "w": 1280,
     "h": 720,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -256,
-        "top": -144,
-        "right": 1536,
-        "bottom": 864,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/menu-960x540.png",
     "w": 960,
     "h": 540,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -192,
-        "top": -108,
-        "right": 1152,
-        "bottom": 648,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/menu-960x540-safe.png",
     "w": 960,
     "h": 540,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -192,
-        "top": -108,
-        "right": 1152,
-        "bottom": 648,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/menu-844x390.png",
     "w": 844,
     "h": 390,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -169,
-        "top": -78,
-        "right": 1013,
-        "bottom": 468,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/menu-844x390-safe.png",
     "w": 844,
     "h": 390,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -169,
-        "top": -78,
-        "right": 1013,
-        "bottom": 468,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/upgrade-960x540.png",
     "w": 960,
     "h": 540,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -192,
-        "top": -108,
-        "right": 1152,
-        "bottom": 648,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/upgrade-960x540-safe.png",
     "w": 960,
     "h": 540,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -192,
-        "top": -108,
-        "right": 1152,
-        "bottom": 648,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/upgrade-844x390.png",
     "w": 844,
     "h": 390,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -169,
-        "top": -78,
-        "right": 1013,
-        "bottom": 468,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/upgrade-844x390-safe.png",
     "w": 844,
     "h": 390,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -169,
-        "top": -78,
-        "right": 1013,
-        "bottom": 468,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/result-960x540.png",
     "w": 960,
     "h": 540,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -192,
-        "top": -108,
-        "right": 1152,
-        "bottom": 648,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/result-960x540-safe.png",
     "w": 960,
     "h": 540,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -192,
-        "top": -108,
-        "right": 1152,
-        "bottom": 648,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/result-844x390.png",
     "w": 844,
     "h": 390,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -169,
-        "top": -78,
-        "right": 1013,
-        "bottom": 468,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   },
   {
     "file": "screens/result-844x390-safe.png",
     "w": 844,
     "h": 390,
-    "overflow": 1,
-    "bad": [
-      {
-        "tag": "DIV",
-        "cls": "grain",
-        "left": -169,
-        "top": -78,
-        "right": 1013,
-        "bottom": 468,
-        "text": ""
-      }
-    ]
+    "ts": "100",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
   }
 ]

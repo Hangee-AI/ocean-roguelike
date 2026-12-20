@@ -1,0 +1,176 @@
+[
+  {
+    "file": "screens/ts/menu-1280x720-ts115.png",
+    "w": 1280,
+    "h": 720,
+    "ts": "115",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/menu-1280x720-ts130.png",
+    "w": 1280,
+    "h": 720,
+    "ts": "130",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/menu-960x540-ts115.png",
+    "w": 960,
+    "h": 540,
+    "ts": "115",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/menu-960x540-ts130.png",
+    "w": 960,
+    "h": 540,
+    "ts": "130",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/menu-844x390-ts115.png",
+    "w": 844,
+    "h": 390,
+    "ts": "115",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/menu-844x390-ts130.png",
+    "w": 844,
+    "h": 390,
+    "ts": "130",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/upgrade-1280x720-ts115.png",
+    "w": 1280,
+    "h": 720,
+    "ts": "115",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/upgrade-1280x720-ts130.png",
+    "w": 1280,
+    "h": 720,
+    "ts": "130",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/upgrade-960x540-ts115.png",
+    "w": 960,
+    "h": 540,
+    "ts": "115",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/upgrade-960x540-ts130.png",
+    "w": 960,
+    "h": 540,
+    "ts": "130",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/upgrade-844x390-ts115.png",
+    "w": 844,
+    "h": 390,
+    "ts": "115",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": [
+      {
+        "cls": "upgrade-cards",
+        "scrollHeight": 836,
+        "clientHeight": 268
+      }
+    ]
+  },
+  {
+    "file": "screens/ts/upgrade-844x390-ts130.png",
+    "w": 844,
+    "h": 390,
+    "ts": "130",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": [
+      {
+        "cls": "upgrade-cards",
+        "scrollHeight": 975,
+        "clientHeight": 268
+      }
+    ]
+  },
+  {
+    "file": "screens/ts/result-1280x720-ts115.png",
+    "w": 1280,
+    "h": 720,
+    "ts": "115",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/result-1280x720-ts130.png",
+    "w": 1280,
+    "h": 720,
+    "ts": "130",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/result-960x540-ts115.png",
+    "w": 960,
+    "h": 540,
+    "ts": "115",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/result-960x540-ts130.png",
+    "w": 960,
+    "h": 540,
+    "ts": "130",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/result-844x390-ts115.png",
+    "w": 844,
+    "h": 390,
+    "ts": "115",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  },
+  {
+    "file": "screens/ts/result-844x390-ts130.png",
+    "w": 844,
+    "h": 390,
+    "ts": "130",
+    "overflow": 0,
+    "bad": [],
+    "scrolls": []
+  }
+]

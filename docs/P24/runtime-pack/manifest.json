@@ -1,0 +1,479 @@
+{
+  "format": "webp",
+  "target_bytes": 4194304,
+  "note": "P24 runtime pack: downsampled WebP; replaces P20 counterparts where applicable; do not ship docs master PNGs",
+  "items": [
+    {
+      "category": "weapons",
+      "source": "assets/weapons/icon_broadside.png",
+      "file": "weapons/icon_broadside.webp",
+      "src_size": [
+        512,
+        512
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "quality": 88,
+      "raw_bytes": 411948,
+      "bytes": 18194
+    },
+    {
+      "category": "weapons",
+      "source": "assets/weapons/icon_evo_chain_battery.png",
+      "file": "weapons/icon_evo_chain_battery.webp",
+      "src_size": [
+        512,
+        512
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "quality": 88,
+      "raw_bytes": 428143,
+      "bytes": 19916
+    },
+    {
+      "category": "weapons",
+      "source": "assets/weapons/icon_whirlpool.png",
+      "file": "weapons/icon_whirlpool.webp",
+      "src_size": [
+        512,
+        512
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "quality": 88,
+      "raw_bytes": 357307,
+      "bytes": 12716
+    },
+    {
+      "category": "weapons",
+      "source": "assets/weapons/icon_evo_abyss_tide.png",
+      "file": "weapons/icon_evo_abyss_tide.webp",
+      "src_size": [
+        512,
+        512
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "quality": 88,
+      "raw_bytes": 432889,
+      "bytes": 19090
+    },
+    {
+      "category": "weapons",
+      "source": "assets/weapons/icon_ballista.png",
+      "file": "weapons/icon_ballista.webp",
+      "src_size": [
+        512,
+        512
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "quality": 88,
+      "raw_bytes": 336571,
+      "bytes": 12226
+    },
+    {
+      "category": "weapons",
+      "source": "assets/weapons/icon_evo_headhunter_ballista.png",
+      "file": "weapons/icon_evo_headhunter_ballista.webp",
+      "src_size": [
+        512,
+        512
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "quality": 88,
+      "raw_bytes": 309174,
+      "bytes": 14700
+    },
+    {
+      "category": "ships",
+      "source": "assets/ships/ship_sail_tier1.png",
+      "file": "ships/ship_sail_tier1.webp",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "quality": 88,
+      "raw_bytes": 953493,
+      "bytes": 20796
+    },
+    {
+      "category": "ships",
+      "source": "assets/ships/ship_sail_tier2.png",
+      "file": "ships/ship_sail_tier2.webp",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "quality": 88,
+      "raw_bytes": 1054689,
+      "bytes": 37920
+    },
+    {
+      "category": "ships",
+      "source": "assets/ships/ship_sail_tier3.png",
+      "file": "ships/ship_sail_tier3.webp",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "quality": 88,
+      "raw_bytes": 968433,
+      "bytes": 42758
+    },
+    {
+      "category": "boss",
+      "source": "assets/boss/boss_reef_mother.png",
+      "file": "boss/boss_reef_mother.webp",
+      "src_size": [
+        1024,
+        1024
+      ],
+      "size": [
+        640,
+        640
+      ],
+      "quality": 86,
+      "raw_bytes": 1909407,
+      "bytes": 113926
+    },
+    {
+      "category": "enemies",
+      "source": "assets/enemies/enemy_rammer.png",
+      "file": "enemies/enemy_rammer.webp",
+      "src_size": [
+        768,
+        768
+      ],
+      "size": [
+        384,
+        384
+      ],
+      "quality": 88,
+      "raw_bytes": 663250,
+      "bytes": 19894
+    },
+    {
+      "category": "enemies",
+      "source": "assets/enemies/enemy_siphon.png",
+      "file": "enemies/enemy_siphon.webp",
+      "src_size": [
+        768,
+        768
+      ],
+      "size": [
+        384,
+        384
+      ],
+      "quality": 88,
+      "raw_bytes": 841873,
+      "bytes": 32826
+    },
+    {
+      "category": "enemies",
+      "source": "assets/enemies/enemy_herald.png",
+      "file": "enemies/enemy_herald.webp",
+      "src_size": [
+        768,
+        768
+      ],
+      "size": [
+        384,
+        384
+      ],
+      "quality": 88,
+      "raw_bytes": 739335,
+      "bytes": 16842
+    },
+    {
+      "category": "fx",
+      "source": "assets/fx/fx_broadside_projectile.png",
+      "file": "fx/fx_broadside_projectile.webp",
+      "src_size": [
+        1200,
+        260
+      ],
+      "size": [
+        900,
+        195
+      ],
+      "quality": 82,
+      "raw_bytes": 108613,
+      "bytes": 23190
+    },
+    {
+      "category": "fx",
+      "source": "assets/fx/fx_broadside_hit.png",
+      "file": "fx/fx_broadside_hit.webp",
+      "src_size": [
+        1200,
+        260
+      ],
+      "size": [
+        900,
+        195
+      ],
+      "quality": 82,
+      "raw_bytes": 131243,
+      "bytes": 35486
+    },
+    {
+      "category": "fx",
+      "source": "assets/fx/fx_whirlpool_projectile.png",
+      "file": "fx/fx_whirlpool_projectile.webp",
+      "src_size": [
+        1200,
+        260
+      ],
+      "size": [
+        900,
+        195
+      ],
+      "quality": 82,
+      "raw_bytes": 182350,
+      "bytes": 51950
+    },
+    {
+      "category": "fx",
+      "source": "assets/fx/fx_whirlpool_hit.png",
+      "file": "fx/fx_whirlpool_hit.webp",
+      "src_size": [
+        1200,
+        260
+      ],
+      "size": [
+        900,
+        195
+      ],
+      "quality": 82,
+      "raw_bytes": 109158,
+      "bytes": 33672
+    },
+    {
+      "category": "fx",
+      "source": "assets/fx/fx_ballista_projectile.png",
+      "file": "fx/fx_ballista_projectile.webp",
+      "src_size": [
+        1200,
+        260
+      ],
+      "size": [
+        900,
+        195
+      ],
+      "quality": 82,
+      "raw_bytes": 54049,
+      "bytes": 14498
+    },
+    {
+      "category": "fx",
+      "source": "assets/fx/fx_ballista_hit.png",
+      "file": "fx/fx_ballista_hit.webp",
+      "src_size": [
+        1200,
+        260
+      ],
+      "size": [
+        900,
+        195
+      ],
+      "quality": 82,
+      "raw_bytes": 106833,
+      "bytes": 27386
+    },
+    {
+      "category": "evo",
+      "source": "assets/evo/evo_broadside_sequence.png",
+      "file": "evo/evo_broadside_sequence.webp",
+      "src_size": [
+        1440,
+        520
+      ],
+      "size": [
+        1279,
+        462
+      ],
+      "quality": 82,
+      "raw_bytes": 615019,
+      "bytes": 46094
+    },
+    {
+      "category": "evo",
+      "source": "assets/evo/evo_whirlpool_sequence.png",
+      "file": "evo/evo_whirlpool_sequence.webp",
+      "src_size": [
+        1440,
+        520
+      ],
+      "size": [
+        1279,
+        462
+      ],
+      "quality": 82,
+      "raw_bytes": 600735,
+      "bytes": 42906
+    },
+    {
+      "category": "evo",
+      "source": "assets/evo/evo_ballista_sequence.png",
+      "file": "evo/evo_ballista_sequence.webp",
+      "src_size": [
+        1440,
+        520
+      ],
+      "size": [
+        1279,
+        462
+      ],
+      "quality": 82,
+      "raw_bytes": 577976,
+      "bytes": 41632
+    },
+    {
+      "category": "backgrounds",
+      "source": "assets/backgrounds/bg_menu.png",
+      "file": "backgrounds/bg_menu.webp",
+      "src_size": [
+        1920,
+        1080
+      ],
+      "size": [
+        1280,
+        720
+      ],
+      "quality": 82,
+      "raw_bytes": 3108312,
+      "bytes": 102886
+    },
+    {
+      "category": "backgrounds",
+      "source": "assets/backgrounds/bg_lagoon.png",
+      "file": "backgrounds/bg_lagoon.webp",
+      "src_size": [
+        1920,
+        1080
+      ],
+      "size": [
+        1280,
+        720
+      ],
+      "quality": 82,
+      "raw_bytes": 2788235,
+      "bytes": 103178
+    },
+    {
+      "category": "backgrounds",
+      "source": "assets/backgrounds/bg_upgrade.png",
+      "file": "backgrounds/bg_upgrade.webp",
+      "src_size": [
+        1920,
+        1080
+      ],
+      "size": [
+        1280,
+        720
+      ],
+      "quality": 82,
+      "raw_bytes": 3154426,
+      "bytes": 138022
+    },
+    {
+      "category": "backgrounds",
+      "source": "assets/backgrounds/bg_result.png",
+      "file": "backgrounds/bg_result.webp",
+      "src_size": [
+        1920,
+        1080
+      ],
+      "size": [
+        1280,
+        720
+      ],
+      "quality": 82,
+      "raw_bytes": 3014480,
+      "bytes": 106068
+    },
+    {
+      "category": "backgrounds",
+      "source": "assets/backgrounds/bg_combat.png",
+      "file": "backgrounds/bg_combat.webp",
+      "src_size": [
+        1920,
+        1080
+      ],
+      "size": [
+        1280,
+        720
+      ],
+      "quality": 82,
+      "raw_bytes": 3210315,
+      "bytes": 150778
+    }
+  ],
+  "categories": {
+    "weapons": {
+      "count": 6,
+      "raw_bytes": 2276032,
+      "bytes": 96842
+    },
+    "ships": {
+      "count": 3,
+      "raw_bytes": 2976615,
+      "bytes": 101474
+    },
+    "boss": {
+      "count": 1,
+      "raw_bytes": 1909407,
+      "bytes": 113926
+    },
+    "enemies": {
+      "count": 3,
+      "raw_bytes": 2244458,
+      "bytes": 69562
+    },
+    "fx": {
+      "count": 6,
+      "raw_bytes": 692246,
+      "bytes": 186182
+    },
+    "evo": {
+      "count": 3,
+      "raw_bytes": 1793730,
+      "bytes": 130632
+    },
+    "backgrounds": {
+      "count": 5,
+      "raw_bytes": 15275768,
+      "bytes": 600932
+    }
+  },
+  "raw_total_bytes": 27168256,
+  "total_bytes": 1299550,
+  "headroom_bytes": 2894754
+}

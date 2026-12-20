@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  @font-face { font-family:'NuChao Serif'; src:url('../../../assets/fonts/nuchao-serif-title.woff2') format('woff2'); font-weight:700; }
+  @font-face { font-family:'NuChao Sans'; src:url('../../../assets/fonts/nuchao-sans-body.woff2') format('woff2'); font-weight:400; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:1280px; height:720px; overflow:hidden; background:#041013; }
+  body { font-family:'NuChao Sans','Noto Sans CJK SC',sans-serif; color:#F0E6D2; }
+  .stage { position:relative; width:1280px; height:720px; overflow:hidden; background:#06161B; isolation:isolate; }
+  .bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:saturate(.82) brightness(.88) contrast(1.04); z-index:0; }
+  .far-glow { position:absolute; inset:0; z-index:1; pointer-events:none; background:
+    radial-gradient(46% 38% at 66% 8%, rgba(127,184,174,.14), transparent 70%),
+    radial-gradient(56% 46% at 78% 28%, rgba(201,75,58,.08), transparent 70%),
+    linear-gradient(180deg, rgba(4,16,19,.46) 0%, rgba(4,16,19,.02) 22%, rgba(4,16,19,.06) 62%, rgba(4,16,19,.62) 100%); }
+  .grain { position:absolute; inset:-15%; z-index:6; opacity:.075; mix-blend-mode:overlay; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* danger telegraph */
+  .danger { position:absolute; inset:0; z-index:3; pointer-events:none; }
+
+  /* foreground waves / fog / spray */
+  .fg-waves { position:absolute; left:0; right:0; bottom:0; height:180px; z-index:4; }
+  .fg-waves svg { width:100%; height:100%; display:block; }
+  .fg-fog { position:absolute; inset:0; z-index:5; pointer-events:none; background:
+    radial-gradient(70% 28% at 16% 106%, rgba(6,22,27,.9), rgba(6,22,27,.46) 46%, transparent 74%),
+    radial-gradient(60% 26% at 86% 104%, rgba(4,16,19,.92), rgba(4,16,19,.48) 48%, transparent 76%),
+    linear-gradient(180deg, rgba(4,16,19,.5) 0%, transparent 15%),
+    radial-gradient(40% 30% at 32% 52%, rgba(14,42,47,.14), transparent 74%);
+  }
+  .spray { position:absolute; z-index:5; border-radius:50%; background:#CFE8E2; opacity:.45; filter:blur(.4px); }
+
+  /* HUD */
+  .hud-top { position:absolute; left:34px; right:34px; top:24px; z-index:10; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .pillrow { display:flex; gap:7px; align-items:center; }
+  .pill { display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 9px; border:1px solid rgba(217,164,65,.42); border-radius:4px; background:rgba(6,22,27,.74); font-size:10px; color:#D9CEB8; letter-spacing:.05em; }
+  .pill b { color:#F0C36A; font-weight:400; }
+  .warn { position:absolute; right:34px; bottom:24px; z-index:10; padding:9px 14px; border-left:3px solid #C94B3A; background:linear-gradient(90deg,rgba(60,20,16,.9),rgba(10,31,37,.8)); border-top:1px solid rgba(201,75,58,.38); border-bottom:1px solid rgba(201,75,58,.24); border-radius:4px; }
+  .warn .wk { font-size:8.5px; letter-spacing:.14em; color:#F1A391; font-weight:700; }
+  .warn .wt { font-size:12px; margin-top:2px; color:#F0E6D2; }
+  .scene-tag { position:absolute; left:34px; bottom:24px; z-index:10; display:flex; gap:8px; align-items:center; font-size:9px; letter-spacing:.12em; color:rgba(240,230,210,.72); }
+  .scene-tag b { color:#F0C36A; font-weight:400; }
+  .scene-tag .dot { width:5px; height:5px; border-radius:50%; background:#F0C36A; box-shadow:0 0 0 2px rgba(217,164,65,.2); }
+
+  /* annotations */
+  .layer { display:none; }
+  body.layers .layer { display:block; }
+  .lab { position:absolute; z-index:20; padding:4px 8px; border-radius:3px; background:rgba(6,22,27,.9); border:1px solid rgba(240,195,106,.72); color:#F0E6D2; font-size:10px; letter-spacing:.04em; white-space:nowrap; box-shadow:0 2px 8px rgba(2,10,12,.5); }
+  .lab b { color:#F0C36A; font-weight:400; margin-right:5px; }
+  .lab.verm { border-color:rgba(201,75,58,.8); } .lab.verm b { color:#F2A08F; }
+  .lab.teal { border-color:rgba(127,184,174,.8); } .lab.teal b { color:#CFE8E2; }
+  .lab::before { content:''; position:absolute; background:rgba(240,195,106,.65); }
+  .l-far { left:380px; top:64px; } .l-far::before { left:50%; top:100%; width:1px; height:26px; }
+  .l-mid { left:320px; top:300px; } .l-mid::before { right:100%; top:50%; width:28px; height:1px; }
+  .l-boss { left:966px; top:188px; } .l-boss::before { right:100%; top:50%; width:32px; height:1px; }
+  .l-fg { left:560px; bottom:112px; } .l-fg::before { left:50%; top:100%; width:1px; height:30px; }
+  .l-reef { left:880px; bottom:156px; } .l-reef::before { left:50%; top:100%; width:1px; height:26px; }
+  .l-danger { right:392px; top:392px; border-color:rgba(201,75,58,.85); } .l-danger b { color:#F2A08F; }
+  .l-safe { left:280px; top:418px; } .l-safe::before { right:100%; top:50%; width:26px; height:1px; }
+  .layers-legend { position:absolute; left:34px; top:68px; z-index:21; width:292px; padding:12px 14px; border-radius:6px; background:rgba(6,22,27,.9); border:1px solid rgba(240,195,106,.55); box-shadow:0 3px 0 rgba(2,10,12,.6); }
+  .layers-legend h2 { font-family:'NuChao Serif','Noto Serif CJK SC',serif; font-size:15px; letter-spacing:.08em; color:#F0C36A; margin-bottom:7px; }
+  .layers-legend .li { display:flex; gap:8px; font-size:9.5px; line-height:1.55; color:#C9BEA6; padding:3px 0; border-bottom:1px dashed rgba(240,230,210,.1); }
+  .layers-legend .li:last-child { border-bottom:none; }
+  .layers-legend .li b { width:48px; flex:0 0 auto; color:#F0E6D2; font-weight:400; }
+  .layers-legend .li span { flex:1; }
+  body:not(.layers) .layers-legend { display:none; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <img class="bg" src="../assets/backgrounds/bg_combat.png" alt="">
+  <div class="far-glow"></div>
+
+  <!-- 可读危险区域：以 Boss 心核为圆心的朱红扇区 + 内圈震击环 + 左侧安全缺口（朝向船） -->
+  <svg class="danger" id="danger" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <div class="fg-waves">
+    <svg viewBox="0 0 1280 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="w1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0E2A2F" stop-opacity="0"/><stop offset="58%" stop-color="#071B1F" stop-opacity=".84"/><stop offset="100%" stop-color="#041316"/></linearGradient>
+        <linearGradient id="w2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#123B3B" stop-opacity="0"/><stop offset="64%" stop-color="#06161B" stop-opacity=".92"/><stop offset="100%" stop-color="#020C0E"/></linearGradient>
+        <linearGradient id="foam" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#F0E6D2" stop-opacity="0"/><stop offset="35%" stop-color="#CFE8E2" stop-opacity=".55"/><stop offset="70%" stop-color="#F0E6D2" stop-opacity=".42"/><stop offset="100%" stop-color="#CFE8E2" stop-opacity="0"/></linearGradient>
+      </defs>
+      <path d="M0 74 C 110 48 205 78 312 66 C 420 54 498 88 610 72 C 728 54 824 84 942 68 C 1050 54 1152 82 1280 60 L1280 180 L0 180 Z" fill="url(#w1)"/>
+      <path d="M0 104 C 122 82 232 112 350 100 C 468 88 548 122 672 108 C 792 94 892 124 1014 108 C 1128 94 1208 114 1280 102 L1280 180 L0 180 Z" fill="url(#w2)"/>
+      <path d="M0 74 C 110 48 205 78 312 66 C 420 54 498 88 610 72 C 728 54 824 84 942 68 C 1050 54 1152 82 1280 60" fill="none" stroke="url(#foam)" stroke-width="2.2" opacity=".65"/>
+      <path d="M0 104 C 122 82 232 112 350 100 C 468 88 548 122 672 108 C 792 94 892 124 1014 108 C 1128 94 1208 114 1280 102" fill="none" stroke="url(#foam)" stroke-width="1.5" opacity=".45"/>
+      <g fill="none" stroke="#CFE8E2" stroke-width="1.4" opacity=".28" stroke-linecap="round">
+        <path d="M84 118 C 122 106 160 124 198 114"/><path d="M476 130 C 520 116 566 134 610 122"/><path d="M846 120 C 892 108 934 126 982 116"/><path d="M1116 134 C 1158 122 1200 138 1244 128"/>
+      </g>
+    </svg>
+  </div>
+  <div class="fg-fog"></div>
+  <div class="spray" style="left:144px;bottom:112px;width:4px;height:4px"></div>
+  <div class="spray" style="left:186px;bottom:136px;width:2.5px;height:2.5px;opacity:.32"></div>
+  <div class="spray" style="left:250px;bottom:100px;width:3px;height:3px;opacity:.38"></div>
+  <div class="spray" style="left:742px;bottom:108px;width:3px;height:3px;opacity:.35"></div>
+  <div class="spray" style="left:1076px;bottom:122px;width:2.4px;height:2.4px;opacity:.3"></div>
+  <div class="spray" style="left:1136px;bottom:94px;width:3.5px;height:3.5px;opacity:.4"></div>
+  <div class="grain"></div>
+
+  <div class="hud-top">
+    <div class="pillrow">
+      <span class="pill"><b>珊瑚礁湖</b>· 环礁缺口</span>
+      <span class="pill">1:42 / 3:00 · 加压</span>
+      <span class="pill">威胁 <b>Boss · 珊瑚礁母</b></span>
+    </div>
+    <div class="pillrow">
+      <span class="pill">船体 <b>78 / 100</b></span>
+      <span class="pill">击杀 <b>412</b></span>
+    </div>
+  </div>
+  <div class="scene-tag"><span class="dot"></span><span><b>珊瑚礁湖</b> · 完整场景：远景月雾 / 环礁地标 / 海面航迹 / 前景浪雾 / 可读危险扇区</span></div>
+  <div class="warn">
+    <div class="wk">警示 · 扇形礁刺 · 内圈震击</div>
+    <div class="wt">见红扇区沿径向退出安全缺口；内圈也会震击，只能力竭期贴核心</div>
+  </div>
+
+  <div class="layer">
+    <div class="layers-legend">
+      <h2>珊瑚礁湖 · 完整场景分层</h2>
+      <div class="li"><b>远景</b><span>冷月光、远礁棘林、漂浮雾带与孢子光点</span></div>
+      <div class="li"><b>海面</b><span>环礁水域、船体航迹、Boss / 三敌人与弹道</span></div>
+      <div class="li"><b>前景</b><span>暗浪剪影、下缘浪雾、飞沫与颗粒噪点</span></div>
+      <div class="li"><b>地标</b><span>环形珊瑚礁、礁湖缺口、珊瑚礁母心核</span></div>
+      <div class="li"><b>危险区</b><span>朱红扇区（外圈礁刺）+ 内圈震击环 + 左侧安全缺口（径向退出）</span></div>
+    </div>
+    <div class="lab l-far"><b>远景</b>月光 / 远礁 / 雾带</div>
+    <div class="lab l-mid"><b>海面</b>船 / 三敌人 / 弹道</div>
+    <div class="lab l-boss"><b>地标</b>珊瑚礁母 · 活体环礁</div>
+    <div class="lab l-fg"><b>前景</b>暗浪 / 浪雾 / 飞沫</div>
+    <div class="lab l-reef"><b>地标</b>环礁礁石 / 缺口</div>
+    <div class="lab l-danger verm"><b>危险区域</b>外扇区（朱红 20–26%）</div>
+    <div class="lab l-safe teal"><b>安全缺口</b>见红扇区沿径向退出（←）</div>
+  </div>
+</div>
+<script>
+const layers = new URLSearchParams(location.search).get('layers') === '1';
+if (layers) document.body.classList.add('layers');
+
+// Boss 心核位置（对齐 bg_combat 中心核）
+const cx = 890, cy = 196;
+function polar(r, deg) { const a = (deg * Math.PI) / 180; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
+function sector(r1, r2, a1, a2) {
+  const [x1, y1] = polar(r2, a1), [x2, y2] = polar(r2, a2);
+  const [x3, y3] = polar(r1, a2), [x4, y4] = polar(r1, a1);
+  const large = a2 - a1 > 180 ? 1 : 0;
+  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r2} ${r2} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${r1} ${r1} 0 ${large} 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`;
+}
+const svg = document.getElementById('danger');
+// safe gap 124°–182°（指向左下船体方向）；其余方向为外扇区
+const fans = [
+  { a1: 190, a2: 236 },
+  { a1: 244, a2: 300 },
+  { a1: 308, a2: 360 },
+  { a1: 0, a2: 56 },
+  { a1: 64, a2: 116 },
+];
+const gapA1 = 123, gapA2 = 183, gapR1 = 132, gapR2 = 470;
+let out = `<defs>
+  <radialGradient id="dg" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#FFF0C6" stop-opacity="0"/>
+    <stop offset="28%" stop-color="#E26A56" stop-opacity=".14"/>
+    <stop offset="72%" stop-color="#C94B3A" stop-opacity=".24"/>
+    <stop offset="100%" stop-color="#C94B3A" stop-opacity=".07"/>
+  </radialGradient>
+  <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+    <line x1="0" y1="0" x2="0" y2="12" stroke="#F2A08F" stroke-width="1.2" opacity=".34"/>
+  </pattern>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="soft3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="#CFE8E2" opacity=".9"/></marker>
+</defs>`;
+out += `<circle cx="${cx}" cy="${cy}" r="230" fill="url(#dg)" opacity=".55" filter="url(#soft)"/>`;
+for (const f of fans) {
+  const d = sector(138, 452, f.a1, f.a2);
+  out += `<g>
+    <path d="${d}" fill="#C94B3A" fill-opacity=".17"/>
+    <path d="${sector(138, 452, f.a1, f.a2)}" fill="url(#hatch)" opacity=".72"/>
+    <path d="${sector(138, 452, f.a1, f.a2)}" fill="none" stroke="#E26A56" stroke-width="2" stroke-opacity=".8"/>
+    <path d="${sector(208, 232, f.a1 + 5, f.a2 - 5)}" fill="none" stroke="#F2A08F" stroke-width="1.2" stroke-dasharray="5 7" stroke-opacity=".5"/>
+  </g>`;
+  for (const a of [f.a1, f.a2]) {
+    const [x1, y1] = polar(452, a), [x2, y2] = polar(476, a);
+    out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#F2A08F" stroke-width="2" opacity=".72"/>`;
+  }
+}
+// safe corridor
+out += `<g>
+  <path d="${sector(gapR1, gapR2, gapA1, gapA2)}" fill="#7FB8AE" fill-opacity=".07"/>
+  <path d="${sector(gapR1, gapR2, gapA1, gapA2)}" fill="none" stroke="#CFE8E2" stroke-width="1.6" stroke-dasharray="7 8" stroke-opacity=".6"/>
+  <path d="M 618 330 L 452 418" fill="none" stroke="#CFE8E2" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow)" opacity=".86"/>
+  <circle cx="618" cy="330" r="4" fill="#CFE8E2" opacity=".82"/>
+</g>`;
+// inner shock ring
+out += `<g>
+  <circle cx="${cx}" cy="${cy}" r="92" fill="none" stroke="#E26A56" stroke-width="7" opacity=".26" filter="url(#soft3)"/>
+  <circle cx="${cx}" cy="${cy}" r="92" fill="none" stroke="#F2A08F" stroke-width="2.2" stroke-dasharray="10 8" opacity=".9"/>
+  <circle cx="${cx}" cy="${cy}" r="102" fill="none" stroke="#C94B3A" stroke-width="1" opacity=".45"/>
+  <path d="M ${cx - 64} ${cy + 66} A 92 92 0 0 1 ${cx + 58} ${cy + 72}" fill="none" stroke="#F2A08F" stroke-width="3" opacity=".8"/>
+</g>`;
+svg.innerHTML = out;
+document.title = 'ready';
+</script>
+</body>
+</html>

@@ -3,6 +3,8 @@ const qs = new URLSearchParams(location.search);
 const screen = qs.get('screen') || 'menu';
 const mode = qs.get('mode') || 'hifi';
 const withSafe = qs.get('safe') === '1';
+const ts = qs.get('ts') || '100';
+document.documentElement.dataset.ts = ts;
 
 const root = document.getElementById('root');
 
@@ -32,6 +34,7 @@ const svgPathArrow = `
 <svg class="path-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
   <path d="M2 8h10M8 4l4 4-4 4" stroke="#D9A441" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
+const svgCheck = `<svg class="ico-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 function safeOverlay() {
   if (!withSafe) return '';
@@ -64,6 +67,21 @@ const BUILD = {
   passives: '风帆 Lv1 · 潮汐共鸣 Lv1 · 破浪龙骨 Lv1',
 };
 
+const RUN_BUILD = {
+  weapons: [
+    { id: 'broadside', name: '舷侧火炮', lv: 4, icon: `${A}/weapons/icon_broadside.png` },
+    { id: 'whirlpool', name: '唤潮螺', lv: 1, icon: `${A}/weapons/icon_whirlpool.png` },
+    { id: 'ballista', name: '船首弩', lv: 2, icon: `${A}/weapons/icon_ballista.png` },
+  ],
+  passives: '风帆 Lv1 · 潮汐共鸣 Lv1 · 破浪龙骨 Lv1',
+};
+
+// P24-02 真实目标：取自 js/achievements.js（boss_slayer / tide_rise_clear / map_lagoon_clear）
+const GOAL = {
+  inRun: { id: 'boss_slayer', name: '猎兽人', desc: '斩杀 珊瑚礁母「环礁的活体」', hint: '2:45 后在安全圈中心击杀 BOSS', time: '1:24 / 3:00' },
+  next: { id: 'tide_rise_clear', name: '趁涨潮', desc: '在涨潮或更高档位成功撤离', progress: '0 / 1' },
+};
+
 const UPGRADES = [
   {
     kind: 'evo', tag: '进化', tagCls: '', subTag: '形态质变', name: '连环炮阵',
@@ -92,8 +110,8 @@ const UPGRADES = [
     lineage: '唤潮螺 Lv1 → Lv2 · 补强',
     rule: '最密处聚怪·船底生涡；<b>伤害 8</b> · 半径 105 · 拉力 54。',
     pathTitle: '进化路径',
-    nodes: [{ t: '唤潮螺 Lv2', cls: 'done' }, { t: '深渊潮汐', cls: '' }],
-    note: '进化需 唤潮螺 Lv2 + 潮汐共鸣 Lv1（当前 0/1）',
+    nodes: [{ t: '唤潮螺 Lv1', cls: 'done' }, { t: '深渊潮汐', cls: '' }],
+    note: '需 唤潮螺 Lv2 + 潮汐共鸣 Lv1 · 当前 1/2',
     deltas: ['伤害 <b>6→8</b>', '半径 <b>90→105</b>', '间隔 <b>3.2→2.85s</b>', '涡数 <b>1→2</b>'],
     icon: `${A}/weapons/icon_whirlpool.png`,
     lv: 'Lv1 → Lv2', pick: '选择此牌',
@@ -145,6 +163,15 @@ function menuScreen() {
         </div>
       </div>
       <div class="menu-right">
+        <div class="menu-goal panel">
+          <div class="mg-row"><span class="mg-k">当前目标</span><span class="mg-name">${GOAL.next.name}</span><span class="mg-prog">${GOAL.next.progress}</span></div>
+          <div class="mg-desc">${GOAL.next.desc}</div>
+          <div class="mg-build">
+            <span class="mg-k">上局构筑</span>
+            <span class="mg-icons">${[...BUILD.weapons, BUILD.evo].map(x => `<img src="${x.icon}" alt="${x.name || x.evo}">`).join('')}</span>
+            <span class="mg-build-t">舷侧火炮 Lv4 · 唤潮螺 Lv2 · 船首弩 Lv2 · 连环炮阵</span>
+          </div>
+        </div>
         <div class="ship-card panel rivets">
           <div class="ship-card-head"><span class="k">当前船型</span><span class="v">帆船 · 第 2 阶</span></div>
           <div class="ship-thumb"><img src="${A}/ships/ship_sail_tier2.png" alt="帆船三阶外观 · 第2阶 加固"></div>
@@ -231,7 +258,7 @@ function upgradeScreen() {
         <div class="seal">${svgWave}</div>
         <div>
           <div class="upgrade-title">潮 流 闸 口</div>
-          <div class="upgrade-sub">单张择牌 · 三选一 · 第 7 次择牌 · 1:24 / 3:00</div>
+          <div class="upgrade-sub">单张择牌 · 三选一 · 第 7 次择牌 · 1:24 / 3:00<span class="ts-hint"> · 滑动看 3 张牌</span></div>
         </div>
       </div>
     </div>
@@ -273,9 +300,14 @@ function upgradeScreen() {
   <div class="upgrade-foot">
     <div class="left">
       <button class="btn btn-ghost">重抽 1 次（保底不重置）</button>
-      <span class="upgrade-hint">已满足进化优先 · 主/分支同台 · 候选 ≥2 方向</span>
+      <div class="foot-build">
+        <span class="fb-k">本局构筑</span>
+        <span class="fb-icons">${RUN_BUILD.weapons.map(w => `<span class="fb-ico"><img src="${w.icon}" alt="${w.name}"><i>${w.lv}</i></span>`).join('')}</span>
+        <span class="fb-text"><b>舷侧火炮 Lv4 · 唤潮螺 Lv1 · 船首弩 Lv2</b><em>被动 风帆 Lv1 · 潮汐共鸣 Lv1 · 破浪龙骨 Lv1</em></span>
+      </div>
     </div>
     <div class="right">
+      <div class="foot-goal"><span class="fg-k">本局目标</span><span class="fg-t">${GOAL.inRun.name} · 斩杀 珊瑚礁母</span><span class="fg-p">${GOAL.inRun.time}</span></div>
       <span class="upgrade-hint">点击卡牌即择定 · 卡池 62 张</span>
     </div>
   </div>
@@ -326,6 +358,10 @@ function resultScreen() {
       <div class="rstat"><div class="k">存活</div><div class="v">180.0s</div></div>
       <div class="rstat"><div class="k">等级</div><div class="v">Lv 10</div></div>
       <div class="rstat"><div class="k">最高连杀</div><div class="v">×24</div></div>
+    </div>
+    <div class="result-goal">
+      <div class="rg-item done"><span class="gk">本局目标</span><span class="gt">${GOAL.inRun.name} · 斩杀 珊瑚礁母</span><span class="gd">${svgCheck}已达成</span></div>
+      <div class="rg-item"><span class="gk">下一目标</span><span class="gt">${GOAL.next.name} · 涨潮档成功撤离</span><span class="gp">${GOAL.next.progress}</span></div>
     </div>
     <div class="result-section">
       <div class="result-section-title"><span>本局构筑 · BUILD</span><span>武器 3 / 4 · 被动 3 / 3</span></div>
