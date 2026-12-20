@@ -282,6 +282,13 @@ window.__sim = {
       if (mi >= 0) game.menu.selectedMode = mi;
       game.startRun();
       game.__bot = { lastId: null, streak: 0, rerollLv: -1 };
+      if (game.runEvents && typeof game.runEvents._spawn === 'function') {
+        const origSpawn = game.runEvents._spawn.bind(game.runEvents);
+        game.runEvents._spawn = (plan, g2) => {
+          eventLog.push({ t: +(g2 && g2.director ? g2.director.time : 0).toFixed(2), kind: plan && plan.kind, bio: !!(game.runEvents.bio && plan && plan.kind === game.runEvents.bio.kind) });
+          return origSpawn(plan, g2);
+        };
+      }
     } catch (e) {
       return { ok: false, error: String((e && e.stack) || e), errs: window.__errs.slice(errStart) };
     }
@@ -306,6 +313,7 @@ window.__sim = {
     const hullmodLog = [];
     const encounterLog = [];
     const bossLog = [];
+    const eventLog = [];
     const milestones = {};
     const activityT = [];
     const noteAct = () => { activityT.push(+(game.director ? game.director.time : 0).toFixed(2)); };
@@ -538,6 +546,7 @@ window.__sim = {
       hullmodLog,
       encounterLog,
       bossLog,
+      eventLog,
       banners,
       secLog,
       kills10,

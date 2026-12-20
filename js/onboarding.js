@@ -6,23 +6,19 @@ import { readStored } from './storage.js';
 const KEY = 'nuchaogufan_run_tips_v4';
 const LEGACY_KEYS = ['nuchaogufan_run_tips_v3', 'nuchaogufan_run_tips_v2'];
 
-const ORDER = ['control', 'target', 'levelup'];
+const ORDER = ['control', 'target'];
 
 const TEXTS = {
   control: {
-    at: 3,
+    at: 6,
     text: '拖动转向 · 侧舷自动开炮；右下冲撞 0.28 秒免伤 · 大招 1.2 秒无敌',
     color: '#9fe8d8', long: true,
   },
   target: {
     
-    at: 8,
+    at: 18,
     text: '前 30 秒目标 · 活着并升到 3 级：打鱼捡荧光，撑到 2:45 撤离',
     color: '#ffe0a0', long: true,
-  },
-  levelup: {
-    text: '首次经验升级 · 三选一单选一张：先定这局的构筑方向',
-    color: '#ffd98e', long: true,
   },
 };
 
@@ -73,12 +69,13 @@ export class Onboarding {
   
   begin(careerRuns = 0, novice = false, goal = '') {
     this.novice = !!novice && careerRuns < NOVICE_RUNS;
+    // P22-Q04：教学只在首局出现；第二局起自动跳过（不依赖玩家是否看完/是否坏档）
     this.firstRun = this.novice && careerRuns < 1;
     this.goal = goal || '活到 2:45 撤离，把这一潮带回来的东西带回港';
     this._seen = readSeen();
     this._lastAt = -99;
     this._closeCallDone = false;
-    this.active = this.novice && ORDER.some((k) => !this._seen[k]);
+    this.active = this.firstRun && ORDER.some((k) => !this._seen[k]);
     this.tips = [];
     if (this.active && !this._seen.control) {
       const t = TEXTS.control;
@@ -107,7 +104,7 @@ export class Onboarding {
 
   
   guide(key) {
-    if (!this.novice || this._seen[key]) return null;
+    if (!this.firstRun || this._seen[key]) return null;
     const t = TEXTS[key];
     if (!t) return null;
     this._mark(key);

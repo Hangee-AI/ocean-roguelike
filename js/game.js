@@ -3387,7 +3387,7 @@ export class Game {
     const opening = source === 'opening_supply';
     const pityPanel = !opts.reroll && !!p._evoPityLast && source === 'pity';
     
-    const tutorialPanel = !opts.reroll && (growthSeq === 1 || growthSeq === 2);
+    const tutorialPanel = !opts.reroll && growthSeq === 1;
     const levelGuide = !opts.reroll && !opening && !pityPanel && !tutorialPanel && firstNatural && this.onboarding
       ? this.onboarding.guide('levelup') : null;
     const hintText = opts.hint || (tutorialPanel ? (opening ? '开局补给 · 卡牌教学：三张牌动词不同，只拿 1 张' : '卡牌教学 · 三张牌方向不同，只拿 1 张') : (pityPanel ? '1:20 保底 · 自选一次形态质变' : (levelGuide ? levelGuide.text : null)));
@@ -3721,6 +3721,13 @@ export class Game {
   }
 
   
+  _winNextTip() {
+    const p = this.players && this.players[0];
+    const hasEvo = p && this._evolvedCount && this._evolvedCount(p) > 0;
+    if (!hasEvo) return '下局：围绕一件主武器升满并凑齐被动，1:20 前完成进化';
+    return '下局：换个流派或换艘船，再冲更高分';
+  }
+
   _nextRunTip(causeKey, nm) {
     if (nm && nm.evoGap) {
       const g = nm.evoGap;
@@ -7935,7 +7942,7 @@ export class Game {
       evolved: evolvedCount,
       firstEvoAt: this._firstEvoAt,
     } : null;
-    const nextTip = nearMiss ? this._nextRunTip(causeKey, nearMiss) : '';
+    const nextTip = nearMiss ? this._nextRunTip(causeKey, nearMiss) : (win ? this._winNextTip() : '');
     const narrative = this._runNarrative(win, cause);
     
     if (!this.online && !this._dailyNoted && this.daily) {

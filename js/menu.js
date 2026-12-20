@@ -395,7 +395,7 @@ export class Menu {
     let y = py + pad;
     const capY = y;
     y += capH;
-    this.buttons.push({ id: 'start', kind: 'primary', label: '出发', sub: '三分钟一潮 · 活着回港', x: ix, y, w: iw, h: primaryH, primary: true, enabled: true });
+    this.buttons.push({ id: 'start', kind: 'primary', label: '起锚', sub: '三分钟一潮 · 活着回港', x: ix, y, w: iw, h: primaryH, primary: true, enabled: true });
     y += primaryH + gapA;
     const sw = (iw - 8) / 2;
     this.buttons.push({ id: 'world', kind: 'secondary', label: '海图', icon: 'compass', x: ix, y, w: sw, h: rowH, enabled: true });

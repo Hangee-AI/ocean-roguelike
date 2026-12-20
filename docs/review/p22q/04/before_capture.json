@@ -1,0 +1,222 @@
+{
+  "shots": {
+    "menu": "/workspace/q04/docs/review/p22q/04/before_menu_960x540.png",
+    "prep": "/workspace/q04/docs/review/p22q/04/before_prep_960x540.png",
+    "run_3s": "/workspace/q04/docs/review/p22q/04/before_run_3s_960x540.png",
+    "tip_6s": "/workspace/q04/docs/review/p22q/04/before_tip_6s_960x540.png",
+    "tip_18s": "/workspace/q04/docs/review/p22q/04/before_tip_18s_960x540.png",
+    "result": "/workspace/q04/docs/review/p22q/04/before_result_960x540.png"
+  },
+  "flow": {
+    "clicks_to_control": 2,
+    "prep_ms": 9.5,
+    "sail_ms": 15.0,
+    "total_ms": 700.6,
+    "tutorial_active": true,
+    "banners": [
+      {
+        "t": 0.03,
+        "text": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+        "tipKey": null
+      },
+      {
+        "t": 2.77,
+        "text": "船型规则 · 帆船 · 顺浪时舷炮每轮追射一轮",
+        "tipKey": null
+      },
+      {
+        "t": 2.77,
+        "text": "拖动转向 · 侧舷自动开炮；右下冲撞 0.28 秒免伤 · 大招 1.2 秒无敌",
+        "tipKey": "control"
+      },
+      {
+        "t": 5.43,
+        "text": "活到 2:50 撤离，把这一潮带回来的东西带回港 · 撑到 2:50 撤离",
+        "tipKey": "target"
+      },
+      {
+        "t": 5.67,
+        "text": "性能自动降级 · 海面细节降低",
+        "tipKey": null
+      },
+      {
+        "t": 13.03,
+        "text": "物资刷新 · 海面浮起新的补给",
+        "tipKey": null
+      }
+    ],
+    "help_overlay": false,
+    "second_run": {
+      "active": true,
+      "firstRun": false,
+      "tips": [],
+      "banners": [
+        {
+          "t": 0.03,
+          "text": "先去珊瑚花园采一株活珊瑚｜停住，别让船蹭碎了它",
+          "tipKey": null
+        },
+        {
+          "t": 0.83,
+          "text": "船型规则 · 帆船 · 顺浪时舷炮每轮追射一轮",
+          "tipKey": null
+        },
+        {
+          "t": 13.03,
+          "text": "物资刷新 · 海面浮起新的补给",
+          "tipKey": null
+        }
+      ]
+    }
+  },
+  "levelup": {
+    "std": {
+      "choices": [
+        {
+          "id": "tentacle",
+          "title": "获得 章鱼幼体",
+          "rule": "放触手：贴船近防，谁来抽谁",
+          "desc": "放触手：贴船近防，谁来抽谁",
+          "level": "新武器 · 召唤",
+          "evolve": false,
+          "branch": false
+        },
+        {
+          "id": "cleaver",
+          "title": "获得 斩浪斧",
+          "rule": "拿取后立刻生效",
+          "desc": "拿取后立刻生效",
+          "level": "新武器 · 蓄势",
+          "evolve": false,
+          "branch": false
+        },
+        {
+          "id": "broadside",
+          "title": "舷侧火炮",
+          "rule": "贴舷加炮：每舷 3 发·伤害 7",
+          "desc": "贴舷加炮：每舷 3 发·伤害 7",
+          "level": "Lv1 → Lv2",
+          "evolve": false,
+          "branch": false
+        }
+      ],
+      "violations": []
+    },
+    "fork_1280x720": {
+      "choices": [
+        {
+          "id": "tide",
+          "title": "潮汐共鸣",
+          "rule": "借潮汐控场：涡更大、湿更久，守涡心打",
+          "desc": "借潮汐控场：涡更大、湿更久，守涡心打",
+          "level": "Lv0 → Lv1",
+          "evolve": false,
+          "branch": false
+        },
+        {
+          "id": "cleaver",
+          "title": "获得 斩浪斧",
+          "rule": "拿取后立刻生效",
+          "desc": "拿取后立刻生效",
+          "level": "新武器 · 蓄势",
+          "evolve": false,
+          "branch": false
+        },
+        {
+          "id": "broadside",
+          "title": "舷侧火炮",
+          "rule": "贴舷加炮：每舷 4 发·伤害 10",
+          "desc": "贴舷加炮：每舷 4 发·伤害 10",
+          "level": "Lv3 → Lv4",
+          "evolve": false,
+          "branch": false
+        }
+      ],
+      "violations": []
+    },
+    "fork_390x844": {
+      "choices": [
+        {
+          "id": "tide",
+          "title": "潮汐共鸣",
+          "rule": "借潮汐控场：涡更大、湿更久，守涡心打",
+          "desc": "借潮汐控场：涡更大、湿更久，守涡心打",
+          "level": "Lv0 → Lv1",
+          "evolve": false,
+          "branch": false
+        },
+        {
+          "id": "cleaver",
+          "title": "获得 斩浪斧",
+          "rule": "拿取后立刻生效",
+          "desc": "拿取后立刻生效",
+          "level": "新武器 · 蓄势",
+          "evolve": false,
+          "branch": false
+        },
+        {
+          "id": "broadside",
+          "title": "舷侧火炮",
+          "rule": "贴舷加炮：每舷 4 发·伤害 10",
+          "desc": "贴舷加炮：每舷 4 发·伤害 10",
+          "level": "Lv3 → Lv4",
+          "evolve": false,
+          "branch": false
+        }
+      ],
+      "violations": []
+    },
+    "fork_960x540": {
+      "choices": [
+        {
+          "id": "tide",
+          "title": "潮汐共鸣",
+          "rule": "借潮汐控场：涡更大、湿更久，守涡心打",
+          "desc": "借潮汐控场：涡更大、湿更久，守涡心打",
+          "level": "Lv0 → Lv1",
+          "evolve": false,
+          "branch": false
+        },
+        {
+          "id": "cleaver",
+          "title": "获得 斩浪斧",
+          "rule": "拿取后立刻生效",
+          "desc": "拿取后立刻生效",
+          "level": "新武器 · 蓄势",
+          "evolve": false,
+          "branch": false
+        },
+        {
+          "id": "broadside",
+          "title": "舷侧火炮",
+          "rule": "贴舷加炮：每舷 4 发·伤害 10",
+          "desc": "贴舷加炮：每舷 4 发·伤害 10",
+          "level": "Lv3 → Lv4",
+          "evolve": false,
+          "branch": false
+        }
+      ],
+      "violations": []
+    },
+    "reroll_pity": {
+      "pendingAfterPity": true,
+      "first": [
+        "barnacle",
+        "pityEvolve:broadside",
+        "tether"
+      ],
+      "after": [
+        "net",
+        "ricochet",
+        "broadside"
+      ],
+      "beforeFree": 1,
+      "freeAfter": 0,
+      "pityUsedLater": true,
+      "stillHasPity": false,
+      "kind": "pity",
+      "used": true
+    }
+  },
+  "flow_video": "/workspace/q04/docs/review/p22q/04/before_first_run_flow.mp4"
+}
