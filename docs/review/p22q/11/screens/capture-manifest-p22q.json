@@ -1,0 +1,804 @@
+{
+  "set": "p22q",
+  "root": "/workspace/repo",
+  "shots": [
+    {
+      "screen": "menu",
+      "viewport": "1280x720",
+      "file": "menu_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "menu",
+      "viewport": "960x540",
+      "file": "menu_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "menu",
+      "viewport": "844x390",
+      "file": "menu_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "more",
+      "viewport": "1280x720",
+      "file": "more_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "more",
+      "viewport": "960x540",
+      "file": "more_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "more",
+      "viewport": "844x390",
+      "file": "more_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "modes",
+      "viewport": "1280x720",
+      "file": "modes_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "modes",
+      "viewport": "960x540",
+      "file": "modes_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "modes",
+      "viewport": "844x390",
+      "file": "modes_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "prep",
+      "viewport": "1280x720",
+      "file": "prep_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "prep",
+      "viewport": "960x540",
+      "file": "prep_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "prep",
+      "viewport": "844x390",
+      "file": "prep_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "shipyard",
+      "viewport": "1280x720",
+      "file": "shipyard_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "shipyard",
+      "viewport": "960x540",
+      "file": "shipyard_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "shipyard",
+      "viewport": "844x390",
+      "file": "shipyard_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "viewport": "1280x720",
+      "file": "shipviewer_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "viewport": "960x540",
+      "file": "shipviewer_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "shipviewer",
+      "viewport": "844x390",
+      "file": "shipviewer_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "codex",
+      "viewport": "1280x720",
+      "file": "codex_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "codex",
+      "viewport": "960x540",
+      "file": "codex_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "codex",
+      "viewport": "844x390",
+      "file": "codex_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "settings",
+      "viewport": "1280x720",
+      "file": "settings_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "settings",
+      "viewport": "960x540",
+      "file": "settings_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "settings",
+      "viewport": "844x390",
+      "file": "settings_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "feedback",
+      "viewport": "1280x720",
+      "file": "feedback_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "feedback",
+      "viewport": "960x540",
+      "file": "feedback_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "feedback",
+      "viewport": "844x390",
+      "file": "feedback_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "daily",
+      "viewport": "1280x720",
+      "file": "daily_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "daily",
+      "viewport": "960x540",
+      "file": "daily_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "daily",
+      "viewport": "844x390",
+      "file": "daily_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "board",
+      "viewport": "1280x720",
+      "file": "board_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "board",
+      "viewport": "960x540",
+      "file": "board_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "board",
+      "viewport": "844x390",
+      "file": "board_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "help",
+      "viewport": "1280x720",
+      "file": "help_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "help",
+      "viewport": "960x540",
+      "file": "help_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "help",
+      "viewport": "844x390",
+      "file": "help_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "worldmap",
+      "viewport": "1280x720",
+      "file": "worldmap_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "world",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "worldmap",
+      "viewport": "960x540",
+      "file": "worldmap_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "world",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "worldmap",
+      "viewport": "844x390",
+      "file": "worldmap_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "world",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "battle",
+      "viewport": "1280x720",
+      "file": "battle_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "battle",
+      "viewport": "960x540",
+      "file": "battle_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "battle",
+      "viewport": "844x390",
+      "file": "battle_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "boss",
+      "viewport": "1280x720",
+      "file": "boss_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "boss",
+      "viewport": "960x540",
+      "file": "boss_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "boss",
+      "viewport": "844x390",
+      "file": "boss_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "levelup",
+      "viewport": "1280x720",
+      "file": "levelup_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "levelup",
+      "viewport": "960x540",
+      "file": "levelup_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "levelup",
+      "viewport": "844x390",
+      "file": "levelup_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "result",
+      "viewport": "1280x720",
+      "file": "result_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "result",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "result",
+      "viewport": "960x540",
+      "file": "result_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "result",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "result",
+      "viewport": "844x390",
+      "file": "result_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "result",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "pause",
+      "viewport": "1280x720",
+      "file": "pause_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "pause",
+      "viewport": "960x540",
+      "file": "pause_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "pause",
+      "viewport": "844x390",
+      "file": "pause_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "contract",
+      "viewport": "1280x720",
+      "file": "contract_1280x720.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "contract",
+      "viewport": "960x540",
+      "file": "contract_960x540.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    },
+    {
+      "screen": "contract",
+      "viewport": "844x390",
+      "file": "contract_844x390.png",
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "fonts": {
+          "title": true,
+          "body": true
+        }
+      }
+    }
+  ]
+}

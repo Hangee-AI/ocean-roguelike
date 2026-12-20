@@ -324,7 +324,7 @@ export class Game {
         else if (act === 'endgame' && typeof this._enterEndgameNext === 'function') this._enterEndgameNext();
         
         else if (act === 'disabled-ad') {
-          this.result.flashNotice(this.ads.available ? '本局遗物已翻倍 · 不能重复' : '广告未配置 · 暂不可用');
+          this.result.flashNotice(this.ads.available ? '本局遗物已翻倍 · 不能重复' : '广告暂不可用 · 稍后再试');
         }
         else if (act === 'disabled-again') this.result.flashNotice('等待房主重开');
         return true;
@@ -3382,7 +3382,7 @@ export class Game {
       return;
     }
     if (!this.ads.available) {
-      this.hud.onEvent({ type: 'banner', text: '广告未配置 · 无法重抽', color: '#ff9a82' });
+      this.hud.onEvent({ type: 'banner', text: '重抽暂不可用 · 继续航行', color: '#ff9a82' });
       return;
     }
     this.ads.show().then((ok) => {
@@ -8161,7 +8161,7 @@ export class Game {
     const p = this._pending;
     if (!p || p.doubled) return;
     if (!this.ads.available) {
-      this.hud.onEvent({ type: 'banner', text: '广告未配置 · 无法翻倍', color: '#ff9a82' });
+      this.hud.onEvent({ type: 'banner', text: '遗物翻倍暂不可用', color: '#ff9a82' });
       return;
     }
     this.ads.show().then((ok) => {
@@ -8180,7 +8180,7 @@ export class Game {
     if (!this._pending) return;
     if (!this.ads.available) {
       
-      this.result.flashNotice(this.ads.configured ? '广告加载失败 · 暂不可用' : '广告未配置 · 暂不可用');
+      this.result.flashNotice(this.ads.configured ? '广告加载失败 · 暂不可用' : '广告暂不可用 · 稍后再试');
       return;
     }
     this.ads.show().then((ok) => {

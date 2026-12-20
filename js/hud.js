@@ -689,7 +689,7 @@ export class Hud {
       mmW,
       mmH,
       mmTop,
-      feedTop: portrait ? mmTop + mmH + 8 : (tight ? mmTop : mmTop + mmH + 8),
+      feedTop: portrait ? mmTop + mmH + 8 : (tight ? mmTop : mmTop + mmH + 14),
       feedRight: portrait ? w - 16 : (tight ? w - 14 - panelW - 12 : w - 16),
     };
   }
@@ -806,9 +806,9 @@ export class Hud {
     const itemY = portrait ? 136 : 140;
     const itemH = portrait ? 38 : 32;
     const cy0 = Math.max(statusY + statusH + 8, itemY + itemH + 8);
-    const buildBottom = cy0 + chip * 2 + 6;
+    const buildBottom = itemY + itemH + 4;
     const buffCompact = portrait;
-    const buffY = buildBottom + (portrait ? 8 : 10);
+    const buffY = Math.max(cy0, buildBottom + 4);
     const buffH = buffCompact ? 18 : 36;
     const leftBottom = buffY + buffH;
     const evacuating = !!(extra && extra.evacuating && !extra.finished);
@@ -2894,7 +2894,7 @@ export class Hud {
     const pctW = pctText ? Math.ceil(ctx.measureText(pctText).width) + 8 : 0;
     let title = b.state === 'recover' ? `${bname} · 力竭 · 贴身输出`
       : rage ? `${bname} · ${phaseLabel}${newMove ? ` · 新招【${newMove}】` : ''}`
-        : bname;
+        : `${bname} · 一阶段`;
     ctx.font = `bold 11px ${T.font}`;
     title = this._clip(ctx, title, Math.max(60, contentW - pctW - 8));
     const tagW = Math.min(contentW - pctW - 4, Math.max(72, Math.ceil(ctx.measureText(title).width) + 18));
@@ -4095,80 +4095,6 @@ export class Hud {
         }
       }
 
-      const wv = extra.weapons;
-      
-      const owned = BUILD_STRIP.filter(([id]) => (wv[id] || 0) > 0);
-      const evoHot = this._evoReadyIds(wv, 0);
-      const maxW = L.maxW;
-      const chip = L.chip;
-      const perRow = L.perRow;
-      
-      const cy0 = L.cy0;
-      let cx = xb, cy = cy0, shown = 0;
-      for (const [id, glyph] of owned) {
-        const lv = wv[id] || 0;
-        if (shown >= perRow * 2) break;
-        if (shown === perRow) { cx = xb; cy = cy0 + chip + 6; }
-        this._chip(ctx, cx, cy, chip, chip, lv >= 5);
-        
-        if (evoHot.has(id)) {
-          ctx.save();
-          ctx.globalAlpha = 0.35 + 0.25 * Math.sin(this.time * 2.8);
-          ctx.strokeStyle = C.brassHi;
-          ctx.lineWidth = 1.4;
-          inkCut(ctx, { x: cx - 1.5, y: cy - 1.5, w: chip + 3, h: chip + 3 }, 5);
-          ctx.stroke();
-          ctx.restore();
-        }
-        
-        if (hasSvgIcon(id)) {
-          drawSvgIcon(ctx, id, cx + chip / 2, cy + chip / 2, chip - 10, lv >= 5 ? C.cinnabarHi : C.bone);
-        } else {
-          ctx.fillStyle = lv >= 5 ? C.cinnabarHi : C.bone;
-          ctx.font = `bold 13px ${T.font}`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          _snapText(ctx, glyph, cx + chip / 2, cy + chip / 2);
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'alphabetic';
-        }
-        
-        if (lv > 1) {
-          inkCut(ctx, { x: cx + chip - 12, y: cy + chip - 12, w: 11, h: 11 }, 2);
-          ctx.fillStyle = lv >= 5 ? C.cinnabar : C.tide;
-          ctx.fill();
-          ctx.strokeStyle = tokAlpha(C.paperHi, 0.85);
-          ctx.lineWidth = 1;
-          ctx.stroke();
-          ctx.fillStyle = C.paperHi;
-          ctx.font = `bold 9px ${FONT.data}`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          _snapText(ctx, `${lv}`, cx + chip - 6.5, cy + chip - 6);
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'alphabetic';
-        }
-        cx += chip + 8;
-        shown++;
-      }
-      if (owned.length > shown) {
-        if (shown === perRow) { cx = xb; cy = cy0 + chip + 6; }
-        ctx.font = `bold 10px ${FONT.data}`;
-        ctx.textAlign = 'left';
-        this._readable(ctx, `+${owned.length - shown}`, cx + 4, cy + chip / 2 + 1, HUD_BRIGHT.inkSoft);
-      }
-      if (extra.evolved) {
-        
-        const dx = Math.min(cx + 4, xb + maxW - 8), dy = cy + chip - 4;
-        ctx.save();
-        ctx.fillStyle = C.brassHi;
-        ctx.strokeStyle = C.ink;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(dx, dy - 4); ctx.lineTo(dx + 4, dy); ctx.lineTo(dx, dy + 4); ctx.lineTo(dx - 4, dy);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.restore();
-      }
     }
 
     

@@ -101,15 +101,15 @@ export function controlLayout(w, h, playerId = 0, count = 1, scheme = 'streamlin
   
   if (w >= 520) {
     return {
-      dash: { x: w - 126, y: h - 50, r: 24 },
+      dash: { x: w - 126, y: h - 58, r: 24 },
       charge: null,
-      skill: { x: w - 52, y: h - 52, r: 28 },
+      skill: { x: w - 52, y: h - 60, r: 28 },
     };
   }
   return {
-    dash: { x: w - 152, y: h - 52, r: 24 },
+    dash: { x: w - 152, y: h - 58, r: 24 },
     charge: null,
-    skill: { x: w - 64, y: h - 70, r: 28 },
+    skill: { x: w - 64, y: h - 74, r: 28 },
   };
 }
 
