@@ -271,7 +271,8 @@ export class RunEvents {
 
   
   _cue(game, name, opts) {
-    if (game && game.sound) game.sound.play(name, opts);
+    const map = { ui: 'eventPing', item: 'eventReward', levelup: 'eventChoice', bossSummon: 'eventHazard' };
+    if (game && game.sound) game.sound.play(map[name] || name, opts);
   }
 
   _addScore(game, n, x, y) {

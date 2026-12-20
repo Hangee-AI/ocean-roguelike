@@ -65,8 +65,8 @@ const PALETTE_CB = {
 export class Settings {
   constructor() {
     this.data = {
-      vibrate: true, colorblind: false, textScale: 1, music: true, sfx: true,
-      musicVol: 3, sfxVol: 3,
+      vibrate: true, colorblind: false, textScale: 1, master: true, music: true, sfx: true,
+      masterVol: 3, musicVol: 3, sfxVol: 3,
       quality: 'auto', reduceShake: false, reduceFx: false, controlScheme: 'streamlined',
       ...FB_DEFAULT,
     };
@@ -75,9 +75,10 @@ export class Settings {
       const s = readStored(SKEY, LEGACY_SKEY);
       const obj = typeof s === 'string' ? JSON.parse(s) : s;
       if (obj && typeof obj === 'object') {
-        const hasMV = obj.musicVol != null, hasSV = obj.sfxVol != null;
+        const hasMV = obj.musicVol != null, hasSV = obj.sfxVol != null, hasAS = obj.masterVol != null;
         Object.assign(this.data, obj);
         
+        if (!hasAS) this.data.masterVol = obj.master === false ? 0 : 3;
         if (!hasMV) this.data.musicVol = obj.music === false ? 0 : 3;
         if (!hasSV) this.data.sfxVol = obj.sfx === false ? 0 : 3;
       }
@@ -85,12 +86,16 @@ export class Settings {
     if (!TEXT_SIZES.some((t) => t.v === this.data.textScale)) this.data.textScale = 1;
     if (!QUALITIES.some((q) => q.v === this.data.quality)) this.data.quality = 'auto';
     
+    if (!VOLUMES.some((v) => v.v === this.data.masterVol)) {
+      this.data.masterVol = this.data.master === false ? 0 : 3;
+    }
     if (!VOLUMES.some((v) => v.v === this.data.musicVol)) {
       this.data.musicVol = this.data.music === false ? 0 : 3;
     }
     if (!VOLUMES.some((v) => v.v === this.data.sfxVol)) {
       this.data.sfxVol = this.data.sfx === false ? 0 : 3;
     }
+    this.data.master = this.data.masterVol > 0;
     this.data.music = this.data.musicVol > 0;
     this.data.sfx = this.data.sfxVol > 0;
     this.data.reduceShake = !!this.data.reduceShake;
@@ -117,13 +122,15 @@ export class Settings {
   get vibrate() { return !!this.data.vibrate; }
   get colorblind() { return !!this.data.colorblind; }
   get textScale() { return this.data.textScale || 1; }
+  get master() { return this.data.masterVol > 0; }
   get music() { return this.data.musicVol > 0; }
   get sfx() { return this.data.sfxVol > 0; }
+  get masterVolume() { return volumeOf(this.data.masterVol).gain; }
   get musicVolume() { return volumeOf(this.data.musicVol).gain; }
   get sfxVolume() { return volumeOf(this.data.sfxVol).gain; }
   volumeLabel(kind) { return volumeOf(this.data[kind + 'Vol']).label; }
   cycleVolume(kind) {
-    if (kind !== 'music' && kind !== 'sfx') return null;
+    if (kind !== 'master' && kind !== 'music' && kind !== 'sfx') return null;
     const key = kind + 'Vol';
     const cur = this.data[key] | 0;
     const i = VOLUMES.findIndex((v) => v.v === cur);
@@ -196,17 +203,18 @@ export class Settings {
   }
 
   set(key, value) {
-    if (key === 'music' || key === 'sfx') {
+    if (key === 'master' || key === 'music' || key === 'sfx') {
       const vol = value ? (this.data[key + 'Vol'] > 0 ? this.data[key + 'Vol'] : 3) : 0;
       this.data[key + 'Vol'] = vol;
       this.data[key] = vol > 0;
       this.save();
       return !!this.data[key];
     }
-    if (key === 'musicVol' || key === 'sfxVol') {
+    if (key === 'masterVol' || key === 'musicVol' || key === 'sfxVol') {
       const v = VOLUMES.some((x) => x.v === (value | 0)) ? (value | 0) : 3;
       this.data[key] = v;
-      this.data[key === 'musicVol' ? 'music' : 'sfx'] = v > 0;
+      const onKey = key === 'masterVol' ? 'master' : key === 'musicVol' ? 'music' : 'sfx';
+      this.data[onKey] = v > 0;
       this.save();
       return v;
     }

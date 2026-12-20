@@ -652,12 +652,18 @@ export class Game {
     s.bottom = Math.max(0, Math.min(s.bottom || 0, my));
   }
 
+  _mapBiome() {
+    const m = this.mapGen && this.mapGen.map;
+    return (m && m.biome) || 'reef';
+  }
+
   _applyAudioSettings() {
     if (!this.sound || !this.settings) return;
-    this.sound.setMusicOn(this.settings.music);
-    this.sound.setSfxOn(this.settings.sfx);
+    if (this.sound.setMasterVolume) this.sound.setMasterVolume(this.settings.masterVolume);
     if (this.sound.setMusicVolume) this.sound.setMusicVolume(this.settings.musicVolume);
     if (this.sound.setSfxVolume) this.sound.setSfxVolume(this.settings.sfxVolume);
+    this.sound.setMusicOn(this.settings.music);
+    this.sound.setSfxOn(this.settings.sfx);
   }
 
   
@@ -6682,7 +6688,7 @@ export class Game {
       this.hitstop = 0;
       this.levelup.update(dt);
       this.seaLife.update(dt * 0.3, this.ship);
-      this.sound.update(dt, { storm: 0.18, scene: 'levelup' });
+      this.sound.update(dt, { storm: 0.18, scene: 'levelup', biome: this._mapBiome() });
       return;
     }
     
@@ -6690,7 +6696,7 @@ export class Game {
       this.hitstop = 0;
       if (this.seaLife) this.seaLife.update(dt * 0.3, this.ship);
       if (this.hud) this.hud.update(dt * 0.3);
-      this.sound.update(dt, { storm: 0.18, scene: 'levelup' });
+      this.sound.update(dt, { storm: 0.18, scene: 'paused', biome: this._mapBiome() });
       return;
     }
     
@@ -6763,7 +6769,7 @@ export class Game {
       this.seaLife.update(dt, { x: -99999, y: -99999 });
       this._updateGulls(dt);
       this.sound.setTheme('menu');
-      this.sound.update(dt, { storm: 0.08, scene: 'menu' });
+      this.sound.update(dt, { storm: 0.08, scene: 'menu', biome: this._mapBiome() });
       return;
     }
 
@@ -6787,7 +6793,7 @@ export class Game {
       this._updateSfxQueue(dt);
       this._pollResultNotice();
       this.sound.setTheme('result');
-      this.sound.update(dt, { storm: 0.1, scene: 'result', win: !!(this._pending && this._pending.win) });
+      this.sound.update(dt, { storm: 0.1, scene: 'result', win: !!(this._pending && this._pending.win), biome: this._mapBiome() });
       return;
     }
 
@@ -6838,7 +6844,7 @@ export class Game {
         ? 0.55 + Math.min(1, this.storm.t / 12) * 0.45
         : Math.min(0.5, this.director.time / 150);
       
-      const bossOn = !!(this.boss && this.boss.active);
+      const bossOn = !!(this.boss && this.boss.active && !this.boss.killed && !this.boss.done);
       const aliveFish = this.fishSchool ? this.fishSchool.aliveCount : 0;
       
       const maxCap = (CONFIG.pressure[CONFIG.pressure.length - 1] || {}).cap || 40;
@@ -6853,6 +6859,8 @@ export class Game {
         storm: stormK, scene: 'game', t: this.director.time,
         density, hp: hpRatio, boss: bossOn,
         bossHp: this.boss && this.boss.maxHp ? this.boss.hp / this.boss.maxHp : 1,
+        bossPhase: (this.boss && (this.boss.enraged || this.boss.tide)) ? 2 : 1,
+        biome: this._mapBiome(),
       });
 
       this.mode.beforeUpdate(dt, this);
@@ -7357,8 +7365,7 @@ export class Game {
     switch (e.type) {
       case 'kill': this.sound.play('kill'); break;
       case 'hit':
-        this.sound.play('hit', { src: e.src });
-        
+        this.sound.play('hit', { src: e.src, target: e.target || '' });
         if (e.crit) this.sound.play('kill');
         break;
       case 'shipHit': this.sound.play('hurt', { damage: e.damage }); break;
@@ -7368,16 +7375,42 @@ export class Game {
       case 'hullmod': this.sound.play('hullmod'); break;
       case 'hullPulse': if (e.kind === 'launch' || e.kind === 'anchor' || e.kind === 'counter') this.sound.play('hullPulse', { kind: e.kind }); break;
       case 'dolphinLaunch': this.sound.play('dolphinLaunch'); break;
-      case 'cannon': this.sound.play('cannon', { branch: !!e.branch }); break;
-      case 'netSnag': this.sound.play('net'); break;
+      case 'cannon': this.sound.play('cannon', { branch: !!e.branch, heavy: !!e.heavy }); break;
+      case 'charge': this.sound.play('charge', { back: !!e.back }); break;
+      case 'netSnag': this.sound.play('trawlSnag', { count: e.count, evolved: !!e.evolved }); break;
       case 'depthLaunch': this.sound.play('depthDrop'); break;
       case 'depthBoom': this.sound.play('depthBoom'); break;
       case 'oilSpray': this.sound.play('oil'); break;
-      case 'cleaverSlash': this.sound.play('cleaver'); break;
-      case 'tetherBind': this.sound.play('tether'); break;
-      case 'ricochetThrow': this.sound.play('ricochet'); break;
+      case 'cleaverSlash': this.sound.play('cleaver', { heavy: !!e.heavy, evolved: !!e.evolved }); break;
+      case 'tetherBind': this.sound.play('tetherBind'); break;
+      case 'tetherSlam': this.sound.play('tetherSlam'); break;
+      case 'tetherSnap': this.sound.play('tetherSnap'); break;
+      case 'ricochetThrow': this.sound.play('ricochetThrow', { evolved: !!e.evolved }); break;
+      case 'ricochetHit': this.sound.play('ricochetHit', { evolved: !!e.evolved }); break;
       case 'markBurst': this.sound.play('markBurst'); break;
       case 'jumpSlam': this.sound.play('jump'); break;
+      case 'lightningCast': this.sound.play('lightningCast'); break;
+      case 'vortexCast': this.sound.play('vortexCast'); break;
+      case 'frostPulse': this.sound.play('frostPulse'); break;
+      case 'tentacleLash': this.sound.play('tentacleLash'); break;
+      case 'beaconPulse': this.sound.play('beaconPulse'); break;
+      case 'ballistaShot': this.sound.play('ballistaShot', { hunt: !!e.hunt }); break;
+      case 'sonicWave': this.sound.play('sonicWave', { evolved: !!e.evolved }); break;
+      case 'lanternWave': this.sound.play('lanternWave'); break;
+      case 'mineThrow': this.sound.play('mineThrow'); break;
+      case 'mineBoom': this.sound.play('mineBoom', { branch: !!e.branch }); break;
+      case 'ballistaRoot': this.sound.play('ballistaHit'); break;
+      case 'pierce': this.sound.play('ballistaHit'); break;
+      case 'pufferBoom': this.sound.play('pufferBoom'); break;
+      case 'pufferDefuse': this.sound.play('pufferDefuse'); break;
+      case 'eelZap': this.sound.play('eelZap'); break;
+      case 'sharkBreach': this.sound.play('sharkBreach'); break;
+      case 'rammerRush': this.sound.play('rammerRush'); break;
+      case 'rammerCrash': this.sound.play('rammerCrash'); break;
+      case 'ultimate': this.sound.play('ultimate'); break;
+      case 'eliteSpawn': this.sound.play('eliteSpawn'); break;
+      case 'eliteTell': this.sound.play('eliteTell'); break;
+      case 'eliteSplit': this.sound.play('eliteSplit'); break;
       case 'bossKill':
         this.sound.play(BOSS_SHOW_SPECS[e.bossType] ? `bossKill_${e.bossType}` : 'bossDead');
         break;
@@ -7387,10 +7420,15 @@ export class Game {
       case 'bossRage':
         this.sound.play(BOSS_SHOW_SPECS[e.bossType] ? `bossPhase_${e.bossType}` : 'bossRage');
         break;
-      case 'bossSummon': this.sound.play('bossSummon'); break;
-      case 'bossTelegraph': this.sound.play('bossTell'); break;
-      case 'bossSweep': this.sound.play('bossSweep'); break;
-      case 'eliteTell': this.sound.play('bossSummon'); break;
+      case 'bossSummon': this.sound.play('bossSummon', { bossType: e.bossType }); break;
+      case 'bossTelegraph':
+        this.sound.play('bossTell', {
+          bossType: e.bossType,
+          phase: e.phase || ((this.boss && (this.boss.enraged || this.boss.tide)) ? 2 : 1),
+          move: e.move || '',
+        });
+        break;
+      case 'bossSweep': this.sound.play('bossSweep', { bossType: e.bossType, move: e.move || '' }); break;
       default: break;
     }
   }

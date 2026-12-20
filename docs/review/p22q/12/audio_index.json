@@ -1,0 +1,1508 @@
+{
+  "samples": {
+    "weapon_light_cannon": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0532,
+      "rms": 0.00431,
+      "zcr": 0.0024,
+      "centroidHz": 92.3,
+      "dominantHz": 83.3,
+      "bands": {
+        "sub": 0.427,
+        "low": 0.5649,
+        "mid": 0.0073,
+        "high": 0.0003,
+        "air": 0.0002
+      },
+      "file": "audio/weapon_light_cannon.wav"
+    },
+    "weapon_heavy_cannon": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0678,
+      "rms": 0.00942,
+      "zcr": 0.0007,
+      "centroidHz": 51.4,
+      "dominantHz": 45.0,
+      "bands": {
+        "sub": 0.9687,
+        "low": 0.028,
+        "mid": 0.0028,
+        "high": 0.0004,
+        "air": 0.0001
+      },
+      "file": "audio/weapon_heavy_cannon.wav"
+    },
+    "weapon_heavy_cannon_branch": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0901,
+      "rms": 0.01022,
+      "zcr": 0.0008,
+      "centroidHz": 51.3,
+      "dominantHz": 45.0,
+      "bands": {
+        "sub": 0.9695,
+        "low": 0.0272,
+        "mid": 0.0029,
+        "high": 0.0004,
+        "air": 0.0001
+      },
+      "file": "audio/weapon_heavy_cannon_branch.wav"
+    },
+    "weapon_ram_charge": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0697,
+      "rms": 0.00646,
+      "zcr": 0.009,
+      "centroidHz": 281.5,
+      "dominantHz": 74.0,
+      "bands": {
+        "sub": 0.4322,
+        "low": 0.3763,
+        "mid": 0.1612,
+        "high": 0.0241,
+        "air": 0.0051
+      },
+      "file": "audio/weapon_ram_charge.wav"
+    },
+    "weapon_ram_branch": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0714,
+      "rms": 0.00641,
+      "zcr": 0.0122,
+      "centroidHz": 354.4,
+      "dominantHz": 73.0,
+      "bands": {
+        "sub": 0.4173,
+        "low": 0.3727,
+        "mid": 0.1645,
+        "high": 0.0368,
+        "air": 0.0074
+      },
+      "file": "audio/weapon_ram_branch.wav"
+    },
+    "weapon_cleaver": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0148,
+      "rms": 0.00138,
+      "zcr": 0.0038,
+      "centroidHz": 488.9,
+      "dominantHz": 172.2,
+      "bands": {
+        "sub": 0.0006,
+        "low": 0.714,
+        "mid": 0.229,
+        "high": 0.0445,
+        "air": 0.0099
+      },
+      "file": "audio/weapon_cleaver.wav"
+    },
+    "weapon_ballista": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0487,
+      "rms": 0.00388,
+      "zcr": 0.013,
+      "centroidHz": 1164.1,
+      "dominantHz": 245.6,
+      "bands": {
+        "sub": 0.0001,
+        "low": 0.8679,
+        "mid": 0.0462,
+        "high": 0.0191,
+        "air": 0.0311
+      },
+      "file": "audio/weapon_ballista.wav"
+    },
+    "weapon_area_vortex": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0536,
+      "rms": 0.00789,
+      "zcr": 0.0053,
+      "centroidHz": 335.1,
+      "dominantHz": 273.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.5243,
+        "mid": 0.4731,
+        "high": 0.0024,
+        "air": 0.0001
+      },
+      "file": "audio/weapon_area_vortex.wav"
+    },
+    "weapon_area_frost": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0319,
+      "rms": 0.00305,
+      "zcr": 0.0846,
+      "centroidHz": 5299.7,
+      "dominantHz": 2301.1,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0,
+        "mid": 0.0008,
+        "high": 0.7089,
+        "air": 0.1292
+      },
+      "file": "audio/weapon_area_frost.wav"
+    },
+    "weapon_area_lantern": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0294,
+      "rms": 0.00356,
+      "zcr": 0.0078,
+      "centroidHz": 505.2,
+      "dominantHz": 527.8,
+      "bands": {
+        "sub": 0.0002,
+        "low": 0.0007,
+        "mid": 0.9984,
+        "high": 0.0007,
+        "air": 0.0
+      },
+      "file": "audio/weapon_area_lantern.wav"
+    },
+    "weapon_area_mine": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.067,
+      "rms": 0.01087,
+      "zcr": 0.0009,
+      "centroidHz": 54.1,
+      "dominantHz": 54.0,
+      "bands": {
+        "sub": 0.9951,
+        "low": 0.0038,
+        "mid": 0.0011,
+        "high": 0.0,
+        "air": 0.0
+      },
+      "file": "audio/weapon_area_mine.wav"
+    },
+    "weapon_area_depth": {
+      "sr": 44100,
+      "sec": 1.2,
+      "peak": 0.178,
+      "rms": 0.02174,
+      "zcr": 0.0279,
+      "centroidHz": 1092.5,
+      "dominantHz": 38.3,
+      "bands": {
+        "sub": 0.9041,
+        "low": 0.0012,
+        "mid": 0.0022,
+        "high": 0.0186,
+        "air": 0.03
+      },
+      "file": "audio/weapon_area_depth.wav"
+    },
+    "weapon_area_oil": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0128,
+      "rms": 0.00136,
+      "zcr": 0.0055,
+      "centroidHz": 223.9,
+      "dominantHz": 151.1,
+      "bands": {
+        "sub": 0.0031,
+        "low": 0.9074,
+        "mid": 0.078,
+        "high": 0.0091,
+        "air": 0.002
+      },
+      "file": "audio/weapon_area_oil.wav"
+    },
+    "weapon_area_beacon": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0198,
+      "rms": 0.00206,
+      "zcr": 0.0144,
+      "centroidHz": 1264.5,
+      "dominantHz": 1320.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0,
+        "mid": 0.9977,
+        "high": 0.0021,
+        "air": 0.0001
+      },
+      "file": "audio/weapon_area_beacon.wav"
+    },
+    "weapon_summon_dolphin": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0249,
+      "rms": 0.00157,
+      "zcr": 0.0274,
+      "centroidHz": 2888.9,
+      "dominantHz": 1176.7,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0,
+        "mid": 0.8139,
+        "high": 0.0396,
+        "air": 0.0621
+      },
+      "file": "audio/weapon_summon_dolphin.wav"
+    },
+    "weapon_summon_tentacle": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0221,
+      "rms": 0.00267,
+      "zcr": 0.0037,
+      "centroidHz": 200.4,
+      "dominantHz": 138.9,
+      "bands": {
+        "sub": 0.0011,
+        "low": 0.9562,
+        "mid": 0.034,
+        "high": 0.0072,
+        "air": 0.0012
+      },
+      "file": "audio/weapon_summon_tentacle.wav"
+    },
+    "weapon_summon_sonic": {
+      "sr": 44100,
+      "sec": 1.2,
+      "peak": 0.1146,
+      "rms": 0.01938,
+      "zcr": 0.0078,
+      "centroidHz": 239.9,
+      "dominantHz": 202.5,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.9884,
+        "mid": 0.0115,
+        "high": 0.0,
+        "air": 0.0
+      },
+      "file": "audio/weapon_summon_sonic.wav"
+    },
+    "weapon_control_tether": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0455,
+      "rms": 0.00519,
+      "zcr": 0.0022,
+      "centroidHz": 122.4,
+      "dominantHz": 93.3,
+      "bands": {
+        "sub": 0.1084,
+        "low": 0.8597,
+        "mid": 0.0309,
+        "high": 0.0009,
+        "air": 0.0002
+      },
+      "file": "audio/weapon_control_tether.wav"
+    },
+    "weapon_control_net": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0131,
+      "rms": 0.00108,
+      "zcr": 0.0059,
+      "centroidHz": 263.1,
+      "dominantHz": 126.7,
+      "bands": {
+        "sub": 0.0904,
+        "low": 0.6514,
+        "mid": 0.253,
+        "high": 0.0041,
+        "air": 0.0008
+      },
+      "file": "audio/weapon_control_net.wav"
+    },
+    "weapon_chain_lightning": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.065,
+      "rms": 0.00395,
+      "zcr": 0.045,
+      "centroidHz": 6271.0,
+      "dominantHz": 53.3,
+      "bands": {
+        "sub": 0.4155,
+        "low": 0.0019,
+        "mid": 0.0472,
+        "high": 0.0742,
+        "air": 0.216
+      },
+      "file": "audio/weapon_chain_lightning.wav"
+    },
+    "weapon_chain_ricochet": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0221,
+      "rms": 0.00143,
+      "zcr": 0.0277,
+      "centroidHz": 2214.7,
+      "dominantHz": 830.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0,
+        "mid": 0.8622,
+        "high": 0.0322,
+        "air": 0.0487
+      },
+      "file": "audio/weapon_chain_ricochet.wav"
+    },
+    "evolve": {
+      "sr": 44100,
+      "sec": 1.4,
+      "peak": 0.0994,
+      "rms": 0.01545,
+      "zcr": 0.0294,
+      "centroidHz": 711.5,
+      "dominantHz": 899.3,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.326,
+        "mid": 0.663,
+        "high": 0.009,
+        "air": 0.0018
+      },
+      "file": "audio/evolve.wav"
+    },
+    "evolve_branch": {
+      "sr": 44100,
+      "sec": 1.4,
+      "peak": 0.1167,
+      "rms": 0.01768,
+      "zcr": 0.0385,
+      "centroidHz": 916.4,
+      "dominantHz": 672.9,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0199,
+        "mid": 0.9539,
+        "high": 0.0232,
+        "air": 0.0025
+      },
+      "file": "audio/evolve_branch.wav"
+    },
+    "surge_start": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0886,
+      "rms": 0.01224,
+      "zcr": 0.0107,
+      "centroidHz": 374.4,
+      "dominantHz": 405.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0716,
+        "mid": 0.923,
+        "high": 0.0047,
+        "air": 0.0007
+      },
+      "file": "audio/surge_start.wav"
+    },
+    "surge_end": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0235,
+      "rms": 0.00353,
+      "zcr": 0.0031,
+      "centroidHz": 218.9,
+      "dominantHz": 217.8,
+      "bands": {
+        "sub": 0.0005,
+        "low": 0.9907,
+        "mid": 0.0083,
+        "high": 0.0005,
+        "air": 0.0
+      },
+      "file": "audio/surge_end.wav"
+    },
+    "event_ping": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.039,
+      "rms": 0.00502,
+      "zcr": 0.0118,
+      "centroidHz": 657.7,
+      "dominantHz": 663.3,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0,
+        "mid": 1.0,
+        "high": 0.0,
+        "air": 0.0
+      },
+      "file": "audio/event_ping.wav"
+    },
+    "event_reward": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0768,
+      "rms": 0.00846,
+      "zcr": 0.0249,
+      "centroidHz": 816.6,
+      "dominantHz": 784.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0,
+        "mid": 0.9836,
+        "high": 0.0139,
+        "air": 0.0015
+      },
+      "file": "audio/event_reward.wav"
+    },
+    "event_hazard": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0583,
+      "rms": 0.0066,
+      "zcr": 0.0032,
+      "centroidHz": 422.2,
+      "dominantHz": 127.0,
+      "bands": {
+        "sub": 0.0004,
+        "low": 0.7657,
+        "mid": 0.1866,
+        "high": 0.0365,
+        "air": 0.0091
+      },
+      "file": "audio/event_hazard.wav"
+    },
+    "result_win": {
+      "sr": 44100,
+      "sec": 2.2,
+      "peak": 0.2103,
+      "rms": 0.02604,
+      "zcr": 0.0232,
+      "centroidHz": 551.8,
+      "dominantHz": 130.9,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.3189,
+        "mid": 0.67,
+        "high": 0.0092,
+        "air": 0.0011
+      },
+      "file": "audio/result_win.wav"
+    },
+    "result_fail": {
+      "sr": 44100,
+      "sec": 2.4,
+      "peak": 0.1656,
+      "rms": 0.02692,
+      "zcr": 0.0055,
+      "centroidHz": 180.3,
+      "dominantHz": 165.0,
+      "bands": {
+        "sub": 0.2122,
+        "low": 0.7312,
+        "mid": 0.0554,
+        "high": 0.0011,
+        "air": 0.0002
+      },
+      "file": "audio/result_fail.wav"
+    },
+    "ui_btn": {
+      "sr": 44100,
+      "sec": 0.5,
+      "peak": 0.0159,
+      "rms": 0.00111,
+      "zcr": 0.005,
+      "centroidHz": 568.5,
+      "dominantHz": 520.0,
+      "bands": {
+        "sub": 0.0003,
+        "low": 0.0012,
+        "mid": 0.9816,
+        "high": 0.0144,
+        "air": 0.0018
+      },
+      "file": "audio/ui_btn.wav"
+    },
+    "ui_confirm": {
+      "sr": 44100,
+      "sec": 0.6,
+      "peak": 0.047,
+      "rms": 0.00333,
+      "zcr": 0.0101,
+      "centroidHz": 860.1,
+      "dominantHz": 830.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0,
+        "mid": 0.9854,
+        "high": 0.0138,
+        "air": 0.0007
+      },
+      "file": "audio/ui_confirm.wav"
+    },
+    "ui_toggle": {
+      "sr": 44100,
+      "sec": 0.5,
+      "peak": 0.016,
+      "rms": 0.00106,
+      "zcr": 0.006,
+      "centroidHz": 717.5,
+      "dominantHz": 660.0,
+      "bands": {
+        "sub": 0.0003,
+        "low": 0.001,
+        "mid": 0.9816,
+        "high": 0.0144,
+        "air": 0.0006
+      },
+      "file": "audio/ui_toggle.wav"
+    },
+    "ui_cancel": {
+      "sr": 44100,
+      "sec": 0.6,
+      "peak": 0.043,
+      "rms": 0.00317,
+      "zcr": 0.0051,
+      "centroidHz": 373.4,
+      "dominantHz": 360.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0165,
+        "mid": 0.9811,
+        "high": 0.0023,
+        "air": 0.0001
+      },
+      "file": "audio/ui_cancel.wav"
+    },
+    "ui_error": {
+      "sr": 44100,
+      "sec": 0.6,
+      "peak": 0.0465,
+      "rms": 0.00378,
+      "zcr": 0.003,
+      "centroidHz": 197.1,
+      "dominantHz": 190.0,
+      "bands": {
+        "sub": 0.0021,
+        "low": 0.981,
+        "mid": 0.0165,
+        "high": 0.0003,
+        "air": 0.0
+      },
+      "file": "audio/ui_error.wav"
+    },
+    "ui_primary": {
+      "sr": 44100,
+      "sec": 0.8,
+      "peak": 0.0613,
+      "rms": 0.00544,
+      "zcr": 0.0116,
+      "centroidHz": 901.9,
+      "dominantHz": 880.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0002,
+        "mid": 0.9854,
+        "high": 0.0138,
+        "air": 0.0006
+      },
+      "file": "audio/ui_primary.wav"
+    },
+    "enemy_elite_spawn": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0797,
+      "rms": 0.01064,
+      "zcr": 0.0308,
+      "centroidHz": 522.2,
+      "dominantHz": 229.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.9698,
+        "mid": 0.0034,
+        "high": 0.0044,
+        "air": 0.0097
+      },
+      "file": "audio/enemy_elite_spawn.wav"
+    },
+    "enemy_elite_tell": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0561,
+      "rms": 0.00522,
+      "zcr": 0.0667,
+      "centroidHz": 1713.6,
+      "dominantHz": 1174.4,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0,
+        "mid": 0.9396,
+        "high": 0.0182,
+        "air": 0.0198
+      },
+      "file": "audio/enemy_elite_tell.wav"
+    },
+    "enemy_puffer_boom": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0699,
+      "rms": 0.00828,
+      "zcr": 0.0104,
+      "centroidHz": 514.0,
+      "dominantHz": 70.0,
+      "bands": {
+        "sub": 0.9098,
+        "low": 0.0487,
+        "mid": 0.002,
+        "high": 0.0082,
+        "air": 0.0133
+      },
+      "file": "audio/enemy_puffer_boom.wav"
+    },
+    "enemy_eel_zap": {
+      "sr": 44100,
+      "sec": 0.7,
+      "peak": 0.0319,
+      "rms": 0.00204,
+      "zcr": 0.0886,
+      "centroidHz": 9065.2,
+      "dominantHz": 522.9,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0001,
+        "mid": 0.1926,
+        "high": 0.1602,
+        "air": 0.2986
+      },
+      "file": "audio/enemy_eel_zap.wav"
+    },
+    "enemy_shark_breach": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0502,
+      "rms": 0.00588,
+      "zcr": 0.0078,
+      "centroidHz": 159.8,
+      "dominantHz": 58.0,
+      "bands": {
+        "sub": 0.9131,
+        "low": 0.0145,
+        "mid": 0.0539,
+        "high": 0.0153,
+        "air": 0.0029
+      },
+      "file": "audio/enemy_shark_breach.wav"
+    },
+    "warn_boss_reef": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0767,
+      "rms": 0.01075,
+      "zcr": 0.01,
+      "centroidHz": 344.0,
+      "dominantHz": 238.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.5254,
+        "mid": 0.473,
+        "high": 0.0014,
+        "air": 0.0001
+      },
+      "file": "audio/warn_boss_reef.wav"
+    },
+    "warn_boss_ice": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0867,
+      "rms": 0.01222,
+      "zcr": 0.0147,
+      "centroidHz": 488.8,
+      "dominantHz": 354.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0001,
+        "mid": 0.9966,
+        "high": 0.0023,
+        "air": 0.0009
+      },
+      "file": "audio/warn_boss_ice.wav"
+    },
+    "warn_boss_trench_phase2": {
+      "sr": 44100,
+      "sec": 1.1,
+      "peak": 0.078,
+      "rms": 0.01239,
+      "zcr": 0.0066,
+      "centroidHz": 284.8,
+      "dominantHz": 111.8,
+      "bands": {
+        "sub": 0.002,
+        "low": 0.839,
+        "mid": 0.1338,
+        "high": 0.0192,
+        "air": 0.005
+      },
+      "file": "audio/warn_boss_trench_phase2.wav"
+    },
+    "spectacle_reef_start": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.058,
+      "rms": 0.0077,
+      "zcr": 0.0366,
+      "centroidHz": 765.8,
+      "dominantHz": 539.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0,
+        "mid": 0.9698,
+        "high": 0.0144,
+        "air": 0.007
+      },
+      "file": "audio/spectacle_reef_start.wav"
+    },
+    "spectacle_ice_peak": {
+      "sr": 44100,
+      "sec": 1.3,
+      "peak": 0.0541,
+      "rms": 0.0089,
+      "zcr": 0.0027,
+      "centroidHz": 58.4,
+      "dominantHz": 43.8,
+      "bands": {
+        "sub": 0.9865,
+        "low": 0.0003,
+        "mid": 0.0114,
+        "high": 0.0015,
+        "air": 0.0003
+      },
+      "file": "audio/spectacle_ice_peak.wav"
+    },
+    "spectacle_graveyard_hit": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0431,
+      "rms": 0.00511,
+      "zcr": 0.0013,
+      "centroidHz": 229.7,
+      "dominantHz": 61.1,
+      "bands": {
+        "sub": 0.593,
+        "low": 0.284,
+        "mid": 0.1013,
+        "high": 0.0167,
+        "air": 0.0041
+      },
+      "file": "audio/spectacle_graveyard_hit.wav"
+    },
+    "spectacle_trench_peak": {
+      "sr": 44100,
+      "sec": 1.4,
+      "peak": 0.0657,
+      "rms": 0.01065,
+      "zcr": 0.0044,
+      "centroidHz": 53.8,
+      "dominantHz": 37.9,
+      "bands": {
+        "sub": 0.9586,
+        "low": 0.0348,
+        "mid": 0.0054,
+        "high": 0.001,
+        "air": 0.0002
+      },
+      "file": "audio/spectacle_trench_peak.wav"
+    },
+    "spectacle_village_start": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0591,
+      "rms": 0.00915,
+      "zcr": 0.0297,
+      "centroidHz": 737.3,
+      "dominantHz": 669.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0,
+        "mid": 0.9936,
+        "high": 0.001,
+        "air": 0.0025
+      },
+      "file": "audio/spectacle_village_start.wav"
+    },
+    "boss_reef_rise": {
+      "sr": 44100,
+      "sec": 2.3,
+      "peak": 0.1796,
+      "rms": 0.02778,
+      "zcr": 0.0077,
+      "centroidHz": 184.3,
+      "dominantHz": 77.4,
+      "bands": {
+        "sub": 0.4652,
+        "low": 0.269,
+        "mid": 0.2642,
+        "high": 0.0014,
+        "air": 0.0003
+      },
+      "file": "audio/boss_reef_rise.wav"
+    },
+    "boss_reef_phase": {
+      "sr": 44100,
+      "sec": 1.5,
+      "peak": 0.1455,
+      "rms": 0.02114,
+      "zcr": 0.0159,
+      "centroidHz": 465.0,
+      "dominantHz": 604.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.3231,
+        "mid": 0.676,
+        "high": 0.0008,
+        "air": 0.0001
+      },
+      "file": "audio/boss_reef_phase.wav"
+    },
+    "boss_reef_kill": {
+      "sr": 44100,
+      "sec": 2.0,
+      "peak": 0.2236,
+      "rms": 0.03696,
+      "zcr": 0.0064,
+      "centroidHz": 226.2,
+      "dominantHz": 48.0,
+      "bands": {
+        "sub": 0.6188,
+        "low": 0.0013,
+        "mid": 0.3768,
+        "high": 0.003,
+        "air": 0.0001
+      },
+      "file": "audio/boss_reef_kill.wav"
+    },
+    "boss_reef_warn": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0765,
+      "rms": 0.01075,
+      "zcr": 0.0101,
+      "centroidHz": 344.0,
+      "dominantHz": 238.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.5253,
+        "mid": 0.4731,
+        "high": 0.0015,
+        "air": 0.0001
+      },
+      "file": "audio/boss_reef_warn.wav"
+    },
+    "boss_reef_sweep": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0389,
+      "rms": 0.00423,
+      "zcr": 0.0167,
+      "centroidHz": 703.3,
+      "dominantHz": 163.3,
+      "bands": {
+        "sub": 0.0001,
+        "low": 0.4973,
+        "mid": 0.41,
+        "high": 0.0742,
+        "air": 0.0158
+      },
+      "file": "audio/boss_reef_sweep.wav"
+    },
+    "boss_ice_rise": {
+      "sr": 44100,
+      "sec": 2.3,
+      "peak": 0.2733,
+      "rms": 0.03658,
+      "zcr": 0.1146,
+      "centroidHz": 2296.6,
+      "dominantHz": 207.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.5237,
+        "mid": 0.3127,
+        "high": 0.0206,
+        "air": 0.0663
+      },
+      "file": "audio/boss_ice_rise.wav"
+    },
+    "boss_ice_phase": {
+      "sr": 44100,
+      "sec": 1.5,
+      "peak": 0.2001,
+      "rms": 0.027,
+      "zcr": 0.1394,
+      "centroidHz": 2569.8,
+      "dominantHz": 1788.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0002,
+        "mid": 0.3359,
+        "high": 0.5531,
+        "air": 0.054
+      },
+      "file": "audio/boss_ice_phase.wav"
+    },
+    "boss_ice_kill": {
+      "sr": 44100,
+      "sec": 2.0,
+      "peak": 0.3168,
+      "rms": 0.0401,
+      "zcr": 0.0945,
+      "centroidHz": 1984.1,
+      "dominantHz": 125.5,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.55,
+        "mid": 0.1713,
+        "high": 0.1753,
+        "air": 0.0467
+      },
+      "file": "audio/boss_ice_kill.wav"
+    },
+    "boss_ice_warn": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.086,
+      "rms": 0.01222,
+      "zcr": 0.0141,
+      "centroidHz": 489.2,
+      "dominantHz": 354.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.0001,
+        "mid": 0.9965,
+        "high": 0.0023,
+        "air": 0.001
+      },
+      "file": "audio/boss_ice_warn.wav"
+    },
+    "boss_ice_sweep": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0454,
+      "rms": 0.00457,
+      "zcr": 0.0202,
+      "centroidHz": 908.8,
+      "dominantHz": 245.6,
+      "bands": {
+        "sub": 0.0001,
+        "low": 0.4305,
+        "mid": 0.4419,
+        "high": 0.1046,
+        "air": 0.0197
+      },
+      "file": "audio/boss_ice_sweep.wav"
+    },
+    "boss_village_rise": {
+      "sr": 44100,
+      "sec": 2.3,
+      "peak": 0.1742,
+      "rms": 0.02481,
+      "zcr": 0.0097,
+      "centroidHz": 347.0,
+      "dominantHz": 333.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.5788,
+        "mid": 0.3988,
+        "high": 0.0175,
+        "air": 0.0041
+      },
+      "file": "audio/boss_village_rise.wav"
+    },
+    "boss_village_phase": {
+      "sr": 44100,
+      "sec": 1.5,
+      "peak": 0.137,
+      "rms": 0.01923,
+      "zcr": 0.0161,
+      "centroidHz": 489.9,
+      "dominantHz": 507.3,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.2312,
+        "mid": 0.7582,
+        "high": 0.0083,
+        "air": 0.0019
+      },
+      "file": "audio/boss_village_phase.wav"
+    },
+    "boss_village_kill": {
+      "sr": 44100,
+      "sec": 2.0,
+      "peak": 0.2202,
+      "rms": 0.03665,
+      "zcr": 0.0068,
+      "centroidHz": 223.1,
+      "dominantHz": 70.0,
+      "bands": {
+        "sub": 0.5695,
+        "low": 0.0329,
+        "mid": 0.3933,
+        "high": 0.0038,
+        "air": 0.0004
+      },
+      "file": "audio/boss_village_kill.wav"
+    },
+    "boss_village_warn": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0759,
+      "rms": 0.0098,
+      "zcr": 0.0115,
+      "centroidHz": 520.8,
+      "dominantHz": 384.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.2846,
+        "mid": 0.6769,
+        "high": 0.0296,
+        "air": 0.0075
+      },
+      "file": "audio/boss_village_warn.wav"
+    },
+    "boss_village_sweep": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0485,
+      "rms": 0.00486,
+      "zcr": 0.0519,
+      "centroidHz": 2019.4,
+      "dominantHz": 146.7,
+      "bands": {
+        "sub": 0.0002,
+        "low": 0.4759,
+        "mid": 0.3214,
+        "high": 0.0864,
+        "air": 0.0558
+      },
+      "file": "audio/boss_village_sweep.wav"
+    },
+    "boss_graveyard_rise": {
+      "sr": 44100,
+      "sec": 2.3,
+      "peak": 0.1751,
+      "rms": 0.03856,
+      "zcr": 0.0045,
+      "centroidHz": 179.8,
+      "dominantHz": 57.4,
+      "bands": {
+        "sub": 0.5623,
+        "low": 0.3796,
+        "mid": 0.0431,
+        "high": 0.0119,
+        "air": 0.0026
+      },
+      "file": "audio/boss_graveyard_rise.wav"
+    },
+    "boss_graveyard_phase": {
+      "sr": 44100,
+      "sec": 1.5,
+      "peak": 0.1502,
+      "rms": 0.02704,
+      "zcr": 0.0109,
+      "centroidHz": 269.8,
+      "dominantHz": 288.0,
+      "bands": {
+        "sub": 0.0002,
+        "low": 0.892,
+        "mid": 0.095,
+        "high": 0.0105,
+        "air": 0.0019
+      },
+      "file": "audio/boss_graveyard_phase.wav"
+    },
+    "boss_graveyard_kill": {
+      "sr": 44100,
+      "sec": 2.0,
+      "peak": 0.2537,
+      "rms": 0.0399,
+      "zcr": 0.0057,
+      "centroidHz": 131.8,
+      "dominantHz": 35.5,
+      "bands": {
+        "sub": 0.6181,
+        "low": 0.3617,
+        "mid": 0.0161,
+        "high": 0.0034,
+        "air": 0.0006
+      },
+      "file": "audio/boss_graveyard_kill.wav"
+    },
+    "boss_graveyard_warn": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0766,
+      "rms": 0.01382,
+      "zcr": 0.0055,
+      "centroidHz": 317.5,
+      "dominantHz": 133.0,
+      "bands": {
+        "sub": 0.0,
+        "low": 0.8614,
+        "mid": 0.1136,
+        "high": 0.0192,
+        "air": 0.0048
+      },
+      "file": "audio/boss_graveyard_warn.wav"
+    },
+    "boss_graveyard_sweep": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0441,
+      "rms": 0.0045,
+      "zcr": 0.0151,
+      "centroidHz": 521.3,
+      "dominantHz": 92.2,
+      "bands": {
+        "sub": 0.0438,
+        "low": 0.6005,
+        "mid": 0.2846,
+        "high": 0.0585,
+        "air": 0.0108
+      },
+      "file": "audio/boss_graveyard_sweep.wav"
+    },
+    "boss_trench_rise": {
+      "sr": 44100,
+      "sec": 2.3,
+      "peak": 0.1613,
+      "rms": 0.02441,
+      "zcr": 0.0032,
+      "centroidHz": 140.3,
+      "dominantHz": 127.4,
+      "bands": {
+        "sub": 0.309,
+        "low": 0.6476,
+        "mid": 0.036,
+        "high": 0.0058,
+        "air": 0.0014
+      },
+      "file": "audio/boss_trench_rise.wav"
+    },
+    "boss_trench_phase": {
+      "sr": 44100,
+      "sec": 1.5,
+      "peak": 0.1416,
+      "rms": 0.01931,
+      "zcr": 0.0063,
+      "centroidHz": 191.3,
+      "dominantHz": 197.3,
+      "bands": {
+        "sub": 0.0702,
+        "low": 0.9061,
+        "mid": 0.0201,
+        "high": 0.0027,
+        "air": 0.0007
+      },
+      "file": "audio/boss_trench_phase.wav"
+    },
+    "boss_trench_kill": {
+      "sr": 44100,
+      "sec": 2.0,
+      "peak": 0.1967,
+      "rms": 0.03641,
+      "zcr": 0.0023,
+      "centroidHz": 84.3,
+      "dominantHz": 28.0,
+      "bands": {
+        "sub": 0.6091,
+        "low": 0.3854,
+        "mid": 0.0049,
+        "high": 0.0005,
+        "air": 0.0001
+      },
+      "file": "audio/boss_trench_kill.wav"
+    },
+    "boss_trench_warn": {
+      "sr": 44100,
+      "sec": 1.0,
+      "peak": 0.0691,
+      "rms": 0.01005,
+      "zcr": 0.0051,
+      "centroidHz": 243.6,
+      "dominantHz": 169.0,
+      "bands": {
+        "sub": 0.0057,
+        "low": 0.9077,
+        "mid": 0.0702,
+        "high": 0.0126,
+        "air": 0.0031
+      },
+      "file": "audio/boss_trench_warn.wav"
+    },
+    "boss_trench_sweep": {
+      "sr": 44100,
+      "sec": 0.9,
+      "peak": 0.0655,
+      "rms": 0.00967,
+      "zcr": 0.0035,
+      "centroidHz": 63.2,
+      "dominantHz": 34.4,
+      "bands": {
+        "sub": 0.9625,
+        "low": 0.0156,
+        "mid": 0.0179,
+        "high": 0.0032,
+        "air": 0.0007
+      },
+      "file": "audio/boss_trench_sweep.wav"
+    }
+  },
+  "env": {
+    "env_reef": {
+      "sr": 44100,
+      "sec": 4.0,
+      "peak": 0.1187,
+      "rms": 0.03757,
+      "zcr": 0.0231,
+      "centroidHz": 238.9,
+      "dominantHz": 196.0,
+      "bands": {
+        "sub": 0.3403,
+        "low": 0.432,
+        "mid": 0.2066,
+        "high": 0.0192,
+        "air": 0.0017
+      },
+      "file": "audio/env_reef.wav"
+    },
+    "env_ice": {
+      "sr": 44100,
+      "sec": 4.0,
+      "peak": 0.116,
+      "rms": 0.03408,
+      "zcr": 0.148,
+      "centroidHz": 1557.9,
+      "dominantHz": 55.0,
+      "bands": {
+        "sub": 0.4134,
+        "low": 0.1114,
+        "mid": 0.3721,
+        "high": 0.0143,
+        "air": 0.0406
+      },
+      "file": "audio/env_ice.wav"
+    },
+    "env_village": {
+      "sr": 44100,
+      "sec": 4.0,
+      "peak": 0.1071,
+      "rms": 0.03416,
+      "zcr": 0.007,
+      "centroidHz": 124.4,
+      "dominantHz": 55.0,
+      "bands": {
+        "sub": 0.4114,
+        "low": 0.5723,
+        "mid": 0.0159,
+        "high": 0.0004,
+        "air": 0.0
+      },
+      "file": "audio/env_village.wav"
+    },
+    "env_graveyard": {
+      "sr": 44100,
+      "sec": 4.0,
+      "peak": 0.0865,
+      "rms": 0.02931,
+      "zcr": 0.0066,
+      "centroidHz": 135.2,
+      "dominantHz": 55.0,
+      "bands": {
+        "sub": 0.6608,
+        "low": 0.2851,
+        "mid": 0.0445,
+        "high": 0.0073,
+        "air": 0.0019
+      },
+      "file": "audio/env_graveyard.wav"
+    },
+    "env_trench": {
+      "sr": 44100,
+      "sec": 4.0,
+      "peak": 0.0986,
+      "rms": 0.03579,
+      "zcr": 0.0028,
+      "centroidHz": 55.7,
+      "dominantHz": 36.8,
+      "bands": {
+        "sub": 0.8812,
+        "low": 0.1143,
+        "mid": 0.0037,
+        "high": 0.0007,
+        "air": 0.0002
+      },
+      "file": "audio/env_trench.wav"
+    }
+  },
+  "volume": {
+    "ok": true,
+    "err": "",
+    "initial": {
+      "ok": true,
+      "tier": "high",
+      "ctxState": "running",
+      "theme": "menu",
+      "scene": "menu",
+      "biome": "reef",
+      "paused": false,
+      "musicOn": true,
+      "sfxOn": true,
+      "masterVol": 1,
+      "musicVol": 1,
+      "sfxVol": 1,
+      "gains": {
+        "master": 0.98,
+        "music": 1,
+        "sfx": 1,
+        "warn": 1,
+        "amb": 0.0235,
+        "storm": 0.0094
+      },
+      "warningDuckOn": false,
+      "mix": {
+        "menu": 0.21689200000000006,
+        "calm": 0,
+        "rise": 0,
+        "clash": 0,
+        "boss": 0,
+        "boss2": 0,
+        "danger": 0,
+        "result": 0
+      },
+      "layerGains": {
+        "menu": 0.1967,
+        "calm": 0,
+        "rise": 0,
+        "clash": 0,
+        "boss": 0,
+        "boss2": 0,
+        "danger": 0,
+        "result": 0
+      },
+      "envMix": {
+        "reef": 0.12328163650000004,
+        "ice": 0,
+        "village": 0,
+        "graveyard": 0,
+        "trench": 0
+      }
+    },
+    "levelsLow": {
+      "master": 0.3438,
+      "music": 0.6821,
+      "sfx": 0.35,
+      "warn": 0.35,
+      "amb": 0.0235,
+      "storm": 0.0094,
+      "masterVol": 0.35,
+      "musicVol": 0.68,
+      "sfxVol": 0.35,
+      "settings": {
+        "master": 0.35,
+        "music": 0.68,
+        "sfx": 0.35
+      }
+    },
+    "levelsHigh": {
+      "master": 0.9792,
+      "music": 0.9979,
+      "sfx": 1,
+      "warn": 1,
+      "amb": 0.0235,
+      "storm": 0.0094,
+      "masterVol": 1,
+      "musicVol": 1,
+      "sfxVol": 1,
+      "settings": {
+        "master": 1,
+        "music": 1,
+        "sfx": 1
+      }
+    },
+    "outputNormalPeak": 0.2671,
+    "outputMutedPeak": 0.0003,
+    "mutedState": {
+      "musicOn": false,
+      "sfxOn": false,
+      "master": 0.98,
+      "music": 0.0001,
+      "sfx": 0,
+      "warn": 0,
+      "amb": 0.0235,
+      "storm": 0.0094
+    },
+    "unmutedState": {
+      "musicOn": true,
+      "sfxOn": true,
+      "master": 0.98,
+      "music": 0.9933,
+      "sfx": 1,
+      "warn": 1,
+      "amb": 0.0235,
+      "storm": 0.0094
+    },
+    "outputUnmutedPeak": 0.0531,
+    "warningDuck": {
+      "on": true,
+      "t": 0.65,
+      "master": 0.98,
+      "music": 0.8274,
+      "sfx": 0.42,
+      "warn": 1,
+      "amb": 0.0235,
+      "storm": 0.0094
+    },
+    "warningRestored": {
+      "on": false,
+      "master": 0.98,
+      "music": 0.9603,
+      "sfx": 1,
+      "warn": 1,
+      "amb": 0.0267,
+      "storm": 0.0219
+    },
+    "beforePause": {
+      "menu": 0,
+      "calm": 0.0001,
+      "rise": 0.3505,
+      "clash": 0.9997,
+      "boss": 0.9998,
+      "boss2": 0.9998,
+      "danger": 0,
+      "result": 0
+    },
+    "paused": {
+      "menu": 0,
+      "calm": 0,
+      "rise": 0.077,
+      "clash": 0.22,
+      "boss": 0.22,
+      "boss2": 0.22,
+      "danger": 0,
+      "result": 0
+    },
+    "suspendState": "suspended",
+    "resumeState": "running",
+    "denseStack": {
+      "peak": 0.1494,
+      "rms": 0.0129,
+      "over099": 0
+    }
+  },
+  "errors": {
+    "offline": [],
+    "volume": []
+  }
+}

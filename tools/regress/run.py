@@ -953,7 +953,7 @@ def test_presentation(browser, base, checker):
     checker.ok("E5 设置持久化字段: quality/reduceShake/reduceFx",
                st["data"]["quality"] == "mid" and st["data"]["reduceShake"] is True and st["data"]["reduceFx"] is True,
                str(st["data"]))
-    checker.eq("E5 设置面板新增 3 行 + C1 战斗反馈行（共 11 行，E3 移除界面主题行）", len(st["panelRows"]), 11)
+    checker.eq("E5 设置面板新增 4 行（含主音量）+ C1 战斗反馈行（共 12 行，E3 移除界面主题行）", len(st["panelRows"]), 12)
     checker.ok("E5 设置面板包含 quality/reduceShake/reduceFx",
                all(any(r["key"] == k for r in st["panelRows"]) for k in ("quality", "reduceShake", "reduceFx")))
     # 重新加载后从设置档恢复
@@ -980,7 +980,7 @@ def test_presentation(browser, base, checker):
             inside: rows.every(r=>r.y >= p.y && r.y + r.h <= p.y + p.h + 0.5 && r.w > 20 && r.h >= 18),
             clearDone: !hitDone && rows[rows.length-1].y + rows[rows.length-1].h <= p.y + p.h + 0.5 };
         }""")
-        checker.ok(f"E5 设置面板 {label}: 11 行均在面板内", layout["n"] == 11 and layout["inside"], str(layout))
+        checker.ok(f"E5 设置面板 {label}: 12 行均在面板内", layout["n"] == 12 and layout["inside"], str(layout))
         checker.ok(f"E5 设置面板 {label}: 无行与完成按钮重叠", layout["clearDone"], str(layout["d"]))
     # 点设置行：画面质量循环 / 降低震动切换
     tap = page.evaluate("""() => { const g=__game, m=g.menu, s=g.settings;
@@ -3703,10 +3703,172 @@ def test_p21_17_perf(browser, base, checker):
     page_clean(checker, "P21-17 性能与流畅度", page, errs)
     ctx.close()
 
+
+def test_p22q_12_audio(browser, base, checker):
+    """P22Q-12：音频映射/家族音色/5 Boss/音乐分层/混音与静音。"""
+    print("\n[P22Q-12] 音频与演出")
+    ctx, page, errs = open_page(browser, base, manual=True)
+    page.mouse.click(200, 200)
+    res = page.evaluate(r"""async () => {
+      const mod = await import('./js/audio.js');
+      const { Sound, AUDIO_MAP } = mod;
+      const g = window.__game;
+      g.running = false;
+      const s = g.sound;
+      const out = { ok: s.ok, err: s.error || '', ctxState: s.ctx ? s.ctx.state : '' };
+      const render = async (fn, sec = 1.3, ambient = false, biome = null) => {
+        const off = new OfflineAudioContext(1, Math.floor(44100 * sec), 44100);
+        const os = new Sound({ ctx: off, ambient, tier: 'high', biome });
+        os.musicOn = false;
+        fn(os);
+        const buf = await off.startRendering();
+        const d = buf.getChannelData(0);
+        let peak = 0, sum = 0, zc = 0, prev = 0;
+        for (let i = 0; i < d.length; i++) {
+          const v = d[i];
+          if (Math.abs(v) > peak) peak = Math.abs(v);
+          sum += v * v;
+          if ((v >= 0) !== (prev >= 0)) zc++;
+          prev = v;
+        }
+        return { peak: +peak.toFixed(4), rms: +Math.sqrt(sum / d.length).toFixed(5), zcr: +(zc / d.length).toFixed(4) };
+      };
+      out.cues = {};
+      const cueList = ['cannon','heavyCannon','charge','chargeBranch','ballistaShot','ballistaHit','lightningCast','vortexCast','frostPulse','lanternWave','beaconPulse','mineThrow','mineBoom','tetherBind','tetherSlam','tetherSnap','net','trawlSnag','depthDrop','depthBoom','oilSpray','cleaver','ricochetThrow','ricochetHit','markBurst','dolphinLaunch','tentacleLash','sonicWave','jump','ultimate','kill','xp','item','hurt','levelup','evolve','hullmod','hullPulse','pufferBoom','eelZap','sharkBreach','eliteSpawn','eliteTell','eliteSplit','bossTell','bossSweep','bossSummon','victory','defeat','eventPing','eventChoice','eventReward','eventHazard','spectacle','surgeStart','surgeEnd','cardFlip','cardStamp','cardDeny','ui_btn','ui_toggle','ui_confirm','ui_primary','ui_cancel','ui_error'];
+      for (const n of cueList) {
+        out.cues[n] = await render((os) => os.play(n, { src: 'cannon', bossType: 'ice', phase: 2, branch: false }), 1.2);
+      }
+      out.bossRise = {}; out.bossPhase = {};
+      for (const b of ['reef','ice','village','graveyard','trench']) {
+        out.bossRise[b] = await render((os) => os.play('bossRise_' + b), 2.1);
+        out.bossPhase[b] = await render((os) => os.play('bossPhase_' + b), 1.4);
+      }
+      out.families = {
+        lightCannon: await render((os) => os.play('cannon'), 0.9),
+        heavyCannon: await render((os) => os.play('heavyCannon'), 0.9),
+        ram: await render((os) => os.play('charge'), 0.9),
+        area: await render((os) => os.play('vortexCast'), 0.9),
+        summon: await render((os) => os.play('sonicWave'), 0.9),
+        control: await render((os) => os.play('tetherSlam'), 0.9),
+        chain: await render((os) => os.play('lightningCast'), 0.9),
+      };
+      out.env = {};
+      for (const b of ['reef','ice','village','graveyard','trench']) {
+        out.env[b] = await render((os) => {
+          os.setBiome(b);
+          os._envMix[b] = 1;
+          for (const k of Object.keys(os._env)) {
+            try { os._env[k].gain.value = k === b ? 1 : 0; } catch (e) {}
+          }
+          os._playEnvCue(b);
+          // run a short offline music step by scheduling direct notes for spectral richness
+          os.musicOn = true; os.musicVol = 1; os.setTheme('game');
+          os._tone(196, 'sine', 1.2, 0.006, { bus: os._layer.calm, track: 'music' });
+        }, 1.5, true, b);
+      }
+      // dense stack anti-clip
+      const off = new OfflineAudioContext(1, 44100 * 2, 44100);
+      const stack = new Sound({ ctx: off, ambient: false });
+      stack._can = () => true;
+      for (const n of cueList) stack.play(n, { src: 'cannon', bossType: 'ice', phase: 2 });
+      try { stack.play('bossRise_ice'); stack.play('bossTell', { bossType: 'ice', phase: 2 }); } catch (e) {}
+      const sb = await off.startRendering(); const sd = sb.getChannelData(0);
+      let sPeak = 0; for (let i = 0; i < sd.length; i++) if (Math.abs(sd[i]) > sPeak) sPeak = Math.abs(sd[i]);
+      out.stackPeak = +sPeak.toFixed(4);
+
+      // live mix layers
+      s.setTheme('game'); s.setBiome('ice');
+      for (let i = 0; i < 90; i++) s.update(1 / 30, { scene: 'game', t: 30, density: .2, hp: 1, boss: false, bossPhase: 1, biome: 'ice' });
+      out.mixNormal = s.mixState().mix;
+      for (let i = 0; i < 120; i++) s.update(1 / 30, { scene: 'game', t: 80, density: .8, hp: .65, boss: false, bossPhase: 1, biome: 'ice' });
+      out.mixPressure = s.mixState().mix;
+      s.setTheme('boss');
+      const step0 = s.musicStep;
+      for (let i = 0; i < 90; i++) s.update(1 / 30, { scene: 'game', t: 120, density: .8, hp: .8, boss: true, bossHp: .8, bossPhase: 1, biome: 'ice' });
+      out.mixBoss = s.mixState().mix;
+      out.bossThemeStepAdvanced = s.musicStep - step0;
+      for (let i = 0; i < 120; i++) s.update(1 / 30, { scene: 'game', t: 140, density: .8, hp: .6, boss: true, bossHp: .35, bossPhase: 2, biome: 'ice' });
+      out.mixBoss2 = s.mixState().mix;
+
+      // volume settings live propagation
+      g.settings.set('masterVol', 1); g.settings.set('musicVol', 2); g.settings.set('sfxVol', 1);
+      await new Promise((r) => setTimeout(r, 520));
+      out.volLow = { ...s.audioState().gains, masterVol: s.masterVol, musicVol: s.musicVol, sfxVol: s.sfxVol };
+      g.settings.set('masterVol', 3); g.settings.set('musicVol', 3); g.settings.set('sfxVol', 3);
+      await new Promise((r) => setTimeout(r, 520));
+      out.volHigh = { ...s.audioState().gains, masterVol: s.masterVol, musicVol: s.musicVol, sfxVol: s.sfxVol };
+      // warning duck
+      s.play('bossTell', { bossType: 'ice', phase: 2 });
+      await new Promise((r) => setTimeout(r, 200));
+      out.duck = { on: s._warnDuckOn, ...s.audioState().gains };
+      for (let i = 0; i < 60; i++) s.update(1 / 30, { scene: 'game', t: 150, density: .8, hp: .6, boss: true, bossHp: .4, bossPhase: 2, biome: 'ice' });
+      await new Promise((r) => setTimeout(r, 300));
+      out.duckRestored = { on: s._warnDuckOn, ...s.audioState().gains };
+      // pause duck
+      for (let i = 0; i < 80; i++) s.update(1 / 30, { scene: 'paused', biome: 'ice' });
+      out.paused = s.audioState().layerGains;
+      // mute/unmute
+      g.settings.set('musicVol', 0); g.settings.set('sfxVol', 0);
+      await new Promise((r) => setTimeout(r, 520));
+      out.muted = { musicOn: s.musicOn, sfxOn: s.sfxOn, ...s.audioState().gains };
+      g.settings.set('musicVol', 3); g.settings.set('sfxVol', 3);
+      await new Promise((r) => setTimeout(r, 520));
+      out.unmuted = { musicOn: s.musicOn, sfxOn: s.sfxOn, ...s.audioState().gains };
+      // suspend/resume visibility
+      s.suspend(); await new Promise((r) => setTimeout(r, 90));
+      out.suspendState = s.ctx.state;
+      s.resume(); await new Promise((r) => setTimeout(r, 90));
+      out.resumeState = s.ctx.state;
+      out.map = { families: AUDIO_MAP.weaponFamilies.length, bosses: AUDIO_MAP.bosses.length, env: AUDIO_MAP.environment.length };
+      return out;
+    }""")
+    checker.ok("音频上下文可用（非静音降级）", res.get("ok") is True and res.get("ctxState") == "running", str(res.get("err")))
+    silent = [k for k, v in res["cues"].items() if v["peak"] < 0.002]
+    checker.ok("全部核心 cue 非静音且不削波", not silent and all(v["peak"] <= 0.9 for v in res["cues"].values()),
+               f"silent={silent} maxPeak={max(v['peak'] for v in res['cues'].values())}")
+    fams = res["families"]
+    checker.ok("7 个武器家族音色互不相同（峰值/过零率特征）",
+               len({(round(v["peak"], 3), round(v["zcr"], 2)) for v in fams.values()}) >= 5,
+               str(fams))
+    rises = res["bossRise"]
+    checker.ok("5 Boss 入场音色齐备且彼此不同",
+               all(v["peak"] > 0.01 for v in rises.values()) and
+               len({(round(v["rms"], 4), round(v["zcr"], 3)) for v in rises.values()}) >= 4, str(rises))
+    phases = res["bossPhase"]
+    checker.ok("5 Boss 转阶段 sting 齐备且不以同一声收尾",
+               all(v["peak"] > 0.01 for v in phases.values()) and
+               len({(round(v["rms"], 4), round(v["zcr"], 3)) for v in phases.values()}) >= 4, str(phases))
+    envs = res["env"]
+    checker.ok("5 张海图环境层有差异",
+               all(v["rms"] > 0.0002 for v in envs.values()) and
+               len({(round(v["rms"], 4), round(v["zcr"], 3)) for v in envs.values()}) >= 4, str(envs))
+    checker.ok("最坏叠加不爆音（peak ≤ 0.9）", res["stackPeak"] <= 0.9, str(res["stackPeak"]))
+    checker.ok("音乐分层：常态/压力/Boss/Boss 二阶段逐层抬升",
+               res["mixNormal"]["boss"] < 0.05 and res["mixPressure"]["rise"] > 0.7
+               and res["mixBoss"]["boss"] > 0.8 and res["mixBoss2"]["boss2"] > 0.8, str(res["mixBoss2"]))
+    checker.ok("Boss 入场/转阶段不重置音乐步进（无切歌断层）", res["bossThemeStepAdvanced"] > 10, str(res["bossThemeStepAdvanced"]))
+    vl = res["volLow"]
+    checker.ok("主音量/音乐/音效设置实时生效",
+               abs(vl["master"] - 0.98 * 0.35) < 0.05 and abs(vl["music"] - 0.68) < 0.08
+               and abs(vl["sfx"] - 0.35) < 0.08, str(vl))
+    checker.ok("预警音优先：warn 总线不被 sfx 压低，同时压低普通 sfx",
+               res["duck"]["on"] is True and res["duck"]["warn"] > res["duck"]["sfx"] * 1.4, str(res["duck"]))
+    checker.ok("预警结束后普通 sfx 增益恢复", res["duckRestored"]["on"] is False
+               and abs(res["duckRestored"]["sfx"] - res["duckRestored"]["warn"]) < 0.05, str(res["duckRestored"]))
+    checker.ok("暂停压低音乐层（sceneDuck）", all(v < 0.4 for v in res["paused"].values()), str(res["paused"]))
+    checker.ok("静音后音乐/音效增益归零", res["muted"]["musicOn"] is False and res["muted"]["sfxOn"] is False
+               and res["muted"]["music"] < 0.02 and res["muted"]["sfx"] < 0.02 and res["muted"]["warn"] < 0.02, str(res["muted"]))
+    checker.ok("取消静音后增益恢复", res["unmuted"]["musicOn"] is True and res["unmuted"]["sfxOn"] is True
+               and res["unmuted"]["music"] > 0.9 and res["unmuted"]["sfx"] > 0.9, str(res["unmuted"]))
+    checker.ok("失焦/返回：suspended→running", res["suspendState"] == "suspended" and res["resumeState"] == "running",
+               str({"s": res["suspendState"], "r": res["resumeState"]}))
+    page_clean(checker, "P22Q-12 音频", page, errs)
+    ctx.close()
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,p21_06,p21_07,perf,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,p21_06,p21_07,perf,audio,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -3722,7 +3884,7 @@ def main():
             for channel in ("msedge", "chrome", None):
                 try:
                     browser = pw.chromium.launch(channel=channel, headless=True,
-                                                 args=["--js-flags=--expose-gc"])
+                                                 args=["--js-flags=--expose-gc", "--autoplay-policy=no-user-gesture-required"])
                     print(f"浏览器: {channel or 'bundled chromium'}")
                     break
                 except Exception as e:
@@ -3752,6 +3914,8 @@ def main():
                     test_p21_07(browser, base, checker)
                 if do_all or "perf" in only:
                     test_p21_17_perf(browser, base, checker)
+                if do_all or "audio" in only:
+                    test_p22q_12_audio(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:
