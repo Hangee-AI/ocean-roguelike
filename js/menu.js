@@ -1090,7 +1090,7 @@ export class Menu {
   _settingsLayout() {
     const w = this.w, h = this.h;
     const groups = [
-      { label: '体感反馈', keys: ['vibrate', 'feedback', 'music', 'sfx'] },
+      { label: '体感反馈', keys: ['vibrate', 'feedback', 'master', 'music', 'sfx'] },
       { label: '视觉显示', keys: ['quality', 'reduceShake', 'reduceFx', 'colorblind', 'text'] },
       { label: '关于', keys: ['legal', 'guide'] },
     ];
@@ -1431,6 +1431,7 @@ export class Menu {
     const values = {
       vibrate: s && s.vibrate ? '开' : '关',
       feedback: s && s.feedbackSummary ? s.feedbackSummary() : '标准',
+      master: s && s.volumeLabel ? s.volumeLabel('master') : '高',
       music: s && s.volumeLabel ? s.volumeLabel('music') : '高',
       sfx: s && s.volumeLabel ? s.volumeLabel('sfx') : '高',
       quality: s ? s.qualityLabel() : '自动',
@@ -1442,9 +1443,9 @@ export class Menu {
       guide: '查看',
     };
     const toggle = { vibrate: 1, reduceShake: 1, reduceFx: 1, colorblind: 1 };
-    const volumeRow = { music: 1, sfx: 1 };
+    const volumeRow = { master: 1, music: 1, sfx: 1 };
     const labels = {
-      vibrate: '震动反馈', feedback: '战斗反馈', music: '音乐音量', sfx: '音效音量',
+      vibrate: '震动反馈', feedback: '战斗反馈', master: '主音量', music: '音乐音量', sfx: '音效音量',
       quality: '画面质量', reduceShake: '减弱镜头震动', reduceFx: '减少动效',
       colorblind: '色弱模式', text: '字号',
       legal: '隐私政策 / 用户协议', guide: '新手引导 · 重看',
@@ -1532,7 +1533,7 @@ export class Menu {
           if (r.key === 'feedback') { this.showFeedback = true; this._lastSfx = 'ui_btn'; return null; }
           if (r.key === 'text') s.cycleText();
           else if (r.key === 'quality') s.cycleQuality();
-          else if (r.key === 'music' || r.key === 'sfx') s.cycleVolume(r.key);
+          else if (r.key === 'master' || r.key === 'music' || r.key === 'sfx') s.cycleVolume(r.key);
           else s.toggle(r.key);
           this._lastSfx = 'ui_toggle';
           return null;

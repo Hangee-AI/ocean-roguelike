@@ -80,6 +80,7 @@ export class Lightning {
     this.timer -= dt;
     if (this.timer > 0) return;
     this.timer = w.interval[this.level - 1] * (this.evolved ? 0.75 : 1) * (this.ship.cdMul || 1);
+    events.push({ type: 'lightningCast', x: this.ship.x, y: this.ship.y });
     const hits = 1 + w.extra[this.level - 1] + (this.evolved ? 2 : 0);
     const used = new Set();
     for (let k = 0; k < hits; k++) {
@@ -432,6 +433,7 @@ export class Lantern {
     this.tick -= dt;
     if (this.tick <= 0) {
       this.tick = w.burnTick || 0.5;
+      events.push({ type: 'lanternWave', x: this.ship.x, y: this.ship.y });
       const dmg = (w.burn[this.level - 1] || 0) * (this.evolved ? 1.5 : 1);
       const burnR = r * 0.9;
       
@@ -923,6 +925,7 @@ export class Whirlpool {
     const max = w.maxPools[this.level - 1] + (this.evolved ? CONFIG.evolution.evoWhirlPools : 0);
     if (this.pools.length >= max) this.pools.shift();
     const at = this._densest(fishes);
+    events.push({ type: 'vortexCast', x: at.x, y: at.y });
     this.pools.push({
       x: at.x, y: at.y,
       r: w.radius[this.level - 1] * (this.evolved ? CONFIG.evolution.evoWhirlRadius : 1) * (this.radiusMul || 1) * (this.ship.rangeMul || 1),
@@ -1545,7 +1548,7 @@ export class FrostAura {
     const dmg = w.damage[this.level - 1] * (this.evolved ? evo.evoFrostDmg : 1) * (this.dmgMul || 1);
     this.tick -= dt;
     const strike = this.tick <= 0;
-    if (strike) { this.tick = w.tick; this.pulse = 0.5; }
+    if (strike) { this.tick = w.tick; this.pulse = 0.5; events.push({ type: 'frostPulse', x: this.ship.x, y: this.ship.y }); }
     for (const f of fishes) {
       if (f.dead) continue;
       const dd = (f.x - this.ship.x) ** 2 + (f.y - this.ship.y) ** 2;
@@ -1707,6 +1710,7 @@ export class Tentacle {
     this.timer = w.tick;
     if (!near.length) return;
     this.flash = 1;
+    events.push({ type: 'tentacleLash', x: this.ship.x, y: this.ship.y });
     for (const f of near) {
       if (this.wetOnHit) {
         applyStatus(f, 'wet', {
@@ -2139,6 +2143,7 @@ export class Beacon {
     if (this.tick > 0) return;
     this.tick = w.tick[lv] * (branch ? (evo.evoBeaconBranchTickMul || 0.86) : 1);
     this.pulse = 0.32;
+    events.push({ type: 'beaconPulse', x: this.ship.x, y: this.ship.y, branch });
     const len = baseLen;
     const half = w.width[lv] * 0.5 * (branch ? (evo.evoBeaconBranchWidthMul || 0.72) : 1);
     const beams = branch ? [this.aim] : (this.evolved ? [this.phase, this.phase + Math.PI] : [this.phase]);
@@ -2382,6 +2387,7 @@ export class Ballista {
           } else {
             this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
             this.recoil = 0.18;
+            events.push({ type: 'ballistaShot', x: this.ship.x, y: this.ship.y, hunt: true });
             const lv = this.level - 1;
             const evo = CONFIG.evolution || {};
             this.bolts.push({
@@ -2414,6 +2420,7 @@ export class Ballista {
         if (this.timer <= 0) {
           this.timer = w.interval[this.level - 1] * (this.ship.cdMul || 1);
           this.recoil = 0.18;
+          events.push({ type: 'ballistaShot', x: this.ship.x, y: this.ship.y, hunt: false });
           const lv = this.level - 1;
           const n = this.evolved ? CONFIG.evolution.evoBallistaCount : 1;
           const spread = this.evolved ? 0.12 : 0;
@@ -2674,6 +2681,7 @@ export class Whalesong {
         const r = w.radius[lv] * rMul * (this.ship.rangeMul || 1);
         const dmgMul = hunt ? (evo.evoWhaleBranchDmg || 1.05) : 1;
         const n = this.evolved ? 2 : 1;
+        events.push({ type: 'sonicWave', x: this.ship.x, y: this.ship.y, evolved: this.evolved });
         for (let i = 0; i < n; i++) {
           this.waves.push({
             x: this.ship.x, y: this.ship.y, r: 0, max: r,

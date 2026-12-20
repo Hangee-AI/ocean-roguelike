@@ -1,0 +1,4 @@
+[PASS] BackdropFX 降级：low=1层/无模糊 mid=2层 high回退=2层
+[PASS] 全屏模糊只在 js/postfx.js 的 BackdropFX 内（受画质档约束）
+[PASS] P20 字体/图集产物存在
+P20 GUARDS: PASS

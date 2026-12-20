@@ -1,0 +1,155 @@
+{
+  "ok": true,
+  "err": "",
+  "initial": {
+    "ok": true,
+    "tier": "high",
+    "ctxState": "running",
+    "theme": "menu",
+    "scene": "menu",
+    "biome": "reef",
+    "paused": false,
+    "musicOn": true,
+    "sfxOn": true,
+    "masterVol": 1,
+    "musicVol": 1,
+    "sfxVol": 1,
+    "gains": {
+      "master": 0.98,
+      "music": 1,
+      "sfx": 1,
+      "warn": 1,
+      "amb": 0.0235,
+      "storm": 0.0094
+    },
+    "warningDuckOn": false,
+    "mix": {
+      "menu": 0.21689200000000006,
+      "calm": 0,
+      "rise": 0,
+      "clash": 0,
+      "boss": 0,
+      "boss2": 0,
+      "danger": 0,
+      "result": 0
+    },
+    "layerGains": {
+      "menu": 0.1967,
+      "calm": 0,
+      "rise": 0,
+      "clash": 0,
+      "boss": 0,
+      "boss2": 0,
+      "danger": 0,
+      "result": 0
+    },
+    "envMix": {
+      "reef": 0.12328163650000004,
+      "ice": 0,
+      "village": 0,
+      "graveyard": 0,
+      "trench": 0
+    }
+  },
+  "levelsLow": {
+    "master": 0.3438,
+    "music": 0.6821,
+    "sfx": 0.35,
+    "warn": 0.35,
+    "amb": 0.0235,
+    "storm": 0.0094,
+    "masterVol": 0.35,
+    "musicVol": 0.68,
+    "sfxVol": 0.35,
+    "settings": {
+      "master": 0.35,
+      "music": 0.68,
+      "sfx": 0.35
+    }
+  },
+  "levelsHigh": {
+    "master": 0.9792,
+    "music": 0.9979,
+    "sfx": 1,
+    "warn": 1,
+    "amb": 0.0235,
+    "storm": 0.0094,
+    "masterVol": 1,
+    "musicVol": 1,
+    "sfxVol": 1,
+    "settings": {
+      "master": 1,
+      "music": 1,
+      "sfx": 1
+    }
+  },
+  "outputNormalPeak": 0.2671,
+  "outputMutedPeak": 0.0003,
+  "mutedState": {
+    "musicOn": false,
+    "sfxOn": false,
+    "master": 0.98,
+    "music": 0.0001,
+    "sfx": 0,
+    "warn": 0,
+    "amb": 0.0235,
+    "storm": 0.0094
+  },
+  "unmutedState": {
+    "musicOn": true,
+    "sfxOn": true,
+    "master": 0.98,
+    "music": 0.9933,
+    "sfx": 1,
+    "warn": 1,
+    "amb": 0.0235,
+    "storm": 0.0094
+  },
+  "outputUnmutedPeak": 0.0531,
+  "warningDuck": {
+    "on": true,
+    "t": 0.65,
+    "master": 0.98,
+    "music": 0.8274,
+    "sfx": 0.42,
+    "warn": 1,
+    "amb": 0.0235,
+    "storm": 0.0094
+  },
+  "warningRestored": {
+    "on": false,
+    "master": 0.98,
+    "music": 0.9603,
+    "sfx": 1,
+    "warn": 1,
+    "amb": 0.0267,
+    "storm": 0.0219
+  },
+  "beforePause": {
+    "menu": 0,
+    "calm": 0.0001,
+    "rise": 0.3505,
+    "clash": 0.9997,
+    "boss": 0.9998,
+    "boss2": 0.9998,
+    "danger": 0,
+    "result": 0
+  },
+  "paused": {
+    "menu": 0,
+    "calm": 0,
+    "rise": 0.077,
+    "clash": 0.22,
+    "boss": 0.22,
+    "boss2": 0.22,
+    "danger": 0,
+    "result": 0
+  },
+  "suspendState": "suspended",
+  "resumeState": "running",
+  "denseStack": {
+    "peak": 0.1494,
+    "rms": 0.0129,
+    "over099": 0
+  }
+}

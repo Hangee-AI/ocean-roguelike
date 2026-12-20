@@ -1,0 +1,312 @@
+{
+  "schema": "p22q-12-audio-map-v1",
+  "weaponFamilies": [
+    {
+      "family": "lightCannon",
+      "label": "轻炮",
+      "weapons": [
+        "broadside"
+      ],
+      "launch": [
+        "cannon"
+      ],
+      "hit": [
+        "hit:src=cannon"
+      ],
+      "timbre": "高频短促炮口 + 快速收束"
+    },
+    {
+      "family": "heavyCannon",
+      "label": "重炮",
+      "weapons": [
+        "broadside(裂浪重炮)",
+        "ballista"
+      ],
+      "launch": [
+        "heavyCannon",
+        "cannonBranch",
+        "ballistaShot"
+      ],
+      "hit": [
+        "hit:src=cannonBranch",
+        "hit:src=harpoon",
+        "ballistaHit"
+      ],
+      "timbre": "低频长尾炮身 + 金属机括"
+    },
+    {
+      "family": "ram",
+      "label": "撞角",
+      "weapons": [
+        "charge",
+        "cleaver"
+      ],
+      "launch": [
+        "charge",
+        "chargeBranch",
+        "cleaver",
+        "hullRam"
+      ],
+      "hit": [
+        "hit:src=charge",
+        "hit:src=cleaver",
+        "rammerCrash"
+      ],
+      "timbre": "上升气流 + 低频木壳闷撞"
+    },
+    {
+      "family": "area",
+      "label": "区域",
+      "weapons": [
+        "whirlpool",
+        "frost",
+        "lantern",
+        "mine",
+        "depthcharge",
+        "whaleoil",
+        "beacon"
+      ],
+      "launch": [
+        "vortexCast",
+        "frostPulse",
+        "lanternWave",
+        "mineThrow",
+        "mineBoom",
+        "depthDrop",
+        "depthBoom",
+        "oilSpray",
+        "beaconPulse"
+      ],
+      "hit": [
+        "hit:src=vortex",
+        "hit:src=frost",
+        "hit:src=fire",
+        "hit:src=mine",
+        "hit:src=depth",
+        "hit:src=oilspray",
+        "hit:src=beacon"
+      ],
+      "timbre": "水涡、冰晶、火焰、深爆、油雾、光束各自独立"
+    },
+    {
+      "family": "summon",
+      "label": "召唤",
+      "weapons": [
+        "dolphin",
+        "tentacle",
+        "whalesong"
+      ],
+      "launch": [
+        "dolphinLaunch",
+        "tentacleLash",
+        "sonicWave"
+      ],
+      "hit": [
+        "hit:src=dolphin",
+        "hit:src=tentacle",
+        "hit:src=sonic",
+        "hit:src=dolphinBranch"
+      ],
+      "timbre": "海豚哨啸、触手拍水、鲸歌低频共鸣"
+    },
+    {
+      "family": "control",
+      "label": "控制/拖拽",
+      "weapons": [
+        "tether",
+        "trawl",
+        "net"
+      ],
+      "launch": [
+        "tetherBind",
+        "tetherSlam",
+        "tetherSnap",
+        "net",
+        "trawlSnag"
+      ],
+      "hit": [
+        "hit:src=tether",
+        "hit:src=trawl"
+      ],
+      "timbre": "绞盘棘轮 + 绳索张紧 + 拖网摩擦"
+    },
+    {
+      "family": "chain",
+      "label": "连锁/清群",
+      "weapons": [
+        "lightning",
+        "ricochet"
+      ],
+      "launch": [
+        "lightningCast",
+        "ricochetThrow",
+        "ricochetHit",
+        "markBurst"
+      ],
+      "hit": [
+        "hit:src=lightning",
+        "hit:src=ricochet"
+      ],
+      "timbre": "高频电弧 + 金属弹射回响"
+    }
+  ],
+  "bosses": [
+    {
+      "boss": "reef",
+      "entrance": "bossRise_reef",
+      "phase": "bossPhase_reef",
+      "kill": "bossKill_reef",
+      "warning": "bossTell",
+      "attack": "bossSweep",
+      "summon": "bossSummon"
+    },
+    {
+      "boss": "ice",
+      "entrance": "bossRise_ice",
+      "phase": "bossPhase_ice",
+      "kill": "bossKill_ice",
+      "warning": "bossTell",
+      "attack": "bossSweep",
+      "summon": "bossSummon"
+    },
+    {
+      "boss": "village",
+      "entrance": "bossRise_village",
+      "phase": "bossPhase_village",
+      "kill": "bossKill_village",
+      "warning": "bossTell",
+      "attack": "bossSweep",
+      "summon": "bossSummon"
+    },
+    {
+      "boss": "graveyard",
+      "entrance": "bossRise_graveyard",
+      "phase": "bossPhase_graveyard",
+      "kill": "bossKill_graveyard",
+      "warning": "bossTell",
+      "attack": "bossSweep",
+      "summon": "bossSummon"
+    },
+    {
+      "boss": "trench",
+      "entrance": "bossRise_trench",
+      "phase": "bossPhase_trench",
+      "kill": "bossKill_trench",
+      "warning": "bossTell",
+      "attack": "bossSweep",
+      "summon": "bossSummon"
+    }
+  ],
+  "evolutions": [
+    "evolve",
+    "evolveSting"
+  ],
+  "surgeAndEvents": [
+    "surgeStart",
+    "surgeEnd",
+    "eventPing",
+    "eventChoice",
+    "eventReward",
+    "eventHazard",
+    "spectacle"
+  ],
+  "result": [
+    "victory",
+    "defeat",
+    "resultWin",
+    "resultFail"
+  ],
+  "ui": [
+    "ui_btn",
+    "ui_toggle",
+    "ui_confirm",
+    "ui_cancel",
+    "ui_error",
+    "ui_primary",
+    "cardFlip",
+    "cardStamp",
+    "cardDeny"
+  ],
+  "environment": [
+    {
+      "biome": "reef",
+      "name": "珊瑚礁湖",
+      "layer": "env:reef",
+      "rootHz": 196
+    },
+    {
+      "biome": "ice",
+      "name": "冰裂海峡",
+      "layer": "env:ice",
+      "rootHz": 740
+    },
+    {
+      "biome": "village",
+      "name": "渔村浅滩",
+      "layer": "env:village",
+      "rootHz": 147
+    },
+    {
+      "biome": "graveyard",
+      "name": "沉船墓场",
+      "layer": "env:graveyard",
+      "rootHz": 62
+    },
+    {
+      "biome": "trench",
+      "name": "深渊裂谷",
+      "layer": "env:trench",
+      "rootHz": 37
+    }
+  ],
+  "enemies": [
+    "eliteSpawn",
+    "eliteTell",
+    "eliteSplit",
+    "pufferBoom",
+    "eelZap",
+    "sharkBreach",
+    "rammerRush",
+    "rammerCrash",
+    "pufferDefuse"
+  ],
+  "mixing": {
+    "buses": [
+      "master",
+      "music",
+      "sfx",
+      "warn"
+    ],
+    "warningPriority": "bossTell / bossRise_* / bossPhase_* / eliteTell 走 warn 总线并短暂压低 sfxGain",
+    "limiter": "DynamicsCompressor threshold=-18dB ratio=10"
+  },
+  "triggers": {
+    "broadside": "Ship.cannon 开火 event.type='cannon'（分支 branch=true → 重炮）",
+    "charge": "Charge 武器 back=false/true 或 hullRam；action 蓄力炮走 cannon",
+    "cleaver": "Cleaver 横扫 event.type='cleaverSlash'（heavy=true 加低频）",
+    "ballista": "Ballista 发射 event.type='ballistaShot'；命中 pierce/ballistaRoot → ballistaHit",
+    "lightning": "Lightning 落雷 event.type='lightningCast' + hit:src=lightning",
+    "ricochet": "Ricochet 投掷/弹射/潮爆 event'ricochetThrow'/'ricochetHit'/'markBurst'",
+    "vortex": "Whirlpool 生成水池 event'vortexCast'",
+    "frost": "FrostAura 脉冲 event'frostPulse'",
+    "lantern": "Lantern 灼烧脉冲 event'lanternWave'",
+    "mine": "Mine 投掷/爆炸 event'mineThrow'/'mineBoom'",
+    "depthcharge": "DepthCharge 投放/爆炸 event'depthLaunch'/'depthBoom'",
+    "whaleoil": "WhaleOil 喷射 event'oilSpray'",
+    "beacon": "Beacon 脉冲 event'beaconPulse'",
+    "dolphin": "Dolphin 冲刺 event'dolphinLaunch'",
+    "tentacle": "Tentacle 拍击 event'tentacleLash'",
+    "whalesong": "Whalesong 起波 event'sonicWave'",
+    "tether": "Tether 绑定/拖撞/崩断 event'tetherBind'/'tetherSlam'/'tetherSnap'",
+    "trawl": "Trawl 收网 event'netSnag' → trawlSnag",
+    "net": "netSnag（同拖网）",
+    "evolve": "game._evolve 发 event'evolve'（武器/分支决定根音）",
+    "surge": "潮涌触发/结束 _activateSurge/_endSurge",
+    "events": "RunEvents 奇遇 _cue 映射：ui→eventPing, item→eventReward, levelup→eventChoice, bossSummon→eventHazard",
+    "spectacle": "5 图奇观 SpectacleRuntime 'start'/'peak'/'hit' 按 biome 区分",
+    "boss": "BiomeBoss spawn/_enrage/_die → bossRise_/bossPhase_/bossKill_<biome>; bossTelegraph/bossSweep 带 bossType/phase",
+    "elite": "FishSchool eliteSpawn/eliteTell/eliteSplit + pufferBoom/eelZap/sharkBreach/rammerRush/rammerCrash",
+    "ui": "Menu/Result/LevelUp/Pause 主操作：ui_btn/ui_toggle/ui_confirm/ui_primary/ui_cancel/ui_error/cardFlip/cardStamp/cardDeny",
+    "result": "game._finishRun → victory/defeat（别名 resultWin/resultFail）+ result 主题短乐句"
+  }
+}

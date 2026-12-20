@@ -1,0 +1,87 @@
+{
+  "env_reef": {
+    "sr": 44100,
+    "sec": 4.0,
+    "peak": 0.1187,
+    "rms": 0.03757,
+    "zcr": 0.0231,
+    "centroidHz": 238.9,
+    "dominantHz": 196.0,
+    "bands": {
+      "sub": 0.3403,
+      "low": 0.432,
+      "mid": 0.2066,
+      "high": 0.0192,
+      "air": 0.0017
+    },
+    "file": "audio/env_reef.wav"
+  },
+  "env_ice": {
+    "sr": 44100,
+    "sec": 4.0,
+    "peak": 0.116,
+    "rms": 0.03408,
+    "zcr": 0.148,
+    "centroidHz": 1557.9,
+    "dominantHz": 55.0,
+    "bands": {
+      "sub": 0.4134,
+      "low": 0.1114,
+      "mid": 0.3721,
+      "high": 0.0143,
+      "air": 0.0406
+    },
+    "file": "audio/env_ice.wav"
+  },
+  "env_village": {
+    "sr": 44100,
+    "sec": 4.0,
+    "peak": 0.1071,
+    "rms": 0.03416,
+    "zcr": 0.007,
+    "centroidHz": 124.4,
+    "dominantHz": 55.0,
+    "bands": {
+      "sub": 0.4114,
+      "low": 0.5723,
+      "mid": 0.0159,
+      "high": 0.0004,
+      "air": 0.0
+    },
+    "file": "audio/env_village.wav"
+  },
+  "env_graveyard": {
+    "sr": 44100,
+    "sec": 4.0,
+    "peak": 0.0865,
+    "rms": 0.02931,
+    "zcr": 0.0066,
+    "centroidHz": 135.2,
+    "dominantHz": 55.0,
+    "bands": {
+      "sub": 0.6608,
+      "low": 0.2851,
+      "mid": 0.0445,
+      "high": 0.0073,
+      "air": 0.0019
+    },
+    "file": "audio/env_graveyard.wav"
+  },
+  "env_trench": {
+    "sr": 44100,
+    "sec": 4.0,
+    "peak": 0.0986,
+    "rms": 0.03579,
+    "zcr": 0.0028,
+    "centroidHz": 55.7,
+    "dominantHz": 36.8,
+    "bands": {
+      "sub": 0.8812,
+      "low": 0.1143,
+      "mid": 0.0037,
+      "high": 0.0007,
+      "air": 0.0002
+    },
+    "file": "audio/env_trench.wav"
+  }
+}

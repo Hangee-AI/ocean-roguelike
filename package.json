@@ -23,7 +23,8 @@
     "perf:p20-10": "python3 tools/perf/p20_10_perf.py --root . --out docs/handoff/P20-10/evidence/perf-after.json",
     "test": "node tools/build-gate.mjs --skip-sim && npm run check:text && npm run assets:check && npm run check:fonts && npm run check:p20-guards && npm run check:pack && npm run test:snapshots && npm run test:snapshots:self",
     "check:p20-guards": "node tools/checks/p20_10_guards.mjs",
-    "test:snapshots:self": "python3 tools/ui_snapshots/run.py --self-test"
+    "test:snapshots:self": "python3 tools/ui_snapshots/run.py --self-test",
+    "check:audio": "node tools/check_audio_map.mjs"
   },
   "engines": {
     "node": ">=22"
