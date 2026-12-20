@@ -714,7 +714,7 @@ export class WorldMap {
       if (tinyH) {
         ctx.fillStyle = status.unlocked ? C.paperInkSoft : C.cinnabarDim;
         ctx.font = `8px ${FONT.body}`;
-        const line = status.unlocked ? `${status.stateWord} · ${status.progressText}` : `${status.condition} ${status.progressText}`;
+        const line = status.unlocked ? `${status.stateWord} · 首通 ${r.blueprint.name}` : `${status.condition} ${status.progressText}`;
         clipText(ctx, line, x + pad, y + h - pad - 1, w - pad * 2 - (selected ? 12 : 0));
       } else {
         if (h >= 74) {
@@ -724,7 +724,7 @@ export class WorldMap {
         }
         ctx.fillStyle = status.unlocked ? C.paperInkSoft : C.cinnabarDim;
         ctx.font = `9px ${FONT.body}`;
-        const line = status.unlocked ? `异象池 ${ANOMALY_POOL_NAMES.length} 种` : `${status.condition} ${status.progressText}`;
+        const line = status.unlocked ? `首通 ${r.blueprint.name}` : `${status.condition} ${status.progressText}`;
         clipText(ctx, line, x + pad, y + h - pad - 2, w - pad * 2 - (selected ? 12 : 0));
       }
       return;
@@ -747,7 +747,7 @@ export class WorldMap {
     clipText(ctx, `${status.stateWord} · 测绘 ${status.prog}/${status.max}`, x + pad, stY, w - pad * 2 - (selected ? 18 : 0));
     ctx.fillStyle = status.unlocked ? C.paperInkSoft : C.cinnabarDim;
     ctx.font = `9px ${FONT.body}`;
-    clipText(ctx, status.unlocked ? `异象池 ${ANOMALY_POOL_NAMES.length} 种` : `${status.condition} ${status.progressText}`,
+    clipText(ctx, status.unlocked ? `首通 ${r.blueprint.name}` : `${status.condition} ${status.progressText}`,
       x + pad, y + h - pad - 2, w - pad * 2 - (selected ? 18 : 0));
   }
 
@@ -860,6 +860,18 @@ export class WorldMap {
     y += compact ? 18 : 22;
 
     
+    if (r.rule) {
+      ctx.fillStyle = C.brassDeep;
+      ctx.font = `bold 10px ${FONT.body}`;
+      const head = '规则';
+      snapText(ctx, head, left, y);
+      ctx.fillStyle = C.paperInk;
+      ctx.font = `10px ${FONT.body}`;
+      const hw = ctx.measureText(head).width;
+      clipText(ctx, r.rule, left + hw + 8, y, right - left - hw - 8);
+      y += compact ? 16 : 18;
+    }
+    
     if (spec) {
       ctx.fillStyle = C.cinnabarDim;
       ctx.font = `bold 10px ${FONT.body}`;
@@ -883,7 +895,7 @@ export class WorldMap {
       const gotBp = this.save.hasBlueprint && this.save.hasBlueprint(r.blueprint.id);
       const bpLine = st.quick
         ? `快速带回：遗物按 ${Math.round(WORLD.quickRelicRate * 100)}% 结算 · 不给图纸`
-        : `${gotBp ? '已得图纸' : '首通图纸'}：${r.blueprint.name}${r.blueprint.short ? `（${r.blueprint.short}）` : ''}`;
+        : `首次奖励：${gotBp ? '已领' : ''}${r.blueprint.name}${r.blueprint.short ? `（${r.blueprint.short}）` : ''} · 首通遗物 ${r.relics[0]}–${r.relics[1]}`;
       ctx.fillStyle = C.paperInk;
       ctx.font = `11px ${FONT.body}`;
       clipText(ctx, bpLine, left, y, p.w - pad * 2);

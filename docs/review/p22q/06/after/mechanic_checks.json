@@ -1,0 +1,26 @@
+{
+  "reef": {
+    "doneT": 1.5,
+    "harvested": true,
+    "gapSpeed": 15.6,
+    "sporeFromBullet": 0,
+    "sporeFromFish": 1,
+    "shallows": 2,
+    "shallowVx": 92
+  },
+  "grave": {
+    "doneT": 1.8,
+    "salvaged": 1,
+    "maxHold": 1.77,
+    "moveMax": 132,
+    "holdAtFull": 0,
+    "drift": 1
+  },
+  "visibility": {
+    "fallRadius": 96,
+    "fallUsesRadius": true,
+    "currentEdgeHalfWidth": true,
+    "currentCollisionHalfWidth": true,
+    "trenchPullRing": true
+  }
+}

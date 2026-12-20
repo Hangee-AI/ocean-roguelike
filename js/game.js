@@ -5188,12 +5188,12 @@ export class Game {
       const minY = Math.min(L.ay, L.by) - pad, maxY = Math.max(L.ay, L.by) + pad;
       if (maxX < cam.x || minX > cam.x + cam.viewW || maxY < cam.y || minY > cam.y + cam.viewH) continue;
       for (let i = -2; i <= 2; i++) {
-        const off = i * L.width * 0.34;
+        const off = i * L.width * 0.5;
         const x0 = L.ax - dy * off - cam.x, y0 = L.ay + dx * off - cam.y;
         const x1 = L.bx - dy * off - cam.x, y1 = L.by + dx * off - cam.y;
-        ctx.globalAlpha = (0.07 + 0.05 * (2 - Math.abs(i))) * a;
-        ctx.strokeStyle = '#bfeef2';
-        ctx.lineWidth = 1.4;
+        ctx.globalAlpha = (i === -2 || i === 2 ? 0.16 : 0.07 + 0.05 * (2 - Math.abs(i))) * a;
+        ctx.strokeStyle = i === -2 || i === 2 ? '#e8fbfa' : '#bfeef2';
+        ctx.lineWidth = i === -2 || i === 2 ? 2.2 : 1.4;
         ctx.setLineDash([24, 46]);
         ctx.lineDashOffset = -(t * 96 + i * 21);
         ctx.beginPath();
@@ -5221,9 +5221,9 @@ export class Game {
       const q = this._fxTier === undefined ? 2 : this._fxTier;
       if (q > 0) {
         ctx.setLineDash([]);
-        ctx.globalAlpha = 0.05 * a;
+        ctx.globalAlpha = 0.07 * a;
         ctx.strokeStyle = '#8fe8e8';
-        ctx.lineWidth = Math.max(4, L.width * 0.42);
+        ctx.lineWidth = Math.max(6, L.width * 0.72);
         ctx.beginPath();
         ctx.moveTo(L.ax - cam.x, L.ay - cam.y);
         ctx.lineTo(L.bx - cam.x, L.by - cam.y);
