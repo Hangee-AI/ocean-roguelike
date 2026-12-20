@@ -31,6 +31,8 @@ export const FISH_BEHAVIOR = {
     braceCd: 3.6,
     braceMul: 0.35,       
     braceSlow: 0.12,      
+    exposeTime: 1.6,      
+    exposeMul: 1.35,      
   },
   
   puffer: {
@@ -116,12 +118,28 @@ export const FISH_AI = {
   
   angler: {
     creepMul: 0.62,        
+    exposeTime: 2.0,       
+    exposeMul: 1.35,       
     ink: {
       minRange: 150, maxRange: 400, charge: 0.68, cd: 5.4,
       speed: 225, life: 2.0, radius: 12, damage: 2,
       puddleRadius: 78, puddleTime: 3.2, puddleDrag: 0.8,
     },
     summon: { charge: 0.8, cd: 9, count: 2, max: 4, range: 560 },
+  },
+  
+  poison: {
+    range: 300,
+    minRange: 110,
+    charge: 0.72,
+    cd: 3.2,
+    poolRadius: 40,
+    poolTime: 1.4,
+    poolDps: 0.65,
+    poisonTime: 1.4,
+    poisonDps: 0.65,
+    exposeTime: 1.4,
+    exposeMul: 1.35,
   },
   
   
@@ -145,6 +163,8 @@ export const FISH_AI = {
     zoneTime: 2.8,
     drag: 1.5,
     push: 160,
+    exposeTime: 2.0,       
+    exposeMul: 1.4,        
   },
   
   herald: {
@@ -154,6 +174,8 @@ export const FISH_AI = {
     cd: 7.2,
     pulseRadius: 235,
     buffTime: 5.0,
+    exposeTime: 1.8,
+    exposeMul: 1.35,
     haste: 1.22,
     heal: 0.22,
     minAllies: 2,
@@ -166,10 +188,22 @@ export function fishDamageMul(f) {
   if (!f) return 1;
   let mul = 1;
   let early = false;
-  if (f.kind === 'armored' && f.brace > 0) { mul = FISH_BEHAVIOR.armored.braceMul; early = true; }
-  else if (f.kind === 'elite' && f.affix === 'shell' && f.brace > 0) { mul = FISH_BEHAVIOR.elite.shellBraceMul; early = true; }
-  else if (f.kind === 'rammer' && (f.stunT || 0) > 0) { mul = FISH_AI.rammer.stunDmgMul; early = true; }
-  else if (f.kind === 'elite') {
+  if (f.kind === 'armored') {
+    if (f.brace > 0) { mul = FISH_BEHAVIOR.armored.braceMul; early = true; }
+    else if ((f.armorExposeT || 0) > 0) { mul = FISH_BEHAVIOR.armored.exposeMul; early = true; }
+  } else if (f.kind === 'elite' && f.affix === 'shell' && f.brace > 0) {
+    mul = FISH_BEHAVIOR.elite.shellBraceMul; early = true;
+  } else if (f.kind === 'rammer' && (f.stunT || 0) > 0) {
+    mul = FISH_AI.rammer.stunDmgMul; early = true;
+  } else if (f.kind === 'siphon' && (f.siphonExposeT || 0) > 0) {
+    mul = FISH_AI.siphon.exposeMul; early = true;
+  } else if (f.kind === 'angler' && (f.anglerExposeT || 0) > 0) {
+    mul = FISH_AI.angler.exposeMul; early = true;
+  } else if (f.kind === 'herald' && (f.heraldExposeT || 0) > 0) {
+    mul = FISH_AI.herald.exposeMul; early = true;
+  } else if (f.kind === 'poison' && (f.poisonExposeT || 0) > 0) {
+    mul = FISH_AI.poison.exposeMul; early = true;
+  } else if (f.kind === 'elite') {
     const m = newEliteDamageMul(f);
     if (m !== 1) mul = m;
   }
@@ -964,7 +998,7 @@ export const BIOME_BOSSES = {
     epithet: '环礁的活体',
     
     cue: '整片环礁活了过来 · 它要把最后一个缺口封死',
-    hint: '珊瑚礁柱封路 · 扇形/对向/三向礁刺，力竭贴核心',
+    hint: '珊瑚礁柱封路 · 扇形/对向/三向礁刺+内圈震击，力竭才贴核心',
     color: '#ff9a9a', accent: '#ffd0a0',
     hp: 240, cycles: 3, enrageCycles: 2,
     riseTime: 2.0, telegraph: 1.1, enrageTelegraph: 1.0, strike: 0.32, recover: 1.9,
@@ -977,11 +1011,11 @@ export const BIOME_BOSSES = {
     tideMove: 'triple',
     pillars: { perCycle: 2, max: 6, radius: 30, ring: [170, 260] },
     moves: {
-      sector: { name: '扇形礁刺', tip: '见红扇区就沿径向退出，或贴近礁母躲进内圈' },
-      cross: { name: '对向礁刺', tip: '两道扇区对向扫，站到侧面直角方向' },
-      triple: { name: '三向礁刺', tip: '三向扇区留两道缝，别贴着礁母绕圈' },
+      sector: { name: '扇形礁刺·内圈震击', tip: '见红扇区沿径向退出；内圈也会震击，只能力竭期贴核心' },
+      cross: { name: '对向礁刺·内圈震击', tip: '两道扇区对向扫，站到侧面直角方向；别贴内圈' },
+      triple: { name: '三向礁刺·内圈震击', tip: '三向扇区留两道缝，或躲珊瑚柱后；内圈仍会震击' },
     },
-    tide: { name: '狂潮相位', line: '狂潮相位 · 三向礁刺轮转，站到扇区缝隙里' },
+    tide: { name: '狂潮相位', line: '狂潮相位 · 三向礁刺轮转+内圈震击，站扇区缝隙或柱后，力竭再贴核心' },
     exhaustedDps: 68, exhaustedRadius: 270,
     recoverLine: '礁壳松开一道缝 · 核心就在缝里',
     enrageLine: '珊瑚柱一根根立起 · 它要把退路全封死',
@@ -1023,25 +1057,25 @@ export const BIOME_BOSSES = {
     epithet: '灰烬里的哭腔',
     
     cue: '烧死的人留在灰里 · 她回来点第二次火',
-    hint: '火圈落点 / 火墙推进，借渔屋换补给',
+    hint: '火圈落点 / 火墙推进；渔屋点燃前有 1.2s 预警，力竭火势回落',
     color: '#ff9a5c', accent: '#ffe0a0',
     hp: 235, cycles: 3, enrageCycles: 2,
     riseTime: 2.0, telegraph: 1.1, enrageTelegraph: 1.0, strike: 0.4, recover: 1.9,
     damage: 6, turnSpeed: 1.6,
-    fire: { circles: 3, radius: 90, spread: 120, patchTime: 4.5, patchDps: 2.2, igniteHut: 260 },
+    fire: { circles: 3, radius: 90, spread: 120, patchTime: 4.5, patchDps: 2.2, igniteHut: 260, hutWarn: 1.2 },
     wall: { width: 78, length: 500, patchRadius: 66, patchTime: 3.2, damage: 6 },
     pyreCross: { width: 60, length: 300, patchRadius: 62, patchTime: 3.0, damage: 6 },
     patternSeq: ['fire', 'fireWall', 'fire'],
     tideMove: 'pyreCross',
     exhaustedDps: 68, exhaustedRadius: 270,
     moves: {
-      fire: { name: '火圈落点', tip: '火圈先落地再燃烧，移出圈外再贴近' },
+      fire: { name: '火圈落点', tip: '火圈先落地再燃烧；别站在燃烧渔屋红圈里' },
       fireWall: { name: '火墙推进', tip: '火墙是一条直线，横向走出墙宽再回位' },
-      pyreCross: { name: '十字火墙', tip: '两道火墙交叉成十字，退到斜角安全象限' },
+      pyreCross: { name: '十字火墙', tip: '两道火墙交叉成十字，退到斜角安全象限；力竭火势回落' },
     },
-    tide: { name: '狂潮相位', line: '狂潮相位 · 十字火墙封路，退到墙外象限' },
+    tide: { name: '狂潮相位', line: '狂潮相位 · 十字火墙封路；被点渔屋先亮 1.2s 红圈，退斜角象限' },
     
-    recoverLine: '她烧空了 · 火圈暗下去，贴到跟前打',
+    recoverLine: '她烧空了 · 火势回落，贴到核心打',
     enrageLine: '渔村第二次烧起来 · 她在火里催得更急',
     killLine: '她沉回灰里 · 渔村这一夜的火烧到头了',
     leaveLine: '她沉回火里 · 渔村这一夜还没熬完',

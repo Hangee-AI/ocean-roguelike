@@ -24,9 +24,25 @@ export const ENEMY_ROLES = {
 };
 
 export const ROLE_BY_KIND = {
-  common: 'chase', swift: 'charger', armored: 'charger', poison: 'chase', puffer: 'ranged',
+  common: 'chase', swift: 'charger', armored: 'charger', poison: 'ranged', puffer: 'ranged',
   eel: 'ranged', angler: 'ranged', herring: 'chase', elite: 'support', rammer: 'charger',
   siphon: 'ranged', herald: 'support',
+};
+
+// P22-Q07 敌人池逐类审计（运行时仍归入 4 个行为大类，审计表用 6 个职责标签）
+export const KIND_AUDIT = {
+  common:  { tag: '追击', status: '保留', note: '基础燃料/靶子，提供连续击杀与经验节奏' },
+  herring: { tag: '追击/合围', status: '保留', note: '群体包抄堵路，落单失压，范围清场解法' },
+  swift:   { tag: '冲撞', status: '保留', note: '高速直线突刺，横切躲开' },
+  rammer:  { tag: '冲撞', status: '保留', note: '长前摇直线冲撞，撞礁硬直易伤' },
+  puffer:  { tag: '自爆', status: '保留', note: '近身引信自爆+沸水区，可引炸鱼群' },
+  eel:     { tag: '远程/控制', status: '保留', note: '停住蓄力直线电弹，附带电麻压舵' },
+  elite:   { tag: '精英', status: '保留', note: '词缀载体，8 种词缀各有预警与解法' },
+  armored: { tag: '冲撞/护阵', status: '重做', note: '从纯血厚改为顶盾-破甲窗：顶盾减伤、收盾后 1.6s 易伤 1.35×' },
+  poison:  { tag: '区域/远程', status: '重做', note: '从贴脸挂毒改为蓄力吐毒池：落点圈预警、离开毒池；死亡留小毒池' },
+  angler:  { tag: '远程/诱捕', status: '重做', note: '淘汰重叠墨水弹；保留诱灯+召唤，诱灯脉冲后灯灭 2s 易伤 1.35×' },
+  siphon:  { tag: '区域控制', status: '重做', note: '保留逆流封路；喷发后贝壳敞开 2s 易伤 1.4×，可打断/集火' },
+  herald:  { tag: '支援', status: '重做', note: '保留回血/清状态/加速；新增连线护盾 4.5s（受伤 ×0.78），先斩支援' },
 };
 
 

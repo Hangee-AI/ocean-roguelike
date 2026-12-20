@@ -168,6 +168,12 @@ export class FishSchool {
     return this.hitFlashOn !== false && f.hitFlash > 0;
   }
 
+  _inView(f, cam, viewW, viewH, margin = 40) {
+    if (!cam) return true;
+    return f.x >= cam.x - margin && f.x <= cam.x + (viewW || cam.viewW || 960) + margin
+      && f.y >= cam.y - margin && f.y <= cam.y + (viewH || cam.viewH || 540) + margin;
+  }
+
   _spawnAnywhere() {
     const m = this.map;
     
@@ -179,7 +185,24 @@ export class FishSchool {
     );
   }
 
-  _spawnAtEdge(cam, viewW, viewH, stage = 0) {
+  _safeSpawnPoint(x, y, ships, minD = 150) {
+    if (!ships || !ships.length) return { x, y };
+    for (let tries = 0; tries < 4; tries++) {
+      let near = null, nd = minD;
+      for (const s of ships) {
+        if (!s || s.wreck || (s.hp != null && s.hp <= 0)) continue;
+        const d = Math.hypot(x - s.x, y - s.y);
+        if (d < nd) { nd = d; near = s; }
+      }
+      if (!near) break;
+      const dx = x - near.x, dy = y - near.y, d = Math.hypot(dx, dy) || 1;
+      x = clamp(near.x + (dx / d) * minD, 40, this.map.width - 40);
+      y = clamp(near.y + (dy / d) * minD, 40, this.map.height - 40);
+    }
+    return { x, y };
+  }
+
+  _spawnAtEdge(cam, viewW, viewH, stage = 0, ships = null) {
     
     const side = Math.floor(this.rand() * 4);
     const pad = CONFIG.fish.respawnEdge;
@@ -190,11 +213,12 @@ export class FishSchool {
     else { x = cam.x + this.rand() * viewW; y = cam.y + viewH + pad; }
     x = clamp(x, 40, this.map.width - 40);
     y = clamp(y, 40, this.map.height - 40);
-    return this._makeFish(x, y, stage);
+    const sp = this._safeSpawnPoint(x, y, ships, 150);
+    return this._makeFish(sp.x, sp.y, stage);
   }
 
   
-  _spawnBurst(cam, viewW, viewH, stage) {
+  _spawnBurst(cam, viewW, viewH, stage, ships = null) {
     const B = CONFIG.fish.burst;
     const n = Math.round((B.count[Math.min(stage, B.count.length - 1)] || 0) * (this._burstMul || 1));
     if (n <= 0) return;
@@ -205,6 +229,8 @@ export class FishSchool {
     else if (side === 1) { x = cam.x + viewW + pad; y = cam.y + this.rand() * viewH; }
     else if (side === 2) { x = cam.x + this.rand() * viewW; y = cam.y - pad; }
     else { x = cam.x + this.rand() * viewW; y = cam.y + viewH + pad; }
+    const sp = this._safeSpawnPoint(clamp(x, 40, this.map.width - 40), clamp(y, 40, this.map.height - 40), ships, 170);
+    x = sp.x; y = sp.y;
     for (let i = 0; i < n; i++) {
       const px = clamp(x + (this.rand() - 0.5) * 150, 40, this.map.width - 40);
       const py = clamp(y + (this.rand() - 0.5) * 150, 40, this.map.height - 40);
@@ -354,6 +380,14 @@ export class FishSchool {
     f.rushT = 0; f.rushWindup = 0; f.rushCd = 1.6 + this.rand() * 2.2; f.rushAng = 0;
     f.siphonCharge = 0; f.siphonCd = 2.0 + this.rand() * 3.0; f.siphonTx = x; f.siphonTy = y;
     f.empowerCharge = 0; f.empowerCd = 2.4 + this.rand() * 3.4; f.empowerT = 0; f.empowerPulse = 0;
+    // P22-Q07 敌人重做状态：破甲/喷后/灯灭易伤窗、鸣潮护盾、毒池蓄力
+    f.armorExposeT = 0;
+    f.siphonExposeT = 0;
+    f.anglerExposeT = 0;
+    f.heraldGuardT = 0;
+    f.heraldExposeT = 0;
+    f.poisonExposeT = 0;
+    f.poisonCharge = 0; f.poisonCd = 1.4 + this.rand() * 2.2; f.poisonTx = x; f.poisonTy = y;
     f.stunT = 0; f.barnacleT = 0; f.barnacleCd = 0; f.barnacleAmp = 0;
     
     f.markT = 0; f.markDepth = 0; f._markBurst = false; f._markPid = null; f._tetherSlamT = 0;
@@ -394,7 +428,7 @@ export class FishSchool {
     this._acc = (this._acc || 0) + p.spawnRate * dt;
     while (this._acc >= 1 && alive < cap) {
       this._acc -= 1;
-      const nf = this._spawnAtEdge(cam, viewW, viewH, stage);
+      const nf = this._spawnAtEdge(cam, viewW, viewH, stage, ships);
       this.fishes.push(nf);
       
       if (nf.elite) {
@@ -412,12 +446,14 @@ export class FishSchool {
       const f = this.fishes[i];
       if (f.dead) continue;
       if (f.mode === 'windup' || f.mode === 'dash' || f.zapCharge > 0
-        || f.inkCharge > 0 || f.summonCharge > 0 || f.press > 0
+        || f.inkCharge > 0 || f.summonCharge > 0 || f.press > 0 || f.poisonCharge > 0
         || f.rushWindup > 0 || f.rushT > 0 || f.siphonCharge > 0 || f.empowerCharge > 0
         || f.wardenCharge > 0 || f.bulwarkCharge > 0 || f.reaverCharge > 0 || f.reaverDash > 0) busy++;
     }
+    // 公平性：Boss 出招/前摇期间，小怪同一时刻最多保留 1 个不可躲组合（鱼群攻击预算上限 1）
+    const bossBusy = !!(p && p.bossBusy);
     const budget = Math.min(BUD.max, Math.round(BUD.base + stage * BUD.perStage));
-    this._atkBudget = this._holdNewAttacks ? 0 : Math.max(0, budget - busy);
+    this._atkBudget = this._holdNewAttacks ? 0 : Math.max(0, Math.min(bossBusy ? 1 : budget, budget) - busy);
     
     this._crowded = busy >= budget;
 
@@ -428,7 +464,7 @@ export class FishSchool {
     this._burstT -= dt;
     if (this._burstT <= 0) {
       this._burstT = CONFIG.fish.burst.every[Math.min(stage, 4)] || 24;
-      if (stage >= 1 && alive < cap) this._spawnBurst(cam, viewW, viewH, stage);
+      if (stage >= 1 && alive < cap) this._spawnBurst(cam, viewW, viewH, stage, ships);
     }
 
     
@@ -471,7 +507,19 @@ export class FishSchool {
       f.zapFlash = Math.max(0, f.zapFlash - dt * 4);
       f.pulse = Math.max(0, f.pulse - dt * 1.6);
       f.fuseLock = Math.max(0, (f.fuseLock || 0) - dt);
+      const braceWas = f.brace || 0;
       f.brace = Math.max(0, (f.brace || 0) - dt);
+      if (f.kind === 'armored' && braceWas > 0 && f.brace <= 0) {
+        f.armorExposeT = FISH_BEHAVIOR.armored.exposeTime;
+        events.push({ type: 'armorExpose', x: f.x, y: f.y, playerId: f.targetPid ?? 0 });
+      }
+      f.armorExposeT = Math.max(0, (f.armorExposeT || 0) - dt);
+      f.siphonExposeT = Math.max(0, (f.siphonExposeT || 0) - dt);
+      f.anglerExposeT = Math.max(0, (f.anglerExposeT || 0) - dt);
+      f.heraldGuardT = Math.max(0, (f.heraldGuardT || 0) - dt);
+      f.heraldExposeT = Math.max(0, (f.heraldExposeT || 0) - dt);
+      f.poisonExposeT = Math.max(0, (f.poisonExposeT || 0) - dt);
+      f.poisonCd = Math.max(0, (f.poisonCd || 0) - dt);
       f.braceCd = Math.max(0, (f.braceCd || 0) - dt);
       f.zapCd = Math.max(0, (f.zapCd || 0) - dt);
       f.pressCd = Math.max(0, (f.pressCd || 0) - dt);
@@ -563,10 +611,12 @@ export class FishSchool {
       
       if (f.kind === 'angler') {
         const lure = CONFIG.fish.kinds.angler.lure;
+        const A = FISH_AI.angler;
         f.lureT -= dt;
         if (f.lureCharge > 0) {
           f.lureCharge -= dt;
           f.pulse = clamp(1 - f.lureCharge / lure.charge, 0, 1);
+          f.tel = Math.max(f.tel, f.pulse);
           if (f.lureCharge <= 0) {
             f.lureT = lure.cd;
             f.pulse = 1;
@@ -576,31 +626,15 @@ export class FishSchool {
               ship.hp -= lure.damage * CONFIG.ship.dmgTaken;
               events.push({ type: 'shipHit', x: ship.x, y: ship.y, sx: f.x, sy: f.y, damage: lure.damage, source: 'angler', playerId: ship.playerId });
             }
+            // P22-Q07：诱灯脉冲后灯灭易伤 2s，给玩家反打窗口
+            f.anglerExposeT = A.exposeTime;
+            events.push({ type: 'anglerExpose', x: f.x, y: f.y, time: A.exposeTime, playerId: ship.playerId });
             events.push({ type: 'lurePulse', x: f.x, y: f.y, radius: lure.radius });
           }
-        } else if (d < lure.range && f.lureT <= 0) {
+        } else if (d < lure.range && f.lureT <= 0 && f.anglerExposeT <= 0 && this._inView(f, cam, viewW, viewH)) {
           f.lureCharge = lure.charge;
         }
-      }
-
-      
-      if (f.kind === 'angler') {
-        const A = FISH_AI.angler;
-        const INK = A.ink;
-        if (f.inkCharge > 0) {
-          f.inkCharge -= dt;
-          f.tel = Math.max(f.tel, 1 - f.inkCharge / INK.charge);
-          if (f.inkCharge <= 0) {
-            const lead = clamp(d / INK.speed, 0.15, 0.7);
-            const ang = Math.atan2(ship.y + ship.vy * lead - f.y, ship.x + ship.vx * lead - f.x);
-            this._spawnInk(f, ang, INK);
-          }
-        } else if (aggro && d > INK.minRange && d < INK.maxRange && f.inkCd <= 0
-          && this._atkBudget > 0 && !(ship.cloaked)) {
-          this._atkBudget--;
-          f.inkCharge = INK.charge;
-          f.inkCd = INK.cd;
-        }
+        // P22-Q07：灯鮟鱇改为「诱灯+召唤」；淘汰旧墨水弹（与诱灯重叠、预警弱）
         const SM = A.summon;
         if (f.summonCharge > 0) {
           f.summonCharge -= dt;
@@ -609,7 +643,8 @@ export class FishSchool {
             const n = Math.min(SM.count, SM.max - f.summoned);
             for (let k = 0; k < n; k++) {
               const a = this.rand() * TWO_PI, dd = 34 + this.rand() * 26;
-              const nf = this._makeKind(f.x + Math.cos(a) * dd, f.y + Math.sin(a) * dd, 'common', stage);
+              const sp = this._safeSpawnPoint(f.x + Math.cos(a) * dd, f.y + Math.sin(a) * dd, ships, 90);
+              const nf = this._makeKind(sp.x, sp.y, 'common', stage);
               nf.roleT = 0;
               this.fishes.push(nf);
             }
@@ -618,9 +653,39 @@ export class FishSchool {
             events.push({ type: 'lurePulse', x: f.x, y: f.y, radius: 46 });
           }
         } else if (aggro && d < SM.range && f.summonCd <= 0 && f.summoned < SM.max
-          && f.inkCharge <= 0 && alive < cap + 4 && this._atkBudget > 0) {
+          && f.lureCharge <= 0 && alive < cap + 4 && this._atkBudget > 0 && this._inView(f, cam, viewW, viewH)) {
           this._atkBudget--;
           f.summonCharge = SM.charge;
+        }
+      }
+
+      
+      if (f.kind === 'poison') {
+        const P = FISH_AI.poison;
+        if (f.poisonCharge > 0) {
+          f.poisonCharge -= dt;
+          f.tel = Math.max(f.tel, 0.35 + 0.65 * (1 - f.poisonCharge / P.charge));
+          if (f.poisonCharge <= 0) {
+            f.poisonCd = P.cd;
+            if (this.zones.length < 22) {
+              this.zones.push({
+                type: 'venom', x: f.poisonTx, y: f.poisonTy, r: P.poolRadius,
+                t: P.poolTime, max: P.poolTime, dps: P.poolDps,
+                poisonTime: P.poisonTime, poisonDps: P.poisonDps,
+              });
+            }
+            f.poisonExposeT = P.exposeTime;
+            events.push({ type: 'poisonExpose', x: f.x, y: f.y, time: P.exposeTime, playerId: ship.playerId });
+            events.push({ type: 'poisonPool', x: f.poisonTx, y: f.poisonTy, radius: P.poolRadius, playerId: ship.playerId });
+          }
+        } else if (aggro && d < P.range && d > P.minRange && f.poisonCd <= 0
+          && this._inView(f, cam, viewW, viewH) && this._atkBudget > 0) {
+          this._atkBudget--;
+          f.poisonCharge = P.charge;
+          f.poisonCd = P.cd + P.charge;
+          f.poisonTx = clamp(ship.x + (ship.vx || 0) * 0.35, 40, this.map.width - 40);
+          f.poisonTy = clamp(ship.y + (ship.vy || 0) * 0.35, 40, this.map.height - 40);
+          events.push({ type: 'poisonTell', x: f.poisonTx, y: f.poisonTy, radius: P.poolRadius, charge: P.charge, playerId: ship.playerId });
         }
       }
 
@@ -630,7 +695,7 @@ export class FishSchool {
         if (f.fuseLock > 0) {
           
           f.puff = Math.max(0, f.puff - dt * 1.6);
-        } else if (d < P.range && (f.puff > 0 || this._atkBudget > 0)) {
+        } else if (d < P.range && (f.puff > 0 || (this._atkBudget > 0 && this._inView(f, cam, viewW, viewH, 20)))) {
           if (f.puff <= 0) this._atkBudget--;
           f.puff = Math.min(1, f.puff + dt / P.fuse);
           if (f.puff >= 1) {
@@ -673,7 +738,7 @@ export class FishSchool {
             f.mode = 'orbit';
             f.modeT = 1.4;
           }
-        } else if (aggro && d < R.range && f.rushCd <= 0 && this._atkBudget > 0) {
+        } else if (aggro && d < R.range && f.rushCd <= 0 && this._atkBudget > 0 && this._inView(f, cam, viewW, viewH)) {
           this._atkBudget--;
           f.rushWindup = R.windup;
           f.rushAng = Math.atan2(ship.y + ship.vy * 0.25 - f.y, ship.x + ship.vx * 0.25 - f.x);
@@ -691,9 +756,13 @@ export class FishSchool {
               t: S.zoneTime, max: S.zoneTime, drag: S.drag, push: S.push,
             });
             events.push({ type: 'siphonZone', x: f.siphonTx, y: f.siphonTy, radius: S.radius, playerId: ship.playerId });
+            // P22-Q07：喷发后贝壳敞开 2s 易伤（1.4×），给打断/集火窗口
+            f.siphonExposeT = S.exposeTime;
+            events.push({ type: 'siphonExpose', x: f.x, y: f.y, time: S.exposeTime, playerId: ship.playerId });
             f.siphonCd = S.cd;
           }
-        } else if (aggro && d < S.range && f.siphonCd <= 0 && this._atkBudget > 0) {
+        } else if (aggro && d < S.range && f.siphonCd <= 0 && f.siphonExposeT <= 0
+          && this._atkBudget > 0 && this._inView(f, cam, viewW, viewH)) {
           this._atkBudget--;
           f.siphonCharge = S.charge;
           f.siphonTx = clamp(ship.x + (ship.vx || 0) * 0.35, 40, this.map.width - 40);
@@ -712,7 +781,7 @@ export class FishSchool {
               const rr = H.pulseRadius + (o.radius || 0);
               if ((o.x - f.x) ** 2 + (o.y - f.y) ** 2 > rr * rr) continue;
               o.empowerT = Math.max(o.empowerT || 0, H.buffTime);
-              o.burnT = 0; o.burnDps = 0; o.burnTick = 0;
+                            o.burnT = 0; o.burnDps = 0; o.burnTick = 0;
               o.slowT = 0; o.frozenT = 0; o.chillT = 0; o.freezeMeter = 0; o.oilT = 0;
               if (o.hp > 0 && o.hp < o.maxHp) o.hp = Math.min(o.maxHp, o.hp + o.maxHp * H.heal);
               n++;
@@ -720,8 +789,10 @@ export class FishSchool {
             f.empowerPulse = 0.6;
             f.empowerCd = H.cd;
             events.push({ type: 'heraldPulse', x: f.x, y: f.y, radius: H.pulseRadius, count: n, playerId: ship.playerId });
+            f.heraldExposeT = H.exposeTime;
+            events.push({ type: 'heraldExpose', x: f.x, y: f.y, time: H.exposeTime, playerId: ship.playerId });
           }
-        } else if (aggro && d < H.far && f.empowerCd <= 0 && this._atkBudget > 0) {
+        } else if (aggro && d < H.far && f.empowerCd <= 0 && this._atkBudget > 0 && this._inView(f, cam, viewW, viewH)) {
           let allies = 0;
           for (const o of this.fishes) {
             if (o === f || o.dead) continue;
@@ -751,7 +822,7 @@ export class FishSchool {
             f.zapFlash = 0.6;
           }
         } else if (aggro && d < E.range && d > E.minRange && f.zapCd <= 0
-          && !(ship.cloaked) && this._atkBudget > 0) {
+          && !(ship.cloaked) && this._atkBudget > 0 && this._inView(f, cam, viewW, viewH)) {
           this._atkBudget--;
           f.zapCharge = E.charge;
           f.zapCd = E.cd;
@@ -1027,7 +1098,8 @@ export class FishSchool {
         
         const GW = DASH_WINDUP;
         let aimX = ship.x, aimY = ship.y;
-        const customAI = f.kind === 'rammer' || f.kind === 'siphon' || f.kind === 'herald' || f.newElite;
+        const customAI = f.kind === 'rammer' || f.kind === 'siphon' || f.kind === 'herald'
+          || f.kind === 'poison' || f.newElite;
         
         if (!customAI) {
         if (f.kind === 'common' || f.kind === 'poison') {
@@ -1120,6 +1192,21 @@ export class FishSchool {
         } else if (f.kind === 'rammer' && f.rushT > 0) {
           targetA = f.rushAng;
           sp = c.chaseSpeed * FISH_AI.rammer.speed * p.speedMul * sk;
+        } else if (f.kind === 'poison' && f.poisonCharge > 0) {
+          targetA = Math.atan2(f.poisonTy - f.y, f.poisonTx - f.x);
+          sp = 0;
+        } else if (f.kind === 'poison') {
+          const P = FISH_AI.poison;
+          if (d < P.minRange) {
+            targetA = toShip + Math.PI + f.orbitDir * 0.45;
+            sp = c.chaseSpeed * 0.95 * p.speedMul * sk * sl;
+          } else if (d > P.range * 0.86) {
+            targetA = toShip;
+            sp = c.chaseSpeed * 0.9 * p.speedMul * sk * sl;
+          } else {
+            targetA = toShip + f.orbitDir * 1.15;
+            sp = c.orbitSpeed * 0.72 * p.speedMul * sk * sl;
+          }
         } else if (f.kind === 'siphon' && f.siphonCharge > 0) {
           targetA = Math.atan2(f.siphonTy - f.y, f.siphonTx - f.x);
           sp = 0;
@@ -1201,7 +1288,7 @@ export class FishSchool {
           
           targetA = f.zapAng;
           sp = 0;
-        } else if (f.kind === 'angler' && (f.inkCharge > 0 || f.summonCharge > 0)) {
+        } else if (f.kind === 'angler' && (f.lureCharge > 0 || f.summonCharge > 0)) {
           
           targetA = Math.atan2(dy, dx);
           sp = 0;
@@ -1407,7 +1494,7 @@ export class FishSchool {
               events.push({ type: 'eelZap', x: f.x, y: f.y, x2: ship.x, y2: ship.y });
             }
             
-            if (kc.poison || f.affix === 'venom') {
+            if ((kc.poison && f.kind !== 'poison') || f.affix === 'venom') {
               const pv = kc.poison || { time: FISH_BEHAVIOR.elite.venomTime, dps: FISH_BEHAVIOR.elite.venomDps };
               ship.poison = Math.max(ship.poison || 0, pv.time);
               ship.poisonDps = Math.max(ship.poisonDps || 0, pv.dps);
@@ -1713,19 +1800,29 @@ export class FishSchool {
       const z = this.zones[i];
       z.t -= dt;
       if (z.t <= 0) { this.zones.splice(i, 1); continue; }
+      if (z.type === 'venom') z.tagCd = Math.max(0, (z.tagCd || 0) - dt);
       for (const s of ships) {
         if (!s || s.wreck) continue;
         const dx = s.x - z.x, dy = s.y - z.y;
         const rr = z.r + (s.radius || 20) * 0.7;
         if (dx * dx + dy * dy < rr * rr) {
-          const k = Math.exp(-dt * z.drag);
-          s.vx *= k;
-          s.vy *= k;
-          
+          if (z.drag) {
+            const k = Math.exp(-dt * z.drag);
+            s.vx *= k;
+            s.vy *= k;
+          }
           if (z.type === 'press' && z.push) {
             const d = Math.hypot(dx, dy) || 1;
             s.vx += (dx / d) * z.push * dt;
             s.vy += (dy / d) * z.push * dt;
+          }
+          if (z.type === 'venom') {
+            s.poison = Math.max(s.poison || 0, z.poisonTime || 1.6);
+            s.poisonDps = Math.max(s.poisonDps || 0, z.poisonDps || 1.8);
+            if ((z.tagCd || 0) <= 0) {
+              z.tagCd = 0.6;
+              events.push({ type: 'poison', x: s.x, y: s.y, playerId: s.playerId, source: 'poison', kind: 'poison' });
+            }
           }
         }
       }
@@ -2403,6 +2500,45 @@ export class FishSchool {
         ctx.stroke();
         ctx.restore();
       }
+      // P22-Q07 易伤/护盾/毒池预警环
+      if ((f.armorExposeT || 0) > 0 || (f.siphonExposeT || 0) > 0 || (f.anglerExposeT || 0) > 0 || (f.heraldExposeT || 0) > 0 || (f.poisonExposeT || 0) > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.65 + 0.25 * Math.sin(f.wobble * 2.2);
+        ctx.strokeStyle = '#ffd98e';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(px, py, r * 1.85 + 5, 0, TWO_PI);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+      if ((f.heraldGuardT || 0) > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.42 + 0.16 * Math.sin(f.wobble * 1.6);
+        ctx.strokeStyle = '#b8f0a8';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(px, py, r * 1.7, 0, TWO_PI);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (f.kind === 'poison' && f.poisonCharge > 0) {
+        const P = FISH_AI.poison;
+        const k = 1 - f.poisonCharge / P.charge;
+        const tx = f.poisonTx - cam.x, ty = f.poisonTy - cam.y;
+        ctx.save();
+        dangerDisc(ctx, tx, ty, P.poolRadius, P.poolRadius, {
+          t: f.wobble || 0, phase: 0.6, lw: 2.2, hatchGap: 10, alpha: 0.62 + 0.3 * k,
+        });
+        ctx.globalAlpha = 0.55 + 0.25 * k;
+        ctx.strokeStyle = '#9fe86a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(tx, ty, P.poolRadius * (1.02 - 0.35 * k), 0, TWO_PI);
+        ctx.stroke();
+        ctx.restore();
+      }
       if (f.kind === 'angler' && (f.lureCharge > 0 || f.pulse > 0)) {
         const lure = CONFIG.fish.kinds.angler.lure;
         ctx.save();
@@ -2616,6 +2752,26 @@ export class FishSchool {
           ctx.quadraticCurveTo(px + Math.cos(a + 0.2) * z.r * 1.08, py + Math.sin(a + 0.2) * z.r * 0.9,
             px + Math.cos(a + 0.35) * z.r * 1.24, py + Math.sin(a + 0.35) * z.r * 0.98);
           ctx.stroke();
+        }
+      } else if (z.type === 'venom') {
+        
+        dangerDisc(ctx, px, py, z.r, z.r * 0.8, {
+          t: elapsed, phase: 0.6, lw: 2.4, hatchGap: 11, alpha: 0.72 + 0.28 * k,
+        });
+        ctx.globalAlpha = 0.2 * k + 0.12;
+        ctx.fillStyle = '#5a8a3a';
+        ctx.beginPath();
+        ctx.ellipse(px, py, z.r * 0.94, z.r * 0.76, 0, 0, TWO_PI);
+        ctx.fill();
+        ctx.globalAlpha = 0.6 * k + 0.25;
+        ctx.strokeStyle = '#b8e87a';
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 10; i++) {
+          const a = i * 2.399 + elapsed * 0.8;
+          const rr = z.r * (0.2 + ((i * 0.618) % 0.7));
+          const bx = px + Math.cos(a) * rr, by = py + Math.sin(a) * rr * 0.78;
+          const br = 1.6 + ((i + Math.floor(elapsed * 5)) % 3) * 1.1;
+          ctx.beginPath(); ctx.arc(bx, by, br, 0, TWO_PI); ctx.stroke();
         }
       } else if (z.type === 'press') {
         

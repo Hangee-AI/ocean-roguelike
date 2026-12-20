@@ -1,0 +1,593 @@
+{
+  "reef": {
+    "hug": {
+      "hits": 0,
+      "moves": [
+        "sector",
+        "triple"
+      ],
+      "hitsByMove": {},
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.554,
+        "move": "triple"
+      },
+      "killed": true,
+      "duration": 8.67,
+      "hpLossByMove": {},
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 116,
+      "bossState": "dead"
+    },
+    "light": {
+      "hits": 0,
+      "moves": [
+        "sector",
+        "triple"
+      ],
+      "hitsByMove": {},
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.558,
+        "move": "triple"
+      },
+      "killed": true,
+      "duration": 8.63,
+      "hpLossByMove": {},
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 116,
+      "bossState": "dead"
+    },
+    "stand": {
+      "hits": 2,
+      "moves": [
+        "sector",
+        "triple"
+      ],
+      "hitsByMove": {
+        "sector": 1,
+        "triple": 1
+      },
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.513,
+        "move": "triple"
+      },
+      "killed": true,
+      "duration": 7.4,
+      "hpLossByMove": {
+        "sector": 6.299999999999997,
+        "triple": 6.299999999999997
+      },
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 103.4,
+      "bossState": "dead"
+    }
+  },
+  "ice": {
+    "hug": {
+      "hits": 3,
+      "moves": [
+        "charge",
+        "glacierSurge"
+      ],
+      "hitsByMove": {
+        "charge": 1,
+        "glacierSurge": 2
+      },
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.538,
+        "move": "glacierSurge"
+      },
+      "killed": true,
+      "duration": 9,
+      "hpLossByMove": {
+        "charge": 7.200000000000003,
+        "glacierSurge": 14.400000000000006
+      },
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 94.4,
+      "bossState": "dead"
+    },
+    "light": {
+      "hits": 0,
+      "moves": [
+        "charge",
+        "glacierSurge"
+      ],
+      "hitsByMove": {},
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.534,
+        "move": "glacierSurge"
+      },
+      "killed": true,
+      "duration": 8.7,
+      "hpLossByMove": {},
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 116,
+      "bossState": "dead"
+    },
+    "stand": {
+      "hits": 0,
+      "moves": [
+        "charge"
+      ],
+      "hitsByMove": {},
+      "telegraphs": 1,
+      "rage": {
+        "hp": 0.513,
+        "move": "glacierSurge"
+      },
+      "killed": true,
+      "duration": 5.9,
+      "hpLossByMove": {},
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 116,
+      "bossState": "dead"
+    }
+  },
+  "village": {
+    "hug": {
+      "hits": 1,
+      "moves": [
+        "fire",
+        "pyreCross"
+      ],
+      "hitsByMove": {
+        "pyreCross": 1
+      },
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.562,
+        "move": "pyreCross"
+      },
+      "killed": true,
+      "duration": 8.77,
+      "hpLossByMove": {
+        "env/untracked": 34.51800000000131,
+        "pyreCross": 5.532000000000011
+      },
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 75.9,
+      "bossState": "dead"
+    },
+    "light": {
+      "hits": 0,
+      "moves": [
+        "fire",
+        "pyreCross"
+      ],
+      "hitsByMove": {},
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.567,
+        "move": "pyreCross"
+      },
+      "killed": true,
+      "duration": 8.73,
+      "hpLossByMove": {
+        "env/untracked": 10.03200000000038
+      },
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 106,
+      "bossState": "dead"
+    },
+    "stand": {
+      "hits": 1,
+      "moves": [
+        "fire",
+        "pyreCross"
+      ],
+      "hitsByMove": {
+        "pyreCross": 1
+      },
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.513,
+        "move": "pyreCross"
+      },
+      "killed": true,
+      "duration": 7.53,
+      "hpLossByMove": {
+        "env/untracked": 12.738000000000483,
+        "pyreCross": 5.466000000000008
+      },
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 97.8,
+      "bossState": "dead"
+    }
+  },
+  "graveyard": {
+    "hug": {
+      "hits": 2,
+      "moves": [
+        "volley",
+        "broadside"
+      ],
+      "hitsByMove": {
+        "volley": 1,
+        "broadside": 1
+      },
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.524,
+        "move": "broadside"
+      },
+      "killed": true,
+      "duration": 9.23,
+      "hpLossByMove": {
+        "volley": 6.299999999999997,
+        "broadside": 6.299999999999997
+      },
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 103.4,
+      "bossState": "dead"
+    },
+    "light": {
+      "hits": 0,
+      "moves": [
+        "volley",
+        "broadside"
+      ],
+      "hitsByMove": {},
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.527,
+        "move": "broadside"
+      },
+      "killed": true,
+      "duration": 9.2,
+      "hpLossByMove": {},
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 116,
+      "bossState": "dead"
+    },
+    "stand": {
+      "hits": 2,
+      "moves": [
+        "volley",
+        "broadside"
+      ],
+      "hitsByMove": {
+        "volley": 1,
+        "broadside": 1
+      },
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.514,
+        "move": "broadside"
+      },
+      "killed": true,
+      "duration": 7.87,
+      "hpLossByMove": {
+        "volley": 6.299999999999997,
+        "broadside": 6.299999999999997
+      },
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 103.4,
+      "bossState": "dead"
+    }
+  },
+  "trench": {
+    "hug": {
+      "hits": 1,
+      "moves": [
+        "ring",
+        "maelstrom"
+      ],
+      "hitsByMove": {
+        "maelstrom": 1
+      },
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.512,
+        "move": "maelstrom"
+      },
+      "killed": true,
+      "duration": 8.93,
+      "hpLossByMove": {
+        "maelstrom": 6.299999999999997
+      },
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 109.7,
+      "bossState": "dead"
+    },
+    "light": {
+      "hits": 0,
+      "moves": [
+        "ring",
+        "maelstrom"
+      ],
+      "hitsByMove": {},
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.515,
+        "move": "maelstrom"
+      },
+      "killed": true,
+      "duration": 8.9,
+      "hpLossByMove": {},
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 116,
+      "bossState": "dead"
+    },
+    "stand": {
+      "hits": 3,
+      "moves": [
+        "ring",
+        "maelstrom"
+      ],
+      "hitsByMove": {
+        "ring": 1,
+        "maelstrom": 2
+      },
+      "telegraphs": 2,
+      "rage": {
+        "hp": 0.513,
+        "move": "maelstrom"
+      },
+      "killed": true,
+      "duration": 7.63,
+      "hpLossByMove": {
+        "ring": 6.299999999999997,
+        "maelstrom": 12.599999999999994
+      },
+      "hpLossUntracked": 0,
+      "hutWarns": 0,
+      "hutIgnites": 0,
+      "innerShocks": 0,
+      "hp": 97.1,
+      "bossState": "dead"
+    }
+  },
+  "deathTraces": [
+    {
+      "type": "reef",
+      "duration": 6.4,
+      "dead": true,
+      "hp": -2.6,
+      "log": [
+        {
+          "t": 2,
+          "type": "bossTelegraph",
+          "move": "sector",
+          "name": "扇形礁刺",
+          "dmg": 7,
+          "x": 700,
+          "y": 550
+        },
+        {
+          "t": 3.13,
+          "type": "bossSweep",
+          "move": "sector",
+          "name": null,
+          "dmg": null,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "t": 3.13,
+          "type": "shipHit",
+          "move": "sector",
+          "name": "扇形礁刺",
+          "dmg": 7,
+          "x": 850,
+          "y": 550
+        },
+        {
+          "t": 3.5,
+          "type": "bossRage",
+          "move": "triple",
+          "name": null,
+          "dmg": null,
+          "x": 700,
+          "y": 550
+        },
+        {
+          "t": 5.37,
+          "type": "bossTelegraph",
+          "move": "triple",
+          "name": "三向礁刺",
+          "dmg": 7,
+          "x": 700,
+          "y": 550
+        },
+        {
+          "t": 6.4,
+          "type": "bossSweep",
+          "move": "triple",
+          "name": null,
+          "dmg": null,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "t": 6.4,
+          "type": "shipHit",
+          "move": "triple",
+          "name": "三向礁刺",
+          "dmg": 7,
+          "x": 850,
+          "y": 550
+        }
+      ]
+    },
+    {
+      "type": "village",
+      "duration": 6.5,
+      "dead": true,
+      "hp": -2.1,
+      "log": [
+        {
+          "t": 2,
+          "type": "bossTelegraph",
+          "move": "fire",
+          "name": "火圈落点",
+          "dmg": 6,
+          "x": 700,
+          "y": 550
+        },
+        {
+          "t": 3.13,
+          "type": "bossSweep",
+          "move": "fire",
+          "name": null,
+          "dmg": null,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "t": 3.6,
+          "type": "bossRage",
+          "move": "pyreCross",
+          "name": null,
+          "dmg": null,
+          "x": 700,
+          "y": 550
+        },
+        {
+          "t": 5.47,
+          "type": "bossTelegraph",
+          "move": "pyreCross",
+          "name": "十字火墙",
+          "dmg": 6,
+          "x": 700,
+          "y": 550
+        },
+        {
+          "t": 6.5,
+          "type": "bossSweep",
+          "move": "pyreCross",
+          "name": null,
+          "dmg": null,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "t": 6.5,
+          "type": "shipHit",
+          "move": "pyreCross",
+          "name": "十字火墙",
+          "dmg": 6,
+          "x": 850,
+          "y": 550
+        }
+      ]
+    },
+    {
+      "type": "trench",
+      "duration": 6.5,
+      "dead": true,
+      "hp": -2.6,
+      "log": [
+        {
+          "t": 2,
+          "type": "bossTelegraph",
+          "move": "ring",
+          "name": "环形冲击",
+          "dmg": 7,
+          "x": 700,
+          "y": 550
+        },
+        {
+          "t": 3.13,
+          "type": "bossSweep",
+          "move": "ring",
+          "name": null,
+          "dmg": null,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "t": 3.13,
+          "type": "shipHit",
+          "move": "ring",
+          "name": "环形冲击",
+          "dmg": 7,
+          "x": 850,
+          "y": 550
+        },
+        {
+          "t": 3.73,
+          "type": "bossRage",
+          "move": "maelstrom",
+          "name": null,
+          "dmg": null,
+          "x": 700,
+          "y": 550
+        },
+        {
+          "t": 5.47,
+          "type": "bossTelegraph",
+          "move": "maelstrom",
+          "name": "狂潮吸噬",
+          "dmg": 7,
+          "x": 700,
+          "y": 550
+        },
+        {
+          "t": 6.5,
+          "type": "bossSweep",
+          "move": "maelstrom",
+          "name": null,
+          "dmg": null,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "t": 6.5,
+          "type": "shipHit",
+          "move": "maelstrom",
+          "name": "狂潮吸噬",
+          "dmg": 7,
+          "x": 850,
+          "y": 550
+        }
+      ]
+    }
+  ]
+}

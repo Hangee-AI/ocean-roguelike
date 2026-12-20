@@ -1,0 +1,62 @@
+{
+  "order": [
+    "reef",
+    "ice",
+    "village",
+    "graveyard",
+    "trench"
+  ],
+  "bosses": {
+    "reef": {
+      "trial": true,
+      "killed": true,
+      "phase": 2,
+      "rageHp": 0.558,
+      "hits": 0,
+      "duration": 8.63,
+      "shipHp": 116,
+      "killLine": "礁母碎成珊瑚沙 · 环礁重新让开了路"
+    },
+    "ice": {
+      "trial": true,
+      "killed": true,
+      "phase": 2,
+      "rageHp": 0.534,
+      "hits": 0,
+      "duration": 8.7,
+      "shipHp": 116,
+      "killLine": "它沉回冰下 · 这条海峡终于肯放船过去"
+    },
+    "village": {
+      "trial": true,
+      "killed": true,
+      "phase": 2,
+      "rageHp": 0.567,
+      "hits": 0,
+      "duration": 8.73,
+      "shipHp": 116,
+      "killLine": "她沉回灰里 · 渔村这一夜的火烧到头了"
+    },
+    "graveyard": {
+      "trial": true,
+      "killed": true,
+      "phase": 2,
+      "rageHp": 0.527,
+      "hits": 0,
+      "duration": 9.2,
+      "shipHp": 116,
+      "killLine": "缝合散开 · 墓场这一回真的沉了底"
+    },
+    "trench": {
+      "trial": true,
+      "killed": true,
+      "phase": 2,
+      "rageHp": 0.515,
+      "hits": 0,
+      "duration": 8.9,
+      "shipHp": 116,
+      "killLine": "咽喉合上 · 你从裂谷的呼吸里挣了出来"
+    }
+  },
+  "allKilled": true
+}

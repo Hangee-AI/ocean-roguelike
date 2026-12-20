@@ -1,0 +1,67 @@
+{
+  "armored": {
+    "exposeMax": 1.57,
+    "exposeEvents": 1,
+    "mulBrace": 0.35,
+    "mulExpose": 1.35
+  },
+  "poison": {
+    "tell": true,
+    "pool": true,
+    "maxZone": 1,
+    "poison": true,
+    "exposeMax": 1.4,
+    "exposeEvent": true,
+    "mulExpose": 1.35,
+    "deathPool": 0
+  },
+  "angler": {
+    "exposeMax": 2,
+    "exposeEvent": true,
+    "ink": 0,
+    "mulExpose": 1.35
+  },
+  "siphon": {
+    "zone": true,
+    "exposeMax": 2,
+    "exposeEvent": true,
+    "mulExpose": 1.4
+  },
+  "herald": {
+    "exposeMax": 1.8,
+    "exposeEvent": true,
+    "mulExpose": 1.35
+  },
+  "offscreen": {
+    "eelOffscreen": 0,
+    "eelOnscreen": 0.09
+  },
+  "spawn": {
+    "minDistEdge": 415
+  },
+  "bossBusy": {
+    "free": 4,
+    "capped": 1
+  },
+  "pause": {
+    "pausedBefore": true,
+    "grace": 0.6,
+    "graceAfter": 0.57
+  },
+  "audit": {
+    "kinds": 12,
+    "reworked": [
+      "armored",
+      "poison",
+      "angler",
+      "siphon",
+      "herald"
+    ],
+    "roles": [
+      "chase",
+      "ranged",
+      "charger",
+      "support"
+    ]
+  }
+}
