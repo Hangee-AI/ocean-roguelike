@@ -1,0 +1,503 @@
+{
+  "root": "/workspace/ocean-q09",
+  "result": {
+    "ships": {
+      "rules": [
+        {
+          "id": "sail",
+          "rule": "sail_riding",
+          "feature": "顺浪时舷炮每轮追射一轮",
+          "blueprint": null
+        },
+        {
+          "id": "ram",
+          "rule": "ram_bow",
+          "feature": "船首±60°撞角×1.5；侧后受撞×1.25",
+          "blueprint": null
+        },
+        {
+          "id": "lantern",
+          "rule": "lantern_ward",
+          "feature": "灯域内饵鱼贴船不伤船并被灼烧；危险鱼除外",
+          "blueprint": null
+        },
+        {
+          "id": "ship_icebreaker",
+          "rule": "icebreaker_dash",
+          "feature": "冲刺沿途撞开鱼群并冻缓",
+          "blueprint": "ship_icebreaker"
+        },
+        {
+          "id": "ship_fisher",
+          "rule": "fisher_trail",
+          "feature": "行驶时船尾留下渔火点燃追兵",
+          "blueprint": "ship_fisher"
+        }
+      ],
+      "ruleUnique": true,
+      "featureAll": true,
+      "lockedSetFalse": true,
+      "lockedFallback": true,
+      "unlockedSetTrue": true,
+      "unlockedId": "ship_icebreaker"
+    },
+    "contracts": {
+      "list": [],
+      "hullmods": [
+        {
+          "id": "ramBow",
+          "name": "破浪撞艏",
+          "rule": "主动用船头撞鱼；冲撞/冲刺时更重",
+          "card": "船头撞鱼震退打湿；冲撞翻倍"
+        },
+        {
+          "id": "winchHook",
+          "name": "倒钩拖索",
+          "rule": "把鱼拖到船头集中火力",
+          "card": "拖最近鱼到船头并定身"
+        },
+        {
+          "id": "launchDeck",
+          "name": "弹射甲板",
+          "rule": "冲进鱼堆再弹射清场",
+          "card": "冲刺结束弹飞周围鱼并震伤"
+        },
+        {
+          "id": "squallSail",
+          "name": "冲阵折帆",
+          "rule": "冲阵穿出，借风脱身",
+          "card": "冲刺后借风加速并留破浪带"
+        },
+        {
+          "id": "counterPlating",
+          "name": "反震护舷",
+          "rule": "受击反制，被围时故意触发",
+          "card": "受击反震周围鱼并修补船体"
+        },
+        {
+          "id": "ramBroadside",
+          "name": "冲阵炮闸",
+          "rule": "用冲撞触发额外交叉齐射",
+          "card": "冲撞撞鱼触发额外齐射"
+        },
+        {
+          "id": "wakeRudder",
+          "name": "潮痕舵",
+          "rule": "把追兵引进船尾潮痕",
+          "card": "船尾潮痕拖慢并吸住追兵"
+        },
+        {
+          "id": "anchorPulse",
+          "name": "落锚定波",
+          "rule": "停船稳住，以静制动",
+          "card": "停船落锚定身震伤并修补船体"
+        }
+      ],
+      "contracts": [
+        {
+          "id": "heavyTide",
+          "name": "重潮契约",
+          "rule": "接下重潮：整局敌群更密、更凶，换来遗物与卡质提升。",
+          "cost": "代价：敌群刷新 +28%、同屏上限约 +15%、速度 +10%、伤害 +12%，整局不退潮。",
+          "benefit": "收益：遗物结算 +35%；升级三选一优先补新武器/高质卡。",
+          "refuse": "拒绝：潮水照旧，不扣遗物、不扣船体。",
+          "offerAt": 55
+        },
+        {
+          "id": "calmSea",
+          "name": "静海契约",
+          "rule": "封炮静海：本局所有主动武器停火，敌群变稀变慢；撑得越久，结算遗物越多。",
+          "cost": "代价：主动武器停火，放弃自动火力与击杀成长。",
+          "benefit": "收益：敌群刷新 -35%、同屏上限约 -25%、速度/伤害 -15%；每存活 10 秒 +4 遗物，撤离成功再 ×1.5。",
+          "refuse": "拒绝：炮口照常，不扣遗物、不扣船体。",
+          "offerAt": 70
+        },
+        {
+          "id": "sacrifice",
+          "name": "献祭契约",
+          "rule": "黑潮献祭：以船体与补给为祭，立刻换来一次不可撤销的形态质变。",
+          "cost": "代价：最大船体 -25%，并失去 1 件已有补给（无补给则再扣 10% 最大船体），不可撤销。",
+          "benefit": "收益：舷侧火炮立刻进化为「连环炮阵」，不可退回。",
+          "refuse": "拒绝：船体与补给原样保留，不扣任何东西。",
+          "offerAt": 35
+        }
+      ],
+      "wrapped": [
+        "cannon",
+        "lightning",
+        "lantern",
+        "dolphin",
+        "whirlpool",
+        "charge",
+        "frost",
+        "mine",
+        "beacon",
+        "ballista",
+        "whalesong",
+        "tentacle",
+        "trawl",
+        "depthcharge",
+        "whaleoil",
+        "cleaver",
+        "tether",
+        "ricochet"
+      ],
+      "allWeaponsWrapped": true
+    },
+    "items": {
+      "repair": {
+        "hp": 100,
+        "invincible": 1.5
+      },
+      "sail": {
+        "wakeZones": 1,
+        "fishSlow": 0.47
+      },
+      "powder": {
+        "moved": 62.3,
+        "scared": 0.18
+      },
+      "ghost": {
+        "triggered": true,
+        "invincible": 16,
+        "moved": 60.9
+      },
+      "light": {
+        "slow": 1.2,
+        "scared": 0.6
+      },
+      "cloak": {
+        "scared": 1.2,
+        "cloaked": true
+      },
+      "horn": {
+        "scared": 3.2,
+        "slow": 1.5
+      },
+      "recon": {
+        "moved": 45,
+        "recon": 6,
+        "sonar": 10
+      },
+      "stasis": {
+        "frozen": 1.8,
+        "dmg": 20
+      },
+      "raft": {
+        "moved": 156.4,
+        "savedHp": 1,
+        "raftAfter": 0
+      }
+    },
+    "events": {
+      "defs": [
+        {
+          "kind": "driftChest",
+          "options": 2,
+          "keys": [
+            "open",
+            "leave"
+          ],
+          "variants": null
+        },
+        {
+          "kind": "altar",
+          "options": 2,
+          "keys": [
+            "sacrifice",
+            "leave"
+          ],
+          "variants": null
+        },
+        {
+          "kind": "merchant",
+          "options": 2,
+          "keys": [
+            "take",
+            "leave"
+          ],
+          "variants": null
+        },
+        {
+          "kind": "stormEye",
+          "options": 0,
+          "keys": [],
+          "variants": null
+        },
+        {
+          "kind": "survivor",
+          "options": 0,
+          "keys": [],
+          "variants": null
+        },
+        {
+          "kind": "tideBell",
+          "options": 0,
+          "keys": [],
+          "variants": [
+            {
+              "biome": "reef",
+              "n": 3,
+              "keys": [
+                "ringOnce",
+                "ringHard",
+                "cutRope"
+              ]
+            },
+            {
+              "biome": "ice",
+              "n": 3,
+              "keys": [
+                "ringOnce",
+                "ringHard",
+                "cutRope"
+              ]
+            },
+            {
+              "biome": "graveyard",
+              "n": 3,
+              "keys": [
+                "ringOnce",
+                "ringHard",
+                "cutRope"
+              ]
+            },
+            {
+              "biome": "trench",
+              "n": 3,
+              "keys": [
+                "ringOnce",
+                "ringHard",
+                "cutRope"
+              ]
+            },
+            {
+              "biome": "village",
+              "n": 3,
+              "keys": [
+                "ringOnce",
+                "ringHard",
+                "cutRope"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "wreckCache",
+          "options": 0,
+          "keys": [],
+          "variants": [
+            {
+              "biome": "reef",
+              "n": 3,
+              "keys": [
+                "pryOuter",
+                "pryDeep",
+                "backOff"
+              ]
+            },
+            {
+              "biome": "ice",
+              "n": 3,
+              "keys": [
+                "pryOuter",
+                "pryDeep",
+                "backOff"
+              ]
+            },
+            {
+              "biome": "graveyard",
+              "n": 3,
+              "keys": [
+                "pryOuter",
+                "pryDeep",
+                "backOff"
+              ]
+            },
+            {
+              "biome": "trench",
+              "n": 3,
+              "keys": [
+                "pryOuter",
+                "pryDeep",
+                "backOff"
+              ]
+            },
+            {
+              "biome": "village",
+              "n": 3,
+              "keys": [
+                "pryOuter",
+                "pryDeep",
+                "backOff"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "fogLamp",
+          "options": 0,
+          "keys": [],
+          "variants": [
+            {
+              "biome": "reef",
+              "n": 3,
+              "keys": [
+                "light",
+                "takeWick",
+                "leave"
+              ]
+            },
+            {
+              "biome": "ice",
+              "n": 3,
+              "keys": [
+                "light",
+                "takeWick",
+                "leave"
+              ]
+            },
+            {
+              "biome": "graveyard",
+              "n": 3,
+              "keys": [
+                "light",
+                "takeWick",
+                "leave"
+              ]
+            },
+            {
+              "biome": "trench",
+              "n": 3,
+              "keys": [
+                "light",
+                "takeWick",
+                "leave"
+              ]
+            },
+            {
+              "biome": "village",
+              "n": 3,
+              "keys": [
+                "light",
+                "takeWick",
+                "leave"
+              ]
+            }
+          ]
+        }
+      ],
+      "biome": [
+        {
+          "biome": "reef",
+          "kind": "reefBloom",
+          "options": 2,
+          "keys": [
+            "harvest",
+            "keep"
+          ]
+        },
+        {
+          "biome": "ice",
+          "kind": "iceKnock",
+          "options": 2,
+          "keys": [
+            "smash",
+            "answer"
+          ]
+        },
+        {
+          "biome": "graveyard",
+          "kind": "graveDrift",
+          "options": 2,
+          "keys": [
+            "deep",
+            "shallow"
+          ]
+        },
+        {
+          "biome": "trench",
+          "kind": "trenchHaul",
+          "options": 2,
+          "keys": [
+            "grab",
+            "skim"
+          ]
+        },
+        {
+          "biome": "village",
+          "kind": "villageBlaze",
+          "options": 2,
+          "keys": [
+            "rush",
+            "douse"
+          ]
+        }
+      ],
+      "branches": {
+        "driftChest": {
+          "open": {
+            "score": 60,
+            "hp": 0,
+            "items": 2,
+            "echoes": 0,
+            "maxHp": 100,
+            "dmgAdd": 0,
+            "speed": 1
+          },
+          "leave": {
+            "score": 0,
+            "hp": 0,
+            "items": 0,
+            "echoes": 0,
+            "maxHp": 100,
+            "dmgAdd": 0,
+            "speed": 1
+          }
+        },
+        "altar": {
+          "sacrifice": {
+            "score": 0,
+            "hp": -30,
+            "items": 0,
+            "echoes": 0,
+            "maxHp": 100,
+            "dmgAdd": 0.8,
+            "speed": 1
+          },
+          "leave": {
+            "score": 0,
+            "hp": 0,
+            "items": 0,
+            "echoes": 0,
+            "maxHp": 100,
+            "dmgAdd": 0,
+            "speed": 1
+          }
+        },
+        "merchant": {
+          "take": {
+            "score": 0,
+            "hp": 0,
+            "items": 2,
+            "echoes": 1,
+            "maxHp": 100,
+            "dmgAdd": 0,
+            "speed": 1
+          },
+          "leave": {
+            "score": 0,
+            "hp": 0,
+            "items": 0,
+            "echoes": 0,
+            "maxHp": 100,
+            "dmgAdd": 0,
+            "speed": 1
+          }
+        }
+      }
+    },
+    "errs": []
+  },
+  "pageErrs": []
+}

@@ -3882,21 +3882,24 @@ export class Game {
       p.ship.poison = 0;
       p.ship.poisonDps = 0;
       p.ship.shock = 0;
+      p.ship.invincible = Math.max(p.ship.invincible || 0, ic.repairGuard || 0.8);
       this.events.push({
         type: 'item', x: p.ship.x, y: p.ship.y,
-        text: firstAid ? `组合 · 急救 ${Math.round(healK * 100)}%` : `修理 +${Math.round(ic.repair * 100)}% · 解毒/解电`,
+        text: firstAid ? `组合 · 急救 ${Math.round(healK * 100)}%` : `修理 +${Math.round(ic.repair * 100)}% · 解毒/解电 · 护盾 ${ic.repairGuard || 0.8}s`,
         playerId: p.id,
       });
     } else if (kind === 'sail') {
       p.buffs.sail = ic.sailTime;
+      p._sailWakeT = 0;
       const wv = this._comboVortexNear(p.ship);
       if (wv) wv.combo = 'wind';
       this.events.push({
         type: 'item', x: p.ship.x, y: p.ship.y,
-        text: wv ? `组合 · 疾风漩涡 · 极速 +${Math.round(ic.sailSpeed * 100)}%` : `极速 +${Math.round(ic.sailSpeed * 100)}%`, playerId: p.id,
+        text: wv ? `组合 · 疾风漩涡 · 极速 +${Math.round(ic.sailSpeed * 100)}%` : `极速 +${Math.round(ic.sailSpeed * 100)}% · 尾流减速`, playerId: p.id,
       });
     } else if (kind === 'powder') {
       p.buffs.powder = ic.powderTime;
+      p._powderPulseT = 0;
       
       const v = this._comboVortexNear(p.ship);
       const tz = this._comboTarNear(p.ship);
@@ -3908,7 +3911,7 @@ export class Game {
       if (v) v.combo = 'fire';
       this.events.push({
         type: 'item', x: p.ship.x, y: p.ship.y,
-        text: tz ? '组合 · 火海' : combo ? '组合 · 烈焰漩涡' : `炮伤 +${Math.round(ic.powderDamage * 100)}%`, playerId: p.id,
+        text: tz ? '组合 · 火海' : combo ? '组合 · 烈焰漩涡' : `炮伤 +${Math.round(ic.powderDamage * 100)}% · 回火脉冲`, playerId: p.id,
       });
     } else if (kind === 'vortex') {
       const a = p.ship.angle + Math.PI;
@@ -3944,33 +3947,63 @@ export class Game {
         const dx = f.x - p.ship.x, dy = f.y - p.ship.y;
         if (dx * dx + dy * dy <= ic.hornRadius * ic.hornRadius) {
           f.scared = ic.hornScare;
+          f.slowT = Math.max(f.slowT || 0, ic.hornSlow || 1.2);
           n++;
         }
       }
+      if (this.vfx && this.vfx.shock) this.vfx.shock(p.ship.x, p.ship.y, ic.hornRadius * 0.55, '#d8a8ff', 0.45);
       const tv = this._comboVortexNear(p.ship);
       if (tv) tv.combo = 'tide';
       this.events.push({
         type: 'item', x: p.ship.x, y: p.ship.y,
-        text: tv ? `组合 · 惊涛漩涡 · 惊散${n}条鱼` : `号角 惊散${n}条鱼`, playerId: p.id,
+        text: tv ? `组合 · 惊涛漩涡 · 惊散${n}条鱼` : `号角 惊散${n}条鱼 · 减速 ${ic.hornSlow || 1.2}s`, playerId: p.id,
       });
     } else if (kind === 'recon') {
       
       p.buffs.recon = ic.reconTime;
       p.buffs.sonar = ic.sonar.time;
-      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '海鸟侦察 · 资源与威胁高亮', playerId: p.id });
+      let n = 0;
+      for (const f of this.fishSchool.fishes) {
+        if (f.dead) continue;
+        const dx = f.x - p.ship.x, dy = f.y - p.ship.y;
+        if (dx * dx + dy * dy > (ic.reconPushR || 160) ** 2) continue;
+        f.scared = Math.max(f.scared || 0, 0.6);
+        const d = Math.hypot(dx, dy) || 1;
+        if (!f.knockImmune) { f.x += (dx / d) * (ic.reconPush || 30); f.y += (dy / d) * (ic.reconPush || 30); }
+        n++;
+      }
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: `海鸟侦察 · 高亮 6s/透视 10s · 惊起${n}条鱼`, playerId: p.id });
     } else if (kind === 'light') {
       
       p.buffs.light = ic.lightTime;
-      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '雾中灯塔 · 风暴免伤', playerId: p.id });
+      let n = 0;
+      for (const f of this.fishSchool.fishes) {
+        if (f.dead) continue;
+        const dx = f.x - p.ship.x, dy = f.y - p.ship.y;
+        if (dx * dx + dy * dy > (ic.lightRadius || 400) ** 2) continue;
+        f.slowT = Math.max(f.slowT || 0, ic.lightSlow || 0.8);
+        f.scared = Math.max(f.scared || 0, ic.lightScare || 0.6);
+        n++;
+      }
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: `雾中灯塔 · 风暴免伤 · 定身${n}条鱼`, playerId: p.id });
     } else if (kind === 'cloak') {
       
       p.buffs.cloak = ic.cloakTime;
       p.ship.cloaked = true;
-      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '海藻斗篷 · 隐身', playerId: p.id });
+      let n = 0;
+      for (const f of this.fishSchool.fishes) {
+        if (f.dead) continue;
+        const dx = f.x - p.ship.x, dy = f.y - p.ship.y;
+        if (dx * dx + dy * dy > (ic.cloakScareR || 150) ** 2) continue;
+        f.scared = Math.max(f.scared || 0, ic.cloakScare || 1.2);
+        n++;
+      }
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: `海藻斗篷 · 隐身 · 藻屑惊鱼${n}条`, playerId: p.id });
     } else if (kind === 'raft') {
       
       p.buffs.raft = ic.raft.time;
-      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '救生筏 · 持续回复', playerId: p.id });
+      p._raftPulseT = 0;
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '救生筏 · 持续回复 · 保底不沉', playerId: p.id });
     } else if (kind === 'stasis') {
       
       const R = ic.stasis.radius;
@@ -3982,6 +4015,20 @@ export class Game {
         f.frozenT = Math.max(f.frozenT || 0, ic.stasis.time);
         f.slowT = Math.max(f.slowT || 0, ic.stasis.time + ic.stasis.slow);
         n++;
+        const burst = ic.stasis.burst || 0;
+        if (burst > 0) {
+          f.hp -= burst;
+          f.hitFlash = 1;
+          if (f.hp <= 0) {
+            f.dead = true;
+            this.events.push({
+              type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score, playerId: p.id,
+              xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1, kind: f.kind, damage: burst, src: 'stasis',
+            });
+          } else {
+            this.events.push({ type: 'hit', x: f.x, y: f.y, damage: burst, src: 'stasis', playerId: p.id });
+          }
+        }
       }
       this.vfx.shock(p.ship.x, p.ship.y, R, null, 0.5);
       
@@ -3989,7 +4036,7 @@ export class Game {
       if (iv) iv.combo = 'ice';
       this.events.push({
         type: 'item', x: p.ship.x, y: p.ship.y,
-        text: iv ? `组合 · 冰封漩涡 · 冻结${n}条鱼` : `静滞网 · 冻结${n}条鱼`,
+        text: iv ? `组合 · 冰封漩涡 · 冻结${n}条鱼` : `静滞网 · 冻结${n}条鱼 · 碎冰 ${ic.stasis.burst || 0}`,
         playerId: p.id,
       });
     } else if (kind === 'ghost') {
@@ -4517,6 +4564,59 @@ export class Game {
         if (p.buffs[id] > 0) p.buffs[id] = Math.max(0, p.buffs[id] - dt);
       }
       
+      if (p.buffs.sail > 0 && !p.wreck) {
+        p._sailWakeT = (p._sailWakeT || 0) - dt;
+        if (p._sailWakeT <= 0) {
+          p._sailWakeT = ic.sailWakeEvery || 0.3;
+          this.itemZones.push({
+            type: 'sailWake', x: p.ship.x, y: p.ship.y, r: ic.sailWakeR || 70,
+            t: ic.sailWakeLife || 1.2, max: ic.sailWakeLife || 1.2,
+            ownerId: p.id, slow: ic.sailWakeSlow || 0.5,
+          });
+          if (this.itemZones.length > 40) this.itemZones.splice(0, this.itemZones.length - 40);
+        }
+      }
+      if (p.buffs.powder > 0 && !p.wreck) {
+        p._powderPulseT = (p._powderPulseT || 0) - dt;
+        if (p._powderPulseT <= 0) {
+          p._powderPulseT = ic.powderPulseEvery || 1.5;
+          const R = ic.powderPulseR || 130;
+          const kn = ic.powderPulseKnock || 26;
+          let n = 0;
+          for (const f of this.fishSchool.fishes) {
+            if (f.dead) continue;
+            const dx = f.x - p.ship.x, dy = f.y - p.ship.y;
+            const dd = Math.hypot(dx, dy);
+            if (dd > R + (f.radius || 0) || dd < 1) continue;
+            if (!f.knockImmune) { f.x += (dx / dd) * kn; f.y += (dy / dd) * kn; }
+            f.scared = Math.max(f.scared || 0, 0.35);
+            n++;
+          }
+          if (this.vfx && this.vfx.shock) this.vfx.shock(p.ship.x, p.ship.y, R * 0.75, '#ffb56a', 0.28);
+          if (n > 0) this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: `超载回火 · 震开${n}条鱼`, playerId: p.id });
+        }
+      }
+      if (p.buffs.raft > 0 && !p.wreck) {
+        p._raftPulseT = (p._raftPulseT || 0) - dt;
+        if (p._raftPulseT <= 0) {
+          p._raftPulseT = (ic.raft && ic.raft.pulseEvery) || 0.9;
+          const R = (ic.raft && ic.raft.pulseR) || 140;
+          const kn = (ic.raft && ic.raft.pulseKnock) || 40;
+          let n = 0;
+          for (const f of this.fishSchool.fishes) {
+            if (f.dead) continue;
+            const dx = f.x - p.ship.x, dy = f.y - p.ship.y;
+            const dd = Math.hypot(dx, dy);
+            if (dd > R + (f.radius || 0) || dd < 1) continue;
+            if (!f.knockImmune) { f.x += (dx / dd) * kn; f.y += (dy / dd) * kn; }
+            f.slowT = Math.max(f.slowT || 0, 0.4);
+            n++;
+          }
+          if (this.vfx && this.vfx.shock) this.vfx.shock(p.ship.x, p.ship.y, R * 0.8, '#9fe8cf', 0.3);
+          if (n > 0) this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: `救生筏 · 震开${n}条鱼`, playerId: p.id });
+        }
+      }
+      
       if (p.buffs.moor > 0) {
         const Mo = ic.moor;
         p.buffs.moor = Math.max(0, p.buffs.moor - dt);
@@ -4772,6 +4872,16 @@ export class Game {
       const z = this.itemZones[i];
       z.t -= dt;
       if (z.t <= 0) { this.itemZones.splice(i, 1); continue; }
+      if (z.type === 'sailWake') {
+        const slow = z.slow || 0.5;
+        for (const f of fishes) {
+          if (f.dead) continue;
+          const rr = z.r + (f.radius || 0);
+          if ((f.x - z.x) ** 2 + (f.y - z.y) ** 2 > rr * rr) continue;
+          f.slowT = Math.max(f.slowT || 0, slow);
+        }
+        continue;
+      }
       const T = ic.tar;
       const owner = this.players[z.ownerId] || this.players[0];
       const mods = owner && owner.ship ? owner.ship.statusMods : null;
@@ -5024,6 +5134,20 @@ export class Game {
 
   
   _updateLastStand() {
+    const ic = CONFIG.items || {};
+    // 救生筏：船体归零时保底浮起一次（优先于终局判负与最后抵抗）。
+    for (const p of this.players) {
+      if (!p || p.wreck || !p.buffs || !(p.buffs.raft > 0) || p.ship.hp > 0) continue;
+      p.buffs.raft = 0;
+      p.ship.hp = 1;
+      p.ship.invincible = Math.max(p.ship.invincible || 0, 0.8);
+      p.ship.poison = 0;
+      p.ship.shock = 0;
+      if (this.vfx && this.vfx.shock) this.vfx.shock(p.ship.x, p.ship.y, 180, '#9fe8cf', 0.5);
+      this.events.push({ type: 'lastStand', x: p.ship.x, y: p.ship.y, playerId: p.id });
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: '救生筏 · 保底浮起', playerId: p.id });
+      this.hud.onEvent({ type: 'banner', text: '救生筏托住船底 · 保住 1 点船体', color: '#9fe8cf', long: true });
+    }
     const c = CONFIG.ship.lastStand;
     if (!c || this.director.time < c.from) return;
     for (const p of this.players) {
@@ -5044,15 +5168,30 @@ export class Game {
   
   
   _updateGhostRevives() {
+    const ic = CONFIG.items || {};
     for (const p of this.players) {
       if (!p.ghost || p.ship.hp <= 0) continue;
-      if (p.ship.hp > p.ship.maxHp * (CONFIG.items.ghostThreshold || 0.25)) continue;
+      if (p.ship.hp > p.ship.maxHp * (ic.ghostThreshold || 0.25)) continue;
       p.ghost = false;
-      p.ship.invincible = Math.max(p.ship.invincible, CONFIG.items.ghostInvincible);
+      p.ship.invincible = Math.max(p.ship.invincible, ic.ghostInvincible);
       p.ship.poison = 0;
       p.ship.shock = 0;
+      const R = ic.ghostBurstR || 160;
+      const kn = ic.ghostBurstKnock || 60;
+      let n = 0;
+      for (const f of this.fishSchool.fishes) {
+        if (f.dead) continue;
+        const dx = f.x - p.ship.x, dy = f.y - p.ship.y;
+        const dd = Math.hypot(dx, dy);
+        if (dd > R + (f.radius || 0) || dd < 1) continue;
+        if (!f.knockImmune) { f.x += (dx / dd) * kn; f.y += (dy / dd) * kn; }
+        f.scared = Math.max(f.scared || 0, 0.8);
+        f.slowT = Math.max(f.slowT || 0, 0.6);
+        n++;
+      }
+      if (this.vfx && this.vfx.shock) this.vfx.shock(p.ship.x, p.ship.y, R * 0.8, C.bone, 0.5);
       this.camera.addShake(3);
-      this.hud.onEvent({ type: 'banner', text: '幽灵帆 · 虚影脱离', color: C.bone });
+      this.hud.onEvent({ type: 'banner', text: n ? `幽灵帆 · 虚影脱离 · 震开${n}条鱼` : '幽灵帆 · 虚影脱离', color: C.bone });
     }
   }
 
@@ -5063,18 +5202,30 @@ export class Game {
       const x = z.x - cam.x, y = z.y - cam.y;
       if (x < -z.r - 20 || x > cam.viewW + z.r + 20 || y < -z.r - 20 || y > cam.viewH + z.r + 20) continue;
       const k = Math.max(0, Math.min(1, z.t / (z.max || 1)));
+      const wake = z.type === 'sailWake';
       ctx.save();
-      ctx.globalAlpha = 0.26 * k + 0.12;
-      ctx.fillStyle = z.burning ? '#3a2418' : '#14100c';
+      ctx.globalAlpha = wake ? (0.16 * k + 0.06) : (0.26 * k + 0.12);
+      ctx.fillStyle = wake ? '#2a5a66' : (z.burning ? '#3a2418' : '#14100c');
       ctx.beginPath();
       ctx.ellipse(x, y, z.r, z.r * 0.72, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = 0.45 * k + 0.2;
-      ctx.strokeStyle = z.burning ? '#ff9a4a' : '#b89a6a';
+      ctx.globalAlpha = wake ? (0.4 * k + 0.16) : (0.45 * k + 0.2);
+      ctx.strokeStyle = wake ? '#8fe8ff' : (z.burning ? '#ff9a4a' : '#b89a6a');
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.ellipse(x, y, z.r * 0.94, z.r * 0.68, 0, 0, Math.PI * 2);
       ctx.stroke();
+      if (wake) {
+        ctx.globalAlpha = 0.3 * k + 0.12;
+        ctx.strokeStyle = '#c8f6ff';
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.ellipse(x, y, z.r * (0.45 + i * 0.16), z.r * 0.34 * (0.45 + i * 0.16), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+        continue;
+      }
       if (z.burning) {
         ctx.globalAlpha = 0.5 * k + 0.25;
         ctx.fillStyle = '#ff9a4a';

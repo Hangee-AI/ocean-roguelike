@@ -3,7 +3,7 @@
 
 import { WorldGame } from './worldgame.js';
 import { CONFIG } from './config.js';
-import { WEAPON_DESC, WEAPON_COST, MAP_ORDER, MAPS } from './codexdata.js';
+import { WEAPON_DESC, WEAPON_COST, WEAPON_ORDER, MAP_ORDER, MAPS } from './codexdata.js';
 import { theme } from './theme.js';
 import { readStored } from './storage.js';
 import { mulberry32, hashSeed } from './rng.js';
@@ -272,7 +272,11 @@ export class Contracts {
   
   _wrapWeapons() {
     const g = this.game;
-    const keys = ['cannon', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge', 'frost', 'tentacle', 'mine', 'beacon', 'ballista', 'whalesong'];
+    // 从单一武器表派生全部主动武器实例键；新增武器不会漏掉静海契约的停火规则。
+    const passiveSet = new Set((CONFIG.buildFocus && CONFIG.buildFocus.passives) || []);
+    const keys = WEAPON_ORDER
+      .filter((id) => !passiveSet.has(id))
+      .map((id) => (id === 'broadside' ? 'cannon' : id));
     for (const p of g.players || []) {
       if (!p) continue;
       for (const key of keys) {
@@ -301,6 +305,12 @@ export class Contracts {
 
   weaponRate() {
     return this.accepted.has('calmSea') ? 0 : 1;
+  }
+
+  // 契约审查/测试用：返回本局被静海封住的主动武器键（与 _wrapWeapons 同一来源）。
+  wrappedWeapons() {
+    const passiveSet = new Set((CONFIG.buildFocus && CONFIG.buildFocus.passives) || []);
+    return WEAPON_ORDER.filter((id) => !passiveSet.has(id)).map((id) => (id === 'broadside' ? 'cannon' : id));
   }
 
   tunePhase(out) {

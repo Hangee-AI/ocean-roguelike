@@ -137,6 +137,7 @@ export class RunEvents {
         choice = variant.options || null;
       }
     }
+    if (!bio && !choice && def && Array.isArray(def.options)) choice = def.options;
     const ev = {
       kind: plan.kind, def, bio, choice, x: plan.spot.x, y: plan.spot.y,
       age: 0, hold: 0, used: false, dead: false,
@@ -190,6 +191,14 @@ export class RunEvents {
     if (this.anomaly && !(game && game.online)) this.anomaly.update(dt, game);
     
     while (this._spawned < this._plan.length && this.t >= this._plan[this._spawned].time) {
+      // 事件不与 Boss 战/契约卡同时抢占停船决策；被占用时顺延 4 秒而不是吞掉。
+      // 升级面板期间世界本身已暂停，不再额外顺延，避免改变事件时序。
+      const blocked = game && ((game.boss && game.boss.active)
+        || (game.contracts && game.contracts.activeOffer));
+      if (blocked) {
+        this._plan[this._spawned].time = this.t + 4;
+        break;
+      }
       this._spawn(this._plan[this._spawned], game);
       this._spawned++;
     }
@@ -232,14 +241,14 @@ export class RunEvents {
         continue;
       }
       switch (ev.kind) {
-        case 'driftChest': this._updateChest(ev, dt, game); break;
-        case 'altar': this._updateAltar(ev, dt, game); break;
-        case 'merchant': this._updateMerchant(ev, dt, game); break;
-        case 'stormEye': this._updateStormEye(ev, dt, game); break;
-        case 'survivor': this._updateSurvivor(ev, dt, game); break;
+        case 'driftChest':
+        case 'altar':
+        case 'merchant':
         case 'tideBell':
         case 'wreckCache':
         case 'fogLamp': this._updateChoice(ev, dt, game); break;
+        case 'stormEye': this._updateStormEye(ev, dt, game); break;
+        case 'survivor': this._updateSurvivor(ev, dt, game); break;
       }
     }
     this.list = this.list.filter((e) => !e.dead);
@@ -527,6 +536,27 @@ export class RunEvents {
       }
       return;
     }
+    if (ev.def && ev.def.drift) {
+      ev.x += Math.cos(ev.driftA) * ev.def.drift * dt;
+      ev.y += Math.sin(ev.driftA) * ev.def.drift * dt;
+      if (ev.x < 120 || ev.x > this.map.width - 120) ev.driftA = Math.PI - ev.driftA;
+      if (ev.y < 120 || ev.y > this.map.height - 120) ev.driftA = -ev.driftA;
+    }
+    // 漂流宝箱/商船：直接撞进中心仍会触发默认选项（保留原来的走位风险），
+    // 停在侧边选项圈则可以选择拿或放走。
+    if (ev.def && ev.def.coreAuto && Array.isArray(ev.choice) && ev.choice.length) {
+      const cr = ev.def.coreRadius || ev.def.radius || 60;
+      const opt0 = ev.choice[0];
+      for (const p of game.players || []) {
+        if (!p || p.wreck || !p.ship || p.ship.hp <= 0) continue;
+        if (Math.hypot(p.ship.x - ev.x, p.ship.y - ev.y) > cr) continue;
+        if (opt0 && opt0.needHp && p.ship.hp <= p.ship.maxHp * opt0.needHp + 1) continue;
+        ev.used = true;
+        ev.fade = 0;
+        this._applyChoiceOption(ev, { opt: opt0, p, s: p.ship, x: ev.x, y: ev.y }, game);
+        return;
+      }
+    }
     const hit = this._biomeNear(game, ev);
     if (!hit) {
       ev.nearKey = '';
@@ -539,6 +569,12 @@ export class RunEvents {
       ev.previewKey = hit.opt.key;
       this._banner(game, hit.opt.brief, hit.opt.color, true);
       this._cue(game, 'ui');
+    }
+    if (hit.opt.needHp && hit.s && hit.s.hp <= hit.s.maxHp * hit.opt.needHp + 1) {
+      ev.hold = 0;
+      this._banner(game, '船体不足 · 无法献祭', '#ff9a82', true);
+      this._cue(game, 'ui');
+      return;
     }
     ev.hold = Math.min(RUN_EVENTS.hold, ev.hold + dt);
     if (ev.hold < RUN_EVENTS.hold) return;
@@ -568,6 +604,10 @@ export class RunEvents {
       ev.lure = fx.lure;
     }
     if (cost.shipDamage) this._hurtShip(game, s, p, cost.shipDamage, 'event', ev);
+    if (fx.boon) {
+      const boon = (ev.def && ev.def.boons && ev.def.boons[Math.floor(this.rand() * ev.def.boons.length)]) || 'hull';
+      this._applyAltarBoon(game, p, s, boon);
+    }
     if (cost.pullTrench) {
       const T = this.map.fx && this.map.fx.trench;
       if (T) {
@@ -595,6 +635,35 @@ export class RunEvents {
     }
     this._banner(game, opt.line, opt.color, true);
     this._cue(game, 'item');
+  }
+
+  _applyAltarBoon(game, p, s, boon) {
+    let text = '永久强化';
+    if (boon === 'hull') {
+      s.maxHp = Math.round(s.maxHp * 1.06);
+      s.hp = Math.min(s.maxHp, s.hp + s.maxHp * 0.04);
+      text = '祭坛回响 · 船体上限 +6%';
+    } else if (boon === 'powder') {
+      if (p.cannon) p.cannon.damageAdd = (p.cannon.damageAdd || 0) + 0.8;
+      text = '祭坛回响 · 炮击伤害 +0.8';
+    } else if (boon === 'speed') {
+      p.speedMul = (p.speedMul || 1) * 1.03;
+      text = '祭坛回响 · 航速 +3%';
+    } else if (boon === 'broadside') {
+      const maxLv = 5;
+      if (p.weapons && (p.weapons.broadside || 0) < maxLv) {
+        p.weapons.broadside = (p.weapons.broadside || 0) + 1;
+        if (p.cannon && p.cannon.setLevel) p.cannon.setLevel(p.weapons.broadside);
+        text = '祭坛回响 · 舷炮 +1 级';
+      } else {
+        s.maxHp = Math.round(s.maxHp * 1.08);
+        s.hp = Math.min(s.maxHp, s.hp + s.maxHp * 0.08);
+        text = '祭坛回响 · 船体上限 +8%';
+      }
+    }
+    this._cue(game, 'levelup');
+    this._say(game, text, s.x, s.y - 24, '#c8a8ff');
+    if (game.hud) game.hud.onEvent({ type: 'banner', text: `沉没祭坛 · ${text}`, color: '#c8a8ff', long: true });
   }
 
   _pushFish(game, x, y, R) {
@@ -864,15 +933,15 @@ export class RunEvents {
     const boon = ev.def.boons[Math.floor(this.rand() * ev.def.boons.length)];
     let text = '永久强化';
     if (boon === 'hull') {
-      s.maxHp = Math.round(s.maxHp * 1.12);
-      s.hp = Math.min(s.maxHp, s.hp + s.maxHp * 0.1);
-      text = '祭坛回响 · 船体上限 +12%';
+      s.maxHp = Math.round(s.maxHp * 1.06);
+      s.hp = Math.min(s.maxHp, s.hp + s.maxHp * 0.04);
+      text = '祭坛回响 · 船体上限 +6%';
     } else if (boon === 'powder') {
-      if (p.cannon) p.cannon.damageAdd = (p.cannon.damageAdd || 0) + 1.5;
-      text = '祭坛回响 · 炮击伤害 +1.5';
+      if (p.cannon) p.cannon.damageAdd = (p.cannon.damageAdd || 0) + 0.8;
+      text = '祭坛回响 · 炮击伤害 +0.8';
     } else if (boon === 'speed') {
-      p.speedMul = (p.speedMul || 1) * 1.06;
-      text = '祭坛回响 · 航速 +6%';
+      p.speedMul = (p.speedMul || 1) * 1.03;
+      text = '祭坛回响 · 航速 +3%';
     } else if (boon === 'broadside') {
       const maxLv = 5;
       if (p.weapons && (p.weapons.broadside || 0) < maxLv) {
@@ -975,7 +1044,6 @@ export class RunEvents {
       ev.fade = 0;
       this._addScore(game, ev.def.rewardScore, ev.target.x, ev.target.y);
       this._dropItems(game, ev, ev.def.rewardItems);
-      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * 0.12);
       this._cue(game, 'levelup');
       if (game.hud) game.hud.onEvent({ type: 'banner', text: '遇难船员获救 · 报酬与补给到手', color: '#9fe8cf', long: true });
       game.events && game.events.push({ type: 'rescue', x: ev.x, y: ev.y });
