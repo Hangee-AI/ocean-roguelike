@@ -1,0 +1,50 @@
+{
+  "startFree": 1,
+  "opened": {
+    "active": true,
+    "picksRequired": 1,
+    "picksLeft": 1,
+    "ids": [
+      "cleaver",
+      "broadside",
+      "sail"
+    ]
+  },
+  "firstIds": [
+    "cleaver",
+    "broadside",
+    "sail"
+  ],
+  "rerollStateBefore": {
+    "free": true,
+    "ad": false,
+    "used": false
+  },
+  "afterIds": [
+    "trawl",
+    "broadside",
+    "ricochet"
+  ],
+  "rerollChanged": true,
+  "freeAfter": 0,
+  "rerollUsedAfter": true,
+  "secondBlocked": true,
+  "openedAfterReroll": {
+    "active": true,
+    "picksRequired": 1,
+    "picksLeft": 1,
+    "ids": [
+      "trawl",
+      "broadside",
+      "ricochet"
+    ]
+  },
+  "closedAfterPick": true,
+  "doublePanelViolation": false,
+  "errors": [],
+  "checks": {
+    "singleCardOnly": true,
+    "oneFreeReroll": true,
+    "pickClosesPanel": true
+  }
+}

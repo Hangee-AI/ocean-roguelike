@@ -1,6 +1,7 @@
 
 
 import { P20Atlas } from './p20atlas.js';
+import { P24_RUNTIME_SPRITES } from './p24art.js';
 
 const SPRITES = {
   ship: 'assets/sprites/ship.png',
@@ -79,6 +80,8 @@ const P20_RUNTIME_SPRITES = {
   p20Boss_trench: 'assets/art/p20/runtime/bosses/boss_trench_portrait.png',
 };
 for (const [id, src] of Object.entries(P20_RUNTIME_SPRITES)) { SPRITES[id] = src; P20_ON_DEMAND.add(id); }
+// P24 视觉线接入：只有 status='ready' 的槽位才会进加载表（未交付的槽位不发请求）
+for (const [id, src] of Object.entries(P24_RUNTIME_SPRITES)) { SPRITES[id] = src; P20_ON_DEMAND.add(id); }
 
 
 

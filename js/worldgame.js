@@ -143,8 +143,8 @@ export class WorldGame extends LonglineGame {
     this._noviceArmed = true;
     const bp = region.blueprint;
     this._pendingGoal = quick
-      ? `去${region.name}快速采一船遗物：撑到 2:45 撤离`
-      : `去${region.name}取回${bp ? bp.name : '海图图纸'}：撑到 2:45 撤离`;
+      ? `去${region.name}快速采一船遗物：撑到 2:50 撤离`
+      : `去${region.name}取回${bp ? bp.name : '海图图纸'}：撑到 2:50 撤离`;
     this._launching = true;
     this._worldReady = false;
     this._bake = null;
@@ -384,10 +384,10 @@ export class WorldGame extends LonglineGame {
     const bp = info && info.blueprint;
     const lines = [];
     if (WORLD.materialToSurvey) lines.push(`回港后${info.name}测绘 ${before}→${after}/${WORLD.surveyMax}`);
-    if (bp) lines.push(`撑到 2:45 就能带走${bp.name}`);
+    if (bp) lines.push(`撑到 2:50 就能带走${bp.name}`);
     const short = WORLD.materialToSurvey
       ? `测绘 ${after}/${WORLD.surveyMax} · 再闯一潮带走${bp ? '图纸' : '遗物'}`
-      : '再闯一潮 · 撑到 2:45 撤离';
+      : '再闯一潮 · 撑到 2:50 撤离';
     return { title: '下一步 · 再来一潮', short, lines };
   }
 

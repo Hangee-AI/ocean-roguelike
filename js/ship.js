@@ -2,6 +2,7 @@
 
 import { CONFIG } from './config.js';
 import { ART, WEAPON_ART, hexA as shipHexA, inkStroke } from './artstyle.js';
+import { p24EvolutionForPlayer } from './p24art.js';
 
 
 const _SIL_CACHE = new WeakMap();
@@ -780,6 +781,7 @@ export class Ship {
     if (rig) this._drawRig(ctx, rig, L, W, time);
     
     if (rig) this._drawEvoForms(ctx, rig, hl, hw, time);
+    if (rig) this._drawP24EvoArt(ctx, rig, hl, hw, time, images);
     if (rig) this._drawHullMods(ctx, rig, hl, hw, time);
     if (this.stageFlash > 0) this._drawStageFlash(ctx, hl, hw, time);
 
@@ -814,8 +816,15 @@ export class Ship {
     }
 
     
+    // P24 视觉线「帆船三阶/船型三阶」接入点（待接）：槽位 ready 后优先画全身贴图
+    const p24Ship = images && this.artShip !== false && images.get(`p24Ship_${kind}_s${stage}`);
+    if (p24Ship) {
+      const ah = L * 1.16;
+      const aw = ah * (p24Ship.naturalWidth || p24Ship.width) / (p24Ship.naturalHeight || p24Ship.height);
+      ctx.drawImage(p24Ship, -aw / 2, -ah / 2, aw, ah);
+    }
     const artShip = images && images.get('shipArt');
-    if (artShip && this.artShip !== false && !artHullSrc) {
+    if (!p24Ship && artShip && this.artShip !== false && !artHullSrc) {
       const ah = L * 1.14;
       const aw = ah * (artShip.naturalWidth || artShip.width) / (artShip.naturalHeight || artShip.height);
       ctx.drawImage(artShip, -aw / 2, -ah / 2, aw, ah);
@@ -1477,6 +1486,24 @@ export class Ship {
 
   
   
+  _drawP24EvoArt(ctx, p, hl, hw, time, images) {
+    // P24 视觉线「武器进化」接入点（待接）：p24Evo_* 到位后覆在船体进化形态上
+    const list = p24EvolutionForPlayer(images, p);
+    if (!list.length) return;
+    const pulse = 0.5 + 0.5 * Math.sin((time || 0) * 3.1);
+    for (let i = 0; i < list.length; i++) {
+      const img = list[i].img;
+      const sz = Math.max(hl, hw) * (2.2 + 0.12 * pulse);
+      const x = (i % 2 ? 1 : -1) * hw * 0.15;
+      const y = (i - (list.length - 1) / 2) * hl * 0.28;
+      ctx.save();
+      ctx.globalAlpha *= 0.92;
+      ctx.translate(x, y);
+      ctx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
+      ctx.restore();
+    }
+  }
+
   _drawEvoForms(ctx, p, hl, hw, time) {
     if (!p) return;
     const w = p.weapons || {};

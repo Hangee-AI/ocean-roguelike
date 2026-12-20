@@ -1,0 +1,336 @@
+{
+  "version": "0.5.0",
+  "head": "99024a0",
+  "seed": "sim2",
+  "beats": {
+    "combat": {
+      "realT": 0.57,
+      "gameT": 7.03,
+      "kills": 11,
+      "lv": 1
+    },
+    "levelup": {
+      "realT": 3.1,
+      "gameT": 28.39,
+      "choices": [
+        {
+          "id": "broadside",
+          "evolve": false,
+          "title": "舷侧火炮"
+        },
+        {
+          "id": "sail",
+          "evolve": false,
+          "title": "风帆"
+        },
+        {
+          "id": "cleaver",
+          "evolve": false,
+          "title": "获得 斩浪斧"
+        }
+      ]
+    },
+    "levelupEvo": {
+      "realT": 11.37,
+      "gameT": 79.98,
+      "choices": [
+        {
+          "id": "dolphin",
+          "evolve": false,
+          "title": "获得 海豚伙伴"
+        },
+        {
+          "id": "pityEvolve:broadside",
+          "evolve": true,
+          "title": "保底进化 · 连环炮阵"
+        },
+        {
+          "id": "pityEvolve:broadside:branch",
+          "evolve": true,
+          "title": "保底进化 · 裂浪重炮"
+        }
+      ]
+    },
+    "evolution": {
+      "realT": 13.09,
+      "gameT": 80.04,
+      "name": "保底进化 · 连环炮阵",
+      "choices": [
+        "dolphin",
+        "pityEvolve:broadside",
+        "pityEvolve:broadside:branch"
+      ]
+    },
+    "boss": {
+      "realT": 18.28,
+      "gameT": 140.02,
+      "boss": "珊瑚礁母"
+    },
+    "bossPhase2": {
+      "realT": 19.19,
+      "gameT": 144.29,
+      "boss": "珊瑚礁母",
+      "hp": 133,
+      "max": 240
+    },
+    "result": {
+      "realT": 23.02,
+      "gameT": 180.02
+    }
+  },
+  "shots": {
+    "menu": "/workspace/repo/docs/review/p24/P24-05/P24-05_0.5.0_99024a0_01_menu_1280x720.png",
+    "prep": "/workspace/repo/docs/review/p24/P24-05/P24-05_0.5.0_99024a0_00_prep_1280x720.png",
+    "combat": "P24-05_0.5.0_99024a0_02_combat_1280x720.png",
+    "levelup": "P24-05_0.5.0_99024a0_03_levelup_1280x720.png",
+    "levelupEvo": "P24-05_0.5.0_99024a0_03_levelup_1280x720.png",
+    "evolution": "P24-05_0.5.0_99024a0_04_evolution_1280x720.png",
+    "boss": "P24-05_0.5.0_99024a0_04b_boss_1280x720.png",
+    "bossPhase2": "P24-05_0.5.0_99024a0_04c_boss_phase2_1280x720.png",
+    "result": "P24-05_0.5.0_99024a0_05_result_1280x720.png"
+  },
+  "errors": [],
+  "drive": {
+    "ok": true,
+    "start": 0.41669999999999935,
+    "map": "lagoon",
+    "template": "礁湖之眼"
+  },
+  "progress": {
+    "beat": "result",
+    "beats": {
+      "combat": {
+        "realT": 0.57,
+        "gameT": 7.03,
+        "kills": 11,
+        "lv": 1
+      },
+      "levelup": {
+        "realT": 3.1,
+        "gameT": 28.39,
+        "choices": [
+          {
+            "id": "broadside",
+            "evolve": false,
+            "title": "舷侧火炮"
+          },
+          {
+            "id": "sail",
+            "evolve": false,
+            "title": "风帆"
+          },
+          {
+            "id": "cleaver",
+            "evolve": false,
+            "title": "获得 斩浪斧"
+          }
+        ]
+      },
+      "levelupEvo": {
+        "realT": 11.37,
+        "gameT": 79.98,
+        "choices": [
+          {
+            "id": "dolphin",
+            "evolve": false,
+            "title": "获得 海豚伙伴"
+          },
+          {
+            "id": "pityEvolve:broadside",
+            "evolve": true,
+            "title": "保底进化 · 连环炮阵"
+          },
+          {
+            "id": "pityEvolve:broadside:branch",
+            "evolve": true,
+            "title": "保底进化 · 裂浪重炮"
+          }
+        ]
+      },
+      "evolution": {
+        "realT": 13.09,
+        "gameT": 80.04,
+        "name": "保底进化 · 连环炮阵",
+        "choices": [
+          "dolphin",
+          "pityEvolve:broadside",
+          "pityEvolve:broadside:branch"
+        ]
+      },
+      "boss": {
+        "realT": 18.28,
+        "gameT": 140.02,
+        "boss": "珊瑚礁母"
+      },
+      "bossPhase2": {
+        "realT": 19.19,
+        "gameT": 144.29,
+        "boss": "珊瑚礁母",
+        "hp": 133,
+        "max": 240
+      },
+      "result": {
+        "realT": 23.02,
+        "gameT": 180.02
+      }
+    },
+    "phase": "done",
+    "done": true,
+    "errors": [],
+    "lv": 9,
+    "t": 180.0244452760835,
+    "scene": "result"
+  },
+  "driveLogTail": [
+    {
+      "ev": "dash",
+      "t": 81.66
+    },
+    {
+      "ev": "dash",
+      "t": 85.5
+    },
+    {
+      "ev": "dash",
+      "t": 89.31
+    },
+    {
+      "ev": "dash",
+      "t": 93.11
+    },
+    {
+      "ev": "dash",
+      "t": 96.92
+    },
+    {
+      "ev": "dash",
+      "t": 99.79
+    },
+    {
+      "ev": "dash",
+      "t": 103.61
+    },
+    {
+      "ev": "dash",
+      "t": 106.71
+    },
+    {
+      "ev": "dash",
+      "t": 110.55
+    },
+    {
+      "ev": "dash",
+      "t": 113.39
+    },
+    {
+      "ev": "dash",
+      "t": 117.22
+    },
+    {
+      "ev": "dash",
+      "t": 121.06
+    },
+    {
+      "ev": "dash",
+      "t": 124.89
+    },
+    {
+      "ev": "dash",
+      "t": 128.72
+    },
+    {
+      "ev": "dash",
+      "t": 132.55
+    },
+    {
+      "ev": "dash",
+      "t": 136.02
+    },
+    {
+      "ev": "dash",
+      "t": 139.85
+    },
+    {
+      "ev": "beat",
+      "name": "boss",
+      "realT": 18.28,
+      "gameT": 140.02,
+      "boss": "珊瑚礁母"
+    },
+    {
+      "ev": "dash",
+      "t": 143.68
+    },
+    {
+      "ev": "beat",
+      "name": "bossPhase2",
+      "realT": 19.19,
+      "gameT": 144.29,
+      "boss": "珊瑚礁母",
+      "hp": 133,
+      "max": 240
+    },
+    {
+      "ev": "dash",
+      "t": 148.87
+    },
+    {
+      "ev": "dash",
+      "t": 152.7
+    },
+    {
+      "ev": "dash",
+      "t": 156.24
+    },
+    {
+      "ev": "dash",
+      "t": 160.07
+    },
+    {
+      "ev": "dash",
+      "t": 163.87
+    },
+    {
+      "ev": "dash",
+      "t": 167.69
+    },
+    {
+      "ev": "dash",
+      "t": 171.53
+    },
+    {
+      "ev": "dash",
+      "t": 175.36
+    },
+    {
+      "ev": "dash",
+      "t": 179.17
+    },
+    {
+      "ev": "beat",
+      "name": "result",
+      "realT": 23.02,
+      "gameT": 180.02
+    }
+  ],
+  "driveErrors": [],
+  "video": {
+    "mp4": "/workspace/repo/docs/review/p24/P24-05/P24-05_0.5.0_99024a0_30s_1280x720.mp4",
+    "ffprobe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "31.033333",
+        "size": "6246331"
+      },
+      "sourceWebm": "/workspace/repo/docs/review/p24/P24-05/_vid_p24/page@e6e9b6d0509fb5dbd0eb0faf96bf01d7.webm"
+    }
+  }
+}
