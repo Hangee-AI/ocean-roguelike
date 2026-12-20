@@ -303,10 +303,12 @@ export class LevelUp {
     
     const stacked = w <= 390;
     const compact = h < 620;
+    const short = !stacked && h < 480;
     const cardN = Math.max(1, Math.min(3, (this.choices && this.choices.length) || 3));
-    const headerH = compact ? 64 : 76;
+    const headerH = short ? 60 : (compact ? 64 : 76);
     this._mode = stacked ? 'stacked' : 'columns';
     this._compact = compact;
+    this._short = short;
 
     const headerMetrics = (top) => {
       const titleBase = top + (compact ? 31 : 37);
@@ -354,16 +356,18 @@ export class LevelUp {
     }
 
     
-    const side = w < 480 ? SPACE.sm : SPACE.lg;
+    const side = short ? 20 : (w < 480 ? SPACE.sm : SPACE.lg);
     const cols = cardN;
-    const gap = compact ? SPACE.sm : SPACE.md;
+    const gap = short ? 10 : (compact ? SPACE.sm : SPACE.md);
     const cw = snap(Math.max(96, Math.min(280, (w - side * 2 - gap * (cols - 1)) / cols)));
-    const headerTop = compact ? 66 : 80;
-    const blockGap = compact ? 10 : 14;
-    const bottomGap = compact ? 8 : 12;
-    const noticeH = 14;
-    const availH = h - headerTop - headerH - blockGap - bottomGap - this._rerollBtn.h - noticeH - 8;
-    const cardH = Math.max(216, Math.min(390, availH));
+    const headerTop = short ? 28 : (compact ? 66 : 80);
+    const blockGap = short ? 6 : (compact ? 10 : 14);
+    const bottomGap = short ? 6 : (compact ? 8 : 12);
+    const noticeH = short ? 12 : 14;
+    this._rerollBtn.w = short ? 150 : 160;
+    this._rerollBtn.h = short ? 28 : 34;
+    const availH = h - headerTop - headerH - blockGap - bottomGap - this._rerollBtn.h - noticeH - (short ? 4 : 8);
+    const cardH = short ? Math.max(242, Math.min(390, availH)) : Math.max(216, Math.min(390, availH));
     const block = headerH + blockGap + cardH + bottomGap + this._rerollBtn.h + noticeH;
     const top = Math.max(headerTop, snap((h - block) / 2));
     const total = cw * cols + gap * (cols - 1);
@@ -562,7 +566,7 @@ export class LevelUp {
       }
       if (!r.used && (r.free || r.ad)) return 'reroll';
       
-      this.notice = r.used ? '本局已重抽 · 不能再换' : '广告未配置 · 无法重抽';
+      this.notice = r.used ? '本局已重抽 · 不能再换' : '此刻不能重抽 · 继续航行';
       this.noticeT = 1.8;
       return -1;
     }
@@ -634,8 +638,9 @@ export class LevelUp {
   _evoHintFor(ch, kind) {
     if (kind === 'encounter') return { text: '奇遇 · 后果不同 · 只拿 1 个', tone: 'oneAway' };
     if (ch.evolve) {
-      const base = (CONFIG.weapons[ch.kind] || {}).name || ch.kind || '';
-      if (ch.pity) return { text: `1:05 保底·自选${base}进化`, tone: 'ready' };
+      const base = (CONFIG.weapons[ch.kind] || {}).name || '';
+      if (ch.pity) return { text: base ? `1:05 保底·自选${base}进化` : '1:05 保底·自选进化', tone: 'ready' };
+      if (!base) return { text: '形态质变 · 二选一分支', tone: 'ready' };
       const pair = EVO_CHAIN[ch.kind] && EVO_CHAIN[ch.kind].branchName;
       return {
         text: ch.branch ? `由${base}分支·二选一` : (pair ? `由${base}·二选一` : `由${base}进化`),
@@ -955,19 +960,20 @@ export class LevelUp {
 
     const hd = this._header;
     const compact = this._compact;
-    const titleBase = hd.y + (compact ? 31 : 37);
-    const rowY = hd.y + (compact ? 48 : 56);
+    const short = !!this._short;
+    const titleBase = hd.y + (short ? 26 : (compact ? 31 : 37));
+    const rowY = hd.y + (short ? 34 : (compact ? 48 : 56));
     const rowH = 20;
 
     
-    fillText(ctx, this.hint || this.eyebrow || '潮 流 闸 口 · 择 卡', w / 2, hd.y + (compact ? 8 : 10), {
-      size: TYPE.tiny, weight: 'bold', color: this.hint ? C.brassHi : tokAlpha(C.brass, 0.9), align: 'center',
+    fillText(ctx, this.hint || this.eyebrow || '潮 流 闸 口 · 择 卡', w / 2, hd.y + (short ? 7 : (compact ? 8 : 10)), {
+      size: short ? 9 : TYPE.tiny, weight: 'bold', color: this.hint ? C.brassHi : tokAlpha(C.brass, 0.9), align: 'center',
     });
     const titleText = this.title || (this.playerId === null ? '潮 流 闸 口' : `P${this.playerId + 1} · 潮 流 闸 口`);
     fillText(ctx, titleText, w / 2, titleBase, {
-      size: TYPE.title, weight: 'bold', color: C.bone, align: 'center',
+      size: short ? 19 : TYPE.title, weight: 'bold', color: C.bone, align: 'center',
     });
-    setFont(ctx, TYPE.title, 'bold');
+    setFont(ctx, short ? 19 : TYPE.title, 'bold');
     const titleW = ctx.measureText(titleText).width;
     const sealX = w / 2 + titleW / 2 + 22;
     if (sealX + 14 < w - 8) inkSeal(ctx, sealX, titleBase - 10, 26, '择', { alpha: 0.9 });
@@ -1096,14 +1102,14 @@ export class LevelUp {
         : r.used ? '本局已重抽'
         : r.free ? '重 抽 · 免 费 1 次'
         : r.ad ? '重 抽 · 看广告'
-        : '重抽 · 广告未配置';
+        : '重 抽 · 暂不可用';
       SecondaryButton(ctx, rb, {
         label, tone: 'dark', disabled: !usable, size: 13,
         borderAlpha: usable ? 0.72 : 0.28,
       });
 
       if (this.notice) {
-        fillText(ctx, this.notice, rb.x + rb.w / 2, rb.y + rb.h + 14, {
+        fillText(ctx, this.notice, rb.x + rb.w / 2, rb.y + rb.h + (short ? 10 : 14), {
           size: TYPE.tiny, color: C.cinnabarHi, align: 'center',
         });
       }
