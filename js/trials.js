@@ -1,6 +1,7 @@
 
 
 import { CONFIG } from './config.js';
+import { readStored, writeStored } from './storage.js';
 
 const KEY = 'nuchaogufan_tide_v1';
 const SAVE_VERSION = 1;
@@ -128,7 +129,7 @@ function blank() {
 
 function loadState() {
   try {
-    const raw = tt.getStorageSync(KEY);
+    const raw = readStored(KEY, '');
     const d = parseStored(raw);
     if (!d || typeof d !== 'object' || (d.v | 0) > SAVE_VERSION) return blank();
     const days = {};
@@ -171,7 +172,7 @@ function saveState(st) {
       delete st.days[k];
     }
     st.updatedAt = Date.now();
-    tt.setStorageSync(KEY, JSON.stringify(st));
+    writeStored(KEY, st);
   } catch (e) {  }
 }
 
@@ -236,7 +237,7 @@ function brBlank() {
 
 function brLoad() {
   try {
-    const d = parseStored(tt.getStorageSync(BR_KEY));
+    const d = parseStored(readStored(BR_KEY, ''));
     if (!d || typeof d !== 'object' || (d.v | 0) > BR_VERSION) return brBlank();
     const perBoss = {};
     if (d.perBoss && typeof d.perBoss === 'object') {
@@ -270,7 +271,7 @@ function brLoad() {
 function brSave(st) {
   try {
     st.updatedAt = Date.now();
-    tt.setStorageSync(BR_KEY, JSON.stringify(st));
+    writeStored(BR_KEY, st);
   } catch (e) {  }
 }
 

@@ -6,7 +6,7 @@
 
 
 import {
-  readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
+  readStored, writeStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
 } from './storage.js';
 import {
   WORLD, REGION_ORDER, CLUES, CLUE_ORDER, BLUEPRINT_IDS, STORY, STORY_ORDER,
@@ -145,7 +145,7 @@ function write(data) {
     reportSaveNotice(KEY, 'future', FUTURE_TEXT);
     return false;
   }
-  try { tt.setStorageSync(KEY, JSON.stringify(data)); return true; } catch (e) { return false; }
+  return writeStored(KEY, data);
 }
 
 export class WorldSave {

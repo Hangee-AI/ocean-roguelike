@@ -54,7 +54,7 @@ import { Platform } from './platform.js';
 import { Daily } from './daily.js';
 import { Onboarding } from './onboarding.js';
 import { Actions, controlLayout } from './actions.js';
-import { getSaveNotices, flushSaveNoticeToast } from './storage.js';
+import { getSaveNotices, flushSaveNoticeToast, stampSaveInfo } from './storage.js';
 import { initShipRule, updateShipRules, renderShipRules } from './shipRules.js';
 import { applyShipMastery } from './mastery.js';
 import { setUiScale, patchContext, E1, tintImage } from './ui.js';
@@ -494,6 +494,7 @@ export class Game {
     } catch (e) {  }
     if (this._uikitLaunch) this.openUiKit();
     this._syncSaveNotices();
+    stampSaveInfo({ viewport: [this.viewW, this.viewH], tier: this.renderTier, seed: this.seed });
   }
 
   openUiKit() {
@@ -6627,12 +6628,8 @@ export class Game {
   start() {
     this.running = true;
     
-    const __work = [], __interval = [];
-    let __prevTs = 0, __saved = false;
     const loop = (ts) => {
       if (!this.running) return;
-      const __w0 = performance.now();
-      
       if (this._hidden) {
         this.lastTs = 0;
         requestAnimationFrame(loop);
@@ -6697,19 +6694,6 @@ export class Game {
         return;
       }
       
-      if (!this._worldReady) {
-        __work.push(+(performance.now() - __w0).toFixed(2));
-        if (__prevTs) __interval.push(+(ts - __prevTs).toFixed(2));
-        __prevTs = ts;
-      } else if (!__saved) {
-        __saved = true;
-        try {
-          tt.setStorageSync('__frames_half', JSON.stringify({
-            work: __work, interval: __interval,
-            dpr: this.dpr, renderScale: this.renderScale, viewW: this.viewW, viewH: this.viewH,
-          }));
-        } catch (e) {  }
-      }
       requestAnimationFrame(loop);
     };
     if (this._perfAutoStart) this.perfSampleStart();

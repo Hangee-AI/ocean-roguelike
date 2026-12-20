@@ -1,6 +1,6 @@
 
 
-import { readStored } from './storage.js';
+import { readStored, writeStored } from './storage.js';
 import { CONFIG } from './config.js';
 import { COLOR as C, alpha } from './design/tokens.js';
 const SKEY = 'nuchaogufan_settings_v1';
@@ -254,7 +254,7 @@ export class Settings {
   }
 
   save() {
-    try { tt.setStorageSync(SKEY, JSON.stringify(this.data)); } catch (e) {  }
+    writeStored(SKEY, this.data);
     for (const fn of this._subs) {
       try { fn(this); } catch (e) {  }
     }

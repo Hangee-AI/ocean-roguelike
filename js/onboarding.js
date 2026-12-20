@@ -1,7 +1,7 @@
 
 
 
-import { readStored } from './storage.js';
+import { readStored, writeStored } from './storage.js';
 
 const KEY = 'nuchaogufan_run_tips_v4';
 const LEGACY_KEYS = ['nuchaogufan_run_tips_v3', 'nuchaogufan_run_tips_v2'];
@@ -96,7 +96,7 @@ export class Onboarding {
     if (!key || this._seen[key]) return;
     this._seen[key] = 1;
     try {
-      tt.setStorageSync(KEY, JSON.stringify({ v: 4, seen: this._seen }));
+      writeStored(KEY, { v: 4, seen: this._seen });
     } catch (e) {  }
   }
 

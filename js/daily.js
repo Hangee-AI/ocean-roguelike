@@ -1,7 +1,7 @@
 
 
 import {
-  readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
+  readStored, writeStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
 } from './storage.js';
 
 const KEY = 'nuchaogufan_daily_v1';
@@ -77,7 +77,7 @@ export class Daily {
       if (isFutureSave(KEY, SAVE_VERSION)) reportSaveNotice(KEY, 'future', FUTURE_TEXT);
       return false;
     }
-    try { tt.setStorageSync(KEY, JSON.stringify(this.state)); return true; } catch (e) { return false; }
+    return writeStored(KEY, this.state);
   }
 
   

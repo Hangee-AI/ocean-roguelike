@@ -2,7 +2,7 @@
 
 
 import {
-  readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
+  readStored, writeStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
 } from './storage.js';
 import {
   FISH_ORDER, BOSS_ORDER, WEAPON_ORDER, PASSIVE_ORDER, EVOLUTIONS, ITEM_ORDER, MAP_ORDER, progressOf,
@@ -219,10 +219,7 @@ function write(c) {
     reportSaveNotice(KEY, 'future', FUTURE_TEXT);
     return false;
   }
-  try {
-    tt.setStorageSync(KEY, JSON.stringify({ ...c, v: SAVE_VERSION }));
-    return true;
-  } catch (e) { return false; }
+  return writeStored(KEY, { ...c, v: SAVE_VERSION });
 }
 
 function seenSet(bucket) {
