@@ -439,6 +439,8 @@ export class Game {
     this.platform.onShow(() => {
       this._hidden = false;
       this.lastTs = 0;
+      // P22-Q07：回到前台给 0.6s 恢复缓冲，暂停/切后台恢复不偷袭
+      if (this.scene === 'game') this._resumeGrace = 0.6;
       if (this.sound) this.sound.resume();
       
       this._resizeViewport();
@@ -883,6 +885,8 @@ export class Game {
     if (!this.paused) return false;
     this.paused = false;
     this._pauseBtns = null;
+    // P22-Q07：暂停恢复 0.6s 缓冲，Boss/鱼群计时冻结后再走
+    this._resumeGrace = resume ? 0.6 : 0;
     if (this.input) this.input.reset();
     if (this.sound) this.sound.play(resume ? 'ui_confirm' : 'ui_cancel');
     return true;
@@ -1484,6 +1488,7 @@ export class Game {
     this._bossTrans = null;
     this._bossIntroWas = false;
     this.paused = false;
+    this._resumeGrace = 0;
     this._logTransition('enter', this._fadeDur);
     this.input.enabled = true;
     
@@ -6925,7 +6930,11 @@ export class Game {
       phaseParams.stage = Math.max(0, CONFIG.pressure.indexOf(phase));
       
       phaseParams.decoy = this.activeDecoy;
-      this.fishSchool.update(dt, alive, this.camera, this.camera.viewW, this.camera.viewH, this.events, phaseParams);
+      const graceNow = (this._resumeGrace || 0) > 0;
+      if (graceNow) this._resumeGrace = Math.max(0, this._resumeGrace - dt);
+      phaseParams.bossBusy = !!(this.boss && this.boss.active
+        && (this.boss.state === 'telegraph' || this.boss.state === 'strike' || this.boss.state === 'rise'));
+      if (!graceNow) this.fishSchool.update(dt, alive, this.camera, this.camera.viewW, this.camera.viewH, this.events, phaseParams);
       
       for (const p of this.players) {
         if (!p.wreck && p.ship.hp > 0) p.lantern.update(dt, this.fishSchool.fishes, this.events);
@@ -6940,7 +6949,7 @@ export class Game {
       
       if (!this.online) updateHullMods(dt, this);
       const sharkTarget = this._sharkTarget(alive);
-      if (sharkTarget && !(this.mode && this.mode.noShark)) this.shark.update(dt, sharkTarget, this.events, phaseParams.stage);
+      if (sharkTarget && !(this.mode && this.mode.noShark) && !graceNow) this.shark.update(dt, sharkTarget, this.events, phaseParams.stage);
       if (this.shark.pendingShake > 0) {
         this.camera.addShake(this.shark.pendingShake);
         this.shark.pendingShake = 0;
@@ -6962,7 +6971,7 @@ export class Game {
           ? { x: this.storm.cx, y: this.storm.cy }
           : { x: this.mapGen.map.center.x, y: this.mapGen.map.center.y };
         
-        if (!this.online) this.boss.update(dt, alive, this.events, this.director.time, anchor);
+        if (!this.online && !graceNow) this.boss.update(dt, alive, this.events, this.director.time, anchor);
         this._updateBossHurt(dt);
         if (this.boss.pendingShake > 0) {
           

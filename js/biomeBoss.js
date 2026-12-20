@@ -471,14 +471,19 @@ export class BiomeBoss {
     for (const s of alive) {
       const dx = s.x - this.x, dy = s.y - this.y;
       const dist = Math.hypot(dx, dy);
-      if (dist < cfg.inner || dist > cfg.radius) continue;
+      if (dist > cfg.radius) continue;
       const a = Math.atan2(dy, dx);
       let hit = false;
-      for (const off of offs) {
-        if (Math.abs(angDiff(a, this.aim + off)) <= cfg.arc) { hit = true; break; }
+      if (dist < cfg.inner) {
+        // P22-Q07：内圈不再是安全区——贴脸会被礁壳震击；只能力竭期贴核心
+        hit = true;
+        eventsPush(this, { type: 'bossInnerShock', x: this.x, y: this.y, radius: cfg.inner, move: atk, bossType: this.type });
+      } else {
+        for (const off of offs) {
+          if (Math.abs(angDiff(a, this.aim + off)) <= cfg.arc) { hit = true; break; }
+        }
+        if (hit && this._coralBlocked(this.x, this.y, s.x, s.y)) hit = false;
       }
-      
-      if (hit && this._coralBlocked(this.x, this.y, s.x, s.y)) hit = false;
       if (hit) this._hit(s, d.damage, events, 'boss', atk);
     }
   }
@@ -539,6 +544,8 @@ export class BiomeBoss {
     this.state = 'recover';
     this.timer = recover;
     this._hintedRecover = false;
+    // P22-Q07：力竭窗口火势回落（清掉残留火区），保证贴核心输出安全
+    this.fires.length = 0;
     if (this.archetype === 'glacier') this.charge = null;
   }
 
@@ -590,13 +597,19 @@ export class BiomeBoss {
       
       for (const L of huts) {
         if (!L.burnt && Math.hypot(L.x - c.x, L.y - c.y) < F.igniteHut) {
-          L.burning = Math.max(4.2, L.burning || 0);
-          L.burnMax = 4.2;
-          L.burnAge = 0;
-          L.spreadDone = false;
+          this._warnHut(L, events);
         }
       }
     }
+  }
+
+  _warnHut(L, events) {
+    if (!L || L.burnt || L.burning > 0 || (L.burnWarn || 0) > 0) return false;
+    const w = (this.def.fire && this.def.fire.hutWarn) || 1.2;
+    L.burnWarn = w;
+    L.burnWarnMax = w;
+    eventsPush(this, { type: 'hutWarn', x: L.x, y: L.y, radius: 96, warn: w, bossType: this.type });
+    return true;
   }
 
   _wallStrike(events, alive) {
@@ -696,13 +709,17 @@ export class BiomeBoss {
       }
     }
     
+    // P22-Q07：渔屋点燃前先亮 1.2s 红圈预警；这里不再直接扣血（燃烧伤害由地图海况带来源事件结算）
     const huts = (this.map.fx && this.map.fx.huts) || [];
     for (const L of huts) {
-      if (!(L.burning > 0)) continue;
-      for (const s of alive) {
-        if (Math.hypot(s.x - L.x, s.y - L.y) < 92 + s.radius) {
-          s.hp -= 1.4 * dt * CONFIG.ship.dmgTaken;
-        }
+      if (!((L.burnWarn || 0) > 0)) continue;
+      L.burnWarn = Math.max(0, L.burnWarn - dt);
+      if (L.burnWarn <= 0 && !L.burnt && !(L.burning > 0)) {
+        L.burning = 4.2;
+        L.burnMax = 4.2;
+        L.burnAge = 0;
+        L.spreadDone = false;
+        eventsPush(this, { type: 'hutIgnite', x: L.x, y: L.y, radius: 96, bossType: this.type });
       }
     }
     
@@ -741,7 +758,7 @@ export class BiomeBoss {
       const n = Math.max(1, p2.extraFloes || 1);
       for (let i = 0; i < n; i++) this._addFloe(this.rocksAdded.length, 4);
     } else if (this.type === 'village') {
-      this._igniteHutsNear(ISLES_GOLD.boss.enrageIgniteHuts + (p2.extraIgniteHuts || 0));
+      this._igniteHutsNear(ISLES_GOLD.boss.enrageIgniteHuts + (p2.extraIgniteHuts || 0), events);
     } else if (this.type === 'graveyard') this._shiftWrecks();
     else if (this.type === 'trench') this._collapseRim(alive || []);
     this.pendingShake = d.shake;
@@ -837,18 +854,13 @@ export class BiomeBoss {
   }
 
   
-  _igniteHutsNear(n) {
+  _igniteHutsNear(n, events) {
     const huts = (this.map.fx && this.map.fx.huts) || [];
     const near = huts
-      .filter((L) => L && !L.burnt && !(L.burning > 0))
+      .filter((L) => L && !L.burnt && !(L.burning > 0) && !((L.burnWarn || 0) > 0))
       .sort((a, b) => Math.hypot(a.x - this.x, a.y - this.y) - Math.hypot(b.x - this.x, b.y - this.y))
       .slice(0, Math.max(0, n | 0));
-    for (const L of near) {
-      L.burning = 4.2;
-      L.burnMax = 4.2;
-      L.burnAge = 0;
-      L.spreadDone = false;
-    }
+    for (const L of near) this._warnHut(L, events);
     return near.length;
   }
 
@@ -1080,9 +1092,16 @@ export class BiomeBoss {
       }
       
       ctx.save();
-      ctx.strokeStyle = hexA(WARN.verd, 0.55);
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([6, 6]);
+      // P22-Q07：内圈改为红色震击预警（不再是绿色安全圈）
+      ctx.globalAlpha = 0.16 + 0.12 * k;
+      ctx.fillStyle = WARN.danger;
+      ctx.beginPath();
+      ctx.arc(0, 0, cfg.inner, 0, TWO_PI);
+      ctx.fill();
+      ctx.globalAlpha = 0.72 + 0.22 * k;
+      ctx.strokeStyle = WARN.danger;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([7, 6]);
       ctx.beginPath();
       ctx.arc(0, 0, cfg.inner, 0, TWO_PI);
       ctx.stroke();
@@ -1264,6 +1283,23 @@ export class BiomeBoss {
   }
 
   _drawHazards(ctx, cam, t) {
+    if (this.type === 'village') {
+      const huts = (this.map.fx && this.map.fx.huts) || [];
+      for (const L of huts) {
+        if (!((L.burnWarn || 0) > 0)) continue;
+        const x = L.x - cam.x, y = L.y - cam.y;
+        const k = 1 - L.burnWarn / Math.max(0.01, L.burnWarnMax || 1.2);
+        dangerDisc(ctx, x, y, 96, 96, { t, phase: (L.x * 0.01 + L.y * 0.013), lw: 2.8, hatchGap: 10, alpha: 0.62 + 0.34 * k });
+        ctx.save();
+        ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = WARN.danger;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(x, y, 96, -Math.PI / 2, -Math.PI / 2 + TWO_PI * k);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
     
     for (const f of this.fires) {
       const x = f.x - cam.x, y = f.y - cam.y;
