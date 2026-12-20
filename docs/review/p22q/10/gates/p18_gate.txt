@@ -1,4 +1,4 @@
-P18 门禁 · 服务 http://127.0.0.1:36355
+P18 门禁 · 服务 http://127.0.0.1:49047
 
 [1] 升级：单次升级单面板 / 两次选择 / 旧 bug 回归
   PASS    升级.单次升级单面板 + 两次选择  panels=1 picks=1 choices=[3]
@@ -29,11 +29,7 @@ P18 门禁 · 服务 http://127.0.0.1:36355
   PASS    存档.损坏/未来版本回落默认  {'runs': 0, 'metaRelics': 0, 'worldV': 2, 'worldIsles': 'unknown'}
 
 [6] 无 WebGL 降级
-  BLOCKED 环境.无 WebGL 可完成一局 [dep:B1-6]  HEAD 仍未合入无 WebGL 兜底：TypeError: Cannot read properties of undefined (reading 'render')
-    at ContractGame.render (http://127.0.0.1:36355/js/game.js:8632:18)
-    at ContractGame.render (http://127.0.0.1:36355/js/worldgame.js:223:11)
-    at ContractGame.render (http://127.0.0.1:36355/js/contracts.js:890:11)
-    at eval (
+  PASS    环境.无 WebGL 可完成一局  players=1 scene=game
 
 [7] 648 驱动可复跑 / 包体隔离
   PASS    仿真.648 驱动可运行且同种子可复现  version=p18-d2-sim-1 win=True same=True missing=[]
@@ -43,10 +39,6 @@ P18 门禁 · 服务 http://127.0.0.1:36355
   PASS    B4.新内容数据/机制/入口  被动 11 / 道具 15 / 敌人 12; 问题=[]
 
 ========================================================================
-P18 门禁汇总：PASS 21 / FAIL 0 / BLOCKED 1
-  BLOCKED 环境.无 WebGL 可完成一局 [dep:B1-6]  HEAD 仍未合入无 WebGL 兜底：TypeError: Cannot read properties of undefined (reading 'render')
-    at ContractGame.render (http://127.0.0.1:36355/js/game.js:8632:18)
-    at ContractGame.render (http://127.0.0.1:36355/js/worldgame.js:223:11)
-    at C
+P18 门禁汇总：PASS 22 / FAIL 0 / BLOCKED 0
 ========================================================================
 EXIT=0
