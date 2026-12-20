@@ -1,0 +1,439 @@
+{
+  "html": "/tmp/pkg-int/ocean-playtest-p22q/ocean-roguelike.html",
+  "url": "file:///tmp/pkg-int/ocean-playtest-p22q/ocean-roguelike.html?seed=sim1&tlm=off",
+  "startedAt": "2026-12-20 17:44:52",
+  "ok": true,
+  "worldReadySec": 2.44,
+  "content": {
+    "ships": [
+      "sail",
+      "ram",
+      "lantern",
+      "ship_icebreaker",
+      "ship_fisher"
+    ],
+    "shipFeatures": [
+      {
+        "id": "sail",
+        "feature": "顺浪时舷炮每轮追射一轮"
+      },
+      {
+        "id": "ram",
+        "feature": "船首±60°撞角×1.5；侧后受撞×1.25"
+      },
+      {
+        "id": "lantern",
+        "feature": "灯域内饵鱼贴船不伤船并被灼烧；危险鱼除外"
+      },
+      {
+        "id": "ship_icebreaker",
+        "feature": "冲刺沿途撞开鱼群并冻缓"
+      },
+      {
+        "id": "ship_fisher",
+        "feature": "行驶时船尾留下渔火点燃追兵"
+      }
+    ],
+    "modes": [
+      {
+        "id": "solo",
+        "name": "单人清图"
+      },
+      {
+        "id": "coop",
+        "name": "同屏双人"
+      },
+      {
+        "id": "boss_rush",
+        "name": "海王试炼"
+      },
+      {
+        "id": "daily_tide",
+        "name": "每日潮汐"
+      },
+      {
+        "id": "endless",
+        "name": "无尽航行"
+      },
+      {
+        "id": "challenge:no_supply",
+        "name": "断粮航线"
+      },
+      {
+        "id": "challenge:bare_hull",
+        "name": "残躯试航"
+      }
+    ],
+    "codexGroups": {
+      "fish": 12,
+      "boss": 5,
+      "weapons": 18,
+      "passives": 11,
+      "evolutions": 22,
+      "items": 15,
+      "maps": 8,
+      "total": 91
+    },
+    "codexTotal": {
+      "got": 0,
+      "total": 91,
+      "pct": 0
+    },
+    "contractOrder": null,
+    "activeContractIds": null
+  },
+  "menu": {
+    "scene": "menu",
+    "modes": [
+      "单人清图",
+      "同屏双人",
+      "海王试炼",
+      "每日潮汐",
+      "无尽航行",
+      "断粮航线",
+      "残躯试航"
+    ],
+    "ships": [
+      "帆船",
+      "撞角船",
+      "灯船",
+      "破冰号",
+      "渔火号"
+    ],
+    "startBtn": true,
+    "guideText": ""
+  },
+  "afterStartClick": {
+    "scene": "menu",
+    "players": 1,
+    "showPrep": true,
+    "mapStyle": "isles"
+  },
+  "afterPrepGo": {
+    "scene": "game",
+    "players": 1,
+    "showPrep": false,
+    "mapStyle": "isles"
+  },
+  "afterPrepTap": {
+    "scene": "game",
+    "players": 1,
+    "showPrep": false
+  },
+  "fullRun": {
+    "ok": true,
+    "scene": "result",
+    "time": 180,
+    "win": true,
+    "score": 9910,
+    "kills": 671,
+    "level": 10,
+    "evoNames": [
+      "连环炮阵"
+    ],
+    "mapStyle": "isles",
+    "meta": {
+      "events": [
+        {
+          "t": 101.8,
+          "kind": "encounter"
+        }
+      ],
+      "contracts": [
+        {
+          "t": 35,
+          "id": "sacrifice",
+          "decision": "reject"
+        },
+        {
+          "t": 55,
+          "id": "heavyTide",
+          "decision": "reject"
+        },
+        {
+          "t": 70,
+          "id": "calmSea",
+          "decision": "reject"
+        }
+      ],
+      "firstUpgrade": 46,
+      "firstEvo": {
+        "t": 80,
+        "title": "保底进化 · 连环炮阵"
+      },
+      "firstHull": {
+        "t": 76.6,
+        "title": "反震护舷"
+      },
+      "firstEncounter": {
+        "t": 101.8,
+        "title": "撬开暗格"
+      },
+      "boss": {
+        "t": 140,
+        "type": "village",
+        "name": "焚村海妖"
+      }
+    },
+    "resultActive": true,
+    "nextStep": null
+  },
+  "runSec": 2.19,
+  "modes": {
+    "modes": [
+      {
+        "id": "solo",
+        "name": "单人清图"
+      },
+      {
+        "id": "coop",
+        "name": "同屏双人"
+      },
+      {
+        "id": "boss_rush",
+        "name": "海王试炼"
+      },
+      {
+        "id": "daily_tide",
+        "name": "每日潮汐"
+      },
+      {
+        "id": "endless",
+        "name": "无尽航行"
+      },
+      {
+        "id": "challenge:no_supply",
+        "name": "断粮航线"
+      },
+      {
+        "id": "challenge:bare_hull",
+        "name": "残躯试航"
+      }
+    ],
+    "results": {
+      "solo": {
+        "id": "solo",
+        "scene": "game",
+        "players": 1,
+        "mapStyle": "isles",
+        "shipId": "sail",
+        "rule": "sail_riding",
+        "modeId": "solo",
+        "err": ""
+      },
+      "coop": {
+        "id": "coop",
+        "scene": "game",
+        "players": 2,
+        "mapStyle": "isles",
+        "shipId": "sail",
+        "rule": "sail_riding",
+        "modeId": "coop",
+        "err": ""
+      },
+      "boss_rush": {
+        "id": "boss_rush",
+        "scene": "game",
+        "players": 1,
+        "mapStyle": "isles",
+        "shipId": "sail",
+        "rule": "sail_riding",
+        "modeId": "boss_rush",
+        "err": ""
+      },
+      "daily_tide": {
+        "id": "daily_tide",
+        "scene": "game",
+        "players": 1,
+        "mapStyle": "abyss",
+        "shipId": "sail",
+        "rule": "sail_riding",
+        "modeId": "daily_tide",
+        "err": ""
+      },
+      "endless": {
+        "id": "endless",
+        "scene": "game",
+        "players": 1,
+        "mapStyle": "abyss",
+        "shipId": "sail",
+        "rule": "sail_riding",
+        "modeId": "endless",
+        "err": ""
+      },
+      "challenge:no_supply": {
+        "id": "challenge:no_supply",
+        "scene": "game",
+        "players": 1,
+        "mapStyle": "abyss",
+        "shipId": "sail",
+        "rule": "sail_riding",
+        "modeId": "challenge:no_supply",
+        "err": ""
+      },
+      "challenge:bare_hull": {
+        "id": "challenge:bare_hull",
+        "scene": "game",
+        "players": 1,
+        "mapStyle": "abyss",
+        "shipId": "sail",
+        "rule": "sail_riding",
+        "modeId": "challenge:bare_hull",
+        "err": ""
+      }
+    }
+  },
+  "maps": {
+    "isles": {
+      "seed": "sim1",
+      "got": "isles",
+      "ok": true
+    },
+    "lagoon": {
+      "seed": "sim2",
+      "got": "lagoon",
+      "ok": true
+    },
+    "abyss": {
+      "seed": "sim3",
+      "got": "abyss",
+      "ok": true
+    },
+    "vortex": {
+      "seed": "sim6",
+      "got": "vortex",
+      "ok": true
+    },
+    "strait": {
+      "seed": "sim16",
+      "got": "strait",
+      "ok": true
+    }
+  },
+  "errs": [],
+  "requests": [
+    "file:///tmp/pkg-int/ocean-playtest-p22q/ocean-roguelike.html?seed=sim1&tlm=off"
+  ],
+  "externalRequests": [],
+  "ships": {
+    "sail": {
+      "selected": "sail",
+      "got": "sail",
+      "rule": "sail_riding",
+      "stage1": 1,
+      "scale1": 0.56,
+      "stage2": 2,
+      "scale2": 0.84,
+      "stage3": 3,
+      "scale3": 1.12
+    },
+    "ram": {
+      "selected": "ram",
+      "got": "ram",
+      "rule": "ram_bow",
+      "stage1": 1,
+      "scale1": 0.56,
+      "stage2": 2,
+      "scale2": 0.84,
+      "stage3": 3,
+      "scale3": 1.12
+    },
+    "lantern": {
+      "selected": "lantern",
+      "got": "lantern",
+      "rule": "lantern_ward",
+      "stage1": 1,
+      "scale1": 0.56,
+      "stage2": 2,
+      "scale2": 0.84,
+      "stage3": 3,
+      "scale3": 1.12
+    },
+    "ship_icebreaker": {
+      "selected": "ship_icebreaker",
+      "got": "ship_icebreaker",
+      "rule": "icebreaker_dash",
+      "stage1": 1,
+      "scale1": 0.56,
+      "stage2": 2,
+      "scale2": 0.84,
+      "stage3": 3,
+      "scale3": 1.12
+    },
+    "ship_fisher": {
+      "selected": "ship_fisher",
+      "got": "ship_fisher",
+      "rule": "fisher_trail",
+      "stage1": 1,
+      "scale1": 0.56,
+      "stage2": 2,
+      "scale2": 0.84,
+      "stage3": 3,
+      "scale3": 1.12
+    }
+  },
+  "shipsErrs": [],
+  "oldSaves": {
+    "era-a-legacy-ocean.json": {
+      "label": "旧档A·改名日前(ocean_* v3 + meta v1)",
+      "state": {
+        "scene": "menu",
+        "metaRelics": 120,
+        "careerRuns": 8,
+        "archiveRuns": null,
+        "archiveRaw": "{\"v\":2,\"runs\":8,\"wins\":4,\"bestKills\":180,\"bestScore\":24000,\"bestTime\":175.2,\"bossKills\":2,\"fish\":{},\"bosses\":{},\"weapons\":{},\"evolutions\":{},\"items\":{},\"maps\":{},\"ach\":{},\"challenge\":{},\"mastery\":{},\"tide\":{},\"contracts\":0,\"endgame\":{\"abyss\":{\"runs\":0,\"clears\":0,\"bestScore\":0,\"bestTime\":0,\"bestKills\":0},\"eye\":{\"runs\":0,\"clears\":0,\"bestScore\":0,\"bestTime\":0,\"bestKills\":0},\"eyeUnlocked\":false},\"updatedAt\":0}",
+        "careerRaw": "{\"v\":3,\"runs\":8,\"wins\":4,\"bestKills\":180,\"bestScore\":24000,\"bestTime\":175.2,\"bossKills\":2}",
+        "saveNotice": "",
+        "worldReady": true
+      },
+      "errs": []
+    },
+    "era-b-career-v5.json": {
+      "label": "旧档B·新键生涯v5(无archive)",
+      "state": {
+        "scene": "menu",
+        "metaRelics": 60,
+        "careerRuns": 5,
+        "archiveRuns": null,
+        "archiveRaw": "{\"v\":2,\"runs\":5,\"wins\":2,\"bestKills\":90,\"bestScore\":11000,\"bestTime\":150,\"bossKills\":1,\"fish\":{},\"bosses\":{},\"weapons\":{},\"evolutions\":{},\"items\":{},\"maps\":{},\"ach\":{},\"challenge\":{},\"mastery\":{},\"tide\":{},\"contracts\":0,\"endgame\":{\"abyss\":{\"runs\":0,\"clears\":0,\"bestScore\":0,\"bestTime\":0,\"bestKills\":0},\"eye\":{\"runs\":0,\"clears\":0,\"bestScore\":0,\"bestTime\":0,\"bestKills\":0},\"eyeUnlocked\":false},\"updatedAt\":0}",
+        "careerRaw": {
+          "v": 5,
+          "runs": 5,
+          "wins": 2,
+          "bestKills": 90,
+          "bestScore": 11000,
+          "bestTime": 150,
+          "bossKills": 1,
+          "deathsByCause": {
+            "shark": 2
+          },
+          "seenW": [
+            "broadside",
+            "lightning"
+          ],
+          "seenE": [
+            "风暴之心"
+          ]
+        },
+        "saveNotice": "",
+        "worldReady": true
+      },
+      "errs": []
+    },
+    "era-c-archive-v1-conflict.json": {
+      "label": "旧档C·archive v1 与 career v5 冲突",
+      "state": {
+        "scene": "menu",
+        "metaRelics": 0,
+        "careerRuns": 8,
+        "archiveRuns": null,
+        "archiveRaw": "{\"v\":2,\"runs\":8,\"wins\":4,\"bestKills\":99,\"bestScore\":13000,\"bestTime\":170,\"bossKills\":3,\"fish\":{\"common\":9,\"swift\":2},\"bosses\":{\"reef\":1},\"weapons\":{\"broadside\":4,\"anchor\":2,\"ballista\":1},\"evolutions\":{\"连环炮阵\":1,\"鲸骨巨叉\":1},\"items\":{\"repair\":2},\"maps\":{\"lagoon\":3},\"ach\":{\"first_win\":{\"at\":1700000000000,\"run\":2},\"veteran\":{\"at\":1700000000001,\"run\":7}},\"challenge\":{\"challenge:no_supply\":{\"clears\":1,\"runs\":2,\"bestTime\":120,\"bestKills\":50}},\"mastery\":{},\"tide\":{},\"contracts\":0,\"endgame\":{\"abyss\":{\"runs\":0,\"clears\":0,\"bestScore\":0,\"bestTime\":0,\"bestKills\":0},\"eye\":{\"runs\":0,\"clears\":0,\"bestScore\":0,\"bestTime\":0,\"bestKills\":0},\"eyeUnlocked\":false},\"updatedAt\":0}",
+        "careerRaw": "{\"v\":5,\"runs\":8,\"wins\":4,\"bestKills\":99,\"bestScore\":13000,\"bestTime\":170,\"bestCombo\":0,\"bestDps\":0,\"deathsByCause\":{},\"bossKills\":3,\"streak\":0,\"bestStreak\":0,\"recent\":[],\"seenW\":[\"broadside\"],\"seenE\":[],\"seenAll\":false,\"updatedAt\":1797759910840}",
+        "saveNotice": "",
+        "worldReady": true
+      },
+      "errs": []
+    }
+  },
+  "finishedAt": "2026-12-20 17:45:12"
+}

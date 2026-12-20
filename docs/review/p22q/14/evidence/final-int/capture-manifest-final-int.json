@@ -1,0 +1,216 @@
+{
+  "tag": "final-int",
+  "root": "/workspace",
+  "shots": [
+    {
+      "screen": "menu",
+      "name": "menu",
+      "viewport": "1280x720",
+      "file": "menu_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "menu",
+      "name": "menu",
+      "viewport": "960x540",
+      "file": "menu_960x540.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 960,
+        "vh": 540
+      }
+    },
+    {
+      "screen": "menu",
+      "name": "menu",
+      "viewport": "844x390",
+      "file": "menu_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "menu",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "battle",
+      "name": "battle",
+      "viewport": "1280x720",
+      "file": "battle_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "battle",
+      "name": "battle",
+      "viewport": "960x540",
+      "file": "battle_960x540.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 960,
+        "vh": 540
+      }
+    },
+    {
+      "screen": "battle",
+      "name": "battle",
+      "viewport": "844x390",
+      "file": "battle_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "levelup",
+      "name": "levelup",
+      "viewport": "1280x720",
+      "file": "levelup_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "levelup",
+      "name": "levelup",
+      "viewport": "960x540",
+      "file": "levelup_960x540.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 960,
+        "vh": 540
+      }
+    },
+    {
+      "screen": "levelup",
+      "name": "levelup",
+      "viewport": "844x390",
+      "file": "levelup_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "result",
+      "name": "result",
+      "viewport": "1280x720",
+      "file": "result_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "result",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "result",
+      "name": "result",
+      "viewport": "960x540",
+      "file": "result_960x540.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "result",
+        "err": "",
+        "vw": 960,
+        "vh": 540
+      }
+    },
+    {
+      "screen": "result",
+      "name": "result",
+      "viewport": "844x390",
+      "file": "result_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "result",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    },
+    {
+      "screen": "contract",
+      "name": "contract",
+      "viewport": "1280x720",
+      "file": "contract_1280x720.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 1280,
+        "vh": 720
+      }
+    },
+    {
+      "screen": "contract",
+      "name": "contract",
+      "viewport": "960x540",
+      "file": "contract_960x540.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 960,
+        "vh": 540
+      }
+    },
+    {
+      "screen": "contract",
+      "name": "contract",
+      "viewport": "844x390",
+      "file": "contract_844x390.png",
+      "opts": {},
+      "errs": [],
+      "state": {
+        "scene": "game",
+        "err": "",
+        "vw": 844,
+        "vh": 390
+      }
+    }
+  ]
+}

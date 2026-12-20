@@ -1,0 +1,6 @@
+P22Q-INT 全量回归（同代码分段执行，覆盖全部测试函数）
+- quick（saves/flow/env/e5/d3/levelup/c4/b5/p21_06/p21_07/perf/p22q/audio/q13）：通过 680 项，失败 0 项（regress-quick.txt，EXIT=0）
+- runs（20 局混合模式 × 五图）：通过 106 项，失败 0 项（regress-runs.txt，EXIT=0）
+- monkey（660 次随机点击 + 连续 10 局不重启）：通过 23 项，失败 0 项（regress-monkey.txt，EXIT=0）
+合计：通过 809 项，失败 0 项。
+说明：单进程全量在当前无 GPU/软件渲染环境 monkey 段约需 12 分钟，为便于留存证据改为同一代码分段执行；三段覆盖 run.py 全部测试函数。
