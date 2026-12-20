@@ -44,8 +44,8 @@
 - `node tools/build-gate.mjs --skip-sim`：PASS
 - `npm run check:text`：PASS（33 项）
 - `npm run check:pack`：PASS
-- `python3 tools/p18_gate.py`：见 `gates/p18_gate.txt`
-- `python3 tools/regress/run.py`：见 `gates/regress-full.txt`
+- `python3 tools/p18_gate.py`：PASS 22 / FAIL 0 / BLOCKED 0（`gates/p18_gate.txt`）
+- `python3 tools/regress/run.py`：通过 737 项 / 失败 0 项（`gates/regress-full.txt`，单独运行）
 - 648（`results-p22q09-648.json` / `summary-p22q09-648.json`）：items **89.5%**（89–93 窗口）/ noitems **61.1%**（59–63 窗口）/ 依赖差 **28.4pp**（≤30）/ 0 错误；全局去重核心构筑 101。
   - 事件分支改造曾把 noitems 抬到 65.1%；经事件风险/持续收益收紧 + `pressure` 中后段小幅补偿 + 道具重做强度校准后收回窗口。items 89.5 / noitems 61.1 / gap 28.4 全部落窗。
 
