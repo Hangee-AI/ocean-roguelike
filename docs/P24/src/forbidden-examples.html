@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  @font-face { font-family:'NuChao Serif'; src:url('../../../assets/fonts/nuchao-serif-title.woff2') format('woff2'); font-weight:700; }
+  @font-face { font-family:'NuChao Sans'; src:url('../../../assets/fonts/nuchao-sans-body.woff2') format('woff2'); font-weight:400; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:1600px; background:#06161B; }
+  body { font-family:'NuChao Sans','Noto Sans CJK SC',sans-serif; color:#F0E6D2; }
+  .board { position:relative; width:1600px; padding:36px 44px 34px; background:
+    radial-gradient(60% 40% at 10% 0%, rgba(26,79,77,.32), transparent 66%),
+    linear-gradient(180deg,#0A2228,#071B1F 54%,#041316); overflow:hidden; }
+  .grain { position:absolute; inset:-10%; opacity:.07; mix-blend-mode:overlay; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .content { position:relative; z-index:1; }
+  .kick { font-size:9px; letter-spacing:2.6px; color:#F0C36A; font-weight:700; }
+  h1 { margin-top:7px; font-family:'NuChao Serif','Noto Serif CJK SC',serif; font-size:32px; letter-spacing:.08em; }
+  .lead { margin-top:7px; font-size:11px; color:#B7AC96; line-height:1.6; letter-spacing:.04em; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:20px; }
+  .bad { border:1px solid rgba(201,75,58,.55); border-radius:8px; overflow:hidden; background:rgba(10,31,37,.75); box-shadow:0 3px 0 rgba(2,10,12,.6); }
+  .bad .demo { position:relative; height:220px; overflow:hidden; }
+  .bad .meta { padding:12px 13px 13px; border-top:1px solid rgba(201,75,58,.32); }
+  .bad h3 { font-family:'NuChao Serif','Noto Serif CJK SC',serif; font-size:17px; color:#F3B2A2; letter-spacing:.05em; display:flex; align-items:center; justify-content:space-between; }
+  .stamp { font-size:9px; letter-spacing:.12em; padding:2px 7px; border:1px solid #C94B3A; color:#F3B2A2; border-radius:3px; }
+  .bad p { margin-top:6px; font-size:10px; color:#C9BEA6; line-height:1.55; }
+  .bad p b { color:#F0E6D2; font-weight:400; }
+  .bad .fix { margin-top:7px; padding-top:6px; border-top:1px dashed rgba(240,230,210,.16); font-size:9.5px; color:#7FB8AE; line-height:1.5; }
+  .demo-paper { background:#E8DDC4; }
+  .demo-glyph { background:linear-gradient(180deg,#0E2A2F,#0A1F25); padding:16px; display:grid; grid-template-columns:repeat(4,1fr); gap:9px; align-content:center; }
+  .glyph-box { height:70px; border-radius:5px; background:#F0E6D2; color:#10262B; display:flex; align-items:center; justify-content:center; font-family:'Noto Sans CJK SC',sans-serif; font-size:32px; font-weight:700; }
+  .glyph-box.dark { background:#123B3B; color:#F0E6D2; }
+  .demo-sat { background:linear-gradient(135deg,#FF00A8 0%,#00FFD5 52%,#FFE600 100%); padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .sat-block { height:54px; border-radius:6px; background:#FF2D00; }
+  .sat-block:nth-child(2) { background:#00FF66; }
+  .sat-block:nth-child(3) { background:#FF00FF; }
+  .demo-empty { background:#0C2429; padding:16px; display:grid; grid-template-columns:1fr 1fr; gap:10px; align-content:center; }
+  .empty-box { height:78px; border:2px dashed rgba(240,230,210,.34); border-radius:4px; display:flex; align-items:center; justify-content:center; color:#8C8472; font-size:11px; letter-spacing:.08em; }
+  .ok-row { margin-top:16px; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .ok { border:1px solid rgba(127,184,174,.42); border-radius:8px; background:rgba(10,31,37,.75); overflow:hidden; }
+  .ok .thumb { height:148px; overflow:hidden; background:#06161B; }
+  .ok .thumb img { width:100%; height:100%; object-fit:cover; }
+  .ok .body { padding:9px 12px 11px; }
+  .ok .t { font-family:'NuChao Serif','Noto Serif CJK SC',serif; font-size:14px; color:#CFE8E2; letter-spacing:.04em; }
+  .ok .d { margin-top:4px; font-size:9px; color:#B7AC96; line-height:1.5; }
+  .sec { margin-top:24px; display:flex; align-items:baseline; gap:10px; }
+  .sec .n { font-family:'NuChao Serif','Noto Serif CJK SC',serif; font-size:18px; color:#F0C36A; }
+  .sec .t { font-family:'NuChao Serif','Noto Serif CJK SC',serif; font-size:18px; letter-spacing:.06em; }
+  .sec .d { font-size:9.5px; color:#B7AC96; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="grain"></div>
+  <div class="content">
+    <div class="kick">P24-01 · ART BIBLE V2 · 禁止样式示例</div>
+    <h1>四种必须避免的画面与 UI 反例</h1>
+    <div class="lead">主线画风唯一口径：P22Q-INT 主菜单「暗黑海面 + 老英雄船 + 暖灯火 + 骨白题签」。P24 新资产必须与之同源；以下四类出现任一即判不合格。</div>
+
+    <div class="grid">
+      <div class="bad">
+        <div class="demo demo-paper">
+          <svg viewBox="0 0 380 220" width="100%" height="100%">
+            <rect width="380" height="220" fill="#E8DDC4"/>
+            <path d="M0 158 Q 95 138 190 156 T 380 150 L380 220 L0 220 Z" fill="#6FAF98"/>
+            <path d="M94 150 L 292 150 L 262 184 L 122 184 Z" fill="#2F6F69"/>
+            <path d="M188 148 L 188 62 L 258 132 L 188 132 Z" fill="#E9DEC6"/>
+            <path d="M188 148 L 188 62 L 128 132 L 188 132 Z" fill="#D5C8AD"/>
+            <path d="M152 84 L 152 140 M136 110 L 168 110" stroke="#2F6F69" stroke-width="3"/>
+            <circle cx="270" cy="152" r="7" fill="#C94B3A"/>
+            <path d="M40 66 L 78 44 L 116 66 L 100 98 L 56 98 Z" fill="#C94B3A"/>
+            <path d="M318 74 L 350 44 L 382 74 L 366 104 L 334 104 Z" fill="#D9A441"/>
+            <rect x="20" y="20" width="120" height="14" fill="#6FAF98"/>
+            <rect x="20" y="40" width="74" height="10" fill="#2F6F69"/>
+          </svg>
+        </div>
+        <div class="meta"><h3>扁平纸面剪影<span class="stamp">禁止</span></h3>
+          <p>P20 那套平涂纸面、无材质、无影调、几何色块的剪影船与扁平鱼形，<b>不得回混到 P24</b> 的主菜单、局内、图标和题签里。</p>
+          <div class="fix">正确：湿木 / 雾 / 金属 / 灯火材质；暗底上的体积光影与骨白轮廓光。见 asset-board。</div></div>
+      </div>
+      <div class="bad">
+        <div class="demo demo-glyph">
+          <div class="glyph-box">⚓</div><div class="glyph-box dark">帆</div>
+          <div class="glyph-box dark">炮</div><div class="glyph-box">螺</div>
+          <div class="glyph-box dark">A</div><div class="glyph-box">⚔</div>
+          <div class="glyph-box">★</div><div class="glyph-box dark">弩</div>
+        </div>
+        <div class="meta"><h3>字形 / 字母 / emoji 当图标<span class="stamp">禁止</span></h3>
+          <p>用「帆 / 炮 / 螺」单字、★、A、⚓ 或 emoji 充当武器/按钮/功能图标；或按钮只放一个汉字当图标。</p>
+          <div class="fix">正确：插画级图标（轮廓 + 材质 + 辨识度）或真正绘制路径的 SVG 图标；文字只做标签。</div></div>
+      </div>
+      <div class="bad">
+        <div class="demo demo-sat">
+          <div class="sat-block"></div><div class="sat-block"></div><div class="sat-block"></div>
+          <div style="height:24px;background:#00C8FF;border-radius:4px"></div>
+        </div>
+        <div class="meta"><h3>高饱和大色块 / 霓虹<span class="stamp">禁止</span></h3>
+          <p>荧光粉青黄、硬边高饱和渐变色块、霓虹外发光；以及亮底高饱和 UI，破坏暗海氛围与轮廓层级。</p>
+          <div class="fix">正确：低饱和深海墨青打底，琥珀只做焦点（≤10% 面积），朱红只做危险/弱点击破提示。</div></div>
+      </div>
+      <div class="bad">
+        <div class="demo demo-empty">
+          <div class="empty-box">TODO</div><div class="empty-box">LOGO</div>
+          <div class="empty-box">ICON</div><div class="empty-box">待补</div>
+        </div>
+        <div class="meta"><h3>空框占位 / Lorem<span class="stamp">禁止</span></h3>
+          <p>交付图里出现虚线空框、TODO、Lorem、待补文字、空白图标槽，或用「风格接近」的占位冒充成品。</p>
+          <div class="fix">正确：所有卡片/按钮/图标都填入真实武器名、真实数值与本包资产；做不到就写 BLOCKED。</div></div>
+      </div>
+    </div>
+
+    <div class="sec"><span class="n">✓</span><span class="t">合规画风示范（来自本包成品）</span><span class="d">暗底轮廓清楚 · 暖灯火焦点 · 湿木/珊瑚/骨白材质 · 无字形图标</span></div>
+    <div class="ok-row">
+      <div class="ok"><div class="thumb"><img src="../assets/ships/ship_sail_tier3.png" alt=""></div><div class="body"><div class="t">帆船第 3 阶 · 三帆成型</div><div class="d">骨白帆 / 琥珀灯 / 铜甲撞角，暗底轮廓分明。</div></div></div>
+      <div class="ok"><div class="thumb"><img src="../assets/boss/boss_reef_mother.png" alt=""></div><div class="body"><div class="t">珊瑚礁母 · 环礁的活体</div><div class="d">珊瑚材质 + 琥珀心核 + 朱红脉络，只做 Boss 焦点。</div></div></div>
+      <div class="ok"><div class="thumb"><img src="../assets/weapons/icon_evo_chain_battery.png" alt=""></div><div class="body"><div class="t">连环炮阵 · 插画级图标</div><div class="d">轮廓、湿木、青铜、炮口火齐全，无字形。</div></div></div>
+      <div class="ok"><div class="thumb"><img src="../assets/weapons/icon_evo_abyss_tide.png" alt=""></div><div class="body"><div class="t">深渊潮汐 · 插画级图标</div><div class="d">螺壳材质 + 四臂水涡，暗底高辨识。</div></div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

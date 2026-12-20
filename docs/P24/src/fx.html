@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="art" xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260"></svg>
+<script>
+const qs = new URLSearchParams(location.search);
+const kind = qs.get('kind') || 'broadside_projectile';
+const svg = document.getElementById('art');
+
+const defs = `
+<defs>
+  <filter id="rough" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="rough2" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="11" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="7" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="glowS" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="3.5" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="blur12"><feGaussianBlur stdDeviation="12"/></filter>
+  <radialGradient id="amberCore" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#FFF6DC"/><stop offset="28%" stop-color="#F0C36A"/>
+    <stop offset="62%" stop-color="#D9A441" stop-opacity=".8"/><stop offset="100%" stop-color="#C94B3A" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="vermCore" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#FFE9CC"/><stop offset="30%" stop-color="#E26A56"/>
+    <stop offset="64%" stop-color="#C94B3A" stop-opacity=".75"/><stop offset="100%" stop-color="#7E2A20" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="tealGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#CFE8E2" stop-opacity=".95"/><stop offset="42%" stop-color="#4A9E93" stop-opacity=".6"/>
+    <stop offset="100%" stop-color="#123B3B" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="trailAmber" x1="0" x2="1">
+    <stop offset="0%" stop-color="#D9A441" stop-opacity="0"/><stop offset="55%" stop-color="#D9A441" stop-opacity=".55"/>
+    <stop offset="100%" stop-color="#FFF0C6" stop-opacity=".95"/>
+  </linearGradient>
+  <linearGradient id="trailBone" x1="0" x2="1">
+    <stop offset="0%" stop-color="#F0E6D2" stop-opacity="0"/><stop offset="60%" stop-color="#F0E6D2" stop-opacity=".55"/>
+    <stop offset="100%" stop-color="#FFF7E4" stop-opacity=".95"/>
+  </linearGradient>
+  <linearGradient id="boltBody" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#F0E6D2"/><stop offset="48%" stop-color="#B7AC96"/><stop offset="100%" stop-color="#3C4A48"/>
+  </linearGradient>
+  <radialGradient id="smokeD" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#123B3B" stop-opacity=".55"/><stop offset="70%" stop-color="#0A1F25" stop-opacity=".3"/>
+    <stop offset="100%" stop-color="#06161B" stop-opacity="0"/>
+  </radialGradient>
+</defs>`;
+
+function star(cx, cy, rOuter, rInner, n, fill, extra = '') {
+  let pts = [];
+  for (let i = 0; i < n * 2; i++) {
+    const a = (Math.PI * i) / n - Math.PI / 2;
+    const r = i % 2 ? rInner : rOuter;
+    const jitter = (i % 3 === 0 ? 0.82 : 1) * (i % 2 ? 0.9 : 1);
+    pts.push(`${(cx + Math.cos(a) * r * jitter).toFixed(1)},${(cy + Math.sin(a) * r * jitter).toFixed(1)}`);
+  }
+  return `<polygon points="${pts.join(' ')}" fill="${fill}" ${extra}/>`;
+}
+function dots(list, fill, rBase = 2.2) {
+  return list.map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${(r || rBase) * (0.7 + (i % 3) * 0.22)}" fill="${fill}" opacity="${0.45 + (i % 4) * 0.14}"/>`).join('');
+}
+function smoke(cx, cy, w, h, op = 0.5, seed = 0) {
+  return `<g filter="url(#rough)" opacity="${op}">
+    <ellipse cx="${cx}" cy="${cy}" rx="${w}" ry="${h}" fill="url(#smokeD)"/>
+    <ellipse cx="${cx - w * 0.32}" cy="${cy - h * 0.25}" rx="${w * 0.55}" ry="${h * 0.7}" fill="#1A4F4D" opacity=".28"/>
+    <ellipse cx="${cx + w * 0.28}" cy="${cy + h * 0.18}" rx="${w * 0.5}" ry="${h * 0.6}" fill="#0E2A2F" opacity=".34"/>
+  </g>`;
+}
+function frameWrap(i, inner) {
+  return `<g transform="translate(${i * 300},0)">${inner}</g>`;
+}
+
+const builders = {
+  broadside_projectile: () => [
+    // 0 muzzle blast
+    frameWrap(0, `
+      ${smoke(138, 138, 68, 42, 0.55)}
+      <g filter="url(#glow)">
+        <circle cx="72" cy="136" r="58" fill="url(#amberCore)"/>
+        ${star(72, 136, 64, 21, 9, '#F0C36A', 'opacity=".92" filter="url(#rough2)"')}
+        ${star(72, 136, 38, 12, 7, '#FFF6DC', 'opacity=".96"')}
+      </g>
+      ${dots([[120, 108, 3], [135, 164, 2.4], [151, 120, 2], [108, 177, 2.2], [162, 146, 1.8], [46, 104, 2.4]], '#F0C36A')}
+    `),
+    // 1 two shots depart
+    frameWrap(1, `
+      ${smoke(72, 138, 55, 34, 0.38)}
+      <g filter="url(#glowS)">
+        <ellipse cx="128" cy="140" rx="70" ry="7" fill="url(#trailAmber)" opacity=".8"/>
+        <ellipse cx="140" cy="112" rx="58" ry="5" fill="url(#trailAmber)" opacity=".65"/>
+      </g>
+      <circle cx="188" cy="138" r="13" fill="#1A2A2E" stroke="#C9BEA6" stroke-width="1.6"/>
+      <circle cx="184" cy="133" r="4.5" fill="#F0E6D2" opacity=".55"/>
+      <circle cx="192" cy="108" r="11" fill="#1A2A2E" stroke="#C9BEA6" stroke-width="1.5"/>
+      <circle cx="189" cy="104" r="3.8" fill="#F0E6D2" opacity=".5"/>
+      ${dots([[218, 124, 2.2], [232, 152, 1.8], [206, 162, 1.6], [245, 114, 1.6]], '#F0C36A')}
+    `),
+    // 2 flight with arcs
+    frameWrap(2, `
+      <path d="M42 142 Q 115 102 196 128" fill="none" stroke="#D9A441" stroke-width="2" opacity=".28" stroke-dasharray="2 10" stroke-linecap="round"/>
+      <ellipse cx="132" cy="132" rx="92" ry="8" fill="url(#trailAmber)" opacity=".7" filter="url(#blur6)"/>
+      <ellipse cx="160" cy="112" rx="72" ry="5" fill="url(#trailAmber)" opacity=".5" filter="url(#blur6)"/>
+      <circle cx="228" cy="131" r="12" fill="#1A2A2E" stroke="#E6D8B8" stroke-width="1.6"/>
+      <circle cx="224" cy="127" r="4" fill="#F0E6D2" opacity=".5"/>
+      <circle cx="238" cy="108" r="10" fill="#1A2A2E" stroke="#E6D8B8" stroke-width="1.4"/>
+      ${dots([[258, 124, 2.4], [270, 150, 2], [248, 160, 1.8], [284, 116, 1.8], [212, 166, 1.6]], '#F0C36A')}
+    `),
+    // 3 impact
+    frameWrap(3, `
+      ${smoke(236, 134, 66, 46, 0.5)}
+      <g filter="url(#glow)">
+        <circle cx="246" cy="132" r="62" fill="url(#amberCore)"/>
+        ${star(246, 132, 68, 22, 10, '#F0C36A', 'opacity=".92" filter="url(#rough2)"')}
+        ${star(246, 132, 38, 12, 8, '#FFF6DC')}
+        <circle cx="246" cy="132" r="34" fill="none" stroke="#F0E6D2" stroke-width="2" opacity=".55" filter="url(#rough2)"/>
+      </g>
+      ${dots([[190, 100, 2.6], [205, 170, 2.4], [286, 94, 2.2], [292, 162, 2], [174, 142, 1.8], [270, 180, 1.8]], '#E26A56')}
+    `),
+  ],
+
+  broadside_hit: () => [
+    frameWrap(0, `
+      <circle cx="150" cy="130" r="96" fill="url(#amberCore)" opacity=".68" filter="url(#blur12)"/>
+      <g filter="url(#glow)">
+        ${star(150, 130, 82, 24, 11, '#F0C36A', 'opacity=".92" filter="url(#rough2)"')}
+        ${star(150, 130, 46, 14, 8, '#FFF6DC')}
+      </g>
+      <circle cx="150" cy="130" r="62" fill="none" stroke="#F0E6D2" stroke-width="3" opacity=".5" filter="url(#rough2)"/>
+    `),
+    frameWrap(1, `
+      ${smoke(150, 126, 86, 58, 0.55)}
+      <g filter="url(#rough)" opacity=".86">
+        <circle cx="150" cy="130" r="66" fill="none" stroke="#F0C36A" stroke-width="11" opacity=".45"/>
+        <circle cx="150" cy="130" r="44" fill="none" stroke="#F0E6D2" stroke-width="4" opacity=".55"/>
+        <path d="M78 148 Q 110 88 160 82 M 206 92 Q 232 128 214 170 M 96 84 Q 140 116 186 176" fill="none" stroke="#CFE8E2" stroke-width="3.5" opacity=".6" stroke-linecap="round"/>
+      </g>
+      ${dots([[78, 96, 3], [216, 78, 2.6], [236, 160, 2.8], [92, 184, 2.4], [172, 58, 2.2], [130, 202, 2]], '#F0C36A')}
+    `),
+    frameWrap(2, `
+      ${smoke(154, 134, 78, 46, 0.42)}
+      <circle cx="150" cy="130" r="56" fill="none" stroke="#C94B3A" stroke-width="4" opacity=".32" filter="url(#rough2)"/>
+      <circle cx="150" cy="130" r="34" fill="none" stroke="#D9A441" stroke-width="2.5" opacity=".45" filter="url(#rough2)"/>
+      ${dots([[104, 88, 2.8], [202, 100, 2.4], [210, 166, 2.2], [118, 174, 2.4], [156, 74, 1.8], [180, 194, 1.6]], '#E26A56')}
+    `),
+    frameWrap(3, `
+      ${smoke(152, 132, 62, 36, 0.28)}
+      <circle cx="150" cy="130" r="44" fill="none" stroke="#D9A441" stroke-width="2" opacity=".32" filter="url(#rough2)"/>
+      <circle cx="150" cy="130" r="26" fill="none" stroke="#F0E6D2" stroke-width="1.5" opacity=".22"/>
+      ${dots([[132, 108, 1.8], [176, 150, 1.6], [172, 104, 1.4]], '#D9A441')}
+    `),
+  ],
+
+  whirlpool_projectile: () => [
+    frameWrap(0, `
+      <circle cx="150" cy="130" r="92" fill="url(#tealGlow)" opacity=".55" filter="url(#blur12)"/>
+      <g fill="none" filter="url(#rough2)">
+        <circle cx="150" cy="130" r="62" stroke="#F0C36A" stroke-width="5" opacity=".65"/>
+        <circle cx="150" cy="130" r="84" stroke="#4A9E93" stroke-width="4" opacity=".5"/>
+        <circle cx="150" cy="130" r="104" stroke="#CFE8E2" stroke-width="2" opacity=".3"/>
+      </g>
+      ${dots([[102, 78, 2.4], [206, 88, 2], [72, 154, 2.2], [226, 172, 2], [150, 54, 1.8]], '#CFE8E2')}
+    `),
+    frameWrap(1, `
+      <circle cx="150" cy="130" r="98" fill="url(#tealGlow)" opacity=".62" filter="url(#blur12)"/>
+      <g fill="none" stroke-linecap="round" filter="url(#rough2)">
+        <path d="M150 130 C 176 116 184 86 158 66 C 126 42 78 66 72 112" stroke="#4A9E93" stroke-width="10" opacity=".72"/>
+        <path d="M150 130 C 124 146 116 174 142 194 C 176 220 222 194 228 148" stroke="#CFE8E2" stroke-width="7" opacity=".66"/>
+        <path d="M150 130 C 166 120 170 104 158 92" stroke="#F0C36A" stroke-width="5" opacity=".8"/>
+        <path d="M150 130 C 134 140 130 156 142 168" stroke="#F0C36A" stroke-width="4" opacity=".7"/>
+      </g>
+      <circle cx="150" cy="130" r="20" fill="url(#amberCore)" opacity=".9" filter="url(#glowS)"/>
+      ${dots([[78, 92, 2.6], [220, 100, 2.4], [212, 186, 2.2], [88, 180, 2.2]], '#F0C36A')}
+    `),
+    frameWrap(2, `
+      <circle cx="150" cy="130" r="106" fill="url(#tealGlow)" opacity=".72" filter="url(#blur12)"/>
+      <g fill="none" stroke-linecap="round" filter="url(#rough2)">
+        <path d="M150 130 C 190 112 198 72 164 52 C 118 24 56 56 52 118 C 48 172 94 212 148 208" stroke="#4A9E93" stroke-width="13" opacity=".78"/>
+        <path d="M150 130 C 110 148 102 188 136 208 C 182 236 244 204 248 142 C 252 94 214 62 178 62" stroke="#CFE8E2" stroke-width="8" opacity=".72"/>
+        <path d="M150 130 C 174 118 178 98 162 84 M 150 130 C 126 142 122 162 138 176" stroke="#F0C36A" stroke-width="5.5" opacity=".82"/>
+      </g>
+      <circle cx="150" cy="130" r="28" fill="url(#amberCore)" filter="url(#glow)"/>
+      ${dots([[66, 84, 3], [238, 86, 2.8], [232, 188, 2.6], [74, 190, 2.6], [150, 42, 2.2], [150, 222, 2.2]], '#F0E6D2')}
+    `),
+    frameWrap(3, `
+      <circle cx="150" cy="130" r="100" fill="url(#tealGlow)" opacity=".5" filter="url(#blur12)"/>
+      <g fill="none" stroke-linecap="round" filter="url(#rough2)">
+        <path d="M150 130 C 182 114 186 82 160 64 C 126 42 78 64 74 108" stroke="#4A9E93" stroke-width="9" opacity=".55"/>
+        <path d="M150 130 C 118 146 114 178 140 196 C 174 220 222 198 226 154" stroke="#CFE8E2" stroke-width="6" opacity=".48"/>
+      </g>
+      <circle cx="150" cy="130" r="18" fill="url(#amberCore)" filter="url(#glow)" opacity=".85"/>
+      ${dots([[92, 98, 2], [206, 108, 1.8], [198, 168, 1.8], [104, 162, 1.6]], '#F0C36A')}
+    `),
+  ],
+
+  whirlpool_hit: () => [
+    frameWrap(0, `
+      <circle cx="150" cy="130" r="72" fill="url(#tealGlow)" opacity=".7" filter="url(#blur6)"/>
+      <g fill="none" filter="url(#rough2)">
+        <circle cx="150" cy="130" r="54" stroke="#CFE8E2" stroke-width="7" opacity=".72"/>
+        <circle cx="150" cy="130" r="36" stroke="#F0C36A" stroke-width="4" opacity=".7"/>
+        <circle cx="150" cy="130" r="74" stroke="#4A9E93" stroke-width="3" opacity=".55"/>
+      </g>
+      ${dots([[96, 88, 2.4], [208, 98, 2.2], [210, 170, 2], [100, 172, 2]], '#F0E6D2')}
+    `),
+    frameWrap(1, `
+      <circle cx="150" cy="130" r="82" fill="url(#tealGlow)" opacity=".6" filter="url(#blur12)"/>
+      <g fill="none" stroke-linecap="round" filter="url(#rough2)">
+        <path d="M150 130 C 184 112 190 78 162 58 C 122 30 66 60 64 114" stroke="#CFE8E2" stroke-width="8" opacity=".72"/>
+        <path d="M150 130 C 116 148 110 182 138 202 C 178 228 234 198 236 144" stroke="#4A9E93" stroke-width="9" opacity=".72"/>
+        <path d="M150 130 C 168 118 172 98 158 86 M 150 130 C 132 142 128 162 142 174" stroke="#F0C36A" stroke-width="4" opacity=".78"/>
+      </g>
+      <circle cx="150" cy="130" r="18" fill="url(#amberCore)" filter="url(#glowS)"/>
+    `),
+    frameWrap(2, `
+      ${smoke(150, 132, 72, 48, 0.32)}
+      <g filter="url(#rough2)" opacity=".8">
+        <circle cx="150" cy="130" r="58" fill="none" stroke="#CFE8E2" stroke-width="8" stroke-dasharray="34 18"/>
+        <circle cx="150" cy="130" r="38" fill="none" stroke="#F0C36A" stroke-width="3.5" opacity=".6"/>
+      </g>
+      ${dots([[88, 82, 2.8], [214, 86, 2.6], [222, 164, 2.4], [90, 180, 2.4]], '#F0E6D2')}
+    `),
+    frameWrap(3, `
+      <circle cx="150" cy="130" r="64" fill="url(#tealGlow)" opacity=".34" filter="url(#blur12)"/>
+      <circle cx="150" cy="130" r="42" fill="none" stroke="#CFE8E2" stroke-width="2" opacity=".35" stroke-dasharray="18 14"/>
+      ${dots([[116, 108, 1.8], [182, 146, 1.6], [174, 106, 1.4]], '#F0C36A')}
+    `),
+  ],
+
+  ballista_projectile: () => [
+    frameWrap(0, `
+      <g filter="url(#glowS)">
+        <ellipse cx="64" cy="130" rx="54" ry="42" fill="url(#amberCore)" opacity=".6"/>
+        ${star(58, 130, 30, 8, 7, '#FFF6DC', 'opacity=".9"')}
+      </g>
+      <path d="M34 102 L 20 130 L 34 158 M 48 100 L 30 130 L 48 160" fill="none" stroke="#D9A441" stroke-width="4" opacity=".72" stroke-linecap="round"/>
+      <path d="M88 130 L 168 130" stroke="#F0E6D2" stroke-width="3" opacity=".5" stroke-linecap="round"/>
+    `),
+    frameWrap(1, `
+      <ellipse cx="132" cy="130" rx="150" ry="10" fill="url(#trailBone)" opacity=".7" filter="url(#blur6)"/>
+      <path d="M46 130 L 200 130" stroke="#F0E6D2" stroke-width="18" opacity=".14" filter="url(#blur6)"/>
+      <g filter="url(#glowS)">
+        <path d="M176 130 L 248 130" stroke="#F0C36A" stroke-width="4" opacity=".7" stroke-linecap="round"/>
+        <path d="M238 130 L 268 130" stroke="#FFF6DC" stroke-width="7" opacity=".9" stroke-linecap="round"/>
+      </g>
+      <g>
+        <path d="M186 130 L 236 130" stroke="#8A7F68" stroke-width="5" stroke-linecap="round"/>
+        <path d="M230 130 L 256 130" stroke="#F0E6D2" stroke-width="7" stroke-linecap="round"/>
+        <path d="M252 118 L 286 130 L 252 142 L 262 130 Z" fill="#D9C9A8" stroke="#4A3F2C" stroke-width="1.4"/>
+        <path d="M192 122 L 206 138 M 202 122 L 216 138" stroke="#C94B3A" stroke-width="3" opacity=".8"/>
+      </g>
+      ${dots([[120, 112, 2.2], [156, 150, 2], [88, 146, 1.8], [216, 108, 1.8]], '#F0C36A')}
+    `),
+    frameWrap(2, `
+      <ellipse cx="150" cy="130" rx="180" ry="8" fill="url(#trailBone)" opacity=".58" filter="url(#blur6)"/>
+      <g>
+        <path d="M158 130 L 226 130" stroke="#8A7F68" stroke-width="5" stroke-linecap="round"/>
+        <path d="M220 130 L 248 130" stroke="#F0E6D2" stroke-width="7" stroke-linecap="round"/>
+        <path d="M244 118 L 282 130 L 244 142 L 254 130 Z" fill="#EADCC0" stroke="#4A3F2C" stroke-width="1.4"/>
+      </g>
+      <g filter="url(#glowS)">
+        <circle cx="282" cy="130" r="16" fill="url(#amberCore)" opacity=".85"/>
+        <path d="M268 120 L 292 140 M 268 140 L 292 120" stroke="#FFF6DC" stroke-width="2" opacity=".7"/>
+      </g>
+      ${dots([[110, 116, 2], [146, 146, 1.8], [188, 112, 1.8], [72, 140, 1.6], [300, 132, 2]], '#F0C36A')}
+    `),
+    frameWrap(3, `
+      <ellipse cx="140" cy="130" rx="170" ry="6" fill="url(#trailBone)" opacity=".4" filter="url(#blur6)"/>
+      <g opacity=".9">
+        <path d="M118 130 L 200 130" stroke="#8A7F68" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M194 130 L 222 130" stroke="#F0E6D2" stroke-width="6" stroke-linecap="round"/>
+        <path d="M218 119 L 256 130 L 218 141 L 228 130 Z" fill="#EADCC0" stroke="#4A3F2C" stroke-width="1.3"/>
+      </g>
+      <g filter="url(#glowS)" opacity=".8">
+        <path d="M264 130 L 300 130" stroke="#F0C36A" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="282" cy="130" r="10" fill="url(#amberCore)"/>
+      </g>
+      ${dots([[74, 120, 1.8], [112, 144, 1.8], [158, 112, 1.6]], '#F0C36A')}
+    `),
+  ],
+
+  ballista_hit: () => [
+    frameWrap(0, `
+      <circle cx="150" cy="130" r="88" fill="url(#amberCore)" opacity=".68" filter="url(#blur12)"/>
+      <g filter="url(#glow)">
+        <path d="M70 130 L 230 130" stroke="#FFF6DC" stroke-width="15" opacity=".85" filter="url(#rough2)"/>
+        <path d="M150 76 L 150 184" stroke="#F0C36A" stroke-width="7" opacity=".85" filter="url(#rough2)"/>
+        ${star(150, 130, 64, 18, 8, '#F0C36A', 'opacity=".92" filter="url(#rough2)"')}
+        ${star(150, 130, 32, 10, 6, '#FFF6DC')}
+      </g>
+      <circle cx="150" cy="130" r="56" fill="none" stroke="#F0E6D2" stroke-width="3" opacity=".55" filter="url(#rough2)"/>
+    `),
+    frameWrap(1, `
+      ${smoke(150, 130, 80, 50, 0.46)}
+      <g filter="url(#rough2)">
+        <path d="M78 104 L 126 124 M 226 100 L 178 122 M 86 162 L 132 142 M 220 166 L 174 140" stroke="#EADCC0" stroke-width="6" stroke-linecap="round" opacity=".82"/>
+        <path d="M98 88 L 120 116 M 208 86 L 184 114 M 104 182 L 128 152 M 202 180 L 176 150" stroke="#D9A441" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+      </g>
+      <circle cx="150" cy="130" r="42" fill="none" stroke="#C94B3A" stroke-width="6" opacity=".38" filter="url(#rough2)"/>
+      ${dots([[82, 92, 2.6], [220, 92, 2.4], [222, 172, 2.2], [78, 170, 2.4]], '#E26A56')}
+    `),
+    frameWrap(2, `
+      ${smoke(154, 132, 68, 40, 0.36)}
+      <path d="M84 130 L 218 130" stroke="#F0E6D2" stroke-width="9" opacity=".24" filter="url(#blur6)"/>
+      <g filter="url(#rough2)">
+        <path d="M108 108 L 146 122 M 196 106 L 162 122 M 114 154 L 150 140 M 192 154 L 158 140" stroke="#D9CEB8" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+      </g>
+      <circle cx="150" cy="130" r="30" fill="none" stroke="#F0C36A" stroke-width="2.5" opacity=".5"/>
+      ${dots([[114, 94, 2.2], [188, 96, 2], [190, 168, 1.8], [110, 166, 2]], '#F0C36A')}
+    `),
+    frameWrap(3, `
+      ${smoke(153, 133, 52, 30, 0.22)}
+      <circle cx="150" cy="130" r="24" fill="none" stroke="#D9A441" stroke-width="1.8" opacity=".32" filter="url(#rough2)"/>
+      ${dots([[136, 116, 1.6], [166, 146, 1.4], [164, 114, 1.2]], '#D9A441')}
+    `),
+  ],
+};
+
+const order = { broadside: [0,1,2,3], whirlpool: [0,1,2,3], ballista: [0,1,2,3] };
+const frames = builders[kind]();
+svg.innerHTML = defs + frames.join('');
+document.title = 'ready';
+</script>
+</body>
+</html>

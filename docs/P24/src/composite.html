@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  @font-face { font-family:'NuChao Serif'; src:url('../../../assets/fonts/nuchao-serif-title.woff2') format('woff2'); font-weight:700; }
+  @font-face { font-family:'NuChao Sans'; src:url('../../../assets/fonts/nuchao-sans-body.woff2') format('woff2'); font-weight:400; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1280px; height:720px; overflow:hidden; background:#041013; }
+  body { font-family:'NuChao Sans','Noto Sans CJK SC',sans-serif; color:#F0E6D2; }
+  .stage { position:relative; width:1280px; height:720px; overflow:hidden; background:#06161B; isolation:isolate; }
+  .bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scale(1.42); transform-origin:50% 44%; filter:saturate(.78) brightness(.56) contrast(1.04); z-index:0; }
+  .scrim { position:absolute; inset:0; z-index:1; background:
+    radial-gradient(80% 80% at 46% 52%, rgba(6,22,27,.1) 0%, rgba(4,16,19,.52) 72%, rgba(4,16,19,.86) 100%),
+    linear-gradient(180deg, rgba(4,16,19,.6) 0%, rgba(4,16,19,.06) 24%, rgba(4,16,19,.10) 70%, rgba(4,16,19,.76) 100%); }
+  .grain { position:absolute; inset:-15%; z-index:2; opacity:.075; mix-blend-mode:overlay; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .sprites { position:absolute; inset:0; z-index:3; }
+  .sp { position:absolute; display:block; object-fit:cover;
+    -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 52%, #000 56%, transparent 100%);
+    mask-image: radial-gradient(ellipse 72% 72% at 50% 52%, #000 56%, transparent 100%);
+    mix-blend-mode: lighten;
+    filter: contrast(1.12) brightness(1.06) saturate(.98);
+  }
+  .ship { left:70px; top:215px; width:440px; height:440px; filter: contrast(1.12) brightness(1.08) saturate(.98); }
+  .boss { right:30px; top:34px; width:500px; height:500px; filter: contrast(1.1) brightness(1.04) saturate(.98); }
+  .rammer { left:470px; top:390px; width:205px; height:205px; }
+  .siphon { left:665px; top:455px; width:170px; height:170px; }
+  .herald { right:38px; top:340px; width:245px; height:245px; }
+  .fx { position:absolute; overflow:hidden; z-index:4; mix-blend-mode:screen; pointer-events:none; }
+  .fx img { position:absolute; height:auto; display:block; }
+  .fx-muzzle { left:60px; top:390px; width:150px; height:130px; }
+  .fx-muzzle img { width:600px; left:-300px; top:-65px; } /* frame 1? shift */
+  .fx-muzzle img { left:-150px; } /* frame 0 */
+  .fx-hit { left:740px; top:300px; width:210px; height:182px; }
+  .fx-hit img { width:840px; left:-630px; top:-91px; } /* frame 3 */
+  .fx-whirl { left:520px; top:470px; width:230px; height:200px; opacity:.9; }
+  .fx-whirl img { width:920px; left:-460px; top:-100px; } /* frame 2 */
+  .fx-whirl { display:none; }
+  .fx-bolt { left:300px; top:300px; width:250px; height:216px; opacity:.85; }
+  .fx-bolt img { width:1000px; left:-500px; top:-108px; } /* frame 2 */
+
+  .hud-top { position:absolute; left:34px; right:34px; top:24px; z-index:10; display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+  .panel { position:relative; background:linear-gradient(180deg,rgba(16,42,47,.92),rgba(7,24,29,.95)); border:1px solid rgba(217,164,65,.46); border-radius:8px; box-shadow:0 4px 0 rgba(2,10,12,.72), 0 16px 34px rgba(2,10,12,.35); }
+  .hud-ship { display:flex; align-items:center; gap:11px; padding:8px 12px 8px 8px; min-width:286px; }
+  .badge { width:46px; height:46px; border-radius:7px; overflow:hidden; border:1px solid rgba(217,164,65,.6); }
+  .badge img { width:100%; height:100%; object-fit:cover; }
+  .bars { flex:1; }
+  .brow { display:flex; align-items:center; gap:7px; margin-bottom:5px; }
+  .brow:last-of-type { margin-bottom:6px; }
+  .bl { width:28px; font-size:9px; color:#B7AC96; letter-spacing:.1em; }
+  .bar { flex:1; height:9px; border:1px solid rgba(217,164,65,.5); border-radius:2px; background:#041417; overflow:hidden; }
+  .bar i { display:block; height:100%; background:linear-gradient(180deg,#B26458,#C94B3A 62%,#8E2F25); }
+  .bar.xp { height:5px; } .bar.xp i { background:linear-gradient(180deg,#7FB8AE,#3E8F84); }
+  .bn { font-size:9px; color:#D9CEB8; min-width:42px; text-align:right; font-variant-numeric:tabular-nums; }
+  .pillrow { display:flex; gap:6px; }
+  .pill { display:inline-flex; align-items:center; height:20px; padding:0 7px; border:1px solid rgba(217,164,65,.4); border-radius:4px; background:rgba(6,22,27,.6); font-size:9px; color:#D9CEB8; letter-spacing:.05em; }
+  .hud-center { display:flex; flex-direction:column; align-items:center; gap:7px; min-width:250px; }
+  .timer { font-family:'NuChao Serif','Noto Serif CJK SC',serif; font-size:28px; font-weight:700; letter-spacing:.07em; text-shadow:0 2px 0 rgba(2,10,12,.9); font-variant-numeric:tabular-nums; }
+  .timer small { font-family:'NuChao Sans',sans-serif; font-size:10px; color:#B7AC96; letter-spacing:.1em; font-weight:400; }
+  .bossbar { width:300px; padding:7px 11px 8px; }
+  .bossbar .r { display:flex; justify-content:space-between; font-size:10px; margin-bottom:5px; letter-spacing:.04em; }
+  .bossbar .r .v { color:#F2A08F; }
+  .bossbar .bar i { background:linear-gradient(180deg,#E06855,#C94B3A 58%,#84281F); }
+  .hud-right { display:flex; flex-direction:column; align-items:flex-end; gap:7px; }
+  .stats { display:flex; gap:7px; }
+  .st { min-width:76px; padding:6px 10px; text-align:right; }
+  .st .k { font-size:8px; letter-spacing:.12em; color:#B7AC96; }
+  .st .v { font-family:'NuChao Serif','Noto Serif CJK SC',serif; font-size:19px; font-weight:700; }
+  .hud-bottom { position:absolute; left:34px; right:34px; bottom:24px; z-index:10; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+  .strip { display:flex; align-items:center; gap:7px; padding:7px 9px; }
+  .bi { position:relative; width:42px; height:42px; border-radius:6px; overflow:hidden; border:1px solid rgba(217,164,65,.45); background:#071B1E; }
+  .bi img { width:100%; height:100%; object-fit:cover; }
+  .bi .lv { position:absolute; right:0; bottom:0; padding:1px 4px; font-size:8px; font-weight:700; color:#171008; background:#F0C36A; border-top-left-radius:4px; }
+  .bi.evo { border-color:#F0C36A; }
+  .warn { padding:8px 13px; border-left:3px solid #C94B3A; background:linear-gradient(90deg,rgba(60,20,16,.85),rgba(10,31,37,.75)); border-top:1px solid rgba(201,75,58,.35); border-bottom:1px solid rgba(201,75,58,.22); border-radius:4px; }
+  .warn .wk { font-size:8px; letter-spacing:.14em; color:#F1A391; font-weight:700; }
+  .warn .wt { font-size:12px; margin-top:2px; }
+  .title-note { position:absolute; right:34px; top:118px; z-index:10; text-align:right; font-size:9px; letter-spacing:.16em; color:rgba(240,230,210,.72); }
+  .title-note b { color:#F0C36A; font-weight:400; }
+  /* annotation */
+  .anno { display:none; }
+  body.annotated .anno { display:block; }
+  .callout { position:absolute; z-index:20; padding:3px 7px; border-radius:3px; background:rgba(6,22,27,.88); border:1px solid rgba(240,195,106,.75); font-family:ui-monospace,Menlo,Consolas,monospace; font-size:9px; color:#F0C36A; white-space:nowrap; letter-spacing:0; }
+  .callout::before { content:''; position:absolute; height:1px; background:rgba(240,195,106,.65); }
+  .c-ship { left:126px; top:198px; } .c-ship::before { left:14px; top:100%; width:1px; height:30px; }
+  .c-boss { right:206px; top:44px; } .c-boss::before { right:40px; top:100%; width:1px; height:26px; }
+  .c-rammer { left:520px; top:610px; } .c-rammer::before { left:40px; bottom:100%; width:1px; height:28px; }
+  .c-siphon { left:646px; top:632px; } .c-siphon::before { left:52px; bottom:100%; width:1px; height:20px; }
+  .c-herald { right:52px; top:586px; } .c-herald::before { right:60px; bottom:100%; width:1px; height:22px; }
+  .c-fx { left:356px; top:254px; } .c-fx::before { left:60px; top:100%; width:1px; height:38px; }
+  .c-fx2 { right:330px; top:270px; } .c-fx2::before { right:42px; top:100%; width:1px; height:30px; }
+  .anno-tag { position:absolute; left:34px; bottom:104px; z-index:20; padding:3px 8px; border-radius:3px; background:rgba(6,22,27,.86); border:1px solid rgba(240,195,106,.6); font-size:9px; color:#F0C46A; letter-spacing:.1em; }
+  body:not(.annotated) .anno-tag { display:none; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <img class="bg" src="../assets/backgrounds/bg_lagoon.png" alt="">
+  <div class="scrim"></div>
+  <div class="grain"></div>
+  <div class="sprites">
+    <img class="sp ship" src="../assets/ships/ship_sail_tier3.png" alt="">
+    <img class="sp boss" src="../assets/boss/boss_reef_mother.png" alt="">
+    <img class="sp rammer" src="../assets/enemies/enemy_rammer.png" alt="">
+    <img class="sp siphon" src="../assets/enemies/enemy_siphon.png" alt="">
+    <img class="sp herald" src="../assets/enemies/enemy_herald.png" alt="">
+  </div>
+  <div class="fx fx-muzzle"><img src="../assets/fx/fx_broadside_projectile.png" alt=""></div>
+  <div class="fx fx-hit"><img src="../assets/fx/fx_broadside_hit.png" alt=""></div>
+  <div class="fx fx-bolt"><img src="../assets/fx/fx_ballista_projectile.png" alt=""></div>
+
+  <div class="hud-top">
+    <div class="hud-ship panel">
+      <div class="badge"><img src="../assets/ships/ship_sail_tier3.png" alt=""></div>
+      <div class="bars">
+        <div class="brow"><span class="bl">船体</span><div class="bar"><i style="width:78%"></i></div><span class="bn">78 / 100</span></div>
+        <div class="brow"><span class="bl">经验</span><div class="bar xp"><i style="width:64%"></i></div><span class="bn">Lv 10</span></div>
+        <div class="pillrow"><span class="pill">帆船 · 第 3 阶「成型」</span><span class="pill">武器 3 / 4 · 被动 3 / 3</span></div>
+      </div>
+    </div>
+    <div class="hud-center">
+      <div class="timer">1:42 <small>/ 3:00 · 加压</small></div>
+      <div class="bossbar panel">
+        <div class="r"><span>珊瑚礁母 · 环礁的活体</span><span class="v">62%</span></div>
+        <div class="bar"><i style="width:62%"></i></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="stats">
+        <div class="st panel"><div class="k">击杀</div><div class="v">412</div></div>
+        <div class="st panel"><div class="k">连杀</div><div class="v">×24</div></div>
+        <div class="st panel"><div class="k">评分</div><div class="v">6240</div></div>
+      </div>
+      <span class="pill">珊瑚礁湖 · 环礁缺口</span>
+    </div>
+  </div>
+  <div class="hud-bottom">
+    <div class="strip panel">
+      <div class="bi"><img src="../assets/weapons/icon_broadside.png" alt=""><span class="lv">4</span></div>
+      <div class="bi"><img src="../assets/weapons/icon_whirlpool.png" alt=""><span class="lv">2</span></div>
+      <div class="bi"><img src="../assets/weapons/icon_ballista.png" alt=""><span class="lv">2</span></div>
+      <div class="bi evo"><img src="../assets/weapons/icon_evo_chain_battery.png" alt=""><span class="lv">进化</span></div>
+    </div>
+    <div class="warn">
+      <div class="wk">警示 · 扇形礁刺 · 内圈震击</div>
+      <div class="wt">见红扇区沿径向退出；内圈也会震击，只能力竭期贴核心</div>
+    </div>
+  </div>
+
+  <div class="anno">
+    <div class="callout c-ship">ships/ship_sail_tier3.png</div>
+    <div class="callout c-boss">boss/boss_reef_mother.png</div>
+    <div class="callout c-rammer">enemies/enemy_rammer.png</div>
+    <div class="callout c-siphon">enemies/enemy_siphon.png</div>
+    <div class="callout c-herald">enemies/enemy_herald.png</div>
+    <div class="callout c-fx">fx/fx_ballista_projectile.png</div>
+    <div class="callout c-fx2">fx/fx_broadside_hit.png</div>
+    <div class="anno-tag">P24-03 局内使用合成示意 · 全部造型为本包切片资产</div>
+  </div>
+</div>
+<script>
+const annotated = new URLSearchParams(location.search).get('annotate') === '1';
+if (annotated) document.body.classList.add('annotated');
+document.title = 'ready';
+</script>
+</body>
+</html>

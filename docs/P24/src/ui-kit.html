@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="p24.css">
+<style>
+  html, body { width:1600px; height:auto; overflow:visible; background:#06161B; }
+  .board { position:relative; width:1600px; padding:36px 44px 34px; background:
+    radial-gradient(60% 36% at 8% 0%, rgba(26,79,77,.34), transparent 66%),
+    linear-gradient(180deg,#0A2228,#071B1F 52%,#041316); overflow:hidden; }
+  .grain { position:absolute; inset:-10%; opacity:.07; mix-blend-mode:overlay; }
+  .content { position:relative; z-index:1; }
+  .kick { font-size:9px; letter-spacing:2.6px; color:#F0C36A; font-weight:700; }
+  h1 { margin-top:7px; font-family:'NuChao Serif','Noto Serif CJK SC',serif; font-size:32px; letter-spacing:.08em; }
+  .lead { margin-top:7px; font-size:11px; color:#B7AC96; letter-spacing:.04em; }
+  .sec { margin-top:22px; display:flex; align-items:baseline; gap:10px; margin-bottom:10px; }
+  .sec .n { font-family:'NuChao Serif','Noto Serif CJK SC',serif; font-size:17px; color:#F0C36A; }
+  .sec .t { font-family:'NuChao Serif','Noto Serif CJK SC',serif; font-size:17px; letter-spacing:.06em; }
+  .sec .d { font-size:9px; color:#B7AC96; }
+  .row { display:grid; gap:12px; }
+  .swatches { grid-template-columns:repeat(8,1fr); }
+  .sw { border-radius:6px; border:1px solid rgba(240,230,210,.16); overflow:hidden; }
+  .sw .c { height:58px; }
+  .sw .m { padding:6px 7px; background:rgba(6,22,27,.8); font-size:8px; color:#B7AC96; line-height:1.5; }
+  .sw .m b { display:block; font-size:9.5px; color:#F0E6D2; font-weight:700; }
+  .types { grid-template-columns:1.5fr 1fr 1fr; align-items:stretch; }
+  .typebox { padding:12px 14px; }
+  .typebox .sample { font-family:'NuChao Serif','Noto Serif CJK SC',serif; color:#F0E6D2; }
+  .typebox .rowline { display:flex; align-items:baseline; justify-content:space-between; gap:14px; padding:5px 0; border-bottom:1px solid rgba(240,230,210,.08); }
+  .typebox .rowline:last-child { border-bottom:none; }
+  .typebox .tag { font-size:9px; color:#7FB8AE; font-family:ui-monospace,monospace; white-space:nowrap; }
+  .btnrow { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px; }
+  .btnrow .lbl { width:80px; font-size:9px; color:#B7AC96; letter-spacing:.08em; }
+  .state-label { font-size:8px; color:#B7AC96; margin-top:5px; text-align:center; letter-spacing:.05em; }
+  .demo-col { display:flex; flex-direction:column; align-items:center; }
+  .btn-primary.is-hover { filter:brightness(1.08); }
+  .btn-secondary.is-hover { border-color:#F0C36A; }
+  .btn.is-focus { outline:2px solid #F0E6D2; outline-offset:2px; }
+  .up-card.mini { padding:11px; width:210px; min-height:0; }
+  .up-card.mini .up-icon { width:64px; height:64px; }
+  .up-card.mini .up-name { font-size:17px; margin-top:8px; }
+  .up-card.mini .up-rule { font-size:10px; margin-top:5px; min-height:0; }
+  .up-card.mini .up-path { margin-top:8px; padding:6px 7px; }
+  .up-card.mini .up-path-title { margin-bottom:4px; }
+  .up-card.mini .path-node { font-size:8px; padding:3px 4px; }
+  .up-card.mini .tag { height:18px; font-size:8px; padding:0 5px; }
+  .up-card.is-disabled { filter: grayscale(.55) brightness(.6); border-color:rgba(240,230,210,.16); }
+  .up-card.is-locked { border-color:rgba(201,75,58,.5); }
+  .lock-ribbon { margin-top:8px; padding:5px 7px; border:1px solid rgba(201,75,58,.55); background:rgba(201,75,58,.12); color:#F2A08F; font-size:9px; border-radius:4px; line-height:1.45; }
+  .cardsrow { grid-template-columns:repeat(3,1fr); align-items:start; }
+  .carddemo { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .cardcap { font-size:8.5px; color:#B7AC96; letter-spacing:.06em; }
+  .metrics { grid-template-columns:1fr 1fr 1fr; align-items:stretch; }
+  .metricbox { padding:12px 14px; }
+  .metricbox .line { display:flex; align-items:center; gap:10px; margin-top:9px; font-size:9.5px; color:#B7AC96; }
+  .metricbox .line b { color:#F0E6D2; font-weight:400; width:96px; }
+  .hitbox { position:relative; width:180px; height:64px; margin:8px auto 2px; }
+  .hitbox .vis { position:absolute; left:22px; top:14px; width:136px; height:36px; border-radius:4px; background:#123B3B; border:1px solid #D9A441; display:flex; align-items:center; justify-content:center; font-size:11px; color:#F0E6D2; }
+  .hitbox .hit { position:absolute; inset:0; border:1px dashed #F0C36A; border-radius:6px; }
+  .hitbox .hit::after { content:'44px 命中区'; position:absolute; right:2px; top:-11px; font-size:8px; color:#F0C36A; }
+  .motion-line { display:flex; gap:8px; margin-top:8px; }
+  .motion-chip { flex:1; padding:7px 8px; border-radius:4px; background:rgba(6,22,27,.6); border:1px solid rgba(240,230,210,.12); font-size:8.5px; color:#B7AC96; }
+  .motion-chip b { display:block; color:#F0C36A; font-size:10px; margin-bottom:2px; }
+  .foot { margin-top:20px; padding-top:12px; border-top:1px solid rgba(240,230,210,.14); display:flex; justify-content:space-between; font-size:9px; color:#8C8472; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="grain"></div>
+  <div class="content">
+    <div class="kick">P24-02 · UI DESIGN SYSTEM V1 · 组件 / 状态 / 命中 / 动效</div>
+    <h1>怒潮孤帆 · UI 设计系统看板</h1>
+    <div class="lead">配套文档：docs/P24/ui-system-v1.md · 1280×720 / 960×540 / 844×390 三档；底色深海墨青，骨白正文，琥珀主操作，朱红仅危险与锁定。</div>
+
+    <div class="sec"><span class="n">01</span><span class="t">颜色 Token</span><span class="d">对比度按 WCAG 2.1 计算于 #0A1F25 面板底</span></div>
+    <div class="row swatches">
+      <div class="sw"><div class="c" style="background:#06161B"></div><div class="m"><b>ink-950</b>#06161B<br>全局底</div></div>
+      <div class="sw"><div class="c" style="background:#0A1F25"></div><div class="m"><b>ink-900</b>#0A1F25<br>面板底</div></div>
+      <div class="sw"><div class="c" style="background:#123B3B"></div><div class="m"><b>tide</b>#123B3B<br>选中底/海</div></div>
+      <div class="sw"><div class="c" style="background:#F0E6D2"></div><div class="m"><b>bone</b>#F0E6D2<br>13.7:1 正文</div></div>
+      <div class="sw"><div class="c" style="background:#B7AC96"></div><div class="m"><b>bone-dim</b>#B7AC96<br>7.6:1 次要</div></div>
+      <div class="sw"><div class="c" style="background:#D9A441"></div><div class="m"><b>brass</b>#D9A441<br>8.2:1 主操作</div></div>
+      <div class="sw"><div class="c" style="background:#F0C36A"></div><div class="m"><b>brass-hi</b>#F0C36A<br>10.3:1 高亮</div></div>
+      <div class="sw"><div class="c" style="background:#C94B3A"></div><div class="m"><b>cinnabar</b>#C94B3A<br>5.2:1* 危险</div></div>
+    </div>
+
+    <div class="sec"><span class="n">02</span><span class="t">字体 / 字号层级</span><span class="d">NuChao Serif 标题（缺字回退 Noto Serif CJK SC） / NuChao Sans 正文</span></div>
+    <div class="row types">
+      <div class="typebox panel">
+        <div class="rowline"><span class="sample" style="font-size:42px;letter-spacing:.08em">怒潮孤帆</span><span class="tag">Display 76 · 1280</span></div>
+        <div class="rowline"><span class="sample" style="font-size:24px;letter-spacing:.12em">潮 流 闸 口</span><span class="tag">H1 34 · 标题</span></div>
+        <div class="rowline"><span class="sample" style="font-size:17px">连环炮阵 · 中央突破</span><span class="tag">H2 24 · 卡名</span></div>
+        <div class="rowline"><span style="font-size:12px;color:#F0E6D2">两舷扇形 5 连发；炮弹引燃，油污遇火爆燃。</span><span class="tag">Body 14 · 一句话规则</span></div>
+        <div class="rowline"><span style="font-size:10px;color:#B7AC96">进化路径 · 舷侧火炮 Lv4 → 连环炮阵</span><span class="tag">Small 12 / Micro 10</span></div>
+      </div>
+      <div class="typebox panel">
+        <div class="section-title" style="font-size:9px;letter-spacing:.14em;color:#7FB8AE;margin-bottom:4px">三档字号</div>
+        <div class="rowline"><span style="font-size:10px;color:#C9BEA6">1280×720</span><span class="tag">Display 76 / H1 34 / Body 14</span></div>
+        <div class="rowline"><span style="font-size:10px;color:#C9BEA6">960×540</span><span class="tag">60 / 27 / 12 · ×0.75</span></div>
+        <div class="rowline"><span style="font-size:10px;color:#C9BEA6">844×390</span><span class="tag">40 / 20 / 10.5 · 紧凑排版</span></div>
+        <div style="margin-top:8px;font-size:9px;color:#8C8472;line-height:1.55">规则文案 ≤2 行（≤34 字）；数值用等宽数字；标题字距 0.08–0.14em；正文行高 1.45–1.6。</div>
+      </div>
+      <div class="typebox panel">
+        <div class="section-title" style="font-size:9px;letter-spacing:.14em;color:#7FB8AE;margin-bottom:6px">文字层级与颜色</div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:10px;line-height:1.5">
+          <div><span style="color:#F0E6D2">主文本 </span><span style="color:#B7AC96">bone · 武器名 / 规则</span></div>
+          <div><span style="color:#D9CEB8">次文本 </span><span style="color:#B7AC96">bone-soft · 描述/摘要</span></div>
+          <div><span style="color:#B7AC96">元信息 </span><span style="color:#8C8472">bone-dim · 标签/路径</span></div>
+          <div><span style="color:#F0C36A">强调 </span><span style="color:#B7AC96">amber-hi · 数值变化/进化</span></div>
+          <div><span style="color:#E26A56">警示 </span><span style="color:#B7AC96">vermilion-hi · 危险/锁定</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec"><span class="n">03</span><span class="t">按钮与状态</span><span class="d">主按钮琥珀底墨字 · 次按钮墨底琥珀描边 · 禁用灰化但不改变布局</span></div>
+    <div class="btnrow panel">
+      <span class="lbl">主按钮</span>
+      <div class="demo-col"><button class="btn btn-primary" style="height:52px;padding:0 22px"><span class="btn-title" style="font-size:18px">起锚出海</span></button><span class="state-label">Default</span></div>
+      <div class="demo-col"><button class="btn btn-primary is-hover" style="height:52px;padding:0 22px"><span class="btn-title" style="font-size:18px">起锚出海</span></button><span class="state-label">Hover / 高亮 +8%</span></div>
+      <div class="demo-col"><button class="btn btn-primary btn-pressed" style="height:52px;padding:0 22px"><span class="btn-title" style="font-size:18px">起锚出海</span></button><span class="state-label">Pressed -2px</span></div>
+      <div class="demo-col"><button class="btn btn-primary is-disabled" style="height:52px;padding:0 22px"><span class="btn-title" style="font-size:18px">起锚出海</span></button><span class="state-label">Disabled</span></div>
+      <span style="width:1px;height:54px;background:rgba(240,230,210,.14);margin:0 6px"></span>
+      <span class="lbl">次按钮</span>
+      <div class="demo-col"><button class="btn btn-secondary">船坞</button><span class="state-label">Default</span></div>
+      <div class="demo-col"><button class="btn btn-secondary is-selected">图鉴</button><span class="state-label">Selected</span></div>
+      <div class="demo-col"><button class="btn btn-secondary is-focus">每日</button><span class="state-label">Focus 2px 骨白</span></div>
+      <div class="demo-col"><button class="btn btn-secondary is-disabled">设置</button><span class="state-label">Disabled</span></div>
+    </div>
+
+    <div class="sec"><span class="n">04</span><span class="t">升级卡三态与完整层级</span><span class="d">默认 / 选中 / 禁用 · 锁定态显示解锁条件，不画空框</span></div>
+    <div class="row cardsrow">
+      <div class="carddemo">
+        <div class="up-card panel mini">
+          <div class="up-card-top"><div class="up-icon"><img src="../assets/weapons/icon_whirlpool.png" alt=""></div><div class="up-tags"><span class="tag teal">武器升级</span></div></div>
+          <div class="up-name-row"><div class="up-name">唤潮螺</div><div class="up-lv">Lv1 → Lv2</div></div>
+          <div class="up-lineage">最密处聚怪·船底生涡</div>
+          <div class="up-rule">伤害 8 · 半径 105 · 拉力 54。</div>
+          <div class="up-path"><div class="up-path-title">进化路径</div><div class="path-flow"><div class="path-node done">唤潮螺 Lv2</div><span style="color:#D9A441">→</span><div class="path-node">深渊潮汐</div></div></div>
+          <div class="btn btn-secondary" style="height:30px;margin-top:8px;font-size:10px">选择此牌</div>
+        </div>
+        <span class="cardcap">默认态 · 描边 rgba(217,164,65,.34)</span>
+      </div>
+      <div class="carddemo">
+        <div class="up-card panel mini is-selected">
+          <div class="up-card-top"><div class="up-icon"><img src="../assets/weapons/icon_evo_chain_battery.png" alt=""></div><div class="up-tags"><span class="tag">进化</span><span class="tag bone">形态质变</span></div></div>
+          <div class="up-name-row"><div class="up-name">连环炮阵</div><div class="up-lv">Lv4 → 质变</div></div>
+          <div class="up-lineage">侧舷火炮 × 风帆 · 已满足</div>
+          <div class="up-rule">两舷扇形 <b>5 连发</b>；炮弹引燃，油污遇火爆燃。</div>
+          <div class="up-path"><div class="up-path-title">进化路径</div><div class="path-flow"><div class="path-node done">舷侧火炮 Lv4</div><span style="color:#D9A441">→</span><div class="path-node next">连环炮阵</div></div></div>
+          <div class="btn btn-primary" style="height:30px;margin-top:8px;font-size:10px;font-weight:700">择定此牌</div>
+        </div>
+        <span class="cardcap">选中态 · 上浮 4px + 琥珀 2px 外发光（无霓虹）</span>
+      </div>
+      <div class="carddemo">
+        <div class="up-card panel mini is-locked">
+          <div class="up-card-top"><div class="up-icon" style="filter:grayscale(.6) brightness(.55)"><img src="../assets/weapons/icon_evo_headhunter_ballista.png" alt=""></div><div class="up-tags"><span class="tag verm">分支进化</span></div></div>
+          <div class="up-name-row"><div class="up-name" style="color:#B7AC96">猎首重弩</div><div class="up-lv" style="color:#E26A56">未解锁</div></div>
+          <div class="up-lineage">船首弩 × 破浪龙骨</div>
+          <div class="up-rule" style="color:#B7AC96">只猎船头精英/硬壳 · 伤害 ×2.2 · 穿透 2。</div>
+          <div class="lock-ribbon">需 船首弩 Lv2 + 破浪龙骨 Lv1（当前 0 / 1）</div>
+          <div class="btn btn-secondary is-disabled" style="height:30px;margin-top:8px;font-size:10px">未满足条件</div>
+        </div>
+        <span class="cardcap">锁定态 · 朱红描边 + 条件文字，禁用按钮</span>
+      </div>
+    </div>
+
+    <div class="sec"><span class="n">05</span><span class="t">命中区域 / 面板材质 / 动效时长</span><span class="d">规范：可点区域 ≥44px；面板硬阴影 0 3px 0；动效统一缓动 cubic-bezier(.22,1,.36,1)</span></div>
+    <div class="row metrics">
+      <div class="metricbox panel">
+        <div style="font-size:9px;letter-spacing:.14em;color:#7FB8AE">命中区域</div>
+        <div class="hitbox"><div class="hit"></div><div class="vis">重抽 1 次</div></div>
+        <div style="font-size:8.5px;color:#8C8472;line-height:1.55;text-align:center">视觉高度可缩到 26–30px（844档），<br>命中盒用透明扩展补足 44px，间距 ≥8px。</div>
+      </div>
+      <div class="metricbox panel">
+        <div style="font-size:9px;letter-spacing:.14em;color:#7FB8AE">面板与题签材质</div>
+        <div class="line"><b>墨青面板</b><span>linear-gradient(180deg,#102A2F,#07181D) + 1px 琥珀描边 44% + 内框 4px + 铆钉 2 颗</span></div>
+        <div class="line"><b>骨白题签</b><span>#F5EDDC→#D5C8AD 纸纤维 + 切角/毛边 2px + 墨字 #10262B</span></div>
+        <div class="line"><b>噪点</b><span>feTurbulence 覆盖 7–8% overlay；不做霓虹外发光</span></div>
+        <div class="line"><b>硬阴影</b><span>0 3px 0 rgba(2,10,12,.72) + 柔和环境阴影</span></div>
+      </div>
+      <div class="metricbox panel">
+        <div style="font-size:9px;letter-spacing:.14em;color:#7FB8AE">动效时长</div>
+        <div class="motion-line">
+          <div class="motion-chip"><b>120ms</b>按压/反馈</div>
+          <div class="motion-chip"><b>160ms</b>卡片上浮</div>
+          <div class="motion-chip"><b>200ms</b>面板切换</div>
+        </div>
+        <div class="motion-line">
+          <div class="motion-chip"><b>360ms</b>印章/评级</div>
+          <div class="motion-chip"><b>900ms</b>评分滚动</div>
+          <div class="motion-chip"><b>1200ms</b>进化演出</div>
+        </div>
+        <div style="font-size:8.5px;color:#8C8472;line-height:1.5;margin-top:7px">进化演出 0ms 聚势 → 320ms 形态质变 → 740ms 成型 → 1200ms 收束；可点击跳过，不阻塞输入。</div>
+      </div>
+    </div>
+
+    <div class="foot"><span>P24-02 · UI System v1 · 规范正文见 docs/P24/ui-system-v1.md</span><span>无反例：无字形/emoji 图标 · 无空框 · 无 P20 扁平回混</span></div>
+  </div>
+</div>
+</body>
+</html>
