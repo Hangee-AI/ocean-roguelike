@@ -93,3 +93,9 @@
 - 代码/证据提交：`b96316f10aa6622c97072950abc4976995eac2f6`
 - 报告提交：`本报告提交（分支 HEAD）`
 - 推送：不 force、不推 `main` / `p20/integration`；token 仅通过进程环境变量 + 临时 `GIT_ASKPASS` 使用，推送后删除脚本，未落盘/未写入 remote/commit/报告/日志。
+
+## 9. 推送确认
+
+- 首次推送成功，0 次重试，无 403：`deliver/P22Q-02 -> origin/deliver/P22Q-02`（代码/证据 `b96316f10aa6622c97072950abc4976995eac2f6`，报告 `564b26b6b77071a40d6e1aceb4388d09ce0a2705`；推送后仅追加本确认提交）。
+- 远端 `main` 保持 `28244a074c7b9d66eeaa8784973392cf43709bac` 未变；未推 `p20/integration`；未 force。
+- 推送使用进程环境变量 + 临时 `GIT_ASKPASS`，脚本已删除；仓库/提交/报告/日志无 token 残留。
