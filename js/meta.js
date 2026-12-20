@@ -7,9 +7,30 @@ import {
 
 const KEY = 'nuchaogufan_meta_v1';
 const LEGACY_KEY = 'ocean_meta_v1'; 
+const WORLD_KEY = 'nuchaogufan_world_v1';
 const SAVE_VERSION = 1;
 const FUTURE_TEXT = '船坞存档来自更高版本，已只读保护，不会覆盖原档';
 const CORRUPT_TEXT = '船坞存档损坏，原档已备份，按可读部分恢复';
+
+function shipDefOf(id) {
+  return (CONFIG.ships || []).find((s) => s.id === id) || null;
+}
+
+// 蓝图船必须先在船型页真正持有图纸；旧档/缺字段一律视为未持有，不再出现“能设成在用”的假可选。
+function shipBlueprintOwned(id) {
+  const def = shipDefOf(id);
+  if (!def) return false;
+  if (!def.blueprint) return true;
+  try {
+    const raw = readStored(WORLD_KEY, '');
+    const p = parseSaveRaw(raw);
+    if (p.empty || p.bad || !p.data) return false;
+    const list = Array.isArray(p.data.blueprints) ? p.data.blueprints : [];
+    return list.includes(def.blueprint);
+  } catch (e) {
+    return false;
+  }
+}
 
 
 const UNLOCK_WEAPON = {
@@ -69,7 +90,7 @@ export class Meta {
         this.upgrades[id] = Math.max(0, Math.min(max, ups[id] | 0));
       }
       
-      if (typeof d.ship === 'string' && CONFIG.ships.some((s) => s.id === d.ship)) this.ship = d.ship;
+      if (typeof d.ship === 'string' && shipBlueprintOwned(d.ship)) this.ship = d.ship;
       
       
       let migrated = false;
@@ -129,10 +150,12 @@ export class Meta {
     return Object.keys(UNLOCK_WEAPON).filter((u) => this.level(u) > 0).map((u) => UNLOCK_WEAPON[u]);
   }
   isEquipped(id) { return this.loadout.includes(id); }
-  shipId() { return this.ship || 'sail'; }
+  shipUnlocked(id) { return shipBlueprintOwned(id); }
+  lockedShips() { return (CONFIG.ships || []).filter((s) => !shipBlueprintOwned(s.id)).map((s) => s.id); }
+  shipId() { return shipBlueprintOwned(this.ship) ? (this.ship || 'sail') : 'sail'; }
   
   setShip(id) {
-    if (!CONFIG.ships.some((s) => s.id === id)) return false;
+    if (!shipBlueprintOwned(id)) return false;
     this._load();
     this.ship = id;
     this._save();
