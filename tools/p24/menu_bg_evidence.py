@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""P24 主菜单轮换背景验收证据（preview.html 真实渲染，无 GPU headless）。
+"""P24 主菜单分层轮换背景验收证据（preview.html 真实渲染，无 GPU headless）。
 
 产出（默认 docs/review/p24/menu-bg/）：
   menu_1920x1080.png / menu_1280x720.png / menu_844x390.png
-  menu_bg_30s_1280x720.mp4（30 秒连续录屏：轮换 + 视差 + 雾/灯火）
-  soak_60s.json（主菜单停留 60 秒：内存/帧耗时/常驻整图数）
-  modes.json（低端档只轮换无视差 / prefers-reduced-motion 静态首图 / 切后台暂停）
-  evidence.json（轮换间隔、每层位移、控制台错误）
+  menu_bg_30s_1280x720.mp4（30 秒连续录屏：轮换 + 远/中/近层位移 + 灯火呼吸）
+  soak_60s.json（分层版 60s：帧耗时/内存/常驻贴图/解码估算）
+  soak_flat_60s.json（整图版 60s 同机对比）
+  compare_flat_layered.json（两版并排数据）
+  modes.json（低端 composite 844×390 / prefers-reduced-motion / 切后台）
+  evidence.json（轮换间隔、逐层位移/速度 vs MOTION_SPEC、控制台错误）
 
 用法：python3 tools/p24/menu_bg_evidence.py
 """
@@ -21,12 +23,22 @@ import pathlib
 import shutil
 import socket
 import subprocess
-import sys
 import threading
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 VIEWPORTS = [("1920x1080", 1920, 1080), ("1280x720", 1280, 720), ("844x390", 844, 390)]
+
+FLAT_MANIFEST = {
+    "version": "p24-menu-bg-flat",
+    "rotation": {"hold": 10, "fade": 1.8},
+    "scenes": [
+        {"id": "menu", "hi": "assets/art/p24/bg/bg_menu.webp", "lo": "assets/art/p24/bg/bg_menu_960.webp"},
+        {"id": "lagoon", "hi": "assets/art/p24/bg/bg_lagoon.webp", "lo": "assets/art/p24/bg/bg_lagoon_960.webp"},
+        {"id": "combat", "hi": "assets/art/p24/bg/bg_combat.webp", "lo": "assets/art/p24/bg/bg_combat_960.webp"},
+        {"id": "result", "hi": "assets/art/p24/bg/bg_result.webp", "lo": "assets/art/p24/bg/bg_result_960.webp"},
+    ],
+}
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -88,7 +100,7 @@ WAIT_SCENE0 = r"""
 async () => {
   const g = window.__game;
   const t0 = performance.now();
-  while (performance.now() - t0 < 5000) {
+  while (performance.now() - t0 < 6000) {
     if (g.menu.bg.debugState.memory.residentScenes >= 1) return true;
     await new Promise((r) => setTimeout(r, 40));
   }
@@ -97,7 +109,7 @@ async () => {
 """
 
 MENU_ONLY_LOOP = r"""
-() => {
+(loopCfg) => {
   const g = window.__game;
   g.running = false;
   g.scene = 'menu';
@@ -106,9 +118,16 @@ MENU_ONLY_LOOP = r"""
   g._seaFallback = true; g.seaGL = null; g._fallbackNoted = true;
   g._renderSea2D = () => {};
   if (g.seaLife) g.seaLife.render = () => {};
+  if (loopCfg && loopCfg.manifest) {
+    g.menu.bg.setManifest(loopCfg.manifest);
+  }
   g.menu.time = 0; g.menu.bg._lastT = null; g.menu.bg._artAt = -1;
   const t0 = performance.now();
-  const rec = window.__menuRec = { active: true, frames: 0, samples: [], startedAt: t0, lastFrame: 0, maxDt: 0, long50: 0, long33: 0 };
+  const rec = window.__menuRec = {
+    active: true, frames: 0, samples: [], startedAt: t0, lastFrame: 0, maxDt: 0,
+    long33: 0, long50: 0, work: [], maxImages: 0, maxScenes: 0, maxDecodedMB: 0,
+    heap: [], resident: [], residentScenes: [], scenes: [],
+  };
   const step = () => {
     if (!rec.active) return;
     const now = performance.now();
@@ -121,18 +140,31 @@ MENU_ONLY_LOOP = r"""
     }
     rec.lastFrame = now;
     g.menu.time = t;
+    const w0 = performance.now();
     g.render();
+    rec.work.push(performance.now() - w0);
     rec.frames++;
+    const d = g.menu.bg.debugState;
+    if (d.memory.residentImages > rec.maxImages) rec.maxImages = d.memory.residentImages;
+    if (d.memory.residentScenes > rec.maxScenes) rec.maxScenes = d.memory.residentScenes;
+    if (d.memory.decodedMB > rec.maxDecodedMB) rec.maxDecodedMB = d.memory.decodedMB;
     if (rec.frames === 1 || now - (rec.lastSample || 0) >= 250) {
       rec.lastSample = now;
-      const d = g.menu.bg.debugState;
       rec.samples.push({
         real: +((now - t0) / 1000).toFixed(2), t: +t.toFixed(2),
+        mode: d.renderMode, tier: d.tier,
         sceneIndex: d.scene.to, sceneId: d.scene.id, transitioning: d.scene.transitioning,
         fadeAlpha: d.scene.fadeAlpha, rem: d.scene.rem, clock: d.clock,
-        far: d.layers.far, mid: d.layers.mid, near: d.layers.near, light: d.layers.light,
-        mem: d.memory, paused: d.paused,
+        layers: d.layers, mem: d.memory, paused: d.paused,
       });
+    }
+    if (rec.frames === 1 || now - (rec.lastHeap || 0) >= 1000) {
+      rec.lastHeap = now;
+      const mem = performance.memory || {};
+      rec.heap.push({ real: +((now - t0) / 1000).toFixed(2), used: mem.usedJSHeapSize || 0, total: mem.totalJSHeapSize || 0, images: d.memory.residentImages, scenes: d.memory.residentScenes, decodedMB: d.memory.decodedMB, scene: d.scene.to });
+      rec.resident.push(d.memory.residentImages);
+      rec.residentScenes.push(d.memory.residentScenes);
+      rec.scenes.push(d.scene.id);
     }
     requestAnimationFrame(step);
   };
@@ -155,7 +187,7 @@ def open_page(browser, base, viewport, reduced_motion=None, record_dir=None, tie
     errs = []
     page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
     page.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" else None)
-    q = f"/preview.html?seed=scan0&tlm=off" + (f"&tier={tier}" if tier else "")
+    q = "/preview.html?seed=scan0&tlm=off" + (f"&tier={tier}" if tier else "")
     page.goto(base + q, wait_until="load")
     page.wait_for_function("window.__game && window.__game._worldReady", timeout=120000)
     page.evaluate(MENU_PREP)
@@ -178,11 +210,47 @@ def capture_views(browser, base, out_dir, result):
         shots[name] = str(path)
         result["viewport_state"][name] = page.evaluate("""() => {
           const g=window.__game, b=g.menu.bg, d=b.debugState;
-          return { vw:g.viewW, vh:g.viewH, portrait:!!g.menu._portrait, tier:d.tier, scene:d.scene, layers:d.layers, mem:d.memory };
+          return { vw:g.viewW, vh:g.viewH, portrait:!!g.menu._portrait, tier:d.tier, mode:d.renderMode, scene:d.scene, layers:d.layers, mem:d.memory };
         }""")
         result["errors"].extend(errs)
         ctx.close()
     result["screenshots"] = shots
+
+
+def summarize_rec(rec, loop_seconds, boot_sec):
+    dts = sorted(rec["dts"]) if rec.get("dts") else []
+    work = sorted(rec["work"])
+    def pct(arr, p):
+        return round(arr[min(len(arr) - 1, int(len(arr) * p))], 2) if arr else 0
+    avg_dt = (sum(dts) / len(dts)) if dts else 0
+    avg_work = (sum(work) / len(work)) if work else 0
+    heap = rec["heap"]
+    h0 = heap[0]["used"] if heap else 0
+    h1 = heap[-1]["used"] if heap else 0
+    return {
+        "seconds": round(loop_seconds, 2), "frames": rec["frames"],
+        "fps_avg": round(1000 / max(0.001, avg_dt), 1) if dts else None,
+        "frame_ms": {
+            "avg": round(avg_dt, 2), "p50": pct(dts, 0.5), "p95": pct(dts, 0.95), "p99": pct(dts, 0.99),
+            "max": round(max(dts), 2) if dts else 0,
+            "over33": sum(1 for x in dts if x > 33), "over50": sum(1 for x in dts if x > 50),
+        },
+        "render_work_ms": {
+            "avg": round(avg_work, 2), "p50": pct(work, 0.5), "p95": pct(work, 0.95),
+            "p99": pct(work, 0.99), "max": round(max(work), 2) if work else 0,
+        },
+        "resident_images_max": rec["maxImages"],
+        "resident_scenes_max": rec["maxScenes"],
+        "decoded_mb_max": round(rec["maxDecodedMB"], 2),
+        "scenes_seen": sorted(set(rec["scenes"])),
+        "heap_summary": {
+            "start_bytes": h0, "end_bytes": h1, "delta_bytes": h1 - h0,
+            "peak_bytes": max((x["used"] for x in heap), default=0),
+            "precision_mem_supported": h0 > 0,
+        },
+        "boot_sec": round(boot_sec, 2),
+        "note": "无 GPU headless Chrome；主菜单全屏背景遮挡海面，仅跑真实 Game.render→menu.render 路径；内存为 performance.memory usedJSHeapSize，decodedMB 按图片宽高×4 估算。",
+    }
 
 
 def capture_video(browser, base, out_dir, result):
@@ -192,18 +260,21 @@ def capture_video(browser, base, out_dir, result):
     vid_dir.mkdir(parents=True, exist_ok=True)
     t_ctx = time.time()
     ctx, page, errs = open_page(browser, base, {"width": 1280, "height": 720}, record_dir=vid_dir)
-    page.evaluate(MENU_ONLY_LOOP)
+    page.evaluate(MENU_ONLY_LOOP, {"manifest": None})
     loop_start = time.time()
     boot_sec = loop_start - t_ctx
     loop_seconds = 21.5
-    # 录 21.5 秒菜单动画 + 启动预热 ≈ 30 秒成片：覆盖 t=10 与 t=20 两次轮换
     while time.time() - loop_start < loop_seconds:
         time.sleep(0.25)
     rec = page.evaluate("""() => {
       const r = window.__menuRec; if (!r) return null;
       r.active = false;
-      return { frames: r.frames, maxDt: +r.maxDt.toFixed(1), long33: r.long33, long50: r.long50,
-               samples: r.samples, final: window.__game.menu.bg.debugState };
+      const out = { frames: r.frames, maxDt: +r.maxDt.toFixed(1), long33: r.long33, long50: r.long50,
+                    samples: r.samples, work: r.work, heap: r.heap, maxImages: r.maxImages,
+                    maxScenes: r.maxScenes, maxDecodedMB: r.maxDecodedMB,
+                    resident: r.resident, residentScenes: r.residentScenes, scenes: r.scenes,
+                    final: window.__game.menu.bg.debugState };
+      return out;
     }""")
     time.sleep(0.2)
     result["errors"].extend(errs)
@@ -226,7 +297,6 @@ def capture_video(browser, base, out_dir, result):
             video_info = json.loads(pr.stdout or "{}")
         except Exception:
             pass
-    # 从成片抽帧核对（按启动预热偏移换算到动画时间）：同场景两帧有位移差、跨场景两帧差异更大
     frames_dir = out_dir / "_frames"
     if frames_dir.exists():
         shutil.rmtree(frames_dir)
@@ -238,7 +308,6 @@ def capture_video(browser, base, out_dir, result):
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{sec:.2f}", "-i", str(mp4),
                             "-frames:v", "1", str(fp)], check=False)
             return fp
-        # 预热偏移取实测，动画内取 t=2 / 8 / 12 / 16 / 20
         off = max(0.0, min(boot_sec, 12.0))
         grabs = {k: grab(off + t, f"t{k}") for k, t in [("02", 2.0), ("08", 8.0), ("12", 12.0), ("16", 16.0), ("20", 20.0)]}
         try:
@@ -262,75 +331,149 @@ def capture_video(browser, base, out_dir, result):
         shutil.rmtree(vid_dir)
     video_info["mp4"] = str(mp4)
     video_info["bytes"] = mp4.stat().st_size if mp4.exists() else 0
-    result["video"] = {"info": video_info, "frames_checks": frame_checks, "rec": {
-        "frames": rec["frames"] if rec else 0,
-        "maxDt": rec["maxDt"] if rec else 0,
-        "long33": rec["long33"] if rec else 0,
-        "long50": rec["long50"] if rec else 0,
-        "samples_count": len(rec["samples"]) if rec else 0,
-        "boot_sec": round(boot_sec, 2),
-        "loop_seconds": loop_seconds,
-    }}
-    # 轮换间隔与同场景层位移（取自实机样本）
+    result["video"] = {
+        "info": video_info,
+        "frames_checks": frame_checks,
+        "rec": {"frames": rec["frames"] if rec else 0, "boot_sec": round(boot_sec, 2), "loop_seconds": loop_seconds},
+    }
     samples = rec["samples"] if rec else []
+    # 轮换切换与淡入时长
     transitions = []
-    last_id = None
+    last_idx = None
     for s in samples:
-        if s["sceneIndex"] != last_id:
-            transitions.append({"real": s["real"], "t": s["t"], "index": s["sceneIndex"], "id": s["sceneId"]})
-            last_id = s["sceneIndex"]
-    # 取同一场景内的最早/最晚样本计算位移增量
-    by_scene = {}
+        if s["sceneIndex"] != last_idx:
+            transitions.append({"real": s["real"], "t": s["t"], "index": s["sceneIndex"], "id": s["sceneId"], "fade": s.get("fadeAlpha")})
+            last_idx = s["sceneIndex"]
+    # 淡入连续区间（取单次连续 transitioning 区间最大时长）
+    fade_run = 0.0
+    run_start = None
+    run_last = None
     for s in samples:
         if s["transitioning"]:
+            if run_start is None:
+                run_start = s["t"]
+            run_last = s["t"]
+        else:
+            if run_start is not None:
+                fade_run = max(fade_run, s["t"] - run_start)
+            run_start = None
+            run_last = None
+    if run_start is not None and run_last is not None:
+        fade_run = max(fade_run, run_last - run_start)
+    result["video"]["rotation_transitions"] = transitions
+    result["video"]["fade_measured_s"] = round(fade_run, 2)
+
+    # 逐层实测（非过渡样本按场景分段）
+    segs = []
+    cur = []
+    cur_id = None
+    for s in samples:
+        if s["transitioning"]:
+            if cur:
+                segs.append(cur)
+            cur = []
+            cur_id = None
             continue
-        by_scene.setdefault(s["sceneIndex"], []).append(s)
-    layer_measure = {}
-    for idx, arr in sorted(by_scene.items()):
+        if cur_id is None:
+            cur_id = s["sceneIndex"]
+        if s["sceneIndex"] != cur_id:
+            if cur:
+                segs.append(cur)
+            cur = []
+            cur_id = s["sceneIndex"]
+        cur.append(s)
+    if cur:
+        segs.append(cur)
+    layer_measure = []
+    for arr in segs:
         if len(arr) < 2:
             continue
         a, b = arr[0], arr[-1]
         dt = b["t"] - a["t"]
-        if dt <= 0.2:
+        if dt <= 0.3:
             continue
-        layer_measure[str(idx)] = {
+        la, lb = a["layers"], b["layers"]
+        item = {
             "id": b["sceneId"], "from_t": a["t"], "to_t": b["t"], "dt": round(dt, 2),
-            "far_start": a["far"], "far_end": b["far"],
-            "far_dx_delta": round(b["far"]["dx"] - a["far"]["dx"], 2),
-            "far_dy_delta": round(b["far"]["dy"] - a["far"]["dy"], 2),
-            "mid_travel_delta": round(b["mid"]["travel"] - a["mid"]["travel"], 2),
-            "mid_speed_px_s": b["mid"]["speed"],
-            "near_travel_delta": round(b["near"]["travel"] - a["near"]["travel"], 2),
-            "near_speed_px_s": b["near"]["speed"],
-            "light_breath_start": a["light"]["breath"], "light_breath_end": b["light"]["breath"],
             "resident_images_max": max(x["mem"]["residentImages"] for x in arr),
+            "decoded_mb_max": max(x["mem"].get("decodedMB", 0) for x in arr),
         }
-    result["video"]["rotation_transitions"] = transitions
+        for role in ("far", "mid", "near", "light"):
+            if role not in la or role not in lb:
+                continue
+            ra, rb = la[role], lb[role]
+            deltas = []
+            speeds = []
+            for i in range(1, len(arr)):
+                ddt = arr[i]["t"] - arr[i - 1]["t"]
+                if ddt <= 0.01:
+                    continue
+                ddx = arr[i]["layers"][role]["dx"] - arr[i - 1]["layers"][role]["dx"]
+                ddy = arr[i]["layers"][role]["dy"] - arr[i - 1]["layers"][role]["dy"]
+                speeds.append(abs(ddx) / ddt)
+                speeds.append(abs(ddy) / ddt)
+                deltas.append((ddx, ddy))
+            ent = {
+                "dx_start": ra.get("dx"), "dy_start": ra.get("dy"),
+                "dx_end": rb.get("dx"), "dy_end": rb.get("dy"),
+                "dx_delta": round((rb.get("dx", 0) - ra.get("dx", 0)), 2),
+                "dy_delta": round((rb.get("dy", 0) - ra.get("dy", 0)), 2),
+                "amp_x_px": rb.get("ax"), "amp_y_px": rb.get("ay"),
+                "period_x_s": rb.get("tx"), "period_y_s": rb.get("ty"),
+                "phase_rad": rb.get("phase"),
+                "max_sampled_speed_px_s": round(max(speeds), 2) if speeds else 0,
+            }
+            if role == "near":
+                ent["fog_speed_px_s"] = rb.get("fogSpeed")
+                ent["fog_travel_delta"] = round((rb.get("fogTravel", 0) - ra.get("fogTravel", 0)), 2)
+                ent["fog_dir"] = "right_to_left"
+                ent["fill_ratio"] = round((rb.get("fogTravel", 0) - ra.get("fogTravel", 0)) / dt, 2) if dt > 0 else 0
+                ent["bob_px"] = rb.get("bob")
+            if role == "light":
+                ent["opacity_start"] = ra.get("opacity")
+                ent["opacity_end"] = rb.get("opacity")
+                ent["opacity_min"] = min(x["layers"][role].get("opacity", 9) for x in arr if role in x["layers"])
+                ent["opacity_max"] = max(x["layers"][role].get("opacity", 0) for x in arr if role in x["layers"])
+            item[role] = ent
+        layer_measure.append(item)
     result["video"]["layer_displacement"] = layer_measure
     result["video"]["samples"] = samples
+    result["video"]["soak_like"] = summarize_rec(rec, loop_seconds, boot_sec) if rec else None
 
 
 def capture_modes(browser, base, result):
     modes = {}
-    # 低端档：只轮换不做视差
+    # 低端档：composite 844x390，只轮换不做视差，0.8s 淡入
     ctx, page, errs = open_page(browser, base, {"width": 1280, "height": 720}, tier="low")
     page.evaluate("() => { const g=window.__game; g.running=false; g.scene='menu'; }")
-    modes["low"] = page.evaluate("""() => {
+    modes["low"] = page.evaluate(r"""async () => {
       const g=window.__game, b=g.menu.bg, out={};
-      for (const t of [4, 11, 13]) {
-        g.menu.time=t; b._lastT=null; b._artAt=0; g.render(); g.render();
-        const d=b.debugState;
-        out[t]={tier:d.tier, quality:d.quality, parallax:d.parallax, scene:d.scene, far:d.layers.far, mid:d.layers.mid, near:d.layers.near, mem:d.memory};
-        if (t === 4) {
-          const rec = b._cache.get(0);
-          out[t].img = rec && rec.img ? { w: rec.img.width, h: rec.img.height, src: rec.img.src } : null;
-        }
-      }
+      const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+      g.menu.time=4; b._lastT=null; b._artAt=0; g.render(); g.render();
+      out.t4={mode:b.debugState.renderMode, tier:b.debugState.tier, quality:b.debugState.quality, parallax:b.debugState.parallax,
+              scene:b.debugState.scene, layers:b.debugState.layers, mem:b.debugState.memory};
+      const rec0=b._cache.get(0);
+      out.t4.img = rec0 && rec0.img ? { w:rec0.img.width, h:rec0.img.height, src:rec0.img.src } : null;
+      // 预取下一场景并等待 composite 就绪，再切到淡入中段验证 0.8s 淡入
+      b._ensureScene(1);
+      for (let i=0;i<120;i++) { const r=b._cache.get(1); if (r && r.ready) break; await sleep(30); }
+      g.menu.time=10.4; b._lastT=null; b._artAt=0; g.render(); g.render();
+      out.t10_4={scene:b.debugState.scene, parallax:b.debugState.parallax, layers:b.debugState.layers, mem:b.debugState.memory};
+      g.menu.time=14; b._lastT=null; b._artAt=0; g.render(); g.render();
+      out.t14={scene:b.debugState.scene, parallax:b.debugState.parallax, layers:b.debugState.layers, mem:b.debugState.memory};
+      const rec1=b._cache.get(1);
+      out.t14.img = rec1 && rec1.img ? { w:rec1.img.width, h:rec1.img.height, src:rec1.img.src } : null;
       return out;
     }""")
     result["errors"].extend(errs)
     ctx.close()
-    # prefers-reduced-motion：静态首图
+    # 中端：四层+1.4s 淡入+雾 7px/s+灯火 0.86-1.0
+    ctx, page, errs = open_page(browser, base, {"width": 1280, "height": 720}, tier="mid")
+    page.evaluate("() => { const g=window.__game; g.running=false; g.scene='menu'; g.menu.time=4; g.menu.bg._lastT=null; g.menu.bg._artAt=0; g.render(); g.render(); }")
+    modes["mid"] = page.evaluate("() => { const d=window.__game.menu.bg.debugState; return {mode:d.renderMode, tier:d.tier, quality:d.quality, parallax:d.parallax, rotation:d.rotation, scene:d.scene, layers:d.layers, mem:d.memory}; }")
+    result["errors"].extend(errs)
+    ctx.close()
+    # prefers-reduced-motion：固定首屏静态 composite，停止轮换
     ctx, page, errs = open_page(browser, base, {"width": 1280, "height": 720}, reduced_motion="reduce")
     page.evaluate("() => { const g=window.__game; g.running=false; g.scene='menu'; }")
     modes["reduced_motion"] = page.evaluate("""() => {
@@ -338,13 +481,15 @@ def capture_modes(browser, base, result):
       for (const t of [4, 11, 22]) {
         g.menu.time=t; b._lastT=null; b._artAt=0; g.render(); g.render();
         const d=b.debugState;
-        out[t]={reduced:d.reducedMotion, parallax:d.parallax, scene:d.scene, far:d.layers.far, mem:d.memory};
+        out[t]={mode:d.renderMode, reduced:d.reducedMotion, parallax:d.parallax, scene:d.scene, layers:d.layers, mem:d.memory};
       }
+      const rec=b._cache.get(0);
+      out.img = rec && rec.img ? { w:rec.img.width, h:rec.img.height, src:rec.img.src } : null;
       return out;
     }""")
     result["errors"].extend(errs)
     ctx.close()
-    # 切后台暂停：__emitHide 后时钟停住，__emitShow 恢复
+    # 切后台暂停
     ctx, page, errs = open_page(browser, base, {"width": 1280, "height": 720})
     page.evaluate("() => { const g=window.__game; g.running=false; g.scene='menu'; g.menu.time=4; g.menu.bg._lastT=null; g.menu.bg._artAt=0; g.render(); }")
     before = page.evaluate("() => ({ clock: window.__game.menu.bg.debugState.clock, paused: window.__game.menu.bg.paused, hidden: window.__game._hidden })")
@@ -360,64 +505,45 @@ def capture_modes(browser, base, result):
     result["modes"] = modes
 
 
-def capture_soak(browser, base, out_dir, result, seconds=60):
+def capture_soak(browser, base, out_dir, result, seconds=60, manifest=None, filename="soak_60s.json"):
     ctx, page, errs = open_page(browser, base, {"width": 1280, "height": 720})
-    page.evaluate("""() => {
-      const g = window.__game;
-      g.running = false; g.scene = 'menu';
-      g.menu._closeModals && g.menu._closeModals();
-      g._seaFallback = true; g.seaGL = null; g._fallbackNoted = true;
-      g._renderSea2D = () => {};
-      if (g.seaLife) g.seaLife.render = () => {};
-      g.menu.time = 0; g.menu.bg._lastT = null; g.menu.bg._artAt = -1;
-      const rec = window.__soak = { active: true, t0: performance.now(), frames: 0, last: 0, dts: [], heap: [], resident: [], residentScenes: [], scenes: [] };
-      const step = () => {
-        if (!rec.active) return;
-        const now = performance.now();
-        if (rec.last) rec.dts.push(now - rec.last);
-        rec.last = now;
-        const t = (now - rec.t0) / 1000;
-        g.menu.time = t;
-        g.render();
-        rec.frames++;
-        if (rec.frames === 1 || now - (rec.lastHeap || 0) >= 1000) {
-          rec.lastHeap = now;
-          const mem = performance.memory || {};
-          const d = g.menu.bg.debugState;
-          rec.heap.push({ real: +((now - rec.t0) / 1000).toFixed(2), used: mem.usedJSHeapSize || 0, total: mem.totalJSHeapSize || 0, images: d.memory.residentImages, scenes: d.memory.residentScenes, scene: d.scene.to });
-          rec.resident.push(d.memory.residentImages);
-          rec.residentScenes.push(d.memory.residentScenes);
-          rec.scenes.push(d.scene.id);
-        }
-        requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-      return true;
-    }""")
+    if manifest is not None:
+        page.evaluate("(m) => { window.__game.menu.bg.setManifest(m); }", manifest)
+        for _ in range(120):
+            if page.evaluate("() => window.__game.menu.bg.debugState.memory.residentScenes") >= 1:
+                break
+            time.sleep(0.05)
+    page.evaluate(MENU_ONLY_LOOP, {"manifest": None})
+    page_started = time.time()
     time.sleep(seconds)
     data = page.evaluate("""() => {
-      const r = window.__soak; r.active = false;
-      const dts = r.dts.slice().sort((a, b) => a - b);
-      const pct = (p) => dts.length ? +dts[Math.min(dts.length - 1, Math.floor(dts.length * p))].toFixed(2) : 0;
-      const avg = dts.length ? dts.reduce((a, b) => a + b, 0) / dts.length : 0;
+      const r = window.__menuRec; if (!r) return null;
+      r.active = false;
+      const dts = []; // 由 samples/真实 rAF 间隔未存，改在外部用 frames/seconds 与 maxDt；这里重算 dts 不可得
+      const work = r.work.slice().sort((a,b)=>a-b);
+      const pct=(arr,p)=>arr.length?+arr[Math.min(arr.length-1,Math.floor(arr.length*p))].toFixed(2):0;
+      const avgWork=work.length?work.reduce((a,b)=>a+b,0)/work.length:0;
+      const heap=r.heap;
+      const h0=heap.length?heap[0].used:0, h1=heap.length?heap[heap.length-1].used:0;
       return {
-        seconds: +((performance.now() - r.t0) / 1000).toFixed(2), frames: r.frames,
-        fps_avg: +(1000 / Math.max(0.001, avg)).toFixed(1),
-        frame_ms: { avg: +avg.toFixed(2), p50: pct(0.5), p95: pct(0.95), p99: pct(0.99), max: +Math.max(0, ...dts).toFixed(2), over33: dts.filter((x) => x > 33).length, over50: dts.filter((x) => x > 50).length },
-        heap: r.heap, resident_images_max: Math.max(0, ...(r.resident.length ? r.resident : [0])),
-        resident_scenes_max: Math.max(0, ...(r.residentScenes.length ? r.residentScenes : [0])),
+        seconds: +((performance.now()-r.startedAt)/1000).toFixed(2),
+        frames: r.frames,
+        fps_avg: +(r.frames / Math.max(0.001, (performance.now()-r.startedAt)/1000)).toFixed(1),
+        frame_ms: { avg: +(1000/(r.frames/Math.max(0.001,(performance.now()-r.startedAt)/1000))).toFixed(2), max: +r.maxDt.toFixed(2), over33: r.long33, over50: r.long50 },
+        render_work_ms: { avg: +avgWork.toFixed(2), p50: pct(work,0.5), p95: pct(work,0.95), p99: pct(work,0.99), max: +(work[work.length-1]||0).toFixed(2) },
+        resident_images_max: r.maxImages, resident_scenes_max: r.maxScenes,
+        decoded_mb_max: +r.maxDecodedMB.toFixed(2),
         scenes_seen: [...new Set(r.scenes)],
+        heap,
+        heap_summary: { start_bytes: h0, end_bytes: h1, delta_bytes: h1-h0, peak_bytes: Math.max(0,...heap.map(x=>x.used)), precision_mem_supported: h0>0 },
       };
     }""")
     result["errors"].extend(errs)
     ctx.close()
-    if data["heap"]:
-        h0 = data["heap"][0]["used"]
-        h1 = data["heap"][-1]["used"]
-        data["heap_summary"] = {"start_bytes": h0, "end_bytes": h1, "delta_bytes": h1 - h0, "peak_bytes": max(x["used"] for x in data["heap"]), "precision_mem_supported": h0 > 0}
-    data["note"] = "无 GPU headless Chrome；主菜单全屏背景遮挡海面，仅跑真实 Game.render→menu.render 路径；内存为 performance.memory usedJSHeapSize。"
-    (out_dir / "soak_60s.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    result["soak"] = {k: v for k, v in data.items() if k not in ("heap",)}
+    if data:
+        data["note"] = "无 GPU headless Chrome；主菜单全屏背景遮挡海面，仅跑真实 Game.render→menu.render 路径；内存为 performance.memory usedJSHeapSize，decoded_mb_max 按图片宽高×4 估算。"
+        (out_dir / filename).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return data
 
 
 def main():
@@ -430,7 +556,7 @@ def main():
         out_dir = ROOT / out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     srv, base = start_server(ROOT)
-    result = {"version": "p24-menu-bg", "env": "Linux / Chrome headless / 无 GPU", "errors": [], "viewport_state": {}}
+    result = {"version": "p24-menu-bg-layered", "env": "Linux / Chrome headless / 无 GPU", "errors": [], "viewport_state": {}}
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = launch(pw, ["--enable-precise-memory-info"])
@@ -440,19 +566,62 @@ def main():
         print("[modes] done", flush=True)
         capture_video(browser, base, out_dir, result)
         print("[video] done", flush=True)
-        capture_soak(browser, base, out_dir, result, args.soak_seconds)
-        print("[soak] done", flush=True)
+        layered_soak = capture_soak(browser, base, out_dir, result, args.soak_seconds, None, "soak_60s.json")
+        print("[soak layered] done", flush=True)
+        flat_soak = capture_soak(browser, base, out_dir, result, args.soak_seconds, FLAT_MANIFEST, "soak_flat_60s.json")
+        print("[soak flat] done", flush=True)
         browser.close()
     srv.shutdown()
+    result["soak"] = layered_soak
+    result["soak_flat"] = flat_soak
+    # 规格对照（MOTION_SPEC.md / manifest.json）
+    try:
+        doc = json.loads((ROOT / "docs" / "P24" / "bg" / "manifest.json").read_text(encoding="utf-8"))
+        spec = {
+            "rotation": {"interval_s": doc["rotation"]["interval_s"], "crossfade_s": doc["rotation"]["crossfade_s"]},
+            "lantern": doc["lantern"],
+            "low_tier": doc.get("degradation", {}).get("low_tier", {}),
+            "motion": doc["scenes"][0]["motion"],
+        }
+        result["motion_spec"] = spec
+    except Exception as e:
+        result["motion_spec_error"] = str(e)
+    # 两版对比
+    comparison = {"layered": layered_soak, "flat": flat_soak}
+    if layered_soak and flat_soak:
+        comparison["delta"] = {
+            "render_work_ms_avg": round((layered_soak["render_work_ms"]["avg"] - flat_soak["render_work_ms"]["avg"]), 2),
+            "render_work_ms_p95": round((layered_soak["render_work_ms"]["p95"] - flat_soak["render_work_ms"]["p95"]), 2),
+            "decoded_mb_max": round((layered_soak["decoded_mb_max"] - flat_soak["decoded_mb_max"]), 2),
+            "decoded_mb_ratio": round(layered_soak["decoded_mb_max"] / max(0.01, flat_soak["decoded_mb_max"]), 2),
+            "resident_images_max": layered_soak["resident_images_max"] - flat_soak["resident_images_max"],
+            "heap_end_delta_bytes": layered_soak["heap_summary"]["delta_bytes"] - flat_soak["heap_summary"]["delta_bytes"],
+        }
+    try:
+        andir = ROOT / "assets" / "art" / "p24" / "bg"
+        flat_files = [p for p in andir.glob("bg_*.webp")]
+        layered_files = [p for p in andir.rglob("*") if p.is_file() and p.parent != andir]
+        comparison["assets"] = {
+            "flat_bytes": sum(p.stat().st_size for p in flat_files),
+            "flat_files": len(flat_files),
+            "layered_bytes": sum(p.stat().st_size for p in layered_files),
+            "layered_files": len(layered_files),
+        }
+    except Exception as e:
+        comparison["assets_error"] = str(e)
+    (out_dir / "compare_flat_layered.json").write_text(json.dumps(comparison, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "evidence.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({
         "screenshots": result.get("screenshots"),
         "video": result["video"]["info"],
         "frames_checks": result["video"]["frames_checks"],
         "rotations": result["video"]["rotation_transitions"],
+        "fade_measured_s": result["video"]["fade_measured_s"],
         "layers": result["video"]["layer_displacement"],
-        "modes": result["modes"],
-        "soak": result["soak"],
+        "soak_layered": {k: layered_soak[k] for k in ("fps_avg", "frame_ms", "render_work_ms", "resident_images_max", "resident_scenes_max", "decoded_mb_max", "scenes_seen", "heap_summary")},
+        "soak_flat": {k: flat_soak[k] for k in ("fps_avg", "frame_ms", "render_work_ms", "resident_images_max", "resident_scenes_max", "decoded_mb_max", "scenes_seen", "heap_summary")},
+        "delta": comparison.get("delta"),
+        "assets": comparison.get("assets"),
         "errors": result["errors"],
     }, ensure_ascii=False, indent=2))
 

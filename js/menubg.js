@@ -6,9 +6,9 @@ import { COLOR as C, alpha as tokAlpha } from './design/tokens.js';
 import { MENU_BG_MANIFEST } from './menubgmanifest.js';
 const DPR_MAX = 2;
 
-// P24 主菜单轮换背景：美术线 docs/P24/bg/manifest.json 全分支未找到，
-// 先用视觉线已生成的 4 张 1280×720 暗黑海面运行时图；每张另备 960×540 低档图。
-// 后续交付可注入 globalThis.__P24_MENU_BG_MANIFEST__ 或调用 setManifest()（hi/lo/layers 均兼容）。
+// P24 主菜单轮换背景：运行时清单由 tools/p24/sync_menu_bg.mjs 从 docs/P24/bg/manifest.json 同步。
+// 高/中端按 MOTION_SPEC 叠 far+mid+near+light（10s 轮换 / 1.8s 淡入 / 14px/s 雾 / 3.8s 灯火呼吸）；
+// 低端用 composite 844×390 只轮换（0.8s 淡入），减少动效固定首屏静态合成图；仍兼容整图 flat 清单。
 const MENU_BG_HOLD = 10;
 const MENU_BG_FADE = 1.8;
 const MENU_BG_DEFAULT = MENU_BG_MANIFEST;
@@ -50,7 +50,7 @@ function normalizeScene(sc, idx) {
   if (!sc) return null;
   if (typeof sc === 'string') {
     return {
-      id: `scene${idx}`, label: `scene${idx}`, entry: sc, layers: null,
+      id: `scene${idx}`, label: `scene${idx}`, entry: sc, layers: null, composite: null, motion: null, fogBand: null,
       focus: { x: 0.5, y: 0.5 }, lamp: null, lamps: null, beam: null, fog: true, near: true,
     };
   }
@@ -59,20 +59,30 @@ function normalizeScene(sc, idx) {
   const rawLayers = Array.isArray(sc.layers) ? sc.layers : null;
   const layers = rawLayers && rawLayers.length ? rawLayers.map((l, li) => {
     const name = String(l.id || l.name || l.role || `layer${li}`);
+    const motion = l.motion || (sc.motion && sc.motion[name]) || null;
     return {
       id: name,
       depth: Number.isFinite(+l.depth) ? +l.depth : (li === 0 ? 0.3 : li === 1 ? 0.62 : 0.95),
       parallax: l.parallax !== false,
-      fog: l.fog === true || /fog|mist|cloud/i.test(name),
-      light: l.light === true || /lamp|light|glow/i.test(name),
+      fog: l.fog === true || name === 'near' || /fog|mist|cloud/i.test(name),
+      light: l.light === true || name === 'light' || /lamp|light|glow/i.test(name),
+      blend: l.blend || (name === 'light' ? 'lighter' : 'source-over'),
+      motion,
       entry: l,
     };
   }) : null;
+  const nearMotion = sc.motion && sc.motion.near;
+  const fogBand = Array.isArray(sc.fogBand) && sc.fogBand.length === 2
+    ? sc.fogBand
+    : (nearMotion && Array.isArray(nearMotion.fog_band_y) && nearMotion.fog_band_y.length === 2 ? nearMotion.fog_band_y : null);
   return {
     id,
-    label: sc.label || sc.title || id,
+    label: sc.label || sc.name_zh || sc.title || id,
     entry: sc,
     layers,
+    composite: sc.composite || null,
+    motion: sc.motion || null,
+    fogBand,
     focus: sc.focus && Number.isFinite(+sc.focus.x) ? { x: +sc.focus.x, y: +sc.focus.y } : { x: 0.5, y: 0.5 },
     lamp: sc.lamp || null,
     lamps: Array.isArray(sc.lamps) ? sc.lamps : null,
@@ -88,10 +98,29 @@ function normalizeManifest(m) {
   if (!Array.isArray(raw)) return null;
   const scenes = raw.map(normalizeScene).filter(Boolean);
   if (!scenes.length) return null;
-  const rot = (!Array.isArray(m) && m.rotation) || {};
-  const hold = clampNum(Number.isFinite(+rot.hold) ? +rot.hold : MENU_BG_HOLD, 8, 12);
-  const fade = clampNum(Number.isFinite(+rot.fade) ? +rot.fade : MENU_BG_FADE, 0.6, 4);
-  return { version: m.version || 'custom', hold, fade, scenes };
+  const src = Array.isArray(m) ? {} : m;
+  const rot = src.rotation || {};
+  const hold = clampNum(Number.isFinite(+rot.hold) ? +rot.hold : (Number.isFinite(+rot.interval_s) ? +rot.interval_s : MENU_BG_HOLD), 8, 12);
+  const fade = clampNum(Number.isFinite(+rot.fade) ? +rot.fade : (Number.isFinite(+rot.crossfade_s) ? +rot.crossfade_s : MENU_BG_FADE), 0.6, 4);
+  const midFade = clampNum(Number.isFinite(+rot.midFade) ? +rot.midFade : 1.4, 0.4, 4);
+  const lowFade = clampNum(Number.isFinite(+rot.lowFade) ? +rot.lowFade : 0.8, 0.2, 2);
+  const comp = src.compositing || {};
+  const lan = src.lantern || {};
+  return {
+    version: src.version || 'custom',
+    mode: src.mode || (scenes[0].layers && scenes[0].layers.length ? 'layered' : 'flat'),
+    hold, fade, midFade, lowFade,
+    overscan: clampNum(Number.isFinite(+comp.overscan_scale) ? +comp.overscan_scale : 1.06, 1.0, 1.25),
+    fill: typeof comp.background_fill === 'string' ? comp.background_fill : '#06161B',
+    lantern: {
+      breath_period_s: Number.isFinite(+lan.breath_period_s) ? +lan.breath_period_s : 3.8,
+      opacity_range: Array.isArray(lan.opacity_range) && lan.opacity_range.length === 2 ? lan.opacity_range : [0.82, 1.0],
+      second_harmonic_period_s: Number.isFinite(+lan.second_harmonic_period_s) ? +lan.second_harmonic_period_s : 6.1,
+      second_harmonic_weight: Number.isFinite(+lan.second_harmonic_weight) ? +lan.second_harmonic_weight : 0.3,
+      min_opacity: Number.isFinite(+lan.min_opacity) ? +lan.min_opacity : 0.82,
+    },
+    scenes,
+  };
 }
 
 function makeCanvas(w, h) {
@@ -139,15 +168,27 @@ export class MenuBackdrop {
     const extManifest = opts.manifest || (typeof globalThis !== 'undefined' && globalThis.__P24_MENU_BG_MANIFEST__) || null;
     const man = normalizeManifest(extManifest || MENU_BG_DEFAULT);
     this._scenes = man ? man.scenes : null;
-    this._rotation = { hold: man ? man.hold : MENU_BG_HOLD, fade: man ? man.fade : MENU_BG_FADE };
+    this._manifestMode = man ? man.mode : 'flat';
+    this._version = man ? man.version : MENU_BG_DEFAULT.version;
+    this._rotation = {
+      hold: man ? man.hold : MENU_BG_HOLD, fade: man ? man.fade : MENU_BG_FADE,
+      midFade: man ? man.midFade : 1.4, lowFade: man ? man.lowFade : 0.8,
+    };
+    this._overscan = man ? man.overscan : 1.06;
+    this._bgFill = man ? man.fill : C.ink;
+    this._lantern = man ? man.lantern : { breath_period_s: 3.8, opacity_range: [0.82, 1.0], second_harmonic_period_s: 6.1, second_harmonic_weight: 0.3, min_opacity: 0.82 };
+    this._loadMode = this._effectiveMode(this._reducedMotion());
+    this._loadLow = this.quality === 0 || !!(this.images && this.images.low);
+    this._renderMode = this._loadMode;
     this._artPkgReady = !(this.images && typeof this.images.ensureArtPackage === 'function');
     this.debugState = {
-      version: man ? man.version : MENU_BG_DEFAULT.version,
+      version: this._version,
       tier: this.tier, quality: this.quality, paused: false, reducedMotion: false, parallax: true,
-      rotation: { hold: this._rotation.hold, fade: this._rotation.fade, cycle: this._rotation.hold * (this._scenes ? this._scenes.length : 0), sceneCount: this._scenes ? this._scenes.length : 0 },
+      mode: this._manifestMode, renderMode: this._renderMode,
+      rotation: { hold: this._rotation.hold, fade: this._rotation.fade, midFade: this._rotation.midFade, lowFade: this._rotation.lowFade, cycle: this._rotation.hold * (this._scenes ? this._scenes.length : 0), sceneCount: this._scenes ? this._scenes.length : 0 },
       scene: { from: 0, to: 0, index: 0, id: this._scenes && this._scenes[0] ? this._scenes[0].id : 'keyart', rem: 0, fadeProgress: 0, transitioning: false, fadeAlpha: 1 },
       layers: this._frameLayers,
-      memory: { residentScenes: 0, residentImages: 0, cache: [] },
+      memory: { residentScenes: 0, residentImages: 0, decodedMB: 0, cache: [] },
       artReady: this._artPkgReady,
     };
     this.stats = { n: 0, total: 0, max: 0, samples: [] };
@@ -192,7 +233,40 @@ export class MenuBackdrop {
     this.beam = null;
     this._fogStrips = null;
     this._resetSceneCache();
-    if (this._artPkgReady && this._scenes && this._scenes.length) this._prefetch(this._lastSceneIndex);
+    this._loadMode = null;
+    this._loadLow = null;
+    this._syncMode();
+  }
+
+  _effectiveMode(reduced) {
+    const sc0 = this._scenes && this._scenes[0];
+    if (!sc0) return 'flat';
+    const hasLayers = !!(sc0.layers && sc0.layers.length);
+    const hasComposite = !!(sc0.composite && (pickSrc(sc0.composite, false) || pickSrc(sc0.composite, true)));
+    if (reduced) return hasComposite ? 'composite' : (hasLayers && this.quality > 0 ? 'layered' : 'flat');
+    if (this.quality === 0) return hasComposite ? 'composite' : 'flat';
+    if (hasLayers) return 'layered';
+    return 'flat';
+  }
+
+  _syncMode() {
+    const reduced = this._reducedMotion();
+    const mode = this._effectiveMode(reduced);
+    const low = this.quality === 0 || !!(this.images && this.images.low);
+    if (mode !== this._loadMode || low !== this._loadLow) {
+      this._loadMode = mode;
+      this._loadLow = low;
+      this._resetSceneCache();
+      if (this._artPkgReady && this._scenes && this._scenes.length) this._prefetch(this._lastSceneIndex);
+    }
+    return { mode, low };
+  }
+
+  _fadeForMode(mode, reduced) {
+    if (reduced) return 0;
+    if (mode === 'composite') return this._rotation.lowFade;
+    if (this.quality === 1) return this._rotation.midFade;
+    return this._rotation.fade;
   }
 
   setPaused(paused) {
@@ -205,10 +279,17 @@ export class MenuBackdrop {
   setManifest(manifest) {
     const man = normalizeManifest(manifest);
     if (!man) return false;
-    this._rotation = { hold: man.hold, fade: man.fade };
     this._scenes = man.scenes;
+    this._manifestMode = man.mode;
+    this._version = man.version;
+    this._rotation = { hold: man.hold, fade: man.fade, midFade: man.midFade, lowFade: man.lowFade };
+    this._overscan = man.overscan;
+    this._bgFill = man.fill;
+    this._lantern = man.lantern;
     this._resetSceneCache();
-    if (this._artPkgReady) this._prefetch(0);
+    this._loadMode = null;
+    this._loadLow = null;
+    this._syncMode();
     return true;
   }
 
@@ -241,9 +322,18 @@ export class MenuBackdrop {
     return !!(s && (s.reduceMotion || (s.reduceFx && s.reduceShake)));
   }
 
-  _sceneSrc(rec) {
-    const low = this.quality === 0 || !!(this.images && this.images.low);
-    return pickSrc(rec.scene.entry, low);
+  _sceneSrcFor(scene, mode, low) {
+    if (!scene) return null;
+    if (mode === 'composite') return pickSrc(scene.composite, low) || pickSrc(scene.entry, low);
+    if (mode === 'flat') return pickSrc(scene.entry, low);
+    return null;
+  }
+
+  _sceneSignature(scene, mode, low) {
+    if (mode === 'layered') {
+      return 'layers:' + ((scene.layers || []).map((l) => pickSrc(l.entry, low) || '').join('|'));
+    }
+    return mode + ':' + (this._sceneSrcFor(scene, mode, low) || '');
   }
 
   _loadImg(src, ok, fail) {
@@ -271,23 +361,27 @@ export class MenuBackdrop {
 
   _startLoad(rec) {
     rec.started = true;
-    if (rec.scene.layers && rec.scene.layers.length) {
-      const layers = rec.scene.layers.map((layer, li) => ({
-        layer, src: pickSrc(layer.entry, this.quality === 0 || !!(this.images && this.images.low)),
-        img: null, ready: false, failed: false, idx: li,
+    const mode = rec.mode;
+    const low = !!rec.low;
+    if (mode === 'layered') {
+      const layers = (rec.scene.layers || []).map((layer, li) => ({
+        layer, src: pickSrc(layer.entry, low), img: null, ready: false, failed: false, idx: li,
+        motion: layer.motion || (rec.scene.motion && rec.scene.motion[layer.id]) || null,
+        blend: layer.blend || (layer.id === 'light' ? 'lighter' : 'source-over'),
       }));
       rec.layers = layers;
       let need = 0, done = 0;
       const check = () => {
+        done++;
         if (done >= need) rec.ready = layers.some((lr) => lr.ready);
       };
       for (const lr of layers) {
         if (!lr.src) { lr.failed = true; continue; }
         need++;
         lr.img = this._loadImg(lr.src, (img) => {
-          lr.img = img; lr.ready = true; done++; check();
+          lr.img = img; lr.ready = true; check();
         }, () => {
-          lr.failed = true; done++; check();
+          lr.failed = true; check();
         });
       }
       if (!need) rec.failed = true;
@@ -306,14 +400,20 @@ export class MenuBackdrop {
     const n = this._scenes.length;
     const i = ((idx % n) + n) % n;
     const scene = this._scenes[i];
+    const mode = this._loadMode || this._effectiveMode(this._reducedMotion());
+    const low = !!this._loadLow;
+    const sig = this._sceneSignature(scene, mode, low);
     let rec = this._cache.get(i);
     if (rec) {
-      const want = pickSrc(scene.entry, this.quality === 0 || !!(this.images && this.images.low));
-      if (!rec.failed && (!want || rec.src === want)) return rec;
+      if (!rec.failed && rec.signature === sig && rec.mode === mode) return rec;
       this._disposeRec(rec);
       this._cache.delete(i);
     }
-    rec = { index: i, scene, src: pickSrc(scene.entry, this.quality === 0 || !!(this.images && this.images.low)), img: null, layers: null, ready: false, failed: false, started: false };
+    rec = {
+      index: i, scene, mode, low, signature: sig,
+      src: mode === 'layered' ? null : this._sceneSrcFor(scene, mode, low),
+      img: null, layers: null, ready: false, failed: false, started: false,
+    };
     this._cache.set(i, rec);
     if (this._artPkgReady) this._startLoad(rec);
     return rec;
@@ -365,48 +465,75 @@ export class MenuBackdrop {
     return n;
   }
 
-  _scenePlan(ct) {
+  _imgBytes(img) {
+    const w = (img && (img.width || img.naturalWidth)) || 0;
+    const h = (img && (img.height || img.naturalHeight)) || 0;
+    return w * h * 4;
+  }
+
+  _residentBytes() {
+    let bytes = 0;
+    for (const rec of this._cache.values()) {
+      if (rec.img && rec.ready) bytes += this._imgBytes(rec.img);
+      if (rec.layers) for (const lr of rec.layers) if (lr.ready) bytes += this._imgBytes(lr.img);
+    }
+    return bytes;
+  }
+
+  _scenePlan(ct, fadeOverride) {
     const n = this._scenes ? this._scenes.length : 0;
-    if (!n) return { from: 0, to: 0, idx: 0, rem: 0, fadeProgress: 0, alpha: 1, transitioning: false };
+    if (!n) return { from: 0, to: 0, idx: 0, rem: 0, fadeProgress: 0, alpha: 1, transitioning: false, fade: 0 };
     const hold = this._rotation.hold;
-    const fade = Math.min(this._rotation.fade, hold * 0.8);
+    const fade = Math.min(fadeOverride != null ? fadeOverride : this._rotation.fade, hold * 0.8);
     const total = n * hold;
     let x = ct % total;
     if (x < 0) x += total;
     const idx = Math.floor(x / hold) % n;
     const rem = x - Math.floor(x / hold) * hold;
-    if (ct > 0 && rem < fade) {
+    const cycleNo = Math.floor(x / hold);
+    if (ct > 0 && fade > 0 && rem < fade && (cycleNo > 0 || ct >= total - 1e-6)) {
       const from = (idx - 1 + n) % n;
       const k = clampNum(rem / fade, 0, 1);
-      return { from, to: idx, idx, rem, fadeProgress: k, alpha: smooth01(k), transitioning: true };
+      return { from, to: idx, idx, rem, fadeProgress: k, alpha: smooth01(k), transitioning: true, fade };
     }
-    return { from: idx, to: idx, idx, rem, fadeProgress: 0, alpha: 1, transitioning: false };
+    return { from: idx, to: idx, idx, rem, fadeProgress: 0, alpha: 1, transitioning: false, fade };
   }
 
   _updateDebug(plan, rawT, ct, parallax, reduced) {
     const fl = this._frameLayers;
     const sc = this._scenes || [];
+    const copyLayer = (v) => {
+      const o = {};
+      for (const k of ['dx', 'dy', 'ax', 'ay', 'tx', 'ty', 'phase', 'zoom', 'travel', 'speed', 'fogSpeed', 'fogTravel', 'fogFlow', 'bob', 'opacity', 'breath', 'alpha', 'lamps']) {
+        if (v && v[k] != null) o[k] = typeof v[k] === 'number' ? +v[k].toFixed(4) : v[k];
+      }
+      return o;
+    };
     this.debugState = {
-      version: this._rotation ? MENU_BG_DEFAULT.version : MENU_BG_DEFAULT.version,
+      version: this._version,
       ts: +rawT.toFixed(3), clock: +ct.toFixed(3), tier: this.tier, quality: this.quality,
       paused: this.paused, reducedMotion: reduced, parallax: !!parallax,
+      mode: this._manifestMode, renderMode: this._renderMode || this._loadMode || 'flat',
       rotation: {
         hold: this._rotation.hold, fade: this._rotation.fade,
+        midFade: this._rotation.midFade, lowFade: this._rotation.lowFade,
+        activeFade: +(plan.fade || 0).toFixed(3),
         cycle: this._rotation.hold * sc.length, sceneCount: sc.length,
       },
       scene: {
         from: plan.from, to: plan.to, index: plan.to,
         id: sc[plan.to] ? sc[plan.to].id : 'keyart',
+        static: !!reduced,
         rem: +plan.rem.toFixed(3), fadeProgress: +plan.fadeProgress.toFixed(3),
         transitioning: !!plan.transitioning, fadeAlpha: +plan.alpha.toFixed(3),
       },
       layers: {
-        far: { dx: +fl.far.dx.toFixed(2), dy: +fl.far.dy.toFixed(2), zoom: +fl.far.zoom.toFixed(4) },
-        mid: { dx: +(fl.mid.dx || 0).toFixed(2), travel: +(fl.mid.travel || 0).toFixed(2), speed: +(fl.mid.speed || 0).toFixed(2) },
-        near: { dx: +(fl.near.dx || 0).toFixed(2), travel: +(fl.near.travel || 0).toFixed(2), speed: +(fl.near.speed || 0).toFixed(2) },
-        light: { breath: +fl.light.breath.toFixed(3), lamps: fl.light.lamps | 0 },
+        far: copyLayer(fl.far), mid: copyLayer(fl.mid), near: copyLayer(fl.near), light: copyLayer(fl.light),
       },
-      memory: { residentScenes: this._residentScenes(), residentImages: this._residentImages(), cache: [...this._cache.keys()] },
+      memory: {
+        residentScenes: this._residentScenes(), residentImages: this._residentImages(),
+        decodedMB: +(this._residentBytes() / 1048576).toFixed(2), cache: [...this._cache.keys()],
+      },
       artReady: this._artPkgReady,
     };
   }
@@ -799,14 +926,20 @@ export class MenuBackdrop {
   _drawRotating(ctx, w, h, ct, rawT) {
     if (this._artAt < 0) this._artAt = rawT;
     const reduced = this._reducedMotion();
-    const parallax = !reduced && this.quality > 0;
+    const synced = this._syncMode();
+    const mode = synced.mode;
+    this._renderMode = mode;
+    const parallax = !reduced && this.quality > 0 && (mode === 'layered' || mode === 'flat');
     const n = this._scenes.length;
-    const base = this.quality === 0 || !!(this.images && this.images.low);
-    this._frameLayers = { far: { dx: 0, dy: 0, zoom: 1 }, mid: { dx: 0, travel: 0, speed: 0 }, near: { dx: 0, travel: 0, speed: 0 }, light: { breath: 0, lamps: 0 }, layers: null };
+    this._frameLayers = {
+      far: { dx: 0, dy: 0, zoom: 1 }, mid: { dx: 0, dy: 0 },
+      near: { dx: 0, dy: 0 }, light: { opacity: 0, breath: 0, lamps: 0 }, layers: null,
+    };
 
+    const fade = this._fadeForMode(mode, reduced);
     const plan = reduced
-      ? { from: 0, to: 0, idx: 0, rem: 0, fadeProgress: 0, alpha: 1, transitioning: false }
-      : this._scenePlan(ct);
+      ? { from: 0, to: 0, idx: 0, rem: 0, fadeProgress: 0, alpha: 1, transitioning: false, fade: 0 }
+      : this._scenePlan(ct, fade);
     this._lastSceneIndex = plan.to;
     const recFrom = this._ensureScene(plan.from);
     const recTo = plan.transitioning ? this._ensureScene(plan.to) : recFrom;
@@ -822,43 +955,46 @@ export class MenuBackdrop {
 
     const fromReady = !!(recFrom && recFrom.ready);
     const toReady = !!(recTo && recTo.ready);
-    const fromRec = reduced ? this._ensureScene(0) : recFrom;
-    const fadeIn = reduced ? 1 : (rawT > 1.5 ? 1 : Math.min(1, Math.max(0, (rawT - (this._artAt < 0 ? rawT : this._artAt)) / 0.6)));
+    const fadeIn = reduced ? 1 : (rawT > 1.5 ? 1 : Math.min(1, Math.max(0, (rawT - this._artAt) / 0.6)));
 
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, C.inkWash);
-    bg.addColorStop(0.5, C.ink);
-    bg.addColorStop(1, C.inkWash);
-    ctx.fillStyle = bg;
+    ctx.save();
+    ctx.fillStyle = this._bgFill || C.ink;
     ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+
+    const drawSingle = (rec, alpha, t) => {
+      if (!rec || !rec.ready) return false;
+      if (mode === 'layered') return this._drawLayeredManifestScene(ctx, rec, w, h, t, { alpha, lightAlpha: alpha });
+      if (mode === 'composite') return this._drawCompositeScene(ctx, rec, w, h, { alpha });
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      this._drawSceneContent(ctx, rec, w, h, t, parallax, rec.index);
+      ctx.restore();
+      return true;
+    };
 
     let fallback = false;
     if (reduced) {
-      const rec0 = fromRec;
-      if (rec0 && rec0.ready) {
-        ctx.save();
-        ctx.globalAlpha = 1;
-        this._drawSceneContent(ctx, rec0, w, h, 0, false, 0);
-        ctx.restore();
-      } else {
-        fallback = true;
-      }
+      const rec0 = this._ensureScene(0);
+      if (!rec0 || !rec0.ready) fallback = true;
+      else if (mode === 'layered') this._drawLayeredManifestScene(ctx, rec0, w, h, 0, { alpha: 1, lightAlpha: 1, static: true });
+      else if (mode === 'composite') this._drawCompositeScene(ctx, rec0, w, h, { alpha: 1, static: true });
+      else this._drawSceneContent(ctx, rec0, w, h, 0, false, 0);
+    } else if (plan.transitioning) {
+      const k = plan.alpha;
+      if (fromReady && toReady) {
+        if (mode === 'layered') {
+          this._drawLayeredManifestScene(ctx, recFrom, w, h, ct, { alpha: fadeIn, lightAlpha: fadeIn * (1 - k) });
+          this._drawLayeredManifestScene(ctx, recTo, w, h, ct, { alpha: fadeIn * k, lightAlpha: fadeIn * k });
+        } else {
+          drawSingle(recFrom, fadeIn, ct);
+          drawSingle(recTo, fadeIn * k, ct);
+        }
+      } else if (toReady) drawSingle(recTo, fadeIn, ct);
+      else if (fromReady) drawSingle(recFrom, fadeIn, ct);
+      else fallback = true;
     } else if (fromReady) {
-      ctx.save();
-      ctx.globalAlpha = fadeIn;
-      this._drawSceneContent(ctx, recFrom, w, h, ct, parallax, plan.from);
-      ctx.restore();
-      if (plan.transitioning && toReady && plan.alpha > 0) {
-        ctx.save();
-        ctx.globalAlpha = fadeIn * plan.alpha;
-        this._drawSceneContent(ctx, recTo, w, h, ct, parallax, plan.to);
-        ctx.restore();
-      }
-    } else if (toReady) {
-      ctx.save();
-      ctx.globalAlpha = fadeIn;
-      this._drawSceneContent(ctx, recTo, w, h, ct, parallax, plan.to);
-      ctx.restore();
+      drawSingle(recFrom, fadeIn, ct);
     } else {
       fallback = true;
     }
@@ -882,22 +1018,150 @@ export class MenuBackdrop {
     this._updateDebug(plan, rawT, ct, parallax, reduced);
   }
 
+  _drawCompositeScene(ctx, rec, w, h, opts = {}) {
+    const img = rec && rec.img;
+    if (!img || !rec.ready) return false;
+    const iw = img.width || img.naturalWidth || 1280;
+    const ih = img.height || img.naturalHeight || 720;
+    const s = Math.max(w / iw, h / ih);
+    const dw = iw * s, dh = ih * s;
+    const a = opts.alpha != null ? clampNum(+opts.alpha || 0, 0, 1) : 1;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    ctx.restore();
+    this._frameLayers.far = { dx: 0, dy: 0, zoom: 1 };
+    this._frameLayers.mid = { dx: 0, dy: 0 };
+    this._frameLayers.near = { dx: 0, dy: 0, fogSpeed: 0, fogTravel: 0 };
+    this._frameLayers.light = { opacity: 0.9, breath: 0.9, alpha: a, lamps: 1 };
+    return true;
+  }
+
+  _drawLayeredManifestScene(ctx, rec, w, h, t, opts = {}) {
+    const scene = rec && rec.scene;
+    const layers = rec && rec.layers;
+    if (!scene || !layers) return false;
+    const overscan = this._overscan || 1.06;
+    const scaleRef = w / 1280;
+    const alpha = opts.alpha != null ? clampNum(+opts.alpha || 0, 0, 1) : 1;
+    const lightAlphaBase = opts.lightAlpha != null ? clampNum(+opts.lightAlpha || 0, 0, 1) : alpha;
+    const level = this.quality;
+    const minBreath = level === 1 ? 0.86 : 0.82;
+    const maxBreath = 1.0;
+    const lan = this._lantern || {};
+    let drew = false;
+    const order = ['far', 'mid', 'near', 'light'];
+    for (const role of order) {
+      const lr = layers.find((x) => x.layer.id === role);
+      if (!lr || !lr.ready || !lr.img) continue;
+      const img = lr.img;
+      const iw = img.width || img.naturalWidth || 1280;
+      const ih = img.height || img.naturalHeight || 720;
+      const base = Math.max(w / iw, h / ih) * overscan;
+      const dw = iw * base, dh = ih * base;
+      const motion = lr.motion || (scene.motion && scene.motion[role]) || lr.layer.motion || null;
+      let ax = 0, ay = 0, tx = 26, ty = 31, phase = 0;
+      if (motion) {
+        ax = Math.abs(+motion.x_px_1280 || 0) * scaleRef;
+        ay = Math.abs(+motion.y_px_1280 || 0) * scaleRef;
+        tx = +motion.period_x_s || 26;
+        ty = +motion.period_y_s || 31;
+        phase = +motion.phase_rad || 0;
+      }
+      const dx = opts.static ? 0 : ax * Math.sin(2 * Math.PI * t / Math.max(0.001, tx) + phase);
+      const dy = opts.static ? 0 : ay * Math.cos(2 * Math.PI * t / Math.max(0.001, ty) + phase);
+      const x0 = (w - dw) / 2 + dx;
+      const y0 = (h - dh) / 2 + dy;
+      drew = true;
+      if (role === 'light') {
+        const period = (+(motion && motion.breath_period_s) || lan.breath_period_s || 3.8);
+        const range = Array.isArray(lan.opacity_range) ? lan.opacity_range : [minBreath, maxBreath];
+        const lo = Math.max(minBreath, Math.min(1, +range[0] || minBreath));
+        const hi = Math.min(maxBreath, Math.max(lo, +range[1] || maxBreath));
+        const main = lo + (hi - lo) * (0.5 + 0.5 * Math.sin(2 * Math.PI * t / Math.max(0.001, period) + phase));
+        const p2 = lan.second_harmonic_period_s || 6.1;
+        const w2 = lan.second_harmonic_weight != null ? +lan.second_harmonic_weight : 0.3;
+        const harm = 0.04 * w2 * Math.sin(2 * Math.PI * t / Math.max(0.001, p2) + phase * 1.7);
+        const op = opts.static ? 0.90 : clampNum(main + harm, lo, hi);
+        const la = clampNum(lightAlphaBase, 0, 1);
+        ctx.save();
+        // 规格允许 screen 或 lighter；统一用兼容性更好的 lighter 叠加
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = la * op;
+        ctx.drawImage(img, x0, y0, dw, dh);
+        ctx.restore();
+        this._frameLayers.light = {
+          dx: +dx.toFixed(2), dy: +dy.toFixed(2), ax: +ax.toFixed(2), ay: +ay.toFixed(2),
+          tx: +tx.toFixed(2), ty: +ty.toFixed(2), phase: +phase.toFixed(2),
+          opacity: +op.toFixed(3), breath: +op.toFixed(3), alpha: +la.toFixed(3), lamps: 1,
+        };
+        continue;
+      }
+      const layerAlpha = clampNum(alpha, 0, 1);
+      ctx.save();
+      ctx.globalCompositeOperation = lr.blend === 'lighter' ? 'lighter' : 'source-over';
+      ctx.globalAlpha = layerAlpha;
+      if (role === 'near' && !opts.static) {
+        const band = Array.isArray(scene.fogBand) && scene.fogBand.length === 2 ? scene.fogBand : [0.5, 0.78];
+        const bandMid = clampNum(((+band[0] + +band[1]) / 2), 0, 1);
+        const bandH = Math.max(0.12, (+band[1] - +band[0])) * ih * base;
+        const bob = level === 2 ? 2 * scaleRef * Math.sin(2 * Math.PI * t / 9) : 0;
+        const fogSpeed = (level === 1 ? 7 : 14) * scaleRef;
+        const travel = t * fogSpeed;
+        const flow = ((travel % Math.max(1, w)) + Math.max(1, w)) % Math.max(1, w);
+        // near 层整体按规格视差（±26px）；雾带另叠软雾横向流动 14px/s 右→左。
+        // 注意：不能把 near 的烘焙雾带整条横向平铺——实拍发现会切到珊瑚/浪花等不透明内容，
+        // 在雾带上下沿出现矩形接缝，因此改用透软雾带叠加（速度/方向/带位与规格一致）。
+        ctx.drawImage(img, x0, y0, dw, dh);
+        if (!this._fogStrips) this._fogStrips = this._buildFogStrips();
+        if (this._fogStrips) {
+          const bandCenterY = (h - dh) / 2 + bandMid * ih * base + dy + bob;
+          ctx.save();
+          ctx.globalAlpha = layerAlpha * (level === 1 ? 0.34 : 0.44);
+          this._tileFog(ctx, this._fogStrips.a, w, h, bandCenterY - bandH * 0.10, bandH * 0.95, travel + 31);
+          this._tileFog(ctx, this._fogStrips.b, w, h, bandCenterY + bandH * 0.12, bandH * 0.9, travel + 149);
+          ctx.restore();
+        }
+        this._frameLayers.near = {
+          dx: +dx.toFixed(2), dy: +dy.toFixed(2), ax: +ax.toFixed(2), ay: +ay.toFixed(2),
+          tx: +tx.toFixed(2), ty: +ty.toFixed(2), phase: +phase.toFixed(2),
+          fogSpeed: +fogSpeed.toFixed(2), fogTravel: +travel.toFixed(2),
+          fogFlow: +flow.toFixed(2), bob: +bob.toFixed(2),
+        };
+      } else {
+        ctx.drawImage(img, x0, y0, dw, dh);
+        if (role === 'far') {
+          this._frameLayers.far = {
+            dx: +dx.toFixed(2), dy: +dy.toFixed(2), ax: +ax.toFixed(2), ay: +ay.toFixed(2),
+            tx: +tx.toFixed(2), ty: +ty.toFixed(2), phase: +phase.toFixed(2),
+            zoom: +(base * 1280 / Math.max(1, w)).toFixed(3),
+          };
+        } else if (role === 'mid') {
+          this._frameLayers.mid = {
+            dx: +dx.toFixed(2), dy: +dy.toFixed(2), ax: +ax.toFixed(2), ay: +ay.toFixed(2),
+            tx: +tx.toFixed(2), ty: +ty.toFixed(2), phase: +phase.toFixed(2),
+          };
+        } else if (role === 'near') {
+          this._frameLayers.near = {
+            dx: +dx.toFixed(2), dy: +dy.toFixed(2), ax: +ax.toFixed(2), ay: +ay.toFixed(2),
+            tx: +tx.toFixed(2), ty: +ty.toFixed(2), phase: +phase.toFixed(2),
+            fogSpeed: 0, fogTravel: 0,
+          };
+        }
+      }
+      ctx.restore();
+    }
+    return drew;
+  }
+
   _drawSceneContent(ctx, rec, w, h, t, parallax, idx) {
     if (!rec) return false;
     const sc = rec.scene;
-    let drew = false;
-    if (rec.layers && rec.layers.length) {
-      drew = this._drawLayeredScene(ctx, rec, w, h, t, parallax, idx);
-    } else if (rec.img && rec.ready) {
-      this._drawFlatSceneImage(ctx, rec.img, sc, w, h, t, parallax, idx);
-      drew = true;
-    }
-    if (!drew) return false;
-    const hasFogLayer = !!(rec.layers && rec.layers.some((lr) => lr.ready && lr.layer.fog));
-    const hasLightLayer = !!(rec.layers && rec.layers.some((lr) => lr.ready && lr.layer.light));
-    if (parallax && sc.fog !== false && !hasFogLayer) this._drawFog(ctx, w, h, t, idx);
-    if (parallax && !sc.layers && sc.near !== false) this._drawNear(ctx, w, h, t, idx);
-    if (!hasLightLayer) this._drawLamps(ctx, sc, w, h, t, parallax, idx);
+    if (!rec.img || !rec.ready) return false;
+    this._drawFlatSceneImage(ctx, rec.img, sc, w, h, t, parallax, idx);
+    if (parallax && sc.fog !== false) this._drawFog(ctx, w, h, t, idx);
+    if (parallax && sc.near !== false) this._drawNear(ctx, w, h, t, idx);
+    this._drawLamps(ctx, sc, w, h, t, parallax, idx);
     return true;
   }
 
@@ -922,43 +1186,6 @@ export class MenuBackdrop {
     y = Math.min(0, Math.max(h - dh, y));
     ctx.drawImage(img, x, y, dw, dh);
     this._frameLayers.far = { dx, dy, zoom };
-  }
-
-  _drawLayeredScene(ctx, rec, w, h, t, parallax, idx) {
-    let drew = false;
-    const metrics = [];
-    const basePhase = idx * 1.37;
-    for (const lr of rec.layers) {
-      if (!lr.ready || !lr.img) continue;
-      const layer = lr.layer;
-      const iw = lr.img.width || lr.img.naturalWidth || 1280;
-      const ih = lr.img.height || lr.img.naturalHeight || 720;
-      const depth = clampNum(Number.isFinite(layer.depth) ? layer.depth : 0.5, 0, 2);
-      let dx = 0, dy = 0, zoom = 1.04;
-      if (parallax && layer.parallax !== false) {
-        const phase = basePhase + lr.idx * 0.91;
-        dx = Math.sin(t * 0.16 + phase) * w * 0.0135 * depth;
-        dy = Math.cos(t * 0.12 + phase * 1.3) * h * 0.0095 * depth;
-        if (layer.fog) dx += ((t * 14 * (h / 720) * Math.max(0.6, depth)) % (w + 240));
-        zoom = 1.05 + 0.012 * Math.sin(t * 0.05 + phase);
-      }
-      const e = layer.entry || {};
-      const hasRect = Number.isFinite(+e.w) && Number.isFinite(+e.h);
-      if (hasRect) {
-        const rx = (+(e.x != null ? e.x : 0)) * w + dx;
-        const ry = (+(e.y != null ? e.y : 0)) * h + dy;
-        ctx.drawImage(lr.img, rx, ry, (+e.w) * w, (+e.h) * h);
-      } else {
-        const s = Math.max(w / iw, h / ih) * zoom;
-        const dw = iw * s, dh = ih * s;
-        ctx.drawImage(lr.img, (w - dw) / 2 + dx, (h - dh) / 2 + dy, dw, dh);
-      }
-      metrics.push({ id: layer.id, depth, dx: +dx.toFixed(2), dy: +dy.toFixed(2) });
-      if (!drew) this._frameLayers.far = { dx, dy, zoom };
-      drew = true;
-    }
-    this._frameLayers.layers = metrics;
-    return drew;
   }
 
   _buildFogStrip(seed, alphaScale) {
@@ -1251,20 +1478,20 @@ export class MenuBackdrop {
     const c = makeCanvas(w, h);
     if (!c) return null;
     const g = c.getContext('2d');
-    // 保持暗黑基调：整体压一层墨青，再叠加左侧/顶部暗角给骨白标题让位
-    g.fillStyle = tokAlpha(C.inkWash, 0.18);
+    // 保持暗黑基调：轻压一层墨青，再叠加左侧/顶部暗角给骨白标题让位（新分层素材本身已压暗）
+    g.fillStyle = tokAlpha(C.inkWash, 0.06);
     g.fillRect(0, 0, w, h);
 
     const tg = g.createLinearGradient(0, 0, 0, h * 0.42);
-    tg.addColorStop(0, tokAlpha(C.inkWash, 0.34));
+    tg.addColorStop(0, tokAlpha(C.inkWash, 0.20));
     tg.addColorStop(1, tokAlpha(C.inkWash, 0));
     g.fillStyle = tg;
     g.fillRect(0, 0, w, h * 0.42);
 
-    const lg = g.createLinearGradient(0, 0, w * 0.78, 0);
-    lg.addColorStop(0, tokAlpha(C.inkWash, 0.62));
-    lg.addColorStop(0.55, tokAlpha(C.inkWash, 0.37));
-    lg.addColorStop(1, tokAlpha(C.inkWash, 0.12));
+    const lg = g.createLinearGradient(0, 0, w * 0.72, 0);
+    lg.addColorStop(0, tokAlpha(C.inkWash, 0.50));
+    lg.addColorStop(0.55, tokAlpha(C.inkWash, 0.26));
+    lg.addColorStop(1, tokAlpha(C.inkWash, 0.05));
     g.fillStyle = lg;
     g.fillRect(0, 0, w, h);
 
@@ -1278,13 +1505,13 @@ export class MenuBackdrop {
 
     const bg = g.createLinearGradient(0, h * 0.80, 0, h);
     bg.addColorStop(0, tokAlpha(C.inkWash, 0));
-    bg.addColorStop(1, tokAlpha(C.inkWash, 0.34));
+    bg.addColorStop(1, tokAlpha(C.inkWash, 0.26));
     g.fillStyle = bg;
     g.fillRect(0, h * 0.80, w, h * 0.20);
 
     const vg = g.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
     vg.addColorStop(0, tokAlpha(C.inkWash, 0));
-    vg.addColorStop(1, tokAlpha(C.inkWash, 0.60));
+    vg.addColorStop(1, tokAlpha(C.inkWash, 0.46));
     g.fillStyle = vg;
     g.fillRect(0, 0, w, h);
     return c;
