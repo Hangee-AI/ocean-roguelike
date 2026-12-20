@@ -13,7 +13,7 @@ import { cardRule, cardVerb } from './cards3.js';
 
 import {
   WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT, WEAPON_DESC, WEAPON_COST,
-  P18_NEW, p18BadgeActive, p18CardIsNew, EVO_CHAINS,
+  P18_NEW, p18BadgeActive, p18CardIsNew, EVO_CHAINS, cardDirectionOf,
 } from './codexdata.js';
 import { RunEvents } from './runEvents.js';
 
@@ -293,6 +293,10 @@ export class LevelUp {
     if (pickIdx < 0) return choices;
     const out = choices.slice();
     out[pickIdx] = card;
+    // P22-Q05：新档新武器优先不得破坏“至少两张不同方向决策”，也不覆盖进化分叉面板
+    if (out.some((c) => c && c.evolve)) return choices;
+    const dirs = new Set(out.filter(Boolean).map((c) => cardDirectionOf(c)));
+    if (dirs.size < 2) return choices;
     return out;
   }
 

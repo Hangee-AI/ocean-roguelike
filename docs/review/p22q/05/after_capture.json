@@ -9,9 +9,9 @@
   },
   "flow": {
     "clicks_to_control": 2,
-    "prep_ms": 13.1,
-    "sail_ms": 25.5,
-    "total_ms": 756.7,
+    "prep_ms": 8.8,
+    "sail_ms": 14.8,
+    "total_ms": 698.8,
     "tutorial_active": true,
     "banners": [
       {
@@ -101,11 +101,11 @@
           "branch": false
         },
         {
-          "id": "cleaver",
-          "title": "获得 斩浪斧",
-          "rule": "蓄势横扫：伤害 25 · 射程 122",
-          "desc": "蓄势横扫：伤害 25 · 射程 122",
-          "level": "新武器 · 蓄势",
+          "id": "tether",
+          "title": "获得 缚潮索",
+          "rule": "甩索钩鱼：拖撞 18 · 系留 3.1s",
+          "desc": "甩索钩鱼：拖撞 18 · 系留 3.1s",
+          "level": "新武器 · 拖拽控制",
           "evolve": false,
           "branch": false
         }
@@ -133,11 +133,11 @@
           "branch": false
         },
         {
-          "id": "cleaver",
-          "title": "获得 斩浪斧",
-          "rule": "蓄势横扫：伤害 25 · 射程 122",
-          "desc": "蓄势横扫：伤害 25 · 射程 122",
-          "level": "新武器 · 蓄势",
+          "id": "tether",
+          "title": "获得 缚潮索",
+          "rule": "甩索钩鱼：拖撞 18 · 系留 3.1s",
+          "desc": "甩索钩鱼：拖撞 18 · 系留 3.1s",
+          "level": "新武器 · 拖拽控制",
           "evolve": false,
           "branch": false
         }
@@ -165,11 +165,11 @@
           "branch": false
         },
         {
-          "id": "cleaver",
-          "title": "获得 斩浪斧",
-          "rule": "蓄势横扫：伤害 25 · 射程 122",
-          "desc": "蓄势横扫：伤害 25 · 射程 122",
-          "level": "新武器 · 蓄势",
+          "id": "tether",
+          "title": "获得 缚潮索",
+          "rule": "甩索钩鱼：拖撞 18 · 系留 3.1s",
+          "desc": "甩索钩鱼：拖撞 18 · 系留 3.1s",
+          "level": "新武器 · 拖拽控制",
           "evolve": false,
           "branch": false
         }
@@ -179,14 +179,14 @@
     "reroll_pity": {
       "pendingAfterPity": true,
       "first": [
-        "tether",
+        "sail",
         "pityEvolve:broadside",
         "pityEvolve:broadside:branch"
       ],
       "after": [
         "pityEvolve:broadside",
         "pityEvolve:broadside:branch",
-        "ricochet"
+        "sail"
       ],
       "beforeFree": 1,
       "freeAfter": 0,

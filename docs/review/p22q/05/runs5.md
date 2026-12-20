@@ -38,6 +38,25 @@
 | 8 | 140.71s | 8 | 突进冲角 `charge` | 突进撞开：伤害 42 · 冷却 2s | charge |
 | 9 | 168.4s | 9 | 船体修理 `repair` | 船体修理：回复 40% 船体 · 清除毒/电 | repair |
 
+## sim16 · summon（船 sail）
+- 结果：胜 · 180.03s · 击杀 751 · Lv 10 · 面板 10 / 选择 10（每面板 picksRequired=1）
+- 时间轴：首升级 22.54s · 首进化 79.96s · Boss 140.01s · 击杀Boss 146.82s · 撤离 165.02s · 结算 180.03s · 最大反馈/动作间隔 4.93s
+- 构筑：武器 {'broadside': 4, 'tentacle': 2} · 被动 {'school': 1} · 进化 ['连环炮阵', '深渊触须']
+- 逐次选牌：
+
+| # | 时间 | 面板 | 选中卡 | 规则/数值 | 类型 |
+|---:|---:|---:|---|---|---|
+| 1 | 22.54s | 1 | 舷侧火炮 `broadside` | 贴舷齐射：每舷 3 发 · 伤害 7 | broadside |
+| 2 | 37.38s | 2 | 舷侧火炮 `broadside` | 贴舷齐射：每舷 3 发 · 伤害 8 | broadside |
+| 3 | 59.29s | 3 | 舷侧火炮 `broadside` | 贴舷齐射：每舷 4 发 · 伤害 10 | broadside |
+| 4 | 68.66s | 4 | 群游本能 `school` | 群游本能：召唤伤害 +26% · 命中附带湿身 | school |
+| 5 | 77.52s | 5 | 撬开暗格 `enc:wreckCache:wreckOpen` | 得 1 件道具，同时惊动 6 条鱼围上来 | encounter |
+| 6 | 79.96s | 6 | 保底进化 · 连环炮阵 `pityEvolve:broadside` | 每舷扇形 5 连发；炮弹引燃，油污遇火爆燃 | broadside |
+| 7 | 87.2s | 7 | 获得 章鱼幼体 `tentacle` | 触手近防：1 条 · 伤害 11 | tentacle |
+| 8 | 103.9s | 8 | 劈开酒桶 `enc:driftBarrel:barrelOpen` | 一半得道具，一半船体 -15% 并引来追鱼 | encounter |
+| 9 | 127.64s | 9 | 章鱼幼体 `tentacle` | 触手近防：2 条 · 伤害 17 | tentacle |
+| 10 | 148.82s | 10 | 进化 · 深渊触须 `evolveTentacle` | 触手 +1 条 · 抽打伤害 ×1.5 | tentacle |
+
 ## sim5 · control（船 sail）
 - 结果：胜 · 180.03s · 击杀 753 · Lv 9 · 面板 8 / 选择 8（每面板 picksRequired=1）
 - 时间轴：首升级 23.41s · 首进化 66.56s · Boss 140.02s · 击杀Boss 151.82s · 撤离 165.03s · 结算 180.03s · 最大反馈/动作间隔 3.2s
@@ -54,24 +73,6 @@
 | 6 | 105.27s | 6 | 获得 唤潮螺 `whirlpool` | 放涡聚怪：1 涡 · 伤害 6 · 半径 90 | whirlpool |
 | 7 | 119.61s | 7 | 撬开暗格 `enc:wreckCache:wreckOpen` | 得 1 件道具，同时惊动 6 条鱼围上来 | encounter |
 | 8 | 153.59s | 8 | 获得 章鱼幼体 `tentacle` | 触手近防：1 条 · 伤害 11 | tentacle |
-
-## sim14 · summon（船 sail）
-- 结果：胜 · 180.03s · 击杀 830 · Lv 10 · 面板 9 / 选择 9（每面板 picksRequired=1）
-- 时间轴：首升级 16.11s · 首进化 60.06s · Boss 140.02s · 击杀Boss 151.18s · 撤离 165.03s · 结算 180.03s · 最大反馈/动作间隔 3.1s
-- 构筑：武器 {'broadside': 5} · 被动 {'sail': 2} · 进化 ['裂浪重炮']
-- 逐次选牌：
-
-| # | 时间 | 面板 | 选中卡 | 规则/数值 | 类型 |
-|---:|---:|---:|---|---|---|
-| 1 | 16.11s | 1 | 舷侧火炮 `broadside` | 贴舷齐射：每舷 3 发 · 伤害 7 | broadside |
-| 2 | 28.58s | 2 | 风帆 `sail` | 顺风提速：航速 +6% · 冲刺冷却 -0.06s | sail |
-| 3 | 46.02s | 3 | 舷侧火炮 `broadside` | 贴舷齐射：每舷 3 发 · 伤害 8 | broadside |
-| 4 | 60.06s | 4 | 分支进化 · 裂浪重炮 `evolveBroadsideBranch` | 单舷 5 发重炮 · 伤害 ×2.25 · 穿透 4；震湿拖慢，放弃扇面 | broadside |
-| 5 | 73.39s | 5 | 撬开暗格 `enc:wreckCache:wreckOpen` | 得 1 件道具，同时惊动 6 条鱼围上来 | encounter |
-| 6 | 88.97s | 6 | 舷侧火炮 `broadside` | 贴舷齐射：每舷 4 发 · 伤害 10 | broadside |
-| 7 | 107.6s | 7 | 循声深入 `enc:fogWhisper:fogFollow` | 雾里可能是道具，也可能是 15% 船体代价 | encounter |
-| 8 | 143.94s | 8 | 舷侧火炮 `broadside` | 贴舷齐射：每舷 5 发 · 伤害 11 | broadside |
-| 9 | 171.37s | 9 | 风帆 `sail` | 顺风提速：航速 +12% · 冲刺冷却 -0.12s | sail |
 
 ## sim15 · newgear（船 sail）
 - 结果：胜 · 180.03s · 击杀 727 · Lv 10 · 面板 10 / 选择 10（每面板 picksRequired=1）
@@ -98,4 +99,4 @@
 |---|---|---|---|---|
 | 侧舷炮击 | sim11/gunner（sail） | broadsideLv5、lightningLv2 · 进化 连环炮阵 | 通关 180.02s | 玩家 bot 按流派偏好主动选牌（见上方逐次记录） |
 | 撞角冲撞 | sim2/ram（ram） | broadsideLv2、chargeLv5 · 进化 回旋冲角 | 通关 180.03s | 玩家 bot 按流派偏好主动选牌（见上方逐次记录） |
-| 区域/召唤控制 | sim5/control（sail） | broadsideLv3、whirlpoolLv1、tentacleLv1 · 进化 连环炮阵 | 通关 180.03s | 玩家 bot 按流派偏好主动选牌（见上方逐次记录） |
+| 区域/召唤控制 | sim16/summon（sail） | broadsideLv4、tentacleLv2 · 进化 连环炮阵、深渊触须 | 通关 180.03s | 玩家 bot 按流派偏好主动选牌（见上方逐次记录） |
