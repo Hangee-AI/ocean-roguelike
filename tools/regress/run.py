@@ -3703,10 +3703,287 @@ def test_p21_17_perf(browser, base, checker):
     page_clean(checker, "P21-17 性能与流畅度", page, errs)
     ctx.close()
 
+
+def test_p22q_13_resilience(browser, base, checker):
+    """P22Q-13：异常路径 / 资源失败降级 / 低端分辨率 / 存档写入中断与版本追溯。"""
+    print("\n[P22Q-13] 异常路径、降级与存档健壮性")
+
+    def open_custom(viewport=None, init_script=None, block_assets=False, tier="", init=None):
+        ctx = browser.new_context(viewport=viewport or VIEW)
+        page = ctx.new_page()
+        page.set_default_timeout(240_000)
+        errs = []
+        page.on("console", lambda m: errs.append(("console", m.type, m.text)) if m.type == "error" else None)
+        page.on("pageerror", lambda e: errs.append(("pageerror", str(e))))
+        if block_assets:
+            def handler(route):
+                u = route.request.url
+                if "/assets/sprites/" in u or "/assets/keyart" in u or "/assets/art/" in u:
+                    route.abort()
+                else:
+                    route.continue_()
+            page.route("**/*", handler)
+        if init_script:
+            page.add_init_script(init_script)
+        if init:
+            body = json.dumps(init, ensure_ascii=False)
+            page.add_init_script(f"(() => {{ const d = {body}; for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); }})()")
+        page.goto(f"{base}?seed=scan0&tlm=off{tier}", wait_until="load")
+        page.wait_for_function("window.__game && window.__game._worldReady", timeout=90_000)
+        page.evaluate("window.__game.running = false")
+        install_helpers(page)
+        return ctx, page, errs
+
+    # ── 1) 图片加载全部失败：仍可进入战斗/渲染/结算 ──
+    ctx, page, errs = open_custom(block_assets=True)
+    imgf = page.evaluate("""() => {
+      const g = __game;
+      const before = { ship: !!g.images.get('ship'), fish: !!g.images.get('fish'), loaded: Object.keys(g.images._imgs || {}).length };
+      window.__R.start('solo', 'sail', true);
+      const r = window.__R.run(2, { renderEvery: 4 });
+      const end = window.__R.forceEnd(true);
+      __R.settle('menu', 1);
+      return { before, r, end, scene: g.scene, fatal: (document.getElementById('__err') || {}).textContent || '' };
+    }""")
+    page_errs = [e for e in errs if e[0] == "pageerror"]
+    checker.ok("图片加载失败: 关键图缺失但无脚本异常/白屏，可推进并结算",
+               imgf["before"]["ship"] is False and imgf["r"]["t"] > 1.5 and imgf["end"]["result"] is True
+               and imgf["scene"] == "menu" and not imgf["fatal"] and not page_errs,
+               str({"before": imgf["before"], "r": imgf["r"], "end": imgf["end"], "pageErrors": page_errs[:2]}))
+    ctx.close()
+
+    # ── 2) 音频加载失败（无 WebAudio）：静默降级不抛错 ──
+    ctx, page, errs = open_custom(init_script="""(() => {
+      try { Object.defineProperty(window, 'AudioContext', { value: undefined, configurable: true }); } catch (e) {}
+      try { Object.defineProperty(window, 'webkitAudioContext', { value: undefined, configurable: true }); } catch (e) {}
+    })();""")
+    aud = page.evaluate("""() => {
+      const g = __game, s = g.sound;
+      const out = { ok: s.ok };
+      try { s.setMusicOn(true); s.setSfxOn(true); s.setMusicVolume(0.5); s.setSfxVolume(0.5); s.setTheme('game'); s.update(0.1, { scene: 'game' }); s.play('cannon'); s.play('bossTell'); } catch (e) { out.throw = String(e); }
+      window.__R.start('solo', 'sail', false);
+      const r = window.__R.run(2, { renderEvery: 4 });
+      out.ok2 = s.ok; out.scene = g.scene; out.t = r.t;
+      return out;
+    }""")
+    checker.ok("音频加载失败: Sound 构造/播放/更新静默降级，战斗照常推进",
+               aud["ok"] is False and aud["ok2"] is False and "throw" not in aud and aud["t"] > 1.5,
+               str(aud))
+    page_clean(checker, "P22Q-13 音频失败降级", page, errs)
+    ctx.close()
+
+    # ── 3) 低端横屏分辨率：关键 UI/操作区都在视口内且不互相遮挡 ──
+    for label, vp in (("844x390", {"width": 844, "height": 390}), ("960x540", {"width": 960, "height": 540})):
+        ctx, page, errs = open_custom(viewport=vp, tier="&tier=low")
+        lr = page.evaluate("""async () => {
+          const g = __game;
+          const { controlLayout } = await import('./js/actions.js');
+          window.__R.start('solo', 'sail', true);
+          g.render();
+          const lay = controlLayout(g.viewW, g.viewH, 0, 1, 'streamlined');
+          const pr = g._pauseBtnRect(g.viewW, g.viewH);
+          const inView = (x, y, r = 0) => (x - r) >= 0 && (y - r) >= 0 && (x + r) <= g.viewW && (y + r) <= g.viewH;
+          const zones = ['dash', 'skill'].map((k) => {
+            const z = lay[k];
+            if (!z) return { k, ok: true, missing: true };
+            return { k, ok: inView(z.x, z.y, z.r), x: z.x, y: z.y, r: z.r };
+          });
+          const pauseIn = pr.x >= 0 && pr.y >= 0 && pr.x + pr.w <= g.viewW && pr.y + pr.h <= g.viewH;
+          const hitPause = g._pauseBtnHit(pr.x + pr.w / 2, pr.y + pr.h / 2);
+          const overlap = zones.some((z) => z.x !== undefined && !(z.x + z.r <= pr.x || z.x - z.r >= pr.x + pr.w || z.y + z.r <= pr.y || z.y - z.r >= pr.y + pr.h));
+          return { tier: g.renderTier, scale: g.renderScale, w: g.viewW, h: g.viewH, zones, pauseIn, hitPause, overlap,
+            scene: g.scene, fatal: (document.getElementById('__err') || {}).textContent || '' };
+        }""")
+        checker.ok(f"低端分辨率 {label}: 冲刺/技能/暂停区都在视口内且不重叠、可命中",
+                   lr["tier"] == "low" and lr["pauseIn"] and lr["hitPause"] and not lr["overlap"]
+                   and all(z["ok"] for z in lr["zones"]) and not lr["fatal"] and lr["scene"] == "game", str(lr))
+        page_clean(checker, f"P22Q-13 低端分辨率 {label}", page, errs)
+        ctx.close()
+
+    # ── 4) 连续快速重开 / 升级中退出 / 结算中退出 / Boss 死亡同时暂停+技能 ──
+    ctx, page, errs = open_page(browser, base)
+    res = page.evaluate("""() => {
+      const g = __game;
+      const out = {};
+      window.__R.start('solo', 'sail', true);
+      const before = ((window.__R.store().archive || {}).runs) || 0;
+      const cycles = [];
+      for (let i = 0; i < 8; i++) {
+        if (g.scene === 'game') window.__R.run(0.4, { dt: 1 / 30 });
+        if (g.levelup && g.levelup.active) g.levelup.close();
+        const end = window.__R.forceEnd(i % 2 === 0);
+        const set = window.__R.settle('menu', 1);
+        cycles.push({ i, endScene: end.scene, scene: g.scene, pending: !!g._pending, resultActive: !!(g.result && g.result.active) });
+        window.__R.start('solo', 'sail', true);
+        window.__R.run(0.3, { dt: 1 / 30 });
+      }
+      out.rapid = { before, after: ((window.__R.store().archive || {}).runs) || 0, cycles };
+
+      // 升级中退出：打开面板后直接回菜单，再开新局不残留/不死锁
+      const p = g.players[0];
+      p.pendingLevels = 1; g._pendingLevels = 1;
+      g._openChoices(p);
+      out.lvOpen = !!(g.levelup && g.levelup.active);
+      g._toMenu();
+      out.lvExitScene = g.scene;
+      out.lvClosed = !(g.levelup && g.levelup.active);
+      window.__R.start('solo', 'sail', true);
+      out.lvNewRun = { scene: g.scene, lv: !!(g.levelup && g.levelup.active) };
+      window.__R.run(0.5, { dt: 1 / 30 });
+      out.lvMoved = +(g.director ? g.director.time : 0).toFixed(2);
+
+      // 结算中退出：结算按钮路径（settle → menu）不丢档、不重复记
+      window.__R.forceEnd(true);
+      const beforeSettle = ((window.__R.store().archive || {}).runs) || 0;
+      const pendingBefore = g._pending ? g._pending.relics : 0;
+      window.__R.settle('menu', 1);
+      const afterSettle = ((window.__R.store().archive || {}).runs) || 0;
+      out.resultExit = { beforeSettle, afterSettle, pendingBefore, scene: g.scene, pending: !!g._pending };
+
+      // Boss 死亡 + 同时暂停 + 技能：不崩溃、可恢复并结算
+      window.__R.start('solo', 'sail', true);
+      const q = g.players[0]; q.ship.invincible = 1e9;
+      const c = g.mapGen.map.center;
+      g.boss._events = g.events;
+      g.boss.spawn({ x: c.x, y: c.y });
+      g.boss.maxHp = 120; g.boss.hp = 120;
+      g.boss._die(g.events);
+      const paused = g.openPause();
+      let skillOk = false;
+      try { skillOk = !!g._castSkill(q); } catch (e) { out.skillErr = String(e); }
+      window.__R.run(0.3, { dt: 1 / 30 });
+      const closed = g.closePause(true);
+      window.__R.run(0.8, { dt: 1 / 30 });
+      out.bossCombo = { paused, closed, skillOk, bossKilled: !!g.bossKilled, bossState: g.boss.state,
+        scene: g.scene, pausedAfter: !!g.paused,
+        fatal: (document.getElementById('__err') || {}).textContent || '' };
+      window.__R.forceEnd(true);
+      out.bossCombo.sceneEnd = g.scene;
+      return out;
+    }""")
+    rp = res["rapid"]
+    checker.ok("连续快速重开 8 次：每轮可结算/回菜单/再开局，生涯局数不丢",
+               rp["after"] == rp["before"] + 8
+               and all(c["endScene"] == "result" and c["scene"] == "menu" and not c["pending"] for c in rp["cycles"]),
+               str(rp)[:400])
+    checker.ok("升级中退出：面板关闭、回菜单后再开新局无残留且世界继续推进",
+               res["lvOpen"] and res["lvExitScene"] == "menu" and res["lvClosed"]
+               and res["lvNewRun"]["scene"] == "game" and not res["lvNewRun"]["lv"] and res["lvMoved"] > 0.1,
+               str({k: res[k] for k in ("lvOpen", "lvExitScene", "lvClosed", "lvNewRun", "lvMoved")}))
+    rx = res["resultExit"]
+    checker.ok("结算中退出（结算按钮路径）：入账一次、pending 清空、回菜单",
+               rx["afterSettle"] == rx["beforeSettle"] + 1 and not rx["pending"] and rx["scene"] == "menu", str(rx))
+    bc = res["bossCombo"]
+    checker.ok("Boss 死亡同时暂停+技能：不崩溃，恢复后正确记击杀并进入结算",
+               bc["paused"] is True and bc["closed"] is True and bc["bossKilled"] is True
+               and not bc["pausedAfter"] and bc["sceneEnd"] == "result" and not bc["fatal"], str(bc))
+    page_clean(checker, "P22Q-13 异常路径", page, errs)
+    ctx.close()
+
+    # ── 5) 存档写入中断：主档截断后从 __prev 恢复，不丢档；版本戳可追溯 ──
+    init = {
+        "nuchaogufan_meta_v1": json.dumps({"v": 1, "relics": 50, "upgrades": {"hull": 1}, "loadout": [], "ship": "sail"}),
+        "nuchaogufan_archive_v1": json.dumps({"v": 2, "runs": 3, "wins": 1, "bestKills": 20, "bestScore": 1000, "bestTime": 100, "bossKills": 0}),
+    }
+    ctx, page, errs = open_custom()
+    page.evaluate("""(init) => {
+      try { localStorage.clear(); } catch (e) {}
+      for (const [k, v] of Object.entries(init)) localStorage.setItem(k, JSON.stringify(v));
+    }""", init)
+    page.reload(wait_until="load")
+    page.wait_for_function("window.__game && window.__game._worldReady", timeout=90_000)
+    page.evaluate("window.__game.running = false")
+    install_helpers(page)
+    wr = page.evaluate("""() => {
+      const g = __game;
+      const out = {};
+      const readJson = (k) => {
+        try {
+          let v = JSON.parse(localStorage.getItem(k) || 'null');
+          for (let i = 0; i < 2 && typeof v === 'string'; i++) v = JSON.parse(v);
+          return v;
+        } catch (e) { return null; }
+      };
+      out.info = readJson('nuchaogufan_build_v1');
+      g.meta.addRelics(5);
+      const metaKey = 'nuchaogufan_meta_v1';
+      const orig = tt.setStorageSync;
+      let hit = false;
+      tt.setStorageSync = function (k, v) {
+        if (k === metaKey && !hit && typeof v === 'string') {
+          hit = true;
+          try { localStorage.setItem(k, JSON.stringify(String(v).slice(0, 28))); } catch (e) {}
+          throw new Error('simulated interrupted write');
+        }
+        return orig.call(tt, k, v);
+      };
+      g.meta.addRelics(7);
+      tt.setStorageSync = orig;
+      out.hit = hit;
+      out.memRelics = g.meta.relics;
+      out.primaryCorrupt = localStorage.getItem(metaKey);
+      out.prev = readJson(metaKey + '__prev');
+      return out;
+    }""")
+    checker.ok("版本/存档号可追溯：写入 nuchaogufan_build_v1（app/build + 各存档版本清单）",
+               bool(wr.get("info")) and wr["info"].get("build") == "p22q-13"
+               and (wr["info"].get("schema") or {}).get("archive", {}).get("version") == 2,
+               str(wr.get("info"))[:300])
+    checker.ok("写入中断模拟生效：主档被截断且 __prev 保留上一份完好档",
+               wr["hit"] is True and isinstance(wr.get("prev"), dict) and wr["prev"].get("relics") == 55,
+               str({"hit": wr["hit"], "prev": wr.get("prev")}))
+    page.reload(wait_until="load")
+    page.wait_for_function("window.__game && window.__game._worldReady", timeout=90_000)
+    page.evaluate("window.__game.running = false")
+    install_helpers(page)
+    recovered = page.evaluate("""() => {
+      const g = __game;
+      const raw = (() => { try { let v = JSON.parse(localStorage.getItem('nuchaogufan_meta_v1') || 'null'); for (let i = 0; i < 2 && typeof v === 'string'; i++) v = JSON.parse(v); return v; } catch (e) { return null; } })();
+      return { relics: g.meta.relics, rawRelics: raw && raw.relics, notice: g.saveNoticeText || '', fatal: (document.getElementById('__err') || {}).textContent || '' };
+    }""")
+    checker.ok("重载后自动从 __prev 恢复：遗物 55 保留、有写入中断提示、不白屏",
+               recovered["relics"] == 55 and recovered["rawRelics"] == 55
+               and "写入中断" in recovered["notice"] and not recovered["fatal"], str(recovered))
+    # 图鉴档写入中断同样恢复
+    ar = page.evaluate("""() => {
+      const g = __game;
+      const key = 'nuchaogufan_archive_v1';
+      const orig = tt.setStorageSync;
+      let hit = false;
+      tt.setStorageSync = function (k, v) {
+        if (k === key && !hit && typeof v === 'string') {
+          hit = true;
+          try { localStorage.setItem(k, JSON.stringify(String(v).slice(0, 24))); } catch (e) {}
+          throw new Error('simulated interrupted archive write');
+        }
+        return orig.call(tt, k, v);
+      };
+      g.archive.record({ win: true, kills: 9, score: 900, time: 80 });
+      tt.setStorageSync = orig;
+      let prev = null;
+      try { prev = JSON.parse(JSON.parse(localStorage.getItem(key + '__prev') || 'null')); } catch (e) { prev = null; }
+      return { hit, memRuns: g.archive.data.runs, primary: localStorage.getItem(key), prevRuns: prev && prev.runs };
+    }""")
+    page.reload(wait_until="load")
+    page.wait_for_function("window.__game && window.__game._worldReady", timeout=90_000)
+    page.evaluate("window.__game.running = false")
+    install_helpers(page)
+    ar2 = page.evaluate("""() => {
+      const g = __game;
+      const raw = (() => { try { let v = JSON.parse(localStorage.getItem('nuchaogufan_archive_v1') || 'null'); for (let i = 0; i < 2 && typeof v === 'string'; i++) v = JSON.parse(v); return v; } catch (e) { return null; } })();
+      return { runs: g.archive.data.runs, rawRuns: raw && raw.runs, notice: g.saveNoticeText || '', fatal: (document.getElementById('__err') || {}).textContent || '' };
+    }""")
+    checker.ok("图鉴档写入中断：重载从 __prev 恢复原局数 3（不丢档、不清零）",
+               ar["prevRuns"] == 3 and ar2["runs"] == 3 and ar2["rawRuns"] == 3
+               and "写入中断" in ar2["notice"] and not ar2["fatal"],
+               str({"write": ar, "recovered": ar2}))
+    page_clean(checker, "P22Q-13 写入中断恢复", page, errs)
+    ctx.close()
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过 20 局与 monkey，只跑存档/边界/环境")
-    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,p21_06,p21_07,perf,runs,monkey")
+    ap.add_argument("--only", default="", help="逗号分隔：saves,flow,env,levelup,b5,e5,d3,c4,p21_06,p21_07,perf,q13,runs,monkey")
     args = ap.parse_args()
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -3752,6 +4029,8 @@ def main():
                     test_p21_07(browser, base, checker)
                 if do_all or "perf" in only:
                     test_p21_17_perf(browser, base, checker)
+                if do_all or "q13" in only:
+                    test_p22q_13_resilience(browser, base, checker)
                 if (do_all or "runs" in only) and not args.quick:
                     test_twenty_runs(browser, base, checker)
                 if (do_all or "monkey" in only) and not args.quick:

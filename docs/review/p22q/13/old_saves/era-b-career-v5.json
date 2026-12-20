@@ -1,0 +1,23 @@
+{
+  "label": "旧档B·新键生涯v5(无archive)",
+  "storage": {
+    "nuchaogufan_meta_v1": {
+      "v": 1,
+      "relics": 60,
+      "upgrades": { "hull": 1, "lightningUnlock": 1 },
+      "loadout": ["lightning"]
+    },
+    "nuchaogufan_career_v1": {
+      "v": 5,
+      "runs": 5,
+      "wins": 2,
+      "bestKills": 90,
+      "bestScore": 11000,
+      "bestTime": 150,
+      "bossKills": 1,
+      "deathsByCause": { "shark": 2 },
+      "seenW": ["broadside", "lightning"],
+      "seenE": ["风暴之心"]
+    }
+  }
+}

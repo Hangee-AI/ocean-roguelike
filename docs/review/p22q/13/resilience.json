@@ -1,0 +1,838 @@
+{
+  "schema": "p22q-13-resilience-v1",
+  "collectedAt": "2026-12-20 13:18:13 +0800",
+  "degradation": {
+    "noWebGL": {
+      "seaFallback": true,
+      "seaGL": null,
+      "t": 2.87,
+      "scene": "game",
+      "canvas": [
+        960,
+        540
+      ],
+      "fatal": "",
+      "shot": {
+        "size": [
+          960,
+          540
+        ],
+        "mean": [
+          61.9,
+          85.7,
+          86.7
+        ],
+        "std": [
+          23.9,
+          20.5,
+          18.4
+        ],
+        "nonUniform": true
+      },
+      "pageErrors": []
+    },
+    "imageFail": {
+      "before": {
+        "ship": false,
+        "fish": false,
+        "keyart": false
+      },
+      "t": 2.87,
+      "scene": "game",
+      "fin": {
+        "scene": "result",
+        "pending": true,
+        "result": true
+      },
+      "fatal": "",
+      "shot": {
+        "size": [
+          960,
+          540
+        ],
+        "mean": [
+          57.6,
+          69.9,
+          63.0
+        ],
+        "std": [
+          24.4,
+          21.1,
+          16.9
+        ],
+        "nonUniform": true
+      },
+      "consoleResourceErrors": 97,
+      "pageErrors": []
+    },
+    "audioFail": {
+      "soundOk": false,
+      "throw": null,
+      "step": {
+        "t": 1.9,
+        "scene": "game"
+      },
+      "ok2": false,
+      "fatal": "",
+      "pageErrors": []
+    },
+    "lowRes": {
+      "844x390": {
+        "w": 844,
+        "h": 390,
+        "tier": "low",
+        "scale": 0.62,
+        "zones": [
+          {
+            "k": "dash",
+            "z": {
+              "x": 718,
+              "y": 340,
+              "r": 24
+            },
+            "ok": true
+          },
+          {
+            "k": "skill",
+            "z": {
+              "x": 792,
+              "y": 338,
+              "r": 28
+            },
+            "ok": true
+          }
+        ],
+        "pause": {
+          "x": 396,
+          "y": 54,
+          "w": 52,
+          "h": 24
+        },
+        "pauseOk": true,
+        "hitPause": true,
+        "fatal": "",
+        "shot": {
+          "size": [
+            844,
+            390
+          ],
+          "mean": [
+            58.4,
+            72.0,
+            64.0
+          ],
+          "std": [
+            30.7,
+            26.4,
+            21.7
+          ],
+          "nonUniform": true
+        }
+      },
+      "960x540": {
+        "w": 960,
+        "h": 540,
+        "tier": "low",
+        "scale": 0.62,
+        "zones": [
+          {
+            "k": "dash",
+            "z": {
+              "x": 834,
+              "y": 490,
+              "r": 24
+            },
+            "ok": true
+          },
+          {
+            "k": "skill",
+            "z": {
+              "x": 908,
+              "y": 488,
+              "r": 28
+            },
+            "ok": true
+          }
+        ],
+        "pause": {
+          "x": 454,
+          "y": 54,
+          "w": 52,
+          "h": 24
+        },
+        "pauseOk": true,
+        "hitPause": true,
+        "fatal": "",
+        "shot": {
+          "size": [
+            960,
+            540
+          ],
+          "mean": [
+            57.1,
+            70.7,
+            62.9
+          ],
+          "std": [
+            26.8,
+            23.5,
+            19.5
+          ],
+          "nonUniform": true
+        }
+      },
+      "320x568": {
+        "w": 320,
+        "h": 568,
+        "tier": "low",
+        "scale": 0.62,
+        "zones": [
+          {
+            "k": "dash",
+            "z": {
+              "x": 168,
+              "y": 516,
+              "r": 24
+            },
+            "ok": true
+          },
+          {
+            "k": "skill",
+            "z": {
+              "x": 256,
+              "y": 498,
+              "r": 28
+            },
+            "ok": true
+          }
+        ],
+        "pause": {
+          "x": 120,
+          "y": 506,
+          "w": 52,
+          "h": 24
+        },
+        "pauseOk": true,
+        "hitPause": true,
+        "fatal": "",
+        "shot": {
+          "size": [
+            320,
+            568
+          ],
+          "mean": [
+            62.5,
+            76.1,
+            66.8
+          ],
+          "std": [
+            36.7,
+            30.4,
+            24.2
+          ],
+          "nonUniform": true
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "rapidRestart": {
+      "before": 0,
+      "cycles": [
+        {
+          "i": 0,
+          "endScene": "result",
+          "scene": "menu",
+          "pending": false
+        },
+        {
+          "i": 1,
+          "endScene": "result",
+          "scene": "menu",
+          "pending": false
+        },
+        {
+          "i": 2,
+          "endScene": "result",
+          "scene": "menu",
+          "pending": false
+        },
+        {
+          "i": 3,
+          "endScene": "result",
+          "scene": "menu",
+          "pending": false
+        },
+        {
+          "i": 4,
+          "endScene": "result",
+          "scene": "menu",
+          "pending": false
+        },
+        {
+          "i": 5,
+          "endScene": "result",
+          "scene": "menu",
+          "pending": false
+        },
+        {
+          "i": 6,
+          "endScene": "result",
+          "scene": "menu",
+          "pending": false
+        },
+        {
+          "i": 7,
+          "endScene": "result",
+          "scene": "menu",
+          "pending": false
+        },
+        {
+          "i": 8,
+          "endScene": "result",
+          "scene": "menu",
+          "pending": false
+        },
+        {
+          "i": 9,
+          "endScene": "result",
+          "scene": "menu",
+          "pending": false
+        }
+      ],
+      "after": 11,
+      "scene": "menu",
+      "fatal": "",
+      "pageErrors": []
+    },
+    "pauseBlurBack": {
+      "opened": true,
+      "closed": true,
+      "pausedDelta": 0,
+      "hiddenDelta": 0.97,
+      "shownDelta": 0.97,
+      "menuOk": true,
+      "restartScene": "game",
+      "restartT": 0.93,
+      "fatal": "",
+      "pageErrors": []
+    },
+    "exitDuringLevelup": {
+      "open": true,
+      "closed": true,
+      "scene": "game",
+      "lvAfter": false,
+      "t": 1.43,
+      "fatal": "",
+      "pageErrors": []
+    },
+    "exitDuringResult": {
+      "beforeKill": {
+        "fin": {
+          "scene": "result",
+          "pending": true,
+          "result": true
+        },
+        "hasPendingSnapshot": true,
+        "archiveRuns": 0,
+        "relics": null,
+        "pendingRelics": 30
+      },
+      "afterRestart": {
+        "scene": "menu",
+        "archiveRuns": 1,
+        "relics": 30,
+        "archiveRunsMem": 1,
+        "relicsMem": 30,
+        "pendingCleared": true,
+        "fatal": ""
+      }
+    },
+    "bossDeathPauseSkill": {
+      "paused": true,
+      "closed": true,
+      "skill": true,
+      "bossKilled": true,
+      "bossState": "dead",
+      "scene": "game",
+      "pausedAfter": false,
+      "fatal": "",
+      "finScene": "result",
+      "pageErrors": []
+    }
+  },
+  "writeInterruption": {
+    "metaWrite": {
+      "buildInfo": {
+        "v": 1,
+        "app": "0.5.0",
+        "build": "p22q-13",
+        "at": 1797743970367,
+        "schema": {
+          "archive": {
+            "key": "nuchaogufan_archive_v1",
+            "version": 2
+          },
+          "career": {
+            "key": "nuchaogufan_career_v1",
+            "version": 5
+          },
+          "meta": {
+            "key": "nuchaogufan_meta_v1",
+            "version": 1
+          },
+          "daily": {
+            "key": "nuchaogufan_daily_v1",
+            "version": 1
+          },
+          "leaderboard": {
+            "key": "nuchaogufan_lb_v1",
+            "version": 1
+          },
+          "world": {
+            "key": "nuchaogufan_world_v1",
+            "version": 2
+          },
+          "settings": {
+            "key": "nuchaogufan_settings_v1",
+            "version": 1
+          },
+          "tide": {
+            "key": "nuchaogufan_tide_v1",
+            "version": 1
+          },
+          "bossrush": {
+            "key": "nuchaogufan_bossrush_v1",
+            "version": 1
+          },
+          "onboarding": {
+            "key": "nuchaogufan_run_tips_v4",
+            "version": 4
+          },
+          "pending": {
+            "key": "nuchaogufan_pending_v1",
+            "version": 1
+          },
+          "theme": {
+            "key": "nuchaogufan_theme_v1",
+            "version": 1
+          },
+          "ship": {
+            "key": "nuchaogufan_ship_v1",
+            "version": 1
+          }
+        },
+        "viewport": [
+          960,
+          540
+        ],
+        "tier": "high",
+        "seed": "scan0"
+      },
+      "metaKeys": [],
+      "hit": true,
+      "memRelics": 62,
+      "primaryCorrupt": "\"{\\\"v\\\":1,\\\"relics\\\":62,\\\"upgrades\"",
+      "prev": {
+        "v": 1,
+        "relics": 55,
+        "upgrades": {
+          "hull": 1,
+          "sail": 0,
+          "lookout": 0,
+          "powder": 0,
+          "ballistaUnlock": 0,
+          "lightningUnlock": 0,
+          "dolphinUnlock": 0,
+          "tentacleUnlock": 0,
+          "frostUnlock": 0,
+          "whirlpoolUnlock": 0,
+          "cleaverUnlock": 0,
+          "tetherUnlock": 0,
+          "ricochetUnlock": 0,
+          "paint": 0
+        },
+        "loadout": [],
+        "ship": "sail"
+      }
+    },
+    "metaRecovered": {
+      "relics": 55,
+      "rawRelics": 55,
+      "notice": "检测到存档写入中断，已从上次完好存档恢复",
+      "buildInfo": {
+        "v": 1,
+        "app": "0.5.0",
+        "build": "p22q-13",
+        "at": 1797743971818,
+        "schema": {
+          "archive": {
+            "key": "nuchaogufan_archive_v1",
+            "version": 2
+          },
+          "career": {
+            "key": "nuchaogufan_career_v1",
+            "version": 5
+          },
+          "meta": {
+            "key": "nuchaogufan_meta_v1",
+            "version": 1
+          },
+          "daily": {
+            "key": "nuchaogufan_daily_v1",
+            "version": 1
+          },
+          "leaderboard": {
+            "key": "nuchaogufan_lb_v1",
+            "version": 1
+          },
+          "world": {
+            "key": "nuchaogufan_world_v1",
+            "version": 2
+          },
+          "settings": {
+            "key": "nuchaogufan_settings_v1",
+            "version": 1
+          },
+          "tide": {
+            "key": "nuchaogufan_tide_v1",
+            "version": 1
+          },
+          "bossrush": {
+            "key": "nuchaogufan_bossrush_v1",
+            "version": 1
+          },
+          "onboarding": {
+            "key": "nuchaogufan_run_tips_v4",
+            "version": 4
+          },
+          "pending": {
+            "key": "nuchaogufan_pending_v1",
+            "version": 1
+          },
+          "theme": {
+            "key": "nuchaogufan_theme_v1",
+            "version": 1
+          },
+          "ship": {
+            "key": "nuchaogufan_ship_v1",
+            "version": 1
+          }
+        },
+        "viewport": [
+          960,
+          540
+        ],
+        "tier": "high",
+        "seed": "scan0"
+      },
+      "fatal": ""
+    },
+    "archiveRecovered": {
+      "runs": 3,
+      "rawRuns": 3,
+      "notice": "检测到存档写入中断，已从上次完好存档恢复",
+      "fatal": ""
+    }
+  },
+  "oldSaveMigration": [
+    {
+      "settingsEffective": {
+        "masterVol": null,
+        "musicVol": 3,
+        "sfxVol": 3,
+        "colorblind": false,
+        "vibrate": true,
+        "textScale": 1,
+        "quality": "auto"
+      },
+      "worldSave": {
+        "v": 2,
+        "isles": "unknown",
+        "lagoon": "located"
+      },
+      "worldAfterSave": {
+        "v": 2,
+        "isles": "unknown",
+        "lagoon": "located"
+      },
+      "archive": {
+        "v": 2,
+        "runs": 8,
+        "wins": 4,
+        "bestKills": 180,
+        "bestScore": 24000,
+        "bestTime": 175.2,
+        "bossKills": 2,
+        "fishCommon": 0,
+        "mapsLagoon": 0,
+        "achCount": 0
+      },
+      "career": {
+        "v": 3,
+        "runs": 8,
+        "wins": 4,
+        "bestKills": 180,
+        "bestScore": 24000,
+        "bestTime": 175.2,
+        "bossKills": 2
+      },
+      "meta": {
+        "v": 1,
+        "relics": 120,
+        "hull": 3,
+        "ballistaUnlock": 1,
+        "loadout": [
+          "ballista"
+        ]
+      },
+      "settings": {
+        "masterVol": null,
+        "musicVol": null,
+        "sfxVol": null,
+        "colorblind": false,
+        "vibrate": false,
+        "textScale": null,
+        "quality": null
+      },
+      "world": {
+        "v": null,
+        "isles": null,
+        "lagoon": null,
+        "clueLagoon": null
+      },
+      "daily": {
+        "v": null,
+        "day": null
+      },
+      "saveNotice": "",
+      "fatal": "",
+      "sample": "era-a-legacy-ocean.json",
+      "label": "旧档A·改名日前(ocean_* v3 + meta v1)",
+      "pageErrors": []
+    },
+    {
+      "settingsEffective": {
+        "masterVol": null,
+        "musicVol": 3,
+        "sfxVol": 3,
+        "colorblind": false,
+        "vibrate": true,
+        "textScale": 1,
+        "quality": "auto"
+      },
+      "worldSave": {
+        "v": 2,
+        "isles": "unknown",
+        "lagoon": "located"
+      },
+      "worldAfterSave": {
+        "v": 2,
+        "isles": "unknown",
+        "lagoon": "located"
+      },
+      "archive": {
+        "v": 2,
+        "runs": 5,
+        "wins": 2,
+        "bestKills": 90,
+        "bestScore": 11000,
+        "bestTime": 150,
+        "bossKills": 1,
+        "fishCommon": 0,
+        "mapsLagoon": 0,
+        "achCount": 0
+      },
+      "career": {
+        "v": 5,
+        "runs": 5,
+        "wins": 2,
+        "bestKills": 90,
+        "bestScore": 11000,
+        "bestTime": 150,
+        "bossKills": 1
+      },
+      "meta": {
+        "v": 1,
+        "relics": 60,
+        "hull": 1,
+        "ballistaUnlock": null,
+        "loadout": [
+          "lightning"
+        ]
+      },
+      "settings": {
+        "masterVol": null,
+        "musicVol": null,
+        "sfxVol": null,
+        "colorblind": false,
+        "vibrate": false,
+        "textScale": null,
+        "quality": null
+      },
+      "world": {
+        "v": null,
+        "isles": null,
+        "lagoon": null,
+        "clueLagoon": null
+      },
+      "daily": {
+        "v": null,
+        "day": null
+      },
+      "saveNotice": "",
+      "fatal": "",
+      "sample": "era-b-career-v5.json",
+      "label": "旧档B·新键生涯v5(无archive)",
+      "pageErrors": []
+    },
+    {
+      "settingsEffective": {
+        "masterVol": null,
+        "musicVol": 3,
+        "sfxVol": 3,
+        "colorblind": false,
+        "vibrate": true,
+        "textScale": 1,
+        "quality": "auto"
+      },
+      "worldSave": {
+        "v": 2,
+        "isles": "unknown",
+        "lagoon": "located"
+      },
+      "worldAfterSave": {
+        "v": 2,
+        "isles": "unknown",
+        "lagoon": "located"
+      },
+      "archive": {
+        "v": 2,
+        "runs": 8,
+        "wins": 4,
+        "bestKills": 99,
+        "bestScore": 13000,
+        "bestTime": 170,
+        "bossKills": 3,
+        "fishCommon": 9,
+        "mapsLagoon": 3,
+        "achCount": 2
+      },
+      "career": {
+        "v": 5,
+        "runs": 8,
+        "wins": 4,
+        "bestKills": 99,
+        "bestScore": 13000,
+        "bestTime": 170,
+        "bossKills": 3
+      },
+      "meta": {
+        "v": null,
+        "relics": null,
+        "hull": null,
+        "ballistaUnlock": null,
+        "loadout": null
+      },
+      "settings": {
+        "masterVol": null,
+        "musicVol": null,
+        "sfxVol": null,
+        "colorblind": false,
+        "vibrate": false,
+        "textScale": null,
+        "quality": null
+      },
+      "world": {
+        "v": null,
+        "isles": null,
+        "lagoon": null,
+        "clueLagoon": null
+      },
+      "daily": {
+        "v": null,
+        "day": null
+      },
+      "saveNotice": "",
+      "fatal": "",
+      "sample": "era-c-archive-v1-conflict.json",
+      "label": "旧档C·archive v1 与 career v5 冲突",
+      "pageErrors": []
+    },
+    {
+      "settingsEffective": {
+        "masterVol": null,
+        "musicVol": 0,
+        "sfxVol": 3,
+        "colorblind": true,
+        "vibrate": false,
+        "textScale": 1.15,
+        "quality": "mid"
+      },
+      "worldSave": {
+        "v": 2,
+        "isles": "unknown",
+        "lagoon": "surveyed"
+      },
+      "worldAfterSave": {
+        "v": 2,
+        "isles": "unknown",
+        "lagoon": "surveyed"
+      },
+      "archive": {
+        "v": 2,
+        "runs": 6,
+        "wins": 3,
+        "bestKills": 140,
+        "bestScore": 18000,
+        "bestTime": 165.5,
+        "bossKills": 2,
+        "fishCommon": 0,
+        "mapsLagoon": 0,
+        "achCount": 0
+      },
+      "career": {
+        "v": 3,
+        "runs": 6,
+        "wins": 3,
+        "bestKills": 140,
+        "bestScore": 18000,
+        "bestTime": 165.5,
+        "bossKills": 2
+      },
+      "meta": {
+        "v": 1,
+        "relics": 77,
+        "hull": 2,
+        "ballistaUnlock": 1,
+        "loadout": [
+          "ballista"
+        ]
+      },
+      "settings": {
+        "masterVol": null,
+        "musicVol": null,
+        "sfxVol": null,
+        "colorblind": true,
+        "vibrate": false,
+        "textScale": 1.15,
+        "quality": "mid"
+      },
+      "world": {
+        "v": 1,
+        "isles": null,
+        "lagoon": "surveyed",
+        "clueLagoon": 1
+      },
+      "daily": {
+        "v": 1,
+        "day": "20260101"
+      },
+      "saveNotice": "",
+      "fatal": "",
+      "sample": "era-d-mixed-legacy.json",
+      "label": "旧档D·混用 ocean_* 键 + 旧设置布尔 + 世界档 v1 + 无 archive",
+      "pageErrors": []
+    }
+  ]
+}

@@ -1,0 +1,5537 @@
+{
+  "schema": "p18-d3-pack-audit-v1",
+  "root": "/workspace/q13",
+  "maxMb": 4,
+  "limitBytes": 4194304,
+  "main": {
+    "count": 224,
+    "bytes": 3917106,
+    "mb": 3.736,
+    "byExt": {
+      ".txt": {
+        "count": 2,
+        "size": 4673
+      },
+      ".woff2": {
+        "count": 2,
+        "size": 291524
+      },
+      ".png": {
+        "count": 85,
+        "size": 427287
+      },
+      ".jpg": {
+        "count": 3,
+        "size": 167242
+      },
+      ".json": {
+        "count": 4,
+        "size": 49088
+      },
+      ".js": {
+        "count": 127,
+        "size": 2976199
+      },
+      "(none)": {
+        "count": 1,
+        "size": 1093
+      }
+    },
+    "gzipBytes": 1666360,
+    "gzipMb": 1.589,
+    "headroomBytes": 277198,
+    "headroomMb": 0.264,
+    "pctOfLimit": 93.39
+  },
+  "subpackagesDeclared": [
+    {
+      "name": "art",
+      "root": "assets/art"
+    }
+  ],
+  "subpackages": {
+    "count": 92,
+    "bytes": 1418936,
+    "mb": 1.353,
+    "byExt": {
+      ".png": {
+        "count": 92,
+        "size": 1418936
+      }
+    }
+  },
+  "breakdown": [
+    {
+      "ext": ".js",
+      "count": 127,
+      "size": 2976199,
+      "mb": 2.838
+    },
+    {
+      "ext": ".png",
+      "count": 85,
+      "size": 427287,
+      "mb": 0.407
+    },
+    {
+      "ext": ".woff2",
+      "count": 2,
+      "size": 291524,
+      "mb": 0.278
+    },
+    {
+      "ext": ".jpg",
+      "count": 3,
+      "size": 167242,
+      "mb": 0.159
+    },
+    {
+      "ext": ".json",
+      "count": 4,
+      "size": 49088,
+      "mb": 0.047
+    },
+    {
+      "ext": ".txt",
+      "count": 2,
+      "size": 4673,
+      "mb": 0.004
+    },
+    {
+      "ext": "(none)",
+      "count": 1,
+      "size": 1093,
+      "mb": 0.001
+    }
+  ],
+  "top": [
+    {
+      "rel": "js/game.js",
+      "size": 410607,
+      "kb": 401
+    },
+    {
+      "rel": "js/menu.js",
+      "size": 289539,
+      "kb": 282.8
+    },
+    {
+      "rel": "assets/fonts/nuchao-sans-body.woff2",
+      "size": 235212,
+      "kb": 229.7
+    },
+    {
+      "rel": "js/hud.js",
+      "size": 157272,
+      "kb": 153.6
+    },
+    {
+      "rel": "js/weapons.js",
+      "size": 143021,
+      "kb": 139.7
+    },
+    {
+      "rel": "js/fish.js",
+      "size": 142279,
+      "kb": 138.9
+    },
+    {
+      "rel": "js/ship.js",
+      "size": 91349,
+      "kb": 89.2
+    },
+    {
+      "rel": "assets/keyart.jpg",
+      "size": 87813,
+      "kb": 85.8
+    },
+    {
+      "rel": "js/biomeBoss.js",
+      "size": 68549,
+      "kb": 66.9
+    },
+    {
+      "rel": "js/levelup.js",
+      "size": 59269,
+      "kb": 57.9
+    },
+    {
+      "rel": "js/longline.js",
+      "size": 59252,
+      "kb": 57.9
+    },
+    {
+      "rel": "js/vfx.js",
+      "size": 58277,
+      "kb": 56.9
+    },
+    {
+      "rel": "assets/fonts/nuchao-serif-title.woff2",
+      "size": 56312,
+      "kb": 55
+    },
+    {
+      "rel": "js/runEvents.js",
+      "size": 55622,
+      "kb": 54.3
+    },
+    {
+      "rel": "js/mapbiome.js",
+      "size": 54023,
+      "kb": 52.8
+    }
+  ],
+  "excludedAssets": [
+    {
+      "rel": "assets/icons/svg/broadside.svg",
+      "size": 706,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/icons/svg/cleaver.svg",
+      "size": 377,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/icons/svg/compass.svg",
+      "size": 656,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/icons/svg/evo_broadside.svg",
+      "size": 700,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/icons/svg/evo_cleaver.svg",
+      "size": 413,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/icons/svg/evo_lightning.svg",
+      "size": 680,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/icons/svg/evo_ricochet.svg",
+      "size": 416,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/icons/svg/evo_tether.svg",
+      "size": 436,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/icons/svg/lightning.svg",
+      "size": 553,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/icons/svg/ricochet.svg",
+      "size": 369,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/icons/svg/sail.svg",
+      "size": 547,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/icons/svg/tether.svg",
+      "size": 383,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/artpack-manifest.json",
+      "size": 85136,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/card_common/card_frame_common.png",
+      "size": 6634,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/card_common/insets.json",
+      "size": 64,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/card_epic/card_frame_epic.png",
+      "size": 7235,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/card_epic/insets.json",
+      "size": 62,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/card_legendary/card_frame_legendary.png",
+      "size": 7957,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/card_legendary/insets.json",
+      "size": 67,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/card_rare/card_frame_rare.png",
+      "size": 6871,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/card_rare/insets.json",
+      "size": 62,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/anomalies/bloodMoon.png",
+      "size": 7961,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/anomalies/driftFog.png",
+      "size": 9139,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/anomalies/fishRun.png",
+      "size": 8913,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/anomalies/goldTide.png",
+      "size": 5551,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/anomalies/reverseTide.png",
+      "size": 5307,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/anomalies/thunderstorm.png",
+      "size": 6910,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/contracts/calmSea.png",
+      "size": 7634,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/contracts/heavyTide.png",
+      "size": 9438,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/contracts/sacrifice.png",
+      "size": 8276,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/endgames/graveyard.png",
+      "size": 9329,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/endgames/ice.png",
+      "size": 6986,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/endgames/reef.png",
+      "size": 8766,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/endgames/trench.png",
+      "size": 11485,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/endgames/village.png",
+      "size": 7557,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/evolutions/evo_ballista.png",
+      "size": 9378,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/evolutions/evo_beacon.png",
+      "size": 9595,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/evolutions/evo_broadside.png",
+      "size": 7269,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/evolutions/evo_depthcharge.png",
+      "size": 7896,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/evolutions/evo_frost.png",
+      "size": 9385,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/evolutions/evo_lightning.png",
+      "size": 10113,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/evolutions/evo_mine.png",
+      "size": 12274,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/evolutions/evo_tentacle.png",
+      "size": 12077,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/evolutions/evo_trawl.png",
+      "size": 11612,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/evolutions/evo_whaleoil.png",
+      "size": 7783,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/evolutions/evo_whalesong.png",
+      "size": 9036,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/evolutions/evo_whirlpool.png",
+      "size": 8775,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/bell.png",
+      "size": 7213,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/cloak.png",
+      "size": 7090,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/ghost.png",
+      "size": 7304,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/grapple.png",
+      "size": 7810,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/horn.png",
+      "size": 8154,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/light.png",
+      "size": 5741,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/moor.png",
+      "size": 7223,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/powder.png",
+      "size": 7466,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/raft.png",
+      "size": 5236,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/recon.png",
+      "size": 9110,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/repair.png",
+      "size": 4996,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/sail.png",
+      "size": 4287,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/stasis.png",
+      "size": 5839,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/tar.png",
+      "size": 6798,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/items/vortex.png",
+      "size": 6359,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/maps/abyss.png",
+      "size": 6947,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/maps/isles.png",
+      "size": 5894,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/maps/lagoon.png",
+      "size": 7304,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/maps/strait.png",
+      "size": 6998,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/maps/vortex.png",
+      "size": 7688,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/modes/bare_hull.png",
+      "size": 6130,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/modes/boss_rush.png",
+      "size": 6163,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/modes/coop.png",
+      "size": 3718,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/modes/daily_tide.png",
+      "size": 8100,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/modes/endless.png",
+      "size": 5828,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/modes/no_supply.png",
+      "size": 5176,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/modes/pvp.png",
+      "size": 9060,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/modes/story.png",
+      "size": 4911,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/nav/back.png",
+      "size": 5105,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/nav/close.png",
+      "size": 3534,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/nav/codex.png",
+      "size": 6445,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/nav/dock.png",
+      "size": 3294,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/nav/home.png",
+      "size": 2880,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/nav/map.png",
+      "size": 4568,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/nav/pause.png",
+      "size": 3274,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/nav/retry.png",
+      "size": 6977,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/nav/settings.png",
+      "size": 7876,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/nav/share.png",
+      "size": 4125,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/nav/sound.png",
+      "size": 6138,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/nav/start.png",
+      "size": 5617,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/passives/barnacle.png",
+      "size": 8692,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/passives/compass.png",
+      "size": 9895,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/passives/ember.png",
+      "size": 5762,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/passives/keel.png",
+      "size": 7322,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/passives/loader.png",
+      "size": 7640,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/passives/net.png",
+      "size": 9012,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/passives/ram.png",
+      "size": 4986,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/passives/sail.png",
+      "size": 5803,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/passives/school.png",
+      "size": 6145,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/passives/tide.png",
+      "size": 5864,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/passives/undertow.png",
+      "size": 6615,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/boss.png",
+      "size": 5546,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/burn.png",
+      "size": 4880,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/chill.png",
+      "size": 6487,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/combo.png",
+      "size": 4855,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/freeze.png",
+      "size": 7295,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/guard.png",
+      "size": 8535,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/hull.png",
+      "size": 4043,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/oil.png",
+      "size": 6683,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/poison.png",
+      "size": 6635,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/score.png",
+      "size": 9881,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/shatter.png",
+      "size": 6933,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/shock.png",
+      "size": 6698,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/speed.png",
+      "size": 3775,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/timer.png",
+      "size": 5784,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/ultimate.png",
+      "size": 9736,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/status/wet.png",
+      "size": 5376,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/ballista.png",
+      "size": 8317,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/beacon.png",
+      "size": 7399,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/broadside.png",
+      "size": 5035,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/charge.png",
+      "size": 5388,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/depthcharge.png",
+      "size": 8076,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/dolphin.png",
+      "size": 5992,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/frost.png",
+      "size": 9563,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/lantern.png",
+      "size": 5243,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/lightning.png",
+      "size": 5805,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/mine.png",
+      "size": 8878,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/tentacle.png",
+      "size": 8625,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/trawl.png",
+      "size": 9580,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/whaleoil.png",
+      "size": 9333,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/whalesong.png",
+      "size": 6689,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png128/weapons/whirlpool.png",
+      "size": 8829,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/anomalies/bloodMoon.png",
+      "size": 1643,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/anomalies/driftFog.png",
+      "size": 1755,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/anomalies/fishRun.png",
+      "size": 1512,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/anomalies/goldTide.png",
+      "size": 1251,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/anomalies/reverseTide.png",
+      "size": 1266,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/anomalies/thunderstorm.png",
+      "size": 1402,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/contracts/calmSea.png",
+      "size": 1525,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/contracts/heavyTide.png",
+      "size": 1785,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/contracts/sacrifice.png",
+      "size": 1528,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/endgames/graveyard.png",
+      "size": 1770,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/endgames/ice.png",
+      "size": 1282,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/endgames/reef.png",
+      "size": 1698,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/endgames/trench.png",
+      "size": 2117,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/endgames/village.png",
+      "size": 1633,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/evolutions/evo_ballista.png",
+      "size": 1544,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/evolutions/evo_beacon.png",
+      "size": 1902,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/evolutions/evo_broadside.png",
+      "size": 1696,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/evolutions/evo_depthcharge.png",
+      "size": 1712,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/evolutions/evo_frost.png",
+      "size": 1722,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/evolutions/evo_lightning.png",
+      "size": 1921,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/evolutions/evo_mine.png",
+      "size": 2257,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/evolutions/evo_tentacle.png",
+      "size": 2076,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/evolutions/evo_trawl.png",
+      "size": 2282,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/evolutions/evo_whaleoil.png",
+      "size": 1706,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/evolutions/evo_whalesong.png",
+      "size": 1733,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/evolutions/evo_whirlpool.png",
+      "size": 1704,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/bell.png",
+      "size": 1530,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/cloak.png",
+      "size": 1462,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/ghost.png",
+      "size": 1498,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/grapple.png",
+      "size": 1352,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/horn.png",
+      "size": 1599,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/light.png",
+      "size": 1399,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/moor.png",
+      "size": 1492,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/powder.png",
+      "size": 1452,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/raft.png",
+      "size": 1360,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/recon.png",
+      "size": 1640,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/repair.png",
+      "size": 1208,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/sail.png",
+      "size": 1190,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/stasis.png",
+      "size": 1156,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/tar.png",
+      "size": 1442,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/items/vortex.png",
+      "size": 1420,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/maps/abyss.png",
+      "size": 1472,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/maps/isles.png",
+      "size": 1536,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/maps/lagoon.png",
+      "size": 1343,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/maps/strait.png",
+      "size": 1554,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/maps/vortex.png",
+      "size": 1545,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/modes/bare_hull.png",
+      "size": 1378,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/modes/boss_rush.png",
+      "size": 1553,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/modes/coop.png",
+      "size": 993,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/modes/daily_tide.png",
+      "size": 1608,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/modes/endless.png",
+      "size": 1206,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/modes/no_supply.png",
+      "size": 1065,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/modes/pvp.png",
+      "size": 1441,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/modes/story.png",
+      "size": 1085,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/nav/back.png",
+      "size": 1081,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/nav/close.png",
+      "size": 870,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/nav/codex.png",
+      "size": 1299,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/nav/dock.png",
+      "size": 960,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/nav/home.png",
+      "size": 972,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/nav/map.png",
+      "size": 1119,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/nav/pause.png",
+      "size": 930,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/nav/retry.png",
+      "size": 1336,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/nav/settings.png",
+      "size": 1569,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/nav/share.png",
+      "size": 1027,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/nav/sound.png",
+      "size": 1355,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/nav/start.png",
+      "size": 1197,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/passives/barnacle.png",
+      "size": 1743,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/passives/compass.png",
+      "size": 1723,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/passives/ember.png",
+      "size": 1121,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/passives/keel.png",
+      "size": 1547,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/passives/loader.png",
+      "size": 1613,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/passives/net.png",
+      "size": 1713,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/passives/ram.png",
+      "size": 1117,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/passives/sail.png",
+      "size": 1313,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/passives/school.png",
+      "size": 1265,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/passives/tide.png",
+      "size": 1398,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/passives/undertow.png",
+      "size": 1305,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/boss.png",
+      "size": 1335,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/burn.png",
+      "size": 1037,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/chill.png",
+      "size": 1187,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/combo.png",
+      "size": 1004,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/freeze.png",
+      "size": 1472,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/guard.png",
+      "size": 1695,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/hull.png",
+      "size": 1001,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/oil.png",
+      "size": 1322,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/poison.png",
+      "size": 1378,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/score.png",
+      "size": 1709,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/shatter.png",
+      "size": 1424,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/shock.png",
+      "size": 1592,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/speed.png",
+      "size": 987,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/timer.png",
+      "size": 1367,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/ultimate.png",
+      "size": 1818,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/status/wet.png",
+      "size": 1170,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/ballista.png",
+      "size": 1448,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/beacon.png",
+      "size": 1646,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/broadside.png",
+      "size": 1204,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/charge.png",
+      "size": 1358,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/depthcharge.png",
+      "size": 1595,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/dolphin.png",
+      "size": 1286,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/frost.png",
+      "size": 1863,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/lantern.png",
+      "size": 1219,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/lightning.png",
+      "size": 1363,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/mine.png",
+      "size": 1723,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/tentacle.png",
+      "size": 1608,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/trawl.png",
+      "size": 1876,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/whaleoil.png",
+      "size": 1763,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/whalesong.png",
+      "size": 1325,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/png32/weapons/whirlpool.png",
+      "size": 1726,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/anomalies/bloodMoon.webp",
+      "size": 3744,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/anomalies/driftFog.webp",
+      "size": 4202,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/anomalies/fishRun.webp",
+      "size": 3292,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/anomalies/goldTide.webp",
+      "size": 2782,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/anomalies/reverseTide.webp",
+      "size": 2598,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/anomalies/thunderstorm.webp",
+      "size": 3206,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/contracts/calmSea.webp",
+      "size": 4570,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/contracts/heavyTide.webp",
+      "size": 4618,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/contracts/sacrifice.webp",
+      "size": 4394,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/endgames/graveyard.webp",
+      "size": 4722,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/endgames/ice.webp",
+      "size": 3268,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/endgames/reef.webp",
+      "size": 4778,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/endgames/trench.webp",
+      "size": 5868,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/endgames/village.webp",
+      "size": 4302,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/evolutions/evo_ballista.webp",
+      "size": 5618,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/evolutions/evo_beacon.webp",
+      "size": 5294,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/evolutions/evo_broadside.webp",
+      "size": 4850,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/evolutions/evo_depthcharge.webp",
+      "size": 5146,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/evolutions/evo_frost.webp",
+      "size": 6102,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/evolutions/evo_lightning.webp",
+      "size": 5104,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/evolutions/evo_mine.webp",
+      "size": 6864,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/evolutions/evo_tentacle.webp",
+      "size": 6954,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/evolutions/evo_trawl.webp",
+      "size": 7312,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/evolutions/evo_whaleoil.webp",
+      "size": 4804,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/evolutions/evo_whalesong.webp",
+      "size": 5298,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/evolutions/evo_whirlpool.webp",
+      "size": 5036,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/bell.webp",
+      "size": 4816,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/cloak.webp",
+      "size": 3600,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/ghost.webp",
+      "size": 4904,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/grapple.webp",
+      "size": 4378,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/horn.webp",
+      "size": 4854,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/light.webp",
+      "size": 4030,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/moor.webp",
+      "size": 4956,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/powder.webp",
+      "size": 3940,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/raft.webp",
+      "size": 3738,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/recon.webp",
+      "size": 4492,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/repair.webp",
+      "size": 3104,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/sail.webp",
+      "size": 3126,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/stasis.webp",
+      "size": 3422,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/tar.webp",
+      "size": 3848,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/items/vortex.webp",
+      "size": 3330,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/maps/abyss.webp",
+      "size": 3876,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/maps/isles.webp",
+      "size": 3386,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/maps/lagoon.webp",
+      "size": 3378,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/maps/strait.webp",
+      "size": 3464,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/maps/vortex.webp",
+      "size": 3662,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/modes/bare_hull.webp",
+      "size": 3208,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/modes/boss_rush.webp",
+      "size": 4036,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/modes/coop.webp",
+      "size": 2358,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/modes/daily_tide.webp",
+      "size": 3872,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/modes/endless.webp",
+      "size": 2718,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/modes/no_supply.webp",
+      "size": 2658,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/modes/pvp.webp",
+      "size": 3976,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/modes/story.webp",
+      "size": 2420,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/nav/back.webp",
+      "size": 2956,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/nav/close.webp",
+      "size": 3068,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/nav/codex.webp",
+      "size": 3084,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/nav/dock.webp",
+      "size": 2466,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/nav/home.webp",
+      "size": 2358,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/nav/map.webp",
+      "size": 3090,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/nav/pause.webp",
+      "size": 2524,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/nav/retry.webp",
+      "size": 4470,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/nav/settings.webp",
+      "size": 4634,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/nav/share.webp",
+      "size": 2832,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/nav/sound.webp",
+      "size": 4140,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/nav/start.webp",
+      "size": 3650,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/passives/barnacle.webp",
+      "size": 4160,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/passives/compass.webp",
+      "size": 4598,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/passives/ember.webp",
+      "size": 3434,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/passives/keel.webp",
+      "size": 4476,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/passives/loader.webp",
+      "size": 4468,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/passives/net.webp",
+      "size": 4706,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/passives/ram.webp",
+      "size": 2970,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/passives/sail.webp",
+      "size": 3650,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/passives/school.webp",
+      "size": 3678,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/passives/tide.webp",
+      "size": 4130,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/passives/undertow.webp",
+      "size": 4146,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/boss.webp",
+      "size": 3420,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/burn.webp",
+      "size": 2482,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/chill.webp",
+      "size": 3044,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/combo.webp",
+      "size": 2284,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/freeze.webp",
+      "size": 3414,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/guard.webp",
+      "size": 3748,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/hull.webp",
+      "size": 2326,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/oil.webp",
+      "size": 2586,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/poison.webp",
+      "size": 3222,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/score.webp",
+      "size": 4208,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/shatter.webp",
+      "size": 3012,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/shock.webp",
+      "size": 3852,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/speed.webp",
+      "size": 2154,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/timer.webp",
+      "size": 2784,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/ultimate.webp",
+      "size": 4820,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/status/wet.webp",
+      "size": 2626,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/ballista.webp",
+      "size": 4588,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/beacon.webp",
+      "size": 4654,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/broadside.webp",
+      "size": 3514,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/charge.webp",
+      "size": 3512,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/depthcharge.webp",
+      "size": 4646,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/dolphin.webp",
+      "size": 3458,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/frost.webp",
+      "size": 5520,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/lantern.webp",
+      "size": 3604,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/lightning.webp",
+      "size": 3438,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/mine.webp",
+      "size": 5024,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/tentacle.webp",
+      "size": 4760,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/trawl.webp",
+      "size": 5982,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/whaleoil.webp",
+      "size": 4672,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/whalesong.webp",
+      "size": 3718,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp128/weapons/whirlpool.webp",
+      "size": 5150,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/anomalies/bloodMoon.webp",
+      "size": 820,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/anomalies/driftFog.webp",
+      "size": 912,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/anomalies/fishRun.webp",
+      "size": 724,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/anomalies/goldTide.webp",
+      "size": 788,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/anomalies/reverseTide.webp",
+      "size": 672,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/anomalies/thunderstorm.webp",
+      "size": 718,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/contracts/calmSea.webp",
+      "size": 1068,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/contracts/heavyTide.webp",
+      "size": 1042,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/contracts/sacrifice.webp",
+      "size": 932,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/endgames/graveyard.webp",
+      "size": 1116,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/endgames/ice.webp",
+      "size": 870,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/endgames/reef.webp",
+      "size": 1080,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/endgames/trench.webp",
+      "size": 1304,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/endgames/village.webp",
+      "size": 1164,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/evolutions/evo_ballista.webp",
+      "size": 1178,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/evolutions/evo_beacon.webp",
+      "size": 1246,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/evolutions/evo_broadside.webp",
+      "size": 1272,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/evolutions/evo_depthcharge.webp",
+      "size": 1234,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/evolutions/evo_frost.webp",
+      "size": 1166,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/evolutions/evo_lightning.webp",
+      "size": 1172,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/evolutions/evo_mine.webp",
+      "size": 1378,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/evolutions/evo_tentacle.webp",
+      "size": 1292,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/evolutions/evo_trawl.webp",
+      "size": 1410,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/evolutions/evo_whaleoil.webp",
+      "size": 1214,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/evolutions/evo_whalesong.webp",
+      "size": 1184,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/evolutions/evo_whirlpool.webp",
+      "size": 1194,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/bell.webp",
+      "size": 1086,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/cloak.webp",
+      "size": 834,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/ghost.webp",
+      "size": 1132,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/grapple.webp",
+      "size": 984,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/horn.webp",
+      "size": 1020,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/light.webp",
+      "size": 1016,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/moor.webp",
+      "size": 1134,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/powder.webp",
+      "size": 848,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/raft.webp",
+      "size": 930,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/recon.webp",
+      "size": 1050,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/repair.webp",
+      "size": 768,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/sail.webp",
+      "size": 902,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/stasis.webp",
+      "size": 920,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/tar.webp",
+      "size": 916,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/items/vortex.webp",
+      "size": 928,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/maps/abyss.webp",
+      "size": 794,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/maps/isles.webp",
+      "size": 742,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/maps/lagoon.webp",
+      "size": 722,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/maps/strait.webp",
+      "size": 810,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/maps/vortex.webp",
+      "size": 776,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/modes/bare_hull.webp",
+      "size": 706,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/modes/boss_rush.webp",
+      "size": 978,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/modes/coop.webp",
+      "size": 636,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/modes/daily_tide.webp",
+      "size": 832,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/modes/endless.webp",
+      "size": 690,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/modes/no_supply.webp",
+      "size": 644,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/modes/pvp.webp",
+      "size": 822,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/modes/story.webp",
+      "size": 684,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/nav/back.webp",
+      "size": 636,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/nav/close.webp",
+      "size": 816,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/nav/codex.webp",
+      "size": 828,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/nav/dock.webp",
+      "size": 788,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/nav/home.webp",
+      "size": 864,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/nav/map.webp",
+      "size": 836,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/nav/pause.webp",
+      "size": 748,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/nav/retry.webp",
+      "size": 1050,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/nav/settings.webp",
+      "size": 1132,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/nav/share.webp",
+      "size": 800,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/nav/sound.webp",
+      "size": 990,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/nav/start.webp",
+      "size": 930,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/passives/barnacle.webp",
+      "size": 1010,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/passives/compass.webp",
+      "size": 898,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/passives/ember.webp",
+      "size": 806,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/passives/keel.webp",
+      "size": 948,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/passives/loader.webp",
+      "size": 1028,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/passives/net.webp",
+      "size": 890,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/passives/ram.webp",
+      "size": 804,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/passives/sail.webp",
+      "size": 894,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/passives/school.webp",
+      "size": 936,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/passives/tide.webp",
+      "size": 1084,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/passives/undertow.webp",
+      "size": 988,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/boss.webp",
+      "size": 898,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/burn.webp",
+      "size": 636,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/chill.webp",
+      "size": 736,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/combo.webp",
+      "size": 626,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/freeze.webp",
+      "size": 758,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/guard.webp",
+      "size": 732,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/hull.webp",
+      "size": 590,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/oil.webp",
+      "size": 618,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/poison.webp",
+      "size": 688,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/score.webp",
+      "size": 848,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/shatter.webp",
+      "size": 722,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/shock.webp",
+      "size": 838,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/speed.webp",
+      "size": 680,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/timer.webp",
+      "size": 764,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/ultimate.webp",
+      "size": 920,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/status/wet.webp",
+      "size": 566,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/ballista.webp",
+      "size": 964,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/beacon.webp",
+      "size": 1110,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/broadside.webp",
+      "size": 926,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/charge.webp",
+      "size": 930,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/depthcharge.webp",
+      "size": 1078,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/dolphin.webp",
+      "size": 828,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/frost.webp",
+      "size": 1290,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/lantern.webp",
+      "size": 910,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/lightning.webp",
+      "size": 950,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/mine.webp",
+      "size": 1114,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/tentacle.webp",
+      "size": 982,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/trawl.webp",
+      "size": 1220,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/whaleoil.webp",
+      "size": 1160,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/whalesong.webp",
+      "size": 872,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/icons/webp32/weapons/whirlpool.webp",
+      "size": 1056,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_bloodMoon_emblem_128.png",
+      "size": 13709,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_bloodMoon_emblem_256.png",
+      "size": 30269,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_bloodMoon_emblem_256.webp",
+      "size": 9752,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_bloodMoon_emblem_512.png",
+      "size": 37598,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_bloodMoon_emblem_512.webp",
+      "size": 18946,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_driftFog_emblem_128.png",
+      "size": 14437,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_driftFog_emblem_256.png",
+      "size": 34053,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_driftFog_emblem_256.webp",
+      "size": 10696,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_driftFog_emblem_512.png",
+      "size": 42371,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_driftFog_emblem_512.webp",
+      "size": 21858,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_fishRun_emblem_128.png",
+      "size": 12668,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_fishRun_emblem_256.png",
+      "size": 30002,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_fishRun_emblem_256.webp",
+      "size": 9298,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_fishRun_emblem_512.png",
+      "size": 38563,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_fishRun_emblem_512.webp",
+      "size": 17448,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_goldTide_emblem_128.png",
+      "size": 10236,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_goldTide_emblem_256.png",
+      "size": 21529,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_goldTide_emblem_256.webp",
+      "size": 8230,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_goldTide_emblem_512.png",
+      "size": 25682,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_goldTide_emblem_512.webp",
+      "size": 15166,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_reverseTide_emblem_128.png",
+      "size": 9827,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_reverseTide_emblem_256.png",
+      "size": 20564,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_reverseTide_emblem_256.webp",
+      "size": 7872,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_reverseTide_emblem_512.png",
+      "size": 24184,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_reverseTide_emblem_512.webp",
+      "size": 14084,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_thunderstorm_emblem_128.png",
+      "size": 11230,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_thunderstorm_emblem_256.png",
+      "size": 24039,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_thunderstorm_emblem_256.webp",
+      "size": 8728,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_thunderstorm_emblem_512.png",
+      "size": 29971,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/anomalies/anomaly_thunderstorm_emblem_512.webp",
+      "size": 16716,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_graveyard_portrait_128.png",
+      "size": 19012,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_graveyard_portrait_256.png",
+      "size": 45750,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_graveyard_portrait_256.webp",
+      "size": 18976,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_graveyard_portrait_512.png",
+      "size": 59184,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_graveyard_portrait_512.webp",
+      "size": 30430,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_ice_portrait_128.png",
+      "size": 18133,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_ice_portrait_256.png",
+      "size": 44889,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_ice_portrait_256.webp",
+      "size": 17970,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_ice_portrait_512.png",
+      "size": 52826,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_ice_portrait_512.webp",
+      "size": 27468,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_reef_portrait_128.png",
+      "size": 19157,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_reef_portrait_256.png",
+      "size": 47449,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_reef_portrait_256.webp",
+      "size": 20278,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_reef_portrait_512.png",
+      "size": 62514,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_reef_portrait_512.webp",
+      "size": 30820,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_trench_portrait_128.png",
+      "size": 29195,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_trench_portrait_256.png",
+      "size": 78041,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_trench_portrait_256.webp",
+      "size": 24916,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_trench_portrait_512.png",
+      "size": 107864,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_trench_portrait_512.webp",
+      "size": 44424,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_village_portrait_128.png",
+      "size": 18474,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_village_portrait_256.png",
+      "size": 42626,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_village_portrait_256.webp",
+      "size": 19670,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_village_portrait_512.png",
+      "size": 51825,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/bosses/boss_village_portrait_512.webp",
+      "size": 31472,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_abyss_badge_128.png",
+      "size": 26190,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_abyss_badge_256.png",
+      "size": 66325,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_abyss_badge_256.webp",
+      "size": 21264,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_abyss_badge_512.png",
+      "size": 85108,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_abyss_badge_512.webp",
+      "size": 41702,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_isles_badge_128.png",
+      "size": 25004,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_isles_badge_256.png",
+      "size": 61292,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_isles_badge_256.webp",
+      "size": 20636,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_isles_badge_512.png",
+      "size": 76381,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_isles_badge_512.webp",
+      "size": 39802,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_lagoon_badge_128.png",
+      "size": 25473,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_lagoon_badge_256.png",
+      "size": 67751,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_lagoon_badge_256.webp",
+      "size": 21200,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_lagoon_badge_512.png",
+      "size": 91219,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_lagoon_badge_512.webp",
+      "size": 41858,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_strait_badge_128.png",
+      "size": 26363,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_strait_badge_256.png",
+      "size": 67730,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_strait_badge_256.webp",
+      "size": 21632,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_strait_badge_512.png",
+      "size": 87725,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_strait_badge_512.webp",
+      "size": 41648,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_vortex_badge_128.png",
+      "size": 30351,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_vortex_badge_256.png",
+      "size": 83334,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_vortex_badge_256.webp",
+      "size": 23728,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_vortex_badge_512.png",
+      "size": 117952,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/maps/map_vortex_badge_512.webp",
+      "size": 50890,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s1_128.png",
+      "size": 12784,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s1_256.png",
+      "size": 33992,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s1_256.webp",
+      "size": 18180,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s1_512.png",
+      "size": 42694,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s1_512.webp",
+      "size": 25116,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s2_128.png",
+      "size": 16372,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s2_256.png",
+      "size": 43238,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s2_256.webp",
+      "size": 20900,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s2_512.png",
+      "size": 53560,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s2_512.webp",
+      "size": 30204,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s3_128.png",
+      "size": 19236,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s3_256.png",
+      "size": 48945,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s3_256.webp",
+      "size": 23048,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s3_512.png",
+      "size": 57155,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_fisher_s3_512.webp",
+      "size": 33792,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s1_128.png",
+      "size": 12923,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s1_256.png",
+      "size": 35085,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s1_256.webp",
+      "size": 16544,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s1_512.png",
+      "size": 44871,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s1_512.webp",
+      "size": 24078,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s2_128.png",
+      "size": 17538,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s2_256.png",
+      "size": 46820,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s2_256.webp",
+      "size": 20082,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s2_512.png",
+      "size": 58554,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s2_512.webp",
+      "size": 30876,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s3_128.png",
+      "size": 21980,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s3_256.png",
+      "size": 58356,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s3_256.webp",
+      "size": 23256,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s3_512.png",
+      "size": 72094,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_icebreaker_s3_512.webp",
+      "size": 37698,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s1_128.png",
+      "size": 12745,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s1_256.png",
+      "size": 33661,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s1_256.webp",
+      "size": 17634,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s1_512.png",
+      "size": 41404,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s1_512.webp",
+      "size": 24070,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s2_128.png",
+      "size": 17364,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s2_256.png",
+      "size": 45301,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s2_256.webp",
+      "size": 21558,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s2_512.png",
+      "size": 55233,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s2_512.webp",
+      "size": 30740,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s3_128.png",
+      "size": 21474,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s3_256.png",
+      "size": 55579,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s3_256.webp",
+      "size": 24362,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s3_512.png",
+      "size": 66912,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_lantern_s3_512.webp",
+      "size": 37348,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s1_128.png",
+      "size": 11064,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s1_256.png",
+      "size": 29106,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s1_256.webp",
+      "size": 15514,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s1_512.png",
+      "size": 34731,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s1_512.webp",
+      "size": 20398,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s2_128.png",
+      "size": 12641,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s2_256.png",
+      "size": 32698,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s2_256.webp",
+      "size": 16880,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s2_512.png",
+      "size": 39850,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s2_512.webp",
+      "size": 23656,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s3_128.png",
+      "size": 15198,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s3_256.png",
+      "size": 39658,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s3_256.webp",
+      "size": 19296,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s3_512.png",
+      "size": 45635,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_ram_s3_512.webp",
+      "size": 29228,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s1_128.png",
+      "size": 12139,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s1_256.png",
+      "size": 32008,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s1_256.webp",
+      "size": 16474,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s1_512.png",
+      "size": 39077,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s1_512.webp",
+      "size": 22028,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s2_128.png",
+      "size": 16277,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s2_256.png",
+      "size": 42606,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s2_256.webp",
+      "size": 19546,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s2_512.png",
+      "size": 50625,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s2_512.webp",
+      "size": 28296,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s3_128.png",
+      "size": 21371,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s3_256.png",
+      "size": 55881,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s3_256.webp",
+      "size": 23500,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s3_512.png",
+      "size": 69375,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/illustrations/ships/ship_sail_s3_512.webp",
+      "size": 36732,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_bg_192.png",
+      "size": 4465,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_bg_192.webp",
+      "size": 2406,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_bg_384.png",
+      "size": 9882,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_bg_384.webp",
+      "size": 4880,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_common_192.png",
+      "size": 6634,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_common_192.webp",
+      "size": 3860,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_common_384.png",
+      "size": 12840,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_common_384.webp",
+      "size": 8268,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_epic_192.png",
+      "size": 7235,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_epic_192.webp",
+      "size": 5040,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_epic_384.png",
+      "size": 14094,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_epic_384.webp",
+      "size": 10536,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_legendary_192.png",
+      "size": 7957,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_legendary_192.webp",
+      "size": 5032,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_legendary_384.png",
+      "size": 15983,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_legendary_384.webp",
+      "size": 10370,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_rare_192.png",
+      "size": 6871,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_rare_192.webp",
+      "size": 4100,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_rare_384.png",
+      "size": 13152,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/export/ui/card_frame_rare_384.webp",
+      "size": 8722,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/9slice-spec.json",
+      "size": 2766,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_bg.svg",
+      "size": 3828,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_bg_192.png",
+      "size": 4465,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_bg_384.png",
+      "size": 9882,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_frame_common.svg",
+      "size": 6403,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_frame_common_192.png",
+      "size": 6634,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_frame_common_384.png",
+      "size": 12840,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_frame_epic.svg",
+      "size": 6403,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_frame_epic_192.png",
+      "size": 7235,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_frame_epic_384.png",
+      "size": 14094,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_frame_legendary.svg",
+      "size": 6564,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_frame_legendary_192.png",
+      "size": 7957,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_frame_legendary_384.png",
+      "size": 15983,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_frame_rare.svg",
+      "size": 6403,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_frame_rare_192.png",
+      "size": 6871,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/card_frame_rare_384.png",
+      "size": 13152,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/first48h_sheet.png",
+      "size": 212291,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/evolutions/evo_broadside.svg",
+      "size": 5899,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/evolutions/evo_broadside_png128.png",
+      "size": 7269,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/evolutions/evo_broadside_png32.png",
+      "size": 1696,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/evolutions/evo_broadside_webp128.webp",
+      "size": 4850,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/evolutions/evo_broadside_webp32.webp",
+      "size": 1272,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/evolutions/evo_lightning.svg",
+      "size": 3365,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/evolutions/evo_lightning_png128.png",
+      "size": 10113,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/evolutions/evo_lightning_png32.png",
+      "size": 1921,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/evolutions/evo_lightning_webp128.webp",
+      "size": 5104,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/evolutions/evo_lightning_webp32.webp",
+      "size": 1172,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/passives/compass.svg",
+      "size": 2917,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/passives/compass_png128.png",
+      "size": 9895,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/passives/compass_png32.png",
+      "size": 1723,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/passives/compass_webp128.webp",
+      "size": 4598,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/passives/compass_webp32.webp",
+      "size": 898,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/passives/sail.svg",
+      "size": 2378,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/passives/sail_png128.png",
+      "size": 5803,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/passives/sail_png32.png",
+      "size": 1313,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/passives/sail_webp128.webp",
+      "size": 3650,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/passives/sail_webp32.webp",
+      "size": 894,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/weapons/broadside.svg",
+      "size": 3686,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/weapons/broadside_png128.png",
+      "size": 5035,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/weapons/broadside_png32.png",
+      "size": 1204,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/weapons/broadside_webp128.webp",
+      "size": 3514,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/weapons/broadside_webp32.webp",
+      "size": 926,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/weapons/lightning.svg",
+      "size": 2755,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/weapons/lightning_png128.png",
+      "size": 5805,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/weapons/lightning_png32.png",
+      "size": 1363,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/weapons/lightning_webp128.webp",
+      "size": 3438,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/first48h/icons/weapons/lightning_webp32.webp",
+      "size": 950,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/hud/nav_back.png",
+      "size": 1081,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/nav_close.png",
+      "size": 870,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/nav_codex.png",
+      "size": 1299,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/nav_dock.png",
+      "size": 960,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/nav_home.png",
+      "size": 972,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/nav_map.png",
+      "size": 1119,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/nav_pause.png",
+      "size": 930,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/nav_retry.png",
+      "size": 1336,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/nav_settings.png",
+      "size": 1569,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/nav_share.png",
+      "size": 1027,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/nav_sound.png",
+      "size": 1355,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/nav_start.png",
+      "size": 1197,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_boss.png",
+      "size": 1335,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_burn.png",
+      "size": 1037,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_chill.png",
+      "size": 1187,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_combo.png",
+      "size": 1004,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_freeze.png",
+      "size": 1472,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_guard.png",
+      "size": 1695,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_hull.png",
+      "size": 1001,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_oil.png",
+      "size": 1322,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_poison.png",
+      "size": 1378,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_score.png",
+      "size": 1709,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_shatter.png",
+      "size": 1424,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_shock.png",
+      "size": 1592,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_speed.png",
+      "size": 987,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_timer.png",
+      "size": 1367,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_ultimate.png",
+      "size": 1818,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/hud/status_wet.png",
+      "size": 1170,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/icons/mark_anchor.png",
+      "size": 429,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/icons/mark_wave.png",
+      "size": 415,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/illustrations/sea_card.png",
+      "size": 868,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/preview/card_9slice_guide.png",
+      "size": 123089,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/preview/card_frames.png",
+      "size": 21691,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/preview/icons_128_sheet.png",
+      "size": 899282,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/preview/icons_32_check.png",
+      "size": 389556,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/preview/key_illustrations.png",
+      "size": 608822,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/preview/ships_stages.png",
+      "size": 481264,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/anomalies/bloodMoon.svg",
+      "size": 2762,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/anomalies/driftFog.svg",
+      "size": 3868,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/anomalies/fishRun.svg",
+      "size": 4101,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/anomalies/goldTide.svg",
+      "size": 3281,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/anomalies/reverseTide.svg",
+      "size": 2830,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/anomalies/thunderstorm.svg",
+      "size": 2438,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/contracts/calmSea.svg",
+      "size": 3520,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/contracts/heavyTide.svg",
+      "size": 3644,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/contracts/sacrifice.svg",
+      "size": 3477,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/endgames/graveyard.svg",
+      "size": 3313,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/endgames/ice.svg",
+      "size": 2598,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/endgames/reef.svg",
+      "size": 5592,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/endgames/trench.svg",
+      "size": 3530,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/endgames/village.svg",
+      "size": 3916,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/evolutions/evo_ballista.svg",
+      "size": 3838,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/evolutions/evo_beacon.svg",
+      "size": 3936,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/evolutions/evo_broadside.svg",
+      "size": 5899,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/evolutions/evo_depthcharge.svg",
+      "size": 4178,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/evolutions/evo_frost.svg",
+      "size": 4624,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/evolutions/evo_lightning.svg",
+      "size": 3365,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/evolutions/evo_mine.svg",
+      "size": 6865,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/evolutions/evo_tentacle.svg",
+      "size": 5326,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/evolutions/evo_trawl.svg",
+      "size": 4468,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/evolutions/evo_whaleoil.svg",
+      "size": 4263,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/evolutions/evo_whalesong.svg",
+      "size": 4118,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/evolutions/evo_whirlpool.svg",
+      "size": 3437,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/bell.svg",
+      "size": 2995,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/cloak.svg",
+      "size": 3275,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/ghost.svg",
+      "size": 2374,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/grapple.svg",
+      "size": 3261,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/horn.svg",
+      "size": 2872,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/light.svg",
+      "size": 2873,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/moor.svg",
+      "size": 2985,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/powder.svg",
+      "size": 3005,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/raft.svg",
+      "size": 3144,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/recon.svg",
+      "size": 3234,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/repair.svg",
+      "size": 2856,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/sail.svg",
+      "size": 2511,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/stasis.svg",
+      "size": 2518,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/tar.svg",
+      "size": 3070,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/items/vortex.svg",
+      "size": 2430,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/maps/abyss.svg",
+      "size": 2912,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/maps/isles.svg",
+      "size": 3655,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/maps/lagoon.svg",
+      "size": 3292,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/maps/strait.svg",
+      "size": 2669,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/maps/vortex.svg",
+      "size": 3002,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/modes/bare_hull.svg",
+      "size": 2570,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/modes/boss_rush.svg",
+      "size": 2806,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/modes/coop.svg",
+      "size": 2679,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/modes/daily_tide.svg",
+      "size": 2835,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/modes/endless.svg",
+      "size": 2122,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/modes/no_supply.svg",
+      "size": 2078,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/modes/pvp.svg",
+      "size": 2836,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/modes/story.svg",
+      "size": 2232,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/nav/back.svg",
+      "size": 1957,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/nav/close.svg",
+      "size": 2078,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/nav/codex.svg",
+      "size": 2457,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/nav/dock.svg",
+      "size": 2475,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/nav/home.svg",
+      "size": 2320,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/nav/map.svg",
+      "size": 1957,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/nav/pause.svg",
+      "size": 2288,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/nav/retry.svg",
+      "size": 2333,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/nav/settings.svg",
+      "size": 3059,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/nav/share.svg",
+      "size": 2167,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/nav/sound.svg",
+      "size": 2488,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/nav/start.svg",
+      "size": 2445,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/passives/barnacle.svg",
+      "size": 3829,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/passives/compass.svg",
+      "size": 2917,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/passives/ember.svg",
+      "size": 3157,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/passives/keel.svg",
+      "size": 2993,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/passives/loader.svg",
+      "size": 2641,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/passives/net.svg",
+      "size": 3441,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/passives/ram.svg",
+      "size": 2535,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/passives/sail.svg",
+      "size": 2378,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/passives/school.svg",
+      "size": 2792,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/passives/tide.svg",
+      "size": 2044,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/passives/undertow.svg",
+      "size": 3016,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/boss.svg",
+      "size": 2389,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/burn.svg",
+      "size": 2465,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/chill.svg",
+      "size": 3556,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/combo.svg",
+      "size": 2738,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/freeze.svg",
+      "size": 2186,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/guard.svg",
+      "size": 2235,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/hull.svg",
+      "size": 2393,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/oil.svg",
+      "size": 2459,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/poison.svg",
+      "size": 2669,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/score.svg",
+      "size": 2475,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/shatter.svg",
+      "size": 2534,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/shock.svg",
+      "size": 2200,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/speed.svg",
+      "size": 2191,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/timer.svg",
+      "size": 2271,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/ultimate.svg",
+      "size": 2962,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/status/wet.svg",
+      "size": 2096,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/ballista.svg",
+      "size": 2895,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/beacon.svg",
+      "size": 3075,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/broadside.svg",
+      "size": 3686,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/charge.svg",
+      "size": 3248,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/depthcharge.svg",
+      "size": 3492,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/dolphin.svg",
+      "size": 2834,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/frost.svg",
+      "size": 3923,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/lantern.svg",
+      "size": 3173,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/lightning.svg",
+      "size": 2755,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/mine.svg",
+      "size": 4131,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/tentacle.svg",
+      "size": 4243,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/trawl.svg",
+      "size": 3623,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/whaleoil.svg",
+      "size": 3575,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/whalesong.svg",
+      "size": 2945,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/icons/weapons/whirlpool.svg",
+      "size": 2447,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/anomalies/anomaly_bloodMoon_emblem.svg",
+      "size": 4624,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/anomalies/anomaly_driftFog_emblem.svg",
+      "size": 5730,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/anomalies/anomaly_fishRun_emblem.svg",
+      "size": 5963,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/anomalies/anomaly_goldTide_emblem.svg",
+      "size": 5143,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/anomalies/anomaly_reverseTide_emblem.svg",
+      "size": 4692,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/anomalies/anomaly_thunderstorm_emblem.svg",
+      "size": 4300,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/bosses/boss_graveyard_portrait.svg",
+      "size": 6564,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/bosses/boss_ice_portrait.svg",
+      "size": 5707,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/bosses/boss_reef_portrait.svg",
+      "size": 11560,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/bosses/boss_trench_portrait.svg",
+      "size": 10899,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/bosses/boss_village_portrait.svg",
+      "size": 6849,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/maps/map_abyss_badge.svg",
+      "size": 10511,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/maps/map_isles_badge.svg",
+      "size": 11964,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/maps/map_lagoon_badge.svg",
+      "size": 18546,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/maps/map_strait_badge.svg",
+      "size": 9116,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/maps/map_vortex_badge.svg",
+      "size": 9977,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_fisher_s1.svg",
+      "size": 9228,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_fisher_s2.svg",
+      "size": 11361,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_fisher_s3.svg",
+      "size": 13112,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_icebreaker_s1.svg",
+      "size": 7805,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_icebreaker_s2.svg",
+      "size": 10546,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_icebreaker_s3.svg",
+      "size": 13051,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_lantern_s1.svg",
+      "size": 8671,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_lantern_s2.svg",
+      "size": 12335,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_lantern_s3.svg",
+      "size": 15781,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_ram_s1.svg",
+      "size": 6326,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_ram_s2.svg",
+      "size": 6825,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_ram_s3.svg",
+      "size": 8881,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_sail_s1.svg",
+      "size": 6505,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_sail_s2.svg",
+      "size": 9138,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/illustrations/ships/ship_sail_s3.svg",
+      "size": 11264,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/ui/card_bg.svg",
+      "size": 3828,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/ui/card_frame_common.svg",
+      "size": 6403,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/ui/card_frame_epic.svg",
+      "size": 6403,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/ui/card_frame_legendary.svg",
+      "size": 6564,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/src/ui/card_frame_rare.svg",
+      "size": 6403,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/tools/art_cards.py",
+      "size": 5581,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/tools/art_emblems.py",
+      "size": 21407,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/tools/art_ships.py",
+      "size": 14982,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/tools/build_assets.py",
+      "size": 40254,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/tools/icons_content.py",
+      "size": 54787,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/tools/icons_weapons.py",
+      "size": 39831,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/tools/p20lib.py",
+      "size": 9055,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/tools/verify_assets.py",
+      "size": 8329,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/p20/ui9/button_brass.png",
+      "size": 435,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/ui9/insets.json",
+      "size": 167,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/ui9/panel_ink.png",
+      "size": 435,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/p20/ui9/panel_paper.png",
+      "size": 429,
+      "reason": "已排除（业务配置）"
+    },
+    {
+      "rel": "assets/sprites/fx_hit_1.png",
+      "size": 28184,
+      "reason": "仅开发预览页引用"
+    },
+    {
+      "rel": "assets/sprites/fx_hit_2.png",
+      "size": 230783,
+      "reason": "仅开发预览页引用"
+    },
+    {
+      "rel": "assets/sprites/fx_hit_3.png",
+      "size": 270571,
+      "reason": "仅开发预览页引用"
+    },
+    {
+      "rel": "assets/ui/logo/logo_title_color.svg",
+      "size": 29318,
+      "reason": "已排除（未引用）"
+    },
+    {
+      "rel": "assets/ui/logo/logo_title_mono.svg",
+      "size": 27061,
+      "reason": "已排除（未引用）"
+    }
+  ],
+  "unusedInPack": [],
+  "splitPreview": {
+    "roots": [
+      "assets/art/"
+    ],
+    "subpackage": {
+      "count": 92,
+      "bytes": 1418936,
+      "mb": 1.353,
+      "byExt": {
+        ".png": {
+          "count": 92,
+          "size": 1418936
+        }
+      }
+    },
+    "mainAfter": {
+      "count": 224,
+      "bytes": 3917106,
+      "mb": 3.736,
+      "byExt": {
+        ".txt": {
+          "count": 2,
+          "size": 4673
+        },
+        ".woff2": {
+          "count": 2,
+          "size": 291524
+        },
+        ".png": {
+          "count": 85,
+          "size": 427287
+        },
+        ".jpg": {
+          "count": 3,
+          "size": 167242
+        },
+        ".json": {
+          "count": 4,
+          "size": 49088
+        },
+        ".js": {
+          "count": 127,
+          "size": 2976199
+        },
+        "(none)": {
+          "count": 1,
+          "size": 1093
+        }
+      }
+    },
+    "mainAfterMb": 3.736,
+    "lazyOnly": false,
+    "issues": [
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/atlas/atlas_anomalies.490f50a0.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/atlas/atlas_bosses.cf23a948.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/atlas/atlas_maps.ab07abaa.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/atlas/atlas_p20icons.3f9770cc.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/atlas/atlas_ships.28366e61.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/bosses/boss_graveyard_portrait.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/bosses/boss_ice_portrait.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/bosses/boss_reef_portrait.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/bosses/boss_trench_portrait.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/bosses/boss_village_portrait.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/maps/map_abyss_badge.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/maps/map_isles_badge.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/maps/map_lagoon_badge.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/maps/map_strait_badge.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/maps/map_vortex_badge.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_fisher_s1.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_fisher_s2.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_fisher_s3.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_icebreaker_s1.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_icebreaker_s2.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_icebreaker_s3.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_lantern_s1.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_lantern_s2.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_lantern_s3.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_ram_s1.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_ram_s2.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_ram_s3.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_sail_s1.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_sail_s2.png",
+      "分包候选未被 LAZY_SPRITES 懒加载：assets/art/p20/runtime/ships/ship_sail_s3.png"
+    ],
+    "targetOk": false
+  },
+  "violations": [],
+  "files": [
+    {
+      "rel": "assets/fonts/OFL.txt",
+      "size": 4250
+    },
+    {
+      "rel": "assets/fonts/nuchao-sans-body.woff2",
+      "size": 235212
+    },
+    {
+      "rel": "assets/fonts/nuchao-serif-title.woff2",
+      "size": 56312
+    },
+    {
+      "rel": "assets/icons/anchor.png",
+      "size": 2260
+    },
+    {
+      "rel": "assets/icons/ballista.png",
+      "size": 1626
+    },
+    {
+      "rel": "assets/icons/beacon.png",
+      "size": 1664
+    },
+    {
+      "rel": "assets/icons/broadside.png",
+      "size": 1607
+    },
+    {
+      "rel": "assets/icons/charge.png",
+      "size": 1745
+    },
+    {
+      "rel": "assets/icons/cloak.png",
+      "size": 3165
+    },
+    {
+      "rel": "assets/icons/compass.png",
+      "size": 1825
+    },
+    {
+      "rel": "assets/icons/dolphin.png",
+      "size": 1974
+    },
+    {
+      "rel": "assets/icons/draught.png",
+      "size": 1907
+    },
+    {
+      "rel": "assets/icons/evacuate.png",
+      "size": 6729
+    },
+    {
+      "rel": "assets/icons/evo_ballista.png",
+      "size": 1876
+    },
+    {
+      "rel": "assets/icons/evo_beacon.png",
+      "size": 2380
+    },
+    {
+      "rel": "assets/icons/evo_broadside.png",
+      "size": 2582
+    },
+    {
+      "rel": "assets/icons/evo_frost.png",
+      "size": 2921
+    },
+    {
+      "rel": "assets/icons/evo_lightning.png",
+      "size": 2573
+    },
+    {
+      "rel": "assets/icons/evo_mine.png",
+      "size": 2334
+    },
+    {
+      "rel": "assets/icons/evo_tentacle.png",
+      "size": 2767
+    },
+    {
+      "rel": "assets/icons/evo_whalesong.png",
+      "size": 2843
+    },
+    {
+      "rel": "assets/icons/evo_whirlpool.png",
+      "size": 2569
+    },
+    {
+      "rel": "assets/icons/evolve.png",
+      "size": 2402
+    },
+    {
+      "rel": "assets/icons/frost.png",
+      "size": 2442
+    },
+    {
+      "rel": "assets/icons/ghost.png",
+      "size": 2635
+    },
+    {
+      "rel": "assets/icons/harpoon.png",
+      "size": 1395
+    },
+    {
+      "rel": "assets/icons/horn.png",
+      "size": 3423
+    },
+    {
+      "rel": "assets/icons/keel.png",
+      "size": 1615
+    },
+    {
+      "rel": "assets/icons/lantern.png",
+      "size": 1631
+    },
+    {
+      "rel": "assets/icons/lightning.png",
+      "size": 1992
+    },
+    {
+      "rel": "assets/icons/loader.png",
+      "size": 1784
+    },
+    {
+      "rel": "assets/icons/mine.png",
+      "size": 1759
+    },
+    {
+      "rel": "assets/icons/net.png",
+      "size": 2324
+    },
+    {
+      "rel": "assets/icons/powder.png",
+      "size": 2330
+    },
+    {
+      "rel": "assets/icons/raft.png",
+      "size": 3356
+    },
+    {
+      "rel": "assets/icons/ram.png",
+      "size": 1881
+    },
+    {
+      "rel": "assets/icons/recon.png",
+      "size": 2922
+    },
+    {
+      "rel": "assets/icons/repair.png",
+      "size": 2616
+    },
+    {
+      "rel": "assets/icons/sail.png",
+      "size": 2152
+    },
+    {
+      "rel": "assets/icons/school.png",
+      "size": 2508
+    },
+    {
+      "rel": "assets/icons/seagull.png",
+      "size": 1818
+    },
+    {
+      "rel": "assets/icons/sonar.png",
+      "size": 3177
+    },
+    {
+      "rel": "assets/icons/stasis.png",
+      "size": 4042
+    },
+    {
+      "rel": "assets/icons/tentacle.png",
+      "size": 2480
+    },
+    {
+      "rel": "assets/icons/thunderhead.png",
+      "size": 1760
+    },
+    {
+      "rel": "assets/icons/tide.png",
+      "size": 2602
+    },
+    {
+      "rel": "assets/icons/vortex.png",
+      "size": 3540
+    },
+    {
+      "rel": "assets/icons/vortexAnchor.png",
+      "size": 2325
+    },
+    {
+      "rel": "assets/icons/whalesong.png",
+      "size": 2487
+    },
+    {
+      "rel": "assets/icons/whirlpool.png",
+      "size": 2460
+    },
+    {
+      "rel": "assets/keyart.jpg",
+      "size": 87813
+    },
+    {
+      "rel": "assets/keyart_1024.jpg",
+      "size": 35448
+    },
+    {
+      "rel": "assets/p20/atlas/atlas_card_common.55ea14d2.png",
+      "size": 5978
+    },
+    {
+      "rel": "assets/p20/atlas/atlas_card_epic.3d125325.png",
+      "size": 6389
+    },
+    {
+      "rel": "assets/p20/atlas/atlas_card_legendary.718d9f9e.png",
+      "size": 6994
+    },
+    {
+      "rel": "assets/p20/atlas/atlas_card_rare.9e5109be.png",
+      "size": 6021
+    },
+    {
+      "rel": "assets/p20/atlas/atlas_hud.1b86cec9.png",
+      "size": 24011
+    },
+    {
+      "rel": "assets/p20/atlas/atlas_icons.1eb86701.png",
+      "size": 318
+    },
+    {
+      "rel": "assets/p20/atlas/atlas_illustrations.09b62e71.png",
+      "size": 757
+    },
+    {
+      "rel": "assets/p20/atlas/atlas_ui9.af439b0e.png",
+      "size": 544
+    },
+    {
+      "rel": "assets/p20/manifest.json",
+      "size": 43067
+    },
+    {
+      "rel": "assets/sprites/boat_row.png",
+      "size": 6553
+    },
+    {
+      "rel": "assets/sprites/event_altar.png",
+      "size": 9101
+    },
+    {
+      "rel": "assets/sprites/event_chest.png",
+      "size": 4443
+    },
+    {
+      "rel": "assets/sprites/event_merchant.png",
+      "size": 6826
+    },
+    {
+      "rel": "assets/sprites/event_stormEye.png",
+      "size": 19690
+    },
+    {
+      "rel": "assets/sprites/event_survivor.png",
+      "size": 4787
+    },
+    {
+      "rel": "assets/sprites/fish.png",
+      "size": 2177
+    },
+    {
+      "rel": "assets/sprites/fish_angler.png",
+      "size": 6319
+    },
+    {
+      "rel": "assets/sprites/fish_armored.png",
+      "size": 9797
+    },
+    {
+      "rel": "assets/sprites/fish_barracuda.png",
+      "size": 6715
+    },
+    {
+      "rel": "assets/sprites/fish_common.png",
+      "size": 4940
+    },
+    {
+      "rel": "assets/sprites/fish_eel.png",
+      "size": 6666
+    },
+    {
+      "rel": "assets/sprites/fish_elite.png",
+      "size": 20042
+    },
+    {
+      "rel": "assets/sprites/fish_herring.png",
+      "size": 2817
+    },
+    {
+      "rel": "assets/sprites/fish_poison.png",
+      "size": 10453
+    },
+    {
+      "rel": "assets/sprites/fish_puffer.png",
+      "size": 11473
+    },
+    {
+      "rel": "assets/sprites/hut_stilt.png",
+      "size": 10400
+    },
+    {
+      "rel": "assets/sprites/kelp.png",
+      "size": 5750
+    },
+    {
+      "rel": "assets/sprites/lighthouse.png",
+      "size": 6979
+    },
+    {
+      "rel": "assets/sprites/net_rack.png",
+      "size": 8243
+    },
+    {
+      "rel": "assets/sprites/shark.png",
+      "size": 3912
+    },
+    {
+      "rel": "assets/sprites/ship.png",
+      "size": 3683
+    },
+    {
+      "rel": "assets/sprites/ship_art.png",
+      "size": 14823
+    },
+    {
+      "rel": "assets/sprites/ship_art_lit.png",
+      "size": 10627
+    },
+    {
+      "rel": "assets/sprites/ship_fisher_hull.png",
+      "size": 11183
+    },
+    {
+      "rel": "assets/sprites/ship_icebreaker_hull.png",
+      "size": 10436
+    },
+    {
+      "rel": "assets/sprites/ship_lantern_hull.png",
+      "size": 11393
+    },
+    {
+      "rel": "assets/sprites/ship_main_hull.png",
+      "size": 10410
+    },
+    {
+      "rel": "assets/sprites/ship_ram_hull.png",
+      "size": 8970
+    },
+    {
+      "rel": "assets/sprites/wreck.png",
+      "size": 11462
+    },
+    {
+      "rel": "assets/tex/sand_ground.jpg",
+      "size": 43981
+    },
+    {
+      "rel": "game.js",
+      "size": 860
+    },
+    {
+      "rel": "game.json",
+      "size": 197
+    },
+    {
+      "rel": "js/achievements.js",
+      "size": 13840
+    },
+    {
+      "rel": "js/actionconfig.js",
+      "size": 926
+    },
+    {
+      "rel": "js/actions.js",
+      "size": 24228
+    },
+    {
+      "rel": "js/ads.js",
+      "size": 1969
+    },
+    {
+      "rel": "js/anomalies.js",
+      "size": 37846
+    },
+    {
+      "rel": "js/archive.js",
+      "size": 11928
+    },
+    {
+      "rel": "js/artstyle.js",
+      "size": 11958
+    },
+    {
+      "rel": "js/audio.js",
+      "size": 42175
+    },
+    {
+      "rel": "js/biomeBoss.js",
+      "size": 68549
+    },
+    {
+      "rel": "js/biomegold.js",
+      "size": 1512
+    },
+    {
+      "rel": "js/boss.js",
+      "size": 28817
+    },
+    {
+      "rel": "js/bossPhase2.js",
+      "size": 3489
+    },
+    {
+      "rel": "js/bossshows.js",
+      "size": 12664
+    },
+    {
+      "rel": "js/camera.js",
+      "size": 2980
+    },
+    {
+      "rel": "js/cannon.js",
+      "size": 19249
+    },
+    {
+      "rel": "js/cards3.js",
+      "size": 7610
+    },
+    {
+      "rel": "js/career.js",
+      "size": 7622
+    },
+    {
+      "rel": "js/challenges.js",
+      "size": 1877
+    },
+    {
+      "rel": "js/codexdata.js",
+      "size": 47565
+    },
+    {
+      "rel": "js/config.js",
+      "size": 32093
+    },
+    {
+      "rel": "js/content.js",
+      "size": 49000
+    },
+    {
+      "rel": "js/contracts.js",
+      "size": 38351
+    },
+    {
+      "rel": "js/daily.js",
+      "size": 4454
+    },
+    {
+      "rel": "js/design/card.js",
+      "size": 21320
+    },
+    {
+      "rel": "js/design/components.js",
+      "size": 38986
+    },
+    {
+      "rel": "js/design/icon-data.js",
+      "size": 5368
+    },
+    {
+      "rel": "js/design/icons.js",
+      "size": 9287
+    },
+    {
+      "rel": "js/design/tokens.js",
+      "size": 3142
+    },
+    {
+      "rel": "js/design/worldkit.js",
+      "size": 9615
+    },
+    {
+      "rel": "js/director.js",
+      "size": 1106
+    },
+    {
+      "rel": "js/encounters.js",
+      "size": 3219
+    },
+    {
+      "rel": "js/endgame.js",
+      "size": 5560
+    },
+    {
+      "rel": "js/endless.js",
+      "size": 1431
+    },
+    {
+      "rel": "js/enemyFormations.js",
+      "size": 4299
+    },
+    {
+      "rel": "js/enemyRoles.js",
+      "size": 3877
+    },
+    {
+      "rel": "js/fauna.js",
+      "size": 2848
+    },
+    {
+      "rel": "js/feedback.js",
+      "size": 10721
+    },
+    {
+      "rel": "js/fish.js",
+      "size": 142279
+    },
+    {
+      "rel": "js/fonts.js",
+      "size": 1575
+    },
+    {
+      "rel": "js/fx.js",
+      "size": 8323
+    },
+    {
+      "rel": "js/game.js",
+      "size": 410607
+    },
+    {
+      "rel": "js/hud.js",
+      "size": 157272
+    },
+    {
+      "rel": "js/hullmods.js",
+      "size": 16700
+    },
+    {
+      "rel": "js/images.js",
+      "size": 15178
+    },
+    {
+      "rel": "js/input.js",
+      "size": 13088
+    },
+    {
+      "rel": "js/input_alt.js",
+      "size": 6810
+    },
+    {
+      "rel": "js/islesgold.js",
+      "size": 682
+    },
+    {
+      "rel": "js/leaderboard.js",
+      "size": 2799
+    },
+    {
+      "rel": "js/legal.js",
+      "size": 22795
+    },
+    {
+      "rel": "js/levelup.js",
+      "size": 59269
+    },
+    {
+      "rel": "js/longline.js",
+      "size": 59252
+    },
+    {
+      "rel": "js/mapbiome.js",
+      "size": 54023
+    },
+    {
+      "rel": "js/mapgen.js",
+      "size": 45863
+    },
+    {
+      "rel": "js/mapstyle.js",
+      "size": 31520
+    },
+    {
+      "rel": "js/mastery.js",
+      "size": 7759
+    },
+    {
+      "rel": "js/menu.js",
+      "size": 289539
+    },
+    {
+      "rel": "js/menubg.js",
+      "size": 30586
+    },
+    {
+      "rel": "js/meta.js",
+      "size": 5853
+    },
+    {
+      "rel": "js/modes.js",
+      "size": 15044
+    },
+    {
+      "rel": "js/net/client.js",
+      "size": 16109
+    },
+    {
+      "rel": "js/net/endpoint.js",
+      "size": 813
+    },
+    {
+      "rel": "js/net/protocol.js",
+      "size": 5206
+    },
+    {
+      "rel": "js/net/snapshot.js",
+      "size": 5393
+    },
+    {
+      "rel": "js/net/storage.js",
+      "size": 1614
+    },
+    {
+      "rel": "js/net/transport.js",
+      "size": 2190
+    },
+    {
+      "rel": "js/onboarding.js",
+      "size": 3692
+    },
+    {
+      "rel": "js/p20atlas.js",
+      "size": 5114
+    },
+    {
+      "rel": "js/pixelfx/LICENSE",
+      "size": 1093
+    },
+    {
+      "rel": "js/pixelfx/NOTICE.txt",
+      "size": 423
+    },
+    {
+      "rel": "js/pixelfx/core/actor.js",
+      "size": 3392
+    },
+    {
+      "rel": "js/pixelfx/core/color.js",
+      "size": 4266
+    },
+    {
+      "rel": "js/pixelfx/core/font.js",
+      "size": 5043
+    },
+    {
+      "rel": "js/pixelfx/core/fx.js",
+      "size": 3642
+    },
+    {
+      "rel": "js/pixelfx/core/index.js",
+      "size": 537
+    },
+    {
+      "rel": "js/pixelfx/core/math.js",
+      "size": 4889
+    },
+    {
+      "rel": "js/pixelfx/core/painter.js",
+      "size": 13105
+    },
+    {
+      "rel": "js/pixelfx/core/particles.js",
+      "size": 1988
+    },
+    {
+      "rel": "js/pixelfx/core/shapes.js",
+      "size": 1649
+    },
+    {
+      "rel": "js/pixelfx/core/sim.js",
+      "size": 16532
+    },
+    {
+      "rel": "js/pixelfx/fx/explosions/_lib.js",
+      "size": 17051
+    },
+    {
+      "rel": "js/pixelfx/fx/explosions/small-explosion.js",
+      "size": 7595
+    },
+    {
+      "rel": "js/pixelfx/fx/explosions/smoke-bomb.js",
+      "size": 8179
+    },
+    {
+      "rel": "js/pixelfx/fx/impacts/hit-spark.js",
+      "size": 3480
+    },
+    {
+      "rel": "js/pixelfx/fx/water/_lib.js",
+      "size": 6954
+    },
+    {
+      "rel": "js/pixelfx/fx/water/ripples.js",
+      "size": 3359
+    },
+    {
+      "rel": "js/pixelfx/fx/water/splash.js",
+      "size": 11202
+    },
+    {
+      "rel": "js/platform.js",
+      "size": 3503
+    },
+    {
+      "rel": "js/postfx.js",
+      "size": 9839
+    },
+    {
+      "rel": "js/pvp/arsenal.js",
+      "size": 6900
+    },
+    {
+      "rel": "js/pvp/boss-arena.js",
+      "size": 4778
+    },
+    {
+      "rel": "js/pvp/bot.js",
+      "size": 2555
+    },
+    {
+      "rel": "js/pvp/build.js",
+      "size": 4287
+    },
+    {
+      "rel": "js/pvp/choice-ui.js",
+      "size": 6983
+    },
+    {
+      "rel": "js/pvp/pvp-mode.js",
+      "size": 9757
+    },
+    {
+      "rel": "js/pvp/render-lite.js",
+      "size": 8623
+    },
+    {
+      "rel": "js/pvp/rules.js",
+      "size": 3541
+    },
+    {
+      "rel": "js/pvp/session.js",
+      "size": 20574
+    },
+    {
+      "rel": "js/pvp/sim.js",
+      "size": 27036
+    },
+    {
+      "rel": "js/result.js",
+      "size": 43494
+    },
+    {
+      "rel": "js/rng.js",
+      "size": 1532
+    },
+    {
+      "rel": "js/runEvents.js",
+      "size": 55622
+    },
+    {
+      "rel": "js/sea.js",
+      "size": 3360
+    },
+    {
+      "rel": "js/seabed.js",
+      "size": 19766
+    },
+    {
+      "rel": "js/seagl.js",
+      "size": 29070
+    },
+    {
+      "rel": "js/sealife.js",
+      "size": 16637
+    },
+    {
+      "rel": "js/settings.js",
+      "size": 8957
+    },
+    {
+      "rel": "js/shark.js",
+      "size": 15735
+    },
+    {
+      "rel": "js/ship.js",
+      "size": 91349
+    },
+    {
+      "rel": "js/shipRules.js",
+      "size": 9960
+    },
+    {
+      "rel": "js/spectacles.js",
+      "size": 47727
+    },
+    {
+      "rel": "js/statusConfig.js",
+      "size": 1195
+    },
+    {
+      "rel": "js/statuses.js",
+      "size": 16171
+    },
+    {
+      "rel": "js/storage.js",
+      "size": 6068
+    },
+    {
+      "rel": "js/telemetry.js",
+      "size": 7554
+    },
+    {
+      "rel": "js/theme.js",
+      "size": 3204
+    },
+    {
+      "rel": "js/tide.js",
+      "size": 3469
+    },
+    {
+      "rel": "js/transition.js",
+      "size": 1355
+    },
+    {
+      "rel": "js/trials.js",
+      "size": 14503
+    },
+    {
+      "rel": "js/typography.js",
+      "size": 3352
+    },
+    {
+      "rel": "js/ui.js",
+      "size": 8271
+    },
+    {
+      "rel": "js/uikit.js",
+      "size": 28248
+    },
+    {
+      "rel": "js/vfx.js",
+      "size": 58277
+    },
+    {
+      "rel": "js/watertile.js",
+      "size": 3394
+    },
+    {
+      "rel": "js/weapons.js",
+      "size": 143021
+    },
+    {
+      "rel": "js/worlddata.js",
+      "size": 13072
+    },
+    {
+      "rel": "js/worldgame.js",
+      "size": 18687
+    },
+    {
+      "rel": "js/worldmap.js",
+      "size": 42572
+    },
+    {
+      "rel": "js/worldsave.js",
+      "size": 10050
+    },
+    {
+      "rel": "package.json",
+      "size": 1642
+    },
+    {
+      "rel": "project.config.json",
+      "size": 4182
+    }
+  ]
+}

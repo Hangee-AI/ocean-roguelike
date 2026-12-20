@@ -1,7 +1,7 @@
 
 
 import {
-  readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
+  readStored, writeStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
 } from './storage.js';
 const KEY = 'nuchaogufan_lb_v1';
 const LEGACY_KEY = 'ocean_lb_v1'; 
@@ -45,13 +45,7 @@ export class Leaderboard {
       if (isFutureSave(KEY, SAVE_VERSION)) reportSaveNotice(KEY, 'future', FUTURE_TEXT);
       return false;
     }
-    try {
-      tt.setStorageSync(KEY, JSON.stringify({ v: SAVE_VERSION, scores: this.data }));
-      return true;
-    } catch (e) {
-      
-      return false;
-    }
+    return writeStored(KEY, { v: SAVE_VERSION, scores: this.data });
   }
 
   _list(seed) {

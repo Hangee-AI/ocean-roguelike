@@ -1,0 +1,20 @@
+{
+  "label": "旧档A·改名日前(ocean_* v3 + meta v1)",
+  "storage": {
+    "ocean_meta_v1": {
+      "v": 1,
+      "relics": 120,
+      "upgrades": { "hull": 3, "sail": 1, "anchorUnlock": 1, "thunderheadUnlock": 1, "paint": 2 },
+      "loadout": ["ballista"]
+    },
+    "ocean_career_v1": {
+      "v": 3,
+      "runs": 8,
+      "wins": 4,
+      "bestKills": 180,
+      "bestScore": 24000,
+      "bestTime": 175.2,
+      "bossKills": 2
+    }
+  }
+}

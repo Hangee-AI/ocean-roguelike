@@ -1,0 +1,38 @@
+{
+  "label": "旧档C·archive v1 与 career v5 冲突",
+  "storage": {
+    "nuchaogufan_archive_v1": {
+      "v": 1,
+      "runs": 7,
+      "wins": 3,
+      "bestKills": 70,
+      "bestScore": 13000,
+      "bestTime": 160,
+      "bossKills": 3,
+      "fish": { "common": 9, "swift": 2 },
+      "bosses": { "reef": 1 },
+      "weapons": { "broadside": 4, "anchor": 2, "ballista": 1 },
+      "evolutions": { "连环炮阵": 1, "鲸骨巨叉": 1 },
+      "items": { "repair": 2 },
+      "maps": { "lagoon": 3 },
+      "ach": {
+        "first_win": { "at": 1700000000000, "run": 2 },
+        "veteran": { "at": 1700000000001, "run": 7 }
+      },
+      "challenge": {
+        "challenge:no_supply": { "clears": 1, "runs": 2, "bestTime": 120, "bestKills": 50 }
+      }
+    },
+    "nuchaogufan_career_v1": {
+      "v": 5,
+      "runs": 8,
+      "wins": 4,
+      "bestKills": 99,
+      "bestScore": 12000,
+      "bestTime": 170,
+      "bossKills": 1,
+      "seenW": ["broadside"],
+      "seenE": []
+    }
+  }
+}

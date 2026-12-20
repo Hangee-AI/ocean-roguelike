@@ -2,7 +2,7 @@
 
 import { CONFIG } from './config.js';
 import {
-  readStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
+  readStored, writeStored, backupCorruptSave, isFutureSave, parseSaveRaw, reportSaveNotice,
 } from './storage.js';
 
 const KEY = 'nuchaogufan_meta_v1';
@@ -111,14 +111,13 @@ export class Meta {
       return false;
     }
     try {
-      tt.setStorageSync(KEY, JSON.stringify({
+      return writeStored(KEY, {
         v: SAVE_VERSION,
         relics: this.relics,
         upgrades: this.upgrades,
         loadout: this.loadout,
         ship: this.ship,
-      }));
-      return true;
+      });
     } catch (e) {
       
       return false;

@@ -1,0 +1,97 @@
+{
+  "label": "旧档D·混用 ocean_* 键 + 旧设置布尔 + 世界档 v1 + 无 archive",
+  "storage": {
+    "ocean_meta_v1": {
+      "v": 1,
+      "relics": 77,
+      "upgrades": {
+        "hull": 2,
+        "sail": 1,
+        "anchorUnlock": 1,
+        "thunderheadUnlock": 1,
+        "paint": 1
+      },
+      "loadout": [
+        "ballista"
+      ]
+    },
+    "ocean_career_v1": {
+      "v": 3,
+      "runs": 6,
+      "wins": 3,
+      "bestKills": 140,
+      "bestScore": 18000,
+      "bestTime": 165.5,
+      "bossKills": 2,
+      "deathsByCause": {
+        "shark": 2,
+        "storm": 1
+      },
+      "seenW": [
+        "broadside",
+        "lightning"
+      ],
+      "seenE": [
+        "风暴之心"
+      ]
+    },
+    "ocean_settings_v1": {
+      "vibrate": false,
+      "colorblind": true,
+      "textScale": 1.15,
+      "music": false,
+      "sfx": true,
+      "quality": "mid",
+      "reduceShake": true,
+      "reduceFx": false,
+      "controlScheme": "streamlined"
+    },
+    "ocean_daily_v1": {
+      "v": 1,
+      "day": "20260101",
+      "runs": 2,
+      "kills": 22,
+      "evolve": 1,
+      "claimed": {}
+    },
+    "nuchaogufan_world_v1": {
+      "v": 1,
+      "regions": {
+        "lagoon": {
+          "state": "surveyed",
+          "progress": 3,
+          "cleared": true,
+          "boss": true,
+          "firstClear": true,
+          "clears": 1
+        },
+        "strait": {
+          "state": "located",
+          "progress": 1,
+          "cleared": false,
+          "boss": false,
+          "firstClear": false
+        }
+      },
+      "clues": {
+        "frag_lagoon": 1
+      },
+      "blueprints": [],
+      "story": {
+        "chapter": 1,
+        "stage": 1,
+        "ending": false,
+        "nodes": []
+      },
+      "pity": {
+        "clueMiss": 0
+      },
+      "daily": {
+        "day": "",
+        "runs": {}
+      },
+      "tide": {},
+      "updatedAt": 0
+    }
+  }
+}
