@@ -1,0 +1,66 @@
+{
+  "schema": "p22q-13-version-v1",
+  "appVersion": "0.5.0",
+  "buildId": "p22q-13",
+  "packageVersion": "0.5.0",
+  "saveSchema": {
+    "archive": {
+      "key": "nuchaogufan_archive_v1",
+      "version": 2
+    },
+    "career": {
+      "key": "nuchaogufan_career_v1",
+      "version": 5
+    },
+    "meta": {
+      "key": "nuchaogufan_meta_v1",
+      "version": 1
+    },
+    "daily": {
+      "key": "nuchaogufan_daily_v1",
+      "version": 1
+    },
+    "leaderboard": {
+      "key": "nuchaogufan_lb_v1",
+      "version": 1
+    },
+    "world": {
+      "key": "nuchaogufan_world_v1",
+      "version": 2
+    },
+    "settings": {
+      "key": "nuchaogufan_settings_v1",
+      "version": 1
+    },
+    "tide": {
+      "key": "nuchaogufan_tide_v1",
+      "version": 1
+    },
+    "bossrush": {
+      "key": "nuchaogufan_bossrush_v1",
+      "version": 1
+    },
+    "onboarding": {
+      "key": "nuchaogufan_run_tips_v4",
+      "version": 4
+    },
+    "pending": {
+      "key": "nuchaogufan_pending_v1",
+      "version": 1
+    },
+    "theme": {
+      "key": "nuchaogufan_theme_v1",
+      "version": 1
+    },
+    "ship": {
+      "key": "nuchaogufan_ship_v1",
+      "version": 1
+    }
+  },
+  "git": {
+    "head": "9c9bcb505a5dcb66fb9f9fdd029ec09199c3be12",
+    "branch": "deliver/P22Q-13",
+    "base": "0a5ed24"
+  },
+  "generatedAt": "2026-12-20T05:42:43.278Z"
+}
