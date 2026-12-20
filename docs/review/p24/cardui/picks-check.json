@@ -1,0 +1,55 @@
+{
+  "open": {
+    "picksRequired": 1,
+    "picksLeft": 1,
+    "ids": [
+      "evolveBroadside",
+      "evolveBroadsideBranch",
+      "whirlpool"
+    ],
+    "unique": 3
+  },
+  "afterReroll": {
+    "used": true,
+    "picksRequired": 1,
+    "picksLeft": 1,
+    "ids": [
+      "whirlpool",
+      "broadside",
+      "tether"
+    ],
+    "unique": 3
+  },
+  "afterPick": {
+    "active": false,
+    "closing": 0.2,
+    "picked": [
+      0
+    ],
+    "pending": 0,
+    "picksLeft": 0,
+    "states": [
+      "selected",
+      "unpicked",
+      "unpicked"
+    ],
+    "ctas": [
+      "择定此牌",
+      "未选",
+      "未选"
+    ],
+    "scene": "game",
+    "t": 50
+  },
+  "afterClose": {
+    "active": false,
+    "closing": 0,
+    "choices": 0,
+    "scene": "game"
+  },
+  "afterSkip": {
+    "active": false,
+    "pending": 0,
+    "scene": "game"
+  }
+}

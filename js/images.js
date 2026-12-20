@@ -1,7 +1,7 @@
 
 
 import { P20Atlas } from './p20atlas.js';
-import { P24_RUNTIME_SPRITES } from './p24art.js';
+import { P24_RUNTIME_SPRITES, P24_CARDUI_SPRITES } from './p24art.js';
 
 const SPRITES = {
   ship: 'assets/sprites/ship.png',
@@ -229,6 +229,9 @@ const ICONS = {
   coverCoop: 'assets/art/covers/cover_coop.png',
   coverEndless: 'assets/art/covers/cover_endless.png',
 };
+
+// P24-CARDUI 升级选卡 v2 图标/背景：随 ensureIcons 预热，首帧即可用
+Object.assign(ICONS, P24_CARDUI_SPRITES);
 
 export class Images {
   constructor(opts = {}) {

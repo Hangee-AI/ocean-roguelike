@@ -1,0 +1,147 @@
+{
+  "viewports": {
+    "1280x720": {
+      "mode": "columns",
+      "tier": "lg",
+      "equalHeight": true,
+      "heights": [
+        524,
+        524,
+        524
+      ],
+      "overflows": [],
+      "violations": [],
+      "states": [
+        "available",
+        "available",
+        "available"
+      ],
+      "footer": {
+        "rerollHitH": 44
+      },
+      "rules": [
+        "两舷扇形连发，炮弹引燃油污，炸开一整片火墙。",
+        "压成双舷重炮，重弹贯穿鱼群，震湿点燃并掀开水墙。",
+        "在最密处聚怪，船底生涡，把鱼群往涡心拖拽。"
+      ],
+      "rulesHaveDigits": [],
+      "selectedStates": [
+        "selected",
+        "unpicked",
+        "unpicked"
+      ],
+      "hoverStates": [
+        "available",
+        "hover",
+        "available"
+      ],
+      "unavailableStates": [
+        "locked",
+        "locked",
+        "evolved"
+      ],
+      "reducedMotion": {
+        "reduced": true,
+        "appear": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "960x540": {
+      "mode": "columns",
+      "tier": "md",
+      "equalHeight": true,
+      "heights": [
+        386,
+        386,
+        386
+      ],
+      "overflows": [],
+      "violations": [],
+      "states": [
+        "available",
+        "available",
+        "available"
+      ],
+      "footer": {
+        "rerollHitH": 44
+      },
+      "rules": [
+        "两舷扇形连发，炮弹引燃油污，炸开一整片火墙。",
+        "压成双舷重炮，重弹贯穿鱼群，震湿点燃并掀开水墙。",
+        "在最密处聚怪，船底生涡，把鱼群往涡心拖拽。"
+      ],
+      "rulesHaveDigits": [],
+      "selectedStates": [
+        "selected",
+        "unpicked",
+        "unpicked"
+      ]
+    },
+    "844x390": {
+      "mode": "scroll",
+      "tier": "sm",
+      "equalHeight": true,
+      "heights": [
+        216,
+        216,
+        216
+      ],
+      "overflows": [],
+      "violations": [],
+      "states": [
+        "available",
+        "available",
+        "available"
+      ],
+      "scroll": {
+        "cardH": 216,
+        "viewH": 278,
+        "viewTop": 48,
+        "nextVisiblePx": 54,
+        "snaps": [
+          0,
+          224,
+          448
+        ],
+        "scrollable": true,
+        "rerollHitH": 44,
+        "skipHitH": 44
+      },
+      "rules": [
+        "两舷扇形连发，炮弹引燃油污，炸开一整片火墙。",
+        "压成双舷重炮，重弹贯穿鱼群，震湿点燃并掀开水墙。",
+        "在最密处聚怪，船底生涡，把鱼群往涡心拖拽。"
+      ],
+      "rulesHaveDigits": [],
+      "selectedStates": [
+        "selected",
+        "unpicked",
+        "unpicked"
+      ],
+      "scroll2": {
+        "idx": 1,
+        "y": 224,
+        "cardY": [
+          -176,
+          48,
+          272
+        ]
+      },
+      "dragSnap": {
+        "idx": 1,
+        "y": 224,
+        "target": 224
+      },
+      "scrollTap": {
+        "active": false,
+        "picked": [
+          1
+        ],
+        "pending": 0
+      }
+    }
+  }
+}

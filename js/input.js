@@ -52,6 +52,9 @@ export class Input {
     this.onZoneMove = null;
     this.onZoneUp = null;
     this.onDoubleTap = null; 
+    this.onRawStart = null;
+    this.onRawMove = null;
+    this.onRawEnd = null;
     this._zoneTouch = new Map();
     this._captures = new Map();
     this._tapTrack = new Map();
@@ -179,6 +182,7 @@ export class Input {
       const prev = this._activeStarts.get(tid);
       if (prev && prev.sig === sig && now - prev.at < DUP_TAP_MS) { skipIds.add(tid); continue; }
       this._activeStarts.set(tid, { sig, at: now });
+      if (this.onRawStart) this.onRawStart(t.clientX, t.clientY, tid);
     }
     
     
@@ -264,6 +268,7 @@ export class Input {
     const curve = c.curve || 1;
     for (const t of e.changedTouches) {
       const tid = t.identifier == null ? 0 : t.identifier;
+      if (this.onRawMove) this.onRawMove(t.clientX, t.clientY, tid);
       
       
       const zone = this._zoneTouch.get(tid);
@@ -318,6 +323,8 @@ export class Input {
 
   _onEnd(e) {
     for (const t of e.changedTouches) {
+      const rawId = t.identifier == null ? 0 : t.identifier;
+      if (this.onRawEnd) this.onRawEnd(t.clientX, t.clientY, rawId);
       if (t.identifier == null) {
         
         
