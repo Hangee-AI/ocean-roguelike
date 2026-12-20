@@ -1,0 +1,7 @@
+remote: 
+remote: Create a pull request for 'deliver/P22Q-14' on GitHub by visiting:        
+remote:      https://github.com/Hangee-AI/ocean-roguelike/pull/new/deliver/P22Q-14        
+remote: 
+To https://github.com/Hangee-AI/ocean-roguelike.git
+ * [new branch]      deliver/P22Q-14 -> deliver/P22Q-14
+分支 'deliver/P22Q-14' 设置为跟踪 'origin/deliver/P22Q-14'。
