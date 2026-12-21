@@ -1,24 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""P20-10 字体子集化脚本（标题 + 正文两个可商用中文字体家族）。
+"""P24-NIGHT 字体子集化脚本（长夜灯下字体系统：标题 / 正文 / 数字 三层）。
 
-字体来源（SIL OFL 1.1，可商用）：
-  - 标题：Noto Serif CJK SC Bold（NotoSerifCJK-Bold.ttc 第 2 个字面 = SC）
-  - 正文：Noto Sans CJK SC Regular（NotoSansCJK-Regular.ttc 第 2 个字面 = SC）
+字体来源（均可商用、可嵌入小游戏，许可文本随包放入 assets/art/licenses/）：
+  - 标题：霞鹜文楷 Medium（LXGW WenKai Medium，SIL OFL 1.1）
+      https://github.com/lxgw/LxgwWenKai  v1.530
+  - 正文：MiSans Regular（小米 MiSans，MiSans 字体知识产权许可协议 · 免费商用）
+      https://hyperos.mi.com/font
+  - 数字：Cinzel SemiBold（Cinzel，SIL OFL 1.1，静态实例 wght=600）
+      https://github.com/google/fonts/tree/main/ofl/cinzel
 
 用法：
-  # 1) 先从现有 data/文案抽字表（Node 零依赖）
-  node tools/fonts/extract_charset.mjs
-  # 2) 子集化（需要系统有 Noto CJK 字体；产物 assets/fonts/*.woff2 + fonts.manifest.json 入库）
-  python3 tools/fonts/build_fonts.py
-  # 3) 缺字检测（Node 零依赖，干净 clone 可跑）
-  node tools/fonts/check_fonts.mjs
+  node tools/fonts/extract_charset.mjs        # 1) 抽取全项目字符表
+  python3 tools/fonts/build_fonts.py          # 2) 子集化 → assets/fonts/night-*.woff2 + manifest
+  node tools/fonts/check_fonts.mjs            # 3) 缺字/哈希/体积校验
 
-说明：
-  - 清洁 clone 不需要重跑本脚本：子集字体与 manifest 已入库，`npm run check:fonts` 只读校验。
-  - 标题子集只覆盖高频 500 汉字 + 全部 ASCII/标点，缺字时由正文家族回退（双层覆盖 100%）；
-    正文子集覆盖抽出的全部字符（含生僻字）。
-  - 不修改玩法数值、不引入运行时依赖。
+源字体不入库（tools/fonts/candidates 已在 .gitignore 逻辑之外，但不进发布包）；
+干净 clone 不需要重跑本脚本：子集字体与 manifest 已入库，`npm run check:fonts` 只读校验。
 """
 from __future__ import annotations
 
@@ -32,20 +30,24 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 FONT_DIR = ROOT / "assets" / "fonts"
 META_DIR = ROOT / "tools" / "fonts"
 CHARSET_FILE = META_DIR / "charset.txt"
+CAND_DIR = META_DIR / "candidates"
 
-DEFAULT_SERIF = "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc"
-DEFAULT_SANS = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
-FONT_NUMBER_SC = 2  # Noto CJK TTC 顺序：JP, KR, SC, TC, HK
+DEFAULT_TITLE = CAND_DIR / "LXGWWenKai-Medium.ttf"
+DEFAULT_BODY = CAND_DIR / "MiSans-Regular.ttf"
+DEFAULT_NUM = CAND_DIR / "Cinzel.ttf"
 
 MAX_TITLE_BYTES = 120 * 1024
-MAX_BODY_BYTES = 250 * 1024
-MAX_TOTAL_BYTES = 360 * 1024
-TITLE_TOP_N = 200
+MAX_BODY_BYTES = 260 * 1024
+MAX_NUM_BYTES = 32 * 1024
+MAX_TOTAL_BYTES = 320 * 1024
+TITLE_TOP_N = 320
+NUM_WEIGHT = 600
 
-# 标题/短标签必含字符（缺字检测的硬样本；仍写入 charset 并强制进入标题子集）
+# 标题/短标签必含字符（缺字检测硬样本；写入 charset 并强制进入标题子集）
 TITLE_REQUIRED_TEXT = (
     "怒潮孤帆起锚出海海图大世界船坞图鉴联机升级三选一撤离结算胜利失败继续再战返回"
     "主菜单音量设置须知今日最佳指南标题确认取消开始暂停选择进化武器被动道具海域"
+    "长夜灯下深暗回港三分钟一潮活着才算赢航记沉船遗物风暴"
 )
 
 
@@ -59,7 +61,6 @@ def is_cjk(ch: str) -> bool:
 
 
 def classify(chars: list[str]):
-    """按 GB2312 一级/二级字与 CJK 范围拆分常用/生僻，供报告与缺字检测使用。"""
     common, rare = [], []
     for ch in chars:
         if not is_cjk(ch):
@@ -77,7 +78,6 @@ def classify(chars: list[str]):
 
 
 def frequency_order(chars: list[str], sources: list[pathlib.Path]):
-    """按在当前 JS 字符串字面量里出现次数排序（只用于标题高频子集）。"""
     from collections import Counter
     import re
     cnt = Counter()
@@ -90,11 +90,11 @@ def frequency_order(chars: list[str], sources: list[pathlib.Path]):
             for ch in t:
                 if ch in chars:
                     cnt[ch] += 1
-    ordered = sorted(chars, key=lambda c: (-cnt.get(c, 0), ord(c)))
-    return ordered
+    return sorted(chars, key=lambda c: (-cnt.get(c, 0), ord(c)))
 
 
-def subset_font(src: str, font_number: int, text: str, out: pathlib.Path):
+def subset_run(src: pathlib.Path, text: str, out: pathlib.Path, instancer_wght: int | None = None):
+    """把 src 子集化到 text，输出 woff2；返回覆盖字形集合。"""
     from fontTools import subset
     from fontTools.ttLib import TTFont
 
@@ -106,7 +106,12 @@ def subset_font(src: str, font_number: int, text: str, out: pathlib.Path):
     opts.desubroutinize = True
     opts.notdef_outline = True
     opts.recalc_bounds = True
-    font = TTFont(src, fontNumber=font_number, lazy=False)
+    opts.name_IDs = [1, 2, 4, 6]
+    opts.name_languages = [0x409]
+    font = TTFont(str(src), lazy=False)
+    if instancer_wght is not None and "fvar" in font:
+        from fontTools.varLib import instancer
+        font = instancer.instantiateVariableFont(font, {"wght": instancer_wght})
     ss = subset.Subsetter(options=opts)
     ss.populate(text=text)
     ss.subset(font)
@@ -127,8 +132,9 @@ def collect_sources():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--charset", default=str(CHARSET_FILE))
-    ap.add_argument("--serif", default=DEFAULT_SERIF)
-    ap.add_argument("--sans", default=DEFAULT_SANS)
+    ap.add_argument("--title", default=str(DEFAULT_TITLE))
+    ap.add_argument("--body", default=str(DEFAULT_BODY))
+    ap.add_argument("--num", default=str(DEFAULT_NUM))
     ap.add_argument("--title-top-n", type=int, default=TITLE_TOP_N)
     args = ap.parse_args()
 
@@ -139,39 +145,61 @@ def main():
     charset = sorted(set(charset_path.read_text(encoding="utf-8")) - {"\n", "\r"})
     charset_text = "".join(charset)
 
-    for label, path in (("serif", args.serif), ("sans", args.sans)):
+    for label, path in (("title", args.title), ("body", args.body), ("num", args.num)):
         if not pathlib.Path(path).exists():
             print(f"[FAIL] 缺少源字体 {label}: {path}", file=sys.stderr)
+            print("       候选字体目录 tools/fonts/candidates/ 需要以下文件：LXGWWenKai-Medium.ttf / MiSans-Regular.ttf / Cinzel.ttf")
             return 2
 
-    # 标题子集：ASCII/标点全量 + 高频 N 个 CJK + 硬样本
     non_cjk = [c for c in charset if not is_cjk(c)]
     cjk = [c for c in charset if is_cjk(c)]
     ordered_cjk = frequency_order(cjk, collect_sources())
     title_chars = set(non_cjk) | set(ordered_cjk[: args.title_top_n]) | set(TITLE_REQUIRED_TEXT)
     title_text = "".join(sorted(title_chars))
     body_text = charset_text
+    num_text = "".join(sorted(set(non_cjk) | set("0123456789")))
 
     FONT_DIR.mkdir(parents=True, exist_ok=True)
-    title_out = FONT_DIR / "nuchao-serif-title.woff2"
-    body_out = FONT_DIR / "nuchao-sans-body.woff2"
-    print(f"标题子集：{len(title_text)} 字符 → {title_out.relative_to(ROOT)}")
-    title_glyphs = subset_font(args.serif, FONT_NUMBER_SC, title_text, title_out)
-    print(f"正文子集：{len(body_text)} 字符 → {body_out.relative_to(ROOT)}")
-    body_glyphs = subset_font(args.sans, FONT_NUMBER_SC, body_text, body_out)
+    specs = [
+        ("title", "night-wenkai-title.woff2", args.title, title_text, None, MAX_TITLE_BYTES),
+        ("body", "night-misans-body.woff2", args.body, body_text, None, MAX_BODY_BYTES),
+        ("num", "night-cinzel-numerals.woff2", args.num, num_text, NUM_WEIGHT, MAX_NUM_BYTES),
+    ]
+    families = {}
+    glyph_sets = {}
+    for key, fname, src, text, wght, cap in specs:
+        out = FONT_DIR / fname
+        print(f"[{key}] {len(text)} 字符 → {out.relative_to(ROOT)}")
+        glyphs = subset_run(pathlib.Path(src), text, out, wght)
+        glyph_sets[key] = glyphs
+        size = out.stat().st_size
+        families[key] = {
+            "file": f"assets/fonts/{fname}",
+            "family": {"title": "Night WenKai", "body": "Night MiSans", "num": "Night Cinzel"}[key],
+            "source": {
+                "title": "霞鹜文楷 Medium / LXGW WenKai Medium v1.530（SIL OFL 1.1）",
+                "body": "MiSans Regular（MiSans 字体知识产权许可协议 · 免费商用）",
+                "num": "Cinzel SemiBold（SIL OFL 1.1，Google Fonts，静态实例 wght=600）",
+            }[key],
+            "sourceFile": pathlib.Path(src).name,
+            "bytes": size,
+            "maxBytes": cap,
+            "sha256": sha256_bytes(out.read_bytes()),
+            "subsetChars": len(text),
+            "glyphCount": len(glyphs),
+            "glyphs": "".join(sorted(glyphs)),
+        }
 
     common, rare = classify(charset)
-    union = title_glyphs | body_glyphs
+    union = glyph_sets["title"] | glyph_sets["body"] | glyph_sets["num"]
     missing_all = sorted(set(charset) - union)
-    missing_title = sorted(set(TITLE_REQUIRED_TEXT) - title_glyphs)
+    missing_title = sorted(set(TITLE_REQUIRED_TEXT) - glyph_sets["title"])
+    total_bytes = sum(f["bytes"] for f in families.values())
 
-    title_bytes = title_out.stat().st_size
-    body_bytes = body_out.stat().st_size
-    total_bytes = title_bytes + body_bytes
     manifest = {
-        "schema": "p20-fonts-v1",
+        "schema": "p24-night-fonts-v1",
         "generatedBy": "tools/fonts/build_fonts.py",
-        "license": "SIL OFL 1.1（Noto CJK，可商用；见 assets/fonts/OFL.txt）",
+        "license": "标题 霞鹜文楷 Medium（SIL OFL 1.1）；正文 MiSans Regular（小米免费商用）；数字 Cinzel（SIL OFL 1.1）。许可文本见 assets/art/licenses/",
         "charset": {
             "file": "tools/fonts/charset.txt",
             "sha256": sha256_bytes(charset_path.read_bytes()),
@@ -180,55 +208,26 @@ def main():
             "common": {"count": len(common), "chars": "".join(common)},
             "rare": {"count": len(rare), "chars": "".join(rare)},
         },
-        "families": {
-            "title": {
-                "file": "assets/fonts/nuchao-serif-title.woff2",
-                "family": "NuChao Serif",
-                "source": "Noto Serif CJK SC Bold（NotoSerifCJK-Bold.ttc #2）",
-                "sourceFile": pathlib.Path(args.serif).name,
-                "bytes": title_bytes,
-                "maxBytes": MAX_TITLE_BYTES,
-                "sha256": sha256_bytes(title_out.read_bytes()),
-                "subsetChars": len(title_text),
-                "glyphCount": len(title_glyphs),
-                "glyphs": "".join(sorted(title_glyphs)),
-            },
-            "body": {
-                "file": "assets/fonts/nuchao-sans-body.woff2",
-                "family": "NuChao Sans",
-                "source": "Noto Sans CJK SC Regular（NotoSansCJK-Regular.ttc #2）",
-                "sourceFile": pathlib.Path(args.sans).name,
-                "bytes": body_bytes,
-                "maxBytes": MAX_BODY_BYTES,
-                "sha256": sha256_bytes(body_out.read_bytes()),
-                "subsetChars": len(body_text),
-                "glyphCount": len(body_glyphs),
-                "glyphs": "".join(sorted(body_glyphs)),
-            },
-        },
+        "families": families,
         "targets": {
             "titleMaxBytes": MAX_TITLE_BYTES,
             "bodyMaxBytes": MAX_BODY_BYTES,
+            "numMaxBytes": MAX_NUM_BYTES,
             "totalMaxBytes": MAX_TOTAL_BYTES,
             "totalBytes": total_bytes,
         },
         "titleRequiredText": TITLE_REQUIRED_TEXT,
-        "missing": {
-            "charset": missing_all,
-            "titleRequired": missing_title,
-        },
+        "missing": {"charset": missing_all, "titleRequired": missing_title},
     }
-    meta_path = META_DIR / "fonts.manifest.json"
-    meta_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (META_DIR / "fonts.manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    print(
-        f"完成：title {title_bytes / 1024:.1f}KB / body {body_bytes / 1024:.1f}KB / "
-        f"合计 {total_bytes / 1024:.1f}KB（目标 ≤{MAX_TOTAL_BYTES / 1024:.0f}KB）"
-    )
-    print(
-        f"覆盖：字符表 {len(charset)}（CJK {len(cjk)}；常用 {len(common)} / 生僻 {len(rare)}），"
-        f"缺字 {len(missing_all)}；标题硬样本缺字 {len(missing_title)}"
-    )
+    print(f"完成：title {families['title']['bytes']/1024:.1f}KB / body {families['body']['bytes']/1024:.1f}KB / "
+          f"num {families['num']['bytes']/1024:.1f}KB / 合计 {total_bytes/1024:.1f}KB（目标 ≤{MAX_TOTAL_BYTES/1024:.0f}KB）")
+    print(f"覆盖：字符表 {len(charset)}（CJK {len(cjk)}；常用 {len(common)} / 生僻 {len(rare)}），缺字 {len(missing_all)}；标题硬样本缺字 {len(missing_title)}")
+    for key, f in families.items():
+        if f["bytes"] > f["maxBytes"]:
+            print(f"[FAIL] {key} {f['bytes']}B 超过目标 {f['maxBytes']}B", file=sys.stderr)
+            return 1
     if missing_all or missing_title:
         print(f"[FAIL] 缺字：charset={missing_all[:20]} title={missing_title[:20]}", file=sys.stderr)
         return 1

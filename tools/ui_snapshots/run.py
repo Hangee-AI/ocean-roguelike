@@ -51,8 +51,8 @@ async () => {
   try { await document.fonts.ready; } catch (e) {}
   try {
     await Promise.all([
-      document.fonts.load('700 24px "NuChao Serif"'),
-      document.fonts.load('13px "NuChao Sans"'),
+      document.fonts.load('700 24px "Night WenKai"'),
+      document.fonts.load('13px "Night MiSans"'),
     ]);
   } catch (e) {}
   try { g.images.ensureIcons && g.images.ensureIcons(); } catch (e) {}
@@ -337,7 +337,7 @@ def collect_case(browser, base, screen, vp_name, vp, out_path, inject=None):
     state = page.evaluate("""() => {
       const g = window.__game;
       return { scene: g.scene, err: (document.getElementById('__err') || {}).textContent || '',
-               fonts: { serif: document.fonts.check('700 24px "NuChao Serif"'), sans: document.fonts.check('13px "NuChao Sans"') } };
+               fonts: { serif: document.fonts.check('700 24px "Night WenKai"'), sans: document.fonts.check('13px "Night MiSans"'), num: document.fonts.check('600 20px "Night Cinzel"') } };
     }""")
     ctx.close()
     return {"errs": errs, "state": state}

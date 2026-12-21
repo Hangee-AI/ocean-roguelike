@@ -53,9 +53,9 @@ export function alpha(hex, a) {
 
 export const FONT = Object.freeze({
   
-  display: "'NuChao Serif', 'NuChao Sans', 'Noto Serif CJK SC', 'Songti SC', 'STSong', Georgia, serif",
-  body: "'NuChao Sans', 'Noto Serif CJK SC', 'Songti SC', 'STSong', Georgia, serif",
-  data: "'NuChao Sans', 'Noto Sans Mono CJK SC', 'DejaVu Sans Mono', 'Courier New', monospace",
+  display: "'Night WenKai', 'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', serif",
+  body: "'Night MiSans', 'MiSans', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif",
+  data: "'Night Cinzel', 'Cinzel', 'Night MiSans', 'DejaVu Sans Mono', 'Courier New', monospace",
 });
 
 export const TYPE = Object.freeze({

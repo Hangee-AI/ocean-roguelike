@@ -315,7 +315,7 @@ export class Images {
       if (LAZY_SPRITES.has(id) || P20_ON_DEMAND.has(id)) continue;
       this.load(id, SPRITES[id]);
     }
-    this.load('keyart', this.low ? 'assets/keyart_1024.jpg' : 'assets/keyart.jpg');
+    this.load('keyart', this.low ? 'assets/art/p24/bg/keyart_1024.jpg' : 'assets/art/p24/bg/keyart.jpg');
     
     
     if (!this._iconsLoaded) {

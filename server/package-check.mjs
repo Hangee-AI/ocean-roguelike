@@ -141,6 +141,7 @@ const top = [...byExt.entries()]
   .join('  ');
 
 console.log(`发布包：${mainFiles.length} 文件 · ${mb(total)} MB（主包，上限 ${maxMb.toFixed(2)} MB）`);
+console.log(`主包精确字节：${total} / ${Math.round(maxMb * 1024 * 1024)}（余量 ${Math.round(maxMb * 1024 * 1024) - total} B）`);
 console.log(`体积构成：${top}`);
 if (subRoots.length) {
   for (const f of subFiles) {

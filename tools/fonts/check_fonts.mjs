@@ -35,7 +35,7 @@ if (!existsSync(META)) {
 const meta = JSON.parse(readFileSync(META, 'utf8'));
 const fam = meta.families || {};
 const families = {};
-for (const kind of ['title', 'body']) {
+for (const kind of ['title', 'body', 'num']) {
   const f = fam[kind];
   if (!f) { fail(`manifest 缺少 families.${kind}`); continue; }
   const abs = join(ROOT, f.file);
@@ -122,7 +122,7 @@ const report = {
 };
 if (expectJson) console.log(JSON.stringify(report, null, 2));
 else {
-  console.log(`字体：title ${families.title?.bytesNow ?? '?'}B / body ${families.body?.bytesNow ?? '?'}B / 合计 ${totalBytes}B`);
+  console.log(`字体：title ${families.title?.bytesNow ?? '?'}B / body ${families.body?.bytesNow ?? '?'}B / num ${families.num?.bytesNow ?? '?'}B / 合计 ${totalBytes}B`);
   if (failures.length) {
     for (const f of failures) console.error(`[FAIL] ${f}`);
     console.error(`FONT CHECK: FAIL（${failures.length} 项）`);

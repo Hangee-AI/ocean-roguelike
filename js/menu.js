@@ -8,6 +8,7 @@ import { Career } from './career.js';
 import { MenuBackdrop } from './menubg.js';
 import { readStored, getSaveNotices, parseSaveRaw } from './storage.js';
 import { theme, themeRadius, cycleTheme, THEMES, getThemeId } from './theme.js';
+import { fontStack } from './fonts.js';
 import { E1, drawPanel, drawCard, drawButton, drawTag, drawBar, drawDivider, hitBox } from './ui.js';
 import { COLOR as C, FONT, alpha as tokAlpha, SPACE as GSPACE, TYPE as GTYPE, STROKE as GSTROKE } from './design/tokens.js';
 import {
@@ -38,6 +39,8 @@ import { MOTION } from './ui.js';
 
 
 const T = new Proxy({}, { get: (_, key) => theme()[key] });
+// 长夜灯下（方案 B）三层字体：题字 / 正文 / 数字拉丁
+const NF = { title: fontStack('title'), body: fontStack('body'), num: fontStack('num') };
 
 
 const TUTORIAL_KEY = 'nuchaogufan_tutorial_v1';
@@ -360,8 +363,11 @@ export class Menu {
     this._entryCards = [];
     this._nextRect = null;
 
-    if (this._portrait) this._layoutPortrait(w, h);
-    else this._layoutLandscape(w, h);
+    this._night = null;
+    if (this._nightOn === false) {
+      if (this._portrait) this._layoutPortrait(w, h);
+      else this._layoutLandscape(w, h);
+    } else this._layoutNight(w, h);
     this._layoutYard();
     this._layoutBoard();
     this._layoutModes();
@@ -457,6 +463,280 @@ export class Menu {
       bottom: Math.max(14, h * 0.045), float: true,
       caption: '单人清图 · 帆船 · 三分钟一潮',
     });
+  }
+
+  // ───────────────────── 长夜灯下（方案 B）· 主菜单 ─────────────────────
+  // 无面板 / 无卡片 / 无厚边框：全屏暗海主视觉 + 竖排题字 + 字幕式导航 + 无框主操作。
+  _layoutNight(w, h) {
+    const portrait = w < h * 1.05;
+    const s = portrait ? 1 : Math.max(0.54, Math.min(1.1, Math.min(w / 1280, h / 720)));
+    const m = portrait ? Math.round(Math.max(20, w * 0.068)) : Math.round(Math.max(18, Math.min(60, w * 0.046)));
+    const T = portrait ? Math.round(Math.max(48, Math.min(80, w * 0.168))) : Math.round(Math.max(40, Math.min(96, 88 * s)));
+    const N = { portrait, s, m, T };
+    N.kickSize = portrait ? 10.5 : Math.round(Math.max(9.5, 11 * s) * 10) / 10;
+    N.kickTrack = portrait ? 2.6 : Math.max(1.8, 3 * s);
+    N.statLabel = portrait ? 11 : Math.max(10, 11 * s);
+    N.statNum = portrait ? 23 : Math.max(15, 21 * s);
+    N.statGap = portrait ? 24 : Math.max(20, 32 * s);
+    N.nextSize = portrait ? 11 : Math.max(10, 11 * s);
+    N.tagSize = portrait ? 13 : Math.max(12, 14 * s);
+    N.subSize = portrait ? 11 : Math.max(10, 11 * s);
+    N.navSize = portrait ? 15 : Math.round(Math.max(13, 15 * s));
+    N.subNavSize = portrait ? 12 : Math.max(11, 12 * s);
+    N.ctaSize = portrait ? Math.round(Math.max(34, Math.min(44, w * 0.1))) : Math.round(Math.max(30, 42 * s));
+    N.tagTrack = portrait ? 1.4 : Math.max(1.2, 1.8 * s);
+    N.navTrack = N.navSize * 0.2;
+    N.subTrack = N.subNavSize * 0.16;
+    if (portrait) {
+      N.kickY = 66; N.statY = N.kickY + 36; N.nextY = N.statY + 30;
+      N.ctaY = h - 156; N.subY = N.ctaY + 27;
+      N.tagY = N.ctaY - Math.round(N.ctaSize * 1.22) - 6;
+      N.chipY = N.tagY - 30;
+      N.navY = h - 98; N.subNavY = h - 56;
+    } else {
+      N.kickY = Math.round(42 * s) + 6;
+      N.statY = N.kickY + Math.round(33 * s);
+      N.nextY = N.statY + Math.round(26 * s);
+      N.navY = h - Math.round(Math.max(14, 22 * s));
+      N.subNavY = N.navY;
+      N.subY = N.navY - Math.round(Math.max(20, 27 * s));
+      N.ctaY = N.subY - Math.round(Math.max(23, 30 * s));
+      N.tagY = N.ctaY - Math.round(Math.max(22, N.ctaSize * 1.05));
+      N.chipY = N.tagY - Math.round(Math.max(20, 26 * s));
+    }
+
+    // 竖排题字「怒潮孤帆」+ 朱印「怒潮」
+    N.title = { size: T, step: Math.round(T * 1.08), x: w - m - Math.round(T * 0.54), y0: 0, chars: ['怒', '潮', '孤', '帆'] };
+    N.title.y0 = portrait ? Math.round(N.nextY + 40 + T * 0.5) : Math.round(h * 0.105) + T * 0.5;
+    const tBottom = N.title.y0 + N.title.step * 3 + T * 0.5;
+    const seal = Math.max(22, Math.round(T * 0.36));
+    N.seal = { x: Math.round(N.title.x - seal / 2), y: Math.round(tBottom + Math.max(10, T * 0.22)), size: seal };
+
+    this.buttons = [];
+    this._chips = [];
+    N.cta = { x: m, y: Math.round(N.ctaY - N.ctaSize * 0.9), w: Math.round(N.ctaSize * 4.5 + 66), h: 0 };
+    N.cta.h = Math.round(N.subY + 9 - N.cta.y);
+    this.buttons.push({ id: 'start', kind: 'ncta', label: '起锚出海', x: N.cta.x - 14, y: N.cta.y, w: N.cta.w, h: N.cta.h });
+
+    // 主导航 · 字幕式：海图 · 船坞 · 图鉴 · 联机
+    N.navSlot = N.navSize * 4.2;
+    const navDefs = [['world', '海图'], ['shipyard', '船坞'], ['codex', '图鉴'], ['lobby', '联机']];
+    const navW = navDefs.length * N.navSlot;
+    const navX0 = portrait ? (w - navW) / 2 : m - N.navSlot * 0.16;
+    navDefs.forEach(([id, label], i) => {
+      this.buttons.push({
+        id, kind: 'nnav', label,
+        x: Math.round(navX0 + i * N.navSlot), y: Math.round(N.navY - N.navSize - 5),
+        w: Math.round(N.navSlot), h: Math.round(N.navSize + 14),
+      });
+    });
+    // 次级导航：每日 最佳 手记 设置
+    N.subSlot = N.subNavSize * 3.5;
+    const subDefs = [['daily', '每日'], ['today', '最佳'], ['more', '手记'], ['settings', '设置']];
+    const subW = subDefs.length * N.subSlot;
+    const subX0 = portrait ? (w - subW) / 2 : w - m + N.subSlot * 0.14 - subW;
+    subDefs.forEach(([id, label], i) => {
+      this.buttons.push({
+        id, kind: 'nsub', label,
+        x: Math.round(subX0 + i * N.subSlot), y: Math.round(N.subNavY - N.subNavSize - 5),
+        w: Math.round(N.subSlot), h: Math.round(N.subNavSize + 14),
+      });
+    });
+    N.navX0 = navX0; N.navW = navW; N.subX0 = subX0; N.subW = subW;
+
+    // 航程一行（模式 / 船只，可点切换）——只露当前一项，其余在弹层里渐进披露
+    try {
+      const mi = this._modeItem();
+      const sh = this.ships[this.selectedShip] || this.ships[0];
+      const cs = portrait ? 13 : Math.max(12, 13.5 * s);
+      N.chipSize = cs;
+      const mName = (mi && mi.name) || '单人清图';
+      const sName = (sh && sh.name) || '帆船';
+      const cw1 = Math.round(Array.from(mName).length * (cs + 1.4) + 14);
+      const sepW = Math.round(cs * 1.8);
+      const cw2 = Math.round(Array.from(sName).length * (cs + 1.4) + 14);
+      N.chip = { x: m, y: Math.round(N.chipY - cs * 0.95 - 6), h: Math.round(cs + 16), mName, sName };
+      this._chips.push({ id: 'mode', x: m - 8, y: N.chip.y, w: cw1 + 8, h: N.chip.h });
+      this._chips.push({ id: 'ship', x: m + cw1 + sepW - 6, y: N.chip.y, w: cw2 + 10, h: N.chip.h });
+    } catch (e) {  }
+
+    N.nextRect = { x: m - 8, y: Math.round(N.nextY - N.nextSize - 6), w: Math.round(w * 0.62), h: Math.round(N.nextSize + 12) };
+    this._nextRect = N.nextRect;
+    this._night = N;
+    return N;
+  }
+
+  _renderNight(ctx, seed) {
+    const N = this._night;
+    if (!N) return;
+    const w = this.w, h = this.h, t = this.time, m = N.m;
+    const ap = Math.min(1, Math.max(0, (t - 0.05) / 0.95));
+    const ea = 1 - Math.pow(1 - ap, 3);
+    const press = (id) => !!(this.pressed && this.pressed.id === id);
+    ctx.save();
+
+    // 两片无边界雾化压暗：只为字幕式文字留可读性，不出现任何面板轮廓
+    const hBot = Math.min(h * 0.5, 400);
+    const gb = ctx.createLinearGradient(0, h - hBot, 0, h);
+    gb.addColorStop(0, 'rgba(4,11,17,0)');
+    gb.addColorStop(0.55, 'rgba(4,11,17,0.32)');
+    gb.addColorStop(1, 'rgba(4,11,17,0.74)');
+    ctx.fillStyle = gb; ctx.fillRect(0, h - hBot, w, hBot);
+    const hTop = Math.min(h * 0.34, 200);
+    const gt = ctx.createLinearGradient(0, 0, 0, hTop);
+    gt.addColorStop(0, 'rgba(4,11,17,0.55)');
+    gt.addColorStop(1, 'rgba(4,11,17,0)');
+    ctx.fillStyle = gt; ctx.fillRect(0, 0, Math.min(w * 0.6, 640), hTop);
+
+    ctx.save();
+    ctx.globalAlpha = ea;
+
+    // ── 右上：竖排大字「怒潮孤帆」
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `${N.title.size}px ${NF.title}`;
+    const tc = N.title.chars;
+    ctx.fillStyle = 'rgba(246,238,222,0.96)';
+    ctx.shadowColor = 'rgba(255,186,108,0.34)';
+    ctx.shadowBlur = N.title.size * 0.34;
+    for (let i = 0; i < tc.length; i++) {
+      const cy = Math.round(N.title.y0 + i * N.title.step + (1 - ea) * 12);
+      ctx.fillText(tc[i], Math.round(N.title.x), cy);
+    }
+    ctx.restore();
+
+    // 朱印「怒潮」
+    const sl = N.seal;
+    ctx.save();
+    ctx.fillStyle = '#BF432B';
+    ctx.fillRect(sl.x, sl.y, sl.size, sl.size);
+    ctx.strokeStyle = 'rgba(255,226,200,0.42)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(sl.x + 2.5, sl.y + 2.5, sl.size - 5, sl.size - 5);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(250,235,214,0.96)';
+    ctx.font = `${Math.round(sl.size * 0.4)}px ${NF.title}`;
+    ctx.fillText('怒', Math.round(sl.x + sl.size / 2), Math.round(sl.y + sl.size * 0.31));
+    ctx.fillText('潮', Math.round(sl.x + sl.size / 2), Math.round(sl.y + sl.size * 0.71));
+    ctx.restore();
+
+    // ── 左上：英文眉题 + 本机纪录 + 下一步
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    const arc = (this.archive && this.archive.data) || {};
+    const best = arc.bestScore | 0;
+    const relics = (this.meta && this.meta.relics) | 0;
+    let bosses = 0;
+    try { bosses = Object.keys(arc.bosses || {}).filter((k) => arc.bosses[k]).length; } catch (e) { bosses = 0; }
+    const chap = 1 + Math.min(4, bosses);
+    ctx.font = `${N.kickSize}px ${NF.num}`;
+    ctx.fillStyle = 'rgba(228,196,148,0.78)';
+    this._tracked(ctx, `DEEP SEA ROGUELIKE  ·  第 ${chap} 章`, m, N.kickY, N.kickTrack);
+
+    const stat = (label, val, x0) => {
+      ctx.font = `${N.statLabel}px ${NF.body}`;
+      ctx.fillStyle = 'rgba(198,212,216,0.58)';
+      const lw = this._tracked(ctx, label, Math.round(x0), N.statY, 1.2);
+      ctx.font = `600 ${N.statNum}px ${NF.num}`;
+      ctx.fillStyle = val > 0 ? '#F4ECDB' : 'rgba(198,212,216,0.42)';
+      const vw = this._tracked(ctx, String(val), Math.round(x0 + lw + 9), N.statY + 1, 0.8);
+      return Math.round(x0 + lw + 9 + vw);
+    };
+    const stx = stat('本机最佳', best, m);
+    stat('海底遗物', relics, stx + N.statGap);
+
+    const info = this._nextUnlockInfo();
+    ctx.font = `${N.nextSize}px ${NF.body}`;
+    ctx.fillStyle = 'rgba(230,178,108,0.88)';
+    const nlw = this._tracked(ctx, '下一步', m, N.nextY, 1.2);
+    ctx.fillStyle = press('next') ? '#F4ECDB' : 'rgba(204,216,220,0.52)';
+    const nt = this._fitText(ctx, info.text, Math.max(80, N.nextRect.w - nlw - 26));
+    this._tracked(ctx, nt, Math.round(m + nlw + 12), N.nextY, 0.6);
+
+    // ── 航程一行：单人清图 · 帆船（可点切换）
+    if (N.chip) {
+      const cs = N.chipSize, cy = N.chipY;
+      ctx.font = `${cs}px ${NF.body}`;
+      const drawChip = (txt, x, id) => {
+        const pr = press(id);
+        ctx.fillStyle = pr ? '#E9B874' : 'rgba(236,231,220,0.86)';
+        const tw = this._tracked(ctx, txt, Math.round(x), cy, 1.4);
+        ctx.fillStyle = pr ? 'rgba(233,184,116,0.9)' : 'rgba(228,177,112,0.46)';
+        ctx.fillRect(Math.round(x), Math.round(cy + 5), Math.round(tw), 1);
+        return Math.round(x + tw);
+      };
+      const ex = drawChip(N.chip.mName, N.chip.x, 'mode');
+      ctx.fillStyle = 'rgba(200,214,218,0.42)';
+      ctx.fillText('·', Math.round(ex + N.chipSize * 0.42), cy);
+      drawChip(N.chip.sName, Math.round(ex + N.chipSize * 1.15), 'ship');
+    }
+
+    // ── 左下：口号 + 无框主操作 + 英文副题
+    const spr = press('start');
+    ctx.fillStyle = 'rgba(226,177,112,0.72)';
+    ctx.fillRect(m, Math.round(N.tagY - N.tagSize * 1.8), 26, 1);
+    ctx.font = `${N.tagSize}px ${NF.body}`;
+    ctx.fillStyle = 'rgba(214,224,226,0.64)';
+    this._tracked(ctx, '三分钟一潮 · 活着回港，才算赢', m, N.tagY, N.tagTrack);
+
+    ctx.save();
+    ctx.font = `${N.ctaSize}px ${NF.title}`;
+    ctx.shadowColor = spr ? 'rgba(255,170,90,0.6)' : 'rgba(255,186,108,0.28)';
+    ctx.shadowBlur = N.ctaSize * 0.5;
+    ctx.fillStyle = spr ? '#F0BE7E' : '#F6EFDF';
+    const ctaW = this._tracked(ctx, '起锚出海', Math.round(m + (spr ? 4 : 0)), Math.round(N.ctaY + (spr ? 2 : 0)), N.ctaSize * 0.08);
+    ctx.restore();
+    const wob = Math.sin(t * 1.7) * 2.6 + (spr ? 5 : 0);
+    const ax0 = Math.round(m + ctaW + N.ctaSize * 0.26 + wob), ay = Math.round(N.ctaY - N.ctaSize * 0.34);
+    const al = Math.round(N.ctaSize * 0.86);
+    ctx.save();
+    ctx.strokeStyle = spr ? '#F0BE7E' : 'rgba(228,168,96,0.92)';
+    ctx.lineWidth = Math.max(1.4, N.ctaSize * 0.05);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ax0, ay); ctx.lineTo(ax0 + al, ay);
+    ctx.moveTo(ax0 + al - al * 0.36, ay - al * 0.3);
+    ctx.lineTo(ax0 + al, ay);
+    ctx.lineTo(ax0 + al - al * 0.36, ay + al * 0.3);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.font = `600 ${N.subSize}px ${NF.num}`;
+    ctx.fillStyle = 'rgba(228,178,110,0.82)';
+    this._tracked(ctx, 'ENTER THE SEA', m + 2, N.subY, N.subSize * 0.44);
+
+    // ── 底部：字幕式导航 + 细分隔点
+    for (const b of this.buttons) {
+      if (b.kind === 'nnav') {
+        const pr = press(b.id);
+        ctx.font = `${N.navSize}px ${NF.body}`;
+        const tw = this._trackedWidth(ctx, b.label, N.navTrack);
+        ctx.fillStyle = pr ? '#EAB670' : 'rgba(236,231,220,0.88)';
+        this._tracked(ctx, b.label, Math.round(b.x + (b.w - tw) / 2), N.navY, N.navTrack);
+      } else if (b.kind === 'nsub') {
+        const pr = press(b.id);
+        ctx.font = `${N.subNavSize}px ${NF.body}`;
+        const tw = this._trackedWidth(ctx, b.label, N.subTrack);
+        ctx.fillStyle = pr ? '#EAB670' : 'rgba(206,218,222,0.54)';
+        this._tracked(ctx, b.label, Math.round(b.x + (b.w - tw) / 2), N.subNavY, N.subTrack);
+      }
+    }
+    ctx.fillStyle = 'rgba(226,178,115,0.5)';
+    for (let i = 1; i < 4; i++) {
+      ctx.beginPath(); ctx.arc(Math.round(N.navX0 + i * N.navSlot), N.navY - N.navSize * 0.32, 1.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(206,218,222,0.28)';
+    for (let i = 1; i < 4; i++) {
+      ctx.beginPath(); ctx.arc(Math.round(N.subX0 + i * N.subSlot), N.subNavY - N.subNavSize * 0.32, 1.1, 0, Math.PI * 2); ctx.fill();
+    }
+
+    if (this.saveNoticeText) {
+      ctx.font = `10.5px ${NF.body}`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(214,104,74,0.9)';
+      ctx.fillText(this._fitText(ctx, this.saveNoticeText, w - 2 * m), Math.round(w / 2), Math.round(N.chip ? N.chipY - 20 : h - 8));
+    }
+    ctx.restore();
+    ctx.restore();
   }
 
   
@@ -1043,13 +1323,17 @@ export class Menu {
     
     ctx.save();
     ctx.translate(sa.left, sa.top);
-    this._renderTitle(ctx);
-    this._renderDeck(ctx);
-    this._renderChips(ctx);
-    this._renderEntryCards(ctx);
-    this._renderButtons(ctx);
-    this._renderFooter(ctx, seed);
-    this._renderNextUnlock(ctx);
+    if (this._nightOn === false) {
+      this._renderTitle(ctx);
+      this._renderDeck(ctx);
+      this._renderChips(ctx);
+      this._renderEntryCards(ctx);
+      this._renderButtons(ctx);
+      this._renderFooter(ctx, seed);
+      this._renderNextUnlock(ctx);
+    } else {
+      this._renderNight(ctx, seed);
+    }
 
     if (this.showMore) this._renderMore(ctx);
     if (this.showHelp) this._renderHelp(ctx);
@@ -1074,13 +1358,32 @@ export class Menu {
       ctx.save();
       ctx.globalAlpha = al;
       const by = Math.round(vh - 36 - (ut.sub ? 54 : 36) + (1 - ein) * 12);
-      InkToast(ctx, vw, vh, ut.text, { bottom: 36 + (1 - ein) * 12, h: ut.sub ? 48 : 36, seal: '记', alpha: 1 });
-      if (ut.sub) {
-        ctx.fillStyle = C.paperInkSoft;
-        ctx.font = `10px ${T.font}`;
+      if (this._nightOn === false) {
+        InkToast(ctx, vw, vh, ut.text, { bottom: 36 + (1 - ein) * 12, h: ut.sub ? 48 : 36, seal: '记', alpha: 1 });
+        if (ut.sub) {
+          ctx.fillStyle = C.paperInkSoft;
+          ctx.font = `10px ${T.font}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          _snapText(ctx, this._fitText(ctx, ut.sub, vw - 88), vw / 2 + 8, by + 35, vw - 88);
+        }
+      } else {
+        // 长夜灯下 · 无框字幕式提示（一条暖色短线 + 题字 + 说明）
+        const cy = Math.round(vh - (ut.sub ? 88 : 66) - (1 - ein) * 10);
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        _snapText(ctx, this._fitText(ctx, ut.sub, vw - 88), vw / 2 + 8, by + 35, vw - 88);
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = 'rgba(228,178,110,0.8)';
+        ctx.fillRect(Math.round(vw / 2) - 14, cy - 26, 28, 1);
+        ctx.font = `16px ${NF.title}`;
+        ctx.fillStyle = 'rgba(246,238,222,0.96)';
+        ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 8;
+        ctx.fillText(ut.text, Math.round(vw / 2), cy);
+        if (ut.sub) {
+          ctx.shadowBlur = 0;
+          ctx.font = `11px ${NF.body}`;
+          ctx.fillStyle = 'rgba(206,218,222,0.74)';
+          ctx.fillText(this._fitText(ctx, ut.sub, vw - 60), Math.round(vw / 2), cy + 22);
+        }
       }
       ctx.restore();
     }
