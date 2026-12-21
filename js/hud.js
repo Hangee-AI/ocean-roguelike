@@ -371,109 +371,43 @@ export class Hud {
 
   
   
+  // 长夜灯下 · 仪表底衬：无切角、无描边、无铆钉；一层深潭暗雾 + 左缘一盏灯线 + 底部渐隐暖线
   _plate(ctx, x, y, w, h, alpha = 0.86, r = 9) {
-    const cut = Math.min(8, Math.max(3, Math.min(w, h) * 0.32));
     ctx.save();
-    
-    inkCut(ctx, { x, y: y + 2, w, h }, cut);
-    ctx.fillStyle = tokAlpha(C.shadow, 0.34);
-    ctx.fill();
-    
     const g = ctx.createLinearGradient(0, y, 0, y + h);
-    g.addColorStop(0, tokAlpha(C.ink3, Math.min(0.98, alpha + 0.10)));
-    g.addColorStop(0.48, tokAlpha(C.tideDim, Math.min(0.97, alpha + 0.04)));
-    g.addColorStop(1, tokAlpha(C.ink2, Math.min(0.98, alpha + 0.08)));
-    inkCut(ctx, { x, y, w, h }, cut);
+    g.addColorStop(0, tokAlpha(C.ink2, Math.min(0.9, alpha * 0.78)));
+    g.addColorStop(0.55, tokAlpha(C.ink, Math.min(0.88, alpha * 0.74)));
+    g.addColorStop(1, tokAlpha(C.inkWash, Math.min(0.9, alpha * 0.8)));
     ctx.fillStyle = g;
-    ctx.fill();
-    ctx.save();
-    inkCut(ctx, { x, y, w, h }, cut);
-    ctx.clip();
-    ctx.fillStyle = tokAlpha(C.bone, 0.07);
-    ctx.fillRect(x, y, w, 1.2);
-    ctx.fillStyle = tokAlpha(C.shadow, 0.42);
-    ctx.fillRect(x, y + h - 1.4, w, 1.4);
-    
-    ctx.strokeStyle = tokAlpha(C.brass, 0.055);
-    ctx.lineWidth = 1;
-    for (let d = -h; d < w; d += 14) {
-      ctx.beginPath();
-      ctx.moveTo(x + d, y + h);
-      ctx.lineTo(x + d + h, y);
-      ctx.stroke();
-    }
-    ctx.restore();
-    
-    inkCut(ctx, { x: x + 0.5, y: y + 0.5, w: w - 1, h: h - 1 }, Math.max(0, cut - 0.5));
-    ctx.strokeStyle = tokAlpha(C.brass, 0.78);
-    ctx.lineWidth = 1.35;
-    ctx.stroke();
-    if (w >= 44 && h >= 18) {
-      inkCut(ctx, { x: x + 3.5, y: y + 3.5, w: w - 7, h: h - 7 }, Math.max(0, cut - 2.5));
-      ctx.strokeStyle = tokAlpha(C.brass, 0.22);
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      
-      ctx.strokeStyle = tokAlpha(C.brassHi, 0.72);
-      ctx.lineWidth = 1.4;
-      const bl = Math.min(7, w * 0.14), bt = Math.min(6, h * 0.24), inset = 2.2;
-      for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-        const px = sx > 0 ? x + inset : x + w - inset;
-        const py = sy > 0 ? y + inset : y + h - inset;
-        ctx.beginPath();
-        ctx.moveTo(px + sx * bl, py);
-        ctx.lineTo(px, py);
-        ctx.lineTo(px, py + sy * bt);
-        ctx.stroke();
-      }
-    }
-    if (w >= 58 && h >= 18) {
-      brassNail(ctx, x + 7, y + h / 2, 1.6, { alpha: 0.88 });
-      brassNail(ctx, x + w - 7, y + h / 2, 1.6, { alpha: 0.88 });
-    }
-    
-    if (w >= 64 && h >= 20) {
-      const n = Math.max(3, Math.min(10, Math.floor(w / 22)));
-      brassTicks(ctx, x + 10, y + h - 3, w - 20, n, { dir: 'up', len: 3.2, alpha: 0.42 });
-    }
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = tokAlpha(C.cinnabarHi, 0.86);
+    ctx.fillRect(x, y + Math.min(4, h * 0.22), 2, Math.max(2, h - Math.min(8, h * 0.44)));
+    const nl = ctx.createLinearGradient(x, 0, x + w, 0);
+    nl.addColorStop(0, tokAlpha(C.brassHi, 0.72));
+    nl.addColorStop(0.55, tokAlpha(C.brass, 0.22));
+    nl.addColorStop(1, tokAlpha(C.brass, 0));
+    ctx.fillStyle = nl;
+    ctx.fillRect(x, y + h - 1, w, 1);
     ctx.restore();
   }
 
-  
-  
+  // 长夜灯下 · 小标签：无框无钉，短灯线 + 暗雾底
   _paperTag(ctx, x, y, w, h, opts = {}) {
-    const cut = Math.min(4, Math.max(2, Math.min(w, h) * 0.26));
     const accent = opts.accent || C.brass;
     ctx.save();
     if (opts.alpha != null) ctx.globalAlpha *= opts.alpha;
-    inkCut(ctx, { x, y: y + 1.5, w, h }, cut);
-    ctx.fillStyle = tokAlpha(C.shadow, 0.36);
-    ctx.fill();
-    inkCut(ctx, { x, y, w, h }, cut);
-    ctx.fillStyle = tokAlpha(C.ink2, 0.90);
-    ctx.fill();
-    ctx.save();
-    inkCut(ctx, { x, y, w, h }, cut);
-    ctx.clip();
-    ctx.fillStyle = tokAlpha(C.bone, 0.10);
-    ctx.fillRect(x, y, w, 1.2);
-    ctx.fillStyle = tokAlpha(C.inkWash, 0.40);
-    ctx.fillRect(x, y + h - 1.4, w, 1.4);
-    ctx.restore();
-    ctx.strokeStyle = tokAlpha(accent, 0.72);
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    if (w >= 26 && h >= 14) {
-      brassNail(ctx, x + 5, y + h / 2, 1.25, { alpha: 0.82 });
-    }
-    if (opts.accent || opts.stroke) {
-      ctx.fillStyle = accent;
-      ctx.fillRect(x + 1.5, y + Math.min(4, h * 0.18), 2, Math.max(2, h - Math.min(8, h * 0.36)));
-    }
+    ctx.fillStyle = tokAlpha(C.ink, 0.66);
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = tokAlpha(accent, 0.9);
+    ctx.fillRect(x, y + Math.min(3, h * 0.22), 2, Math.max(2, h - Math.min(6, h * 0.44)));
+    const nl = ctx.createLinearGradient(x, 0, x + w, 0);
+    nl.addColorStop(0, tokAlpha(accent, 0.5));
+    nl.addColorStop(1, tokAlpha(accent, 0));
+    ctx.fillStyle = nl;
+    ctx.fillRect(x, y + h - 1, w, 1);
     ctx.restore();
   }
 
-  
   _renderOpeningCue(ctx, w, h, extra) {
     if (!extra || extra.runT == null || extra.wreck || extra.finished) return;
     const t = extra.runT;
@@ -522,27 +456,12 @@ export class Hud {
     const x = cx - s / 2, y = cy - s / 2;
     const low = hpK <= 0.3;
     ctx.save();
-    if (low) {
-      ctx.globalAlpha = 0.55 + 0.35 * Math.sin(this.time * 7);
-      inkCut(ctx, { x: x - 3, y: y - 3, w: s + 6, h: s + 6 }, 9);
-      ctx.strokeStyle = tokAlpha(C.cinnabarHi, 0.9);
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-    inkCut(ctx, { x, y: y + 2, w: s, h: s }, 7);
-    ctx.fillStyle = tokAlpha(C.shadow, 0.42);
-    ctx.fill();
-    inkCut(ctx, { x, y, w: s, h: s }, 7);
-    ctx.fillStyle = C.ink2;
-    ctx.fill();
-    ctx.strokeStyle = low ? C.cinnabarHi : tokAlpha(C.brass, 0.9);
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-    inkCut(ctx, { x: x + 3, y: y + 3, w: s - 6, h: s - 6 }, 5);
-    ctx.strokeStyle = tokAlpha(C.brass, 0.34);
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    // 长夜灯下 · 船徽：无框切角，只是一枚暗海圆徽 + 细灯环（低血转朱红脉动）
+    ctx.fillStyle = tokAlpha(C.ink, 0.6);
+    ctx.beginPath(); ctx.arc(cx, cy, rad + 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = low ? tokAlpha(C.cinnabarHi, 0.65 + 0.35 * Math.sin(this.time * 7)) : tokAlpha(C.brass, 0.78);
+    ctx.lineWidth = low ? 1.8 : 1.3;
+    ctx.beginPath(); ctx.arc(cx, cy, rad + 2.5, 0, Math.PI * 2); ctx.stroke();
     
     ctx.strokeStyle = tokAlpha(C.brass, 0.5);
     ctx.lineWidth = 1;
@@ -650,22 +569,19 @@ export class Hud {
 
   
   _gaugeFrame(ctx, x, y, w, h) {
+    // 长夜灯下 · 无框底雾，只留一条渐隐底线
     ctx.save();
-    inkCut(ctx, { x, y, w, h }, 4);
-    ctx.fillStyle = tokAlpha(C.inkWash, 0.72);
-    ctx.fill();
-    ctx.strokeStyle = tokAlpha(C.brass, 0.82);
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    brassTicks(ctx, x + 6, y + h, w - 12, 10, { dir: 'up', len: 3, alpha: 0.55 });
-    brassNail(ctx, x + 4, y + h / 2, 1.8, { alpha: 0.9 });
-    brassNail(ctx, x + w - 4, y + h / 2, 1.8, { alpha: 0.9 });
+    ctx.fillStyle = tokAlpha(C.ink, 0.42);
+    ctx.fillRect(x, y, w, h);
+    const g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, tokAlpha(C.brassHi, 0.6));
+    g.addColorStop(0.6, tokAlpha(C.brass, 0.18));
+    g.addColorStop(1, tokAlpha(C.brass, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y + h - 1, w, 1);
     ctx.restore();
   }
 
-  
-  
-  
   _rightColumn(w, h) {
     const portrait = w < 520;
     
@@ -904,34 +820,7 @@ export class Hud {
         accent: inkCol,
       });
       
-      ctx.save();
-      ctx.strokeStyle = inkCol;
-      if (style.border === 'dash') {
-        ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
-        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
-      } else if (style.border === 'dot') {
-        ctx.setLineDash([1.5, 3]); ctx.lineWidth = 1.6;
-        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
-      } else if (style.border === 'double') {
-        ctx.setLineDash([]); ctx.lineWidth = 1;
-        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
-        ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
-      } else if (style.border === 'hatch') {
-        ctx.setLineDash([]); ctx.lineWidth = 1.4;
-        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
-        ctx.save();
-        ctx.beginPath(); ctx.rect(x + 1.5, y + 1.5, w - 3, h - 3); ctx.clip();
-        ctx.lineWidth = 1; ctx.globalAlpha = 0.55;
-        for (let d = -h; d < w + h; d += 5) {
-          ctx.beginPath(); ctx.moveTo(x + d, y + h); ctx.lineTo(x + d + h, y); ctx.stroke();
-        }
-        ctx.restore();
-      } else {
-        ctx.setLineDash([]); ctx.lineWidth = 2;
-        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
-      }
-      ctx.restore();
-      
+      // 长夜灯下：状态徽记不再描框，靠左灯线颜色 + 小图标区分
       this._drawStatusIcon(ctx, st.id, x + 6 + 7, y + h / 2, 14, inkCol, atlas);
       
       ctx.save();
@@ -1276,7 +1165,9 @@ export class Hud {
 
   _addImpact(x, y, tier, src = 'ram') {
     if (this.settings && this.settings.flashScale <= 0) return;
-    if (this.effectsLevel === 'low' && tier < 2) return;
+    // 长夜灯下：低特效档也保留命中落点（降为 1 档轻量环，由 impacts 上限控数量），
+    // 不再让普通命中只剩飘字——「打到了有反馈」不依赖高画质或震屏。
+    if (this.effectsLevel === 'low' && tier > 1) tier = 1;
     const prof = hitProfile(src);
     
     if (tier === 0) {
@@ -1687,33 +1578,20 @@ export class Hud {
 
   
   _chip(ctx, x, y, w, h, gold) {
+    // 长夜灯下 · 无框提示条：暗雾 + 左灯线（警示态转朱红）
     ctx.save();
-    inkCut(ctx, { x, y: y + 1.5, w, h }, 4);
-    ctx.fillStyle = tokAlpha(C.shadow, 0.34);
-    ctx.fill();
-    inkCut(ctx, { x, y, w, h }, 4);
-    
-    ctx.fillStyle = gold ? C.tide : C.ink2;
-    ctx.fill();
-    ctx.strokeStyle = gold ? tokAlpha(C.cinnabarHi, 0.9) : tokAlpha(C.brass, 0.72);
-    ctx.lineWidth = gold ? 1.3 : 1;
-    ctx.stroke();
-    
-    ctx.strokeStyle = tokAlpha(C.brass, 0.8);
-    ctx.lineWidth = 1;
-    const L = 3.2;
-    for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-      const px = x + sx * (w / 2), py = y + sy * (h / 2);
-      ctx.beginPath();
-      ctx.moveTo(px - sx * L - sx * 1.5, py);
-      ctx.lineTo(px, py);
-      ctx.lineTo(px, py - sy * L - sy * 1.5);
-      ctx.stroke();
-    }
+    ctx.fillStyle = tokAlpha(C.ink, 0.66);
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = gold ? C.cinnabarHi : tokAlpha(C.brass, 0.85);
+    ctx.fillRect(x, y + 3, 2, Math.max(2, h - 6));
+    const g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, tokAlpha(gold ? C.cinnabarHi : C.brassHi, 0.55));
+    g.addColorStop(1, tokAlpha(gold ? C.cinnabar : C.brass, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y + h - 1, w, 1);
     ctx.restore();
   }
 
-  
   _renderMinimap(ctx, screenW, ship, mapGen, ships = null, top = 96, extra = null, wrecks = null, size = 148) {
     const T = theme();
     const recon = !!(extra && extra.recon);
@@ -2016,7 +1894,6 @@ export class Hud {
   }
 
   _renderSkill(ctx, w, h, playerId, skill, count = 1, wreck = false) {
-    const T = theme();
     const b = this.skillButton(w, h, playerId, count);
     const cd = Math.max(0, (skill && skill.cd) || 0);
     const maxCd = (skill && skill.maxCd) || ULTIMATE.maxCd;
@@ -2024,131 +1901,119 @@ export class Hud {
     const ready = !dead && cd <= 0.001;
     const k = 1 - Math.min(1, cd / maxCd);
     const pulse = 0.5 + 0.5 * Math.sin(this.skillPulse * 3.2);
-    
-    const accent = count > 1 && playerId === 1 ? E1.paper : E1.accent;
-    const accentA = count > 1 && playerId === 1 ? E1.paperA(0.95) : E1.accentA(0.95);
-
+    const accent = count > 1 && playerId === 1 ? C.bone : C.brassHi;
     ctx.save();
-    
-    if (ready) {
-      ctx.globalAlpha = 0.55 + pulse * 0.35;
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r + 3 + pulse * 1.5, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = E1.panel;
+    // 长夜灯下 · 大招键：暗雾圆盘（中心实、边缘散）+ 极细灯环 + 进度弧（无 12 刻度 / 无粗双环）
+    const g = ctx.createRadialGradient(b.x, b.y, b.r * 0.15, b.x, b.y, b.r + 2);
+    g.addColorStop(0, tokAlpha(C.ink2, 0.74));
+    g.addColorStop(0.72, tokAlpha(C.ink, 0.46));
+    g.addColorStop(1, tokAlpha(C.inkWash, 0.05));
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.arc(b.x, b.y, b.r + 2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = ready ? accent : E1.line;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    
-    ctx.save();
-    ctx.strokeStyle = tokAlpha(C.brass, 0.55);
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      const r1 = b.r - 4.5, r2 = b.r - (i % 3 === 0 ? 0.5 : 1.8);
+    if (ready) {
+      const gg = ctx.createRadialGradient(b.x, b.y, b.r * 0.4, b.x, b.y, b.r * 1.75);
+      gg.addColorStop(0, tokAlpha(accent, 0.14 + 0.13 * pulse));
+      gg.addColorStop(1, tokAlpha(accent, 0));
+      ctx.fillStyle = gg;
       ctx.beginPath();
-      ctx.moveTo(b.x + Math.cos(a) * r1, b.y + Math.sin(a) * r1);
-      ctx.lineTo(b.x + Math.cos(a) * r2, b.y + Math.sin(a) * r2);
+      ctx.arc(b.x, b.y, b.r * 1.75, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.42 + pulse * 0.32;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r + 3 + pulse * 1.2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = dead ? tokAlpha(C.boneFaint, 0.2) : ready ? tokAlpha(C.brass, 0.86) : tokAlpha(C.brassDim, 0.7);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r - 0.8, 0, Math.PI * 2);
+    ctx.stroke();
+    const rr = b.r - 4.2;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = tokAlpha(C.brass, 0.2);
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, rr, 0, Math.PI * 2);
+    ctx.stroke();
+    if (k > 0.001) {
+      ctx.strokeStyle = dead ? tokAlpha(C.boneFaint, 0.22) : ready ? C.brassHi : C.brass;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k);
       ctx.stroke();
     }
-    ctx.restore();
-
-    
     const deny = this.skillDeny[playerId] || 0;
     if (deny > 0) {
       const dk = Math.max(0, Math.min(1, deny / 0.25));
       ctx.globalAlpha = 0.5 + dk * 0.45;
-      ctx.strokeStyle = C.cinnabar;
-      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = C.cinnabarHi;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r + 2, 0, Math.PI * 2);
+      ctx.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2);
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
-
-    
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = tokAlpha(C.brass, 0.28);
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r - 2.5, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = dead ? tokAlpha(C.boneFaint, 0.22) : ready ? C.brassHi : C.brass;
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r - 2.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k);
-    ctx.stroke();
-
-    
+    // 风暴之眼：简笔一只眼 + 一道闪（细线）
     ctx.save();
     ctx.globalAlpha = dead ? 0.28 : ready ? 1 : 0.5;
-    ctx.translate(b.x, b.y);
-    ctx.scale(0.92, 0.92);
-    ctx.strokeStyle = dead ? C.boneFaint : ready ? C.brass : C.boneDim;
-    ctx.fillStyle = dead ? C.boneFaint : ready ? C.brass : C.boneDim;
-    ctx.lineWidth = 2;
-    
+    ctx.translate(b.x, b.y + 1);
+    ctx.scale(0.9, 0.9);
+    ctx.strokeStyle = dead ? C.boneFaint : ready ? C.brassHi : C.boneDim;
+    ctx.fillStyle = dead ? C.boneFaint : ready ? C.brassHi : C.boneDim;
+    ctx.lineWidth = 1.7;
     ctx.beginPath();
     ctx.moveTo(-16, 0);
-    ctx.quadraticCurveTo(0, -12, 16, 0);
-    ctx.quadraticCurveTo(0, 12, -16, 0);
+    ctx.quadraticCurveTo(0, -11, 16, 0);
+    ctx.quadraticCurveTo(0, 11, -16, 0);
     ctx.stroke();
-    
     ctx.beginPath();
-    ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+    ctx.arc(0, 0, 3.8, 0, Math.PI * 2);
     ctx.fill();
-    
     ctx.beginPath();
-    ctx.moveTo(2, 12);
-    ctx.lineTo(-3, 20);
-    ctx.lineTo(1, 20);
-    ctx.lineTo(-2, 27);
-    ctx.lineTo(7, 18);
-    ctx.lineTo(2, 18);
+    ctx.moveTo(2, 10);
+    ctx.lineTo(-3, 18);
+    ctx.lineTo(1, 18);
+    ctx.lineTo(-2, 25);
+    ctx.lineTo(7, 16);
+    ctx.lineTo(2, 16);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
 
-    
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (dead) {
       ctx.fillStyle = C.cinnabarHi;
-      ctx.font = `bold 10px ${T.font}`;
+      ctx.font = `600 10px ${FONT.body}`;
       _snapText(ctx, '沉 船', b.x, b.y - b.r + 10);
     } else if (ready) {
       ctx.fillStyle = C.brassHi;
-      ctx.font = `bold 10px ${T.font}`;
+      ctx.font = `600 10px ${FONT.body}`;
       _snapText(ctx, '就 绪', b.x, b.y - b.r + 10);
     } else {
       ctx.fillStyle = C.boneDim;
-      ctx.font = `bold 9px ${T.font}`;
+      ctx.font = `600 9px ${FONT.body}`;
       _snapText(ctx, '冷 却', b.x, b.y - b.r + 10);
       ctx.fillStyle = C.bone;
-      ctx.font = `bold 17px ${T.font}`;
+      ctx.font = `600 16px ${FONT.data}`;
       _snapText(ctx, `${Math.ceil(cd)}`, b.x, b.y + 1);
       ctx.fillStyle = C.boneDim;
-      ctx.font = `10px ${T.font}`;
+      ctx.font = `9px ${FONT.body}`;
       _snapText(ctx, '秒', b.x, b.y + 15);
     }
     const skillName = count > 1 ? `P${playerId + 1}·${ULTIMATE.name}` : ULTIMATE.name;
-    const tagW = Math.max(72, Math.min(104, Math.ceil(ctx.measureText(skillName).width) + 22));
+    ctx.font = `600 10px ${FONT.body}`;
+    const tagW = Math.max(72, Math.min(110, Math.ceil(ctx.measureText(skillName).width) + 24));
     this._paperTag(ctx, b.x - tagW / 2, b.y + b.r + 4, tagW, 18, { accent: ready ? C.brass : C.brassDim });
     ctx.fillStyle = ready ? C.bone : C.boneDim;
-    ctx.font = `bold 10px ${T.font}`;
     _snapText(ctx, skillName, b.x + 4, b.y + b.r + 13.5, tagW - 14);
     ctx.restore();
   }
 
-  
-  
-  
   evolveBannerRect(w, h, extra) {
     const portrait = w < 520;
     const evac = !!(extra && extra.evacuating && !extra.finished);
@@ -2653,13 +2518,13 @@ export class Hud {
       if (blocked(px, py)) continue;
       const k = Math.max(0, im.t / im.life);
       const near = (shipSX == null) ? 1 : 0.45 + 0.55 * Math.min(1, Math.hypot(px - shipSX, py - shipSY) / 120);
-      const r0 = im.tier >= 2 ? 7 : im.tier === 1 ? 4 : 4;
-      const r1 = (im.tier >= 2 ? 19 : im.tier === 1 ? 12 : 12) * (1.15 - k * 0.15);
+      const r0 = im.tier >= 2 ? 7 : im.tier === 1 ? 4.5 : 4;
+      const r1 = (im.tier >= 2 ? 26 : im.tier === 1 ? 17 : 15) * (1.15 - k * 0.15);
       const glyph = im.glyph || 'burst';
       const col = im.color || (im.tier >= 2 ? this._col('hit2', T.hudAccent) : this._col('hit1', C.brassHi));
       const lw = im.tier >= 2 ? 2 : 1.6;
       ctx.save();
-      ctx.globalAlpha = k * k * near * (im.tier >= 2 ? 0.95 : im.tier === 1 ? 0.72 : 0.68);
+      ctx.globalAlpha = Math.min(1, k * 1.25) * near * (im.tier >= 2 ? 1.0 : im.tier === 1 ? 0.9 : 0.84);
       ctx.strokeStyle = col;
       ctx.fillStyle = col;
       ctx.lineWidth = lw;
@@ -2756,6 +2621,28 @@ export class Hud {
           ctx.stroke();
         }
       }
+      // 长夜灯下 · 命中亮点：白热核心一闪 + 四向溅射短线（每一击都有落点，不靠震屏）
+      const ck = Math.max(0, (k - 0.35) / 0.65);
+      if (ck > 0) {
+        ctx.globalAlpha = ck * near;
+        ctx.fillStyle = '#fff6dc';
+        ctx.beginPath();
+        ctx.arc(px, py, (im.tier >= 2 ? 5.2 : im.tier === 1 ? 3.8 : 2.8) * (0.6 + 0.4 * ck), 0, Math.PI * 2);
+        ctx.fill();
+        if (im.tier >= 1) {
+          ctx.strokeStyle = '#fff2cf';
+          ctx.lineWidth = im.tier >= 2 ? 1.8 : 1.3;
+          ctx.globalAlpha = ck * near * 0.9;
+          const ra = r1 * (1.35 - 0.35 * ck);
+          for (let i = 0; i < 4; i++) {
+            const a = im.seed + i * Math.PI / 2 + (1 - k) * 0.6;
+            ctx.beginPath();
+            ctx.moveTo(px + Math.cos(a) * (r0 * 0.9), py + Math.sin(a) * (r0 * 0.9));
+            ctx.lineTo(px + Math.cos(a) * ra, py + Math.sin(a) * ra);
+            ctx.stroke();
+          }
+        }
+      }
       ctx.restore();
     }
     for (const m of this.eliteMarks) {
@@ -2793,27 +2680,29 @@ export class Hud {
       ctx.save();
       ctx.globalAlpha = Math.min(1, fl.t / (life * 0.5));
       ctx.fillStyle = fl.color;
-      ctx.font = `bold ${fl.size}px ${T.font}`;
+      // 伤害数字走 Cinzel（数字）/ 文楷（带汉字的暴击与标题）
+      ctx.font = `${fl.crit || fl.title ? '600' : '700'} ${fl.size}px ${fl.crit || fl.title ? FONT.display : FONT.data}`;
       ctx.textAlign = 'center';
       ctx.translate(item.px, item.py);
       if (sc !== 1) ctx.scale(sc, sc);
       
       if (fl.crit || fl.title) {
+        // 长夜灯下 · 暴击字幕：无框无圆角，暗雾一横 + 左朱红/暖灯一竖 + 底部渐隐线；
+        // 整块上提，把命中落点与白热核心让出来（打到了看得见）。
+        ctx.translate(0, -Math.round(fl.size * 0.92));
         const tw = ctx.measureText(fl.text).width;
-        const pad = fl.title ? 6 : 4;
-        const bx = -tw / 2 - pad, by = -fl.size - 3, bw2 = tw + pad * 2, bh2 = fl.size + 6;
-        ctx.fillStyle = fl.title ? tokAlpha(C.inkWash, 0.72) : tokAlpha(C.inkWash, 0.74);
-        ctx.beginPath();
-        ctx.moveTo(bx + 3, by);
-        ctx.arcTo(bx + bw2, by, bx + bw2, by + bh2, 3);
-        ctx.arcTo(bx + bw2, by + bh2, bx, by + bh2, 3);
-        ctx.arcTo(bx, by + bh2, bx, by, 3);
-        ctx.arcTo(bx, by, bx + bw2, by, 3);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = fl.crit ? tokAlpha(C.brassHi, 0.85) : tokAlpha(C.waveHi, 0.5);
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        const pad = fl.title ? 9 : 7;
+        const bx = -tw / 2 - pad, by = -fl.size - 4, bw2 = tw + pad * 2, bh2 = fl.size + 8;
+        ctx.fillStyle = tokAlpha(C.ink, 0.66);
+        ctx.fillRect(bx, by, bw2, bh2);
+        ctx.fillStyle = fl.title ? tokAlpha(C.brassHi, 0.95) : tokAlpha(C.cinnabar, 0.95);
+        ctx.fillRect(bx, by + 2, 2, bh2 - 4);
+        const bl = ctx.createLinearGradient(bx, 0, bx + bw2, 0);
+        bl.addColorStop(0, tokAlpha(C.brass, 0.5));
+        bl.addColorStop(0.7, tokAlpha(C.brass, 0.12));
+        bl.addColorStop(1, tokAlpha(C.brass, 0));
+        ctx.fillStyle = bl;
+        ctx.fillRect(bx, by + bh2 - 1, bw2, 1);
         ctx.fillStyle = fl.color;
       }
       
@@ -3036,16 +2925,20 @@ export class Hud {
     ctx.save();
     ctx.globalAlpha = 0.96;
     
-    inkCut(ctx, { x, y, w: bw, h: bh }, 5);
-    ctx.fillStyle = tokAlpha(C.ink2, 0.9);
-    ctx.fill();
-    ctx.strokeStyle = active ? C.brassHi : tokAlpha(C.brass, 0.55);
-    ctx.lineWidth = active ? 1.6 : 1;
-    ctx.stroke();
+    // 长夜灯下 · 潮涌计时：无框暗雾 + 左灯线
+    ctx.fillStyle = tokAlpha(C.ink, 0.72);
+    ctx.fillRect(x, y, bw, bh);
+    ctx.fillStyle = active ? C.brassHi : (cooling ? tokAlpha(C.boneFaint, 0.7) : tokAlpha(C.wave, 0.9));
+    ctx.fillRect(x, y + 4, 2, bh - 8);
+    const sl = ctx.createLinearGradient(x, 0, x + bw, 0);
+    sl.addColorStop(0, tokAlpha(active ? C.brassHi : C.brass, 0.6));
+    sl.addColorStop(1, tokAlpha(C.brass, 0));
+    ctx.fillStyle = sl;
+    ctx.fillRect(x, y + bh - 1, bw, 1);
     
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.font = `bold 10px ${T2.font}`;
+    ctx.font = `600 11px ${FONT.body}`;
     const label = active ? `潮涌 · ${Math.max(0, s.activeT || 0).toFixed(1)}s`
       : cooling ? `退潮 · ${Math.max(0, s.cd || 0).toFixed(1)}s`
         : `潮涌 ${Math.min(threshold, s.meter || 0)}/${threshold}`;
@@ -3053,8 +2946,8 @@ export class Hud {
     _snapText(ctx, label, x + 8, y + 11);
     
     ctx.textAlign = 'right';
-    ctx.fillStyle = tokAlpha(C.bone, 0.68);
-    ctx.font = `bold 9px ${T2.font}`;
+    ctx.fillStyle = tokAlpha(C.bone, 0.62);
+    ctx.font = `600 10px ${FONT.data}`;
     _snapText(ctx, `×${s.count || 0}/${s.max || 3}`, x + bw - 8, y + 11);
     
     const gx = x + 8, gy = y + 19, gw = bw - 16, gh = 8;
@@ -3077,16 +2970,14 @@ export class Hud {
       const fa = Math.min(1, this.surgeFlash / 0.2) * Math.min(1, (1 - this.surgeFlash) / 0.15 + 0.25);
       const fw = 62, fx = x + bw - fw, fy = y - 19;
       ctx.globalAlpha = Math.max(0, fa) * 0.96;
-      inkCut(ctx, { x: fx, y: fy, w: fw, h: 17 }, 4);
-      ctx.fillStyle = tokAlpha(C.ink2, 0.94);
-      ctx.fill();
-      ctx.strokeStyle = tokAlpha(C.brassHi, 0.85);
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
+      ctx.fillStyle = tokAlpha(C.ink, 0.8);
+      ctx.fillRect(fx, fy, fw, 17);
       ctx.fillStyle = C.brassHi;
-      ctx.font = `bold 10px ${T2.font}`;
+      ctx.fillRect(fx, fy + 2, fw, 1);
+      ctx.fillStyle = C.brassHi;
+      ctx.font = `600 11px ${FONT.body}`;
       ctx.textAlign = 'center';
-      _snapText(ctx, '潮 涌 ！', fx + fw / 2, fy + 9);
+      _snapText(ctx, '潮 涌 ！', fx + fw / 2, fy + 10);
     }
     ctx.restore();
     this._surgeScreen = { x, y: y - (this.surgeFlash > 0 ? 19 : 0), w: bw, h: bh + (this.surgeFlash > 0 ? 19 : 0) };
@@ -3144,13 +3035,14 @@ export class Hud {
   
   
   _renderCombo(ctx, w, anchor = null) {
-    const T = theme();
+    // 长夜灯下 · 连杀：无框无描边。字幕式右对齐大字 + 一条渐隐灯线；狂怒/神话转朱红
     this._comboScreen = null;
     if (this.hideBanner || this.evo) return;
     const hot = this.combo >= 10;
     const fury = this.combo >= 25;
     const myth = this.combo >= 50;
     const label = myth ? '无双' : fury ? '屠戮' : hot ? '血战' : '连杀';
+    const tone = myth ? C.cinnabarHi : fury ? C.cinnabarHi : hot ? C.brassHi : C.boneDim;
     
     if (this.comboFlash > 0) {
       const a = Math.min(1, this.comboFlash / 0.18) * Math.min(1, (0.9 - this.comboFlash) / 0.12);
@@ -3161,16 +3053,20 @@ export class Hud {
       ctx.translate(w / 2, fy);
       ctx.scale(scale, scale);
       ctx.textAlign = 'center';
-      ctx.font = `bold 21px ${T.font}`;
+      ctx.textBaseline = 'middle';
+      ctx.font = `600 26px ${FONT.display}`;
       const text = `${this.comboFlashLabel} ×${this.comboTier}`;
       const tw = ctx.measureText(text).width;
-      ctx.fillStyle = E1.bg;
-      ctx.fillRect(-tw / 2 - 14, -15, tw + 28, 28);
-      ctx.strokeStyle = myth ? E1.danger : E1.paperA(0.8);
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(-tw / 2 - 13.5, -14.5, tw + 27, 27);
-      ctx.fillStyle = E1.paper;
-      _snapText(ctx, text, 0, 7);
+      ctx.fillStyle = tokAlpha(C.inkWash, 0.55);
+      ctx.fillRect(-tw / 2 - 22, -19, tw + 44, 38);
+      ctx.fillStyle = C.bone;
+      _snapText(ctx, text, 0, 1);
+      const lg = ctx.createLinearGradient(-tw / 2, 0, tw / 2, 0);
+      lg.addColorStop(0, tokAlpha(C.brassHi, 0));
+      lg.addColorStop(0.5, tokAlpha(C.brassHi, 0.9));
+      lg.addColorStop(1, tokAlpha(C.brassHi, 0));
+      ctx.fillStyle = lg;
+      ctx.fillRect(-tw / 2, 20, tw, 1.5);
       ctx.restore();
     }
     
@@ -3183,25 +3079,27 @@ export class Hud {
     ctx.scale(pop, pop);
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.font = `bold 11px ${T.font}`;
+    ctx.font = `600 ${hot ? 17 : 14}px ${FONT.display}`;
     const text = `${label} ×${this.combo}`;
     const tw = ctx.measureText(text).width;
-    const bw = tw + 18, bh = 19;
-    ctx.fillStyle = myth ? E1.dangerA(0.22) : fury ? E1.dangerA(0.16) : hot ? E1.paperA(0.12) : tokAlpha(C.ink2, 0.86);
+    const bw = tw + 14, bh = hot ? 24 : 20;
+    ctx.fillStyle = tokAlpha(C.inkWash, 0.42);
     ctx.fillRect(-bw, -bh / 2, bw, bh);
-    ctx.strokeStyle = myth ? E1.danger : hot ? E1.paperA(0.6) : E1.line;
-    ctx.lineWidth = myth ? 1.6 : 1;
-    ctx.strokeRect(-bw + 0.5, -bh / 2 + 0.5, bw - 1, bh - 1);
-    ctx.fillStyle = myth ? E1.danger : hot ? E1.paper : E1.accent;
-    _snapText(ctx, text, -9, 1);
+    ctx.fillStyle = tone;
+    _snapText(ctx, text, -6, 1);
+    // 左侧灯线随连杀升级
+    ctx.fillStyle = myth ? C.cinnabarHi : (hot ? C.cinnabarHi : tokAlpha(C.brass, 0.85));
+    ctx.fillRect(-bw, -bh / 2 + 3, 2, bh - 6);
     const k = Math.max(0, this.comboT / FEEL.combo.window);
-    ctx.fillStyle = myth ? E1.danger : hot ? E1.paperA(0.72) : E1.accentA(0.6);
-    ctx.fillRect(-bw + 1, bh / 2 - 2, (bw - 2) * k, 1.5);
+    const lg = ctx.createLinearGradient(-bw, 0, -bw + bw * k, 0);
+    lg.addColorStop(0, tokAlpha(tone, 0.9));
+    lg.addColorStop(1, tokAlpha(tone, 0.15));
+    ctx.fillStyle = lg;
+    ctx.fillRect(-bw, bh / 2 - 1, bw * k, 1.5);
     this._comboScreen = { x: anchor.x - bw, y: anchor.y - bh / 2, w: bw, h: bh };
     ctx.restore();
   }
 
-  
   _renderKillFeed(ctx, w, top = 219, rightX = w - 24) {
     if (!this.feed.length || this.hideBanner || this.evo || this.bossIntro || this._bossOn) return;
     const T = theme();
@@ -3294,12 +3192,15 @@ export class Hud {
       by = Math.max(12, (L && L.leftBottom ? L.leftBottom + 12 : 12));
     }
     
-    let bfs = Math.max(10, Math.round((portrait ? 10 : 12) * this._scale()));
-    ctx.font = `bold ${bfs}px ${T.font}`;
+    const dangerBanner = /巨兽|母巢|风暴|撤离|危险/.test(b.text);
+    const bFace = (isTip && !dangerBanner) ? FONT.body : FONT.display;
+    const bWeight = dangerBanner ? 600 : 500;
+    let bfs = Math.max(10, Math.round((portrait ? 11 : (dangerBanner ? 15 : 12)) * this._scale()));
+    ctx.font = `${bWeight} ${bfs}px ${bFace}`;
     let lines = this._wrapLines(ctx, b.text, maxTextW, maxLines);
     while (bfs > 10 && lines.some((ln) => ctx.measureText(ln).width > maxTextW)) {
       bfs--;
-      ctx.font = `bold ${bfs}px ${T.font}`;
+      ctx.font = `${bWeight} ${bfs}px ${bFace}`;
       lines = this._wrapLines(ctx, b.text, maxTextW, maxLines);
     }
     const lh = bfs + 4;
@@ -3307,7 +3208,6 @@ export class Hud {
     const tw = Math.max(...lines.map((ln) => ctx.measureText(ln).width));
     const bw = Math.min(maxBoxW, tw + 32);
     const bx = cx - bw / 2;
-    const dangerBanner = /巨兽|母巢|风暴|撤离|危险/.test(b.text);
     this._paperTag(ctx, bx, by, bw, bh, {
       fill: dangerBanner ? C.paperHi : C.paper,
       stroke: dangerBanner ? tokAlpha(C.cinnabar, 0.9) : tokAlpha(C.paperShadow, 0.95),
@@ -3321,7 +3221,7 @@ export class Hud {
     this._lastBannerRect = { x: bx, y: by, w: bw, h: bh, tip: isTip, text: b.text || '' };
     ctx.fillStyle = dangerBanner ? C.cinnabarHi : C.bone;
     for (let i = 0; i < lines.length; i++) {
-      _snapText(ctx, lines[i], cx + 4, by + 4 + lh * i + lh / 2);
+      _snapText(ctx, lines[i], cx, by + 4 + lh * i + lh / 2);
     }
     ctx.restore();
   }
@@ -3697,9 +3597,46 @@ export class Hud {
     const a = this.anomaly;
     if (!a) return;
     const T = theme();
+    if (w < 760) {
+      // 长夜灯下 · 窄屏：异象只保留一行字幕贴右上角，不压升级标题与卡面
+      const label = `潮汐异象 · ${a.name || ''}`;
+      ctx.save();
+      ctx.font = `600 10px ${FONT.body}`;
+      const tw = Math.min(w - 24, ctx.measureText(label).width + 22);
+      const x0 = w - tw - 8, y0 = 10;
+      this._paperTag(ctx, x0, y0, tw, 20, { accent: a.color || C.brass });
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = a.color || C.brassHi;
+      _snapText(ctx, label, x0 + tw / 2 + 1, y0 + 11, tw - 12);
+      ctx.restore();
+      return;
+    }
+    if (w >= 760 && h < 500) {
+      // 长夜灯下 · 超扁横屏：异象并入标题栏，做一行无框字幕（不压卡面）
+      let label = `异象 · ${a.name || ''} — ${a.line || ''}`;
+      const x0 = Math.round(w * 0.32);
+      const avail = Math.max(120, w - x0 - 190);
+      ctx.save();
+      ctx.font = `600 10px ${FONT.body}`;
+      if (ctx.measureText(label).width > avail) {
+        while (label.length > 4 && ctx.measureText(label + '…').width > avail) label = label.slice(0, -1);
+        label += '…';
+      }
+      ctx.fillStyle = a.color || C.brassHi;
+      ctx.fillRect(x0, 15, 2, 13);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = a.color || C.brassHi;
+      _snapText(ctx, label, x0 + 8, 22, avail);
+      ctx.restore();
+      return;
+    }
     const tiny = w < 520 && h < 620;
-    const x = tiny ? 6 : 14;
-    const y = tiny ? 8 : 12;
+    // 长夜灯下：宽屏时把异象提示挪到标题与右上角构筑计数之间的留白，窄屏则压在标题下方
+    const wideGap = !tiny && w >= 760;
+    const x = tiny ? 8 : (wideGap ? Math.round(Math.min(w * 0.34, 440)) : 16);
+    const y = tiny ? (h < 470 ? 44 : 64) : (wideGap ? 22 : 92);
     const maxW = tiny ? 96 : Math.min(Math.max(180, w - 28), 244);
     ctx.save();
     if (tiny) {
@@ -3950,6 +3887,18 @@ export class Hud {
     vg.addColorStop(0, tokAlpha(C.inkWash, 0));
     vg.addColorStop(1, tokAlpha(C.inkWash, va));
     ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, w, h);
+    // 长夜灯下 · 海面夜色罩染：先冷蓝正片叠底（压掉白昼青绿、保留角色与敌鱼轮廓），再叠深夜墨
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = 'rgb(150,178,204)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+    const ng = ctx.createLinearGradient(0, 0, 0, h);
+    ng.addColorStop(0, tokAlpha(C.ink, 0.56));
+    ng.addColorStop(0.5, tokAlpha(C.ink, 0.42));
+    ng.addColorStop(1, tokAlpha(C.inkWash, 0.62));
+    ctx.fillStyle = ng;
     ctx.fillRect(0, 0, w, h);
     this._renderWeather(ctx, w, h, extra);
     this._renderAnomalyOverlay(ctx, w, h);

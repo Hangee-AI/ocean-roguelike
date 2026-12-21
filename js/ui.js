@@ -1,12 +1,12 @@
 
 
-import { COLOR as C, alpha } from './design/tokens.js';
+import { COLOR as C, alpha, FONT } from './design/tokens.js';
 import { InkCard, PaperCard, PrimaryButton, SecondaryButton, cutPath, seal as drawSeal } from './design/components.js';
 
-const BRASS_RGB = [217, 164, 65];
-const BONE_RGB = [240, 230, 210];
-const CINNABAR_RGB = [201, 75, 58];
-const WAVE_RGB = [74, 158, 147];
+const BRASS_RGB = [217, 162, 92];
+const BONE_RGB = [241, 232, 214];
+const CINNABAR_RGB = [198, 71, 47];
+const WAVE_RGB = [94, 147, 166];
 
 export const E1 = Object.freeze({
   bg: C.ink,
@@ -145,12 +145,13 @@ export function drawCard(ctx, x, y, w, h, opts = {}) {
 
 export function drawDivider(ctx, x, y, w, a = 0.28) {
   ctx.save();
-  ctx.fillStyle = alpha(C.brass, a * 0.9);
+  const g = ctx.createLinearGradient(x, 0, x + w, 0);
+  g.addColorStop(0, alpha(C.brass, a * 0.9));
+  g.addColorStop(1, alpha(C.brass, 0));
+  ctx.fillStyle = g;
   ctx.fillRect(Math.round(x), Math.round(y), Math.max(0, w), 1);
   ctx.restore();
 }
-
-
 export function drawButton(ctx, b, label, opts = {}) {
   const style = opts.style || 'ghost';
   const disabled = !!opts.disabled || style === 'disabled';
@@ -169,9 +170,9 @@ export function drawButton(ctx, b, label, opts = {}) {
 export function drawTag(ctx, text, x, y, opts = {}) {
   const size = opts.size || 10;
   const tone = opts.tone || 'accent';
-  const col = tone === 'danger' ? C.cinnabar : tone === 'paper' ? C.brassHi : tone === 'dim' ? C.boneFaint : C.brass;
+  const col = tone === 'danger' ? C.cinnabarHi : tone === 'paper' ? C.brassHi : tone === 'dim' ? C.boneFaint : C.brassHi;
   ctx.save();
-  ctx.font = `bold ${size}px ${opts.font || "'Noto Serif CJK SC', 'Songti SC', Georgia, serif"}`;
+  ctx.font = `600 ${size}px ${opts.font || FONT.body}`;
   const tw = Math.ceil(ctx.measureText(String(text)).width);
   const padX = opts.padX == null ? 6 : opts.padX;
   const h = opts.h || (size + 7);
@@ -179,37 +180,32 @@ export function drawTag(ctx, text, x, y, opts = {}) {
   let bx = x;
   if (opts.align === 'right') bx = x - w;
   else if (opts.align === 'center') bx = x - w / 2;
-  cutPath(ctx, { x: bx + 0.5, y: y + 0.5, w: w - 1, h: h - 1 }, Math.min(4, h * 0.3));
-  ctx.fillStyle = tone === 'danger' ? alpha(C.cinnabar, 0.16) : tone === 'paper' ? alpha(C.brass, 0.16) : alpha(C.brass, 0.12);
-  ctx.fill();
-  ctx.strokeStyle = tone === 'danger' ? alpha(C.cinnabar, 0.75) : alpha(C.brass, 0.55);
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  // 长夜灯下 · 标签 = 一个小方点 + 文字（无底框、无圆角）
   ctx.fillStyle = col;
-  ctx.textAlign = 'center';
+  ctx.fillRect(Math.round(bx + 1), Math.round(y + h / 2 - size * 0.3), Math.max(3, size * 0.32), Math.max(3, size * 0.32));
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(text), bx + w / 2, y + h / 2 + 0.5);
+  ctx.fillText(String(text), Math.round(bx + padX + size * 0.2), Math.round(y + h / 2 + 0.5));
   ctx.restore();
   return w;
 }
-
 export function drawBar(ctx, x, y, w, h, ratio, opts = {}) {
   const k = Math.max(0, Math.min(1, Number(ratio) || 0));
   const fill = opts.fill || (opts.danger ? C.cinnabar : C.wave);
   ctx.save();
-  ctx.fillStyle = opts.track || C.ink;
+  ctx.fillStyle = opts.track || alpha(C.inkWash, 0.78);
   ctx.fillRect(x, y, w, h);
   if (k > 0) {
+    const fw = Math.max(1, w * k);
     ctx.fillStyle = fill;
-    ctx.fillRect(x + 1, y + 1, Math.max(0, (w - 2) * k), Math.max(0, h - 2));
+    ctx.fillRect(x, y, fw, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fillRect(x, y, fw, 1);
   }
-  ctx.strokeStyle = opts.stroke || alpha(C.brass, 0.68);
-  ctx.lineWidth = 1;
-  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  ctx.fillStyle = opts.stroke || alpha(C.brass, 0.30);
+  ctx.fillRect(x, y + h, w, 1);
   ctx.restore();
 }
-
-
 export function hitBox(b, x, y, pad = 0, min = 0) {
   if (!b) return false;
   let left = b.x - pad, right = b.x + b.w + pad;

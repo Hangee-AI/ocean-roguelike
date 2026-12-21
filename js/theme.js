@@ -10,17 +10,17 @@ function rgba(rgb, a) {
   return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
 }
 
-const BRASS_RGB = [217, 164, 65];
-const WAVE_RGB = [74, 158, 147];
-const CINNABAR_RGB = [201, 75, 58];
+const BRASS_RGB = [217, 162, 92];
+const WAVE_RGB = [94, 147, 166];
+const CINNABAR_RGB = [198, 71, 47];
 
 const INK_BASE = {
   radius: 4,
   dark: true,
   shadow: false,
   
-  scrim: alpha(C.inkWash, 0.94),
-  scrimSoft: alpha(C.inkWash, 0.80),
+  scrim: alpha(C.inkWash, 0.86),
+  scrimSoft: alpha(C.inkWash, 0.70),
   panel: C.ink2,
   panelHi: C.tide,
   row: C.ink,

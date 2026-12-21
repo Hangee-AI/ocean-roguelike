@@ -546,27 +546,20 @@ export class Result {
     return lines;
   }
 
+  // 长夜灯下 · 无框标签：暗雾底 + 左灯线 + 底部渐隐线（不再切角、不再描边、不钉铆钉）
   _paperTag(ctx, x, y, w, h, opts = {}) {
-    const cut = Math.min(4, Math.max(2, Math.min(w, h) * 0.26));
-    inkCut(ctx, { x, y: y + 1.5, w, h }, cut);
-    ctx.fillStyle = tokAlpha(C.shadow, 0.26);
-    ctx.fill();
-    inkCut(ctx, { x, y, w, h }, cut);
-    ctx.fillStyle = opts.fill || C.paperHi;
-    ctx.fill();
-    ctx.strokeStyle = opts.stroke || tokAlpha(C.paperShadow, 0.95);
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    if (opts.accent) {
-      ctx.fillStyle = opts.accent;
-      ctx.fillRect(x + 1.5, y + Math.min(4, h * 0.18), 2, Math.max(2, h - Math.min(8, h * 0.36)));
-    }
-    if (w >= 26 && h >= 14) brassNail(ctx, x + 5, y + h / 2, 1.2, { alpha: 0.9 });
-    if (opts.ticks && w >= 56) {
-      brassTicks(ctx, x + 10, y + h - 2, w - 20, Math.max(4, Math.min(10, Math.floor(w / 36))), {
-        dir: 'up', len: 2.4, alpha: 0.42,
-      });
-    }
+    const accent = opts.accent || opts.stroke || C.brass;
+    ctx.save();
+    ctx.fillStyle = tokAlpha(C.ink, 0.62);
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = accent;
+    ctx.fillRect(x, y + Math.min(3, h * 0.22), 2, Math.max(2, h - Math.min(6, h * 0.44)));
+    const g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, tokAlpha(accent, 0.5));
+    g.addColorStop(1, tokAlpha(accent, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y + h - 1, w, 1);
+    ctx.restore();
   }
 
   _drawIcon(ctx, id, cx, cy, size, color) {
@@ -1054,11 +1047,6 @@ export class Result {
           borderAlpha: 0.82,
         });
       }
-    }
-    if (this._mainRow) {
-      brassTicks(ctx, this._mainRow.x + 10, this._mainRow.y + this._mainRow.h + 5, this._mainRow.w - 20, 12, {
-        dir: 'down', len: 3, alpha: 0.45,
-      });
     }
 
     ctx.restore();

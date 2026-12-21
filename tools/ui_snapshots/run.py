@@ -178,7 +178,14 @@ def start_server(root: pathlib.Path):
 
 
 def launch(pw):
+    import os
     args = ["--no-sandbox", "--disable-dev-shm-usage", "--enable-unsafe-swiftshader"]
+    for exe in (os.environ.get("P24_CHROMIUM"), "/usr/local/bin/chromium"):
+        if exe and os.path.exists(exe):
+            try:
+                return pw.chromium.launch(executable_path=exe, headless=True, args=args)
+            except Exception:
+                pass
     try:
         return pw.chromium.launch(channel="chrome", headless=True, args=args)
     except Exception:

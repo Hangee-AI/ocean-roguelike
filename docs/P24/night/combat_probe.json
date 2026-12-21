@@ -1,0 +1,40 @@
+{
+ "cases": {
+  "volley": {
+   "impacts": 3,
+   "floaters": 6,
+   "tiers": [
+    0,
+    0,
+    0
+   ],
+   "shot": "combat_volley.png"
+  },
+  "heavy": {
+   "impacts": 3,
+   "floaters": 4,
+   "tiers": [
+    1,
+    1,
+    0
+   ],
+   "texts": [
+    "暴击 46",
+    "暴击 88",
+    "22",
+    "+1"
+   ],
+   "shot": "combat_heavy.png"
+  },
+  "kill": {
+   "impacts": 1,
+   "floaters": 2,
+   "tiers": [
+    1
+   ],
+   "combo": null,
+   "shot": "combat_kill.png"
+  }
+ },
+ "errors": []
+}

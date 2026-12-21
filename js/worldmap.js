@@ -526,25 +526,25 @@ export class WorldMap {
       snapText(ctx, '五片海 · 一条航路 · 奇观与异象', pad + 2, 58);
     }
 
+    // 长夜灯下 · 字幕式页签：无底框，选中 = 亮字 + 暖色灯线
     for (const t of this.tabs) {
       const active = this.mode === t.id;
       const press = this.pressed === t.id;
       if (active) {
-        PaperCard(ctx, t, {
-          cut: 7, active: true, pressed: press, fill: C.paperHi, stroke: C.cinnabar,
-          grainLines: 5, stains: 1, nails: false, shadow: true,
-        });
-      } else {
-        InkCard(ctx, t, {
-          cut: 7, pressed: press, fill: C.ink2, stroke: alpha(C.brass, 0.45),
-          innerLine: false, nails: false, shadow: false, grain: false,
-        });
+        const tg = ctx.createLinearGradient(t.x, 0, t.x + t.w, 0);
+        tg.addColorStop(0, alpha(C.brass, 0.16)); tg.addColorStop(1, alpha(C.brass, 0.02));
+        ctx.fillStyle = tg;
+        ctx.fillRect(t.x, t.y, t.w, t.h);
       }
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = active ? C.paperInk : C.boneDim;
-      ctx.font = `bold ${this.portrait ? 13 : 13}px ${FONT.body}`;
+      ctx.fillStyle = active ? C.bone : (press ? C.brassHi : alpha(C.boneDim, 0.68));
+      ctx.font = `${active ? '600 ' : ''}${this.portrait ? 13 : 14}px ${active ? FONT.display : FONT.body}`;
       snapText(ctx, t.label, t.x + t.w / 2, t.y + t.h / 2 + 1);
+      if (active) {
+        ctx.fillStyle = C.brassHi;
+        ctx.fillRect(t.x + 8, t.y + t.h - 2, t.w - 16, 2);
+      }
     }
 
     SecondaryButton(ctx, this.backRect, {
@@ -563,9 +563,9 @@ export class WorldMap {
       const mx = (ax + bx) / 2, my = (ay + by) / 2 + ((i % 2) ? 18 : -18);
       ctx.save();
       ctx.lineCap = 'round';
-      ctx.strokeStyle = alpha(C.paperInkSoft, 0.38);
-      ctx.lineWidth = 2;
-      ctx.setLineDash([5, 6]);
+      ctx.strokeStyle = alpha(C.brass, 0.36);
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([2, 7]);
       ctx.lineDashOffset = -this.time * 8;
       ctx.beginPath();
       ctx.moveTo(ax, ay);
@@ -594,22 +594,25 @@ export class WorldMap {
 
   _renderRouteBoard(ctx) {
     const mr = this.mapRect;
-    PaperCard(ctx, mr, {
-      cut: 10, fill: C.paper, stroke: alpha(C.paperShadow, 0.95),
-      innerLine: true, grainLines: 14, stains: 3, nails: false, shadow: true,
-    });
+    // 长夜灯下 · 海图：无卡片无切角，只有一层深潭水色 + 极淡的冷色经纬虚线
     ctx.save();
-    cutPath(ctx, { x: mr.x + 3, y: mr.y + 3, w: mr.w - 6, h: mr.h - 6 }, 7);
-    ctx.clip();
-    
-    ctx.strokeStyle = alpha(C.paperShadow, 0.32);
+    const mg = ctx.createLinearGradient(0, mr.y, 0, mr.y + mr.h);
+    mg.addColorStop(0, alpha(C.ink2, 0.0));
+    mg.addColorStop(0.5, alpha(C.ink2, 0.34));
+    mg.addColorStop(1, alpha(C.inkWash, 0.36));
+    ctx.fillStyle = mg;
+    ctx.fillRect(mr.x, mr.y, mr.w, mr.h);
+    ctx.beginPath(); ctx.rect(mr.x, mr.y, mr.w, mr.h); ctx.clip();
+    ctx.strokeStyle = alpha(C.wave, 0.085);
     ctx.lineWidth = 1;
-    for (let x = mr.x + 22; x < mr.x + mr.w; x += 44) {
+    ctx.setLineDash([2, 7]);
+    for (let x = mr.x + 32; x < mr.x + mr.w; x += 56) {
       ctx.beginPath(); ctx.moveTo(x, mr.y); ctx.lineTo(x, mr.y + mr.h); ctx.stroke();
     }
-    for (let y = mr.y + 22; y < mr.y + mr.h; y += 44) {
+    for (let y = mr.y + 28; y < mr.y + mr.h; y += 48) {
       ctx.beginPath(); ctx.moveTo(mr.x, y); ctx.lineTo(mr.x + mr.w, y); ctx.stroke();
     }
+    ctx.setLineDash([]);
     
     this._drawRouteLines(ctx, this.routeCards);
 
@@ -665,14 +668,19 @@ export class WorldMap {
     const tiny = card.w < 124;
     const x = card.x, y = card.y + (press ? 1 : 0), w = card.w, h = card.h;
 
-    PaperCard(ctx, { x, y, w, h }, {
-      cut: 8, pressed: press, active: selected,
-      fill: selected ? C.paperHi : (status.unlocked ? C.paper : C.paperDim),
-      stroke: selected ? C.cinnabar : (status.unlocked ? alpha(C.paperShadow, 0.95) : alpha(C.cinnabar, 0.55)),
-      grainLines: compact ? 4 : 7, stains: 1,
-      nails: selected, nailR: 2.2, shadow: !press,
-      lineWidth: selected ? 1.8 : 1.1,
-    });
+    // 长夜灯下 · 航路节点：无框无切角；选中 = 左缘朱红 + 暖线，未解锁 = 压暗
+    ctx.save();
+    ctx.fillStyle = selected ? alpha(C.tide, 0.86) : (status.unlocked ? alpha(C.ink2, 0.6) : alpha(C.inkWash, 0.5));
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = selected ? alpha(C.cinnabar, 0.95) : (status.unlocked ? alpha(C.brass, 0.62) : alpha(C.cinnabar, 0.38));
+    ctx.fillRect(x, y + 5, 2, Math.max(6, h - 10));
+    const nl = ctx.createLinearGradient(x, 0, x + w, 0);
+    nl.addColorStop(0, alpha(selected ? C.brassHi : C.brass, selected ? 0.66 : 0.30));
+    nl.addColorStop(0.7, alpha(C.brass, 0.12));
+    nl.addColorStop(1, alpha(C.brass, 0));
+    ctx.fillStyle = nl;
+    ctx.fillRect(x, y + h - 1, w, 1);
+    ctx.restore();
     if (selected) {
       
       seal(ctx, x + w - (compact ? 14 : 16), y + (compact ? 14 : 16), compact ? 20 : 24, '启', { alpha: 0.95, rotate: -0.04 });
@@ -707,7 +715,7 @@ export class WorldMap {
 
     if (compact) {
       const tinyH = h < 64;
-      const wonderY = y + pad + (tinyH ? 21 : 24);
+      const wonderY = y + pad + Math.max(tinyH ? 21 : 24, (badge >= 16 ? badge : 0) + 11);
       ctx.fillStyle = C.brassDeep;
       ctx.font = `${tinyH ? 8 : 9}px ${FONT.body}`;
       if (spec) clipText(ctx, `奇观 · ${spec.name}`, x + pad, wonderY, w - pad * 2);
@@ -730,19 +738,19 @@ export class WorldMap {
       return;
     }
 
-    ctx.fillStyle = C.brassDeep;
+    ctx.fillStyle = alpha(C.brass, 0.9);
     ctx.font = `10px ${FONT.body}`;
     clipText(ctx, '★'.repeat(r.danger), tx, y + pad + 29, Math.max(20, maxW));
 
     
-    const lineY = y + pad + 44;
+    const lineY = y + pad + Math.max(44, (badge >= 16 ? badge : 0) + 13);
     if (spec && lineY < y + h - 8) {
-      ctx.fillStyle = C.cinnabarDim;
+      ctx.fillStyle = alpha(C.cinnabarHi, 0.86);
       ctx.font = `bold 9px ${FONT.body}`;
       clipText(ctx, `奇观 · ${spec.name}`, x + pad, lineY, w - pad * 2);
     }
     const stY = y + h - pad - 16;
-    ctx.fillStyle = status.unlocked ? C.brassDeep : C.cinnabarDim;
+    ctx.fillStyle = status.unlocked ? alpha(C.brass, 0.9) : alpha(C.cinnabarHi, 0.8);
     ctx.font = `bold 9px ${FONT.body}`;
     clipText(ctx, `${status.stateWord} · 测绘 ${status.prog}/${status.max}`, x + pad, stY, w - pad * 2 - (selected ? 18 : 0));
     ctx.fillStyle = status.unlocked ? C.paperInkSoft : C.cinnabarDim;
@@ -791,10 +799,7 @@ export class WorldMap {
 
   _renderDetail(ctx) {
     const p = this.panelRect;
-    PaperCard(ctx, p, {
-      cut: 10, fill: C.paper, stroke: alpha(C.paperShadow, 0.95),
-      innerLine: true, grainLines: 10, stains: 2, nails: false, shadow: true,
-    });
+    PaperCard(ctx, p, { fill: alpha(C.ink2, 0.42) });
     const compact = this.portrait ? p.h < 300 : p.h < 360;
     const pad = compact ? 12 : 16;
     const left = p.x + pad, right = p.x + p.w - pad;

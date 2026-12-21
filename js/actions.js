@@ -5,7 +5,7 @@ import { CONFIG } from './config.js';
 import { fishDamageMul } from './content.js';
 import { ACTION } from './actionconfig.js';
 import { E1 } from './ui.js';
-import { COLOR as C, alpha as tokAlpha } from './design/tokens.js';
+import { COLOR as C, FONT, alpha as tokAlpha } from './design/tokens.js';
 import { cutPath as inkCut, brassNail, brassTicks } from './design/components.js';
 import { theme } from './theme.js';
 
@@ -24,30 +24,27 @@ function snapText(ctx, text, x, y, maxW) {
 
 
 function statePaper(ctx, b, text, tone = 'ready') {
-  const h = 16;
-  ctx.font = `bold 10px ${theme().font}`;
-  const w = Math.min(96, Math.max(54, Math.ceil(ctx.measureText(String(text)).width) + 18));
-  const x = Math.round(b.x - w / 2), y = Math.round(b.y + b.r + 4);
+  // 长夜灯下 · 操作状态字幕：无框无切角，暗雾一横 + 左侧灯线（就绪暖灯 / 冷却暗金 / 危险朱红）
+  const h = 15;
+  ctx.font = `600 10px ${FONT.body}`;
+  const w = Math.min(104, Math.max(50, Math.ceil(ctx.measureText(String(text)).width) + 18));
+  const x = Math.round(b.x - w / 2), y = Math.round(b.y + b.r + 3);
   const accent = tone === 'ready' ? C.brass : tone === 'danger' ? C.cinnabar : C.brassDim;
-  inkCut(ctx, { x, y: y + 1.5, w, h }, 3);
-  ctx.fillStyle = tokAlpha(C.shadow, 0.3);
-  ctx.fill();
-  inkCut(ctx, { x, y, w, h }, 3);
-  ctx.fillStyle = tokAlpha(C.ink2, 0.9);
-  ctx.fill();
-  ctx.strokeStyle = tokAlpha(accent, 0.72);
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.fillStyle = accent;
-  ctx.fillRect(x + 1.5, y + 4, 2, h - 8);
+  ctx.fillStyle = tokAlpha(C.ink, 0.62);
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = tokAlpha(accent, 0.95);
+  ctx.fillRect(x, y + 2, 2, h - 4);
+  const g = ctx.createLinearGradient(x, 0, x + w, 0);
+  g.addColorStop(0, tokAlpha(accent, 0.42));
+  g.addColorStop(0.75, tokAlpha(accent, 0.08));
+  g.addColorStop(1, tokAlpha(accent, 0));
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y + h - 1, w, 1);
   ctx.fillStyle = tone === 'danger' ? C.cinnabarHi : (tone === 'ready' ? C.bone : C.boneDim);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  snapText(ctx, text, b.x + 3, y + h / 2 + 0.5, w - 12);
+  snapText(ctx, text, b.x + 1, y + h / 2 + 0.5, w - 12);
 }
-
-
-
 
 export function controlLayout(w, h, playerId = 0, count = 1, scheme = 'streamlined') {
   const legacy = scheme === 'legacy';
@@ -607,62 +604,94 @@ export class Actions {
     if (this.legacy && b.charge) this._renderChargeButton(ctx, b.charge, dead, time, tag);
   }
 
+  // 长夜灯下 · 操作键底座：暗雾圆盘（中心实、边缘散）+ 一圈极细灯环 + 顶部起笔的进度弧；
+  // 去掉 12 刻度 / 双金环 / 切角小牌等旧装饰。
+  _bShell(ctx, b, { dead, k, ring, arc, readyColor, deny, pulse = 0, glow = 0 }) {
+    ctx.save();
+    const g = ctx.createRadialGradient(b.x, b.y, b.r * 0.15, b.x, b.y, b.r + 2);
+    g.addColorStop(0, tokAlpha(C.ink2, 0.72));
+    g.addColorStop(0.72, tokAlpha(C.ink, 0.46));
+    g.addColorStop(1, tokAlpha(C.inkWash, 0.05));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r + 2, 0, TWO_PI);
+    ctx.fill();
+    if (glow > 0) {
+      const gg = ctx.createRadialGradient(b.x, b.y, b.r * 0.4, b.x, b.y, b.r * 1.7);
+      gg.addColorStop(0, tokAlpha(C.brassHi, 0.20 + 0.14 * glow));
+      gg.addColorStop(1, tokAlpha(C.brassHi, 0));
+      ctx.fillStyle = gg;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r * 1.7, 0, TWO_PI);
+      ctx.fill();
+    }
+    ctx.strokeStyle = dead ? tokAlpha(C.boneFaint, 0.2) : tokAlpha(ring, 0.78);
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r - 0.8, 0, TWO_PI);
+    ctx.stroke();
+    const rr = b.r - 4.2;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = tokAlpha(ring, 0.22);
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, rr, 0, TWO_PI);
+    ctx.stroke();
+    if (arc > 0.001) {
+      ctx.strokeStyle = dead ? tokAlpha(C.boneFaint, 0.22) : readyColor;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, rr, -Math.PI / 2, -Math.PI / 2 + TWO_PI * arc);
+      ctx.stroke();
+    }
+    if (deny > 0) {
+      ctx.globalAlpha = 0.5 + 0.45 * (deny / 0.22);
+      ctx.strokeStyle = C.cinnabarHi;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r + 3, 0, TWO_PI);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  _bTag(ctx, b, tag, tint) {
+    if (!tag) return;
+    ctx.font = `600 9px ${FONT.data}`;
+    const tw = Math.max(20, Math.ceil(ctx.measureText(tag).width) + 12);
+    const x = Math.round(b.x - tw / 2), y = Math.round(b.y - b.r - 17);
+    ctx.fillStyle = tokAlpha(C.ink, 0.7);
+    ctx.fillRect(x, y, tw, 13);
+    ctx.fillStyle = tint;
+    ctx.fillRect(x, y + 2, 2, 9);
+    ctx.fillStyle = C.bone;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    snapText(ctx, tag, b.x + 1, y + 7.5);
+  }
+
   _renderDashButton(ctx, b, dead, time, tint = ACTION.ui.dashColor, tag = '') {
     const cd = this.dashCd;
     const ready = !dead && cd <= 0.001;
     const k = 1 - clamp01(cd / ACTION.dash.cooldown);
     const pulse = 0.5 + 0.5 * Math.sin(time * 5.2 + 1.1);
-    ctx.save();
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = C.ink2;
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r, 0, TWO_PI);
-    ctx.fill();
-    ctx.strokeStyle = tokAlpha(C.brass, 0.72);
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    
-    ctx.strokeStyle = tokAlpha(C.brass, 0.5);
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      const r1 = b.r - 4.5, r2 = b.r - (i % 3 === 0 ? 0.5 : 1.8);
-      ctx.beginPath();
-      ctx.moveTo(b.x + Math.cos(a) * r1, b.y + Math.sin(a) * r1);
-      ctx.lineTo(b.x + Math.cos(a) * r2, b.y + Math.sin(a) * r2);
-      ctx.stroke();
-    }
-    if (this.dashDeny > 0) {
-      ctx.globalAlpha = 0.5 + 0.45 * (this.dashDeny / 0.22);
-      ctx.strokeStyle = E1.danger;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r + 2, 0, TWO_PI);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = tokAlpha(C.brass, 0.28);
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r - 2.5, 0, TWO_PI);
-    ctx.stroke();
-    ctx.strokeStyle = dead ? tokAlpha(C.boneFaint, 0.22) : ready ? tint : E1.accentA(0.6);
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r - 2.5, -Math.PI / 2, -Math.PI / 2 + TWO_PI * k);
-    ctx.stroke();
-
-    
+    this._bShell(ctx, b, {
+      dead, k, ring: ready ? C.brass : C.brassDim,
+      arc: dead ? 0 : k, readyColor: C.brassHi, deny: this.dashDeny,
+      glow: ready ? 0.25 + 0.25 * pulse : 0,
+    });
     ctx.save();
     ctx.globalAlpha = dead ? 0.28 : ready ? 1 : 0.5;
-    ctx.strokeStyle = dead ? E1.dim : ready ? tint : E1.inkSoft;
-    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = dead ? C.boneFaint : ready ? C.brassHi : C.boneDim;
+    ctx.lineWidth = 1.9;
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     for (let i = 0; i < 2; i++) {
-      const ox = -6 + i * 9;
+      const ox = -6 + i * 8;
       ctx.beginPath();
-      ctx.moveTo(b.x + ox, b.y - 7);
-      ctx.lineTo(b.x + ox + 8, b.y);
-      ctx.lineTo(b.x + ox, b.y + 7);
+      ctx.moveTo(b.x + ox, b.y - 6);
+      ctx.lineTo(b.x + ox + 7, b.y);
+      ctx.lineTo(b.x + ox, b.y + 6);
       ctx.stroke();
     }
     ctx.restore();
@@ -670,36 +699,25 @@ export class Actions {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (dead) {
-      ctx.fillStyle = E1.danger;
-      ctx.font = `bold 10px ${theme().font}`;
-      snapText(ctx, '冲 刺', b.x, b.y - b.r + 8);
+      ctx.fillStyle = C.cinnabarHi;
+      ctx.font = `600 10px ${FONT.body}`;
+      snapText(ctx, '冲 刺', b.x, b.y - b.r + 9);
       statePaper(ctx, b, '沉 船', 'danger');
     } else {
-      ctx.fillStyle = ready ? E1.bright : E1.inkSoft;
-      ctx.font = `bold 10px ${theme().font}`;
-      snapText(ctx, '冲刺', b.x, b.y - b.r + 8, b.r * 2 - 4);
+      ctx.fillStyle = ready ? C.brassHi : C.boneDim;
+      ctx.font = `600 10px ${FONT.body}`;
+      snapText(ctx, '冲刺', b.x, b.y - b.r + 9, b.r * 2 - 4);
       if (cd > 0) {
-        ctx.fillStyle = E1.bright;
-        ctx.font = `bold 15px ${theme().font}`;
+        ctx.fillStyle = C.bone;
+        ctx.font = `600 15px ${FONT.data}`;
         snapText(ctx, `${Math.ceil(cd)}`, b.x, b.y + 1);
-        ctx.fillStyle = E1.inkSoft;
-        ctx.font = `9px ${theme().font}`;
+        ctx.fillStyle = C.boneDim;
+        ctx.font = `9px ${FONT.body}`;
         snapText(ctx, '冷却', b.x, b.y + 16);
       }
       statePaper(ctx, b, ready ? '就绪' : `冷却 ${Math.ceil(cd)}s`, ready ? 'ready' : 'cooling');
     }
-    if (tag) {
-      ctx.font = `bold 10px ${theme().font}`;
-      ctx.fillStyle = C.ink;
-      inkCut(ctx, { x: b.x - 13, y: b.y - b.r - 18, w: 26, h: 14 }, 2);
-      ctx.fill();
-      ctx.strokeStyle = tint; ctx.lineWidth = 1;
-      inkCut(ctx, { x: b.x - 12.5, y: b.y - b.r - 17.5, w: 25, h: 13 }, 2);
-      ctx.stroke();
-      ctx.fillStyle = tint; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(tag, b.x, b.y - b.r - 11);
-    }
-    ctx.restore();
+    this._bTag(ctx, b, tag, tint);
   }
 
   _renderChargeButton(ctx, b, dead, time, tag = '') {
@@ -707,71 +725,32 @@ export class Actions {
     const ready = !dead && !this.charging && this.chargeCd <= 0.001;
     const full = this.charging && this.chargeT >= ACTION.charge.holdFull;
     const pulse = 0.5 + 0.5 * Math.sin(time * 7.4);
-    ctx.save();
-    if (full) {
-      ctx.globalAlpha = 0.22 + pulse * 0.20;
-      ctx.fillStyle = E1.paper;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r + 9 + pulse * 3, 0, TWO_PI);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = C.ink2;
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r, 0, TWO_PI);
-    ctx.fill();
-    ctx.strokeStyle = tokAlpha(C.brass, 0.72);
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.strokeStyle = tokAlpha(C.brass, 0.5);
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      const r1 = b.r - 4.5, r2 = b.r - (i % 3 === 0 ? 0.5 : 1.8);
-      ctx.beginPath();
-      ctx.moveTo(b.x + Math.cos(a) * r1, b.y + Math.sin(a) * r1);
-      ctx.lineTo(b.x + Math.cos(a) * r2, b.y + Math.sin(a) * r2);
-      ctx.stroke();
-    }
-    if (this.chargeDeny > 0) {
-      ctx.globalAlpha = 0.5 + 0.45 * (this.chargeDeny / 0.22);
-      ctx.strokeStyle = E1.danger;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r + 2, 0, TWO_PI);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = tokAlpha(C.brass, 0.28);
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r - 2.5, 0, TWO_PI);
-    ctx.stroke();
     const ringK = this.charging ? k : this.chargeCd > 0 ? 0 : 1;
-    ctx.strokeStyle = dead
-      ? tokAlpha(C.boneFaint, 0.22)
-      : full ? C.brassHi : C.brass;
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r - 2.5, -Math.PI / 2, -Math.PI / 2 + TWO_PI * ringK);
-    ctx.stroke();
-
-    
+    this._bShell(ctx, b, {
+      dead, k: ringK, ring: ready ? C.brass : C.brassDim,
+      arc: dead ? 0 : ringK,
+      readyColor: full ? C.brassHi : (this.charging ? C.brassHi : (ready ? C.brass : C.brassDim)),
+      deny: this.chargeDeny,
+      glow: full ? 0.55 + 0.35 * pulse : (ready ? 0.2 : 0),
+      pulse,
+    });
     ctx.save();
-    ctx.translate(0, 3);
+    // 蓄力符号：一盏向上的灯标（简笔箭头 + 圆心），无外部旧圆环
+    ctx.translate(0, 2);
     ctx.globalAlpha = dead ? 0.28 : 1;
-    ctx.strokeStyle = dead ? E1.dim : full ? E1.paper : E1.note;
-    ctx.fillStyle = dead ? E1.dim : full ? E1.paper : E1.note;
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = dead ? C.boneFaint : full ? C.brassHi : C.boneDim;
+    ctx.fillStyle = dead ? C.boneFaint : full ? C.brassHi : C.boneDim;
+    ctx.lineWidth = 1.7;
     ctx.beginPath();
-    ctx.arc(b.x, b.y + 2, 8, 0, TWO_PI);
+    ctx.arc(b.x, b.y + 3, 7, 0, TWO_PI);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(b.x, b.y + 2, 3.2, 0, TWO_PI);
+    ctx.arc(b.x, b.y + 3, 2.6, 0, TWO_PI);
     ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(b.x, b.y - 16);
-    ctx.lineTo(b.x - 4, b.y - 8);
-    ctx.lineTo(b.x + 4, b.y - 8);
+    ctx.moveTo(b.x, b.y - 14);
+    ctx.lineTo(b.x - 4, b.y - 7);
+    ctx.lineTo(b.x + 4, b.y - 7);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
@@ -779,39 +758,28 @@ export class Actions {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (dead) {
-      ctx.fillStyle = E1.danger;
-      ctx.font = `bold 10px ${theme().font}`;
-      snapText(ctx, '蓄 力', b.x, b.y - b.r + 8);
+      ctx.fillStyle = C.cinnabarHi;
+      ctx.font = `600 10px ${FONT.body}`;
+      snapText(ctx, '蓄 力', b.x, b.y - b.r + 9);
       statePaper(ctx, b, '沉 船', 'danger');
     } else {
-      ctx.fillStyle = this.charging ? (full ? E1.paper : E1.ink) : (ready ? E1.paper : E1.note);
-      ctx.font = `bold 10px ${theme().font}`;
-      snapText(ctx, this.charging ? '松开发射' : '蓄力', b.x, b.y - b.r + 8, b.r * 2 - 4);
+      ctx.fillStyle = this.charging ? (full ? C.brassHi : C.bone) : (ready ? C.brassHi : C.boneDim);
+      ctx.font = `600 10px ${FONT.body}`;
+      snapText(ctx, this.charging ? '松开发射' : '蓄力', b.x, b.y - b.r + 9, b.r * 2 - 4);
       if (this.charging) {
-        ctx.fillStyle = full ? E1.paper : E1.bright;
-        ctx.font = `bold 11px ${theme().font}`;
+        ctx.fillStyle = full ? C.brassHi : C.bone;
+        ctx.font = `600 11px ${FONT.data}`;
         snapText(ctx, full ? '满' : `${Math.round(k * 100)}%`, b.x, b.y + 1);
         statePaper(ctx, b, full ? '穿甲就绪' : `蓄力 ${Math.round(k * 100)}%`, full ? 'ready' : 'cooling');
       } else if (this.chargeCd > 0) {
-        ctx.fillStyle = E1.bright;
-        ctx.font = `bold 12px ${theme().font}`;
+        ctx.fillStyle = C.bone;
+        ctx.font = `600 12px ${FONT.data}`;
         snapText(ctx, `${this.chargeCd.toFixed(1)}`, b.x, b.y + 1);
         statePaper(ctx, b, `冷却 ${this.chargeCd.toFixed(1)}s`, 'cooling');
       } else {
         statePaper(ctx, b, '就绪', 'ready');
       }
-      if (tag) {
-        ctx.font = `bold 10px ${theme().font}`;
-        ctx.fillStyle = C.ink;
-        inkCut(ctx, { x: b.x - 13, y: b.y - b.r - 18, w: 26, h: 14 }, 2);
-        ctx.fill();
-        ctx.strokeStyle = C.brass; ctx.lineWidth = 1;
-        inkCut(ctx, { x: b.x - 12.5, y: b.y - b.r - 17.5, w: 25, h: 13 }, 2);
-        ctx.stroke();
-        ctx.fillStyle = C.brassHi; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(tag, b.x, b.y - b.r - 11);
-      }
     }
-    ctx.restore();
+    this._bTag(ctx, b, tag, C.brassHi);
   }
 }

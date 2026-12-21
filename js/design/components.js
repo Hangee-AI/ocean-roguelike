@@ -330,114 +330,36 @@ export function InkCard(ctx, r, opts = {}) {
   const b = rectOf(r);
   const oy = opts.pressed ? 1 : 0;
   const x = b.x, y = b.y + oy, w = b.w, h = b.h;
-  const cut = opts.cut == null ? RADIUS.cut : opts.cut;
-  const fill = opts.fill || (opts.active ? C.tide : C.ink2);
-  const line = opts.stroke || (opts.active ? alpha(C.brassHi, 0.92) : alpha(C.brass, opts.borderAlpha == null ? 0.52 : opts.borderAlpha));
+  const paper = opts.tone === 'paper';
   ctx.save();
   if (opts.alpha != null) ctx.globalAlpha *= opts.alpha;
-  if (opts.shadow !== false) {
-    cutPath(ctx, { x, y: y + SHADOW.offsetY, w, h }, cut, opts.cutOpts || {});
-    ctx.fillStyle = opts.pressed ? alpha(C.shadow, 0.30) : SHADOW.color;
-    ctx.fill();
-  }
-  cutPath(ctx, { x, y, w, h }, cut, opts.cutOpts || {});
+  // 长夜灯下：无切角 / 无描边框 / 无铆钉 —— 只有一层深潭雾面 + 一道暖色灯线
+  const fill = opts.fill || (opts.active ? alpha(C.tide, 0.92) : alpha(C.ink2, 0.9));
   ctx.fillStyle = fill;
-  ctx.fill();
-  
-  ctx.save();
-  cutPath(ctx, { x, y, w, h }, cut, opts.cutOpts || {});
-  ctx.clip();
-  ctx.fillStyle = alpha(C.bone, 0.06);
-  ctx.fillRect(x, y, w, 1.5);
-  ctx.fillStyle = alpha(C.shadow, 0.34);
-  ctx.fillRect(x, y + h - 1.5, w, 1.5);
-  
-  if (opts.grain !== false) {
-    for (let i = 0; i < 4; i++) {
-      const gy = y + hash(x * 0.021 + i * 4.7 + h * 0.013) * h;
-      ctx.fillStyle = alpha(C.bone, i % 2 ? 0.025 : 0.038);
-      ctx.fillRect(x + 4, gy, Math.max(0, w - 8), 1);
-    }
-  }
-  ctx.restore();
-  cutPath(ctx, { x: x + 0.5, y: y + 0.5, w: w - 1, h: h - 1 }, Math.max(0, cut - 0.5), opts.cutOpts || {});
-  ctx.strokeStyle = line;
-  ctx.lineWidth = opts.lineWidth || STROKE.line;
-  ctx.stroke();
-  
-  if (opts.innerLine) {
-    cutPath(ctx, { x: x + 4, y: y + 4, w: w - 8, h: h - 8 }, Math.max(0, cut - 3), opts.cutOpts || {});
-    ctx.strokeStyle = alpha(C.brass, 0.20);
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-  if (opts.nails !== false && opts.nails !== undefined) {
-    const nr = opts.nailR || TEXTURE.nailRadius;
-    const inset = Math.min(9, Math.max(5, Math.min(w, h) * 0.12));
-    brassNail(ctx, x + inset, y + inset, nr, { alpha: 0.92 });
-    brassNail(ctx, x + w - inset, y + h - inset, nr, { alpha: 0.92 });
-  }
+  ctx.fillRect(x, y, w, h);
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, paper ? 'rgba(34,48,62,0.20)' : 'rgba(24,44,60,0.16)');
+  g.addColorStop(0.45, 'rgba(4,10,16,0)');
+  g.addColorStop(1, 'rgba(2,6,10,0.60)');
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, w, h);
+  const tg = ctx.createLinearGradient(x, 0, x + w, 0);
+  tg.addColorStop(0, 'rgba(228,178,110,0)');
+  tg.addColorStop(0.5, opts.active ? 'rgba(240,195,131,0.85)' : 'rgba(228,178,110,0.5)');
+  tg.addColorStop(1, 'rgba(228,178,110,0)');
+  ctx.fillStyle = tg;
+  ctx.fillRect(x, y, w, 1);
+  ctx.fillStyle = 'rgba(1,5,9,0.55)';
+  ctx.fillRect(x, y + h - 1, w, 1);
   if (opts.active) {
-    ctx.fillStyle = C.brass;
-    ctx.fillRect(x + 1.5, y + Math.min(10, h * 0.22), 2.5, Math.max(0, h - Math.min(20, h * 0.44)));
+    ctx.fillStyle = alpha(C.cinnabar, 0.92);
+    ctx.fillRect(x, y, 2, h);
   }
-  if (opts.ticks) brassTicks(ctx, x + 8, y + h - 4, w - 16, opts.ticks, { dir: 'up', alpha: 0.34, len: 3 });
   ctx.restore();
 }
-
-
 export function PaperCard(ctx, r, opts = {}) {
-  const b = rectOf(r);
-  const oy = opts.pressed ? 1 : 0;
-  const x = b.x, y = b.y + oy, w = b.w, h = b.h;
-  const cut = opts.cut == null ? RADIUS.cut : opts.cut;
-  const fill = opts.fill || (opts.active ? C.paperHi : C.paper);
-  const line = opts.stroke || (opts.active ? C.cinnabar : alpha(C.paperShadow, 0.95));
-  ctx.save();
-  if (opts.alpha != null) ctx.globalAlpha *= opts.alpha;
-  if (opts.shadow !== false) {
-    cutPath(ctx, { x, y: y + SHADOW.offsetY, w, h }, cut, opts.cutOpts || {});
-    ctx.fillStyle = opts.pressed ? alpha(C.shadow, 0.30) : SHADOW.color;
-    ctx.fill();
-  }
-  cutPath(ctx, { x, y, w, h }, cut, opts.cutOpts || {});
-  ctx.fillStyle = fill;
-  ctx.fill();
-  
-  ctx.save();
-  cutPath(ctx, { x, y, w, h }, cut, opts.cutOpts || {});
-  ctx.clip();
-  ctx.fillStyle = alpha(C.bone, 0.10);
-  ctx.fillRect(x, y, w, 1.5);
-  ctx.fillStyle = alpha(C.paperShadow, 0.34);
-  ctx.fillRect(x, y + h - 1.5, w, 1.5);
-  if (opts.grain !== false) paperGrain(ctx, { x, y, w, h }, { clip: false, lines: opts.grainLines == null ? 8 : opts.grainLines, stains: opts.stains == null ? 2 : opts.stains });
-  ctx.restore();
-  cutPath(ctx, { x: x + 0.5, y: y + 0.5, w: w - 1, h: h - 1 }, Math.max(0, cut - 0.5), opts.cutOpts || {});
-  ctx.strokeStyle = line;
-  ctx.lineWidth = opts.lineWidth || STROKE.line;
-  ctx.stroke();
-  if (opts.innerLine) {
-    cutPath(ctx, { x: x + 4, y: y + 4, w: w - 8, h: h - 8 }, Math.max(0, cut - 3), opts.cutOpts || {});
-    ctx.strokeStyle = alpha(C.paperShadow, 0.55);
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-  if (opts.nails) {
-    const nr = opts.nailR || TEXTURE.nailRadius;
-    const inset = Math.min(10, Math.max(5, Math.min(w, h) * 0.12));
-    brassNail(ctx, x + inset, y + inset, nr);
-    brassNail(ctx, x + w - inset, y + inset, nr);
-    brassNail(ctx, x + inset, y + h - inset, nr);
-    brassNail(ctx, x + w - inset, y + h - inset, nr);
-  }
-  if (opts.active) {
-    ctx.fillStyle = C.cinnabar;
-    ctx.fillRect(x + 1.5, y + Math.min(10, h * 0.22), 2.5, Math.max(0, h - Math.min(20, h * 0.44)));
-  }
-  ctx.restore();
+  InkCard(ctx, Object.assign({}, opts, { tone: 'paper' }));
 }
-
 export function Panel(ctx, r, opts = {}) {
   if (opts.tone === 'paper') PaperCard(ctx, r, opts);
   else InkCard(ctx, r, opts);
@@ -455,160 +377,117 @@ export function PrimaryButton(ctx, r, opts = {}) {
   const pressed = state === 'pressed';
   const disabled = state === 'disabled';
   const focused = state === 'focused';
-  const oy = pressed ? 2 : 0;
-  const x = b.x, y = b.y + oy, w = b.w, h = b.h;
-  const cut = opts.cut == null ? RADIUS.cut : opts.cut;
+  const x = b.x, y = b.y, w = b.w, h = b.h;
+  const dy = pressed ? 1 : 0;
+  const label = String(opts.label || '');
+  const hasSub = !!opts.sub && h >= 54;
+  const base = opts.labelSize || Math.max(15, Math.min(22, h * 0.3));
+  const size = Math.max(16, base * 1.24);
+  const ink = disabled ? alpha(C.boneFaint, 0.6) : pressed ? C.brassHi : C.bone;
+  const warm = disabled ? alpha(C.brassDim, 0.6) : pressed ? C.brassHi : C.brass;
   ctx.save();
   if (opts.alpha != null) ctx.globalAlpha *= opts.alpha;
   if (focused) {
-    cutPath(ctx, { x: x - 3, y: y - 3, w: w + 6, h: h + 6 }, cut + 2);
-    ctx.strokeStyle = C.bone;
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    ctx.fillStyle = 'rgba(228,178,110,0.10)';
+    ctx.fillRect(x, y, w, h);
   }
-  if (!pressed && !disabled) {
-    cutPath(ctx, { x, y: y + SHADOW.offsetY, w, h }, cut);
-    ctx.fillStyle = SHADOW.color;
-    ctx.fill();
-  }
-  const fill = disabled ? C.tideDim : pressed ? C.brassDim : C.brass;
-  cutPath(ctx, { x, y, w, h }, cut);
-  ctx.fillStyle = fill;
-  ctx.fill();
-  ctx.save();
-  cutPath(ctx, { x, y, w, h }, cut);
-  ctx.clip();
-  
-  ctx.fillStyle = disabled ? alpha(C.bone, 0.06) : alpha(C.brassHi, pressed ? 0.35 : 0.72);
-  ctx.fillRect(x, y, w, Math.max(2, h * 0.34));
-  ctx.fillStyle = alpha(C.brassDeep, pressed ? 0.26 : 0.16);
-  ctx.fillRect(x, y + h * 0.62, w, h * 0.38);
-  
-  ctx.strokeStyle = alpha(C.brassDeep, 0.45);
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(x + 8, y + 5.5); ctx.lineTo(x + w - 8, y + 5.5);
-  ctx.moveTo(x + 8, y + h - 5.5); ctx.lineTo(x + w - 8, y + h - 5.5);
-  ctx.stroke();
-  ctx.restore();
-  cutPath(ctx, { x: x + 0.5, y: y + 0.5, w: w - 1, h: h - 1 }, Math.max(0, cut - 0.5));
-  ctx.strokeStyle = disabled ? alpha(C.brassDim, 0.65) : alpha(C.brassHi, 0.85);
-  ctx.lineWidth = STROKE.line;
-  ctx.stroke();
-  if (opts.nails !== false) {
-    const nr = Math.min(2.4, Math.max(1.8, h * 0.045));
-    brassNail(ctx, x + 11, y + h / 2, nr, { alpha: disabled ? 0.4 : 0.9, slot: true });
-    brassNail(ctx, x + w - 11, y + h / 2, nr, { alpha: disabled ? 0.4 : 0.9, slot: true });
-  }
-  const ink = disabled ? alpha(C.boneFaint, 0.85) : C.ink;
-  const labelSize = opts.labelSize || Math.max(15, Math.min(22, h * 0.3));
-  const hasSub = !!opts.sub && h >= 54;
-  const iconName = opts.icon;
-  const iconSize = opts.iconSize || Math.min(26, h * 0.42);
-  const iconX = x + (opts.compact ? 24 : Math.min(40, h * 0.52));
-  if (iconName) glyph(ctx, iconName, iconX, y + h / 2, iconSize, ink, 1.8);
-  const tx = iconName ? x + (opts.compact ? 40 : Math.min(66, h * 0.82)) : x + w / 2;
-  const align = iconName ? 'left' : 'center';
-  ctx.textAlign = align;
   ctx.textBaseline = 'middle';
-  ctx.font = `bold ${labelSize}px ${FONT.display}`;
-  ctx.fillStyle = ink;
-  const avail = iconName ? w - (tx - x) - 28 : w - 36;
-  const ty = hasSub ? y + h / 2 - 7 : y + h / 2 + 1;
-  ctx.fillText(String(opts.label || ''), Math.round(tx), Math.round(ty), Math.max(20, avail));
-  if (hasSub) {
-    ctx.font = `${Math.max(9, Math.min(11, h * 0.16))}px ${FONT.body}`;
-    ctx.fillStyle = alpha(C.ink, 0.72);
-    ctx.fillText(String(opts.sub), Math.round(tx + 1), Math.round(y + h / 2 + labelSize * 0.62), Math.max(20, avail));
+  ctx.textAlign = 'left';
+  ctx.font = `${size}px ${FONT.display}`;
+  const track = size * 0.07;
+  let tw = 0;
+  for (const ch of Array.from(label)) tw += ctx.measureText(ch).width + track;
+  tw = Math.max(0, tw - track);
+  const iconName = opts.icon;
+  const iconSize = opts.iconSize || Math.min(24, h * 0.38);
+  const arrow = !iconName && opts.arrow !== false;
+  const arrowW = arrow ? size * 0.9 : 0;
+  const total = (iconName ? iconSize + 12 : 0) + tw + (arrow ? 12 + arrowW : 0);
+  let sx = x + (w - total) / 2;
+  const cy = y + h / 2 + dy - (hasSub ? 6 : 0);
+  if (iconName) {
+    glyph(ctx, iconName, sx + iconSize / 2, cy, iconSize, warm, 1.7);
+    sx += iconSize + 12;
   }
-  if (!iconName && opts.arrow !== false) {
-    const ax = x + w - 20, ay = y + h / 2;
-    ctx.strokeStyle = alpha(C.ink, 0.82);
-    ctx.lineWidth = 1.8;
+  ctx.fillStyle = ink;
+  if (pressed) { ctx.shadowColor = 'rgba(255,180,100,0.45)'; ctx.shadowBlur = size * 0.45; }
+  const tx0 = sx;
+  for (const ch of Array.from(label)) {
+    ctx.fillText(ch, Math.round(sx), Math.round(cy + 1));
+    sx += ctx.measureText(ch).width + track;
+  }
+  ctx.shadowBlur = 0;
+  if (pressed || focused) {
+    ctx.fillStyle = alpha(C.brassHi, 0.85);
+    ctx.fillRect(Math.round(tx0), Math.round(cy + size * 0.62), Math.round(tw), 1);
+  }
+  if (arrow) {
+    const ax0 = Math.round(sx + 6), ay = Math.round(cy + 1);
+    const al = Math.round(size * 0.82);
+    ctx.strokeStyle = warm;
+    ctx.lineWidth = Math.max(1.5, size * 0.055);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(ax - 5, ay - 5); ctx.lineTo(ax + 1, ay); ctx.lineTo(ax - 5, ay + 5);
+    ctx.moveTo(ax0, ay); ctx.lineTo(ax0 + al, ay);
+    ctx.moveTo(ax0 + al - al * 0.36, ay - al * 0.3); ctx.lineTo(ax0 + al, ay);
+    ctx.lineTo(ax0 + al - al * 0.36, ay + al * 0.3);
     ctx.stroke();
+  }
+  if (hasSub) {
+    ctx.font = `${Math.max(10, Math.min(12, h * 0.16))}px ${FONT.body}`;
+    ctx.fillStyle = alpha(C.boneDim, 0.72);
+    ctx.textAlign = 'center';
+    ctx.fillText(String(opts.sub), Math.round(x + w / 2), Math.round(cy + size * 0.62 + 14), Math.max(20, w - 24));
   }
   ctx.restore();
   return { state, rect: { x: b.x, y: b.y, w, h } };
 }
-
-
 export function SecondaryButton(ctx, r, opts = {}) {
   const b = rectOf(r);
   const state = btnBase(opts);
   const pressed = state === 'pressed';
   const disabled = state === 'disabled';
   const focused = state === 'focused';
-  const dark = opts.tone !== 'paper';
-  const oy = pressed ? 1 : 0;
-  const x = b.x, y = b.y + oy, w = b.w, h = b.h;
-  const cut = opts.cut == null ? RADIUS.cutSm + 2 : opts.cut;
+  const x = b.x, y = b.y + (pressed ? 1 : 0), w = b.w, h = b.h;
+  const size = Math.max(12, (opts.size || Math.max(11, Math.min(14, h * 0.36))) * 1.12);
+  const label = String(opts.label || '');
+  const ink = disabled ? alpha(C.boneFaint, 0.55) : (pressed || focused) ? C.brassHi : alpha(C.bone, 0.9);
+  const iconSize = opts.iconSize || Math.min(20, h * 0.46);
+  const hasIcon = !!opts.icon;
   ctx.save();
   if (opts.alpha != null) ctx.globalAlpha *= opts.alpha;
-  if (focused) {
-    cutPath(ctx, { x: x - 3, y: y - 3, w: w + 6, h: h + 6 }, cut + 2);
-    ctx.strokeStyle = dark ? C.bone : C.ink;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
-  if (!pressed && !disabled) {
-    cutPath(ctx, { x, y: y + 2, w, h }, cut);
-    ctx.fillStyle = alpha(C.shadow, dark ? 0.42 : 0.22);
-    ctx.fill();
-  }
-  cutPath(ctx, { x, y, w, h }, cut);
-  ctx.fillStyle = disabled
-    ? (dark ? alpha(C.ink3, 0.55) : alpha(C.paperDim, 0.45))
-    : (dark ? (pressed ? C.ink3 : alpha(C.ink2, 0.92)) : (pressed ? C.paperDim : alpha(C.paperHi, 0.45)));
-  ctx.fill();
-  if (!dark && !disabled) {
-    ctx.save(); cutPath(ctx, { x, y, w, h }, cut); ctx.clip();
-    paperGrain(ctx, { x, y, w, h }, { clip: false, lines: 4, stains: 0 });
-    ctx.restore();
-  }
-  cutPath(ctx, { x: x + 0.5, y: y + 0.5, w: w - 1, h: h - 1 }, Math.max(0, cut - 0.5));
-  ctx.strokeStyle = disabled
-    ? (dark ? alpha(C.boneFaint, 0.24) : alpha(C.paperShadow, 0.45))
-    : (dark ? alpha(C.brass, opts.borderAlpha == null ? 0.62 : opts.borderAlpha) : alpha(C.paperInk, 0.62));
-  ctx.lineWidth = STROKE.hair;
-  ctx.stroke();
-  const ink = disabled
-    ? (dark ? C.boneFaint : alpha(C.paperInkSoft, 0.55))
-    : (dark ? C.bone : C.paperInk);
-  const iconSize = opts.iconSize || Math.min(20, h * 0.46);
-  const size = opts.size || Math.max(11, Math.min(14, h * 0.36));
-  const hasIcon = !!opts.icon;
-  const label = String(opts.label || '');
-  ctx.font = `bold ${size}px ${FONT.body}`;
+  ctx.font = `${size}px ${FONT.body}`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const track = size * 0.12;
+  let tw = 0;
+  for (const ch of Array.from(label)) tw += ctx.measureText(ch).width + track;
+  tw = Math.max(0, tw - track);
+  const total = (hasIcon ? iconSize + 8 : 0) + tw + (opts.arrow ? 16 : 0);
+  let sx = x + (w - total) / 2;
+  const cy = y + h / 2 + 0.5;
   if (hasIcon) {
-    const lw = ctx.measureText(label).width;
-    const total = iconSize + 7 + lw;
-    const sx = x + (w - total) / 2;
-    glyph(ctx, opts.icon, sx + iconSize / 2, y + h / 2, iconSize, ink, 1.4);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = ink;
-    ctx.fillText(label, Math.round(sx + iconSize + 7), Math.round(y + h / 2 + 1), Math.max(20, w - 12));
-  } else {
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = ink;
-    ctx.fillText(label, Math.round(x + w / 2), Math.round(y + h / 2 + 1), Math.max(20, w - 16));
+    glyph(ctx, opts.icon, sx + iconSize / 2, cy, iconSize, (pressed || focused) ? C.brassHi : C.brass, 1.5);
+    sx += iconSize + 8;
+  }
+  ctx.fillStyle = ink;
+  const tx0 = sx;
+  for (const ch of Array.from(label)) {
+    ctx.fillText(ch, Math.round(sx), Math.round(cy + 1));
+    sx += ctx.measureText(ch).width + track;
   }
   if (opts.arrow) {
-    const ax = x + w - 14, ay = y + h / 2;
-    ctx.strokeStyle = disabled ? alpha(C.boneFaint, 0.4) : (dark ? C.brassHi : C.paperInk);
+    const ax = sx + 4, ay = cy + 1;
+    ctx.strokeStyle = disabled ? alpha(C.boneFaint, 0.4) : C.brass;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
+    ctx.moveTo(ax, ay - 4); ctx.lineTo(ax + 4, ay); ctx.lineTo(ax, ay + 4);
     ctx.stroke();
   }
+  ctx.fillStyle = (pressed || focused) ? alpha(C.brassHi, 0.85) : alpha(C.brass, 0.24);
+  ctx.fillRect(Math.round(tx0), Math.round(cy + size * 0.72), Math.round(tw), 1);
   ctx.restore();
-  return { state, rect: { x: b.x, y: b.y, w, h } };
+  return { state, rect: { x: b.x, y: b.y, w: b.w, h: b.h } };
 }
-
-
 export function IconButton(ctx, r, opts = {}) {
   const b = rectOf(r);
   const state = btnBase(opts);
@@ -616,62 +495,49 @@ export function IconButton(ctx, r, opts = {}) {
   const disabled = state === 'disabled';
   const focused = state === 'focused';
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2 + (pressed ? 1 : 0);
-  const rad = Math.min(b.w, b.h) / 2;
-  const dark = opts.tone !== 'paper';
   ctx.save();
   if (opts.alpha != null) ctx.globalAlpha *= opts.alpha;
+  const ink = disabled ? alpha(C.boneFaint, 0.45) : (pressed || focused) ? C.brassHi : alpha(C.bone, 0.88);
+  const rad = Math.min(b.w, b.h) / 2;
+  glyph(ctx, opts.icon || 'compass', cx, cy, opts.iconSize || rad * 1.1, ink, 1.5);
   if (focused) {
-    ctx.strokeStyle = dark ? C.bone : C.ink;
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cx, cy, rad + 2.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = alpha(C.brassHi, 0.8);
+    ctx.fillRect(Math.round(cx - rad * 0.5), Math.round(cy + rad * 0.85), Math.round(rad), 1);
   }
-  if (!pressed && !disabled) {
-    ctx.fillStyle = alpha(C.shadow, 0.45);
-    ctx.beginPath(); ctx.arc(cx, cy + 2, rad, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.fillStyle = disabled ? alpha(C.ink3, 0.5) : (dark ? (pressed ? C.ink3 : C.ink2) : (pressed ? C.paperDim : C.paper));
-  ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = disabled ? alpha(C.boneFaint, 0.35) : (dark ? C.brass : alpha(C.paperInk, 0.7));
-  ctx.lineWidth = STROKE.line;
-  ctx.stroke();
-  ctx.strokeStyle = alpha(dark ? C.brassHi : C.paperInk, disabled ? 0.15 : 0.32);
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.arc(cx, cy, rad - 3.5, 0, Math.PI * 2); ctx.stroke();
-  const ink = disabled ? C.boneFaint : (dark ? C.bone : C.paperInk);
-  glyph(ctx, opts.icon || 'compass', cx, cy, opts.iconSize || rad * 1.05, ink, 1.5);
   if (opts.badge) {
     ctx.fillStyle = C.cinnabar;
     ctx.beginPath(); ctx.arc(cx + rad * 0.62, cy - rad * 0.62, Math.max(4, rad * 0.22), 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = C.paper;
-    ctx.font = `bold ${Math.max(8, rad * 0.26)}px ${FONT.data}`;
+    ctx.fillStyle = C.bone;
+    ctx.font = `600 ${Math.max(8, rad * 0.26)}px ${FONT.data}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(String(opts.badge), cx + rad * 0.62, cy - rad * 0.62 + 0.5);
   }
   ctx.restore();
   return { state, rect: { x: b.x, y: b.y, w: b.w, h: b.h } };
 }
-
-
 export function Tabs(ctx, r, items = [], active = 0, opts = {}) {
   const b = rectOf(r);
-  const dark = opts.tone !== 'paper';
   const n = Math.max(1, items.length);
   const tabW = b.w / n;
   ctx.save();
-  ctx.fillStyle = dark ? alpha(C.ink, 0.35) : alpha(C.paperShadow, 0.22);
+  const lg = ctx.createLinearGradient(b.x, 0, b.x + b.w, 0);
+  lg.addColorStop(0, 'rgba(228,178,110,0.04)');
+  lg.addColorStop(0.5, 'rgba(228,178,110,0.30)');
+  lg.addColorStop(1, 'rgba(228,178,110,0.04)');
+  ctx.fillStyle = lg;
   ctx.fillRect(b.x, b.y + b.h - 1, b.w, 1);
   items.forEach((it, i) => {
     const label = typeof it === 'string' ? it : it.label;
     const x = b.x + i * tabW;
     const on = i === active;
-    ctx.fillStyle = on ? (dark ? C.brassHi : C.paperInk) : (dark ? alpha(C.boneDim, 0.78) : alpha(C.paperInkSoft, 0.82));
-    ctx.font = `${on ? 'bold ' : ''}${opts.size || TYPE.body}px ${FONT.body}`;
+    ctx.fillStyle = on ? C.bone : alpha(C.boneDim, 0.68);
+    ctx.font = `${opts.size || TYPE.body}px ${on ? FONT.display : FONT.body}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(label), Math.round(x + tabW / 2), Math.round(b.y + b.h / 2), tabW - 12);
     if (on) {
-      ctx.fillStyle = dark ? C.brass : C.cinnabar;
-      ctx.fillRect(x + 10, b.y + b.h - 2.5, Math.max(8, tabW - 20), 2.5);
+      ctx.fillStyle = C.brassHi;
+      ctx.fillRect(Math.round(x + Math.max(10, tabW * 0.22)), b.y + b.h - 2, Math.max(8, tabW - Math.max(20, tabW * 0.44)), 1.5);
     }
     if (it && it.badge) {
       ctx.fillStyle = C.cinnabar;
@@ -680,37 +546,34 @@ export function Tabs(ctx, r, items = [], active = 0, opts = {}) {
   });
   ctx.restore();
 }
-
-
 export function Bar(ctx, r, opts = {}) {
   const b = rectOf(r);
   const k = clamp(Number(opts.value) || 0, 0, 1);
-  const dark = opts.tone !== 'paper';
   const danger = !!opts.danger;
   const fill = opts.fill || (danger ? C.cinnabar : C.wave);
   const h = b.h;
-  const frame = opts.frame !== false;
   ctx.save();
   if (opts.alpha != null) ctx.globalAlpha *= opts.alpha;
-  if (frame) {
-    ctx.fillStyle = dark ? alpha(C.shadow, 0.62) : alpha(C.paperShadow, 0.55);
-    ctx.fillRect(b.x - 1.5, b.y - 1.5, b.w + 3, h + 3);
-    ctx.fillStyle = dark ? C.ink : C.paperDim;
-    ctx.fillRect(b.x, b.y, b.w, h);
-  } else {
-    ctx.fillStyle = dark ? alpha(C.ink, 0.78) : alpha(C.paperDim, 0.7);
-    ctx.fillRect(b.x, b.y, b.w, h);
-  }
+  ctx.fillStyle = alpha(C.inkWash, 0.78);
+  ctx.fillRect(b.x, b.y, b.w, h);
   if (k > 0) {
-    ctx.fillStyle = fill;
-    ctx.fillRect(b.x + 1, b.y + 1, Math.max(0, (b.w - 2) * k), Math.max(0, h - 2));
-    
-    ctx.fillStyle = alpha(opts.hi || C.bone, 0.24);
-    ctx.fillRect(b.x + 1, b.y + 1, Math.max(0, (b.w - 2) * k), Math.max(1, (h - 2) * 0.34));
+    const fw = Math.max(1, b.w * k);
+    const hex = typeof fill === 'string' && fill.charAt(0) === '#';
+    if (hex && !opts.flatFill) {
+      const gr = ctx.createLinearGradient(b.x, 0, b.x + fw, 0);
+      gr.addColorStop(0, alpha(fill, 0.5));
+      gr.addColorStop(1, fill);
+      ctx.fillStyle = gr;
+    } else ctx.fillStyle = fill;
+    ctx.fillRect(b.x, b.y, fw, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fillRect(b.x, b.y, fw, 1);
   }
+  ctx.fillStyle = alpha(C.brass, 0.34);
+  ctx.fillRect(b.x, b.y + h, b.w, 1);
   if (opts.ticks) {
     const n = Math.max(2, opts.ticks | 0);
-    ctx.strokeStyle = dark ? alpha(C.brass, 0.62) : alpha(C.paperInk, 0.50);
+    ctx.strokeStyle = alpha(C.brass, 0.5);
     ctx.lineWidth = 1;
     for (let i = 1; i < n; i++) {
       const tx = Math.round(b.x + (b.w * i) / n) + 0.5;
@@ -721,27 +584,22 @@ export function Bar(ctx, r, opts = {}) {
       ctx.stroke();
     }
   }
-  ctx.strokeStyle = dark ? alpha(C.brass, opts.frameAlpha == null ? 0.82 : opts.frameAlpha) : alpha(C.paperInk, 0.65);
-  ctx.lineWidth = opts.frameWidth || 1.2;
-  ctx.strokeRect(b.x - 1, b.y - 1, b.w + 2, h + 2);
   if (opts.label) {
-    ctx.font = `bold ${opts.labelSize || TYPE.caption}px ${FONT.body}`;
+    ctx.font = `600 ${opts.labelSize || TYPE.caption}px ${FONT.body}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = dark ? C.bone : C.paperInk;
+    ctx.fillStyle = C.bone;
     ctx.fillText(String(opts.label), b.x, b.y - 10);
   }
   if (opts.valueText) {
-    ctx.font = `bold ${opts.valueSize || TYPE.caption}px ${FONT.data}`;
+    ctx.font = `600 ${opts.valueSize || TYPE.caption}px ${FONT.data}`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = dark ? C.bone : C.paperInk;
+    ctx.fillStyle = C.bone;
     ctx.fillText(String(opts.valueText), b.x + b.w, b.y - 10);
   }
   ctx.restore();
 }
-
-
 export function Tooltip(ctx, anchor, text, opts = {}) {
   const a = rectOf(anchor);
   const dark = opts.tone === 'dark';
@@ -816,57 +674,61 @@ export function Modal(ctx, w, h, opts = {}) {
 
 
 export function Toast(ctx, w, h, text, opts = {}) {
-  const size = opts.size || TYPE.small;
+  const size = opts.size || TYPE.body;
   ctx.save();
   ctx.font = `${size}px ${FONT.body}`;
   const tw = Math.ceil(ctx.measureText(String(text || '')).width);
-  const bw = Math.min(w - 32, Math.max(120, tw + 42));
+  const bw = Math.min(w - 32, Math.max(120, tw + 28));
   const bh = opts.h || 36;
   const x = (w - bw) / 2;
   const y = opts.top != null ? opts.top : (opts.bottom != null ? h - opts.bottom - bh : h - bh - 24);
   ctx.globalAlpha *= opts.alpha == null ? 1 : opts.alpha;
-  PaperCard(ctx, { x, y, w: bw, h: bh }, { cut: 6, shadow: true, grainLines: 4, stains: 0, stroke: opts.stroke || alpha(C.paperShadow, 0.95) });
-  seal(ctx, x + 18, y + bh / 2, 20, opts.seal || '记', { alpha: 0.9 });
-  ctx.fillStyle = opts.color || C.paperInk;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(String(text || ''), Math.round(x + 34), Math.round(y + bh / 2 + 1), bw - 44);
+  // 长夜灯下 · 无框提示：一条短灯线 + 居中文字（可带朱印）
+  ctx.fillStyle = alpha(C.brass, 0.75);
+  ctx.fillRect(Math.round(w / 2) - 14, Math.round(y + 2), 28, 1);
+  if (opts.seal) {
+    seal(ctx, x + 14, y + bh / 2 + 7, 18, opts.seal, { alpha: 0.92 });
+    ctx.fillStyle = opts.color || C.bone;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(text || ''), Math.round(x + 32), Math.round(y + bh / 2 + 8), Math.max(20, bw - 36));
+  } else {
+    ctx.fillStyle = opts.color || C.bone;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6;
+    ctx.fillText(String(text || ''), Math.round(w / 2), Math.round(y + bh / 2 + 7), Math.max(20, bw - 8));
+  }
   ctx.restore();
   return { x, y, w: bw, h: bh };
 }
-
-
 export function IconBadge(ctx, r, opts = {}) {
   const b = rectOf(r);
-  const tone = opts.tone || 'ink';
-  const paper = tone === 'paper';
-  const dark = tone !== 'paper';
+  const active = !!opts.active;
   ctx.save();
   if (opts.alpha != null) ctx.globalAlpha *= opts.alpha;
-  const cut = opts.cut == null ? 6 : opts.cut;
-  cutPath(ctx, b, cut);
-  ctx.fillStyle = paper ? (opts.active ? C.paperHi : C.paper) : (opts.active ? C.tide : C.ink2);
-  ctx.fill();
-  ctx.strokeStyle = opts.active ? (paper ? C.cinnabar : C.brassHi) : (paper ? alpha(C.paperInk, 0.5) : alpha(C.brass, 0.62));
-  ctx.lineWidth = opts.active ? 1.6 : 1.1;
-  ctx.stroke();
-  const color = opts.color || (paper ? C.paperInk : C.bone);
+  ctx.fillStyle = active ? alpha(C.tide, 0.72) : alpha(C.ink2, 0.62);
+  ctx.fillRect(b.x, b.y, b.w, b.h);
+  if (active) {
+    ctx.fillStyle = alpha(C.brassHi, 0.85);
+    ctx.fillRect(b.x, b.y + b.h - 1, b.w, 1);
+  }
+  const color = opts.color || (active ? C.bone : alpha(C.bone, 0.86));
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   if (typeof opts.draw === 'function') {
-    opts.draw(ctx, b.x + b.w / 2, b.y + b.h / 2, Math.min(b.w, b.h) * 0.72, color);
+    opts.draw(ctx, cx, cy, Math.min(b.w, b.h) * 0.72, color);
   } else if (opts.icon && opts.renderIcon) {
-    opts.renderIcon(ctx, opts.icon, b.x + b.w / 2, b.y + b.h / 2, opts.iconSize || Math.min(b.w, b.h) * 0.7, color);
+    opts.renderIcon(ctx, opts.icon, cx, cy, opts.iconSize || Math.min(b.w, b.h) * 0.7, color);
   } else if (opts.icon) {
-    glyph(ctx, opts.icon, b.x + b.w / 2, b.y + b.h / 2, (opts.iconSize || Math.min(b.w, b.h)) * 0.66, color, 1.5);
+    glyph(ctx, opts.icon, cx, cy, (opts.iconSize || Math.min(b.w, b.h)) * 0.66, color, 1.5);
   }
   if (opts.level) {
     const lr = opts.levelR || Math.max(8, b.w * 0.22);
     ctx.fillStyle = C.ink;
     ctx.beginPath(); ctx.arc(b.x + b.w - lr + 1, b.y + b.h - lr + 1, lr, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = C.brass;
+    ctx.strokeStyle = alpha(C.brass, 0.8);
     ctx.lineWidth = 1;
     ctx.stroke();
     ctx.fillStyle = C.bone;
-    ctx.font = `bold ${Math.max(8, lr * 0.95)}px ${FONT.data}`;
+    ctx.font = `600 ${Math.max(8, lr * 0.95)}px ${FONT.data}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(opts.level), b.x + b.w - lr + 1, b.y + b.h - lr + 1.5);
@@ -874,67 +736,52 @@ export function IconBadge(ctx, r, opts = {}) {
   if (opts.stamp) seal(ctx, b.x + b.w - 10, b.y + 10, 18, opts.stamp, { alpha: 0.95 });
   ctx.restore();
 }
-
-
-
-
 export function ListRow(ctx, r, opts = {}) {
   const b = rectOf(r);
   const state = opts.disabled ? 'disabled' : (opts.locked ? 'locked' : (opts.pressed ? 'pressed' : 'default'));
-  const dark = opts.tone === 'dark';
-  const paper = !dark;
   const pressed = state === 'pressed';
   const disabled = state === 'disabled' || state === 'locked';
   const y = b.y + (pressed ? 1 : 0);
-  const fill = paper
-    ? (disabled ? C.paperDim : (pressed ? C.paperDim : C.paperHi))
-    : (disabled ? alpha(C.ink3, 0.55) : (pressed ? C.ink3 : alpha(C.ink2, 0.92)));
-  const ink = paper ? (disabled ? alpha(C.paperInkSoft, 0.55) : C.paperInk) : (disabled ? C.boneFaint : C.bone);
-  const sub = paper ? alpha(C.paperInkSoft, disabled ? 0.5 : 0.85) : (disabled ? C.boneFaint : C.boneDim);
+  const ink = disabled ? alpha(C.boneFaint, 0.5) : (opts.active || pressed) ? C.brassHi : alpha(C.bone, 0.94);
+  const sub = disabled ? alpha(C.boneFaint, 0.55) : alpha(C.boneDim, 0.72);
   ctx.save();
   if (opts.alpha != null) ctx.globalAlpha *= opts.alpha;
-  if (!disabled) {
-    cutPath(ctx, { x: b.x, y: y + 2, w: b.w, h: b.h }, RADIUS.cutSm + 2);
-    ctx.fillStyle = alpha(C.shadow, paper ? 0.22 : 0.42);
-    ctx.fill();
+  // 无卡片：行 = 文字 + 一条渐隐的暖色细线
+  if (opts.active || pressed) {
+    ctx.fillStyle = alpha(C.brass, opts.active ? 0.10 : 0.06);
+    ctx.fillRect(b.x, y, b.w, b.h);
+    ctx.fillStyle = C.cinnabar;
+    ctx.fillRect(b.x, y + 3, 2, b.h - 6);
   }
-  cutPath(ctx, { x: b.x, y, w: b.w, h: b.h }, RADIUS.cutSm + 2);
-  ctx.fillStyle = fill;
-  ctx.fill();
-  if (paper && !disabled) {
-    ctx.save(); cutPath(ctx, { x: b.x, y, w: b.w, h: b.h }, RADIUS.cutSm + 2); ctx.clip();
-    paperGrain(ctx, { x: b.x, y, w: b.w, h: b.h }, { clip: false, lines: 3, stains: 0 });
-    ctx.restore();
-  }
-  ctx.strokeStyle = disabled
-    ? (paper ? alpha(C.paperShadow, 0.45) : alpha(C.boneFaint, 0.24))
-    : (opts.active ? C.cinnabar : (paper ? alpha(C.paperShadow, 0.9) : alpha(C.brass, opts.borderAlpha == null ? 0.62 : opts.borderAlpha)));
-  ctx.lineWidth = opts.active ? 1.5 : STROKE.hair;
-  cutPath(ctx, { x: b.x + 0.5, y: y + 0.5, w: b.w - 1, h: b.h - 1 }, Math.max(0, RADIUS.cutSm + 1));
-  ctx.stroke();
-  let tx = b.x + (opts.pad == null ? 14 : opts.pad);
+  const lg = ctx.createLinearGradient(b.x, 0, b.x + b.w, 0);
+  lg.addColorStop(0, alpha(C.brass, opts.active ? 0.42 : 0.22));
+  lg.addColorStop(0.7, alpha(C.brass, opts.active ? 0.22 : 0.10));
+  lg.addColorStop(1, alpha(C.brass, 0));
+  ctx.fillStyle = lg;
+  ctx.fillRect(b.x, y + b.h - 1, b.w, 1);
+  let tx = b.x + (opts.pad == null ? 10 : opts.pad);
   const cy = y + b.h / 2;
   if (opts.icon) {
     const is = Math.min(20, b.h * 0.46);
-    glyph(ctx, opts.icon, tx + is / 2, cy, is, disabled ? sub : (paper ? C.paperInk : C.brass), 1.4);
-    tx += is + 8;
+    glyph(ctx, opts.icon, tx + is / 2, cy, is, disabled ? sub : C.brass, 1.4);
+    tx += is + 10;
   }
-  const size = opts.size || Math.max(12, Math.min(15, b.h * 0.34));
+  const size = opts.size || Math.max(12, Math.min(16, b.h * 0.36));
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = ink;
-  ctx.font = `bold ${size}px ${FONT.display}`;
-  const arrowW = opts.arrow === false ? 0 : 22;
+  ctx.font = `${size}px ${FONT.display}`;
+  const arrowW = opts.arrow === false ? 0 : 18;
   ctx.fillText(String(opts.label || ''), Math.round(tx), Math.round(cy + 1), Math.max(20, b.x + b.w - tx - arrowW - 8));
   if (opts.note) {
-    ctx.font = `${Math.max(10, size - 3)}px ${FONT.body}`;
+    ctx.font = `${Math.max(10, size - 4)}px ${FONT.body}`;
     ctx.fillStyle = sub;
     ctx.textAlign = 'right';
-    ctx.fillText(String(opts.note), Math.round(b.x + b.w - (arrowW ? 24 : 12)), Math.round(cy + 1), Math.max(20, b.w * 0.46));
+    ctx.fillText(String(opts.note), Math.round(b.x + b.w - (arrowW ? 22 : 8)), Math.round(cy + 1), Math.max(20, b.w * 0.46));
   }
   if (arrowW) {
-    const ax = b.x + b.w - 14, ay = cy;
-    ctx.strokeStyle = disabled ? sub : (paper ? alpha(C.paperInk, 0.72) : C.brass);
+    const ax = b.x + b.w - 10, ay = cy;
+    ctx.strokeStyle = disabled ? sub : alpha(C.brass, 0.8);
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(ax - 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax - 4, ay + 4);
@@ -943,13 +790,12 @@ export function ListRow(ctx, r, opts = {}) {
   if (state === 'locked') {
     ctx.fillStyle = sub;
     ctx.textAlign = 'right';
-    ctx.font = `bold 10px ${FONT.body}`;
-    ctx.fillText('未解锁', Math.round(b.x + b.w - 30), Math.round(cy + 1));
+    ctx.font = `10px ${FONT.body}`;
+    ctx.fillText('未解锁', Math.round(b.x + b.w - 26), Math.round(cy + 1));
   }
   ctx.restore();
   return { state, rect: { x: b.x, y: b.y, w: b.w, h: b.h } };
 }
-
 export function safeRect(w, h, safe = {}, pad = 0) {
   const l = Math.max(0, safe.left || 0) + pad;
   const t = Math.max(0, safe.top || 0) + pad;

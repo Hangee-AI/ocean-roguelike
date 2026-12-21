@@ -776,27 +776,36 @@ export class Menu {
   
   _layoutYard() {
     const w = this.w, h = this.h;
-    const ids = Object.keys(this.meta.table);
+    const allIds = Object.keys(this.meta.table);
+    // 渐进披露：船坞分两页签（改造 / 武库），一屏最多 5–9 项，不再 14 项铺满
+    const baseIds = allIds.filter((id) => !id.endsWith('Unlock'));
+    const armIds = allIds.filter((id) => id.endsWith('Unlock'));
+    this._yardTabDefs = [['改造', baseIds.length], ['武库', armIds.length]];
+    if (this._yardTab == null) this._yardTab = 0;
+    const ids = this._yardTab === 1 ? armIds : baseIds;
     if (this._portrait) {
+      // 长夜灯下 · 竖屏船坞：标题 / 页签 / 遗物读数各占一行，不再互相压叠
       const p = { x: 12, y: 12, w: w - 24, h: h - 24 };
       const pad = 20;
       const short = h < 700;
       this._yardPanel = p;
       this._yardRail = 0;
       this._yardClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
+      const tabY = p.y + (short ? 20 : 110);
+      const tabX0 = p.x + pad + (short ? 64 : 0);
+      const tabW = short ? 52 : 64;
+      this._yardTabs = this._yardTabDefs.map(([label, n], i) => ({
+        id: `yardTab${i}`, tab: i, label, n,
+        x: tabX0 + i * tabW, y: tabY, w: tabW, h: 30,
+      }));
       if (short) {
-        
-        
-        const crowded = ids.length > 12;
-        const mH = crowded ? 88 : 112;
-        const uH = crowded ? 48 : 54;
-        this._yardMasteryBox = { x: p.x + pad, y: p.y + (crowded ? 60 : 66), w: p.w - pad * 2, h: mH };
-        this._yardUnlockBox = { x: p.x + pad, y: p.y + (crowded ? 152 : 182), w: p.w - pad * 2, h: uH };
-        const top = p.y + (crowded ? 206 : 240), bottom = p.y + p.h - 10;
-        const cols = 2, gapX = 8, gapY = crowded ? 3 : 4;
+        this._yardMasteryBox = { x: p.x + pad, y: p.y + 62, w: p.w - pad * 2, h: 122 };
+        this._yardUnlockBox = { x: p.x + pad, y: p.y + 188, w: p.w - pad * 2, h: 52 };
+        const top = p.y + 244, bottom = p.y + p.h - 12;
+        const cols = 2, gapX = 8, gapY = 3;
         const rows = Math.ceil(ids.length / cols);
         const cw = (p.w - pad * 2 - gapX) / cols;
-        const rowH = Math.max(44, Math.min(76, Math.floor((bottom - top - gapY * (rows - 1)) / rows)));
+        const rowH = Math.max(42, Math.min(72, Math.floor((bottom - top - gapY * (rows - 1)) / rows)));
         this._yardCols = cols;
         this._yardCompact = true;
         this._yardRows = ids.map((id, i) => ({
@@ -807,9 +816,9 @@ export class Menu {
         }));
         return;
       }
-      this._yardMasteryBox = { x: p.x + pad, y: p.y + 100, w: p.w - pad * 2, h: 112 };
-      this._yardUnlockBox = { x: p.x + pad, y: p.y + 216, w: p.w - pad * 2, h: 60 };
-      const top = p.y + 280, bottom = p.y + p.h - 32;
+      this._yardMasteryBox = { x: p.x + pad, y: p.y + 150, w: p.w - pad * 2, h: 164 };
+      this._yardUnlockBox = { x: p.x + pad, y: p.y + 320, w: p.w - pad * 2, h: 56 };
+      const top = p.y + 384, bottom = p.y + p.h - 24;
       this._yardCols = 1;
       const gap = 2;
       const rowH = Math.max(44, Math.min(60, Math.floor((bottom - top - (ids.length - 1) * gap) / ids.length)));
@@ -817,31 +826,60 @@ export class Menu {
       this._yardRows = ids.map((id, i) => ({ id, x: p.x + pad, y: top + i * (rowH + gap), w: p.w - pad * 2, h: rowH }));
       return;
     }
-    this._yardCols = 2;
+    const cols = this._yardTab === 0 ? 1 : 2;
+    this._yardCols = cols;
     const compact = h < 560;
     const pw = Math.min(compact ? 760 : 1000, w - (compact ? 40 : 64));
     const phh = Math.min(compact ? 500 : 620, h - (compact ? 20 : 56));
     const p = { x: (w - pw) / 2, y: (h - phh) / 2, w: pw, h: phh };
-    const rail = compact ? 214 : 300;
-    const pad = compact ? 18 : 30;
+    const rail = compact ? 246 : 300;
+    const pad = compact ? 16 : 30;
     this._yardMasteryBox = compact
       ? { x: p.x + pad, y: p.y + 130, w: rail - pad * 2, h: 114 }
-      : { x: p.x + pad, y: p.y + 204, w: rail - pad * 2, h: 136 };
+      : { x: p.x + pad, y: p.y + 198, w: rail - pad * 2, h: 172 };
     this._yardUnlockBox = compact
       ? { x: p.x + pad, y: p.y + 246, w: rail - pad * 2, h: 54 }
-      : { x: p.x + pad, y: p.y + 346, w: rail - pad * 2, h: 104 };
+      : { x: p.x + pad, y: p.y + 376, w: rail - pad * 2, h: 72 };
     const x0 = p.x + rail + pad, x1 = p.x + p.w - pad;
-    const top = p.y + (compact ? 70 : 108);
-    const bottom = p.y + p.h - (compact ? 24 : 62);
+    const top = p.y + (compact ? 62 : 104);
+    const bottom = p.y + p.h - (compact ? 24 : 40);
     const gapX = 12, gapY = compact ? 5 : 12;
-    const rows = Math.ceil(ids.length / 2);
-    const rowH = Math.max(compact ? 30 : 58, Math.min(compact ? 52 : 78, Math.floor((bottom - top - (rows - 1) * gapY) / rows)));
-    const cw = (x1 - x0 - gapX) / 2;
+    const rows = Math.ceil(ids.length / cols);
+    const rowH = Math.max(compact ? 30 : 52, Math.min(compact ? 52 : 78, Math.floor((bottom - top - (rows - 1) * gapY) / rows)));
+    const cw = (x1 - x0 - gapX * (cols - 1)) / cols;
     this._yardPanel = p;
     this._yardRail = rail;
     this._yardCompact = compact;
-    this._yardRows = ids.map((id, i) => ({ id, x: x0 + (i % 2) * (cw + gapX), y: top + Math.floor(i / 2) * (rowH + gapY), w: cw, h: rowH }));
+    this._yardRows = ids.map((id, i) => ({ id, x: x0 + (i % cols) * (cw + gapX), y: top + Math.floor(i / cols) * (rowH + gapY), w: cw, h: rowH }));
     this._yardClose = { x: p.x + p.w - 48, y: p.y + 18, w: 30, h: 30 };
+    this._yardTabs = this._yardTabDefs.map(([label, n], i) => ({
+      id: `yardTab${i}`, tab: i, label, n, x: p.x + rail + pad + i * 92, y: p.y + (compact ? 16 : 28), w: 88, h: 32,
+    }));
+  }
+
+  _renderYardTabs(ctx, T) {
+    const tabs = this._yardTabs || [];
+    for (const tb of tabs) {
+      const on = this._yardTab === tb.tab;
+      const pr = this.pressed && this.pressed.id === tb.id;
+      ctx.save();
+      if (on) {
+        const gr = ctx.createLinearGradient(tb.x, 0, tb.x + tb.w, 0);
+        gr.addColorStop(0, tokAlpha(C.brass, 0.16)); gr.addColorStop(1, tokAlpha(C.brass, 0.02));
+        ctx.fillStyle = gr; ctx.fillRect(tb.x, tb.y, tb.w, tb.h);
+      }
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.font = `${on ? '600 ' : ''}${on ? 14 : 13}px ${on ? FONT.display : FONT.body}`;
+      ctx.fillStyle = on ? C.bone : (pr ? C.brassHi : tokAlpha(C.boneDim, 0.66));
+      ctx.fillText(tb.label, Math.round(tb.x + 10), Math.round(tb.y + tb.h / 2 + 1));
+      ctx.font = `600 10px ${NF.num}`;
+      ctx.fillStyle = on ? C.brassHi : tokAlpha(C.boneFaint, 0.7);
+      ctx.textAlign = 'right';
+      ctx.fillText(String(tb.n), Math.round(tb.x + tb.w - 10), Math.round(tb.y + tb.h / 2 + 1));
+      if (on) { ctx.fillStyle = C.brassHi; ctx.fillRect(tb.x + 8, tb.y + tb.h - 2, tb.w - 16, 2); }
+      ctx.restore();
+    }
   }
 
   _layoutBoard() {
@@ -1196,6 +1234,12 @@ export class Menu {
       return null;
     }
     if (this.showShipyard) {
+      for (const tb of (this._yardTabs || [])) {
+        if (hitBox(tb, x, y, 4, 36)) {
+          if (this._yardTab !== tb.tab) { this._yardTab = tb.tab; this._layoutYard(); this._tapFeedback(tb.id); }
+          return null;
+        }
+      }
       for (const r of this._yardRows) {
         if (hitBox(r, x, y, 0, 44)) {
           
@@ -1809,6 +1853,14 @@ export class Menu {
       this._paperRule(ctx, r.x, r.y + r.h - 1, r.w, 0.24);
     }
 
+    // 字体署名（MiSans 许可要求软件内注明「使用了 MiSans 字体」）
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = tokAlpha(C.paperInkSoft, 0.66);
+    ctx.font = `9px ${NF.body}`;
+    _snapText(ctx, '字体：使用了 MiSans 字体 · 霞鹜文楷（OFL 1.1）· Cinzel（OFL 1.1）', p.x + 20, p.y + p.h - 15, Math.max(120, p.w - 150));
+    ctx.restore();
     this._actionBtn(ctx, this._settingsDone, '完成', 'primary', 13);
     this._paperCloseX(ctx, this._settingsClose);
     ctx.restore();
@@ -2148,10 +2200,22 @@ export class Menu {
 
   
   _panel(ctx, x, y, w, h, r = 18) {
-    InkCard(ctx, { x, y, w, h }, {
-      cut: 12, nails: true, innerLine: true,
-      fill: C.ink2, stroke: tokAlpha(C.brass, 0.58),
-    });
+    // 长夜灯下：无切角、无描边、无硬边 —— 深潭雾面（上浅入夜）+ 一道渐隐暖色顶灯线
+    ctx.save();
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, tokAlpha(C.ink2, 0.96));
+    g.addColorStop(0.5, tokAlpha(C.ink, 0.94));
+    g.addColorStop(1, tokAlpha(C.inkWash, 0.96));
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, h);
+    const tg = ctx.createLinearGradient(x, 0, x + w, 0);
+    tg.addColorStop(0, tokAlpha(C.brass, 0));
+    tg.addColorStop(0.22, tokAlpha(C.brass, 0.42));
+    tg.addColorStop(0.78, tokAlpha(C.brass, 0.42));
+    tg.addColorStop(1, tokAlpha(C.brass, 0));
+    ctx.fillStyle = tg;
+    ctx.fillRect(x, y, w, 1);
+    ctx.restore();
   }
 
   _dpr() {
@@ -2211,14 +2275,22 @@ export class Menu {
   _codexCard(ctx, r, opts = {}) {
     const rarity = CARD_RARITY[opts.rarity] ? opts.rarity : 'common';
     const rr = CARD_RARITY[rarity];
-    PaperCard(ctx, r, {
-      cut: 8, pressed: !!opts.pressed, active: !!opts.active,
-      fill: opts.disabled ? C.paperDim : (opts.active ? C.paperHi : C.paper),
-      stroke: tokAlpha(rr.edge, rarity === 'common' ? 0.75 : 0.95),
-      grainLines: 5, stains: 1, nails: false, shadow: opts.shadow !== false,
-      lineWidth: rarity === 'legendary' ? 1.6 : 1.1,
-    });
-    drawRarityEdge(ctx, r, rarity);
+    // 长夜灯下 · 图鉴条目：无框、无切角、无羊皮纸；一条稀有度灯线 + 渐隐底线
+    ctx.save();
+    if (opts.alpha != null) ctx.globalAlpha *= opts.alpha;
+    ctx.fillStyle = opts.disabled ? tokAlpha(C.paperDim, 0.55)
+      : opts.pressed ? tokAlpha(C.tide, 0.62)
+        : opts.active ? tokAlpha(C.tide, 0.74) : tokAlpha(C.ink2, 0.42);
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.fillStyle = tokAlpha(rr.edge, rarity === 'common' ? 0.5 : 0.9);
+    ctx.fillRect(r.x, r.y + 4, Math.max(1.5, r.h * 0.055), Math.max(4, r.h - 8));
+    const lg = ctx.createLinearGradient(r.x, 0, r.x + r.w, 0);
+    lg.addColorStop(0, tokAlpha(rr.edge, opts.active ? 0.5 : 0.26));
+    lg.addColorStop(0.65, tokAlpha(rr.edge, 0.10));
+    lg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(r.x, r.y + r.h - 1, r.w, 1);
+    ctx.restore();
     if (opts.showRarity !== false && r.h >= 30 && r.w >= 96) {
       ctx.save();
       const right = r.x + r.w - 7;
@@ -2973,36 +3045,32 @@ export class Menu {
 
     if (this._portrait) {
       const ys = h < 700;
-      if (!ys) this._kicker(ctx, '船 坞  ·  龙 骨', p.x + pad, p.y + 24, E1.accentA(0.85));
+      if (!ys) this._kicker(ctx, '船 坞  ·  龙 骨', p.x + pad, p.y + 22, T.accentA(0.78));
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = E1.bright;
-      ctx.font = `bold ${ys ? 26 : 30}px ${T.font}`;
-      _snapText(ctx, '船坞', p.x + pad, p.y + (ys ? 42 : 64));
+      ctx.fillStyle = T.ink;
+      ctx.font = `bold ${ys ? 24 : 30}px ${T.font}`;
+      _snapText(ctx, '船坞', p.x + pad, p.y + (ys ? 40 : 58));
       if (!ys) {
-        ctx.fillStyle = E1.note;
-        ctx.font = `11px ${T.font}`;
-        _snapText(ctx, '从海底捞上来的，钉进龙骨里', p.x + pad, p.y + 84);
+        ctx.fillStyle = T.dim;
+        ctx.font = `11.5px ${T.font}`;
+        _snapText(ctx, '从海底捞上来的，钉进龙骨里', p.x + pad, p.y + 78);
       }
-      
-      const cw = 116, ch = 40;
-      const cx = p.x + p.w - pad - cw - 42, cy = p.y + (ys ? 10 : 24);
-      const headShip = this.ships[this.selectedShip];
-      if (headShip && cx - p.x > 96) {
-        const hs = ys ? 34 : 42;
-        this._drawShipStage(ctx, headShip, this._shipStage(), { x: cx - hs - 8, y: cy + (ch - hs) / 2, w: hs, h: hs }, { alpha: 0.96 });
-      }
-      this._card(ctx, cx, cy, cw, ch, { active: true });
-      this._glyph(ctx, 'relic', cx + 22, cy + ch / 2, 16, T.accent);
+      // 遗物读数：无框，靠右单行（窄屏让出页签位置）
+      const rcW = 104, rcH = 34;
+      const cx = p.x + p.w - pad - rcW, cy = p.y + (ys ? 8 : 94);
+      this._glyph(ctx, 'relic', cx + 9, cy + rcH / 2, 16, T.accent);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = T.hi;
-      ctx.font = `bold 20px ${T.font}`;
-      _snapText(ctx, `${this.meta.relics}`, cx + 40, cy + ch / 2 - 4);
+      ctx.font = `600 20px ${FONT.data}`;
+      _snapText(ctx, `${this.meta.relics}`, cx + 22, cy + rcH / 2);
+      ctx.textAlign = 'right';
       ctx.fillStyle = T.dim;
-      ctx.font = `10px ${T.font}`;
-      _snapText(ctx, '遗物', cx + 40, cy + ch / 2 + 14);
-      this._rule(ctx, p.x + pad, p.y + (ys ? 56 : 96), p.w - pad * 2, 0.20);
+      ctx.font = `10.5px ${T.font}`;
+      _snapText(ctx, '遗物', cx + rcW, cy + rcH / 2 + 1);
+      this._rule(ctx, p.x + pad, p.y + (ys ? 56 : 144), p.w - pad * 2, 0.20);
+      this._renderYardTabs(ctx, T);
       this._renderYardMastery(ctx, T, this._yardMasteryBox, ys);
       this._renderYardUnlockProgress(ctx, T, this._yardUnlockBox, false);
     } else {
@@ -3035,16 +3103,13 @@ export class Menu {
         ctx.fillStyle = T.dim;
         ctx.font = `10px ${T.font}`;
         _snapText(ctx, '每趟回港按战果清点，攒够钉进龙骨', p.x + pad, gy + 58);
-        ctx.fillStyle = T.faint;
-        ctx.font = `10px ${T.font}`;
-        _snapText(ctx, '钉进龙骨，长久受用', p.x + pad, p.y + p.h - 24);
         
         const shipInfo = this.ships[this.selectedShip];
         if (shipInfo) {
           const stage = this._shipStage();
           const sp = this._shipStageProgress();
-          const boxS = 144;
-          const sx = p.x + rail - pad - boxS - 6, sy = p.y + p.h - 240;
+          const boxS = 110;
+          const sx = p.x + rail - pad - boxS - 14, sy = p.y + p.h - 164;
           this._drawShipStage(ctx, shipInfo, stage, { x: sx, y: sy, w: boxS, h: boxS }, { alpha: 0.96 });
           ctx.textAlign = 'center';
           ctx.fillStyle = T.accentA(0.8);
@@ -3058,26 +3123,18 @@ export class Menu {
         const shipInfo = this.ships[this.selectedShip];
         if (shipInfo) {
           const stage = this._shipStage();
-          const boxS = compact ? 42 : 48;
-          const sx = p.x + rail - pad - boxS - 2, sy = p.y + (compact ? 68 : 82);
+          const boxS = 44;
+          const sx = p.x + rail - pad - boxS, sy = p.y + (compact ? 34 : 82);
           this._drawShipStage(ctx, shipInfo, stage, { x: sx, y: sy, w: boxS, h: boxS }, { alpha: 0.96 });
           ctx.textAlign = 'center';
           ctx.fillStyle = T.accentA(0.78);
           ctx.font = `9px ${T.font}`;
-          _snapText(ctx, `第${stage}阶`, sx + boxS / 2, sy + boxS + 11, boxS + 8);
+          _snapText(ctx, `第${stage}阶`, sx + boxS / 2, sy + boxS + (compact ? 9 : 11), boxS + 8);
         }
       }
       
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = T.accentA(0.62);
-      ctx.font = `10px ${T.font}`;
-      this._tracked(ctx, '改 造 项 目', p.x + rail + pad, p.y + (compact ? 34 : 48), 1.8);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = T.dim;
-      ctx.font = `10px ${T.font}`;
-      _snapText(ctx, `共 ${Object.keys(this.meta.table).length} 项`, p.x + p.w - pad - 44, p.y + (compact ? 34 : 48));
-      this._rule(ctx, p.x + rail + pad, p.y + (compact ? 46 : 60), p.w - rail - pad * 2, 0.18);
+      this._renderYardTabs(ctx, T);
+      this._rule(ctx, p.x + rail + pad, p.y + (compact ? 48 : 64), p.w - rail - pad * 2, 0.18);
       this._renderYardMastery(ctx, T, this._yardMasteryBox, compact);
       this._renderYardUnlockProgress(ctx, T, this._yardUnlockBox, compact);
     }
@@ -3273,31 +3330,39 @@ export class Menu {
       const curShip = this.ships.find((s) => s.id === curId) || this.ships[0];
       const curSt = this._masteryOf(curId);
       const rows = this.ships.map((s) => ({ ship: s, st: this._masteryOf(s.id), cur: s.id === curId }));
-      const fs = compact ? 10 : 11;
-      const rowH = compact ? 12 : (h >= 150 ? 20 : h >= 125 ? 16 : 15);
+      const narrowBox = w < 310;
+      const fs = compact ? 10.5 : 11.5;
+      const headH = 16;
+      const detailReserve = compact ? 22 : 42;
+      const rowH = Math.max(compact ? 13 : 15, Math.min(compact ? 17 : 19, Math.floor((h - headH - detailReserve) / rows.length)));
       ctx.save();
-      
-      ctx.textAlign = 'left';
+      // 长夜灯下 · 字幕式抬头：左「熟练度」右「5 船 × 5 级」
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = T.accentA(0.9);
-      ctx.font = `bold ${fs}px ${T.font}`;
-      _snapText(ctx, '熟练度 · 5 船 × 5 级', x, y + 8, w);
-      let ry = y + (compact ? 18 : 20);
-      const nameW = compact ? 38 : 44;
-      const pipGap = compact ? 8 : 10;
-      const pipR = compact ? 2.3 : 2.8;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.accentA(0.92);
+      ctx.font = `600 ${fs}px ${FONT.body}`;
+      _snapText(ctx, '熟 练 度', x, y + 8, w);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.dim;
+      ctx.font = `${compact ? 9.5 : 10}px ${FONT.body}`;
+      _snapText(ctx, '5 船 × 5 级', x + w, y + 8, w * 0.5);
+      let ry = y + headH;
+      const nameW = compact ? 44 : 50;
+      const pipGap = compact ? 8.5 : 10;
+      const pipR = compact ? 2.4 : 2.9;
       for (const row of rows) {
         const st = row.st;
         const cy = ry + rowH / 2;
+        if (row.cur) { ctx.fillStyle = T.accent; ctx.fillRect(x - 8, cy - 5, 2, 10); }
         ctx.textAlign = 'left';
-        ctx.fillStyle = row.cur ? T.hi : T.inkSoft;
-        ctx.font = `${row.cur ? 'bold ' : ''}${fs}px ${T.font}`;
+        ctx.fillStyle = row.cur ? T.ink : T.inkSoft;
+        ctx.font = `${row.cur ? '600 ' : ''}${fs}px ${FONT.display}`;
         _snapText(ctx, row.ship.name, x, cy, nameW - 4);
         for (let i = 0; i < 5; i++) {
           const px = x + nameW + i * pipGap;
           ctx.beginPath();
           if (i < st.level) {
-            ctx.fillStyle = i + 1 === st.level ? T.accent : T.accentA(0.48);
+            ctx.fillStyle = i + 1 === st.level ? T.accent : T.accentA(0.5);
             ctx.arc(px, cy, pipR, 0, Math.PI * 2);
             ctx.fill();
           } else {
@@ -3308,54 +3373,51 @@ export class Menu {
           }
         }
         ctx.textAlign = 'right';
-        ctx.fillStyle = st.maxed ? T.paper : T.dim;
-        ctx.font = `${compact ? 9 : 10}px ${T.font}`;
-        const info = st.maxed ? `Lv5 满级 ${st.xp}` : `Lv${st.level} ${st.xp}/${st.nextXp}`;
-        _snapText(ctx, info, x + w, cy + 0.5, w - nameW - 5 * pipGap - 4);
+        ctx.fillStyle = st.maxed ? T.paper : T.inkSoft;
+        ctx.font = `600 ${compact ? 9.5 : 10.5}px ${FONT.data}`;
+        const info = st.maxed ? `Lv5 · ${st.xp}` : (narrowBox ? `Lv${st.level}` : `Lv${st.level} · ${st.xp}/${st.nextXp}`);
+        _snapText(ctx, info, x + w, cy + 0.5, w - nameW - 5 * pipGap - 6);
         ry += rowH;
       }
-      
-      const detailY = ry + 2;
-      const lh = compact ? 9 : 10;
-      const maxLines = Math.max(0, Math.floor((y + h - detailY) / lh));
-      if (maxLines > 0) {
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = T.accentA(0.92);
-        ctx.font = `${compact ? 9 : 10}px ${T.font}`;
-        const l1 = curSt.maxed
-          ? `${curShip.name} Lv5「${curSt.curName}」满级`
-          : `${curShip.name} Lv${curSt.level}「${curSt.curName}」→ Lv${curSt.nextLevel}「${curSt.nextName}」· 还差 ${curSt.need} 经验`;
-        _snapText(ctx, this._fitText(ctx, l1, w), x, detailY + lh - 2, w);
-        if (maxLines > 1) {
-          ctx.fillStyle = T.paper;
-          const l2 = curSt.maxed
-            ? '满级：全部涂装与构件齐全 · 继续航行仍累计经验'
-            : `升级给：${curSt.nextRewardText}`;
-          const lines = this._wrap(ctx, l2, w, maxLines - 1);
-          lines.forEach((ln, i) => _snapText(ctx, ln, x, detailY + (i + 2) * lh - 2, w));
-        }
+      // 只讲当前船这一条线：下一涂装还差多少 / 满级
+      const dy = ry + (compact ? 5 : 7);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.accentA(0.95);
+      ctx.font = `600 ${compact ? 10 : 11}px ${FONT.body}`;
+      const l1 = curSt.maxed
+        ? `${curShip.name} · Lv5「${curSt.curName}」已满级`
+        : (narrowBox
+          ? `Lv${curSt.level}→Lv${curSt.nextLevel}「${curSt.nextName}」 · 还差 ${curSt.need} 经验`
+          : `${curShip.name} · Lv${curSt.level}「${curSt.curName}」→ Lv${curSt.nextLevel}「${curSt.nextName}」 · 还差 ${curSt.need} 经验`);
+      _snapText(ctx, this._fitText(ctx, l1, w), x, dy + (compact ? 11 : 13), w);
+      if (h - (dy + (compact ? 14 : 18)) > 12) {
+        ctx.fillStyle = T.inkSoft;
+        ctx.font = `${compact ? 9.5 : 10.5}px ${FONT.body}`;
+        const l2 = curSt.maxed
+          ? '满级后继续航行仍累计经验'
+          : `升级给：${curSt.nextRewardText}`;
+        const lines = this._wrap(ctx, l2, w, compact ? 1 : 2);
+        lines.forEach((ln, i) => _snapText(ctx, ln, x, dy + (compact ? 24 : 31) + i * (compact ? 11 : 14), w));
       }
       ctx.restore();
     } catch (e) {  }
   }
 
-  
   _renderYardUnlockProgress(ctx, T, box, compact) {
     if (!box) return;
     try {
       const { x, y, w, h } = box;
       const data = this._yardUnlockData();
-      
-      const fs = compact ? 10 : 11;
-      const lh = compact ? 11 : Math.max(13, Math.floor((h - 18) / 3));
-      const headBase = y + (compact ? 11 : 13);
+      const fs = compact ? 10 : 10.5;
+      const lh = compact ? 12.5 : 13.5;
+      const headBase = y + (compact ? 10 : 12);
       ctx.save();
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = T.accentA(0.92);
-      ctx.font = `bold ${compact ? 10 : 11}px ${T.font}`;
-      _snapText(ctx, '解锁进度 · 还差多少', x, headBase, w);
+      ctx.font = `600 ${fs}px ${FONT.body}`;
+      _snapText(ctx, '解 锁 进 度 · 还 差 多 少', x, headBase, w);
       const raw = [];
       if (data.ships.total) {
         if (!data.ships.locked.length) {
@@ -3380,12 +3442,12 @@ export class Menu {
         const miss = c.total.total - c.total.got;
         raw.push(`图鉴 ${c.total.got}/${c.total.total} · 还差 ${miss} 项`);
       }
-      ctx.font = `${fs}px ${T.font}`;
-      ctx.fillStyle = T.inkSoft;
-      let cy = headBase + lh;
-      const bottom = y + h - 2;
+      ctx.font = `${fs}px ${FONT.body}`;
+      let cy = headBase + lh + 1;
+      const bottom = y + h + 3;
       for (const text of raw) {
         if (cy > bottom) break;
+        ctx.fillStyle = T.inkSoft;
         _snapText(ctx, this._fitText(ctx, text, w), x, cy, w);
         cy += lh;
       }
@@ -3393,8 +3455,6 @@ export class Menu {
     } catch (e) {  }
   }
 
-  
-  
   openPrep(opts = {}) {
     this._closeModals('showPrep');
     this.showPrep = true;
@@ -6216,27 +6276,19 @@ export class Menu {
       const b = r.tabs[i];
       const active = this.codexTab === i;
       const press = this.pressed && this.pressed.id === `codexTab${i}`;
+      // 长夜灯下 · 字幕式页签：无底框，选中 = 亮字 + 暖色灯线
       if (active) {
-        PaperCard(ctx, b, {
-          cut: 7, active: true, pressed: press, fill: C.paperHi, stroke: C.cinnabar,
-          grainLines: 3, stains: 1, nails: false, shadow: true, lineWidth: 1.5,
-        });
-      } else {
-        InkCard(ctx, b, {
-          cut: 7, pressed: press, fill: C.ink2, stroke: tokAlpha(C.brass, 0.34),
-          innerLine: false, nails: false, shadow: false, grain: false,
-        });
+        ctx.fillStyle = tokAlpha(C.brass, 0.10);
+        ctx.fillRect(b.x, b.y, b.w, b.h);
       }
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = active ? C.paperInk : C.boneDim;
-      ctx.font = `${active ? 'bold ' : ''}${portrait ? 11 : (p._compact ? 11 : 12)}px ${FONT.body}`;
+      ctx.fillStyle = active ? C.bone : (press ? C.brassHi : tokAlpha(C.boneDim, 0.72));
+      ctx.font = `${active ? '600 ' : ''}${portrait ? 11 : (p._compact ? 11 : 12)}px ${active ? FONT.display : FONT.body}`;
       _snapText(ctx, CODEX_TABS[i], b.x + b.w / 2, b.y + b.h / 2 + 1, b.w - 4);
       if (active) {
-        ctx.fillStyle = C.cinnabar;
-        ctx.beginPath();
-        ctx.arc(b.x + b.w - 8, b.y + 8, 2.4, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = C.brassHi;
+        ctx.fillRect(b.x + Math.max(8, b.w * 0.2), b.y + b.h - 2, Math.max(8, b.w - Math.max(16, b.w * 0.4)), 2);
       }
     }
 

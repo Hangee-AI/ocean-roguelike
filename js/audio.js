@@ -1074,33 +1074,34 @@ export class Sound {
         break;
       }
       case 'hit': {
-        if (!this._can('hit', 0.045)) return;
+        // 长夜灯下 · 命中音收敛：由「高频噪声爆点」改为克制的闷木/绒布敲击——
+        // 更短的衰减、更低的能量、更宽的节流间隔；让炮口/雷击/撞角等主音色占节奏位，
+        // 命中只在耳侧留一个轻轻的"答"，不再盖住 BGM 与发射节奏。
+        if (!this._can('hit', 0.075)) return;
         const src = opts.src || 'cannon';
         const target = opts.target || '';
         if (target === 'boss') {
-          this._tone(74, 'sawtooth', 0.18, 0.085, { ...sfx, slide: 0.55 });
-          this._noise(0.16, 0.07, 420, 'lowpass', { ...sfx, q: 0.7 });
-          if (!this.low) this._tone(148, 'triangle', 0.12, 0.032, { ...sfx, slide: 0.7 });
+          this._tone(72, 'sine', 0.15, 0.048, { ...sfx, slide: 0.58 });
+          this._noise(0.12, 0.032, 380, 'lowpass', { ...sfx, q: 0.7 });
           break;
         }
         if (target === 'elite') {
-          this._noise(0.11, 0.062, 1500, 'bandpass', { ...sfx, q: 1.7, sweep: 900 });
-          this._tone(620, 'square', 0.09, 0.03, { ...sfx, slide: 0.62 });
-          if (!this.low) this._tone(930, 'triangle', 0.08, 0.02, { ...sfx, delay: 0.015, slide: 0.8 });
+          this._noise(0.085, 0.030, 1100, 'bandpass', { ...sfx, q: 1.8, sweep: 760 });
+          this._tone(420, 'triangle', 0.07, 0.011, { ...sfx, slide: 0.7 });
           break;
         }
         const fam = FAMILY_VOICES[opts.family] || FAMILY_VOICES[FAMILY_OF_SRC[src]];
         const v = (opts.family && FAMILY_VOICES[opts.family]) || HIT_VOICES[src] || fam;
+        const fk = opts.family === 'chain' || src === 'lightning' || src === 'ricochet' ? 1.25 : 1;
         if (v) {
           const g = v.gain || 1;
-          this._noise(v.dur, 0.038 * g * rnd(0.85, 1.1), v.noise * rnd(0.85, 1.2), v.filter,
-            { ...sfx, q: v.q || 0.8 });
-          if (!this.low) this._tone(v.f * rnd(0.9, 1.1), v.wave, v.dur, 0.016 * g, { ...sfx, slide: 0.7 });
+          const dur = Math.min(0.036, v.dur * 0.6);
+          this._noise(dur, 0.017 * g * fk * rnd(0.86, 1.08), (v.noise || 1400) * 0.58 * rnd(0.9, 1.14), 'bandpass',
+            { ...sfx, q: Math.max(1.3, (v.q || 0.8) + 0.5) });
+          if (!this.low) this._tone(v.f * 0.46 * rnd(0.94, 1.06), 'sine', 0.042, 0.0068 * g * fk, { ...sfx, slide: 0.74 });
         } else {
-          const low = src === 'sonic' || src === 'depth' || src === 'oilspray';
-          this._noise(0.05, 0.038 * rnd(0.85, 1.1), 1600 * rnd(0.85, 1.2),
-            low ? 'lowpass' : 'highpass', { ...sfx, q: 0.8 });
-          if (!this.low) this._tone(rnd(480, 920), 'triangle', 0.05, 0.016, { ...sfx, slide: 0.7 });
+          this._noise(0.032, 0.016 * rnd(0.86, 1.08), 1050 * rnd(0.9, 1.15), 'bandpass', { ...sfx, q: 1.7 });
+          if (!this.low) this._tone(rnd(260, 420), 'sine', 0.04, 0.0062, { ...sfx, slide: 0.74 });
         }
         break;
       }
@@ -1131,9 +1132,9 @@ export class Sound {
         break;
       }
       case 'ballistaHit': {
-        if (!this._can('ballistaHit', 0.08)) return;
-        this._tone(310, 'square', 0.09, 0.022, { ...sfx, slide: 0.58 });
-        this._noise(0.08, 0.028, 1700, 'bandpass', { ...sfx, q: 1.6 });
+        if (!this._can('ballistaHit', 0.1)) return;
+        this._tone(290, 'triangle', 0.07, 0.015, { ...sfx, slide: 0.62 });
+        this._noise(0.06, 0.017, 1350, 'bandpass', { ...sfx, q: 1.8 });
         break;
       }
       case 'lightningCast':
