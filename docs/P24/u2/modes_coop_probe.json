@@ -1,0 +1,2166 @@
+{
+  "generatedAt": "2026-12-22 18:33:26",
+  "modes": {
+    "solo": {
+      "meta": {
+        "modeId": "solo",
+        "modeName": "单人清图",
+        "players": 1,
+        "mapStyle": "lagoon",
+        "bossType": "reef",
+        "bossName": "珊瑚礁母",
+        "b1": null,
+        "challenge": null,
+        "endless": false,
+        "noItems": false,
+        "itemNodes": 7,
+        "hp0": 1,
+        "picksReqInit": 1
+      },
+      "run": {
+        "steps": 6581,
+        "error": null,
+        "stalledPicks": 0,
+        "t": 180.03,
+        "finished": true,
+        "win": true,
+        "cause": "puffer",
+        "kills": 632,
+        "level0": 9,
+        "level1": null,
+        "picks": 9,
+        "pickBy": [
+          0,
+          0
+        ],
+        "pickSample": [
+          {
+            "t": 16.27,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 32.38,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 48.18,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 59.46,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 71.42,
+            "who": null,
+            "kind": "encounter",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 79.96,
+            "who": null,
+            "kind": "pity",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 89.17,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 111.67,
+            "who": null,
+            "kind": "encounter",
+            "n": 2,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 140.54,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          }
+        ],
+        "weapons0": {
+          "broadside": 2,
+          "depthcharge": 1,
+          "tether": 1,
+          "frostlance": 2,
+          "keel": 1
+        },
+        "weapons1": null,
+        "items0": [],
+        "items1": null,
+        "wrecks": [
+          false,
+          false
+        ],
+        "rope": null,
+        "evos": [],
+        "modeId": "solo",
+        "b1": null,
+        "endlessStage": 0,
+        "endlessMod": null,
+        "challenge": null,
+        "itemNodes": 35,
+        "bossActive": false,
+        "bossDone": true,
+        "bossType": "reef",
+        "resultTime": 180,
+        "resultScore": 10320
+      }
+    },
+    "coop": {
+      "meta": {
+        "modeId": "coop",
+        "modeName": "同屏双人",
+        "players": 2,
+        "mapStyle": "lagoon",
+        "bossType": "reef",
+        "bossName": "珊瑚礁母",
+        "b1": null,
+        "challenge": null,
+        "endless": false,
+        "noItems": false,
+        "itemNodes": 7,
+        "hp0": 1,
+        "picksReqInit": 1
+      },
+      "run": {
+        "steps": 6400,
+        "error": null,
+        "stalledPicks": 0,
+        "t": 180.01,
+        "finished": true,
+        "win": true,
+        "cause": "fish",
+        "kills": 1010,
+        "level0": 8,
+        "level1": 8,
+        "picks": 16,
+        "pickBy": [
+          8,
+          8
+        ],
+        "pickSample": [
+          {
+            "t": 26.15,
+            "who": 1,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 32.69,
+            "who": 0,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 46.22,
+            "who": 1,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 57.07,
+            "who": 0,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 66.24,
+            "who": 1,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 78.08,
+            "who": 0,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 79.98,
+            "who": 0,
+            "kind": "pity",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 79.98,
+            "who": 1,
+            "kind": "pity",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 82.02,
+            "who": 1,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 93.92,
+            "who": 0,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          }
+        ],
+        "weapons0": {
+          "broadside": 4,
+          "frostlance": 1
+        },
+        "weapons1": {
+          "broadside": 2,
+          "depthcharge": 3,
+          "tether": 1,
+          "frostlance": 1
+        },
+        "items0": [],
+        "items1": [],
+        "wrecks": [
+          false,
+          false
+        ],
+        "rope": 319.3,
+        "evos": [],
+        "modeId": "coop",
+        "b1": null,
+        "endlessStage": 0,
+        "endlessMod": null,
+        "challenge": null,
+        "itemNodes": 41,
+        "bossActive": false,
+        "bossDone": true,
+        "bossType": "reef",
+        "resultTime": 180,
+        "resultScore": 14745
+      }
+    },
+    "boss_rush": {
+      "meta": {
+        "modeId": "boss_rush",
+        "modeName": "海王试炼",
+        "players": 1,
+        "mapStyle": "lagoon",
+        "bossType": "reef",
+        "bossName": "珊瑚礁母",
+        "b1": "boss_rush",
+        "challenge": null,
+        "endless": false,
+        "noItems": true,
+        "itemNodes": 0,
+        "hp0": 1,
+        "picksReqInit": 1
+      },
+      "run": {
+        "steps": 2083,
+        "error": null,
+        "stalledPicks": 0,
+        "t": 60.7,
+        "finished": true,
+        "win": true,
+        "cause": null,
+        "kills": 79,
+        "level0": 7,
+        "level1": null,
+        "picks": 6,
+        "pickBy": [
+          0,
+          0
+        ],
+        "pickSample": [
+          {
+            "t": 0.17,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 12.17,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 28.12,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 29.39,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 42.07,
+            "who": null,
+            "kind": "encounter",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 51.41,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          }
+        ],
+        "weapons0": {
+          "broadside": 4,
+          "tether": 2
+        },
+        "weapons1": null,
+        "items0": [
+          "grapple"
+        ],
+        "items1": null,
+        "wrecks": [
+          false,
+          false
+        ],
+        "rope": null,
+        "evos": [],
+        "modeId": "boss_rush",
+        "b1": {
+          "id": "boss_rush",
+          "cleared": 5,
+          "round": 4,
+          "win": true,
+          "day": null
+        },
+        "endlessStage": 0,
+        "endlessMod": null,
+        "challenge": null,
+        "itemNodes": 0,
+        "bossActive": true,
+        "bossDone": true,
+        "bossType": "trench",
+        "resultTime": 60.7,
+        "resultScore": 6653
+      }
+    },
+    "daily_tide": {
+      "meta": {
+        "modeId": "daily_tide",
+        "modeName": "每日潮汐",
+        "players": 1,
+        "mapStyle": "lagoon",
+        "bossType": "reef",
+        "bossName": "珊瑚礁母",
+        "b1": "daily_tide",
+        "challenge": null,
+        "endless": false,
+        "noItems": false,
+        "itemNodes": 7,
+        "hp0": 1,
+        "picksReqInit": 1
+      },
+      "run": {
+        "steps": 6202,
+        "error": null,
+        "stalledPicks": 0,
+        "t": 180.02,
+        "finished": true,
+        "win": true,
+        "cause": "elite",
+        "kills": 703,
+        "level0": 9,
+        "level1": null,
+        "picks": 8,
+        "pickBy": [
+          0,
+          0
+        ],
+        "pickSample": [
+          {
+            "t": 12.37,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 27.18,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 48.78,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 60.38,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 82.82,
+            "who": null,
+            "kind": "encounter",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 106.99,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 123.27,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 160.22,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          }
+        ],
+        "weapons0": {
+          "broadside": 4,
+          "sail": 3
+        },
+        "weapons1": null,
+        "items0": [],
+        "items1": null,
+        "wrecks": [
+          false,
+          false
+        ],
+        "rope": null,
+        "evos": [],
+        "modeId": "daily_tide",
+        "b1": {
+          "id": "daily_tide",
+          "cleared": null,
+          "round": null,
+          "win": true,
+          "day": "20261222"
+        },
+        "endlessStage": 0,
+        "endlessMod": null,
+        "challenge": null,
+        "itemNodes": 37,
+        "bossActive": false,
+        "bossDone": true,
+        "bossType": "reef",
+        "resultTime": 180,
+        "resultScore": 10950
+      }
+    },
+    "endless": {
+      "meta": {
+        "modeId": "endless",
+        "modeName": "无尽航行",
+        "players": 1,
+        "mapStyle": "lagoon",
+        "bossType": "reef",
+        "bossName": "珊瑚礁母",
+        "b1": null,
+        "challenge": null,
+        "endless": true,
+        "noItems": false,
+        "itemNodes": 7,
+        "hp0": 1,
+        "picksReqInit": 1
+      },
+      "run": {
+        "steps": 6500,
+        "error": null,
+        "stalledPicks": 0,
+        "t": 184.92,
+        "finished": false,
+        "win": false,
+        "cause": null,
+        "kills": 756,
+        "level0": 10,
+        "level1": null,
+        "picks": 10,
+        "pickBy": [
+          0,
+          0
+        ],
+        "pickSample": [
+          {
+            "t": 25.71,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 42.98,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 55.45,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 66.36,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 79.69,
+            "who": null,
+            "kind": "encounter",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 79.96,
+            "who": null,
+            "kind": "pity",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 97.6,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 111.24,
+            "who": null,
+            "kind": "encounter",
+            "n": 2,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 145.77,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 169.27,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          }
+        ],
+        "weapons0": {
+          "broadside": 2,
+          "cleaver": 1,
+          "tether": 2,
+          "frostlance": 2,
+          "barnacle": 1
+        },
+        "weapons1": null,
+        "items0": [],
+        "items1": null,
+        "wrecks": [
+          false,
+          false
+        ],
+        "rope": null,
+        "evos": [],
+        "modeId": "endless",
+        "b1": null,
+        "endlessStage": 1,
+        "endlessMod": "鱼汛",
+        "challenge": null,
+        "itemNodes": 38,
+        "bossActive": true,
+        "bossDone": false,
+        "bossType": "reef",
+        "resultTime": null,
+        "resultScore": null,
+        "endless": {
+          "stage": 1,
+          "mod": "鱼汛",
+          "modId": "fishRun",
+          "t": 184.9,
+          "finished": false,
+          "bossType": "reef"
+        }
+      }
+    },
+    "challenge:no_supply": {
+      "meta": {
+        "modeId": "challenge:no_supply",
+        "modeName": "断粮航线",
+        "players": 1,
+        "mapStyle": "lagoon",
+        "bossType": "reef",
+        "bossName": "珊瑚礁母",
+        "b1": null,
+        "challenge": "no_supply",
+        "endless": false,
+        "noItems": true,
+        "itemNodes": 0,
+        "hp0": 1,
+        "picksReqInit": 1
+      },
+      "run": {
+        "steps": 6711,
+        "error": null,
+        "stalledPicks": 0,
+        "t": 180.03,
+        "finished": true,
+        "win": true,
+        "cause": "coral",
+        "kills": 824,
+        "level0": 10,
+        "level1": null,
+        "picks": 10,
+        "pickBy": [
+          0,
+          0
+        ],
+        "pickSample": [
+          {
+            "t": 20.38,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 34.02,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 51.52,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 60.99,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 74.89,
+            "who": null,
+            "kind": "encounter",
+            "n": 2,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 79.96,
+            "who": null,
+            "kind": "pity",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 86.83,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 106.07,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 136.85,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 163.67,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          }
+        ],
+        "weapons0": {
+          "broadside": 2,
+          "cleaver": 3,
+          "ram": 2
+        },
+        "weapons1": null,
+        "items0": [],
+        "items1": null,
+        "wrecks": [
+          false,
+          false
+        ],
+        "rope": null,
+        "evos": [],
+        "modeId": "challenge:no_supply",
+        "b1": null,
+        "endlessStage": 1,
+        "endlessMod": null,
+        "challenge": "no_supply",
+        "itemNodes": 0,
+        "bossActive": false,
+        "bossDone": true,
+        "bossType": "reef",
+        "resultTime": 180,
+        "resultScore": 12740
+      }
+    },
+    "challenge:bare_hull": {
+      "meta": {
+        "modeId": "challenge:bare_hull",
+        "modeName": "残躯试航",
+        "players": 1,
+        "mapStyle": "lagoon",
+        "bossType": "reef",
+        "bossName": "珊瑚礁母",
+        "b1": null,
+        "challenge": "bare_hull",
+        "endless": false,
+        "noItems": false,
+        "itemNodes": 7,
+        "hp0": 0.6,
+        "picksReqInit": 1
+      },
+      "run": {
+        "steps": 6639,
+        "error": null,
+        "stalledPicks": 0,
+        "t": 180.02,
+        "finished": true,
+        "win": true,
+        "cause": "puffer",
+        "kills": 730,
+        "level0": 9,
+        "level1": null,
+        "picks": 8,
+        "pickBy": [
+          0,
+          0
+        ],
+        "pickSample": [
+          {
+            "t": 15.94,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 31.48,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 56.36,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 62.09,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 75.72,
+            "who": null,
+            "kind": "encounter",
+            "n": 2,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 97.8,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 114.77,
+            "who": null,
+            "kind": "encounter",
+            "n": 2,
+            "ok": true,
+            "stillActive": false
+          },
+          {
+            "t": 147.17,
+            "who": null,
+            "kind": "level",
+            "n": 3,
+            "ok": true,
+            "stillActive": false
+          }
+        ],
+        "weapons0": {
+          "broadside": 5,
+          "sail": 1
+        },
+        "weapons1": null,
+        "items0": [],
+        "items1": null,
+        "wrecks": [
+          false,
+          false
+        ],
+        "rope": null,
+        "evos": [],
+        "modeId": "challenge:bare_hull",
+        "b1": null,
+        "endlessStage": 1,
+        "endlessMod": null,
+        "challenge": "bare_hull",
+        "itemNodes": 38,
+        "bossActive": false,
+        "bossDone": true,
+        "bossType": "reef",
+        "resultTime": 180,
+        "resultScore": 11340
+      }
+    }
+  },
+  "coop": {
+    "S1": {
+      "runs": [
+        {
+          "steps": 6373,
+          "error": null,
+          "stalledPicks": 0,
+          "t": 180.02,
+          "finished": true,
+          "win": true,
+          "cause": "coral",
+          "kills": 1084,
+          "level0": 9,
+          "level1": 9,
+          "picks": 17,
+          "pickBy": [
+            8,
+            9
+          ],
+          "pickSample": [
+            {
+              "t": 19.48,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 29.33,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 29.79,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 51.1,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 51.8,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 68.72,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 73.05,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 79.98,
+              "who": 1,
+              "kind": "pity",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 87.12,
+              "who": 0,
+              "kind": "encounter",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 87.25,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            }
+          ],
+          "weapons0": {
+            "broadside": 2,
+            "cleaver": 2,
+            "ram": 1,
+            "keel": 1
+          },
+          "weapons1": {
+            "broadside": 5,
+            "cleaver": 3
+          },
+          "items0": [],
+          "items1": [],
+          "wrecks": [
+            false,
+            false
+          ],
+          "rope": 360.2,
+          "evos": [],
+          "modeId": "coop",
+          "b1": null,
+          "endlessStage": 0,
+          "endlessMod": null,
+          "challenge": null,
+          "itemNodes": 37,
+          "bossActive": false,
+          "bossDone": true,
+          "bossType": "reef",
+          "resultTime": 180,
+          "resultScore": 16115,
+          "result": {
+            "win": true,
+            "kills": 1084,
+            "time": 180,
+            "score": 16115,
+            "evos": [],
+            "relics": 706,
+            "players": 2,
+            "coop": false
+          },
+          "meta": {
+            "modeId": "coop",
+            "modeName": "同屏双人",
+            "players": 2,
+            "mapStyle": "lagoon",
+            "bossType": "reef",
+            "bossName": "珊瑚礁母",
+            "b1": null,
+            "challenge": null,
+            "endless": false,
+            "noItems": false,
+            "itemNodes": 7,
+            "hp0": 1,
+            "picksReqInit": 1
+          }
+        },
+        {
+          "steps": 6450,
+          "error": null,
+          "stalledPicks": 0,
+          "t": 180.02,
+          "finished": true,
+          "win": true,
+          "cause": "ice",
+          "kills": 1007,
+          "level0": 10,
+          "level1": 9,
+          "picks": 20,
+          "pickBy": [
+            10,
+            10
+          ],
+          "pickSample": [
+            {
+              "t": 22.75,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 31.23,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 31.53,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 49.13,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 57.87,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 60.57,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 75.92,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 77.32,
+              "who": 0,
+              "kind": "encounter",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 79.98,
+              "who": 0,
+              "kind": "pity",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 79.98,
+              "who": 1,
+              "kind": "pity",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            }
+          ],
+          "weapons0": {
+            "broadside": 3,
+            "depthcharge": 2,
+            "tether": 2,
+            "frostlance": 1
+          },
+          "weapons1": {
+            "broadside": 2,
+            "sail": 3,
+            "tether": 2,
+            "tide": 1
+          },
+          "items0": [],
+          "items1": [],
+          "wrecks": [
+            false,
+            false
+          ],
+          "rope": 177.3,
+          "evos": [],
+          "modeId": "coop",
+          "b1": null,
+          "endlessStage": 0,
+          "endlessMod": null,
+          "challenge": null,
+          "itemNodes": 38,
+          "bossActive": false,
+          "bossDone": true,
+          "bossType": "ice",
+          "resultTime": 180,
+          "resultScore": 14900,
+          "result": {
+            "win": true,
+            "kills": 1007,
+            "time": 180,
+            "score": 14900,
+            "evos": [],
+            "relics": 673,
+            "players": 2,
+            "coop": false
+          },
+          "meta": {
+            "modeId": "coop",
+            "modeName": "同屏双人",
+            "players": 2,
+            "mapStyle": "strait",
+            "bossType": "ice",
+            "bossName": "冰海巨鲸",
+            "b1": null,
+            "challenge": null,
+            "endless": false,
+            "noItems": false,
+            "itemNodes": 7,
+            "hp0": 1,
+            "picksReqInit": 1
+          }
+        }
+      ],
+      "checks": {
+        "gamesCompleted": 2,
+        "twoPlayers": true,
+        "picksBoth": true,
+        "noDeadlock": true,
+        "contentIsolated": true,
+        "maps": [
+          "lagoon",
+          "strait"
+        ]
+      },
+      "content": {
+        "ok": true,
+        "owned": {
+          "frostlance": {
+            "p1": 2,
+            "p2": 0,
+            "p1Lv": 2,
+            "p2Lv": 0
+          },
+          "tidestele": {
+            "p1": 0,
+            "p2": 2,
+            "p1Lv": 0,
+            "p2Lv": 2
+          },
+          "items": {
+            "p1": [
+              "moonmirror"
+            ],
+            "p2": []
+          }
+        },
+        "bloodpactUse": {
+          "used": null,
+          "p2HpBefore": 116,
+          "p2HpAfter": 90,
+          "p1HpBefore": 116,
+          "p1HpAfter": 116,
+          "p2WpDmgMul": 1.55,
+          "p1WpDmgMul": 1,
+          "p2DmgMulBefore": 1,
+          "p1DmgMulBefore": 1,
+          "p2Buff": true,
+          "p1Buff": false,
+          "p2Active": true,
+          "p1Active": false
+        },
+        "isolatedOk": true,
+        "moonmirrorOwned": true
+      },
+      "levelup": {
+        "first": {
+          "active": true,
+          "who": 1,
+          "n": 3,
+          "picksRequired": 1,
+          "picksLeft": 1
+        },
+        "ok1": true,
+        "mid": {
+          "active": true,
+          "who": 0,
+          "aPend": 1,
+          "bPend": 0
+        },
+        "ok2": true,
+        "last": {
+          "active": false,
+          "aPend": 0,
+          "bPend": 0,
+          "deadlock": false
+        },
+        "noDeadlock": true
+      }
+    },
+    "S2": {
+      "runs": [
+        {
+          "steps": 6442,
+          "error": null,
+          "stalledPicks": 0,
+          "t": 180.02,
+          "finished": true,
+          "win": true,
+          "cause": "shark",
+          "kills": 1037,
+          "level0": 10,
+          "level1": 10,
+          "picks": 20,
+          "pickBy": [
+            10,
+            10
+          ],
+          "pickSample": [
+            {
+              "t": 30.13,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 31.3,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 42.33,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 47.3,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 54.5,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 64.32,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 69.75,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 75.95,
+              "who": 0,
+              "kind": "encounter",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 76.65,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 79.98,
+              "who": 0,
+              "kind": "pity",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            }
+          ],
+          "weapons0": {
+            "broadside": 3,
+            "depthcharge": 1,
+            "tether": 3,
+            "ember": 1
+          },
+          "weapons1": {
+            "broadside": 2,
+            "charge": 1,
+            "depthcharge": 4,
+            "frostlance": 1,
+            "barnacle": 1
+          },
+          "items0": [],
+          "items1": [],
+          "wrecks": [
+            false,
+            false
+          ],
+          "rope": 440.2,
+          "evos": [],
+          "modeId": "coop",
+          "b1": null,
+          "endlessStage": 0,
+          "endlessMod": null,
+          "challenge": null,
+          "itemNodes": 61,
+          "bossActive": false,
+          "bossDone": true,
+          "bossType": "graveyard",
+          "resultTime": 180,
+          "resultScore": 15290,
+          "result": {
+            "win": true,
+            "kills": 1037,
+            "time": 180,
+            "score": 15290,
+            "evos": [],
+            "relics": 677,
+            "players": 2,
+            "coop": false
+          },
+          "meta": {
+            "modeId": "coop",
+            "modeName": "同屏双人",
+            "players": 2,
+            "mapStyle": "abyss",
+            "bossType": "graveyard",
+            "bossName": "沉船缝合怪",
+            "b1": null,
+            "challenge": null,
+            "endless": false,
+            "noItems": false,
+            "itemNodes": 7,
+            "hp0": 1,
+            "picksReqInit": 1
+          }
+        },
+        {
+          "steps": 6395,
+          "error": null,
+          "stalledPicks": 0,
+          "t": 180.03,
+          "finished": true,
+          "win": true,
+          "cause": "fish",
+          "kills": 893,
+          "level0": 10,
+          "level1": 8,
+          "picks": 18,
+          "pickBy": [
+            10,
+            8
+          ],
+          "pickSample": [
+            {
+              "t": 27.93,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 28.89,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 52.83,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 54.03,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 63.12,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 65.45,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 72.28,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 79.98,
+              "who": 0,
+              "kind": "pity",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 79.98,
+              "who": 1,
+              "kind": "pity",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 80.45,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            }
+          ],
+          "weapons0": {
+            "broadside": 3,
+            "frostlance": 2,
+            "compass": 1
+          },
+          "weapons1": {
+            "broadside": 2,
+            "sail": 3,
+            "tether": 2
+          },
+          "items0": [],
+          "items1": [],
+          "wrecks": [
+            false,
+            true
+          ],
+          "rope": 1476.3,
+          "evos": [],
+          "modeId": "coop",
+          "b1": null,
+          "endlessStage": 0,
+          "endlessMod": null,
+          "challenge": null,
+          "itemNodes": 40,
+          "bossActive": false,
+          "bossDone": true,
+          "bossType": "trench",
+          "resultTime": 180,
+          "resultScore": 14200,
+          "result": {
+            "win": true,
+            "kills": 893,
+            "time": 180,
+            "score": 14200,
+            "evos": [],
+            "relics": 591,
+            "players": 2,
+            "coop": false
+          },
+          "meta": {
+            "modeId": "coop",
+            "modeName": "同屏双人",
+            "players": 2,
+            "mapStyle": "vortex",
+            "bossType": "trench",
+            "bossName": "裂谷之喉",
+            "b1": null,
+            "challenge": null,
+            "endless": false,
+            "noItems": false,
+            "itemNodes": 7,
+            "hp0": 1,
+            "picksReqInit": 1
+          }
+        }
+      ],
+      "checks": {
+        "gamesCompleted": 2,
+        "twoPlayers": true,
+        "picksBoth": true,
+        "noDeadlock": true,
+        "contentIsolated": true,
+        "maps": [
+          "abyss",
+          "vortex"
+        ]
+      },
+      "content": {
+        "ok": true,
+        "owned": {
+          "frostlance": {
+            "p1": 2,
+            "p2": 0,
+            "p1Lv": 2,
+            "p2Lv": 0
+          },
+          "tidestele": {
+            "p1": 0,
+            "p2": 2,
+            "p1Lv": 0,
+            "p2Lv": 2
+          },
+          "items": {
+            "p1": [
+              "moonmirror"
+            ],
+            "p2": []
+          }
+        },
+        "bloodpactUse": {
+          "used": null,
+          "p2HpBefore": 116,
+          "p2HpAfter": 90,
+          "p1HpBefore": 116,
+          "p1HpAfter": 116,
+          "p2WpDmgMul": 1.55,
+          "p1WpDmgMul": 1,
+          "p2DmgMulBefore": 1,
+          "p1DmgMulBefore": 1,
+          "p2Buff": true,
+          "p1Buff": false,
+          "p2Active": true,
+          "p1Active": false
+        },
+        "isolatedOk": true,
+        "moonmirrorOwned": true
+      },
+      "levelup": {
+        "first": {
+          "active": true,
+          "who": 1,
+          "n": 3,
+          "picksRequired": 1,
+          "picksLeft": 1
+        },
+        "ok1": true,
+        "mid": {
+          "active": true,
+          "who": 0,
+          "aPend": 1,
+          "bPend": 0
+        },
+        "ok2": true,
+        "last": {
+          "active": false,
+          "aPend": 0,
+          "bPend": 0,
+          "deadlock": false
+        },
+        "noDeadlock": true
+      }
+    },
+    "S3": {
+      "runs": [
+        {
+          "steps": 6429,
+          "error": null,
+          "stalledPicks": 0,
+          "t": 180.02,
+          "finished": true,
+          "win": true,
+          "cause": "boss",
+          "kills": 1054,
+          "level0": 9,
+          "level1": 9,
+          "picks": 18,
+          "pickBy": [
+            9,
+            9
+          ],
+          "pickSample": [
+            {
+              "t": 28.26,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 30.39,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 44.1,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 47,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 62.22,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 69.05,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 70.88,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 78.35,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 79.98,
+              "who": 0,
+              "kind": "pity",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 79.98,
+              "who": 1,
+              "kind": "pity",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            }
+          ],
+          "weapons0": {
+            "broadside": 2,
+            "depthcharge": 2,
+            "cleaver": 2,
+            "frostlance": 1
+          },
+          "weapons1": {
+            "broadside": 2,
+            "lightning": 2,
+            "tether": 2,
+            "compass": 1,
+            "tide": 1
+          },
+          "items0": [
+            "horn"
+          ],
+          "items1": [],
+          "wrecks": [
+            false,
+            false
+          ],
+          "rope": 64,
+          "evos": [],
+          "modeId": "coop",
+          "b1": null,
+          "endlessStage": 0,
+          "endlessMod": null,
+          "challenge": null,
+          "itemNodes": 47,
+          "bossActive": false,
+          "bossDone": true,
+          "bossType": "village",
+          "resultTime": 180,
+          "resultScore": 15180,
+          "result": {
+            "win": true,
+            "kills": 1054,
+            "time": 180,
+            "score": 15180,
+            "evos": [],
+            "relics": 688,
+            "players": 2,
+            "coop": false
+          },
+          "meta": {
+            "modeId": "coop",
+            "modeName": "同屏双人",
+            "players": 2,
+            "mapStyle": "isles",
+            "bossType": "village",
+            "bossName": "焚村海妖",
+            "b1": null,
+            "challenge": null,
+            "endless": false,
+            "noItems": false,
+            "itemNodes": 7,
+            "hp0": 1,
+            "picksReqInit": 1
+          }
+        },
+        {
+          "steps": 6268,
+          "error": null,
+          "stalledPicks": 0,
+          "t": 180.02,
+          "finished": true,
+          "win": true,
+          "cause": "storm",
+          "kills": 814,
+          "level0": 8,
+          "level1": 8,
+          "picks": 16,
+          "pickBy": [
+            8,
+            8
+          ],
+          "pickSample": [
+            {
+              "t": 21.08,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 33.03,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 33.19,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 52.97,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 53.03,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 66.58,
+              "who": 0,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 72.28,
+              "who": 1,
+              "kind": "level",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 79.98,
+              "who": 0,
+              "kind": "pity",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 79.98,
+              "who": 1,
+              "kind": "pity",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            },
+            {
+              "t": 83.99,
+              "who": 0,
+              "kind": "encounter",
+              "n": 3,
+              "ok": true,
+              "stillActive": false
+            }
+          ],
+          "weapons0": {
+            "broadside": 2,
+            "tether": 2,
+            "barnacle": 2
+          },
+          "weapons1": {
+            "broadside": 1,
+            "sail": 3,
+            "dolphin": 1,
+            "tether": 2
+          },
+          "items0": [],
+          "items1": [],
+          "wrecks": [
+            false,
+            false
+          ],
+          "rope": 239.1,
+          "evos": [],
+          "modeId": "coop",
+          "b1": null,
+          "endlessStage": 0,
+          "endlessMod": null,
+          "challenge": null,
+          "itemNodes": 39,
+          "bossActive": false,
+          "bossDone": true,
+          "bossType": "reef",
+          "resultTime": 180,
+          "resultScore": 12620,
+          "result": {
+            "win": true,
+            "kills": 814,
+            "time": 180,
+            "score": 12620,
+            "evos": [],
+            "relics": 557,
+            "players": 2,
+            "coop": false
+          },
+          "meta": {
+            "modeId": "coop",
+            "modeName": "同屏双人",
+            "players": 2,
+            "mapStyle": "lagoon",
+            "bossType": "reef",
+            "bossName": "珊瑚礁母",
+            "b1": null,
+            "challenge": null,
+            "endless": false,
+            "noItems": false,
+            "itemNodes": 7,
+            "hp0": 1,
+            "picksReqInit": 1
+          }
+        }
+      ],
+      "checks": {
+        "gamesCompleted": 2,
+        "twoPlayers": true,
+        "picksBoth": true,
+        "noDeadlock": true,
+        "contentIsolated": true,
+        "maps": [
+          "isles",
+          "lagoon"
+        ]
+      },
+      "content": {
+        "ok": true,
+        "owned": {
+          "frostlance": {
+            "p1": 2,
+            "p2": 0,
+            "p1Lv": 2,
+            "p2Lv": 0
+          },
+          "tidestele": {
+            "p1": 0,
+            "p2": 2,
+            "p1Lv": 0,
+            "p2Lv": 2
+          },
+          "items": {
+            "p1": [
+              "moonmirror"
+            ],
+            "p2": []
+          }
+        },
+        "bloodpactUse": {
+          "used": null,
+          "p2HpBefore": 116,
+          "p2HpAfter": 90,
+          "p1HpBefore": 116,
+          "p1HpAfter": 116,
+          "p2WpDmgMul": 1.55,
+          "p1WpDmgMul": 1,
+          "p2DmgMulBefore": 1,
+          "p1DmgMulBefore": 1,
+          "p2Buff": true,
+          "p1Buff": false,
+          "p2Active": true,
+          "p1Active": false
+        },
+        "isolatedOk": true,
+        "moonmirrorOwned": true
+      },
+      "levelup": {
+        "first": {
+          "active": true,
+          "who": 1,
+          "n": 3,
+          "picksRequired": 1,
+          "picksLeft": 1
+        },
+        "ok1": true,
+        "mid": {
+          "active": true,
+          "who": 0,
+          "aPend": 1,
+          "bPend": 0
+        },
+        "ok2": true,
+        "last": {
+          "active": false,
+          "aPend": 0,
+          "bPend": 0,
+          "deadlock": false
+        },
+        "noDeadlock": true
+      }
+    },
+    "rescue": {
+      "ok": true,
+      "rope": {
+        "dist": 520,
+        "speedA": 0.42,
+        "speedB": 0.42,
+        "vAx": 5.67,
+        "vBx": -5.67,
+        "pulledTogether": true
+      },
+      "wreckSet": {
+        "wreck": true,
+        "prog": 0
+      },
+      "rescue": {
+        "ticks": 91,
+        "rescued": true,
+        "hp": 58,
+        "maxHp": 116,
+        "hpPct": 0.5,
+        "sawProgress": 3,
+        "event": true
+      },
+      "defeatedBoth": true
+    },
+    "levelupShot": {
+      "first": {
+        "active": true,
+        "who": 1,
+        "n": 3,
+        "picksRequired": 1,
+        "picksLeft": 1
+      },
+      "ok1": true,
+      "mid": {
+        "active": true,
+        "who": 0,
+        "aPend": 1,
+        "bPend": 0
+      },
+      "ok2": true,
+      "last": {
+        "active": false,
+        "aPend": 0,
+        "bPend": 0,
+        "deadlock": false
+      },
+      "noDeadlock": true
+    }
+  },
+  "errors": [],
+  "elapsedSec": 44.6
+}

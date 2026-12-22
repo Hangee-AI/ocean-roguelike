@@ -44,7 +44,7 @@ const SPRITES = {
   eventChest: 'assets/sprites/event_chest.png',
   eventAltar: 'assets/sprites/event_altar.png',
   eventMerchant: 'assets/sprites/event_merchant.png',
-  eventStormEye: 'assets/sprites/event_stormEye.png',
+  eventStormEye: 'assets/art/p24/legacy/event_stormEye.png',
   eventSurvivor: 'assets/sprites/event_survivor.png',
 };
 
@@ -158,11 +158,11 @@ const ICONS = {
   evo_whalesong: 'assets/icons/evo_whalesong.png',
   evacuate: 'assets/icons/evacuate.png',
   
-  bossReef: 'assets/art/codex/boss_reef.png',
-  bossIce: 'assets/art/codex/boss_ice.png',
-  bossVillage: 'assets/art/codex/boss_village.png',
-  bossGraveyard: 'assets/art/codex/boss_graveyard.png',
-  bossTrench: 'assets/art/codex/boss_trench.png',
+  bossReef: 'assets/art/p24/runtime/bosses/boss_reef_p1.png',
+  bossIce: 'assets/art/p24/runtime/bosses/boss_ice_p1.png',
+  bossVillage: 'assets/art/p24/runtime/bosses/boss_village_p1.png',
+  bossGraveyard: 'assets/art/p24/runtime/bosses/boss_graveyard_p1.png',
+  bossTrench: 'assets/art/p24/runtime/bosses/boss_trench_p1.png',
   mapLagoon: 'assets/art/codex/map_lagoon.png',
   mapStrait: 'assets/art/codex/map_strait.png',
   mapIsles: 'assets/art/codex/map_isles.png',
@@ -208,11 +208,11 @@ const ICONS = {
   fishHerringArt: 'assets/art/codex/fish_herring_art.png',
   fishEliteArt: 'assets/art/codex/fish_elite_art.png',
   
-  bossReefClose: 'assets/art/codex/boss_reef_close.png',
-  bossIceClose: 'assets/art/codex/boss_ice_close.png',
-  bossVillageClose: 'assets/art/codex/boss_village_close.png',
-  bossGraveyardClose: 'assets/art/codex/boss_graveyard_close.png',
-  bossTrenchClose: 'assets/art/codex/boss_trench_close.png',
+  bossReefClose: 'assets/art/p24/runtime/bosses/boss_reef_p2.png',
+  bossIceClose: 'assets/art/p24/runtime/bosses/boss_ice_p2.png',
+  bossVillageClose: 'assets/art/p24/runtime/bosses/boss_village_p2.png',
+  bossGraveyardClose: 'assets/art/p24/runtime/bosses/boss_graveyard_p2.png',
+  bossTrenchClose: 'assets/art/p24/runtime/bosses/boss_trench_p2.png',
   
   statRuns: 'assets/art/icons/stat_runs.png',
   statWinrate: 'assets/art/icons/stat_winrate.png',

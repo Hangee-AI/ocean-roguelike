@@ -1,0 +1,394 @@
+{
+  "generatedAt": "2026-12-22 18:13:15",
+  "viewports": {
+    "1280x720": {
+      "goalsButton": {
+        "x": 1059,
+        "y": 681,
+        "w": 42,
+        "h": 26,
+        "label": "目标"
+      },
+      "openedByClick": true,
+      "layout": {
+        "w": 1280,
+        "h": 720,
+        "panel": {
+          "x": 200,
+          "y": 129,
+          "w": 880,
+          "h": 462
+        },
+        "cells": [
+          {
+            "x": 228,
+            "y": 233,
+            "w": 406,
+            "h": 155.4
+          },
+          {
+            "x": 646,
+            "y": 233,
+            "w": 406,
+            "h": 155.4
+          },
+          {
+            "x": 228,
+            "y": 400.4,
+            "w": 406,
+            "h": 155.4
+          },
+          {
+            "x": 646,
+            "y": 400.4,
+            "w": 406,
+            "h": 155.4
+          }
+        ],
+        "compact": false,
+        "portrait": false,
+        "claim": {
+          "x": 928,
+          "y": 527.8,
+          "w": 124,
+          "h": 26
+        },
+        "achBtn": {
+          "x": 548,
+          "y": 529.8,
+          "w": 86,
+          "h": 24
+        },
+        "panelInView": true,
+        "summary": {
+          "done": 3,
+          "total": 3,
+          "claimable": true,
+          "reward": 55,
+          "items": [
+            {
+              "label": "今日完成 3 局",
+              "cur": 3,
+              "target": 3,
+              "done": true
+            },
+            {
+              "label": "今日击杀 60 条",
+              "cur": 88,
+              "target": 60,
+              "done": true
+            },
+            {
+              "label": "单局进化 1 次",
+              "cur": 1,
+              "target": 1,
+              "done": true
+            }
+          ]
+        }
+      }
+    },
+    "960x540": {
+      "goalsButton": {
+        "x": 767,
+        "y": 507,
+        "w": 39,
+        "h": 25,
+        "label": "目标"
+      },
+      "openedByClick": true,
+      "layout": {
+        "w": 960,
+        "h": 540,
+        "panel": {
+          "x": 40,
+          "y": 39,
+          "w": 880,
+          "h": 462
+        },
+        "cells": [
+          {
+            "x": 68,
+            "y": 143,
+            "w": 406,
+            "h": 155.4
+          },
+          {
+            "x": 486,
+            "y": 143,
+            "w": 406,
+            "h": 155.4
+          },
+          {
+            "x": 68,
+            "y": 310.4,
+            "w": 406,
+            "h": 155.4
+          },
+          {
+            "x": 486,
+            "y": 310.4,
+            "w": 406,
+            "h": 155.4
+          }
+        ],
+        "compact": false,
+        "portrait": false,
+        "claim": {
+          "x": 768,
+          "y": 437.79999999999995,
+          "w": 124,
+          "h": 26
+        },
+        "achBtn": {
+          "x": 388,
+          "y": 439.79999999999995,
+          "w": 86,
+          "h": 24
+        },
+        "panelInView": true,
+        "summary": {
+          "done": 3,
+          "total": 3,
+          "claimable": true,
+          "reward": 55,
+          "items": [
+            {
+              "label": "今日完成 3 局",
+              "cur": 3,
+              "target": 3,
+              "done": true
+            },
+            {
+              "label": "今日击杀 60 条",
+              "cur": 88,
+              "target": 60,
+              "done": true
+            },
+            {
+              "label": "单局进化 1 次",
+              "cur": 1,
+              "target": 1,
+              "done": true
+            }
+          ]
+        }
+      }
+    },
+    "844x390": {
+      "goalsButton": {
+        "x": 656,
+        "y": 360,
+        "w": 39,
+        "h": 25,
+        "label": "目标"
+      },
+      "openedByClick": true,
+      "layout": {
+        "w": 844,
+        "h": 390,
+        "panel": {
+          "x": 12,
+          "y": 12,
+          "w": 820,
+          "h": 366
+        },
+        "cells": [
+          {
+            "x": 32,
+            "y": 88,
+            "w": 386,
+            "h": 125
+          },
+          {
+            "x": 426,
+            "y": 88,
+            "w": 386,
+            "h": 125
+          },
+          {
+            "x": 32,
+            "y": 221,
+            "w": 386,
+            "h": 125
+          },
+          {
+            "x": 426,
+            "y": 221,
+            "w": 386,
+            "h": 125
+          }
+        ],
+        "compact": true,
+        "portrait": false,
+        "claim": {
+          "x": 688,
+          "y": 318,
+          "w": 124,
+          "h": 26
+        },
+        "achBtn": {
+          "x": 332,
+          "y": 320,
+          "w": 86,
+          "h": 24
+        },
+        "panelInView": true,
+        "summary": {
+          "done": 3,
+          "total": 3,
+          "claimable": true,
+          "reward": 55,
+          "items": [
+            {
+              "label": "今日完成 3 局",
+              "cur": 3,
+              "target": 3,
+              "done": true
+            },
+            {
+              "label": "今日击杀 60 条",
+              "cur": 88,
+              "target": 60,
+              "done": true
+            },
+            {
+              "label": "单局进化 1 次",
+              "cur": 1,
+              "target": 1,
+              "done": true
+            }
+          ]
+        }
+      }
+    },
+    "390x844": {
+      "goalsButton": {
+        "x": 132,
+        "y": 771,
+        "w": 42,
+        "h": 26,
+        "label": "目标"
+      },
+      "openedByClick": true,
+      "layout": {
+        "w": 390,
+        "h": 844,
+        "panel": {
+          "x": 12,
+          "y": 77,
+          "w": 366,
+          "h": 690
+        },
+        "cells": [
+          {
+            "x": 30,
+            "y": 181,
+            "w": 330,
+            "h": 129.7
+          },
+          {
+            "x": 30,
+            "y": 322.7,
+            "w": 330,
+            "h": 129.7
+          },
+          {
+            "x": 30,
+            "y": 464.4,
+            "w": 330,
+            "h": 129.7
+          },
+          {
+            "x": 30,
+            "y": 606.0999999999999,
+            "w": 330,
+            "h": 129.7
+          }
+        ],
+        "compact": false,
+        "portrait": true,
+        "claim": {
+          "x": 236,
+          "y": 707.8,
+          "w": 124,
+          "h": 26
+        },
+        "achBtn": {
+          "x": 274,
+          "y": 568.0999999999999,
+          "w": 86,
+          "h": 24
+        },
+        "panelInView": true,
+        "summary": {
+          "done": 3,
+          "total": 3,
+          "claimable": true,
+          "reward": 55,
+          "items": [
+            {
+              "label": "今日完成 3 局",
+              "cur": 3,
+              "target": 3,
+              "done": true
+            },
+            {
+              "label": "今日击杀 60 条",
+              "cur": 88,
+              "target": 60,
+              "done": true
+            },
+            {
+              "label": "单局进化 1 次",
+              "cur": 1,
+              "target": 1,
+              "done": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "flow": {
+    "openedByClick": true,
+    "before": {
+      "claimable": true,
+      "reward": 55,
+      "relics": 0,
+      "msg": ""
+    },
+    "afterClaim": {
+      "claimable": false,
+      "claimed": 3,
+      "relics": 55,
+      "msg": "已领取 +55 遗物",
+      "stillGoals": true
+    },
+    "afterSecondClaim": {
+      "relics": 55,
+      "msg": "已领取 +55 遗物"
+    },
+    "afterAchClick": {
+      "showGoals": false,
+      "showCodex": true,
+      "codexTab": 8
+    },
+    "reopened": true,
+    "closedByX": true,
+    "closedByOutside": true,
+    "switchToDaily": {
+      "showGoals": false,
+      "showDaily": true
+    }
+  },
+  "corrupt": {
+    "errors": [],
+    "notice": {
+      "scene": "menu",
+      "storageNotice": null,
+      "menuReady": true
+    }
+  },
+  "errors": []
+}

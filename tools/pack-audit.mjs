@@ -122,7 +122,7 @@ for (const rel of assetFiles) {
   const inPreview = previewText.includes(rel);
   if (matches(rel, false, rules)) {
     excludedAssets.push({ rel, size: statSync(join(rootDir, rel)).size, reason: inPreview && !inJs ? '仅开发预览页引用' : (inJs ? '已排除（业务配置）' : '已排除（未引用）') });
-  } else if (!inJs && !LICENSE_OR_NOTICE.has(rel)) {
+  } else if (!inJs && !LICENSE_OR_NOTICE.has(rel) && !rel.startsWith('assets/art/licenses/')) {
     unusedInPack.push({ rel, size: statSync(join(rootDir, rel)).size });
   }
 }
@@ -154,12 +154,22 @@ function parseImagesSets() {
   return { eager, lazyPaths, lazy: [...lazy] };
 }
 const sets = parseImagesSets();
+// P24 起，assets/art 分包资源还通过 p24art.js 的运行贴图表、menubgmanifest.js 背景表与 images.js 的
+// P20/P24_RUNTIME_SPRITES 按需加载（不写进 SPRITES/ICONS 字面量）；这些引用同样属于懒加载，纳入校验。
+for (const rel of ['js/p24art.js', 'js/menubgmanifest.js', 'js/images.js']) {
+  const txt = jsText[rel] || '';
+  for (const m of txt.matchAll(/['"](assets\/art\/[^'"]+)['"]/g)) {
+    if (!sets.eager.includes(m[1])) sets.lazyPaths.add(m[1]);
+  }
+}
 const SPLIT_ROOTS = ['assets/art/'];
 const splitFiles = allPacked.filter((f) => SPLIT_ROOTS.some((p) => f.rel.startsWith(p)));
 const splitMain = allPacked.filter((f) => !splitFiles.includes(f));
 const splitIssues = [];
 for (const f of splitFiles) {
-  if (!sets.lazyPaths.has(f.rel)) splitIssues.push(`分包候选未被 LAZY_SPRITES 懒加载：${f.rel}`);
+  // 许可文本随包分发（非图片、不参与渲染）；p20 atlas 图集由 p20atlas.js 读取 manifest 后按需加载。
+  const lazyByDesign = f.rel.startsWith('assets/art/licenses/') || f.rel.startsWith('assets/art/p20/atlas/');
+  if (!sets.lazyPaths.has(f.rel) && !lazyByDesign) splitIssues.push(`分包候选未被 LAZY_SPRITES 懒加载：${f.rel}`);
   if (sets.eager.includes(f.rel)) splitIssues.push(`分包候选出现在首屏加载表：${f.rel}`);
 }
 const split = {

@@ -17,6 +17,15 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 const ARCHETYPE = { reef: 'reef', ice: 'glacier', village: 'pyre', graveyard: 'wrecklord', trench: 'trench' };
 
+// U2：P24 五 Boss 两形态立绘（p1 常态 / p2 二阶段独立造型）；未就绪时回退 p24 旧槽或 p20 立绘
+function bossPortrait(imgs, type, phase2) {
+  if (!imgs || !imgs.get) return null;
+  return (phase2 ? imgs.get(`p24Boss_${type}_p2`) : null)
+    || imgs.get(`p24Boss_${type}`)
+    || imgs.get(`p24Boss_${type}_p1`)
+    || imgs.get(`p20Boss_${type}`);
+}
+
 export class BiomeBoss {
   constructor(map, rand, biome, opts = {}) {
     this.map = map;
@@ -975,8 +984,8 @@ export class BiomeBoss {
       ? Math.max(0, this.timer / 1.6) * 0.85
       : 0.6 + 0.4 * k;
     
-    // P24 视觉线「珊瑚礁母」接入点（待接）：p24Boss_* ready 后优先于 p20 立绘
-    const portraitImg = images && images.get ? (images.get(`p24Boss_${this.type}`) || images.get(`p20Boss_${this.type}`)) : null;
+    // U2：p24Boss_*（p1/p2 独立形态）优先于 p20 旧立绘
+    const portraitImg = bossPortrait(images, this.type, !!this.tide);
     if (!portraitImg) this._drawBody(ctx, t);
     this._drawPortrait(ctx, t, images);
     ctx.restore();
@@ -1428,7 +1437,8 @@ export class BiomeBoss {
   _drawPortrait(ctx, t, images) {
     const imgs = images || this._images;
     if (!imgs || !imgs.get) return;
-    const img = imgs.get(`p24Boss_${this.type}`) || imgs.get(`p20Boss_${this.type}`);
+    // 二阶段独立立绘：未加载完成时临时回退 p1，避免闪烁空帧
+    const img = bossPortrait(imgs, this.type, !!this.tide);
     if (!img) return;
     const baseA = ctx.globalAlpha;
     const deadK = this.state === 'dead' ? Math.max(0, this.timer / 1.6) : 1;

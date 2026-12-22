@@ -1,0 +1,372 @@
+{
+  "base": "http://127.0.0.1:8125",
+  "checks": {
+    "firstRun_onboarding_active": true,
+    "tip_control_at_6s": true,
+    "tip_target_at_18s": true,
+    "first_upgrade_le_25s": true,
+    "first_run_finished": true,
+    "second_run_firstRun_false": true,
+    "second_run_no_repeat_tips": true,
+    "second_run_changed_ship": true,
+    "third_run_novice_relief": true
+  },
+  "errors": [],
+  "menu": {
+    "buttons": [
+      [
+        "start",
+        "起锚出海"
+      ],
+      [
+        "world",
+        "海图"
+      ],
+      [
+        "shipyard",
+        "船坞"
+      ],
+      [
+        "codex",
+        "图鉴"
+      ],
+      [
+        "lobby",
+        "联机"
+      ],
+      [
+        "daily",
+        "每日"
+      ],
+      [
+        "today",
+        "最佳"
+      ],
+      [
+        "more",
+        "手记"
+      ],
+      [
+        "settings",
+        "设置"
+      ]
+    ],
+    "modes": [
+      "单人清图",
+      "同屏双人",
+      "海王试炼"
+    ],
+    "intro": "",
+    "tips": null
+  },
+  "prep_run1": {
+    "open": true,
+    "roster": [
+      {
+        "id": "sail",
+        "name": "帆船",
+        "owned": true,
+        "kit": {}
+      },
+      {
+        "id": "ram",
+        "name": "撞角船",
+        "owned": true,
+        "kit": {
+          "broadside": 1,
+          "charge": 1,
+          "ram": 1
+        }
+      },
+      {
+        "id": "lantern",
+        "name": "灯船",
+        "owned": true,
+        "kit": {
+          "broadside": 1,
+          "lantern": 1,
+          "net": 1
+        }
+      },
+      {
+        "id": "ship_icebreaker",
+        "name": "破冰号",
+        "owned": false,
+        "kit": {
+          "broadside": 1
+        }
+      },
+      {
+        "id": "ship_fisher",
+        "name": "渔火号",
+        "owned": false,
+        "kit": {
+          "broadside": 1
+        }
+      }
+    ],
+    "carried": [
+      {
+        "id": "broadside",
+        "name": "舷侧火炮",
+        "lv": 1
+      }
+    ],
+    "hasGo": true
+  },
+  "run1_realtime": {
+    "t": 7.5,
+    "tips": [
+      {
+        "type": "banner",
+        "text": "拖动转向 · 侧舷自动开炮；右下冲撞 0.28 秒免伤 · 大招 1.2 秒无敌",
+        "t": 6.05,
+        "wall": 45.22,
+        "scene": "game"
+      }
+    ],
+    "firstLevelAt": null,
+    "hp": 116,
+    "level": 1,
+    "novice": true,
+    "firstRun": true,
+    "active": true,
+    "panels": null
+  },
+  "run1_t3s": {
+    "t": 3,
+    "hp": 116,
+    "level": 1,
+    "kills": 2
+  },
+  "run1_finish": {
+    "steps": 5233,
+    "finished": true,
+    "scene": "result",
+    "pending": {
+      "win": false,
+      "time": 152.3,
+      "score": 7321,
+      "kills": 575
+    },
+    "level": 10,
+    "firstLevelAt": 17.52,
+    "tips": [
+      {
+        "type": "banner",
+        "text": "拖动转向 · 侧舷自动开炮；右下冲撞 0.28 秒免伤 · 大招 1.2 秒无敌",
+        "t": 6.05,
+        "wall": 45.22,
+        "scene": "game"
+      },
+      {
+        "type": "banner",
+        "text": "活到 2:50 撤离，把这一潮带回来的东西带回港 · 撑到 2:50 撤离",
+        "t": 18.02,
+        "wall": 51.86,
+        "scene": "game"
+      },
+      {
+        "type": "banner",
+        "text": "水下传来闷响 · 珊瑚礁母正在上涌 · 打不过就绕圈跑，撑到 2:50 撤离",
+        "t": 132.02,
+        "wall": 52.92,
+        "scene": "game"
+      }
+    ],
+    "panels": null
+  },
+  "after_run1_storage": "{\"v\":4,\"seen\":{\"control\":1,\"target\":1}}",
+  "after_run1_career": {
+    "runs": 0,
+    "wins": 0,
+    "recent": []
+  },
+  "result_after_run1": {
+    "pending": {
+      "win": false,
+      "time": 152.27499999999387
+    },
+    "scene": "result"
+  },
+  "result_button_clicked": {
+    "x": 731,
+    "y": 625,
+    "id": "menu"
+  },
+  "after_run1_settled": {
+    "runs": 1,
+    "wins": 0,
+    "recent": [
+      {
+        "w": 0,
+        "k": 575,
+        "s": 7321,
+        "t": 152.3,
+        "c": "elite",
+        "sh": "sail",
+        "wp": [
+          "舷侧火炮",
+          "海豚伙伴",
+          "拖网",
+          "镇潮碑"
+        ],
+        "ev": [],
+        "rl": 575,
+        "bk": 0,
+        "ex": ""
+      }
+    ]
+  },
+  "prep_run2": {
+    "pickedIndex": 1,
+    "ship": "ram",
+    "carried": [
+      {
+        "id": "broadside",
+        "name": "舷侧火炮",
+        "lv": 1
+      },
+      {
+        "id": "charge",
+        "name": "突进冲角",
+        "lv": 1
+      },
+      {
+        "id": "ram",
+        "name": "撞角",
+        "lv": 1
+      }
+    ],
+    "msg": "已设为在用 · 撞角船"
+  },
+  "run2_realtime": {
+    "t": 2.25,
+    "firstRun": false,
+    "active": false,
+    "novice": true,
+    "tips": [],
+    "firstLevelAt": null,
+    "hp": 116
+  },
+  "run2_finish": {
+    "steps": 6576,
+    "finished": true,
+    "scene": "result",
+    "pending": {
+      "win": true,
+      "time": 180,
+      "score": 10730,
+      "kills": 703
+    },
+    "level": 10,
+    "firstLevelAt": 27.65,
+    "tips": [
+      {
+        "type": "banner",
+        "text": "水下传来闷响 · 珊瑚礁母正在上涌 · 打不过就绕圈跑，撑到 2:50 撤离",
+        "t": 132.02,
+        "wall": 74.07,
+        "scene": "game"
+      }
+    ]
+  },
+  "after_run2": {
+    "runs": 1,
+    "wins": 0,
+    "recent": [
+      {
+        "w": 0,
+        "k": 575,
+        "s": 7321,
+        "t": 152.3,
+        "c": "elite",
+        "sh": "sail",
+        "wp": [
+          "舷侧火炮",
+          "海豚伙伴",
+          "拖网",
+          "镇潮碑"
+        ],
+        "ev": [],
+        "rl": 575,
+        "bk": 0,
+        "ex": ""
+      }
+    ],
+    "pending": {
+      "win": true,
+      "time": 180.00833333332562,
+      "score": 10730
+    }
+  },
+  "after_run2_settled": {
+    "runs": 2,
+    "wins": 1,
+    "recent": [
+      {
+        "w": 1,
+        "k": 703,
+        "s": 10730,
+        "t": 180,
+        "c": "storm",
+        "sh": "ram",
+        "wp": [
+          "舷侧火炮",
+          "风帆",
+          "突进冲角",
+          "斩浪斧"
+        ],
+        "ev": [
+          "连环炮阵",
+          "破城冲角"
+        ],
+        "rl": 733,
+        "bk": 0,
+        "ex": ""
+      },
+      {
+        "w": 0,
+        "k": 575,
+        "s": 7321,
+        "t": 152.3,
+        "c": "elite",
+        "sh": "sail",
+        "wp": [
+          "舷侧火炮",
+          "海豚伙伴",
+          "拖网",
+          "镇潮碑"
+        ],
+        "ev": [],
+        "rl": 575,
+        "bk": 0,
+        "ex": ""
+      }
+    ]
+  },
+  "run3_entry": {
+    "ship": "ram",
+    "hasGo": true
+  },
+  "run3_start": {
+    "novice": true,
+    "firstRun": false,
+    "active": false,
+    "tips": 0,
+    "goal": "活到 2:50 撤离，把这一潮带回来的东西带回港",
+    "relief": 0.25,
+    "next": null
+  },
+  "longline_texts": {
+    "codexTabs": [],
+    "shipyardTabs": [
+      null,
+      null
+    ],
+    "moreGroups": [
+      null,
+      null
+    ]
+  }
+}

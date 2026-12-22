@@ -1,0 +1,823 @@
+{
+  "generatedAt": "2026-12-22 18:36:07",
+  "note": "Headless Chromium 软件光栅（无 GPU/真机），1280x720 DPR1；主循环真实 RAF，帧耗时受无 GPU Canvas2D 光栅限制，仅作相对回归与降级对比，不等同真机帧率；updateMs 为逻辑耗时",
+  "load": {
+    "readyToMenuMs": 1270.8,
+    "nav": {
+      "dns": 0,
+      "connect": 0,
+      "response": 1.7,
+      "domContentLoaded": 301.7,
+      "loadEvent": 497.6,
+      "resources": 250,
+      "transferKB": 6914.8,
+      "decodedKB": 6841.5,
+      "navType": "navigate",
+      "canvas": [
+        "1280x720"
+      ],
+      "webglUsed": false
+    },
+    "mainCanvasContext": {
+      "ctx2d": true,
+      "webgl": false
+    },
+    "requests": 291,
+    "errors": []
+  },
+  "bake": [
+    {
+      "region": "lagoon",
+      "bakeMs": 84.7,
+      "startMs": 0,
+      "pumps": 3,
+      "scene": "game",
+      "biome": "reef",
+      "animals": 24,
+      "rocks": 40
+    },
+    {
+      "region": "strait",
+      "bakeMs": 68.4,
+      "startMs": 0,
+      "pumps": 3,
+      "scene": "game",
+      "biome": "ice",
+      "animals": 24,
+      "rocks": 46
+    },
+    {
+      "region": "abyss",
+      "bakeMs": 58.9,
+      "startMs": 0,
+      "pumps": 3,
+      "scene": "game",
+      "biome": "graveyard",
+      "animals": 24,
+      "rocks": 11
+    },
+    {
+      "region": "vortex",
+      "bakeMs": 71.2,
+      "startMs": 0,
+      "pumps": 3,
+      "scene": "game",
+      "biome": "trench",
+      "animals": 24,
+      "rocks": 16
+    },
+    {
+      "region": "isles",
+      "bakeMs": 66.3,
+      "startMs": 0,
+      "pumps": 3,
+      "scene": "game",
+      "biome": "village",
+      "animals": 24,
+      "rocks": 14
+    }
+  ],
+  "raf": {
+    "why": "duration",
+    "frames": 37,
+    "durationMs": 10463,
+    "err": null,
+    "tierInfo": {
+      "renderTier": "high",
+      "fxTier": 2,
+      "renderScale": 1,
+      "reduceFx": false,
+      "fxPref": "high"
+    },
+    "tierEnd": {
+      "renderTier": "high",
+      "fxTier": 2,
+      "renderScale": 1,
+      "lowQ": false
+    },
+    "fpsAvg": 3.5,
+    "frameMs": {
+      "p50": 283.3,
+      "p95": 333.3,
+      "p99": 350,
+      "max": 350
+    },
+    "longFrames": {
+      "over33": 36,
+      "over50": 36,
+      "over100": 36
+    },
+    "updateMs": {
+      "p50": 0.8,
+      "p95": 1.7,
+      "max": 2.8
+    },
+    "renderMs": {
+      "p50": 273.2,
+      "p95": 327.8,
+      "max": 336.5
+    },
+    "peaks": {
+      "particles": 186,
+      "rings": 26,
+      "ghosts": 2,
+      "fish": 15,
+      "xpOrbs": 28
+    },
+    "gameTimeStart": 22.01,
+    "gameTimeAtEnd": 23.71,
+    "kills": 4,
+    "activeAtEnd": 57,
+    "finished": false,
+    "scene": "game",
+    "pre": {
+      "t": 22.01,
+      "kills": 58,
+      "err": null
+    },
+    "errors": []
+  },
+  "lowTier": {
+    "meta": {
+      "mode": "solo",
+      "style": "abyss",
+      "biome": "graveyard",
+      "players": 1
+    },
+    "pre": {
+      "t": 12.01,
+      "kills": 41,
+      "err": null
+    },
+    "raf": {
+      "why": "duration",
+      "frames": 73,
+      "durationMs": 8140,
+      "err": null,
+      "tierInfo": {
+        "renderTier": "low",
+        "fxTier": 0,
+        "renderScale": 0.62,
+        "reduceFx": true,
+        "fxPref": "low"
+      },
+      "tierEnd": {
+        "renderTier": "low",
+        "fxTier": 0,
+        "renderScale": 0.62,
+        "lowQ": false
+      },
+      "fpsAvg": 8.9,
+      "frameMs": {
+        "p50": 116.6,
+        "p95": 133.3,
+        "p99": 200.1,
+        "max": 200.1
+      },
+      "longFrames": {
+        "over33": 72,
+        "over50": 72,
+        "over100": 47
+      },
+      "updateMs": {
+        "p50": 0.5,
+        "p95": 1.5,
+        "max": 3.7
+      },
+      "renderMs": {
+        "p50": 100.8,
+        "p95": 114.5,
+        "max": 142.5
+      },
+      "peaks": {
+        "particles": 44,
+        "rings": 20,
+        "ghosts": 2,
+        "fish": 11,
+        "xpOrbs": 20
+      },
+      "gameTimeStart": 12.01,
+      "gameTimeAtEnd": 15.41,
+      "kills": 6,
+      "activeAtEnd": 23,
+      "finished": false,
+      "scene": "game"
+    },
+    "errors": []
+  },
+  "noWebgl": {
+    "webglContextAvailable": {
+      "webgl": false,
+      "webgl2": false
+    },
+    "readyMs": 950.4,
+    "run35": {
+      "steps": 1095,
+      "t": 35.02,
+      "err": null,
+      "kills": 44,
+      "finished": false
+    },
+    "run": {
+      "steps": 5442,
+      "t": 180.02,
+      "err": null,
+      "kills": 608,
+      "finished": true,
+      "hp": 116,
+      "pickCount": 9
+    },
+    "resultCanvas": {
+      "w": 1280,
+      "h": 720,
+      "len": 1962582,
+      "scene": "result"
+    },
+    "errors": []
+  },
+  "soak": {
+    "runs": [
+      {
+        "steps": 6355,
+        "err": null,
+        "picks": 8,
+        "wallMs": 1594,
+        "t": 180.02,
+        "finished": true,
+        "win": false,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT"
+        ],
+        "kills": 816,
+        "bossActiveSeen": true,
+        "bossTideSeen": true,
+        "bossKilledSeen": true,
+        "wrecksSeen": false,
+        "maxPlayers": 1,
+        "scene": "result",
+        "peaks": {
+          "particles": 154,
+          "rings": 53,
+          "ghosts": 9,
+          "fish": 27,
+          "xpOrbs": 120
+        },
+        "heapMB": 14.29,
+        "heapGC": true,
+        "entities": {
+          "vfxActive": 0,
+          "fish": 22,
+          "orbs": 99,
+          "pickups": 38,
+          "bombs": 0,
+          "helps": 0
+        },
+        "index": 0,
+        "region": "lagoon",
+        "modeId": "solo",
+        "meta": {
+          "mode": "solo",
+          "style": "lagoon",
+          "biome": "reef",
+          "players": 1
+        }
+      },
+      {
+        "steps": 6498,
+        "err": null,
+        "picks": 19,
+        "wallMs": 1978,
+        "t": 180.02,
+        "finished": true,
+        "win": false,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT"
+        ],
+        "kills": 1115,
+        "bossActiveSeen": true,
+        "bossTideSeen": true,
+        "bossKilledSeen": true,
+        "wrecksSeen": false,
+        "maxPlayers": 2,
+        "scene": "result",
+        "peaks": {
+          "particles": 213,
+          "rings": 71,
+          "ghosts": 15,
+          "fish": 29,
+          "xpOrbs": 117
+        },
+        "heapMB": 20.5,
+        "heapGC": true,
+        "entities": {
+          "vfxActive": 0,
+          "fish": 17,
+          "orbs": 115,
+          "pickups": 61,
+          "bombs": 0,
+          "helps": 0
+        },
+        "index": 1,
+        "region": "strait",
+        "modeId": "coop",
+        "meta": {
+          "mode": "coop",
+          "style": "strait",
+          "biome": "ice",
+          "players": 2
+        }
+      },
+      {
+        "steps": 6603,
+        "err": null,
+        "picks": 9,
+        "wallMs": 1082,
+        "t": 180.03,
+        "finished": true,
+        "win": false,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT"
+        ],
+        "kills": 837,
+        "bossActiveSeen": true,
+        "bossTideSeen": false,
+        "bossKilledSeen": false,
+        "wrecksSeen": false,
+        "maxPlayers": 1,
+        "scene": "result",
+        "peaks": {
+          "particles": 177,
+          "rings": 64,
+          "ghosts": 8,
+          "fish": 32,
+          "xpOrbs": 131
+        },
+        "heapMB": 22.63,
+        "heapGC": true,
+        "entities": {
+          "vfxActive": 0,
+          "fish": 33,
+          "orbs": 94,
+          "pickups": 41,
+          "bombs": 0,
+          "helps": 0
+        },
+        "index": 2,
+        "region": "abyss",
+        "modeId": "solo",
+        "meta": {
+          "mode": "solo",
+          "style": "abyss",
+          "biome": "graveyard",
+          "players": 1
+        }
+      },
+      {
+        "steps": 6497,
+        "err": null,
+        "picks": 18,
+        "wallMs": 1460,
+        "t": 180.02,
+        "finished": true,
+        "win": false,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT"
+        ],
+        "kills": 1098,
+        "bossActiveSeen": true,
+        "bossTideSeen": true,
+        "bossKilledSeen": true,
+        "wrecksSeen": false,
+        "maxPlayers": 2,
+        "scene": "result",
+        "peaks": {
+          "particles": 229,
+          "rings": 70,
+          "ghosts": 9,
+          "fish": 34,
+          "xpOrbs": 127
+        },
+        "heapMB": 21.36,
+        "heapGC": true,
+        "entities": {
+          "vfxActive": 0,
+          "fish": 31,
+          "orbs": 121,
+          "pickups": 46,
+          "bombs": 0,
+          "helps": 0
+        },
+        "index": 3,
+        "region": "vortex",
+        "modeId": "coop",
+        "meta": {
+          "mode": "coop",
+          "style": "vortex",
+          "biome": "trench",
+          "players": 2
+        }
+      },
+      {
+        "steps": 6569,
+        "err": null,
+        "picks": 9,
+        "wallMs": 946,
+        "t": 180.02,
+        "finished": true,
+        "win": false,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT"
+        ],
+        "kills": 840,
+        "bossActiveSeen": true,
+        "bossTideSeen": true,
+        "bossKilledSeen": true,
+        "wrecksSeen": false,
+        "maxPlayers": 1,
+        "scene": "result",
+        "peaks": {
+          "particles": 153,
+          "rings": 55,
+          "ghosts": 8,
+          "fish": 17,
+          "xpOrbs": 129
+        },
+        "heapMB": 23.74,
+        "heapGC": true,
+        "entities": {
+          "vfxActive": 0,
+          "fish": 11,
+          "orbs": 94,
+          "pickups": 45,
+          "bombs": 0,
+          "helps": 0
+        },
+        "index": 4,
+        "region": "isles",
+        "modeId": "solo",
+        "meta": {
+          "mode": "solo",
+          "style": "isles",
+          "biome": "village",
+          "players": 1
+        }
+      },
+      {
+        "steps": 6475,
+        "err": null,
+        "picks": 18,
+        "wallMs": 1605,
+        "t": 180.02,
+        "finished": true,
+        "win": false,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT"
+        ],
+        "kills": 1107,
+        "bossActiveSeen": true,
+        "bossTideSeen": true,
+        "bossKilledSeen": true,
+        "wrecksSeen": false,
+        "maxPlayers": 2,
+        "scene": "result",
+        "peaks": {
+          "particles": 468,
+          "rings": 69,
+          "ghosts": 12,
+          "fish": 31,
+          "xpOrbs": 139
+        },
+        "heapMB": 21.99,
+        "heapGC": true,
+        "entities": {
+          "vfxActive": 0,
+          "fish": 21,
+          "orbs": 103,
+          "pickups": 48,
+          "bombs": 0,
+          "helps": 0
+        },
+        "index": 5,
+        "region": "lagoon",
+        "modeId": "coop",
+        "meta": {
+          "mode": "coop",
+          "style": "lagoon",
+          "biome": "reef",
+          "players": 2
+        }
+      },
+      {
+        "steps": 6684,
+        "err": null,
+        "picks": 10,
+        "wallMs": 1041,
+        "t": 180.03,
+        "finished": true,
+        "win": false,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT"
+        ],
+        "kills": 824,
+        "bossActiveSeen": true,
+        "bossTideSeen": true,
+        "bossKilledSeen": true,
+        "wrecksSeen": false,
+        "maxPlayers": 1,
+        "scene": "result",
+        "peaks": {
+          "particles": 162,
+          "rings": 60,
+          "ghosts": 9,
+          "fish": 26,
+          "xpOrbs": 114
+        },
+        "heapMB": 24.16,
+        "heapGC": true,
+        "entities": {
+          "vfxActive": 0,
+          "fish": 20,
+          "orbs": 105,
+          "pickups": 40,
+          "bombs": 0,
+          "helps": 0
+        },
+        "index": 6,
+        "region": "strait",
+        "modeId": "solo",
+        "meta": {
+          "mode": "solo",
+          "style": "strait",
+          "biome": "ice",
+          "players": 1
+        }
+      },
+      {
+        "steps": 6541,
+        "err": null,
+        "picks": 19,
+        "wallMs": 1723,
+        "t": 180.01,
+        "finished": true,
+        "win": false,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT"
+        ],
+        "kills": 1099,
+        "bossActiveSeen": true,
+        "bossTideSeen": true,
+        "bossKilledSeen": true,
+        "wrecksSeen": false,
+        "maxPlayers": 2,
+        "scene": "result",
+        "peaks": {
+          "particles": 254,
+          "rings": 72,
+          "ghosts": 10,
+          "fish": 38,
+          "xpOrbs": 140
+        },
+        "heapMB": 22.84,
+        "heapGC": true,
+        "entities": {
+          "vfxActive": 0,
+          "fish": 30,
+          "orbs": 132,
+          "pickups": 52,
+          "bombs": 0,
+          "helps": 0
+        },
+        "index": 7,
+        "region": "abyss",
+        "modeId": "coop",
+        "meta": {
+          "mode": "coop",
+          "style": "abyss",
+          "biome": "graveyard",
+          "players": 2
+        }
+      },
+      {
+        "steps": 6567,
+        "err": null,
+        "picks": 9,
+        "wallMs": 1092,
+        "t": 180.02,
+        "finished": true,
+        "win": false,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT"
+        ],
+        "kills": 841,
+        "bossActiveSeen": true,
+        "bossTideSeen": false,
+        "bossKilledSeen": false,
+        "wrecksSeen": false,
+        "maxPlayers": 1,
+        "scene": "result",
+        "peaks": {
+          "particles": 174,
+          "rings": 58,
+          "ghosts": 10,
+          "fish": 39,
+          "xpOrbs": 124
+        },
+        "heapMB": 24.17,
+        "heapGC": true,
+        "entities": {
+          "vfxActive": 0,
+          "fish": 19,
+          "orbs": 121,
+          "pickups": 38,
+          "bombs": 0,
+          "helps": 0
+        },
+        "index": 8,
+        "region": "vortex",
+        "modeId": "solo",
+        "meta": {
+          "mode": "solo",
+          "style": "vortex",
+          "biome": "trench",
+          "players": 1
+        }
+      },
+      {
+        "steps": 6484,
+        "err": null,
+        "picks": 17,
+        "wallMs": 1087,
+        "t": 180.02,
+        "finished": true,
+        "win": false,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT"
+        ],
+        "kills": 1098,
+        "bossActiveSeen": true,
+        "bossTideSeen": true,
+        "bossKilledSeen": true,
+        "wrecksSeen": false,
+        "maxPlayers": 2,
+        "scene": "result",
+        "peaks": {
+          "particles": 267,
+          "rings": 68,
+          "ghosts": 12,
+          "fish": 32,
+          "xpOrbs": 124
+        },
+        "heapMB": 23.05,
+        "heapGC": true,
+        "entities": {
+          "vfxActive": 0,
+          "fish": 22,
+          "orbs": 116,
+          "pickups": 59,
+          "bombs": 0,
+          "helps": 0
+        },
+        "index": 9,
+        "region": "isles",
+        "modeId": "coop",
+        "meta": {
+          "mode": "coop",
+          "style": "isles",
+          "biome": "village",
+          "players": 2
+        }
+      }
+    ],
+    "totalSimSteps": 65273,
+    "totalGameSec": 1800.2,
+    "totalWallMs": 13608,
+    "errors": [],
+    "heapFirstMB": 14.29,
+    "heapLastMB": 23.05,
+    "heapSamplesMB": [
+      14.29,
+      20.5,
+      22.63,
+      21.36,
+      23.74,
+      21.99,
+      24.16,
+      22.84,
+      24.17,
+      23.05
+    ],
+    "heapAfterGC": true,
+    "allRunsFinished": true
+  },
+  "elapsedSec": 57.5
+}

@@ -428,7 +428,14 @@ export class Result {
     const next = String(s.nextTip || '').replace(/^下局：/, '')
       || (s.win ? '换个流派或换艘船，再冲更高分' : '先保船体，再围绕主武器凑进化');
     const build = this._buildLine(s) || '开场舷炮';
-    return { cause, highlight, build, next };
+    const voyage = [
+      s.relics != null ? `遗物 +${s.relics | 0}（累计 ${s.totalRelics | 0}）` : '',
+      s.narrative && s.narrative.name ? `手记《${s.narrative.name}》` : '',
+      s.anomaly && s.anomaly.name ? `异象 ${s.anomaly.name}` : '',
+      s.spectacle && s.spectacle.name ? `奇观 ${s.spectacle.name}` : '',
+      s.dpsPeak > 0 ? `峰值 DPS ${Math.round(s.dpsPeak)}` : '',
+    ].filter(Boolean).join(' · ');
+    return { cause, highlight, build, next, voyage };
   }
 
   _renderSimpleSummary(ctx, s, x, y, w, opts = {}) {
@@ -439,6 +446,7 @@ export class Result {
       ['构筑', sum.build],
     ];
     if (s.shipRuleLine) rows.push(['船规', s.shipRuleLine]);
+    if (sum.voyage) rows.push(['航迹', sum.voyage]);
     rows.push(['下局', sum.next]);
     const fs = opts.portrait ? 13 : 14;
     const rowH = opts.compact ? 28 : 34;

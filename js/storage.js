@@ -7,7 +7,7 @@ export const BUILD_STAMP_KEY = 'nuchaogufan_build_v1';
 // 各存档号清单（写入 nuchaogufan_build_v1，供问题追溯；版本号与各模块常量保持一致）
 export const SAVE_SCHEMA = Object.freeze({
   archive: { key: 'nuchaogufan_archive_v1', version: 2 },
-  career: { key: 'nuchaogufan_career_v1', version: 5 },
+  career: { key: 'nuchaogufan_career_v1', version: 6 },
   meta: { key: 'nuchaogufan_meta_v1', version: 1 },
   daily: { key: 'nuchaogufan_daily_v1', version: 1 },
   leaderboard: { key: 'nuchaogufan_lb_v1', version: 1 },

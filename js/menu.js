@@ -23,7 +23,7 @@ import { SPECTACLES } from './spectacles.js';
 import { LEGAL_DOCS, LEGAL_VERSION } from './legal.js';
 import { Archive } from './archive.js';
 import { WorldSave } from './worldsave.js';
-import { regionForBlueprint, REGIONS, WORLD } from './worlddata.js';
+import { regionForBlueprint, REGIONS, REGION_ORDER, WORLD } from './worlddata.js';
 import { masteryState, shipMasteryDef } from './mastery.js';
 import {
   entryView, progressOf, FISH_ORDER, BOSS_ORDER, MAP_ORDER,
@@ -187,6 +187,8 @@ export class Menu {
     this.daily = opts.daily || null; 
     this.trials = opts.trials || null; 
     this.showSettings = false;
+    this.showGoals = false;
+    this._goalsPanel = null; this._goalsClose = null; this._goalsClaim = null; this._goalsAchBtn = null; this.goalsMsg = '';
     this.showFeedback = false;  
     this._lastSfx = null;       
     this._settingsRows = [];
@@ -312,7 +314,7 @@ export class Menu {
   
   _closeModals(keep = null) {
     for (const k of ['showSettings', 'showFeedback', 'showShipyard', 'showShipViewer',
-      'showBoard', 'showDaily', 'showModes', 'showLobby', 'showCodex', 'showHelp', 'showPrep', 'showMore']) {
+      'showBoard', 'showGoals', 'showDaily', 'showModes', 'showLobby', 'showCodex', 'showHelp', 'showPrep', 'showMore']) {
       if (k !== keep) this[k] = false;
     }
     if (keep !== 'showModes') this._modesFromPrep = false;
@@ -374,6 +376,7 @@ export class Menu {
     this._layoutBoard();
     this._layoutModes();
     this._layoutDaily();
+    this._layoutGoals();
     this._layoutShipViewer();
     this._layoutPrep();
     this._layoutMore();
@@ -415,7 +418,7 @@ export class Menu {
     this.buttons.push({ id: 'codex', kind: 'secondary', label: '图鉴', icon: 'book', x: ix, y, w: sw, h: rowH, enabled: true });
     this.buttons.push({ id: 'lobby', kind: 'secondary', label: '联机', icon: 'lobby', x: ix + sw + 8, y, w: sw, h: rowH, enabled: true });
     y += rowH + gapB;
-    const links = [['daily', '每日'], ['today', '最佳'], ['more', '手记'], ['settings', '设置']];
+    const links = [['daily', '每日'], ['goals', '目标'], ['today', '最佳'], ['more', '手记'], ['settings', '设置']];
     const lgap = compact ? 4 : 6;
     const lw = (iw - lgap * (links.length - 1)) / links.length;
     links.forEach(([id, label], i) => {
@@ -534,7 +537,7 @@ export class Menu {
     });
     // 次级导航：每日 最佳 手记 设置
     N.subSlot = N.subNavSize * 3.5;
-    const subDefs = [['daily', '每日'], ['today', '最佳'], ['more', '手记'], ['settings', '设置']];
+    const subDefs = [['daily', '每日'], ['goals', '目标'], ['today', '最佳'], ['more', '手记'], ['settings', '设置']];
     const subW = subDefs.length * N.subSlot;
     const subX0 = portrait ? (w - subW) / 2 : w - m + N.subSlot * 0.14 - subW;
     subDefs.forEach(([id, label], i) => {
@@ -1545,6 +1548,7 @@ export class Menu {
     y = sy;
     this._lastSfx = 'ui_btn';
     if (this.showLegal) return this._legalTap(x, y);
+    if (this.showGoals) return this._goalsTap(x, y);
     if (this.showMore) return this._moreTap(x, y);
     if (this.showShipViewer) return this._shipViewerTap(x, y);
     if (this.showModes) return this._modeTap(x, y);
@@ -1639,6 +1643,7 @@ export class Menu {
           return null;
         }
         if (b.id === 'daily') { this._closeModals('showDaily'); this.showDaily = true; this.dailyMsg = ''; this._layoutDaily(); return null; }
+        if (b.id === 'goals') { this._closeModals('showGoals'); this.showGoals = true; this.goalsMsg = ''; try { if (this.archive) this.archive.reload(); } catch (e) {} try { if (!this._worldSave) this._worldSave = new WorldSave(); this._worldSave.reload(); } catch (e) {} this._layoutGoals(); return null; }
         if (b.id === 'today') { this._closeModals('showBoard'); this.showBoard = true; return null; }
         if (b.id === 'more') { this._closeModals('showMore'); this.showMore = true; this._moreScroll = 0; this._moreVel = 0; this._layoutMore(); return null; }
         return null; 
@@ -1691,6 +1696,7 @@ export class Menu {
     if (this.showShipyard) this._renderShipyard(ctx);
     if (this.showBoard) this._renderBoard(ctx, seed);
     if (this.showDaily) this._renderDaily(ctx);
+    if (this.showGoals) this._renderGoals(ctx);
     if (this.showLobby) this._renderLobby(ctx);
     if (this.showSettings) this._renderSettings(ctx);
     if (this.showCodex) this._renderCodex(ctx);
@@ -3415,8 +3421,8 @@ export class Menu {
         if (shipInfo) {
           const stage = this._shipStage();
           const sp = this._shipStageProgress();
-          const boxS = 92;
-          const sx = p.x + rail - pad - boxS - 10, sy = p.y + p.h - 10 - boxS - 30;
+          const boxS = 128;
+          const sx = p.x + rail - pad - boxS - 10, sy = p.y + p.h - 10 - boxS - 32;
           this._drawShipStage(ctx, shipInfo, stage, { x: sx, y: sy, w: boxS, h: boxS }, { alpha: 0.96 });
           ctx.textAlign = 'center';
           ctx.fillStyle = T.accentA(0.8);
@@ -5261,6 +5267,20 @@ export class Menu {
     const alpha = opts.alpha === undefined ? 1 : opts.alpha;
     const color = opts.color || ship.tint || C.boneDim;
     
+    // U2：优先使用 P24 三阶船体成品贴图（透明背景），自带船帆/构件，不再叠画旧矢量部件
+    const pKind = SHIP_KIND[ship && ship.id];
+    const p24Ship = pKind && this.images && this.images.get(`p24Ship_${pKind}_s${Math.max(1, Math.min(3, stage | 0))}`);
+    if (p24Ship && p24Ship.width && p24Ship.height) {
+      const k = Math.min(box.w / p24Ship.width, box.h / p24Ship.height);
+      const w = Math.max(1, p24Ship.width * k), h = Math.max(1, p24Ship.height * k);
+      const r2 = { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
+      ctx.save();
+      ctx.globalAlpha = alpha * (locked ? 0.42 : 1);
+      ctx.drawImage(p24Ship, r2.x, r2.y, r2.w, r2.h);
+      ctx.restore();
+      ctx.restore();
+      return r2;
+    }
     
     const img = this.images && this.images.get(ship.art);
     let r;
@@ -6344,6 +6364,234 @@ export class Menu {
   }
 
   
+  _layoutGoals() {
+    const w = this.w, h = this.h;
+    const portrait = this._portrait;
+    const pw = Math.min(portrait ? w - 24 : 880, w - 24);
+    const ph = Math.min(h - 24, portrait ? 690 : 462);
+    const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
+    this._goalsPanel = p;
+    this._goalsClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
+    const compact = portrait ? ph < 560 : ph < 380;
+    const pad = portrait ? 18 : (compact ? 20 : 28);
+    const headH = compact ? 76 : 104;
+    const footH = 24;
+    const gap = compact ? 8 : 12;
+    const cols = portrait ? 1 : 2, rows = portrait ? 4 : 2;
+    const gx = p.x + pad, gy = p.y + headH, gw = p.w - pad * 2;
+    const gh = p.h - headH - footH - pad * 0.4;
+    const cw = (gw - gap * (cols - 1)) / cols, ch = (gh - gap * (rows - 1)) / rows;
+    this._goalsCells = [];
+    for (let i = 0; i < 4; i++) {
+      const col = i % cols, row = Math.floor(i / cols);
+      this._goalsCells.push({ x: gx + col * (cw + gap), y: gy + row * (ch + gap), w: cw, h: ch });
+    }
+    const c3 = this._goalsCells[3], c2 = this._goalsCells[2];
+    this._goalsClaim = { x: c3.x + c3.w - 124, y: c3.y + c3.h - 28, w: 124, h: 26 };
+    this._goalsAchBtn = { x: c2.x + c2.w - 86, y: c2.y + c2.h - 26, w: 86, h: 24 };
+    this._goalsCompact = compact;
+    this._goalsPad = pad;
+  }
+
+  _goalsTap(x, y) {
+    if (hitBox(this._goalsClose, x, y, 0, 44)) { this.showGoals = false; this.goalsMsg = ''; return null; }
+    if (hitBox(this._goalsAchBtn, x, y, 0, 44)) {
+      this._closeModals('showCodex'); this.showGoals = false; this.showCodex = true;
+      this.codexTab = 8; this._achPage = 0; this._codexScroll = 0; this._codexVel = 0; this._codexOpen = null; this._codexOpenK = 0;
+      try { if (this.archive) this.archive.reload(); } catch (e) { }
+      return null;
+    }
+    const s = this.daily ? this.daily.summary() : null;
+    if (s && s.claimable && hitBox(this._goalsClaim, x, y, 0, 44)) {
+      const got = this.daily.claimAll();
+      if (got && got.relics) { this.meta.addRelics(got.relics); this.goalsMsg = `已领取 +${got.relics} 遗物`; }
+      else this.goalsMsg = '当前没有可领取的目标';
+      return null;
+    }
+    const p = this._goalsPanel;
+    const inPanel = p && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
+    if (!inPanel) {
+      this.showGoals = false; this.goalsMsg = '';
+      // 点面板外落在页脚入口时，一步切到对应页而非只关闭
+      for (const b of this.buttons) {
+        if (!['daily', 'today', 'more', 'settings', 'goals'].includes(b.id) || !hitBox(b, x, y, 5, 44)) continue;
+        if (b.id === 'daily') { this.showDaily = true; this.dailyMsg = ''; this._layoutDaily(); }
+        else if (b.id === 'today') { this.showBoard = true; }
+        else if (b.id === 'more') { this.showMore = true; this._moreScroll = 0; this._moreVel = 0; this._layoutMore(); }
+        else if (b.id === 'settings') { this.showSettings = true; this.showFeedback = false; }
+        else if (b.id === 'goals') { this._closeModals('showGoals'); this.showGoals = true; this.goalsMsg = ''; this._layoutGoals(); }
+        break;
+      }
+    }
+    return null;
+  }
+
+  _renderGoals(ctx) {
+    const T = theme();
+    const w = this.w, h = this.h, p = this._goalsPanel;
+    if (!p) return;
+    const portrait = this._portrait, compact = this._goalsCompact;
+    const pad = this._goalsPad;
+    const cells = this._goalsCells || [];
+    ctx.save();
+    ctx.fillStyle = T.scrim;
+    ctx.fillRect(0, 0, w, h);
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+    this._kicker(ctx, '航 程  ·  目 标 总 览', p.x + pad, p.y + (compact ? 18 : 24), T.accentA(0.64));
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `bold ${compact ? 21 : (portrait ? 26 : 30)}px ${NF.title}`;
+    _snapText(ctx, '航程目标', p.x + pad, p.y + (compact ? 40 : 56));
+    ctx.fillStyle = T.dim;
+    ctx.font = `${compact ? 9 : 10}px ${NF.body}`;
+    const sub = portrait ? '熟练度 · 潮汐 · 成就 · 每日' : '熟练度 / 潮汐层级 / 成就 / 每日目标 · 进度来自本机真实存档';
+    _snapText(ctx, this._fitText(ctx, sub, p.w - pad * 2 - 50), p.x + pad, p.y + (compact ? 59 : 79));
+
+    const cellHead = (c, kicker, title, subT) => {
+      ctx.fillStyle = 'rgba(222,182,116,0.20)';
+      ctx.fillRect(c.x, c.y, c.w, 1);
+      this._kicker(ctx, kicker, c.x, c.y + 15, T.accentA(0.68));
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.ink; ctx.font = `${compact ? 15 : 17}px ${NF.title}`;
+      _snapText(ctx, title, c.x, c.y + (compact ? 35 : 39));
+      if (subT) {
+        ctx.textAlign = 'right'; ctx.fillStyle = T.dim; ctx.font = `${compact ? 9 : 10}px ${NF.body}`;
+        _snapText(ctx, subT, c.x + c.w, c.y + (compact ? 33 : 37));
+      }
+    };
+    const thinBar = (x, y, ww, ratio, col) => {
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(x, y, ww, 2);
+      ctx.fillStyle = col; ctx.fillRect(x, y, Math.max(0, Math.min(1, ratio)) * ww, 2);
+    };
+
+    // 1 熟练度
+    if (cells[0]) {
+      const c = cells[0], top = c.y + (compact ? 44 : 48);
+      const ships = (CONFIG.ships || []).slice(0, 5);
+      let maxed = 0;
+      const rows = ships.map((sh) => { const st = this._masteryOf(sh.id); if (st.maxed) maxed++; return { name: sh.name, st }; });
+      cellHead(c, '熟 练 度', '舰船熟练', `${maxed}/${rows.length} 满级`);
+      const rh = Math.max(12, Math.min(24, (c.y + c.h - 2 - top) / Math.max(1, rows.length)));
+      rows.forEach(({ name, st }, i) => {
+        const yy = top + i * rh, by = yy + rh - 4;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = st.maxed ? T.hi : T.inkSoft; ctx.font = `${compact ? 10 : 11}px ${NF.body}`;
+        _snapText(ctx, name, c.x, by - 2);
+        ctx.textAlign = 'right'; ctx.fillStyle = st.maxed ? T.accentA(0.92) : T.dim; ctx.font = `${compact ? 9 : 10}px ${NF.num}`;
+        const tx = st.maxed ? 'Lv5 满级' : `Lv${st.level} · ${st.xp}/${st.nextXp}`;
+        _snapText(ctx, tx, c.x + c.w, by - 2);
+        thinBar(c.x, by, c.w, st.progress, st.maxed ? T.accentA(0.86) : 'rgba(148,214,226,0.62)');
+      });
+    }
+
+    // 2 潮汐层级
+    if (cells[1]) {
+      const c = cells[1], top = c.y + (compact ? 44 : 48);
+      let ws = this._worldSave;
+      if (!ws) { try { ws = this._worldSave = new WorldSave(); ws.reload(); } catch (e) { ws = null; } }
+      const tn = ['平潮', '涨潮', '怒潮'];
+      let located = 0;
+      const rows = (REGION_ORDER || []).map((id) => {
+        const rg = REGIONS[id] || { name: id };
+        let rst = null, tier = 0;
+        try { rst = ws && ws.region ? ws.region(id) : null; tier = ws && ws.tideTier ? ws.tideTier(id) : 0; } catch (e) { }
+        const known = !!(rst && rst.state !== 'unknown');
+        if (known) located++;
+        return { name: rg.name, known, tier, cleared: !!(rst && rst.cleared), prog: rst ? (rst.cleared ? 1 : (rst.progress | 0) / Math.max(1, WORLD.surveyMax)) : 0 };
+      });
+      cellHead(c, '潮 汐 层 级', '五海潮位', `已定位 ${located}/${rows.length}`);
+      const rh = Math.max(12, Math.min(24, (c.y + c.h - 2 - top) / Math.max(1, rows.length)));
+      rows.forEach((r, i) => {
+        const yy = top + i * rh, by = yy + rh - 4;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = r.known ? T.inkSoft : T.faint; ctx.font = `${compact ? 10 : 11}px ${NF.body}`;
+        _snapText(ctx, r.name, c.x, by - 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = r.tier > 0 ? T.accentA(0.95) : (r.known ? T.dim : T.faint);
+        ctx.font = `${compact ? 9 : 10}px ${NF.body}`;
+        const tx = r.known ? `${tn[r.tier] || '平潮'} ${r.tier}/2${r.cleared ? ' · 已通' : ` · ${Math.max(0, Math.round(r.prog * WORLD.surveyMax))}/${WORLD.surveyMax}`}` : `未定位 · ${tn[r.tier] || '平潮'} 0/2`;
+        _snapText(ctx, tx, c.x + c.w, by - 2);
+        thinBar(c.x, by, c.w, r.prog, r.tier > 0 ? T.accentA(0.9) : 'rgba(148,214,226,0.55)');
+      });
+    }
+
+    // 3 成就
+    if (cells[2]) {
+      const c = cells[2];
+      let ad = {};
+      try { ad = (this.archive && this.archive.data && this.archive.data.ach) || {}; } catch (e) { ad = {}; }
+      const got = ACHIEVEMENTS.filter((a) => ad[a.id]).length;
+      const total = ACHIEVEMENTS.length;
+      cellHead(c, '成 就', '航程徽记', `已达成 ${got}/${total}`);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.ink; ctx.font = `${compact ? 22 : 26}px ${NF.num}`;
+      _snapText(ctx, `${got}`, c.x, c.y + (compact ? 66 : 74));
+      ctx.fillStyle = T.dim; ctx.font = `${compact ? 10 : 11}px ${NF.num}`;
+      _snapText(ctx, ` / ${total}`, c.x + Math.max(18, got >= 100 ? 40 : got >= 10 ? 28 : 17), c.y + (compact ? 66 : 74));
+      thinBar(c.x, c.y + (compact ? 73 : 82), Math.max(40, c.w * 0.48), total ? got / total : 0, T.accentA(0.86));
+      const locked = ACHIEVEMENTS.filter((a) => !ad[a.id]).slice(0, 2);
+      ctx.font = `${compact ? 9 : 10}px ${NF.body}`; ctx.fillStyle = T.dim;
+      locked.forEach((a, i) => {
+        const yy = c.y + (compact ? 90 : 102) + i * (compact ? 12 : 14);
+        if (yy > this._goalsAchBtn.y - 4) return;
+        _snapText(ctx, this._fitText(ctx, `· ${a.name}：${a.hint}`, c.w - 92), c.x, yy);
+      });
+      if (!locked.length) {
+        ctx.fillStyle = T.accentA(0.9); ctx.font = `${compact ? 9 : 10}px ${NF.body}`;
+        _snapText(ctx, '全部成就已达成 · 五海无憾', c.x, c.y + (compact ? 90 : 102));
+      }
+      const b = this._goalsAchBtn;
+      ctx.textAlign = 'right'; ctx.fillStyle = T.accentA(0.95); ctx.font = `${compact ? 10 : 11}px ${NF.body}`;
+      _snapText(ctx, '查看成就 →', b.x + b.w, b.y + b.h - 6);
+      ctx.fillStyle = T.accentA(0.35); ctx.fillRect(b.x + 10, b.y + b.h - 3, b.w - 14, 1);
+    }
+
+    // 4 每日
+    if (cells[3]) {
+      const c = cells[3], b = this._goalsClaim;
+      let s = null;
+      try { s = this.daily ? this.daily.summary() : null; } catch (e) { s = null; }
+      const claimable = !!(s && s.claimable);
+      cellHead(c, '每 日', '今日目标', s ? `${s.done}/${s.total} 已达成` : '暂不可用');
+      const top = c.y + (compact ? 44 : 48);
+      if (!s) {
+        ctx.fillStyle = T.dim; ctx.font = `${compact ? 10 : 11}px ${NF.body}`;
+        _snapText(ctx, '每日目标暂不可用', c.x, top + 12);
+      } else {
+        const avail = Math.max(18, b.y - 4 - top);
+        const rh = Math.max(11, Math.min(20, avail / Math.max(1, s.items.length)));
+        s.items.forEach((it, i) => {
+          const yy = top + i * rh, by = yy + rh - 4;
+          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = it.claimed ? T.faint : (it.done ? T.hi : T.inkSoft);
+          ctx.font = `${compact ? 10 : 11}px ${NF.body}`;
+          _snapText(ctx, it.label, c.x, by - 2);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = it.claimed ? T.faint : (it.done ? T.accentA(0.95) : T.dim);
+          ctx.font = `${compact ? 9 : 10}px ${NF.body}`;
+          const tag = it.claimed ? '已领取' : (it.done ? '可领取' : `${it.cur}/${it.target}`);
+          _snapText(ctx, tag, c.x + c.w, by - 2);
+          thinBar(c.x, by, c.w, Math.min(1, it.cur / Math.max(1, it.target)), it.done ? T.accentA(0.86) : 'rgba(148,214,226,0.55)');
+        });
+      }
+      ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+      const footTxt = claimable ? `领取 +${s.reward} 遗物 →` : (s && s.done >= s.total ? '今日已领取 · 明晨刷新' : '在「每日」查看并领取');
+      ctx.fillStyle = claimable ? T.accentA(0.98) : T.faint;
+      ctx.font = `${compact ? 10 : 11}px ${NF.body}`;
+      _snapText(ctx, footTxt, b.x + b.w, b.y + b.h - 6);
+      if (claimable) { ctx.fillStyle = T.accentA(0.35); ctx.fillRect(b.x + 8, b.y + b.h - 3, b.w - 10, 1); }
+      else b.clickable = false;
+    }
+
+    const msg = this.goalsMsg;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = msg ? T.accentA(0.95) : T.faint;
+    ctx.font = `${compact ? 9 : 10}px ${NF.body}`;
+    _snapText(ctx, msg || '进度实时读取本机存档 · 熟练度在船坞、潮汐在海图调整、成就在图鉴「成就」', p.x + pad, p.y + p.h - 10);
+    this._drawCloseX(ctx, this._goalsClose, T);
+    ctx.restore();
+  }
+
   _claimDaily() {
     if (!this.daily) { this.dailyMsg = '每日目标暂不可用'; return; }
     const got = this.daily.claimAll();
@@ -7916,7 +8164,8 @@ export class Menu {
       .slice(0, 5);
     const max = entries.length ? entries[0][1] : 0;
     const totalD = Object.keys(c.deathsByCause).reduce((a, k) => a + (c.deathsByCause[k] | 0), 0);
-    const rowStep = compact ? 18 : 20;
+    const richRecent = (c.recent || []).some((r) => r && (r.sh || (r.wp && r.wp.length) || r.rl || r.bk || r.ex));
+    const rowStep = richRecent ? (compact ? 27 : 36) : (compact ? 18 : 20);
     if (!entries.length) {
       ctx.fillStyle = T.dim;
       ctx.font = `10px ${T.font}`;
@@ -7944,7 +8193,7 @@ export class Menu {
     }
 
     
-    const recentY = narrow ? dy + (compact ? 14 : 20) + 5 * rowStep + 28 : dy;
+    const recentY = narrow ? dy + (compact ? 14 : 20) + 5 * rowStep + (richRecent ? (compact ? 40 : 48) : 28) : dy;
     ctx.textAlign = 'left';
     ctx.fillStyle = T.dim;
     ctx.font = `bold ${compact ? 10 : 11}px ${T.font}`;
@@ -7967,11 +8216,20 @@ export class Menu {
         ctx.font = `bold 10px ${T.font}`;
         _snapText(ctx, `${r.s} 分 · ${r.k} 杀`, rightX + rightW, y + 7);
         ctx.textAlign = 'left';
+        if (richRecent) {
+          const shipNm = (this.ships || []).find((x) => x.id === r.sh)?.name || r.sh || '';
+          const wp = (r.wp || []).slice(0, 2).join(' / ');
+          const ev = (r.ev || [])[0] || '';
+          const bits = [shipNm, wp, ev ? `进化 ${ev}` : '', r.rl ? `遗物 +${r.rl}` : '', r.bk ? `巨兽 ${r.bk}` : '', r.ex || ''].filter(Boolean);
+          ctx.fillStyle = T.dim;
+          ctx.font = `10px ${T.font}`;
+          _snapText(ctx, bits.length ? bits.join(' · ') : '船与构筑摘要未记录', rightX, y + (compact ? 18 : 21), rightW);
+        }
       });
     }
 
     
-    const chartTop = recentY + (compact ? 104 : 118);
+    const chartTop = recentY + (compact ? 16 : 24) + 5 * rowStep + (richRecent ? (compact ? 14 : 20) : 8);
     const chartH = compact ? 18 : 24;
     const chartW = rightW - 4;
     if (list.length >= 2 && chartTop + chartH < p.y + p.h - 8) {

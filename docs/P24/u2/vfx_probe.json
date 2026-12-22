@@ -1,0 +1,442 @@
+{
+  "generatedAt": "2026-12-22 18:26:52",
+  "combat": {
+    "meta": {
+      "mode": "solo",
+      "style": "lagoon",
+      "biome": "reef",
+      "players": 1
+    },
+    "run": {
+      "steps": 1836,
+      "err": null,
+      "t": 72.03,
+      "finished": false,
+      "kills": 217,
+      "boss": {
+        "type": "reef",
+        "name": "珊瑚礁母",
+        "active": false,
+        "state": "idle",
+        "phase": null,
+        "tide": false,
+        "enraged": false,
+        "hp": 240,
+        "maxHp": 240,
+        "move": null,
+        "hasP1": true,
+        "hasP2": true
+      },
+      "hp": 116,
+      "maxHp": 116,
+      "pickCount": 4
+    },
+    "stage": {
+      "t": 30,
+      "weapons": {
+        "broadside": 2,
+        "sail": 2,
+        "lightning": 2,
+        "lantern": 2,
+        "dolphin": 2,
+        "whirlpool": 2,
+        "charge": 2,
+        "frost": 2,
+        "tentacle": 2,
+        "mine": 2,
+        "beacon": 2,
+        "ballista": 2,
+        "whalesong": 2,
+        "trawl": 2,
+        "depthcharge": 2,
+        "whaleoil": 2,
+        "cleaver": 3,
+        "tether": 3,
+        "ricochet": 2,
+        "frostlance": 2,
+        "tidestele": 2,
+        "compass": 2,
+        "ram": 2,
+        "net": 2,
+        "school": 2,
+        "tide": 2,
+        "keel": 2,
+        "loader": 2,
+        "ember": 2,
+        "undertow": 2,
+        "barnacle": 2
+      }
+    },
+    "vfxCallCounts": {
+      "splash": 352,
+      "shock": 71,
+      "ultBurst": 1,
+      "afterimage": 270,
+      "hit": 292,
+      "fire": 175,
+      "tetherBind": 28,
+      "familyMuzzle": 191,
+      "dash": 23,
+      "oilSpray": 26,
+      "ricochetThrow": 24,
+      "blood": 26,
+      "depthBoom": 20,
+      "surgeStart": 3,
+      "levelUp": 4,
+      "shipImpact": 7,
+      "wood": 8,
+      "boom": 15,
+      "pierce": 1,
+      "ricochetHit": 2,
+      "markBurst": 3,
+      "cleaverSlash": 1
+    },
+    "methodsHit": [
+      "afterimage",
+      "blood",
+      "boom",
+      "cleaverSlash",
+      "dash",
+      "depthBoom",
+      "familyMuzzle",
+      "fire",
+      "hit",
+      "levelUp",
+      "markBurst",
+      "oilSpray",
+      "pierce",
+      "ricochetHit",
+      "ricochetThrow",
+      "shipImpact",
+      "shock",
+      "splash",
+      "surgeStart",
+      "tetherBind",
+      "ultBurst",
+      "wood"
+    ],
+    "methodsHitCount": 22,
+    "args": {
+      "hitKills": 225,
+      "hitElite": 0,
+      "hitBoss": 0,
+      "hitTiers": {
+        "0": 208,
+        "1": 54,
+        "2": 45
+      },
+      "muzzleFamilies": {
+        "control": 54,
+        "ram": 25,
+        "area": 48,
+        "harpoon": 43,
+        "chain": 30
+      },
+      "fireEvo": 28,
+      "fireSurge": 31
+    },
+    "evolutionsCount": 25,
+    "evoParticles": 260,
+    "directCalls": {
+      "miss": 1,
+      "netSnag": 1,
+      "tetherSlam": 1,
+      "sink": 1,
+      "boom": 1,
+      "zap": 1,
+      "shock": 1,
+      "shipImpact": 1
+    },
+    "evoSweepErrors": []
+  },
+  "evolutions": {
+    "evoKinds": 18,
+    "evoProfiles": [
+      "cannon:base",
+      "cannon:branch",
+      "lightning:base",
+      "lightning:branch",
+      "fire:base",
+      "fire:branch",
+      "dolphin:base",
+      "dolphin:branch",
+      "vortex:base",
+      "vortex:branch",
+      "charge:base",
+      "charge:branch",
+      "frost:base",
+      "frost:branch",
+      "mine:base",
+      "mine:branch",
+      "beacon:base",
+      "beacon:branch",
+      "harpoon:base",
+      "harpoon:branch",
+      "sonic:base",
+      "sonic:branch",
+      "tentacle:base",
+      "tentacle:branch",
+      "trawl:base",
+      "trawl:branch",
+      "depth:base",
+      "depth:branch",
+      "oilspray:base",
+      "oilspray:branch",
+      "cleaver:base",
+      "cleaver:branch",
+      "tether:base",
+      "tether:branch",
+      "ricochet:base",
+      "ricochet:branch"
+    ],
+    "errors": [],
+    "directCalls": {
+      "miss": 1,
+      "netSnag": 1,
+      "tetherSlam": 1,
+      "sink": 1,
+      "boom": 1,
+      "zap": 1,
+      "shock": 1,
+      "shipImpact": 1
+    },
+    "evolutionsCount": 25,
+    "particles": 260,
+    "live": 260
+  },
+  "maps": [
+    {
+      "style": "lagoon",
+      "meta": {
+        "mode": "solo",
+        "style": "lagoon",
+        "biome": "reef",
+        "players": 1
+      },
+      "landmarkShot": {
+        "t": 32.02
+      },
+      "bossP1": {
+        "t": 142.03,
+        "state": "telegraph",
+        "phase": null,
+        "tide": false,
+        "hp": 240,
+        "maxHp": 240,
+        "move": "sector"
+      },
+      "bossP2": {
+        "t": 143.53,
+        "state": "recover",
+        "phase": null,
+        "tide": true,
+        "hp": 77,
+        "maxHp": 240,
+        "move": "sector"
+      },
+      "runInfo": {
+        "t": 142.03,
+        "finished": false,
+        "err": null
+      },
+      "hasP1Img": null,
+      "p2Run": {
+        "steps": 49,
+        "t": 143.53,
+        "finished": false,
+        "err": null
+      },
+      "hpSeededToPhase2": true
+    },
+    {
+      "style": "strait",
+      "meta": {
+        "mode": "solo",
+        "style": "strait",
+        "biome": "ice",
+        "players": 1
+      },
+      "landmarkShot": {
+        "t": 32.02
+      },
+      "bossP1": {
+        "t": 142.03,
+        "state": "telegraph",
+        "phase": null,
+        "tide": false,
+        "hp": 250,
+        "maxHp": 250,
+        "move": "charge"
+      },
+      "bossP2": {
+        "t": 143.54,
+        "state": "recover",
+        "phase": null,
+        "tide": true,
+        "hp": 35,
+        "maxHp": 250,
+        "move": "charge"
+      },
+      "runInfo": {
+        "t": 142.03,
+        "finished": false,
+        "err": null
+      },
+      "hasP1Img": null,
+      "p2Run": {
+        "steps": 56,
+        "t": 143.54,
+        "finished": false,
+        "err": null
+      },
+      "hpSeededToPhase2": true
+    },
+    {
+      "style": "abyss",
+      "meta": {
+        "mode": "solo",
+        "style": "abyss",
+        "biome": "graveyard",
+        "players": 1
+      },
+      "landmarkShot": {
+        "t": 32.02
+      },
+      "bossP1": {
+        "t": 142.03,
+        "state": "telegraph",
+        "phase": null,
+        "tide": false,
+        "hp": 260,
+        "maxHp": 260,
+        "move": "volley"
+      },
+      "bossP2": {
+        "t": 143.67,
+        "state": "recover",
+        "phase": null,
+        "tide": true,
+        "hp": 83,
+        "maxHp": 260,
+        "move": "volley"
+      },
+      "runInfo": {
+        "t": 142.03,
+        "finished": false,
+        "err": null
+      },
+      "hasP1Img": null,
+      "p2Run": {
+        "steps": 62,
+        "t": 143.67,
+        "finished": false,
+        "err": null
+      },
+      "hpSeededToPhase2": true
+    },
+    {
+      "style": "vortex",
+      "meta": {
+        "mode": "solo",
+        "style": "vortex",
+        "biome": "trench",
+        "players": 1
+      },
+      "landmarkShot": {
+        "t": 32.01
+      },
+      "bossP1": {
+        "t": 142.03,
+        "state": "telegraph",
+        "phase": null,
+        "tide": false,
+        "hp": 245,
+        "maxHp": 245,
+        "move": "ring"
+      },
+      "bossP2": {
+        "t": 143.63,
+        "state": "recover",
+        "phase": null,
+        "tide": true,
+        "hp": 78,
+        "maxHp": 245,
+        "move": "ring"
+      },
+      "runInfo": {
+        "t": 142.03,
+        "finished": false,
+        "err": null
+      },
+      "hasP1Img": null,
+      "p2Run": {
+        "steps": 54,
+        "t": 143.63,
+        "finished": false,
+        "err": null
+      },
+      "hpSeededToPhase2": true
+    },
+    {
+      "style": "isles",
+      "meta": {
+        "mode": "solo",
+        "style": "isles",
+        "biome": "village",
+        "players": 1
+      },
+      "landmarkShot": {
+        "t": 32.02
+      },
+      "bossP1": {
+        "t": 142.01,
+        "state": "telegraph",
+        "phase": null,
+        "tide": false,
+        "hp": 235,
+        "maxHp": 235,
+        "move": "fire"
+      },
+      "bossP2": {
+        "t": 143.61,
+        "state": "recover",
+        "phase": null,
+        "tide": true,
+        "hp": 75,
+        "maxHp": 235,
+        "move": "fire"
+      },
+      "runInfo": {
+        "t": 142.01,
+        "finished": false,
+        "err": null
+      },
+      "hasP1Img": null,
+      "p2Run": {
+        "steps": 54,
+        "t": 143.61,
+        "finished": false,
+        "err": null
+      },
+      "hpSeededToPhase2": true
+    }
+  ],
+  "camera": {
+    "shakeCap": 16,
+    "kickCap": 4,
+    "punchCap": 0.08,
+    "camClamped": true,
+    "shakeOffZero": true,
+    "particlesHigh": 127,
+    "particlesLow": 26,
+    "lowReduced": true,
+    "qualityAfter": 0,
+    "qMul": 0.45,
+    "cap": 260,
+    "lowRunErr": null,
+    "lowRunT": 75.57,
+    "lowFinished": false
+  },
+  "errors": [],
+  "elapsedSec": 52.0
+}

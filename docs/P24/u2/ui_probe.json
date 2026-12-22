@@ -1,0 +1,430 @@
+{
+  "base": "http://127.0.0.1:8125",
+  "nav": {
+    "click_flow": [
+      {
+        "entry": "start",
+        "opened": true
+      },
+      {
+        "entry": "prep-close",
+        "closed": true
+      },
+      {
+        "entry": "world",
+        "opened": "world"
+      },
+      {
+        "entry": "world-story",
+        "hadStory": true
+      },
+      {
+        "entry": "world-back",
+        "scene": "menu",
+        "backRect": {
+          "x": 1156,
+          "y": 15,
+          "w": 108,
+          "h": 44
+        }
+      },
+      {
+        "entry": "shipyard",
+        "opened": true
+      },
+      {
+        "entry": "shipyard-tab2",
+        "tabBefore": 0,
+        "tabAfter": 1
+      },
+      {
+        "entry": "shipyard-close",
+        "closed": true
+      },
+      {
+        "entry": "codex",
+        "opened": true
+      },
+      {
+        "entry": "codex-tab-arrows",
+        "before": 0,
+        "afterNext": 4,
+        "afterPrev": 0,
+        "nTabs": 17,
+        "pages": 5
+      },
+      {
+        "entry": "codex-close",
+        "closed": true
+      },
+      {
+        "entry": "daily",
+        "opened": true,
+        "closed": true
+      },
+      {
+        "entry": "today",
+        "opened": true,
+        "closed": true
+      },
+      {
+        "entry": "more-rows",
+        "rows": []
+      },
+      {
+        "entry": "more",
+        "opened": true,
+        "closed": true
+      },
+      {
+        "entry": "settings",
+        "opened": true,
+        "closed": true
+      }
+    ],
+    "errors": [],
+    "errors2": []
+  },
+  "screens": {
+    "help": {
+      "shot": "u2_modal_help_1280x720.png",
+      "ok": true
+    },
+    "legal": {
+      "shot": "u2_modal_legal_1280x720.png",
+      "ok": true
+    },
+    "modes": {
+      "shot": "u2_modal_modes_1280x720.png",
+      "ok": true
+    },
+    "lobby": {
+      "shot": "u2_modal_lobby_1280x720.png",
+      "ok": true
+    },
+    "codexTabCount": 17,
+    "codexTabs": [
+      {
+        "name": "武器"
+      },
+      {
+        "name": "被动"
+      },
+      {
+        "name": "道具"
+      },
+      {
+        "name": "进化"
+      },
+      {
+        "name": "新手"
+      },
+      {
+        "name": "战绩"
+      },
+      {
+        "name": "生态"
+      },
+      {
+        "name": "海图"
+      },
+      {
+        "name": "成就"
+      },
+      {
+        "name": "新潮"
+      },
+      {
+        "name": "契约"
+      },
+      {
+        "name": "异象"
+      },
+      {
+        "name": "奇观"
+      },
+      {
+        "name": "终局"
+      },
+      {
+        "name": "模式"
+      },
+      {
+        "name": "船型"
+      },
+      {
+        "name": "手记"
+      }
+    ],
+    "menu": {
+      "1280x720": "u2_menu_1280x720.png",
+      "960x540": "u2_menu_960x540.png",
+      "844x390": "u2_menu_844x390.png"
+    },
+    "shipyard": {
+      "1280x720": "u2_shipyard_1280x720.png",
+      "960x540": "u2_shipyard_960x540.png",
+      "844x390": "u2_shipyard_844x390.png"
+    },
+    "worldmap": {
+      "1280x720": "u2_worldmap_1280x720.png",
+      "960x540": "u2_worldmap_960x540.png",
+      "844x390": "u2_worldmap_844x390.png"
+    },
+    "codex": {
+      "1280x720": "u2_codex_1280x720.png",
+      "960x540": "u2_codex_960x540.png",
+      "844x390": "u2_codex_844x390.png"
+    },
+    "levelup": {
+      "1280x720": "u2_levelup_1280x720.png",
+      "960x540": "u2_levelup_960x540.png",
+      "844x390": "u2_levelup_844x390.png"
+    },
+    "hud": {
+      "1280x720": "u2_hud_1280x720.png",
+      "960x540": "u2_hud_960x540.png",
+      "844x390": "u2_hud_844x390.png"
+    },
+    "result": {
+      "1280x720": "u2_result_1280x720.png",
+      "960x540": "u2_result_960x540.png",
+      "844x390": "u2_result_844x390.png"
+    },
+    "extra_settings": {
+      "1280x720": "u2_settings_1280x720.png",
+      "960x540": "u2_settings_960x540.png",
+      "844x390": "u2_settings_844x390.png"
+    },
+    "extra_modes": {
+      "1280x720": "u2_modes_1280x720.png",
+      "960x540": "u2_modes_960x540.png",
+      "844x390": "u2_modes_844x390.png"
+    },
+    "extra_daily": {
+      "1280x720": "u2_daily_1280x720.png",
+      "960x540": "u2_daily_960x540.png",
+      "844x390": "u2_daily_844x390.png"
+    },
+    "extra_board": {
+      "1280x720": "u2_board_1280x720.png",
+      "960x540": "u2_board_960x540.png",
+      "844x390": "u2_board_844x390.png"
+    },
+    "extra_more": {
+      "1280x720": "u2_more_1280x720.png",
+      "960x540": "u2_more_960x540.png",
+      "844x390": "u2_more_844x390.png"
+    },
+    "extra_prep": {
+      "1280x720": "u2_prep_1280x720.png",
+      "960x540": "u2_prep_960x540.png",
+      "844x390": "u2_prep_844x390.png"
+    },
+    "extra_history": {
+      "1280x720": "u2_history_1280x720.png",
+      "960x540": "u2_history_960x540.png",
+      "844x390": "u2_history_844x390.png"
+    },
+    "extra_goals": {
+      "1280x720": "u2_goals_1280x720.png",
+      "960x540": "u2_goals_960x540.png",
+      "844x390": "u2_goals_844x390.png"
+    },
+    "vp_errors": {
+      "1280x720": [],
+      "960x540": [],
+      "844x390": []
+    }
+  },
+  "codex_tabs": [
+    {
+      "i": 0,
+      "name": "武器",
+      "tab": 0,
+      "page": 0,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 1118,
+      "shot": "u2_codex_tab00_1280x720.png"
+    },
+    {
+      "i": 1,
+      "name": "被动",
+      "tab": 1,
+      "page": 0,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 398,
+      "shot": "u2_codex_tab01_1280x720.png"
+    },
+    {
+      "i": 2,
+      "name": "道具",
+      "tab": 2,
+      "page": 0,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 1038,
+      "shot": "u2_codex_tab02_1280x720.png"
+    },
+    {
+      "i": 3,
+      "name": "进化",
+      "tab": 3,
+      "page": 0,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 1518,
+      "shot": "u2_codex_tab03_1280x720.png"
+    },
+    {
+      "i": 4,
+      "name": "新手",
+      "tab": 4,
+      "page": 1,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 1518,
+      "shot": "u2_codex_tab04_1280x720.png"
+    },
+    {
+      "i": 5,
+      "name": "战绩",
+      "tab": 5,
+      "page": 1,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 1518,
+      "shot": "u2_codex_tab05_1280x720.png"
+    },
+    {
+      "i": 6,
+      "name": "生态",
+      "tab": 6,
+      "page": 1,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 806,
+      "shot": "u2_codex_tab06_1280x720.png"
+    },
+    {
+      "i": 7,
+      "name": "海图",
+      "tab": 7,
+      "page": 1,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 578,
+      "shot": "u2_codex_tab07_1280x720.png"
+    },
+    {
+      "i": 8,
+      "name": "成就",
+      "tab": 8,
+      "page": 2,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 3238,
+      "shot": "u2_codex_tab08_1280x720.png"
+    },
+    {
+      "i": 9,
+      "name": "新潮",
+      "tab": 9,
+      "page": 2,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 2250,
+      "shot": "u2_codex_tab09_1280x720.png"
+    },
+    {
+      "i": 10,
+      "name": "契约",
+      "tab": 10,
+      "page": 2,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 0,
+      "shot": "u2_codex_tab10_1280x720.png"
+    },
+    {
+      "i": 11,
+      "name": "异象",
+      "tab": 11,
+      "page": 2,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 0,
+      "shot": "u2_codex_tab11_1280x720.png"
+    },
+    {
+      "i": 12,
+      "name": "奇观",
+      "tab": 12,
+      "page": 3,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 0,
+      "shot": "u2_codex_tab12_1280x720.png"
+    },
+    {
+      "i": 13,
+      "name": "终局",
+      "tab": 13,
+      "page": 3,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 0,
+      "shot": "u2_codex_tab13_1280x720.png"
+    },
+    {
+      "i": 14,
+      "name": "模式",
+      "tab": 14,
+      "page": 3,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 68,
+      "shot": "u2_codex_tab14_1280x720.png"
+    },
+    {
+      "i": 15,
+      "name": "船型",
+      "tab": 15,
+      "page": 3,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 0,
+      "shot": "u2_codex_tab15_1280x720.png"
+    },
+    {
+      "i": 16,
+      "name": "手记",
+      "tab": 16,
+      "page": 4,
+      "nTabs": 17,
+      "open": null,
+      "rows": null,
+      "scrollMax": 2048,
+      "shot": "u2_codex_tab16_1280x720.png"
+    }
+  ],
+  "errors": []
+}

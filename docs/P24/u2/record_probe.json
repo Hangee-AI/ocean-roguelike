@@ -1,0 +1,286 @@
+{
+  "generatedAt": "2026-12-22 18:22:06",
+  "coop": {
+    "meta": {
+      "mode": "coop",
+      "style": "lagoon",
+      "biome": "reef",
+      "players": 2
+    },
+    "stats": {
+      "t": 13.49,
+      "kills": 35,
+      "players": [
+        {
+          "id": 0,
+          "hp": 102,
+          "wreck": false,
+          "weapons": [
+            [
+              "broadside",
+              2
+            ],
+            [
+              "lantern",
+              2
+            ],
+            [
+              "cleaver",
+              2
+            ],
+            [
+              "tether",
+              2
+            ],
+            [
+              "frostlance",
+              2
+            ],
+            [
+              "tidestele",
+              2
+            ]
+          ],
+          "items": []
+        },
+        {
+          "id": 1,
+          "hp": 116,
+          "wreck": false,
+          "weapons": [
+            [
+              "broadside",
+              2
+            ],
+            [
+              "lantern",
+              2
+            ],
+            [
+              "cleaver",
+              2
+            ],
+            [
+              "tether",
+              2
+            ],
+            [
+              "frostlance",
+              2
+            ],
+            [
+              "tidestele",
+              2
+            ]
+          ],
+          "items": []
+        }
+      ],
+      "picks": 0,
+      "err": null,
+      "scene": "game",
+      "fpsTier": "low"
+    },
+    "errors": [],
+    "file": "docs/P24/u2/video/u2_coop_demo.mp4",
+    "video": {
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 960,
+          "height": 540,
+          "r_frame_rate": "15/1"
+        }
+      ],
+      "format": {
+        "duration": "22.667000",
+        "size": "2795089",
+        "bit_rate": "986487"
+      },
+      "framesCaptured": 315,
+      "ffmpegError": ""
+    }
+  },
+  "ui": {
+    "steps": [
+      {
+        "step": "menu",
+        "goals": false,
+        "daily": false,
+        "codex": false,
+        "codexTab": 0,
+        "shipyard": false,
+        "codexScroll": 0,
+        "yardScroll": 0,
+        "msg": "",
+        "relics": 0
+      },
+      {
+        "step": "goals_opened",
+        "goals": true,
+        "daily": false,
+        "codex": false,
+        "codexTab": 0,
+        "shipyard": false,
+        "codexScroll": 0,
+        "yardScroll": 0,
+        "msg": "",
+        "relics": 0
+      },
+      {
+        "step": "goals_claimed",
+        "goals": true,
+        "daily": false,
+        "codex": false,
+        "codexTab": 0,
+        "shipyard": false,
+        "codexScroll": 0,
+        "yardScroll": 0,
+        "msg": "已领取 +55 遗物",
+        "relics": 55
+      },
+      {
+        "step": "achievements_opened",
+        "goals": false,
+        "daily": false,
+        "codex": true,
+        "codexTab": 8,
+        "shipyard": false,
+        "codexScroll": 0,
+        "yardScroll": 0,
+        "msg": "已领取 +55 遗物",
+        "relics": 55
+      },
+      {
+        "step": "achievements_scrolled",
+        "goals": false,
+        "daily": false,
+        "codex": true,
+        "codexTab": 8,
+        "shipyard": false,
+        "codexScroll": 231,
+        "yardScroll": 0,
+        "msg": "已领取 +55 遗物",
+        "relics": 55
+      },
+      {
+        "step": "back_menu",
+        "goals": false,
+        "daily": false,
+        "codex": false,
+        "codexTab": 8,
+        "shipyard": false,
+        "codexScroll": 231,
+        "yardScroll": 0,
+        "msg": "已领取 +55 遗物",
+        "relics": 55
+      },
+      {
+        "step": "shipyard_opened",
+        "goals": false,
+        "daily": false,
+        "codex": false,
+        "codexTab": 8,
+        "shipyard": true,
+        "codexScroll": 231,
+        "yardScroll": 0,
+        "msg": "已领取 +55 遗物",
+        "relics": 55
+      },
+      {
+        "step": "shipyard_scrolled",
+        "goals": false,
+        "daily": false,
+        "codex": false,
+        "codexTab": 8,
+        "shipyard": true,
+        "codexScroll": 231,
+        "yardScroll": 16,
+        "msg": "已领取 +55 遗物",
+        "relics": 55
+      },
+      {
+        "step": "back_menu2",
+        "goals": false,
+        "daily": false,
+        "codex": false,
+        "codexTab": 8,
+        "shipyard": false,
+        "codexScroll": 231,
+        "yardScroll": 16,
+        "msg": "已领取 +55 遗物",
+        "relics": 55
+      },
+      {
+        "step": "codex_opened",
+        "goals": false,
+        "daily": false,
+        "codex": true,
+        "codexTab": 8,
+        "shipyard": false,
+        "codexScroll": 0,
+        "yardScroll": 16,
+        "msg": "已领取 +55 遗物",
+        "relics": 55
+      },
+      {
+        "step": "codex_scrolled",
+        "goals": false,
+        "daily": false,
+        "codex": true,
+        "codexTab": 8,
+        "shipyard": false,
+        "codexScroll": 198,
+        "yardScroll": 16,
+        "msg": "已领取 +55 遗物",
+        "relics": 55
+      },
+      {
+        "step": "back_menu3",
+        "goals": false,
+        "daily": false,
+        "codex": false,
+        "codexTab": 8,
+        "shipyard": false,
+        "codexScroll": 198,
+        "yardScroll": 16,
+        "msg": "已领取 +55 遗物",
+        "relics": 55
+      },
+      {
+        "step": "daily_opened",
+        "goals": false,
+        "daily": true,
+        "codex": false,
+        "codexTab": 8,
+        "shipyard": false,
+        "codexScroll": 198,
+        "yardScroll": 16,
+        "msg": "已领取 +55 遗物",
+        "relics": 55
+      }
+    ],
+    "errors": [],
+    "file": "docs/P24/u2/video/u2_ui_flow.mp4",
+    "video": {
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 960,
+          "height": 540,
+          "r_frame_rate": "15/1"
+        }
+      ],
+      "format": {
+        "duration": "25.934000",
+        "size": "348964",
+        "bit_rate": "107646"
+      },
+      "framesCaptured": 219,
+      "ffmpegError": ""
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,1428 @@
+{
+  "base": "http://127.0.0.1:8125",
+  "cases": {
+    "A_legacy_ocean_v3": {
+      "label": "旧档A·改名日前(ocean_* v3 + meta v1)",
+      "before": {
+        "scene": "menu",
+        "err": "",
+        "career": {
+          "runs": 8,
+          "wins": 4,
+          "bestKills": 180,
+          "bestScore": 24000,
+          "bossKills": 2,
+          "recent": [],
+          "seenW": [],
+          "seenE": [],
+          "deaths": {}
+        },
+        "archive": {
+          "v": 2,
+          "runs": 8,
+          "wins": 4,
+          "weapons": {},
+          "evolutions": {},
+          "items": {},
+          "maps": {},
+          "ach": {},
+          "mastery": {},
+          "tide": {},
+          "challenge": {}
+        },
+        "meta": {
+          "relics": 120
+        },
+        "notices": [],
+        "rawCareer": "\"{\\\"v\\\":3,\\\"runs\\\":8,\\\"wins\\\":4,\\\"bestKills\\\":180,\\\"bestScore\\\":24000,\\\"bestTime\\\":175.2,\\\"bossKills\\\":2}\"",
+        "parsedCareer": {
+          "v": 3,
+          "runs": 8,
+          "wins": 4,
+          "bestKills": 180,
+          "bestScore": 24000,
+          "bestTime": 175.2,
+          "bossKills": 2
+        },
+        "backup": "",
+        "prev": "",
+        "menuNotice": "",
+        "daily": {
+          "day": "20261222",
+          "done": 0,
+          "total": 3,
+          "claimable": false,
+          "claimableCount": 0,
+          "reward": 0,
+          "items": [
+            {
+              "id": "runs",
+              "label": "今日完成 3 局",
+              "cur": 0,
+              "target": 3,
+              "done": false,
+              "claimed": false,
+              "reward": 15
+            },
+            {
+              "id": "kills",
+              "label": "今日击杀 60 条",
+              "cur": 0,
+              "target": 60,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            },
+            {
+              "id": "evolve",
+              "label": "单局进化 1 次",
+              "cur": 0,
+              "target": 1,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            }
+          ]
+        }
+      },
+      "afterRecord": {
+        "scene": "menu",
+        "err": "",
+        "career": {
+          "runs": 8,
+          "wins": 4,
+          "bestKills": 180,
+          "bestScore": 24000,
+          "bossKills": 2,
+          "recent": [
+            {
+              "w": 0,
+              "k": 55,
+              "s": 2100,
+              "t": 133.3,
+              "c": "shark",
+              "sh": "sail",
+              "wp": [
+                "舷侧炮"
+              ],
+              "ev": [],
+              "rl": 4,
+              "bk": 0,
+              "ex": "沉雾"
+            }
+          ],
+          "seenW": [],
+          "seenE": [],
+          "deaths": {
+            "shark": 1
+          }
+        },
+        "archive": {
+          "v": 2,
+          "runs": 8,
+          "wins": 4,
+          "weapons": {},
+          "evolutions": {},
+          "items": {},
+          "maps": {},
+          "ach": {},
+          "mastery": {},
+          "tide": {},
+          "challenge": {}
+        },
+        "meta": {
+          "relics": 120
+        },
+        "notices": [],
+        "rawCareer": "\"{\\\"v\\\":6,\\\"runs\\\":9,\\\"wins\\\":4,\\\"bestKills\\\":180,\\\"bestScore\\\":24000,\\\"bestTime\\\":175.2,\\\"bestCombo\\\":0,\\\"bestDps\\\":0,\\\"deathsByCause\\\":{\\\"shark\\\":1},\\\"bossKills\\\":2,\\\"streak\\\":0,\\\"bestStreak\\\":0,\\\"recent\\\":[{\\\"w\\\":0,\\\"k\\\":55,\\\"s\\\":2100,\\\"t\\\":133.3,\\\"c\\\":\\\"shark\\\",\\\"sh\\\":\\\"sail\\\",\\\"wp\\\":[\\\"舷侧炮\\\"],\\\"ev\\\":[],\\\"rl\\\":4,\\\"bk\\\":0,\\\"ex\\\":\\\"沉雾\\\"}],\\\"seenW\\\":[],\\\"seenE\\\":[],\\\"seenAll\\\":true,\\\"updatedAt\\\":1797931529898}\"",
+        "parsedCareer": {
+          "v": 6,
+          "runs": 9,
+          "wins": 4,
+          "bestKills": 180,
+          "bestScore": 24000,
+          "bestTime": 175.2,
+          "bestCombo": 0,
+          "bestDps": 0,
+          "deathsByCause": {
+            "shark": 1
+          },
+          "bossKills": 2,
+          "streak": 0,
+          "bestStreak": 0,
+          "recent": [
+            {
+              "w": 0,
+              "k": 55,
+              "s": 2100,
+              "t": 133.3,
+              "c": "shark",
+              "sh": "sail",
+              "wp": [
+                "舷侧炮"
+              ],
+              "ev": [],
+              "rl": 4,
+              "bk": 0,
+              "ex": "沉雾"
+            }
+          ],
+          "seenW": [],
+          "seenE": [],
+          "seenAll": true,
+          "updatedAt": 1797931529898
+        },
+        "backup": "",
+        "prev": "\"{\\\"v\\\":3,\\\"runs\\\":8,\\\"wins\\\":4,\\\"bestKills\\\":180,\\\"bestScore\\\":24000,\\\"bestTime\\\":175.2,\\\"bossKills\\\":2}\"",
+        "menuNotice": "",
+        "daily": {
+          "day": "20261222",
+          "done": 0,
+          "total": 3,
+          "claimable": false,
+          "claimableCount": 0,
+          "reward": 0,
+          "items": [
+            {
+              "id": "runs",
+              "label": "今日完成 3 局",
+              "cur": 0,
+              "target": 3,
+              "done": false,
+              "claimed": false,
+              "reward": 15
+            },
+            {
+              "id": "kills",
+              "label": "今日击杀 60 条",
+              "cur": 0,
+              "target": 60,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            },
+            {
+              "id": "evolve",
+              "label": "单局进化 1 次",
+              "cur": 0,
+              "target": 1,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            }
+          ]
+        }
+      },
+      "errs": []
+    },
+    "B_career_v5_no_archive": {
+      "label": "旧档B·新键生涯v5(无archive)",
+      "before": {
+        "scene": "menu",
+        "err": "",
+        "career": {
+          "runs": 5,
+          "wins": 2,
+          "bestKills": 90,
+          "bestScore": 11000,
+          "bossKills": 1,
+          "recent": [],
+          "seenW": [
+            "broadside",
+            "lightning"
+          ],
+          "seenE": [
+            "风暴之心"
+          ],
+          "deaths": {
+            "shark": 2
+          }
+        },
+        "archive": {
+          "v": 2,
+          "runs": 5,
+          "wins": 2,
+          "weapons": {},
+          "evolutions": {},
+          "items": {},
+          "maps": {},
+          "ach": {},
+          "mastery": {},
+          "tide": {},
+          "challenge": {}
+        },
+        "meta": {
+          "relics": 60
+        },
+        "notices": [],
+        "rawCareer": "{\"v\":5,\"runs\":5,\"wins\":2,\"bestKills\":90,\"bestScore\":11000,\"bestTime\":150,\"bossKills\":1,\"deathsByCause\":{\"shark\":2},\"seenW\":[\"broadside\",\"lightning\"],\"seenE\":[\"风暴之心\"]}",
+        "parsedCareer": {
+          "v": 5,
+          "runs": 5,
+          "wins": 2,
+          "bestKills": 90,
+          "bestScore": 11000,
+          "bestTime": 150,
+          "bossKills": 1,
+          "deathsByCause": {
+            "shark": 2
+          },
+          "seenW": [
+            "broadside",
+            "lightning"
+          ],
+          "seenE": [
+            "风暴之心"
+          ]
+        },
+        "backup": "",
+        "prev": "",
+        "menuNotice": "",
+        "daily": {
+          "day": "20261222",
+          "done": 0,
+          "total": 3,
+          "claimable": false,
+          "claimableCount": 0,
+          "reward": 0,
+          "items": [
+            {
+              "id": "runs",
+              "label": "今日完成 3 局",
+              "cur": 0,
+              "target": 3,
+              "done": false,
+              "claimed": false,
+              "reward": 15
+            },
+            {
+              "id": "kills",
+              "label": "今日击杀 60 条",
+              "cur": 0,
+              "target": 60,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            },
+            {
+              "id": "evolve",
+              "label": "单局进化 1 次",
+              "cur": 0,
+              "target": 1,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            }
+          ]
+        }
+      },
+      "afterRecordReload": {
+        "scene": "menu",
+        "err": "",
+        "career": {
+          "runs": 6,
+          "wins": 3,
+          "bestKills": 144,
+          "bestScore": 11000,
+          "bossKills": 1,
+          "recent": [
+            {
+              "w": 1,
+              "k": 144,
+              "s": 4100,
+              "t": 180,
+              "c": "win",
+              "sh": "lantern",
+              "wp": [
+                "灯笼",
+                "霜铳"
+              ],
+              "ev": [
+                "灯海长明"
+              ],
+              "rl": 12,
+              "bk": 1,
+              "ex": "灯下 · 退潮线"
+            }
+          ],
+          "seenW": [
+            "broadside",
+            "lightning"
+          ],
+          "seenE": [
+            "风暴之心"
+          ],
+          "deaths": {
+            "shark": 2
+          }
+        },
+        "archive": {
+          "v": 2,
+          "runs": 6,
+          "wins": 3,
+          "weapons": {
+            "lantern": 1,
+            "frostlance": 1
+          },
+          "evolutions": {
+            "灯海长明": 1
+          },
+          "items": {},
+          "maps": {
+            "lagoon": 1
+          },
+          "ach": {},
+          "mastery": {
+            "lantern": 169
+          },
+          "tide": {
+            "lagoon": [
+              1,
+              0,
+              0
+            ]
+          },
+          "challenge": {}
+        },
+        "meta": {
+          "relics": 60
+        },
+        "notices": [],
+        "rawCareer": "\"{\\\"v\\\":6,\\\"runs\\\":6,\\\"wins\\\":3,\\\"bestKills\\\":144,\\\"bestScore\\\":11000,\\\"bestTime\\\":180,\\\"bestCombo\\\":0,\\\"bestDps\\\":0,\\\"deathsByCause\\\":{\\\"shark\\\":2},\\\"bossKills\\\":1,\\\"streak\\\":1,\\\"bestStreak\\\":1,\\\"recent\\\":[{\\\"w\\\":1,\\\"k\\\":144,\\\"s\\\":4100,\\\"t\\\":180,\\\"c\\\":\\\"win\\\",\\\"sh\\\":\\\"lantern\\\",\\\"wp\\\":[\\\"灯笼\\\",\\\"霜铳\\\"],\\\"ev\\\":[\\\"灯海长明\\\"],\\\"rl\\\":12,\\\"bk\\\":1,\\\"ex\\\":\\\"灯下 · 退潮线\\\"}],\\\"seenW\\\":[\\\"broadside\\\",\\\"lightning\\\"],\\\"seenE\\\":[\\\"风暴之心\\\"],\\\"seenAll\\\":false,\\\"updatedAt\\\":1797931540372}\"",
+        "parsedCareer": {
+          "v": 6,
+          "runs": 6,
+          "wins": 3,
+          "bestKills": 144,
+          "bestScore": 11000,
+          "bestTime": 180,
+          "bestCombo": 0,
+          "bestDps": 0,
+          "deathsByCause": {
+            "shark": 2
+          },
+          "bossKills": 1,
+          "streak": 1,
+          "bestStreak": 1,
+          "recent": [
+            {
+              "w": 1,
+              "k": 144,
+              "s": 4100,
+              "t": 180,
+              "c": "win",
+              "sh": "lantern",
+              "wp": [
+                "灯笼",
+                "霜铳"
+              ],
+              "ev": [
+                "灯海长明"
+              ],
+              "rl": 12,
+              "bk": 1,
+              "ex": "灯下 · 退潮线"
+            }
+          ],
+          "seenW": [
+            "broadside",
+            "lightning"
+          ],
+          "seenE": [
+            "风暴之心"
+          ],
+          "seenAll": false,
+          "updatedAt": 1797931540372
+        },
+        "backup": "",
+        "prev": "\"{\\\"v\\\":6,\\\"runs\\\":7,\\\"wins\\\":4,\\\"bestKills\\\":144,\\\"bestScore\\\":11000,\\\"bestTime\\\":180,\\\"bestCombo\\\":0,\\\"bestDps\\\":0,\\\"deathsByCause\\\":{\\\"shark\\\":2},\\\"bossKills\\\":2,\\\"streak\\\":1,\\\"bestStreak\\\":1,\\\"recent\\\":[{\\\"w\\\":1,\\\"k\\\":144,\\\"s\\\":4100,\\\"t\\\":180,\\\"c\\\":\\\"win\\\",\\\"sh\\\":\\\"lantern\\\",\\\"wp\\\":[\\\"灯笼\\\",\\\"霜铳\\\"],\\\"ev\\\":[\\\"灯海长明\\\"],\\\"rl\\\":12,\\\"bk\\\":1,\\\"ex\\\":\\\"灯下 · 退潮线\\\"}],\\\"seenW\\\":[\\\"broadside\\\",\\\"lightning\\\"],\\\"seenE\\\":[\\\"风暴之心\\\"],\\\"seenAll\\\":false,\\\"updatedAt\\\":1797931540037}\"",
+        "menuNotice": "",
+        "daily": {
+          "day": "20261222",
+          "done": 0,
+          "total": 3,
+          "claimable": false,
+          "claimableCount": 0,
+          "reward": 0,
+          "items": [
+            {
+              "id": "runs",
+              "label": "今日完成 3 局",
+              "cur": 0,
+              "target": 3,
+              "done": false,
+              "claimed": false,
+              "reward": 15
+            },
+            {
+              "id": "kills",
+              "label": "今日击杀 60 条",
+              "cur": 0,
+              "target": 60,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            },
+            {
+              "id": "evolve",
+              "label": "单局进化 1 次",
+              "cur": 0,
+              "target": 1,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            }
+          ]
+        }
+      },
+      "errs": []
+    },
+    "C_archive_v1_conflict": {
+      "label": "旧档C·archive v1 与 career v5 冲突",
+      "before": {
+        "scene": "menu",
+        "err": "",
+        "career": {
+          "runs": 8,
+          "wins": 4,
+          "bestKills": 99,
+          "bestScore": 13000,
+          "bossKills": 3,
+          "recent": [],
+          "seenW": [
+            "broadside"
+          ],
+          "seenE": [],
+          "deaths": {}
+        },
+        "archive": {
+          "v": 2,
+          "runs": 8,
+          "wins": 4,
+          "weapons": {
+            "broadside": 4,
+            "anchor": 2,
+            "ballista": 1
+          },
+          "evolutions": {
+            "连环炮阵": 1,
+            "鲸骨巨叉": 1
+          },
+          "items": {
+            "repair": 2
+          },
+          "maps": {
+            "lagoon": 3
+          },
+          "ach": {
+            "first_win": {
+              "at": 1700000000000,
+              "run": 2
+            },
+            "veteran": {
+              "at": 1700000000001,
+              "run": 7
+            }
+          },
+          "mastery": {},
+          "tide": {},
+          "challenge": {
+            "challenge:no_supply": {
+              "clears": 1,
+              "runs": 2,
+              "bestTime": 120,
+              "bestKills": 50
+            }
+          }
+        },
+        "meta": {
+          "relics": 0
+        },
+        "notices": [],
+        "rawCareer": "\"{\\\"v\\\":6,\\\"runs\\\":8,\\\"wins\\\":4,\\\"bestKills\\\":99,\\\"bestScore\\\":13000,\\\"bestTime\\\":170,\\\"bestCombo\\\":0,\\\"bestDps\\\":0,\\\"deathsByCause\\\":{},\\\"bossKills\\\":3,\\\"streak\\\":0,\\\"bestStreak\\\":0,\\\"recent\\\":[],\\\"seenW\\\":[\\\"broadside\\\"],\\\"seenE\\\":[],\\\"seenAll\\\":false,\\\"updatedAt\\\":1797931545674}\"",
+        "parsedCareer": {
+          "v": 6,
+          "runs": 8,
+          "wins": 4,
+          "bestKills": 99,
+          "bestScore": 13000,
+          "bestTime": 170,
+          "bestCombo": 0,
+          "bestDps": 0,
+          "deathsByCause": {},
+          "bossKills": 3,
+          "streak": 0,
+          "bestStreak": 0,
+          "recent": [],
+          "seenW": [
+            "broadside"
+          ],
+          "seenE": [],
+          "seenAll": false,
+          "updatedAt": 1797931545674
+        },
+        "backup": "",
+        "prev": "{\"v\":5,\"runs\":8,\"wins\":4,\"bestKills\":99,\"bestScore\":12000,\"bestTime\":170,\"bossKills\":1,\"seenW\":[\"broadside\"],\"seenE\":[]}",
+        "menuNotice": "",
+        "daily": {
+          "day": "20261222",
+          "done": 0,
+          "total": 3,
+          "claimable": false,
+          "claimableCount": 0,
+          "reward": 0,
+          "items": [
+            {
+              "id": "runs",
+              "label": "今日完成 3 局",
+              "cur": 0,
+              "target": 3,
+              "done": false,
+              "claimed": false,
+              "reward": 15
+            },
+            {
+              "id": "kills",
+              "label": "今日击杀 60 条",
+              "cur": 0,
+              "target": 60,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            },
+            {
+              "id": "evolve",
+              "label": "单局进化 1 次",
+              "cur": 0,
+              "target": 1,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            }
+          ]
+        }
+      },
+      "afterRecordReload": {
+        "scene": "menu",
+        "err": "",
+        "career": {
+          "runs": 9,
+          "wins": 5,
+          "bestKills": 99,
+          "bestScore": 13000,
+          "bossKills": 3,
+          "recent": [],
+          "seenW": [
+            "broadside"
+          ],
+          "seenE": [],
+          "deaths": {}
+        },
+        "archive": {
+          "v": 2,
+          "runs": 9,
+          "wins": 5,
+          "weapons": {
+            "broadside": 4,
+            "anchor": 2,
+            "ballista": 1,
+            "frostlance": 1,
+            "tidestele": 1
+          },
+          "evolutions": {
+            "连环炮阵": 1,
+            "鲸骨巨叉": 1,
+            "冰河贯潮": 1
+          },
+          "items": {
+            "repair": 2,
+            "bloodpact": 1
+          },
+          "maps": {
+            "lagoon": 4
+          },
+          "ach": {
+            "first_win": {
+              "at": 1700000000000,
+              "run": 2
+            },
+            "veteran": {
+              "at": 1700000000001,
+              "run": 7
+            }
+          },
+          "mastery": {
+            "sail": 300
+          },
+          "tide": {
+            "lagoon": [
+              0,
+              1,
+              0
+            ]
+          },
+          "challenge": {
+            "challenge:no_supply": {
+              "clears": 1,
+              "runs": 2,
+              "bestTime": 120,
+              "bestKills": 50
+            }
+          }
+        },
+        "meta": {
+          "relics": 0
+        },
+        "notices": [],
+        "rawCareer": "\"{\\\"v\\\":6,\\\"runs\\\":9,\\\"wins\\\":5,\\\"bestKills\\\":99,\\\"bestScore\\\":13000,\\\"bestTime\\\":180,\\\"bestCombo\\\":0,\\\"bestDps\\\":0,\\\"deathsByCause\\\":{},\\\"bossKills\\\":3,\\\"streak\\\":0,\\\"bestStreak\\\":0,\\\"recent\\\":[],\\\"seenW\\\":[\\\"broadside\\\"],\\\"seenE\\\":[],\\\"seenAll\\\":false,\\\"updatedAt\\\":1797931551844}\"",
+        "parsedCareer": {
+          "v": 6,
+          "runs": 9,
+          "wins": 5,
+          "bestKills": 99,
+          "bestScore": 13000,
+          "bestTime": 180,
+          "bestCombo": 0,
+          "bestDps": 0,
+          "deathsByCause": {},
+          "bossKills": 3,
+          "streak": 0,
+          "bestStreak": 0,
+          "recent": [],
+          "seenW": [
+            "broadside"
+          ],
+          "seenE": [],
+          "seenAll": false,
+          "updatedAt": 1797931551844
+        },
+        "backup": "",
+        "prev": "\"{\\\"v\\\":6,\\\"runs\\\":8,\\\"wins\\\":4,\\\"bestKills\\\":99,\\\"bestScore\\\":13000,\\\"bestTime\\\":170,\\\"bestCombo\\\":0,\\\"bestDps\\\":0,\\\"deathsByCause\\\":{},\\\"bossKills\\\":3,\\\"streak\\\":0,\\\"bestStreak\\\":0,\\\"recent\\\":[],\\\"seenW\\\":[\\\"broadside\\\"],\\\"seenE\\\":[],\\\"seenAll\\\":false,\\\"updatedAt\\\":1797931545674}\"",
+        "menuNotice": "",
+        "daily": {
+          "day": "20261222",
+          "done": 0,
+          "total": 3,
+          "claimable": false,
+          "claimableCount": 0,
+          "reward": 0,
+          "items": [
+            {
+              "id": "runs",
+              "label": "今日完成 3 局",
+              "cur": 0,
+              "target": 3,
+              "done": false,
+              "claimed": false,
+              "reward": 15
+            },
+            {
+              "id": "kills",
+              "label": "今日击杀 60 条",
+              "cur": 0,
+              "target": 60,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            },
+            {
+              "id": "evolve",
+              "label": "单局进化 1 次",
+              "cur": 0,
+              "target": 1,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            }
+          ]
+        }
+      },
+      "errs": []
+    },
+    "D_truncated_with_prev": {
+      "before": {
+        "scene": "menu",
+        "err": "",
+        "career": {
+          "runs": 9,
+          "wins": 5,
+          "bestKills": 199,
+          "bestScore": 5200,
+          "bossKills": 4,
+          "recent": [
+            {
+              "w": 1,
+              "k": 199,
+              "s": 5200,
+              "t": 180,
+              "c": "win",
+              "sh": "",
+              "wp": [],
+              "ev": [],
+              "rl": 0,
+              "bk": 0,
+              "ex": ""
+            }
+          ],
+          "seenW": [
+            "broadside"
+          ],
+          "seenE": [
+            "连环炮阵"
+          ],
+          "deaths": {
+            "shark": 1
+          }
+        },
+        "archive": {
+          "v": 2,
+          "runs": 9,
+          "wins": 5,
+          "weapons": {},
+          "evolutions": {},
+          "items": {},
+          "maps": {},
+          "ach": {},
+          "mastery": {},
+          "tide": {},
+          "challenge": {}
+        },
+        "meta": {
+          "relics": 0
+        },
+        "notices": [
+          {
+            "key": "nuchaogufan_career_v1",
+            "kind": "recovered",
+            "text": "检测到存档写入中断，已从上次完好存档恢复"
+          }
+        ],
+        "rawCareer": "{\"v\":5,\"runs\":9,\"wins\":5,\"bestKills\":199,\"bestScore\":5200,\"bestTime\":180,\"bossKills\":4,\"deathsByCause\":{\"shark\":1},\"recent\":[{\"w\":1,\"k\":199,\"s\":5200,\"t\":180,\"c\":\"win\"}],\"seenW\":[\"broadside\"],\"seenE\":[\"连环炮阵\"],\"updatedAt\":1}",
+        "parsedCareer": {
+          "v": 5,
+          "runs": 9,
+          "wins": 5,
+          "bestKills": 199,
+          "bestScore": 5200,
+          "bestTime": 180,
+          "bossKills": 4,
+          "deathsByCause": {
+            "shark": 1
+          },
+          "recent": [
+            {
+              "w": 1,
+              "k": 199,
+              "s": 5200,
+              "t": 180,
+              "c": "win"
+            }
+          ],
+          "seenW": [
+            "broadside"
+          ],
+          "seenE": [
+            "连环炮阵"
+          ],
+          "updatedAt": 1
+        },
+        "backup": "",
+        "prev": "{\"v\":5,\"runs\":9,\"wins\":5,\"bestKills\":199,\"bestScore\":5200,\"bestTime\":180,\"bossKills\":4,\"deathsByCause\":{\"shark\":1},\"recent\":[{\"w\":1,\"k\":199,\"s\":5200,\"t\":180,\"c\":\"win\"}],\"seenW\":[\"broadside\"],\"seenE\":[\"连环炮阵\"],\"updatedAt\":1}",
+        "menuNotice": "检测到存档写入中断，已从上次完好存档恢复",
+        "daily": {
+          "day": "20261222",
+          "done": 0,
+          "total": 3,
+          "claimable": false,
+          "claimableCount": 0,
+          "reward": 0,
+          "items": [
+            {
+              "id": "runs",
+              "label": "今日完成 3 局",
+              "cur": 0,
+              "target": 3,
+              "done": false,
+              "claimed": false,
+              "reward": 15
+            },
+            {
+              "id": "kills",
+              "label": "今日击杀 60 条",
+              "cur": 0,
+              "target": 60,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            },
+            {
+              "id": "evolve",
+              "label": "单局进化 1 次",
+              "cur": 0,
+              "target": 1,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            }
+          ]
+        }
+      },
+      "errs": [],
+      "expect": {
+        "recovered": true,
+        "noticeKind": [
+          "recovered"
+        ]
+      }
+    },
+    "E_corrupt_no_prev": {
+      "before": {
+        "scene": "menu",
+        "err": "",
+        "career": {
+          "runs": 0,
+          "wins": 0,
+          "bestKills": 0,
+          "bestScore": 0,
+          "bossKills": 0,
+          "recent": [],
+          "seenW": [],
+          "seenE": [],
+          "deaths": {}
+        },
+        "archive": {
+          "v": 2,
+          "runs": 0,
+          "wins": 0,
+          "weapons": {},
+          "evolutions": {},
+          "items": {},
+          "maps": {},
+          "ach": {},
+          "mastery": {},
+          "tide": {},
+          "challenge": {}
+        },
+        "meta": {
+          "relics": 0
+        },
+        "notices": [
+          {
+            "key": "nuchaogufan_career_v1",
+            "kind": "corrupt",
+            "text": "生涯存档损坏，原档已备份，扩展战绩按可读部分恢复"
+          }
+        ],
+        "rawCareer": "{\"v\":6,\"runs\":12,\"wins\":4,\"bestScore\":",
+        "parsedCareer": null,
+        "backup": "\"{\\\"at\\\":1797931564797,\\\"key\\\":\\\"nuchaogufan_career_v1\\\",\\\"raw\\\":\\\"{\\\\\\\"v\\\\\\\":6,\\\\\\\"runs\\\\\\\":12,\\\\\\\"wins\\\\\\\":4,\\\\\\\"bestScore\\\\\\\":\\\"}\"",
+        "prev": "",
+        "menuNotice": "生涯存档损坏，原档已备份，扩展战绩按可读部分恢复",
+        "daily": {
+          "day": "20261222",
+          "done": 0,
+          "total": 3,
+          "claimable": false,
+          "claimableCount": 0,
+          "reward": 0,
+          "items": [
+            {
+              "id": "runs",
+              "label": "今日完成 3 局",
+              "cur": 0,
+              "target": 3,
+              "done": false,
+              "claimed": false,
+              "reward": 15
+            },
+            {
+              "id": "kills",
+              "label": "今日击杀 60 条",
+              "cur": 0,
+              "target": 60,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            },
+            {
+              "id": "evolve",
+              "label": "单局进化 1 次",
+              "cur": 0,
+              "target": 1,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            }
+          ]
+        }
+      },
+      "afterRecord": {
+        "scene": "menu",
+        "err": "",
+        "career": {
+          "runs": 0,
+          "wins": 0,
+          "bestKills": 0,
+          "bestScore": 0,
+          "bossKills": 0,
+          "recent": [
+            {
+              "w": 0,
+              "k": 3,
+              "s": 40,
+              "t": 12,
+              "c": "fish",
+              "sh": "sail",
+              "wp": [],
+              "ev": [],
+              "rl": 0,
+              "bk": 0,
+              "ex": ""
+            }
+          ],
+          "seenW": [],
+          "seenE": [],
+          "deaths": {
+            "fish": 1
+          }
+        },
+        "archive": {
+          "v": 2,
+          "runs": 0,
+          "wins": 0,
+          "weapons": {},
+          "evolutions": {},
+          "items": {},
+          "maps": {},
+          "ach": {},
+          "mastery": {},
+          "tide": {},
+          "challenge": {}
+        },
+        "meta": {
+          "relics": 0
+        },
+        "notices": [
+          {
+            "key": "nuchaogufan_career_v1",
+            "kind": "corrupt",
+            "text": "生涯存档损坏，原档已备份，扩展战绩按可读部分恢复"
+          }
+        ],
+        "rawCareer": "\"{\\\"v\\\":6,\\\"runs\\\":1,\\\"wins\\\":0,\\\"bestKills\\\":3,\\\"bestScore\\\":40,\\\"bestTime\\\":12,\\\"bestCombo\\\":0,\\\"bestDps\\\":0,\\\"deathsByCause\\\":{\\\"fish\\\":1},\\\"bossKills\\\":0,\\\"streak\\\":0,\\\"bestStreak\\\":0,\\\"recent\\\":[{\\\"w\\\":0,\\\"k\\\":3,\\\"s\\\":40,\\\"t\\\":12,\\\"c\\\":\\\"fish\\\",\\\"sh\\\":\\\"sail\\\",\\\"wp\\\":[],\\\"ev\\\":[],\\\"rl\\\":0,\\\"bk\\\":0,\\\"ex\\\":\\\"\\\"}],\\\"seenW\\\":[],\\\"seenE\\\":[],\\\"seenAll\\\":false,\\\"updatedAt\\\":1797931566383}\"",
+        "parsedCareer": {
+          "v": 6,
+          "runs": 1,
+          "wins": 0,
+          "bestKills": 3,
+          "bestScore": 40,
+          "bestTime": 12,
+          "bestCombo": 0,
+          "bestDps": 0,
+          "deathsByCause": {
+            "fish": 1
+          },
+          "bossKills": 0,
+          "streak": 0,
+          "bestStreak": 0,
+          "recent": [
+            {
+              "w": 0,
+              "k": 3,
+              "s": 40,
+              "t": 12,
+              "c": "fish",
+              "sh": "sail",
+              "wp": [],
+              "ev": [],
+              "rl": 0,
+              "bk": 0,
+              "ex": ""
+            }
+          ],
+          "seenW": [],
+          "seenE": [],
+          "seenAll": false,
+          "updatedAt": 1797931566383
+        },
+        "backup": "\"{\\\"at\\\":1797931566383,\\\"key\\\":\\\"nuchaogufan_career_v1\\\",\\\"raw\\\":\\\"{\\\\\\\"v\\\\\\\":6,\\\\\\\"runs\\\\\\\":12,\\\\\\\"wins\\\\\\\":4,\\\\\\\"bestScore\\\\\\\":\\\"}\"",
+        "prev": "",
+        "menuNotice": "生涯存档损坏，原档已备份，扩展战绩按可读部分恢复",
+        "daily": {
+          "day": "20261222",
+          "done": 0,
+          "total": 3,
+          "claimable": false,
+          "claimableCount": 0,
+          "reward": 0,
+          "items": [
+            {
+              "id": "runs",
+              "label": "今日完成 3 局",
+              "cur": 0,
+              "target": 3,
+              "done": false,
+              "claimed": false,
+              "reward": 15
+            },
+            {
+              "id": "kills",
+              "label": "今日击杀 60 条",
+              "cur": 0,
+              "target": 60,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            },
+            {
+              "id": "evolve",
+              "label": "单局进化 1 次",
+              "cur": 0,
+              "target": 1,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            }
+          ]
+        }
+      },
+      "errs": [],
+      "expect": {
+        "noCrash": true,
+        "backupKept": true,
+        "notice": true,
+        "menuNoticeVisible": true
+      }
+    },
+    "F_new_state_persist": {
+      "beforeReload": {
+        "scene": "menu",
+        "err": "",
+        "career": {
+          "runs": 1,
+          "wins": 1,
+          "bestKills": 88,
+          "bestScore": 4200,
+          "bossKills": 0,
+          "recent": [
+            {
+              "w": 1,
+              "k": 88,
+              "s": 4200,
+              "t": 180,
+              "c": "win",
+              "sh": "lantern",
+              "wp": [
+                "灯笼",
+                "霜铳"
+              ],
+              "ev": [
+                "冰河贯潮",
+                "双碑镇海"
+              ],
+              "rl": 14,
+              "bk": 1,
+              "ex": "灯下 · 退潮线"
+            }
+          ],
+          "seenW": [],
+          "seenE": [],
+          "deaths": {}
+        },
+        "archive": {
+          "v": 2,
+          "runs": 1,
+          "wins": 1,
+          "weapons": {
+            "frostlance": 1,
+            "tidestele": 1,
+            "broadside": 1
+          },
+          "evolutions": {
+            "冰河贯潮": 1,
+            "双碑镇海": 1
+          },
+          "items": {
+            "bloodpact": 1,
+            "moonmirror": 1
+          },
+          "maps": {
+            "lagoon": 1
+          },
+          "ach": {
+            "first_win": {
+              "at": 1797931583537,
+              "run": 1
+            },
+            "first_evolve": {
+              "at": 1797931583537,
+              "run": 1
+            }
+          },
+          "mastery": {
+            "lantern": 500
+          },
+          "tide": {
+            "lagoon": [
+              0,
+              0,
+              1
+            ]
+          },
+          "challenge": {}
+        },
+        "meta": {
+          "relics": 0
+        },
+        "notices": [],
+        "rawCareer": "\"{\\\"v\\\":6,\\\"runs\\\":2,\\\"wins\\\":2,\\\"bestKills\\\":88,\\\"bestScore\\\":4200,\\\"bestTime\\\":180,\\\"bestCombo\\\":0,\\\"bestDps\\\":0,\\\"deathsByCause\\\":{},\\\"bossKills\\\":1,\\\"streak\\\":1,\\\"bestStreak\\\":1,\\\"recent\\\":[{\\\"w\\\":1,\\\"k\\\":88,\\\"s\\\":4200,\\\"t\\\":180,\\\"c\\\":\\\"win\\\",\\\"sh\\\":\\\"lantern\\\",\\\"wp\\\":[\\\"灯笼\\\",\\\"霜铳\\\"],\\\"ev\\\":[\\\"冰河贯潮\\\",\\\"双碑镇海\\\"],\\\"rl\\\":14,\\\"bk\\\":1,\\\"ex\\\":\\\"灯下 · 退潮线\\\"}],\\\"seenW\\\":[],\\\"seenE\\\":[],\\\"seenAll\\\":false,\\\"updatedAt\\\":1797931583538}\"",
+        "parsedCareer": {
+          "v": 6,
+          "runs": 2,
+          "wins": 2,
+          "bestKills": 88,
+          "bestScore": 4200,
+          "bestTime": 180,
+          "bestCombo": 0,
+          "bestDps": 0,
+          "deathsByCause": {},
+          "bossKills": 1,
+          "streak": 1,
+          "bestStreak": 1,
+          "recent": [
+            {
+              "w": 1,
+              "k": 88,
+              "s": 4200,
+              "t": 180,
+              "c": "win",
+              "sh": "lantern",
+              "wp": [
+                "灯笼",
+                "霜铳"
+              ],
+              "ev": [
+                "冰河贯潮",
+                "双碑镇海"
+              ],
+              "rl": 14,
+              "bk": 1,
+              "ex": "灯下 · 退潮线"
+            }
+          ],
+          "seenW": [],
+          "seenE": [],
+          "seenAll": false,
+          "updatedAt": 1797931583538
+        },
+        "backup": "",
+        "prev": "",
+        "menuNotice": "",
+        "daily": {
+          "day": "20261222",
+          "done": 0,
+          "total": 3,
+          "claimable": false,
+          "claimableCount": 0,
+          "reward": 0,
+          "items": [
+            {
+              "id": "runs",
+              "label": "今日完成 3 局",
+              "cur": 0,
+              "target": 3,
+              "done": false,
+              "claimed": false,
+              "reward": 15
+            },
+            {
+              "id": "kills",
+              "label": "今日击杀 60 条",
+              "cur": 0,
+              "target": 60,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            },
+            {
+              "id": "evolve",
+              "label": "单局进化 1 次",
+              "cur": 0,
+              "target": 1,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            }
+          ]
+        }
+      },
+      "afterReload": {
+        "scene": "menu",
+        "err": "",
+        "career": {
+          "runs": 1,
+          "wins": 1,
+          "bestKills": 88,
+          "bestScore": 4200,
+          "bossKills": 0,
+          "recent": [
+            {
+              "w": 1,
+              "k": 88,
+              "s": 4200,
+              "t": 180,
+              "c": "win",
+              "sh": "lantern",
+              "wp": [
+                "灯笼",
+                "霜铳"
+              ],
+              "ev": [
+                "冰河贯潮",
+                "双碑镇海"
+              ],
+              "rl": 14,
+              "bk": 1,
+              "ex": "灯下 · 退潮线"
+            }
+          ],
+          "seenW": [],
+          "seenE": [],
+          "deaths": {}
+        },
+        "archive": {
+          "v": 2,
+          "runs": 1,
+          "wins": 1,
+          "weapons": {
+            "frostlance": 1,
+            "tidestele": 1,
+            "broadside": 1
+          },
+          "evolutions": {
+            "冰河贯潮": 1,
+            "双碑镇海": 1
+          },
+          "items": {
+            "bloodpact": 1,
+            "moonmirror": 1
+          },
+          "maps": {
+            "lagoon": 1
+          },
+          "ach": {
+            "first_win": {
+              "at": 1797931583537,
+              "run": 1
+            },
+            "first_evolve": {
+              "at": 1797931583537,
+              "run": 1
+            }
+          },
+          "mastery": {
+            "lantern": 500
+          },
+          "tide": {
+            "lagoon": [
+              0,
+              0,
+              1
+            ]
+          },
+          "challenge": {}
+        },
+        "meta": {
+          "relics": 0
+        },
+        "notices": [],
+        "rawCareer": "\"{\\\"v\\\":6,\\\"runs\\\":1,\\\"wins\\\":1,\\\"bestKills\\\":88,\\\"bestScore\\\":4200,\\\"bestTime\\\":180,\\\"bestCombo\\\":0,\\\"bestDps\\\":0,\\\"deathsByCause\\\":{},\\\"bossKills\\\":0,\\\"streak\\\":1,\\\"bestStreak\\\":1,\\\"recent\\\":[{\\\"w\\\":1,\\\"k\\\":88,\\\"s\\\":4200,\\\"t\\\":180,\\\"c\\\":\\\"win\\\",\\\"sh\\\":\\\"lantern\\\",\\\"wp\\\":[\\\"灯笼\\\",\\\"霜铳\\\"],\\\"ev\\\":[\\\"冰河贯潮\\\",\\\"双碑镇海\\\"],\\\"rl\\\":14,\\\"bk\\\":1,\\\"ex\\\":\\\"灯下 · 退潮线\\\"}],\\\"seenW\\\":[],\\\"seenE\\\":[],\\\"seenAll\\\":false,\\\"updatedAt\\\":1797931586841}\"",
+        "parsedCareer": {
+          "v": 6,
+          "runs": 1,
+          "wins": 1,
+          "bestKills": 88,
+          "bestScore": 4200,
+          "bestTime": 180,
+          "bestCombo": 0,
+          "bestDps": 0,
+          "deathsByCause": {},
+          "bossKills": 0,
+          "streak": 1,
+          "bestStreak": 1,
+          "recent": [
+            {
+              "w": 1,
+              "k": 88,
+              "s": 4200,
+              "t": 180,
+              "c": "win",
+              "sh": "lantern",
+              "wp": [
+                "灯笼",
+                "霜铳"
+              ],
+              "ev": [
+                "冰河贯潮",
+                "双碑镇海"
+              ],
+              "rl": 14,
+              "bk": 1,
+              "ex": "灯下 · 退潮线"
+            }
+          ],
+          "seenW": [],
+          "seenE": [],
+          "seenAll": false,
+          "updatedAt": 1797931586841
+        },
+        "backup": "",
+        "prev": "\"{\\\"v\\\":6,\\\"runs\\\":2,\\\"wins\\\":2,\\\"bestKills\\\":88,\\\"bestScore\\\":4200,\\\"bestTime\\\":180,\\\"bestCombo\\\":0,\\\"bestDps\\\":0,\\\"deathsByCause\\\":{},\\\"bossKills\\\":1,\\\"streak\\\":1,\\\"bestStreak\\\":1,\\\"recent\\\":[{\\\"w\\\":1,\\\"k\\\":88,\\\"s\\\":4200,\\\"t\\\":180,\\\"c\\\":\\\"win\\\",\\\"sh\\\":\\\"lantern\\\",\\\"wp\\\":[\\\"灯笼\\\",\\\"霜铳\\\"],\\\"ev\\\":[\\\"冰河贯潮\\\",\\\"双碑镇海\\\"],\\\"rl\\\":14,\\\"bk\\\":1,\\\"ex\\\":\\\"灯下 · 退潮线\\\"}],\\\"seenW\\\":[],\\\"seenE\\\":[],\\\"seenAll\\\":false,\\\"updatedAt\\\":1797931583538}\"",
+        "menuNotice": "",
+        "daily": {
+          "day": "20261222",
+          "done": 0,
+          "total": 3,
+          "claimable": false,
+          "claimableCount": 0,
+          "reward": 0,
+          "items": [
+            {
+              "id": "runs",
+              "label": "今日完成 3 局",
+              "cur": 0,
+              "target": 3,
+              "done": false,
+              "claimed": false,
+              "reward": 15
+            },
+            {
+              "id": "kills",
+              "label": "今日击杀 60 条",
+              "cur": 0,
+              "target": 60,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            },
+            {
+              "id": "evolve",
+              "label": "单局进化 1 次",
+              "cur": 0,
+              "target": 1,
+              "done": false,
+              "claimed": false,
+              "reward": 20
+            }
+          ]
+        }
+      },
+      "worldSave": {
+        "tideLagoon": 2,
+        "raw": "\"{\\\"v\\\":2,\\\"regions\\\":{\\\"lagoon\\\":{\\\"state\\\":\\\"located\\\",\\\"progress\\\":0,\\\"cleared\\\":false,\\\"boss\\\":false,\\\"firstClear\\\":false,\\\"clears\\\":0},\\\"strait\\\":{\\\"state\\\":\\\"unknown\\\",\\\"progress\\\":0,\\\"cleared\\\":false,\\\"boss\\\":false,\\\"firstClear\\\":false,\\\"clears\\\":0},\\\"abyss\\\":{\\\"state\\\":\\\"unknown\\\",\\\"progress\\\":0,\\\"cleared\\\":false,\\\"boss\\\":false,\\\"firstClear\\\":false,\\\"clears\\\":0},\\\"vortex\\\":{\\\"state\\\":\\\"unknown\\\",\\\"progress\\\":0,\\\"cleared\\\":false,\\\"boss\\\":false,\\\"firstClear\\\":false,\\\"clears\\\":0},\\\"isles\\\":{\\\"state\\\":\\\"unknown\\\",\\\"progress\\\":0,\\\"cleared\\\":false,\\\"boss\\\":false,\\\"firstClear\\\":false,\\\"clears\\\":0}},\\\"clues\\\":{\\\"frag_lagoon\\\":1,\\\"rumor_strait\\\":0,\\\"frag_abyss\\\":0,\\\"light_vortex\\\":0,\\\"light_isles\\\":0},\\\"blueprints\\\":[],\\\"story\\\":{\\\"chapter\\\":1,\\\"stage\\\":1,\\\"ending\\\":false,\\\"nodes\\\":[]},\\\"pity\\\":{\\\"clueMiss\\\":0},\\\"daily\\\":{\\\"day\\\":\\\"\\\",\\\"runs\\\":{}},\\\"tide\\\":{\\\"lagoon\\\":2},\\\"updatedAt\\\":1797931583537}\""
+      },
+      "errs": []
+    }
+  },
+  "errors": []
+}

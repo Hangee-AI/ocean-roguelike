@@ -1907,6 +1907,10 @@ export class Game {
     
     const biome = this.mapGen.map.biome || 'reef';
     this.boss = new BiomeBoss(this.mapGen.map, mulberry32(hashSeed(this.seed + '::boss')), biome, { trial: isTrialMode(modeId) });
+    try {
+      const bt = this.boss.type;
+      if (this.images && this.images.get) { this.images.get(`p24Boss_${bt}`); this.images.get(`p24Boss_${bt}_p2`); }
+    } catch (e) { }
     this.boss.tier = this.renderTier;
     this.bossKilled = false;
     this._bossWarned = false;
@@ -6988,7 +6992,9 @@ export class Game {
 
   _gainXp(player, amount) {
     const g = CONFIG.progression;
-    player.xp += amount;
+    // U2-23：仅首局（新手教学局）给予经验提速，确保首次升级在 25 秒内到来；第二局起恢复正常曲线。
+    const firstRunBoost = (this.onboarding && this.onboarding.firstRun) ? 1.65 : 1;
+    player.xp += amount * firstRunBoost;
     let ups = 0;
     while (player.xp >= player.nextXp && player.level < g.maxLevel) {
       player.xp -= player.nextXp;
@@ -9023,10 +9029,16 @@ export class Game {
     this._pending = null;
     this.meta.addRelics(p.relics);
     
+    const _p0 = this.players[0] || {};
+    const _wpNames = Object.keys(_p0.weapons || {}).filter((k) => (_p0.weapons[k] | 0) > 0)
+      .map((k) => (CONFIG.weapons[k] && CONFIG.weapons[k].name) || k).slice(0, 4);
+    const _evNames = this._evolveNames ? this._evolveNames(_p0) : [];
     Career.record({
       win: p.win, kills: p.kills, score: p.score, time: p.time,
       causeKey: p.causeKey, bossKills: p.bossKills,
       comboBest: p.comboBest || 0, dpsPeak: p.dpsPeak || 0,
+      ship: p.shipId || (_p0.ship && _p0.ship.shipId) || '', weapons: _wpNames, evos: _evNames,
+      relics: p.relics | 0, event: (p.narrative && p.narrative.name) || (p.spectacle && p.spectacle.name) || '',
     });
     let rank = null;
     if (this.players.length === 1 && !(this.mode && this.mode.noLeaderboard)) {

@@ -10,7 +10,7 @@ import { loadArchiveData, isArchiveFuture } from './archive.js';
 
 const KEY = 'nuchaogufan_career_v1';
 const LEGACY_KEY = 'ocean_career_v1'; 
-const SAVE_VERSION = 5;
+const SAVE_VERSION = 6;
 const RECENT_MAX = 5;
 const FUTURE_TEXT = '生涯存档来自更高版本，已只读保护，不会覆盖原档';
 const CORRUPT_TEXT = '生涯存档损坏，原档已备份，扩展战绩按可读部分恢复';
@@ -69,12 +69,21 @@ function readLocal() {
     c.bossKills = clampCount(d.bossKills);
     c.streak = Math.max(0, Math.min(c.runs, d.streak | 0));
     c.bestStreak = Math.max(c.streak, Math.min(c.runs, d.bestStreak | 0));
+    // v6：最近对局摘要新增船/武器/进化/遗物/事件字段；v5 及更早缺省为空，不丢旧数据。
+    const strList = (v, max, n) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x)
+      .map((x) => x.slice(0, 24)).slice(0, n) : []);
     c.recent = Array.isArray(d.recent) ? d.recent.slice(0, RECENT_MAX).map((r) => ({
       w: r && r.w ? 1 : 0,
       k: Math.max(0, (r && r.k) | 0),
       s: Math.max(0, (r && r.s) | 0),
       t: Math.max(0, Math.round((Number(r && r.t) || 0) * 10) / 10),
       c: String((r && r.c) || 'unknown').slice(0, 16),
+      sh: String((r && r.sh) || '').slice(0, 16),
+      wp: strList(r && r.wp, 24, 4),
+      ev: strList(r && r.ev, 24, 3),
+      rl: Math.max(0, (r && r.rl) | 0),
+      bk: Math.max(0, (r && r.bk) | 0),
+      ex: String((r && r.ex) || '').slice(0, 32),
     })) : [];
     
     c.seenAll = !!d.seenAll || (((d.v | 0) < 4) && c.runs > 0);
@@ -188,6 +197,12 @@ export class Career {
       s: Math.max(0, run.score | 0),
       t: Math.max(0, t),
       c: String(run.causeKey || (win ? 'win' : 'unknown')).slice(0, 16),
+      sh: String(run.ship || '').slice(0, 16),
+      wp: Array.isArray(run.weapons) ? run.weapons.filter((x) => typeof x === 'string').map((x) => x.slice(0, 24)).slice(0, 4) : [],
+      ev: Array.isArray(run.evos) ? run.evos.filter((x) => typeof x === 'string').map((x) => x.slice(0, 24)).slice(0, 3) : [],
+      rl: Math.max(0, run.relics | 0),
+      bk: Math.max(0, run.bossKills | 0),
+      ex: String(run.event || '').slice(0, 32),
     });
     c.recent = c.recent.slice(0, RECENT_MAX);
     c.updatedAt = Date.now();

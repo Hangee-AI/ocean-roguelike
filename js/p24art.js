@@ -1,9 +1,8 @@
 // P24 视觉线资产接入点（统一登记，当前全部「待接」）
 //
 // 规则：
-// - 视觉线未交付前，所有槽位 status='pending'、src=null：不会发请求、不会画占位图、不改现有观感。
-// - 视觉线交付后，只需把对应 slot 的 status 改为 'ready' 并填 src（或调用 registerP24Ready()），
-//   以下接入点会自动生效：
+// - 未接到的槽位保持 status='pending'、src=null：不会发请求、不会画占位图。
+// - 已接槽位 status='ready' 并填 src，以下接入点自动生效：
 //   * 帆船三阶：js/ship.js render() → `p24Ship_${kind}_s${stage}` 全身贴图（sail 为 U0 重点；
 //     s1/s2/s3 对应 0.56 / 0.84 / 1.12 三阶剪影）。
 //   * 珊瑚礁母：js/biomeBoss.js renderUnder()/ _drawPortrait() → `p24Boss_reef`，替换 p20 立绘。
@@ -26,10 +25,14 @@ export const P24_ART_SLOTS = {
     const key = `${kind}_s${stage}`;
     return [key, slot(`p24Ship_${key}`, `${kind} 第${stage}阶`, { kind, stage, u0: kind === 'sail' })];
   }))),
-  // 珊瑚礁母（Boss 两阶段共用一张立绘 + 现有阶段舞台特效）
-  boss: {
-    reef: slot('p24Boss_reef', '珊瑚礁母', { u0: true }),
-  },
+  // 五 Boss：p1 常态 / p2 二阶段独立造型（biomeBoss 按 this.tide 切换）
+  boss: Object.fromEntries([
+    ['reef', '珊瑚礁母'], ['ice', '冰海巨鲸'], ['village', '焚村海妖'],
+    ['graveyard', '沉船缝合怪'], ['trench', '裂谷之喉'],
+  ].flatMap(([type, label]) => [
+    [type, slot(`p24Boss_${type}`, label, { type, phase: 1, u0: type === 'reef' })],
+    [`${type}_p2`, slot(`p24Boss_${type}_p2`, `${label} · 二阶段`, { type, phase: 2 })],
+  ])),
   // 敌人：U0 珊瑚礁湖 3 敌人交付后按实际 kind 填 src；其余 kind 槽位用于后续图
   enemies: Object.fromEntries(ENEMY_KINDS.map((kind) => [
     kind, slot(`p24Enemy_${kind}`, `${kind}`, { kind, u0: ['herring', 'poison', 'puffer'].includes(kind) }),
@@ -40,6 +43,41 @@ export const P24_ART_SLOTS = {
     return [[base, slot(`p24Evo_${base}`, evo.name, { weapon: evo.weapon, branch: !!evo.branch })]];
   })),
 };
+
+// U2 实机接入：15 阶船体（5 船 × s1/s2/s3）与 5 Boss × 2 形态（透明背景 PNG，位于 assets/art 分包）
+const P24_RUNTIME_READY = {
+  p24Ship_sail_s1: 'assets/art/p24/runtime/ships/ship_sail_s1.png',
+  p24Ship_sail_s2: 'assets/art/p24/runtime/ships/ship_sail_s2.png',
+  p24Ship_sail_s3: 'assets/art/p24/runtime/ships/ship_sail_s3.png',
+  p24Ship_ram_s1: 'assets/art/p24/runtime/ships/ship_ram_s1.png',
+  p24Ship_ram_s2: 'assets/art/p24/runtime/ships/ship_ram_s2.png',
+  p24Ship_ram_s3: 'assets/art/p24/runtime/ships/ship_ram_s3.png',
+  p24Ship_lantern_s1: 'assets/art/p24/runtime/ships/ship_lantern_s1.png',
+  p24Ship_lantern_s2: 'assets/art/p24/runtime/ships/ship_lantern_s2.png',
+  p24Ship_lantern_s3: 'assets/art/p24/runtime/ships/ship_lantern_s3.png',
+  p24Ship_icebreaker_s1: 'assets/art/p24/runtime/ships/ship_icebreaker_s1.png',
+  p24Ship_icebreaker_s2: 'assets/art/p24/runtime/ships/ship_icebreaker_s2.png',
+  p24Ship_icebreaker_s3: 'assets/art/p24/runtime/ships/ship_icebreaker_s3.png',
+  p24Ship_fisher_s1: 'assets/art/p24/runtime/ships/ship_fisher_s1.png',
+  p24Ship_fisher_s2: 'assets/art/p24/runtime/ships/ship_fisher_s2.png',
+  p24Ship_fisher_s3: 'assets/art/p24/runtime/ships/ship_fisher_s3.png',
+  p24Boss_reef: 'assets/art/p24/runtime/bosses/boss_reef_p1.png',
+  p24Boss_reef_p2: 'assets/art/p24/runtime/bosses/boss_reef_p2.png',
+  p24Boss_ice: 'assets/art/p24/runtime/bosses/boss_ice_p1.png',
+  p24Boss_ice_p2: 'assets/art/p24/runtime/bosses/boss_ice_p2.png',
+  p24Boss_village: 'assets/art/p24/runtime/bosses/boss_village_p1.png',
+  p24Boss_village_p2: 'assets/art/p24/runtime/bosses/boss_village_p2.png',
+  p24Boss_graveyard: 'assets/art/p24/runtime/bosses/boss_graveyard_p1.png',
+  p24Boss_graveyard_p2: 'assets/art/p24/runtime/bosses/boss_graveyard_p2.png',
+  p24Boss_trench: 'assets/art/p24/runtime/bosses/boss_trench_p1.png',
+  p24Boss_trench_p2: 'assets/art/p24/runtime/bosses/boss_trench_p2.png',
+};
+for (const [id, src] of Object.entries(P24_RUNTIME_READY)) {
+  const m = /^p24Ship_(\w+)_s([1-3])$/.exec(id);
+  if (m && P24_ART_SLOTS.ships[`${m[1]}_s${m[2]}`]) { P24_ART_SLOTS.ships[`${m[1]}_s${m[2]}`].status = 'ready'; P24_ART_SLOTS.ships[`${m[1]}_s${m[2]}`].src = src; }
+  const b = /^p24Boss_(\w+?)(_p2)?$/.exec(id);
+  if (b && P24_ART_SLOTS.boss[`${b[1]}${b[2] ? '_p2' : ''}`]) { const sl = P24_ART_SLOTS.boss[`${b[1]}${b[2] ? '_p2' : ''}`]; sl.status = 'ready'; sl.src = src; }
+}
 
 // P24-CARDUI：升级选卡 v2 的插画图标与升级页背景（均位于 assets/art 分包，不占主包体积）
 // 裂浪重炮暂无独立图标，暂用同家族 icon_broadside 占槽，缺口清单见 docs/handoff/REPORT_P24-CARDUI-INT.md
