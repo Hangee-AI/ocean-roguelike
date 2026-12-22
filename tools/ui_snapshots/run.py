@@ -212,6 +212,20 @@ def setup_screen(page, screen: str):
           g.menu.time = 4; g.menu.bg._artAt = 0;
           g.render(); g.render();
         }""")
+    elif screen == "codex":
+        page.evaluate("""() => {
+          const g = window.__game;
+          if (g.scene !== 'menu') g._toMenu();
+          g.menu._closeModals && g.menu._closeModals('showCodex');
+          g.menu.showShipyard = false; g.menu.showMore = false;
+          g.menu.codexTab = 0;
+          g.menu._codexScroll = 0; g.menu._codexVel = 0;
+          g.menu._codexOpen = null; g.menu._codexOpenK = 0; g.menu._codexDrawerDy = 0;
+          try { g.menu.career = g.menu.career || {}; g.menu.career.seenAll = true; g.menu.career.seenW = []; g.menu.career.seenE = []; } catch (e) {}
+          g.menu.showCodex = true;
+          g.menu.time = 4; g.menu.bg._artAt = 0;
+          g.render(); g.render();
+        }""")
     elif screen == "worldmap":
         page.evaluate("""() => {
           const g = window.__game;

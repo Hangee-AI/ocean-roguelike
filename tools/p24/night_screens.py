@@ -22,7 +22,7 @@ VPS = {
     "844x390": (844, 390),
     "390x844": (390, 844),
 }
-ALL_SCREENS = ["menu", "shipyard", "worldmap", "hud", "levelup", "result"]
+ALL_SCREENS = ["menu", "shipyard", "codex", "worldmap", "hud", "levelup", "result"]
 
 
 def main():

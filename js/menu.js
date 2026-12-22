@@ -1156,7 +1156,14 @@ export class Menu {
       }
     } else { this._moreVel = 0; }
     if (this.showCodex) {
-      const open = this._codexOpen && this.codexTab < 4;
+      if (!this._rawDrag && Math.abs(this._codexVel || 0) > 0.05) {
+        const before = this._codexScroll || 0;
+        this._codexScroll = before + this._codexVel;
+        this._codexClampScroll();
+        if ((this._codexScroll || 0) === before) this._codexVel = 0;
+        else this._codexVel *= Math.exp(-dtMs * 5.2);
+      }
+      const open = this._codexOpen && this._codexIsListTab();
       if (open) this._codexOpenK = Math.min(1, (this._codexOpenK || 0) + dtMs / 0.16);
       else this._codexOpenK = 0;
       // 抽屉下拉回弹
@@ -1190,6 +1197,18 @@ export class Menu {
     const px = x - sa.left, py = y - sa.top;
     this._raw = { x0: px, y0: py, lx: px, ly: py, tl: Date.now(), moved: false, vy: 0, id };
     this._rawDrag = false;
+    this._codexDragMode = null;
+    if (this.showCodex) {
+      const cr = this._codexRects();
+      if (this._codexOpen && this._codexIsListTab()) {
+        const g = this._codexDrawerGeom(cr.content, cr.portrait);
+        if (px >= g.dx && px <= g.dx + g.dw && py >= g.dy - 4 && py <= g.dy + g.dh + 6) this._codexDragMode = 'drawer';
+      }
+      if (!this._codexDragMode) {
+        const c = cr.content;
+        if (px >= c.x - 6 && px <= c.x + c.w + 14 && py >= c.y - 6 && py <= c.y + c.h + 6) this._codexDragMode = 'list';
+      }
+    }
   }
   onRawMove(x, y, id) {
     const g = this._raw; if (!g) return;
@@ -1205,9 +1224,13 @@ export class Menu {
       g.vy = (g.vy || 0) * 0.5 + (step / dt * 16) * 0.5;
       if (this.showShipyard && this._yardView) this._yardDragBy(step);
       else if (this.showMore && this._moreView) this._moreDragBy(step);
-      else if (this.showCodex && this._codexOpen && this.codexTab < 4) {
-        // 图鉴抽屉：向下拉动跟随，上推不跟手
-        this._codexDrawerDy = Math.max(0, Math.min(120, (this._codexDrawerDy || 0) + step));
+      else if (this.showCodex) {
+        if (this._codexDragMode === 'drawer') {
+          // 图鉴抽屉：向下拉动跟随，上推不跟手
+          this._codexDrawerDy = Math.max(0, Math.min(120, (this._codexDrawerDy || 0) + step));
+        } else if (this._codexDragMode === 'list') {
+          this._codexDragBy(step);
+        }
       }
     }
     g.lx = px; g.ly = py; g.tl = now;
@@ -1222,10 +1245,17 @@ export class Menu {
     } else if (this.showMore && this._moreView) {
       const v = -Math.max(-44, Math.min(44, (g.vy || 0) * 0.9));
       if (Math.abs(v) > 1.2) this._moreVel = v;
-    } else if (this.showCodex && this._codexOpen && (this._codexDrawerDy || 0) > 46) {
-      this._codexOpen = null;
-      this._codexDrawerDy = 0;
-      this._codexOpenK = 0;
+    } else if (this.showCodex) {
+      if (this._codexDragMode === 'drawer') {
+        if ((this._codexDrawerDy || 0) > 46) {
+          this._codexOpen = null;
+          this._codexDrawerDy = 0;
+          this._codexOpenK = 0;
+        }
+      } else if (this._codexDragMode === 'list') {
+        const v = -Math.max(-44, Math.min(44, (g.vy || 0) * 0.9));
+        if (Math.abs(v) > 1.2) this._codexVel = v;
+      }
     }
     return true;
   }
@@ -1245,6 +1275,15 @@ export class Menu {
         this._moreScroll = (this._moreScroll || 0) + dy * 0.55;
         this._moreVel = 0;
         this._moreClampScroll();
+        return true;
+      }
+    }
+    if (this.showCodex && this._codexIsListTab() && this._codexListMax > 0) {
+      const c = this._codexRects().content;
+      if (cx >= c.x - 6 && cx <= c.x + c.w + 14 && cy >= c.y - 6 && cy <= c.y + c.h + 6) {
+        this._codexScroll = (this._codexScroll || 0) + dy * 0.55;
+        this._codexVel = 0;
+        this._codexClampScroll();
         return true;
       }
     }
@@ -1579,6 +1618,7 @@ export class Menu {
           this._closeModals('showCodex');
           this.showCodex = true;
           this._codexOpen = null; this._codexOpenK = 0; this._codexDrawerDy = 0;
+          this._codexScroll = 0; this._codexVel = 0;
           try { this.career = Career.load(); } catch (e) {  }
           try { this.archive.reload(); } catch (e) {  }
           return null;
@@ -3637,6 +3677,160 @@ export class Menu {
       ctx.restore();
       ctx.restore();
     }
+    ctx.restore();
+  }
+
+  // 长夜灯下 · 图鉴正文：大号单列条目 + 拖动/滚轮/惯性滚动 + 滚动条，点条目展开全文抽屉
+  _renderCodexList(ctx, content, T, portrait, sections, cr) {
+    const compactRow = !!this._compact && !portrait;
+    const rowH = portrait ? 74 : (compactRow ? 48 : 70);
+    const gapY = portrait ? 10 : (compactRow ? 6 : 10);
+    const secHeadH = 28;
+    const items = [];
+    let totalH = 0;
+    for (const sec of sections) {
+      if (sec.title) { items.push({ title: sec.title }); totalH += secHeadH; }
+      for (const it of sec.rows) { items.push({ it }); totalH += rowH + gapY; }
+    }
+    totalH = Math.max(0, totalH - gapY);
+    const maxSc = Math.max(0, totalH - content.h);
+    this._codexListMax = maxSc;
+    this._codexScroll = Math.max(0, Math.min(maxSc, this._codexScroll || 0));
+    const sc = this._codexScroll;
+    const cardRects = [];
+    ctx.save();
+    ctx.beginPath(); ctx.rect(content.x - 6, content.y - 4, content.w + 18, content.h + 8); ctx.clip();
+    let curY = content.y - sc;
+    let cardNo = 0;
+    for (const e of items) {
+      if (e.title) {
+        if (curY + secHeadH > content.y - 4 && curY < content.y + content.h + 4) {
+          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = C.boneDim;
+          ctx.font = `600 11px ${FONT.body}`;
+          _snapText(ctx, e.title, content.x + 4, curY + 17, content.w - 8);
+        }
+        curY += secHeadH;
+        continue;
+      }
+      const y = curY, h = rowH;
+      curY += rowH + gapY;
+      const idx = cardNo++;
+      if (y + h < content.y - 8 || y > content.y + content.h + 8) continue;
+      const it = e.it;
+      const locked = !it.retired && !cr.seenAll && this.codexTab !== 2 && (
+        this.codexTab === 3 ? !cr.seenE.includes(it.name) : !cr.seenW.includes(it.id)
+      );
+      this._renderCodexListRow(ctx, T, content.x, y, content.w, h, it, { locked, idx, portrait, compact: compactRow, tab: this.codexTab });
+      if (y >= content.y - 1 && y + h <= content.y + content.h + 1) {
+        cardRects.push({ x: content.x, y, w: content.w, h, it, locked, idx });
+      }
+    }
+    ctx.restore();
+    this._codexCardRects = cardRects;
+    if (totalH > content.h + 1) {
+      if (sc > 2) {
+        const g1 = ctx.createLinearGradient(0, content.y, 0, content.y + 18);
+        g1.addColorStop(0, tokAlpha(C.ink, 0.96)); g1.addColorStop(1, tokAlpha(C.ink, 0));
+        ctx.fillStyle = g1; ctx.fillRect(content.x - 6, content.y, content.w + 10, 18);
+      }
+      if (sc < maxSc - 2) {
+        const g2 = ctx.createLinearGradient(0, content.y + content.h - 18, 0, content.y + content.h);
+        g2.addColorStop(0, tokAlpha(C.ink, 0)); g2.addColorStop(1, tokAlpha(C.ink, 0.96));
+        ctx.fillStyle = g2; ctx.fillRect(content.x - 6, content.y + content.h - 18, content.w + 10, 18);
+      }
+      const sx = content.x + content.w + 6;
+      ctx.fillStyle = tokAlpha(C.brassDim, 0.16);
+      this._rrect(ctx, sx, content.y, 2.5, content.h, 1.25); ctx.fill();
+      const th = Math.max(28, content.h * (content.h / totalH));
+      const ty = content.y + (content.h - th) * Math.min(1, sc / maxSc);
+      const active = this._rawDrag || Math.abs(this._codexVel || 0) > 0.4;
+      ctx.fillStyle = active ? C.brassHi : tokAlpha(C.brass, 0.62);
+      this._rrect(ctx, sx, ty, 2.5, th, 1.25); ctx.fill();
+    }
+  }
+
+  _codexRowIcon(ctx, it, ix, iy, s, opts) {
+    const { locked, tab } = opts;
+    ctx.fillStyle = tokAlpha(C.brass, locked ? 0.05 : 0.10);
+    this._rrect(ctx, ix, iy, s, s, 7); ctx.fill();
+    let drew = false;
+    if (!locked) {
+      const iconPair = this._codexIconPair(tab, it);
+      if (iconPair) drew = this._p20Icon(ctx, iconPair[0], iconPair[1], ix, iy, s, s, { alpha: 0.96 });
+    }
+    if (!drew) {
+      const img = !locked && this.images && this.images.get(it.id);
+      if (img) {
+        const sprite = this._iconSprite(img, s, s, ICON_INK);
+        ctx.save(); this._rrect(ctx, ix, iy, s, s, 7); ctx.clip();
+        ctx.globalAlpha = 0.86;
+        if (sprite) ctx.drawImage(sprite, ix, iy, s, s);
+        ctx.restore(); drew = true;
+      } else if (!locked && it.id && hasSvgIcon(it.id)) {
+        drawSvgIcon(ctx, it.id, ix + s / 2, iy + s / 2, s * 0.7, ICON_INK, { strokeWidth: 1.7 });
+        drew = true;
+      }
+    }
+    if (!drew) {
+      const type = tab === 0 ? 'weapon' : tab === 1 ? 'passive' : tab === 2 ? 'relic' : 'evolve';
+      if (locked) this._typeGlyph(ctx, type, ix + s / 2, iy + s / 2, s * 0.5, tokAlpha(C.brassDim, 0.35), 1.1);
+      else this._glyph(ctx, 'relic', ix + s / 2, iy + s / 2, s * 0.5, T.accent, 1.2);
+    }
+  }
+
+  _renderCodexListRow(ctx, T, x, y, w, h, it, opts) {
+    const { locked, portrait, compact, tab } = opts;
+    const press = this.pressed && this.pressed.id === `codexCard_${it.id}`;
+    const retired = !!it.retired;
+    ctx.save();
+    if (press) ctx.translate(0, 1);
+    const gr = ctx.createLinearGradient(x, 0, x + w, 0);
+    gr.addColorStop(0, tokAlpha(C.tide, press ? 0.78 : 0.40));
+    gr.addColorStop(0.72, tokAlpha(C.tide, press ? 0.36 : 0.14));
+    gr.addColorStop(1, tokAlpha(C.tide, 0.02));
+    ctx.fillStyle = gr; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = press ? C.brassHi : (locked ? tokAlpha(C.brassDim, 0.24) : (retired ? tokAlpha(C.cinnabarDim, 0.55) : tokAlpha(C.brass, 0.78)));
+    ctx.fillRect(x, y, press ? 2 : 1.5, h);
+    const bl = ctx.createLinearGradient(x, 0, x + w, 0);
+    bl.addColorStop(0, tokAlpha(C.brass, press ? 0.42 : 0.18)); bl.addColorStop(1, tokAlpha(C.brass, 0));
+    ctx.fillStyle = bl; ctx.fillRect(x, y + h - 1, w, 1);
+
+    const iconS = portrait ? 42 : (compact ? 30 : 38);
+    const ix = x + 14, iy = y + (h - iconS) / 2;
+    this._codexRowIcon(ctx, it, ix, iy, iconS, { locked, tab });
+
+    const tx = ix + iconS + 14;
+    const tagArea = portrait ? 68 : 92;
+    const textW = Math.max(60, w - (tx - x) - tagArea - 24);
+    const titleFont = portrait ? 16 : (compact ? 13.5 : 16);
+    const descFont = portrait ? 11.5 : (compact ? 10.5 : 12);
+    const name = locked ? '未收录' : (it.name || '');
+    const desc = locked ? '在航行中遇见后记入旧册' : (it.desc || '');
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = locked ? T.dim : (retired ? T.inkSoft : T.ink);
+    ctx.font = `600 ${titleFont}px ${FONT.display}`;
+    const nameY = y + (compact ? 20 : Math.round(h * 0.41));
+    _snapText(ctx, this._fitText(ctx, name, textW), tx, nameY);
+    ctx.fillStyle = locked ? T.faint : T.inkSoft;
+    ctx.font = `${descFont}px ${FONT.body}`;
+    const descY = y + (compact ? 37 : Math.round(h * 0.69));
+    _snapText(ctx, this._fitText(ctx, desc, textW), tx, descY);
+
+    const tgX = x + w - 26;
+    let tagTxt = locked ? '未收录' : (it.tag || '');
+    if (!tagTxt && tab === 3) tagTxt = '进化';
+    if (tagTxt) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = locked ? T.faint : (it.tag === '已退役' ? C.cinnabarDim : (it.tag === '新' ? C.brassHi : tokAlpha(C.brass, 0.8)));
+      ctx.font = `600 ${portrait ? 11 : 10.5}px ${FONT.display}`;
+      _snapText(ctx, tagTxt, tgX, y + h / 2 + 4, tagArea - 6);
+    }
+    // 右侧细箭头：点开看全文
+    ctx.strokeStyle = locked ? tokAlpha(C.brassDim, 0.32) : tokAlpha(C.brass, 0.72);
+    ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const ax = x + w - 12, ay = y + h / 2;
+    ctx.beginPath(); ctx.moveTo(ax - 4, ay - 4.5); ctx.lineTo(ax + 1, ay); ctx.lineTo(ax - 4, ay + 4.5); ctx.stroke();
     ctx.restore();
   }
 
@@ -5771,6 +5965,7 @@ export class Menu {
         this._closeModals('showCodex');
         this.showCodex = true;
         this._codexOpen = null; this._codexOpenK = 0; this._codexDrawerDy = 0;
+        this._codexScroll = 0; this._codexVel = 0;
         try { this.career = Career.load(); } catch (e) {  }
         try { this.archive.reload(); } catch (e) {  }
         this.codexTab = 0; this._achPage = 0;
@@ -6531,25 +6726,33 @@ export class Menu {
   _codexRects() {
     const w = this.w, h = this.h;
     const portrait = this._portrait;
-    const tabs = [];
-    let p, content, close, action;
     const nTabs = CODEX_TABS.length;
+    // 长夜灯下 · 渐进披露：16 个分类不再一次铺成三行网格，每页只露 3–4 个大字分类，左右翻页
+    const perPage = portrait ? 3 : 4;
+    const pages = Math.max(1, Math.ceil(nTabs / perPage));
+    const page = Math.max(0, Math.min(pages - 1, Math.floor((this.codexTab || 0) / perPage)));
+    const tabs = [];
+    let p, content, close, action, tabY, tabH, tabPrev, tabNext;
+    const arrowW = 34;
     if (portrait) {
       p = { x: 10, y: 10, w: w - 20, h: h - 20 };
       const pad = 14;
-      close = { x: p.x + p.w - 48, y: p.y + 8, w: 36, h: 36 };
-      const gridY = p.y + 84;
-      const cols = 4, gap = 6, tabH = 44;
-      const rows = Math.ceil(nTabs / cols);
-      const tw = (p.w - pad * 2 - gap * (cols - 1)) / cols;
-      for (let i = 0; i < nTabs; i++) {
-        const col = i % cols, row = Math.floor(i / cols);
-        tabs.push({ id: `t${i}`, x: p.x + pad + col * (tw + gap), y: gridY + row * (tabH + gap), w: tw, h: tabH });
+      close = { x: p.x + p.w - 46, y: p.y + 8, w: 34, h: 34 };
+      tabY = p.y + 84; tabH = 44;
+      tabPrev = { id: 'tabPrev', x: p.x + pad, y: tabY, w: arrowW, h: tabH };
+      tabNext = { id: 'tabNext', x: p.x + p.w - pad - arrowW, y: tabY, w: arrowW, h: tabH };
+      const tabGap = 6;
+      const tabX0 = tabPrev.x + arrowW + 4;
+      const tabW = (tabNext.x - 4 - tabX0 - tabGap * (perPage - 1)) / perPage;
+      for (let i = 0; i < perPage; i++) {
+        const ti = page * perPage + i;
+        if (ti >= nTabs) break;
+        tabs.push({ id: `t${ti}`, idx: ti, x: tabX0 + i * (tabW + tabGap), y: tabY, w: tabW, h: tabH });
       }
-      const contentY = gridY + rows * tabH + (rows - 1) * gap + 10;
-      const bottomReserve = this.codexTab < 6 ? 62 : 14;
+      const contentY = tabY + tabH + 22;
+      const bottomReserve = this.codexTab < 6 ? 60 : 26;
       content = { x: p.x + pad, y: contentY, w: p.w - pad * 2, h: Math.max(80, p.y + p.h - bottomReserve - contentY) };
-      action = { x: p.x + pad, y: p.y + p.h - 54, w: p.w - pad * 2, h: 44 };
+      action = { x: p.x + pad, y: p.y + p.h - 52, w: p.w - pad * 2, h: 42 };
       p._compact = true;
       p._pad = pad;
     } else {
@@ -6558,23 +6761,50 @@ export class Menu {
       const ph = Math.min(compact ? h - 20 : 660, h - (compact ? 20 : 56));
       p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
       const pad = compact ? 18 : 28;
-      close = { x: p.x + p.w - 46, y: p.y + (compact ? 10 : 14), w: 36, h: 36 };
-      const gridY = p.y + (compact ? 54 : 68);
-      const cols = 8, gapX = 6, gapY = 4, tabH = compact ? 38 : 44;
-      const rows = Math.ceil(nTabs / cols);
-      const tw = (p.w - pad * 2 - gapX * (cols - 1)) / cols;
-      for (let i = 0; i < nTabs; i++) {
-        const col = i % cols, row = Math.floor(i / cols);
-        tabs.push({ id: `t${i}`, x: p.x + pad + col * (tw + gapX), y: gridY + row * (tabH + gapY), w: tw, h: tabH });
+      close = { x: p.x + p.w - 46, y: p.y + (compact ? 10 : 14), w: 34, h: 34 };
+      tabY = p.y + (compact ? 56 : 70); tabH = compact ? 36 : 42;
+      const tabGap = compact ? 8 : 10;
+      const tabW = compact ? 150 : 168;
+      const blockW = arrowW * 2 + 16 + tabW * perPage + tabGap * (perPage - 1);
+      const sx0 = p.x + (p.w - blockW) / 2;
+      tabPrev = { id: 'tabPrev', x: sx0, y: tabY, w: arrowW, h: tabH };
+      for (let i = 0; i < perPage; i++) {
+        const ti = page * perPage + i;
+        if (ti >= nTabs) break;
+        tabs.push({ id: `t${ti}`, idx: ti, x: sx0 + arrowW + 8 + i * (tabW + tabGap), y: tabY, w: tabW, h: tabH });
       }
-      const contentY = gridY + rows * tabH + (rows - 1) * gapY + (compact ? 22 : 10);
-      const bottomReserve = this.codexTab < 6 ? (compact ? 50 : 56) : (compact ? 8 : 12);
+      tabNext = { id: 'tabNext', x: sx0 + blockW - arrowW, y: tabY, w: arrowW, h: tabH };
+      const contentY = tabY + tabH + (compact ? 18 : 20);
+      const bottomReserve = this.codexTab < 6 ? (compact ? 60 : 56) : (compact ? 18 : 26);
       content = { x: p.x + pad, y: contentY, w: p.w - pad * 2, h: Math.max(80, p.y + p.h - bottomReserve - contentY) };
-      action = { x: p.x + p.w - pad - 190, y: p.y + p.h - (compact ? 44 : 52), w: 190, h: compact ? 38 : 44 };
+      action = { x: p.x + p.w - pad - 190, y: p.y + p.h - (compact ? 42 : 50), w: 190, h: compact ? 36 : 42 };
       p._compact = compact;
       p._pad = pad;
     }
-    return { p, portrait, tabs, content, close, action };
+    return { p, portrait, tabs, content, close, action, tabPrev, tabNext, page, pages, perPage, nTabs };
+  }
+
+  _codexIsListTab() { return this.codexTab !== 4 && this.codexTab !== 5; }
+
+  _codexSelectTab(i) {
+    if (i < 0 || i >= CODEX_TABS.length) return;
+    this.codexTab = i;
+    this._codexScroll = 0; this._codexVel = 0;
+    this._codexOpen = null; this._codexOpenK = 0; this._codexDrawerDy = 0;
+    if (i === 5) { try { this.career = Career.load(); } catch (e) {  } }
+    if (i === 8) this._achPage = 0;
+    if (i >= 10) {
+      try { if (this.archive && this.archive.reload) this.archive.reload(); } catch (e) {  }
+    }
+  }
+  _codexClampScroll() {
+    const max = Math.max(0, this._codexListMax || 0);
+    this._codexScroll = Math.max(0, Math.min(max, this._codexScroll || 0));
+  }
+  _codexDragBy(step) {
+    this._codexScroll = (this._codexScroll || 0) - step;
+    this._codexVel = 0;
+    this._codexClampScroll();
   }
 
   _codexTap(x, y) {
@@ -6592,16 +6822,18 @@ export class Menu {
       this._markTutorialSeen();
       return firstVoyage ? 'world' : 'start';
     }
-    for (let i = 0; i < r.tabs.length; i++) {
-      const t = r.tabs[i];
+    if (hit(r.tabPrev)) {
+      if (r.page > 0) { this._codexSelectTab((r.page - 1) * r.perPage); this._tapFeedback('codexTab0'); }
+      return null;
+    }
+    if (hit(r.tabNext)) {
+      if (r.page < r.pages - 1) { this._codexSelectTab(Math.min(r.nTabs - 1, (r.page + 1) * r.perPage)); this._tapFeedback('codexTab0'); }
+      return null;
+    }
+    for (const t of r.tabs) {
       if (!hit(t)) continue;
-      this.codexTab = i;
-      this._codexOpen = null; this._codexOpenK = 0; this._codexDrawerDy = 0;
-      if (i === 5) this.career = Career.load();
-      if (i === 8) this._achPage = 0;
-      if (i >= 10) {
-        try { if (this.archive && this.archive.reload) this.archive.reload(); } catch (e) {  }
-      }
+      if (this.codexTab !== t.idx) this._codexSelectTab(t.idx);
+      this._tapFeedback(`codexTab${t.idx}`);
       return null;
     }
     if (this.codexTab === 8 && this._achNavRects) {
@@ -6609,20 +6841,18 @@ export class Menu {
       if (hitBox(n.prev, x, y, 0, 44) && n.page > 0) { this._achPage = n.page - 1; return null; }
       if (hitBox(n.next, x, y, 0, 44) && n.page < n.pages - 1) { this._achPage = n.page + 1; return null; }
     }
-    if (this.codexTab < 4) {
+    if (this._codexIsListTab()) {
       const open = this._codexOpen;
       if (open && open.tab === this.codexTab) {
         const g = this._codexDrawerGeom(r.content, r.portrait);
         if (x >= g.dx && x <= g.dx + g.dw && y >= g.dy - 6 && y <= g.dy + g.dh + 8) {
-          // 点抽屉本体：不穿透到底下卡片；抽屉右上角提示区可点收起
           return null;
         }
-        // 点抽屉外任意位置先收起；若正好点在另一张卡片上则切换
         this._codexOpen = null; this._codexOpenK = 0; this._codexDrawerDy = 0;
       }
       const rects = this._codexCardRects || [];
       for (const c of rects) {
-        if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
+        if (x >= c.x && x <= c.x + c.w && y >= r.content.y && y <= r.content.y + r.content.h && y >= c.y && y <= c.y + c.h) {
           const same = open && open.tab === this.codexTab && open.id === c.it.id;
           if (same) { this._codexOpen = null; this._codexOpenK = 0; this._codexDrawerDy = 0; }
           else {
@@ -6649,7 +6879,7 @@ export class Menu {
 
   _renderCodexDrawer(ctx, content, T, portrait) {
     const open = this._codexOpen;
-    if (!open || open.tab !== this.codexTab || this.codexTab >= 4) return;
+    if (!open || open.tab !== this.codexTab || !this._codexIsListTab()) return;
     const g = this._codexDrawerGeom(content, portrait);
     const { dx, dy, dw, dh, small } = g;
     const it = open.it || {};
@@ -6701,22 +6931,27 @@ export class Menu {
     _snapText(ctx, this._fitText(ctx, open.locked ? '未收录 · 待续' : (it.name || ''), dw - (textX - dx) - 108), textX, py + (small ? 19 : 22));
     ctx.textAlign = 'right';
     ctx.fillStyle = open.locked ? T.faint : (it.tag === '已退役' ? C.cinnabarDim : T.accent);
-    ctx.font = `600 ${small ? 10 : 11}px ${FONT.display}`;
-    const tagTxt = open.locked ? '未 收 录' : (it.tag === '新' ? '新 条 目' : it.tag === '已退役' ? '已 退 役' : it.tag === '进化' ? '进 化' : '已 收 录');
+    ctx.font = `600 ${small ? 10.5 : 11.5}px ${FONT.display}`;
+    const tagTxt = open.locked ? '未 收 录' : (isTextTab
+      ? (it.tag === '新' ? '新 条 目' : it.tag === '已退役' ? '已 退 役' : it.tag === '进化' ? '进 化' : '已 收 录')
+      : (it.tag || '已 收 录'));
     _snapText(ctx, tagTxt, dx + dw - 22, py + (small ? 18 : 20));
     // 正文：完整说明（自动换行）
     ctx.textAlign = 'left';
     ctx.fillStyle = open.locked ? T.dim : T.inkSoft;
-    ctx.font = `${small ? 11.5 : 12.5}px ${FONT.body}`;
+    ctx.font = `${small ? 12.5 : 13.8}px ${FONT.body}`;
     const bodyW = dw - 26 - 20;
-    const descTxt = open.locked ? '尚未在航行中遇见 · 出海或打捞后再来旧册翻开这一页。' : (it.desc || '');
-    const maxLines = small ? 2 : (portrait ? 4 : 3);
+    const isTextTab = open.tab < 4;
+    const descTxt = open.locked
+      ? (it.hint || '尚未在航行中遇见 · 出海或打捞后再来旧册翻开这一页。')
+      : (isTextTab ? (it.desc || '') : [it.stats, it.lore, it.hint].filter(Boolean).join(' · '));
+    const maxLines = small ? 2 : (portrait ? 5 : 4);
     const lines = this._wrap(ctx, descTxt, bodyW, maxLines);
-    const lineH = small ? 15 : 17.5;
+    const lineH = small ? 16 : 18.5;
     let ty = py + (small ? 40 : 44);
     for (const ln of lines) { _snapText(ctx, ln, px, ty, bodyW); ty += lineH; }
     ctx.fillStyle = T.faint;
-    ctx.font = `9.5px ${FONT.body}`;
+    ctx.font = `10.5px ${FONT.body}`;
     _snapText(ctx, '再次点选卡片 · 或在抽屉上下滑收起', dx + 26, dy + dh - 10, dw - 52);
     ctx.restore();
   }
@@ -6847,7 +7082,7 @@ export class Menu {
     ctx.font = `${portrait ? 10 : 11}px ${FONT.body}`;
     const sub = `旧册 10 类 + 新玩法 6 类 · 本周目收录 ${gotAll}/${totalAll}`;
     if (!portrait) _snapText(ctx, sub, p.x + pad + 124, titleY - 2, p.w - pad * 2 - 340);
-    if (portrait) _snapText(ctx, `旧册 10 + 新玩法 6 · 收录 ${gotAll}/${totalAll}`, p.x + pad, p.y + 68, p.w - pad * 2 - 60);
+    if (portrait) _snapText(ctx, `旧册 10 + 新玩法 6 · 收录 ${gotAll}/${totalAll}`, p.x + pad, p.y + 68, 176);
 
     if (!portrait) {
       const barW = Math.min(190, Math.max(90, p.w * 0.2));
@@ -6866,42 +7101,56 @@ export class Menu {
         _snapText(ctx, `最近 ${tag} · ${lm}:${String(ls).padStart(2, '0')} · 击杀 ${last.k}`, p.x + p.w - pad - 72, p.y + 22, 180);
       }
     } else {
-      const barX = p.x + pad + 100;
-      const barW = Math.max(40, p.w - pad * 2 - 160);
-      Bar(ctx, { x: barX, y: p.y + 72, w: barW, h: 8 }, { value: ck, ticks: 5, frameWidth: 1.1 });
+      const barX = p.x + pad + 182;
+      const barW = Math.max(36, p.w - pad * 2 - 182 - 34);
+      Bar(ctx, { x: barX, y: p.y + 61, w: barW, h: 7 }, { value: ck, ticks: 5, frameWidth: 1.1 });
     }
 
-    
-    for (let i = 0; i < r.tabs.length; i++) {
-      const b = r.tabs[i];
+    // 长夜灯下 · 分类只露一页（3–4 个大字分类）+ 左右翻页箭头，不再 16 个铺满整屏
+    const drawArrow = (b, dir, enabled) => {
+      if (!b) return;
+      const pr = this.pressed && this.pressed.id === `codexArrow${dir}`;
+      ctx.save();
+      ctx.strokeStyle = !enabled ? tokAlpha(C.brassDim, 0.25) : (pr ? C.brassHi : tokAlpha(C.brass, 0.85));
+      ctx.lineWidth = 1.7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - dir * 4.5, cy - 6.5); ctx.lineTo(cx + dir * 4.5, cy); ctx.lineTo(cx - dir * 4.5, cy + 6.5);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawArrow(r.tabPrev, -1, r.page > 0);
+    drawArrow(r.tabNext, 1, r.page < r.pages - 1);
+    for (const b of r.tabs) {
+      const i = b.idx;
       const active = this.codexTab === i;
       const press = this.pressed && this.pressed.id === `codexTab${i}`;
-      // 长夜灯下 · 字幕式页签：无底框，选中 = 亮字 + 暖色灯线
-      if (active) {
-        ctx.fillStyle = tokAlpha(C.brass, 0.10);
-        ctx.fillRect(b.x, b.y, b.w, b.h);
-      }
+      // 字幕式大字分类：无底框，选中 = 亮字 + 暖色灯线
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = active ? C.bone : (press ? C.brassHi : tokAlpha(C.boneDim, 0.72));
-      ctx.font = `${active ? '600 ' : ''}${portrait ? 11 : (p._compact ? 11 : 12)}px ${active ? FONT.display : FONT.body}`;
-      _snapText(ctx, CODEX_TABS[i], b.x + b.w / 2, b.y + b.h / 2 + 1, b.w - 4);
+      ctx.fillStyle = active ? C.bone : (press ? C.brassHi : tokAlpha(C.boneDim, 0.7));
+      ctx.font = `${active ? '600 ' : ''}${portrait ? 14 : (p._compact ? 13 : 15)}px ${FONT.display}`;
+      _snapText(ctx, CODEX_TABS[i], b.x + b.w / 2, b.y + b.h / 2 + 1, b.w - 6);
       if (active) {
         ctx.fillStyle = C.brassHi;
-        ctx.fillRect(b.x + Math.max(8, b.w * 0.2), b.y + b.h - 2, Math.max(8, b.w - Math.max(16, b.w * 0.4)), 2);
+        ctx.fillRect(b.x + Math.max(10, b.w * 0.22), b.y + b.h - 2, Math.max(10, b.w - Math.max(20, b.w * 0.44)), 2);
       }
     }
 
-    
     const content = r.content;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = C.bone;
-    ctx.font = `bold ${portrait || p._compact ? 14 : 16}px ${FONT.display}`;
+    ctx.font = `600 ${portrait || p._compact ? 15 : 17}px ${FONT.display}`;
     _snapText(ctx, CODEX_TABS[this.codexTab] || '', content.x, content.y - 4);
     ctx.fillStyle = C.boneDim;
+    ctx.font = `10.5px ${FONT.body}`;
+    const headDescW = Math.max(80, content.w - 64 - 96);
+    _snapText(ctx, CODEX_TAB_DESCS[this.codexTab] || '', content.x + 74, content.y - 4, headDescW);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = C.faint;
     ctx.font = `10px ${FONT.body}`;
-    _snapText(ctx, CODEX_TAB_DESCS[this.codexTab] || '', content.x + 64, content.y - 4, content.w - 64);
+    _snapText(ctx, `第 ${r.page + 1}/${r.pages} 页 · 共 ${r.nTabs} 类`, content.x + content.w, content.y - 4);
 
     
     const compact = content.h < 430;
@@ -7055,127 +7304,10 @@ export class Menu {
           });
         }
       }
-      const tiny = content.h < 260;
-      const cols = tiny ? 3 : 2;
-      const colGap = tiny ? 8 : 10;
-      let rowGap = tiny ? 4 : 6;
-      const colW = (content.w - colGap * (cols - 1)) / cols;
       const sections = retiredRows.length
         ? [{ rows }, { title: '档案 · 旧船坞（历史内容）', rows: retiredRows }]
         : [{ rows }];
-      const headerH = retiredRows.length ? (tiny ? 15 : 20) : 0;
-      
-      const rowsN = sections.reduce((n, sec) => n + Math.ceil(sec.rows.length / cols), 0);
-      
-      const capH = portrait ? 60 : (tiny ? 32 : 46);
-      let fitH = Math.floor((content.h - headerH - rowsN * rowGap) / rowsN);
-      if (fitH < 28) { rowGap = 2; fitH = Math.floor((content.h - headerH - rowsN * rowGap) / rowsN); }
-      const rowH = Math.max(tiny ? 24 : 26, Math.min(capH, fitH));
-      let curY = content.y;
-      let stop = false;
-      let cardNo = 0;
-      const cardRects = [];
-      for (const sec of sections) {
-        if (sec.title) {
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'alphabetic';
-          ctx.fillStyle = C.boneDim;
-          ctx.font = `bold ${tiny ? 9 : 10}px ${FONT.body}`;
-          _snapText(ctx, sec.title, content.x, curY + (tiny ? 10 : 13), content.w);
-          curY += headerH;
-        }
-        for (let i = 0; i < sec.rows.length; i++) {
-          const col = i % cols, row = Math.floor(i / cols);
-          const x = content.x + col * (colW + colGap);
-          const y = curY + row * (rowH + rowGap);
-          if (y + rowH > content.y + content.h + 1) { stop = true; break; }
-          const it = sec.rows[i];
-          const idx = cardNo++;
-          const locked = !it.retired && !cr.seenAll && this.codexTab !== 2 && (
-            this.codexTab === 3 ? !cr.seenE.includes(it.name) : !cr.seenW.includes(it.id)
-          );
-          cardRects.push({ x, y, w: colW, h: rowH - 4, it, locked, idx });
-        const img = this.images && this.images.get(it.id);
-        const ih = _thumbSize(Math.min(rowH - 4, tiny ? 16 : 48), img ? img.width : 96);
-        const rarity = it.rarity || this._codexRowRarity(this.codexTab, it);
-        const iconPair = this._codexIconPair(this.codexTab, it);
-        ctx.save();
-        this._codexCard(ctx, { x, y, w: colW, h: rowH - 4 }, { rarity, showRarity: !it.tag && rowH >= 38 && colW >= 110 });
-        if (locked) {
-          
-          
-          const ix = x + 7, iy = y + (rowH - 4 - ih) / 2;
-          const type = this.codexTab === 0 ? 'weapon' : this.codexTab === 1 ? 'passive' : 'evolve';
-          ctx.fillStyle = tokAlpha(C.paperInk, 0.04);
-          this._rrect(ctx, ix, iy, ih, ih, 5); ctx.fill();
-          if (!(iconPair && this._p20Icon(ctx, iconPair[0], iconPair[1], ix, iy, ih, ih, { alpha: 0.22 }))) {
-            if (it.id && hasSvgIcon(it.id)) {
-              drawSvgIcon(ctx, it.id, ix + ih / 2, iy + ih / 2, ih * 0.74, tokAlpha(C.paperInk, 0.24), { strokeWidth: 1.6 });
-            } else {
-              this._typeGlyph(ctx, type, ix + ih / 2, iy + ih / 2, ih * 0.52, tokAlpha(C.paperInk, 0.22), 1.1);
-            }
-          }
-          const tx = ix + ih + (tiny ? 7 : 10);
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'alphabetic';
-          ctx.fillStyle = C.paperInkSoft;
-          ctx.font = `bold ${tiny ? 9 : (rowH >= 54 ? 12 : 11)}px ${FONT.body}`;
-          _snapText(ctx, String(idx + 1).padStart(2, '0'), tx, y + rowH * (tiny ? 0.58 : 0.44));
-          ctx.textAlign = 'right';
-          ctx.fillStyle = tokAlpha(C.paperInkSoft, 0.72);
-          ctx.font = `bold ${tiny ? 8 : 9}px ${FONT.body}`;
-          _snapText(ctx, '未收录', x + colW - 7, y + rowH * (tiny ? 0.58 : 0.46));
-        } else {
-          const ix = x + 7, iy = y + (rowH - 4 - ih) / 2;
-          ctx.fillStyle = tokAlpha(C.paperInk, 0.08);
-          this._rrect(ctx, ix, iy, ih, ih, 5); ctx.fill();
-          if (!(iconPair && this._p20Icon(ctx, iconPair[0], iconPair[1], ix, iy, ih, ih, { alpha: 0.96 }))) {
-            if (img) {
-              const sprite = this._iconSprite(img, ih, ih, ICON_INK);
-              ctx.save();
-              this._rrect(ctx, ix, iy, ih, ih, 5); ctx.clip();
-              ctx.globalAlpha = 0.86;
-              if (sprite) ctx.drawImage(sprite, ix, iy, ih, ih);
-              ctx.restore();
-            } else if (it.id && hasSvgIcon(it.id)) {
-              drawSvgIcon(ctx, it.id, ix + ih / 2, iy + ih / 2, ih * 0.74, ICON_INK, { strokeWidth: 1.6 });
-            } else {
-              this._glyph(ctx, 'relic', ix + ih / 2, iy + ih / 2, ih * 0.5, tokAlpha(C.paperInk, 0.62), 1.1);
-            }
-          }
-          const tx = ix + ih + (tiny ? 7 : 10);
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'alphabetic';
-          ctx.fillStyle = C.paperInk;
-          ctx.font = `bold ${tiny ? 10 : (rowH >= 54 ? 13 : (rowH >= 40 ? 12 : 11))}px ${FONT.display}`;
-          const nameMaxW = it.tag === '已退役' ? colW - (tx - x) - 46 : undefined;
-          const nameShown = nameMaxW ? this._fitText(ctx, it.name, nameMaxW) : it.name;
-          _snapText(ctx, nameShown, tx, y + rowH * (tiny ? 0.58 : 0.38));
-          if (!tiny) {
-            ctx.fillStyle = C.paperInkSoft;
-            ctx.font = `${rowH >= 54 ? 11 : 10}px ${FONT.body}`;
-            _snapText(ctx, this._fitText(ctx, it.desc, colW - (tx - x) - 8), tx, y + rowH * 0.74);
-          }
-        }
-        ctx.restore();
-        if (!locked && it.tag) {
-          if (it.tag === '新') {
-            drawTag(ctx, '新', x + colW - 7, y + (tiny ? rowH * 0.58 - 10 : 5), { size: 8, tone: 'paper', padX: 3, h: 12, align: 'right' });
-          } else if (it.tag === '已退役') {
-            drawTag(ctx, '已退役', x + colW - 7, y + (tiny ? 2 : 5), { size: tiny ? 7 : 8, tone: 'danger', padX: 3, h: tiny ? 10 : 12, align: 'right' });
-          } else {
-            ctx.textAlign = 'right';
-            const hi = it.tag === '进化';
-            ctx.fillStyle = it.tagColor || (hi ? C.cinnabarDim : C.brassDeep);
-            ctx.font = `10px ${FONT.body}`;
-            _snapText(ctx, it.tag, x + colW - 7, y + (tiny ? rowH * 0.58 : 13));
-          }
-        }
-        }
-        if (stop) break;
-        curY += Math.ceil(sec.rows.length / cols) * (rowH + rowGap);
-      }
-      this._codexCardRects = cardRects;
+      this._renderCodexList(ctx, content, T, portrait, sections, cr);
     }
 
     // 长夜灯下 · 图鉴条目点击展开：底部滑出的无框详情抽屉
@@ -7190,100 +7322,155 @@ export class Menu {
     ctx.restore();
   }
   
+  // 长夜灯下 · 通用大号滚动列表：海图/生态/成就/新潮/契约/异象/奇观/终局/模式/船型共用
+  // 单列大字、可拖动/滚轮/惯性滚动、点条目展开底部详情抽屉；不再 2–4 列密集小卡铺满整屏
   _renderCodexCards(ctx, content, rows, opts = {}) {
     const T = theme();
-    const tiny = opts.forceFull ? false : content.h < 260;
-    const headerH = opts.header ? (tiny ? 14 : 18) : 0;
-    const bodyY = content.y + headerH;
-    const bodyH = content.h - headerH - (opts.footerReserve || 0);
+    const portrait = this._portrait;
+    const compactRow = !portrait && this.h < 560;
+    const headH = opts.header ? (compactRow ? 20 : 24) : 0;
+    const footReserve = opts.footerReserve || 0;
     if (opts.header) {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = C.boneDim;
-      ctx.font = `10px ${FONT.body}`;
-      _snapText(ctx, opts.header, content.x, content.y + (tiny ? 9 : 12));
+      ctx.font = `10.5px ${FONT.body}`;
+      _snapText(ctx, opts.header, content.x, content.y + 11, content.w);
     }
-    const cols = opts.cols || (tiny ? 3 : 2);
-    const colGap = tiny ? 8 : 10, rowGap = tiny ? 4 : 6;
-    const colW = (content.w - colGap * (cols - 1)) / cols;
-    const rowsN = Math.ceil(rows.length / cols);
-    const rowCap = opts.rowCap || (tiny ? 34 : 78);
-    const rowH = opts.rowHOverride || Math.max(tiny ? 24 : 28, Math.min(rowCap,
-      Math.floor((bodyH - (rowsN - 1) * rowGap) / Math.max(1, rowsN))));
+    const view = { x: content.x, y: content.y + headH, w: content.w, h: Math.max(40, content.h - headH - footReserve) };
+    const rowH = portrait ? 72 : (compactRow ? 48 : 68);
+    const gapY = portrait ? 10 : (compactRow ? 6 : 8);
+    const totalH = Math.max(0, rows.length * (rowH + gapY) - gapY);
+    const maxSc = Math.max(0, totalH - view.h);
+    this._codexListMax = maxSc;
+    this._codexScroll = Math.max(0, Math.min(maxSc, this._codexScroll || 0));
+    const sc = this._codexScroll;
+    const rects = [];
+    ctx.save();
+    ctx.beginPath(); ctx.rect(view.x - 6, view.y - 4, view.w + 18, view.h + 8); ctx.clip();
+    let y = view.y - sc;
     for (let i = 0; i < rows.length; i++) {
-      const col = i % cols, row = Math.floor(i / cols);
-      const x = content.x + col * (colW + colGap);
-      const y = bodyY + row * (rowH + rowGap);
-      if (y + rowH > bodyY + bodyH + 1) break;
       const it = rows[i];
-      const cardH = rowH - 4;
-      const locked = !!it.locked;
-      const rarity = it.rarity || opts.rarity || this._codexRowRarity(this.codexTab, it);
-      ctx.save();
-      this._codexCard(ctx, { x, y, w: colW, h: cardH }, { rarity, showRarity: !it.tag && cardH >= 34 && colW >= 115 });
-      const img = it.img && this.images ? this.images.get(it.img) : null;
-      const ih = _thumbSize(Math.min(cardH - 4, tiny ? 16 : (opts.imgCap || 48)), img ? img.width : 96);
-      const ix = x + 7, iy = y + (cardH - ih) / 2;
-      ctx.fillStyle = tokAlpha(C.paperInk, locked ? 0.04 : 0.08);
-      this._rrect(ctx, ix, iy, ih, ih, 5); ctx.fill();
-      let drew = false;
-      if (it.atlas) drew = this._atlasDraw(ctx, it.atlas, ix, iy, ih, ih, { alpha: locked ? 0.2 : 0.96 });
-      if (!drew && it.p20) drew = this._p20Icon(ctx, it.p20[0], it.p20[1], ix, iy, ih, ih, { alpha: locked ? 0.2 : 0.96 });
-      if (!drew) {
-        if (img) {
-          const sprite = this._iconSprite(img, ih, ih, ICON_INK);
-          ctx.save();
-          this._rrect(ctx, ix, iy, ih, ih, 5); ctx.clip();
-          ctx.globalAlpha = locked ? 0.16 : 0.82;
-          if (sprite) ctx.drawImage(sprite, ix, iy, ih, ih);
-          ctx.restore();
-        } else {
-          this._glyph(ctx, 'relic', ix + ih / 2, iy + ih / 2, ih * 0.5, tokAlpha(C.paperInk, locked ? 0.16 : 0.62), 1.1);
+      const h = rowH;
+      if (y + h >= view.y - 8 && y <= view.y + view.h + 8) {
+        const locked = !!it.locked;
+        this._renderCodexGenericRow(ctx, T, view.x, y, view.w, h, it, {
+          locked, idx: i, portrait, compact: compactRow, tab: this.codexTab,
+        });
+        if (y >= view.y - 1 && y + h <= view.y + view.h + 1) {
+          rects.push({ x: view.x, y, w: view.w, h, it, locked, idx: i });
         }
       }
-      const tx = ix + ih + (tiny ? 7 : 10);
-      const maxW = colW - (tx - x) - 8;
-      const denseRow = !tiny && rowH < 36;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = locked ? C.paperInkSoft : C.paperInk;
-      ctx.font = `bold ${tiny ? 10 : (rowH >= 60 ? 13 : 11)}px ${FONT.display}`;
-      _snapText(ctx, this._fitText(ctx, locked ? '？？？' : it.name, maxW), tx, y + (tiny ? cardH * 0.55 : denseRow ? 13 : 15));
-      if (!tiny) {
-        ctx.fillStyle = locked ? C.paperInkSoft : C.brassDeep;
-        ctx.font = `${rowH >= 60 ? 11 : 10}px ${FONT.body}`;
-        const line1 = locked ? it.hint : it.stats;
-        _snapText(ctx, this._fitText(ctx, line1 || '', maxW), tx, y + (denseRow ? 24 : rowH >= 60 ? 29 : 27));
-        if (rowH >= 62) {
-          ctx.fillStyle = C.paperInkSoft;
-          ctx.font = `${rowH >= 60 ? 11 : 10}px ${FONT.body}`;
-          const lines = this._wrap(ctx, it.lore || '', maxW, 2);
-          lines.forEach((line, li) => _snapText(ctx, line, tx, y + 43 + li * 11));
-        } else if (rowH >= 46) {
-          ctx.fillStyle = C.paperInkSoft;
-          ctx.font = `10px ${FONT.body}`;
-          const line = this._fitText(ctx, it.lore || '', maxW);
-          _snapText(ctx, line, tx, y + rowH - 8);
-        }
-      } else {
-        ctx.fillStyle = C.paperInkSoft;
-        ctx.font = `10px ${FONT.body}`;
-        _snapText(ctx, this._fitText(ctx, locked ? it.hint : it.stats, maxW), tx, y + cardH * 0.8);
-      }
-      if (it.tag) {
-        if (it.tag === '新' && p18BadgeActive()) {
-          drawTag(ctx, '新', x + colW - 7, y + 3, { size: 8, tone: 'paper', padX: 3, h: 12, align: 'right' });
-        } else if (it.tag === '已退役') {
-          drawTag(ctx, '已退役', x + colW - 7, y + 3, { size: tiny ? 7 : 8, tone: 'danger', padX: 3, h: tiny ? 10 : 12, align: 'right' });
-        } else {
-          ctx.textAlign = 'right';
-          ctx.fillStyle = it.tagColor || (locked ? C.paperInkSoft : C.brassDeep);
-          ctx.font = `10px ${FONT.body}`;
-          _snapText(ctx, it.tag, x + colW - 7, y + (tiny ? 11 : 12));
-        }
-      }
-      ctx.restore();
+      y += rowH + gapY;
+      if (y > view.y + view.h + 8) break;
     }
+    ctx.restore();
+    this._codexCardRects = rects;
+    if (totalH > view.h + 1) {
+      if (sc > 2) {
+        const g1 = ctx.createLinearGradient(0, view.y, 0, view.y + 18);
+        g1.addColorStop(0, tokAlpha(C.ink, 0.96)); g1.addColorStop(1, tokAlpha(C.ink, 0));
+        ctx.fillStyle = g1; ctx.fillRect(view.x - 6, view.y, view.w + 10, 18);
+      }
+      if (sc < maxSc - 2) {
+        const g2 = ctx.createLinearGradient(0, view.y + view.h - 18, 0, view.y + view.h);
+        g2.addColorStop(0, tokAlpha(C.ink, 0)); g2.addColorStop(1, tokAlpha(C.ink, 0.96));
+        ctx.fillStyle = g2; ctx.fillRect(view.x - 6, view.y + view.h - 18, view.w + 10, 18);
+      }
+      const sx = view.x + view.w + 6;
+      ctx.fillStyle = tokAlpha(C.brassDim, 0.16);
+      this._rrect(ctx, sx, view.y, 2.5, view.h, 1.25); ctx.fill();
+      const th = Math.max(28, view.h * (view.h / totalH));
+      const ty = view.y + (view.h - th) * Math.min(1, sc / maxSc);
+      const active = this._rawDrag || Math.abs(this._codexVel || 0) > 0.4;
+      ctx.fillStyle = active ? C.brassHi : tokAlpha(C.brass, 0.62);
+      this._rrect(ctx, sx, ty, 2.5, th, 1.25); ctx.fill();
+    }
+  }
+
+  _renderCodexGenericRow(ctx, T, x, y, w, h, it, opts) {
+    const { idx, portrait, compact, tab } = opts;
+    const locked = opts.locked || !it.name || it.name === '？？？' || it.name === '未收录';
+    const press = this.pressed && this.pressed.id === `codexCard_${it.id || idx}`;
+    ctx.save();
+    if (press) ctx.translate(0, 1);
+    const gr = ctx.createLinearGradient(x, 0, x + w, 0);
+    gr.addColorStop(0, tokAlpha(C.tide, press ? 0.78 : 0.40));
+    gr.addColorStop(0.72, tokAlpha(C.tide, press ? 0.36 : 0.14));
+    gr.addColorStop(1, tokAlpha(C.tide, 0.02));
+    ctx.fillStyle = gr; ctx.fillRect(x, y, w, h);
+    const isNew = it.isNew || it.tag === '新';
+    ctx.fillStyle = press ? C.brassHi : (isNew ? C.cinnabar : (locked ? tokAlpha(C.brassDim, 0.24) : tokAlpha(C.brass, 0.78)));
+    ctx.fillRect(x, y, press ? 2 : 1.5, h);
+    const bl = ctx.createLinearGradient(x, 0, x + w, 0);
+    bl.addColorStop(0, tokAlpha(C.brass, press ? 0.42 : 0.18)); bl.addColorStop(1, tokAlpha(C.brass, 0));
+    ctx.fillStyle = bl; ctx.fillRect(x, y + h - 1, w, 1);
+
+    // 左列：图标（有图则画图，无图用 Cinzel 序号）
+    const iconS = portrait ? 40 : (compact ? 28 : 36);
+    const ix = x + 14, iy = y + (h - iconS) / 2;
+    let drew = false;
+    if (!locked) {
+      if (it.p20) {
+        ctx.fillStyle = tokAlpha(C.brass, 0.10);
+        this._rrect(ctx, ix, iy, iconS, iconS, 7); ctx.fill();
+        drew = this._p20Icon(ctx, it.p20[0], it.p20[1], ix, iy, iconS, iconS, { alpha: 0.96 });
+      } else if (it.atlas) {
+        ctx.fillStyle = tokAlpha(C.brass, 0.10);
+        this._rrect(ctx, ix, iy, iconS, iconS, 7); ctx.fill();
+        drew = this._atlasDraw(ctx, it.atlas, ix, iy, iconS, iconS, { alpha: 0.96 });
+      } else if (it.img && this.images && this.images.get(it.img)) {
+        const im = this.images.get(it.img);
+        const sp = this._iconSprite(im, iconS, iconS, ICON_INK);
+        ctx.fillStyle = tokAlpha(C.brass, 0.10);
+        this._rrect(ctx, ix, iy, iconS, iconS, 7); ctx.fill();
+        ctx.save(); this._rrect(ctx, ix, iy, iconS, iconS, 7); ctx.clip();
+        ctx.globalAlpha = 0.86;
+        if (sp) ctx.drawImage(sp, ix, iy, iconS, iconS);
+        ctx.restore(); drew = !!sp;
+      }
+    }
+    let tx;
+    if (drew) {
+      tx = ix + iconS + 14;
+    } else {
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = locked ? tokAlpha(C.brassDim, 0.34) : tokAlpha(C.brass, 0.62);
+      ctx.font = `600 ${portrait ? 15 : (compact ? 12.5 : 14)}px ${FONT.data}`;
+      _snapText(ctx, String(idx + 1).padStart(2, '0'), x + 16, y + h / 2 + 5);
+      tx = x + 14 + 30;
+    }
+
+    const tagArea = portrait ? 74 : 96;
+    const textW = Math.max(60, w - (tx - x) - tagArea - 24);
+    const titleFont = portrait ? 15.5 : (compact ? 13.5 : 15.5);
+    const descFont = portrait ? 11.5 : (compact ? 10.5 : 12);
+    const name = locked ? '未收录' : (it.name || '？？？');
+    const desc = locked ? (it.hint || '在航行中遇见后翻开这一页') : (it.stats || '');
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = locked ? T.dim : T.ink;
+    ctx.font = `600 ${titleFont}px ${FONT.display}`;
+    _snapText(ctx, this._fitText(ctx, name, textW), tx, y + (compact ? 20 : Math.round(h * 0.41)));
+    ctx.fillStyle = locked ? T.faint : T.inkSoft;
+    ctx.font = `${descFont}px ${FONT.body}`;
+    _snapText(ctx, this._fitText(ctx, desc, textW), tx, y + (compact ? 37 : Math.round(h * 0.69)));
+
+    let tagTxt = locked ? '未收录' : (it.tag || '');
+    if (tagTxt) {
+      const tgX = x + w - 26;
+      ctx.textAlign = 'right';
+      ctx.fillStyle = locked ? T.faint
+        : (isNew ? C.brassHi
+          : (tagTxt === '已达成' || tagTxt === '在用' ? tokAlpha(C.brass, 0.9)
+            : (tagTxt === '已退役' || tagTxt === '未达成' || tagTxt === '未解锁' ? tokAlpha(C.cinnabarDim, 0.9) : tokAlpha(C.brass, 0.78))));
+      ctx.font = `600 ${portrait ? 11 : 10.5}px ${FONT.display}`;
+      _snapText(ctx, tagTxt, tgX, y + h / 2 + 4, tagArea - 6);
+    }
+    ctx.strokeStyle = locked ? tokAlpha(C.brassDim, 0.32) : tokAlpha(C.brass, 0.72);
+    ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const ax = x + w - 12, ay = y + h / 2;
+    ctx.beginPath(); ctx.moveTo(ax - 4, ay - 4.5); ctx.lineTo(ax + 1, ay); ctx.lineTo(ax - 4, ay + 4.5); ctx.stroke();
+    ctx.restore();
   }
 
   _contractStore() {
@@ -7399,91 +7586,20 @@ export class Menu {
   
   
   _renderNewWave(ctx, content) {
-    const T = theme();
-    
-    const rows = this._p18NewRows().filter((it) => it.group !== 'endgame');
-    const cols = content.w >= 420 ? 3 : 2;
-    const gapX = 5;
-    const gapY = content.h < 300 ? 3 : 5;
-    const rowsN = Math.ceil(rows.length / cols);
-    const headH = content.h < 220 ? 12 : 16;
-    const footH = content.h >= 230 ? 22 : 0;
-    const bodyH = content.h - headH - footH;
-    const rowH = Math.max(17, Math.floor((bodyH - (rowsN - 1) * gapY) / rowsN));
-    const colW = (content.w - gapX * (cols - 1)) / cols;
-    ctx.save();
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = T.dim;
-    ctx.font = `bold ${content.h < 220 ? 9 : 10}px ${T.font}`;
-    _snapText(ctx, `本版新增 ${rows.length} 项 · 未解锁也可预览（名称 / 定位 / 一句规则）`, content.x, content.y + 10, content.w);
-    const y0 = content.y + headH;
-    for (let i = 0; i < rows.length; i++) {
-      const it = rows[i];
-      const col = i % cols, row = Math.floor(i / cols);
-      const x = content.x + col * (colW + gapX);
-      const y = y0 + row * (rowH + gapY);
-      const cardH = rowH - 2;
-      if (y + cardH > content.y + content.h + 1) break;
-      const small = cardH < 40;
-      ctx.save();
-      this._codexCard(ctx, { x, y, w: colW, h: cardH }, { rarity: this._codexRowRarity(9, it), showRarity: cardH >= 36 && colW >= 120 });
-      ctx.fillStyle = it.isNew ? tokAlpha(C.cinnabar, 0.55) : tokAlpha(C.paperInk, 0.25);
-      ctx.fillRect(x + 1, y + 3, 1.5, Math.max(4, cardH - 6));
-      const tx = x + 7;
-      const prog = it.progress || '';
-      const progW = prog ? Math.min(colW * 0.40, content.w < 420 ? 36 : 54) : 0;
-      const nameFs = small ? 8.5 : 10;
-      const nameBase = y + (small ? Math.max(8.5, Math.min(11, cardH * 0.43)) : 12);
-      const roleFs = small ? 7 : 8;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = C.paperInk;
-      ctx.font = `bold ${nameFs}px ${T.font}`;
-      const roleW = small ? (Array.from(it.role).length * 7) : 0;
-      const nameMax = colW - 14 - (it.isNew ? 16 : 0) - (small ? roleW + 3 : 0);
-      _snapText(ctx, it.name, tx, nameBase, Math.max(24, nameMax));
-      if (small) {
-        const nw = Math.min(Math.max(24, nameMax), ctx.measureText(String(it.name)).width);
-        ctx.fillStyle = C.brassDeep;
-        ctx.font = `${roleFs}px ${T.font}`;
-        _snapText(ctx, it.role, tx + nw + 3, nameBase, roleW + 2);
-        ctx.fillStyle = C.paperInkSoft;
-        ctx.font = `${cardH < 22 ? 7 : 8}px ${T.font}`;
-        _snapText(ctx, it.rule, tx, y + cardH - 2, Math.max(20, colW - 14 - progW - 2));
-      } else {
-        ctx.fillStyle = C.brassDeep;
-        ctx.font = `8px ${T.font}`;
-        _snapText(ctx, it.role, tx, y + 22, Math.max(30, colW - 14 - (it.isNew ? 16 : 0)));
-        ctx.fillStyle = C.paperInkSoft;
-        ctx.font = `9px ${T.font}`;
-        _snapText(ctx, it.rule, tx, y + Math.min(cardH - 3, 35), Math.max(20, colW - 14 - progW - 2));
-      }
-      if (it.isNew) drawTag(ctx, '新', x + colW - 5, y + 3, { size: 7, tone: 'paper', padX: 2, h: 10, align: 'right' });
-      if (prog) {
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = it.group === 'contracts' || it.group === 'modes' ? C.cinnabarDim : C.paperInkSoft;
-        ctx.font = `${small ? 7 : 8}px ${T.font}`;
-        _snapText(ctx, prog, x + colW - 5, y + cardH - 2, progW + 4);
-      }
-      ctx.restore();
-    }
-    if (footH) {
-      const eg = (this.archive && this.archive.data && this.archive.data.endgame) || {};
-      const cs = P18_NEW.contracts.filter((id) => this._p18ContractProgress(id).seen).length;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = T.dim;
-      ctx.font = `8px ${T.font}`;
-      const fy = content.y + content.h - 10;
-      _snapText(ctx, `契约 0:35/0:55/1:10 各出现一次（80%）· 已遇 ${cs}/3 · 可接受/拒绝`, content.x, fy, content.w);
-      _snapText(ctx, `终局 结算页主动下潜 · 深渊 ${(eg.abyss && eg.abyss.runs) | 0} 次 / 海眼 ${(eg.eye && eg.eye.runs) | 0} 次 ${eg.eyeUnlocked ? '已解锁' : '通关深渊解锁'}`, content.x, fy + 10, content.w);
-    }
-    ctx.restore();
+    const all = this._p18NewRows().filter((it) => it.group !== 'endgame');
+    const rows = all.map((it) => ({
+      id: it.id, name: it.name, p20: it.p20, locked: false, isNew: it.isNew,
+      stats: `${it.role} · ${it.rule}`,
+      lore: `进度：${it.progress || '—'} · 分组：${it.group === 'contracts' ? '契约' : it.group === 'modes' ? '模式' : '新玩法'}`,
+      tag: it.progress ? String(it.progress).slice(0, 12) : (it.isNew ? '新' : ''),
+    }));
+    const eg = (this.archive && this.archive.data && this.archive.data.endgame) || {};
+    const cs = P18_NEW.contracts.filter((id) => this._p18ContractProgress(id).seen).length;
+    this._renderCodexCards(ctx, content, rows, {
+      header: `本版新增 ${rows.length} 项 · 未解锁也可预览 · 契约已遇 ${cs}/3 · 深渊 ${(eg.abyss && eg.abyss.runs) | 0} 次 / 海眼 ${(eg.eye && eg.eye.runs) | 0} 次`,
+    });
   }
 
-  
   _renderNewGameplay(ctx, content, tab) {
     const arc = (this.archive && this.archive.data) || {};
     let rows = [];
@@ -7590,75 +7706,25 @@ export class Menu {
   }
 
   _renderAchievements(ctx, content) {
-    const T = theme();
     const data = (this.archive && this.archive.data) || {};
     const got = (this.archive && this.archive.data && this.archive.data.ach) || {};
-    
     const rows = ACHIEVEMENTS.map((a) => {
       const done = !!got[a.id];
-      
       const egLayer = a.id === 'endgame_tidefloor' ? 1 : a.id === 'endgame_abyss' ? 2 : a.id === 'endgame_eye' ? 3 : 0;
       const rec = egLayer ? endgameRecordSummary(egLayer, data) : '';
       return {
-        name: a.name, img: a.img || 'evolve', locked: false,
+        id: a.id, name: a.name, locked: false,
         stats: done ? a.desc : `条件：${a.hint}`,
-        rec,
         lore: rec || (done ? '已达成' : '未达成 · 完成后自动记录'),
         hint: a.hint,
         tag: done ? '已达成' : '未达成',
-        tagColor: done ? tokAlpha(C.brass, 0.85) : tokAlpha(C.boneFaint, 0.48),
       };
     });
     const doneN = ACHIEVEMENTS.filter((a) => got[a.id]).length;
-    
-    const cols = 2;
-    const colGap = 10, rowGap = 6;
-    const headerH = 18;
-    const footerH = 48;
-    const bodyH = content.h - headerH - footerH;
-    const rowCap = content.h >= 430 ? 62 : 44;
-    const rowH = Math.max(34, Math.min(rowCap,
-      Math.floor((bodyH - 3 * rowGap) / 4)));
-    const rowsFit = Math.max(1, Math.floor((bodyH + rowGap) / (rowH + rowGap)));
-    const pageSize = Math.max(1, rowsFit * cols);
-    const pages = Math.max(1, Math.ceil(rows.length / pageSize));
-    this._achPage = Math.max(0, Math.min(pages - 1, this._achPage | 0));
-    const page = this._achPage;
-    const pageRows = rows.slice(page * pageSize, page * pageSize + pageSize);
-    this._renderCodexCards(ctx, content, pageRows, {
-      header: `已达成 ${doneN}/${rows.length} · 未达成卡面写解锁条件 · 结算页回执`,
-      footerReserve: footerH,
-      rowHOverride: rowH,
-      forceFull: true,
-      imgCap: rowH >= 54 ? 46 : 36,
+    this._achNavRects = null;
+    this._renderCodexCards(ctx, content, rows, {
+      header: `已达成 ${doneN}/${ACHIEVEMENTS.length} · 点条目看条件与记录 · 结算页回执`,
     });
-    
-    const navH = 44;
-    const navY = content.y + content.h - navH;
-    const prev = { x: content.x, y: navY, w: 56, h: navH };
-    const next = { x: content.x + content.w - 56, y: navY, w: 56, h: navH };
-    this._achNavRects = { prev, next, page, pages };
-    const drawNav = (r, label, enabled) => {
-      this._rrect(ctx, r.x, r.y, r.w, r.h, 4);
-      ctx.fillStyle = enabled ? tokAlpha(C.brass, 0.16) : tokAlpha(C.brass, 0.05);
-      ctx.fill();
-      ctx.strokeStyle = enabled ? tokAlpha(C.brass, 0.5) : tokAlpha(C.brass, 0.18);
-      ctx.lineWidth = 1;
-      this._rrect(ctx, r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 4);
-      ctx.stroke();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = enabled ? T.accent : T.faint;
-      ctx.font = `10px ${T.font}`;
-      _snapText(ctx, label, r.x + r.w / 2, r.y + r.h / 2 + 1);
-    };
-    drawNav(prev, '‹ 上一页', page > 0);
-    drawNav(next, '下一页 ›', page < pages - 1);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = T.dim;
-    ctx.font = `10px ${T.font}`;
-    _snapText(ctx, `第 ${page + 1}/${pages} 页 · 共 ${rows.length} 条`, content.x + content.w / 2, navY + navH / 2 + 1);
   }
 
   _renderAchievementsCompact(ctx, content, rows, header) {

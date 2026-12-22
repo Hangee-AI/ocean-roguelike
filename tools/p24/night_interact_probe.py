@@ -170,6 +170,37 @@ def run_vp(browser, vp_name, base):
     page.screenshot(path=str(OUT / f"interact_yard_armory_{vp_name}.png"))
     res["checks"]["yard_armory_expand"] = page.evaluate("() => !!window.__game.menu._yardExpanded")
 
+    # ---------------- 图鉴：分类翻页 + 大列表滚动 ----------------
+    page.evaluate("""() => {
+      const g = window.__game, m = g.menu;
+      m._closeModals && m._closeModals('showCodex');
+      m.showCodex = true; m.codexTab = 0;
+      m._codexScroll = 0; m._codexVel = 0;
+      m._codexOpen = null; m._codexOpenK = 0; m._codexDrawerDy = 0;
+      g.render(); g.render();
+    }""")
+    page.wait_for_timeout(80)
+    tn = page.evaluate("() => window.__game.menu._codexRects().tabNext")
+    tap(page, tn["x"] + tn["w"] / 2, tn["y"] + tn["h"] / 2)
+    tab_after_next = page.evaluate("() => window.__game.menu.codexTab")
+    tp = page.evaluate("() => window.__game.menu._codexRects().tabPrev")
+    tap(page, tp["x"] + tp["w"] / 2, tp["y"] + tp["h"] / 2)
+    tab_after_prev = page.evaluate("() => window.__game.menu.codexTab")
+    per_page = page.evaluate("() => window.__game.menu._codexRects().perPage")
+    res["checks"]["codex_tab_page"] = {"next": tab_after_next, "prev": tab_after_prev, "ok": tab_after_next == per_page and tab_after_prev == 0}
+    cr = page.evaluate("() => { const c=window.__game.menu._codexRects().content; return {x:c.x, y:c.y, w:c.w, h:c.h}; }")
+    drag(page, cr["x"] + cr["w"] * 0.5, cr["y"] + cr["h"] * 0.72, cr["x"] + cr["w"] * 0.5, cr["y"] + cr["h"] * 0.22, steps=12)
+    sc0 = page.evaluate("() => window.__game.menu._codexScroll || 0")
+    page.evaluate("() => window.__step(20)")
+    sc1 = page.evaluate("() => window.__game.menu._codexScroll || 0")
+    page.screenshot(path=str(OUT / f"interact_codex_scrolled_{vp_name}.png"))
+    page.mouse.move(cr["x"] + cr["w"] * 0.5, cr["y"] + cr["h"] * 0.5)
+    page.mouse.wheel(0, -600)
+    page.wait_for_timeout(120)
+    page.evaluate("() => window.__step(4)")
+    sc2 = page.evaluate("() => window.__game.menu._codexScroll || 0")
+    res["checks"]["codex_list_scroll"] = {"after_drag": round(sc0, 1), "after_inertia": round(sc1, 1), "after_wheel_up": round(sc2, 1), "ok": sc0 > 10 and sc1 >= sc0 and sc2 < sc0}
+
     # ---------------- 图鉴抽屉 ----------------
     page.evaluate("""() => {
       const g = window.__game, m = g.menu;
@@ -178,6 +209,7 @@ def run_vp(browser, vp_name, base):
       m.showCodex = true; m.codexTab = 0;
       m.career = Object.assign({}, m.career || {}, { seenAll: true, seenW: [], seenE: [], recent: [] });
       m._codexOpen = null; m._codexOpenK = 0; m._codexDrawerDy = 0;
+      m._codexScroll = 0; m._codexVel = 0;
       g.render(); g.render();
       const cr = m._codexCardRects || [];
       window.__card0 = cr[0] ? { x: cr[0].x + cr[0].w/2, y: cr[0].y + cr[0].h/2, id: cr[0].it.id } : null;
@@ -218,6 +250,27 @@ def run_vp(browser, vp_name, base):
         res["checks"]["codex_swipe_close"] = page.evaluate("() => window.__game.menu._codexOpen === null")
     else:
         res["checks"]["codex_open"] = {"skipped": "no card rects"}
+
+    # ---------------- 图鉴通用页签（异象）：大列表 + 抽屉 ----------------
+    page.evaluate("""() => {
+      const m = window.__game.menu;
+      m._codexSelectTab(11);
+      m._codexScroll = 0; m._codexVel = 0;
+      window.__step(2);
+      const c = (m._codexCardRects || [])[0];
+      window.__gcard = c ? { x: c.x + c.w / 2, y: c.y + c.h / 2, id: c.it.id } : null;
+    }""")
+    gc = page.evaluate("() => window.__gcard")
+    if gc:
+      tap(page, gc["x"], gc["y"])
+      page.evaluate("() => window.__step(16)")
+      gop = page.evaluate("() => { const m=window.__game.menu; return m._codexOpen ? {tab:m._codexOpen.tab, id:m._codexOpen.id} : null; }")
+      res["checks"]["codex_generic_drawer"] = {"opened": bool(gop and gop["tab"] == 11), "tab": gop["tab"] if gop else None}
+      page.screenshot(path=str(OUT / f"interact_codex_generic_drawer_{vp_name}.png"))
+      tap(page, gc["x"], gc["y"])
+      res["checks"]["codex_generic_toggle_close"] = page.evaluate("() => window.__game.menu._codexOpen === null")
+    else:
+      res["checks"]["codex_generic_drawer"] = False
 
     # ---------------- 更多面板 ----------------
     page.evaluate("""() => {

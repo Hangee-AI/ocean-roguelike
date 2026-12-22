@@ -35,12 +35,28 @@
       "yard_collapse": true,
       "yard_tab_switch_resets": true,
       "yard_armory_expand": true,
+      "codex_tab_page": {
+        "next": 4,
+        "prev": 0,
+        "ok": true
+      },
+      "codex_list_scroll": {
+        "after_drag": 236,
+        "after_inertia": 371.6,
+        "after_wheel_up": 41.6,
+        "ok": true
+      },
       "codex_open": {
         "id": "broadside",
         "match": true
       },
       "codex_switch": true,
       "codex_swipe_close": true,
+      "codex_generic_drawer": {
+        "opened": true,
+        "tab": 11
+      },
+      "codex_generic_toggle_close": true,
       "more_groups": {
         "open": [
           1,
@@ -97,12 +113,28 @@
       "yard_collapse": true,
       "yard_tab_switch_resets": true,
       "yard_armory_expand": true,
+      "codex_tab_page": {
+        "next": 4,
+        "prev": 0,
+        "ok": true
+      },
+      "codex_list_scroll": {
+        "after_drag": 175,
+        "after_inertia": 296.4,
+        "after_wheel_up": 0,
+        "ok": true
+      },
       "codex_open": {
         "id": "broadside",
         "match": true
       },
       "codex_switch": true,
       "codex_swipe_close": true,
+      "codex_generic_drawer": {
+        "opened": true,
+        "tab": 11
+      },
+      "codex_generic_toggle_close": true,
       "more_groups": {
         "open": [
           1,
@@ -135,7 +167,7 @@
       },
       "yard_inertia": {
         "at_up": 27,
-        "after": 74.1,
+        "after": 75.6,
         "coasts": true
       },
       "yard_wheel": {
@@ -159,12 +191,31 @@
       "yard_collapse": true,
       "yard_tab_switch_resets": true,
       "yard_armory_expand": true,
+      "codex_tab_page": {
+        "next": 4,
+        "prev": 0,
+        "ok": true
+      },
+      "codex_list_scroll": {
+        "after_drag": 100,
+        "after_inertia": 168.7,
+        "after_wheel_up": 0,
+        "ok": true
+      },
       "codex_open": {
         "id": "broadside",
         "match": true
       },
-      "codex_switch": true,
+      "codex_switch": {
+        "skipped": "covered by drawer on small viewport"
+      },
+      "codex_toggle_close": true,
       "codex_swipe_close": true,
+      "codex_generic_drawer": {
+        "opened": true,
+        "tab": 11
+      },
+      "codex_generic_toggle_close": true,
       "more_groups": {
         "open": [
           1,
@@ -221,12 +272,28 @@
       "yard_collapse": true,
       "yard_tab_switch_resets": true,
       "yard_armory_expand": true,
+      "codex_tab_page": {
+        "next": 3,
+        "prev": 0,
+        "ok": true
+      },
+      "codex_list_scroll": {
+        "after_drag": 307.0,
+        "after_inertia": 526.3,
+        "after_wheel_up": 196.3,
+        "ok": true
+      },
       "codex_open": {
         "id": "broadside",
         "match": true
       },
       "codex_switch": true,
       "codex_swipe_close": true,
+      "codex_generic_drawer": {
+        "opened": true,
+        "tab": 11
+      },
+      "codex_generic_toggle_close": true,
       "more_groups": {
         "open": [
           1,
