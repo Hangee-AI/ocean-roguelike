@@ -743,48 +743,107 @@ export class Menu {
   _layoutMore() {
     const w = this.w, h = this.h;
     const portrait = this._portrait;
-    const pw = Math.min(portrait ? w - 24 : 640, w - 24);
-    const ph = Math.min(h - 28, portrait ? 520 : 420);
+    const pw = Math.min(portrait ? w - 24 : 680, w - 24);
+    const ph = Math.min(h - 28, portrait ? 560 : 480);
     const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
     this._morePanel = p;
     this._moreClose = { x: p.x + p.w - 46, y: p.y + 12, w: 30, h: 30 };
-    const items = [
-      ['codex', '航海图鉴'], ['lobby', '联机大厅'],
-      ['boss_rush', '海王试炼'], ['daily_tide', '每日潮汐'],
-      ['ship', '船型与船阶'], ['mode', '模式选择'],
-      ['daily', '今日目标'], ['today', '最佳记录'],
-      ['help', '航海须知'], ['settings', '设置'],
-    ];
-    const pad = portrait ? 18 : 24;
-    const headH = portrait ? 74 : 86;
-    const cols = 2;
-    const gapX = 10, gapY = 8;
-    const rows = Math.ceil(items.length / cols);
-    const top = p.y + headH;
-    const bottom = p.y + p.h - pad;
-    const rowH = Math.max(44, Math.min(58, Math.floor((bottom - top - gapY * (rows - 1)) / rows)));
-    const cw = (p.w - pad * 2 - gapX) / cols;
-    this._moreRows = items.map(([id, label], i) => ({
-      id, label,
-      x: p.x + pad + (i % cols) * (cw + gapX),
-      y: top + Math.floor(i / cols) * (rowH + gapY),
-      w: cw, h: rowH,
-    }));
+    const pad = portrait ? 20 : 28;
+    const headH = portrait ? 90 : 96;
+    this._moreView = { x: p.x + pad, y: p.y + headH, w: p.w - pad * 2 - 8, h: Math.max(60, p.h - headH - (portrait ? 14 : 18)) };
+    if (!this._moreOpenT) { this._moreOpenT = [1, 0]; this._moreGroupK = [1, 0]; }
+    if (typeof this._moreScroll !== 'number') this._moreScroll = 0;
+    this._moreVel = this._moreVel || 0;
+    this._moreClampScroll();
   }
 
-  
-  
+  _moreGroups() {
+    return [
+      { key: 'g0', title: '航 行', items: [
+        ['lobby', '联机大厅', '呼号相认 · 六位房号'], ['boss_rush', '海王试炼', '逐位挑战海王'],
+        ['daily_tide', '每日潮汐', '今日潮汐合约'], ['mode', '模式选择', '标准与各试炼'],
+      ] },
+      { key: 'g1', title: '记 录 与 设 置', items: [
+        ['codex', '航海图鉴', '旧册与新篇'], ['ship', '船型与船阶', '五艘船与升阶'],
+        ['daily', '今日目标', '每日三项目标'], ['today', '最佳记录', '战绩与航历'],
+        ['help', '航海须知', '操作与规则'], ['settings', '设置', '画面 · 声音 · 辅助'],
+      ] },
+    ];
+  }
+  _moreMetrics() {
+    const vh = this._moreView ? this._moreView.h : 360;
+    const short = vh < 300;
+    return { headH: short ? 34 : 38, itemH: short ? 40 : 46, gap: 2, gGap: short ? 6 : 10 };
+  }
+  _moreTargetH() {
+    const groups = this._moreGroups();
+    const M = this._moreMetrics();
+    let y = 0;
+    groups.forEach((g, gi) => {
+      y += M.headH;
+      if ((this._moreOpenT || [])[gi]) y += g.items.length * (M.itemH + M.gap);
+      y += M.gGap;
+    });
+    return Math.max(0, y - M.gGap);
+  }
+  _moreClampScroll() {
+    const v = this._moreView;
+    if (!v) return;
+    const max = Math.max(0, this._moreTargetH() - v.h);
+    this._moreScroll = Math.max(0, Math.min(max, this._moreScroll || 0));
+  }
+  _moreDragBy(step) {
+    this._moreScroll = (this._moreScroll || 0) - step;
+    this._moreVel = 0;
+    this._moreClampScroll();
+  }
+  _moreFlow() {
+    const v = this._moreView;
+    const groups = this._moreGroups();
+    const out = { groups: [], heads: [], rows: [], contentH: 0 };
+    if (!v) return out;
+    const M = this._moreMetrics();
+    const baseH = M.headH, itemH = M.itemH, gap = M.gap, gGap = M.gGap;
+    const sc = this._moreScroll || 0;
+    const ks = this._moreGroupK || [1, 0];
+    const opens = this._moreOpenT || [1, 0];
+    let y = -sc;
+    groups.forEach((g, gi) => {
+      const kk = Math.max(0, Math.min(1, ks[gi] == null ? (opens[gi] ? 1 : 0) : ks[gi]));
+      const head = { gi, id: g.key, title: g.title, n: g.items.length, open: !!opens[gi], k: kk, x: v.x, y: v.y + y, w: v.w, h: baseH };
+      out.heads.push(head);
+      y += baseH;
+      const clipH = g.items.length * (itemH + gap) * kk;
+      const rows = [];
+      g.items.forEach((it, ii) => {
+        const ry = y + ii * (itemH + gap);
+        if (ry + itemH > y + clipH + 2) return;
+        const row = { id: it[0], label: it[1], sub: it[2], x: v.x, y: v.y + ry, w: v.w, h: itemH, gi };
+        rows.push(row);
+        if (ry + itemH <= y + clipH + 1 && row.y >= v.y - 2 && row.y + row.h <= v.y + v.h + 2) out.rows.push(row);
+      });
+      out.groups.push({ gi, head, rows, clipY: v.y + y, clipH, x: v.x, w: v.w });
+      y += g.items.length * (itemH + gap) + gGap;
+      out.contentH = Math.max(0, y - gGap);
+    });
+    return out;
+  }
+
   _layoutYard() {
     const w = this.w, h = this.h;
     const allIds = Object.keys(this.meta.table);
-    // 渐进披露：船坞分两页签（改造 / 武库），一屏最多 5–9 项，不再 14 项铺满
+    // 渐进披露：船坞分两页签（改造 / 武库），列表单列可滚动，点条目展开详情
     const baseIds = allIds.filter((id) => !id.endsWith('Unlock'));
     const armIds = allIds.filter((id) => id.endsWith('Unlock'));
     this._yardTabDefs = [['改造', baseIds.length], ['武库', armIds.length]];
     if (this._yardTab == null) this._yardTab = 0;
     const ids = this._yardTab === 1 ? armIds : baseIds;
+    this._yardIds = ids;
+    if (this._yardExpanded && ids.indexOf(this._yardExpanded) < 0) { this._yardExpanded = null; this._yardExpK = 0; }
+    if (this._yardScroll == null) this._yardScroll = 0;
+    if (this._yardVel == null) this._yardVel = 0;
     if (this._portrait) {
-      // 长夜灯下 · 竖屏船坞：标题 / 页签 / 遗物读数各占一行，不再互相压叠
+      // 长夜灯下 · 竖屏船坞：标题 / 页签 / 遗物读数各占一行，列表区固定高度内可滑动
       const p = { x: 12, y: 12, w: w - 24, h: h - 24 };
       const pad = 20;
       const short = h < 700;
@@ -798,63 +857,192 @@ export class Menu {
         id: `yardTab${i}`, tab: i, label, n,
         x: tabX0 + i * tabW, y: tabY, w: tabW, h: 30,
       }));
+      let top, bottom;
       if (short) {
         this._yardMasteryBox = { x: p.x + pad, y: p.y + 62, w: p.w - pad * 2, h: 122 };
         this._yardUnlockBox = { x: p.x + pad, y: p.y + 188, w: p.w - pad * 2, h: 52 };
-        const top = p.y + 244, bottom = p.y + p.h - 12;
-        const cols = 2, gapX = 8, gapY = 3;
-        const rows = Math.ceil(ids.length / cols);
-        const cw = (p.w - pad * 2 - gapX) / cols;
-        const rowH = Math.max(42, Math.min(72, Math.floor((bottom - top - gapY * (rows - 1)) / rows)));
-        this._yardCols = cols;
-        this._yardCompact = true;
-        this._yardRows = ids.map((id, i) => ({
-          id,
-          x: p.x + pad + (i % cols) * (cw + gapX),
-          y: top + Math.floor(i / cols) * (rowH + gapY),
-          w: cw, h: rowH,
-        }));
-        return;
+        top = p.y + 244; bottom = p.y + p.h - 14;
+      } else {
+        this._yardMasteryBox = { x: p.x + pad, y: p.y + 150, w: p.w - pad * 2, h: 164 };
+        this._yardUnlockBox = { x: p.x + pad, y: p.y + 320, w: p.w - pad * 2, h: 56 };
+        top = p.y + 384; bottom = p.y + p.h - 26;
       }
-      this._yardMasteryBox = { x: p.x + pad, y: p.y + 150, w: p.w - pad * 2, h: 164 };
-      this._yardUnlockBox = { x: p.x + pad, y: p.y + 320, w: p.w - pad * 2, h: 56 };
-      const top = p.y + 384, bottom = p.y + p.h - 24;
-      this._yardCols = 1;
-      const gap = 2;
-      const rowH = Math.max(44, Math.min(60, Math.floor((bottom - top - (ids.length - 1) * gap) / ids.length)));
-      this._yardCompact = rowH < 50;
-      this._yardRows = ids.map((id, i) => ({ id, x: p.x + pad, y: top + i * (rowH + gap), w: p.w - pad * 2, h: rowH }));
+      this._yardCompact = short;
+      this._yardRowH = short ? 56 : 88;
+      this._yardGap = short ? 6 : 10;
+      this._yardDetailH = 132;
+      this._yardView = { x: p.x + pad, y: top, w: p.w - pad * 2 - 8, h: Math.max(40, bottom - top) };
+      this._yardClampScroll();
       return;
     }
-    const cols = this._yardTab === 0 ? 1 : 2;
-    this._yardCols = cols;
     const compact = h < 560;
     const pw = Math.min(compact ? 760 : 1000, w - (compact ? 40 : 64));
-    const phh = Math.min(compact ? 500 : 620, h - (compact ? 20 : 56));
+    const phh = Math.min(compact ? 460 : 540, h - (compact ? 20 : 64));
     const p = { x: (w - pw) / 2, y: (h - phh) / 2, w: pw, h: phh };
     const rail = compact ? 246 : 300;
     const pad = compact ? 16 : 30;
-    this._yardMasteryBox = compact
-      ? { x: p.x + pad, y: p.y + 130, w: rail - pad * 2, h: 114 }
-      : { x: p.x + pad, y: p.y + 198, w: rail - pad * 2, h: 172 };
-    this._yardUnlockBox = compact
-      ? { x: p.x + pad, y: p.y + 246, w: rail - pad * 2, h: 54 }
-      : { x: p.x + pad, y: p.y + 376, w: rail - pad * 2, h: 72 };
-    const x0 = p.x + rail + pad, x1 = p.x + p.w - pad;
-    const top = p.y + (compact ? 62 : 104);
-    const bottom = p.y + p.h - (compact ? 24 : 40);
-    const gapX = 12, gapY = compact ? 5 : 12;
-    const rows = Math.ceil(ids.length / cols);
-    const rowH = Math.max(compact ? 30 : 52, Math.min(compact ? 52 : 78, Math.floor((bottom - top - (rows - 1) * gapY) / rows)));
-    const cw = (x1 - x0 - gapX * (cols - 1)) / cols;
     this._yardPanel = p;
     this._yardRail = rail;
     this._yardCompact = compact;
-    this._yardRows = ids.map((id, i) => ({ id, x: x0 + (i % cols) * (cw + gapX), y: top + Math.floor(i / cols) * (rowH + gapY), w: cw, h: rowH }));
+    this._yardMasteryBox = compact
+      ? { x: p.x + pad, y: p.y + 130, w: rail - pad * 2, h: 114 }
+      : { x: p.x + pad, y: p.y + 194, w: rail - pad * 2, h: 148 };
+    this._yardUnlockBox = compact
+      ? { x: p.x + pad, y: p.y + 246, w: rail - pad * 2, h: 54 }
+      : { x: p.x + pad, y: p.y + 350, w: rail - pad * 2, h: 62 };
+    const x0 = p.x + rail + pad, x1 = p.x + p.w - pad;
+    const top = p.y + (compact ? 62 : 104);
+    const bottom = p.y + p.h - (compact ? 22 : 30);
+    this._yardRowH = compact ? 72 : 84;
+    this._yardGap = compact ? 8 : 12;
+    this._yardDetailH = compact ? 112 : 126;
+    this._yardView = { x: x0, y: top, w: x1 - x0 - 8, h: Math.max(40, bottom - top) };
     this._yardClose = { x: p.x + p.w - 48, y: p.y + 18, w: 30, h: 30 };
     this._yardTabs = this._yardTabDefs.map(([label, n], i) => ({
       id: `yardTab${i}`, tab: i, label, n, x: p.x + rail + pad + i * 92, y: p.y + (compact ? 16 : 28), w: 88, h: 32,
     }));
+    this._yardClampScroll();
+  }
+
+  // —— 船坞滚动 / 展开数据流（内容坐标 = 屏幕坐标，仅随 _yardScroll 平移）——
+  _yardContentH() {
+    const n = (this._yardIds || []).length;
+    if (!n) return 0;
+    const baseH = this._yardRowH || 52, gap = this._yardGap || 4, detailH = this._yardDetailH || 118;
+    let extra = 0;
+    if (this._yardExpanded) {
+      const k = this._yardExpK == null ? 1 : this._yardExpK;
+      extra = Math.round(detailH * (1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3)));
+    }
+    return n * baseH + (n - 1) * gap + extra;
+  }
+  _yardClampScroll() {
+    const v = this._yardView;
+    if (!v) return;
+    const max = Math.max(0, this._yardContentH() - v.h);
+    let sc = typeof this._yardScroll === 'number' ? this._yardScroll : 0;
+    if (sc < 0) sc = 0;
+    if (sc > max) sc = max;
+    this._yardScroll = sc;
+  }
+  _yardDragBy(step) {
+    this._yardScroll = (this._yardScroll || 0) - step;
+    this._yardVel = 0;
+    this._yardClampScroll();
+  }
+  _yardRowsFlow() {
+    const rows = [];
+    const v = this._yardView;
+    const ids = this._yardIds || [];
+    if (!v) return { rows, contentH: 0 };
+    const baseH = this._yardRowH || 52, gap = this._yardGap || 4, detailH = this._yardDetailH || 118;
+    const sc = this._yardScroll || 0;
+    let y = -sc;
+    for (const id of ids) {
+      const exp = this._yardExpanded === id;
+      let extra = 0;
+      if (exp) {
+        const k = this._yardExpK == null ? 1 : this._yardExpK;
+        extra = Math.round(detailH * (1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3)));
+      }
+      rows.push({ id, x: v.x, y: v.y + y, w: v.w, h: baseH + extra, baseH, exp, extra });
+      y += baseH + extra + gap;
+    }
+    return { rows, contentH: Math.max(0, y - gap) };
+  }
+  _yardActionGeom(r) {
+    const bh = 38;
+    if (r.w < 380) {
+      // 竖屏窄行：详情文字占满整行，动作按钮放到文字下方
+      return { x: r.x + 16, y: r.y + r.baseH + 82, w: Math.min(196, r.w - 32), h: bh };
+    }
+    const bw = this._yardCompact ? 106 : 132;
+    return { x: r.x + r.w - 14 - bw, y: r.y + r.baseH + Math.max(6, (this._yardDetailH - bh) / 2 - 2), w: bw, h: bh };
+  }
+  _yardEnsureVisible(id) {
+    const v = this._yardView;
+    const ids = this._yardIds || [];
+    const idx = ids.indexOf(id);
+    if (!v || idx < 0) return;
+    const baseH = this._yardRowH || 52, gap = this._yardGap || 4, detailH = this._yardDetailH || 118;
+    const topAbs = idx * (baseH + gap);
+    const botAbs = topAbs + baseH + detailH;
+    let sc = this._yardScroll || 0;
+    if (botAbs > sc + v.h - 4) sc = botAbs - v.h + 4;
+    if (topAbs < sc) sc = topAbs;
+    this._yardScroll = sc;
+    this._yardClampScroll();
+  }
+  _yardPerText(per, lv) {
+    if (per < 1) return `+${Math.round(per * lv * 100)}%`;
+    return `+${+(per * lv).toFixed(2)}`;
+  }
+  // 手风琴点击：先判展开区的动作按钮，再判行头展开/收起
+  _yardTap(x, y) {
+    const v = this._yardView;
+    if (!v) return false;
+    const flow = this._yardRowsFlow();
+    const exp = this._yardExpanded ? flow.rows.find((r) => r.id === this._yardExpanded) : null;
+    if (exp && (this._yardExpK == null || this._yardExpK > 0.55)) {
+      const a = this._yardActionGeom(exp);
+      if (hitBox(a, x, y, 0, 18)) {
+        this._yardVel = 0;
+        this._yardPerform(exp.id);
+        return true;
+      }
+    }
+    if (y >= v.y - 2 && y <= v.y + v.h + 2 && x >= v.x - 8 && x <= v.x + v.w + 12) {
+      for (const r of flow.rows) {
+        if (y >= r.y && y <= r.y + r.h && x >= r.x && x <= r.x + r.w) {
+          if (r.exp) { this._yardExpanded = null; this._yardExpK = 0; }
+          else { this._yardExpanded = r.id; this._yardExpK = 0; this._yardEnsureVisible(r.id); }
+          this._yardVel = 0;
+          this._tapFeedback(`yardRow_${r.id}`);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  _yardPerform(id) {
+    if (this.meta.isMax(id) && id.endsWith('Unlock')) {
+      const wid = id.replace('Unlock', '');
+      const st = this.meta.toggleEquip(wid);
+      const maxN = (CONFIG.buildFocus && CONFIG.buildFocus.loadoutMax) || 2;
+      this._yardMsg = st === 'full'
+        ? `出海装备最多 ${maxN} 件`
+        : st === true ? '已装上船' : st === false ? '已卸下' : '';
+      this._tapFeedback(`yardAct_${id}`);
+      this._playSfx('ui_btn');
+    } else if (this.meta.buy(id)) {
+      const u = this.meta.table[id] || {};
+      const nm = u.name || '改造';
+      const lvl = this.meta.level(id);
+      const max = u.max || 1;
+      const isUnlock = id.endsWith('Unlock');
+      let sub = '';
+      if (isUnlock) {
+        const wid = id.replace('Unlock', '');
+        const wname = (CONFIG.weapons[wid] && CONFIG.weapons[wid].name) || nm;
+        sub = `武器「${wname}」可出海携带 · 点击切换出海装备`;
+      } else if (lvl >= max) {
+        sub = `已满级 · ${u.desc || '效果全部生效'}`;
+      } else {
+        const nextCost = (u.cost && u.cost[lvl]) || 0;
+        sub = `下一级 Lv${lvl + 1}/${max}：${u.desc || ''} · 还需 ${nextCost} 遗物`;
+      }
+      this._unlockToast = {
+        text: isUnlock ? `已解锁 · ${nm}` : `${nm} · Lv ${lvl}/${max}`,
+        sub, t: 2.8, age: 0,
+      };
+      this._playSfx(isUnlock ? 'item' : 'levelup');
+      this._yardMsg = '';
+      this._tapFeedback(`yardAct_${id}`);
+    } else if (this.meta.isMax(id)) {
+      this._yardMsg = '该改造已满级';
+    } else {
+      this._yardMsg = `遗物不足 · 还差 ${Math.max(0, this.meta.cost(id) - this.meta.relics)}`;
+    }
   }
 
   _renderYardTabs(ctx, T) {
@@ -935,6 +1123,48 @@ export class Menu {
     if (this.rematchPending && this.onlineRoom && this.onlineRoom.status === 'playing') {
       this.rematchPending = false;
     }
+    // 长夜灯下 · 可滑动界面：惯性滚动、手风琴展开、图鉴抽屉滑入
+    const dtMs = Math.max(0, Math.min(0.05, dt || 0));
+    if (this.showShipyard && this._yardView) {
+      if (!this._rawDrag && Math.abs(this._yardVel || 0) > 0.05) {
+        const before = this._yardScroll || 0;
+        this._yardScroll = before + this._yardVel;
+        this._yardClampScroll();
+        if ((this._yardScroll || 0) === before) this._yardVel = 0;
+        else this._yardVel *= Math.exp(-dtMs * 5.2);
+      }
+      if (this._yardExpanded) {
+        if (this._yardExpK == null) this._yardExpK = 1;
+        else if (this._yardExpK < 1) this._yardExpK = Math.min(1, this._yardExpK + dtMs / 0.16);
+      }
+    } else { this._yardVel = 0; }
+    if (this.showMore && this._moreView) {
+      if (!this._rawDrag && Math.abs(this._moreVel || 0) > 0.05) {
+        const before = this._moreScroll || 0;
+        this._moreScroll = before + this._moreVel;
+        this._moreClampScroll();
+        if ((this._moreScroll || 0) === before) this._moreVel = 0;
+        else this._moreVel *= Math.exp(-dtMs * 5.2);
+      }
+      // 分组折叠/展开动画
+      const gk = this._moreGroupK || (this._moreGroupK = [1, 0]);
+      const gt = this._moreOpenT || (this._moreOpenT = [1, 0]);
+      for (let i = 0; i < 2; i++) {
+        const tgt = gt[i] ? 1 : 0;
+        if (Math.abs(gk[i] - tgt) > 0.01) gk[i] += (tgt - gk[i]) * Math.min(1, dtMs * 16);
+        else gk[i] = tgt;
+      }
+    } else { this._moreVel = 0; }
+    if (this.showCodex) {
+      const open = this._codexOpen && this.codexTab < 4;
+      if (open) this._codexOpenK = Math.min(1, (this._codexOpenK || 0) + dtMs / 0.16);
+      else this._codexOpenK = 0;
+      // 抽屉下拉回弹
+      if (this._codexDrawerDy) {
+        if (!this._rawDrag) this._codexDrawerDy *= Math.exp(-dtMs * 14);
+        if (Math.abs(this._codexDrawerDy) < 0.5) this._codexDrawerDy = 0;
+      }
+    }
   }
 
   
@@ -952,6 +1182,73 @@ export class Menu {
 
   _tapFeedback(id) {
     this.pressed = { id, t: 0.14 };
+  }
+
+  // 长夜灯下 · 统一手势：按下记录起点，移动超过 7px 视为拖动（只滚动，不触发点击），抬手带惯性
+  onRawStart(x, y, id) {
+    const sa = this.safe || { top: 0, left: 0 };
+    const px = x - sa.left, py = y - sa.top;
+    this._raw = { x0: px, y0: py, lx: px, ly: py, tl: Date.now(), moved: false, vy: 0, id };
+    this._rawDrag = false;
+  }
+  onRawMove(x, y, id) {
+    const g = this._raw; if (!g) return;
+    const sa = this.safe || { top: 0, left: 0 };
+    const px = x - sa.left, py = y - sa.top;
+    const dx = px - g.x0, dy = py - g.y0;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (!g.moved && dist > 7) { g.moved = true; this._rawDrag = true; }
+    const now = Date.now();
+    const dt = Math.max(8, now - g.tl);
+    const step = py - g.ly;
+    if (g.moved) {
+      g.vy = (g.vy || 0) * 0.5 + (step / dt * 16) * 0.5;
+      if (this.showShipyard && this._yardView) this._yardDragBy(step);
+      else if (this.showMore && this._moreView) this._moreDragBy(step);
+      else if (this.showCodex && this._codexOpen && this.codexTab < 4) {
+        // 图鉴抽屉：向下拉动跟随，上推不跟手
+        this._codexDrawerDy = Math.max(0, Math.min(120, (this._codexDrawerDy || 0) + step));
+      }
+    }
+    g.lx = px; g.ly = py; g.tl = now;
+  }
+  onRawEnd(x, y, id) {
+    const g = this._raw; this._raw = null; this._rawDrag = false;
+    if (!g) return false;
+    if (!g.moved) return false;
+    if (this.showShipyard && this._yardView) {
+      const v = -Math.max(-44, Math.min(44, (g.vy || 0) * 0.9));
+      if (Math.abs(v) > 1.2) this._yardVel = v;
+    } else if (this.showMore && this._moreView) {
+      const v = -Math.max(-44, Math.min(44, (g.vy || 0) * 0.9));
+      if (Math.abs(v) > 1.2) this._moreVel = v;
+    } else if (this.showCodex && this._codexOpen && (this._codexDrawerDy || 0) > 46) {
+      this._codexOpen = null;
+      this._codexDrawerDy = 0;
+      this._codexOpenK = 0;
+    }
+    return true;
+  }
+  onWheel(dx, dy, cx, cy) {
+    if (this.showShipyard && this._yardView && this._yardPanel) {
+      const v = this._yardView, p = this._yardPanel;
+      if (cx >= p.x && cx <= p.x + p.w && cy >= v.y - 6 && cy <= v.y + v.h + 6) {
+        this._yardScroll = (this._yardScroll || 0) + dy * 0.55;
+        this._yardVel = 0;
+        this._yardClampScroll();
+        return true;
+      }
+    }
+    if (this.showMore && this._moreView && this._morePanel) {
+      const v = this._moreView, p = this._morePanel;
+      if (cx >= p.x && cx <= p.x + p.w && cy >= v.y && cy <= v.y + v.h) {
+        this._moreScroll = (this._moreScroll || 0) + dy * 0.55;
+        this._moreVel = 0;
+        this._moreClampScroll();
+        return true;
+      }
+    }
+    return false;
   }
 
   
@@ -1236,51 +1533,16 @@ export class Menu {
     if (this.showShipyard) {
       for (const tb of (this._yardTabs || [])) {
         if (hitBox(tb, x, y, 4, 36)) {
-          if (this._yardTab !== tb.tab) { this._yardTab = tb.tab; this._layoutYard(); this._tapFeedback(tb.id); }
-          return null;
-        }
-      }
-      for (const r of this._yardRows) {
-        if (hitBox(r, x, y, 0, 44)) {
-          
-          if (this.meta.isMax(r.id) && r.id.endsWith('Unlock')) {
-            const wid = r.id.replace('Unlock', '');
-            const st = this.meta.toggleEquip(wid);
-            const maxN = (CONFIG.buildFocus && CONFIG.buildFocus.loadoutMax) || 2;
-            this._yardMsg = st === 'full'
-              ? `出海装备最多 ${maxN} 件`
-              : st === true ? '已装上船' : st === false ? '已卸下' : '';
-          } else if (this.meta.buy(r.id)) {
-            const u = this.meta.table[r.id] || {};
-            const nm = u.name || '改造';
-            const lvl = this.meta.level(r.id);
-            const max = u.max || 1;
-            const isUnlock = r.id.endsWith('Unlock');
-            let sub = '';
-            if (isUnlock) {
-              const wid = r.id.replace('Unlock', '');
-              const wname = (CONFIG.weapons[wid] && CONFIG.weapons[wid].name) || nm;
-              sub = `武器「${wname}」可出海携带 · 点击切换出海装备`;
-            } else if (lvl >= max) {
-              sub = `已满级 · ${u.desc || '效果全部生效'}`;
-            } else {
-              const nextCost = (u.cost && u.cost[lvl]) || 0;
-              sub = `下一级 Lv${lvl + 1}/${max}：${u.desc || ''} · 还需 ${nextCost} 遗物`;
-            }
-            this._unlockToast = {
-              text: isUnlock ? `已解锁 · ${nm}` : `${nm} · Lv ${lvl}/${max}`,
-              sub, t: 2.8, age: 0,
-            };
-            this._playSfx(isUnlock ? 'item' : 'levelup');
-            this._yardMsg = '';
-          } else if (this.meta.isMax(r.id)) {
-            this._yardMsg = '该改造已满级';
-          } else {
-            this._yardMsg = `遗物不足 · 还差 ${Math.max(0, this.meta.cost(r.id) - this.meta.relics)}`;
+          if (this._yardTab !== tb.tab) {
+            this._yardTab = tb.tab;
+            this._yardExpanded = null; this._yardExpK = 0;
+            this._yardScroll = 0; this._yardVel = 0;
+            this._layoutYard(); this._tapFeedback(tb.id);
           }
           return null;
         }
       }
+      if (this._yardTap(x, y)) return null;
       const inClose = hitBox(this._yardClose, x, y, 0, 44);
       const p = this._yardPanel;
       const inPanel = x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
@@ -1316,6 +1578,7 @@ export class Menu {
         if (b.id === 'codex') {
           this._closeModals('showCodex');
           this.showCodex = true;
+          this._codexOpen = null; this._codexOpenK = 0; this._codexDrawerDy = 0;
           try { this.career = Career.load(); } catch (e) {  }
           try { this.archive.reload(); } catch (e) {  }
           return null;
@@ -1324,6 +1587,8 @@ export class Menu {
         if (b.id === 'shipyard') {
           this._closeModals('showShipyard');
           this.showShipyard = true;
+          this._yardExpanded = null; this._yardExpK = 0;
+          this._yardScroll = 0; this._yardVel = 0;
           this._yardMsg = '';
           this._warmP20('ships');
           try { this.career = Career.load(); } catch (e) {  }
@@ -1333,7 +1598,7 @@ export class Menu {
         }
         if (b.id === 'daily') { this._closeModals('showDaily'); this.showDaily = true; this.dailyMsg = ''; this._layoutDaily(); return null; }
         if (b.id === 'today') { this._closeModals('showBoard'); this.showBoard = true; return null; }
-        if (b.id === 'more') { this._closeModals('showMore'); this.showMore = true; this._layoutMore(); return null; }
+        if (b.id === 'more') { this._closeModals('showMore'); this.showMore = true; this._moreScroll = 0; this._moreVel = 0; this._layoutMore(); return null; }
         return null; 
       }
     }
@@ -3108,16 +3373,16 @@ export class Menu {
         if (shipInfo) {
           const stage = this._shipStage();
           const sp = this._shipStageProgress();
-          const boxS = 110;
-          const sx = p.x + rail - pad - boxS - 14, sy = p.y + p.h - 164;
+          const boxS = 92;
+          const sx = p.x + rail - pad - boxS - 10, sy = p.y + p.h - 10 - boxS - 30;
           this._drawShipStage(ctx, shipInfo, stage, { x: sx, y: sy, w: boxS, h: boxS }, { alpha: 0.96 });
           ctx.textAlign = 'center';
           ctx.fillStyle = T.accentA(0.8);
           ctx.font = `10px ${T.font}`;
-          _snapText(ctx, `当前 · ${shipInfo.name} 第 ${stage} 阶 ${SHIP_STAGE_NAMES[stage]}`, sx + boxS / 2, sy + boxS + 14, boxS + 40);
+          _snapText(ctx, `当前 · ${shipInfo.name} 第 ${stage} 阶 ${SHIP_STAGE_NAMES[stage]}`, sx + boxS / 2, sy + boxS + 13, boxS + 44);
           ctx.fillStyle = T.dim;
           ctx.font = `9px ${T.font}`;
-          _snapText(ctx, this._fitText(ctx, sp.text, boxS + 60), sx + boxS / 2, sy + boxS + 27, boxS + 60);
+          _snapText(ctx, this._fitText(ctx, sp.text, boxS + 56), sx + boxS / 2, sy + boxS + 26, boxS + 56);
         }
       } else {
         const shipInfo = this.ships[this.selectedShip];
@@ -3139,120 +3404,242 @@ export class Menu {
       this._renderYardUnlockProgress(ctx, T, this._yardUnlockBox, compact);
     }
 
-    const portrait = this._portrait;
-    for (const r of this._yardRows) {
-      const u = this.meta.table[r.id];
-      const lv = this.meta.level(r.id);
-      const maxed = this.meta.isMax(r.id);
-      const cost = maxed ? 0 : this.meta.cost(r.id);
-      const afford = !maxed && this.meta.relics >= cost;
-      const press = this.pressed && this.pressed.id === r.id;
-      ctx.save();
-      if (press) ctx.translate(0, 1);
-      if (this._yardCols === 2 && this._portrait) {
-        this._card(ctx, r.x, r.y, r.w, r.h, { active: afford, alpha: maxed ? 0.72 : 1 });
-        const nameTxt2 = u.max > 1 ? `${u.name} ${lv}/${u.max}` : u.name;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = maxed ? E1.dim : E1.ink;
-        ctx.font = `bold 11px ${T.font}`;
-        _snapText(ctx, nameTxt2, r.x + 10, r.y + r.h * 0.34, r.w - 20);
-        ctx.font = `10px ${T.font}`;
-        if (maxed) {
-          const isUnlock = r.id.endsWith('Unlock');
-          const wid = isUnlock ? r.id.replace('Unlock', '') : '';
-          const equipped = isUnlock && this.meta.isEquipped(wid);
-          ctx.textAlign = 'left';
-          ctx.fillStyle = equipped ? E1.accent : E1.note;
-          _snapText(ctx, isUnlock ? (equipped ? '出海携带' : '点击装上') : (u.max === 1 ? '已解锁' : '已满级'), r.x + 10, r.y + r.h * 0.68, r.w - 20);
-        } else {
-          ctx.textAlign = 'left';
-          ctx.fillStyle = afford ? E1.paper : E1.dim;
-          _snapText(ctx, `${cost} 遗物`, r.x + 10, r.y + r.h * 0.68, r.w - 58);
-          ctx.textAlign = 'right';
-          ctx.fillStyle = afford ? E1.accent : E1.note;
-          ctx.font = `9px ${T.font}`;
-          const rightTxt = afford ? (u.max === 1 ? '解锁' : '升级') : `差${cost - this.meta.relics}`;
-          _snapText(ctx, rightTxt, r.x + r.w - 8, r.y + r.h * 0.68, 48);
-        }
-        ctx.restore();
-        continue;
-      }
-      this._card(ctx, r.x, r.y, r.w, r.h, { active: afford, alpha: maxed ? 0.72 : 1 });
-      const compact = r.h < 56;
-      const tight = compact && r.h < 42;
-      const iconS = tight ? 22 : compact ? 24 : 30;
-      const ix = r.x + 14;
-      const iy = r.y + (r.h - iconS) / 2;
-      ctx.fillStyle = T.dark ? tokAlpha(C.brass, 0.10) : tokAlpha(C.waveDim, 0.06);
-      this._rrect(ctx, ix, iy, iconS, iconS, 7); ctx.fill();
-      this._glyph(ctx, 'relic', ix + iconS / 2, iy + iconS / 2, iconS * 0.52, afford ? T.accent : T.dim, 1.2);
-
-      const tx = ix + iconS + 12;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = maxed ? T.faint : T.inkSoft;
-      ctx.font = `bold ${compact ? 12 : 14}px ${T.font}`;
-      
-      const nameTxt = u.max > 1 ? `${u.name} ${lv}/${u.max}` : u.name;
-      _snapText(ctx, nameTxt, tx, r.y + (tight ? 15 : compact ? 22 : 27));
-      
-      const pipY = r.y + (compact ? 34 : 44);
-      if (!compact) {
-        for (let i = 0; i < u.max; i++) {
-          ctx.beginPath();
-          ctx.fillStyle = i < lv ? T.accent : T.lineA(0.25);
-          ctx.arc(tx + 4 + i * 13, pipY - 2, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      ctx.fillStyle = T.dim;
-      ctx.font = `${compact ? 10 : 11}px ${T.font}`;
-      _snapText(ctx, u.desc, tx, r.y + (tight ? 30 : compact ? 38 : (r.h - 12)));
-
-      ctx.textAlign = 'right';
-      if (maxed) {
-        const isUnlock = r.id.endsWith('Unlock');
-        const wid = isUnlock ? r.id.replace('Unlock', '') : '';
-        const equipped = isUnlock && this.meta.isEquipped(wid);
-        ctx.fillStyle = equipped ? T.accent : E1.accentA(0.82);
-        ctx.font = `bold ${compact ? 10 : 12}px ${T.font}`;
-        _snapText(ctx, isUnlock ? (equipped ? '出海携带' : '点击装上') : (u.max === 1 ? '已解锁' : '已满级'),
-          r.x + r.w - 14, r.y + r.h / 2 + 3);
-        if (isUnlock) {
-          
-          ctx.fillStyle = equipped ? T.accent : T.lineA(0.35);
-          ctx.beginPath();
-          ctx.arc(r.x + r.w - 14, r.y + (compact ? 12 : 15), 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else {
-        ctx.fillStyle = afford ? T.hi : T.faint;
-        ctx.font = `bold ${compact ? 12 : 14}px ${T.font}`;
-        _snapText(ctx, `${cost}`, r.x + r.w - (compact ? 30 : 44), r.y + (tight ? r.h / 2 + 4 : compact ? 24 : 30));
-        this._glyph(ctx, 'relic', r.x + r.w - (compact ? 22 : 34), r.y + (tight ? r.h / 2 : compact ? 20 : 26), compact ? 9 : 11, afford ? T.hi : T.faint, 1);
-        if (!tight) {
-          ctx.fillStyle = T.faint;
-          ctx.font = `10px ${T.font}`;
-          _snapText(ctx, afford ? (u.max === 1 ? '点击解锁' : '点击升级') : `还差 ${cost - this.meta.relics}`,
-            r.x + r.w - 14, r.y + (compact ? 38 : 46));
-        }
-      }
-      ctx.restore();
-    }
+    this._renderYardRows(ctx, T);
 
     if (this._yardMsg) {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = T.danger;
       ctx.font = `10px ${T.font}`;
-      _snapText(ctx, this._yardMsg, p.x + pad, p.y + p.h - 14);
+      _snapText(ctx, this._yardMsg, p.x + pad, p.y + p.h - (this._portrait ? 10 : 14));
+    } else if (!(this._portrait && this.h < 700)) {
+      // 交互提示：字幕式小字，不占面板；矮横屏放到页签行右端，避免压住列表
+      const compactHint = this._yardCompact && !this._portrait;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.faint;
+      ctx.font = `9.5px ${FONT.body}`;
+      if (compactHint) _snapText(ctx, '点条目展开 · 上下滑动', p.x + p.w - 58, p.y + 36);
+      else _snapText(ctx, '点条目展开 · 上下滑动查看', p.x + p.w - pad - 36, p.y + p.h - (this._portrait ? 10 : 14));
     }
     this._drawCloseX(ctx, this._yardClose, T);
     ctx.restore();
   }
 
   
+  _renderYardRows(ctx, T) {
+    const v = this._yardView;
+    if (!v) return;
+    const flow = this._yardRowsFlow();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(v.x - 6, v.y, v.w + 14, v.h); ctx.clip();
+    for (const r of flow.rows) {
+      if (r.y + r.h < v.y - 10 || r.y > v.y + v.h + 10) continue;
+      this._renderYardRow(ctx, T, r);
+    }
+    ctx.restore();
+    if (flow.contentH > v.h + 1) {
+      const sc = this._yardScroll || 0;
+      const maxSc = Math.max(1, flow.contentH - v.h);
+      if (sc > 2) {
+        const g1 = ctx.createLinearGradient(0, v.y, 0, v.y + 16);
+        g1.addColorStop(0, tokAlpha(C.ink, 0.96)); g1.addColorStop(1, tokAlpha(C.ink, 0));
+        ctx.fillStyle = g1; ctx.fillRect(v.x, v.y, v.w + 2, 16);
+      }
+      if (sc < maxSc - 2) {
+        const g2 = ctx.createLinearGradient(0, v.y + v.h - 16, 0, v.y + v.h);
+        g2.addColorStop(0, tokAlpha(C.ink, 0)); g2.addColorStop(1, tokAlpha(C.ink, 0.96));
+        ctx.fillStyle = g2; ctx.fillRect(v.x, v.y + v.h - 16, v.w + 2, 16);
+      }
+      const sx = v.x + v.w + 4;
+      ctx.fillStyle = tokAlpha(C.brassDim, 0.16);
+      this._rrect(ctx, sx, v.y, 2.5, v.h, 1.25); ctx.fill();
+      const th = Math.max(26, v.h * (v.h / flow.contentH));
+      const ty = v.y + (v.h - th) * Math.min(1, sc / maxSc);
+      const active = this._rawDrag || Math.abs(this._yardVel || 0) > 0.4;
+      ctx.fillStyle = active ? C.brassHi : tokAlpha(C.brass, 0.62);
+      this._rrect(ctx, sx, ty, 2.5, th, 1.25); ctx.fill();
+    }
+  }
+
+  _renderYardRow(ctx, T, r) {
+    const u = this.meta.table[r.id];
+    if (!u) return;
+    const lv = this.meta.level(r.id);
+    const maxed = this.meta.isMax(r.id);
+    const cost = maxed ? 0 : this.meta.cost(r.id);
+    const relics = this.meta.relics;
+    const afford = !maxed && relics >= cost;
+    const isUnlock = r.id.endsWith('Unlock');
+    const wid = isUnlock ? r.id.replace('Unlock', '') : '';
+    const equipped = isUnlock && this.meta.isEquipped(wid);
+    const press = this.pressed && this.pressed.id === `yardRow_${r.id}` && r.exp;
+    const head = r.baseH;
+    const compact = head < 50;
+    const large = head >= 72;
+    const w = r.w;
+    const narrow = w < 330;
+    ctx.save();
+    if (press) ctx.translate(0, 1);
+    // 无框字幕条：左侧暗沼渐隐 + 细暖灯刻线，不用卡片/圆角/边框
+    const gr = ctx.createLinearGradient(r.x, 0, r.x + w, 0);
+    if (r.exp) {
+      gr.addColorStop(0, tokAlpha(C.tide, 0.80)); gr.addColorStop(0.72, tokAlpha(C.tide, 0.40)); gr.addColorStop(1, tokAlpha(C.tide, 0.06));
+    } else {
+      gr.addColorStop(0, tokAlpha(C.ink2, maxed ? 0.30 : 0.66)); gr.addColorStop(0.7, tokAlpha(C.ink2, maxed ? 0.12 : 0.26)); gr.addColorStop(1, tokAlpha(C.ink2, 0.02));
+    }
+    ctx.fillStyle = gr; ctx.fillRect(r.x, r.y, w, r.h);
+    ctx.fillStyle = r.exp ? C.brassHi : (afford ? tokAlpha(C.brass, 0.85) : (equipped ? tokAlpha(C.brass, 0.6) : tokAlpha(C.brassDim, 0.28)));
+    ctx.fillRect(r.x, r.y, r.exp ? 2 : 1.5, r.h);
+    const bl = ctx.createLinearGradient(r.x, 0, r.x + w, 0);
+    bl.addColorStop(0, tokAlpha(C.brass, r.exp ? 0.42 : 0.18)); bl.addColorStop(1, tokAlpha(C.brass, 0));
+    ctx.fillStyle = bl; ctx.fillRect(r.x, r.y + r.h - 1, w, 1);
+
+    // 行头（始终按 baseH 布局，详情接在下方）
+    const iconS = large ? 32 : (compact ? 24 : 28);
+    const ix = r.x + 14, iy = r.y + (head - iconS) / 2;
+    ctx.fillStyle = tokAlpha(C.brass, r.exp ? 0.18 : 0.10);
+    this._rrect(ctx, ix, iy, iconS, iconS, 6); ctx.fill();
+    this._glyph(ctx, 'relic', ix + iconS / 2, iy + iconS / 2, iconS * 0.52, afford || r.exp ? T.accent : T.dim, 1.2);
+
+    const tx = ix + iconS + 12;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = maxed && !r.exp ? T.inkSoft : T.ink;
+    ctx.font = `600 ${narrow ? 16 : large ? 15.5 : compact ? 13 : 14.5}px ${FONT.display}`;
+    const chevW = 26, rightW = narrow ? 94 : large ? 118 : (compact ? 96 : 112);
+    const nameMaxW = Math.max(40, w - (tx - r.x) - rightW - chevW - 8);
+    const titleY = narrow ? (r.y + head / 2 - (u.max > 1 || lv > 0 ? 12 : 1)) : r.y + (large ? Math.round(head * 0.34) : compact ? 20 : 23);
+    _snapText(ctx, this._fitText(ctx, u.name, nameMaxW), tx, titleY);
+
+    if (narrow) {
+      // 窄行渐进披露：行头只留名称 + 等级灯，说明放进展开详情
+      const pipY = r.y + head / 2 + 9;
+      const showPips = u.max > 1 || lv > 0;
+      if (showPips) {
+        for (let i = 0; i < u.max; i++) {
+          ctx.beginPath();
+          ctx.fillStyle = i < lv ? T.accent : T.lineA(0.24);
+          ctx.arc(tx + 4 + i * 13, pipY, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else if (!compact) {
+      const pipY = r.y + (large ? Math.round(head * 0.565) : 36);
+      for (let i = 0; i < u.max; i++) {
+        ctx.beginPath();
+        ctx.fillStyle = i < lv ? T.accent : T.lineA(0.24);
+        ctx.arc(tx + 4 + i * (large ? 14 : 12), pipY, large ? 3.1 : 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = T.dim;
+      ctx.font = `${large ? 11 : 10.5}px ${FONT.body}`;
+      _snapText(ctx, this._fitText(ctx, u.desc, w - (tx - r.x) - rightW - chevW - 8), tx, r.y + head - (large ? 15 : 8));
+    } else {
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${FONT.body}`;
+      _snapText(ctx, this._fitText(ctx, u.desc, w - (tx - r.x) - rightW - chevW - 6), tx, r.y + head - 8);
+    }
+
+    // 右侧：花费/状态 + 展开箭头
+    const rx = r.x + w - chevW - 8;
+    ctx.textAlign = 'right';
+    if (maxed) {
+      ctx.fillStyle = isUnlock && equipped ? T.accent : T.inkSoft;
+      ctx.font = `600 ${large ? 13.5 : compact ? 11 : 12.5}px ${FONT.display}`;
+      _snapText(ctx, isUnlock ? (equipped ? '出海携带' : '未携带') : (u.max === 1 ? '已解锁' : '已满级'), rx - (isUnlock ? 8 : 0), r.y + (large ? Math.round(head * 0.55) : head / 2 + 2));
+      if (isUnlock) {
+        ctx.fillStyle = equipped ? T.accent : T.lineA(0.4);
+        ctx.beginPath(); ctx.arc(rx - 74, r.y + (large ? Math.round(head * 0.55) - 4 : head / 2 - 2), 3, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      const costY = large ? Math.round(head * 0.44) : head / 2 - 1;
+      ctx.fillStyle = afford ? T.hi : T.faint;
+      ctx.font = `600 ${large ? 19 : compact ? 14 : 16}px ${FONT.data}`;
+      const costStr = String(cost);
+      _snapText(ctx, costStr, rx, r.y + costY);
+      const cw2 = ctx.measureText(costStr).width;
+      this._glyph(ctx, 'relic', rx - cw2 - (large ? 13 : 11), r.y + costY - (large ? 6 : 5), large ? 12 : (compact ? 10 : 11), afford ? T.hi : T.faint, 1);
+      ctx.fillStyle = afford ? tokAlpha(C.brass, 0.85) : T.faint;
+      ctx.font = `${large ? 10.5 : 10}px ${FONT.body}`;
+      _snapText(ctx, afford ? '可升级' : `还差 ${cost - relics}`, rx, r.y + (large ? Math.round(head * 0.67) : head / 2 + (compact ? 13 : 15)));
+    }
+    const cx = r.x + w - chevW / 2 - 4, cy = r.y + head / 2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(r.exp ? Math.PI : 0);
+    ctx.strokeStyle = r.exp ? C.brassHi : tokAlpha(C.brassDim, 0.9);
+    ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(-4.5, -2.5); ctx.lineTo(0, 2.2); ctx.lineTo(4.5, -2.5); ctx.stroke();
+    ctx.restore();
+
+    // 展开详情
+    if (r.exp && r.extra > 4) {
+      const k = Math.max(0, Math.min(1, this._yardExpK == null ? 1 : this._yardExpK));
+      ctx.save();
+      ctx.beginPath(); ctx.rect(r.x, r.y + head - 1, w, r.h - head + 1); ctx.clip();
+      ctx.globalAlpha = Math.min(1, k * 1.25);
+      const sg = ctx.createLinearGradient(r.x + 14, 0, r.x + w - 14, 0);
+      sg.addColorStop(0, tokAlpha(C.brass, 0.32)); sg.addColorStop(1, tokAlpha(C.brass, 0));
+      ctx.fillStyle = sg; ctx.fillRect(r.x + 14, r.y + head, w - 28, 1);
+      const bx = tx;
+      const topY = r.y + head;
+      const act = this._yardActionGeom(r);
+      const textW = narrow ? Math.max(80, r.w - (bx - r.x) - 14) : Math.max(80, act.x - bx - 14);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.accentA(0.92);
+      ctx.font = `600 11.5px ${FONT.display}`;
+      let ln1;
+      if (isUnlock) ln1 = maxed ? `已解锁 · ${equipped ? '当前出海携带中' : '未装入出海编队'}` : '尚未解锁 · 解锁后可装入出海编队';
+      else {
+        ln1 = `当前 Lv ${lv}/${u.max}`;
+        if (lv > 0 && u.per != null) ln1 += ` · 已生效 ${this._yardPerText(u.per, lv)}`;
+      }
+      _snapText(ctx, this._fitText(ctx, ln1, textW), bx, topY + 24);
+      ctx.fillStyle = T.inkSoft;
+      ctx.font = `11px ${FONT.body}`;
+      let ln2;
+      if (isUnlock) ln2 = maxed ? '出海编队最多携带 2 件改造，同一武器可随时切换。' : '解锁对应武器，可在武库随时装上或卸下。';
+      else if (maxed) ln2 = `已满级 · ${u.desc}`;
+      else ln2 = `下一级 Lv${lv + 1}：${u.desc}` + (u.per != null ? `（累计 ${this._yardPerText(u.per, lv + 1)}）` : '');
+      _snapText(ctx, this._fitText(ctx, ln2, textW), bx, topY + 46);
+      ctx.fillStyle = T.dim;
+      ctx.font = `10px ${FONT.body}`;
+      let ln3 = `持有 ${relics} 遗物`;
+      if (!maxed) ln3 += afford ? ` · 消耗 ${cost} · 可${u.max === 1 ? '解锁' : '升级'}` : ` · 还差 ${cost - relics}`;
+      else if (isUnlock) ln3 += equipped ? ' · 点击按钮卸下' : ' · 点击按钮装上';
+      _snapText(ctx, this._fitText(ctx, ln3, textW), bx, topY + 66);
+      // 动作按钮：无框暗沼 + 左刻线 + 底部灯线
+      const enabled = maxed ? isUnlock : afford;
+      const pressA = this.pressed && this.pressed.id === `yardAct_${r.id}`;
+      ctx.save();
+      if (pressA) ctx.translate(0, 1);
+      if (enabled) {
+        const bg = ctx.createLinearGradient(act.x, 0, act.x + act.w, 0);
+        bg.addColorStop(0, tokAlpha(C.brass, 0.20)); bg.addColorStop(1, tokAlpha(C.brass, 0.04));
+        ctx.fillStyle = bg; ctx.fillRect(act.x, act.y, act.w, act.h);
+        ctx.fillStyle = maxed ? C.brassHi : C.cinnabar;
+        ctx.fillRect(act.x, act.y, 2, act.h);
+        const bg2 = ctx.createLinearGradient(act.x, 0, act.x + act.w, 0);
+        bg2.addColorStop(0, tokAlpha(C.brass, 0.7)); bg2.addColorStop(1, tokAlpha(C.brass, 0));
+        ctx.fillStyle = bg2; ctx.fillRect(act.x, act.y + act.h - 1, act.w, 1);
+      } else {
+        ctx.fillStyle = tokAlpha(C.ink2, 0.42); ctx.fillRect(act.x, act.y, act.w, act.h);
+        ctx.fillStyle = tokAlpha(C.brassDim, 0.25); ctx.fillRect(act.x, act.y, 1.5, act.h);
+      }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = enabled ? (maxed ? C.bone : C.brassHi) : T.faint;
+      ctx.font = `600 12.5px ${FONT.display}`;
+      let actTxt;
+      if (maxed) actTxt = isUnlock ? (equipped ? '卸 下' : '装 上') : '已 满 级';
+      else actTxt = `${u.max === 1 ? '解 锁' : '升 级'} · ${cost}`;
+      ctx.fillText(actTxt, Math.round(act.x + act.w / 2), Math.round(act.y + act.h / 2 + 1));
+      if (enabled && !maxed) this._glyph(ctx, 'relic', act.x + 18, act.y + act.h / 2, 10, C.brassHi, 1);
+      ctx.restore();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   _codexProgress() {
     const cr = this.career || Career.load();
     const arcData = (this.archive && this.archive.data) || {};
@@ -5236,39 +5623,130 @@ export class Menu {
   
   _renderMore(ctx) {
     const T = theme();
-    const p = this._morePanel;
+    const p = this._morePanel, v = this._moreView;
     if (!p) return;
+    const portrait = this._portrait, pad = portrait ? 20 : 28;
     ctx.save();
     ctx.fillStyle = T.scrim;
     ctx.fillRect(0, 0, this.w, this.h);
-    this._paperSheet(ctx, p, this.w, this.h);
-    const pad = this._portrait ? 18 : 24;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = tokAlpha(C.cinnabarDim, 0.92);
-    ctx.font = `bold 10px ${T.font}`;
-    this._tracked(ctx, '航 海 手 记', p.x + pad, p.y + (this._portrait ? 26 : 30), 2.2);
-    ctx.fillStyle = C.paperInk;
-    ctx.font = `bold ${this._portrait ? 24 : 28}px ${T.font}`;
-    _snapText(ctx, '船长手记', p.x + pad, p.y + (this._portrait ? 54 : 60));
-    ctx.fillStyle = C.paperInkSoft;
-    ctx.font = `11px ${T.font}`;
-    _snapText(ctx, `当前 · 单人清图 / ${(this.ships[this.selectedShip] || {}).name || '帆船'} · 其余航务都在这里`, p.x + pad, p.y + (this._portrait ? 72 : 80), p.w - pad * 2 - 48);
-    this._paperCloseX(ctx, this._moreClose);
-    for (const r of this._moreRows) {
-      const press = this.pressed && this.pressed.id === `more_${r.id}`;
-      const locked = (r.id === 'boss_rush' || r.id === 'daily_tide') && !this._modeEntryState(r.id).unlocked;
-      ListRow(ctx, r, {
-        label: r.label, tone: 'paper', pressed: press, locked, arrow: !locked,
-        icon: this._moreIcon(r.id), size: r.h >= 50 ? 15 : 14,
-      });
+    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
+    this._kicker(ctx, '航 海 手 记', p.x + pad, p.y + (portrait ? 24 : 26), T.accentA(0.72));
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.ink;
+    ctx.font = `600 ${portrait ? 26 : 30}px ${FONT.display}`;
+    _snapText(ctx, '船长手记', p.x + pad, p.y + (portrait ? 56 : 62));
+    ctx.fillStyle = T.dim;
+    ctx.font = `11px ${FONT.body}`;
+    _snapText(ctx, `当前 · ${(this.ships[this.selectedShip] || {}).name || '帆船'} · 其余航务收在两组里`, p.x + pad, p.y + (portrait ? 76 : 82), p.w - pad * 2 - 54);
+    this._drawCloseX(ctx, this._moreClose, T);
+    if (!v) { ctx.restore(); return; }
+    const flow = this._moreFlow();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(v.x - 6, v.y, v.w + 14, v.h); ctx.clip();
+    // 分组头（点击展开/收起）
+    for (const go of flow.groups) {
+      const hd = go.head;
+      if (hd.y + hd.h < v.y - 4 || hd.y > v.y + v.h + 4) continue;
+      const pressH = this.pressed && this.pressed.id === `moreHead_${go.gi}`;
+      ctx.save();
+      if (pressH) ctx.translate(0, 1);
+      ctx.fillStyle = tokAlpha(C.tide, hd.open ? 0.42 : 0.22);
+      ctx.fillRect(hd.x, hd.y + 4, hd.w, hd.h - 8);
+      ctx.fillStyle = hd.open ? C.brassHi : tokAlpha(C.brassDim, 0.6);
+      ctx.fillRect(hd.x, hd.y + 4, 2, hd.h - 8);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = hd.open ? C.bone : C.boneDim;
+      ctx.font = `600 ${portrait ? 15 : 16}px ${FONT.display}`;
+      ctx.fillText(hd.title, Math.round(hd.x + 14), Math.round(hd.y + hd.h / 2 + 1));
+      const tw = ctx.measureText(hd.title).width;
+      ctx.fillStyle = T.faint;
+      ctx.font = `10px ${FONT.body}`;
+      ctx.fillText(`${hd.n} 项 · ${hd.open ? '点击收起' : '点击展开'}`, Math.round(hd.x + 14 + tw + 12), Math.round(hd.y + hd.h / 2 + 1));
+      const cx = hd.x + hd.w - 16, cy = hd.y + hd.h / 2;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(hd.k * Math.PI);
+      ctx.strokeStyle = hd.open ? C.brassHi : tokAlpha(C.brassDim, 0.9);
+      ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(-4.5, -2.5); ctx.lineTo(0, 2.2); ctx.lineTo(4.5, -2.5); ctx.stroke();
+      ctx.restore();
+      const ug = ctx.createLinearGradient(hd.x, 0, hd.x + hd.w, 0);
+      ug.addColorStop(0, tokAlpha(C.brass, 0.22)); ug.addColorStop(1, tokAlpha(C.brass, 0));
+      ctx.fillStyle = ug; ctx.fillRect(hd.x, hd.y + hd.h - 1, hd.w, 1);
+      ctx.restore();
     }
+    // 子条目（按组展开高度裁切）
+    for (const go of flow.groups) {
+      if (go.clipH <= 1) continue;
+      const cy0 = Math.max(go.clipY, v.y - 2), cy1 = Math.min(go.clipY + go.clipH, v.y + v.h + 2);
+      if (cy1 <= cy0) continue;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(v.x - 4, cy0, v.w + 10, cy1 - cy0); ctx.clip();
+      for (const r of go.rows) {
+        if (r.y + r.h < v.y - 6 || r.y > v.y + v.h + 6) continue;
+        this._renderMoreRow(ctx, T, r);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+    // 上下渐隐 + 右缘细灯滚动条
+    const targetH = this._moreTargetH();
+    if (targetH > v.h + 1) {
+      const sc = this._moreScroll || 0;
+      const maxSc = Math.max(1, targetH - v.h);
+      if (sc > 2) {
+        const g1 = ctx.createLinearGradient(0, v.y, 0, v.y + 14);
+        g1.addColorStop(0, tokAlpha(C.ink, 0.95)); g1.addColorStop(1, tokAlpha(C.ink, 0));
+        ctx.fillStyle = g1; ctx.fillRect(v.x, v.y, v.w + 2, 14);
+      }
+      if (sc < maxSc - 2) {
+        const g2 = ctx.createLinearGradient(0, v.y + v.h - 14, 0, v.y + v.h);
+        g2.addColorStop(0, tokAlpha(C.ink, 0)); g2.addColorStop(1, tokAlpha(C.ink, 0.95));
+        ctx.fillStyle = g2; ctx.fillRect(v.x, v.y + v.h - 14, v.w + 2, 14);
+      }
+      const sx = v.x + v.w + 4;
+      ctx.fillStyle = tokAlpha(C.brassDim, 0.16);
+      this._rrect(ctx, sx, v.y, 2.5, v.h, 1.25); ctx.fill();
+      const th = Math.max(24, v.h * (v.h / targetH));
+      const ty = v.y + (v.h - th) * Math.min(1, sc / maxSc);
+      const active = this._rawDrag || Math.abs(this._moreVel || 0) > 0.4;
+      ctx.fillStyle = active ? C.brassHi : tokAlpha(C.brass, 0.62);
+      this._rrect(ctx, sx, ty, 2.5, th, 1.25); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _renderMoreRow(ctx, T, r) {
+    const press = this.pressed && this.pressed.id === `more_${r.id}`;
+    const locked = (r.id === 'boss_rush' || r.id === 'daily_tide') && !this._modeEntryState(r.id).unlocked;
+    ctx.save();
+    if (press) ctx.translate(0, 1);
+    const gr = ctx.createLinearGradient(r.x, 0, r.x + r.w, 0);
+    gr.addColorStop(0, tokAlpha(C.ink2, press ? 0.85 : 0.60)); gr.addColorStop(0.75, tokAlpha(C.ink2, 0.22)); gr.addColorStop(1, tokAlpha(C.ink2, 0.02));
+    ctx.fillStyle = gr; ctx.fillRect(r.x + 14, r.y, r.w - 14, r.h - 1);
+    ctx.fillStyle = press ? C.brassHi : tokAlpha(C.brass, locked ? 0.22 : 0.5);
+    ctx.fillRect(r.x + 14, r.y, 1.5, r.h - 1);
+    ctx.save();
+    ctx.globalAlpha = locked ? 0.45 : 1;
+    this._glyph(ctx, this._moreIcon(r.id), r.x + 38, r.y + r.h / 2, 15, locked ? T.faint : (press ? C.brassHi : T.accent), 1.2);
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = locked ? T.faint : (press ? C.bone : T.ink);
+    ctx.font = `600 14px ${FONT.display}`;
+    ctx.fillText(r.label, Math.round(r.x + 58), Math.round(r.y + r.h / 2 + 1));
+    ctx.textAlign = 'right';
+    ctx.fillStyle = locked ? C.cinnabarDim : T.faint;
+    ctx.font = `10.5px ${FONT.body}`;
+    _snapText(ctx, locked ? '未解锁' : r.sub, r.x + r.w - 26, r.y + r.h / 2 + 1, 130);
+    ctx.strokeStyle = locked ? tokAlpha(C.brassDim, 0.4) : tokAlpha(C.brass, 0.7);
+    ctx.lineWidth = 1.3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(r.x + r.w - 13, r.y + r.h / 2 - 4); ctx.lineTo(r.x + r.w - 8, r.y + r.h / 2 + 1); ctx.lineTo(r.x + r.w - 13, r.y + r.h / 2 + 5);
+    ctx.stroke();
     ctx.restore();
   }
 
   _moreIcon(id) {
     return { codex: 'codex', lobby: 'lobby', boss_rush: 'relic', daily_tide: 'daily',
-      ship: 'anchor', mode: 'compass', daily: 'daily', today: 'today', help: 'help', settings: 'settings' }[id] || 'arrow';
+      ship: 'shipyard', mode: 'start', daily: 'daily', today: 'today', help: 'help', settings: 'settings' }[id] || 'relic';
   }
 
   _moreTap(x, y) {
@@ -5276,12 +5754,23 @@ export class Menu {
     const inClose = hitBox(this._moreClose, x, y, 0, 44);
     const inPanel = p && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
     if (inClose || !inPanel) { this.showMore = false; return null; }
-    for (const r of this._moreRows) {
-      if (!hitBox(r, x, y, 0, 44)) continue;
+    const flow = this._moreFlow();
+    for (const hd of flow.heads) {
+      if (!hitBox(hd, x, y, 0, 20)) continue;
+      this._moreOpenT[hd.gi] = !this._moreOpenT[hd.gi];
+      this._moreVel = 0;
+      this._tapFeedback(`moreHead_${hd.gi}`);
+      this._moreClampScroll();
+      return null;
+    }
+    let r = null;
+    for (const rr of flow.rows) { if (hitBox(rr, x, y, 0, 6)) { r = rr; break; } }
+    if (r) {
       this._tapFeedback(`more_${r.id}`);
       if (r.id === 'codex') {
         this._closeModals('showCodex');
         this.showCodex = true;
+        this._codexOpen = null; this._codexOpenK = 0; this._codexDrawerDy = 0;
         try { this.career = Career.load(); } catch (e) {  }
         try { this.archive.reload(); } catch (e) {  }
         this.codexTab = 0; this._achPage = 0;
@@ -6093,6 +6582,7 @@ export class Menu {
     const hit = (b) => hitBox(b, x, y, 0, 44);
     if (hit(r.close)) {
       this.showCodex = false;
+      this._codexOpen = null; this._codexOpenK = 0; this._codexDrawerDy = 0;
       this._markTutorialSeen();
       return null;
     }
@@ -6106,6 +6596,7 @@ export class Menu {
       const t = r.tabs[i];
       if (!hit(t)) continue;
       this.codexTab = i;
+      this._codexOpen = null; this._codexOpenK = 0; this._codexDrawerDy = 0;
       if (i === 5) this.career = Career.load();
       if (i === 8) this._achPage = 0;
       if (i >= 10) {
@@ -6118,7 +6609,116 @@ export class Menu {
       if (hitBox(n.prev, x, y, 0, 44) && n.page > 0) { this._achPage = n.page - 1; return null; }
       if (hitBox(n.next, x, y, 0, 44) && n.page < n.pages - 1) { this._achPage = n.page + 1; return null; }
     }
+    if (this.codexTab < 4) {
+      const open = this._codexOpen;
+      if (open && open.tab === this.codexTab) {
+        const g = this._codexDrawerGeom(r.content, r.portrait);
+        if (x >= g.dx && x <= g.dx + g.dw && y >= g.dy - 6 && y <= g.dy + g.dh + 8) {
+          // 点抽屉本体：不穿透到底下卡片；抽屉右上角提示区可点收起
+          return null;
+        }
+        // 点抽屉外任意位置先收起；若正好点在另一张卡片上则切换
+        this._codexOpen = null; this._codexOpenK = 0; this._codexDrawerDy = 0;
+      }
+      const rects = this._codexCardRects || [];
+      for (const c of rects) {
+        if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
+          const same = open && open.tab === this.codexTab && open.id === c.it.id;
+          if (same) { this._codexOpen = null; this._codexOpenK = 0; this._codexDrawerDy = 0; }
+          else {
+            this._codexOpen = { tab: this.codexTab, id: c.it.id, it: c.it, locked: !!c.locked };
+            this._codexOpenK = 0; this._codexDrawerDy = 0;
+          }
+          this._tapFeedback(`codexCard_${c.it.id}`);
+          return null;
+        }
+      }
+    }
     return null;
+  }
+
+  // 图鉴详情抽屉几何（与渲染/点击共用）：从内容区底部滑出，无框暗雾 + 顶灯线
+  _codexDrawerGeom(content, portrait) {
+    const k = Math.max(0, Math.min(1, this._codexOpenK == null ? 1 : this._codexOpenK));
+    const e = 1 - Math.pow(1 - k, 3);
+    const dh = Math.min(portrait ? 208 : 178, Math.max(112, content.h * 0.66));
+    const dy = content.y + content.h - dh + (1 - e) * 28 + (this._codexDrawerDy || 0);
+    const dx = content.x - 4, dw = content.w + 8;
+    return { dx, dy, dw, dh, small: dh < 152 };
+  }
+
+  _renderCodexDrawer(ctx, content, T, portrait) {
+    const open = this._codexOpen;
+    if (!open || open.tab !== this.codexTab || this.codexTab >= 4) return;
+    const g = this._codexDrawerGeom(content, portrait);
+    const { dx, dy, dw, dh, small } = g;
+    const it = open.it || {};
+    ctx.save();
+    ctx.beginPath(); ctx.rect(content.x - 8, content.y - 10, content.w + 16, content.h + 20); ctx.clip();
+    // 渐暗底雾，压住下面的卡片
+    const sh = ctx.createLinearGradient(0, dy - 26, 0, content.y + content.h);
+    sh.addColorStop(0, tokAlpha(C.ink, 0)); sh.addColorStop(0.45, tokAlpha(C.ink, 0.62)); sh.addColorStop(1, tokAlpha(C.ink, 0.94));
+    ctx.fillStyle = sh; ctx.fillRect(dx, dy - 26, dw, content.y + content.h - dy + 26);
+    // 抽屉本体
+    const bg = ctx.createLinearGradient(0, dy, 0, dy + dh);
+    bg.addColorStop(0, tokAlpha(C.ink2, 0.97)); bg.addColorStop(0.55, tokAlpha(C.ink, 0.97)); bg.addColorStop(1, tokAlpha(C.inkWash, 0.98));
+    ctx.fillStyle = bg; ctx.fillRect(dx, dy, dw, dh);
+    // 顶灯线 + 左朱红刻线
+    const tl = ctx.createLinearGradient(dx, 0, dx + dw, 0);
+    tl.addColorStop(0, tokAlpha(C.brassHi, 0.88)); tl.addColorStop(0.55, tokAlpha(C.brass, 0.42)); tl.addColorStop(1, tokAlpha(C.brass, 0));
+    ctx.fillStyle = tl; ctx.fillRect(dx, dy, dw, 1.5);
+    ctx.fillStyle = C.cinnabar; ctx.fillRect(dx + 12, dy + (small ? 10 : 14), 2, dh - (small ? 20 : 28));
+    const px = dx + 26, py = dy + (small ? 8 : 14);
+    // 图标
+    const iconS = small ? 34 : (portrait ? 40 : 42);
+    const ix = px, iy = py + 2;
+    ctx.fillStyle = tokAlpha(C.brass, 0.12);
+    this._rrect(ctx, ix, iy, iconS, iconS, 7); ctx.fill();
+    let drew = false;
+    if (it.id && !open.locked) {
+      const iconPair = this._codexIconPair(this.codexTab, it);
+      if (iconPair) drew = this._p20Icon(ctx, iconPair[0], iconPair[1], ix, iy, iconS, iconS, { alpha: 0.96 });
+    }
+    if (!drew && it.id) {
+      const img = !open.locked && this.images && this.images.get(it.id);
+      if (img) {
+        const sprite = this._iconSprite(img, iconS, iconS, ICON_INK);
+        ctx.save(); this._rrect(ctx, ix, iy, iconS, iconS, 7); ctx.clip();
+        ctx.globalAlpha = 0.86;
+        if (sprite) ctx.drawImage(sprite, ix, iy, iconS, iconS);
+        ctx.restore(); drew = true;
+      } else if (!open.locked && hasSvgIcon(it.id)) {
+        drawSvgIcon(ctx, it.id, ix + iconS / 2, iy + iconS / 2, iconS * 0.7, ICON_INK, { strokeWidth: 1.7 });
+        drew = true;
+      }
+    }
+    if (!drew) this._glyph(ctx, 'relic', ix + iconS / 2, iy + iconS / 2, iconS * 0.5, open.locked ? T.faint : T.accent, 1.2);
+    // 标题 + 状态
+    const textX = px + iconS + 14;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = open.locked ? T.inkSoft : T.ink;
+    ctx.font = `600 ${small ? 17 : (portrait ? 19 : 21)}px ${FONT.display}`;
+    _snapText(ctx, this._fitText(ctx, open.locked ? '未收录 · 待续' : (it.name || ''), dw - (textX - dx) - 108), textX, py + (small ? 19 : 22));
+    ctx.textAlign = 'right';
+    ctx.fillStyle = open.locked ? T.faint : (it.tag === '已退役' ? C.cinnabarDim : T.accent);
+    ctx.font = `600 ${small ? 10 : 11}px ${FONT.display}`;
+    const tagTxt = open.locked ? '未 收 录' : (it.tag === '新' ? '新 条 目' : it.tag === '已退役' ? '已 退 役' : it.tag === '进化' ? '进 化' : '已 收 录');
+    _snapText(ctx, tagTxt, dx + dw - 22, py + (small ? 18 : 20));
+    // 正文：完整说明（自动换行）
+    ctx.textAlign = 'left';
+    ctx.fillStyle = open.locked ? T.dim : T.inkSoft;
+    ctx.font = `${small ? 11.5 : 12.5}px ${FONT.body}`;
+    const bodyW = dw - 26 - 20;
+    const descTxt = open.locked ? '尚未在航行中遇见 · 出海或打捞后再来旧册翻开这一页。' : (it.desc || '');
+    const maxLines = small ? 2 : (portrait ? 4 : 3);
+    const lines = this._wrap(ctx, descTxt, bodyW, maxLines);
+    const lineH = small ? 15 : 17.5;
+    let ty = py + (small ? 40 : 44);
+    for (const ln of lines) { _snapText(ctx, ln, px, ty, bodyW); ty += lineH; }
+    ctx.fillStyle = T.faint;
+    ctx.font = `9.5px ${FONT.body}`;
+    _snapText(ctx, '再次点选卡片 · 或在抽屉上下滑收起', dx + 26, dy + dh - 10, dw - 52);
+    ctx.restore();
   }
 
   _codexRowRarity(tab, it) {
@@ -6305,6 +6905,7 @@ export class Menu {
 
     
     const compact = content.h < 430;
+    this._codexCardRects = [];
     if (this.codexTab === 5) {
       this._renderCareer(ctx, content);
     } else if (this.codexTab === 4) {
@@ -6473,6 +7074,7 @@ export class Menu {
       let curY = content.y;
       let stop = false;
       let cardNo = 0;
+      const cardRects = [];
       for (const sec of sections) {
         if (sec.title) {
           ctx.textAlign = 'left';
@@ -6492,6 +7094,7 @@ export class Menu {
           const locked = !it.retired && !cr.seenAll && this.codexTab !== 2 && (
             this.codexTab === 3 ? !cr.seenE.includes(it.name) : !cr.seenW.includes(it.id)
           );
+          cardRects.push({ x, y, w: colW, h: rowH - 4, it, locked, idx });
         const img = this.images && this.images.get(it.id);
         const ih = _thumbSize(Math.min(rowH - 4, tiny ? 16 : 48), img ? img.width : 96);
         const rarity = it.rarity || this._codexRowRarity(this.codexTab, it);
@@ -6572,9 +7175,12 @@ export class Menu {
         if (stop) break;
         curY += Math.ceil(sec.rows.length / cols) * (rowH + rowGap);
       }
+      this._codexCardRects = cardRects;
     }
 
-    
+    // 长夜灯下 · 图鉴条目点击展开：底部滑出的无框详情抽屉
+    this._renderCodexDrawer(ctx, content, T, portrait);
+
     const a = r.action;
     if (this.codexTab < 6) {
       const firstVoyage = this.codexTab === 4 && !this.tutorialSeen;

@@ -284,17 +284,9 @@ export class Game {
         return true;
       }
       if (this.scene === 'menu') {
-        
         if (!primary) return true;
-        
-        const claimedBefore = this.daily && this.daily.state ? Object.keys(this.daily.state.claimed).length : -1;
-        const act = this.menu.onTap(x, y);
-        const claimedAfter = this.daily && this.daily.state ? Object.keys(this.daily.state.claimed).length : -1;
-        if (claimedBefore >= 0 && claimedAfter > claimedBefore) this.sound.play('item');
-        else this.sound.play(this.menu._lastSfx || 'ui_btn');
-        if (act === 'start') { this._noviceArmed = true; this.startRun(); }
-        else if (act === 'world' && this.enterWorld) this.enterWorld();
-        else if (act === 'online') this.startOnline();
+        // 长夜灯下 · 可滑动界面：菜单点击延后到抬手判定；拖动超过阈值只滚动不误触
+        this._menuTapPending = { x, y };
         return true;
       }
       
@@ -425,17 +417,28 @@ export class Game {
       const p = this.players[pid] || this.players[0];
       if (p) this._castSkill(p);
     };
-    // P24-CARDUI：升级面板的滑动（844 单列 scroll-snap）与悬停
+    // P24-CARDUI：升级面板的滑动（844 单列 scroll-snap）与悬停；
+    // 长夜灯下：菜单/海图的拖动滚动、手风琴展开与回弹惯性也走同一组原始指针事件
     this.input.onRawStart = (x, y, id) => {
-      if (this.levelup && this.levelup.active) this.levelup.onRawStart(x, y, id);
+      if (this.levelup && this.levelup.active) { this.levelup.onRawStart(x, y, id); return; }
+      if (this.scene === 'menu' && this.menu && this.menu.onRawStart) this.menu.onRawStart(x, y, id);
     };
     this.input.onRawMove = (x, y, id) => {
-      if (this.levelup && this.levelup.active) this.levelup.onRawMove(x, y, id);
+      if (this.levelup && this.levelup.active) { this.levelup.onRawMove(x, y, id); return; }
+      if (this.scene === 'menu' && this.menu && this.menu.onRawMove) this.menu.onRawMove(x, y, id);
     };
     this.input.onRawEnd = (x, y, id) => {
-      if (!this.levelup) return;
-      const idx = this.levelup.onRawEnd(x, y, id);
-      if (idx >= 0) this._pickChoice(idx);
+      if (this.levelup && this.levelup.active) {
+        const idx = this.levelup.onRawEnd(x, y, id);
+        if (idx >= 0) this._pickChoice(idx);
+        return;
+      }
+      if (this.scene === 'menu' && this.menu) {
+        const consumed = this.menu.onRawEnd ? this.menu.onRawEnd(x, y, id) : false;
+        const pend = this._menuTapPending;
+        this._menuTapPending = null;
+        if (pend && !consumed) this._actMenuTap(pend.x, pend.y);
+      }
     };
     
     try {
@@ -448,6 +451,16 @@ export class Game {
           else this.openPause();
         };
         window.addEventListener('keydown', this._onPauseKey);
+        // 长夜灯下：桌面预览支持滚轮滚动船坞/手记/图鉴抽屉
+        this._onWheel = (e) => {
+          if (this.scene !== 'menu' || !this.menu || !this.menu.onWheel) return;
+          try {
+            if (this.menu.onWheel(e.deltaX || 0, e.deltaY || 0, e.clientX || 0, e.clientY || 0)) {
+              if (e.preventDefault) e.preventDefault();
+            }
+          } catch (err) {  }
+        };
+        window.addEventListener('wheel', this._onWheel, { passive: false });
       }
     } catch (e) {  }
 
@@ -7053,6 +7066,21 @@ export class Game {
     requestAnimationFrame(loop);
     
     requestAnimationFrame(() => setTimeout(() => this._ensureWorld(), 0));
+  }
+
+  // 长夜灯下：抬手确认的菜单点击（与原先按下即触发的行为一致，只是多了一步拖动判定）
+  _actMenuTap(x, y) {
+    if (this.scene !== 'menu') return;
+    this.sound.unlock();
+    if (this.uikit && this.uikit.active) { this.uikit.onTap(x, y); return; }
+    const claimedBefore = this.daily && this.daily.state ? Object.keys(this.daily.state.claimed).length : -1;
+    const act = this.menu.onTap(x, y);
+    const claimedAfter = this.daily && this.daily.state ? Object.keys(this.daily.state.claimed).length : -1;
+    if (claimedBefore >= 0 && claimedAfter > claimedBefore) this.sound.play('item');
+    else this.sound.play(this.menu._lastSfx || 'ui_btn');
+    if (act === 'start') { this._noviceArmed = true; this.startRun(); }
+    else if (act === 'world' && this.enterWorld) this.enterWorld();
+    else if (act === 'online') this.startOnline();
   }
 
   _drawFatal(err) {

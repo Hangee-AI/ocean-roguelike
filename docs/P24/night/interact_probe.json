@@ -1,0 +1,250 @@
+[
+  {
+    "vp": "1280x720",
+    "checks": {
+      "yard_scrollable": true,
+      "yard_drag_scroll": {
+        "before": 0,
+        "after": 62,
+        "moved": true,
+        "no_tap_on_drag": true
+      },
+      "yard_inertia": {
+        "at_up": 27,
+        "after": 62,
+        "coasts": true
+      },
+      "yard_wheel": {
+        "scroll": 62,
+        "works": true
+      },
+      "yard_expand": {
+        "expanded": true
+      },
+      "yard_buy": {
+        "relics": [
+          500,
+          470
+        ],
+        "lv": [
+          0,
+          1
+        ],
+        "bought": true
+      },
+      "yard_collapse": true,
+      "yard_tab_switch_resets": true,
+      "yard_armory_expand": true,
+      "codex_open": {
+        "id": "broadside",
+        "match": true
+      },
+      "codex_switch": true,
+      "codex_swipe_close": true,
+      "more_groups": {
+        "open": [
+          1,
+          true
+        ],
+        "k": [
+          1,
+          1
+        ],
+        "expanded_g1": true,
+        "scrollable": true
+      },
+      "more_scroll": {
+        "scroll": 200,
+        "works": true
+      },
+      "more_item_tap": true
+    },
+    "errs": []
+  },
+  {
+    "vp": "960x540",
+    "checks": {
+      "yard_scrollable": true,
+      "yard_drag_scroll": {
+        "before": 0,
+        "after": 16,
+        "moved": true,
+        "no_tap_on_drag": true
+      },
+      "yard_inertia": {
+        "at_up": 16,
+        "after": 16,
+        "coasts": true
+      },
+      "yard_wheel": {
+        "scroll": 16,
+        "works": true
+      },
+      "yard_expand": {
+        "expanded": true
+      },
+      "yard_buy": {
+        "relics": [
+          500,
+          470
+        ],
+        "lv": [
+          0,
+          1
+        ],
+        "bought": true
+      },
+      "yard_collapse": true,
+      "yard_tab_switch_resets": true,
+      "yard_armory_expand": true,
+      "codex_open": {
+        "id": "broadside",
+        "match": true
+      },
+      "codex_switch": true,
+      "codex_swipe_close": true,
+      "more_groups": {
+        "open": [
+          1,
+          true
+        ],
+        "k": [
+          1,
+          1
+        ],
+        "expanded_g1": true,
+        "scrollable": true
+      },
+      "more_scroll": {
+        "scroll": 200,
+        "works": true
+      },
+      "more_item_tap": true
+    },
+    "errs": []
+  },
+  {
+    "vp": "844x390",
+    "checks": {
+      "yard_scrollable": true,
+      "yard_drag_scroll": {
+        "before": 0,
+        "after": 106,
+        "moved": true,
+        "no_tap_on_drag": true
+      },
+      "yard_inertia": {
+        "at_up": 27,
+        "after": 74.1,
+        "coasts": true
+      },
+      "yard_wheel": {
+        "scroll": 106,
+        "works": true
+      },
+      "yard_expand": {
+        "expanded": true
+      },
+      "yard_buy": {
+        "relics": [
+          500,
+          470
+        ],
+        "lv": [
+          0,
+          1
+        ],
+        "bought": true
+      },
+      "yard_collapse": true,
+      "yard_tab_switch_resets": true,
+      "yard_armory_expand": true,
+      "codex_open": {
+        "id": "broadside",
+        "match": true
+      },
+      "codex_switch": true,
+      "codex_swipe_close": true,
+      "more_groups": {
+        "open": [
+          1,
+          true
+        ],
+        "k": [
+          1,
+          1
+        ],
+        "expanded_g1": true,
+        "scrollable": true
+      },
+      "more_scroll": {
+        "scroll": 246,
+        "works": true
+      },
+      "more_item_tap": true
+    },
+    "errs": []
+  },
+  {
+    "vp": "390x844",
+    "checks": {
+      "yard_scrollable": true,
+      "yard_drag_scroll": {
+        "before": 0,
+        "after": 70,
+        "moved": true,
+        "no_tap_on_drag": true
+      },
+      "yard_inertia": {
+        "at_up": 27,
+        "after": 70,
+        "coasts": true
+      },
+      "yard_wheel": {
+        "scroll": 70,
+        "works": true
+      },
+      "yard_expand": {
+        "expanded": true
+      },
+      "yard_buy": {
+        "relics": [
+          500,
+          470
+        ],
+        "lv": [
+          0,
+          1
+        ],
+        "bought": true
+      },
+      "yard_collapse": true,
+      "yard_tab_switch_resets": true,
+      "yard_armory_expand": true,
+      "codex_open": {
+        "id": "broadside",
+        "match": true
+      },
+      "codex_switch": true,
+      "codex_swipe_close": true,
+      "more_groups": {
+        "open": [
+          1,
+          true
+        ],
+        "k": [
+          1,
+          1
+        ],
+        "expanded_g1": true,
+        "scrollable": true
+      },
+      "more_scroll": {
+        "scroll": 110,
+        "works": true
+      },
+      "more_item_tap": true
+    },
+    "errs": []
+  }
+]
