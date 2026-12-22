@@ -3,7 +3,7 @@
 日期：2026-12-22
 分支：`deliver/P24-integration`
 基线：`9a790d2e`（U1 集成头；唯一集成分支，未开并行分支）
-最终提交：`待提交后回填`
+最终提交：`deliver/P24-integration` HEAD（功能与证据提交 `cad9654a708d3ec3c451be1decaa5f3242c4679c`，随后一条 docs 提交回填本 SHA）
 外部阻塞：5 名真人外部盲测 0/5、真实抖音 AppID、真机、抖音 IDE、商店/发布均缺，如实标 **BLOCKED**，未伪造；P25 按要求未启动。
 本轮边界：不新增地图/船/模式/货币/武器/遗物/事件；保持 B「长夜灯下」、Night WenKai / Night MiSans / Cinzel、命中反馈与收敛音效。
 
