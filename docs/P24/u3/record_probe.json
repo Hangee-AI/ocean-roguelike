@@ -1,0 +1,726 @@
+{
+  "generatedAt": "2026-12-22 19:52:32",
+  "codeCommit": "f89131b6381097dbd382c10c373a6537450e810b",
+  "mode": "960x540 low 无 GPU headless Chromium；CDP Page.startScreencast 原始帧直接 ffmpeg 编码 H.264，无后期补画；为在 30s/60s 内连续覆盖 3 分钟流程，游戏由引擎逐帧步进并做时间压缩（详见 milestones wall 与 t）",
+  "videos": {
+    "30s": {
+      "file": "docs/P24/u3/video/u3_fullrun_30s.mp4",
+      "video": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 960,
+            "height": 540,
+            "r_frame_rate": "20/1"
+          }
+        ],
+        "format": {
+          "duration": "30.500000",
+          "size": "3500468",
+          "bit_rate": "918155"
+        },
+        "framesCaptured": 308,
+        "ffmpegError": ""
+      },
+      "wall": 35.06,
+      "segmentsTarget": {
+        "menu": 2.2,
+        "prep": 0.55,
+        "result": 2.2
+      },
+      "prepClickState": {
+        "scene": "game",
+        "running": true,
+        "t": 0.15,
+        "prepGo": true
+      },
+      "marks": [
+        {
+          "name": "menu_start_click",
+          "wall": 2.61,
+          "btn": {
+            "x": 30,
+            "y": 451,
+            "w": 210,
+            "h": 61,
+            "label": "起锚出海"
+          }
+        }
+      ],
+      "stats": {
+        "milestones": [
+          {
+            "name": "combat_start",
+            "wall": 0,
+            "t": 0.2,
+            "kills": 0,
+            "evos": 0
+          },
+          {
+            "name": "levelup_0",
+            "wall": 1.7,
+            "t": 16.47,
+            "kills": 20,
+            "evos": 0,
+            "choices": [
+              "获得 斩浪斧",
+              "风帆",
+              "舷侧火炮"
+            ]
+          },
+          {
+            "name": "pick_1",
+            "wall": 1.75,
+            "t": 16.47,
+            "kills": 20,
+            "evos": 0,
+            "evo": false
+          },
+          {
+            "name": "levelup_1",
+            "wall": 3.36,
+            "t": 29.68,
+            "kills": 38,
+            "evos": 0,
+            "choices": [
+              "获得 鲸歌",
+              "获得 缚潮索",
+              "舷侧火炮"
+            ]
+          },
+          {
+            "name": "pick_2",
+            "wall": 3.45,
+            "t": 29.68,
+            "kills": 38,
+            "evos": 0,
+            "evo": false
+          },
+          {
+            "name": "levelup_2",
+            "wall": 5.22,
+            "t": 40.48,
+            "kills": 53,
+            "evos": 0,
+            "choices": [
+              "潮痕舵",
+              "潮汐共鸣",
+              "获得 霜铳"
+            ]
+          },
+          {
+            "name": "pick_3",
+            "wall": 5.3,
+            "t": 40.48,
+            "kills": 53,
+            "evos": 0,
+            "evo": false
+          },
+          {
+            "name": "levelup_3",
+            "wall": 6.55,
+            "t": 50.12,
+            "kills": 77,
+            "evos": 0,
+            "choices": [
+              "缚潮索",
+              "获得 拖网",
+              "霜铳"
+            ]
+          },
+          {
+            "name": "pick_4",
+            "wall": 6.6,
+            "t": 50.12,
+            "kills": 77,
+            "evos": 0,
+            "evo": false
+          },
+          {
+            "name": "levelup_4",
+            "wall": 7.53,
+            "t": 57.26,
+            "kills": 103,
+            "evos": 0,
+            "choices": [
+              "循声深入",
+              "守灯不动"
+            ]
+          },
+          {
+            "name": "pick_5",
+            "wall": 7.6,
+            "t": 57.26,
+            "kills": 103,
+            "evos": 0,
+            "evo": false
+          },
+          {
+            "name": "levelup_5",
+            "wall": 8.61,
+            "t": 65.06,
+            "kills": 119,
+            "evos": 0,
+            "choices": [
+              "舷侧火炮",
+              "船体修理",
+              "获得 拖网"
+            ]
+          },
+          {
+            "name": "pick_6",
+            "wall": 8.7,
+            "t": 65.06,
+            "kills": 119,
+            "evos": 0,
+            "evo": false
+          },
+          {
+            "name": "levelup_6",
+            "wall": 10.8,
+            "t": 79.19,
+            "kills": 161,
+            "evos": 0,
+            "choices": [
+              "撬开暗格",
+              "拆铜板",
+              "记下位置"
+            ]
+          },
+          {
+            "name": "pick_7",
+            "wall": 10.9,
+            "t": 79.19,
+            "kills": 161,
+            "evos": 0,
+            "evo": false
+          },
+          {
+            "name": "levelup_7",
+            "wall": 11.07,
+            "t": 79.96,
+            "kills": 172,
+            "evos": 0,
+            "choices": [
+              "保底进化 · 连环炮阵",
+              "缚潮索",
+              "保底进化 · 裂浪重炮"
+            ]
+          },
+          {
+            "name": "pick_8",
+            "wall": 11.15,
+            "t": 79.96,
+            "kills": 172,
+            "evos": 1,
+            "evo": false
+          },
+          {
+            "name": "evolution_first",
+            "wall": 11.23,
+            "t": 79.96,
+            "kills": 172,
+            "evos": 1
+          },
+          {
+            "name": "evolution_banner",
+            "wall": 11.34,
+            "t": 80.32,
+            "kills": 178,
+            "evos": 1,
+            "evoName": "连环炮阵"
+          },
+          {
+            "name": "levelup_8",
+            "wall": 13.55,
+            "t": 97.77,
+            "kills": 238,
+            "evos": 1,
+            "choices": [
+              "弹射甲板",
+              "缚潮索",
+              "获得 鲸油喷筒"
+            ]
+          },
+          {
+            "name": "pick_9",
+            "wall": 13.6,
+            "t": 97.77,
+            "kills": 238,
+            "evos": 1,
+            "evo": false
+          },
+          {
+            "name": "levelup_9",
+            "wall": 15.36,
+            "t": 109.37,
+            "kills": 296,
+            "evos": 1,
+            "choices": [
+              "缚潮索",
+              "霜铳",
+              "获得 海豚伙伴"
+            ]
+          },
+          {
+            "name": "pick_10",
+            "wall": 15.45,
+            "t": 109.37,
+            "kills": 296,
+            "evos": 1,
+            "evo": false
+          },
+          {
+            "name": "boss_enter",
+            "wall": 18.84,
+            "t": 140.69,
+            "kills": 432,
+            "evos": 1,
+            "bossType": "trench",
+            "bossName": "裂谷之喉",
+            "bossHp": 245
+          },
+          {
+            "name": "levelup_10",
+            "wall": 19.74,
+            "t": 148.33,
+            "kills": 479,
+            "evos": 1,
+            "choices": [
+              "罗盘",
+              "舷侧火炮",
+              "获得 突进冲角"
+            ]
+          },
+          {
+            "name": "pick_11",
+            "wall": 19.8,
+            "t": 148.33,
+            "kills": 479,
+            "evos": 1,
+            "evo": false
+          },
+          {
+            "name": "levelup_11",
+            "wall": 21.49,
+            "t": 162.91,
+            "kills": 558,
+            "evos": 1,
+            "choices": [
+              "获得 章鱼幼体",
+              "缚潮索",
+              "进化 · 冰河贯潮"
+            ]
+          },
+          {
+            "name": "pick_12",
+            "wall": 21.55,
+            "t": 162.91,
+            "kills": 558,
+            "evos": 2,
+            "evo": false
+          },
+          {
+            "name": "levelup_12",
+            "wall": 22.91,
+            "t": 174.45,
+            "kills": 608,
+            "evos": 2,
+            "choices": [
+              "船体修理",
+              "霜铳",
+              "罗盘"
+            ]
+          },
+          {
+            "name": "pick_13",
+            "wall": 23,
+            "t": 174.45,
+            "kills": 608,
+            "evos": 2,
+            "evo": false
+          },
+          {
+            "name": "finished",
+            "wall": 24.05,
+            "t": 180.02,
+            "kills": 656,
+            "evos": 2,
+            "win": true
+          },
+          {
+            "name": "result_open",
+            "wall": 24.15,
+            "t": 180.02,
+            "kills": 656,
+            "evos": 2,
+            "win": true,
+            "score": 10545
+          }
+        ],
+        "picks": 13,
+        "evoPicked": 0,
+        "ticks": 283,
+        "updatesTotal": 6669,
+        "maxUpdates": 60,
+        "errors": [],
+        "resultSeen": true,
+        "wall": 25.86,
+        "t": 180.02,
+        "kills": 656,
+        "finished": true,
+        "scene": "result",
+        "evos": 2,
+        "bossSeen": true,
+        "stats": {
+          "win": true,
+          "kills": 656,
+          "time": 180,
+          "score": 10545
+        }
+      },
+      "errors": []
+    },
+    "60s": {
+      "file": "docs/P24/u3/video/u3_fullrun_60s.mp4",
+      "video": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 960,
+            "height": 540,
+            "r_frame_rate": "20/1"
+          }
+        ],
+        "format": {
+          "duration": "60.300000",
+          "size": "5900039",
+          "bit_rate": "782758"
+        },
+        "framesCaptured": 691,
+        "ffmpegError": ""
+      },
+      "wall": 69.68,
+      "segmentsTarget": {
+        "menu": 4.0,
+        "prep": 1.0,
+        "result": 3.0
+      },
+      "prepClickState": {
+        "scene": "game",
+        "running": true,
+        "t": 0.2,
+        "prepGo": true
+      },
+      "marks": [
+        {
+          "name": "menu_start_click",
+          "wall": 4.49,
+          "btn": {
+            "x": 30,
+            "y": 451,
+            "w": 210,
+            "h": 61,
+            "label": "起锚出海"
+          }
+        }
+      ],
+      "stats": {
+        "milestones": [
+          {
+            "name": "combat_start",
+            "wall": 0,
+            "t": 0.25,
+            "kills": 0,
+            "evos": 0
+          },
+          {
+            "name": "levelup_0",
+            "wall": 2.76,
+            "t": 13.86,
+            "kills": 15,
+            "evos": 0,
+            "choices": [
+              "风帆",
+              "获得 斩浪斧",
+              "舷侧火炮"
+            ]
+          },
+          {
+            "name": "pick_1",
+            "wall": 2.95,
+            "t": 13.86,
+            "kills": 15,
+            "evos": 0,
+            "evo": false
+          },
+          {
+            "name": "levelup_1",
+            "wall": 8.55,
+            "t": 35.07,
+            "kills": 30,
+            "evos": 0,
+            "choices": [
+              "舷侧火炮",
+              "获得 缚潮索",
+              "获得 回潮刃"
+            ]
+          },
+          {
+            "name": "pick_2",
+            "wall": 8.75,
+            "t": 35.07,
+            "kills": 30,
+            "evos": 0,
+            "evo": false
+          },
+          {
+            "name": "levelup_2",
+            "wall": 9.24,
+            "t": 36.7,
+            "kills": 34,
+            "evos": 0,
+            "choices": [
+              "反震护舷",
+              "潮汐共鸣",
+              "获得 霜铳"
+            ]
+          },
+          {
+            "name": "pick_3",
+            "wall": 9.4,
+            "t": 36.7,
+            "kills": 34,
+            "evos": 0,
+            "evo": false
+          },
+          {
+            "name": "levelup_3",
+            "wall": 12.42,
+            "t": 49.8,
+            "kills": 57,
+            "evos": 0,
+            "choices": [
+              "缚潮索",
+              "获得 拖网",
+              "霜铳"
+            ]
+          },
+          {
+            "name": "pick_4",
+            "wall": 12.6,
+            "t": 49.8,
+            "kills": 57,
+            "evos": 0,
+            "evo": false
+          },
+          {
+            "name": "levelup_4",
+            "wall": 15.2,
+            "t": 56.5,
+            "kills": 76,
+            "evos": 0,
+            "choices": [
+              "敲钟聚鱼",
+              "拆钟带走"
+            ]
+          },
+          {
+            "name": "pick_5",
+            "wall": 15.4,
+            "t": 56.5,
+            "kills": 76,
+            "evos": 0,
+            "evo": false
+          },
+          {
+            "name": "levelup_5",
+            "wall": 18.24,
+            "t": 67.81,
+            "kills": 114,
+            "evos": 0,
+            "choices": [
+              "缚潮索",
+              "罗盘",
+              "获得 深水炸弹"
+            ]
+          },
+          {
+            "name": "pick_6",
+            "wall": 18.4,
+            "t": 67.81,
+            "kills": 114,
+            "evos": 0,
+            "evo": false
+          },
+          {
+            "name": "levelup_6",
+            "wall": 22.26,
+            "t": 79.97,
+            "kills": 139,
+            "evos": 0,
+            "choices": [
+              "缚潮索",
+              "保底进化 · 裂浪重炮",
+              "保底进化 · 连环炮阵"
+            ]
+          },
+          {
+            "name": "pick_7",
+            "wall": 22.45,
+            "t": 79.97,
+            "kills": 139,
+            "evos": 1,
+            "evo": false
+          },
+          {
+            "name": "evolution_first",
+            "wall": 22.53,
+            "t": 79.97,
+            "kills": 139,
+            "evos": 1
+          },
+          {
+            "name": "evolution_banner",
+            "wall": 22.63,
+            "t": 80.03,
+            "kills": 139,
+            "evos": 1,
+            "evoName": "裂浪重炮"
+          },
+          {
+            "name": "levelup_7",
+            "wall": 24.64,
+            "t": 87.71,
+            "kills": 176,
+            "evos": 1,
+            "choices": [
+              "落锚定波",
+              "舷侧火炮",
+              "获得 深水炸弹"
+            ]
+          },
+          {
+            "name": "pick_8",
+            "wall": 24.8,
+            "t": 87.71,
+            "kills": 176,
+            "evos": 1,
+            "evo": false
+          },
+          {
+            "name": "levelup_8",
+            "wall": 30.49,
+            "t": 110.18,
+            "kills": 274,
+            "evos": 1,
+            "choices": [
+              "缚潮索",
+              "深水炸弹",
+              "霜铳"
+            ]
+          },
+          {
+            "name": "pick_9",
+            "wall": 30.65,
+            "t": 110.18,
+            "kills": 274,
+            "evos": 1,
+            "evo": false
+          },
+          {
+            "name": "levelup_9",
+            "wall": 35.41,
+            "t": 128.92,
+            "kills": 375,
+            "evos": 1,
+            "choices": [
+              "进化 · 冰河贯潮",
+              "破浪龙骨",
+              "深水炸弹"
+            ]
+          },
+          {
+            "name": "pick_10",
+            "wall": 35.6,
+            "t": 128.92,
+            "kills": 375,
+            "evos": 2,
+            "evo": false
+          },
+          {
+            "name": "boss_enter",
+            "wall": 38.58,
+            "t": 140.06,
+            "kills": 431,
+            "evos": 2,
+            "bossType": "reef",
+            "bossName": "珊瑚礁母",
+            "bossHp": 240
+          },
+          {
+            "name": "levelup_10",
+            "wall": 47.76,
+            "t": 172.02,
+            "kills": 622,
+            "evos": 2,
+            "choices": [
+              "撞角",
+              "缚潮索",
+              "深水炸弹"
+            ]
+          },
+          {
+            "name": "pick_11",
+            "wall": 47.95,
+            "t": 172.02,
+            "kills": 622,
+            "evos": 2,
+            "evo": false
+          },
+          {
+            "name": "finished",
+            "wall": 50.6,
+            "t": 180.03,
+            "kills": 662,
+            "evos": 2,
+            "win": true
+          },
+          {
+            "name": "result_open",
+            "wall": 50.69,
+            "t": 180.03,
+            "kills": 662,
+            "evos": 2,
+            "win": true,
+            "score": 10430
+          }
+        ],
+        "picks": 11,
+        "evoPicked": 0,
+        "ticks": 649,
+        "updatesTotal": 6626,
+        "maxUpdates": 37,
+        "errors": [],
+        "resultSeen": true,
+        "wall": 53.47,
+        "t": 180.03,
+        "kills": 662,
+        "finished": true,
+        "scene": "result",
+        "evos": 2,
+        "bossSeen": true,
+        "stats": {
+          "win": true,
+          "kills": 662,
+          "time": 180,
+          "score": 10430
+        }
+      },
+      "errors": []
+    }
+  },
+  "errors": []
+}

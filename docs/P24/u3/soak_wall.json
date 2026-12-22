@@ -1,0 +1,564 @@
+{
+  "generatedAt": "2026-12-22 19:18:41",
+  "wallTargetSec": 1800.0,
+  "mode": "真实 RAF 连续墙钟浸泡（无快进、无手动 update；640x360 headless Chromium ?tier=low，无 GPU 软件光栅；为保证软件光栅下仍能跑完整局，采用小视口）",
+  "rounds": [
+    {
+      "index": 0,
+      "opts": {
+        "modeId": "solo",
+        "region": "lagoon",
+        "seed": "wall-0-0",
+        "newContent": true
+      },
+      "meta": {
+        "mode": "solo",
+        "style": "lagoon",
+        "biome": "reef",
+        "players": 1
+      },
+      "wallStart": "19:18:44",
+      "elapsedStartSec": 3.2,
+      "wallEnd": "19:25:10",
+      "elapsedEndSec": 389.0,
+      "wallSec": 385.8,
+      "state": {
+        "scene": "result",
+        "finished": true,
+        "win": false,
+        "t": 180.04,
+        "kills": 700,
+        "level": 10,
+        "hp": 116,
+        "players": 1,
+        "bossActive": false,
+        "mode": "solo",
+        "style": "lagoon",
+        "frames": 9152,
+        "renders": 9152,
+        "picks": 9,
+        "errors": [],
+        "bossSeen": true,
+        "tideSeen": true,
+        "bossKilledSeen": true,
+        "wallRoundSec": 385.8,
+        "renderMsAvg": 22.1,
+        "heapMB": 23.51,
+        "gc": true,
+        "pxPlayers": [
+          {
+            "hp": 116,
+            "weapons": [
+              "broadside",
+              "sail",
+              "frostlance",
+              "tidestele",
+              "compass"
+            ]
+          }
+        ]
+      },
+      "consoleErrors": [],
+      "shot": "shots/soak_round_0_result.png"
+    },
+    {
+      "index": 1,
+      "opts": {
+        "modeId": "coop",
+        "region": "strait",
+        "seed": "wall-1-1"
+      },
+      "meta": {
+        "mode": "coop",
+        "style": "strait",
+        "biome": "ice",
+        "players": 2
+      },
+      "wallStart": "19:25:11",
+      "elapsedStartSec": 389.7,
+      "wallEnd": "19:28:33",
+      "elapsedEndSec": 591.4,
+      "wallSec": 201.7,
+      "state": {
+        "scene": "result",
+        "finished": true,
+        "win": false,
+        "t": 149.63,
+        "kills": 834,
+        "level": 10,
+        "hp": -2,
+        "players": 2,
+        "bossActive": true,
+        "mode": "coop",
+        "style": "strait",
+        "frames": 4714,
+        "renders": 4714,
+        "picks": 17,
+        "errors": [],
+        "bossSeen": true,
+        "tideSeen": true,
+        "bossKilledSeen": false,
+        "wallRoundSec": 201.7,
+        "renderMsAvg": 33.3,
+        "heapMB": 28.2,
+        "gc": true,
+        "pxPlayers": [
+          {
+            "hp": -2,
+            "weapons": [
+              "broadside",
+              "compass",
+              "ram"
+            ]
+          },
+          {
+            "hp": -5,
+            "weapons": [
+              "broadside",
+              "sail",
+              "tether",
+              "ram",
+              "tide"
+            ]
+          }
+        ]
+      },
+      "consoleErrors": [],
+      "shot": "shots/soak_round_1_result.png"
+    },
+    {
+      "index": 2,
+      "opts": {
+        "modeId": "solo",
+        "region": "abyss",
+        "seed": "wall-2-2"
+      },
+      "meta": {
+        "mode": "solo",
+        "style": "abyss",
+        "biome": "graveyard",
+        "players": 1
+      },
+      "wallStart": "19:28:33",
+      "elapsedStartSec": 592.1,
+      "wallEnd": "19:33:29",
+      "elapsedEndSec": 887.7,
+      "wallSec": 295.7,
+      "state": {
+        "scene": "result",
+        "finished": true,
+        "win": false,
+        "t": 180.02,
+        "kills": 631,
+        "level": 10,
+        "hp": 116,
+        "players": 1,
+        "bossActive": false,
+        "mode": "solo",
+        "style": "abyss",
+        "frames": 4735,
+        "renders": 4735,
+        "picks": 10,
+        "errors": [],
+        "bossSeen": true,
+        "tideSeen": true,
+        "bossKilledSeen": true,
+        "wallRoundSec": 295.7,
+        "renderMsAvg": 61.2,
+        "heapMB": 27.84,
+        "gc": true,
+        "pxPlayers": [
+          {
+            "hp": 116,
+            "weapons": [
+              "broadside",
+              "ram"
+            ]
+          }
+        ]
+      },
+      "consoleErrors": [],
+      "shot": "shots/soak_round_2_result.png"
+    },
+    {
+      "index": 3,
+      "opts": {
+        "modeId": "coop",
+        "region": "vortex",
+        "seed": "wall-3-3"
+      },
+      "meta": {
+        "mode": "coop",
+        "style": "vortex",
+        "biome": "trench",
+        "players": 2
+      },
+      "wallStart": "19:33:30",
+      "elapsedStartSec": 888.6,
+      "wallEnd": "19:37:36",
+      "elapsedEndSec": 1134.8,
+      "wallSec": 246.2,
+      "state": {
+        "scene": "result",
+        "finished": true,
+        "win": false,
+        "t": 180.02,
+        "kills": 1032,
+        "level": 10,
+        "hp": 76,
+        "players": 2,
+        "bossActive": false,
+        "mode": "coop",
+        "style": "vortex",
+        "frames": 5416,
+        "renders": 5416,
+        "picks": 19,
+        "errors": [],
+        "bossSeen": true,
+        "tideSeen": true,
+        "bossKilledSeen": true,
+        "wallRoundSec": 246.2,
+        "renderMsAvg": 38.5,
+        "heapMB": 24.74,
+        "gc": true,
+        "pxPlayers": [
+          {
+            "hp": 76,
+            "weapons": [
+              "broadside",
+              "sail",
+              "cleaver",
+              "tether"
+            ]
+          },
+          {
+            "hp": 61,
+            "weapons": [
+              "broadside",
+              "compass",
+              "ram",
+              "loader"
+            ]
+          }
+        ]
+      },
+      "consoleErrors": [],
+      "shot": "shots/soak_round_3_result.png"
+    },
+    {
+      "index": 4,
+      "opts": {
+        "modeId": "solo",
+        "region": "isles",
+        "seed": "wall-4-4"
+      },
+      "meta": {
+        "mode": "solo",
+        "style": "isles",
+        "biome": "village",
+        "players": 1
+      },
+      "wallStart": "19:37:37",
+      "elapsedStartSec": 1135.4,
+      "wallEnd": "19:41:34",
+      "elapsedEndSec": 1373.2,
+      "wallSec": 237.8,
+      "state": {
+        "scene": "result",
+        "finished": true,
+        "win": false,
+        "t": 180.01,
+        "kills": 743,
+        "level": 10,
+        "hp": 60,
+        "players": 1,
+        "bossActive": false,
+        "mode": "solo",
+        "style": "isles",
+        "frames": 6174,
+        "renders": 6174,
+        "picks": 10,
+        "errors": [],
+        "bossSeen": true,
+        "tideSeen": true,
+        "bossKilledSeen": true,
+        "wallRoundSec": 237.8,
+        "renderMsAvg": 34,
+        "heapMB": 51.1,
+        "gc": true,
+        "pxPlayers": [
+          {
+            "hp": 60,
+            "weapons": [
+              "broadside",
+              "cleaver",
+              "frostlance",
+              "barnacle"
+            ]
+          }
+        ]
+      },
+      "consoleErrors": [],
+      "shot": "shots/soak_round_4_result.png"
+    },
+    {
+      "index": 5,
+      "opts": {
+        "modeId": "coop",
+        "region": "lagoon",
+        "seed": "wall-5-5"
+      },
+      "meta": {
+        "mode": "coop",
+        "style": "lagoon",
+        "biome": "reef",
+        "players": 2
+      },
+      "wallStart": "19:41:35",
+      "elapsedStartSec": 1373.9,
+      "wallEnd": "19:45:17",
+      "elapsedEndSec": 1595.5,
+      "wallSec": 221.6,
+      "state": {
+        "scene": "result",
+        "finished": true,
+        "win": false,
+        "t": 180,
+        "kills": 1004,
+        "level": 10,
+        "hp": 116,
+        "players": 2,
+        "bossActive": false,
+        "mode": "coop",
+        "style": "lagoon",
+        "frames": 5794,
+        "renders": 5794,
+        "picks": 16,
+        "errors": [],
+        "bossSeen": true,
+        "tideSeen": true,
+        "bossKilledSeen": true,
+        "wallRoundSec": 221.6,
+        "renderMsAvg": 35.6,
+        "heapMB": 26.38,
+        "gc": true,
+        "pxPlayers": [
+          {
+            "hp": 116,
+            "weapons": [
+              "broadside",
+              "sail",
+              "barnacle"
+            ]
+          },
+          {
+            "hp": -6,
+            "weapons": [
+              "broadside",
+              "tether",
+              "tide",
+              "loader"
+            ]
+          }
+        ]
+      },
+      "consoleErrors": [],
+      "shot": "shots/soak_round_5_result.png"
+    },
+    {
+      "index": 6,
+      "opts": {
+        "modeId": "solo",
+        "region": "strait",
+        "seed": "wall-6-6"
+      },
+      "meta": {
+        "mode": "solo",
+        "style": "strait",
+        "biome": "ice",
+        "players": 1
+      },
+      "wallStart": "19:45:17",
+      "elapsedStartSec": 1596.2,
+      "wallEnd": "19:49:03",
+      "elapsedEndSec": 1821.6,
+      "wallSec": 225.5,
+      "state": {
+        "scene": "result",
+        "finished": true,
+        "win": false,
+        "t": 180.01,
+        "kills": 672,
+        "level": 10,
+        "hp": 106,
+        "players": 1,
+        "bossActive": false,
+        "mode": "solo",
+        "style": "strait",
+        "frames": 6260,
+        "renders": 6260,
+        "picks": 10,
+        "errors": [],
+        "bossSeen": true,
+        "tideSeen": true,
+        "bossKilledSeen": true,
+        "wallRoundSec": 225.5,
+        "renderMsAvg": 33.2,
+        "heapMB": 23.14,
+        "gc": true,
+        "pxPlayers": [
+          {
+            "hp": 106,
+            "weapons": [
+              "broadside",
+              "compass",
+              "barnacle"
+            ]
+          }
+        ]
+      },
+      "consoleErrors": [],
+      "shot": "shots/soak_round_6_result.png"
+    }
+  ],
+  "errors": [],
+  "heapSamplesMB": [
+    {
+      "wallSec": 3.4,
+      "heapMB": 28.28
+    },
+    {
+      "wallSec": 64.2,
+      "heapMB": 18.69
+    },
+    {
+      "wallSec": 124.8,
+      "heapMB": 17.51
+    },
+    {
+      "wallSec": 185.9,
+      "heapMB": 18.58
+    },
+    {
+      "wallSec": 246.8,
+      "heapMB": 19.06
+    },
+    {
+      "wallSec": 307.8,
+      "heapMB": 18.87
+    },
+    {
+      "wallSec": 368.8,
+      "heapMB": 19.55
+    },
+    {
+      "wallSec": 430.2,
+      "heapMB": 20.48
+    },
+    {
+      "wallSec": 490.7,
+      "heapMB": 20.04
+    },
+    {
+      "wallSec": 551.1,
+      "heapMB": 20.67
+    },
+    {
+      "wallSec": 612.4,
+      "heapMB": 21.04
+    },
+    {
+      "wallSec": 673.2,
+      "heapMB": 20.58
+    },
+    {
+      "wallSec": 734.2,
+      "heapMB": 20.64
+    },
+    {
+      "wallSec": 794.6,
+      "heapMB": 21.57
+    },
+    {
+      "wallSec": 855.5,
+      "heapMB": 21.45
+    },
+    {
+      "wallSec": 917.1,
+      "heapMB": 21.69
+    },
+    {
+      "wallSec": 977.5,
+      "heapMB": 21.5
+    },
+    {
+      "wallSec": 1038.0,
+      "heapMB": 21.65
+    },
+    {
+      "wallSec": 1098.5,
+      "heapMB": 22.28
+    },
+    {
+      "wallSec": 1159.7,
+      "heapMB": 22.67
+    },
+    {
+      "wallSec": 1220.0,
+      "heapMB": 22.4
+    },
+    {
+      "wallSec": 1280.4,
+      "heapMB": 22.41
+    },
+    {
+      "wallSec": 1341.0,
+      "heapMB": 22.8
+    },
+    {
+      "wallSec": 1402.2,
+      "heapMB": 22.55
+    },
+    {
+      "wallSec": 1462.5,
+      "heapMB": 22.39
+    },
+    {
+      "wallSec": 1523.0,
+      "heapMB": 23.29
+    },
+    {
+      "wallSec": 1583.5,
+      "heapMB": 23.19
+    },
+    {
+      "wallSec": 1644.5,
+      "heapMB": 22.97
+    },
+    {
+      "wallSec": 1705.0,
+      "heapMB": 22.78
+    },
+    {
+      "wallSec": 1765.4,
+      "heapMB": 22.73
+    }
+  ],
+  "heapAfterGC": true,
+  "oldSave": {
+    "runs": 11,
+    "wins": 6,
+    "v": 6,
+    "archiveV": 2,
+    "metaRelics": null,
+    "menuErr": []
+  },
+  "wallSec": 1822.1,
+  "endedAt": "2026-12-22 19:49:03",
+  "consoleErrors": [],
+  "loopErr": [],
+  "roundCount": 7,
+  "allRoundsFinished": true,
+  "heapFirstMB": 28.28,
+  "heapLastMB": 22.73
+}

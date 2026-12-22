@@ -1,0 +1,112 @@
+{
+  "generatedAt": "2026-12-22 19:36:11",
+  "codeCommit": "f89131b6381097dbd382c10c373a6537450e810b",
+  "viewport": "1280x720",
+  "shots": {
+    "menu": "docs/P24/u3/showcase/01_main_menu_1280x720.png",
+    "shipyard": "docs/P24/u3/showcase/02_shipyard_five_ships_1280x720.png",
+    "shipyard_fifth": "docs/P24/u3/showcase/03_shipyard_fifth_1280x720.png",
+    "worldmap": "docs/P24/u3/showcase/04_worldmap_1280x720.png",
+    "goals": "docs/P24/u3/showcase/05_goals_1280x720.png",
+    "codex_0": "docs/P24/u3/showcase/06_codex_weapons_1280x720.png",
+    "codex_3": "docs/P24/u3/showcase/07_codex_evolutions_1280x720.png",
+    "codex_9": "docs/P24/u3/showcase/08_codex_newtide_1280x720.png",
+    "codex_15": "docs/P24/u3/showcase/09_codex_ships_1280x720.png"
+  },
+  "states": {
+    "menu": {
+      "scene": "menu",
+      "buttons": [
+        "start",
+        "world",
+        "shipyard",
+        "codex",
+        "lobby",
+        "daily",
+        "goals",
+        "today",
+        "more",
+        "settings"
+      ]
+    },
+    "shipyard": {
+      "open": true,
+      "tab": 0,
+      "roster": [
+        {
+          "id": "sail",
+          "owned": true,
+          "sel": true
+        },
+        {
+          "id": "ram",
+          "owned": true,
+          "sel": true
+        },
+        {
+          "id": "lantern",
+          "owned": true,
+          "sel": true
+        },
+        {
+          "id": "ship_icebreaker",
+          "owned": true,
+          "sel": true
+        },
+        {
+          "id": "ship_fisher",
+          "owned": true,
+          "sel": true
+        }
+      ]
+    },
+    "worldmap": {
+      "scene": "world",
+      "worldOpen": false
+    },
+    "goals": {
+      "open": true,
+      "relics": 0
+    },
+    "codex": {
+      "open": true,
+      "tab": 15,
+      "tabs": null
+    }
+  },
+  "errors": [],
+  "unlock": {
+    "bp": [
+      "ship_icebreaker",
+      "ship_fisher"
+    ],
+    "roster": [
+      {
+        "id": "sail",
+        "owned": true,
+        "selectable": true
+      },
+      {
+        "id": "ram",
+        "owned": true,
+        "selectable": true
+      },
+      {
+        "id": "lantern",
+        "owned": true,
+        "selectable": true
+      },
+      {
+        "id": "ship_icebreaker",
+        "owned": true,
+        "selectable": true
+      },
+      {
+        "id": "ship_fisher",
+        "owned": true,
+        "selectable": true
+      }
+    ]
+  },
+  "consoleErrors": 0
+}

@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-12-22 19:44:33",
+  "codeCommit": "f89131b6381097dbd382c10c373a6537450e810b",
+  "shots": {
+    "new_weapons_relics": "docs/P24/u3/showcase/10_new_weapons_relics_1280x720.png",
+    "levelup_newweapons": "docs/P24/u3/showcase/20_levelup_newweapons_1280x720.png"
+  },
+  "states": {
+    "combat": {
+      "used": [
+        [
+          "shipwright",
+          null
+        ],
+        [
+          "painter",
+          null
+        ],
+        [
+          "moonmirror",
+          null
+        ]
+      ],
+      "buffs": [
+        "bloodpact:9.9"
+      ],
+      "hp": 90,
+      "inv": 0.5,
+      "shots": 1,
+      "steles": 1,
+      "bloodpactActive": true,
+      "items": [
+        "shipwright",
+        "painter",
+        "moonmirror"
+      ]
+    },
+    "levelup": {
+      "active": true,
+      "icons": {
+        "p24Card_icon_frostlance": true,
+        "p24Card_icon_tidestele": true,
+        "p24Card_icon_evo_lantern": true
+      },
+      "n": 3
+    }
+  },
+  "errors": [],
+  "consoleErrors": 0
+}

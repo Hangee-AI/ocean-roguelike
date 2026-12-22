@@ -1,0 +1,2075 @@
+{
+  "generatedAt": "2026-12-22 19:39:57",
+  "codeCommit": "f89131b6381097dbd382c10c373a6537450e810b",
+  "flows": [
+    {
+      "id": "F01_lagoon_sail",
+      "desc": "珊瑚礁湖·帆船·舷炮/落雷构筑",
+      "config": {
+        "id": "F01_lagoon_sail",
+        "modeId": "solo",
+        "region": "lagoon",
+        "ship": "sail",
+        "seed": "u3-f01-lagoon-sail",
+        "desc": "珊瑚礁湖·帆船·舷炮/落雷构筑"
+      },
+      "shots": {
+        "combat": "docs/P24/u3/shots/F01_lagoon_sail_combat.png",
+        "levelup": "docs/P24/u3/shots/F01_lagoon_sail_levelup.png",
+        "evolution": "docs/P24/u3/shots/F01_lagoon_sail_evolution.png",
+        "boss": "docs/P24/u3/shots/F01_lagoon_sail_boss.png",
+        "result": "docs/P24/u3/shots/F01_lagoon_sail_result.png",
+        "restarted": "docs/P24/u3/shots/F01_lagoon_sail_restarted.png"
+      },
+      "milestones": [
+        {
+          "step": "combat28",
+          "steps": 885,
+          "err": null,
+          "t": 28.01,
+          "kills": 56,
+          "finished": false,
+          "scene": "game",
+          "picks": 1,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        },
+        {
+          "step": "levelup",
+          "steps": 53,
+          "err": null,
+          "t": 29.74,
+          "kills": 58,
+          "finished": false,
+          "scene": "game",
+          "picks": 0,
+          "evoPicked": 0,
+          "levelup": true,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        },
+        {
+          "step": "evo",
+          "steps": 1325,
+          "err": null,
+          "t": 60.96,
+          "kills": 147,
+          "finished": false,
+          "scene": "game",
+          "picks": 2,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": true,
+          "bossActive": false,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        },
+        {
+          "step": "boss",
+          "steps": 2736,
+          "err": null,
+          "t": 142.03,
+          "kills": 450,
+          "finished": false,
+          "scene": "game",
+          "picks": 3,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        }
+      ],
+      "errors": [],
+      "launch": {
+        "mode": "solo",
+        "style": "lagoon",
+        "biome": "reef",
+        "players": 1
+      },
+      "unlock": "ok",
+      "decorate": null,
+      "final": {
+        "scene": "result",
+        "finished": true,
+        "mode": "solo",
+        "style": "lagoon",
+        "players": 1,
+        "playerWeapons": [
+          [
+            "broadside",
+            "sail",
+            "lightning",
+            "tether",
+            "compass",
+            "loader"
+          ]
+        ],
+        "playerEvos": [
+          [
+            "连环炮阵",
+            "风暴之心"
+          ]
+        ],
+        "items": [],
+        "evoCount": 2,
+        "boss": {
+          "type": "reef",
+          "name": "珊瑚礁母",
+          "active": false,
+          "tide": true,
+          "killed": true
+        },
+        "result": {
+          "win": true,
+          "kills": 635,
+          "time": 180,
+          "score": 10770,
+          "relics": 436,
+          "evos": [],
+          "bossKills": null,
+          "ship": null,
+          "cause": "被鲨鱼撕咬"
+        },
+        "levelupActive": false,
+        "hudEvoActive": false,
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "hit": {
+              "x": 510,
+              "y": 557,
+              "w": 260,
+              "h": 44
+            }
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "hit": {
+              "x": 464,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "hit": {
+              "x": 646,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          }
+        ]
+      },
+      "restartClick": {
+        "button": "再来一局",
+        "afterAgain": {
+          "scene": "menu",
+          "showPrep": true,
+          "go": {
+            "x": 962,
+            "y": 594,
+            "w": 190,
+            "h": 48,
+            "id": "prepGo"
+          }
+        },
+        "afterGo": {
+          "scene": "game",
+          "t": 0.2,
+          "running": true,
+          "level": 1,
+          "inputEnabled": true,
+          "fade": 0.44,
+          "kills": null,
+          "seed": "u3-f01-lagoon-sail"
+        }
+      },
+      "consoleErrors": 0
+    },
+    {
+      "id": "F02_strait_ram",
+      "desc": "冰裂海峡·撞角船·冲撞构筑",
+      "config": {
+        "id": "F02_strait_ram",
+        "modeId": "solo",
+        "region": "strait",
+        "ship": "ram",
+        "seed": "u3-f02-strait-ram",
+        "desc": "冰裂海峡·撞角船·冲撞构筑"
+      },
+      "shots": {
+        "combat": "docs/P24/u3/shots/F02_strait_ram_combat.png",
+        "levelup": "docs/P24/u3/shots/F02_strait_ram_levelup.png",
+        "evolution": "docs/P24/u3/shots/F02_strait_ram_evolution.png",
+        "boss": "docs/P24/u3/shots/F02_strait_ram_boss.png",
+        "result": "docs/P24/u3/shots/F02_strait_ram_result.png"
+      },
+      "milestones": [
+        {
+          "step": "combat28",
+          "steps": 906,
+          "err": null,
+          "t": 28.01,
+          "kills": 50,
+          "finished": false,
+          "scene": "game",
+          "picks": 1,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "ice",
+          "bossName": "冰海巨鲸",
+          "bossTide": false,
+          "bossHp": 250
+        },
+        {
+          "step": "levelup",
+          "steps": 136,
+          "err": null,
+          "t": 32.02,
+          "kills": 64,
+          "finished": false,
+          "scene": "game",
+          "picks": 0,
+          "evoPicked": 0,
+          "levelup": true,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "ice",
+          "bossName": "冰海巨鲸",
+          "bossTide": false,
+          "bossHp": 250
+        },
+        {
+          "step": "evo",
+          "steps": 1289,
+          "err": null,
+          "t": 61.26,
+          "kills": 152,
+          "finished": false,
+          "scene": "game",
+          "picks": 2,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": true,
+          "bossActive": false,
+          "bossType": "ice",
+          "bossName": "冰海巨鲸",
+          "bossTide": false,
+          "bossHp": 250
+        },
+        {
+          "step": "boss",
+          "steps": 3011,
+          "err": null,
+          "t": 142.03,
+          "kills": 514,
+          "finished": false,
+          "scene": "game",
+          "picks": 4,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "ice",
+          "bossName": "冰海巨鲸",
+          "bossTide": false,
+          "bossHp": 250
+        }
+      ],
+      "errors": [],
+      "launch": {
+        "mode": "solo",
+        "style": "strait",
+        "biome": "ice",
+        "players": 1
+      },
+      "unlock": "ok",
+      "decorate": null,
+      "final": {
+        "scene": "result",
+        "finished": true,
+        "mode": "solo",
+        "style": "strait",
+        "players": 1,
+        "playerWeapons": [
+          [
+            "broadside",
+            "sail",
+            "charge",
+            "depthcharge",
+            "ram",
+            "keel"
+          ]
+        ],
+        "playerEvos": [
+          [
+            "连环炮阵",
+            "破城冲角"
+          ]
+        ],
+        "items": [],
+        "evoCount": 2,
+        "boss": {
+          "type": "ice",
+          "name": "冰海巨鲸",
+          "active": false,
+          "tide": true,
+          "killed": true
+        },
+        "result": {
+          "win": true,
+          "kills": 700,
+          "time": 180,
+          "score": 11635,
+          "relics": 475,
+          "evos": [],
+          "bossKills": null,
+          "ship": null,
+          "cause": "被鲨鱼撕咬"
+        },
+        "levelupActive": false,
+        "hudEvoActive": false,
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "hit": {
+              "x": 510,
+              "y": 557,
+              "w": 260,
+              "h": 44
+            }
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "hit": {
+              "x": 464,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "hit": {
+              "x": 646,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          }
+        ]
+      },
+      "consoleErrors": 0
+    },
+    {
+      "id": "F03_abyss_lantern",
+      "desc": "沉船深渊·灯船·灯火/冰霜构筑",
+      "config": {
+        "id": "F03_abyss_lantern",
+        "modeId": "solo",
+        "region": "abyss",
+        "ship": "lantern",
+        "seed": "u3-f03-abyss-lantern",
+        "desc": "沉船深渊·灯船·灯火/冰霜构筑"
+      },
+      "shots": {
+        "combat": "docs/P24/u3/shots/F03_abyss_lantern_combat.png",
+        "levelup": "docs/P24/u3/shots/F03_abyss_lantern_levelup.png",
+        "evolution": "docs/P24/u3/shots/F03_abyss_lantern_evolution.png",
+        "boss": "docs/P24/u3/shots/F03_abyss_lantern_boss.png",
+        "result": "docs/P24/u3/shots/F03_abyss_lantern_result.png"
+      },
+      "milestones": [
+        {
+          "step": "combat28",
+          "steps": 895,
+          "err": null,
+          "t": 28.01,
+          "kills": 73,
+          "finished": false,
+          "scene": "game",
+          "picks": 2,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "graveyard",
+          "bossName": "沉船缝合怪",
+          "bossTide": false,
+          "bossHp": 260
+        },
+        {
+          "step": "levelup",
+          "steps": 201,
+          "err": null,
+          "t": 34.28,
+          "kills": 91,
+          "finished": false,
+          "scene": "game",
+          "picks": 0,
+          "evoPicked": 0,
+          "levelup": true,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "graveyard",
+          "bossName": "沉船缝合怪",
+          "bossTide": false,
+          "bossHp": 260
+        },
+        {
+          "step": "evo",
+          "steps": 1329,
+          "err": null,
+          "t": 65.42,
+          "kills": 196,
+          "finished": false,
+          "scene": "game",
+          "picks": 3,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": true,
+          "bossActive": false,
+          "bossType": "graveyard",
+          "bossName": "沉船缝合怪",
+          "bossTide": false,
+          "bossHp": 260
+        },
+        {
+          "step": "boss",
+          "steps": 2632,
+          "err": null,
+          "t": 142.06,
+          "kills": 456,
+          "finished": false,
+          "scene": "game",
+          "picks": 2,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "graveyard",
+          "bossName": "沉船缝合怪",
+          "bossTide": false,
+          "bossHp": 260
+        }
+      ],
+      "errors": [],
+      "launch": {
+        "mode": "solo",
+        "style": "abyss",
+        "biome": "graveyard",
+        "players": 1
+      },
+      "unlock": "ok",
+      "decorate": null,
+      "final": {
+        "scene": "result",
+        "finished": true,
+        "mode": "solo",
+        "style": "abyss",
+        "players": 1,
+        "playerWeapons": [
+          [
+            "broadside",
+            "sail",
+            "lantern",
+            "frost",
+            "tether",
+            "net",
+            "tide"
+          ]
+        ],
+        "playerEvos": [
+          [
+            "裂浪重炮",
+            "深渊寒潮",
+            "绞海双索"
+          ]
+        ],
+        "items": [
+          "moonmirror"
+        ],
+        "evoCount": 3,
+        "boss": {
+          "type": "graveyard",
+          "name": "沉船缝合怪",
+          "active": false,
+          "tide": true,
+          "killed": true
+        },
+        "result": {
+          "win": true,
+          "kills": 594,
+          "time": 180,
+          "score": 11190,
+          "relics": 412,
+          "evos": [],
+          "bossKills": null,
+          "ship": null,
+          "cause": "被鲨鱼撕咬"
+        },
+        "levelupActive": false,
+        "hudEvoActive": false,
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "hit": {
+              "x": 510,
+              "y": 557,
+              "w": 260,
+              "h": 44
+            }
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "hit": {
+              "x": 464,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "hit": {
+              "x": 646,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          }
+        ]
+      },
+      "consoleErrors": 0
+    },
+    {
+      "id": "F04_vortex_icebreaker",
+      "desc": "裂谷涡流·破冰号·霜铳/双索构筑",
+      "config": {
+        "id": "F04_vortex_icebreaker",
+        "modeId": "solo",
+        "region": "vortex",
+        "ship": "ship_icebreaker",
+        "seed": "u3-f04-vortex-icebreaker",
+        "desc": "裂谷涡流·破冰号·霜铳/双索构筑"
+      },
+      "shots": {
+        "combat": "docs/P24/u3/shots/F04_vortex_icebreaker_combat.png",
+        "levelup": "docs/P24/u3/shots/F04_vortex_icebreaker_levelup.png",
+        "evolution": "docs/P24/u3/shots/F04_vortex_icebreaker_evolution.png",
+        "boss": "docs/P24/u3/shots/F04_vortex_icebreaker_boss.png",
+        "result": "docs/P24/u3/shots/F04_vortex_icebreaker_result.png"
+      },
+      "milestones": [
+        {
+          "step": "combat28",
+          "steps": 892,
+          "err": null,
+          "t": 28.01,
+          "kills": 54,
+          "finished": false,
+          "scene": "game",
+          "picks": 2,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "trench",
+          "bossName": "裂谷之喉",
+          "bossTide": false,
+          "bossHp": 245
+        },
+        {
+          "step": "levelup",
+          "steps": 591,
+          "err": null,
+          "t": 41.75,
+          "kills": 82,
+          "finished": false,
+          "scene": "game",
+          "picks": 0,
+          "evoPicked": 0,
+          "levelup": true,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "trench",
+          "bossName": "裂谷之喉",
+          "bossTide": false,
+          "bossHp": 245
+        },
+        {
+          "step": "evo",
+          "steps": 1420,
+          "err": null,
+          "t": 79.96,
+          "kills": 179,
+          "finished": false,
+          "scene": "game",
+          "picks": 3,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": true,
+          "bossActive": false,
+          "bossType": "trench",
+          "bossName": "裂谷之喉",
+          "bossTide": false,
+          "bossHp": 245
+        },
+        {
+          "step": "boss",
+          "steps": 2217,
+          "err": null,
+          "t": 142.03,
+          "kills": 478,
+          "finished": false,
+          "scene": "game",
+          "picks": 3,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "trench",
+          "bossName": "裂谷之喉",
+          "bossTide": false,
+          "bossHp": 245
+        }
+      ],
+      "errors": [],
+      "launch": {
+        "mode": "solo",
+        "style": "vortex",
+        "biome": "trench",
+        "players": 1
+      },
+      "unlock": "ok",
+      "decorate": null,
+      "final": {
+        "scene": "result",
+        "finished": true,
+        "mode": "solo",
+        "style": "vortex",
+        "players": 1,
+        "playerWeapons": [
+          [
+            "broadside",
+            "sail",
+            "tether",
+            "frostlance",
+            "compass",
+            "tide"
+          ]
+        ],
+        "playerEvos": [
+          [
+            "连环炮阵",
+            "绞海双索",
+            "冰河贯潮"
+          ]
+        ],
+        "items": [],
+        "evoCount": 3,
+        "boss": {
+          "type": "trench",
+          "name": "裂谷之喉",
+          "active": false,
+          "tide": true,
+          "killed": true
+        },
+        "result": {
+          "win": true,
+          "kills": 651,
+          "time": 180,
+          "score": 11550,
+          "relics": 433,
+          "evos": [],
+          "bossKills": null,
+          "ship": null,
+          "cause": "被风暴吞没"
+        },
+        "levelupActive": false,
+        "hudEvoActive": false,
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "hit": {
+              "x": 510,
+              "y": 557,
+              "w": 260,
+              "h": 44
+            }
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "hit": {
+              "x": 464,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "hit": {
+              "x": 646,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          }
+        ]
+      },
+      "consoleErrors": 0
+    },
+    {
+      "id": "F05_isles_fisher",
+      "desc": "焚村浅滩·渔火号·深水炸弹/回澜斩构筑",
+      "config": {
+        "id": "F05_isles_fisher",
+        "modeId": "solo",
+        "region": "isles",
+        "ship": "ship_fisher",
+        "seed": "u3-f05-isles-fisher",
+        "desc": "焚村浅滩·渔火号·深水炸弹/回澜斩构筑"
+      },
+      "shots": {
+        "combat": "docs/P24/u3/shots/F05_isles_fisher_combat.png",
+        "levelup": "docs/P24/u3/shots/F05_isles_fisher_levelup.png",
+        "evolution": "docs/P24/u3/shots/F05_isles_fisher_evolution.png",
+        "boss": "docs/P24/u3/shots/F05_isles_fisher_boss.png",
+        "result": "docs/P24/u3/shots/F05_isles_fisher_result.png"
+      },
+      "milestones": [
+        {
+          "step": "combat28",
+          "steps": 924,
+          "err": null,
+          "t": 28,
+          "kills": 64,
+          "finished": false,
+          "scene": "game",
+          "picks": 2,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "village",
+          "bossName": "焚村海妖",
+          "bossTide": false,
+          "bossHp": 235
+        },
+        {
+          "step": "levelup",
+          "steps": 494,
+          "err": null,
+          "t": 43.08,
+          "kills": 89,
+          "finished": false,
+          "scene": "game",
+          "picks": 0,
+          "evoPicked": 0,
+          "levelup": true,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "village",
+          "bossName": "焚村海妖",
+          "bossTide": false,
+          "bossHp": 235
+        },
+        {
+          "step": "evo",
+          "steps": 1547,
+          "err": null,
+          "t": 79.96,
+          "kills": 213,
+          "finished": false,
+          "scene": "game",
+          "picks": 3,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": true,
+          "bossActive": false,
+          "bossType": "village",
+          "bossName": "焚村海妖",
+          "bossTide": false,
+          "bossHp": 235
+        },
+        {
+          "step": "boss",
+          "steps": 2203,
+          "err": null,
+          "t": 142.05,
+          "kills": 458,
+          "finished": false,
+          "scene": "game",
+          "picks": 3,
+          "evoPicked": 2,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "village",
+          "bossName": "焚村海妖",
+          "bossTide": false,
+          "bossHp": 235
+        }
+      ],
+      "errors": [],
+      "launch": {
+        "mode": "solo",
+        "style": "isles",
+        "biome": "village",
+        "players": 1
+      },
+      "unlock": "ok",
+      "decorate": null,
+      "final": {
+        "scene": "result",
+        "finished": true,
+        "mode": "solo",
+        "style": "isles",
+        "players": 1,
+        "playerWeapons": [
+          [
+            "broadside",
+            "sail",
+            "depthcharge",
+            "cleaver",
+            "frostlance",
+            "ram",
+            "keel"
+          ]
+        ],
+        "playerEvos": [
+          [
+            "连环炮阵",
+            "连环震爆",
+            "回澜斩"
+          ]
+        ],
+        "items": [
+          "shipwright",
+          "moonmirror"
+        ],
+        "evoCount": 3,
+        "boss": {
+          "type": "village",
+          "name": "焚村海妖",
+          "active": false,
+          "tide": true,
+          "killed": true
+        },
+        "result": {
+          "win": true,
+          "kills": 562,
+          "time": 180,
+          "score": 10660,
+          "relics": 419,
+          "evos": [],
+          "bossKills": null,
+          "ship": null,
+          "cause": "被焚村海妖的「十字火墙」击沉"
+        },
+        "levelupActive": false,
+        "hudEvoActive": false,
+        "buttons": [
+          {
+            "id": "endgame",
+            "label": "深渊续行",
+            "hit": {
+              "x": 510,
+              "y": 557,
+              "w": 260,
+              "h": 44
+            }
+          },
+          {
+            "id": "again",
+            "label": "再来一局",
+            "hit": {
+              "x": 464,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "hit": {
+              "x": 646,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          }
+        ]
+      },
+      "consoleErrors": 0
+    },
+    {
+      "id": "F06_coop_lagoon",
+      "desc": "同屏双人·珊瑚礁湖·双 HUD/双升级选牌",
+      "config": {
+        "id": "F06_coop_lagoon",
+        "modeId": "coop",
+        "region": "lagoon",
+        "ship": "sail",
+        "seed": "u3-f06-coop",
+        "p2Loadout": {
+          "tentacle": 2,
+          "school": 2,
+          "mine": 2,
+          "tide": 1,
+          "dolphin": 2
+        },
+        "desc": "同屏双人·珊瑚礁湖·双 HUD/双升级选牌"
+      },
+      "shots": {
+        "combat": "docs/P24/u3/shots/F06_coop_lagoon_combat.png",
+        "coop_hud": "docs/P24/u3/shots/F06_coop_lagoon_coop_hud.png",
+        "levelup": "docs/P24/u3/shots/F06_coop_lagoon_levelup.png",
+        "evolution": "docs/P24/u3/shots/F06_coop_lagoon_evolution.png",
+        "boss": "docs/P24/u3/shots/F06_coop_lagoon_boss.png",
+        "result": "docs/P24/u3/shots/F06_coop_lagoon_result.png"
+      },
+      "milestones": [
+        {
+          "step": "combat28",
+          "steps": 947,
+          "err": null,
+          "t": 28.01,
+          "kills": 98,
+          "finished": false,
+          "scene": "game",
+          "picks": 2,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        },
+        {
+          "step": "levelup",
+          "steps": 238,
+          "err": null,
+          "t": 35.21,
+          "kills": 120,
+          "finished": false,
+          "scene": "game",
+          "picks": 0,
+          "evoPicked": 0,
+          "levelup": true,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        },
+        {
+          "step": "evo",
+          "steps": 1027,
+          "err": null,
+          "t": 64.69,
+          "kills": 263,
+          "finished": false,
+          "scene": "game",
+          "picks": 3,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": true,
+          "bossActive": false,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        },
+        {
+          "step": "boss",
+          "steps": 2839,
+          "err": null,
+          "t": 142.05,
+          "kills": 774,
+          "finished": false,
+          "scene": "game",
+          "picks": 7,
+          "evoPicked": 7,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        }
+      ],
+      "errors": [],
+      "launch": {
+        "mode": "coop",
+        "style": "lagoon",
+        "biome": "reef",
+        "players": 2
+      },
+      "unlock": "ok",
+      "decorate": null,
+      "final": {
+        "scene": "result",
+        "finished": true,
+        "mode": "coop",
+        "style": "lagoon",
+        "players": 2,
+        "playerWeapons": [
+          [
+            "broadside",
+            "sail",
+            "lantern",
+            "depthcharge",
+            "tether",
+            "net"
+          ],
+          [
+            "broadside",
+            "sail",
+            "dolphin",
+            "tentacle",
+            "mine",
+            "school",
+            "tide"
+          ]
+        ],
+        "playerEvos": [
+          [
+            "连环炮阵",
+            "灯海长明"
+          ],
+          [
+            "深渊触须",
+            "迎潮猎雷",
+            "鲸群"
+          ]
+        ],
+        "items": [],
+        "evoCount": 5,
+        "boss": {
+          "type": "reef",
+          "name": "珊瑚礁母",
+          "active": false,
+          "tide": true,
+          "killed": true
+        },
+        "result": {
+          "win": true,
+          "kills": 1056,
+          "time": 180,
+          "score": 17120,
+          "relics": 676,
+          "evos": [],
+          "bossKills": null,
+          "ship": null,
+          "cause": "被风暴吞没"
+        },
+        "levelupActive": false,
+        "hudEvoActive": false,
+        "buttons": [
+          {
+            "id": "again",
+            "label": "再来一局",
+            "hit": {
+              "x": 464,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "hit": {
+              "x": 646,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          }
+        ]
+      },
+      "consoleErrors": 0
+    },
+    {
+      "id": "F07_newcontent_nosupply",
+      "desc": "新内容专项·断粮航线·霜铳/镇潮碑/月镜灯/赤潮血契",
+      "config": {
+        "id": "F07_newcontent_nosupply",
+        "modeId": "challenge:no_supply",
+        "region": "lagoon",
+        "ship": "sail",
+        "seed": "u3-f07-newcontent",
+        "newItems": [
+          "moonmirror",
+          "bloodpact"
+        ],
+        "useBloodpact": true,
+        "desc": "新内容专项·断粮航线·霜铳/镇潮碑/月镜灯/赤潮血契"
+      },
+      "shots": {
+        "combat": "docs/P24/u3/shots/F07_newcontent_nosupply_combat.png",
+        "levelup": "docs/P24/u3/shots/F07_newcontent_nosupply_levelup.png",
+        "evolution": "docs/P24/u3/shots/F07_newcontent_nosupply_evolution.png",
+        "boss": "docs/P24/u3/shots/F07_newcontent_nosupply_boss.png",
+        "result": "docs/P24/u3/shots/F07_newcontent_nosupply_result.png"
+      },
+      "milestones": [
+        {
+          "step": "combat28",
+          "steps": 923,
+          "err": null,
+          "t": 28.01,
+          "kills": 77,
+          "finished": false,
+          "scene": "game",
+          "picks": 2,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        },
+        {
+          "step": "levelup",
+          "steps": 556,
+          "err": null,
+          "t": 40.12,
+          "kills": 114,
+          "finished": false,
+          "scene": "game",
+          "picks": 0,
+          "evoPicked": 0,
+          "levelup": true,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        },
+        {
+          "step": "evo",
+          "steps": 842,
+          "err": null,
+          "t": 60.35,
+          "kills": 192,
+          "finished": false,
+          "scene": "game",
+          "picks": 1,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": true,
+          "bossActive": false,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        },
+        {
+          "step": "boss",
+          "steps": 3100,
+          "err": null,
+          "t": 142.03,
+          "kills": 663,
+          "finished": false,
+          "scene": "game",
+          "picks": 4,
+          "evoPicked": 2,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        }
+      ],
+      "errors": [],
+      "launch": {
+        "mode": "challenge:no_supply",
+        "style": "lagoon",
+        "biome": "reef",
+        "players": 1
+      },
+      "unlock": "ok",
+      "decorate": {
+        "used": null,
+        "hpAfter": 90,
+        "dmgMul": 1.55
+      },
+      "final": {
+        "scene": "result",
+        "finished": true,
+        "mode": "challenge:no_supply",
+        "style": "lagoon",
+        "players": 1,
+        "playerWeapons": [
+          [
+            "broadside",
+            "sail",
+            "depthcharge",
+            "frostlance",
+            "tidestele",
+            "compass",
+            "tide"
+          ]
+        ],
+        "playerEvos": [
+          [
+            "连环炮阵",
+            "冰河贯潮",
+            "双碑镇海"
+          ]
+        ],
+        "items": [],
+        "evoCount": 3,
+        "boss": {
+          "type": "reef",
+          "name": "珊瑚礁母",
+          "active": false,
+          "tide": true,
+          "killed": true
+        },
+        "result": {
+          "win": true,
+          "kills": 901,
+          "time": 180,
+          "score": 14010,
+          "relics": 583,
+          "evos": [],
+          "bossKills": null,
+          "ship": null,
+          "cause": "被「拖钩手」精英击沉"
+        },
+        "levelupActive": false,
+        "hudEvoActive": false,
+        "buttons": [
+          {
+            "id": "again",
+            "label": "再来一局",
+            "hit": {
+              "x": 464,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "hit": {
+              "x": 646,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          }
+        ]
+      },
+      "consoleErrors": 0
+    },
+    {
+      "id": "F08_bossrush_vortex",
+      "desc": "海王试炼·裂谷涡流·Boss 速杀流程",
+      "config": {
+        "id": "F08_bossrush_vortex",
+        "modeId": "boss_rush",
+        "region": "vortex",
+        "ship": "ram",
+        "seed": "u3-f08-bossrush",
+        "desc": "海王试炼·裂谷涡流·Boss 速杀流程"
+      },
+      "shots": {
+        "combat": "docs/P24/u3/shots/F08_bossrush_vortex_combat.png",
+        "levelup": "docs/P24/u3/shots/F08_bossrush_vortex_levelup.png",
+        "boss": "docs/P24/u3/shots/F08_bossrush_vortex_boss.png",
+        "result": "docs/P24/u3/shots/F08_bossrush_vortex_result.png"
+      },
+      "milestones": [
+        {
+          "step": "combat28",
+          "steps": 944,
+          "err": null,
+          "t": 28.02,
+          "kills": 37,
+          "finished": false,
+          "scene": "game",
+          "picks": 3,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "village",
+          "bossName": "焚村海妖",
+          "bossTide": false,
+          "bossHp": 197
+        },
+        {
+          "step": "levelup",
+          "steps": 34,
+          "err": null,
+          "t": 28.8,
+          "kills": 39,
+          "finished": false,
+          "scene": "game",
+          "picks": 0,
+          "evoPicked": 0,
+          "levelup": true,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "village",
+          "bossName": "焚村海妖",
+          "bossTide": true,
+          "bossHp": 0
+        },
+        {
+          "step": "evo",
+          "steps": 943,
+          "err": null,
+          "t": 56.52,
+          "kills": 77,
+          "finished": true,
+          "scene": "result",
+          "picks": 2,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "trench",
+          "bossName": "裂谷之喉",
+          "bossTide": true,
+          "bossHp": 0
+        },
+        {
+          "step": "boss",
+          "steps": 0,
+          "err": null,
+          "t": 56.52,
+          "kills": 77,
+          "finished": true,
+          "scene": "result",
+          "picks": 0,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "trench",
+          "bossName": "裂谷之喉",
+          "bossTide": true,
+          "bossHp": 0
+        }
+      ],
+      "errors": [],
+      "launch": {
+        "mode": "boss_rush",
+        "style": "vortex",
+        "biome": "reef",
+        "players": 1
+      },
+      "unlock": "ok",
+      "decorate": null,
+      "final": {
+        "scene": "result",
+        "finished": true,
+        "mode": "boss_rush",
+        "style": "vortex",
+        "players": 1,
+        "playerWeapons": [
+          [
+            "broadside",
+            "sail",
+            "charge",
+            "beacon",
+            "tether",
+            "compass",
+            "ram"
+          ]
+        ],
+        "playerEvos": [
+          []
+        ],
+        "items": [],
+        "evoCount": 0,
+        "boss": {
+          "type": "trench",
+          "name": "裂谷之喉",
+          "active": true,
+          "tide": true,
+          "killed": true
+        },
+        "result": {
+          "win": true,
+          "kills": 77,
+          "time": 56.5,
+          "score": 6613,
+          "relics": 84,
+          "evos": [],
+          "bossKills": null,
+          "ship": null,
+          "cause": null
+        },
+        "levelupActive": false,
+        "hudEvoActive": false,
+        "buttons": [
+          {
+            "id": "again",
+            "label": "再战一轮",
+            "hit": {
+              "x": 464,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "hit": {
+              "x": 646,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          },
+          {
+            "id": "share",
+            "label": "留下航记",
+            "hit": {
+              "x": 536,
+              "y": 557,
+              "w": 92,
+              "h": 44
+            }
+          },
+          {
+            "id": "record",
+            "label": "录下这一潮",
+            "hit": {
+              "x": 652,
+              "y": 557,
+              "w": 92,
+              "h": 44
+            }
+          }
+        ]
+      },
+      "consoleErrors": 0
+    },
+    {
+      "id": "F09_daily_isles",
+      "desc": "每日潮汐·焚村浅滩·固定种子",
+      "config": {
+        "id": "F09_daily_isles",
+        "modeId": "daily_tide",
+        "region": "isles",
+        "ship": "lantern",
+        "seed": "u3-f09-daily",
+        "desc": "每日潮汐·焚村浅滩·固定种子"
+      },
+      "shots": {
+        "combat": "docs/P24/u3/shots/F09_daily_isles_combat.png",
+        "levelup": "docs/P24/u3/shots/F09_daily_isles_levelup.png",
+        "evolution": "docs/P24/u3/shots/F09_daily_isles_evolution.png",
+        "boss": "docs/P24/u3/shots/F09_daily_isles_boss.png",
+        "result": "docs/P24/u3/shots/F09_daily_isles_result.png"
+      },
+      "milestones": [
+        {
+          "step": "combat28",
+          "steps": 937,
+          "err": null,
+          "t": 28.01,
+          "kills": 79,
+          "finished": false,
+          "scene": "game",
+          "picks": 2,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "village",
+          "bossName": "焚村海妖",
+          "bossTide": false,
+          "bossHp": 235
+        },
+        {
+          "step": "levelup",
+          "steps": 540,
+          "err": null,
+          "t": 44.22,
+          "kills": 116,
+          "finished": false,
+          "scene": "game",
+          "picks": 0,
+          "evoPicked": 0,
+          "levelup": true,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "village",
+          "bossName": "焚村海妖",
+          "bossTide": false,
+          "bossHp": 235
+        },
+        {
+          "step": "evo",
+          "steps": 1213,
+          "err": null,
+          "t": 79.96,
+          "kills": 251,
+          "finished": false,
+          "scene": "game",
+          "picks": 3,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": true,
+          "bossActive": false,
+          "bossType": "village",
+          "bossName": "焚村海妖",
+          "bossTide": false,
+          "bossHp": 235
+        },
+        {
+          "step": "boss",
+          "steps": 2179,
+          "err": null,
+          "t": 142.03,
+          "kills": 572,
+          "finished": false,
+          "scene": "game",
+          "picks": 3,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "village",
+          "bossName": "焚村海妖",
+          "bossTide": false,
+          "bossHp": 235
+        }
+      ],
+      "errors": [],
+      "launch": {
+        "mode": "daily_tide",
+        "style": "isles",
+        "biome": "village",
+        "players": 1
+      },
+      "unlock": "ok",
+      "decorate": null,
+      "final": {
+        "scene": "result",
+        "finished": true,
+        "mode": "daily_tide",
+        "style": "isles",
+        "players": 1,
+        "playerWeapons": [
+          [
+            "broadside",
+            "lantern",
+            "whirlpool",
+            "mine",
+            "ballista",
+            "net",
+            "tide",
+            "keel"
+          ]
+        ],
+        "playerEvos": [
+          [
+            "深渊潮汐",
+            "迎潮猎雷",
+            "猎首重弩"
+          ]
+        ],
+        "items": [],
+        "evoCount": 3,
+        "boss": {
+          "type": "village",
+          "name": "焚村海妖",
+          "active": false,
+          "tide": true,
+          "killed": true
+        },
+        "result": {
+          "win": true,
+          "kills": 767,
+          "time": 180,
+          "score": 12700,
+          "relics": 502,
+          "evos": [],
+          "bossKills": null,
+          "ship": null,
+          "cause": "被鲨鱼撕咬"
+        },
+        "levelupActive": false,
+        "hudEvoActive": false,
+        "buttons": [
+          {
+            "id": "again",
+            "label": "再跑今日潮",
+            "hit": {
+              "x": 464,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "hit": {
+              "x": 646,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          },
+          {
+            "id": "share",
+            "label": "留下航记",
+            "hit": {
+              "x": 536,
+              "y": 557,
+              "w": 92,
+              "h": 44
+            }
+          },
+          {
+            "id": "record",
+            "label": "录下这一潮",
+            "hit": {
+              "x": 652,
+              "y": 557,
+              "w": 92,
+              "h": 44
+            }
+          }
+        ]
+      },
+      "consoleErrors": 0
+    },
+    {
+      "id": "F10_oldsave_barehull",
+      "desc": "旧档继续·残躯试航·冰裂海峡",
+      "config": {
+        "id": "F10_oldsave_barehull",
+        "modeId": "challenge:bare_hull",
+        "region": "strait",
+        "ship": "sail",
+        "seed": "u3-f10-old",
+        "oldSave": true,
+        "desc": "旧档继续·残躯试航·冰裂海峡"
+      },
+      "shots": {
+        "combat": "docs/P24/u3/shots/F10_oldsave_barehull_combat.png",
+        "levelup": "docs/P24/u3/shots/F10_oldsave_barehull_levelup.png",
+        "evolution": "docs/P24/u3/shots/F10_oldsave_barehull_evolution.png",
+        "boss": "docs/P24/u3/shots/F10_oldsave_barehull_boss.png",
+        "result": "docs/P24/u3/shots/F10_oldsave_barehull_result.png"
+      },
+      "milestones": [
+        {
+          "step": "combat28",
+          "steps": 896,
+          "err": null,
+          "t": 28.01,
+          "kills": 66,
+          "finished": false,
+          "scene": "game",
+          "picks": 2,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "ice",
+          "bossName": "冰海巨鲸",
+          "bossTide": false,
+          "bossHp": 250
+        },
+        {
+          "step": "levelup",
+          "steps": 674,
+          "err": null,
+          "t": 48.78,
+          "kills": 118,
+          "finished": false,
+          "scene": "game",
+          "picks": 0,
+          "evoPicked": 0,
+          "levelup": true,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "ice",
+          "bossName": "冰海巨鲸",
+          "bossTide": false,
+          "bossHp": 250
+        },
+        {
+          "step": "evo",
+          "steps": 583,
+          "err": null,
+          "t": 61.43,
+          "kills": 174,
+          "finished": false,
+          "scene": "game",
+          "picks": 1,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": true,
+          "bossActive": false,
+          "bossType": "ice",
+          "bossName": "冰海巨鲸",
+          "bossTide": false,
+          "bossHp": 250
+        },
+        {
+          "step": "boss",
+          "steps": 2920,
+          "err": null,
+          "t": 142.04,
+          "kills": 508,
+          "finished": false,
+          "scene": "game",
+          "picks": 3,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "ice",
+          "bossName": "冰海巨鲸",
+          "bossTide": false,
+          "bossHp": 250
+        }
+      ],
+      "errors": [],
+      "oldSaveLoaded": {
+        "career": {
+          "v": 6,
+          "runs": 9,
+          "wins": 4,
+          "recentLen": 0
+        },
+        "archiveRuns": 9,
+        "relics": 77
+      },
+      "launch": {
+        "mode": "challenge:bare_hull",
+        "style": "strait",
+        "biome": "ice",
+        "players": 1
+      },
+      "unlock": "ok",
+      "decorate": null,
+      "final": {
+        "scene": "result",
+        "finished": true,
+        "mode": "challenge:bare_hull",
+        "style": "strait",
+        "players": 1,
+        "playerWeapons": [
+          [
+            "broadside",
+            "sail",
+            "lightning",
+            "compass"
+          ]
+        ],
+        "playerEvos": [
+          [
+            "裂浪重炮",
+            "风暴之心"
+          ]
+        ],
+        "items": [],
+        "evoCount": 2,
+        "boss": {
+          "type": "ice",
+          "name": "冰海巨鲸",
+          "active": false,
+          "tide": true,
+          "killed": true
+        },
+        "result": {
+          "win": true,
+          "kills": 659,
+          "time": 180,
+          "score": 11360,
+          "relics": 437,
+          "evos": [],
+          "bossKills": null,
+          "ship": null,
+          "cause": "被碎冰割沉"
+        },
+        "levelupActive": false,
+        "hudEvoActive": false,
+        "buttons": [
+          {
+            "id": "again",
+            "label": "再来一局",
+            "hit": {
+              "x": 464,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "hit": {
+              "x": 646,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          }
+        ]
+      },
+      "oldSaveAfter": {
+        "afterSettle": {
+          "v": 6,
+          "runs": 9,
+          "wins": 4,
+          "recent0": null
+        },
+        "afterReload": {
+          "v": 6,
+          "runs": 10,
+          "wins": 5,
+          "recent0": {
+            "sh": "sail",
+            "wp": [
+              "舷侧火炮",
+              "风帆",
+              "引雷桅杆",
+              "罗盘"
+            ],
+            "ev": [
+              "裂浪重炮",
+              "风暴之心"
+            ],
+            "rl": 437,
+            "bk": 1
+          }
+        }
+      },
+      "consoleErrors": 0
+    },
+    {
+      "id": "F11_endless_lagoon",
+      "desc": "无尽航行·珊瑚礁湖·3:00 后继续",
+      "config": {
+        "id": "F11_endless_lagoon",
+        "modeId": "endless",
+        "region": "lagoon",
+        "ship": "ship_fisher",
+        "seed": "u3-f11-endless",
+        "endless": true,
+        "desc": "无尽航行·珊瑚礁湖·3:00 后继续"
+      },
+      "shots": {
+        "combat": "docs/P24/u3/shots/F11_endless_lagoon_combat.png",
+        "levelup": "docs/P24/u3/shots/F11_endless_lagoon_levelup.png",
+        "evolution": "docs/P24/u3/shots/F11_endless_lagoon_evolution.png",
+        "boss": "docs/P24/u3/shots/F11_endless_lagoon_boss.png",
+        "result": "docs/P24/u3/shots/F11_endless_lagoon_result.png"
+      },
+      "milestones": [
+        {
+          "step": "combat28",
+          "steps": 915,
+          "err": null,
+          "t": 28,
+          "kills": 71,
+          "finished": false,
+          "scene": "game",
+          "picks": 1,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        },
+        {
+          "step": "levelup",
+          "steps": 43,
+          "err": null,
+          "t": 29.38,
+          "kills": 71,
+          "finished": false,
+          "scene": "game",
+          "picks": 0,
+          "evoPicked": 0,
+          "levelup": true,
+          "hudEvo": false,
+          "bossActive": false,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        },
+        {
+          "step": "evo",
+          "steps": 2151,
+          "err": null,
+          "t": 79.96,
+          "kills": 251,
+          "finished": false,
+          "scene": "game",
+          "picks": 4,
+          "evoPicked": 1,
+          "levelup": false,
+          "hudEvo": true,
+          "bossActive": false,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        },
+        {
+          "step": "boss",
+          "steps": 2175,
+          "err": null,
+          "t": 142.05,
+          "kills": 546,
+          "finished": false,
+          "scene": "game",
+          "picks": 2,
+          "evoPicked": 0,
+          "levelup": false,
+          "hudEvo": false,
+          "bossActive": true,
+          "bossType": "reef",
+          "bossName": "珊瑚礁母",
+          "bossTide": false,
+          "bossHp": 240
+        }
+      ],
+      "errors": [],
+      "launch": {
+        "mode": "endless",
+        "style": "lagoon",
+        "biome": "reef",
+        "players": 1
+      },
+      "unlock": "ok",
+      "decorate": null,
+      "final": {
+        "scene": "result",
+        "finished": true,
+        "mode": "endless",
+        "style": "lagoon",
+        "players": 1,
+        "playerWeapons": [
+          [
+            "broadside",
+            "sail",
+            "dolphin",
+            "trawl",
+            "tether",
+            "school",
+            "tide"
+          ]
+        ],
+        "playerEvos": [
+          [
+            "连环炮阵",
+            "鲸群",
+            "深渊拖网"
+          ]
+        ],
+        "items": [],
+        "evoCount": 3,
+        "boss": {
+          "type": "reef",
+          "name": "珊瑚礁母",
+          "active": false,
+          "tide": true,
+          "killed": true
+        },
+        "result": {
+          "win": false,
+          "kills": 798,
+          "time": 196,
+          "score": 12160,
+          "relics": 258,
+          "evos": [],
+          "bossKills": null,
+          "ship": null,
+          "cause": "被「拖钩手」精英击沉"
+        },
+        "levelupActive": false,
+        "hudEvoActive": false,
+        "buttons": [
+          {
+            "id": "again",
+            "label": "再来一局",
+            "hit": {
+              "x": 464,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          },
+          {
+            "id": "menu",
+            "label": "回船坞",
+            "hit": {
+              "x": 646,
+              "y": 602,
+              "w": 170,
+              "h": 46
+            }
+          }
+        ]
+      },
+      "consoleErrors": 0
+    }
+  ],
+  "errors": []
+}

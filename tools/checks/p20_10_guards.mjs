@@ -61,12 +61,12 @@ else console.log('[PASS] 全屏模糊只在 js/postfx.js 的 BackdropFX 内（�
 
 // 字体/图集产物存在性（内容校验分别由 check:fonts / assets:check 负责）
 for (const rel of [
-  'assets/fonts/nuchao-serif-title.woff2', 'assets/fonts/nuchao-sans-body.woff2', 'assets/fonts/OFL.txt',
+  'assets/fonts/night-wenkai-title.woff2', 'assets/fonts/night-misans-body.woff2', 'assets/fonts/night-cinzel-numerals.woff2',
   'assets/p20/manifest.json',
 ]) {
   try { if (!statSync(join(ROOT, rel)).isFile()) fail(`缺少 ${rel}`); } catch { fail(`缺少 ${rel}`); }
 }
-if (!failures.some((f) => f.includes('缺少 assets/'))) console.log('[PASS] P20 字体/图集产物存在');
+if (!failures.some((f) => f.includes('缺少 assets/'))) console.log('[PASS] 字体/图集产物存在（Night WenKai / Night MiSans / Cinzel + P20 图集）');
 
 if (failures.length) {
   for (const f of failures) console.error(`[FAIL] ${f}`);
