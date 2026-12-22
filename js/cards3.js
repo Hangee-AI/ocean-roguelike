@@ -116,6 +116,10 @@ export function cardRule(id, nextLv = 1, Wc = null) {
       return `甩索钩鱼：拖撞 ${at(cfg.slam, i, 18)} · 系留 ${at(cfg.hold, i, 3.1)}s`;
     case 'ricochet':
       return `弹射潮印：弹射 ${at(cfg.bounces, i, 4)} · 潮爆 ${at(cfg.burstDmg, i, 16)}`;
+    case 'frostlance':
+      return `船头贯列：贯穿 ${at(cfg.pierce, i, 3)} · 伤害 ${at(cfg.damage, i, 30)} · 挂霜 ${at(cfg.slowT, i, 1.4)}s`;
+    case 'tidestele':
+      return `船头落碑：碑圈 ${at(cfg.radius, i, 108)} · 碎碑 ${at(cfg.sealDmg, i, 26)} · 镇 ${at(cfg.sealStun, i, 0.9)}s`;
     case 'sail': {
       const b = at(cfg.speedBonus, i, 0.06);
       return `顺风提速：航速 +${pct(b)} · 冲刺冷却 -${(SAIL_DASH_CD * (nextLv | 0)).toFixed(2)}s`;

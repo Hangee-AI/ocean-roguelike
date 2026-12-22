@@ -29,7 +29,7 @@ import { FxLayer } from './fx.js';
 import { Vfx } from './vfx.js';
 import { PostFX } from './postfx.js';
 import { Images } from './images.js';
-import { Lightning, Lantern, Dolphin, Whirlpool, Charge, FrostAura, Tentacle, Mine, Beacon, Ballista, Whalesong, Trawl, DepthCharge, WhaleOil, Cleaver, Tether, Ricochet } from './weapons.js';
+import { Lightning, Lantern, Dolphin, Whirlpool, Charge, FrostAura, Tentacle, Mine, Beacon, Ballista, Whalesong, Trawl, DepthCharge, WhaleOil, Cleaver, Tether, Ricochet, FrostLance, TideStele } from './weapons.js';
 import { statusSystem } from './statuses.js';
 import { createMode } from './modes.js';
 import { mulberry32, hashSeed, setLogicRand, lrand } from './rng.js';
@@ -39,6 +39,8 @@ import { Boss } from './boss.js';
 import { BiomeBoss } from './biomeBoss.js';
 import { BOSS_SHOW_SPECS, bossShowSpec, applyBossShow, updateBossShows, renderBossStageFx } from './bossshows.js';
 import { RunEvents } from './runEvents.js';
+import { OPENINGS, BOSS_ENTRIES, storyCardsFor, JOURNAL_BY_ID } from './narrative.js';
+const BIOME_KEY_BY_STYLE = { lagoon: 'reef', strait: 'ice', isles: 'village', abyss: 'graveyard', vortex: 'trench' };
 import { SpectacleRuntime } from './spectacles.js';
 import {
   MAPS, WEAPON_DESC, WEAPON_COST, WEAPON_LORE_SHORT, PASSIVE_LORE_SHORT,
@@ -85,6 +87,7 @@ const ITEM_NAME = {
   recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷',
   raft: '救生筏', stasis: '静滞网',
   tar: '焦油罐', bell: '声饵铃', grapple: '拖钩索', moor: '定海锚',
+  bloodpact: '赤潮血契', shipwright: '船匠铃', painter: '拾荒秤', moonmirror: '月镜灯',
 };
 const ITEM_COLOR = {
   repair: '#7fe0b0', sail: '#8ec8ff', powder: '#ffb56a',
@@ -92,6 +95,7 @@ const ITEM_COLOR = {
   recon: '#ffe08a', light: '#ffe9b0', cloak: '#8fd8a8',
   raft: '#a8e8c8', stasis: '#c8b8ff',
   tar: '#b89a6a', bell: '#d8e8a8', grapple: '#ffcf8e', moor: '#9fd8e8',
+  bloodpact: '#ff7a6a', shipwright: '#ffd98e', painter: '#d8c890', moonmirror: '#bfe8ff',
 };
 
 
@@ -114,12 +118,16 @@ function itemTip(kind) {
     case 'bell': return `声饵引鱼 ${ic.bell.time}s · 结束震散`;
     case 'grapple': return `钩鱼 ${ic.grapple.max} 条 · 定身 ${ic.grapple.stun}s`;
     case 'moor': return `定船 ${ic.moor.time}s · 吸鱼并减速`;
+    case 'bloodpact': return `耗 ${pct(ic.bloodpact.costPct)} 现血 · ${ic.bloodpact.time}s 伤害 +${pct(ic.bloodpact.dmgBonus)}`;
+    case 'shipwright': return `修船 ${pct(ic.shipwright.heal)} · 清冲刺 · 立刻触发船规`;
+    case 'painter': return `空位折遗物币 + 免费重抽`;
+    case 'moonmirror': return `自身回 ${pct(ic.moonmirror.heal)} · 队友回 ${pct(ic.moonmirror.allyHeal)} · 护盾 ${ic.moonmirror.guard}s`;
   }
   return '';
 }
 
 
-const ITEM_POOL = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'stasis', 'tar', 'bell', 'grapple', 'moor'];
+const ITEM_POOL = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'stasis', 'tar', 'bell', 'grapple', 'moor', 'bloodpact', 'shipwright', 'painter', 'moonmirror'];
 
 
 const ITEM_WAVE_POOL = ITEM_POOL.filter((k) => k !== 'sail');
@@ -1006,7 +1014,7 @@ export class Game {
         broadside: '舷炮', lightning: '引雷', lantern: '灯笼', dolphin: '海豚', whirlpool: '唤潮',
         charge: '撞角', frost: '寒潮', mine: '水雷', beacon: '灯塔', ballista: '船首弩',
         whalesong: '鲸歌', tentacle: '触手', trawl: '拖网', depthcharge: '深弹', whaleoil: '鲸油',
-        cleaver: '斩浪斧', tether: '缚潮索', ricochet: '回潮刃',
+        cleaver: '斩浪斧', tether: '缚潮索', ricochet: '回潮刃', frostlance: '霜铳', tidestele: '镇潮碑',
       };
       const parts = [];
       if (pl && pl.weapons) {
@@ -1148,6 +1156,8 @@ export class Game {
     const cleaver = new Cleaver(ship);
     const tether = new Tether(ship);
     const ricochet = new Ricochet(ship);
+    const frostlance = new FrostLance(ship);
+    const tidestele = new TideStele(ship);
     const weapons = {
       broadside: 1, sail: 0,
       lightning: 0, lantern: 0,
@@ -1155,7 +1165,7 @@ export class Game {
       frost: 0, tentacle: 0,
       mine: 0, beacon: 0, ballista: 0, whalesong: 0,
       trawl: 0, depthcharge: 0, whaleoil: 0,
-      cleaver: 0, tether: 0, ricochet: 0,
+      cleaver: 0, tether: 0, ricochet: 0, frostlance: 0, tidestele: 0,
       compass: 0, ram: 0, net: 0, school: 0, tide: 0, keel: 0,
       loader: 0, ember: 0, undertow: 0, barnacle: 0,
     };
@@ -1199,6 +1209,14 @@ export class Game {
         weapons.ricochet = 1;
         ricochet.setLevel(1);
       }
+      if (lset.has('frostlance')) {
+        weapons.frostlance = 1;
+        frostlance.setLevel(1);
+      }
+      if (lset.has('tidestele')) {
+        weapons.tidestele = 1;
+        tidestele.setLevel(1);
+      }
     }
     
     const shipDef = CONFIG.ships.find((s) => s.id === shipId) || CONFIG.ships[0];
@@ -1213,7 +1231,7 @@ export class Game {
     const comps = {
       lightning, lantern, dolphin, whirlpool, charge, frost, tentacle,
       mine, beacon, ballista, whalesong, trawl, depthcharge, whaleoil,
-      cleaver, tether, ricochet,
+      cleaver, tether, ricochet, frostlance, tidestele,
     };
     for (const k of Object.keys(shipDef.kit || {})) {
       const lv = Math.max(weapons[k] || 0, shipDef.kit[k]);
@@ -1243,6 +1261,8 @@ export class Game {
       cleaver,
       tether,
       ricochet,
+      frostlance,
+      tidestele,
       weapons,
       baseW,
       xp: 0,
@@ -1929,16 +1949,21 @@ export class Game {
     if (!force && (this._introSeen.has(style) || archived)) return false;
     this._introSeen.add(style);
     
+    this._story = { t: 0, shown: new Set(), notes: new Set(), queue: [], style, mapKey: BIOME_KEY_BY_STYLE[style] || 'reef' };
+    this._note(`open_${style}`);
     this._cine = { t: 0, dur: 2.8, punch: 0.05 };
     if (this.hud && this.hud.showIntro) {
-      const base = info.intro || info.bio;
+      const op = OPENINGS[style] || null;
+      const base = op ? op.lines.join(' ') : (info.intro || info.bio);
+      const story = !!(op && !this.onboarding);
       this.hud.showIntro({
         name: info.name,
         tag: info.biome,
-        
         line: this.onboarding ? this.onboarding.introLine(base) : base,
+        lines: story ? op.lines : null,
+        story,
         color: 'rgba(232,214,168,0.72)',
-        dur: 2.8,
+        dur: story ? 5.4 : 2.8,
       });
     }
     return true;
@@ -2134,7 +2159,84 @@ export class Game {
   }
 
   
+  _storyState() {
+    if (!this._story) {
+      const style = (this.mapGen && this.mapGen.map && this.mapGen.map.styleId) || 'lagoon';
+      this._story = { t: 0, shown: new Set(), notes: new Set(), queue: [], style, mapKey: BIOME_KEY_BY_STYLE[style] || 'reef' };
+    }
+    return this._story;
+  }
+
+  _note(id) {
+    if (!id || !JOURNAL_BY_ID[id]) return;
+    this._storyState().notes.add(id);
+  }
+
+  _showStoryCard(card) {
+    if (!this.hud || !this.hud.showIntro || !card) return;
+    this.hud.showIntro({
+      name: card.title, tag: '手记',
+      line: (card.lines || []).join(' '), lines: card.lines || [card.line || ''],
+      story: true, dur: 6.2, color: 'rgba(232,214,168,0.72)',
+    });
+  }
+
+  _updateNarrative(dt) {
+    const st = this._storyState();
+    st.t += dt;
+    const style = st.style;
+    const mapNote = { lagoon: 'map_reef', strait: 'map_ice', abyss: 'map_grave', vortex: 'map_trench', isles: 'map_village' }[style];
+    if (mapNote && st.t >= 6) this._note(mapNote);
+    if (st.t >= 15) this._note('field_15');
+    if (st.t >= 35) this._note('field_35');
+    if (st.t >= 55) this._note('field_55');
+    if (st.t >= 75) this._note('field_75');
+    if (st.t >= 105) this._note('field_105');
+    const kills = (this.director && this.director.totalKills) || 0;
+    if (kills >= 15) this._note('field_kill_15');
+    if (kills >= 45) this._note('field_kill_45');
+    if (kills >= 90) this._note('field_kill_90');
+    const log = (this.runEvents && this.runEvents._chainLog) || [];
+    for (const it of log) {
+      if (it && it.kind === 'lanternFleet' && (it.done || it.step === 3)) this._note('ev_lantern');
+      if (it && it.kind === 'whaleFall' && (it.done || it.step === 3)) this._note('ev_whale');
+    }
+    if (log.length) this._note('map_chains');
+    if (!st.shown || !this.hud) return;
+    if (!st.shown.firstCard) {
+      st.shown.firstCard = true;
+      for (const card of storyCardsFor(style)) {
+        if (!st.shown.has(card.id) && st.t >= card.at) {
+          st.shown.add(card.id);
+          st.queue.push({ t: 0.6, card });
+        }
+      }
+    }
+    for (let i = st.queue.length - 1; i >= 0; i--) {
+      const q = st.queue[i];
+      q.t -= dt;
+      if (q.t > 0) continue;
+      if (this.hud.intro || this.hud.evo || this.hud.bossIntro) { q.t = 0.8; continue; }
+      this._showStoryCard(q.card);
+      st.queue.splice(i, 1);
+    }
+  }
+
+  _shipRuleLine(p) {
+    const s = (p && p.ship) || {};
+    const sid = s.shipId || 'sail';
+    const rs = s.ruleStats || {};
+    const ss = (p && p.shipRuleState && p.shipRuleState.stats) || {};
+    if (sid === 'sail') return `帆船 · 顺浪追射 ${rs.sailFollow | 0} 次`;
+    if (sid === 'ram') return `撞角船 · 船首撞角 ${((rs.ramFront | 0) + (rs.ramFlank | 0))} 次`;
+    if (sid === 'lantern') return `灯船 · 灯域庇护 ${((rs.wardRepel | 0) + (rs.wardDanger | 0))} 次`;
+    if (sid === 'ship_icebreaker') return `破冰号 · 冲刺撞开 ${ss.dashHits | 0} 次 / 撞沉 ${ss.dashKills | 0}`;
+    if (sid === 'ship_fisher') return `渔火号 · 余烬引燃 ${ss.emberHits | 0} 次 / 烧沉 ${ss.emberKills | 0}`;
+    return '';
+  }
+
   _updateMapEvents(dt) {
+    this._updateNarrative(dt);
     const R = CONFIG.run;
     const t = this.director.time;
     
@@ -3088,6 +3190,28 @@ export class Game {
         level: w.ricochet === 0 ? '新武器 · 潮印连锁' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
+    if (w.frostlance < W.frostlance.maxLevel) {
+      const lv = w.frostlance;
+      pool.push({
+        kind: 'frostlance', id: 'frostlance',
+        title: w.frostlance === 0 ? '获得 霜铳' : '霜铳',
+        desc: w.frostlance === 0
+          ? `${WEAPON_DESC.frostlance} ${WEAPON_COST.frostlance}`
+          : `贯穿 ${W.frostlance.pierce[lv]} · 伤害 ${W.frostlance.damage[lv]} · 挂霜 ${W.frostlance.slowT[lv]}s`,
+        level: w.frostlance === 0 ? '新武器 · 船头贯列' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
+    if (w.tidestele < W.tidestele.maxLevel) {
+      const lv = w.tidestele;
+      pool.push({
+        kind: 'tidestele', id: 'tidestele',
+        title: w.tidestele === 0 ? '获得 镇潮碑' : '镇潮碑',
+        desc: w.tidestele === 0
+          ? `${WEAPON_DESC.tidestele} ${WEAPON_COST.tidestele}`
+          : `碑圈 ${W.tidestele.radius[lv]} · 碎碑 ${W.tidestele.sealDmg[lv]} · 镇 ${W.tidestele.sealStun[lv]}s`,
+        level: w.tidestele === 0 ? '新武器 · 落碑镇潮' : `Lv${lv} → Lv${lv + 1}`,
+      });
+    }
     
     if (w.lightning < W.lightning.maxLevel) {
       const lv = w.lightning;
@@ -3710,6 +3834,12 @@ export class Game {
     } else if (ch.id === 'ricochet') {
       p.weapons.ricochet++;
       p.ricochet.setLevel(p.weapons.ricochet);
+    } else if (ch.id === 'frostlance') {
+      p.weapons.frostlance++;
+      p.frostlance.setLevel(p.weapons.frostlance);
+    } else if (ch.id === 'tidestele') {
+      p.weapons.tidestele++;
+      p.tidestele.setLevel(p.weapons.tidestele);
     } else if (ch.id === 'sail') {
       p.weapons.sail++;
       p.ship.sailBonus = W.sail.speedBonus[p.weapons.sail - 1];
@@ -4367,7 +4497,131 @@ export class Game {
       p.ship.vx = 0;
       p.ship.vy = 0;
       this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: `定海锚 · 收网 ${Mo.time}s`, playerId: p.id });
+    } else if (kind === 'bloodpact') {
+      // P24-21 风险收益遗物：燃烧现血换十秒重击，血线越低越要谨慎
+      const Bp = ic.bloodpact;
+      const cost = Math.min(Math.max(0, p.ship.hp - 1), Math.max(1, Math.round(p.ship.hp * Bp.costPct)));
+      p.ship.hp = Math.max(1, p.ship.hp - cost);
+      p.buffs.bloodpact = Bp.time;
+      p.ship.invincible = Math.max(p.ship.invincible || 0, Bp.guard || 0.6);
+      this._applyBloodpact(p, true);
+      if (this.vfx && this.vfx.shock) this.vfx.shock(p.ship.x, p.ship.y, 150, '#ff7a6a', 0.5);
+      this.events.push({
+        type: 'item', x: p.ship.x, y: p.ship.y,
+        text: `赤潮血契 · -${Math.round(cost)} 船体 · ${Bp.time}s 伤害 +${Math.round(Bp.dmgBonus * 100)}%`, playerId: p.id,
+      });
+    } else if (kind === 'shipwright') {
+      // P24-21 船构筑遗物：回血 + 立刻结算一次本船船规资源
+      const Sw = ic.shipwright;
+      p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * Sw.heal);
+      p.ship.invincible = Math.max(p.ship.invincible || 0, Sw.guard || 1.2);
+      if (p.actions) p.actions.dashCd = 0;
+      const st = p.shipRuleState || {};
+      st.emberT = 0;
+      if (st.prevX != null) { st.prevX = p.ship.x; st.prevY = p.ship.y; }
+      const shipId = p.ship.shipId || 'sail';
+      let extra = '';
+      const fishes = (this.fishSchool && this.fishSchool.fishes) || [];
+      if (shipId === 'ship_fisher') {
+        const cfg = p.ship.ruleCfg || {};
+        for (let i = 0; i < (Sw.freeEmbers || 4); i++) {
+          const a = p.ship.angle + Math.PI + (i - 1.5) * 0.42;
+          st.embers.push({
+            x: p.ship.x + Math.cos(a) * (26 + i * 10), y: p.ship.y + Math.sin(a) * (26 + i * 10),
+            r: cfg.radius || 32, life: cfg.life || 1.8, max: cfg.life || 1.8, tick: 0, seed: Math.random() * 6.28,
+          });
+        }
+        if (st.stats) st.stats.emberDrops += (Sw.freeEmbers || 4);
+        extra = ' · 渔火重燃';
+      } else if (shipId === 'ship_icebreaker') {
+        if (!Array.isArray(st.patches)) st.patches = [];
+        st.patches.push({ x: p.ship.x, y: p.ship.y, r: Math.max(52, (p.ship.ruleCfg?.hitRadius || 42) + 14), life: 1.6, max: 1.6, tick: 0 });
+        extra = ' · 碎冰铺路';
+      } else if (shipId === 'lantern') {
+        let n = 0;
+        for (const f of fishes) {
+          if (!f || f.dead) continue;
+          const dx = f.x - p.ship.x, dy = f.y - p.ship.y, dd = Math.hypot(dx, dy) || 1;
+          if (dd > (p.ship.ruleCfg?.radius || 130) * 1.4) continue;
+          if (!f.knockImmune) { f.x += (dx / dd) * 34; f.y += (dy / dd) * 34; }
+          f.scared = Math.max(f.scared || 0, 0.5); n++;
+        }
+        if (p.ship.ruleStats) p.ship.ruleStats.wardRepel = (p.ship.ruleStats.wardRepel || 0) + n;
+        extra = ` · 灯域震开${n}条`;
+      } else if (shipId === 'ram') {
+        const cfg = p.ship.ruleCfg || {};
+        const R = (cfg.frontRadius || 64) * 1.6;
+        const dmg = (cfg.frontDmg || 10) * 2.2;
+        let n = 0;
+        for (const f of fishes) {
+          if (!f || f.dead) continue;
+          const dx = f.x - p.ship.x, dy = f.y - p.ship.y, dd = Math.hypot(dx, dy) || 1;
+          const ang = Math.atan2(dy, dx) - (p.ship.angle || 0);
+          if (dd > R || Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))) > 1.0) continue;
+          f.hp -= dmg; f.hitFlash = 1; n++;
+          if (f.hp <= 0 && !f.dead) {
+            f.dead = true;
+            this.events.push({ type: 'kill', x: f.x, y: f.y, score: CONFIG.fish.score, playerId: p.id, xp: (CONFIG.fish.kinds[f.kind] || {}).xp || 1, kind: f.kind, damage: dmg, src: 'ram' });
+          } else {
+            this.events.push({ type: 'hit', x: f.x, y: f.y, damage: dmg, src: 'ram' });
+          }
+        }
+        if (p.ship.ruleStats) p.ship.ruleStats.ramFront = (p.ship.ruleStats.ramFront || 0) + 1;
+        extra = ` · 撞角重响${n}条`;
+      } else {
+        if (p.ship.ruleStats) p.ship.ruleStats.sailFollow = (p.ship.ruleStats.sailFollow || 0) + 1;
+        extra = ' · 顺风再起';
+      }
+      p._dashCdResetPulse = 0.5;
+      if (this.vfx && this.vfx.shock) this.vfx.shock(p.ship.x, p.ship.y, 160, '#ffd98e', 0.5);
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: `船匠铃 · 修船 +${Math.round(Sw.heal * 100)}% · 清冲刺${extra}`, playerId: p.id });
+    } else if (kind === 'painter') {
+      // P24-21 经济取舍遗物：背包留空位换遗物币和重抽，越空越赚
+      const Pa = ic.painter;
+      const empty = Math.max(0, (ic.maxCarry || 2) - p.items.length);
+      const gain = (Pa.base || 8) + empty * (Pa.perEmpty || 7);
+      p.relics = (p.relics || 0) + gain;
+      this._bonusRelics = (this._bonusRelics || 0) + gain;
+      this._freeReroll = Math.max(0, (this._freeReroll || 0) + (Pa.reroll || 1));
+      this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: `拾荒秤 · 空位${empty} 折 +${gain} 遗物 · 免费重抽 +${Pa.reroll || 1}`, playerId: p.id });
+    } else if (kind === 'moonmirror') {
+      // P24-21 双人生存遗物：自身与队友共享回复/护盾，单人也有稳定自保
+      const Mm = ic.moonmirror;
+      const mates = this.players.filter((q) => q && q.ship && q !== p);
+      for (const q of this.players) {
+        if (!q || !q.ship) continue;
+        if (q.wreck || q.ship.hp <= 0) continue;
+        const pctH = q === p ? Mm.heal : Mm.allyHeal;
+        q.ship.hp = Math.min(q.ship.maxHp, q.ship.hp + q.ship.maxHp * pctH);
+        q.ship.invincible = Math.max(q.ship.invincible || 0, Mm.guard || 2.2);
+        if (q !== p && q.actions) q.actions.dashCd = 0;
+        if (q.ship.poison > 0) { q.ship.poison = 0; q.ship.poisonDps = 0; }
+      }
+      if (this.vfx && this.vfx.shock) this.vfx.shock(p.ship.x, p.ship.y, Mm.radius || 240, '#bfe8ff', 0.55);
+      this.events.push({
+        type: 'item', x: p.ship.x, y: p.ship.y,
+        text: mates.length ? `月镜灯 · 自身+${Math.round(Mm.heal * 100)}% · 队友+${Math.round(Mm.allyHeal * 100)}% 护盾 ${Mm.guard}s` : `月镜灯 · 回复 ${Math.round(Mm.heal * 100)}% · 护盾 ${Mm.guard}s`,
+        playerId: p.id,
+      });
     }
+  }
+
+  _applyBloodpact(p, on) {
+    if (!p) return;
+    const comps = ['cannon', 'lightning', 'lantern', 'dolphin', 'whirlpool', 'charge', 'frost', 'tentacle', 'mine', 'beacon', 'ballista', 'whalesong', 'trawl', 'depthcharge', 'whaleoil', 'cleaver', 'tether', 'ricochet', 'frostlance', 'tidestele'];
+    const mult = on ? (1 + (CONFIG.items.bloodpact?.dmgBonus || 0.55)) : 1;
+    for (const k of comps) {
+      const c = p[k];
+      if (!c) continue;
+      if (c._baseDmgMul === undefined) c._baseDmgMul = (c.dmgMul === undefined ? 1 : c.dmgMul);
+      if (k === 'cannon') {
+        if (on) { if (c._prevDamageBuff === undefined) c._prevDamageBuff = c.damageBuff || 0; c.damageBuff = (c._prevDamageBuff || 0) + (CONFIG.items.bloodpact?.dmgBonus || 0.55); }
+        else if (c._prevDamageBuff !== undefined) { c.damageBuff = c._prevDamageBuff; c._prevDamageBuff = undefined; }
+      } else {
+        c.dmgMul = c._baseDmgMul * mult;
+      }
+    }
+    p.bloodpactActive = on ? 1 : 0;
   }
 
   
@@ -4834,8 +5088,10 @@ export class Game {
         p._lastItem.t -= dt;
         if (p._lastItem.t <= 0) p._lastItem = null;
       }
-      for (const id of ['sail', 'powder', 'recon', 'light', 'cloak', 'raft', 'sonar']) {
-        if (p.buffs[id] > 0) p.buffs[id] = Math.max(0, p.buffs[id] - dt);
+      for (const id of ['sail', 'powder', 'recon', 'light', 'cloak', 'raft', 'sonar', 'bloodpact']) {
+        const was = p.buffs[id] > 0;
+        if (was) p.buffs[id] = Math.max(0, p.buffs[id] - dt);
+        if (id === 'bloodpact' && was && p.buffs[id] <= 0) this._applyBloodpact(p, false);
       }
       
       if (p.buffs.sail > 0 && !p.wreck) {
@@ -6423,6 +6679,33 @@ export class Game {
       ctx.beginPath(); ctx.moveTo(cx - h * 0.35, cy - h * 0.15); ctx.lineTo(cx + h * 0.35, cy - h * 0.15); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx - h * 0.6, cy + h * 0.2); ctx.quadraticCurveTo(cx - h * 0.5, cy + h * 0.68, cx, cy + h * 0.68);
       ctx.quadraticCurveTo(cx + h * 0.5, cy + h * 0.68, cx + h * 0.6, cy + h * 0.2); ctx.stroke();
+    } else if (kind === 'bloodpact') {
+      // 赤潮血契：一滴血 + 上升的火焰尖
+      ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.78); ctx.quadraticCurveTo(cx + h * 0.62, cy - h * 0.05, cx + h * 0.42, cy + h * 0.4);
+      ctx.quadraticCurveTo(cx, cy + h * 0.85, cx - h * 0.42, cy + h * 0.4); ctx.quadraticCurveTo(cx - h * 0.62, cy - h * 0.05, cx, cy - h * 0.78); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.16, cy + h * 0.34); ctx.quadraticCurveTo(cx, cy - h * 0.1, cx + h * 0.16, cy + h * 0.34); ctx.stroke();
+    } else if (kind === 'shipwright') {
+      // 船匠铃：铃身 + 船锚柄
+      ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.72); ctx.quadraticCurveTo(cx + h * 0.65, cy - h * 0.35, cx + h * 0.52, cy + h * 0.36);
+      ctx.lineTo(cx - h * 0.52, cy + h * 0.36); ctx.quadraticCurveTo(cx - h * 0.65, cy - h * 0.35, cx, cy - h * 0.72); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy + h * 0.58, h * 0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.5, cy + h * 0.72); ctx.quadraticCurveTo(cx, cy + h * 0.98, cx + h * 0.5, cy + h * 0.72); ctx.stroke();
+    } else if (kind === 'painter') {
+      // 拾荒秤：天平杆 + 两盘
+      ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.72); ctx.lineTo(cx, cy + h * 0.62); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - h * 0.72, cy - h * 0.32); ctx.lineTo(cx + h * 0.72, cy - h * 0.12); ctx.stroke();
+      for (const sx of [-0.62, 0.62]) {
+        ctx.beginPath(); ctx.moveTo(cx + sx * h, cy - (sx < 0 ? 0.32 : 0.12) * h);
+        ctx.lineTo(cx + sx * h - h * 0.2, cy + h * 0.2); ctx.moveTo(cx + sx * h, cy - (sx < 0 ? 0.32 : 0.12) * h);
+        ctx.lineTo(cx + sx * h + h * 0.2, cy + h * 0.2);
+        ctx.moveTo(cx + sx * h - h * 0.26, cy + h * 0.22); ctx.quadraticCurveTo(cx + sx * h, cy + h * 0.48, cx + sx * h + h * 0.26, cy + h * 0.22); ctx.stroke();
+      }
+    } else if (kind === 'moonmirror') {
+      // 月镜灯：圆镜 + 月牙与十字光
+      ctx.beginPath(); ctx.arc(cx, cy, h * 0.56, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + h * 0.12, cy - h * 0.06, h * 0.3, 0.3, Math.PI * 1.72); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.86); ctx.lineTo(cx, cy - h * 0.66); ctx.moveTo(cx - h * 0.86, cy); ctx.lineTo(cx - h * 0.7, cy);
+      ctx.moveTo(cx + h * 0.86, cy); ctx.lineTo(cx + h * 0.7, cy); ctx.stroke();
     } else {
       ctx.beginPath(); ctx.arc(cx, cy, h * 0.62, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.5); ctx.lineTo(cx, cy + h * 0.5); ctx.stroke();
@@ -7377,6 +7660,8 @@ export class Game {
         p.cleaver.update(dt, this.fishSchool.fishes, this.events);
         p.tether.update(dt, this.fishSchool.fishes, this.events);
         p.ricochet.update(dt, this.fishSchool.fishes, this.events);
+        p.frostlance.update(dt, this.fishSchool.fishes, this.events);
+        p.tidestele.update(dt, this.fishSchool.fishes, this.events);
       }
       
       this._updateShipStage(p);
@@ -7496,6 +7781,7 @@ export class Game {
         this._dropXp(e);
         
         if (e.kind === 'elite') {
+          this._note('map_elite');
           this._eliteKill(e);
           if (lrand() < 0.3) this._dropEliteLoot(e.x, e.y);
         }
@@ -7647,6 +7933,15 @@ export class Game {
           e.color = def.color || '';
         }
         this._bossEntrance(e);
+        {
+          const st = this._storyState();
+          const bk = BOSS_ENTRIES[e.bossType] ? e.bossType : st.mapKey;
+          const entry = BOSS_ENTRIES[bk];
+          if (entry) {
+            this._note(`boss_${bk}`);
+            st.queue.push({ t: 2.5, card: { title: entry.title, lines: entry.lines } });
+          }
+        }
         this._bossIntroWas = true; 
         
         const s = this.settings || {};
@@ -7778,6 +8073,23 @@ export class Game {
           this.vfx.markBurst(e.x, e.y, e.radius || 80, !!e.evolved);
           this.vfx.familyMuzzle('chain', e.x, e.y, 0);
         }
+      } else if (e.type === 'frostLance') {
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 680) {
+          this.vfx.familyMuzzle('harpoon', e.x, e.y, e.angle || 0, { color: '#9fe8ff', evo: !!e.evolved });
+          if ((e.hits || 0) > 0) this.camera.addShake(e.evolved ? 1.9 : 1.2);
+          if (e.evolved) this.vfx.shock(e.x + Math.cos(e.angle || 0) * e.len * 0.5, e.y + Math.sin(e.angle || 0) * e.len * 0.5, 46, '#9fe8ff', 0.4);
+        }
+      } else if (e.type === 'steleDrop') {
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 680) {
+          this.vfx.shock(e.x, e.y, (e.radius || 110) * 0.72, '#8fe8ff', 0.45);
+          this.vfx.familyMuzzle('control', e.x, e.y, 0);
+        }
+      } else if (e.type === 'steleSeal') {
+        if (p && Math.hypot(e.x - p.ship.x, e.y - p.ship.y) < 680) {
+          this.camera.addShake(e.evolved ? 3.0 : 2.2);
+          this.vfx.shock(e.x, e.y, (e.radius || 110) * 1.12, '#d8fbff', 0.55);
+          this.vfx.familyMuzzle('control', e.x, e.y, 0, { color: '#8fe8ff', evo: !!e.evolved });
+        }
       }
       
       this._soundEvent(e);
@@ -7882,6 +8194,9 @@ export class Game {
       case 'ricochetThrow': this.sound.play('ricochetThrow', { evolved: !!e.evolved }); break;
       case 'ricochetHit': this.sound.play('ricochetHit', { evolved: !!e.evolved }); break;
       case 'markBurst': this.sound.play('markBurst'); break;
+      case 'frostLance': this.sound.play('frostLance', { evolved: !!e.evolved, hits: e.hits || 0 }); break;
+      case 'steleDrop': this.sound.play('steleDrop', { evolved: !!e.evolved }); break;
+      case 'steleSeal': this.sound.play('steleSeal', { evolved: !!e.evolved }); break;
       case 'jumpSlam': this.sound.play('jump'); break;
       case 'lightningCast': this.sound.play('lightningCast'); break;
       case 'vortexCast': this.sound.play('vortexCast'); break;
@@ -8363,7 +8678,7 @@ export class Game {
       this.director.totalKills * CONFIG.meta.relicPerKill +
       (win ? CONFIG.meta.relicWin : 0) +
       bossRelics
-    );
+    ) + (this._bonusRelics || 0);
     const wreck = this.players.find((p) => p.wreck);
     
     const causePlayer = wreck || (this.players.length === 1 ? this.players[0] : null);
@@ -8452,6 +8767,16 @@ export class Game {
     } : null;
     const nextTip = nearMiss ? this._nextRunTip(causeKey, nearMiss) : (win ? this._winNextTip() : '');
     const narrative = this._runNarrative(win, cause);
+    {
+      const st = this._storyState();
+      if (win) this._note(`win_${st.style}`);
+      const log = (this.runEvents && this.runEvents._chainLog) || [];
+      for (const it of log) {
+        if (it && it.kind === 'lanternFleet' && it.done) this._note('ev_lantern');
+        if (it && it.kind === 'whaleFall' && it.done) this._note('ev_whale');
+      }
+      if (log.length) this._note('map_chains');
+    }
     
     if (!this.online && !this._dailyNoted && this.daily) {
       this._dailyNoted = true;
@@ -8495,6 +8820,8 @@ export class Game {
       tip: win ? '' : deathTip,
       nearMiss, nextTip,
       narrative,
+      shipId: (this.players[0] && this.players[0].ship && this.players[0].ship.shipId) || 'sail',
+      shipRuleLine: this._shipRuleLine(this.players[0]),
       doubled: false,
       canRevive: !win && this.players.length === 1 && !this.online,
       comboBest, comboRuns: 0, dpsCurve, dpsPeak,
@@ -8621,6 +8948,8 @@ export class Game {
       nearMiss: p.nearMiss || null,
       nextTip: p.nextTip || '',
       narrative: p.narrative || null,
+      shipId: p.shipId || '',
+      shipRuleLine: p.shipRuleLine || '',
       kills: p.kills,
       time: p.time,
       level: p.level,
@@ -9302,7 +9631,8 @@ export class Game {
           || (f.zapCharge || 0) > 0 || (f.lureCharge || 0) > 0 || (f.inkCharge || 0) > 0
           || (f.summonCharge || 0) > 0 || (f.siphonCharge || 0) > 0 || (f.empowerCharge || 0) > 0
           || (f.affixCharge || 0) > 0 || (f.wardenCharge || 0) > 0 || (f.bulwarkCharge || 0) > 0
-          || (f.reaverCharge || 0) > 0;
+          || (f.reaverCharge || 0) > 0 || (f.hookCharge || 0) > 0 || (f.venomCharge || 0) > 0
+          || (f.sniperCharge || 0) > 0 || (f.trapCharge || 0) > 0;
         if (charging) {
           let label = '来袭';
           if (f.kind === 'elite' && f.affix) {
@@ -9529,8 +9859,6 @@ export class Game {
     this._renderLandmarks(ctx, cam, 'over');
     
     if (this.boss) this.boss.renderUnder(ctx, cam, this.sea, this.images);
-    
-    if (this.runEvents && this.runEvents.renderOver) this.runEvents.renderOver(ctx, cam, this.sea.time);
     if (this.contractBoard && this.contractBoard.render) this.contractBoard.render(ctx, cam, this.sea.time);
     this._renderGulls(ctx, cam);
     
@@ -9611,6 +9939,8 @@ export class Game {
         p.cleaver.render(ctx, cam);
         p.tether.render(ctx, cam);
         p.ricochet.render(ctx, cam);
+        p.frostlance.render(ctx, cam);
+        p.tidestele.render(ctx, cam);
       }
     }
     this.fx.render(ctx, cam);
@@ -9630,6 +9960,8 @@ export class Game {
     
     if (this.players.some((p) => p.buffs.sonar > 0)) this._renderSonar(ctx, cam);
     
+    // 事件选项浮在鱼群 / 武器特效之上，避免被灯域、碑圈、贯穿线盖住，仍在 HUD 之下
+    if (this.runEvents && this.runEvents.renderOver) this.runEvents.renderOver(ctx, cam, this.sea.time);
     
     if (this.scene !== 'result' && this.hud) {
       const hudExtraData = this.hudExtra(this.players[0]);

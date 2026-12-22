@@ -1,0 +1,352 @@
+{
+  "weapons": {
+    "base": {
+      "shots": 1,
+      "steles": 1,
+      "frostEv": 4,
+      "tideEv": 14,
+      "chilled": 4,
+      "hpAfterFrost": [
+        40,
+        40,
+        40,
+        40,
+        0,
+        0,
+        0,
+        0
+      ],
+      "steleDrop": true,
+      "zones": 0,
+      "evo": {
+        "frost": false,
+        "tide": false,
+        "lantern": false
+      },
+      "evoShots": 2,
+      "evoSteles": 3,
+      "evoSteleDrop": true
+    },
+    "icons": {
+      "active": true,
+      "icons": {
+        "p24Card_icon_frostlance": true,
+        "p24Card_icon_evo_frostlance": true,
+        "p24Card_icon_tidestele": true,
+        "p24Card_icon_evo_tidestele": true,
+        "p24Card_icon_lantern": true,
+        "p24Card_icon_evo_lantern": true
+      }
+    }
+  },
+  "items": {
+    "bloodpact": {
+      "hpBefore": 93,
+      "hpAfter": 73,
+      "maxHp": 116,
+      "dmgMul": 1.55,
+      "guard": 0.6,
+      "buff": true,
+      "after10s": {
+        "hp": 73,
+        "maxHp": 116,
+        "dmgMul": 1,
+        "buff": 0
+      }
+    },
+    "shipwright": {
+      "hpAfter": 70,
+      "pct": 0.6,
+      "guard": 1.2,
+      "ruleBefore": 0,
+      "ruleAfter": 1,
+      "freeEmbers": 0
+    },
+    "painter": {
+      "bonusBefore": 0,
+      "bonusAfter": 22,
+      "relics": 25,
+      "reroll": 2
+    },
+    "moonmirror": {
+      "hpAfter": 74,
+      "pct": 0.64,
+      "guard": 2.2
+    }
+  },
+  "chains": {
+    "lantern": {
+      "log": [
+        {
+          "kind": "lanternFleet1",
+          "used": true,
+          "listAfter": [
+            "lanternFleet1"
+          ]
+        },
+        {
+          "kind": "lanternFleet2",
+          "used": true,
+          "listAfter": [
+            "lanternFleet1",
+            "lanternFleet2"
+          ]
+        },
+        {
+          "kind": "lanternFleet3",
+          "used": true,
+          "listAfter": [
+            "lanternFleet1",
+            "lanternFleet2",
+            "lanternFleet3"
+          ]
+        }
+      ],
+      "chainLog": [
+        {
+          "kind": "lanternFleet1",
+          "t": 3,
+          "chosen": "relight"
+        },
+        {
+          "kind": "lanternFleet2",
+          "t": 3,
+          "from": "lanternFleet1",
+          "step": 2
+        },
+        {
+          "kind": "lanternFleet2",
+          "t": 3,
+          "chosen": "feed"
+        },
+        {
+          "kind": "lanternFleet3",
+          "t": 3,
+          "from": "lanternFleet2",
+          "step": 3
+        },
+        {
+          "kind": "lanternFleet",
+          "t": 4,
+          "done": true
+        }
+      ],
+      "notes": [
+        "open_lagoon"
+      ]
+    },
+    "whale": {
+      "log": [
+        {
+          "kind": "whaleFall1",
+          "used": true,
+          "listAfter": [
+            "whaleFall1"
+          ]
+        },
+        {
+          "kind": "whaleFall2",
+          "used": true,
+          "listAfter": [
+            "whaleFall1",
+            "whaleFall2"
+          ]
+        },
+        {
+          "kind": "whaleFall3",
+          "used": true,
+          "listAfter": [
+            "whaleFall1",
+            "whaleFall2",
+            "whaleFall3"
+          ]
+        }
+      ],
+      "chainLog": [
+        {
+          "kind": "lanternFleet1",
+          "t": 3,
+          "chosen": "relight"
+        },
+        {
+          "kind": "lanternFleet2",
+          "t": 3,
+          "from": "lanternFleet1",
+          "step": 2
+        },
+        {
+          "kind": "lanternFleet2",
+          "t": 3,
+          "chosen": "feed"
+        },
+        {
+          "kind": "lanternFleet3",
+          "t": 3,
+          "from": "lanternFleet2",
+          "step": 3
+        },
+        {
+          "kind": "lanternFleet",
+          "t": 4,
+          "done": true
+        },
+        {
+          "kind": "whaleFall1",
+          "t": 4,
+          "chosen": "follow"
+        },
+        {
+          "kind": "whaleFall2",
+          "t": 4,
+          "from": "whaleFall1",
+          "step": 2
+        },
+        {
+          "kind": "whaleFall2",
+          "t": 4,
+          "chosen": "dive"
+        },
+        {
+          "kind": "whaleFall3",
+          "t": 4,
+          "from": "whaleFall2",
+          "step": 3
+        },
+        {
+          "kind": "whaleFall",
+          "t": 4,
+          "done": true
+        }
+      ],
+      "notes": [
+        "open_lagoon"
+      ]
+    },
+    "notesAfter": [
+      "open_lagoon",
+      "ev_lantern",
+      "ev_whale",
+      "map_chains"
+    ],
+    "shotChoice": true,
+    "shotUsed": false,
+    "shotHold": 0.3,
+    "shotTitle": "",
+    "shotClean": {
+      "choice": true,
+      "used": false,
+      "hold": 0.3,
+      "near": "feed"
+    }
+  },
+  "affixes": {
+    "hooker": {
+      "spawned": true,
+      "newElite": true,
+      "sawCharge": true,
+      "tells": 1,
+      "playerDmg": 4,
+      "pullV": 345,
+      "exposed": 0,
+      "zone": "",
+      "proj": 0,
+      "aggro": true
+    },
+    "venomer": {
+      "spawned": true,
+      "newElite": true,
+      "sawCharge": true,
+      "tells": 1,
+      "playerDmg": 0,
+      "pullV": 0,
+      "exposed": 0,
+      "zone": "venom",
+      "proj": 0,
+      "aggro": true
+    },
+    "sniper": {
+      "spawned": true,
+      "newElite": true,
+      "sawCharge": true,
+      "tells": 1,
+      "playerDmg": 0,
+      "pullV": 0,
+      "exposed": 0,
+      "zone": "",
+      "proj": 1,
+      "aggro": true
+    },
+    "trapper": {
+      "spawned": true,
+      "newElite": true,
+      "sawCharge": true,
+      "tells": 1,
+      "playerDmg": 0,
+      "pullV": 0,
+      "exposed": 0,
+      "zone": "press",
+      "proj": 0,
+      "aggro": true
+    }
+  },
+  "narrative": {
+    "style": "lagoon",
+    "notes0": [
+      "open_lagoon",
+      "ev_lantern",
+      "ev_whale",
+      "map_chains"
+    ],
+    "queued": [
+      "灯下 · 退潮线"
+    ],
+    "introShown": {
+      "name": "灯下 · 退潮线",
+      "story": true,
+      "lines": [
+        "水位退下去，礁盘露出半圈干白的珊瑚骨架；你听见缺口里有东西在磨牙。"
+      ]
+    }
+  },
+  "result": {
+    "sail": "帆船 · 顺浪追射 14 次",
+    "ram": "撞角船 · 船首撞角 8 次",
+    "lantern": "灯船 · 灯域庇护 11 次",
+    "ship_icebreaker": "破冰号 · 冲刺撞开 11 次 / 撞沉 4",
+    "ship_fisher": "渔火号 · 余烬引燃 17 次 / 烧沉 5"
+  },
+  "journal": {
+    "tab": 16,
+    "tabName": "手记",
+    "rowsVisible": 6,
+    "first": [
+      {
+        "name": "？？？",
+        "locked": true
+      },
+      {
+        "name": "？？？",
+        "locked": true
+      },
+      {
+        "name": "？？？",
+        "locked": true
+      },
+      {
+        "name": "？？？",
+        "locked": true
+      }
+    ],
+    "maxScroll": 2048,
+    "drawer": {
+      "open": true,
+      "id": "open_lagoon",
+      "scrollMax": 2048
+    },
+    "844x390": {
+      "rows": 3,
+      "maxScroll": 2308
+    }
+  },
+  "errors": []
+}

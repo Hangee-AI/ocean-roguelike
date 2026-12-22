@@ -232,6 +232,8 @@ export const WEAPON_ART = Object.freeze({
   cleaver: { main: '#D8C7A4', light: '#F6E7C2', glow: '#E8B36A', dark: '#2A2418' },
   tether: { main: '#C8B890', light: '#F0E4C0', glow: '#D9A441', dark: '#2A2418' },
   ricochet: { main: '#8FC4B0', light: '#E4F4EC', glow: '#D9A441', dark: '#153A34' },
+  frostlance: { main: '#8FE0F4', light: '#DCFBFF', glow: '#6FB8D8', dark: '#0E2634' },
+  tidestele: { main: '#7FD8D0', light: '#D8FBFF', glow: '#8FC4E8', dark: '#0E2A3A' },
   shark: { main: '#3A5058', light: '#9AB8B8', glow: '#B4655A', dark: '#0C181C' },
 });
 

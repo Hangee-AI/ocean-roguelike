@@ -46,7 +46,7 @@ export const KIND_AUDIT = {
 };
 
 
-export const NEW_ELITE_AFFIX_IDS = ['warden', 'bulwark', 'reaver'];
+export const NEW_ELITE_AFFIX_IDS = ['warden', 'bulwark', 'reaver', 'hooker', 'venomer', 'sniper', 'trapper'];
 export const NEW_ELITE_AFFIXES = {
   warden: {
     name: '令旗官', hp: 1.35, speed: 0.88, ring: '#ffe08a',
@@ -69,6 +69,35 @@ export const NEW_ELITE_AFFIXES = {
     reward: '伏诛：战利品 20 分 / 6 经验，突刺后暴露窗口可集火',
     bounty: { score: 20, xp: 6, heal: 0 },
   },
+  // P24-21 新增 4 个改变站位/优先级的精英词缀
+  hooker: {
+    name: '拖钩手', hp: 1.2, speed: 0.92, ring: '#ffb27a',
+    biomes: ['reef', 'village', 'trench'], role: 'support',
+    tip: '拖钩手：中距蓄力后把船强行拽向自己；横切离开钩线，或趁蓄力先集火',
+    reward: '斩钩：战利品 22 分 / 5 经验，钩线落空有 1.2s 硬直',
+    bounty: { score: 22, xp: 5, heal: 0 },
+  },
+  venomer: {
+    name: '毒雾鳐', hp: 1.1, speed: 0.98, ring: '#9fe86a',
+    biomes: ['reef', 'village', 'graveyard'], role: 'charger',
+    tip: '毒雾鳐：把毒雾罩在船当前位置；一看到落点圈就立刻驶离，雾里会持续中毒',
+    reward: '破鳐：战利品 18 分 / 5 经验，击破后 2 秒周围毒雾散去',
+    bounty: { score: 18, xp: 5, heal: 0 },
+  },
+  sniper: {
+    name: '礁矛手', hp: 1.05, speed: 0.9, ring: '#bfe8ff',
+    biomes: ['ice', 'graveyard', 'trench'], role: 'support',
+    tip: '礁矛手：远处蓄力后射出一根可躲的礁矛；提前侧移，它蓄力时站位固定是输出窗口',
+    reward: '折矛：战利品 20 分 / 6 经验，蓄力期间不动且受伤 +15%',
+    bounty: { score: 20, xp: 6, heal: 0 },
+  },
+  trapper: {
+    name: '潮笼客', hp: 1.25, speed: 0.82, ring: '#c8a8ff',
+    biomes: ['ice', 'graveyard', 'village'], role: 'charger',
+    tip: '潮笼客：在船当前位置落下一圈会拖慢并外推的潮笼；别在笼里恋战，优先打掉施术者',
+    reward: '拆笼：战利品 24 分 / 5 经验，笼子持续 2.4 秒后自行散开',
+    bounty: { score: 24, xp: 5, heal: 0 },
+  },
 };
 
 export const NEW_ELITE_AI = {
@@ -87,13 +116,28 @@ export const NEW_ELITE_AI = {
     dashLen: 430, laneWidth: 56, cd: 4.6, exposeTime: 1.8,
     hitMul: 1.5, damage: 6,
   },
+  hooker: {
+    keepMin: 250, keepMax: 400, charge: 0.85, range: 430, halfAngle: 0.42,
+    cd: 4.6, pull: 260, damage: 4, missExpose: 1.2,
+  },
+  venomer: {
+    keepMin: 310, keepMax: 480, charge: 0.9, radius: 130, zoneTime: 2.8,
+    cd: 4.9, poisonDps: 2.2, poisonTime: 1.6,
+  },
+  sniper: {
+    keepMin: 350, keepMax: 560, charge: 0.8, len: 540, laneWidth: 24,
+    projSpeed: 430, damage: 5, cd: 3.8, exposedMul: 1.15,
+  },
+  trapper: {
+    keepMin: 260, keepMax: 430, charge: 1.0, radius: 108, zoneTime: 2.4,
+    cd: 5.2, drag: 5.0, push: 85,
+  },
 };
 
 export function roleOfKind(kind, affix) {
   if (kind === 'elite') {
-    if (affix === 'warden') return 'support';
-    if (affix === 'bulwark') return 'charger';
-    if (affix === 'reaver') return 'charger';
+    if (affix === 'warden' || affix === 'sniper') return 'support';
+    if (affix === 'bulwark' || affix === 'reaver' || affix === 'hooker' || affix === 'venomer' || affix === 'trapper') return 'charger';
     return 'support';
   }
   return ROLE_BY_KIND[kind] || 'chase';
@@ -120,6 +164,12 @@ export function newEliteDamageMul(f) {
   if (f.affix === 'warden') {
     if ((f.wardenCharge || 0) > 0) return 1.25;
     return 1;
+  }
+  if (f.affix === 'sniper') {
+    return (f.sniperCharge || 0) > 0 ? 1.15 : 1;
+  }
+  if (f.affix === 'hooker') {
+    return (f.hookCharge || 0) > 0 ? 0.9 : 1;
   }
   return 1;
 }

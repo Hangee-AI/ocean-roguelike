@@ -70,7 +70,7 @@ const BUILD_LABEL = [
   ['charge', '冲'], ['frost', '霜'],
   ['tentacle', '须'], ['mine', '炸'], ['beacon', '塔'], ['ballista', '弩'],
   ['whalesong', '歌'], ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
-  ['cleaver', '斧'], ['tether', '索'], ['ricochet', '刃'],
+  ['cleaver', '斧'], ['tether', '索'], ['ricochet', '刃'], ['frostlance', '铳'], ['tidestele', '碑'],
   ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
   ['loader', '填'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
@@ -85,6 +85,7 @@ const WEAPON_NAME = {
   ballista: '巨弩', whalesong: '鲸歌',
   trawl: '拖网', depthcharge: '深弹', whaleoil: '喷筒',
   cleaver: '斩浪斧', tether: '缚潮索', ricochet: '回潮刃',
+  frostlance: '霜铳', tidestele: '镇潮碑',
 };
 const PASSIVE_NAME = {
   compass: '罗盘', ram: '撞角强化', net: '渔网', school: '群游', tide: '潮汐',
@@ -436,8 +437,9 @@ export class Result {
       [s.win ? '战果' : '死因', sum.cause],
       ['亮点', sum.highlight],
       ['构筑', sum.build],
-      ['下局', sum.next],
     ];
+    if (s.shipRuleLine) rows.push(['船规', s.shipRuleLine]);
+    rows.push(['下局', sum.next]);
     const fs = opts.portrait ? 13 : 14;
     const rowH = opts.compact ? 28 : 34;
     ctx.textAlign = 'left';

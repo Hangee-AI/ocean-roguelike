@@ -4,6 +4,7 @@ import { NetClient } from './net/client.js';
 import { ROOM_MODE } from './net/protocol.js';
 import { resolveNetEndpoint } from './net/endpoint.js';
 import { CONFIG } from './config.js';
+import { JOURNAL } from './narrative.js';
 import { Career } from './career.js';
 import { MenuBackdrop } from './menubg.js';
 import { readStored, getSaveNotices, parseSaveRaw } from './storage.js';
@@ -119,6 +120,7 @@ const STATUS_SYNERGY = {
   mine: '油污+火→爆燃', beacon: '火→油爆', ballista: '重击→碎冰', whalesong: '打湿→雷/冰',
   trawl: '拖网打湿→雷/冰', depthcharge: '重击→碎冰 / 引爆油池', whaleoil: '油污+火→爆燃',
   cleaver: '满势重斩→碎冰 / 撞角打湿', tether: '拖鱼撞群 / 打湿→雷/冰 / 拖碎冻鱼', ricochet: '潮印死亡连锁 / 燃烧引爆油污',
+  frostlance: '船头贯列→挂霜碎冰 / 罗盘拉长射线', tidestele: '落碑聚怪→镇住冻结 / 潮汐共鸣扩圈',
 };
 const PASSIVE_SYNERGY = {
   sail: '无状态·直接数值', compass: '感电连锁更远', ram: '冲撞附带湿身', net: '燃烧/油污更久',
@@ -131,14 +133,14 @@ const CODEX_EVOLVE = EVOLUTIONS.map((e) => [e.weapon, e.passive, e.name, e]);
 
 const CODEX_TABS = [
   '武器', '被动', '道具', '进化', '新手', '战绩', '生态', '海图', '成就', '新潮',
-  '契约', '异象', '奇观', '终局', '模式', '船型',
+  '契约', '异象', '奇观', '终局', '模式', '船型', '手记',
 ];
 const CODEX_TAB_DESCS = [
   '舷侧火力与形态进化', '随主炮长大的暗劲', '舱底备货，一刻定生死', '主炮与被动烧成一体',
   '前 30 秒的生存指引', '本船生涯与最近一潮', '海面下的众生与巨影', '五片海，五种脾气',
   '航程碑 · 刻在龙骨上的旧事', '本版新增 · 未解锁可直接预览',
   '潮汐契约 · 代价换收益', '六种潮汐异象 · 每局一种', '五海必见奇观 · 每局一次',
-  '潮底 → 深渊续行 → 海眼', '航程模式 · 最佳记录与解锁条件', '五船 × 三阶永久外观',
+  '潮底 → 深渊续行 → 海眼', '航程模式 · 最佳记录与解锁条件', '五船 × 三阶永久外观', '灯火下的三十条船长手记',
 ];
 
 const CODEX_ANOMALIES = [
@@ -630,7 +632,7 @@ export class Menu {
     const chap = 1 + Math.min(4, bosses);
     ctx.font = `${N.kickSize}px ${NF.num}`;
     ctx.fillStyle = 'rgba(228,196,148,0.78)';
-    this._tracked(ctx, `DEEP SEA ROGUELIKE  ·  第 ${chap} 章`, m, N.kickY, N.kickTrack);
+    this._tracked(ctx, `深 海 航 记  ·  第 ${chap} 章`, m, N.kickY, N.kickTrack);
 
     const stat = (label, val, x0) => {
       ctx.font = `${N.statLabel}px ${NF.body}`;
@@ -702,7 +704,7 @@ export class Menu {
 
     ctx.font = `600 ${N.subSize}px ${NF.num}`;
     ctx.fillStyle = 'rgba(228,178,110,0.82)';
-    this._tracked(ctx, 'ENTER THE SEA', m + 2, N.subY, N.subSize * 0.44);
+    this._tracked(ctx, '入 海', m + 2, N.subY, N.subSize * 0.44);
 
     // ── 底部：字幕式导航 + 细分隔点
     for (const b of this.buttons) {
@@ -3718,9 +3720,9 @@ export class Menu {
       const idx = cardNo++;
       if (y + h < content.y - 8 || y > content.y + content.h + 8) continue;
       const it = e.it;
-      const locked = !it.retired && !cr.seenAll && this.codexTab !== 2 && (
+      const locked = this.codexTab === 16 ? !!it.locked : (!it.retired && !cr.seenAll && this.codexTab !== 2 && (
         this.codexTab === 3 ? !cr.seenE.includes(it.name) : !cr.seenW.includes(it.id)
-      );
+      ));
       this._renderCodexListRow(ctx, T, content.x, y, content.w, h, it, { locked, idx, portrait, compact: compactRow, tab: this.codexTab });
       if (y >= content.y - 1 && y + h <= content.y + content.h + 1) {
         cardRects.push({ x: content.x, y, w: content.w, h, it, locked, idx });
@@ -3805,8 +3807,9 @@ export class Menu {
     const textW = Math.max(60, w - (tx - x) - tagArea - 24);
     const titleFont = portrait ? 16 : (compact ? 13.5 : 16);
     const descFont = portrait ? 11.5 : (compact ? 10.5 : 12);
-    const name = locked ? '未收录' : (it.name || '');
-    const desc = locked ? '在航行中遇见后记入旧册' : (it.desc || '');
+    const journalRow = tab === 16;
+    const name = locked ? (journalRow ? (it.name || '？？？') : '未收录') : (it.name || '');
+    const desc = locked ? (journalRow ? (it.desc || (it.hint ? `未解锁 · ${it.hint}` : '')) : '在航行中遇见后记入旧册') : (it.desc || '');
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = locked ? T.dim : (retired ? T.inkSoft : T.ink);
     ctx.font = `600 ${titleFont}px ${FONT.display}`;
@@ -3818,7 +3821,7 @@ export class Menu {
     _snapText(ctx, this._fitText(ctx, desc, textW), tx, descY);
 
     const tgX = x + w - 26;
-    let tagTxt = locked ? '未收录' : (it.tag || '');
+    let tagTxt = locked ? (journalRow ? '未解锁' : '未收录') : (it.tag || '');
     if (!tagTxt && tab === 3) tagTxt = '进化';
     if (tagTxt) {
       ctx.textAlign = 'right';
@@ -6928,11 +6931,12 @@ export class Menu {
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = open.locked ? T.inkSoft : T.ink;
     ctx.font = `600 ${small ? 17 : (portrait ? 19 : 21)}px ${FONT.display}`;
-    _snapText(ctx, this._fitText(ctx, open.locked ? '未收录 · 待续' : (it.name || ''), dw - (textX - dx) - 108), textX, py + (small ? 19 : 22));
+    _snapText(ctx, this._fitText(ctx, open.locked ? (open.tab === 16 ? '？？？' : '未收录 · 待续') : (it.name || ''), dw - (textX - dx) - 108), textX, py + (small ? 19 : 22));
     ctx.textAlign = 'right';
     ctx.fillStyle = open.locked ? T.faint : (it.tag === '已退役' ? C.cinnabarDim : T.accent);
     ctx.font = `600 ${small ? 10.5 : 11.5}px ${FONT.display}`;
-    const tagTxt = open.locked ? '未 收 录' : (isTextTab
+    const isTextTab = open.tab < 4 || open.tab === 16;
+    const tagTxt = open.locked ? (open.tab === 16 ? '未 解 锁' : '未 收 录') : (isTextTab
       ? (it.tag === '新' ? '新 条 目' : it.tag === '已退役' ? '已 退 役' : it.tag === '进化' ? '进 化' : '已 收 录')
       : (it.tag || '已 收 录'));
     _snapText(ctx, tagTxt, dx + dw - 22, py + (small ? 18 : 20));
@@ -6941,7 +6945,6 @@ export class Menu {
     ctx.fillStyle = open.locked ? T.dim : T.inkSoft;
     ctx.font = `${small ? 12.5 : 13.8}px ${FONT.body}`;
     const bodyW = dw - 26 - 20;
-    const isTextTab = open.tab < 4;
     const descTxt = open.locked
       ? (it.hint || '尚未在航行中遇见 · 出海或打捞后再来旧册翻开这一页。')
       : (isTextTab ? (it.desc || '') : [it.stats, it.lore, it.hint].filter(Boolean).join(' · '));
@@ -6963,7 +6966,7 @@ export class Menu {
     if (tab === 3) return 'legendary';
     if (tab === 0) {
       if (it.tag === '新' || id === 'trawl' || id === 'depthcharge' || id === 'whaleoil'
-        || id === 'cleaver' || id === 'tether' || id === 'ricochet') return 'epic';
+        || id === 'cleaver' || id === 'tether' || id === 'ricochet' || id === 'frostlance' || id === 'tidestele') return 'epic';
       if (id === 'broadside' || id === 'lightning') return 'common';
       return 'rare';
     }
@@ -7080,9 +7083,9 @@ export class Menu {
     _snapText(ctx, '航海图鉴', p.x + pad, titleY);
     ctx.fillStyle = C.boneDim;
     ctx.font = `${portrait ? 10 : 11}px ${FONT.body}`;
-    const sub = `旧册 10 类 + 新玩法 6 类 · 本周目收录 ${gotAll}/${totalAll}`;
+    const sub = `旧册 10 类 + 新玩法 7 类 · 本周目收录 ${gotAll}/${totalAll}`;
     if (!portrait) _snapText(ctx, sub, p.x + pad + 124, titleY - 2, p.w - pad * 2 - 340);
-    if (portrait) _snapText(ctx, `旧册 10 + 新玩法 6 · 收录 ${gotAll}/${totalAll}`, p.x + pad, p.y + 68, 176);
+    if (portrait) _snapText(ctx, `旧册 10 + 新玩法 7 · 收录 ${gotAll}/${totalAll}`, p.x + pad, p.y + 68, 176);
 
     if (!portrait) {
       const barW = Math.min(190, Math.max(90, p.w * 0.2));
@@ -7278,6 +7281,18 @@ export class Menu {
           });
         }
       }
+      else if (this.codexTab === 16) {
+        const notes = (this.archive && this.archive.data && this.archive.data.notes) || {};
+        rows = JOURNAL.map((j) => {
+          const un = (notes[j.id] | 0) > 0;
+          return {
+            id: j.id, name: un ? j.title : '？？？',
+            desc: un ? `[${j.cat}] ${j.text}` : `未解锁 · ${j.unlock}`,
+            hint: j.unlock, lore: j.text,
+            tag: un ? j.cat : '未解锁', locked: !un,
+          };
+        });
+      }
       else {
         const evo = CONFIG.evolution || {};
         rows = CODEX_EVOLVE.map(([wId, pId, name, entry]) => {
@@ -7445,8 +7460,9 @@ export class Menu {
     const textW = Math.max(60, w - (tx - x) - tagArea - 24);
     const titleFont = portrait ? 15.5 : (compact ? 13.5 : 15.5);
     const descFont = portrait ? 11.5 : (compact ? 10.5 : 12);
-    const name = locked ? '未收录' : (it.name || '？？？');
-    const desc = locked ? (it.hint || '在航行中遇见后翻开这一页') : (it.stats || '');
+    const journal = tab === 16;
+    const name = locked ? (journal ? (it.name || '？？？') : '未收录') : (it.name || '？？？');
+    const desc = locked ? (journal ? (it.desc || it.hint || '尚未解锁') : (it.hint || '在航行中遇见后翻开这一页')) : (it.stats || '');
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = locked ? T.dim : T.ink;
     ctx.font = `600 ${titleFont}px ${FONT.display}`;
@@ -7455,7 +7471,7 @@ export class Menu {
     ctx.font = `${descFont}px ${FONT.body}`;
     _snapText(ctx, this._fitText(ctx, desc, textW), tx, y + (compact ? 37 : Math.round(h * 0.69)));
 
-    let tagTxt = locked ? '未收录' : (it.tag || '');
+    let tagTxt = locked ? (journal ? (it.tag || '未解锁') : '未收录') : (it.tag || '');
     if (tagTxt) {
       const tgX = x + w - 26;
       ctx.textAlign = 'right';

@@ -849,6 +849,135 @@ export const RUN_EVENTS = {
         },
       },
     },
+
+    // ── P24-21 连锁事件链（两条各 3 步；选择推进才续下一幕）──
+    lanternFleet1: {
+      name: '灯船残骸', hint: '点亮残灯，等灯队回信', color: '#ffd98e',
+      radius: 78, offset: 110, ring: 52, life: 62, coreAuto: true, coreRadius: 64,
+      options: [
+        {
+          key: 'relight', label: '点亮残灯', color: '#ffd98e', side: -1,
+          brief: '点亮残灯 · 灯队会循光而来｜灯油见底，残骸晃动',
+          line: '残灯亮起，雾里传来第二声灯号；远处的海面亮起一串小光点',
+          gain: { score: 30 },
+          chain: { kind: 'lanternFleet2', delay: 13 },
+        },
+        {
+          key: 'takeLamp', label: '摘灯离去', color: '#a0b2aa', side: 1,
+          brief: '摘灯离去 · 拿一点分数｜灯队不会再来',
+          line: '你摘了灯，雾里的灯号停在原地，慢慢暗下去',
+          gain: { score: 15 }, cost: {},
+        },
+      ],
+      timeoutLine: '残灯被雾吞没 · 灯号没有再响',
+    },
+    lanternFleet2: {
+      name: '引航灯索', hint: '续上灯油，把灯队引过来', color: '#ffe0a0',
+      radius: 78, offset: 110, ring: 52, life: 62, coreAuto: true, coreRadius: 64,
+      options: [
+        {
+          key: 'feed', label: '续灯引航', color: '#ffd98e', side: -1,
+          brief: '续灯引航 · 灯队正在靠近｜灯油灼手，船体小幅受损',
+          line: '灯索绷直，雾里传来木桨划水声；三艘灯船排成一线，朝你靠来',
+          gain: { score: 50 },
+          cost: { shipDamage: 0.05 },
+          chain: { kind: 'lanternFleet3', delay: 14 },
+        },
+        {
+          key: 'snuff', label: '熄灯转舵', color: '#a0b2aa', side: 1,
+          brief: '熄灯转舵 · 拿一件补给｜灯队散去',
+          line: '你罩灭灯索，雾里的灯号迟疑片刻，掉头散了',
+          gain: { score: 20, items: 1 }, cost: {},
+        },
+      ],
+      timeoutLine: '灯索烧断 · 雾里再没有回应',
+    },
+    lanternFleet3: {
+      name: '灯队归位', hint: '灯船列阵，接它们一程', color: '#ffd98e',
+      radius: 82, offset: 110, ring: 52, life: 62, coreAuto: true, coreRadius: 70,
+      options: [
+        {
+          key: 'escort', label: '接灯队护航', color: '#ffd98e', side: -1,
+          brief: '接灯队护航 · 灯队引开鱼群并留下补给｜灯油分你一半',
+          line: '三艘灯船围成半圈，灯火把近处的鱼群引开；灯队留下两件补给，缓缓沉入雾里',
+          gain: { score: 120, items: 2, heal: 0.08 },
+          effect: { lure: { radius: 280, time: 10, speed: 30 } },
+          chainDone: 'lanternFleet',
+        },
+        {
+          key: 'oil', label: '只取灯油', color: '#e8d8a0', side: 1,
+          brief: '只取灯油 · 拿一件补给与分数｜灯队自行离开',
+          line: '你从灯船队尾分走一壶灯油，灯队没有停，顺着雾漂远了',
+          gain: { score: 60, items: 1 },
+          chainDone: 'lanternFleet',
+        },
+      ],
+      timeoutLine: '灯队等不到回应 · 列队驶入雾里',
+    },
+    whaleFall1: {
+      name: '远处鲸歌', hint: '循着鲸歌靠近看看', color: '#9fd8ea',
+      radius: 78, offset: 110, ring: 52, life: 62, coreAuto: true, coreRadius: 64,
+      options: [
+        {
+          key: 'follow', label: '循声靠近', color: '#9fd8ea', side: -1,
+          brief: '循声靠近 · 鲸落就在附近｜鲸歌会引来掠食鱼',
+          line: '鲸歌沉下去，海面浮起一层银亮的油光；正前方的水面开始翻涌',
+          gain: { score: 25 },
+          cost: { delayedAmbush: { delay: 8, table: { swift: 2 }, text: '鲸歌引来了掠食鱼 · 梭鱼贴着水面追来' } },
+          chain: { kind: 'whaleFall2', delay: 13 },
+        },
+        {
+          key: 'away', label: '绕开鲸歌', color: '#a0b2aa', side: 1,
+          brief: '绕开 · 拿一点分数｜不惊动水下的东西',
+          line: '你转舵绕开，鲸歌在船尾越落越低，最后听不见了',
+          gain: { score: 10 }, cost: {},
+        },
+      ],
+      timeoutLine: '鲸歌沉入深海 · 水面重新平静',
+    },
+    whaleFall2: {
+      name: '鲸落浅滩', hint: '下潜取脂或多割表层', color: '#9fd8ea',
+      radius: 82, offset: 110, ring: 52, life: 62, coreAuto: true, coreRadius: 70,
+      options: [
+        {
+          key: 'dive', label: '下潜取脂', color: '#9fd8ea', side: -1,
+          brief: '下潜取脂 · 多拿补给｜暗流撞船，风险不小',
+          line: '你割开鲸脂层，浓稠的白脂浮上来；暗流撞在船底，整条船猛地一沉',
+          gain: { score: 55, items: 1 },
+          cost: { shipDamage: 0.07, ambush: { puffer: 2, herring: 2 } },
+          chain: { kind: 'whaleFall3', delay: 14 },
+        },
+        {
+          key: 'skim', label: '只割表层', color: '#e8d8a0', side: 1,
+          brief: '只割表层 · 拿一件补给｜鲸骨沉回去',
+          line: '你只割了浮在水面的薄脂，鲸落缓缓沉进蓝黑色的水里',
+          gain: { score: 25, items: 1 }, cost: {},
+        },
+      ],
+      timeoutLine: '鲸落沉入暗流 · 浅滩只剩一层油光',
+    },
+    whaleFall3: {
+      name: '鲸骨回响', hint: '鲸骨浮起，拆料或是放归', color: '#bfe8ff',
+      radius: 82, offset: 110, ring: 52, life: 62, coreAuto: true, coreRadius: 70,
+      options: [
+        {
+          key: 'salvage', label: '拆骨成舟料', color: '#9fd8ea', side: -1,
+          brief: '拆骨成舟料 · 两件补给与高分｜骨屑引鱼，谨慎撤离',
+          line: '你把鲸骨拆成三段拖回船边，骨屑散在水里，引来一圈细碎的水纹',
+          gain: { score: 130, items: 2, heal: 0.05 },
+          cost: { shipDamage: 0.04 },
+          chainDone: 'whaleFall',
+        },
+        {
+          key: 'release', label: '放归深海', color: '#a0b2aa', side: 1,
+          brief: '放归深海 · 船体回复与分数｜不再惊动鲸骨',
+          line: '你松开缆绳，鲸骨在微光里沉下去，海面像呼出一口长气；船体也松快了些',
+          gain: { score: 70, heal: 0.12 },
+          chainDone: 'whaleFall',
+        },
+      ],
+      timeoutLine: '鲸骨沉回深海 · 回响渐渐消失',
+    },
   },
 };
 

@@ -4345,3 +4345,338 @@ export class Ricochet {
     ctx.restore();
   }
 }
+
+
+// ============================================================================
+// P24-20 新增武器：霜铳（船头直线贯穿 + 挂霜） / 镇潮碑（船头落碑 + 圈内镇潮）
+// ============================================================================
+export class FrostLance {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.evolved = false;
+    this.timer = 1.4;
+    this.recoil = 0;
+    this.shots = [];
+    this.aim = 0;
+  }
+
+  setLevel(lv) {
+    this.level = lv;
+    if (lv > 0) {
+      const iv = CONFIG.weapons.frostlance.interval[Math.max(0, lv - 1)];
+      if (this.timer > iv) this.timer = iv;
+    }
+  }
+
+  update(dt, fishes, events) {
+    this.recoil = Math.max(0, this.recoil - dt);
+    for (let i = this.shots.length - 1; i >= 0; i--) {
+      this.shots[i].t -= dt;
+      if (this.shots[i].t <= 0) this.shots.splice(i, 1);
+    }
+    if (this.level <= 0) return;
+    this.timer -= dt;
+    if (this.timer > 0) return;
+    const w = CONFIG.weapons.frostlance;
+    const evo = CONFIG.evolution || {};
+    const lv = this.level - 1;
+    this.timer = w.interval[lv] * (this.ship.cdMul || 1);
+    this.recoil = 0.16;
+    const ang = this.ship.angle || 0;
+    this.aim = ang;
+    const cosA = Math.cos(ang), sinA = Math.sin(ang);
+    const sx = this.ship.x + cosA * 22, sy = this.ship.y + sinA * 22;
+    const len = w.range[lv] * (this.evolved ? (evo.evoFrostLanceLen || 1.15) : 1) * (this.ship.rangeMul || 1);
+    const width = w.width[lv];
+    const maxPierce = this.evolved ? (evo.evoFrostLancePierce || 99) : w.pierce[lv];
+    const dmgMul = (this.evolved ? (evo.evoFrostLanceDmg || 1.35) : 1) * (this.dmgMul || 1);
+    const cand = [];
+    for (const f of fishes) {
+      if (!f || f.dead) continue;
+      const dx = f.x - sx, dy = f.y - sy;
+      const proj = dx * cosA + dy * sinA;
+      if (proj < -12 || proj > len) continue;
+      const perp = Math.abs(-dx * sinA + dy * cosA);
+      if (perp > width * 0.5 + (f.radius || 12)) continue;
+      cand.push({ f, proj });
+    }
+    cand.sort((a, b) => a.proj - b.proj);
+    let hits = 0;
+    const hardened = (f) => f.kind === 'armored' || f.affix === 'shell' || f.affix === 'bulwark';
+    const chilled = (f) => (f.frozenT || 0) > 0 || (f.freezeMeter || 0) > 0.01 || (f.slowT || 0) > 0.2;
+    const touched = new Set();
+    for (const c of cand) {
+      if (hits >= maxPierce) break;
+      const f = c.f;
+      if (f.dead || touched.has(f)) continue;
+      touched.add(f);
+      const wasChilled = chilled(f);
+      let dmg = w.damage[lv] * dmgMul;
+      if (hardened(f)) dmg *= w.vsArmored;
+      if (wasChilled) dmg *= 1.18;
+      applyStatus(f, 'chill', {
+        events, playerId: this.ship.playerId, evolved: !!this.evolved,
+        mods: this.ship.statusMods, x: f.x, y: f.y,
+      });
+      f.slowT = Math.max(f.slowT || 0, w.slowT[lv]);
+      if (wasChilled && this.evolved) f.frozenT = Math.max(f.frozenT || 0, 0.35);
+      hurt(f, Math.round(dmg), events, this.ship.playerId, 'frostlance');
+      hits++;
+      if (this.evolved && (evo.evoFrostLanceSplash || 0) > 0) {
+        const sr = evo.evoFrostLanceSplash;
+        const sd = w.damage[lv] * dmgMul * (evo.evoFrostLanceSplashDmg || 0.55);
+        for (const g of fishes) {
+          if (!g || g === f || g.dead || touched.has(g)) continue;
+          if (Math.hypot(g.x - f.x, g.y - f.y) > sr + (g.radius || 10)) continue;
+          touched.add(g);
+          applyStatus(g, 'chill', {
+            events, playerId: this.ship.playerId, evolved: true,
+            mods: this.ship.statusMods, x: g.x, y: g.y,
+          });
+          g.slowT = Math.max(g.slowT || 0, w.slowT[lv] * 0.85);
+          hurt(g, Math.round(sd), events, this.ship.playerId, 'frostlance');
+        }
+      }
+    }
+    this.shots.push({ x: sx, y: sy, ang, len, width, t: 0.24, evolved: !!this.evolved, hits, seed: (this.shots.length * 7 + (this.level | 0)) });
+    events.push({ type: 'frostLance', x: sx, y: sy, angle: ang, len, evolved: !!this.evolved, hits, width });
+  }
+
+  render(ctx, cam) {
+    if (!this.shots.length) return;
+    const x0 = cam.x || 0, y0 = cam.y || 0;
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const s of this.shots) {
+      const k = Math.max(0, Math.min(1, s.t / 0.24));
+      const x = s.x - x0, y = s.y - y0;
+      const ex = x + Math.cos(s.ang) * s.len, ey = y + Math.sin(s.ang) * s.len;
+      const g = ctx.createLinearGradient(x, y, ex, ey);
+      g.addColorStop(0, `rgba(224,250,255,${0.85 * k})`);
+      g.addColorStop(0.55, `rgba(126,224,255,${0.62 * k})`);
+      g.addColorStop(1, 'rgba(126,224,255,0)');
+      // 外层冷晕：让长夜里的贯穿线一眼可辨
+      ctx.strokeStyle = g;
+      ctx.globalAlpha = 0.26 * k;
+      ctx.lineWidth = Math.max(12, s.width * (s.evolved ? 1.35 : 1.0) * (0.5 + 0.5 * k));
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.globalAlpha = 0.95;
+      ctx.lineWidth = Math.max(3, s.width * (s.evolved ? 0.58 : 0.44) * (0.45 + 0.55 * k));
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.strokeStyle = `rgba(240,254,255,${0.95 * k})`;
+      ctx.lineWidth = Math.max(1.4, (s.evolved ? 3.0 : 2.1) * k);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+      // 枪口冰芒与末端落点
+      const nx0 = -Math.sin(s.ang), ny0 = Math.cos(s.ang);
+      for (const [fx, fy, fr] of [[x, y, s.evolved ? 15 : 11], [ex, ey, s.evolved ? 9 : 6]]) {
+        ctx.fillStyle = `rgba(214,248,255,${0.78 * k})`;
+        ctx.beginPath();
+        ctx.moveTo(fx + nx0 * fr, fy + ny0 * fr);
+        ctx.lineTo(fx + Math.cos(s.ang) * fr * 1.6, fy + Math.sin(s.ang) * fr * 1.6);
+        ctx.lineTo(fx - nx0 * fr, fy - ny0 * fr);
+        ctx.lineTo(fx - Math.cos(s.ang) * fr * 1.6, fy - Math.sin(s.ang) * fr * 1.6);
+        ctx.closePath(); ctx.fill();
+      }
+      // 冰芯 / 碎冰晶
+      const n = s.evolved ? 7 : 5;
+      for (let i = 0; i < n; i++) {
+        const u = (i + 0.5) / n;
+        const px = x + Math.cos(s.ang) * s.len * u, py = y + Math.sin(s.ang) * s.len * u;
+        const off = (i % 2 ? 1 : -1) * (s.width * 0.5 + 5) * (0.6 + 0.4 * k);
+        const nx = -Math.sin(s.ang), ny = Math.cos(s.ang);
+        ctx.globalAlpha = 0.92 * k;
+        ctx.fillStyle = '#e8fbff';
+        ctx.beginPath();
+        ctx.moveTo(px + nx * off, py + ny * off);
+        ctx.lineTo(px + Math.cos(s.ang) * (9 + (i % 3) * 3), py + Math.sin(s.ang) * (9 + (i % 3) * 3));
+        ctx.lineTo(px + nx * off * 0.25, py + ny * off * 0.25);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+}
+
+export class TideStele {
+  constructor(ship) {
+    this.ship = ship;
+    this.level = 0;
+    this.evolved = false;
+    this.timer = 1.8;
+    this.steles = [];
+    this.aim = 0;
+  }
+
+  setLevel(lv) {
+    this.level = lv;
+    if (lv > 0) {
+      const iv = CONFIG.weapons.tidestele.interval[Math.max(0, lv - 1)];
+      if (this.timer > iv) this.timer = iv;
+    }
+  }
+
+  _dropCenter(cx, cy, r, fishes) {
+    let sx = 0, sy = 0, n = 0;
+    for (const f of fishes) {
+      if (!f || f.dead) continue;
+      if (Math.hypot(f.x - cx, f.y - cy) > r) continue;
+      sx += f.x; sy += f.y; n++;
+    }
+    if (n >= 2) return { x: sx / n, y: sy / n };
+    return { x: cx, y: cy };
+  }
+
+  _spawnOne(ang, dist, fishes, events, w, evo, lv, evoOn) {
+    const sx = this.ship.x, sy = this.ship.y;
+    const tx = sx + Math.cos(ang) * dist, ty = sy + Math.sin(ang) * dist;
+    const radius = w.radius[lv] * (evoOn ? (evo.evoTidesteleRadius || 1.2) : 1) * (this.ship.rangeMul || 1);
+    const c = this._dropCenter(tx, ty, radius * 1.15, fishes);
+    const stele = {
+      x: c.x, y: c.y, radius, life: w.life[lv], maxLife: w.life[lv],
+      tick: 0.12, age: 0, evolved: !!evoOn, seed: (Math.random() * 6.28),
+    };
+    this.steles.push(stele);
+    events.push({ type: 'steleDrop', x: stele.x, y: stele.y, radius, evolved: !!evoOn });
+    return stele;
+  }
+
+  update(dt, fishes, events) {
+    const w = CONFIG.weapons.tidestele;
+    const evo = CONFIG.evolution || {};
+    const lv = Math.max(0, this.level - 1);
+    for (let i = this.steles.length - 1; i >= 0; i--) {
+      const s = this.steles[i];
+      s.age += dt;
+      s.life -= dt;
+      s.tick -= dt;
+      const burst = s.life <= 0;
+      if (s.tick <= 0 || burst) {
+        const sealDmg = w.sealDmg[lv] * (s.evolved ? (evo.evoTidesteleSealDmg || 1.3) : 1) * (this.dmgMul || 1);
+        const dotDmg = w.damage[lv] * (this.dmgMul || 1);
+        const sealR = s.radius * (burst ? 1.1 : 0.98);
+        let hitAny = 0;
+        for (const f of fishes) {
+          if (!f || f.dead) continue;
+          const dx = f.x - s.x, dy = f.y - s.y;
+          const d = Math.hypot(dx, dy);
+          const reach = sealR + (f.radius || 10);
+          if (d > reach) continue;
+          const ux = dx / (d || 1), uy = dy / (d || 1);
+          if (!burst && d > reach * 0.35) {
+            const pull = w.pull[lv] * (1 - Math.min(0.7, d / reach));
+            f.x -= ux * pull * w.tick * 0.9;
+            f.y -= uy * pull * w.tick * 0.9;
+          }
+          if (burst) {
+            f.stunT = Math.max(f.stunT || 0, w.sealStun[lv]);
+            applyStatus(f, 'chill', {
+              events, playerId: this.ship.playerId, evolved: !!s.evolved,
+              mods: this.ship.statusMods, x: f.x, y: f.y,
+            });
+            f.slowT = Math.max(f.slowT || 0, w.slowT[lv]);
+            if (s.evolved && evo.evoTidesteleFreeze && ((f.frozenT || 0) > 0 || (f.freezeMeter || 0) > 0.35)) {
+              f.frozenT = Math.max(f.frozenT || 0, evo.evoTidesteleFreeze);
+            }
+            hurt(f, Math.round(sealDmg), events, this.ship.playerId, 'tidestele');
+          } else {
+            f.slowT = Math.max(f.slowT || 0, w.slowT[lv]);
+            hurt(f, Math.round(dotDmg), events, this.ship.playerId, 'tidestele');
+          }
+          hitAny++;
+        }
+        if (burst) {
+          events.push({ type: 'steleSeal', x: s.x, y: s.y, radius: s.radius, evolved: !!s.evolved, hits: hitAny });
+          this.steles.splice(i, 1);
+          continue;
+        } else {
+          s.tick = w.tick;
+          events.push({ type: 'stelePulse', x: s.x, y: s.y, radius: s.radius, evolved: !!s.evolved });
+        }
+      }
+    }
+    if (this.level <= 0) return;
+    this.timer -= dt;
+    if (this.timer > 0) return;
+    this.timer = w.interval[lv] * (this.ship.cdMul || 1);
+    const ang = this.ship.angle || 0;
+    this.aim = ang;
+    const dist = w.castDist[lv];
+    const evoOn = !!this.evolved;
+    const cap = evoOn ? (evo.evoTidesteleCount || 2) : w.maxSteles[lv];
+    while (this.steles.length >= Math.max(1, cap)) this.steles.shift();
+    if (evoOn) {
+      this._spawnOne(ang - 0.42, dist * 0.92, fishes, events, w, evo, lv, true);
+      this._spawnOne(ang + 0.42, dist * 0.92, fishes, events, w, evo, lv, true);
+    } else {
+      this._spawnOne(ang, dist, fishes, events, w, evo, lv, false);
+    }
+  }
+
+  render(ctx, cam) {
+    if (!this.steles.length) return;
+    const x0 = cam.x || 0, y0 = cam.y || 0;
+    ctx.save();
+    if (this.steles.length >= 2 && this.steles[0].evolved) {
+      const a = this.steles[0], b = this.steles[1];
+      const ax = a.x - x0, ay = a.y - y0, bx = b.x - x0, by = b.y - y0;
+      ctx.strokeStyle = 'rgba(143,232,255,0.42)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    for (const s of this.steles) {
+      const x = s.x - x0, y = s.y - y0;
+      const k = Math.max(0, Math.min(1, s.life / s.maxLife));
+      const grow = Math.min(1, s.age / 0.35);
+      const r = s.radius * (0.82 + 0.18 * grow);
+      const g = ctx.createRadialGradient(x, y, r * 0.08, x, y, r);
+      g.addColorStop(0, `rgba(143,232,255,${0.16 + 0.08 * k})`);
+      g.addColorStop(0.72, `rgba(74,160,190,${0.07 + 0.05 * k})`);
+      g.addColorStop(1, 'rgba(74,160,190,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      // 外圈符文环
+      ctx.globalAlpha = 0.55 + 0.25 * k;
+      ctx.strokeStyle = s.evolved ? '#b6f0ff' : '#8fd8e8';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, r * 0.94, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.4 + 0.2 * k;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(x, y, r * 0.58, s.age * 0.6, s.age * 0.6 + Math.PI * 1.35); ctx.stroke();
+      // 符文刻度
+      for (let i = 0; i < 8; i++) {
+        const a = s.seed + i * Math.PI / 4 + s.age * 0.25;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(a) * r * 0.82, y + Math.sin(a) * r * 0.82);
+        ctx.lineTo(x + Math.cos(a) * r * 0.94, y + Math.sin(a) * r * 0.94);
+        ctx.stroke();
+      }
+      // 碑体：菱形石碑 + 顶光
+      ctx.globalAlpha = 0.92;
+      const bob = Math.sin(s.age * 3.2) * 2;
+      ctx.fillStyle = '#12242c';
+      ctx.strokeStyle = s.evolved ? '#d8fbff' : '#9fe0ec';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 26 + bob);
+      ctx.lineTo(x + 10, y - 12 + bob);
+      ctx.lineTo(x + 8, y + 16 + bob);
+      ctx.lineTo(x - 8, y + 16 + bob);
+      ctx.lineTo(x - 10, y - 12 + bob);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#8fe8ff';
+      ctx.beginPath();
+      ctx.moveTo(x, y - 16 + bob); ctx.lineTo(x, y + 8 + bob);
+      ctx.moveTo(x - 5, y - 4 + bob); ctx.lineTo(x + 5, y - 4 + bob);
+      ctx.stroke();
+      ctx.globalAlpha = 0.6 * k;
+      ctx.fillStyle = '#d8fbff';
+      ctx.beginPath(); ctx.arc(x, y - 26 + bob, 3 + 1.2 * Math.sin(s.age * 6), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+}

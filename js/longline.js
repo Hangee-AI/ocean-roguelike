@@ -723,6 +723,7 @@ export class LonglineGame extends Game {
       tideTier: this._worldRegion ? (this._worldTide | 0) : 0,
       contractsDone: this._llRun ? (this._llRun.contracts | 0) : 0,
       masteryMul: this._tideMods ? this._tideMods.masteryMul : 1,
+      noteIds: this._story && this._story.notes ? Array.from(this._story.notes) : [],
     };
   }
 
@@ -1058,6 +1059,7 @@ export class LonglineGame extends Game {
       challengeId: null,
       endgameLayer: layer,
       lootText,
+      noteIds: this._story && this._story.notes ? Array.from(this._story.notes) : [],
       achIds: [],
     };
   }

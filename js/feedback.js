@@ -79,6 +79,7 @@ const FAMILY_OF_SRC = {
   tether: 'control', trawl: 'control', vortex: 'control', sonic: 'control', sonicBranch: 'control',
   hullHook: 'control', hullAnchor: 'control',
   lightning: 'chain', ricochet: 'chain',
+  frostlance: 'frost', tidestele: 'control',
 };
 
 export function familyOf(src) {
@@ -206,6 +207,14 @@ export const HIT_PROFILES = {
   hullAnchor: {
     src: 'hullAnchor', weapon: null, name: '落锚定波', style: 'sonic', fam: 'sonic',
     shake: 0.9, kick: 0.3, punch: 0, impact: '#b8e8dc', glyph: 'ring', flash: 0.9, evolve: 'sonic',
+  },
+  frostlance: {
+    src: 'frostlance', weapon: 'frostlance', name: '霜铳', style: 'frost', fam: 'frost',
+    shake: 1.0, kick: 0.45, punch: 0.001, impact: '#bfeaff', glyph: 'shard', flash: 1.0, evolve: 'frostlance',
+  },
+  tidestele: {
+    src: 'tidestele', weapon: 'tidestele', name: '镇潮碑', style: 'vortex', fam: 'vortex',
+    shake: 0.82, kick: 0.15, punch: 0, impact: '#8fe8ff', glyph: 'ring', flash: 0.85, evolve: 'tidestele',
   },
   ram: {
     src: 'ram', weapon: null, name: '撞击', style: 'ram', fam: 'default',

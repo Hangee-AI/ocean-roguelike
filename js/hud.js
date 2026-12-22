@@ -228,7 +228,7 @@ const BUILD_STRIP = [
   ['charge', '冲'], ['frost', '霜'], ['tentacle', '须'], ['mine', '炸'],
   ['beacon', '塔'], ['ballista', '弩'], ['whalesong', '歌'],
   ['trawl', '拖'], ['depthcharge', '弹'], ['whaleoil', '油'],
-  ['cleaver', '斧'], ['tether', '索'], ['ricochet', '刃'],
+  ['cleaver', '斧'], ['tether', '索'], ['ricochet', '刃'], ['frostlance', '铳'], ['tidestele', '碑'],
   ['compass', '罗'], ['ram', '角'],
   ['net', '网'], ['school', '群'], ['tide', '潮'], ['keel', '骨'],
   ['loader', '填'], ['ember', '烬'], ['undertow', '流'], ['barnacle', '藤'],
@@ -1279,10 +1279,12 @@ export class Hud {
     if (!info || !info.name) return;
     this.intro = {
       t: 0,
-      dur: Math.max(1.8, Math.min(2.8, Number(info.dur) || 2.8)),
+      dur: Math.max(1.8, Math.min(info.story ? 7.4 : 2.8, Number(info.dur) || 2.8)),
       name: info.name,
       tag: info.tag || '',
       line: info.line || '',
+      lines: Array.isArray(info.lines) && info.lines.length ? info.lines.slice(0, 3) : null,
+      story: !!info.story,
       color: info.color || tokAlpha(C.bone, 0.72),
     };
   }
@@ -1345,7 +1347,7 @@ export class Hud {
     if (it.tag) {
       ctx.fillStyle = T.hudDim;
       ctx.font = `bold 10px ${T.font}`;
-      _snapText(ctx, `海 图 · ${it.tag}`, w / 2, y - 27);
+      _snapText(ctx, it.story ? `手 记 · ${it.tag === '手记' ? '灯下' : it.tag}` : `海 图 · ${it.tag}`, w / 2, y - 27);
     }
 
     const nameSize = w < 700 ? 24 : 30;
@@ -1369,7 +1371,19 @@ export class Hud {
     ctx.fillStyle = C.bone;
     _snapText(ctx, label, w / 2, y + 1);
 
-    if (it.line) {
+    if (it.lines && it.lines.length) {
+      ctx.globalAlpha = a * 0.94;
+      ctx.fillStyle = tokAlpha(C.bone, 0.9);
+      const lfs = w < 620 ? 12.5 : 14;
+      ctx.font = `${lfs}px ${T.font}`;
+      const lineMaxW = Math.min(w - 56, w < 620 ? Math.max(220, w - 72) : 720);
+      let ly = y + 30;
+      for (const raw of it.lines) {
+        const wrapped = this._wrapLines(ctx, raw, lineMaxW, 2);
+        for (const ln of wrapped) { _snapText(ctx, ln, w / 2, ly, lineMaxW); ly += lfs + 8; }
+        ly += 3;
+      }
+    } else if (it.line) {
       ctx.globalAlpha = a * 0.92;
       ctx.fillStyle = tokAlpha(C.bone, 0.88);
       ctx.font = `12px ${T.font}`;

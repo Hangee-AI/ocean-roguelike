@@ -42,8 +42,8 @@
       },
       "codex_list_scroll": {
         "after_drag": 236,
-        "after_inertia": 371.6,
-        "after_wheel_up": 41.6,
+        "after_inertia": 411.2,
+        "after_wheel_up": 81.2,
         "ok": true
       },
       "codex_open": {
@@ -120,7 +120,7 @@
       },
       "codex_list_scroll": {
         "after_drag": 175,
-        "after_inertia": 296.4,
+        "after_inertia": 305.1,
         "after_wheel_up": 0,
         "ok": true
       },
@@ -167,7 +167,7 @@
       },
       "yard_inertia": {
         "at_up": 27,
-        "after": 75.6,
+        "after": 73.1,
         "coasts": true
       },
       "yard_wheel": {
@@ -198,7 +198,7 @@
       },
       "codex_list_scroll": {
         "after_drag": 100,
-        "after_inertia": 168.7,
+        "after_inertia": 178.0,
         "after_wheel_up": 0,
         "ok": true
       },
@@ -279,8 +279,8 @@
       },
       "codex_list_scroll": {
         "after_drag": 307.0,
-        "after_inertia": 526.3,
-        "after_wheel_up": 196.3,
+        "after_inertia": 560.4,
+        "after_wheel_up": 230.4,
         "ok": true
       },
       "codex_open": {

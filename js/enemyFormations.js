@@ -35,10 +35,10 @@ export const BIOME_COMPOSITIONS = {
     kindsByFormation: {
       encircle: ['herring', 'common', 'poison', 'herring', 'common', 'herald'],
       alternating: ['herring', 'poison', 'common', 'herring', 'swift', 'poison'],
-      escort: ['warden', 'herring', 'poison', 'common', 'herring', 'common'],
+      escort: ['hooker', 'herring', 'poison', 'common', 'herring', 'common'],
       charge_ranged: ['swift', 'eel', 'rammer', 'poison', 'common', 'herring'],
     },
-    eliteSignature: { slot: 2, affix: 'warden' },
+    eliteSignature: { slot: 2, affix: 'hooker' },
   },
   ice: {
     label: '冰裂海峡', signature: '梭鱼破冰冲锋',
@@ -47,10 +47,10 @@ export const BIOME_COMPOSITIONS = {
     kindsByFormation: {
       alternating: ['swift', 'swift', 'armored', 'rammer', 'eel', 'swift'],
       encircle: ['swift', 'common', 'rammer', 'armored', 'herring', 'siphon'],
-      charge_ranged: ['reaver', 'rammer', 'swift', 'eel', 'siphon', 'rammer'],
-      escort: ['bulwark', 'swift', 'armored', 'swift', 'rammer', 'eel'],
+      charge_ranged: ['sniper', 'rammer', 'swift', 'eel', 'siphon', 'rammer'],
+      escort: ['bulwark', 'swift', 'armored', 'reaver', 'rammer', 'eel'],
     },
-    eliteSignature: { slot: 2, affix: 'reaver' },
+    eliteSignature: { slot: 2, affix: 'sniper' },
   },
   village: {
     label: '渔村浅滩', signature: '河豚电鳗交替',
@@ -59,10 +59,10 @@ export const BIOME_COMPOSITIONS = {
     kindsByFormation: {
       encircle: ['herring', 'common', 'puffer', 'poison', 'herring', 'siphon'],
       alternating: ['puffer', 'eel', 'puffer', 'eel', 'poison', 'herring'],
-      escort: ['warden', 'puffer', 'eel', 'herring', 'common', 'poison'],
-      charge_ranged: ['rammer', 'eel', 'puffer', 'swift', 'eel', 'herring'],
+      escort: ['venomer', 'puffer', 'eel', 'herring', 'common', 'poison'],
+      charge_ranged: ['warden', 'eel', 'puffer', 'swift', 'eel', 'herring'],
     },
-    eliteSignature: { slot: 2, affix: 'warden' },
+    eliteSignature: { slot: 2, affix: 'venomer' },
   },
   graveyard: {
     label: '沉船墓场', signature: '铁甲护航鮟鱇',
@@ -71,10 +71,10 @@ export const BIOME_COMPOSITIONS = {
     kindsByFormation: {
       alternating: ['armored', 'angler', 'siphon', 'armored', 'eel', 'angler'],
       charge_ranged: ['rammer', 'angler', 'armored', 'eel', 'siphon', 'rammer'],
-      escort: ['bulwark', 'armored', 'angler', 'siphon', 'eel', 'angler'],
+      escort: ['trapper', 'bulwark', 'angler', 'siphon', 'eel', 'angler'],
       encircle: ['armored', 'angler', 'eel', 'siphon', 'common', 'herald'],
     },
-    eliteSignature: { slot: 2, affix: 'bulwark' },
+    eliteSignature: { slot: 2, affix: 'trapper' },
   },
   trench: {
     label: '深渊裂谷', signature: '裂谷重压合围',
@@ -83,8 +83,8 @@ export const BIOME_COMPOSITIONS = {
     kindsByFormation: {
       encircle: ['puffer', 'eel', 'rammer', 'armored', 'puffer', 'siphon'],
       alternating: ['eel', 'puffer', 'rammer', 'angler', 'eel', 'siphon'],
-      charge_ranged: ['reaver', 'rammer', 'eel', 'puffer', 'rammer', 'eel'],
-      escort: ['warden', 'armored', 'puffer', 'eel', 'rammer', 'angler'],
+      charge_ranged: ['reaver', 'hooker', 'eel', 'puffer', 'rammer', 'eel'],
+      escort: ['warden', 'venomer', 'puffer', 'eel', 'rammer', 'angler'],
     },
     eliteSignature: { slot: 2, affix: 'reaver' },
   },

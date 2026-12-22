@@ -15,7 +15,7 @@ export const TYPE = {
 export const LINE = {
   caption: 12, tiny: 13, small: 14, body: 16, cardTitle: 22, title: 30,
 };
-export const FONT = "'Night WenKai', 'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', serif";
+export const FONT = "'Night WenKai', 'LXGW WenKai', serif";
 
 
 

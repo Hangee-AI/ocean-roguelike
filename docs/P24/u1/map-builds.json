@@ -1,0 +1,551 @@
+{
+ "generatedAt": "2026-12-22",
+ "runner": "tools/p24/run_runs.py --runs sim11:gunner:items:sail,sim22:control:items:sail,sim24:newgear:items:sail --style <style>",
+ "styles": {
+  "lagoon": {
+   "winBuilds": 3,
+   "distinctArchs": [
+    "control",
+    "gunner",
+    "newgear"
+   ],
+   "pass": true,
+   "runs": [
+    {
+     "seed": "sim11",
+     "arch": "gunner",
+     "ship": "sail",
+     "style": "lagoon",
+     "win": true,
+     "duration": 180.03,
+     "picks": 8,
+     "firstLevelAt": 33.72,
+     "firstEvoAt": 67.32,
+     "evoNames": [
+      "连环炮阵"
+     ],
+     "maxGap": 5.76,
+     "bossLog": [
+      {
+       "t": 140.01,
+       "ev": "active"
+      },
+      {
+       "t": 148.07,
+       "ev": "killed"
+      }
+     ],
+     "bossKilled": true,
+     "weapons": {
+      "broadside": 3,
+      "cleaver": 1
+     },
+     "passives": {
+      "sail": 1,
+      "compass": 1
+     }
+    },
+    {
+     "seed": "sim22",
+     "arch": "control",
+     "ship": "sail",
+     "style": "lagoon",
+     "win": true,
+     "duration": 180.03,
+     "picks": 9,
+     "firstLevelAt": 14.44,
+     "firstEvoAt": 70.36,
+     "evoNames": [
+      "连环炮阵"
+     ],
+     "maxGap": 5.06,
+     "bossLog": [
+      {
+       "t": 140.01,
+       "ev": "active"
+      },
+      {
+       "t": 151.25,
+       "ev": "killed"
+      }
+     ],
+     "bossKilled": true,
+     "weapons": {
+      "broadside": 4,
+      "lantern": 1
+     },
+     "passives": {
+      "sail": 2
+     }
+    },
+    {
+     "seed": "sim24",
+     "arch": "newgear",
+     "ship": "sail",
+     "style": "lagoon",
+     "win": true,
+     "duration": 180.03,
+     "picks": 9,
+     "firstLevelAt": 24.71,
+     "firstEvoAt": 79.96,
+     "evoNames": [
+      "裂浪重炮",
+      "双碑镇海"
+     ],
+     "maxGap": 6.5,
+     "bossLog": [
+      {
+       "t": 140.01,
+       "ev": "active"
+      },
+      {
+       "t": 148.98,
+       "ev": "killed"
+      }
+     ],
+     "bossKilled": true,
+     "weapons": {
+      "broadside": 2,
+      "whalesong": 1,
+      "tidestele": 2
+     },
+     "passives": {
+      "tide": 1
+     }
+    }
+   ]
+  },
+  "strait": {
+   "winBuilds": 2,
+   "distinctArchs": [
+    "control",
+    "newgear"
+   ],
+   "pass": true,
+   "runs": [
+    {
+     "seed": "sim11",
+     "arch": "gunner",
+     "ship": "sail",
+     "style": "strait",
+     "win": false,
+     "duration": 101.57,
+     "picks": 6,
+     "firstLevelAt": 20.24,
+     "firstEvoAt": 61.86,
+     "evoNames": [
+      "连环炮阵"
+     ],
+     "maxGap": 3.47,
+     "bossLog": [],
+     "bossKilled": false,
+     "weapons": {
+      "broadside": 2,
+      "lightning": 1
+     },
+     "passives": {
+      "sail": 1,
+      "compass": 1
+     }
+    },
+    {
+     "seed": "sim22",
+     "arch": "control",
+     "ship": "sail",
+     "style": "strait",
+     "win": true,
+     "duration": 180.03,
+     "picks": 10,
+     "firstLevelAt": 17.24,
+     "firstEvoAt": 78.72,
+     "evoNames": [
+      "迎潮猎雷"
+     ],
+     "maxGap": 2.8,
+     "bossLog": [
+      {
+       "t": 140.02,
+       "ev": "active"
+      },
+      {
+       "t": 147.95,
+       "ev": "killed"
+      }
+     ],
+     "bossKilled": true,
+     "weapons": {
+      "broadside": 4,
+      "mine": 3
+     },
+     "passives": {
+      "tide": 1
+     }
+    },
+    {
+     "seed": "sim24",
+     "arch": "newgear",
+     "ship": "sail",
+     "style": "strait",
+     "win": true,
+     "duration": 180.03,
+     "picks": 10,
+     "firstLevelAt": 25.11,
+     "firstEvoAt": 79.96,
+     "evoNames": [
+      "连环炮阵",
+      "双碑镇海"
+     ],
+     "maxGap": 4.7,
+     "bossLog": [
+      {
+       "t": 140.02,
+       "ev": "active"
+      },
+      {
+       "t": 160.68,
+       "ev": "killed"
+      }
+     ],
+     "bossKilled": true,
+     "weapons": {
+      "broadside": 2,
+      "tidestele": 3
+     },
+     "passives": {
+      "tide": 1,
+      "ember": 1
+     }
+    }
+   ]
+  },
+  "abyss": {
+   "winBuilds": 3,
+   "distinctArchs": [
+    "control",
+    "gunner",
+    "newgear"
+   ],
+   "pass": true,
+   "runs": [
+    {
+     "seed": "sim11",
+     "arch": "gunner",
+     "ship": "sail",
+     "style": "abyss",
+     "win": true,
+     "duration": 180.03,
+     "picks": 10,
+     "firstLevelAt": 34.72,
+     "firstEvoAt": 79.96,
+     "evoNames": [
+      "连环炮阵",
+      "回澜斩"
+     ],
+     "maxGap": 5.17,
+     "bossLog": [
+      {
+       "t": 140.01,
+       "ev": "active"
+      },
+      {
+       "t": 155.18,
+       "ev": "killed"
+      }
+     ],
+     "bossKilled": true,
+     "weapons": {
+      "broadside": 4,
+      "cleaver": 2
+     },
+     "passives": {
+      "compass": 1,
+      "ram": 1
+     }
+    },
+    {
+     "seed": "sim22",
+     "arch": "control",
+     "ship": "sail",
+     "style": "abyss",
+     "win": true,
+     "duration": 180.03,
+     "picks": 10,
+     "firstLevelAt": 29.15,
+     "firstEvoAt": 71.89,
+     "evoNames": [
+      "绞海双索"
+     ],
+     "maxGap": 5.3,
+     "bossLog": [
+      {
+       "t": 140.01,
+       "ev": "active"
+      },
+      {
+       "t": 154.75,
+       "ev": "killed"
+      }
+     ],
+     "bossKilled": true,
+     "weapons": {
+      "broadside": 3,
+      "tether": 2
+     },
+     "passives": {
+      "tide": 2
+     }
+    },
+    {
+     "seed": "sim24",
+     "arch": "newgear",
+     "ship": "sail",
+     "style": "abyss",
+     "win": true,
+     "duration": 180.03,
+     "picks": 10,
+     "firstLevelAt": 21.94,
+     "firstEvoAt": 79.96,
+     "evoNames": [
+      "连环炮阵"
+     ],
+     "maxGap": 4.73,
+     "bossLog": [
+      {
+       "t": 140.02,
+       "ev": "active"
+      },
+      {
+       "t": 151.28,
+       "ev": "killed"
+      }
+     ],
+     "bossKilled": true,
+     "weapons": {
+      "broadside": 2,
+      "depthcharge": 2,
+      "frostlance": 1
+     },
+     "passives": {
+      "compass": 1,
+      "tide": 1,
+      "ember": 1
+     }
+    }
+   ]
+  },
+  "vortex": {
+   "winBuilds": 2,
+   "distinctArchs": [
+    "control",
+    "newgear"
+   ],
+   "pass": true,
+   "runs": [
+    {
+     "seed": "sim11",
+     "arch": "gunner",
+     "ship": "sail",
+     "style": "vortex",
+     "win": false,
+     "duration": 118.74,
+     "picks": 9,
+     "firstLevelAt": 27.31,
+     "firstEvoAt": 79.96,
+     "evoNames": [
+      "猎首重弩"
+     ],
+     "maxGap": 3.64,
+     "bossLog": [],
+     "bossKilled": false,
+     "weapons": {
+      "broadside": 3,
+      "ballista": 3,
+      "tether": 1
+     },
+     "passives": {}
+    },
+    {
+     "seed": "sim22",
+     "arch": "control",
+     "ship": "sail",
+     "style": "vortex",
+     "win": true,
+     "duration": 180.02,
+     "picks": 10,
+     "firstLevelAt": 19.78,
+     "firstEvoAt": 79.96,
+     "evoNames": [
+      "连环炮阵",
+      "绞海双索"
+     ],
+     "maxGap": 3.43,
+     "bossLog": [
+      {
+       "t": 140.01,
+       "ev": "active"
+      },
+      {
+       "t": 148.17,
+       "ev": "killed"
+      }
+     ],
+     "bossKilled": true,
+     "weapons": {
+      "broadside": 2,
+      "lantern": 2,
+      "tether": 3
+     },
+     "passives": {
+      "tide": 1
+     }
+    },
+    {
+     "seed": "sim24",
+     "arch": "newgear",
+     "ship": "sail",
+     "style": "vortex",
+     "win": true,
+     "duration": 180.03,
+     "picks": 10,
+     "firstLevelAt": 18.04,
+     "firstEvoAt": 79.96,
+     "evoNames": [
+      "绞海双索"
+     ],
+     "maxGap": 4.53,
+     "bossLog": [
+      {
+       "t": 140.02,
+       "ev": "active"
+      },
+      {
+       "t": 155.32,
+       "ev": "killed"
+      }
+     ],
+     "bossKilled": true,
+     "weapons": {
+      "broadside": 2,
+      "trawl": 1,
+      "tether": 2
+     },
+     "passives": {
+      "tide": 2
+     }
+    }
+   ]
+  },
+  "isles": {
+   "winBuilds": 3,
+   "distinctArchs": [
+    "control",
+    "gunner",
+    "newgear"
+   ],
+   "pass": true,
+   "runs": [
+    {
+     "seed": "sim11",
+     "arch": "gunner",
+     "ship": "sail",
+     "style": "isles",
+     "win": true,
+     "duration": 180.02,
+     "picks": 9,
+     "firstLevelAt": 25.61,
+     "firstEvoAt": 63.96,
+     "evoNames": [
+      "连环炮阵"
+     ],
+     "maxGap": 5.5,
+     "bossLog": [
+      {
+       "t": 140.01,
+       "ev": "active"
+      },
+      {
+       "t": 148.58,
+       "ev": "killed"
+      }
+     ],
+     "bossKilled": true,
+     "weapons": {
+      "broadside": 4,
+      "tether": 1
+     },
+     "passives": {
+      "sail": 2,
+      "barnacle": 1
+     }
+    },
+    {
+     "seed": "sim22",
+     "arch": "control",
+     "ship": "sail",
+     "style": "isles",
+     "win": true,
+     "duration": 180.03,
+     "picks": 9,
+     "firstLevelAt": 17.84,
+     "firstEvoAt": 78.69,
+     "evoNames": [
+      "绞海双索"
+     ],
+     "maxGap": 7.93,
+     "bossLog": [
+      {
+       "t": 140.01,
+       "ev": "active"
+      },
+      {
+       "t": 156.08,
+       "ev": "killed"
+      }
+     ],
+     "bossKilled": true,
+     "weapons": {
+      "broadside": 4,
+      "tether": 2
+     },
+     "passives": {
+      "tide": 2
+     }
+    },
+    {
+     "seed": "sim24",
+     "arch": "newgear",
+     "ship": "sail",
+     "style": "isles",
+     "win": true,
+     "duration": 180.02,
+     "picks": 9,
+     "firstLevelAt": 18.41,
+     "firstEvoAt": 66.96,
+     "evoNames": [
+      "裂浪重炮"
+     ],
+     "maxGap": 3.77,
+     "bossLog": [
+      {
+       "t": 140.02,
+       "ev": "active"
+      },
+      {
+       "t": 152.28,
+       "ev": "killed"
+      }
+     ],
+     "bossKilled": true,
+     "weapons": {
+      "broadside": 4,
+      "depthcharge": 1
+     },
+     "passives": {
+      "sail": 2
+     }
+    }
+   ]
+  }
+ },
+ "allPass": true
+}

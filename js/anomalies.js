@@ -7,7 +7,7 @@ import { mulberry32, hashSeed } from './rng.js';
 
 const TWO_PI = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const ITEM_KINDS = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'stasis', 'tar', 'bell', 'grapple', 'moor'];
+const ITEM_KINDS = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'stasis', 'tar', 'bell', 'grapple', 'moor', 'bloodpact', 'shipwright', 'painter', 'moonmirror'];
 
 
 export const ANOMALY_ORDER = ['reverseTide', 'thunderstorm', 'bloodMoon', 'fishRun', 'driftFog', 'goldTide'];

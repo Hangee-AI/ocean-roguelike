@@ -51,7 +51,7 @@ export const FISH = {
   },
   elite: {
     name: '精英鲈', img: 'fishElite', art: 'fishEliteArt', role: '精英',
-    bio: '带着迅捷、硬壳、分裂、毒棘、雷躯或唤潮词缀的中层猎手；每种词缀都有独立预警与反制。击杀有概率掉补给，是风险区最值得赌的一注。',
+    bio: '带着迅捷、硬壳、分裂、毒棘、雷躯、唤潮词缀，以及令旗官、礁甲卫、断潮猎手、拖钩手、毒雾鳐、礁矛手、潮笼客等专属词缀的中层猎手；每种词缀都有独立预警与反制。击杀有概率掉补给，是风险区最值得赌的一注。',
   },
   rammer: {
     name: '裂礁鱼', img: 'fishArmored', art: 'fishArmoredArt', role: '压迫',
@@ -153,6 +153,7 @@ export const WEAPON_ORDER = [
   'frost', 'mine', 'beacon', 'ballista', 'whalesong', 'tentacle',
   'trawl', 'depthcharge', 'whaleoil',
   'cleaver', 'tether', 'ricochet',
+  'frostlance', 'tidestele',
 ];
 
 
@@ -175,6 +176,8 @@ export const WEAPON_DESC = {
   cleaver: '船头绑着一柄随浪起伏的横斧：船开得越急，斧刃蓄得越沉；贴脸的鱼被一斧扫开，冲刺撞出去的那一下，斧刃还会自己再补一记回斩。',
   tether: '绞盘一响，带钩的索子钉进最硬的鱼身，把它拖到船头前钉住；被钉的鱼吃到的伤害更重，撞上同伴还会连它一起打湿震退。',
   ricochet: '月牙回旋刃掷进鱼群，在鱼身之间一弹再弹，烙下潮印才飞回船边；带印的鱼一死，印记会炸开传给邻近。',
+  frostlance: '霜铳不认整片海，只认船头那一条线：一根冰芯贴着浪面贯出去，沿途鱼身先挂霜再裂开；船头没对准鱼列，这一发就只冻住海水。',
+  tidestele: '船头前落下一块镇潮碑，碑圈里的鱼被缓缓拖住、压慢；碑碎时整圈被镇住，随后碎冰。碑落在哪，由你把船头对到哪。',
 };
 
 export const WEAPON_COST = {
@@ -196,6 +199,8 @@ export const WEAPON_COST = {
   cleaver: '停船就蓄不起势，斧刃只够得着船头前的弧面；鱼绕到船尾，它只能空挥。',
   tether: '同一时间只拴得住几条；索拉得太远会崩断，被拖的鱼也只是被你拽着，不会替你挨咬。',
   ricochet: '刃只认最近的鱼，弹射之间要等它回手；没有鱼给它弹，它就白飞一趟。',
+  frostlance: '只打船头一条直线，鱼群横着游开就落空；装填偏慢，逼近的贴脸鱼它来不及转火。',
+  tidestele: '碑有寿命，落点也慢半拍；鱼群一散，碑圈就只剩空海水；它更擅长把鱼按住，而不是当场杀干净。',
 };
 
 
@@ -226,6 +231,8 @@ export const WEAPON_LORE_SHORT = {
   cleaver: '蓄势横扫',
   tether: '钉身易伤',
   ricochet: '潮印连锁',
+  frostlance: '船头贯列挂霜',
+  tidestele: '落碑镇潮聚杀',
 };
 
 
@@ -386,6 +393,18 @@ export const EVOLUTIONS = [
     desc: '双刃齐发 · 弹射 +2 · 潮爆 ×1.35 · 范围 ×1.22；点燃油污',
     lore: '双刃交替回旋，潮印连成一片；被点燃的带印鱼炸开时，油污也跟着烧起来。',
     synergy: '双刃潮爆点燃油污', morph: '双刃回旋 · 潮印连爆', color: '#e8ddd0' },
+  { name: '灯海长明', weapon: 'lantern', passive: 'net', cardId: 'evolveLantern', icon: 'evo_lantern',
+    desc: '灯域半径 ×1.25 · 灼烧伤害 ×1.5 · 内圈常明诱鱼更稳；油网减速仍在',
+    lore: '灯芯不再只照一夜：外圈把鱼群一层层骗进来，内圈常明不灭，灯油落进渔网围拢的那片海里，烧成一条不会退的火线。',
+    synergy: '诱鱼聚圈 → 油网缠烧', morph: '长明灯芯 · 灯海覆舷', color: '#ffd98e' },
+  { name: '冰河贯潮', weapon: 'frostlance', passive: 'compass', cardId: 'evolveFrostlance', icon: 'evo_frostlance',
+    desc: '贯穿整列 · 射程 ×1.15 · 伤害 ×1.35；命中挂霜并在命中点炸开碎冰圈',
+    lore: '冰芯脱膛后不再停在任何一条鱼身上，它沿着船头那条线一路冻过去；每钉住一条鱼，霜层就顺着鱼身爆成一圈碎冰，把旁边的鱼一起拖慢。',
+    synergy: '船头贯列 → 挂霜碎冰', morph: '长铳冰芯 · 贯列碎冰', color: '#9fe8ff' },
+  { name: '双碑镇海', weapon: 'tidestele', passive: 'tide', cardId: 'evolveTidestele', icon: 'evo_tidestele',
+    desc: '双碑并落 · 碑圈 ×1.2 · 碎碑伤害 ×1.3；碑碎时冻结已挂霜目标',
+    lore: '一块碑镇不住整片潮，那就让船头左右各落一块：两道碑纹在水下连成一线，圈里的鱼先被拖住、压慢，碑碎的一刻连海水都沉了半拍。',
+    synergy: '双碑锁潮 → 压慢冻结', morph: '双碑连纹 · 镇海沉潮', color: '#8fe8ff' },
 ];
 
 
@@ -400,6 +419,7 @@ export const CARD_DIRECTION = Object.freeze({
   cleaver: '输出', ricochet: '输出', compass: '输出', loader: '输出',
   lantern: '控场', whirlpool: '控场', frost: '控场', mine: '控场', whalesong: '控场',
   trawl: '控场', whaleoil: '控场', tether: '控场', net: '控场', tide: '控场', ember: '控场', undertow: '控场',
+  frostlance: '输出', tidestele: '控场',
   dolphin: '召唤', tentacle: '召唤', school: '召唤',
   charge: '机动', sail: '机动', ram: '机动', keel: '机动',
   barnacle: '生存', repair: '生存', repair2: '生存', repair3: '机动',
@@ -468,6 +488,8 @@ export const CARD_AUDIT = Object.freeze({
   ricochet: { action: 'rework', reason: '新武器权重 0.25 导致 24 局 1 次候选 0 次选取 → 恢复可发现性并显示进化解锁' },
   whaleoil: { action: 'rework', reason: '24 局 12 次候选 0 选取 → 纳入控场方向候选并统一卡面规则+数值' },
   lantern: { action: 'rework', reason: '24 局 12 次候选 0 选取 → 纳入控场方向候选并统一卡面规则+数值' },
+  frostlance: { action: 'keep', reason: 'P24-20 新增：船头直线贯穿 + 挂霜，单体/穿透身份，独立图标/粒子/音色' },
+  tidestele: { action: 'keep', reason: 'P24-20 新增：船头落碑聚怪压慢 + 碎碑冻结，区域控制身份' },
 });
 
 export function cardAuditOf(id) {
@@ -543,7 +565,7 @@ export const HULL_MODS = {
 
 
 
-export const ITEM_ORDER = ['repair', 'raft', 'ghost', 'sail', 'powder', 'vortex', 'horn', 'stasis', 'recon', 'light', 'cloak', 'tar', 'bell', 'grapple', 'moor'];
+export const ITEM_ORDER = ['repair', 'raft', 'ghost', 'sail', 'powder', 'vortex', 'horn', 'stasis', 'recon', 'light', 'cloak', 'tar', 'bell', 'grapple', 'moor', 'bloodpact', 'shipwright', 'painter', 'moonmirror'];
 export const RETIRED_ITEM_ORDER = ['sonar'];
 export const RETIRED_ITEMS = {
   sonar: { name: '声呐浮标', lore: '把黑暗里的轮廓一个个点出来。', from: '信息道具 · P19-10 并入海鸟侦察' },
@@ -552,12 +574,14 @@ export const ITEM_NAMES = {
   repair: '修理包', raft: '救生筏', ghost: '幽灵帆', sail: '顺风旗', powder: '超载火药', vortex: '漩涡瓶',
   horn: '海怪号角', stasis: '静滞网', recon: '海鸟侦察', light: '雾中灯塔', cloak: '海藻斗篷',
   tar: '焦油罐', bell: '声饵铃', grapple: '拖钩索', moor: '定海锚',
+  bloodpact: '赤潮血契', shipwright: '船匠铃', painter: '拾荒秤', moonmirror: '月镜灯',
 };
 export const ITEM_CAT = {
   repair: ['生存', '#9fe8cf'], raft: ['生存', '#9fe8cf'], ghost: ['生存', '#9fe8cf'], moor: ['生存', '#9fe8cf'],
   recon: ['信息', '#8fd8ff'], light: ['信息', '#8fd8ff'], cloak: ['信息', '#8fd8ff'],
   horn: ['干扰', '#d8a8ff'], vortex: ['干扰', '#d8a8ff'], stasis: ['干扰', '#d8a8ff'], tar: ['干扰', '#d8a8ff'], bell: ['干扰', '#d8a8ff'],
   powder: ['强化', '#ffd98e'], sail: ['强化', '#ffd98e'], grapple: ['强化', '#ffd98e'],
+  bloodpact: ['强化', '#ff7a6a'], shipwright: ['强化', '#ffd98e'], painter: ['信息', '#d8c890'], moonmirror: ['生存', '#bfe8ff'],
 };
 export const ITEM_LORE = {
   repair: '一桶沥青、几块木板，和一句"再撑一会儿"；糊上船板还能顶一阵。',
@@ -575,6 +599,10 @@ export const ITEM_LORE = {
   bell: '铃响的地方有鱼，船在不在那里不重要。',
   grapple: '把够得着的鱼拽到船头来——前提是你正好面向它。',
   moor: '把锚砸进浪里：船停两秒，海替你收网。',
+  bloodpact: '把心口的一滴血按进契书：船会疼，但接下来十秒，每一次命中都像替你把那滴血讨回来。',
+  shipwright: '老船匠的铜铃只在最险的时候摇响；铃声落下，裂缝自己合拢，龙骨重新吃上力。',
+  painter: '秤不称鱼，只称你留了多少余地：行囊越空，换回来的遗物币越沉。',
+  moonmirror: '月光只有一面镜子，却照得到两条船；你亮起灯，队友的甲板也跟着暖。',
 };
 
 export const ITEM_RULE = {
@@ -593,6 +621,10 @@ export const ITEM_RULE = {
   bell: `声饵铃：${CONFIG.items.bell.time} 秒引鱼 · 半径 ${CONFIG.items.bell.radius} · 结束震散打湿`,
   grapple: `拖钩索：钩船头前 ${CONFIG.items.grapple.max} 条鱼 · 定身 ${CONFIG.items.grapple.stun} 秒并打湿`,
   moor: `定海锚：定船 ${CONFIG.items.moor.time} 秒 · 半径 ${CONFIG.items.moor.radius} 聚鱼减速 · 结束震开打湿`,
+  bloodpact: `赤潮血契：消耗当前船体 ${Math.round(CONFIG.items.bloodpact.costPct * 100)}%（至少留 1 点）· 10 秒内全部武器伤害 +${Math.round(CONFIG.items.bloodpact.dmgBonus * 100)}% · 0.6 秒护盾`,
+  shipwright: `船匠铃：立刻回复 ${Math.round(CONFIG.items.shipwright.heal * 100)}% 船体 · 清空冲刺冷却 · 按船型立刻触发一次船规（渔火/灯域/撞角/顺风）`,
+  painter: `拾荒秤：把空余遗物位折成遗物币（基 ${CONFIG.items.painter.base} + 每空位 ${CONFIG.items.painter.perEmpty}）· 免费重抽 +1`,
+  moonmirror: `月镜灯：自身回复 ${Math.round(CONFIG.items.moonmirror.heal * 100)}% · 队友回复 ${Math.round(CONFIG.items.moonmirror.allyHeal * 100)}% · 全队护盾 ${CONFIG.items.moonmirror.guard} 秒 · 队友刷新冲刺`,
 };
 
 
@@ -660,6 +692,10 @@ export function itemStats(id) {
     case 'bell': return `${num(ic.bell && ic.bell.time, 1)}s 声饵 · 半径 ${num(ic.bell && ic.bell.radius)}`;
     case 'grapple': return `钩 ${num(ic.grapple && ic.grapple.max)} 条 · 定身 ${num(ic.grapple && ic.grapple.stun, 1)}s`;
     case 'moor': return `${num(ic.moor && ic.moor.time, 1)}s 定船聚鱼 · 半径 ${num(ic.moor && ic.moor.radius)}`;
+    case 'bloodpact': return `耗 ${pct(ic.bloodpact && ic.bloodpact.costPct)} 现血 · ${num(ic.bloodpact && ic.bloodpact.time, 0)}s 伤害 +${pct(ic.bloodpact && ic.bloodpact.dmgBonus)}`;
+    case 'shipwright': return `回复 ${pct(ic.shipwright && ic.shipwright.heal)} · 清冲刺 · 立刻触发船规`;
+    case 'painter': return `空位折遗物币（基 ${num(ic.painter && ic.painter.base)} + 每空位 ${num(ic.painter && ic.painter.perEmpty)}）· 重抽 +1`;
+    case 'moonmirror': return `自身回 ${pct(ic.moonmirror && ic.moonmirror.heal)} · 队友 ${pct(ic.moonmirror && ic.moonmirror.allyHeal)} · 护盾 ${num(ic.moonmirror && ic.moonmirror.guard, 1)}s`;
     default: return '';
   }
 }
@@ -779,9 +815,9 @@ export function progressOf(data = {}) {
 
 export const P18_NEW_TAG_VERSION = '0.5.0';
 export const P18_NEW = {
-  weapons: ['cleaver', 'tether', 'ricochet', 'trawl', 'depthcharge', 'whaleoil'],
-  evolutions: ['深渊拖网', '连环震爆', '燃海鲸油', '猎首重弩', '迎潮猎雷', '引潮鲸歌', '回澜斩', '绞海双索', '裂潮轮刃'],
-  items: ['tar', 'bell', 'grapple', 'moor'],
+  weapons: ['cleaver', 'tether', 'ricochet', 'trawl', 'depthcharge', 'whaleoil', 'frostlance', 'tidestele'],
+  evolutions: ['深渊拖网', '连环震爆', '燃海鲸油', '猎首重弩', '迎潮猎雷', '引潮鲸歌', '回澜斩', '绞海双索', '裂潮轮刃', '灯海长明', '冰河贯潮', '双碑镇海'],
+  items: ['tar', 'bell', 'grapple', 'moor', 'bloodpact', 'shipwright', 'painter', 'moonmirror'],
   enemies: ['rammer', 'siphon', 'herald'],
   contracts: ['heavyTide', 'calmSea', 'sacrifice'],
   modes: ['boss_rush', 'daily_tide'],
@@ -822,6 +858,8 @@ export const P18_CATALOG = [
   { group: 'weapons', id: 'cleaver', name: '斩浪斧', role: '武器', rule: '蓄势横扫，冲刺追加回斩', time: '首个升级面板起可出（新档前三局优先出现）' },
   { group: 'weapons', id: 'tether', name: '缚潮索', role: '武器', rule: '系留拖拽，拖鱼撞群', time: '首个升级面板起可出（新档前三局优先出现）' },
   { group: 'weapons', id: 'ricochet', name: '回潮刃', role: '武器', rule: '弹射烙印，死亡连锁', time: '首个升级面板起可出（新档前三局优先出现）' },
+  { group: 'weapons', id: 'frostlance', name: '霜铳', role: '武器', rule: '船头直线贯穿，挂霜碎冰', time: '首个升级面板起可出（新构筑方向可遇）' },
+  { group: 'weapons', id: 'tidestele', name: '镇潮碑', role: '武器', rule: '船头落碑，圈内拖慢再镇住', time: '首个升级面板起可出（新构筑方向可遇）' },
   { group: 'evolutions', id: '深渊拖网', name: '深渊拖网', role: '进化', rule: '网更宽兜鱼收心', time: '约 1:00–1:30（拖网 Lv2 + 潮汐共鸣 Lv1）' },
   { group: 'evolutions', id: '连环震爆', name: '连环震爆', role: '进化', rule: '双弹齐投范围更大', time: '约 1:00–1:30（深水炸弹 Lv2 + 破浪龙骨 Lv1）' },
   { group: 'evolutions', id: '燃海鲸油', name: '燃海鲸油', role: '进化', rule: '喷更远一次两滩', time: '约 1:00–1:30（鲸油喷筒 Lv2 + 渔网 Lv1）' },
@@ -831,10 +869,17 @@ export const P18_CATALOG = [
   { group: 'evolutions', id: '回澜斩', name: '回澜斩', role: '进化', rule: '满势环斩，回澜成波', time: '约 1:00–1:30（斩浪斧 Lv2 + 撞角 Lv1）' },
   { group: 'evolutions', id: '绞海双索', name: '绞海双索', role: '进化', rule: '双索绕船绞拽撞碎', time: '约 1:00–1:30（缚潮索 Lv2 + 潮汐共鸣 Lv1）' },
   { group: 'evolutions', id: '裂潮轮刃', name: '裂潮轮刃', role: '进化', rule: '双刃回旋，潮爆燃油', time: '约 1:00–1:30（回潮刃 Lv2 + 余烬引线 Lv1）' },
+  { group: 'evolutions', id: '灯海长明', name: '灯海长明', role: '进化', rule: '灯域更大，灼烧更重', time: '约 1:00–1:30（照明灯笼 Lv2 + 渔网 Lv1）' },
+  { group: 'evolutions', id: '冰河贯潮', name: '冰河贯潮', role: '进化', rule: '贯穿整列并炸碎冰圈', time: '约 1:00–1:30（霜铳 Lv2 + 罗盘 Lv1）' },
+  { group: 'evolutions', id: '双碑镇海', name: '双碑镇海', role: '进化', rule: '双碑并落，碎碑冻结', time: '约 1:00–1:30（镇潮碑 Lv2 + 潮汐共鸣 Lv1）' },
   { group: 'items', id: 'tar', name: '焦油罐', role: '道具', rule: '铺焦油遇火成海', time: '0:13 起道具波（每 13 秒一波，首次 30 分钟内可遇）' },
   { group: 'items', id: 'bell', name: '声饵铃', role: '道具', rule: '抛饵聚鱼结束震湿', time: '0:13 起道具波（每 13 秒一波，首次 30 分钟内可遇）' },
   { group: 'items', id: 'grapple', name: '拖钩索', role: '道具', rule: '钩船头前方鱼定身', time: '0:13 起道具波（每 13 秒一波，首次 30 分钟内可遇）' },
   { group: 'items', id: 'moor', name: '定海锚', role: '道具', rule: '停船聚鱼收锚震开', time: '0:13 起道具波（每 13 秒一波，首次 30 分钟内可遇）' },
+  { group: 'items', id: 'bloodpact', name: '赤潮血契', role: '道具', rule: '以血换十秒狂潮', time: '0:13 起道具波（每 13 秒一波，可遇）' },
+  { group: 'items', id: 'shipwright', name: '船匠铃', role: '道具', rule: '修船并立刻刷新船规', time: '0:13 起道具波（每 13 秒一波，可遇）' },
+  { group: 'items', id: 'painter', name: '拾荒秤', role: '道具', rule: '把未拾遗物折成遗物币', time: '0:13 起道具波（每 13 秒一波，可遇）' },
+  { group: 'items', id: 'moonmirror', name: '月镜灯', role: '道具', rule: '双人分浪：队友同享回复与护盾', time: '0:13 起道具波（每 13 秒一波，可遇）' },
   { group: 'enemies', id: 'rammer', name: '裂礁鱼', role: '敌人', rule: '直线冲撞撞礁僵直', time: '1:30 加压阶段起混入鱼群' },
   { group: 'enemies', id: 'siphon', name: '潮喷贝', role: '敌人', rule: '落点逆流拖慢外推', time: '0:40 起浪阶段起混入鱼群' },
   { group: 'enemies', id: 'herald', name: '鸣潮鱼', role: '敌人', rule: '为鱼群清状态回血', time: '0:40 起浪阶段起混入鱼群' },

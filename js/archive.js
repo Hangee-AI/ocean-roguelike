@@ -10,6 +10,7 @@ import {
   RETIRED_PASSIVE_ORDER, RETIRED_ITEM_ORDER,
 } from './codexdata.js';
 import { SHIP_MASTERY, runMasteryXp, masteryLevelForXp } from './mastery.js';
+import { JOURNAL_IDS } from './narrative.js';
 
 const KEY = 'nuchaogufan_archive_v1';
 const CAREER_KEY = 'nuchaogufan_career_v1';
@@ -26,6 +27,7 @@ const ALLOWED = {
   evolutions: [...EVO_NAMES, ...RETIRED_EVOLUTION_NAMES],
   items: [...ITEM_ORDER, ...RETIRED_ITEM_ORDER],
   maps: MAP_ORDER,
+  notes: JOURNAL_IDS,
 };
 
 
@@ -69,6 +71,7 @@ function blank() {
     evolutions: {},
     items: {},
     maps: {},
+    notes: {},
     ach: {},
     challenge: {},
     
@@ -293,6 +296,8 @@ export class Archive {
     const mAllow = new Set(MAP_ORDER);
     if (run.mapStyle) bump(d.maps, run.mapStyle, mAllow);
 
+    const nAllow = new Set(JOURNAL_IDS);
+    for (const id of run.noteIds || []) bump(d.notes, id, nAllow);
     for (const id of run.achIds || []) {
       if (typeof id !== 'string' || !id) continue;
       if (!d.ach[id]) d.ach[id] = { at: Date.now(), run: d.runs };

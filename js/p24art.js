@@ -50,6 +50,12 @@ export const P24_CARDUI_SPRITES = {
   p24Card_icon_evo_chain_battery: 'assets/art/p24/cardui/icons/icon_evo_chain_battery.png',
   p24Card_icon_evo_abyss_tide: 'assets/art/p24/cardui/icons/icon_evo_abyss_tide.png',
   p24Card_icon_evo_headhunter_ballista: 'assets/art/p24/cardui/icons/icon_evo_headhunter_ballista.png',
+  p24Card_icon_frostlance: 'assets/art/p24/cardui/icons/icon_frostlance.png',
+  p24Card_icon_evo_frostlance: 'assets/art/p24/cardui/icons/icon_evo_frostlance.png',
+  p24Card_icon_tidestele: 'assets/art/p24/cardui/icons/icon_tidestele.png',
+  p24Card_icon_evo_tidestele: 'assets/art/p24/cardui/icons/icon_evo_tidestele.png',
+  p24Card_icon_lantern: 'assets/art/p24/cardui/icons/icon_lantern.png',
+  p24Card_icon_evo_lantern: 'assets/art/p24/cardui/icons/icon_evo_lantern.png',
   p24LevelupBg: 'assets/art/p24/bg/ink-tide-home/composite-1280x720.webp',
   p24LevelupBgShort: 'assets/art/p24/bg/ink-tide-home/composite-844x390.webp',
 };

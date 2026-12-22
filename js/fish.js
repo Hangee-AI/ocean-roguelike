@@ -409,6 +409,14 @@ export class FishSchool {
     f.bulwarkCharge = 0; f.bulwarkExpose = 0; f.bulwarkAim = 0;
     f.reaverCd = affix === 'reaver' ? 1.0 + this.rand() * 1.3 : 0;
     f.reaverCharge = 0; f.reaverDash = 0; f.reaverExpose = 0; f.reaverAim = 0; f.reaverDashHit = false;
+    f.hookerCd = affix === 'hooker' ? 1.1 + this.rand() * 1.2 : 0;
+    f.hookCharge = 0; f.hookAim = 0; f.hookExpose = 0;
+    f.venomCd = affix === 'venomer' ? 1.3 + this.rand() * 1.2 : 0;
+    f.venomCharge = 0; f.venomTx = 0; f.venomTy = 0;
+    f.sniperCd = affix === 'sniper' ? 1.4 + this.rand() * 1.2 : 0;
+    f.sniperCharge = 0; f.sniperAim = 0;
+    f.trapperCd = affix === 'trapper' ? 1.2 + this.rand() * 1.2 : 0;
+    f.trapCharge = 0; f.trapTx = 0; f.trapTy = 0;
     
     if (!this.spawnStats) this.spawnStats = { kinds: {}, roles: {}, elites: {}, formations: [] };
     this.spawnStats.kinds[kind] = (this.spawnStats.kinds[kind] || 0) + 1;
@@ -543,6 +551,11 @@ export class FishSchool {
       f.wardenFlash = Math.max(0, (f.wardenFlash || 0) - dt * 3);
       f.bulwarkCd = Math.max(0, (f.bulwarkCd || 0) - dt);
       f.reaverCd = Math.max(0, (f.reaverCd || 0) - dt);
+      f.hookerCd = Math.max(0, (f.hookerCd || 0) - dt);
+      f.hookExpose = Math.max(0, (f.hookExpose || 0) - dt);
+      f.venomCd = Math.max(0, (f.venomCd || 0) - dt);
+      f.sniperCd = Math.max(0, (f.sniperCd || 0) - dt);
+      f.trapperCd = Math.max(0, (f.trapperCd || 0) - dt);
       
       f.frozenT = Math.max(0, (f.frozenT || 0) - dt);
       if (f.frozenT > 0) {
@@ -1080,6 +1093,122 @@ export class FishSchool {
               events.push({ type: 'banner', text: NEW_ELITE_AFFIXES.reaver.tip, color: '#ff9a8a', long: true });
             }
           }
+        } else if (f.affix === 'hooker') {
+          const AI = NEW_ELITE_AI.hooker;
+          if (f.hookCharge > 0) {
+            f.hookCharge -= dt;
+            f.tel = Math.max(f.tel, 0.35 + 0.65 * (1 - f.hookCharge / AI.charge));
+            if (f.hookCharge <= 0) {
+              f.hookCharge = 0;
+              f.hookerCd = AI.cd;
+              let hit = false;
+              const aim = f.hookAim || 0;
+              const dxs = ship.x - f.x, dys = ship.y - f.y;
+              const dd = Math.hypot(dxs, dys) || 1;
+              const ang = Math.atan2(dys, dxs);
+              if (dd <= AI.range && Math.abs(angDiff(ang, aim)) <= AI.halfAngle && !(ship.invincible > 0)) {
+                hit = true;
+                const dmg = AI.damage * (p.dmgMul || 1);
+                ship.hp -= dmg * CONFIG.ship.dmgTaken;
+                const pull = Math.max(0, dd - 110);
+                ship.vx -= (dxs / dd) * pull * 2.2;
+                ship.vy -= (dys / dd) * pull * 2.2;
+                events.push({
+                  type: 'shipHit', x: ship.x, y: ship.y, sx: f.x, sy: f.y,
+                  damage: Math.round(dmg), source: 'elite', kind: 'elite', eliteAffix: 'hooker', playerId: ship.playerId,
+                });
+                events.push({ type: 'eliteSplit', x: ship.x, y: ship.y, affix: 'hooker', radius: 70, color: '#ffb27a' });
+              }
+              if (!hit) f.hookExpose = AI.missExpose;
+            }
+          } else if (aggro && f.hookerCd <= 0 && d < AI.range && d > AI.keepMin * 0.7) {
+            f.hookCharge = AI.charge;
+            f.hookAim = Math.atan2(ship.y + (ship.vy || 0) * 0.18 - f.y, ship.x + (ship.vx || 0) * 0.18 - f.x);
+            f.hookerCd = AI.cd + AI.charge;
+            events.push({ type: 'eliteTell', x: f.x, y: f.y, radius: AI.range, color: '#ffb27a', move: 'hooker', charge: AI.charge });
+            if (!f._hint) {
+              f._hint = true;
+              events.push({ type: 'banner', text: NEW_ELITE_AFFIXES.hooker.tip, color: '#ffb27a', long: true });
+            }
+          }
+        } else if (f.affix === 'venomer') {
+          const AI = NEW_ELITE_AI.venomer;
+          if (f.venomCharge > 0) {
+            f.venomCharge -= dt;
+            f.tel = Math.max(f.tel, 0.35 + 0.65 * (1 - f.venomCharge / AI.charge));
+            if (f.venomCharge <= 0) {
+              f.venomCharge = 0;
+              f.venomCd = AI.cd;
+              const zx = clamp(f.venomTx, 40, this.map.width - 40), zy = clamp(f.venomTy, 40, this.map.height - 40);
+              this.zones.push({
+                type: 'venom', x: zx, y: zy, r: AI.radius, t: AI.zoneTime, max: AI.zoneTime,
+                poisonTime: AI.poisonTime, poisonDps: AI.poisonDps, tagCd: 0, ownerAffix: 'venomer',
+              });
+              events.push({ type: 'eliteSplit', x: zx, y: zy, affix: 'venomer', radius: AI.radius, color: '#9fe86a' });
+            }
+          } else if (aggro && f.venomCd <= 0 && d < AI.keepMax + 110) {
+            f.venomCharge = AI.charge;
+            f.venomTx = clamp(ship.x + (ship.vx || 0) * 0.26, 40, this.map.width - 40);
+            f.venomTy = clamp(ship.y + (ship.vy || 0) * 0.26, 40, this.map.height - 40);
+            f.venomCd = AI.cd + AI.charge;
+            events.push({ type: 'eliteTell', x: f.x, y: f.y, radius: AI.radius, color: '#9fe86a', move: 'venomer', charge: AI.charge });
+            if (!f._hint) {
+              f._hint = true;
+              events.push({ type: 'banner', text: NEW_ELITE_AFFIXES.venomer.tip, color: '#9fe86a', long: true });
+            }
+          }
+        } else if (f.affix === 'sniper') {
+          const AI = NEW_ELITE_AI.sniper;
+          if (f.sniperCharge > 0) {
+            f.sniperCharge -= dt;
+            f.tel = Math.max(f.tel, 0.35 + 0.65 * (1 - f.sniperCharge / AI.charge));
+            if (f.sniperCharge <= 0) {
+              f.sniperCharge = 0;
+              f.sniperCd = AI.cd;
+              const aim = f.sniperAim || 0;
+              this.projectiles.push({
+                type: 'sniper', x: f.x + Math.cos(aim) * (f.radius + 6), y: f.y + Math.sin(aim) * (f.radius + 6),
+                vx: Math.cos(aim) * AI.projSpeed, vy: Math.sin(aim) * AI.projSpeed,
+                r: 8, life: AI.len / AI.projSpeed, dmg: AI.damage, shock: 0, playerId: f.playerId, affix: 'sniper',
+              });
+              events.push({ type: 'eliteSplit', x: f.x, y: f.y, affix: 'sniper', radius: 44, color: '#bfe8ff' });
+            }
+          } else if (aggro && f.sniperCd <= 0 && d < AI.keepMax + 80 && d > 120) {
+            f.sniperCharge = AI.charge;
+            f.sniperAim = Math.atan2(ship.y + (ship.vy || 0) * 0.2 - f.y, ship.x + (ship.vx || 0) * 0.2 - f.x);
+            f.sniperCd = AI.cd + AI.charge;
+            events.push({ type: 'eliteTell', x: f.x, y: f.y, radius: 52, color: '#bfe8ff', move: 'sniper', charge: AI.charge });
+            if (!f._hint) {
+              f._hint = true;
+              events.push({ type: 'banner', text: NEW_ELITE_AFFIXES.sniper.tip, color: '#bfe8ff', long: true });
+            }
+          }
+        } else if (f.affix === 'trapper') {
+          const AI = NEW_ELITE_AI.trapper;
+          if (f.trapCharge > 0) {
+            f.trapCharge -= dt;
+            f.tel = Math.max(f.tel, 0.35 + 0.65 * (1 - f.trapCharge / AI.charge));
+            if (f.trapCharge <= 0) {
+              f.trapCharge = 0;
+              f.trapperCd = AI.cd;
+              const zx = clamp(f.trapTx, 40, this.map.width - 40), zy = clamp(f.trapTy, 40, this.map.height - 40);
+              this.zones.push({
+                type: 'press', x: zx, y: zy, r: AI.radius, t: AI.zoneTime, max: AI.zoneTime,
+                drag: AI.drag, push: AI.push, ownerAffix: 'trapper',
+              });
+              events.push({ type: 'eliteSplit', x: zx, y: zy, affix: 'trapper', radius: AI.radius, color: '#c8a8ff' });
+            }
+          } else if (aggro && f.trapperCd <= 0 && d < AI.keepMax + 110) {
+            f.trapCharge = AI.charge;
+            f.trapTx = clamp(ship.x + (ship.vx || 0) * 0.3, 40, this.map.width - 40);
+            f.trapTy = clamp(ship.y + (ship.vy || 0) * 0.3, 40, this.map.height - 40);
+            f.trapperCd = AI.cd + AI.charge;
+            events.push({ type: 'eliteTell', x: f.x, y: f.y, radius: AI.radius, color: '#c8a8ff', move: 'trapper', charge: AI.charge });
+            if (!f._hint) {
+              f._hint = true;
+              events.push({ type: 'banner', text: NEW_ELITE_AFFIXES.trapper.tip, color: '#c8a8ff', long: true });
+            }
+          }
         }
       }
 
@@ -1275,6 +1404,22 @@ export class FishSchool {
           } else {
             targetA = toShip + f.orbitDir * 1.5;
             sp = c.orbitSpeed * 1.15 * p.speedMul * sk * sl;
+          }
+        } else if (f.newElite && (f.affix === 'hooker' || f.affix === 'venomer' || f.affix === 'sniper' || f.affix === 'trapper')) {
+          const AI = NEW_ELITE_AI[f.affix];
+          const charge = f.affix === 'hooker' ? f.hookCharge : f.affix === 'venomer' ? f.venomCharge : f.affix === 'sniper' ? f.sniperCharge : f.trapCharge;
+          if (charge > 0) {
+            targetA = f.affix === 'hooker' ? f.hookAim : f.affix === 'sniper' ? f.sniperAim : toShip;
+            sp = 0;
+          } else if (d < AI.keepMin) {
+            targetA = toShip + Math.PI + f.orbitDir * 0.45;
+            sp = c.chaseSpeed * 0.95 * p.speedMul * sk * sl;
+          } else if (d > AI.keepMax) {
+            targetA = toShip;
+            sp = c.chaseSpeed * 0.88 * p.speedMul * sk * sl;
+          } else {
+            targetA = toShip + f.orbitDir * 1.35;
+            sp = c.orbitSpeed * 0.8 * p.speedMul * sk * sl;
           }
         } else if (f.kind === 'rammer') {
           if (d > 300) {
@@ -1760,6 +1905,18 @@ export class FishSchool {
         if (Math.hypot(o.x - f.x, o.y - f.y) <= 180 + (o.radius || 0)) o.scared = Math.max(o.scared || 0, 1.0);
       }
       events.push({ type: 'banner', text: '断潮猎手伏诛 · 猎潮散去', color: '#ff9a8a', long: true });
+    } else if (f.affix === 'hooker') {
+      events.push({ type: 'banner', text: '拖钩手伏诛 · 钩线松脱，可趁机拉开', color: '#ffb27a', long: true });
+    } else if (f.affix === 'venomer') {
+      for (let i = this.zones.length - 1; i >= 0; i--) {
+        const z = this.zones[i];
+        if (z.type === 'venom' && z.ownerAffix === 'venomer' && Math.hypot(z.x - f.x, z.y - f.y) < 320) this.zones.splice(i, 1);
+      }
+      events.push({ type: 'banner', text: '毒雾鳐伏诛 · 周围毒雾散去', color: '#9fe86a', long: true });
+    } else if (f.affix === 'sniper') {
+      events.push({ type: 'banner', text: '礁矛手伏诛 · 蓄力站位已破', color: '#bfe8ff', long: true });
+    } else if (f.affix === 'trapper') {
+      events.push({ type: 'banner', text: '潮笼客伏诛 · 潮笼失去维系', color: '#c8a8ff', long: true });
     }
     events.push({ type: 'eliteSplit', x: f.x, y: f.y, affix: f.affix, radius: 120, color: info.ring });
     
@@ -2105,6 +2262,10 @@ export class FishSchool {
       if (affix === 'warden') f.wardenCharge = 0.5;
       if (affix === 'bulwark') { f.bulwarkCharge = 0.5; f.bulwarkAim = 0; }
       if (affix === 'reaver') { f.reaverCharge = 0.5; f.reaverAim = 0; }
+      if (affix === 'hooker') { f.hookCharge = 0.4; f.hookAim = 0; }
+      if (affix === 'venomer') { f.venomCharge = 0.4; f.venomTx = cx + 60; f.venomTy = cy; }
+      if (affix === 'sniper') { f.sniperCharge = 0.4; f.sniperAim = 0; }
+      if (affix === 'trapper') { f.trapCharge = 0.4; f.trapTx = cx + 60; f.trapTy = cy; }
       this.fishes = [f];
       this.render(ctx, cam, sea, images);
       f.hitFlash = 1;

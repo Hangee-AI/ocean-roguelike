@@ -303,16 +303,16 @@ export const CONFIG = {
     loadoutMax: 2,
     focusChoices: 2,      
     
-    newWeaponWeight: 1.8, newWeapons: ['cleaver', 'tether', 'ricochet'],
+    newWeaponWeight: 1.8, newWeapons: ['cleaver', 'tether', 'ricochet', 'frostlance', 'tidestele'],
     
     passives: ['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle'],
     
     archetypes: {
-      gunner: ['lightning', 'ballista', 'loader', 'compass', 'ram', 'keel'],
+      gunner: ['lightning', 'ballista', 'frostlance', 'loader', 'compass', 'ram', 'keel'],
       summon: ['dolphin', 'tentacle', 'whalesong', 'school'],
       
       newgear: ['depthcharge', 'mine', 'beacon', 'ballista', 'whalesong', 'keel', 'tide', 'compass', 'school'],
-      control: ['trawl', 'whirlpool', 'frost', 'beacon', 'tide'],
+      control: ['trawl', 'whirlpool', 'frost', 'beacon', 'tidestele', 'tide'],
       ram: ['charge', 'ram', 'keel'],
       lure: ['whaleoil', 'lantern', 'net', 'sail', 'ram'],
     },
@@ -516,6 +516,31 @@ export const CONFIG = {
       burstDmg: [16, 22, 29, 37, 46],
       burstRadius: [88, 97, 106, 116, 128],
       chainDepth: 2,
+    },
+    // P24-20 新增：霜铳（单体/贯穿，船头定向）与镇潮碑（区域控制，船头落碑）
+    frostlance: {
+      name: '霜铳', maxLevel: 5,
+      interval: [2.0, 1.85, 1.70, 1.55, 1.40],
+      damage: [30, 40, 52, 66, 82],
+      range: [320, 355, 390, 425, 465],
+      width: [16, 18, 20, 22, 25],
+      pierce: [3, 4, 5, 6, 8],
+      slowT: [1.4, 1.6, 1.8, 2.0, 2.3],
+      vsArmored: 1.35,
+    },
+    tidestele: {
+      name: '镇潮碑', maxLevel: 5,
+      interval: [3.6, 3.3, 3.0, 2.75, 2.5],
+      castDist: [150, 160, 170, 180, 190],
+      radius: [108, 118, 128, 140, 152],
+      life: [3.2, 3.4, 3.6, 3.8, 4.0],
+      damage: [9, 12, 16, 20, 25],
+      tick: 0.5,
+      pull: [26, 32, 38, 44, 52],
+      slowT: [0.8, 0.9, 1.0, 1.1, 1.2],
+      sealDmg: [26, 34, 44, 56, 70],
+      sealStun: [0.9, 1.0, 1.1, 1.2, 1.4],
+      maxSteles: [1, 1, 1, 2, 2],
     },
     sail: {
       name: '风帆', maxLevel: 3, desc: '航速 +6%/级；与舷炮组成进化线',
@@ -768,6 +793,16 @@ export const CONFIG = {
     evoDolphinBranchCd: 1.0,
     evoDolphinBranchRadius: 22,
     evoDolphinBranchStagger: 0.28,
+    // P24-20 新武器进化：冰河贯潮 / 双碑镇海
+    evoFrostLanceDmg: 1.35,
+    evoFrostLanceLen: 1.15,
+    evoFrostLancePierce: 99,
+    evoFrostLanceSplash: 46,
+    evoFrostLanceSplashDmg: 0.55,
+    evoTidesteleCount: 2,
+    evoTidesteleRadius: 1.2,
+    evoTidesteleSealDmg: 1.3,
+    evoTidesteleFreeze: 0.8,
   },
 
   
@@ -966,6 +1001,11 @@ export const CONFIG = {
     grapple: { range: 360, halfAngle: 0.75, max: 5, stun: 1.8, wet: 4.0, landDist: 58, spread: 26 },
     
     moor: { time: 2.6, radius: 210, pull: 230, slow: 0.5, repel: 120, wet: 3.0 },
+    // P24-21 新增 4 件遗物（风险收益 / 船构筑 / 经济取舍 / 双人生存）
+    bloodpact: { costPct: 0.22, time: 10, dmgBonus: 0.55, guard: 0.6 },
+    shipwright: { heal: 0.20, guard: 1.2, freeEmbers: 4, dashRefund: 1 },
+    painter: { base: 8, perEmpty: 7, reroll: 1 },
+    moonmirror: { heal: 0.14, allyHeal: 0.12, guard: 2.2, radius: 240 },
     waveEvery: 13,        
     waveCount: 3,         
     maxWaves: 8,          

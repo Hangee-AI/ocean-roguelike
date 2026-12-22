@@ -35,7 +35,8 @@ export class RunEvents {
     this.biome = map.biome || 'reef';
     this.bio = BIOME_EVENTS[this.biome] || null;
     this._plan = this._makePlan();
-    
+    this._chainWait = [];
+    this._chainLog = [];
     this.anomaly = null;
   }
 
@@ -51,25 +52,29 @@ export class RunEvents {
     const perRun = Math.max(1, Math.min(8, o.eventCount | 0 || RUN_EVENTS.perRun));
     const times = Array.isArray(o.eventTimes) && o.eventTimes.length ? o.eventTimes : RUN_EVENTS.spawnTimes;
     const timeOf = (i) => times[i] || (34 + i * 36);
+    let plans = [];
     if (!this.bio) {
-      const out = [];
       for (let i = 0; i < perRun; i++) {
-        out.push({ kind: kinds[i % kinds.length], time: timeOf(i), spot: this._spot() });
+        plans.push({ kind: kinds[i % kinds.length], time: timeOf(i), spot: this._spot() });
       }
-      return out;
+    } else {
+      const picked = kinds.slice(0, Math.max(1, perRun - 1));
+      const mid = Math.floor(perRun / 2);
+      let ci = 0;
+      for (let i = 0; i < perRun; i++) {
+        const time = timeOf(i);
+        if (i === mid) {
+          plans.push({ kind: this.bio.kind, time, spot: this._bioSpot(this.bio) });
+        } else {
+          const kind = picked[ci++] || 'driftChest';
+          plans.push({ kind, time, spot: this._spot() });
+        }
+      }
     }
-    const picked = kinds.slice(0, Math.max(1, perRun - 1));
-    const mid = Math.floor(perRun / 2);
-    const plans = [];
-    let ci = 0;
-    for (let i = 0; i < perRun; i++) {
-      const time = timeOf(i);
-      if (i === mid) {
-        plans.push({ kind: this.bio.kind, time, spot: this._bioSpot(this.bio) });
-      } else {
-        const kind = picked[ci++] || 'driftChest';
-        plans.push({ kind, time, spot: this._spot() });
-      }
+    // P24-21：每局在前两个事件位插入两条 ≥3 连事件链的起点（可选推进；拒绝即止）。
+    const chains = ['lanternFleet1', 'whaleFall1'];
+    for (let i = 0; i < chains.length && i < plans.length; i++) {
+      plans[i] = { kind: chains[i], time: timeOf(i), spot: this._spot() };
     }
     return plans;
   }
@@ -203,6 +208,17 @@ export class RunEvents {
       this._spawned++;
     }
     
+    // P24-21：连锁事件链后续幕次按延迟自动入场。
+    for (let i = this._chainWait.length - 1; i >= 0; i--) {
+      const c = this._chainWait[i];
+      c.delay -= dt;
+      if (c.delay > 0) continue;
+      const blocked = game && ((game.boss && game.boss.active) || (game.contracts && game.contracts.activeOffer));
+      if (blocked) { c.delay = 0.6; continue; }
+      this._spawn({ kind: c.kind, time: this.t, spot: this._spot() }, game);
+      this._chainLog.push({ kind: c.kind, t: Math.round(this.t), from: c.from, step: c.step });
+      this._chainWait.splice(i, 1);
+    }
     for (let i = this._echoes.length - 1; i >= 0; i--) {
       const e = this._echoes[i];
       e.t -= dt;
@@ -246,7 +262,9 @@ export class RunEvents {
         case 'merchant':
         case 'tideBell':
         case 'wreckCache':
-        case 'fogLamp': this._updateChoice(ev, dt, game); break;
+        case 'fogLamp':
+        case 'lanternFleet1': case 'lanternFleet2': case 'lanternFleet3':
+        case 'whaleFall1': case 'whaleFall2': case 'whaleFall3': this._updateChoice(ev, dt, game); break;
         case 'stormEye': this._updateStormEye(ev, dt, game); break;
         case 'survivor': this._updateSurvivor(ev, dt, game); break;
       }
@@ -634,6 +652,13 @@ export class RunEvents {
         color: opt.echo.color || opt.color,
       }));
     }
+    if (opt.chain && opt.chain.kind) {
+      const from = ev.kind;
+      const step = from === 'lanternFleet1' || from === 'whaleFall1' ? 2 : 3;
+      this._chainWait.push({ kind: opt.chain.kind, delay: opt.chain.delay || 14, from, step });
+      this._chainLog.push({ kind: from, t: Math.round(this.t), chosen: opt.key });
+    }
+    if (opt.chainDone) this._chainLog.push({ kind: opt.chainDone, t: Math.round(this.t), done: true });
     this._banner(game, opt.line, opt.color, true);
     this._cue(game, 'item');
   }
@@ -1080,6 +1105,8 @@ export class RunEvents {
       else if (ev.kind === 'tideBell') this._drawTideBell(ctx, px, py, time, ev);
       else if (ev.kind === 'wreckCache') this._drawWreckCache(ctx, px, py, time, ev);
       else if (ev.kind === 'fogLamp') this._drawFogLamp(ctx, px, py, time, ev);
+      else if (ev.kind.indexOf('lanternFleet') === 0) this._drawFogLamp(ctx, px, py, time, ev);
+      else if (ev.kind.indexOf('whaleFall') === 0) this._drawWreckCache(ctx, px, py, time, ev);
       
       if (!ev.bio && !ev.choice) this._label(ctx, px, py, ev, cam.viewH, spr, art ? art.size : 0);
       ctx.restore();

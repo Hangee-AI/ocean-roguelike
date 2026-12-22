@@ -129,7 +129,7 @@ export const AUDIO_MAP = Object.freeze({
       timbre: '高频短促炮口 + 快速收束',
     },
     {
-      family: 'heavyCannon', label: '重炮', weapons: ['broadside(裂浪重炮)', 'ballista'], launch: ['heavyCannon', 'cannonBranch', 'ballistaShot'], hit: ['hit:src=cannonBranch', 'hit:src=harpoon', 'ballistaHit'],
+      family: 'heavyCannon', label: '重炮', weapons: ['broadside(裂浪重炮)', 'ballista', 'frostlance'], launch: ['heavyCannon', 'cannonBranch', 'ballistaShot', 'frostLance'], hit: ['hit:src=cannonBranch', 'hit:src=harpoon', 'hit:src=frostlance', 'ballistaHit'],
       timbre: '低频长尾炮身 + 金属机括',
     },
     {
@@ -145,7 +145,7 @@ export const AUDIO_MAP = Object.freeze({
       timbre: '海豚哨啸、触手拍水、鲸歌低频共鸣',
     },
     {
-      family: 'control', label: '控制/拖拽', weapons: ['tether', 'trawl', 'net'], launch: ['tetherBind', 'tetherSlam', 'tetherSnap', 'net', 'trawlSnag'], hit: ['hit:src=tether', 'hit:src=trawl'],
+      family: 'control', label: '控制/拖拽', weapons: ['tether', 'trawl', 'net', 'tidestele'], launch: ['tetherBind', 'tetherSlam', 'tetherSnap', 'net', 'trawlSnag', 'steleDrop', 'steleSeal'], hit: ['hit:src=tether', 'hit:src=trawl', 'hit:src=tidestele'],
       timbre: '绞盘棘轮 + 绳索张紧 + 拖网摩擦',
     },
     {
@@ -1678,6 +1678,30 @@ export class Sound {
         if (!this._can('ui_error', 0.08)) return;
         this._uiTone(240, 0.075, sfx);
         this._uiTone(190, 0.085, { ...sfx, delay: 0.06 });
+        break;
+      }
+      case 'frostLance': {
+        // P24-20：霜铳——高频冰裂起手 + 短促中频收束，不抢命中节拍
+        if (!this._can('frostLance', 0.14)) return;
+        this._tone(520, 'triangle', 0.13, 0.028, { ...sfx, slide: 1.65 });
+        this._noise(0.12, 0.028, 1900, 'bandpass', { ...sfx, sweep: 4200, q: 1.8 });
+        if (opts.evolved && !this.low) this._tone(880, 'sine', 0.16, 0.016, { ...sfx, delay: 0.03, slide: 0.72 });
+        break;
+      }
+      case 'steleDrop': {
+        // P24-20：镇潮碑落水——低闷落石 + 细碎水纹
+        if (!this._can('steleDrop', 0.2)) return;
+        this._tone(86, 'sine', 0.24, 0.055, { ...sfx, slide: 0.58 });
+        this._noise(0.2, 0.03, 360, 'bandpass', { ...sfx, sweep: 180, q: 1.35 });
+        if (!this.low) this._tone(640, 'sine', 0.18, 0.012, { ...sfx, delay: 0.05, slide: 0.82 });
+        break;
+      }
+      case 'steleSeal': {
+        // P24-20：碎碑镇潮——一记闷震，随后冰晶散开
+        if (!this._can('steleSeal', 0.22)) return;
+        this._tone(62, 'sine', 0.34, 0.075, { ...sfx, slide: 0.5 });
+        this._noise(0.28, 0.05, 240, 'lowpass', { ...sfx, sweep: 90 });
+        this._tone(980, 'triangle', 0.16, 0.016, { ...sfx, delay: 0.04, slide: 1.45 });
         break;
       }
       default:

@@ -46,12 +46,13 @@ const SIM_VERSION = 'p24-evidence-1';
 
 // 流派偏好（沿用制作手册 §5.2 的 4 流派口径 + P22-Q 撞角流派；只用于无头 bot 选卡）
 const PREF = {
-  gunner: ['broadside', 'lightning', 'compass', 'loader', 'ram', 'keel', 'sail', 'ballista', 'barnacle', 'ember', 'depthcharge', 'tether', 'cleaver'],
+  gunner: ['broadside', 'lightning', 'compass', 'loader', 'ram', 'keel', 'sail', 'ballista', 'barnacle', 'ember', 'depthcharge', 'tether', 'cleaver', 'frostlance'],
   summon: ['dolphin', 'tentacle', 'school', 'whalesong', 'broadside', 'sail', 'barnacle', 'whaleoil', 'trawl'],
-  control: ['whirlpool', 'frost', 'tide', 'beacon', 'broadside', 'sail', 'undertow', 'barnacle', 'mine', 'trawl', 'whaleoil', 'lantern', 'depthcharge', 'tether', 'ricochet'],
+  control: ['whirlpool', 'frost', 'tide', 'beacon', 'broadside', 'sail', 'undertow', 'barnacle', 'mine', 'trawl', 'whaleoil', 'lantern', 'depthcharge', 'tether', 'ricochet', 'tidestele'],
   newgear: ['mine', 'ballista', 'beacon', 'whalesong', 'tide', 'compass', 'broadside', 'sail', 'ember', 'undertow', 'depthcharge', 'trawl', 'whaleoil', 'lantern', 'tether', 'ricochet', 'cleaver', 'charge', 'net'],
   ram: ['charge', 'cleaver', 'ram', 'keel', 'broadside', 'sail', 'barnacle', 'tether', 'ricochet', 'ember', 'undertow'],
 };
+PREF.newgear.push('frostlance', 'tidestele');
 // P22Q-INT：定向 10 局样本——focus 进化时同时偏好其武器/被动门票；fork 时精确命中目标卡。
 const FOCUS_BUILD = {
   evolveMineBranch: ['mine', 'tide'], evolveMine: ['mine', 'tide'],
@@ -62,6 +63,7 @@ const FOCUS_BUILD = {
   evolveLightning: ['lightning', 'compass'],
   evolveBeacon: ['beacon', 'compass'], evolveBeaconBranch: ['beacon', 'compass'],
   evolveCharge: ['charge', 'ram'], evolveChargeBranch: ['charge', 'ram'],
+  evolveFrostlance: ['frostlance', 'compass'], evolveTidestele: ['tidestele', 'tide'], evolveLantern: ['lantern', 'net'],
   evolveDolphin: ['dolphin', 'school'], evolveDolphinBranch: ['dolphin', 'school'],
 };
 const PASSIVES = new Set(['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle']);

@@ -27,9 +27,10 @@ import { RunEvents } from './runEvents.js';
 const P18_NEW_WEAPON_TAG = {
   trawl: '拖曳', depthcharge: '远投', whaleoil: '喷油',
   cleaver: '蓄势', tether: '拖拽', ricochet: '连锁',
+  frostlance: '贯列', tidestele: '落碑',
 };
 
-const P18_NEW_WEAPON_PRIORITY = ['cleaver', 'tether', 'ricochet'];
+const P18_NEW_WEAPON_PRIORITY = ['cleaver', 'tether', 'ricochet', 'frostlance', 'tidestele'];
 const P18_NEW_EVENT_KINDS = P18_NEW.events.slice();
 const P18_RUN_EVENT_KINDS = ['driftChest', 'altar', 'merchant', 'stormEye', 'survivor', 'tideBell', 'wreckCache', 'fogLamp'];
 let _p18StorageProbe = null;
@@ -102,6 +103,8 @@ function p18WeaponUpgradeDesc(id, lv, W) {
   if (id === 'cleaver') return `横扫 ${W.damage[lv]} · 射程 ${W.range[lv]}`;
   if (id === 'tether') return `系留 ${W.hold[lv]}s · 拖撞 ${W.slam[lv]}`;
   if (id === 'ricochet') return `弹射 ${W.bounces[lv]} · 潮爆 ${W.burstDmg[lv]}`;
+  if (id === 'frostlance') return `贯穿 ${W.pierce[lv]} · 伤害 ${W.damage[lv]}`;
+  if (id === 'tidestele') return `碑圈 ${W.radius[lv]} · 碎碑 ${W.sealDmg[lv]}`;
   return W.desc || '升级';
 }
 
@@ -134,6 +137,8 @@ const WEAPON_CARD_RULE = {
   cleaver: '蓄势横扫·冲刺追加回斩',
   tether: '甩索钩鱼·拖着鱼撞鱼',
   ricochet: '弹射烙印·带印死亡引爆',
+  frostlance: '船头贯列·直线穿透挂霜',
+  tidestele: '船头落碑·圈内拖慢再镇住',
 };
 
 const PASSIVE_IDS = new Set(['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle']);
@@ -184,6 +189,9 @@ const CARD_V2_EVO_RULE = {
   evolveCleaver: '斧势蓄满时一圈回澜扫开，把前方鱼群犁成两半。',
   evolveTether: '两条钩索绕船绞紧，把被拖的鱼群撞成一团。',
   evolveRicochet: '双刃交替回旋，潮印连成一片并点燃油污。',
+  evolveLantern: '灯域再扩一圈、灼烧更重，内圈常明把整团鱼锁在灯火里。',
+  evolveFrostlance: '冰芯贯穿整列鱼群，命中处炸开碎冰圈，把周围一起挂霜。',
+  evolveTidestele: '船头左右并落双碑，碑圈更大，碎碑时把挂霜的鱼直接冻住。',
 };
 
 const CARD_V2_ICON = {
@@ -194,6 +202,12 @@ const CARD_V2_ICON = {
   evo_whirlpool: 'p24Card_icon_evo_abyss_tide',
   ballista: 'p24Card_icon_ballista',
   evo_ballista_branch: 'p24Card_icon_evo_headhunter_ballista',
+  frostlance: 'p24Card_icon_frostlance',
+  evo_frostlance: 'p24Card_icon_evo_frostlance',
+  tidestele: 'p24Card_icon_tidestele',
+  evo_tidestele: 'p24Card_icon_evo_tidestele',
+  lantern: 'p24Card_icon_lantern',
+  evo_lantern: 'p24Card_icon_evo_lantern',
 };
 
 export class LevelUp {

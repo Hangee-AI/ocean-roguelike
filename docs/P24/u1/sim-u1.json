@@ -1,0 +1,461 @@
+{
+  "simVersion": "p18-d2-sim-1",
+  "meta": {
+    "tag": "u1",
+    "simVersion": "p18-d2-sim-1",
+    "manifestSha256": "cc3e213e770d29f647ae81a0a02d1bd471b386e21f325ff6a64f97e612b858fd",
+    "manifestFiles": 133,
+    "git": {
+      "head": "1074ab93291fdfeffea63aced2762589fa2c2909",
+      "branch": "deliver/P24-integration",
+      "dirty": true
+    },
+    "startedAt": "2026-12-22 13:27:03",
+    "finishedAt": "2026-12-22 13:43:30",
+    "elapsedSeconds": 977.1,
+    "python": "3.12.11",
+    "platform": "Linux-6.6.95.bck.4-rc6-amd64-x86_64-with-glibc2.35",
+    "browsers": [
+      "/usr/local/bin/browser"
+    ],
+    "command": "tools/sim/run_sim.py --tag u1 --out docs/P24/u1/sim-u1.json --workers 6",
+    "seeds": [
+      "sim1",
+      "sim2",
+      "sim3",
+      "sim4",
+      "sim5",
+      "sim6",
+      "sim7",
+      "sim8",
+      "sim9",
+      "sim10",
+      "sim11",
+      "sim12",
+      "sim13",
+      "sim14",
+      "sim15",
+      "sim16",
+      "sim17",
+      "sim18",
+      "sim19",
+      "sim20",
+      "sim21",
+      "sim22",
+      "sim23",
+      "sim24",
+      "sim25",
+      "sim26",
+      "sim27",
+      "sim28",
+      "sim29",
+      "sim30",
+      "sim31",
+      "sim32",
+      "sim33",
+      "sim34",
+      "sim35",
+      "sim36",
+      "sim37",
+      "sim38",
+      "sim39",
+      "sim40",
+      "sim41",
+      "sim42",
+      "sim43",
+      "sim44",
+      "sim45",
+      "sim46",
+      "sim47",
+      "sim48",
+      "sim49",
+      "sim50",
+      "sim51",
+      "sim52",
+      "sim53",
+      "sim54",
+      "sim55",
+      "sim56",
+      "sim57",
+      "sim58",
+      "sim59",
+      "sim60",
+      "sim61",
+      "sim62",
+      "sim63",
+      "sim64",
+      "sim65",
+      "sim66",
+      "sim67",
+      "sim68",
+      "sim69",
+      "sim70",
+      "sim71",
+      "sim72",
+      "sim73",
+      "sim74",
+      "sim75",
+      "sim76",
+      "sim77",
+      "sim78",
+      "sim79",
+      "sim80",
+      "sim81"
+    ],
+    "archs": [
+      "gunner",
+      "summon",
+      "control",
+      "newgear"
+    ],
+    "arms": [
+      "items",
+      "noitems"
+    ],
+    "requestedRuns": 648,
+    "harnessInfo": {
+      "version": "p18-d2-sim-1",
+      "weapons": [
+        "broadside",
+        "lightning",
+        "lantern",
+        "dolphin",
+        "whirlpool",
+        "charge",
+        "frost",
+        "mine",
+        "beacon",
+        "ballista",
+        "whalesong",
+        "tentacle",
+        "trawl",
+        "depthcharge",
+        "whaleoil",
+        "cleaver",
+        "tether",
+        "ricochet",
+        "frostlance",
+        "tidestele"
+      ],
+      "evolutions": [
+        "broadside->sail:连环炮阵",
+        "broadside->sail:裂浪重炮",
+        "lightning->compass:风暴之心",
+        "whirlpool->tide:深渊潮汐",
+        "frost->tide:深渊寒潮",
+        "tentacle->school:深渊触须",
+        "mine->tide:深渊雷区",
+        "mine->tide:迎潮猎雷",
+        "beacon->compass:焚天灯塔",
+        "beacon->compass:猎潮灯塔",
+        "charge->ram:破城冲角",
+        "charge->ram:回旋冲角",
+        "dolphin->school:鲸群",
+        "dolphin->school:破浪箭豚",
+        "ballista->keel:猎首重弩",
+        "whalesong->school:引潮鲸歌",
+        "trawl->tide:深渊拖网",
+        "depthcharge->keel:连环震爆",
+        "whaleoil->net:燃海鲸油",
+        "cleaver->ram:回澜斩",
+        "tether->tide:绞海双索",
+        "ricochet->ember:裂潮轮刃",
+        "lantern->net:灯海长明",
+        "frostlance->compass:冰河贯潮",
+        "tidestele->tide:双碑镇海"
+      ],
+      "ships": [
+        "sail",
+        "ram",
+        "lantern",
+        "ship_icebreaker",
+        "ship_fisher"
+      ],
+      "picksPerLevelConfig": 1,
+      "goals": {
+        "xpBase": 50,
+        "xpGrowth": 1.14,
+        "maxLevel": 18,
+        "picksPerLevel": 1,
+        "repairCap": 1,
+        "killXp": 1,
+        "levelXpMul": [
+          0.55,
+          0.46,
+          0.58,
+          0.55,
+          0.58,
+          0.62,
+          0.95,
+          1.25,
+          1.4,
+          3
+        ],
+        "orb": {
+          "magnetRadius": 130,
+          "earlyMagnetUntil": 40,
+          "earlyMagnetBonus": 40,
+          "magnetSpeed": 330,
+          "pickupRadius": 20,
+          "life": 26,
+          "max": 140,
+          "capMerge": 999
+        },
+        "levelPause": true
+      }
+    }
+  },
+  "totalRuns": 648,
+  "errors": 0,
+  "arms": {
+    "items": {
+      "n": 324,
+      "wins": 278,
+      "winRate": 85.8,
+      "byArch": {
+        "gunner": {
+          "n": 81,
+          "wins": 72,
+          "winRate": 88.9
+        },
+        "summon": {
+          "n": 81,
+          "wins": 66,
+          "winRate": 81.5
+        },
+        "control": {
+          "n": 81,
+          "wins": 66,
+          "winRate": 81.5
+        },
+        "newgear": {
+          "n": 81,
+          "wins": 74,
+          "winRate": 91.4
+        }
+      },
+      "archRangePp": 9.9,
+      "firstLevelAt": {
+        "mean": 22.04,
+        "median": 21.18,
+        "n": 324
+      },
+      "firstPanelAt": {
+        "mean": 22.04,
+        "median": 21.18
+      },
+      "firstEvoAt": {
+        "mean": 75.15,
+        "median": 79.03,
+        "hit": 306
+      },
+      "deaths": {
+        "totalLosses": 46,
+        "top5": [
+          {
+            "causeKey": "shark",
+            "count": 20,
+            "shareOfLosses": 43.5
+          },
+          {
+            "causeKey": "fish",
+            "count": 14,
+            "shareOfLosses": 30.4
+          },
+          {
+            "causeKey": "puffer",
+            "count": 4,
+            "shareOfLosses": 8.7
+          },
+          {
+            "causeKey": "eel",
+            "count": 3,
+            "shareOfLosses": 6.5
+          },
+          {
+            "causeKey": "elite",
+            "count": 2,
+            "shareOfLosses": 4.3
+          }
+        ],
+        "byCause": {
+          "shark": 20,
+          "fish": 14,
+          "puffer": 4,
+          "eel": 3,
+          "elite": 2,
+          "ice": 1,
+          "poison": 1,
+          "rammer": 1
+        },
+        "before160s": 44,
+        "before160sShare": 95.7
+      },
+      "panel": {
+        "meanPanelsPerLevel": 1.06,
+        "medianPanelsPerLevel": 1.11,
+        "meanPicksPerLevel": 1.06,
+        "medianPicksPerLevel": 1.05,
+        "panelHist": {
+          "1": 2484,
+          "2": 164
+        },
+        "panelChoicesHist": {
+          "3": 2567,
+          "2": 245
+        },
+        "meanPanels": 8.68,
+        "meanPicks": 8.67
+      },
+      "builds": {
+        "uniqueCoreBuilds": 76,
+        "uniqueFullBuilds": 112,
+        "runsWithEvo": 306,
+        "runsWith2Evo": 10,
+        "meanEvolutions": 0.98,
+        "itemCombos": {
+          "烈焰漩涡": 73,
+          "疾风漩涡": 62,
+          "火海": 48,
+          "冰封漩涡": 45,
+          "惊涛漩涡": 27,
+          "聚渔漩涡": 18,
+          "急救": 9
+        },
+        "runsWithItemCombo": 159
+      },
+      "meanLevel": 9.17,
+      "meanDuration": 169.07,
+      "mapStyles": [
+        "abyss",
+        "isles",
+        "lagoon",
+        "strait",
+        "vortex"
+      ]
+    },
+    "noitems": {
+      "n": 324,
+      "wins": 153,
+      "winRate": 47.2,
+      "byArch": {
+        "gunner": {
+          "n": 81,
+          "wins": 44,
+          "winRate": 54.3
+        },
+        "summon": {
+          "n": 81,
+          "wins": 32,
+          "winRate": 39.5
+        },
+        "control": {
+          "n": 81,
+          "wins": 39,
+          "winRate": 48.1
+        },
+        "newgear": {
+          "n": 81,
+          "wins": 38,
+          "winRate": 46.9
+        }
+      },
+      "archRangePp": 14.8,
+      "firstLevelAt": {
+        "mean": 25.09,
+        "median": 24.14,
+        "n": 324
+      },
+      "firstPanelAt": {
+        "mean": 25.09,
+        "median": 24.14
+      },
+      "firstEvoAt": {
+        "mean": 71.66,
+        "median": 69.42,
+        "hit": 299
+      },
+      "deaths": {
+        "totalLosses": 171,
+        "top5": [
+          {
+            "causeKey": "fish",
+            "count": 58,
+            "shareOfLosses": 33.9
+          },
+          {
+            "causeKey": "shark",
+            "count": 51,
+            "shareOfLosses": 29.8
+          },
+          {
+            "causeKey": "eel",
+            "count": 19,
+            "shareOfLosses": 11.1
+          },
+          {
+            "causeKey": "elite",
+            "count": 15,
+            "shareOfLosses": 8.8
+          },
+          {
+            "causeKey": "puffer",
+            "count": 14,
+            "shareOfLosses": 8.2
+          }
+        ],
+        "byCause": {
+          "fish": 58,
+          "shark": 51,
+          "eel": 19,
+          "elite": 15,
+          "puffer": 14,
+          "angler": 5,
+          "rammer": 5,
+          "boss": 2,
+          "ice": 1,
+          "poison": 1
+        },
+        "before160s": 156,
+        "before160sShare": 91.2
+      },
+      "panel": {
+        "meanPanelsPerLevel": 1.05,
+        "medianPanelsPerLevel": 1.0,
+        "meanPicksPerLevel": 1.05,
+        "medianPicksPerLevel": 1.0,
+        "panelHist": {
+          "1": 2280,
+          "2": 109
+        },
+        "panelChoicesHist": {
+          "2": 226,
+          "3": 2272
+        },
+        "meanPanels": 7.71,
+        "meanPicks": 7.71
+      },
+      "builds": {
+        "uniqueCoreBuilds": 35,
+        "uniqueFullBuilds": 63,
+        "runsWithEvo": 299,
+        "runsWith2Evo": 4,
+        "meanEvolutions": 0.94,
+        "itemCombos": {},
+        "runsWithItemCombo": 0
+      },
+      "meanLevel": 8.37,
+      "meanDuration": 143.7,
+      "mapStyles": [
+        "abyss",
+        "isles",
+        "lagoon",
+        "strait",
+        "vortex"
+      ]
+    }
+  },
+  "dependencyGapPp": 38.6,
+  "uniqueCoreBuildsAll": 88,
+  "errorsSample": []
+}

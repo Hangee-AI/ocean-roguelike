@@ -12,7 +12,7 @@
   },
   "heavy": {
    "impacts": 3,
-   "floaters": 4,
+   "floaters": 3,
    "tiers": [
     1,
     1,
@@ -21,8 +21,7 @@
    "texts": [
     "暴击 46",
     "暴击 88",
-    "22",
-    "+1"
+    "22"
    ],
    "shot": "combat_heavy.png"
   },
