@@ -90,7 +90,7 @@ const LAZY_SPRITES = new Set([
   'fishEelArt', 'fishAnglerArt', 'fishHerringArt', 'fishEliteArt',
   'bossReefClose', 'bossIceClose', 'bossVillageClose', 'bossGraveyardClose', 'bossTrenchClose',
   'bossBeast', 'bossNest', 'coverNoSupply', 'coverBareHull',
-  'coverStory', 'coverCoop', 'coverEndless',
+  'coverStory', 'coverCoop', 'coverEndless', 'eventStormEye',
 ]);
 
 const ICONS = {
