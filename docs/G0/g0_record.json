@@ -1,0 +1,449 @@
+{
+  "url": "http://127.0.0.1:8125/preview.html?seed=g0record&tlm=off",
+  "seed": "g0record",
+  "timeline": [
+    [
+      1.01,
+      "drag-right"
+    ],
+    [
+      2.11,
+      "drag-left"
+    ],
+    [
+      4.23,
+      "skill"
+    ],
+    [
+      6.43,
+      "drag-up-left"
+    ],
+    [
+      8.52,
+      "dash"
+    ],
+    [
+      13.62,
+      "card-open"
+    ],
+    [
+      15.64,
+      "card-held"
+    ],
+    [
+      13.62,
+      "pick-barrage"
+    ],
+    [
+      16.51,
+      "drag-up-right"
+    ],
+    [
+      18.91,
+      "battle-shot"
+    ],
+    [
+      23.64,
+      "skill2"
+    ],
+    [
+      28.38,
+      "pick-rate"
+    ]
+  ],
+  "inputs": {
+    "skill": 2,
+    "dash": 1,
+    "drag": 3,
+    "card": 2
+  },
+  "picksLog": [
+    [
+      13.62,
+      0,
+      0
+    ],
+    [
+      28.38,
+      1,
+      1
+    ]
+  ],
+  "final": {
+    "t": 26.63,
+    "summary": {
+      "run": 1,
+      "view": "1280x720",
+      "seed": "g0record",
+      "bootToBattleMs": 490,
+      "firstInputMs": 380,
+      "firstSchoolAt": 0,
+      "firstCannonAt": 0.05,
+      "firstHitAt": 0.217,
+      "firstKillAt": 0.217,
+      "firstCardAt": 12.51,
+      "firstCardWallMs": 12844,
+      "firstCardPickedGameT": 12.51,
+      "firstCardId": "barrage",
+      "cardPicks": [
+        {
+          "n": 1,
+          "t": 12.51,
+          "wallMs": 14881,
+          "id": "barrage",
+          "title": "连珠舷炮",
+          "options": [
+            "barrage",
+            "flame",
+            "heavy"
+          ]
+        },
+        {
+          "n": 2,
+          "t": 25.01,
+          "wallMs": 27720,
+          "id": "rate",
+          "title": "急速装填",
+          "options": [
+            "dmg",
+            "rate",
+            "hull"
+          ]
+        }
+      ],
+      "cardOpens": [
+        {
+          "n": 1,
+          "t": 12.51,
+          "wallMs": 12844,
+          "ids": [
+            "barrage",
+            "flame",
+            "heavy"
+          ]
+        },
+        {
+          "n": 2,
+          "t": 25.01,
+          "wallMs": 27606,
+          "ids": [
+            "dmg",
+            "rate",
+            "hull"
+          ]
+        }
+      ],
+      "kills": 660,
+      "hits": 726,
+      "maxActivityGap": 0.63,
+      "upgrades": 2,
+      "finished": null,
+      "aliveSamples": [
+        [
+          0,
+          16
+        ],
+        [
+          0.5,
+          12
+        ],
+        [
+          1,
+          22
+        ],
+        [
+          1.5,
+          17
+        ],
+        [
+          2,
+          25
+        ],
+        [
+          2.5,
+          25
+        ],
+        [
+          3,
+          32
+        ],
+        [
+          3.5,
+          2
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4.5,
+          18
+        ],
+        [
+          5,
+          13
+        ],
+        [
+          5.5,
+          21
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6.5,
+          16
+        ],
+        [
+          7,
+          14
+        ],
+        [
+          7.5,
+          17
+        ],
+        [
+          8,
+          26
+        ],
+        [
+          8.5,
+          20
+        ],
+        [
+          9,
+          15
+        ],
+        [
+          9.5,
+          15
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          10.5,
+          24
+        ],
+        [
+          11,
+          15
+        ],
+        [
+          11.5,
+          17
+        ],
+        [
+          12,
+          17
+        ],
+        [
+          12.5,
+          20
+        ],
+        [
+          13,
+          20
+        ],
+        [
+          13.5,
+          33
+        ],
+        [
+          14,
+          21
+        ],
+        [
+          14.5,
+          27
+        ],
+        [
+          15,
+          30
+        ],
+        [
+          15.5,
+          30
+        ],
+        [
+          16,
+          29
+        ],
+        [
+          16.5,
+          48
+        ],
+        [
+          17,
+          29
+        ],
+        [
+          17.5,
+          21
+        ],
+        [
+          18,
+          36
+        ],
+        [
+          18.5,
+          30
+        ],
+        [
+          19,
+          22
+        ],
+        [
+          19.5,
+          36
+        ],
+        [
+          20,
+          24
+        ],
+        [
+          20.5,
+          22
+        ],
+        [
+          21,
+          35
+        ],
+        [
+          21.5,
+          39
+        ],
+        [
+          22,
+          27
+        ],
+        [
+          22.5,
+          28
+        ],
+        [
+          23,
+          38
+        ],
+        [
+          23.5,
+          40
+        ],
+        [
+          24,
+          35
+        ],
+        [
+          24.5,
+          46
+        ],
+        [
+          25,
+          21
+        ],
+        [
+          25.5,
+          24
+        ],
+        [
+          26,
+          23
+        ],
+        [
+          26.5,
+          39
+        ]
+      ],
+      "inputs": [
+        {
+          "t": 3.38,
+          "kind": "skill"
+        },
+        {
+          "t": 7.47,
+          "kind": "dash"
+        },
+        {
+          "t": 20.36,
+          "kind": "skill"
+        }
+      ]
+    },
+    "probe": {
+      "frames": 1028,
+      "hitstopFrames": 0,
+      "maxHitstop": 0
+    },
+    "audio": {
+      "ok": true,
+      "tier": "high",
+      "ctxState": "running",
+      "theme": "game",
+      "scene": "game",
+      "biome": "reef",
+      "paused": false,
+      "musicOn": true,
+      "sfxOn": true,
+      "masterVol": 1,
+      "musicVol": 1,
+      "sfxVol": 1,
+      "gains": {
+        "master": 0.98,
+        "music": 1,
+        "sfx": 1,
+        "warn": 1,
+        "amb": 0.026,
+        "storm": 0.0187
+      },
+      "warningDuckOn": false,
+      "mix": {
+        "menu": 0,
+        "calm": 0.7518143911500536,
+        "rise": 0.624220001031231,
+        "clash": 0,
+        "boss": 0,
+        "boss2": 0,
+        "danger": 0,
+        "result": 0
+      },
+      "layerGains": {
+        "menu": 0,
+        "calm": 0.7513,
+        "rise": 0.6238,
+        "clash": 0,
+        "boss": 0,
+        "boss2": 0,
+        "danger": 0,
+        "result": 0
+      },
+      "envMix": {
+        "reef": 0.9999999999999893,
+        "ice": 0,
+        "village": 0,
+        "graveyard": 0,
+        "trench": 0
+      }
+    },
+    "renderTier": "high",
+    "seaFallback": true
+  },
+  "video": {
+    "programs": [],
+    "streams": [
+      {
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "25/1",
+        "nb_frames": "780"
+      }
+    ],
+    "format": {
+      "duration": "31.200000",
+      "size": "13118684"
+    }
+  },
+  "errors": [],
+  "badResponses": []
+}

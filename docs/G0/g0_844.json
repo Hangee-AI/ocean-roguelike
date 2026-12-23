@@ -1,0 +1,182 @@
+{
+  "view": "844x390",
+  "summary": {
+    "run": 1,
+    "view": "844x390",
+    "seed": "g0844",
+    "bootToBattleMs": 422,
+    "firstInputMs": 610,
+    "firstSchoolAt": 0,
+    "firstCannonAt": 0.05,
+    "firstHitAt": 0.217,
+    "firstKillAt": 0.217,
+    "firstCardAt": 12.52,
+    "firstCardWallMs": 12573,
+    "firstCardPickedGameT": 12.52,
+    "firstCardId": "barrage",
+    "cardPicks": [
+      {
+        "n": 1,
+        "t": 12.52,
+        "wallMs": 12922,
+        "id": "barrage",
+        "title": "连珠舷炮",
+        "options": [
+          "barrage",
+          "flame",
+          "heavy"
+        ]
+      }
+    ],
+    "cardOpens": [
+      {
+        "n": 1,
+        "t": 12.52,
+        "wallMs": 12573,
+        "ids": [
+          "barrage",
+          "flame",
+          "heavy"
+        ]
+      }
+    ],
+    "kills": 241,
+    "hits": 273,
+    "maxActivityGap": 0.53,
+    "upgrades": 1,
+    "finished": null,
+    "aliveSamples": [
+      [
+        0,
+        16
+      ],
+      [
+        0.5,
+        12
+      ],
+      [
+        1,
+        21
+      ],
+      [
+        1.5,
+        16
+      ],
+      [
+        2,
+        19
+      ],
+      [
+        2.5,
+        19
+      ],
+      [
+        3,
+        27
+      ],
+      [
+        3.5,
+        21
+      ],
+      [
+        4,
+        27
+      ],
+      [
+        4.5,
+        29
+      ],
+      [
+        5,
+        24
+      ],
+      [
+        5.5,
+        32
+      ],
+      [
+        6,
+        27
+      ],
+      [
+        6.5,
+        33
+      ],
+      [
+        7,
+        30
+      ],
+      [
+        7.5,
+        32
+      ],
+      [
+        8,
+        45
+      ],
+      [
+        8.5,
+        38
+      ],
+      [
+        9,
+        21
+      ],
+      [
+        9.5,
+        18
+      ],
+      [
+        10,
+        17
+      ],
+      [
+        10.5,
+        22
+      ],
+      [
+        11,
+        18
+      ],
+      [
+        11.5,
+        25
+      ],
+      [
+        12,
+        21
+      ],
+      [
+        12.5,
+        25
+      ],
+      [
+        13,
+        28
+      ],
+      [
+        13.5,
+        29
+      ],
+      [
+        14,
+        37
+      ],
+      [
+        14.5,
+        37
+      ],
+      [
+        15,
+        51
+      ],
+      [
+        15.5,
+        44
+      ]
+    ],
+    "inputs": []
+  },
+  "errors": [],
+  "badResponses": []
+}
