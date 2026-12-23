@@ -1,0 +1,84 @@
+{
+  "ok": true,
+  "errors": [],
+  "discovery_first": {
+    "key": "map_guixu",
+    "kind": "map",
+    "title": "归墟 · 向下的海",
+    "blocking": true
+  },
+  "boss_setup": {
+    "bossType": "abysseye",
+    "bossHp": 310,
+    "bossMax": 310,
+    "name": "渊眼·归墟之瞳",
+    "moves": [
+      "gaze",
+      "cross",
+      "sector",
+      "abyssCollapse"
+    ],
+    "pattern": [
+      "gaze",
+      "cross",
+      "sector"
+    ],
+    "tideMove": "abyssCollapse",
+    "p2thr": 0.55
+  },
+  "phase1_gaze": {
+    "steps": 142,
+    "state": "telegraph",
+    "attack": "gaze",
+    "movesSeen": [
+      "gaze"
+    ],
+    "bossHp": 310,
+    "gotGaze": true
+  },
+  "phase1_moves": {
+    "steps": 433,
+    "state": "telegraph",
+    "attack": "sector",
+    "movesSeen": [
+      "gaze",
+      "cross",
+      "sector"
+    ],
+    "tide": false,
+    "hp": 310,
+    "max": 310
+  },
+  "phase2_collapse": {
+    "steps": 298,
+    "sawRage": true,
+    "gotTelegraph": true,
+    "gotCollapse": true,
+    "tide": true,
+    "enraged": true,
+    "state": "strike",
+    "attack": "abyssCollapse",
+    "hp": 64,
+    "p2": true
+  },
+  "kill": {
+    "steps": 21,
+    "killed": true,
+    "state": "dead",
+    "bossKilled": true,
+    "hp": 0,
+    "active": true
+  },
+  "finish": {
+    "scene": "result",
+    "result": true,
+    "p25_abysseye_slay": true,
+    "p25_guixu_clear": true,
+    "bossMoves": [
+      "gaze",
+      "cross",
+      "sector",
+      "abyssCollapse"
+    ]
+  }
+}

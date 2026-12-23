@@ -1,0 +1,175 @@
+{
+  "shots": [
+    {
+      "file": "docs/P25/shots/p25_menu_1280.png",
+      "w": 1280,
+      "h": 720,
+      "view": "menu",
+      "tag": "1280"
+    },
+    {
+      "file": "docs/P25/shots/p25_modes_1280.png",
+      "w": 1280,
+      "h": 720,
+      "view": "modes_top",
+      "tag": "1280"
+    },
+    {
+      "file": "docs/P25/shots/p25_modes_bottom_1280.png",
+      "w": 1280,
+      "h": 720,
+      "view": "modes_bottom",
+      "tag": "1280"
+    },
+    {
+      "file": "docs/P25/shots/p25_hub_refit_1280.png",
+      "w": 1280,
+      "h": 720,
+      "view": "hub_refit",
+      "tag": "1280"
+    },
+    {
+      "file": "docs/P25/shots/p25_hub_guixu_1280.png",
+      "w": 1280,
+      "h": 720,
+      "view": "hub_guixu",
+      "tag": "1280"
+    },
+    {
+      "file": "docs/P25/shots/p25_battle_guixu_1280.png",
+      "w": 1280,
+      "h": 720,
+      "view": "guixu_battle",
+      "tag": "1280"
+    },
+    {
+      "file": "docs/P25/shots/p25_menu_960.png",
+      "w": 960,
+      "h": 540,
+      "view": "menu",
+      "tag": "960"
+    },
+    {
+      "file": "docs/P25/shots/p25_modes_960.png",
+      "w": 960,
+      "h": 540,
+      "view": "modes_top",
+      "tag": "960"
+    },
+    {
+      "file": "docs/P25/shots/p25_modes_bottom_960.png",
+      "w": 960,
+      "h": 540,
+      "view": "modes_bottom",
+      "tag": "960"
+    },
+    {
+      "file": "docs/P25/shots/p25_hub_refit_960.png",
+      "w": 960,
+      "h": 540,
+      "view": "hub_refit",
+      "tag": "960"
+    },
+    {
+      "file": "docs/P25/shots/p25_hub_guixu_960.png",
+      "w": 960,
+      "h": 540,
+      "view": "hub_guixu",
+      "tag": "960"
+    },
+    {
+      "file": "docs/P25/shots/p25_battle_guixu_960.png",
+      "w": 960,
+      "h": 540,
+      "view": "guixu_battle",
+      "tag": "960"
+    },
+    {
+      "file": "docs/P25/shots/p25_menu_844x390.png",
+      "w": 844,
+      "h": 390,
+      "view": "menu",
+      "tag": "844x390"
+    },
+    {
+      "file": "docs/P25/shots/p25_modes_844x390.png",
+      "w": 844,
+      "h": 390,
+      "view": "modes_top",
+      "tag": "844x390"
+    },
+    {
+      "file": "docs/P25/shots/p25_modes_bottom_844x390.png",
+      "w": 844,
+      "h": 390,
+      "view": "modes_bottom",
+      "tag": "844x390"
+    },
+    {
+      "file": "docs/P25/shots/p25_hub_refit_844x390.png",
+      "w": 844,
+      "h": 390,
+      "view": "hub_refit",
+      "tag": "844x390"
+    },
+    {
+      "file": "docs/P25/shots/p25_hub_guixu_844x390.png",
+      "w": 844,
+      "h": 390,
+      "view": "hub_guixu",
+      "tag": "844x390"
+    },
+    {
+      "file": "docs/P25/shots/p25_battle_guixu_844x390.png",
+      "w": 844,
+      "h": 390,
+      "view": "guixu_battle",
+      "tag": "844x390"
+    },
+    {
+      "file": "docs/P25/shots/p25_menu_portrait390.png",
+      "w": 390,
+      "h": 844,
+      "view": "menu",
+      "tag": "portrait390"
+    },
+    {
+      "file": "docs/P25/shots/p25_modes_portrait390.png",
+      "w": 390,
+      "h": 844,
+      "view": "modes_top",
+      "tag": "portrait390"
+    },
+    {
+      "file": "docs/P25/shots/p25_modes_bottom_portrait390.png",
+      "w": 390,
+      "h": 844,
+      "view": "modes_bottom",
+      "tag": "portrait390"
+    },
+    {
+      "file": "docs/P25/shots/p25_hub_refit_portrait390.png",
+      "w": 390,
+      "h": 844,
+      "view": "hub_refit",
+      "tag": "portrait390"
+    },
+    {
+      "file": "docs/P25/shots/p25_hub_guixu_portrait390.png",
+      "w": 390,
+      "h": 844,
+      "view": "hub_guixu",
+      "tag": "portrait390"
+    },
+    {
+      "file": "docs/P25/shots/p25_battle_guixu_portrait390.png",
+      "w": 390,
+      "h": 844,
+      "view": "guixu_battle",
+      "tag": "portrait390"
+    }
+  ],
+  "errors": [],
+  "generatedAt": "2026-12-23 21:04:05",
+  "ok": true
+}

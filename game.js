@@ -4,6 +4,9 @@
 import { ContractGame as WorldGame } from './js/contracts.js';
 import { CONFIG } from './js/config.js';
 
+// P25 optional subpackage chunk: load before any game object reads content registries.
+try { await import('./assets/art/code/p25.js'); } catch (e) { globalThis.__P25_LOAD_ERROR = String((e && e.message) || e); console.warn('P25 subpackage unavailable · running P24 baseline', e); }
+
 // 开发调试：?debug=1 或 globalThis.__DEBUG_STATS 打开 HUD 调试行（正式包默认关闭）
 try {
   const q = (globalThis.location && globalThis.location.search) || '';

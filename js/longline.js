@@ -300,11 +300,13 @@ export class LonglineGame extends Game {
       baseMode: null,
     };
     const ch = challengeOfMode(id);
-    if (id === BOSS_RUSH.id) {
+    if (id === BOSS_RUSH.id || id === 'coop_kraken') {
       this.mode = new BossRushMode(base);
       this._b1 = {
-        id: 'boss_rush', order: BOSS_RUSH.order.slice(),
-        names: BOSS_RUSH.orderNames.slice(), round: 0, cleared: 0,
+        id: 'boss_rush',
+        order: id === 'coop_kraken' ? [...BOSS_RUSH.order, 'abysseye'] : BOSS_RUSH.order.slice(),
+        names: id === 'coop_kraken' ? [...BOSS_RUSH.orderNames, '渊眼·归墟之瞳'] : BOSS_RUSH.orderNames.slice(),
+        round: 0, cleared: 0,
         phase: 'intro', t: 0, spawnDelay: 0, introOpened: false,
         winT: 0, win: false, failReason: null,
         failBoss: null, failMove: null, startedAt: 0,
@@ -330,7 +332,7 @@ export class LonglineGame extends Game {
       this.onboarding.novice = false;
       this._runTips = [];
       if (this.hud) this.hud.intro = null;
-      this._banner('海王试炼 · 五王连战｜珊瑚礁母→冰海巨鲸→焚村海妖→沉船缝合怪→裂谷之喉｜每斩一王回血 30% 并三选一强化｜船沉/遁走即中断', '#ffd98e', true);
+      this._banner(id === 'coop_kraken' ? '双人海王试炼 · 六王连战｜两位船长轮流选牌、可互相救援｜斩后回血并三选一强化' : '海王试炼 · 五王连战｜珊瑚礁母→冰海巨鲸→焚村海妖→沉船缝合怪→裂谷之喉｜每斩一王回血 30% 并三选一强化｜船沉/遁走即中断', '#ffd98e', true);
     } else if (id === DAILY_TIDE.id) {
       const plan = dailyTidePlan(tideDayKey());
       this.mode = new DailyTideMode(base, plan);
@@ -441,7 +443,7 @@ export class LonglineGame extends Game {
       ex.b1 = {
         kind: 'boss_rush',
         hudLine: b.phase === 'win'
-          ? '五王已斩 · 试炼通过'
+          ? `${total >= 6 ? '六王' : '五王'}已斩 · 试炼通过`
           : `已斩 ${b.cleared}/${total} · ${def ? def.name : ''}${curRec && curRec.phaseMax >= 2 ? ' · 二阶段' : ''}`,
         route: b.names || [],
         cleared: b.cleared | 0,
@@ -596,7 +598,7 @@ export class LonglineGame extends Game {
       b.phase = 'win';
       b.win = true;
       b.winT = 1.2;
-      this._banner('五王已斩 · 海王试炼通过', '#ffd98e', true);
+      this._banner(b.order.length >= 6 ? '六王已斩 · 海王试炼通过' : '五王已斩 · 海王试炼通过', '#ffd98e', true);
       return;
     }
     const p = this.players[0];

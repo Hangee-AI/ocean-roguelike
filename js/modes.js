@@ -472,5 +472,7 @@ class CoopMode {
 
 
 export function createMode(id) {
+  if (id === 'coop_kraken') { const m = new CoopMode(); m.id = id; return m; }
+  if (id === 'expedition') { const m = new SoloMode(); m.id = id; return m; }
   return id === 'coop' ? new CoopMode() : new SoloMode();
 }

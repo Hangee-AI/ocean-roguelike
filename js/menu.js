@@ -84,7 +84,7 @@ const ICON_INK = E1.inkSoft;
 
 const SHIP_GROWTH = CONFIG.ship.growth;
 
-const SHIP_KIND = { sail: 'sail', ram: 'ram', lantern: 'lantern', ship_icebreaker: 'icebreaker', ship_fisher: 'fisher' };
+const SHIP_KIND = { sail: 'sail', ram: 'ram', lantern: 'lantern', ship_icebreaker: 'icebreaker', ship_fisher: 'fisher', ship_tidesong: 'tidesong', ship_whalebone: 'whalebone' };
 const SHIP_STAGE_NAMES = {};
 const SHIP_STAGE_PARTS = {};
 SHIP_GROWTH.stages.forEach((s, i) => {
@@ -4058,6 +4058,8 @@ export class Menu {
     } catch (e) {  }
     this._normalizeShip();
     this._shipRosterCache = this._buildShipRoster();
+    const _pg = this._prepPage || 0;
+    this._prepPage = _pg; this._prepShipOffset = 0;
     this._prepFocus = Math.max(0, Math.min(this.ships.length - 1, this.selectedShip));
     this._layoutPrep();
     return null;
@@ -4108,12 +4110,18 @@ export class Menu {
       const labelH = 16;
       const cardsY = y + labelH;
       const gap = w < 360 ? 5 : 7;
-      const sw = (innerW - gap * 4) / 5;
+      const sw = (innerW - gap * 3) / 4;
       const shipH = compact ? 64 : 88;
       this._prepShipRects = [];
-      for (let i = 0; i < 5; i++) {
+      const npg = Math.max(1, Math.ceil(this.ships.length / 4));
+      const _pg = Math.max(0, Math.min(npg - 1, this._prepPage | 0));
+      this._prepPage = _pg; this._prepShipOffset = _pg * 4;
+      for (let i = 0; i < 4; i++) {
         this._prepShipRects.push({ x: p.x + pad + i * (sw + gap), y: cardsY, w: sw, h: shipH });
       }
+      const _lr = this._prepShipRects[this._prepShipRects.length - 1];
+      this._prepShipPrev = { x: p.x + pad, y: cardsY - (compact ? 20 : 18), w: 86, h: 20 };
+      this._prepShipNext = { x: _lr.x + _lr.w - 86, y: cardsY - (compact ? 20 : 18), w: 86, h: 20 };
       y = cardsY + shipH + (compact ? 6 : 10);
       const detailH = compact ? 38 : 56;
       this._prepShipDetail = { x: p.x + pad, y, w: innerW, h: detailH };
@@ -4160,13 +4168,19 @@ export class Menu {
     this._prepClose = { x: p.x + p.w - 42, y: p.y + 10, w: 30, h: 30 };
     this._prepModeRow = { x: rightX, y: contentY, w: rightW, h: compact ? 34 : 46 };
     const cardsY = contentY + (compact ? 18 : 28);
-    const sgap = 6;
-    const sw = (leftW - sgap * 4) / 5;
-    const sh = compact ? 56 : 104;
+    const sgap = 8;
+    const sw = (leftW - sgap * 3) / 4;
+    const sh = compact ? 62 : 112;
     this._prepShipRects = [];
-    for (let i = 0; i < 5; i++) {
+    const npg = Math.max(1, Math.ceil(this.ships.length / 4));
+    const _pg = Math.max(0, Math.min(npg - 1, this._prepPage | 0));
+    this._prepPage = _pg; this._prepShipOffset = _pg * 4;
+    for (let i = 0; i < 4; i++) {
       this._prepShipRects.push({ x: p.x + pad + i * (sw + sgap), y: cardsY, w: sw, h: sh });
     }
+    const _lr = this._prepShipRects[3];
+    this._prepShipPrev = { x: p.x + pad + leftW - 144, y: cardsY - 26, w: 68, h: 24 };
+    this._prepShipNext = { x: p.x + pad + leftW - 68, y: cardsY - 26, w: 68, h: 24 };
     const dy = cardsY + sh + (compact ? 8 : 14);
     this._prepShipDetail = { x: p.x + pad, y: dy, w: leftW, h: Math.max(80, footY - (compact ? 8 : 14) - dy) };
     let ry = contentY + this._prepModeRow.h + (compact ? 6 : 12);
@@ -4214,13 +4228,19 @@ export class Menu {
     if (hit(this._prepClose) || hit(this._prepBack)) { this.closePrep(); this._lastSfx = 'ui_cancel'; return null; }
     if (hit(this._prepGo)) return this._prepConfirm();
     if (hit(this._prepModeRow)) { this._openModesFromPrep(); return null; }
+    const _npg = Math.max(1, Math.ceil((this._shipRoster() || []).length / 4));
+    if (_npg > 1 && this._prepShipPrev && hitBox(this._prepShipPrev, x, y, 0, 44) || (_npg > 1 && this._prepShipNext && hitBox(this._prepShipNext, x, y, 0, 44))) {
+      const dir = hitBox(this._prepShipNext, x, y, 0, 44) ? 1 : -1;
+      this._prepPage = ((this._prepPage | 0) + dir + _npg) % _npg;
+      this._layoutPrep(); this._lastSfx = 'ui'; return null;
+    }
     const roster = this._shipRoster();
+    const _off = this._prepShipOffset | 0;
     for (let i = 0; i < (this._prepShipRects || []).length; i++) {
       if (!hit(this._prepShipRects[i])) continue;
-      const ship = roster[i];
-      if (!ship) return null;
+      const ship = roster[_off + i];
       this._tapFeedback(`prepShip${i}`);
-      this._prepFocus = i;
+      this._prepFocus = _off + i;
       if (!ship.owned || !ship.selectable) {
         const ul = this._shipUnlockInfo(ship);
         this._prepMsg = `未解锁 · ${ul.condition} · ${ul.progress}`;
@@ -4333,14 +4353,16 @@ export class Menu {
 
     
     const shipLabelY = (this._prepShipRects[0] || { y: p.y }).y - 6;
-    const shipRightX = portrait ? null : (this._prepShipRects[4] ? this._prepShipRects[4].x + this._prepShipRects[4].w : null);
-    sectionLabel('船坞 · 选择船型', shipLabelY, `${roster.length} 艘 · 点选设为在用`, null, shipRightX);
+    const _sr = this._prepShipRects[this._prepShipRects.length - 1];
+    const shipRightX = portrait ? null : (_sr ? _sr.x + _sr.w : null);
+    const _npg = Math.max(1, Math.ceil(roster.length / 4));
+    sectionLabel('船坞 · 选择船型', shipLabelY, null, null, portrait ? p.x + p.w - pad : shipRightX);
     for (let i = 0; i < (this._prepShipRects || []).length; i++) {
       const r = this._prepShipRects[i];
-      const sh = roster[i];
+      const sh = roster[(this._prepShipOffset | 0) + i];
       if (!sh) continue;
       const inUse = this._shipInUse(sh);
-      const focused = i === focusIdx;
+      const focused = (this._prepShipOffset | 0) + i === focusIdx;
       const press = this.pressed && this.pressed.id === `prepShip${i}`;
       this._card(ctx, r.x, r.y + (press ? 1 : 0), r.w, r.h, { active: focused, r: 8 });
       const topPad = 3;
@@ -4361,6 +4383,28 @@ export class Menu {
       ctx.fillStyle = inUse ? T.accent : sh.owned ? T.ink : T.faint;
       ctx.font = `bold ${r.w < 62 ? 9 : 10}px ${T.font}`;
       _snapText(ctx, sh.name, r.x + r.w / 2, r.y + r.h - 6, r.w - 4);
+    }
+    if (_npg > 1) {
+      const arrow = (r, ch, on, label) => {
+        if (!r) return;
+        ctx.fillStyle = on ? T.accentA(0.16) : 'rgba(8,14,20,0.06)';
+        this._roundRect(ctx, r.x, r.y, r.w, r.h, 12); ctx.fill();
+        ctx.strokeStyle = T.accentA(0.55); ctx.lineWidth = 1; this._roundRect(ctx, r.x, r.y, r.w, r.h, 12); ctx.stroke();
+        ctx.fillStyle = T.accentA(0.95); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `13px ${T.font}`; _snapText(ctx, label || ch, r.x + r.w / 2, r.y + r.h / 2 + 1, r.w - 8);
+      };
+      if (portrait) {
+        const yr = shipLabelY - 13;
+        arrow({ x: p.x + pad, y: yr, w: 60, h: 20 }, '‹', true);
+        ctx.fillStyle = T.dim; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `10px ${T.font}`;
+        _snapText(ctx, `船型 ${(this._prepPage | 0) + 1}/${_npg}`, p.x + pad + 72, yr + 10, 90);
+        arrow({ x: p.x + p.w - pad - 44, y: yr, w: 44, h: 20 }, '›', true);
+      } else {
+        ctx.fillStyle = T.dim; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.font = `10px ${T.font}`;
+        _snapText(ctx, `${roster.length} 艘 · ${(this._prepPage | 0) + 1}/${_npg} 页`, this._prepShipPrev.x - 10, this._prepShipPrev.y + this._prepShipPrev.h / 2 + 1, 110);
+        arrow(this._prepShipPrev, '‹', true);
+        arrow(this._prepShipNext, '›', true);
+      }
     }
 
     

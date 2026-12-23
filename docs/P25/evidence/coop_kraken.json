@@ -1,0 +1,103 @@
+{
+  "ok": true,
+  "errors": [],
+  "init": {
+    "players": 2,
+    "playerIds": [
+      0,
+      1
+    ],
+    "order": [
+      "reef",
+      "ice",
+      "village",
+      "graveyard",
+      "trench",
+      "abysseye"
+    ],
+    "orderNames": [
+      "珊瑚礁母",
+      "冰海巨鲸",
+      "焚村海妖",
+      "沉船缝合怪",
+      "裂谷之喉",
+      "渊眼·归墟之瞳"
+    ],
+    "mode": "boss_rush",
+    "style": "guixu",
+    "phase": "intro",
+    "p1": {
+      "hp": 116,
+      "x": 2461,
+      "y": 1110
+    },
+    "p2": {
+      "hp": 116,
+      "x": 2525,
+      "y": 1110
+    }
+  },
+  "rescue": {
+    "wrecked": true,
+    "rescued": true,
+    "steps": 191,
+    "p2Hp": 58,
+    "p2MaxHp": 116,
+    "p2Wreck": false
+  },
+  "kraken_kills": {
+    "steps": 382,
+    "phase": "win",
+    "win": true,
+    "cleared": 6,
+    "total": 6,
+    "killed": [
+      {
+        "round": 0,
+        "type": "reef",
+        "name": "珊瑚礁母"
+      },
+      {
+        "round": 1,
+        "type": "ice",
+        "name": "冰海巨鲸"
+      },
+      {
+        "round": 2,
+        "type": "village",
+        "name": "焚村海妖"
+      },
+      {
+        "round": 3,
+        "type": "graveyard",
+        "name": "沉船缝合怪"
+      },
+      {
+        "round": 4,
+        "type": "trench",
+        "name": "裂谷之喉"
+      },
+      {
+        "round": 5,
+        "type": "abysseye",
+        "name": "渊眼·归墟之瞳"
+      }
+    ],
+    "banners": [
+      "第 3 王已斩 · 回血 30% · 三选一强化（选 1 项）｜下一王：沉船缝合怪",
+      "第 4 王已斩 · 回血 30% · 三选一强化（选 1 项）｜下一王：裂谷之喉",
+      "第 5 王已斩 · 回血 30% · 三选一强化（选 1 项）｜下一王：渊眼·归墟之瞳",
+      "六王已斩 · 海王试炼通过"
+    ],
+    "round": 5
+  },
+  "final": {
+    "steps": 70,
+    "phase": "win",
+    "scene": "result",
+    "resultActive": true,
+    "p25_kraken_clear": true,
+    "p25_abysseye_slay": true,
+    "players": 2
+  }
+}

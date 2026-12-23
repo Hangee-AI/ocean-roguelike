@@ -1,0 +1,113 @@
+{
+  "ok": true,
+  "steps": {
+    "stage0": {
+      "scene": "game",
+      "style": "abyss",
+      "stage": 0,
+      "items": [
+        "grapple"
+      ],
+      "maxHp": 116,
+      "refits": [
+        "trailLantern",
+        "tideCompass",
+        "whaleboneSpine"
+      ]
+    },
+    "win0_camp": {
+      "camp": true,
+      "stage": 1,
+      "carryItems": [
+        "grapple"
+      ],
+      "carryWeapons": {
+        "broadside": 1,
+        "tidehook": 2,
+        "tidebrand": 2
+      },
+      "saved": true
+    },
+    "campPick": {
+      "ok": true,
+      "chosen": "relic",
+      "text": "补给遗物 · abyssLantern",
+      "stage": 1
+    },
+    "continue1": {
+      "stage": 1,
+      "style": "vortex",
+      "running": true
+    },
+    "stage1_inherit": {
+      "style": "vortex",
+      "stage": 1,
+      "items": [
+        "grapple",
+        "abyssLantern"
+      ],
+      "weapons": [
+        "broadside",
+        "tidehook",
+        "tidebrand"
+      ],
+      "refits": [
+        "trailLantern",
+        "tideCompass",
+        "whaleboneSpine"
+      ],
+      "maxHp": 116
+    },
+    "exit_saved": {
+      "savedStage": 2,
+      "savedItems": [
+        "grapple",
+        "abyssLantern"
+      ],
+      "scene": "menu",
+      "savedAfter": true
+    },
+    "resume_call": {
+      "ok": true,
+      "scene": "menu",
+      "stage": 2,
+      "style": "guixu"
+    },
+    "stage2_resume": {
+      "style": "guixu",
+      "stage": 2,
+      "items": [
+        "grapple",
+        "abyssLantern"
+      ],
+      "weapons": [
+        "broadside",
+        "tidehook",
+        "tidebrand"
+      ],
+      "refits": [
+        "trailLantern",
+        "tideCompass",
+        "whaleboneSpine"
+      ],
+      "bossExpected": "abysseye"
+    },
+    "final": {
+      "scene": "result",
+      "resultActive": true,
+      "camp": false,
+      "savedCamp": null,
+      "ach_expedition_clear": true,
+      "progress_p25": {
+        "clears": 1,
+        "winTide": 0,
+        "winWhale": 0,
+        "runs": 0,
+        "wins": 1,
+        "arcWins": 0,
+        "allWins": 1
+      }
+    }
+  },
+  "errors": []
+}

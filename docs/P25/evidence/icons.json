@@ -1,0 +1,129 @@
+{
+  "generatedAt": "2026-12-23 21:12:35",
+  "expectedOld": {
+    "cleaver": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    },
+    "depthcharge": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 128,
+      "h": 128
+    },
+    "whaleoil": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 128,
+      "h": 128
+    },
+    "tether": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    },
+    "ricochet": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    },
+    "trawl": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 128,
+      "h": 128
+    },
+    "evo_cleaver": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    },
+    "evo_depthcharge": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 128,
+      "h": 128
+    },
+    "evo_whaleoil": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 128,
+      "h": 128
+    },
+    "evo_tether": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    },
+    "evo_ricochet": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    },
+    "evo_trawl": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 128,
+      "h": 128
+    },
+    "hull_anchor": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    },
+    "hull_counter": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    },
+    "hull_gate": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    },
+    "hull_hook": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    },
+    "hull_launch": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    },
+    "hull_ram": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    },
+    "hull_sail": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    },
+    "hull_wake": {
+      "inP25_IMG": true,
+      "loaded": true,
+      "w": 256,
+      "h": 256
+    }
+  },
+  "errors": [],
+  "ok": true,
+  "p25ImgCount": 64,
+  "imagesReady": 64
+}

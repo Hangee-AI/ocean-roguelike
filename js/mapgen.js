@@ -60,6 +60,15 @@ const MAP_STYLES = {
       seabed: { sandColor: '#333d46', siltColor: '#1d2830', abyssColor: '#01050b', grassColor: '#0f2630', wreckColor: '#1a2228', rippleStrength: 2 },
     },
   },
+  guixu: {
+    label: '归墟', biome: 'abysseye', rock: 'basalt',
+    lighthouse: false, buoy: false,
+    decor: { wreck: 3, kelp: 0, coral: 0, debris: 6, vent: 5, hut: 0, net: 0, boat: 0, shoal: 0, crack: 0, ember: 5 },
+    palette: {
+      water: { tint: { r: 34, g: 40, b: 92 }, k: 0.55, style: 4 },
+      seabed: { sandColor: '#2e3544', siltColor: '#1a2035', abyssColor: '#01030a', grassColor: '#11283a', wreckColor: '#1a2028', rippleStrength: 3 },
+    },
+  },
 };
 
 export class MapGen {
@@ -373,6 +382,19 @@ export class MapGen {
         const x = center.x + Math.cos(a) * rr;
         const y = center.y + Math.sin(a) * rr;
         const r = rng.range('vrr' + i, 28, 44);
+        if (!farEnough(x, y, r)) continue;
+        rocks.push({ x, y, r });
+      }
+    } else if (tpl === 'guixu') {
+      // 归墟：三瓣潮眼环礁，每瓣留一道潮门，中心留给渊眼
+      const n = 12;
+      for (let i = 0; i < n; i++) {
+        if (i % 4 === 1) continue;
+        const a = (i / n) * TWO_PI + rng.range('ga' + i, -0.06, 0.06);
+        const rr = midR * rng.range('gr' + i, 1.02, 1.16);
+        const x = center.x + Math.cos(a) * rr;
+        const y = center.y + Math.sin(a) * rr;
+        const r = rng.range('grr' + i, 34, 48);
         if (!farEnough(x, y, r)) continue;
         rocks.push({ x, y, r });
       }

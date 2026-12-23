@@ -1326,7 +1326,7 @@ export const BIOME_BOSSES = {
 export function isTrialMode(modeId) {
   const id = String(modeId || '');
   
-  return id === 'endless' || id === 'boss_rush' || id === 'daily_tide' || id.startsWith('challenge:');
+  return id === 'endless' || id === 'boss_rush' || id === 'coop_kraken' || id === 'daily_tide' || id.startsWith('challenge:');
 }
 
 export function bossMoveMeta(type, move) {

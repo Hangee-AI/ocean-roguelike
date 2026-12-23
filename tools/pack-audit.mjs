@@ -97,7 +97,8 @@ function walkJs(dir, out = []) {
   }
   return out;
 }
-const jsFiles = [join(rootDir, 'game.js'), ...walkJs(join(rootDir, 'js'))];
+const jsFiles = [join(rootDir, 'game.js'), ...walkJs(join(rootDir, 'js')),
+  ...(existsSync(join(rootDir, 'assets/art/code')) ? walkJs(join(rootDir, 'assets/art/code')) : [])];
 const jsText = Object.fromEntries(jsFiles.map((p) => [relative(rootDir, p).split(sep).join('/'), readFileSync(p, 'utf8')]));
 const manifestRefs = ['assets/p20/manifest.json', 'tools/fonts/fonts.manifest.json']
   .map((rel) => { try { return readFileSync(join(rootDir, rel), 'utf8'); } catch { return ''; } }).join('\n');
@@ -167,8 +168,12 @@ const splitFiles = allPacked.filter((f) => SPLIT_ROOTS.some((p) => f.rel.startsW
 const splitMain = allPacked.filter((f) => !splitFiles.includes(f));
 const splitIssues = [];
 for (const f of splitFiles) {
-  // 许可文本随包分发（非图片、不参与渲染）；p20 atlas 图集由 p20atlas.js 读取 manifest 后按需加载。
-  const lazyByDesign = f.rel.startsWith('assets/art/licenses/') || f.rel.startsWith('assets/art/p20/atlas/');
+  // 许可文本随包分发（非图片、不参与渲染）；p20 atlas 图集由 p20atlas.js 读取 manifest 后按需加载；
+  // P25 分包代码与素材整体在 assets/art 分包，由 game.js 动态 import p25.js 后按需加载：
+  //   assets/art/code/p25*.js（P25 逻辑）与 assets/art/p25/*（P25 贴图，运行时由 p25*.js 引用），不属于首屏包。
+  const p25Dynamic = /assets\/art\/code\/p25\.js/.test(jsText['game.js'] || '');
+  const p25Refs = p25Dynamic && (f.rel.startsWith('assets/art/code/p25') || f.rel.startsWith('assets/art/p25/'));
+  const lazyByDesign = f.rel.startsWith('assets/art/licenses/') || f.rel.startsWith('assets/art/p20/atlas/') || p25Refs;
   if (!sets.lazyPaths.has(f.rel) && !lazyByDesign) splitIssues.push(`分包候选未被 LAZY_SPRITES 懒加载：${f.rel}`);
   if (sets.eager.includes(f.rel)) splitIssues.push(`分包候选出现在首屏加载表：${f.rel}`);
 }

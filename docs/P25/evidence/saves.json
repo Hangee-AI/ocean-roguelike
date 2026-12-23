@@ -1,0 +1,75 @@
+{
+  "ok": true,
+  "cases": {
+    "A_old_world_without_guixu": {
+      "data": {
+        "guixu": true,
+        "lagoonCleared": true,
+        "lagoonClears": 3,
+        "tideLagoon": 2,
+        "guixuCleared": false,
+        "regionN": 6,
+        "errBox": ""
+      },
+      "errs": []
+    },
+    "B_corrupt_p25_keys": {
+      "boot": {
+        "progress": {
+          "clears": 0,
+          "winTide": 0,
+          "winWhale": 0,
+          "runs": 0,
+          "wins": 0,
+          "arcWins": 0,
+          "allWins": 0
+        },
+        "camp": null,
+        "equipped": [],
+        "scene": "menu"
+      },
+      "after60": {
+        "scene": "game",
+        "kills": 0,
+        "errBox": ""
+      },
+      "errs": []
+    },
+    "C_truncated_world_with_prev": {
+      "data": {
+        "recovered": true,
+        "lagoonCleared": true,
+        "guixu": true,
+        "scene": "menu",
+        "errBox": ""
+      },
+      "errs": []
+    },
+    "D_persist_after_reload": {
+      "data": {
+        "equipped": [
+          "tideCompass"
+        ],
+        "progress": {
+          "clears": 8,
+          "winTide": 3,
+          "winWhale": 2,
+          "runs": 0,
+          "wins": 5,
+          "arcWins": 0,
+          "allWins": 5
+        },
+        "ach": true,
+        "errBox": ""
+      },
+      "errs": []
+    }
+  },
+  "errors": [],
+  "summary": {
+    "old_world_migration": true,
+    "corrupt_p25_recovery": true,
+    "truncated_world_prev": true,
+    "persist_after_reload": true
+  }
+}

@@ -122,6 +122,13 @@ function mergeCareerCounters(c) {
   if (c.wins > c.runs) c.wins = c.runs;
 }
 
+export function registerArchiveIds(ids = {}) {
+  for (const [bucket, list] of Object.entries(ids)) {
+    if (!ALLOWED[bucket] || !Array.isArray(list)) continue;
+    for (const id of list) if (id && !ALLOWED[bucket].includes(id)) ALLOWED[bucket].push(id);
+  }
+}
+
 function normalize(d) {
   const c = blank();
   if (!d) return c;
@@ -161,7 +168,7 @@ function normalize(d) {
     };
   }
   const ms = d.mastery && typeof d.mastery === 'object' ? d.mastery : {};
-  for (const id of SHIP_IDS) {
+  for (const id of [...new Set([...SHIP_IDS, ...Object.keys(SHIP_MASTERY)])]) {
     if (ms[id] === undefined) continue;
     const n = clampCount(ms[id]);
     if (n > 0) c.mastery[id] = n;

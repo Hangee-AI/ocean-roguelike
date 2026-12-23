@@ -1,0 +1,2784 @@
+{
+  "ok": true,
+  "generatedAt": "2026-12-23 20:52:01",
+  "harness": "tools/p25/matrix_runs.py",
+  "scenarios": 20,
+  "runs": [
+    {
+      "id": 0,
+      "tag": "归墟·潮鸣号·引潮钩/刻潮弩·通关候选A",
+      "ship": "ship_tidesong",
+      "region": "guixu",
+      "contractsReq": [
+        "saltPact"
+      ],
+      "refitsReq": [
+        "tidesongBell",
+        "trailLantern",
+        "tideCompass",
+        "barnaclePlating"
+      ],
+      "relicsReq": [
+        "abyssLantern",
+        "mirrorTide",
+        "whalesiphon",
+        "tideCrown"
+      ],
+      "contracts": [
+        {
+          "id": "saltPact",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "abyssLantern",
+          "ok": true
+        },
+        {
+          "id": "mirrorTide",
+          "ok": true
+        },
+        {
+          "id": "whalesiphon",
+          "ok": true
+        },
+        {
+          "id": "tideCrown",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "guixu",
+        "ship": "ship_tidesong",
+        "maxHp": 116,
+        "refits": [
+          "trailLantern",
+          "tideCompass",
+          "tidesongBell"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "tidehook": 1
+        }
+      },
+      "end": {
+        "steps": 5469,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.01,
+        "kills": 584,
+        "level": 11,
+        "hp": 119,
+        "maxHp": 119,
+        "picks": 11,
+        "discovered": 10,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": false,
+        "bossKilled": false,
+        "bossType": "abysseye",
+        "bossHp": 226,
+        "evolutions": 1,
+        "evolvedList": [
+          "tidehook"
+        ],
+        "weapons": {
+          "broadside": 2,
+          "depthcharge": 1,
+          "compass": 1,
+          "tide": 1,
+          "tidehook": 5,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "choirEel",
+          "voidCod",
+          "mirrorJelly",
+          "anchorCrab"
+        ],
+        "seenAffixes": [
+          "mirror",
+          "sealstone",
+          "tideHeart",
+          "lampDraw"
+        ]
+      },
+      "shipFinal": "ship_tidesong",
+      "refits": [
+        "trailLantern",
+        "tideCompass",
+        "tidesongBell"
+      ],
+      "contractsAccepted": [
+        "saltPact"
+      ],
+      "err": null,
+      "wallSec": 7.9,
+      "pageErrors": []
+    },
+    {
+      "id": 1,
+      "tag": "归墟·鲸骨号·刻潮弩/引潮钩·通关候选B",
+      "ship": "ship_whalebone",
+      "region": "guixu",
+      "contractsReq": [
+        "driftPact"
+      ],
+      "refitsReq": [
+        "whaleboneSpine",
+        "echoShell",
+        "moonChart",
+        "oilCask"
+      ],
+      "relicsReq": [
+        "chainHook",
+        "inkCloud",
+        "frostPearl",
+        "echoBell"
+      ],
+      "contracts": [
+        {
+          "id": "driftPact",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "chainHook",
+          "ok": true
+        },
+        {
+          "id": "inkCloud",
+          "ok": true
+        },
+        {
+          "id": "frostPearl",
+          "ok": true
+        },
+        {
+          "id": "echoBell",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "guixu",
+        "ship": "ship_whalebone",
+        "maxHp": 116,
+        "refits": [
+          "echoShell",
+          "moonChart",
+          "whaleboneSpine"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "tidebrand": 1
+        }
+      },
+      "end": {
+        "steps": 5483,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.02,
+        "kills": 543,
+        "level": 10,
+        "hp": 115,
+        "maxHp": 133,
+        "picks": 10,
+        "discovered": 8,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": true,
+        "bossType": "abysseye",
+        "bossHp": 0,
+        "evolutions": 1,
+        "evolvedList": [
+          "tidehook"
+        ],
+        "weapons": {
+          "broadside": 2,
+          "compass": 1,
+          "tide": 2,
+          "tidebrand": 1,
+          "tidehook": 5
+        },
+        "items": [],
+        "seenEnemies": [
+          "voidCod",
+          "choirEel",
+          "mirrorJelly",
+          "anchorCrab"
+        ],
+        "seenAffixes": [
+          "tideHeart",
+          "mimic"
+        ]
+      },
+      "shipFinal": "ship_whalebone",
+      "refits": [
+        "echoShell",
+        "moonChart",
+        "whaleboneSpine"
+      ],
+      "contractsAccepted": [
+        "driftPact"
+      ],
+      "err": null,
+      "wallSec": 7.69,
+      "pageErrors": []
+    },
+    {
+      "id": 2,
+      "tag": "归墟·帆船·引潮钩/刻潮弩·通关候选C",
+      "ship": "sail",
+      "region": "guixu",
+      "contractsReq": [
+        "tideTax"
+      ],
+      "refitsReq": [
+        "sailWake",
+        "graveBell",
+        "foamAnchor",
+        "tideCompass"
+      ],
+      "relicsReq": [
+        "boneTrap",
+        "starCompass",
+        "abyssLantern",
+        "tideCrown"
+      ],
+      "contracts": [
+        {
+          "id": "tideTax",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "boneTrap",
+          "ok": true
+        },
+        {
+          "id": "starCompass",
+          "ok": true
+        },
+        {
+          "id": "abyssLantern",
+          "ok": true
+        },
+        {
+          "id": "tideCrown",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "guixu",
+        "ship": "sail",
+        "maxHp": 116,
+        "refits": [
+          "graveBell",
+          "foamAnchor",
+          "sailWake"
+        ],
+        "weapons": {
+          "broadside": 1
+        }
+      },
+      "end": {
+        "steps": 5488,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.02,
+        "kills": 396,
+        "level": 10,
+        "hp": 113,
+        "maxHp": 146,
+        "picks": 10,
+        "discovered": 9,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": true,
+        "bossType": "abysseye",
+        "bossHp": 0,
+        "evolutions": 1,
+        "evolvedList": [
+          "tidehook"
+        ],
+        "weapons": {
+          "broadside": 2,
+          "frostlance": 1,
+          "compass": 2,
+          "tide": 2,
+          "tidehook": 3,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "mirrorJelly",
+          "choirEel",
+          "voidCod",
+          "anchorCrab"
+        ],
+        "seenAffixes": [
+          "lampDraw",
+          "frostbind",
+          "tideHeart"
+        ]
+      },
+      "shipFinal": "sail",
+      "refits": [
+        "graveBell",
+        "foamAnchor",
+        "sailWake"
+      ],
+      "contractsAccepted": [
+        "tideTax"
+      ],
+      "err": null,
+      "wallSec": 7.37,
+      "pageErrors": []
+    },
+    {
+      "id": 3,
+      "tag": "归墟·破冰船·刻潮弩·通关候选D",
+      "ship": "ship_icebreaker",
+      "region": "guixu",
+      "contractsReq": [
+        "blindOath"
+      ],
+      "refitsReq": [
+        "icebreakerKeel",
+        "barnaclePlating",
+        "trailLantern",
+        "graveBell"
+      ],
+      "relicsReq": [
+        "mirrorTide",
+        "whalesiphon",
+        "frostPearl",
+        "echoBell"
+      ],
+      "contracts": [
+        {
+          "id": "blindOath",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "mirrorTide",
+          "ok": true
+        },
+        {
+          "id": "whalesiphon",
+          "ok": true
+        },
+        {
+          "id": "frostPearl",
+          "ok": true
+        },
+        {
+          "id": "echoBell",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "guixu",
+        "ship": "ship_icebreaker",
+        "maxHp": 183,
+        "refits": [
+          "barnaclePlating",
+          "trailLantern",
+          "icebreakerKeel"
+        ],
+        "weapons": {
+          "broadside": 1
+        }
+      },
+      "end": {
+        "steps": 5472,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.01,
+        "kills": 456,
+        "level": 10,
+        "hp": 198,
+        "maxHp": 198,
+        "picks": 10,
+        "discovered": 10,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": false,
+        "bossKilled": false,
+        "bossType": "abysseye",
+        "bossHp": 222,
+        "evolutions": 1,
+        "evolvedList": [
+          "tidebrand"
+        ],
+        "weapons": {
+          "broadside": 3,
+          "compass": 1,
+          "tide": 2,
+          "tidehook": 2,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "anchorCrab",
+          "mirrorJelly",
+          "choirEel",
+          "voidCod"
+        ],
+        "seenAffixes": [
+          "tideHeart",
+          "frostbind",
+          "sealstone",
+          "mirror"
+        ]
+      },
+      "shipFinal": "ship_icebreaker",
+      "refits": [
+        "barnaclePlating",
+        "trailLantern",
+        "icebreakerKeel"
+      ],
+      "contractsAccepted": [
+        "blindOath"
+      ],
+      "err": null,
+      "wallSec": 7.47,
+      "pageErrors": []
+    },
+    {
+      "id": 4,
+      "tag": "归墟·撞角船·双月契",
+      "ship": "ram",
+      "region": "guixu",
+      "contractsReq": [
+        "twinMoon"
+      ],
+      "refitsReq": [
+        "ramHorn",
+        "oilCask",
+        "echoShell",
+        "foamAnchor"
+      ],
+      "relicsReq": [
+        "chainHook",
+        "inkCloud",
+        "starCompass"
+      ],
+      "contracts": [
+        {
+          "id": "twinMoon",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "chainHook",
+          "ok": true
+        },
+        {
+          "id": "inkCloud",
+          "ok": true
+        },
+        {
+          "id": "starCompass",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "guixu",
+        "ship": "ram",
+        "maxHp": 130,
+        "refits": [
+          "oilCask",
+          "echoShell",
+          "ramHorn"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "charge": 1,
+          "ram": 1
+        }
+      },
+      "end": {
+        "steps": 5473,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.01,
+        "kills": 549,
+        "level": 12,
+        "hp": 125,
+        "maxHp": 130,
+        "picks": 12,
+        "discovered": 11,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": false,
+        "bossKilled": false,
+        "bossType": "abysseye",
+        "bossHp": 310,
+        "evolutions": 1,
+        "evolvedList": [
+          "tidehook"
+        ],
+        "weapons": {
+          "broadside": 3,
+          "charge": 1,
+          "compass": 1,
+          "ram": 1,
+          "tide": 3,
+          "tidehook": 5,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "anchorCrab",
+          "choirEel",
+          "mirrorJelly",
+          "voidCod"
+        ],
+        "seenAffixes": [
+          "sealstone",
+          "tideHeart",
+          "mirror",
+          "frostbind",
+          "lampDraw"
+        ]
+      },
+      "shipFinal": "ram",
+      "refits": [
+        "oilCask",
+        "echoShell",
+        "ramHorn"
+      ],
+      "contractsAccepted": [
+        "twinMoon"
+      ],
+      "err": null,
+      "wallSec": 7.77,
+      "pageErrors": []
+    },
+    {
+      "id": 5,
+      "tag": "礁湖·帆船·常规流程",
+      "ship": "sail",
+      "region": "lagoon",
+      "contractsReq": [],
+      "refitsReq": [
+        "tideCompass"
+      ],
+      "relicsReq": [
+        "abyssLantern"
+      ],
+      "contracts": [],
+      "relics": [
+        {
+          "id": "abyssLantern",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "lagoon",
+        "ship": "sail",
+        "maxHp": 116,
+        "refits": [
+          "tideCompass"
+        ],
+        "weapons": {
+          "broadside": 1
+        }
+      },
+      "end": {
+        "steps": 5465,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.01,
+        "kills": 676,
+        "level": 10,
+        "hp": 59,
+        "maxHp": 116,
+        "picks": 10,
+        "discovered": 4,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": false,
+        "bossKilled": false,
+        "bossType": "reef",
+        "bossHp": 238,
+        "evolutions": 0,
+        "evolvedList": [],
+        "weapons": {
+          "broadside": 2,
+          "depthcharge": 2,
+          "tide": 2,
+          "tidehook": 2,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "mirrorJelly",
+          "voidCod",
+          "anchorCrab",
+          "choirEel"
+        ],
+        "seenAffixes": []
+      },
+      "shipFinal": "sail",
+      "refits": [
+        "tideCompass"
+      ],
+      "contractsAccepted": [],
+      "err": null,
+      "wallSec": 7.71,
+      "pageErrors": []
+    },
+    {
+      "id": 6,
+      "tag": "礁湖·撞角船",
+      "ship": "ram",
+      "region": "lagoon",
+      "contractsReq": [],
+      "refitsReq": [
+        "ramHorn",
+        "graveBell"
+      ],
+      "relicsReq": [
+        "chainHook"
+      ],
+      "contracts": [],
+      "relics": [
+        {
+          "id": "chainHook",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "lagoon",
+        "ship": "ram",
+        "maxHp": 130,
+        "refits": [
+          "graveBell",
+          "ramHorn"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "charge": 1,
+          "ram": 1
+        }
+      },
+      "end": {
+        "steps": 5472,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.02,
+        "kills": 476,
+        "level": 9,
+        "hp": 104,
+        "maxHp": 130,
+        "picks": 9,
+        "discovered": 4,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": false,
+        "bossType": "reef",
+        "bossHp": 35,
+        "evolutions": 1,
+        "evolvedList": [
+          "charge"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "charge": 1,
+          "compass": 1,
+          "ram": 1,
+          "tide": 2,
+          "tidehook": 3,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "anchorCrab",
+          "mirrorJelly",
+          "voidCod",
+          "choirEel"
+        ],
+        "seenAffixes": []
+      },
+      "shipFinal": "ram",
+      "refits": [
+        "graveBell",
+        "ramHorn"
+      ],
+      "contractsAccepted": [],
+      "err": null,
+      "wallSec": 6.99,
+      "pageErrors": []
+    },
+    {
+      "id": 7,
+      "tag": "海峡·灯笼船·旧流派",
+      "ship": "lantern",
+      "region": "strait",
+      "contractsReq": [],
+      "refitsReq": [
+        "lanternMirror",
+        "trailLantern"
+      ],
+      "relicsReq": [
+        "starCompass"
+      ],
+      "contracts": [],
+      "relics": [
+        {
+          "id": "starCompass",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "strait",
+        "ship": "lantern",
+        "maxHp": 116,
+        "refits": [
+          "trailLantern",
+          "lanternMirror"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "lantern": 1,
+          "net": 1
+        }
+      },
+      "end": {
+        "steps": 5482,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.02,
+        "kills": 502,
+        "level": 9,
+        "hp": 113,
+        "maxHp": 116,
+        "picks": 9,
+        "discovered": 4,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": true,
+        "bossType": "ice",
+        "bossHp": 0,
+        "evolutions": 0,
+        "evolvedList": [],
+        "weapons": {
+          "broadside": 4,
+          "lantern": 1,
+          "compass": 1,
+          "net": 1,
+          "tide": 1,
+          "tidehook": 1,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "anchorCrab",
+          "voidCod",
+          "choirEel",
+          "mirrorJelly"
+        ],
+        "seenAffixes": []
+      },
+      "shipFinal": "lantern",
+      "refits": [
+        "trailLantern",
+        "lanternMirror"
+      ],
+      "contractsAccepted": [],
+      "err": null,
+      "wallSec": 8.18,
+      "pageErrors": []
+    },
+    {
+      "id": 8,
+      "tag": "海峡·渔船舫·渔网",
+      "ship": "ship_fisher",
+      "region": "strait",
+      "contractsReq": [],
+      "refitsReq": [
+        "fisherNet",
+        "foamAnchor"
+      ],
+      "relicsReq": [
+        "frostPearl"
+      ],
+      "contracts": [],
+      "relics": [
+        {
+          "id": "frostPearl",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "strait",
+        "ship": "ship_fisher",
+        "maxHp": 116,
+        "refits": [
+          "foamAnchor",
+          "fisherNet"
+        ],
+        "weapons": {
+          "broadside": 1
+        }
+      },
+      "end": {
+        "steps": 5482,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.03,
+        "kills": 496,
+        "level": 10,
+        "hp": 115,
+        "maxHp": 125,
+        "picks": 10,
+        "discovered": 4,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": true,
+        "bossType": "ice",
+        "bossHp": 0,
+        "evolutions": 1,
+        "evolvedList": [
+          "tidebrand"
+        ],
+        "weapons": {
+          "broadside": 2,
+          "compass": 1,
+          "tide": 1,
+          "tidehook": 3,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "mirrorJelly",
+          "anchorCrab",
+          "choirEel",
+          "voidCod"
+        ],
+        "seenAffixes": []
+      },
+      "shipFinal": "ship_fisher",
+      "refits": [
+        "foamAnchor",
+        "fisherNet"
+      ],
+      "contractsAccepted": [],
+      "err": null,
+      "wallSec": 7.72,
+      "pageErrors": []
+    },
+    {
+      "id": 9,
+      "tag": "深渊·帆船·潮汐税契对照",
+      "ship": "sail",
+      "region": "abyss",
+      "contractsReq": [
+        "tideTax"
+      ],
+      "refitsReq": [
+        "sailWake",
+        "echoShell"
+      ],
+      "relicsReq": [
+        "boneTrap",
+        "inkCloud"
+      ],
+      "contracts": [
+        {
+          "id": "tideTax",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "boneTrap",
+          "ok": true
+        },
+        {
+          "id": "inkCloud",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "abyss",
+        "ship": "sail",
+        "maxHp": 116,
+        "refits": [
+          "echoShell",
+          "sailWake"
+        ],
+        "weapons": {
+          "broadside": 1
+        }
+      },
+      "end": {
+        "steps": 5484,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.02,
+        "kills": 481,
+        "level": 10,
+        "hp": 109,
+        "maxHp": 125,
+        "picks": 10,
+        "discovered": 4,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": true,
+        "bossType": "graveyard",
+        "bossHp": 0,
+        "evolutions": 1,
+        "evolvedList": [
+          "tidebrand"
+        ],
+        "weapons": {
+          "broadside": 2,
+          "compass": 1,
+          "tide": 1,
+          "tidehook": 4,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "choirEel",
+          "voidCod",
+          "anchorCrab",
+          "mirrorJelly"
+        ],
+        "seenAffixes": []
+      },
+      "shipFinal": "sail",
+      "refits": [
+        "echoShell",
+        "sailWake"
+      ],
+      "contractsAccepted": [
+        "tideTax"
+      ],
+      "err": null,
+      "wallSec": 7.31,
+      "pageErrors": []
+    },
+    {
+      "id": 10,
+      "tag": "深渊·破冰船·破冰龙骨",
+      "ship": "ship_icebreaker",
+      "region": "abyss",
+      "contractsReq": [
+        "blindOath"
+      ],
+      "refitsReq": [
+        "icebreakerKeel",
+        "barnaclePlating"
+      ],
+      "relicsReq": [
+        "mirrorTide",
+        "frostPearl"
+      ],
+      "contracts": [
+        {
+          "id": "blindOath",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "mirrorTide",
+          "ok": true
+        },
+        {
+          "id": "frostPearl",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "abyss",
+        "ship": "ship_icebreaker",
+        "maxHp": 183,
+        "refits": [
+          "barnaclePlating",
+          "icebreakerKeel"
+        ],
+        "weapons": {
+          "broadside": 1
+        }
+      },
+      "end": {
+        "steps": 5481,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.02,
+        "kills": 599,
+        "level": 10,
+        "hp": 179,
+        "maxHp": 183,
+        "picks": 10,
+        "discovered": 4,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": true,
+        "bossType": "graveyard",
+        "bossHp": 0,
+        "evolutions": 0,
+        "evolvedList": [],
+        "weapons": {
+          "broadside": 4,
+          "compass": 1,
+          "tide": 2,
+          "tidehook": 2,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "mirrorJelly",
+          "voidCod",
+          "choirEel",
+          "anchorCrab"
+        ],
+        "seenAffixes": []
+      },
+      "shipFinal": "ship_icebreaker",
+      "refits": [
+        "barnaclePlating",
+        "icebreakerKeel"
+      ],
+      "contractsAccepted": [
+        "blindOath"
+      ],
+      "err": null,
+      "wallSec": 7.03,
+      "pageErrors": []
+    },
+    {
+      "id": 11,
+      "tag": "涡流·灯笼船·灯镜",
+      "ship": "lantern",
+      "region": "vortex",
+      "contractsReq": [],
+      "refitsReq": [
+        "lanternMirror",
+        "moonChart"
+      ],
+      "relicsReq": [
+        "echoBell",
+        "starCompass"
+      ],
+      "contracts": [],
+      "relics": [
+        {
+          "id": "echoBell",
+          "ok": true
+        },
+        {
+          "id": "starCompass",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "vortex",
+        "ship": "lantern",
+        "maxHp": 116,
+        "refits": [
+          "moonChart",
+          "lanternMirror"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "lantern": 1,
+          "net": 1
+        }
+      },
+      "end": {
+        "steps": 2901,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 95.16,
+        "kills": 227,
+        "level": 7,
+        "hp": -13,
+        "maxHp": 116,
+        "picks": 7,
+        "discovered": 4,
+        "win": false,
+        "bossSeen": false,
+        "bossP2": false,
+        "bossKilled": false,
+        "bossType": "trench",
+        "bossHp": 245,
+        "evolutions": 0,
+        "evolvedList": [],
+        "weapons": {
+          "broadside": 2,
+          "lantern": 1,
+          "compass": 1,
+          "ram": 1,
+          "net": 1,
+          "tidehook": 2,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "mirrorJelly",
+          "choirEel",
+          "voidCod"
+        ],
+        "seenAffixes": [
+          "mirror"
+        ]
+      },
+      "shipFinal": "lantern",
+      "refits": [
+        "moonChart",
+        "lanternMirror"
+      ],
+      "contractsAccepted": [],
+      "err": null,
+      "wallSec": 5.5,
+      "pageErrors": []
+    },
+    {
+      "id": 12,
+      "tag": "涡流·潮鸣号·双月契",
+      "ship": "ship_tidesong",
+      "region": "vortex",
+      "contractsReq": [
+        "twinMoon"
+      ],
+      "refitsReq": [
+        "tidesongBell",
+        "tideCompass"
+      ],
+      "relicsReq": [
+        "tideCrown",
+        "whalesiphon"
+      ],
+      "contracts": [
+        {
+          "id": "twinMoon",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "tideCrown",
+          "ok": true
+        },
+        {
+          "id": "whalesiphon",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "vortex",
+        "ship": "ship_tidesong",
+        "maxHp": 116,
+        "refits": [
+          "tideCompass",
+          "tidesongBell"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "tidehook": 1
+        }
+      },
+      "end": {
+        "steps": 5505,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.02,
+        "kills": 644,
+        "level": 10,
+        "hp": 23,
+        "maxHp": 135,
+        "picks": 10,
+        "discovered": 7,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": true,
+        "bossType": "trench",
+        "bossHp": 0,
+        "evolutions": 1,
+        "evolvedList": [
+          "tidehook"
+        ],
+        "weapons": {
+          "broadside": 2,
+          "compass": 1,
+          "tide": 1,
+          "tidehook": 5,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "choirEel",
+          "anchorCrab",
+          "voidCod",
+          "mirrorJelly"
+        ],
+        "seenAffixes": [
+          "mimic",
+          "mirror",
+          "frostbind"
+        ]
+      },
+      "shipFinal": "ship_tidesong",
+      "refits": [
+        "tideCompass",
+        "tidesongBell"
+      ],
+      "contractsAccepted": [
+        "twinMoon"
+      ],
+      "err": null,
+      "wallSec": 7.23,
+      "pageErrors": []
+    },
+    {
+      "id": 13,
+      "tag": "群岛·渔船舫·旧档船",
+      "ship": "ship_fisher",
+      "region": "isles",
+      "contractsReq": [],
+      "refitsReq": [
+        "fisherNet"
+      ],
+      "relicsReq": [
+        "abyssLantern",
+        "boneTrap"
+      ],
+      "contracts": [],
+      "relics": [
+        {
+          "id": "abyssLantern",
+          "ok": true
+        },
+        {
+          "id": "boneTrap",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "isles",
+        "ship": "ship_fisher",
+        "maxHp": 116,
+        "refits": [
+          "fisherNet"
+        ],
+        "weapons": {
+          "broadside": 1
+        }
+      },
+      "end": {
+        "steps": 5485,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.02,
+        "kills": 644,
+        "level": 10,
+        "hp": 125,
+        "maxHp": 125,
+        "picks": 10,
+        "discovered": 4,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": true,
+        "bossType": "village",
+        "bossHp": 0,
+        "evolutions": 0,
+        "evolvedList": [],
+        "weapons": {
+          "broadside": 2,
+          "depthcharge": 2,
+          "compass": 1,
+          "tide": 2,
+          "tidehook": 2,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "anchorCrab",
+          "voidCod",
+          "mirrorJelly",
+          "choirEel"
+        ],
+        "seenAffixes": []
+      },
+      "shipFinal": "ship_fisher",
+      "refits": [
+        "fisherNet"
+      ],
+      "contractsAccepted": [],
+      "err": null,
+      "wallSec": 7.13,
+      "pageErrors": []
+    },
+    {
+      "id": 14,
+      "tag": "群岛·撞角船·盐契",
+      "ship": "ram",
+      "region": "isles",
+      "contractsReq": [
+        "saltPact"
+      ],
+      "refitsReq": [
+        "ramHorn",
+        "oilCask"
+      ],
+      "relicsReq": [
+        "chainHook"
+      ],
+      "contracts": [
+        {
+          "id": "saltPact",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "chainHook",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "isles",
+        "ship": "ram",
+        "maxHp": 130,
+        "refits": [
+          "oilCask",
+          "ramHorn"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "charge": 1,
+          "ram": 1
+        }
+      },
+      "end": {
+        "steps": 5480,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.02,
+        "kills": 591,
+        "level": 10,
+        "hp": 117,
+        "maxHp": 123,
+        "picks": 10,
+        "discovered": 4,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": true,
+        "bossType": "village",
+        "bossHp": 0,
+        "evolutions": 0,
+        "evolvedList": [],
+        "weapons": {
+          "broadside": 4,
+          "charge": 1,
+          "compass": 2,
+          "ram": 1,
+          "tide": 1,
+          "tidehook": 1,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "choirEel",
+          "mirrorJelly",
+          "anchorCrab",
+          "voidCod"
+        ],
+        "seenAffixes": []
+      },
+      "shipFinal": "ram",
+      "refits": [
+        "oilCask",
+        "ramHorn"
+      ],
+      "contractsAccepted": [
+        "saltPact"
+      ],
+      "err": null,
+      "wallSec": 6.52,
+      "pageErrors": []
+    },
+    {
+      "id": 15,
+      "tag": "礁湖·鲸骨号·漂航契",
+      "ship": "ship_whalebone",
+      "region": "lagoon",
+      "contractsReq": [
+        "driftPact"
+      ],
+      "refitsReq": [
+        "whaleboneSpine",
+        "echoShell"
+      ],
+      "relicsReq": [
+        "whalesiphon",
+        "echoBell"
+      ],
+      "contracts": [
+        {
+          "id": "driftPact",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "whalesiphon",
+          "ok": true
+        },
+        {
+          "id": "echoBell",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "lagoon",
+        "ship": "ship_whalebone",
+        "maxHp": 116,
+        "refits": [
+          "echoShell",
+          "whaleboneSpine"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "tidebrand": 1
+        }
+      },
+      "end": {
+        "steps": 5502,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.02,
+        "kills": 671,
+        "level": 10,
+        "hp": 121,
+        "maxHp": 123,
+        "picks": 10,
+        "discovered": 4,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": true,
+        "bossType": "reef",
+        "bossHp": 0,
+        "evolutions": 2,
+        "evolvedList": [
+          "tether",
+          "tidehook"
+        ],
+        "weapons": {
+          "broadside": 2,
+          "tether": 2,
+          "compass": 1,
+          "tide": 1,
+          "tidebrand": 1,
+          "tidehook": 3
+        },
+        "items": [],
+        "seenEnemies": [
+          "anchorCrab",
+          "mirrorJelly",
+          "voidCod",
+          "choirEel"
+        ],
+        "seenAffixes": []
+      },
+      "shipFinal": "ship_whalebone",
+      "refits": [
+        "echoShell",
+        "whaleboneSpine"
+      ],
+      "contractsAccepted": [
+        "driftPact"
+      ],
+      "err": null,
+      "wallSec": 6.69,
+      "pageErrors": []
+    },
+    {
+      "id": 16,
+      "tag": "归墟·潮鸣号·盲眼誓约",
+      "ship": "ship_tidesong",
+      "region": "guixu",
+      "contractsReq": [
+        "blindOath"
+      ],
+      "refitsReq": [
+        "tidesongBell",
+        "trailLantern",
+        "foamAnchor"
+      ],
+      "relicsReq": [
+        "abyssLantern",
+        "tideCrown",
+        "mirrorTide"
+      ],
+      "contracts": [
+        {
+          "id": "blindOath",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "abyssLantern",
+          "ok": true
+        },
+        {
+          "id": "tideCrown",
+          "ok": true
+        },
+        {
+          "id": "mirrorTide",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "guixu",
+        "ship": "ship_tidesong",
+        "maxHp": 116,
+        "refits": [
+          "trailLantern",
+          "foamAnchor",
+          "tidesongBell"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "tidehook": 1
+        }
+      },
+      "end": {
+        "steps": 5469,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.01,
+        "kills": 559,
+        "level": 10,
+        "hp": 146,
+        "maxHp": 146,
+        "picks": 10,
+        "discovered": 8,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": false,
+        "bossKilled": false,
+        "bossType": "abysseye",
+        "bossHp": 174,
+        "evolutions": 1,
+        "evolvedList": [
+          "tidehook"
+        ],
+        "weapons": {
+          "broadside": 2,
+          "compass": 1,
+          "tide": 1,
+          "keel": 2,
+          "tidehook": 3,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "anchorCrab",
+          "voidCod",
+          "choirEel",
+          "mirrorJelly"
+        ],
+        "seenAffixes": [
+          "lampDraw",
+          "tideHeart"
+        ]
+      },
+      "shipFinal": "ship_tidesong",
+      "refits": [
+        "trailLantern",
+        "foamAnchor",
+        "tidesongBell"
+      ],
+      "contractsAccepted": [
+        "blindOath"
+      ],
+      "err": null,
+      "wallSec": 7.91,
+      "pageErrors": []
+    },
+    {
+      "id": 17,
+      "tag": "归墟·鲸骨号·潮汐税契",
+      "ship": "ship_whalebone",
+      "region": "guixu",
+      "contractsReq": [
+        "tideTax"
+      ],
+      "refitsReq": [
+        "whaleboneSpine",
+        "moonChart",
+        "graveBell"
+      ],
+      "relicsReq": [
+        "chainHook",
+        "frostPearl",
+        "starCompass"
+      ],
+      "contracts": [
+        {
+          "id": "tideTax",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "chainHook",
+          "ok": true
+        },
+        {
+          "id": "frostPearl",
+          "ok": true
+        },
+        {
+          "id": "starCompass",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "guixu",
+        "ship": "ship_whalebone",
+        "maxHp": 116,
+        "refits": [
+          "moonChart",
+          "graveBell",
+          "whaleboneSpine"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "tidebrand": 1
+        }
+      },
+      "end": {
+        "steps": 5501,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.02,
+        "kills": 659,
+        "level": 11,
+        "hp": 125,
+        "maxHp": 125,
+        "picks": 11,
+        "discovered": 10,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": true,
+        "bossType": "abysseye",
+        "bossHp": 0,
+        "evolutions": 1,
+        "evolvedList": [
+          "tidehook"
+        ],
+        "weapons": {
+          "broadside": 2,
+          "cleaver": 1,
+          "compass": 1,
+          "tide": 1,
+          "tidebrand": 2,
+          "tidehook": 5
+        },
+        "items": [],
+        "seenEnemies": [
+          "voidCod",
+          "mirrorJelly",
+          "choirEel",
+          "anchorCrab"
+        ],
+        "seenAffixes": [
+          "mirror",
+          "frostbind",
+          "lampDraw",
+          "mimic"
+        ]
+      },
+      "shipFinal": "ship_whalebone",
+      "refits": [
+        "moonChart",
+        "graveBell",
+        "whaleboneSpine"
+      ],
+      "contractsAccepted": [
+        "tideTax"
+      ],
+      "err": null,
+      "wallSec": 7.33,
+      "pageErrors": []
+    },
+    {
+      "id": 18,
+      "tag": "海峡·潮鸣号·双月契",
+      "ship": "ship_tidesong",
+      "region": "strait",
+      "contractsReq": [
+        "twinMoon"
+      ],
+      "refitsReq": [
+        "tidesongBell",
+        "echoShell"
+      ],
+      "relicsReq": [
+        "whalesiphon",
+        "inkCloud"
+      ],
+      "contracts": [
+        {
+          "id": "twinMoon",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "whalesiphon",
+          "ok": true
+        },
+        {
+          "id": "inkCloud",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "strait",
+        "ship": "ship_tidesong",
+        "maxHp": 116,
+        "refits": [
+          "echoShell",
+          "tidesongBell"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "tidehook": 1
+        }
+      },
+      "end": {
+        "steps": 5498,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.02,
+        "kills": 508,
+        "level": 10,
+        "hp": 38,
+        "maxHp": 125,
+        "picks": 10,
+        "discovered": 4,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": true,
+        "bossType": "ice",
+        "bossHp": 0,
+        "evolutions": 2,
+        "evolvedList": [
+          "tidehook",
+          "tidebrand"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "compass": 1,
+          "tide": 1,
+          "tidehook": 5,
+          "tidebrand": 1
+        },
+        "items": [],
+        "seenEnemies": [
+          "mirrorJelly",
+          "voidCod",
+          "anchorCrab",
+          "choirEel"
+        ],
+        "seenAffixes": []
+      },
+      "shipFinal": "ship_tidesong",
+      "refits": [
+        "echoShell",
+        "tidesongBell"
+      ],
+      "contractsAccepted": [
+        "twinMoon"
+      ],
+      "err": null,
+      "wallSec": 7.88,
+      "pageErrors": []
+    },
+    {
+      "id": 19,
+      "tag": "深渊·鲸骨号·盐契",
+      "ship": "ship_whalebone",
+      "region": "abyss",
+      "contractsReq": [
+        "saltPact"
+      ],
+      "refitsReq": [
+        "whaleboneSpine",
+        "oilCask",
+        "barnaclePlating"
+      ],
+      "relicsReq": [
+        "mirrorTide",
+        "echoBell",
+        "boneTrap"
+      ],
+      "contracts": [
+        {
+          "id": "saltPact",
+          "opened": true,
+          "accepted": true,
+          "inSet": true
+        }
+      ],
+      "relics": [
+        {
+          "id": "mirrorTide",
+          "ok": true
+        },
+        {
+          "id": "echoBell",
+          "ok": true
+        },
+        {
+          "id": "boneTrap",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "started": {
+        "style": "abyss",
+        "ship": "ship_whalebone",
+        "maxHp": 135,
+        "refits": [
+          "oilCask",
+          "barnaclePlating",
+          "whaleboneSpine"
+        ],
+        "weapons": {
+          "broadside": 1,
+          "tidebrand": 1
+        }
+      },
+      "end": {
+        "steps": 5484,
+        "finished": true,
+        "scene": "result",
+        "result": true,
+        "resultKeys": [
+          "w",
+          "h",
+          "images",
+          "active",
+          "stats",
+          "time",
+          "shownScore",
+          "grade",
+          "gradeK",
+          "buttons",
+          "notice",
+          "_noticeT",
+          "_noticeAge",
+          "newBest",
+          "newBestKills",
+          "newBestTime",
+          "codexNew",
+          "_delta",
+          "_mvp",
+          "_hasPrev",
+          "_dailyHit",
+          "appearDur",
+          "colorblind",
+          "_sheet",
+          "_auxTop",
+          "_mainRow",
+          "_noticeQuiet",
+          "_codexNames",
+          "_teamLine",
+          "_firstWin",
+          "newBestCombo",
+          "newBestDps",
+          "_highlight"
+        ],
+        "t": 180.02,
+        "kills": 607,
+        "level": 10,
+        "hp": 119,
+        "maxHp": 119,
+        "picks": 10,
+        "discovered": 4,
+        "win": true,
+        "bossSeen": true,
+        "bossP2": true,
+        "bossKilled": true,
+        "bossType": "graveyard",
+        "bossHp": 0,
+        "evolutions": 1,
+        "evolvedList": [
+          "tidehook"
+        ],
+        "weapons": {
+          "broadside": 2,
+          "cleaver": 1,
+          "compass": 1,
+          "ram": 1,
+          "tide": 1,
+          "tidebrand": 1,
+          "tidehook": 4
+        },
+        "items": [],
+        "seenEnemies": [
+          "choirEel",
+          "voidCod",
+          "mirrorJelly",
+          "anchorCrab"
+        ],
+        "seenAffixes": []
+      },
+      "shipFinal": "ship_whalebone",
+      "refits": [
+        "oilCask",
+        "barnaclePlating",
+        "whaleboneSpine"
+      ],
+      "contractsAccepted": [
+        "saltPact"
+      ],
+      "err": null,
+      "wallSec": 7.72,
+      "pageErrors": []
+    }
+  ],
+  "errors": [],
+  "summary": {
+    "runs": 20,
+    "wins": 19,
+    "bossSeen": 19,
+    "bossKilled": 13,
+    "bossP2": 14,
+    "ships": [
+      "lantern",
+      "ram",
+      "sail",
+      "ship_fisher",
+      "ship_icebreaker",
+      "ship_tidesong",
+      "ship_whalebone"
+    ],
+    "regions": [
+      "abyss",
+      "guixu",
+      "isles",
+      "lagoon",
+      "strait",
+      "vortex"
+    ],
+    "contracts": [
+      "blindOath",
+      "driftPact",
+      "saltPact",
+      "tideTax",
+      "twinMoon"
+    ],
+    "refits": [
+      "barnaclePlating",
+      "echoShell",
+      "fisherNet",
+      "foamAnchor",
+      "graveBell",
+      "icebreakerKeel",
+      "lanternMirror",
+      "moonChart",
+      "oilCask",
+      "ramHorn",
+      "sailWake",
+      "tideCompass",
+      "tidesongBell",
+      "trailLantern",
+      "whaleboneSpine"
+    ],
+    "relics": [
+      "abyssLantern",
+      "boneTrap",
+      "chainHook",
+      "echoBell",
+      "frostPearl",
+      "inkCloud",
+      "mirrorTide",
+      "starCompass",
+      "tideCrown",
+      "whalesiphon"
+    ],
+    "evolutions": [
+      "charge",
+      "tether",
+      "tidebrand",
+      "tidehook"
+    ],
+    "enemiesSeen": [
+      "anchorCrab",
+      "choirEel",
+      "mirrorJelly",
+      "voidCod"
+    ],
+    "affixesSeen": [
+      "frostbind",
+      "lampDraw",
+      "mimic",
+      "mirror",
+      "sealstone",
+      "tideHeart"
+    ],
+    "errors": 0
+  }
+}

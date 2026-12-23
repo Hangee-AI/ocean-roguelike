@@ -438,7 +438,7 @@ export class Actions {
       if (!dead) {
         for (const f of fishes) {
           if (f.dead || b.hitSet.has(f)) continue;
-          if (!segCircle(b.px, b.py, b.x, b.y, f.x, f.y, ACTION.charge.radius + f.radius)) continue;
+          if (!segCircle(b.px, b.py, b.x, b.y, f.x, f.y, ACTION.charge.radius * ((player.ship && player.ship.p25RamMul) || 1) + f.radius)) continue;
           b.hitSet.add(f);
           const armored = f.kind === 'armored' || (f.kind === 'elite' && f.affix === 'shell');
           

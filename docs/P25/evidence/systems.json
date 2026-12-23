@@ -1,0 +1,654 @@
+{
+  "ok": true,
+  "errors": [],
+  "counts": {
+    "maps": 6,
+    "bosses": 6,
+    "ships": 7,
+    "weaponKeys": 33,
+    "activeWeapons": 22,
+    "passives": 11,
+    "evolutions": 27,
+    "items": 29,
+    "contracts": 8,
+    "achievements": 61,
+    "fish": 16,
+    "affixes": 19,
+    "journal": 47,
+    "refits": 15,
+    "events": 11,
+    "modes": 9
+  },
+  "refits": {
+    "trailLantern": {
+      "name": "航迹灯",
+      "slot": "general",
+      "ship": "sail",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "局内触发确认",
+      "stats": {
+        "speedMul": 1,
+        "pickMul": 1,
+        "fogMul": 1,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 116
+      }
+    },
+    "tideCompass": {
+      "name": "潮汐罗盘",
+      "slot": "general",
+      "ship": "sail",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "装配属性生效",
+      "stats": {
+        "speedMul": 1.12,
+        "pickMul": 1.22,
+        "fogMul": 1,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 116
+      }
+    },
+    "barnaclePlating": {
+      "name": "藤壶护板",
+      "slot": "general",
+      "ship": "sail",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "装配属性生效",
+      "stats": {
+        "speedMul": 1,
+        "pickMul": 1,
+        "fogMul": 1,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 135
+      }
+    },
+    "graveBell": {
+      "name": "墓铃",
+      "slot": "general",
+      "ship": "sail",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "局内触发确认",
+      "stats": {
+        "speedMul": 1,
+        "pickMul": 1,
+        "fogMul": 1,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 135
+      }
+    },
+    "oilCask": {
+      "name": "油桶",
+      "slot": "general",
+      "ship": "sail",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "局内触发确认",
+      "stats": {
+        "speedMul": 1,
+        "pickMul": 1,
+        "fogMul": 1,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 135
+      }
+    },
+    "moonChart": {
+      "name": "月图",
+      "slot": "general",
+      "ship": "sail",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "装配属性生效",
+      "stats": {
+        "speedMul": 1,
+        "pickMul": 1.38,
+        "fogMul": 0.8,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 135
+      }
+    },
+    "foamAnchor": {
+      "name": "浮沫锚",
+      "slot": "general",
+      "ship": "sail",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "局内触发确认",
+      "stats": {
+        "speedMul": 1,
+        "pickMul": 1,
+        "fogMul": 1,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 135
+      }
+    },
+    "echoShell": {
+      "name": "回声螺",
+      "slot": "general",
+      "ship": "sail",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "局内触发确认",
+      "stats": {
+        "speedMul": 1,
+        "pickMul": 1,
+        "fogMul": 1,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 135
+      }
+    },
+    "sailWake": {
+      "name": "尾浪舵",
+      "slot": "sail",
+      "ship": "sail",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "装配属性生效",
+      "stats": {
+        "speedMul": 1.14,
+        "pickMul": 1,
+        "fogMul": 1,
+        "turnMul": 1.18,
+        "ramHorn": 1,
+        "maxHp": 135
+      }
+    },
+    "ramHorn": {
+      "name": "破浪撞艏",
+      "slot": "ram",
+      "ship": "ram",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "装配属性生效",
+      "stats": {
+        "speedMul": 1,
+        "pickMul": 1,
+        "fogMul": 1,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 151
+      }
+    },
+    "lanternMirror": {
+      "name": "灯镜",
+      "slot": "lantern",
+      "ship": "lantern",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "局内触发确认",
+      "stats": {
+        "speedMul": 1,
+        "pickMul": 1.2,
+        "fogMul": 1,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 151
+      }
+    },
+    "icebreakerKeel": {
+      "name": "破冰龙骨",
+      "slot": "ship_icebreaker",
+      "ship": "ship_icebreaker",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "装配属性生效",
+      "stats": {
+        "speedMul": 1,
+        "pickMul": 1,
+        "fogMul": 1,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 214
+      }
+    },
+    "fisherNet": {
+      "name": "渔网",
+      "slot": "ship_fisher",
+      "ship": "ship_fisher",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "局内触发确认",
+      "stats": {
+        "speedMul": 1,
+        "pickMul": 1,
+        "fogMul": 1,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 214
+      }
+    },
+    "tidesongBell": {
+      "name": "潮鸣钟",
+      "slot": "ship_tidesong",
+      "ship": "ship_tidesong",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "局内触发确认",
+      "stats": {
+        "speedMul": 1,
+        "pickMul": 1,
+        "fogMul": 1,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 214
+      }
+    },
+    "whaleboneSpine": {
+      "name": "鲸骨脊炮",
+      "slot": "ship_whalebone",
+      "ship": "ship_whalebone",
+      "equipped": true,
+      "applied": true,
+      "triggered": true,
+      "note": "局内触发确认",
+      "stats": {
+        "speedMul": 1,
+        "pickMul": 1,
+        "fogMul": 1,
+        "turnMul": 1,
+        "ramHorn": 1,
+        "maxHp": 214
+      }
+    }
+  },
+  "enemies": {
+    "mirrorJelly": {
+      "name": "镜水母",
+      "spawned": true,
+      "p25Enemy": "mirrorJelly",
+      "spawnTell": 0,
+      "frozenT": 0,
+      "hp": 23,
+      "image": null,
+      "behavior": {
+        "chargesBefore": 1,
+        "chargesAfter": 0,
+        "hpDelta": 65,
+        "reduced": true,
+        "flash": true,
+        "killed": false
+      }
+    },
+    "anchorCrab": {
+      "name": "牵锚蟹",
+      "spawned": true,
+      "p25Enemy": "anchorCrab",
+      "spawnTell": 0,
+      "frozenT": 0,
+      "hp": 30,
+      "image": null,
+      "behavior": {
+        "crabPulse": true,
+        "ring": true,
+        "shipV": 141.8
+      }
+    },
+    "choirEel": {
+      "name": "鸣潮鳗",
+      "spawned": true,
+      "p25Enemy": "choirEel",
+      "spawnTell": 0,
+      "frozenT": 0,
+      "hp": 16,
+      "image": null,
+      "behavior": {
+        "choirOn": true,
+        "ring": true
+      }
+    },
+    "voidCod": {
+      "name": "吞灯鳕",
+      "spawned": true,
+      "p25Enemy": "voidCod",
+      "spawnTell": 0,
+      "frozenT": 0,
+      "hp": 26,
+      "image": null,
+      "behavior": {
+        "darkT": 0.35,
+        "lampDims": true
+      }
+    }
+  },
+  "affixes": {
+    "frostbind": {
+      "name": "霜缚",
+      "spawned": true,
+      "flag": "frostbind",
+      "ring": "#a8e6ff",
+      "triggered": true,
+      "zones": [
+        "frost"
+      ]
+    },
+    "mirror": {
+      "name": "镜影",
+      "spawned": true,
+      "flag": "mirror",
+      "ring": "#d8ccff",
+      "triggered": true,
+      "hpDelta": 65
+    },
+    "tideHeart": {
+      "name": "潮心",
+      "spawned": true,
+      "flag": "tideHeart",
+      "ring": "#6fc8d8",
+      "triggered": true,
+      "haste": 2.4
+    },
+    "lampDraw": {
+      "name": "引灯",
+      "spawned": true,
+      "flag": "lampDraw",
+      "ring": "#ffd48a",
+      "triggered": true,
+      "approach": 79.9
+    },
+    "sealstone": {
+      "name": "镇碑",
+      "spawned": true,
+      "flag": "sealstone",
+      "ring": "#b8a890",
+      "triggered": true,
+      "zones": [
+        "stone"
+      ],
+      "knockImmune": false
+    },
+    "mimic": {
+      "name": "拟态",
+      "spawned": true,
+      "flag": "mimic",
+      "ring": "#9de0c8",
+      "triggered": true,
+      "revealed": 1
+    }
+  },
+  "relics": {
+    "abyssLantern": {
+      "ok": true,
+      "note": "",
+      "effect": true,
+      "rings": 1,
+      "zones": 0
+    },
+    "chainHook": {
+      "ok": true,
+      "note": "",
+      "effect": true,
+      "rings": 1,
+      "zones": 0
+    },
+    "mirrorTide": {
+      "ok": true,
+      "note": "",
+      "effect": true,
+      "rings": 0,
+      "zones": 0
+    },
+    "whalesiphon": {
+      "ok": true,
+      "note": "",
+      "effect": true,
+      "rings": 1,
+      "zones": 0
+    },
+    "inkCloud": {
+      "ok": true,
+      "note": "",
+      "effect": true,
+      "rings": 1,
+      "zones": 0
+    },
+    "boneTrap": {
+      "ok": true,
+      "note": "",
+      "effect": true,
+      "rings": 0,
+      "zones": 3
+    },
+    "starCompass": {
+      "ok": true,
+      "note": "",
+      "effect": true,
+      "rings": 0,
+      "zones": 0
+    },
+    "tideCrown": {
+      "ok": true,
+      "note": "",
+      "effect": true,
+      "rings": 1,
+      "zones": 0
+    },
+    "frostPearl": {
+      "ok": true,
+      "note": "",
+      "effect": true,
+      "rings": 1,
+      "zones": 0
+    },
+    "echoBell": {
+      "ok": true,
+      "note": "",
+      "effect": true,
+      "rings": 0,
+      "zones": 2
+    }
+  },
+  "eventChains": {
+    "tideBell": {
+      "steps": [
+        {
+          "id": "tideBell1",
+          "name": "沉钟问路",
+          "options": 2,
+          "chainTo": "tideBell2",
+          "chainDone": null
+        },
+        {
+          "id": "tideBell2",
+          "name": "钟下鱼灯",
+          "options": 2,
+          "chainTo": "tideBell3",
+          "chainDone": null
+        },
+        {
+          "id": "tideBell3",
+          "name": "钟底归客",
+          "options": 2,
+          "chainTo": null,
+          "chainDone": "tideBell"
+        }
+      ],
+      "ok": true
+    },
+    "inkMarket": {
+      "steps": [
+        {
+          "id": "inkMarket1",
+          "name": "墨市开张",
+          "options": 2,
+          "chainTo": "inkMarket2",
+          "chainDone": null
+        },
+        {
+          "id": "inkMarket2",
+          "name": "墨契",
+          "options": 2,
+          "chainTo": "inkMarket3",
+          "chainDone": null
+        },
+        {
+          "id": "inkMarket3",
+          "name": "墨市夜宴",
+          "options": 2,
+          "chainTo": null,
+          "chainDone": "inkMarket"
+        }
+      ],
+      "ok": true
+    },
+    "boneChart": {
+      "steps": [
+        {
+          "id": "boneChart1",
+          "name": "骨图残页",
+          "options": 2,
+          "chainTo": "boneChart2",
+          "chainDone": null
+        },
+        {
+          "id": "boneChart2",
+          "name": "鲸骨路标",
+          "options": 2,
+          "chainTo": "boneChart3",
+          "chainDone": null
+        },
+        {
+          "id": "boneChart3",
+          "name": "鲸落宝坞",
+          "options": 2,
+          "chainTo": null,
+          "chainDone": "boneChart"
+        }
+      ],
+      "ok": true
+    }
+  },
+  "achievements": [
+    {
+      "id": "p25_guixu_clear",
+      "exists": true,
+      "name": "归墟归客",
+      "desc": "通关归墟海图",
+      "hint": "击败渊眼·归墟之瞳并成功撤离"
+    },
+    {
+      "id": "p25_abysseye_slay",
+      "exists": true,
+      "name": "合上那只眼",
+      "desc": "斩杀渊眼·归墟之瞳",
+      "hint": "在归墟击杀最终巨兽"
+    },
+    {
+      "id": "p25_tidesong_win",
+      "exists": true,
+      "name": "潮鸣有信",
+      "desc": "驾驶潮鸣号通关任意海图",
+      "hint": "用潮鸣号完成一次撤离"
+    },
+    {
+      "id": "p25_whalebone_win",
+      "exists": true,
+      "name": "骨中回响",
+      "desc": "驾驶鲸骨号通关任意海图",
+      "hint": "用鲸骨号完成一次撤离"
+    },
+    {
+      "id": "p25_expedition_clear",
+      "exists": true,
+      "name": "三图连航",
+      "desc": "完成一次远征三图连航",
+      "hint": "在一次远征中连续通过三张海图"
+    },
+    {
+      "id": "p25_kraken_clear",
+      "exists": true,
+      "name": "双人斩王",
+      "desc": "完成双人海王六王试炼",
+      "hint": "双人同屏击败六王连战"
+    },
+    {
+      "id": "p25_refit_three",
+      "exists": true,
+      "name": "满装出航",
+      "desc": "单局同时装备 3 件舰装",
+      "hint": "在一局中启用三个舰装槽"
+    },
+    {
+      "id": "p25_evolve_tidehook",
+      "exists": true,
+      "name": "归墟涡眼",
+      "desc": "将引潮钩进化为归墟涡眼",
+      "hint": "引潮钩满级并持有潮汐共鸣"
+    },
+    {
+      "id": "p25_evolve_tidebrand",
+      "exists": true,
+      "name": "渊瞳猎印",
+      "desc": "将刻潮弩进化为渊瞳猎印",
+      "hint": "刻潮弩满级并持有罗盘"
+    },
+    {
+      "id": "p25_abyss_relics",
+      "exists": true,
+      "name": "归墟拾遗",
+      "desc": "单局携带 5 件归墟遗物",
+      "hint": "在归墟或远征中收齐五件归墟遗物"
+    },
+    {
+      "id": "p25_chain_complete",
+      "exists": true,
+      "name": "听潮到底",
+      "desc": "完成任意一条 P25 三幕事件链",
+      "hint": "在沉钟/墨市/骨图事件链中走到第三幕"
+    },
+    {
+      "id": "p25_codex_all",
+      "exists": true,
+      "name": "归墟图鉴",
+      "desc": "图鉴收录全部 P25 新内容",
+      "hint": "收录两艘新船、归墟、渊眼与四敌"
+    }
+  ],
+  "story": {
+    "guixu_region": true,
+    "map_entry": true,
+    "wstory_intro": true,
+    "wstory_clear": true,
+    "story_order": true,
+    "journal_p25": 15,
+    "map_image_key": "mapGuixu",
+    "map_img_loaded": true
+  },
+  "images": {
+    "p25_ready": 64,
+    "guixu_texture_loaded": true
+  },
+  "summary": {
+    "refits_ok": true,
+    "enemies_ok": true,
+    "affixes_ok": true,
+    "relics_ok": true,
+    "chains_ok": true,
+    "achievements_ok": true,
+    "story_ok": true
+  }
+}

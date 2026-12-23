@@ -156,7 +156,7 @@ export class WorldGame extends LonglineGame {
 
   
   startRun() {
-    if (!this._worldRegion) {
+    if (!this._worldRegion && !this._p25ForceStyle) {
       this._worldQuick = false;
       this._worldStyle = null;
       this._worldTide = 0;

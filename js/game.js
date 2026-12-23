@@ -88,6 +88,8 @@ const ITEM_NAME = {
   raft: '救生筏', stasis: '静滞网',
   tar: '焦油罐', bell: '声饵铃', grapple: '拖钩索', moor: '定海锚',
   bloodpact: '赤潮血契', shipwright: '船匠铃', painter: '拾荒秤', moonmirror: '月镜灯',
+  abyssLantern: '归墟灯', chainHook: '连锁锚镖', mirrorTide: '镜潮盘', whalesiphon: '鲸息囊', inkCloud: '墨潮囊',
+  boneTrap: '骨刺陷阱', starCompass: '星痕罗盘', tideCrown: '潮汐王冠', frostPearl: '霜珠', echoBell: '回声螺',
 };
 const ITEM_COLOR = {
   repair: '#7fe0b0', sail: '#8ec8ff', powder: '#ffb56a',
@@ -122,12 +124,22 @@ function itemTip(kind) {
     case 'shipwright': return `修船 ${pct(ic.shipwright.heal)} · 清冲刺 · 立刻触发船规`;
     case 'painter': return `空位折遗物币 + 免费重抽`;
     case 'moonmirror': return `自身回 ${pct(ic.moonmirror.heal)} · 队友回 ${pct(ic.moonmirror.allyHeal)} · 护盾 ${ic.moonmirror.guard}s`;
+    case 'abyssLantern': return '照出渊眼破绽 8s · 下一轮伤害 +40%';
+    case 'chainHook': return '连锁拖来 3 条鱼 · 打湿并聚拢';
+    case 'mirrorTide': return '镜潮分身 5s · 挡下一次受击';
+    case 'whalesiphon': return `回复 ${pct(ic.whalesiphon.heal)} 并震开贴身鱼群`;
+    case 'inkCloud': return '墨潮遮目 4s · 鱼群失去索敌';
+    case 'boneTrap': return '骨刺陷阱 6s · 范围伤害并流血';
+    case 'starCompass': return '标记宝箱与补给 · 免费重抽 +1';
+    case 'tideCrown': return '8s 伤害 +25% · 受到伤害 +10%';
+    case 'frostPearl': return '冻结附近鱼群 2s · 留下霜区';
+    case 'echoBell': return '回响上一件道具（60% 效果）';
   }
   return '';
 }
 
 
-const ITEM_POOL = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'stasis', 'tar', 'bell', 'grapple', 'moor', 'bloodpact', 'shipwright', 'painter', 'moonmirror'];
+const ITEM_POOL = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'stasis', 'tar', 'bell', 'grapple', 'moor', 'bloodpact', 'shipwright', 'painter', 'moonmirror', 'abyssLantern', 'chainHook', 'mirrorTide', 'whalesiphon', 'inkCloud', 'boneTrap', 'starCompass', 'tideCrown', 'frostPearl', 'echoBell'];
 
 
 const ITEM_WAVE_POOL = ITEM_POOL.filter((k) => k !== 'sail');
@@ -5207,7 +5219,7 @@ export class Game {
       for (const n of this.itemNodes) {
         if (n.taken) continue;
         const dx = p.ship.x - n.x, dy = p.ship.y - n.y;
-        if (dx * dx + dy * dy > ic.pickupRadius * ic.pickupRadius) continue;
+        if (dx * dx + dy * dy > (ic.pickupRadius * (p.ship.p25PickMul || 1)) ** 2) continue;
         if (p.items.length >= ic.maxCarry) {
           if (!(p._fullHintCd > 0)) {
             p._fullHintCd = 2.5;
@@ -7066,18 +7078,19 @@ export class Game {
       o.px = o.x;
       o.py = o.y;
       o.pull = 0;
-      let best = null, bd = magR * magR;
+      let best = null, bd = Infinity, bestR = magR;
       for (const p of this.players) {
         if (p.wreck || p.ship.hp <= 0) continue;
+        const r = magR * (p.ship.p25PickMul || 1);
         const dx = p.ship.x - o.x, dy = p.ship.y - o.y;
         const d2 = dx * dx + dy * dy;
-        if (d2 < bd) { bd = d2; best = p; }
+        if (d2 < r * r && d2 < bd) { bd = d2; best = p; bestR = r; }
       }
       if (!best) continue;
       o.pull = 1;
       const dx = best.ship.x - o.x, dy = best.ship.y - o.y;
       const d = Math.sqrt(bd) || 1;
-      const sp = c.magnetSpeed * (1.2 - Math.min(1, d / magR) * 0.6);
+      const sp = c.magnetSpeed * (1.2 - Math.min(1, d / bestR) * 0.6);
       o.x += (dx / d) * sp * dt;
       o.y += (dy / d) * sp * dt;
       if (d <= c.pickupRadius) {
