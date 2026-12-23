@@ -305,7 +305,7 @@
       "behavior": {
         "crabPulse": true,
         "ring": true,
-        "shipV": 141.8
+        "shipV": 145
       }
     },
     "choirEel": {
@@ -368,7 +368,7 @@
       "flag": "lampDraw",
       "ring": "#ffd48a",
       "triggered": true,
-      "approach": 79.9
+      "approach": 79.5
     },
     "sealstone": {
       "name": "镇碑",

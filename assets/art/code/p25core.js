@@ -209,22 +209,40 @@ export const P25_SFX = [
 export const P25_MUSIC = ['p25_music_guixu', 'p25_music_expedition'];
 // 音色设计原则：低频为主、无锯齿/方波高频、起音柔和、长衰减；让“归墟”像深海压力而不是电子噪声。
 const P25_SFX_GRAPH = {
-  p25_hookCast: { throttle: 0.12, seq: [[130, 0.18, 'triangle', 0.045, 0, { slide: 0.72, attack: 0.012 }], [210, 0.14, 'sine', 0.016, 0.02, { slide: 0.6 }]], noise: { dur: 0.18, gain: 0.018, freq: 480, type: 'bandpass', sweep: 900, q: 1.2 } },
-  p25_hookLand: { throttle: 0.09, seq: [[92, 0.26, 'sine', 0.085, 0, { slide: 0.5 }], [148, 0.12, 'triangle', 0.026, 0.005, { slide: 0.62 }]], noise: { dur: 0.16, gain: 0.03, freq: 320, sweep: 110 } },
+  p25_hookCast: { throttle: 0.12, seq: [[130, 0.18, 'triangle', 0.085, 0, { slide: 0.72, attack: 0.012 }], [260, 0.14, 'triangle', 0.055, 0.01, { slide: 0.66, attack: 0.008 }], [420, 0.1, 'sine', 0.032, 0.02, { slide: 0.7 }]], noise: { dur: 0.16, gain: 0.055, freq: 720, type: 'bandpass', sweep: 1500, q: 1.0 } },
+  p25_hookLand: { throttle: 0.09, seq: [[150, 0.16, 'triangle', 0.085, 0, { slide: 0.58, attack: 0.004 }], [92, 0.24, 'sine', 0.075, 0, { slide: 0.5 }], [240, 0.1, 'triangle', 0.03, 0.005, { slide: 0.66 }]], noise: { dur: 0.12, gain: 0.05, freq: 780, type: 'bandpass', sweep: 240, q: 1.0 } },
   p25_vortexPulse: { throttle: 0.25, seq: [[55, 0.55, 'sine', 0.05, 0, { attack: 0.16 }], [82.4, 0.45, 'sine', 0.02, 0.05, { attack: 0.14 }]], noise: { dur: 0.45, gain: 0.011, freq: 170, sweep: 90 } },
   p25_vortexBurst: { throttle: 0.2, seq: [[78, 0.5, 'sine', 0.095, 0, { slide: 0.42 }], [116, 0.34, 'triangle', 0.032, 0.01, { slide: 0.55 }], [164.8, 0.6, 'sine', 0.012, 0.06, { attack: 0.03 }]], noise: { dur: 0.42, gain: 0.045, freq: 260, sweep: 70 } },
-  p25_brandFire: { throttle: 0.1, seq: [[230, 0.09, 'triangle', 0.035, 0, { slide: 0.58 }], [122, 0.12, 'sine', 0.038, 0.005, { slide: 0.68 }]], noise: { dur: 0.09, gain: 0.02, freq: 760, type: 'bandpass', sweep: 300, q: 1.1 } },
-  p25_brandHit: { throttle: 0.09, seq: [[98, 0.11, 'sine', 0.05, 0, { slide: 0.55 }], [168, 0.07, 'triangle', 0.014, 0.008, { slide: 0.7 }]], noise: { dur: 0.07, gain: 0.018, freq: 430, sweep: 180 } },
-  p25_brandMark: { throttle: 0.12, seq: [[293.66, 0.42, 'sine', 0.02, 0, { attack: 0.03 }], [440, 0.3, 'sine', 0.008, 0.03, { attack: 0.04 }], [146.83, 0.36, 'triangle', 0.014, 0, { attack: 0.04 }]] },
-  p25_execute: { throttle: 0.14, seq: [[82, 0.55, 'sine', 0.105, 0, { slide: 0.38 }], [122, 0.4, 'triangle', 0.034, 0.01, { slide: 0.46 }], [147, 0.7, 'sine', 0.012, 0.05, { attack: 0.05 }]], noise: { dur: 0.4, gain: 0.042, freq: 300, sweep: 80 } },
+  p25_brandFire: { throttle: 0.1, seq: [[260, 0.09, 'triangle', 0.075, 0, { slide: 0.6, attack: 0.003 }], [150, 0.11, 'sine', 0.06, 0.004, { slide: 0.68 }], [540, 0.045, 'triangle', 0.03, 0, { slide: 0.78 }]], noise: { dur: 0.075, gain: 0.05, freq: 1500, type: 'bandpass', sweep: 520, q: 1.0 } },
+  p25_brandHit: { throttle: 0.09, seq: [[168, 0.08, 'triangle', 0.065, 0, { slide: 0.62, attack: 0.003 }], [110, 0.1, 'sine', 0.06, 0, { slide: 0.55 }], [330, 0.04, 'triangle', 0.024, 0, { slide: 0.75 }]], noise: { dur: 0.065, gain: 0.04, freq: 1050, type: 'bandpass', sweep: 360, q: 0.9 } },
+  p25_brandMark: { throttle: 0.12, seq: [[293.66, 0.42, 'sine', 0.036, 0, { attack: 0.03 }], [440, 0.3, 'sine', 0.015, 0.03, { attack: 0.04 }], [146.83, 0.36, 'triangle', 0.022, 0, { attack: 0.04 }]] },
+  p25_execute: { throttle: 0.14, seq: [[165, 0.28, 'triangle', 0.11, 0, { slide: 0.55, attack: 0.004 }], [82, 0.55, 'sine', 0.125, 0, { slide: 0.38 }], [247, 0.4, 'sine', 0.024, 0.01, { attack: 0.03 }]], noise: { dur: 0.3, gain: 0.07, freq: 800, type: 'bandpass', sweep: 180, q: 0.8 } },
   p25_bell: { throttle: 0.35, seq: [[146.83, 1.9, 'sine', 0.048, 0, { attack: 0.015 }], [147.7, 1.7, 'sine', 0.018, 0.004, { attack: 0.02 }], [220, 1.35, 'sine', 0.018, 0.02, { attack: 0.02 }], [293.7, 0.9, 'sine', 0.007, 0.03, { attack: 0.02 }]], noise: { dur: 0.5, gain: 0.006, freq: 420, sweep: 160 } },
   p25_shipShield: { throttle: 0.22, seq: [[98, 0.5, 'triangle', 0.028, 0, { attack: 0.07 }], [146.8, 0.46, 'sine', 0.017, 0.03, { attack: 0.08 }], [65, 0.25, 'sine', 0.028, 0, { attack: 0.03 }]], noise: { dur: 0.35, gain: 0.009, freq: 300, sweep: 180 } },
-  p25_whaleVolley: { throttle: 0.2, seq: [[72, 0.55, 'sine', 0.06, 0, { slide: 1.5, attack: 0.07 }], [108, 0.6, 'triangle', 0.025, 0.02, { slide: 0.62, attack: 0.09 }], [54, 0.45, 'sine', 0.04, 0, { attack: 0.06 }]], noise: { dur: 0.38, gain: 0.016, freq: 220, sweep: 140 } },
-  p25_whaleHit: { throttle: 0.11, seq: [[58, 0.3, 'sine', 0.075, 0, { slide: 0.6 }], [88, 0.22, 'triangle', 0.03, 0.01, { slide: 0.68 }]], noise: { dur: 0.2, gain: 0.03, freq: 260, sweep: 90 } },
+  p25_whaleVolley: { throttle: 0.2, seq: [[96, 0.36, 'triangle', 0.085, 0, { slide: 0.72, attack: 0.03 }], [145, 0.34, 'triangle', 0.045, 0.02, { slide: 0.66, attack: 0.05 }], [72, 0.45, 'sine', 0.07, 0, { slide: 1.3, attack: 0.06 }]], noise: { dur: 0.26, gain: 0.032, freq: 520, type: 'bandpass', sweep: 240, q: 0.9 } },
+  p25_whaleHit: { throttle: 0.11, seq: [[132, 0.12, 'triangle', 0.075, 0, { slide: 0.62, attack: 0.004 }], [82, 0.22, 'sine', 0.085, 0, { slide: 0.58 }], [220, 0.08, 'triangle', 0.03, 0.005, { slide: 0.72 }]], noise: { dur: 0.09, gain: 0.055, freq: 920, type: 'bandpass', sweep: 300, q: 0.9 } },
   p25_refitPulse: { throttle: 0.1, seq: [[65, 0.2, 'sine', 0.024, 0, { slide: 0.8 }], [196, 0.32, 'sine', 0.018, 0.02, { attack: 0.04 }], [293.66, 0.36, 'sine', 0.011, 0.05, { attack: 0.05 }]] },
   p25_contractAccept: { throttle: 0.2, seq: [[110, 0.6, 'triangle', 0.026, 0, { attack: 0.04 }], [164.8, 0.9, 'sine', 0.035, 0.02, { attack: 0.03 }], [246.9, 0.7, 'sine', 0.014, 0.06, { attack: 0.05 }]] },
   p25_contractReject: { throttle: 0.18, seq: [[110, 0.2, 'triangle', 0.03, 0, { slide: 0.76 }], [65, 0.24, 'sine', 0.028, 0.05, { slide: 0.85 }]] },
   p25_discover: { throttle: 0.3, seq: [[164.8, 0.7, 'sine', 0.02, 0, { attack: 0.09 }], [220, 0.55, 'sine', 0.016, 0.05, { attack: 0.08 }], [329.6, 0.45, 'sine', 0.008, 0.1, { attack: 0.1 }], [110, 0.8, 'triangle', 0.015, 0, { attack: 0.12 }]] },
+};
+// 打击反馈专用：低中频拳感（128~190Hz） + 短促中频瞬态（380Hz/带通噪声），保证笔记本/手机小喇叭也能听到“打到肉”的反馈。
+const HIT_IMPACTS = {
+  normal: { throttle: 0.055, seq: [
+    [190, 0.075, 'triangle', 0.18, 0, { slide: 0.62, attack: 0.004 }],
+    [128, 0.10, 'sine', 0.22, 0, { slide: 0.55, attack: 0.003 }],
+    [380, 0.035, 'triangle', 0.07, 0, { slide: 0.8 }],
+  ], noise: { dur: 0.055, gain: 0.11, freq: 1400, type: 'bandpass', sweep: 420, q: 0.9 } },
+  heavy: { throttle: 0.07, seq: [
+    [150, 0.12, 'triangle', 0.23, 0, { slide: 0.55, attack: 0.004 }],
+    [92, 0.16, 'sine', 0.26, 0, { slide: 0.5, attack: 0.004 }],
+    [300, 0.05, 'triangle', 0.09, 0, { slide: 0.72 }],
+  ], noise: { dur: 0.09, gain: 0.13, freq: 1000, type: 'bandpass', sweep: 260, q: 0.8 } },
+  kill: { throttle: 0.065, seq: [
+    [160, 0.10, 'triangle', 0.19, 0, { slide: 0.55, attack: 0.004 }],
+    [96, 0.14, 'sine', 0.22, 0, { slide: 0.5, attack: 0.004 }],
+    [520, 0.07, 'sine', 0.05, 0.01, { slide: 0.8 }],
+  ], noise: { dur: 0.08, gain: 0.12, freq: 1100, type: 'bandpass', sweep: 300, q: 0.9 } },
 };
 // 两首深海氛围乐句：超低频持续音 + 缓慢心跳/龙骨脉冲 + 远钟，不用高频琶音。
 const P25_PHRASES = {
@@ -235,8 +253,9 @@ const P25_PHRASES = {
       [55.0, 10.5, 'triangle', 0.02, 0.1, { attack: 2.8 }],
       [73.42, 9.0, 'sine', 0.016, 0.6, { attack: 2.2 }],
       [110.0, 7.0, 'sine', 0.008, 1.6, { attack: 3.0 }],
-      [146.83, 5.4, 'sine', 0.009, 2.2, { attack: 0.5 }],
-      [220.0, 4.0, 'sine', 0.004, 2.7, { attack: 0.7 }],
+      [146.83, 5.4, 'sine', 0.018, 2.2, { attack: 0.5 }],
+      [220.0, 4.0, 'sine', 0.011, 2.7, { attack: 0.7 }],
+      [293.66, 3.2, 'sine', 0.007, 3.0, { attack: 0.9 }],
       [64.0, 0.3, 'sine', 0.045, 4.1, { slide: 0.55, attack: 0.02 }],
       [57.0, 0.28, 'sine', 0.03, 4.52, { slide: 0.6, attack: 0.02 }],
       [64.0, 0.3, 'sine', 0.036, 6.9, { slide: 0.55, attack: 0.02 }],
@@ -251,7 +270,8 @@ const P25_PHRASES = {
       [65.41, 9.6, 'triangle', 0.02, 0.12, { attack: 2.3 }],
       [87.31, 8.2, 'sine', 0.013, 0.8, { attack: 2.0 }],
       [98.0, 6.2, 'triangle', 0.013, 1.4, { attack: 2.6 }],
-      [130.81, 4.8, 'sine', 0.006, 2.0, { attack: 1.8 }],
+      [130.81, 4.8, 'sine', 0.013, 2.0, { attack: 1.8 }],
+      [196.0, 3.6, 'sine', 0.007, 2.4, { attack: 1.6 }],
       [68.0, 0.55, 'sine', 0.052, 2.4, { slide: 0.45, attack: 0.025 }],
       [58.0, 0.42, 'sine', 0.034, 4.3, { slide: 0.55, attack: 0.025 }],
       [68.0, 0.55, 'sine', 0.042, 5.9, { slide: 0.45, attack: 0.025 }],
@@ -259,13 +279,14 @@ const P25_PHRASES = {
     noise: { dur: 6.4, gain: 0.013, freq: 95, type: 'lowpass', sweep: 52, delay: 0.2 },
   },
 };
-function p25SynthGraph(s, graph, isMusic) {
+function p25SynthGraph(s, graph, isMusic, priority = false) {
   if (!s || !s.ok || !s.ctx || !s._tone) return false;
   if (s._bgPaused) return false;
   if (isMusic) { if (!s.musicOn) return false; }
   else if (!s.sfxOn || s.sfxVol <= 0.001) return false;
   try {
-    const base = isMusic ? { bus: s.musicGain } : { track: 'sfx' };
+    // priority=true：打击冲击声不占用 sfx 声部配额，避免低画质 8 声部时被其他音效挤掉（用户反馈命中没声音）
+    const base = isMusic ? { bus: s.musicGain } : (priority ? { bus: s.sfxGain } : { track: 'sfx' });
     for (const e of graph.seq || []) {
       const f = e[0], d = e[1], ty = e[2], g = e[3], del = e[4] || 0, extra = e[5] || {};
       s._tone(f, ty, d, g, { ...base, ...extra, delay: del });
@@ -297,6 +318,33 @@ function installAudio() {
   }
   Sound.prototype.play = function p25Play(name, opts = {}) {
     if (this && this.ok) p25EnsureTone(this);
+    // 打击音效回归：基础武器/旧武器的 hit 事件此前只剩 17ms 的极轻噪声，实战几乎听不见。
+    // 这里统一替换为低中频“打到肉”的冲击声（普通/重击两档），每次命中都清晰可闻但不刺耳。
+    if (name === 'hit') {
+      if (!this.ok || this._bgPaused || !this.sfxOn || this.sfxVol <= 0.001) return;
+      const o = opts || {};
+      const heavy = o.target === 'boss' || o.target === 'elite' || !!o.crit;
+      const key = heavy ? 'heavy' : 'normal';
+      const graph = HIT_IMPACTS[key];
+      const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+      const last = this._p25ImpactLast || (this._p25ImpactLast = {});
+      if (last[key] != null && now - last[key] < graph.throttle) return;
+      last[key] = now;
+      const played = p25SynthGraph(this, graph, false, true);
+      if (played) { this._p25HitSfx = (this._p25HitSfx || 0) + 1; this._p25LastCue = { name: 'p25_impact_' + key, at: Date.now() }; }
+      return;
+    }
+    if (name === 'kill') {
+      if (!this.ok || this._bgPaused || !this.sfxOn || this.sfxVol <= 0.001) return;
+      const graph = HIT_IMPACTS.kill;
+      const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+      const last = this._p25ImpactLast || (this._p25ImpactLast = {});
+      if (last.kill != null && now - last.kill < graph.throttle) return;
+      last.kill = now;
+      const played = p25SynthGraph(this, graph, false, true);
+      if (played) { this._p25KillSfx = (this._p25KillSfx || 0) + 1; this._p25LastCue = { name: 'p25_impact_kill', at: Date.now() }; }
+      return;
+    }
     if (typeof name === 'string' && name.indexOf('p25_') === 0) {
       if (P25_PHRASES[name]) {
         if (!this.ok || this._bgPaused || !this.musicOn) return;
@@ -373,6 +421,31 @@ function ensureGuixuRegion(ws) {
     }
     if (any && g.state === 'unknown') g.state = 'located';
   } catch (e) {  }
+}
+// 屏幕稳定：用户反馈命中时屏幕一抽一抽（相机抖动/冲击/缩放脉冲叠加）。P25 全程关闭相机抖动与 punch，
+// 打击反馈只落在敌人闪白、局部命中环、伤害数字与冲击音上，画面不抽动。
+function installStableCamera() {
+  if (Game.prototype._p25StableCam) return;
+  Game.prototype._p25StableCam = true;
+  const calm = (cam) => {
+    if (!cam) return;
+    cam.shake = 0; cam.kickX = 0; cam.kickY = 0; cam.punchK = 0;
+  };
+  const origUpdate = Game.prototype.update;
+  Game.prototype.update = function p25StableCamUpdate(dt) {
+    const r = origUpdate.apply(this, arguments);
+    const cam = this.camera;
+    if (cam) {
+      if (!cam._p25Calm) {
+        cam._p25Calm = true;
+        cam.addShake = function () { return this; };
+        cam.addKick = function () { return this; };
+        cam.punch = function () { return this; };
+      }
+      calm(cam);
+    }
+    return r;
+  };
 }
 function installWorldSave() {
   const origReload = WorldSave.prototype.reload;
@@ -1197,4 +1270,5 @@ export function p25OnHitExtra(g, p, x, y) {
   }
 }
 
-export { P25_IMG, ensureGuixuRegion, installImages, installAudio, installWorldSave, installMenuAndShips, hitRect, mapStyleOf, readJson, writeJson, REFIT_KEY, PROG_KEY, EXP_KEY };
+export const P25_HIT_IMPACTS = HIT_IMPACTS;
+export { P25_IMG, ensureGuixuRegion, installImages, installAudio, installStableCamera, installWorldSave, installMenuAndShips, hitRect, mapStyleOf, readJson, writeJson, REFIT_KEY, PROG_KEY, EXP_KEY };

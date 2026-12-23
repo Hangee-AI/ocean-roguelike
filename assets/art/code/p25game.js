@@ -169,6 +169,18 @@ function p25Damage(g, p, f, dmg, src, opts = {}) {
   if (f.p25Mimic && !f.p25Revealed) { f.p25Revealed = 1; f.p25MimicBreak = 0.6; mult = 1; real = Math.max(real, Math.round(dmg)); }
   let killed = false;
   f.hp -= real; f.hitFlash = 1;
+  // 局部打击反馈（不晃屏）：暖金命中环 + 普通敌鱼小幅受击后挫，让每一发都有“打到了”的实感
+  if (!f.boss) {
+    try {
+      const sp = p && p.ship; if (sp) {
+        const kx = f.x - sp.x, ky = f.y - sp.y, kd = hyp(kx, ky) || 1;
+        const kb = f.knockImmune ? 0 : Math.min(3.2, 1.2 + real * 0.04);
+        f.x += (kx / kd) * kb; f.y += (ky / kd) * kb;
+        const mm = g.mapGen && g.mapGen.map; if (mm) { f.x = Math.max(8, Math.min(mm.width - 8, f.x)); f.y = Math.max(8, Math.min(mm.height - 8, f.y)); }
+      }
+    } catch (e) {  }
+  }
+  p25Ring(g, f.x, f.y, killed ? 30 : 16, killed ? '#ffcf7a' : '#ffe7b8', killed ? 0.28 : 0.15, { width: killed ? 2.4 : 1.8 });
   if (f.affix === 'frostbind' && !(f.p25FrostCd > 0)) { f.p25FrostCd = 2.8; p25AddZone(g, p, { type: 'frost', x: f.x, y: f.y, r: 48, t: 2.4, tick: 0.5, dmg: 0, slow: 0.42, color: '#a8e6ff' }); }
   const ev = g.events || (g.events = []);
   if (f.hp <= 0) {
@@ -734,17 +746,11 @@ function installGame() {
     }
     return origStart.apply(this, arguments);
   };
-  // 打击卡顿 P0：彻底取消命中冻结帧（hitstop 始终为 0），改用镜头轻推 + 伤害字/环反馈
+  // 打击卡顿 P0：彻底取消命中冻结帧（hitstop 始终为 0），同时不做任何镜头抖动/缩放脉冲（屏幕保持稳定）。
+  // 打击反馈改由敌人闪白、局部命中环/火花、伤害数字与冲击音承担。
   const origHitstop = Game.prototype._applyHitstop;
   Game.prototype._applyHitstop = function p25Hitstop(sec) {
     this.hitstop = 0; this._hitstopLock = 0;
-    try {
-      if (this.camera) {
-        const k = clamp(Number(sec) || 0, 0, 0.06);
-        if (this.camera.punch && k > 0.02) this.camera.punch(Math.min(0.012, k * 0.25));
-        if (this.camera.addShake) this.camera.addShake(Math.min(1.6, k * 38));
-      }
-    } catch (e) {  }
     return 0;
   };
   const origUpdate = Game.prototype.update;
@@ -773,6 +779,8 @@ function installGame() {
     }
     const r = origUpdate.apply(this, arguments);
     this.hitstop = 0;
+    // 屏幕不抽动：每帧渲染前清零相机位移/缩放脉冲（双保险，相机方法也已接管为无操作）
+    try { if (this.camera) { this.camera.shake = 0; this.camera.kickX = 0; this.camera.kickY = 0; this.camera.punchK = 0; } } catch (e) {  }
     if (this.scene === 'game' && !this.online) {
       try { p25AfterUpdate(this, dt); } catch (e) { if (!this._p25Err) this._p25Err = String(e && e.stack || e); }
     }

@@ -1,0 +1,66 @@
+{
+  "ok": true,
+  "errors": [],
+  "audio": {
+    "ok": true,
+    "ctxState": "running",
+    "sampleRate": 44100,
+    "live": {
+      "normal": {
+        "cue": "hit",
+        "variant": "p25_impact_normal",
+        "hitDelta": 1,
+        "killDelta": 0
+      },
+      "heavy": {
+        "cue": "hit",
+        "variant": "p25_impact_heavy",
+        "hitDelta": 1,
+        "killDelta": 0
+      },
+      "kill": {
+        "cue": "kill",
+        "variant": "p25_impact_kill",
+        "hitDelta": 0,
+        "killDelta": 1
+      }
+    },
+    "throttleDrop": true,
+    "offline": {
+      "normal": {
+        "peak": 0.0964,
+        "rms": 0.0086,
+        "throttle": 0.055
+      },
+      "heavy": {
+        "peak": 0.1218,
+        "rms": 0.0145,
+        "throttle": 0.07
+      },
+      "kill": {
+        "peak": 0.0966,
+        "rms": 0.0112,
+        "throttle": 0.065
+      }
+    }
+  },
+  "combat": {
+    "wallSec": 7.87,
+    "frames": 72,
+    "hitSfxDelta": 4,
+    "killSfxDelta": 5,
+    "lastCue": {
+      "name": "p25_hookCast",
+      "at": 1798039409337
+    },
+    "maxShake": 0,
+    "maxPunch": 0,
+    "maxKick": 0,
+    "rendersWithRings": 51,
+    "flashRenders": 5,
+    "hits": 6,
+    "kills": 5,
+    "t": 3.6333999999999955
+  },
+  "screenshot": "docs/P25/shots/p25_hit_feedback_fix.png"
+}

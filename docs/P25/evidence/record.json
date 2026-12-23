@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23 21:11:05",
+  "generatedAt": "2026-12-23 23:25:09",
   "viewport": "960x540",
   "mode": "low / headless Chromium / CDP 原始帧 20fps / H.264；战斗段为引擎逐帧时间压缩以在 60s 内展示 180s 归墟流程与渊眼 Boss；UI 段为真实滚轮与点击，无后期补画",
   "marks": [
@@ -9,15 +9,15 @@
     },
     {
       "name": "modes_top",
-      "wall": 3.84
+      "wall": 3.89
     },
     {
       "name": "modes_scroll_mid",
-      "wall": 6.55
+      "wall": 6.66
     },
     {
       "name": "modes_bottom",
-      "wall": 10.26
+      "wall": 10.28
     },
     {
       "name": "hub_refit_top",
@@ -25,16 +25,16 @@
     },
     {
       "name": "hub_refit_expand",
-      "wall": 15.79,
+      "wall": 15.74,
       "id": "tidesongBell"
     },
     {
       "name": "hub_refit_equip",
-      "wall": 16.8
+      "wall": 16.76
     },
     {
       "name": "hub_guixu",
-      "wall": 18.37
+      "wall": 18.32
     },
     {
       "name": "launch_guixu_fallback",
@@ -42,37 +42,37 @@
     },
     {
       "name": "guixu_intro",
-      "wall": 19.27,
-      "t": 19.27
+      "wall": 19.28,
+      "t": 19.28
     },
     {
       "name": "battle_start_ui",
-      "wall": 22.43
+      "wall": 22.44
     },
     {
       "name": "battle_end",
-      "wall": 48.23,
+      "wall": 48.11,
       "t": 180,
       "bossSeen": true,
       "result": true
     },
     {
       "name": "expedition_start",
-      "wall": 49.73
+      "wall": 49.61
     },
     {
       "name": "camp",
-      "wall": 53.05,
+      "wall": 52.94,
       "camp": true,
       "stage": 1,
       "style": "abyss"
     },
     {
       "name": "camp_pick",
-      "wall": 54.71,
+      "wall": 54.63,
       "ok": true,
       "chosen": "relic",
-      "text": "补给遗物 · bell"
+      "text": "补给遗物 · raft"
     }
   ],
   "errors": [],
@@ -86,18 +86,18 @@
         "ship": "ship_tidesong"
       },
       {
-        "name": "evolution",
-        "wall": 10.26,
-        "t": 79.97,
-        "n": 1
-      },
-      {
         "name": "boss_enter",
-        "wall": 18.18,
+        "wall": 18.28,
         "t": 140.02,
         "bossType": "abysseye",
         "bossHp": 310,
         "bossName": "渊眼·归墟之瞳"
+      },
+      {
+        "name": "evolution",
+        "wall": 18.29,
+        "t": 140.04,
+        "n": 1
       },
       {
         "name": "finished",
@@ -111,12 +111,12 @@
         "win": true
       }
     ],
-    "picks": 12,
+    "picks": 13,
     "evos": 1,
-    "steps": 5470,
+    "steps": 5482,
     "errors": [],
     "t": 180,
-    "kills": 512,
+    "kills": 611,
     "bossSeen": true,
     "bossP2": false,
     "bossHp": 220,
@@ -129,20 +129,22 @@
       "anchorCrab"
     ],
     "affixes": [
-      "hooker",
       "lampDraw",
+      "hooker",
       "mimic",
-      "tideHeart"
+      "sealstone",
+      "mirror"
     ],
     "evolved": [
-      "tidehook"
+      "tether"
     ],
     "weapons": {
-      "broadside": 3,
+      "broadside": 2,
+      "tether": 3,
       "compass": 1,
-      "tide": 1,
-      "tidehook": 5,
-      "tidebrand": 2
+      "tide": 2,
+      "tidehook": 3,
+      "tidebrand": 1
     }
   },
   "camp": {
@@ -153,7 +155,7 @@
   "campPick": {
     "ok": true,
     "chosen": "relic",
-    "text": "补给遗物 · bell"
+    "text": "补给遗物 · raft"
   },
   "pageErrors": {
     "page": [],
@@ -172,11 +174,11 @@
     ],
     "format": {
       "duration": "61.100000",
-      "size": "4062362",
-      "bit_rate": "531896"
+      "size": "3660880",
+      "bit_rate": "479329"
     },
-    "framesCaptured": 720,
+    "framesCaptured": 706,
     "ffmpegError": ""
   },
-  "wallSec": 68.92
+  "wallSec": 68.77
 }

@@ -85,6 +85,12 @@
 - 实机：soak 共触发 `p25Sfx=1780` 次无异常；录屏可听到低沉底噪/钟声与命中反馈；`check:audio` 88 cue / 62 调用点全部实现。
 - 局限：无真人声学仪器测得分贝/响度，仅能以代码参数、运行状态与实机回放判断；该外部测量属 BLOCKED。
 
+### 4.3 打击音追补（详见 `10-hit-feel-fix.md`）
+
+- 旧 `hit` 为 17ms/0.017 增益，且受低画质 8 声部与 0.09s 节流影响，实战几乎不可闻；现统一由 `HIT_IMPACTS` 的 normal/heavy/kill 三档低中频冲击音接管，`priority=true` 不占 sfx 声部配额，节流 0.055~0.07s。
+- 同一总线（sfxGain→highshelf 3000Hz -6.5dB→master 0.82→压缩器 -18dB/10:1）离线确定性渲染：normal peak 0.0964、heavy 0.1218、kill 0.0966；实时战斗 7.87s 命中音 4 次、击杀音 5 次、0 错误。
+- 相机稳定：`addShake/addKick/punch` 接管为空操作并每帧清零；实时战斗 72 帧 render 入口采样 `maxShake=0,maxPunch=0,maxKick=0`。
+
 ## 5. 未验证 / 降级说明
 
 - `build-gate --skip-sim`：重编译与 console 扫描 SKIPPED；未做全量模拟器回归（时间预算优先给真实浏览器验证、20 局矩阵与 30 分钟 soak）。语法/模块图已检查无缺失。

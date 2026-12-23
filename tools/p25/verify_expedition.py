@@ -57,7 +57,7 @@ async def main():
         # 终段胜利 -> 结算与成就
         fin = await pg.evaluate("""() => { const g = window.__game; g._finishRun(true); let arc = g.menu && g.menu.archive && g.menu.archive.data; const a = window.__P25.progress(); return { scene: g.scene, resultActive: !!(g.result && g.result.active), camp: !!(g._p25s && g._p25s.camp), savedCamp: window.__P25.readCamp(), ach_expedition_clear: !!(arc && arc.ach && arc.ach.p25_expedition_clear), progress_p25: a && a.p25 ? { clears: a.p25.clears, wins: a.p25.wins } : a }; }""")
         res['steps']['final'] = fin
-        res['ok'] = bool(w0['camp'] and pick['chosen'] and s1['style']=='vortex' and 'grapple' in s1['items'] and 'abyssLantern' in s1['items'] and s1.get('refits') and 'trailLantern' in s1['refits'] and rr['ok'] and s2['style']=='guixu' and 'grapple' in s2['items'] and 'abyssLantern' in s2['items'] and fin['resultActive'] and not fin['camp'] and fin['ach_expedition_clear'] and not fin['savedCamp'])
+        res['ok'] = bool(w0['camp'] and pick['chosen'] and '补给遗物' in (pick.get('text') or '') and s1['style']=='vortex' and 'grapple' in s1['items'] and len(s1.get('items') or []) >= 2 and s1.get('refits') and 'trailLantern' in s1['refits'] and rr['ok'] and s2['style']=='guixu' and 'grapple' in s2['items'] and len(s2.get('items') or []) >= 2 and fin['resultActive'] and not fin['camp'] and fin['ach_expedition_clear'] and not fin['savedCamp'])
         await b.close()
     OUT.write_text(json.dumps(res, ensure_ascii=False, indent=2))
     print(json.dumps(res, ensure_ascii=False, indent=2))

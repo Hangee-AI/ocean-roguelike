@@ -7,7 +7,7 @@ import { JOURNAL } from '../../../js/narrative.js';
 import { CONTRACT_ORDER } from '../../../js/contracts.js';
 import { RUN_EVENTS } from '../../../js/content.js';
 import { P25_DATA, P25_REFITS, P25_REFIT_ORDER, P25_ITEMS, P25_ENEMIES, P25_AFFIXES, P25_CONTRACTS, P25_SHIPS, P25_WEAPONS, P25_EVOS } from './p25data.js';
-import { installImages, installAudio, installWorldSave, installMenuAndShips, p25ImagesReady, p25AudioUpdate, P25_SFX, P25_MUSIC, p25GameState, p25Equipped, p25ToggleRefit, p25Progress, P25_EXP_MAPS, p25NoteProgress } from './p25core.js';
+import { installImages, installAudio, installStableCamera, installWorldSave, installMenuAndShips, p25ImagesReady, p25AudioUpdate, P25_SFX, P25_MUSIC, p25GameState, p25Equipped, p25ToggleRefit, p25Progress, P25_EXP_MAPS, p25NoteProgress } from './p25core.js';
 import { installGameHooks, p25CampContinue, p25CampPick, p25CampExit, p25ResumeExpedition, readCamp, p25Seen, p25UnlockedAch } from './p25game.js';
 import { P25UI } from './p25ui.js';
 
@@ -21,6 +21,7 @@ export const P25_INFO = {
 export function installP25() {
   installImages();
   installAudio();
+  installStableCamera();
   installWorldSave();
   installMenuAndShips();
   installGameHooks();

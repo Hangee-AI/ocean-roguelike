@@ -8,11 +8,11 @@
 
 | 用户要求 | 本轮结论 |
 |---|---|
-| 攻击不要卡帧、要流畅、打击手感好 | P25 路径 `hitstop` 恒 0；命中即时伤害数字/闪白/火花/低频音；30 分钟 soak 顶层 0 错误，heap 24.75→24.33 MB，renderMs p95 均值 34.2ms（无头环境，非真机承诺） |
+| 攻击不要卡帧、要流畅、打击手感好 | P25 路径 `hitstop` 恒 0；**追补修复**：命中/击杀统一低中频冲击音（压缩器后峰值 0.096/0.122/0.097），相机抖动/缩放脉冲全部清零（实时战斗 maxShake=0/maxPunch=0/maxKick=0），改由闪白+局部命中环+小幅受击后挫反馈；详见 `10-hit-feel-fix.md`、`evidence/hit_feel.json`。30 分钟 soak 顶层 0 错误，heap 24.75→24.33 MB，renderMs p95 均值 34.2ms（无头环境，非真机承诺） |
 | 升级优化特效、光圈光线；怪物有逻辑、有辨识度 | 4 新敌（反射/拖拽/增幅/吞光）独立轮廓与读招；渊眼 4 招分阶段与潮汐预警圈/光效；新词缀、舰装、遗物均带触发光圈/光线，冷暗海低饱和；V2/V4/V9 实测 |
 | 地图里的东西第一次出现要有说明 | `p25_seen_v1` 去重；海图阻塞卡、敌/词缀/Boss 非阻塞 6 秒自动卡、前 3 次升级至少 1 张 P25 卡；V2 `discovery_first`、V8 `p25_guixu_intro_card.png`、`05-discovery.md` |
 | 不要密铺小字、要滚动/滑动/点击展开、发售级克制排版 | B「长夜灯下」大卡：模式 9 张单列大卡+滚动条+启航大按钮；舰装坞单列大卡滚动+点击展开+装备；图鉴/手记沿用 B 滚动与展开；4 分辨率（含 844×390 与 390×844 竖屏）24 张实机截图目检无密铺无裁切 |
-| 音效太吵、没有压迫感 | 2 首低频暗海氛围曲（36.7Hz/43.65Hz 持续音+心跳+远钟+低通噪声）；全局 highshelf 3000Hz -6.5dB；旧音乐/环境层 duck；16 音效全正弦/三角+低通噪声、带节流、峰值 ≤0.105、无锯齿方波；soak `p25Sfx=1780` |
+| 音效太吵、没有压迫感 | 2 首低频暗海氛围曲（36.7Hz/43.65Hz 持续音+心跳+远钟+低通噪声）；全局 highshelf 3000Hz -6.5dB；旧音乐/环境层 duck；16 音效全正弦/三角+低通噪声、带节流、无锯齿方波；**追补**：`hit`/`kill` 改走独立 `HIT_IMPACTS` 冲击音并绕过 sfx 8 声部上限，P25 武器开火补中频泛音，修复实战没打击音；soak `p25Sfx=1780` |
 | 保留 B 长夜灯、新字体、现有命中反馈与音效；不恢复旧 UI | 保留；`check:old_style` UI 范围 0 命中，`check:fonts` 0 缺字，`check:audio` 88 cue/62 调用点 PASS；旧内容不删（`02-content-ledger.md`） |
 
 ## 2. P25-01 ~ P25-28 逐项状态表
@@ -31,7 +31,7 @@
 | P25-08 | 渊眼美术演出 | DONE | `assets/art/p25/boss/`（2 态）+ 预警圈/光效 | V2 阶段/招式触发；`shots/p25_boss_abysseye_p1.png`、`p25_boss_abysseye_p2.png`、`p25_boss_kill.png`；V8 战斗图 |
 | P25-09 | 潮鸣号/鲸骨号规则 | DONE | `p25data.js` 船定义与规则 `tidesong_bell/whalebone_volley`、`p25core/game` | V4 counts.ships=7；V6 矩阵覆盖 7 船；成就 `p25_tidesong_win`/`p25_whalebone_win` 存在 |
 | P25-10 | 两船美术与船坞 | DONE | `assets/art/p25/ship/`、准备面板 7 船分页、船坞展示 | V8 `p25_menu_*.png`、`p25_hub_refit_*.png`；`verify_icons` 船体图加载 |
-| P25-11 | 引潮钩/刻潮弩与 2 进化 | DONE | `p25data.js P25_WEAPONS/P25_EVOS`、`p25game.js p25WeaponTick` | V6 `evolutions` 含 `tidehook/tidebrand`；V9 `evolved=[tidehook]`；V4 图鉴条目 |
+| P25-11 | 引潮钩/刻潮弩与 2 进化 | DONE | `p25data.js P25_WEAPONS/P25_EVOS`、`p25game.js p25WeaponTick` | V6 `evolutions` 含 `tidehook/tidebrand`；V9 `evolved=[tether]`；V4 图鉴条目 |
 | P25-12 | 武器美术/特效 + 旧 P2 图标补齐 | DONE | `assets/art/p25/icons|items/`、特效绘制 | V7 `p25ImgCount=64,imagesReady=64`；20 项旧图标（6 武器+6 evo+8 hull）全 `inP25_IMG` 且 loaded |
 | P25-13 | 十件遗物 | DONE | `p25data.js P25_ITEMS`、`p25game.js grantRandomRelic/p25UseItem` | V4 `relics_ok=true`，10 件 effect true；V6 10 件均被覆盖生效 |
 | P25-14 | 三条事件链 + 五个契约 | DONE | `p25data.js RUN_EVENTS`、`p25game.js installContracts` | V4 3 链各 3 幕×2 选项、终幕 `chainDone`、`ok=true`；5 契约在 V6 覆盖，契约/成就/图鉴注册齐全 |
@@ -48,7 +48,7 @@
 | P25-25 | 平衡矩阵 | DONE（口径说明） | `tools/p25/matrix_runs.py`、`docs/P25/07-balance-matrix.md` | 20 局 19 胜 1 负、errors=0，覆盖 7 船 6 图 5 契约 15 舰装 10 遗物 4 敌 6 词缀；≥3 流派；bot 非真人 |
 | P25-26 | 性能包体与分包 | DONE | `server/package-check.mjs`、`tools/pack-audit.mjs`、`docs/P25/08-perf-package.md` | 主包 4,186,596/4,194,304 B（余 7,708 B）；分包 232 文件 15.06 MB；全门禁 PASS；30 分钟 soak PASS（含口径说明） |
 | P25-27 | 存档迁移与兼容 | DONE | `p25core.js installWorldSave/readJson/writeJson`、`p25game.js captureCarry/readCamp` | V5 A/B/C/D 全 PASS：旧档补 guixu 保留旧进度、坏 JSON 回落默认可开局、截断档 `__prev` 恢复、舰装/进度/成就跨 reload 保持 |
-| P25-28 | 最终包实机展示 | DONE（口径说明） | `docs/P25/shots/` 24 张 + 新旧专项图、`docs/P25/video/p25_60s_gameplay.mp4` | `shots.json` ok true n=24；`record.json` 61.1s/720 帧/errors=[]；见 §3、§6 |
+| P25-28 | 最终包实机展示 | DONE（口径说明） | `docs/P25/shots/` 24 张 + 新旧专项图、`docs/P25/video/p25_60s_gameplay.mp4` | `shots.json` ok true n=24；`record.json` 61.1s/706 帧/errors=[]；见 §3、§6 |
 
 ## 3. 自测数据速览
 
@@ -65,7 +65,7 @@
 | 分包 | 232 文件 15.06 MB；P25 新增 `assets/art/p25/` 62 文件 约 6.5 MB，lazy |
 | 静态门禁 | package-check / pack-audit / build-gate(--skip-sim) / check:text / assets:check / check:fonts / check:audio / check:p20-guards / check_ui_clean / check_old_style / dead_audit 全 PASS |
 | 截图 | 4 分辨率 × 6 场景 = 24 张；`shots.json ok=true, errors=[]` |
-| 录屏 | 61.1s、960×540、20fps H.264、4,062,362 B、720 帧、`errors=[]`；内容见 06 §2 V9 |
+| 录屏 | 61.1s、960×540、20fps H.264、3,660,880 B、706 帧、`errors=[]`；内容见 06 §2 V9 |
 
 ## 4. 截图与录屏（真实交付物）
 
@@ -101,8 +101,8 @@
 - 入口接线（主包极小改动）：`game.js`、`js/game.js`、`js/actions.js`、`js/archive.js`、`js/content.js`、`js/longline.js`、`js/mapgen.js`、`js/menu.js`、`js/modes.js`、`js/result.js`、`js/runEvents.js`、`js/ship.js`、`js/worldgame.js`、`tools/pack-audit.mjs`。
 - P25 代码（分包）：`assets/art/code/p25.js`、`p25data.js`、`p25core.js`、`p25game.js`、`p25ui.js`。
 - P25 素材（分包）：`assets/art/p25/{boss,ship,enemy,icons,refit,items}/` 共 62 文件。
-- 工具：`tools/p25/{verify_expedition,verify_boss,verify_kraken,verify_systems,verify_saves,verify_icons,matrix_runs,shots_p25,record_p25,soak_wall}.py`。
-- 文档：`docs/P25/{00-content-bible,01-refit-rules,02-content-ledger,03-modes-rules,05-discovery,06-integration-report,07-balance-matrix,08-perf-package,09-final-report}.md`。
-- 证据：`docs/P25/evidence/{expedition_flow,boss_guixu,coop_kraken,systems,saves,matrix_runs,soak_wall,shots,record,icons}.json`。
+- 工具：`tools/p25/{verify_expedition,verify_boss,verify_kraken,verify_systems,verify_saves,verify_icons,verify_hit_feel,matrix_runs,shots_p25,record_p25,soak_wall}.py`。
+- 文档：`docs/P25/{00-content-bible,01-refit-rules,02-content-ledger,03-modes-rules,05-discovery,06-integration-report,07-balance-matrix,08-perf-package,09-final-report,10-hit-feel-fix}.md`。
+- 证据：`docs/P25/evidence/{expedition_flow,boss_guixu,coop_kraken,systems,saves,matrix_runs,soak_wall,shots,record,icons,hit_feel}.json`。
 - 截图/录屏：`docs/P25/shots/*.png`、`docs/P25/video/p25_60s_gameplay.mp4`。
 - 未提交任何临时脚本、`/tmp` 文件、`__pycache__`、PAT 或凭据；文档不改动主包运行时代码。

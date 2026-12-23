@@ -31,7 +31,7 @@
     "campPick": {
       "ok": true,
       "chosen": "relic",
-      "text": "补给遗物 · abyssLantern",
+      "text": "补给遗物 · frostPearl",
       "stage": 1
     },
     "continue1": {
@@ -44,7 +44,7 @@
       "stage": 1,
       "items": [
         "grapple",
-        "abyssLantern"
+        "frostPearl"
       ],
       "weapons": [
         "broadside",
@@ -62,7 +62,7 @@
       "savedStage": 2,
       "savedItems": [
         "grapple",
-        "abyssLantern"
+        "frostPearl"
       ],
       "scene": "menu",
       "savedAfter": true
@@ -78,7 +78,7 @@
       "stage": 2,
       "items": [
         "grapple",
-        "abyssLantern"
+        "frostPearl"
       ],
       "weapons": [
         "broadside",
