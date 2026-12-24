@@ -228,11 +228,11 @@ export const WEAPON_LORE_SHORT = {
   trawl: '拖网收束',
   depthcharge: '远投震爆',
   whaleoil: '喷油回火',
-  cleaver: '蓄势横扫',
+  cleaver: '横扫与回斩',
   tether: '钉身易伤',
   ricochet: '潮印连锁',
   frostlance: '船头贯列挂霜',
-  tidestele: '落碑镇潮聚杀',
+  tidestele: '落碑减速冻结',
 };
 
 
@@ -855,11 +855,11 @@ export const P18_CATALOG = [
   { group: 'weapons', id: 'trawl', name: '拖网', role: '武器', rule: '沿航迹拖网兜鱼', time: '首个升级面板起可出（新档前三局优先出现）' },
   { group: 'weapons', id: 'depthcharge', name: '深水炸弹', role: '武器', rule: '船头远投定点爆', time: '首个升级面板起可出（新档前三局优先出现）' },
   { group: 'weapons', id: 'whaleoil', name: '鲸油喷筒', role: '武器', rule: '喷油减速待火点燃', time: '首个升级面板起可出（新档前三局优先出现）' },
-  { group: 'weapons', id: 'cleaver', name: '斩浪斧', role: '武器', rule: '蓄势横扫，冲刺追加回斩', time: '首个升级面板起可出（新档前三局优先出现）' },
+  { group: 'weapons', id: 'cleaver', name: '斩浪斧', role: '武器', rule: '横扫船头前方敌人，冲刺后追加一次回斩', time: '首个升级面板起可出（新档前三局优先出现）' },
   { group: 'weapons', id: 'tether', name: '缚潮索', role: '武器', rule: '系留拖拽，拖鱼撞群', time: '首个升级面板起可出（新档前三局优先出现）' },
   { group: 'weapons', id: 'ricochet', name: '回潮刃', role: '武器', rule: '弹射烙印，死亡连锁', time: '首个升级面板起可出（新档前三局优先出现）' },
   { group: 'weapons', id: 'frostlance', name: '霜铳', role: '武器', rule: '船头直线贯穿，挂霜碎冰', time: '首个升级面板起可出（新构筑方向可遇）' },
-  { group: 'weapons', id: 'tidestele', name: '镇潮碑', role: '武器', rule: '船头落碑，圈内拖慢再镇住', time: '首个升级面板起可出（新构筑方向可遇）' },
+  { group: 'weapons', id: 'tidestele', name: '镇潮碑', role: '武器', rule: '在船头砸下镇潮碑：范围内敌人减速，碑碎时短暂冻结', time: '首个升级面板起可出（新构筑方向可遇）' },
   { group: 'evolutions', id: '深渊拖网', name: '深渊拖网', role: '进化', rule: '网更宽兜鱼收心', time: '约 1:00–1:30（拖网 Lv2 + 潮汐共鸣 Lv1）' },
   { group: 'evolutions', id: '连环震爆', name: '连环震爆', role: '进化', rule: '双弹齐投范围更大', time: '约 1:00–1:30（深水炸弹 Lv2 + 破浪龙骨 Lv1）' },
   { group: 'evolutions', id: '燃海鲸油', name: '燃海鲸油', role: '进化', rule: '喷更远一次两滩', time: '约 1:00–1:30（鲸油喷筒 Lv2 + 渔网 Lv1）' },
