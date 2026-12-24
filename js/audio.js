@@ -15,7 +15,7 @@ const BIOMES = ['reef', 'ice', 'village', 'graveyard', 'trench'];
 const BOSS_KEYS = ['reef', 'ice', 'village', 'graveyard', 'trench'];
 
 const HIT_VOICES = {
-  cannon: { f: 520, wave: 'triangle', dur: 0.05, noise: 2200, filter: 'highpass', q: 0.8 },
+  cannon: { f: 392, wave: 'triangle', dur: 0.055, noise: 900, filter: 'bandpass', q: 1.2 },
   lightning: { f: 1500, wave: 'sawtooth', dur: 0.07, noise: 3400, filter: 'highpass', q: 0.7 },
   fire: { f: 360, wave: 'sawtooth', dur: 0.08, noise: 1100, filter: 'bandpass', q: 1.2 },
   dolphin: { f: 980, wave: 'sine', dur: 0.06, noise: 2600, filter: 'highpass', q: 0.8 },
@@ -35,7 +35,7 @@ const HIT_VOICES = {
   ricochet: { f: 880, wave: 'triangle', dur: 0.06, noise: 2600, filter: 'highpass', q: 1.1 },
   storm: { f: 160, wave: 'sawtooth', dur: 0.12, noise: 1500, filter: 'bandpass', q: 1.3 },
   ram: { f: 125, wave: 'square', dur: 0.08, noise: 500, filter: 'lowpass', q: 0.6 },
-  cannonBranch: { f: 210, wave: 'triangle', dur: 0.11, noise: 1700, filter: 'bandpass', q: 1.4 },
+  cannonBranch: { f: 240, wave: 'triangle', dur: 0.1, noise: 720, filter: 'lowpass', q: 0.9 },
   chargeBranch: { f: 240, wave: 'triangle', dur: 0.10, noise: 1100, filter: 'bandpass', q: 1.0 },
   beaconBranch: { f: 880, wave: 'triangle', dur: 0.06, noise: 2800, filter: 'bandpass', q: 1.6 },
   dolphinBranch: { f: 1160, wave: 'sine', dur: 0.06, noise: 3100, filter: 'highpass', q: 0.8 },
@@ -47,14 +47,14 @@ const HIT_VOICES = {
 };
 
 const FAMILY_VOICES = {
-  broadside: { f: 520, wave: 'triangle', dur: 0.07, noise: 1900, filter: 'lowpass', q: 0.8, gain: 1.0 },
+  broadside: { f: 392, wave: 'triangle', dur: 0.06, noise: 900, filter: 'bandpass', q: 1.2, gain: 1.0 },
   ram: { f: 128, wave: 'square', dur: 0.12, noise: 520, filter: 'lowpass', q: 0.65, gain: 1.15 },
   area: { f: 780, wave: 'sine', dur: 0.08, noise: 2400, filter: 'bandpass', q: 1.5, gain: 0.85 },
   control: { f: 340, wave: 'triangle', dur: 0.1, noise: 980, filter: 'bandpass', q: 1.8, gain: 0.9 },
   chain: { f: 1480, wave: 'sawtooth', dur: 0.075, noise: 3600, filter: 'highpass', q: 0.7, gain: 0.95 },
   summon: { f: 980, wave: 'sine', dur: 0.09, noise: 2500, filter: 'highpass', q: 0.8, gain: 0.9 },
-  lightCannon: { f: 560, wave: 'triangle', dur: 0.06, noise: 2100, filter: 'highpass', q: 0.8, gain: 0.95 },
-  heavyCannon: { f: 180, wave: 'triangle', dur: 0.12, noise: 1400, filter: 'bandpass', q: 1.2, gain: 1.15 },
+  lightCannon: { f: 392, wave: 'triangle', dur: 0.06, noise: 900, filter: 'bandpass', q: 1.2, gain: 0.95 },
+  heavyCannon: { f: 240, wave: 'triangle', dur: 0.1, noise: 720, filter: 'lowpass', q: 0.9, gain: 1.05 },
 };
 
 const FAMILY_OF_SRC = {
@@ -1051,25 +1051,22 @@ export class Sound {
       case 'cannon':
       case 'heavyCannon':
       case 'cannonBranch': {
+        // 新战斗音色「湿润炮口」：低频圆润下潜 + 三角铜管中频 + 低通海雾，不使用方波/尖高频。
         const heavy = name !== 'cannon' || !!opts.branch || !!opts.heavy;
+        const pan = rnd(-0.07, 0.07);
         if (heavy) {
           if (!this._can('heavyCannon', 0.11)) return;
-          this._tone(64 * rnd(0.95, 1.05), 'sine', 0.26, 0.11 * rnd(0.92, 1.06), { ...sfx, slide: 0.36 });
-          this._tone(96, 'triangle', 0.18, 0.04, { ...sfx, slide: 0.52, delay: 0.01 });
-          this._noise(0.22, 0.10 * rnd(0.9, 1.08), 520, 'lowpass', { ...sfx, sweep: 120, q: 0.8 });
-          if (!this.low) {
-            this._noise(0.06, 0.04, 1800, 'bandpass', { ...sfx, q: 1.6, sweep: 900 });
-            this._tone(210, 'square', 0.1, 0.018, { ...sfx, delay: 0.02, slide: 0.7 });
-          }
+          this._tone(62 * rnd(0.95, 1.05), 'sine', 0.24, 0.06, { ...sfx, slide: 0.48, attack: 0.006, pan });
+          this._tone(168 * rnd(0.96, 1.04), 'triangle', 0.125, 0.016, { ...sfx, slide: 0.62, attack: 0.006, pan });
+          this._noise(0.22, 0.034, 520, 'lowpass', { ...sfx, sweep: 150, q: 0.7, pan });
+          if (!this.low) this._noise(0.05, 0.008, 1350, 'bandpass', { ...sfx, delay: 0.005, sweep: 700, q: 1.3, pan });
         } else {
-          if (!this._can('cannon', 0.055)) return;
-          const f = 112 * rnd(0.95, 1.05);
-          this._tone(f, 'sine', 0.13, 0.075 * rnd(0.92, 1.06), { ...sfx, slide: 0.44 });
-          this._noise(0.11, 0.075 * rnd(0.9, 1.08), 980, 'lowpass', { ...sfx, sweep: 280, q: 0.7 });
-          if (!this.low) {
-            this._noise(0.03, 0.035, 3400, 'highpass', sfx);
-            this._tone(f * 2.1, 'triangle', 0.05, 0.02, sfx);
-          }
+          if (!this._can('cannon', 0.095)) return;
+          const f = 104 * rnd(0.95, 1.05);
+          this._tone(f, 'sine', 0.15, 0.048, { ...sfx, slide: 0.5, attack: 0.005, pan });
+          this._tone(f * 2.23, 'triangle', 0.075, 0.013, { ...sfx, slide: 0.64, attack: 0.005, pan });
+          this._noise(0.135, 0.024, 760, 'lowpass', { ...sfx, sweep: 230, q: 0.7, pan });
+          if (!this.low) this._noise(0.032, 0.0055, 1500, 'bandpass', { ...sfx, delay: 0.004, sweep: 800, q: 1.2, pan });
         }
         break;
       }
@@ -1077,7 +1074,7 @@ export class Sound {
         // 长夜灯下 · 命中音收敛：由「高频噪声爆点」改为克制的闷木/绒布敲击——
         // 更短的衰减、更低的能量、更宽的节流间隔；让炮口/雷击/撞角等主音色占节奏位，
         // 命中只在耳侧留一个轻轻的"答"，不再盖住 BGM 与发射节奏。
-        if (!this._can('hit', 0.075)) return;
+        if (!this._can('hit', 0.09)) return;
         const src = opts.src || 'cannon';
         const target = opts.target || '';
         if (target === 'boss') {
@@ -1095,13 +1092,14 @@ export class Sound {
         const fk = opts.family === 'chain' || src === 'lightning' || src === 'ricochet' ? 1.25 : 1;
         if (v) {
           const g = v.gain || 1;
-          const dur = Math.min(0.036, v.dur * 0.6);
-          this._noise(dur, 0.017 * g * fk * rnd(0.86, 1.08), (v.noise || 1400) * 0.58 * rnd(0.9, 1.14), 'bandpass',
-            { ...sfx, q: Math.max(1.3, (v.q || 0.8) + 0.5) });
-          if (!this.low) this._tone(v.f * 0.46 * rnd(0.94, 1.06), 'sine', 0.042, 0.0068 * g * fk, { ...sfx, slide: 0.74 });
+          const dur = Math.min(0.05, Math.max(0.036, v.dur * 0.72));
+          const nf = v.filter === 'bandpass' ? (v.noise || 900) : (v.noise || 1400) * 0.55;
+          this._noise(dur, 0.011 * g * fk * rnd(0.86, 1.08), nf * rnd(0.9, 1.14), v.filter === 'bandpass' ? 'bandpass' : 'lowpass',
+            { ...sfx, q: Math.max(1.1, (v.q || 0.8) + 0.35) });
+          if (!this.low) this._tone(Math.min(520, v.f * 0.62) * rnd(0.94, 1.06), 'triangle', 0.05, 0.009 * g * fk, { ...sfx, slide: 0.72 });
         } else {
-          this._noise(0.032, 0.016 * rnd(0.86, 1.08), 1050 * rnd(0.9, 1.15), 'bandpass', { ...sfx, q: 1.7 });
-          if (!this.low) this._tone(rnd(260, 420), 'sine', 0.04, 0.0062, { ...sfx, slide: 0.74 });
+          this._noise(0.036, 0.011 * rnd(0.86, 1.08), 820 * rnd(0.9, 1.15), 'bandpass', { ...sfx, sweep: 460, q: 1.25 });
+          if (!this.low) this._tone(rnd(300, 420), 'triangle', 0.05, 0.009, { ...sfx, slide: 0.72 });
         }
         break;
       }
@@ -1294,17 +1292,20 @@ export class Sound {
       }
       case 'ultimate': {
         if (!this._can('ultimate', 0.5)) return;
-        this._tone(55, 'sawtooth', 0.9, 0.075, { ...sfx, slide: 1.9 });
-        this._tone(110, 'triangle', 0.85, 0.045, { ...sfx, slide: 2.2, delay: 0.04 });
-        this._noise(0.9, 0.07, 500, 'bandpass', { ...sfx, sweep: 3200, q: 1.5 });
-        if (!this.low) this._tone(880, 'sine', 0.6, 0.024, { ...sfx, delay: 0.16, slide: 1.4 });
+        // 新「潮涌低鸣」：全低频与正弦泛音，不用锯齿波与尖扫频。
+        this._tone(66, 'sine', 0.62, 0.058, { ...sfx, slide: 0.46, attack: 0.02 });
+        this._tone(132, 'triangle', 0.44, 0.018, { ...sfx, slide: 0.6, delay: 0.02, attack: 0.02 });
+        this._noise(0.46, 0.032, 420, 'lowpass', { ...sfx, sweep: 90, q: 0.6 });
+        if (!this.low) this._tone(392, 'sine', 0.38, 0.012, { ...sfx, delay: 0.06, slide: 1.5, attack: 0.02 });
         break;
       }
       case 'kill': {
-        if (!this._can('kill', 0.06)) return;
-        const f = semiToHz(440, pick(PENTA)) * rnd(0.97, 1.03);
-        this._tone(f, 'triangle', 0.09, 0.028 * rnd(0.85, 1.1), { ...sfx, slide: 0.66 });
-        if (!this.low) this._noise(0.045, 0.022, 2000, 'highpass', sfx);
+        if (!this._can('kill', 0.085)) return;
+        // 新「沉木落水」：低鼓 + 短促中频 + 滤过噪声，不再用刺耳高频爆点。
+        const f = semiToHz(330, pick(PENTA)) * rnd(0.97, 1.03);
+        this._tone(f * 0.55, 'sine', 0.1, 0.03 * rnd(0.88, 1.08), { ...sfx, slide: 0.62, attack: 0.004 });
+        this._tone(f, 'triangle', 0.075, 0.011, { ...sfx, slide: 0.74, delay: 0.008 });
+        this._noise(0.06, 0.012, 760, 'lowpass', { ...sfx, sweep: 300, q: 0.8 });
         break;
       }
       case 'xp': {
@@ -1328,20 +1329,21 @@ export class Sound {
       }
       case 'hurt': {
         if (!this._can('hurt', 0.16)) return;
-        const f = 160 * rnd(0.9, 1.1);
+        const f = 118 * rnd(0.9, 1.1);
         const dmgK = clamp((opts.damage || 6) / 12, 0.6, 1.4);
-        this._tone(f, 'sawtooth', 0.3, 0.09 * dmgK, { ...sfx, slide: 0.42 });
-        this._noise(0.22, 0.06 * dmgK, 380, 'lowpass', { ...sfx, sweep: 150 });
-        if (!this.low) this._tone(f * 1.5, 'triangle', 0.12, 0.025, sfx);
+        this._tone(f, 'sine', 0.2, 0.05 * dmgK, { ...sfx, slide: 0.55, attack: 0.005 });
+        this._tone(f * 1.7, 'triangle', 0.11, 0.012 * dmgK, { ...sfx, slide: 0.72, attack: 0.005 });
+        this._noise(0.16, 0.022 * dmgK, 420, 'lowpass', { ...sfx, sweep: 150 });
         break;
       }
       case 'levelup': {
-        const f = 523.25;
-        this._tone(f, 'triangle', 0.18, 0.05, sfx);
-        this._tone(f * 1.25, 'triangle', 0.2, 0.05, { ...sfx, delay: 0.08 });
-        this._tone(f * 1.5, 'triangle', 0.34, 0.055, { ...sfx, delay: 0.16 });
-        this._tone(f * 2, 'sine', 0.5, 0.035, { ...sfx, delay: 0.24 });
-        this._noise(0.4, 0.012, 3200, 'highpass', { ...sfx, sweep: 6000 });
+        // 温暖的低声木管和弦，去掉刺耳的高频扫噪。
+        const f = 261.63;
+        this._tone(f, 'sine', 0.24, 0.04, { ...sfx, attack: 0.008 });
+        this._tone(f * 1.25, 'triangle', 0.26, 0.026, { ...sfx, delay: 0.06, attack: 0.008 });
+        this._tone(f * 1.5, 'sine', 0.32, 0.022, { ...sfx, delay: 0.12, attack: 0.008 });
+        this._tone(f * 2, 'sine', 0.46, 0.014, { ...sfx, delay: 0.2, attack: 0.01 });
+        this._noise(0.32, 0.008, 900, 'lowpass', { ...sfx, sweep: 500, q: 0.7 });
         break;
       }
       case 'evolve':
@@ -1352,10 +1354,10 @@ export class Sound {
         const famKey = opts.family || FAMILY_OF_SRC[kind === 'broadside' ? (br ? 'cannonBranch' : 'cannon') : kind] || '';
         const rootMap = { lightCannon: 110, heavyCannon: 98, ram: 82, area: 123.5, summon: 146.8, control: 130.8, chain: 164.8 };
         const root = rootMap[famKey] || 110;
-        this._tone(br ? root * 1.5 : root, 'sawtooth', 0.85, 0.055, { ...sfx, slide: br ? 2.0 : 2.4 });
-        this._tone(br ? root * 2.667 : root * 2, 'triangle', 0.9, 0.045, { ...sfx, slide: br ? 1.8 : 2.0, delay: 0.03 });
-        this._noise(0.85, 0.06, br ? 980 : 700, 'bandpass', { ...sfx, sweep: br ? 3400 : 2800, q: 2 });
-        this._tone(br ? 1174 : 880, 'sine', 0.75, 0.022, { ...sfx, delay: 0.18, slide: 1.5 });
+        this._tone(br ? root * 1.5 : root, 'triangle', 0.85, 0.045, { ...sfx, slide: br ? 1.7 : 1.9, attack: 0.015 });
+        this._tone(br ? root * 2.667 : root * 2, 'sine', 0.9, 0.028, { ...sfx, slide: br ? 1.55 : 1.7, delay: 0.03, attack: 0.015 });
+        this._noise(0.75, 0.032, br ? 760 : 560, 'lowpass', { ...sfx, sweep: br ? 1500 : 1200, q: 0.8 });
+        this._tone(br ? 784 : 659, 'sine', 0.62, 0.012, { ...sfx, delay: 0.18, slide: 1.3, attack: 0.02 });
         if (br) {
           this._tone(587, 'triangle', 0.6, 0.03, { ...sfx, delay: 0.12, slide: 1.4 });
           this._tone(root * 4, 'triangle', 0.5, 0.02, { ...sfx, delay: 0.26, slide: 1.3 });
