@@ -4059,6 +4059,8 @@ export class Menu {
     this._normalizeShip();
     this._shipRosterCache = this._buildShipRoster();
     this._prepFocus = Math.max(0, Math.min(this.ships.length - 1, this.selectedShip));
+    this._prepTab = 'equip';
+    this._prepWpnPage = 0;
     this._layoutPrep();
     return null;
   }
@@ -4090,103 +4092,146 @@ export class Menu {
 
   _layoutPrep() {
     const w = this.w, h = this.h;
-    const portrait = !!this._portrait;
+    const portrait = w < h * 1.05;
+    this._prepPortrait = portrait;
+    this._prepPanel = { x: 0, y: 0, w, h };
+    if (this._prepTab !== 'trip') this._prepTab = 'equip';
+    this._prepWpnPage = Math.max(0, this._prepWpnPage | 0);
+    this._prepTabs = [];
+    this._prepWeaponRects = [];
+    this._prepWpnPrev = null;
+    this._prepWpnNext = null;
+    this._prepModeRow = null;
+    this._prepCarriedBox = null;
+
+    const tiny = portrait ? h < 620 : h < 520;
+    const pad = portrait ? (w < 380 ? 10 : 14) : (tiny ? 14 : Math.max(20, Math.min(32, w * 0.024)));
+    const headH = portrait ? (h < 620 ? 46 : 66) : (h < 520 ? 48 : 76);
+    this._prepPad = pad;
+    this._prepCompact = tiny;
+    this._prepHeaderH = headH;
+
+    const cb = portrait ? 32 : 36;
+    this._prepClose = { x: w - pad - cb, y: Math.max(8, Math.round((headH - cb) / 2)), w: cb, h: cb };
+
+    const fh = portrait ? (h < 620 ? 40 : 46) : (h < 520 ? 36 : 46);
+    const footGap = tiny ? 8 : 14;
+    const footY = h - (portrait ? Math.max(10, pad) : pad) - fh;
+    this._prepFootY = footY;
+    const bw = portrait
+      ? Math.max(96, Math.min(220, (w - pad * 2 - footGap) * 0.42))
+      : Math.max(120, Math.min(190, w * 0.14));
+    this._prepGo = { x: w - pad - bw, y: footY, w: bw, h: fh, id: 'prepGo' };
+    this._prepBack = { x: this._prepGo.x - footGap - bw, y: footY, w: bw, h: fh, id: 'prepBack' };
+
     if (portrait) {
-      const side = w < 360 ? 8 : 12;
-      const p = { x: side, y: side, w: w - side * 2, h: h - side * 2 };
-      const pad = w < 360 ? 10 : 14;
-      const compact = h < 700;
-      const innerW = p.w - pad * 2;
-      this._prepPanel = p;
-      this._prepPad = pad;
-      this._prepCompact = compact;
-      this._prepClose = { x: p.x + p.w - pad - 28, y: p.y + 8, w: 28, h: 28 };
-      let y = p.y + (compact ? 12 : 18) + (compact ? 52 : 68);
-      const modeH = 44;
-      this._prepModeRow = { x: p.x + pad, y, w: innerW, h: modeH };
-      y += modeH + (compact ? 8 : 12);
-      const labelH = 16;
-      const cardsY = y + labelH;
-      const gap = w < 360 ? 5 : 7;
-      const sw = (innerW - gap * 4) / 5;
-      const shipH = compact ? 64 : 88;
-      this._prepShipRects = [];
-      for (let i = 0; i < 5; i++) {
-        this._prepShipRects.push({ x: p.x + pad + i * (sw + gap), y: cardsY, w: sw, h: shipH });
+      const contentTop = headH + 2;
+      const availH = Math.max(150, footY - footGap - contentTop);
+      const heroH = Math.max(170, Math.min(340, Math.round(availH * 0.46)));
+      const hero = { x: pad, y: contentTop, w: w - pad * 2, h: heroH };
+      this._prepHero = hero;
+      const navW = tiny ? 34 : 42;
+      const navH = tiny ? 48 : 62;
+      const artTop = hero.y + (tiny ? 40 : 72);
+      const artBottom = hero.y + hero.h - (tiny ? 42 : 64);
+      const artH = Math.max(48, artBottom - artTop);
+      this._prepShipArt = { x: hero.x + navW + 20, y: artTop, w: Math.max(60, hero.w - (navW + 20) * 2), h: artH };
+      const navY = artTop + Math.max(0, (artH - navH) * 0.45);
+      this._prepPrev = { x: hero.x + 8, y: navY, w: navW, h: navH };
+      this._prepNext = { x: hero.x + hero.w - 8 - navW, y: navY, w: navW, h: navH };
+      const ubW = tiny ? 86 : 104, ubH = tiny ? 28 : 34;
+      this._prepUse = { x: hero.x + hero.w - 14 - ubW, y: hero.y + 10, w: ubW, h: ubH };
+      this._prepStats = { x: hero.x + 8, y: hero.y + hero.h - (tiny ? 40 : 54), w: hero.w - 16, h: tiny ? 36 : 48 };
+
+      const tabY = hero.y + hero.h + (tiny ? 8 : 12);
+      const tabH = tiny ? 34 : 44;
+      const gap = 6;
+      const tw = (w - pad * 2 - gap) / 2;
+      this._prepTabs = [
+        { x: pad, y: tabY, w: tw, h: tabH, id: 'equip' },
+        { x: pad + tw + gap, y: tabY, w: tw, h: tabH, id: 'trip' },
+      ];
+      const contentY = tabY + tabH + (tiny ? 6 : 10);
+      const contentBottom = footY - (tiny ? 10 : 14);
+      const contentH = Math.max(90, contentBottom - contentY);
+      this._prepContent = { x: pad, y: contentY, w: w - pad * 2, h: contentH };
+      const headRowH = tiny ? 22 : 26;
+      const cols = 2;
+      const rows = contentH - headRowH >= 268 ? 3 : 2;
+      this._prepPageSize = cols * rows;
+      const gapW = 8, gapH = 8;
+      const gridY = contentY + headRowH;
+      const gridH = Math.max(48, contentBottom - gridY);
+      const cw = (this._prepContent.w - gapW * (cols - 1)) / cols;
+      const ch = Math.max(46, (gridH - gapH * (rows - 1)) / rows);
+      for (let i = 0; i < cols * rows; i++) {
+        const c = i % cols, r = Math.floor(i / cols);
+        this._prepWeaponRects.push({ x: pad + c * (cw + gapW), y: gridY + r * (ch + gapH), w: cw, h: ch });
       }
-      y = cardsY + shipH + (compact ? 6 : 10);
-      const detailH = compact ? 38 : 56;
-      this._prepShipDetail = { x: p.x + pad, y, w: innerW, h: detailH };
-      y += detailH + (compact ? 10 : 16);
-      const wy = y + labelH;
-      const wgap = w < 360 ? 5 : 7;
-      const ww = (innerW - wgap * 2) / 3;
-      const wh = compact ? 46 : 60;
-      this._prepWeaponRects = [];
-      for (let i = 0; i < 6; i++) {
-        this._prepWeaponRects.push({
-          x: p.x + pad + (i % 3) * (ww + wgap),
-          y: wy + Math.floor(i / 3) * (wh + wgap),
-          w: ww, h: wh,
-        });
-      }
-      y = wy + wh * 2 + wgap + (compact ? 10 : 14);
-      const footH = 48;
-      const footY = p.y + p.h - pad - footH;
-      const gapF = compact ? 8 : 12;
-      const previewH = Math.max(44, Math.min(compact ? 108 : 260, footY - gapF - y));
-      this._prepPreview = { x: p.x + pad, y, w: innerW, h: previewH };
-      const bw = (innerW - 10) / 2;
-      this._prepBack = { x: p.x + pad, y: footY, w: bw, h: footH, id: 'prepBack' };
-      this._prepGo = { x: p.x + pad + bw + 10, y: footY, w: bw, h: footH, id: 'prepGo' };
+      const navS = tiny ? 26 : 30;
+      this._prepWpnNext = { x: w - pad - navS, y: contentY + 1, w: navS, h: headRowH - 2 };
+      this._prepWpnPrev = { x: this._prepWpnNext.x - navS - 4, y: contentY + 1, w: navS, h: headRowH - 2 };
+
+      const modeH = Math.min(tiny ? 80 : 132, Math.max(74, contentH * 0.44));
+      this._prepModeRow = { x: pad, y: contentY, w: this._prepContent.w, h: modeH };
+      const cy = contentY + modeH + (tiny ? 8 : 10);
+      this._prepCarriedBox = { x: pad, y: cy, w: this._prepContent.w, h: Math.max(42, contentBottom - cy) };
       return;
     }
-    const compact = h < 560;
-    const pad = compact ? 18 : 28;
-    const pw = Math.min(w - (compact ? 32 : 64), 1080);
-    const ph = Math.min(h - (compact ? 24 : 56), compact ? 500 : 620);
-    const p = { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
-    const headH = compact ? 52 : 84;
-    const footH = compact ? 40 : 48;
-    const contentY = p.y + headH;
-    const footY = p.y + p.h - pad - footH;
-    const colGap = compact ? 16 : 28;
-    const leftW = Math.floor((pw - pad * 2 - colGap) * 0.48);
-    const rightX = p.x + pad + leftW + colGap;
-    const rightW = pw - pad * 2 - leftW - colGap;
-    this._prepPanel = p;
-    this._prepPad = pad;
-    this._prepCompact = compact;
-    this._prepClose = { x: p.x + p.w - 42, y: p.y + 10, w: 30, h: 30 };
-    this._prepModeRow = { x: rightX, y: contentY, w: rightW, h: compact ? 34 : 46 };
-    const cardsY = contentY + (compact ? 18 : 28);
-    const sgap = 6;
-    const sw = (leftW - sgap * 4) / 5;
-    const sh = compact ? 56 : 104;
-    this._prepShipRects = [];
-    for (let i = 0; i < 5; i++) {
-      this._prepShipRects.push({ x: p.x + pad + i * (sw + sgap), y: cardsY, w: sw, h: sh });
+
+    const contentTop = headH + (tiny ? 2 : 8);
+    const colGap = tiny ? 16 : Math.max(20, Math.min(34, w * 0.022));
+    const leftW = Math.floor((w - pad * 2 - colGap) * (tiny ? 0.49 : 0.54));
+    const rightX = pad + leftW + colGap;
+    const rightW = w - pad * 2 - leftW - colGap;
+    const hero = { x: pad, y: contentTop, w: leftW, h: Math.max(170, footY - footGap - contentTop) };
+    this._prepHero = hero;
+
+    const navW = tiny ? 38 : 48;
+    const navH = tiny ? 58 : 78;
+    const artTop = hero.y + (tiny ? 50 : 76);
+    const artBottom = hero.y + hero.h - (tiny ? 54 : 76);
+    const artH = Math.max(60, artBottom - artTop);
+    this._prepShipArt = { x: hero.x + navW + 24, y: artTop, w: Math.max(80, hero.w - (navW + 24) * 2), h: artH };
+    const navY = artTop + Math.max(0, (artH - navH) * 0.46);
+    this._prepPrev = { x: hero.x + 12, y: navY, w: navW, h: navH };
+    this._prepNext = { x: hero.x + hero.w - 12 - navW, y: navY, w: navW, h: navH };
+    const ubW = tiny ? 96 : 128, ubH = tiny ? 30 : 38;
+    this._prepUse = { x: hero.x + hero.w - 16 - ubW, y: hero.y + (tiny ? 10 : 16), w: ubW, h: ubH };
+    this._prepStats = { x: hero.x + 16, y: hero.y + hero.h - (tiny ? 48 : 66), w: hero.w - 32, h: tiny ? 42 : 56 };
+
+    const tabY = contentTop;
+    const tabH = tiny ? 34 : 46;
+    const gap = 8;
+    const tw = (rightW - gap) / 2;
+    this._prepTabs = [
+      { x: rightX, y: tabY, w: tw, h: tabH, id: 'equip' },
+      { x: rightX + tw + gap, y: tabY, w: tw, h: tabH, id: 'trip' },
+    ];
+    const contentY = tabY + tabH + (tiny ? 8 : 12);
+    const contentH = Math.max(90, footY - footGap - contentY);
+    this._prepContent = { x: rightX, y: contentY, w: rightW, h: contentH };
+    const headRowH = tiny ? 22 : 28;
+    const cols = tiny ? 3 : 2;
+    const rows = tiny ? 2 : 3;
+    this._prepPageSize = cols * rows;
+    const gapW = tiny ? 7 : 10, gapH = tiny ? 6 : 10;
+    const gridY = contentY + headRowH;
+    const gridH = Math.max(48, footY - footGap - gridY);
+    const cw = (rightW - gapW * (cols - 1)) / cols;
+    const ch = Math.max(44, (gridH - gapH * (rows - 1)) / rows);
+    for (let i = 0; i < cols * rows; i++) {
+      const c = i % cols, r = Math.floor(i / cols);
+      this._prepWeaponRects.push({ x: rightX + c * (cw + gapW), y: gridY + r * (ch + gapH), w: cw, h: ch });
     }
-    const dy = cardsY + sh + (compact ? 8 : 14);
-    this._prepShipDetail = { x: p.x + pad, y: dy, w: leftW, h: Math.max(80, footY - (compact ? 8 : 14) - dy) };
-    let ry = contentY + this._prepModeRow.h + (compact ? 6 : 12);
-    const wy = ry + 14;
-    const wgap = 8;
-    const ww = (rightW - wgap * 2) / 3;
-    const wh = compact ? 46 : 82;
-    this._prepWeaponRects = [];
-    for (let i = 0; i < 6; i++) {
-      this._prepWeaponRects.push({
-        x: rightX + (i % 3) * (ww + wgap),
-        y: wy + Math.floor(i / 3) * (wh + wgap),
-        w: ww, h: wh,
-      });
-    }
-    const py = wy + wh * 2 + wgap + (compact ? 8 : 14);
-    this._prepPreview = { x: rightX, y: py, w: rightW, h: Math.max(36, footY - 8 - py) };
-    const bw = compact ? 150 : 190;
-    this._prepBack = { x: p.x + p.w - pad - bw * 2 - 12, y: footY, w: bw, h: footH, id: 'prepBack' };
-    this._prepGo = { x: p.x + p.w - pad - bw, y: footY, w: bw, h: footH, id: 'prepGo' };
+    const navS = tiny ? 26 : 30;
+    this._prepWpnNext = { x: rightX + rightW - navS, y: contentY + 1, w: navS, h: headRowH - 2 };
+    this._prepWpnPrev = { x: this._prepWpnNext.x - navS - 4, y: contentY + 1, w: navS, h: headRowH - 2 };
+
+    const modeH = Math.min(tiny ? 86 : 170, Math.max(78, contentH * 0.36));
+    this._prepModeRow = { x: rightX, y: contentY, w: rightW, h: modeH };
+    const cy = contentY + modeH + (tiny ? 8 : 12);
+    this._prepCarriedBox = { x: rightX, y: cy, w: rightW, h: Math.max(42, footY - footGap - cy) };
   }
 
   _openModesFromPrep() {
@@ -4199,48 +4244,132 @@ export class Menu {
   }
 
   _prepConfirm() {
+    const roster = this._shipRoster();
+    const focus = roster[Math.max(0, Math.min(roster.length - 1, this._prepFocus))];
+    if (focus && (!focus.owned || !focus.selectable)) {
+      const ul = this._shipUnlockInfo(focus);
+      this._prepMsg = `未解锁 · ${ul.condition} · ${ul.progress}`;
+      this._lastSfx = 'ui_error';
+      return null;
+    }
+    if (focus) {
+      const idx = this.ships.findIndex((s) => s.id === focus.id);
+      if (idx >= 0) this.selectedShip = idx;
+      if (this.meta && this.meta.setShip && this.meta.shipId() !== focus.id) this.meta.setShip(focus.id);
+      try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: focus.id })); } catch (e) {  }
+    }
     this._normalizeShip();
-    const ship = this.ships[this.selectedShip];
-    if (ship && this.meta && this.meta.setShip && this.meta.shipId() !== ship.id) this.meta.setShip(ship.id);
-    if (ship) { try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) {  } }
     this.closePrep();
     this._lastSfx = 'ui_confirm';
     return 'start';
   }
 
+  _prepFocusBy(delta) {
+    const roster = this._shipRoster();
+    if (!roster.length) return;
+    this._prepFocus = (this._prepFocus + delta + roster.length) % roster.length;
+    const ship = roster[this._prepFocus];
+    if (!ship) return;
+    if (!ship.owned || !ship.selectable) {
+      const ul = this._shipUnlockInfo(ship);
+      this._prepMsg = `未解锁 · ${ul.condition} · ${ul.progress}`;
+      this._lastSfx = 'ui_error';
+      return;
+    }
+    const idx = this.ships.findIndex((s) => s.id === ship.id);
+    if (idx >= 0) this.selectedShip = idx;
+    if (this.meta && this.meta.setShip && this.meta.shipId() !== ship.id) this.meta.setShip(ship.id);
+    try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) {  }
+    this._prepMsg = `已设为在用 · ${ship.name}`;
+    this._lastSfx = 'ui_toggle';
+  }
+
+  _prepUseFocused() {
+    const roster = this._shipRoster();
+    const ship = roster[Math.max(0, Math.min(roster.length - 1, this._prepFocus))];
+    if (!ship) return;
+    if (!ship.owned || !ship.selectable) {
+      const ul = this._shipUnlockInfo(ship);
+      this._prepMsg = `未解锁 · ${ul.condition} · ${ul.progress}`;
+      this._lastSfx = 'ui_error';
+      return;
+    }
+    if (this._shipInUse(ship)) {
+      this._prepMsg = `当前在用 · ${ship.name}`;
+      this._lastSfx = 'ui_btn';
+      return;
+    }
+    const idx = this.ships.findIndex((s) => s.id === ship.id);
+    if (idx >= 0) this.selectedShip = idx;
+    if (this.meta && this.meta.setShip && this.meta.shipId() !== ship.id) this.meta.setShip(ship.id);
+    try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) {  }
+    this._prepMsg = `已设为在用 · ${ship.name}`;
+    this._lastSfx = 'ui_toggle';
+  }
+
+  _prepWeaponGlyph(id, name) {
+    const map = {
+      broadside: '炮', ballista: '弩', lightning: '雷', dolphin: '豚', tentacle: '章',
+      frost: '霜', whirlpool: '螺', cleaver: '刃', tether: '钩', ricochet: '弹',
+    };
+    if (map[id]) return map[id];
+    return String(name || '武').slice(0, 1);
+  }
+
+  _prepWeaponNote(id) {
+    const map = {
+      broadside: '侧舷齐射', ballista: '贯穿重弩', lightning: '链式落雷', dolphin: '追猎撕咬',
+      tentacle: '缠绕拖拽', frost: '冰封减速', whirlpool: '漩涡牵引', cleaver: '回旋斩击',
+      tether: '钩索收束', ricochet: '跳弹连击',
+    };
+    return map[id] || '初始武器';
+  }
+
   _prepTap(x, y) {
     const hit = (r) => hitBox(r, x, y, 0, 44);
     const p = this._prepPanel;
+    if (!p) return null;
     if (hit(this._prepClose) || hit(this._prepBack)) { this.closePrep(); this._lastSfx = 'ui_cancel'; return null; }
     if (hit(this._prepGo)) return this._prepConfirm();
-    if (hit(this._prepModeRow)) { this._openModesFromPrep(); return null; }
-    const roster = this._shipRoster();
-    for (let i = 0; i < (this._prepShipRects || []).length; i++) {
-      if (!hit(this._prepShipRects[i])) continue;
-      const ship = roster[i];
-      if (!ship) return null;
-      this._tapFeedback(`prepShip${i}`);
-      this._prepFocus = i;
-      if (!ship.owned || !ship.selectable) {
-        const ul = this._shipUnlockInfo(ship);
-        this._prepMsg = `未解锁 · ${ul.condition} · ${ul.progress}`;
-        this._lastSfx = 'ui_error';
-        return null;
-      }
-      const idx = this.ships.findIndex((s) => s.id === ship.id);
-      if (idx >= 0) {
-        this.selectedShip = idx;
-        if (this.meta && this.meta.setShip) this.meta.setShip(ship.id);
-        try { tt.setStorageSync(SHIP_KEY, JSON.stringify({ v: 1, id: ship.id })); } catch (e) {  }
-        this._prepMsg = `已设为在用 · ${ship.name}`;
-        this._lastSfx = 'ui_toggle';
+    if (hit(this._prepPrev)) { this._tapFeedback('prepPrev'); this._prepFocusBy(-1); return null; }
+    if (hit(this._prepNext)) { this._tapFeedback('prepNext'); this._prepFocusBy(1); return null; }
+    if (hit(this._prepUse)) { this._tapFeedback('prepUse'); this._prepUseFocused(); return null; }
+    for (let i = 0; i < (this._prepTabs || []).length; i++) {
+      const tab = this._prepTabs[i];
+      if (!hit(tab)) continue;
+      if (this._prepTab !== tab.id) {
+        this._prepTab = tab.id;
+        this._prepMsg = '';
+        this._lastSfx = 'ui_btn';
       }
       return null;
     }
+    if (this._prepTab === 'trip') {
+      if (hit(this._prepModeRow)) { this._tapFeedback('prepMode'); this._openModesFromPrep(); return null; }
+      return null;
+    }
     const pool = this._prepPool();
+    const pageSize = Math.max(1, this._prepPageSize || 6);
+    const totalPages = Math.max(1, Math.ceil(pool.length / pageSize));
+    let page = Math.max(0, Math.min(totalPages - 1, this._prepWpnPage | 0));
+    if (totalPages > 1) {
+      if (this._prepWpnPrev && hitBox(this._prepWpnPrev, x, y, 0, 0)) {
+        this._prepWpnPage = (page - 1 + totalPages) % totalPages;
+        this._prepMsg = '';
+        this._lastSfx = 'ui_btn';
+        return null;
+      }
+      if (this._prepWpnNext && hitBox(this._prepWpnNext, x, y, 0, 0)) {
+        this._prepWpnPage = (page + 1) % totalPages;
+        this._prepMsg = '';
+        this._lastSfx = 'ui_btn';
+        return null;
+      }
+    }
+    const items = pool.slice(page * pageSize, page * pageSize + pageSize);
     for (let i = 0; i < (this._prepWeaponRects || []).length; i++) {
       if (!hit(this._prepWeaponRects[i])) continue;
-      const it = pool[i];
+      const it = items[i];
       if (!it) return null;
       this._tapFeedback(`prepWpn${i}`);
       if (!it.unlocked) {
@@ -4256,19 +4385,103 @@ export class Menu {
       else if (st === false) { this._prepMsg = `已卸下 · ${it.name}`; this._lastSfx = 'ui_toggle'; }
       return null;
     }
-    if (!p || x < p.x || x > p.x + p.w || y < p.y || y > p.y + p.h) { this.closePrep(); this._lastSfx = 'ui_cancel'; }
     return null;
+  }
+
+  _prepDrawNav(ctx, r, dir, T) {
+    if (!r) return;
+    const id = dir < 0 ? 'prepPrev' : 'prepNext';
+    const press = this.pressed && this.pressed.id === id;
+    this._card(ctx, r.x, r.y + (press ? 1 : 0), r.w, r.h, { r: 12, active: press });
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2 + (press ? 1 : 0);
+    const ax = Math.min(9, r.w * 0.22), ay = Math.min(13, r.h * 0.2);
+    ctx.save();
+    ctx.strokeStyle = T.ink;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - dir * ax, cy - ay);
+    ctx.lineTo(cx + dir * ax, cy);
+    ctx.lineTo(cx - dir * ax, cy + ay);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _prepDrawUse(ctx, ship, inUse, T) {
+    const r = this._prepUse;
+    if (!r) return;
+    const disabled = !ship.owned || !ship.selectable || inUse;
+    const label = !ship.owned ? '未解锁' : inUse ? '当前在用' : '设为在用';
+    const press = this.pressed && this.pressed.id === 'prepUse';
+    this._card(ctx, r.x, r.y + (press ? 1 : 0), r.w, r.h, { active: !disabled, r: 10, alpha: disabled ? 0.8 : 1 });
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = !disabled ? T.accent : !ship.owned ? T.faint : T.dim;
+    ctx.font = `bold ${this._prepCompact ? 11 : 12}px ${T.font}`;
+    _snapText(ctx, label, r.x + r.w / 2, r.y + r.h / 2 + 1, r.w - 10);
+  }
+
+  _prepDrawWeapon(ctx, r, it, slot, equippedAny, T, tiny) {
+    const press = this.pressed && this.pressed.id === `prepWpn${slot}`;
+    this._card(ctx, r.x, r.y + (press ? 1 : 0), r.w, r.h, { active: it.equipped, r: 10, alpha: it.unlocked ? 1 : 0.58 });
+    const er = Math.max(14, Math.min(tiny ? 19 : 34, (r.h - (tiny ? 14 : 26)) * 0.28));
+    const ex = r.x + (tiny ? 10 : 14) + er;
+    const ey = r.y + r.h / 2 + (press ? 1 : 0);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(ex, ey, er, 0, Math.PI * 2);
+    ctx.fillStyle = it.equipped ? T.accentA(0.2) : (T.dark ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.05)');
+    ctx.fill();
+    ctx.strokeStyle = it.equipped ? T.accentA(0.8) : T.lineA(0.45);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = !it.unlocked ? T.faint : it.equipped ? T.accent : T.inkSoft;
+    ctx.font = `bold ${Math.round(er * 0.95)}px ${T.font}`;
+    ctx.fillText(this._prepWeaponGlyph(it.id, it.name), ex, ey + 1);
+    ctx.restore();
+
+    const tx = ex + er + (tiny ? 8 : 12);
+    const maxW = Math.max(24, r.x + r.w - (tiny ? 8 : 12) - tx);
+    const showNote = !tiny && r.h >= 88;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = !it.unlocked ? T.faint : T.ink;
+    const titleSize = tiny ? 12 : Math.max(15, Math.min(21, r.h * 0.085 + 5));
+    const noteSize = Math.max(11, Math.min(13, r.h * 0.06 + 3));
+    ctx.font = `bold ${titleSize.toFixed(1)}px ${T.font}`;
+    _snapText(ctx, this._fitText(ctx, it.name, maxW - 4), tx, r.y + r.h * (showNote ? 0.36 : 0.4), maxW);
+    if (showNote) {
+      ctx.fillStyle = !it.unlocked ? T.faint : T.dim;
+      ctx.font = `${noteSize.toFixed(1)}px ${T.font}`;
+      _snapText(ctx, this._fitText(ctx, this._prepWeaponNote(it.id), maxW), tx, r.y + r.h * 0.58, maxW);
+    }
+    const status = !it.unlocked ? '未解锁 · 船坞' : it.equipped ? '已携带' : '点击携带';
+    ctx.fillStyle = !it.unlocked ? T.faint : it.equipped ? T.accent : T.dim;
+    ctx.font = `${tiny ? 10 : Math.min(12, Math.max(11, noteSize)).toFixed(1)}px ${T.font}`;
+    _snapText(ctx, status, tx, r.y + r.h * (showNote ? 0.8 : 0.72), maxW);
+    if (it.equipped) {
+      ctx.fillStyle = T.accent;
+      ctx.beginPath();
+      ctx.arc(r.x + r.w - 12, r.y + 12, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    void equippedAny;
   }
 
   _renderPrep(ctx) {
     const T = theme();
-    const p = this._prepPanel;
-    if (!p) return;
-    const portrait = !!this._portrait;
-    const compact = !!this._prepCompact;
+    const w = this.w, h = this.h;
+    if (!this._prepPanel) this._layoutPrep();
+    const portrait = !!this._prepPortrait;
+    const tiny = !!this._prepCompact;
     const pad = this._prepPad;
+    const footY = this._prepFootY;
     const roster = this._shipRoster();
     if (!roster.length) return;
+    this._normalizeShip();
     const selIdx = Math.max(0, Math.min(this.ships.length - 1, this.selectedShip));
     const selShip = this.ships[selIdx] || this.ships[0] || {};
     const curStage = this._shipStage();
@@ -4277,226 +4490,313 @@ export class Menu {
     const modeItem = this._modeItem() || {};
     const maxN = (CONFIG.buildFocus && CONFIG.buildFocus.loadoutMax) || 2;
     const pool = this._prepPool();
+    const pageSize = Math.max(1, this._prepPageSize || 6);
+    const totalPages = Math.max(1, Math.ceil(pool.length / pageSize));
+    const page = Math.max(0, Math.min(totalPages - 1, this._prepWpnPage | 0));
+    this._prepWpnPage = page;
+    const pageItems = pool.slice(page * pageSize, page * pageSize + pageSize);
     const equippedN = pool.filter((it) => it.equipped).length;
     const msgs = this._prepMsg;
+    const inUse = !!ship.owned && selShip.id === ship.id;
+
     ctx.save();
-    ctx.fillStyle = T.scrim;
-    ctx.fillRect(0, 0, this.w, this.h);
-    this._panel(ctx, p.x, p.y, p.w, p.h, 20);
-    
-    this._kicker(ctx, '船 坞  ·  备 战', p.x + pad, p.y + (portrait ? (compact ? 20 : 26) : (compact ? 20 : 28)), T.accentA(0.64));
+    // 全屏独立界面底（不是弹窗面板）：先铺不透明底色，完全盖住主菜单
+    const fullBg = ctx.createLinearGradient(0, 0, 0, h);
+    fullBg.addColorStop(0, '#0b1d27');
+    fullBg.addColorStop(0.52, '#071720');
+    fullBg.addColorStop(1, '#040e15');
+    ctx.fillStyle = fullBg;
+    ctx.fillRect(0, 0, w, h);
+    this._panel(ctx, 0, 0, w, h, 0);
+
+    // ── 顶栏 ─────────────────────────────────────────────
+    const headTitleY = portrait ? (tiny ? 33 : 54) : (tiny ? 34 : 56);
+    this._kicker(ctx, '船 坞  ·  备 战', pad, portrait ? (tiny ? 11 : 22) : (tiny ? 10 : 22), T.accentA(0.62));
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = T.ink;
-    ctx.font = `bold ${portrait ? (compact ? 24 : 30) : (compact ? 24 : 32)}px ${T.font}`;
-    _snapText(ctx, '战前备战', p.x + pad, p.y + (portrait ? (compact ? 46 : 60) : (compact ? 44 : 64)));
+    ctx.font = `bold ${portrait ? (tiny ? 22 : 30) : (tiny ? 24 : 34)}px ${T.font}`;
+    _snapText(ctx, '战前备战', pad, headTitleY);
     if (!portrait) {
       ctx.fillStyle = T.dim;
-      ctx.font = `12px ${T.font}`;
-      _snapText(ctx, '选船 · 初始武器 · 确认后出航', p.x + pad + 150, p.y + (compact ? 42 : 58), p.w - pad * 2 - 210);
+      ctx.font = '12px ' + T.font;
+      _snapText(ctx, '左右箭头切换舰船 · 右侧配置初始装备与航程', pad + (tiny ? 122 : 176), headTitleY - 2, Math.max(80, w - pad * 2 - 300));
     }
     this._drawCloseX(ctx, this._prepClose, T);
+    ctx.strokeStyle = T.lineA(0.24);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad, this._prepHeaderH - 1);
+    ctx.lineTo(w - pad, this._prepHeaderH - 1);
+    ctx.stroke();
 
-    
-    const mr = this._prepModeRow;
-    this._card(ctx, mr.x, mr.y, mr.w, mr.h, { r: 8 });
-    const msz = Math.min(22, mr.h - 14);
-    this._modeIcon(ctx, modeItem.id || 'solo', mr.x + 10 + msz / 2, mr.y + mr.h / 2, msz, T.ink);
+    // ── 左 / 上：舰船大展示（箭头轮换，不排缩略图）────────────────
+    const hr = this._prepHero;
+    this._card(ctx, hr.x, hr.y, hr.w, hr.h, { active: true, r: 14 });
+    ctx.save();
+    const gcx = hr.x + hr.w / 2, gcy = hr.y + hr.h * 0.5;
+    const glow = ctx.createRadialGradient(gcx, gcy, 6, gcx, gcy, Math.max(hr.w, hr.h) * 0.46);
+    glow.addColorStop(0, 'rgba(72,124,138,0.22)');
+    glow.addColorStop(0.62, 'rgba(24,54,68,0.08)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.ellipse(gcx, gcy, hr.w * 0.46, hr.h * 0.43, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    const nameX = hr.x + (portrait ? 14 : 20);
+    const nameY = hr.y + (portrait ? (tiny ? 27 : 40) : (tiny ? 27 : 42));
+    const kickerY = nameY - (tiny ? 15 : 24);
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = T.dim;
-    ctx.font = `10px ${T.font}`;
-    _snapText(ctx, '模式', mr.x + 12 + msz + 8, mr.y + mr.h / 2 + 1);
-    ctx.fillStyle = T.ink;
-    ctx.font = `bold ${mr.h >= 44 ? 14 : 12}px ${T.font}`;
-    _snapText(ctx, modeItem.name || '单人清图', mr.x + 48 + msz, mr.y + mr.h / 2 + 1, mr.w - 100);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = T.accentA(0.9);
-    ctx.font = `10px ${T.font}`;
-    _snapText(ctx, '切换 ›', mr.x + mr.w - 10, mr.y + mr.h / 2 + 1, 48);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.accentA(0.85);
+    ctx.font = `bold ${tiny ? 9 : 10}px ${T.font}`;
+    const stTxt = !ship.owned ? ' · 未解锁' : inUse ? ' · 在用' : ' · 可选用';
+    _snapText(ctx, `舰 船  ${String(focusIdx + 1).padStart(2, '0')} / ${String(roster.length).padStart(2, '0')}${stTxt}`, nameX, kickerY);
+    ctx.fillStyle = ship.owned ? T.ink : T.faint;
+    ctx.font = `bold ${portrait ? (tiny ? 22 : 30) : (tiny ? 24 : 34)}px ${T.font}`;
+    const nameMaxW = hr.w - (portrait ? 28 : 40) - (this._prepUse ? this._prepUse.w + 18 : 100);
+    _snapText(ctx, ship.name, nameX, nameY, Math.max(40, nameMaxW));
 
-    const sectionLabel = (text, y, right, xLeft, xRight) => {
-      const lx = xLeft != null ? xLeft : p.x + pad;
-      const rx = xRight != null ? xRight : p.x + p.w - pad;
+    const hideSub = portrait && tiny;
+    if (!hideSub) {
+      const subY = nameY + (tiny ? 16 : 22);
+      ctx.fillStyle = !ship.owned ? E1.note : T.dim;
+      ctx.font = `${tiny ? 10 : portrait ? 11 : 12}px ${T.font}`;
+      const ul = !ship.owned ? this._shipUnlockInfo(ship) : null;
+      const sub = ul ? `解锁：${ul.condition} · ${ul.progress}` : `特性：${ship.feature || ship.desc || '—'}`;
+      _snapText(ctx, this._fitText(ctx, sub, hr.w - 40), nameX, subY, hr.w - 40);
+    }
+
+    const art = this._prepShipArt;
+    this._drawShipStage(ctx, ship, curStage, art, { locked: !ship.owned, alpha: ship.owned ? 1 : 0.34, color: ship.tint });
+    if (!ship.owned) this._shipLock(ctx, art.x + art.w / 2, art.y + art.h / 2, portrait ? 20 : 24, T.faint);
+
+    this._prepDrawNav(ctx, this._prepPrev, -1, T);
+    this._prepDrawNav(ctx, this._prepNext, 1, T);
+    this._prepDrawUse(ctx, ship, inUse, T);
+
+    // 舞台下沿三个数值
+    const sr = this._prepStats;
+    const st = this._shipStats(ship, this.meta.level('hull'), this.meta.level('sail'));
+    const statItems = [['航速', `${st.speed}`], ['转向', st.turn.toFixed(1)], ['船体', `${st.hp}`]];
+    ctx.save();
+    ctx.strokeStyle = T.lineA(0.24);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(sr.x + 6, sr.y);
+    ctx.lineTo(sr.x + sr.w - 6, sr.y);
+    ctx.stroke();
+    const cw3 = sr.w / 3;
+    statItems.forEach(([k, v], i) => {
+      const sx = sr.x + cw3 * (i + 0.5);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = T.dim;
+      ctx.font = `${tiny ? 9 : 10}px ${T.font}`;
+      _snapText(ctx, k, sx, sr.y + (tiny ? 9 : 13));
+      ctx.fillStyle = ship.owned ? T.ink : T.faint;
+      ctx.font = `bold ${tiny ? 14 : portrait ? 16 : 18}px ${T.font}`;
+      _snapText(ctx, v, sx, sr.y + (tiny ? 23 : 34));
+    });
+    ctx.restore();
+
+    // ── 右 / 下：分页签的选项区 ─────────────────────────────
+    const tabs = this._prepTabs || [];
+    for (let i = 0; i < tabs.length; i++) {
+      const tab = tabs[i];
+      const on = this._prepTab === tab.id;
+      const press = this.pressed && this.pressed.id === `prepTab${tab.id}`;
+      this._card(ctx, tab.x, tab.y + (press ? 1 : 0), tab.w, tab.h, { active: on, r: 10 });
+      const cy = tab.y + tab.h / 2 + (press ? 1 : 0);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = on ? T.accent : T.faint;
+      ctx.font = `bold 10px ${T.font}`;
+      _snapText(ctx, tab.id === 'equip' ? '1' : '2', tab.x + (tiny ? 10 : 14), cy);
+      const label = tab.id === 'equip'
+        ? `初始装备 · ${equippedN}/${maxN}`
+        : `航程 · ${modeItem.name || '单人清图'}`;
+      ctx.fillStyle = on ? T.ink : T.dim;
+      ctx.font = `bold ${tiny ? 12 : 14}px ${T.font}`;
+      _snapText(ctx, this._fitText(ctx, label, tab.w - (tiny ? 34 : 42)), tab.x + (tiny ? 24 : 30), cy + 1, tab.w - (tiny ? 34 : 42));
+      if (on) {
+        ctx.fillStyle = T.accent;
+        ctx.fillRect(tab.x + 10, tab.y + tab.h - 3, tab.w - 20, 2);
+      }
+    }
+
+    const cr = this._prepContent;
+    if (this._prepTab === 'trip') {
+      // 航程页：只放模式与出航摘要
+      const mr = this._prepModeRow;
+      this._card(ctx, mr.x, mr.y, mr.w, mr.h, { r: 12 });
+      const press = this.pressed && this.pressed.id === 'prepMode';
+      const iconS = Math.min(mr.h - (tiny ? 18 : 28), tiny ? 46 : 66);
+      const ix = mr.x + (tiny ? 12 : 16);
+      const iy = mr.y + (mr.h - iconS) / 2 + (press ? 1 : 0);
+      ctx.fillStyle = T.dark ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.05)';
+      this._rrect(ctx, ix, iy, iconS, iconS, 10);
+      ctx.fill();
+      this._modeIcon(ctx, modeItem.id || 'solo', ix + iconS / 2, iy + iconS / 2, iconS * 0.62, T.ink);
+      const tx = ix + iconS + (tiny ? 12 : 16);
+      const textW = Math.max(60, mr.x + mr.w - 62 - tx);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = T.accentA(0.82);
       ctx.font = `bold 10px ${T.font}`;
-      _snapText(ctx, text, lx, y, Math.max(40, rx - lx - 90));
-      if (right) {
-        ctx.textAlign = 'right';
+      _snapText(ctx, '当 前 航 程', tx, mr.y + (tiny ? 20 : 28));
+      ctx.fillStyle = T.ink;
+      ctx.font = `bold ${tiny ? 18 : 24}px ${T.font}`;
+      _snapText(ctx, modeItem.name || '单人清图', tx, mr.y + (tiny ? 43 : 58), textW);
+      if (mr.h >= 72) {
         ctx.fillStyle = T.dim;
-        ctx.font = `10px ${T.font}`;
-        _snapText(ctx, right, rx, y, Math.max(40, rx - lx - 60));
+        ctx.font = `${tiny ? 10 : 12}px ${T.font}`;
+        _snapText(ctx, this._fitText(ctx, modeItem.desc || '3 分钟一潮 · 一键起锚', textW), tx, mr.y + (tiny ? 63 : 84), textW);
       }
-    };
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = T.accentA(0.92);
+      ctx.font = `bold ${tiny ? 11 : 12}px ${T.font}`;
+      _snapText(ctx, '切换 ›', mr.x + mr.w - (tiny ? 12 : 16), mr.y + mr.h / 2 + 1);
 
-    
-    const shipLabelY = (this._prepShipRects[0] || { y: p.y }).y - 6;
-    const shipRightX = portrait ? null : (this._prepShipRects[4] ? this._prepShipRects[4].x + this._prepShipRects[4].w : null);
-    sectionLabel('船坞 · 选择船型', shipLabelY, `${roster.length} 艘 · 点选设为在用`, null, shipRightX);
-    for (let i = 0; i < (this._prepShipRects || []).length; i++) {
-      const r = this._prepShipRects[i];
-      const sh = roster[i];
-      if (!sh) continue;
-      const inUse = this._shipInUse(sh);
-      const focused = i === focusIdx;
-      const press = this.pressed && this.pressed.id === `prepShip${i}`;
-      this._card(ctx, r.x, r.y + (press ? 1 : 0), r.w, r.h, { active: focused, r: 8 });
-      const topPad = 3;
-      const nameH = 14;
-      const box = { x: r.x + 3, y: r.y + topPad, w: r.w - 6, h: Math.max(16, r.h - nameH - topPad - 2) };
-      
-      this._drawShipStage(ctx, sh, curStage, box, {
-        locked: false, alpha: sh.owned ? 0.98 : 0.42, color: sh.tint,
-      });
-      if (!sh.owned) {
-        drawTag(ctx, '未解锁', r.x + 3, r.y + 3, { size: 8, tone: 'danger', padX: 2, h: 12 });
-        this._shipLock(ctx, r.x + r.w - 10, r.y + 10, 10, T.faint);
-      } else if (inUse) {
-        drawTag(ctx, '在用', r.x + 3, r.y + 3, { size: 8, tone: 'accent', padX: 2, h: 12 });
-      }
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = inUse ? T.accent : sh.owned ? T.ink : T.faint;
-      ctx.font = `bold ${r.w < 62 ? 9 : 10}px ${T.font}`;
-      _snapText(ctx, sh.name, r.x + r.w / 2, r.y + r.h - 6, r.w - 4);
-    }
-
-    
-    const d = this._prepShipDetail;
-    this._card(ctx, d.x, d.y, d.w, d.h, { r: 8 });
-    const dInUse = this._shipInUse(ship);
-    const dInfo = this._shipUnlockInfo(ship);
-    const dtx = d.x + 10, dtw = d.w - 20;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    if (d.h < 70) {
-      const st = !ship.owned ? '未解锁' : dInUse ? '在用' : '可选用';
-      ctx.fillStyle = ship.owned ? T.ink : T.faint;
-      ctx.font = `bold 11px ${T.font}`;
-      _snapText(ctx, `${ship.name} · ${st}`, dtx, d.y + 15, dtw);
-      ctx.fillStyle = ship.owned ? T.dim : E1.note;
-      ctx.font = `10px ${T.font}`;
-      const l2 = ship.owned ? `特性：${ship.feature || ship.desc || ''}` : `解锁：${dInfo.condition} · ${dInfo.progress}`;
-      _snapText(ctx, this._fitText(ctx, l2, dtw), dtx, d.y + 31, dtw);
-    } else {
-      const lh = d.h > 150 ? 17 : 15;
-      let yy = d.y + 18;
-      const st = !ship.owned ? '未解锁' : dInUse ? '在用' : '可选用';
-      ctx.fillStyle = ship.owned ? T.ink : T.faint;
-      ctx.font = `bold ${portrait ? 14 : 15}px ${T.font}`;
-      _snapText(ctx, `${ship.name} · ${st}`, dtx, yy, dtw);
-      yy += lh + 4;
-      ctx.font = `11px ${T.font}`;
-      if (!ship.owned) {
-        ctx.fillStyle = E1.note;
-        const lines = this._wrap(ctx, `解锁：${dInfo.condition} · ${dInfo.progress}`, dtw, 2);
-        lines.forEach((ln, i) => _snapText(ctx, ln, dtx, yy + i * lh, dtw));
-      } else {
-        ctx.fillStyle = T.dim;
-        const feat = this._wrap(ctx, `特性：${ship.feature || ship.desc || ''}`, dtw, 2);
-        feat.forEach((ln, i) => _snapText(ctx, ln, dtx, yy + i * lh, dtw));
-        yy += feat.length * lh + 2;
-        if (yy < d.y + d.h - 30) {
-          ctx.fillStyle = T.dim;
-          const kitTxt = ship.kitNames && ship.kitNames.length ? `开局套件：${ship.kitNames.join(' / ')}` : '开局套件：无';
-          _snapText(ctx, this._fitText(ctx, kitTxt, dtw), dtx, yy, dtw);
-          yy += lh;
-        }
-        if (yy < d.y + d.h - 28) {
-          const s2 = this._shipStats(ship, this.meta.level('hull'), this.meta.level('sail'));
-          ctx.fillStyle = T.faint;
-          ctx.font = `10px ${T.font}`;
-          _snapText(ctx, `航速 ${s2.speed} · 转向 ${s2.turn.toFixed(1)} · 船体 ${s2.hp}`, dtx, yy, dtw);
-          if (yy + 17 < d.y + d.h - 22) {
-            const sg = this._shipStage();
-            const sinfo = this._shipStageInfo();
-            const nextN = sinfo && sinfo.next ? sinfo.next : null;
-            const stageLine = nextN
-              ? `外观：第 ${sg} 阶 ${SHIP_STAGE_NAMES[sg]} → 第 ${nextN} 阶 ${SHIP_STAGE_NAMES[nextN]}`
-              : `外观：第 3 阶 ${SHIP_STAGE_NAMES[3]} · 构件齐全`;
-            ctx.fillStyle = T.dim;
-            ctx.font = `10px ${T.font}`;
-            _snapText(ctx, this._fitText(ctx, stageLine, dtw), dtx, yy + 16, dtw);
-          }
-        }
-      }
-      if (d.h > 84) {
-        ctx.fillStyle = T.accentA(0.86);
-        ctx.font = `10px ${T.font}`;
-        const tip = ship.owned
-          ? (dInUse ? '当前在用：开局即按此船规则生效' : '点击「设为在用」后开局生效')
-          : '图纸船：首通对应海域后解锁，可设为在用';
-        _snapText(ctx, this._fitText(ctx, tip, dtw), dtx, d.y + d.h - 12, dtw);
-      }
-    }
-
-    
-    const wLabelY = (this._prepWeaponRects[0] || { y: p.y }).y - 6;
-    const wLeftX = portrait ? null : (this._prepWeaponRects[0] ? this._prepWeaponRects[0].x : null);
-    sectionLabel(`初始武器 · 选 1–${maxN} 把`, wLabelY, `已选 ${equippedN}/${maxN}`, wLeftX, null);
-    for (let i = 0; i < (this._prepWeaponRects || []).length; i++) {
-      const r = this._prepWeaponRects[i];
-      const it = pool[i];
-      if (!it) continue;
-      const press = this.pressed && this.pressed.id === `prepWpn${i}`;
-      this._card(ctx, r.x, r.y + (press ? 1 : 0), r.w, r.h, { active: it.equipped, r: 8, alpha: it.unlocked ? 1 : 0.62 });
-      const tx = r.x + 8, tw = r.w - 16;
-      const tall = r.h >= 70;
+      const cc = this._prepCarriedBox;
+      this._card(ctx, cc.x, cc.y, cc.w, cc.h, { r: 12 });
+      const carried = this._prepCarried();
+      const names = carried.map((x) => `${x.name}${x.lv > 1 ? `×${x.lv}` : ''}`).join(' · ') || '舷侧火炮';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = !it.unlocked ? T.faint : T.ink;
-      ctx.font = `bold ${tall ? 13 : 10}px ${T.font}`;
-      _snapText(ctx, it.name, tx, r.y + (tall ? 30 : 18), tw);
-      ctx.fillStyle = !it.unlocked ? T.faint : (it.equipped ? T.accent : T.dim);
-      ctx.font = `${tall ? 10 : 9}px ${T.font}`;
-      const status = !it.unlocked ? '未解锁 · 船坞' : it.equipped ? '已携带' : '点击携带';
-      _snapText(ctx, this._fitText(ctx, status, tw), tx, r.y + (tall ? 54 : 35), tw);
-      if (it.equipped) {
-        ctx.fillStyle = T.accent;
+      ctx.fillStyle = T.accentA(0.86);
+      ctx.font = `bold 10px ${T.font}`;
+      _snapText(ctx, '本 局 携 带', cc.x + (tiny ? 12 : 16), cc.y + (tiny ? 19 : 24), cc.w * 0.5);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.dim;
+      ctx.font = '10px ' + T.font;
+      _snapText(ctx, `${ship.name} · ${modeItem.name || '单人清图'}`, cc.x + cc.w - (tiny ? 12 : 16), cc.y + (tiny ? 19 : 24), cc.w * 0.5);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.ink;
+      ctx.font = `bold ${tiny ? 12 : 14}px ${T.font}`;
+      const lines = this._wrap(ctx, names, cc.w - (tiny ? 24 : 32), Math.max(1, Math.min(3, Math.floor((cc.h - (tiny ? 44 : 58)) / 18))));
+      const ly = cc.y + (tiny ? 40 : 48);
+      lines.forEach((ln, i) => _snapText(ctx, ln, cc.x + (tiny ? 12 : 16), ly + i * (tiny ? 16 : 19), cc.w - (tiny ? 24 : 32)));
+      if (!portrait && !tiny && cc.h >= 240) {
+        const blockTop = Math.max(cc.y + 98, cc.y + cc.h * 0.32);
+        ctx.strokeStyle = T.lineA(0.22);
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(r.x + r.w - 10, r.y + 10, 3, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(cc.x + 16, blockTop - 16);
+        ctx.lineTo(cc.x + cc.w - 16, blockTop - 16);
+        ctx.stroke();
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = T.accentA(0.82);
+        ctx.font = `bold 10px ${T.font}`;
+        _snapText(ctx, '航 程 规 则', cc.x + 16, blockTop, cc.w - 32);
+        const rules = [
+          ['操作', '拖动转向 · 冲刺 · 风暴之眼（自动开火）'],
+          ['节奏', '12.5 秒首次三选一 · 60 秒一局'],
+          ['舰装', `第 ${curStage} 阶 ${SHIP_STAGE_NAMES[curStage]} · 随船体 / 风帆改造进阶`],
+        ];
+        rules.forEach(([k, v], i) => {
+          const ry = blockTop + 26 + i * 24;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = T.dim;
+          ctx.font = `11px ${T.font}`;
+          _snapText(ctx, k, cc.x + 16, ry);
+          ctx.fillStyle = T.inkSoft;
+          ctx.font = `12px ${T.font}`;
+          _snapText(ctx, this._fitText(ctx, v, cc.w - 86), cc.x + 62, ry, cc.w - 86);
+        });
+      }
+      const tipY = cc.y + cc.h - (tiny ? 10 : 16);
+      if (tipY > ly + Math.max(0, lines.length - 1) * (tiny ? 16 : 19) + 12) {
+        ctx.fillStyle = msgs ? T.accent : T.dim;
+        ctx.font = `${tiny ? 10 : 11}px ${T.font}`;
+        const tip = msgs || `当前第 ${curStage} 阶 ${SHIP_STAGE_NAMES[curStage]} · 确认后按此配置出航`;
+        _snapText(ctx, this._fitText(ctx, tip, cc.w - (tiny ? 24 : 32)), cc.x + (tiny ? 12 : 16), tipY, cc.w - (tiny ? 24 : 32));
+      }
+    } else {
+      // 装备页：分页的武器大卡，不把所有东西塞在一起
+      const hy = cr.y + (tiny ? 15 : 18);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T.accentA(0.86);
+      ctx.font = `bold ${tiny ? 10 : 11}px ${T.font}`;
+      _snapText(ctx, `初始武器 · 选 1–${maxN} 把`, cr.x, hy);
+      if (totalPages > 1 && this._prepWpnPrev && this._prepWpnNext) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.dim;
+        ctx.font = `${tiny ? 10 : 11}px ${T.font}`;
+        _snapText(ctx, `${page + 1} / ${totalPages}`, this._prepWpnPrev.x - 6, hy);
+        const drawPageBtn = (r, dir, disabled) => {
+          this._card(ctx, r.x, r.y, r.w, r.h, { r: 8, alpha: disabled ? 0.42 : 1 });
+          const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+          const ax = Math.min(4, r.w * 0.16), ay = Math.min(6, r.h * 0.22);
+          ctx.strokeStyle = disabled ? T.faint : T.ink;
+          ctx.lineWidth = 1.5;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx - dir * ax, cy - ay);
+          ctx.lineTo(cx + dir * ax, cy);
+          ctx.lineTo(cx - dir * ax, cy + ay);
+          ctx.stroke();
+        };
+        drawPageBtn(this._prepWpnPrev, -1, page <= 0);
+        drawPageBtn(this._prepWpnNext, 1, page >= totalPages - 1);
+      }
+      for (let i = 0; i < (this._prepWeaponRects || []).length; i++) {
+        const r = this._prepWeaponRects[i];
+        const it = pageItems[i];
+        if (!it) continue;
+        this._prepDrawWeapon(ctx, r, it, i, equippedN > 0, T, tiny);
       }
     }
 
-    
-    const pr = this._prepPreview;
-    this._card(ctx, pr.x, pr.y, pr.w, pr.h, { r: 8 });
-    const carried = this._prepCarried();
-    const names = carried.map((x) => `${x.name}${x.lv > 1 ? `×${x.lv}` : ''}`).join(' · ') || '舷侧火炮';
-    ctx.font = `bold ${pr.h >= 90 ? 12 : 11}px ${T.font}`;
-    const lines = this._wrap(ctx, names, pr.w - 20, pr.h > 70 ? 3 : 2);
-    const lh = pr.h >= 90 ? 16 : 14;
-    const totalH = 16 + 6 + lines.length * lh + 6 + 13;
-    let py = pr.y + Math.max(10, (pr.h - totalH) / 2);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = T.accentA(0.9);
-    ctx.font = `bold 10px ${T.font}`;
-    _snapText(ctx, '本 局 携 带', pr.x + 10, py + 10, pr.w * 0.45);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = T.dim;
-    ctx.font = `10px ${T.font}`;
-    _snapText(ctx, `${modeItem.name || '单人清图'} · ${selShip.name || '帆船'}`, pr.x + pr.w - 10, py + 10, pr.w * 0.5);
-    py += 16 + 6 + 4;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = T.ink;
-    ctx.font = `bold ${pr.h >= 90 ? 12 : 11}px ${T.font}`;
-    lines.forEach((ln, i) => _snapText(ctx, ln, pr.x + 10, py + i * lh, pr.w - 20));
-    py += lines.length * lh + 2;
-    ctx.fillStyle = msgs ? T.accent : T.dim;
-    ctx.font = `10px ${T.font}`;
-    _snapText(ctx, this._fitText(ctx, msgs || '确认后按此配置开局 · 局内首帧武器与此一致', pr.w - 20), pr.x + 10, py + 12, pr.w - 20);
-
-    
+    // ── 底部：返回 / 确认出航 ─────────────────────────────
+    if (!portrait) {
+      const carried = this._prepCarried();
+      const names = carried.map((x) => `${x.name}${x.lv > 1 ? `×${x.lv}` : ''}`).join(' · ') || '舷侧火炮';
+      const maxW = Math.max(80, this._prepBack.x - pad - 28);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = T.dim;
+      ctx.font = '11px ' + T.font;
+      _snapText(ctx, this._fitText(ctx, `本局携带：${names}`, maxW), pad, footY + this._prepBack.h / 2, maxW);
+    }
     this._actionBtn(ctx, this._prepBack, '返回', 'ghost', portrait ? 13 : 14);
     this._actionBtn(ctx, this._prepGo, '确认出航', 'primary', portrait ? 14 : 15);
+
+    if (msgs) {
+      ctx.save();
+      ctx.font = `${tiny ? 10 : 11}px ${T.font}`;
+      if (portrait) {
+        const tw = Math.min(w - pad * 2, ctx.measureText(msgs).width + 24);
+        const bx = (w - tw) / 2, by = footY - (tiny ? 26 : 30);
+        ctx.fillStyle = 'rgba(4,12,18,0.92)';
+        this._rrect(ctx, bx, by, tw, tiny ? 22 : 24, 12);
+        ctx.fill();
+        ctx.strokeStyle = T.lineA(0.35);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = T.accent;
+        _snapText(ctx, this._fitText(ctx, msgs, tw - 16), w / 2, by + (tiny ? 12 : 13));
+      } else {
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = T.accent;
+        const maxW = Math.max(80, this._prepBack.x - pad - 28);
+        _snapText(ctx, this._fitText(ctx, msgs, maxW), this._prepBack.x - 18, footY + this._prepBack.h / 2, maxW);
+      }
+      ctx.restore();
+    }
     ctx.restore();
   }
 
-  
   _layoutShipViewer() {
     const w = this.w, h = this.h;
     const portrait = this._portrait;
