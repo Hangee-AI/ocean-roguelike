@@ -60,12 +60,25 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+function isStackCards(w, h) {
+  // 竖屏/近方形视口：三张卡改横向信息行（左图标右文字），避免窄屏三列挤压。
+  return w < 920 && w < h * 1.02;
+}
+
 function cardRects(w, h) {
-  if (w < 720 && w / h < 1.15) {
-    // 竖屏兜底：三张卡纵向排列，不需要横向滚动。
-    const mx = Math.max(14, w * 0.05), gap = 10;
-    const y0 = h * 0.13, ch = Math.min(190, (h * 0.8 - gap * 2) / 3);
-    return [0, 1, 2].map((i) => ({ x: mx, y: y0 + i * (ch + gap), w: w - mx * 2, h: ch }));
+  if (isStackCards(w, h)) {
+    const tiny = h < 560;
+    const mx = Math.max(10, Math.min(26, w * 0.045));
+    const gap = tiny ? 8 : 12;
+    const top = tiny ? 56 : 96;
+    const bottom = tiny ? Math.max(18, Math.min(42, h * 0.08)) : Math.max(18, Math.min(30, h * 0.04));
+    const avail = Math.max(180, h - top - bottom - gap * 2);
+    const rh = Math.max(84, Math.min(160, avail / 3));
+    const extra = Math.max(0, avail - rh * 3);
+    const y0 = top + extra * 0.42;
+    const cw = Math.min(600, w - mx * 2);
+    const x = (w - cw) / 2;
+    return [0, 1, 2].map((i) => ({ x, y: y0 + i * (rh + gap), w: cw, h: rh }));
   }
   const gap = w < 900 ? 10 : 18;
   const mx = w < 900 ? 18 : Math.max(36, w * 0.055);
@@ -1487,7 +1500,9 @@ class G0 {
     const c = this.card;
     if (!c) return;
     const rects = cardRects(w, h);
+    const stack = isStackCards(w, h);
     const compact = h < 500;
+    const tight = compact || (stack && h < 560);
     const t = nowMs() / 1000;
     ctx.save();
     // 暗幕：保留世界一层轮廓，突出三张卡。
@@ -1501,26 +1516,85 @@ class G0 {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = C.brassHi;
-    ctx.font = `700 ${compact ? 21 : 30}px ${FONT.display}`;
-    ctx.fillText('潮涌三选一', w / 2, compact ? 22 : 46);
+    ctx.font = `700 ${tight ? 21 : 30}px ${FONT.display}`;
+    ctx.fillText('潮涌三选一', w / 2, tight ? 22 : 46);
     ctx.strokeStyle = alpha(C.brass, 0.5);
     ctx.lineWidth = 1;
     const lw = Math.min(210, w * 0.3);
     ctx.beginPath();
-    ctx.moveTo(w / 2 - lw, compact ? 38 : 73);
-    ctx.lineTo(w / 2 + lw, compact ? 38 : 73);
+    ctx.moveTo(w / 2 - lw, tight ? 39 : 73);
+    ctx.lineTo(w / 2 + lw, tight ? 39 : 73);
     ctx.stroke();
     ctx.fillStyle = C.brassHi;
     ctx.beginPath();
-    const dy = compact ? 38 : 73;
+    const dy = tight ? 39 : 73;
     ctx.moveTo(w / 2, dy - 4); ctx.lineTo(w / 2 + 4, dy); ctx.lineTo(w / 2, dy + 4); ctx.lineTo(w / 2 - 4, dy); ctx.closePath(); ctx.fill();
 
     for (let i = 0; i < rects.length; i++) {
       const r = rects[i], o = c.options[i];
       if (!o) continue;
       const accent = o.color || C.brassHi;
-      const bob = Math.sin(t * 1.8 + i * 0.7) * (compact ? 1.5 : 2.5);
+      const bob = stack ? 0 : Math.sin(t * 1.8 + i * 0.7) * (compact ? 1.5 : 2.5);
       const x = r.x, y = r.y + bob, cw = r.w, ch = r.h;
+      if (stack) {
+        // 竖屏：横向大行卡（左图标、右标题+一句话），一眼可读、整行可点。
+        ctx.save();
+        const shade = ctx.createLinearGradient(x, y, x + cw, y);
+        shade.addColorStop(0, 'rgba(12,32,45,0.98)');
+        shade.addColorStop(0.65, 'rgba(7,20,30,0.98)');
+        shade.addColorStop(1, 'rgba(5,14,22,0.98)');
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        roundRect(ctx, x + 2, y + 4, cw, ch, 14); ctx.fill();
+        ctx.fillStyle = shade;
+        roundRect(ctx, x, y, cw, ch, 14); ctx.fill();
+        ctx.strokeStyle = alpha(accent, 0.5);
+        ctx.lineWidth = 1.2;
+        roundRect(ctx, x + 0.5, y + 0.5, cw - 1, ch - 1, 14); ctx.stroke();
+        const topG = ctx.createLinearGradient(x, 0, x + cw, 0);
+        topG.addColorStop(0, alpha(accent, 0));
+        topG.addColorStop(0.5, alpha(accent, 0.95));
+        topG.addColorStop(1, alpha(accent, 0));
+        ctx.fillStyle = topG;
+        ctx.fillRect(x + cw * 0.18, y + 1, cw * 0.64, 2);
+
+        const ir = Math.max(26, Math.min(36, ch * 0.27));
+        const icx = x + 18 + ir;
+        const icy = y + ch / 2;
+        const halo = ctx.createRadialGradient(icx, icy, 2, icx, icy, ir * 1.45);
+        halo.addColorStop(0, alpha(accent, 0.26));
+        halo.addColorStop(1, alpha(accent, 0));
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(icx, icy, ir * 1.45, 0, TWO_PI); ctx.fill();
+        ctx.strokeStyle = alpha(accent, 0.45);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(icx, icy, ir, 0, TWO_PI); ctx.stroke();
+        this.drawCardIcon(ctx, o.id, icx, icy, ir * 0.68, accent, t + i);
+
+        const tx = icx + ir + Math.max(16, cw * 0.045);
+        const titleSize = Math.max(19, Math.min(26, ch * 0.175));
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = C.bone;
+        ctx.font = `700 ${titleSize.toFixed(1)}px ${FONT.display}`;
+        ctx.fillText(o.title, tx, y + ch * 0.36);
+        const descSize = Math.max(12, Math.min(15, ch * 0.102));
+        ctx.font = `500 ${descSize.toFixed(1)}px ${FONT.body}`;
+        ctx.fillStyle = C.boneDim;
+        const maxTextW = Math.max(80, x + cw - 28 - tx);
+        const lines = wrapText(ctx, o.desc, maxTextW, 2);
+        const lh = descSize * 1.38;
+        const ly0 = y + ch * 0.66 - ((lines.length - 1) * lh) / 2;
+        for (let k = 0; k < lines.length; k++) ctx.fillText(lines[k], tx, ly0 + k * lh);
+        // 右侧箭头
+        ctx.strokeStyle = alpha(accent, 0.7);
+        ctx.lineWidth = 1.6;
+        const ax = x + cw - 22, ay = y + ch / 2;
+        ctx.beginPath();
+        ctx.moveTo(ax - 4, ay - 7); ctx.lineTo(ax + 3, ay); ctx.lineTo(ax - 4, ay + 7);
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
       // 卡底
       ctx.save();
       const shade = ctx.createLinearGradient(0, y, 0, y + ch);
