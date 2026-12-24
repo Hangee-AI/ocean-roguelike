@@ -3131,7 +3131,7 @@ export class Game {
         desc: w.trawl === 0
           ? `${WEAPON_DESC.trawl} ${WEAPON_COST.trawl}`
           : `网长 ${W.trawl.length[lv]} · 伤害 ${W.trawl.damage[lv]}`,
-        level: w.trawl === 0 ? '新武器 · 拖曳' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.trawl === 0 ? '新武器 · 船尾拖网' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.depthcharge < W.depthcharge.maxLevel) {
@@ -3142,7 +3142,7 @@ export class Game {
         desc: w.depthcharge === 0
           ? `${WEAPON_DESC.depthcharge} ${WEAPON_COST.depthcharge}`
           : `爆炸 ${W.depthcharge.damage[lv]} · 范围 ${W.depthcharge.radius[lv]}`,
-        level: w.depthcharge === 0 ? '新武器 · 远投' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.depthcharge === 0 ? '新武器 · 远距爆炸' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.whaleoil < W.whaleoil.maxLevel) {
@@ -3153,7 +3153,7 @@ export class Game {
         desc: w.whaleoil === 0
           ? `${WEAPON_DESC.whaleoil} ${WEAPON_COST.whaleoil}`
           : `射程 ${W.whaleoil.range[lv]} · 油池 ${W.whaleoil.slickTime[lv]}s`,
-        level: w.whaleoil === 0 ? '新武器 · 喷油' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.whaleoil === 0 ? '新武器 · 喷油减速' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     
@@ -3165,7 +3165,7 @@ export class Game {
         desc: w.cleaver === 0
           ? `${WEAPON_DESC.cleaver} ${WEAPON_COST.cleaver}`
           : `横扫 ${W.cleaver.damage[lv]} · 射程 ${W.cleaver.range[lv]}`,
-        level: w.cleaver === 0 ? '新武器 · 近战蓄势' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.cleaver === 0 ? '新武器 · 近战横扫' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.tether < W.tether.maxLevel) {
@@ -3176,7 +3176,7 @@ export class Game {
         desc: w.tether === 0
           ? `${WEAPON_DESC.tether} ${WEAPON_COST.tether}`
           : `系留 ${W.tether.hold[lv]}s · 拖撞 ${W.tether.slam[lv]}`,
-        level: w.tether === 0 ? '新武器 · 拖拽控制' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.tether === 0 ? '新武器 · 钩索拉敌' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.ricochet < W.ricochet.maxLevel) {
@@ -3187,7 +3187,7 @@ export class Game {
         desc: w.ricochet === 0
           ? `${WEAPON_DESC.ricochet} ${WEAPON_COST.ricochet}`
           : `弹射 ${W.ricochet.bounces[lv]} · 潮爆 ${W.ricochet.burstDmg[lv]}`,
-        level: w.ricochet === 0 ? '新武器 · 潮印连锁' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.ricochet === 0 ? '新武器 · 弹射爆炸' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.frostlance < W.frostlance.maxLevel) {
@@ -3198,7 +3198,7 @@ export class Game {
         desc: w.frostlance === 0
           ? `${WEAPON_DESC.frostlance} ${WEAPON_COST.frostlance}`
           : `贯穿 ${W.frostlance.pierce[lv]} · 伤害 ${W.frostlance.damage[lv]} · 挂霜 ${W.frostlance.slowT[lv]}s`,
-        level: w.frostlance === 0 ? '新武器 · 船头贯列' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.frostlance === 0 ? '新武器 · 直线贯穿' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.tidestele < W.tidestele.maxLevel) {
@@ -3209,7 +3209,7 @@ export class Game {
         desc: w.tidestele === 0
           ? `${WEAPON_DESC.tidestele} ${WEAPON_COST.tidestele}`
           : `碑圈 ${W.tidestele.radius[lv]} · 碎碑 ${W.tidestele.sealDmg[lv]} · 镇 ${W.tidestele.sealStun[lv]}s`,
-        level: w.tidestele === 0 ? '新武器 · 落碑镇潮' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.tidestele === 0 ? '新武器 · 范围减速' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     
@@ -3255,7 +3255,7 @@ export class Game {
         desc: w.whirlpool === 0
           ? `${WEAPON_DESC.whirlpool} ${WEAPON_COST.whirlpool}`
           : `漩涡 ${W.whirlpool.maxPools[lv]} 个 · 伤害 ${W.whirlpool.damage[lv]}`,
-        level: w.whirlpool === 0 ? '新武器 · 控场' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.whirlpool === 0 ? '新武器 · 漩涡聚怪' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.charge < W.charge.maxLevel) {
@@ -3288,7 +3288,7 @@ export class Game {
         desc: w.frost === 0
           ? `${WEAPON_DESC.frost} ${WEAPON_COST.frost}`
           : `半径 ${W.frost.radius[lv]} · 伤害 ${W.frost.damage[lv]}`,
-        level: w.frost === 0 ? '新武器 · 风暴' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.frost === 0 ? '新武器 · 船周减速' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     
@@ -3300,7 +3300,7 @@ export class Game {
         desc: w.mine === 0
           ? `${WEAPON_DESC.mine} ${WEAPON_COST.mine}`
           : `爆炸 ${W.mine.damage[lv]} · 范围 ${W.mine.radius[lv]}`,
-        level: w.mine === 0 ? '新武器 · 控场' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.mine === 0 ? '新武器 · 船尾布雷' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.beacon < W.beacon.maxLevel) {
@@ -3311,7 +3311,7 @@ export class Game {
         desc: w.beacon === 0
           ? `${WEAPON_DESC.beacon} ${WEAPON_COST.beacon}`
           : `伤害 ${W.beacon.damage[lv]} · 长度 ${W.beacon.length[lv]}`,
-        level: w.beacon === 0 ? '新武器 · 光束' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.beacon === 0 ? '新武器 · 光柱扫射' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.ballista < W.ballista.maxLevel) {
@@ -3322,7 +3322,7 @@ export class Game {
         desc: w.ballista === 0
           ? `${WEAPON_DESC.ballista} ${WEAPON_COST.ballista}`
           : `伤害 ${W.ballista.damage[lv]} · 穿透 ${W.ballista.pierce[lv]}`,
-        level: w.ballista === 0 ? '新武器 · 直射' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.ballista === 0 ? '新武器 · 穿透破甲' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.whalesong < W.whalesong.maxLevel) {
@@ -3333,7 +3333,7 @@ export class Game {
         desc: w.whalesong === 0
           ? `${WEAPON_DESC.whalesong} ${WEAPON_COST.whalesong}`
           : `伤害 ${W.whalesong.damage[lv]} · 半径 ${W.whalesong.radius[lv]}`,
-        level: w.whalesong === 0 ? '新武器 · 环击' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.whalesong === 0 ? '新武器 · 震开敌人' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     

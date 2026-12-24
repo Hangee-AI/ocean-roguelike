@@ -18,15 +18,15 @@ const alpha = (hex, a) => {
 
 const FIRST_CARDS = [
   {
-    id: 'barrage', title: '连珠舷炮', desc: '每舷四连发，弹幕铺满海面。',
+    id: 'barrage', title: '连珠舷炮', desc: '左右两舷各连打四发，射速也更快。',
     color: C.brassHi, accent: '#FFD98E',
   },
   {
-    id: 'flame', title: '炽焰风暴', desc: '五发火弹扇射，落海持续燃烧。',
+    id: 'flame', title: '炽焰风暴', desc: '一次扇射五发火弹，命中后持续燃烧。',
     color: '#FF9B5E', accent: '#FFB27A',
   },
   {
-    id: 'heavy', title: '裂浪重炮', desc: '巨弹贯穿，一炮清空一线。',
+    id: 'heavy', title: '裂浪重炮', desc: '发射贯穿重弹，伤害更高。',
     color: '#F0C383', accent: '#FFE0A8',
   },
 ];
@@ -38,11 +38,11 @@ const LATER_SETS = [
   ['rate', 'dmg', 'broad'],
 ];
 const LATER_CARDS = {
-  dmg: { id: 'dmg', title: '重弹', desc: '每发炮弹更沉，伤害更高。', color: '#F0C383' },
-  rate: { id: 'rate', title: '急速装填', desc: '装填更快，炮口连成一线。', color: '#FFD98E' },
-  hull: { id: 'hull', title: '加固船肋', desc: '船体更厚，并立刻回复。', color: '#8FD8C4' },
-  broad: { id: 'broad', title: '增筑炮位', desc: '每舷再多一发，弹幕更宽。', color: '#FF9B5E' },
-  skill: { id: 'skill', title: '风暴回响', desc: '风暴之眼转得更快，立刻可用。', color: '#9FD7E8' },
+  dmg: { id: 'dmg', title: '重弹', desc: '提高每发炮弹的伤害。', color: '#F0C383' },
+  rate: { id: 'rate', title: '急速装填', desc: '缩短开炮间隔，发射更快。', color: '#FFD98E' },
+  hull: { id: 'hull', title: '加固船肋', desc: '提高生命上限，并立刻回复生命。', color: '#8FD8C4' },
+  broad: { id: 'broad', title: '增筑炮位', desc: '左右两舷每次各多打一发。', color: '#FF9B5E' },
+  skill: { id: 'skill', title: '风暴回响', desc: '缩短技能冷却，并更快再次使用。', color: '#9FD7E8' },
 };
 
 function roundRect(ctx, x, y, w, h, r) {

@@ -81,69 +81,69 @@ export function cardRule(id, nextLv = 1, Wc = null) {
   const i = Math.max(0, Math.min((cfg.maxLevel || 5) - 1, (nextLv | 0) - 1));
   switch (id) {
     case 'broadside':
-      return `贴舷齐射：每舷 ${at(cfg.shots, i, 2)} 发 · 伤害 ${at(cfg.damage, i, 6)}`;
+      return `左右齐射：每舷 ${at(cfg.shots, i, 2)} 发 · 伤害 ${at(cfg.damage, i, 6)}`;
     case 'lightning':
-      return `引雷点杀：伤害 ${at(cfg.damage, i, 13)} · 连锁 +${at(cfg.extra, i, 0)}`;
+      return `落雷连锁：伤害 ${at(cfg.damage, i, 13)} · 连锁 +${at(cfg.extra, i, 0)}`;
     case 'lantern':
-      return `点灯聚怪：诱怪半径 ${at(cfg.radius, i, 120)} · 灼烧 ${at(cfg.burn, i, 4)}/跳`;
+      return `吸引并灼烧：半径 ${at(cfg.radius, i, 120)} · 灼烧 ${at(cfg.burn, i, 4)}/跳`;
     case 'dolphin':
-      return `海豚补刀：${at(cfg.count, i, 2)} 只 · 伤害 ${at(cfg.damage, i, 16)}`;
+      return `海豚追击：${at(cfg.count, i, 2)} 只 · 伤害 ${at(cfg.damage, i, 16)}`;
     case 'whirlpool':
-      return `放涡聚怪：${at(cfg.maxPools, i, 1)} 涡 · 伤害 ${at(cfg.damage, i, 6)} · 半径 ${at(cfg.radius, i, 90)}`;
+      return `漩涡聚怪：${at(cfg.maxPools, i, 1)} 涡 · 伤害 ${at(cfg.damage, i, 6)} · 半径 ${at(cfg.radius, i, 90)}`;
     case 'charge':
-      return `突进撞开：伤害 ${at(cfg.damage, i, 18)} · 冷却 ${at(cfg.interval, i, 3.2)}s`;
+      return `突进冲撞：伤害 ${at(cfg.damage, i, 18)} · 冷却 ${at(cfg.interval, i, 3.2)}s`;
     case 'frost':
-      return `寒潮领域：半径 ${at(cfg.radius, i, 165)} · 伤害 ${at(cfg.damage, i, 7)}/跳`;
+      return `船周减速：半径 ${at(cfg.radius, i, 165)} · 伤害 ${at(cfg.damage, i, 7)}/跳`;
     case 'tentacle':
-      return `触手近防：${at(cfg.count, i, 1)} 条 · 伤害 ${at(cfg.damage, i, 11)}`;
+      return `近身抽打：${at(cfg.count, i, 1)} 条 · 伤害 ${at(cfg.damage, i, 11)}`;
     case 'mine':
       return `船尾布雷：伤害 ${at(cfg.damage, i, 72)} · 半径 ${at(cfg.radius, i, 118)}`;
     case 'beacon':
-      return `光柱扫射：伤害 ${at(cfg.damage, i, 19)} · 长度 ${at(cfg.length, i, 320)}`;
+      return `旋转光柱：伤害 ${at(cfg.damage, i, 19)} · 长度 ${at(cfg.length, i, 320)}`;
     case 'ballista':
-      return `船首重弩：伤害 ${at(cfg.damage, i, 92)} · 穿透 ${at(cfg.pierce, i, 2)}`;
+      return `船头穿透：伤害 ${at(cfg.damage, i, 92)} · 穿透 ${at(cfg.pierce, i, 2)}`;
     case 'whalesong':
-      return `鲸歌震场：伤害 ${at(cfg.damage, i, 36)} · 半径 ${at(cfg.radius, i, 200)}`;
+      return `声波震开：伤害 ${at(cfg.damage, i, 36)} · 半径 ${at(cfg.radius, i, 200)}`;
     case 'trawl':
       return `船尾拖网：网长 ${at(cfg.length, i, 160)} · 伤害 ${at(cfg.damage, i, 7)}/跳`;
     case 'depthcharge':
-      return `船头远投：伤害 ${at(cfg.damage, i, 40)} · 爆半径 ${at(cfg.radius, i, 102)} · 碎冰引油`;
+      return `远程爆炸：伤害 ${at(cfg.damage, i, 40)} · 半径 ${at(cfg.radius, i, 102)} · 附带碎冰`;
     case 'whaleoil':
-      return `喷油待燃：射程 ${at(cfg.range, i, 175)} · 油池 ${at(cfg.slickTime, i, 2.6)}s`;
+      return `喷油减速：射程 ${at(cfg.range, i, 175)} · 油池 ${at(cfg.slickTime, i, 2.6)}s`;
     case 'cleaver':
-      return `蓄势横扫：伤害 ${at(cfg.damage, i, 25)} · 射程 ${at(cfg.range, i, 122)}`;
+      return `横扫与回斩：伤害 ${at(cfg.damage, i, 25)} · 射程 ${at(cfg.range, i, 122)}`;
     case 'tether':
-      return `甩索钩鱼：拖撞 ${at(cfg.slam, i, 18)} · 系留 ${at(cfg.hold, i, 3.1)}s`;
+      return `钩索拉敌：拖撞 ${at(cfg.slam, i, 18)} · 钩住 ${at(cfg.hold, i, 3.1)}s`;
     case 'ricochet':
-      return `弹射潮印：弹射 ${at(cfg.bounces, i, 4)} · 潮爆 ${at(cfg.burstDmg, i, 16)}`;
+      return `弹射爆炸：弹射 ${at(cfg.bounces, i, 4)} · 爆炸 ${at(cfg.burstDmg, i, 16)}`;
     case 'frostlance':
-      return `船头贯列：贯穿 ${at(cfg.pierce, i, 3)} · 伤害 ${at(cfg.damage, i, 30)} · 挂霜 ${at(cfg.slowT, i, 1.4)}s`;
+      return `直线贯穿：贯穿 ${at(cfg.pierce, i, 3)} · 伤害 ${at(cfg.damage, i, 30)} · 减速 ${at(cfg.slowT, i, 1.4)}s`;
     case 'tidestele':
-      return `船头落碑：碑圈 ${at(cfg.radius, i, 108)} · 碎碑 ${at(cfg.sealDmg, i, 26)} · 镇 ${at(cfg.sealStun, i, 0.9)}s`;
+      return `范围减速冻结：范围 ${at(cfg.radius, i, 108)} · 爆炸 ${at(cfg.sealDmg, i, 26)} · 冻结 ${at(cfg.sealStun, i, 0.9)}s`;
     case 'sail': {
       const b = at(cfg.speedBonus, i, 0.06);
-      return `顺风提速：航速 +${pct(b)} · 冲刺冷却 -${(SAIL_DASH_CD * (nextLv | 0)).toFixed(2)}s`;
+      return `提高航速：航速 +${pct(b)} · 冲刺冷却 -${(SAIL_DASH_CD * (nextLv | 0)).toFixed(2)}s`;
     }
     case 'compass':
-      return `引雷罗盘：连锁范围 +${Math.round(0.15 * (nextLv | 0) * 100)}% · Lv3 额外连锁 +1`;
+      return `扩大落雷连锁：范围 +${Math.round(0.15 * (nextLv | 0) * 100)}% · Lv3 额外连锁 +1`;
     case 'ram':
-      return `包撞角：船头撞击伤害 ${at(cfg.hit, nextLv | 0, at(cfg.hit, 1, 6))} · 冲撞附带湿身`;
+      return `撞击伤害：额外伤害 ${at(cfg.hit, nextLv | 0, at(cfg.hit, 1, 6))} · 撞击使敌人变湿`;
     case 'net':
-      return `油网缠鱼：油污/燃中的鱼减速 ${at(cfg.slowT, i, 0.6)}s · 燃烧/爆燃 +${Math.round(at(cfg.per, i, 0.12) * (nextLv | 0) * 100)}%`;
+      return `油网减速：油污/着火敌人减速 ${at(cfg.slowT, i, 0.6)}s · 燃烧伤害 +${Math.round(at(cfg.per, i, 0.12) * (nextLv | 0) * 100)}%`;
     case 'school':
-      return `群游本能：召唤伤害 +${Math.round((cfg.per || 0.26) * (nextLv | 0) * 100)}% · 命中附带湿身`;
+      return `强化召唤物：伤害 +${Math.round((cfg.per || 0.26) * (nextLv | 0) * 100)}% · 命中使敌人变湿`;
     case 'tide':
-      return `潮汐共鸣：涡域/寒潮/湿身 +${Math.round((cfg.per || 0.17) * (nextLv | 0) * 100)}%`;
+      return `增强控场：漩涡/寒潮/湿身效果 +${Math.round((cfg.per || 0.17) * (nextLv | 0) * 100)}%`;
     case 'keel':
-      return `破浪龙骨：冲撞伤害 +${Math.round((cfg.per || 0.20) * (nextLv | 0) * 100)}% · 碎冰 +${Math.round((cfg.per || 0.20) * (nextLv | 0) * 100)}%`;
+      return `强化冲撞：冲撞伤害 +${Math.round((cfg.per || 0.20) * (nextLv | 0) * 100)}% · 碎冰 +${Math.round((cfg.per || 0.20) * (nextLv | 0) * 100)}%`;
     case 'loader':
-      return `舷炮装填：每次击沉回填 ${at(cfg.refill, i, 0.035)}s 装填`;
+      return `击沉缩短装填：每次击沉减少 ${at(cfg.refill, i, 0.035)}s 冷却`;
     case 'ember':
-      return `余烬引线：每 ${cfg.cd || 2.4}s 引燃 ${at(cfg.radius, i, 120)} 内 1 条`;
+      return `燃烧传递：每 ${cfg.cd || 2.4}s 点燃 ${at(cfg.radius, i, 120)} 范围内 1 个敌人`;
     case 'undertow':
-      return `暗流锚：落点半径 ${at(cfg.radius, i, 150)} · 持续 ${at(cfg.time, i, 2.0)}s · 拉力 ${at(cfg.pull, i, 120)}`;
+      return `冲刺留暗流：半径 ${at(cfg.radius, i, 150)} · 持续 ${at(cfg.time, i, 2.0)}s · 拉速 ${at(cfg.pull, i, 120)}`;
     case 'barnacle':
-      return `藤壶敷甲：撞船者减速 ${at(cfg.time, i, 2.5)}s · 易伤 +${Math.round(at(cfg.amp, i, 0.12) * 100)}%`;
+      return `撞船反制：撞船敌人减速 ${at(cfg.time, i, 2.5)}s · 易伤 +${Math.round(at(cfg.amp, i, 0.12) * 100)}%`;
     case 'repair':
       return `船体修理：回复 ${Math.round(CARD_HEAL.repair * 100)}% 船体 · 清除毒/电`;
     case 'repair2':
