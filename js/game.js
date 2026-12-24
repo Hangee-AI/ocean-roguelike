@@ -1979,11 +1979,7 @@ export class Game {
       const c = this._cine;
       c.t += dt;
       const p = Math.min(1, c.t / Math.max(0.01, c.dur));
-      const s = this.settings || {};
-      const camK = s.reduceShake ? 0 : (s.reduceFx ? 0.25 : 1);
-      if (p < 0.85 && c.punch && camK > 0) {
-        this.camera.punchK = Math.max(this.camera.punchK || 0, c.punch * camK * (1 - p / 0.85));
-      }
+      this.camera.punchK = 0;
       if (c.t >= c.dur) this._cine = null;
     }
     if (this._rumble) {
@@ -9785,12 +9781,10 @@ export class Game {
 
     
     const baseX = cam.x, baseY = cam.y;
-    cam.x += cam.kickX || 0;
-    cam.y += cam.kickY || 0;
-    if (cam.shake > 0.2) {
-      cam.x += (Math.random() - 0.5) * cam.shake;
-      cam.y += (Math.random() - 0.5) * cam.shake;
-    }
+    cam.shake = 0;
+    cam.kickX = 0;
+    cam.kickY = 0;
+    cam.punchK = 0;
 
     let _t0 = Date.now();
     let _t1 = _t0;
@@ -9826,7 +9820,7 @@ export class Game {
     const cineZoom = this._cine && this._cine.zoom
       ? Math.sin(Math.min(1, this._cine.t / Math.max(0.01, this._cine.dur)) * Math.PI) * this._cine.zoom
       : 0;
-    const zoom = (cam.zoom || 1) * (1 + (cam.punchK || 0)) * (1 + cineZoom);
+    const zoom = (cam.zoom || 1) * (1 + cineZoom);
     ctx.save();
     if (zoom !== 1) ctx.scale(zoom, zoom);
     
@@ -10281,7 +10275,7 @@ export class Game {
       this.levelup.dpr = this.dpr || 1;
       this.levelup.renderBackdrop(ctx);
       if (this.boss && this.boss.active) {
-        const bz = (cam.zoom || 1) * (1 + (cam.punchK || 0));
+        const bz = (cam.zoom || 1);
         ctx.save();
         if (bz !== 1) ctx.scale(bz, bz);
         this.boss.renderOver(ctx, cam);
@@ -10331,7 +10325,7 @@ export class Game {
       this.levelup.render(ctx, { backdrop: false });
       if (this.boss && this.boss.active
         && (this.boss.state === 'telegraph' || this.boss.state === 'rise' || this.boss.moveLabelT > 0)) {
-        const bz = (cam.zoom || 1) * (1 + (cam.punchK || 0));
+        const bz = (cam.zoom || 1);
         ctx.save();
         if (bz !== 1) ctx.scale(bz, bz);
         this.boss.renderOver(ctx, cam);

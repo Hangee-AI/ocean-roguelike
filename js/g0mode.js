@@ -195,7 +195,7 @@ class G0 {
       this.shakeT = Math.max(this.shakeT, 0.4);
       const ok = origSkill(p);
       if (!ok) { this.shakeT = prev; return ok; }
-      if (g.camera) g.camera.shake = Math.max(g.camera.shake || 0, 3.2);
+      if (g.camera) g.camera.shake = 0;
       if (p && p.ship) {
         this.screenFlash = Math.max(this.screenFlash, 0.4);
         this.rings.push({ x: p.ship.x, y: p.ship.y, t: 0, life: 0.5, r0: 24, r1: 300, color: C.waveHi, width: 3 });
@@ -339,56 +339,78 @@ class G0 {
       const jitter = 0.94 + Math.random() * 0.12;
       switch (name) {
         case 'hit': {
-          if (!can('hit', 0.05)) return undefined;
-          // 短促、轻、低中频：白闪/击退为主，声音只留一记闷「答」。
-          s._tone(138 * jitter, 'sine', 0.055, 0.036, { ...sfx, slide: 0.6 });
-          s._noise(0.026, 0.015, 620, 'lowpass', { ...sfx, sweep: 240, q: 0.7 });
+          // 击杀刚响过时让位给击杀音，避免命中/击杀叠成噪音；连续命中保持约 10 次/秒的上限。
+          if ((last.kill || -99) + 0.11 > nowMs() / 1000) return undefined;
+          if (!can('hit', 0.095)) return undefined;
+          // 新音色「木舷轻叩」：中频三角波保证手机外放也听得见，低频闷底与滤过的水汽只做厚度，不用尖噪。
+          const p = (Math.random() * 2 - 1) * 0.08;
+          s._tone(392 * jitter, 'triangle', 0.055, 0.018, { ...sfx, slide: 0.72, attack: 0.004, pan: p });
+          s._tone(148 * jitter, 'sine', 0.062, 0.022, { ...sfx, slide: 0.66, attack: 0.004, pan: p });
+          s._noise(0.038, 0.011, 780, 'bandpass', { ...sfx, sweep: 460, q: 1.25, pan: p });
           return undefined;
         }
         case 'kill': {
-          if (!can('kill', 0.055)) return undefined;
-          s._tone(112 * jitter, 'sine', 0.09, 0.044, { ...sfx, slide: 0.52 });
-          s._tone(205 * jitter, 'triangle', 0.045, 0.012, { ...sfx, delay: 0.01, slide: 0.72 });
-          s._noise(0.055, 0.02, 420, 'lowpass', { ...sfx, sweep: 150, q: 0.7 });
+          if (!can('kill', 0.085)) return undefined;
+          // 新音色「沉木落水」：一记圆润低鼓 + 一声短促气泡尾音，收得干净。
+          const p = (Math.random() * 2 - 1) * 0.1;
+          s._tone(124 * jitter, 'sine', 0.12, 0.04, { ...sfx, slide: 0.55, attack: 0.004, pan: p });
+          s._tone(330 * jitter, 'triangle', 0.075, 0.015, { ...sfx, slide: 0.68, delay: 0.008, pan: p });
+          s._noise(0.085, 0.016, 720, 'lowpass', { ...sfx, sweep: 250, q: 0.75, pan: p });
+          s._tone(540 * jitter, 'sine', 0.048, 0.007, { ...sfx, slide: 0.78, delay: 0.025, pan: p });
           return undefined;
         }
         case 'cannon':
         case 'heavyCannon':
         case 'cannonBranch': {
-          if (!can('cannon', 0.1)) return undefined;
-          s._tone(94 * jitter, 'sine', 0.105, 0.055, { ...sfx, slide: 0.48 });
-          s._noise(0.07, 0.032, 520, 'lowpass', { ...sfx, sweep: 160, q: 0.75 });
-          s._tone(176 * jitter, 'triangle', 0.06, 0.012, { ...sfx, delay: 0.008, slide: 0.72 });
+          if (!can('cannon', 0.12)) return undefined;
+          const heavy = name !== 'cannon' || !!opts.branch || !!opts.heavy;
+          const p = (Math.random() * 2 - 1) * 0.07;
+          if (heavy) {
+            // 重炮「闷雷」：低频起落更慢、更厚，仍保留一点中频让手机听清炮口。
+            s._tone(62 * jitter, 'sine', 0.24, 0.06, { ...sfx, slide: 0.48, attack: 0.006, pan: p });
+            s._tone(168 * jitter, 'triangle', 0.125, 0.016, { ...sfx, slide: 0.62, attack: 0.006, pan: p });
+            s._noise(0.22, 0.034, 520, 'lowpass', { ...sfx, sweep: 150, q: 0.7, pan: p });
+            s._noise(0.05, 0.008, 1350, 'bandpass', { ...sfx, delay: 0.005, sweep: 700, q: 1.3, pan: p });
+          } else {
+            // 舷侧炮「湿润炮口」：圆低频下潜 + 三角铜管中频 + 低通海雾爆破，去掉方波与尖高频。
+            s._tone(104 * jitter, 'sine', 0.15, 0.048, { ...sfx, slide: 0.5, attack: 0.005, pan: p });
+            s._tone(232 * jitter, 'triangle', 0.075, 0.013, { ...sfx, slide: 0.64, attack: 0.005, pan: p });
+            s._noise(0.135, 0.024, 760, 'lowpass', { ...sfx, sweep: 230, q: 0.7, pan: p });
+            s._noise(0.032, 0.0055, 1500, 'bandpass', { ...sfx, delay: 0.004, sweep: 800, q: 1.2, pan: p });
+          }
           return undefined;
         }
         case 'jump': {
           if (!can('jump', 0.16)) return undefined;
-          s._tone(170 * jitter, 'triangle', 0.11, 0.034, { ...sfx, slide: 0.55 });
-          s._noise(0.11, 0.024, 520, 'bandpass', { ...sfx, sweep: 1450, q: 1.2 });
+          const p = (Math.random() * 2 - 1) * 0.12;
+          s._noise(0.16, 0.018, 420, 'bandpass', { ...sfx, sweep: 1400, q: 1.1, pan: p });
+          s._tone(158 * jitter, 'sine', 0.11, 0.022, { ...sfx, slide: 0.62, attack: 0.006, pan: p });
           return undefined;
         }
         case 'bossSweep':
         case 'ultimate': {
           if (!can('skill', 0.32)) return undefined;
-          // 技能重音：低沉起势 + 一层短弧光，不刺耳。
-          s._tone(74 * jitter, 'sine', 0.5, 0.1, { ...sfx, slide: 0.42 });
-          s._tone(148 * jitter, 'triangle', 0.36, 0.04, { ...sfx, slide: 0.55 });
-          s._noise(0.36, 0.055, 420, 'lowpass', { ...sfx, sweep: 90, q: 0.7 });
-          s._tone(392, 'sine', 0.26, 0.018, { ...sfx, delay: 0.04, slide: 1.55 });
+          // 技能「潮涌低鸣」：全低频与正弦泛音，没有锯齿方波，不刺耳。
+          s._tone(66 * jitter, 'sine', 0.58, 0.055, { ...sfx, slide: 0.46, attack: 0.02 });
+          s._tone(132 * jitter, 'triangle', 0.42, 0.016, { ...sfx, slide: 0.6, attack: 0.02 });
+          s._noise(0.44, 0.03, 420, 'lowpass', { ...sfx, sweep: 90, q: 0.6 });
+          s._tone(392, 'sine', 0.38, 0.012, { ...sfx, delay: 0.05, slide: 1.5, attack: 0.02 });
+          s._tone(587, 'sine', 0.3, 0.006, { ...sfx, delay: 0.1, slide: 1.25, attack: 0.02 });
           return undefined;
         }
         case 'g0Card': {
           if (!can('g0Card', 0.2)) return undefined;
-          s._tone(196, 'sine', 0.22, 0.032, sfx);
-          s._tone(294, 'triangle', 0.26, 0.032, { ...sfx, delay: 0.06 });
+          s._tone(392 * jitter, 'sine', 0.2, 0.022, { ...sfx, slide: 1.02 });
+          s._tone(587 * jitter, 'sine', 0.26, 0.012, { ...sfx, delay: 0.05 });
           return undefined;
         }
         case 'g0Upgrade': {
           if (!can('g0Upgrade', 0.25)) return undefined;
-          s._tone(110 * jitter, 'sine', 0.52, 0.085, { ...sfx, slide: 0.5 });
-          s._tone(220, 'triangle', 0.38, 0.032, { ...sfx, delay: 0.03, slide: 0.72 });
-          s._tone(330, 'sine', 0.34, 0.022, { ...sfx, delay: 0.09, slide: 0.86 });
-          s._noise(0.38, 0.034, 520, 'lowpass', { ...sfx, sweep: 980, q: 0.8 });
+          s._tone(110 * jitter, 'sine', 0.52, 0.05, { ...sfx, slide: 0.5, attack: 0.01 });
+          s._tone(220, 'triangle', 0.38, 0.016, { ...sfx, delay: 0.03, slide: 0.78, attack: 0.01 });
+          s._tone(330, 'sine', 0.34, 0.012, { ...sfx, delay: 0.09, slide: 0.9 });
+          s._tone(440, 'sine', 0.38, 0.008, { ...sfx, delay: 0.16 });
+          s._noise(0.4, 0.022, 620, 'lowpass', { ...sfx, sweep: 1100, q: 0.8 });
           return undefined;
         }
         case 'xp':
@@ -398,8 +420,9 @@ class G0 {
           return undefined;
         case 'hurt': {
           if (!can('hurt', 0.18)) return undefined;
-          s._tone(120 * jitter, 'sine', 0.14, 0.05, { ...sfx, slide: 0.5 });
-          s._noise(0.1, 0.03, 360, 'lowpass', { ...sfx, sweep: 130 });
+          s._tone(118 * jitter, 'sine', 0.18, 0.04, { ...sfx, slide: 0.56, attack: 0.005 });
+          s._tone(196 * jitter, 'triangle', 0.1, 0.012, { ...sfx, slide: 0.7, attack: 0.005 });
+          s._noise(0.12, 0.018, 420, 'lowpass', { ...sfx, sweep: 140 });
           return undefined;
         }
         default:
@@ -583,11 +606,8 @@ class G0 {
       cam.x = clamp(p.ship.x - cam.viewW / 2, 0, Math.max(0, mw - cam.viewW));
       cam.y = clamp(p.ship.y - cam.viewH / 2, 0, Math.max(0, mh - cam.viewH));
       cam.shake = 0; cam.punchK = 0; cam.kickX = 0; cam.kickY = 0;
-      cam.addShake = (amount) => {
-        if (this.shakeT <= 0) return;
-        cam.shake = Math.max(cam.shake || 0, Math.min(4.2, amount * 0.3));
-      };
-      cam.punch = () => {};
+      cam.addShake = () => { cam.shake = 0; };
+      cam.punch = () => { cam.punchK = 0; };
       cam.addKick = () => {};
     }
 
@@ -919,9 +939,9 @@ class G0 {
     this.upgrades++;
     this.nextUpgradeAt += 12.5;
     this.card = null;
-    // 选择后收拢：只触发一次潮涌光环 + 短促慢动作 + 轻屏震 + 重音。
-    this.shakeT = 0.42;
-    if (g.camera) g.camera.shake = Math.max(g.camera.shake || 0, this.upgrades === 1 ? 3.4 : 2.4);
+    // 选择后收拢：潮涌光环 + 短促慢动作 + 重音；画面位置保持稳定，不抖屏。
+    this.shakeT = 0;
+    if (g.camera) { g.camera.shake = 0; g.camera.kickX = 0; g.camera.kickY = 0; g.camera.punchK = 0; }
     g.slowmo = Math.max(g.slowmo || 0, this.upgrades === 1 ? 0.26 : 0.16);
     this.screenFlash = Math.max(this.screenFlash, this.upgrades === 1 ? 0.62 : 0.32);
     this.upgradeFlash = 1;
