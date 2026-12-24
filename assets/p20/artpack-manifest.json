@@ -1,0 +1,2294 @@
+{
+  "pack": "P20-06",
+  "title": "怒潮孤帆 · 墨海手记 美术/UI 资产包",
+  "base": {
+    "tag": "p19-rc1",
+    "commit": "09c3b8a",
+    "branch": "deliver/P20-06"
+  },
+  "artDirection": {
+    "keywords": [
+      "暗黑海洋",
+      "低饱和青绿",
+      "黄铜暖光",
+      "风暴墨海",
+      "船长航海手记",
+      "木刻/铜版画线描"
+    ],
+    "palette": {
+      "ink": "#06161B",
+      "tide": "#123B3B",
+      "wave": "#4A9E93",
+      "brass": "#D9A441",
+      "bone": "#F0E6D2",
+      "cinnabar": "#C94B3A"
+    },
+    "allowedColors": [
+      "#06161B",
+      "#123B3B",
+      "#4A9E93",
+      "#D9A441",
+      "#F0E6D2",
+      "#C94B3A"
+    ],
+    "forbidden": [
+      "emoji",
+      "浅色圆团",
+      "无身份剪影",
+      "不同笔触混用",
+      "渐变",
+      "位图冒充线描"
+    ],
+    "light": "屏幕左上 45°（受光只在上缘/左缘）",
+    "lineWidth": {
+      "viewBox": 128,
+      "outline": 5.5,
+      "detail": 2.6,
+      "highlight": 2.4,
+      "largeViewBox": 512,
+      "largeOutline": 13,
+      "largeDetail": 6.5
+    },
+    "iconSizes": [
+      32,
+      128
+    ],
+    "illustrationSizes": [
+      128,
+      256,
+      512
+    ]
+  },
+  "coverage": {
+    "weapons": {
+      "label": "武器",
+      "count": 15,
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER"
+    },
+    "evolutions": {
+      "label": "进化",
+      "count": 12,
+      "codeSource": "CONFIG.evolution / codexdata.EVOLUTIONS"
+    },
+    "passives": {
+      "label": "被动",
+      "count": 11,
+      "codeSource": "CONFIG.weapons / codexdata.PASSIVE_ORDER"
+    },
+    "items": {
+      "label": "道具",
+      "count": 15,
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER"
+    },
+    "contracts": {
+      "label": "契约",
+      "count": 3,
+      "codeSource": "js/contracts.js CONTRACT_ORDER"
+    },
+    "endgames": {
+      "label": "终局",
+      "count": 5,
+      "codeSource": "content.BIOME_BOSSES"
+    },
+    "anomalies": {
+      "label": "异象",
+      "count": 6,
+      "codeSource": "js/anomalies.js ANOMALY_ORDER / anomaly_<id>"
+    },
+    "maps": {
+      "label": "地图",
+      "count": 5,
+      "codeSource": "codexdata.MAP_ORDER"
+    },
+    "modes": {
+      "label": "模式",
+      "count": 8,
+      "codeSource": "menu.js / longline.js / trials.js / modes.js / endless.js / challenges.js / pvp"
+    },
+    "nav": {
+      "label": "导航",
+      "count": 12,
+      "codeSource": "P20 提案键（UI 导航）"
+    },
+    "status": {
+      "label": "状态",
+      "count": 16,
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE"
+    },
+    "totalIcons": 108
+  },
+  "icons": [
+    {
+      "id": "weapons:broadside",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "broadside",
+      "codeKey": "broadside",
+      "name": "舷侧火炮",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/broadside.svg",
+      "png128": "export/icons/png128/weapons/broadside.png",
+      "png32": "export/icons/png32/weapons/broadside.png",
+      "webp128": "export/icons/webp128/weapons/broadside.webp",
+      "webp32": "export/icons/webp32/weapons/broadside.webp"
+    },
+    {
+      "id": "weapons:lightning",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "lightning",
+      "codeKey": "lightning",
+      "name": "引雷桅杆",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/lightning.svg",
+      "png128": "export/icons/png128/weapons/lightning.png",
+      "png32": "export/icons/png32/weapons/lightning.png",
+      "webp128": "export/icons/webp128/weapons/lightning.webp",
+      "webp32": "export/icons/webp32/weapons/lightning.webp"
+    },
+    {
+      "id": "weapons:lantern",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "lantern",
+      "codeKey": "lantern",
+      "name": "照明灯笼",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/lantern.svg",
+      "png128": "export/icons/png128/weapons/lantern.png",
+      "png32": "export/icons/png32/weapons/lantern.png",
+      "webp128": "export/icons/webp128/weapons/lantern.webp",
+      "webp32": "export/icons/webp32/weapons/lantern.webp"
+    },
+    {
+      "id": "weapons:dolphin",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "dolphin",
+      "codeKey": "dolphin",
+      "name": "海豚伙伴",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/dolphin.svg",
+      "png128": "export/icons/png128/weapons/dolphin.png",
+      "png32": "export/icons/png32/weapons/dolphin.png",
+      "webp128": "export/icons/webp128/weapons/dolphin.webp",
+      "webp32": "export/icons/webp32/weapons/dolphin.webp"
+    },
+    {
+      "id": "weapons:whirlpool",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "whirlpool",
+      "codeKey": "whirlpool",
+      "name": "唤潮螺",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/whirlpool.svg",
+      "png128": "export/icons/png128/weapons/whirlpool.png",
+      "png32": "export/icons/png32/weapons/whirlpool.png",
+      "webp128": "export/icons/webp128/weapons/whirlpool.webp",
+      "webp32": "export/icons/webp32/weapons/whirlpool.webp"
+    },
+    {
+      "id": "weapons:charge",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "charge",
+      "codeKey": "charge",
+      "name": "突进冲角",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/charge.svg",
+      "png128": "export/icons/png128/weapons/charge.png",
+      "png32": "export/icons/png32/weapons/charge.png",
+      "webp128": "export/icons/webp128/weapons/charge.webp",
+      "webp32": "export/icons/webp32/weapons/charge.webp"
+    },
+    {
+      "id": "weapons:frost",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "frost",
+      "codeKey": "frost",
+      "name": "寒潮领域",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/frost.svg",
+      "png128": "export/icons/png128/weapons/frost.png",
+      "png32": "export/icons/png32/weapons/frost.png",
+      "webp128": "export/icons/webp128/weapons/frost.webp",
+      "webp32": "export/icons/webp32/weapons/frost.webp"
+    },
+    {
+      "id": "weapons:mine",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "mine",
+      "codeKey": "mine",
+      "name": "水雷",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/mine.svg",
+      "png128": "export/icons/png128/weapons/mine.png",
+      "png32": "export/icons/png32/weapons/mine.png",
+      "webp128": "export/icons/webp128/weapons/mine.webp",
+      "webp32": "export/icons/webp32/weapons/mine.webp"
+    },
+    {
+      "id": "weapons:beacon",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "beacon",
+      "codeKey": "beacon",
+      "name": "灯塔光束",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/beacon.svg",
+      "png128": "export/icons/png128/weapons/beacon.png",
+      "png32": "export/icons/png32/weapons/beacon.png",
+      "webp128": "export/icons/webp128/weapons/beacon.webp",
+      "webp32": "export/icons/webp32/weapons/beacon.webp"
+    },
+    {
+      "id": "weapons:ballista",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "ballista",
+      "codeKey": "ballista",
+      "name": "船首弩",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/ballista.svg",
+      "png128": "export/icons/png128/weapons/ballista.png",
+      "png32": "export/icons/png32/weapons/ballista.png",
+      "webp128": "export/icons/webp128/weapons/ballista.webp",
+      "webp32": "export/icons/webp32/weapons/ballista.webp"
+    },
+    {
+      "id": "weapons:whalesong",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "whalesong",
+      "codeKey": "whalesong",
+      "name": "鲸歌",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/whalesong.svg",
+      "png128": "export/icons/png128/weapons/whalesong.png",
+      "png32": "export/icons/png32/weapons/whalesong.png",
+      "webp128": "export/icons/webp128/weapons/whalesong.webp",
+      "webp32": "export/icons/webp32/weapons/whalesong.webp"
+    },
+    {
+      "id": "weapons:tentacle",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "tentacle",
+      "codeKey": "tentacle",
+      "name": "章鱼幼体",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/tentacle.svg",
+      "png128": "export/icons/png128/weapons/tentacle.png",
+      "png32": "export/icons/png32/weapons/tentacle.png",
+      "webp128": "export/icons/webp128/weapons/tentacle.webp",
+      "webp32": "export/icons/webp32/weapons/tentacle.webp"
+    },
+    {
+      "id": "weapons:trawl",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "trawl",
+      "codeKey": "trawl",
+      "name": "拖网",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/trawl.svg",
+      "png128": "export/icons/png128/weapons/trawl.png",
+      "png32": "export/icons/png32/weapons/trawl.png",
+      "webp128": "export/icons/webp128/weapons/trawl.webp",
+      "webp32": "export/icons/webp32/weapons/trawl.webp"
+    },
+    {
+      "id": "weapons:depthcharge",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "depthcharge",
+      "codeKey": "depthcharge",
+      "name": "深水炸弹",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/depthcharge.svg",
+      "png128": "export/icons/png128/weapons/depthcharge.png",
+      "png32": "export/icons/png32/weapons/depthcharge.png",
+      "webp128": "export/icons/webp128/weapons/depthcharge.webp",
+      "webp32": "export/icons/webp32/weapons/depthcharge.webp"
+    },
+    {
+      "id": "weapons:whaleoil",
+      "category": "weapons",
+      "categoryName": "武器",
+      "key": "whaleoil",
+      "codeKey": "whaleoil",
+      "name": "鲸油喷筒",
+      "codeSource": "CONFIG.weapons / codexdata.WEAPON_ORDER",
+      "src": "src/icons/weapons/whaleoil.svg",
+      "png128": "export/icons/png128/weapons/whaleoil.png",
+      "png32": "export/icons/png32/weapons/whaleoil.png",
+      "webp128": "export/icons/webp128/weapons/whaleoil.webp",
+      "webp32": "export/icons/webp32/weapons/whaleoil.webp"
+    },
+    {
+      "id": "evolutions:evo_broadside",
+      "category": "evolutions",
+      "categoryName": "进化",
+      "key": "evo_broadside",
+      "codeKey": "evo_broadside",
+      "name": "连环炮阵",
+      "codeSource": "CONFIG.evolution / codexdata.EVOLUTIONS",
+      "src": "src/icons/evolutions/evo_broadside.svg",
+      "png128": "export/icons/png128/evolutions/evo_broadside.png",
+      "png32": "export/icons/png32/evolutions/evo_broadside.png",
+      "webp128": "export/icons/webp128/evolutions/evo_broadside.webp",
+      "webp32": "export/icons/webp32/evolutions/evo_broadside.webp"
+    },
+    {
+      "id": "evolutions:evo_lightning",
+      "category": "evolutions",
+      "categoryName": "进化",
+      "key": "evo_lightning",
+      "codeKey": "evo_lightning",
+      "name": "风暴之心",
+      "codeSource": "CONFIG.evolution / codexdata.EVOLUTIONS",
+      "src": "src/icons/evolutions/evo_lightning.svg",
+      "png128": "export/icons/png128/evolutions/evo_lightning.png",
+      "png32": "export/icons/png32/evolutions/evo_lightning.png",
+      "webp128": "export/icons/webp128/evolutions/evo_lightning.webp",
+      "webp32": "export/icons/webp32/evolutions/evo_lightning.webp"
+    },
+    {
+      "id": "evolutions:evo_whirlpool",
+      "category": "evolutions",
+      "categoryName": "进化",
+      "key": "evo_whirlpool",
+      "codeKey": "evo_whirlpool",
+      "name": "深渊潮汐",
+      "codeSource": "CONFIG.evolution / codexdata.EVOLUTIONS",
+      "src": "src/icons/evolutions/evo_whirlpool.svg",
+      "png128": "export/icons/png128/evolutions/evo_whirlpool.png",
+      "png32": "export/icons/png32/evolutions/evo_whirlpool.png",
+      "webp128": "export/icons/webp128/evolutions/evo_whirlpool.webp",
+      "webp32": "export/icons/webp32/evolutions/evo_whirlpool.webp"
+    },
+    {
+      "id": "evolutions:evo_frost",
+      "category": "evolutions",
+      "categoryName": "进化",
+      "key": "evo_frost",
+      "codeKey": "evo_frost",
+      "name": "深渊寒潮",
+      "codeSource": "CONFIG.evolution / codexdata.EVOLUTIONS",
+      "src": "src/icons/evolutions/evo_frost.svg",
+      "png128": "export/icons/png128/evolutions/evo_frost.png",
+      "png32": "export/icons/png32/evolutions/evo_frost.png",
+      "webp128": "export/icons/webp128/evolutions/evo_frost.webp",
+      "webp32": "export/icons/webp32/evolutions/evo_frost.webp"
+    },
+    {
+      "id": "evolutions:evo_mine",
+      "category": "evolutions",
+      "categoryName": "进化",
+      "key": "evo_mine",
+      "codeKey": "evo_mine",
+      "name": "深渊雷区",
+      "codeSource": "CONFIG.evolution / codexdata.EVOLUTIONS",
+      "src": "src/icons/evolutions/evo_mine.svg",
+      "png128": "export/icons/png128/evolutions/evo_mine.png",
+      "png32": "export/icons/png32/evolutions/evo_mine.png",
+      "webp128": "export/icons/webp128/evolutions/evo_mine.webp",
+      "webp32": "export/icons/webp32/evolutions/evo_mine.webp"
+    },
+    {
+      "id": "evolutions:evo_beacon",
+      "category": "evolutions",
+      "categoryName": "进化",
+      "key": "evo_beacon",
+      "codeKey": "evo_beacon",
+      "name": "焚天灯塔",
+      "codeSource": "CONFIG.evolution / codexdata.EVOLUTIONS",
+      "src": "src/icons/evolutions/evo_beacon.svg",
+      "png128": "export/icons/png128/evolutions/evo_beacon.png",
+      "png32": "export/icons/png32/evolutions/evo_beacon.png",
+      "webp128": "export/icons/webp128/evolutions/evo_beacon.webp",
+      "webp32": "export/icons/webp32/evolutions/evo_beacon.webp"
+    },
+    {
+      "id": "evolutions:evo_tentacle",
+      "category": "evolutions",
+      "categoryName": "进化",
+      "key": "evo_tentacle",
+      "codeKey": "evo_tentacle",
+      "name": "深渊触须",
+      "codeSource": "CONFIG.evolution / codexdata.EVOLUTIONS",
+      "src": "src/icons/evolutions/evo_tentacle.svg",
+      "png128": "export/icons/png128/evolutions/evo_tentacle.png",
+      "png32": "export/icons/png32/evolutions/evo_tentacle.png",
+      "webp128": "export/icons/webp128/evolutions/evo_tentacle.webp",
+      "webp32": "export/icons/webp32/evolutions/evo_tentacle.webp"
+    },
+    {
+      "id": "evolutions:evo_trawl",
+      "category": "evolutions",
+      "categoryName": "进化",
+      "key": "evo_trawl",
+      "codeKey": "evo_trawl",
+      "name": "深渊拖网",
+      "codeSource": "CONFIG.evolution / codexdata.EVOLUTIONS",
+      "src": "src/icons/evolutions/evo_trawl.svg",
+      "png128": "export/icons/png128/evolutions/evo_trawl.png",
+      "png32": "export/icons/png32/evolutions/evo_trawl.png",
+      "webp128": "export/icons/webp128/evolutions/evo_trawl.webp",
+      "webp32": "export/icons/webp32/evolutions/evo_trawl.webp"
+    },
+    {
+      "id": "evolutions:evo_depthcharge",
+      "category": "evolutions",
+      "categoryName": "进化",
+      "key": "evo_depthcharge",
+      "codeKey": "evo_depthcharge",
+      "name": "连环震爆",
+      "codeSource": "CONFIG.evolution / codexdata.EVOLUTIONS",
+      "src": "src/icons/evolutions/evo_depthcharge.svg",
+      "png128": "export/icons/png128/evolutions/evo_depthcharge.png",
+      "png32": "export/icons/png32/evolutions/evo_depthcharge.png",
+      "webp128": "export/icons/webp128/evolutions/evo_depthcharge.webp",
+      "webp32": "export/icons/webp32/evolutions/evo_depthcharge.webp"
+    },
+    {
+      "id": "evolutions:evo_whaleoil",
+      "category": "evolutions",
+      "categoryName": "进化",
+      "key": "evo_whaleoil",
+      "codeKey": "evo_whaleoil",
+      "name": "燃海鲸油",
+      "codeSource": "CONFIG.evolution / codexdata.EVOLUTIONS",
+      "src": "src/icons/evolutions/evo_whaleoil.svg",
+      "png128": "export/icons/png128/evolutions/evo_whaleoil.png",
+      "png32": "export/icons/png32/evolutions/evo_whaleoil.png",
+      "webp128": "export/icons/webp128/evolutions/evo_whaleoil.webp",
+      "webp32": "export/icons/webp32/evolutions/evo_whaleoil.webp"
+    },
+    {
+      "id": "evolutions:evo_ballista",
+      "category": "evolutions",
+      "categoryName": "进化",
+      "key": "evo_ballista",
+      "codeKey": "evo_ballista",
+      "name": "猎首重弩",
+      "codeSource": "CONFIG.evolution / codexdata.EVOLUTIONS",
+      "src": "src/icons/evolutions/evo_ballista.svg",
+      "png128": "export/icons/png128/evolutions/evo_ballista.png",
+      "png32": "export/icons/png32/evolutions/evo_ballista.png",
+      "webp128": "export/icons/webp128/evolutions/evo_ballista.webp",
+      "webp32": "export/icons/webp32/evolutions/evo_ballista.webp"
+    },
+    {
+      "id": "evolutions:evo_whalesong",
+      "category": "evolutions",
+      "categoryName": "进化",
+      "key": "evo_whalesong",
+      "codeKey": "evo_whalesong",
+      "name": "引潮鲸歌",
+      "codeSource": "CONFIG.evolution / codexdata.EVOLUTIONS",
+      "src": "src/icons/evolutions/evo_whalesong.svg",
+      "png128": "export/icons/png128/evolutions/evo_whalesong.png",
+      "png32": "export/icons/png32/evolutions/evo_whalesong.png",
+      "webp128": "export/icons/webp128/evolutions/evo_whalesong.webp",
+      "webp32": "export/icons/webp32/evolutions/evo_whalesong.webp"
+    },
+    {
+      "id": "passives:sail",
+      "category": "passives",
+      "categoryName": "被动",
+      "key": "sail",
+      "codeKey": "sail",
+      "name": "风帆",
+      "codeSource": "CONFIG.weapons / codexdata.PASSIVE_ORDER",
+      "src": "src/icons/passives/sail.svg",
+      "png128": "export/icons/png128/passives/sail.png",
+      "png32": "export/icons/png32/passives/sail.png",
+      "webp128": "export/icons/webp128/passives/sail.webp",
+      "webp32": "export/icons/webp32/passives/sail.webp"
+    },
+    {
+      "id": "passives:compass",
+      "category": "passives",
+      "categoryName": "被动",
+      "key": "compass",
+      "codeKey": "compass",
+      "name": "罗盘",
+      "codeSource": "CONFIG.weapons / codexdata.PASSIVE_ORDER",
+      "src": "src/icons/passives/compass.svg",
+      "png128": "export/icons/png128/passives/compass.png",
+      "png32": "export/icons/png32/passives/compass.png",
+      "webp128": "export/icons/webp128/passives/compass.webp",
+      "webp32": "export/icons/webp32/passives/compass.webp"
+    },
+    {
+      "id": "passives:ram",
+      "category": "passives",
+      "categoryName": "被动",
+      "key": "ram",
+      "codeKey": "ram",
+      "name": "撞角",
+      "codeSource": "CONFIG.weapons / codexdata.PASSIVE_ORDER",
+      "src": "src/icons/passives/ram.svg",
+      "png128": "export/icons/png128/passives/ram.png",
+      "png32": "export/icons/png32/passives/ram.png",
+      "webp128": "export/icons/webp128/passives/ram.webp",
+      "webp32": "export/icons/webp32/passives/ram.webp"
+    },
+    {
+      "id": "passives:net",
+      "category": "passives",
+      "categoryName": "被动",
+      "key": "net",
+      "codeKey": "net",
+      "name": "渔网",
+      "codeSource": "CONFIG.weapons / codexdata.PASSIVE_ORDER",
+      "src": "src/icons/passives/net.svg",
+      "png128": "export/icons/png128/passives/net.png",
+      "png32": "export/icons/png32/passives/net.png",
+      "webp128": "export/icons/webp128/passives/net.webp",
+      "webp32": "export/icons/webp32/passives/net.webp"
+    },
+    {
+      "id": "passives:school",
+      "category": "passives",
+      "categoryName": "被动",
+      "key": "school",
+      "codeKey": "school",
+      "name": "群游本能",
+      "codeSource": "CONFIG.weapons / codexdata.PASSIVE_ORDER",
+      "src": "src/icons/passives/school.svg",
+      "png128": "export/icons/png128/passives/school.png",
+      "png32": "export/icons/png32/passives/school.png",
+      "webp128": "export/icons/webp128/passives/school.webp",
+      "webp32": "export/icons/webp32/passives/school.webp"
+    },
+    {
+      "id": "passives:tide",
+      "category": "passives",
+      "categoryName": "被动",
+      "key": "tide",
+      "codeKey": "tide",
+      "name": "潮汐共鸣",
+      "codeSource": "CONFIG.weapons / codexdata.PASSIVE_ORDER",
+      "src": "src/icons/passives/tide.svg",
+      "png128": "export/icons/png128/passives/tide.png",
+      "png32": "export/icons/png32/passives/tide.png",
+      "webp128": "export/icons/webp128/passives/tide.webp",
+      "webp32": "export/icons/webp32/passives/tide.webp"
+    },
+    {
+      "id": "passives:keel",
+      "category": "passives",
+      "categoryName": "被动",
+      "key": "keel",
+      "codeKey": "keel",
+      "name": "破浪龙骨",
+      "codeSource": "CONFIG.weapons / codexdata.PASSIVE_ORDER",
+      "src": "src/icons/passives/keel.svg",
+      "png128": "export/icons/png128/passives/keel.png",
+      "png32": "export/icons/png32/passives/keel.png",
+      "webp128": "export/icons/webp128/passives/keel.webp",
+      "webp32": "export/icons/webp32/passives/keel.webp"
+    },
+    {
+      "id": "passives:loader",
+      "category": "passives",
+      "categoryName": "被动",
+      "key": "loader",
+      "codeKey": "loader",
+      "name": "舷炮装填",
+      "codeSource": "CONFIG.weapons / codexdata.PASSIVE_ORDER",
+      "src": "src/icons/passives/loader.svg",
+      "png128": "export/icons/png128/passives/loader.png",
+      "png32": "export/icons/png32/passives/loader.png",
+      "webp128": "export/icons/webp128/passives/loader.webp",
+      "webp32": "export/icons/webp32/passives/loader.webp"
+    },
+    {
+      "id": "passives:ember",
+      "category": "passives",
+      "categoryName": "被动",
+      "key": "ember",
+      "codeKey": "ember",
+      "name": "余烬引线",
+      "codeSource": "CONFIG.weapons / codexdata.PASSIVE_ORDER",
+      "src": "src/icons/passives/ember.svg",
+      "png128": "export/icons/png128/passives/ember.png",
+      "png32": "export/icons/png32/passives/ember.png",
+      "webp128": "export/icons/webp128/passives/ember.webp",
+      "webp32": "export/icons/webp32/passives/ember.webp"
+    },
+    {
+      "id": "passives:undertow",
+      "category": "passives",
+      "categoryName": "被动",
+      "key": "undertow",
+      "codeKey": "undertow",
+      "name": "暗流锚",
+      "codeSource": "CONFIG.weapons / codexdata.PASSIVE_ORDER",
+      "src": "src/icons/passives/undertow.svg",
+      "png128": "export/icons/png128/passives/undertow.png",
+      "png32": "export/icons/png32/passives/undertow.png",
+      "webp128": "export/icons/webp128/passives/undertow.webp",
+      "webp32": "export/icons/webp32/passives/undertow.webp"
+    },
+    {
+      "id": "passives:barnacle",
+      "category": "passives",
+      "categoryName": "被动",
+      "key": "barnacle",
+      "codeKey": "barnacle",
+      "name": "藤壶敷甲",
+      "codeSource": "CONFIG.weapons / codexdata.PASSIVE_ORDER",
+      "src": "src/icons/passives/barnacle.svg",
+      "png128": "export/icons/png128/passives/barnacle.png",
+      "png32": "export/icons/png32/passives/barnacle.png",
+      "webp128": "export/icons/webp128/passives/barnacle.webp",
+      "webp32": "export/icons/webp32/passives/barnacle.webp"
+    },
+    {
+      "id": "items:repair",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "repair",
+      "codeKey": "repair",
+      "name": "修理包",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/repair.svg",
+      "png128": "export/icons/png128/items/repair.png",
+      "png32": "export/icons/png32/items/repair.png",
+      "webp128": "export/icons/webp128/items/repair.webp",
+      "webp32": "export/icons/webp32/items/repair.webp"
+    },
+    {
+      "id": "items:raft",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "raft",
+      "codeKey": "raft",
+      "name": "救生筏",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/raft.svg",
+      "png128": "export/icons/png128/items/raft.png",
+      "png32": "export/icons/png32/items/raft.png",
+      "webp128": "export/icons/webp128/items/raft.webp",
+      "webp32": "export/icons/webp32/items/raft.webp"
+    },
+    {
+      "id": "items:ghost",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "ghost",
+      "codeKey": "ghost",
+      "name": "幽灵帆",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/ghost.svg",
+      "png128": "export/icons/png128/items/ghost.png",
+      "png32": "export/icons/png32/items/ghost.png",
+      "webp128": "export/icons/webp128/items/ghost.webp",
+      "webp32": "export/icons/webp32/items/ghost.webp"
+    },
+    {
+      "id": "items:sail",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "sail",
+      "codeKey": "sail",
+      "name": "顺风旗",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/sail.svg",
+      "png128": "export/icons/png128/items/sail.png",
+      "png32": "export/icons/png32/items/sail.png",
+      "webp128": "export/icons/webp128/items/sail.webp",
+      "webp32": "export/icons/webp32/items/sail.webp"
+    },
+    {
+      "id": "items:powder",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "powder",
+      "codeKey": "powder",
+      "name": "超载火药",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/powder.svg",
+      "png128": "export/icons/png128/items/powder.png",
+      "png32": "export/icons/png32/items/powder.png",
+      "webp128": "export/icons/webp128/items/powder.webp",
+      "webp32": "export/icons/webp32/items/powder.webp"
+    },
+    {
+      "id": "items:vortex",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "vortex",
+      "codeKey": "vortex",
+      "name": "漩涡瓶",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/vortex.svg",
+      "png128": "export/icons/png128/items/vortex.png",
+      "png32": "export/icons/png32/items/vortex.png",
+      "webp128": "export/icons/webp128/items/vortex.webp",
+      "webp32": "export/icons/webp32/items/vortex.webp"
+    },
+    {
+      "id": "items:horn",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "horn",
+      "codeKey": "horn",
+      "name": "海怪号角",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/horn.svg",
+      "png128": "export/icons/png128/items/horn.png",
+      "png32": "export/icons/png32/items/horn.png",
+      "webp128": "export/icons/webp128/items/horn.webp",
+      "webp32": "export/icons/webp32/items/horn.webp"
+    },
+    {
+      "id": "items:stasis",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "stasis",
+      "codeKey": "stasis",
+      "name": "静滞网",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/stasis.svg",
+      "png128": "export/icons/png128/items/stasis.png",
+      "png32": "export/icons/png32/items/stasis.png",
+      "webp128": "export/icons/webp128/items/stasis.webp",
+      "webp32": "export/icons/webp32/items/stasis.webp"
+    },
+    {
+      "id": "items:recon",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "recon",
+      "codeKey": "recon",
+      "name": "海鸟侦察",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/recon.svg",
+      "png128": "export/icons/png128/items/recon.png",
+      "png32": "export/icons/png32/items/recon.png",
+      "webp128": "export/icons/webp128/items/recon.webp",
+      "webp32": "export/icons/webp32/items/recon.webp"
+    },
+    {
+      "id": "items:light",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "light",
+      "codeKey": "light",
+      "name": "雾中灯塔",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/light.svg",
+      "png128": "export/icons/png128/items/light.png",
+      "png32": "export/icons/png32/items/light.png",
+      "webp128": "export/icons/webp128/items/light.webp",
+      "webp32": "export/icons/webp32/items/light.webp"
+    },
+    {
+      "id": "items:cloak",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "cloak",
+      "codeKey": "cloak",
+      "name": "海藻斗篷",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/cloak.svg",
+      "png128": "export/icons/png128/items/cloak.png",
+      "png32": "export/icons/png32/items/cloak.png",
+      "webp128": "export/icons/webp128/items/cloak.webp",
+      "webp32": "export/icons/webp32/items/cloak.webp"
+    },
+    {
+      "id": "items:tar",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "tar",
+      "codeKey": "tar",
+      "name": "焦油罐",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/tar.svg",
+      "png128": "export/icons/png128/items/tar.png",
+      "png32": "export/icons/png32/items/tar.png",
+      "webp128": "export/icons/webp128/items/tar.webp",
+      "webp32": "export/icons/webp32/items/tar.webp"
+    },
+    {
+      "id": "items:bell",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "bell",
+      "codeKey": "bell",
+      "name": "声饵铃",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/bell.svg",
+      "png128": "export/icons/png128/items/bell.png",
+      "png32": "export/icons/png32/items/bell.png",
+      "webp128": "export/icons/webp128/items/bell.webp",
+      "webp32": "export/icons/webp32/items/bell.webp"
+    },
+    {
+      "id": "items:grapple",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "grapple",
+      "codeKey": "grapple",
+      "name": "拖钩索",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/grapple.svg",
+      "png128": "export/icons/png128/items/grapple.png",
+      "png32": "export/icons/png32/items/grapple.png",
+      "webp128": "export/icons/webp128/items/grapple.webp",
+      "webp32": "export/icons/webp32/items/grapple.webp"
+    },
+    {
+      "id": "items:moor",
+      "category": "items",
+      "categoryName": "道具",
+      "key": "moor",
+      "codeKey": "moor",
+      "name": "定海锚",
+      "codeSource": "CONFIG.items / codexdata.ITEM_ORDER",
+      "src": "src/icons/items/moor.svg",
+      "png128": "export/icons/png128/items/moor.png",
+      "png32": "export/icons/png32/items/moor.png",
+      "webp128": "export/icons/webp128/items/moor.webp",
+      "webp32": "export/icons/webp32/items/moor.webp"
+    },
+    {
+      "id": "contracts:heavyTide",
+      "category": "contracts",
+      "categoryName": "契约",
+      "key": "heavyTide",
+      "codeKey": "heavyTide",
+      "name": "重潮契约",
+      "codeSource": "js/contracts.js CONTRACT_ORDER",
+      "src": "src/icons/contracts/heavyTide.svg",
+      "png128": "export/icons/png128/contracts/heavyTide.png",
+      "png32": "export/icons/png32/contracts/heavyTide.png",
+      "webp128": "export/icons/webp128/contracts/heavyTide.webp",
+      "webp32": "export/icons/webp32/contracts/heavyTide.webp",
+      "implementedMechanic": "CONTRACTS.heavyTide（重潮：敌强换遗物/卡质）"
+    },
+    {
+      "id": "contracts:calmSea",
+      "category": "contracts",
+      "categoryName": "契约",
+      "key": "calmSea",
+      "codeKey": "calmSea",
+      "name": "静海契约",
+      "codeSource": "js/contracts.js CONTRACT_ORDER",
+      "src": "src/icons/contracts/calmSea.svg",
+      "png128": "export/icons/png128/contracts/calmSea.png",
+      "png32": "export/icons/png32/contracts/calmSea.png",
+      "webp128": "export/icons/webp128/contracts/calmSea.webp",
+      "webp32": "export/icons/webp32/contracts/calmSea.webp",
+      "implementedMechanic": "CONTRACTS.calmSea（静海：封炮换遗物）"
+    },
+    {
+      "id": "contracts:sacrifice",
+      "category": "contracts",
+      "categoryName": "契约",
+      "key": "sacrifice",
+      "codeKey": "sacrifice",
+      "name": "献祭契约",
+      "codeSource": "js/contracts.js CONTRACT_ORDER",
+      "src": "src/icons/contracts/sacrifice.svg",
+      "png128": "export/icons/png128/contracts/sacrifice.png",
+      "png32": "export/icons/png32/contracts/sacrifice.png",
+      "webp128": "export/icons/webp128/contracts/sacrifice.webp",
+      "webp32": "export/icons/webp32/contracts/sacrifice.webp",
+      "implementedMechanic": "CONTRACTS.sacrifice（献祭：船体换舷炮进化）"
+    },
+    {
+      "id": "endgames:reef",
+      "category": "endgames",
+      "categoryName": "终局",
+      "key": "reef",
+      "codeKey": "reef",
+      "name": "终局 · 珊瑚礁母",
+      "codeSource": "content.BIOME_BOSSES",
+      "src": "src/icons/endgames/reef.svg",
+      "png128": "export/icons/png128/endgames/reef.png",
+      "png32": "export/icons/png32/endgames/reef.png",
+      "webp128": "export/icons/webp128/endgames/reef.webp",
+      "webp32": "export/icons/webp32/endgames/reef.webp"
+    },
+    {
+      "id": "endgames:ice",
+      "category": "endgames",
+      "categoryName": "终局",
+      "key": "ice",
+      "codeKey": "ice",
+      "name": "终局 · 冰海巨鲸",
+      "codeSource": "content.BIOME_BOSSES",
+      "src": "src/icons/endgames/ice.svg",
+      "png128": "export/icons/png128/endgames/ice.png",
+      "png32": "export/icons/png32/endgames/ice.png",
+      "webp128": "export/icons/webp128/endgames/ice.webp",
+      "webp32": "export/icons/webp32/endgames/ice.webp"
+    },
+    {
+      "id": "endgames:village",
+      "category": "endgames",
+      "categoryName": "终局",
+      "key": "village",
+      "codeKey": "village",
+      "name": "终局 · 焚村海妖",
+      "codeSource": "content.BIOME_BOSSES",
+      "src": "src/icons/endgames/village.svg",
+      "png128": "export/icons/png128/endgames/village.png",
+      "png32": "export/icons/png32/endgames/village.png",
+      "webp128": "export/icons/webp128/endgames/village.webp",
+      "webp32": "export/icons/webp32/endgames/village.webp"
+    },
+    {
+      "id": "endgames:graveyard",
+      "category": "endgames",
+      "categoryName": "终局",
+      "key": "graveyard",
+      "codeKey": "graveyard",
+      "name": "终局 · 沉船缝合怪",
+      "codeSource": "content.BIOME_BOSSES",
+      "src": "src/icons/endgames/graveyard.svg",
+      "png128": "export/icons/png128/endgames/graveyard.png",
+      "png32": "export/icons/png32/endgames/graveyard.png",
+      "webp128": "export/icons/webp128/endgames/graveyard.webp",
+      "webp32": "export/icons/webp32/endgames/graveyard.webp"
+    },
+    {
+      "id": "endgames:trench",
+      "category": "endgames",
+      "categoryName": "终局",
+      "key": "trench",
+      "codeKey": "trench",
+      "name": "终局 · 裂谷之喉",
+      "codeSource": "content.BIOME_BOSSES",
+      "src": "src/icons/endgames/trench.svg",
+      "png128": "export/icons/png128/endgames/trench.png",
+      "png32": "export/icons/png32/endgames/trench.png",
+      "webp128": "export/icons/webp128/endgames/trench.webp",
+      "webp32": "export/icons/webp32/endgames/trench.webp"
+    },
+    {
+      "id": "anomalies:reverseTide",
+      "category": "anomalies",
+      "categoryName": "异象",
+      "key": "reverseTide",
+      "codeKey": "reverseTide",
+      "name": "异象 · 逆潮",
+      "codeSource": "js/anomalies.js ANOMALY_ORDER / anomaly_<id>",
+      "src": "src/icons/anomalies/reverseTide.svg",
+      "png128": "export/icons/png128/anomalies/reverseTide.png",
+      "png32": "export/icons/png32/anomalies/reverseTide.png",
+      "webp128": "export/icons/webp128/anomalies/reverseTide.webp",
+      "webp32": "export/icons/webp32/anomalies/reverseTide.webp",
+      "implementedMechanic": "ANOMALIES.reverseTide（单向流推船推鱼）",
+      "codexKey": "anomaly_reverseTide"
+    },
+    {
+      "id": "anomalies:thunderstorm",
+      "category": "anomalies",
+      "categoryName": "异象",
+      "key": "thunderstorm",
+      "codeKey": "thunderstorm",
+      "name": "异象 · 雷暴",
+      "codeSource": "js/anomalies.js ANOMALY_ORDER / anomaly_<id>",
+      "src": "src/icons/anomalies/thunderstorm.svg",
+      "png128": "export/icons/png128/anomalies/thunderstorm.png",
+      "png32": "export/icons/png32/anomalies/thunderstorm.png",
+      "webp128": "export/icons/webp128/anomalies/thunderstorm.webp",
+      "webp32": "export/icons/webp32/anomalies/thunderstorm.webp",
+      "implementedMechanic": "ANOMALIES.thunderstorm（周期落雷区·引鱼入圈）",
+      "codexKey": "anomaly_thunderstorm"
+    },
+    {
+      "id": "anomalies:bloodMoon",
+      "category": "anomalies",
+      "categoryName": "异象",
+      "key": "bloodMoon",
+      "codeKey": "bloodMoon",
+      "name": "异象 · 血月",
+      "codeSource": "js/anomalies.js ANOMALY_ORDER / anomaly_<id>",
+      "src": "src/icons/anomalies/bloodMoon.svg",
+      "png128": "export/icons/png128/anomalies/bloodMoon.png",
+      "png32": "export/icons/png32/anomalies/bloodMoon.png",
+      "webp128": "export/icons/webp128/anomalies/bloodMoon.webp",
+      "webp32": "export/icons/webp32/anomalies/bloodMoon.webp",
+      "implementedMechanic": "ANOMALIES.bloodMoon（治疗削弱·精英厚赏）",
+      "codexKey": "anomaly_bloodMoon"
+    },
+    {
+      "id": "anomalies:fishRun",
+      "category": "anomalies",
+      "categoryName": "异象",
+      "key": "fishRun",
+      "codeKey": "fishRun",
+      "name": "异象 · 鱼汛",
+      "codeSource": "js/anomalies.js ANOMALY_ORDER / anomaly_<id>",
+      "src": "src/icons/anomalies/fishRun.svg",
+      "png128": "export/icons/png128/anomalies/fishRun.png",
+      "png32": "export/icons/png32/anomalies/fishRun.png",
+      "webp128": "export/icons/webp128/anomalies/fishRun.webp",
+      "webp32": "export/icons/webp32/anomalies/fishRun.webp",
+      "implementedMechanic": "ANOMALIES.fishRun（大群鲱鱼潮）",
+      "codexKey": "anomaly_fishRun"
+    },
+    {
+      "id": "anomalies:driftFog",
+      "category": "anomalies",
+      "categoryName": "异象",
+      "key": "driftFog",
+      "codeKey": "driftFog",
+      "name": "异象 · 沉雾",
+      "codeSource": "js/anomalies.js ANOMALY_ORDER / anomaly_<id>",
+      "src": "src/icons/anomalies/driftFog.svg",
+      "png128": "export/icons/png128/anomalies/driftFog.png",
+      "png32": "export/icons/png32/anomalies/driftFog.png",
+      "webp128": "export/icons/webp128/anomalies/driftFog.webp",
+      "webp32": "export/icons/webp32/anomalies/driftFog.webp",
+      "implementedMechanic": "ANOMALIES.driftFog（低能见度·高亮灯塔宝箱）",
+      "codexKey": "anomaly_driftFog"
+    },
+    {
+      "id": "anomalies:goldTide",
+      "category": "anomalies",
+      "categoryName": "异象",
+      "key": "goldTide",
+      "codeKey": "goldTide",
+      "name": "异象 · 金潮",
+      "codeSource": "js/anomalies.js ANOMALY_ORDER / anomaly_<id>",
+      "src": "src/icons/anomalies/goldTide.svg",
+      "png128": "export/icons/png128/anomalies/goldTide.png",
+      "png32": "export/icons/png32/anomalies/goldTide.png",
+      "webp128": "export/icons/webp128/anomalies/goldTide.webp",
+      "webp32": "export/icons/webp32/anomalies/goldTide.webp",
+      "implementedMechanic": "ANOMALIES.goldTide（金鱼金箱·追宝取舍）",
+      "codexKey": "anomaly_goldTide"
+    },
+    {
+      "id": "maps:lagoon",
+      "category": "maps",
+      "categoryName": "地图",
+      "key": "lagoon",
+      "codeKey": "lagoon",
+      "name": "海图 · 珊瑚礁湖",
+      "codeSource": "codexdata.MAP_ORDER",
+      "src": "src/icons/maps/lagoon.svg",
+      "png128": "export/icons/png128/maps/lagoon.png",
+      "png32": "export/icons/png32/maps/lagoon.png",
+      "webp128": "export/icons/webp128/maps/lagoon.webp",
+      "webp32": "export/icons/webp32/maps/lagoon.webp"
+    },
+    {
+      "id": "maps:strait",
+      "category": "maps",
+      "categoryName": "地图",
+      "key": "strait",
+      "codeKey": "strait",
+      "name": "海图 · 冰裂海峡",
+      "codeSource": "codexdata.MAP_ORDER",
+      "src": "src/icons/maps/strait.svg",
+      "png128": "export/icons/png128/maps/strait.png",
+      "png32": "export/icons/png32/maps/strait.png",
+      "webp128": "export/icons/webp128/maps/strait.webp",
+      "webp32": "export/icons/webp32/maps/strait.webp"
+    },
+    {
+      "id": "maps:isles",
+      "category": "maps",
+      "categoryName": "地图",
+      "key": "isles",
+      "codeKey": "isles",
+      "name": "海图 · 渔村浅滩",
+      "codeSource": "codexdata.MAP_ORDER",
+      "src": "src/icons/maps/isles.svg",
+      "png128": "export/icons/png128/maps/isles.png",
+      "png32": "export/icons/png32/maps/isles.png",
+      "webp128": "export/icons/webp128/maps/isles.webp",
+      "webp32": "export/icons/webp32/maps/isles.webp"
+    },
+    {
+      "id": "maps:abyss",
+      "category": "maps",
+      "categoryName": "地图",
+      "key": "abyss",
+      "codeKey": "abyss",
+      "name": "海图 · 沉船墓场",
+      "codeSource": "codexdata.MAP_ORDER",
+      "src": "src/icons/maps/abyss.svg",
+      "png128": "export/icons/png128/maps/abyss.png",
+      "png32": "export/icons/png32/maps/abyss.png",
+      "webp128": "export/icons/webp128/maps/abyss.webp",
+      "webp32": "export/icons/webp32/maps/abyss.webp"
+    },
+    {
+      "id": "maps:vortex",
+      "category": "maps",
+      "categoryName": "地图",
+      "key": "vortex",
+      "codeKey": "vortex",
+      "name": "海图 · 深渊裂谷",
+      "codeSource": "codexdata.MAP_ORDER",
+      "src": "src/icons/maps/vortex.svg",
+      "png128": "export/icons/png128/maps/vortex.png",
+      "png32": "export/icons/png32/maps/vortex.png",
+      "webp128": "export/icons/webp128/maps/vortex.webp",
+      "webp32": "export/icons/webp32/maps/vortex.webp"
+    },
+    {
+      "id": "modes:story",
+      "category": "modes",
+      "categoryName": "模式",
+      "key": "story",
+      "codeKey": "story",
+      "name": "模式 · 剧情航程",
+      "codeSource": "menu.js / longline.js / trials.js / modes.js / endless.js / challenges.js / pvp",
+      "src": "src/icons/modes/story.svg",
+      "png128": "export/icons/png128/modes/story.png",
+      "png32": "export/icons/png32/modes/story.png",
+      "webp128": "export/icons/webp128/modes/story.webp",
+      "webp32": "export/icons/webp32/modes/story.webp",
+      "implementedMechanic": "worlddata.REGION_ORDER（剧情海图）"
+    },
+    {
+      "id": "modes:coop",
+      "category": "modes",
+      "categoryName": "模式",
+      "key": "coop",
+      "codeKey": "coop",
+      "name": "模式 · 同屏双人",
+      "codeSource": "menu.js / longline.js / trials.js / modes.js / endless.js / challenges.js / pvp",
+      "src": "src/icons/modes/coop.svg",
+      "png128": "export/icons/png128/modes/coop.png",
+      "png32": "export/icons/png32/modes/coop.png",
+      "webp128": "export/icons/webp128/modes/coop.webp",
+      "webp32": "export/icons/webp32/modes/coop.webp",
+      "implementedMechanic": "modes.js CoopMode（同屏双人）"
+    },
+    {
+      "id": "modes:endless",
+      "category": "modes",
+      "categoryName": "模式",
+      "key": "endless",
+      "codeKey": "endless",
+      "name": "模式 · 无尽航行",
+      "codeSource": "menu.js / longline.js / trials.js / modes.js / endless.js / challenges.js / pvp",
+      "src": "src/icons/modes/endless.svg",
+      "png128": "export/icons/png128/modes/endless.png",
+      "png32": "export/icons/png32/modes/endless.png",
+      "webp128": "export/icons/webp128/modes/endless.webp",
+      "webp32": "export/icons/webp32/modes/endless.webp",
+      "implementedMechanic": "endless.js EndlessMode（无尽航行）"
+    },
+    {
+      "id": "modes:no_supply",
+      "category": "modes",
+      "categoryName": "模式",
+      "key": "no_supply",
+      "codeKey": "no_supply",
+      "name": "模式 · 断粮航线",
+      "codeSource": "menu.js / longline.js / trials.js / modes.js / endless.js / challenges.js / pvp",
+      "src": "src/icons/modes/no_supply.svg",
+      "png128": "export/icons/png128/modes/no_supply.png",
+      "png32": "export/icons/png32/modes/no_supply.png",
+      "webp128": "export/icons/webp128/modes/no_supply.webp",
+      "webp32": "export/icons/webp32/modes/no_supply.webp",
+      "implementedMechanic": "challenges.js CHALLENGES.no_supply（断粮航线）"
+    },
+    {
+      "id": "modes:bare_hull",
+      "category": "modes",
+      "categoryName": "模式",
+      "key": "bare_hull",
+      "codeKey": "bare_hull",
+      "name": "模式 · 残躯试航",
+      "codeSource": "menu.js / longline.js / trials.js / modes.js / endless.js / challenges.js / pvp",
+      "src": "src/icons/modes/bare_hull.svg",
+      "png128": "export/icons/png128/modes/bare_hull.png",
+      "png32": "export/icons/png32/modes/bare_hull.png",
+      "webp128": "export/icons/webp128/modes/bare_hull.webp",
+      "webp32": "export/icons/webp32/modes/bare_hull.webp",
+      "implementedMechanic": "challenges.js CHALLENGES.bare_hull（残躯试航）"
+    },
+    {
+      "id": "modes:boss_rush",
+      "category": "modes",
+      "categoryName": "模式",
+      "key": "boss_rush",
+      "codeKey": "boss_rush",
+      "name": "模式 · 海王试炼",
+      "codeSource": "menu.js / longline.js / trials.js / modes.js / endless.js / challenges.js / pvp",
+      "src": "src/icons/modes/boss_rush.svg",
+      "png128": "export/icons/png128/modes/boss_rush.png",
+      "png32": "export/icons/png32/modes/boss_rush.png",
+      "webp128": "export/icons/webp128/modes/boss_rush.webp",
+      "webp32": "export/icons/webp32/modes/boss_rush.webp",
+      "implementedMechanic": "trials.js BOSS_RUSH / longline.js（海王试炼）"
+    },
+    {
+      "id": "modes:daily_tide",
+      "category": "modes",
+      "categoryName": "模式",
+      "key": "daily_tide",
+      "codeKey": "daily_tide",
+      "name": "模式 · 每日潮汐",
+      "codeSource": "menu.js / longline.js / trials.js / modes.js / endless.js / challenges.js / pvp",
+      "src": "src/icons/modes/daily_tide.svg",
+      "png128": "export/icons/png128/modes/daily_tide.png",
+      "png32": "export/icons/png32/modes/daily_tide.png",
+      "webp128": "export/icons/webp128/modes/daily_tide.webp",
+      "webp32": "export/icons/webp32/modes/daily_tide.webp",
+      "implementedMechanic": "trials.js DAILY_TIDE / longline.js（每日潮汐）"
+    },
+    {
+      "id": "modes:pvp",
+      "category": "modes",
+      "categoryName": "模式",
+      "key": "pvp",
+      "codeKey": "pvp",
+      "name": "模式 · 竞技场",
+      "codeSource": "menu.js / longline.js / trials.js / modes.js / endless.js / challenges.js / pvp",
+      "src": "src/icons/modes/pvp.svg",
+      "png128": "export/icons/png128/modes/pvp.png",
+      "png32": "export/icons/png32/modes/pvp.png",
+      "webp128": "export/icons/webp128/modes/pvp.webp",
+      "webp32": "export/icons/webp32/modes/pvp.webp",
+      "implementedMechanic": "pvp/rules.js（竞技场 1v1）"
+    },
+    {
+      "id": "nav:home",
+      "category": "nav",
+      "categoryName": "导航",
+      "key": "home",
+      "codeKey": "home",
+      "name": "导航 · 回港",
+      "codeSource": "P20 提案键（UI 导航）",
+      "src": "src/icons/nav/home.svg",
+      "png128": "export/icons/png128/nav/home.png",
+      "png32": "export/icons/png32/nav/home.png",
+      "webp128": "export/icons/webp128/nav/home.webp",
+      "webp32": "export/icons/webp32/nav/home.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "nav:back",
+      "category": "nav",
+      "categoryName": "导航",
+      "key": "back",
+      "codeKey": "back",
+      "name": "导航 · 返回",
+      "codeSource": "P20 提案键（UI 导航）",
+      "src": "src/icons/nav/back.svg",
+      "png128": "export/icons/png128/nav/back.png",
+      "png32": "export/icons/png32/nav/back.png",
+      "webp128": "export/icons/webp128/nav/back.webp",
+      "webp32": "export/icons/webp32/nav/back.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "nav:close",
+      "category": "nav",
+      "categoryName": "导航",
+      "key": "close",
+      "codeKey": "close",
+      "name": "导航 · 关闭",
+      "codeSource": "P20 提案键（UI 导航）",
+      "src": "src/icons/nav/close.svg",
+      "png128": "export/icons/png128/nav/close.png",
+      "png32": "export/icons/png32/nav/close.png",
+      "webp128": "export/icons/webp128/nav/close.webp",
+      "webp32": "export/icons/webp32/nav/close.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "nav:settings",
+      "category": "nav",
+      "categoryName": "导航",
+      "key": "settings",
+      "codeKey": "settings",
+      "name": "导航 · 设置",
+      "codeSource": "P20 提案键（UI 导航）",
+      "src": "src/icons/nav/settings.svg",
+      "png128": "export/icons/png128/nav/settings.png",
+      "png32": "export/icons/png32/nav/settings.png",
+      "webp128": "export/icons/webp128/nav/settings.webp",
+      "webp32": "export/icons/webp32/nav/settings.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "nav:codex",
+      "category": "nav",
+      "categoryName": "导航",
+      "key": "codex",
+      "codeKey": "codex",
+      "name": "导航 · 图鉴",
+      "codeSource": "P20 提案键（UI 导航）",
+      "src": "src/icons/nav/codex.svg",
+      "png128": "export/icons/png128/nav/codex.png",
+      "png32": "export/icons/png32/nav/codex.png",
+      "webp128": "export/icons/webp128/nav/codex.webp",
+      "webp32": "export/icons/webp32/nav/codex.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "nav:dock",
+      "category": "nav",
+      "categoryName": "导航",
+      "key": "dock",
+      "codeKey": "dock",
+      "name": "导航 · 船坞",
+      "codeSource": "P20 提案键（UI 导航）",
+      "src": "src/icons/nav/dock.svg",
+      "png128": "export/icons/png128/nav/dock.png",
+      "png32": "export/icons/png32/nav/dock.png",
+      "webp128": "export/icons/webp128/nav/dock.webp",
+      "webp32": "export/icons/webp32/nav/dock.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "nav:map",
+      "category": "nav",
+      "categoryName": "导航",
+      "key": "map",
+      "codeKey": "map",
+      "name": "导航 · 海图",
+      "codeSource": "P20 提案键（UI 导航）",
+      "src": "src/icons/nav/map.svg",
+      "png128": "export/icons/png128/nav/map.png",
+      "png32": "export/icons/png32/nav/map.png",
+      "webp128": "export/icons/webp128/nav/map.webp",
+      "webp32": "export/icons/webp32/nav/map.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "nav:start",
+      "category": "nav",
+      "categoryName": "导航",
+      "key": "start",
+      "codeKey": "start",
+      "name": "导航 · 起锚",
+      "codeSource": "P20 提案键（UI 导航）",
+      "src": "src/icons/nav/start.svg",
+      "png128": "export/icons/png128/nav/start.png",
+      "png32": "export/icons/png32/nav/start.png",
+      "webp128": "export/icons/webp128/nav/start.webp",
+      "webp32": "export/icons/webp32/nav/start.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "nav:pause",
+      "category": "nav",
+      "categoryName": "导航",
+      "key": "pause",
+      "codeKey": "pause",
+      "name": "导航 · 暂停",
+      "codeSource": "P20 提案键（UI 导航）",
+      "src": "src/icons/nav/pause.svg",
+      "png128": "export/icons/png128/nav/pause.png",
+      "png32": "export/icons/png32/nav/pause.png",
+      "webp128": "export/icons/webp128/nav/pause.webp",
+      "webp32": "export/icons/webp32/nav/pause.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "nav:retry",
+      "category": "nav",
+      "categoryName": "导航",
+      "key": "retry",
+      "codeKey": "retry",
+      "name": "导航 · 再来",
+      "codeSource": "P20 提案键（UI 导航）",
+      "src": "src/icons/nav/retry.svg",
+      "png128": "export/icons/png128/nav/retry.png",
+      "png32": "export/icons/png32/nav/retry.png",
+      "webp128": "export/icons/webp128/nav/retry.webp",
+      "webp32": "export/icons/webp32/nav/retry.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "nav:share",
+      "category": "nav",
+      "categoryName": "导航",
+      "key": "share",
+      "codeKey": "share",
+      "name": "导航 · 分享",
+      "codeSource": "P20 提案键（UI 导航）",
+      "src": "src/icons/nav/share.svg",
+      "png128": "export/icons/png128/nav/share.png",
+      "png32": "export/icons/png32/nav/share.png",
+      "webp128": "export/icons/webp128/nav/share.webp",
+      "webp32": "export/icons/webp32/nav/share.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "nav:sound",
+      "category": "nav",
+      "categoryName": "导航",
+      "key": "sound",
+      "codeKey": "sound",
+      "name": "导航 · 声音",
+      "codeSource": "P20 提案键（UI 导航）",
+      "src": "src/icons/nav/sound.svg",
+      "png128": "export/icons/png128/nav/sound.png",
+      "png32": "export/icons/png32/nav/sound.png",
+      "webp128": "export/icons/webp128/nav/sound.webp",
+      "webp32": "export/icons/webp32/nav/sound.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:hull",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "hull",
+      "codeKey": "hull",
+      "name": "状态 · 船体",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/hull.svg",
+      "png128": "export/icons/png128/status/hull.png",
+      "png32": "export/icons/png32/status/hull.png",
+      "webp128": "export/icons/webp128/status/hull.webp",
+      "webp32": "export/icons/webp32/status/hull.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:burn",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "burn",
+      "codeKey": "burn",
+      "name": "状态 · 燃烧",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/burn.svg",
+      "png128": "export/icons/png128/status/burn.png",
+      "png32": "export/icons/png32/status/burn.png",
+      "webp128": "export/icons/webp128/status/burn.webp",
+      "webp32": "export/icons/webp32/status/burn.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:wet",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "wet",
+      "codeKey": "wet",
+      "name": "状态 · 湿身",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/wet.svg",
+      "png128": "export/icons/png128/status/wet.png",
+      "png32": "export/icons/png32/status/wet.png",
+      "webp128": "export/icons/webp128/status/wet.webp",
+      "webp32": "export/icons/webp32/status/wet.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:shock",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "shock",
+      "codeKey": "shock",
+      "name": "状态 · 感电",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/shock.svg",
+      "png128": "export/icons/png128/status/shock.png",
+      "png32": "export/icons/png32/status/shock.png",
+      "webp128": "export/icons/webp128/status/shock.webp",
+      "webp32": "export/icons/webp32/status/shock.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:chill",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "chill",
+      "codeKey": "chill",
+      "name": "状态 · 寒意",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/chill.svg",
+      "png128": "export/icons/png128/status/chill.png",
+      "png32": "export/icons/png32/status/chill.png",
+      "webp128": "export/icons/webp128/status/chill.webp",
+      "webp32": "export/icons/webp32/status/chill.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:freeze",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "freeze",
+      "codeKey": "freeze",
+      "name": "状态 · 冻结",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/freeze.svg",
+      "png128": "export/icons/png128/status/freeze.png",
+      "png32": "export/icons/png32/status/freeze.png",
+      "webp128": "export/icons/webp128/status/freeze.webp",
+      "webp32": "export/icons/webp32/status/freeze.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:oil",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "oil",
+      "codeKey": "oil",
+      "name": "状态 · 油污",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/oil.svg",
+      "png128": "export/icons/png128/status/oil.png",
+      "png32": "export/icons/png32/status/oil.png",
+      "webp128": "export/icons/webp128/status/oil.webp",
+      "webp32": "export/icons/webp32/status/oil.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:shatter",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "shatter",
+      "codeKey": "shatter",
+      "name": "状态 · 碎裂",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/shatter.svg",
+      "png128": "export/icons/png128/status/shatter.png",
+      "png32": "export/icons/png32/status/shatter.png",
+      "webp128": "export/icons/webp128/status/shatter.webp",
+      "webp32": "export/icons/webp32/status/shatter.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:poison",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "poison",
+      "codeKey": "poison",
+      "name": "状态 · 中毒",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/poison.svg",
+      "png128": "export/icons/png128/status/poison.png",
+      "png32": "export/icons/png32/status/poison.png",
+      "webp128": "export/icons/webp128/status/poison.webp",
+      "webp32": "export/icons/webp32/status/poison.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:speed",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "speed",
+      "codeKey": "speed",
+      "name": "状态 · 航速",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/speed.svg",
+      "png128": "export/icons/png128/status/speed.png",
+      "png32": "export/icons/png32/status/speed.png",
+      "webp128": "export/icons/webp128/status/speed.webp",
+      "webp32": "export/icons/webp32/status/speed.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:combo",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "combo",
+      "codeKey": "combo",
+      "name": "状态 · 连杀",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/combo.svg",
+      "png128": "export/icons/png128/status/combo.png",
+      "png32": "export/icons/png32/status/combo.png",
+      "webp128": "export/icons/webp128/status/combo.webp",
+      "webp32": "export/icons/webp32/status/combo.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:boss",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "boss",
+      "codeKey": "boss",
+      "name": "状态 · 终局",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/boss.svg",
+      "png128": "export/icons/png128/status/boss.png",
+      "png32": "export/icons/png32/status/boss.png",
+      "webp128": "export/icons/webp128/status/boss.webp",
+      "webp32": "export/icons/webp32/status/boss.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:timer",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "timer",
+      "codeKey": "timer",
+      "name": "状态 · 计时",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/timer.svg",
+      "png128": "export/icons/png128/status/timer.png",
+      "png32": "export/icons/png32/status/timer.png",
+      "webp128": "export/icons/webp128/status/timer.webp",
+      "webp32": "export/icons/webp32/status/timer.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:score",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "score",
+      "codeKey": "score",
+      "name": "状态 · 分数",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/score.svg",
+      "png128": "export/icons/png128/status/score.png",
+      "png32": "export/icons/png32/status/score.png",
+      "webp128": "export/icons/webp128/status/score.webp",
+      "webp32": "export/icons/webp32/status/score.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:guard",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "guard",
+      "codeKey": "guard",
+      "name": "状态 · 护盾",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/guard.svg",
+      "png128": "export/icons/png128/status/guard.png",
+      "png32": "export/icons/png32/status/guard.png",
+      "webp128": "export/icons/webp128/status/guard.webp",
+      "webp32": "export/icons/webp32/status/guard.webp",
+      "status": "proposed-key"
+    },
+    {
+      "id": "status:ultimate",
+      "category": "status",
+      "categoryName": "状态",
+      "key": "ultimate",
+      "codeKey": "ultimate",
+      "name": "状态 · 风暴之眼",
+      "codeSource": "statusConfig.STATUS / CONFIG.fish.poison / hud.ULTIMATE",
+      "src": "src/icons/status/ultimate.svg",
+      "png128": "export/icons/png128/status/ultimate.png",
+      "png32": "export/icons/png32/status/ultimate.png",
+      "webp128": "export/icons/webp128/status/ultimate.webp",
+      "webp32": "export/icons/webp32/status/ultimate.webp",
+      "status": "proposed-key"
+    }
+  ],
+  "illustrations": {
+    "ships": [
+      {
+        "id": "ship:sail:s1",
+        "kind": "sail",
+        "codeId": "sail",
+        "name": "帆船",
+        "stage": 1,
+        "key": "sail_s1",
+        "primary": false,
+        "src": "src/illustrations/ships/ship_sail_s1.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_sail_s1_512.png",
+          "256": "export/illustrations/ships/ship_sail_s1_256.png",
+          "128": "export/illustrations/ships/ship_sail_s1_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_sail_s1_512.webp",
+          "256": "export/illustrations/ships/ship_sail_s1_256.webp"
+        }
+      },
+      {
+        "id": "ship:sail:s2",
+        "kind": "sail",
+        "codeId": "sail",
+        "name": "帆船",
+        "stage": 2,
+        "key": "sail_s2",
+        "primary": false,
+        "src": "src/illustrations/ships/ship_sail_s2.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_sail_s2_512.png",
+          "256": "export/illustrations/ships/ship_sail_s2_256.png",
+          "128": "export/illustrations/ships/ship_sail_s2_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_sail_s2_512.webp",
+          "256": "export/illustrations/ships/ship_sail_s2_256.webp"
+        }
+      },
+      {
+        "id": "ship:sail:s3",
+        "kind": "sail",
+        "codeId": "sail",
+        "name": "帆船",
+        "stage": 3,
+        "key": "sail_s3",
+        "primary": true,
+        "src": "src/illustrations/ships/ship_sail_s3.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_sail_s3_512.png",
+          "256": "export/illustrations/ships/ship_sail_s3_256.png",
+          "128": "export/illustrations/ships/ship_sail_s3_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_sail_s3_512.webp",
+          "256": "export/illustrations/ships/ship_sail_s3_256.webp"
+        }
+      },
+      {
+        "id": "ship:ram:s1",
+        "kind": "ram",
+        "codeId": "ram",
+        "name": "撞角船",
+        "stage": 1,
+        "key": "ram_s1",
+        "primary": false,
+        "src": "src/illustrations/ships/ship_ram_s1.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_ram_s1_512.png",
+          "256": "export/illustrations/ships/ship_ram_s1_256.png",
+          "128": "export/illustrations/ships/ship_ram_s1_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_ram_s1_512.webp",
+          "256": "export/illustrations/ships/ship_ram_s1_256.webp"
+        }
+      },
+      {
+        "id": "ship:ram:s2",
+        "kind": "ram",
+        "codeId": "ram",
+        "name": "撞角船",
+        "stage": 2,
+        "key": "ram_s2",
+        "primary": false,
+        "src": "src/illustrations/ships/ship_ram_s2.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_ram_s2_512.png",
+          "256": "export/illustrations/ships/ship_ram_s2_256.png",
+          "128": "export/illustrations/ships/ship_ram_s2_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_ram_s2_512.webp",
+          "256": "export/illustrations/ships/ship_ram_s2_256.webp"
+        }
+      },
+      {
+        "id": "ship:ram:s3",
+        "kind": "ram",
+        "codeId": "ram",
+        "name": "撞角船",
+        "stage": 3,
+        "key": "ram_s3",
+        "primary": true,
+        "src": "src/illustrations/ships/ship_ram_s3.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_ram_s3_512.png",
+          "256": "export/illustrations/ships/ship_ram_s3_256.png",
+          "128": "export/illustrations/ships/ship_ram_s3_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_ram_s3_512.webp",
+          "256": "export/illustrations/ships/ship_ram_s3_256.webp"
+        }
+      },
+      {
+        "id": "ship:lantern:s1",
+        "kind": "lantern",
+        "codeId": "lantern",
+        "name": "灯船",
+        "stage": 1,
+        "key": "lantern_s1",
+        "primary": false,
+        "src": "src/illustrations/ships/ship_lantern_s1.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_lantern_s1_512.png",
+          "256": "export/illustrations/ships/ship_lantern_s1_256.png",
+          "128": "export/illustrations/ships/ship_lantern_s1_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_lantern_s1_512.webp",
+          "256": "export/illustrations/ships/ship_lantern_s1_256.webp"
+        }
+      },
+      {
+        "id": "ship:lantern:s2",
+        "kind": "lantern",
+        "codeId": "lantern",
+        "name": "灯船",
+        "stage": 2,
+        "key": "lantern_s2",
+        "primary": false,
+        "src": "src/illustrations/ships/ship_lantern_s2.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_lantern_s2_512.png",
+          "256": "export/illustrations/ships/ship_lantern_s2_256.png",
+          "128": "export/illustrations/ships/ship_lantern_s2_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_lantern_s2_512.webp",
+          "256": "export/illustrations/ships/ship_lantern_s2_256.webp"
+        }
+      },
+      {
+        "id": "ship:lantern:s3",
+        "kind": "lantern",
+        "codeId": "lantern",
+        "name": "灯船",
+        "stage": 3,
+        "key": "lantern_s3",
+        "primary": true,
+        "src": "src/illustrations/ships/ship_lantern_s3.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_lantern_s3_512.png",
+          "256": "export/illustrations/ships/ship_lantern_s3_256.png",
+          "128": "export/illustrations/ships/ship_lantern_s3_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_lantern_s3_512.webp",
+          "256": "export/illustrations/ships/ship_lantern_s3_256.webp"
+        }
+      },
+      {
+        "id": "ship:icebreaker:s1",
+        "kind": "icebreaker",
+        "codeId": "ship_icebreaker",
+        "name": "破冰号",
+        "stage": 1,
+        "key": "icebreaker_s1",
+        "primary": false,
+        "src": "src/illustrations/ships/ship_icebreaker_s1.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_icebreaker_s1_512.png",
+          "256": "export/illustrations/ships/ship_icebreaker_s1_256.png",
+          "128": "export/illustrations/ships/ship_icebreaker_s1_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_icebreaker_s1_512.webp",
+          "256": "export/illustrations/ships/ship_icebreaker_s1_256.webp"
+        }
+      },
+      {
+        "id": "ship:icebreaker:s2",
+        "kind": "icebreaker",
+        "codeId": "ship_icebreaker",
+        "name": "破冰号",
+        "stage": 2,
+        "key": "icebreaker_s2",
+        "primary": false,
+        "src": "src/illustrations/ships/ship_icebreaker_s2.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_icebreaker_s2_512.png",
+          "256": "export/illustrations/ships/ship_icebreaker_s2_256.png",
+          "128": "export/illustrations/ships/ship_icebreaker_s2_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_icebreaker_s2_512.webp",
+          "256": "export/illustrations/ships/ship_icebreaker_s2_256.webp"
+        }
+      },
+      {
+        "id": "ship:icebreaker:s3",
+        "kind": "icebreaker",
+        "codeId": "ship_icebreaker",
+        "name": "破冰号",
+        "stage": 3,
+        "key": "icebreaker_s3",
+        "primary": true,
+        "src": "src/illustrations/ships/ship_icebreaker_s3.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_icebreaker_s3_512.png",
+          "256": "export/illustrations/ships/ship_icebreaker_s3_256.png",
+          "128": "export/illustrations/ships/ship_icebreaker_s3_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_icebreaker_s3_512.webp",
+          "256": "export/illustrations/ships/ship_icebreaker_s3_256.webp"
+        }
+      },
+      {
+        "id": "ship:fisher:s1",
+        "kind": "fisher",
+        "codeId": "ship_fisher",
+        "name": "渔火号",
+        "stage": 1,
+        "key": "fisher_s1",
+        "primary": false,
+        "src": "src/illustrations/ships/ship_fisher_s1.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_fisher_s1_512.png",
+          "256": "export/illustrations/ships/ship_fisher_s1_256.png",
+          "128": "export/illustrations/ships/ship_fisher_s1_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_fisher_s1_512.webp",
+          "256": "export/illustrations/ships/ship_fisher_s1_256.webp"
+        }
+      },
+      {
+        "id": "ship:fisher:s2",
+        "kind": "fisher",
+        "codeId": "ship_fisher",
+        "name": "渔火号",
+        "stage": 2,
+        "key": "fisher_s2",
+        "primary": false,
+        "src": "src/illustrations/ships/ship_fisher_s2.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_fisher_s2_512.png",
+          "256": "export/illustrations/ships/ship_fisher_s2_256.png",
+          "128": "export/illustrations/ships/ship_fisher_s2_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_fisher_s2_512.webp",
+          "256": "export/illustrations/ships/ship_fisher_s2_256.webp"
+        }
+      },
+      {
+        "id": "ship:fisher:s3",
+        "kind": "fisher",
+        "codeId": "ship_fisher",
+        "name": "渔火号",
+        "stage": 3,
+        "key": "fisher_s3",
+        "primary": true,
+        "src": "src/illustrations/ships/ship_fisher_s3.svg",
+        "png": {
+          "512": "export/illustrations/ships/ship_fisher_s3_512.png",
+          "256": "export/illustrations/ships/ship_fisher_s3_256.png",
+          "128": "export/illustrations/ships/ship_fisher_s3_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/ships/ship_fisher_s3_512.webp",
+          "256": "export/illustrations/ships/ship_fisher_s3_256.webp"
+        }
+      }
+    ],
+    "mapBadges": [
+      {
+        "id": "mapBadge:lagoon",
+        "key": "lagoon",
+        "name": "珊瑚礁湖",
+        "src": "src/illustrations/maps/map_lagoon_badge.svg",
+        "png": {
+          "512": "export/illustrations/maps/map_lagoon_badge_512.png",
+          "256": "export/illustrations/maps/map_lagoon_badge_256.png",
+          "128": "export/illustrations/maps/map_lagoon_badge_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/maps/map_lagoon_badge_512.webp",
+          "256": "export/illustrations/maps/map_lagoon_badge_256.webp"
+        }
+      },
+      {
+        "id": "mapBadge:strait",
+        "key": "strait",
+        "name": "冰裂海峡",
+        "src": "src/illustrations/maps/map_strait_badge.svg",
+        "png": {
+          "512": "export/illustrations/maps/map_strait_badge_512.png",
+          "256": "export/illustrations/maps/map_strait_badge_256.png",
+          "128": "export/illustrations/maps/map_strait_badge_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/maps/map_strait_badge_512.webp",
+          "256": "export/illustrations/maps/map_strait_badge_256.webp"
+        }
+      },
+      {
+        "id": "mapBadge:isles",
+        "key": "isles",
+        "name": "渔村浅滩",
+        "src": "src/illustrations/maps/map_isles_badge.svg",
+        "png": {
+          "512": "export/illustrations/maps/map_isles_badge_512.png",
+          "256": "export/illustrations/maps/map_isles_badge_256.png",
+          "128": "export/illustrations/maps/map_isles_badge_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/maps/map_isles_badge_512.webp",
+          "256": "export/illustrations/maps/map_isles_badge_256.webp"
+        }
+      },
+      {
+        "id": "mapBadge:abyss",
+        "key": "abyss",
+        "name": "沉船墓场",
+        "src": "src/illustrations/maps/map_abyss_badge.svg",
+        "png": {
+          "512": "export/illustrations/maps/map_abyss_badge_512.png",
+          "256": "export/illustrations/maps/map_abyss_badge_256.png",
+          "128": "export/illustrations/maps/map_abyss_badge_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/maps/map_abyss_badge_512.webp",
+          "256": "export/illustrations/maps/map_abyss_badge_256.webp"
+        }
+      },
+      {
+        "id": "mapBadge:vortex",
+        "key": "vortex",
+        "name": "深渊裂谷",
+        "src": "src/illustrations/maps/map_vortex_badge.svg",
+        "png": {
+          "512": "export/illustrations/maps/map_vortex_badge_512.png",
+          "256": "export/illustrations/maps/map_vortex_badge_256.png",
+          "128": "export/illustrations/maps/map_vortex_badge_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/maps/map_vortex_badge_512.webp",
+          "256": "export/illustrations/maps/map_vortex_badge_256.webp"
+        }
+      }
+    ],
+    "bossPortraits": [
+      {
+        "id": "bossPortrait:reef",
+        "key": "reef",
+        "name": "珊瑚礁母",
+        "src": "src/illustrations/bosses/boss_reef_portrait.svg",
+        "png": {
+          "512": "export/illustrations/bosses/boss_reef_portrait_512.png",
+          "256": "export/illustrations/bosses/boss_reef_portrait_256.png",
+          "128": "export/illustrations/bosses/boss_reef_portrait_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/bosses/boss_reef_portrait_512.webp",
+          "256": "export/illustrations/bosses/boss_reef_portrait_256.webp"
+        }
+      },
+      {
+        "id": "bossPortrait:ice",
+        "key": "ice",
+        "name": "冰海巨鲸",
+        "src": "src/illustrations/bosses/boss_ice_portrait.svg",
+        "png": {
+          "512": "export/illustrations/bosses/boss_ice_portrait_512.png",
+          "256": "export/illustrations/bosses/boss_ice_portrait_256.png",
+          "128": "export/illustrations/bosses/boss_ice_portrait_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/bosses/boss_ice_portrait_512.webp",
+          "256": "export/illustrations/bosses/boss_ice_portrait_256.webp"
+        }
+      },
+      {
+        "id": "bossPortrait:village",
+        "key": "village",
+        "name": "焚村海妖",
+        "src": "src/illustrations/bosses/boss_village_portrait.svg",
+        "png": {
+          "512": "export/illustrations/bosses/boss_village_portrait_512.png",
+          "256": "export/illustrations/bosses/boss_village_portrait_256.png",
+          "128": "export/illustrations/bosses/boss_village_portrait_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/bosses/boss_village_portrait_512.webp",
+          "256": "export/illustrations/bosses/boss_village_portrait_256.webp"
+        }
+      },
+      {
+        "id": "bossPortrait:graveyard",
+        "key": "graveyard",
+        "name": "沉船缝合怪",
+        "src": "src/illustrations/bosses/boss_graveyard_portrait.svg",
+        "png": {
+          "512": "export/illustrations/bosses/boss_graveyard_portrait_512.png",
+          "256": "export/illustrations/bosses/boss_graveyard_portrait_256.png",
+          "128": "export/illustrations/bosses/boss_graveyard_portrait_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/bosses/boss_graveyard_portrait_512.webp",
+          "256": "export/illustrations/bosses/boss_graveyard_portrait_256.webp"
+        }
+      },
+      {
+        "id": "bossPortrait:trench",
+        "key": "trench",
+        "name": "裂谷之喉",
+        "src": "src/illustrations/bosses/boss_trench_portrait.svg",
+        "png": {
+          "512": "export/illustrations/bosses/boss_trench_portrait_512.png",
+          "256": "export/illustrations/bosses/boss_trench_portrait_256.png",
+          "128": "export/illustrations/bosses/boss_trench_portrait_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/bosses/boss_trench_portrait_512.webp",
+          "256": "export/illustrations/bosses/boss_trench_portrait_256.webp"
+        }
+      }
+    ],
+    "anomalyEmblems": [
+      {
+        "id": "anomalyEmblem:reverseTide",
+        "key": "reverseTide",
+        "name": "异象 · 逆潮",
+        "src": "src/illustrations/anomalies/anomaly_reverseTide_emblem.svg",
+        "png": {
+          "512": "export/illustrations/anomalies/anomaly_reverseTide_emblem_512.png",
+          "256": "export/illustrations/anomalies/anomaly_reverseTide_emblem_256.png",
+          "128": "export/illustrations/anomalies/anomaly_reverseTide_emblem_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/anomalies/anomaly_reverseTide_emblem_512.webp",
+          "256": "export/illustrations/anomalies/anomaly_reverseTide_emblem_256.webp"
+        }
+      },
+      {
+        "id": "anomalyEmblem:thunderstorm",
+        "key": "thunderstorm",
+        "name": "异象 · 雷暴",
+        "src": "src/illustrations/anomalies/anomaly_thunderstorm_emblem.svg",
+        "png": {
+          "512": "export/illustrations/anomalies/anomaly_thunderstorm_emblem_512.png",
+          "256": "export/illustrations/anomalies/anomaly_thunderstorm_emblem_256.png",
+          "128": "export/illustrations/anomalies/anomaly_thunderstorm_emblem_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/anomalies/anomaly_thunderstorm_emblem_512.webp",
+          "256": "export/illustrations/anomalies/anomaly_thunderstorm_emblem_256.webp"
+        }
+      },
+      {
+        "id": "anomalyEmblem:bloodMoon",
+        "key": "bloodMoon",
+        "name": "异象 · 血月",
+        "src": "src/illustrations/anomalies/anomaly_bloodMoon_emblem.svg",
+        "png": {
+          "512": "export/illustrations/anomalies/anomaly_bloodMoon_emblem_512.png",
+          "256": "export/illustrations/anomalies/anomaly_bloodMoon_emblem_256.png",
+          "128": "export/illustrations/anomalies/anomaly_bloodMoon_emblem_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/anomalies/anomaly_bloodMoon_emblem_512.webp",
+          "256": "export/illustrations/anomalies/anomaly_bloodMoon_emblem_256.webp"
+        }
+      },
+      {
+        "id": "anomalyEmblem:fishRun",
+        "key": "fishRun",
+        "name": "异象 · 鱼汛",
+        "src": "src/illustrations/anomalies/anomaly_fishRun_emblem.svg",
+        "png": {
+          "512": "export/illustrations/anomalies/anomaly_fishRun_emblem_512.png",
+          "256": "export/illustrations/anomalies/anomaly_fishRun_emblem_256.png",
+          "128": "export/illustrations/anomalies/anomaly_fishRun_emblem_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/anomalies/anomaly_fishRun_emblem_512.webp",
+          "256": "export/illustrations/anomalies/anomaly_fishRun_emblem_256.webp"
+        }
+      },
+      {
+        "id": "anomalyEmblem:driftFog",
+        "key": "driftFog",
+        "name": "异象 · 沉雾",
+        "src": "src/illustrations/anomalies/anomaly_driftFog_emblem.svg",
+        "png": {
+          "512": "export/illustrations/anomalies/anomaly_driftFog_emblem_512.png",
+          "256": "export/illustrations/anomalies/anomaly_driftFog_emblem_256.png",
+          "128": "export/illustrations/anomalies/anomaly_driftFog_emblem_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/anomalies/anomaly_driftFog_emblem_512.webp",
+          "256": "export/illustrations/anomalies/anomaly_driftFog_emblem_256.webp"
+        }
+      },
+      {
+        "id": "anomalyEmblem:goldTide",
+        "key": "goldTide",
+        "name": "异象 · 金潮",
+        "src": "src/illustrations/anomalies/anomaly_goldTide_emblem.svg",
+        "png": {
+          "512": "export/illustrations/anomalies/anomaly_goldTide_emblem_512.png",
+          "256": "export/illustrations/anomalies/anomaly_goldTide_emblem_256.png",
+          "128": "export/illustrations/anomalies/anomaly_goldTide_emblem_128.png"
+        },
+        "webp": {
+          "512": "export/illustrations/anomalies/anomaly_goldTide_emblem_512.webp",
+          "256": "export/illustrations/anomalies/anomaly_goldTide_emblem_256.webp"
+        }
+      }
+    ],
+    "cards": {
+      "files": {
+        "card_bg": {
+          "src": "src/ui/card_bg.svg",
+          "png384": "export/ui/card_bg_384.png",
+          "png192": "export/ui/card_bg_192.png",
+          "webp192": "export/ui/card_bg_192.webp"
+        },
+        "card_frame_common": {
+          "src": "src/ui/card_frame_common.svg",
+          "png384": "export/ui/card_frame_common_384.png",
+          "png192": "export/ui/card_frame_common_192.png",
+          "webp192": "export/ui/card_frame_common_192.webp"
+        },
+        "card_frame_rare": {
+          "src": "src/ui/card_frame_rare.svg",
+          "png384": "export/ui/card_frame_rare_384.png",
+          "png192": "export/ui/card_frame_rare_192.png",
+          "webp192": "export/ui/card_frame_rare_192.webp"
+        },
+        "card_frame_epic": {
+          "src": "src/ui/card_frame_epic.svg",
+          "png384": "export/ui/card_frame_epic_384.png",
+          "png192": "export/ui/card_frame_epic_192.png",
+          "webp192": "export/ui/card_frame_epic_192.webp"
+        },
+        "card_frame_legendary": {
+          "src": "src/ui/card_frame_legendary.svg",
+          "png384": "export/ui/card_frame_legendary_384.png",
+          "png192": "export/ui/card_frame_legendary_192.png",
+          "webp192": "export/ui/card_frame_legendary_192.webp"
+        }
+      },
+      "slice": {
+        "source": 96,
+        "export192": 48,
+        "export384": 96
+      },
+      "rarities": [
+        "common",
+        "rare",
+        "epic",
+        "legendary"
+      ]
+    }
+  },
+  "first48h": {
+    "dir": "first48h/",
+    "sheet": "first48h/first48h_sheet.png",
+    "spec": "first48h/9slice-spec.json",
+    "icons": [
+      "weapons:broadside",
+      "weapons:lightning",
+      "evolutions:evo_broadside",
+      "evolutions:evo_lightning",
+      "passives:sail",
+      "passives:compass"
+    ],
+    "cardFrame": "first48h/card_frame_common_192.png"
+  },
+  "source": {
+    "author": "P20-06 自绘（程序化 SVG path/几何构图）",
+    "license": "project-original（本项目原创，随仓库交付）",
+    "externalAssets": [],
+    "aiBitmap": [],
+    "reproduce": "python3 assets/p20/tools/build_assets.py"
+  },
+  "preview": [
+    "preview/icons_128_sheet.png",
+    "preview/icons_32_check.png",
+    "preview/ships_stages.png",
+    "preview/key_illustrations.png",
+    "preview/card_9slice_guide.png",
+    "preview/card_frames.png"
+  ]
+}

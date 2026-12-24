@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="geometricPrecision">
+<defs>
+  <pattern id="hI" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#06161B" stroke-width="2.2"/>
+  </pattern>
+  <pattern id="hW" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#123B3B" stroke-width="2.4"/>
+  </pattern>
+  <pattern id="hB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#123B3B" stroke-width="2.0"/>
+  </pattern>
+  <pattern id="xI" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0 8 L8 0 M0 0 L8 8" stroke="#06161B" stroke-width="1.8" fill="none"/>
+  </pattern>
+  <pattern id="dotsI" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.5" fill="#06161B"/>
+  </pattern>
+  <pattern id="dotsB" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.4" fill="#F0E6D2"/>
+  </pattern>
+</defs>
+<path d="M12,112 Q18.5,108 25.0,112 Q31.5,116 38.0,112 Q44.5,116 51.0,112 Q57.5,108 64.0,112 Q70.5,108 77.0,112 Q83.5,116 90.0,112 Q96.5,116 103.0,112 Q109.5,108 116.0,112" fill="none" stroke="#4A9E93" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M24,64 L80,64 L72,48 L32,48 Z" fill="#123B3B" stroke="#06161B" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M22,64 L40,36 L58,64 Z" fill="#C94B3A" stroke="#06161B" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="34" y1="64" x2="34" y2="96" stroke="#06161B" stroke-width="6.0" stroke-linecap="round" /><line x1="70" y1="64" x2="70" y2="96" stroke="#06161B" stroke-width="6.0" stroke-linecap="round" /><rect x="44" y="72" width="16" height="14" rx="2" fill="#D9A441" stroke="#06161B" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/><line x1="88" y1="26" x2="88" y2="102" stroke="#D9A441" stroke-width="4.6" stroke-linecap="round" /><path d="M88,30 L112,40 L88,52 Z" fill="#F0E6D2" stroke="#06161B" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="geometricPrecision">
+<defs>
+  <pattern id="hI" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#06161B" stroke-width="2.2"/>
+  </pattern>
+  <pattern id="hW" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#123B3B" stroke-width="2.4"/>
+  </pattern>
+  <pattern id="hB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#123B3B" stroke-width="2.0"/>
+  </pattern>
+  <pattern id="xI" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0 8 L8 0 M0 0 L8 8" stroke="#06161B" stroke-width="1.8" fill="none"/>
+  </pattern>
+  <pattern id="dotsI" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.5" fill="#06161B"/>
+  </pattern>
+  <pattern id="dotsB" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.4" fill="#F0E6D2"/>
+  </pattern>
+</defs>
+<path d="M28,88 A48,48 0 0 1 18,54" fill="none" stroke="#C94B3A" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M18,74 A48,48 0 0 1 24,42" fill="none" stroke="#C94B3A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/><path d="M100,40 A48,48 0 0 1 110,74" fill="none" stroke="#C94B3A" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M104,82 A48,48 0 0 1 110,86" fill="none" stroke="#C94B3A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/><polygon points="64,6 71,14 64,22 57,14" fill="#C94B3A" stroke="#06161B" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M12,114 Q18.5,109 25.0,114 Q31.5,119 38.0,114 Q44.5,119 51.0,114 Q57.5,109 64.0,114 Q70.5,109 77.0,114 Q83.5,119 90.0,114 Q96.5,119 103.0,114 Q109.5,109 116.0,114" fill="none" stroke="#4A9E93" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M22,78 C28,54 50,42 74,46 C92,50 104,66 106,88 C94,100 70,104 48,98 C36,94 26,88 22,78 Z" fill="#123B3B" stroke="#06161B" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M22,78 C28,54 50,42 74,46 C92,50 104,66 106,88 C94,100 70,104 48,98 C36,94 26,88 22,78 Z" fill="url(#hW)" opacity="0.65"/><path d="M78,58 Q86,66 86,78 Q86,88 80,94" fill="none" stroke="#F0E6D2" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M84,48 Q108,62 100,94" fill="none" stroke="#D9A441" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M84,48 L76,44 L82,58" fill="#D9A441" stroke="#06161B" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="96" cy="70" r="3.2" fill="#F0E6D2" stroke="#06161B" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M34,64 A30,30 0 0 1 94,64" fill="none" stroke="#C94B3A" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/><polygon points="84,56 92,64 84,72" fill="#C94B3A" stroke="#06161B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><polygon points="44,56 36,64 44,72" fill="#C94B3A" stroke="#06161B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M22,64 A42,42 0 0 1 106,64" fill="none" stroke="#C94B3A" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><polygon points="96,56 104,64 96,72" fill="#C94B3A" stroke="#06161B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><polygon points="32,56 24,64 32,72" fill="#C94B3A" stroke="#06161B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><polygon points="20,34 28,24 34,36 26,44" fill="#4A9E93" stroke="#06161B" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><polygon points="98,28 108,24 106,36 96,38" fill="#F0E6D2" stroke="#06161B" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>

@@ -1,0 +1,104 @@
+{
+  "pack": "P20-06",
+  "style": "墨海手记",
+  "card": {
+    "source": {
+      "size": 384,
+      "margin": 96,
+      "files": [
+        "first48h/card_frame_common_384.png",
+        "first48h/card_bg_384.png"
+      ]
+    },
+    "export": {
+      "size": 192,
+      "margin": 48,
+      "files": [
+        "first48h/card_frame_common_192.png",
+        "first48h/card_bg_192.png"
+      ]
+    },
+    "slice": {
+      "top": 48,
+      "right": 48,
+      "bottom": 48,
+      "left": 48
+    },
+    "stretch": "center stretch; edges stretch; corners fixed",
+    "contentPadding": {
+      "x": 16,
+      "y": 16,
+      "note": "基于 192 卡面，距内框 12px 起排字"
+    },
+    "variants": [
+      "common",
+      "rare",
+      "epic",
+      "legendary"
+    ],
+    "rarityMap": {
+      "numeric": "common",
+      "synergy": "rare",
+      "newWeapon": "epic",
+      "evolve": "legendary"
+    }
+  },
+  "icons": [
+    {
+      "id": "weapons:broadside",
+      "name": "舷侧火炮",
+      "png128": "export/icons/png128/weapons/broadside.png",
+      "png32": "export/icons/png32/weapons/broadside.png",
+      "first48h": "first48h/icons/weapons/broadside_png128.png"
+    },
+    {
+      "id": "weapons:lightning",
+      "name": "引雷桅杆",
+      "png128": "export/icons/png128/weapons/lightning.png",
+      "png32": "export/icons/png32/weapons/lightning.png",
+      "first48h": "first48h/icons/weapons/lightning_png128.png"
+    },
+    {
+      "id": "evolutions:evo_broadside",
+      "name": "连环炮阵",
+      "png128": "export/icons/png128/evolutions/evo_broadside.png",
+      "png32": "export/icons/png32/evolutions/evo_broadside.png",
+      "first48h": "first48h/icons/evolutions/evo_broadside_png128.png"
+    },
+    {
+      "id": "evolutions:evo_lightning",
+      "name": "风暴之心",
+      "png128": "export/icons/png128/evolutions/evo_lightning.png",
+      "png32": "export/icons/png32/evolutions/evo_lightning.png",
+      "first48h": "first48h/icons/evolutions/evo_lightning_png128.png"
+    },
+    {
+      "id": "passives:sail",
+      "name": "风帆",
+      "png128": "export/icons/png128/passives/sail.png",
+      "png32": "export/icons/png32/passives/sail.png",
+      "first48h": "first48h/icons/passives/sail_png128.png"
+    },
+    {
+      "id": "passives:compass",
+      "name": "罗盘",
+      "png128": "export/icons/png128/passives/compass.png",
+      "png32": "export/icons/png32/passives/compass.png",
+      "first48h": "first48h/icons/passives/compass_png128.png"
+    }
+  ],
+  "palette": {
+    "ink": "#06161B",
+    "tide": "#123B3B",
+    "wave": "#4A9E93",
+    "brass": "#D9A441",
+    "bone": "#F0E6D2",
+    "cinnabar": "#C94B3A"
+  },
+  "lineWidths": {
+    "viewBox": 128,
+    "outline": 5.5,
+    "detail": 2.6,
+    "highlight": 2.4
+  }
+}

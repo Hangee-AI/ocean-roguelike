@@ -1,0 +1,9 @@
+pixelfx (https://github.com/patch-gg/pixelfx)
+MIT License, Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez.
+完整许可文本见同目录 LICENSE。
+
+部分特效与 core/sim.js 改编自 Sprite Fusion 的开源像素 VFX
+(https://www.spritefusion.com/pixel-art-vfx)，MIT License，Copyright (c) 2026 Hugo Duprez。
+具体来源见各特效文件头部注释。
+
+本工程未使用 gallery/fonts 中的字体。
