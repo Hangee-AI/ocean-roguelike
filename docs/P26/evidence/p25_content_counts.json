@@ -1,0 +1,34 @@
+{
+ "regions": [
+  "lagoon",
+  "strait",
+  "abyss",
+  "vortex",
+  "isles",
+  "guixu"
+ ],
+ "ships": 7,
+ "modes": [
+  "solo",
+  "coop",
+  "expedition",
+  "coop_kraken",
+  "boss_rush",
+  "daily_tide",
+  "endless",
+  "challenge:no_supply",
+  "challenge:bare_hull"
+ ],
+ "refits": 15,
+ "items": 29,
+ "weapons": 22,
+ "passives": 11,
+ "evolutions": 27,
+ "fish": 16,
+ "maps": 16,
+ "bosses": 6,
+ "contracts": 8,
+ "achievements": 61,
+ "journal": 47,
+ "p25items": 10
+}

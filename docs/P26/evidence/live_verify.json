@@ -1,0 +1,43 @@
+{
+  "verified_at": "2026-12-26 UTC+8",
+  "code_branch": "deliver/P26-ui",
+  "code_sha": "e6dca13dd6c0a9d9e16d4004d89d7d33a241456c",
+  "deploy_branch": "gh-pages",
+  "deploy_sha": "356ad5f324631099f1d0693c1eb5af15eb2a7442",
+  "main_url": "https://hangee-ai.github.io/ocean-roguelike/",
+  "main_preview_url": "https://hangee-ai.github.io/ocean-roguelike/preview.html",
+  "g0_preview_url": "https://hangee-ai.github.io/ocean-roguelike/g0/preview.html",
+  "checks": {
+    "main_preview": {
+      "ok": true,
+      "detail": "attempt=1 bytes=68676 ip=185.199.110.153",
+      "url": "https://hangee-ai.github.io/ocean-roguelike/preview.html"
+    },
+    "main_game": {
+      "ok": true,
+      "detail": "attempt=1 bytes=1154 ip=185.199.110.153",
+      "url": "https://hangee-ai.github.io/ocean-roguelike/game.js"
+    },
+    "main_p26ui": {
+      "ok": true,
+      "detail": "attempt=1 bytes=189910 ip=185.199.110.153",
+      "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/code/p26ui.js"
+    },
+    "main_index": {
+      "ok": true,
+      "detail": "attempt=1 bytes=298 ip=185.199.110.153",
+      "url": "https://hangee-ai.github.io/ocean-roguelike/"
+    },
+    "g0_preview": {
+      "ok": true,
+      "detail": "attempt=1 bytes=68676 ip=185.199.110.153",
+      "url": "https://hangee-ai.github.io/ocean-roguelike/g0/preview.html"
+    },
+    "g0_game": {
+      "ok": true,
+      "detail": "attempt=1 bytes=1071 ip=185.199.110.153",
+      "url": "https://hangee-ai.github.io/ocean-roguelike/g0/game.js"
+    }
+  },
+  "all_ok": true
+}

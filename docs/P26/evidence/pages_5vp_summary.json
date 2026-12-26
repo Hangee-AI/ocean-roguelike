@@ -1,0 +1,472 @@
+{
+ "1280x720": {
+  "home": {
+   "page": "home",
+   "hits": 10,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "chart": {
+   "page": "chart",
+   "hits": 12,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_ship": {
+   "page": "dock",
+   "hits": 8,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_refit": {
+   "page": "dock",
+   "hits": 19,
+   "scrollMax": 238,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_upgrade": {
+   "page": "dock",
+   "hits": 9,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "codex": {
+   "page": "codex",
+   "hits": 22,
+   "scrollMax": 446,
+   "overflowX": false,
+   "small": []
+  },
+  "journal": {
+   "page": "journal",
+   "hits": 18,
+   "scrollMax": 3396,
+   "overflowX": false,
+   "small": []
+  },
+  "prep": {
+   "page": "prep",
+   "hits": 16,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "modes": {
+   "page": "modes",
+   "hits": 10,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "daily": {
+   "page": "daily",
+   "hits": 3,
+   "scrollMax": 40,
+   "overflowX": false,
+   "small": []
+  },
+  "lobby": {
+   "page": "lobby",
+   "hits": 7,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "settings": {
+   "page": "settings",
+   "hits": 9,
+   "scrollMax": 122,
+   "overflowX": false,
+   "small": []
+  },
+  "help": {
+   "page": "help",
+   "hits": 1,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "_errs": []
+ },
+ "960x540": {
+  "home": {
+   "page": "home",
+   "hits": 10,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "chart": {
+   "page": "chart",
+   "hits": 12,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_ship": {
+   "page": "dock",
+   "hits": 8,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_refit": {
+   "page": "dock",
+   "hits": 15,
+   "scrollMax": 418,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_upgrade": {
+   "page": "dock",
+   "hits": 7,
+   "scrollMax": 196,
+   "overflowX": false,
+   "small": []
+  },
+  "codex": {
+   "page": "codex",
+   "hits": 17,
+   "scrollMax": 626,
+   "overflowX": false,
+   "small": []
+  },
+  "journal": {
+   "page": "journal",
+   "hits": 16,
+   "scrollMax": 3576,
+   "overflowX": false,
+   "small": []
+  },
+  "prep": {
+   "page": "prep",
+   "hits": 14,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "modes": {
+   "page": "modes",
+   "hits": 10,
+   "scrollMax": 106,
+   "overflowX": false,
+   "small": []
+  },
+  "daily": {
+   "page": "daily",
+   "hits": 3,
+   "scrollMax": 220,
+   "overflowX": false,
+   "small": []
+  },
+  "lobby": {
+   "page": "lobby",
+   "hits": 7,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "settings": {
+   "page": "settings",
+   "hits": 8,
+   "scrollMax": 302,
+   "overflowX": false,
+   "small": []
+  },
+  "help": {
+   "page": "help",
+   "hits": 1,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "_errs": []
+ },
+ "844x390": {
+  "home": {
+   "page": "home",
+   "hits": 10,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "chart": {
+   "page": "chart",
+   "hits": 11,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_ship": {
+   "page": "dock",
+   "hits": 7,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_refit": {
+   "page": "dock",
+   "hits": 10,
+   "scrollMax": 934,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_upgrade": {
+   "page": "dock",
+   "hits": 6,
+   "scrollMax": 238,
+   "overflowX": false,
+   "small": []
+  },
+  "codex": {
+   "page": "codex",
+   "hits": 15,
+   "scrollMax": 526,
+   "overflowX": false,
+   "small": []
+  },
+  "journal": {
+   "page": "journal",
+   "hits": 15,
+   "scrollMax": 2778,
+   "overflowX": false,
+   "small": []
+  },
+  "prep": {
+   "page": "prep",
+   "hits": 14,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "modes": {
+   "page": "modes",
+   "hits": 8,
+   "scrollMax": 148,
+   "overflowX": false,
+   "small": []
+  },
+  "daily": {
+   "page": "daily",
+   "hits": 3,
+   "scrollMax": 234,
+   "overflowX": false,
+   "small": []
+  },
+  "lobby": {
+   "page": "lobby",
+   "hits": 7,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "settings": {
+   "page": "settings",
+   "hits": 7,
+   "scrollMax": 310,
+   "overflowX": false,
+   "small": []
+  },
+  "help": {
+   "page": "help",
+   "hits": 1,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "_errs": []
+ },
+ "390x844": {
+  "home": {
+   "page": "home",
+   "hits": 9,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "chart": {
+   "page": "chart",
+   "hits": 9,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_ship": {
+   "page": "dock",
+   "hits": 8,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_refit": {
+   "page": "dock",
+   "hits": 13,
+   "scrollMax": 804,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_upgrade": {
+   "page": "dock",
+   "hits": 9,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "codex": {
+   "page": "codex",
+   "hits": 15,
+   "scrollMax": 1100,
+   "overflowX": false,
+   "small": []
+  },
+  "journal": {
+   "page": "journal",
+   "hits": 20,
+   "scrollMax": 2994,
+   "overflowX": false,
+   "small": []
+  },
+  "prep": {
+   "page": "prep",
+   "hits": 16,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "modes": {
+   "page": "modes",
+   "hits": 9,
+   "scrollMax": 144,
+   "overflowX": false,
+   "small": []
+  },
+  "daily": {
+   "page": "daily",
+   "hits": 3,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "lobby": {
+   "page": "lobby",
+   "hits": 7,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "settings": {
+   "page": "settings",
+   "hits": 10,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "help": {
+   "page": "help",
+   "hits": 1,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "_errs": []
+ },
+ "452x506": {
+  "home": {
+   "page": "home",
+   "hits": 9,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "chart": {
+   "page": "chart",
+   "hits": 9,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_ship": {
+   "page": "dock",
+   "hits": 7,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_refit": {
+   "page": "dock",
+   "hits": 10,
+   "scrollMax": 1096,
+   "overflowX": false,
+   "small": []
+  },
+  "dock_upgrade": {
+   "page": "dock",
+   "hits": 7,
+   "scrollMax": 242,
+   "overflowX": false,
+   "small": []
+  },
+  "codex": {
+   "page": "codex",
+   "hits": 11,
+   "scrollMax": 1438,
+   "overflowX": false,
+   "small": []
+  },
+  "journal": {
+   "page": "journal",
+   "hits": 16,
+   "scrollMax": 3332,
+   "overflowX": false,
+   "small": []
+  },
+  "prep": {
+   "page": "prep",
+   "hits": 14,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "modes": {
+   "page": "modes",
+   "hits": 6,
+   "scrollMax": 482,
+   "overflowX": false,
+   "small": []
+  },
+  "daily": {
+   "page": "daily",
+   "hits": 3,
+   "scrollMax": 206,
+   "overflowX": false,
+   "small": []
+  },
+  "lobby": {
+   "page": "lobby",
+   "hits": 7,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "settings": {
+   "page": "settings",
+   "hits": 8,
+   "scrollMax": 256,
+   "overflowX": false,
+   "small": []
+  },
+  "help": {
+   "page": "help",
+   "hits": 1,
+   "scrollMax": 0,
+   "overflowX": false,
+   "small": []
+  },
+  "_errs": []
+ }
+}
