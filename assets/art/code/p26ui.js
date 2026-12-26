@@ -529,28 +529,56 @@ function hitAt(x, y) {
 }
 
 // ───────────────────────── 绘制通用件 ─────────────────────────
-// 首页主视觉兜底：即使首轮 loadAll 抢加载/网络抖动失败，也持续重试直连图片直到出现
+// 首页主视觉兜底：先用 35KB 小图秒出背景，再后台换 86KB 大图；加载中/失败都自动重试
 function p26EnsureKeyart(menu) {
   try {
     if (!menu || !menu.images || !menu.images.get) return;
-    if (menu.images.get('keyart')) return;
+    const cur0 = menu.images.get('keyart');
+    if (cur0 && cur0.width) {
+      const R0 = menu._p26KeyRetry;
+      if (R0 && R0.pendingBig && !R0.bigLoading && cur0.width <= 1024 && !(menu.images.low || (menu.vw && menu.vw < 560))) {
+        R0.pendingBig = false; R0.bigLoading = true;
+        const big = new Image();
+        big.onload = () => { try { big.__ready = true; menu.images._imgs.keyart = big; R0.big = true; } catch (e) {} R0.bigLoading = false; };
+        big.onerror = () => { R0.bigLoading = false; };
+        big.src = 'assets/art/p24/bg/keyart.jpg';
+      }
+      return;
+    }
     const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-    if (menu._p26KeyRetry) {
-      if (menu._p26KeyRetry.loading || now - menu._p26KeyRetry.t < 650) return;
-      if (menu._p26KeyRetry.n >= 8) return;
-    } else menu._p26KeyRetry = { n: 0, t: 0, loading: false };
-    const R = menu._p26KeyRetry; R.loading = true; R.n++; R.t = now;
-    const im = new Image();
-    im.onload = () => {
+    let R = menu._p26KeyRetry;
+    if (!R) R = menu._p26KeyRetry = { n: 0, t: 0, loading: false, small: false, big: false };
+    if (R.loading) {
+      if (now - R.t < 3500) return;      // 单次请求最多等 3.5 秒，超时就换下一次重试
+      R.loading = false;
+    }
+    if (R.n >= 14) return;
+    if (now - R.t < 500) return;
+    R.n++; R.t = now; R.loading = true;
+    const low = !!(menu.images.low || (menu.vw && menu.vw < 560));
+    const apply = (im) => {
       try {
         im.__ready = true;
         menu.images._imgs.keyart = im;
         if (menu.images._warm) { try { menu.images._warm(im); } catch (e) {} }
-        R.loading = false; R.t = 0;
-      } catch (e) { R.loading = false; }
+      } catch (e) {}
     };
-    im.onerror = () => { R.loading = false; R.t = now - 300; };
-    im.src = (menu.images.low || (menu.vw && menu.vw < 560)) ? 'assets/art/p24/bg/keyart_1024.jpg' : 'assets/art/p24/bg/keyart.jpg';
+    const load = (url, onOk, onFail) => {
+      const im = new Image();
+      im.onload = () => { try { apply(im); onOk && onOk(im); } catch (e) {} };
+      im.onerror = () => { try { onFail && onFail(); } catch (e) {} };
+      im.src = url + (url.indexOf('?') < 0 ? '?r=' + R.n : '');
+    };
+    if (!R.small) {
+      // 先用小图保证首页立刻有背景
+      load('assets/art/p24/bg/keyart_1024.jpg', () => {
+        R.small = true; R.loading = false; R.t = now - 400; R.n = 0;
+        if (!low) R.pendingBig = true;
+      }, () => { R.loading = false; R.t = now - 300; });
+    } else if (R.pendingBig || !low) {
+      R.pendingBig = false;
+      load('assets/art/p24/bg/keyart.jpg', () => { R.big = true; R.loading = false; R.n = 0; }, () => { R.loading = false; R.t = now - 300; });
+    } else { R.loading = false; }
   } catch (e) {  }
 }
 function drawSceneBg(menu, ctx, kind) {
