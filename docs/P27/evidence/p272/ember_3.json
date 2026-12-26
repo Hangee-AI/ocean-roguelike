@@ -1,0 +1,2508 @@
+{
+ "region": "ember",
+ "events": [
+  {
+   "ev": "pick",
+   "t": 3.6,
+   "title": "熔流炮",
+   "id": "moltencannon",
+   "cards": [
+    "风帆",
+    "熔流炮",
+    "获得 引潮钩"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 4.7,
+   "title": "获得 引潮钩",
+   "id": "tidehook",
+   "cards": [
+    "舷侧火炮",
+    "获得 蓄热膛",
+    "获得 引潮钩"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 17.1,
+   "title": "获得 刻潮弩",
+   "id": "tidebrand",
+   "cards": [
+    "破浪撞艏",
+    "获得 蓄热膛",
+    "获得 刻潮弩"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 23.2,
+   "title": "获得 潮汐共鸣",
+   "id": "tide",
+   "cards": [
+    "舷侧火炮",
+    "获得 蓄热膛",
+    "获得 潮汐共鸣"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 30.4,
+   "title": "守灯不动",
+   "id": "enc:fogWhisper:fogGuard",
+   "cards": [
+    "获得 蓄热膛",
+    "守灯不动",
+    ""
+   ]
+  },
+  {
+   "ev": "contract_reject",
+   "t": 36.9,
+   "id": "sacrifice"
+  },
+  {
+   "ev": "pick",
+   "t": 37.7,
+   "title": "藤壶敷甲",
+   "id": "barnacle",
+   "cards": [
+    "藤壶敷甲",
+    "获得 蓄热膛",
+    "舷侧火炮"
+   ]
+  },
+  {
+   "ev": "contract_reject",
+   "t": 44.2,
+   "id": "saltPact"
+  },
+  {
+   "ev": "contract_reject",
+   "t": 47.2,
+   "id": "blindOath"
+  },
+  {
+   "ev": "contract_reject",
+   "t": 48.2,
+   "id": "mirrorPact"
+  },
+  {
+   "ev": "contract_reject",
+   "t": 50.2,
+   "id": "emberPact"
+  },
+  {
+   "ev": "pick",
+   "t": 52.1,
+   "title": "拆钟带走",
+   "id": "enc:tideBell:bellTake",
+   "cards": [
+    "获得 蓄热膛",
+    "拆钟带走",
+    ""
+   ]
+  },
+  {
+   "ev": "contract_reject",
+   "t": 52.5,
+   "id": "tideTax"
+  },
+  {
+   "ev": "contract_reject",
+   "t": 57.5,
+   "id": "heavyTide"
+  },
+  {
+   "ev": "pick",
+   "t": 58.8,
+   "title": "罗盘",
+   "id": "compass",
+   "cards": [
+    "舷侧火炮",
+    "获得 蓄热膛",
+    "罗盘"
+   ]
+  },
+  {
+   "ev": "contract_reject",
+   "t": 62.8,
+   "id": "twinMoon"
+  },
+  {
+   "ev": "contract_reject",
+   "t": 66.8,
+   "id": "ashOath"
+  },
+  {
+   "ev": "pick",
+   "t": 71.6,
+   "title": "潮汐共鸣",
+   "id": "tide",
+   "cards": [
+    "潮汐共鸣",
+    "潮痕舵",
+    "舷侧火炮"
+   ]
+  },
+  {
+   "ev": "contract_reject",
+   "t": 73.1,
+   "id": "calmSea"
+  },
+  {
+   "ev": "pick",
+   "t": 83.3,
+   "title": "保底进化 · 归墟涡眼",
+   "id": "pityEvolve:tidehook",
+   "cards": [
+    "藤壶敷甲",
+    "保底进化 · 归墟涡眼",
+    "保底进化 · 熔海裂谷"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 97.7,
+   "title": "熔流炮",
+   "id": "moltencannon",
+   "cards": [
+    "舷侧火炮",
+    "熔流炮",
+    "引潮钩"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 110.3,
+   "title": "潮汐共鸣",
+   "id": "tide",
+   "cards": [
+    "潮汐共鸣",
+    "熔流炮",
+    "舷侧火炮"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 118.1,
+   "title": "熔流炮",
+   "id": "moltencannon",
+   "cards": [
+    "藤壶敷甲",
+    "熔流炮",
+    "罗盘"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 124.5,
+   "title": "藤壶敷甲",
+   "id": "barnacle",
+   "cards": [
+    "舷侧火炮",
+    "藤壶敷甲",
+    "罗盘"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 147.2,
+   "title": "熔流炮",
+   "id": "moltencannon",
+   "cards": [
+    "舷侧火炮",
+    "熔流炮",
+    "罗盘"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 158.4,
+   "title": "罗盘",
+   "id": "compass",
+   "cards": [
+    "罗盘",
+    "舷侧火炮",
+    "藤壶敷甲"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 175.4,
+   "title": "藤壶敷甲",
+   "id": "barnacle",
+   "cards": [
+    "藤壶敷甲",
+    "舷侧火炮",
+    "罗盘"
+   ]
+  }
+ ],
+ "samples": [
+  {
+   "wall": 0.8,
+   "t": 4.2,
+   "hp": 116,
+   "max": 116,
+   "kills": 9,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 1,
+   "weapons": {
+    "broadside": 1,
+    "moltencannon": 2
+   },
+   "evo": []
+  },
+  {
+   "wall": 5.8,
+   "t": 9.1,
+   "hp": 116,
+   "max": 116,
+   "kills": 9,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 2,
+   "weapons": {
+    "broadside": 1,
+    "moltencannon": 2,
+    "tidehook": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 10.9,
+   "t": 14.2,
+   "hp": 116,
+   "max": 116,
+   "kills": 10,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 2,
+   "weapons": {
+    "broadside": 1,
+    "moltencannon": 2,
+    "tidehook": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 15.9,
+   "t": 19.2,
+   "hp": 116,
+   "max": 116,
+   "kills": 12,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 3,
+   "weapons": {
+    "broadside": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 20.9,
+   "t": 24.2,
+   "hp": 116,
+   "max": 116,
+   "kills": 13,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 4,
+   "weapons": {
+    "broadside": 1,
+    "tide": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 25.9,
+   "t": 29.2,
+   "hp": 116,
+   "max": 116,
+   "kills": 13,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 4,
+   "weapons": {
+    "broadside": 1,
+    "tide": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 31.1,
+   "t": 34.3,
+   "hp": 116,
+   "max": 116,
+   "kills": 14,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 5,
+   "weapons": {
+    "broadside": 1,
+    "tide": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 36.2,
+   "t": 39.3,
+   "hp": 116,
+   "max": 116,
+   "kills": 15,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 6,
+   "weapons": {
+    "broadside": 1,
+    "tide": 1,
+    "barnacle": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 41.8,
+   "t": 44.6,
+   "hp": 116,
+   "max": 116,
+   "kills": 15,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 6,
+   "weapons": {
+    "broadside": 1,
+    "tide": 1,
+    "barnacle": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 46.9,
+   "t": 49.4,
+   "hp": 116,
+   "max": 116,
+   "kills": 15,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 6,
+   "weapons": {
+    "broadside": 1,
+    "tide": 1,
+    "barnacle": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 52.0,
+   "t": 53.9,
+   "hp": 101,
+   "max": 116,
+   "kills": 15,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 7,
+   "weapons": {
+    "broadside": 1,
+    "tide": 1,
+    "barnacle": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 57.0,
+   "t": 58.6,
+   "hp": 101,
+   "max": 116,
+   "kills": 15,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 7,
+   "weapons": {
+    "broadside": 1,
+    "tide": 1,
+    "barnacle": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 62.1,
+   "t": 63.7,
+   "hp": 111,
+   "max": 116,
+   "kills": 16,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 8,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 1,
+    "barnacle": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 67.2,
+   "t": 68.6,
+   "hp": 106,
+   "max": 116,
+   "kills": 16,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 8,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 1,
+    "barnacle": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 72.4,
+   "t": 73.6,
+   "hp": 102,
+   "max": 116,
+   "kills": 16,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 9,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 2,
+    "barnacle": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 77.4,
+   "t": 78.6,
+   "hp": 95,
+   "max": 116,
+   "kills": 16,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 9,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 2,
+    "barnacle": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 82.8,
+   "t": 83.9,
+   "hp": 84,
+   "max": 116,
+   "kills": 16,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 10,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 2,
+    "barnacle": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 87.9,
+   "t": 89.1,
+   "hp": 80,
+   "max": 116,
+   "kills": 16,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 10,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 2,
+    "barnacle": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 93.2,
+   "t": 94.3,
+   "hp": 76,
+   "max": 116,
+   "kills": 16,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 10,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 2,
+    "barnacle": 1,
+    "moltencannon": 2,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 98.3,
+   "t": 99.4,
+   "hp": 115,
+   "max": 116,
+   "kills": 16,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 2,
+    "barnacle": 1,
+    "moltencannon": 3,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 103.3,
+   "t": 104.4,
+   "hp": 112,
+   "max": 116,
+   "kills": 17,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 2,
+    "barnacle": 1,
+    "moltencannon": 3,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 108.3,
+   "t": 109.4,
+   "hp": 109,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 2,
+    "barnacle": 1,
+    "moltencannon": 3,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 113.3,
+   "t": 114.4,
+   "hp": 107,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 12,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 1,
+    "moltencannon": 3,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 118.4,
+   "t": 119.5,
+   "hp": 115,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 13,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 1,
+    "moltencannon": 4,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 124.1,
+   "t": 125.2,
+   "hp": 116,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 14,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 4,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 129.1,
+   "t": 130.2,
+   "hp": 114,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 14,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 4,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 134.2,
+   "t": 135.3,
+   "hp": 113,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 14,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 4,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 139.4,
+   "t": 140.4,
+   "hp": 111,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 14,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 4,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 143.6,
+   "t": 144.7,
+   "hp": 111,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "rise",
+    "killed": false,
+    "enraged": false,
+    "cycles": 5,
+    "dist": 910,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 4,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 144.4,
+   "t": 145.5,
+   "hp": 110,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "rise",
+    "killed": false,
+    "enraged": false,
+    "cycles": 5,
+    "dist": 846,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 4,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 144.4,
+   "t": 145.5,
+   "hp": 110,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "rise",
+    "killed": false,
+    "enraged": false,
+    "cycles": 5,
+    "dist": 846,
+    "x": 1600,
+    "y": 1200
+   },
+   "picks": 14,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 4,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 145.1,
+   "t": 146.2,
+   "hp": 110,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "rise",
+    "killed": false,
+    "enraged": false,
+    "cycles": 5,
+    "dist": 765,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 4,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 146.0,
+   "t": 147.1,
+   "hp": 110,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 5,
+    "dist": 677,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 4,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 146.8,
+   "t": 147.9,
+   "hp": 116,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 5,
+    "dist": 648,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 147.5,
+   "t": 148.6,
+   "hp": 116,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "strike",
+    "killed": false,
+    "enraged": false,
+    "cycles": 5,
+    "dist": 663,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 148.3,
+   "t": 149.3,
+   "hp": 116,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 4,
+    "dist": 702,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 149.1,
+   "t": 150.2,
+   "hp": 116,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 4,
+    "dist": 756,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 149.5,
+   "t": 150.5,
+   "hp": 116,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 4,
+    "dist": 766,
+    "x": 1600,
+    "y": 1200
+   },
+   "picks": 15,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 149.8,
+   "t": 150.9,
+   "hp": 116,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 4,
+    "dist": 766,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 150.7,
+   "t": 151.8,
+   "hp": 115,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 4,
+    "dist": 762,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 151.6,
+   "t": 152.6,
+   "hp": 115,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 4,
+    "dist": 802,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 152.3,
+   "t": 153.3,
+   "hp": 104,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 3,
+    "dist": 840,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 153.0,
+   "t": 154.1,
+   "hp": 104,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 3,
+    "dist": 871,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 153.9,
+   "t": 155.0,
+   "hp": 104,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 3,
+    "dist": 914,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 154.5,
+   "t": 155.6,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 3,
+    "dist": 948,
+    "x": 1600,
+    "y": 1200
+   },
+   "picks": 15,
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 154.7,
+   "t": 155.8,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 3,
+    "dist": 955,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 155.6,
+   "t": 156.6,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 3,
+    "dist": 1003,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 156.4,
+   "t": 157.5,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "strike",
+    "killed": false,
+    "enraged": false,
+    "cycles": 3,
+    "dist": 1053,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 157.2,
+   "t": 158.2,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 2,
+    "dist": 1092,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 1,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 158.0,
+   "t": 159.0,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 2,
+    "dist": 1123,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 158.9,
+   "t": 159.9,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 2,
+    "dist": 1153,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 159.6,
+   "t": 160.6,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 2,
+    "dist": 1172,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 159.6,
+   "t": 160.6,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 2,
+    "dist": 1172,
+    "x": 1600,
+    "y": 1200
+   },
+   "picks": 16,
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 160.5,
+   "t": 161.5,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 2,
+    "dist": 1176,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 161.4,
+   "t": 162.4,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 1,
+    "dist": 1167,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 162.3,
+   "t": 163.3,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 1,
+    "dist": 1161,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 163.1,
+   "t": 164.1,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 1,
+    "dist": 1160,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 164.0,
+   "t": 165.0,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 1,
+    "dist": 1162,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 164.7,
+   "t": 165.7,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 1,
+    "dist": 1166,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 164.7,
+   "t": 165.7,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 1,
+    "dist": 1166,
+    "x": 1600,
+    "y": 1200
+   },
+   "picks": 16,
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 165.6,
+   "t": 166.6,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 0,
+    "dist": 1165,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 166.5,
+   "t": 167.4,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 0,
+    "dist": 1173,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 167.3,
+   "t": 168.2,
+   "hp": 104,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 0,
+    "dist": 1177,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 168.0,
+   "t": 169.0,
+   "hp": 105,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 0,
+    "dist": 1170,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 168.8,
+   "t": 169.8,
+   "hp": 94,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "leave",
+    "killed": false,
+    "enraged": false,
+    "cycles": 0,
+    "dist": 1185,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 169.5,
+   "t": 170.5,
+   "hp": 95,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "ember",
+    "tide": false,
+    "state": "leave",
+    "killed": false,
+    "enraged": false,
+    "cycles": 0,
+    "dist": 1194,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 169.9,
+   "t": 170.9,
+   "hp": 93,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 16,
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 2,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 175.1,
+   "t": 176.0,
+   "hp": 63,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 17,
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 3,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 180.1,
+   "t": 181.0,
+   "hp": 32,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 17,
+   "weapons": {
+    "broadside": 1,
+    "compass": 2,
+    "tide": 3,
+    "barnacle": 3,
+    "moltencannon": 5,
+    "tidehook": 1,
+    "tidebrand": 1
+   },
+   "evo": []
+  }
+ ],
+ "errs": [],
+ "final": {
+  "scene": "result",
+  "paused": false,
+  "pausedFlag": false,
+  "t": 185.59330000001046,
+  "hp": 24,
+  "maxHp": 116,
+  "sx": 1324.6669323441347,
+  "sy": 1906.4167046504758,
+  "map": {
+   "w": 3200,
+   "h": 2400
+  },
+  "region": "ember",
+  "style": "ember",
+  "kills": 19,
+  "eliteKills": 0,
+  "picks": 0,
+  "req": 1,
+  "lvRaw": {
+   "active": false,
+   "gate": 0,
+   "picksLeft": 0,
+   "phase": null,
+   "t": null,
+   "n": 0,
+   "cards": 0,
+   "keys": []
+  },
+  "pickFlag": false,
+  "gt": 0,
+  "lv": false,
+  "lvOpening": false,
+  "cards": [],
+  "detail": false,
+  "offer": null,
+  "boss": {
+   "active": false,
+   "killed": false
+  },
+  "result": {
+   "stats": {
+    "win": true,
+    "canShare": true,
+    "canRecord": true,
+    "online": false,
+    "pvp": null,
+    "seed": "20261227",
+    "cause": "被风暴吞没",
+    "causeKey": "storm",
+    "tip": "",
+    "nearMiss": null,
+    "nextTip": "下局：2:20 巨兽上涌后绕到力竭窗口再集火，斩杀可多带遗物",
+    "narrative": {
+     "map": "深渊裂谷",
+     "text": "裂谷空手而归，你从沟缘爬回了有光的海面。"
+    },
+    "shipId": "ship_ember",
+    "shipRuleLine": "",
+    "kills": 1287,
+    "time": 180.04889500000903,
+    "level": 17,
+    "comboBest": 1287,
+    "comboRuns": 0,
+    "dpsCurve": [
+     493,
+     826,
+     840,
+     1351,
+     1618,
+     1728,
+     1586,
+     1990,
+     1860,
+     2694,
+     2849,
+     2757,
+     2697,
+     3151,
+     3180,
+     3611,
+     3184,
+     3516,
+     5
+    ],
+    "dpsPeak": 361,
+    "luck": {
+     "rareCards": 1,
+     "epicChest": 0,
+     "legendary": 1
+    },
+    "weapons": {
+     "broadside": 1,
+     "sail": 0,
+     "lightning": 0,
+     "lantern": 0,
+     "dolphin": 0,
+     "whirlpool": 0,
+     "charge": 0,
+     "frost": 0,
+     "tentacle": 0,
+     "mine": 0,
+     "beacon": 0,
+     "ballista": 0,
+     "whalesong": 0,
+     "trawl": 0,
+     "depthcharge": 0,
+     "whaleoil": 0,
+     "cleaver": 0,
+     "tether": 0,
+     "ricochet": 0,
+     "frostlance": 0,
+     "tidestele": 0,
+     "compass": 2,
+     "ram": 0,
+     "net": 0,
+     "school": 0,
+     "tide": 3,
+     "keel": 0,
+     "loader": 0,
+     "ember": 0,
+     "undertow": 0,
+     "barnacle": 3,
+     "moltencannon": 5,
+     "tidehook": 1,
+     "tidebrand": 1
+    },
+    "evolved": true,
+    "evoNames": [
+     "归墟涡眼"
+    ],
+    "evoList": [
+     {
+      "id": "evo_tidehook",
+      "weapon": "tidehook",
+      "name": "归墟涡眼",
+      "base": "引潮钩",
+      "passive": "潮汐共鸣"
+     }
+    ],
+    "bossName": "熔心鲸",
+    "anomaly": {
+     "id": "reverseTide",
+     "name": "逆潮",
+     "line": "单向水流推船，顺流快逆流慢",
+     "color": "#8fd8e8"
+    },
+    "spectacle": {
+     "id": "coralBloom",
+     "biome": "ember",
+     "name": "万珊瑚开",
+     "short": "珊瑚花潮",
+     "fired": true,
+     "activated": true
+    },
+    "players": null,
+    "score": 16645,
+    "relics": 1317,
+    "bossRelics": 0,
+    "bossKilled": false,
+    "bossId": "ember",
+    "doubled": false,
+    "totalRelics": 1317,
+    "canRevive": false,
+    "canRematch": false,
+    "adAvailable": false,
+    "adConfigured": false,
+    "daily": {
+     "day": "20261227",
+     "done": 2,
+     "total": 3,
+     "claimable": true,
+     "claimableCount": 2,
+     "reward": 40,
+     "items": [
+      {
+       "id": "runs",
+       "label": "今日完成 3 局",
+       "cur": 1,
+       "target": 3,
+       "done": false,
+       "claimed": false,
+       "reward": 15
+      },
+      {
+       "id": "kills",
+       "label": "今日击杀 60 条",
+       "cur": 1287,
+       "target": 60,
+       "done": true,
+       "claimed": false,
+       "reward": 20
+      },
+      {
+       "id": "evolve",
+       "label": "单局进化 1 次",
+       "cur": 1,
+       "target": 1,
+       "done": true,
+       "claimed": false,
+       "reward": 20
+      }
+     ]
+    },
+    "lb": {
+     "rank": 1,
+     "best": {
+      "score": 16645
+     }
+    },
+    "endgame": {
+     "layer": 1,
+     "key": "tidefloor",
+     "name": "潮底",
+     "full": "第一层 · 潮底",
+     "clear": true,
+     "resultTitle": null,
+     "subtitle": "第一层 潮底 · 代价3:00 · 回报遗物与记录",
+     "preserved": "",
+     "loot": "",
+     "costText": "3:00航程 · 船沉即止",
+     "rewardText": "标准遗物 · 生涯/图鉴/成就",
+     "priorRuns": 0,
+     "best": {
+      "bestScore": 0,
+      "bestKills": 0,
+      "bestTime": 0,
+      "bestCombo": 0,
+      "bestDps": 0
+     },
+     "next": {
+      "layer": 2,
+      "key": "abyss",
+      "name": "深渊续行",
+      "full": "第二层 · 深渊续行",
+      "cost": "上限船体-25% · 本层遗物-25% · 再战90秒",
+      "reward": "遗物×2 · 稀有补给×2 · 开启第三层",
+      "brief": "深渊续行：船体-25% 遗物-25% 90s → 遗物×2 稀补×2 开海眼",
+      "btnLabel": "深渊续行"
+     }
+    },
+    "nextStep": {
+     "title": "下一步 · 回海图选下一片海",
+     "short": "熔潮海沟测绘 2/3 · 拒绝 献祭/盐契/盲誓/镜契/熔契/潮税/重潮/双月/灰誓/静海 · 遗物与船体原样",
+     "lines": [
+      "熔潮海沟测绘 2/3",
+      "拒绝 献祭/盐契/盲誓/镜契/熔契/潮税/重潮/双月/灰誓/静海 · 遗物与船体原样"
+     ]
+    },
+    "contract": {
+     "win": true,
+     "title": "潮汐契约 · 已拒绝（不扣东西）",
+     "short": "拒绝 献祭/盐契/盲誓/镜契/熔契/潮税/重潮/双月/灰誓/静海 · 遗物与船体原样",
+     "accepted": [],
+     "rejected": [
+      "sacrifice",
+      "saltPact",
+      "blindOath",
+      "mirrorPact",
+      "emberPact",
+      "tideTax",
+      "heavyTide",
+      "twinMoon",
+      "ashOath",
+      "calmSea"
+     ],
+     "decisions": [
+      {
+       "id": "sacrifice",
+       "accept": false,
+       "reason": "tap"
+      },
+      {
+       "id": "saltPact",
+       "accept": false,
+       "reason": "tap"
+      },
+      {
+       "id": "blindOath",
+       "accept": false,
+       "reason": "tap"
+      },
+      {
+       "id": "mirrorPact",
+       "accept": false,
+       "reason": "tap"
+      },
+      {
+       "id": "emberPact",
+       "accept": false,
+       "reason": "tap"
+      },
+      {
+       "id": "tideTax",
+       "accept": false,
+       "reason": "tap"
+      },
+      {
+       "id": "heavyTide",
+       "accept": false,
+       "reason": "tap"
+      },
+      {
+       "id": "twinMoon",
+       "accept": false,
+       "reason": "tap"
+      },
+      {
+       "id": "ashOath",
+       "accept": false,
+       "reason": "tap"
+      },
+      {
+       "id": "calmSea",
+       "accept": false,
+       "reason": "tap"
+      }
+     ],
+     "bonus": {
+      "calmTicks": 18,
+      "calmBonus": 0,
+      "heavyRelicMul": 1,
+      "relicsBefore": 1317,
+      "relicsAfter": 1317
+     },
+     "sacrifice": null
+    }
+   }
+  },
+  "weapons": {
+   "broadside": 1,
+   "compass": 2,
+   "tide": 3,
+   "barnacle": 3,
+   "moltencannon": 5,
+   "tidehook": 1,
+   "tidebrand": 1
+  },
+  "evo": [],
+  "runSerial": null,
+  "err": null
+ },
+ "video": null,
+ "started": 1798301367.4482987,
+ "last_boss_log": 1798301536.9434426,
+ "_shot_res_wall": 184.9,
+ "shots": [
+  {
+   "kind": "result",
+   "path": "docs/P27/shots/p272/ember_3_result.png",
+   "t": 185.6,
+   "wall": 184.9
+  }
+ ],
+ "wall": 185.3,
+ "ended": 1798301552.784295
+}

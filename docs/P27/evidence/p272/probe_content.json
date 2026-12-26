@@ -1,0 +1,1217 @@
+{
+ "method": "实机页面机制探针：真实 preview.html 运行、真实 rAF 渲染；仅用 __P27 调试入口领取武器/遗物、指定异象/词缀/精英/事件链，并临时锁船体血量，用于逐项功能与画面证据；平衡/通关证据以 p27_real.py 真实键鼠 6 局为准。",
+ "items": [
+  {
+   "kind": "weapon",
+   "id": "mirrorcannon",
+   "name": "mirrorcannon",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "lv": 1,
+    "cd": 0.49999999999999917,
+    "zones": [],
+    "bolts": 1,
+    "beams": 0,
+    "blades": 0,
+    "lamp": null,
+    "fishes": 3,
+    "hpDelta": -31,
+    "pops": 0
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/weapon_mirror_mirrorcannon.png"
+  },
+  {
+   "kind": "weapon",
+   "id": "mirrorblade",
+   "name": "mirrorblade",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "initial": {
+     "lv": 1,
+     "cd": 0.4499999999999992,
+     "zones": [],
+     "bolts": 0,
+     "beams": 0,
+     "blades": 0,
+     "lamp": null,
+     "fishes": 4,
+     "hpDelta": -12,
+     "pops": 0
+    },
+    "retest": {
+     "maxBlades": 1,
+     "maxBeams": 0,
+     "dmg": 6,
+     "seenZones": [],
+     "caughtActiveFrame": true
+    },
+    "note": "初测取样时机问题，已按实机复测修正判定，见 probe_retest.json"
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/weapon_mirror_mirrorblade.png"
+  },
+  {
+   "kind": "weapon",
+   "id": "refractlance",
+   "name": "refractlance",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "initial": {
+     "lv": 1,
+     "cd": 0.7999999999999989,
+     "zones": [],
+     "bolts": 0,
+     "beams": 0,
+     "blades": 0,
+     "lamp": null,
+     "fishes": 6,
+     "hpDelta": -61,
+     "pops": 0
+    },
+    "retest": {
+     "maxBlades": 0,
+     "maxBeams": 1,
+     "dmg": 35,
+     "seenZones": [],
+     "caughtActiveFrame": true
+    },
+    "note": "初测取样时机问题，已按实机复测修正判定，见 probe_retest.json"
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/weapon_mirror_refractlance.png"
+  },
+  {
+   "kind": "weapon",
+   "id": "twincase",
+   "name": "twincase",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "lv": 1,
+    "cd": 0.8499999999999996,
+    "zones": [],
+    "bolts": 4,
+    "beams": 0,
+    "blades": 0,
+    "lamp": null,
+    "fishes": 11,
+    "hpDelta": -226,
+    "pops": 0
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/weapon_mirror_twincase.png"
+  },
+  {
+   "kind": "passive",
+   "id": "mirrorRes",
+   "name": "mirrorRes",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "lv": 1,
+    "eff": true
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/passive_mirror_mirrorRes.png"
+  },
+  {
+   "kind": "passive",
+   "id": "refractFocus",
+   "name": "refractFocus",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "lv": 1,
+    "eff": true
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/passive_mirror_refractFocus.png"
+  },
+  {
+   "kind": "passive",
+   "id": "twinEcho",
+   "name": "twinEcho",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "lv": 1,
+    "eff": true
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/passive_mirror_twinEcho.png"
+  },
+  {
+   "kind": "evolution",
+   "id": "evolveMirrorcannon",
+   "name": "镜海双映",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "evolveReturn": true,
+    "done": "evolveMirrorcannon",
+    "lv": 5,
+    "zones": 0,
+    "bolts": 3,
+    "beams": 0,
+    "blades": 0,
+    "lamp": false
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/evo_evolveMirrorcannon.png"
+  },
+  {
+   "kind": "evolution",
+   "id": "evolveMirrorblade",
+   "name": "千镜回刃",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "evolveReturn": true,
+    "done": "evolveMirrorblade",
+    "lv": 5,
+    "zones": 0,
+    "bolts": 0,
+    "beams": 0,
+    "blades": 2,
+    "lamp": false
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/evo_evolveMirrorblade.png"
+  },
+  {
+   "kind": "evolution",
+   "id": "evolveRefractlance",
+   "name": "万折光河",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "evolveReturn": true,
+    "done": "evolveRefractlance",
+    "lv": 5,
+    "zones": 0,
+    "bolts": 0,
+    "beams": 0,
+    "blades": 0,
+    "lamp": false
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/evo_evolveRefractlance.png"
+  },
+  {
+   "kind": "evolution",
+   "id": "evolveTwincase",
+   "name": "双镜天穹",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "evolveReturn": true,
+    "done": "evolveTwincase",
+    "lv": 5,
+    "zones": 0,
+    "bolts": 8,
+    "beams": 1,
+    "blades": 0,
+    "lamp": false
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/evo_evolveTwincase.png"
+  },
+  {
+   "kind": "evolution",
+   "id": "branchLightning",
+   "name": "雷泽引潮",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "r": true,
+    "done": "branchLightning",
+    "lv": 3
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/evo_branchLightning.png"
+  },
+  {
+   "kind": "evolution",
+   "id": "branchFrost",
+   "name": "冰封回廊",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "r": true,
+    "done": "branchFrost",
+    "lv": 3
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/evo_branchFrost.png"
+  },
+  {
+   "kind": "evolution",
+   "id": "branchWhaleoil",
+   "name": "油火焚海",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "r": true,
+    "done": "branchWhaleoil",
+    "lv": 3
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/evo_branchWhaleoil.png"
+  },
+  {
+   "kind": "evolution",
+   "id": "branchFrostlance",
+   "name": "镜河折返",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "r": true,
+    "done": "branchFrostlance",
+    "lv": 3
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/evo_branchFrostlance.png"
+  },
+  {
+   "kind": "relic",
+   "id": "mirrorShard",
+   "name": "mirrorShard",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "has": true,
+    "itemsAfter": 0,
+    "threw": null
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/relic_mirror_mirrorShard.png"
+  },
+  {
+   "kind": "relic",
+   "id": "echoPearl",
+   "name": "echoPearl",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "has": true,
+    "itemsAfter": 0,
+    "threw": null
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/relic_mirror_echoPearl.png"
+  },
+  {
+   "kind": "relic",
+   "id": "refractedLens",
+   "name": "refractedLens",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "has": true,
+    "itemsAfter": 0,
+    "threw": null
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/relic_mirror_refractedLens.png"
+  },
+  {
+   "kind": "relic",
+   "id": "twinTideFlag",
+   "name": "twinTideFlag",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "has": true,
+    "itemsAfter": 0,
+    "threw": null
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/relic_mirror_twinTideFlag.png"
+  },
+  {
+   "kind": "contract",
+   "id": "mirrorPact",
+   "name": "mirrorPact",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "r": true,
+    "accepted": true,
+    "seen": "accepted",
+    "st": null,
+    "threw": null
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/contract_mirror_mirrorPact.png"
+  },
+  {
+   "kind": "contract",
+   "id": "echoDebt",
+   "name": "echoDebt",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "r": true,
+    "accepted": true,
+    "seen": "accepted",
+    "st": null,
+    "threw": null
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/contract_mirror_echoDebt.png"
+  },
+  {
+   "kind": "anomaly",
+   "id": "twinMirror",
+   "name": "twinMirror",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "anomaly": "twinMirror",
+    "zones": [],
+    "lowMoonT": 0,
+    "clones": 1,
+    "envOils": 0
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/anomaly_mirror_twinMirror.png"
+  },
+  {
+   "kind": "anomaly",
+   "id": "mirrorRain",
+   "name": "mirrorRain",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "initial": {
+     "anomaly": "mirrorRain",
+     "zones": [
+      "shard:mirrorRain",
+      "shard:mirrorRain",
+      "shard:mirrorRain"
+     ],
+     "lowMoonT": 0,
+     "clones": 0,
+     "envOils": 0
+    },
+    "retest": {
+     "fallWarnSeen": true,
+     "seenZones": [
+      "fallWarn:shard",
+      "shard:mirrorRain"
+     ]
+    },
+    "note": "初测取样时机问题，已按实机复测修正判定，见 probe_retest.json"
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/anomaly_mirror_mirrorRain.png"
+  },
+  {
+   "kind": "anomaly",
+   "id": "lowMoon",
+   "name": "lowMoon",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "anomaly": "lowMoon",
+    "zones": [],
+    "lowMoonT": 2,
+    "clones": 0,
+    "envOils": 0
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/anomaly_mirror_lowMoon.png"
+  },
+  {
+   "kind": "affix",
+   "id": "p27Ward",
+   "name": "p27Ward",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "initial": {
+     "before": {
+      "affix": "p27Ward",
+      "ward": 0,
+      "berserk": null,
+      "speedK": 1.2825,
+      "enemyBolts": 0,
+      "zones": [],
+      "fishes": 5
+     },
+     "after": {
+      "clones": 0,
+      "delay": 0,
+      "zoneTypes": [],
+      "oilsIgnited": 0
+     }
+    },
+    "retest": {
+     "affix": null,
+     "ward": 1
+    },
+    "note": "初测取样时机问题，已按实机复测修正判定，见 probe_retest.json"
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/affix_mirror_p27Ward.png"
+  },
+  {
+   "kind": "affix",
+   "id": "p27Reflect",
+   "name": "p27Reflect",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "initial": {
+     "before": {
+      "affix": "p27Reflect",
+      "ward": null,
+      "berserk": null,
+      "speedK": 0.95,
+      "enemyBolts": 0,
+      "zones": [],
+      "fishes": 4
+     },
+     "after": {
+      "clones": 0,
+      "delay": 0,
+      "zoneTypes": [],
+      "oilsIgnited": 0
+     }
+    },
+    "retest": {
+     "affix": null,
+     "maxEnemyBolts": 1
+    },
+    "note": "初测取样时机问题，已按实机复测修正判定，见 probe_retest.json"
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/affix_mirror_p27Reflect.png"
+  },
+  {
+   "kind": "affix",
+   "id": "p27Split",
+   "name": "p27Split",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "initial": {
+     "before": {
+      "affix": "p27Split",
+      "ward": null,
+      "berserk": null,
+      "speedK": 0.95,
+      "enemyBolts": 0,
+      "zones": [],
+      "fishes": 6
+     },
+     "after": {
+      "clones": 0,
+      "delay": 0,
+      "zoneTypes": [],
+      "oilsIgnited": 0
+     }
+    },
+    "retest": {
+     "clones": 1,
+     "oilsIgnited": 0,
+     "seenZones": [
+      "shard:probeKill"
+     ]
+    },
+    "note": "初测取样时机问题，已按实机复测修正判定，见 probe_retest.json"
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/affix_mirror_p27Split_after.png"
+  },
+  {
+   "kind": "elite",
+   "id": "mirrorPriest",
+   "name": "mirrorPriest",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "spawned": true,
+    "hp": 64,
+    "max": 70,
+    "dist": 140
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/elite_mirror_mirrorPriest.png"
+  },
+  {
+   "kind": "elite",
+   "id": "mirrorHunter",
+   "name": "mirrorHunter",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "spawned": true,
+    "hp": 3,
+    "max": 45,
+    "dist": 124
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/elite_mirror_mirrorHunter.png"
+  },
+  {
+   "kind": "event_chain",
+   "id": "mirrorFleet",
+   "name": "mirrorFleet",
+   "region": "mirror",
+   "ok": true,
+   "detail": [
+    {
+     "last": {
+      "kind": "mirrorFleet1",
+      "hasOpt": true,
+      "optLabel": "举灯呼应",
+      "wait": 1,
+      "log": 1
+     },
+     "chains": []
+    },
+    {
+     "last": {
+      "kind": "mirrorFleet2",
+      "hasOpt": true,
+      "optLabel": "跟住倒影船",
+      "wait": 2,
+      "log": 3
+     },
+     "chains": []
+    },
+    {
+     "last": {
+      "kind": "mirrorFleet3",
+      "hasOpt": true,
+      "optLabel": "与倒影换灯",
+      "wait": 2,
+      "log": 4
+     },
+     "chains": [
+      "mirrorFleet"
+     ]
+    }
+   ],
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/chain_mirrorFleet_mirrorFleet3.png"
+  },
+  {
+   "kind": "event_chain",
+   "id": "mirrorLamp",
+   "name": "mirrorLamp",
+   "region": "mirror",
+   "ok": true,
+   "detail": [
+    {
+     "last": {
+      "kind": "mirrorLamp1",
+      "hasOpt": true,
+      "optLabel": "潜入灯影",
+      "wait": 1,
+      "log": 5
+     },
+     "chains": [
+      "mirrorFleet"
+     ]
+    },
+    {
+     "last": {
+      "kind": "mirrorLamp2",
+      "hasOpt": true,
+      "optLabel": "穿过镜窗",
+      "wait": 2,
+      "log": 7
+     },
+     "chains": [
+      "mirrorFleet"
+     ]
+    },
+    {
+     "last": {
+      "kind": "mirrorLamp3",
+      "hasOpt": true,
+      "optLabel": "把灯转向海面",
+      "wait": 2,
+      "log": 8
+     },
+     "chains": [
+      "mirrorFleet",
+      "mirrorLamp"
+     ]
+    }
+   ],
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/chain_mirrorLamp_mirrorLamp3.png"
+  },
+  {
+   "kind": "weapon",
+   "id": "moltencannon",
+   "name": "moltencannon",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "lv": 1,
+    "cd": 0.899999999999999,
+    "zones": [
+     "molten:moltencannon",
+     "molten:moltencannon",
+     "molten:moltencannon",
+     "molten:moltencannon",
+     "molten:moltencannon",
+     "molten:moltencannon"
+    ],
+    "bolts": 0,
+    "beams": 0,
+    "blades": 0,
+    "lamp": null,
+    "fishes": 3,
+    "hpDelta": 66,
+    "pops": 0
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/weapon_ember_moltencannon.png"
+  },
+  {
+   "kind": "weapon",
+   "id": "oilbag",
+   "name": "oilbag",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "lv": 1,
+    "cd": 1.2000000000000002,
+    "zones": [
+     "fire:oilBoom"
+    ],
+    "bolts": 0,
+    "beams": 0,
+    "blades": 0,
+    "lamp": null,
+    "fishes": 4,
+    "hpDelta": -36,
+    "pops": 0
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/weapon_ember_oilbag.png"
+  },
+  {
+   "kind": "weapon",
+   "id": "steamcloud",
+   "name": "steamcloud",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "lv": 1,
+    "cd": 1.8500000000000034,
+    "zones": [
+     "steam:steamcloud"
+    ],
+    "bolts": 0,
+    "beams": 0,
+    "blades": 0,
+    "lamp": null,
+    "fishes": 4,
+    "hpDelta": -55,
+    "pops": 0
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/weapon_ember_steamcloud.png"
+  },
+  {
+   "kind": "weapon",
+   "id": "emberlamp",
+   "name": "emberlamp",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "lv": 1,
+    "cd": 1.0499999999999998,
+    "zones": [],
+    "bolts": 0,
+    "beams": 0,
+    "blades": 0,
+    "lamp": 6.3,
+    "fishes": 11,
+    "hpDelta": -113,
+    "pops": 0
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/weapon_ember_emberlamp.png"
+  },
+  {
+   "kind": "passive",
+   "id": "oilTouch",
+   "name": "oilTouch",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "lv": 1,
+    "eff": true
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/passive_ember_oilTouch.png"
+  },
+  {
+   "kind": "passive",
+   "id": "heatCore",
+   "name": "heatCore",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "lv": 1,
+    "eff": true
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/passive_ember_heatCore.png"
+  },
+  {
+   "kind": "passive",
+   "id": "ashBell",
+   "name": "ashBell",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "lv": 1,
+    "eff": true
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/passive_ember_ashBell.png"
+  },
+  {
+   "kind": "evolution",
+   "id": "evolveMoltencannon",
+   "name": "熔海裂谷",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "evolveReturn": true,
+    "done": "evolveMoltencannon",
+    "lv": 5,
+    "zones": 18,
+    "bolts": 0,
+    "beams": 0,
+    "blades": 0,
+    "lamp": false
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/evo_evolveMoltencannon.png"
+  },
+  {
+   "kind": "evolution",
+   "id": "evolveOilbag",
+   "name": "火海连城",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "evolveReturn": true,
+    "done": "evolveOilbag",
+    "lv": 5,
+    "zones": 2,
+    "bolts": 0,
+    "beams": 0,
+    "blades": 0,
+    "lamp": false
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/evo_evolveOilbag.png"
+  },
+  {
+   "kind": "evolution",
+   "id": "evolveSteamcloud",
+   "name": "雾海蒸腾",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "evolveReturn": true,
+    "done": "evolveSteamcloud",
+    "lv": 5,
+    "zones": 1,
+    "bolts": 0,
+    "beams": 0,
+    "blades": 0,
+    "lamp": false
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/evo_evolveSteamcloud.png"
+  },
+  {
+   "kind": "evolution",
+   "id": "evolveEmberlamp",
+   "name": "烬海长明",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "evolveReturn": true,
+    "done": "evolveEmberlamp",
+    "lv": 5,
+    "zones": 2,
+    "bolts": 0,
+    "beams": 0,
+    "blades": 0,
+    "lamp": true
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/evo_evolveEmberlamp.png"
+  },
+  {
+   "kind": "relic",
+   "id": "oilGourd",
+   "name": "oilGourd",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "has": true,
+    "itemsAfter": 0,
+    "threw": null
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/relic_ember_oilGourd.png"
+  },
+  {
+   "kind": "relic",
+   "id": "emberHeart",
+   "name": "emberHeart",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "has": true,
+    "itemsAfter": 0,
+    "threw": null
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/relic_ember_emberHeart.png"
+  },
+  {
+   "kind": "relic",
+   "id": "steamJar",
+   "name": "steamJar",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "has": true,
+    "itemsAfter": 0,
+    "threw": null
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/relic_ember_steamJar.png"
+  },
+  {
+   "kind": "relic",
+   "id": "forgeBellows",
+   "name": "forgeBellows",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "has": true,
+    "itemsAfter": 0,
+    "threw": null
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/relic_ember_forgeBellows.png"
+  },
+  {
+   "kind": "contract",
+   "id": "emberPact",
+   "name": "emberPact",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "r": true,
+    "accepted": true,
+    "seen": "accepted",
+    "st": null,
+    "threw": null
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/contract_ember_emberPact.png"
+  },
+  {
+   "kind": "contract",
+   "id": "ashOath",
+   "name": "ashOath",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "r": true,
+    "accepted": true,
+    "seen": "accepted",
+    "st": null,
+    "threw": null
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/contract_ember_ashOath.png"
+  },
+  {
+   "kind": "anomaly",
+   "id": "oilTide",
+   "name": "oilTide",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "anomaly": "oilTide",
+    "zones": [
+     "oil:anomalyOil"
+    ],
+    "lowMoonT": 0,
+    "clones": 0,
+    "envOils": 4
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/anomaly_ember_oilTide.png"
+  },
+  {
+   "kind": "anomaly",
+   "id": "emberRain",
+   "name": "emberRain",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "initial": {
+     "anomaly": "emberRain",
+     "zones": [
+      "fire:emberRain",
+      "fire:emberRain",
+      "fire:emberRain"
+     ],
+     "lowMoonT": 0,
+     "clones": 0,
+     "envOils": 4
+    },
+    "retest": {
+     "fallWarnSeen": true,
+     "seenZones": [
+      "fallWarn:emberRain",
+      "fire:emberRain"
+     ]
+    },
+    "note": "初测取样时机问题，已按实机复测修正判定，见 probe_retest.json"
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/anomaly_ember_emberRain.png"
+  },
+  {
+   "kind": "anomaly",
+   "id": "steamWall",
+   "name": "steamWall",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "anomaly": "steamWall",
+    "zones": [
+     "fog:steamWall"
+    ],
+    "lowMoonT": 0,
+    "clones": 0,
+    "envOils": 4
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/anomaly_ember_steamWall.png"
+  },
+  {
+   "kind": "affix",
+   "id": "p27Delay",
+   "name": "p27Delay",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "before": {
+     "affix": "p27Delay",
+     "ward": null,
+     "berserk": null,
+     "speedK": 0.9,
+     "enemyBolts": 0,
+     "zones": [
+      "steam"
+     ],
+     "fishes": 3
+    },
+    "after": {
+     "clones": 0,
+     "delay": 1,
+     "zoneTypes": [
+      "steam",
+      "oil",
+      "delayBoom"
+     ],
+     "oilsIgnited": 0
+    }
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/affix_ember_p27Delay_after.png"
+  },
+  {
+   "kind": "affix",
+   "id": "p27Ignite",
+   "name": "p27Ignite",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "initial": {
+     "before": {
+      "affix": "p27Ignite",
+      "ward": null,
+      "berserk": null,
+      "speedK": 0.9,
+      "enemyBolts": 0,
+      "zones": [
+       "steam"
+      ],
+      "fishes": 3
+     },
+     "after": {
+      "clones": 0,
+      "delay": 0,
+      "zoneTypes": [
+       "steam"
+      ],
+      "oilsIgnited": 0
+     }
+    },
+    "retest": {
+     "clones": 0,
+     "oilsIgnited": 1,
+     "seenZones": [
+      "fire:envOil",
+      "fire:oilBoom",
+      "oil:oilSac",
+      "shard:probeKill"
+     ]
+    },
+    "note": "初测取样时机问题，已按实机复测修正判定，见 probe_retest.json"
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/affix_ember_p27Ignite_after.png"
+  },
+  {
+   "kind": "affix",
+   "id": "p27Berserk",
+   "name": "p27Berserk",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "before": {
+     "affix": "p27Berserk",
+     "ward": null,
+     "berserk": 1,
+     "speedK": 1.35,
+     "enemyBolts": 2,
+     "zones": [
+      "steam"
+     ],
+     "fishes": 3
+    },
+    "after": {
+     "clones": 0,
+     "delay": 0,
+     "zoneTypes": [
+      "steam"
+     ],
+     "oilsIgnited": 0
+    }
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/affix_ember_p27Berserk_after.png"
+  },
+  {
+   "kind": "elite",
+   "id": "forgeWarden",
+   "name": "forgeWarden",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "spawned": true,
+    "hp": 85,
+    "max": 85,
+    "dist": 174
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/elite_ember_forgeWarden.png"
+  },
+  {
+   "kind": "elite",
+   "id": "emberRay",
+   "name": "emberRay",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "spawned": true,
+    "hp": 62,
+    "max": 68,
+    "dist": 137
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/elite_ember_emberRay.png"
+  },
+  {
+   "kind": "event_chain",
+   "id": "forgeWreck",
+   "name": "forgeWreck",
+   "region": "ember",
+   "ok": true,
+   "detail": [
+    {
+     "last": {
+      "kind": "forgeWreck1",
+      "hasOpt": true,
+      "optLabel": "拆下炉芯",
+      "wait": 1,
+      "log": 2
+     },
+     "chains": []
+    },
+    {
+     "last": {
+      "kind": "forgeWreck2",
+      "hasOpt": true,
+      "optLabel": "引火点油",
+      "wait": 2,
+      "log": 3
+     },
+     "chains": []
+    },
+    {
+     "last": {
+      "kind": "forgeWreck3",
+      "hasOpt": true,
+      "optLabel": "开匣取宝",
+      "wait": 2,
+      "log": 4
+     },
+     "chains": [
+      "forgeWreck"
+     ]
+    }
+   ],
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/chain_forgeWreck_forgeWreck3.png"
+  },
+  {
+   "kind": "event_chain",
+   "id": "whaleMarket",
+   "name": "whaleMarket",
+   "region": "ember",
+   "ok": true,
+   "detail": [
+    {
+     "last": {
+      "kind": "whaleMarket1",
+      "hasOpt": true,
+      "optLabel": "拿灯油换货",
+      "wait": 1,
+      "log": 6
+     },
+     "chains": [
+      "forgeWreck"
+     ]
+    },
+    {
+     "last": {
+      "kind": "whaleMarket2",
+      "hasOpt": true,
+      "optLabel": "出价竞拍",
+      "wait": 2,
+      "log": 8
+     },
+     "chains": [
+      "forgeWreck"
+     ]
+    },
+    {
+     "last": {
+      "kind": "whaleMarket3",
+      "hasOpt": true,
+      "optLabel": "换走鲸腹灯",
+      "wait": 2,
+      "log": 9
+     },
+     "chains": [
+      "forgeWreck",
+      "whaleMarket"
+     ]
+    }
+   ],
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/chain_whaleMarket_whaleMarket3.png"
+  },
+  {
+   "kind": "env_asset",
+   "id": "p27Env_steam",
+   "name": "蒸汽柱 PNG",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "img": true,
+    "w": 256,
+    "h": 384,
+    "hasVent": true
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/steam_pillar_ember.png"
+  }
+ ],
+ "errors": [],
+ "counts": {
+  "mirror": {
+   "shots": 38,
+   "items": 31
+  },
+  "ember": {
+   "shots": 35,
+   "items": 28
+  },
+  "total_ok": 59,
+  "total": 59
+ },
+ "retest": {
+  "file": "docs/P27/evidence/p272/probe_retest.json",
+  "method": "针对 probe_content.json 8 项 FAIL 的复测：均为探针取样时机问题（回旋刃/光矛 2.3s 后才取样已消散、雨异常 fallWarn 1.05s 已转 shard/fire、敌鱼 frozenT=0.95 未初始化词缀、probeKill 区无处理器），不改产品逻辑。真实 preview.html 实机 rAF，调试口指定对象+临时锁船体。",
+  "merged": 8
+ }
+}

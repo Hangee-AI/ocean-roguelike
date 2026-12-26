@@ -1,0 +1,115 @@
+{
+ "method": "针对 probe_content.json 8 项 FAIL 的复测：均为探针取样时机问题（回旋刃/光矛 2.3s 后才取样已消散、雨异常 fallWarn 1.05s 已转 shard/fire、敌鱼 frozenT=0.95 未初始化词缀、probeKill 区无处理器），不改产品逻辑。真实 preview.html 实机 rAF，调试口指定对象+临时锁船体。",
+ "items": [
+  {
+   "kind": "weapon",
+   "id": "mirrorblade",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "maxBlades": 1,
+    "maxBeams": 0,
+    "dmg": 6,
+    "seenZones": [],
+    "caughtActiveFrame": true
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/weapon_mirror_mirrorblade.png"
+  },
+  {
+   "kind": "weapon",
+   "id": "refractlance",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "maxBlades": 0,
+    "maxBeams": 1,
+    "dmg": 35,
+    "seenZones": [],
+    "caughtActiveFrame": true
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/weapon_mirror_refractlance.png"
+  },
+  {
+   "kind": "anomaly",
+   "id": "mirrorRain",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "fallWarnSeen": true,
+    "seenZones": [
+     "fallWarn:shard",
+     "shard:mirrorRain"
+    ]
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/anomaly_mirror_mirrorRain.png"
+  },
+  {
+   "kind": "affix",
+   "id": "p27Ward",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "affix": null,
+    "ward": 1
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/affix_mirror_p27Ward.png"
+  },
+  {
+   "kind": "affix",
+   "id": "p27Reflect",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "affix": null,
+    "maxEnemyBolts": 1
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/affix_mirror_p27Reflect.png"
+  },
+  {
+   "kind": "affix",
+   "id": "p27Split",
+   "region": "mirror",
+   "ok": true,
+   "detail": {
+    "clones": 1,
+    "oilsIgnited": 0,
+    "seenZones": [
+     "shard:probeKill"
+    ]
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/affix_mirror_p27Split_after.png"
+  },
+  {
+   "kind": "anomaly",
+   "id": "emberRain",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "fallWarnSeen": true,
+    "seenZones": [
+     "fallWarn:emberRain",
+     "fire:emberRain"
+    ]
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/anomaly_ember_emberRain.png"
+  },
+  {
+   "kind": "affix",
+   "id": "p27Ignite",
+   "region": "ember",
+   "ok": true,
+   "detail": {
+    "clones": 0,
+    "oilsIgnited": 1,
+    "seenZones": [
+     "fire:envOil",
+     "fire:oilBoom",
+     "oil:oilSac",
+     "shard:probeKill"
+    ]
+   },
+   "shot": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p272/probe/affix_ember_p27Ignite_after.png"
+  }
+ ],
+ "errors": []
+}

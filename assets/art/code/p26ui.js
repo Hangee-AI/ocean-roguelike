@@ -3235,8 +3235,16 @@ function drawP26Result(ctx, res) {
   ctx.fillStyle = rgba(C.bone, 0.12);
   ctx.fillRect(x0, afterStatsY, cw, 1);
 
-  // 文案：死因 / 亮点 / 建议
-  const cause = st.cause || (st.win ? '潮汐终局已过，你带着满船遗物回到港口。' : '船体沉没，海面恢复了平静。');
+  // 文案：死因 / 亮点 / 建议（胜利局不再沿用致死原因，避免“满载归港”旁写“被风暴吞没”）
+  let cause = st.cause || '';
+  if (st.win) {
+    if (st.bossKilled && st.bossName) cause = `击退终局海兽「${st.bossName}」，这一片海重新亮起，满载归港。`;
+    else if (!cause || /^被|吞没|撕咬|击沉|耗尽|掀翻/.test(cause)) {
+      const rn = st.bossId === 'mirror' ? '镜潮海' : (st.bossId === 'ember' ? '熔潮海沟' : ((st.narrative && st.narrative.map) || ''));
+      cause = `${rn ? rn + '航程' : '这段航程'}撑到潮汐退去，满载归港。`;
+    }
+  }
+  if (!cause) cause = st.win ? '潮汐终局已过，你带着满船遗物回到港口。' : '船体沉没，海面恢复了平静。';
   const tip = st.tip || '';
   const nextTip = st.nextTip || '';
   const buildNames = weaponNamesFrom(st.weapons, 6);

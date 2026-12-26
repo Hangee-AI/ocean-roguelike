@@ -126,6 +126,14 @@ function initP27Run(g) {
     if (p.nextXp) p.xp = Math.max(p.xp || 0, p.nextXp - 10);
     p.xp = p.xp || 0;
   }
+  // P27.2-01 生存基线：新图开局船体 +15% 并回满（每局只生效一次；bare_hull 等模式规则仍在其后覆盖）
+  if (region === 'mirror' || region === 'ember') {
+    const bk = 'p27Buff:' + (g.runSerial | 0) + ':' + region;
+    if (g._p27BuffKey !== bk) {
+      g._p27BuffKey = bk;
+      for (const pp of g.players || []) { const sh = pp && pp.ship; if (sh && sh.maxHp) { sh.maxHp = Math.round(sh.maxHp * 1.15); sh.hp = sh.maxHp; } }
+    }
+  }
   // 模式差异（9 模式各自规则）
   applyModeStart(g, s);
   // 开场 1.2 秒在船附近安排 2 条敌鱼，保证 0–3 秒见敌、1 秒内首次开火
@@ -256,6 +264,20 @@ function p27OnKill(g, p, f, src, wasBurning, opts = {}) {
     p27Sfx(g, 'p27_evo');
     banner(g, `精英击破 · ${P27_ELITE_DEFS[f.p27Elite].name}`, '#ffe0a0');
   }
+  // P27.2-01 生存手段：每 12 次击杀回 8% 最大船体，击破精英回 14%（头顶出现绿环提示，不弹窗）
+  try {
+    if (s && s.hp > 0 && s.hp < s.maxHp) {
+      let hk = 0;
+      if (f.p27Elite) hk = 0.14;
+      else if (st.kills % 12 === 0) hk = 0.08;
+      if (hk > 0) {
+        const amt = Math.max(1, Math.round(s.maxHp * hk));
+        s.hp = Math.min(s.maxHp, s.hp + amt);
+        st.floats.push({ x: s.x, y: s.y, t: 0.35, max: 0.35, color: '#8fe6b0' });
+        p27Sfx(g, 'p27_lamp');
+      }
+    }
+  } catch (e) {  }
   // 点燃击杀回血
   if (burning && p) {
     let heal = 0;
@@ -372,9 +394,11 @@ function ebolt(g, x, y, ang, speed, dmg, color = '#ffb070', size = 6) {
 function hurtShip(g, p, dmg, src = 'enemy') {
   const s = p && p.ship; if (!s || s.hp <= 0) return;
   if ((s.invincible || 0) > 0) return;
-  const d = Math.max(1, Math.round(dmg * (CONFIG.ship.dmgTaken || 1)));
+  let d0 = dmg, inv = 0.45;
+  try { const s0 = stOf(g); if (s0 && (s0.region === 'mirror' || s0.region === 'ember')) { d0 = dmg * 0.85; inv = 0.65; } } catch (e) {  }
+  const d = Math.max(1, Math.round(d0 * (CONFIG.ship.dmgTaken || 1)));
   s.hp = Math.max(0, s.hp - d);
-  s.invincible = Math.max(s.invincible || 0, 0.45);
+  s.invincible = Math.max(s.invincible || 0, inv);
   s.hitFlash = 0.5;
   p27Sfx(g, 'p27_hurt');
   p25Ring(g, s.x, s.y, 36, '#ff8060', 0.25);
@@ -388,6 +412,7 @@ function dmgMul(g, p, weapon) {
   if (!p) return m;
   if (p.p27ShardBoost) m *= 1.25;
   if (p.p27ModeDmg) m *= p.p27ModeDmg;
+  if (P27_WEAPONS.includes(weapon)) m *= 1.15;
   const ev = evolved(p, weapon);
   if (ev === 'evolveMirrorcannon' && weapon === 'mirrorcannon') m *= 1.15;
   if (relic(p, 'refractedLens') && (weapon === 'mirrorcannon' || weapon === 'refractlance')) m *= 1.22;
@@ -750,14 +775,14 @@ function tickEnv(g, dt) {
     const boss = g.boss && g.boss.active ? g.boss : null;
     const heatAll = !!(boss && boss.type === 'ember' && boss.tide);
     for (const v of env.vents) {
-      v.timer -= dt * (heatAll ? 1.7 : 1);
-      if (v.state === 'idle' && v.timer <= 0) { v.state = 'warn'; v.t = 1.35; v.timer = 7.5 + Math.random() * 1.6; p25Ring(g, v.x, v.y, v.r, '#ffb060', 0.5); p27Sfx(g, 'p27_fire'); }
+      v.timer -= dt * (heatAll ? 1.35 : 1);
+      if (v.state === 'idle' && v.timer <= 0) { v.state = 'warn'; v.t = 1.6; v.timer = 9.5 + Math.random() * 2.2; p25Ring(g, v.x, v.y, v.r, '#ffb060', 0.5); p27Sfx(g, 'p27_fire'); }
       else if (v.state === 'warn') {
         v.t -= dt; if (v.t <= 0) {
           v.state = 'erupt'; v.t = 0.75;
           p25Ring(g, v.x, v.y, v.r * 1.15, '#ff7a40', 0.5, { width: 3 }); p27Sfx(g, 'p27_boom');
           fishInRadius(g, v.x, v.y, v.r, (f) => { p27Damage(g, p0, f, 18, 'vent'); p27ApplyBurn(g, p0, f, 8, 3); });
-          if (s && dist2(s.x, s.y, v.x, v.y) < (v.r + 16) * (v.r + 16)) hurtShip(g, p0, 11, 'vent');
+          if (s && dist2(s.x, s.y, v.x, v.y) < (v.r + 16) * (v.r + 16)) hurtShip(g, p0, 7, 'vent');
           igniteOilsAt(g, p0, v.x, v.y, v.r + 30, 'vent');
         }
       } else if (v.state === 'erupt') { v.t -= dt; if (v.t <= 0) v.state = 'idle'; }
@@ -769,7 +794,7 @@ function tickEnv(g, dt) {
         if (o.igniteT <= 0 && !o.boomed) {
           o.boomed = 1; p25Ring(g, o.x, o.y, o.r, '#ffb060', 0.5, { width: 3 }); p27Sfx(g, 'p27_boom');
           fishInRadius(g, o.x, o.y, o.r, (f) => { p27Damage(g, p0, f, 30, 'envOil'); p27ApplyBurn(g, p0, f, 8, 3); });
-          if (s && dist2(s.x, s.y, o.x, o.y) < (o.r + 12) * (o.r + 12)) hurtShip(g, p0, 10, 'envOil');
+          if (s && dist2(s.x, s.y, o.x, o.y) < (o.r + 12) * (o.r + 12)) hurtShip(g, p0, 6, 'envOil');
           addFire(g, p0, o.x, o.y, o.r * 0.9, 3.2, 8, false, 'envOil');
         }
       } else if (s && dist2(s.x, s.y, o.x, o.y) < o.r * o.r) {
@@ -1172,18 +1197,18 @@ function tickBoss(g, p, dt) {
       // 对称补充弹：每 0.7s 一对
       boss._p27T = (boss._p27T || 0) - dt;
       if (boss._p27T <= 0) {
-        boss._p27T = 0.72;
+        boss._p27T = 0.85;
         const a = boss.aim || 0;
-        ebolt(g, boss.x, boss.y, a + 0.42, 175, 7, '#cfe8ff', 6);
-        ebolt(g, boss.x, boss.y, a - 0.42, 175, 7, '#cfe8ff', 6);
+        ebolt(g, boss.x, boss.y, a + 0.42, 175, 6, '#cfe8ff', 6);
+        ebolt(g, boss.x, boss.y, a - 0.42, 175, 6, '#cfe8ff', 6);
       }
     }
     if (boss.tide) {
       if (st.bossSkillT <= 0) {
-        st.bossSkillT = 2.8;
+        st.bossSkillT = 3.2;
         const a = boss.aim || 0;
-        for (const off of [0.55, 1.02, 2.12, 2.6]) ebolt(g, boss.x, boss.y, a + off, 190, 7, '#e0ecff', 6);
-        st.zones.push({ type: 'danger', x: clamp(2 * s.x - boss.x, 30, mapSize(g).w - 30), y: clamp(2 * s.y - boss.y, 30, mapSize(g).h - 30), r: 52, t: 2.6, max: 2.6, tickT: 0, dmg: 5, harmless: false, slow: 0.2, color: '#cfe8ff' });
+        for (const off of [0.55, 1.02, 2.12, 2.6]) ebolt(g, boss.x, boss.y, a + off, 190, 6, '#e0ecff', 6);
+        st.zones.push({ type: 'danger', x: clamp(2 * s.x - boss.x, 30, mapSize(g).w - 30), y: clamp(2 * s.y - boss.y, 30, mapSize(g).h - 30), r: 52, t: 2.6, max: 2.6, tickT: 0, dmg: 4, harmless: false, slow: 0.2, color: '#cfe8ff' });
       }
     }
   }
@@ -1191,10 +1216,10 @@ function tickBoss(g, p, dt) {
   if (type === 'ember') {
     if (boss.tide) {
       if (st.bossSkillT <= 0) {
-        st.bossSkillT = 4.2;
+        st.bossSkillT = 5.0;
         // 在船附近生成油迹与延迟喷发
         addOil(g, p, s.x + rnd(60), s.y + rnd(60), 54, 3.2, 'bossOil');
-        st.zones.push({ type: 'ventWarn', x: clamp(s.x + rnd(80), 30, mapSize(g).w - 30), y: clamp(s.y + rnd(80), 30, mapSize(g).h - 30), r: 62, t: 1.4, max: 1.4, harmless: false, dmg: 10, color: '#ff9858' });
+        st.zones.push({ type: 'ventWarn', x: clamp(s.x + rnd(80), 30, mapSize(g).w - 30), y: clamp(s.y + rnd(80), 30, mapSize(g).h - 30), r: 62, t: 1.4, max: 1.4, harmless: false, dmg: 7, color: '#ff9858' });
       }
     } else {
       boss._p27T = (boss._p27T || 0) - dt;
@@ -1747,12 +1772,27 @@ function drawOverlay(g) {
       }
       if (v.state === 'warn') {
         const k = clamp(v.t / 1.35, 0, 1);
-        // 喷口预警才冒一小团蒸汽（局部、小半径），不做全屏雾
-        try { const sx0 = x, sy0 = y - v.r * 0.5, rr0 = v.r * (0.55 + 0.35 * k); const sg = ctx.createRadialGradient(sx0, sy0, 1, sx0, sy0, rr0); sg.addColorStop(0, 'rgba(220,232,226,0.22)'); sg.addColorStop(1, 'rgba(220,232,226,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx0, sy0, rr0, 0, TAU); ctx.fill(); } catch (e) {  }
+        // 喷口预警才冒局部蒸汽柱（成品 PNG，小范围，不铺全屏）
+        const steamImg = g.images && g.images.get('p27Env_steam');
+        if (steamImg && steamImg.width) {
+          const sw = v.r * (2.3 + 0.7 * k), sh = sw * 1.5;
+          ctx.save(); ctx.globalAlpha = 0.32 + 0.42 * k;
+          ctx.drawImage(steamImg, x - sw / 2, y - v.r * 0.35 - sh, sw, sh);
+          ctx.restore();
+        } else {
+          try { const sx0 = x, sy0 = y - v.r * 0.5, rr0 = v.r * (0.55 + 0.35 * k); const sg = ctx.createRadialGradient(sx0, sy0, 1, sx0, sy0, rr0); sg.addColorStop(0, 'rgba(220,232,226,0.22)'); sg.addColorStop(1, 'rgba(220,232,226,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx0, sy0, rr0, 0, TAU); ctx.fill(); } catch (e) {  }
+        }
         ctx.beginPath(); ctx.arc(x, y, v.r, 0, TAU); ctx.fillStyle = `rgba(255,120,60,${0.1 + 0.18 * (1 - k)})`; ctx.fill();
         ctx.strokeStyle = '#ffb060'; ctx.lineWidth = 2.6; ctx.stroke();
         ctx.beginPath(); ctx.arc(x, y, v.r * (0.2 + 0.8 * (1 - k)), 0, TAU); ctx.strokeStyle = 'rgba(255,220,150,0.8)'; ctx.lineWidth = 1.8; ctx.stroke();
       } else if (v.state === 'erupt') {
+        const steamImg = g.images && g.images.get('p27Env_steam');
+        if (steamImg && steamImg.width) {
+          const sw = v.r * 3.5, sh = sw * 1.5;
+          ctx.save(); ctx.globalAlpha = 0.78;
+          ctx.drawImage(steamImg, x - sw / 2, y - v.r * 0.45 - sh, sw, sh);
+          ctx.restore();
+        }
         try { const gr = ctx.createRadialGradient(x, y, 2, x, y, v.r * 1.15); gr.addColorStop(0, 'rgba(255,240,190,0.85)'); gr.addColorStop(0.45, 'rgba(255,140,60,0.55)'); gr.addColorStop(1, 'rgba(255,80,30,0)'); ctx.fillStyle = gr; } catch (e) {  }
         ctx.beginPath(); ctx.arc(x, y, v.r * 1.15, 0, TAU); ctx.fill();
       } else if (!(ventEnvImg && ventEnvImg.width)) {

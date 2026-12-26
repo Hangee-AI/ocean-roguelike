@@ -1,0 +1,352 @@
+{
+ "method": "960×540 实机页面、低画质+减少动效；真实自动开火，按约 110ms 间隔连拍 9 帧，覆盖弹体/光效出现→命中→击杀（敌鱼 1 条 hp 40）。仅用调试口清场/领武器，不改伤害与种子。",
+ "sets": [
+  {
+   "weapon": "mirrorcannon",
+   "region": "mirror",
+   "frames": [
+    {
+     "i": 0,
+     "file": "docs/P27/shots/p272/seq_mirrorcannon/f0.png",
+     "wall": 1.07,
+     "t": 2.35,
+     "bolts": 1,
+     "zones": [],
+     "fishes": 2,
+     "pops": 1
+    },
+    {
+     "i": 1,
+     "file": "docs/P27/shots/p272/seq_mirrorcannon/f1.png",
+     "wall": 2.09,
+     "t": 2.8,
+     "bolts": 2,
+     "zones": [],
+     "fishes": 3,
+     "pops": 0
+    },
+    {
+     "i": 2,
+     "file": "docs/P27/shots/p272/seq_mirrorcannon/f2.png",
+     "wall": 3.01,
+     "t": 3.2,
+     "bolts": 2,
+     "zones": [],
+     "fishes": 4,
+     "pops": 0
+    },
+    {
+     "i": 3,
+     "file": "docs/P27/shots/p272/seq_mirrorcannon/f3.png",
+     "wall": 4.01,
+     "t": 3.65,
+     "bolts": 3,
+     "zones": [],
+     "fishes": 4,
+     "pops": 0
+    },
+    {
+     "i": 4,
+     "file": "docs/P27/shots/p272/seq_mirrorcannon/f4.png",
+     "wall": 5.0,
+     "t": 4.1,
+     "bolts": 1,
+     "zones": [],
+     "fishes": 4,
+     "pops": 1
+    },
+    {
+     "i": 5,
+     "file": "docs/P27/shots/p272/seq_mirrorcannon/f5.png",
+     "wall": 6.01,
+     "t": 4.55,
+     "bolts": 1,
+     "zones": [],
+     "fishes": 5,
+     "pops": 1
+    },
+    {
+     "i": 6,
+     "file": "docs/P27/shots/p272/seq_mirrorcannon/f6.png",
+     "wall": 7.0,
+     "t": 5,
+     "bolts": 1,
+     "zones": [],
+     "fishes": 6,
+     "pops": 1
+    },
+    {
+     "i": 7,
+     "file": "docs/P27/shots/p272/seq_mirrorcannon/f7.png",
+     "wall": 8.1,
+     "t": 5.45,
+     "bolts": 2,
+     "zones": [],
+     "fishes": 6,
+     "pops": 1
+    },
+    {
+     "i": 8,
+     "file": "docs/P27/shots/p272/seq_mirrorcannon/f8.png",
+     "wall": 9.1,
+     "t": 5.9,
+     "bolts": 3,
+     "zones": [],
+     "fishes": 7,
+     "pops": 0
+    }
+   ],
+   "sheet": "docs/P27/shots/p272/seq_mirrorcannon_sheet.png",
+   "sheet_size": [
+    1440,
+    810
+   ]
+  },
+  {
+   "weapon": "moltencannon",
+   "region": "ember",
+   "frames": [
+    {
+     "i": 0,
+     "file": "docs/P27/shots/p272/seq_moltencannon/f0.png",
+     "wall": 0.91,
+     "t": 2.58,
+     "bolts": 0,
+     "zones": [],
+     "fishes": 2,
+     "pops": 0
+    },
+    {
+     "i": 1,
+     "file": "docs/P27/shots/p272/seq_moltencannon/f1.png",
+     "wall": 1.93,
+     "t": 3.03,
+     "bolts": 0,
+     "zones": [],
+     "fishes": 3,
+     "pops": 0
+    },
+    {
+     "i": 2,
+     "file": "docs/P27/shots/p272/seq_moltencannon/f2.png",
+     "wall": 2.98,
+     "t": 3.48,
+     "bolts": 0,
+     "zones": [],
+     "fishes": 3,
+     "pops": 0
+    },
+    {
+     "i": 3,
+     "file": "docs/P27/shots/p272/seq_moltencannon/f3.png",
+     "wall": 4.01,
+     "t": 3.93,
+     "bolts": 0,
+     "zones": [],
+     "fishes": 3,
+     "pops": 0
+    },
+    {
+     "i": 4,
+     "file": "docs/P27/shots/p272/seq_moltencannon/f4.png",
+     "wall": 5.01,
+     "t": 4.38,
+     "bolts": 0,
+     "zones": [],
+     "fishes": 2,
+     "pops": 0
+    },
+    {
+     "i": 5,
+     "file": "docs/P27/shots/p272/seq_moltencannon/f5.png",
+     "wall": 5.88,
+     "t": 4.78,
+     "bolts": 0,
+     "zones": [
+      "molten:moltencannon",
+      "molten:moltencannon",
+      "molten:moltencannon",
+      "molten:moltencannon",
+      "molten:moltencannon"
+     ],
+     "fishes": 3,
+     "pops": 0
+    },
+    {
+     "i": 6,
+     "file": "docs/P27/shots/p272/seq_moltencannon/f6.png",
+     "wall": 6.91,
+     "t": 5.23,
+     "bolts": 0,
+     "zones": [
+      "molten:moltencannon",
+      "molten:moltencannon",
+      "molten:moltencannon",
+      "molten:moltencannon",
+      "molten:moltencannon"
+     ],
+     "fishes": 3,
+     "pops": 0
+    },
+    {
+     "i": 7,
+     "file": "docs/P27/shots/p272/seq_moltencannon/f7.png",
+     "wall": 7.87,
+     "t": 5.63,
+     "bolts": 0,
+     "zones": [
+      "molten:moltencannon",
+      "molten:moltencannon",
+      "molten:moltencannon",
+      "molten:moltencannon",
+      "molten:moltencannon"
+     ],
+     "fishes": 2,
+     "pops": 0
+    },
+    {
+     "i": 8,
+     "file": "docs/P27/shots/p272/seq_moltencannon/f8.png",
+     "wall": 8.83,
+     "t": 6.08,
+     "bolts": 0,
+     "zones": [
+      "molten:moltencannon",
+      "molten:moltencannon",
+      "molten:moltencannon",
+      "molten:moltencannon",
+      "oil:oilSac"
+     ],
+     "fishes": 1,
+     "pops": 1
+    }
+   ],
+   "sheet": "docs/P27/shots/p272/seq_moltencannon_sheet.png",
+   "sheet_size": [
+    1440,
+    810
+   ]
+  },
+  {
+   "weapon": "steamcloud",
+   "region": "ember",
+   "frames": [
+    {
+     "i": 0,
+     "file": "docs/P27/shots/p272/seq_steamcloud/f0.png",
+     "wall": 0.75,
+     "t": 6.98,
+     "bolts": 0,
+     "zones": [
+      "steam:steamcloud"
+     ],
+     "fishes": 1,
+     "pops": 0
+    },
+    {
+     "i": 1,
+     "file": "docs/P27/shots/p272/seq_steamcloud/f1.png",
+     "wall": 1.54,
+     "t": 7.48,
+     "bolts": 0,
+     "zones": [
+      "steam:steamcloud"
+     ],
+     "fishes": 0,
+     "pops": 0
+    },
+    {
+     "i": 2,
+     "file": "docs/P27/shots/p272/seq_steamcloud/f2.png",
+     "wall": 2.33,
+     "t": 7.98,
+     "bolts": 0,
+     "zones": [
+      "steam:steamcloud"
+     ],
+     "fishes": 1,
+     "pops": 0
+    },
+    {
+     "i": 3,
+     "file": "docs/P27/shots/p272/seq_steamcloud/f3.png",
+     "wall": 3.09,
+     "t": 8.43,
+     "bolts": 0,
+     "zones": [
+      "steam:steamcloud"
+     ],
+     "fishes": 2,
+     "pops": 0
+    },
+    {
+     "i": 4,
+     "file": "docs/P27/shots/p272/seq_steamcloud/f4.png",
+     "wall": 3.91,
+     "t": 8.93,
+     "bolts": 0,
+     "zones": [
+      "steam:steamcloud"
+     ],
+     "fishes": 2,
+     "pops": 0
+    },
+    {
+     "i": 5,
+     "file": "docs/P27/shots/p272/seq_steamcloud/f5.png",
+     "wall": 4.64,
+     "t": 9.38,
+     "bolts": 0,
+     "zones": [],
+     "fishes": 1,
+     "pops": 0
+    },
+    {
+     "i": 6,
+     "file": "docs/P27/shots/p272/seq_steamcloud/f6.png",
+     "wall": 5.45,
+     "t": 9.88,
+     "bolts": 0,
+     "zones": [
+      "steam:steamcloud"
+     ],
+     "fishes": 1,
+     "pops": 0
+    },
+    {
+     "i": 7,
+     "file": "docs/P27/shots/p272/seq_steamcloud/f7.png",
+     "wall": 6.25,
+     "t": 10.38,
+     "bolts": 0,
+     "zones": [
+      "steam:steamcloud"
+     ],
+     "fishes": 1,
+     "pops": 0
+    },
+    {
+     "i": 8,
+     "file": "docs/P27/shots/p272/seq_steamcloud/f8.png",
+     "wall": 7.03,
+     "t": 10.88,
+     "bolts": 0,
+     "zones": [
+      "steam:steamcloud"
+     ],
+     "fishes": 1,
+     "pops": 0
+    }
+   ],
+   "sheet": "docs/P27/shots/p272/seq_steamcloud_sheet.png",
+   "sheet_size": [
+    1440,
+    810
+   ]
+  }
+ ],
+ "steam_shot": {
+  "warn": "docs/P27/shots/p272/steam_pillar_ember.png",
+  "erupt": "docs/P27/shots/p272/steam_pillar_ember_erupt.png"
+ }
+}

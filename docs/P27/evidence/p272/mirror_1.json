@@ -1,0 +1,1967 @@
+{
+ "region": "mirror",
+ "events": [
+  {
+   "ev": "pick",
+   "t": 3.2,
+   "title": "镜光炮",
+   "id": "mirrorcannon",
+   "cards": [
+    "舷侧火炮",
+    "镜光炮",
+    "获得 引潮钩"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 3.8,
+   "title": "镜光炮",
+   "id": "mirrorcannon",
+   "cards": [
+    "舷侧火炮",
+    "镜光炮",
+    "获得 引潮钩"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 6.5,
+   "title": "获得 镜面谐振",
+   "id": "mirrorRes",
+   "cards": [
+    "舷侧火炮",
+    "获得 镜面谐振",
+    "获得 引潮钩"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 13.5,
+   "title": "镜光炮",
+   "id": "mirrorcannon",
+   "cards": [
+    "倒钩拖索",
+    "镜光炮",
+    "获得 引潮钩"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 24.0,
+   "title": "镜光炮",
+   "id": "mirrorcannon",
+   "cards": [
+    "舷侧火炮",
+    "镜光炮",
+    "获得 霜铳"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 25.9,
+   "title": "镜光炮",
+   "id": "mirrorcannon",
+   "cards": [
+    "镜光炮",
+    "拆钟带走",
+    ""
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 32.0,
+   "title": "风帆",
+   "id": "sail",
+   "cards": [
+    "舷侧火炮",
+    "获得 镇潮碑",
+    "风帆"
+   ]
+  },
+  {
+   "ev": "contract_reject",
+   "t": 37.7,
+   "id": "sacrifice"
+  },
+  {
+   "ev": "pick",
+   "t": 46.4,
+   "title": "获得 倒映刃",
+   "id": "mirrorblade",
+   "cards": [
+    "劈开酒桶",
+    "获得 倒映刃",
+    "获得 引潮钩"
+   ]
+  },
+  {
+   "ev": "contract_reject",
+   "t": 48.9,
+   "id": "mirrorPact"
+  },
+  {
+   "ev": "contract_reject",
+   "t": 50.9,
+   "id": "emberPact"
+  },
+  {
+   "ev": "pick",
+   "t": 60.9,
+   "title": "进化 · 镜海双映",
+   "id": "evolveMirrorcannon",
+   "cards": [
+    "风帆",
+    "进化 · 镜海双映",
+    "获得 引潮钩"
+   ]
+  },
+  {
+   "ev": "contract_reject",
+   "t": 65.2,
+   "id": "echoDebt"
+  },
+  {
+   "ev": "contract_reject",
+   "t": 67.2,
+   "id": "ashOath"
+  },
+  {
+   "ev": "pick",
+   "t": 83.4,
+   "title": "保底进化 · 镜海双映",
+   "id": "pityEvolve:mirrorcannon",
+   "cards": [
+    "弹射甲板",
+    "保底进化 · 镜海双映",
+    "保底进化 · 连环炮阵"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 92.5,
+   "title": "倒映刃",
+   "id": "mirrorblade",
+   "cards": [
+    "获得 斩浪斧",
+    "倒映刃",
+    "风帆"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 152.1,
+   "title": "倒映刃",
+   "id": "mirrorblade",
+   "cards": [
+    "获得 回潮刃",
+    "倒映刃",
+    "风帆"
+   ]
+  },
+  {
+   "ev": "pick",
+   "t": 171.4,
+   "title": "倒映刃",
+   "id": "mirrorblade",
+   "cards": [
+    "舷侧火炮",
+    "倒映刃",
+    "获得 引潮钩"
+   ]
+  }
+ ],
+ "samples": [
+  {
+   "wall": 1.5,
+   "t": 4.4,
+   "hp": 116,
+   "max": 116,
+   "kills": 7,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 2,
+   "weapons": {
+    "broadside": 1,
+    "mirrorcannon": 2
+   },
+   "evo": []
+  },
+  {
+   "wall": 6.6,
+   "t": 9.3,
+   "hp": 116,
+   "max": 116,
+   "kills": 14,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 3,
+   "weapons": {
+    "broadside": 1,
+    "mirrorcannon": 2,
+    "mirrorRes": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 11.8,
+   "t": 14.4,
+   "hp": 116,
+   "max": 116,
+   "kills": 15,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 4,
+   "weapons": {
+    "broadside": 1,
+    "mirrorcannon": 3,
+    "mirrorRes": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 16.9,
+   "t": 19.5,
+   "hp": 116,
+   "max": 116,
+   "kills": 16,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 4,
+   "weapons": {
+    "broadside": 1,
+    "mirrorcannon": 3,
+    "mirrorRes": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 22.0,
+   "t": 24.7,
+   "hp": 116,
+   "max": 116,
+   "kills": 17,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 5,
+   "weapons": {
+    "broadside": 1,
+    "mirrorcannon": 4,
+    "mirrorRes": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 27.2,
+   "t": 29.8,
+   "hp": 116,
+   "max": 116,
+   "kills": 17,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 6,
+   "weapons": {
+    "broadside": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 32.3,
+   "t": 34.9,
+   "hp": 116,
+   "max": 116,
+   "kills": 17,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 7,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 37.4,
+   "t": 39.8,
+   "hp": 113,
+   "max": 116,
+   "kills": 17,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 7,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 42.5,
+   "t": 44.9,
+   "hp": 115,
+   "max": 116,
+   "kills": 17,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 7,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 47.7,
+   "t": 49.8,
+   "hp": 116,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 8,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 52.8,
+   "t": 54.8,
+   "hp": 116,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 8,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 57.8,
+   "t": 59.8,
+   "hp": 114,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 8,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 1
+   },
+   "evo": []
+  },
+  {
+   "wall": 63.0,
+   "t": 64.9,
+   "hp": 114,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 9,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 1
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 68.0,
+   "t": 69.7,
+   "hp": 110,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 9,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 1
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 73.1,
+   "t": 74.6,
+   "hp": 105,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 9,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 1
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 78.2,
+   "t": 79.8,
+   "hp": 100,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 9,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 1
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 83.2,
+   "t": 84.8,
+   "hp": 96,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 10,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 1
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 88.3,
+   "t": 89.9,
+   "hp": 92,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 10,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 1
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 93.4,
+   "t": 95.0,
+   "hp": 112,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 98.5,
+   "t": 100.0,
+   "hp": 92,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 103.7,
+   "t": 105.2,
+   "hp": 89,
+   "max": 116,
+   "kills": 18,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 108.8,
+   "t": 110.3,
+   "hp": 86,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 113.9,
+   "t": 115.4,
+   "hp": 84,
+   "max": 116,
+   "kills": 19,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 119.0,
+   "t": 120.5,
+   "hp": 81,
+   "max": 116,
+   "kills": 20,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 124.0,
+   "t": 125.5,
+   "hp": 95,
+   "max": 116,
+   "kills": 22,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 129.1,
+   "t": 130.5,
+   "hp": 84,
+   "max": 116,
+   "kills": 25,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 134.2,
+   "t": 135.5,
+   "hp": 82,
+   "max": 116,
+   "kills": 26,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 139.3,
+   "t": 140.7,
+   "hp": 81,
+   "max": 116,
+   "kills": 26,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": false
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 142.7,
+   "t": 144.1,
+   "hp": 81,
+   "max": 116,
+   "kills": 28,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "rise",
+    "killed": false,
+    "enraged": false,
+    "cycles": 5,
+    "dist": 927,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 143.5,
+   "t": 144.9,
+   "hp": 80,
+   "max": 116,
+   "kills": 28,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "rise",
+    "killed": false,
+    "enraged": false,
+    "cycles": 5,
+    "dist": 875,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 144.5,
+   "t": 145.8,
+   "hp": 80,
+   "max": 116,
+   "kills": 28,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "rise",
+    "killed": false,
+    "enraged": false,
+    "cycles": 5,
+    "dist": 772,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 144.5,
+   "t": 145.8,
+   "hp": 80,
+   "max": 116,
+   "kills": 28,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "rise",
+    "killed": false,
+    "enraged": false,
+    "cycles": 5,
+    "dist": 772,
+    "x": 1600,
+    "y": 1200
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 145.4,
+   "t": 146.7,
+   "hp": 80,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 5,
+    "dist": 679,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 146.2,
+   "t": 147.5,
+   "hp": 80,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 4,
+    "dist": 561,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 147.1,
+   "t": 148.4,
+   "hp": 80,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 4,
+    "dist": 425,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 147.9,
+   "t": 149.2,
+   "hp": 80,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 300,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 4,
+    "dist": 301,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 148.8,
+   "t": 150.1,
+   "hp": 80,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 269,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 4,
+    "dist": 189,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 149.6,
+   "t": 150.9,
+   "hp": 80,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 264,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 4,
+    "dist": 123,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 149.6,
+   "t": 150.9,
+   "hp": 80,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 264,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": false,
+    "cycles": 4,
+    "dist": 123,
+    "x": 1600,
+    "y": 1200
+   },
+   "picks": 11,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 150.5,
+   "t": 151.8,
+   "hp": 68,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 264,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 3,
+    "dist": 200,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 2
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 151.5,
+   "t": 152.7,
+   "hp": 115,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 233,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 3,
+    "dist": 201,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 152.3,
+   "t": 153.6,
+   "hp": 115,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 187,
+    "max": 300,
+    "type": "mirror",
+    "tide": false,
+    "state": "recover",
+    "killed": false,
+    "enraged": false,
+    "cycles": 3,
+    "dist": 78,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 153.7,
+   "t": 154.8,
+   "hp": 112,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 116,
+    "max": 300,
+    "type": "mirror",
+    "tide": true,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": true,
+    "cycles": 6,
+    "dist": 88,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 154.5,
+   "t": 155.7,
+   "hp": 112,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 116,
+    "max": 300,
+    "type": "mirror",
+    "tide": true,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": true,
+    "cycles": 6,
+    "dist": 180,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 154.7,
+   "t": 155.8,
+   "hp": 112,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 116,
+    "max": 300,
+    "type": "mirror",
+    "tide": true,
+    "state": "telegraph",
+    "killed": false,
+    "enraged": true,
+    "cycles": 6,
+    "dist": 208,
+    "x": 1600,
+    "y": 1200
+   },
+   "picks": 12,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 155.4,
+   "t": 156.5,
+   "hp": 106,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 105,
+    "max": 300,
+    "type": "mirror",
+    "tide": true,
+    "state": "recover",
+    "killed": false,
+    "enraged": true,
+    "cycles": 5,
+    "dist": 266,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 156.2,
+   "t": 157.4,
+   "hp": 101,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 71,
+    "max": 300,
+    "type": "mirror",
+    "tide": true,
+    "state": "recover",
+    "killed": false,
+    "enraged": true,
+    "cycles": 5,
+    "dist": 205,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 157.0,
+   "t": 158.1,
+   "hp": 101,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 32,
+    "max": 300,
+    "type": "mirror",
+    "tide": true,
+    "state": "recover",
+    "killed": false,
+    "enraged": true,
+    "cycles": 5,
+    "dist": 146,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 157.7,
+   "t": 158.8,
+   "hp": 101,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 0,
+    "max": 300,
+    "type": "mirror",
+    "tide": true,
+    "state": "dead",
+    "killed": true,
+    "enraged": true,
+    "cycles": 5,
+    "dist": 86,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 158.5,
+   "t": 159.6,
+   "hp": 101,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 0,
+    "max": 300,
+    "type": "mirror",
+    "tide": true,
+    "state": "dead",
+    "killed": true,
+    "enraged": true,
+    "cycles": 5,
+    "dist": 122,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 159.3,
+   "t": 160.3,
+   "hp": 101,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": true,
+    "hp": 0,
+    "max": 300,
+    "type": "mirror",
+    "tide": true,
+    "state": "dead",
+    "killed": true,
+    "enraged": true,
+    "cycles": 5,
+    "dist": 237,
+    "x": 1600,
+    "y": 1200
+   },
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 159.9,
+   "t": 160.9,
+   "hp": 101,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": true
+   },
+   "picks": 12,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 165.0,
+   "t": 166.0,
+   "hp": 98,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": true
+   },
+   "picks": 12,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 170.0,
+   "t": 171.0,
+   "hp": 99,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": true
+   },
+   "picks": 12,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 3
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 175.2,
+   "t": 176.1,
+   "hp": 111,
+   "max": 116,
+   "kills": 29,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": true
+   },
+   "picks": 13,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 4
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  },
+  {
+   "wall": 180.3,
+   "t": 181.2,
+   "hp": 91,
+   "max": 116,
+   "kills": 31,
+   "elite": 0,
+   "boss": {
+    "active": false,
+    "killed": true
+   },
+   "picks": 13,
+   "weapons": {
+    "broadside": 1,
+    "sail": 1,
+    "mirrorcannon": 5,
+    "mirrorRes": 1,
+    "mirrorblade": 4
+   },
+   "evo": [
+    "mirrorcannon"
+   ]
+  }
+ ],
+ "errs": [],
+ "final": {
+  "scene": "result",
+  "paused": false,
+  "pausedFlag": false,
+  "t": 184.61690000001005,
+  "hp": 82,
+  "maxHp": 116,
+  "sx": 1225.8930309158302,
+  "sy": 983.6449170192666,
+  "map": {
+   "w": 3200,
+   "h": 2400
+  },
+  "region": "mirror",
+  "style": "mirror",
+  "kills": 31,
+  "eliteKills": 0,
+  "picks": 0,
+  "req": 1,
+  "lvRaw": {
+   "active": false,
+   "gate": 0,
+   "picksLeft": 0,
+   "phase": null,
+   "t": null,
+   "n": 0,
+   "cards": 0,
+   "keys": []
+  },
+  "pickFlag": false,
+  "gt": 0,
+  "lv": false,
+  "lvOpening": false,
+  "cards": [],
+  "detail": false,
+  "offer": null,
+  "boss": {
+   "active": false,
+   "killed": true
+  },
+  "result": {
+   "stats": {
+    "win": true,
+    "canShare": true,
+    "canRecord": true,
+    "online": false,
+    "pvp": null,
+    "seed": "20261226",
+    "cause": "被风暴吞没",
+    "causeKey": "storm",
+    "tip": "",
+    "nearMiss": null,
+    "nextTip": "下局：围绕一件主武器升满并凑齐被动，1:20 前完成进化",
+    "narrative": {
+     "map": "归墟",
+     "text": "渊眼合上，归墟的潮声第一次安静下来。"
+    },
+    "shipId": "ship_mirror",
+    "shipRuleLine": "",
+    "kills": 484,
+    "time": 180.01235000000892,
+    "level": 12,
+    "comboBest": 487,
+    "comboRuns": 0,
+    "dpsCurve": [
+     537,
+     503,
+     1014,
+     973,
+     1187,
+     1313,
+     1609,
+     1281,
+     1920,
+     1615,
+     1735,
+     1685,
+     1979,
+     2156,
+     2671,
+     2763,
+     3135,
+     2199,
+     0
+    ],
+    "dpsPeak": 314,
+    "luck": {
+     "rareCards": 5,
+     "epicChest": 0,
+     "legendary": 1
+    },
+    "weapons": {
+     "broadside": 1,
+     "sail": 1,
+     "lightning": 0,
+     "lantern": 0,
+     "dolphin": 0,
+     "whirlpool": 0,
+     "charge": 0,
+     "frost": 0,
+     "tentacle": 0,
+     "mine": 0,
+     "beacon": 0,
+     "ballista": 0,
+     "whalesong": 0,
+     "trawl": 0,
+     "depthcharge": 0,
+     "whaleoil": 0,
+     "cleaver": 0,
+     "tether": 0,
+     "ricochet": 0,
+     "frostlance": 0,
+     "tidestele": 0,
+     "compass": 0,
+     "ram": 0,
+     "net": 0,
+     "school": 0,
+     "tide": 0,
+     "keel": 0,
+     "loader": 0,
+     "ember": 0,
+     "undertow": 0,
+     "barnacle": 0,
+     "mirrorcannon": 5,
+     "tidehook": 0,
+     "tidebrand": 0,
+     "mirrorRes": 1,
+     "mirrorblade": 4
+    },
+    "evolved": false,
+    "evoNames": [],
+    "evoList": [],
+    "bossName": "镜潮母",
+    "anomaly": {
+     "id": "fishRun",
+     "name": "鱼汛",
+     "line": "大群鱼潮压来，抢清场或绕开",
+     "color": "#7fe0c8"
+    },
+    "spectacle": {
+     "id": "coralBloom",
+     "biome": "mirror",
+     "name": "万珊瑚开",
+     "short": "珊瑚花潮",
+     "fired": true,
+     "activated": true
+    },
+    "players": null,
+    "score": 8500,
+    "relics": 554,
+    "bossRelics": 40,
+    "bossKilled": true,
+    "bossId": "mirror",
+    "doubled": false,
+    "totalRelics": 554,
+    "canRevive": false,
+    "canRematch": false,
+    "adAvailable": false,
+    "adConfigured": false,
+    "daily": {
+     "day": "20261226",
+     "done": 1,
+     "total": 3,
+     "claimable": true,
+     "claimableCount": 1,
+     "reward": 20,
+     "items": [
+      {
+       "id": "runs",
+       "label": "今日完成 3 局",
+       "cur": 1,
+       "target": 3,
+       "done": false,
+       "claimed": false,
+       "reward": 15
+      },
+      {
+       "id": "kills",
+       "label": "今日击杀 60 条",
+       "cur": 484,
+       "target": 60,
+       "done": true,
+       "claimed": false,
+       "reward": 20
+      },
+      {
+       "id": "evolve",
+       "label": "单局进化 1 次",
+       "cur": 0,
+       "target": 1,
+       "done": false,
+       "claimed": false,
+       "reward": 20
+      }
+     ]
+    },
+    "lb": {
+     "rank": 1,
+     "best": {
+      "score": 8500
+     }
+    },
+    "endgame": {
+     "layer": 1,
+     "key": "tidefloor",
+     "name": "潮底",
+     "full": "第一层 · 潮底",
+     "clear": true,
+     "resultTitle": null,
+     "subtitle": "第一层 潮底 · 代价3:00 · 回报遗物与记录",
+     "preserved": "",
+     "loot": "",
+     "costText": "3:00航程 · 船沉即止",
+     "rewardText": "标准遗物 · 生涯/图鉴/成就",
+     "priorRuns": 0,
+     "best": {
+      "bestScore": 0,
+      "bestKills": 0,
+      "bestTime": 0,
+      "bestCombo": 0,
+      "bestDps": 0
+     },
+     "next": {
+      "layer": 2,
+      "key": "abyss",
+      "name": "深渊续行",
+      "full": "第二层 · 深渊续行",
+      "cost": "上限船体-25% · 本层遗物-25% · 再战90秒",
+      "reward": "遗物×2 · 稀有补给×2 · 开启第三层",
+      "brief": "深渊续行：船体-25% 遗物-25% 90s → 遗物×2 稀补×2 开海眼",
+      "btnLabel": "深渊续行"
+     }
+    },
+    "nextStep": {
+     "title": "下一步 · 回海图选下一片海",
+     "short": "武器「镜光炮」：开局自带镜光炮 · 拒绝 献祭/镜契/熔契/回声/灰誓 · 遗物与船体原样",
+     "lines": [
+      "武器「镜光炮」：开局自带镜光炮，下次启航自动生效",
+      "镜潮海测绘 3/3",
+      "拒绝 献祭/镜契/熔契/回声/灰誓 · 遗物与船体原样"
+     ]
+    },
+    "contract": {
+     "win": true,
+     "title": "潮汐契约 · 已拒绝（不扣东西）",
+     "short": "拒绝 献祭/镜契/熔契/回声/灰誓 · 遗物与船体原样",
+     "accepted": [],
+     "rejected": [
+      "sacrifice",
+      "mirrorPact",
+      "emberPact",
+      "echoDebt",
+      "ashOath"
+     ],
+     "decisions": [
+      {
+       "id": "sacrifice",
+       "accept": false,
+       "reason": "tap"
+      },
+      {
+       "id": "mirrorPact",
+       "accept": false,
+       "reason": "tap"
+      },
+      {
+       "id": "emberPact",
+       "accept": false,
+       "reason": "tap"
+      },
+      {
+       "id": "echoDebt",
+       "accept": false,
+       "reason": "tap"
+      },
+      {
+       "id": "ashOath",
+       "accept": false,
+       "reason": "tap"
+      }
+     ],
+     "bonus": {
+      "calmTicks": 18,
+      "calmBonus": 0,
+      "heavyRelicMul": 1,
+      "relicsBefore": 554,
+      "relicsAfter": 554
+     },
+     "sacrifice": null
+    }
+   }
+  },
+  "weapons": {
+   "broadside": 1,
+   "sail": 1,
+   "mirrorcannon": 5,
+   "mirrorRes": 1,
+   "mirrorblade": 4
+  },
+  "evo": [
+   "mirrorcannon"
+  ],
+  "runSerial": null,
+  "err": null
+ },
+ "video": null,
+ "started": 1798299823.3067644,
+ "last_boss_log": 1798299982.559062,
+ "_shot_p2_wall": 152.9,
+ "shots": [
+  {
+   "kind": "boss_p2",
+   "path": "docs/P27/shots/p272/mirror_1_boss_p2.png",
+   "t": 154.2,
+   "wall": 152.9
+  },
+  {
+   "kind": "boss_kill",
+   "path": "docs/P27/shots/p272/mirror_1_boss_kill.png",
+   "t": 158.8,
+   "wall": 157.7
+  },
+  {
+   "kind": "result",
+   "path": "docs/P27/shots/p272/mirror_1_result.png",
+   "t": 184.6,
+   "wall": 183.9
+  }
+ ],
+ "_shot_kill_wall": 157.7,
+ "_shot_res_wall": 183.9,
+ "wall": 184.3,
+ "ended": 1798300007.644713
+}
