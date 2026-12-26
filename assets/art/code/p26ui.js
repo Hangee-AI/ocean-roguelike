@@ -24,6 +24,7 @@ import { P25UI } from './p25ui.js';
 const SHIP_KIND = {
   sail: 'sail', ram: 'ram', lantern: 'lantern', ship_icebreaker: 'icebreaker',
   ship_fisher: 'fisher', ship_tidesong: 'tidesong', ship_whalebone: 'whalebone',
+  ship_mirror: 'mirrorship', ship_ember: 'embership',
 };
 
 // ───────────────────────── 小工具 ─────────────────────────
@@ -232,6 +233,7 @@ const NAV = [
 const REGION_POS = [
   [0.20, 0.38], [0.66, 0.22], [0.35, 0.64],
   [0.80, 0.52], [0.25, 0.84], [0.68, 0.80],
+  [0.49, 0.42], [0.84, 0.83],
 ];
 
 // ───────────────────────── 资源预热 ─────────────────────────
@@ -739,7 +741,7 @@ function drawHome(menu, ctx) {
   setFont(ctx, portrait ? 11.5 : (tiny ? 10.5 : 12), { weight: 500 });
   ctx.fillStyle = rgba(C.bone, 0.7);
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillText('长 夜 灯 下   ·   六 海 归 墟   ·   一 潮 三 分 钟', padX + 2 + Number(ui.titleShiftX || 0), subY);
+  ctx.fillText('长 夜 灯 下   ·   八 海 行 灯   ·   一 潮 三 分 钟', padX + 2 + Number(ui.titleShiftX || 0), subY);
 
   // 右上档案摘要
   const arc = arcData(menu);
@@ -851,7 +853,7 @@ function drawChart(menu, ctx) {
   const selId = ui.chartSel;
   const sel = REGIONS[selId] || {};
   const selIdx = ids.indexOf(selId);
-  const hdr = drawPageHeader(ctx, menu, '海图', `六片海 · 六位海王 · 当前 ${selIdx + 1} / ${ids.length}`, { rightReserve: 130 });
+  const hdr = drawPageHeader(ctx, menu, '海图', `${ids.length} 片海 · ${ids.length} 位海王 · 当前 ${selIdx + 1} / ${ids.length}`, { rightReserve: 130 });
   const pad = hdr.pad;
 
   // 模式切换胶囊（右上）
@@ -1107,7 +1109,7 @@ function drawDock(menu, ctx) {
   if (ui.dockFocus < 0 || ui.dockFocus >= roster.length) ui.dockFocus = currentShip(menu).idx;
   const ship = roster[ui.dockFocus] || roster[0] || { id: 'sail', name: '帆船' };
   const relicN = menu.meta ? (menu.meta.relics || 0) : 0;
-  const hdr = drawPageHeader(ctx, menu, '船坞', `七船 · 十五件舰装 · 遗物 ${relicN}`, { pad, rightReserve: 96 });
+  const hdr = drawPageHeader(ctx, menu, '船坞', `${roster.length} 船 · 十五件舰装 · 遗物 ${relicN}`, { pad, rightReserve: 96 });
 
   // 页签
   const tabs = [{ id: 'ship', label: '船型' }, { id: 'refit', label: '舰装' }, { id: 'upgrade', label: '改造' }];

@@ -176,7 +176,9 @@ for (const f of splitFiles) {
   // P26 整页 UI 同样在 assets/art 分包，根 game.js 动态 import p26.js → p26ui.js，不占首屏包。
   const p26Dynamic = /assets\/art\/code\/p26\.js/.test(jsText['game.js'] || '');
   const p26Refs = p26Dynamic && f.rel.startsWith('assets/art/code/p26');
-  const lazyByDesign = f.rel.startsWith('assets/art/licenses/') || f.rel.startsWith('assets/art/p20/atlas/') || p25Refs || p26Refs;
+  const p27Dynamic = /assets\/art\/code\/p27\.js/.test(jsText['game.js'] || '');
+  const p27Refs = p27Dynamic && f.rel.startsWith('assets/art/code/p27');
+  const lazyByDesign = f.rel.startsWith('assets/art/licenses/') || f.rel.startsWith('assets/art/p20/atlas/') || p25Refs || p26Refs || p27Refs;
   if (!sets.lazyPaths.has(f.rel) && !lazyByDesign) splitIssues.push(`分包候选未被 LAZY_SPRITES 懒加载：${f.rel}`);
   if (sets.eager.includes(f.rel)) splitIssues.push(`分包候选出现在首屏加载表：${f.rel}`);
 }
