@@ -95,10 +95,8 @@ function buildEnv(g, region) {
       { x: cx - w * 0.17, y: cy - h * 0.1, r: 64 }, { x: cx + w * 0.16, y: cy + h * 0.12, r: 68 },
       { x: cx + w * 0.08, y: cy - h * 0.26, r: 56 }, { x: cx - w * 0.09, y: cy + h * 0.27, r: 58 },
     ];
-    env.steams = [
-      { cx: cx + w * 0.06, cy: cy - h * 0.08, r: 86, ampX: w * 0.1, ampY: h * 0.06, spd: 0.25, ph: 0.4, x: cx, y: cy },
-      { cx: cx - w * 0.14, cy: cy + h * 0.02, r: 92, ampX: w * 0.07, ampY: h * 0.09, spd: 0.2, ph: 2.2, x: cx, y: cy },
-    ];
+    // 熔潮海沟不再铺满屏的大雾团：蒸汽只在喷口预警/喷发时局部出现；迷雾只留给技能/特定事件
+    env.steams = [];
   }
   return env;
 }
@@ -216,6 +214,7 @@ function p27Mark(g, p, f, dur = 3.2) { if (f && !f.dead) f.p27MarkT = Math.max(f
 function p27OnHit(g, p, f, src, dmg) {
   const st = stOf(g);
   // P27.1-02 新武器命中表现：按弹种出碎镜片 / 火星，不刷屏
+  try { p27Sfx(g, 'p27_hit'); } catch (e) {  }
   try {
     const ss = String(src || '');
     st.pops = st.pops || [];
@@ -240,6 +239,7 @@ function p27OnKill(g, p, f, src, wasBurning, opts = {}) {
   if (!st || f._p27Killed) return; f._p27Killed = 1;
   st.kills++; if (st.firstKillT == null) st.firstKillT = st.t;
   // P27.1-02 死亡表现：死亡碎镜 / 余烬爆散（只做短促 0.42s 动画，不震屏）
+  try { p27Sfx(g, 'p27_kill'); } catch (e) {  }
   try {
     const ss = String(src || ''); const hotK = /molten|ember|oil|steam|fire|burn|forge/i.test(ss) || f.p27BurnT > 0;
     st.pops = st.pops || [];
@@ -1663,6 +1663,23 @@ function drawOverlay(g) {
   const sx = (x) => x - cam.x, sy = (y) => y - cam.y;
   const t = st.t;
   ctx.save();
+  // ── 两张新海图专属场景底色：镜潮海=冷银月光，熔潮海沟=玄武岩暗底+地火余温（不是雾） ──
+  try {
+    const vw = g.viewW, vh = g.viewH;
+    if (st.env.region === 'mirror') {
+      const gr = ctx.createLinearGradient(0, 0, 0, vh);
+      gr.addColorStop(0, 'rgba(158,210,244,0.17)'); gr.addColorStop(0.42, 'rgba(70,126,168,0.06)'); gr.addColorStop(1, 'rgba(4,10,18,0.20)');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, vw, vh);
+      // 斜向月光水纹（细线，低透明）
+      ctx.save(); ctx.globalAlpha = 0.16; ctx.strokeStyle = '#cfe8ff'; ctx.lineWidth = 1;
+      for (let i = 0; i < 4; i++) { const yy = vh * (0.16 + i * 0.19) + Math.sin(t * 0.35 + i) * 6; ctx.beginPath(); ctx.moveTo(vw * 0.08 + i * 20, yy); ctx.lineTo(vw * 0.92 - i * 18, yy + 14); ctx.stroke(); }
+      ctx.restore();
+    } else if (st.env.region === 'ember') {
+      const gr = ctx.createLinearGradient(0, 0, 0, vh);
+      gr.addColorStop(0, 'rgba(34,15,13,0.38)'); gr.addColorStop(0.5, 'rgba(14,9,12,0.20)'); gr.addColorStop(1, 'rgba(148,52,18,0.34)');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, vw, vh);
+    }
+  } catch (e) {  }
   // 低月视野：四周渐暗，中央仍亮
   if (g.anomaly && g.anomaly.id === 'lowMoon') {
     try {
@@ -1671,21 +1688,23 @@ function drawOverlay(g) {
       ctx.fillStyle = gr; ctx.fillRect(0, 0, g.viewW, g.viewH);
     } catch (e) {  }
   }
-  // 镜面潮带
+  // 镜面潮带：机制保留（反射/复现），但不再画铺满屏的巨型白带，只画局部细边线+窄光带
   if (st.env.region === 'mirror') {
     for (const b of st.env.bands) {
       const nx = -Math.sin(b.ang), ny = Math.cos(b.ang);
-      const L = Math.max(g.mapGen.map.width, g.mapGen.map.height) * 1.2;
-      const pts = [[b.x - nx * b.half - Math.cos(b.ang) * L, b.y - ny * b.half - Math.sin(b.ang) * L], [b.x + nx * b.half - Math.cos(b.ang) * L, b.y + ny * b.half - Math.sin(b.ang) * L], [b.x + nx * b.half + Math.cos(b.ang) * L, b.y + ny * b.half + Math.sin(b.ang) * L], [b.x - nx * b.half + Math.cos(b.ang) * L, b.y - ny * b.half + Math.sin(b.ang) * L]];
-      ctx.beginPath(); ctx.moveTo(sx(pts[0][0]), sy(pts[0][1])); for (let i = 1; i < 4; i++) ctx.lineTo(sx(pts[i][0]), sy(pts[i][1])); ctx.closePath();
-      try {
-        const x0 = sx(b.x - nx * b.half), y0 = sy(b.y - ny * b.half), x1 = sx(b.x + nx * b.half), y1 = sy(b.y + ny * b.half);
-        const gr = ctx.createLinearGradient(x0, y0, x1, y1);
-        gr.addColorStop(0, 'rgba(150,205,240,0.02)'); gr.addColorStop(0.5, 'rgba(170,220,250,0.075)'); gr.addColorStop(1, 'rgba(150,205,240,0.02)');
-        ctx.fillStyle = gr; ctx.fill();
-      } catch (e) {  }
-      ctx.strokeStyle = 'rgba(190,225,245,0.24)'; ctx.lineWidth = 1.2; ctx.stroke();
-      ctx.strokeStyle = 'rgba(200,232,250,0.10)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx(b.x - Math.cos(b.ang) * 900), sy(b.y - Math.sin(b.ang) * 900)); ctx.lineTo(sx(b.x + Math.cos(b.ang) * 900), sy(b.y + Math.sin(b.ang) * 900)); ctx.stroke();
+      const L = 190, dx = Math.cos(b.ang), dy = Math.sin(b.ang);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(sx(b.x - nx * b.half - dx * L), sy(b.y - ny * b.half - dy * L));
+      ctx.lineTo(sx(b.x - nx * b.half + dx * L), sy(b.y - ny * b.half + dy * L));
+      ctx.lineTo(sx(b.x + nx * b.half + dx * L), sy(b.y + ny * b.half + dy * L));
+      ctx.lineTo(sx(b.x + nx * b.half - dx * L), sy(b.y + ny * b.half - dy * L));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(170,220,250,0.055)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(190,225,245,0.32)'; ctx.lineWidth = 1.2; ctx.setLineDash([10, 7]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(200,232,250,0.14)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(sx(b.x - dx * L * 0.9), sy(b.y - dy * L * 0.9)); ctx.lineTo(sx(b.x + dx * L * 0.9), sy(b.y + dy * L * 0.9)); ctx.stroke();
+      ctx.restore();
     }
     const reefImg = g.images && g.images.get('p27Env_reef');
     for (const rf of st.env.reefs) {
@@ -1728,6 +1747,8 @@ function drawOverlay(g) {
       }
       if (v.state === 'warn') {
         const k = clamp(v.t / 1.35, 0, 1);
+        // 喷口预警才冒一小团蒸汽（局部、小半径），不做全屏雾
+        try { const sx0 = x, sy0 = y - v.r * 0.5, rr0 = v.r * (0.55 + 0.35 * k); const sg = ctx.createRadialGradient(sx0, sy0, 1, sx0, sy0, rr0); sg.addColorStop(0, 'rgba(220,232,226,0.22)'); sg.addColorStop(1, 'rgba(220,232,226,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx0, sy0, rr0, 0, TAU); ctx.fill(); } catch (e) {  }
         ctx.beginPath(); ctx.arc(x, y, v.r, 0, TAU); ctx.fillStyle = `rgba(255,120,60,${0.1 + 0.18 * (1 - k)})`; ctx.fill();
         ctx.strokeStyle = '#ffb060'; ctx.lineWidth = 2.6; ctx.stroke();
         ctx.beginPath(); ctx.arc(x, y, v.r * (0.2 + 0.8 * (1 - k)), 0, TAU); ctx.strokeStyle = 'rgba(255,220,150,0.8)'; ctx.lineWidth = 1.8; ctx.stroke();
@@ -1756,8 +1777,8 @@ function drawOverlay(g) {
       try { const gr = ctx.createRadialGradient(x, y, 2, x, y, z.r); gr.addColorStop(0, z.type === 'molten' ? 'rgba(255,210,130,0.72)' : 'rgba(255,190,100,0.62)'); gr.addColorStop(0.55, 'rgba(255,100,44,0.36)'); gr.addColorStop(1, 'rgba(255,80,30,0)'); ctx.fillStyle = gr; } catch (e) {  }
       ctx.fill(); ctx.strokeStyle = z.color || '#ff9a50'; ctx.globalAlpha = 0.65; ctx.lineWidth = 1.8; ctx.stroke();
     } else if (z.type === 'steam' || z.type === 'fog') {
-      try { const gr = ctx.createRadialGradient(x, y, 4, x, y, z.r); gr.addColorStop(0, 'rgba(222,238,234,0.34)'); gr.addColorStop(0.65, 'rgba(200,224,220,0.18)'); gr.addColorStop(1, 'rgba(200,224,220,0)'); ctx.fillStyle = gr; } catch (e) {  }
-      ctx.beginPath(); ctx.arc(x, y, z.r, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(220,238,234,0.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]); ctx.stroke(); ctx.setLineDash([]);
+      try { const gr = ctx.createRadialGradient(x, y, 4, x, y, z.r); gr.addColorStop(0, 'rgba(214,232,226,0.17)'); gr.addColorStop(0.65, 'rgba(196,220,214,0.08)'); gr.addColorStop(1, 'rgba(196,220,214,0)'); ctx.fillStyle = gr; } catch (e) {  }
+      ctx.beginPath(); ctx.arc(x, y, z.r, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(214,234,228,0.42)'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 7]); ctx.stroke(); ctx.setLineDash([]);
     } else if (z.type === 'mirrorCrack' || z.type === 'iceRing' || z.type === 'shard') {
       ctx.beginPath(); ctx.arc(x, y, z.r, 0, TAU); ctx.strokeStyle = z.color || '#cfe8ff'; ctx.globalAlpha = 0.45 + 0.35 * k; ctx.lineWidth = 2.4; ctx.stroke();
       ctx.fillStyle = 'rgba(200,232,255,0.09)'; ctx.fill();

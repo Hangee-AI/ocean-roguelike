@@ -91,19 +91,39 @@ function synthTone(s, { f = 220, f2 = null, dur = 0.15, type = 'sine', vol = 0.1
     osc.start(t0); osc.stop(t0 + dur + 0.02);
   } catch (e) {  }
 }
+function synthNoise(s, { dur = 0.08, vol = 0.08, delay = 0.0, lp = 600, hp = 0, bp = 0, q = 0.9 } = {}) {
+  try {
+    if (!s || !s.ctx || !s.sfxGain) return;
+    const ctx = s.ctx, t0 = ctx.currentTime + delay;
+    const len = Math.max(1, Math.floor(ctx.sampleRate * Math.max(0.02, dur)));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate); const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) { const env = 1 - i / len; d[i] = (Math.random() * 2 - 1) * env * env; }
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    let node = src;
+    if (bp) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = bp; f.Q.value = q; node.connect(f); node = f; }
+    if (hp) { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; node.connect(f); node = f; }
+    if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; node.connect(f); node = f; }
+    const g = ctx.createGain(); g.gain.setValueAtTime(Math.max(0.0002, vol), t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    node.connect(g); g.connect(s.sfxGain);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  } catch (e) {  }
+}
 const P27_SFX = {
-  p27_mirror: { throttle: 0.07, play: (s) => { synthTone(s, { f: 520, f2: 880, dur: 0.14, type: 'sine', vol: 0.13, lp: 2200 }); synthTone(s, { f: 1040, f2: 1320, dur: 0.10, type: 'triangle', vol: 0.05, delay: 0.03, lp: 2600 }); } },
-  p27_blade: { throttle: 0.08, play: (s) => { synthTone(s, { f: 280, f2: 170, dur: 0.2, type: 'triangle', vol: 0.12, lp: 1500 }); } },
-  p27_lance: { throttle: 0.08, play: (s) => { synthTone(s, { f: 740, f2: 1240, dur: 0.12, type: 'sine', vol: 0.10, lp: 2400 }); } },
-  p27_fire: { throttle: 0.08, play: (s) => { synthTone(s, { f: 120, f2: 62, dur: 0.26, type: 'sawtooth', vol: 0.11, lp: 520 }); synthTone(s, { f: 190, f2: 90, dur: 0.2, type: 'triangle', vol: 0.07, delay: 0.02, lp: 700 }); } },
-  p27_oil: { throttle: 0.1, play: (s) => { synthTone(s, { f: 90, f2: 55, dur: 0.22, type: 'sine', vol: 0.13, lp: 400 }); } },
-  p27_boom: { throttle: 0.09, play: (s) => { synthTone(s, { f: 86, f2: 38, dur: 0.4, type: 'sawtooth', vol: 0.16, lp: 380 }); synthTone(s, { f: 140, f2: 60, dur: 0.3, type: 'triangle', vol: 0.09, lp: 600 }); } },
-  p27_steam: { throttle: 0.12, play: (s) => { synthTone(s, { f: 260, f2: 180, dur: 0.32, type: 'sine', vol: 0.08, lp: 900 }); } },
-  p27_lamp: { throttle: 0.08, play: (s) => { synthTone(s, { f: 620, f2: 480, dur: 0.16, type: 'triangle', vol: 0.08, lp: 1800 }); } },
-  p27_elite: { throttle: 0.15, play: (s) => { synthTone(s, { f: 170, f2: 120, dur: 0.34, type: 'sawtooth', vol: 0.13, lp: 620 }); } },
-  p27_boss: { throttle: 0.2, play: (s) => { synthTone(s, { f: 72, f2: 48, dur: 0.55, type: 'sawtooth', vol: 0.16, lp: 320 }); synthTone(s, { f: 116, f2: 70, dur: 0.42, type: 'triangle', vol: 0.1, delay: 0.05, lp: 500 }); } },
-  p27_evo: { throttle: 0.2, play: (s) => { synthTone(s, { f: 420, f2: 840, dur: 0.3, type: 'sine', vol: 0.12, lp: 2200 }); synthTone(s, { f: 630, f2: 1260, dur: 0.28, type: 'triangle', vol: 0.07, delay: 0.08, lp: 2400 }); } },
-  p27_hurt: { throttle: 0.14, play: (s) => { synthTone(s, { f: 110, f2: 70, dur: 0.2, type: 'sine', vol: 0.12, lp: 380 }); } },
+  // 2026-12-26 重做：去掉尖细高频，改成低中频木头/水/火质感；命中与击杀分开
+  p27_mirror: { throttle: 0.09, play: (s) => { synthTone(s, { f: 262, f2: 196, dur: 0.15, type: 'sine', vol: 0.09, lp: 900 }); synthTone(s, { f: 392, f2: 294, dur: 0.08, type: 'triangle', vol: 0.035, delay: 0.015, lp: 1200 }); } },
+  p27_blade: { throttle: 0.1, play: (s) => { synthNoise(s, { dur: 0.1, vol: 0.065, bp: 520, lp: 1400, q: 0.8 }); synthTone(s, { f: 170, f2: 110, dur: 0.12, type: 'sine', vol: 0.07, lp: 480 }); } },
+  p27_lance: { throttle: 0.1, play: (s) => { synthTone(s, { f: 370, f2: 262, dur: 0.14, type: 'sine', vol: 0.075, lp: 900 }); synthNoise(s, { dur: 0.07, vol: 0.032, bp: 780, lp: 1400 }); } },
+  p27_fire: { throttle: 0.1, play: (s) => { synthTone(s, { f: 74, f2: 42, dur: 0.22, type: 'sine', vol: 0.14, lp: 260 }); synthNoise(s, { dur: 0.16, vol: 0.1, lp: 340 }); synthTone(s, { f: 128, f2: 72, dur: 0.18, type: 'triangle', vol: 0.045, lp: 420 }); } },
+  p27_oil: { throttle: 0.12, play: (s) => { synthTone(s, { f: 64, f2: 40, dur: 0.2, type: 'sine', vol: 0.12, lp: 220 }); synthNoise(s, { dur: 0.12, vol: 0.06, lp: 260 }); } },
+  p27_boom: { throttle: 0.12, play: (s) => { synthTone(s, { f: 58, f2: 30, dur: 0.34, type: 'sine', vol: 0.17, lp: 240 }); synthNoise(s, { dur: 0.28, vol: 0.12, lp: 460 }); synthTone(s, { f: 100, f2: 50, dur: 0.24, type: 'triangle', vol: 0.06, lp: 360 }); } },
+  p27_steam: { throttle: 0.14, play: (s) => { synthNoise(s, { dur: 0.26, vol: 0.05, bp: 380, lp: 900, q: 0.7 }); synthTone(s, { f: 180, f2: 124, dur: 0.22, type: 'sine', vol: 0.045, lp: 600 }); } },
+  p27_lamp: { throttle: 0.1, play: (s) => { synthTone(s, { f: 294, f2: 220, dur: 0.14, type: 'sine', vol: 0.07, lp: 800 }); synthTone(s, { f: 440, f2: 330, dur: 0.09, type: 'triangle', vol: 0.028, delay: 0.02, lp: 1100 }); } },
+  p27_elite: { throttle: 0.18, play: (s) => { synthTone(s, { f: 98, f2: 64, dur: 0.3, type: 'sine', vol: 0.14, lp: 300 }); synthNoise(s, { dur: 0.18, vol: 0.06, lp: 320 }); } },
+  p27_boss: { throttle: 0.22, play: (s) => { synthTone(s, { f: 52, f2: 32, dur: 0.5, type: 'sine', vol: 0.18, lp: 200 }); synthTone(s, { f: 86, f2: 48, dur: 0.4, type: 'triangle', vol: 0.09, delay: 0.04, lp: 320 }); synthNoise(s, { dur: 0.35, vol: 0.08, lp: 220 }); } },
+  p27_evo: { throttle: 0.22, play: (s) => { synthTone(s, { f: 262, f2: 392, dur: 0.28, type: 'sine', vol: 0.10, lp: 1200 }); synthTone(s, { f: 392, f2: 587, dur: 0.26, type: 'sine', vol: 0.05, delay: 0.08, lp: 1400 }); } },
+  p27_hurt: { throttle: 0.16, play: (s) => { synthTone(s, { f: 86, f2: 52, dur: 0.18, type: 'sine', vol: 0.12, lp: 260 }); synthNoise(s, { dur: 0.1, vol: 0.04, lp: 240 }); } },
+  p27_hit: { throttle: 0.045, play: (s) => { synthNoise(s, { dur: 0.05, vol: 0.05, lp: 700 }); synthTone(s, { f: 150, f2: 96, dur: 0.06, type: 'sine', vol: 0.065, lp: 420 }); } },
+  p27_kill: { throttle: 0.07, play: (s) => { synthTone(s, { f: 110, f2: 55, dur: 0.18, type: 'sine', vol: 0.12, lp: 350 }); synthNoise(s, { dur: 0.14, vol: 0.075, lp: 520 }); } },
 };
 const P27_MUSIC_NOTES = {
   mirror: [196, 246.94, 293.66, 369.99, 440, 369.99, 293.66, 246.94],
