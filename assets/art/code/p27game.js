@@ -215,6 +215,12 @@ function p27ApplyBurn(g, p, f, dps, dur = 3.2) {
 function p27Mark(g, p, f, dur = 3.2) { if (f && !f.dead) f.p27MarkT = Math.max(f.p27MarkT || 0, dur); }
 function p27OnHit(g, p, f, src, dmg) {
   const st = stOf(g);
+  // P27.1-02 新武器命中表现：按弹种出碎镜片 / 火星，不刷屏
+  try {
+    const ss = String(src || '');
+    st.pops = st.pops || [];
+    if (st.pops.length < 90) st.pops.push({ x: f.x + (Math.random() - 0.5) * 14, y: f.y + (Math.random() - 0.5) * 14, born: st.t || 0, kind: /molten|ember|oil|steam|fire|burn/i.test(ss) ? 'spark' : 'shard', hot: /molten|ember|oil|steam|fire|burn/i.test(ss), src: ss });
+  } catch (e) {  }
   if (src === 'steamcloud' || src === 'evoSteamcloud') revealFish(g, f, 3.2);
   if (f.kind === 'echoFish' && !f.p27EchoSched) {
     f.p27EchoSched = 1;
@@ -233,6 +239,12 @@ function p27OnKill(g, p, f, src, wasBurning, opts = {}) {
   const st = stOf(g);
   if (!st || f._p27Killed) return; f._p27Killed = 1;
   st.kills++; if (st.firstKillT == null) st.firstKillT = st.t;
+  // P27.1-02 死亡表现：死亡碎镜 / 余烬爆散（只做短促 0.42s 动画，不震屏）
+  try {
+    const ss = String(src || ''); const hotK = /molten|ember|oil|steam|fire|burn|forge/i.test(ss) || f.p27BurnT > 0;
+    st.pops = st.pops || [];
+    if (st.pops.length < 90) st.pops.push({ x: f.x, y: f.y, born: st.t || 0, kind: 'burst', hot: hotK, big: !!f.boss, src: ss, seed: Math.random() * 6.28 });
+  } catch (e) {  }
   st.seenFish[f.kind] = 1;
   const s = p && p.ship;
   const srcStr = String(src || '');
@@ -1230,6 +1242,7 @@ function p27AfterUpdate(g, dt) {
   // 鱼状态与行为
   for (const f of ((g.fishSchool && g.fishSchool.fishes) || []).slice()) {
     if (!f || f.dead) continue;
+    if (f.p27Elite && g.images && !f._p27EliteImg) { try { f._p27EliteImg = g.images.get('p27Elite_' + f.p27Elite) || null; } catch (e) {  } }
     // 第一帧配对/初始化
     if (!f.p27Init) {
       f.p27Init = 1; st.seenFish[f.kind] = 1;
@@ -1570,6 +1583,27 @@ function unlockP27Ach(g, p, key) {
 
 // ── 鱼群生成拦截：海域内只出本 Pack 的 6 种敌鱼 + P25 概率不抢生态 ──
 function installFish() {
+  // 精英成品立绘覆盖：p27Elite_<id> 真图绘制（未加载完成前退回矢量，不空帧）
+  const _origDrawFishArt = FishSchool.prototype._drawFishArt;
+  if (_origDrawFishArt) FishSchool.prototype._drawFishArt = function p27DrawFishArt(ctx, f, r, art, look) {
+    if (f && f.p27Elite) {
+      let im = f._p27EliteImg || null;
+      if (!im) { try { im = P27_ART.build('p27Elite_' + f.p27Elite); } catch (e) {  } }
+      if (im && im.width) {
+        ctx.save(); try { const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.6); gr.addColorStop(0, 'rgba(255,220,160,0.24)'); gr.addColorStop(1, 'rgba(255,220,160,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r * 2.6, 0, TAU); ctx.fill(); } catch (e) {  }
+        try { ctx.filter = 'brightness(1.45) contrast(1.08)'; } catch (e) {  }
+        const res = _origDrawFishArt.call(this, ctx, f, r, im, { span: 6.4, accent: '#ffd8a0', pose: 'heavy' });
+        ctx.restore(); return res;
+      }
+    } else if (f && f.p27) {
+      // 新敌鱼成品立绘：底部加一圈极淡的冷/暖色微光 + 适度提亮，暗海里能一眼看清轮廓
+      ctx.save(); try { const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.4); gr.addColorStop(0, 'rgba(170,220,240,0.16)'); gr.addColorStop(1, 'rgba(170,220,240,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r * 2.4, 0, TAU); ctx.fill(); } catch (e) {  }
+      try { ctx.filter = 'brightness(1.55) contrast(1.1)'; } catch (e) {  }
+      const res = _origDrawFishArt.apply(this, arguments);
+      ctx.restore(); return res;
+    }
+    return _origDrawFishArt.apply(this, arguments);
+  };
   const origMake = FishSchool.prototype._makeKind;
   FishSchool.prototype._makeKind = function p27MakeKind(x, y, forceKind, stage, hpMul = 1, forceAffix = null) {
     const region = this.biome === 'mirror' ? 'mirror' : (this.biome === 'ember' ? 'ember' : null);
@@ -1653,29 +1687,45 @@ function drawOverlay(g) {
       ctx.strokeStyle = 'rgba(190,225,245,0.24)'; ctx.lineWidth = 1.2; ctx.stroke();
       ctx.strokeStyle = 'rgba(200,232,250,0.10)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx(b.x - Math.cos(b.ang) * 900), sy(b.y - Math.sin(b.ang) * 900)); ctx.lineTo(sx(b.x + Math.cos(b.ang) * 900), sy(b.y + Math.sin(b.ang) * 900)); ctx.stroke();
     }
+    const reefImg = g.images && g.images.get('p27Env_reef');
     for (const rf of st.env.reefs) {
       const x = sx(rf.x), y = sy(rf.y), r = rf.r;
-      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4 + Math.sin(t * 0.8) * 0.04);
-      ctx.fillStyle = 'rgba(150,205,240,0.14)'; ctx.fillRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
-      ctx.strokeStyle = 'rgba(215,242,255,0.75)'; ctx.lineWidth = 2.2; ctx.strokeRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
-      ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-r * 0.5, -r * 0.2); ctx.lineTo(r * 0.2, -r * 0.5); ctx.lineTo(r * 0.45, r * 0.4); ctx.stroke();
+      ctx.save(); ctx.translate(x, y);
+      if (reefImg && reefImg.width) {
+        const sz = r * 2.5; ctx.globalAlpha = 0.92; ctx.rotate(Math.sin(t * 0.6 + rf.x * 0.01) * 0.04);
+        ctx.drawImage(reefImg, -sz / 2, -sz / 2, sz, sz);
+        ctx.globalAlpha = 0.35; ctx.strokeStyle = 'rgba(200,236,255,0.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, TAU); ctx.stroke();
+      } else {
+        ctx.rotate(Math.PI / 4 + Math.sin(t * 0.8) * 0.04);
+        ctx.fillStyle = 'rgba(150,205,240,0.14)'; ctx.fillRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
+        ctx.strokeStyle = 'rgba(215,242,255,0.75)'; ctx.lineWidth = 2.2; ctx.strokeRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
+      }
       ctx.restore();
     }
   }
   // 熔潮海沟环境
   if (st.env.region === 'ember') {
+    const oilEnvImg = g.images && g.images.get('p27Env_oil');
     for (const o of st.env.oils) {
       const x = sx(o.x), y = sy(o.y);
+      if (oilEnvImg && oilEnvImg.width) {
+        ctx.save(); ctx.globalAlpha = o.ignited ? 0.55 : 0.92;
+        ctx.drawImage(oilEnvImg, x - o.r * 1.35, y - o.r * 0.78, o.r * 2.7, o.r * 1.56);
+        ctx.restore();
+      }
       ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.55);
       ctx.beginPath(); ctx.arc(0, 0, o.r, 0, TAU);
-      if (o.ignited) { try { const gr = ctx.createRadialGradient(0, 0, 2, 0, 0, o.r * 1.2); gr.addColorStop(0, 'rgba(255,200,110,0.75)'); gr.addColorStop(0.5, 'rgba(255,110,50,0.45)'); gr.addColorStop(1, 'rgba(255,80,30,0)'); ctx.fillStyle = gr; } catch (e) {  } }
-      else ctx.fillStyle = 'rgba(12,10,8,0.68)';
-      ctx.fill();
-      ctx.strokeStyle = o.ignited ? 'rgba(255,190,100,0.9)' : 'rgba(200,160,80,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+      if (o.ignited) { try { const gr = ctx.createRadialGradient(0, 0, 2, 0, 0, o.r * 1.2); gr.addColorStop(0, 'rgba(255,200,110,0.75)'); gr.addColorStop(0.5, 'rgba(255,110,50,0.45)'); gr.addColorStop(1, 'rgba(255,80,30,0)'); ctx.fillStyle = gr; ctx.fill(); } catch (e) {  } }
+      else if (!(oilEnvImg && oilEnvImg.width)) { ctx.fillStyle = 'rgba(12,10,8,0.68)'; ctx.fill(); ctx.strokeStyle = 'rgba(200,160,80,0.45)'; ctx.lineWidth = 2; ctx.stroke(); }
       ctx.restore();
     }
+    const ventEnvImg = g.images && g.images.get('p27Env_vent');
     for (const v of st.env.vents) {
       const x = sx(v.x), y = sy(v.y);
+      if (ventEnvImg && ventEnvImg.width) {
+        const sz = v.r * 2.35; ctx.save(); ctx.globalAlpha = v.state === 'erupt' ? 0.9 : 0.82;
+        ctx.drawImage(ventEnvImg, x - sz / 2, y - sz / 2, sz, sz); ctx.restore();
+      }
       if (v.state === 'warn') {
         const k = clamp(v.t / 1.35, 0, 1);
         ctx.beginPath(); ctx.arc(x, y, v.r, 0, TAU); ctx.fillStyle = `rgba(255,120,60,${0.1 + 0.18 * (1 - k)})`; ctx.fill();
@@ -1684,7 +1734,7 @@ function drawOverlay(g) {
       } else if (v.state === 'erupt') {
         try { const gr = ctx.createRadialGradient(x, y, 2, x, y, v.r * 1.15); gr.addColorStop(0, 'rgba(255,240,190,0.85)'); gr.addColorStop(0.45, 'rgba(255,140,60,0.55)'); gr.addColorStop(1, 'rgba(255,80,30,0)'); ctx.fillStyle = gr; } catch (e) {  }
         ctx.beginPath(); ctx.arc(x, y, v.r * 1.15, 0, TAU); ctx.fill();
-      } else {
+      } else if (!(ventEnvImg && ventEnvImg.width)) {
         ctx.beginPath(); ctx.arc(x, y, v.r * 0.55, 0, TAU); ctx.fillStyle = 'rgba(30,16,12,0.7)'; ctx.fill();
         ctx.strokeStyle = 'rgba(255,140,70,0.35)'; ctx.lineWidth = 1.6; ctx.stroke();
       }
@@ -1725,7 +1775,7 @@ function drawOverlay(g) {
     const x = sx(m.x), y = sy(m.y);
     ctx.save(); ctx.globalAlpha = 0.62 + 0.2 * Math.sin(t * 6);
     ctx.beginPath(); ctx.ellipse(x, y, 34, 24, 0, 0, TAU); ctx.fillStyle = 'rgba(160,214,248,0.2)'; ctx.fill(); ctx.strokeStyle = m.used ? 'rgba(180,220,245,0.45)' : '#e0f2ff'; ctx.lineWidth = 2.6; ctx.stroke();
-    const img = P27_ART.build('p24Ship_mirrorship_s1');
+    const img = (g.images && g.images.get('p24Ship_mirrorship_s1')) || P27_ART.build('p24Ship_mirrorship_s1');
     if (img) { ctx.globalAlpha *= 0.55; ctx.drawImage(img, x - 28, y - 28, 56, 56); }
     ctx.restore();
   }
@@ -1737,19 +1787,63 @@ function drawOverlay(g) {
     ctx.globalAlpha = a * 0.4; ctx.lineWidth = (b.width || 3) * 2.2; ctx.stroke();
     ctx.restore();
   }
-  // 回旋刃
+  // 回旋刃（新武器：镜刃，带残影）
   for (const b of st.blades) {
     const x = sx(b.x), y = sy(b.y);
-    ctx.save(); ctx.translate(x, y); ctx.rotate(b.ang + t * 9);
-    ctx.fillStyle = b.evo ? '#ffffff' : '#cfe4ff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(8, 0); ctx.lineTo(0, 15); ctx.lineTo(-8, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    const ang = Math.atan2(b.y - b.oy || 0, b.x - b.ox || 0);
+    ctx.save(); ctx.globalAlpha *= 0.35; ctx.strokeStyle = b.color || '#cfe4ff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(ang) * 26, y - Math.sin(ang) * 26); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t * 14 + b.ang);
+    ctx.shadowColor = '#bfe2ff'; ctx.shadowBlur = 10;
+    ctx.fillStyle = b.evo ? '#ffffff' : '#d8ecff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(0, -17); ctx.lineTo(9, 0); ctx.lineTo(0, 17); ctx.lineTo(-9, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
   }
-  // 玩家子弹
+  // P27.1-02 命中 / 死亡碎屑（0.42s，无震屏）
+  {
+    const pops = st.pops || [];
+    for (let i = pops.length - 1; i >= 0; i--) {
+      const q = pops[i]; const age = t - q.born;
+      if (age > 0.5) { pops.splice(i, 1); continue; }
+      const k = age / 0.42; const alpha = Math.max(0, 1 - k); const px = sx(q.x), py = sy(q.y);
+      ctx.save(); ctx.globalAlpha *= alpha;
+      if (q.kind === 'burst') {
+        const n = q.big ? 14 : 7; const dist = (q.big ? 74 : 34) * age * 3.2; const col = q.hot ? '#ffb45a' : '#cfeaff';
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2;
+        for (let j = 0; j < n; j++) {
+          const a = (j / n) * TAU + (q.seed || 0); const x1 = px + Math.cos(a) * dist, y1 = py + Math.sin(a) * dist;
+          if (q.hot) { ctx.beginPath(); ctx.arc(x1, y1, 3.2 * alpha + 1, 0, TAU); ctx.fill(); }
+          else { ctx.beginPath(); ctx.moveTo(px + Math.cos(a) * dist * 0.55, py + Math.sin(a) * dist * 0.55); ctx.lineTo(x1 + Math.cos(a) * 8, y1 + Math.sin(a) * 8); ctx.stroke(); }
+        }
+      } else {
+        const col = q.hot ? '#ffc070' : '#d8eeff'; const a = (q.seed || 0.8) * 4.2 + (q.src ? q.src.length : 2);
+        const dx = Math.cos(a) * (q.kind === 'spark' ? 18 : 13) * k, dy = Math.sin(a) * 16 * k - (q.hot ? 10 * k : 0);
+        ctx.strokeStyle = col; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + dx, py + dy + (q.hot ? 0 : 4)); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+  // 玩家子弹（P27 新武器弹体：镜光炮碎镜弹 / 熔火炮余烬弹 / 镜像复现弹）
   for (const b of st.bolts) {
-    const x = sx(b.x), y = sy(b.y);
-    ctx.save(); ctx.fillStyle = b.color || '#cfe8ff'; ctx.shadowColor = b.color || '#cfe8ff'; ctx.shadowBlur = 6;
-    ctx.beginPath(); ctx.arc(x, y, b.size || 5, 0, TAU); ctx.fill();
+    const x = sx(b.x), y = sy(b.y); const ang = Math.atan2(b.vy || 0, b.vx || 1);
+    const src = String(b.src || ''); const hot = /molten|ember|oil|fire/i.test(src);
+    ctx.save(); ctx.translate(x, y);
+    if (hot) {
+      try { const gr = ctx.createRadialGradient(0, 0, 1, 0, 0, 14); gr.addColorStop(0, 'rgba(255,240,190,0.95)'); gr.addColorStop(0.4, 'rgba(255,150,60,0.7)'); gr.addColorStop(1, 'rgba(255,90,30,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 14, 0, TAU); ctx.fill(); } catch (e) {  }
+      ctx.globalAlpha *= 0.5; ctx.strokeStyle = '#ff9a4a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-Math.cos(ang) * 10, -Math.sin(ang) * 10); ctx.lineTo(-Math.cos(ang) * 30, -Math.sin(ang) * 30); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#ffe8b8'; ctx.beginPath(); ctx.arc(0, 0, (b.size || 5) + 1.5, 0, TAU); ctx.fill();
+    } else {
+      ctx.rotate(ang);
+      ctx.globalAlpha *= 0.45; ctx.strokeStyle = b.color || '#cfe8ff'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-24 - (b.mirror ? 6 : 0), 0); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.shadowColor = '#cfe8ff'; ctx.shadowBlur = 8;
+      const L = (b.size || 5) * (b.mirror ? 3.6 : 2.9);
+      ctx.fillStyle = b.mirror ? '#eaf6ff' : (b.color || '#cfe8ff');
+      ctx.beginPath(); ctx.moveTo(L, 0); ctx.lineTo(0, -4.6); ctx.lineTo(-L * 0.45, 0); ctx.lineTo(0, 4.6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(2, 0, 1.6, 0, TAU); ctx.fill();
+    }
     ctx.restore();
   }
   // 敌方弹幕
@@ -1798,7 +1892,7 @@ function drawOverlay(g) {
     const x = sx(boss.x), y = sy(boss.y);
     if (boss.type === 'mirror') {
       ctx.save(); ctx.globalAlpha = 0.26 + 0.1 * Math.sin(t * 3);
-      for (const [ox, oy] of [[-74, 8], [74, -8]]) { const img = P27_ART.build(boss.tide ? 'p24Boss_mirror_p2' : 'p24Boss_mirror'); if (img) ctx.drawImage(img, x + ox - 60, y + oy - 60, 120, 120); ctx.strokeStyle = '#dceeff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + ox, y + oy, 50, 0, TAU); ctx.stroke(); }
+      for (const [ox, oy] of [[-74, 8], [74, -8]]) { const img = (g.images && g.images.get(boss.tide ? 'p24Boss_mirror_p2' : 'p24Boss_mirror')) || P27_ART.build(boss.tide ? 'p24Boss_mirror_p2' : 'p24Boss_mirror'); if (img) ctx.drawImage(img, x + ox - 60, y + oy - 60, 120, 120); ctx.strokeStyle = '#dceeff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + ox, y + oy, 50, 0, TAU); ctx.stroke(); }
       ctx.restore();
     } else if (boss.tide) {
       ctx.save(); ctx.fillStyle = 'rgba(255,130,60,0.10)'; ctx.fillRect(0, 0, g.viewW, g.viewH);

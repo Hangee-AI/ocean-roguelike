@@ -145,6 +145,16 @@ function readStore() {
         rejected: clampCount(c.rejected),
       };
     }
+    // P27 扩展契约（mirrorPact/echoDebt/emberPact/ashOath 等）随同存档保留，未知 id 不丢
+    for (const id of Object.keys(src)) {
+      if (CONTRACT_ORDER.includes(id) || !/^[a-zA-Z][a-zA-Z0-9_]{1,31}$/.test(id)) continue;
+      const c = src[id] || {};
+      blank.contract[id] = {
+        offered: clampCount(c.offered),
+        accepted: clampCount(c.accepted),
+        rejected: clampCount(c.rejected),
+      };
+    }
     blank.runs = clampCount(d.runs);
     if (d.last && typeof d.last === 'object') {
       blank.last = {
@@ -1116,3 +1126,6 @@ export class ContractBoard {
     ctx.restore();
   }
 }
+
+// 供扩展子包（P27）复用同一存储键与版本，不重复实现存储层
+Contracts._writeStore = writeStore;

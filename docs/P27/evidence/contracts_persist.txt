@@ -1,0 +1,5 @@
+ACCEPT True {'offered': 1, 'accepted': 1, 'rejected': 0} saved True
+AFTER_RELOAD {"mirrorPact": {"offered": 1, "accepted": 1, "rejected": 0}, "heavyTide": {"offered": 0, "accepted": 0, "rejected": 0}}
+OLD_LOAD {"ok": true, "before": {"heavyTide": {"offered": 3, "accepted": 2, "rejected": 1}, "calmSea": {"offered": 1, "accepted": 1, "rejected": 0}, "sacrifice": {"offered": 0, "accepted": 0, "rejected": 0}, "tideTax": {"offered": 0, "accepted": 0, "rejected": 0}, "blindOath": {"offered": 0, "accepted": 0, "rejected": 0}, "twinMoon": {"offered": 0, "accepted": 0, "rejected": 0}, "saltPact": {"offered": 0, "accepted": 0, "rejected": 0}, "driftPact": {"offered": 0, "accepted": 0, "rejected": 0}, "mirrorPact": {"offered": 0, "accepted": 0, "rejected": 0}, "echoDebt": {"offered": 0, "accepted": 0, "rejected": 0}, "emberPact": {"offered": 0, "accepted": 0, "rejected": 0}, "ashOath": {"offered": 0, "accepted": 0, "rejected": 0}}, "after": {"offered": 1, "accepted": 1, "rejected": 0}}
+OLD_AFTER_RELOAD {"heavyTide": {"offered": 3, "accepted": 2, "rejected": 1}, "ashOath": {"offered": 1, "accepted": 1, "rejected": 0}, "runs": 5}
+ERRS []

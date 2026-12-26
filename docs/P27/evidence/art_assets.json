@@ -1,0 +1,392 @@
+[
+ {
+  "path": "assets/art/p27/boss/boss_ember.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   11,
+   249,
+   244
+  ],
+  "bytes": 59037
+ },
+ {
+  "path": "assets/art/p27/boss/boss_mirror.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   65,
+   249,
+   190
+  ],
+  "bytes": 40002
+ },
+ {
+  "path": "assets/art/p27/enemy/echoFish.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   8,
+   15,
+   248,
+   241
+  ],
+  "bytes": 77109
+ },
+ {
+  "path": "assets/art/p27/enemy/emberRay.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   11,
+   10,
+   243,
+   247
+  ],
+  "bytes": 70371
+ },
+ {
+  "path": "assets/art/p27/enemy/fuseEel.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   8,
+   17,
+   247,
+   238
+  ],
+  "bytes": 77051
+ },
+ {
+  "path": "assets/art/p27/enemy/lavaShell.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   35,
+   249,
+   220
+  ],
+  "bytes": 81116
+ },
+ {
+  "path": "assets/art/p27/enemy/mirrorDart.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   26,
+   249,
+   230
+  ],
+  "bytes": 49929
+ },
+ {
+  "path": "assets/art/p27/enemy/mirrorHunter.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   19,
+   249,
+   233
+  ],
+  "bytes": 59484
+ },
+ {
+  "path": "assets/art/p27/enemy/mirrorPriest.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   12,
+   249,
+   244
+  ],
+  "bytes": 63266
+ },
+ {
+  "path": "assets/art/p27/enemy/mirrorShell.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   30,
+   249,
+   227
+  ],
+  "bytes": 79528
+ },
+ {
+  "path": "assets/art/p27/enemy/oilSac.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   41,
+   249,
+   214
+  ],
+  "bytes": 67237
+ },
+ {
+  "path": "assets/art/p27/enemy/prismRay.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   37,
+   249,
+   221
+  ],
+  "bytes": 77150
+ },
+ {
+  "path": "assets/art/p27/enemy/reefCrystal.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   7,
+   249,
+   249
+  ],
+  "bytes": 94887
+ },
+ {
+  "path": "assets/art/p27/enemy/slagRoller.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   22,
+   249,
+   234
+  ],
+  "bytes": 98757
+ },
+ {
+  "path": "assets/art/p27/enemy/steamWisp.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   16,
+   7,
+   240,
+   248
+  ],
+  "bytes": 75866
+ },
+ {
+  "path": "assets/art/p27/enemy/twinEcho.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   34,
+   246,
+   221
+  ],
+  "bytes": 62088
+ },
+ {
+  "path": "assets/art/p27/enemy/ventGuard.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   21,
+   235,
+   192
+  ],
+  "bytes": 64676
+ },
+ {
+  "path": "assets/art/p27/enemy/zoneAnchor.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   14,
+   245,
+   241
+  ],
+  "bytes": 81745
+ },
+ {
+  "path": "assets/art/p27/env/env_oil.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   9,
+   61,
+   249,
+   195
+  ],
+  "bytes": 54679
+ },
+ {
+  "path": "assets/art/p27/env/env_vent.png",
+  "size": [
+   256,
+   256
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   7,
+   23,
+   247,
+   232
+  ],
+  "bytes": 82785
+ },
+ {
+  "path": "assets/art/p27/ship/ship_embership_s1.png",
+  "size": [
+   512,
+   512
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   4,
+   4,
+   508,
+   508
+  ],
+  "bytes": 269608
+ },
+ {
+  "path": "assets/art/p27/ship/ship_embership_s2.png",
+  "size": [
+   512,
+   512
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   4,
+   4,
+   508,
+   508
+  ],
+  "bytes": 269608
+ },
+ {
+  "path": "assets/art/p27/ship/ship_embership_s3.png",
+  "size": [
+   512,
+   512
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   4,
+   4,
+   508,
+   508
+  ],
+  "bytes": 269608
+ },
+ {
+  "path": "assets/art/p27/ship/ship_mirrorship_s1.png",
+  "size": [
+   512,
+   512
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   4,
+   4,
+   508,
+   506
+  ],
+  "bytes": 269017
+ },
+ {
+  "path": "assets/art/p27/ship/ship_mirrorship_s2.png",
+  "size": [
+   512,
+   512
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   4,
+   4,
+   508,
+   506
+  ],
+  "bytes": 269017
+ },
+ {
+  "path": "assets/art/p27/ship/ship_mirrorship_s3.png",
+  "size": [
+   512,
+   512
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+   4,
+   4,
+   508,
+   506
+  ],
+  "bytes": 269017
+ }
+]
