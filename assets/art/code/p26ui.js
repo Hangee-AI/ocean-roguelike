@@ -220,14 +220,16 @@ const ui = {
   prepFrom: 'home',
   modesFrom: 'home',
   detail: null,
+  upgradeDetail: null,
   settingsScroll: 0,
   detailScroll: 0,
   readyHome: false,
 };
 
+// 首页只保留 6 个主入口（原 8 个里的「备战」并进「起锚出海」，「每日」进海图选模式，不再铺满两行）
 const NAV = [
-  ['chart', '海图'], ['dock', '船坞'], ['prep', '备战'], ['codex', '图鉴'],
-  ['journal', '手记'], ['lobby', '联机'], ['daily', '每日'], ['settings', '设置'],
+  ['chart', '海图'], ['dock', '船坞'], ['codex', '图鉴'],
+  ['journal', '手记'], ['lobby', '联机'], ['settings', '设置'],
 ];
 
 const REGION_POS = [
@@ -527,9 +529,34 @@ function hitAt(x, y) {
 }
 
 // ───────────────────────── 绘制通用件 ─────────────────────────
+// 首页主视觉兜底：即使首轮 loadAll 抢加载/网络抖动失败，也持续重试直连图片直到出现
+function p26EnsureKeyart(menu) {
+  try {
+    if (!menu || !menu.images || !menu.images.get) return;
+    if (menu.images.get('keyart')) return;
+    const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    if (menu._p26KeyRetry) {
+      if (menu._p26KeyRetry.loading || now - menu._p26KeyRetry.t < 650) return;
+      if (menu._p26KeyRetry.n >= 8) return;
+    } else menu._p26KeyRetry = { n: 0, t: 0, loading: false };
+    const R = menu._p26KeyRetry; R.loading = true; R.n++; R.t = now;
+    const im = new Image();
+    im.onload = () => {
+      try {
+        im.__ready = true;
+        menu.images._imgs.keyart = im;
+        if (menu.images._warm) { try { menu.images._warm(im); } catch (e) {} }
+        R.loading = false; R.t = 0;
+      } catch (e) { R.loading = false; }
+    };
+    im.onerror = () => { R.loading = false; R.t = now - 300; };
+    im.src = (menu.images.low || (menu.vw && menu.vw < 560)) ? 'assets/art/p24/bg/keyart_1024.jpg' : 'assets/art/p24/bg/keyart.jpg';
+  } catch (e) {  }
+}
 function drawSceneBg(menu, ctx, kind) {
   const vw = menu.vw, vh = menu.vh;
   if (kind === 'home') {
+    p26EnsureKeyart(menu);
     try { menu.bg.draw(ctx, vw, vh, menu.time || 0); } catch (e) { ctx.fillStyle = C.ink; ctx.fillRect(0, 0, vw, vh); }
     return;
   }
@@ -753,15 +780,16 @@ function drawHome(menu, ctx) {
     text(ctx, `航行 ${runs} 次  ·  最佳 ${best}`, rx, padY + 38, tiny ? 10 : 11.5, rgba(C.bone, 0.58), { align: 'right', weight: 500 });
   }
 
-  // 航海目录
-  const navCols = 4;
+  // 航海目录：6 个主入口（竖屏 2x3，横屏 3x2）
+  const navCols = portrait ? 2 : 3;
+  const navRows = Math.ceil(NAV.length / navCols);
   if (portrait) {
-    // 底部布局：CTA -> 目录（4x2）
+    // 底部布局：CTA -> 目录（2x2）
     const ctaH = h < 560 ? 54 : 62;
     const navH = h < 560 ? 40 : 44;
     const navGap = 4;
     const navW = w - padX * 2;
-    const gridH = navH * 2 + navGap;
+    const gridH = navH * navRows + navGap * (navRows - 1);
     const capH = 22;
     const capY = h - padY - ctaH - 10 - gridH - capH - 4;
     const navY = capY + capH + 2;
@@ -3422,7 +3450,163 @@ function drawUpgradeStrip(game) {
   const tapRects = {};
   if (btnRects.reroll) { const r = btnRects.reroll; tapRects.reroll = { x: r.x - 4, y: r.y - 6, w: r.w + 8, h: 44 }; }
   if (btnRects.skip) { const r = btnRects.skip; tapRects.skip = { x: r.x - 4, y: r.y - 6, w: r.w + 8, h: 44 }; }
-  lv._p26Rects = { cards: cardRects, centers, reroll: tapRects.reroll, skip: tapRects.skip, w, h, bandTop: y0 };
+  // 每张牌右上角「详情」小入口（点开后是整页详情，不是弹窗）
+  const detailRects = [];
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (let i = 0; i < 3; i++) {
+    const r = cardRects[i]; if (!r) { detailRects.push(null); continue; }
+    const pw = portrait ? 54 : (tiny ? 38 : 44), ph = portrait ? 26 : (tiny ? 18 : 20);
+    const pr = portrait
+      ? { x: r.x + r.w - pw - 8, y: r.y + r.h / 2 - ph / 2, w: pw, h: ph }
+      : { x: r.x + r.w - pw - 8, y: r.y + 8, w: pw, h: ph };
+    ctx.fillStyle = 'rgba(6,16,24,0.82)';
+    rr(ctx, pr.x, pr.y, pr.w, pr.h, ph / 2); ctx.fill();
+    ctx.strokeStyle = rgba(C.brassHi, 0.55); ctx.lineWidth = 1;
+    rr(ctx, pr.x + 0.5, pr.y + 0.5, pr.w - 1, pr.h - 1, ph / 2); ctx.stroke();
+    setFont(ctx, portrait ? 12 : (tiny ? 9.5 : 10.5), { weight: 600 });
+    ctx.fillStyle = rgba(C.brassHi, 0.95); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('详情', pr.x + pr.w / 2, pr.y + pr.h / 2 + 1);
+    detailRects.push({ x: pr.x - 4, y: pr.y - 5, w: pr.w + 8, h: pr.h + 10 });
+  }
+  ctx.restore();
+  lv._p26Rects = { cards: cardRects, centers, detail: detailRects, reroll: tapRects.reroll, skip: tapRects.skip, w, h, bandTop: y0 };
+}
+
+// ── 升级牌全屏详情页（不是弹窗：整页铺满，返回/选择都是页面按钮） ──
+function p26WrapLines(ctx, text, maxW) {
+  const out = []; const raw = String(text == null ? '' : text).split('\n');
+  for (const para of raw) {
+    let line = '';
+    for (const ch of Array.from(para)) {
+      const test = line + ch;
+      if (line && ctx.measureText(test).width > maxW) { out.push(line); line = ch; }
+      else line = test;
+    }
+    out.push(line);
+  }
+  return out;
+}
+function p26ViewText(view, lv, ch) {
+  const ruleRaw = String((view && view.rule) || (ch && (ch.rule || ch.desc)) || '强化本局战力');
+  const cut = ruleRaw.lastIndexOf('。');
+  const rule = cut > 8 && ruleRaw.length - cut <= 14 ? ruleRaw.slice(0, cut) : ruleRaw;
+  const chips = [];
+  try { for (const d of (view && view.deltas) || []) { const t = d && d.parts ? d.parts.map((p) => p.t || '').join('') : String(d || ''); if (t) chips.push(t.trim()); } } catch (e) {  }
+  let pathLine = '';
+  try {
+    const pth = view && view.path;
+    if (pth && Array.isArray(pth.nodes)) pathLine = pth.nodes.map((n) => n.text || '').filter(Boolean).join(' → ');
+    if (pth && pth.note) pathLine += (pathLine ? ' · ' : '') + pth.note;
+  } catch (e) {  }
+  return { rule, chips, pathLine };
+}
+function p26DetailGeometry(w, h) {
+  const portrait = h > w * 1.08;
+  const pad = portrait ? Math.max(20, w * 0.06) : Math.max(36, Math.min(72, w * 0.055));
+  const top = portrait ? Math.max(20, h * 0.035) : Math.max(28, Math.min(50, h * 0.06));
+  const bottom = portrait ? Math.max(18, h * 0.03) : Math.max(24, Math.min(40, h * 0.05));
+  const btnH = portrait ? 50 : 48;
+  const btns = portrait
+    ? { back: { x: pad, y: h - bottom - btnH * 2 - 10, w: w - pad * 2, h: btnH }, pick: { x: pad, y: h - bottom - btnH, w: w - pad * 2, h: btnH } }
+    : { back: { x: pad, y: h - bottom - btnH, w: 190, h: btnH }, pick: { x: w - pad - 240, y: h - bottom - btnH, w: 240, h: btnH } };
+  return { portrait, pad, top, bottom, btnH, btns, contentBottom: (portrait ? btns.back.y : btns.back.y) - 12 };
+}
+function drawUpgradeDetailPage(game, D) {
+  const lv = game.levelup, ctx = game.ctx, dpr = game.dpr || 1;
+  const w = game.viewW || 960, h = game.viewH || 540;
+  const ch = lv.choices && lv.choices[D.idx];
+  if (!ch) { ui.upgradeDetail = null; return; }
+  let view = null; try { view = lv._cardV2View(ch); } catch (e) {}
+  if (!view) view = { name: ch.name || ch.title || '强化', levelText: '', rule: ch.rule || ch.desc || '', lineage: '', tags: [], iconIds: [], deltas: [], path: null };
+  const T = p26ViewText(view, lv, ch);
+  const G = p26DetailGeometry(w, h);
+  const { portrait, pad, top, contentBottom } = G;
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // 整页底：不透明深海色，完全替换战场，不是浮层
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#0a1620'); bg.addColorStop(0.55, '#08121a'); bg.addColorStop(1, '#050c12');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  // 顶部细金线 + 页眉
+  const ln = ctx.createLinearGradient(pad, 0, w - pad, 0);
+  ln.addColorStop(0, rgba(C.brass, 0.05)); ln.addColorStop(0.5, rgba(C.brass, 0.55)); ln.addColorStop(1, rgba(C.brass, 0.05));
+  ctx.fillStyle = ln; ctx.fillRect(pad, top, w - pad * 2, 1);
+  setFont(ctx, portrait ? 13 : 14, { weight: 600 });
+  ctx.fillStyle = rgba(C.brassHi, 0.9); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('潮涌三选一  ·  卡牌详情', pad, top + (portrait ? 26 : 30));
+  ctx.fillStyle = rgba(C.bone, 0.45); ctx.textAlign = 'right';
+  ctx.fillText('慢速展开已暂停，看完再选', w - pad, top + (portrait ? 26 : 30));
+
+  let y = top + (portrait ? 62 : 78);
+  // 图标 + 名称 + 等级
+  const iconR = portrait ? 34 : 42;
+  const ix = pad + iconR, iy = y + iconR;
+  ctx.beginPath(); ctx.arc(ix, iy, iconR, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(14,28,38,0.92)'; ctx.fill();
+  ctx.strokeStyle = rgba(C.brassHi, 0.55); ctx.lineWidth = 1.4; ctx.stroke();
+  // 图标：用当前牌 iconIds 首个（由 p26 自身资源绘制）
+  try {
+    const iid = (view.iconIds && view.iconIds[0]) || null;
+    const img = iid && game.images && game.images.get ? game.images.get(iid) : null;
+    if (img && img.width) { ctx.save(); ctx.beginPath(); ctx.arc(ix, iy, iconR - 5, 0, Math.PI * 2); ctx.clip(); const s = Math.min(img.width, img.height); ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, ix - iconR + 2, iy - iconR + 2, (iconR - 2) * 2, (iconR - 2) * 2); ctx.restore(); }
+  } catch (e) {  }
+  const tx = ix + iconR + (portrait ? 14 : 22);
+  const tw = w - pad - tx;
+  setFont(ctx, portrait ? 25 : Math.min(40, Math.max(30, w * 0.030)), { weight: 600 });
+  ctx.fillStyle = rgba(C.bone, 0.97); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(String(view.name || '强化'), tx, y + (portrait ? 26 : 34), tw);
+  setFont(ctx, portrait ? 13 : 17, { weight: 500 });
+  ctx.fillStyle = rgba(C.brassHi, 0.92);
+  const meta = [view.levelText || '', view.lineage || ''].filter(Boolean).join('  ·  ') || '本局强化';
+  ctx.fillText(meta, tx, y + (portrait ? 50 : 64), tw);
+  const tags = (view.tags || []).map((t) => (typeof t === 'string' ? t : (t && (t.text || t.label)) || '')).filter(Boolean).slice(0, 4).join(' / ');
+  if (tags) { setFont(ctx, portrait ? 11.5 : 13, { weight: 500 }); ctx.fillStyle = rgba(C.bone, 0.55); ctx.fillText(tags, tx, y + (portrait ? 70 : 88), tw); }
+  y += (portrait ? 96 : 112);
+  // 一句话效果
+  const bodyW = w - pad * 2;
+  setFont(ctx, portrait ? 16 : 22, { weight: 500 });
+  ctx.fillStyle = rgba(C.bone, 0.92); ctx.textAlign = 'left';
+  const ruleLines = p26WrapLines(ctx, T.rule, bodyW);
+  for (const lnTxt of ruleLines) { if (y > contentBottom - 40) break; ctx.fillText(lnTxt, pad, y); y += portrait ? 26 : 34; }
+  y += portrait ? 12 : 14;
+  // 具体数值 / 作用
+  const section = (title, lines, accent) => {
+    if (!lines.length || y > contentBottom - 30) return;
+    setFont(ctx, portrait ? 13.5 : 16, { weight: 600 }); ctx.fillStyle = rgba(accent || C.brassHi, 0.92);
+    ctx.fillText(title, pad, y); y += portrait ? 24 : 28;
+    setFont(ctx, portrait ? 14 : 19, { weight: 500 }); ctx.fillStyle = rgba(C.bone, 0.86);
+    for (const item of lines) {
+      for (const lnTxt of p26WrapLines(ctx, item, bodyW - 16)) {
+        if (y > contentBottom - 22) break;
+        ctx.fillStyle = rgba(C.brassHi, 0.75); ctx.fillText('·', pad + 2, y);
+        ctx.fillStyle = rgba(C.bone, 0.90); ctx.fillText(lnTxt, pad + 18, y);
+        y += portrait ? 23 : 28;
+      }
+      if (y > contentBottom - 22) break;
+    }
+    y += portrait ? 10 : 12;
+  };
+  section('具体效果', T.chips.length ? T.chips : [T.rule], null);
+  if (T.pathLine) section('路线 / 进化', [T.pathLine], C.brass);
+  // 底部按钮
+  const b = G.btns;
+  if (b.back) {
+    ctx.fillStyle = 'rgba(10,22,30,0.9)'; rr(ctx, b.back.x, b.back.y, b.back.w, b.back.h, 6); ctx.fill();
+    ctx.strokeStyle = rgba(C.bone, 0.32); ctx.lineWidth = 1.2; rr(ctx, b.back.x + 0.5, b.back.y + 0.5, b.back.w - 1, b.back.h - 1, 6); ctx.stroke();
+    setFont(ctx, portrait ? 15 : 17, { weight: 500 }); ctx.fillStyle = rgba(C.bone, 0.88); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('‹ 返回三选一', b.back.x + b.back.w / 2, b.back.y + b.back.h / 2 + 1);
+  }
+  if (b.pick) {
+    const st = (() => { try { return lv._cardState(D.idx); } catch (e) { return 'available'; } })();
+    const dis = st === 'locked' || st === 'evolved';
+    ctx.fillStyle = dis ? 'rgba(60,66,72,0.8)' : rgba(C.brassHi, 0.95); rr(ctx, b.pick.x, b.pick.y, b.pick.w, b.pick.h, 6); ctx.fill();
+    setFont(ctx, portrait ? 17 : 20, { weight: 600 }); ctx.fillStyle = dis ? 'rgba(200,200,200,0.6)' : '#0a141b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(dis ? (st === 'locked' ? '未满足条件' : '已进化') : '选择此牌  →', b.pick.x + b.pick.w / 2, b.pick.y + b.pick.h / 2 + 1);
+  }
+  ctx.restore();
+  D.rects = { back: b.back, pick: b.pick };
+  D.portrait = portrait;
 }
 
 function drawUpgradeCard(game, ctx, lv, i, ch, r, portrait, tiny) {
@@ -4115,6 +4299,7 @@ export function installP26() {
   LevelUp.prototype._hardClose = function p26LvHardClose() {
     if (this._p26game) this._p26game._p26Pick = false;
     this._p26Rects = null;
+    ui.upgradeDetail = null;
     return origLvHardClose.apply(this, arguments);
   };
 
@@ -4128,6 +4313,30 @@ export function installP26() {
     if (this.gate > 0) return -1;
     const R = this._p26Rects;
     const inR = (r) => !!r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+    const D = ui.upgradeDetail;
+    if (D && D.game === this._p26game && D.rects) {
+      if (inR(D.rects.back)) { ui.upgradeDetail = null; this._suppressTapUntil = now + 140; return -1; }
+      if (inR(D.rects.pick)) {
+        const k = D.idx, ck = this.choices && this.choices[k];
+        if (!ck) { ui.upgradeDetail = null; return -1; }
+        const stk = this._cardState(k);
+        if (stk === 'locked' || stk === 'evolved') { this.notice = stk === 'locked' ? '未满足进化条件' : '已进化 · 形态质变'; this.noticeT = 1.6; return -1; }
+        if (this.pickedSet.has(k) || ck.picked) { this.notice = '这张已选过 · 换个方向'; this.noticeT = 1.6; return -1; }
+        ui.upgradeDetail = null; this._suppressTapUntil = now + 140;
+        this._press = { idx: k, t: 0.1 };
+        return k;
+      }
+      return -1;
+    }
+    if (Array.isArray(R.detail)) {
+      for (let k = 0; k < R.detail.length; k++) {
+        if (inR(R.detail[k]) && this.choices && this.choices[k]) {
+          ui.upgradeDetail = { game: this._p26game, idx: k, rects: null };
+          this._suppressTapUntil = now + 160;
+          return -1;
+        }
+      }
+    }
     if (inR(R.reroll)) {
       const rr0 = this.reroll || {};
       if (this.picksLeft < this.picksRequired) { this.notice = '已选 1 张 · 本面板不能重抽'; this.noticeT = 1.8; return -1; }
@@ -4228,7 +4437,10 @@ export function installP26() {
       finally { lv.active = true; }
       if (failed) throw failed;
       if (g.scene === 'game' && lv.active && g._p26Pick) {
-        try { drawUpgradeStrip(g); }
+        try {
+          if (ui.upgradeDetail && ui.upgradeDetail.game === g) drawUpgradeDetailPage(g, ui.upgradeDetail);
+          else drawUpgradeStrip(g);
+        }
         catch (e) {
           try { console.error('[P26UI strip]', e); } catch (e2) { /* */ }
           lv.active = true;
