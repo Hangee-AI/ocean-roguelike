@@ -25,9 +25,9 @@ import { RunEvents } from './runEvents.js';
 
 
 const P18_NEW_WEAPON_TAG = {
-  trawl: '拖曳', depthcharge: '远投', whaleoil: '喷油',
-  cleaver: '蓄势', tether: '拖拽', ricochet: '连锁',
-  frostlance: '贯列', tidestele: '落碑',
+  trawl: '船尾拖网', depthcharge: '远距爆炸', whaleoil: '喷油减速',
+  cleaver: '近战横扫', tether: '钩索拉敌', ricochet: '弹射爆炸',
+  frostlance: '直线贯穿', tidestele: '范围减速',
 };
 
 const P18_NEW_WEAPON_PRIORITY = ['cleaver', 'tether', 'ricochet', 'frostlance', 'tidestele'];
@@ -119,26 +119,26 @@ const EVO_CHAIN = EVO_CHAINS;
 
 
 const WEAPON_CARD_RULE = {
-  broadside: '两舷齐射·炮口贴浪线',
-  lightning: '引雷点杀·水面导电',
-  lantern: '诱鱼灼烧·灯域点亮',
-  dolphin: '海豚补刀·追最近鱼',
-  whirlpool: '最密处聚怪·船底生涡',
-  charge: '突进撞开·冲出一道缺口',
-  frost: '船周减速·薄霜冻慢来敌',
-  mine: '船尾布雷·追兵撞上即爆',
-  beacon: '光柱扫射·沿线灼烧',
-  ballista: '船头破甲·重弩钻透硬壳',
-  whalesong: '推场解引信·鲸歌震开鱼群',
-  tentacle: '触手近防·贴船先挨一鞭',
-  trawl: '船尾拖网·一路兜住身后鱼',
-  depthcharge: '远投震爆·落远处最密鱼群',
-  whaleoil: '喷油待燃·泼油让鱼变慢',
-  cleaver: '蓄势横扫·冲刺追加回斩',
-  tether: '甩索钩鱼·拖着鱼撞鱼',
-  ricochet: '弹射烙印·带印死亡引爆',
-  frostlance: '船头贯列·直线穿透挂霜',
-  tidestele: '船头落碑·圈内拖慢再镇住',
+  broadside: '向左右两舷同时开炮，攻击船身两侧的敌人。',
+  lightning: '落雷劈最近的敌人，并在周围敌人之间连锁。',
+  lantern: '点亮船周吸引敌人靠近，并持续灼烧范围内的敌人。',
+  dolphin: '放出海豚追击最近的敌人并撕咬。',
+  whirlpool: '在敌人最密处生成漩涡，把周围的鱼往中心拖。',
+  charge: '船头向前突进，撞开沿途敌人并造成伤害。',
+  frost: '降低船边水温，持续减速并伤害靠近的敌人。',
+  mine: '在船尾丢下水雷，敌人撞上就爆炸。',
+  beacon: '发射一道旋转光柱，扫到的敌人受到灼烧。',
+  ballista: '向船头前方发射重弩，贯穿一列敌人并破甲。',
+  whalesong: '从船底发出声波，震开周围敌人并拆除河豚引信。',
+  tentacle: '触手抽打贴近船身的敌人。',
+  trawl: '拖网跟在船尾网住鱼群，网里够多时收拢拉向网心。',
+  depthcharge: '向船头前方最密的敌群投深水炸弹，延迟后范围爆炸。',
+  whaleoil: '向船头前方喷鲸油，减速油里的敌人；升级后油膜会被点燃。',
+  cleaver: '横扫船头前方的敌人；冲刺后追加一次回斩。',
+  tether: '甩出钩索把敌人拉到船前；被钩住的敌人更易受伤。',
+  ricochet: '掷出回旋刃在敌人间弹射；被标记的敌人死亡时爆炸。',
+  frostlance: '向船头前方发射冰铳，贯穿一条直线上的敌人并减速。',
+  tidestele: '在船头砸下镇潮碑：范围内敌人减速，碑碎时短暂冻结。',
 };
 
 const PASSIVE_IDS = new Set(['sail', 'compass', 'ram', 'net', 'school', 'tide', 'keel', 'loader', 'ember', 'undertow', 'barnacle']);
@@ -147,51 +147,50 @@ const SUMMON_IDS = new Set(['dolphin', 'tentacle']);
 // P24-CARDUI v2：一句话规则只写行为不写数值；数值统一进下方「旧→新」chips。
 const CARD_V2_RULE = {
   ...WEAPON_CARD_RULE,
-  whirlpool: '在最密处聚怪，船底生涡，把鱼群往涡心拖拽。',
-  sail: '升帆吃风，船身更轻，冲刺回转更快。',
-  compass: '罗盘不指北，把感电的连锁往更远处推。',
-  ram: '船头装撞角，冲撞时把鱼撞开并打湿。',
-  net: '油网缠住油污与燃烧的鱼，让火借道烧开。',
-  school: '召唤物跟着鱼群围猎，咬中就把鱼打湿。',
-  tide: '潮汐共鸣把涡域、寒潮与湿身一起推向深处。',
-  keel: '破浪龙骨让冲撞更重，也更容易碾碎冻鱼。',
-  loader: '击沉鱼群就回填下一轮，让舷炮少等半拍。',
-  ember: '燃烧的鱼会把火星借给附近的鱼。',
-  undertow: '冲刺落点留下暗流，把周围鱼群往中心拖。',
-  barnacle: '撞上来的鱼被藤壶拖慢，还会更容易受伤。',
-  repair: '立刻修补船体，清掉毒与电。',
-  repair2: '抢修船体，并短暂无敌护住船身。',
-  repair3: '补充船体，并立刻清空冲刺冷却。',
+  sail: '提高船速，冲刺回转更快。',
+  compass: '扩大落雷的连锁范围。',
+  ram: '撞击敌人时造成额外伤害和击退，并让敌人变湿。',
+  net: '减速踩到油污或着火的敌人，并提高燃烧伤害。',
+  school: '提高召唤物伤害，命中时让敌人变湿。',
+  tide: '增强漩涡、寒潮和湿身效果。',
+  keel: '提高冲撞伤害和对冻结敌人的伤害。',
+  loader: '舷炮每击沉敌人，就缩短下一轮装填时间。',
+  ember: '着火的敌人会点燃附近的敌人。',
+  undertow: '冲刺落点留下暗流，把周围敌人往中心拖。',
+  barnacle: '撞上船的敌人会被减速并承受更多伤害。',
+  repair: '立刻回复船体，并清除中毒和感电。',
+  repair2: '回复少量船体，并短暂无敌。',
+  repair3: '回复少量船体，并立刻刷新冲刺。',
 };
 
 const CARD_V2_EVO_RULE = {
-  evolveBroadside: '两舷扇形连发，炮弹引燃油污，炸开一整片火墙。',
-  evolveBroadsideBranch: '压成双舷重炮，重弹贯穿鱼群，震湿点燃并掀开水墙。',
-  evolveWhirlpool: '漩涡不再消失，持续打湿周围鱼群，接雷接冰。',
-  evolveLightning: '落雷会自己找目标，湿身目标还会额外导电。',
-  evolveFrost: '寒潮再扩一圈，湿身鱼群更快被冻结。',
-  evolveTentacle: '触手再多一条，抽打更重并主动把鱼拖向船底。',
-  evolveMine: '水雷连环引爆，船尾拖出一条会炸的油路。',
-  evolveMineBranch: '把雷抛到船头最密的鱼群，震湿拖慢再交给电与冰。',
-  evolveBeacon: '双光束交叉扫海，照到的地方只剩焦痕。',
-  evolveBeaconBranch: '独塔只咬最密的一团鱼，照得更远烧得更狠，背后留盲区。',
-  evolveCharge: '冲角把船变成会回头的炮弹，碾碎冻结目标。',
-  evolveChargeBranch: '撞到鱼便借浪回旋，沿来路再犁一遍。',
-  evolveDolphin: '一头海豚变成一群，整片海面都替你冲锋。',
-  evolveDolphinBranch: '海豚伏在船头弩轨，对准鱼列直线穿刺。',
-  evolveBallista: '船首重弩成扇展开，硬壳也挡不住。',
-  evolveBallistaBranch: '只把一发重弩留给最有价值的目标，贯穿并钉住它。',
-  evolveWhalesong: '声波向心收拢普通鱼群，把饵鱼押到炮口前。',
-  evolveWhalesongBranch: '声波改为向心聚怪，把普通鱼群收拢到船周。',
-  evolveTrawl: '网口张到船身两侧，兜住的鱼被一路拖回网心。',
-  evolveDepthcharge: '两枚深弹一前一后砸进海里，整片海面从底下掀开。',
-  evolveWhaleoil: '鲸油泼得更远，海面浮起两片黑亮油膜，只等一点火星。',
-  evolveCleaver: '斧势蓄满时一圈回澜扫开，把前方鱼群犁成两半。',
-  evolveTether: '两条钩索绕船绞紧，把被拖的鱼群撞成一团。',
-  evolveRicochet: '双刃交替回旋，潮印连成一片并点燃油污。',
-  evolveLantern: '灯域再扩一圈、灼烧更重，内圈常明把整团鱼锁在灯火里。',
-  evolveFrostlance: '冰芯贯穿整列鱼群，命中处炸开碎冰圈，把周围一起挂霜。',
-  evolveTidestele: '船头左右并落双碑，碑圈更大，碎碑时把挂霜的鱼直接冻住。',
+  evolveBroadside: '每舷扇形连发，炮弹点燃敌人和油污，引发范围爆燃。',
+  evolveBroadsideBranch: '只向敌人多的一侧发射穿透重炮，命中后震湿并点燃。',
+  evolveWhirlpool: '漩涡不再消失，持续打湿并聚拢周围的敌人。',
+  evolveLightning: '落雷数量增加并自动追击敌人；感电的敌人会额外传导。',
+  evolveFrost: '寒潮范围更大，被水打湿的敌人更快冻结。',
+  evolveTentacle: '增加一条触手，伤害更高，并把敌人拖向船底。',
+  evolveMine: '水雷会连环爆炸，船尾留下一条可被引爆的油路。',
+  evolveMineBranch: '把水雷投到船头最密的敌群，爆炸后震湿、减速并留油。',
+  evolveBeacon: '两道光束交叉扫射，持续灼烧被照到的敌人。',
+  evolveBeaconBranch: '光柱只照最密的一团敌人，更远更痛，但背面照不到。',
+  evolveCharge: '冲撞后自动调头再撞一次，能碾碎被冻结的敌人。',
+  evolveChargeBranch: '撞到敌人后沿来路回旋，再冲一遍。',
+  evolveDolphin: '海豚数量增加，一起追击附近的敌人。',
+  evolveDolphinBranch: '海豚改为沿船头方向直线穿刺敌人。',
+  evolveBallista: '船首重弩一次扇形射出多支，穿透更多敌人。',
+  evolveBallistaBranch: '只发射一发重弩，穿透并钉住最强的目标。',
+  evolveWhalesong: '声波把附近的普通敌人吸向中心，集中清理。',
+  evolveWhalesongBranch: '声波把普通敌人拉到船边，方便炮火集火。',
+  evolveTrawl: '网口扩大到船身两侧，网住的敌人被拖向网心。',
+  evolveDepthcharge: '连续投下两枚深弹，造成两次大范围爆炸。',
+  evolveWhaleoil: '喷油距离更远，留下两片油膜，遇到火会引爆。',
+  evolveCleaver: '斧势蓄满时扫出一圈，劈开前方所有敌人。',
+  evolveTether: '两条钩索绕船收紧，把钩住的敌人撞在一起。',
+  evolveRicochet: '双刃交替弹射，给更多敌人挂上标记并点燃油污。',
+  evolveLantern: '灯的范围和灼烧伤害提高，内圈持续吸引敌人。',
+  evolveFrostlance: '冰铳贯穿整列敌人，命中点爆开冰圈并减速周围。',
+  evolveTidestele: '船头左右各落一块碑，范围更大，碎碑时冻结周围敌人。',
 };
 
 const CARD_V2_ICON = {
@@ -1090,7 +1089,7 @@ export class LevelUp {
       const stripped = this._stripNums(d);
       if (stripped && stripped.length >= 4) return stripped;
       if (evo && evo.lore) return evo.lore;
-      return '形态质变，改变整条攻击链。';
+      return '改变攻击方式，整体变强。';
     }
     const id = ch.kind || ch.id || '';
     if (CARD_V2_RULE[id]) return CARD_V2_RULE[id];
@@ -1360,8 +1359,8 @@ export class LevelUp {
       lineage = `${wName(weaponId)}${partner ? ` × ${wName(partner)}` : ''} · ${met ? '已满足' : '未满足'}`;
     } else if (kind === 'weapon' || kind === 'summon' || kind === 'passive') {
       const cur = W ? (W[id] | 0) : 0;
-      if (!levelText || levelText === '消耗品') levelText = cur > 0 ? `Lv${cur} → Lv${cur + 1}` : '获得新武装';
-      lineage = cur > 0 ? `${name} Lv${cur} → Lv${cur + 1} · 补强` : `${name} · 新武装`;
+      if (!levelText || levelText === '消耗品') levelText = cur > 0 ? `Lv${cur} → Lv${cur + 1}` : '新武器';
+      lineage = cur > 0 ? `${name} Lv${cur} → Lv${cur + 1} · 升级` : `${name} · 新武器`;
     } else if (kind === 'item') {
       levelText = '消耗品';
       lineage = '补给 · 立刻生效';

@@ -31,45 +31,27 @@ export class Camera {
   }
 
   addShake(amount) {
-    const caps = (CONFIG.feedback && CONFIG.feedback.caps) || {};
-    const max = caps.screenShake || 16;
-    const scaled = Math.max(0, amount * (this.shakeScale == null ? 1 : this.shakeScale));
-    this.shake = Math.min(max, Math.max(this.shake, scaled));
+    // 全模式永久关闭相机抖动：攻击/命中/技能都不再抽动画面。
+    this.shake = 0;
   }
 
   
   addKick(dx, dy, amount) {
-    const k = this.shakeScale == null ? 1 : this.shakeScale;
-    if (k <= 0) return;
-    const cap = (CONFIG.feedback && CONFIG.feedback.caps && CONFIG.feedback.caps.kick) || 4;
-    const d = Math.hypot(dx, dy) || 1;
-    const add = amount * k;
-    this.kickX = Math.max(-cap, Math.min(cap, this.kickX + (dx / d) * add));
-    this.kickY = Math.max(-cap, Math.min(cap, this.kickY + (dy / d) * add));
+    this.kickX = 0;
+    this.kickY = 0;
   }
 
   
   punch(amount) {
-    const k = this.shakeScale == null ? 1 : this.shakeScale;
-    if (k <= 0) return;
-    const cap = (CONFIG.feedback && CONFIG.feedback.caps && CONFIG.feedback.caps.punch) || 0.08;
-    this.punchK = Math.max(-cap, Math.min(cap, this.punchK + amount * k));
+    this.punchK = 0;
   }
 
   update(dt) {
-    
-    if (this.shake > 0.1) {
-      this.shake *= Math.exp(-dt * 7);
-    } else {
-      this.shake = 0;
-    }
-    const kd = Math.exp(-dt * (CONFIG.camera.kickDamp || 16));
-    this.kickX *= kd;
-    this.kickY *= kd;
-    if (Math.abs(this.kickX) < 0.05) this.kickX = 0;
-    if (Math.abs(this.kickY) < 0.05) this.kickY = 0;
-    if (Math.abs(this.punchK) > 0.0001) this.punchK *= Math.exp(-dt * 11);
-    else this.punchK = 0;
+    // 画面位置只跟船平滑跟随；任何抖动/顶推/缩放冲击都保持为 0。
+    this.shake = 0;
+    this.kickX = 0;
+    this.kickY = 0;
+    this.punchK = 0;
   }
 
   follow(dt, target) {

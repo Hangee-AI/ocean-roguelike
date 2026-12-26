@@ -197,19 +197,21 @@ def setup_screen(page, screen: str):
     if screen == "menu":
         page.evaluate("""() => {
           const g = window.__game;
-          g.scene = 'menu';
+          if (g.scene !== 'menu') g._toMenu();
           g.menu._closeModals && g.menu._closeModals();
           g.menu.showShipyard = false; g.menu.showCodex = false;
           g.menu.time = 4; g.menu.bg._artAt = 0;
+          if (window.__P26) window.__P26.home();
           g.render(); g.render();
         }""")
     elif screen == "shipyard":
         page.evaluate("""() => {
           const g = window.__game;
-          g.scene = 'menu';
+          if (g.scene !== 'menu') g._toMenu();
           g.menu._closeModals && g.menu._closeModals('showShipyard');
-          g.menu.showShipyard = true;
+          g.menu.showShipyard = false; g.menu.showCodex = false;
           g.menu.time = 4; g.menu.bg._artAt = 0;
+          if (window.__P26) window.__P26.go('dock');
           g.render(); g.render();
         }""")
     elif screen == "codex":
@@ -218,12 +220,8 @@ def setup_screen(page, screen: str):
           if (g.scene !== 'menu') g._toMenu();
           g.menu._closeModals && g.menu._closeModals('showCodex');
           g.menu.showShipyard = false; g.menu.showMore = false;
-          g.menu.codexTab = 0;
-          g.menu._codexScroll = 0; g.menu._codexVel = 0;
-          g.menu._codexOpen = null; g.menu._codexOpenK = 0; g.menu._codexDrawerDy = 0;
-          try { g.menu.career = g.menu.career || {}; g.menu.career.seenAll = true; g.menu.career.seenW = []; g.menu.career.seenE = []; } catch (e) {}
-          g.menu.showCodex = true;
           g.menu.time = 4; g.menu.bg._artAt = 0;
+          if (window.__P26) window.__P26.go('codex');
           g.render(); g.render();
         }""")
     elif screen == "worldmap":
@@ -231,10 +229,9 @@ def setup_screen(page, screen: str):
           const g = window.__game;
           if (g.scene !== 'menu') g._toMenu();
           g.menu._closeModals && g.menu._closeModals();
-          g.menu.showShipyard = false;
-          g.enterWorld();
-          if (g.world.storyCard) g.world._closeStory(true);
-          g.world.time = 0.5;
+          g.menu.showShipyard = false; g.menu.showCodex = false;
+          g.menu.time = 4; g.menu.bg._artAt = 0;
+          if (window.__P26) window.__P26.go('chart');
           g.render(); g.render();
         }""")
     elif screen == "hud":
@@ -267,6 +264,7 @@ def setup_screen(page, screen: str):
             picks: 1, evolved: g._evolvedMap ? g._evolvedMap(p) : {}, kind: 'level',
           });
           g.levelup.gate = 0; g.levelup.time = 2;
+          if (window.__P26) g._p26Pick = true;
           g.render(); g.render();
         }""")
     elif screen == "result":
@@ -338,15 +336,18 @@ def collect_case(browser, base, screen, vp_name, vp, out_path, inject=None):
     page.add_init_script(PRNG_JS)
     page.goto(f"{base}/preview.html?seed=scan0&tlm=off", wait_until="load")
     page.wait_for_function("window.__game && window.__game._worldReady", timeout=120000)
+    page.wait_for_function("window.__P26 && window.__P26.ui", timeout=20000)
     page.add_style_tag(content="#hud,#__err{display:none!important}")
     setup_screen(page, screen)
     if inject:
         page.evaluate("""(kind) => {
           const g = window.__game;
           if (kind === 'title-shift') {
-            if (g.scene !== 'menu') { g.scene = 'menu'; g.menu._closeModals && g.menu._closeModals(); g.menu.showShipyard = false; }
+            if (g.scene !== 'menu') { g._toMenu(); g.menu._closeModals && g.menu._closeModals(); g.menu.showShipyard = false; }
+            if (window.__P26) window.__P26.home();
             g.menu.time = 4; g.menu.bg._artAt = 0;
-            g.menu._titlePos.x += 48;
+            if (window.__P26) window.__P26.ui.titleShiftX = 48;
+            else if (g.menu._titlePos) g.menu._titlePos.x += 48;
             g.render();
           } else if (kind === 'hud-banner') {
             const ctx = g.ctx;

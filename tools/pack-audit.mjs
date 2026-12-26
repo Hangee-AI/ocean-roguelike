@@ -173,7 +173,10 @@ for (const f of splitFiles) {
   //   assets/art/code/p25*.js（P25 逻辑）与 assets/art/p25/*（P25 贴图，运行时由 p25*.js 引用），不属于首屏包。
   const p25Dynamic = /assets\/art\/code\/p25\.js/.test(jsText['game.js'] || '');
   const p25Refs = p25Dynamic && (f.rel.startsWith('assets/art/code/p25') || f.rel.startsWith('assets/art/p25/'));
-  const lazyByDesign = f.rel.startsWith('assets/art/licenses/') || f.rel.startsWith('assets/art/p20/atlas/') || p25Refs;
+  // P26 整页 UI 同样在 assets/art 分包，根 game.js 动态 import p26.js → p26ui.js，不占首屏包。
+  const p26Dynamic = /assets\/art\/code\/p26\.js/.test(jsText['game.js'] || '');
+  const p26Refs = p26Dynamic && f.rel.startsWith('assets/art/code/p26');
+  const lazyByDesign = f.rel.startsWith('assets/art/licenses/') || f.rel.startsWith('assets/art/p20/atlas/') || p25Refs || p26Refs;
   if (!sets.lazyPaths.has(f.rel) && !lazyByDesign) splitIssues.push(`分包候选未被 LAZY_SPRITES 懒加载：${f.rel}`);
   if (sets.eager.includes(f.rel)) splitIssues.push(`分包候选出现在首屏加载表：${f.rel}`);
 }
