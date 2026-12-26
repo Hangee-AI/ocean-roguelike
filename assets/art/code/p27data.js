@@ -16,6 +16,7 @@ import { SHIP_MASTERY, MASTERY_MAX } from '../../../js/mastery.js';
 import { registerArchiveIds } from '../../../js/archive.js';
 import { ANOMALIES, ANOMALY_ORDER, anomalyCodexKey } from '../../../js/anomalies.js';
 import { BOSS_PHASE2 } from '../../../js/bossPhase2.js';
+import { KIND_LOOK, KIND_ASPECT } from '../../../js/fauna.js';
 
 export const P27_REGIONS = ['mirror', 'ember'];
 export const P27_SHIPS = ['ship_mirror', 'ship_ember'];
@@ -145,6 +146,9 @@ for (const id of P27_ENEMIES) {
   if (!FISH_ORDER.includes(id)) FISH_ORDER.push(id);
   FISH[id] = { name: d.name, img: `p27Fish_${id}`, art: `p27Fish_${id}`, role: d.role, bio: d.bio, tip: d.tip };
   CONFIG.fish.kinds[id] = { name: d.name, w: d.w.slice(), radius: d.radius, hp: d.hp, speed: d.speed, dmg: d.dmg, xp: d.xp, p27: id, biome: d.biome, tip: d.tip };
+  // 成品立绘接入：让 FishSchool 走 p27Fish_<id> 真图（assets/art/p27/enemy/*.png）
+  KIND_LOOK[id] = { art: `p27Fish_${id}`, scale: 1.1, span: 6.0, accent: d.color || '#9fd8ea', pose: 'flex' };
+  KIND_ASPECT[id] = 1.15;
 }
 for (const id of P27_ELITES) {
   const d = P27_ELITE_DEFS[id];
@@ -428,10 +432,11 @@ if (!BLUEPRINT_IDS.includes('weapon_mirrorcannon')) BLUEPRINT_IDS.push('weapon_m
 P27_DATA.counts = {
   regions: REGION_ORDER.length, bosses: BOSS_ORDER.length, ships: CONFIG.ships.length,
   activeWeapons: WEAPON_ORDER.filter((id) => !(CONFIG.buildFocus.passives || []).includes(id)).length,
-  passives: PASSIVE_ORDER.length, evolutions: EVOLUTIONS.length, items: ITEM_ORDER.length,
+  passives: PASSIVE_ORDER.length, evolutions: EVOLUTIONS.length, relics: ITEM_ORDER.length,
   contracts: CONTRACT_ORDER.length, enemies: Object.keys(CONFIG.fish.kinds).length,
   elites: P27_ELITES.length, affixes: Object.keys(CONFIG.fish.affixes).length,
   anomalies: ANOMALY_ORDER.length, achievements: ACHIEVEMENTS.length, journal: JOURNAL.length,
-  events: EV.kinds.length,
+  // 事件链：一条链 = 至少 2 个有因果/顺序关系的可玩事件（P27 四条新链各三幕）
+  eventChains: EV_STARTS.length, eventKinds: EV.kinds.length,
 };
 export { EV_STARTS, ACH_DEFS };

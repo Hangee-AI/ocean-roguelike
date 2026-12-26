@@ -6,6 +6,7 @@ import { Ship } from '../../../js/ship.js';
 import { Menu } from '../../../js/menu.js';
 import { WorldSave } from '../../../js/worldsave.js';
 import { MapGen } from '../../../js/mapgen.js';
+import { readStored } from '../../../js/storage.js';
 import { P27_ART } from './p27art.js';
 import { P27_REGIONS, P27_SHIPS } from './p27data.js';
 
@@ -24,14 +25,33 @@ export function p27RegionOf(g) {
   return null;
 }
 
-// ── 图像：所有 P27 资产由 Canvas 矢量现画，挂到 Images.get 回退；有同名真图时真图优先 ──
+// ── P27 成品 PNG 资源表（分包 assets/art/p27）：新船、新敌鱼、精英、Boss、环境物件 ──
+const P27_PNG = {};
+for (const k of ['mirrorship', 'embership']) for (const st of [1, 2, 3]) P27_PNG[`p24Ship_${k}_s${st}`] = `assets/art/p27/ship/ship_${k}_s${st}.png`;
+for (const id of ['twinEcho', 'prismRay', 'mirrorShell', 'echoFish', 'zoneAnchor', 'mirrorDart', 'oilSac', 'lavaShell', 'steamWisp', 'ventGuard', 'fuseEel', 'slagRoller']) P27_PNG[`p27Fish_${id}`] = `assets/art/p27/enemy/${id}.png`;
+for (const id of ['mirrorPriest', 'mirrorHunter', 'forgeWarden', 'emberRay']) P27_PNG[`p27Elite_${id}`] = `assets/art/p27/enemy/${id}.png`;
+P27_PNG.p24Boss_mirror = 'assets/art/p27/boss/boss_mirror.png';
+P27_PNG.p24Boss_mirror_p2 = 'assets/art/p27/boss/boss_mirror.png';
+P27_PNG.p24Boss_ember = 'assets/art/p27/boss/boss_ember.png';
+P27_PNG.p24Boss_ember_p2 = 'assets/art/p27/boss/boss_ember.png';
+P27_PNG.p27Env_reef = 'assets/art/p27/enemy/reefCrystal.png';
+P27_PNG.p27Env_vent = 'assets/art/p27/env/env_vent.png';
+P27_PNG.p27Env_oil = 'assets/art/p27/env/env_oil.png';
+const P27_PNG_IDS = Object.keys(P27_PNG);
+
+// ── 图像：有成品 PNG 的走真图；其余 P27 图标/海图由 Canvas 矢量现画并挂到 Images.get 回退 ──
 function installArt() {
   const origGet = Images.prototype.get;
   Images.prototype.get = function p27Get(id) {
     const hit = origGet.call(this, id);
     if (hit) return hit;
-    // 新船用成品立绘（与旧船同精度同视角）；未加载完成时返回 null 等待真图，不缓存矢量占位
-    if (/^p24Ship_(mirrorship|embership)_s[123]$/.test(id)) return null;
+    // 有成品 PNG 的资源（新船/新敌鱼/精英/Boss/环境物件）：按需加载并返回 null 等待真图，绝不缓存矢量占位
+    const png = P27_PNG[id];
+    if (png) {
+      this._p27LoadSet = this._p27LoadSet || {};
+      if (!this._p27LoadSet[id]) { this._p27LoadSet[id] = 1; try { this.load(id, png); } catch (e) {  } }
+      return null;
+    }
     try {
       const c = P27_ART.build(id);
       if (c && c.width) { c.__ready = true; this._imgs[id] = c; return c; }
@@ -41,12 +61,13 @@ function installArt() {
   const origLoadAll = Images.prototype.loadAll;
   Images.prototype.loadAll = function p27LoadAll() {
     const r = origLoadAll.apply(this, arguments);
-    // 新船成品立绘三阶全部走真图
-    for (const k of ['mirrorship', 'embership']) for (const st of [1, 2, 3]) {
-      try { this.load(`p24Ship_${k}_s${st}`, `assets/art/p27/ship/ship_${k}_s${st}.png`); } catch (e) {  }
+    // 预热全部 P27 成品 PNG（分包内，按需加载）
+    this._p27LoadSet = this._p27LoadSet || {};
+    for (const id of P27_PNG_IDS) {
+      try { if (!this._imgs[id]) { this._p27LoadSet[id] = 1; this.load(id, P27_PNG[id]); } } catch (e) {  }
     }
     // 预热最常用的 P27 矢量图像，避免首帧缺图
-    for (const id of ['p27Fish_twinEcho', 'p27Fish_oilSac', 'mapMirror', 'mapEmber', 'mirrorcannon', 'moltencannon']) {
+    for (const id of ['mapMirror', 'mapEmber', 'mirrorcannon', 'moltencannon']) {
       try { if (!this._imgs[id]) { const c = P27_ART.build(id); if (c) { c.__ready = true; this._imgs[id] = c; } } } catch (e) {  }
     }
     return r;
@@ -129,7 +150,54 @@ function installAudio() {
   };
 }
 
-// ── 新船渲染 + 船坞/模式全解锁试玩 ──
+// ── 解锁节奏（P27.1-04）：默认按存档局数推进；全解锁只认独立测试开关 ?p27=all / ?unlock=all ──
+const P27_ALL_MAPS = ['lagoon', 'strait', 'isles', 'abyss', 'vortex', 'guixu', 'mirror', 'ember'];
+const P27_ALL_SHIPS = ['sail', 'ram', 'lantern', 'ship_icebreaker', 'ship_fisher', 'ship_tidesong', 'ship_whalebone', 'ship_mirror', 'ship_ember'];
+const P27_EARLY_MODES = ['solo', 'coop', 'endless', 'boss_rush'];
+export function p27TestAll() {
+  try {
+    if (typeof window === 'undefined') return false;
+    if (/[?&](p27=all|unlock=all)(&|$)/.test(window.location.search || '')) return true;
+    if (window.sessionStorage && window.sessionStorage.getItem('p27_test_all') === '1') return true;
+  } catch (e) {  }
+  return false;
+}
+export function p27RunsDone() {
+  try {
+    const raw = readStored('nuchaogufan_archive_v1', '');
+    if (!raw) return 0;
+    const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return Math.max(0, (d && d.runs) | 0);
+  } catch (e) { return 0; }
+}
+export function p27UnlockPlan(runs = p27RunsDone()) {
+  const testAll = p27TestAll();
+  if (testAll) return { runs, testAll, maps: [...P27_ALL_MAPS], ships: [...P27_ALL_SHIPS], modes: 'all' };
+  const maps = runs >= 9 ? P27_ALL_MAPS.slice(0, 8)
+    : runs >= 6 ? ['lagoon', 'mirror', 'ember', 'strait', 'isles', 'abyss', 'vortex']
+    : runs >= 3 ? ['lagoon', 'mirror', 'ember', 'strait', 'isles']
+    : ['lagoon', 'mirror', 'ember'];
+  const ships = runs >= 7 ? P27_ALL_SHIPS.slice(0, 9)
+    : runs >= 5 ? ['sail', 'ship_mirror', 'ship_ember', 'ram', 'lantern', 'ship_icebreaker', 'ship_fisher']
+    : runs >= 3 ? ['sail', 'ship_mirror', 'ship_ember', 'ram', 'lantern', 'ship_icebreaker']
+    : ['sail', 'ship_mirror', 'ship_ember'];
+  return { runs, testAll, maps, ships, modes: runs >= 3 ? 'all' : P27_EARLY_MODES.slice(0, 4) };
+}
+function p27ShipHint(id) {
+  if (id === 'ship_fisher') return '完成 5 局后解锁';
+  if (id === 'ship_tidesong' || id === 'ship_whalebone') return '完成 7 局后解锁';
+  return '完成 3 局后解锁';
+}
+export function p27RefreshMenuCaches() {
+  try {
+    const g = typeof window !== 'undefined' ? window.__game : null;
+    const m = g && g.menu; if (!m) return;
+    m._shipRosterCache = null; m._shipRoster = null;
+    if (m._shipListCache) m._shipListCache = null;
+  } catch (e) {  }
+}
+
+// ── 新船渲染 + 船坞/模式解锁节奏 ──
 function p27ShipLabel(shipId) {
   if (shipId === 'ship_mirror') return { kind: 'mirrorship', name: '照影号' };
   if (shipId === 'ship_ember') return { kind: 'embership', name: '铸潮号' };
@@ -165,46 +233,58 @@ function installShipsAndUnlock() {
   Menu.prototype._buildShipRoster = function p27Roster() {
     const list = origRoster.apply(this, arguments);
     try {
+      const plan = p27UnlockPlan();
+      const allow = new Set(plan.ships);
       for (const s of list) {
-        if (s && P27_SHIPS.includes(s.id)) { s.owned = true; s.selectable = true; s.unlock = '试玩全解锁'; s.unlockInfo = { owned: true, condition: '试玩全解锁', progress: '' }; }
+        if (!s) continue;
+        s.owned = allow.has(s.id);
+        s.selectable = s.owned;
+        s.unlock = s.owned ? (plan.testAll ? '试玩全解锁' : '已解锁') : p27ShipHint(s.id);
+        s.unlockInfo = { owned: s.owned, unlocked: s.owned, condition: s.unlock, progress: s.owned ? '已解锁' : '' };
       }
-      // P27-05：9 艘船全部可自选，不再因旧进度锁死
-      for (const s of list) { if (s) { s.owned = true; s.selectable = true; if (s.unlock === '未解锁') s.unlock = '试玩全解锁'; } }
     } catch (e) {  }
     return list;
   };
   const origUnlock = Menu.prototype._shipUnlockInfo;
   Menu.prototype._shipUnlockInfo = function p27Unlock(ship) {
-    if (ship && P27_SHIPS.includes(ship.id)) return { owned: true, unlocked: true, condition: '试玩全解锁', progress: '已拥有' };
-    try { const r = origUnlock.apply(this, arguments); if (r) return { ...r, owned: true, unlocked: true, condition: r.condition || '试玩全解锁' }; return r; } catch (e) { return { owned: true, unlocked: true, condition: '试玩全解锁', progress: '' }; }
+    try {
+      const plan = p27UnlockPlan();
+      const id = ship && ship.id;
+      if (id && plan.ships.includes(id)) return { owned: true, unlocked: true, condition: plan.testAll ? '试玩全解锁' : '已解锁', progress: '已解锁' };
+      return { owned: false, unlocked: false, condition: p27ShipHint(id), progress: '未解锁', ratio: 0 };
+    } catch (e) { return origUnlock.apply(this, arguments); }
   };
   if (Menu.prototype._modeEntryState) {
     const origMode = Menu.prototype._modeEntryState;
     Menu.prototype._modeEntryState = function p27ModeState(id) {
       let r = null;
       try { r = origMode.apply(this, arguments); } catch (e) {  }
-      return { ...(r || {}), unlocked: true, locked: false, condition: r && r.condition || '试玩全解锁' };
+      try {
+        const plan = p27UnlockPlan();
+        if (plan.modes === 'all' || plan.modes.includes(id)) {
+          if (id === 'daily_tide' && r && r.unlocked === false) return r; // 每日潮汛保留自身时间门
+          return { ...(r || {}), unlocked: true, locked: false, condition: r && r.condition || (plan.testAll ? '试玩全解锁' : '默认开放') };
+        }
+        return { ...(r || {}), unlocked: false, locked: true, condition: '完成 3 局后解锁', progress: `${plan.runs}/3` };
+      } catch (e) { return r; }
     };
   }
+  p27RefreshMenuCaches();
 }
 
-// ── 存档：8 海全开 + 入口 ──
+// ── 存档：按局数解锁海域（默认不是全解锁）──
 export function p27EnsureRegions(ws) {
   try {
     const d = ws && ws.data; if (!d) return;
     if (!d.regions) d.regions = {};
-    for (const id of P27_REGIONS) {
-      if (!d.regions[id]) d.regions[id] = { state: 'located', progress: 0, cleared: false, boss: false, firstClear: false, clears: 0 };
-      else {
-        if (d.regions[id].state === 'unknown') d.regions[id].state = 'located';
-        if (d.regions[id].state === 'hidden') d.regions[id].state = 'located';
-      }
+    const plan = p27UnlockPlan();
+    let changed = false;
+    for (const id of plan.maps) {
+      if (!d.regions[id]) { d.regions[id] = { state: 'located', progress: 0, cleared: false, boss: false, firstClear: false, clears: 0 }; changed = true; }
+      else if (d.regions[id].state === 'unknown' || d.regions[id].state === 'hidden') { d.regions[id].state = 'located'; changed = true; }
     }
-    // 既有 6 海也全部可进入（试玩全解锁）
-    for (const id of ['lagoon', 'strait', 'abyss', 'vortex', 'isles', 'guixu']) {
-      if (!d.regions[id]) d.regions[id] = { state: 'located', progress: 0, cleared: false, boss: false, firstClear: false, clears: 0 };
-      else if (d.regions[id].state === 'unknown' || d.regions[id].state === 'hidden') d.regions[id].state = 'located';
-    }
+    // 不降级旧存档已解锁的海域；只补本阶段应开放的海域
+    if (changed && ws.save) ws.save();
   } catch (e) {  }
 }
 function installWorldSave() {
@@ -216,24 +296,22 @@ function installWorldSave() {
   };
   const origRegion = WorldSave.prototype.region;
   WorldSave.prototype.region = function p27Region(id) {
-    let r = origRegion.call(this, id);
-    if (P27_REGIONS.includes(id)) {
-      p27EnsureRegions(this);
-      r = this.data && this.data.regions ? this.data.regions[id] : r;
-      if (r && r.state === 'unknown') r.state = 'located';
-    }
-    return r;
+    p27EnsureRegions(this);
+    return origRegion.call(this, id);
   };
   const origLaunch = WorldSave.prototype.isLaunchable;
   WorldSave.prototype.isLaunchable = function p27Launchable(id) {
-    if (P27_REGIONS.includes(id) || ['lagoon', 'strait', 'abyss', 'vortex', 'isles', 'guixu'].includes(id)) {
-      p27EnsureRegions(this);
-      return true;
+    p27EnsureRegions(this);
+    const r = origRegion.call(this, id);
+    if (!r || r.state === 'unknown') return false;
+    if (P27_REGIONS.includes(id) || P27_ALL_MAPS.includes(id)) {
+      return p27UnlockPlan().maps.includes(id);
     }
     return origLaunch.apply(this, arguments);
   };
 }
 
+// ── 地图生成：mirror 用 guixu 地貌换镜面生态；ember 用 vortex 地貌换熔潮生态 ──
 // ── 地图生成：mirror 用 guixu 地貌换镜面生态；ember 用 vortex 地貌换熔潮生态 ──
 function installMapGen() {
   const origGen = MapGen.prototype._generate;
