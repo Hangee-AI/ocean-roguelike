@@ -37,6 +37,7 @@ P27_PNG.p24Boss_ember_p2 = 'assets/art/p27/boss/boss_ember.png';
 P27_PNG.p27Env_reef = 'assets/art/p27/enemy/reefCrystal.png';
 P27_PNG.p27Env_vent = 'assets/art/p27/env/env_vent.png';
 P27_PNG.p27Env_oil = 'assets/art/p27/env/env_oil.png';
+P27_PNG.p27Env_steam = 'assets/art/p27/env/env_steam.png';
 const P27_PNG_IDS = Object.keys(P27_PNG);
 
 // ── 图像：有成品 PNG 的走真图；其余 P27 图标/海图由 Canvas 矢量现画并挂到 Images.get 回退 ──

@@ -296,8 +296,9 @@ if (!BOSS_ORDER.includes('mirrormother')) BOSS_ORDER.push('mirrormother');
 BOSS.mirrormother = { name: '镜潮母', img: 'bossMirrormother', hint: '在镜潮海撑到终局并击败镜潮母', bio: '一整片镜面潮水凝成的母体。阶段一用真假镜像与对称弹幕逼你分辨哪边是真；阶段二镜面分裂，两侧同时交叉开火。' };
 BIOME_BOSSES.mirror = {
   name: '镜潮母', epithet: '海面另一侧的母体', cue: '镜面裂开 · 两个镜潮母同时睁眼', hint: '阶段一辨认真身躲对称弹幕；阶段二离开镜线，在力竭期贴核心',
-  color: '#c8dcff', accent: '#ffffff', hp: 340, cycles: 3, enrageCycles: 2, enrageAt: 0.55,
-  riseTime: 2.0, telegraph: 1.15, enrageTelegraph: 1.0, strike: 0.32, recover: 1.9, damage: 9, turnSpeed: 1.6,
+  color: '#c8dcff', accent: '#ffffff', hp: 300, cycles: 5, enrageCycles: 3, enrageAt: 0.55,
+  exhaustedDps: 72, exhaustedRadius: 280,
+  riseTime: 2.0, telegraph: 1.25, enrageTelegraph: 1.1, strike: 0.32, recover: 2.6, damage: 7, turnSpeed: 1.6,
   sector: { radius: 300, inner: 60, arc: 0.62 }, cross: { radius: 310, inner: 58, arc: 0.5, count: 2 }, triple: { radius: 300, inner: 58, arc: 0.42, count: 4 },
   volley: { rays: 5, spread: 0.22, range: 340, speed: 250, width: 16 }, tideVolley: { rays: 7, spread: 0.18, range: 360, speed: 270, width: 16 },
   ring: { inner: 95, outer: 290 }, tideMove: 'triple',
@@ -326,8 +327,9 @@ if (!BOSS_ORDER.includes('emberwhale')) BOSS_ORDER.push('emberwhale');
 BOSS.emberwhale = { name: '熔心鲸', img: 'bossEmberwhale', hint: '在熔潮海沟撑到终局并击败熔心鲸', bio: '熔心鲸的胸腔里烧着一整条熔岩河。阶段一下潜、破水、留下油迹；阶段二全场升温，熔潮从每个喷口喷发。' };
 BIOME_BOSSES.ember = {
   name: '熔心鲸', epithet: '海底熔炉的心脏', cue: '海沟轰鸣 · 熔心鲸破水而出', hint: '阶段一看油迹和喷口；阶段二全场升温，沿冷掉的岩脉走位',
-  color: '#ffb060', accent: '#ffe0a0', hp: 360, cycles: 3, enrageCycles: 2, enrageAt: 0.55,
-  riseTime: 2.2, telegraph: 1.2, enrageTelegraph: 1.05, strike: 0.34, recover: 2.0, damage: 10, turnSpeed: 1.5,
+  color: '#ffb060', accent: '#ffe0a0', hp: 300, cycles: 5, enrageCycles: 3, enrageAt: 0.55,
+  exhaustedDps: 72, exhaustedRadius: 280,
+  riseTime: 2.2, telegraph: 1.3, enrageTelegraph: 1.15, strike: 0.34, recover: 2.6, damage: 8, turnSpeed: 1.5,
   sector: { radius: 300, inner: 62, arc: 0.72 }, cross: { radius: 300, inner: 58, arc: 0.5, count: 2 }, triple: { radius: 300, inner: 58, arc: 0.46, count: 3 },
   volley: { rays: 5, spread: 0.26, range: 340, speed: 240, width: 20 }, tideVolley: { rays: 8, spread: 0.2, range: 360, speed: 260, width: 20 },
   ring: { inner: 100, outer: 310 }, tideMove: 'cross',
