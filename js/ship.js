@@ -274,7 +274,7 @@ export class Ship {
       ? (this.vx * -grad.gx + this.vy * -grad.gy) / (speed * gradMag)
       : 0;
     this.riding = align > 0.35 && sea.heightAt(this.x, this.y) > 0.08;
-    let maxSpeed = c.maxSpeed * speedMul * (1 + (this.sailBonus || 0) + (this.metaSpeed || 0) + (this.attrSpeed || 0));
+    let maxSpeed = c.maxSpeed * speedMul * (this.p25SpeedMul || 1) * (1 + (this.sailBonus || 0) + (this.metaSpeed || 0) + (this.attrSpeed || 0));
     if (this.dashT > 0) maxSpeed = Math.max(maxSpeed, this.dashSpeed);
     if (this.riding) {
       maxSpeed *= 1 + CONFIG.sea.rideBoost;
@@ -283,7 +283,7 @@ export class Ship {
     const fog = CONFIG.fog;
     this.inFog = this.x < fog.width || this.x > map.width - fog.width
       || this.y < fog.width || this.y > map.height - fog.width;
-    if (this.inFog) maxSpeed *= fog.slow;
+    if (this.inFog) maxSpeed *= (1 - (1 - fog.slow) * (this.p25FogMul || 1));
     if (this.shock > 0) maxSpeed *= 0.72;  
     if (this.ramming > 0) maxSpeed *= CONFIG.weapons.charge.speedMul;
     if (speed > maxSpeed) {
@@ -357,7 +357,7 @@ export class Ship {
       const target = steer ? Math.atan2(input.dy, input.dx) : Math.atan2(this.vy, this.vx);
       let diff = target - this.angle;
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      const turnMax = (c.turnMax || 18) * (1 + (this.attrTurn || 0));
+      const turnMax = (c.turnMax || 18) * (1 + (this.attrTurn || 0)) * (this.p25TurnMul || 1);
       const desired = clamp(diff * (c.turnGain || 30), -turnMax, turnMax);
       const turnK = feel.turn * (reversing ? feel.reverseTurn : 1);
       const k = 1 - Math.exp(-(c.turnInertia || 30) * turnK * (this.shock > 0 ? 0.7 : 1) * dt);

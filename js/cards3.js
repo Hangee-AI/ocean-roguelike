@@ -85,7 +85,7 @@ export function cardRule(id, nextLv = 1, Wc = null) {
     case 'lightning':
       return `落雷连锁：伤害 ${at(cfg.damage, i, 13)} · 连锁 +${at(cfg.extra, i, 0)}`;
     case 'lantern':
-      return `吸引并灼烧：半径 ${at(cfg.radius, i, 120)} · 灼烧 ${at(cfg.burn, i, 4)}/跳`;
+      return `吸引敌人：诱怪半径 ${at(cfg.radius, i, 120)} · 灼烧 ${at(cfg.burn, i, 4)}/跳`;
     case 'dolphin':
       return `海豚追击：${at(cfg.count, i, 2)} 只 · 伤害 ${at(cfg.damage, i, 16)}`;
     case 'whirlpool':
@@ -113,9 +113,9 @@ export function cardRule(id, nextLv = 1, Wc = null) {
     case 'cleaver':
       return `横扫与回斩：伤害 ${at(cfg.damage, i, 25)} · 射程 ${at(cfg.range, i, 122)}`;
     case 'tether':
-      return `钩索拉敌：拖撞 ${at(cfg.slam, i, 18)} · 钩住 ${at(cfg.hold, i, 3.1)}s`;
+      return `钩索拉敌：拖撞 ${at(cfg.slam, i, 18)} · 系留 ${at(cfg.hold, i, 3.1)}s`;
     case 'ricochet':
-      return `弹射爆炸：弹射 ${at(cfg.bounces, i, 4)} · 爆炸 ${at(cfg.burstDmg, i, 16)}`;
+      return `回旋刃弹射：弹射 ${at(cfg.bounces, i, 4)} · 潮爆 ${at(cfg.burstDmg, i, 16)}`;
     case 'frostlance':
       return `直线贯穿：贯穿 ${at(cfg.pierce, i, 3)} · 伤害 ${at(cfg.damage, i, 30)} · 减速 ${at(cfg.slowT, i, 1.4)}s`;
     case 'tidestele':
@@ -127,7 +127,7 @@ export function cardRule(id, nextLv = 1, Wc = null) {
     case 'compass':
       return `扩大落雷连锁：范围 +${Math.round(0.15 * (nextLv | 0) * 100)}% · Lv3 额外连锁 +1`;
     case 'ram':
-      return `撞击伤害：额外伤害 ${at(cfg.hit, nextLv | 0, at(cfg.hit, 1, 6))} · 撞击使敌人变湿`;
+      return `船头撞击伤害 ${at(cfg.hit, nextLv | 0, at(cfg.hit, 1, 6))} · 撞击使敌人变湿`;
     case 'net':
       return `油网减速：油污/着火敌人减速 ${at(cfg.slowT, i, 0.6)}s · 燃烧伤害 +${Math.round(at(cfg.per, i, 0.12) * (nextLv | 0) * 100)}%`;
     case 'school':

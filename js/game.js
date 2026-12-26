@@ -88,6 +88,8 @@ const ITEM_NAME = {
   raft: '救生筏', stasis: '静滞网',
   tar: '焦油罐', bell: '声饵铃', grapple: '拖钩索', moor: '定海锚',
   bloodpact: '赤潮血契', shipwright: '船匠铃', painter: '拾荒秤', moonmirror: '月镜灯',
+  abyssLantern: '归墟灯', chainHook: '连锁锚镖', mirrorTide: '镜潮盘', whalesiphon: '鲸息囊', inkCloud: '墨潮囊',
+  boneTrap: '骨刺陷阱', starCompass: '星痕罗盘', tideCrown: '潮汐王冠', frostPearl: '霜珠', echoBell: '回声螺',
 };
 const ITEM_COLOR = {
   repair: '#7fe0b0', sail: '#8ec8ff', powder: '#ffb56a',
@@ -122,12 +124,22 @@ function itemTip(kind) {
     case 'shipwright': return `修船 ${pct(ic.shipwright.heal)} · 清冲刺 · 立刻触发船规`;
     case 'painter': return `空位折遗物币 + 免费重抽`;
     case 'moonmirror': return `自身回 ${pct(ic.moonmirror.heal)} · 队友回 ${pct(ic.moonmirror.allyHeal)} · 护盾 ${ic.moonmirror.guard}s`;
+    case 'abyssLantern': return '照出渊眼破绽 8s · 下一轮伤害 +40%';
+    case 'chainHook': return '连锁拖来 3 条鱼 · 打湿并聚拢';
+    case 'mirrorTide': return '镜潮分身 5s · 挡下一次受击';
+    case 'whalesiphon': return `回复 ${pct(ic.whalesiphon.heal)} 并震开贴身鱼群`;
+    case 'inkCloud': return '墨潮遮目 4s · 鱼群失去索敌';
+    case 'boneTrap': return '骨刺陷阱 6s · 范围伤害并流血';
+    case 'starCompass': return '标记宝箱与补给 · 免费重抽 +1';
+    case 'tideCrown': return '8s 伤害 +25% · 受到伤害 +10%';
+    case 'frostPearl': return '冻结附近鱼群 2s · 留下霜区';
+    case 'echoBell': return '回响上一件道具（60% 效果）';
   }
   return '';
 }
 
 
-const ITEM_POOL = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'stasis', 'tar', 'bell', 'grapple', 'moor', 'bloodpact', 'shipwright', 'painter', 'moonmirror'];
+const ITEM_POOL = ['repair', 'sail', 'vortex', 'powder', 'horn', 'recon', 'light', 'cloak', 'raft', 'stasis', 'tar', 'bell', 'grapple', 'moor', 'bloodpact', 'shipwright', 'painter', 'moonmirror', 'abyssLantern', 'chainHook', 'mirrorTide', 'whalesiphon', 'inkCloud', 'boneTrap', 'starCompass', 'tideCrown', 'frostPearl', 'echoBell'];
 
 
 const ITEM_WAVE_POOL = ITEM_POOL.filter((k) => k !== 'sail');
@@ -1979,7 +1991,11 @@ export class Game {
       const c = this._cine;
       c.t += dt;
       const p = Math.min(1, c.t / Math.max(0.01, c.dur));
-      this.camera.punchK = 0;
+      const s = this.settings || {};
+      const camK = s.reduceShake ? 0 : (s.reduceFx ? 0.25 : 1);
+      if (p < 0.85 && c.punch && camK > 0) {
+        this.camera.punchK = Math.max(this.camera.punchK || 0, c.punch * camK * (1 - p / 0.85));
+      }
       if (c.t >= c.dur) this._cine = null;
     }
     if (this._rumble) {
@@ -3131,7 +3147,7 @@ export class Game {
         desc: w.trawl === 0
           ? `${WEAPON_DESC.trawl} ${WEAPON_COST.trawl}`
           : `网长 ${W.trawl.length[lv]} · 伤害 ${W.trawl.damage[lv]}`,
-        level: w.trawl === 0 ? '新武器 · 船尾拖网' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.trawl === 0 ? '新武器 · 拖曳' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.depthcharge < W.depthcharge.maxLevel) {
@@ -3142,7 +3158,7 @@ export class Game {
         desc: w.depthcharge === 0
           ? `${WEAPON_DESC.depthcharge} ${WEAPON_COST.depthcharge}`
           : `爆炸 ${W.depthcharge.damage[lv]} · 范围 ${W.depthcharge.radius[lv]}`,
-        level: w.depthcharge === 0 ? '新武器 · 远距爆炸' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.depthcharge === 0 ? '新武器 · 远投' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.whaleoil < W.whaleoil.maxLevel) {
@@ -3153,7 +3169,7 @@ export class Game {
         desc: w.whaleoil === 0
           ? `${WEAPON_DESC.whaleoil} ${WEAPON_COST.whaleoil}`
           : `射程 ${W.whaleoil.range[lv]} · 油池 ${W.whaleoil.slickTime[lv]}s`,
-        level: w.whaleoil === 0 ? '新武器 · 喷油减速' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.whaleoil === 0 ? '新武器 · 喷油' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     
@@ -3165,7 +3181,7 @@ export class Game {
         desc: w.cleaver === 0
           ? `${WEAPON_DESC.cleaver} ${WEAPON_COST.cleaver}`
           : `横扫 ${W.cleaver.damage[lv]} · 射程 ${W.cleaver.range[lv]}`,
-        level: w.cleaver === 0 ? '新武器 · 近战横扫' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.cleaver === 0 ? '新武器 · 近战蓄势' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.tether < W.tether.maxLevel) {
@@ -3176,7 +3192,7 @@ export class Game {
         desc: w.tether === 0
           ? `${WEAPON_DESC.tether} ${WEAPON_COST.tether}`
           : `系留 ${W.tether.hold[lv]}s · 拖撞 ${W.tether.slam[lv]}`,
-        level: w.tether === 0 ? '新武器 · 钩索拉敌' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.tether === 0 ? '新武器 · 拖拽控制' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.ricochet < W.ricochet.maxLevel) {
@@ -3187,7 +3203,7 @@ export class Game {
         desc: w.ricochet === 0
           ? `${WEAPON_DESC.ricochet} ${WEAPON_COST.ricochet}`
           : `弹射 ${W.ricochet.bounces[lv]} · 潮爆 ${W.ricochet.burstDmg[lv]}`,
-        level: w.ricochet === 0 ? '新武器 · 弹射爆炸' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.ricochet === 0 ? '新武器 · 潮印连锁' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.frostlance < W.frostlance.maxLevel) {
@@ -3198,7 +3214,7 @@ export class Game {
         desc: w.frostlance === 0
           ? `${WEAPON_DESC.frostlance} ${WEAPON_COST.frostlance}`
           : `贯穿 ${W.frostlance.pierce[lv]} · 伤害 ${W.frostlance.damage[lv]} · 挂霜 ${W.frostlance.slowT[lv]}s`,
-        level: w.frostlance === 0 ? '新武器 · 直线贯穿' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.frostlance === 0 ? '新武器 · 船头贯列' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.tidestele < W.tidestele.maxLevel) {
@@ -3209,7 +3225,7 @@ export class Game {
         desc: w.tidestele === 0
           ? `${WEAPON_DESC.tidestele} ${WEAPON_COST.tidestele}`
           : `碑圈 ${W.tidestele.radius[lv]} · 碎碑 ${W.tidestele.sealDmg[lv]} · 镇 ${W.tidestele.sealStun[lv]}s`,
-        level: w.tidestele === 0 ? '新武器 · 范围减速' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.tidestele === 0 ? '新武器 · 落碑镇潮' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     
@@ -3255,7 +3271,7 @@ export class Game {
         desc: w.whirlpool === 0
           ? `${WEAPON_DESC.whirlpool} ${WEAPON_COST.whirlpool}`
           : `漩涡 ${W.whirlpool.maxPools[lv]} 个 · 伤害 ${W.whirlpool.damage[lv]}`,
-        level: w.whirlpool === 0 ? '新武器 · 漩涡聚怪' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.whirlpool === 0 ? '新武器 · 控场' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.charge < W.charge.maxLevel) {
@@ -3288,7 +3304,7 @@ export class Game {
         desc: w.frost === 0
           ? `${WEAPON_DESC.frost} ${WEAPON_COST.frost}`
           : `半径 ${W.frost.radius[lv]} · 伤害 ${W.frost.damage[lv]}`,
-        level: w.frost === 0 ? '新武器 · 船周减速' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.frost === 0 ? '新武器 · 风暴' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     
@@ -3300,7 +3316,7 @@ export class Game {
         desc: w.mine === 0
           ? `${WEAPON_DESC.mine} ${WEAPON_COST.mine}`
           : `爆炸 ${W.mine.damage[lv]} · 范围 ${W.mine.radius[lv]}`,
-        level: w.mine === 0 ? '新武器 · 船尾布雷' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.mine === 0 ? '新武器 · 控场' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.beacon < W.beacon.maxLevel) {
@@ -3311,7 +3327,7 @@ export class Game {
         desc: w.beacon === 0
           ? `${WEAPON_DESC.beacon} ${WEAPON_COST.beacon}`
           : `伤害 ${W.beacon.damage[lv]} · 长度 ${W.beacon.length[lv]}`,
-        level: w.beacon === 0 ? '新武器 · 光柱扫射' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.beacon === 0 ? '新武器 · 光束' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.ballista < W.ballista.maxLevel) {
@@ -3322,7 +3338,7 @@ export class Game {
         desc: w.ballista === 0
           ? `${WEAPON_DESC.ballista} ${WEAPON_COST.ballista}`
           : `伤害 ${W.ballista.damage[lv]} · 穿透 ${W.ballista.pierce[lv]}`,
-        level: w.ballista === 0 ? '新武器 · 穿透破甲' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.ballista === 0 ? '新武器 · 直射' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     if (w.whalesong < W.whalesong.maxLevel) {
@@ -3333,7 +3349,7 @@ export class Game {
         desc: w.whalesong === 0
           ? `${WEAPON_DESC.whalesong} ${WEAPON_COST.whalesong}`
           : `伤害 ${W.whalesong.damage[lv]} · 半径 ${W.whalesong.radius[lv]}`,
-        level: w.whalesong === 0 ? '新武器 · 震开敌人' : `Lv${lv} → Lv${lv + 1}`,
+        level: w.whalesong === 0 ? '新武器 · 环击' : `Lv${lv} → Lv${lv + 1}`,
       });
     }
     
@@ -5203,7 +5219,7 @@ export class Game {
       for (const n of this.itemNodes) {
         if (n.taken) continue;
         const dx = p.ship.x - n.x, dy = p.ship.y - n.y;
-        if (dx * dx + dy * dy > ic.pickupRadius * ic.pickupRadius) continue;
+        if (dx * dx + dy * dy > (ic.pickupRadius * (p.ship.p25PickMul || 1)) ** 2) continue;
         if (p.items.length >= ic.maxCarry) {
           if (!(p._fullHintCd > 0)) {
             p._fullHintCd = 2.5;
@@ -7062,18 +7078,19 @@ export class Game {
       o.px = o.x;
       o.py = o.y;
       o.pull = 0;
-      let best = null, bd = magR * magR;
+      let best = null, bd = Infinity, bestR = magR;
       for (const p of this.players) {
         if (p.wreck || p.ship.hp <= 0) continue;
+        const r = magR * (p.ship.p25PickMul || 1);
         const dx = p.ship.x - o.x, dy = p.ship.y - o.y;
         const d2 = dx * dx + dy * dy;
-        if (d2 < bd) { bd = d2; best = p; }
+        if (d2 < r * r && d2 < bd) { bd = d2; best = p; bestR = r; }
       }
       if (!best) continue;
       o.pull = 1;
       const dx = best.ship.x - o.x, dy = best.ship.y - o.y;
       const d = Math.sqrt(bd) || 1;
-      const sp = c.magnetSpeed * (1.2 - Math.min(1, d / magR) * 0.6);
+      const sp = c.magnetSpeed * (1.2 - Math.min(1, d / bestR) * 0.6);
       o.x += (dx / d) * sp * dt;
       o.y += (dy / d) * sp * dt;
       if (d <= c.pickupRadius) {
@@ -9781,10 +9798,12 @@ export class Game {
 
     
     const baseX = cam.x, baseY = cam.y;
-    cam.shake = 0;
-    cam.kickX = 0;
-    cam.kickY = 0;
-    cam.punchK = 0;
+    cam.x += cam.kickX || 0;
+    cam.y += cam.kickY || 0;
+    if (cam.shake > 0.2) {
+      cam.x += (Math.random() - 0.5) * cam.shake;
+      cam.y += (Math.random() - 0.5) * cam.shake;
+    }
 
     let _t0 = Date.now();
     let _t1 = _t0;
@@ -9820,7 +9839,7 @@ export class Game {
     const cineZoom = this._cine && this._cine.zoom
       ? Math.sin(Math.min(1, this._cine.t / Math.max(0.01, this._cine.dur)) * Math.PI) * this._cine.zoom
       : 0;
-    const zoom = (cam.zoom || 1) * (1 + cineZoom);
+    const zoom = (cam.zoom || 1) * (1 + (cam.punchK || 0)) * (1 + cineZoom);
     ctx.save();
     if (zoom !== 1) ctx.scale(zoom, zoom);
     
@@ -10275,7 +10294,7 @@ export class Game {
       this.levelup.dpr = this.dpr || 1;
       this.levelup.renderBackdrop(ctx);
       if (this.boss && this.boss.active) {
-        const bz = (cam.zoom || 1);
+        const bz = (cam.zoom || 1) * (1 + (cam.punchK || 0));
         ctx.save();
         if (bz !== 1) ctx.scale(bz, bz);
         this.boss.renderOver(ctx, cam);
@@ -10325,7 +10344,7 @@ export class Game {
       this.levelup.render(ctx, { backdrop: false });
       if (this.boss && this.boss.active
         && (this.boss.state === 'telegraph' || this.boss.state === 'rise' || this.boss.moveLabelT > 0)) {
-        const bz = (cam.zoom || 1);
+        const bz = (cam.zoom || 1) * (1 + (cam.punchK || 0));
         ctx.save();
         if (bz !== 1) ctx.scale(bz, bz);
         this.boss.renderOver(ctx, cam);

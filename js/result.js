@@ -558,7 +558,7 @@ export class Result {
 
   // 长夜灯下 · 无框标签：暗雾底 + 左灯线 + 底部渐隐线（不再切角、不再描边、不钉铆钉）
   _paperTag(ctx, x, y, w, h, opts = {}) {
-    const accent = opts.accent || opts.stroke || C.brass;
+    const accent = (typeof opts.accent === 'string' && opts.accent.charAt(0) === '#') ? opts.accent : C.brass;
     ctx.save();
     ctx.fillStyle = tokAlpha(C.ink, 0.62);
     ctx.fillRect(x, y, w, h);

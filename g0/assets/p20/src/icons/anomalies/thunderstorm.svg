@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="geometricPrecision">
+<defs>
+  <pattern id="hI" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#06161B" stroke-width="2.2"/>
+  </pattern>
+  <pattern id="hW" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#123B3B" stroke-width="2.4"/>
+  </pattern>
+  <pattern id="hB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#123B3B" stroke-width="2.0"/>
+  </pattern>
+  <pattern id="xI" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0 8 L8 0 M0 0 L8 8" stroke="#06161B" stroke-width="1.8" fill="none"/>
+  </pattern>
+  <pattern id="dotsI" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.5" fill="#06161B"/>
+  </pattern>
+  <pattern id="dotsB" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.4" fill="#F0E6D2"/>
+  </pattern>
+</defs>
+<path d="M21,6 L113,6 L122,21 L122,113 L113,122 L21,122 L6,113 L6,21 Z" fill="#123B3B" stroke="#06161B" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M20,44 Q14,28 30,26 Q38,12 56,18 Q68,10 80,22 Q94,20 98,34 Q110,38 102,48 Z" fill="#123B3B" stroke="#06161B" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M20,44 Q14,28 30,26 Q38,12 56,18 Q68,10 80,22 Q94,20 98,34 Q110,38 102,48 Z" fill="url(#hW)" opacity="0.7"/><circle cx="64" cy="76" r="32" fill="none" stroke="#C94B3A" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 7"/><polygon points="56,40 74,40 64,60 76,60 54,92 62,68 50,68" fill="#D9A441" stroke="#06161B" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M76,84 Q90,74 102,84 Q90,94 76,84 Z" fill="#F0E6D2" stroke="#06161B" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><polygon points="78,84 68,78 70,90" fill="#F0E6D2" stroke="#06161B" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="94" cy="82" r="2.4" fill="#06161B"/><path d="M24,104 Q40,96 56,104" fill="none" stroke="#4A9E93" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>

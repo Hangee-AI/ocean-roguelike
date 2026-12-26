@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="geometricPrecision">
+<defs>
+  <pattern id="hI" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#06161B" stroke-width="2.2"/>
+  </pattern>
+  <pattern id="hW" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#123B3B" stroke-width="2.4"/>
+  </pattern>
+  <pattern id="hB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#123B3B" stroke-width="2.0"/>
+  </pattern>
+  <pattern id="xI" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0 8 L8 0 M0 0 L8 8" stroke="#06161B" stroke-width="1.8" fill="none"/>
+  </pattern>
+  <pattern id="dotsI" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.5" fill="#06161B"/>
+  </pattern>
+  <pattern id="dotsB" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.4" fill="#F0E6D2"/>
+  </pattern>
+</defs>
+<path d="M28,88 A48,48 0 0 1 18,54" fill="none" stroke="#D9A441" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M18,74 A48,48 0 0 1 24,42" fill="none" stroke="#D9A441" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/><path d="M100,40 A48,48 0 0 1 110,74" fill="none" stroke="#D9A441" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M104,82 A48,48 0 0 1 110,86" fill="none" stroke="#D9A441" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/><polygon points="64,6 71,14 64,22 57,14" fill="#C94B3A" stroke="#06161B" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M64,52 L120,14 L120,42 L64,68 Z" fill="#F0E6D2" stroke="#06161B" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M64,52 L8,14 L8,42 L64,68 Z" fill="#F0E6D2" stroke="#06161B" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M64,52 L120,14 L120,42 L64,68 Z" fill="url(#hB)" opacity="0.3"/><path d="M64,52 L8,14 L8,42 L64,68 Z" fill="url(#hB)" opacity="0.3"/><path d="M44,108 L50,60 L78,60 L84,108 Z" fill="#F0E6D2" stroke="#06161B" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M48,86 L80,86 L81,96 L47,96 Z" fill="#C94B3A" stroke="#06161B" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="46" y="42" width="36" height="22" rx="3" fill="#D9A441" stroke="#06161B" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="54" y="46" width="20" height="14" rx="2" fill="#F0E6D2" stroke="#06161B" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><polygon points="64,44 90,40 74,62" fill="#C94B3A" stroke="#06161B" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><polygon points="64,44 38,40 54,62" fill="#C94B3A" stroke="#06161B" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M42,42 L64,22 L86,42 Z" fill="#123B3B" stroke="#06161B" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M64,65.28 C68.32,73.92 75.52,78.24 73.36,86.88 C71.2,95.52 56.8,95.52 54.64,86.88 C53.2,79.68 60.4,75.36 64,65.28 Z" fill="#C94B3A" stroke="#06161B" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M64,76.8 C66.88,82.56 69.76,85.44 68.32,89.76 C66.16,94.8 59.68,94.08 58.96,88.32 C58.96,84 62.56,81.12 64,76.8 Z" fill="#D9A441"/><path d="M16,112 Q22.0,108 28.0,112 Q34.0,116 40.0,112 Q46.0,116 52.0,112 Q58.0,108 64.0,112 Q70.0,108 76.0,112 Q82.0,116 88.0,112 Q94.0,116 100.0,112 Q106.0,108 112.0,112" fill="none" stroke="#4A9E93" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/></svg>

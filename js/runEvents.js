@@ -264,7 +264,8 @@ export class RunEvents {
         case 'wreckCache':
         case 'fogLamp':
         case 'lanternFleet1': case 'lanternFleet2': case 'lanternFleet3':
-        case 'whaleFall1': case 'whaleFall2': case 'whaleFall3': this._updateChoice(ev, dt, game); break;
+        case 'whaleFall1': case 'whaleFall2': case 'whaleFall3':
+        case 'tideBell1': case 'tideBell2': case 'tideBell3': case 'inkMarket1': case 'inkMarket2': case 'inkMarket3': case 'boneChart1': case 'boneChart2': case 'boneChart3': this._updateChoice(ev, dt, game); break;
         case 'stormEye': this._updateStormEye(ev, dt, game); break;
         case 'survivor': this._updateSurvivor(ev, dt, game); break;
       }
@@ -654,7 +655,7 @@ export class RunEvents {
     }
     if (opt.chain && opt.chain.kind) {
       const from = ev.kind;
-      const step = from === 'lanternFleet1' || from === 'whaleFall1' ? 2 : 3;
+      const step = /^(lanternFleet|whaleFall|tideBell|inkMarket|boneChart)1$/.test(from) ? 2 : 3;
       this._chainWait.push({ kind: opt.chain.kind, delay: opt.chain.delay || 14, from, step });
       this._chainLog.push({ kind: from, t: Math.round(this.t), chosen: opt.key });
     }

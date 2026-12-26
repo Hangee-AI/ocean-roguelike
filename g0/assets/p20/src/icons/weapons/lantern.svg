@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="geometricPrecision">
+<defs>
+  <pattern id="hI" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#06161B" stroke-width="2.2"/>
+  </pattern>
+  <pattern id="hW" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#123B3B" stroke-width="2.4"/>
+  </pattern>
+  <pattern id="hB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <line x1="0" y1="0" x2="0" y2="7" stroke="#123B3B" stroke-width="2.0"/>
+  </pattern>
+  <pattern id="xI" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0 8 L8 0 M0 0 L8 8" stroke="#06161B" stroke-width="1.8" fill="none"/>
+  </pattern>
+  <pattern id="dotsI" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.5" fill="#06161B"/>
+  </pattern>
+  <pattern id="dotsB" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.4" fill="#F0E6D2"/>
+  </pattern>
+</defs>
+<line x1="64" y1="4" x2="64" y2="20" stroke="#06161B" stroke-width="4.0" stroke-linecap="round" /><path d="M64,18 Q78,18 78,30 Q78,38 68,38" fill="none" stroke="#D9A441" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M34,44 L64,22 L94,44 Z" fill="#D9A441" stroke="#06161B" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/><path d="M34,44 L64,22 L94,44 Z" fill="url(#hI)" opacity="0.35"/><rect x="38" y="44" width="52" height="10" rx="3" fill="#123B3B" stroke="#06161B" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M42,54 L86,54 L82,100 L46,100 Z" fill="#F0E6D2" stroke="#06161B" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/><line x1="56" y1="56" x2="58" y2="98" stroke="#06161B" stroke-width="3.0" stroke-linecap="round" /><line x1="72" y1="56" x2="70" y2="98" stroke="#06161B" stroke-width="3.0" stroke-linecap="round" /><path d="M64,58.68 C68.92,68.52 77.12,73.44 74.66,83.28 C72.2,93.12 55.8,93.12 53.34,83.28 C51.7,75.08 59.9,70.16 64,58.68 Z" fill="#C94B3A" stroke="#06161B" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M64,71.8 C67.28,78.36 70.56,81.64 68.92,86.56 C66.46,92.3 59.08,91.48 58.26,84.92 C58.26,80 62.36,76.72 64,71.8 Z" fill="#D9A441"/><rect x="34" y="100" width="60" height="10" rx="3" fill="#D9A441" stroke="#06161B" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/><line x1="28" y1="114" x2="100" y2="114" stroke="#06161B" stroke-width="3.4" stroke-linecap="round" /><line x1="83.3" y1="38.5" x2="88.5" y2="27.7" stroke="#D9A441" stroke-width="3.2" stroke-linecap="round" /><line x1="98.7" y1="50.9" x2="108.1" y2="43.5" stroke="#D9A441" stroke-width="3.2" stroke-linecap="round" /><line x1="98.7" y1="105.1" x2="108.1" y2="112.5" stroke="#D9A441" stroke-width="3.2" stroke-linecap="round" /><line x1="83.3" y1="117.5" x2="88.5" y2="128.3" stroke="#D9A441" stroke-width="3.2" stroke-linecap="round" /></svg>
