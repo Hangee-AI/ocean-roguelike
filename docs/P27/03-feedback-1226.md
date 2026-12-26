@@ -35,3 +35,9 @@
 - 契约提示（`js/contracts.js` 的 `renderOffer`）仍是底部卡片式浮层，未改成整页；若这也算「弹窗」需下轮改。
 - 手记/联机进入后仍是整页；「更多」类入口没有新增。
 - P27.1-01/02/05/06/07 原未通过项不变。
+
+## 线上复验（gh-pages f3b0e9f）
+
+- 首页：1.3 秒内已用内嵌 1024px WebP 占位图铺满背景（`keyart` 标记 `lo:true`、宽 1024）；真图 CDN 慢时后台重试，不回退成空蓝背景。线上截图 `docs/P27/shots/feedback_1226/p27_live_home_1440.png`。
+- 进入熔潮海沟：`scene=game`、`hasRegion=True`、0 pageerror；3 秒画面无大灰椭圆雾，底部地火暖色、底部升级带含「详情」入口。截图 `p27_live_ember_battle.png`。
+- 说明：GitHub Pages 图片 CDN 当下间歇 503/超时，真图（1024/1600 JPG）可能晚于占位图到达，但背景不会再空白。
