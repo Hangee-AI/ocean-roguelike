@@ -114,4 +114,7 @@
 - `npm run release:check:ci`：PASS（5 项；模拟器重编译与 console 扫描跳过）
 - `npm run check:pack`：PASS（主包 227 文件 3.99 MB，余量 6,281 B；分包 18.48 MB）
 - `npm run check:audio`：PASS（静态）
-- 提交 / 部署 commit：见 `docs/handoff/LEAD_NOTES.md` 顶部回执与 git log。
+- 分支提交：`deliver/P27` @ `f48f7ea`（基线 `de42b86`）
+- 部署提交：`gh-pages` @ `57c60bd`（基线 `f3b0e9f`）
+- 线上 verify-live：`p27data.js`（含 exhaustedRadius ×2）、`p27core.js`（p27Env_steam）、`p27game.js`（P27.2-01 平衡块）、`p26ui.js`（击退终局海兽文案）、`assets/art/p27/env/env_steam.png`（PNG 256×384，HTTP 200）、`preview.html` 全部 6/6 在线核对通过；首次线上冒烟曾遇 GitHub Pages 偶发 2 个 js 503，重试后 0 个 ≥400 响应、0 pageerror。
+- 试玩入口：`https://hangee-ai.github.io/ocean-roguelike/`，在地址后加 `?p27=all` 为全解锁档。
