@@ -1097,7 +1097,7 @@ export const CONFIG = {
     
     
     
-    zoom: 0.95,
+    zoom: 1.18,
     
     lookoutPer: 0.09,
     lookoutMax: 3,

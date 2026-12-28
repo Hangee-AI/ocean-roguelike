@@ -484,7 +484,8 @@ function installMenuAndShips() {
     ctx.translate(px, py);
     if (this.hitShake > 0) ctx.translate(Math.sin(time * 40) * 2.2 * this.hitShake, 0);
     ctx.rotate(this.angle + Math.PI / 2);
-    const sz = 144 * (this.stageScale || 1);
+    const stv = Math.max(1, Math.min(3, this.stage | 0 || 1));
+    const sz = 146 * (0.92 + 0.10 * (stv - 1));
     ctx.globalAlpha = this.cloaked ? 0.55 : 1;
     if (this.invincible > 0) ctx.globalAlpha *= 0.72 + 0.28 * Math.abs(Math.sin(time * 18));
     ctx.drawImage(im, -sz / 2, -sz / 2, sz, sz);

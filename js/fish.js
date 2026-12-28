@@ -2318,7 +2318,8 @@ export class FishSchool {
       
       if (f.kind === 'elite' && f.affix) this._drawAffixTell(ctx, f);
       ctx.rotate(f.angle);
-      ctx.scale(f.scale, f.scale);
+      const vk = f.elite ? 1.08 : 1.15;
+      ctx.scale(f.scale * vk, f.scale * vk);
       
       if (f.tel > 0.05) {
         const tk = f.tel;
@@ -2406,6 +2407,15 @@ export class FishSchool {
       const art = p24Enemy || (this.artFish !== false && look && look.art && images && images.get(look.art)
         && !(f.kind === 'elite' && NEW_ELITE_AFFIXES[f.affix]));
       if (art && typeof art === 'object') {
+        // 暗海轮廓光：敌鱼身后垫一层冷色/精英暖色微光，避免黑鱼埋进黑水里
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha *= f.elite ? 0.30 : 0.24;
+        ctx.fillStyle = f.elite ? '#ffc56e' : '#46a6b6';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * (f.elite ? 2.05 : 1.72), r * (f.elite ? 1.45 : 1.22), 0, 0, TWO_PI);
+        ctx.fill();
+        ctx.restore();
         this._drawFishArt(ctx, f, r, art, look || KIND_LOOK.common);
       } else {
 
