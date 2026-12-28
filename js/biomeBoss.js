@@ -253,7 +253,28 @@ export class BiomeBoss {
     this._events = events;
     this.time += dt;
     if (!this.active) {
-      if (!this.done && time >= CONFIG.boss.at) this.spawn(anchor);
+      if (!this.done && time >= CONFIG.boss.at) {
+        // P27.3-01：镜潮海/熔潮海沟的 Boss 在玩家当前位置朝地图中心方向 440px 处上涌，
+        // 远近位置都能在力竭窗口内接触，不再固定地图中心导致漏战。
+        let sp = anchor;
+        if (this.type === 'mirror' || this.type === 'ember') {
+          const aliveShips = (ships || []).filter((s) => s && !s.wreck && s.hp > 0);
+          if (aliveShips.length) {
+            const s0 = aliveShips[0];
+            const cx = this.map.center.x, cy = this.map.center.y;
+            const dx = cx - s0.x, dy = cy - s0.y, dd = Math.hypot(dx, dy);
+            let ox, oy;
+            if (dd > 60) { ox = s0.x + (dx / dd) * 440; oy = s0.y + (dy / dd) * 440; }
+            else { ox = s0.x + 440; oy = s0.y; }
+            sp = {
+              x: clamp(ox, 160, this.map.width - 160),
+              y: clamp(oy, 160, this.map.height - 160),
+            };
+          }
+        }
+        this.spawn(sp);
+        this.spawnNearPlayer = (this.type === 'mirror' || this.type === 'ember');
+      }
       return;
     }
     if (this.volleyFx > 0) this.volleyFx = Math.max(0, this.volleyFx - dt);

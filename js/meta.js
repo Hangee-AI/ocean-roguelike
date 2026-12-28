@@ -33,6 +33,39 @@ function shipBlueprintOwned(id) {
 }
 
 
+// 备战页「初始武器」可选清单：全部直接可选，不再要求先解锁/先抽到；P27 新武器也可直接开局选用
+const STARTER_WEAPONS = [
+  { id: 'broadside', name: '舷侧火炮', note: '两舷齐射 · 均衡好上手' },
+  { id: 'ballista', name: '船首弩', note: '船首重弩 · 穿透直线' },
+  { id: 'lightning', name: '引雷桅杆', note: '自动落雷 · 连锁电击' },
+  { id: 'dolphin', name: '海豚伙伴', note: '绕船巡游 · 自动追敌' },
+  { id: 'whirlpool', name: '唤潮螺', note: '旋转漩涡 · 聚怪拉扯' },
+  { id: 'frost', name: '寒潮领域', note: '近身冻缓 · 范围持续' },
+  { id: 'tentacle', name: '章鱼幼体', note: '触手抽击 · 近身缠斗' },
+  { id: 'charge', name: '突进冲角', note: '向前冲撞 · 破阵开路' },
+  { id: 'lantern', name: '照明灯笼', note: '环绕灼烧 · 灯域护身' },
+  { id: 'mine', name: '水雷', note: '身后布雷 · 碰触爆炸' },
+  { id: 'beacon', name: '灯塔光束', note: '旋转扫射 · 远程清线' },
+  { id: 'whalesong', name: '鲸歌', note: '声波扩散 · 全向震伤' },
+  { id: 'trawl', name: '拖网', note: '扇形撒网 · 缠住鱼群' },
+  { id: 'depthcharge', name: '深水炸弹', note: '延时范围 · 成片爆破' },
+  { id: 'whaleoil', name: '鲸油喷筒', note: '喷射油火 · 持续点燃' },
+  { id: 'cleaver', name: '斩浪斧', note: '近身旋斩 · 高额爆发' },
+  { id: 'tether', name: '缚潮索', note: '锁链牵引 · 拉近控场' },
+  { id: 'ricochet', name: '回潮刃', note: '弹射飞刃 · 连续弹跳' },
+  { id: 'frostlance', name: '霜铳', note: '直线冰矛 · 冻结穿透' },
+  { id: 'tidestele', name: '镇潮碑', note: '立碑镇海 · 持续镇压' },
+  { id: 'mirrorcannon', name: '镜光炮', note: '镜潮 · 齐射后镜像复现' },
+  { id: 'mirrorblade', name: '倒映刃', note: '镜潮 · 回旋往返镜爆' },
+  { id: 'refractlance', name: '折光矛', note: '镜潮 · 光束边缘折返' },
+  { id: 'twincase', name: '双镜匣', note: '镜潮 · 两侧浮匣交叉齐射' },
+  { id: 'moltencannon', name: '熔流炮', note: '熔潮 · 船头熔流灼烧' },
+  { id: 'oilbag', name: '油囊炮', note: '熔潮 · 抛油遇火爆炸' },
+  { id: 'steamcloud', name: '蒸云铃', note: '熔潮 · 蒸汽云减速显形' },
+  { id: 'emberlamp', name: '烬星灯', note: '熔潮 · 浮灯周期投火' },
+];
+const STARTER_IDS = new Set(STARTER_WEAPONS.map((w) => w.id));
+
 const UNLOCK_WEAPON = {
   ballistaUnlock: 'ballista',
   lightningUnlock: 'lightning',
@@ -53,6 +86,7 @@ export class Meta {
     for (const id of Object.keys(CONFIG.meta.upgrades)) this.upgrades[id] = 0;
     
     this.loadout = [];
+    this.starter = 'broadside';
     
     this.ship = 'sail';
     this._load();
@@ -64,6 +98,7 @@ export class Meta {
     this.relics = 0;
     for (const id of Object.keys(this.upgrades)) this.upgrades[id] = 0;
     this.loadout = [];
+    this.starter = 'broadside';
     this.ship = 'sail';
     this._locked = false;
     try {
@@ -91,6 +126,7 @@ export class Meta {
       }
       
       if (typeof d.ship === 'string' && shipBlueprintOwned(d.ship)) this.ship = d.ship;
+      if (typeof d.starter === 'string' && STARTER_IDS.has(d.starter)) this.starter = d.starter;
       
       
       let migrated = false;
@@ -137,6 +173,7 @@ export class Meta {
         relics: this.relics,
         upgrades: this.upgrades,
         loadout: this.loadout,
+        starter: this.starter,
         ship: this.ship,
       });
     } catch (e) {
@@ -162,28 +199,30 @@ export class Meta {
     return true;
   }
   
+  starterWeapon() {
+    return STARTER_IDS.has(this.starter) ? this.starter : 'broadside';
+  }
+  setStarterWeapon(id) {
+    if (!STARTER_IDS.has(id) || this._locked) return false;
+    this.starter = id;
+    this._save();
+    return true;
+  }
   weaponPool() {
-    return Object.keys(UNLOCK_WEAPON).map((node) => {
-      const id = UNLOCK_WEAPON[node];
-      return {
-        id, node,
-        name: (CONFIG.weapons[id] && CONFIG.weapons[id].name) || id,
-        unlocked: this.level(node) > 0,
-        equipped: this.loadout.includes(id),
-      };
-    });
+    const cur = this.starterWeapon();
+    return STARTER_WEAPONS.map((w) => ({
+      id: w.id,
+      name: (CONFIG.weapons[w.id] && CONFIG.weapons[w.id].name) || w.name,
+      note: w.note,
+      unlocked: true,
+      equipped: w.id === cur,
+    }));
   }
   
   toggleEquip(id) {
-    const maxN = (CONFIG.buildFocus && CONFIG.buildFocus.loadoutMax) || 2;
-    if (!this.unlockedWeapons().includes(id)) return 'locked';
-    if (this.loadout.includes(id)) {
-      this.loadout = this.loadout.filter((x) => x !== id);
-      this._save();
-      return false;
-    }
-    if (this.loadout.length >= maxN) return 'full';
-    this.loadout.push(id);
+    if (!STARTER_IDS.has(id)) return 'locked';
+    if (this.starterWeapon() === id) return false;
+    this.starter = id;
     this._save();
     return true;
   }

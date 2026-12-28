@@ -28,6 +28,8 @@ export function p27RegionOf(g) {
 // ── P27 成品 PNG 资源表（分包 assets/art/p27）：新船、新敌鱼、精英、Boss、环境物件 ──
 const P27_PNG = {};
 for (const k of ['mirrorship', 'embership']) for (const st of [1, 2, 3]) P27_PNG[`p24Ship_${k}_s${st}`] = `assets/art/p27/ship/ship_${k}_s${st}.png`;
+// 局内俯视船贴图（与船坞侧视模型同源，船头朝上；7 种侧视船型统一补俯视，潮歌/鲸骨号原图即俯视）
+for (const k of ['sail', 'ram', 'lantern', 'icebreaker', 'fisher', 'mirrorship', 'embership']) P27_PNG[`p27ShipTop_${k}`] = `assets/art/p27/ship_top/ship_${k}_top_s1.png`;
 for (const id of ['twinEcho', 'prismRay', 'mirrorShell', 'echoFish', 'zoneAnchor', 'mirrorDart', 'oilSac', 'lavaShell', 'steamWisp', 'ventGuard', 'fuseEel', 'slagRoller']) P27_PNG[`p27Fish_${id}`] = `assets/art/p27/enemy/${id}.png`;
 for (const id of ['mirrorPriest', 'mirrorHunter', 'forgeWarden', 'emberRay']) P27_PNG[`p27Elite_${id}`] = `assets/art/p27/enemy/${id}.png`;
 P27_PNG.p24Boss_mirror = 'assets/art/p27/boss/boss_mirror.png';
@@ -38,6 +40,11 @@ P27_PNG.p27Env_reef = 'assets/art/p27/enemy/reefCrystal.png';
 P27_PNG.p27Env_vent = 'assets/art/p27/env/env_vent.png';
 P27_PNG.p27Env_oil = 'assets/art/p27/env/env_oil.png';
 P27_PNG.p27Env_steam = 'assets/art/p27/env/env_steam.png';
+// P27.3-04：8 武器 + 8 遗物 + 12 进化 成品 PNG 图标（assets/art/p27/icon，128×128 带透明调色板 PNG，压缩控分包体积）
+for (const id of ['mirrorcannon', 'mirrorblade', 'refractlance', 'twincase', 'moltencannon', 'oilbag', 'steamcloud', 'emberlamp',
+  'mirrorShard', 'echoPearl', 'refractedLens', 'twinTideFlag', 'oilGourd', 'emberHeart', 'steamJar', 'forgeBellows',
+  'evo_mirrorcannon', 'evo_mirrorblade', 'evo_refractlance', 'evo_twincase', 'evo_moltencannon', 'evo_oilbag', 'evo_steamcloud', 'evo_emberlamp',
+  'evo_branchLightning', 'evo_branchFrost', 'evo_branchWhaleoil', 'evo_branchFrostlance']) P27_PNG[id] = `assets/art/p27/icon/${id}.png`;
 const P27_PNG_IDS = Object.keys(P27_PNG);
 
 // ── 图像：有成品 PNG 的走真图；其余 P27 图标/海图由 Canvas 矢量现画并挂到 Images.get 回退 ──
@@ -121,10 +128,10 @@ const P27_SFX = {
   p27_lamp: { throttle: 0.1, play: (s) => { synthTone(s, { f: 294, f2: 220, dur: 0.14, type: 'sine', vol: 0.07, lp: 800 }); synthTone(s, { f: 440, f2: 330, dur: 0.09, type: 'triangle', vol: 0.028, delay: 0.02, lp: 1100 }); } },
   p27_elite: { throttle: 0.18, play: (s) => { synthTone(s, { f: 98, f2: 64, dur: 0.3, type: 'sine', vol: 0.14, lp: 300 }); synthNoise(s, { dur: 0.18, vol: 0.06, lp: 320 }); } },
   p27_boss: { throttle: 0.22, play: (s) => { synthTone(s, { f: 52, f2: 32, dur: 0.5, type: 'sine', vol: 0.18, lp: 200 }); synthTone(s, { f: 86, f2: 48, dur: 0.4, type: 'triangle', vol: 0.09, delay: 0.04, lp: 320 }); synthNoise(s, { dur: 0.35, vol: 0.08, lp: 220 }); } },
-  p27_evo: { throttle: 0.22, play: (s) => { synthTone(s, { f: 262, f2: 392, dur: 0.28, type: 'sine', vol: 0.10, lp: 1200 }); synthTone(s, { f: 392, f2: 587, dur: 0.26, type: 'sine', vol: 0.05, delay: 0.08, lp: 1400 }); } },
+  p27_evo: { throttle: 0.22, play: (s) => { synthTone(s, { f: 196, f2: 220, dur: 0.3, type: 'sine', vol: 0.085, lp: 900 }); synthTone(s, { f: 294, f2: 330, dur: 0.28, type: 'sine', vol: 0.042, delay: 0.08, lp: 1000 }); } },
   p27_hurt: { throttle: 0.16, play: (s) => { synthTone(s, { f: 86, f2: 52, dur: 0.18, type: 'sine', vol: 0.12, lp: 260 }); synthNoise(s, { dur: 0.1, vol: 0.04, lp: 240 }); } },
-  p27_hit: { throttle: 0.045, play: (s) => { synthNoise(s, { dur: 0.05, vol: 0.05, lp: 700 }); synthTone(s, { f: 150, f2: 96, dur: 0.06, type: 'sine', vol: 0.065, lp: 420 }); } },
-  p27_kill: { throttle: 0.07, play: (s) => { synthTone(s, { f: 110, f2: 55, dur: 0.18, type: 'sine', vol: 0.12, lp: 350 }); synthNoise(s, { dur: 0.14, vol: 0.075, lp: 520 }); } },
+  p27_hit: { throttle: 0.07, play: (s) => { synthNoise(s, { dur: 0.045, vol: 0.032, lp: 480 }); synthTone(s, { f: 122, f2: 84, dur: 0.07, type: 'sine', vol: 0.045, lp: 360 }); } },
+  p27_kill: { throttle: 0.09, play: (s) => { synthTone(s, { f: 92, f2: 48, dur: 0.18, type: 'sine', vol: 0.09, lp: 300 }); synthNoise(s, { dur: 0.12, vol: 0.05, lp: 420 }); } },
 };
 const P27_MUSIC_NOTES = {
   mirror: [196, 246.94, 293.66, 369.99, 440, 369.99, 293.66, 246.94],
@@ -213,8 +220,9 @@ export function p27RefreshMenuCaches() {
   try {
     const g = typeof window !== 'undefined' ? window.__game : null;
     const m = g && g.menu; if (!m) return;
-    m._shipRosterCache = null; m._shipRoster = null;
-    if (m._shipListCache) m._shipListCache = null;
+    m._shipRosterCache = null;
+    // 修复：早先误把原型方法 _shipRoster 覆盖成 null，导致船坞 roster 为空（0 船 / 01 / 00）
+    try { if (Object.prototype.hasOwnProperty.call(m, '_shipRoster') && m._shipRoster == null) delete m._shipRoster; } catch (e2) {  }
   } catch (e) {  }
 }
 
@@ -234,15 +242,13 @@ function installShipsAndUnlock() {
   Ship.prototype.render = function p27ShipRender(ctx, cam, time = 0, images = null, rig = null) {
     const s = p27ShipLabel(this.shipId);
     if (!s) return origRender.apply(this, arguments);
-    const st = Math.max(1, Math.min(3, this.stage | 0 || 1));
-    let im = images && images.get && images.get(`p24Ship_${s.kind}_s${st}`);
-    if (!im) im = P27_ART.build(`p24Ship_${s.kind}_s${st}`);
+    const im = images && images.get && images.get(`p27ShipTop_${s.kind}`);
     if (!im || !im.width) return origRender.apply(this, arguments);
     const px = this.x - cam.x + (this.renderOffX || 0), py = this.y - cam.y + (this.heave || 0);
     ctx.save(); ctx.translate(px, py);
     if (this.hitShake > 0) ctx.translate(Math.sin(time * 40) * 1.6 * this.hitShake, 0);
     ctx.rotate(this.angle + Math.PI / 2);
-    const sz = 144 * (this.stageScale || 1);
+    const sz = 136 * (this.stageScale || 1);
     ctx.globalAlpha = this.cloaked ? 0.55 : 1;
     if (this.invincible > 0) ctx.globalAlpha *= 0.72 + 0.28 * Math.abs(Math.sin(time * 18));
     ctx.drawImage(im, -sz / 2, -sz / 2, sz, sz);

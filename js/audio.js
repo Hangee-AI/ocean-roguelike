@@ -9,7 +9,7 @@ export const UI_SFX = Object.freeze({
   error: 'ui_error',
   primary: 'ui_primary',
 });
-export const UI_SFX_SPEC = Object.freeze({ wave: 'triangle', gain: 0.036 });
+export const UI_SFX_SPEC = Object.freeze({ wave: 'sine', gain: 0.026 });
 
 const BIOMES = ['reef', 'ice', 'village', 'graveyard', 'trench'];
 const BOSS_KEYS = ['reef', 'ice', 'village', 'graveyard', 'trench'];
@@ -1309,22 +1309,24 @@ export class Sound {
         break;
       }
       case 'xp': {
-        if (!this._can('xp', 0.04)) return;
-        if (this.t - this._xpChainT < 0.55) this._xpChain = Math.min(6, this._xpChain + 1);
+        // 拾取经验：低中频木鱼/水滴，去掉高频二次泛音，连吃也不会刺耳。
+        if (!this._can('xp', 0.055)) return;
+        if (this.t - this._xpChainT < 0.55) this._xpChain = Math.min(4, this._xpChain + 1);
         else this._xpChain = 0;
         this._xpChainT = this.t;
-        const semi = PENTA[this._xpChain % PENTA.length] + 12;
-        const f = semiToHz(440, semi) * rnd(0.99, 1.01);
-        this._tone(f, 'sine', 0.08, 0.026 * rnd(0.9, 1.06), { ...sfx, slide: 1.06 });
-        if (!this.low) this._tone(f * 2, 'sine', 0.05, 0.008, sfx);
+        const semi = [0, 2, 4, 7, 9][this._xpChain % 5];
+        const f = semiToHz(196, semi) * rnd(0.99, 1.01);
+        this._tone(f, 'sine', 0.11, 0.03 * rnd(0.92, 1.05), { ...sfx, slide: 0.94, attack: 0.006 });
+        this._tone(f * 1.5, 'sine', 0.07, 0.008, { ...sfx, delay: 0.012, slide: 0.96 });
         break;
       }
       case 'item': {
-        if (!this._can('item', 0.1)) return;
-        const f = 520 * rnd(0.95, 1.07);
-        this._tone(f, 'sine', 0.18, 0.045, { ...sfx, slide: 1.6 });
-        this._tone(f * 1.5, 'sine', 0.24, 0.03, { ...sfx, delay: 0.05, slide: 1.35 });
-        if (!this.low) this._noise(0.2, 0.018, 2600, 'highpass', { ...sfx, sweep: 4200 });
+        // 拾取物品：柔和木琴双音（低中频圆润下落，无上滑尖鸣、无高频噪声）
+        if (!this._can('item', 0.12)) return;
+        const f = 220 * rnd(0.97, 1.03);
+        this._tone(f, 'triangle', 0.2, 0.04, { ...sfx, slide: 0.97, attack: 0.006 });
+        this._tone(f * 1.5, 'sine', 0.24, 0.026, { ...sfx, delay: 0.07, slide: 0.96, attack: 0.01 });
+        this._noise(0.08, 0.006, 520, 'lowpass', { ...sfx, q: 0.7 });
         break;
       }
       case 'hurt': {
@@ -1534,8 +1536,8 @@ export class Sound {
       }
       case 'eventReward': {
         if (!this._can('eventReward', 0.18)) return;
-        [523, 659, 784].forEach((f, i) => this._tone(f, 'triangle', 0.26, 0.032, { ...sfx, delay: i * 0.07 }));
-        this._noise(0.26, 0.012, 3400, 'highpass', { ...sfx, sweep: 5600 });
+        [262, 330, 392].forEach((f, i) => this._tone(f, 'sine', 0.3, 0.03, { ...sfx, delay: i * 0.075, attack: 0.01 }));
+        this._noise(0.16, 0.008, 700, 'lowpass', { ...sfx, q: 0.7 });
         break;
       }
       case 'eventHazard': {
@@ -1649,31 +1651,31 @@ export class Sound {
       case 'ui':
       case 'ui_btn': {
         if (!this._can('ui_btn', 0.03)) return;
-        this._uiTone(520, 0.055, sfx);
+        this._uiTone(392, 0.055, sfx);
         break;
       }
       case 'ui_toggle': {
         if (!this._can('ui_toggle', 0.03)) return;
-        this._uiTone(660, 0.05, sfx);
+        this._uiTone(440, 0.055, sfx);
         break;
       }
       case 'ui_confirm': {
         if (!this._can('ui_confirm', 0.05)) return;
-        this._uiTone(620, 0.06, sfx);
-        this._uiTone(830, 0.07, { ...sfx, delay: 0.055 });
+        this._uiTone(392, 0.065, sfx);
+        this._uiTone(523, 0.08, { ...sfx, delay: 0.055 });
         break;
       }
       case 'ui_primary': {
         if (!this._can('ui_primary', 0.06)) return;
-        this._uiTone(440, 0.07, sfx);
-        this._uiTone(660, 0.08, { ...sfx, delay: 0.05 });
-        this._uiTone(880, 0.12, { ...sfx, delay: 0.1 });
+        this._uiTone(330, 0.075, sfx);
+        this._uiTone(440, 0.085, { ...sfx, delay: 0.05 });
+        this._uiTone(587, 0.13, { ...sfx, delay: 0.1 });
         break;
       }
       case 'ui_cancel': {
         if (!this._can('ui_cancel', 0.05)) return;
-        this._uiTone(480, 0.06, sfx);
-        this._uiTone(360, 0.07, { ...sfx, delay: 0.05 });
+        this._uiTone(330, 0.065, sfx);
+        this._uiTone(262, 0.075, { ...sfx, delay: 0.05 });
         break;
       }
       case 'ui_error': {
