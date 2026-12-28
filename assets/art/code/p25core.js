@@ -477,6 +477,8 @@ function installMenuAndShips() {
     const sid = this.shipId;
     if (sid !== 'ship_tidesong' && sid !== 'ship_whalebone') return origShipRender.apply(this, arguments);
     const key = sid === 'ship_tidesong' ? 'tidesong' : 'whalebone';
+    const topIm = images && images.get && images.get(`p27ShipTop_${key}`);
+    if (topIm && topIm.width) return origShipRender.apply(this, arguments);
     const im = images && images.get && images.get(`p24Ship_${key}_s${Math.max(1, Math.min(3, this.stage | 0 || 1))}`);
     if (!im || !im.width) return origShipRender.apply(this, arguments);
     const px = this.x - cam.x + (this.renderOffX || 0), py = this.y - cam.y + (this.heave || 0);

@@ -8161,7 +8161,7 @@ export class Game {
       
       const timeout = !this.online && !(this.mode && this.mode.noTimeout) && this.director.time >= CONFIG.run.duration;
       if (this.mode.isDefeated(this)) this._finishRun(false);
-      else if (timeout) this._finishRun(true);
+      else if (timeout) this._finishRun(!!this.bossKilled || !!(this.mode && this.mode.id === 'endless'));
     }
   }
 
@@ -8817,7 +8817,8 @@ export class Game {
       kills: this.director.totalKills,
       time: this.director.time,
       level: this.director.level,
-      cause, causeKey,
+      cause: win ? (this.bossKilled ? `击退终局海兽「${this.boss ? this.boss.bossName : '终局海兽'}」，满载归港。` : `未斩终局海兽「${this.boss ? this.boss.bossName : '终局海兽'}」，航程撑满，满载归港。`) : cause,
+      causeKey: win ? (this.bossKilled ? 'bossKill' : 'voyage') : causeKey,
       tip: win ? '' : deathTip,
       nearMiss, nextTip,
       narrative,
