@@ -38,6 +38,11 @@ P27_PNG.p27Env_reef = 'assets/art/p27/enemy/reefCrystal.png';
 P27_PNG.p27Env_vent = 'assets/art/p27/env/env_vent.png';
 P27_PNG.p27Env_oil = 'assets/art/p27/env/env_oil.png';
 P27_PNG.p27Env_steam = 'assets/art/p27/env/env_steam.png';
+// P27.3-04：8 武器 + 8 遗物 + 12 进化 成品 PNG 图标（assets/art/p27/icon，128×128 带透明调色板 PNG，压缩控分包体积）
+for (const id of ['mirrorcannon', 'mirrorblade', 'refractlance', 'twincase', 'moltencannon', 'oilbag', 'steamcloud', 'emberlamp',
+  'mirrorShard', 'echoPearl', 'refractedLens', 'twinTideFlag', 'oilGourd', 'emberHeart', 'steamJar', 'forgeBellows',
+  'evo_mirrorcannon', 'evo_mirrorblade', 'evo_refractlance', 'evo_twincase', 'evo_moltencannon', 'evo_oilbag', 'evo_steamcloud', 'evo_emberlamp',
+  'evo_branchLightning', 'evo_branchFrost', 'evo_branchWhaleoil', 'evo_branchFrostlance']) P27_PNG[id] = `assets/art/p27/icon/${id}.png`;
 const P27_PNG_IDS = Object.keys(P27_PNG);
 
 // ── 图像：有成品 PNG 的走真图；其余 P27 图标/海图由 Canvas 矢量现画并挂到 Images.get 回退 ──

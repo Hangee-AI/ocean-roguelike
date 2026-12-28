@@ -1390,29 +1390,27 @@ function injectP27Choices(g, p) {
   const theme = region === 'ember' ? P27_WEAPONS.slice(4) : (region === 'mirror' ? P27_WEAPONS.slice(0, 4) : P27_WEAPONS);
   const owned = P27_WEAPONS.filter((id) => wl(p, id) > 0);
   const order = [...theme, ...P27_WEAPONS.filter((id) => !theme.includes(id))];
+  // P27.3-03：本海域的第三/第四把新武器（折光矛/双镜匣 或 蒸云铃/烬星灯）在已有首把 P27 武器后优先作为候选，第三流派可在单局内成型
+  const branchIds = region === 'ember' ? ['steamcloud', 'emberlamp'] : ['refractlance', 'twincase'];
+  const hasBranch = owned.some((id) => branchIds.includes(id));
   for (const id of order) {
     if (wl(p, id) > 0) continue;
     if (activeCount(p) >= (SL.weapons || 4)) break;
     if (lv.choices.some((c) => c && (c.id === id || c.kind === id))) continue;
     const d = P27_DATA.weapons[id];
-    cands.push({ kind: id, id, p27: true, title: `获得 ${d.name}`, desc: d.short + ' · ' + d.cost, level: '新武器 · ' + (P27_WEAPONS.indexOf(id) < 4 ? '镜潮' : '熔潮'), icon: d.icon, weight: 20 });
-    break;
+    const isBranch = branchIds.includes(id);
+    cands.push({ kind: id, id, p27: true, title: `获得 ${d.name}`, desc: d.short + ' · ' + d.cost, level: '新武器 · ' + (P27_WEAPONS.indexOf(id) < 4 ? '镜潮' : '熔潮'), icon: d.icon, weight: (isBranch && owned.length > 0 && !hasBranch) ? 34 : 20 });
   }
-  // 4) 被动
+  // 4) 被动：P27.3-03 任意已拥有且 Lv2 的 P27 武器都可补对应协同被动，折光矛/双镜匣/蒸云铃/烬星灯流派可达（不再只锁首张被动）
   if (passiveCount(p) < (SL.passives || 3)) {
     for (const id of P27_PASSIVES) {
       const cur = wl(p, id); if (cur >= 3) continue;
       if (cur > 0) continue;
       if (!owned.length) continue;
-      // 已有武器但还没有对应被动：优先补一张协同被动，让进化在 60–100 秒内真实可达
-      const readyW = owned.find((w) => wl(p, w) >= 2);
-      const hasAnyPassive = P27_PASSIVES.some((q) => wl(p, q) > 0);
-      if (!readyW || hasAnyPassive) continue;
+      const evoDef = P27_EVO_DEFS.find((e) => !e.branch && e.passive === id);
+      if (!evoDef || wl(p, evoDef.weapon) < 2) continue;
       if (lv.choices.some((c) => c && (c.id === id || c.kind === id))) continue;
       const d = P27_DATA.passives[id];
-      // 只补这把武器对应进化的那一张被动（镜光炮→镜面谐振，熔流炮→热核）
-      const evoDef = P27_EVO_DEFS.find((e) => !e.branch && e.weapon === readyW);
-      if (!evoDef || evoDef.passive !== id) continue;
       cands.push({ kind: id, id, p27: true, title: `获得 ${d.name}`, desc: d.desc, level: '协同被动', icon: id, weight: 60 });
     }
   }
@@ -2011,6 +2009,51 @@ export function installP27Game() {
     return r;
   };
   Game.prototype._pickChoice = p27PickWrapper(Game.prototype._pickChoice);
+  // P27.3-02：P27 进化与旧进化共用 _evolvedCount/_evolveNames 单源，结算构筑/亮点/nextTip 自动带 P27 进化名
+  const P27_EVO_NAME = {};
+  for (const e of P27_EVO_DEFS) P27_EVO_NAME[e.cardId] = e.name;
+  const origEvCount = Game.prototype._evolvedCount;
+  Game.prototype._evolvedCount = function p27EvCount(p) {
+    let n = origEvCount ? origEvCount.call(this, p) : 0;
+    if (p && p.p27Evolved) for (const k of Object.keys(p.p27Evolved)) { if (p.p27Evolved[k]) n++; }
+    return n;
+  };
+  const origEvNames = Game.prototype._evolveNames;
+  Game.prototype._evolveNames = function p27EvNames(p) {
+    const out = (origEvNames ? origEvNames.call(this, p) : []).slice();
+    if (p && p.p27Evolved) for (const k of Object.keys(p.p27Evolved)) {
+      const nm = P27_EVO_NAME[p.p27Evolved[k]];
+      if (nm && !out.includes(nm)) out.push(nm);
+    }
+    return out;
+  };
+  // P27.3-02：已经到 Boss 阶段（无论是否已进化）不再给“1:20 前完成进化”的过时建议
+  const origWinNextTip = Game.prototype._winNextTip;
+  Game.prototype._winNextTip = function p27WinNextTip() {
+    const p = this.players && this.players[0];
+    const evoN = p && this._evolvedCount ? this._evolvedCount(p) : 0;
+    const bossAt = (CONFIG.boss && CONFIG.boss.at) || 140;
+    const bossStage = !!(this.bossKilled || (this.boss && (this.boss.active || this.boss.killed || this.boss.done || this.boss.left))
+      || (this.director && this.director.time >= bossAt));
+    if (!evoN && bossStage) return '下局：围绕一件主武器升满并凑齐被动，赶在巨兽上涌前完成进化';
+    return origWinNextTip ? origWinNextTip.call(this) : '';
+  };
+  // P27.3-02：P27 胜利结算战绩文案在统计源（_pending / result.stats）就写对，不依赖渲染层兜底
+  const origFinishRun = Game.prototype._finishRun;
+  if (origFinishRun) Game.prototype._finishRun = function p27FinishRun(win) {
+    const r = origFinishRun.apply(this, arguments);
+    try {
+      const pd = this._pending; const bid = this.boss && this.boss.type;
+      if (pd && pd.win && (bid === 'mirror' || bid === 'ember')) {
+        const bn = (this.boss && this.boss.bossName) || '终局海兽';
+        const rn = bid === 'mirror' ? '镜潮海' : '熔潮海沟';
+        pd.cause = this.bossKilled ? `击退终局海兽「${bn}」，这一片海重新亮起，满载归港。` : `未斩终局海兽「${bn}」，${rn}航程撑满，带着满船遗物归港。`;
+        pd.causeKey = this.bossKilled ? 'bossKill' : 'voyage';
+        if (this.result && this.result.stats) { this.result.stats.cause = pd.cause; this.result.stats.causeKey = pd.causeKey; }
+      }
+    } catch (e) {  }
+    return r;
+  };
   installItems();
   installContracts();
   installEvents();

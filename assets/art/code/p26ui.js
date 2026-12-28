@@ -3169,7 +3169,8 @@ function drawP26Result(ctx, res) {
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.fillText(eyebrow, x0 + (portrait ? 12 : 14), y0 + (tiny ? 14 : 18));
 
-  const title = st.win ? '满载归港' : '折戟沉沙';
+  const p27WinNoKill = !!st.win && (st.bossId === 'mirror' || st.bossId === 'ember') && !st.bossKilled;
+  const title = st.win ? (p27WinNoKill ? '撑满航程' : '满载归港') : '折戟沉沙';
   const tSize = portrait ? (compact ? 30 : 40) : (tiny ? 34 : 52);
   const ty = y0 + (tiny ? 14 : 18) + tSize + (tiny ? 6 : 10);
   setFont(ctx, tSize, { family: 'display', weight: 700 });
@@ -3239,9 +3240,11 @@ function drawP26Result(ctx, res) {
   let cause = st.cause || '';
   if (st.win) {
     if (st.bossKilled && st.bossName) cause = `击退终局海兽「${st.bossName}」，这一片海重新亮起，满载归港。`;
-    else if (!cause || /^被|吞没|撕咬|击沉|耗尽|掀翻/.test(cause)) {
-      const rn = st.bossId === 'mirror' ? '镜潮海' : (st.bossId === 'ember' ? '熔潮海沟' : ((st.narrative && st.narrative.map) || ''));
-      cause = `${rn ? rn + '航程' : '这段航程'}撑到潮汐退去，满载归港。`;
+    else if (st.bossId === 'mirror' || st.bossId === 'ember') {
+      const rn = st.bossId === 'mirror' ? '镜潮海' : '熔潮海沟';
+      cause = `未斩终局海兽「${st.bossName || '终局海兽'}」，${rn}航程撑满，带着满船遗物归港。`;
+    } else if (!cause || /^被|吞没|撕咬|击沉|耗尽|掀翻/.test(cause)) {
+      cause = (st.narrative && st.narrative.text) || '潮汐终局已过，你带着满船遗物回到港口。';
     }
   }
   if (!cause) cause = st.win ? '潮汐终局已过，你带着满船遗物回到港口。' : '船体沉没，海面恢复了平静。';
