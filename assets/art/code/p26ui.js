@@ -2245,7 +2245,7 @@ function drawPrep(menu, ctx) {
   const mode = currentMode(menu);
   const fromChart = ui.prepFrom === 'chart';
   const region = fromChart ? (REGIONS[ui.chartSel] || {}) : null;
-  const sub = fromChart ? `海图  ·  ${region.name || ''}  ·  单人清图` : `船型 · 初始武器 · 当前模式 ${mode.name || '单人清图'}`;
+  const sub = fromChart ? `海图  ·  ${region.name || ''}  ·  单人清图` : (portrait ? '船型 · 初始武器 · 点卡片切换' : `船型 · 初始武器 · 当前模式 ${mode.name || '单人清图'}`);
   const hdr = drawPageHeader(ctx, menu, '战前备战', sub, { pad, rightReserve: 96 });
   const contentTop = hdr.top + 6;
   const footH = portrait ? (h < 560 ? 56 : 62) : (tiny ? 48 : 58);
@@ -2310,6 +2310,9 @@ function drawPrep(menu, ctx) {
   if (ui.prepTab === 'weapons') {
     const pool = (() => { try { return menu._prepPool() || []; } catch (e) { return []; } })();
     const carried = pool.filter((p) => p.equipped);
+    const starterCur = (menu.meta && typeof menu.meta.starterWeapon === 'function')
+      ? menu.meta.starterWeapon() : 'broadside';
+    const starterPick = pool.find((p) => p.id === starterCur) || carried[0] || null;
     const cols = (!portrait && body.w >= 520) ? 2 : (portrait && body.w >= 360 && !tiny ? 2 : (tiny && body.w >= 520 ? 2 : (portrait ? 2 : 2)));
     const useCols = (!portrait && body.w >= 440) || (portrait && body.w >= 360) ? 2 : 1;
     const perPage = (() => {
@@ -2320,7 +2323,8 @@ function drawPrep(menu, ctx) {
     const pages = Math.max(1, Math.ceil(pool.length / perPage));
     if (ui.prepPage >= pages) ui.prepPage = 0;
     // 工具行：已选 x/2 + 页码
-    text(ctx, `携带 ${carried.length} / 2`, body.x, body.y + 13, tiny ? 11 : 12, rgba(C.brassHi, 0.9), { weight: 600, family: 'data' });
+    const stHead = `初始武器 · ${starterPick ? starterPick.name : '舷侧火炮'} · 点选切换`;
+    text(ctx, fitText(ctx, stHead, body.w - 160), body.x, body.y + 13, tiny ? 10.5 : 12, rgba(C.brassHi, 0.92), { weight: 600 });
     const pgW = 32, pgH = 32;
     const pgR = { x: body.x + body.w - 74, y: body.y - 4, w: pgW, h: pgH };
     const pgL = { x: body.x + body.w - 74 - 78, y: body.y - 4, w: pgW, h: pgH };
@@ -2363,7 +2367,7 @@ function drawPrep(menu, ctx) {
       ctx.fillText(fitText(ctx, p.name || wid, tw - 40), tx, y + (tiny ? 21 : 23));
       if (active) {
         setFont(ctx, 9.5, { weight: 600 }); ctx.fillStyle = C.brassHi; ctx.textAlign = 'right';
-        ctx.fillText('已携带', x + cw - 8, y + (tiny ? 20 : 22));
+        ctx.fillText('开局自带', x + cw - 8, y + (tiny ? 20 : 22));
       }
       setFont(ctx, tiny ? 10 : (portrait ? 11 : 11.5), { weight: 400 });
       ctx.fillStyle = locked ? rgba(C.bone, 0.36) : rgba(C.bone, 0.66);
@@ -2383,7 +2387,7 @@ function drawPrep(menu, ctx) {
     if (fromChart) rows.push(['航区', `${region.name || ''}  ·  海王 ${(BOSS[region.boss] || {}).name || ''}`, 'chart']);
     else rows.push(['模式', `${mode.name || '单人清图'}  ·  切换 ›`, 'mode']);
     rows.push(['船型', `${ship.name || ''}${ship.owned ? '' : '（未解锁）'}`, 'ship']);
-    rows.push(['携带', (() => { try { const c = menu._prepCarried ? menu._prepCarried() : []; return c.map((x) => `${x.name} Lv${x.lv || 1}`).join('  ·  ') || '舷侧火炮'; } catch (e) { return '舷侧火炮'; } })(), null]);
+    rows.push(['初始', (() => { try { const c = menu._prepCarried ? menu._prepCarried() : []; return c.map((x) => `${x.name} Lv${x.lv || 1}`).join('  ·  ') || '舷侧火炮'; } catch (e) { return '舷侧火炮'; } })(), 'weapons']);
     rows.forEach(([k, v, act]) => {
       if (y + rowH > body.y + body.h + 4) return;
       setFont(ctx, 10.5, { weight: 600, family: 'data' });
@@ -3942,21 +3946,12 @@ function handleMenuHit(menu, h, g) {
       try { pool = menu._prepPool ? menu._prepPool() : []; } catch (e) { pool = []; }
       const p = pool.find((x) => x && x.id === d.id) || null;
       if (!p) return null;
-      if (!p.unlocked) {
-        setToast(prepLockText(p));
-        menu._lastSfx = 'ui_error'; return null;
-      }
+      const cur = (menu.meta && typeof menu.meta.starterWeapon === 'function') ? menu.meta.starterWeapon() : 'broadside';
+      if (cur === d.id) { setToast(`当前初始武器就是 ${p.name || d.id} · 点别的切换`); menu._lastSfx = 'ui_toggle'; return null; }
       let r = null;
-      try { r = menu.meta && menu.meta.toggleEquip ? menu.meta.toggleEquip(d.id) : false; } catch (e) { r = false; }
-      if (r === 'locked') { setToast('未解锁 · 先在航程中遇到并拾取'); menu._lastSfx = 'ui_error'; }
-      else if (r === 'full') {
-        const maxN = (CONFIG.buildFocus && CONFIG.buildFocus.loadoutMax) || 2;
-        setToast(`最多携带 ${maxN} 把初始武器 · 先卸下一把`);
-        menu._lastSfx = 'ui_error';
-      } else {
-        setToast(r === true ? `已携带 · ${p.name || d.id}` : `已卸下 · ${p.name || d.id}`);
-        menu._lastSfx = 'ui_confirm';
-      }
+      try { r = menu.meta && menu.meta.setStarterWeapon ? menu.meta.setStarterWeapon(d.id) : false; } catch (e) { r = false; }
+      if (r) { setToast(`初始武器已换 · ${p.name || d.id}（下一局开局生效）`); menu._lastSfx = 'ui_confirm'; }
+      else { setToast('当前存档锁定，暂时不能切换'); menu._lastSfx = 'ui_error'; }
       return null;
     }
     case 'prep-voyage-row': {
@@ -3965,6 +3960,9 @@ function handleMenuHit(menu, h, g) {
         if (ui.stack.length) back(menu); else go(menu, 'chart', { replace: true });
       } else if (d.act === 'ship') {
         setToast('用船图两侧箭头切换船型');
+        menu._lastSfx = 'ui_toggle';
+      } else if (d.act === 'weapons') {
+        ui.prepTab = 'weapons'; ui.prepPage = 0;
         menu._lastSfx = 'ui_toggle';
       }
       return null;

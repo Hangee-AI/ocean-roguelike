@@ -4084,9 +4084,13 @@ export class Menu {
       if (!id || !CONFIG.weapons[id] || out.some((x) => x.id === id)) return;
       out.push({ id, name: CONFIG.weapons[id].name || id, lv: lv || 1 });
     };
-    add('broadside', 1);
-    for (const k of Object.keys(shipDef.kit || {})) add(k, shipDef.kit[k]);
-    for (const id of (this.meta && this.meta.loadout) || []) add(id, 1);
+    const starter = (this.meta && typeof this.meta.starterWeapon === 'function')
+      ? this.meta.starterWeapon() : 'broadside';
+    add(starter, 1);
+    for (const k of Object.keys(shipDef.kit || {})) {
+      if (k === 'broadside' && starter !== 'broadside') continue;
+      add(k, shipDef.kit[k]);
+    }
     return out;
   }
 

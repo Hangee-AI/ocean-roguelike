@@ -21,6 +21,8 @@ import { createOnlineSession } from './pvp/session.js';
 import { attachPvpToGame } from './pvp/pvp-mode.js';
 import { Menu } from './menu.js';
 import { UiKit } from './uikit.js';
+// 备战页可选的 P27 新武器（不在 CONFIG.weapons 的也要能直接开局带入）
+const STARTER_WEAPON_IDS = new Set(['mirrorcannon', 'mirrorblade', 'refractlance', 'twincase', 'moltencannon', 'oilbag', 'steamcloud', 'emberlamp']);
 import { Director } from './director.js';
 import { LevelUp } from './levelup.js';
 import { Meta } from './meta.js';
@@ -1171,7 +1173,7 @@ export class Game {
     const frostlance = new FrostLance(ship);
     const tidestele = new TideStele(ship);
     const weapons = {
-      broadside: 1, sail: 0,
+      broadside: 0, sail: 0,
       lightning: 0, lantern: 0,
       dolphin: 0, whirlpool: 0, charge: 0,
       frost: 0, tentacle: 0,
@@ -1245,7 +1247,16 @@ export class Game {
       mine, beacon, ballista, whalesong, trawl, depthcharge, whaleoil,
       cleaver, tether, ricochet, frostlance, tidestele,
     };
+    // 初始武器：按备战页所选带入本局（默认舷侧火炮）；选了别的就不再硬塞舷炮
+    const starterId = (useMeta && this.meta && typeof this.meta.starterWeapon === 'function')
+      ? this.meta.starterWeapon() : 'broadside';
+    const starter = (starterId && starterId !== 'broadside'
+      && (CONFIG.weapons[starterId] || STARTER_WEAPON_IDS.has(starterId))) ? starterId : 'broadside';
+    weapons[starter] = 1;
+    if (starter === 'broadside') cannon.setLevel(1);
+    else if (comps[starter]) comps[starter].setLevel(1);
     for (const k of Object.keys(shipDef.kit || {})) {
+      if (k === 'broadside' && starter !== 'broadside') continue;
       const lv = Math.max(weapons[k] || 0, shipDef.kit[k]);
       weapons[k] = lv;
       if (k === 'broadside') cannon.setLevel(Math.max(cannon.level, lv));
@@ -7662,7 +7673,7 @@ export class Game {
       if (p.ship.hp <= 0 && p.ship._killedByPoison) { p.lastCause = 'poison'; p.lastKind = 'poison'; }
       
       if (!this.online) {
-        p.cannon.update(dt, this.fishSchool.fishes, this.events);
+        if ((p.weapons.broadside | 0) > 0) p.cannon.update(dt, this.fishSchool.fishes, this.events);
         p.lightning.update(dt, this.fishSchool.fishes, this.events, this.fishSchool.fishes);
         p.dolphin.update(dt, this.fishSchool.fishes, this.events);
         p.whirlpool.update(dt, this.fishSchool.fishes, this.events);

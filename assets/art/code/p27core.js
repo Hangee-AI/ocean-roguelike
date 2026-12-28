@@ -28,6 +28,8 @@ export function p27RegionOf(g) {
 // ── P27 成品 PNG 资源表（分包 assets/art/p27）：新船、新敌鱼、精英、Boss、环境物件 ──
 const P27_PNG = {};
 for (const k of ['mirrorship', 'embership']) for (const st of [1, 2, 3]) P27_PNG[`p24Ship_${k}_s${st}`] = `assets/art/p27/ship/ship_${k}_s${st}.png`;
+// 局内俯视船贴图（与船坞侧视模型同源，船头朝上；7 种侧视船型统一补俯视，潮歌/鲸骨号原图即俯视）
+for (const k of ['sail', 'ram', 'lantern', 'icebreaker', 'fisher', 'mirrorship', 'embership']) P27_PNG[`p27ShipTop_${k}`] = `assets/art/p27/ship_top/ship_${k}_top_s1.png`;
 for (const id of ['twinEcho', 'prismRay', 'mirrorShell', 'echoFish', 'zoneAnchor', 'mirrorDart', 'oilSac', 'lavaShell', 'steamWisp', 'ventGuard', 'fuseEel', 'slagRoller']) P27_PNG[`p27Fish_${id}`] = `assets/art/p27/enemy/${id}.png`;
 for (const id of ['mirrorPriest', 'mirrorHunter', 'forgeWarden', 'emberRay']) P27_PNG[`p27Elite_${id}`] = `assets/art/p27/enemy/${id}.png`;
 P27_PNG.p24Boss_mirror = 'assets/art/p27/boss/boss_mirror.png';
@@ -240,15 +242,13 @@ function installShipsAndUnlock() {
   Ship.prototype.render = function p27ShipRender(ctx, cam, time = 0, images = null, rig = null) {
     const s = p27ShipLabel(this.shipId);
     if (!s) return origRender.apply(this, arguments);
-    const st = Math.max(1, Math.min(3, this.stage | 0 || 1));
-    let im = images && images.get && images.get(`p24Ship_${s.kind}_s${st}`);
-    if (!im) im = P27_ART.build(`p24Ship_${s.kind}_s${st}`);
+    const im = images && images.get && images.get(`p27ShipTop_${s.kind}`);
     if (!im || !im.width) return origRender.apply(this, arguments);
     const px = this.x - cam.x + (this.renderOffX || 0), py = this.y - cam.y + (this.heave || 0);
     ctx.save(); ctx.translate(px, py);
     if (this.hitShake > 0) ctx.translate(Math.sin(time * 40) * 1.6 * this.hitShake, 0);
     ctx.rotate(this.angle + Math.PI / 2);
-    const sz = 144 * (this.stageScale || 1);
+    const sz = 136 * (this.stageScale || 1);
     ctx.globalAlpha = this.cloaked ? 0.55 : 1;
     if (this.invincible > 0) ctx.globalAlpha *= 0.72 + 0.28 * Math.abs(Math.sin(time * 18));
     ctx.drawImage(im, -sz / 2, -sz / 2, sz, sz);

@@ -848,7 +848,7 @@ function tickPlayer(g, p, dt) {
   try {
     const cd = p.cannon && p.cannon.cd;
     const prev = st.cannonCd.get(p.id);
-    if (typeof cd === 'number' && prev != null && cd - prev > 0.35 && cd > 0.4) {
+    if ((p.weapons.broadside | 0) > 0 && typeof cd === 'number' && prev != null && cd - prev > 0.35 && cd > 0.4) {
       const lvB = Math.max(1, p.weapons.broadside | 0);
       const bcfg = CONFIG.weapons.broadside;
       const bdmg = ((bcfg && bcfg.damage && bcfg.damage[Math.min(bcfg.damage.length - 1, lvB - 1)]) || 14);

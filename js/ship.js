@@ -402,6 +402,38 @@ export class Ship {
       px += Math.cos((this.hitDir || 0) + Math.PI / 2) * sway;
       py += Math.sin((this.hitDir || 0) + Math.PI / 2) * sway;
     }
+    // 局内船统一使用与船坞一致的俯视贴图（船头朝上，不叠侧视全身图）
+    const topShip = images && this.artShip !== false && images.get(`p27ShipTop_${kind}`);
+    if (topShip && topShip.width) {
+      const L = c.hullLength;
+      ctx.save();
+      ctx.translate(px + 3, py + 6);
+      ctx.rotate(this.angle + Math.PI / 2);
+      if (sscale !== 1) ctx.scale(sscale, sscale);
+      ctx.globalAlpha = air > 0 ? 0.2 : 0.35;
+      ctx.fillStyle = 'rgba(2,6,10,0.9)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, (c.hullWidth / 2) * 0.95, (L / 2) * 0.92, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.translate(px, py - air);
+      ctx.rotate(this.angle + Math.PI / 2);
+      if (sscale !== 1) ctx.scale(sscale, sscale);
+      ctx.globalAlpha = this.cloaked ? 0.55 : 1;
+      if (this.invincible > 0) ctx.globalAlpha *= 0.72 + 0.28 * Math.abs(Math.sin(time * 18));
+      const sz = L * 1.58;
+      ctx.drawImage(topShip, -sz / 2, -sz / 2, sz, sz);
+      if (this.hurt > 0) {
+        ctx.globalAlpha = 0.28 * this.hurt;
+        ctx.fillStyle = 'rgba(255,90,60,0.9)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sz * 0.17, sz * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
     const L = c.hullLength, W = c.hullWidth;
     const hl = L / 2, hw = W / 2;
     
@@ -816,15 +848,8 @@ export class Ship {
     }
 
     
-    // P24 视觉线「帆船三阶/船型三阶」接入点（待接）：槽位 ready 后优先画全身贴图
-    const p24Ship = images && this.artShip !== false && images.get(`p24Ship_${kind}_s${stage}`);
-    if (p24Ship) {
-      const ah = L * 1.16;
-      const aw = ah * (p24Ship.naturalWidth || p24Ship.width) / (p24Ship.naturalHeight || p24Ship.height);
-      ctx.drawImage(p24Ship, -aw / 2, -ah / 2, aw, ah);
-    }
     const artShip = images && images.get('shipArt');
-    if (!p24Ship && artShip && this.artShip !== false && !artHullSrc) {
+    if (artShip && this.artShip !== false && !artHullSrc) {
       const ah = L * 1.14;
       const aw = ah * (artShip.naturalWidth || artShip.width) / (artShip.naturalHeight || artShip.height);
       ctx.drawImage(artShip, -aw / 2, -ah / 2, aw, ah);
