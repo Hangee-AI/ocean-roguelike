@@ -43,12 +43,12 @@ const want = ['mirrorcannon', 'mirrorblade', 'refractlance', 'twincase', 'molten
   'evo_mirrorcannon', 'evo_mirrorblade', 'evo_refractlance', 'evo_twincase', 'evo_moltencannon', 'evo_oilbag', 'evo_steamcloud', 'evo_emberlamp',
   'evo_branchLightning', 'evo_branchFrost', 'evo_branchWhaleoil', 'evo_branchFrostlance'];
 for (const id of want) {
-  const hasReg = coreSrc.includes(`'${id}'`) && /assets\/art\/p27\/icon\/\$\{id\}\.png/.test(coreSrc);
+  const hasReg = coreSrc.includes(`P27_PNG['${id}'] = 'assets/art/p27/icon/${id}.png'`) || (coreSrc.includes(`'${id}'`) && /assets\/art\/p27\/icon\/\$\{id\}\.png/.test(coreSrc));
   const hasFile = existsSync(join(ROOT, 'assets/art/p27/icon', id + '.png'));
   ok(`P27.3-04 成品图标注册+落盘 ${id}`, hasReg && hasFile);
 }
 ok('P27.3-04 成品图标共 28 张（8 武器 + 8 遗物 + 12 进化）', want.length === 28 && new Set(want).size === 28 && iconIds.length === 28 && iconIds.every((x) => want.includes(x)), `数据表 icon id ${iconIds.length} 个`);
-ok('P27.3-04 forgeWarden.png 注册且落盘', existsSync(join(ROOT, 'assets/art/p27/enemy/forgeWarden.png')) && /p27Elite_\$\{id\}/.test(coreSrc) && /'forgeWarden'/.test(coreSrc));
+ok('P27.3-04 forgeWarden.png 注册且落盘', existsSync(join(ROOT, 'assets/art/p27/enemy/forgeWarden.png')) && (coreSrc.includes("P27_PNG['p27Elite_forgeWarden'] = 'assets/art/p27/enemy/forgeWarden.png'") || (/p27Elite_\$\{id\}/.test(coreSrc) && /'forgeWarden'/.test(coreSrc))));
 ok('P27.3-04 Canvas 仅作兜底（P27_ART.build 仍在 PNG 之后）', coreSrc.indexOf('const png = P27_PNG[id]') > -1 && coreSrc.indexOf('const png = P27_PNG[id]') < coreSrc.indexOf('P27_ART.build(id)'));
 
 // 4) 零抖屏（用户红线）：不允许新增相机/屏幕抖动调用；设置页固定写“已关闭（永久）”
@@ -64,7 +64,7 @@ const metaSrc = read('js/meta.js');
 const gameSrc = read('js/game.js');
 const shipSrc = read('js/ship.js');
 const topKinds = ['sail', 'ram', 'lantern', 'icebreaker', 'fisher', 'mirrorship', 'embership'];
-ok('局内俯视船图 7 张落盘并注册', topKinds.every((k) => existsSync(join(ROOT, `assets/art/p27/ship_top/ship_${k}_top_s1.png`)) && coreSrc.includes('p27ShipTop_') && /'sail', 'ram', 'lantern', 'icebreaker', 'fisher', 'mirrorship', 'embership'/.test(coreSrc)));
+ok('局内俯视船图 7 张落盘并注册', topKinds.every((k) => existsSync(join(ROOT, `assets/art/p27/ship_top/ship_${k}_top_s1.png`)) && (coreSrc.includes(`P27_PNG['p27ShipTop_${k}'] = 'assets/art/p27/ship_top/ship_${k}_top_s1.png'`) || (coreSrc.includes('p27ShipTop_') && /'sail', 'ram', 'lantern', 'icebreaker', 'fisher', 'mirrorship', 'embership'/.test(coreSrc)))));
 ok('局内船直接画俯视图，不再叠侧视全身图', /const topShip = images && this\.artShip !== false && images\.get\(`p27ShipTop_\$\{kind\}`\)/.test(shipSrc) && !/drawImage\(p24Ship,/.test(shipSrc) && /images\.get\(`p27ShipTop_\$\{s\.kind\}`\)/.test(coreSrc));
 ok('备战初始武器全量直接可选（28 把，不再锁解锁节点）', /STARTER_WEAPONS = \[/.test(metaSrc) && (metaSrc.match(/\{ id: '[a-zA-Z]+', name:/g) || []).length >= 28 && /unlocked: true/.test(metaSrc) && /setStarterWeapon/.test(metaSrc));
 ok('开局按所选初始武器带入，未选火炮不再自动开炮', /starterWeapon\(\)/.test(gameSrc) && /broadside: 0, sail: 0/.test(gameSrc) && /if \(\(p\.weapons\.broadside \| 0\) > 0\) p\.cannon\.update/.test(gameSrc) && /k === 'broadside' && starter !== 'broadside'/.test(gameSrc));

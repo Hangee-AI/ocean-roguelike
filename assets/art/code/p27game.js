@@ -6,8 +6,8 @@ import { FishSchool } from '../../../js/fish.js';
 import { BiomeBoss } from '../../../js/biomeBoss.js';
 import { RunEvents } from '../../../js/runEvents.js';
 import { WEAPON_ORDER } from '../../../js/codexdata.js';
-import { p25Damage } from './p25game.js';
-import { p25NearestFish, p25Ring, p25ModeId } from './p25core.js';
+import { p25Damage, p25Discover } from './p25game.js';
+import { p25NearestFish, p25Ring, p25ModeId, p25GameState } from './p25core.js';
 import {
   P27_WEAPONS, P27_PASSIVES, P27_EVOS, P27_MIRROR_ENEMIES, P27_EMBER_ENEMIES, P27_ELITES, P27_ELITE_DEFS,
   P27_ITEMS, P27_CONTRACTS, P27_CONTRACT_DEFS, P27_AFFIXES, P27_ANOMALIES, P27_ANOMALY_DEFS, P27_EVO_DEFS,
@@ -105,6 +105,16 @@ function buildEnv(g, region) {
 function initP27Run(g) {
   const region = p27RegionOf(g);
   g._p27Region = region;
+  if (region === 'mirror' || region === 'ember') {
+    const p25st = p25GameState(g);
+    if (!p25st.discQueued) p25st.discQueued = {};
+    if (!p25st.discQueued.map_guixu) {
+      p25st.discQueued.map_guixu = 1;
+      p25st.discQueue = (p25st.discQueue || []).filter((d) => d && d.key !== 'map_guixu');
+      if (region === 'mirror') p25Discover(g, 'map_mirror', 'map', '镜潮海 · 另一艘船', '海面平得没有一道浪，船底却多出一艘倒着的船。镜面潮带会复制齐射，折光礁会把弹道折回去。', '先绕开折光礁，穿过镜面潮带前留好走位', { blocking: true, art: 'bossMirrormother' });
+      else p25Discover(g, 'map_ember', 'map', '熔潮海沟 · 海在烧', '海底裂开火脉，油池漂在暗水上，熔潮喷口会先预热再喷发。', '先看喷口预热圈再走位，引怪踩油池点火', { blocking: true, art: 'bossEmberwhale' });
+    }
+  }
   const s = {
     g, region, t: 0, lastT: 0, kills: 0, eliteKills: 0, burnKills: 0, runKey: (g.runSerial | 0) + ':' + region,
     firstKillT: null, firstUpgradeT: null, firstEvoT: null, picks: 0, evoDone: [], choices: 0,
@@ -2044,6 +2054,12 @@ export function installP27Game() {
     const r = origFinishRun.apply(this, arguments);
     try {
       const pd = this._pending; const bid = this.boss && this.boss.type;
+      if (pd && !pd.win && !this.bossKilled && this.director && this.director.time >= (CONFIG.run && CONFIG.run.duration || 180) - 0.05 && !(this.mode && (this.mode.noTimeout || this.mode.id === 'endless'))) {
+        const bn = (this.boss && this.boss.bossName) || '终局海兽';
+        pd.cause = `未斩终局海兽「${bn}」，航程撑满被风暴吞没。`;
+        pd.causeKey = 'storm';
+        if (this.result && this.result.stats) { this.result.stats.cause = pd.cause; this.result.stats.causeKey = pd.causeKey; }
+      }
       if (pd && pd.win && (bid === 'mirror' || bid === 'ember')) {
         const bn = (this.boss && this.boss.bossName) || '终局海兽';
         const rn = bid === 'mirror' ? '镜潮海' : '熔潮海沟';

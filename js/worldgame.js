@@ -132,8 +132,11 @@ export class WorldGame extends LonglineGame {
   _doLaunchRegion(regionId, quick = false) {
     const region = REGIONS[regionId];
     if (!region) return false;
-    const mi = this.menu.modes.findIndex((m) => m.id === 'solo');
-    if (mi >= 0) this.menu.selectedMode = mi;
+    const cm = this.menu.modes[this.menu.selectedMode];
+    if (!cm || cm.locked || cm.mapEntry || cm.id === 'solo') {
+      const mi = this.menu.modes.findIndex((m) => m.id === 'solo');
+      if (mi >= 0) this.menu.selectedMode = mi;
+    }
 
     this._worldRegion = regionId;
     this._worldQuick = !!quick;

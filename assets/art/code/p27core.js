@@ -41,6 +41,8 @@ P27_PNG['p27ShipTop_icebreaker'] = 'assets/art/p27/ship_top/ship_icebreaker_top_
 P27_PNG['p27ShipTop_fisher'] = 'assets/art/p27/ship_top/ship_fisher_top_s1.png';
 P27_PNG['p27ShipTop_mirrorship'] = 'assets/art/p27/ship_top/ship_mirrorship_top_s1.png';
 P27_PNG['p27ShipTop_embership'] = 'assets/art/p27/ship_top/ship_embership_top_s1.png';
+P27_PNG['p27ShipTop_tidesong'] = 'assets/art/p25/ship/ship_tidesong_s1.png';
+P27_PNG['p27ShipTop_whalebone'] = 'assets/art/p25/ship/ship_whalebone_s1.png';
 P27_PNG['p27Fish_twinEcho'] = 'assets/art/p27/enemy/twinEcho.png';
 P27_PNG['p27Fish_prismRay'] = 'assets/art/p27/enemy/prismRay.png';
 P27_PNG['p27Fish_mirrorShell'] = 'assets/art/p27/enemy/mirrorShell.png';
@@ -282,7 +284,12 @@ function p27ShipLabel(shipId) {
 }
 function installShipsAndUnlock() {
   Ship.prototype._shipKind = function p27ShipKind() {
-    const s = p27ShipLabel(this.shipId);
+    const id = this.shipId || '';
+    if (id === 'ship_icebreaker') return 'icebreaker';
+    if (id === 'ship_fisher') return 'fisher';
+    if (id === 'ship_tidesong') return 'tidesong';
+    if (id === 'ship_whalebone') return 'whalebone';
+    const s = p27ShipLabel(id);
     if (s) return s.kind;
     return this.shipType || 'sail';
   };
@@ -305,6 +312,11 @@ function installShipsAndUnlock() {
     return true;
   };
 
+  const origShipDefOwned = Menu.prototype._shipDefOwned;
+  Menu.prototype._shipDefOwned = function p27ShipDefOwned(s) {
+    try { if (s && p27TestAll() && p27UnlockPlan().ships.includes(s.id)) return true; } catch (e) {  }
+    return origShipDefOwned.apply(this, arguments);
+  };
   const origRoster = Menu.prototype._buildShipRoster;
   Menu.prototype._buildShipRoster = function p27Roster() {
     const list = origRoster.apply(this, arguments);
