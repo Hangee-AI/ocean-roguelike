@@ -126,10 +126,10 @@ const P27_SFX = {
   p27_lamp: { throttle: 0.1, play: (s) => { synthTone(s, { f: 294, f2: 220, dur: 0.14, type: 'sine', vol: 0.07, lp: 800 }); synthTone(s, { f: 440, f2: 330, dur: 0.09, type: 'triangle', vol: 0.028, delay: 0.02, lp: 1100 }); } },
   p27_elite: { throttle: 0.18, play: (s) => { synthTone(s, { f: 98, f2: 64, dur: 0.3, type: 'sine', vol: 0.14, lp: 300 }); synthNoise(s, { dur: 0.18, vol: 0.06, lp: 320 }); } },
   p27_boss: { throttle: 0.22, play: (s) => { synthTone(s, { f: 52, f2: 32, dur: 0.5, type: 'sine', vol: 0.18, lp: 200 }); synthTone(s, { f: 86, f2: 48, dur: 0.4, type: 'triangle', vol: 0.09, delay: 0.04, lp: 320 }); synthNoise(s, { dur: 0.35, vol: 0.08, lp: 220 }); } },
-  p27_evo: { throttle: 0.22, play: (s) => { synthTone(s, { f: 262, f2: 392, dur: 0.28, type: 'sine', vol: 0.10, lp: 1200 }); synthTone(s, { f: 392, f2: 587, dur: 0.26, type: 'sine', vol: 0.05, delay: 0.08, lp: 1400 }); } },
+  p27_evo: { throttle: 0.22, play: (s) => { synthTone(s, { f: 196, f2: 220, dur: 0.3, type: 'sine', vol: 0.085, lp: 900 }); synthTone(s, { f: 294, f2: 330, dur: 0.28, type: 'sine', vol: 0.042, delay: 0.08, lp: 1000 }); } },
   p27_hurt: { throttle: 0.16, play: (s) => { synthTone(s, { f: 86, f2: 52, dur: 0.18, type: 'sine', vol: 0.12, lp: 260 }); synthNoise(s, { dur: 0.1, vol: 0.04, lp: 240 }); } },
-  p27_hit: { throttle: 0.045, play: (s) => { synthNoise(s, { dur: 0.05, vol: 0.05, lp: 700 }); synthTone(s, { f: 150, f2: 96, dur: 0.06, type: 'sine', vol: 0.065, lp: 420 }); } },
-  p27_kill: { throttle: 0.07, play: (s) => { synthTone(s, { f: 110, f2: 55, dur: 0.18, type: 'sine', vol: 0.12, lp: 350 }); synthNoise(s, { dur: 0.14, vol: 0.075, lp: 520 }); } },
+  p27_hit: { throttle: 0.07, play: (s) => { synthNoise(s, { dur: 0.045, vol: 0.032, lp: 480 }); synthTone(s, { f: 122, f2: 84, dur: 0.07, type: 'sine', vol: 0.045, lp: 360 }); } },
+  p27_kill: { throttle: 0.09, play: (s) => { synthTone(s, { f: 92, f2: 48, dur: 0.18, type: 'sine', vol: 0.09, lp: 300 }); synthNoise(s, { dur: 0.12, vol: 0.05, lp: 420 }); } },
 };
 const P27_MUSIC_NOTES = {
   mirror: [196, 246.94, 293.66, 369.99, 440, 369.99, 293.66, 246.94],

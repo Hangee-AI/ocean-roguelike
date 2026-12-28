@@ -259,9 +259,19 @@ export class Contracts {
     this._finishBefore = null;
     const seed = `${g.seed || 'seed'}::contracts::${this.runSerial}`;
     this._rng = mulberry32(hashSeed(seed));
-    this.plans = CONTRACT_ORDER
+    // 契约减压：全池每局最多只安排 1 次机会（78 秒左右），且只有 35% 概率出现；拒绝后本局不再弹第二次。
+    const allPlans = CONTRACT_ORDER
       .map((id) => ({ id, def: CONTRACTS[id], roll: this._rng(), offered: false, at: CONTRACTS[id].offerAt }))
       .sort((a, b) => a.at - b.at);
+    const pickOne = Math.floor(this._rng() * allPlans.length);
+    const lone = allPlans[pickOne];
+    this.plans = lone ? [{
+      ...lone,
+      at: 78 + this._rng() * 6,
+      roll: this._rng(),
+      def: { ...lone.def, chance: Math.min(0.35, lone.def.chance || 0.35) },
+      offered: false,
+    }] : [];
     this._wrapWeapons();
     this._wrapMode();
   }
