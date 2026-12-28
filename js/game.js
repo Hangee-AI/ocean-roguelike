@@ -21,7 +21,6 @@ import { createOnlineSession } from './pvp/session.js';
 import { attachPvpToGame } from './pvp/pvp-mode.js';
 import { Menu } from './menu.js';
 import { UiKit } from './uikit.js';
-// 备战页可选的 P27 新武器（不在 CONFIG.weapons 的也要能直接开局带入）
 const STARTER_WEAPON_IDS = new Set(['mirrorcannon', 'mirrorblade', 'refractlance', 'twincase', 'moltencannon', 'oilbag', 'steamcloud', 'emberlamp']);
 import { Director } from './director.js';
 import { LevelUp } from './levelup.js';
@@ -307,7 +306,6 @@ export class Game {
       }
       if (this.scene === 'menu') {
         if (!primary) return true;
-        // 长夜灯下 · 可滑动界面：菜单点击延后到抬手判定；拖动超过阈值只滚动不误触
         this._menuTapPending = { x, y };
         return true;
       }
@@ -439,8 +437,6 @@ export class Game {
       const p = this.players[pid] || this.players[0];
       if (p) this._castSkill(p);
     };
-    // P24-CARDUI：升级面板的滑动（844 单列 scroll-snap）与悬停；
-    // 长夜灯下：菜单/海图的拖动滚动、手风琴展开与回弹惯性也走同一组原始指针事件
     this.input.onRawStart = (x, y, id) => {
       if (this.levelup && this.levelup.active) { this.levelup.onRawStart(x, y, id); return; }
       if (this.scene === 'menu' && this.menu && this.menu.onRawStart) this.menu.onRawStart(x, y, id);
@@ -473,7 +469,6 @@ export class Game {
           else this.openPause();
         };
         window.addEventListener('keydown', this._onPauseKey);
-        // 长夜灯下：桌面预览支持滚轮滚动船坞/手记/图鉴抽屉
         this._onWheel = (e) => {
           if (this.scene !== 'menu' || !this.menu || !this.menu.onWheel) return;
           try {
@@ -498,7 +493,6 @@ export class Game {
     this.platform.onShow(() => {
       this._hidden = false;
       this.lastTs = 0;
-      // P22-Q07：回到前台给 0.6s 恢复缓冲，暂停/切后台恢复不偷袭
       if (this.scene === 'game') this._resumeGrace = 0.6;
       if (this.sound) this.sound.resume();
       if (this.menu && this.menu.bg && this.menu.bg.setPaused) this.menu.bg.setPaused(false);
@@ -787,7 +781,6 @@ export class Game {
       || ((pref === 'low' || pref === 'mid' || pref === 'high') ? pref : this._deviceTier)
       || this.renderTier;
     this.renderTier = nextTier;
-    // 分辨率自适应只在真实主循环运行中生效，避免离线步进/截图脚本误降世界分辨率
     const autoScaleLow = !!this._lowQuality && !!this.running;
     let nextScale = this._scaleForTier(nextTier);
     if (autoScaleLow) nextScale = Math.min(nextScale, nextTier === 'low' ? 0.5 : nextTier === 'mid' ? 0.68 : 0.78);
@@ -958,7 +951,6 @@ export class Game {
     if (!this.paused) return false;
     this.paused = false;
     this._pauseBtns = null;
-    // P22-Q07：暂停恢复 0.6s 缓冲，Boss/鱼群计时冻结后再走
     this._resumeGrace = resume ? 0.6 : 0;
     if (this.input) this.input.reset();
     if (this.sound) this.sound.play(resume ? 'ui_confirm' : 'ui_cancel');
@@ -1247,7 +1239,6 @@ export class Game {
       mine, beacon, ballista, whalesong, trawl, depthcharge, whaleoil,
       cleaver, tether, ricochet, frostlance, tidestele,
     };
-    // 初始武器：按备战页所选带入本局（默认舷侧火炮）；选了别的就不再硬塞舷炮
     const starterId = (useMeta && this.meta && typeof this.meta.starterWeapon === 'function')
       ? this.meta.starterWeapon() : 'broadside';
     const starter = (starterId && starterId !== 'broadside'
@@ -2669,7 +2660,6 @@ export class Game {
   _maybeOpenEncounter(p, seq, source) {
     if (!p || !seq) return false;
     let due = false;
-    // P22-Q04：首次奇遇面板移到第 5 次成长（约 1:30 前后），0:35–0:50 留给次牌/船改
     if (seq === 5) due = true;
     else if (seq === 7 && lrand() < 0.6) due = true;
     if (p._encounterDue) due = true;
@@ -2865,7 +2855,6 @@ export class Game {
       const ready = (w[wKey] | 0) >= needW && (w[base.passive] | 0) >= needP;
       paths.push({ wKey, base, branch, fork, ready, wCur: w[wKey] | 0, pCur: w[base.passive] | 0 });
     }
-    // P22Q-INT：保底优先展示已满足配套的进化线，并优先保留完整分叉组，避免前面的分叉把后面的分支挤出 3 格。
     paths.sort((a, b) => (b.ready ? 1 : 0) - (a.ready ? 1 : 0) || b.wCur - a.wCur || b.pCur - a.pCur);
     const out = [];
     const mk = (wKey, base, branch, e) => {
@@ -3007,7 +2996,6 @@ export class Game {
     return out;
   }
 
-  // P22-Q05：三张候选至少两张给不同决策方向（攻/守/控/机动/功能/构筑），避免三张同一类加伤。
   _ensureDirectionDiversity(choices, candidates, weights, p) {
     if (!choices || choices.length < 2) return choices;
     const dirOf = (c) => c.dir || cardDirectionOf(c);
@@ -3449,7 +3437,6 @@ export class Game {
         this.hud.onEvent({ type: 'banner', text: '1:20 保底 · 自选一条已持有武器的形态质变', color: '#ffd98e' });
       }
     } else if (opts.reroll && source === 'pity' && p._evoPityLast && this._evolvedCount(p) === 0) {
-      // P22-Q05：重抽不重置 1:20 保底 —— 重抽仍保留本次保底进化卡
       pityCards = this._pityEvoChoices(p);
     }
     const poolById = new Map(pool.map((c) => [c.id, c]));
@@ -3463,7 +3450,6 @@ export class Game {
     if (!p._seenFaces) p._seenFaces = new Set();
     if (!p._lastOfferFaces) p._lastOfferFaces = new Set();
     if (!opts.reroll) {
-      // 已持有的构筑升级不受“见一次就冷落”影响，保证玩家能主动把武器/被动升进进化线
       const ownedProgress = (c) => !c.evolve && !isRepairCard(c) && ((w[c.id || c.kind] | 0) > 0);
       const fresh = candidates.filter((c) => isRepairCard(c) || ownedProgress(c) || !p._seenFaces.has(faceOf(c)));
       if (fresh.length >= 4) candidates = fresh;
@@ -3489,7 +3475,6 @@ export class Game {
       if (id === 'repair' && hpRatio < 0.45) relevant.add(c.id);
     }
     
-    // 记录“差一步就能进化”的部件（只提高出现机会，不替玩家选）；见 P22-Q05 三流派可主动成型。
     const pathBoost = new Map();
     for (const path of paths) {
       if (path.evolved) continue;
@@ -3546,7 +3531,6 @@ export class Game {
       choices = merged;
     }
     
-    // 进化条件满足时，把该武器的进化卡（双分支则两张一起）摆上候选台：出牌前就看得到分叉。
     const legalEvos = evoChoices.filter((c) => this._choiceLegal(p, c));
     if (legalEvos.length) {
       const firstKind = legalEvos[0].kind;
@@ -3718,7 +3702,6 @@ export class Game {
     };
   }
 
-  // P24-CARDUI：页脚「跳过」——放弃本次选牌，消耗 1 次待选并回到战斗/下一面
   _skipChoice() {
     const lv = this.levelup;
     if (!lv || !lv.active) return false;
@@ -4525,7 +4508,6 @@ export class Game {
       p.ship.vy = 0;
       this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: `定海锚 · 收网 ${Mo.time}s`, playerId: p.id });
     } else if (kind === 'bloodpact') {
-      // P24-21 风险收益遗物：燃烧现血换十秒重击，血线越低越要谨慎
       const Bp = ic.bloodpact;
       const cost = Math.min(Math.max(0, p.ship.hp - 1), Math.max(1, Math.round(p.ship.hp * Bp.costPct)));
       p.ship.hp = Math.max(1, p.ship.hp - cost);
@@ -4538,7 +4520,6 @@ export class Game {
         text: `赤潮血契 · -${Math.round(cost)} 船体 · ${Bp.time}s 伤害 +${Math.round(Bp.dmgBonus * 100)}%`, playerId: p.id,
       });
     } else if (kind === 'shipwright') {
-      // P24-21 船构筑遗物：回血 + 立刻结算一次本船船规资源
       const Sw = ic.shipwright;
       p.ship.hp = Math.min(p.ship.maxHp, p.ship.hp + p.ship.maxHp * Sw.heal);
       p.ship.invincible = Math.max(p.ship.invincible || 0, Sw.guard || 1.2);
@@ -4603,7 +4584,6 @@ export class Game {
       if (this.vfx && this.vfx.shock) this.vfx.shock(p.ship.x, p.ship.y, 160, '#ffd98e', 0.5);
       this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: `船匠铃 · 修船 +${Math.round(Sw.heal * 100)}% · 清冲刺${extra}`, playerId: p.id });
     } else if (kind === 'painter') {
-      // P24-21 经济取舍遗物：背包留空位换遗物币和重抽，越空越赚
       const Pa = ic.painter;
       const empty = Math.max(0, (ic.maxCarry || 2) - p.items.length);
       const gain = (Pa.base || 8) + empty * (Pa.perEmpty || 7);
@@ -4612,7 +4592,6 @@ export class Game {
       this._freeReroll = Math.max(0, (this._freeReroll || 0) + (Pa.reroll || 1));
       this.events.push({ type: 'item', x: p.ship.x, y: p.ship.y, text: `拾荒秤 · 空位${empty} 折 +${gain} 遗物 · 免费重抽 +${Pa.reroll || 1}`, playerId: p.id });
     } else if (kind === 'moonmirror') {
-      // P24-21 双人生存遗物：自身与队友共享回复/护盾，单人也有稳定自保
       const Mm = ic.moonmirror;
       const mates = this.players.filter((q) => q && q.ship && q !== p);
       for (const q of this.players) {
@@ -4770,7 +4749,6 @@ export class Game {
     const a = ch && ch.active && ch.mag > 0.08 ? Math.atan2(ch.dy, ch.dx) : p.ship.angle;
     const ok = p.actions.tryDash(this, p, a);
     if (ok) {
-      // P22-Q05 风帆重做：航速之外再减冲刺冷却（与 cardRule 的 -0.06s/级一致）
       const sailLv = (p.weapons && p.weapons.sail) | 0;
       if (sailLv > 0 && p.actions.dashCd > 0) {
         p.actions.dashCd = Math.max(0.5, p.actions.dashCd - SAIL_DASH_CD * sailLv);
@@ -5692,7 +5670,6 @@ export class Game {
   
   _updateLastStand() {
     const ic = CONFIG.items || {};
-    // 救生筏：船体归零时保底浮起一次（优先于终局判负与最后抵抗）。
     for (const p of this.players) {
       if (!p || p.wreck || !p.buffs || !(p.buffs.raft > 0) || p.ship.hp > 0) continue;
       p.buffs.raft = 0;
@@ -6707,7 +6684,6 @@ export class Game {
       ctx.beginPath(); ctx.moveTo(cx - h * 0.6, cy + h * 0.2); ctx.quadraticCurveTo(cx - h * 0.5, cy + h * 0.68, cx, cy + h * 0.68);
       ctx.quadraticCurveTo(cx + h * 0.5, cy + h * 0.68, cx + h * 0.6, cy + h * 0.2); ctx.stroke();
     } else if (kind === 'bloodpact') {
-      // 赤潮血契：一滴血 + 上升的火焰尖
       ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.78); ctx.quadraticCurveTo(cx + h * 0.62, cy - h * 0.05, cx + h * 0.42, cy + h * 0.4);
       ctx.quadraticCurveTo(cx, cy + h * 0.85, cx - h * 0.42, cy + h * 0.4); ctx.quadraticCurveTo(cx - h * 0.62, cy - h * 0.05, cx, cy - h * 0.78); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx - h * 0.16, cy + h * 0.34); ctx.quadraticCurveTo(cx, cy - h * 0.1, cx + h * 0.16, cy + h * 0.34); ctx.stroke();
@@ -6728,7 +6704,6 @@ export class Game {
         ctx.moveTo(cx + sx * h - h * 0.26, cy + h * 0.22); ctx.quadraticCurveTo(cx + sx * h, cy + h * 0.48, cx + sx * h + h * 0.26, cy + h * 0.22); ctx.stroke();
       }
     } else if (kind === 'moonmirror') {
-      // 月镜灯：圆镜 + 月牙与十字光
       ctx.beginPath(); ctx.arc(cx, cy, h * 0.56, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.arc(cx + h * 0.12, cy - h * 0.06, h * 0.3, 0.3, Math.PI * 1.72); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx, cy - h * 0.86); ctx.lineTo(cx, cy - h * 0.66); ctx.moveTo(cx - h * 0.86, cy); ctx.lineTo(cx - h * 0.7, cy);
@@ -7015,7 +6990,6 @@ export class Game {
 
   _gainXp(player, amount) {
     const g = CONFIG.progression;
-    // U2-23：仅首局（新手教学局）给予经验提速，确保首次升级在 25 秒内到来；第二局起恢复正常曲线。
     const firstRunBoost = (this.onboarding && this.onboarding.firstRun) ? 1.65 : 1;
     player.xp += amount * firstRunBoost;
     let ups = 0;
@@ -7381,7 +7355,6 @@ export class Game {
     requestAnimationFrame(() => setTimeout(() => this._ensureWorld(), 0));
   }
 
-  // 长夜灯下：抬手确认的菜单点击（与原先按下即触发的行为一致，只是多了一步拖动判定）
   _actMenuTap(x, y) {
     if (this.scene !== 'menu') return;
     this.sound.unlock();
@@ -8156,8 +8129,6 @@ export class Game {
     this._updateGhostRevives();
     
     if (!this.online && !this._openingCard && this.director.time >= 6) {
-      // P22-Q04/Q05：0:06 不再额外交付一张“开局补给”牌；首个三选一由自然升级在 0:20–0:25 打开，
-      // 0:06 只保留第一局的 1 条操作提示（由 Onboarding 播报）。
       this._openingCard = true;
     }
     let __maxLv = 0;
@@ -9197,7 +9168,6 @@ export class Game {
 
   
   
-  // ── P22-Q01 本地验收性能采样（默认关闭；?perf=1 或显式 perfSampleStart 才开启）──
   perfSampleStart(opts = {}) {
     this._p22q = {
       on: true, t0: _nowMs(), lastTs: 0, frames: 0,
@@ -9996,7 +9966,6 @@ export class Game {
     
     if (this.players.some((p) => p.buffs.sonar > 0)) this._renderSonar(ctx, cam);
     
-    // 事件选项浮在鱼群 / 武器特效之上，避免被灯域、碑圈、贯穿线盖住，仍在 HUD 之下
     if (this.runEvents && this.runEvents.renderOver) this.runEvents.renderOver(ctx, cam, this.sea.time);
     
     if (this.scene !== 'result' && this.hud) {
@@ -10254,6 +10223,24 @@ export class Game {
       ctx = ui;
     }
     } // end worldLayer
+    if (this.scene === 'game' && this.players && this.players[0] && this.players[0].ship && !this.online) {
+      const p0 = this.players[0];
+      const z0 = (cam && cam.zoom) || 1;
+      const sx0 = (p0.ship.x - cam.x) * z0;
+      const sy0 = (p0.ship.y - cam.y) * z0;
+      ui.save();
+      ui.globalCompositeOperation = 'screen';
+      ui.fillStyle = 'rgba(38,74,92,0.54)';
+      ui.fillRect(0, 0, this.viewW, this.viewH);
+      const rad0 = Math.max(this.viewW, this.viewH) * 0.52;
+      const lift = ui.createRadialGradient(sx0, sy0, 18, sx0, sy0, rad0);
+      lift.addColorStop(0, 'rgba(126,212,204,0.30)');
+      lift.addColorStop(0.42, 'rgba(64,132,148,0.16)');
+      lift.addColorStop(1, 'rgba(0,0,0,0)');
+      ui.fillStyle = lift;
+      ui.fillRect(0, 0, this.viewW, this.viewH);
+      ui.restore();
+    }
     if (lvCapturing) this._captureLvSnap(ui, lvSnapKey);
 
     
@@ -11352,17 +11339,17 @@ export class Game {
         const len = 96 + h2 * 110;
         const tilt = (h1 - 0.5) * 0.5;
         
-        ctx.globalAlpha = 0.34;
+        ctx.globalAlpha = 0.42;
         ctx.strokeStyle = ART.ink;
-        ctx.lineWidth = 5.4;
+        ctx.lineWidth = 5.8;
         ctx.beginPath();
         ctx.moveTo(px - len / 2, py);
         ctx.bezierCurveTo(px - len * 0.2, py - 20 + tilt * 12, px + len * 0.12, py - 24 + tilt * 10, px + len / 2, py - 4);
         ctx.stroke();
         
-        ctx.globalAlpha = 0.30;
+        ctx.globalAlpha = 0.48;
         ctx.strokeStyle = pal.foam;
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.moveTo(px - len * 0.42, py - 3);
         ctx.bezierCurveTo(px - len * 0.16, py - 21 + tilt * 10, px + len * 0.12, py - 25 + tilt * 8, px + len * 0.36, py - 8);

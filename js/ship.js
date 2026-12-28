@@ -406,10 +406,12 @@ export class Ship {
     const topShip = images && this.artShip !== false && images.get(`p27ShipTop_${kind}`);
     if (topShip && topShip.width) {
       const L = c.hullLength;
+      // 美术展示比例与碰撞成长脱钩：1 阶也保持可辨认的大船体型，2/3 阶再递增
+      const vscale = 0.92 + 0.10 * (Math.max(1, stage | 0) - 1);
       ctx.save();
       ctx.translate(px + 3, py + 6);
       ctx.rotate(this.angle + Math.PI / 2);
-      if (sscale !== 1) ctx.scale(sscale, sscale);
+      ctx.scale(vscale, vscale);
       ctx.globalAlpha = air > 0 ? 0.2 : 0.35;
       ctx.fillStyle = 'rgba(2,6,10,0.9)';
       ctx.beginPath();
@@ -419,11 +421,38 @@ export class Ship {
       ctx.save();
       ctx.translate(px, py - air);
       ctx.rotate(this.angle + Math.PI / 2);
-      if (sscale !== 1) ctx.scale(sscale, sscale);
+      ctx.scale(vscale, vscale);
       ctx.globalAlpha = this.cloaked ? 0.55 : 1;
       if (this.invincible > 0) ctx.globalAlpha *= 0.72 + 0.28 * Math.abs(Math.sin(time * 18));
-      const sz = L * 1.58;
+      const sz = L * 1.62;
+      // 船底暖光 + 冷色浪光，暗海里先把船型托出来
+      const glow = ctx.createRadialGradient(0, 0, sz * 0.08, 0, 0, sz * 0.62);
+      glow.addColorStop(0, 'rgba(255,186,104,0.24)');
+      glow.addColorStop(0.46, 'rgba(74,176,188,0.15)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.ellipse(0, 0, sz * 0.46, sz * 0.58, 0, 0, Math.PI * 2); ctx.fill();
       ctx.drawImage(topShip, -sz / 2, -sz / 2, sz, sz);
+      // 船首破浪白沫：让船头朝向一眼可辨
+      ctx.save();
+      ctx.globalAlpha *= 0.72;
+      ctx.strokeStyle = 'rgba(214,242,248,0.82)';
+      ctx.lineCap = 'round';
+      for (const s of [-1, 1]) {
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(s * sz * 0.055, -sz * 0.43);
+        ctx.quadraticCurveTo(s * sz * 0.16, -sz * 0.35, s * sz * 0.2, -sz * 0.2);
+        ctx.stroke();
+        ctx.lineWidth = 1.2;
+        ctx.globalAlpha *= 0.55;
+        ctx.beginPath();
+        ctx.moveTo(s * sz * 0.09, -sz * 0.4);
+        ctx.quadraticCurveTo(s * sz * 0.22, -sz * 0.31, s * sz * 0.25, -sz * 0.15);
+        ctx.stroke();
+        ctx.globalAlpha = this.cloaked ? 0.4 : 0.72;
+      }
+      ctx.restore();
       if (this.hurt > 0) {
         ctx.globalAlpha = 0.28 * this.hurt;
         ctx.fillStyle = 'rgba(255,90,60,0.9)';
