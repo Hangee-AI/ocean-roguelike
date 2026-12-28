@@ -259,6 +259,10 @@ function warmAssets(menu) {
       }
     }
     if (menu.images.ensureExtra) menu.images.ensureExtra();
+    // 预载所有船只三阶模型，进船坞首帧即出图，不再先闪青色剪影
+    for (const k of ['sail', 'ram', 'lantern', 'icebreaker', 'fisher', 'tidesong', 'whalebone', 'mirrorship', 'embership']) {
+      for (const st of [1, 2, 3]) { try { menu.images.get(`p24Ship_${k}_s${st}`); } catch (e2) { /* */ } }
+    }
   } catch (e) { /* ignore */ }
 }
 

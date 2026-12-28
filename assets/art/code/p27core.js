@@ -218,8 +218,9 @@ export function p27RefreshMenuCaches() {
   try {
     const g = typeof window !== 'undefined' ? window.__game : null;
     const m = g && g.menu; if (!m) return;
-    m._shipRosterCache = null; m._shipRoster = null;
-    if (m._shipListCache) m._shipListCache = null;
+    m._shipRosterCache = null;
+    // 修复：早先误把原型方法 _shipRoster 覆盖成 null，导致船坞 roster 为空（0 船 / 01 / 00）
+    try { if (Object.prototype.hasOwnProperty.call(m, '_shipRoster') && m._shipRoster == null) delete m._shipRoster; } catch (e2) {  }
   } catch (e) {  }
 }
 
