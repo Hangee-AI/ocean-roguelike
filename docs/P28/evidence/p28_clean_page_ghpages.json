@@ -1,0 +1,16 @@
+{
+ "base": "http://127.0.0.1:8126 (serving /tmp/ocean-gh-pages-p273 @ c7cb8a5)",
+ "started": "2026-12-28 21:37:11",
+ "bad": [],
+ "errs": [],
+ "console": [],
+ "forge": {
+  "status": 200,
+  "bytes": 10737
+ },
+ "requests": 455,
+ "title": "怒潮孤帆 · 本地预览",
+ "p27err": null,
+ "hasP27": true,
+ "scene": "menu"
+}

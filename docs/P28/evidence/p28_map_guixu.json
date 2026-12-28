@@ -1,0 +1,682 @@
+{
+  "map": "guixu",
+  "shipTarget": "ship_whalebone",
+  "urlQuery": "?p27=all",
+  "freshContext": true,
+  "viewport": "640x360",
+  "quality": "low",
+  "reduceFx": true,
+  "input": "real mouse clicks + real WASD/Space keyboard",
+  "noStep": true,
+  "noHpLock": true,
+  "noDamageChange": true,
+  "started": "2026-12-28 20:39:24",
+  "shipIndex": 6,
+  "shipUsed": "ship_whalebone",
+  "chartSel": "guixu",
+  "clickToBattleSec": 0.34,
+  "startState": {
+    "shipId": "ship_whalebone",
+    "region": null,
+    "style": "guixu",
+    "biome": "abysseye",
+    "weapons": {
+      "broadside": 1,
+      "tidebrand": 1
+    },
+    "hp": 116,
+    "max": 116,
+    "t": 0.05
+  },
+  "wallSec": 191.62,
+  "firstUpgrade": {
+    "t": 8.96,
+    "wall": 10.12
+  },
+  "events": [
+    {
+      "ev": "boss_enter",
+      "t": 140.07,
+      "boss": {
+        "name": "渊眼·归墟之瞳",
+        "type": "abysseye",
+        "hp": 310,
+        "max": 310,
+        "state": "rise",
+        "tide": false
+      }
+    },
+    {
+      "ev": "boss_p2",
+      "t": 152.5,
+      "hp": 168.17422803810888
+    },
+    {
+      "ev": "boss_kill",
+      "t": 159.7
+    },
+    {
+      "ev": "result",
+      "t": 180.01,
+      "pending": {
+        "win": true,
+        "time": 180.01290000000833,
+        "cause": "击退终局海兽「渊眼·归墟之瞳」，满载归港。",
+        "causeKey": "bossKill"
+      },
+      "bossKilled": true
+    }
+  ],
+  "picksCount": 26,
+  "picks": [
+    {
+      "t": 8.96,
+      "choices": [
+        [
+          "dolphin",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 9.11,
+      "choices": [
+        [
+          "dolphin",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 9.2,
+      "choices": [
+        [
+          "dolphin",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 9.28,
+      "choices": [
+        [
+          "dolphin",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 9.36,
+      "choices": [
+        [
+          "dolphin",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 18.35,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 18.44,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 25.77,
+      "choices": [
+        [
+          "hull_anchorPulse",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 25.86,
+      "choices": [
+        [
+          "hull_anchorPulse",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 34.16,
+      "choices": [
+        [
+          "undertow",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "compass",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 34.25,
+      "choices": [
+        [
+          "undertow",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "compass",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 43.58,
+      "choices": [
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "enc:tideBell:bellTake",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 43.66,
+      "choices": [
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "enc:tideBell:bellTake",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 52.85,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidebrand",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 52.94,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidebrand",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 60.0,
+      "choices": [
+        [
+          "enc:driftBarrel:barrelOpen",
+          "available"
+        ],
+        [
+          "evolveMirrorcannon",
+          "available"
+        ],
+        [
+          "enc:driftBarrel:barrelPush",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 74.05,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "compass",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 74.14,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "compass",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 97.25,
+      "choices": [
+        [
+          "compass",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "hull_ramBow",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 97.34,
+      "choices": [
+        [
+          "compass",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "hull_ramBow",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 157.69,
+      "choices": [
+        [
+          "net",
+          "available"
+        ],
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "broadside",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 161.42,
+      "choices": [
+        [
+          "compass",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "broadside",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 161.5,
+      "choices": [
+        [
+          "compass",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "broadside",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 171.94,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "ember",
+          "available"
+        ],
+        [
+          "barnacle",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 172.03,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "ember",
+          "available"
+        ],
+        [
+          "barnacle",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 179.02,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "school",
+          "available"
+        ],
+        [
+          "tidebrand",
+          "available"
+        ]
+      ]
+    }
+  ],
+  "end": {
+    "scene": "result",
+    "t": 180.01290000000833,
+    "hp": 111.89707588958463,
+    "max": 116,
+    "level": 14,
+    "kills": 695,
+    "weapons": {
+      "broadside": 5,
+      "compass": 2,
+      "tidebrand": 1,
+      "mirrorcannon": 5,
+      "refractlance": 2,
+      "mirrorRes": 1
+    },
+    "p27Evolved": {
+      "mirrorcannon": "evolveMirrorcannon"
+    },
+    "bossKilled": true,
+    "pending": {
+      "win": true,
+      "time": 180.01290000000833,
+      "cause": "击退终局海兽「渊眼·归墟之瞳」，满载归港。",
+      "causeKey": "bossKill"
+    }
+  },
+  "bossSeen": true,
+  "bossP2": true,
+  "bossKilled": true,
+  "resultStats": {
+    "win": true,
+    "cause": "击退终局海兽「渊眼·归墟之瞳」，满载归港。",
+    "causeKey": "bossKill",
+    "bossKilled": true,
+    "bossId": "abysseye",
+    "bossName": "渊眼·归墟之瞳",
+    "kills": 695,
+    "level": 14,
+    "evolved": true,
+    "evoNames": [
+      "镜海双映"
+    ],
+    "evoList": [],
+    "relics": 765,
+    "totalRelics": 765,
+    "score": 11270,
+    "time": 180.01290000000833,
+    "nextTip": "下局：给主武器再留一张配套被动，第二进化能把火力抬一档",
+    "weapons": {
+      "broadside": 5,
+      "sail": 0,
+      "lightning": 0,
+      "lantern": 0,
+      "dolphin": 0,
+      "whirlpool": 0,
+      "charge": 0,
+      "frost": 0,
+      "tentacle": 0,
+      "mine": 0,
+      "beacon": 0,
+      "ballista": 0,
+      "whalesong": 0,
+      "trawl": 0,
+      "depthcharge": 0,
+      "whaleoil": 0,
+      "cleaver": 0,
+      "tether": 0,
+      "ricochet": 0,
+      "frostlance": 0,
+      "tidestele": 0,
+      "compass": 2,
+      "ram": 0,
+      "net": 0,
+      "school": 0,
+      "tide": 0,
+      "keel": 0,
+      "loader": 0,
+      "ember": 0,
+      "undertow": 0,
+      "barnacle": 0,
+      "tidebrand": 1,
+      "tidehook": 0,
+      "mirrorcannon": 5,
+      "refractlance": 2,
+      "mirrorRes": 1
+    }
+  },
+  "resultHits": [
+    {
+      "id": "again",
+      "x": 519,
+      "y": 320,
+      "w": 205.36,
+      "h": 44
+    },
+    {
+      "id": "daily-claim",
+      "x": 198,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "share",
+      "x": 284,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "menu",
+      "x": 370,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    }
+  ],
+  "afterMenuScene": "menu",
+  "archiveAfter": {
+    "runs": 1,
+    "clears": 0,
+    "ach": 15
+  },
+  "worldAfter": {
+    "lagoon": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "strait": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "abyss": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "vortex": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "isles": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "guixu": {
+      "state": "surveyed",
+      "cleared": true,
+      "progress": 3
+    },
+    "mirror": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "ember": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    }
+  },
+  "shots": [
+    "p28_map_guixu_00_start.png",
+    "p28_map_guixu_mid.png",
+    "p28_map_guixu_02_boss.png",
+    "p28_map_guixu_03_boss_p2.png",
+    "p28_map_guixu_04_boss_kill.png",
+    "p28_map_guixu_05_result.png"
+  ],
+  "errs": [],
+  "bad": []
+}

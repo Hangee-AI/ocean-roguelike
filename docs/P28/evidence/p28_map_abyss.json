@@ -1,0 +1,642 @@
+{
+  "map": "abyss",
+  "shipTarget": "sail",
+  "urlQuery": "?p27=all",
+  "freshContext": true,
+  "viewport": "640x360",
+  "quality": "low",
+  "reduceFx": true,
+  "input": "real mouse clicks + real WASD/Space keyboard",
+  "noStep": true,
+  "noHpLock": true,
+  "noDamageChange": true,
+  "started": "2026-12-28 21:38:13",
+  "shipIndex": 0,
+  "shipUsed": "sail",
+  "chartSel": "isles",
+  "chartSel2": "abyss",
+  "clickToBattleSec": 0.22,
+  "startState": {
+    "shipId": "sail",
+    "region": null,
+    "style": "abyss",
+    "biome": "graveyard",
+    "weapons": {
+      "broadside": 1
+    },
+    "hp": 116,
+    "max": 116,
+    "t": 0.03339999999999964
+  },
+  "wallSec": 184.93,
+  "firstUpgrade": {
+    "t": 8.85,
+    "wall": 8.42
+  },
+  "events": [
+    {
+      "ev": "boss_enter",
+      "t": 140.11,
+      "boss": {
+        "name": "沉船缝合怪",
+        "type": "graveyard",
+        "hp": 260,
+        "max": 260,
+        "state": "rise",
+        "tide": false
+      }
+    },
+    {
+      "ev": "boss_p2",
+      "t": 144.53,
+      "hp": 135.5276659879829
+    },
+    {
+      "ev": "boss_kill",
+      "t": 149.13
+    },
+    {
+      "ev": "result",
+      "t": 180.03,
+      "pending": {
+        "win": true,
+        "time": 180.0326400000164,
+        "cause": "击退终局海兽「沉船缝合怪」，满载归港。",
+        "causeKey": "bossKill"
+      },
+      "bossKilled": true
+    }
+  ],
+  "picksCount": 23,
+  "picks": [
+    {
+      "t": 8.85,
+      "choices": [
+        [
+          "cleaver",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 14.15,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 28.19,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 28.28,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 42.32,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidestele",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 42.41,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidestele",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 56.46,
+      "choices": [
+        [
+          "enc:driftBarrel:barrelOpen",
+          "available"
+        ],
+        [
+          "enc:driftBarrel:barrelBurn",
+          "available"
+        ],
+        [
+          "enc:driftBarrel:barrelPush",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 56.55,
+      "choices": [
+        [
+          "enc:driftBarrel:barrelOpen",
+          "available"
+        ],
+        [
+          "enc:driftBarrel:barrelBurn",
+          "available"
+        ],
+        [
+          "enc:driftBarrel:barrelPush",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 70.62,
+      "choices": [
+        [
+          "trawl",
+          "available"
+        ],
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 70.7,
+      "choices": [
+        [
+          "trawl",
+          "available"
+        ],
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 79.96,
+      "choices": [
+        [
+          "pityEvolve:broadside:branch",
+          "available"
+        ],
+        [
+          "pityEvolve:broadside",
+          "available"
+        ],
+        [
+          "trawl",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 80.04,
+      "choices": [
+        [
+          "pityEvolve:broadside:branch",
+          "available"
+        ],
+        [
+          "pityEvolve:broadside",
+          "available"
+        ],
+        [
+          "trawl",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 93.98,
+      "choices": [
+        [
+          "enc:wreckCache:wreckOpen",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 94.06,
+      "choices": [
+        [
+          "enc:wreckCache:wreckOpen",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 94.14,
+      "choices": [
+        [
+          "enc:wreckCache:wreckOpen",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 94.22,
+      "choices": [
+        [
+          "enc:wreckCache:wreckOpen",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 108.29,
+      "choices": [
+        [
+          "tide",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "trawl",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 108.37,
+      "choices": [
+        [
+          "tide",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "trawl",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 122.44,
+      "choices": [
+        [
+          "barnacle",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "trawl",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 122.52,
+      "choices": [
+        [
+          "barnacle",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "trawl",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 155.55,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "ram",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 168.58,
+      "choices": [
+        [
+          "trawl",
+          "available"
+        ],
+        [
+          "loader",
+          "available"
+        ],
+        [
+          "school",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 168.66,
+      "choices": [
+        [
+          "trawl",
+          "available"
+        ],
+        [
+          "loader",
+          "available"
+        ],
+        [
+          "school",
+          "available"
+        ]
+      ]
+    }
+  ],
+  "end": {
+    "scene": "result",
+    "t": 180.0326400000164,
+    "hp": 33.817167655064004,
+    "max": 116,
+    "level": 12,
+    "kills": 724,
+    "weapons": {
+      "broadside": 5,
+      "trawl": 3,
+      "mirrorcannon": 2,
+      "refractlance": 1
+    },
+    "p27Evolved": {},
+    "bossKilled": true,
+    "pending": {
+      "win": true,
+      "time": 180.0326400000164,
+      "cause": "击退终局海兽「沉船缝合怪」，满载归港。",
+      "causeKey": "bossKill"
+    }
+  },
+  "bossSeen": true,
+  "bossP2": true,
+  "bossKilled": true,
+  "resultStats": {
+    "win": true,
+    "cause": "击退终局海兽「沉船缝合怪」，满载归港。",
+    "causeKey": "bossKill",
+    "bossKilled": true,
+    "bossId": "graveyard",
+    "bossName": "沉船缝合怪",
+    "kills": 724,
+    "level": 12,
+    "evolved": true,
+    "evoNames": [
+      "裂浪重炮"
+    ],
+    "evoList": [
+      {
+        "id": "evo_broadside_branch",
+        "weapon": "broadside",
+        "name": "裂浪重炮",
+        "base": "舷侧火炮",
+        "passive": "风帆"
+      }
+    ],
+    "relics": 794,
+    "totalRelics": 794,
+    "score": 11650,
+    "time": 180.0326400000164,
+    "nextTip": "下局：给主武器再留一张配套被动，第二进化能把火力抬一档",
+    "weapons": {
+      "broadside": 5,
+      "sail": 0,
+      "lightning": 0,
+      "lantern": 0,
+      "dolphin": 0,
+      "whirlpool": 0,
+      "charge": 0,
+      "frost": 0,
+      "tentacle": 0,
+      "mine": 0,
+      "beacon": 0,
+      "ballista": 0,
+      "whalesong": 0,
+      "trawl": 3,
+      "depthcharge": 0,
+      "whaleoil": 0,
+      "cleaver": 0,
+      "tether": 0,
+      "ricochet": 0,
+      "frostlance": 0,
+      "tidestele": 0,
+      "compass": 0,
+      "ram": 0,
+      "net": 0,
+      "school": 0,
+      "tide": 0,
+      "keel": 0,
+      "loader": 0,
+      "ember": 0,
+      "undertow": 0,
+      "barnacle": 0,
+      "tidehook": 0,
+      "tidebrand": 0,
+      "mirrorcannon": 2,
+      "refractlance": 1
+    }
+  },
+  "resultHits": [
+    {
+      "id": "again",
+      "x": 519,
+      "y": 320,
+      "w": 205.36,
+      "h": 44
+    },
+    {
+      "id": "daily-claim",
+      "x": 198,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "share",
+      "x": 284,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "menu",
+      "x": 370,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    }
+  ],
+  "afterMenuScene": "menu",
+  "archiveAfter": {
+    "runs": 1,
+    "clears": 0,
+    "ach": 14
+  },
+  "worldAfter": {
+    "lagoon": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "strait": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "abyss": {
+      "state": "surveyed",
+      "cleared": true,
+      "progress": 3
+    },
+    "vortex": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "isles": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "guixu": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "mirror": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "ember": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    }
+  },
+  "shots": [
+    "p28_map_abyss_00_start.png",
+    "p28_map_abyss_mid.png",
+    "p28_map_abyss_02_boss.png",
+    "p28_map_abyss_03_boss_p2.png",
+    "p28_map_abyss_04_boss_kill.png",
+    "p28_map_abyss_05_result.png"
+  ],
+  "errs": [],
+  "bad": []
+}

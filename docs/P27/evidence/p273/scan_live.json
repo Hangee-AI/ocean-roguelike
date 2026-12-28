@@ -1,0 +1,424 @@
+{
+ "base": "https://hangee-ai.github.io/ocean-roguelike",
+ "started": "2026-12-28 12:17:22",
+ "total": 64,
+ "ok": 64,
+ "bad": [],
+ "items": [
+  {
+   "path": "assets/art/code/p26ui.js",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/code/p26ui.js",
+   "http": 200,
+   "bytes": 235278,
+   "markers": {
+    "撑满航程": true,
+    "未斩终局海兽": true
+   }
+  },
+  {
+   "path": "assets/art/code/p27.js",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/code/p27.js",
+   "http": 200,
+   "bytes": 2039
+  },
+  {
+   "path": "assets/art/code/p27art.js",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/code/p27art.js",
+   "http": 200,
+   "bytes": 26442
+  },
+  {
+   "path": "assets/art/code/p27core.js",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/code/p27core.js",
+   "http": 200,
+   "bytes": 20248,
+   "markers": {
+    "assets/art/p27/icon/${id}.png": true,
+    "forgeWarden": true
+   }
+  },
+  {
+   "path": "assets/art/code/p27data.js",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/code/p27data.js",
+   "http": 200,
+   "bytes": 51438
+  },
+  {
+   "path": "assets/art/code/p27game.js",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/code/p27game.js",
+   "http": 200,
+   "bytes": 118300,
+   "markers": {
+    "p27EvCount": true,
+    "p27EvNames": true,
+    "p27WinNextTip": true
+   }
+  },
+  {
+   "path": "assets/art/p27/boss/boss_ember.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/boss/boss_ember.png",
+   "http": 200,
+   "bytes": 59037
+  },
+  {
+   "path": "assets/art/p27/boss/boss_mirror.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/boss/boss_mirror.png",
+   "http": 200,
+   "bytes": 40002
+  },
+  {
+   "path": "assets/art/p27/enemy/echoFish.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/echoFish.png",
+   "http": 200,
+   "bytes": 77109
+  },
+  {
+   "path": "assets/art/p27/enemy/emberRay.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/emberRay.png",
+   "http": 200,
+   "bytes": 70371
+  },
+  {
+   "path": "assets/art/p27/enemy/forgeWarden.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/forgeWarden.png",
+   "http": 200,
+   "bytes": 10737
+  },
+  {
+   "path": "assets/art/p27/enemy/fuseEel.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/fuseEel.png",
+   "http": 200,
+   "bytes": 77051
+  },
+  {
+   "path": "assets/art/p27/enemy/lavaShell.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/lavaShell.png",
+   "http": 200,
+   "bytes": 81116
+  },
+  {
+   "path": "assets/art/p27/enemy/mirrorDart.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/mirrorDart.png",
+   "http": 200,
+   "bytes": 49929
+  },
+  {
+   "path": "assets/art/p27/enemy/mirrorHunter.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/mirrorHunter.png",
+   "http": 200,
+   "bytes": 59484
+  },
+  {
+   "path": "assets/art/p27/enemy/mirrorPriest.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/mirrorPriest.png",
+   "http": 200,
+   "bytes": 63266,
+   "error": "HTTP Error 503: Service Unavailable"
+  },
+  {
+   "path": "assets/art/p27/enemy/mirrorShell.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/mirrorShell.png",
+   "http": 200,
+   "bytes": 79528,
+   "error": "HTTP Error 503: Service Unavailable"
+  },
+  {
+   "path": "assets/art/p27/enemy/oilSac.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/oilSac.png",
+   "http": 200,
+   "bytes": 67237
+  },
+  {
+   "path": "assets/art/p27/enemy/prismRay.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/prismRay.png",
+   "http": 200,
+   "bytes": 77150
+  },
+  {
+   "path": "assets/art/p27/enemy/reefCrystal.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/reefCrystal.png",
+   "http": 200,
+   "bytes": 94887
+  },
+  {
+   "path": "assets/art/p27/enemy/slagRoller.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/slagRoller.png",
+   "http": 200,
+   "bytes": 98757
+  },
+  {
+   "path": "assets/art/p27/enemy/steamWisp.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/steamWisp.png",
+   "http": 200,
+   "bytes": 75866
+  },
+  {
+   "path": "assets/art/p27/enemy/twinEcho.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/twinEcho.png",
+   "http": 200,
+   "bytes": 62088,
+   "error": "HTTP Error 503: Service Unavailable"
+  },
+  {
+   "path": "assets/art/p27/enemy/ventGuard.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/ventGuard.png",
+   "http": 200,
+   "bytes": 64676
+  },
+  {
+   "path": "assets/art/p27/enemy/zoneAnchor.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/enemy/zoneAnchor.png",
+   "http": 200,
+   "bytes": 81745
+  },
+  {
+   "path": "assets/art/p27/env/env_oil.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/env/env_oil.png",
+   "http": 200,
+   "bytes": 54679
+  },
+  {
+   "path": "assets/art/p27/env/env_steam.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/env/env_steam.png",
+   "http": 200,
+   "bytes": 92755,
+   "error": "The read operation timed out"
+  },
+  {
+   "path": "assets/art/p27/env/env_vent.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/env/env_vent.png",
+   "http": 200,
+   "bytes": 82785
+  },
+  {
+   "path": "assets/art/p27/icon/echoPearl.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/echoPearl.png",
+   "http": 200,
+   "bytes": 8514
+  },
+  {
+   "path": "assets/art/p27/icon/emberHeart.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/emberHeart.png",
+   "http": 200,
+   "bytes": 8767
+  },
+  {
+   "path": "assets/art/p27/icon/emberlamp.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/emberlamp.png",
+   "http": 200,
+   "bytes": 7970
+  },
+  {
+   "path": "assets/art/p27/icon/evo_branchFrost.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/evo_branchFrost.png",
+   "http": 200,
+   "bytes": 9299
+  },
+  {
+   "path": "assets/art/p27/icon/evo_branchFrostlance.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/evo_branchFrostlance.png",
+   "http": 200,
+   "bytes": 9062
+  },
+  {
+   "path": "assets/art/p27/icon/evo_branchLightning.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/evo_branchLightning.png",
+   "http": 200,
+   "bytes": 9739
+  },
+  {
+   "path": "assets/art/p27/icon/evo_branchWhaleoil.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/evo_branchWhaleoil.png",
+   "http": 200,
+   "bytes": 10248
+  },
+  {
+   "path": "assets/art/p27/icon/evo_emberlamp.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/evo_emberlamp.png",
+   "http": 200,
+   "bytes": 9006,
+   "error": "HTTP Error 503: Service Unavailable"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_mirrorblade.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/evo_mirrorblade.png",
+   "http": 200,
+   "bytes": 9481
+  },
+  {
+   "path": "assets/art/p27/icon/evo_mirrorcannon.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/evo_mirrorcannon.png",
+   "http": 200,
+   "bytes": 10654
+  },
+  {
+   "path": "assets/art/p27/icon/evo_moltencannon.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/evo_moltencannon.png",
+   "http": 200,
+   "bytes": 9148
+  },
+  {
+   "path": "assets/art/p27/icon/evo_oilbag.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/evo_oilbag.png",
+   "http": 200,
+   "bytes": 9679,
+   "error": "HTTP Error 503: Service Unavailable"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_refractlance.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/evo_refractlance.png",
+   "http": 200,
+   "bytes": 9913,
+   "error": "HTTP Error 503: Service Unavailable"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_steamcloud.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/evo_steamcloud.png",
+   "http": 200,
+   "bytes": 9448
+  },
+  {
+   "path": "assets/art/p27/icon/evo_twincase.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/evo_twincase.png",
+   "http": 200,
+   "bytes": 9678
+  },
+  {
+   "path": "assets/art/p27/icon/forgeBellows.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/forgeBellows.png",
+   "http": 200,
+   "bytes": 7065
+  },
+  {
+   "path": "assets/art/p27/icon/mirrorShard.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/mirrorShard.png",
+   "http": 200,
+   "bytes": 9000
+  },
+  {
+   "path": "assets/art/p27/icon/mirrorblade.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/mirrorblade.png",
+   "http": 200,
+   "bytes": 8709
+  },
+  {
+   "path": "assets/art/p27/icon/mirrorcannon.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/mirrorcannon.png",
+   "http": 200,
+   "bytes": 9186
+  },
+  {
+   "path": "assets/art/p27/icon/moltencannon.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/moltencannon.png",
+   "http": 200,
+   "bytes": 8201
+  },
+  {
+   "path": "assets/art/p27/icon/oilGourd.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/oilGourd.png",
+   "http": 200,
+   "bytes": 8049
+  },
+  {
+   "path": "assets/art/p27/icon/oilbag.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/oilbag.png",
+   "http": 200,
+   "bytes": 8120
+  },
+  {
+   "path": "assets/art/p27/icon/refractedLens.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/refractedLens.png",
+   "http": 200,
+   "bytes": 8281
+  },
+  {
+   "path": "assets/art/p27/icon/refractlance.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/refractlance.png",
+   "http": 200,
+   "bytes": 8528
+  },
+  {
+   "path": "assets/art/p27/icon/steamJar.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/steamJar.png",
+   "http": 200,
+   "bytes": 6719
+  },
+  {
+   "path": "assets/art/p27/icon/steamcloud.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/steamcloud.png",
+   "http": 200,
+   "bytes": 8586
+  },
+  {
+   "path": "assets/art/p27/icon/twinTideFlag.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/twinTideFlag.png",
+   "http": 200,
+   "bytes": 8892
+  },
+  {
+   "path": "assets/art/p27/icon/twincase.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/icon/twincase.png",
+   "http": 200,
+   "bytes": 9260
+  },
+  {
+   "path": "assets/art/p27/ship/ship_embership_s1.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/ship/ship_embership_s1.png",
+   "http": 200,
+   "bytes": 269608
+  },
+  {
+   "path": "assets/art/p27/ship/ship_embership_s2.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/ship/ship_embership_s2.png",
+   "http": 200,
+   "bytes": 269608
+  },
+  {
+   "path": "assets/art/p27/ship/ship_embership_s3.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/ship/ship_embership_s3.png",
+   "http": 200,
+   "bytes": 269608
+  },
+  {
+   "path": "assets/art/p27/ship/ship_mirrorship_s1.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/ship/ship_mirrorship_s1.png",
+   "http": 200,
+   "bytes": 269017,
+   "error": "HTTP Error 503: Service Unavailable"
+  },
+  {
+   "path": "assets/art/p27/ship/ship_mirrorship_s2.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/ship/ship_mirrorship_s2.png",
+   "http": 200,
+   "bytes": 269017,
+   "error": "HTTP Error 503: Service Unavailable"
+  },
+  {
+   "path": "assets/art/p27/ship/ship_mirrorship_s3.png",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/assets/art/p27/ship/ship_mirrorship_s3.png",
+   "http": 200,
+   "bytes": 269017
+  },
+  {
+   "path": "js/biomeBoss.js",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/js/biomeBoss.js",
+   "http": 200,
+   "bytes": 71962,
+   "markers": {
+    "spawnNearPlayer": true,
+    "* 440": true
+   }
+  },
+  {
+   "path": "preview.html",
+   "url": "https://hangee-ai.github.io/ocean-roguelike/preview.html",
+   "http": 200,
+   "bytes": 74209,
+   "error": "HTTP Error 503: Service Unavailable"
+  }
+ ],
+ "finished": "2026-12-28 12:21:09",
+ "pngScanned": 56,
+ "png200": 56,
+ "pass": true
+}

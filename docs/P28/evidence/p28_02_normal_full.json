@@ -1,0 +1,1183 @@
+{
+  "started": "2026-12-28 20:51:21",
+  "url": "http://127.0.0.1:8125/preview.html",
+  "freshContext": true,
+  "query": "",
+  "input": "real mouse clicks + real WASD/Space keyboard",
+  "noStep": true,
+  "noHpLock": true,
+  "noDamageChange": true,
+  "freshKeys": [
+    "nuchaogufan_build_v1",
+    "nuchaogufan_settings_v1",
+    "nuchaogufan_tlm_sid",
+    "nuchaogufan_world_v1",
+    "nuchaogufan_archive_v1"
+  ],
+  "homeHits": [
+    {
+      "id": "nav",
+      "x": 400.4,
+      "y": 53,
+      "w": 69.86666666666667,
+      "h": 44,
+      "data": {
+        "page": "chart"
+      }
+    },
+    {
+      "id": "nav",
+      "x": 474.26666666666665,
+      "y": 53,
+      "w": 69.86666666666667,
+      "h": 44,
+      "data": {
+        "page": "dock"
+      }
+    },
+    {
+      "id": "nav",
+      "x": 548.1333333333333,
+      "y": 53,
+      "w": 69.86666666666667,
+      "h": 44,
+      "data": {
+        "page": "codex"
+      }
+    },
+    {
+      "id": "nav",
+      "x": 400.4,
+      "y": 95,
+      "w": 69.86666666666667,
+      "h": 44,
+      "data": {
+        "page": "journal"
+      }
+    },
+    {
+      "id": "nav",
+      "x": 474.26666666666665,
+      "y": 95,
+      "w": 69.86666666666667,
+      "h": 44,
+      "data": {
+        "page": "lobby"
+      }
+    },
+    {
+      "id": "nav",
+      "x": 548.1333333333333,
+      "y": 95,
+      "w": 69.86666666666667,
+      "h": 44,
+      "data": {
+        "page": "settings"
+      }
+    },
+    {
+      "id": "go-prep",
+      "x": 22,
+      "y": 242,
+      "w": 99.25138854980469,
+      "h": 44,
+      "data": null
+    },
+    {
+      "id": "home-start",
+      "x": 22,
+      "y": 290,
+      "w": 268.8,
+      "h": 56,
+      "data": null
+    }
+  ],
+  "freshState": {
+    "regions": {
+      "lagoon": "located",
+      "strait": "unknown",
+      "abyss": "unknown",
+      "vortex": "unknown",
+      "isles": "unknown",
+      "guixu": "unknown",
+      "mirror": "located",
+      "ember": "located"
+    },
+    "archive": {
+      "runs": 0,
+      "wins": 0
+    },
+    "meta": {
+      "ship": "sail",
+      "starter": "broadside",
+      "relics": 0
+    }
+  },
+  "weaponPoolFresh": {
+    "total": 28,
+    "unlocked": 28,
+    "locked": 0,
+    "equipped": [
+      "broadside"
+    ]
+  },
+  "clickToBattleSec": 0.23,
+  "firstBattleState": {
+    "shipId": "sail",
+    "region": null,
+    "style": "lagoon",
+    "weapons": {
+      "broadside": 1
+    },
+    "hp": 116,
+    "max": 116,
+    "t": 0.11670000000000028
+  },
+  "loopEndWall": 183.71,
+  "loopEnd": {
+    "scene": "result",
+    "t": 180.01556000001804,
+    "hp": 98.26700433198349,
+    "max": 116,
+    "level": 10,
+    "kills": 748,
+    "weapons": {
+      "broadside": 4,
+      "mirrorcannon": 5,
+      "refractlance": 1,
+      "mirrorRes": 1
+    },
+    "p27Evolved": {
+      "mirrorcannon": "evolveMirrorcannon"
+    },
+    "bossKilled": true,
+    "pending": {
+      "win": true,
+      "time": 180.01556000001804,
+      "cause": "击退终局海兽「珊瑚礁母」，满载归港。",
+      "causeKey": "bossKill"
+    }
+  },
+  "firstUpgrade": {
+    "t": 8.85,
+    "wall": 8.86,
+    "limitSec": 25
+  },
+  "picksCount": 17,
+  "picks": [
+    {
+      "t": 8.85,
+      "wall": 9.47,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 22.97,
+      "wall": 23.68,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 37.03,
+      "wall": 37.83,
+      "choices": [
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 37.11,
+      "wall": 38.24,
+      "choices": [
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 51.17,
+      "wall": 52.4,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 51.25,
+      "wall": 52.82,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 65.31,
+      "wall": 66.96,
+      "choices": [
+        [
+          "enc:driftBarrel:barrelOpen",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "enc:driftBarrel:barrelPush",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 65.39,
+      "wall": 67.38,
+      "choices": [
+        [
+          "enc:driftBarrel:barrelOpen",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "enc:driftBarrel:barrelPush",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 79.44,
+      "wall": 81.48,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 79.52,
+      "wall": 81.91,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 79.98,
+      "wall": 82.47,
+      "choices": [
+        [
+          "pityEvolve:broadside:branch",
+          "available"
+        ],
+        [
+          "pityEvolve:broadside",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 97.67,
+      "wall": 100.36,
+      "choices": [
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 97.76,
+      "wall": 100.79,
+      "choices": [
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 121.01,
+      "wall": 124.13,
+      "choices": [
+        [
+          "depthcharge",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "hull_anchorPulse",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 121.09,
+      "wall": 124.54,
+      "choices": [
+        [
+          "depthcharge",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "hull_anchorPulse",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 163.78,
+      "wall": 167.3,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "evolveMirrorcannon",
+          "available"
+        ],
+        [
+          "whaleoil",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 163.86,
+      "wall": 167.73,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "evolveMirrorcannon",
+          "available"
+        ],
+        [
+          "whaleoil",
+          "available"
+        ]
+      ]
+    }
+  ],
+  "events": [
+    {
+      "ev": "first_upgrade",
+      "t": 8.85,
+      "wall": 8.86,
+      "choices": [
+        {
+          "id": "broadside",
+          "name": "舷侧火炮",
+          "state": "available"
+        },
+        {
+          "id": "mirrorcannon",
+          "name": "获得 镜光炮",
+          "state": "available"
+        },
+        {
+          "id": "tidehook",
+          "name": "获得 引潮钩",
+          "state": "available"
+        }
+      ]
+    },
+    {
+      "ev": "boss_seen",
+      "t": 140.05,
+      "boss": "珊瑚礁母"
+    },
+    {
+      "ev": "result_seen",
+      "t": 180.02,
+      "wall": 183.64,
+      "pending": {
+        "win": true,
+        "time": 180.01556000001804,
+        "cause": "击退终局海兽「珊瑚礁母」，满载归港。",
+        "causeKey": "bossKill"
+      }
+    }
+  ],
+  "shots": [
+    "p28_normal_02_first_upgrade.png",
+    "p28_normal_03_mid.png",
+    "p28_normal_03_boss.png",
+    "p28_normal_04_result.png",
+    "p28_normal_05_home_after.png",
+    "p28_normal_06_dock.png",
+    "p28_normal_07_dock_upgrade.png",
+    "p28_normal_08_dock_refit.png",
+    "p28_normal_09_chart_after.png",
+    "p28_normal_09b_chart_next.png",
+    "p28_normal_10_prep_weapons.png",
+    "p28_normal_11_prep_after_switch.png"
+  ],
+  "resultHits": [
+    {
+      "id": "again",
+      "x": 519,
+      "y": 320,
+      "w": 205.36,
+      "h": 44,
+      "label": null
+    },
+    {
+      "id": "daily-claim",
+      "x": 198,
+      "y": 320,
+      "w": 78,
+      "h": 44,
+      "label": "领每日 2"
+    },
+    {
+      "id": "share",
+      "x": 284,
+      "y": 320,
+      "w": 78,
+      "h": 44,
+      "label": "留下航记"
+    },
+    {
+      "id": "menu",
+      "x": 370,
+      "y": 320,
+      "w": 78,
+      "h": 44,
+      "label": "返回标题"
+    }
+  ],
+  "resultStats": {
+    "win": true,
+    "cause": "击退终局海兽「珊瑚礁母」，满载归港。",
+    "causeKey": "bossKill",
+    "bossKilled": true,
+    "bossId": "reef",
+    "bossName": "珊瑚礁母",
+    "kills": 748,
+    "level": 10,
+    "evolved": true,
+    "evoNames": [
+      "裂浪重炮",
+      "镜海双映"
+    ],
+    "evoList": [
+      {
+        "id": "evo_broadside_branch",
+        "weapon": "broadside",
+        "name": "裂浪重炮",
+        "base": "舷侧火炮",
+        "passive": "风帆"
+      }
+    ],
+    "relics": 818,
+    "totalRelics": 818,
+    "score": 11980,
+    "time": 180.01556000001804,
+    "nextTip": "下局：换个流派或换艘船，再冲更高分",
+    "weapons": {
+      "broadside": 4,
+      "sail": 0,
+      "lightning": 0,
+      "lantern": 0,
+      "dolphin": 0,
+      "whirlpool": 0,
+      "charge": 0,
+      "frost": 0,
+      "tentacle": 0,
+      "mine": 0,
+      "beacon": 0,
+      "ballista": 0,
+      "whalesong": 0,
+      "trawl": 0,
+      "depthcharge": 0,
+      "whaleoil": 0,
+      "cleaver": 0,
+      "tether": 0,
+      "ricochet": 0,
+      "frostlance": 0,
+      "tidestele": 0,
+      "compass": 0,
+      "ram": 0,
+      "net": 0,
+      "school": 0,
+      "tide": 0,
+      "keel": 0,
+      "loader": 0,
+      "ember": 0,
+      "undertow": 0,
+      "barnacle": 0,
+      "tidehook": 0,
+      "tidebrand": 0,
+      "mirrorcannon": 5,
+      "refractlance": 1,
+      "mirrorRes": 1
+    }
+  },
+  "afterResultScene": "menu",
+  "archiveAfter": {
+    "runs": 1,
+    "wins": 1,
+    "bossKills": 1,
+    "ach": 9,
+    "tide": [
+      1,
+      0,
+      0
+    ]
+  },
+  "worldAfter": {
+    "lagoon": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "strait": {
+      "state": "unknown",
+      "cleared": false,
+      "progress": 0
+    },
+    "abyss": {
+      "state": "unknown",
+      "cleared": false,
+      "progress": 0
+    },
+    "vortex": {
+      "state": "unknown",
+      "cleared": false,
+      "progress": 0
+    },
+    "isles": {
+      "state": "unknown",
+      "cleared": false,
+      "progress": 0
+    },
+    "guixu": {
+      "state": "unknown",
+      "cleared": false,
+      "progress": 0
+    },
+    "mirror": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "ember": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    }
+  },
+  "metaAfterRun": {
+    "ship": "sail",
+    "starter": "broadside",
+    "relics": 818
+  },
+  "dockHits": [
+    {
+      "id": "back",
+      "x": 18,
+      "y": 21,
+      "w": 94,
+      "h": 44,
+      "data": null
+    },
+    {
+      "id": "tab",
+      "x": 404.4,
+      "y": 94,
+      "w": 68.53333333333335,
+      "h": 44,
+      "data": {
+        "value": "ship"
+      }
+    },
+    {
+      "id": "tab",
+      "x": 478.93333333333334,
+      "y": 94,
+      "w": 68.53333333333335,
+      "h": 44,
+      "data": {
+        "value": "refit"
+      }
+    },
+    {
+      "id": "tab",
+      "x": 553.4666666666667,
+      "y": 94,
+      "w": 68.53333333333335,
+      "h": 44,
+      "data": {
+        "value": "upgrade"
+      }
+    },
+    {
+      "id": "dock-step",
+      "x": 20,
+      "y": 215,
+      "w": 44,
+      "h": 56,
+      "data": {
+        "dir": -1
+      }
+    },
+    {
+      "id": "dock-step",
+      "x": 272,
+      "y": 215,
+      "w": 44,
+      "h": 56,
+      "data": {
+        "dir": 1
+      }
+    },
+    {
+      "id": "dock-use",
+      "x": 382,
+      "y": 296,
+      "w": 240,
+      "h": 46,
+      "data": null
+    }
+  ],
+  "upgradeHits": [
+    {
+      "id": "upgrade-buy",
+      "x": 552,
+      "y": 209,
+      "data": {
+        "id": "hull",
+        "can": true
+      }
+    },
+    {
+      "id": "upgrade-buy",
+      "x": 552,
+      "y": 301,
+      "data": {
+        "id": "sail",
+        "can": true
+      }
+    }
+  ],
+  "upgradeBefore": {
+    "relics": 818,
+    "up": {}
+  },
+  "upgradeBought": {
+    "id": "hull",
+    "can": true
+  },
+  "upgradeAfter": {
+    "relics": 788,
+    "up": {},
+    "toast": {
+      "text": "强化成功",
+      "t": 190.13120000000018,
+      "t0": 190.13120000000018,
+      "dur": 2.2
+    }
+  },
+  "refitHits": [
+    {
+      "x": 432,
+      "y": 230,
+      "data": {
+        "id": "trailLantern",
+        "unlocked": true,
+        "slotOk": true
+      }
+    },
+    {
+      "x": 432,
+      "y": 304,
+      "data": {
+        "id": "tideCompass",
+        "unlocked": true,
+        "slotOk": true
+      }
+    }
+  ],
+  "refitClicked": {
+    "id": "trailLantern",
+    "unlocked": true,
+    "slotOk": true
+  },
+  "refitToast": {
+    "text": "已装备 · 航迹灯",
+    "t": 191.5495,
+    "t0": 191.5495,
+    "dur": 2.2
+  },
+  "chartState": {
+    "sel": "lagoon",
+    "regions": {
+      "lagoon": {
+        "state": "located",
+        "cleared": false,
+        "progress": 0
+      },
+      "strait": {
+        "state": "unknown",
+        "cleared": false,
+        "progress": 0
+      },
+      "abyss": {
+        "state": "unknown",
+        "cleared": false,
+        "progress": 0
+      },
+      "vortex": {
+        "state": "unknown",
+        "cleared": false,
+        "progress": 0
+      },
+      "isles": {
+        "state": "unknown",
+        "cleared": false,
+        "progress": 0
+      },
+      "guixu": {
+        "state": "unknown",
+        "cleared": false,
+        "progress": 0
+      },
+      "mirror": {
+        "state": "located",
+        "cleared": false,
+        "progress": 0
+      },
+      "ember": {
+        "state": "located",
+        "cleared": false,
+        "progress": 0
+      }
+    }
+  },
+  "chartHits": [
+    {
+      "id": "chart-node",
+      "x": 411,
+      "y": 171,
+      "data": {
+        "id": "lagoon"
+      }
+    },
+    {
+      "id": "chart-node",
+      "x": 505,
+      "y": 153,
+      "data": {
+        "id": "strait"
+      }
+    },
+    {
+      "id": "chart-node",
+      "x": 441,
+      "y": 199,
+      "data": {
+        "id": "abyss"
+      }
+    },
+    {
+      "id": "chart-node",
+      "x": 533,
+      "y": 186,
+      "data": {
+        "id": "vortex"
+      }
+    },
+    {
+      "id": "chart-node",
+      "x": 421,
+      "y": 221,
+      "data": {
+        "id": "isles"
+      }
+    },
+    {
+      "id": "chart-node",
+      "x": 509,
+      "y": 217,
+      "data": {
+        "id": "guixu"
+      }
+    },
+    {
+      "id": "chart-node",
+      "x": 470,
+      "y": 175,
+      "data": {
+        "id": "mirror"
+      }
+    },
+    {
+      "id": "chart-node",
+      "x": 542,
+      "y": 220,
+      "data": {
+        "id": "ember"
+      }
+    },
+    {
+      "id": "chart-go",
+      "x": 172,
+      "y": 308,
+      "data": {
+        "id": "lagoon"
+      }
+    }
+  ],
+  "prepScene": {
+    "page": "prep",
+    "from": "chart",
+    "tab": "weapons",
+    "pool": [
+      {
+        "id": "broadside",
+        "unlocked": true,
+        "equipped": true
+      },
+      {
+        "id": "ballista",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "lightning",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "dolphin",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "whirlpool",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "frost",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "tentacle",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "charge",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "lantern",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "mine",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "beacon",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "whalesong",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "trawl",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "depthcharge",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "whaleoil",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "cleaver",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "tether",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "ricochet",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "frostlance",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "tidestele",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "mirrorcannon",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "mirrorblade",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "refractlance",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "twincase",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "moltencannon",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "oilbag",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "steamcloud",
+        "unlocked": true,
+        "equipped": false
+      },
+      {
+        "id": "emberlamp",
+        "unlocked": true,
+        "equipped": false
+      }
+    ]
+  },
+  "prepHits": [
+    {
+      "id": "prep-page",
+      "x": 1118,
+      "y": 162,
+      "data": {
+        "dir": -1,
+        "pages": 5
+      }
+    },
+    {
+      "id": "prep-page",
+      "x": 1196,
+      "y": 162,
+      "data": {
+        "dir": 1,
+        "pages": 5
+      }
+    },
+    {
+      "id": "prep-weapon",
+      "x": 666,
+      "y": 250,
+      "data": {
+        "id": "broadside",
+        "locked": false,
+        "index": 0
+      }
+    },
+    {
+      "id": "prep-weapon",
+      "x": 1061,
+      "y": 250,
+      "data": {
+        "id": "ballista",
+        "locked": false,
+        "index": 1
+      }
+    },
+    {
+      "id": "prep-weapon",
+      "x": 666,
+      "y": 402,
+      "data": {
+        "id": "lightning",
+        "locked": false,
+        "index": 2
+      }
+    },
+    {
+      "id": "prep-weapon",
+      "x": 1061,
+      "y": 402,
+      "data": {
+        "id": "dolphin",
+        "locked": false,
+        "index": 3
+      }
+    },
+    {
+      "id": "prep-weapon",
+      "x": 666,
+      "y": 554,
+      "data": {
+        "id": "whirlpool",
+        "locked": false,
+        "index": 4
+      }
+    },
+    {
+      "id": "prep-weapon",
+      "x": 1061,
+      "y": 554,
+      "data": {
+        "id": "frost",
+        "locked": false,
+        "index": 5
+      }
+    },
+    {
+      "id": "prep-go",
+      "x": 1114,
+      "y": 665,
+      "data": null
+    }
+  ],
+  "weaponSwitchedTo": {
+    "id": "ballista",
+    "locked": false,
+    "index": 1
+  },
+  "starterAfterSwitch": "ballista",
+  "weaponLockedGuard": {
+    "returned": false,
+    "after": "ballista",
+    "cur": "ballista"
+  },
+  "errs": [],
+  "bad": []
+}

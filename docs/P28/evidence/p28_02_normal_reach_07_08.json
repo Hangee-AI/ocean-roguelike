@@ -1,0 +1,87 @@
+{
+  "started": "2026-12-28 21:11:50",
+  "url": "http://127.0.0.1:8125/preview.html",
+  "query": "",
+  "freshContext": true,
+  "input": "real mouse clicks",
+  "targets": [
+    {
+      "id": "mirror",
+      "freshWorld": {
+        "mirror": {
+          "state": "located",
+          "progress": 0,
+          "cleared": false,
+          "boss": false,
+          "firstClear": false,
+          "clears": 0
+        },
+        "ember": {
+          "state": "located",
+          "progress": 0,
+          "cleared": false,
+          "boss": false,
+          "firstClear": false,
+          "clears": 0
+        },
+        "archiveRuns": 0
+      },
+      "chartSel": "mirror",
+      "entered": true,
+      "sec": 0.3,
+      "game": {
+        "style": "guixu",
+        "biome": "mirror",
+        "region": "mirror",
+        "ship": "sail",
+        "p27Err": null
+      },
+      "mapCard": {
+        "key": "map_mirror",
+        "title": "镜潮海 · 另一艘船",
+        "body": "海面平得没有一道浪，船底却多出一艘倒着的船。镜面潮带会复制齐射，折光礁会把弹道折回去。"
+      },
+      "errs": [],
+      "bad": []
+    },
+    {
+      "id": "ember",
+      "freshWorld": {
+        "mirror": {
+          "state": "located",
+          "progress": 0,
+          "cleared": false,
+          "boss": false,
+          "firstClear": false,
+          "clears": 0
+        },
+        "ember": {
+          "state": "located",
+          "progress": 0,
+          "cleared": false,
+          "boss": false,
+          "firstClear": false,
+          "clears": 0
+        },
+        "archiveRuns": 0
+      },
+      "chartSel": "ember",
+      "entered": true,
+      "sec": 0.31,
+      "game": {
+        "style": "vortex",
+        "biome": "ember",
+        "region": "ember",
+        "ship": "sail",
+        "p27Err": null
+      },
+      "mapCard": {
+        "key": "map_ember",
+        "title": "熔潮海沟 · 海在烧",
+        "body": "海底裂开火脉，油池漂在暗水上，熔潮喷口会先预热再喷发。"
+      },
+      "errs": [],
+      "bad": []
+    }
+  ]
+}

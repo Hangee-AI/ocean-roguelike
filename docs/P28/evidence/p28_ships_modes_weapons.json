@@ -1,0 +1,1396 @@
+{
+  "started": "2026-12-28 21:12:04",
+  "input": "real mouse clicks + wheel + keyboard",
+  "ships": [
+    {
+      "id": "sail",
+      "rosterIndex": 0,
+      "dockFocus": 0,
+      "shipUseToast": "已设为在用",
+      "currentShipId": "sail",
+      "metaShipId": "sail",
+      "enteredBattle": true,
+      "clickToBattleSec": 0.3,
+      "inGame": {
+        "shipId": "sail",
+        "kind": "sail",
+        "topKey": "p27ShipTop_sail",
+        "topImageLoaded": true,
+        "hp": 116,
+        "max": 116,
+        "map": "lagoon"
+      },
+      "errsAny": 0
+    },
+    {
+      "id": "ram",
+      "rosterIndex": 1,
+      "dockFocus": 1,
+      "shipUseToast": "已设为在用",
+      "currentShipId": "ram",
+      "metaShipId": "ram",
+      "enteredBattle": true,
+      "clickToBattleSec": 0.14,
+      "inGame": {
+        "shipId": "ram",
+        "kind": "ram",
+        "topKey": "p27ShipTop_ram",
+        "topImageLoaded": true,
+        "hp": 116,
+        "max": 116,
+        "map": "lagoon"
+      },
+      "errsAny": 0
+    },
+    {
+      "id": "lantern",
+      "rosterIndex": 2,
+      "dockFocus": 2,
+      "shipUseToast": "已设为在用",
+      "currentShipId": "lantern",
+      "metaShipId": "lantern",
+      "enteredBattle": true,
+      "clickToBattleSec": 0.14,
+      "inGame": {
+        "shipId": "lantern",
+        "kind": "lantern",
+        "topKey": "p27ShipTop_lantern",
+        "topImageLoaded": true,
+        "hp": 116,
+        "max": 116,
+        "map": "lagoon"
+      },
+      "errsAny": 0
+    },
+    {
+      "id": "ship_icebreaker",
+      "rosterIndex": 3,
+      "dockFocus": 3,
+      "shipUseToast": "已设为在用",
+      "currentShipId": "ship_icebreaker",
+      "metaShipId": "lantern",
+      "enteredBattle": true,
+      "clickToBattleSec": 0.27,
+      "inGame": {
+        "shipId": "ship_icebreaker",
+        "kind": "icebreaker",
+        "topKey": "p27ShipTop_icebreaker",
+        "topImageLoaded": true,
+        "hp": 139,
+        "max": 139,
+        "map": "lagoon"
+      },
+      "errsAny": 0
+    },
+    {
+      "id": "ship_fisher",
+      "rosterIndex": 4,
+      "dockFocus": 4,
+      "shipUseToast": "已设为在用",
+      "currentShipId": "ship_fisher",
+      "metaShipId": "lantern",
+      "enteredBattle": true,
+      "clickToBattleSec": 0.14,
+      "inGame": {
+        "shipId": "ship_fisher",
+        "kind": "fisher",
+        "topKey": "p27ShipTop_fisher",
+        "topImageLoaded": true,
+        "hp": 116,
+        "max": 116,
+        "map": "lagoon"
+      },
+      "errsAny": 0
+    },
+    {
+      "id": "ship_tidesong",
+      "rosterIndex": 5,
+      "dockFocus": 5,
+      "shipUseToast": "已设为在用",
+      "currentShipId": "ship_tidesong",
+      "metaShipId": "ship_tidesong",
+      "enteredBattle": true,
+      "clickToBattleSec": 0.14,
+      "inGame": {
+        "shipId": "ship_tidesong",
+        "kind": "tidesong",
+        "topKey": "p27ShipTop_tidesong",
+        "topImageLoaded": true,
+        "hp": 116,
+        "max": 116,
+        "map": "lagoon"
+      },
+      "errsAny": 0
+    },
+    {
+      "id": "ship_whalebone",
+      "rosterIndex": 6,
+      "dockFocus": 6,
+      "shipUseToast": "已设为在用",
+      "currentShipId": "ship_whalebone",
+      "metaShipId": "ship_whalebone",
+      "enteredBattle": true,
+      "clickToBattleSec": 0.15,
+      "inGame": {
+        "shipId": "ship_whalebone",
+        "kind": "whalebone",
+        "topKey": "p27ShipTop_whalebone",
+        "topImageLoaded": true,
+        "hp": 116,
+        "max": 116,
+        "map": "lagoon"
+      },
+      "errsAny": 0
+    },
+    {
+      "id": "ship_mirror",
+      "rosterIndex": 7,
+      "dockFocus": 7,
+      "shipUseToast": "已设为在用",
+      "currentShipId": "ship_mirror",
+      "metaShipId": "ship_mirror",
+      "enteredBattle": true,
+      "clickToBattleSec": 0.14,
+      "inGame": {
+        "shipId": "ship_mirror",
+        "kind": "mirrorship",
+        "topKey": "p27ShipTop_mirrorship",
+        "topImageLoaded": true,
+        "hp": 116,
+        "max": 116,
+        "map": "lagoon"
+      },
+      "errsAny": 0
+    },
+    {
+      "id": "ship_ember",
+      "rosterIndex": 8,
+      "dockFocus": 8,
+      "shipUseToast": "已设为在用",
+      "currentShipId": "ship_ember",
+      "metaShipId": "ship_ember",
+      "enteredBattle": true,
+      "clickToBattleSec": 0.14,
+      "inGame": {
+        "shipId": "ship_ember",
+        "kind": "embership",
+        "topKey": "p27ShipTop_embership",
+        "topImageLoaded": true,
+        "hp": 116,
+        "max": 116,
+        "map": "lagoon"
+      },
+      "errsAny": 0
+    }
+  ],
+  "modes": {
+    "all": [
+      {
+        "i": 0,
+        "id": "solo",
+        "name": "单人清图",
+        "desc": "活过 3 分钟，带回构筑",
+        "locked": false,
+        "mapEntry": true,
+        "noTimeout": false,
+        "state": {
+          "id": "solo",
+          "name": "单人清图",
+          "rule": "活过 3 分钟，带回构筑",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 暂无 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 暂无 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "solo",
+            "name": "单人清图",
+            "desc": "活过 3 分钟，带回构筑",
+            "locked": false,
+            "mapEntry": true
+          },
+          "locked": false
+        }
+      },
+      {
+        "i": 1,
+        "id": "coop",
+        "name": "同屏双人",
+        "desc": "两船一屏，缆绳相牵",
+        "locked": false,
+        "mapEntry": false,
+        "noTimeout": false,
+        "state": {
+          "id": "coop",
+          "name": "同屏双人",
+          "rule": "两船一屏，缆绳相牵",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 暂无 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 暂无 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "coop",
+            "name": "同屏双人",
+            "desc": "两船一屏，缆绳相牵",
+            "locked": false,
+            "difficulty": "合作",
+            "cover": "coverCoop"
+          },
+          "locked": false
+        }
+      },
+      {
+        "i": 2,
+        "id": "expedition",
+        "name": "远征 · 三图连航",
+        "desc": "三图连航 · 营地补给与存档",
+        "locked": false,
+        "mapEntry": false,
+        "noTimeout": false,
+        "state": {
+          "id": "expedition",
+          "name": "远征 · 三图连航",
+          "rule": "三图连航 · 营地补给与存档",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 暂无 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 暂无 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "expedition",
+            "name": "远征 · 三图连航",
+            "desc": "三图连航 · 营地补给与存档",
+            "locked": false,
+            "difficulty": "远征"
+          },
+          "locked": false
+        }
+      },
+      {
+        "i": 3,
+        "id": "coop_kraken",
+        "name": "双人海王试炼",
+        "desc": "双人同屏 · 六王连战",
+        "locked": false,
+        "mapEntry": false,
+        "noTimeout": false,
+        "state": {
+          "id": "coop_kraken",
+          "name": "双人海王试炼",
+          "rule": "双人同屏 · 六王连战",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 暂无 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 暂无 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "coop_kraken",
+            "name": "双人海王试炼",
+            "desc": "双人同屏 · 六王连战",
+            "locked": false,
+            "difficulty": "合作"
+          },
+          "locked": false
+        }
+      },
+      {
+        "i": 4,
+        "id": "boss_rush",
+        "name": "海王试炼",
+        "desc": "五王连战 · 斩后三选一强化 · 本地评级",
+        "locked": false,
+        "mapEntry": false,
+        "noTimeout": false,
+        "state": {
+          "id": "boss_rush",
+          "name": "海王试炼",
+          "rule": "五王连战 · 斩后三选一强化 · 本地评级",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 暂无 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 暂无 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "boss_rush",
+            "name": "海王试炼",
+            "desc": "五王连战 · 斩后三选一强化 · 本地评级",
+            "locked": false,
+            "icon": "mode_boss_rush",
+            "difficulty": "试炼"
+          },
+          "locked": false
+        }
+      },
+      {
+        "i": 5,
+        "id": "daily_tide",
+        "name": "每日潮汐",
+        "desc": "今日固定种子 · 同潮竞速",
+        "locked": false,
+        "mapEntry": false,
+        "noTimeout": false,
+        "state": {
+          "id": "daily_tide",
+          "name": "每日潮汐",
+          "rule": "今日固定种子 · 同潮竞速",
+          "unlocked": true,
+          "status": "已解锁 · 今日未挑战",
+          "bestText": "今日最佳 暂无",
+          "condText": "解锁条件：每日 0 点刷新 · 种子 20261228",
+          "rec": "今日最佳 暂无",
+          "condition": "每日 0 点刷新 · 任何时候可进",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "daily_tide",
+            "name": "每日潮汐",
+            "desc": "今日固定种子 · 同潮竞速",
+            "locked": false,
+            "icon": "mode_daily_tide",
+            "difficulty": "每日"
+          },
+          "locked": false
+        }
+      },
+      {
+        "i": 6,
+        "id": "endless",
+        "name": "无尽航行",
+        "desc": "3:00 后继续 · 每段换海况，不是只堆怪",
+        "locked": false,
+        "mapEntry": false,
+        "noTimeout": false,
+        "state": {
+          "id": "endless",
+          "name": "无尽航行",
+          "rule": "3:00 后继续 · 每段换海况，不是只堆怪",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 暂无 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 暂无 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "endless",
+            "name": "无尽航行",
+            "desc": "3:00 后继续 · 每段换海况，不是只堆怪",
+            "locked": false,
+            "icon": "mode_endless",
+            "cover": "coverEndless",
+            "difficulty": "进阶"
+          },
+          "locked": false
+        }
+      },
+      {
+        "i": 7,
+        "id": "challenge:no_supply",
+        "name": "断粮航线",
+        "desc": "无补给 · 每日种子",
+        "locked": false,
+        "mapEntry": false,
+        "noTimeout": false,
+        "state": {
+          "id": "challenge:no_supply",
+          "name": "断粮航线",
+          "rule": "无补给 · 每日种子",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 暂无 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 暂无 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "challenge:no_supply",
+            "name": "断粮航线",
+            "desc": "无补给 · 每日种子",
+            "locked": false,
+            "icon": "mode_no_supply",
+            "cover": "coverNoSupply",
+            "difficulty": "困难"
+          },
+          "locked": false
+        }
+      },
+      {
+        "i": 8,
+        "id": "challenge:bare_hull",
+        "name": "残躯试航",
+        "desc": "六成船体 · 每日种子",
+        "locked": false,
+        "mapEntry": false,
+        "noTimeout": false,
+        "state": {
+          "id": "challenge:bare_hull",
+          "name": "残躯试航",
+          "rule": "六成船体 · 每日种子",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 暂无 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 暂无 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "challenge:bare_hull",
+            "name": "残躯试航",
+            "desc": "六成船体 · 每日种子",
+            "locked": false,
+            "icon": "mode_bare_hull",
+            "cover": "coverBareHull",
+            "difficulty": "极难"
+          },
+          "locked": false
+        }
+      }
+    ],
+    "rows": [
+      {
+        "x": 320,
+        "y": 140,
+        "data": {
+          "index": 1,
+          "id": "coop",
+          "locked": false
+        }
+      },
+      {
+        "x": 320,
+        "y": 231,
+        "data": {
+          "index": 2,
+          "id": "expedition",
+          "locked": false
+        }
+      },
+      {
+        "x": 320,
+        "y": 264,
+        "data": {
+          "index": 3,
+          "id": "coop_kraken",
+          "locked": false
+        }
+      },
+      {
+        "x": 320,
+        "y": 126,
+        "data": {
+          "index": 4,
+          "id": "boss_rush",
+          "locked": false
+        }
+      },
+      {
+        "x": 320,
+        "y": 204,
+        "data": {
+          "index": 5,
+          "id": "daily_tide",
+          "locked": false
+        }
+      },
+      {
+        "x": 320,
+        "y": 264,
+        "data": {
+          "index": 6,
+          "id": "endless",
+          "locked": false
+        }
+      },
+      {
+        "x": 320,
+        "y": 144,
+        "data": {
+          "index": 7,
+          "id": "challenge:no_supply",
+          "locked": false
+        }
+      },
+      {
+        "x": 320,
+        "y": 235,
+        "data": {
+          "index": 8,
+          "id": "challenge:bare_hull",
+          "locked": false
+        }
+      }
+    ],
+    "details": [
+      {
+        "id": "coop",
+        "name": "同屏双人",
+        "rowsHit": {
+          "x": 320,
+          "y": 140,
+          "data": {
+            "index": 1,
+            "id": "coop",
+            "locked": false
+          }
+        },
+        "visibleHit": {
+          "x": 320,
+          "y": 140,
+          "data": {
+            "index": 1,
+            "id": "coop",
+            "locked": false
+          }
+        },
+        "lockedFlag": false,
+        "toastAfterClick": "已选模式 · 同屏双人",
+        "selectedModeAfterClick": 1,
+        "modeAfterClick": {
+          "id": "coop",
+          "name": "同屏双人"
+        },
+        "stateApi": {
+          "id": "coop",
+          "name": "同屏双人",
+          "rule": "两船一屏，缆绳相牵",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 暂无 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 暂无 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "coop",
+            "name": "同屏双人",
+            "desc": "两船一屏，缆绳相牵",
+            "locked": false,
+            "difficulty": "合作",
+            "cover": "coverCoop"
+          },
+          "locked": false
+        },
+        "pageAfterOk": "chart",
+        "launchButton": "chart-go",
+        "enteredBattle": true,
+        "clickToBattleSec": null,
+        "gameMode": {
+          "engine": {
+            "id": "coop",
+            "name": "同屏双人"
+          },
+          "effective": "coop",
+          "players": 2,
+          "map": "lagoon",
+          "expStage": null,
+          "expCarry": false
+        },
+        "paused": true,
+        "pauseBtns": {
+          "cont": {
+            "x": 368,
+            "y": 325
+          },
+          "menu": {
+            "x": 560,
+            "y": 325
+          }
+        },
+        "afterExitScene": "menu",
+        "afterExitMenuVisible": true,
+        "result": "available_started"
+      },
+      {
+        "id": "expedition",
+        "name": "远征 · 三图连航",
+        "rowsHit": {
+          "x": 320,
+          "y": 231,
+          "data": {
+            "index": 2,
+            "id": "expedition",
+            "locked": false
+          }
+        },
+        "visibleHit": {
+          "x": 320,
+          "y": 231,
+          "data": {
+            "index": 2,
+            "id": "expedition",
+            "locked": false
+          }
+        },
+        "lockedFlag": false,
+        "toastAfterClick": "已选模式 · 远征 · 三图连航",
+        "selectedModeAfterClick": 2,
+        "modeAfterClick": {
+          "id": "expedition",
+          "name": "远征 · 三图连航"
+        },
+        "stateApi": {
+          "id": "expedition",
+          "name": "远征 · 三图连航",
+          "rule": "三图连航 · 营地补给与存档",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 暂无 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 暂无 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "expedition",
+            "name": "远征 · 三图连航",
+            "desc": "三图连航 · 营地补给与存档",
+            "locked": false,
+            "difficulty": "远征"
+          },
+          "locked": false
+        },
+        "pageAfterOk": "chart",
+        "launchButton": "chart-go",
+        "enteredBattle": true,
+        "clickToBattleSec": null,
+        "gameMode": {
+          "engine": {
+            "id": "expedition",
+            "name": "单人清图"
+          },
+          "effective": "expedition",
+          "players": 1,
+          "map": "abyss",
+          "expStage": null,
+          "expCarry": false
+        },
+        "paused": true,
+        "pauseBtns": {
+          "cont": {
+            "x": 368,
+            "y": 325
+          },
+          "menu": {
+            "x": 560,
+            "y": 325
+          }
+        },
+        "afterExitScene": "menu",
+        "afterExitMenuVisible": true,
+        "result": "available_started"
+      },
+      {
+        "id": "coop_kraken",
+        "name": "双人海王试炼",
+        "rowsHit": {
+          "x": 320,
+          "y": 264,
+          "data": {
+            "index": 3,
+            "id": "coop_kraken",
+            "locked": false
+          }
+        },
+        "visibleHit": {
+          "x": 320,
+          "y": 264,
+          "data": {
+            "index": 3,
+            "id": "coop_kraken",
+            "locked": false
+          }
+        },
+        "lockedFlag": false,
+        "toastAfterClick": "已选模式 · 双人海王试炼",
+        "selectedModeAfterClick": 3,
+        "modeAfterClick": {
+          "id": "coop_kraken",
+          "name": "双人海王试炼"
+        },
+        "stateApi": {
+          "id": "coop_kraken",
+          "name": "双人海王试炼",
+          "rule": "双人同屏 · 六王连战",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 暂无 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 暂无 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "coop_kraken",
+            "name": "双人海王试炼",
+            "desc": "双人同屏 · 六王连战",
+            "locked": false,
+            "difficulty": "合作"
+          },
+          "locked": false
+        },
+        "pageAfterOk": "chart",
+        "launchButton": "chart-go",
+        "enteredBattle": true,
+        "clickToBattleSec": null,
+        "gameMode": {
+          "engine": {
+            "id": "boss_rush",
+            "name": "海王试炼"
+          },
+          "effective": "coop_kraken",
+          "players": 2,
+          "map": "guixu",
+          "expStage": null,
+          "expCarry": false
+        },
+        "paused": false,
+        "pauseBtns": {
+          "cont": null,
+          "menu": null
+        },
+        "result": "available_started"
+      },
+      {
+        "id": "boss_rush",
+        "name": "海王试炼",
+        "rowsHit": {
+          "x": 320,
+          "y": 126,
+          "data": {
+            "index": 4,
+            "id": "boss_rush",
+            "locked": false
+          }
+        },
+        "visibleHit": {
+          "x": 320,
+          "y": 221,
+          "data": {
+            "index": 4,
+            "id": "boss_rush",
+            "locked": false
+          }
+        },
+        "lockedFlag": false,
+        "toastAfterClick": "已选模式 · 海王试炼",
+        "selectedModeAfterClick": 4,
+        "modeAfterClick": {
+          "id": "boss_rush",
+          "name": "海王试炼"
+        },
+        "stateApi": {
+          "id": "boss_rush",
+          "name": "海王试炼",
+          "rule": "五王连战 · 斩后三选一强化 · 本地评级",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 暂无 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 暂无 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "boss_rush",
+            "name": "海王试炼",
+            "desc": "五王连战 · 斩后三选一强化 · 本地评级",
+            "locked": false,
+            "icon": "mode_boss_rush",
+            "difficulty": "试炼"
+          },
+          "locked": false
+        },
+        "pageAfterOk": "chart",
+        "launchButton": "chart-go",
+        "enteredBattle": true,
+        "clickToBattleSec": null,
+        "gameMode": {
+          "engine": {
+            "id": "boss_rush",
+            "name": "海王试炼"
+          },
+          "effective": "boss_rush",
+          "players": 1,
+          "map": "lagoon",
+          "expStage": null,
+          "expCarry": false
+        },
+        "paused": false,
+        "pauseBtns": {
+          "cont": null,
+          "menu": null
+        },
+        "result": "available_started"
+      },
+      {
+        "id": "daily_tide",
+        "name": "每日潮汐",
+        "rowsHit": {
+          "x": 320,
+          "y": 204,
+          "data": {
+            "index": 5,
+            "id": "daily_tide",
+            "locked": false
+          }
+        },
+        "visibleHit": {
+          "x": 320,
+          "y": 264,
+          "data": {
+            "index": 5,
+            "id": "daily_tide",
+            "locked": false
+          }
+        },
+        "lockedFlag": false,
+        "toastAfterClick": "已选模式 · 每日潮汐",
+        "selectedModeAfterClick": 5,
+        "modeAfterClick": {
+          "id": "daily_tide",
+          "name": "每日潮汐"
+        },
+        "stateApi": {
+          "id": "daily_tide",
+          "name": "每日潮汐",
+          "rule": "今日固定种子 · 同潮竞速",
+          "unlocked": true,
+          "status": "已解锁 · 今日未挑战",
+          "bestText": "今日最佳 暂无",
+          "condText": "解锁条件：每日 0 点刷新 · 种子 20261228",
+          "rec": "今日最佳 暂无",
+          "condition": "每日 0 点刷新 · 任何时候可进",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "daily_tide",
+            "name": "每日潮汐",
+            "desc": "今日固定种子 · 同潮竞速",
+            "locked": false,
+            "icon": "mode_daily_tide",
+            "difficulty": "每日"
+          },
+          "locked": false
+        },
+        "pageAfterOk": "chart",
+        "launchButton": "chart-go",
+        "enteredBattle": true,
+        "clickToBattleSec": null,
+        "gameMode": {
+          "engine": {
+            "id": "daily_tide",
+            "name": "每日潮汐"
+          },
+          "effective": "daily_tide",
+          "players": 1,
+          "map": "lagoon",
+          "expStage": null,
+          "expCarry": false
+        },
+        "paused": true,
+        "pauseBtns": {
+          "cont": {
+            "x": 368,
+            "y": 325
+          },
+          "menu": {
+            "x": 560,
+            "y": 325
+          }
+        },
+        "afterExitScene": "menu",
+        "afterExitMenuVisible": true,
+        "result": "available_started"
+      },
+      {
+        "id": "endless",
+        "name": "无尽航行",
+        "rowsHit": {
+          "x": 320,
+          "y": 264,
+          "data": {
+            "index": 6,
+            "id": "endless",
+            "locked": false
+          }
+        },
+        "visibleHit": {
+          "x": 320,
+          "y": 211,
+          "data": {
+            "index": 6,
+            "id": "endless",
+            "locked": false
+          }
+        },
+        "lockedFlag": false,
+        "toastAfterClick": "已选模式 · 无尽航行",
+        "selectedModeAfterClick": 6,
+        "modeAfterClick": {
+          "id": "endless",
+          "name": "无尽航行"
+        },
+        "stateApi": {
+          "id": "endless",
+          "name": "无尽航行",
+          "rule": "3:00 后继续 · 每段换海况，不是只堆怪",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 105 分 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 105 分 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "endless",
+            "name": "无尽航行",
+            "desc": "3:00 后继续 · 每段换海况，不是只堆怪",
+            "locked": false,
+            "icon": "mode_endless",
+            "cover": "coverEndless",
+            "difficulty": "进阶"
+          },
+          "locked": false
+        },
+        "pageAfterOk": "chart",
+        "launchButton": "chart-go",
+        "enteredBattle": true,
+        "clickToBattleSec": null,
+        "gameMode": {
+          "engine": {
+            "id": "endless",
+            "name": "无尽航行"
+          },
+          "effective": "endless",
+          "players": 1,
+          "map": "lagoon",
+          "expStage": null,
+          "expCarry": false
+        },
+        "paused": true,
+        "pauseBtns": {
+          "cont": {
+            "x": 368,
+            "y": 325
+          },
+          "menu": {
+            "x": 560,
+            "y": 325
+          }
+        },
+        "afterExitScene": "menu",
+        "afterExitMenuVisible": true,
+        "result": "available_started"
+      },
+      {
+        "id": "challenge:no_supply",
+        "name": "断粮航线",
+        "rowsHit": {
+          "x": 320,
+          "y": 144,
+          "data": {
+            "index": 7,
+            "id": "challenge:no_supply",
+            "locked": false
+          }
+        },
+        "visibleHit": {
+          "x": 320,
+          "y": 264,
+          "data": {
+            "index": 7,
+            "id": "challenge:no_supply",
+            "locked": false
+          }
+        },
+        "lockedFlag": false,
+        "toastAfterClick": "已选模式 · 断粮航线",
+        "selectedModeAfterClick": 7,
+        "modeAfterClick": {
+          "id": "challenge:no_supply",
+          "name": "断粮航线"
+        },
+        "stateApi": {
+          "id": "challenge:no_supply",
+          "name": "断粮航线",
+          "rule": "无补给 · 每日种子",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 105 分 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 105 分 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "challenge:no_supply",
+            "name": "断粮航线",
+            "desc": "无补给 · 每日种子",
+            "locked": false,
+            "icon": "mode_no_supply",
+            "cover": "coverNoSupply",
+            "difficulty": "困难"
+          },
+          "locked": false
+        },
+        "pageAfterOk": "chart",
+        "launchButton": "chart-go",
+        "enteredBattle": true,
+        "clickToBattleSec": null,
+        "gameMode": {
+          "engine": {
+            "id": "challenge:no_supply",
+            "name": "断粮航线"
+          },
+          "effective": "challenge:no_supply",
+          "players": 1,
+          "map": "lagoon",
+          "expStage": null,
+          "expCarry": false
+        },
+        "paused": true,
+        "pauseBtns": {
+          "cont": {
+            "x": 368,
+            "y": 325
+          },
+          "menu": {
+            "x": 560,
+            "y": 325
+          }
+        },
+        "afterExitScene": "menu",
+        "afterExitMenuVisible": true,
+        "result": "available_started"
+      },
+      {
+        "id": "challenge:bare_hull",
+        "name": "残躯试航",
+        "rowsHit": {
+          "x": 320,
+          "y": 235,
+          "data": {
+            "index": 8,
+            "id": "challenge:bare_hull",
+            "locked": false
+          }
+        },
+        "visibleHit": {
+          "x": 320,
+          "y": 235,
+          "data": {
+            "index": 8,
+            "id": "challenge:bare_hull",
+            "locked": false
+          }
+        },
+        "lockedFlag": false,
+        "toastAfterClick": "已选模式 · 残躯试航",
+        "selectedModeAfterClick": 8,
+        "modeAfterClick": {
+          "id": "challenge:bare_hull",
+          "name": "残躯试航"
+        },
+        "stateApi": {
+          "id": "challenge:bare_hull",
+          "name": "残躯试航",
+          "rule": "六成船体 · 每日种子",
+          "unlocked": true,
+          "status": "已解锁 · 最佳 暂无",
+          "bestText": "最佳 105 分 · 斩王图鉴 0/5",
+          "condText": "默认开放 · 五王连战（船沉/遁走可重来）",
+          "rec": "最佳 105 分 · 斩王图鉴 0/5",
+          "condition": "默认开放",
+          "progress": "已解锁",
+          "isNew": true,
+          "mode": {
+            "id": "challenge:bare_hull",
+            "name": "残躯试航",
+            "desc": "六成船体 · 每日种子",
+            "locked": false,
+            "icon": "mode_bare_hull",
+            "cover": "coverBareHull",
+            "difficulty": "极难"
+          },
+          "locked": false
+        },
+        "pageAfterOk": "chart",
+        "launchButton": "chart-go",
+        "enteredBattle": true,
+        "clickToBattleSec": null,
+        "gameMode": {
+          "engine": {
+            "id": "challenge:bare_hull",
+            "name": "残躯试航"
+          },
+          "effective": "challenge:bare_hull",
+          "players": 1,
+          "map": "lagoon",
+          "expStage": null,
+          "expCarry": false
+        },
+        "paused": true,
+        "pauseBtns": {
+          "cont": {
+            "x": 368,
+            "y": 325
+          },
+          "menu": {
+            "x": 560,
+            "y": 325
+          }
+        },
+        "afterExitScene": "menu",
+        "afterExitMenuVisible": true,
+        "result": "available_started"
+      }
+    ],
+    "solo": {
+      "id": "solo",
+      "name": "单人清图",
+      "result": "available_started",
+      "note": "海图直接出航（8 张海图 QA 均从 chart-go 进入，mode.id=solo，无独立模式行）"
+    }
+  },
+  "weapons": {
+    "pool": [
+      {
+        "id": "broadside",
+        "name": "舷侧火炮",
+        "unlocked": true,
+        "equipped": true,
+        "note": "两舷齐射 · 均衡好上手"
+      },
+      {
+        "id": "ballista",
+        "name": "船首弩",
+        "unlocked": true,
+        "equipped": false,
+        "note": "船首重弩 · 穿透直线"
+      },
+      {
+        "id": "lightning",
+        "name": "引雷桅杆",
+        "unlocked": true,
+        "equipped": false,
+        "note": "自动落雷 · 连锁电击"
+      },
+      {
+        "id": "dolphin",
+        "name": "海豚伙伴",
+        "unlocked": true,
+        "equipped": false,
+        "note": "绕船巡游 · 自动追敌"
+      },
+      {
+        "id": "whirlpool",
+        "name": "唤潮螺",
+        "unlocked": true,
+        "equipped": false,
+        "note": "旋转漩涡 · 聚怪拉扯"
+      },
+      {
+        "id": "frost",
+        "name": "寒潮领域",
+        "unlocked": true,
+        "equipped": false,
+        "note": "近身冻缓 · 范围持续"
+      },
+      {
+        "id": "tentacle",
+        "name": "章鱼幼体",
+        "unlocked": true,
+        "equipped": false,
+        "note": "触手抽击 · 近身缠斗"
+      },
+      {
+        "id": "charge",
+        "name": "突进冲角",
+        "unlocked": true,
+        "equipped": false,
+        "note": "向前冲撞 · 破阵开路"
+      },
+      {
+        "id": "lantern",
+        "name": "照明灯笼",
+        "unlocked": true,
+        "equipped": false,
+        "note": "环绕灼烧 · 灯域护身"
+      },
+      {
+        "id": "mine",
+        "name": "水雷",
+        "unlocked": true,
+        "equipped": false,
+        "note": "身后布雷 · 碰触爆炸"
+      },
+      {
+        "id": "beacon",
+        "name": "灯塔光束",
+        "unlocked": true,
+        "equipped": false,
+        "note": "旋转扫射 · 远程清线"
+      },
+      {
+        "id": "whalesong",
+        "name": "鲸歌",
+        "unlocked": true,
+        "equipped": false,
+        "note": "声波扩散 · 全向震伤"
+      },
+      {
+        "id": "trawl",
+        "name": "拖网",
+        "unlocked": true,
+        "equipped": false,
+        "note": "扇形撒网 · 缠住鱼群"
+      },
+      {
+        "id": "depthcharge",
+        "name": "深水炸弹",
+        "unlocked": true,
+        "equipped": false,
+        "note": "延时范围 · 成片爆破"
+      },
+      {
+        "id": "whaleoil",
+        "name": "鲸油喷筒",
+        "unlocked": true,
+        "equipped": false,
+        "note": "喷射油火 · 持续点燃"
+      },
+      {
+        "id": "cleaver",
+        "name": "斩浪斧",
+        "unlocked": true,
+        "equipped": false,
+        "note": "近身旋斩 · 高额爆发"
+      },
+      {
+        "id": "tether",
+        "name": "缚潮索",
+        "unlocked": true,
+        "equipped": false,
+        "note": "锁链牵引 · 拉近控场"
+      },
+      {
+        "id": "ricochet",
+        "name": "回潮刃",
+        "unlocked": true,
+        "equipped": false,
+        "note": "弹射飞刃 · 连续弹跳"
+      },
+      {
+        "id": "frostlance",
+        "name": "霜铳",
+        "unlocked": true,
+        "equipped": false,
+        "note": "直线冰矛 · 冻结穿透"
+      },
+      {
+        "id": "tidestele",
+        "name": "镇潮碑",
+        "unlocked": true,
+        "equipped": false,
+        "note": "立碑镇海 · 持续镇压"
+      },
+      {
+        "id": "mirrorcannon",
+        "name": "镜光炮",
+        "unlocked": true,
+        "equipped": false,
+        "note": "镜潮 · 齐射后镜像复现"
+      },
+      {
+        "id": "mirrorblade",
+        "name": "倒映刃",
+        "unlocked": true,
+        "equipped": false,
+        "note": "镜潮 · 回旋往返镜爆"
+      },
+      {
+        "id": "refractlance",
+        "name": "折光矛",
+        "unlocked": true,
+        "equipped": false,
+        "note": "镜潮 · 光束边缘折返"
+      },
+      {
+        "id": "twincase",
+        "name": "双镜匣",
+        "unlocked": true,
+        "equipped": false,
+        "note": "镜潮 · 两侧浮匣交叉齐射"
+      },
+      {
+        "id": "moltencannon",
+        "name": "熔流炮",
+        "unlocked": true,
+        "equipped": false,
+        "note": "熔潮 · 船头熔流灼烧"
+      },
+      {
+        "id": "oilbag",
+        "name": "油囊炮",
+        "unlocked": true,
+        "equipped": false,
+        "note": "熔潮 · 抛油遇火爆炸"
+      },
+      {
+        "id": "steamcloud",
+        "name": "蒸云铃",
+        "unlocked": true,
+        "equipped": false,
+        "note": "熔潮 · 蒸汽云减速显形"
+      },
+      {
+        "id": "emberlamp",
+        "name": "烬星灯",
+        "unlocked": true,
+        "equipped": false,
+        "note": "熔潮 · 浮灯周期投火"
+      }
+    ],
+    "pageBefore": {
+      "page": "chart",
+      "prepTab": "weapons",
+      "prepPage": 0
+    },
+    "hitsPage1": [],
+    "switchedTo": null,
+    "note": "ballista not found via pages",
+    "lockedSaveGuard": {
+      "cur": "broadside",
+      "returned": false,
+      "after": "broadside"
+    },
+    "invalidIdGuard": {
+      "cur": "broadside",
+      "returned": false,
+      "after": "broadside"
+    }
+  },
+  "errs": [],
+  "bad": []
+}

@@ -1,0 +1,743 @@
+{
+ "generatedAt": "2026-12-28",
+ "root": "assets/art/p27",
+ "files": [
+  {
+   "path": "assets/art/p27/boss/boss_ember.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 59037,
+   "sha256": "c0d282b697e186af"
+  },
+  {
+   "path": "assets/art/p27/boss/boss_mirror.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 40002,
+   "sha256": "55c46b06287068f8"
+  },
+  {
+   "path": "assets/art/p27/enemy/echoFish.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 77109,
+   "sha256": "b9bf6240ca694ccf"
+  },
+  {
+   "path": "assets/art/p27/enemy/emberRay.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 70371,
+   "sha256": "9037fc13d3cb1a09"
+  },
+  {
+   "path": "assets/art/p27/enemy/forgeWarden.png",
+   "w": 160,
+   "h": 160,
+   "mode": "P",
+   "bytes": 10737,
+   "sha256": "3d98def19f6eb549"
+  },
+  {
+   "path": "assets/art/p27/enemy/fuseEel.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 77051,
+   "sha256": "b0d86d5c9186f3ec"
+  },
+  {
+   "path": "assets/art/p27/enemy/lavaShell.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 81116,
+   "sha256": "c8708106f45dfd19"
+  },
+  {
+   "path": "assets/art/p27/enemy/mirrorDart.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 49929,
+   "sha256": "ebd00fee569f1aab"
+  },
+  {
+   "path": "assets/art/p27/enemy/mirrorHunter.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 59484,
+   "sha256": "683a3f14e6f1bb43"
+  },
+  {
+   "path": "assets/art/p27/enemy/mirrorPriest.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 63266,
+   "sha256": "0392c4381bf0c5d0"
+  },
+  {
+   "path": "assets/art/p27/enemy/mirrorShell.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 79528,
+   "sha256": "a6c185e541cabe52"
+  },
+  {
+   "path": "assets/art/p27/enemy/oilSac.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 67237,
+   "sha256": "fda37084f434143f"
+  },
+  {
+   "path": "assets/art/p27/enemy/prismRay.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 77150,
+   "sha256": "84a7ea16ebfcb59a"
+  },
+  {
+   "path": "assets/art/p27/enemy/reefCrystal.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 94887,
+   "sha256": "4959bbaeef3ed0b7"
+  },
+  {
+   "path": "assets/art/p27/enemy/slagRoller.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 98757,
+   "sha256": "99420d0f0c96070f"
+  },
+  {
+   "path": "assets/art/p27/enemy/steamWisp.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 75866,
+   "sha256": "f6847ac30f944009"
+  },
+  {
+   "path": "assets/art/p27/enemy/twinEcho.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 62088,
+   "sha256": "a87ce9f1f4b91a52"
+  },
+  {
+   "path": "assets/art/p27/enemy/ventGuard.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 64676,
+   "sha256": "2e6cf983ddeaab2e"
+  },
+  {
+   "path": "assets/art/p27/enemy/zoneAnchor.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 81745,
+   "sha256": "4ede37eab386212f"
+  },
+  {
+   "path": "assets/art/p27/env/env_oil.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 54679,
+   "sha256": "f9ba9a34d27929bd"
+  },
+  {
+   "path": "assets/art/p27/env/env_steam.png",
+   "w": 256,
+   "h": 384,
+   "mode": "RGBA",
+   "bytes": 92755,
+   "sha256": "0db865e824d26a60"
+  },
+  {
+   "path": "assets/art/p27/env/env_vent.png",
+   "w": 256,
+   "h": 256,
+   "mode": "RGBA",
+   "bytes": 82785,
+   "sha256": "4035b2e5e952c08c"
+  },
+  {
+   "path": "assets/art/p27/icon/echoPearl.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8514,
+   "sha256": "c32b0a90e935e3b0"
+  },
+  {
+   "path": "assets/art/p27/icon/emberHeart.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8767,
+   "sha256": "f3310fa57da8f06d"
+  },
+  {
+   "path": "assets/art/p27/icon/emberlamp.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 7970,
+   "sha256": "b7d654fb64bdb7ae"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_branchFrost.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9299,
+   "sha256": "f9177ed778b3a4f7"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_branchFrostlance.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9062,
+   "sha256": "a7a7dc59b9c37718"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_branchLightning.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9739,
+   "sha256": "7ed2f1a9a7bd5638"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_branchWhaleoil.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 10248,
+   "sha256": "3fb0eaa01e7bcab2"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_emberlamp.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9006,
+   "sha256": "42f1ea35e2717409"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_mirrorblade.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9481,
+   "sha256": "ee06b436f6f85a71"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_mirrorcannon.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 10654,
+   "sha256": "a3f688b6add48a64"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_moltencannon.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9148,
+   "sha256": "6938ef9f2c0f8a8a"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_oilbag.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9679,
+   "sha256": "5f02d1ae4cd93678"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_refractlance.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9913,
+   "sha256": "365ffa9bed2e2d74"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_steamcloud.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9448,
+   "sha256": "08e2e9b7e2b94eed"
+  },
+  {
+   "path": "assets/art/p27/icon/evo_twincase.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9678,
+   "sha256": "157b74399f69fe9a"
+  },
+  {
+   "path": "assets/art/p27/icon/forgeBellows.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 7065,
+   "sha256": "e68e7f7fa7fb9d2a"
+  },
+  {
+   "path": "assets/art/p27/icon/mirrorShard.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9000,
+   "sha256": "33e1f4c3577625c2"
+  },
+  {
+   "path": "assets/art/p27/icon/mirrorblade.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8709,
+   "sha256": "7914928a3d20ab8e"
+  },
+  {
+   "path": "assets/art/p27/icon/mirrorcannon.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9186,
+   "sha256": "bb76743414fe947f"
+  },
+  {
+   "path": "assets/art/p27/icon/moltencannon.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8201,
+   "sha256": "894fde43bf404d4e"
+  },
+  {
+   "path": "assets/art/p27/icon/oilGourd.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8049,
+   "sha256": "c5eb850e3a7c7e79"
+  },
+  {
+   "path": "assets/art/p27/icon/oilbag.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8120,
+   "sha256": "c7f69bc69c194935"
+  },
+  {
+   "path": "assets/art/p27/icon/refractedLens.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8281,
+   "sha256": "765e26275ecdfdbb"
+  },
+  {
+   "path": "assets/art/p27/icon/refractlance.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8528,
+   "sha256": "6015e725c30e0e56"
+  },
+  {
+   "path": "assets/art/p27/icon/steamJar.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 6719,
+   "sha256": "bde045f2b7ac6a4f"
+  },
+  {
+   "path": "assets/art/p27/icon/steamcloud.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8586,
+   "sha256": "246c0d47da411556"
+  },
+  {
+   "path": "assets/art/p27/icon/twinTideFlag.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8892,
+   "sha256": "0c453e781cbd0038"
+  },
+  {
+   "path": "assets/art/p27/icon/twincase.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9260,
+   "sha256": "d7d52091a18e3942"
+  },
+  {
+   "path": "assets/art/p27/ship/ship_embership_s1.png",
+   "w": 512,
+   "h": 512,
+   "mode": "RGBA",
+   "bytes": 269608,
+   "sha256": "b959cb318c9a50d0"
+  },
+  {
+   "path": "assets/art/p27/ship/ship_embership_s2.png",
+   "w": 512,
+   "h": 512,
+   "mode": "RGBA",
+   "bytes": 269608,
+   "sha256": "b959cb318c9a50d0"
+  },
+  {
+   "path": "assets/art/p27/ship/ship_embership_s3.png",
+   "w": 512,
+   "h": 512,
+   "mode": "RGBA",
+   "bytes": 269608,
+   "sha256": "b959cb318c9a50d0"
+  },
+  {
+   "path": "assets/art/p27/ship/ship_mirrorship_s1.png",
+   "w": 512,
+   "h": 512,
+   "mode": "RGBA",
+   "bytes": 269017,
+   "sha256": "e9132150069a8d51"
+  },
+  {
+   "path": "assets/art/p27/ship/ship_mirrorship_s2.png",
+   "w": 512,
+   "h": 512,
+   "mode": "RGBA",
+   "bytes": 269017,
+   "sha256": "e9132150069a8d51"
+  },
+  {
+   "path": "assets/art/p27/ship/ship_mirrorship_s3.png",
+   "w": 512,
+   "h": 512,
+   "mode": "RGBA",
+   "bytes": 269017,
+   "sha256": "e9132150069a8d51"
+  }
+ ],
+ "icons": [
+  {
+   "id": "mirrorcannon",
+   "kind": "weapon",
+   "name": "镜光炮",
+   "path": "assets/art/p27/icon/mirrorcannon.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9186
+  },
+  {
+   "id": "mirrorblade",
+   "kind": "weapon",
+   "name": "倒映刃",
+   "path": "assets/art/p27/icon/mirrorblade.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8709
+  },
+  {
+   "id": "refractlance",
+   "kind": "weapon",
+   "name": "折光矛",
+   "path": "assets/art/p27/icon/refractlance.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8528
+  },
+  {
+   "id": "twincase",
+   "kind": "weapon",
+   "name": "双镜匣",
+   "path": "assets/art/p27/icon/twincase.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9260
+  },
+  {
+   "id": "moltencannon",
+   "kind": "weapon",
+   "name": "熔流炮",
+   "path": "assets/art/p27/icon/moltencannon.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8201
+  },
+  {
+   "id": "oilbag",
+   "kind": "weapon",
+   "name": "油囊炮",
+   "path": "assets/art/p27/icon/oilbag.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8120
+  },
+  {
+   "id": "steamcloud",
+   "kind": "weapon",
+   "name": "蒸云铃",
+   "path": "assets/art/p27/icon/steamcloud.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8586
+  },
+  {
+   "id": "emberlamp",
+   "kind": "weapon",
+   "name": "烬星灯",
+   "path": "assets/art/p27/icon/emberlamp.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 7970
+  },
+  {
+   "id": "mirrorShard",
+   "kind": "relic",
+   "name": "镜潮碎片",
+   "path": "assets/art/p27/icon/mirrorShard.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9000
+  },
+  {
+   "id": "echoPearl",
+   "kind": "relic",
+   "name": "回声珠",
+   "path": "assets/art/p27/icon/echoPearl.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8514
+  },
+  {
+   "id": "refractedLens",
+   "kind": "relic",
+   "name": "折光镜片",
+   "path": "assets/art/p27/icon/refractedLens.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8281
+  },
+  {
+   "id": "twinTideFlag",
+   "kind": "relic",
+   "name": "双潮旗",
+   "path": "assets/art/p27/icon/twinTideFlag.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8892
+  },
+  {
+   "id": "oilGourd",
+   "kind": "relic",
+   "name": "油葫芦",
+   "path": "assets/art/p27/icon/oilGourd.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8049
+  },
+  {
+   "id": "emberHeart",
+   "kind": "relic",
+   "name": "余烬心",
+   "path": "assets/art/p27/icon/emberHeart.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 8767
+  },
+  {
+   "id": "steamJar",
+   "kind": "relic",
+   "name": "蒸汽罐",
+   "path": "assets/art/p27/icon/steamJar.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 6719
+  },
+  {
+   "id": "forgeBellows",
+   "kind": "relic",
+   "name": "熔炉风箱",
+   "path": "assets/art/p27/icon/forgeBellows.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 7065
+  },
+  {
+   "id": "evo_mirrorcannon",
+   "kind": "evo",
+   "name": "镜海双映",
+   "path": "assets/art/p27/icon/evo_mirrorcannon.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 10654
+  },
+  {
+   "id": "evo_mirrorblade",
+   "kind": "evo",
+   "name": "千镜回刃",
+   "path": "assets/art/p27/icon/evo_mirrorblade.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9481
+  },
+  {
+   "id": "evo_refractlance",
+   "kind": "evo",
+   "name": "万折光河",
+   "path": "assets/art/p27/icon/evo_refractlance.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9913
+  },
+  {
+   "id": "evo_twincase",
+   "kind": "evo",
+   "name": "双镜天穹",
+   "path": "assets/art/p27/icon/evo_twincase.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9678
+  },
+  {
+   "id": "evo_moltencannon",
+   "kind": "evo",
+   "name": "熔海裂谷",
+   "path": "assets/art/p27/icon/evo_moltencannon.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9148
+  },
+  {
+   "id": "evo_oilbag",
+   "kind": "evo",
+   "name": "火海连城",
+   "path": "assets/art/p27/icon/evo_oilbag.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9679
+  },
+  {
+   "id": "evo_steamcloud",
+   "kind": "evo",
+   "name": "雾海蒸腾",
+   "path": "assets/art/p27/icon/evo_steamcloud.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9448
+  },
+  {
+   "id": "evo_emberlamp",
+   "kind": "evo",
+   "name": "烬海长明",
+   "path": "assets/art/p27/icon/evo_emberlamp.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9006
+  },
+  {
+   "id": "evo_branchLightning",
+   "kind": "evo",
+   "name": "雷泽引潮",
+   "path": "assets/art/p27/icon/evo_branchLightning.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9739
+  },
+  {
+   "id": "evo_branchFrost",
+   "kind": "evo",
+   "name": "冰封回廊",
+   "path": "assets/art/p27/icon/evo_branchFrost.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9299
+  },
+  {
+   "id": "evo_branchWhaleoil",
+   "kind": "evo",
+   "name": "油火焚海",
+   "path": "assets/art/p27/icon/evo_branchWhaleoil.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 10248
+  },
+  {
+   "id": "evo_branchFrostlance",
+   "kind": "evo",
+   "name": "镜河折返",
+   "path": "assets/art/p27/icon/evo_branchFrostlance.png",
+   "w": 128,
+   "h": 128,
+   "mode": "P",
+   "bytes": 9062
+  }
+ ],
+ "totals": {
+  "pngFiles": 56,
+  "totalBytes": 3385332,
+  "icons": 28,
+  "iconBytes": 249202
+ },
+ "forgeWarden": "assets/art/p27/enemy/forgeWarden.png"
+}

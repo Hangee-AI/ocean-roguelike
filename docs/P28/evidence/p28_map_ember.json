@@ -1,0 +1,656 @@
+{
+  "map": "ember",
+  "shipTarget": "ship_ember",
+  "urlQuery": "?p27=all",
+  "freshContext": true,
+  "viewport": "640x360",
+  "quality": "low",
+  "reduceFx": true,
+  "input": "real mouse clicks + real WASD/Space keyboard",
+  "noStep": true,
+  "noHpLock": true,
+  "noDamageChange": true,
+  "started": "2026-12-28 20:43:32",
+  "shipIndex": 8,
+  "shipUsed": "ship_ember",
+  "chartSel": "ember",
+  "clickToBattleSec": 0.44,
+  "startState": {
+    "shipId": "ship_ember",
+    "region": "ember",
+    "style": "vortex",
+    "biome": "ember",
+    "weapons": {
+      "broadside": 1,
+      "moltencannon": 1
+    },
+    "hp": 116,
+    "max": 116,
+    "t": 0.03339999999999964
+  },
+  "wallSec": 196.27,
+  "firstUpgrade": {
+    "t": 2.64,
+    "wall": 3.08
+  },
+  "events": [
+    {
+      "ev": "boss_enter",
+      "t": 140.05,
+      "boss": {
+        "name": "熔心鲸",
+        "type": "ember",
+        "hp": 300,
+        "max": 300,
+        "state": "rise",
+        "tide": false
+      }
+    },
+    {
+      "ev": "boss_p2",
+      "t": 146.34,
+      "hp": 161.21407603780267
+    },
+    {
+      "ev": "boss_kill",
+      "t": 149.39
+    },
+    {
+      "ev": "result",
+      "t": 180.01,
+      "pending": {
+        "win": true,
+        "time": 180.01364000000825,
+        "cause": "击退终局海兽「熔心鲸」，这一片海重新亮起，满载归港。",
+        "causeKey": "bossKill"
+      },
+      "bossKilled": true
+    }
+  ],
+  "picksCount": 24,
+  "picks": [
+    {
+      "t": 2.64,
+      "choices": [
+        [
+          "cleaver",
+          "available"
+        ],
+        [
+          "steamcloud",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 10.18,
+      "choices": [
+        [
+          "tidestele",
+          "available"
+        ],
+        [
+          "moltencannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 13.29,
+      "choices": [
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "heatCore",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 13.38,
+      "choices": [
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "heatCore",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 14.64,
+      "choices": [
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "heatCore",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 14.71,
+      "choices": [
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "heatCore",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 15.73,
+      "choices": [
+        [
+          "enc:wreckCache:wreckOpen",
+          "available"
+        ],
+        [
+          "heatCore",
+          "available"
+        ],
+        [
+          "enc:wreckCache:wreckMark",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 15.82,
+      "choices": [
+        [
+          "enc:wreckCache:wreckOpen",
+          "available"
+        ],
+        [
+          "heatCore",
+          "available"
+        ],
+        [
+          "enc:wreckCache:wreckMark",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 20.81,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "ricochet",
+          "available"
+        ],
+        [
+          "cleaver",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 20.9,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "ricochet",
+          "available"
+        ],
+        [
+          "cleaver",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 22.5,
+      "choices": [
+        [
+          "heatCore",
+          "available"
+        ],
+        [
+          "enc:fogWhisper:fogGuard",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 22.59,
+      "choices": [
+        [
+          "heatCore",
+          "available"
+        ],
+        [
+          "enc:fogWhisper:fogGuard",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 31.12,
+      "choices": [
+        [
+          "depthcharge",
+          "available"
+        ],
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 49.67,
+      "choices": [
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "depthcharge",
+          "available"
+        ],
+        [
+          "hull_launchDeck",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 49.76,
+      "choices": [
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "depthcharge",
+          "available"
+        ],
+        [
+          "hull_launchDeck",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 71.09,
+      "choices": [
+        [
+          "evolveBroadsideBranch",
+          "available"
+        ],
+        [
+          "evolveBroadside",
+          "available"
+        ],
+        [
+          "tether",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 71.18,
+      "choices": [
+        [
+          "evolveBroadsideBranch",
+          "available"
+        ],
+        [
+          "evolveBroadside",
+          "available"
+        ],
+        [
+          "tether",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 85.15,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "moltencannon",
+          "available"
+        ],
+        [
+          "cleaver",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 85.24,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "moltencannon",
+          "available"
+        ],
+        [
+          "cleaver",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 93.85,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "evolveMoltencannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 101.23,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "steamcloud",
+          "available"
+        ],
+        [
+          "ricochet",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 101.32,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "steamcloud",
+          "available"
+        ],
+        [
+          "ricochet",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 119.59,
+      "choices": [
+        [
+          "net",
+          "available"
+        ],
+        [
+          "frostlance",
+          "available"
+        ],
+        [
+          "broadside",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 140.31,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "ashBell",
+          "available"
+        ],
+        [
+          "charge",
+          "available"
+        ]
+      ]
+    }
+  ],
+  "end": {
+    "scene": "result",
+    "t": 180.01364000000825,
+    "hp": 49.169658244218375,
+    "max": 116,
+    "level": 16,
+    "kills": 1378,
+    "weapons": {
+      "broadside": 5,
+      "sail": 3,
+      "moltencannon": 5,
+      "steamcloud": 2,
+      "heatCore": 1
+    },
+    "p27Evolved": {
+      "moltencannon": "evolveMoltencannon"
+    },
+    "bossKilled": true,
+    "pending": {
+      "win": true,
+      "time": 180.01364000000825,
+      "cause": "击退终局海兽「熔心鲸」，这一片海重新亮起，满载归港。",
+      "causeKey": "bossKill"
+    }
+  },
+  "bossSeen": true,
+  "bossP2": true,
+  "bossKilled": true,
+  "resultStats": {
+    "win": true,
+    "cause": "击退终局海兽「熔心鲸」，这一片海重新亮起，满载归港。",
+    "causeKey": "bossKill",
+    "bossKilled": true,
+    "bossId": "ember",
+    "bossName": "熔心鲸",
+    "kills": 1378,
+    "level": 16,
+    "evolved": true,
+    "evoNames": [
+      "裂浪重炮",
+      "熔海裂谷"
+    ],
+    "evoList": [
+      {
+        "id": "evo_broadside_branch",
+        "weapon": "broadside",
+        "name": "裂浪重炮",
+        "base": "舷侧火炮",
+        "passive": "风帆"
+      }
+    ],
+    "relics": 1448,
+    "totalRelics": 1448,
+    "score": 18760,
+    "time": 180.01364000000825,
+    "nextTip": "下局：换个流派或换艘船，再冲更高分",
+    "weapons": {
+      "broadside": 5,
+      "sail": 3,
+      "lightning": 0,
+      "lantern": 0,
+      "dolphin": 0,
+      "whirlpool": 0,
+      "charge": 0,
+      "frost": 0,
+      "tentacle": 0,
+      "mine": 0,
+      "beacon": 0,
+      "ballista": 0,
+      "whalesong": 0,
+      "trawl": 0,
+      "depthcharge": 0,
+      "whaleoil": 0,
+      "cleaver": 0,
+      "tether": 0,
+      "ricochet": 0,
+      "frostlance": 0,
+      "tidestele": 0,
+      "compass": 0,
+      "ram": 0,
+      "net": 0,
+      "school": 0,
+      "tide": 0,
+      "keel": 0,
+      "loader": 0,
+      "ember": 0,
+      "undertow": 0,
+      "barnacle": 0,
+      "moltencannon": 5,
+      "tidehook": 0,
+      "tidebrand": 0,
+      "steamcloud": 2,
+      "heatCore": 1
+    }
+  },
+  "resultHits": [
+    {
+      "id": "again",
+      "x": 519,
+      "y": 320,
+      "w": 205.36,
+      "h": 44
+    },
+    {
+      "id": "daily-claim",
+      "x": 198,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "share",
+      "x": 284,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "menu",
+      "x": 370,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    }
+  ],
+  "afterMenuScene": "menu",
+  "archiveAfter": {
+    "runs": 1,
+    "clears": 0,
+    "ach": 15
+  },
+  "worldAfter": {
+    "lagoon": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "strait": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "abyss": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "vortex": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "isles": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "guixu": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "mirror": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "ember": {
+      "state": "surveyed",
+      "cleared": true,
+      "progress": 3
+    }
+  },
+  "shots": [
+    "p28_map_ember_00_start.png",
+    "p28_map_ember_mid.png",
+    "p28_map_ember_02_boss.png",
+    "p28_map_ember_03_boss_p2.png",
+    "p28_map_ember_04_boss_kill.png",
+    "p28_map_ember_05_result.png"
+  ],
+  "errs": [],
+  "bad": []
+}

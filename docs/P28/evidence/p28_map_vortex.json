@@ -1,0 +1,602 @@
+{
+  "map": "vortex",
+  "shipTarget": "sail",
+  "urlQuery": "?p27=all",
+  "freshContext": true,
+  "viewport": "640x360",
+  "quality": "low",
+  "reduceFx": true,
+  "input": "real mouse clicks + real WASD/Space keyboard",
+  "noStep": true,
+  "noHpLock": true,
+  "noDamageChange": true,
+  "started": "2026-12-28 21:41:27",
+  "shipIndex": 0,
+  "shipUsed": "sail",
+  "chartSel": "vortex",
+  "clickToBattleSec": 0.21,
+  "startState": {
+    "shipId": "sail",
+    "region": null,
+    "style": "vortex",
+    "biome": "trench",
+    "weapons": {
+      "broadside": 1
+    },
+    "hp": 116,
+    "max": 116,
+    "t": 0.033300000000000184
+  },
+  "wallSec": 177.07,
+  "firstUpgrade": {
+    "t": 8.23,
+    "wall": 7.93
+  },
+  "events": [
+    {
+      "ev": "boss_enter",
+      "t": 140.09,
+      "boss": {
+        "name": "裂谷之喉",
+        "type": "trench",
+        "hp": 245,
+        "max": 245,
+        "state": "rise",
+        "tide": false
+      }
+    },
+    {
+      "ev": "boss_p2",
+      "t": 148.13,
+      "hp": 125.45691128065977
+    },
+    {
+      "ev": "boss_kill",
+      "t": 151.71
+    },
+    {
+      "ev": "result",
+      "t": 173.28,
+      "pending": {
+        "win": false,
+        "time": 173.28242000001597,
+        "cause": "被电鳗电麻击沉",
+        "causeKey": "eel"
+      },
+      "bossKilled": true
+    }
+  ],
+  "picksCount": 21,
+  "picks": [
+    {
+      "t": 8.23,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 14.72,
+      "choices": [
+        [
+          "beacon",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 28.76,
+      "choices": [
+        [
+          "barnacle",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 28.85,
+      "choices": [
+        [
+          "barnacle",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 42.89,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 42.97,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 50.19,
+      "choices": [
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "enc:fogWhisper:fogGuard",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 59.18,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "trawl",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 69.15,
+      "choices": [
+        [
+          "evolveMirrorcannon",
+          "available"
+        ],
+        [
+          "enc:tideBell:bellTake",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 83.22,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 83.3,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 92.74,
+      "choices": [
+        [
+          "whaleoil",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 92.83,
+      "choices": [
+        [
+          "whaleoil",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 92.91,
+      "choices": [
+        [
+          "whaleoil",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 92.99,
+      "choices": [
+        [
+          "whaleoil",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 144.03,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "whaleoil",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 144.11,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "whaleoil",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 153.91,
+      "choices": [
+        [
+          "ram",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "whaleoil",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 154.0,
+      "choices": [
+        [
+          "ram",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "whaleoil",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 164.91,
+      "choices": [
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "whaleoil",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 164.99,
+      "choices": [
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "refractFocus",
+          "available"
+        ],
+        [
+          "whaleoil",
+          "available"
+        ]
+      ]
+    }
+  ],
+  "end": {
+    "scene": "result",
+    "t": 173.28242000001597,
+    "hp": -0.6119869592013578,
+    "max": 116,
+    "level": 13,
+    "kills": 670,
+    "weapons": {
+      "broadside": 3,
+      "whaleoil": 3,
+      "mirrorcannon": 5,
+      "refractlance": 2,
+      "mirrorRes": 1
+    },
+    "p27Evolved": {
+      "mirrorcannon": "evolveMirrorcannon"
+    },
+    "bossKilled": true,
+    "pending": {
+      "win": false,
+      "time": 173.28242000001597,
+      "cause": "被电鳗电麻击沉",
+      "causeKey": "eel"
+    }
+  },
+  "bossSeen": true,
+  "bossP2": true,
+  "bossKilled": true,
+  "resultStats": {
+    "win": false,
+    "cause": "被电鳗电麻击沉",
+    "causeKey": "eel",
+    "bossKilled": true,
+    "bossId": "trench",
+    "bossName": "裂谷之喉",
+    "kills": 670,
+    "level": 13,
+    "evolved": true,
+    "evoNames": [
+      "镜海双映"
+    ],
+    "evoList": [],
+    "relics": 355,
+    "totalRelics": 355,
+    "score": 9906,
+    "time": 173.28242000001597,
+    "nextTip": "下局：升级先拿金色卡，镜海双映进化已就绪",
+    "weapons": {
+      "broadside": 3,
+      "sail": 0,
+      "lightning": 0,
+      "lantern": 0,
+      "dolphin": 0,
+      "whirlpool": 0,
+      "charge": 0,
+      "frost": 0,
+      "tentacle": 0,
+      "mine": 0,
+      "beacon": 0,
+      "ballista": 0,
+      "whalesong": 0,
+      "trawl": 0,
+      "depthcharge": 0,
+      "whaleoil": 3,
+      "cleaver": 0,
+      "tether": 0,
+      "ricochet": 0,
+      "frostlance": 0,
+      "tidestele": 0,
+      "compass": 0,
+      "ram": 0,
+      "net": 0,
+      "school": 0,
+      "tide": 0,
+      "keel": 0,
+      "loader": 0,
+      "ember": 0,
+      "undertow": 0,
+      "barnacle": 0,
+      "tidehook": 0,
+      "tidebrand": 0,
+      "mirrorcannon": 5,
+      "refractlance": 2,
+      "mirrorRes": 1
+    }
+  },
+  "resultHits": [
+    {
+      "id": "again",
+      "x": 519,
+      "y": 320,
+      "w": 205.36,
+      "h": 44
+    },
+    {
+      "id": "revive",
+      "x": 112,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "daily-claim",
+      "x": 198,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "share",
+      "x": 284,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "menu",
+      "x": 370,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    }
+  ],
+  "afterMenuScene": "menu",
+  "archiveAfter": {
+    "runs": 1,
+    "clears": 0,
+    "ach": 8
+  },
+  "worldAfter": {
+    "lagoon": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "strait": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "abyss": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "vortex": {
+      "state": "located",
+      "cleared": false,
+      "progress": 1
+    },
+    "isles": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "guixu": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "mirror": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "ember": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    }
+  },
+  "shots": [
+    "p28_map_vortex_00_start.png",
+    "p28_map_vortex_mid.png",
+    "p28_map_vortex_02_boss.png",
+    "p28_map_vortex_03_boss_p2.png",
+    "p28_map_vortex_04_boss_kill.png",
+    "p28_map_vortex_05_result.png"
+  ],
+  "errs": [],
+  "bad": []
+}

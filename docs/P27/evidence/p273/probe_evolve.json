@@ -1,0 +1,231 @@
+{
+ "checks": [
+  {
+   "name": "P27 进化单源计数+名称 镜海双映",
+   "ok": true,
+   "detail": "count 0→1 names=['镜海双映']"
+  },
+  {
+   "name": "P27 进化单源计数+名称 千镜回刃",
+   "ok": true,
+   "detail": "count 1→2 names=['镜海双映', '千镜回刃']"
+  },
+  {
+   "name": "P27 进化单源计数+名称 万折光河",
+   "ok": true,
+   "detail": "count 2→3 names=['镜海双映', '千镜回刃', '万折光河']"
+  },
+  {
+   "name": "P27 进化单源计数+名称 双镜天穹",
+   "ok": true,
+   "detail": "count 3→4 names=['镜海双映', '千镜回刃', '万折光河', '双镜天穹']"
+  },
+  {
+   "name": "P27 进化单源计数+名称 熔海裂谷",
+   "ok": true,
+   "detail": "count 4→5 names=['镜海双映', '千镜回刃', '万折光河', '双镜天穹', '熔海裂谷']"
+  },
+  {
+   "name": "P27 进化单源计数+名称 火海连城",
+   "ok": true,
+   "detail": "count 5→6 names=['镜海双映', '千镜回刃', '万折光河', '双镜天穹', '熔海裂谷', '火海连城']"
+  },
+  {
+   "name": "P27 进化单源计数+名称 雾海蒸腾",
+   "ok": true,
+   "detail": "count 6→7 names=['镜海双映', '千镜回刃', '万折光河', '双镜天穹', '熔海裂谷', '火海连城', '雾海蒸腾']"
+  },
+  {
+   "name": "P27 进化单源计数+名称 烬海长明",
+   "ok": true,
+   "detail": "count 7→8 names=['镜海双映', '千镜回刃', '万折光河', '双镜天穹', '熔海裂谷', '火海连城', '雾海蒸腾', '烬海长明']"
+  },
+  {
+   "name": "P27 进化单源计数+名称 雷泽引潮",
+   "ok": true,
+   "detail": "count 8→9 names=['镜海双映', '千镜回刃', '万折光河', '双镜天穹', '熔海裂谷', '火海连城', '雾海蒸腾', '烬海长明', '雷泽引潮']"
+  },
+  {
+   "name": "P27 进化单源计数+名称 冰封回廊",
+   "ok": true,
+   "detail": "count 9→10 names=['镜海双映', '千镜回刃', '万折光河', '双镜天穹', '熔海裂谷', '火海连城', '雾海蒸腾', '烬海长明', '雷泽引潮', '冰封回廊']"
+  },
+  {
+   "name": "P27 进化单源计数+名称 油火焚海",
+   "ok": true,
+   "detail": "count 10→11 names=['镜海双映', '千镜回刃', '万折光河', '双镜天穹', '熔海裂谷', '火海连城', '雾海蒸腾', '烬海长明', '雷泽引潮', '冰封回廊', '油火焚海']"
+  },
+  {
+   "name": "P27 进化单源计数+名称 镜河折返",
+   "ok": true,
+   "detail": "count 11→12 names=['镜海双映', '千镜回刃', '万折光河', '双镜天穹', '熔海裂谷', '火海连城', '雾海蒸腾', '烬海长明', '雷泽引潮', '冰封回廊', '油火焚海', '镜河折返']"
+  },
+  {
+   "name": "12 条 P27 进化全部进 _evolvedCount（累计）",
+   "ok": true,
+   "detail": "direct p27Evolved 写入 12 条"
+  },
+  {
+   "name": "旧进化 + P27 进化合并计数",
+   "ok": true,
+   "detail": {
+    "oldOk": true,
+    "n": 13,
+    "names": [
+     "连环炮阵",
+     "镜海双映",
+     "千镜回刃",
+     "万折光河",
+     "双镜天穹",
+     "熔海裂谷",
+     "火海连城",
+     "雾海蒸腾",
+     "烬海长明",
+     "雷泽引潮",
+     "冰封回廊",
+     "油火焚海",
+     "镜河折返"
+    ]
+   }
+  },
+  {
+   "name": "未斩 Boss 胜利结算 evoNames 含 12 条 P27 进化",
+   "ok": true,
+   "detail": {
+    "evolved": true,
+    "n": 13,
+    "names": [
+     "连环炮阵",
+     "镜海双映",
+     "千镜回刃",
+     "万折光河",
+     "双镜天穹",
+     "熔海裂谷",
+     "火海连城",
+     "雾海蒸腾",
+     "烬海长明",
+     "雷泽引潮",
+     "冰封回廊",
+     "油火焚海",
+     "镜河折返"
+    ],
+    "nextTip": "下局：2:20 巨兽上涌后绕到力竭窗口再集火，斩杀可多带遗物",
+    "bossKilled": false
+   }
+  },
+  {
+   "name": "未斩 Boss 胜利 nextTip 不再出现“1:20 前完成进化”",
+   "ok": true,
+   "detail": "下局：2:20 巨兽上涌后绕到力竭窗口再集火，斩杀可多带遗物"
+  },
+  {
+   "name": "未斩 Boss 胜利 stats.cause 为「未斩终局海兽…航程撑满」",
+   "ok": true,
+   "detail": "未斩终局海兽「镜潮母」，镜潮海航程撑满，带着满船遗物归港。"
+  },
+  {
+   "name": "任意来源写入 1 条 P27 进化 → 结算 evoNames 必含「双镜天穹」且 evolved=true",
+   "ok": true,
+   "detail": {
+    "evolved": true,
+    "evoNames": [
+     "双镜天穹"
+    ],
+    "bossKilled": true,
+    "cause": "击退终局海兽「镜潮母」，这一片海重新亮起，满载归港。",
+    "nextTip": "下局：给主武器再留一张配套被动，第二进化能把火力抬一档"
+   }
+  },
+  {
+   "name": "斩 Boss 胜利 nextTip 不含“1:20”",
+   "ok": true,
+   "detail": "下局：给主武器再留一张配套被动，第二进化能把火力抬一档"
+  },
+  {
+   "name": "斩 Boss 胜利 stats.cause 为「击退终局海兽…满载归港」",
+   "ok": true,
+   "detail": "击退终局海兽「镜潮母」，这一片海重新亮起，满载归港。"
+  },
+  {
+   "name": "失败结算文案非空且 win=false",
+   "ok": true,
+   "detail": {
+    "win": false,
+    "cause": "船体耗尽",
+    "causeKey": null,
+    "nextTip": "下局：舷侧火炮升 1 级 + 补风帆，就能进化连环炮阵",
+    "tip": "",
+    "evolved": false,
+    "evoNames": []
+   }
+  },
+  {
+   "name": "到 Boss 阶段仍未进化：_winNextTip 不给“1:20 前完成进化”",
+   "ok": true,
+   "detail": "下局：围绕一件主武器升满并凑齐被动，赶在巨兽上涌前完成进化"
+  }
+ ],
+ "shots": [
+  {
+   "kind": "win_noboss_evo",
+   "path": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p273/probe/settle_win_noboss_with_evo.png"
+  },
+  {
+   "kind": "win_boss_evo",
+   "path": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p273/probe/settle_win_boss_with_evo.png"
+  },
+  {
+   "kind": "fail",
+   "path": "/home/user/Doubao/chats/38461298003427842/ocean-roguelike/docs/P27/shots/p273/probe/settle_fail.png"
+  }
+ ],
+ "winNoBoss": {
+  "win": true,
+  "bossKilled": false,
+  "bossId": "mirror",
+  "evolved": true,
+  "evoNames": [
+   "连环炮阵",
+   "镜海双映",
+   "千镜回刃",
+   "万折光河",
+   "双镜天穹",
+   "熔海裂谷",
+   "火海连城",
+   "雾海蒸腾",
+   "烬海长明",
+   "雷泽引潮",
+   "冰封回廊",
+   "油火焚海",
+   "镜河折返"
+  ],
+  "nextTip": "下局：2:20 巨兽上涌后绕到力竭窗口再集火，斩杀可多带遗物",
+  "cause": "未斩终局海兽「镜潮母」，镜潮海航程撑满，带着满船遗物归港。",
+  "title": "怒潮孤帆 · 本地预览"
+ },
+ "winBoss": {
+  "win": true,
+  "bossKilled": true,
+  "bossId": "mirror",
+  "evolved": true,
+  "evoNames": [
+   "双镜天穹"
+  ],
+  "nextTip": "下局：给主武器再留一张配套被动，第二进化能把火力抬一档",
+  "cause": "击退终局海兽「镜潮母」，这一片海重新亮起，满载归港。"
+ },
+ "fail": {
+  "win": false,
+  "cause": "船体耗尽",
+  "causeKey": null,
+  "nextTip": "下局：舷侧火炮升 1 级 + 补风帆，就能进化连环炮阵",
+  "tip": "",
+  "evolved": false,
+  "evoNames": []
+ },
+ "noEvoBossStage": {
+  "tip": "下局：围绕一件主武器升满并凑齐被动，赶在巨兽上涌前完成进化"
+ },
+ "errs": [],
+ "pass": true
+}

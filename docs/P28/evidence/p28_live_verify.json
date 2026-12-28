@@ -1,0 +1,59 @@
+{
+  "started": "2026-12-28 21:39:11",
+  "url": "https://hangee-ai.github.io/ocean-roguelike/preview.html?cb=1798465151399004486",
+  "checks": {
+    "desktop": {
+      "attempt": 3,
+      "title": "怒潮孤帆 · 本地预览",
+      "hasP27": true,
+      "p27load": null,
+      "scene": "menu",
+      "ship": "sail",
+      "forge": {
+        "status": 200,
+        "bytes": 10737
+      },
+      "bad": [],
+      "errs": [],
+      "console": [],
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    "mobile": {
+      "attempt": 1,
+      "title": "怒潮孤帆 · 本地预览",
+      "hasP27": true,
+      "p27load": null,
+      "scene": "menu",
+      "ship": "sail",
+      "forge": {
+        "status": 200,
+        "bytes": 10737
+      },
+      "bad": [],
+      "errs": [],
+      "console": [],
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  },
+  "requests": 570,
+  "attempts": {
+    "desktop": 3,
+    "mobile": 1
+  },
+  "summary": {
+    "html_200": true,
+    "desktop_no_bad": true,
+    "desktop_no_err": true,
+    "mobile_no_bad": true,
+    "mobile_no_err": true,
+    "forge_200_positive": true,
+    "hasP27": true
+  },
+  "verify_live_pass": 7
+}

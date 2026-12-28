@@ -1,0 +1,29 @@
+{
+  "started": "2026-12-28 21:11:45",
+  "kind": "targeted_state_probe_not_full_run",
+  "url": "http://127.0.0.1:8125/preview.html?p27=all",
+  "goal": "验证 3:00 到点 Boss 未死不再判胜（P28-06 回归探针）",
+  "before": {
+    "t": 0.08330000000000018,
+    "bossKilled": false,
+    "scene": "game"
+  },
+  "after": {
+    "scene": "result",
+    "t": 180.0033,
+    "bossKilled": false,
+    "pending": {
+      "win": false,
+      "cause": "未斩终局海兽「珊瑚礁母」，航程撑满被风暴吞没。",
+      "causeKey": "storm"
+    },
+    "stats": {
+      "win": false,
+      "cause": "未斩终局海兽「珊瑚礁母」，航程撑满被风暴吞没。",
+      "causeKey": "storm",
+      "bossKilled": false
+    }
+  },
+  "errs": [],
+  "bad": []
+}

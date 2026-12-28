@@ -1,0 +1,504 @@
+{
+  "map": "vortex",
+  "shipTarget": "ship_fisher",
+  "urlQuery": "?p27=all",
+  "freshContext": true,
+  "viewport": "640x360",
+  "quality": "low",
+  "reduceFx": true,
+  "input": "real mouse clicks + real WASD/Space keyboard",
+  "noStep": true,
+  "noHpLock": true,
+  "noDamageChange": true,
+  "started": "2026-12-28 21:35:55",
+  "shipIndex": 4,
+  "shipUsed": "ship_fisher",
+  "chartSel": "vortex",
+  "clickToBattleSec": 0.22,
+  "startState": {
+    "shipId": "ship_fisher",
+    "region": null,
+    "style": "vortex",
+    "biome": "trench",
+    "weapons": {
+      "broadside": 1
+    },
+    "hp": 116,
+    "max": 116,
+    "t": 0.033300000000000184
+  },
+  "wallSec": 98.97,
+  "firstUpgrade": {
+    "t": 8.86,
+    "wall": 8.55
+  },
+  "events": [
+    {
+      "ev": "result",
+      "t": 95.22,
+      "pending": {
+        "win": false,
+        "time": 95.22174000000183,
+        "cause": "被鲨鱼撕咬",
+        "causeKey": "shark"
+      },
+      "bossKilled": false
+    }
+  ],
+  "picksCount": 16,
+  "picks": [
+    {
+      "t": 8.86,
+      "choices": [
+        [
+          "cleaver",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 17.31,
+      "choices": [
+        [
+          "charge",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 17.39,
+      "choices": [
+        [
+          "charge",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 31.46,
+      "choices": [
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 31.54,
+      "choices": [
+        [
+          "sail",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 45.6,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "frostlance",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 45.68,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "frostlance",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 53.1,
+      "choices": [
+        [
+          "enc:driftBarrel:barrelOpen",
+          "available"
+        ],
+        [
+          "enc:driftBarrel:barrelBurn",
+          "available"
+        ],
+        [
+          "enc:driftBarrel:barrelPush",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 53.18,
+      "choices": [
+        [
+          "enc:driftBarrel:barrelOpen",
+          "available"
+        ],
+        [
+          "enc:driftBarrel:barrelBurn",
+          "available"
+        ],
+        [
+          "enc:driftBarrel:barrelPush",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 65.59,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "tether",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 65.67,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "tether",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 79.74,
+      "choices": [
+        [
+          "ricochet",
+          "available"
+        ],
+        [
+          "dolphin",
+          "available"
+        ],
+        [
+          "broadside",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 79.82,
+      "choices": [
+        [
+          "ricochet",
+          "available"
+        ],
+        [
+          "dolphin",
+          "available"
+        ],
+        [
+          "broadside",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 80.02,
+      "choices": [
+        [
+          "hull_counterPlating",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "pityEvolve:broadside",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 93.97,
+      "choices": [
+        [
+          "cleaver",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "broadside",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 94.05,
+      "choices": [
+        [
+          "cleaver",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "broadside",
+          "available"
+        ]
+      ]
+    }
+  ],
+  "end": {
+    "scene": "result",
+    "t": 95.22174000000183,
+    "hp": -7.645339662106741,
+    "max": 116,
+    "level": 9,
+    "kills": 291,
+    "weapons": {
+      "broadside": 5,
+      "mirrorcannon": 2,
+      "refractlance": 1
+    },
+    "p27Evolved": {},
+    "bossKilled": false,
+    "pending": {
+      "win": false,
+      "time": 95.22174000000183,
+      "cause": "被鲨鱼撕咬",
+      "causeKey": "shark"
+    }
+  },
+  "bossSeen": false,
+  "bossP2": false,
+  "bossKilled": false,
+  "resultStats": {
+    "win": false,
+    "cause": "被鲨鱼撕咬",
+    "causeKey": "shark",
+    "bossKilled": false,
+    "bossId": "trench",
+    "bossName": "裂谷之喉",
+    "kills": 291,
+    "level": 9,
+    "evolved": true,
+    "evoNames": [
+      "连环炮阵"
+    ],
+    "evoList": [
+      {
+        "id": "evo_broadside",
+        "weapon": "broadside",
+        "name": "连环炮阵",
+        "base": "舷侧火炮",
+        "passive": "风帆"
+      }
+    ],
+    "relics": 146,
+    "totalRelics": 146,
+    "score": 4606,
+    "time": 95.22174000000183,
+    "nextTip": "下局：补镜面谐振，就能进化镜海双映",
+    "weapons": {
+      "broadside": 5,
+      "sail": 0,
+      "lightning": 0,
+      "lantern": 0,
+      "dolphin": 0,
+      "whirlpool": 0,
+      "charge": 0,
+      "frost": 0,
+      "tentacle": 0,
+      "mine": 0,
+      "beacon": 0,
+      "ballista": 0,
+      "whalesong": 0,
+      "trawl": 0,
+      "depthcharge": 0,
+      "whaleoil": 0,
+      "cleaver": 0,
+      "tether": 0,
+      "ricochet": 0,
+      "frostlance": 0,
+      "tidestele": 0,
+      "compass": 0,
+      "ram": 0,
+      "net": 0,
+      "school": 0,
+      "tide": 0,
+      "keel": 0,
+      "loader": 0,
+      "ember": 0,
+      "undertow": 0,
+      "barnacle": 0,
+      "tidehook": 0,
+      "tidebrand": 0,
+      "mirrorcannon": 2,
+      "refractlance": 1
+    }
+  },
+  "resultHits": [
+    {
+      "id": "again",
+      "x": 519,
+      "y": 320,
+      "w": 205.36,
+      "h": 44
+    },
+    {
+      "id": "revive",
+      "x": 112,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "daily-claim",
+      "x": 198,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "share",
+      "x": 284,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "menu",
+      "x": 370,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    }
+  ],
+  "afterMenuScene": "result",
+  "archiveAfter": {
+    "runs": 0,
+    "clears": 0,
+    "ach": 0
+  },
+  "worldAfter": {
+    "lagoon": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "strait": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "abyss": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "vortex": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "isles": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "guixu": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "mirror": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "ember": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    }
+  },
+  "shots": [
+    "p28_map_vortex_00_start.png",
+    "p28_map_vortex_mid.png",
+    "p28_map_vortex_05_result.png"
+  ],
+  "errs": [],
+  "bad": []
+}

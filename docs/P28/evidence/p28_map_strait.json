@@ -1,0 +1,576 @@
+{
+  "map": "strait",
+  "shipTarget": "ram",
+  "urlQuery": "?p27=all",
+  "freshContext": true,
+  "viewport": "640x360",
+  "quality": "low",
+  "reduceFx": true,
+  "input": "real mouse clicks + real WASD/Space keyboard",
+  "noStep": true,
+  "noHpLock": true,
+  "noDamageChange": true,
+  "started": "2026-12-28 20:22:55",
+  "shipIndex": 1,
+  "shipUsed": "ram",
+  "chartSel": "strait",
+  "clickToBattleSec": 0.33,
+  "startState": {
+    "shipId": "ram",
+    "region": null,
+    "style": "strait",
+    "biome": "ice",
+    "weapons": {
+      "broadside": 1,
+      "charge": 1,
+      "ram": 1
+    },
+    "hp": 116,
+    "max": 116,
+    "t": 0.033300000000000184
+  },
+  "wallSec": 176.33,
+  "firstUpgrade": {
+    "t": 8.89,
+    "wall": 10.25
+  },
+  "events": [
+    {
+      "ev": "boss_enter",
+      "t": 140.12,
+      "boss": {
+        "name": "冰海巨鲸",
+        "type": "ice",
+        "hp": 250,
+        "max": 250,
+        "state": "rise",
+        "tide": false
+      }
+    },
+    {
+      "ev": "boss_p2",
+      "t": 148.08,
+      "hp": 133.7534777610802
+    },
+    {
+      "ev": "boss_kill",
+      "t": 155.85
+    },
+    {
+      "ev": "result",
+      "t": 165.92,
+      "pending": {
+        "win": false,
+        "time": 165.91558000000515,
+        "cause": "被鱼群撞沉",
+        "causeKey": "fish"
+      },
+      "bossKilled": true
+    }
+  ],
+  "picksCount": 18,
+  "picks": [
+    {
+      "t": 8.89,
+      "choices": [
+        [
+          "charge",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 17.61,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 17.7,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "refractlance",
+          "available"
+        ],
+        [
+          "tidehook",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 31.77,
+      "choices": [
+        [
+          "hull_anchorPulse",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "ember",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 31.87,
+      "choices": [
+        [
+          "hull_anchorPulse",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "ember",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 45.96,
+      "choices": [
+        [
+          "school",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "sail",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 46.04,
+      "choices": [
+        [
+          "school",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "sail",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 60.12,
+      "choices": [
+        [
+          "enc:wreckCache:wreckOpen",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "enc:wreckCache:wreckMark",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 60.21,
+      "choices": [
+        [
+          "enc:wreckCache:wreckOpen",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "enc:wreckCache:wreckMark",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 74.32,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "school",
+          "available"
+        ],
+        [
+          "charge",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 74.39,
+      "choices": [
+        [
+          "broadside",
+          "available"
+        ],
+        [
+          "school",
+          "available"
+        ],
+        [
+          "charge",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 80.0,
+      "choices": [
+        [
+          "pityEvolve:broadside",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "pityEvolve:broadside:branch",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 93.97,
+      "choices": [
+        [
+          "undertow",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "hull_anchorPulse",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 94.06,
+      "choices": [
+        [
+          "undertow",
+          "available"
+        ],
+        [
+          "mirrorRes",
+          "available"
+        ],
+        [
+          "hull_anchorPulse",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 108.16,
+      "choices": [
+        [
+          "school",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "charge",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 122.24,
+      "choices": [
+        [
+          "charge",
+          "available"
+        ],
+        [
+          "school",
+          "available"
+        ],
+        [
+          "broadside",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 122.33,
+      "choices": [
+        [
+          "charge",
+          "available"
+        ],
+        [
+          "school",
+          "available"
+        ],
+        [
+          "broadside",
+          "available"
+        ]
+      ]
+    },
+    {
+      "t": 163.88,
+      "choices": [
+        [
+          "evolveChargeBranch",
+          "available"
+        ],
+        [
+          "mirrorcannon",
+          "available"
+        ],
+        [
+          "evolveCharge",
+          "available"
+        ]
+      ]
+    }
+  ],
+  "end": {
+    "scene": "result",
+    "t": 165.91558000000515,
+    "hp": -0.6028163367699282,
+    "max": 116,
+    "level": 11,
+    "kills": 641,
+    "weapons": {
+      "broadside": 2,
+      "charge": 2,
+      "ram": 1,
+      "school": 1,
+      "undertow": 1,
+      "mirrorcannon": 3,
+      "refractlance": 1
+    },
+    "p27Evolved": {},
+    "bossKilled": true,
+    "pending": {
+      "win": false,
+      "time": 165.91558000000515,
+      "cause": "被鱼群撞沉",
+      "causeKey": "fish"
+    }
+  },
+  "bossSeen": true,
+  "bossP2": true,
+  "bossKilled": true,
+  "resultStats": {
+    "win": false,
+    "cause": "被鱼群撞沉",
+    "causeKey": "fish",
+    "bossKilled": true,
+    "bossId": "ice",
+    "bossName": "冰海巨鲸",
+    "kills": 641,
+    "level": 11,
+    "evolved": true,
+    "evoNames": [
+      "连环炮阵",
+      "回旋冲角"
+    ],
+    "evoList": [
+      {
+        "id": "evo_broadside",
+        "weapon": "broadside",
+        "name": "连环炮阵",
+        "base": "舷侧火炮",
+        "passive": "风帆"
+      },
+      {
+        "id": "evo_charge_branch",
+        "weapon": "charge",
+        "name": "回旋冲角",
+        "base": "突进冲角",
+        "passive": "撞角"
+      }
+    ],
+    "relics": 341,
+    "totalRelics": 341,
+    "score": 10030,
+    "time": 165.91558000000515,
+    "nextTip": "下局：补镜面谐振，就能进化镜海双映",
+    "weapons": {
+      "broadside": 2,
+      "sail": 0,
+      "lightning": 0,
+      "lantern": 0,
+      "dolphin": 0,
+      "whirlpool": 0,
+      "charge": 2,
+      "frost": 0,
+      "tentacle": 0,
+      "mine": 0,
+      "beacon": 0,
+      "ballista": 0,
+      "whalesong": 0,
+      "trawl": 0,
+      "depthcharge": 0,
+      "whaleoil": 0,
+      "cleaver": 0,
+      "tether": 0,
+      "ricochet": 0,
+      "frostlance": 0,
+      "tidestele": 0,
+      "compass": 0,
+      "ram": 1,
+      "net": 0,
+      "school": 1,
+      "tide": 0,
+      "keel": 0,
+      "loader": 0,
+      "ember": 0,
+      "undertow": 1,
+      "barnacle": 0,
+      "tidehook": 0,
+      "tidebrand": 0,
+      "mirrorcannon": 3,
+      "refractlance": 1
+    }
+  },
+  "resultHits": [
+    {
+      "id": "again",
+      "x": 519,
+      "y": 320,
+      "w": 205.36,
+      "h": 44
+    },
+    {
+      "id": "revive",
+      "x": 112,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "daily-claim",
+      "x": 198,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "share",
+      "x": 284,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    },
+    {
+      "id": "menu",
+      "x": 370,
+      "y": 320,
+      "w": 78,
+      "h": 44
+    }
+  ],
+  "afterMenuScene": "menu",
+  "archiveAfter": {
+    "runs": 1,
+    "clears": 0,
+    "ach": 7
+  },
+  "worldAfter": {
+    "lagoon": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "strait": {
+      "state": "located",
+      "cleared": false,
+      "progress": 1
+    },
+    "abyss": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "vortex": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "isles": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "guixu": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "mirror": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    },
+    "ember": {
+      "state": "located",
+      "cleared": false,
+      "progress": 0
+    }
+  },
+  "shots": [
+    "p28_map_strait_00_start.png",
+    "p28_map_strait_mid.png",
+    "p28_map_strait_02_boss.png",
+    "p28_map_strait_03_boss_p2.png",
+    "p28_map_strait_04_boss_kill.png",
+    "p28_map_strait_05_result.png"
+  ],
+  "errs": [],
+  "bad": []
+}

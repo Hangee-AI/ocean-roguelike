@@ -1,0 +1,97 @@
+{
+  "started": "2026-12-28 21:16:23",
+  "query": "?p27=all",
+  "input": "real mouse clicks",
+  "results": [
+    {
+      "id": "boss_rush",
+      "rowHit": {
+        "x": 320,
+        "y": 161,
+        "data": {
+          "index": 4,
+          "id": "boss_rush",
+          "locked": false
+        }
+      },
+      "effective": "boss_rush",
+      "players": 1,
+      "levelupAtStart": true,
+      "skips": [
+        {
+          "x": 597,
+          "y": 241
+        }
+      ],
+      "skipClicked": true,
+      "levelupAfterSkip": false,
+      "pauseBtnRect": {
+        "x": 320,
+        "y": 66,
+        "w": 52,
+        "h": 24
+      },
+      "pausedAfterClick": true,
+      "pauseBtns": {
+        "cont": null,
+        "menu": {
+          "x": 560,
+          "y": 325
+        }
+      },
+      "afterExitScene": "menu",
+      "afterExitMenuVisible": false,
+      "errs": [],
+      "bad": []
+    },
+    {
+      "id": "coop_kraken",
+      "rowHit": {
+        "x": 320,
+        "y": 264,
+        "data": {
+          "index": 3,
+          "id": "coop_kraken",
+          "locked": false
+        }
+      },
+      "effective": "coop_kraken",
+      "players": 2,
+      "levelupAtStart": true,
+      "skips": [
+        {
+          "x": 597,
+          "y": 241
+        },
+        {
+          "x": 597,
+          "y": 241
+        },
+        {
+          "x": 597,
+          "y": 241
+        }
+      ],
+      "skipClicked": true,
+      "levelupAfterSkip": false,
+      "pauseBtnRect": {
+        "x": 320,
+        "y": 66,
+        "w": 52,
+        "h": 24
+      },
+      "pausedAfterClick": true,
+      "pauseBtns": {
+        "cont": null,
+        "menu": {
+          "x": 560,
+          "y": 325
+        }
+      },
+      "afterExitScene": "menu",
+      "afterExitMenuVisible": false,
+      "errs": [],
+      "bad": []
+    }
+  ]
+}

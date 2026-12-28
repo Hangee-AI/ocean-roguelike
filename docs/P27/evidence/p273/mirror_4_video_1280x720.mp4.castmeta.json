@@ -1,0 +1,19 @@
+{
+ "programs": [],
+ "streams": [
+  {
+   "codec_name": "h264",
+   "width": 1280,
+   "height": 720,
+   "r_frame_rate": "24/1"
+  }
+ ],
+ "format": {
+  "duration": "201.542000",
+  "size": "31031196",
+  "bit_rate": "1231751"
+ },
+ "framesCaptured": 4053,
+ "ffmpegError": "",
+ "note": "640x360 low-quality CDP screencast upscaled to 1280x720 via ffmpeg; NOT native 720p"
+}
