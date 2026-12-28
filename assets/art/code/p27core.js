@@ -26,25 +26,73 @@ export function p27RegionOf(g) {
 }
 
 // ── P27 成品 PNG 资源表（分包 assets/art/p27）：新船、新敌鱼、精英、Boss、环境物件 ──
+// P27 成品 PNG 资源表（分包 assets/art/p27）：显式路径，便于包体引用审计
 const P27_PNG = {};
-for (const k of ['mirrorship', 'embership']) for (const st of [1, 2, 3]) P27_PNG[`p24Ship_${k}_s${st}`] = `assets/art/p27/ship/ship_${k}_s${st}.png`;
-// 局内俯视船贴图（与船坞侧视模型同源，船头朝上；7 种侧视船型统一补俯视，潮歌/鲸骨号原图即俯视）
-for (const k of ['sail', 'ram', 'lantern', 'icebreaker', 'fisher', 'mirrorship', 'embership']) P27_PNG[`p27ShipTop_${k}`] = `assets/art/p27/ship_top/ship_${k}_top_s1.png`;
-for (const id of ['twinEcho', 'prismRay', 'mirrorShell', 'echoFish', 'zoneAnchor', 'mirrorDart', 'oilSac', 'lavaShell', 'steamWisp', 'ventGuard', 'fuseEel', 'slagRoller']) P27_PNG[`p27Fish_${id}`] = `assets/art/p27/enemy/${id}.png`;
-for (const id of ['mirrorPriest', 'mirrorHunter', 'forgeWarden', 'emberRay']) P27_PNG[`p27Elite_${id}`] = `assets/art/p27/enemy/${id}.png`;
-P27_PNG.p24Boss_mirror = 'assets/art/p27/boss/boss_mirror.png';
-P27_PNG.p24Boss_mirror_p2 = 'assets/art/p27/boss/boss_mirror.png';
-P27_PNG.p24Boss_ember = 'assets/art/p27/boss/boss_ember.png';
-P27_PNG.p24Boss_ember_p2 = 'assets/art/p27/boss/boss_ember.png';
-P27_PNG.p27Env_reef = 'assets/art/p27/enemy/reefCrystal.png';
-P27_PNG.p27Env_vent = 'assets/art/p27/env/env_vent.png';
-P27_PNG.p27Env_oil = 'assets/art/p27/env/env_oil.png';
-P27_PNG.p27Env_steam = 'assets/art/p27/env/env_steam.png';
-// P27.3-04：8 武器 + 8 遗物 + 12 进化 成品 PNG 图标（assets/art/p27/icon，128×128 带透明调色板 PNG，压缩控分包体积）
-for (const id of ['mirrorcannon', 'mirrorblade', 'refractlance', 'twincase', 'moltencannon', 'oilbag', 'steamcloud', 'emberlamp',
-  'mirrorShard', 'echoPearl', 'refractedLens', 'twinTideFlag', 'oilGourd', 'emberHeart', 'steamJar', 'forgeBellows',
-  'evo_mirrorcannon', 'evo_mirrorblade', 'evo_refractlance', 'evo_twincase', 'evo_moltencannon', 'evo_oilbag', 'evo_steamcloud', 'evo_emberlamp',
-  'evo_branchLightning', 'evo_branchFrost', 'evo_branchWhaleoil', 'evo_branchFrostlance']) P27_PNG[id] = `assets/art/p27/icon/${id}.png`;
+P27_PNG['p24Ship_mirrorship_s1'] = 'assets/art/p27/ship/ship_mirrorship_s1.png';
+P27_PNG['p24Ship_mirrorship_s2'] = 'assets/art/p27/ship/ship_mirrorship_s2.png';
+P27_PNG['p24Ship_mirrorship_s3'] = 'assets/art/p27/ship/ship_mirrorship_s3.png';
+P27_PNG['p24Ship_embership_s1'] = 'assets/art/p27/ship/ship_embership_s1.png';
+P27_PNG['p24Ship_embership_s2'] = 'assets/art/p27/ship/ship_embership_s2.png';
+P27_PNG['p24Ship_embership_s3'] = 'assets/art/p27/ship/ship_embership_s3.png';
+P27_PNG['p27ShipTop_sail'] = 'assets/art/p27/ship_top/ship_sail_top_s1.png';
+P27_PNG['p27ShipTop_ram'] = 'assets/art/p27/ship_top/ship_ram_top_s1.png';
+P27_PNG['p27ShipTop_lantern'] = 'assets/art/p27/ship_top/ship_lantern_top_s1.png';
+P27_PNG['p27ShipTop_icebreaker'] = 'assets/art/p27/ship_top/ship_icebreaker_top_s1.png';
+P27_PNG['p27ShipTop_fisher'] = 'assets/art/p27/ship_top/ship_fisher_top_s1.png';
+P27_PNG['p27ShipTop_mirrorship'] = 'assets/art/p27/ship_top/ship_mirrorship_top_s1.png';
+P27_PNG['p27ShipTop_embership'] = 'assets/art/p27/ship_top/ship_embership_top_s1.png';
+P27_PNG['p27Fish_twinEcho'] = 'assets/art/p27/enemy/twinEcho.png';
+P27_PNG['p27Fish_prismRay'] = 'assets/art/p27/enemy/prismRay.png';
+P27_PNG['p27Fish_mirrorShell'] = 'assets/art/p27/enemy/mirrorShell.png';
+P27_PNG['p27Fish_echoFish'] = 'assets/art/p27/enemy/echoFish.png';
+P27_PNG['p27Fish_zoneAnchor'] = 'assets/art/p27/enemy/zoneAnchor.png';
+P27_PNG['p27Fish_mirrorDart'] = 'assets/art/p27/enemy/mirrorDart.png';
+P27_PNG['p27Fish_oilSac'] = 'assets/art/p27/enemy/oilSac.png';
+P27_PNG['p27Fish_lavaShell'] = 'assets/art/p27/enemy/lavaShell.png';
+P27_PNG['p27Fish_steamWisp'] = 'assets/art/p27/enemy/steamWisp.png';
+P27_PNG['p27Fish_ventGuard'] = 'assets/art/p27/enemy/ventGuard.png';
+P27_PNG['p27Fish_fuseEel'] = 'assets/art/p27/enemy/fuseEel.png';
+P27_PNG['p27Fish_slagRoller'] = 'assets/art/p27/enemy/slagRoller.png';
+P27_PNG['p27Elite_mirrorPriest'] = 'assets/art/p27/enemy/mirrorPriest.png';
+P27_PNG['p27Elite_mirrorHunter'] = 'assets/art/p27/enemy/mirrorHunter.png';
+P27_PNG['p27Elite_forgeWarden'] = 'assets/art/p27/enemy/forgeWarden.png';
+P27_PNG['p27Elite_emberRay'] = 'assets/art/p27/enemy/emberRay.png';
+P27_PNG['p24Boss_mirror'] = 'assets/art/p27/boss/boss_mirror.png';
+P27_PNG['p24Boss_mirror_p2'] = 'assets/art/p27/boss/boss_mirror.png';
+P27_PNG['p24Boss_ember'] = 'assets/art/p27/boss/boss_ember.png';
+P27_PNG['p24Boss_ember_p2'] = 'assets/art/p27/boss/boss_ember.png';
+P27_PNG['p27Env_reef'] = 'assets/art/p27/enemy/reefCrystal.png';
+P27_PNG['p27Env_vent'] = 'assets/art/p27/env/env_vent.png';
+P27_PNG['p27Env_oil'] = 'assets/art/p27/env/env_oil.png';
+P27_PNG['p27Env_steam'] = 'assets/art/p27/env/env_steam.png';
+P27_PNG['mirrorcannon'] = 'assets/art/p27/icon/mirrorcannon.png';
+P27_PNG['mirrorblade'] = 'assets/art/p27/icon/mirrorblade.png';
+P27_PNG['refractlance'] = 'assets/art/p27/icon/refractlance.png';
+P27_PNG['twincase'] = 'assets/art/p27/icon/twincase.png';
+P27_PNG['moltencannon'] = 'assets/art/p27/icon/moltencannon.png';
+P27_PNG['oilbag'] = 'assets/art/p27/icon/oilbag.png';
+P27_PNG['steamcloud'] = 'assets/art/p27/icon/steamcloud.png';
+P27_PNG['emberlamp'] = 'assets/art/p27/icon/emberlamp.png';
+P27_PNG['mirrorShard'] = 'assets/art/p27/icon/mirrorShard.png';
+P27_PNG['echoPearl'] = 'assets/art/p27/icon/echoPearl.png';
+P27_PNG['refractedLens'] = 'assets/art/p27/icon/refractedLens.png';
+P27_PNG['twinTideFlag'] = 'assets/art/p27/icon/twinTideFlag.png';
+P27_PNG['oilGourd'] = 'assets/art/p27/icon/oilGourd.png';
+P27_PNG['emberHeart'] = 'assets/art/p27/icon/emberHeart.png';
+P27_PNG['steamJar'] = 'assets/art/p27/icon/steamJar.png';
+P27_PNG['forgeBellows'] = 'assets/art/p27/icon/forgeBellows.png';
+P27_PNG['evo_mirrorcannon'] = 'assets/art/p27/icon/evo_mirrorcannon.png';
+P27_PNG['evo_mirrorblade'] = 'assets/art/p27/icon/evo_mirrorblade.png';
+P27_PNG['evo_refractlance'] = 'assets/art/p27/icon/evo_refractlance.png';
+P27_PNG['evo_twincase'] = 'assets/art/p27/icon/evo_twincase.png';
+P27_PNG['evo_moltencannon'] = 'assets/art/p27/icon/evo_moltencannon.png';
+P27_PNG['evo_oilbag'] = 'assets/art/p27/icon/evo_oilbag.png';
+P27_PNG['evo_steamcloud'] = 'assets/art/p27/icon/evo_steamcloud.png';
+P27_PNG['evo_emberlamp'] = 'assets/art/p27/icon/evo_emberlamp.png';
+P27_PNG['evo_branchLightning'] = 'assets/art/p27/icon/evo_branchLightning.png';
+P27_PNG['evo_branchFrost'] = 'assets/art/p27/icon/evo_branchFrost.png';
+P27_PNG['evo_branchWhaleoil'] = 'assets/art/p27/icon/evo_branchWhaleoil.png';
+P27_PNG['evo_branchFrostlance'] = 'assets/art/p27/icon/evo_branchFrostlance.png';
 const P27_PNG_IDS = Object.keys(P27_PNG);
 
 // ── 图像：有成品 PNG 的走真图；其余 P27 图标/海图由 Canvas 矢量现画并挂到 Images.get 回退 ──
