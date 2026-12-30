@@ -3,11 +3,12 @@ import './p27data.js';
 import { installP27Core, p27RefreshMenuCaches } from './p27core.js';
 import { installP27Game, P27_DEBUG } from './p27game.js';
 import { installP29Variants } from './p29variants.js';
+import { installP29Ecosystem } from './p29ecosystem.js';
 import { P27_DATA } from './p27data.js';
 import { ANOMALY_ORDER } from '../../../js/anomalies.js';
 import { CONFIG } from '../../../js/config.js';
 
-try { installP27Core(); installP27Game(); installP29Variants(); } catch (e) { globalThis.__P27_LOAD_ERROR = String((e && e.stack) || e); console.warn('P27 install failed', e); }
+try { installP27Core(); installP27Game(); installP29Variants(); installP29Ecosystem(); } catch (e) { globalThis.__P27_LOAD_ERROR = String((e && e.stack) || e); console.warn('P27 install failed', e); }
 try {
   if (typeof window !== 'undefined') {
     window.__P27 = { ...P27_DEBUG, data: P27_DATA, version: 'P27.1' };

@@ -1,0 +1,574 @@
+{
+  "generated_at": "2026-12-30",
+  "base": "http://127.0.0.1:8125/preview.html?p27=all&p29=variant",
+  "scripts": [
+    "/tmp/p29_eco_probe.py (forced elite/env probe, 1440x900)",
+    "/tmp/p29_eco_natural.py (25s natural timer probe, 1440x900)"
+  ],
+  "summary": {
+    "regions_tested": 5,
+    "elite_kill_confirmed": 5,
+    "env_effect_confirmed": 5,
+    "natural_env_seen": 5,
+    "natural_elite_alive_at_25s": 5,
+    "page_errors": 0
+  },
+  "forced": [
+    {
+      "region": "lagoon",
+      "prep": {
+        "ok": true,
+        "biome": "reef",
+        "p29": true,
+        "err": null,
+        "ecoErr": null
+      },
+      "errors": [],
+      "elite_spawn": {
+        "id": "p29CoralWarden",
+        "base": "siphon",
+        "hp": 82,
+        "max": 82,
+        "x": 1525,
+        "y": 1192
+      },
+      "after_elite_1s": {
+        "biome": "reef",
+        "t": 0.9,
+        "eliteT": 19.1,
+        "envT": 12.1,
+        "env": null,
+        "elites": [
+          {
+            "id": "p29CoralWarden",
+            "name": null,
+            "base": "siphon",
+            "hp": 64,
+            "max": 82,
+            "x": 1484,
+            "y": 1240
+          }
+        ],
+        "kills": 0,
+        "hp": 116,
+        "slowT": 0,
+        "ecoErr": null
+      },
+      "elite_kill": {
+        "kills": 1,
+        "hpAfter": 74,
+        "max": 116,
+        "tracked": 0,
+        "recycledElite": false
+      },
+      "env_spawn": {
+        "kind": "spring",
+        "x": 1633,
+        "y": 1004,
+        "r": 78,
+        "phase": "active",
+        "dur": 7,
+        "warn": null
+      },
+      "env_test": {
+        "hpAfter": 63,
+        "max": 116,
+        "healed": true,
+        "env": "active"
+      },
+      "after_env": {
+        "biome": "reef",
+        "t": 2.88,
+        "eliteT": 17.12,
+        "envT": 12.05,
+        "env": {
+          "kind": "spring",
+          "phase": "active",
+          "t": 1.93,
+          "x": 1632.9,
+          "y": 1004.1,
+          "r": 78
+        },
+        "elites": [],
+        "kills": 1,
+        "hp": 116,
+        "slowT": 0,
+        "ecoErr": null
+      },
+      "page_errors": []
+    },
+    {
+      "region": "strait",
+      "prep": {
+        "ok": true,
+        "biome": "ice",
+        "p29": true,
+        "err": null,
+        "ecoErr": null
+      },
+      "errors": [],
+      "elite_spawn": {
+        "id": "p29IceStalker",
+        "base": "rammer",
+        "hp": 115,
+        "max": 115,
+        "x": 1469,
+        "y": 1402
+      },
+      "after_elite_1s": {
+        "biome": "ice",
+        "t": 0.9,
+        "eliteT": 19.1,
+        "envT": 11.1,
+        "env": null,
+        "elites": [
+          {
+            "id": "p29IceStalker",
+            "name": null,
+            "base": "rammer",
+            "hp": 115,
+            "max": 115,
+            "x": 1473,
+            "y": 1358
+          }
+        ],
+        "kills": 0,
+        "hp": 116,
+        "slowT": 0,
+        "ecoErr": null
+      },
+      "elite_kill": {
+        "kills": 1,
+        "hpAfter": 74,
+        "max": 116,
+        "tracked": 0,
+        "recycledElite": false
+      },
+      "env_spawn": {
+        "kind": "fissure",
+        "x": 1604,
+        "y": 1187,
+        "r": 82,
+        "phase": "warn",
+        "dur": 0.45,
+        "warn": 1.25
+      },
+      "env_test": {
+        "hpBefore": 58,
+        "hpAfter": 50,
+        "slowT": 2.15,
+        "env": "burst"
+      },
+      "after_env": {
+        "biome": "ice",
+        "t": 2.88,
+        "eliteT": 17.12,
+        "envT": 10.83,
+        "env": null,
+        "elites": [],
+        "kills": 1,
+        "hp": 116,
+        "slowT": 1.72,
+        "ecoErr": null
+      },
+      "page_errors": []
+    },
+    {
+      "region": "isles",
+      "prep": {
+        "ok": true,
+        "biome": "village",
+        "p29": true,
+        "err": null,
+        "ecoErr": null
+      },
+      "errors": [],
+      "elite_spawn": {
+        "id": "p29PyreEel",
+        "base": "eel",
+        "hp": 64,
+        "max": 64,
+        "x": 1550,
+        "y": 1021
+      },
+      "after_elite_1s": {
+        "biome": "village",
+        "t": 0.9,
+        "eliteT": 19.1,
+        "envT": 12.1,
+        "env": null,
+        "elites": [
+          {
+            "id": "p29PyreEel",
+            "name": null,
+            "base": "eel",
+            "hp": 64,
+            "max": 64,
+            "x": 1634,
+            "y": 1035
+          }
+        ],
+        "kills": 0,
+        "hp": 116,
+        "slowT": 0,
+        "ecoErr": null
+      },
+      "elite_kill": {
+        "kills": 1,
+        "hpAfter": 74,
+        "max": 116,
+        "tracked": 0,
+        "recycledElite": false
+      },
+      "env_spawn": {
+        "kind": "net",
+        "x": 1693,
+        "y": 1022,
+        "r": 90,
+        "phase": "active",
+        "dur": 8,
+        "warn": null
+      },
+      "env_test": {
+        "fishSlow": 0.35,
+        "env": "active"
+      },
+      "after_env": {
+        "biome": "village",
+        "t": 1.48,
+        "eliteT": 18.52,
+        "envT": 12.05,
+        "env": {
+          "kind": "net",
+          "phase": "active",
+          "t": 0.53,
+          "x": 1693,
+          "y": 1022,
+          "r": 90
+        },
+        "elites": [],
+        "kills": 1,
+        "hp": 116,
+        "slowT": 0,
+        "ecoErr": null
+      },
+      "page_errors": []
+    },
+    {
+      "region": "abyss",
+      "prep": {
+        "ok": true,
+        "biome": "graveyard",
+        "p29": true,
+        "err": null,
+        "ecoErr": null
+      },
+      "errors": [],
+      "elite_spawn": {
+        "id": "p29WreckShell",
+        "base": "puffer",
+        "hp": 95,
+        "max": 95,
+        "x": 1383,
+        "y": 989
+      },
+      "after_elite_1s": {
+        "biome": "graveyard",
+        "t": 0.9,
+        "eliteT": 19.1,
+        "envT": 11.1,
+        "env": null,
+        "elites": [
+          {
+            "id": "p29WreckShell",
+            "name": null,
+            "base": "puffer",
+            "hp": 95,
+            "max": 95,
+            "x": 1432,
+            "y": 1059
+          }
+        ],
+        "kills": 0,
+        "hp": 116,
+        "slowT": 0,
+        "ecoErr": null
+      },
+      "elite_kill": {
+        "kills": 1,
+        "hpAfter": 74,
+        "max": 116,
+        "tracked": 0,
+        "recycledElite": false
+      },
+      "env_spawn": {
+        "kind": "cannon",
+        "x": 1607,
+        "y": 1205,
+        "r": 80,
+        "phase": "warn",
+        "dur": 0.35,
+        "warn": 1.1
+      },
+      "env_test": {
+        "hpBefore": 58,
+        "hpAfter": 51,
+        "slowT": 0,
+        "env": "none"
+      },
+      "after_env": {
+        "biome": "graveyard",
+        "t": 2.88,
+        "eliteT": 17.12,
+        "envT": 10.57,
+        "env": null,
+        "elites": [],
+        "kills": 1,
+        "hp": 116,
+        "slowT": 0,
+        "ecoErr": null
+      },
+      "page_errors": []
+    },
+    {
+      "region": "vortex",
+      "prep": {
+        "ok": true,
+        "biome": "trench",
+        "p29": true,
+        "err": null,
+        "ecoErr": null
+      },
+      "errors": [],
+      "elite_spawn": {
+        "id": "p29TrenchLord",
+        "base": "herald",
+        "hp": 67,
+        "max": 67,
+        "x": 1440,
+        "y": 1071
+      },
+      "after_elite_1s": {
+        "biome": "trench",
+        "t": 0.9,
+        "eliteT": 19.1,
+        "envT": 12.1,
+        "env": null,
+        "elites": [
+          {
+            "id": "p29TrenchLord",
+            "name": null,
+            "base": "herald",
+            "hp": 67,
+            "max": 67,
+            "x": 1375,
+            "y": 1128
+          }
+        ],
+        "kills": 0,
+        "hp": 116,
+        "slowT": 0,
+        "ecoErr": null
+      },
+      "elite_kill": {
+        "kills": 1,
+        "hpAfter": 74,
+        "max": 116,
+        "tracked": 0,
+        "recycledElite": false
+      },
+      "env_spawn": {
+        "kind": "maelstrom",
+        "x": 1532,
+        "y": 1412,
+        "r": 112,
+        "phase": "active",
+        "dur": 6.5,
+        "warn": null
+      },
+      "env_test": {
+        "vx": 47,
+        "vy": -42.8,
+        "dist": 63,
+        "env": "active"
+      },
+      "after_env": {
+        "biome": "trench",
+        "t": 1.72,
+        "eliteT": 18.28,
+        "envT": 12.05,
+        "env": {
+          "kind": "maelstrom",
+          "phase": "active",
+          "t": 0.77,
+          "x": 1532.1,
+          "y": 1411.6,
+          "r": 112
+        },
+        "elites": [],
+        "kills": 1,
+        "hp": 116,
+        "slowT": 0,
+        "ecoErr": null
+      },
+      "page_errors": []
+    }
+  ],
+  "natural": [
+    {
+      "region": "lagoon",
+      "prep": {
+        "ok": true,
+        "biome": "reef",
+        "p29": true,
+        "err": null,
+        "ecoErr": null
+      },
+      "result": {
+        "t": 25,
+        "kills": 0,
+        "seen": [
+          "env:spring"
+        ],
+        "eliteT": 19.6,
+        "envT": 21.2,
+        "env": null,
+        "elites": [
+          {
+            "id": "p29CoralWarden",
+            "kind": "siphon",
+            "p27": false,
+            "hp": 83
+          }
+        ],
+        "err": null,
+        "scene": "game"
+      },
+      "errors": []
+    },
+    {
+      "region": "strait",
+      "prep": {
+        "ok": true,
+        "biome": "ice",
+        "p29": true,
+        "err": null,
+        "ecoErr": null
+      },
+      "result": {
+        "t": 25,
+        "kills": 0,
+        "seen": [
+          "env:fissure"
+        ],
+        "eliteT": 20.6,
+        "envT": 11.2,
+        "env": null,
+        "elites": [
+          {
+            "id": "p29IceStalker",
+            "kind": "rammer",
+            "p27": false,
+            "hp": 124
+          }
+        ],
+        "err": null,
+        "scene": "game"
+      },
+      "errors": []
+    },
+    {
+      "region": "isles",
+      "prep": {
+        "ok": true,
+        "biome": "village",
+        "p29": true,
+        "err": null,
+        "ecoErr": null
+      },
+      "result": {
+        "t": 25,
+        "kills": 0,
+        "seen": [
+          "env:net"
+        ],
+        "eliteT": 22.8,
+        "envT": 21.4,
+        "env": null,
+        "elites": [
+          {
+            "id": "p29PyreEel",
+            "kind": "eel",
+            "p27": false,
+            "hp": 33
+          }
+        ],
+        "err": null,
+        "scene": "game"
+      },
+      "errors": []
+    },
+    {
+      "region": "abyss",
+      "prep": {
+        "ok": true,
+        "biome": "graveyard",
+        "p29": true,
+        "err": null,
+        "ecoErr": null
+      },
+      "result": {
+        "t": 25,
+        "kills": 0,
+        "seen": [
+          "env:cannon"
+        ],
+        "eliteT": 22.6,
+        "envT": 9.9,
+        "env": null,
+        "elites": [
+          {
+            "id": "p29WreckShell",
+            "kind": "puffer",
+            "p27": false,
+            "hp": 103
+          }
+        ],
+        "err": null,
+        "scene": "game"
+      },
+      "errors": []
+    },
+    {
+      "region": "vortex",
+      "prep": {
+        "ok": true,
+        "biome": "trench",
+        "p29": true,
+        "err": null,
+        "ecoErr": null
+      },
+      "result": {
+        "t": 25,
+        "kills": 0,
+        "seen": [
+          "env:maelstrom"
+        ],
+        "eliteT": 19.4,
+        "envT": 22.3,
+        "env": null,
+        "elites": [
+          {
+            "id": "p29TrenchLord",
+            "kind": "herald",
+            "p27": false,
+            "hp": 60
+          }
+        ],
+        "err": null,
+        "scene": "game"
+      },
+      "errors": []
+    }
+  ]
+}
