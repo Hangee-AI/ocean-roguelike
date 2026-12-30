@@ -1,0 +1,257 @@
+{
+  "generated_at": "2026-12-30",
+  "base": "http://127.0.0.1:8125/preview.html?p27=all&p29=variant",
+  "script": "/tmp/p29_probe.py (Playwright Chromium headless, 1280x720, forced p29=variant)",
+  "summary": {
+    "regions_tested": 8,
+    "variants_confirmed": 8,
+    "combo_confirmed": 8,
+    "combo_banner_confirmed": 8,
+    "page_errors": 0
+  },
+  "regions": [
+    {
+      "region": "lagoon",
+      "boss_type": "reef",
+      "variant_name": "珊瑚礁母·回廊",
+      "variant_enabled": true,
+      "pattern": [
+        "cross",
+        "triple",
+        "sector"
+      ],
+      "tide_move": "triple",
+      "p2_sequence": [
+        "triple",
+        "sector",
+        "cross",
+        "triple"
+      ],
+      "combo_done": true,
+      "combo_banner": true,
+      "telegraph_sequence_after_tide": [
+        "cross",
+        "triple",
+        "cross",
+        "sector"
+      ],
+      "errors": []
+    },
+    {
+      "region": "strait",
+      "boss_type": "ice",
+      "variant_name": "冰海巨鲸·回响",
+      "variant_enabled": true,
+      "pattern": [
+        "charge",
+        "glacierSurge",
+        "iceFalls"
+      ],
+      "tide_move": "glacierSurge",
+      "p2_sequence": [
+        "glacierSurge",
+        "iceFalls",
+        "charge",
+        "glacierSurge"
+      ],
+      "combo_done": true,
+      "combo_banner": true,
+      "telegraph_sequence_after_tide": [
+        "charge",
+        "glacierSurge",
+        "iceFalls"
+      ],
+      "errors": []
+    },
+    {
+      "region": "isles",
+      "boss_type": "village",
+      "variant_name": "焚村海妖·双火",
+      "variant_enabled": true,
+      "pattern": [
+        "fireWall",
+        "pyreCross",
+        "fire"
+      ],
+      "tide_move": "pyreCross",
+      "p2_sequence": [
+        "pyreCross",
+        "fire",
+        "pyreCross",
+        "fireWall"
+      ],
+      "combo_done": true,
+      "combo_banner": true,
+      "telegraph_sequence_after_tide": [
+        "fireWall",
+        "pyreCross",
+        "fire"
+      ],
+      "errors": []
+    },
+    {
+      "region": "abyss",
+      "boss_type": "graveyard",
+      "variant_name": "沉船缝合怪·万舰",
+      "variant_enabled": true,
+      "pattern": [
+        "volley",
+        "broadside",
+        "anchor"
+      ],
+      "tide_move": "broadside",
+      "p2_sequence": [
+        "broadside",
+        "volley",
+        "anchor",
+        "broadside"
+      ],
+      "combo_done": true,
+      "combo_banner": true,
+      "telegraph_sequence_after_tide": [
+        "volley",
+        "broadside",
+        "anchor"
+      ],
+      "errors": []
+    },
+    {
+      "region": "vortex",
+      "boss_type": "trench",
+      "variant_name": "裂谷之喉·双涡",
+      "variant_enabled": true,
+      "pattern": [
+        "maelstrom",
+        "ring",
+        "voidFalls"
+      ],
+      "tide_move": "maelstrom",
+      "p2_sequence": [
+        "maelstrom",
+        "voidFalls",
+        "maelstrom",
+        "ring"
+      ],
+      "combo_done": true,
+      "combo_banner": true,
+      "telegraph_sequence_after_tide": [
+        "maelstrom",
+        "maelstrom",
+        "ring"
+      ],
+      "errors": []
+    },
+    {
+      "region": "guixu",
+      "boss_type": "abysseye",
+      "variant_name": "渊眼·归墟之瞳·双瞳",
+      "variant_enabled": true,
+      "pattern": [
+        "cross",
+        "gaze",
+        "sector"
+      ],
+      "tide_move": "abyssCollapse",
+      "p2_sequence": [
+        "gaze",
+        "abyssCollapse",
+        "cross",
+        "gaze"
+      ],
+      "combo_done": true,
+      "combo_banner": true,
+      "telegraph_sequence_after_tide": [
+        "cross",
+        "abyssCollapse",
+        "gaze"
+      ],
+      "errors": []
+    },
+    {
+      "region": "mirror",
+      "boss_type": "mirror",
+      "variant_name": "镜潮母·万镜",
+      "variant_enabled": true,
+      "pattern": [
+        "volley",
+        "cross",
+        "sector"
+      ],
+      "tide_move": "triple",
+      "p2_sequence": [
+        "triple",
+        "ring",
+        "volley",
+        "cross"
+      ],
+      "combo_done": true,
+      "combo_banner": true,
+      "telegraph_sequence_after_tide": [
+        "volley",
+        "triple",
+        "volley"
+      ],
+      "errors": []
+    },
+    {
+      "region": "ember",
+      "boss_type": "ember",
+      "variant_name": "熔心鲸·倒灌",
+      "variant_enabled": true,
+      "pattern": [
+        "ring",
+        "volley",
+        "sector"
+      ],
+      "tide_move": "cross",
+      "p2_sequence": [
+        "volley",
+        "cross",
+        "ring",
+        "sector"
+      ],
+      "combo_done": true,
+      "combo_banner": true,
+      "telegraph_sequence_after_tide": [
+        "ring",
+        "cross",
+        "volley"
+      ],
+      "errors": []
+    }
+  ],
+  "acceptance_switch": {
+    "forced_off": {
+      "name": "珊瑚礁母",
+      "pattern": [
+        "sector",
+        "cross",
+        "sector"
+      ],
+      "p2seq": [
+        "triple",
+        "sector",
+        "triple",
+        "cross"
+      ],
+      "variant": false,
+      "tideMove": "triple"
+    },
+    "cleared_auto_enabled": {
+      "name": "珊瑚礁母·回廊",
+      "pattern": [
+        "cross",
+        "triple",
+        "sector"
+      ],
+      "p2seq": [
+        "triple",
+        "sector",
+        "cross",
+        "triple"
+      ],
+      "variant": true,
+      "tideMove": "triple"
+    }
+  }
+}
