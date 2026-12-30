@@ -57,6 +57,7 @@
 
 ## 交付记录
 
-- 内容分支：`deliver/P27.3`（提交号见下方补充；已 push）。
-- 预览部署：`gh-pages` 同步 `assets/art/code/p27.js` 与 `assets/art/code/p29ecosystem.js`（提交号见下方补充）。
+- 内容分支：`deliver/P27.3` @ `6e62da2`（已 push）。
+- 预览部署：`gh-pages` @ `3070166`，同步 `assets/art/code/p27.js` 与 `assets/art/code/p29ecosystem.js` 两个运行时文件。
+- 线上校验：`https://hangee-ai.github.io/ocean-roguelike/assets/art/code/p29ecosystem.js` HTTP 200，SHA-1 `6a3a7124201303e4449a9b518a451aaf7c88f76b` 与本地一致；线上 `p27.js` HTTP 200，SHA-1 `ec3cd87570eb948ff0b6a8a61cc28e9e8fc8791e` 与本地一致，已含 `installP29Ecosystem` 调用。（本次线上主页入口直连遇到上游网关 `upstream connect error`，未能完成线上进局实测；本地 8125 端口全量探针与门禁均通过。）
 - 线上地址：`https://hangee-ai.github.io/ocean-roguelike/?p27=all`；强制看 Boss 变体可加 `&p29=variant`。
