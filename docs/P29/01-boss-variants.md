@@ -53,3 +53,11 @@
 2. 阶段二「旧 5 图专属生态」（专属敌鱼/精英/环境机关）尚未开始。
 3. 阶段三「构筑质变」（冷门武器进化 / 遗物联动）尚未开始。
 4. 此前用户点名的局内反复弹契约、拾取/命中难听音效、局内俯视船模与开局武器选择仍属于待返修内容，未在本轮改动。
+
+## 交付记录
+
+- 内容分支：`deliver/P27.3` @ `411ca00`（已 push；文档补记在后续提交）。
+- 预览部署：`gh-pages` @ `1530e62`，仅同步 `assets/art/code/p27.js` 与新增 `assets/art/code/p29variants.js` 两个运行时文件。
+- 线上校验：`https://hangee-ai.github.io/ocean-roguelike/assets/art/code/p29variants.js` HTTP 200（重试一次后），SHA-1 `1b1ffa1178582cc4abf43a6b122feb96bb8c89c3` 与本地一致；线上 `p27.js` 已含 `import { installP29Variants } from './p29variants.js'`。
+- 线上地址：`https://hangee-ai.github.io/ocean-roguelike/?p27=all`；强制看变体可加 `&p29=variant`。
+
